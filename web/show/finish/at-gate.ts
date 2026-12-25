@@ -9,6 +9,7 @@ import {canDraw,discardDraw} from '../../app/preview'
 import {app,canvas} from '../../app/state'
 import {short} from '../../career/watch/watch'
 import {surname,timeOf} from '../../interface/names'
+import {wornBy} from '../honour/company'
 import {announce,el} from '../../ui'
 import type {Ride} from '../../vault'
 import {lookOf} from '../../wardrobe'
@@ -31,7 +32,7 @@ export class AtGate{
  constructor(private readonly c:Course,private readonly who:Leader,private readonly kind:'passed'|'wins',private readonly you:Score,private readonly version:number){invite(who)}
  // The body of somebody known comes over the network. If it is not there by now the page comes at once.
  get ready(){return !invite(this.who)}
- enter(){close(canvas,{no:this.kind==='wins'?'1':'2',word:short(this.who.name)})}
+ enter(){close(canvas,{no:this.kind==='wins'?'1':'2',word:short(this.who.name),colour:wornBy({place:1,...this.who})})}
  // Whether the bars have met. Then what was shown before can go.
  get dark(){return closed()}
  private build(){

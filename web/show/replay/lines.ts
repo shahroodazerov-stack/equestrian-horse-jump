@@ -83,10 +83,10 @@ export class Lines{
    tip('radius','',on&&tick>=d.bend.tight,d.bend.at,`<b>${tr`Ridden`}</b><span>${d.study.effort.jump!.radius.toFixed(1)} m</span>`,0,-1)
   }
   // The take-off, measured on the ground: white from the fence to the bar where he should have left
-  // it, and red from there to the bar where his hind feet stood.
+  // it, and red from there to the bar where his hind feet stood. After the finish it goes when the rail has been touched.
   if(take){
    const yaw=film.yaw(from),x=Math.cos(yaw),z=Math.sin(yaw),bar=(p:At,w=.62):At[]=>[[p[0]-x*w,p[1]+.02,p[2]-z*w],[p[0]+x*w,p[1]+.02,p[2]+z*w]],low=(p:At):At=>[p[0],p[1]+.02,p[2]]
-   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(high&&right)&&!praise
+   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(high&&(right||hoof?.touched&&tick>hoof.tick+10))&&!praise
    line('metres','size',show,()=>[low(take.call==='deep'?take.at:take.ideal),foot])
    line('best','bar',show,()=>bar(take.ideal))
    line('miss','size red',show&&!right,()=>[low(take.at),low(take.ideal)])
