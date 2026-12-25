@@ -20,12 +20,24 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='tap')return [{group:'knock',take:takes.pick('knock',at,5),level:-15,rate,after:0,cut:1900}]
   if(h.how==='rap')return [{group:'knock',take:takes.pick('knock',at,5,Math.round(8*f)),level:-9.5+2*f,rate:rate*1.04,after:0,cut:2600+5000*f},
    {group:'rattle',take:takes.pick('rattle',at,12),level:-5.5,rate,after:.02}]
+  // The poles of the newest ridings: the leg alone, and what the pole does then comes by itself.
+  // A brush is all horn on paint. The more it takes, the more of the timber speaks.
+  if(h.how==='hit')return [{group:'rub',take:takes.pick('rub',at,12),level:-5-5*f*f,rate,after:0,cut:2800+6000*f},
+   {group:'knock',take:takes.pick('knock',at,5,Math.round(11*f)),level:-13+7*f,rate:rate*(h.flat?.88:1),after:0,cut:1500+7500*f}]
+  // Wood on wood, or on the coping of a wall, somewhere on its way down.
+  if(h.how==='clack')return [{group:'clash',take:takes.pick('clash',at,10),level:-6,rate,after:0,cut:2600+3400*f}]
   // The heavier the blow, the deeper into the group and the more of its edge.
   if(h.down)return [{group:'knock',take:takes.pick('knock',at,5,Math.round(11*f)),level:-8+3.5*f,rate,after:0,cut:2600+9000*f}]
   // A rubbed pole stays in its cups and rocks there until it has settled.
   // Those seconds are the suspense of the sport.
   return [{group:'rub',take:takes.pick('rub',at,12),level:-7,rate,after:0,cut:2800+6000*f},
    {group:'rattle',take:takes.pick('rattle',at,12),level:-6.5-4*(1-f),rate,after:.034}]
+ }
+ // It drops back into its cups: one blow of dull wood with the metal round it, and the other
+ // end a moment later. Both ends never lie quite the same.
+ if(h.how==='seat'){
+  const first=takes.pick('seat',at,16),low=h.flat?.86:1
+  return [{group:'seat',take:first,level:-5,rate:rate*low,after:0,cut:1900+6500*f},{group:'seat',take:(first+5)%16,level:-9-3*near(at),rate:rate*low*.97,after:.004+.016*near(at+3),cut:1500+4500*f}]
  }
  if(kind==='cup')return [{group:'loose',take:takes.pick('loose',at,10),level:-6.5+2.5*f,rate,after:.012}]
  if(kind==='pole'){
@@ -140,6 +152,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   // A packed track is turf without the grass, with a little loose grit on it.
   const bare=kind==='earth'?1-(h.grassMix??0):0
   list.push({group:'turf',take,level:-13.5-.6*bare-4*w,rate:rate*(1.04-.05*bare),after:0,cut:bare?Math.min(cut??9e3,7000-5200*bare):cut})
+  // Woodchip gives, so the step loses its edge, and it rustles. Grit crunches.
+  if(h.spread===1){list[0].cut=Math.min(list[0].cut??9e3,1900);list.push({group:'brush',take:takes.pick('brush',at+.25,14),level:-17,rate:.82,after:.004,cut:4200})}
+  else if(h.spread)list.push({group:'sand',take:other(5,9),level:-14,rate:rate*1.22,after:0,cut:9500},{group:'drag',take:takes.pick('drag',at+.25,14),level:-19,rate:1.2,after:.012,cut:8000})
   if(bare)list.push({group:'sand',take:other(7,3),level:-21+ratio(bare),rate:rate*1.12,after:0,cut})
  }
  // Under the step what the whole horse does: a soft drum when he pushes, a flat blow

@@ -4,7 +4,7 @@ Eight packs of short recordings play every rub, knock, rattle and fall of a pole
 
 | Pack | Groups and takes | Size |
 | --- | --- | ---: |
-| `sound/rail.flac` | rub 12, knock 16, rattle 12, loose 10, fallgrass 12, fallsand 10, clash 10, hopgrass 8, hopsand 8, rollgrass 6, rollsand 6 | 0.9 MB |
+| `sound/rail.flac` | rub 12, knock 16, rattle 12, seat 16, loose 10, fallgrass 12, fallsand 10, clash 10, hopgrass 8, hopsand 8, rollgrass 6, rollsand 6 | 1.0 MB |
 | `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 1.0 MB |
 | `sound/crowd.flac` | gasp 10, groan 10, mass 5 | 1.2 MB |
 | `sound/horse.flac` | puff 28, blow 6, snort 6, grunt 6, creak 14, ring 14, iron 6, brush 14, drag 14 | 1.4 MB |
@@ -26,7 +26,7 @@ Until a pack has loaded, or if it never does, the older sounds in `web/impacts.t
 3. `web/sound/takes.ts` picks the take. The choice hangs on the tick, so a replay and a seek repeat it exactly, and no take follows itself.
 4. `web/sound/answers.ts` listens to the moments of the ride and lets the stand answer a rub, a very close jump, a rail, a refusal or a fall. It speaks once for two rails in a double.
 5. `web/sound/place.ts` says how big a place is and how much its people talk at this tick. `web/sound/bed.ts` plays the murmur, `web/sound/ovation.ts` the applause.
-6. `web/sound/surface.ts` says where a track is a bridge or a road. Nowhere yet: both functions return false until a course has one. The takes are ready.
+6. `web/sound/surface.ts` says where a track is a bridge or a road. Nowhere yet: both functions return false until a course has one. The takes are ready. `spread()` there says where woodchip or grit lies in front of a cross-country fence and behind it, as `web/nature/apron.ts` draws it: chips take the edge off a step and rustle, grit crunches.
 7. `web/audio.ts` puts them on their buses with distance, direction and echo.
 
 ## What goes wrong in a ride
@@ -52,6 +52,36 @@ From revision 22 on a ride tells of a look, a jump aside, a stumble, a lost iron
 A stumble, a lost iron and a rider thrown about often share a tick. Each `how` sounds once in a tick, for the hardest of them.
 
 **The rail from 22 on.** All four feet tell of every rail they are too low for, up to a metre below, and most come after the rail has gone. So two feet within three ticks are one blow. A foot that comes within 14 ticks of the fall taps the pole on its way down (`tap`), a later one meets nothing. More than 4 cm that leave the rail in its cups are a hard blow and the rattle (`rap`). `force` of a knock is 1 − e^(−(depth − 3 cm) / 9 cm): 0.3 at 6 cm, where most lie, 0.7 at 13, 0.95 at 30. Rides before 22 keep the straight line from 3 to 15 cm.
+
+## A pole that rocks
+
+From riding 26 on the ride only says that a leg touched a pole, and always with the same 0.2 cm. What happens then is worked out by `sim/world`, and one sees it: the pole climbs the side of its cups, lies on the edge for a moment and drops back, or it slips over. `Rails.jolts(tick)` in `web/rail-motion.ts` reads the blows out of that motion, wherever an end of a pole changes its way within a few ticks by more than 0.07 m/s, and tells them two ticks later (17 ms).
+
+| Blow | Hit | Takes |
+| --- | --- | --- |
+| A leg | `wood`, `hit` | rub and knock together, by how fast the pole went away. A brush that hardly moves it is soft and nearly all rub |
+| The pole drops back into its cups | `cup`, `seat` | one `seat`, and the other end 4 to 20 ms later. As often as it really does, mostly twice, 130 to 330 ms after the leg |
+| It slips over the edge | `cup`, `over` | loose |
+| It strikes another pole or a wall on its way down | `wood`, `clack` | clash |
+
+The stand draws its breath by the same number (`Answers.sway`). `rattle`, a whole sequence from one take, is only for rides before 26. `tests/sound/poles.test.ts` holds all of it. `tools/sound/round.mjs` loads `world.wasm` like the game, without it no pole moves and none of this is heard.
+
+## Beside real recordings
+
+Energy per octave against the loudest one, in dB, from 40 Hz: the median of our takes and of the real thing.
+
+| | 40 | 125 | 250 | 500 | 1k | 2k | 4k | 8k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Puff | −24 | −13 | −7 | −1 | 0 | −4 | −16 | −40 |
+| A horse after work (479792) | −17 | −11 | −10 | −1 | 0 | −3 | −15 | −42 |
+| Turf | −5 | 0 | −6 | −18 | −19 | −18 | −20 | −38 |
+| A gallop on pasture (41180) | −5 | 0 | −9 | −17 | −23 | −26 | −30 | −30 |
+| Creak, before | −27 | −18 | −10 | −5 | −2 | 0 | −12 | −36 |
+| Creak | −19 | −8 | 0 | −3 | −4 | −6 | −18 | −41 |
+| A rider sits down in a saddle (481831) | −17 | −5 | 0 | −1 | −5 | −8 | −2 (birds) | −36 |
+| Wood, before | −13 | −10 | −5 | −2 | 0 | −6 | −27 | −44 |
+| Wood | −11 | −7 | 0 | −1 | −7 | −18 | −38 | −53 |
+| A horse on a wooden bridge (479700) | −16 | −1 | 0 | −5 | −13 | −14 | −28 | −35 |
 
 ## How a round breathes
 
