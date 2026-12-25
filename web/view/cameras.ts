@@ -37,7 +37,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look,rails}=take,optics=settings()
   // Whoever films him from outside goes over a bank or a drop on a slope. His own eyes and the lenses at his face and his feet don't.
   const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
-  let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0
+  let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0,hurry=0
   // What has happened in this ride so far. The knock of a rail comes from here, so a replay has it too.
   const knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
@@ -183,7 +183,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      const dt=s[0]/120-flown,jump=cut||flown<0||dt<0||dt>.55?0:dt;flown=s[0]/120
      const rise=along.track(ring.follows*s[17],jump,ring.soft),more=Math.max(0,up),lifted=rise+up
      const apart=ring.lands[1]*more-ring.closer*flight.near
-     close=flight.near
+     close=flight.near;hurry=flight.gone
      pos.y+=lifted;target.y+=lifted;pos.x-=dx*apart;pos.z-=dz*apart;target.x-=dx*apart;target.z-=dz*apart
      const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z)
      // In the air the lens opens, so that he and what lies under him have room.
@@ -238,8 +238,12 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     pos.x-=dx*back-ox*lens.side;pos.z-=dz*back-oz*lens.side;target.x+=ox*lens.side;target.z+=oz*lens.side
     pos.y+=lens.up;target.y+=lens.up*(low?1:.4)+lens.tilt*long
     // He gathers himself before a high fence and loses pace over it, and the lens runs up on him. Never so near
-    // that his feet leave the picture just when he lands.
-    if(close){const lack=close*rises(ring.nearest-(x-pos.x)*dx-(z-pos.z)*dz,.12);for(const p of [pos,target]){p.x-=dx*lack;p.z-=dz*lack}}
+    // that his feet leave the picture just when he lands. Behind the fence he gallops off and the lens is slow to follow,
+    // while he still lies on the neck: it hurries after him, or he would be small just then.
+    if(close||hurry){
+     const back=(x-pos.x)*dx+(z-pos.z)*dz,lack=close*rises(ring.nearest-back,.12)-hurry*ring.runs*Math.tanh(rises(back-ring.farthest,.12)/ring.runs)
+     for(const p of [pos,target]){p.x-=dx*lack;p.z-=dz*lack}
+    }
     if(low)lens={...lens,roll:lens.roll+low.lean*strength(optics.shake)}
    }else lens=steadyLens
    pos.y=cam>9?pos.y:Math.max(.4+y,pos.y+tilt)
