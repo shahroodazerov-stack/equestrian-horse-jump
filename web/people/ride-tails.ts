@@ -37,27 +37,28 @@ export function layTails(cut:Cut,bones:readonly {matrix:Matrix4,matrixWorldNeeds
   if(inverse){now.applyMatrix4(inverse);down.transformDirection(inverse);flat.transformDirection(inverse)}
   // Angles in the plane of the saddle: 0 hangs plumb, a quarter lies flat to the back.
   const angles:number[]=[],points=[now.clone()];let turn=Math.atan2(-down.x,-down.y)
-  p.copy(now)
+  // p goes along the line on which they lie. What the stride throws up, r, comes on top of it.
+  const r=now.clone();p.copy(now)
   for(let i=0;i<JOINTS;i++){
    const share=(i+.5)/JOINTS,hangs=.10+f.wind*(.55+.45*share)
    // Wool bends, but not like silk: from one joint to the next it gives half a radian.
    let a=max(hangs,turn-(i?.52:.30));a=min(a,max(turn+.85,hangs))
    if(f.saddle){
-    const clear=(a:number)=>p.y-cut.step*cos(a)-under(p.x-cut.step*sin(a),f.croup)-.010
+    const clear=(a:number)=>p.y-cut.step*cos(a)-under(p.x-cut.step*sin(a),f.croup)-.016
     if(clear(a)<0){let lo=a,hi=a;while(hi<3&&clear(hi)<0){lo=hi;hi+=.14}for(let n=0;n<8;n++){const mid=.5*(lo+hi);if(clear(mid)<0)lo=mid;else hi=mid}a=hi}
    }
    turn=a
    // The wave. It is small at the seam, arrives late at the hem and is held down by the lead there.
-   const wave=f.lift[side]*(.10+.62*smooth(share*1.5))*(1-.35*smooth((share-.6)/.4))+.035*sin(f.beat-3.2*share+side*1.7)*(.3+f.lift[side])
-   a=min(a+max(0,wave),2.6);angles.push(a)
-   p.x-=cut.step*sin(a);p.y-=cut.step*cos(a);points.push(p.clone())
+   const wave=1.25*f.lift[side]/(1+f.lift[side])*(.10+.62*smooth(share*1.5))*(1-.35*smooth((share-.6)/.4))+.035*sin(f.beat-3.2*share+side*1.7)*(.3+f.lift[side])
+   p.x-=cut.step*sin(a);p.y-=cut.step*cos(a)
+   a=min(a+max(0,wave),2.6);angles.push(a);r.x-=cut.step*sin(a);r.y-=cut.step*cos(a);points.push(r.clone())
   }
   for(let i=0;i<JOINTS;i++){
    const b=bones[at+i];b.matrixWorldNeedsUpdate=true
    if(!i){b.matrix.copy(home);continue}
    const share=i/JOINTS,a=mix(angles[i-1],angles[i],.5),lies=smooth(share*2.5)*(1-.7*f.lift[side])
    // Beside the middle the back of the horse falls away. The tails lie a little apart and swing across.
-   y.set(-sin(a),-cos(a),0);const roll=k*.17*lies+.25*f.swing*share
+   y.set(-sin(a),-cos(a),0);const roll=k*.10*lies+.25*f.swing*share
    z.set(0,-sin(roll)*sin(a),cos(roll)).lerp(flat,1-smooth(share*1.6)).normalize();x.crossVectors(y,z).normalize();z.crossVectors(x,y)
    q.copy(points[i]);q.z=mix(now.z,k*(Math.abs(s.at[2])+.004+.012*share),smooth(share*1.4))+f.swing*.09*share*share+.006*share*sin(f.beat*.8+2.4*share+side*2.6)
    b.matrix.makeBasis(x,y,z).setPosition(q);if(f.saddle)b.matrix.premultiply(f.saddle)

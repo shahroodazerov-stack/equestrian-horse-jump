@@ -13,7 +13,7 @@ import {blank,type Face} from '../people/ride-face'
 import {natureOf} from './close-up'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{sin,max}=Math
 // Smile, teeth, eyes and brows while the eyes of the ring are on somebody, and how much of it stays before and after.
-const kinds=[[.60,.86,.95,.20,.72],[.44,.46,.58,.24,.55],[.52,.72,.84,.20,.62],[.32,.05,.34,.12,.70]] as const
+const kinds=[[.80,1,1,.28,.70],[.50,.54,.66,.30,.55],[.68,.92,.94,.26,.62],[.34,.05,.38,.12,.70]] as const
 export function prizeFace(t:number,own:number,place:number,name:string):Face{
  const f=blank(),n=natureOf(name),[smile,teeth,eyes,brow,rest]=kinds[Math.min(4,Math.max(1,place))-1]
  // It rises when the name falls: eyes first, the mouth two tenths later, and it sinks back slowly.
@@ -25,7 +25,7 @@ export function prizeFace(t:number,own:number,place:number,name:string):Face{
  // The brows go up once at the name and come down again.
  const lift=own<0?0:bell(own,.16,.35,.9);f.browOut=brow*lift+.04*a;f.browIn=.7*brow*lift+(place===2?.12*b:.03)
  // A breath before the smile opens.
- const sigh=own<0?0:bell(own-.05,.18,.12,.35);f.jaw=.05*sigh+.03*f.grin;f.blow=.10*sigh;f.press=place>3?.10*b:0
+ const sigh=own<0?0:bell(own-.05,.18,.12,.35);f.jaw=.05*sigh+.03*f.grin+(place===1?.20*bell(own-.7,.4,.7,1.1)*n.much:0);f.blow=.10*sigh;f.press=place>3?.10*b:0
  // Now the public, now the horse's neck, for a second or so. Not in step with the others in the line.
  const k=Math.floor(t/2.3+n.beat),where=sin(k*12.9898+n.beat*78.233)*43758.5453,x=where-Math.floor(where),in_=smooth(((t/2.3+n.beat)%1)*9)
  const was=sin((k-1)*12.9898+n.beat*78.233)*43758.5453,y=was-Math.floor(was),to=(q:number)=>q<.3?[0,-.30]:[(q-.65)*.42,.02]

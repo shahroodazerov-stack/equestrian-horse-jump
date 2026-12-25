@@ -5,6 +5,7 @@
 // round a fence, a tent behind the camera. tools/cost-hitches.mjs lists what
 // still comes late.
 import * as T from 'three'
+import type {Parts} from './parts'
 const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
 // Drawing asks for one shader, waits until the driver has it, and then asks for
 // the next. A driver works on several at once if it knows them. So all shaders of
@@ -20,18 +21,88 @@ export function early(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object
   if(!depth&&about[2]===camera){sc.onBeforeRender=before;name(pair)}
  }
 }
+// The first picture asks every shader for its values and takes every shape and picture to the
+// card, all in one go. Before it, whoever has time shows the place to four pixels, one thing
+// after the other, and gives way every `most` milliseconds. Of the pair, which waits for its light,
+// only the pictures go.
+export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D,most=45):Parts<void>{
+ const lights=sc.children.filter(o=>(o as T.Light).isLight||o.userData.light),things=sc.children.filter(o=>o!==pair&&!lights.includes(o)&&o.visible)
+ let since=performance.now()
+ const coats=new Set<T.Texture>()
+ pair.traverse(o=>{for(const m of [(o as T.Mesh).material].flat())if(m)for(const t of Object.values(m))if((t as T.Texture|null)?.isTexture&&t.version>0&&t.image&&!t.isRenderTargetTexture)coats.add(t)})
+ for(const t of coats){r.initTexture(t);if(performance.now()-since>most){yield;since=performance.now()}}
+ for(const o of things){
+  // Whoever does something of his own when he is drawn, such as sand that lays out its grains
+  // round the lens, waits for the first picture, or his work is done for the wrong one.
+  let own=o.parent!==sc;o.traverse(q=>{own||=Object.hasOwn(q,'onBeforeRender')||Object.hasOwn(q,'onAfterRender')})
+  if(own)continue
+  const all=sc.children,before=sc.onBeforeRender,was=r.getRenderTarget(),room=small(),held:T.Object3D[]=[],{autoUpdate,needsUpdate}=r.shadowMap
+  o.traverse(q=>{if(q.frustumCulled){held.push(q);q.frustumCulled=false}})
+  try{
+   sc.children=[...lights,o];sc.onBeforeRender=()=>{};r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false
+   r.setRenderTarget(room);r.render(sc,camera)
+  }finally{
+   sc.children=all;sc.onBeforeRender=before;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate
+   for(const q of held)q.frustumCulled=true
+   r.setRenderTarget(was);room.dispose()
+  }
+  if(performance.now()-since>most){yield;since=performance.now()}
+ }
+}
+// Which shader the shadow of a thing takes, as far as three tells them apart.
+export function shadowKind(o:T.Object3D){
+ const m=[(o as T.Mesh).material].flat()[0] as T.MeshStandardMaterial|undefined
+ if(o.customDepthMaterial)return 'own '+o.customDepthMaterial.customProgramCacheKey()+(o instanceof T.InstancedMesh)
+ return o instanceof T.Mesh&&o.castShadow?['plain',o instanceof T.InstancedMesh,o instanceof T.SkinnedMesh,o instanceof T.BatchedMesh,!!m?.map,!!m?.alphaMap,(m?.alphaTest??0)>0,!!o.geometry.morphAttributes.position].join():undefined
+}
+// three has one shader material for all plain shadows and only asks for another shader of it when
+// a single thing follows many of a kind or the other way round. Whether that one knows of
+// pictures hangs on who comes first. So here each kind follows the other, with what is there.
+function turns(sc:T.Scene){
+ const found=new Map<string,T.Mesh>(),row=new T.Group()
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh)||o instanceof T.SkinnedMesh||o instanceof T.BatchedMesh||!o.castShadow||o.customDepthMaterial||Array.isArray(o.material)||(o.material as T.Material).alphaTest>0||(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry)return
+  const kind=`${o instanceof T.InstancedMesh?'many':'one'} ${(o.material as T.MeshStandardMaterial).map?'map':''}`;if(!found.has(kind))found.set(kind,o)
+ })
+ for(const kind of ['many ','one map','many map','one ','many ']){
+  const o=found.get(kind);if(!o)continue
+  const q=o instanceof T.InstancedMesh?new T.InstancedMesh(o.geometry,o.material,1):new T.Mesh(o.geometry,o.material)
+  if(q instanceof T.InstancedMesh){q.setMatrixAt(0,new T.Matrix4());if((o as T.InstancedMesh).instanceColor)q.setColorAt(0,new T.Color(1,1,1))}
+  q.castShadow=true;q.receiveShadow=o.receiveShadow;q.frustumCulled=false;row.add(q)
+ }
+ return row
+}
+// The shadow on a face (faces/face-shadow.ts) is drawn when a lens is near enough to see it, and
+// the first one is that of the finish. Whoever draws something of his own before a face is asked
+// once for a lens at a metre.
+function close(r:T.WebGLRenderer,sc:T.Scene){
+ const lens=new T.PerspectiveCamera(20),at=new T.Vector3();let whose:T.Skeleton|undefined
+ sc.traverseVisible(o=>{
+  if(!(o instanceof T.SkinnedMesh)||!Object.hasOwn(o,'onBeforeRender')||whose&&whose!==o.skeleton)return
+  const head=o.skeleton.getBoneByName('Head');if(!head)return
+  whose=o.skeleton;lens.position.setFromMatrixPosition(head.matrixWorld).z+=1;lens.lookAt(at.setFromMatrixPosition(head.matrixWorld));lens.updateMatrixWorld()
+  o.onBeforeRender(r,sc,lens,o.geometry,o.material as T.Material,undefined as unknown as T.Group)
+ })
+}
 // What it answers with is asked before each picture of the ride: a picture from a file that
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
-export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
+// In parts: the shaders, the pictures, and the shapes.
+// They are not there until something is touched.
+const later=/^(Brushed off|Dust of a knock)$/
+export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>void>{
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
- sc.traverse(o=>{if(o instanceof T.InstancedMesh&&!o.count&&!o.instanceColor&&(!o.name||o.name.startsWith('Loose')))o.setColorAt(0,new T.Color(1,1,1))})
- const was=r.getRenderTarget(),room=small()
- r.setRenderTarget(room);r.compile(sc,camera)
+ sc.traverse(o=>{if(o instanceof T.InstancedMesh&&!o.instanceColor&&(!o.count&&(!o.name||o.name.startsWith('Loose'))||later.test(o.name)))o.setColorAt(0,new T.Color(1,1,1))})
+ const into=(f:()=>void)=>{const was=r.getRenderTarget(),room=small();r.setRenderTarget(room);try{f()}finally{r.setRenderTarget(was);room.dispose()}}
+ into(()=>r.compile(sc,camera))
  // The sky to come, if the weather turns. three makes a set of blurred copies of
  // a sky when it first lights something.
  const next=sc.userData.nextEnvironment as T.Texture|undefined,now=sc.environment
- if(next&&next!==now){sc.environment=next;r.compile(sc,camera);sc.environment=now;r.compile(sc,camera)}
+ if(next&&next!==now){
+  yield;into(()=>{sc.environment=next;try{r.compile(sc,camera)}finally{sc.environment=now}})
+  yield;into(()=>r.compile(sc,camera))
+ }
+ yield
  const seen=new Set<T.Texture>(),late=new Set<T.Texture>(),known=(t:T.Texture)=>!!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit,show=(v:unknown)=>{
   if(Array.isArray(v)){if((v[0] as T.Texture|undefined)?.isTexture)v.forEach(show);return}
   const t=v as T.Texture|undefined
@@ -50,18 +121,49 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
  })
  // One picture of everything, four pixels wide, also of what stands behind the camera.
  // It takes the shapes and the bones to the card. The first cut to another side of the
- // ring would otherwise wait for them.
- const held:T.Object3D[]=[],{autoUpdate,needsUpdate}=r.shadowMap
- sc.traverse(o=>{if(o.frustumCulled){held.push(o);o.frustumCulled=false}})
- r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false
- try{r.render(sc,camera)}finally{for(const o of held)o.frustumCulled=true;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate}
- r.setRenderTarget(was);room.dispose()
+ // ring would otherwise wait for them. The shadows are drawn along with it, once for everything
+ // that throws one: far from the start stands much that the first shadow did not reach.
+ yield
+ const held:T.Object3D[]=[],hidden:T.Object3D[]=[],{autoUpdate}=r.shadowMap
+ // Herds, flags and dead wood have a shadow of their own kind and only throw it when they are near,
+ // and the bark of a log is only there when he comes to it. One of each kind is shown.
+ const flat:T.Object3D[]=[],kinds=new Set<string>(),show_=(o:T.Object3D)=>{for(let q:T.Object3D|null=o;q;q=q.parent)if(!q.visible){hidden.push(q);q.visible=true}}
+ sc.traverse(o=>{
+  if(o.frustumCulled){held.push(o);o.frustumCulled=false}
+  if(later.test(o.name))show_(o)
+  const kind=shadowKind(o);if(kind&&!kinds.has(kind)){kinds.add(kind);show_(o);if(!o.castShadow){flat.push(o);o.castShadow=true}}
+ })
+ const row=turns(sc);sc.add(row)
+ r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
+ try{into(()=>r.render(sc,camera))}finally{sc.remove(row);for(const o of row.children)if(o instanceof T.InstancedMesh)o.dispose();for(const o of held)o.frustumCulled=true;for(const o of hidden)o.visible=false;for(const o of flat)o.castShadow=false;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=true}
+ close(r,sc)
  return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // A driver may still be at work on a shader long after it was asked for, and the
 // first picture that needs it waits. Ask each for its list of values here: that
 // answer comes only when it is done.
+// Whether they are, asked without waiting for them.
+export const linked=(r:T.WebGLRenderer)=>(r.info.programs??[]).every(p=>(p as unknown as {isReady():boolean}).isReady())
 export function settled(r:T.WebGLRenderer){for(const p of r.info.programs??[])(p as unknown as {getUniforms():unknown}).getUniforms()}
+// The place that goes takes its shaders along, and the next one asks for nearly the same
+// again: between two rounds in one ring that is almost every one of them. So the shaders of
+// the last place stay until the place after the next, also for the way back from the
+// jump-off to a course with water. Then what nobody uses goes as it always went.
+type Program={usedTimes:number,destroy():void}
+const held=new WeakMap<Program,number>()
+export function hold(r:T.WebGLRenderer){
+ const all=(r.info.programs??[]) as unknown as Program[],used=all.filter(p=>p.usedTimes>(held.get(p)??0)),old:T.Material[]=[]
+ for(const p of used){p.usedTimes++;held.set(p,(held.get(p)??0)+1)}
+ return {
+  // three knows a shader of our own by its material, and forgets it with the last one.
+  // A material that takes pictures along when it goes is not kept for its shader.
+  spare(m:T.Material){if(((m as unknown as {_listeners?:{dispose?:unknown[]}})._listeners?.dispose?.length??0)>1)m.dispose();else old.push(m)},
+  release(){
+   for(const m of old.splice(0))m.dispose()
+   for(const p of used.splice(0)){held.set(p,held.get(p)!-1);if(--p.usedTimes===0){const i=all.indexOf(p);if(i>=0){all[i]=all[all.length-1];all.pop()}p.destroy()}}
+  }
+ }
+}
 // What a venue read from files for itself alone, its map from above, hills and
 // sky, leaves the card with it. Shared pictures carry a name and stay.
 export function letGo(r:T.WebGLRenderer,m:T.Material){

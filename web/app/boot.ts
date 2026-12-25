@@ -30,7 +30,7 @@ async function init(){
   app.idle=new Run(liveCore(schooling.mode),schooling,0,1).s.slice()
   app.idle[1]=-12;app.idle[2]=-7;app.idle[3]=1.9
   // The first minute draws its own first picture and then takes the sign away.
-  goHome();if(!first.on){drawIdle(1);el('load').remove()}
+  goHome();if(!first.on){if(app.view.software)drawIdle(1);el('load').remove()}
   if(damaged)toast(tr`Part of the save could not be read. A copy of it is kept.`)
   requestAnimationFrame(loop)
  }catch(error){

@@ -10,6 +10,8 @@ type Extent={start:number,finish:number}
 const walnut=0x784932,brass=0xd2ac63,porcelain=0xefe4ce,slate=0x22313c
 const floor=1.52
 
+// Where three, four or five stand in one room, as a share of its width: the bars of the window are at .183.
+const views=[[-.313,0,.313],[-.313,-.08,.08,.313],[-.313,-.08,.08,.232,.392]]
 function readingRoom(st:T.Group,lamps:T.Group,panes:T.Group,x:number,width:number,paris:boolean,low:boolean,people:Patron[],monitors:number[]){
  const root=group(st,x,0,-8),lights=group(lamps,x,0,-8),windows=group(panes,x,0,-8)
  const frame=paris?0x163f3e:0x192c40,wall=paris?0xc6b89b:0xa77751
@@ -90,10 +92,11 @@ function readingRoom(st:T.Group,lamps:T.Group,panes:T.Group,x:number,width:numbe
    box(b,porcelain,a,2.533,-.448,.403,.023,.301).rotation.y=.35*props()
    rod(b,porcelain,V(a+.344,2.511,-.343),V(a+.344,2.666,-.343),.048,.062,7)
   }
-  const count=r()<.168?0:1+Math.floor(3*r())
+  const count=paris?3+Math.floor(2.6*r()):r()<.168?0:1+Math.floor(3*r())
   for(let j=0;j<count;j++){
-   const spacing=count===3?.313*pitch:Math.min(1.16,pitch*.19)
-   const a=x+u+(j-(count-1)*.5)*spacing+.16*(r()-.5),z=69.19+.48*r()
+   // In Paris they stand together, each before glass and nobody behind a bar of the window.
+   const at=paris?views[count-3][j]*pitch*(i%2?-1:1):(j-(count-1)*.5)*(count===3?.313*pitch:Math.min(1.16,pitch*.19))
+   const a=x+u+at+.16*(r()-.5),z=69.19+.48*r()
    people.push({x:-a,y:floor,z,yaw:Math.PI-.27*Math.atan2(a,z)+.254*(r()-.5),width:.871+.173*r(),
     size:.907+.139*r(),phase:r()*2*Math.PI,lean:.035+.069*r(),shirt:Math.floor(3*r()),
     kind:Math.floor(8*r()),shade:.732+.158*r(),row:0})

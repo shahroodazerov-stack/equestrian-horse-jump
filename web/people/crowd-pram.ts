@@ -68,14 +68,18 @@ export function prams(list:Guest[],most=2){
  }
  return at.length?parked(at):undefined
 }
-// Prams at given places: x, y, z and the way they face.
-export function parked(at:readonly number[][]){
- const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.05,side:T.DoubleSide}),mesh=new T.InstancedMesh(pram(0x27364a,0xcfc3ab),m,at.length),o=new T.Object3D()
- at.forEach(([x,y,z,yaw],i)=>{o.position.set(x,y,z);o.rotation.y=yaw;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
+// Prams at given places: x, y, z and the way they face. All of them in one draw, and of those only the ones that
+// the lens sees, or the light for their shadow: across country most stand behind the rider's back.
+export function parked(at:readonly number[][],reach=Infinity){
+ const g=pram(0x27364a,0xcfc3ab),n=g.attributes.position.count,index=g.index!,outline=g.clone().setIndex(new T.BufferAttribute(index.array.slice(0,g.userData.outline),1))
+ const mesh=new T.BatchedMesh(at.length,2*n,index.count+g.userData.outline,new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.05,side:T.DoubleSide})),whole=mesh.addGeometry(g),bare=mesh.addGeometry(outline),o=new T.Object3D(),eye=new T.Vector3()
+ at.forEach(([x,y,z,yaw])=>{o.position.set(x,y,z);o.rotation.y=yaw;o.updateMatrix();mesh.setMatrixAt(mesh.addInstance(bare),o.matrix)});g.dispose();outline.dispose()
  // Nobody counts spokes at thirty metres, and a shadow has none.
- const g=mesh.geometry,part=(all:boolean)=>g.setDrawRange(0,all?Infinity:g.userData.outline),eye=new T.Vector3()
- mesh.onBeforeShadow=()=>part(false);mesh.onAfterShadow=()=>part(true)
- mesh.onBeforeRender=(_r,_s,camera)=>{eye.setFromMatrixPosition(camera.matrixWorld);const wide=(camera as T.PerspectiveCamera).fov??45;part(at.some(([x,,z])=>hypot(x-eye.x,z-eye.z)*wide<30*45))}
- mesh.onAfterRender=()=>part(true)
- mesh.name='Prams';mesh.castShadow=mesh.receiveShadow=true;return mesh
+ const choose=mesh.onBeforeRender.bind(mesh)
+ mesh.onBeforeRender=(r,s,camera,...rest)=>{
+  eye.setFromMatrixPosition(camera.matrixWorld);const wide=(camera as T.PerspectiveCamera).fov??45
+  at.forEach(([x,,z],i)=>{const d=hypot(x-eye.x,z-eye.z);mesh.setVisibleAt(i,d<reach);mesh.setGeometryIdAt(i,d*wide<30*45?whole:bare)});choose(r,s,camera,...rest)
+ }
+ mesh.onBeforeShadow=(r,_o,_c,light,...rest)=>{at.forEach((_,i)=>mesh.setGeometryIdAt(i,bare));choose(r,null!,light,...rest)}
+ mesh.sortObjects=false;mesh.computeBoundingSphere();mesh.name='Prams';mesh.castShadow=mesh.receiveShadow=true;return mesh
 }
