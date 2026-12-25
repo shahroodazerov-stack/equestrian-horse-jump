@@ -102,14 +102,14 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const slack=kept?1:0,d=near.distanceTo(s.at),eye=hold.at.subVectors(camera.position,s.at).normalize(),p=near_.copy(s.at).project(camera),far=s.at.distanceTo(shoulderAt(camera,other_(),s.at,shoulder))
    // Not under the other arm.
    hold.to.subVectors(right.elbow,near);const k=clip(hold.out.subVectors(s.at,near).dot(hold.to)/Math.max(1e-4,hold.to.lengthSq())),under=hold.out.addScaledVector(hold.to,-k).length()
-   fits=d>.235-.035*slack&&d<.70+.08*slack&&eye.dot(s.out)>.34-.12*slack&&Math.abs(p.x)*wide<wide-.16+.10*slack&&p.y>-.86-.1*slack&&p.y<.80+.1*slack&&far<.80+.08*slack&&under>.15-.04*slack&&!crosses(s.at)
+   fits=d>.235-.035*slack&&d<.70+.24*slack&&eye.dot(s.out)>.34-.12*slack&&Math.abs(p.x)*wide<wide-.16+.10*slack&&p.y>-.86-.1*slack&&p.y<.80+.1*slack&&far<.80+.16*slack&&under>.15-.04*slack&&!crosses(s.at)
   }
   if(!kept){
    if(!fits||o.u<1&&o.on>.02)return false
    o.holds=side;o.lost=0;o.tied=false;o.shut=0;o.lag.set(0,0,0);if(o.on>.02){o.from.copy(o.held);o.u=0}else{o.on=.021;o.u=1;o.normal.copy(s.out)}
   }else o.lost=fits?0:o.lost+dt
   // Whoever lets go opens the fingers first.
-  const stays=o.lost<.30;if(!stays&&o.shut<.08&&near){collar.give(side,0);o.held.copy(s.at).addScaledVector(s.out,.02);o.holds=o.shut=0;o.lost=0;return false}
+  const stays=o.lost<.55;if(!stays&&o.shut<.08&&near){collar.give(side,0);o.held.copy(s.at).addScaledVector(s.out,.02);o.holds=o.shut=0;o.lost=0;return false}
   if(o.u<1)o.u=Math.min(1,o.u+dt/.80)
   o.on=clip(o.on+(stays||o.shut>.3?dt/.45:near?0:-dt/.36));if(o.on<=.02){collar.give(side,0);left.show(false);felt?.lay(1);o.on=0;o.u=1;o.holds=o.shut=0;return true}
   const come=soft((o.on-.02)/.98),there=Math.min(o.u,come),goal=stays&&there>.80?1:0;o.shut+=(goal-o.shut)*(1-Math.exp(-dt*(goal?7:12)))

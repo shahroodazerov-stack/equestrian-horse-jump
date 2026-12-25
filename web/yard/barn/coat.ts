@@ -45,18 +45,18 @@ export const near:readonly (readonly [string,string])[]=[
  ['scarHere*clamp(.46+.5*hideFine+.7*tone,.12,.78)','scarHere*clamp(.10+.5*hideFine+.5*tone,.02,.34)'],
  ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));']
 ]
-type Taught={coatMap:{value:T.Texture}}
+type Taught={coatMap:{value:T.Texture},ahead:{value:T.Vector3}}
 const taught=new WeakMap<T.Material,Taught>()
 let none:T.DataTexture|undefined
 const clean=()=>{if(!none){none=new T.DataTexture(new Uint8Array([0,128,0,128]),1,1,T.RGBAFormat);none.needsUpdate=true}return none}
 function dressed(material:Loose['material']):Taught{
  const known=taught.get(material);if(known)return known
  const before=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey.bind(material)
- const coatMap={value:clean() as T.Texture}
+ const coatMap={value:clean() as T.Texture},ahead={value:new T.Vector3(1,0,0)}
  material.onBeforeCompile=(s,q)=>{
-  before(s,q);Object.assign(s.uniforms,{coatMap});for(const [was,is] of near)s.fragmentShader=s.fragmentShader.replace(was,()=>is)
+  before(s,q);Object.assign(s.uniforms,{coatMap,ahead_:ahead});for(const [was,is] of near)s.fragmentShader=s.fragmentShader.replace(was,()=>is)
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
-  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;float dust_,laid_,cake_,grit_,tufts_;
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec3 ahead_;float dust_,laid_,cake_,grit_,tufts_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -65,14 +65,16 @@ function dressed(material:Loose['material']):Taught{
     // It runs out in lanes along the hair, long ones and short ones, as the bristles leave it.
     vec3 lane_=vec3(.80*dustAt.y-.60*dustAt.x,.80*dustAt.x+.60*dustAt.y,dustAt.z);float lane1_=dn_(lane_*vec3(62.,4.6,14.)),lane2_=dn_(lane_*vec3(165.,11.,30.)+7.);
     vec2 rag_=vec2(.80,.60)*((lane1_-.5)*.105+(lane2_-.5)*.060)+(vec2(dn_(dustAt*150.),dn_(dustAt*150.+5.))-.5)*.010+vec2(.012,-.006)*hideFine;
-    vec2 there_=vec2(dustAt.x+1.08,dustAt.y)+rag_;const vec2 all_=vec2(2.70,2.26);
+    const vec2 all_=vec2(2.70,2.26);vec2 there_=vec2(dustAt.x+1.08,dustAt.y);
+    // Where no brush has been the dust lies as the straw left it, in patches and not in lanes.
+    vec4 plain_=texture2D(coatMap,there_/all_);float brushed_=smoothstep(.22,.60,abs(mix(plain_.a,plain_.g,smoothstep(.02,-.02,dustAt.z))*2.-1.));rag_*=mix(.22,1.,brushed_);there_+=rag_;
     vec4 c_=.40*texture2D(coatMap,there_/all_)+.20*(texture2D(coatMap,(there_+vec2(.017,.006))/all_)+texture2D(coatMap,(there_+vec2(-.013,.014))/all_)+texture2D(coatMap,(there_+vec2(-.004,-.019))/all_));vec2 own_=mix(c_.ba,c_.rg,smoothstep(.02,-.02,dustAt.z));
     float far_=smoothstep(.0012,.006,length(fwidth(dustAt)));
     grit_=mix(dn_(dustAt*vec3(340.,520.,340.))*.6+dn_(dustAt*vec3(140.,60.,140.))*.4,.5,far_*.7);
     float n_=dn_(dustAt*31.)*.6+dn_(dustAt*83.)*.4;
     laid_=own_.y*2.-1.;dust_=clamp(own_.x*1.15-.25*(n_-.4)*step(.02,own_.x),0.,1.);
     // Where half of it is gone it is gone from some hairs and still lies on others.
-    {float half_=smoothstep(.0,.12,dust_)*smoothstep(.52,.16,dust_);dust_=clamp(dust_+(.55*lane1_+.45*lane2_-.52)*.62*half_*(1.-.5*far_),0.,1.);}
+    {float half_=smoothstep(.0,.12,dust_)*smoothstep(.52,.16,dust_);dust_=clamp(dust_+(.55*lane1_+.45*lane2_-.52)*.62*half_*(1.-.5*far_)*mix(.25,1.,brushed_),0.,1.);}
     // Dust sits on the tips of the hair. Mud holds them together in scales.
     float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.50,1.20,dust_+.30*(m_-.5));
     // A dusty coat stands up in tufts, a finger wide and longer with the hair.
@@ -111,7 +113,7 @@ function dressed(material:Loose['material']):Taught{
 `).replace('vec3 totalDiffuse =',`{
     // Where the thigh goes in behind the flank there is a fold as deep as a hand. The picture of the shadows
     // is too coarse for it, and light stood in there like a wedge of orange.
-    vec3 lies_=normalize(cross(dFdx(restAt),dFdy(restAt))+1e-9);float fold_=smoothstep(.30,.62,abs(lies_.x))*smoothstep(-.70,-.60,restAt.x)*smoothstep(-.26,-.33,restAt.x)*smoothstep(.72,.86,restAt.y)*smoothstep(1.30,1.20,restAt.y);
+    float fold_=smoothstep(.10,.45,dot((vec4(normalize(vNormal),0.)*viewMatrix).xyz,ahead_))*smoothstep(-.70,-.60,restAt.x)*smoothstep(-.26,-.33,restAt.x)*smoothstep(.72,.86,restAt.y)*smoothstep(1.30,1.20,restAt.y);
     reflectedLight.directDiffuse*=1.-.90*fold_;reflectedLight.directSpecular*=1.-fold_;reflectedLight.indirectDiffuse*=1.-.42*fold_;
    }
    {
@@ -141,7 +143,7 @@ function dressed(material:Loose['material']):Taught{
    vec3 totalDiffuse =`)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
- const own={coatMap};taught.set(material,own);return own
+ const own={coatMap,ahead};taught.set(material,own);return own
 }
 export type Coat=ReturnType<typeof dusty>
 // `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
@@ -164,10 +166,12 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
   }
  }
  map.needsUpdate=true
- const {coatMap}=dressed(l.material);coatMap.value=map
+ const {coatMap,ahead}=dressed(l.material);coatMap.value=map
  const at=(x:number,y:number,side:number)=>{const [u,v]=cell(x,y),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=W||j>=H?-1:4*(j*W+i)+(side<0?0:2)}
  return {
   map,
+  // Which way he looks in the barn.
+  heads(heading:number){ahead.value.set(Math.cos(heading),0,-Math.sin(heading))},
   dust(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k]/255},
   laid(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k+1]/127.5-1},
   // One touch of the brush: where, how wide, how firm, and whether it went
