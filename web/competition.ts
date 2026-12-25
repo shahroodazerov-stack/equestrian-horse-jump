@@ -3,7 +3,7 @@ import {raised} from '../content/classes'
 import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
 import {railAt} from './show'
-import {older,rated,strain,tested} from './career/riding'
+import {older,galloped,rated,strain,tested} from './career/riding'
 // The first riding that had rivals of its own in a championship. Those of 24 and later
 // ride like the best of a show.
 const begun=23
@@ -59,9 +59,10 @@ export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Sessi
  for(let j=field.length-1;j>0;j--){let k=Math.floor(r()*(j+1));[field[j],field[k]]=[field[k],field[j]]}
  return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated,...(id==='dress'||id==='event'?{flat:tested}:{})}
 }
-// What this round is ridden on. The country stays where it is until Riding says that it may
-// move.
-export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode?undefined:s.v)??older
+// What this round is ridden on. The country moved with the ring when both got to 30: a
+// championship that was begun on 25 still gallops on the old one, and every other one on the
+// riding of the single rides.
+export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode?(s.v??0)<30?undefined:galloped:s.v)??older
 // How tired the horse starts, in the words of that riding.
 export const tiredOf=(s:Session,c:Course)=>ridingOf(s,c)===older?s.fatigue:strain(s.fatigue)
 export const convert=(score:number)=>Math.round((100-score)*15)/10
@@ -75,7 +76,10 @@ export const mean=(r:Result[])=>r.reduce((s,v)=>s+v.score,0)/r.length
 type Others={rail:number,better:number,steep:number,stop:number,shy:number,pace:number,swift:number,day:number}
 const others:Record<number,Others>={
  23:{rail:.12,better:.07,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.35,day:.5},
- 25:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4}
+ 25:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4},
+ // Ridden again on 30: a good rider wins the jumping in 14 of 100, a practised one in 30, whoever
+ // asks for no leg of his own in none. The numbers of 25 do that.
+ 30:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4}
 }
 export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  let r=rand(seed+q.bib*1234567),h=q.risk
@@ -87,7 +91,9 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
   return {status:1,score:riding===older?52+h*21+r()*10:49.1+h*27+r()*9,time:duration*(.94+r()*.14)}
  }
  const field=c.mode?undefined:others[riding]
- let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
+ // Across country every scripted rider is home inside the time since 30. The others were
+ // half of them late at the pace of before, and that was a lead for nothing.
+ let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():c.mode===2?riding>=30?9.35+.25*h+.8*r():8.84+.35*h+.92*r():5.48+.35*h+.92*r()))/100
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
   if(field){

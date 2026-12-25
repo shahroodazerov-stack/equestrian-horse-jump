@@ -19,7 +19,7 @@ sys.dont_write_bytecode=True
 from keys import key
 
 PACKS={'calls':['rail','rub','stop','recap','fall','unseated','look','spook','runout','stumble','slip','stirrup','found','buck','empty','foot','wet','out','fence','number','part','kind of fence'],
-       'round':['next','jump','neat','run','turn','line','long','deep','later','back','start','more','horse','first name'],'result':['end','sum','why','board','time','hundredths','tenths','place','part of a second','family name']}
+       'round':['next','jump','neat','run','turn','line','long','deep','later','back','start','more','horse','first name'],'result':['end','sum','why','board','time','hundredths','tenths','margin','place','part of a second','family name']}
 WRONG=1        # so many words may differ in what was heard
 LEVEL=-20.     # loudness of a voice over all its files, as in build.py
 HEAD,TAIL,CUT=.05,.12,.05   # quiet before, behind, and at an edge inside a sentence

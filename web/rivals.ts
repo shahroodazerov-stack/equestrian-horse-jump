@@ -189,7 +189,8 @@ export const sizes=[25,30,34,36,40,44]
 const windows:[number,number][]=[[165,400],[115,320],[68,250],[26,190],[1,125],[1,75]]
 const region=(lon:number)=>lon<-30?0:lon>60?2:1
 // `foe` is your rival, who starts in every class that you ride. See web/career/rival.ts.
-export type Lineup={riders:number[],teams?:string[],foe?:number}
+// `known` is somebody from the first evening of the player, see web/career/start.ts.
+export type Lineup={riders:number[],teams?:string[],foe?:number,known?:number}
 export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank[],you?:string):Record<string,Lineup>{
  const r=dice(seed,'week',season,week),now=stamp(season,week),guests=w.riders.filter(q=>q.cast&&isHere(q,now)&&!injured(q,now)),everyone=[...w.riders.filter(q=>!q.cast&&!injured(q,now)),...guests],busy=new Set<number>(),out:Record<string,Lineup>={},place=new Map(ranks.map(q=>[q.id,q.place]))
  const shows=[...inWeek(season,week)].sort((a,b)=>Number(b.legs.includes('championship'))-Number(a.legs.includes('championship'))||b.level-a.level)
@@ -289,6 +290,11 @@ const quiet=6.08,stride=[quiet,quiet*1.047,quiet*.955]
 export const gainOf=(push:number,tall:number)=>(push===1?clock.off:clock.speed)-clock.high*clamp((tall-120)/40,0,1.2)
 export const ability=(q:Rival,h:Mount,grass:boolean,big:boolean)=>clamp((.6*q.s+.4*h[2]+.55*q.f+(grass?.3:-.3)*q.g+(big?.35*q.k:0))/100,.05,1.02)
 const reach=(a:number)=>1.164+.402*a
+// Nobody gets faster than this over an even stride. It is a bend and no wall: up to `from`
+// everybody keeps what he has, and beyond it each has a little less of it than the one who is
+// quicker. As a wall it gave the quick ones of a jump-off the same hundredth.
+export const top={from:.12,most:.17}
+export const eased=(x:number)=>x<=top.from?Math.max(-.14,x):top.from+(top.most-top.from)*(1-Math.exp((top.from-x)/(top.most-top.from)))
 // Rails of one fence at the strength of real fields. The first part grows with
 // the height above what a pair is at home at, the second is what happens to
 // everybody at every height: a bad distance, a horse that looks elsewhere. `tired`
@@ -296,13 +302,15 @@ const reach=(a:number)=>1.164+.402*a
 // count. Your horse is tired in the second round, and so are theirs.
 // `height` was .0282 until the courses began more kindly and some became shorter: over 1.50 m
 // a field was clear in 38 of 100 rounds then, and it is 25 in real results.
-const rough={height:.0299,over:.126,always:.0285,haste:.65,tired:.6}
+export const rough={height:.0299,over:.126,always:.0285,haste:.65,tired:.6}
 // Against the clock, as shares of a quiet pace, set against the scripted riders of
 // tools/career/balance.ts on the riding of today: where a class starts, what the
-// quickest have over the slowest, what the height takes (between 1.20 and 1.60 m whoever
-// jumps clear goes a sixth of a metre a second slower on 26, it was a third on 25), and how
-// much a rider decides on the day. Who dares more has more rails, too.
-export const clock={speed:.006,off:.03,swift:.066,high:.065,day:.026,dares:.3}
+// quickest have over the slowest, what the height takes, and how much a rider decides on
+// the day. Who dares more has more rails, too. On 30 a horse on his rider's own reins gets
+// round a jump-off at 6.7 metres a second and seldom has a rail for it, half a metre more
+// than under the help of the club. So the quick ones are quicker than they were on 26 and
+// the slow ones slower: whoever is a beginner still beats some of them.
+export const clock={speed:-.07,off:-.05,swift:.24,high:.05,day:.035,dares:.3}
 // Across the country the strength of a field is how often a horse stops and how far from the
 // time allowed its rider comes home, before it or after it. Both follow the rails of the ring
 // from a distance: at 100 they are as they were, at 0 there are 1.8 times the stops.
@@ -328,14 +336,15 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  if(field)time=c.limit*(1+(afield.late-.12*swift+bell(r)*afield.day)*wild.miss)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
  else{
-  time=c.len/(v*(1+clamp(gainOf(push,t.tall)+clock.swift*swift+clock.day*dare,-.06,.103)))
+  time=c.len/(v*(1+eased(gainOf(push,t.tall)+clock.swift*swift+clock.day*dare)))
   // Whoever is slow is still in time, as long as nothing goes wrong.
   const near=c.limit*.93,room=c.limit*.055;if(time>near)time=near+room*(1-Math.exp((near-time)/room))
   time+=stops*9
  }
- time=Math.max(c.len/(v*1.103)*Number(!field),time);time=whole(time*100)/100
+ time=Math.max(c.len/(v*(1+top.most))*Number(!field),time);time=whole(time*100)/100
  const over=Math.max(0,time-c.limit)
- faults+=field?whole(4*Math.ceil(over))/10:Math.ceil(over/(c.mode===3?1:4))
+ // Every second begun, as in the ride itself since version 30.
+ faults+=field?whole(4*Math.ceil(over))/10:Math.ceil(over)
  return [whole(faults*10)/10,time,out,...(field?[whole(Math.abs(time-c.limit)*100)/100]:t.split?[whole(time*t.split*100)/100]:[])] as Sheet
 }
 // A dressage test in penalties: the better the pair works at home, the fewer.

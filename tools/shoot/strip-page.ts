@@ -31,6 +31,7 @@ import {presets} from '../../web/view/presets'
 export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:string,act?:Moment,tall?:number,off?:number[],side?:number[]}
 export async function open(canvas:HTMLCanvasElement){
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
+ // The dice are the same as in scripted.ts, so that a tick found there is the same moment here.
  const ride=async(c:Course,mount:number,name:string)=>{
   const [who,dice]=name.split(':') as [keyof typeof skills,string?],version=newest(c.mode),wasm=await loadCore(version),skill=skills[who],set={version,mount:{...neutral,...traitsOf(mount)}}
   // The riding of open country is older and is guided along its line, at a gallop.
@@ -44,7 +45,7 @@ export async function open(canvas:HTMLCanvasElement){
    while(!r.finished&&r.s[0]<120*700){const x=empty();hand(r.s,r.judge!,r.judge!.m,x,r.sim as never);r.step(x)}
    const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,mount%3,d.help,0,2,d)
   }
-  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,set),rider=new Rider(c,skill,Number(dice??(who==='near'?7:1)))
+  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,set),rider=new Rider(c,skill,dice??(who==='near'?'7':'1'))
   while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c
   return new Run(wasm,c,mount%3,d.help,0,3,d)
@@ -69,7 +70,7 @@ export async function open(canvas:HTMLCanvasElement){
   const own=(view.actor as any).way;if(own)own.ride=run.rec
   view.resize(1);view.optics.still=false;shutters.ride=o.open?1/o.open:usual;view.optics.shake=o.shake??.6
   let from=(played?.at??0)+(o.from??0)
-  if(o.off)from=Math.round(run.rec.events.filter(e=>e.type===3)[o.off[0]].tick+120*o.off[1])
+  if(o.off){const jumps=run.rec.events.filter(e=>e.type===3);if(!jumps[o.off[0]])throw Error(`He jumps ${jumps.length} times in this ride, up to tick ${run.rec.ticks} of riding ${run.rec.version}: `+run.rec.events.slice(-3).map(e=>e.type+' at '+e.tick).join(', '));from=Math.round(jumps[o.off[0]].tick+120*o.off[1])}
   if(o.near){const g=run.course.g[o.near[0]];run.seek(0);while((g.p[0]-run.s[1])**2+(g.p[1]-run.s[2])**2>o.near[1]**2&&run.s[0]<run.rec.ticks-20)run.seek(run.s[0]+4);from=run.s[0]}
   view.reset();view.land.clear();run.seek(Math.max(0,from-before*step));run.restoreFooting(view.land.footing!.stepAt)
   const s=run.s

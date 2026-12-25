@@ -24,6 +24,7 @@ import {horseAt} from './pictures'
 import {game,mark} from './brand'
 import {lastPlace} from './clock'
 import {clockLine} from './clock-page'
+import {lastTrail,wildLine} from './wild-page'
 import {film,filmOf} from './film'
 import {lastSeen} from './taken'
 import {rider} from './names'
@@ -64,12 +65,12 @@ const at=(c?:Course)=>c?.land?'land-'+c.land:c?.circuit?String(c.circuit.site):c
 const placeOf=(site?:number,other='')=>{const reel=filmOf(site);return reel?{film:reel}:{pic:other||String(site)}}
 // Large: what one rides. Small: everything else.
 function lines():[Line[],Line[]]{
- const wild=landOf(trails[app.wild<0?byEase[0]:app.wild])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
+ const wild=landOf(trails[app.wild<0?lastTrail(app.disk):app.wild])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
  const day=nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
  // The place that is named is the place one sees.
  const c=quickCourse(),next=now(),site=['first-night','night-off','night-home'].includes(next.act)?5:next.act==='first-class'?9:next.act==='ride'?c.circuit?.site:undefined,ride:Line={...next,...placeOf(site,at(c))}
  return [[...(riding()?[own,ride]:[ride,own.act==='career'?own:{act:'career',name:tr`New career`}]),{...clockLine(),...placeOf(lastPlace(app.disk))},...(day?[{...todayLine(true),pic:String(today(dayOf()).site)}]:[]),{act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),film:'rome'}],
-  [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'duel',name:tr`Two riders`,fact:tr`One computer, in turns`,film:'paris'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
+  [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:wildLine(),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'duel',name:tr`Two riders`,fact:tr`One computer, in turns`,film:'paris'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
 }
 // Who is at the upper right: the rider of the career with the horse of this show, or the pair
 // of the last ride.

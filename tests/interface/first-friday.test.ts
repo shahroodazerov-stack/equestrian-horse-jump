@@ -6,7 +6,7 @@ import {classes} from '../../web/contest'
 import * as K from '../../web/career'
 import {calendar,opening} from '../../content/season-plan'
 import {lessons} from '../../content/lessons'
-import {asNovice,lentAtFirst} from '../../web/interface/first-friday'
+import {asNovice,leads,lentAtFirst,mustBeTold} from '../../web/interface/first-friday'
 import {aidsOf,presetAids,presetOf} from '../../web/interface/aids'
 import {defaults,type Settings} from '../../web/controls'
 import type {Ride} from '../../web/vault'
@@ -47,3 +47,8 @@ for(const k of ['guided','club','expert'] as const){
  ok.equal(asNovice(newcomer(at),cfg),false,k);ok.equal(lentAtFirst(newcomer(at),cfg),undefined,k);ok.equal(JSON.stringify(cfg),was)
 }
 console.log('The first day of a career rides along the line, the second one is his')
+// The page before the ride says the same as the ride does, and changes nothing.
+{
+ const cfg=held(),was=JSON.stringify(cfg);ok.ok(leads(newcomer(at),cfg));ok.equal(JSON.stringify(cfg),was);ok.ok(mustBeTold(newcomer(at),cfg))
+ ok.ok(!leads(after(1),cfg));ok.ok(!mustBeTold(after(1),cfg));ok.ok(!leads(newcomer(at),held({help:2,cues:false,aids:{...presetAids.expert}})))
+}

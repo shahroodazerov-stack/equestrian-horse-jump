@@ -25,3 +25,8 @@ export function asNovice(disk:Known,cfg:Held,here=firstShow(disk.career)?.day===
 }
 // What is lent to him for this one ride. Whoever has set something else himself keeps it.
 export const lentAtFirst=(disk:Known,cfg:Held):Aids|undefined=>firstShow(disk.career)?.day===1&&led(disk)&&presetOf(aidsOf(cfg))==='novice'?nightAids:undefined
+// Whether the next ride will be led, for the page before it. That page comes before the assists
+// of a beginner are set.
+export function leads(disk:Known,cfg:Held){const his={...cfg};asNovice(disk,his);return !!lentAtFirst(disk,his)}
+// And whether he still has to be told that the reins are his.
+export const mustBeTold=(disk:Known,cfg:Held)=>led(disk)&&!aidsOf(cfg).line
