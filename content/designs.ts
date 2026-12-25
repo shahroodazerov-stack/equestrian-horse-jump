@@ -53,6 +53,14 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,1),ox(4,1.04,4,{strides:4})],
   [up(2,6)],[ox(3,1.04,3,{bend:6})]]}
 ,
+ // The first evening of a player: eight fences, and nothing is decided before the last.
+ {id:'night105',question:'Eight fences. Three of them stand in one line up the hall, and the widest comes last.',name:'First night',lines:[
+  [ox(25,.75,1)],
+  [up(16,4),ox(14,.85,2,{strides:5})],
+  // The line to remember: up the hall towards the great clock, four strides and four.
+  [up(12,0),ox(10,.9,5,{strides:4}),up(8,6,{strides:4})],
+  [up(8,3)],
+  [ox(0,.95,1)]]},
  {id:'dash105',question:'Six fences, two turns with a way inside: from 1 to 2 and from 3 to 4. Dare both and you win two seconds.',name:'Nave dash',mode:3,lines:[
   [ox(12,.95,1)],
   [up(6,4),ox(6,1,6,{strides:4})],

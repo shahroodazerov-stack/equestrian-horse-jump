@@ -17,6 +17,7 @@ import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {neutral} from '../../content/horse'
 import {coursesAt,stops} from '../../content/circuit'
+import {dash,nightAt} from '../../content/drawn'
 import {cut,shortened} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
 import {newest} from '../../web/riding-core'
@@ -30,7 +31,7 @@ process.env.RIDE22??=root+`public/ride${version}.wasm`
 if(!existsSync(process.env.RIDE22))throw Error('There is no '+process.env.RIDE22)
 export function courses(){
  const all=new Map<string,Course>()
- stops.forEach((_,site)=>{for(const c of coursesAt(site))if(c.mode===0||c.mode===3){all.set(c.id,c);if(shortened(c)){const j=cut(c);all.set(j.id,j)}}})
+ stops.forEach((_,site)=>{for(const c of [...coursesAt(site),...[dash(site),nightAt(site)].flatMap(c=>c??[])])if(c.mode===0||c.mode===3){all.set(c.id,c);if(shortened(c)){const j=cut(c);all.set(j.id,j)}}})
  return [...all.values()].filter(c=>c.id.includes(process.env.ONLY??''))
 }
 const kinds=['beginner','good','near'] as const

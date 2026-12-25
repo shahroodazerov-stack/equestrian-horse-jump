@@ -8,7 +8,7 @@ import {raised,sixbars} from '../../content/classes'
 import {len,length} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {designs} from '../../content/designs'
-import {dash,drawnAt,stations} from '../../content/drawn'
+import {dash,drawnAt,nightAt,stations} from '../../content/drawn'
 import {cut,shortened,shortWays} from '../../content/jumpoff'
 import {homeCourse} from '../../content/exercises'
 import {atHome} from '../../content/home'
@@ -56,6 +56,12 @@ for(const [site,quick] of [...Object.keys(designs).map(k=>[+k,dash(+k)] as const
  for(const g of quick.g)if(g.k){let n=0,inside=false;for(const p of quick.route){const near=len(p,g.p)<4.4;if(near&&!inside)n++;inside=near}assert.equal(n,1,quick.id+' passes fence '+g.num+' once')}
  if(site<0){assert.equal(homeCourse(quick.id),quick);assert.ok(atHome(quick)&&!homeCourse('dash-home-333'));continue}
  assert.equal(courseAt(site,quick.id),quick);assert.equal(courseAt(site,quick.id+'h120x'),raised(quick,120,true));assert.ok(!coursesAt(site).includes(quick))
+}
+// The first evening: eight fences, five in the jump-off, the widest last, all in the ring.
+{
+ const c=nightAt(5)!,j=cut(c),{half,north}=floors[5];assert.equal(c.g.length-2,8);assert.equal(j.g.length-2,5);assert.ok(c.g.at(-2)!.h===Math.max(...c.g.map(g=>g.h))&&c.g[1].h<c.g.at(-2)!.h-.2)
+ for(const q of [c,j]){assert.ok(q.route.every(([x,y])=>Math.abs(x)<half-3&&y<north-3&&y>-56),q.id);for(const x of [false,true]){const h=raised(q,120,x);assert.equal(courseAt(5,h.id),h)}}
+ assert.ok(!coursesAt(5).includes(c)&&c.len<300)
 }
 // The six bars stand inside a small ring too, with room to pull up behind the last.
 for(const north of [undefined,...new Set(Object.values(floors).map(q=>q.north))]){
