@@ -13,14 +13,14 @@ import {open as reels} from './strip-page'
 // fov: height of the picture in degrees. foot: share of the picture under the ground at the fence.
 // way: no fence, he canters there. The degrees say where he goes to, seen by the lens: 0 away
 // from it, -90 to the left, 180 towards it. beat: the moment of the stride. nth: the second
-// best moment, the third best and so on. kind: which part of it the lists show, see menu.py. free: metres between him and the next fence.
-export type Row={name:string,site:number,track?:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number,way?:number,beat?:number,nth?:number,free?:number,kind?:string}
+// best moment, the third best and so on. bare: the place alone, before he has come in. kind: which part of it the lists show, see menu.py. free: metres between him and the next fence.
+export type Row={name:string,site:number,track?:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number,way?:number,beat?:number,nth?:number,free?:number,bare?:boolean,kind?:string}
 export async function open(canvas:HTMLCanvasElement){
  await reels(canvas)
  const w=window as any,deg=Math.PI/180
  const turn=(a:number)=>Math.abs(((a%360)+540)%360-180)
  const take=async(row:Row,frames:number)=>{
-  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012,way,beat=.28,nth=0,free=9,track}=row
+  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012,way,beat=.28,nth=0,free=9,track,bare}=row
   // Begin anywhere to have the place and the ride.
   const o={site,cam:0,from:240,every:2,lead:1,mount,evening,night,rider,weather,track}
   await w.reel(o)
@@ -63,9 +63,11 @@ export async function open(canvas:HTMLCanvasElement){
   lens.updateProjectionMatrix()
   // The big screen shows him with his name and his time, as in a round.
   const next=gates[s[24]]as{num?:number}|undefined
-  view.land.board((s[26]+.001).toFixed(2),String(s[27]),['GRE','12','Elena Vardis',horses[run.course.circuit?.mount??mount].name].join('   '),'NEXT   '+(next?.num??''))
+  const boardOf=()=>['GRE','12','Elena Vardis',horses[run.course.circuit?.mount??mount].name].join('   ')
+  view.land.board((s[26]+.001).toFixed(2),String(s[27]),boardOf(),'NEXT   '+(next?.num??''))
   view.lend(lens,{focus:back,aperture:pupil,travel:undefined})
-  const {out}=await w.more(frames,'image/png');view.lend()
+  if(bare){view.actor.root.visible=false;view.land.board('0.00','0',boardOf(),'NEXT   1')}
+  const {out}=await w.more(frames,'image/png');view.lend();view.actor.root.visible=true
   return {png:out.at(-1),fence:best,miss:Math.round(near),tick}
  }
  // The rows are asked for from outside. The film page knows the ride.
