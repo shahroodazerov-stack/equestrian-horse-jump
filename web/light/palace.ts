@@ -180,7 +180,7 @@ const linen=()=>{
 const lampShade=[.06,.11]
 // How much of the sun a rib takes away on a clear day. Old glass scatters a part of the sun,
 // and that part goes round the ribs.
-const ribs=.66
+const ribs=.80
 // Degrees to the right of straight ahead and degrees of height, as in places.ts.
 // The second row stands across from the first and a little behind, so that there is light on
 // the quarters of a horse that one follows, whichever way he goes. At 104 it only grazed them,
@@ -198,7 +198,8 @@ type P2=[number,number]
 // eyes. From ahead the peak lays its shade over them, as it does on every rider in the sun.
 export const operators={front:[rig[5][0][0],rig[5][0][1]-1,rig[5][0][2]] as P3,right:[rig[5][1][0],rig[5][1][1]-1,rig[5][1][2]] as P3,back:[18,20.6,-gallery.d[0]+1.4] as P3,beam:2.3,lap:2.8}
 // How strong the two lamps are on the lap, in the units of the row: he has one of them now, not two.
-const lapLight={key:3.8,second:4.2}
+// At 3.8 and 4.2 a white saddle cloth burned out and a navy jacket was the blue of a workman's.
+const lapLight={key:2.9,second:3.1}
 const sunAxis=(c:Course)=>lampTurn(...(spotFor({...c,conditions:undefined})?.sun??[50,46])).normalize()
 const named=new WeakMap<T.Scene,(look?:Look,fresh?:boolean)=>void>()
 // Eight o'clock, whatever hour the last ride had: the prize-giving calls this when it begins,
@@ -214,6 +215,10 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  bin.push(glass);sc.getObjectByName('Vault glazing')?.traverse(o=>{if(o instanceof T.Mesh)o.material=glass})
  // Beside the dome the roof has gaps, and after dark nothing may shine in there.
  const skies:T.Object3D[]=[];sc.traverse(o=>{if(/^(Photographed sky|Cloud layer|Iron tower)$/.test(o instanceof T.Mesh&&(o.material as T.Material).name||o.name))skies.push(o)})
+ // The windows of the houses in the hall mirror the photographed sky, which stays what it was at noon. After dark they have as
+ // much of it as there is behind the panes of the roof: in the prize-giving one of them showed clouds in the sun.
+ const mirrors:{u:Record<string,T.IUniform>,was:Record<string,number>}[]=[],met=new Set<T.Material>()
+ sc.traverse(o=>{for(const m of [(o as T.Mesh).material??[]].flat() as T.ShaderMaterial[])if(!met.has(m)&&(m.name==='Glass'||m.name==='Photographed sky')&&m.uniforms?.gain){met.add(m);mirrors.push({u:m.uniforms,was:{gain:m.uniforms.gain.value,...(m.name==='Glass'?{outside:m.uniforms.outside.value,disc:m.uniforms.disc.value}:{})}})}})
  const far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,probe=sc.getObjectByName('Diffuse surround') as T.LightProbe|undefined
  if(evening)sc.traverse(o=>{if(overhead.test(o.name)||trussed(o))o.traverse(q=>{q.userData.noShadow=true})})
  // Cloth hangs over some bays, and the sand under it lies in the shade.
@@ -266,6 +271,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
   // The prize-giving on a Saturday comes after a ride at eight: the clock goes on, never back.
   const clock=l==='honour'?max(honourHour,(c.conditions?.hour??15)+.7):info.hour as number;if(clock!==shown){shown=clock;sc.getObjectByName('Dial of the great clock')?.userData.show?.(clock)}
   for(const o of skies)o.visible=!r.air
+  const left=r.air?l==='dusk'?.10:.004:1;for(const {u,was} of mirrors)for(const [k,v] of Object.entries(was))u[k].value=v*left
   heads[1].visible=r.lamps>0;glow.color.setRGB(17,16.7,15.8).multiplyScalar(r.lamps)
   sc.background=r.air?new T.Color(...r.pane.zenith).multiplyScalar(.8):own.back
   sun.intensity=r.key??own.sun;sun.color.copy(r.air&&!evening?new T.Color(1,.995,.98):own.tone);second.intensity=(r.key??0)*(r.second??0)

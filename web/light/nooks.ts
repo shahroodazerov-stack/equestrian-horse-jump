@@ -27,7 +27,7 @@ export const deepest={side:.16,under:.30,people:.30}
 // The vault in Paris is glass from end to end. The iron and the walls under it have the
 // light of its panes and of the bright sand on them. In photographs the pale wall
 // behind the gallery is a third as bright as the floor, and here it was a tenth.
-const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.55}
+const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26}
 const open={
  nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookSky:{value:null as T.Data3DTexture|null},
