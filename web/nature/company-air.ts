@@ -25,9 +25,9 @@ export function shedding(root:T.Object3D,list:readonly Giver[],clock:T.IUniform<
  m.customProgramCacheKey=()=>'off the stems'
  const o=new T.Mesh(g,m);o.name='Off the stems';o.frustumCulled=false;o.receiveShadow=true;o.userData.noShadow=true;o.visible=false
  const cells=new Map<number,number[]>(),last=new Float32Array(list.length).fill(-99);list.forEach((p,i)=>{const k=key(p.x,p.z);(cells.get(k)??cells.set(k,[]).get(k)!).push(i)})
- let at=0,was=-1,until=-1;const q=rand(4242)
+ let at=0,was=-1,until=-1,q=rand(4242)
  o.userData.select=()=>{
-  const h=wake.value[0],t=clock.value;if(t<was-.01){born.array.fill(1e9);last.fill(-99);until=-1;born.needsUpdate=true}was=t
+  const h=wake.value[0],t=clock.value;if(t<was-.01){q=rand(4242);at=0;born.array.fill(1e9);last.fill(-99);until=-1;born.needsUpdate=true}was=t
   if(h.z>.28){let some=false;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const k of cells.get(key(h.x+square*i,h.y+square*j))??[]){
    const p=list[k];if(t-last[k]<6)continue;const dx=p.x-h.x,dz=p.z-h.y,d=Math.hypot(dx,dz);if(d>(p.over?3.4:3.1))continue
    last[k]=t;const go=wake.value[1],vx=h.x-go.x,vz=h.y-go.y,l=Math.hypot(vx,vz),fast=l>.01&&l<6?1/l:0,many=p.over?5:1+Math.floor(2.4*q());some=true

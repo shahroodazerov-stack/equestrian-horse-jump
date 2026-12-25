@@ -74,7 +74,7 @@ export type Kind={
 const stem=(kind:Stem,min_:number,tall:number,wide:number,more:Partial<Kind>={},s=1):Kind=>({min:min_,tall:tall*s,wide,make:(o,q,fine)=>o.stem(kind,fine,floor(q()*9973),s),...more})
 const cellOf=(t:Twig,q:Q)=>t.cells[0]+floor(q()*(t.cells[1]-t.cells[0]))
 type Extra=(o:Weave,q:Q,p:V3,fine:number,flex:number)=>void
-const berries=(c:C,n:number,r:number,wide:number):Extra=>(o,q,p,fine,flex)=>{const m=fine>1?n:fine?ceil_(n*.4):2,s=fine>1?1:fine?1.45:2.1;for(let i=0;i<m;i++){const a=i*2.4,d=wide*sqrt((i+.4)/m);o.bead([p[0]+d*cos(a),p[1]-.03-.5*d+.02*q(),p[2]+d*sin(a)],r*s*(.8+.4*q()),mul(c,.75+.5*q()),flex,fine)}},ceil_=Math.ceil
+const berries=(c:C,n:number,r:number,wide:number):Extra=>(o,q,p,fine,flex)=>{const m=fine>1?ceil_(n*.7):fine?ceil_(n*.35):2,s=fine>1?1.12:fine?1.5:2.1;for(let i=0;i<m;i++){const a=i*2.4,d=wide*sqrt((i+.4)/m);o.bead([p[0]+d*cos(a),p[1]-.03-.5*d+.02*q(),p[2]+d*sin(a)],r*s*(.8+.4*q()),mul(c,.75+.5*q()),flex,0)}},ceil_=Math.ceil
 // The seed of the wild clematis: silver feathers in a ball, the whole hedge grey with it in October.
 const beard:Extra=(o,q,p,fine,flex)=>{const m=fine>1?16:fine?7:3;for(let i=0;i<m;i++){const a=q()*6.283,e=q()*1.9-.6,l=.045+.035*q(),w=fine>1?.0035:fine?.009:.022,d:V3=[cos(a)*cos(e),sin(e),sin(a)*cos(e)],t:V3=[p[0]+d[0]*l,p[1]+d[1]*l,p[2]+d[2]*l],s:V3=[-sin(a)*w,w*.4,cos(a)*w];o.quad([p[0]-s[0]*.3,p[1],p[2]-s[2]*.3],[p[0]+s[0]*.3,p[1],p[2]+s[2]*.3],[t[0]+s[0],t[1]+s[1],t[2]+s[2]],[t[0]-s[0],t[1]-s[1],t[2]-s[2]],mul([.52,.50,.44],.7+.6*q()),1,[flex,flex,flex,flex],1,[d[0]*.5,.7,d[2]*.5])}}
 // A thicket of young shoots out of one root: they lean out, and the twigs stand off to all sides.

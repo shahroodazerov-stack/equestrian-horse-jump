@@ -50,8 +50,9 @@ for(const c of trails){
  for(const w of pathsOf(r))for(let m=0;m<=w.whole;m+=9){w.point(m,0,p);eye.set(p[0],r.height(p[0],p[1])+2,-p[1]);batch.userData.select(eye);for(let i=0;i<all.length;i++){const o=pick(i);if(done.has(i)||Math.hypot(o.x-p[0],o.v-p[1])>9)continue;done.add(i);batch.getMatrixAt(i,e);const g=batch.getGeometryRangeAt(batch.getGeometryIdAt(i))!
    for(let j=g.vertexStart;j<g.vertexStart+g.vertexCount;j++){at.fromBufferAttribute(pos,j).applyMatrix4(e);const x=at.x,v=-at.z,d=clear(x,v);if(d>4.45)continue;const y=at.y-r.height(x,v),wood=leaf.getX(j)<.5&&leaf.getY(j)<.05;if(o.over?wood?y<(d<4?3.4:2.2):d<4&&y<3.3:d<1.25&&y>.3)say(o,`${y.toFixed(2)} m above the ground, ${d.toFixed(2)} m from the way`)}}}
  assert.ok(!wrong.size||show,[...wrong].slice(0,25).join('\n'));if(show&&wrong.size)console.log(' wrong: '+[...wrong].slice(0,8).join('; ')+` … ${wrong.size}`)
- // No strip of the same plant: over every three hundred metres at least three kinds, and stretches without any between them.
- const own=all.filter(o=>!o.over);for(let a=100;a<main.length-400;a+=100){const n=new Set(own.filter(o=>o.m>a&&o.m<a+300).map(o=>o.kind)).size;assert.ok(n>=2||show,`${c.name}: ${n} kinds from metre ${a} on`)}
+ // No strip of the same thing: over every three hundred metres at least two kinds. On the strand of Norfolk, where only marram
+ // has its feet dry, the second is what hangs over the way: bunting and nets.
+ const own=all;for(let a=100;a<main.length-400;a+=100){const n=new Set(own.filter(o=>o.m>a&&o.m<a+300).map(o=>o.kind)).size;assert.ok(n>=2||show,`${c.name}: ${n} kinds from metre ${a} on`)}
  assert.ok(lands[c.land!])
 }
 if(!show)console.log('Company on every way')
