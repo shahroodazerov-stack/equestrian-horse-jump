@@ -1,5 +1,4 @@
 import {sow} from './flora'
-import {loges,logeLights} from './loges'
 import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
 import {palaisGlass,vaultGlass} from './glass-roof'
@@ -156,16 +155,16 @@ function pavilion(st:T.Group){
  box(g,pearl,0,14.95,-18.9,56.7,.3,6.6)
 }
 
-function winterGarden(root:T.Group,glass:boolean){
+function winterGarden(root:T.Group,glass:boolean,low:boolean){
  const panes=group(root)
- if(glass)vaultGlass(panes)
+ if(glass)vaultGlass(panes,low)
  else hallRoof(root)
  const high=glass?nave.eave:26
  for(const j of [-1,1]){
   // Beside the great window of the crossing the outer wall stops at the gallery.
   if(glass){const x=j*(nave.half+3.4),e=nave.length/2;box(root,stone,x,5.1,nave.z,1,10.2,2*cross.pier);for(const s of [-1,1]){const l=e-cross.pier;box(root,stone,x,high/2,nave.z+s*(cross.pier+l/2),1,high,l)}box(root,stone,0,high/2,nave.z+j*e,2*nave.half+6.8,high,1)}
   else{box(root,ink,j*68,high/2,0,1,high,166);box(root,ink,0,high/2,j*83,136,high,1)}
-  if(glass)lunette(root,panes,j)
+  if(glass)lunette(root,panes,j,low)
  }
  if(glass){
   // Keep the glazing out of the opaque shell bake. Otherwise the
@@ -179,14 +178,14 @@ function winterGarden(root:T.Group,glass:boolean){
 
  }
 }
-export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
+export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30,low=false){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
- if(scene==='hall'){luminaires(sc,lamps);logeLights(sc)}
+ if(scene==='hall')luminaires(sc,lamps)
  root.name=stops[site].name
  const glass=scene==='glass',hall=scene==='hall'
- if(glass||hall)winterGarden(root,glass)
+ if(glass||hall)winterGarden(root,glass,low)
  for(let side=0;side<4;side++){
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
   const g=group(root,-d*sin(a),0,-d*cos(a));g.rotation.y=a
@@ -198,11 +197,8 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    }
    if(long)palms(g,w)
   }else if(glass){
-   palaisArcade(root,side)
-  }else if(hall){
-   loges(g,side)
-   standardArms(g,side)
-  }
+   palaisArcade(root,side,low)
+  }else if(hall)standardArms(g,side)
   if(side===2)glass||hall?passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene)):wayIn(g,entry,site)
  }
  glazing(sc,root,night,glass||hall)

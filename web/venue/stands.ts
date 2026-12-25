@@ -24,7 +24,6 @@ import {handFlags,hoist} from '../hand-flags'
 import {housing,results} from '../lamps'
 import {ledWall} from '../led-wall'
 import {boardHouse} from '../arena/board-house'
-import {hosts} from '../loges'
 import {marquee} from '../marquee'
 import {courted} from '../arena/forecourt'
 import {mediaBox} from '../media-box'
@@ -56,7 +55,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs,bays)
  yield
  // The buildings that stand in this place alone.
- if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
+ if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,evening:c.circuit?.hour==='evening',trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
  yield
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,edge=sideOf(ring,side),w=dress?long?L:W:edge.half,d=dress?long?W:L:edge.d
@@ -88,6 +87,8 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
   if(!long&&side===2)continue
   // Paris hires its stands for the week: web/arena/palais-stands.ts builds them and
   // books their seats. Only the cabins of the broadcasters come from here.
+  // The bowl of Geneva: web/arena/geneva-stands.ts.
+  if(!dress&&stop.scene==='hall')continue
   if(!dress&&stop.scene==='glass'){for(const x of cabins[side]??[])broadcasts.push(mediaBox(sc,st,x,side,c.circuit!.site,dress,performanceMode));continue}
   const rows=long?dress?8:14:dress?6:12,nBay=Math.floor(w/5.25)
   for(let b=0;b<nBay;b++){
@@ -301,7 +302,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  yield
  structure.userData.gallerySeats=true
  {
-  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,entryOf(c))]
+  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,entryOf(c),performanceMode)]
   yield
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   // The vault of Paris has thrown its shadow. Its iron is drawn by arena/paris.ts.
@@ -331,8 +332,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
    }
   }
  }
- const balconies=!dress&&stop.scene==='hall'?hosts():[]
- terraces(bays,guests,balconies)
+ terraces(bays,guests)
  if(!dress)photographers(undefined,c.circuit?.site,ring)
  hoist(bays,c);const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}

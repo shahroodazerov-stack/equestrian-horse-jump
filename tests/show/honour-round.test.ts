@@ -32,9 +32,9 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  if(round){
   assert.ok(crew?crew===emptied(c,1):round===about(c,round.side),'it is looked for once')
   if(crew){
-   // Few enough go that it is still the course of today, and none of the others is touched.
+   // Few enough go that it is still the course of today, and none of the others is touched. One of six may go where they practise.
    const stage=cleared(c,crew,parade(crew.course,1,3).slots[0]),stays=c.g.filter(g=>!stage.gone.includes(g));on=stage.course;opened++;most=Math.max(most,stage.gone.length)
-   assert.deepEqual(on.g,stays,where);assert.ok(stage.gone.length<=Math.max(8,c.g.filter(g=>g.k).length/2+2)&&stays.filter(g=>g.k).length>=6,`${where}: ${stage.gone.length} fences go`);for(const g of stage.gone)assert.ok(free(c,...g.p)<.6&&free(on,...g.p)>free(c,...g.p),`${where}: the ring of the round has changed`)
+   assert.deepEqual(on.g,stays,where);assert.ok(stage.gone.length<=Math.max(8,c.g.filter(g=>g.k).length/2+2)&&stays.filter(g=>g.k).length>=Math.min(6,c.g.filter(g=>g.k).length-1),`${where}: ${stage.gone.length} fences go`);for(const g of stage.gone)assert.ok(free(c,...g.p)<.6&&free(on,...g.p)>free(c,...g.p),`${where}: the ring of the round has changed`)
   }
   // Where the lens stands on its tripod for the first picture, nothing is left before it.
   {const stage=cleared(c,crew??{course:c,lane:round,gone:[],stuff:[]},parade(on,1,3).slots[0]),at=post(stage.course,round,26,56),more=infront(stage.course,at,round,26,56),shot=also(c,stage,more)

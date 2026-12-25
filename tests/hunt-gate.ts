@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {visit,coursesAt,stops} from '../content/circuit'
+import {visit,coursesAt,groundsAt,stops} from '../content/circuit'
 import {wingStyle} from '../web/wings'
 import {huntGate} from '../web/hunt-gate'
 import {bake} from '../web/mesh'
@@ -9,13 +9,13 @@ import {tieHeights} from '../web/standard'
 
 const sizes=new Set<string>()
 let total=0
-for(let i=0;i<stops.length;i++)for(const track of coursesAt(i)){
+for(let i=0;i<stops.length;i++)for(const track of i?coursesAt(i):new Set([...groundsAt(0).at(-2)!,...coursesAt(0)])){
  const c=visit(track,i,0,stops[i].sand)
  for(const g of c.g)if(!wingStyle(c,g)&&g.k===1&&(g.style===3||g.style===5)){
   total++;sizes.add(g.w/2+' '+Math.max(1.55,g.h+.44))
  }
 }
-// Athens keeps these fences. The other 31 rings have designs of their own.
+// Athens keeps these fences, on the courses it had before and on those of today. The other 31 rings have designs of their own.
 assert(total>=8)
 let closest=Infinity,min=Infinity,max=0,panels=0
 for(const size of sizes)for(const side of [-1,1])for(const low of [true,false]){

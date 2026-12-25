@@ -25,6 +25,10 @@ The great classes begin in the lane behind the gate (`web/show/entrance.ts`). Th
 
 Inside a wood the wind falls by 7 dB, the leaves rise by 7 dB and the hooves come back from both hands. A sunken lane shuts out the water too. A single tree or a stone wall answers on its own side as he goes by, with a breath of wind. The numbers are in `web/sound/rooms.ts`, the places come from `web/nature/rooms.ts`, and `web/sound/walls.ts` plays the echo. `node tools/sound/round.mjs` with `"open":true` renders the same ride without them.
 
+## Two horses in one ring
+
+Whoever rides beside you is heard from where they are (`web/show/duel/visitor.ts`). The commentators and the stand know the gap at every fence and not only where the display shows it (`lying` in `web/show/duel/play.ts`): they say how the two lie, call a pole of the other one, and nobody talks about the time allowed. `tests/show/side.test.ts` checks that each of these sentences is true when it is said.
+
 ## A jump that came together
 
 From riding 30 on the ride says how well a jump came together (`St.Together`, 0 to 1). The better it was, the less one hears:

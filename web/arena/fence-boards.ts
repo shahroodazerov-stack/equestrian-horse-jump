@@ -50,7 +50,9 @@ const line=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)*
 // Which board of which fence: `n` counts from the top. No two shows cut the same edge.
 export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:boolean,m:T.Material):T.Mesh{
  const w=width/2+.052,H=h.height,t=h.thick,seed=d.site*7+(d.num??1)*3+(d.part??0)*2,[A,B,C]=(d.part??0)===2?[tones[1],tones[0],tones[2]] as const:tones,k=new Timber(2*w+.05,(seed*.31+n*.23)%1),steel=0x8f999e
- if(d.kind==='gate'){gate(k,w,H,t,seed,[A,B,C],low);if(!low)for(const s of [1,-1])used(k,w,t,()=>s*(H/2-.035)-.035,()=>s*(H/2-.035)+.035,seed+s*3,ageOf(d.site)*.6,()=>A)}
+ const firm=d.site===5&&d.wing==='n'&&(d.part??0)>0
+ if(d.kind==='gate'&&firm)balcony(k,w,H,t,[A,B,C],d.part===1,low)
+ else if(d.kind==='gate'){gate(k,w,H,t,seed,[A,B,C],low);if(!low)for(const s of [1,-1])used(k,w,t,()=>s*(H/2-.035)-.035,()=>s*(H/2-.035)+.035,seed+s*3,ageOf(d.site)*.6,()=>A)}
  else{
   const cut=(d.site+(d.num??1))%5,fields=[5,7,3,9,6][(seed>>1)%5],style=(d.site*2+seed)%6,N=low?fields:max(fields,cut===1||cut===2?24:fields*2),cols=line(-w,w,N),period=[.62,.86,.48][seed%3]
   // Straight, a slow wave, scallops, a bow in the middle, or two notches at the ends.
@@ -66,6 +68,7 @@ export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:
    (x:number,b:number)=>b===1&&e(x)<w*.70?A:B][n&&style!==1?[3,4,1,1,3,2][style]:style],bands=(n&&style!==1?[3,4,1,1,3,2][style]:style)===1?[0,.24,1]:style===5&&!n?[0,.28,.72,1]:[0,1]
   k.board(cols,lo,hi,t,pick,bands,style===0&&!low?.35:0)
   if(!low)used(k,w,t,lo,hi,seed+n*5,ageOf(d.site),x=>pick(x,bands.length>2?1:0),bands.length>2?[bands[1],bands[2]]:undefined)
+  if(firm&&!n)for(const z of [1,-1])letters(k,'VUILLEMOT',.11,H*.56,z,t/2+.0014,0xf4ead0)
   // One of the boards has split along the grain and got a batten screwed over it.
   if(!low&&(seed+n)%4===0){const x=w*(.18+.4*((seed*.37)%1))*(seed%2?1:-1);k.bar([x-.0,-H/2+.03],[x+.012,H/2-.015],-t/2-.011,.075,.022,0x9a8262);k.quad([[x-.42,-H*.12,t/2+.0006],[x+.06,-H*.135,t/2+.0006],[x+.30,-H*.09,t/2+.0006],[x+.02,-H*.11,t/2+.0006]],[0,0,1],0x2a1e14)}
   if(!low)for(const x of [-w+.10,-w+.16,w-.16,w-.10])for(const y of H>.25?[-H*.28,H*.28]:[0])k.bar([x-.007,y],[x+.007,y],t/2+.002,.014,.005,steel)
@@ -73,6 +76,25 @@ export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:
  // The iron at both ends: a plate round the board, a tongue that lies in the flat cup.
  for(const s of [-1,1]){const x=s*(w-.022);k.bar([x,-min(H/2-.012,.10)],[x,min(H/2-.012,.10)],t/2+.0025,.045,.005,steel);k.bar([x,-min(H/2-.012,.10)],[x,min(H/2-.012,.10)],-t/2-.0025,.045,.005,steel);k.bar([s*(w-.03),0],[s*(w+.026),0],0,.036,.012,steel)}
  return k.build(m)
+}
+// The firm that pays for the combination in Paris: a sign writer's capitals, thick down and
+// thin across, in the strokes of a flat brush.
+const strokes:Record<string,Q[][]>={V:[[[0,1],[.46,0],[.92,1]]],U:[[[0,1],[0,.24],[.16,.04],[.40,0],[.64,.04],[.80,.24],[.80,1]]],I:[[[0,0],[0,1]]],L:[[[0,1],[0,0],[.62,0]]],E:[[[.66,0],[0,0],[0,1],[.64,1]],[[0,.52],[.50,.52]]],M:[[[0,0],[.06,1],[.52,.22],[.98,1],[1.04,0]]],O:[[[.46,0],[.78,.14],[.92,.5],[.78,.86],[.46,1],[.14,.86],[0,.5],[.14,.14],[.46,0]]],T:[[[-.02,1],[.82,1]],[[.40,1],[.40,0]]]}
+const room:Record<string,number>={V:.92,U:.80,I:0,L:.62,E:.66,M:1.04,O:.92,T:.80}
+function letters(k:Timber,name:string,gap:number,h:number,side:number,z:number,colour:number){
+ const s=h*.92,all=[...name].reduce((a,c)=>a+room[c]*s+gap*h*2.6,-gap*h*2.6);let x=-all/2
+ for(const c of name){for(const line of strokes[c])for(let i=1;i<line.length;i++){const [a,b]=line[i-1],[u,v]=line[i],l=hypot(u-a,v-b),fat=h*(.075+.125*abs(v-b)/l),nx=-(v-b)/l*fat/2,ny=(u-a)/l*fat/2,ex=(u-a)/l*fat*.22,ey=(v-b)/l*fat*.22,p=[[a*s-ex-nx,b*h-ey-ny],[u*s+ex-nx,v*h+ey-ny],[u*s+ex+nx,v*h+ey+ny],[a*s-ex+nx,b*h-ey+ny]].map(([X,Y])=>[side*(x+X),Y-h/2,side*z] as const);k.quad(p,[0,0,side],colour)}x+=room[c]*s+gap*h*2.6}
+}
+// The gate of the combination is a length of balcony from the boulevard: two bars, between them
+// whiplash curves that spring from the foot, and on the first of the two a board with the name.
+function balcony(k:Timber,w:number,H:number,t:number,[A,,C]:Tones,named:boolean,low:boolean){
+ const B=0x24382f
+ const top=H/2,bot=-H/2,W=w-.030,cols=line(-w,w,low?4:8),rail=(y:number,h:number,c:number,z=t)=>k.board(cols,()=>y-h/2,()=>y+h/2,z,()=>c);rail(top-.030,.060,A);rail(bot+.030,.060,A);rail(top-.115,.022,A,t*.5);for(const x of [-W,W])k.bar([x,bot+.05],[x,top-.05],0,.052,t,A)
+ const y0=bot+.055,h=H-.055-.126,half=named?.78:0,n=named?2:4,room=(W-.03-half)/n
+ for(const s of [-1,1])for(let i=0;i<n;i++){const x=s*(half+room*(i+.5)),e=(i%2?-1:1)*s,curve=(p:readonly Q[],a:number,b:number,c:number)=>{for(let j=1;j<p.length;j++)k.bar([x+e*p[j-1][0]*room/2,y0+h*p[j-1][1]],[x+e*p[j][0]*room/2,y0+h*p[j][1]],0,a+(b-a)*(j-.5)/(p.length-1),.014,c)}
+  // One long lash, one short that answers it, and a bud where they part.
+  const sweep=(a:number,b:number,m:number,f:(u:number)=>Q)=>Array.from({length:m+1},(_,j)=>f(a+(b-a)*j/m));curve(sweep(0,1,low?5:12,u=>[-.86+1.55*u**1.6-.42*sin(PI*u)**2,sin(u*PI*.62)/sin(PI*.62)*1.0]),.030,.018,B);curve(sweep(0,1,low?4:10,u=>{const a=-PI*.45+u*PI*1.45,q=.44*(1-.45*u);return [.34+q*cos(a)*.9,.46+q*sin(a)]}),.024,.012,B);curve(sweep(0,1,low?3:7,u=>[-.80+.62*u,.02+.52*u**.7-.14*u*u]),.020,.012,B);k.bar([x-e*.10*room,y0+h*.56],[x-e*.02*room,y0+h*.72],.004,.045,.020,C,.03);k.bar([s*(half+room*i),y0],[s*(half+room*i),y0+h],0,.022,.022,A)}
+ if(named){k.board(line(-half,half,low?2:6),()=>y0-.004,()=>y0+h+.004,t*.72,(_,b)=>b===1?A:C,[0,.09,.91,1]);for(const z of [1,-1])letters(k,'VUILLEMOT',.10,h*.42,z,t*.36+.0014,0xf4ead0)}
 }
 function gate(k:Timber,w:number,H:number,t:number,seed:number,[A,B,C]:Tones,low:boolean){
  const kind=seed%4,top=H/2,bot=-H/2,r=.070,cols=line(-w,w,low?4:8),W=w-.030,rail=(y:number,c:number,h=r,z=t)=>k.board(cols,()=>y-h/2,()=>y+h/2,z,()=>c)

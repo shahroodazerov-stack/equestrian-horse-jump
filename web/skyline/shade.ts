@@ -1,16 +1,16 @@
 // Two small pictures made once, when the place is built: how far the sun gets into the
 // city, for the shadow of one tower on the next, and the city as the water sees it.
 import * as T from 'three'
-import type {Kit,P3} from './kit'
+import type {Kit,P3,Solid} from './kit'
 import type {Shadow} from './facade'
 
 const {min,max,floor,ceil,abs,hypot,atan2,PI}=Math
-export function sunMap(k:Kit,sun:T.Vector3,size:number):Shadow{
+export function sunMap(solids:Solid[],sun:T.Vector3,size:number):Shadow{
  const s=sun.clone().normalize();if(s.y<.03)return
  const ax=new T.Vector3(0,1,0).cross(s).normalize(),ay=s.clone().cross(ax),tris:number[][]=[]
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
  const put=(p:P3)=>{const x=p[0]*ax.x+p[1]*ax.y+p[2]*ax.z,y=p[0]*ay.x+p[1]*ay.y+p[2]*ay.z;x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y);return [x,y,p[0]*s.x+p[1]*s.y+p[2]*s.z]}
- for(const o of k.solids){const n=o.c.length,a=o.c.map(p=>put([p[0],o.y0,p[2]])),b=o.c.map(p=>put([p[0],o.y1,p[2]]));for(let i=0;i<n;i++){const j=(i+1)%n;tris.push([...a[i],...a[j],...b[j]],[...a[i],...b[j],...b[i]]);if(i>1)tris.push([...b[0],...b[i-1],...b[i]])}}
+ for(const o of solids){const n=o.c.length,a=o.c.map(p=>put([p[0],o.y0,p[2]])),b=o.c.map(p=>put([p[0],o.y1,p[2]]));for(let i=0;i<n;i++){const j=(i+1)%n;tris.push([...a[i],...a[j],...b[j]],[...a[i],...b[j],...b[i]]);if(i>1)tris.push([...b[0],...b[i-1],...b[i]])}}
  if(!tris.length)return
  const w=x1-x0,h=y1-y0,d=new Float32Array(size*size).fill(-1e6)
  for(const t of tris){

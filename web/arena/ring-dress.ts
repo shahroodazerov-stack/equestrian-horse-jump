@@ -8,14 +8,18 @@ import {dyes} from '../flora'
 import {frameGate} from './gate-scenes'
 import {clutter} from './clutter'
 import {Craft} from './fences-craft'
+import {Body} from './body'
 import {identity} from './identity'
+import {footOf,islesFor,planOf} from './isle'
 import {call,crewOf,finalDay,lenses,prizes} from './ring-life'
 import {Leaves} from './planters-leaves'
 import {openAt} from './rail-table'
 import {ringLot} from './planters-lot'
-import {beside,room,settle,turned,type Disc} from './ring-plan'
+import {beside,settle,turned,type Disc} from './ring-plan'
 import {others,spare,type Prop} from './ring-props'
 import {ringSets,type Item} from './ring-sets'
+import {settle as settle_} from './surfaces'
+import {group} from '../mesh'
 // What the filling may cost, in triangles.
 export const share={high:172000,low:42000}
 const spares=[spare(1),spare(2)],press=[0,1,2].map(v=>lenses(v)),table=prizes()
@@ -34,16 +38,25 @@ const measure=(k:Craft,l:Leaves,p:Prop):Piece=>{
 let kept:{site:number,low:boolean,made:Map<Prop,Piece>}={site:-1,low:false,made:new Map()}
 export function dressRing(sc:T.Scene,c:Course,low:boolean){
  const lot=ringLot(sc);if(!lot||c.mode!==0&&c.mode!==3)return
- const floor=floorOf(c),part=partOf(floor),site=c.circuit?.site??0,sets=ringSets(site),at=room(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],id=identity(site)
+ const floor=floorOf(c),part=partOf(floor),site=c.circuit?.site??0,sets=ringSets(site),at=planOf(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],id=identity(site)
  if(kept.site!==site||kept.low!==low)kept={site,low,made:new Map()}
- let turns=0;const {made}=kept,jumps=c.g.filter(g=>g.k)
- const start=lot.craft.tris+lot.leaves.tris,limit=low?share.low:share.high*(sets.part??1),used=()=>lot.craft.tris+lot.leaves.tris-start
+ let turns=0,own=0;const {made}=kept,jumps=c.g.filter(g=>g.k)
+ const start=lot.craft.tris+lot.leaves.tris,used=()=>lot.craft.tris+lot.leaves.tris-start-own
  // Each piece is built once and set down as often as the ring asks for it.
  const piece=(p:Prop)=>{let m=made.get(p);if(!m){const n=made.size*7+site,fine=low?.4:.5,k=new Craft(low,n,fine),l=new Leaves(low,n,fine);p({k,l,size:'corner',site,paint:id.paint,d:id.dyes.map(d=>[...dyes(d)]),r:l.r});m=measure(k,l,p);made.set(p,m)}return m}
  const set=(p:Prop,x:number,z:number,ry:number,s=1)=>{const all=low?undefined:others.get(p),{k,l}=piece(all?all[turns++%all.length]:p),m=new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,0,z);lot.craft.take(k,m);lot.leaves.take(l,m,shade.setRGB(.90+.24*lot.leaves.r(),.91+.18*lot.leaves.r(),.88+.20*lot.leaves.r()));call(sc,p,x,z,ry,s);out.push(...feet(p,x,z,ry,s))}
  const feet=(p:Prop,x:number,z:number,ry:number,s=1)=>turned(piece(p).feet.map(d=>({x:d.x*s,z:d.z*s,r:d.r*s,h:d.h*s})),x,z,ry),cost=(p:Prop)=>piece(p).tris
  const clear=(p:Prop,x:number,z:number,ry:number)=>feet(p,x,z,ry).every(d=>at.free(d)>=0&&!stood.some(o=>hypot(o.x-d.x,o.z-d.z)<o.R+d.r+.4))
  const price=(g:readonly Item[])=>g.reduce((a,[p])=>a+cost(p),0)
+ // The large piece of the place comes before everything else.
+ for(const [i,s] of islesFor(c).entries()){
+  const {isle,x,z,ry}=s,m=new T.Matrix4().makeRotationY(ry).setPosition(x,0,z)
+  if(isle.build){const {k,l}=piece(isle.build);lot.craft.take(k,m);lot.leaves.take(l,m);own+=k.tris+l.tris;call(sc,isle.build,x,z,ry)}
+  if(isle.raise){const b=new Body(),g=group(sc,x,0,z);g.rotation.y=ry;isle.raise(b,low);b.into(g);settle_(g,{cast:!low||c.night});g.name='Isle'}
+  out.push(...footOf(s));stood.push({x,z,R:Math.max(...isle.feet.map(([a,b,r])=>hypot(a,b)+r)),kind:90+i})
+ }
+ // What stands large needs fewer small things about it.
+ const limit=(low?share.low:share.high*(sets.part??1))-own*.35
  // Few and strong: a ring is composed when nothing more could go away.
  const many=ceil((low?11:23)*part),count=()=>stood.filter(o=>o.kind!==undefined).length
  const groups=(list:readonly Item[][],n:number,part:number,first=0,air=2.6)=>{for(let i=0;i<n&&count()<many;i++){
@@ -87,6 +100,6 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
   if((side||openAt(site,0,u)!=='none')&&clear(p,x,z,ry)){stood.push({x,z,R:reach});set(p,x,z,ry)}
  }}
  // For Riding, for the tests and for whoever wants to know what stands where.
- sc.userData.ringThings={things:out,groups:stood.filter(o=>o.kind!==undefined).length,tris:used()}
+ sc.userData.ringThings={things:out,groups:stood.filter(o=>o.kind!==undefined).length,tris:used(),isles:own}
  frameGate(sc,c,low)
 }

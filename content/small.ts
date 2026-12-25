@@ -6,9 +6,9 @@ export type Floor={half:number,north:number,south:number,gate:number}
 const field:Floor={half:44,north:59,south:59,gate:-30}
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13}}
-// The courses of Geneva are drawn for the size it will have. The hall follows.
-export const planned:Record<number,Floor>={...floors,8:{half:25,north:31,south:59,gate:-16}}
+export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// A hall whose courses are drawn before it is as narrow stands only here.
+export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
 // A ride from before the hall had its own size keeps the field it was ridden in. The courses
 // drawn for a hall have the number of their venue plus 100 in their id, and its six bars say

@@ -45,6 +45,9 @@ for(let who=0;who<6;who++)for(const how of hows){
   if(one&&two)for(const k in now){const d=Math.abs(now[k]-2*one[k]+two[k]),most=/face/.test(k)?.12:/flat|shut|off|neck|air|lap/.test(k)?.05:/on|to/.test(k)?.016:.010;if(d>most)wrong.push(`${names[who]}, ${how}: ${k} leaps by ${d.toFixed(3)} at ${t.toFixed(2)} in ${sceneAt(t,who,how)?.name}`)}
   two=one;one=now;const s=sceneAt(t,who,how);if(s)met.add(s.name);if(t>3){nod+=now['/nod']-now['/chest'];n++}
  }
+ // Who has lost shows it to the end of the page, always in another way, and nothing of the smile of before is left.
+ if(how==='low'){let empty=0,most=0;for(let t=2;t<120;t+=.05){empty=sceneAt(t,who,how)?0:empty+.05;most=Math.max(most,empty)}
+  assert(most<1.6&&met.size>=6,`${names[who]} forgets for ${most.toFixed(1)} s that he has lost, and shows it in ${met.size} ways`);assert.equal(at(20)['/hush'],1)}
  mean.set(names[who]+how,nod/n);assert(met.size>=4,names[who]+' does the same all the time')
  assert.deepEqual(at(17.3),at(17.3))
 }

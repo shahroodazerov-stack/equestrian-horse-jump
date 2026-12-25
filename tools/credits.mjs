@@ -72,6 +72,7 @@ export function credit(id){
   return author&&{author,source,rights:author===ours?'Original work':cc0,modification}
  }
  if(folder==='country'){
+  if(name.startsWith('carved-'))return {author:'Showjumper; wood grain: Jenelle van Heerden',source:haven('oak_veneer_01'),rights:'Original work, the grain CC0 1.0',modification:'Figures drawn in web/nature/fence-relief.ts and cut by tools/assets/relief.ts and relief.py; the grain of the board is laid over them'}
   const [author,source]=country[name.replace(/-n$/,'')]??[]
   return author&&{author,source,rights:author===ours?'Original work':cc0,modification:name.startsWith('ends')?'Drawn out to true circles by tools/assets/ends.py':name.startsWith('birch')?'The relief of a cherry under the colours of a birch, tools/assets/birch.py':'Colour and relief sheets packed by tools/assets/country.py'}
  }

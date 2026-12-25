@@ -1,0 +1,4 @@
+/* Somebody walks towards a place that is still being made. Only the size changes, because that
+   goes on while the arena is built. It ends with the first picture of the living place. */
+@keyframes approach{to{transform:scale(1.16)}}
+.before.nearing:not(.alive) .ground.ground{transform-origin:calc(100%*var(--hx,.5)) 58%;animation:approach 26s cubic-bezier(.3,.12,.5,1) both}
