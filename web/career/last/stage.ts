@@ -133,6 +133,7 @@ export class Stage{
   const tack=this.saddle,eye=this.eye.position,tomek=this.helpers.tomek,hanneke=this.helpers.hanneke
   const on=!tomek||shot==='face'||shot==='saddle'&&t<lifts
   if(on){actor.root.updateMatrixWorld(true);tack.put(actor.saddle.matrixWorld);this.lifted=undefined}
+  const late=shot==='walk'?1.7:0 // Before the stand the picture belongs to the two of them.
   const world=(l:{at:[number,number],phi:number})=>({at:spot(s,...l.at),turn:turn(s,l.phi)})
   if(tomek){
    tomek.mesh.visible=true
@@ -151,7 +152,7 @@ export class Stage{
      d.hands=[a.applyMatrix4(tack.at),b.applyMatrix4(tack.at)];d.look=V(.08,mix(1.5,1.05,g),-.3).applyMatrix4(tack.at)
     }
    }else if(shot==='rug'){l=stand([2.55,-1.75],PI-.55);holds=1}
-   else{l={at:[-3.9,-1.35],phi:0,gone:gone+.4,stride:1.42,going:1};holds=1}
+   else{l={at:[-3.9-late,-1.35],phi:0,gone:gone+.4,stride:1.42,going:1};holds=1}
    const w=world(l)
    if(holds){
     // From where it lay into his arms: up first, then towards him.
@@ -182,7 +183,7 @@ export class Stage{
      const w0=world(l),hang=(z:number)=>V(.05,.83,z).applyQuaternion(upright(w0.turn)).add(w0.at),pat=bell(t-3.9,.4,1.3,.6)
      const near=spot(s,edge+.03,.34,1.36),far=spot(s,edge+.03,.10,1.60),flat=spot(s,-.70+.09*cos((t-3.9)*2.6),.16,1.60)
      d={bow:.12*(1-free)+.12*pat,lean:.05,hands:[near.lerp(hang(-.25),free),far.lerp(hang(.25),smooth((t-5.6)/.8)).lerp(flat,pat)],look:t<5.6?spot(s,edge,0,1.55):spot(s,1.3,0,1.6),elbows:.1}
-    }else l={at:[-4.25,1.15],phi:0,gone:gone+1.1,stride:1.36,going:1}
+    }else l={at:[-4.25-late,1.15],phi:0,gone:gone+1.1,stride:1.36,going:1}
     const w=world(l)
     if(this.fold.root.visible){
      const m=new T.Matrix4().compose(w.at,upright(w.turn),V(1,1,1)).multiply(new T.Matrix4().makeTranslation(.33,1.06,0));this.fold.root.matrix.copy(m);this.fold.root.matrixWorldNeedsUpdate=true
