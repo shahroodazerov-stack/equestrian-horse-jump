@@ -53,6 +53,8 @@ export function gained(now:{score:number,time:number},best:{score:number,time:nu
  if(!best)return ''
  const f=+(now.score-best.score).toFixed(2),t=now.time-best.time
  if(f<0)return tr`${counted(-f,'fault')} fewer than your best`
+ // The best is this very round: it stands above in large.
+ if(!f&&Math.abs(t)<.005)return ''
  if(!f&&t<-.004)return tr`${(-t).toFixed(2)} s faster than your best`
  return tr`Your best ${shown}`
 }

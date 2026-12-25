@@ -10,7 +10,7 @@ import {empty} from '../../web/sim'
 import {schooling} from '../../content/courses'
 import {trails} from '../../content/country'
 import {coursesAt,visit} from '../../content/circuit'
-const {pair}=await import('../../web/pair')
+const {pair}=await import('../../web/pair'),{lookOf}=await import('../../web/wardrobe')
 export type Actor=ReturnType<typeof pair>
 const deg=180/Math.PI
 
@@ -141,7 +141,9 @@ export type Gait=typeof gaits[number]
 // 'jump' is an upright of 1.29 m, 'small' the 0.80 m of the fixed viewpoints.
 export async function ride(which:number,gait:Gait,low=true){
  const field=gait==='gallop',big=gait==='jump',shown=gait==='small'
- const c=field?trails[2]:big?visit(coursesAt(0)[1],0,which,false):schooling,actor=pair(await mare(low),which,field?2:0,low,c)
+ // The rivals ride horses of the career. Here they get the three of the stable in turn.
+ const foe=which>2?{...lookOf(which%3),who:which}:undefined,mount=which%3
+ const c=field?trails[2]:big?visit(coursesAt(0)[1],0,mount,false):schooling,actor=pair(await mare(low),mount,field?2:0,low,c,undefined,foe)
  // The small jump is what shoot.mjs shows. The rest is ridden by hand.
  let run:Run
  if(shown){const r=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');r.c=schooling;r.version=14;run=new Run(wasm,schooling,0,r.help,0,0,r)}

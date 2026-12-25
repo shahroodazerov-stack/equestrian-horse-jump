@@ -58,6 +58,7 @@ function check(cls:Class){
  let twice=0
  const early=(was:number|undefined,i:number)=>was!==undefined&&i-was<380
  for(const [i,[s]] of every.entries()){
+  if(s.id.startsWith('end.cx'))continue // a name and a number
   sure(!early(said.get(s.id),i),`${s.id} is said twice: ${s.text}`);if(said.has(s.id)&&!s.id.includes('/'))twice++;said.set(s.id,i)
   const w=s.text.toLowerCase().replace(/[^a-z0-9 ]/g,'');if(w.split(' ').length>2)sure(!early(words.get(w),i),`The same words twice: ${s.text}`);words.set(w,i)
  }
@@ -88,6 +89,7 @@ function check(cls:Class){
    const p=r.sit.rider.pronoun??pronounOf(r.sit.rider.name),h=r.sit.horse.sex==='mare'?'she':'he',words_=s.text.toLowerCase()
    if(!/ask a stallion|mares|of them|anybody/.test(words_))for(const [w,q] of [['she','she'],['her','she'],['he','he'],['his','he'],['him','he']] as const)if(new RegExp(`\\b${w}\\b`).test(words_))sure(q===p||q===h||r.sit.went.some(z=>s.text.includes(z.name)),`${name}: who is ${w}? ${s.text}`)
   }
+  sure(!end||r.talk.said.some(s=>s.group==='end'||s.group==='out'),`${name} ends and nobody says the result`)
   // No subject twice in a round.
   const topics=r.talk.said.filter(s=>!s.id.includes('/')).flatMap(s=>en.lines.find(l=>l.id===s.id)!.topic?.split(' ')??[]);sure(new Set(topics).size===topics.length,`${name}: twice about ${topics.filter((t,i)=>topics.indexOf(t)!==i)}`)
   for(const j of r.reader.jumps)if(j.down||j.wet)falls[stage][j.gate]=(falls[stage][j.gate]??0)+1

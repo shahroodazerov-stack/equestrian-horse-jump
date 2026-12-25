@@ -72,11 +72,15 @@ const due=(who:string,then:(b:Bond,h:K.Horse,q:ReturnType<typeof offered>)=>void
  ok.ok(told>1&&rank>5,`${told} heights and ${rank} places were said beforehand`)
 }
 // --- What it is for ------------------------------------------------------------------------------
-// This rider won 24 classes in the third year and was 179th of the world, because his
-// horses ended at 1.35 and 1.40 m.
+// A strong rider wins classes on his own horses as well, but they end at 1.35 and 1.40 m, and
+// after three years he is about 150th of the world. The same rider, the same three years, once
+// with the horses that he is offered and once without.
 {
- const {career:c,memory:m}=play({seed:1,level:'strong',seasons:3}),b=c.state!.books,sent=m.facts.filter(f=>f.k==='call'&&f.did==='took').length
- ok.ok(sent>1&&sent<6,sent+' horses were sent');ok.ok(b[3].rank<60,'Rank after three years: '+b[3].rank);ok.ok(b[1].rank>40,'And not after one: '+b[1].rank)
+ const after=(seed:number,owners:boolean)=>{const {career:c,memory:m}=play({seed,level:'strong',seasons:3,owners});return {b:c.state!.books,sent:m.facts.filter(f=>f.k==='call'&&f.did==='took').length}}
+ const with3=[1,2,3].map(seed=>after(seed,true)),without=[1,2,3].map(seed=>after(seed,false)),ranks=(q:typeof with3)=>q.map(r=>r.b[3].rank)
+ ok.ok(with3.every(r=>r.sent&&r.sent<6)&&with3.some(r=>r.sent>1)&&without.every(r=>!r.sent),with3.map(r=>r.sent)+' horses were sent')
+ ok.ok(with3.every((r,i)=>r.b[3].rank<without[i].b[3].rank*.75),`Rank after three years: ${ranks(with3)}, and without the owners ${ranks(without)}`)
+ ok.ok(ranks(with3).sort((a,b)=>a-b)[1]<60,'Among the first sixty: '+ranks(with3));ok.ok(with3.every(r=>r.b[1].rank>40),'And not after one: '+with3.map(r=>r.b[1].rank))
 }
 // Whoever goes where the plan sends him has shown the breeder's horse often enough by the
 // day that was named, and Tomek loads the horse that somebody waits for.

@@ -54,7 +54,8 @@ export function ride(e:Entry,who:Who,seed:number):Kept{
  // points short of rested.
  const at=moment(1,e.show.week),h=K.newHorse(e.show.week*7+seed,(seed+e.show.week)%6,1,{grade:e.grade,scope:e.scope,age:10}),from={seed:seed*31+e.show.week,week:e.show.week,horses:[]},day={version:measured,mount:mountOf(keep(from,h,lifeOf(from,h,at),at).record!)}
  const go=(stage:number,fast:number,fatigue:number)=>ridden(courseOf(e.show,1,e.cls,stage),{...day,fatigue:strain(fatigue)},who==='practised'?practised:who,{seed:seed*10+stage,fast})
- const speeds=who==='pace'?[0]:hurry
+ // Who only holds a leg holds more of it: all of it at the end.
+ const speeds=hurry
  if(raceful(e.cls))return {id:idOf(e),who,seed,first:speeds.map(f=>sheetOf(go(0,f,.1))),off:[]}
  // A jump-off is ridden by everybody, clear or not: there are few of them.
  return {id:idOf(e),who,seed,first:[sheetOf(go(0,0,.1))],off:speeds.map(f=>sheetOf(go(1,f,.25)))}
@@ -85,8 +86,10 @@ export function table(level:number,worlds:readonly number[],list:readonly Entry[
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [what='50,80,100',share='1/1',only]=process.argv.slice(2),t=performance.now(),list=entries()
  if(what==='ride'){
-  const [part,of]=share.split('/').map(Number),jobs=list.flatMap(e=>whos.filter(w=>!only||w===only).flatMap(who=>[1,2].map(seed=>({e,who,seed})))).filter((_,i)=>i%of===part-1)
-  mkdirSync(dir,{recursive:true});writeFileSync(`${dir}/${only??''}${part}.json`,JSON.stringify(jobs.map(j=>ride(j.e,j.who,j.seed))));console.log(jobs.length,'entries')
+  // Spread over the year and kept as they come, so that half of it is a table as well.
+  const [part,of]=share.split('/').map(Number),spread=list.map((_,i)=>list[i*37%list.length]),jobs=[1,2].flatMap(seed=>spread.flatMap(e=>whos.filter(w=>!only||w===only).map(who=>({e,who,seed})))).filter((_,i)=>i%of===part-1),out:Kept[]=[]
+  mkdirSync(dir,{recursive:true});for(const [n,j] of jobs.entries()){out.push(ride(j.e,j.who,j.seed));if(n%20===19||n===jobs.length-1)writeFileSync(`${dir}/${only??''}${part}.json`,JSON.stringify(out))}
+  console.log(jobs.length,'entries')
  }else if(what==='pace'){
   const rounds=kept(),at=new Map(list.map(e=>[idOf(e),e])),mean=(a:number[])=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,two=(n:number)=>(Number.isFinite(n)?n.toFixed(2):'').padStart(6)
   console.log('metres a second, clear rounds in %, by how much they hurry\n'+''.padEnd(34)+'first round'.padEnd(30)+'jump-off')

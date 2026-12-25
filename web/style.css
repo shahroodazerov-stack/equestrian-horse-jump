@@ -99,8 +99,6 @@ details p{margin-bottom:.6em}
 .rules{margin:.4em 0 .8em;max-width:31rem}
 .rules td{padding:.4em 0}
 .rules td+td{text-align:right;font-weight:650}
-.minimap{width:min(100%,52vh);display:block}
-.grid>:last-child .minimap{margin-left:auto}
 .under{margin-top:1.2em}
 .splits{max-width:none;margin-bottom:.9em}
 .maptabs,.keyline{display:flex;justify-content:center}
@@ -120,12 +118,6 @@ details p{margin-bottom:.6em}
 #preparing{bottom:5vh;animation:appear .1s .3s backwards}
 @keyframes notice{from{transform:translateY(-3rem)}}
 @keyframes appear{from{opacity:0}}
-/* Documents are white: the plan of the course, the start list, the standings. */
-#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .panel{--flap:min(62rem,86vw)}
-/* The plan is drawn on canvas in white on black. On white it is turned round. */
-.minimap{filter:invert(1) hue-rotate(180deg) saturate(1.5) contrast(1.15);mix-blend-mode:multiply}
-:is([data-page=guide],[data-page=design]) .card.card{background:none}
-@media (min-aspect-ratio:10/11){[data-page=guide] .grid{grid-template-columns:minmax(0,.86fr) minmax(0,1fr)}}
 /* The briefing: what counts on the black page, the plan of the course beside it. */
 .panel:has(.event){--flap:min(38rem,60vw)}
 .event{display:block}
@@ -133,8 +125,6 @@ details p{margin-bottom:.6em}
 .panel:has(.event) .actions .primary{margin-right:.5rem}
 .panel:has(.event) .bar{gap:.4rem}
 .panel:has(.event) .ground{object-position:62% 50%}
-.event .card:has(.minimap){position:absolute;left:100%;top:0;width:min(24rem,46vh);padding:1.1rem 1.3rem 1.2rem}
-.event .card .minimap{width:100%}
 /* The career lives on broad tables. */
 .career{--flap:min(80rem,88vw)}
 .career.full{--flap:min(78rem,88vw)}
@@ -142,7 +132,7 @@ details p{margin-bottom:.6em}
 .sheet select{width:8.8em}
 .career:has(.founding){--flap:min(64rem,74vw)}
 /* Two columns need room for both. With large text there is none. */
-.wide:not(.arrive,:has(.minimap)) .sheet>.body{container-type:inline-size}
+.wide:not(.arrive) .sheet>.body{container-type:inline-size}
 @container (max-width:50rem){.duo.duo,.ranked.ranked{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:36rem){.grid,.options,.fieldschool{grid-template-columns:minmax(0,1fr)}#about{display:none}}
 /* Pause: time and faults, below them the way on, then the rest. */
@@ -152,9 +142,9 @@ details p{margin-bottom:.6em}
 [data-page=pause] .stats{gap:.4rem 2.4rem;margin:1.6rem 0 0}
 [data-page=pause] .stat strong{font-size:2.6rem;line-height:1.05}
 [data-page=pause] .body>p{margin-top:.8rem}
-[data-page=pause] .bar{order:2;margin-top:1.6rem}
+[data-page=pause] .panel .sheet>.bar{order:2;width:auto;margin-top:1.6rem}
 [data-page=pause] .bar .actions{flex:1;margin-inline:calc(-1*var(--in))}
-[data-page=pause] .primary{width:100%;font-size:1.6rem;min-height:2.9rem}
+[data-page=pause] .bar .primary{width:100%;padding-left:var(--in);font-size:1.6rem;min-height:2.9rem}
 [data-page=pause] .legend{display:none}
 [data-page=pause] .list{order:3;margin-top:.2rem}
 /* Settings */
@@ -176,7 +166,6 @@ details p{margin-bottom:.6em}
 .keycap kbd{margin:0}
 #about{align-self:start;position:sticky;top:0;padding-top:.3rem}
 #about h3{margin-bottom:.4em}
-.padmap{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 2rem;margin-top:1.1rem;color:var(--soft)}
 /* Grand Prix and cross-country: the season as a list, the chosen place beside it. */
 .arrive{--flap:min(55rem,65vw)}
 .arrive .sheet{gap:1.2rem;padding-right:1.6rem}
@@ -222,7 +211,7 @@ canvas#arena{transition:opacity .3s}
 canvas#arena.away{opacity:0}
 /* A wide page would lie over the face of the horse. The picture gives way. */
 @media (min-width:761px) and (min-aspect-ratio:10/11){
- body:has(#ui:not([data-page=guide],[data-page=design])>.over.wide) :is(canvas#arena,#barn){transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
+ body:has(#ui>.over.wide) :is(canvas#arena,#barn){transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
  body:has(#ui[data-enter]) :is(canvas#arena,#barn){transition:opacity .3s,transform .2s cubic-bezier(.2,.75,.3,1)}
 }
 @media (prefers-reduced-motion:reduce){body:has(#ui[data-page]) canvas#arena{transition:opacity .3s}}
@@ -358,8 +347,6 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  .panel .ground,#ui[data-page] .panel .ground{left:0;width:100%;height:34vh;object-position:calc(100%*var(--hx,.5)) 50%}
  .home .ground{object-position:calc(100%*var(--hx,.5)) 50%}
  @keyframes page-in{from{transform:translateY(12%)}}
- #ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet{height:88vh;max-height:none}
- .event .card:has(.minimap){position:static;width:min(100%,24rem);margin:1.4rem auto .6rem}
  .wide .ground.ground,.panel:has(.event) .ground.ground{height:17vh!important;object-position:50% 62%!important}
  .arrive .sheet>.body{display:flex;flex-direction:column;overflow:auto;gap:1.4rem;padding-bottom:1.2rem}
  .arrive .stop{flex:none;overflow:visible;order:-1}

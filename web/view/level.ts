@@ -7,8 +7,8 @@
 import {stepsAt,terrain,type Course} from '../../content/courses'
 import {heightOn} from '../wild-relief'
 export const slope={
- long:18,    // metres that the lens takes for an edge
- calm:33,    // the same with reduced motion
+ long:23,    // metres that the lens takes for an edge: he gallops at ten a second from riding 27 on
+ calm:52,    // the same with reduced motion, long enough for a horse who gallops at ten metres a second
  behind:4,   // metres that the middle of them lies behind the horse, on the way to the lens
  still:0,    // the same with reduced motion, where the lens doesn't look down after him
  eye:14,     // metres that its look takes for the edge, around the horse himself

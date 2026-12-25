@@ -13,7 +13,7 @@ const into={way:-60,back:14,fov:22,up:1.6,foot:.14,kind:'canter'},past={way:-90,
 // From a seat in the stand: the whole place, and the pair in it.
 const stand={way:-90,back:24,fov:30,up:4.6,foot:.2,kind:'wide'}
 const kinds=[
- high,stand,later,landed,towards,stand,early,towards,   // Athens, Aachen, Calgary, Dublin, Rome, Paris, Monaco, Doha
+ high,stand,later,landed,{...towards,nth:1},stand,early,{...towards,nth:1},   // Athens, Aachen, Calgary, Dublin, Rome, Paris, Monaco, Doha
  later,into,landed,past,into,higher,stand,towards,      // Geneva, London, Hickstead, Versailles, Chantilly, La Baule, Hamburg, Stockholm
  landed,past,towards,high,towards,past,early,stand,     // St. Gallen, Rotterdam, Falsterbo, Wellington, Miami Beach, New York, Mexico City, Rio
  past,high,into,landed,later,stand,past,early           // Shanghai, AlUla, then as in content/circuit.ts

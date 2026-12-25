@@ -8,7 +8,7 @@ import {bankAxis} from '../floodlights'
 import {fordLight} from '../ford'
 import {fieldTrees} from '../groves'
 import {fieldLight} from '../stadium-light'
-import {bankShade,lampNear,nightfall} from '../light/nightfall'
+import {bank,nightfall} from '../light/nightfall'
 import {veilOf} from '../light/places'
 import {highFrom,softRadius} from '../sun-shadow'
 import {followSun} from '../sun'
@@ -44,11 +44,11 @@ export function venueLight(sc:T.Scene,c:Course,o:{measured:Measured,light:Return
  if(c.mode===2&&c.land&&measured)sc.fog=measured.fog
  o.finish?.()
  sc.fog=measured?.fog??nightfall(sc,c,main,rim,o.rich)??new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
- main.castShadow=true;main.shadow.mapSize.setScalar(o.low?512:o.rich?3072:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:sc.userData.lampShadows||sc.userData.twoMasts?lampNear:.5,far:98})
- const sun=followSun(main,c.mode===1?21:31,light.sun)
+ main.castShadow=true;main.shadow.mapSize.setScalar(o.low?512:o.rich?3072:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
+ // At night the key is one of the masts, with the same shadow as the others.
+ const sun=(sc.userData.lampShadows||sc.userData.twoMasts)&&o.rich?bank(sc,main,light.sun):followSun(main,c.mode===1?21:31,light.sun)
  if(indoor)main.shadow.intensity=.71
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
- if((sc.userData.lampShadows||sc.userData.twoMasts)&&o.rich)main.shadow.radius=softRadius(bankShade.wide,main.shadow.camera)
  // Behind cloud the shadow is soft, and that of a stand or a tree with it.
  const veil=measured&&!o.low?veilOf(c):0
  if(veil){
