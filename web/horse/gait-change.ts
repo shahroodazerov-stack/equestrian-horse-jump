@@ -38,12 +38,13 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // second stride, and most do that in a turn, had it go up by 13 degrees and down by 10.
 // So does the rein on which he leans: it is taken and given with every beat, and a trunk that tips over does not come back in between: one stride.
 // The weight that runs forward before a fence turns round in one tick as well: his nose came down by 2 cm a tick and stood still in the next.
+// And the rider who fell behind him over a fence and gets his balance back within a twentieth of a second: see jabbed in jump/together.ts.
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
 // A fright makes him hot in one tick, and he does not grow by a hand's breadth in it.
 // One more stride before a fence costs him a fifth of his balance (11) in one tick, and his hips swung out by two degrees with it.
 // While he stands the core keeps the bend of his neck, and it lets go of it in the tick in which he walks on: nine degrees.
-const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
