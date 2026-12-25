@@ -28,6 +28,13 @@ export const bumpOf=weavesPars+`
  float sharp_(float w){return smoothstep(.0011,.00035,w);}
  // Folds side by side, crest at 1: round above and narrow below, as cloth lies.
  float folds(float t){float c=.5+.5*cos(6.2832*t);return 1.-(1.-c)*(1.-c);}
+ // A bent elbow leaves the cloth no room in the crook. It runs away from there in a star of soft folds, up the arm and down it,
+ // wider the further they go. turn: round the arm, a half turn from the point of the elbow to the crook. s: metres from the elbow.
+ float star(float turn,float s,float bent){
+  vec2 w=vec2((3.14159-abs(turn))*.047,s+.004);float r=length(w),a=atan(w.y,w.x),side=turn<0.?3.7:0.;
+  float t=1.75*a+.75*nn(vec3(w*17.,side))+.31*side,own=.35+.65*nn(vec3(a*1.9+5.,side,2.));
+  return .120*r*exp(-sq_(r/.120))*smoothstep(.006,.030,r)*own*bent*folds(t);
+ }
  // What the back of a coat does: x is height in metres, y how dark it is down in the folds.
  vec2 creased(vec3 q,float much){
   float az=abs(q.z),back=smoothstep(.015,-.02,q.x),s=q.z<0.?-1.:1.,reach=s<0.?arms_.x:arms_.y,uneven=1.5*nn(q*vec3(7.,13.,7.)+3.)+.35*q.z*8.;
@@ -65,7 +72,9 @@ export const crook=`// Round the crook of the elbow the sleeve lies in rings: cl
    float e=folds(s_/(.0165+.013*(1.-crook))+.9*un+.35*sin(turn_*2.)),deep_=near_*(.22+.78*crook);
    float l=folds(.63662*turn_+s_*13.+1.1*un),long_=exp(-sq_(s_/.115))*(1.-.7*near_);
    float cap=exp(-sq_((arm-.055)/.040)),c=folds(turn_*.79577+arm*16.+.8*un);
-   fold=vec2(.0052*e*deep_+.0020*l*long_+.0016*c*cap,.85*(1.-e)*deep_+.30*(1.-l)*long_+.22*(1.-c)*cap);
+   float bent_=1.-.30*smoothstep(.72,1.02,q.z<0.?arms_.x:arms_.y),st_=star(turn_,s_,bent_),ax_=turn_>3.141?0.:dFdx(turn_),ay_=turn_>3.141?0.:dFdy(turn_);if(abs(ax_)+abs(ay_)>1.)ax_=ay_=0.;
+   slope_=vec2(star(turn_+ax_,s_+dFdx(s_),bent_),star(turn_+ay_,s_+dFdy(s_),bent_))-st_;
+   fold=vec2(.0052*e*deep_+.0020*l*long_+.0016*c*cap,.85*(1.-e)*deep_+.30*(1.-l)*long_+.22*(1.-c)*cap+.95*bent_*exp(-sq_(length(vec2((3.14159-abs(turn_))*.047,s_)-vec2(.03,0.))/.105))*smoothstep(.0075,.0,st_));
    rub_=.8*smoothstep(.55,.95,.5+.5*sin(turn_+1.2))*smoothstep(.05,.14,arm)*(1.-smoothstep(.22,.30,arm))+.7*smoothstep(-.05,.06,s_)*(1.-crook)*.8;`
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.

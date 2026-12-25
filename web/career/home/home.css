@@ -1,14 +1,14 @@
 /* The weeks at home, beside each other over the numbers of the week. The one that is next
-   is the one to press, and it alone is white. */
+   is the one to press, and it alone is bold and has a line under it. All of them are white:
+   they stand on the photograph. */
 .weeksathome{margin:0 0 calc(2*var(--big))}
 .weeksathome ol{display:flex;gap:0 calc(3.2*var(--big));list-style:none;margin:0;padding:0}
 .weeksathome li{flex:0 1 auto;min-width:0}
 .weeksathome :is(span,b,small){display:block}
 .weeksathome button{display:block;margin:calc(-.5*var(--big)) calc(-.9*var(--big));padding:calc(.5*var(--big)) calc(.9*var(--big)) calc(.6*var(--big));border:0;background:none;color:var(--white);font:inherit;text-align:left;cursor:pointer}
-.weeksathome span{font-size:1.12rem;font-stretch:84%;color:var(--soft)}
-.weeksathome b{margin-top:calc(.35*var(--big));font-size:calc(1.55*var(--big));font-weight:640;font-stretch:84%;line-height:1.1;overflow-wrap:anywhere;color:var(--soft)}
-.weeksathome small{margin-top:calc(.3*var(--big));font-size:1.12rem;font-stretch:84%;color:var(--soft);font-variant-numeric:tabular-nums}
-.weeksathome button :is(span,small){color:var(--white)}
+.weeksathome span{font-size:1.12rem;font-stretch:84%;color:var(--white)}
+.weeksathome b{margin-top:calc(.35*var(--big));font-size:calc(1.55*var(--big));font-weight:500;font-stretch:84%;line-height:1.1;overflow-wrap:anywhere;color:var(--white)}
+.weeksathome small{margin-top:calc(.3*var(--big));font-size:1.12rem;font-stretch:84%;color:var(--white);font-variant-numeric:tabular-nums}
 .weeksathome button b{color:var(--white);font-weight:760;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.22em}
 .weeksathome button.here :is(span,b,small){color:var(--mark);text-decoration-color:transparent}
 .weeksathome button[aria-busy]{opacity:.7}

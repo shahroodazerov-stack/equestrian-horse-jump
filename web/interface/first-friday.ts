@@ -2,8 +2,8 @@
 // steers, and would ride along the rail until the time is up. So on its first day the horse keeps
 // to the line as on the first evening in Paris, and the day after hands him the reins, with the
 // words of web/interface/steer-cue.ts. And whoever has never been at the page of the assists
-// begins his career as a Novice, until lesson 4 has shown him what the balance is. Of the test
-// beginners who steer for the first time five in ten get home with that, and three with Club.
+// begins his career as a Novice, until lesson 4 has shown him what the balance is. Of twenty
+// test beginners who steer for the first time ten are clear with that, and two with Club.
 import {classes,visiting,type Career} from '../career'
 import type {Settings} from '../controls'
 import type {Disk} from '../vault'
@@ -25,3 +25,8 @@ export function asNovice(disk:Known,cfg:Held,here=firstShow(disk.career)?.day===
 }
 // What is lent to him for this one ride. Whoever has set something else himself keeps it.
 export const lentAtFirst=(disk:Known,cfg:Held):Aids|undefined=>firstShow(disk.career)?.day===1&&led(disk)&&presetOf(aidsOf(cfg))==='novice'?nightAids:undefined
+// Whether the next ride will be led, for the page before it. That page comes before the assists
+// of a beginner are set.
+export function leads(disk:Known,cfg:Held){const his={...cfg};asNovice(disk,his);return !!lentAtFirst(disk,his)}
+// And whether he still has to be told that the reins are his.
+export const mustBeTold=(disk:Known,cfg:Held)=>led(disk)&&!aidsOf(cfg).line
