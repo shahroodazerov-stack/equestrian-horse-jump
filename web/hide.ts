@@ -219,7 +219,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     float tuft_=(mask.b-.5)*(1.-.85*muzzle)*(1.-.55*smoothstep(1.10,1.20,R.x)*step(1.4,R.y)),tone=.16*tuft_,shade_=mask.g*2.-1.; // tuft_ tears an edge, tone is what is left of it in the colour: laid on in full it was suede, clouds a hand wide
     // Plum over croup and shoulder and orange in the flank come from the photograph of one bay (tools/assets/horse/photo.py). Each of ours wears
     // them in his own measure, here more and there less, and on his other side not the same.
-    {float body_=1.-smoothstep(1.02,1.16,R.x)*step(1.4,R.y);shade_*=mix(1.,.50+.95*cloud3(R*2.3+cloudOwn*1.3+vec3(7.*side)),body_);shade_+=.22*(cloud3(R*3.1+cloudOwn*2.1+vec3(3.*side))-.5)*body_*smoothstep(.7,1.,R.y);}
+    {float body_=1.-smoothstep(1.02,1.16,R.x)*step(1.4,R.y);shade_*=mix(1.,.36+.80*cloud3(R*2.3+cloudOwn*1.3+vec3(7.*side)),body_);shade_+=.22*(cloud3(R*3.1+cloudOwn*2.1+vec3(3.*side))-.5)*body_*smoothstep(.7,1.,R.y);}
     // The lids are bare, dark and finely creased, and the hair begins little by little
     // a finger's width away. In front of the eye the dark runs on to its inner corner.
     float lids=0.,rimmed=0.,wetRim_=0.,wedge_=0.,throat_=0.,inEar=smoothstep(-.012,.016,dot(vec3(R.xy,abs(R.z))-vec3(1.1604,2.0442,.0893),vec3(.6716,.6861,.2798)))*step(1.94,R.y); // up along the shell from its root, not the poll between the two
@@ -294,7 +294,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye*=mix(vec3(1.),mix(vec3(.88,.85,.83),vec3(1.04,1.05,1.06),smoothstep(-.70,.66,hideForm)),mix(1.,.46,smoothstep(.05,.36,dot(dye,vec3(.3,.6,.1)))));
     // What the lens saw of light and dark on the skin of living horses, beside what our own lights make of its slopes: the hall is lit from all sides
     // and would show half of it. On the coat it is laid as a deeper and a clearer brown, and the grain of the hair, dapples and creases with it.
-    {float body_=1.-.3*smoothstep(1.02,1.16,R.x)*step(1.4,R.y);body_*=mix(1.,.58,smoothstep(.028,.065,light_))*mix(1.,.42,smoothstep(.10,.34,light_));dye*=exp(body_*vec3(1.,1.08,1.12)*(mix(.40,.90,dark)*hideForm+1.5*tuft_*(1.-.35*dark)));} // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
+    {float body_=1.-.3*smoothstep(1.02,1.16,R.x)*step(1.4,R.y);body_*=mix(1.,.58,smoothstep(.028,.065,light_))*mix(1.,.42,smoothstep(.10,.34,light_));dye*=exp(body_*vec3(1.,1.08,1.12)*(mix(.36,.90,dark)*hideForm+1.5*tuft_*(1.-.35*dark)));} // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
     dye*=mix(vec3(1.),vec3(.74,.67,.63),foldIn*(1.-.5*smoothstep(.10,.36,light_)));
     // The face is no sheet of one brown. Down the front of it, over forehead and nasal bone, the hair is darker,
     // over the cheek and round the eye it is thin, and it deepens towards the muzzle and in every hollow of the bone.
@@ -852,7 +852,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // edge between the two runs over him as he moves. Without this the whole horse was one pale haze.
      // Black is hair without a colour of its own. A dark or a wet bay is as dark and is not black: treated as one he looked powdered.
      float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),black_=hideInk*smoothstep(.82,.52,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_);
-     float beside_=dot(radiance,vec3(.3,.6,.1))/max(1e-4,dot(irradiance+iblIrradiance,vec3(.3,.6,.1))*RECIPROCAL_PI),clear_=mix(mix(.07,.10,black_),mix(1.30,1.45,black_),smoothstep(mix(.40,.42,black_),mix(2.25,1.95,black_),beside_))*mix(2.9,2.35,black_); // a black hair mirrors as much as a brown one, and next to it there is nothing else to see
+     float beside_=dot(radiance,vec3(.3,.6,.1))/max(1e-4,dot(irradiance+iblIrradiance,vec3(.3,.6,.1))*RECIPROCAL_PI),clear_=mix(mix(.07,.10,black_),mix(1.08,1.45,black_),smoothstep(mix(.40,.42,black_),mix(2.25,1.95,black_),beside_))*mix(2.9,2.35,black_); // a black hair mirrors as much as a brown one, and next to it there is nothing else to see
      // The roof is brightest over him and falls off to the stands: the band has a crest and two soft slopes.
      float square_=dot(normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_),furLie);clear_*=mix(.24,.13,black_)+mix(1.10,1.25,black_)*exp2(-mix(12.,17.,black_)*square_*square_); // on black the light is one clear band and beside it he is black
      // It lies on the hill of a muscle and breaks off at its edge.
