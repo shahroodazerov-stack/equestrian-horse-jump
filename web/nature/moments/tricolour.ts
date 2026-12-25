@@ -10,7 +10,7 @@ import {coat,jet} from './jet'
 
 const start=1172,above=12.6,seen=[1150,2560] as const
 // x and v of the place where they are above the ride, which way they fly there, how hard they turn (m/s2), how fast.
-export const pass={x:604,v:-46,way:-.02,turn:3.1,speed:130,low:62}
+export const pass={x:604,v:-38,way:-.11,turn:.9,speed:130,low:62}
 // Metres to the right of the leader and behind him, in the wedge. Colour: 0 green, 1 white, 2 red. They come towards the
 // rider, so the green is on their right, and he reads the flag from left to right.
 export const wedge:readonly (readonly [side:number,back:number,down:number,colour:number])[]=[[0,0,0,1],[-6.2,11.5,.8,2],[6.2,11.5,.8,0],[-12.4,23,1.6,2],[0,23,1.8,1],[12.4,23,1.6,0],[-18.6,34.5,2.4,2],[0,37,3,1],[18.6,34.5,2.4,0]]
@@ -18,7 +18,7 @@ export const wedge:readonly (readonly [side:number,back:number,down:number,colou
 const first=-15.5,lit=-9.6,last=6.5
 const D=new T.Vector3(Math.cos(pass.way),0,-Math.sin(pass.way)),R=new T.Vector3(Math.sin(pass.way),0,Math.cos(pass.way))
 // Where the leader is e seconds after he was above the ride: a long bend, down from the hills, and up again.
-export const flown=(e:number,ground:number,out:T.Vector3)=>out.set(pass.x,ground+pass.low+(e<0?1.1:1.7)*e*e,-pass.v).addScaledVector(D,pass.speed*e).addScaledVector(R,.5*pass.turn*e*e)
+export const flown=(e:number,ground:number,out:T.Vector3)=>out.set(pass.x,ground+pass.low+(e<0?2.5*e*e/(1+.0132*e*e):1.7*e*e),-pass.v).addScaledVector(D,pass.speed*e).addScaledVector(R,.5*pass.turn*e*e)
 const v3=(v:T.Vector3)=>`vec3(${v.toArray().map(n=>n.toFixed(5)).join()})`
 function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment{
  const ground=r.height(pass.x,pass.v),since=cue(start),group=new T.Group();group.name='Nine jets';root.add(group)
@@ -33,16 +33,16 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment{
   vertexShader:`attribute vec4 who;uniform float now_;uniform vec4 breath;varying vec3 smoke_,side_,to_;varying vec2 run_;varying float age_,seed_;flat varying float dye_;${noiseShader}
    #include <common>
    #include <fog_pars_vertex>
-   vec3 flown_(float e){return vec3(${pass.x.toFixed(2)},${(ground+pass.low).toFixed(2)}+(e<0.?1.1:1.7)*e*e,${(-pass.v).toFixed(2)})+${v3(D)}*${pass.speed.toFixed(1)}*e+${v3(R)}*${(.5*pass.turn).toFixed(3)}*e*e;}
+   vec3 flown_(float e){return vec3(${pass.x.toFixed(2)},${(ground+pass.low).toFixed(2)}+(e<0.?2.5*e*e/(1.+.0132*e*e):1.7*e*e),${(-pass.v).toFixed(2)})+${v3(D)}*${pass.speed.toFixed(1)}*e+${v3(R)}*${(.5*pass.turn).toFixed(3)}*e*e;}
    // How wide a trail of this age is, in metres to the side of its middle.
    float wide_(float a){return .55+1.95*pow(a,.62);}
    void main(){
     // Each aeroplane is behind the leader by its place in the wedge, and its smoke begins a few metres behind it.
-    float late=(who.y+7.5)/${pass.speed.toFixed(1)},e=min(position.x,now_-late),a=max(0.,now_-late-e),k=position.z;vec3 p=flown_(e),axis=normalize(${v3(D)}*${pass.speed.toFixed(1)}+${v3(R)}*${pass.turn.toFixed(2)}*e+vec3(0.,(e<0.?2.2:3.4)*e,0.));
+    float late=(who.y+7.5)/${pass.speed.toFixed(1)},e=min(position.x,now_-late),a=max(0.,now_-late-e),k=position.z;vec3 p=flown_(e),axis=normalize(${v3(D)}*${pass.speed.toFixed(1)}+${v3(R)}*${pass.turn.toFixed(2)}*e+vec3(0.,(e<0.?5./pow(1.+.0132*e*e,2.):3.4)*e,0.));
     float s=e*${pass.speed.toFixed(1)},grow=1.+.045*a;p+=${v3(R)}*who.x*grow-vec3(0.,who.z,0.);
     // The wake rolls it up and down, the wind takes all of it along, more of it higher up, and it sinks a little.
     float wander=.34*pow(a,.86);p.y+=wander*((noise(vec2(s*.021,k*7.3))-.5)*2.+(noise(vec2(s*.058,k*3.1+9.))-.5))-.16*a;p+=${v3(R)}*wander*((noise(vec2(s*.017,k*5.7+20.))-.5)*2.6+(noise(vec2(s*.049,k*2.3+31.))-.5)*1.2);
-    p.xz+=breath.xy*breath.z*a*(4.6+2.4*(noise(vec2(s*.004,3.))-.5));
+    p.xz+=breath.xy*breath.z*a*(3.2+2.0*(noise(vec2(s*.004,3.))-.5));
     float w=wide_(a);vec3 see=normalize(cameraPosition-p),across=normalize(cross(axis,see));p+=across*position.y*w*1.5;
     smoke_=p;side_=across;to_=see;run_=vec2(s,position.y*1.5);age_=a;seed_=k;dye_=who.w;
     vec4 mvPosition=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;
@@ -56,17 +56,18 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment{
     float x=noise(q*a+i*17.+seed_*5.1),y=noise(q*b+(i+1.)*17.+seed_*5.1);return mix(x,y,f)*.62+mix(noise(q*a*2.3+i*31.+seed_*2.),noise(q*b*2.3+(i+1.)*31.+seed_*2.),f)*.38;}
    void main(){
     float w=.55+1.95*pow(age_,.62),q=run_.y;if(age_<.004)discard;
-    vec2 at=vec2(run_.x*.62,q*w);float n=lobes(at,w),n2=lobes(at+vec2(.35,.45*sign(dot(sun,side_)))*w,w);
+    vec2 at=vec2(run_.x*.62,q*w);float fine=noise(at*vec2(1.5,1.9)/pow(w,.55)*1.9+seed_*13.),n=lobes(at,w)*.80+fine*.20,n2=lobes(at+vec2(.35,.45*clamp(dot(sun,side_)*5.,-1.,1.))*w,w)*.80+.10;
     // How deep one looks through it here: a round body whose rim is eaten by the lobes.
-    float rim=.50+.95*n,d=1.-q*q/(rim*rim);if(d<=0.)discard;float body=sqrt(d);
-    float thick=mix(5.2,.0,smoothstep(30.,78.,age_))*pow(1.+age_*.16,-.60)*smoothstep(.0,.05,age_)*smoothstep(1.5,1.1,abs(q));
+    // Each side has lobes of its own, or the trail would look like beads on a string.
+    float edge=mix(lobes(vec2(at.x,40.-w*.7),w),lobes(vec2(at.x,80.+w*.7),w),smoothstep(-.5,.5,q)),rim=.52+.62*edge+.34*n,d=1.-q*q/(rim*rim);d-=.55*(1.-d)*(1.-fine);if(d<=0.)discard;float body=d*(.55+.45*d);
+    float thick=mix(6.2,.0,smoothstep(30.,78.,age_))*pow(1.+age_*.16,-.60)*smoothstep(.0,.05,age_)*smoothstep(1.5,1.1,abs(q));
     // Old smoke has holes.
-    float tau=thick*body*mix(1.,smoothstep(.22,.70,n)*1.7,smoothstep(3.,22.,age_));float alpha=1.-exp(-tau);if(alpha<.004)discard;
+    thick*=smoothstep(0.,1.,(run_.x-(${(lit*pass.speed).toFixed(1)}))/46.+.5*(n-.5));float tau=thick*body*mix(1.,smoothstep(.22,.70,n)*1.7,smoothstep(3.,22.,age_));float alpha=1.-exp(-tau);if(alpha<.004)discard;
     // Its side to the sun is bright, the other lies in the shade of the smoke itself, lobes shade each other, and thin rims glow against the light.
     vec3 v=normalize(to_),s=normalize(side_);float qq=clamp(q/rim,-1.,1.);vec3 N=normalize(s*qq+v*sqrt(max(.02,1.-qq*qq)));float lit=.5+.5*dot(N,sun)+(n-n2)*1.5;lit=smoothstep(-.05,1.05,lit);
     float behind=max(0.,-dot(v,sun)),through=pow(behind,3.)*exp(-tau*1.1);
-    vec3 dye=dye_<.5?vec3(.045,.205,.072):dye_<1.5?vec3(.66,.65,.635):vec3(.430,.040,.036);dye=mix(dye,vec3(dot(dye,vec3(.3,.55,.15))*1.15),smoothstep(10.,60.,age_)*.30);
-    vec3 c=dye*.3183*(key*(.07+1.10*lit)+fill*vec3(.90,1.,1.14)*(.70+.40*lit))+mix(vec3(1.),dye*1.5,.85)*.3183*key*through*.45;
+    vec3 dye=dye_<.5?vec3(.058,.200,.084):dye_<1.5?vec3(.66,.65,.635):vec3(.395,.056,.048);dye=mix(dye,vec3(dot(dye,vec3(.3,.55,.15))*1.15),smoothstep(10.,60.,age_)*.30);
+    vec3 c=dye*.3183*(key*(.07+1.10*lit)+fill*vec3(.90,1.,1.14)*(.70+.40*lit))+mix(vec3(1.),dye*1.5,.85)*.3183*key*through*.12;
     gl_FragColor=vec4(c,1.);
     #include <fog_fragment>
     gl_FragColor.rgb*=alpha;gl_FragColor.a=alpha;
