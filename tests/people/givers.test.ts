@@ -16,7 +16,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{hypot,max,min,abs}=Math
 // The second of the picture of the rider and the next one, for each place.
 const plans={first:[4.9,7.7,13],second:[3.4,6.7,13],third:[0,3.4,13],fourth:[0,4.4,13],full:[4.4,8.4,13]} as const
 const poll=new T.Bone();poll.name='Poll';poll.position.set(-.02,-.07,0);const horse={skeleton:new T.Skeleton([poll]),updateWorldMatrix(){}} as unknown as T.SkinnedMesh
-let when='';const worst={slide:0,gap:0,wrist:0,sink:0}
+let when='',longest='';const worst={slide:0,gap:0,wrist:0,step:0}
 for(const [name,[you,next,end]] of Object.entries(plans)){
  poll.updateMatrixWorld();const ribbon=new T.Object3D();ribbon.position.set(1.176,1.983,-.125);ribbon.rotation.set(0,Math.PI-.15,0);poll.add(ribbon);ribbon.updateMatrix()
  const g=givers(new T.Group(),{actor:{horse,way:{mood:{ears:[0,0]}} as never},rosette:ribbon,times:{you,next,end},place:name==='third'?3:1}),s=score({you,next}),h={x:0,z:0,turn:0},[lady,his,boy]=g.people,eye=V(3.5,1.6,-2.5),face=V(-.05,2.45,0)
@@ -28,6 +28,8 @@ for(const [name,[you,next,end]] of Object.entries(plans)){
   if(was){const v=p.distanceTo(was)*60;if(v>worst.gap){worst.gap=v;when=name+' '+(t-s.take).toFixed(2)+' after the take, '+(t-s.pin).toFixed(2)+' after the pin'}}was=p
   // A foot that carries does not move.
   const now=g.people.map(q=>[...q.feet]);now.forEach((two,k)=>two.forEach((f,j)=>{const a=feet[k]?.[j];if(a&&a.up===0&&f.up===0&&a.held>0&&f.held>0)worst.slide=max(worst.slide,hypot(a.x-f.x,a.z-f.z))}));feet=now
+  // Nobody lunges: a long step of somebody in a hurry is eighty centimetres.
+  for(const q of g.people){const d=hypot(q.feet[0].x-q.feet[1].x,q.feet[0].z-q.feet[1].z);if(d>worst.step){worst.step=d;longest=`${name} ${q.who} ${(t-you).toFixed(2)}`}}
   // Clear of the horse: its body reaches from -1.0 to .75 and .33 to each side, the neck is narrower.
   for(const q of g.people){const {x,z}=q.root;assert(!(x>-1.2&&x<.7&&abs(z)<.62),`${name} ${t.toFixed(2)}: ${q.who} stands in the horse, ${x.toFixed(2)} ${z.toFixed(2)}`);assert(!(x<-.7),`${name}: ${q.who} goes behind the horse`)}
   for(const [a,b] of [[lady,his],[lady,boy],[his,boy]])assert(hypot(a.root.x-b.root.x,a.root.z-b.root.z)>.42,`${name} ${(t-you).toFixed(2)}: ${a.who} and ${b.who} are ${hypot(a.root.x-b.root.x,a.root.z-b.root.z).toFixed(2)} m apart`)
@@ -39,4 +41,4 @@ for(const [name,[you,next,end]] of Object.entries(plans)){
  // Nobody sets out with another: half a second between any two first steps, a quarter between any two at all.
  ribbon.removeFromParent();g.drop()
 }
-console.log('a foot that carries moves',(1000*worst.slide).toFixed(2),'mm, the rosette goes at most',worst.gap.toFixed(1),'m/s,',when);assert(worst.slide<1e-6&&worst.gap<5.5);void min
+console.log('a foot that carries moves',(1000*worst.slide).toFixed(2),'mm, the rosette goes at most',worst.gap.toFixed(1),'m/s,',when);console.log('the longest step',worst.step.toFixed(2),longest);assert(worst.slide<1e-6&&worst.gap<5.5);void min

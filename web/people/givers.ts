@@ -37,7 +37,7 @@ export type Givers=ReturnType<typeof givers>
 // Everything that happens has its second here, so that whoever films it can ask.
 export function score({you,next}:Times){
  const long=min(4.2,next-you),pin=you+.20*long+.30,free=pin+.62,up=free+.02,hold=up+.55,down=max(hold+.85,you+long-.10)
- return {take:you-.62,go:you-.34,pin,free,back:down+.62,step:pin-.30,up,hold,down,away:down+.05,clap:down+2.75,word:down+4.0}
+ return {take:you-1.15,go:you-.87,pin,free,back:down+.62,step:pin-.30,up,hold,down,away:down+.05,clap:down+2.75,word:down+4.0}
 }
 // Where they stand. The tray keeps clear of the lens at the horse's head.
 const spots={tray:[.74,-2.10],waits:[1.26,-1.34],pins:[1.06,-.475],clear:[1.36,-1.52],his:[-.04,-1.60],hand:[.50,-.92],off:[-.06,-1.70]} as const
