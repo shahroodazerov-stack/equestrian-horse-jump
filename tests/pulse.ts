@@ -32,4 +32,14 @@ for(const version of ['before','after']){
   console.log(version,clock.constructor.name,{worst:peaks.at(-1),within25:errors.filter(x=>x<=25).length,mean:errors.reduce((x,y)=>x+y)/errors.length})
  }
  assert.ok(peaks[1]<.6*peaks[0])
+ // On the horse itself the step comes with less wait, and the beat stays as even as it was.
+ const wait=(quick:boolean)=>{
+  const clock=new RideClock(quick),late:number[]=[],errors:number[]=[];let last:{tick:number,time:number}|undefined
+  for(const [tick,now,batch] of dispatch){
+   const hits:Hit[]=batch.map(([tick,kind,limb])=>({tick,kind,limb,sample:0,rate:1,level:1,pan:0})),times=clock.times(hits,tick,now)
+   hits.forEach((h,i)=>{if(h.kind!=='grass')return;late.push(times[i]-now+(tick-h.tick)/120);if(last&&h.tick>last.tick)errors.push(Math.abs((h.tick-last.tick)/120-(times[i]-last.time)));last={tick:h.tick,time:times[i]}})
+  }
+  return {late:late.sort((a,b)=>a-b)[late.length>>1],worst:Math.max(...errors)}
+ }
+ const slow=wait(false),quick=wait(true);console.log(version,'wait',slow,quick);assert.ok(quick.late<=slow.late&&quick.worst<slow.worst*1.15)
 }

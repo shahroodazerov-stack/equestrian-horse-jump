@@ -44,6 +44,14 @@ The stand says a low "ooh" when a combination or one of the biggest fences came 
 
 Older rides do not know the number. They keep their sound, which goes by the spot, the push and the balance at the take-off.
 
+## Under the hand
+
+One rides by the beat, so the hoof comes with as little wait as the pictures allow (`quick` in `web/impacts.ts`): 12 ms after the foot at sixty pictures a second, where it was 23. The three beats of the canter differ (`beat`): the outside hind foot is deep and has no edge, the two feet after it are one soft step, the leading foreleg is clear.
+
+A horse that pulls is heard before he does what he wants. `strain` and `tense` in `web/sound/ear.ts` read what hangs on the reins and how near he is to a no. The straps creak as his neck goes down, once in every stride, and his breath gets short and hard. A soft hand is quiet, and both are gone a stride after it gives.
+
+`node tools/tests.mjs sound/saddle`
+
 ## With closed eyes
 
 Three rides through the engine with `tools/sound/round.mjs`, whole mix without voices, in dB. Each column is the mean of eighteen jumps.

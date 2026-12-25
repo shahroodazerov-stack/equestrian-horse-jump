@@ -65,7 +65,7 @@ function fallback(h:Hit){
 // How much the ring is raised before the compressor. The clicks of the menu and
 // the calls to the rider get half of it.
 const lifted=3.5
-const seated:Record<Bus,number>={ground:1.2,horse:1.85,space:.58,bell:.8,cue:1}
+const seated:Record<Bus,number>={ground:1.42,horse:1.6,space:.58,bell:.8,cue:1}
 // The last thing before the loudspeaker. Below .7 nothing changes. Above it the
 // tips of a falling pole are rounded, so that none ever reaches the edge.
 const rounding=Float32Array.from({length:4097},(_,i)=>{const x=i/2048-1,a=Math.abs(x);return a<.7?x:Math.sign(x)*(.7+.23*Math.tanh((a-.7)/.23))})
@@ -145,7 +145,7 @@ export class ArenaAudio{
  // The course of the last ride, and what its end was given so far.
  private course?:Course
  private parting?:{at:number,seed:number,o:Farewell}
- private clock=new RideClock()
+ private clock=new RideClock(true)
  private room?:Course
  private detach?:()=>void
  private closeRoom(){this.walls?.close();this.walls=undefined;this.detach?.();this.detach=undefined;this.room=undefined}
