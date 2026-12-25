@@ -95,6 +95,8 @@ off a full leg at every stride is too much: 3 % against 59.
 ## On riding 33
 
 - **The help for turns lets him go on.** Who sends his horse on with his own leg, in the beat, keeps most of that pace in a turn. A horse that runs away by himself is still taken back. With the club's helps at 1.30 m a near-perfect rider is 1.3 s a round quicker, a practised one 1.4, a good one 1.2, and somebody whose legs are beside the beat .4 (60 rounds each, `W=good tools/riding/club.ts`). Own turns still win 69 % of the duels against the help.
+- **Only for a rider who also has a hand.** The horse is let go in a turn when his rider has taken him back with his own hand within the last ten seconds or so. With the leg alone nothing changes. At first the leg was enough, and beginners from the lessons got round their first class in 41 of 48 rides instead of 47 and clear in 6 instead of 16. Now it is 47 and 15.
+- **The step down from a bank** is taken out of a trot too. Who stops up there is asked again for that step, and not for the first part, which he cannot reach from the top.
 - **The last leg before the take-off** rounds him over the fence: without it he comes 2 cm nearer to the poles at 1.20 m, half a centimetre at 1.40 m and none at 1.60 m, where he gives all he has anyway.
 - **A later part of a combination** that he only comes past on his way back to the first counts as no stop.
 - With every help on nothing has changed: 60 rounds of three newcomers are the same to the hundredth of a second.

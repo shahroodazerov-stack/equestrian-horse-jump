@@ -45,7 +45,7 @@ keep(d,{...slow,result:{...slow.result,status:5}});assert.equal(bestOf(d,c.id),q
 // one is a press away. The save knows where he rode last.
 assert.equal(new Set(places.map(p=>clockCourse(0,p.site).id)).size,places.length)
 for(const [i,p] of places.slice(1).entries()){
- const e=clockCourse(0,p.site),names=board(e),[slow,quick]=[ride('beginner',1,0,e),ride('near',3,1,e)]
+ const e=clockCourse(0,p.site),names=board(e),slow=ride('beginner',1,0,e),quick=[1,2,3].map(day=>ride('near',day,1,e)).sort((a,b)=>total(a)-total(b))[1] // the middle one of three days
  console.log(e.id,[slow,quick].map(r=>`${total(r).toFixed(2)} (${owed(r.events)} s) ${placeIn(names,total(r))}`).join(' | '),'| board',names.map(q=>q.time.toFixed(1)).join(' '))
  assert.equal(fencesOf(e),p.site===3?7:6);assert.equal(names.length,19);assert.ok(names.every((q,i)=>!i||q.time>names[i-1].time))
  assert.ok(placeIn(names,total(slow))>7&&placeIn(names,total(slow))<20);assert.ok(placeIn(names,quick.result.time)<=6);assert.ok(placeIn(names,quick.result.time)>1,'There is room above him')
