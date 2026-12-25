@@ -18,6 +18,7 @@ import {settle} from '../barn/settle'
 import {doorway,indoors} from '../barn/things'
 import {touch,type Hit} from '../barn/touch'
 import type {Care,Find,Habit} from '../evening'
+import {lyingCoat} from '../homecoming/lying-coat'
 import {trodden} from '../homecoming/trodden'
 import {deed,type Taking} from './deed'
 
@@ -27,9 +28,11 @@ const stand={x:-.58,z:-1.70,turn:.20},feel={hold:.60,arrive:3.6}
 const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.32,.32],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Dusk=ReturnType<typeof dusk>
 export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,other?:Horse,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
- const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:o.few}),head=eye(3),calm=settle(4.2,10),ticks=ticking()
+ const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:o.few,cloth:'wool'}),head=eye(3),calm=settle(4.2,10),ticks=ticking()
  // One kneels before his legs here, and a leg ends in a hoof.
  trodden(b.root)
+ // One lamp hangs right over him, as in his own box at home: a black mane was blond in it, and his shoulder a white patch.
+ const coat=lyingCoat(l);coat.box(true)
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
  // A grey burns out in the light that a bay needs, so the lamp and the lens know the coat.
@@ -160,7 +163,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   // Where the cannon bone of a leg is in the picture, for the tests.
   where(k:number){body.hit(ray.ray,stamp);const q=body.carried(cannon[k]).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
   draw(w:number,h:number,cut=false){set.draw(lens,w,h,cut)},
-  dispose(){set.camera.filmOffset=0;then.dispose();hand.dispose();set.world.remove(spot,spot.target,aisle);spot.dispose();aisle.dispose();lamp.dispose();set.sun.visible=true;set.remove(l);b.dispose()}
+  dispose(){set.camera.filmOffset=0;then.dispose();coat.dispose();hand.dispose();set.world.remove(spot,spot.target,aisle);spot.dispose();aisle.dispose();lamp.dispose();set.sun.visible=true;set.remove(l);b.dispose()}
  }
 }
 

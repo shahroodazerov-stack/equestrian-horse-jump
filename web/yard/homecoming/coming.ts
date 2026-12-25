@@ -155,7 +155,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    them.show(true)
   }
   moon_.on.value=yardly?1:0;moon_.calm.value=place==='aisle'?1:0;next.visible=lane.root.visible=place==='aisle';if(old&&!yardly)old.visible=place!=='aisle'
-  bed.near(place==='box');coat.box(place==='box');coat.bed(place==='box'?glows_:undefined,b.at(0,0,1).sub(b.at(0,0,0)))
+  bed.near(place==='box');coat.box(place==='box');coat.under(place==='box'?0:1);coat.bed(place==='box'?glows_:undefined,b.at(0,0,1).sub(b.at(0,0,0)))
   if(place==='box')doorway.value.set(0,0,0,99);else doorway.value.copy(gloom)
   // From in here one sees the bars of the others and nobody behind them.
   if(place==='box')them.show(false)
