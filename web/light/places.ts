@@ -109,7 +109,7 @@ export const spots:Record<string,Spot>={
  mexico:{plate:1,turn:-138,sun:[-62,36],rig:s(6.0,[1.04,1,.94],.95,1.28,.0004,{polar:.8,relief:1.15}),clouds:[.26,.74],mood:{fill:.32,contrast:1.20}},
  // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
  // at their feet, the sand is still damp and the sun breaks through from the left.
- rio:{veil:.04,plate:32,turn:-158,sun:[-72,27],rig:s(5.8,[1.10,1,.85],1.15,1.40,.0008),clouds:[.34,.74],damp:.45,low:[.0012,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
+ rio:{veil:.04,plate:32,turn:-158,sun:[-72,27],rig:s(5.8,[1.10,1,.85],1.15,1.40,.0008),clouds:[.34,.74],damp:.38,low:[.0012,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
  // Morning haze, thick enough that each row of towers is paler than the one before it, and the sun comes
  // through it low from the left: long soft shadows, and the lanterns are still lit.
  shanghai:{veil:.08,plate:34,turn:6,sun:[-50,22],rig:s(3.8,[1.04,1,.94],1.65,1.42,.0030,{disc:false,mist:.28,pale:.75,relief:.75}),clouds:false,row:'broken',lamps:true,damp:.10,sand:[.67,.70,.75],mood:{contrast:1.18,sky:.72,balance:[.99,1,1.015]}},

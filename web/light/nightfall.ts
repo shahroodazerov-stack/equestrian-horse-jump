@@ -58,7 +58,7 @@ export function ringOnly(sc:T.Scene){
 // the face in the dark.
 type Group={tone:[number,number,number],strength:number,side:number,lead:number}
 export const fireLight:[number,number,number]=[1.9,.85,.22]
-export const finalLight={right:{tone:[1.05,1,.90],strength:4.9,side:1,lead:3} as Group,left:{tone:[.93,1,1.06],strength:2.3,side:-1,lead:-14} as Group,high:18.6,near:11,far:17,wide:.075}
+export const finalLight={right:{tone:[1.04,1,.94],strength:4.8,side:1,lead:3} as Group,left:{tone:[.93,1,1.06],strength:3.0,side:-1,lead:-14} as Group,high:18.6,near:11,far:17,wide:.05}
 export function bridgeAxis(g:Group,x:number,z:number,out:T.Vector3){
  // The nearer a bridge, the more of its light, and no step where one gives way to the next.
  let sum=0,to=0
@@ -191,7 +191,7 @@ export function show(sc:T.Scene,c:Course,low:boolean){
 // The lamps of the bridges are aimed at the fences: a lighter pool lies under each. The beams
 // that were drawn from the lamps down to them are gone. The air of a hall is still and clean,
 // and before the dark stands they looked like panes of glass.
-const pools=(sc:T.Scene,c:Course)=>poolsAt(sc,c.g.flatMap(g=>[g.p[0]-1.5*g.d[0],1.5*g.d[1]-g.p[1],7.5+.5*g.w]),[1.20,1.13,1.02])
+const pools=(sc:T.Scene,c:Course)=>poolsAt(sc,c.g.flatMap(g=>[g.p[0]-1.5*g.d[0],1.5*g.d[1]-g.p[1],7.5+.5*g.w]),[1.17,1.13,1.08])
 // Round pools of light on level ground: x, z and the radius of each, and by how much more light
 // than the place itself gives. What lies there is multiplied, so the pattern of the harrow stays.
 export function poolsAt(sc:T.Scene,list:number[],more:[number,number,number]){
