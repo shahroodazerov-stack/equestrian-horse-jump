@@ -67,7 +67,7 @@ export function loadRider(which:number){
  return waiting[which]??=Promise.all([
   // The person in one file, what he wears in the other: tools/assets/people/part.mjs.
   ...['','-suit'].map(n=>new GLTFLoader().loadAsync(`./rider/${people[which]}${n}.glb`).then(withLite)) as [Promise<GLTF>,Promise<GLTF>],photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true),
-  fetch(`./rider/${people[which]}-face.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hands.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hair.bin`).then(r=>r.arrayBuffer()),pattern??=picture('./rider/glove.webp'),pleats??=fetch('./rider/sleeve.bin').then(r=>r.arrayBuffer()).then(readFolds)
+  fetch(`./rider/${people[which]}-face.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hands.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hair.bin`).then(r=>r.arrayBuffer()),pattern??=photo('rider/glove',{near:true}),pleats??=fetch('./rider/sleeve.bin').then(r=>r.arrayBuffer()).then(readFolds)
  ]).then(([body,worn,pigment,relief,shade,sun,face,hands,hair,sheet,folds])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   for(const {scene} of [body,worn])scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
