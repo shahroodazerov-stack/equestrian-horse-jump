@@ -17,7 +17,10 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,
     {along_=normalize(transformedNormal);vec3 s=normalize(cross(along_,mvPosition.xyz));
      // Half a pixel at this distance, for a picture of about a thousand lines.
      float px=-mvPosition.z/(projectionMatrix[1][1]*900.),w=color.g*.0004*mix(1.,.16,pow(uv.y,1.6))*mix(.75,1.,smoothstep(0.,.12,uv.y));
-     cover_=pow(clamp(w/px,0.,1.),color.r<.25?.55:.70);mvPosition.xyz+=s*(uv.x*2.-1.)*max(w,px);mvPosition.z+=.0002;
+     cover_=clamp(w/px,0.,1.);
+     // From some metres many hairs share a pixel and hide more of it together than the mask lets one of them.
+     // Without this brows and lashes grow pale with the distance, and a face without them has no look.
+     cover_=pow(cover_,(color.r<.25?.55:.70)*mix(color.r<.45||color.r>.75?.42:.8,1.,smoothstep(.06,.55,cover_)));mvPosition.xyz+=s*(uv.x*2.-1.)*max(w,px);mvPosition.z+=.0002;
      gl_Position=projectionMatrix*mvPosition;t_=uv.y;kind_=color.r;tone_=color.a;open_=color.b;}`)
   shader.fragmentShader='varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
@@ -40,6 +43,6 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,
    .replace('#include <lights_fragment_end>',`{vec3 a=normalize(along_),n=normalize(geometryViewDir-a*dot(a,geometryViewDir));reflectedLight.indirectDiffuse+=.5*(soft_(n)+soft_((viewMatrix*vec4(0.,.3,0.,0.)).xyz))*.31831*dye_*mix(.35,1.,open_);}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'strands-5'+low
+ m.customProgramCacheKey=()=>'strands-6'+low
  return m
 }
