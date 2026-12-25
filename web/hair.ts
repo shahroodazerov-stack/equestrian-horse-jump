@@ -77,8 +77,8 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     vec3 to=eye.xyz-p;float px=length(to)*eye.w;
     vec3 across=normalize(cross(strandT,to)+vec3(1e-6));
     ${ribbon?`// The band lies along the skin and turns only half way to the eye.
-    across*=dot(across,B)<0.?-1.:1.;return p+normalize(mix(B,across,.35))*position.y*c.w*1.25*(1.-.45*wet);`:''}
-    return p+across*position.y*max(.00042*shape.z*(1.-.7*f*f*f),px*${scale===1&&!ribbon?'.58*(1.+.5*wet)*(1.-.50*smoothstep(.55,1.,position.x))':'.62*(1.+.5*wet)*(1.-.45*smoothstep(.8,1.,position.x))'});}`
+    across*=dot(across,B)<0.?-1.:1.;return p+normalize(mix(B,across,.35))*position.y*c.w*1.25*(1.-.45*wet)*(1.-.5*smoothstep(.4,1.,position.x));`:''}
+    return p+across*position.y*max(${scale===1&&!ribbon?'.00042':'.00026'}*shape.z*(1.-.7*f*f*f),px*${scale===1&&!ribbon?'.58*(1.+.5*wet)*(1.-.50*smoothstep(.55,1.,position.x))':'.58*(1.+.5*wet)*(1.-.60*smoothstep(.5,1.,position.x))'});}`
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
 // holds the bun. fine: edges fade over a pixel by multisampled coverage.
@@ -119,7 +119,7 @@ export function hairMaterial(o:Options){
    // Hold the coverage as the strands shrink below a pixel, and let them
    // merge into one soft sheen in place of a glitter of separate hairs.
    float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
-   ${o.strand?o.strand.ribbon?'if(st.g*(1.+.22*lod)+merge*.30*smoothstep(0.,.12,st.g)<coverAt)discard;':'':o.own?`{
+   ${o.strand?o.strand.ribbon?'if(st.g*(1.+.22*lod)+merge*.30*smoothstep(0.,.12,st.g)<coverAt+.42*smoothstep(.45,1.,lockAt.y))discard;':'':o.own?`{
     // Near the dock single hairs come out of the coat.
     float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt+(.52-.30*merge)*smoothstep(.118,.062,lockAt.y)${o.thin?'+thin*1.7*smoothstep(.40,.84,lockAt.y)':''})discard;
    }`:o.fine?`{
@@ -129,8 +129,9 @@ export function hairMaterial(o:Options){
    }`:o.solid?'':`
    // From afar the hairs gather into a few thicker strands, each with an end
    // of its own.
-   vec3 wide=texture2D(strandMap,vec2(lockAt.x*.55+lockOf.r*3.1,lockAt.y)).rgb;
-   if(mix(st.g*(1.+.22*lod),wide.g*(1.+.12*lod),merge)<coverAt)discard;`}
+   // Towards the ends there are fewer of them, or a mane is cut with scissors.
+   vec3 wide=texture2D(strandMap,vec2(lockAt.x*.80+lockOf.r*3.1,lockAt.y)).rgb;
+   if(mix(st.g*(1.+.22*lod),wide.g*(1.+.12*lod),merge)<coverAt+.26*smoothstep(.45,1.,lockAt.y))discard;`}
    ${o.scalp?`{
     float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
@@ -184,7 +185,7 @@ export function hairMaterial(o:Options){
    ${o.thin?'// Under the strands lies the heart of the tail. It mirrors nothing, or a black tail is grey from afar.\n   gleam*=1.-.6*thin;':''}
   `).replace('#include <lights_fragment_begin>',`
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${o.strand?.scale?'.5*':''}${tail?'(.25+5.*pow(lockOf.r,4.))*1.5*':''}(1.+2.4*wet_)*vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0150,.0062,.0022)*smoothstep(.30,1.,lockOf.g))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${o.strand?.scale&&!o.strand.ribbon?'(.30+3.4*pow(lockOf.r,4.))*.5*':o.strand?.scale?'.3*':''}${tail?'(.25+5.*pow(lockOf.r,4.))*1.5*':''}(1.+2.4*wet_)*vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0150,.0062,.0022)*smoothstep(.30,1.,lockOf.g))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`
@@ -203,14 +204,14 @@ export function hairMaterial(o:Options){
     // the light from all sides, brown and not blue, for that light has been through it.
     vec3 round_=getIBLRadiance(V,N,.42);round_=mix(round_,dot(round_,vec3(.3,.6,.1))*vec3(1.10,.98,.88),.72);
     // Wet hair is black: the drops stand in for the gloss, and nothing scatters between the strands.
-    reflectedLight.indirectSpecular+=round_*${o.thin?'(1.-.78*thin)*':''}(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':tail?'(.09+1.5*pow(lockOf.r,4.))*hairSky*(.008+.060':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    reflectedLight.indirectSpecular+=round_*${o.thin?'(1.-.78*thin)*':''}(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?(o.strand.ribbon?'.6*':'(.30+3.4*pow(lockOf.r,4.))*')+'hairSky*.6*(.010+.034':tail?'(.09+1.5*pow(lockOf.r,4.))*hairSky*(.008+.060':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-4'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-5'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
