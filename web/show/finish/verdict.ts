@@ -15,6 +15,7 @@ import {coreOf} from '../../riding-core'
 import {bare,standing} from '../honour/march'
 import {postOf} from '../opening/post'
 import {through} from '../replay/film'
+import {between} from '../ground'
 import {Soft} from '../soft'
 import {Groom,comes} from './groom'
 import type {At} from '../replay/stock'
@@ -48,8 +49,9 @@ export function verdictFace(t:number,won:boolean,name:string):Face{
 // of the picture where the face is: a little wider than the face of the rival, and it comes closer.
 const alone={away:1.62,round:30*PI/180,half:.27}
 // With the groom: the same for the first picture, which holds both of them, and how far below your
-// eyes its middle is. The lens begins to go in when both have known it for a while.
-const both={away:4.3,round:24*PI/180,half:.95,below:.66},goes=2.0,takes=1.9,ends={away:3.3,half:.44,below:.13}
+// eyes its middle is. The lens stands as far round as the first of these with nobody before the two.
+// It begins to go in when both have known it for a while.
+const both={away:4.3,round:[24,14,34,4,44].map(q=>q*PI/180),half:.95,below:.66},goes=2.0,takes=1.9,ends={away:3.3,half:.44,below:.13}
 // The two notice each other: seconds after the news from which and until which you look down at him,
 // how far round and how far down.
 const glance={from:1.35,to:3.1,head:.62,nod:.20}
@@ -65,10 +67,14 @@ export class Verdict{
  // there and so does the groom, because on the other side there is a wall.
  private readonly side:number
  private readonly groom?:Groom
+ private round=alone.round
  constructor(c:Course,private readonly won:boolean,private readonly name:string,private readonly version:number){
   const at=postOf(c)??[0,-50] as [number,number]
   this.s=standing(coreOf(version),bare(c),0,version,{at,yaw:PI});this.side=at[0]<entryOf(c)?-1:1;app.view.reset()
-  if(comes())this.groom=new Groom(app.view.scene,this.side,won,knows,low())
+  if(!comes())return
+  this.groom=new Groom(app.view.scene,this.side,won,knows,low())
+  const [x,v]=at,free=both.round.map(round=>{const a=PI+this.side*round;return between(c,[x+sin(a)*both.away,0,-v-cos(a)*both.away],[x,0,-v],both.half*1.78)})
+  this.round=both.round[free.indexOf(Math.min(...free))]
  }
  // Draws the picture. False when it is over.
  draw(dt:number):boolean{
@@ -77,7 +83,7 @@ export class Verdict{
   // The first picture is drawn before he sits there.
   if(this.time===dt||hypot(f.x-s[1],f.z+s[2])>3)f.set(s[1],2.55,-s[2])
   const near=app.cfg.reduced?0:smooth((own-goes)/takes),slim=innerWidth<innerHeight?1.5:1,go=(a:number,b:number)=>a+(b-a)*near
-  const [round,d,tall,under]=groom?[both.round,go(both.away,ends.away),go(both.half,ends.half),go(both.below,ends.below)]:[alone.round,alone.away-.2*smooth(t/stays),alone.half,.03]
+  const [round,d,tall,under]=groom?[this.round,go(both.away,ends.away),go(both.half,ends.half),go(both.below,ends.below)]:[alone.round,alone.away-.2*smooth(t/stays),alone.half,.03]
   const a=s[3]+side*round,at:At=[f.x+sin(a)*d,f.y-.04-(groom?.16*(1-near):0),f.z-cos(a)*d],to:At=[f.x-side*cos(a)*.07,f.y-under,f.z-side*sin(a)*.07]
   const b=s[3]-side*lamp.round,n=hypot(1,lamp.high);this.soft.from(sin(b)/n,lamp.high/n,-cos(b)/n,lamp.much)
   through(eye,{at,to,fov:2*atan(tall*slim/d)*180/PI,open:.02},0)

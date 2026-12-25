@@ -38,10 +38,11 @@ export class Groom{
   const fist=(_t:number,me:Rig):Hold=>{const s=near?-1:1,shake=.06*swell(own-.42,.30,.12,.16);return {at:me.chest(.16,1.88-shake,s*.30),to:V(.05,1,-s*.10),palm:V(-.7,.1,-s*.7),reach:.05,curl:1.1,thumb:.7,pinch:.55,out:V(-.2,-.3,s)}}
   const close:Turn[]=won?[[-20,1,rests],[knows+grips-.50,.52,hold]]:[[-20,1,rests],[knows+1.05,.7,hold]],other:Turn[]=won?[[-20,1,()=>undefined],[knows+.02,.34,fist],[knows+1.45,.6,()=>undefined]]:[[-20,1,()=>undefined]]
   const board=()=>V(15,4.6,hand*2.5),up=()=>V(.04,high,0),glad=ease((own-.02)/.24),turn=place.turn,c=cos(turn),s=sin(turn),x=place.x+c*stand.x+s*hand*stand.z,z=place.z-s*stand.x+c*hand*stand.z
+  // The lamp beside the lens reaches him as well, so the roof of the lane takes less from him than on the way in.
   me.pose(t,{path:this.way,steps:this.feet,left:near?other:close,right:near?close:other,sway:.5,toes:won?.38*swell(own,1.0,.22,.4):0,lean:won?.06*ease(to/.4):.03,low:won?.02*swell(own+.12,.2,.08,.08):0,
    looks:[[-20,.5,board],[knows+(won?1.05:.95),.36,up]],nod:won?0:-.10*swell(own-1.5,.7,.25,.35),
    face:f=>{f[Worry]=won?.55*(1-glad):.55-.2*ease(own/.6);f[Joy]=won?1.0*glad*(1-.25*ease((own-1.6)/.8)):0;f[Warm]=won?.7*glad:.6*ease((own-1.0)/.7);f[Hurt]=won?0:.45*ease(own/.4)*(1-.5*ease((own-1.4)/.8))
-    if(won){talks(f,t,knows+.16,.75,3);talks(f,t,knows+1.75,1.1,1)}else talks(f,t,knows+1.9,.9,2)}},place,hypot(eye[0]-x,eye[2]-z),1,roofed(x,z))
+    if(won){talks(f,t,knows+.16,.75,3);talks(f,t,knows+1.75,1.1,1)}else talks(f,t,knows+1.9,.9,2)}},place,hypot(eye[0]-x,eye[2]-z),1,.4*roofed(x,z))
   this.shade.show(true);this.shade.set(me.feet,place,people.tomek.ball)
  }
  drop(){this.me.drop();this.shade.drop();elsewhere.delete('tomek')}

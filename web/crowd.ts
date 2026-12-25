@@ -329,7 +329,10 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const tools=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(tools)sc.add(tools)
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
- sc.userData.onGrass=[...jobs,...list].filter(p=>p.y<.4&&inside(floorOf(course),p.x,p.z)>-1).map(({x,z})=>({x,z}))
+ const afoot=[...jobs,...list].filter(p=>p.y<.4),within=(p:Person)=>inside(floorOf(course),p.x,p.z)>-1
+ sc.userData.onGrass=afoot.filter(within).map(({x,z})=>({x,z}))
+ // And who stands round the way in, for a lens that is there.
+ sc.userData.atGate=afoot.filter(p=>p.z>55&&!within(p)&&(p as {job?:string}).job!=='tomek').map(({x,z})=>({x,z}))
  // Nobody stands about in front of those who have to see the ring. Whoever an arena has put
  // there by name belongs to its picture and stays.
  for(const j of jobs)if(j.job==='groom'||j.job==='vet'||isStar(j.job)){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||placed.has(p.x+','+p.z)||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}
