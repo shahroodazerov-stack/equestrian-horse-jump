@@ -4,9 +4,10 @@ import {strict as assert} from 'node:assert'
 import {en} from '../../web/show/lines/en'
 import {grandPrix,type Plan} from './gp'
 
-// Since the sprints of Aachen and Paris are drawn, fewer jump-offs over 1.60 m are clear, so five shows and not three.
+// Since the sprints of Aachen and Paris are drawn, fewer jump-offs over 1.60 m are clear, so more shows than three. Paris has a sprint of its own now in which none
+// of four fields stayed clear, so Aachen and the third ring stand in for it.
 const rate=120,still:number[]=[],used=new Set<string>();let rounds=0
-for(const p of [{site:1,seed:11},{site:4,seed:13},{site:5,seed:31},{site:4,seed:14},{site:4,seed:13,tall:150}] as Plan[])for(const r of grandPrix(en,p).rounds){
+for(const p of [{site:1,seed:11},{site:4,seed:13},{site:1,seed:31},{site:2,seed:31},{site:4,seed:14},{site:4,seed:13,tall:150}] as Plan[])for(const r of grandPrix(en,p).rounds){
  const jumps=r.reader.jumps,end=r.reader.moments.find(m=>m.kind==='finish');if(!end)continue
  const list=r.talk.said,home=list.filter(s=>s.group==='home'),all=r.course.g.filter(g=>g.k&&!g.alt).length,where=`${r.sit.rider.name}, ${r.sit.class.stage}`
  for(const s of home){
