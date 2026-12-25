@@ -11,7 +11,7 @@ export const joints:string[]=[...fingers.flatMap(k=>[k+'1',k+'2',k+'3',k+'Out',k
 export type Pose=number[]
 export type Shape='rest'|'flat'|'wrap'|'brush'|'strap'|'pick'|'clip'|'rope'|'offer'|'under'|'rein'
 type Row=[knuckle:number,middle:number,end:number,out:number,roll?:number]
-const pose=(thumb:Row,index:Row,middle:Row,ring:Row,little:Row,cup=0,seat=[58,-24,4]):Pose=>[...[thumb,index,middle,ring,little].flatMap(r=>[r[0],r[1],r[2],r[3],r[4]??0]),cup,0,...seat,0,.35]
+const pose=(thumb:Row,index:Row,middle:Row,ring:Row,little:Row,cup=0,near=.15,seat=[58,-24,4]):Pose=>[...[thumb,index,middle,ring,little].flatMap(r=>[r[0],r[1],r[2],r[3],r[4]??0]),cup,0,...seat,0,near]
 const table=(rounds:readonly number[],name:string,last?:string)=>(round:number):Pose=>{
  const list=rounds.map(r=>[...solved[name+r],.9]);let i=0;while(i<rounds.length-1&&round>rounds[i+1])i++
  const a=list[i],b=list[i+1]??(last?[...solved[last],1]:a),end=i+1<rounds.length?rounds[i+1]:rounds[i]*4,t=Math.min(1,Math.max(0,(round-rounds[i])/(end-rounds[i])));return a.map((x,k)=>x+(b[k]-x)*t)
@@ -20,7 +20,7 @@ const wrap=table(wrapRounds,'wrap'),bent=table(flatRounds,'flat','flat')
 // Pressed on the coat the fingers lie straighter and spread a little.
 const with_=(name:string,near:number):Pose=>[...solved[name],near]
 const pressed=(p:Pose,press:number)=>{const q=[...p];q[8]+=2*press;q[18]-=1.5*press;q[23]-=3*press;return q}
-const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,15,-8],5),offer=pose([-2,5,3,-15,16],[-4,3,1,3],[-3,5,2,0],[-1,6,3,-3],[2,8,3,-8],10)
+const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,15,-8],5),offer=pose([-2,5,3,-15,16],[-4,3,1,3],[-3,5,2,0],[-1,6,3,-3],[2,8,3,-8],10,.04)
 export const shapes:Record<Shape,(round?:number,press?:number)=>Pose>={
  rest:()=>rest,
  // With a radius the fingers follow a round shoulder or neck.

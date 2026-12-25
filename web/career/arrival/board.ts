@@ -51,7 +51,9 @@ export function standOf(c:Course):Stand|undefined{
   // Half of the board to each side, and the ground that a horse needs. The pair stands behind
   // the edge that is nearer to the gate, however the board is turned, or it would be hidden.
   const across:[number,number]=[-dir[1],dir[0]],pair={x:x-1.7*dir[0]+2.4*side*across[0],z:z-1.7*dir[1]+2.4*side*across[1],yaw:side*(1.02-turn)},edge=(k:number,y:number):At=>[x+k*across[0],y,z+k*across[1]]
-  const room=min(free(c,x,-z)-.55,free(c,edge(1.1,0)[0],-edge(1.1,0)[2])-.25,free(c,edge(-1.1,0)[0],-edge(-1.1,0)[2])-.25,free(c,pair.x,-pair.z)-.75,clear(c,eye,[edge(-1.1,1.6),edge(1.1,1.6),[x,.9,z],[entry,1.5,60]]))
+  // The lens comes nearer while he reads, and has to have room there as well.
+  const nearer=[.5,.9].map((k):At=>[eye[0]-k*dir[0],eye[1],eye[2]-k*dir[1]])
+  const room=min(free(c,x,-z)-.55,free(c,edge(1.1,0)[0],-edge(1.1,0)[2])-.25,free(c,edge(-1.1,0)[0],-edge(-1.1,0)[2])-.25,free(c,pair.x,-pair.z)-.75,clear(c,eye,[edge(-1.1,1.6),edge(1.1,1.6),[x,.9,z],[entry,1.5,60]]),...nearer.map(q=>clear(c,q,[edge(-1.1,2.3),edge(1.1,2.3)])))
   const cost=(side>0?0:.8)+2*max(0,wide/2+.5-past({eye,side,dir},[entry,58]))+abs(out-6.6)*.12+abs(in_-55.6)*.15+abs(turn)*.8+30*max(0,.12-room);if(cost>=least)continue
   least=cost;const yaw=Math.atan2(dir[0],dir[1])
   best={x,z,yaw,eye,to:[x,(foot+top)/2,z],row:[x,top-headed-high*.5,z],pair,room,side,dir}

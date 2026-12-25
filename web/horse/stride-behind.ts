@@ -13,6 +13,9 @@ import {clip} from '../mesh'
 import {begun} from './gait-trunk'
 import type {Mood} from './reactions'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// How far the core has him off the ground. Who trots on out of a landing on riding 26 or 30 gets two centimetres of it once more, a fifth
+// of a second after he has touched, and loses them again in one tick, and the croup went with them. He stands on the ground there.
+export const liftOf=(s:Float32Array,version:number,landing:number)=>(version===26||version>=30)&&s[19]<0&&landing>.2&&landing<.5?0:s[17]
 // How high the trunk stands in the stride just now, -1 to 1.
 export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
 export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){

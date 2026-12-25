@@ -507,7 +507,6 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   }
    else if(stands){afoot=getDown(stands,spine,neckM,headM);gaze=afoot.gaze;up=afoot.raise}
   if(!fall&&!way?.afoot&&!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
-  // The upper lid goes down with the eye.
   const openUp=air?.75*sin(pi*arc)**1.5:0
   // Out of the saddle the coat runs up over the seat and hangs free of the cantle: more as he folds, and on the side
   // whose hip is up. The vents gape and the breeches show white.
@@ -515,7 +514,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Over the thigh that he has stretched away from himself the front of the coat lies tight and holds the back of it down.
   const aside=(bears?.across??0)+(does?.across??0)
   const hem=half?sx.map(k=>clip(out*(.22+.13*fold_)-k*.7*behind.roll+.06*wave_.hem,0,.40)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
-  blink=afoot?afoot.close:clip(Math.max(blink,mien.close)+.8*Math.max(0,-up));person.feel(afoot?.face_??mien)
+  blink=afoot?afoot.close:clip(Math.max(blink,mien.close));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,
    swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
    rise:hem,

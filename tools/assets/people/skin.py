@@ -147,6 +147,8 @@ def whiskers(q, lips, low):
     # The upper edge: under the nose, down round the corner of the mouth, along the cheek and up before the ear.
     edge = np.interp(a, [0, 5, half, half + 8, half + 18, 58, 66, 74], [top + 8.5, top + 12.5, top + 7, top + 2, m[1] - 2, m[1] + 9, m[1] + 30, m[1] + 48]) + 1.8 * np.sin(q[..., 0] * .31) * smooth(a, half, half + 12)
     d = smooth(edge - y, -1.5, np.where(a < half + 4, 5., 16.)) * smooth(y, low - 13, low + 3) * (1 - smooth(low + 11 - y, 0, 8) * smooth(-q[..., 0], 8, 26)) * smooth(q[..., 0], -92, -76)
+    # Below, it ends at the line between chin and throat, and that line climbs with the jaw to the lobe of the ear.
+    d = d * smooth(y - np.interp(-q[..., 0], [18, 45, 70, 90], [low - 6, low + 9, low + 30, low + 44]) + 1.6 * np.sin(z * .37) + 1.4 * np.sin(q[..., 0] * .29), -9, 7)
     # Bare round the lips, and thin on both sides of the tuft below the lower one.
     from scipy.spatial import cKDTree
     d = d * smooth(cKDTree(lips).query(q.reshape(-1, 3), workers=2)[0].reshape(a.shape), -.6, 2.2)

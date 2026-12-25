@@ -14,7 +14,7 @@ import type {Disk,Ride} from '../vault'
 // what a rider without a mistake needs who takes both turns inside, and the slowest is there
 // for whoever comes round for the first time.
 const tall=110
-export const places=[{site:5,quickest:33.9,slowest:54},{site:4,quickest:37.1,slowest:57.4}] as const
+export const places=[{site:5,quickest:32.7,slowest:46},{site:4,quickest:35.3,slowest:52}] as const
 const built=new Map<string,Course>()
 export const clockCourse=(horse:number,site:number=places[0].site):Course=>{
  const key=site+'/'+horse;let c=built.get(key)

@@ -15,6 +15,7 @@ import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
 import {faceShadow,noShade} from './faces/face-shadow'
+import {faceOf,headsOf,lent} from './faces/kin'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
@@ -89,15 +90,18 @@ const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
 const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
+const LIFT=[0,0,.5,0,0,0],WIDE=shapes.indexOf('wide')
 export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
- const own_=kitOf(asked),show=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
+ const own_=kitOf(asked),show=own_?{...given,...own_}:{...given,...lent.get(asked)},which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
  const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,folds,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
  // At home he works in a light jacket. The body protector goes on for every fence in the open.
  const xc=mode===2,home=!!given.work&&!xc?workRider(show,which):undefined,kit=home??show,dressage=mode===1&&!home
+ // Whoever is nobody of ours has a head of its own on a body of ours.
+ const part=(name:string)=>parts.get(name)!.geometry,heads=show.like?headsOf(which,show.like,{skin:part('skin'),strand:part('strand')}):undefined,own_face=heads&&faceOf(which,show.like)
  const rgb=(h:number)=>new T.Color(h)
  const [hairTone,tip]=(hairs[kit.hair]??hairs.brown).map(rgb),ink=(h:string)=>new T.Color(h)
  // A tailcoat is dark whatever the colours of the yard.
@@ -110,7 +114,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const brunette=(c:T.Color)=>{const v=.3*c.r+.6*c.g+.1*c.b;return c.clone().lerp(new T.Color(v*1.08,v,v*.90),kit.hair==='auburn'?.28:.45)}
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade}),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:own_face?.shaved??beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade}),eye:()=>eyeMaterial({iris:irises[own_face?.iris??which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade}),
   strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir,shade),
   hair:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),solid:true,scalp:true,gloss}),
   locks:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),fine:!low,gloss})
@@ -129,7 +133,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
   if(single&&low)continue
-  const m=new T.SkinnedMesh(parts.get(name)!.geometry,make());m.name='Rider '+name;m.bind(skeleton,new T.Matrix4());m.frustumCulled=false
+  const m=new T.SkinnedMesh(heads&&(name==='skin'||name==='strand')?heads[name]:part(name),make());m.name='Rider '+name;m.bind(skeleton,new T.Matrix4());m.frustumCulled=false
   // The suit throws the shadow of the whole rider.
   m.castShadow=false;m.receiveShadow=true;if(single)nearOnly(m);root.add(m)
   // Whichever of the two is drawn first draws the shadow on the face for both.
@@ -167,17 +171,20 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  }
  const set=(b:T.Bone,m:T.Matrix4)=>{b.matrix.copy(m);b.matrixWorldNeedsUpdate=true}
  function wristOf(hand:T.Object3D,side:number,out:T.Vector3){return out.copy(arms[side].wristAt).applyQuaternion(hand.quaternion).add(hand.position)}
- // Where the eyes point and how far the lids have come down.
+ // Where the eyes point and how far the lids have come down. An upper lid goes along with its eye, up and
+ // down, or white shows above the iris of somebody who looks at the ground.
  function look(crown:T.Matrix4,life:{gaze:number,raise:number,close:number}){
-  sight.turn.value.setFromMatrix4(A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise)));sight.shut.value=life.close*.92+life.raise*.3-.40*wide
+  sight.turn.value.setFromMatrix4(A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise)));
+  const down=life.close*.92-life.raise*.4,wide=given_*(1-Math.min(1,Math.max(0,life.close)));sight.shut.value=down-.40*wide;felt.value[WIDE>>2].setComponent(WIDE&3,wide)
   arms.forEach(({S,eye:centre})=>{
    A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise));n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Eye'+S],B.multiplyMatrices(crown,A))
-   A.makeRotationZ(-life.close*.92-life.raise*.3);n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Lid'+S],B.multiplyMatrices(crown,A))
+   A.makeRotationZ(-down);n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Lid'+S],B.multiplyMatrices(crown,A))
   })
  }
  // How much of each movement in web/people/face-shapes.ts the face shows.
- let wide=0
- function feel(f:Partial<Record<Shape,number>>){wide=f.wide??0;cut.userData.jaw.value.w=f.jaw??0;shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,f[n]??0))}
+ // Marta's scan has heavy lids. She holds them a little higher, except when she blinks.
+ const lift=LIFT[which];let given_=lift
+ function feel(f:Partial<Record<Shape,number>>){given_=lift+(1-lift)*(f.wide??0);cut.userData.jaw.value.w=f.jaw??0;shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,i===WIDE?given_:f[n]??0))}
  // The fist round the rein: 0 the fingers open as when one gives it, .5 the soft fist of every
  // stride, 1 closed hard. And the hand that lets go of it altogether and lies flat, 0 to 1.
  const fist=[.5,.5],straight=[0,0],held=(side:number)=>{open.value.setComponent(side,stateOf(fist[side],straight[side]))}

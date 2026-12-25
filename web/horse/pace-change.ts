@@ -91,8 +91,9 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   // From 26 on that happens at any speed, so there the seconds say it. Leg and hand ask for it a second or two
   // before the hind foot comes on which he can strike off. For so long he gets ready: he grows shorter, the poll comes up and the hind
   // legs step under. Then the outside hind foot carries him alone, the croup sits down on it and withers and neck come up over
-  // the first stride: a horse that runs from the trot into the canter lies flat and gets longer.
-  const {share}=change,ready=w*smooth((Math.min(3,steady(s,5))-2.15)/.7)*smooth((3-share[1]-2*share[2]-3*share[3]-.15)/.7)*ramp(v,.5,1.4),up=change.from<3&&gait>=3?w*bump(change.since,.21,.16,.72):0
+  // the first stride: a horse that runs from the trot into the canter lies flat and gets longer. Who falls out of it again
+  // before that stride is over lets go of it as quickly, but not in one tick.
+  const {share}=change,ready=w*smooth((Math.min(3,steady(s,5))-2.15)/.7)*smooth((3-share[1]-2*share[2]-3*share[3]-.15)/.7)*ramp(v,.5,1.4),up=w*bump(change.struck,.21,.16,.72)*(gait>=3?1:1-smooth(change.fell/.28))
   m.neck+=.15*ready+.20*up;m.head-=.07*ready+.09*up;m.pitch+=.018*ready+.080*up;m.tuck+=.085*ready+.150*up;m.sink+=.030*ready+.055*up;m.chest+=.010*ready+.026*up;m.step+=.10*ready+.18*up
   m.flag+=.12*ready+.30*up;const e=.35*ready-.25*up;m.ears[0]-=e;m.ears[1]-=e
  }else if(still&&(went>2.6&&went<6||version>=26)){
