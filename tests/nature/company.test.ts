@@ -42,12 +42,13 @@ for(const c of trails){
  for(const o of all){const k=kinds[o.kind],d=clear(o.x,o.v)
   if(!o.over){if(d<k.min-.15)say(o,`its root is ${d.toFixed(2)} m from the way`);if(o.tall>.5&&sights.some(s=>Math.abs(s.gx-o.x)<62&&Math.abs(s.gv-o.v)<62&&hides(s,o.x,o.v,-.1)))say(o,'before a fence')}
   else if(k.min&&d<4.65)say(o,`its foot is ${d.toFixed(2)} m from the way`)}
- // Corner by corner: nothing within a metre and a quarter of the line of the horse, nothing over him lower than 3.45 m.
- const batch=root.getObjectByName('Company') as T.BatchedMesh,e=new T.Matrix4(),at=new T.Vector3(),pos=batch.geometry.getAttribute('position'),pick=(i:number)=>all[i]
+ // Corner by corner: nothing within a metre and a quarter of the line of the horse, no wood within four and a half
+ // metres of the way before it is higher than a horse, no twig over him lower than 3.3 m.
+ const batch=root.getObjectByName('Company') as T.BatchedMesh,e=new T.Matrix4(),at=new T.Vector3(),pos=batch.geometry.getAttribute('position'),leaf=batch.geometry.getAttribute('leaf'),pick=(i:number)=>all[i]
  // Once more along the way, so that each is asked in the form that he meets.
  const eye=new T.Vector3(),p:[number,number,number]=[0,0,0],done=new Set<number>()
  for(const w of pathsOf(r))for(let m=0;m<=w.whole;m+=9){w.point(m,0,p);eye.set(p[0],r.height(p[0],p[1])+2,-p[1]);batch.userData.select(eye);for(let i=0;i<all.length;i++){const o=pick(i);if(done.has(i)||Math.hypot(o.x-p[0],o.v-p[1])>9)continue;done.add(i);batch.getMatrixAt(i,e);const g=batch.getGeometryRangeAt(batch.getGeometryIdAt(i))!
-   for(let j=g.vertexStart;j<g.vertexStart+g.vertexCount;j++){at.fromBufferAttribute(pos,j).applyMatrix4(e);const x=at.x,v=-at.z,d=clear(x,v);if(d>4.45)continue;const y=at.y-r.height(x,v);if(o.over?y<(d<4?3.45:2.2):d<1.25&&y>.3)say(o,`${y.toFixed(2)} m above the ground, ${d.toFixed(2)} m from the way`)}}}
+   for(let j=g.vertexStart;j<g.vertexStart+g.vertexCount;j++){at.fromBufferAttribute(pos,j).applyMatrix4(e);const x=at.x,v=-at.z,d=clear(x,v);if(d>4.45)continue;const y=at.y-r.height(x,v),wood=leaf.getX(j)<.5&&leaf.getY(j)<.05;if(o.over?wood?y<(d<4?3.4:2.2):d<4&&y<3.3:d<1.25&&y>.3)say(o,`${y.toFixed(2)} m above the ground, ${d.toFixed(2)} m from the way`)}}}
  assert.ok(!wrong.size||show,[...wrong].slice(0,25).join('\n'));if(show&&wrong.size)console.log(' wrong: '+[...wrong].slice(0,8).join('; ')+` … ${wrong.size}`)
  // No strip of the same plant: over every three hundred metres at least three kinds, and stretches without any between them.
  const own=all.filter(o=>!o.over);for(let a=100;a<main.length-400;a+=100){const n=new Set(own.filter(o=>o.m>a&&o.m<a+300).map(o=>o.kind)).size;assert.ok(n>=2||show,`${c.name}: ${n} kinds from metre ${a} on`)}

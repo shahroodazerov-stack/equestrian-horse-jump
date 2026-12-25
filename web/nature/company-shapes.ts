@@ -87,7 +87,7 @@ const thicket=(which:1|2,h:number,wide:number,size:number,min_:number,extra?:Ext
 // A young tree at the edge that has grown out over the way for its light, and hangs there in a bow. Nought is its foot, x
 // leads over the way. It rises to the height of his hat outside of everything a horse needs, and only then does it lean in.
 type Bow={which:1|2,reach:number,high:number,tip:number,size:number,many:number,thick:number,hang?:Extra,share?:number,vines?:'liana'|'wisteria'|'beard',sheds?:C}
-const high_=(o:Weave,make:()=>void)=>{const was=[o.p,o.n,o.c,o.u,o.k,o.i].map(a=>a.length);make();for(let i=was[0];i<o.p.length;i+=3){const x=o.p[i],y=o.p[i+1];if(y<(x>.62?3.72:x>.20?2.5:.8)){[o.p,o.n,o.c,o.u,o.k,o.i].forEach((a,j)=>{a.length=was[j]});return false}}return true}
+const high_=(o:Weave,make:()=>void)=>{const was=[o.p,o.n,o.c,o.u,o.k,o.i].map(a=>a.length);make();for(let i=was[0];i<o.p.length;i+=3){const x=o.p[i],y=o.p[i+1];if(y<(x>.50?3.78:x>.22?2.5:.8)){[o.p,o.n,o.c,o.u,o.k,o.i].forEach((a,j)=>{a.length=was[j]});return false}}return true}
 const bow=(b:Bow):Kind=>({min:4.75,tall:b.high+.5,wide:b.reach,over:true,sheds:b.sheds,make:(o,q,fine,l)=>{
  const t=l.twigs[b.which-1],grow=fine>1?1:fine?1.32:2.05,bark=(j:number,i:number)=>t.scar&&((j*5+i*3)%7===0)?t.scar[0]/t.bark[0]:.82+.3*((j*3+i*5)%4)/3
  const lean=.5*(q()-.5),main=(u:number):V3=>[b.reach*(.055*u+.945*(max(0,u-.12)/.88)**2.15),-1.3+(b.high+1.3)*(1-(1-min(1,u/.78))**1.9)-(b.high-b.tip)*max(0,(u-.66)/.34)**2,lean*2.2*u*u+.10*sin(u*7+lean*20)]

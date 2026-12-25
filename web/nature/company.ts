@@ -20,7 +20,8 @@ import {wayOf} from './progress'
 import {clearOf,grownOf,hides,riddenSpots,roomsOf,sightsOf} from './rooms'
 import {views} from './close'
 import {inStream} from './streams'
-import {kinds,lands,shape,type C} from './company-shapes'
+import {kinds,lands,shape} from './company-shapes'
+import {shedding} from './company-air'
 
 // His side is .45 m beside the middle of the horse, and three metres from there is what he feels go by.
 export const side=.45,arm=3+side,most=62
@@ -113,6 +114,7 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
  const clear=clearOf(r),sights=sightsOf(c),grown=grownOf(r),firm=(grown?.firm??[]).filter(k=>k.r<60),swung=riddenSpots(r),trees=(grown?.plants??[]).filter(p=>p.h>4),rooms=roomsOf(c),strand=c.land==='shore',p:[number,number,number]=[0,0,0]
  const cell=(x:number,v:number)=>Math.floor(x/12)*4096+Math.floor(v/12),near_=new Map<number,{x:number,v:number,r:number}[]>(),put=(x:number,v:number,R:number)=>{const n=Math.ceil((R+3)/12);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const k=cell(x+12*i,v+12*j);(near_.get(k)??near_.set(k,[]).get(k)!).push({x,v,r:R})}}
  for(const k of firm)put(k.x,k.v,k.r);for(const t of trees)put(t.x,-t.z,.35)
+ // Where he rides nobody has built: what others have claimed there is a view or the stage of a moment, and grass may stand in it.
  const free=(x:number,v:number,w:number)=>(near_.get(cell(x,v))??[]).every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
  const drowned=(x:number,v:number)=>{const y=r.height(x,v),a=above(r,x,v);return a!==undefined&&a<.05||r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/2.5)*r.nx+Math.round((x-r.x0)/2.5)))]>y-.04||inStream(r,x,v,.25)}
  const seen=(x:number,v:number,w:number)=>sights.every(s=>Math.abs(s.gx-x)>62||Math.abs(s.gv-v)>62||!hides(s,x,v,w)),swings=(x:number,v:number,w:number)=>swung.some(o=>Math.abs(o.x-x)<4&&Math.hypot(o.x-x,o.v-v)<o.r+w)
@@ -122,10 +124,10 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
   const wooded=(m:number)=>path.main&&rooms.some(o=>(o.kind==='wood'||o.kind==='hollow'&&o.bank)&&m>o.from+3&&m<o.to-3),grand=(m:number)=>path.main&&(views[id]??[]).some(([a,b])=>m>a-4&&m<b+4),fence=(m:number)=>jumps.reduce((b,j)=>Math.min(b,m<j?(j-m):(m-j)),999)
   // One soft thing. It leans a little towards the light over the way.
   const soft=(kind:string,m:number,hand:number,off:number,size:number)=>{
-   const k=kinds[kind],least=k.min;path.point(m,hand*off,p);const [x,v,t]=p,d=clear(x,v),tall=k.tall*size;if(d<least-.12||drowned(x,v)||swings(x,v,.5)||!free(x,v,d>4.4?.35:.1)||fence(m)<9||tall>.5&&!seen(x,v,.12))return false
+   const k=kinds[kind],least=k.min;path.point(m,hand*off,p);const [x,v,t]=p,d=clear(x,v),tall=k.tall*size;if(d<least-.12||drowned(x,v)||swings(x,v,.5)||d>4.4&&!free(x,v,.35)||fence(m)<9||tall>.5&&!seen(x,v,.12))return false
    const lean=(.02+.13*q())*smooth(5.2,2.8,d)*Number(k.tall>.9),yaw=q()*6.283;out.push({kind,no:Math.floor(q()*3),m,x,v,y:r.height(x,v)-.03,yaw,s:size,lean:lean*hand,tall,over:false,tone:.86+.28*q()});void t;if(d<arm-.05&&tall>.52)mark(m,.6);return true}
   const over=(kind:string,m:number,hand:number)=>{const k=kinds[kind];if(fence(m)<17)return false
-   path.point(m,0,p);const [cx,cv,t]=p,y=r.height(cx,cv);let off=0
+   path.point(m,0,p);const [cx,cv,t]=p,flat=r.height(cx,cv);let y=flat,off=0;for(const e of [-3.6,-1.8,1.8,3.6])for(const a of [-2.4,0,2.4]){path.point(m+a,e,p);y=Math.max(y,r.height(p[0],p[1]))}path.point(m,0,p)
    if(k.min){for(let e=k.min;e<k.min+1.2;e+=.2){path.point(m,hand*e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])>=k.min-.05&&free(p[0],p[1],.5)&&seen(p[0],p[1],.4)&&!drowned(p[0],p[1])&&h<1.5&&h>-1.05&&!swings(p[0],p[1],1.6)){off=e;break}}if(!off)return false;const [x,v]=p;out.push({kind,no:Math.floor(q()*2),m,x,v,y,yaw:Math.atan2(cv-v,cx-x),s:1,lean:0,tall:k.tall,over:true,tone:.92+.16*q()})}
    else{for(const e of [-5.3,5.3]){path.point(m,e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])<4.7||!free(p[0],p[1],.3)||!seen(p[0],p[1],.2)||h>1.4||h<-1.25||swings(p[0],p[1],2)||!strand&&drowned(p[0],p[1]))return false}
     path.point(m,0,p);out.push({kind,no:Math.floor(q()*2),m,x:cx,v:cv,y,yaw:t+Math.PI/2,s:1,lean:0,tall:k.tall,over:true,tone:.94+.12*q()})}
@@ -226,6 +228,6 @@ export function raiseCompany(root:T.Object3D,r:Relief,clock:T.IUniform<number>,l
   const m=matrixOf(f);if(f.lean){way.point(way.nearest(f.x,f.v),0,p);axis.set(p[1]-f.v===0?.001:-(p[1]-f.v),0,-(p[0]-f.x)).normalize();tip.setFromAxisAngle(axis,Math.abs(f.lean));const e=new T.Matrix4().makeRotationFromQuaternion(tip);m.setPosition(0,0,0).premultiply(e).setPosition(f.x,f.y,-f.v)}
   pieces.put(id,m,c.clone().setRGB(f.tone*1.0,f.tone,f.tone*.98))}
  const o=pieces.raise(root,low);if(o)dissolve(o,mat)
+ shedding(root,list.flatMap(f=>{const ink=kinds[f.kind].sheds;if(!ink)return [];const k=f.over&&kinds[f.kind].min?3.4:0;return [{x:f.x+k*Math.cos(f.yaw),y:f.y,z:-f.v-k*Math.sin(f.yaw),tall:f.over?4.6:f.tall,over:f.over,ink}]}),clock,low)
  cast(root,list.filter(f=>!f.over),low,false);cast(root,list.filter(f=>f.over&&kinds[f.kind].min>0),low,true)
 }
-export {type C}
