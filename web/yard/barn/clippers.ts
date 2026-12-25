@@ -47,11 +47,11 @@ export function clippers(world:T.Object3D,hair:T.Color){
 }
 // One lock: some forty hairs that were cut together and still lie together, thick at the
 // cut, thin at the tips, with a bend in them.
-function locks(r:()=>number,hairs=30){
+function locks(r:()=>number,hairs=44){
  const p:number[]=[],n:number[]=[],c:number[]=[],f:number[]=[]
  for(let i=0;i<hairs;i++){
-  const x=(r()-.5)*.017,y=.003*r(),long=.020+.016*r(),turn=(r()-.5)*.9,curl=.006+.009*r(),w=.00042+.0004*r(),base=p.length/3,tone=.65+.6*r()
-  for(let k=0;k<=3;k++){const u=k/3,z=u*long,q=w*(1-u*.85),sx=x*(1-.55*u)+sin(turn)*z,sy=y+curl*u*u+.002*sin(u*5+i);p.push(sx-q,sy,z,sx+q,sy,z);n.push(-.5,.86,0,.5,.86,0);const v=tone*(.62+.75*u);c.push(v,v*(.97+.03*u),v*(.94+.02*u),v,v,v*.95);if(k<3){const e=base+2*k;f.push(e,e+2,e+1,e+1,e+2,e+3)}}
+  const x=(r()-.5)*.024,y=.006*r(),long=.022+.018*r(),turn=(r()-.5)*1.7,curl=.004+.012*r()*r(),w=.00036+.0003*r(),base=p.length/3,tone=.65+.6*r()
+  for(let k=0;k<=3;k++){const u=k/3,z=u*long,q=w*(1-u*.85),sx=x*(1-.55*u)+sin(turn)*z,sy=y+curl*u*u+.002*sin(u*5+i);p.push(sx-q,sy,z,sx+q,sy,z);n.push(-.5,.86,0,.5,.86,0);const v=tone*(.95+1.05*u);c.push(v,v*(.97+.03*u),v*(.94+.02*u),v,v,v*.95);if(k<3){const e=base+2*k;f.push(e,e+2,e+1,e+1,e+2,e+3)}}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(f);return g
 }
@@ -81,7 +81,7 @@ export function fallen(world:T.Object3D,hair:T.Color,most=1000){
    o.instanceMatrix.needsUpdate=true
   },
   // As if somebody had already clipped for an hour: for the picture at the end.
-  strew(middle:T.Vector3,wide:number,count:number){for(let i=0;i<count;i++){const h=at[next%most],a=2*PI*r(),d=wide*Math.sqrt(-Math.log(1-r()*.97))*.6;h.p.set(middle.x+cos(a)*d*1.5,0,middle.z+sin(a)*d);const key=Math.round(h.p.x/.05)+','+Math.round(h.p.z/.05);h.p.y=.004+(piles.get(key)??0);piles.set(key,Math.min(.035,(piles.get(key)??0)+.0035));h.turn.set((r()-.5)*.5,6*r(),(r()-.5)*.5);h.size=.9+1.1*r();h.state=2;next++;o.count=Math.min(most,Math.max(o.count,next));write((next-1)%most)}o.instanceMatrix.needsUpdate=true},
+  strew(middle:T.Vector3,wide:number,count:number){for(let i=0;i<count;i++){const h=at[next%most],a=2*PI*r(),d=wide*Math.sqrt(-Math.log(1-r()*.97))*(i%3?.42:.75);h.p.set(middle.x+cos(a)*d*1.5+(i%3-1)*.22,0,middle.z+sin(a)*d+(i%3-1)*.10);const key=Math.round(h.p.x/.05)+','+Math.round(h.p.z/.05);h.p.y=.004+(piles.get(key)??0);piles.set(key,Math.min(.035,(piles.get(key)??0)+.0035));h.turn.set((r()-.5)*.5,6*r(),(r()-.5)*.5);h.size=.9+1.1*r();h.state=2;next++;o.count=Math.min(most,Math.max(o.count,next));write((next-1)%most)}o.instanceMatrix.needsUpdate=true},
   dispose(){world.remove(o);g.dispose();m.dispose();o.dispose()}
  }
 }

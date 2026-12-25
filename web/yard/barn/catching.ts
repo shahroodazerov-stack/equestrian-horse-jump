@@ -30,7 +30,7 @@ export function catching(set:Stage,l:Loose,o:{who:Temper,trust:number,leather?:s
  const heap=b.at(1.30,.06,1.62),mouth=new T.Group();mouth.position.set(1.372,1.448,0);const wisp=thing('wisp');wisp.scale.setScalar(1.5);mouth.add(wisp,thing('wisp'));mouth.children[1].rotation.set(.6,1.3,.4);l.head.add(mouth)
  const collar=thing('collar',o.leather??'oak');collar.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});collar.visible=false;l.head.add(collar)
  const start=at(places[0]),face0=atan2(-(heap.z-start.z),heap.x-start.x),run=runner({x:start.x,z:start.z,heading:face0,k:1,ground:()=>0,landed(_i,p,speed){o.hears?.('hoof',clip(.12+speed*.16),clip(p.clone().project(set.camera).x*.6,-1,1))}})
- const s={t:0,doing:'eat' as 'eat'|'go'|'look'|'held'|'home'|'in',goal:start.clone(),place:0,nerve:0,pace:0,held:0,run:0,step:0,times:0,near:9,side:0,since:0,bite:0,door:1,yaw:0,got:0,over:false,blown:false},said=new Set<CatchSay>(),tell=(k:CatchSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
+ const s={t:0,doing:'eat' as 'eat'|'go'|'look'|'held'|'home'|'in',goal:start.clone(),place:0,nerve:0,pace:0,held:0,run:0,step:0,times:0,near:9,side:0,since:0,bite:0,door:1,yaw:0,got:0,wide:0,over:false,blown:false},said=new Set<CatchSay>(),tell=(k:CatchSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
  const calm=settle(3.4,9),face=V(),nose=V(),look=V(),spare=V(),lips=V();let pose:ReturnType<Loose['pose']>|undefined
  const local=(p:T.Vector3)=>b.root.worldToLocal(p.clone())
  // To a point at a pace. The last metre is slower, and nobody turns on the spot.
@@ -63,9 +63,11 @@ export function catching(set:Stage,l:Loose,o:{who:Temper,trust:number,leather?:s
   else if(s.doing==='held'){s.got=min(1,s.got+dt/.9);if(s.got>.5&&!collar.visible){collar.visible=true;tell('got');o.hears?.('blow',.4)}if(s.since>2.2){s.doing='home';s.since=0;s.goal.copy(b.at(0,0,2.5))}}
   else if(s.doing==='home'){
    // He knows the way. Round to the door, straight through it, and turned round inside.
-   const me_=local(spare.set(q.x,0,q.z)),lined=abs(me_.x)<.30||me_.z<1.2,m=towards(me_.z<-.9?b.at(-.9,0,-1.9):lined?b.at(0,0,-1.7):b.at(0,0,2.7),1.05);speed=m[0];turn=m[1];if(me_.z<-1.15||s.since>16){s.doing='in';s.since=0}
+   const me_=local(spare.set(q.x,0,q.z)),lined=abs(me_.x)<.30||me_.z<1.2,m=towards(me_.z<-.9?b.at(-.7,0,-1.9):lined?b.at(me_.z<.2?.22:.05,0,-1.7):b.at(0,0,2.7),1.05);speed=m[0];turn=m[1];if(me_.z<-1.15||s.since>16){s.doing='in';s.since=0}
   }else if(s.doing==='in'){const e=wrap(b.heading-q.heading);if(abs(e)>.15){turn=e*1.4;speed=.20}if(s.since>1.0){const was=s.door;s.door=max(0,s.door-dt/1.1);b.open(.92*ease(s.door));if(was>0&&s.door===0){o.hears?.('bolt',1,.1);s.got=2}}if(s.door===0&&s.since>3.1&&!s.over){s.over=true;o.hears?.('chain',1,.1);tell('in')}}
   run.settle(dt,q.speed===0&&s.doing==='look'&&s.since>3?0:-1);run.step(dt,speed,turn)
+  // Nobody stands in a horse: you are kept off his neck and shoulder, and step back when he comes by.
+  for(const along of [.75,.1]){const p=local(spare.set(q.x+along*cos(q.heading),0,q.z-along*sin(q.heading))),dx=you.x-p.x,dz=you.z-p.z,d=Math.hypot(dx,dz)||1,want=s.doing==='home'?1.55:1.05;if(d<want){const m=min(want-d,dt*1.7);you.x+=dx/d*m;you.z=max(.9,you.z+dz/d*m)}}
   // --- what his head does meanwhile
   const eats=s.doing==='eat'&&q.speed<.05,wary=ease(s.nerve*1.15),legs=run.wish(s.t,o.who.seed);s.bite+=dt*.9;const pull=ease(((s.bite%4)-2.6)/.5)*(1-ease(((s.bite%4)-3.2)/.7)),down_=eats?ease(s.since/1.4)*(1-.96*wary)*(1-pull*.55):0;mouth.visible=!eats||down_<.86;if(eats&&Math.floor((s.bite-dt*.9)*1.4)!==Math.floor(s.bite*1.4))o.hears?.('chew',.8)
   lips.copy(heap).add(V(.06*sin(s.bite*1.7),.02+.03*pull,.05*cos(s.bite*1.1)));look.copy(me)
@@ -74,8 +76,10 @@ export function catching(set:Stage,l:Loose,o:{who:Temper,trust:number,leather?:s
   pose=l.pose(s.t,calm(dt,wish));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.set(1.40,1.48,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
   // --- the eye: at first the open box and all of it, then him
   const tall=clip((1.2-w/H)/.6),arrives=ease(s.t/1.8),bob=o.still?0:.012*sin(s.step*7.4)*clip(s.pace*2);lens.from.copy(b.at(you.x,1.62+bob,you.z))
-  const by_=clip((2.9-s.near)/1.6),mid=spare.set(q.x+.40*cos(q.heading),1.16,q.z-.40*sin(q.heading)).clone().lerp(face.lengthSq()?face.clone().setY(mix(face.y,1.35,.35)):spare,.25+.50*by_),turnTo=b.at(you.x+sin(go)*4,1.25,you.z-cos(go)*4);mid.lerp(turnTo,.42*clip(abs(s.yaw)*2)*(caught?0:1));if(caught)mid.lerp(b.at(0,1.25,.1),ease((s.doing==='held'?0:s.since)/3)*.7+(s.doing==='in'?.3:0))
-  const first=b.at(.35,1.20,.6);if(lens.to.lengthSq()<1e-6)lens.to.copy(first);lens.to.lerp(first.lerp(mid,arrives),min(1,dt*(s.t<.1?60:3.2)));lens.fov=mix(mix(47,41,clip((3-s.near)/2)),64,tall);lens.focus=lens.from.distanceTo(face);lens.bright=mix(1.36,1.75,by_)
+  const by_=clip((2.9-s.near)/1.6),mid=spare.set(q.x+.40*cos(q.heading),1.16,q.z-.40*sin(q.heading)).clone().lerp(face.lengthSq()?face.clone().setY(mix(face.y,1.30,.14)):spare,.25+.50*by_),turnTo=b.at(you.x+sin(go)*4,1.25,you.z-cos(go)*4);mid.lerp(turnTo,.42*clip(abs(s.yaw)*2)*(caught?0:1));
+  // On his way home the eye stays with him, and the box comes into it as he gets to the door.
+  const nears=s.doing==='in'?1:s.doing==='home'?1-clip((Math.hypot(q.x-b.at(0,0,.1).x,q.z-b.at(0,0,.1).z)-.7)/2.4):0;s.wide+=((s.doing==='home'?1:0)-s.wide)*min(1,dt*1.4);if(caught)mid.lerp(b.at(0,1.25,.1),.8*ease(nears))
+  const first=b.at(.35,1.20,.6);if(lens.to.lengthSq()<1e-6)lens.to.copy(first);lens.to.lerp(first.lerp(mid,arrives),min(1,dt*(s.t<.1?60:3.2)));lens.fov=mix(mix(mix(47,41,clip((3-s.near)/2)),56,s.wide),68,tall);lens.focus=lens.from.distanceTo(face);lens.bright=mix(1.36,1.75,by_)
  }
  return {
   horse:l,box:b,face,get state(){return s},get lens(){return lens},get you(){return you},

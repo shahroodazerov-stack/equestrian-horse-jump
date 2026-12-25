@@ -90,7 +90,7 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   const lick=ease(s.itch*1.1),scared=ease(s.fear),meets=scared*ease(s.near),e=ease(s.over/1.6)
   return {place,heading,hark:[lens.from,undefined],look:s.fear>0&&now?spot.clone():lens.from.clone(),heed:clip(.5*ease(s.sore*1.4)+.8*scared+.5*e),
    level:mix(-.12,-.48,s.calm)+.75*s.sore+.62*scared*(1-meets)+.35*e,doze:.45*ease((s.calm-.35)/.6)*(1-s.sore)*(1-lick)*(1-e),pin:.8*ease((s.sore-.3)/.5)*(1-meets),
-   ...(meets>.05&&h.on?{reach:ray.ray.at(1.35,V()),near:.8*meets}:{}),stretch:lick*.8,lip:lick,lean:side*(.75*lick+.2*s.calm-.5*s.sore-.5*scared*(1-meets)),flare:.4*s.sore+.7*scared+.2*lick,blow:.5*scared,
+   ...(meets>.05&&h.on?{reach:ray.ray.at(1.35,V()),near:.93*meets}:{}),stretch:lick*.8,lip:lick,lean:side*(.75*lick+.2*s.calm-.5*s.sore-.5*scared*(1-meets)),flare:.4*s.sore+.7*scared+.2*lick,blow:.5*scared,
    stamp:[0,s.stamp>0?Math.sin(Math.PI*s.stamp):0]}
  }
  function share(){let n=0;for(const p of mine)n+=+(wool.cut(p)>.6);return mine.length?n/mine.length:0}
