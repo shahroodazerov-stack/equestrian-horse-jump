@@ -19,7 +19,7 @@ const c=firstNight(),version=newest(c.mode),{line,marks,...aids}=nightAids,help=
 // A leg for `held` seconds that begins at `at` of every stride, in `share` of them. What the
 // page would have said to him meanwhile is counted.
 function ride(at:number,held:number,share=1,horse=0){
- const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c,version)}),s=run.s,word=new Word(),told:Record<Miss,number>={soon:0,late:0,held:0}
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c)}),s=run.s,word=new Word(),told:Record<Miss,number>={soon:0,late:0,held:0}
  run.follow=run.rec.follow=true;let on=0,was=0,n=0,agree=0,all=0,from=0,phase=0,rate=1
  while(!run.finished&&s[0]<120*260){
   const p=s[7]%1

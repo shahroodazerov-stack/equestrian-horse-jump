@@ -48,7 +48,7 @@ export function again(c:K.Career,m:Memory,i:number):Rematch|undefined{
 export function jobOf(c:K.Career,r:Rematch):Job|undefined{
  const q=c.state!.world.riders.find(q=>q.id===r.who.id);if(!q)return
  const {entry:_,...course}=r.course
- return {course,want:{faults:r.who.faults,time:r.who.time,status:0},mount:mountOf(q.h.find(h=>h[0]===r.who.horse)??q.h[0]),look:undefined,seed:[r.key,r.stage,r.who.id].join('/'),tries:budget,version:versionFor(course.mode),ground:groundOf(course,versionFor(course.mode))}
+ return {course,want:{faults:r.who.faults,time:r.who.time,status:0},mount:mountOf(q.h.find(h=>h[0]===r.who.horse)??q.h[0]),look:undefined,seed:[r.key,r.stage,r.who.id].join('/'),tries:budget,version:versionFor(course.mode),ground:groundOf(course)}
 }
 const cents=(n:number)=>Math.round(n*100)/100
 export type Went={won:0|1|2,mine:[number,number],theirs:[number,number],n:number,

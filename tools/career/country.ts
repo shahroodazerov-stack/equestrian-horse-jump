@@ -39,7 +39,7 @@ export const entries=():Entry[]=>calendar(1).filter(s=>places[s.place].land).map
 const kinds=[[115,140],[125,150],[145,160]]
 export function horseOf(e:Entry,seed:number,version:number,fatigue=.1):Today&{ground?:ReturnType<typeof groundOf>}{
  const at=moment(1,e.show.week),[grade,scope]=kinds[(seed-1)%3],h=K.newHorse(e.show.week*7+seed,(seed+e.show.week)%6,1,{grade,scope,age:10}),from={seed:seed*31+e.show.week,week:e.show.week,horses:[]}
- return {version,mount:mountOf(keep(from,h,lifeOf(from,h,at),at).record!),fatigue:version<22?fatigue:strain(fatigue),...(version<22?{}:{ground:groundOf({...e.course,conditions:forecast(e.course,seed*7919+e.show.week)},version)})}
+ return {version,mount:mountOf(keep(from,h,lifeOf(from,h,at),at).record!),fatigue:version<22?fatigue:strain(fatigue),...(version<22?{}:{ground:groundOf({...e.course,conditions:forecast(e.course,seed*7919+e.show.week)})})}
 }
 // Full gallop and Space `early` metres before every fence. With the help of the leg W is held;
 // without it he stands in the stirrups, leaves the horse his neck and keeps both legs at him.

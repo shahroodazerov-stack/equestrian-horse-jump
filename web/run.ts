@@ -17,7 +17,7 @@ import {LATER} from './jump/landing'
 import {Steady,steady} from './ride/steady'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
-import {Sim,Controls,RideEvent,empty,hash,nearest,followLine,seedOf} from './sim'
+import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
 import {Judge,judging,judgingOf} from './dressage'
 import type {Ground,Ride} from './vault'
 import {clip} from './mesh'
@@ -64,7 +64,7 @@ export class Run{
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
-  const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:seedOf(course,this.version)},things=ride?ride.things:day.things
+  const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
   const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course),floor=this.version<solidGround?undefined:ride?.floor??day.floor??floorsOf(course)
   // Whether the horse shows his nature, see `Nature` in sim/ride30.cpp. A ride from before says nothing.
   const nature=this.version<solidGround||course.mode===1?undefined:ride?ride.nature:day.nature??(this.version<32?undefined:1)

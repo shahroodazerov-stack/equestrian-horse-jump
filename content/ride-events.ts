@@ -36,7 +36,7 @@ export const calls=['deep','right','long'] as const
 export type Call=typeof calls[number]
 // Why it went as it did: the largest single reason. The order is that of the
 // numbers in the simulation, so only add at the end.
-export const causes=['none','distance','impulsion','balance','line','fast','slow','tired','aid','ground','height','sight','trust','rider','heat','touch','leaning'] as const
+export const causes=['none','distance','impulsion','balance','line','fast','slow','tired','aid','ground','height','sight','trust','rider','heat','touch'] as const
 export type Cause=typeof causes[number]
 export const causeOf=(e:Detail):Cause=>causes[e.cause??0]??'none'
 // What happened over one fence. Metres, seconds, and shares from 0 to 1.

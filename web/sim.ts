@@ -8,12 +8,6 @@ export type Step={tick:number,input:Controls}
 export const empty=():Controls=>[0,0,0,0,0,0,1,0]
 export const gait=['Halt','Walk','Trot','Canter','Gallop']
 export function hash(c:Course){let h=7;for(let a of JSON.stringify([c.id,c.g,c.limit]))h=Math.imul(h,31)+a.charCodeAt(0)|0;return h&0xffffff}
-// The places of a course are drawn with sines, and those differ in the last of their digits from one
-// browser to the next. To the millimetre they are the same everywhere, and so is the ground that hangs
-// on them, from version 33 on. The odd bit that is added keeps every written place off the edge
-// between two steps.
-const steady=(c:Course)=>hash({...c,g:JSON.parse(JSON.stringify(c.g),(_,v)=>typeof v==='number'?Math.round(v*1000+.1234567):v)})
-export const seedOf=(c:Course,version:number)=>(version<33?hash(c):steady(c))&0xffff
 // The last version of this simulation. A saved ride may be newer, see riding-core.ts.
 export const currentRevision=21
 export class Sim{

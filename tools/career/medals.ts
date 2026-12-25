@@ -47,7 +47,7 @@ function career(e:Entry,who:Who,seed:number):Kept{
 }
 const jumping=programs.filter(p=>p.stages.every(c=>!c.mode)),courses=[...new Set(jumping.flatMap(p=>p.stages))]
 function round(course:string,who:Who,horse:number,seed:number,tired:number,fast:number):Menu{
- const c=courses.find(c=>c.id===course)!,run=new Run(coreAt(menuOn),c,horse,packAssists(skill(who).help,menuOn),strain(tired),0,undefined,{version:menuOn,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c,menuOn)}),rider=aboard(c,skill(who),seed,fast)
+ const c=courses.find(c=>c.id===course)!,run=new Run(coreAt(menuOn),c,horse,packAssists(skill(who).help,menuOn),strain(tired),0,undefined,{version:menuOn,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c)}),rider=aboard(c,skill(who),seed,fast)
  while(!run.finished&&run.s[0]<240*c.limit)run.step(rider.ride(run.s))
  return {course,who,horse,tired,fast,sheet:sheetOf(sheeted(run,run.finished?0:6).result),end:run.s[12]}
 }

@@ -35,7 +35,7 @@ for(const mine of [44,47,51,54,60,90]){const now=offs(mine),by=now[0]-plain[0];a
 // the line, which lies on the sand as soon as somebody does.
 function ride(c:Course,k:number,idle=false){
  const version=newest(c.mode),{line,marks,...aids}=nightAids,help=packAssists(aids,version),b=new Beginner(100+k,1,true)
- const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:groundOf(c,version)}),s=run.s;run.follow=run.rec.follow=line
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s;run.follow=run.rec.follow=line
  b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:aids,target:s[5],air:s[19]>=0,country:false,own:true})
  while(!run.finished&&s[0]<120*240){
   b.look(s[0]/120,{line:'',near:approach(c,s),target:s[25]<0?0:s[24],...(k%2?{path:run.path,j:run.j}:{alone:true})},c,s)
