@@ -5,6 +5,8 @@ import {readFileSync} from 'node:fs'
 import {castFor} from '../../web/faces/rival'
 import {closeUp,hymnFace} from '../../web/faces/close-up'
 import {shapes} from '../../web/people/face-shapes'
+import * as T from 'three'
+import {thrifty} from '../../web/lite'
 const names=['elena','marcus','marta','halvard','luana','valentin'],folder=new URL('../../public/rider/',import.meta.url)
 type Points={count:number,at:(i:number)=>[number,number,number]}
 // The skin at rest, in metres from the middle of the eyes, and which of its points are the inside of the mouth.
@@ -70,4 +72,10 @@ test('during the hymn the eyes are on the flags, and the smile comes late',()=>{
   for(let t=0;t<=5.6;t+=.1){const f=hymnFace(t,n);assert.ok(f.raise>.15);for(const k of shapes)assert.ok(f[k]>-.05&&f[k]<1,k)}
   assert.ok(hymnFace(2.8,n).smileL<.02&&Math.max(hymnFace(5.4,n).smileL,hymnFace(5.4,n).smileR)>.25)
  }
+})
+test('a mesh with a shorter list keeps the work it does before it is drawn, such as the shadow of a face',()=>{
+ const g=new T.BufferGeometry(),full=new T.BufferAttribute(new Uint16Array([0,1,2,2,1,3]),1),lite=new T.BufferAttribute(new Uint16Array([0,1,2]),1)
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));g.setIndex(full);g.userData.lite=lite
+ const m=new T.Mesh(g);let drawn=0;m.onBeforeRender=()=>{drawn++;assert.equal(g.index,full)}
+ thrifty(m);(m.onBeforeRender as ()=>void)();assert.equal(drawn,1);(m.onAfterRender as ()=>void)();assert.equal(g.index,full)
 })

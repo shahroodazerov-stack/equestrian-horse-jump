@@ -74,7 +74,7 @@ export function joy(t:number,who:number):Part{
  const w=tempers[who]??tempers[0],fade=1-.34*smooth((t-4.5)/4),wave=.92+.08*sin(1.9*t+who)
  const brow=bell(t-.25,.45,.4,2.2),eyes=smooth((t-.45)/.95)*fade*wave,mouth=smooth((t-.85)/1.35)*fade,other=smooth((t-1.03)/1.45)*fade,breath=bell(t-.55,.30,.30,.70)
  const left=w.left>w.right?mouth:other,right=w.left>w.right?other:mouth
- return {browOut:.26*brow+.06*eyes,browIn:.12*brow,browDownL:-.03*eyes,browDownR:-.03*eyes,cheekL:.88*w.lids*eyes*(.4+.6*w.left),cheekR:.88*w.lids*eyes*(.4+.6*w.right),smileL:.62*w.much*w.left*left,smileR:.62*w.much*w.right*right,
+ return {browOut:.26*brow+.06*eyes,browIn:.12*brow,browDownL:-.03*eyes,browDownR:-.03*eyes,cheekL:.66*w.lids*eyes*(.4+.6*w.left),cheekR:.66*w.lids*eyes*(.4+.6*w.right),smileL:.62*w.much*w.left*left,smileR:.62*w.much*w.right*right,
   // The lips part last, and then one sees the upper teeth.
   grin:.85*w.much*smooth((t-1.15)/1.2)*fade,jaw:.08*breath*(1-mouth),blow:.22*breath*(1-mouth),nod:.02*eyes}
 }

@@ -23,7 +23,7 @@ type P3=[number,number,number]
 
 // Skin from fair to deep, and with a fraction in between, as in 3.5. The faces carry only what differs from place to
 // place, so each of them can wear each tone.
-const flesh:P3[]=[[.70,.49,.40],[.62,.42,.33],[.535,.345,.255],[.42,.250,.170],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
+const flesh:P3[]=[[.705,.472,.405],[.63,.402,.338],[.545,.330,.262],[.425,.242,.172],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
 const fleshOf=(skin:string):P3=>{const n=Number(skin),i=Math.floor(n),a=flesh[i]??flesh[2],b=flesh[i+1];return n===i||!b?a:a.map((v,k)=>v*(b[k]/v)**(n-i)) as P3}
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca],
  // Blond that has gone grey, as Halvard has it. The player is not offered it.
