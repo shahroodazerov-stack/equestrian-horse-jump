@@ -256,7 +256,9 @@ onVenue('contact',({scene,course,low})=>{
  hair.lamps.value=row==='blue'||row==='final'||course.night&&row==='lamps'?1:row==='lamps'||row==='barn'?0:hair.sun
  // The strength of it is set for the lens of the day, which is shut by a stop. Under lamps the lens is open and he needs less
  // than half: with all of it a bay in Geneva was a pink horse. The prize-giving in Paris changes the hour in one scene.
- const lens=()=>{hair.lens.value=(inDaylight.aim[0]/((scene.userData.mood as Mood|undefined)?.aim??aim)[0])**1.21};lens()
+ // Grass gives back a third of what sand does, so the lens is further open on a lawn, and there he needs less.
+ const lawn=course.circuit&&!course.circuit.sand&&!course.home?.72:1
+ const lens=()=>{hair.lens.value=(inDaylight.aim[0]/((scene.userData.mood as Mood|undefined)?.aim??aim)[0])**1.21*lawn};lens()
  // On a slow machine he has no soft dark under him, but he has his coat.
  if(low){let him:T.Object3D|undefined;return {update(){lens();if(!him?.parent&&(him=pairIn(scene)))him.traverse(offHim)}}}
  footIn(course)
