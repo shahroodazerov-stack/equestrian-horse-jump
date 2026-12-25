@@ -16,7 +16,7 @@ const air=[1,.78,.52,.25,0],ground=[.13,.27,.42,.60,.85],AT=[0,.30,.62,1]
 // out over it stood on his screen like a plume, higher than the helmet, over every fence. It goes up to a little over level, and the hair bends down from there.
 const big=[
  [-.70,-1.10,-1.30,-1.30],[-.02,-.44,-1.00,-1.30],[.17,-.30,-.84,-1.22],[.18,-.26,-.74,-1.12],[.09,-.32,-.72,-1.02],
- [.02,-.14,-.44,-.78],[-.34,-.44,-.56,-.74],[-.50,-.86,-.96,-.94],[-.55,-1.10,-1.26,-1.20],[-.55,-1.12,-1.32,-1.34]
+ [.02,-.14,-.44,-.78],[-.34,-.44,-.56,-.74],[-.50,-.92,-.98,-.72],[-.55,-1.14,-1.30,-1.02],[-.55,-1.12,-1.32,-1.34]
 ]
 const quiet=[-.50,-1.05,-1.25,-1.32]
 // Each hank has the air under it in its own way: how high, how late in seconds and how far out it flies.

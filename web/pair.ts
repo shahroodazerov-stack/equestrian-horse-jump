@@ -564,7 +564,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     // Up a step he is off again a fifth of a second after he has landed, and the leading one still stands where he put it.
     if(landing_&&air&&rested<.6)toe.x+=reaches(rested+fly*s[43],speed,Number(s[8]*side>0),s[l+1]-ground(toe.x))
     if(landing_){
-     const under=ground(toe.x),high=toe.y-under;toe.x+=reaches(incoming,speed,leadingNow,air?0:s[l+1]-under,air?0:apart(s[l],speed,landing))
+     const under=ground(toe.x),high=toe.y-under;toe.x+=reaches(incoming,speed,leadingNow,air?0:s[l+1]-under,air?0:apart(s[l],speed+(way.braked??0),landing))
      toe.y+=late(incoming,high,s[43],leadingNow)+(ground(toe.x)-under)*clip(1-high/.5)
     }
     else if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
