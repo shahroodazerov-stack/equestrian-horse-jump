@@ -3,7 +3,8 @@
     python3 -I dress.py DATA WHICH WORK OUT
 
 Writes OUT/<name>.glb. One primitive per material, each with the joint
-weights of the runtime rig in web/rider.ts.
+weights of the runtime rig in web/rider.ts. Then lite.mjs, then part.mjs, which
+puts the clothes into <name>-suit.glb.
 """
 import json, os, pickle, sys
 import numpy as np
