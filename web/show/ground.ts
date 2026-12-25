@@ -3,7 +3,7 @@
 // read once a place is finished. So whatever runs through the ring after the round,
 // and every camera on the ground, knows where it can go and what it can see.
 import type {Object3D} from 'three'
-import type {Course} from '../../content/courses'
+import type {Course,Gate} from '../../content/courses'
 import {asHome} from '../../content/home'
 import {turned,type Disc} from '../arena/ring-plan'
 import {standsAt} from '../home/people'
@@ -12,7 +12,7 @@ import {chart,type Free} from './plan'
 const {hypot,max,min,ceil}=Math
 const name=(c:Course)=>{const q=asHome(c);return q.id+' '+(q.circuit?.site??'')}
 let ground:{of:string,things:Disc[],free?:Free}={of:'',things:[]}
-export const things=(c:Course)=>name(c)===ground.of?ground.things:[]
+export const things=(c:Course):Disc[]=>emptier.get(c)?.things??(name(c)===ground.of?ground.things:[])
 // The garden in each corner, see web/corners.ts.
 const corner=[-1,1].flatMap(x=>[-1,1].map((z):Disc=>({x:x*42,z:z*57,r:2.7,h:2.4})))
 export function survey(c:Course,scene:Object3D){
@@ -27,8 +27,16 @@ export function survey(c:Course,scene:Object3D){
  ground={of:name(c),things:list}
 }
 onVenue('ground',({scene,course})=>{survey(course,scene);return undefined})
+// The same ring when some of its fences and flowers have been carried away. It is a
+// course of its own, and whoever asks for free ground with it gets that of the ring as it is then.
+const emptier=new WeakMap<Course,{things:Disc[],free:Free}>()
+export function without(c:Course,gone:readonly Gate[],stuff:readonly Disc[]):Course{
+ const next={...c,g:c.g.filter(g=>!gone.includes(g))},left=things(c).filter(t=>!stuff.includes(t))
+ emptier.set(next,{things:left,free:chart(next,left)});return next
+}
 // Metres of free ground round a point, up to four.
 export function free(c:Course,x:number,y:number){
+ const own=emptier.get(c);if(own)return own.free(x,y)
  if(name(c)!==ground.of)ground={of:name(c),things:[]}
  return (ground.free??=chart(c,ground.things))(x,y)
 }
