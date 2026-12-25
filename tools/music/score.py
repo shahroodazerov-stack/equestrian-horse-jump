@@ -146,6 +146,48 @@ PRIZE = {
  'struck': [('timp-soft', 'D3', 0, 'mp'), ('timp-roll', 'A2', 20, 'mp', 4), ('swell', None, 24, 'mf'), ('timp-soft', 'D3', 24, 'f'), ('timp-soft', 'G2', 28, 'mf'), ('timp-soft', 'E3', 32, 'mf'), ('timp-soft', 'A2', 36, 'mf'),
             ('swell', None, 40, 'mp'), ('timp-soft', 'A#2', 40, 'f'), ('timp-soft', 'A2', 44, 'mf'), ('timp-soft', 'G2', 48, 'mf'), ('timp-soft', 'A2', 52, 'f'), ('timp-soft', 'D3', 54, 'f'), ('brush', None, 54, 'mp')]}
 
+# ------------------------------------------------------------------ the hymn, 15.6 s
+# For the winner, while the hall stands: the theme with the walk of a hymn. The horns
+# begin it alone over low strings, and at the third leap everybody is there.
+HYMN = {
+ 'bars': 5, 'lead': .12, 'ends': 15.6, 'tempo': [(0, 86), (10, 86), (14, 80), (16, 72), (20, 72)],
+ 'parts': {
+  'horn': join('@mp D4:1.5 E4:.5 @mf A4:2,', '@mp D4:1.5 E4:.5 @mf B4:2,', '@f D4:1 E4:1 D5:2,', 'G4:1 B4:1 @ff A4:2', '@f A4:3 @p r:1'),
+  'violins': join(rest(1), 'r:2 @p D5:2', '@f D5:1 E5:1 D6:2,', 'B5:2 @ff C#6:2,', '@f D6:3.2 @p r:.8'),
+  'violins2': join('@p F#4:4', '@mp F#4:2 G4:2,', '@f A4:2 B4:2,', 'G4:2 @ff G4:2', '@f F#4:3.2 @p r:.8'),
+  'violas': join('@p A3:4', '@mp B3:4', '@f D4:4,', 'E4:2 @ff E4:2', '@f D4:3.2 @p r:.8'),
+  'cellos': join('@p D3:2 F#3:2,', '@mp B2:2 G2:2,', '@f F#2:2 G2:2,', 'E3:2 @ff A2:2,', '@f D3:3.4 @p r:.6'),
+  'bass': join('@p D2:4', '@mp B1:2 G1:2,', '@f F#1:2 G1:2,', 'E2:2 @ff A1:2,', '@f D2:3.4 @p r:.6'),
+  'harp': join(rest(2), mark(harp('F#2 D3 A3 G2 D3 B3', 'E3 B3 G4 A2 G3 C#4'), 'mf', 'f'), '@mf D3 A3 D4 F#4 A4 D5'.replace(' ', ':.25 ').replace('@mf:.25', '@mf') + ':2.75'),
+ },
+ 'struck': [('timp-soft', 'D3', 0, 'p'), ('timp-roll', 'D3', 6, 'mp', 2), ('timp-soft', 'D3', 8, 'mf'), ('timp-soft', 'E3', 12, 'mf'), ('timp-roll', 'A2', 14, 'f', 2), ('swell', None, 16, 'f'), ('timp-soft', 'D3', 16, 'f')]}
+
+# --------------------------------------------------- the lap that a winner rides, a circle
+# The lap of the prize-giving, the second thought in the horn and the cellos over plucked
+# strings, and the lap again. Then its first four bars once more: whoever is there goes
+# back to the fifth bar, and what rang before the cut is the same on both sides. Behind
+# them stands the closing bar, for the moment when they leave the ring.
+bars_of = lambda text: [b.strip() for b in text.split(' | ')]
+A = {p: bars_of(t)[6:14] for p, t in PRIZE['parts'].items()}
+def go(b8):
+    # In the middle the second thought, or nothing.
+    return lambda a: join(a, b8, a, a[:4], a[7], 'r:4')
+B = {
+ 'cellos': mark(SECOND, 'f', '', 'f', '', 'mf', 'f', 'f', 'f'),
+ 'horn': mark(SECOND[:4], 'mp', '', 'mp', '') + mark(SECOND[4:], 'f', 'f', 'f', 'f'),
+ 'oboe': rest(4) + mark(up(SECOND[4:], 1), 'mf', '', 'mf', 'f'),
+ 'violins': mark(up(SECOND[:4], 1), 'mf', '', 'mf', '') + ['@mp G5:4', 'A5:4,', '@mf E5:4', 'G5:2 @f E5:1.6 r:.4'],
+ 'violas': ['@mf F#3:4', 'A3:4,', 'B3:4', 'G3:4,', 'C4:4', 'A3:4,', 'G3:4', 'G3:4,'],
+ 'pizz-bass': mark([w[0] for w in walk], 'f'), 'pizz-violas': mark([w[1] for w in walk], 'f'), 'pizz-violins': mark([w[2] for w in walk], 'f'),
+}
+silent = ['r:4'] * 8
+hits = [(n, k, b - 24, *m) for n, k, b, *m in PRIZE['struck'] if b >= 24]
+LAP = {
+ 'bars': 30, 'lead': .12, 'ends': 53, 'at': [lap * k for k in range(29)] + [lap * 29 + .12, lap * 30 + .4],
+ 'parts': {p: go(B.get(p, silent))(A.get(p, silent)) for p in list(A) + ['pizz-bass', 'pizz-violas', 'pizz-violins']},
+ 'struck': hits + [('timp-soft', 'E3', 56, 'mf'), ('timp-roll', 'A2', 60, 'mf', 4)] + [(n, k, b + 64, *m) for n, k, b, *m in hits]
+  + [(n, k, b + 96, *m) for n, k, b, *m in hits if b < 16] + [(n, k, b + 84, *m) for n, k, b, *m in hits if b >= 28]}
+
 # --------------------------------------------------------------- the sting, 1.5 s
 # Three steps of a harp. The third falls where the two bars of the wipe meet, .39 s.
 STING = {
@@ -156,4 +198,4 @@ STING = {
   'horn': 'r:2 @p A3:1.4 @pp r:.6',
   'violas': 'r:2 @p D4:1.4 @pp r:.6',
  }, 'struck': [('brush', None, 2, 'pp')]}
-PIECES = {'menu': MENU, 'opening': OPEN, 'opening-small': SMALL, 'prize': PRIZE, 'sting': STING}
+PIECES = {'menu': MENU, 'opening': OPEN, 'opening-small': SMALL, 'prize': PRIZE, 'hymn': HYMN, 'lap': LAP, 'sting': STING}

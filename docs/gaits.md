@@ -47,6 +47,9 @@ The table above is a horse by himself on a straight line. In a round the wave of
 
 - **What added up.** A horse in flow rolled his hips by 13° on top of the wave of the stride and always to the same side, whatever lead he was on. Now it is 1°, and it shows in his neck, his ears, his tail and his spring.
 - **The neck pumped.** A rider who brings him back on every second stride, and most do that in a turn, had the neck go up by 13° and down by 10. It now stands where the hands are over two strides (`bows` in `web/horse/gait-change.ts`). The jaw and the ears still answer at once.
+- **The neck after a landing.** It hung at 16 to 25° for a second and a half, where photographs show 32 to 48°. It is at 27° after 0.6 s and at 31° after 1.5. Between the fences it stands at 36° on the average, it was 32.
+- **From one gait into the other.** On riding 26 the wish for a gait and the last 0.44 m/s before a halt go from one tick to the next, and the back went with them: the croup fell 3.6 cm faster in one tick than in the one before, the dock 5.1 and the nose 4.2, where a steady canter has 0.2. `heldTo` and `slowed` in `web/horse/gait-change.ts` let both run out over a third of a second, and the most is 0.8 cm now. `tests/gait/steps.test.ts` watches all of them.
+- **The walk stood still in the back.** On a long rein the sign for a horse who has come apart took six tenths of the swing out of him, at the walk too, where a long rein lets him swing most. The hips rolled by 2.2° at 1.3 m/s and now by 7 to 9°, real are 8.5 to 10.5 [G]; against the way he goes they turn by 9 to 10° instead of 4, real are 7.7 to 9.7 [G]. A trot that is brought back to a walk keeps half its swing for the two seconds that takes, and had none.
 - **Only from riding 25 on**, where the hand, the leg and the weight have a share in it. Rides from before look as they did.
 - `tools/gait/body.ts` measures it, `tools/gait/flat.ts` is a ride with every gait and no fence, `tests/gait/stride.test.ts` watches it.
 
@@ -148,6 +151,28 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 
 `formOf()` makes them, and `formAt()` for any moment of a ride from its events. `web/horse/feature.ts` asks before every pose, so a replay, slow motion and a seek backwards show the same jump. The core reports `Chip` and `LongSpot` after the take-off of the same tick: they count only for that fence. Rides from before revision 22 keep the good jump. The hooves belong to the core: `hoofForm()` moves one by up to about 30 cm in a jump that went wrong, only where it is more than 25 cm from every rail, and `tests/horse/hoof-room.ts` holds the picture to that.
 
+### Over a fence, from riding 25 on
+
+In the arenas the picture goes three steps farther than the core. All of it is a formula of the time to and from the first touch, in `web/jump/`, and neither the judged height of a hoof over a rail nor a fault or a time depends on it. `npx tsx tools/jump/joints.ts` prints the joints tick by tick, `tools/jump/smooth.ts` the largest jerk and every hoof that slides, `tests/jump/` holds the numbers. Paris at 1.50 m, before and now:
+
+| | Before | Now |
+| --- | --- | --- |
+| Croup at the lowest, in the push | 1.20 m | 1.30 to 1.39 m |
+| Hind hooves behind their place in the core, once clear of the rail | 0 | up to 34 cm back, 9 cm out |
+| Second forefoot after the first | 25 ms, 25 cm in front of it | 58 ms, 41 cm |
+| Knee of the leading foreleg under weight | 135 to 150° | 168 to 171° |
+| Withers in the first .075 s of the landing | nearly down already | sink by 12 cm |
+
+- **Take-off** (`takeoff.ts`): the forelegs throw the forehand up, so he pushes off bent hind legs and does not sit. The lift follows the last stride, not the metres to the fence, so it meets the flight without a step. The neck comes up with the forehand and reaches ahead again under the push (`stretches`): 24 to 42 degrees over the line of the back .15 s before, 12 to 25 as he goes off, 11 to 15 a tenth of a second later. Against the ground it never stands steeper than 55 degrees; that was 65, like a swan. Without that he went off like a horse that rears. The higher neck that he carries between two fences goes with it and comes back once he canters on (`carries`).
+- **In the air** (`flight.ts`): one foreleg is carried a little farther out than the other. Behind the last rail the hind legs open back, up and apart. They never go back faster than the rail goes away.
+- **Landing** (`landing.ts`): the forelegs open forward and swing back as they are set down, the knee is locked, and the trunk stays high until the first foot stands. Which leg leads is read from the feet, because he may choose the other lead in the air.
+- **The rider**, from riding 26 on (`people/ride-aids.ts`): the state says how far he is from his balance and no longer how far he is folded. Trunk 50 to 60° forward on the top, 30 to 45° at the first touch, upright half a second later. Up to 11 cm behind his balance he folds a little less, and only beyond that does he look left behind, where the game says so too. The fold begins with the forehand: 26 to 36° forward when the horse goes up (it was 19 to 28). Left behind he stops half way in it, falls back on the cantle with long arms (3 to 20° on the top) and gets hold of the horse again before it lands. `tests/jump/rider.test.ts`.
+- **How it came together**, from riding 30 on (`together.ts`): the state has a number for it, 0 to 1 (`St.Together`). Above .42 he bascules more, reaches down over the top, opens wider behind, lands softer and goes on with a long neck, ears and tail up. Below .32 he is flat and stiff in the neck. Nothing else says so.
+- **The touch** lies between two ticks. `slack` in `landing.ts` gives the clock of the ground what it lacks, or trunk and hooves hesitate for up to 8 ms.
+- **A rail** that a leg touches makes him snatch up that leg (`flinch`). Drawn legs and rails agree with the core: over 65 jumps no cleared rail is cut deeper than a brush of 3 cm (once 6), and every touched one is reached. `tools/jump/rails.ts` measures it for any round. The front rail of an oxer lies 11 cm lower.
+- **The tail behind a fence** (`tail-calm.ts`), on every riding: it may stream up behind him while he falls, because the air comes from below then. But the nine ropes went on up when the quarters dropped, and for a quarter of a second it stood beside the rider like a hook. The finished lines are laid once more from the dock down: no piece rises steeply, and from the way down until he canters on the tail stays behind his quarters. Ends over the croup at most 25 cm (was 64), to the side 21 (was 46), below the croup again .35 s after the touch. Turns, standing and walking are as before. `tests/jump/tail.test.ts`.
+- **The skin before the elbow** (`elbow.ts`), on every riding: on the disk the shares of the joints change from breast to forearm within two centimetres, and the skin tore open there when a foreleg reached. They are spread over the skin once at loading, a span round the fold and nowhere else. Leave out what hangs within 16 mm of the middle, the strap runs there.
+
 ## How a leg hangs on the body
 
 From version 22 on, and in the country from 21 on. No bone holds a foreleg to the trunk. The blade turns about its upper border on the ribs, so the point of the shoulder goes round on a circle: up and forward with the leg, down and back until the hoof leaves the ground (`glide` in `web/limb.ts`). Behind him the hoof rolls over its toe before it leaves the ground, 50° at the end (`rollOver` in `web/horse/gait-limb.ts`). The toe stays where the core has it. In front the core swings the forefoot up to 15 cm farther than where it will stand. The picture takes that off again (`overshoot`).
@@ -174,11 +199,11 @@ In every stance the fetlock sinks: the pastern lies down over the coffin joint w
 | Canter, leading fore | 4.7 cm | 31° | 241 to 246° | 228° [V] |
 | Canter, trailing fore | 6.3 cm | 23° | 255 to 258° | 238° [V] |
 | Canter, hind | 4.9 cm | 30° | 235 to 242° | trailing one faster and farther [B K] |
-| Landing after 1.0 m: first fore, second fore, hind | 7.7, 6.4, 5.5 cm | 16, 22, 27° | – | – |
-| after 1.3 m | 8.3, 7.3, 5.9 cm | 13, 18, 25° | 281, 276, 241° | no number found. 250° at the gallop [V] |
-| after 1.5 m | 8.6, 7.9, 5.7 cm | 12, 15, 26° | – | – |
+| Landing after 1.0 m: first fore, second fore, hind | 6.5, 5.9, 5.5 cm | 22, 25, 27° | – | – |
+| after 1.3 m | 7.4, 6.9, 5.9 cm | 17, 20, 25° | 277, 274, 241° | no number found. 250° at the gallop [V] |
+| after 1.5 m | 8.0, 7.6, 5.7 cm | 15, 17, 26° | – | – |
 
-- **Our zero lies 13 to 16° higher than that of [V]**, as the walk shows: we count between the centres of the joints, they between marks on the skin. Taken off, the trot is 6 to 9° short of theirs and the canter within 7°. **At a landing we are some 15° beyond their gallop.** That is on purpose, after photographs, in which the pastern of the first forefoot lies nearly level. Nobody measured it at a fence of this height in anything we could open.
+- **Our zero lies 13 to 16° higher than that of [V]**, as the walk shows: we count between the centres of the joints, they between marks on the skin. Taken off, the trot is 6 to 9° short of theirs and the canter within 7°. **At a landing we are some 12° beyond their gallop.** That is on purpose, after photographs, in which the pastern of the first forefoot lies nearly level. Nobody measured it at a fence of this height in anything we could open.
 - Lowest at .40 to .55 of the stance. The angle goes with the force on the foot [W], and that is highest near the middle.
 - The walk has two tops, trot and canter have one [D].
 - At a landing the first, trailing forefoot gives most, then the leading one, then the hind feet. Trailing fetlocks open more, and more at the landing than at the take-off, in four horses over 1.1 m [X]. The trailing foreleg has the larger moments in its flexor tendons [Y]. One study gives the leading one the larger impulse [Z]: ours stands longer, too.
@@ -216,7 +241,7 @@ The test fails when two of the six come closer than a person can tell from the r
 | Buck | chin to the chest, back like a cat, then the quarters open and twist | 1.3 s |
 | Refusal | sits on the hocks, hollow back, head high, jaw open | 1.7 s |
 | Run-out | neck bent to the hand that holds, shoulder escapes the other way | until he is past or stopped |
-| Rail, rattle | a flinch in the loin and the ears. The next jump is higher (`over`) | 0.6 s |
+| Rail, rattle | a flinch in the loin and the ears, and the leg that touched is snatched up. The next jump is higher (`over`) | 0.6 s |
 | Empty | neck low, on the forehand, flat steps, flanks heave | `St.Tank` below .46 |
 | Hot | neck up, jaw set against the hand, tail lashes | `St.Heat` above .40, the jaw with `St.Hand` |
 
