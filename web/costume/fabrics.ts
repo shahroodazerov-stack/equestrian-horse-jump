@@ -98,8 +98,8 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
   if(${plain?'false':'trim.a<.25'}&&q.x<-.01&&q.y<${VENT.top}){
    float open_v=q.z<0.?flap_.x:flap_.y,deep=(${VENT.top}-q.y)/.17,wide=.0005+.010*open_v*pow(deep,1.3);
    gape=abs(az-${VENT.at}-.010*deep)-wide;
-   // A slit that hardly opens shows the layer below it, which is the same cloth in the dark.
-   if(gape<0.&&wide>.0032)discard;
+   // It opens from a point. Beside the opening and where it hardly opens one sees the layer below, the same cloth in the dark.
+   if(gape+wide<1.3*(wide-.0030))discard;
    shadow_=max(smoothstep(.0085,.0,gape)*(.35+.65*smoothstep(.0,.3,deep)),1.5*step(gape,0.));
   }
   float w_=max(fwidth(seam),1e-5),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
