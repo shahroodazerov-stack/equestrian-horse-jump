@@ -250,12 +250,14 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  function wristOf(hand:T.Object3D,side:number,out:T.Vector3){return out.copy(arms[side].wristAt).applyQuaternion(hand.quaternion).add(hand.position)}
  // The cap of the shoulder: half of the way from hanging down to where the arm is now, out to the side and to the front as an
  // arm goes up, and half of its turn about itself.
- const c0=new T.Quaternion(),c1=new T.Quaternion(),c2=new T.Quaternion(),was=new T.Vector3(),is=new T.Vector3(),mid=new T.Vector3()
+ const c0=new T.Quaternion(),c1=new T.Quaternion(),c2=new T.Quaternion(),c3=new T.Quaternion(),was=new T.Vector3(),is=new T.Vector3(),mid=new T.Vector3()
  function cap(i:number,sh:T.Vector3){
   const a=arms[i],clav=at['Clav'+a.S].matrix;rot(clav,c0);c1.copy(c0).invert().multiply(rot(at['Arm'+a.S].matrix,c2))
   was.copy(a.el).sub(a.sh).normalize();is.copy(was).applyQuaternion(c1);const far=Math.max(0,-was.dot(is))
   mid.copy(was).add(is);mid.x+=.35*far;mid.z+=.8*a.k*far;mid.normalize()
-  c2.setFromUnitVectors(was,is).invert().multiply(c1);const turn=2*Math.atan2(c2.x*was.x+c2.y*was.y+c2.z*was.z,c2.w),half_=Math.atan2(Math.sin(turn),Math.cos(turn))/2
+  // Its turn is read along that same way, over `mid`: straight across, an arm beside the ear is a half turn from hanging down,
+  // and there one tick has it round to the left and the next to the right.
+  c2.setFromUnitVectors(mid,is).multiply(c3.setFromUnitVectors(was,mid)).invert().multiply(c1);const turn=2*Math.atan2(c2.x*was.x+c2.y*was.y+c2.z*was.z,c2.w),half_=Math.atan2(Math.sin(turn),Math.cos(turn))/2
   c1.setFromUnitVectors(was,mid).multiply(c2.setFromAxisAngle(was,half_)).premultiply(c0)
   u.copy(a.sh).applyQuaternion(c1);set(at['Cap'+a.S],A.makeRotationFromQuaternion(c1).setPosition(v.copy(sh).sub(u)))
  }
