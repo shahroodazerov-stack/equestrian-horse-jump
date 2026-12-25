@@ -1,4 +1,5 @@
 import * as T from 'three'
+import './view/plain'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
 import {asHome} from '../content/home'
