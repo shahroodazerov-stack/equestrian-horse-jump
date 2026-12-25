@@ -169,7 +169,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    }
    shove.lerp(most,1-Math.exp(-dt*(most.lengthSq()>shove.lengthSq()?26:7)))
   }
-  s.lacks=on&&s.nose<1?clip(s.lacks+clip(s.nose-.006,-.06,.12)*dt*5.5*he.state.come,0,.24):s.lacks*Math.exp(-dt*3)
+  s.lacks=on&&s.nose<1?clip(s.lacks+clip(s.nose-.006,-.06,.12)*dt*8*he.state.come,0,.42):s.lacks*Math.exp(-dt*3)
  }
  function scrape(far:number){
   const k=s.holding;feet[k]=Math.min(1,feet[k]+far/feel.pick);if(r()<.5)air.puff(spot,V(0,-1,0),V(0,-.6,0),1.1)
