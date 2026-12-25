@@ -219,7 +219,7 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'one-landing':'You landed and just kept going. Sit up in the first stride.',
  'near-landing':'He stayed a bit flat after that landing. Sit up when you land.',
  'many-landing':'You’re still landing when the next one comes. Shoulders up in the first stride.',
- 'one-balance':'He came to that one on the forehand. Take him back three strides out, and let go.',
+ 'one-balance':'He came to that one heavy in front. Take him back three strides out, and let go.',
  'near-balance':'He was a bit low in front there. Take him back three strides out.',
  'many-balance':'Too flat, that canter. Take him back earlier, six strides out.',
  'one-fast':'That was too quick. Sit up, and wait for the fence.',
