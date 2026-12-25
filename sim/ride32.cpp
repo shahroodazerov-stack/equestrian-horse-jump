@@ -1237,7 +1237,7 @@ void fold(){
  const float mouth=clamp(max(took*ease(0,.15f,x),own?(w.man.hang-15)/170:0)),soon=own&&x>.3f?clamp(w.drops/1.8f):0;
  // Off a drop he does right who stays behind. Anywhere else a back that nobody frees stays flat.
  // Who folds and is thrown back all the same did not sit there: that costs by how far he hangs behind.
- const bool falls=fallAt[w.active]>.3f,sat=own&&!falls&&x>.3f&&w.along<=.03f&&w.asks<.3f,with=own&&(falls||w.along>.03f)&&w.behind<.12f&&w.ahead<.12f&&took<.12f&&w.tight<=0;
+ const bool falls=fallAt[w.active]>.3f,sat=own&&!falls&&x>.3f&&w.along<=.03f&&w.asks<.3f,with=own&&(falls||w.along>.03f||w.asks>=.3f)&&w.behind<.12f&&w.ahead<.12f&&took<.12f&&w.tight<=0;
  w.heavyHind=follow(w.heavyHind,with?-tune.foldRight:.06f*w.tight+tune.foldLate*max(w.behind,sat?.5f:0.f)+.13f*soon,1.1f);
  w.heavyFore=follow(w.heavyFore,with?-tune.foldRight:.03f*w.tight+.12f*took+.05f*w.behind+.05f*w.ahead,1.1f);
  s.together=min(s.together,ease(.55f,.12f,max(own?w.behind:0.f,mouth)));
