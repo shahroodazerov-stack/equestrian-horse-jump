@@ -1,6 +1,7 @@
 // The part of menu.mjs that runs in the page. It looks for the fence that a row
 // can be photographed at and takes the picture of horse and rider over it.
 import * as T from 'three'
+import {horses} from '../../content/horses'
 import {open as reels} from './strip-page'
 // One picture. site: number of the arena, later ones plus 90, landscapes from 200.
 // track: one of the courses of that town. A hall has its own, and without it an older one is ridden
@@ -60,6 +61,9 @@ export async function open(canvas:HTMLCanvasElement){
   const high=2*Math.tan(fov/2*deg),base=.5+up/back/high   // where the ground at the fence lies, from the top
   lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(at-.5),-innerHeight*((1-foot)-base),innerWidth,innerHeight)
   lens.updateProjectionMatrix()
+  // The big screen shows him with his name and his time, as in a round.
+  const next=gates[s[24]]as{num?:number}|undefined
+  view.land.board((s[26]+.001).toFixed(2),String(s[27]),['GRE','12','Elena Vardis',horses[run.course.circuit?.mount??mount].name].join('   '),'NEXT   '+(next?.num??''))
   view.lend(lens,{focus:back,aperture:pupil,travel:undefined})
   const {out}=await w.more(frames,'image/png');view.lend()
   return {png:out.at(-1),fence:best,miss:Math.round(near),tick}
