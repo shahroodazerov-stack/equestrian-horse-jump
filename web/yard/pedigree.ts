@@ -55,7 +55,8 @@ export function treeOf(key:string,own:Register={},deep=4):Tree{
 // How a breeder says it: by Tallgeest out of Hagebutte, by Hartholz.
 export function sayLine(sire:string,dam:string,own:Register={}):string{
  const by=nameOf(sire,own),out=nameOf(dam,own),grand=nameOf(parentsOf(dam,own)[0],own)
- return !by&&!out?'papers lost':(by?'by '+by:'sire unknown')+(out?' out of '+out:'')+(grand?', by '+grand:'')
+ const own_=!by&&!out?tr`papers lost`:by?out?tr`by ${by} out of ${out}`:tr`by ${by}`:out?tr`sire unknown out of ${out}`:tr`sire unknown`
+ return grand?own_+', '+tr`by ${grand}`:own_
 }
 
 // --- Inbreeding --------------------------------------------------------------------

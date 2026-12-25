@@ -38,12 +38,11 @@ function settle(list:readonly Piece[],x0:number,x1:number,y0:number,y1:number){
    if(bad<best){best=bad;turn=t}}
   p.turn=turn}
 }
-// Firewood, sawn ends to the rider, between posts: whole rounds, halves and quarters, as they come from the axe.
-export const cordwood=(bark:C=[1,1,1],heart:C=[1,1,1]):Body=>b=>{
- const {w,l,r,low,parts,low0}=b,H=b.top-b.lid(),x1=w-.075,y0=low0+.01,pile=stack(r,-x1,x1,y0,H)
- settle(pile,-x1,x1,y0,H);b.inside(low0,H,-.13)
+// Whole rounds, halves and quarters, as they come from the axe, their sawn ends at z0 and the last of them at `end`.
+export function firewood(b:Bench,x0:number,x1:number,y0:number,y1:number,z0:number,end:number,bark:C,heart:C){
+ const {r,low,parts}=b,pile=stack(r,x0,x1,y0,y1);settle(pile,x0,x1,y0,y1)
  b.stained(parts.bark,bark,()=>b.stained(parts.ends,heart,()=>{for(const p of pile){
-  const whole=p.arc>6,{rho,off}=wedge(p),R=whole?p.R*1.015:rho,s1=40*r(),pick=Math.floor(4*r()),cu=.25+.5*(pick%2),cv=.25+.5*(pick>>1),spin=6.28*r(),light=.74+.40*r(),z=.028-.062*r()**1.6,lean=.10*(r()-.5),rise=.10*(r()-.5)
+  const whole=p.arc>6,{rho,off}=wedge(p),R=whole?p.R*1.015:rho,s1=40*r(),pick=Math.floor(4*r()),cu=.25+.5*(pick%2),cv=.25+.5*(pick>>1),spin=6.28*r(),light=.74+.40*r(),z=z0-.062*r()**1.6,lean=.10*(r()-.5),rise=.10*(r()-.5)
   // Rings and cracks of the photograph lie with their heart where the heart of the piece is.
   const rim=(a:number,k=1)=>{const q=R*(1+(whole?.050:.030)*sin(2*a+s1)+.022*sin(3*a+2.3*s1)+.012*sin(7*a+s1))*k,c=whole?0:-off;return [p.x+q*cos(p.turn+a)+c*cos(p.turn),p.y+q*sin(p.turn+a)+c*sin(p.turn),cu+.229*k*cos(spin+a),cv+.229*k*sin(spin+a)] as const}
   const m=low?whole?7:3:whole?13:Math.max(3,Math.round(p.arc*2.1)),arc=Array.from({length:m+1},(_,i)=>rim(whole?i/m*2*PI:-p.arc/2+p.arc*i/m)),face=(x:number,y:number)=>z+lean*(x-p.x)+rise*(y-p.y)
@@ -51,10 +50,15 @@ export const cordwood=(bark:C=[1,1,1],heart:C=[1,1,1]):Body=>b=>{
   for(const [x,y,u,v] of arc)o.point(x,y,face(x,y)-.002,u,v,light*.94)
   for(let q=0;q<m;q++)o.index.push(n0,n0+1+q,n0+2+q)
   // The bark goes back into the dark between the others. Only at the two ends of the pile does one see how long they are.
-  const deep=abs(p.x)>x1-.10?-l+.05:-.13,U=r(),V_=r(),dark=.30
+  const deep=p.x>x1-.10||p.x<x0+.10?end:Math.max(end,z0-.158),U=r(),V_=r(),dark=.30
   parts.bark.grid(1,m,(q,c)=>{const [x,y]=arc[c];return [x,y,q?deep:face(x,y)-.002,U+c/m*p.arc*R/.62,V_+q*.17,light*(q?dark:.86)]})
   if(!whole)b.stained(parts.timber,[1.55*heart[0],1.24*heart[1],.88*heart[2]],()=>{for(const [x,y] of [arc[0],arc[m]])parts.timber.grid(1,1,(q,c)=>{const X=c?x:mid[0],Y=c?y:mid[1];return [X,Y,q?deep:face(X,Y)-.002,U+c*.10,V_+q*.17,light*(q?dark:.86)]})})
  }}))
+}
+// Firewood, sawn ends to the rider, between posts.
+export const cordwood=(bark:C=[1,1,1],heart:C=[1,1,1]):Body=>b=>{
+ const {w,l,r,low,parts,low0}=b,H=b.top-b.lid(),x1=w-.075
+ firewood(b,-x1,x1,low0+.01,H,.028,-l+.05,bark,heart);b.inside(low0,H,-.13)
  // What holds it: two stakes at each end, and boards behind.
  for(const x of [-w+.03,w-.03])for(const z of [.10,-l-.03])b.log(parts.bark,V(x*1.01,low0-.1,z),V(x*1.02,b.top-.03-.05*r(),z),.050,.06,.6,1.05,.005)
  if(!low)for(let i=0,n=Math.max(2,Math.round((H-low0)/.24)),s=(H-low0)/n;i<n;i++)b.beam(-w+.02,w-.02,low0+i*s,low0+(i+1)*s-.012,-l+.01,-l+.05,.8+.3*r())

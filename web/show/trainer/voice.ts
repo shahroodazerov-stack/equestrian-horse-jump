@@ -11,6 +11,8 @@ type Wanted={key:string,say:string[],now:boolean,until:number}
 // Seconds before the same thing is said again, and how long a sentence may wait for the
 // one before it to end.
 const again=9,soon=2.6,patient=1.6
+// With less than this to go she ends her sentence, even if the next one is about this stride.
+const nearly=.7
 export class Trainer{
  private page='';private wanted?:Wanted;private last=new Map<string,number>();private turn=new Map<string,number>()
  private node?:AudioBufferSourceNode;private gain?:GainNode;private way?:{side:StereoPannerNode,far:BiquadFilterNode,level:GainNode};private ends=0;private asked=0
@@ -45,7 +47,7 @@ export class Trainer{
  private step(){
   const w=this.wanted;if(!w)return
   if(this.clock()>w.until){this.wanted=undefined;return}
-  if(this.busy()||this.speaking&&!w.now)return
+  if(this.busy()||this.speaking&&(!w.now||this.ends-this.desk.a!.currentTime<nearly))return
   this.wanted=undefined;const {a,voice}=this.desk;if(!a||!voice||a.state!=='running'||!this.on())return
   // Another way of saying it each time, as far as they are recorded.
   const mare=this.mare(),all=w.say.flatMap(s=>this.shelf.find('trainer',[mare?hers(s):s])??[]);if(!all.length)return

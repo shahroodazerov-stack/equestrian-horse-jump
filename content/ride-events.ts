@@ -150,6 +150,9 @@ export const St={
  Changed:186,    // seconds since he changed the gait
  Before:187,     // and out of which one
  Fades:188,      // how near the canter is to dying under a rider who does not carry it, 0 to 1
- Together:189    // how well this jump came together, 0 to 1: from the take-off on, ringing out in two seconds after it
+ Together:189,   // how well this jump came together, 0 to 1: from the take-off on, ringing out in two seconds after it
+ // From version 33 on, for the hand: each rein as it pulls at this moment, 0 to 1. It comes and goes with his head in every stride.
+ PullL:190,
+ PullR:191
 } as const
 export const stateSize=192

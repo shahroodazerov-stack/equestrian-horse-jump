@@ -21,10 +21,10 @@ import {tmpdir} from 'node:os'
 import {dirname,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
-import {sets} from './compress-sets.mjs'
+import {bodies,master,mastersIn,sets} from './compress-sets.mjs'
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..'),run=promisify(execFile)
 const args=process.argv.slice(2),flag=n=>args.includes('--'+n),wanted=args.filter(a=>!a.startsWith('--'))
-const sum=f=>createHash('sha256').update(readFileSync(f)).digest('hex').slice(0,16)
+const sum=name=>createHash('sha256').update(master(root+'/public/',name)).digest('hex').slice(0,16)
 
 const release='https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2',seal='a8781bad05f9624edbf910b7f258cd0a4ba7d3e63b49ecc0a0ab440bf6a0a245'
 function encoder(){
@@ -71,6 +71,7 @@ for(const [names,how] of Object.entries(sets)){
  const at=names.lastIndexOf('/'),folder=names.slice(0,at),test=new RegExp('^('+names.slice(at+1)+')$')
  for(const f of readdirSync(root+'/public/'+folder).sort())if(f.endsWith('.webp')&&test.test(f.slice(0,-5))&&!all.some(q=>q.name===folder+'/'+f.slice(0,-5)))all.push({name:folder+'/'+f.slice(0,-5),...how})
 }
+for(const [file,folder] of Object.entries(bodies))for(const who of Object.keys(mastersIn(root+'/public/'+file)))all.push({name:folder+'/'+who,...(who.endsWith('-slope')?{}:{srgb:1})})
 const mine=wanted.length?all.filter(q=>wanted.some(w=>q.name===w||q.name.startsWith(w.replace(/\/?$/,'/')))):all
 const register=root+'/web/view/packed.ts'
 const known=()=>existsSync(register)?Object.fromEntries([...readFileSync(register,'utf8').matchAll(/^ '([^']+)':\[(.*)\],?$/gm)].map(([,n,v])=>[n,JSON.parse('['+v.replaceAll("'",'"')+']')])):{}
@@ -90,17 +91,18 @@ if(flag('list')){
  const only=all.filter(q=>existsSync(path(q.name)+'.ktx2')),ktx=encoder()
  for(const q of only){
   const h=readFileSync(path(q.name)+'.ktx2').subarray(0,48)
-  done[q.name]=[h.readUInt32LE(20),h.readUInt32LE(24),h.readUInt32LE(32),q.up?1:0,q.srgb?1:0,done[q.name]?.[5]??sum(path(q.name)+'.webp')]
+  done[q.name]=[h.readUInt32LE(20),h.readUInt32LE(24),h.readUInt32LE(32),q.up?1:0,q.srgb?1:0,done[q.name]?.[5]??sum(q.name)]
  }
  write();console.log(only.length+' pictures')
 }else{
  const ktx=encoder(),env={...process.env,LD_LIBRARY_PATH:join(dirname(ktx),'../lib')+':'+(process.env.LD_LIBRARY_PATH??'')}
  let before=0,after=0,made=0
  for(const q of mine){
-  const from=path(q.name)+'.webp',to=path(q.name)+'.ktx2',seal=sum(from)
+  const to=path(q.name)+'.ktx2',seal=sum(q.name)
   if(!flag('check')&&!flag('again')&&existsSync(to)&&done[q.name]?.[5]===seal)continue
   const dir=mkdtempSync(tmpdir()+'/ktx-')
   try{
+   const picture=master(root+'/public/',q.name),from=dir+'-master.webp';writeFileSync(from,picture);mkdirSync(dirname(to),{recursive:true})
    const [mode,w,h]=(await run('python3',['-I','-c',cut,from,dir+'/',q.up?'1':'0',String(q.layers??0)])).stdout.trim().split(' ')
    const parts=readdirSync(dir).sort().map(f=>dir+'/'+f)
    if(flag('check')){
@@ -117,9 +119,9 @@ if(flag('list')){
     ...(fine?['--encode','uastc','--uastc-quality','2','--uastc-rdo','--uastc-rdo-l',String(q.loss??.5),'--zstd','18']:['--encode','basis-lz','--clevel','2','--qlevel','255']),...parts,to],{env,maxBuffer:1e8})
    const head=readFileSync(to).subarray(0,48)
    Object.assign(done,known(),{[q.name]:[head.readUInt32LE(20),head.readUInt32LE(24),head.readUInt32LE(32),q.up?1:0,q.srgb?1:0,seal]});write()
-   const a=statSync(from).size,b=statSync(to).size;before+=a;after+=b;made++
+   const a=picture.length,b=statSync(to).size;before+=a;after+=b;made++
    console.log(q.name.padEnd(28),(a/1048576).toFixed(2)+' to '+(b/1048576).toFixed(2)+' MB')
-  }finally{rmSync(dir,{recursive:true,force:true})}
+  }finally{rmSync(dir,{recursive:true,force:true});rmSync(dir+'-master.webp',{force:true})}
  }
  if(!flag('check'))console.log(made+' pictures, '+(before/1048576).toFixed(1)+' to '+(after/1048576).toFixed(1)+' MB on the disk')
 }

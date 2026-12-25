@@ -1,11 +1,12 @@
 // The horse in the country: gallop, hill, water, ditch and a landing below the take-off, on
 // the guided gallop over Burghley park with and without web/horse/field-form.ts.
 import assert from 'node:assert/strict'
-import {country,dropOf,galloping,slope,wade} from '../../web/horse/field-form'
+import {country,dropOf,galloping,slope,underBody,wade} from '../../web/horse/field-form'
 import {study} from '../../web/horse/pace-change'
 import {blank,type Mood} from '../../web/horse/reactions'
 import {Happens as H} from '../../content/ride-events'
 import {schooling,xc} from '../../content/courses'
+import {trails} from '../../content/country'
 import {tracer} from '../../tools/shoot/trace'
 import {ridden} from '../../tools/shoot/scripted'
 
@@ -50,4 +51,14 @@ assert(by('drop','neck',95,118)>8,'he lands below his take-off without lifting h
 // A ditch: he looks down into it, and then he stretches.
 {const g=xc.g.find(g=>g.k===6)!,i=xc.g.indexOf(g),q=new Float32Array(192),look=(d:number,air=-1)=>{q[1]=g.p[0]-g.d[0]*d;q[2]=g.p[1]-g.d[1]*d;q[3]=Math.atan2(g.d[0],g.d[1]);q[4]=9;q[7]=.4;q[19]=air;q[24]=i;q[46]=i;const m=blank();country(m,q,air<0?1:1-smooth(air/.23),{c:xc});return m.neck}
  assert(look(6)<look(20)-.1);assert(look(0,.5)<-.12)}
+// Onto a bank: he rounds his back, sits down and lets the neck go, and stands up again within half a second.
+{const c=trails.find(t=>t.land==='heather')!,i=c.g.findIndex(g=>g.k&&dropOf(c,g)<-.4),g=c.g[i],q=new Float32Array(192);assert(i>0)
+ const at=(d:number,air:number,landed=9)=>{q[1]=g.p[0]+g.d[0]*d;q[2]=g.p[1]+g.d[1]*d;q[3]=Math.atan2(...g.d);q[4]=6;q[7]=.4;q[19]=air;q[43]=.4;q[24]=i;q[46]=i;const m=blank();country(m,q,1,{c,landed,flies:i});return m}
+ const off=at(-1,0),up=at(1.2,-1,.1),on=at(4,-1,.6);assert(up.tuck>off.tuck+.2&&up.arch>.02&&up.neck<off.neck-.1,`a board on the bank: ${JSON.stringify(up)}`);assert(Math.abs(on.tuck)<.05)}
+// His trunk passes an edge in one bow, wherever the ticks fall, and takes an even slope as it is. It trembled in every other tick.
+for(const step of [.041,.05,.0667,.083])for(let first=0;first<.1;first+=.017){
+ const edge=(x:number)=>x<3?0:.66,h=Array.from({length:Math.ceil(5/step)},(_,n)=>underBody(d=>edge(first+n*step+d),first+n*step)),most=Math.max(...h.slice(2).map((y,n)=>Math.abs(y-2*h[n+1]+h[n])))
+ assert(most<.022,`${(1000*most).toFixed(1)} mm in one tick`);assert(h[0]===0&&Math.abs(h.at(-1)!-.66)<1e-9)
+ assert(Math.abs(underBody(d=>.1*(first+d),first)-.1*first)<.0011)
+}
 console.log('Long and pumping at the gallop, low uphill, sitting downhill, up in front of water, down from a drop with the neck up')

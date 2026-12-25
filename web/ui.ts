@@ -1,5 +1,6 @@
-import {say,tr} from '../content/text'
+import {language,say,tr} from '../content/text'
 import {horseAt} from './interface/pictures'
+if(typeof document!=='undefined'&&document.documentElement&&language!=='xx')document.documentElement.lang=language
 const paths:Record<string,string>={
  ride:'M7 4l12 8-12 8z',right:'M5 12h14m-6-6 6 6-6 6',chev:'m9 6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
  cup:'M7 3h10v6a5 5 0 0 1-10 0V3Zm0 2H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v5m-5 2h10m-7-2h4',

@@ -8,6 +8,7 @@ import {illumination} from './venue'
 import {treeLine} from './home/light'
 import {distantSun,highFrom,shareSun,shadeReach} from './sun-shadow'
 import {nearAir,veiled} from './light/air'
+import {spotFor} from './light/places'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 
@@ -18,7 +19,8 @@ export function photographed(c:Course):Photo|undefined{
  return p&&{plate:p,rig:rigFor(c)}
 }
 // Seen from under a roof, paths, boards and people dilute the green.
-const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.38,.332,.27],show:[number,number,number]=[.36,.346,.318],dry:[number,number,number]=[.15,.135,.065]
+export const turf:[number,number,number]=[.094,.106,.062]
+const sand:[number,number,number]=[.38,.332,.27],show:[number,number,number]=[.36,.346,.318],dry:[number,number,number]=[.15,.135,.065]
 
 // Open country as a white fence in the shade sees it. Green leaves are a part of it: dry stalks,
 // soil and dung lie between them, and the blades mirror the sky flat over the ground. The green
@@ -35,7 +37,7 @@ export function surroundOf(c:Course,{plate:p,rig}:Photo){
  const axis=illumination(c).sun.clone().normalize()
  const floor=c.land?openLand(c.land):c.mode===2?dry:c.mode===1||c.circuit?.sand?stops[c.circuit?.site??0].scene==='glass'?show:sand:turf
  const total=rig.sun*axis.y+rig.sky
- const surround=skyProbe(p,rig,axis,{ground:floor,total,...(c.home?{stands:treeLine,crowd:[.045,.060,.030]}:{stands:standLine(c)})})
+ const surround=skyProbe(p,rig,axis,{ground:floor,total,...(c.home?{stands:treeLine,crowd:[.045,.060,.030]}:{stands:standLine(c),crowd:spotFor(c)?.round})})
  return {axis,total,surround}
 }
 

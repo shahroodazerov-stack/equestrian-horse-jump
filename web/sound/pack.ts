@@ -3,7 +3,7 @@
 // arrived, or if it never does, the computed sounds in voices.ts play instead.
 export type Take={buffer:AudioBuffer,loud:number}
 type Index={file:string,rate:number,takes:Record<string,{at:number,len:number,hit:number,loud:number}>}
-const packs=['menu','rail','hooves','crowd','horse','moments','stand','nature','world','sights'] as const
+const packs=['menu','rail','hooves','crowd','horse','moments','stand','nature','world','sights','flight'] as const
 export class Packs{
  private groups=new Map<string,Take[]>()
  private pending?:Promise<unknown>

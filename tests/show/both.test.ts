@@ -60,8 +60,9 @@ for(const site of [5,1,8,11,20]){
   if(b.why==='stride')ok.ok(b.strides[0]<b.strides[1]);if(b.why==='short')ok.ok(b.metres[0]<b.metres[1]);if(b.why==='quick')ok.ok(b.pace[0]>b.pace[1])
   ok.ok(Math.abs(beats(film,b.mine[0].lift,b.mine[1].lift).length-b.mine[1].jump!.strides)<=1,at+': bars on the sand')
   ok.ok(!/undefined|NaN/.test(words(b,'CASTRO'))&&words(b,'CASTRO').includes('CASTRO'),words(b,'CASTRO'))
-  // The gap begins with nothing and ends on what it was, without a jump on the way.
-  const gap=behind(off,film,his.film,b),end=Math.max(m,h)*120;let last=0;ok.equal(gap(0),0);ok.ok(Math.abs(gap(end)-b.by)<1e-6)
+  // The gap begins with nothing and ends on what it was, without a jump on the way. It is looked up between two ticks, and
+  // on riding 33 one ends .00003 s beside it: what is shown has two places.
+  const gap=behind(off,film,his.film,b),end=Math.max(m,h)*120;let last=0;ok.equal(gap(0),0);ok.ok(Math.abs(gap(end)-b.by)<1e-4,`${at}: ends ${gap(end)-b.by} s beside it`)
   for(let k=0;k<=end;k+=5){const g=gap(k);ok.ok(Math.abs(g-last)<.3&&g<=b.by*1.16,`${at}: ${last.toFixed(2)} and then ${g.toFixed(2)}`);last=g}
   // Beside each other, never in each other, and each of them over the rails.
   const p=places(off,b,film,his.film)

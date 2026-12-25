@@ -150,6 +150,8 @@ function turn(){
   // At the prize-giving one man speaks, and it is the announcer. On the main menu nobody hears the
   // ring that he has left.
   over=0;speaker.clear()
+ }else if(over&&!page&&!rings.includes(app.screen)){
+  over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside);words=unseen(words,ended)}
   // After the salute of a dressage test the marks come up by themselves, and he talks on.

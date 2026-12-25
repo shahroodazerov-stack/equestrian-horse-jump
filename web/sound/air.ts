@@ -66,7 +66,7 @@ export function bedsOf(c:Course,s:ArrayLike<number>,w:Weather,near:Close=free):L
  if(land){
   // A wood and a bank keep out the wind and the water, and a wood has leaves of its own.
   const l=lands[land],h=hear(c,s),less=-4*near.wood-8*near.lane
-  if(l.water==='surf')add('surf',-23.5+less+share(h.water),h.waterPan);else add('stream',-25+less+share(h.water)+.7*small,h.waterPan)
+  if(l.water==='surf')add('surf',-23.5+less+share(h.water),h.waterPan);else{const all=h.water+near.water;add('stream',-25+less+share(all)+.7*small,(h.water*h.waterPan+near.water*.6*near.bank)/Math.max(1e-4,all))}
   if(h.falls)add('falls',-21+share(h.falls),h.fallsPan)
   add('leaves',-37+share(l.leaves)+wind+leafy(near));if(l.air&&!c.night)add(l.air[0],l.air[1]+small+4*near.wood)
   if(w.rain>.02)add('rain',-51+15*w.rain**.7)

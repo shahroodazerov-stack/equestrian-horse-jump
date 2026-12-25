@@ -175,6 +175,14 @@ const world=async()=>{
  assert.equal(starts.filter(x=>/^(clap|some|one|roar|blow)-/.test(x.id)).length,before)
  audio.clear();audio.farewell({clean:true,faults:0});assert.ok(starts.filter(x=>x.id.startsWith('clap')).length>5)
 }
+// The eye can ask how many claps in time the ear has had: from the start of the music, late by what the
+// loudspeaker takes, and no more once they have stopped.
+{
+ const {a,audio}=await world();assert.equal(audio.claps,undefined);a.baseLatency=.05
+ const beat=.4,stop=audio.inTime(turf,beat,40,3,a.currentTime+1)!;assert.ok(audio.claps!<-2)
+ a.currentTime+=1+4*beat;assert.ok(Math.abs(audio.claps!-(4-audio.advance()/beat))<1e-6&&audio.advance()>=.05)
+ stop();assert.equal(audio.claps,undefined)
+}
 {
  const {a,audio,starts}=await world(),menu=index('menu'),limit:Record<Touch,number>={slide:.21,press:.1,page:.19,paper:.221,back:.19}
  for(const kind of Object.keys(touches) as Touch[]){
