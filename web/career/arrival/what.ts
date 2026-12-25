@@ -22,6 +22,7 @@ import {wayTo} from './shots'
 import type {Cut,Scene} from './stage'
 import {has as hasBoard,lastYear,onBoard,slats} from '../walls'
 import {yearOf} from '../../../content/season-walls'
+import {famous} from '../road'
 import {line,type Ago} from './words'
 export type Arrival={
  // Which arrival it is, so that nobody sees the same one twice.
@@ -120,7 +121,9 @@ export function arrivalOf(c:K.Career,m:Memory,show=K.visiting(c),horse?:number,l
  if(base.mode===1)return
  const course=K.rideOf(c,{show,cls,stage:0,course:base,horse:h,fatigue:0}),{does,says,fence}=shownBy(c,m,show,course,h,now,l)
  const shows=new Set(rounds(m,{to:now-1}).map(r=>r.at)),visits=new Set(rounds(m,{place:show.place,to:now-1}).map(r=>r.at)).size,n=shows.size
- const w=horizons(c,m,'show',l),goal=[w.weekend?.text,w.season?.text].find(t=>t&&count(says,t)<=most),walls=hasBoard(show)&&!at.land?slats(c,show):[],usual=visits>2?short:long,cuts=walls.length?read(usual):usual,had=walls.length?lastOf(c,show):undefined
+ // The first time in a famous arena, and not at its small show: how long the way there was.
+ const way=famous.has(show.place)&&show.level&&!visits&&n>2?line.way({shows:n,rounds:rounds(m,{to:now-1}).length},l):undefined
+ const w=horizons(c,m,'show',l),goal=[way,w.weekend?.text,w.season?.text].find(t=>t&&count(says,t)<=most),walls=hasBoard(show)&&!at.land?slats(c,show):[],usual=visits>2?short:long,cuts=walls.length?read(usual):usual,had=walls.length?lastOf(c,show):undefined
  const list=classes(show).map(k=>k.day+2)
  return {key:show.id+' '+c.season,show,horse:h.id,course,name:at.name,city:cityName(at.city,l),days:dates(show.week,Math.min(...list),Math.max(...list)),says,...(goal?{goal}:{}),...(had?{had}:{}),
   // From one show to the next the lenses change sides and the hall is seen from elsewhere.

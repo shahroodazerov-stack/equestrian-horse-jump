@@ -9,6 +9,7 @@ const fences:Record<FenceKind,Record<Lang,string>>={
  timber:{en:'the timber',de:'an den Balken'},brush:{en:'the brush',de:'am Buschhindernis'},bank:{en:'the bank',de:'am Wall'},ford:{en:'the ford',de:'an der Furt'}}
 type H={horse:string}
 export const line={
+ way:(o:{shows:number,rounds:number},l:Lang)=>l==='de'?`${o.shows} Turniere und ${o.rounds} Ritte bis hierher`:`${o.shows} shows and ${o.rounds} rounds to get here`,
  // Under your own, on the evening of the win.
  signed:(o:{city:string,year:number,small:boolean})=>`won the ${o.small?'Small Grand Prix':'Grand Prix'} in ${o.city}, ${o.year}`,
  // Under the name of whoever won here a year ago.

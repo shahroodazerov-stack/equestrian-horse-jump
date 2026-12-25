@@ -28,12 +28,12 @@ export type Class={kind:Kind,name:string,day:number,tall:number,purse:number,fee
  draw?:number}
 export const kinds:Record<Kind,string>={speed:'Speed class',clock:'Against the clock',phases:'Two phases',jumpoff:'Jump-off class',grandprix:'Grand Prix',derby:'Derby',bars:'Six bars',nations:'Nations Trophy',final:'Final',ride:'Cross-country',combined:'Dressage and cross-country',championship:'Championship'}
 export const how:Record<Kind,string>={
- speed:'One short round. Faults, then the fastest time.',
- clock:'One round. Faults, then the fastest time.',
- phases:'The clock for the placings starts halfway. Faults over both phases count.',
- jumpoff:'Clear rounds come back for a shorter course against the clock.',
- grandprix:'Clear rounds come back for a jump-off against the clock.',
- derby:'One long round. Faults, then the fastest time.',
+ speed:'One short round. The fewest faults win, and the clock splits a tie.',
+ clock:'One round. The fewest faults win, and the clock splits a tie.',
+ phases:'One round in two halves. Only the second is against the clock, and the faults of both count.',
+ jumpoff:'Whoever is clear, with no rail down, rides once more, shorter and against the clock.',
+ grandprix:'Whoever is clear, with no rail down, comes back for the jump-off against the clock.',
+ derby:'One long round. The fewest faults win, and the clock splits a tie.',
  bars:'Six uprights in a line. Clear rounds come back over higher bars.',
  nations:'Four riders a team, two rounds. The best three scores of each round count.',
  final:'Two rounds. The best ten come back with their faults, and the time of the second round decides.',
