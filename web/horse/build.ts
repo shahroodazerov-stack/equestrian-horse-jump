@@ -115,7 +115,7 @@ export function buildOf(h:Pick<HorseRecord,'shape'|'genes'|'id'|'age'|'health'|'
 export const plainBody=(b:Readonly<Build>):boolean=>b===standard||(Object.values(b) as number[]).every(v=>v===0)
 
 const S=(x:number,a:number,b:number)=>{let t=(x-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
-const G=(x:number,m:number,w:number)=>{const t=(x-m)/w;return Math.exp(-t*t)}
+const G=(x:number,m:number,w:number)=>{const t=(x-m)/w;return t*t>18?0:Math.exp(-t*t)}
 // A straight line that starts softly at 0.
 const soft=(x:number,w:number)=>x<=0?0:x<w?x*x/(2*w):x-w/2
 const {SQRT1_2:q2,abs,sign}=Math,long=.735
@@ -132,22 +132,22 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
  let root=0,ear=0;if(Y>1.90&&side>.005){const past=u<0?u:u>.16?u-.16:0,far=Math.sqrt(past*past+v*v+i*i);ear=S(u,-.012,.030)*(1-S(far,.062,.098));root=ear+(1-ear)*(1-S(far,.030,.084))}
  const x=X-ride*ex-root*rx,y=Y-ride*ey-root*ry,a=side-ride*ez-root*rz,z=w*a
  // t runs down the face from the forehead to the lips, k from the jaw to the nose.
- const t=(x-1.16)*.64-(y-1.93)*.768,k=(x-1.16)*.768+(y-1.93)*.64,down=S(t,.02,.24),mouth=S(t,.25,.46),nose=S(k,-.09,.03),jaw=G(t,.140,.115)*S(-k,.02,.17)
+ const t=(x-1.16)*.64-(y-1.93)*.768,k=(x-1.16)*.768+(y-1.93)*.64,down=S(t,.02,.24),mouth=S(t,.25,.46),nose=S(k,-.09,.03),jaw=k<-.02?G(t,.140,.115)*S(-k,.02,.17):0
  const along=.185*b.head*soft(t-.10,.12)
  const roman=b.face>0?.024*G(t,.255,.115)*nose-.013*G(t,.47,.07)*S(k,-.09,.02):.021*G(t,.275,.085)*nose-.009*G(t,.46,.07)*S(k,-.07,.02)
- const across=.15*b.coarse*(k+.07)*down+b.face*roman-.010*Math.max(0,b.brow)*G(t,.10,.13)*S(-k,.05,.20)+.16*b.muzzle*(k+.105)*mouth-.028*b.jowl*jaw
+ const across=.15*b.coarse*(k+.07)*down+b.face*roman-.010*(b.brow>0&&k<-.05?b.brow*G(t,.10,.13)*S(-k,.05,.20):0)+.16*b.muzzle*(k+.105)*mouth-.028*b.jowl*jaw
  let dx=.64*along+.768*across,dy=-.768*along+.64*across,dz=z*(.13*b.coarse*down+.17*b.brow*G(t,.05,.17)+.19*b.muzzle*mouth+.14*b.jowl*G(t,.15,.10)*S(-k,-.01,.12))-w*.010*b.age*G(x,1.208,.026)*G(y,1.927,.030)*S(a,.03,.07)
- if(b.dry&&a>.015){
+ if(b.dry&&a>.018&&k>-.17){
   // The crest under the eye, the flat between it and the bridge, the hollow under it and the one over the eye.
   const on=S(a,.018,.050),c=seg(x,y,1.186,1.850,1.250,1.745),d=seg(x,y,1.250,1.745,1.284,1.680),m=Math.min(c,d)
   dz+=w*on*b.dry*(.0040*G(m,0,.0125)-.0050*G(seg(x,y,1.310,1.770,1.378,1.605),0,.017)-.0045*G(seg(x,y,1.240,1.650,1.330,1.632),0,.016)-.0070*G(x,1.206,.025)*G(y,1.924,.028))
  }
- if(b.lip){
+ if(b.lip&&x>1.22&&y<1.62){
   // Along the line of the lips and down from it: the upper one keeps its edge.
   const s=(x-1.300)*.727-(y-1.522)*.687,q=-(x-1.300)*.687-(y-1.522)*.727,by=b.lip*G(s,.088,.040)*S(q,-.012,.040)
   dx+=(.0060*.727-.0095*.687)*by;dy-=(.0060*.687+.0095*.727)*by;dz+=.10*z*by
  }
- if(b.nostril){const nx=x-1.4135,ny=y-1.512,nz=a-.050,by=b.nostril*(1-S(Math.sqrt(nx*nx+ny*ny+nz*nz),.012,.060));dx+=.30*nx*by;dy+=(.30*ny+.002)*by;dz+=w*(.26*nz+.0035)*by}
+ if(b.nostril&&x>1.35){const nx=x-1.4135,ny=y-1.512,nz=a-.050,by=b.nostril*(1-S(Math.sqrt(nx*nx+ny*ny+nz*nz),.012,.060));dx+=.30*nx*by;dy+=(.30*ny+.002)*by;dz+=w*(.26*nz+.0035)*by}
  if(place>0){
   const size=.19*b.eye*eye,low=.017*b.low*place;dx+=size*ex+.64*low;dy+=size*ey-.768*low;let out=size*ez+.0095*b.bulge*place
   if(eye>0&&(b.lid||b.worry)){
