@@ -87,15 +87,15 @@ const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.active
 // What is written there, not how the letters are set.
 const heading=async p=>(await p.locator('h1,h2').first().textContent()).trim()
 const tap=async(p,i)=>{
- // The game reads a pad once a frame. Hold and release for two frames at
- // least, or a busy machine never sees the press.
- for(const down of [true,false]){
-  await p.evaluate(([i,down])=>{pad.connected=true;pad.buttons[i]={pressed:down,value:+down};return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))},[i,down])
-  await p.waitForTimeout(60)
- }
+ // The game reads a pad once a frame. Hold and release for two frames each, or a busy machine never sees
+ // the press. Both in one go: an arrow that is held for .38 s goes on by itself.
+ await p.evaluate(async i=>{
+  const frames=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));pad.connected=true
+  for(const down of [true,false]){pad.buttons[i]={pressed:down,value:+down};await frames()}
+ },i)
+ await p.waitForTimeout(60)
 }
-// A page of leather needs a moment to come in, longer on a busy machine.
-// The letters of a page before a ride slide in for a third of a second, and are measured where they come to rest.
+// A page of leather needs a moment to come in, longer on a busy machine, and so do the letters before a ride.
 const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.target?.matches?.('.sheet,.before>.bar')).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
 // Nothing runs off the page or under the footer, and every control in sight
 // can be reached with the arrows.
@@ -365,7 +365,8 @@ try{
   for(let i=0;await at(p)!=='settings'&&i<12;i++)await tap(p,13)
   await tap(p,0);assert.equal(await heading(p),'Settings')
   assert.match(await p.locator('.crumb').innerText(),/^B/)
-  for(let i=0;await at(p)!=='controls'&&i<45;i++)await tap(p,13) // A held arrow goes on by itself, and on a busy machine a tap is held.
+  for(let i=0;await at(p)!=='controls'&&i<14;i++)await tap(p,13)
+  assert.equal(await at(p),'controls')
   await tap(p,0);assert.match(await p.locator('#under').innerText(),/Reins on the triggers, Xbox Wireless Controller/)
   // The left rein goes to the button of the left leg, and that one takes the trigger.
   const but=k=>p.locator(`[data-act=bind-${k}] .but`).innerText()
