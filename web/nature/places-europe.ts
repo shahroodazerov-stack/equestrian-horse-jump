@@ -157,7 +157,7 @@ export const wineCart:Build=({k,low,q,at})=>{
  for(let i=0;i<(low?0:22);i++){const x=(q()-.5)*5,z=(q()<.5?-1:1)*(.9+.4*q());blades(k,x,at(x,z)-.04,z,.5,[.36,.30,.12],q,7)}
 }
 export const highlands:readonly Place[]=[
- {name:'Cairn',size:1.45,part:.052,off:[9.5,14],room:4,build:cairn,tall:3.5},
+ {name:'Cairn',size:1.45,part:.335,off:[9.5,14],room:4,build:cairn,tall:3.5},
  {name:'Stone circle',size:1.3,part:.16,off:[21,40],room:12,build:stoneCircle,tall:4,far:600},
  {name:'Drovers’ bridge',part:0,ford:[0,44],across:true,room:12,build:packBridge,tall:4,far:600},
  {name:'Ruined tower',size:1.2,part:.36,great:true,off:[62,135],room:16,build:ruinedTower,tall:18,far:1200,path:[1,11]},

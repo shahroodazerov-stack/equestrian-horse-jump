@@ -40,6 +40,15 @@ export function meet(gpu:string){
  }catch{}
  return step
 }
+// For a simpler picture the whole place is built anew, ten seconds on a slow computer. Whoever only
+// goes once more or watches his ride does not wait for that. It comes with the next place or in
+// the menu, and where he stays (`stands`) after the third slow ride.
+let slow=0
+export function mayRebuild(late:boolean,stands:boolean){
+ if(late)slow++
+ if(!slow||stands&&slow<3)return false
+ slow=0;return true
+}
 export function simpler(){
  if(step===2)return false
  step=step+1 as Step

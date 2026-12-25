@@ -37,6 +37,7 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
  home:['The last fences of a round that is still clear.','Low, close to the microphone and tense. It has to stay up.',4],
  split:['The display has just shown the gap to the leader.','Quick and exact, and pleased or worried about it.',3],
  lost:['He has ridden past the line and has to find it again.','Kind. It happens to everybody.',1],
+ still:['Ten seconds later he is still looking for it.','Calm and helpful. No hurry in the voice.',1],
  neat:['Something was ridden really well.','Two or three words. You mean it.',3],
  wet:['A foot in the water.','A fact, a bit of a pity.',3],
  again:['After the round. Everybody sees the fence again in slow motion.','Pointing at something. Relaxed, you have all the time there is.',2],

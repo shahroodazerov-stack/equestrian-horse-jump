@@ -24,7 +24,7 @@ export function moment(w:Weekend):Moment|undefined{
  }
  if(final)return w.at||of<2?undefined:{fact:first,also:''}
  if(!toCome)return
- const goal=tr`Clear goes to the jump-off.`
+ const goal=tr`No rail down, and you ride for the win in the jump-off.`
  if(last)return {fact:clear?areClear+' '+tr`Last to go.`:tr`Nobody clear. Last to go.`,also:goal}
  if(!w.at)return {fact:first,also:goal}
  return clear?{fact:tr`${clear} clear so far.`,also:goal}:w.at>3?{fact:tr`Nobody clear yet.`,also:goal}:undefined
