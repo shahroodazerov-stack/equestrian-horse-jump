@@ -13,7 +13,7 @@ import {arrive} from '../app/pages/brief'
 import {input} from '../app/input'
 import {onScreen} from '../app/screens'
 import {app} from '../app/state'
-import {rumble} from '../haptics'
+import {reins,rumble} from '../haptics'
 import {Pulse,type Felt} from '../hands/pulse'
 import {Impacts} from '../impacts'
 import {presetAids} from '../interface/aids'
@@ -29,7 +29,7 @@ import {button} from '../glyph'
 import {keyname} from '../controls'
 import {Half,Learns,halfHtml} from './half'
 import {Hands,Watch,deviceOf,legOf,seatFor,type Device} from './hands'
-import {Race,champion,nextPlace,placeOf,version,type Which} from './rules'
+import {Race,champion,nextPlace,opens,placeOf,version,type Which} from './rules'
 import './race.css'
 type Phase='join'|'race'|'after'|'leaving'
 // Each in the colour of the coat that he rides in, light enough for a black plate.
@@ -46,7 +46,9 @@ export function startRace(q:Setup){
  raise('join')
 }
 // A new race. The ring stays as it is unless the place or the height is another one.
+function fresh(){const o=opens(wins,which,raceOf(setup));wins=o.wins;which=o.which;if(o.fresh)choice=''}
 function raise(next:Phase){
+ fresh()
  const lanes=bothLanes(which.site,which.tall),course={...lanes,circuit:{...lanes.circuit!,mount:setup.sides[0].horse}},ticket=++ring
  arrive(course,()=>{
   if(ticket!==ring)return
@@ -101,6 +103,7 @@ function advance(dt:number){
   if(r.over&&phase==='race')decided()
   carry--
  }
+ for(const i of sides){const q=r.riders[i],h=hands[i];if(h)reins(h.motor,r.going&&!q.over?pulses[i].reins(q.run.s):undefined,app.cfg.rumble)}
 }
 function decided(){
  phase='after';since=performance.now();const w=race!.winner;if(w>=0)wins[w]++
@@ -127,8 +130,7 @@ function after(now:number){
 }
 function again(){
  phase='leaving'
- // A new match begins where this one did.
- if(champion(wins)!==undefined){wins=[0,0];which=raceOf(setup);choice=''}
+ fresh()
  if(choice==='tall')which={...which,tall:heights.find(x=>x>which.tall)!}
  if(choice==='site')which={...which,site:nextPlace(which.site)}
  raise('race')
