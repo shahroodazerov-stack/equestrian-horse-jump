@@ -20,7 +20,7 @@ export function lyingCoat(l:Loose){
      dye*=1.+.55*hair_;foldUp+=.0016*hair_;
      // From five metres no lock is seen any more, but where a hundred of them lie together the coat is a little lighter or
      // darker along the way it grows. Without that he was smooth leather in the evening. On a foal it is still wool.
-     if(woolNow>0.){vec3 lies2_=mix(vec3(R.x*8.+R.y*7.,R.y*58.-R.x*21.,R.z*58.),vec3(R.x*70.,R.y*9.,R.z*70.),leg_);float far_=smoothstep(.0008,.0022,px)*smoothstep(.012,.0045,px)*(1.-hideBare)*smoothstep(1.34,1.22,R.x),hanks_=(.60*cloud3(lies2_+cloudOwn*1.7)+.40*cloud3(lies2_*vec3(1.9,2.2,2.2)+cloudOwn*2.3)-.5)*far_*woolNow;dye*=1.+.62*hanks_;foldUp+=.0052*hanks_;}
+     if(woolNow>0.){vec3 lies2_=mix(vec3(R.x*8.+R.y*7.,R.y*58.-R.x*21.,R.z*58.),vec3(R.x*70.,R.y*9.,R.z*70.),leg_);float far_=smoothstep(.0008,.0022,px)*smoothstep(.012,.0045,px)*(1.-hideBare)*smoothstep(1.34,1.22,R.x),hanks_=(.60*cloud3(lies2_+cloudOwn*1.7)+.40*cloud3(lies2_*vec3(1.9,2.2,2.2)+cloudOwn*2.3)-.5)*far_*woolNow;dye*=1.+.50*hanks_;foldUp+=.0016*hanks_;}
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.
      // The mane has kept it off the crest: a brown hem came out there when he threw his mane over.
      float dust_=dustyNow*smoothstep(.95,1.45,R.y+.06*cloudA)*smoothstep(.62,.44,R.x)*(.55+.45*smoothstep(-.45,.45,cloudA))*(1.-hideBare),pale_=smoothstep(.03,.30,dot(dye,vec3(.3,.6,.1)));dye=mix(dye,vec3(.36,.275,.165)*(.55+.9*lock_),mix(.075,.40,pale_)*dust_);}

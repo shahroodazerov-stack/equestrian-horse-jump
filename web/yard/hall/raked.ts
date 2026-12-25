@@ -7,12 +7,13 @@ import * as T from 'three'
 export function raked(sc:T.Object3D){
  let on=true;const done=new Set<T.Material>()
  function rake(){
- const floor=sc.getObjectByName('Competition surface') as T.Mesh|undefined,m=floor?.material as T.MeshStandardMaterial|undefined
- if(!m||!m.isMeshStandardMaterial||m.customProgramCacheKey().includes('-raked'))return
+ const floor=sc.getObjectByName('Competition surface') as T.Mesh|undefined,m=floor?.material as T.MeshStandardMaterial|T.MeshLambertMaterial|undefined
+ if(!m||m.customProgramCacheKey().includes('-raked'))return
  const before=m.onBeforeCompile,key=m.customProgramCacheKey;done.add(m)
  m.onBeforeCompile=(s,r)=>{
   before.call(m,s,r);if(!on)return
-  if(!s.fragmentShader.includes('varying vec2 groundAt')||!s.fragmentShader.includes('#include <lights_physical_fragment>'))return
+  // Without a graphics card the floor is a plainer stuff, and there the lines were left out without a word.
+  const light=['#include <lights_physical_fragment>','#include <lights_lambert_fragment>'].find(k=>s.fragmentShader.includes(k)),physical=light?.includes('physical');if(!light||!s.fragmentShader.includes('varying vec2 groundAt'))return
   s.fragmentShader=s.fragmentShader.replace('void main() {',`
    float rh_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
    float rn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rh_(i),rh_(i+vec2(1,0)),f.x),mix(rh_(i+vec2(0,1)),rh_(i+vec2(1,1)),f.x),f.y);}
@@ -34,7 +35,7 @@ export function raked(sc:T.Object3D){
    float crumbs_(vec2 p){return .0075*rn_(p*23.)+.0045*rn_(p*51.);}
    float raked_(vec2 p,float fine){float e=abs(fract(p.x/2.35+.13*rn_(vec2(p.y*.09,3.)))-.5);return .021*teeth_(p)*fine+.026*smoothstep(.455,.492,e);}
    void main() {`)
-   .replace('#include <lights_physical_fragment>',`{
+   .replace(light,`{
     // The lines run along the hall, away from whoever walks there, so what counts is how wide the picture has them, and not how long.
     vec2 q_=groundAt;float px_=length(fwidth(q_)),across_=fwidth(q_.x),near_=1.-smoothstep(.016,.040,across_),see_=1.-smoothstep(.03,.12,min(px_,4.*min(fwidth(q_.y),across_)));
     float wet_=smoothstep(.46,.66,rf_(q_*vec2(.27,.16)+11.)+.08*(rn_(q_*3.1)-.5)),e_=max(.005,min(across_*.5,.018));
@@ -47,9 +48,9 @@ export function raked(sc:T.Object3D){
     // Between two backs it is dark, because no lamp reaches down there, and the back has dried.
     float deep_=mix(1.,mix(.66,1.28,teeth_(q_)),near_*lay_),print_=hoof_(q_)*see_;
     diffuseColor.rgb*=mix(1.34,.66,wet_)*(1.+.10*side_*lay_*(1.-near_*.6))*deep_*(1.+34.*clamp(print_,-.021,.012));
-    roughnessFactor=mix(roughnessFactor,roughnessFactor*.70,wet_);
+    ${physical?'roughnessFactor=mix(roughnessFactor,roughnessFactor*.70,wet_);':''}
    }
-   #include <lights_physical_fragment>`)
+   ${light}`)
  }
  m.customProgramCacheKey=()=>key.call(m)+(on?'-raked':'');m.needsUpdate=true
  }
