@@ -43,7 +43,7 @@ export type Facts={
  up?:number,down?:number
  // At a fence where the display compares them: the same to the tenth, more or less than at the
  // last such fence, and that the other one is in front now.
- equal?:boolean,gained?:number,shed?:number,turned?:boolean
+ shown?:boolean,equal?:boolean,gained?:number,shed?:number,turned?:boolean
  // The last jump. `here` counts today's rails at this fence with this one.
  at?:string,num?:number,kind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',high?:number,parts?:number,first?:boolean,final?:boolean
  elem?:number,plane?:number,hind?:boolean,leg?:'near'|'off',strides?:number,walked?:number,out?:number,added?:number,hand?:'left'|'right',turn?:number,radius?:number,straight?:number

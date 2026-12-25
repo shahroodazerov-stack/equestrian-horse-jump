@@ -1,6 +1,8 @@
 // The clock, how the round stands, the finish, and what the board says then.
 import {caller,expert,plain} from '../../commentary'
 
+// Where the display shows the gap the caller has said it already, see split.ts.
+const told={stage:'jumpoff',shown:false} as const
 export const result=[
  // --- The clock ----------------------------------------------------------------
  ...caller('time',{
@@ -24,17 +26,17 @@ export const result=[
   a18:['This is quick, {ahead} seconds up.',{ahead:[10,40],tempo:'quick'},'clock'],
   a19:['{Late} riders have had time faults today.',{late:[2,40],pace:[-4,20]},'late!'],
   a20:['Nobody’s been over the time yet.',{late:0,gone:[10,40]},'late!'],
-  b1:['{Up} up on the leader here.',{stage:'jumpoff',up:[.1,20]},'split'],
-  b2:['Faster than the leader to here. {Up:gap}.',{stage:'jumpoff',up:[.1,20]},'split'],
-  b3:['{Down} down on the leader.',{stage:'jumpoff',down:[.1,20]},'split'],
-  b4:['Slower than the leader so far. {Down:gap}.',{stage:'jumpoff',down:[1,20]},'split'],
-  b5:['Very close. {Up} up.',{stage:'jumpoff',up:[.1,.4]},'split'],
-  b6:['Very close. {Down} down.',{stage:'jumpoff',down:[.1,.4]},'split'],
-  b7:['{Up} up, and clear.',{stage:'jumpoff',up:[.1,20],done:[5,20]},'split2'],
-  b8:['{Down:gap} behind the leader here.',{stage:'jumpoff',down:[1,20],done:[5,20]},'split2'],
-  b9:['Still up.',{stage:'jumpoff',up:[.2,20],done:[5,20]},'split2'],
-  b10:['Still down on the clock.',{stage:'jumpoff',down:[.2,20],done:[5,20]},'split2'],
-  b12:['{Leader} was slower here.',{stage:'jumpoff',up:[.1,20],done:[5,20]},'split2']
+  b1:['{Up} up on the leader here.',{...told,up:[.1,20]},'split'],
+  b2:['Faster than the leader to here. {Up:gap}.',{...told,up:[.1,20]},'split'],
+  b3:['{Down} down on the leader.',{...told,down:[.1,20]},'split'],
+  b4:['Slower than the leader so far. {Down:gap}.',{...told,down:[1,20]},'split'],
+  b5:['Very close. {Up} up.',{...told,up:[.1,.4]},'split'],
+  b6:['Very close. {Down} down.',{...told,down:[.1,.4]},'split'],
+  b7:['{Up} up, and clear.',{...told,up:[.1,20],done:[5,20]},'split2'],
+  b8:['{Down:gap} behind the leader here.',{...told,down:[1,20],done:[5,20]},'split2'],
+  b9:['Still up.',{...told,up:[.2,20],done:[5,20]},'split2'],
+  b10:['Still down on the clock.',{...told,down:[.2,20],done:[5,20]},'split2'],
+  b12:['{Leader} was slower here.',{...told,up:[.1,20],done:[5,20]},'split2']
  }),
  ...expert('time',{
   a1:['{Ahead} seconds in hand, so {she} can go a bit wider now.',{ahead:[4,40],stage:'first'},'clock'],
