@@ -17,7 +17,7 @@
 import * as T from 'three'
 import {equirect} from '../photo-sky'
 import {onVenue} from '../venue/parts'
-import {pairIn,shade} from './contact'
+import {most,pairIn,shade} from './contact'
 import {openAt} from './nooks'
 
 type Box={x:number,z:number,w:number,l:number}
@@ -51,7 +51,19 @@ const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.
 const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^onBeforeCompile/
 const fibres=(id:string)=>fuzz[plain.test(id)?'none':/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':'cloth']
 const pars=`
- uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;
+ uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;uniform vec4 rimA[${most}],rimB[${most}];
+ // How much of the light from behind a point of his outline reaches it: his own body, his horse and
+ // his arms may stand there. The ray goes on from the eye through the point, past the capsules.
+ float freeBehind(vec3 p,vec3 d){
+  float open=1.;
+  for(int i=0;i<${most};i++){
+   float r=rimA[i].w;if(r<=0.)break;
+   vec3 u=rimB[i].xyz-rimA[i].xyz,w=p-rimA[i].xyz;float b=dot(d,u),c=dot(u,u),q=dot(d,w),e=dot(u,w),k=max(1e-5,c-b*b);
+   float t=max(0.,(b*e-c*q)/k),s=clamp((e+b*t)/max(c,1e-5),0.,1.);t=max(0.,b*s-q);
+   float far=length(w+d*t-u*s);open*=mix(1.,smoothstep(.62,1.02,far/r),smoothstep(.02,.10,t));
+  }
+  return open;
+ }
  // How much of a soft round patch of the ground lies in his own shadow.
  float ownShadow(vec2 at,float wide){
   vec2 d=at-shadowAt.xy,q=abs(vec2(dot(d,shadowTurn),dot(d,vec2(-shadowTurn.y,shadowTurn.x))));
@@ -82,7 +94,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{bodyAt_:underAt})
+  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{bodyAt_:underAt,rimA:shade.bodyA,rimB:shade.bodyB})
   const mirror=T.ShaderChunk.envmap_physical_pars_fragment.replaceAll('envMapRotation * reflectVec','envMapRotation * roomRay(cameraPosition-vViewPosition*mat3(viewMatrix),reflectVec)')
   shader.fragmentShader=pars+shader.fragmentShader
    // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.
@@ -105,13 +117,25 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
       // What a boot or a hoof mirrors from the ground lies partly in his shadow.
       vec3 r_=reflect(-normalize(cameraPosition-p_),n_);if(r_.y<-.05){vec2 hit_=p_.xz+r_.xz*high_/-r_.y;radiance*=1.-.72*ownShadow(hit_,.25+high_*.5);}
       #ifdef USE_ENVMAP
-      // Wool, velvet and short hair end in fibres that stand off the outline, and light from
-      // behind goes through them. At the edge the mirror looks past him at what lies there, so
-      // against a bright evening sky the edge is light and before a dark stand there is none.
-      float edge_=1.-abs(dot(geometryNormal,geometryViewDir));edge_=pow(edge_,1.8);
-      // At noon the cloth has as much light from everywhere, and the edge only shows its nap.
-      edge_*=mix(.25,1.,smoothstep(.9,2.6,PI*dot(radiance,vec3(.33))/max(1e-4,dot(irradiance,vec3(.33)))));
-      reflectedLight.indirectDiffuse+=radiance*edge_*smoothstep(.45,.80,material.roughness)*fuzz_*(1.-.75*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+      // Loose wool, velvet and short hair end in fibres that stand off the outline, and light from
+      // behind goes through them. It has to be there: the sun behind him, or a sky much brighter
+      // than what the cloth itself gets, and nothing of him or his horse in between. A sleeve before
+      // his own jacket has none. What comes through has taken on the colour of the fibre, so black
+      // stays nearly black. The band is a few hairs wide, and it follows the shape of the body: a
+      // crease in the middle of the back is no outline.
+      float edge_=1.-max(abs(dot(geometryNormal,geometryViewDir)),abs(dot(normalize(vNormal),geometryViewDir)));edge_*=edge_*edge_;edge_*=edge_;
+      if(fuzz_*edge_>.004){
+       vec3 on_=inverseTransformDirection(-geometryViewDir,viewMatrix),back_=textureCubeUV(envMap,envMapRotation*roomRay(p_,on_),.30).rgb*envMapIntensity;
+       back_*=smoothstep(1.2,3.6,PI*dot(back_,vec3(.33))/max(1e-4,dot(irradiance,vec3(.33))));
+       #if NUM_DIR_LIGHTS > 0
+        float against_=max(0.,dot(-geometryViewDir,directionalLights[0].direction));against_*=against_;against_*=against_;
+        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+         if(against_>.01)against_*=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowIntensity,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]);
+        #endif
+        back_+=directionalLights[0].color*against_;
+       #endif
+       reflectedLight.indirectDiffuse+=back_*freeBehind(p_,on_)*edge_*fuzz_*smoothstep(.45,.80,material.roughness)*sqrt(diffuseColor.rgb)*(1.-.75*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+      }
       #endif
       ${/^living-skin/.test(id)?'radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y)*smoothstep(.30,.75,open2_);':''}
      #endif
