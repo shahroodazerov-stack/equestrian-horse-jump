@@ -32,15 +32,16 @@ const lot=(tick:number,salt:number)=>{let h=(Math.round(tick)*2654435761+salt*40
 // ---- Six pairs of hands ----------------------------------------------------------------------
 // No two hands are alike, and not those of one person either. Left first. roll: how far the fist tips in from the
 // upright, degrees. up, ahead, out: metres. in: how far the knuckles look to the middle, degrees. late: seconds after the
-// neck. much: how far it goes with the neck. fingers: thumb first, on top of the soft fist, above nought is tighter.
-type Own={roll:number,up:number,ahead:number,out:number,in:number,drop:number,late:number,much:number,fingers:readonly number[]}
+// neck. much: how far it goes with the neck.
+// bow: how far the forearm runs out from the hand to the elbow, radians: the elbow is close to the ribs, and never both alike. fingers: thumb first, on top of the soft fist, above nought is tighter.
+type Own={roll:number,up:number,ahead:number,out:number,in:number,drop:number,late:number,much:number,bow:number,fingers:readonly number[]}
 const pairs:readonly (readonly [Own,Own])[]=[
- [{roll:22,up:.014,ahead:-.014,out:.006,in:3,drop:2,late:.010,much:.92,fingers:[.10,.06,-.04,.02,-.22]},{roll:28,up:-.010,ahead:.018,out:-.006,in:9,drop:8,late:.038,much:1.08,fingers:[-.10,-.24,-.05,.10,.04]}],   // Elena: the left one is higher, the right one rounder and a little ahead
- [{roll:28.5,up:-.012,ahead:.020,out:.010,in:10,drop:7,late:.036,much:1.12,fingers:[.05,-.20,.05,.18,.10]},{roll:23,up:.010,ahead:-.010,out:.002,in:3,drop:2,late:.008,much:.96,fingers:[.18,.10,.12,.10,-.15]}],      // Marcus: the other way round, and more of it
- [{roll:21.5,up:.010,ahead:.010,out:-.006,in:2,drop:1,late:.022,much:.84,fingers:[.20,.20,.18,.22,.12]},{roll:25.5,up:-.004,ahead:-.008,out:.004,in:6,drop:6,late:.006,much:.90,fingers:[.05,.12,.02,.20,.20]}],         // Marta holds both firmly
- [{roll:24.5,up:-.006,ahead:.016,out:.012,in:6,drop:4,late:.040,much:1,fingers:[-.12,-.30,-.18,0,-.25]},{roll:21,up:.014,ahead:-.006,out:.006,in:3,drop:8,late:.012,much:.92,fingers:[0,-.10,-.10,.05,-.35]}],          // Halvard: two fingers do it
- [{roll:29,up:-.008,ahead:-.010,out:.014,in:10,drop:9,late:.014,much:1.14,fingers:[.15,.05,.05,.12,-.30]},{roll:23.5,up:.012,ahead:.018,out:.004,in:4,drop:3,late:.042,much:1.04,fingers:[-.05,-.18,.08,.15,.05]}],
- [{roll:23,up:.006,ahead:.010,out:0,in:4,drop:3,late:.026,much:.96,fingers:[.05,0,0,.08,-.10]},{roll:26,up:-.004,ahead:-.006,out:.004,in:7,drop:6,late:.010,much:1,fingers:[0,-.08,.04,.06,-.02]}]
+ [{roll:22,up:.014,ahead:-.014,out:.006,in:3,drop:2,late:.010,much:.92,bow:.12,fingers:[.10,.06,-.04,.02,-.22]},{roll:28,up:-.010,ahead:.018,out:-.006,in:9,drop:8,late:.038,much:1.08,bow:.24,fingers:[-.10,-.24,-.05,.10,.04]}],   // Elena: the left one is higher, the right one rounder and a little ahead
+ [{roll:28.5,up:-.012,ahead:.020,out:.010,in:10,drop:7,late:.036,much:1.12,bow:.26,fingers:[.05,-.20,.05,.18,.10]},{roll:23,up:.010,ahead:-.010,out:.002,in:3,drop:2,late:.008,much:.96,bow:.15,fingers:[.18,.10,.12,.10,-.15]}],      // Marcus: the other way round, and more of it
+ [{roll:21.5,up:.010,ahead:.010,out:-.006,in:2,drop:1,late:.022,much:.84,bow:.12,fingers:[.20,.20,.18,.22,.12]},{roll:25.5,up:-.004,ahead:-.008,out:.004,in:6,drop:6,late:.006,much:.90,bow:.17,fingers:[.05,.12,.02,.20,.20]}],         // Marta holds both firmly
+ [{roll:24.5,up:-.006,ahead:.016,out:.012,in:6,drop:4,late:.040,much:1,bow:.25,fingers:[-.12,-.30,-.18,0,-.25]},{roll:21,up:.014,ahead:-.006,out:.006,in:3,drop:8,late:.012,much:.92,bow:.14,fingers:[0,-.10,-.10,.05,-.35]}],          // Halvard: two fingers do it
+ [{roll:29,up:-.008,ahead:-.010,out:.014,in:10,drop:9,late:.014,much:1.14,bow:.28,fingers:[.15,.05,.05,.12,-.30]},{roll:23.5,up:.012,ahead:.018,out:.004,in:4,drop:3,late:.042,much:1.04,bow:.19,fingers:[-.05,-.18,.08,.15,.05]}],
+ [{roll:23,up:.006,ahead:.010,out:0,in:4,drop:3,late:.026,much:.96,bow:.17,fingers:[.05,0,0,.08,-.10]},{roll:26,up:-.004,ahead:-.006,out:.004,in:7,drop:6,late:.010,much:1,bow:.10,fingers:[0,-.08,.04,.06,-.02]}]
 ]
 // ---- Places --------------------------------------------------------------------------------
 // The crest at rest, metres ahead of the middle of the horse and its height there.
@@ -176,7 +177,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const body=n.set(x+q.face.x-.21,CREST(x)+up+q.face.y-2.445,at.z).sub(at).multiply(V(1,1,0)),far_=body.length(),own_=body.multiplyScalar(far_>1e-6?.17*Math.tanh(far_/.17)/far_*(1-crest)*(1-.8*mane):0).clone()
   at.addScaledVector(own_,.52);const settled=own_.multiplyScalar(.48*.6)
   // The elbow hangs below the picture, so the forearm rises out of its lower edge: how steep, in radians.
-  const inward=side*(.40+.05*inside-.02*outside*ground-.05*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
+  const inward=side*(h.bow+.05*inside-.02*outside*ground-.05*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
   // Lens, wrist and elbow are a triangle, and never more than nearly a right angle at the elbow: there it would tip over.
   const edge=row(1.10),rises=(w:Vector3)=>{const d=hypot(w.x-lens.x,w.y-lens.y),k=d*sin(max(0,edge-below(w)))/q.fore,m=Math.asin(.94*Math.tanh((k/.94)**3)**(1/3))-edge-.12;return .12+.5*(m+sqrt(m*m+.004))}
   // ---- How it is turned -------------------------------------------------------------------
