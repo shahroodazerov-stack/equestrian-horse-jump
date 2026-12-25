@@ -150,7 +150,9 @@ const pars=`
   vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_*(1.-bulge_)+.0060*bulge_)*(1.-.8*scalp_)*max(smoothstep(.15,.50,dot(Ng_,L)),bulge_);
   vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));
   // The fold over a lid is thin skin that lets light through. In a low sun it drew a dark bow from the nose to the temple.
-  own=mix(own,vec3(1.),.75*bulge_*smoothstep(.0,.25,dot(Ng_,L)));
+  // Further out the same cheek, pushed up, laid a stain with a hard edge on the skin between mouth and strap.
+  float stain_=smoothstep(.2,.7,body.z>0.?faceNow[2].x:faceNow[1].w)*smoothstep(.022,.034,abs(body.z))*smoothstep(-.050,-.034,body.x)*smoothstep(.026,.014,body.y-fold.w)*smoothstep(-.030,-.016,body.y-fold.w);
+  own=mix(own,vec3(1.),max(.75*bulge_,.85*stain_)*smoothstep(.0,.25,dot(Ng_,L)));
   float fold_=lidded();own=mix(own,vec3(1.),.60*fold_*smoothstep(.25,.75,own.g));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
@@ -303,12 +305,12 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap. And behind the teeth it is dark red, never black.
-    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;
+    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08+.10*ajar_,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;
      // No two teeth have one shade: the one beside the middle is a little darker, the dog tooth yellower. They hang in the shade of the lip,
      // and towards the corners in that of the cheek. As bright all along as a collar they were a white bar.
      float side_=abs(body.z),lip_=mix(.62,1.,smoothstep(fold.w+.0040,fold.w-.0050,body.y))*mix(1.,.80,smoothstep(fold.w-.012,fold.w-.018,body.y))*mix(1.,.52,smoothstep(.011,.027,side_));
      vec3 enamel_=mix(mix(vec3(.475,.440,.378),vec3(.430,.392,.325),smoothstep(.0083,.0093,side_)),vec3(.405,.352,.268),smoothstep(.0147,.0159,side_))*lip_;
-     albedo_=mix(mix(vec3(.61,.285,.270),vec3(.45,.200,.185),deep)*mix(.46,1.,smoothstep(-.036,.004,body.x)),enamel_,white_);
+     albedo_=mix(mix(vec3(.61,.285,.270),vec3(.45,.200,.185),deep)*mix(.62,1.,smoothstep(-.036,.004,body.x)),enamel_,white_);
      // In an open mouth it is red all round. The teeth at the back have their light from there, and the lamps outside hardly reach them.
      float back_=ajar_*smoothstep(.016,.038,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.50,.35,.30),back_);wet_back_=back_;
      // The tongue lies behind them and shines a little. In there red light meets red skin again and again: it is redder than a lip,
@@ -406,6 +408,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-129'
+ m.customProgramCacheKey=()=>'living-skin-130'
  return m
 }
