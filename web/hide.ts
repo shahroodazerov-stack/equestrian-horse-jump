@@ -135,7 +135,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    shader.fragmentShader=`
     varying vec3 restAt,restLay;varying vec2 deepAt;varying float rainOn,tense_;varying vec2 rainNow;
     uniform sampler2D pigmentMap,formMap,workMap,strands;uniform vec2 water,shadeOf;uniform vec3 hideMotion,coatTone,paleTone,darkTone,bed;uniform vec3 sweatNow;uniform vec4 reachOf,socks,soil,blaze,mixOf,tailTone;uniform vec2 dapples,groomed;uniform vec4 careNow;uniform vec3 foretop;
-    float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO,hideShorn,hideBrush,hideForm,hideThin,hideVelvet,hidePatch,hideFoam,hideClump,hideTuft,hideInk,hideRing,hideDock,hideGlint,hideRain,hideRun,hideLock;vec3 hideDye;vec2 hideRise;${patchwork}
+    float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO,hideShorn,hideBrush,hideForm,hideThin,hideVelvet,hidePatch,hideFoam,hideClump,hideTuft,hideInk,hideRing,hideDock,hideGlint,hideRain,hideRun,hideLock;vec3 hideDye;vec2 hideRise;vec3 hideCalm;${patchwork}
     float h1(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
     float cloud3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
      return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
@@ -279,7 +279,11 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     vec3 form=textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb*2.-1.;form.b*=1.+.12*work_;form.xy=mix(form.xy,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rg*2.-1.,work_);
     // What is broad in the light of the photograph was its sky, laid into the coat it was a stain on no form. The edges stay, and a little firmer.
     vec3 broad_=textureLod(formMap,formAt,5.).rgb*2.-1.;vec2 edge_=form.xy-broad_.xy;float body2_=1.-smoothstep(1.02,1.16,R.x)*step(1.4,R.y);
-    form.b-=.7*broad_.b*body2_;form.xy+=.4*mix(1.2,.75,fract(cloudOwn.z*5.3))*edge_*body2_;hideForm=form.b;
+    form.b-=.40*broad_.b*body2_;form.xy+=.4*mix(1.2,.75,fract(cloudOwn.z*5.3))*edge_*body2_;hideForm=form.b;
+    // The same slopes a finger wide: muscles and their borders without hair, vessel or fold. The shine lies on these (lean2_).
+    vec3 calm2_=textureLod(formMap,formAt,3.4).rgb*2.-1.;calm2_.b-=.40*broad_.b*body2_;hideCalm=calm2_*vec3(.75,.75,1.);
+    // One photograph is a clean light only at this size. What is finer in it is half dirt.
+    hideForm=mix(hideForm,calm2_.b,.42*body2_);
     // Skin and sinew lie tight over knee and hock, and on black hair a bone needs more of a slope to be seen. Pale hair scatters
     // the light and does it everywhere.
     float light_=dot(coatTone,vec3(.3,.6,.1));
@@ -289,7 +293,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // gone in its smaller sizes is a vein or the edge of a sinew, the rest is muscle.
     // They rise as he gets hot (horse/sweat.ts), long before he drips: below the crest of the cheek, on neck and
     // shoulder and in a net over the belly, and on a horse that comes out of the ring they stand like cords.
-    {float full_=max(.30*smoothstep(.05,.60,hideMotion.y),smoothstep(.05,.85,sweatNow.z));if(full_>0.){vec2 vein_=clamp(form.xy-(texture2D(formMap,formAt,3.4).rg*2.-1.),-.44,.44);hideRise+=vein_*full_*1.72*(1.-.35*light_)*smoothstep(.006,.0025,px);}}
+    {float full_=max(.30*smoothstep(.05,.60,hideMotion.y),smoothstep(.05,.85,sweatNow.z));if(full_>0.){vec2 vein_=clamp(form.xy-calm2_.xy,-.44,.44);hideRise+=vein_*full_*1.72*(1.-.35*light_)*smoothstep(.006,.0025,px);}}
     // The skin in front of the blade slides in folds when the leg goes back. On a horse that
     // goes forward they are drawn smooth: left as deep as they were built they stood there as
     // pale stripes in the sun.
@@ -297,7 +301,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // Where the hair is pale it is also short and thin.
     hideThin=pale*(1.-dark);hideTuft=.10*tuft_+.10*hideFine;
     // The shine gathers on the ridges. Between them the colour is clear.
-    hidePatch=mix(.74,1.10,smoothstep(-.60,.60,hideForm));
+    hidePatch=mix(.74,1.10,smoothstep(-.60,.60,hideCalm.z));
     vec3 dye=mix(coatTone,paleTone,pale*(.86+.5*tone));
     // The back is darker than the barrel, hair by hair.
     dye*=mix(vec3(1.),vec3(.47,.41,.38),clamp(sooty*(1.+.7*tone+.30*hideFine),0.,1.));
@@ -306,7 +310,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye*=mix(vec3(1.),mix(vec3(.88,.85,.83),vec3(1.04,1.05,1.06),smoothstep(-.70,.66,hideForm)),mix(1.,.46,smoothstep(.05,.36,dot(dye,vec3(.3,.6,.1)))));
     // What the lens saw of light and dark on the skin of living horses, beside what our own lights make of its slopes: the hall is lit from all sides
     // and would show half of it. On the coat it is laid as a deeper and a clearer brown, and the grain of the hair, dapples and creases with it.
-    {float body_=1.-.3*smoothstep(1.02,1.16,R.x)*step(1.4,R.y);body_*=mix(1.,.58,smoothstep(.028,.065,light_))*mix(1.,.24,smoothstep(.10,.34,light_));dye*=exp(body_*vec3(1.,1.08,1.12)*(mix(hideForm<0.?.91:.28,.90,dark)*hideForm+(1.+.9*smoothstep(1.10,1.19,R.x)*step(1.4,R.y))*tuft_*(1.-.35*dark)));} // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
+    {float body_=1.-.3*smoothstep(1.02,1.16,R.x)*step(1.4,R.y);body_*=mix(1.,.58,smoothstep(.028,.065,light_))*mix(1.,.24,smoothstep(.10,.34,light_));dye*=exp(body_*vec3(1.,1.08,1.12)*(mix(hideForm<0.?.95:.46,.90,dark)*hideForm+(1.+.9*smoothstep(1.10,1.19,R.x)*step(1.4,R.y))*tuft_*(1.-.35*dark)));} // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
     dye*=mix(vec3(1.),vec3(.74,.67,.63),foldIn*(1.-.5*smoothstep(.10,.36,light_)));
     // The face is no sheet of one brown. Down the front of it, over forehead and nasal bone, the hair is darker,
     // over the cheek and round the eye it is thin, and it deepens towards the muzzle and in every hollow of the bone.
@@ -883,10 +887,12 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // The roof is brightest over him and falls off to the stands: the band has a crest and two soft slopes.
      float square_=dot(normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_),furLie);clear_*=mix(.34,.13,black_)+mix(.78,1.25,black_)*exp2(-mix(9.,17.,black_)*square_*square_); // on black the light is one clear band and beside it he is black
      // It lies on the hill of a muscle and breaks off at its edge.
-     clear_*=mix(mix(.75,1.06,smoothstep(-.55,.65,hideForm)),1.,.62*straw_)*(1.+.55*smoothstep(.09,.22,light_)*(1.-greyish)); // on straw the band is broad and pale, and without more of it he was cast in one piece under the lamps
+     clear_*=mix(mix(.34,1.60,smoothstep(-.45,.45,hideCalm.z)),1.,.62*straw_)*(1.+.55*smoothstep(.09,.22,light_)*(1.-greyish)); // on straw the band is broad and pale, and without more of it he was cast in one piece under the lamps
      // Where the skin leans to the light more than the body under it does: the turning side of a muscle, a vessel, the edge of a bone. The far side of each has none.
-     vec3 over2_=normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_);float lean2_=dot(normal,over2_)-dot(normalize(vNormal),over2_);
-     clear_*=.66*exp2(clamp(8.*lean2_,-3.,.95)*(1.-face_));
+     vec3 over2_=normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_);vec3 body3_=normalize(vNormal);
+     // Read off every hair and vessel it was ragged like dirt. It follows the slopes of the muscles, and of the fine ones only a hint.
+     float lean2_=dot(normalize(body3_+tbn[0]*hideCalm.x+tbn[1]*hideCalm.y),over2_)-dot(body3_,over2_),fine2_=dot(normal,over2_)-dot(body3_,over2_)-lean2_;
+     clear_*=.72*exp2(clamp(4.5*lean2_+.8*fine2_,-3.,.95)*(1.-face_));
      float shine2_=clear_*(.080+.26*skim_*skim_)*furry*mix(.45,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp))
       *(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+.10*hideSweat+hideRain*(.55+.75*clump_.x+1.5*hideRun))*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.55,1.,smoothstep(.55,1.05,restAt.y))*(1.+.35*bloom_)*(1.-.40*face_);
      {float turn_=16.*dot(furLie,to_);shine2_*=max(.12,1.+mix(.5,.95,close_h)*(1.-.45*black_)*(hideGlint*cos(turn_)+.8*hideFine*sin(turn_))+.3*(1.-.6*black_)*hideLock+.25*tuft_*(1.-black_));shine2_*=(1.+.28*fit_)*(1.-.62*felt_);}
@@ -910,7 +916,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-57'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-58'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -921,7 +927,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-57-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-58-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

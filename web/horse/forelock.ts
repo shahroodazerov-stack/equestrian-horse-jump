@@ -19,8 +19,9 @@ export function forelock(i:number,count:number,n:number,lock:readonly [number,nu
  let wisp=0,sum=wisps[0].much;const at=(i+.5)/count;while(at>sum&&wisp<wisps.length-1)sum+=wisps[++wisp].much
  // A long one is thick as well and covers the brow from ear to ear, a short one is a thin tuft.
  const w=wisps[wisp],lone=wisp>6,way=lock[0]<0?-1:1,much=.7+.6*Math.abs(lock[0]),parted=Math.abs(lock[0])<.2&&!lone,turn=w.side*way*(parted&&wisp===1?-1:1),thick=Math.min(1.4,Math.max(.7,lock[1]))
+ // One lock in four grows on the other side of the poll and comes across the rest: all of them side by side were a curtain on a rail.
  // Depth of the lock in the fall: 0 flat on the skin, 1 on top. What grows farthest back lies uppermost.
- const deep=lone?.7+.3*r():(i*.618+.13)%1,own=r()+r()-1,root=.019*clip(.55*turn*(.3+w.out*12)+.75*own,-1,1)
+ const deep=lone?.7+.3*r():(i*.618+.13)%1,own=r()+r()-1,over=!lone&&wisp<6&&(i*.5698403)%1<.24,root=.019*clip((over?-1:.55)*turn*(.3+w.out*12)+(over?.35:.75)*own,-1,1)
  const reach=(short+(long-short)*(.35+.65*r()**.7))*w.long*lock[1]**(lock[1]>1?1.25:.6)*(r()<.22?.66+.2*r():1)*(lone?1.06:1)
  // The parting: hair to the heavy side starts a little on the other one and is combed over.
  // Where it parts in the middle, half of it goes to either side and the skin shows between.

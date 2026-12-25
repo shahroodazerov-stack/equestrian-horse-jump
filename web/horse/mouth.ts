@@ -183,13 +183,14 @@ export function mouth(horse:T.SkinnedMesh,built=false){
  inside??=build(cut.line,{jaw,skull})
  const m=new T.SkinnedMesh(inside,new T.MeshStandardMaterial({vertexColors:true,roughness:.42,side:T.DoubleSide,envMapIntensity:.22}))
  // Wet, but between two lips there is no sky to be mirrored.
- // At the corner the coat runs on into the fold, so between two shut lips there is hair and no black crack.
+ // At the corner the coat runs on into the fold, so between two shut lips there is hair and no black crack. It lies in the shade
+ // of a dark muzzle: with the full light of the coat a buckskin had an ochre line between his lips.
  const film=filmOf(horse.material as T.Material),coat={value:film?.hair??new T.Color(...[.06,.04,.03])}
  ;(m.material as T.Material).onBeforeCompile=shader=>{
-  shader.uniforms.coatNow=coat;shader.vertexShader='attribute float fur;uniform vec3 coatNow;\n'+shader.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vColor.rgb=mix(vColor.rgb,coatNow*.80,fur);')
+  shader.uniforms.coatNow=coat;shader.vertexShader='attribute float fur;uniform vec3 coatNow;\n'+shader.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vColor.rgb=mix(vColor.rgb,coatNow*min(.80,.05/max(.01,dot(coatNow,vec3(.3,.6,.1)))),fur);')
   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=.03;material.specularColor*=.16;')
  }
- ;(m.material as T.Material).customProgramCacheKey=()=>'mouth-6'
+ ;(m.material as T.Material).customProgramCacheKey=()=>'mouth-7'
  // The lower lip hangs in a horse that rests (face-skin.ts), and its inner side goes with it.
  if(film)withFace(m.material as T.Material,film,jaw,built,'hangs')
  m.name='Mouth';m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false;m.receiveShadow=true
