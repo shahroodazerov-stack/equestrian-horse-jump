@@ -50,7 +50,7 @@ export const styles:readonly Readonly<Style>[]=[
  plain,   // Thalia, the warmblood of the textbook: correct, even, quiet
  // Orion, a thoroughbred: long and low, daisy-cutting, throws his forelegs out, flat in the back, jumps off power
  of({knee:-.35,hock:-.20,reach:.09,step:.06,neck:-.165,rein:-.150,poll:.09,nod:1.5,tail:.06,ears:.2,look:.15,
-  back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.05,rock:.70,croup:.9,round:.80,tight:.1,fling:1.25,
+  back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.05,rock:.70,croup:.8,round:.80,tight:.1,fling:1.25,
   fret:.5,rush:1,pins:.2,lash:0,mild:0,glad:.75}),   // a wrong word and he is off, short and tight
  // Sienna, a pony: upright, quick, knees to the chin, tail up, sees everything
  of({knee:.90,hock:.25,reach:-.02,step:-.03,neck:.235,rein:.060,poll:-.06,nod:.55,tail:.26,ears:.9,look:.7,
@@ -72,8 +72,8 @@ export const styles:readonly Readonly<Style>[]=[
 
 // What the stride itself keeps of that, from riding 26 on. Real horses differ by a third in how far they rock, swing and bounce, and not by
 // two times: Selene tipped up by 14 degrees in every stride and her hips by 23, real are 7 to 9 and 15 to 16, and Orion and Mistral had a
-// croup that stood still. Knee, neck, tail and quarters tell them apart, and nobody measured is quieter or busier than this.
-const kept={nod:.3,back:.45,bounce:.8,roll:.3} as const,all=new WeakMap<Readonly<Style>,Readonly<Style>>()
+// croup that stood still. Knee, neck, tail and quarters tell them apart, and no real horse that was measured is quieter or busier than this.
+const kept={back:.8,bounce:.8,roll:.3} as const,all=new WeakMap<Readonly<Style>,Readonly<Style>>()
 export function strideOf(s:Readonly<Style>):Readonly<Style>{
  let own=all.get(s);if(!own){const q={...s};for(const k of Object.keys(kept) as (keyof typeof kept)[])q[k]=1+(s[k]-1)*kept[k];all.set(s,own=q)}
  return own

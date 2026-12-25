@@ -60,16 +60,14 @@ export type Trunk={pitch:number,height:number,neck:number,face:number,beat:numbe
 // From 25 on the hand, the leg and the weight add their share to the canter (aids.ts), so the wave itself is smaller there.
 export function trunkWave(phase:number,gaits:Gaits,loaded:number,astride:number,revision=25):Trunk{
  const walk=loaded*gaits.walk,trot=loaded*gaits.trot,canter=astride*gaits.canter,{gallop}=gaits
- // From 26 on the neck is .07 of a stride earlier. It had stood under its ceiling for half of every stride (stands in pair.ts), and once it was free
- // to move, neck and trunk went up together and it tilted by 14 degrees against the ground.
- const early=revision<26?0:.45,two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,ridden=revision>=25,far=revision<26?0:canter*gallop*cos(phase+.35),rock=ridden?.060+.050*gallop:.070+.045*gallop,nod=ridden?.062-.020*gallop:.070-.025*gallop
+ const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,ridden=revision>=25,far=revision<26?0:canter*gallop*cos(phase+.35),rock=ridden?(revision<26?.060:.055)+.050*gallop:.070+.045*gallop,nod=ridden?(revision<26?.062:.060)-.020*gallop:.070-.025*gallop
  // far: at a gallop neck and head swing together, lowest over the forelegs, and the face opens as the neck goes down.
  // The poll of Muybridge's racehorse goes up and down by 18 cm, his nose by 28.
  // .044 sin and .024 sin are the rocking and the rise of the riding core.
  return {
   pitch:walk*.062*cos(two-FORE)+trot*.015*cos(two-2.76)+canter*(rock*cos(phase-tip)-.044*Math.sin(phase-1.2)),
   height:-walk*.024*Math.sin(two),
-  neck:-walk*(revision<26?.182:.172)*cos(two-FORE)+trot*(revision<26?.050:.040)*cos(two-.45)+canter*nod*cos(phase-air+early)-.090*far,
+  neck:-walk*(revision<26?.182:.172)*cos(two-FORE)+trot*(revision<26?.050:.040)*cos(two-.45)+canter*nod*cos(phase-air)-.090*far,
   // The poll opens a little after the neck has gone down.
   face:walk*(revision<26?.060:.045)*cos(two-FORE-1.05)+trot*.004*cos(two-.75)-canter*.082*(1-.35*gallop)*cos(phase-.70)+.120*far,
   beat:cos(phase-air)

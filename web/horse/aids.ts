@@ -117,12 +117,13 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  const high=rises/Math.sqrt(Math.sqrt(1+rises**4))
  // Three of these signs hold the croup still while the back goes up and down, and every horse has a little of one of them: at a good canter
  // in Paris it had 7 to 13 cm left and at the trot 3.5, where real ones have 16 to 24 and 8 to 10. From 26 on they take a third of that.
- const still_=version<26||taught(s,version)?1:.35
+ // Only who is collected as far as it goes keeps the level croup: good riders of today have .7 between two fences and .85 in one stride out of ten.
+ const still_=version<26||taught(s,version)?1:.35,level=Math.max(still_,smooth((f-.70)/.10))
  // Collected. He goes up more and on less: with every stride withers and rider are carried up in front of a croup that
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
  const flexed=(1-smooth((-s[4]*s[32]/9.81-.02)/.12))*(1-strong(against)),up_=leaps*bound(phase)
- add(m,round,{neck:.315-.11*strong(against)-.045*up_,head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105,sink:.084+.045*high*still_,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
+ add(m,round,{neck:.315-.11*strong(against)-.045*up_,head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105,sink:.084+.045*high*level,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
  ears(m,-.18*round)
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, the hind feet are left behind and drag out from under the tail, which is a dead rope between the quarters.
