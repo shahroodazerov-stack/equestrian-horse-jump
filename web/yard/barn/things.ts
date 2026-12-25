@@ -164,6 +164,22 @@ function mint(){
  `,'','normal=bend(normal,-vViewPosition,on_.xz,vec2(a_-.5,b_-.5)*.25);'),'mint')
 }
 const tone=(a:readonly number[])=>new T.Color().setRGB(a[0],a[1],a[2])
+// Leather that is wiped with oil after work. The open door stands beside him, and a strap that is turned to
+// it was as white as paint from end to end. Oil lies in the leather and not on it: what is wide of the
+// light goes in and comes back brown, and only the ridge of the strap keeps a narrow, soft line of it.
+function oiled(m:T.MeshPhysicalMaterial){
+ const before=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
+ m.onBeforeCompile=(s,r)=>{before(s,r);s.fragmentShader=s.fragmentShader.replace('vec3 totalDiffuse =',`{
+   vec3 own_=diffuseColor.rgb/max(.004,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),lum_=vec3(.3,.6,.1);
+   float a_=dot(reflectedLight.directSpecular,lum_)/.30,b_=dot(reflectedLight.indirectSpecular,lum_)/.075;
+   reflectedLight.directSpecular*=mix(vec3(1.),own_,.55)*a_*a_/(1.+a_*a_)*.42/max(a_,.05);
+   reflectedLight.indirectSpecular*=mix(vec3(1.),own_,.35)/(1.+b_);
+   // Oil makes leather deep. Beside a black horse the lens is open, and there it was as orange as a new football.
+   vec3 deep_=mix(vec3(1.),vec3(.88,1.,1.22),.8)*(.58+.10*smoothstep(.02,.20,dot(diffuseColor.rgb,lum_)));reflectedLight.directDiffuse*=deep_;reflectedLight.indirectDiffuse*=deep_;
+  }
+  vec3 totalDiffuse =`)}
+ m.customProgramCacheKey=()=>key()+'-oiled';return m
+}
 function stuff(kind:Stuff,leather:string):T.Material{
  const h=hides[leather]??hides.london
  switch(kind){
@@ -179,7 +195,7 @@ function stuff(kind:Stuff,leather:string):T.Material{
   case 'pellet':return kept('pellet',()=>grain('pellet'))
   case 'carrot':case 'apple':return kept(kind,()=>garden(kind))
   case 'mint':return kept('mint',mint)
-  default:return kept('leather-'+leather,()=>sewn(tone(h.tone),tone(h.seam),.44,11))
+  default:return kept('leather-'+leather,()=>oiled(sewn(tone(h.tone),tone(h.seam),.44,11)))
  }
 }
 export function thing(name:Thing,leather='london'){
@@ -219,6 +235,8 @@ export function indoors(root:T.Object3D,plane=doorway,beside=doorside){
    done.add(m);m.userData.indoors=true;const inner=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
    m.onBeforeCompile=(s,r)=>{
     inner(s,r);s.uniforms.indoors_=plane;s.uniforms.beside_=beside
+    // A copy that calls the stuff it was made from has it from there, and twice the same word is no shader at all.
+    if(s.vertexShader.includes('varying float inside_;'))return
     s.vertexShader='varying float inside_;uniform vec4 indoors_,beside_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec3 in_=(modelMatrix*vec4(transformed,1.)).xyz;inside_=min(dot(in_,indoors_.xyz)-indoors_.w,(2.35-abs(dot(in_,beside_.xyz)-beside_.w))*4.);')
     s.fragmentShader='varying float inside_;\n'+s.fragmentShader.replace('vec3 totalDiffuse =',`{float dim_=mix(1.,.085,smoothstep(-.05,1.25,inside_)),lamp_=mix(1.,.12,smoothstep(.35,1.8,inside_));reflectedLight.indirectDiffuse*=dim_;reflectedLight.indirectSpecular*=dim_*dim_;reflectedLight.directDiffuse*=lamp_;reflectedLight.directSpecular*=lamp_;}
      vec3 totalDiffuse =`)

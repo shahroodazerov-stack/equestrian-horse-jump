@@ -1,4 +1,4 @@
-// The head seen from ahead: widest over the eyes, narrow under the facial crest, a little
+// The head seen from ahead: widest over the eyes, from there straight down to a narrow bridge, a little
 // wider again at the nostrils. tools/assets/horse/head.py has drawn the skin in by this share
 // across the horse. It depends only on how far ahead and how high a place lies, so the coat can take
 // it back and go on painting eye, nostril and blaze where they were, and what lies on the head,
@@ -9,13 +9,13 @@ const S=(a:number,b:number,v:number)=>{let t=(v-a)/(b-a);t=t<0?0:t>1?1:t;return 
 export function narrow(x:number,y:number){
  const on=S(1,1.18,x+.35*(y-1.75));if(!on)return 1
  const t=(x-1.16)*.64-(y-1.93)*.768,k=(x-1.16)*.768+(y-1.93)*.64
- return 1-on*(.135*S(.15,.31,t)*(1-.55*S(.385,.475,t))+.075*S(-.03,.09,t)*(1-S(.20,.32,t))*S(.05,.13,-k))
+ return 1-on*(.115*S(.26,.40,t)*(1-.62*S(.41,.48,t))-.055*S(.16,.25,t)*(1-S(.255,.36,t))+.075*S(-.03,.09,t)*(1-S(.20,.32,t))*S(.05,.13,-k))
 }
 export const narrowed=<P extends readonly number[]>(p:P)=>[p[0],p[1],p[2]*narrow(p[0],p[1])] as unknown as P
 // The same for a shader.
 export const narrowPars=`
  float narrow_(vec2 p){float on=smoothstep(1.,1.18,p.x+.35*(p.y-1.75)),t=(p.x-1.16)*.64-(p.y-1.93)*.768,k=(p.x-1.16)*.768+(p.y-1.93)*.64;
-  return 1.-on*(.135*smoothstep(.15,.31,t)*(1.-.55*smoothstep(.385,.475,t))+.075*smoothstep(-.03,.09,t)*(1.-smoothstep(.20,.32,t))*smoothstep(.05,.13,-k));}
+  return 1.-on*(.115*smoothstep(.26,.40,t)*(1.-.62*smoothstep(.41,.48,t))-.055*smoothstep(.16,.25,t)*(1.-smoothstep(.255,.36,t))+.075*smoothstep(-.03,.09,t)*(1.-smoothstep(.20,.32,t))*smoothstep(.05,.13,-k));}
 `
 // One copy of each geometry that reaches the narrow part, for all horses that wear it.
 const drawn=new WeakMap<T.BufferGeometry,T.BufferGeometry>()

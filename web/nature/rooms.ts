@@ -4,13 +4,15 @@
 // them alone (cut banks, roots, bamboo, walls, hedges) are in rooms-build.ts. A new room is a new line in the table.
 import {clip,rand} from '../mesh'
 import {noise,smooth,type Relief} from '../wild-relief'
-import {suggested,type Course,type P as Flat} from '../../content/courses'
-import {riverOf} from '../../content/country'
+import {groundAt,suggested,type Course,type P as Flat} from '../../content/courses'
+import {riverOf,tide} from '../../content/country'
 import {wayOf,type Way} from './progress'
 import {skirts} from './skirts'
 import type {Plant,Species} from '../groves'
 import type {Dead} from './deadwood'
 import type {Keep} from './moments/cue'
+import {passages} from './beside'
+import {ringKeep} from './gneiss'
 
 // A kind of tree, how tall it grows, how often it comes, and how wide its crown is against the usual one.
 export type Stem=readonly [name:string,h:number,share:number,wide?:number]
@@ -37,21 +39,38 @@ export type Room={
  way?:number                        // half the width of the trodden way, metres
  beams?:number                      // shafts of light for a hundred metres
  lone?:readonly (readonly [m:number,off:number,name:string,h:number,wide:number])[]   // single trees that were chosen
+ rank?:readonly [name:string,h:number,step:number,off:number,wide:number]              // set by hand, one like the other, on both sides
+ // What runs along beside the way: split rails, a sand fence, a dry stone wall, a rough hedge, rushes. 0 is both hands.
+ line?:readonly (readonly [what:'split'|'sand'|'dry'|'hedge'|'rushes'|'posts'|'live'|'iron'|'bamboo',side:-1|0|1,off:number,from?:number,to?:number])[]
+ // One thing at a place (rooms-things.ts): which, at what metre, how far to the side, turned by how much, how large.
+ things?:readonly (readonly [what:string,m:number,off:number,turn?:number,size?:number])[]
+ gates?:readonly number[]           // torii that stand across the way
+ // Running water beside the way: its middle, half its width, how far below the way. With `steps` it is a mountain stream
+ // (streams.ts) that falls over a step every so many metres, and `fall` is how much deeper it lies at its end.
+ creek?:{side:-1|1,off:number,wide:number,drop:number,stones:number,steps?:number,fall?:number}
+ // Still water beside the way (pond.ts): its level is measured from the way at metre `at`; the shore in points of metre, near edge, far edge.
+ pond?:{side:-1|1,at:number,drop:number,deep:number,shore:readonly (readonly [m:number,near:number,far:number])[]}
+ place?:string                      // a place that sites.ts builds
+ wild?:number                       // no tree of the woods stands nearer than this many metres: the place is built by a file of its own
 }
 export const rooms:Record<string,readonly Room[]>={
  // Rio. Out of the glare into the hall of the fig trees, a red lane that the rain has cut, a tunnel of bamboo.
  jungle:[
   {kind:'wood',name:'Hall of the fig trees',from:463,to:583,deep:34,near:5.8,roof:[['giant2',29,.38,1.05],['giant3',24,.62,1.1]],front:[['palm3',14,.35],['giant5',15,.2],['giant7',14,.1]],mid:[['giant4',15.5,.46,1.25],['giant4!',14,.16,1.2],['giant5',14,.12],['palm3',13,.26]],young:[['giant6',7.6,.34],['palm3',7.5,.44],['giant5',7,.22]],brush:[['treefern0',4.0,.40],['banana1',4.6,.28],['banana0',4.0,.20],['treefern0',2.4,.12]],full:[13,20,16,44],bank:[.9,.7],roots:true,lianas:true,dead:4,way:3.3,beams:16},
-  {kind:'open',name:'Trees by the ford road',from:1355,to:1415,near:7.6,step:26,roof:[['giant4',18,.5,1.2],['giant7',17,.5,1.25]],brush:[['treefern0',2.6,1]],way:4.2},
+  {kind:'open',name:'Trees by the ford road',from:1355,to:1415,near:7.6,step:26,line:[['live',1,6.0,1358,1396]],roof:[['giant4',18,.5,1.2],['giant7',17,.5,1.25]],brush:[['treefern0',2.6,1]],way:4.2},
   {kind:'hollow',name:'Red lane',from:1619,to:1719,deep:26,near:7.6,roof:[['giant3',22,.5,1.1],['giant2',27,.5]],mid:[['giant4',13,.6,1.2],['palm3',12,.4]],young:[['giant6',7,.4],['palm3',6.5,.4],['giant5',6.5,.2]],brush:[['treefern0',3.6,.5],['banana1',4.2,.3],['treefern0',2.2,.2]],full:[6,12,8,40],bank:[2.5,2.1],roots:true,lianas:true,dead:2,way:3.0,beams:6},
-  {kind:'open',name:'Ipes in the pasture',from:2095,to:2192,near:7.8,step:34,roof:[['giant7',18,.6,1.25],['giant4',18,.4,1.2]],brush:[['treefern0',2.6,1]],way:4.2},
+  {kind:'open',name:'Ipes in the pasture',from:2095,to:2192,near:7.8,step:34,line:[['live',-1,5.9,2098,2164]],roof:[['giant7',18,.6,1.25],['giant4',18,.4,1.2]],brush:[['treefern0',2.6,1]],way:4.2},
   {kind:'wood',name:'Bamboo tunnel',from:2752,to:2900,deep:28,near:9.5,roof:[['giant3',23,1,1.1]],step:11,mid:[['bamboo0',10,.7],['giant4',13,.3,1.1]],young:[['bamboo0',7.5,1]],brush:[['treefern0',3.2,.6],['banana1',4,.4]],full:[4,26,12,26],culms:'giant',way:2.9,beams:15}
  ],
  // The Highlands. The moor is open; so the birches of one glen, the old road of the drovers between its walls, and one
  // stand of the pines that were always there, count for more than a forest would.
  heather:[
+  {kind:'open',name:'Ring of stones',from:106,to:166,near:9,place:'ring',wild:0,way:2.9},
+  {kind:'open',name:'Peat burn',from:311,to:368,near:9,place:'clapper',wild:14,creek:{side:1,off:8.5,wide:1.25,drop:.52,fall:.25,steps:12,stones:0},lone:[[322,-6.9,'birch1',13,.95]],line:[['dry',-1,6.0,311,354]],way:3.2},
   {kind:'wood',name:'Birch glen',from:662,to:783,deep:32,near:5.7,step:3.6,roof:[['birch1',15.5,.62,.95],['pine3',18,.16],['birch1+',15,.22,.95]],front:[['birch1',16.5,.5,.9]],mid:[['birch1',12.5,.45],['birch2',10.5,.35],['birch1+',12,.2]],young:[['birch2',5.6,.7],['birch1',6,.3]],brush:[['hazel1',1.7,.36],['briar0',1.2,.40],['bush1',1.1,.24]],full:[15,22,16,22],bank:[.95,.6],dead:7,stones:16,way:3.1,beams:12},
-  {kind:'open',name:'Two pines',from:1828,to:1926,near:7.6,step:34,roof:[['pine3',18,.6],['pine4',15,.4]],stones:8,way:4.4},
+  {kind:'open',name:'Deserted street',from:1530,to:1631,near:9,place:'clachan',wild:19,lone:[[1556,-9.6,'birch2',7.5,.8],[1601,9.4,'birch2',6.5,.8]],way:3.0},
+  {kind:'open',name:'Peat cutting',from:1686,to:1763,near:9,place:'peatbank',wild:12,things:[['peats',1700,8.6],['peats',1706,8.9,.3,.85],['peats',1722,-9.0,.2],['peats',1729,-8.8],['peats',1744,8.8,.2,.9]],way:3.0},
+  {kind:'open',name:'Two pines',from:1828,to:1926,near:7.6,step:34,line:[['dry',1,5.9,1832,1880],['posts',-1,5.8,1874,1922]],roof:[['pine3',18,.6],['pine4',15,.4]],stones:8,way:4.4},
   {kind:'hollow',name:'Drove road',from:2050,to:2145,deep:22,near:8.6,roof:[['birch2',9.5,1]],mid:[['birch2',8,1]],young:[['birch2',4.5,1]],brush:[['hazel1',1.9,.5],['briar0',1.3,.5]],full:[2,2,2,16],bank:[1.55,1.35],top:'wall',stones:10,way:3.1},
   {kind:'wood',name:'Old pines',from:2650,to:2772,deep:36,near:6.0,step:6.5,roof:[['pine3',18.5,.62],['pine4',15,.38]],mid:[['pine4',12.5,.5],['pine3',13.5,.35],['birch2',8.5,.15]],young:[['pine4',5.5,.6],['birch2',4.5,.4]],brush:[['briar0',1.0,.4],['bush1',1.0,.35],['hazel1',1.4,.25]],full:[11,9,7,14],bank:[.7,1.0],roots:true,dead:7,stones:12,way:3.3,beams:9}
  ],
@@ -67,14 +86,53 @@ export const rooms:Record<string,readonly Room[]>={
  // for three hundred years, and a hanger of beeches whose roots hold up the bank.
  autumn:[
   {kind:'wood',name:'Oak and beech ride',from:453,to:564,deep:34,near:6.0,step:5,roof:[['beech1',25,.42,.95],['oak1',21,.26,.95],['beech0',23,.18,.85],['oak1+',20,.14,.95]],front:[['beech1',28,.6,.85],['oak1',23,.4,.9]],mid:[['beech0',14,.34],['maple1!',13,.14],['oak1+',14,.22],['birch1',14,.30]],young:[['beech0',6,.4],['maple0',6,.3],['birch2',6,.3]],brush:[['hazel0',2.5,.36],['briar0',1.4,.36],['hazel1',1.9,.28]],full:[12,20,12,26],bank:[.9,1.1],roots:true,dead:7,way:3.3,beams:14},
-  {kind:'open',name:'Oaks of the park',from:700,to:810,near:7.8,step:42,roof:[['oak1',22,.4,1.1],['oak1+',21,.35,1.1],['oak3',20,.25,1.1]],brush:[['briar0',1.3,1]],way:4.4},
+  {kind:'open',name:'Oaks of the park',from:700,to:810,near:7.8,step:42,line:[['iron',1,5.9,704,768],['iron',-1,6.1,752,806]],roof:[['oak1',22,.4,1.1],['oak1+',21,.35,1.1],['oak3',20,.25,1.1]],brush:[['briar0',1.3,1]],way:4.4},
   {kind:'screen',name:'Yew walk',from:1394,to:1496,deep:20,near:10,top:'yew',mid:[['beech1',17,.4],['oak1',15,.6]],full:[0,5,0,0],way:3.6},
   {kind:'wood',name:'Beech hanger',from:2508,to:2655,deep:34,near:6.8,step:6.5,roof:[['beech1',26,.7,.95],['beech0',24,.3,.85]],front:[['beech1',29,1,.85]],mid:[['beech1',15,.5],['beech0',13,.5]],young:[['beech0',6,.6],['maple1!',6,.4]],brush:[['hazel1',1.8,.5],['briar0',1.3,.5]],full:[11,14,8,12],bank:[2.0,1.5],roots:true,dead:6,way:3.2,beams:11},
-  {kind:'open',name:'Last oaks',from:2790,to:3010,near:7.8,step:52,roof:[['oak1',22,.4,1.1],['beech1',26,.25,.95],['oak1+',21,.35,1.1]],brush:[['briar0',1.3,1]],way:4.4}
+  {kind:'open',name:'Last oaks',from:2790,to:3010,near:7.8,step:52,line:[['iron',-1,5.9,2796,2862],['dry',1,6.2,2874,2930],['iron',1,6.0,2944,3006]],roof:[['oak1',22,.4,1.1],['beech1',26,.25,.95],['oak1+',21,.35,1.1]],brush:[['briar0',1.3,1]],way:4.4}
  ],
- alps:[],shore:[],blossom:[],lavender:[]
+ // The Flathead: old spruces and larches with the dead ones between them, a burn that comes down beside the ride, aspens
+ // that tremble when nothing else moves, and a lane between split rails.
+ alps:[
+  {kind:'wood',name:'Old spruces',from:684,to:800,deep:36,near:6.2,step:5.2,roof:[['spruce1',29,.40,.95],['spruce4',26,.34,.95],['pine1',25,.26]],front:[['spruce1',31,.6,.9],['pine1',26,.4]],mid:[['spruce1',19,.46],['spruce4',17,.24],['spruce3',15,.30]],young:[['spruce3',6,.7],['spruce0',7,.3]],brush:[['hazel1',1.8,.4],['briar0+',1.2,.6]],full:[12,20,12,18],bank:[.8,.55],roots:true,dead:9,stones:22,way:3.1,beams:14},
+  {kind:'wood',name:'Aspens',from:1757,to:1894,deep:30,near:5.7,step:3.1,roof:[['birch1+',17,.8,.9],['birch2+',14,.2,.9]],front:[['birch1+',18.5,.8,.85]],mid:[['birch1+',14,.6,.9],['birch2+',11.5,.4]],young:[['birch2+',5.5,.8],['spruce3',5,.2]],brush:[['hazel1',1.6,.5],['briar0+',1.1,.5]],full:[18,26,14,16],dead:6,stones:7,way:3.2,beams:10},
+  {kind:'open',name:'Beaver pond',from:1068,to:1157,near:9,place:'pond',wild:12,pond:{side:-1,at:1150,drop:.55,deep:1.2,shore:[[1073,21,28],[1081,15.5,34],[1090,11.6,39],[1099,9.2,42],[1110,8.1,44],[1122,7.5,45],[1135,7.0,44],[1146,7.0,38],[1152,7.3,30],[1156,9,22]]},way:3.4},
+  {kind:'open',name:'The burn',from:2166,to:2332,near:8.6,place:'burnt',wild:27,creek:{side:1,off:8.9,wide:2.35,drop:.42,fall:.75,steps:12,stones:0},line:[['split',-1,5.4,2170,2206],['split',-1,5.5,2268,2300]],way:3.5},
+  {kind:'screen',name:'Lane between split rails',from:2660,to:2788,deep:20,near:9.5,line:[['split',0,5.7]],mid:[['birch1+',12,.6],['spruce3',12,.4]],young:[['birch2+',5,1]],brush:[['hazel1',1.7,.5],['briar0+',1.2,.5]],full:[0,4,4,14],things:[['logs',2694,7.6],['gate',2741,-6.3]],way:3.2}
+ ],
+ // Norfolk: the way out through the dunes until the sea stands in the gap; the bones of a ship; a creek with boats that
+ // wait for the tide; the pines that the wind has bent; and two hollow ways between dunes with marram on the rim.
+ shore:[
+  {kind:'hollow',name:'Gap in the dunes',from:246,to:316,deep:20,near:9,bank:[3.0,2.6],line:[['sand',-1,5.6,250,292],['sand',1,5.7,272,308]],way:3.4},
+  {kind:'open',name:'Bones of a ship',from:408,to:500,near:9,things:[['groyne',415,5.2],['ship',454,.001],['groyne',492,5.2]],way:4},
+  {kind:'open',name:'Creek at low water',from:1152,to:1280,near:9,creek:{side:1,off:9.8,wide:3.0,drop:.9,stones:0},line:[['rushes',1,6.6]],things:[['boat',1176,-7.6,.10,1],['jetty',1196,6.0],['dinghy',1212,8.9,.22,1],['boat',1236,9.4,-.12,.9],['pots',1248,-6.3],['dinghy',1263,-6.7,1.2,.95]],way:3.7},
+  {kind:'wood',name:'Pines in the wind',from:1348,to:1445,deep:34,near:6.6,step:5.0,roof:[['pine1',21,.75,.95],['pine2',19,.25]],front:[['pine1',22,1,.9]],mid:[['pine1',15,.5],['pine2',13,.5]],young:[['pine2',5,.5],['birch2',5,.5]],brush:[['bush1',1.0,.5],['bush2',1.1,.5]],full:[14,20,9,12],bank:[1.3,.9],roots:true,dead:6,way:3.0,beams:9},
+  {kind:'hollow',name:'Marram way',from:1528,to:1635,deep:22,near:9,bank:[3.3,3.0],line:[['sand',-1,5.5,1534,1588],['sand',1,5.6,1600,1632]],way:3.0},
+  {kind:'hollow',name:'High dunes',from:1703,to:1790,deep:22,near:9,bank:[2.7,3.5],lone:[[1722,11.5,'pine1',15,1],[1766,-11,'pine1',17,.95]],line:[['sand',1,5.5,1708,1752],['posts',-1,5.4,1748,1786]],way:3.0},
+  {kind:'open',name:'Last sand',from:1988,to:2050,near:9,line:[['sand',-1,5.8,1990,2028]],things:[['groyne',2036,5.4]],way:3.8}
+ ],
+ // Karuizawa: out of the pink into the green of a bamboo grove, nine gates that nine families gave, and the cherries by the stream.
+ blossom:[
+  {kind:'wood',name:'Bamboo grove',from:646,to:768,deep:28,near:9.5,step:11,roof:[['spruce6',26,.7],['spruce6',22,.3]],mid:[['bamboo0',10.5,.8],['spruce5',11,.2]],young:[['bamboo0',7.5,1]],brush:[['hazel1',1.5,.5],['azalea1',1.6,.5]],full:[4,30,12,12],culms:'moso',things:[['lantern',668,6.0],['lantern',740,-6.0]],way:2.8,beams:15},
+  {kind:'wood',name:'Nine gates',from:1706,to:1792,deep:30,near:7.9,step:5.4,roof:[['spruce6',28,.8,.95],['spruce6',23,.2]],mid:[['spruce6',17,.6],['spruce5',12,.4]],young:[['spruce5',5.5,.5],['cherry2',6,.5]],brush:[['azalea1',1.5,.6],['hazel1',1.5,.4]],full:[16,28,10,26],roots:true,gates:[1713,1721.5,1729.5,1738,1746,1755,1763.5,1772,1781],things:[['lantern',1708,6.5],['lantern',1708,-6.5]],stones:6,way:3.0,beams:12},
+  {kind:'wood',name:'Cherries over the stream',from:2408,to:2541,deep:24,near:8.0,step:6.2,roof:[['cherry1',14.6,.6,.95],['cherry0',14,.4,.95]],mid:[['cherry1',11,.5],['cherry0',11.5,.5]],young:[['cherry2',6.5,1]],brush:[['azalea1',1.5,.7],['hazel1',1.4,.3]],full:[13,14,6,16],stones:12,way:3.2,beams:7},
+  // A trellis on his left, blue flags in the water on his right (wisteria.ts).
+  {kind:'open',name:'Wisteria walk',from:2866,to:2970,near:9,wild:15,creek:{side:1,off:7.9,wide:1.15,drop:.52,stones:14},things:[['lantern',2872,-6.4],['lantern',2961,6.2]],way:2.9}
+ ],
+ // The Alban hills: a grove that was old when the Romans came, cypresses in rank, a field one rides through instead of
+ // past, and the white road that they cut into the tufa.
+ lavender:[
+  {kind:'wood',name:'Olives',from:452,to:562,deep:30,near:7.4,step:5.6,roof:[['olive2',9.2,.7,.82],['olive2',8.4,.3,.9]],mid:[['olive2',8,.55,.9],['olive3',6.6,.45]],young:[['olive3',5.2,1]],brush:[['bush1',.9,.5],['bush2',1.0,.5]],full:[14,24,10,8],roots:true,stones:9,line:[['dry',-1,6.0,470,520]],way:3.2,beams:8},
+  {kind:'wood',name:'Cypresses in rank',from:694,to:802,deep:26,near:9.5,rank:['cypress2',15.5,4.7,6.55,.82],mid:[['olive2',7.6,.5,.9],['olive3',6,.5]],young:[['olive3',5,1]],brush:[['bush2',.8,1]],full:[0,20,16,4],way:2.9},
+  {kind:'open',name:'Through the lavender',from:2276,to:2386,near:9,lone:[[2330,9.6,'olive2',8.6,.8]],way:2.7},
+  {kind:'hollow',name:'White road in the tufa',from:2898,to:3012,deep:24,near:8.6,roof:[['stone2',16,.5,.95],['stone3',13,.5]],mid:[['olive2',7,.6,.9],['cypress3',11,.4]],young:[['olive3',4.8,1]],brush:[['bush1',1.0,.5],['bush2',1.1,.5]],full:[3,5,5,20],bank:[2.9,2.7],roots:true,way:2.8}
+ ]
 }
-export const roomsOf=(c:Course)=>rooms[c.land??'']??[]
+// Where the field comes up to the way on both sides: from, to, and how far it reaches.
+export const sown:Record<string,readonly (readonly [from:number,to:number,near:number,deep:number])[]>={lavender:[[2280,2382,5.5,10.9]]}
+// The rooms first, and then what stands between them: a room keeps its number, and with it its trees.
+const all=new Map<string,readonly Room[]>()
+export const roomsOf=(c:Course)=>{const id=c.land??'';let l=all.get(id);if(!l)all.set(id,l=[...rooms[id]??[],...passages[id]??[]]);return l}
 export const sidesOf=(o:Room)=>o.sides??[-1,1] as const
 
 // The nearest point of the ride among those of one room: its metre, how far to the side (right is above nought).
@@ -93,9 +151,57 @@ export function raiseBanks(c:Course,g:{x0:number,z0:number,nx:number,nz:number,s
    const x=g.x0+i*g.step,v=-(g.z0+j*g.step),[m,off]=beside(l,x,v),a=Math.abs(off);if(a>far)continue
    // Not beside ground that was built for a fence: its edges are cut into the land as the riding knows it.
    const built=(c.steps??[]).reduce((k,q)=>Math.min(k,Math.hypot(q.p[0]-x,q.p[1]-v)),1e9)
-   g.h[n]+=bankAt(o,m,off<0?-1:1)*smooth(foot,8,d)*(1-smooth(13,far-1,a))*smooth(46,60,built)
+   g.h[n]+=bankAt(o,m,off<0?-1:1)*(c.land==='shore'?smooth(6.4,10.4,d):smooth(foot,8,d))*(1-smooth(13,far-1,a))*smooth(46,60,built)
   }
  }
+}
+// Running water beside the way: a bed of its own that winds a little. Its water falls with the ride, and by the sea it is the tide.
+export const creekAt=(o:Room,m:number):[off:number,half:number]=>o.creek!.steps?[o.creek!.off+2.5*(noise(m*.052+3,o.from)-.5)+1.0*(noise(m*.17+9,o.from)-.5),o.creek!.wide*(.58+.72*noise(m*.095,o.to)+.30*noise(m*.31,o.from+3))]:[o.creek!.off+(o.creek!.stones?3.6:1.5)*(noise(m*.043+3,o.from)-.5),o.creek!.wide*(.62+.8*noise(m*.085,o.to))]
+// A mountain stream is still in its pools and falls between them. The steps of a room: metre, height, and the level below.
+export type Step={m:number,drop:number,low:number}
+const flights=new WeakMap<Room,Step[]>(),told=new WeakMap<Room,Course>()
+export function stepsOf(o:Room):readonly Step[]{
+ const made=flights.get(o);if(made)return made;const every=o.creek?.steps,out:Step[]=[];if(!every)return out
+ let m=o.from+6+3*noise(o.from*.7,1);while(m<o.to-7){out.push({m,drop:.28,low:0});m+=every*(.55+.9*noise(m*.37+4,o.to))}return out
+}
+function flight(c:Course,way:Way,o:Room){
+ const made=flights.get(o);if(made&&told.get(o)===c)return made;told.set(o,c);const l=stepsOf(o) as Step[],p:[number,number,number]=[0,0,0],base=(m:number)=>{let y=0;for(const d of [-12,-6,0,6,12]){way.point(m+d,0,p);y+=groundAt(c,p[0],p[1])/5}return y-o.creek!.drop-(o.creek!.fall??0)*(m-o.from)/(o.to-o.from)}
+ let last=base(o.from+2);const out=l.map((s,i)=>{const next=l[i+1]?.m??o.to,low=Math.min(last-.13,base((s.m+next)/2)+.16*(noise(s.m*1.3,7)-.5)),drop=last-low;last=low;return {m:s.m,drop,low}});flights.set(o,out);return out
+}
+const plainTop=(c:Course,way:Way,o:Room,m:number)=>{if(riverOf(c)!.l.strand)return tide+.015;const p:[number,number,number]=[0,0,0];let y=0;for(const d of [-12,-6,0,6,12]){way.point(m+d,0,p);y+=groundAt(c,p[0],p[1])/5}return y-o.creek!.drop}
+export function creekTop(c:Course,way:Way,o:Room,m:number){
+ if(!o.creek!.steps)return plainTop(c,way,o,m)
+ const l=flight(c,way,o);let y=l[0].low+l[0].drop,from=o.from;for(const s of l){if(m<s.m-.15)break;const u=smooth(s.m-.15,s.m+.75,m);y+=(s.low-y)*u;from=s.m}return y-.006*Math.min(12,Math.max(0,m-from))
+}
+export function cutCreeks(c:Course,g:{x0:number,z0:number,nx:number,nz:number,step:number,route:Float32Array,level:Float32Array,h:Float32Array}){
+ for(const o of roomsOf(c)){
+  if(!o.creek)continue
+  const way=wayOf({c} as Relief),l=lineOf(way,o.from-4,o.to+4),far=20,steep=!!o.creek.steps;let x0=1e9,x1=-1e9,v0=1e9,v1=-1e9;for(let i=0;i<l.x.length;i++){x0=Math.min(x0,l.x[i]);x1=Math.max(x1,l.x[i]);v0=Math.min(v0,l.v[i]);v1=Math.max(v1,l.v[i])}
+  for(let j=Math.max(0,Math.floor((-v1-far-g.z0)/g.step));j<=Math.min(g.nz-1,Math.ceil((-v0+far-g.z0)/g.step));j++)for(let i=Math.max(0,Math.floor((x0-far-g.x0)/g.step));i<=Math.min(g.nx-1,Math.ceil((x1+far-g.x0)/g.step));i++){
+   const n=j*g.nx+i,d=g.route[n];if(d<=foot||d>far)continue
+   const [m,off]=beside(l,g.x0+i*g.step,-(g.z0+j*g.step));if(off*o.creek.side<0)continue
+   const [mid,half]=creekAt(o,m),e=Math.abs(Math.abs(off)-mid),top=creekTop(c,way,o,m),k=(1-smooth(half*(steep?.95:.7),half+(steep?2.8:2.6),e))*smooth(foot,6.0,d)*smooth(o.from,o.from+9,m)*(1-smooth(o.to-9,o.to,m)),bed=steep?Math.min(top,creekTop(c,way,o,m+1.4))-.50-.30*noise(m*.33,off*.5):top-.34-.3*noise(m*.21,off*.3)
+   if(k<=0||g.h[n]<bed)continue;g.h[n]+=(bed-g.h[n])*k;if(steep?e<half+4.4&&k>.0:e<half+.9&&k>.6)g.level[n]=top
+  }
+ }
+ for(const o of roomsOf(c)){
+  const w=o.pond;if(!w)continue
+  const way=wayOf({c} as Relief),S=w.shore,L=pondTop(c,o),l=lineOf(way,S[0][0]-14,S[S.length-1][0]+14),far=Math.max(...S.map(e=>e[2]))+16;let x0=1e9,x1=-1e9,v0=1e9,v1=-1e9;for(let i=0;i<l.x.length;i++){x0=Math.min(x0,l.x[i]);x1=Math.max(x1,l.x[i]);v0=Math.min(v0,l.v[i]);v1=Math.max(v1,l.v[i])}
+  for(let j=Math.max(0,Math.floor((-v1-far-g.z0)/g.step));j<=Math.min(g.nz-1,Math.ceil((-v0+far-g.z0)/g.step));j++)for(let i=Math.max(0,Math.floor((x0-far-g.x0)/g.step));i<=Math.min(g.nx-1,Math.ceil((x1+far-g.x0)/g.step));i++){
+   const n=j*g.nx+i,d=g.route[n];if(d<=foot)continue
+   const [m,off]=beside(l,g.x0+i*g.step,-(g.z0+j*g.step));if(off*w.side<0)continue
+   const e=pondEdge(o,m,Math.abs(off)),bank=1-smooth(-.4,Math.abs(off)<S[S.length>>1][1]+6?3.2:9,e),hold=smooth(foot,5.8,d)*bank,bed=L-.22-w.deep*smooth(.4,-6,e)-.12*noise(i*.7,j*.7),want=e>0?L+.10+.16*e:bed
+   if(hold>0&&(e<0||g.h[n]>want))g.h[n]+=(want-g.h[n])*hold;else if(hold>0&&g.h[n]<L+.25&&e<4)g.h[n]=L+.25
+   if(e<1.4)g.level[n]=L
+  }
+ }
+}
+// The water of a pond stands level: so far under the way at one metre of it. `pondEdge` is the way to its shore in
+// metres, below nought in the water.
+export const pondTop=(c:Course,o:Room)=>{const p:[number,number,number]=[0,0,0];wayOf({c} as Relief).point(o.pond!.at,0,p);return groundAt(c,p[0],p[1])-o.pond!.drop}
+export function pondEdge(o:Room,m:number,off:number){
+ const S=o.pond!.shore;let i=0;while(i<S.length-2&&S[i+1][0]<m)i++;const a=S[i],b=S[i+1],t=(m-a[0])/(b[0]-a[0]),u=clip(t),s=u*u*(3-2*u),near=a[1]+(b[1]-a[1])*s,far=a[2]+(b[2]-a[2])*s,rag=1.5*(noise(m*.17+3,off>(near+far)/2?9:2)-.5)*smooth(0,1,b[2]-b[1]+a[2]-a[1]),side=Math.max(near-off,off-far)+rag,over=Math.max(S[0][0]-m,m-S[S.length-1][0])
+ return over>0?Math.hypot(over,Math.max(0,side)):side
 }
 // How high the bank is at a metre. It runs out at both ends, and no hand has levelled it.
 export const bankAt=(o:Room,m:number,side:-1|1)=>(o.bank?.[side<0?0:1]??0)*smooth(o.from-5,o.from+13,m)*(1-smooth(o.to-13,o.to+3,m))*(.80+.42*noise(m*.075+side*7,3.1))
@@ -135,10 +241,14 @@ export const windows:Record<string,readonly (readonly [number,number,number,numb
  jungle:[[716.1,-1637.3,704.7,-1706.2],[163.3,-1365.7,201.1,-1301.6],[295.8,-1662.8,306.2,-1538.7]],
  autumn:[[369.9,-1088.8,208,-994],[299,-1637.7,340.7,-1560.4]],
  heather:[[791,-748.4,716.5,-752.2],[726.9,-1109.7,852.4,-1203.5]],
+ alps:[[229.3,-951.9,231.4,-1022.7],[583.3,-776.9,581.2,-702]],
+ shore:[[2282.2,-1801,2345.5,-1769.8],[2289.8,-1681.9,2365.5,-1531.8]],
+ blossom:[[1129.5,-1117.4,1118.5,-1047.8],[884.4,-740,966.9,-712.3],[921.5,-1075.6,862.2,-1114.1]],
+ lavender:[[338.5,-532.7,343.2,-609.4],[1201.2,-193.7,1206.9,-121.9]],
  bluegrass:[[884.6,-1162.5,790.3,-1210.4],[1578,-1313.4,1539.5,-1255.3],[1310.8,-1390.7,1243.3,-1411.5]]}
 export const inWindow=(c:Course,x:number,v:number,wide:number)=>(windows[c.land??'']??[]).some(([ex,ez,ax,az])=>{const a=ax-ex,b=az-ez,l=a*a+b*b,t=((x-ex)*a+(-v-ez)*b)/l;return t>-.03&&t<1.05&&Math.hypot(ex+a*t-x,ez+b*t+v)<1.6+.03*t*Math.sqrt(l)+wide})
 export type Culm={x:number,v:number,y:number,h:number,lean:number,turn:number,kind:number,tone:number}
-export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:number,h:number,room:Room}[]}
+export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:number,h:number,name:string,wide:number,room:Room}[],firm:readonly Keep[],lost:string[]}
 const grown=new WeakMap<Relief,Grown>()
 export const grownOf=(r:Relief)=>grown.get(r)
 const kindOf=(name:string):Species=>/^(hazel|briar|azalea|banana|treefern|bush)/.test(name)?'scrub':name.startsWith('pine')?'pine':name.startsWith('cypress')?'cypress':name.startsWith('palm')?'palm':'olive'
@@ -147,7 +257,8 @@ const kindOf=(name:string):Species=>/^(hazel|briar|azalea|banana|treefern|bush)/
 // land keeps before a fence and towards a landmark are not among them: a wood hides, and what it must not hide is in
 // `sightsOf`. `keep` is what everybody else asks; the ground of the rooms is written into it.
 export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean):Grown{
- const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
+ const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
+ for(const k of ringKeep(r))keep.push(k)
  const sights=sightsOf(c),{f,r:river,l}=riverOf(c)!,p:[number,number,number]=[0,0,0],own=firm,taken:[number,number,number][]=[]
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
  const free=(x:number,v:number,w:number)=>own.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w),seen=(x:number,v:number,w:number)=>sights.every(s=>!hides(s,x,v,w))
@@ -162,10 +273,14 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
    if(clear(x,v)<least||wet(x,v,2.5)||!free(x,v,scrub?.4:1.2)||!sure&&crowded(x,v,room)||!seen(x,v,scrub?h*.42:k?Math.min(3.2,k[1]*h/k[0]*.30):1))return false
    if(!scrub&&inWindow(c,x,v,k?k[1]*h/k[0]*wide*.42:1))return false
    if(k){let i=0;while(i<12&&hangs(r,clear,s[0],x,v,h,wide,yaw)){i++;yaw+=6.283/12}if(i>=12)return false}
-   taken.push([x,v,room]);plant(s[0],x,v,h,wide,yaw);if(!scrub&&k&&h>13&&clear(x,v)<12&&o.roots)out.great.push({x,v,h,room:o});return true
+   taken.push([x,v,room]);plant(s[0],x,v,h,wide,yaw);if(!scrub&&k&&h>13&&clear(x,v)<12&&o.roots)out.great.push({x,v,h,name:s[0],wide:Math.min(1.42,Math.max(.72,wide)),room:o});return true
   }
   const [a,b,e,d]=(o.full??[10,16,14,36]).map(n=>Math.round(n*long/100)),wood=o.kind!=='open'
-  for(const t of o.lone??[])stand([t[2],t[3],1,t[4]],t[0],t[1],1,3,4.9,true)
+  // Where its boughs would hang too low over the way, or a house stands, it steps back or along, and at last over to the other hand.
+  for(const t of o.lone??[])for(let i=0;i<30;i++){const e=i<20?1:-1,j=i%10;if(stand([t[2],t[3],1,t[4]],t[0]+(i%20<10?0:7)*(j%2?1:-1),t[1]*e+Math.sign(t[1])*e*.38*j,1,3,4.9,true))break;else if(i===29)out.lost.push(`${t[2]} at metre ${t[0]}`)}
+  // Set by hand in one winter: every few steps the same tree, a younger one where the frost took the first.
+  if(o.rank){const [name,h,gap,off,wide]=o.rank;for(const side of sides)for(let m=o.from+2;m<o.to-1;m+=gap)for(let i=0;i<6;i++)if(stand([name,h,1,wide],m+.4*(q()-.5),side*(off+.14*i+.15*q()),q()<.09?.62:.93+.13*q(),1.2,5.4))break}
+  for(const [what,hand,off,a_,b_] of o.line??[])if(what==='hedge')for(const side of hand?[hand]:[-1,1])for(let m=a_??o.from;m<(b_??o.to);m+=low?1.8:1.05){if(noise(m*.07+no,side*3)>.80)continue;stand(pick(o.brush??[['hazel1',2,1]]),m,side*(off+.7*q()),.7+.55*q(),.3,5.0,true)}
   // In the open one great tree and then another, now on this hand and now on that, whose boughs come into the picture.
   if(!wood&&o.roof){let side=q()<.5?-1:1;for(let m=o.from;m<o.to;m+=(o.step??40)*(.7+.6*q())){for(let i=0;i<60;i++){if(i===36)side=-side;if(stand(pick(o.roof),m+(i%36<18?7:20)*(q()-.5),side*(near+(i%36<18?2.2:4)*q()),.92+.2*q(),4,5.4)){for(let j=0;j<(o.brush?3:0);j++)stand(pick(o.brush!),m+6*(q()-.5),side*(near+1+3*q()),.5+.5*q(),.5,5.6,true);break}}side=q()<.72?-side:side}}
   if(wood)for(const side of sides){
@@ -197,6 +312,8 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
     while(lean>.4&&culmHangs(r,clear,x,v,h,lean,turn))lean-=.35
     out.culms.push({x,v,y:r.height(x,v)-.08,h,lean,turn,kind:q()<.4?1:0,tone:.8+.4*q()})}
   }
+  if(o.pond){const e=o.pond,S=e.shore,far=Math.max(...S.map(w=>w[2]))+6;for(let m=S[0][0]-6;m<=S[S.length-1][0]+6;m+=6)for(let off=8;off<far;off+=6)if(pondEdge(o,m,off)<4){way.point(m,e.side*off,p);keep.push({x:p[0],v:p[1],r:4.4})}}
+  if(o.wild)for(let m=o.from-4;m<=o.to+4;m+=6)for(const side of sides)for(let off=6;off<o.wild;off+=6.5){way.point(m,side*off,p);keep.push({x:p[0],v:p[1],r:4.4})}
   if(!wood)continue
   // Nobody else plants here.
   for(let m=o.from-6;m<=o.to+6;m+=6)for(const side of sides)for(let off=7;off<deep;off+=6.5){way.point(m,side*off,p);keep.push({x:p[0],v:p[1],r:4.4})}
@@ -217,7 +334,7 @@ export function roomMap(r:Relief){
   const l=lineOf(way,o.from-14,o.to+14),far=30;let x0=1e9,x1=-1e9,v0=1e9,v1=-1e9;for(let i=0;i<l.x.length;i++){x0=Math.min(x0,l.x[i]);x1=Math.max(x1,l.x[i]);v0=Math.min(v0,l.v[i]);v1=Math.max(v1,l.v[i])}
   for(let j=Math.max(0,Math.floor((-v1-far-r.z0)/2));j<=Math.min(r.cz-1,Math.ceil((-v0+far-r.z0)/2));j++)for(let i=Math.max(0,Math.floor((x0-far-r.x0)/2));i<=Math.min(r.cx-1,Math.ceil((x1+far-r.x0)/2));i++){
    const [m,off]=beside(l,r.x0+2*i,-(r.z0+2*j)),n=j*r.cx+i;if(Math.abs(off)>far||Math.abs(off)>4&&!(sidesOf(o) as readonly number[]).includes(off<0?-1:1))continue
-   const k=smooth(o.from-9,o.from+9,m)*(1-smooth(o.to-8,o.to+7,m))*(1-smooth(far-8,far,Math.abs(off)));if(k*255>all[n]){all[n]=k*255;w[n]=(o.way??3.4)*40}if(o.kind!=='open')a[n]=Math.max(a[n],k*255)
+   const k=smooth(o.from-9,o.from+9,m)*(1-smooth(o.to-8,o.to+7,m))*(1-smooth(far-8,far,Math.abs(off)));if(k*255>all[n]){all[n]=k*255;w[n]=(o.way??3.4)*40}if(o.kind!=='open'&&!(o.kind==='hollow'&&!o.roof))a[n]=Math.max(a[n],k*255)
   }}
  return made
 }
@@ -225,10 +342,20 @@ export const inRoom=(r:Relief,x:number,v:number)=>{const m=roomMap(r).a,i=Math.r
 // In a room the way is narrow and trodden to the soil. Ground and grass read how far they are from it from one map, so
 // there the metres are counted differently: fewer near the middle, more beside it.
 export function narrow(r:Relief){
- const {a,k:all,way}=roomMap(r),{chart}=r
- for(let n=0;n<a.length;n++){if(!all[n])continue;const k=all[n]/255,half=way[n]/40,d=chart[4*n]*16/255,to=d<half*.55?d*.62:half*.341+(d-half*.55)*(7.2-half*.341)/(half*.45);chart[4*n]=Math.max(0,Math.min(255,(d+(to-d)*k)*255/16))
+ const {a,k:all,way}=roomMap(r),{chart}=r,line=wayOf(r),whole=line.metres[line.metres.length-1],seed=riverOf(r.c)!.l.seed*3.7,p:[number,number,number]=[0,0,0]
+ // Which metre of the ride a place lies beside, and on which hand.
+ const at=new Float32Array(chart.length/4).fill(-1),far=new Float32Array(at.length).fill(1e9)
+ for(let m=0;m<=whole;m+=.9){line.point(m,0,p);const [x,v,t]=p,s=Math.sin(t),c=Math.cos(t);for(let off=-13;off<=13;off+=.9){const i=Math.round((x+s*off-r.x0)/2),j=Math.round((-(v-c*off)-r.z0)/2);if(i<0||j<0||i>=r.cx||j>=r.cz)continue;const n=j*r.cx+i;if(Math.abs(off)<far[n]){far[n]=Math.abs(off);at[n]=off<0?-m-1:m}}}
+ for(let n=0;n<a.length;n++){
+  const d=chart[4*n]*16/255,k=all[n]/255,x=r.x0+2*(n%r.cx),z=r.z0+2*Math.floor(n/r.cx)
+  if(far[n]<1e9&&d<15){
+   // Nobody has drawn its edge with a ruler: it goes wide where the turf lies open and forty can gallop side by side, narrow
+   // where something stands at it, and never on both hands alike. The line that every horse takes is worn now more, now less.
+   const side=at[n]<0?-1:1,m=at[n]<0?-at[n]-1:at[n],wide=(k?way[n]/40:6.7)*k+6.7*(1-k),swing=.74+.66*noise(m*.021+seed,side*3+2)+.20*(noise(m*.083+seed,side*7+5)-.5)
+   const half=Math.max(2.0,Math.min(8.2,wide*swing+1.7*(noise(x*.17+seed,z*.17)-.5)+.9*(noise(x*.36,z*.36+seed)-.5))),slope=(.62*k+(.66+.52*noise(m*.027+seed,41))*(1-k)),knee=half*.55
+   const to=d<knee?d*slope:knee*slope+(d-knee)*(7.2-knee*slope)/(half*.45);chart[4*n]=Math.max(0,Math.min(255,(d<half?to:Math.max(to,d))*255/16))}
   // What the crowns shed lies on the way too, in drifts, with trodden soil and thin grass between them.
-  if(a[n]){const x=r.x0+2*(n%r.cx),z=r.z0+2*Math.floor(n/r.cx);chart[4*n+1]=Math.max(chart[4*n+1],k*(d>half?165*smooth(half-1.6,half+1.2,d):0),k*(62+88*noise(x*.11+3,z*.11)))}}
+  if(a[n]){const half=way[n]/40;chart[4*n+1]=Math.max(chart[4*n+1],k*(d>half?165*smooth(half-1.6,half+1.2,d):0),k*(62+88*noise(x*.11+3,z*.11)))}}
 }
 // Where the sun falls through the roof: a place on or beside the way every few metres.
 export function shaftsOf(r:Relief):{x:number,v:number}[]{const way=wayOf(r),p:[number,number,number]=[0,0,0],q=rand(5519),out:{x:number,v:number}[]=[];for(const o of roomsOf(r.c))if(o.beams)for(let m=o.from+4;m<o.to-2;m+=100/o.beams*(.6+.8*q())){way.point(m,(q()<.5?-1:1)*(1.5+8.5*q()*q()),p);out.push({x:p[0],v:p[1]})}return out}

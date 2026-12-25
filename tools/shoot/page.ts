@@ -161,7 +161,7 @@ export async function open(canvas:HTMLCanvasElement){
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.
-  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99)})}:undefined;told.of=()=>heard;told.scene=()=>scene
+  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99),...(ask.scene[3]?{wins:[Number(ask.scene[3]),Number(ask.scene[4])] as const,quiet:ask.scene[5]==='hymn',lap:ask.scene[5]==='lap'?Number(ask.scene[1])-Number(ask.scene[4])-3:-1}:{})})}:undefined;told.of=()=>heard;told.scene=()=>scene
   run.seek(tick)
   let s=run.s
   study.off=!!ask.before
@@ -202,7 +202,8 @@ export async function open(canvas:HTMLCanvasElement){
    view.actor.way.ride={events,c:run.course,version:22};return w
   }
   if(ask.saved&&s[St.Down]>0){const now=s[0];run.seek(now-Math.round(s[St.Down]*120));from=run.s.slice();run.seek(now)}
-  const over=(v:Float32Array)=>{v=feel(v);if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;if(!ask.saved)v.fill(0,64,64+run.course.g.length);return v};s=over(s)
+  // With a scene the clock of the public goes on, or the near ones would stand as they did in the last picture.
+  const over=(v:Float32Array)=>{v=feel(v);if(scene){v=v.slice();v[0]+=Math.round(scene.age*120)}if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;if(!ask.saved)v.fill(0,64,64+run.course.g.length);return v};s=over(s)
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
@@ -231,7 +232,7 @@ export async function open(canvas:HTMLCanvasElement){
   }
   const lens=eye&&new T.PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
   if(eye?.title)lens!.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
-  const end=s[0],still=at_||title
+  const end=run.s[0],still=at_||title
   const aim=()=>{
    if(!eye||!lens)return
    const e=eye.v,o=(ask.saved||ask.feel?.[0]===30)&&from||s,fx=Math.sin(o[3]),fz=-Math.cos(o[3])

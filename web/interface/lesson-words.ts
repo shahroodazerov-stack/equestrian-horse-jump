@@ -37,20 +37,20 @@ const between_=()=>tr`Off the beat. Wait for the third one.`
 // One leg changes nothing that can be seen, so she says that it was right and not yet enough.
 const again=(v:View):Line|undefined=>v.legs&&v.asked&&v.idle<1.3?{now:tr`He felt that. {jump} And again.`}:undefined
 export const waits=(horse:string)=>tr`${horse} waits for your legs. {jump} Canter.`
-const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?waits(v.horse):tr`{jump} Both legs, once in each stride, until he canters.`
+const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?waits(v.horse):tr`{jump} Squeeze once in each stride, until he canters.`
 // Two lessons are about stride and seat. There the horse keeps the line whenever nobody steers.
-const alone_=(v:View)=>tr`${v.horse} takes the line this time.`
+const alone_=(v:View)=>tr`${v.horse} steers this time.`
 // A half-halt: the hand closes, and what counts is that it opens again.
 const halt=(v:View,ask:boolean):Line|undefined=>v.against>.3?{now:tr`Let go. ${v.horse} leans on you.`}:v.took>.3?{now:tr`And let go.`}:v.took?{now:tr`Hold {collect}.`}:v.gave<1.8?{now:tr`Light. Hands still.`}:ask?tr`Hold {collect} for one stride.`:undefined
 export const lines:((v:View)=>Line)[]=[
  // Walk and canter
  // One key from the halt into the canter: the legs. Whoever does nothing hears it in another
  // way, and then once more.
- v=>v.gait===0?v.legs?v.in<6?tr`{jump} Both legs, and he walks on.`:v.in<14?tr`Press {jump} once, and he walks on.`:tr`${v.horse} is waiting for you. {jump} Both legs.`:v.in<6?tr`{up} Walk on.`:v.in<14?tr`Hold {up}, and he walks on.`:tr`${v.horse} is waiting for you. Hold {up}.`:
-  v.gait===1?again(v)??(v.in<4.4?v.look:v.legs?tr`{jump} Both legs, once in each stride, until he trots.`:tr`{up} Trot.`):
+ v=>v.gait===0?v.legs?v.in<6?tr`{jump} Squeeze with your legs, and he walks on.`:v.in<14?tr`Press {jump} once, and he walks on.`:tr`${v.horse} is waiting for you. {jump} Squeeze.`:v.in<6?tr`{up} Walk on.`:v.in<14?tr`Hold {up}, and he walks on.`:tr`${v.horse} is waiting for you. Hold {up}.`:
+  v.gait===1?again(v)??(v.in<4.4?v.look:v.legs?tr`{jump} Squeeze once in each stride, until he trots.`:tr`{up} Trot.`):
   v.gait===2?v.next===2&&v.landed<1.7?tr`Your first jump.`:v.fell&&v.legs?canter(v):v.in<2.4?tr`Trot, two beats.`:again(v)??canter(v):
   v.next>v.last?tr`Through the flags.`:
-  v.next===1&&v.strides<7?v.legs?tr`The first fence. {jump} Legs, until he jumps.`:tr`The first fence. Sit still, he jumps.`:
+  v.next===1&&v.strides<7?v.legs?tr`The first fence. {jump} Squeeze, until he jumps.`:tr`The first fence. Sit still, he jumps.`:
   v.next===2&&v.landed<2.6?tr`Your first jump.`:
   v.strides<4?'':
   v.next===1&&v.in<2&&!v.fell?tr`Canter, three beats.`:!v.legs?'':
@@ -58,13 +58,13 @@ export const lines:((v:View)=>Line)[]=[
   v.landed>=4&&v.landed<8.5&&v.idle<2.2&&v.next<4&&v.next>1?v.next===2?tr`In Paris they count the same three beats.`:tr`A glass roof, and the whole stand goes quiet.`:
   // From the second fence on she only speaks when nothing comes any more.
   v.next>1&&v.beats>=3?v.idle>2.2?tr`{jump} Again, once a stride.`:'':
-  v.beats>=3?v.idle>1.4?tr`{jump} Again, once a stride.`:tr`That was the beat.`:v.missed?between_():tr`{jump} Legs, on every third beat.`,
+  v.beats>=3?v.idle>1.4?tr`{jump} Again, once a stride.`:tr`That was the beat.`:v.missed?between_():tr`{jump} Squeeze on every third beat.`,
  // Straight and turn
  v=>!v.canter?canter(v):!v.started?tr`{left} {right} You steer now.`:v.next>v.last?tr`Through the flags.`:
   v.turn?v.turn>0?tr`Turn {right}.`:tr`Turn {left}.`:v.strides<14?tr`Look at the middle of the fence.`:tr`Straight on. Look for ${v.next}.`,
  // Leg in the beat
  v=>!v.canter?canter(v):v.next>v.last?tr`Through the flags.`:v.missed?between_():
-  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One push a stride.`:v.power<.5||v.idle>2?tr`{jump} Legs, on every third beat.`:tr`Good canter. Keep it.`,
+  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One push a stride.`:v.power<.5||v.idle>2?tr`{jump} Squeeze on every third beat.`:tr`Good canter. Keep it.`,
  // Round the leg
  v=>{
   if(!v.canter)return canter(v)
@@ -90,8 +90,8 @@ export const lines:((v:View)=>Line)[]=[
   if(v.next>v.last)return tr`Through the flags.`
   if(v.strides<2.5)return v.took?{now:tr`Let go before the fence.`}:tr`Hands still.`
   if(v.missed)return between_()
-  if(v.legs&&v.power<.45&&!v.took&&v.gave>.5)return tr`{jump} Leg first.`
-  return halt(v,v.balance<.78||v.turn!==0)??(v.legs&&v.idle>2.2?tr`{jump} Legs, on the third beat.`:v.turn?'':tr`Look for ${v.next}.`)
+  if(v.legs&&v.power<.45&&!v.took&&v.gave>.5)return tr`{jump} Squeeze first.`
+  return halt(v,v.balance<.78||v.turn!==0)??(v.legs&&v.idle>2.2?tr`{jump} Squeeze on the third beat.`:v.turn?'':tr`Look for ${v.next}.`)
  },
  // Shorter and longer
  v=>{
@@ -120,10 +120,10 @@ export const lines:((v:View)=>Line)[]=[
  v=>{
   if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
-  if(v.legs&&v.landed<1.5&&(v.next===3||v.next===5))return tr`{jump} Leg, now.`
+  if(v.legs&&v.landed<1.5&&(v.next===3||v.next===5))return tr`{jump} Squeeze now.`
   if(v.turn||v.took)return halt(v,true)??''
   if(v.missed)return between_()
-  if(v.legs&&v.power<.5&&v.strides<14)return tr`{jump} Leg, up to the fence.`
+  if(v.legs&&v.power<.5&&v.strides<14)return tr`{jump} Squeeze, up to the fence.`
   if(fit(v))return fit(v)
   return v.next===1?tr`Single fence first.`:v.next===2?tr`Two strides inside. Look at the second fence.`:v.next===4?tr`One stride inside. Look at the second fence.`:''
  },
@@ -134,7 +134,7 @@ export const lines:((v:View)=>Line)[]=[
   if(!v.started)return tr`Seven jumps, by number.`
   if(v.turn||v.took)return halt(v,true)??''
   if(v.next===4)return v.landed<1.6?tr`Sit up. Five strides.`:''
-  if(v.legs&&v.power<.5&&v.strides<14)return tr`{jump} Leg. No power yet.`
+  if(v.legs&&v.power<.5&&v.strides<14)return tr`{jump} Squeeze. No power yet.`
   if(fit(v))return fit(v)
   if(v.next===5)return tr`Two strides inside.`
   return v.next===7?tr`Last fence. Keep this canter.`:''
@@ -142,7 +142,7 @@ export const lines:((v:View)=>Line)[]=[
 ]
 // What each lesson is there for. It stands at the edge of the picture and fills
 // while one rides.
-export const goals=[tr`Walk, trot, canter, leg, jump`,tr`Three fences in the middle`,tr`Power out of three turns`,tr`Three turns, leg and rein`,tr`Take and give, four times`,tr`24 m in six, seven, five`,tr`Six fences, hands forward`,tr`Two doubles`,tr`Seven jumps clear`]
+export const goals=[tr`Walk, trot, canter, jump`,tr`Three fences in the middle`,tr`Power out of three turns`,tr`Three turns, leg and rein`,tr`Pull and let go, four times`,tr`24 m in six, seven, five`,tr`Six fences, hands forward`,tr`Two doubles`,tr`Seven jumps clear`]
 // What happened, and what to try. First the numbers, then one instruction.
 export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:string,horse:string,way:-1|0|1=0):string{
  const cm=j?.off===undefined?0:Math.round(Math.abs(j.off)*100),side=j?.side??0,wide=Math.abs(side).toFixed(1)
@@ -150,21 +150,21 @@ export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:str
   case 'past':return tr`Past ${fence}. Turn sooner.`
   case 'order':return tr`${fence} comes first.`
   case 'lost':return way?way>0?tr`Next is ${fence}. Turn {right}.`:tr`Next is ${fence}. Turn {left}.`:tr`Next is ${fence}. Look for it.`
-  case 'turn':return tr`Heavy after the turn. {collect} before it, and let go.`
-  case 'landing':case 'balance':return tr`Heavy. {collect} six strides out, and let go.`
+  case 'turn':return tr`Off balance after the turn. {collect} before it, and let go.`
+  case 'landing':case 'balance':return tr`Off balance. {collect} six strides before it, and let go.`
   case 'impulsion':return tr`No power. {jump} once a stride, out of the turn.`
-  case 'behind':return tr`Left behind in the air. Hold {up} at the take-off.`
-  case 'ahead':return tr`On the neck too soon. Wait for the take-off.`
-  case 'mouth':return tr`Your hand held in the air. Hold {up} there.`
+  case 'behind':return tr`You leaned forward too late. Hold {up} at the take-off.`
+  case 'ahead':return tr`You leaned forward too soon. Wait for the take-off.`
+  case 'mouth':return tr`You pulled the reins in the air. Hold {up} there.`
   // A hand's breadth is no side.
   case 'line':return Math.abs(side)<.15?tr`Look at the middle while you turn.`:side<0?tr`${wide} m left of the middle. Look at the middle while you turn.`:tr`${wide} m right of the middle. Look at the middle while you turn.`
-  case 'narrow':return tr`He ran past. Be straight three strides out.`
-  case 'angle':return tr`Crooked. Go deeper into the turn.`
+  case 'narrow':return tr`He ran past. Be straight for the last three strides.`
+  case 'angle':return tr`Crooked. Ride the turn wider.`
   case 'slow':case 'spread':return tr`Too slow. {jump} out of the turn, and {up}.`
   case 'fast':case 'heat':return tr`Too fast. Sit back with {down}.`
-  case 'deep':return cm?tr`${cm} cm too close. {down} and {collect} six strides out.`:tr`Too close. {down} and {collect} six strides out.`
+  case 'deep':return cm?tr`${cm} cm too close. {down} and {collect} six strides before it.`:tr`Too close. {down} and {collect} six strides before it.`
   case 'wide':case 'inside':return cm?tr`${cm} cm too close. {jump} once a stride, and ride forward to it.`:tr`Too close. {jump} once a stride, and ride forward to it.`
-  case 'long':return cm?tr`${cm} cm too far off. {up} and {jump} six strides out.`:tr`Too far off. {up} and {jump} six strides out.`
+  case 'long':return cm?tr`${cm} cm too far off. {up} and {jump} six strides before it.`:tr`Too far off. {up} and {jump} six strides before it.`
   case 'sight':case 'trust':return tr`${horse} was looking at it. {jump} when the ears go forward.`
   default:return tr`The same again.`
  }
@@ -172,22 +172,22 @@ export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:str
 export const offMiddle=(j:Judged)=>wrong(j,'line',j.fence,'')
 export const counted=(rode:number,asked:number)=>rode>asked?tr`${rode} strides. ${asked} was the plan. Longer.`:tr`${rode} strides. ${asked} was the plan. Shorter.`
 // Legs and hands in a turn to the left (below 0) or to the right.
-export const noLeg=(way:number)=>way<0?tr`No inside leg. {latL} once a stride, all the way round.`:tr`No inside leg. {latR} once a stride, all the way round.`
+export const noLeg=(way:number)=>way<0?tr`No leg in the turn. {latL} once a stride, all the way round.`:tr`No leg in the turn. {latR} once a stride, all the way round.`
 export const straightOn=(way:number)=>way<0?tr`Both legs send him straight. In the turn {latL} alone.`:tr`Both legs send him straight. In the turn {latR} alone.`
-export const noRein=(way:number)=>way<0?tr`Nothing held him outside. Hold {long} through the turn.`:tr`Nothing held him outside. Hold {short} through the turn.`
-export const heavyRound=(way:number,fence:string)=>way<0?tr`Heavy at the end of the turn. Hold {long} until you see ${fence}.`:tr`Heavy at the end of the turn. Hold {short} until you see ${fence}.`
-export const pulled=(way:number)=>way<0?tr`Pulled round on the inside rein. Leave {short}, {latL} turns.`:tr`Pulled round on the inside rein. Leave {long}, {latR} turns.`
+export const noRein=(way:number)=>way<0?tr`He drifted wide. Hold {long} through the turn.`:tr`He drifted wide. Hold {short} through the turn.`
+export const heavyRound=(way:number,fence:string)=>way<0?tr`Off balance at the end of the turn. Hold {long} until you see ${fence}.`:tr`Off balance at the end of the turn. Hold {short} until you see ${fence}.`
+export const pulled=(way:number)=>way<0?tr`You pulled him round. Leave {short}, {latL} turns.`:tr`You pulled him round. Leave {long}, {latR} turns.`
 export const powerless=()=>tr`No power out of the turn. {jump} once a stride.`
-export const heavy=(leant:boolean)=>leant?tr`You held on. One stride, then let go.`:tr`Heavy. {collect} in the turn for one stride, and let go.`
+export const heavy=(leant:boolean)=>leant?tr`You held on. One stride, then let go.`:tr`Off balance. {collect} in the turn for one stride, and let go.`
 // After the second time something is taken off the rider's hands, once.
 export const lent={
- line:(horse:string)=>tr`${horse} takes the line this time.`,
+ line:(horse:string)=>tr`${horse} steers this time.`,
  ask:(horse:string)=>tr`${horse} jumps alone this time.`,
  all:(horse:string)=>tr`${horse} does this one alone.`
 }
 // What is different when the rider changes how much the horse does.
 export const eased={
- all:(horse:string)=>tr`${horse} keeps the line and jumps alone. You set the pace.`,
+ all:(horse:string)=>tr`${horse} steers and jumps alone. You set the pace.`,
  some:(horse:string)=>tr`You ride. ${horse} helps after two mistakes.`,
  none:(horse:string)=>tr`You ride. ${horse} does only what you ask.`
 }

@@ -9,7 +9,7 @@ import {cardRise,frontRow} from './crowd-acting'
 import {ringLight} from './crowd-light'
 import {neckAt} from './crowd-necks'
 import {pairFrom,type Guest} from './crowd-parties'
-import {restCode,restGL,seatFirst} from './crowd-rest'
+import {myLike,restCode,restGL,seatFirst} from './crowd-rest'
 import {coolness,indoors,placeOf,type Hat,type HatKind} from './crowd-wardrobe'
 
 const {sin,cos,max,min,abs,floor,hypot,PI,exp}=Math
@@ -145,11 +145,11 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  uniform sampler2D neckTable;float pose_;
  vec3 neckOf(float k){int i=int(k+.5)+int(cell.x+.5);return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}`,`
   vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x),eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
-  float size=abs(trait.z),flip=sign(trait.z),seated=cell.w,up_,rise_,back_=step(1.5,mod(hold.w,4.));pose_=act(seated*${frontRow.toFixed(2)}*(1.-back_),up_,rise_);rise_*=back_*seated;pose_=min(pose_,4.);
+  float size=abs(trait.z),flip=sign(trait.z),seated=cell.w,up_,rise_,back_=step(1.5,mod(hold.w,4.));pose_=act(seated*${frontRow.toFixed(2)}*(1.-back_),up_,rise_);rise_*=back_*seated;pose_=min(pose_,4.);${myLike}
   float rest_k=seated>.5&&hold.w>3.5?restAt(hold.w,trait.y):0.,stands=seated*step(3.5,pose_),bad=step(2.5,pose_)*step(pose_,3.5),first=trait.x*8.;if(seated>.5)first=${seatFirst('rest_k')};
   vec3 n0=neckOf(first);
   // Hands at the face or arms in the air: these pictures have no neck of their own, so that of one who claps is taken.
-  if(n0.y>1.5&&seated>.5){first=trait.x<27.5?trait.x*25.+5.:1156.+(trait.x-31.)*30.+5.;n0=neckOf(first);}
+  if(n0.y>1.5&&seated>.5){first=mine<27.5?mine*25.+5.:1156.+(mine-31.)*30.+5.;n0=neckOf(first);}
   vec2 horse=ride.xz-place.xz;float gap=length(horse),seen_=atan(dot(horse,right.xz),dot(horse,facing.xz)),keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x),reach=trait.w*keen*smoothstep(150.,35.,gap)*notices(),aim=clamp(seen_,-1.3,1.3);
   float whole=step(1.5,n0.y),turned=aim*mix(.24,mix(.80,.66,seated),whole)*reach,gaze=turned+clamp(mix(-n0.z*flip,aim-turned,min(1.,reach)),-1.02,1.02);
   float view=atan(dot(eye,right),dot(eye,facing)),a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,turn_=seated>.5?clamp(a/.50615+2.,0.,4.):mod(a/.785398+8.,8.),i0=seated>.5?min(3.,floor(turn_)):floor(turn_),i1=seated>.5?i0+1.:mod(i0+1.,8.);

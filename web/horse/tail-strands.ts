@@ -29,20 +29,20 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  // Hair has not one length. Every third wisp goes down to the end, the others stop on the way, and so
  // the tail thins out by itself. One that is cut level has the scissors for that.
- const stop=locks.map(({long})=>{const deep=r()<(full?.46:.34),u=r();return level?1:long*(deep?.95+.08*u:.60+.33*u**.8)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(1.1+1.3*v):0})
+ const stop=locks.map(({long})=>{const deep=r()<(full?.46:.34),u=r();return level?1:long*(deep?.96+.14*u:.60+.38*u**.8)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(1.1+1.3*v):0})
  // On the dock grows short hair, a finger to a hand and a half long. It covers where the long hair begins, or a tail starts like a brush in its handle.
  const upper=locks.flatMap(({sections},i)=>i>=heart&&sections[0].h<.15?[i]:[])
  for(let i=0;i<most;i++){
   // Most lie on the outer locks, where they are seen. Every strand has a little will of its own, one in
   // four stands off, and a few fly: they are what makes the outline of a tail soft.
-  const tuft=r()<TUFTS,lock=tuft?upper[Math.floor(upper.length*r())]:Math.floor(r()<.16?heart*r():heart+(count-heart)*r()),w=r(),k_=1-.55*combed,wild=flies[lock]||(w<.06*k_?1.7+1.8*r():w<.27*k_?.45+.7*r():.06+.16*r()),first=9*(n+1)*lock,last=first+9*(tuft?3:n)
+  const tuft=r()<TUFTS,lock=tuft?upper[Math.floor(upper.length*r())]:Math.floor(r()<.16?heart*r():heart+(count-heart)*r()),w=r(),k_=1-.55*combed,wild=flies[lock]||(w<.09*k_?1.5+2.2*r():w<.24*k_?.45+.8*r():.05+.14*r()),first=9*(n+1)*lock,last=first+9*(tuft?3:n)
   place.set([lock,2*r()-1,2*r()-1,r()],4*i)
   // How much of the sky reaches it: little between the locks of the heart.
   const open=clip((locks[lock].dist-.25)/.75)
-  shape.set([tuft?.035+.105*r()**1.5+.35*Math.max(0,locks[lock].sections[0].h):level?.93+.07*r():stop[lock]*(Math.abs(wild)>1?.78+.30*r():.74+.30*r()**.6),wild,.65+.75*r()**2,.30+.70*open],4*i)
+  shape.set([tuft?.035+.105*r()**1.5+.35*Math.max(0,locks[lock].sections[0].h):level?.93+.07*r():stop[lock]*(Math.abs(wild)>1?.80+.36*r():.68+.40*r()**.45),wild,.65+.75*r()**2,.30+.70*open],4*i)
   // Hair that lies outside has seen more sun, and no two are alike.
   // On a black tail these differences are glints, on a pale one they would be grain.
-  const pale=clip(7*(.3*colors[first]+.6*colors[first+1]+.1*colors[first+2])),u=r(),light=(.50+1.0*u**1.7+pale*(.27-.62*u**1.7+.12*u))*(.72+.40*open),sunned=1+(1-.6*pale)*(wild>.4?.5:r()<.08?.7:.06)
+  const pale=clip(7*(.3*colors[first]+.6*colors[first+1]+.1*colors[first+2])),u=r(),light=(.50+1.0*u**1.7+pale*(.27-.62*u**1.7+.12*u))*(.72+.40*open),sunned=1+(1-.6*pale)*(wild>.4?.5:r()<.15?1.1:.06)
   for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light*(1+.35*(sunned-1));tip[3*i+k]=colors[last+k]*light*(1+(sunned-1)*(pale+(1-pale)*[1.25,1,.72][k]))}
  }
  for(const [name,list,size] of [['place',place,4],['shape',shape,4],['rootDye',root,3],['tipDye',tip,3]] as [string,Float32Array,number][])g.setAttribute(name,new T.InstancedBufferAttribute(list,size))

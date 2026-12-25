@@ -1,6 +1,6 @@
 import {say,tr} from '../../../content/text'
 import {coat} from '../../../content/coats'
-import {opened} from '../../contest'
+import {former,opened} from '../../contest'
 import {careerPages} from '../../career-pages'
 import {arrival,known,signed} from '../../career/arrival/play'
 import {farewell} from '../../career/last/play'
@@ -11,7 +11,7 @@ import {persist,settings} from '../apply'
 import {page} from '../flow'
 import {colours,entryName,spoken,toast} from '../format'
 import {doorFrame} from '../../interface/door'
-import {asNovice,lentAtFirst} from '../../interface/first-friday'
+import {asNovice,leads,lentAtFirst,mustBeTold} from '../../interface/first-friday'
 import {giveBack,lend} from '../../interface/ladder-page'
 import {minutes,seconds} from '../../interface/names'
 import {previewArena} from '../preview'
@@ -21,13 +21,16 @@ import {onScreen} from '../screens'
 import {app,assists} from '../state'
 import {goHome} from './home'
 opened.laid=()=>app.disk?.career?.state?.laid
+former.of=()=>app.disk?.career?.state
 export const career=careerPages({
  disk:()=>app.disk,store:persist,page,home:goHome,toast,
  // Jumping rounds end before three minutes, a ride across country takes longer.
  time:s=>s<180?seconds(s):minutes(s),colours,head:headOf,coat:i=>say(coat(lookOf(i).horse.coat).label),aids:assists,help:()=>app.cfg.help,preview(list){previewArena(list);offer(app.disk.career!)},
  tell:notify,keyed:t=>spoken(t),
  setHelp(n){app.cfg.help=n;settings()},
- prime(c,h){app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
+ led:()=>leads(app.disk,app.cfg),untold:()=>mustBeTold(app.disk,app.cfg),
+ // What was lent to the first evening goes back before the page says what is helped here.
+ prime(c,h){giveBack();app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
  arrive:(m,then)=>arrival(app.disk.career,m,then),board:then=>signed(app.disk.career,then),
  farewell:(h,then)=>farewell(app.disk.career,h,then),
  ride(c,fatigue,from){
@@ -35,7 +38,7 @@ export const career=careerPages({
   giveBack();if(asNovice(app.disk,app.cfg))settings()
   const help=lentAtFirst(app.disk,app.cfg);if(help)lend(help,course=>course===app.course)
   begin()
-  if(help)notify(spoken(tr`{jump} once in each stride. ${entryName(app.course,app.horse)} keeps to the line.`),6)
+  if(help)notify(spoken(tr`{jump} Squeeze once in each stride. ${entryName(app.course,app.horse)} keeps to the line.`),6)
  }
 })
 onScreen('career',{open:career.open,frame:doorFrame})

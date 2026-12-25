@@ -41,7 +41,7 @@ const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofenda
  30:['overcast_soil','Sergej Majboroda and Jarod Guest'],31:['mud_road','Sergey Rudavin and Jarod Guest'],32:['industrial_sunset','Sergej Majboroda and Jarod Guest'],
  33:['syferfontein_0d_clear','Greg Zaal and Jarod Guest'],34:['kloofendal_28d_misty','Greg Zaal and Jenelle van Heerden'],
  35:['rocky_ridge','Greg Zaal and Jarod Guest'],36:['snow_field_2','Sergej Majboroda and Jarod Guest'],37:['qwantani_dawn','Greg Zaal and Jarod Guest'],
- 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest']}
+ 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest'],43:['rustig_koppie','Greg Zaal and Jarod Guest']}
 const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
@@ -53,7 +53,7 @@ const footing={
  blades:[ours,'tools/assets/blades.py','Tufts of cut grass, generated']
 }
 const country={bark:['Dimitrios Savva',haven('pine_bark')],stone:['Amal Kumar',haven('rustic_stone_wall_02')],
- slab:['Rob Tuytel',haven('sandstone_cracks')],timber:['Rob Tuytel',haven('rough_wood')],ends:[ours,'tools/assets/country.py']}
+ timber:['Rob Tuytel',haven('rough_wood')],ends:['ambientCG',acg('TreeEnd002','TreeEnd003','TreeEnd004','TreeEnd005')],birch:['Charlotte Baglioni',haven('sakura_bark')]}
 const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle van Heerden'
 const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_sapling_small','island_tree_01','island_tree_02','fern_02','pachira_aquatica_01']
 const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
@@ -73,7 +73,7 @@ export function credit(id){
  }
  if(folder==='country'){
   const [author,source]=country[name.replace(/-n$/,'')]??[]
-  return author&&{author,source,rights:author===ours?'Original work':cc0,modification:'Colour and relief sheets packed by tools/assets/country.py'}
+  return author&&{author,source,rights:author===ours?'Original work':cc0,modification:name.startsWith('ends')?'Drawn out to true circles by tools/assets/ends.py':name.startsWith('birch')?'The relief of a cherry under the colours of a birch, tools/assets/birch.py':'Colour and relief sheets packed by tools/assets/country.py'}
  }
  if(folder==='wild'){
   if(name.startsWith('animals'))return {author:ours,source:'tools/assets/animals.py',rights:'Original work',modification:'Cattle, sheep and deer modelled from signed distances'}

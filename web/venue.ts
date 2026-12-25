@@ -62,7 +62,9 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  castLight(lit)
  const home=c.home?homeland(sc,c,performanceMode,photo):undefined
  const enter=home?home.enter:c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
- const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:landscape(sc,ring,performanceMode,photo),arena=c.mode===2||home?undefined:yield* stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
+ const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:yield* landscape(sc,ring,performanceMode,photo)
+ yield
+ const arena=c.mode===2||home?undefined:yield* stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(c.circuit?.site):undefined
  const roofed=['glass','hall'].includes(stops[c.circuit?.site??0].scene)
@@ -75,7 +77,12 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   const before=new Set(sc.children)
   border=!home&&(c.mode===0||c.mode===3)?borders(sc,c,performanceMode):undefined
   const skin=c.mode===2?skins():undefined
-  obs=c.mode===1?[]:c.g.map((g,i)=>c.home&&g.k===2?homeWater(sc,c,g,i,performanceMode,homeMaterial(performanceMode)):obstacle(sc,c,g,i,performanceMode,skin,enamel))
+  yield
+  const made:typeof obs=[]
+  if(c.mode!==1)for(const [i,g] of c.g.entries()){
+   made.push(c.home&&g.k===2?homeWater(sc,c,g,i,performanceMode,homeMaterial(performanceMode)):obstacle(sc,c,g,i,performanceMode,skin,enamel));yield
+  }
+  obs=made
   if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
   yield
   if(!home){
@@ -100,7 +107,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  // travelling with the horse still handles the moving pair.
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
- const bed=border||home||c.mode===1?ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined):undefined,grass=bed?.turf
+ const bed=border||home||c.mode===1?yield* ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined):undefined,grass=bed?.turf
  yield
  const measured=lit&&photo?lightVenue(sc,c,photo,performanceMode,cinematic):undefined
  const {main,sun}=venueLight(sc,c,{measured,light,sand:!!court,low:performanceMode,rich:cinematic,fords:obs,finish:()=>open?.finish()})
@@ -111,8 +118,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  let impacts:{x:number,y:number,z:number,t:number,vx:number,vy:number,vz:number}[]=[]
  const habitats=sc.children.filter((m):m is T.InstancedMesh=>m.userData.cell===true&&m instanceof T.InstancedMesh)
  const shade=contactShadows(sc,c,!!(border||court),!!court)
- const guide=c.mode===0||c.mode===3?lane(sc):undefined
- const turfLayer=guide&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
+ const jumping=c.mode===0||c.mode===3,guide=lane(sc,c.mode===2?(x,v)=>field(c,x,-v):undefined)
+ const turfLayer=jumping&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
  const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode,c.home,sandAt(c)):undefined
  const mow=turfLayer?clippings(grass):undefined
@@ -157,7 +164,11 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  }
  function selectSockets(camera:T.PerspectiveCamera,height:number){
   const focal=.5*height*camera.projectionMatrix.elements[5]
-  for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
+  // In the country the sky and the far hills stand round the lens, not round the horse: seen from far off, their ring would cut through the park.
+  if(c.land)sky.position.set(camera.position.x,0,camera.position.z)
+  // The country hides the fences far from the horse. A lens that stands somewhere else needs those round it all the same:
+  // the flags of the whole course are one piece, and would hang there without poles.
+  for(const o of obs){const d=camera.position.distanceTo(o.local.position);if(c.mode===2&&d<235)o.local.visible=true;o.range?.(d,focal)}
   gathered?.(camera.position)
  }
  const added=parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})

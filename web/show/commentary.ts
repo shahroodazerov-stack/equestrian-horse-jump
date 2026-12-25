@@ -29,8 +29,8 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'foe'
  // The last two fences of a round that is still clear.
  |'home'
- // He rides beside his line.
- |'lost'
+ // He rides beside his line, and after a while he is still looking for it.
+ |'lost'|'still'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -158,8 +158,9 @@ export class Commentary{
  private homed=new Set<number>()
  // He is riding beside his line: then nobody says how well it is going.
  private lost=false
+ private strayed=0
  // It is said when it happens, whatever they had planned for later.
- stray(lost:boolean,now:number){if(lost&&!this.lost)this.think=Math.min(this.think,now+12);this.lost=lost}
+ stray(lost:boolean,now:number){if(lost&&!this.lost){this.think=Math.min(this.think,now+12);this.strayed=now}this.lost=lost}
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
@@ -289,6 +290,8 @@ export class Commentary{
  }
  private react(cue:Group,m:Moment,wait:number){
   // A pole on the ground is said first and to its end, unless the round stops there.
+  // A stride without a seat is nothing much. Every third one is worth a word, and none of them stops another sentence.
+  if(m.kind==='unseated'&&(m.value??0)<.33&&(this.busy>m.tick||this.cue||this.roll('seat',m.tick)>.35))return
   if(!grave.has(m.kind)){
    if(fallen.has(this.cue!))return
    const s=this.said.at(-1);if(big.has(m.kind)&&!(s&&s.until>m.tick&&fallen.has(s.group)))this.hush(m.tick)
@@ -378,6 +381,8 @@ export class Commentary{
    if(cue==='neat'&&this.lost)return void(this.think=t+30)
    if(cue==='neat'&&this.homeward(room))return
    if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
+   // Nobody needs the fourth pole read out to him: what he can still ride for is worth more.
+   if((cue==='rail'||cue==='recap')&&this.sore()&&this.dare(room))return
    let done=cue==='split'?this.pick({split:9},room,{...f,leader:this.gap!.name}):this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
    if(done&&cue==='split'&&this.foe?.name===this.gap!.name)this.foe=undefined
@@ -387,10 +392,12 @@ export class Commentary{
    if(!done&&room<2.2&&cue!=='stop')this.think=Infinity
    return
   }
-  // Beside the line there is one sentence about that, and otherwise nothing.
-  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')&&this.pick({lost:9},4,{...f,lost:true}))this.think=this.busy+rate;return}
+  // Beside the line there is one sentence about that, and otherwise nothing. Only whoever looks for his fence for a
+  // long time is not left alone with it.
+  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')?this.pick({lost:9},4,{...f,lost:true}):t-Math.max(this.strayed,this.said.at(-1)?.until??0)>10*rate&&(this.pick({still:9},6,{...f,lost:true})||this.pick({still:9},6,{...f,lost:true},true)))this.think=this.busy+rate;return}
   // The gap itself. Nothing may run into the last strides.
   const room=left-1.05;if(room<1.25)return
+  if(this.dare(room))return
   // The rail of a moment ago has not been explained yet.
   const was=this.open_;if(was&&t-was.jump.land>13*rate)this.open_=undefined
   if(this.open_&&this.open_.jump!==this.jump&&!this.halted){
@@ -419,6 +426,11 @@ export class Commentary{
   for(const k in w){const n=this.groups[k as Group]??0,all=w[k as Group]!,less=all-n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5);w[k as Group]=dull&&all>0?Math.max(.4,less):less}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
+ }
+ // Three down: the word that gives the rest of the round a purpose goes before everything else, as soon as there is time for it.
+ private dare(room:number){
+  if(this.kept>=0||this.halted||!this.sit.rider.you||this.rails.length<3||!this.pick({dare:9},room))return false
+  this.kept=0;this.open_=undefined;this.owed=[];this.think=this.busy+Math.round((.5+1.3*this.roll('then',this.now))*rate);return true
  }
  // One breath before each of the last fences, if nobody has spoken for a while. It is the most
  // exciting moment of the round, and seventeen seconds without a voice sound like a dead line.
@@ -503,6 +515,12 @@ export class Commentary{
   }
   f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wets.length
   f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
+  const {beside}=this.sit
+  if(beside&&!m.stops&&m.faults===4*this.rails.length){
+   const by=Math.round((time+m.faults-beside.time)*100)/100;f.mate=family(beside.name)
+   if(!by)f.tie=true;else if(by<0)f.mateUp=-by;else f.mateDown=by
+   f.cheap=f.onlyRail&&by>0&&by<4
+  }
   if(this.sit.class.placed===false)return f
   // Nobody takes the lead with nobody behind him, unless he is clear.
   f.place=place;f.leads=place===1&&(!m.faults||this.sit.went.length>0)

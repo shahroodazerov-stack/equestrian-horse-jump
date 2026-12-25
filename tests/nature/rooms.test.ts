@@ -9,23 +9,23 @@ import {wayOf} from '../../web/nature/progress'
 import {ahead,behind,clearOf,culmAt,growRooms,hangs,head,hides,inWindow,roomsOf,sightsOf} from '../../web/nature/rooms'
 import {buildRooms} from '../../web/nature/rooms-build'
 import {skirts} from '../../web/nature/skirts'
+import {views} from '../../web/nature/close'
 import {skirt} from '../../tools/assets/skirts.mjs'
 
 // The table of the crowns is the one that belongs to the trees.
 for(const name of ['giant3','oak0+','birch1','maple3+'])assert.equal(skirts[name][2],skirt(name),`${name}: run tools/assets/skirts.mjs`)
-// What a course is remembered for: no room begins in it (metres from web/nature/moments).
-const views:Record<string,readonly (readonly [number,number])[]>={jungle:[[750,990]],heather:[[985,1400]],bluegrass:[[1700,2420]],autumn:[[1925,2190]],shore:[[700,1000]],lavender:[[1172,1650]],blossom:[[2064,2310]],alps:[[0,90]]}
 let built=0
 for(const c of trails){
  const list=roomsOf(c);if(!list.length)continue
  const r=relief(c)!,way=wayOf(r),g=growRooms(r,[],[],false),clear=clearOf(r),sights=sightsOf(c),jumps=c.g.filter(q=>q.k>0&&!q.alt).map(q=>way.nearest(q.p[0],q.p[1])),both=[...c.route,...suggested(c,true)];built++
  const at=(o:{x:number,v:number})=>`${c.name}, metre ${way.nearest(o.x,o.v).toFixed(0)}`
- for(const [i,o] of list.entries()){
-  assert.ok(o.to>o.from&&(!i||o.from>list[i-1].to),`${c.name}: the rooms follow each other`)
+ for(const [i,o] of [...list].sort((a,b)=>a.from-b.from).entries()){const row=[...list].sort((a,b)=>a.from-b.from)
+  assert.ok(o.to>o.from&&(!i||o.from>row[i-1].to),`${c.name}: the rooms follow each other`)
   for(const [a,b] of views[c.land!]??[])assert.ok(o.to<=a||o.from>=b,`${o.name} stands in a moment of ${c.name}`)
   if(o.kind!=='open')for(const m of jumps)assert.ok(o.to<=m-ahead+1||o.from>=m+behind,`${o.name}: a fence at ${m.toFixed(0)}`)
  }
  assert.ok(list[0].from<900,`${c.name}: the first room comes in the first ninety seconds`)
+ assert.deepEqual(g.lost,[],`${c.name}: a tree of the table found no place`)
  // Nothing stands where a horse goes, and no crown hangs into the way of rider or lens.
  for(const p of g.plants){const o={x:p.x,v:-p.z},d=clear(o.x,o.v);assert.ok(d>=4.5,`${at(o)}: ${p.name} ${d.toFixed(1)} m from the way`);assert.ok(!hangs(r,clear,p.name!,o.x,o.v,p.h,p.w*2/((skirts[p.name!.replace('!','')]?.[1]??1)*p.h/(skirts[p.name!.replace('!','')]?.[0]??1))*.58+.42,p.yaw),`${at(o)}: ${p.name} hangs into the way`)}
  for(const k of g.culms){assert.ok(clear(k.x,k.v)>=4.5,`${at(k)}: bamboo in the way`);for(let u=0;u<=1;u+=.05){const [a,b]=culmAt(k.h,k.lean,u),x=k.x+a*Math.cos(k.turn),v=k.v+a*Math.sin(k.turn);if(clear(x,v)<4.5)assert.ok(k.y+b>r.height(x,v)+head-.25,`${at(k)}: a culm ${(k.y+b-r.height(x,v)).toFixed(1)} m above the way`)}}
@@ -47,6 +47,10 @@ for(const c of trails){
  // The shaders of the banks and the bamboo: a word for the compiler that does not begin its line stops the whole mesh, and then a tunnel is missing.
  const root=new T.Group(),seen=new Set<T.Material>();growRooms(r,[],[],false);buildRooms(root,r,{value:0},false)
  root.traverse(e=>{const m=(e as T.Mesh).material as T.Material|undefined;if(!m||seen.has(m))return;seen.add(m);const own=T.ShaderLib[m instanceof T.MeshStandardMaterial?'standard':'lambert'],s={uniforms:{},vertexShader:own.vertexShader,fragmentShader:own.fragmentShader};m.onBeforeCompile(s as never,null as never);for(const text of [s.vertexShader,s.fragmentShader])for(const line of text.split('\n'))assert.ok(!/\S\s*#\s*(if|define|endif|include|else)/.test(line.replace(/\/\/.*/,'')),`${m.name}: ${line.slice(0,120)}`)})
+ // What people have put beside the way: no corner of it where a horse, a rider or the lens comes through, and none before a fence.
+ const corner=new T.Vector3(),wrong=new Set<string>();root.traverse(e=>{if(!/^(Things|Roots|Creek|Standing stones|Lintels|Clapper bridge|Peat bank|Fallen roof trees|Dam and lodge)/.test(e.name)||!(e instanceof T.Mesh))return;const pos=e.geometry.getAttribute('position') as T.BufferAttribute;for(let i=0;i<pos.count;i++){corner.fromBufferAttribute(pos,i).applyMatrix4(e.matrixWorld);const x=corner.x,v=-corner.z,d=clear(x,v),up=corner.y-r.height(x,v),o={x,v}
+   if(d<(e.name.startsWith('Roots')?4.3:4.45)&&up>(e.name.startsWith('Roots')?.35:.12)&&up<head-.05)wrong.add(`${at(o)}: ${e.name} in the way`)
+   if(up>.45&&i%3===0)for(const s of sights)if(Math.abs(s.gx-x)<60&&Math.abs(s.gv-v)<60&&hides(s,x,v,-.25))wrong.add(`${at(o)}: ${e.name} before a fence`)}});assert.ok(!wrong.size,[...wrong].slice(0,30).join('\n'))
  if(g.culms.length)assert.ok(root.children.some(e=>e.name.startsWith('Bamboo')),`${c.name}: no bamboo`)
 }
 assert.ok(built>=1)

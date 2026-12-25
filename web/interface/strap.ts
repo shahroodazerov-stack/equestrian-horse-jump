@@ -38,5 +38,13 @@ export function strap(r:Reading){
   if(l){put(tag.children[0],l.text);put(tag.children[1],l.value??'');tag.className='above'+(l.tone?' '+l.tone:'')}
  }
 }
+// What is said to the rider stands beside the strap, and the strap is as long as his name.
+let long:ResizeObserver|undefined
 // A new ride begins without faults and without a memory.
-export function restart(){points=0;line=''}
+export function restart(){
+ points=0;line=''
+ long?.disconnect();const me=document.querySelector('.strap .me'),hud=el('hud');if(!me||!hud)return
+ // Without a strap the place stays where it was.
+ long=new ResizeObserver(()=>{const w=me.getBoundingClientRect().width;w?hud.style.setProperty('--strap',w.toFixed(1)+'px'):hud.style.removeProperty('--strap')})
+ long.observe(me)
+}

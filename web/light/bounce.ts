@@ -55,7 +55,8 @@ const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.
 // Only cloth, velvet and a coat have fibres at the outline. Leather, steel, rubber, the thread round a plait,
 // the plait itself and a single hair don't, and most of their edges lie before the horse and not before the
 // sky: there it drew a light line of dots round every plait, strap and rein, seen from the saddle.
-const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^onBeforeCompile|^cast-body/
+ // Nor has skin: read as wool, a face against a low sun had thin pale lines at lids, nostrils and chin.
+ const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^living-|^own-ha|^onBeforeCompile|^cast-body/
 const fibres=(id:string)=>fuzz[plain.test(id)?'none':/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':'cloth']
 const pars=`
  uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,skyAround[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;uniform vec4 rimA[${most}],rimB[${most}];
@@ -122,6 +123,8 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  const standard=m instanceof T.MeshStandardMaterial
  if(standard){m.envMap=env}
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
+ // The copy of a coat that has it (web/view/ghost.ts) brings it along. Twice does not compile.
+ if(id.includes('-place'))return
  // The people who hand over the prize (web/people/cast-body.ts) stand beside him in the ring.
  const guest=/^cast-body/.test(id)
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
@@ -317,7 +320,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
  // stand beside him on the same sand. Without this the ground gave them no light at all.
  // So do the three who hand over the prize (`beside`, web/people/givers.ts).
- const guests=new Map<T.Object3D,T.Material[]>();let many=-1
+ const guests=new Map<T.Object3D,T.Material[]>();let many=-1,youngest:T.Object3D|undefined
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
   before.apply(scene,all);const [r,,lens]=all
@@ -333,8 +336,9 @@ onVenue('bounce',({scene,course,low,sun})=>{
    place.groundLight.value=ground!.texture;place.groundBox.value.set(box.x,box.z,box.w,box.l);place.roomEye.value.copy(eye);place.roomHalf.value.set(dress?25:50,40,dress?46:64)
    if(!coat.length)lit(pair,coat)
   }
-  if(scene.children.length!==many){
-   many=scene.children.length
+  // One may go and another come in the same moment, and then there are as many as before.
+  if(scene.children.length!==many||scene.children[many-1]!==youngest){
+   many=scene.children.length;youngest=scene.children[many-1]
    for(const [o,own] of guests)if(o.parent!==scene){guests.delete(o);coat=coat.filter(m=>!own.includes(m))}
    for(const o of scene.children)if((o.name.startsWith('Placed ')||o.userData.beside)&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }

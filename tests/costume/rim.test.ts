@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {litByPlace} from '../../web/light/bounce'
+import {receiveLight} from '../../web/riding-light'
 import {fibresOf} from '../../web/people/suit'
 import {supple} from '../../web/costume/fabrics'
 
@@ -23,3 +24,17 @@ assert.equal(fibresOf({rough:.4,...plain}),0)
 assert.equal(fibresOf({rough:.8,sheen:.2,...plain}),1)
 const glove=fibresOf(supple(new T.Color('#1b1b1d'),new T.Color('#1b1b1d'),new T.Texture()));assert.ok(glove>0&&glove<.5)
 console.log('edge of leather 0, of a glove',glove,'of cloth',edge('tack-sleeve-wool'))
+// The pair that rides beside him wears copies of coats, some of which have the light of the place already.
+{
+ const m=new T.MeshPhysicalMaterial();litByPlace(m,new T.Texture(),false)
+ const copy=m.clone();copy.onBeforeCompile=m.onBeforeCompile;copy.customProgramCacheKey=m.customProgramCacheKey;litByPlace(copy,new T.Texture(),false)
+ const shader={uniforms:{},vertexShader:'',fragmentShader:T.ShaderLib.physical.fragmentShader};copy.onBeforeCompile(shader as never,undefined as never)
+ assert.equal(shader.fragmentShader.split('vec3 roomRay(').length,2)
+}
+// A rein is one material for every pair in the ring. It takes the light of the ring once, however many
+// come, or each of them would need a shader of its own. And it keeps it until the last one has gone.
+{
+ const rein=new T.MeshPhysicalMaterial(),pairs=[0,1,2].map(()=>{const g=new T.Group();g.add(new T.Mesh(new T.BufferGeometry(),rein));return g}),map=new T.Data3DTexture(new Uint8Array(4),1,1,1),plain=rein.customProgramCacheKey()
+ const gone=pairs.map(p=>receiveLight(p,map)),lit=rein.customProgramCacheKey();assert.equal(lit,plain+'-riding-light')
+ gone[0]();gone[1]();assert.equal(rein.customProgramCacheKey(),lit);gone[2]();assert.equal(rein.customProgramCacheKey(),plain)
+}

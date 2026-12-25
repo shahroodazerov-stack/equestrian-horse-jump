@@ -14,7 +14,7 @@ import {noise} from '../weather'
 import {harrow,sandTraffic} from '../harrow'
 import {canterTracks,priorStrides} from '../divots'
 import {courtTraffic,previousTests} from '../court-bed'
-import type {Course} from '../../content/courses'
+import type {Course,Gate} from '../../content/courses'
 import type {Ground} from '../physics/ground'
 import {readHole,trail} from './holes'
 import {railBox,type RailBox} from './rail-box'
@@ -396,6 +396,23 @@ export const sandOf=(m:T.Material)=>beds.get(m)
 const courses=new WeakMap<T.Material,Course>()
 export const layFor=(m:T.Material,c:Course)=>{courses.set(m,c)}
 
+// The crew carries a fence out for the prize-giving and rakes the place: the dark ground where
+// everybody took off and landed goes with it, and what was wet is turned under. No fences bring everything back.
+const crews=new WeakMap<T.Material,(gone:readonly Gate[])=>void>()
+export const rakedOver=(m:T.Material,gone:readonly Gate[])=>crews.get(m)?.(gone)
+// Metres before and behind it that belong to it, and beside its poles. The edge is a metre and a half wide.
+const before=5,aside=1.6,edge=1.5
+export function smoothed(page:Uint16Array,w:number,bed:Pick<Bed,'width'|'length'|'mid'>,gone:readonly Gate[]){
+ const step=bed.width/(w-1),h=page.length/4/w,from=T.DataUtils.fromHalfFloat,to=T.DataUtils.toHalfFloat,past=(d:number)=>{const t=Math.min(1,Math.max(0,d/edge));return t*t*(3-2*t)}
+ for(const g of gone){
+  const far=g.l/2+before+edge,x0=g.p[0]+g.d[0]*g.l/2,z0=-g.p[1]-g.d[1]*g.l/2,reach=Math.hypot(far,g.w/2+aside+edge),at=(v:number,n:number)=>Math.min(n-1,Math.max(0,Math.round(v/step)))
+  for(let j=at(z0-reach-bed.mid+bed.length/2,h);j<=at(z0+reach-bed.mid+bed.length/2,h);j++)for(let i=at(x0-reach+bed.width/2,w);i<=at(x0+reach+bed.width/2,w);i++){
+   const dx=i*step-bed.width/2-x0,dv=z0-(j*step-bed.length/2+bed.mid),keep=Math.max(past(Math.abs(dx*g.d[0]+dv*g.d[1])-far+edge),past(Math.abs(dx*g.d[1]-dv*g.d[0])-g.w/2-aside)),k=4*(j*w+i)
+   const damp=from(page[k+1]);page[k+1]=to(damp+(Math.min(damp,.3)-damp)*(1-keep));page[k+2]=to(from(page[k+2])*(.4+.6*keep));page[k+3]=to(from(page[k+3])*keep)
+  }
+ }
+}
+
 // ---- the floor itself
 export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed,sheets:Sheets){
  const {albedo,ridden,crumb}=sheets
@@ -406,6 +423,8 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const lay=layout(course,g),rake=harrow(course.circuit?.site??0),court=course.mode===1,box=railBox(course),near=standard?closeUp(course,g,lay,sheets):undefined
  if(near)beds.set(mat,near)
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose()})
+ const page=lay.image.data as Uint16Array;let first:Uint16Array|undefined
+ crews.set(mat,gone=>{first??=page.slice();page.set(first);smoothed(page,lay.image.width,g,gone);lay.needsUpdate=true})
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d)
  // Light wanders from grain to grain, so a slope in sand is never as dark as one in chalk. Under a low sun
  // that is the difference between hoofprints and gravel.

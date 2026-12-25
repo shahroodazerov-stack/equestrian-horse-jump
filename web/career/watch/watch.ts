@@ -26,7 +26,8 @@ import {mountOf} from './pair'
 import {shown} from './stretch'
 
 export type Round={id:number,name:string,team:string,horse:string,job:Job,found?:Found,tried?:boolean}
-export type Open={r:Round,found:Found,mine:Mine}
+// `winner` when somebody else has won it while he rides.
+export type Open={r:Round,found:Found,mine:Mine,winner?:Round}
 // `lead` has set the time before you, `lasts` are still to go after you, the best first. `open` is answered
 // once, at the first question after your round, and holds until that one has been seen.
 type Work={key:string,lead?:Round,lasts:{who:Last,r:Round}[],there:()=>void,stop?:()=>void,open?:Open|false}
@@ -79,7 +80,7 @@ export function waiting(c:K.Career):Open|undefined{
  const w=work;if(!w?.lasts.length)return
  if(w.open===undefined){
   const all=w.lasts.map(q=>({r:q.r,mine:against(c,q.who)}));if(all.some(q=>q.mine===undefined))return
-  const q=all.find(q=>q.mine&&q.r.found);w.open=!!q&&{r:q.r,found:q.r.found!,mine:q.mine as Mine}
+  const q=all.find(q=>q.mine&&q.r.found);const mine=q?.mine as Mine;w.open=!!q&&{r:q.r,found:q.r.found!,mine,...(w.lead&&mine.first?.id===w.lead.id?{winner:w.lead}:{})}
  }
  return w.open||undefined
 }

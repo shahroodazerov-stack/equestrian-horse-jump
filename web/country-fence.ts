@@ -5,30 +5,30 @@ import * as T from 'three'
 import {groundAt as built,terrain,type Course,type Gate} from '../content/courses'
 import {trails} from '../content/country'
 import {rand,clip,mesh} from './mesh'
+import {picture} from './view/textures'
 import {scan} from './ground-scan'
 import {sow} from './flora'
 import {edgeOf} from './nature/ground-steps'
 import {crafted,withSolid} from './nature/crafted'
 import {bench,rock,Sheet,type Bench,type Skin} from './nature/fence-bench'
-import {reliefFrom} from './nature/fence-bodies'
-import {bodyOf,foliage} from './nature/fence-list'
+import {arch,reliefFrom} from './nature/fence-bodies'
+import {bodyOf,foliage,nameOf} from './nature/fence-list'
 import {drawProps,placeProp} from './nature/props'
 import {corner,ditch,lipLog,revet} from './nature/fence-ground'
 import type {Into} from './venue/gather'
-const {sin,PI,abs}=Math
+import {Kit,L} from './wild-houses'
+const {sin,cos,PI,abs}=Math
 
-const names=['bark','stone','timber','slab','ends'] as const
+const names=['bark','stone','timber','birch','ends'] as const
 const sheets=new Map<string,T.Texture>()
 let heights:{data:Uint8ClampedArray,size:number}|undefined,waiting:Promise<void>|undefined
-export const loadCountry=()=>waiting??=Promise.all(names.flatMap(n=>n==='ends'?[n]:[n,n+'-n']).map(async name=>{
- const t=await new T.TextureLoader().loadAsync('./country/'+name+'.webp')
- t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8
- if(!name.endsWith('-n'))t.colorSpace=T.SRGBColorSpace
- sheets.set(name,t)
+export const loadCountry=()=>waiting??=Promise.all(names.flatMap(n=>[n,n+'-n']).map(async name=>{
+ sheets.set(name,await picture('country/'+name,{srgb:!name.endsWith('-n'),repeat:true}))
  if(name==='stone-n'){
   // The height of each stone also moves the wall itself.
+  const own=new Image();own.src='./country/'+name+'.webp';await own.decode()
   const size=256,c=document.createElement('canvas');c.width=c.height=size
-  const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(t.image as HTMLImageElement,0,0,size,size)
+  const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(own,0,0,size,size)
   heights={data:x.getImageData(0,0,size,size).data,size}
  }
 })).then(()=>{},e=>{waiting=undefined;throw e})
@@ -52,7 +52,7 @@ export function skins():Skins{
   m.customProgramCacheKey=()=>'country-'+(relief?depth:0)
   return m
  }
- return {bark:make('bark',.93,1.5),stone:make('stone',.94,1.5),timber:make('timber',.86,1.4),slab:make('slab',.92,1.2),ends:make('ends',.9,1),earth:make('earth',.96,1.6)}
+ return {bark:make('bark',.93,1.5),stone:make('stone',.94,1.5),timber:make('timber',.86,1.4),birch:make('birch',.74,1.1),ends:make('ends',.92,.9),earth:make('earth',.96,1.6)}
 }
 export function groundAt(g:Gate,x:number,z:number,c?:Course){
  const u=g.p[0]+x*g.d[1]-z*g.d[0],v=g.p[1]-x*g.d[0]-z*g.d[1]
@@ -77,8 +77,9 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
   // Nothing stands on a step. The flags are all there is.
   if(k!==7){
    if(g.corner)corner(b,g,first);else if(edge&&k===3)lipLog(b);else if(k===6)ditch(b,g)
-   else{bodyOf(place,g)(b);if(first){if(k===5)green(b,place);foot(b,place)}}
+   else{bodyOf(place,g)(b);if(first){if(k===5)green(b,place);foot(b,place);if(place&&nameOf(place,g)==='turf')lawn(b)}}
   }
+  quarried(b.k,b.slabs,b.aged('stone'))
   // No log is quite round. What stands a finger above the measured height is planed off.
   for(const l of [...Object.values(b.parts).map(s=>s.pos),b.k.p])for(let i=1;i<l.length;i+=3)if(l[i]>g.h&&l[i]<g.h+.03&&abs(l[i-1])<g.w/2+.1)l[i]=g.h
   const name=['','','','Timber','Bank','Brush','Ditch','Step'][k]+' '+g.num+(g.alt?' • outside':'')+' '
@@ -95,12 +96,26 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
 // Painted, woven, sewn and carved things share one material for all fences of a course.
 const coats=new WeakMap<Skins,T.Material>()
 const dressed=(skin:Skins)=>{let m=coats.get(skin);if(!m)coats.set(skin,m=crafted(.25));return m}
+// Single stones, copings and what lies at the foot of a wall are of the pitted grey stone of the houses, and are drawn with
+// all that is painted and carved.
+function quarried(k:Kit,s:Sheet,aged?:Parameters<Sheet['geometry']>[0]){
+ if(!s.pos.length)return
+ const g=s.geometry(aged),[p,n,c]=['position','normal','color'].map(q=>g.getAttribute(q))
+ for(const i of s.index){k.p.push(p.getX(i),p.getY(i),p.getZ(i));k.n.push(n.getX(i),n.getY(i),n.getZ(i));k.m.push(s.uv[2*i]*.9,s.uv[2*i+1]*.9,L.stucco);k.c.push(c.getX(i)*.39,c.getY(i)*.345,c.getZ(i)*.28)}
+}
 // The brush of the land in its frame: tips of fir, cypress and birch by the metre, with the few long ones that the shears
 // missed. They give way to a horse.
 function green(b:Bench,c?:Course){
  const {node,g,w,l,h,slim}=b,r=rand(g.num*733+(g.part||0)*97+g.alt),[hue,light]=foliage[c?.land??'']??foliage.plain,leaf=hue[(g.num+(g.part||0))%hue.length]
  if(slim){const n=3,wide=g.w/n;for(const [z,q] of [[-l*.45,.9],[-l*.70,1]])for(let i=0;i<n;i++)sow(node,'brush',new T.Vector3((-w+wide*(i+.5))*.94,h-(1-q)*.12-.02,z),(i*7+g.num+(q<1?1:0))%2?PI:0,new T.Vector3(wide*1.04,.9*q,Math.max(.8,l/.5)),[leaf,leaf],(.72+.3*r())*light)}
  else{const n=Math.round(g.w),wide=g.w/n;for(let i=0;i<n;i++)sow(node,'brush',new T.Vector3(-w+wide*(i+.5),h,-l/2),(i*7+g.num)%2?PI:0,new T.Vector3(wide*1.02,1,l/.35),[leaf,leaf],(.8+.35*r())*light)}
+}
+// The turf that a ditcher has cut and laid over a mound grows on: tufts of it out of the front, over the edge and on the crown.
+function lawn(b:Bench){
+ if(b.low)return
+ const {node,g,w}=b,r=rand(g.num*577+31),o=arch(b),n=Math.round(w*(b.brush?15:22))
+ for(let i=0;i<n;i++){const t=b.brush?.06+.36*r():.05+.78*r(),[y,z]=o.at(PI*t),k=.60+.36*r(),lie=1-(b.brush?.25:.55)*sin(PI*t)
+  sow(node,'green',new T.Vector3((2*(i+r())/n-1)*(w-.05),y-.02,z+.045*cos(PI*t)),r()*6.28,new T.Vector3(k,k*(.70+.50*r())*lie,k),['white','white'],.80+.40*r())}
 }
 // Grass that no mower reaches, up against the foot of it and round its ends.
 function foot(b:Bench,c?:Course){
@@ -122,7 +137,7 @@ export function shore(node:T.Group,g:Gate,low:boolean,skin:Skins){
    sow(node,j?'tall':'green',new T.Vector3(u,at(u,v)-.03,v),r()*6.28,new T.Vector3(k*.8,k*1.15,k*.8),['white','white'],.7+.25*r())
   }
  }
- mesh(node,s.geometry(),skin.slab).name='Stones by the water'
+ const k=new Kit();quarried(k,s);mesh(node,withSolid(k),dressed(skin)).name='Stones by the water'
 }
 // Woven flags on both uprights, moving in the prevailing wind.
 function pennants(node:T.Group,g:Gate,low:boolean){

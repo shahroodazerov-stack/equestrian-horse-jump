@@ -4,18 +4,23 @@ import {label,type Course} from '../../content/courses'
 import {Happens} from '../../content/ride-events'
 import {tr} from '../../content/text'
 import {hint} from '../app/format'
+import {notify} from '../app/ride/hud'
 import {app} from '../app/state'
 import {ownBody} from '../ride/core'
 import type {Run} from '../run'
-import type {RideEvent} from '../sim'
+import {followLine,type RideEvent} from '../sim'
 import type {Ride} from '../vault'
-import {aidsOf} from './aids'
+import {aidsOf,presetOf} from './aids'
 import {Astray,type Asks} from './astray'
 import {learned,own} from './lesson-book'
 import {holds} from './lent-line'
 import {IdleHand} from './idle-hand'
+import {LostLine} from './lost-line'
+import {OwnTurn} from './own-turn'
 const idle=new IdleHand()
-const told=(run:Run)=>idle.led&&run.follow&&run.s[0]-idle.since<720
+const found=new LostLine
+const turns=new OwnTurn;let inside=0
+const told=(run:Run)=>run.follow&&(idle.led&&run.s[0]-idle.since<720||found.lent&&run.s[0]-found.since<720)
 // The page names the key for the line, to follow it or to steer.
 export const offered=()=>app.run.follow?told(app.run):!!asks?.turn&&!asks.back
 let watch=new Astray(),asks:Asks|undefined,fresh=false,began=0
@@ -24,7 +29,12 @@ const beside=new WeakMap<Ride,number>()
 export const strayed=(ride:Ride)=>beside.get(ride)??0
 // The marks on the page are the rider's wish to be told. Without them nobody is led either.
 const leads=(run:Run)=>!run.replaying&&!run.judge&&app.lessonAt<0&&aidsOf(app.cfg).marks>0
+// Whether the line lies on the sand for him, because he has lost it.
+export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg.cues&&app.cfg.help<2
+// Only a Novice, and whoever has the line lent to him anyway. Nobody takes the reins from a Club rider.
+const mayLead=()=>{const mine=aidsOf(app.cfg);return mine.line||presetOf(mine)==='novice'}
 export function sets(run:Run){
+ found.begin();turns.begin();inside=0
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
@@ -37,18 +47,27 @@ export function sees(run:Run){
  if(s[0]%15)return
  holds(run,15/120)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
+ if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:leads(run)&&(c.mode===2?aidsOf(app.cfg).takeOff:mayLead()),country:c.mode===2}))run.follow=true
  if(!began&&s[4]>1.5)began=s[0]
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
+ // On the ground, in a canter, on the sand, with the turn in his own hands.
+ const legs=run.rec.steps.at(-1)?.input
+ inside=c.mode!==2&&run.version>=ownBody&&!run.follow&&!run.round&&!turns.learned&&!aidsOf(app.cfg).turn&&leads(run)&&s[19]<0&&s[6]>=3&&run.path.length>1?turns.look(followLine(s,run.path,run.j),legs?.[8]??0,legs?.[9]??0,.125):0
  if(watch.off)beside.set(run.rec,watch.off)
 }
 export function past(e:RideEvent,run:Run){
  if(e.type===Happens.Refusal&&e.side&&e.index===run.s[24])watch.ranOut(e.side)
- else if(e.type===Happens.TakeOff||e.type===Happens.Landing)watch.jumped()
+ else if(e.type===Happens.TakeOff||e.type===Happens.Landing){
+  watch.jumped()
+  if(e.type===Happens.Landing&&found.landed(!!run.round)&&run.follow){run.follow=false;notify(tr`You have the reins`)}
+ }
 }
 const way=(turn:-1|1,g:Course['g'][number])=>!g.k?turn<0?hint('left')+tr`Turn left, to the flags`:hint('right')+tr`Turn right, to the flags`:turn<0?hint('left')+tr`Turn left to fence ${label(g)}`:hint('right')+tr`Turn right to fence ${label(g)}`
+const legOf=(turn:number)=>turn<0?hint('left')+hint('latL')+tr`Left turn. Left leg once in each stride.`:hint('right')+hint('latR')+tr`Right turn. Right leg once in each stride.`
 export function steerCue(c:Course,g:Course['g'][number]):string{
  const run=app.run,s=run.s,take=run.follow?'':hint('line')
  if(asks?.back)return (asks.turn?hint(asks.turn<0?'left':'right'):'')+tr`Past fence ${label(g)}. Ride back and jump it.`
+ if(inside)return legOf(inside)
  if(asks?.turn&&!run.follow)return way(asks.turn,g)+(take?'&emsp;'+take+tr`Follow the line`:'')
  if(told(run))return tr`The horse keeps to the line for you.`+'&emsp;'+hint('line')+tr`Steer yourself`
  // The first time that the reins are his own.

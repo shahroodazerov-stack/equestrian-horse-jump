@@ -15,7 +15,7 @@
 .after.word .top{display:block;min-height:0}
 .after.word .large{font-size:7.4rem;letter-spacing:-.04em;line-height:.84}
 .after.word .sum{margin-top:1.3rem}
-.after.word .sum{display:flex;align-items:baseline;gap:0 1.6rem}
+.after.word .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.6rem}
 .after.word .sum strong{font-size:2.5rem}
 .after.word .sum>span{font-size:1.9rem;font-weight:680}
 .after.word .sum strong~span{font-size:1.4rem;font-weight:600}
@@ -24,6 +24,8 @@
 .after .sum>span{font-size:1.4rem;font-weight:600}
 .after .paid{display:flex;gap:1.8rem;color:var(--white);font-size:1.4rem;font-weight:700;line-height:1;max-width:none}
 .after .paid i{font-style:normal;font-weight:500;color:var(--soft);margin-right:.5em}
+/* What the result has opened, above the money and larger. */
+.after .sum .opens{margin:.1rem 0 0;font-size:1.86rem;font-weight:720;font-stretch:80%;line-height:1.08;color:var(--white);max-width:25rem;text-wrap:balance}
 /* Five lines. Yours stands on the board, a little higher than the others. */
 .five{--rift:.8rem;--row:2.42rem;--mine:3.1rem;position:relative;width:38.6rem;height:calc(var(--row)*(var(--n) - 1) + var(--mine) + var(--left,0)*var(--rift));margin:4.2vh 0 0 -1.2rem;padding:0;list-style:none;font-stretch:78%;font-size:1.27rem;font-weight:600;line-height:1}
 .five li{position:absolute;inset:0 0 auto;height:var(--row);display:grid;grid-template-columns:2.6rem 1.8rem minmax(0,1fr) 2.6rem 5.2rem 5rem;align-items:center;gap:0 1rem;padding-right:1.72rem;transform:translateY(calc(var(--row)*var(--from)));transition:transform .6s cubic-bezier(.5,0,.15,1)}
@@ -45,6 +47,9 @@
 .five :is(.n,.t,.g){text-align:right;font-weight:700;white-space:nowrap}
 .five .g{font-weight:600}
 .five.steps li{grid-template-columns:2.6rem minmax(0,1fr) 6rem}
+/* A course of its own across country: how early somebody came home has a column. */
+.trail .five{width:44rem}
+.trail .five li{grid-template-columns:2.6rem 1.8rem minmax(0,1fr) 3rem 4.8rem 6.6rem}
 .placed li{transform:translateY(calc(var(--row)*var(--to) + var(--left,0)*var(--rift)))}
 .placed .below{transform:translateY(calc(var(--row)*(var(--to) - 1) + var(--mine) + var(--left,0)*var(--rift)))}
 .settled .five li{transition:none}
@@ -107,11 +112,15 @@
  .after.word .large{font-size:3.9rem}
  .after .sum strong{font-size:2rem}
  .after .sum>span,.after .paid{font-size:1.05rem}
+ .after .sum .opens{font-size:1.3rem;max-width:none;white-space:normal}
  .after .paid{flex-wrap:wrap;gap:.4rem 1rem}
  .five{width:calc(100% + 2.4rem);--row:1.9rem;--mine:2.4rem;font-size:1.05rem;margin-top:1.2rem}
  .five .mine{font-size:1.15rem}
  .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 1.5rem 3.6rem;gap:0 .6rem}
  .five :is(.g,small){display:none}
+ .trail .five{width:calc(100% + 2.4rem)}
+ .trail .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 2.4rem 4rem}
+ .after.trail .top{flex-wrap:wrap;gap:.9rem 1.2rem}
  .after .why{margin-top:1rem;font-size:1.15rem}
  .after .bar{flex-wrap:wrap}
 }
@@ -130,27 +139,35 @@
  .after .sum{gap:.35rem}
  .after .sum strong{font-size:1.9rem}
  .after .sum>span,.after .paid{font-size:1.05rem}
+ .after .sum .opens{font-size:1.3rem;max-width:none;white-space:normal}
  .five{width:31rem;--row:1.5rem;--mine:1.9rem;font-size:1rem;margin-top:.8rem}
  .five .mine{font-size:1.15rem}
  .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 1.8rem 4rem 4rem;gap:0 .7rem}
+ .trail .five{width:36rem}
+ .trail .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 2.4rem 4rem 5.4rem}
  .after .why{margin-top:.6rem;font-size:1.1rem}
  .after .note{margin-top:.3rem;font-size:1rem}
 }
 /* 640 by 360 and 568 by 320: everything on one screen, and one row of buttons. */
+.after .legend button{white-space:nowrap}
+/* In a small window five buttons need the whole line. R only says again what one of them does. */
+@media (max-width:1100px) and (min-aspect-ratio:11/10){.after .bar:has(.actions>:nth-child(5)) .legend>:not(.crumb:last-child){display:none}}
 @media (max-height:380px) and (min-aspect-ratio:11/10){
  .after.rank .large{font-size:3.4rem}
  .after .top{margin-top:.3rem}
  .after :is(.why,.tell){max-width:none}
  .after .levelled{width:auto;margin-top:.5rem}
- .after .levelled>div{flex-wrap:nowrap;white-space:nowrap}
+ .after .levelled>div{flex-wrap:nowrap;white-space:nowrap;min-width:0}
+ /* The reason gives way, the two buttons do not. */
+ .after .levelled small{min-width:0;overflow:hidden;text-overflow:ellipsis}.after .levelled p{flex:none}
  .after:is(.word,.time) .large{font-size:3rem}
  .after .bar,.after .bar .actions:not(:has(:nth-child(5))){flex-wrap:nowrap;white-space:nowrap}
  .after .bar .actions{gap:.3rem}
- /* After a jump-off there are six or seven. R only says again what one of them does. */
- .after .bar:has(.actions>:nth-child(6)) .legend>:not(.crumb:last-child){display:none}
+ /* After a jump-off there are six or seven, after the last lesson four. R only says again what one of them does. */
+ .after .bar:has(.actions>:nth-child(4)) .legend>:not(.crumb:last-child){display:none}
  .after .bar .primary{font-size:1.15rem;padding-inline:.8rem 1.1rem}
  .after .bar .secondary{font-size:.95rem;padding-inline:.6rem}
- .after .bar .actions>:nth-child(1):nth-last-child(n+6)~.secondary{font-size:.85rem;padding-inline:.45rem}
+ .after .bar .actions>:nth-child(1):nth-last-child(n+4)~.secondary{font-size:.85rem;padding-inline:.45rem}
 }
 @media (max-height:340px) and (min-aspect-ratio:11/10){.after{padding-block:.25rem}.after :is(.levelled,.note),.after .legend kbd{display:none}.after .bar .secondary{padding-inline:.4rem}}
 @media (prefers-reduced-motion:reduce){.five li{transition:none}.after .top{animation:none!important}}
