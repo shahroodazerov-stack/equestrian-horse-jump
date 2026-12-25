@@ -21,11 +21,14 @@ export const was=(ready:number,time:number)=>ready>0?ready+5*(time+1/120):0
 // Share that is left of it at time seconds: it goes from `from` on and is over at `to`, or earlier if the core has let go before. A
 // horse that went off a little unready lost 1.5 cm of his forehand in one tick.
 export const ebbs=(ready:number,time:number,to:number,from=0)=>ready>0?1-smooth((time-from)/Math.max(1e-4,Math.min(to,time+ready/5)-from)):0
-export const rears=(ready:number,phase:number,time:number)=>time<0?.128*last(phase,.58)*smooth((ready-.35)/.55):.128*smooth((was(ready,time)-.35)/.55)*ebbs(ready,time,.19,.055)+.045*smooth(time/.075)*(1-smooth((time-.055)/.135))
+// In a short, quick last stride it begins earlier, or withers and head would be thrown up and stopped again within a tenth of a second.
+// Shares of a stride, rate: strides a second.
+const earlier=(rate:number)=>.25*Math.max(0,Math.min(1.2,rate-3.3))
+export const rears=(ready:number,phase:number,time:number,rate=3)=>time<0?.128*last(phase,.58-earlier(rate))*smooth((ready-.35)/.55):.128*smooth((was(ready,time)-.35)/.55)*ebbs(ready,time,.19,.055)+.045*smooth(time/.075)*(1-smooth((time-.055)/.135))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
-const pushes=(ready:number,phase:number)=>last(phase,.50)*smooth((ready-.40)/.45)
-export const stretches=(ready:number,phase:number,time:number)=>.20*(time<0?pushes(ready,phase):went(ready,time))
+const pushes=(ready:number,phase:number,rate=3)=>last(phase,.50-.5*earlier(rate))*smooth((ready-.40)/.45)
+export const stretches=(ready:number,phase:number,time:number,rate=3)=>.20*(time<0?pushes(ready,phase,rate):went(ready,time))
 // How much of all that there was as he went off. Now and then he goes off without having got ready at all, and then there is nothing
 // to let go of: croup and head fell by 5 cm in that tick.
 const went=(ready:number,time:number)=>smooth((was(ready,time)-.40)/.45)*ebbs(ready,time,.19)
@@ -34,6 +37,14 @@ const went=(ready:number,time:number)=>smooth((was(ready,time)-.40)/.45)*ebbs(re
 // second with his neck as low as his back.
 export function raises(m:{neck:number},neck:number,ready:number,time:number){
  if(m.neck<neck)m.neck+=(neck-m.neck)*.75*(time<0?smooth((ready-.10)/.75):smooth((was(ready,time)-.10)/.75)*ebbs(ready,time,.20,.08))
+}
+// Now and then he gets ready, and then one more short stride fits in after all. The core tips his forehand up by .8 degrees a tick while he gets
+// ready and down again just as fast, until nothing is left: head and croup turned round by 2 cm from one tick to the next. Radians that he stands
+// higher in front than that, ticks after he let go: he comes over the top and down in one bow. ready: how far he had got.
+const TIPS=.0142,LASTS=20
+export function settles(ready:number,ticks:number){
+ const u=ticks/LASTS,top=TIPS*24*Math.min(.5,ready);if(u<=0||u>=1)return 0
+ return top*(1+2*u)*(1-u)**2+TIPS*LASTS*u*(1-u)**2-Math.max(0,top-TIPS*ticks)
 }
 // How much of the neck that he carries between two fences is there: none from the push until he has landed, for over a
 // fence he makes himself long, and all of it again when he canters on. landing: seconds since the forefeet touched.

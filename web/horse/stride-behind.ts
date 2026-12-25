@@ -39,7 +39,9 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,thro
 // He comes to the top of it slowly: behind a low fence taken in haste the croup flew up by three centimetres a tick and stood still under a lid.
 const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*Math.tanh((x-free)/most):0
 export function levelled(croup:number,s:Float32Array,landing:number,version:number){
- const on=version<22?0:begun(s,version)*(1-smooth(clip(readiness(s,version)-.35)/.5))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
+ // In a hurried last stride it let go of him at the moment when the wave of the canter threw the croup up anyway, and that was one jerk: it begins earlier.
+ const gone=version<strides?clip(readiness(s,version)-.35)/.5:clip(readiness(s,version)-.10)/.6
+ const on=version<22?0:begun(s,version)*(1-smooth(gone))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  const down=bent(stands-croup,.055,.105),up=bent(croup-stands,.045,.070);if(version<26)return on*(down-up)
  return on*(down+bent(stands-croup-down,.110,.035)-up-bent(croup-stands-up,.020,.065))
 }

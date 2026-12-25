@@ -17,7 +17,7 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const lasts=.32
 // How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
 // the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
-export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number,no?:boolean,grew?:number},again?:{rears:number,tips:number,since:number},sees?:{had:Had,since:number},calm?:readonly number[],halt?:{since:number,was:number},no?:{since:number,was:number},falls?:number}
+export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number,no?:boolean,grew?:number},again?:{rears:number,tips:number,since:number},sees?:{had:Had,since:number},calm?:readonly number[],let?:{ready:number,ticks:number},halt?:{since:number,was:number},no?:{since:number,was:number},falls?:number}
 // What the core said of the fence while he was still on his way to it.
 type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number,v:number}
 type Fact={tick:number,from:number,to:number,off:number,lead:number,v:number}
@@ -40,8 +40,9 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // The weight that runs forward before a fence turns round in one tick as well: his nose came down by 2 cm a tick and stood still in the next.
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
+// A fright makes him hot in one tick, and he does not grow by a hand's breadth in it.
 // While he stands the core keeps the bend of his neck, and it lets go of it in the tick in which he walks on: nine degrees.
-const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -60,6 +61,11 @@ function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
 export const hindsOf=(s:Float32Array,version:number)=>version<26?s[57]-s[49]:steady(s,57)-steady(s,49)
 // The same number of the state as his body takes it: place is one of slow, any other comes back as it is.
 export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:read(s,place)}
+// How far he had got ready for a fence when he let go of it again on the ground, because one more short stride still fits in, and how many ticks ago.
+function dropped({seen}:Line,tick:number){
+ for(let k=tick-1;k>Math.max(1,tick-30);k--)if(seen[k]>.05&&seen[k]-seen[k+1]>.02&&seen[k]>=seen[k-1])return {ready:seen[k],ticks:tick-k}
+}
+export const letGo=(s:Float32Array)=>{const c=now.get(s);return c?.tick===s[0]&&s[19]<0?c.let:undefined}
 // Called for every picture before the pose. eye is the horse that is drawn, ride anything that stays the same for one ride.
 export function watch(eye:object,ride:object,s:Float32Array,version:number):Change|undefined{
  if(version<23)return
@@ -88,7 +94,7 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  // A no at a slow canter takes a third of a metre a second away in one tick. Half a ton needs five or six for that.
  let falls=s[4];const {seen:speeds}=lines.get(ride)![slow.indexOf(4)];for(let k=1;k<30&&!Number.isNaN(speeds[tick-k]??NaN);k++)falls=Math.max(falls,Math.min(1.5,speeds[tick-k])-.06*k)
  let i=list.length-1;while(i>=0&&list[i].tick>tick)i--
- const c:Change&{tick:number}={tick,since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:tick-first>110,fell:9,struck:9,calm,falls}
+ const c:Change&{tick:number}={tick,since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:tick-first>110,fell:9,struck:9,calm,falls,let:dropped(lines.get(ride)![slow.indexOf(36)],tick)}
  // Seconds since he last left the canter and since he last struck off into it.
  // And since he last stood still, with how fast he came to it: he may have been sent on again before he had finished stopping.
  for(const f of list)if(f.tick<=tick){if(f.to===0)c.halt={since:(tick-f.tick)/120,was:f.v};if(f.from===3)c.fell=(tick-f.tick)/120;if(f.to===3)c.struck=(tick-f.tick)/120}
