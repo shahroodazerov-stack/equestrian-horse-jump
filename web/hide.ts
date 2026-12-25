@@ -248,13 +248,13 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // Skin and sinew lie tight over forearm and gaskin and round their furrows off. Pale hair scatters
     // the light and does it everywhere.
     float light_=dot(coatTone,vec3(.3,.6,.1));
-    hideRise=form.xy*.45*(1.12+.30*work_)*(1.-.45*rainOn)*mix(.80,1.,smoothstep(.84,1.14,R.y))*mix(1.,.95,smoothstep(.05,.30,light_))*mix(1.,1.15,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
+    hideRise=form.xy*.62*(1.12+.30*work_)*(1.-.45*rainOn)*mix(.80,1.,smoothstep(.84,1.14,R.y))*mix(1.,.95,smoothstep(.05,.30,light_))*mix(1.,1.15,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
     hideAO*=1.-(.20+.06*work_)*smoothstep(.05,.70,-hideForm);
     // Veins fill with work and stand up under the skin. What is fine in the map of forms and
     // gone in its smaller sizes is a vein or the edge of a sinew, the rest is muscle.
     // They rise as he gets hot (horse/sweat.ts), long before he drips: below the crest of the cheek, on neck and
     // shoulder and in a net over the belly, and on a horse that comes out of the ring they stand like cords.
-    {float full_=max(.30*smoothstep(.05,.60,hideMotion.y),smoothstep(.05,.85,sweatNow.z));if(full_>0.){vec2 vein_=clamp(form.xy-(texture2D(formMap,formAt,3.4).rg*2.-1.),-.6,.6);hideRise+=vein_*full_*1.25*(1.-.35*light_)*smoothstep(.006,.0025,px);}}
+    {float full_=max(.30*smoothstep(.05,.60,hideMotion.y),smoothstep(.05,.85,sweatNow.z));if(full_>0.){vec2 vein_=clamp(form.xy-(texture2D(formMap,formAt,3.4).rg*2.-1.),-.44,.44);hideRise+=vein_*full_*1.72*(1.-.35*light_)*smoothstep(.006,.0025,px);}}
     // The skin in front of the blade slides in folds when the leg goes back. On a horse that
     // goes forward they are drawn smooth: left as deep as they were built they stood there as
     // pale stripes in the sun.

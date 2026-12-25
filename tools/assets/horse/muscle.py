@@ -14,10 +14,10 @@ import os,sys,numpy as np,igl,scipy.sparse as sp
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bound
+import bound,flesh
 from bound import unit
 ease=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1))
-RANGE=.45     # steepest slope the picture can hold; web/hide.ts multiplies by it
+RANGE=.62     # steepest slope the picture can hold; web/hide.ts multiplies by it
 # Line, height and width in millimetres at its start and end. Below zero is a
 # groove. lip raises the left bank of the line, as where one belly lies over
 # the next; a negative lip raises the right one.
@@ -129,6 +129,10 @@ MUSCLES=[
  ('common extensor','side',[(.612,1.010),(.614,.890),(.618,.770),(.620,.660)],[.014,.017,.013,.008],1.8,3.0,0),
  ('outer ulnar','side',[(.568,.995),(.572,.880),(.582,.770),(.592,.660)],[.018,.021,.016,.009],1.8,3.2,0),
  ('ulnar flexor','side',[(.515,.975),(.530,.870),(.550,.760),(.568,.660)],[.022,.022,.016,.009],1.8,3.2,0)]
+# These have firm edges of their own since flesh.py. What is left of the even grooves between them is a hint at rest and a little more at work.
+TILED={'deltoid':.35,'triceps, long head':.40,'triceps, outer head':.30,'brachialis':.2,'biceps and brachiocephalic end':.35,'supraspinatus':.7,'infraspinatus':.6,'descending pectoral':.40,'radial extensor':.30,'common extensor':.25,'outer ulnar':.25,'ulnar flexor':.30,
+ 'biceps femoris, before':.45,'biceps femoris, behind':.40,'long extensor':.35,'lateral extensor':.30,'deep flexor':.25,'gastrocnemius':.30,'tensor fasciae latae':.55}
+MUSCLES=[(n,e,l,w,r*TILED.get(n,1),h*(.35+.65*TILED.get(n,1)),f) for n,e,l,w,r,h,f in MUSCLES]
 # Two bellies of one muscle under one sheet: the furrow between them is only guessed at. Deep, it was a black slot in the thigh.
 TWINS=[i for i,m in enumerate(MUSCLES) if m[0].startswith('biceps femoris')]
 # What rises or sinks as a whole: middle, half axes, turn, height in millimetres.
@@ -238,15 +242,22 @@ class Forms:
         s.rows(X);outer=ease(.12,-.25,N[:,2]);d=at(s.dn);e=.0012;H=s.height(X)
         lift=lambda D:(s.height(X+D*e)[0]-s.height(X-D*e)[0])/(2*e)*outer
         c=crinkle(X,N,T,B);cav=at(s.cavity);out=[]
+        # What flesh.py has to say here, less what the mesh between its points shows of it already.
+        R=flesh.Relief(s.b);h=s.b.half;_,g0,_=R(s.b.p[:h],s.b.n[:h],True);_,g1,k1=R(X,N,False);less=at(g0)
         for work in (False,True):
             h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80)
             sx,sy=carry*(d*T).sum(1)-lift(T)-c[0],carry*(d*B).sum(1)-lift(B)-c[1]
-            out.append((sx-(dh*T).sum(1),sy-(dh*B).sum(1),.9*cav+.55*outer*H[0]/.0042+hollow))
+            g=(1.12 if work else 1.)*g1-less;out.append((sx-((dh+g)*T).sum(1),sy-((dh+g)*B).sum(1),.9*cav+.55*outer*H[0]/.0042+hollow-.55*k1))
         return out
 if __name__=='__main__':
     from PIL import Image
     out=sys.argv[1] if len(sys.argv)>1 else os.path.join(bound.HERE,'../../../public/horse');S=int(sys.argv[2]) if len(sys.argv)>2 else 1536
-    b=bound.load();q=bound.Texels(b,S);F=Forms(b);from scipy.ndimage import gaussian_filter
+    # The lines are drawn on the body before flesh.py: BASE=that one, or it comes out of git.
+    base=os.environ.get('BASE')
+    if not base:
+        import subprocess,tempfile
+        base=os.path.join(tempfile.mkdtemp(),'body.glb');open(base,'wb').write(subprocess.run(['git','show','3c64dc9b2:public/horse/body.glb'],cwd=bound.HERE,capture_output=True,check=True).stdout)
+    b=bound.load(base);q=bound.Texels(b,S);F=Forms(b);from scipy.ndimage import gaussian_filter
     for name,(sx,sy,cav) in zip(('form','work'),F.maps(lambda a:(a[q.v]*(q.w if a.ndim>1 else q.w[...,0])).sum(1),q.X,q.N,q.T,q.B)):
         print(name,'slope',np.percentile(np.hypot(sx,sy),[50,90,99,99.9]).round(3),'form',np.percentile(cav,[1,10,50,90,99]).round(2))
         im=Image.fromarray((q.image(.5+.5*sx/RANGE,.5+.5*sy/RANGE,.5+.5*np.tanh(cav))*255+.5).astype('u1'));im.save(out+'/'+name+'.webp',quality=92,method=6);print(name,os.path.getsize(out+'/'+name+'.webp')//1024,'KB')
