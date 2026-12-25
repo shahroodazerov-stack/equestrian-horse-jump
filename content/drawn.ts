@@ -21,7 +21,8 @@ export type Turn=[radius:number,first:1|-1,second:1|-1]
 // The first line points up the ring, and the start lies straight in front of it.
 export type Drawn={at:Pose[],turns:Turn[]}
 // `question` is what the player reads about the course before he rides it.
-export type Design={id:string,name:string,question:string,mode?:number,lines:Fence[][]}
+// `home` is how far the finish stands behind the last fence, 16 m where nothing is said.
+export type Design={id:string,name:string,question:string,mode?:number,home?:number,lines:Fence[][]}
 // Metres that stay straight behind a fence and in front of the next. Less on a curve
 // that is itself the question.
 const leave=7,meet=11,meetMore=13.5,curve=[4.5,6]
@@ -67,7 +68,7 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
   row.forEach((f,k)=>{if(!f.part||f.part===1)num++;g.push(gate(ahead(first,way,at[k]),way,num,(top*100-f.drop)/100,f.l??0,f.style,f.part??0,1,wide))})
   end=last;off=way
  }
- const finish=ahead(end,off,run);route.push(...straight(end,finish,off,every),finish);g.push(gate(finish,off,num+1))
+ const finish=ahead(end,off,d.home??run);route.push(...straight(end,finish,off,every),finish);g.push(gate(finish,off,num+1))
  const clean=route.filter((q,i)=>!i||len(q,route[i-1])>1e-6),metres=length(clean)
  return {id:d.id,name:d.name,question:d.question,mode:d.mode??0,night:false,route:clean,g,spawn:[start[0],-54],yaw:0,len:metres,limit:Math.ceil(metres/5.56)}
 }

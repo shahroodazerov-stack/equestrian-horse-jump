@@ -34,7 +34,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(0,1.08,1)],
   [up(2,5),ox(4,1.04,0,{strides:4})],
   [up(0,3)]]},
- {id:'challenge105',question:'Three combinations and a steady four from 7 to 8. Save something for the wide oxer at the end.',name:'Seine Crossing',lines:[
+ {id:'challenge105',question:'Three combinations and a steady four from 7 to 8. Save something for the wide oxer at the end.',name:'Seine Crossing',home:11,lines:[
   [up(12,0),ox(8,1,3,{strides:6})],
   [up(8,5,{part:1}),ox(10,1,5,{strides:2,part:2})],
   [up(3,1)],[ox(4,1.04,4,{bend:5})],
