@@ -168,7 +168,9 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);${wild?.hang?'\n    col=mix(col*(1.-sageS),sage_,sageK);cavity*=1.-.25*sageK;':''}
     // Roots come out of the soil beside the trunk. Bark is grey where feet and rain have polished it.
     {float k=root_.y*(1.-worn)*(1.-mown);col=mix(col*(1.-.45*root_.x*(1.-root_.y)),vec3(.118,.098,.076)*(.55+.8*noise(q*vec2(19.,23.))),k*.85);slope_+=vec2(root_.z,-root_.w)*k*1.3;cavity*=1.-.40*root_.x*(1.-root_.y);}
-    ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(vec3(.185,.185,.085),vec3(.36,.29,.165),mid)*(.7+.5*n1),dune*.50);g_*=dune*.3;
+    ${b.bank===layer.sand?`{// Marram, where grass-tufts.ts lets it stand. Beside him the blades are there themselves; further off than they reach the
+     // ground carries their colour, in tufts with sand between them, or every dune beyond forty metres is a heap of sand.
+     float tuft_=smoothstep(.30,.62,noise(q*.9+21.)*.6+noise(q*2.3+5.)*.4),dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.57,noise(q*.10+4.)*.55+noise(q*.42)*.45+.12*(big-.4))*(1.-worn);col=mix(col,mix(vec3(.170,.180,.082),vec3(.34,.285,.150),mid)*(.7+.5*n1),dune*mix(.50,.55+.38*tuft_,smoothstep(14.,48.,d)));g_*=dune*.3;
      // Wind ripples on dry sand.
      float rip=sin(dot(q,vec2(1.1,.45))*19.+7.*noise(q*.55)+3.*noise(q*1.9));slope_+=vec2(.10,.045)*rip*smoothstep(.15,.6,-depth)*smoothstep(.42,.62,noise(q*.23+3.))*(1.-smoothstep(5.,17.,d));}`:''}
     ${wild?`Trod trod;trod.pool=trod.soak=0.;float line_=smoothstep(.10,-.12,over)*(1.-shore)*(1.-rock);

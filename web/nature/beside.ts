@@ -29,7 +29,7 @@ export const passages:Record<string,readonly Room[]>={
   near('Out of the ride',590,696,{lone:[[604,6.9,'beech1',24,.95],[656,-7.0,'oak1',21,1.15]],line:[['iron',-1,6.0,596,640]],way:3.7}),
   near('Along the ha-ha',820,1036,{lone:[[926,-7.0,'oak1',22,1.2],[972,7.0,'beech1',25,.95]],line:[['dry',1,6.2,884,962],['iron',-1,6.0,946,1008]],things:[['logs',846,7.2]],way:3.5}),
   near('Deer rail',1042,1196,{lone:[[1056,6.9,'oak1+',21,1.15],[1124,-6.9,'oak1',21,1.2]],line:[['iron',1,5.8,1066,1142],['dry',-1,6.3,1046,1096]],things:[['stile',1101,-6.3]],way:3.3}),
-  near('Between the rails',1206,1388,{lone:[[1256,-7.0,'beech1',25,.9],[1306,7.0,'oak1',21,1.2],[1362,-7.2,'oak1+',21,1.15]],line:[['iron',0,5.8,1244,1318]],way:2.9}),
+  near('Between the rails',1206,1388,{lone:[[1256,-7.0,'beech1',25,.9],[1306,7.0,'oak1',21,1.2],[1362,-7.2,'oak1+',21,1.15],[1238,8.2,'oak1+',21,1.25]],line:[['iron',0,5.8,1244,1318]],things:[['logs',1236,-7.4,.1]],way:2.9}),
   near('Felled in spring',1548,1726,{lone:[[1604,7.0,'oak1',22,1.2],[1676,-6.9,'beech1',25,.95]],line:[['iron',-1,5.9,1600,1652],['dry',1,6.2,1636,1704]],things:[['logs',1590,-7.2,.06],['logs',1562,7.3,-.05]],way:3.5}),
   near('Under the wall',1732,1922,{lone:[[1784,-7.0,'oak1+',21,1.15],[1850,7.0,'beech1',25,.9],[1896,-7.2,'oak1',20,1.1]],line:[['dry',-1,6.1,1792,1868],['iron',1,6.0,1774,1830]],way:3.3}),
   near('Back to the oaks',2194,2506,{lone:[[2214,7.0,'oak1',21,1.2],[2276,-7.0,'oak1',22,1.2],[2326,7.0,'beech1',25,.95],[2380,-6.9,'oak1+',21,1.15],[2446,7.1,'oak1',21,1.1]],line:[['iron',1,5.8,2256,2316],['dry',-1,6.2,2310,2372],['iron',-1,6.0,2414,2478]],things:[['gate',2305,-6.2],['logs',2356,7.3]],way:3.5}),
@@ -71,7 +71,9 @@ export const passages:Record<string,readonly Room[]>={
   near('Olives on the wall',2504,2690,{lone:[[2520,6.6,'olive2',9,.9],[2566,-7.0,'stone2',16,.95],[2604,6.6,'olive2',8.6,.9],[2634,-6.4,'cypress2',15,.85]],line:[['dry',1,5.9,2526,2592],['dry',-1,6.0,2580,2626]],way:3.1}),
   near('Farm road',2696,2866,{lone:[[2716,-6.6,'olive2',9,.9],[2752,7.0,'stone2',16,.95],[2822,-7.0,'stone2',15.5,.9]],line:[['dry',-1,5.9,2724,2776],['dry',1,6.0,2762,2806]],things:[['stile',2720,6.2],['bales',2838,6.9,.2]],way:3.2}),
   // The first gallop goes under stone pines, as the old roads leave Rome.
-  near('Pines of the old road',4,48,{rank:['stone2',15.5,10.6,8.2,.9],line:[['dry',0,5.9,8,42]],lone:[[10,15.5,'olive2',8,1],[24,-16,'olive2',8,1],[40,16,'olive2',7.5,1]],way:3.0})
+  near('Pines of the old road',4,48,{rank:['stone2',15.5,10.6,8.2,.9],line:[['dry',0,5.9,8,42]],lone:[[10,15.5,'olive2',8,1],[24,-16,'olive2',8,1],[40,16,'olive2',7.5,1]],way:3.0}),
+  // Before the turn at the vineyard: three cypresses, as they stand at every fork of a farm road there, and an olive on its wall.
+  near('Three cypresses',1400,1492,{lone:[[1420,-6.4,'cypress2',14,.85],[1430,-6.6,'cypress2',16,.85],[1441,-6.4,'cypress2',15,.85],[1470,6.6,'olive2',9.2,.95]],line:[['dry',1,5.9,1436,1486]],things:[['bales',1412,7.0,.2]],way:3.1})
  ],
  heather:[
   near('Before the birches',528,656,{lone:[[548,6.9,'birch1',13,.95],[578,-7.0,'pine3',16,1]],line:[['dry',1,5.9,556,604]],way:3.5}),
@@ -103,7 +105,9 @@ export const passages:Record<string,readonly Room[]>={
   near('Paddock on the left',1382,1570,{lone:[[1404,8.4,'oak1+',22,1.25],[1466,-8.6,'maple3+',22,1.15],[1546,6.9,'maple3+',22,1.05]],things:[['bales',1552,-7.0]],way:3.1}),
   near('Boards again',1576,1696,{lone:[[1622,-8.6,'oak1+',22,1.25],[1684,6.9,'maple1+',17,1.05]],way:3.4}),
   near('Behind the oaks',2582,2772,{lone:[[2606,7.0,'maple3+',21,1.05],[2690,-8.7,'oak1+',22,1.25],[2740,7.0,'maple3+',22,1.05]],way:3.3}),
-  near('Home stretch',2776,3128,{lone:[[2800,-7.0,'oak1+',21,1.1],[2852,6.9,'maple3+',22,1.05],[2940,-8.6,'oak1+',22,1.25],[2990,9.0,'maple3+',22,1.2],[3080,-7.1,'maple3+',22,1.05]],things:[['bales',3058,7.0,.15]],way:3.3})
+  near('Home stretch',2776,3128,{lone:[[2800,-7.0,'oak1+',21,1.1],[2852,6.9,'maple3+',22,1.05],[2940,-8.6,'oak1+',22,1.25],[2990,9.0,'maple3+',22,1.2],[3080,-7.1,'maple3+',22,1.05]],things:[['bales',3058,7.0,.15]],way:3.3}),
+  // The way bends down into a dale and out of it again: a wall leads round the bend, white sycamores mark where it turns.
+  near('Sycamore bend',1962,2104,{lone:[[1976,-8.6,'maple1+',22,1.2],[2018,-8.4,'oak1+',22,1.25],[2060,-8.8,'maple1+',21,1.15],[2094,7.0,'maple3+',20,1.05]],line:[['dry',-1,5.9,1966,2006],['dry',-1,6.0,2030,2088]],things:[['bales',2042,7.0,.2]],way:3.2})
  ],
  alps:[
   near('Cut last winter',376,498,{lone:[[392,-6.9,'spruce1',24,.9],[452,7.0,'pine1',22,.95]],line:[['split',1,5.8,380,416]],things:[['logs',470,-7.0]],way:3.5}),
