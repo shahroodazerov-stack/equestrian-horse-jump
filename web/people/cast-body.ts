@@ -86,6 +86,9 @@ const dressed=(s:T.WebGLProgramParametersWithUniforms,uniforms:Record<string,T.I
  Object.assign(s.uniforms,uniforms)
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vertex('stage',faces)).replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
 }
+// Somebody who is drawn twice, at the gate and beside the horse (cast-lane.ts), has one set of pictures on the card.
+const pictures=new Map<string,{t:T.Texture,of:number}>()
+const gives=(t:T.Texture)=>{for(const [k,p] of pictures)if(p.t===t&&!--p.of){pictures.delete(k);t.dispose()}}
 export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
  if(live.seatGlow&&live.ride)lit.live=live
  const {pack,colour,slope}=ready.get(who)!,g=new T.BufferGeometry()
@@ -96,8 +99,9 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
  const index=new Uint16Array(pack.full.length+pack.lite.length);index.set(pack.full);index.set(pack.lite,pack.full.length);g.setIndex(new T.BufferAttribute(index,1))
  const reach=new T.Sphere(new T.Vector3(place.x,place.y+.9,place.z),1.9);g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const texture=(i:HTMLImageElement,srgb:boolean)=>{
+  const key=who+srgb+low,had=pictures.get(key);if(had){had.of++;return had.t}
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
-  const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;return t}
+  const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
  const eyes=eyesOf(pack),own=looks[who]
  const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring}}
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide})
@@ -189,7 +193,7 @@ ${crowdLight}
  let near=false;const cost={triangles:0}
  const range=(full:boolean)=>{g.setDrawRange(full?0:pack.full.length,full?pack.full.length:pack.lite.length)}
  mesh.onBeforeRender=()=>range(near);mesh.onBeforeShadow=()=>range(false)
- g.addEventListener('dispose',()=>{uniforms.colour_.value.dispose();uniforms.slope_.value.dispose();depth.dispose()})
+ g.addEventListener('dispose',()=>{gives(uniforms.colour_.value);gives(uniforms.slope_.value);depth.dispose()})
  const seen=uniforms.watch_.value as T.Vector4
  return {who,mesh,cost,face:uniforms.face_.value as Float32Array,
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.

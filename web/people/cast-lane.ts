@@ -97,7 +97,7 @@ export function team(world:T.Object3D,course:Course,low:boolean){
  function comes(t:number,s:Float32Array,eye?:T.Vector3){
   const {at,way:q}=plan!,mood=feels('tomek')??'rest',h=s[2]+60,inner=at.side>0?0:1,face=()=>onHorse(s,0,2.42,0,lane),eyeOf=()=>onHorse(s,1.25,1.85,.0,lane)
   if(feels('tomek')&&packOf('tomek')){
-   const rein=(_t:number,me:Rig):Hold=>({at:me.own(head(s[1],-s[2],V(1.425,1.40,at.side*.115),lane)),to:me.inward(V(.55,.45,-at.side*.55)),palm:me.inward(V(.25,-.35,-at.side)),reach:.085,off:.022,curl:.82,thumb:.9,out:V(-.5,-1,at.side*.10)})
+   const rein=(_t:number,me:Rig):Hold=>({at:me.own(head(s[1],-s[2],V(1.225,1.50,at.side*.105),lane)),to:me.inward(V(.55,.45,-at.side*.55)),palm:me.inward(V(.25,-.35,-at.side)),reach:.085,off:.022,curl:.82,thumb:.9,out:V(-.5,-1,at.side*.10)})
    const knee=(_t:number,me:Rig):Hold=>({at:me.own(onHorse(s,.20,1.13,at.side*.37,lane)),to:me.inward(V(.35,.85,-at.side*.10)),palm:me.inward(V(0,-.12,-at.side)),reach:.10,off:.018,curl:.20,thumb:.3,out:V(-.4,-1,at.side*.2)})
    const hands:Turn[]=[[-20,1,rein],[q.go-.02,.44,knee],[q.clap+.16,.62,()=>undefined]],other:Turn[]=[[-20,1,jog(1-inner,q.tomek)],[q.go+.45,.7,()=>undefined]],passed=ease((t-q.go)/.5),after=swell(t-q.clap+.1,4,.3,1)
    draw('tomek',t,{path:q.tomek,steps:q.tomeks,left:inner?other:hands,right:inner?hands:other,arms:.9,lean:mix(.10,.0,passed),looks:[[-20,.5,()=>V(h+7,1.5,0)],[-1,.4,eyeOf],[1.1,.4,()=>V(h+7,1.5,0)],[q.go-.55,.35,face],[q.stop+.7,.5,()=>onHorse(s,-.4,1.9,0,lane)]],
