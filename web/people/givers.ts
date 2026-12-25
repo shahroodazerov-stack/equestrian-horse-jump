@@ -35,7 +35,7 @@ const HEEL=.185                                    // how much steeper her foot 
 const people:Record<typeof crew[number],Person>={
  madame:{who:'madame',heel:HEEL,ball:.126,wide:.066,apart:.085,beat:.31,slack:.004},
  president:{who:'president',ball:.142,wide:.105,belly:.055,apart:.135,beat:.77,slack:.006},
- steward:{who:'steward',ball:.146,wide:.085,apart:.10,beat:.12,slack:.003}}
+ steward:{who:'steward',ball:.146,wide:.085,apart:.10,beat:.12,slack:.003,tuck:.26}}
 // Seconds of the ceremony: when the picture of the rider begins, when the next one begins, when it is over.
 export type Times={you:number,next:number,end:number}
 // The middle of his palm in the world, how far it is up, and how much of a handshake it is. `place` is where the palms meet and `along` the way
