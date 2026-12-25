@@ -10,8 +10,8 @@ import {counted,tr} from '../../content/text'
 import {instead,near,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
 // Causes that ask for the same thing next time.
-export type Matter='early'|'late'|'unasked'|'leg'|'beat'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'angle'|'deep'|'forward'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
-const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',angle:'angle',deep:'deep',wide:'forward',inside:'forward',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
+export type Matter='early'|'late'|'unasked'|'leg'|'beat'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'narrow'|'angle'|'deep'|'forward'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
+const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',narrow:'narrow',angle:'angle',deep:'deep',wide:'forward',inside:'forward',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
 export type Facts={
  what:string,fence:string,fences:string,horse:string,why:string
  before?:string,after?:string,pace?:string,asked?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,touched?:string,height?:string,spread?:string,far?:string,half?:string
@@ -90,8 +90,9 @@ add('one','deep','close',f=>tr`${f.what} at ${f.fence}. ${f.close} too close. Sh
 add('near','deep','close',f=>tr`${f.close} too close at ${f.fence}. Shorten six strides out.`)
 add('many','deep','',f=>tr`Deep at ${f.fences}. Shorten six strides out.`)
 // A wide fence, or the second part of a combination: what was missing is the canter.
+// Across the country: past a narrow one.
+add('one','narrow','',f=>tr`${f.what} at ${f.fence}. It is narrow. Be straight three strides out.`)
 add('one','forward','why',f=>tr`${f.what} at ${f.fence}. Too close. ${f.why}`)
-add('near','forward','why',f=>tr`Close at ${f.fence}. ${f.why}`)
 add('many','forward','',f=>tr`Too close at ${f.fences}. Ride forward to them.`)
 add('one','long','far',f=>tr`${f.what} at ${f.fence}. ${f.far} too far off. Lengthen six strides out, or add one.`)
 add('near','long','far',f=>tr`${f.far} too far off at ${f.fence}. Lengthen six strides out, or add one.`)

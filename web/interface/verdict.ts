@@ -12,7 +12,7 @@ export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
 export const words:Record<Word,string>={deep:'Too close',right:'Good spot',long:'Too far off',rail:'Rail down',stop:'Stopped',out:'Ran out',water:'In the water',hit:'Hit it',lucky:'Touched it'}
 // Every cause of content/ride-events.ts, some of them split by how it came
 // about. First what it was, then what to do instead.
-export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'|'wide'|'inside'
+export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'|'wide'|'inside'|'narrow'
 export const whys:Record<Why,[string,string]>={
  none:['',''],
  distance:['Wrong distance','Shorten or lengthen six strides out.'],
@@ -25,6 +25,7 @@ export const whys:Record<Why,[string,string]>={
  turn:['Unbalanced in the turn','Sit up before you turn.'],
  landing:['Flat after the last fence','Sit up in the first stride.'],
  line:['Off the middle','Look at the fence while you turn.'],
+ narrow:['Crooked at a narrow fence','Be straight three strides out.'],
  angle:['At an angle','Go deeper into the turn.'],
  fast:['Too fast','Sit up and wait.'],
  slow:['Too slow','More leg out of the turn.'],
@@ -131,6 +132,10 @@ export function shares(ride:Pick<Ride,'steps'|'events'|'fatigue'>,c:Course,lift:
 // quicker had 9 of 100 wide fences down, those who came as much slower had 24. Whoever is
 // this quick already, in metres a second, has the canter and has to wait.
 const forward=6.2
+// So wide is a fence that a horse can run past, in metres. Across the country nearly all who ran
+// out did it at one of these, and it was settled ten metres before: of those who were within .6 m
+// of the middle there two of 100 ran past, of those further off one in three and more.
+const slim=2.5
 // Revision 22 names its cause. Here it only gets the words that fit how it
 // came about.
 function named(j:Partial<Jump>,g:Course['g'][number],ride:Pick<Ride,'steps'|'events'|'version'>,tick:number):Why{
@@ -156,7 +161,8 @@ export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Cou
  if(at.type===Happens.Refusal){
   out.word=at.side?'out':'stop';out.fault=at;out.faults=at.value
   const cause=causeOf(at)
-  out.why=cause!=='none'?named({cause,aid:null},g,ride,at.tick):({pace:'slow',line:'line',angle:'angle',request:'unasked'} as const)[at.decision as 'pace']??'none'
+  if(cause==='line'&&at.side&&g.w<slim&&ride.version>=25)out.why='narrow'
+  else out.why=cause!=='none'?named({cause,aid:null},g,ride,at.tick):({pace:'slow',line:'line',angle:'angle',request:'unasked'} as const)[at.decision as 'pace']??'none'
   // Somebody did ask, only too late to go.
   if(out.why==='unasked'&&ride.version>=25)out.why='leg'
   if(out.why==='unasked'&&ride.steps.some(q=>q.input[5]&8&&q.tick>at.tick-90&&q.tick<=at.tick+12))out.why='late'

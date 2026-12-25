@@ -12,7 +12,7 @@ import {neutral,type Mount} from '../content/horse'
 import {builtOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
-import {Steady} from './ride/steady'
+import {Steady,steady} from './ride/steady'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
@@ -191,7 +191,7 @@ export class Run{
    }
    else if(this.steadies&&this.version>=26&&this.course.mode!==1&&!this.round&&s[19]<0&&s[6]>=3&&this.path.length>1){
     const p=this.path[this.j]
-    cmd[0]=Math.round(this.steady.hand(cmd[0],followLine(s,this.path,this.j),Math.hypot(p[0]-s[1],p[1]-s[2]))*64)/64
+    cmd[0]=Math.round(this.steady.hand(cmd[0],followLine(s,this.path,this.j),Math.hypot(p[0]-s[1],p[1]-s[2]),this.course.mode===2?steady.land:steady.share)*64)/64
    }
    if(this.quiet)cmd[1]=Math.max(-1,cmd[1]-this.quiet)
    const prev=rec.steps.at(-1)

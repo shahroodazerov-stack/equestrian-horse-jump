@@ -2,7 +2,7 @@
 // and inside combinations riders who came quicker left more rails up, and those who were
 // told to shorten knocked down twice as many: tools/riding, riding 30, short Paris course.
 import assert from 'node:assert/strict'
-import {Happens,type Jump} from '../../content/ride-events'
+import {Happens,causes,type Jump} from '../../content/ride-events'
 import type {Course,Gate} from '../../content/courses'
 import {instead,judge} from '../../web/interface/verdict'
 import {choices} from '../../web/interface/trainer'
@@ -23,6 +23,10 @@ assert.equal(why(wide,{forward:6.6}).why,'deep');assert.equal(why(plain,{}).why,
 assert.equal(why(wide,{call:'long',off:.6}).why,'long')
 // The horse of the older ridings was not measured, and is told about as before.
 assert.equal(why(wide,{},26).why,'deep')
+// Past a narrow fence it is about being straight in time, past a broad one about the middle.
+const past=(w:number,side:number)=>{const g={...c.g[plain]!,w},e={tick:900,type:Happens.Refusal,index:0,value:20,side,cause:causes.indexOf('line'),limb:-1,plane:-1,u:0,v:0} as RideEvent
+ return judge({steps:[],fatigue:0,version:30,events:[e]},{...c,g:[g]} as Course,e)}
+assert.deepEqual([past(1.7,1).word,past(1.7,1).why,past(1.7,0).why,past(4.4,-1).why],['out','narrow','line','line'])
 // On the page after the round she says the same, and nothing of it where the horse chose.
 const said=(alone:boolean)=>{
  const j={...why(wide,{}),turn:false}
