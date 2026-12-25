@@ -34,6 +34,7 @@ const rings=[
 // a value a tenth larger makes the patch about five steps of 255 darker.
 const undo:Record<string,number[]>={
  monaco:[1.18,1.27,1.54],
+ glass:[1.20,1.10,.95],
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
  london:[0.84,0.87,1.06],
