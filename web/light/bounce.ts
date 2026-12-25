@@ -18,6 +18,7 @@ import * as T from 'three'
 import {equirect} from '../photo-sky'
 import {onVenue} from '../venue/parts'
 import {shade} from './contact'
+import {openAt} from './nooks'
 
 type Box={x:number,z:number,w:number,l:number}
 export const place={
@@ -156,6 +157,8 @@ const quad=(fragmentShader:string,uniforms:Record<string,T.IUniform>)=>{
  const tri=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}',fragmentShader:'varying vec2 at;'+fragmentShader}))
  tri.frustumCulled=false;const sc=new T.Scene();sc.add(tri);return {sc,done(){tri.geometry.dispose();(tri.material as T.Material).dispose()}}
 }
+// What the roof of a lane leaves of the light from around.
+const inLane=.26,smooth=(a:number,b:number,x:number)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 const skyThings=/^(Cloud layer|Photographed sky|Standing blades|Distant blades|Take-off spot|Approach marks|Shoe shade \d|Body shade|Loose (sand|grass)|Thrown footing|Flashes|Paper|Compacted sand|Pressed sand)$/
 const lum=(v:{x:number,y:number,z:number})=>.2126*v.x+.7152*v.y+.0722*v.z
 
@@ -236,16 +239,19 @@ onVenue('bounce',({scene,course,low,sun})=>{
    for(const o of scene.children)if(o.name.startsWith('Placed ')&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }
   const at=shade.bodyAt.value,now=sky()/base;underAt.value.set(at.x,at.y,at.z)
-  place.groundSky.value.setScalar(now)
+  // The box ends at the gate. Behind it he stands under the roof of the lane, and what light
+  // there is comes in through the gate. So he rides out of the dark into the hall.
+  const lane=dress?0:smooth(60,66,abs(at.z)),kept=1-lane*(1-inLane-(1-inLane)*smooth(.03,.92,openAt(at.x,at.y+.4,at.z)))
+  place.groundSky.value.setScalar(now*kept)
   // The first picture carries the colour of the sky, so the sun is measured against that.
   beam.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(sun.intensity)
-  const grey=lum(up);place.groundSun.value.set(beam.x*grey/up.x,beam.y*grey/up.y,beam.z*grey/up.z)
+  const grey=lum(up);place.groundSun.value.set(beam.x*grey/up.x,beam.y*grey/up.y,beam.z*grey/up.z).multiplyScalar(kept)
   // His shadow lies where the sun throws the middle of his body, longer the lower it stands.
   const p=sun.position,t=sun.target.position,sx=p.x-t.x,sy=max(1,p.y-t.y),sz=p.z-t.z,a=shade.bodyA.value[0],b=shade.bodyB.value[0],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,hx=sx/sy,hz=sz/sy
   place.shadowTurn.value.set(dx/l,dz/l)
   place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
-  harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now)
-  for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now}
+  harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now*kept)
+  for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
  }
  return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null}}
 })

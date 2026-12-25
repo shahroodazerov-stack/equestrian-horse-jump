@@ -24,7 +24,7 @@ const {sin,cos,min,max,hypot,PI}=Math
 let sun:T.DirectionalLight|undefined,scene:T.Scene|undefined,centre:(()=>void)|undefined
 onVenue('paris way',p=>{sun=p.sun;scene=p.scene;return {update:()=>centre?.()}})
 const people=[{place:1,name:'Robin Sample',team:'FRA',horse:'Paperboat',you:true as const},{place:2,name:'Marit Solheim',team:'NOR',horse:'Kestrel'},{place:3,name:'Jonas Reuter',team:'GER',horse:'Calluna'}]
-export type Step={name:string,scene:'arrival'|'gate'|'honour',at?:number,shot?:string,does?:'walks'|'looks',turn?:number,side?:1|-1}
+export type Step={name:string,scene:'arrival'|'gate'|'honour'|'follow',at?:number,shot?:string,does?:'walks'|'looks',turn?:number,side?:1|-1}
 export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean,conditions?:Course['conditions'],code?:(m:unknown)=>void}={}){
  const view=(window as any).view,canvas=view.r.domElement as HTMLCanvasElement,out:Record<string,string>={},n=5,list=coursesAt(n),k=o.k??2,mount=o.mount??0
  await openCores();await ready()
@@ -42,6 +42,11 @@ export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean
    while(stage.at<q.at!-1e-6)stage.step(min(1/60,q.at!-stage.at),(e,s)=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
    await finish(q.name,()=>stage.draw(1/60,{calm:false,depth:1,aspect:innerWidth/innerHeight}));stage.end()
   }
+  // He stands nine metres before a fence, seen as in the round. Good enough to judge light.
+  if(q.scene==='follow'){
+   const g=c.g[q.at!],yaw=Math.atan2(g.d[0],g.d[1]),s=standing(wasm,c,mount%3,v,{at:[g.p[0]-9*g.d[0],g.p[1]-9*g.d[1]],yaw});s[24]=q.at!
+   await finish(q.name,()=>view.draw(s,1/60,3,0,true,6.1,47,0,0,Infinity,false,false,1,0,{head:0,eye:0},v,0))
+  }
   if(q.scene==='gate'){
    const w=new RideIn(wasm,c,mount%3,v),lens=porch(c);for(let i=0;i<q.at!*120;i++)w.tick(()=>{})
    const s=w.sample(1),to:At=[s[1]+.35*sin(s[3]),1.38,-s[2]-.35*cos(s[3])],away=hypot(to[0]-lens[0],to[1]-lens[1],to[2]-lens[2]),t=min(1,q.at!/7),half=2.35-.55*t*t*(3-2*t)
@@ -51,7 +56,6 @@ export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean
   if(q.scene==='honour'){
    const seats=scene!.getObjectByName('Seated public') as T.Mesh|undefined,side=seats?fullest((seats.geometry.getAttribute('place') as T.InstancedBufferAttribute).array):1,ground=parade(c,side,3),l=lane(c,side),tripod=post(c,l,26,56),moving=['post','lead','shoulder'].includes(q.shot!),taken=[lookOf(mount).horse.coat]
    const ones=people.map((who,i)=>({who,s:standing(wasm,bare(c),mount%3,v,ground.slots[i]),run:moving?new Marcher(wasm,bare(c),(mount+i)%3,v,0,l,16+(2-i)*gap,i*23):undefined,friend:undefined as Friend|undefined,ribbon:undefined as ReturnType<typeof rosette>|undefined}))
-   console.warn('the fullest stand is on side '+side)
    const loose:(()=>void)[]=[]
    for(const o of ones){
     if(!('you' in o.who)){const m=view.models();o.friend=friend(scene!,m.light??m.full,c,o.who,taken,view.land.indirect);taken.push(coatOf(o.who,taken))}

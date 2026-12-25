@@ -8,7 +8,8 @@ import {join} from 'node:path'
 import {root} from './host.mjs'
 export const steps=[
  {name:'01-hall',scene:'arrival',at:1.7,turn:0},{name:'02-walk-in',scene:'arrival',at:5.2},{name:'03-head',scene:'arrival',at:9.6},
- {name:'04-lane',scene:'gate',at:1.2},{name:'05-gate',scene:'gate',at:3.4},
+ {name:'04-lane',scene:'gate',at:1.2},{name:'05-gate',scene:'gate',at:4.2},{name:'06-ring',scene:'gate',at:6.4},
+ {name:'10-follow',scene:'follow',at:1},{name:'11-follow',scene:'follow',at:4},{name:'12-follow',scene:'follow',at:8},
  {name:'20-line',scene:'honour',shot:'line',at:0},{name:'21-you',scene:'honour',shot:'you',at:0},{name:'22-salute',scene:'honour',shot:'salute',at:0},
  {name:'23-post',scene:'honour',shot:'post',at:2.2},{name:'24-lead',scene:'honour',shot:'lead',at:3},{name:'25-shoulder',scene:'honour',shot:'shoulder',at:3}]
 const [out,...names]=process.argv.slice(2),list=names.length?steps.filter(s=>names.some(n=>s.name.includes(n))):steps
