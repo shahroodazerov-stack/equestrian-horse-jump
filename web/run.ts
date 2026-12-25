@@ -172,12 +172,21 @@ export class Run{
  // once, before the fence after it is the wrong one. He is moving, so he need not step back first.
  private rodePast(wrong=false){
   const s=this.s,at=Math.round(s[24]),g=this.course.g[at]
-  if(!this.guided||this.version<30||this.course.mode!==0||!g?.k||s[25]<0||s[29])return
-  if(!wrong){
-   const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy
-   if(s[19]>=0||s[4]<2.5||past<5||past>14||Math.abs(x*dy-y*dx)>16||Math.cos(s[3])*dx+Math.sin(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
+  const field=this.course.mode===2,ring=this.course.mode===0||this.follow&&this.course.mode===3
+  if(!this.guided||this.version<30||!ring&&!(field&&this.follow)||!g?.k||s[25]<0||s[29])return
+  // The fence that he jumped may stand on the same line, and then his own is right ahead.
+  if(wrong){
+   const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],before=-x*dx-y*dy
+   if(before>9&&before<30&&Math.abs(x*dy-y*dx)<2&&Math.sin(s[3])*dx+Math.cos(s[3])*dy>.9)return
   }
-  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,undefined,true,s[3]);this.j=0
+  if(!wrong){
+   // A horse that keeps to the line for his rider may have found it only behind the fence, and then
+   // he has to go back from farther away. Not to a fence that the line leaves out.
+   const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy,[most,aside]=this.follow?[60,45]:[14,16]
+   if(this.follow&&!this.path.some(([u,v])=>Math.hypot(u-g.p[0],v-g.p[1])<2))return
+   if(s[19]>=0||s[4]<2.5||past<5||past>most||Math.abs(x*dy-y*dx)>aside||Math.sin(s[3])*dx+Math.cos(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
+  }
+  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g);this.j=0
  }
  private rejoin(){
   this.round=undefined

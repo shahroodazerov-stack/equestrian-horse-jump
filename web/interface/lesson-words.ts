@@ -163,6 +163,7 @@ export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:str
   case 'slow':case 'spread':return tr`Too slow. {jump} out of the turn, and {up}.`
   case 'fast':case 'heat':return tr`Too fast. Sit back with {down}.`
   case 'deep':return cm?tr`${cm} cm too close. {down} and {collect} six strides out.`:tr`Too close. {down} and {collect} six strides out.`
+  case 'still':return cm?tr`${cm} cm too close. Legs still for the last three strides.`:tr`Too close. Legs still for the last three strides.`
   case 'wide':case 'inside':return cm?tr`${cm} cm too close. {jump} once a stride, and ride forward to it.`:tr`Too close. {jump} once a stride, and ride forward to it.`
   case 'long':return cm?tr`${cm} cm too far off. {up} and {jump} six strides out.`:tr`Too far off. {up} and {jump} six strides out.`
   case 'sight':case 'trust':return tr`${horse} was looking at it. {jump} when the ears go forward.`

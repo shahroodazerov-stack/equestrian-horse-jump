@@ -6,6 +6,7 @@ import {app} from '../app/state'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {aidsOf} from './aids'
+import {costs} from './beat-mark'
 import {lessonFrame} from './lesson-page'
 import {fenceFrame} from './fence-again-page'
 import {falls,instead,judge,liftOf,phrase,words,type Judged} from './verdict'
@@ -24,6 +25,7 @@ function put(j:Judged){
  // In the first lesson a fence that stayed up is only near, far or good.
  const bad=!!j.fault,off=j.why==='none'||app.lessonAt===0&&!bad?'':phrase(j.why),hit=bad||j.word==='lucky',one=!hit&&off||say(words[j.word]),why=hit&&off!==one?off:''
  // Whoever rides with the marks also reads what to do the next time, a little longer.
+ if(bad&&j.why==='still')costs()
  const next=bad&&aidsOf(app.cfg).marks&&app.lessonAt<0?instead(j.why):''
  w.innerHTML=`<b>${one}</b>${why?`<span>${why}</span>`:''}${next?`<em>${next}</em>`:''}`
  if(!again)left=next?3.2:bad?1.8:1.4
