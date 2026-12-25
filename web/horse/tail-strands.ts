@@ -28,18 +28,18 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  // Hair has not one length. Every third wisp goes down to the end, the others stop on the way, and so
  // the tail thins out by itself. One that is cut level has the scissors for that.
- const stop=locks.map(({long})=>{const deep=r()<(full?.46:.34),u=r();return level?1:long*(deep?.95+.08*u:.60+.33*u**.8)})
+ const stop=locks.map(({long})=>{const deep=r()<(full?.46:.34),u=r();return level?1:long*(deep?.95+.08*u:.60+.33*u**.8)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(1.1+1.3*v):0})
  for(let i=0;i<most;i++){
   // Most lie on the outer locks, where they are seen. Every strand has a little will of its own, one in
   // four stands off, and a few fly: they are what makes the outline of a tail soft.
-  const lock=Math.floor(r()<.16?heart*r():heart+(count-heart)*r()),w=r(),k_=1-.55*combed,wild=w<.055*k_?1.5+1.4*r():w<.26*k_?.45+.6*r():.06+.16*r(),first=9*(n+1)*lock,last=first+9*n
+  const lock=Math.floor(r()<.16?heart*r():heart+(count-heart)*r()),w=r(),k_=1-.55*combed,wild=flies[lock]||(w<.06*k_?1.7+1.8*r():w<.27*k_?.45+.7*r():.06+.16*r()),first=9*(n+1)*lock,last=first+9*n
   place.set([lock,2*r()-1,2*r()-1,r()],4*i)
   // How much of the sky reaches it: little between the locks of the heart.
   const open=clip((locks[lock].dist-.25)/.75)
-  shape.set([level?.93+.07*r():stop[lock]*(wild>1?.78+.30*r():.74+.30*r()**.6),wild,.65+.75*r()**2,.30+.70*open],4*i)
+  shape.set([level?.93+.07*r():stop[lock]*(Math.abs(wild)>1?.78+.30*r():.74+.30*r()**.6),wild,.65+.75*r()**2,.30+.70*open],4*i)
   // Hair that lies outside has seen more sun, and no two are alike.
-  const light=(.50+1.0*r()**1.7)*(.72+.40*open),sunned=wild>.4?1.35:1.06
-  for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light;tip[3*i+k]=colors[last+k]*light*sunned}
+  const light=(.50+1.0*r()**1.7)*(.72+.40*open),sunned=wild>.4?1.5:r()<.08?1.7:1.06
+  for(let k=0;k<3;k++){root[3*i+k]=colors[first+k]*light*(1+.35*(sunned-1));tip[3*i+k]=colors[last+k]*light*(1+(sunned-1)*[1.25,1,.72][k])}
  }
  for(const [name,list,size] of [['place',place,4],['shape',shape,4],['rootDye',root,3],['tipDye',tip,3]] as [string,Float32Array,number][])g.setAttribute(name,new T.InstancedBufferAttribute(list,size))
  g.instanceCount=most

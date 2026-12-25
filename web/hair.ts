@@ -66,9 +66,10 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     float up=HAIRY*(.0035+.0065*grow*place.z+.0025*grow*sin(f*13.+place.w*23.)+loose*(.030*place.z+.012*sin(f*9.+place.w*17.)));
     ${scale===1&&!ribbon?`// The hair of a tail lies round in its wisp and not flat. What stands off leaves the wisp in a wide
     // bow, away from the tail, and the air plays with it.
-    float bow=shape.y*(1.-.8*wet)*f*f,round=sqrt(max(0.,1.-place.y*place.y));c.w*=1.-.76*smoothstep(.40,1.,position.x);
-    over=c.w*1.1*place.y*(1.-.66*wet*smoothstep(.05,.5,f))+.0030*grow*sin(f*(11.+9.*place.w)+place.w*50.)+bow*(.040*place.y+.022*sin(f*6.+place.w*31.)+.016*out4.w*sin(place.w*97.));
-    up=.003+c.w*.85*place.z*round+.0025*grow*sin(f*13.+place.w*23.)+bow*(.026+.030*place.z+.014*sin(f*7.+place.w*17.)+.018*out4.w);`:''}
+    // Below nought it is a whole wisp that flies, and its strands stay together.
+    bool pack=shape.y<0.;float own=pack?place.x*1.7:place.w*31.,keeps=pack?.30:1.,bow=abs(shape.y)*(1.-.8*wet)*f*f,round=sqrt(max(0.,1.-place.y*place.y));c.w*=1.-.76*smoothstep(.40,1.,position.x);
+    over=c.w*1.1*place.y*(1.-.66*wet*smoothstep(.05,.5,f))+.0030*grow*sin(f*(11.+9.*place.w)+place.w*50.)+bow*(.040*place.y*keeps+.026*sin(f*6.+own)+.016*out4.w*sin(own*3.1));
+    up=.003+c.w*.85*place.z*round+.0025*grow*sin(f*13.+place.w*23.)+bow*(.026+.030*place.z*keeps+.014*sin(f*7.+own*.55)+.018*out4.w);`:''}
     vec3 p=c.xyz+B*over+N*up;
     // Hair of the mane is lit as the curtain it is part of: a lock that stands off has no side
     // of its own, and would turn away from the sun and look for its shadow inside the neck.
@@ -77,11 +78,14 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     vec3 across=normalize(cross(strandT,to)+vec3(1e-6));
     ${ribbon?`// The band lies along the skin and turns only half way to the eye.
     across*=dot(across,B)<0.?-1.:1.;return p+normalize(mix(B,across,.35))*position.y*c.w*1.25*(1.-.45*wet);`:''}
-    return p+across*position.y*max(.00042*shape.z*(1.-.7*f*f*f),px*${scale===1&&!ribbon?'.58*(1.+.5*wet)*(1.-.66*smoothstep(.55,1.,position.x))':'.62*(1.+.5*wet)*(1.-.45*smoothstep(.8,1.,position.x))'});}`
+    return p+across*position.y*max(.00042*shape.z*(1.-.7*f*f*f),px*${scale===1&&!ribbon?'.58*(1.+.5*wet)*(1.-.50*smoothstep(.55,1.,position.x))':'.62*(1.+.5*wet)*(1.-.45*smoothstep(.8,1.,position.x))'});}`
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
 // holds the bun. fine: edges fade over a pixel by multisampled coverage.
 export function hairMaterial(o:Options){
+ // The single strands of a tail: no two shine alike, and at the thin end the light comes through, brown even where
+ // the hair looks black.
+ const tail=!!o.strand&&!o.strand.scale
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide,vertexColors:!!o.own})
  m.alphaToCoverage=!!o.fine
  m.onBeforeCompile=shader=>{
@@ -179,7 +183,7 @@ export function hairMaterial(o:Options){
    float gleam=mix(1.,clamp(.10+2.4*(lockTone-.18),.08,1.7),.85*merge);
   `).replace('#include <lights_fragment_begin>',`
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${o.strand?.scale?'.5*':''}(1.+2.4*wet_)*vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*hairDye*.36*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${o.strand?.scale?'.5*':''}${tail?'(.35+2.6*lockOf.r*lockOf.r)*1.5*':''}(1.+2.4*wet_)*vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0150,.0062,.0022)*smoothstep(.30,1.,lockOf.g))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`
@@ -198,7 +202,7 @@ export function hairMaterial(o:Options){
     // the light from all sides, brown and not blue, for that light has been through it.
     vec3 round_=getIBLRadiance(V,N,.42);round_=mix(round_,dot(round_,vec3(.3,.6,.1))*vec3(1.10,.98,.88),.72);
     // Wet hair is black: the drops stand in for the gloss, and nothing scatters between the strands.
-    reflectedLight.indirectSpecular+=round_*(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    reflectedLight.indirectSpecular+=round_*(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':tail?'(.25+1.5*lockOf.r*lockOf.r)*hairSky*(.008+.060':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)

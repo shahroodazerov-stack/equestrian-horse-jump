@@ -183,7 +183,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // One line for each bundle, and the last one for the middle of the tail.
  const tufts=clumps.map(()=>Array.from({length:fine+1},()=>V())),laid=new Float32Array(3*(fine+1)),hung_=new Float32Array(3*points*clumps.length),whole=new Float32Array(3*points*hanks.length),asked={at:V(),along:V(),up:V()};let strungNow=false
  // How far the bundles stand from the core and how much a hank has gathered, at each of the twelve points.
- const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.62+.58*ease((h-.26)/.34)-.42*ease((h-.60)/.40))}),gather=wideAt.map((_,j)=>.74*ease((j/(points-1)-.34)/.5))
+ const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.48+.62*ease((h-.28)/.32)-.40*ease((h-.60)/.40))}),gather=wideAt.map((_,j)=>.74*ease((j/(points-1)-.34)/.5))
  // A smooth curve through the links, so the hair never shows a corner.
  function smooth(g:T.Vector3[],line:T.Vector3[]){
   for(let j=0;j<n;j++){
@@ -224,13 +224,15 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   // Every bundle hangs between its two ropes, where they were a moment ago, and the longer ago the
   // farther down: so the hanks come one after the other and the tail parts when it turns round.
+  // Over a fence the air is thrown into it from below, and after the landing it comes down in pieces.
+  const apart=(touch>-.3?.95*Math.exp(-(((touch-.16)/.17)**2)):0)*(1-.8*still)*(1-.8*wet)
   const slow=(1-.75*still)*(1-.65*wet),away=.046*drive*gait.canter*(1-still)*(1-.8*wet)
   whole.fill(0)
   strung.forEach(({one,two,f,out,hank,late},c)=>{
    const H=hanks[hank]
    for(let j=0;j<points;j++){
     const u=j/last,ago=Math.min(lates-1.001,late*slow*u/STEP),k=Math.floor(ago),g=ago-k,a=lines[k],b=lines[k+1],m=3*j,A=3*(points*one+j),B=3*(points*two+j),to=3*(points*c+j)
-    const w=out*wideAt[j],n=1/members[hank].length
+    const w=out*wideAt[j]*(1+apart*u*(.8+.6*Math.cos(H.beat*2))),n=1/members[hank].length
     // Once in a stride, as the hair falls back, the hanks also swing apart, each at its own moment.
     const by=out*away*u*u*Math.sin(phase-3.4*u+H.beat)
     for(let q=0;q<3;q++){
