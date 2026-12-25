@@ -618,7 +618,7 @@ def bake(hi, everything, P, N, F, part, uv, s, hair, eye, head_y):
         g = q['f'][tri]; a, b, c = q['v'][g[:, 0]], q['v'][g[:, 1]], q['v'][g[:, 2]]; e0, e1, e2 = b - a, c - a, loc - a; d00, d01, d11, d20, d21 = (e0 * e0).sum(1), (e0 * e1).sum(1), (e1 * e1).sum(1), (e2 * e0).sum(1), (e2 * e1).sum(1); den = d00 * d11 - d01 * d01 + 1e-18
         w1 = np.clip((d11 * d20 - d01 * d21) / den, 0, 1)[:, None]; w2 = np.clip((d00 * d21 - d01 * d20) / den, 0, 1)[:, None]; w0 = 1 - w1 - w2
         n = q['n'][g[:, 0]] * w0 + q['n'][g[:, 1]] * w1 + q['n'][g[:, 2]] * w2; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; real[m] = nor[m] if q['name'] in PLAINHAIR else n; where[m] = loc
-        tuv = q['uv'][tri]; u = tuv[:, 0] * w0 + tuv[:, 1] * w1 + tuv[:, 2] * w2; e = sample(q['tex'], u[:, 0], u[:, 1]); rgb[m] = e[:, :3]; wash[m] = q['mask']
+        tuv = q['uv'][tri]; u = tuv[:, 0] * w0 + tuv[:, 1] * w1 + tuv[:, 2] * w2; e = sample(q['tex'], u[:, 0], u[:, 1]); rgb[m] = e[:, :3]; wash[m] = 1 if q['mask'] else -1 if q['name'] in TROUSERS else 0
         if q['name'] in HAIR:
             alpha[m] = e[:, 3]
             if q['name'] in PLAINHAIR:                           # painted in one tone: strands that run from the crown
@@ -653,7 +653,7 @@ def bake(hi, everything, P, N, F, part, uv, s, hair, eye, head_y):
     # Colour spreads into the gaps between the pieces, and under the edge of the hair.
     idx = edt(empty | (q[..., 3] < .3), return_distances=False, return_indices=True); col = q[idx[0], idx[1], :3]; idx = edt(empty, return_distances=False, return_indices=True); rest = q[idx[0], idx[1]]
     n = rest[..., 4:7]; n = n / (np.linalg.norm(n, axis=2, keepdims=True) + 1e-9)
-    return np.dstack([srgb(col), rest[..., 3]]), np.dstack([n * .5 + .5, .5 + .5 * (rest[..., 7] > .4)])
+    return np.dstack([srgb(col), rest[..., 3]]), np.dstack([n * .5 + .5, np.where(rest[..., 7] < -.4, .3, .5 + .5 * (rest[..., 7] > .4))])      # what takes the colour of the shirt, what that of the trousers, and what neither
 
 
 def extras(p, s, A, colour, slope, top, eye):

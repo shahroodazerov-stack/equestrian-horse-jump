@@ -94,11 +94,14 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  const club=(p:Person)=>clubs.find(c=>{const a=side(p)%2,du=(a?p.z-c.z:p.x-c.x)/c.wide,dv=(a?p.x-c.x:p.z-c.z)/c.deep;return du*du+dv*dv<1&&abs(p.y-c.y)<2.2})
  // Nobody sits near their double, in the same row or in the next few.
  const met=new Map<string,Person[]>(),block=(x:number,z:number)=>floor(x/3)+','+floor(z/3)
- const double=(who:number,p:Person,sheet:string)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of met.get(sheet+block(p.x+3*a,p.z+3*b))??[])if(q.who===who&&hypot(q.x-p.x,q.z-p.z)<2.9)return true;return false}
+ const apart=(who:number,p:Person,sheet:string)=>{let d=9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of met.get(sheet+block(p.x+3*a,p.z+3*b))??[])if(q.who===who)d=min(d,hypot(q.x-p.x,q.z-p.z));return d}
+ const double=(who:number,p:Person,sheet:string)=>apart(who,p,sheet)<2.9
  const guest=(p:Person,sheet:'seated'|'standing'|'rail',r:()=>number,child=false):Guest=>{
   // A child whose double is already here stays at home and a grown-up comes.
   const start=r(),kids=child?young[sheet].filter(i=>!double(i,p,sheet)):[];let who=kids.length?kids[floor(start*kids.length)]:draw(lists[sheet],start)
   for(let i=0;i<9&&!kids.length&&double(who,p,sheet);i++)who=draw(lists[sheet],r())
+  // In a full stand there are more seats around than bodies. Then the one comes whose double sits furthest away.
+  if(!kids.length&&double(who,p,sheet)){const often=max(...lists[sheet])*.3;let far=apart(who,p,sheet);lists[sheet].forEach((w,i)=>{if(w<often)return;const d=apart(i,p,sheet);if(d>far){far=d;who=i}})}
   const kit=kits[sheet][who]??'',shy=r();let cloth=colourFor(dress,cool,shy,r());
   // Pale sleeves run into each other and into the hands. One of them is enough for a few seats.
   if(pale(cloth)){let next=false;for(let a=-1;a<=1&&!next;a++)for(let b=-1;b<=1&&!next;b++)for(const q of met.get('pale'+block(p.x+3*a,p.z+3*b))??[])if(hypot(q.x-p.x,q.z-p.z)<1.75){next=true;break}
