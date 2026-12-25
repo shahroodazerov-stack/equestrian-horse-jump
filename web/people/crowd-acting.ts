@@ -143,7 +143,7 @@ export function actor(poses:string[]){
   else if(seated)over(o,h[5]<.06?N.clasp:h[5]<.28?N.knees:h[5]<.32?N.mouth:h[5]<.355?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
   else if(n.act!=='rail'&&h[5]<.25)over(o,h[5]<.10?N.smouth:N.sfold,free*tense)
   // Late in a clear round it can be seen in the hands: they are folded, or lie on the mouth.
-  if(m.nerve>0&&!film&&h[5]>=.37&&n.act!=='rail'&&!n.child){const w=joins(.62*m.nerve,h[6])*free*(.35+.65*tense);if(w>0)over(o,seated?h[7]<.38?N.clasp:h[7]<.74?N.knees:N.mouth:h[7]<.5?N.sfold:N.smouth,w)}
+  if(m.nerve>0&&!film&&h[5]>=.37&&n.act!=='rail'&&!n.child){const w=joins(.62*m.nerve,h[6])*free*(.35+.65*tense);if(w>0)over(o,seated?h[7]<.24?N.clasp:h[7]<.82?N.knees:N.mouth:h[7]<.5?N.sfold:N.smouth,w)}
   // A message has come, and the horse has to wait.
   if(n.absent&&free>0){
    const span_=19+15*h[4],q=now/span_+h[6]*5,w=loop(g.phase+floor(q)*.613,13)<.5?swell(part(q)*span_,span_,.8,.7)*free*(h[7]<.6?1:1-tense):0
@@ -166,9 +166,22 @@ export function actor(poses:string[]){
   if(t>0&&shock>.02){const e=swell(t,1.5+b,.12,.9);o.lean+=.12*shock*exp(-t*2.6)*ease(t/.1);o.lift+=1.2*shock*e;o.dismay=max(o.dismay,.75*e*clip(shock*2));if(c<.36*near(m.gasp,24*r_,g)){const w=swell(t,.7+.8*b,.17,.4);over(o,bad(n,free),w)}}
   // It was only a touch.
   t=since(m.relief,.4,n);if(t>0){const r=near(m.relief,17,g);o.cheer=max(o.cheer,.5*clip(r*2)*swell(t,2.2,.3,1));if(a<.30*r)claps(o,n,now,swell(t,.9+.9*b,.22,.3),!seated)}
+  // A fence that counts has stayed up. The air goes out of them and they sit back, most of them smile, one nods to
+  // whoever is beside, one makes a fist, and some have time for three or four claps before the next fence comes.
+  if(m.stir.power>0){
+   t=since(m.stir,.35,n)-.15
+   if(t>0){
+    const w=clip(.62*m.stir.power+.55*near(m.stir,34,g)),e=w*swell(t,2.0+.9*b,.22,.9);o.lean+=(seated?.10:.045)*e*(.4+h[1]);o.lift-=.8*e*exp(-t*1.4)*free
+    if(h[0]<.80)o.cheer=max(o.cheer,(.30+.35*h[1])*e)
+    if(n.side&&h[4]<.34){const k=swell(t-.25-.4*h[3],1.5+.6*b,.32,.5)*joins(.95*w,h[4]*2.9);o.look=max(o.look*(1-k),.95*k);o.yaw=n.side*.8*k+o.yaw*(1-k);o.pitch=o.pitch*(1-k)-.09*k*(.5-.5*cos(t*7.5))}
+    else{const k=e*(1-o.look);o.pitch-=.07*k*(.5-.5*cos(t*(6+2*c)))}
+    const claps_=n.act==='rail'||n.act==='flag'?0:joins(m.stir.hands*(.55+w),a);if(claps_>0)claps(o,n,now,claps_*swell(t,1.2+1.3*b,.22,.35),!seated)
+    else if(seated&&!n.child&&h[6]<.10*w)over(o,N.fist,.85*free*swell(t,.9+.4*b,.14,.4))
+   }
+  }
   // In the country: the fence is behind him. The nearest start, and it runs out along the rope.
   if(m.clap.age>0){const d=hypot(m.clap.x-g.x,m.clap.z-g.z);t=m.clap.age-.30-d*.022-.8*c;if(t>0){const r=near(m.clap,26,g),w=a<.86*min(1,1.6*r)?swell(t,1.5+2.2*b,.3,.5):0;claps(o,n,now,w*(n.act==='rail'?0:1),!seated);o.cheer=max(o.cheer,clip(r*1.5)*.55*swell(t,3.2,.35,1.2))}}
-  if(n.hasty&&m.early>0)claps(o,n,now,ease((m.early-.12)/.2),!seated)
+  if(n.hasty&&m.early>0)claps(o,n,now,ease((m.early-.12)/.2)*(1-ease((m.early-2.8)/.8)),!seated)
   // The rail falls.
   t=since(m.groan,.26,n)
   if(t>0&&m.groan.power>0){
@@ -229,6 +242,12 @@ export function actor(poses:string[]){
   // One hand belongs to the umbrella. The rest of the body goes on living.
   if(n.holds){const w=n.holds(now);if(w>0){o.held=w*free;over(o,seated?N.cup:N.stand,o.held);over(o,seated?N.drink:N.sdrink,(seated?.46:.52)*o.held);o.bounce*=1-o.held}}
   if(n.covers)over(o,free<.5&&seated?N.bad:N.head,n.covers(now))
+  // Nobody sits in front: there is a rail with a cloth, and hands beyond the knees would come through it.
+  // Towards the edge to the cards the picture of it returns: a card is flat, and nothing of it comes through.
+  if(seated&&!n.behind&&free>0)for(let i=0,all=o.count;i<all;i++){
+   const p=o.pose[i],q=p===N.knees||p===N.watch&&n.act==='knees'?N.thighs:p===N.elbows?N.prop:p===N.point?N.talk:p;if(q===p)continue
+   if(free<1&&o.count<o.pose.length){o.pose[o.count]=q;o.weight[o.count++]=o.weight[i]*free;o.weight[i]*=1-free}else if(free>.5)o.pose[i]=q
+  }
   // With hands at the face the head goes where the shoulders go.
   for(let i=0;i<o.count;i++)if(tying.has(o.pose[i]))o.tied+=o.weight[i]
   return o

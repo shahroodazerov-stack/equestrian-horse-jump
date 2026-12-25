@@ -78,7 +78,7 @@ const shapes={
 const onFeet={cell:[64/2048,88/2048],columns:32,metres:[64/40.5,88/40.5],of:{standing:(who:string)=>`(${who}<15.5?${who}+32.:-1.)`,rail:(who:string)=>who}}
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},given:{value:new T.Vector4()},cares:{value:new T.Vector2(.2,.78)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},given:{value:new T.Vector4()},cares:{value:new T.Vector2(.2,.78)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -89,7 +89,7 @@ const common=(kind:Kind)=>`
 // What each person does now. One picture for each: watch, clap, clap, take it
 // badly, stand and cheer. Nobody starts on the same beat.
 const acting=`
- uniform vec4 ride,mood,gasp,groan,relief,clap,fall,given,board,waves;uniform vec2 cares;uniform float wide; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since when, and the claps since all clap as one; the board; what is at stake, and how many clap for a rail
+ uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec2 cares;uniform float wide; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since when, and the claps since all clap as one; the board; what is at stake, and how many clap for a rail
  float since(vec4 e,float slow){return e.z-.10-distance(e.xy,place.xz)*.005-slow*fract(trait.y*3.3);}
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
  // They notice one after the other who comes in, and get up for him on the lap of honour: see notices and hails in crowd-acting.ts.
@@ -99,6 +99,7 @@ const acting=`
   float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,given.w>1.+2.*c?fract(given.w-.35+.09*(b-.5)):fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.;up=rise=0.;
   if(given.x>a+.035){if(notices()>.5)pose=beat;if(mod(trait.x,2.)>.5){float hail=hails(),own=max(step(b,given.y)*smoothstep(.35,.8,given.z-${gather.toFixed(1)}*b),smoothstep(.28,.54,hail-.24*c));if(own>.01){pose=4.;up=own*(1.+.02*step(1.,given.w)*abs(sin(3.14159*given.w))+.05*step(.7*fract(trait.y*4.1)+.2,hail)*abs(sin(ride.y*(5.2+1.2*a)+trait.y)));}}}
   float t=since(relief,.4);if(t>0.&&t<.7+.9*b&&a<.30*close_(relief,17.))pose=beat;
+  if(stir.w>0.){t=since(stir,.35)-.15;if(t>.08&&t<1.0+1.3*b&&a+.035<stir.w)pose=beat;} // a fence that counts has stayed up, and w is how many clap for it
   t=clap.z-.30-distance(clap.xy,place.xz)*.022-.8*c;if(clap.z>0.&&t>0.&&t<1.5+2.2*b&&a<.86*min(1.,1.6*close_(clap,26.)))pose=beat;
   float lag=clamp(.5+(place.x-.7*place.z)/150.,0.,1.);
   t=since(gasp,.18);if(t>0.&&t<.5+.8*b&&c<.36*close_(gasp,24.*wide))pose=3.;
@@ -345,6 +346,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];close?.feel(s,m);wet?.read(s)
   round.pair=-s[2];live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],Math.min(99,m.sees));live.waves.value.set(m.waves.x,m.waves.z,Math.min(99,m.waves.age),m.waves.power);live.wide.value=m.gasp.reach
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite);live.given.value.set(m.claps,m.stands,m.rose,m.time);live.cares.value.set(m.stake,m.share);live.board.value.set(m.board.x,m.board.z,m.board.age,m.board.power)
+  live.stir.value.set(m.stir.x,m.stir.z,m.stir.age,m.stir.hands*(.55+m.stir.power*.8))
   for(const k of ['gasp','groan','relief','clap','fall'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)
  },{guests:list})
 }
