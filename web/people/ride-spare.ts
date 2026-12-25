@@ -112,8 +112,10 @@ export function coated(horse:SkinnedMesh,mane?:Object3D){
  function at(q:Vector3,j:number):[number,number,number]{
   const from=j>0?(ACROSS-1)/2+1:0,until=j<0?(ACROSS-1)/2-1:ACROSS-1;let best=1e9
   for(let i=0;i<ALONG;i++)for(let k=3*(i*ACROSS+from),e=3*(i*ACROSS+until);k<=e;k+=3){const d=(q.x-skin[k])**2+(q.y-skin[k+1])**2+(q.z-skin[k+2])**2;if(d<best)best=d}
+  // A fist far off the skin sees much of it nearly as near.
+  const even=2*(REACH*REACH+.25*best)
   let sum=0,u=0,v=0
-  for(let i=0;i<ALONG;i++)for(let f=from;f<=until;f++){const k=3*(i*ACROSS+f),d=(q.x-skin[k])**2+(q.y-skin[k+1])**2+(q.z-skin[k+2])**2-best;if(d>10*REACH*REACH)continue;const w=Math.exp(-d/(2*REACH*REACH));sum+=w;u+=w*i;v+=w*f}
+  for(let i=0;i<ALONG;i++)for(let f=from;f<=until;f++){const k=3*(i*ACROSS+f),d=(q.x-skin[k])**2+(q.y-skin[k+1])**2+(q.z-skin[k+2])**2-best;if(d>5*even)continue;const w=Math.exp(-d/even);sum+=w;u+=w*i;v+=w*f}
   u/=sum;v/=sum;on(u,v,0,spot);on(u,v,1,way);way.sub(spot);return [u,v,(q.x-spot.x)*way.x+(q.y-spot.y)*way.y+(q.z-spot.z)*way.z]
  }
  function on(u:number,v:number,h:number,out:Vector3){
