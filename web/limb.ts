@@ -10,12 +10,12 @@ function bound(value:number,limit:number,soft:number){
  const x=value-limit+soft
  return x<0?value:limit-soft*Math.exp(-x/soft)
 }
-export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0,stage=0,carry=0,glide=false){
+export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0,stage=0,carry=0,glide=false,pastern=foot){
  const fore=index%2===1,bind=landmarks(index)
  const [H,A,B,C]=bind
  const a=H.distanceTo(A),b=A.distanceTo(B),c=B.distanceTo(C)
  const root=H.clone().applyMatrix4(spine)
- const end=C.clone().applyMatrix4(foot)
+ const end=C.clone().applyMatrix4(pastern)
  // Measure protraction in the thorax frame. Motion of the shoulder blade
  // accompanies the humerus. The hindquarters permit far less excursion.
  const along=V().setFromMatrixColumn(spine,0),up=V().setFromMatrixColumn(spine,1)
