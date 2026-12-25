@@ -652,7 +652,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // Tufts lie a few degrees this way and that, so that the shine breaks up.
     vec3 strandT=tbn[0]+tbn[1]*(1.3*hideTuft+.30*hideGlint+.10*hideForm);strandT=normalize(strandT-normal*dot(strandT,normal));
     // The tips stand off the skin a little, each hair by its own few degrees.
-    furLie=normalize(strandT+normal*(.10+.16*hideGlint));furWide=furry;
+    furLie=normalize(strandT+normal*(.10+.07*hideGlint)-tbn[1]*.20*hideGlint);furWide=furry; // as crooked as strandT the edge of the band fell apart into scales
     // The hair of the face is short and stands steeper: it never shines in one sheet.
     material.specularColor*=mix(1.,.55,hideInk)*mix(1.,.40,smoothstep(1.08,1.20,restAt.x)*step(1.4,restAt.y))*(1.-.86*hideVelvet*(1.-.5*throat_))*(1.-.7*rimmed)*mix(1.,.72*hidePatch,furry);
     // At a flat angle fur is no mirror either, and the down of the muzzle least of all: with
@@ -771,18 +771,20 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      vec3 to_=normalize(vViewPosition);float skim_=1.-saturate(dot(normal,to_));skim_*=skim_;
      // What he mirrors shows only as far as it is brighter than what lights him from all sides: roof against stands, and the
      // edge between the two runs over him as he moves. Without this the whole horse was one pale haze.
-     float beside_=dot(radiance,vec3(.3,.6,.1))/max(1e-4,dot(irradiance+iblIrradiance,vec3(.3,.6,.1))*RECIPROCAL_PI),clear_=mix(mix(.11,.20,hideInk),1.45,smoothstep(.36,1.95,beside_))*mix(1.55,3.0,hideInk); // a black hair mirrors as much as a brown one, and next to it there is nothing else to see
+     // Black is hair without a colour of its own. A dark or a wet bay is as dark and is not black: treated as one he looked powdered.
+     float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),black_=hideInk*smoothstep(.82,.52,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_);
+     float beside_=dot(radiance,vec3(.3,.6,.1))/max(1e-4,dot(irradiance+iblIrradiance,vec3(.3,.6,.1))*RECIPROCAL_PI),clear_=mix(mix(.14,.20,black_),1.45,smoothstep(.36,1.95,beside_))*mix(1.65,3.0,black_); // a black hair mirrors as much as a brown one, and next to it there is nothing else to see
      // The roof is brightest over him and falls off to the stands: the band has a crest and two soft slopes.
-     float square_=dot(normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_),furLie);clear_*=mix(.40,.33,hideInk)+1.10*exp2(-mix(8.,10.,hideInk)*square_*square_);
+     float square_=dot(normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_),furLie);clear_*=mix(.40,.33,black_)+1.10*exp2(-mix(8.,10.,black_)*square_*square_);
      // It lies on the hill of a muscle and breaks off at its edge.
      clear_*=mix(.45,1.30,smoothstep(-.40,.40,hideForm));
      float shine2_=clear_*(.080+.26*skim_*skim_)*furry*mix(.45,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp))
-      *(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+.6*hideSweat+.6*rainOn)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.55,1.,smoothstep(.55,1.05,restAt.y))*(1.+.35*bloom_)*(1.-.40*face_);
-     {float turn_=16.*dot(furLie,to_);shine2_*=max(.25,1.+.75*(hideGlint*cos(turn_)+.8*hideFine*sin(turn_)));}
-     vec3 through_=mix(vec3(1.),pow(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),vec3(.60)),mix(.86,.14,hideInk));
+      *(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+.10*hideSweat+.4*rainOn)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.55,1.,smoothstep(.55,1.05,restAt.y))*(1.+.35*bloom_)*(1.-.40*face_);
+     {float turn_=16.*dot(furLie,to_);shine2_*=max(.25,1.+.55*(hideGlint*cos(turn_)+.8*hideFine*sin(turn_)));}
+     vec3 through_=mix(vec3(1.),pow(hideDye/most_,vec3(.70)),mix(.90,.14,black_)); // the sky is blue, and the tone of the picture takes colour out of every light
      vec3 come_=radiance*through_*shine2_;float lit_=dot(come_,vec3(.3,.6,.1));
      // On pale hair nobody sees it as a light but as a paler place.
-     reflectedLight.indirectSpecular+=come_/(1.+dry_*lit_/max(1e-4,flesh_*mix(3.2,14.,hideInk)));}
+     reflectedLight.indirectSpecular+=come_/(1.+max(dry_,.6*furry)*lit_/max(1e-4,flesh_*mix(4.5,14.,black_)));}
     // The down on the muzzle stands off the skin and catches light at its edge, like a peach.
     {float edge_=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=irradiance*RECIPROCAL_PI*vec3(.095,.088,.084)*edge_*edge_*hideVelvet*(1.-hideHorn)*smoothstep(1.30,1.40,restAt.x)*step(1.35,restAt.y);}
     vec3 hue=hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));
