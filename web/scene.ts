@@ -26,7 +26,7 @@ import type {Things} from './ride/core'
 import type {Rails} from './rail-motion'
 import {renderer} from './render'
 import {receiveLight} from './riding-light'
-import {headless} from './saddle-view'
+import {draws,headless} from './saddle-view'
 import {currentRevision} from './sim'
 import {spot} from './spot'
 import {surfaceView} from './surface-view'
@@ -242,6 +242,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
   const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
   const mask=saddle?armless?2:1:0
   if(masked!==mask)headless(actor.rider,(masked=mask)>0,mask>1)
+  // His neck opens towards him, for this picture alone.
+  if(saddle)draws(actor.horse.skeleton,actor.head)
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
