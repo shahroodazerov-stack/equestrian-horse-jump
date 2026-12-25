@@ -21,7 +21,7 @@ import {lapping,lifts,type Name} from '../show/honour/cuts'
 import {lasts,moment,shakes} from './ride-moments'
 import type {Sees} from './ride-pose'
 
-const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
+const {PI,sin,cos,exp,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const crew=['madame','president','steward'] as const
 let coming:Promise<void>|undefined,failed=false
 // They come with the first ceremony. `giversPending` is true while a picture should still wait for them.
@@ -36,6 +36,9 @@ const people:Record<typeof crew[number],Person>={
  madame:{who:'madame',heel:HEEL,ball:.126,wide:.066,apart:.085,beat:.31,slack:.004},
  president:{who:'president',ball:.142,wide:.105,belly:.055,apart:.135,beat:.77,slack:.006},
  steward:{who:'steward',ball:.146,wide:.085,apart:.10,beat:.12,slack:.003,tuck:.26}}
+// A pin goes in under the thumb: on to the strap, it doesn't take, a little off again with a turn of the wrist, and in. Metres that the hand is
+// off the strap, how far it is turned, and how much of the rosette is hers still.
+const fastens=(u:number)=>({off:.030*(1-ease(u/.24))+.017*swell(u-.40,.44,.18,.22),turn:.30*swell(u-.34,.52,.20,.26)-.16*swell(u-.80,.26,.12,.12),hers:1-ease((u-.70)/.22)})
 // Seconds of the ceremony: when the picture of the rider begins, when the next one begins, when it is over.
 export type Times={you:number,next:number,end:number}
 // The middle of his palm in the world, how far it is up, and how much of a handshake it is. `place` is where the palms meet and `along` the way
@@ -44,7 +47,7 @@ export type Reach={at:T.Vector3,up:number,held:number,place:T.Vector3,along:T.Ve
 export type Givers=ReturnType<typeof givers>
 // Everything that happens has its second here, so that whoever films it can ask.
 export function score({you,next}:Times){
- const long=min(5.2,next-you),pin=you+.16*long+.10,free=pin+.95,hold=max(pin+.65,you+.40*long),up=hold-.55,down=hold+1.55,back=max(free+.80,next-.65)
+ const long=min(5.2,next-you),pin=you+.16*long+.10,free=pin+1.10,hold=max(pin+1.15,you+.47*long),up=hold-.55,down=hold+1.55,back=max(free+.80,next-.65)
  return {take:you-1.15,go:you-.87,pin,free,back,step:pin-.55,up,hold,down,away:down+.05,clap:max(back+2.2,down+1.6),word:max(back+3.6,down+3.0)}
 }
 // Where they stand: she and the tray on the far side of the horse, he at the knee of the rider.
@@ -82,9 +85,8 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const over=(up:number,t:number,me:Rig):Hold=>({at:own(me,onTray(t,.032,.058+up,.10)),to:dir(me,-.55,.10,-.75),palm:V(-.15,1,.05),reach:.14,off:.030,curl:-.05,thumb:.6,pinch:.7,out:V(-.4,-.8,.6)})
  // Across the forehead, from the front: the back of her hand to the horse, the fingers behind the rosette and the thumb on it.
  const beside=(up:number,off:number,ahead=0)=>seat.clone().addScaledVector(out,off).addScaledVector(upward,up).addScaledVector(ahead_,ahead)
- const pins=(t:number,me:Rig):Hold=>{const push=.030*(1-ease((t-s.pin)/.22))+.011*abs(sin((t-s.pin-.22)*PI/.36))*swell(t-s.pin-.22,.72,.06,.1),way=ahead_.clone().multiplyScalar(-.70).addScaledVector(upward,.55).addScaledVector(out,-.12).normalize();return {at:own(me,beside(0,.004+push).addScaledVector(way,-EDGE)),to:me.inward(way),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:dir(me,1,-.9,-.1)}}
- // The palm presses it on twice, so that one sees that it is made fast. Then she takes the ribbon between two fingers and
- // sees that it holds.
+ const pins=(t:number,me:Rig):Hold=>{const {off:push,turn}=fastens(t-s.pin),way=ahead_.clone().multiplyScalar(-.70).addScaledVector(upward,.55).addScaledVector(out,-.12).normalize().applyAxisAngle(out,turn);return {at:own(me,beside(0,.004+push).addScaledVector(way,-EDGE)),to:me.inward(way),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:dir(me,1,-.9,-.1)}}
+ // Then she takes the ribbon between two fingers and sees that it holds.
  const tugs=(t:number,me:Rig):Hold=>({at:own(me,beside(-.150-.012*swell(t-s.free-.14,.34,.08,.2),.020)),to:dir(me,-.80*ahead_.x+.10*upward.x,-.80*ahead_.y+.10,-.80*ahead_.z-.12*out.z),palm:dir(me,out.x-.2,out.y+.35,out.z),reach:.135,off:.028,curl:.12,thumb:.7,pinch:.9,out:dir(me,1,-.7,.3)})
  const steadies=(_t:number,me:Rig):Hold=>({at:own(me,cheek),to:dir(me,-.10,.90,-.10),palm:dir(me,-.15,.05,-1),reach:.12,off:.016,curl:.24,thumb:.25,out:dir(me,-.2,-1,.6)})
  const strokes=(t:number,me:Rig):Hold=>({...steadies(t,me),at:own(me,cheek.clone().add(V(.012*sin(t*5),.035*cos(t*5)-.02,0)))})
@@ -156,12 +158,16 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
    // The rosette is on the tray, then in her fingers, then on the bridle.
    if(rosette&&keep){
     const lifted=t>=s.take+.02
-    if(t>=s.pin+.25){rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q)}
+    if(t>=s.pin+.92){
+     // It holds. She tugs at the ribbon, it gives and swings out, and what the horse does with its head goes through it as well.
+     const u=t-s.free-.14,tug=swell(u,.34,.08,.2),after=max(0,u-.30),swings=after>0?exp(-3.4*after)*sin(11*after):0
+     rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q).multiply(turned.setFromAxisAngle(X.set(1,0,0),.13*tug-.05*swings)).multiply(turned.setFromAxisAngle(X.set(0,0,1),.10*tug+.15*swings))
+    }
     else{
      const q=trayAt(t),k=lifted?ease((t-s.take-.02)/.24):0
      M.makeRotationY(q.turn-PI/2).multiply(new T.Matrix4().makeRotationX(-.95)).setPosition(onTray(t,.045,.055,.10)).premultiply(back.copy(head).invert()).decompose(rosette.position,rosette.quaternion,Z)
      if(k){M.copy(lady.held(1,.14+EDGE,.030)).premultiply(back).decompose(X,turned,Z);rosette.position.lerp(X,k);rosette.quaternion.slerp(turned,k)}
-     if(t>s.pin){const k=ease((t-s.pin)/.25);rosette.position.lerp(keep.p,k);rosette.quaternion.slerp(keep.q,k)}
+     if(t>s.pin){const k=1-fastens(t-s.pin).hers;rosette.position.lerp(keep.p,k);rosette.quaternion.slerp(keep.q,k)}
     }
    }
    reach.at.copy(his.hands[1]).applyMatrix4(frame);reach.up=swell(t-s.up+.42,s.down-s.up+.95,.9,.6);reach.held=swell(t-s.hold,s.down-s.hold,.2,.2);reach.place.set(...meets.at).applyMatrix4(frame);reach.along.set(...meets.along).transformDirection(frame)
@@ -175,18 +181,18 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
 // For the prize-giving as it is filmed (web/show/honour/stage.ts): the pair, its rosette, where it stands, the
 // shots in their order and `all` the pairs that stand there. In the one picture without movement his hand is up to the rider.
 type Pair={who:{place:number,you?:true},s:Float32Array,friend?:{actor:{root:T.Object3D}}}
-export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.SkinnedMesh,way:Way,face:T.Object3D},ribbon?:{root:T.Object3D},place:number,s:Float32Array,cuts:readonly {shot:Name,long:number}[],all?:readonly Pair[]}){
+export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.SkinnedMesh,way:Way,face:T.Object3D},ribbon?:{root:T.Object3D},place:number,s:Float32Array,cuts:readonly {shot:Name,long:number}[],all?:readonly Pair[],roar?:number}){
  if(!giversReady())return
  const from=(shot:string)=>{let at=0;for(const c of o.cuts){if(c.shot===shot)return at;at+=c.long}return at},you=from('you'),one=o.cuts.length===1,long=one?4.2:o.cuts.find(c=>c.shot==='you')?.long??4,h={x:o.s[1],z:-o.s[2],turn:PI/2-o.s[3]},face=V()
  const g=givers(world,{actor:o.actor,rosette:o.ribbon?.root,times:{you,next:you+long,end:o.cuts.reduce((t,c)=>t+c.long,0)},place:o.place})
  // All of them are glad, each by the place (`prize` in ride-moments.ts), until they canter off. This one gives his hand as well.
  let on=0;for(const c of o.cuts){if(lapping(c.shot))break;on+=c.long}
  const first=o.all?.find(p=>p.who.place===1),winner=first?.s.length?V(first.s[1],2.1,-first.s[2]):undefined,others=(o.all??[]).flatMap(p=>p.friend&&p.friend.actor.root!==o.actor.root?[{actor:p.friend.actor,place:p.who.place}]:[])
- // The others turn to the winner when the name falls, and once more when the cup goes up, never both in the same moment.
- const turns=(place:number)=>[from('salute')+(place===2?1.7:.9),from('lift')+lifts+(place===2?.4:.9)]
+ // The others turn to the winner when the name is out and all of them have bowed, and once more when the cup goes up, never both in the same moment.
+ const turns=(place:number)=>[o.roar!==undefined?o.roar+(place===2?1.05:.35):from('salute')+(place===2?1.7:.9),from('lift')+lifts+(place===2?.4:.9)]
  const glad=(at:number)=>{
   if(at>=min(on,lasts.prize)){moment(o.actor);for(const p of others)moment(p.actor);return}
-  moment(o.actor,'prize',at,{to:g.reach.place,along:g.reach.along,at:winner,place:o.place,hand:g.score.hold,sees:turns(o.place)});for(const [i,p] of others.entries())moment(p.actor,'prize',at,{at:winner,place:p.place,hand:-9+1.3*i,sees:turns(p.place)})
+  moment(o.actor,'prize',at,{to:g.reach.place,along:g.reach.along,at:winner,place:o.place,hand:g.score.hold,sees:turns(o.place),roar:o.roar,nth:1});for(const [i,p] of others.entries())moment(p.actor,'prize',at,{at:winner,place:p.place,hand:-9+1.3*i,sees:turns(p.place),roar:o.roar,nth:1})
  }
  // What the rider has eyes for: the rosette on its way to the bridle, then the face of the man whose hand it is. From one to the
  // other they go in a blink, and when he steps back they are free again.
