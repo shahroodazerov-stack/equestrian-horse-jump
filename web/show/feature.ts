@@ -111,7 +111,7 @@ function replayed(r:Ride):readonly Said[]{
  speak(aloud()?shelf.spoken:undefined);void shelf.warm()
  return wordsTo(r.id,r.c,()=>r.c.entry?undefined:situation(undefined),()=>{const run=new Run(coreOf(r.version),r.c,r.horse,r.help,r.fatigue,r.start,r);return read(run,empty).moments})
 }
-welcome.step=at=>{if(inClass())greeting.step(at,app.course,()=>{const s=situation();if(s)void shelf.warm('ring');return s})}
+welcome.step=at=>{if(inClass()&&!app.audio.songs?.arriving)greeting.step(at,app.course,()=>{const s=situation();if(s)void shelf.warm('ring');return s})}
 onRide({
  begin(run,course){
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
