@@ -174,8 +174,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  }
  // Puts the ropes to the end of the dock, which the lines of the waves have found, and lays the
  // middle of the tail and every bundle along them.
- type Moving={t:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number}
- function onRopes(ropes_:Hanging,{t,speed,phase,touch,flight,gait,swish,wet,turn,still}:Moving,x:number,y:number,z:number){
+ type Moving={fence:number|undefined,t:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number}
+ function onRopes(ropes_:Hanging,{fence,t,speed,phase,touch,flight,gait,swish,wet,turn,still}:Moving,x:number,y:number,z:number){
   const s=DOCK*fine,first=Math.floor(s),long=lowest-DOCK
   asked.at.lerpVectors(guide[first],guide[first+1],s-first);asked.along.subVectors(guide[first+1],guide[first-1]).normalize()
   asked.up.set(asked.along.y,-asked.along.x,0).normalize();x+=DX;y+=DY;asked.at.x+=x;asked.at.y+=y;asked.at.z+=z
@@ -184,7 +184,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const bob=(p:number)=>.033*gait.walk*Math.cos(2*p-WALKS)+.022*gait.trot*Math.cos(2*p-TROTS)+.07*gait.canter*Math.cos(p-CANTERS)
   const arc=(at:number)=>{const u=(at+flight)/Math.max(.1,flight);return u<=0||u>=1?0:1.22*flight*flight*4*u*(1-u)}
   const before=(ago:number)=>arc(touch-ago)-arc(touch)+(touch>0?bob(phase-2*Math.PI*rate*ago)-bob(phase):0)
-  const p=ropes_.to(t,{at:asked.at,along:asked.along,up:asked.up,speed,turn,long:long*LONG,swing:-.60*swish*Math.abs(swish)**.6,wet,fence:fenceIn(touch),before})
+  const p=ropes_.to(t,{at:asked.at,along:asked.along,up:asked.up,speed,turn,long:long*LONG,swing:-.60*swish*Math.abs(swish)**.6,wet,fence,before})
   const from=Math.ceil(s),last=points-1
   for(let r=0;r<ropes;r++)for(let j=from;j<=fine;j++){
    const u=(j-s)/(fine*long)*last,i=Math.min(last-1,Math.floor(u)),f=u-i,g=f*f,h=g*f,a=3*(points*r+Math.max(0,i-1)),b=3*(points*r+i),c=b+3,d=3*(points*r+Math.min(last,i+2)),to=3*(r*(fine+1)+j)
@@ -206,7 +206,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    }
   })
  }
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number,still?:number}=quietly,gait:Gaits=gaits(speed),turning=0){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number,still?:number}=quietly,gait:Gaits=gaits(speed),turning=0,held=false){
   if(nearest<1e9){distance=nearest;nearest=Infinity}
   if(hung===undefined&&worldModule())hung=!low&&hangingRopes(parent,breeze)||false
   // One that was on ropes stays on them a little longer than it takes to get there.
@@ -306,7 +306,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // And a dock that is carried by the canter already has little room above it: more than level it does not go, and the hair falls from it.
   const room=1.18-Math.min(.6,carried)
   const cast=(f:number,delay:number)=>{const a=thrown(f,delay)*(strings?.5:1),x=felt(f,delay),b=x>0?room*Math.tanh(x/room):x;return a+b*(b>0?1-.75*clip(a/1.3):1)}
-  const fence=fenceIn(touch)*clip((speed-2.5)/2)
+  // held: from the riding on whose landings are drawn anew. Older pictures keep the throw that they had.
+  const over=held?fenceIn(touch,flight,prepare):0,fence=over*clip((speed-2.5)/2)
   for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
@@ -365,7 +366,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
   // One that is pressed on hangs there like a wet one, thin and dead.
-  if(strings)onRopes(strings,{t,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded)},back,rise,dock.z)
+  if(strings)onRopes(strings,{fence:held?over:undefined,t,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded)},back,rise,dock.z)
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
   // The lateral axis stays well defined even when the hair hangs vertically.
