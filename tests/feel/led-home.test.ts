@@ -13,6 +13,7 @@ import {Astray} from '../../web/interface/astray'
 import {IdleHand} from '../../web/interface/idle-hand'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
+import {empty} from '../../web/sim'
 const cores=new Map<number,WebAssembly.Module>(),core=(v:number)=>cores.get(v)??cores.set(v,new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(v),import.meta.url)))).get(v)!
 const legs=(m:number[],s:Float32Array)=>{ // out of a walk or a trot back into the canter
  if(s[6]>2||m[5]&64)return // and not while he steps back from a fence
@@ -43,4 +44,20 @@ const names=['Olive Crown','Laurel sprint','Hudson Masters','Atlantic Grand Prix
 for(const c of rings.filter(c=>names.includes(c.name))){
  const r=ride(c);assert.ok(r.led&&r.next>=6,`${c.name}: not home, next fence ${r.next}, ${r.faults} faults`)
 }
+// Lending the line works with every help switched off too. The reins alone turned him in a circle of
+// thirty metres, and nobody came home.
+let home=0
+const first=[...stops.keys()].flatMap(site=>coursesAt(site).filter(c=>c.mode===0).slice(0,1)).slice(0,8)
+for(const c of first){
+ const v=newest(c.mode),run=new Run(core(v),c,0,packAssists(presets.expert,v),0,0,undefined,{version:v,mount:neutral});run.follow=true
+ while(!run.finished&&run.s[0]<200*120){
+  const m:number[]=empty(),s=run.s,part=s[7]%1;m[6]=run.rec.help
+  if(!s[0])m[5]=1
+  legs(m,s)
+  if(s[6]>2&&part>.38&&part<.55){while(m.length<10)m.push(0);m[8]=m[9]=1}
+  run.step(m)
+ }
+ if(run.s[29]===1)home++
+}
+assert.ok(home>=first.length-1,`With every help off the lent line brings ${home} of ${first.length} home`)
 console.log(`Led without a hand on the reins: ${trails.length} courses across the country, ${names.length} in the ring`)

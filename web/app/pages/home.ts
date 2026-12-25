@@ -20,13 +20,14 @@ import {page} from '../flow'
 import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
 import {app} from '../state'
+import {nextOff} from '../../interface/first-class-page'
 import {pick} from './brief'
 // The horse behind the first page. He stays on the pages that lie over him and
 // is led away before anything else needs the canvas.
 // It is led in with the first page. While the files of the game are still being read it
 // may not be there.
 let led:ReturnType<typeof barnFront>|undefined
-const barn=()=>led??=barnFront(),over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today']
+const barn=()=>led??=barnFront(),over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today','cities']
 new MutationObserver(()=>{if(!led?.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))led.page();else led.close()}).observe(ui,{childList:true})
 let warm=false,fetched=false
 export function goHome(){
@@ -48,7 +49,11 @@ export function goHome(){
 function coming():{c:Course,horse:number}|undefined{
  const life=app.disk.career,t=life?.state&&ticket(life)
  if(t)return {c:rideOf(life,t),horse:t.horse.look%3}
- const act=now().act,c=act==='lesson'?courses8[Math.max(0,nextLesson())]:act==='first-night'?firstNight():act==='first-class'?firstClass():quickCourse()
+ const act=now().act
+ // He is still to be led home from the ring that stands.
+ if(act==='night-home')return
+ if(act==='night-off')return nextOff()
+ const c=act==='lesson'?courses8[Math.max(0,nextLesson())]:act==='first-night'?firstNight():act==='first-class'?firstClass():quickCourse()
  return {c,horse:act==='ride'&&c.circuit?c.circuit.mount%3:app.horse}
 }
 // The next step of the riding lesson, until all of them are ridden clear.

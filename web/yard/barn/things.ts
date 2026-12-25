@@ -214,8 +214,9 @@ export function indoors(root:T.Object3D,plane=doorway,beside=doorside){
  root.traverse(o=>{
   if(!(o instanceof T.Mesh))return
   for(const m of [o.material].flat() as T.Material[]){
-   if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))continue
-   done.add(m);const inner=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
+   // A copy of a stuff that has been indoors knows it already.
+   if(done.has(m)||m.userData.indoors||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))continue
+   done.add(m);m.userData.indoors=true;const inner=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
    m.onBeforeCompile=(s,r)=>{
     inner(s,r);s.uniforms.indoors_=plane;s.uniforms.beside_=beside
     s.vertexShader='varying float inside_;uniform vec4 indoors_,beside_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec3 in_=(modelMatrix*vec4(transformed,1.)).xyz;inside_=min(dot(in_,indoors_.xyz)-indoors_.w,(2.35-abs(dot(in_,beside_.xyz)-beside_.w))*4.);')

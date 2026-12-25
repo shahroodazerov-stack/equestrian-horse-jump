@@ -120,7 +120,6 @@ export function feel(course:Course|undefined){
      return m
     }
     const lap=scene.lap??t-prizes.lap
-    if(scene.greeted!==undefined&&scene.greeted<9)m.roar=max(.01,scene.greeted)
     m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
     m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55
     // For the lap they sit down again, and get up where he comes past (hails in crowd-acting.ts). In Mexico

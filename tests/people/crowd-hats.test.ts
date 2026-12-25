@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {schooling,type Course} from '../../content/courses'
 import {floodlit,stops,visit} from '../../content/circuit'
-import {handFlags} from '../../web/hand-flags'
+import {hoist} from '../../web/hand-flags'
 import {at,bare,hatsOf,line,size} from '../../web/people/crowd-hats'
 import {linenOf} from '../../web/people/crowd-linen'
 import {feel,inTheWave,olaPace,prizes,stakeOf,told} from '../../web/people/crowd-mood'
@@ -75,7 +75,7 @@ const on=(site:number,night=false)=>visit(schooling,site,0,false,night),site=(ci
 {
  // In Rio nearly all flags are those of Brazil, and in Tokyo nobody is as loud.
  const bays=():Bay[]=>[{x:0,z:0,people:Array.from({length:60},(_,i)=>({x:i,y:2,z:0,yaw:0,size:1,width:1,kind:0,shirt:0,phase:i*.7,lean:0,shade:1,row:0,team:[5,0,1,5,2][i%5],grip:new T.Vector3(i,3,0)}))}]
- const home=(city:string)=>{const b=bays();handFlags(new T.Scene(),b,on(site(city)));return b[0].people.filter(p=>p.team===5).length/60}
+ const home=(city:string)=>{const b=bays();hoist(b,on(site(city)));return b[0].people.filter(p=>p.team===5).length/60}
  assert(home('Rio de Janeiro')>.85);assert(home('New York')>.7);assert(home('Paris')<.45)
  const warm=(city:string)=>placeOf(on(site(city))).heart??1;assert(warm('New York')>1&&warm('Tokyo')<.8);assert(stakeOf(on(site('Tokyo')))<stakeOf(on(site('New York'))))
 }

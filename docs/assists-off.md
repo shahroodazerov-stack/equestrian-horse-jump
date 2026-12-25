@@ -1,0 +1,83 @@
+# With every assist off
+
+What a rider's decision is worth when nothing is ridden for him, measured on revision 32 with the nature switch on.
+
+    npx tsx tools/riding/decide.ts n=60 height=160            # what each decision is worth
+    npx tsx tools/riding/decide.ts n=100 what=luck who=master # what differs for a faultless rider
+
+A strong rider rides a round, and then the same round again with one thing done otherwise at one fence. Paris, a horse of the top class, 60 fences.
+
+| Done otherwise at one fence | Nearer to the poles, 1.40 m | More faults there, 1.40 m | Nearer, 1.60 m | More faults, 1.60 m |
+| --- | --- | --- | --- | --- |
+| Leg on the wrong beat | 13 cm | 32 % | 30 cm | 58 % |
+| A pull in the last stride | 13 cm | 78 % | 13 cm | 85 % |
+| Leans back over it | 12 cm | 77 % | 12 cm | 72 % |
+| Stays sitting over it | 12 cm | 77 % | 12 cm | 72 % |
+| A hard hand to the fence | 9 cm | 38 % | 9 cm | 48 % |
+| Up two strides early | 7 cm | 10 % | 11 cm | 40 % |
+| Holds on over it | 8 cm | 2 % | 8 cm | 3 % |
+| Quicker by leg | 1 cm | 12 % | 6 cm | 22 % |
+| No leg in the last strides | 0 | 2 %, and .6 s | 2 cm | 7 %, and .7 s |
+| Does nothing for a second after landing | 0 | .8 s | 0 | .4 s |
+
+## What was repaired
+
+- **The hand in the air.** From take-off to landing the hand stood still in the simulation, so holding on or giving the rein changed nothing. Now what the hand holds over the fence is felt.
+- **The pull as he leaves the ground** and **a rider who stays sitting** cost height over the fence.
+- Only without help for hand and seat, and only in rides with the nature switch. Revision 30 stays as it was. What came new with 32: who never folds pays more than before, and who folds and is thrown back all the same pays only for how far he hangs behind.
+
+## What looked like luck and is none
+
+A faultless rider had 10 poles down in 1500 fences, and 8 of them at the same one: the second part of the double, 8.6 m behind the first. He came into it at anything between 4.8 and 7.2 m/s, and at 5.7 it rides by itself. In the worst of ten rounds he hit it untouched, and no leg between the two parts, or half a halt, left it up. So a double is decided by the pace into it, and there is one stride to put it right.
+
+## What a master can do that a good player cannot yet
+
+Clear rounds out of 16, on three courses in Paris, still on revision 30:
+
+| | 1.20 m | 1.40 m | 1.60 m |
+| --- | --- | --- | --- |
+| Good | 8 | 5 | 6 |
+| Strong | 12 | 14 | 5 |
+| Faultless | 14 | 13 | 10 |
+
+Sixteen rounds are few, a difference of two or three says nothing. What holds is that the faultless rider is ahead at the greatest height, and that the good one is behind at every height. In order of what it is worth:
+
+1. **He has the leg on the beat**, just before the hind feet come under. It is the most expensive thing to get wrong and it cannot be seen, only felt.
+2. **He is finished with his hand before the last stride.** What has to be put right is put right four strides out.
+3. **He goes with the horse and gives the rein**, neither early nor late.
+4. **He rides the double at the first part**, and still has an answer in the one stride between.
+5. **He sits right as the horse lands.** Before a long way to the next fence it heals by itself: a second later the horse has 40 % of his power under a rider who is still up, 89 % under one who sat down, and both are back in time. In the double there is no such time. Faults at the second part in 24 rounds:
+
+   | From the landing on, for .45 s | 1.40 m | 1.60 m |
+   | --- | --- | --- |
+   | Comes back with the horse | 1 | 9 |
+   | Drops into the saddle | 15 | 19 |
+   | Stays up | 7 | 19 |
+6. **He rides on at once behind the fence.** A second of doing nothing costs about half a second.
+7. **He buys time where it is cheap.** Leg to the fence saves half a second at 1.60 m and costs a pole 22 % more often.
+
+## His own turns against the help
+
+The best scripted hands at riding 32, every help off, and the same with only the help for turns.
+
+| | Every help off | With the help for turns |
+| --- | --- | --- |
+| Clear at 1.40 m, keys, 240 rounds | 58 % | 75 % |
+| Clear at 1.40 m, controller, 240 rounds | 65 % | 76 % |
+| Rounds of these that don't get home | 7 % | none |
+| Wins against the clock at 1.30 m, keys, 120 rounds | 72 % | 28 % |
+| Wins against the clock at 1.30 m, controller, 120 rounds | 74 % | 26 % |
+
+Where only a clear round counts, the help is safer: a thumb misses a line now and then, and he comes to the fence beside it.
+Over the fences that he does reach, his own turns cost no more poles. Where the time decides, his own turns win: if both are
+clear, he is 2 to 5 seconds quicker (`K=stick FAST=.8 npx tsx tools/riding/against.ts`).
+
+Better balance for a horse that is bent round his rider's own inner leg was tried and brought nothing over 240 rounds.
+
+## Still without weight
+
+- The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
+
+## Free on purpose
+
+- **A line beside the middle.** With the fence up to 0.9 m to the side of his line he clears it by about as much as in the middle (8 and 10 cm against 9, 105 jumps at 1.40 m, no rail). Poles lie equally high along their whole length. What it costs is courage near the wing, and what it buys is a shorter turn. The angle to the poles does count.
