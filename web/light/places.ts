@@ -62,8 +62,9 @@ export const spots:Record<string,Spot>={
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark.
  // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
  // The paint of the sand is a warm cream (red to blue 1.46 in light), and photographs of the
- // show have it pale grey with a trace of beige. So the blue is multiplied most.
- glass:{plate:5,sun:[50,46],row:'midday',sand:[.634,.591,.543],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.42,open:.97,toe:2.1}},
+ // show have it pale grey with a trace of beige. So the blue is multiplied most. In the sun it is no
+ // lighter than 180 of 255: it is his ring, and the lens is open for him.
+ glass:{plate:5,sun:[50,46],row:'midday',sand:[.584,.545,.501],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.54,open:.97,toe:2.1}},
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  monaco:{plate:2,turn:0,sun:[-78,34],rig:s(6.0,[1.05,1,.92],1.0,1.30,.0007,{polar:.6}),clouds:false,mood:{sky:.90,contrast:1.20,fill:.46}},

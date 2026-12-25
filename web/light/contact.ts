@@ -12,6 +12,7 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {paints} from '../arena/repaint'
 import {onVenue} from '../venue/parts'
+import {offTheHair} from './coat'
 import {footed,footIn,noFeet,soles,treadAt} from './footed'
 
 // One pair is ridden at a time, so all materials share these numbers.
@@ -265,6 +266,8 @@ onVenue('contact',({scene,course,low})=>{
    const body=pair.getObjectByName('Thalia') as T.SkinnedMesh,suit=pair.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    // The horse, the short hair at its outline and its shoes. The rider never gets that low.
    pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
+   // What comes back from the outside of his hair, by day and under lamps.
+   pair.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)})
    list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
    scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m)})
   }
