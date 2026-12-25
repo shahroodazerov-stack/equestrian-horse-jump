@@ -8,7 +8,7 @@ import {loadCore,newest} from '../../web/riding-core'
 import {travel} from '../../web/travel'
 import {open as shutters} from '../../web/lens'
 import {nearSettled} from '../../web/near-trees'
-import {visit,tracks,stops} from '../../content/circuit'
+import {coursesAt,visit,tracks,stops} from '../../content/circuit'
 import {schooling as source,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {neutral} from '../../content/horse'
@@ -22,7 +22,8 @@ import {presets} from '../../web/view/presets'
 // open: the shutter behind the horse and in the saddle, 200 for 1/200 s.
 // act: one of the moments in moments.ts, and from counts from its tick.
 // rider: who rides, a name from tools/riding/players.ts.
-export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,act?:Moment}
+// track: one of the courses of that town, by its number, instead of the schooling course.
+export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,act?:Moment}
 export async function open(canvas:HTMLCanvasElement){
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
  const ride=async(c:Course,mount:number,who:keyof typeof skills)=>{
@@ -37,14 +38,16 @@ export async function open(canvas:HTMLCanvasElement){
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c
   return new Run(wasm,c,mount%3,d.help,0,3,d)
  }
+ // The courses of a town, as a player meets them there.
+ const towns:Record<string,Course>={},of=(site:number,n:number)=>towns[site+':'+n]??=visit(coursesAt(site)[n],site,0,stops[site].sand)
  let key=''
  const usual=shutters.ride
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
-  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:schooling
-  const run=played?.run??(runs[(country?site+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low].join()+run.rec.version
+  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:o.track!==undefined?of(site,o.track):schooling
+  const run=played?.run??(runs[(country||o.track!==undefined?site+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,o.track,mount,o.evening,o.night,o.weather,o.low].join()+run.rec.version
   if(next!==key){
-   let place:Course=country?course:visit(schooling,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=country||o.track!==undefined?course:visit(schooling,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)

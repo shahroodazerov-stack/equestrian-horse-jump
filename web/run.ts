@@ -51,6 +51,8 @@ function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
  return run
 }
 const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(last.type===Happens.Finish||last.type===Happens.Eliminated)}
+// Metres, as APART in web/jump/landing.ts.
+const apart=.20
 export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;quiet=0 // how much less pace than the rider asks for
@@ -200,9 +202,13 @@ export class Run{
    if(e.type===1){
     judge?.onStep(e.limb,e.tick,s[10])
     if(e.tick>this.collected){
+     const landing=!judge&&!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
+     // The leading forefoot of a landing is drawn a little farther on (web/jump/landing.ts):
+     // its print, its sound and the sand it throws belong under it.
+     if(landing&&this.rec.version>=25&&this.course.mode!==2&&(e.limb-2)*s[8]>0){e.u+=apart*Math.sin(s[3]);e.v+=apart*Math.cos(s[3])}
      const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
      if(!judge){
-      m.landing=!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
+      m.landing=landing
       // The hind feet come down a third of a second later, with less.
       const after=this.landingAt();if(m.landing||after<.5)m.hard=(m.landing?1:.6)*this.weighs()
       this.planted[e.limb]=m
@@ -211,7 +217,7 @@ export class Run{
     }else{
      for(let j=this.contacts.length-1;j>=0&&this.contacts[j].tick>=e.tick;j--){
       const m=this.contacts[j]
-      if(m.tick===e.tick&&m.limb===e.limb){e.impression=m;break}
+      if(m.tick===e.tick&&m.limb===e.limb){e.impression=m;e.u=m.x;e.v=m.v;break}
      }
     }
    }
