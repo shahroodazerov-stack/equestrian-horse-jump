@@ -3,11 +3,26 @@
 // two shadows turn slowly as he goes from bridge to bridge. And a lawn is lit like a lawn.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {stops} from '../../content/circuit'
-import {bridgeAxis,finalLight} from '../../web/light/nightfall'
+import {stops,tracks,visit} from '../../content/circuit'
+import {asHarmonics,bridgeAxis,finalLight,nightfall} from '../../web/light/nightfall'
 import {turfAt} from '../../web/nature/show-turf'
 import {turfTone} from '../../web/light/places'
 import {ringOf,toneOf} from '../../tools/light/ground-tone'
+
+// A graphics card keeps the shaders of a night for the next place. Whoever begins in Geneva and goes on to
+// a daylight ring needs the text for the clouds in them from the start, or fences and houses burn pink there.
+{
+ assert.ok(!T.ShaderChunk.lights_fragment_begin.includes('cloudShade'),'nobody has changed the shaders yet')
+ const site=stops.findIndex(s=>s.scene==='hall'),sc=new T.Scene(),key=new T.DirectionalLight(),rim=new T.DirectionalLight();sc.add(key,key.target,rim,new T.HemisphereLight())
+ nightfall(sc,visit(tracks[0],site,0,true),key,rim)
+ assert.ok(T.ShaderChunk.lights_fragment_begin.includes('cloudShade'),'the shaders of the hall know the clouds of the next place')
+ // The hall writes its soft light as harmonics, because eyes see nothing else. A floor, a wall and a
+ // ceiling get from them what the hemisphere gave: the light of the lamps on the sand comes from below.
+ const sky=new T.HemisphereLight(new T.Color(.9,1,1.1),new T.Color(3,2.65,2.05),.2),dark=new T.DataTexture(new Float32Array(4*32*16),32,16,T.RGBAFormat,T.FloatType)
+ const probe=asHarmonics(dark,.2,sky),on=(y:number)=>probe.sh.getIrradianceAt(new T.Vector3(Math.sqrt(1-y*y),y,0),new T.Vector3())
+ for(const y of [1,.4,0,-1]){const v=on(y);for(const [i,k] of (['r','g','b'] as const).entries())assert.ok(Math.abs(v.getComponent(i)-sky.intensity*(sky.groundColor[k]+(sky.color[k]-sky.groundColor[k])*(.5+.5*y)))<.002,'the same light')}
+ assert.notEqual(probe.name,'Diffuse surround')
+}
 
 let low=90,high=0,turn=0
 for(const g of [finalLight.right,finalLight.left])for(let x=-44;x<=44;x+=4){
