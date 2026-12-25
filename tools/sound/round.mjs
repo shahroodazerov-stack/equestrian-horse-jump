@@ -11,6 +11,7 @@
 // "end":{"lead":true,"home":true} for what the game adds to the applause,
 // "open":true for a landscape without its woods, lanes and walls.
 // "voices":true lets the commentators speak, as far as public/sound/voice has them.
+// "build":3 for the feet and the breath of another horse, 0 to 5, see web/sound/tread.ts.
 // "home":7 for a lesson at home, the last one here.
 // "hand":"good", "idle" or "rush" for a ride of today's riding, "saddle":true for the
 // mix from the saddle, "stand":true for that of somebody who watches, "behind" for the listener in metres, "round":8 for the ninth of the class
@@ -81,7 +82,7 @@ async function render({ride,site,course,o}){
  if(o.bare){audio.amb.disconnect();audio.nature.ride=()=>{}}
  audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0])),voiceMix:o.solo==='voice'?defaults.voiceMix:0}:defaults)
  if(c.land&&!o.open)audio.places=(await import('/web/nature/rooms.ts')).roomsOf
- audio.enter(c);audio.from(o.saddle?'saddle':o.stand?'stand':'mounted')
+ audio.enter(c);if(o.build!==undefined){const {treadOf}=await import('/web/sound/tread.ts'),{lungsOf}=await import('/web/sound/lungs.ts');audio.tread=()=>treadOf(o.build,'');audio.whose=()=>lungsOf(o.build,'')}audio.from(o.saddle?'saddle':o.stand?'stand':'mounted')
  const hits=kept(audio.impacts.hits),answers=kept(audio.impacts.answers.list)
  audio.takes.start(signals.find(x=>x.e.type===2)?.e.tick??0)
  audio.schedule(hits,()=>hits.map(time))
