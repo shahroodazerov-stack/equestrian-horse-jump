@@ -3,7 +3,9 @@
 // was last laid. The brush changes it, the shader shows it.
 import * as T from 'three'
 import {rand,clip} from '../../mesh'
+import {furOf} from '../../hide'
 import {ease} from '../loose'
+import {wrap} from './seasons'
 import type {Loose} from '../loose'
 import type {Region} from '../hands'
 
@@ -40,12 +42,18 @@ export const near:readonly (readonly [string,string])[]=[
  // The folds before the blade and the ribs were made for a horse that is seen across the ring. There he
  // is looked up in the picture of his muscles as if from farther away: what is large stays, what lies
  // side by side like the teeth of a comb is gone. Veins lie lower down and are left alone.
- ['vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),broad_=trunk_*max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),far_=mix(1.,max(1.,.034/max(px,.0002)),broad_);
+ ['vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),blade_=length((R.xy-vec2(.57,1.255))*vec2(8.,8.5)),broad_=trunk_*max(max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),.9*exp(-blade_*blade_)),far_=mix(1.,max(1.,.034/max(px,.0002)),broad_);
     vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=mix(textureGrad(formMap,formAt,wideX,wideY).rgb,textureGrad(workMap,formAt,wideX,wideY).rgb,work_)*2.-1.;`],
  ['scarHere*clamp(.46+.5*hideFine+.7*tone,.12,.78)','scarHere*clamp(.04+.4*hideFine+.3*tone,.0,.15)'],
  ['foldUp+=scarHigh;','foldUp+=.22*scarHigh;'],
  ['saddled(R,hideFine*smoothstep(.0045,.0010,px),2.*cloudC+tone)*.80)','saddled(R,hideFine*smoothstep(.0045,.0010,px),2.*cloudC+tone)*.34)'],
- ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));']
+ ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));'],
+ // Under the thin skin of a fit horse the veins stand out at rest as well, for whoever is an arm's length away.
+ ['float full_=max(.30*','float full_=max(.26+.30*'],
+ // Each lock lies a few degrees higher or lower than the one beside it. So the light on him has no soft edge as from
+ // an airbrush: it breaks off from lock to lock.
+ ['float returnWeight=(1.-.5*hideVelvet)*furry*','strandT=normalize(strandT+normal*(.15*turn2_+.07*lock2_));furLie=normalize(furLie+normal*(.055*turn2_+.03*lock2_));\n    float returnWeight=(1.-.5*hideVelvet)*furry*'],
+ ['{float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;','reflectedLight.directSpecular*=mix(1.,clamp(1.+(.95*turn2_+.95*lock2_)*(1.-.35*hideInk),.06,2.6)*(1.-.66*hideInk),furry);\n    {float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;']
 ]
 type Taught={coatMap:{value:T.Texture},ahead:{value:T.Vector3}}
 const taught=new WeakMap<T.Material,Taught>()
@@ -58,10 +66,29 @@ function dressed(material:Loose['material']):Taught{
  material.onBeforeCompile=(s,q)=>{
   before(s,q);Object.assign(s.uniforms,{coatMap,ahead_:ahead});for(const [was,is] of near)s.fragmentShader=s.fragmentShader.replace(was,()=>is)
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
-  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec3 ahead_;float dust_,lies0_,cake_,grit_,tufts_;
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec3 ahead_;float dust_,lies0_,cake_,grit_,tufts_,lock2_,turn2_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   // Hair lies on hair, and what one sees of it from one to three metres is not the single one but locks: some twenty
+   // that lie together, two or three points of the picture wide and as long as a joint of a finger, each a shade of its own
+   // and each turned a little to the light. They go the way of the hair, and so one sees that way: down the
+   // neck, round the whorl in the flank and up from there to the stifle, apart before the breast. lock2_ is how light
+   // a lock is, turn2_ how it is turned.
+   lock2_=turn2_=0.;
+   #if HIDE_RICH==1
+   {float seen2_=1.-smoothstep(.0070,.0150,px);if(seen2_>0.&&R.y>.13){
+    vec3 gx=dFdx(R),gy=dFdy(R),G=abs(cross(gx,gy));G=G/max(1e-14,max(G.x,max(G.y,G.z)))+.18*vec3(cloudB,cloudC,-cloudB);
+    vec2 at_,way,ux,uy,o=vec2(.5),w=o;laid_(G.z>=max(G.x,G.y)?2:G.y>=G.x?1:0,R,layAt,gx,gy,at_,way,ux,uy);at_+=.0035*vec2(cloudB,cloudA);TURNED(way);
+    float size2_=clamp(log2(max(px,1e-5)/.00036)+1.25-.6*smoothstep(1.08,1.22,R.x)*step(1.4,R.y),1.,5.2),n_=floor(size2_),wide_=smoothstep(.25,.75,size2_-n_);
+    #define LOCK(t) strand_(at_,t,vec2(exp2(-.74*n_),exp2(-n_)),n_*vec2(.137,.291)+.53,ux,uy)
+    #define LOCKS(t) strand_(at_,t,vec2(exp2(-.74*n_-.74),exp2(-n_-1.)),n_*vec2(.137,.291)+.82,ux,uy)
+    if(wide_<.98){CROSSED(o,LOCK)}
+    if(wide_>.02){CROSSED(w,LOCKS)o=wide_<.98?over_(o,w,wide_):w;}
+    seen2_*=(1.-hideHorn)*(1.-.8*hideBare)*(1.-.8*hideVelvet);
+    lock2_=clamp((o.x-.50196)*2.55,-1.,1.)*seen2_;turn2_=(abs(fract(o.y*3.+.25)-.5)*4.-1.)*.75*seen2_;
+   }}
+   #endif
    {
     // The edge of what is brushed does not go over the coat as a line. It breaks up from hair to hair.
     // It runs out in lanes along the hair, long ones and short ones, as the bristles leave it.
@@ -96,6 +123,10 @@ function dressed(material:Loose['material']):Taught{
     // Clean and laid flat, the coat is deeper in colour than on the tray.
     diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.06))*vec3(1.06,.98,.92),max(0.,lies0_)*(1.-dust_));
     diffuseColor.rgb*=min(1.,mix(1.,tufts_,.6));
+    // Brown hair that is clean is deeper than it was painted: the light goes in, and what comes back is the shine on it.
+    diffuseColor.rgb*=1.-.20*(1.-dust_)*smoothstep(.012,.035,light_)*smoothstep(.30,.12,light_);
+    // Between two locks one looks in. In dust they stand farther apart.
+    diffuseColor.rgb*=max(.2,1.+(lock2_*mix(.30,.42,dust_)+.07*turn2_)*mix(1.,.62,smoothstep(.12,.34,light_)));
     #ifdef HIDE_RICH
      hideDye=diffuseColor.rgb;
     #endif
@@ -107,6 +138,7 @@ function dressed(material:Loose['material']):Taught{
     vec2 d_=vec2(dn_(dustAt*vec3(150.,55.,150.))-.5,dn_(dustAt*vec3(150.,55.,150.)+9.)-.5);
     float rough_=max(0.,-lies0_)*.75+cake_*.55;normal=normalize(normal+rough_*(d_.x*normalize(cross(normal,vec3(0.,1.,.01)))+d_.y*vec3(0.,1.,0.)));
    }
+   normal=normalize(normal+tbn[1]*(.17*turn2_)+tbn[0]*(.10*lock2_));
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.12*max(0.,lies0_))*(1.-.45*max(0.,-lies0_));
 #ifdef USE_SHEEN
@@ -126,12 +158,14 @@ function dressed(material:Loose['material']):Taught{
     float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.34+.66*max(0.,lies0_))*(1.-.85*max(0.,-lies0_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
     if(clear0_>.004){
      vec3 to0_=normalize(vViewPosition),n0_=normalize(mix(normal,normalize(vNormal),.25)),t0_=normalize(strandT-n0_*dot(strandT,n0_)),b0_=cross(n0_,t0_);
-     vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+.78*hideGlint+.25*hideFine,.2,2.2),skim0_=1.-saturate(dot(n0_,to0_));
+     vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+.60*hideGlint+.25*hideFine+.85*turn2_+.75*lock2_,.08,3.2),skim0_=1.-saturate(dot(n0_,to0_));
+     t0_=normalize(t0_+n0_*(.13*turn2_+.09*lock2_+.05*hideGlint));
      vec3 shine0_=vec3(0.);
      #if NUM_DIR_LIGHTS>0
      {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_));
-      // A narrow light on the ridge of the muscle, and a wide one round it that has gone into the hair.
-      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(.024*exp(-(a_*a_/.028+b_*b_/.150)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.70)+.013*exp(-(a_*a_/.110+b_*b_/.50)/(c_*c_))*mix(vec3(1.),hue0_,.85));}
+      // A hard, narrow light on the ridge of the muscle, nearly the colour of the lamp, and a wide one round it that has
+      // gone into the hair and comes out brown.
+      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(.075*exp(-(a_*a_/.0085+b_*b_/.085)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+.011*exp(-(a_*a_/.085+b_*b_/.42)/(c_*c_))*hue0_);}
      #endif
      #if defined(USE_ENVMAP)&&defined(USE_ANISOTROPY)
       shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*vec3(.88,1.,1.10)*(.036+.30*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.60)*hideAO;
@@ -139,12 +173,20 @@ function dressed(material:Loose['material']):Taught{
      // The brightest place is still hair and not paint.
      shine0_/=1.+.85*dot(shine0_,vec3(.3,.6,.1));
      // Black hair swallows what is wide and keeps what is narrow.
-     reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.46,hideInk);
+     reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.34,hideInk);
     }
    }
+   // Under him stands his own shade: belly and the inside of the legs see the floor and not the sky.
+   {float down2_=(vec4(normalize(mix(normal,normalize(vNormal),.6)),0.)*viewMatrix).y;reflectedLight.indirectDiffuse*=mix(.50,1.,smoothstep(-.92,.10,down2_));}
    vec3 totalDiffuse =`)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
+ // The single hairs at his outline carry the dust as well. In the light from the door they stand off neck, back and belly
+ // as a seam of pale threads. Down the front of the face they are short, or a blaze had a torn white edge there.
+ const edge=furOf(material)?.material;if(edge)wrap(edge,'-dusty',s=>{
+  Object.assign(s.uniforms,{coatMap});s.fragmentShader='uniform sampler2D coatMap;\n'+s.fragmentShader.replace('hideDye=max(hideDye,vec3(0.))*mix(.80,1.32,tuftAt.y);',`{vec4 c_=texture2D(coatMap,vec2(restAt.x+1.08,restAt.y)/vec2(2.70,2.26));float d_=restAt.z<0.?c_.r:c_.b;hideDye=mix(max(hideDye,vec3(0.)),vec3(.215,.147,.092),.8*d_*(1.-smoothstep(.13,.27,dot(hideDye,vec3(.3,.6,.1)))))*mix(vec3(.85),vec3(1.75,1.62,1.45),tuftAt.y);}`)
+  s.vertexShader=s.vertexShader.replace('transformed+=(D*corner.y*tuft.x*coatLong','up*=mix(1.,.30,smoothstep(1.08,1.22,restAt.x)*step(1.4,restAt.y));D=normalize(D+N*.22*tuft.y);\n   transformed+=(D*corner.y*tuft.x*1.55*coatLong')
+ })
  const own={coatMap,ahead};taught.set(material,own);return own
 }
 export type Coat=ReturnType<typeof dusty>
