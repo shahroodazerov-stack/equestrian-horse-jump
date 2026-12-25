@@ -97,7 +97,7 @@ function ringside(s:Side){
    b.slab(paint('render',0xf2ede0),cx+.1,y+.004,z+R*.62,.15,.006,.21,'b');if(t>.7)b.slab(paint('render',0xe6dcc4),cx+.8,Y+.014,z+.7,.21,.004,.15,'b')}
   for(let e=0;e<seats;e++){const q=-1.25+e*2.5/(seats-1)+.24*(r()-.5)+PI,D=R+.36+.30*r()*r(),px=cx+D*sin(q),pz=z+D*cos(q);if(px<a+.25||px>c-.25)continue
    // Pushed back and turned as people leave them.
-   const turn=.6*sin(-q)*.8+(r()-.5)*.55,there=r()<.72&&!(j===2&&e>1);stool(b,px,Y,pz,turn,low,t>.5?chair():paint('timber',0xd8d2c1),t>.5?0x7c2b33:0x39544b);if(there)k.person(px,Y+.03,pz,true,turn);else if(!low&&lot([e,i,8])<.4)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
+   const turn=.6*sin(-q)*.8+(r()-.5)*.55,there=r()<.72&&!(j===2&&e>1)||lot([e,i,6])<.7;stool(b,px,Y,pz,turn,low,t>.5?chair():paint('timber',0xd8d2c1),t>.5?0x7c2b33:0x39544b);if(there)k.person(px,Y+.03,pz,true,turn);else if(!low&&lot([e,i,8])<.4)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
   if(t>.72)k.person(cx+(t>.85?.8:-.8),Y+.02,z0-.45,false,(r()-.5)*.7)}
  behind(s,X0,Y,z1)
  // Behind the steps stands what the kitchen sent up and nobody has taken back: crates, linen in a cage, a tray of glasses.
