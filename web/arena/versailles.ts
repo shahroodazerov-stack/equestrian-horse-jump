@@ -107,7 +107,7 @@ function porch(b:Body,f:Face,u:number,w:number,low:boolean){
  for(let i=0;i<n;i++){const p=f.at(u-w/2+.9+i*(w-1.8)/(n-1),0,3.5);column(b,W,p[0],p[1]+9.6,p[2],11.3,.68,low);statue(b,marble(),p[0],p[1]+22.3,p[2],3.6,true,f.yaw+(i-2.5)*.2,i%2?1:-1)}
 }
 function palace(root:T.Object3D,low:boolean){
- const b=new Body(),S=lime(),W=pale(),f=new Face(b,0,Y,-176);wing(b,f,-52,52,25,low);scaffold(f,-51.4,-42.6,27,1.7,0xe4e0d2);for(const u of [-34,0,34])porch(b,f,u,17,low);for(const s of [-1,1]){const g=new Face(b,s*104,Y,-206);wing(b,g,-52,52,21,low);porch(b,g,0,17,low);const e=f.turned(s*52,0,-15,s*PI/2);wing(b,e,-15,15,6,low,20,false)}
+ const b=new Body(),S=lime(),W=pale(),f=new Face(b,0,Y,-176);wing(b,f,-52,52,25,low);scaffold(f,-51.4,-42.6,27,1.7,0x8d947e);for(const u of [-34,0,34])porch(b,f,u,17,low);for(const s of [-1,1]){const g=new Face(b,s*104,Y,-206);wing(b,g,-52,52,21,low);porch(b,g,0,17,low);const e=f.turned(s*52,0,-15,s*PI/2);wing(b,e,-15,15,6,low,20,false)}
  // The chapel rises over the north wing: a tall slate roof, flying figures, gilded lead.
  const c=new Face(b,86,Y,-232);c.box(S,-9,9,0,36,-34,0,'b');for(let i=0;i<4;i++)sash(c,-6.4+i*4.3,16,1.9,14,0,W,glass(),low,2,5);courses(b,slates(),c.at(-10,36,-35),c.at(-10,36,1),c.at(0,50,1),c.at(0,50,-35),1.5);courses(b,slates(),c.at(10,36,1),c.at(10,36,-35),c.at(0,50,-35),c.at(0,50,1),1.5);b.tri(S,c.at(-10,36,.6),c.at(10,36,.6),c.at(0,49.6,.6));b.bar(gold(),c.at(0,50.3,1),c.at(0,50.3,-35),.7,.6);statue(b,gold(),...c.at(0,50.4,0),5,true)
  // Terrace over the orangery, twin stairs, pots along the edge.
