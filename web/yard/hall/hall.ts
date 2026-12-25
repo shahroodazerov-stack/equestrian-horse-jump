@@ -18,7 +18,10 @@ import {stateSize} from '../../../content/ride-events'
 import {loose,type Temper,type Wish} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
 import type {Build} from '../../horse/build'
-import type {Lens} from '../barn/stage'
+import type {Lens,Stage} from '../barn/stage'
+import type {Box} from '../barn/door'
+import {hasLeader,loadLeader} from '../barn/leader'
+import {sweeper,type Sweeper} from '../barn/sweeper'
 
 export type View=Awaited<ReturnType<typeof gameView>>
 export type Who={look:Horse,who:Temper,body?:Readonly<Build>}
@@ -39,6 +42,8 @@ export const lamplight={
   {at:[-7,14.5,11],to:[-17,12],power:1},
   {at:[-46,8.6,24],to:[-30,32],power:.42}
  ] as {at:P3,to:[number,number],power:number}[],
+ // Somebody sweeps there until his lamp goes out. Without the horse he looks at his broom.
+ sweeps:{at:[-42.6,0,24.5] as P3,faces:.35},
  dust:.005,
  open:3.0,wet:.45
 }
@@ -140,7 +145,17 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
  }
  const burn=(i:number,v:number)=>{const r=rows[i];r.on=v;r.light.intensity=k.lamp*k.rows[i].power*v;r.light.color.setRGB(k.warm[0],k.warm[1]*(.55+.45*v),k.warm[2]*v);r.u.much.value.set(...k.warm).multiplyScalar(k.dust*k.rows[i].power*v);r.cone.visible=v>.003;(r.bulb.material as T.MeshBasicMaterial).color.setRGB(...k.warm).multiplyScalar(.4+60*v)}
  rows.forEach((_,i)=>burn(i,1))
+ // --- The one other person in the hall ---
+ let him:Sweeper|undefined,gone=false
+ const place=new T.Vector3(...k.sweeps.at),spot={heading:k.sweeps.faces-PI/2+1.02,at:()=>place.clone()} as unknown as Box
+ async function sweeps(stroke:(pan:number)=>void){
+  await loadLeader();if(gone||!hasLeader())return
+  him=sweeper({world:sc,low,camera} as unknown as Stage,3.5,stroke);him.face(spot);him.show(true);him.step(1e-3,place)
+ }
  return {
+  sweeps,get person(){return him},
+  // He goes on as long as he can see, and he stops and looks when a horse stands near him.
+  attend(dt:number,head:T.Vector3){if(!him)return;const on=rows[k.rows.length-1].on;him.show(on>.02);if(on>.02)him.step(dt,head,on<.9||head.distanceTo(place)<12&&head.distanceTo(place)>0?head:undefined)},
   view,sc,land,course,horse:l,rows,camera,low,rich,
   // How far each row still burns, from 0 to 1. A halogen lamp dies in half a second and glows on.
   burn,clock,
@@ -153,6 +168,6 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
    land.beds.select(camera,view.r.domElement.height*o.preset.plants);land.selectSockets(camera,view.r.domElement.height)
    const was=economy(low);try{view.photograph(camera,{focus:lens.focus??lens.from.distanceTo(lens.to),aperture:rich?lens.open:0,exposure:lens.bright??1,pair:l.root,dt,...(cut?{cut:true}:{})})}finally{economy(was)}
   },
-  dispose(){sc.remove(l.root);l.dispose();for(const q of mine)sc.remove(q);for(const q of bin)q.dispose();for(const r of rows)r.light.dispose();view.actor.root.visible=true}
+  dispose(){gone=true;him?.dispose();sc.remove(l.root);l.dispose();for(const q of mine)sc.remove(q);for(const q of bin)q.dispose();for(const r of rows)r.light.dispose();view.actor.root.visible=true}
  }
 }

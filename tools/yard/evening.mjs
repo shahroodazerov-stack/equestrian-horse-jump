@@ -4,7 +4,7 @@
 //   flock /tmp/render.lock node tools/yard/evening.mjs OUT-PREFIX step step ...   (BASE: a server of your own)
 // PARIS=1 takes the small show in Paris to the evening before its Grand Prix. Then act=eve-hall goes into the hall (with Q=3), and hall waits for its light.
 // SET is run before the horse leaves for the show (with c, h the horse, l its life). Steps:
-//   act=yard-evening, box (waits for light), at=k (the pointer over leg k), press, release, wait=2.5, real=300, key=ArrowDown,
+//   act=yard-evening, box (waits for light), at=k (the pointer over leg k), to=.5,.4 (the pointer there, in shares of the page), press, release, wait=2.5, real=300, key=ArrowDown,
 //   home (the show ends and it is Monday: act=yard opens the box then, barn waits for light), over=oats (at the bucket, also hay and manger), shot=name, until=... (runs until it is true), eval=... (with c, h, K the career, V the rules, E the page, Y the yard)
 import {chromium} from 'playwright'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
@@ -47,6 +47,7 @@ await p.evaluate(([set,faults,paris])=>{
   else if(k==='at'){const q=await p.evaluate(k=>E.peekEvening().play.where(k),+v);await p.mouse.move((q[0]+1)/2*W,(1-q[1])/2*H,{steps:3});await run(.1)}
   else if(k==='over'){const q=await p.evaluate(k=>{const w=Y.peek().made.work.scene;return w.screen(w.spots[k])},v);await p.mouse.move((q[0]+1)/2*W,(1-q[1])/2*H,{steps:4});await run(.25)}
   else if(k==='key'){await p.keyboard.press(v);await p.waitForTimeout(200)}
+  else if(k==='to'){const q=v.split(',').map(Number);await p.mouse.move(q[0]*W,q[1]*H,{steps:4});await run(.1)}
   else if(k==='press')await p.mouse.down()
   else if(k==='release')await p.mouse.up()
   else if(k==='wait')await run(+v)

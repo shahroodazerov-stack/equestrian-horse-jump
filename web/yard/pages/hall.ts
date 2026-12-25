@@ -33,7 +33,7 @@ import {didOnce,isNew} from '../known'
 import {keep} from '../record'
 import {tonight,two} from './evening'
 
-let t:NonNullable<typeof tonight.now>|undefined,back='career',set:Hall|undefined,play:Walk|undefined,hands:Input|undefined,hear:Echo|undefined,turn=0,running=false,showing=false,ended=false,booked:ReturnType<typeof tonight.walked>|undefined,seen:number[]=[],broom=0,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
+let t:NonNullable<typeof tonight.now>|undefined,back='career',set:Hall|undefined,play:Walk|undefined,hands:Input|undefined,hear:Echo|undefined,turn=0,running=false,showing=false,ended=false,booked:ReturnType<typeof tonight.walked>|undefined,seen:number[]=[],lay:number|undefined,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
 const later=(ms:number,f:()=>void)=>{const n=turn;timers.push(window.setTimeout(()=>{if(n===turn&&app.screen==='yard-hall')f()},ms))}
 const q=<E extends HTMLElement=HTMLElement>(k:string)=>ui.querySelector<E>('.nave '+k)
 // It is a quarter to eleven when he goes in.
@@ -42,7 +42,7 @@ const when=(m:number)=>evening.head(days[t!.e.day],clock(m))
 
 function open(){
  const now=tonight.now;if(!now)return
- guard();tonight.leave();t=now;back=now.from;ended=false;booked=undefined;seen=[];broom=3
+ guard();tonight.leave();t=now;back=now.from;ended=false;booked=undefined;seen=[];lay=undefined
  page('yard-hall','hall-out');quality(true);const mine=++turn;document.body.classList.add('in-hall');canvas.classList.add('away')
  app.audio.clear();hear=echo(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!ended)
  steer??=input.steerCam;acts??=input.action
@@ -70,6 +70,7 @@ async function build(mine:number){
     const c=app.disk.career!;t!.l=saw(t!.l,g!,pulled!,at);keep(c.state!,t!.e.h,t!.l,at);persist();seen.push(g!.num);tells(words.fence(g!.num))
    }else if(k==='end')later(1500,finish)
   }})
+  void h.sweeps(pan=>{if(set===h)hear?.broom(.5,pan)}).catch(()=>{})
   running=true;app.lastView=0
  }catch(error){console.error(error);if(mine===turn){down();toast(words.failed());tonight.without()}}
 }
@@ -100,14 +101,15 @@ function out(){
 onScreen('yard-hall',{open,back(){if(ended||!booked)return false;finish();return true},frame(now,dt){
  if(!play||!set||!running)return
  const software=app.view.software,none={x:0,y:0,on:false,down:false};hands?.step(dt)
+ // The pointer still lies on the button that opened the page. It steers once it has moved.
+ let hand=hands?.hand??none;if(hand.on&&input.device!=='touch'){lay??=hand.x;if(Math.abs(hand.x-lay)>.05)lay=9;if(lay<9)hand={...hand,x:0}}
  if(showing){
-  play.step(dt,hands?.hand??none,app.cfg.reduced);const s=play.state
+  play.step(dt,hand,app.cfg.reduced);const s=play.state
   if(!ended){
    const m=Math.floor(starts+20*Math.min(1,s.t/ends)),c=when(m),w=q('.when');if(w&&w.textContent!==c)w.textContent=c;set.clock(m)
    if(s.t>.9&&s.t-dt<=.9&&isNew('hall'))tells(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6000)
-   // Somebody sweeps a stand on the other side.
-   if((broom-=dt)<=0){broom=s.t%19>12?4.5:1.12;hear?.broom(.32,.55)}
   }
+  set.attend(dt,play.noseAt())
   hear?.bed('wind',.22)
  }else if(!app.pendingDraw){play.step(1e-3,none,true);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;booked=tonight.walked();t!.l=booked.life;canvas.classList.remove('away');app.lastView=0}

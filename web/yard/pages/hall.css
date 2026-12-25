@@ -13,6 +13,7 @@ body.hall-dark canvas#arena{opacity:.5}
 .nave .tells.on{opacity:1}
 .nave .bar{margin-top:.8rem}
 .nave footer button{pointer-events:auto}
+.nave .actions button:not(.primary){padding:.6rem 1.5rem .6rem var(--in)}
 .nave .worth{margin-top:.5rem}
 .nave .two{display:flex;gap:2rem;font-size:1.5rem;font-weight:520;font-stretch:80%;line-height:1;align-items:baseline;font-variant-numeric:tabular-nums}
 .nave .two i{font-style:normal;font-size:3rem;font-weight:760;font-stretch:78%}
