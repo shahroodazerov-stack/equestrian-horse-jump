@@ -91,7 +91,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
- let shaders:ReturnType<typeof hold>|undefined
+ let last:ReturnType<typeof hold>|undefined,older:typeof last
  let cinematic=false,compactVenue=false,fresh=false,tier:Preset=presetFor(false)
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
   rich=rich&&!perf;c=asHome(c)
@@ -106,7 +106,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
-   const before=shaders;shaders=hold(r);before?.()
+   older?.release();older=last;last=hold(r)
    sc.userData.airlight?.field.dispose()
    land.relay?.dispose();land.dispose()
    reflection?.dispose();reflection=undefined
@@ -123,7 +123,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     if(o instanceof T.SkinnedMesh)o.skeleton.dispose()
     if(o instanceof T.Sprite){o.material.map?.dispose();o.material.dispose()}
    })
-   mats.forEach(m=>{for(const one of [m].flat())letGo(r,one);if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
+   mats.forEach(m=>{for(const one of [m].flat())letGo(r,one);if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();if(m instanceof T.ShaderMaterial)last!.spare(m);else m.dispose()});geos.forEach(g=>g.dispose())
   }
   rival.gone()
   groundDetail(perf);pictureSize(preset.pictures)
@@ -221,7 +221,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
    // The loading screen is still up. On the processor alone every shader costs
    // a fifth of a second and nobody waits for those that may never come.
-   if(fresh&&!home){fresh=false;if(!software){trickle=warm(r,sc,camera);picture!.warm();reflection?.warm(r);settled(r)};shaders?.();shaders=undefined}
+   if(fresh&&!home){fresh=false;if(!software){trickle=warm(r,sc,camera);picture!.warm();reflection?.warm(r);settled(r)}}
   }
  }
  // Another camera may take over the picture, or photograph a single pose

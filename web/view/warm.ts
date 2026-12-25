@@ -63,13 +63,23 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
 // answer comes only when it is done.
 export function settled(r:T.WebGLRenderer){for(const p of r.info.programs??[])(p as unknown as {getUniforms():unknown}).getUniforms()}
 // The place that goes takes its shaders along, and the next one asks for nearly the same
-// again: between two rounds in one ring that is every one of them. Until the new place is
-// ready nobody throws one away. What is left over then goes as it always went.
+// again: between two rounds in one ring that is almost every one of them. So the shaders of
+// the last place stay until the place after the next, also for the way back from the
+// jump-off to a course with water. Then what nobody uses goes as it always went.
+type Program={usedTimes:number,destroy():void}
+const held=new WeakMap<Program,number>()
 export function hold(r:T.WebGLRenderer){
- type Program={usedTimes:number,destroy():void}
- const all=(r.info.programs??[]) as unknown as Program[],mine=[...all]
- for(const p of mine)p.usedTimes++
- return ()=>{for(const p of mine.splice(0))if(--p.usedTimes===0){const i=all.indexOf(p);if(i>=0){all[i]=all[all.length-1];all.pop()}p.destroy()}}
+ const all=(r.info.programs??[]) as unknown as Program[],used=all.filter(p=>p.usedTimes>(held.get(p)??0)),old:T.Material[]=[]
+ for(const p of used){p.usedTimes++;held.set(p,(held.get(p)??0)+1)}
+ return {
+  // three knows a shader of our own by its material, and forgets it with the last one.
+  // A material that takes pictures along when it goes is not kept for its shader.
+  spare(m:T.Material){if(((m as unknown as {_listeners?:{dispose?:unknown[]}})._listeners?.dispose?.length??0)>1)m.dispose();else old.push(m)},
+  release(){
+   for(const m of old.splice(0))m.dispose()
+   for(const p of used.splice(0)){held.set(p,held.get(p)!-1);if(--p.usedTimes===0){const i=all.indexOf(p);if(i>=0){all[i]=all[all.length-1];all.pop()}p.destroy()}}
+  }
+ }
 }
 // What a venue read from files for itself alone, its map from above, hills and
 // sky, leaves the card with it. Shared pictures carry a name and stay.
