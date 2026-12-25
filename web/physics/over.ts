@@ -4,8 +4,8 @@ import {floorAt} from '../arena/fence-floor'
 import {polesAt,rowOf} from '../arena/fence-style'
 // The numbers of over::Gate, in their order. The ride gets the same ones, so both
 // build the same fence to the last bit. Rides before 30 know nothing of what lies on the
-// ground: their gate ends after the boards.
-export const gateWords=48,shortGate=26,mostLines=3
+// ground, and their poles turn by a simpler law (whirl() in fence.h): their gate ends after the boards.
+export const gateWords=49,shortGate=26,mostLines=3
 // The poles of each fence as a ride keeps them: rows in front, rows behind, how high the
 // filling stands, and height, breadth, thickness and mass of each board. A fence that is
 // built in another way next year leaves the old rides as they were.
@@ -17,7 +17,7 @@ export function gatesOf(c:Course,built=builtOf(c),floor?:number[][],gateWords=sh
  c.g.forEach((g,i)=>{
   const a=gateWords*i,hills=c.mode===2;f.set([g.p[0],g.p[1],g.d[0],g.d[1],g.w,g.l,g.h],a)
   if(g.k===1){const [front,back,room,...hung]=built[i];n[a+7]=front;n[a+8]=back;f[a+9]=room;n[a+13]=hung.length/4;f.set(hung,a+14)}
-  const low=floor?.[i];if(g.k===1&&low){f.set(low.slice(0,3),a+26);n[a+29]=(low.length-3)/6;f.set(low.slice(3),a+30)}
+  const low=floor?.[i];if(g.k===1&&low){f.set(low.slice(0,3),a+26);n[a+29]=(low.length-3)/6;f.set(low.slice(3),a+30);n[a+48]=1}
   n[a+10]=c.circuit?.sand?1:0;f[a+11]=hills?groundAt(c,...g.p):0;n[a+12]=hills?1:0
  })
  return all

@@ -18,6 +18,7 @@ struct Gate{float x,v,dx,dv,width,spread,height;int front,back;float room;int sa
  // height, and the poles that lie there or are crossed there, from one end to the other. The
  // end that hangs in a hook comes first.
  float bodyZ,bodyDeep,hard;int lying;float line[3][6];
+ int whirls;                              // 1: its poles fall by the full law of turning bodies
 };
 
 // What the ride keeps of its horse, by place: across and up the course, radians, the
@@ -47,7 +48,7 @@ inline fence::Plan plan(const Gate&g){
   const float*k=g.line[b];const V a{k[0],k[1],k[2]},c{k[3],k[4],k[5]};const float l=size(c-a);
   p.rail[p.rails++]={.5f*(a.y+c.y),.5f*(a.z+c.z),.5f*l,l*3.85f,.020f,0,0,0,0,a.y>.15f?2:1,a,c};
  }
- p.bodyZ=g.bodyZ;p.bodyDeep=g.bodyDeep;p.hard=g.hard;
+ p.bodyZ=g.bodyZ;p.bodyDeep=g.bodyDeep;p.hard=g.hard;p.whirls=g.whirls;
  p.width=g.width;p.top=most(1.55f,g.height+.44f);p.wall=g.room;p.wallZ=.02f;p.wallDeep=.17f;p.depth=g.spread;
  p.bounce=g.sand?.14f:.24f;p.rub=g.sand?.62f:.5f;p.roll=g.sand?.02f:.009f;
  return p;
