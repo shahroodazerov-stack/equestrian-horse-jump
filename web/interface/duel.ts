@@ -32,8 +32,17 @@ export function put(d:Duel,ride:Ride){
 }
 // Who won the round that has just been ridden, -1 for nobody. Nothing while one of them is still to go.
 export const winner=(d:Duel):Who|-1|undefined=>{if(!d.done[0]||!d.done[1])return;const by=compare(d.done[0],d.done[1]);return by<0?0:by>0?1:-1}
-export function next(d:Duel){
+// The one who has lost a round chooses the next one: the same place ten centimetres higher, or
+// another city. The cities come in steps of five through the list, so that a hall, a park and a
+// harbour follow each other and none comes twice in a match. After a dead heat the same course decides.
+export type Choice=Pick<Setup,'site'|'tall'>
+export const choices=(d:Duel):Choice[]=>{
+ const won=winner(d),{site,tall}=d.setup,more=heights.find(h=>h>tall)
+ return won===undefined||won<0||champion(d)!==undefined?[]:[{site:(site+5)%stops.length,tall},...(more?[{site,tall:more}]:[])]
+}
+export function next(d:Duel,choice?:Choice){
  const won=winner(d)
+ if(won!==undefined&&choice)d.setup={...d.setup,...choice}
  if(won===undefined)d.turn=1
  else{
   // After a dead heat the order turns, so that nobody has the last word twice.

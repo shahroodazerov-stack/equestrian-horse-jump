@@ -1,6 +1,6 @@
 // Two riders in turns: who has won, who goes first, and that the same course waits for both.
 import assert from 'node:assert/strict'
-import {begin,champion,compare,heights,next,other,put,restored,saddle,winner,type Setup} from '../../web/interface/duel'
+import {begin,champion,choices,compare,heights,next,other,put,restored,saddle,winner,type Setup} from '../../web/interface/duel'
 import {parts,surname} from '../../web/interface/names'
 import type {Line} from '../../web/show'
 import {comment} from '../../web/show/commentary'
@@ -30,6 +30,17 @@ assert.deepEqual(restored(JSON.stringify(setup),['a','b']),setup);for(const bad 
  const m=begin(setup);let n=0
  for(;champion(m)===undefined&&n<9;n++){put(m,ride(0,48));next(m);put(m,ride(0,n===1?49:47));if(champion(m)===undefined)next(m)}
  assert.deepEqual([n,m.wins,champion(m)],[4,[1,3],1]);const again=begin(setup,champion(m));assert.deepEqual([saddle(again),again.wins,again.course.circuit!.mount],[1,[0,0],2])
+}
+// The one who has lost chooses: another city, or the same one ten centimetres higher.
+{
+ const m=begin(setup),city=(site:number)=>m.course.circuit!.site===site;assert.deepEqual(choices(m),[]);put(m,ride(0,48));next(m);put(m,ride(4,40))
+ assert.deepEqual(choices(m),[{site:10,tall:120},{site:5,tall:130}]);const was=hash(m.course);next(m,choices(m)[1]);assert.ok(city(5)&&hash(m.course)!==was);assert.equal(m.setup.tall,130);assert.deepEqual(m.setup.sides,setup.sides);assert.deepEqual(m.wins,[1,0])
+ put(m,ride(0,48));next(m,{site:9,tall:100});assert.ok(city(5)&&m.setup.tall===130,'Both ride the same course');put(m,ride(0,48));assert.deepEqual(choices(m),[],'Level: the same course decides')
+ next(m);put(m,ride(0,50));next(m);put(m,ride(0,49));next(m,choices(m)[0]);assert.ok(city(10));assert.equal(m.course.circuit!.mount,m.setup.sides[saddle(m)].horse)
+ // Never the same city twice in a match, and no height that does not exist.
+ const seen=new Set<number>();for(let i=0,site=5;i<5;i++,site=(site+5)%32)seen.add(site);assert.equal(seen.size,5)
+ const top=begin({...setup,tall:heights.at(-1)!});put(top,ride(0,48));next(top);put(top,ride(4,40));assert.deepEqual(choices(top),[{site:10,tall:150}])
+ assert.equal(setup.site,5,'What was chosen for the next match stays')
 }
 console.log('Two riders: the better one goes first, the other one sees what there is to beat')
 // A name is words on a page, whatever somebody types or an old save holds.

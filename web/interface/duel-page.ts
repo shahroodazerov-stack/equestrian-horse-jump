@@ -16,7 +16,7 @@ import {plainName} from '../../content/wardrobe'
 import {headOf} from '../portraits'
 import {lookOf} from '../wardrobe'
 import {presetAids,sets,type Preset} from './aids'
-import {begin,champion,enough,heights,next,other,put,restored,saddle,winner,type Setup,type Who} from './duel'
+import {begin,champion,choices,enough,heights,next,other,put,restored,saddle,winner,type Setup,type Who} from './duel'
 import type {Row,Standing} from './finish-words'
 import {lend} from './ladder-page'
 import {rider} from './names'
@@ -61,9 +61,11 @@ function ride(first:boolean){
  const card=document.getElementById('card');if(card)card.hidden=false
 }
 on('duel-ride',()=>{app.duel=begin(structuredClone(chosen()));ride(true)})
-// Who has won the match goes first in the next one too.
-on('duel-again',()=>{if(app.duel){app.duel=begin(app.duel.setup,champion(app.duel));ride(true)}})
+// Who has won the match goes first in the next one too, and it begins where this one did.
+on('duel-again',()=>{if(app.duel){app.duel=begin(structuredClone(chosen()),champion(app.duel));ride(true)}})
 on('duel-next',()=>{if(app.duel){next(app.duel);ride(false)}})
+// The choice of the one who has lost. Another city is shown to them as at the first ride.
+on('duel-next*',i=>{const d=app.duel,q=d&&choices(d)[+i];if(!d||!q)return;const away=q.site!==d.setup.site;next(d,q);ride(away)})
 // The one who has ridden comes as a guest of the one who rides: his horse, his time, the gap at each fence.
 bring((c:Course):Guest|undefined=>{
  const d=app.duel;if(!d||c!==d.course||d.turn===0)return
@@ -89,6 +91,10 @@ export function twoWords():Two{
  const best=won<0?'':d.setup.sides[won as Who].name,l=his()!,look=lookOf(app.horse),own:Line={name:d.setup.sides[me].name,team:look.rider.team,horse:look.horse.name,faults:app.lastResult.result.score,time:app.lastResult.result.time,you:true,...(app.lastResult.result.status===1?{}:{out:true})}
  const rows=ranked([l,own]).map((q,i):Row=>({place:q.out?0:won<0?1:i+1,team:q.team,name:q.name,horse:q.horse,faults:q.out?undefined:q.faults,time:q.out?undefined:q.time,off:false,you:q.you,...(q.out&&!q.you?{status:d.done[me?0:1]!.result.status}:{})}))
  if(all!==undefined)return {big:best,sum:tr`wins ${most} to ${least}`,gain:by,at:{waiting:false,open:false,rows},note:tr`${best} goes first in the next match.`,row:[{act:'duel-again',text:tr`New match`},{act:'duel',text:tr`Change riders`}]}
- return {big:best||tr`Level`,sum:by,gain:score,at:{waiting:false,open:false,rows},note:best&&tr`${best} goes first in the next round.`,row:[{act:'duel-next',text:tr`Next round`},{act:'duel',text:tr`Change riders`}]}
+ const change:Offer={act:'duel',text:tr`Change riders`}
+ if(won<0)return {big:tr`Level`,sum:'',gain:score,at:{waiting:false,open:false,rows},note:tr`The same course once more.`,row:[{act:'duel-next',text:tr`Next round`},change]}
+ // Four words fit beside each other on every screen, and the two choices are what the page is for.
+ const [far,...near]=choices(d).map((q,i):Offer=>({act:'duel-next'+i,text:tr`${stops[q.site].city}, ${tall(q.tall)}`}))
+ return {big:best,sum:by,gain:score,at:{waiting:false,open:false,rows},note:tr`${d.setup.sides[won?0:1].name} chooses the next round. ${best} goes first.`,row:[far,...near.length?near:[change]]}
 }
 onScreen('duel',{open:duelPage,frame:(t,dt)=>screenOf('home')?.frame?.(t,dt)})
