@@ -42,7 +42,7 @@ export const country:Record<string,readonly Known[]>={
   {what:'the white castle',at:[852.4,17.3,-1203.5],tall:28,half:33,from:[726.9,1.6,-1109.7],move:'rise'}],
  // Bluegrass park
  bluegrass:[
-  {what:'the yearlings along the boards',at:[1367.3,1.2,-1393.7],tall:9,half:18,fov:38,from:[1428.9,2.7,-1357.1],move:'slide'},
+  {what:'the black boards under the oaks, on the way to the red barn',at:[1367.3,1.2,-1393.7],tall:9,half:18,fov:38,from:[1428.9,2.7,-1357.1],move:'slide'},
   {what:'the house with the columns',at:[790.3,10.8,-1210.4],tall:19,half:22,from:[884.6,7.6,-1162.5],move:'rise'},
   {what:'the tobacco barn with its star',at:[1539.5,9,-1255.3],tall:14,half:14,from:[1578,2.9,-1313.4],move:'push'},
   {what:'the red bridge and the red barn',at:[1243.3,-1.1,-1411.5],tall:10,half:14,from:[1310.8,1.4,-1390.7],move:'slide'}]

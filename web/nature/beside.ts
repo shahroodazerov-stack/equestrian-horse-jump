@@ -7,7 +7,7 @@ import type {Room} from './rooms'
 const near=(name:string,from:number,to:number,o:Partial<Room>):Room=>({kind:'open',name,from,to,near:9,...o})
 export const passages:Record<string,readonly Room[]>={
  jungle:[
-  near('Out of the start',20,200,{lone:[[58,-7.0,'giant7',16,1.2],[122,6.9,'giant4',17,1.25],[166,-6.9,'palm3',13,1]],line:[['live',1,5.9,30,74],['live',-1,6.0,108,154]],way:3.8}),
+  near('Out of the start',20,200,{lone:[[58,-7.0,'giant7',16,1.2],[122,6.9,'giant4',17,1.25],[166,-6.9,'palm3',13,1]],line:[['live',1,5.9,46,74],['live',-1,6.0,108,154]],way:3.8}),
   near('Before the hall',316,440,{lone:[[348,6.9,'giant4',17,1.25],[388,-7.0,'giant5',15,1.1]],line:[['live',-1,5.9,328,374]],way:3.6}),
   near('First fig',206,300,{lone:[[236,6.9,'giant4',18,1.25],[262,-7.1,'palm3',13,1]],line:[['live',-1,5.9,214,250]],way:3.4}),
   near('Behind the hall',590,706,{lone:[[606,-7.0,'giant4',17,1.2],[668,6.8,'giant7',16,1.2]],line:[['live',1,6.0,612,650]],way:3.8}),
@@ -55,7 +55,7 @@ export const passages:Record<string,readonly Room[]>={
   near('Lanterns again',2600,2806,{lone:[[2618,-6.8,'cherry1',14,1],[2684,6.9,'cherry1',14,1],[2698,-6.9,'cherry1',14,1],[2712,7.2,'cherry1',13.5,1],[2724,-7.2,'cherry1',14,1],[2738,7.0,'cherry1',13.5,1],[2750,-7.0,'cherry1',13,1],[2762,6.8,'cherry1',13,1],[2796,-6.8,'cherry1',13.5,1]],line:[['bamboo',1,5.6,2612,2664],['hedge',-1,5.9,2690,2752],['hedge',1,5.9,2702,2744]],brush:[['azalea1',1.5,1]],way:3.1}),
   near('Last blossom',2978,3074,{lone:[[3044,7,'cherry1',13,1]],line:[['bamboo',-1,5.6,3030,3070]],things:[['jizo',2990,5.9]],way:3.3}),
   // Out of the box under the first cherries, their boughs over him from both hands, and a row of lanterns.
-  near('Cherry gate',4,48,{rank:['cherry1',14,7.6,7.4,.95],lone:[[8,16.5,'cherry0',11,1],[17,-17,'cherry0',10,1],[30,17,'cherry1',11,1],[40,-16.5,'cherry0',11,1]],line:[['hedge',0,6.0,6,44]],brush:[['azalea1',1.2,1]],things:[['lantern',12,5.9],['lantern',12,-5.9],['lantern',30,5.9],['lantern',30,-5.9]],way:3.0})
+  near('Cherry gate',4,48,{rank:['cherry1',14,7.6,7.4,.95],lone:[[8,16.5,'cherry0',11,1],[17,-17,'cherry0',10,1],[30,17,'cherry1',11,1],[40,-16.5,'cherry0',11,1]],line:[['hedge',-1,6.0,6,44],['hedge',1,11.8,8,38]],brush:[['azalea1',1.2,1]],things:[['lantern',12,-5.9],['lantern',12,11.4],['lantern',30,-5.9],['lantern',30,11.4]],way:3.0})
  ],
  lavender:[
   near('Down from the pergola',212,300,{lone:[[228,-6.6,'olive2',9,.9],[258,7.0,'stone2',15,.95]],line:[['dry',1,5.9,232,276]],way:3.3}),
@@ -71,7 +71,7 @@ export const passages:Record<string,readonly Room[]>={
   near('Olives on the wall',2504,2690,{lone:[[2520,6.6,'olive2',9,.9],[2566,-7.0,'stone2',16,.95],[2604,6.6,'olive2',8.6,.9],[2634,-6.4,'cypress2',15,.85]],line:[['dry',1,5.9,2526,2592],['dry',-1,6.0,2580,2626]],way:3.1}),
   near('Farm road',2696,2866,{lone:[[2716,-6.6,'olive2',9,.9],[2752,7.0,'stone2',16,.95],[2822,-7.0,'stone2',15.5,.9]],line:[['dry',-1,5.9,2724,2776],['dry',1,6.0,2762,2806]],things:[['stile',2720,6.2],['bales',2838,6.9,.2]],way:3.2}),
   // The first gallop goes under stone pines, as the old roads leave Rome.
-  near('Pines of the old road',4,48,{rank:['stone2',15.5,10.6,8.2,.9],line:[['dry',0,5.9,8,42]],lone:[[10,15.5,'olive2',8,1],[24,-16,'olive2',8,1],[40,16,'olive2',7.5,1]],way:3.0}),
+  near('Pines of the old road',4,48,{rank:['stone2',15.5,10.6,8.2,.9],line:[['dry',-1,5.9,8,42],['dry',1,11.4,8,42]],lone:[[10,15.5,'olive2',8,1],[24,-16,'olive2',8,1],[40,16,'olive2',7.5,1]],way:3.0}),
   // Before the turn at the vineyard: three cypresses, as they stand at every fork of a farm road there, and an olive on its wall.
   near('Three cypresses',1400,1492,{lone:[[1420,-6.4,'cypress2',14,.85],[1430,-6.6,'cypress2',16,.85],[1441,-6.4,'cypress2',15,.85],[1470,6.6,'olive2',9.2,.95]],line:[['dry',1,5.9,1436,1486]],things:[['bales',1412,7.0,.2]],way:3.1})
  ],
@@ -92,7 +92,7 @@ export const passages:Record<string,readonly Room[]>={
   // Out of the box between the dykes of the sheep walk, two old pines at its end.
   // A black lochan in the hollow under the line: the arches and the steam of the train stand in it upside down.
   near('Lochan under the viaduct',1124,1203,{wild:12,pond:{side:-1,at:1161,drop:.46,deep:1.1,shore:[[1131,15,19],[1138,10.5,23],[1147,7.9,26],[1157,7.0,27],[1168,7.1,27],[1179,7.8,26],[1188,9.6,23],[1197,14,19]]},line:[['posts',1,5.8,1128,1166]],way:3.2}),
-  near('Sheep walk',4,48,{line:[['dry',0,5.9,6,45]],lone:[[13,8.6,'pine4',13,1.05],[27,-9.0,'pine3',17,1],[41,9.4,'birch1',12.5,.95]],brush:[['briar0',1.0,1]],way:3.1})
+  near('Sheep walk',4,48,{line:[['dry',-1,5.9,6,45],['dry',1,14.2,8,40]],lone:[[13,-8.6,'pine4',13,1.05],[27,17.5,'pine3',17,1],[43,9.8,'birch1',12.5,.95]],brush:[['briar0',1.0,1]],way:3.1})
  ],
  // The black boards of the horse farm run here already (paddocks.ts): what is missing are the old trees at the way.
  bluegrass:[
@@ -133,6 +133,6 @@ export const passages:Record<string,readonly Room[]>={
   near('Bent pines',1447,1526,{lone:[[1462,-6.8,'pine1',17,.95],[1510,6.9,'pine1',18,.95]],line:[['sand',1,5.6,1450,1482],['posts',-1,5.7,1476,1520]],way:3.3}),
   near('Between the dunes',1637,1700,{line:[['posts',1,5.7,1640,1674]],way:3.4}),
   near('Low sand',1792,1986,{things:[['groyne',1812,5.2],['groyne',1884,-5.2],['groyne',1916,5.2],['dinghy',1902,-6.8,.5,1],['pots',1938,6.3]],line:[['sand',-1,5.6,1796,1830],['posts',1,5.7,1850,1880],['posts',-1,5.7,1944,1984]],way:3.6}),
-  near('Down from the box',4,28,{line:[['posts',0,5.7,5,27]],way:3.4})
+  near('Down from the box',4,28,{line:[['posts',-1,5.7,5,27],['posts',1,13.4,6,27]],way:3.4})
  ]
 }
