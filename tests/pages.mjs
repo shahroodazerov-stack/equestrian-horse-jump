@@ -130,6 +130,8 @@ async function apart(p,name){
    for(let i=1;i<all.length;i++)if(all[i][1].top<all[i-1][1].bottom-2)bad.push(all[i][0]+' on '+all[i-1][0])
    const no=document.querySelector('.after .five .no'),box=document.querySelector('.after>.body')
    if(no&&getComputedStyle(box).overflowX!=='visible'&&no.getBoundingClientRect().left<box.getBoundingClientRect().left)bad.push('places cut off')
+   // On its side the words are at the top left, and the shade has to be there too.
+   if(innerWidth>innerHeight&&!getComputedStyle(document.querySelector('.after'),'::before').backgroundImage.includes('90deg'))bad.push('no shade behind the words')
    return bad
   }),[],name+' at '+width+' by '+height)
  }
