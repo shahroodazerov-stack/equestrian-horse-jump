@@ -56,7 +56,7 @@ vec4 tex_(float l,vec2 p){return texture(pack_,vec3(p,l));}
 // Where the pair is, for those who are only told the time.
 export const seat={at:undefined as T.IUniform<T.Vector3>|undefined}
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
- const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
+ const {b}=r,[pic,rel]=sheets??[],colour=(h:number)=>new T.Color(h)
  const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
   deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)},focus,clock,breath,pack_:{value:packed()},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
@@ -83,7 +83,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     vec4 c=mix(textureGrad(sheet,u0,x0,y0),textureGrad(sheet,u1,x1,y1),part);vec3 n0=textureGrad(slopes,u0,x0,y0).xyz,n1=textureGrad(slopes,u1,x1,y1).xyz;vec2 n=mix((n0.xy*2.-1.)*R0,(n1.xy*2.-1.)*R1,part);
     vec3 r=c.rgb/means[${layer.meadow}];float l=dot(r,vec3(.3,.6,.1));r=mix(vec3(l),r,.55);r=mix(vec3(1.),pow(max(r,vec3(.02)),vec3(mix(1.,1.30,part*(1.-part)*4.))),mix(.14,.95,far_));
     w=pow(w,1.4)*exp(5.*(c.a-.5)*w*(1.-w)*4.);sumC+=w*green*r;sumN+=w*n*.9*far_;sumA+=w*mix(1.,mix(n0.z,n1.z,part),far_);sumW+=w;}
-  ${b.trail===layer.trail?mireShader(size[layer.trail],!!wild,low):'float pond_=0.,brim_=0.,shut_=1.,soaked_=0.;vec2 drops_=vec2(0.);'}`+s.fragmentShader.replace('#include <map_fragment>',`{
+  ${b.trail===layer.trail?mireShader(size[layer.trail],!!wild,low):'float pond_=0.,brim_=0.,shut_=1.,soaked_=0.;vec2 drops_=vec2(0.);\n'}`+s.fragmentShader.replace('#include <map_fragment>',`{
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 ch=texture2D(chart,uv);vec2 hl=texture2D(relief_,(uv*(cells-1.)+.5)/cells).rg;
     float d=length(vViewPosition),away=smoothstep(22.,120.,d),route=ch.r*16.,wood=ch.g,still=hl.g-at3.y,depth=still,path=0.;
     dx3=dFdx(at3);dy3=dFdy(at3);vec2 px=dx3.xz,py=dy3.xz;
