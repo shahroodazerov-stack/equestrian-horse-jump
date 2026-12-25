@@ -431,6 +431,9 @@ export function onward(c:Career){
  const y=c.state!,v=y.visit,s=visiting(c);if(!v||!s||v.live)return
  const list=classes(s),may=mayRide(c,s,list);while(list[v.next]&&!may(v.next))skip(c)
 }
+// The class of the visit that was ridden last. The next one is not always the one after
+// it, because classes are passed over in between.
+export const latest=(v:Visit)=>v.done.map(d=>!!d).lastIndexOf(true)
 // A national show lets a rider start who has reached the end of the overdraft.
 export const feeOf=(c:Career,s:Show,k:Class)=>s.level?k.fee:clamp(k.fee,0,Math.max(0,c.cash-limitOf(c)))
 export function enter(c:Career,horse:number):string{

@@ -409,7 +409,8 @@ export function careerPages(h:Host){
  // Where the report of a class leads: to the next class, or into the evening.
  const onto=()=>{
   const s=K.visiting(life()),v=state().visit;if(!s||!v)return tr`Back to the show`
-  K.onward(life());const cs=classes(s),k=cs[v.next];return !k?tr`${say(days[cs.at(-1)!.day])} evening`:k.day===cs[v.next-1]?.day?tr`On to the next class`:tr`On to ${say(days[k.day])}`
+  // The day of the class that was ridden, not of one that was passed over on the way.
+  const from=K.latest(v);K.onward(life());const cs=classes(s),k=cs[v.next];return !k?tr`${say(days[cs.at(-1)!.day])} evening`:k.day===cs[from]?.day?tr`On to the next class`:tr`On to ${say(days[k.day])}`
  }
  // From one round to the next start list. The page of the show comes between them only
  // if there is a choice of horses, a great day ahead, somebody who wants something, or
@@ -423,7 +424,7 @@ export function careerPages(h:Host){
  }
  // What is said between two classes: about the day that was, or about the one to come.
  function saying(cs:Class[],h:number){
-  const v=state().visit!,k=cs[v.next],last=v.done.at(v.next-1),ran=cs[v.next-1]
+  const v=state().visit!,k=cs[v.next],at=K.latest(v),last=v.done[at],ran=cs[at]
   // Whoever can still go to the stable sees for himself how the horse is.
   return (ran&&last&&!eveningDue(life())?once('show',()=>talk.at('evening',{h:last.horse,day:ran.day,cls:{cls:ran.kind,tall:ran.tall,stage:0}})):'')||(k?.day&&h?once('show',()=>talk.at('eve',{h,day:k.day-1,cls:{cls:k.kind,tall:k.tall,stage:0}}),!!greatOf({cls:k.kind,place:K.visiting(life())!.place,level:K.visiting(life())!.level})):'')
  }
@@ -438,14 +439,14 @@ export function careerPages(h:Host){
     actions:primary('c-back',tr`To the class`)}
   }
   const q=verdict;if(!q)return {facts:'',body:'',voice:'',wide:false,actions:primary('c-show',tr`Back to the show`)}
-  const y=state(),v=y.visit!,done=v.done.at(v.next-1),stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
+  const y=state(),v=y.visit!,done=v.done[K.latest(v)],stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
   redraw=()=>{};const scene=!yardSays&&done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',quiet=greatDay(life(),memory(),'after',done&&!q.again?q.cls:undefined,done?.horse??0),voice=(yardSays?`<p class="says">${yardSays}</p>`:scene||rail(q))+(y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'');voiced=voice
   const last=v.done.filter(Boolean).length&&!q.again?done:undefined,side=sides(q.cls,q.rows,q.stage,false)
   // Riders and teams beside each other need the whole width.
   return {wide:!!side,place:q.again?0:q.place,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize&&!quiet.less('prize')?stat(tr`Prize money`,money(q.prize)):'')+(q.points&&!quiet.less('points')?stat(tr`Ranking points`,String(q.points)):''),
    voice,
    body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${sheet(q.cls,q.rows,q.stage,q.again,false)}</section><section>${side}</section></div>`:sheet(q.cls,q.rows,q.stage,q.again,false)}</div>`,
-   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())+(last?btn('c-sheet'+(v.next-1),tr`Full result`,'secondary')+btn('c-here',tr`The show`,'link'):'')}
+   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())+(last?btn('c-sheet'+K.latest(v),tr`Full result`,'secondary')+btn('c-here',tr`The show`,'link'):'')}
  }
  // The first three of a class stand in the ring once more.
  function prizeGiving(){
@@ -453,7 +454,7 @@ export function careerPages(h:Host){
   back='career';h.page('career','career');redraw=prizeGiving
   const k=q.cls,board=standings(k,q.rows,q.stage),mine=board.find(b=>!b.row.id)!,at=places[s.place],timed=['speed','clock','jumpoff','grandprix'].includes(k.kind),mark=(b:typeof mine)=>{const r=b.row.r.at(-1)!;return timed&&!r[0]?h.time(r[1]):many(r[0],'fault')}
   const told=podiumWords(q,timed&&!mine.row.r.at(-1)![2]?mine.row.r.at(-1)![1]:undefined),p:Prize={place:stand(q),horse:mine.row.h,rider:y.name,team:fl(y.team),cls:say(k.name),where:at.city.toUpperCase(),sash:k.tall?m(k.tall).replace(/\u00a0/g,' '):'',prize:q.prize?money(q.prize):'',...told,others:k.kind==='nations'&&q.teams?q.teams.slice(0,3).map(t=>({place:t.place,flag:fl(t.team),name:K.federation(t.team).replace(/^the /,''),horse:'',mark:many(t.total,'fault'),you:t.team===y.team})):board.slice(0,3).map(b=>({place:b.place,flag:fl(K.teamOf(y,b.row.id)),name:K.nameOf(y,b.row.id),horse:b.row.h,mark:mark(b),you:!b.row.id}))}
-  panel(p.horse,`${p.cls} · ${at.city} · ${say(days[k.day])}`,prizePage(p),primary('c-back',onto())+btn('c-sheet'+(y.visit!.next-1),tr`Full result`,'secondary'),false,'',photo(s.place),'career giving')
+  panel(p.horse,`${p.cls} · ${at.city} · ${say(days[k.day])}`,prizePage(p),primary('c-back',onto())+btn('c-sheet'+K.latest(y.visit!),tr`Full result`,'secondary'),false,'',photo(s.place),'career giving')
   ui.querySelector('.cover')!.insertAdjacentHTML('beforeend',ribbon(p))
  }
  // What is read out and said there. Which page it is stays with the class.
