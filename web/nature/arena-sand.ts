@@ -151,7 +151,7 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>
   lay=mix(lay,vec4(0.,.5,.42,0.),even);
   float n1=vn(p*.9),n2=vn(p*2.7+9.),n3=vn(p*7.3+3.),n4=vn(p*17.+5.),n5=vn(p*39.+11.);
   // Nobody drives the harrow for every horse: most of the ring has been crossed since.
-  float used=clamp(.20+lay.b*1.05+.5*(n2-.5)*lay.b+.62*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
+  float used=clamp(.10+lay.b*1.20+.5*(n2-.5)*lay.b+(.30+.32*smoothstep(.05,.35,lay.b))*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
   vec2 way=vec2(${rake.x.toFixed(6)},${rake.z.toFixed(6)});float s=dot(p,way)+lay.r,along=way.y*p.x-way.x*p.y;
   ${court?'':`// The last two rounds go along the rail.
   vec2 k=abs(p-vec2(0.,${box.mid.toFixed(1)}))-vec2(${(box.half-11).toFixed(1)},${(box.long-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
