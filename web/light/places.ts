@@ -130,7 +130,6 @@ export const evenings:Record<string,Spot>={
  // over the stand took the sun from the whole ring. The camera is set for the horse, not for the city.
  newyork:{plate:24,sun:[-46,27],rig:s(5.6,[1.12,1,.82],1.15,1.50,.0003),clouds:false,row:'late',lamps:true,sand:[.725,.70,.665],mood:{open:1.10,fill:.44}}
 }
-}
 // Masts of thirty metres, some sixty away: the shadow of a rider is five metres long. Lower
 // than the roofs, but no stand throws a shadow into the ring at night (nightfall.ts).
 export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
