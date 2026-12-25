@@ -66,7 +66,7 @@ export class Run{
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
   const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course),floor=this.version<solidGround?undefined:ride?.floor??day.floor??floorsOf(course)
   // Whether the horse shows his nature, see `Nature` in sim/ride30.cpp. A ride from before says nothing.
-  const nature=this.version<solidGround||course.mode===1?undefined:ride?ride.nature:day.nature??1
+  const nature=this.version<solidGround||course.mode===1?undefined:ride?ride.nature:day.nature??(this.version<32?undefined:1)
   this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor)
   this.ground=new Footing(course,ground);this.water=new Water(course);belongs(this.rails,this)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor,nature})
