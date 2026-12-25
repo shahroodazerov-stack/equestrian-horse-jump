@@ -1,6 +1,6 @@
 # The rail, the hooves, the horse, the stand and the open air
 
-Eight packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, the breath and the tack of the horse, what goes wrong in a ride, everything the stand does, the open air, and the menus. All of it comes from real recordings by people on Freesound, 125 under CC0 and 27 under CC BY. Nothing in these packs was generated. The makers and links are in `tools/sound/sources.json`. Those under CC BY have to be named on the credits page of the game: dobroide (41180), imagefilm.berlin (746444), GoodListener (322449 and 322454), ERH (32043) and Thimblerig (642555).
+Eleven packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, the breath and the tack of the horse, what goes wrong in a ride, everything the stand does, the open air, and the menus. All of it comes from real recordings by people on Freesound, 169 under CC0 and 32 under CC BY. Nothing in these packs was generated. The makers and links are in `tools/sound/sources.json`. Those under CC BY have to be named on the credits page of the game: dobroide (41180), imagefilm.berlin (746444), GoodListener (322449 and 322454), ERH (32043) and Thimblerig (642555).
 
 | Pack | Groups and takes | Size |
 | --- | --- | ---: |
@@ -14,6 +14,7 @@ Eight packs of short recordings play every rub, knock, rattle and fall of a pole
 | `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
 | `sound/world.mp3` | Round a show. Without an end, two each: harbour, city, nave, masts, cowbells, crickets. Events, 1 to 4 each: ferry, ship, copter, siren, bells, train, plane, wings, buoy | 2.7 MB |
 | `sound/sights.mp3` | The big moment of a course across the country. Without an end, two each: flock, steam, gust, herd. Once: jets, whistle, temple, the burner of a balloon (it follows `pulse` of the picture: on above .5, off below .3), macaws, a deer that barks (`deer`), and the splash of a horse that lands in a pond (`plunge`) | 1.2 MB |
+| `sound/flight.mp3` | Birds that fly up beside the way across the country. Wings: rise 4, whirr 2 (a grouse). Voices: raven 4, goose 4, duck 3, egret 3, parakeet 3, starling 2, hawk 3 | 0.4 MB |
 
 Decoded they take 181 MB, of which the open air has 71, the world round a show 37 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
 
@@ -52,6 +53,10 @@ From revision 22 on a ride tells of a look, a jump aside, a stumble, a lost iron
 A stumble, a lost iron and a rider thrown about often share a tick. Each `how` sounds once in a tick, for the hardest of them.
 
 **The rail from 22 on.** All four feet tell of every rail they are too low for, up to a metre below, and most come after the rail has gone. So two feet within three ticks are one blow. A foot that comes within 14 ticks of the fall taps the pole on its way down (`tap`), a later one meets nothing. More than 4 cm that leave the rail in its cups are a hard blow and the rattle (`rap`). `force` of a knock is 1 − e^(−(depth − 3 cm) / 9 cm): 0.3 at 6 cm, where most lie, 0.7 at 13, 0.95 at 30. Rides before 22 keep the straight line from 3 to 15 cm.
+
+## Birds that fly up
+
+`web/flush.ts` knows where flocks rest and writes down the tick on which each one leaves. `web/sound/flight.ts` gives it wings a fifth of a second later and then its voice, from its own side and softer the farther away it is; a grouse only whirrs. All 17 recordings are CC0. A mountain stream beside the way (`creek` in `web/nature/rooms.ts`) adds to the sound of the river on its own side, by its width if it falls over steps.
 
 ## A pole that rocks
 
