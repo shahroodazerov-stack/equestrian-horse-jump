@@ -36,6 +36,7 @@ export type Mood=Shape&{
  up:number       // metres the trunk rises
  bank:number     // the rib cage rolls, that side down
  aside:number    // metres his whole weight hangs over to the right, away from over his feet
+ ahead:number    // metres his whole weight is carried on in front of over his feet: below 0 they are under him
  swing:number    // the whole body turns about its middle: nose left, quarters right
  bend:number     // the neck to the side
  face:number     // the head on the neck to the side
@@ -52,6 +53,8 @@ export type Mood=Shape&{
  clamp:number    // tail pressed down between the quarters
  flag:number     // tail up
  swish:number    // tail to the right, or left below nought
+ open:number     // the hair of the tail falls apart, 1 is a loose fan
+ mane:number     // how much more the mane goes with the stride, as a share
  rest:number[]   // a hind foot rests on its toe, left and right. Standing only
  crest:number    // metres the middle of the neck arches up; below 0 the throat stands out
  under:number    // metres the hind foot is carried on farther in the swing
@@ -64,7 +67,7 @@ export type Mood=Shape&{
  bounce:number   // how much more the trunk goes up and down, as bounce in style-table.ts
 }
 export const blank=():Mood=>({pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0,lift:0,
- up:0,bank:0,aside:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,rest:[0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
+ up:0,bank:0,aside:0,ahead:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,open:0,mane:0,rest:[0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
 export const calm:Readonly<Mood>=Object.freeze(blank())
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
