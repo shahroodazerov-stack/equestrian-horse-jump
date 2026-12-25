@@ -8,7 +8,7 @@ import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
 import {rand} from '../mesh'
 import {step} from '../show/plan'
-import {pullUp} from '../show/finish/pull-up'
+import {beside,friends,pullUp} from '../show/finish/pull-up'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
 import {firm,type Solid} from './crowd-ground'
@@ -139,14 +139,11 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   }
   // Two of his own stand further on. Once he is past them they come in from the side and go along
   // with him, to where he falls into a walk.
-  const from=round(44/step),to=min(way.length-3,round(57/step)),beside=(at:number,side:number,out:number):[number,number]=>{
-   // Between two steps of the way too, or they would come along in jerks.
-   const i=min(way.length-4,Math.floor(at)),q=at-i,on=(a:0|1,o:number)=>way[i+o][a]*(1-q)+way[i+o+1][a]*q,x0=on(0,0),v0=on(1,0),dx=on(0,2)-x0,dv=on(1,2)-v0,l=hypot(dx,dv)||1;return [x0+side*dv/l*out,v0-side*dx/l*out]
-  }
+  const from=round(friends.from/step),to=min(way.length-3,round(friends.to/step))
   // On the side from which the way bends away, so that he does not ride onto them.
-  const bend=(way[to][0]-way[from][0])*(way[from+4][1]-way[from][1])-(way[to][1]-way[from][1])*(way[from+4][0]-way[from][0]),side=(bend>0?[-1,1]:[1,-1]).find(q=>[from,to].every(i=>free(...beside(i,q,6.7),.5)))
+  const bend=(way[to][0]-way[from][0])*(way[from+4][1]-way[from][1])-(way[to][1]-way[from][1])*(way[from+4][0]-way[from][0]),side=(bend>0?[-1,1]:[1,-1]).find(q=>[from,to].every(i=>free(...beside(way,i,q,friends.out),.5)))
   if(!low&&side)for(const j of [0,1]){
-   const at=(k:number)=>beside(from-2*j+(to-from)*k,side,6.8+.5*j-(4.5-.3*j)*k),long=hypot(at(1)[0]-at(0)[0],at(1)[1]-at(0)[1]),pace=2.25,[x,v]=at(0)
+   const at=(k:number)=>beside(way,from-2*j+(to-from)*k,side,friends.out+.5*j-(friends.out-friends.near-.3*j)*k),long=hypot(at(1)[0]-at(0)[0],at(1)[1]-at(0)[1]),pace=2.25,[x,v]=at(0)
    const g:Guest={x,y:0,z:-v,yaw:0,phase:1.1+2.3*j,shade:1,stand:true,who:draw(lists.rail,.2+.5*j),sheet:'rail',cloth:colourFor(dress,cool,.3+.4*j,r()),mirror:!!j,tilt:0,size:1+.04*j,packed:0,sky:1,job:'walks',step:0,going:0}
    g.walk=(now,home=Infinity)=>{
     // Off slowly, and the last step is a short one.

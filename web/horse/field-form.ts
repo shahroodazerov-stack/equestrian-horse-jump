@@ -31,10 +31,17 @@ const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 
 // How much of a gallop it is: nought in the canter of the arena, 1 from 9.4 m/s on.
 export const galloping=(speed:number)=>ramp(speed,7.0,9.4)
+// The height of the ground under his fore or hind end as the trunk takes it, from the heights around that place. At the edge of a bank it goes
+// up by two thirds of a metre within a hand's breadth, and he tipped by 25 degrees in two ticks. Half a ton goes by the mean of
+// what lies up to 90 cm before and behind: on an even slope that is the slope, and over an edge it is a bow.
+const bell=(n:number)=>Array.from({length:2*n-1},(_,i)=>(1+Math.cos(Math.PI*((i+1)/n-1)))/(2*n)),near=bell(9),wide=bell(18)
+export const underBody=(height:(x:number)=>number,weighs=near)=>weighs.reduce((sum,w,i)=>sum+w*height((i-(weighs.length>>1))*.1),0)
+// And how much a hoof tips with the ground under it: with a hillside all of it, with an edge that steps up under the toe nothing.
+export const underHoof=(rise:number)=>Math.atan(rise)*(1-ramp(Math.abs(rise),.2,.45))
 // The ground ahead, as a share of the steepest that the tracks have. He looks at what is
-// coming and still carries what was: from a stride behind to a stride ahead.
-export function slope(c:Course,x:number,v:number,heading:number){
- const u=Math.sin(heading),w=Math.cos(heading),at=(d:number)=>standOn(c,x+u*d,v+w*d),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
+// coming and still carries what was: from a stride behind to a stride ahead. For his neck an edge is a hill that begins slowly, over twice as far.
+export function slope(c:Course,x:number,v:number,heading:number,version=25){
+ const u=Math.sin(heading),w=Math.cos(heading),on=(d:number)=>standOn(c,x+u*d,v+w*d),at=version<26?on:(d:number)=>underBody(k=>on(d+k),wide),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
  return {up:ramp(grade,.012,.072),down:ramp(-grade,.012,.072)}
 }
 // How far the ground lies lower where he lands than where he takes off, in metres.
@@ -67,7 +74,7 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9,version=25
  // the stretch out of the gallop.
  const come=ahead&&wetBehind(c,goal!)?ramp(-far,-24,-11)*(1-.55*ramp(-far,-7,-2.4))*ahead:0,deep=smooth(wade(c,s[1],s[2])/.10)*free*ramp(v,.4,2)
  const run=galloping(v)*free*(1-.75*Math.max(come,deep))
- const {up,down}=slope(c,s[1],s[2],s[3]),going=free*ramp(v,.8,3),strong=ramp(v,3.5,8)
+ const {up,down}=slope(c,s[1],s[2],s[3],version),going=free*ramp(v,.8,3),strong=ramp(v,3.5,8)
  if(run){
   // The phase counts from the first hind foot. That is when the neck is highest and the
   // loin most folded; both are longest as the forelegs take over.

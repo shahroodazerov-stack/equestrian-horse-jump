@@ -97,9 +97,9 @@ const tap=async(p,i)=>{
  },i)
  await p.waitForTimeout(60)
 }
-// A page of leather needs a moment to come in, longer on a busy machine.
-// The letters of a page before a ride slide in for a third of a second, and are measured where they come to rest.
-const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.target?.matches?.('.sheet,.before>.bar')).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
+// A page of leather needs a moment to come in, longer on a busy machine, and so do the letters before a ride.
+// Whatever slides in has to have arrived: sheets, bars, and rows of the controls, of which a slow machine catches some on their way.
+const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime<1500).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
 // Nothing runs off the page or under the footer, and every control in sight
 // can be reached with the arrows.
 async function sound(p,name){
@@ -139,6 +139,20 @@ async function apart(p,name){
   }),[],name+' at '+width+' by '+height)
  }
  await p.setViewportSize(was);await p.waitForTimeout(260)
+}
+// The words of the commentators and a note to the rider at the same time, in small windows.
+async function heard(p){
+ const was=p.viewportSize()
+ for(const [width,height] of [[640,360],[800,450],[896,504],[1280,720]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(120)
+  assert.ok(await p.evaluate(()=>{
+   const note=document.getElementById('note'),spoken=document.getElementById('spoken'),kept=[note.innerHTML,spoken.innerHTML,spoken.hidden]
+   note.innerHTML='<kbd>W</kbd> Come round again';spoken.hidden=false;spoken.innerHTML='<b>Isolde Farrant</b><p>Just come straight back round, leg on.</p>'
+   const a=note.getBoundingClientRect(),b=spoken.getBoundingClientRect();[note.innerHTML,spoken.innerHTML,spoken.hidden]=kept
+   return a.height&&b.height&&(b.top>=a.bottom||b.bottom<=a.top||b.left>=a.right||b.right<=a.left)
+  }),`The note lies on the words at ${width} by ${height}`)
+ }
+ await p.setViewportSize(was);await p.waitForTimeout(120)
 }
 async function reach(p,name,again=2){
  // What is folded away counts as well.
@@ -372,7 +386,7 @@ try{
   for(let i=0;await at(p)!=='settings'&&i<12;i++)await tap(p,13)
   await tap(p,0);assert.equal(await heading(p),'Settings')
   assert.match(await p.locator('.crumb').innerText(),/^B/)
-  for(let i=0;await at(p)!=='controls'&&i<45;i++)await tap(p,13) // A held arrow goes on by itself, and on a busy machine a tap is held.
+  for(let i=0;await at(p)!=='controls'&&i<14;i++)await tap(p,13)
   assert.equal(await at(p),'controls')
   await tap(p,0);assert.match(await p.locator('#under').innerText(),/Reins on the triggers, Xbox Wireless Controller/)
   // The left rein goes to the button of the left leg, and that one takes the trigger.
@@ -476,7 +490,7 @@ try{
     assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
-    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
+    await heard(p);await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
     // Whoever gives up is taken home as well: the way at night, and out of it the morning with the next lesson.
     await act(p,'retire');await act(p,'retired');await p.waitForSelector('.after');const home=p.locator('.after [data-act=night-home]');assert.match(await home.innerText(),/^Take \w+ home$/i);assert.equal(await at(p),'start');await home.click()
     for(let i=0;i<40&&!await p.locator('.morning').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(250)}
@@ -490,6 +504,15 @@ try{
     if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.equal(await p.locator('[data-act=night-home]').count(),0,'Once')
     await act(p,'settings');await act(p,'tab0');assert.match(await helps(),/Club/,'What was lent for Paris is back')
+   }else if(n<4){
+    // What was learned is ridden at once in Rome. The lessons go on from there.
+    assert.equal(await at(p),'morning-show');assert.match(await p.locator('.after .why').innerText(),/Rome/)
+    if(n===1){
+     await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape')
+     assert.match(await p.locator('[data-act=aids]').innerText(),/Guided/,'Whoever has chosen his assists rides with them there as well')
+     await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+     assert.match(await p.locator('[data-act=lesson]').getAttribute('data-fact'),/^Lesson 3/);await act(p,'lesson')
+    }else await act(p,'lesson'+(n+1))
    }else if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   // After the first course the strength of the others is offered, once, with

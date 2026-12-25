@@ -23,6 +23,8 @@ import {begin} from '../app/ride/ride'
 import {low} from '../app/apply'
 import {app} from '../app/state'
 import {horseAt} from './pictures'
+import {isAcross,order} from './across'
+import {ridersAcross} from './finish'
 import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
 import {dayRidden} from './today-page'
@@ -35,6 +37,7 @@ import {arriving,expect} from '../show/arrival/play'
 import {air,dark} from '../show/shot'
 import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
 import {beforeLine} from '../career/last/page'
+import {longer} from '../ride/brave'
 import './stage.css'
 import './before.css'
 // The second row of choices is open.
@@ -52,6 +55,7 @@ function leads(c:Course):{name:string,time:number,faults?:number}|undefined{
   const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live,q=y&&t&&l?K.chase(y,t.cls,l,t.stage):undefined
   return q&&{name:K.nameOf(y!,q.id),time:q.time}
  }
+ if(isAcross(c)&&!app.rehearsal)return order(c,ridersAcross(c))[0]
  if(!c.circuit||app.rehearsal||twoRounds(c)&&!app.grandPrix)return
  const rows=rivals(),best=toBeat(rows),first=ranked(rows).find(q=>!q.you);return !best||!first?undefined:{name:first.name,...best}
 }
@@ -81,7 +85,7 @@ function choices():[Choice[],Choice[]]{
  // Whoever has to be beaten can be watched, and that stands beside the ride.
  const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
  const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
-  ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
+  ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?longer(c)>1?tr`Wide, ${longer(c)} s longer`:tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
  return [first,rest]
 }

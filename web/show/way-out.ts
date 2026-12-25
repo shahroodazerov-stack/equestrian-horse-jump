@@ -42,20 +42,21 @@ function look(c:Course,u:number,v:number,yaw:number,wide:number):Out{
 }
 
 // --- The camera on the ground ------------------------------------------------------
-// It stands inside the ring where he comes towards it and then goes by, never so
-// near that the picture loses his head, and nothing is in front of it.
+// It stands on the sand, also close to the boards, where he comes towards it and then goes by,
+// never so near that the picture loses his head, and nothing is in front of it. From high above
+// one sees only sand, so that is for courses on which nothing else is free.
 export type Tripod={at:At,near:number}
 export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
  const way=[32,38,44,50,56,60].map(i=>path[i]).filter(Boolean),mid=way[2],by=path.slice(24)
  const f=floorOf(c)
  let best:Tripod|undefined,cost=1e9
- for(const up of [1.55,2.7,4.2,6])for(const far of [11,13,9.5,15.5,18])for(let k=0;k<20;k++){
-  const a=k*PI/10,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(abs(x)>f.half-4||v<6-f.south||v>f.north-6)continue
+ for(const up of [1.55,2,2.7,4.2,6])for(const far of [11,13,9.5,15.5,18,21])for(let k=0;k<40;k++){
+  const a=k*PI/20,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(abs(x)>f.half-1.4||v<2-f.south||v>f.north-2)continue
   const near=min(...by.map(p=>hypot(p[0]-x,p[1]-v)));if(near<6.5||free(c,x,v)<.7)continue
   const at:At=[x,up,-v];if(way.some(p=>{const to:At=[p[0],1.3,-p[1]];return sight(c,at,to)<.1||open(c,at,to)<.5}))continue
   // From the front at first, and with what the place is known for behind him: the way he goes against the way to the lens.
   const seen=(i:number)=>{const p=way[i],q=way[i+1],d=hypot(x-p[0],v-p[1]);return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/3/d}
-  const price=.35*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)+1.4*beside(c,at,[mid[0],1.4,-mid[1]])
+  const price=.75*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)+1.4*beside(c,at,[mid[0],1.4,-mid[1]])
   if(price<cost){cost=price;best={at,near}}
  }
  return best

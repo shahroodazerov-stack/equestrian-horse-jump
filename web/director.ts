@@ -4,9 +4,10 @@
 // rules in words.
 import type {Course} from '../content/courses'
 import type {Ride} from './vault'
+import {open} from './show/ground'
 import type {Decisive} from './show/replay/decisive'
 import type {At,Effort,Stock} from './show/replay/stock'
-import {close,corner,head,low,on,over,riding,row,side,sight,wide,type Found,type Look,type Shot} from './show/replay/shots'
+import {bend,close,corner,head,low,on,over,riding,row,side,sight,wide,type Found,type Look,type Shot} from './show/replay/shots'
 import {stateSize} from '../content/ride-events'
 import {television,tv} from './view/tv'
 // `cam` is the camera of the game at that moment. A `shot` with an eye of its
@@ -80,7 +81,7 @@ function comes(c:Course,shot:Shot,film:Stock,from:number,to:number,turned=.25){
  return good>=all*.8
 }
 // How much of a stretch of the ride a shot really shows: the horse is in the frame, and
-// nothing stands before it.
+// nothing stands before it, neither a fence nor a tree in its tub.
 export function shows(c:Course,shot:Shot,film:Stock,from:number,to:number,step=12){
  const lens=!shot.eye&&shot.cam>=tv.fence?crew(shot,c,film):undefined
  if(!shot.eye&&!lens&&!beside[shot.cam])return 1
@@ -92,7 +93,7 @@ export function shows(c:Course,shot:Shot,film:Stock,from:number,to:number,step=1
   if(shot.cam===tv.fence&&!film.efforts.some(q=>t>=q.lift+.45*(q.down-q.lift)&&t<=q.down))continue
   const h=film.body(t),f=e.to.map((v,i)=>v-e.at[i]),p=h.map((v,i)=>v-e.at[i]),n=Math.hypot(...f)
   const deep=(f[0]*p[0]+f[1]*p[1]+f[2]*p[2])/n,off=Math.sqrt(Math.max(0,p.reduce((q,v)=>q+v*v,0)-deep*deep)),half=Math.tan(e.fov*Math.PI/360)*16/9
-  all++;if(deep>1.5&&off<deep*half*.86&&sight(c,e.at,[h[0],h[1]+.2,h[2]],own(film,t))>-.05)good++
+  all++;if(deep>1.5&&off<deep*half*.86&&sight(c,e.at,[h[0],h[1]+.2,h[2]],own(film,t))>-.05&&open(c,e.at,[h[0],h[1]+.2,h[2]])>-.05)good++
  }
  return all?good/all:0
 }
@@ -184,17 +185,22 @@ export function cuts(film:Stock,against=false):Cut[]{
 const size=(c:Course,e:Effort)=>c.g[e.gate].h+.45*c.g[e.gate].l
 // The decisive fence: from behind on the way to it, from the side when the horse leaves
 // the ground, at the rail when the hoof is there, and from the side again.
-export function analysis(film:Stock,d:Decisive):Cut[]{
+export function analysis(film:Stock,d:Decisive,brief=false):Cut[]{
  const c=film.course,{effort:e,hoof}=d.study,list:Cut[]=[],put=(from:number,shot:Shot)=>{if(!list.length||from>list.at(-1)!.from)list.push({from:Math.max(from,d.from),cam:shot.cam,shot})}
  const see=[...wayOf(film,e).see,...hoof?[hoof.at]:[]],lift=d.study.take?.at??film.body(e.lift),land=e.stop?film.body(e.lift+40):film.hoof(e.down,1)
- if(d.kind==='turn')put(d.from,wide(c,Array.from({length:9},(_,k)=>film.body(d.from+(e.lift-near-d.from)*k/8)),15).shot)
+ if(d.bend){
+  // The lens inside the turn, as long as he turns. A longer way to the fence is seen from behind.
+  const a=Math.max(d.from,d.bend.from-20),b=Math.min(d.bend.to+60,e.lift-near),way=Array.from({length:12},(_,k)=>film.body(a+(b-a)*k/11)),q=bend(c,way);put(d.from,q.room>-.2?q.shot:wide(c,way,15).shot)
+  if(e.lift-58-b>170)put(b,riding.follow)
+ }
  else put(d.from,riding.follow)
  const way={lift,land:e.stop?on(c.g[e.gate],2,0,0):land,see},across=side(c,e.gate,way)
  put(e.lift-58,across.shot)
  // Where a rail comes down is hidden from the camera at the take-off.
  const g=c.g[e.gate],hold=over(g,across.shot.eye!(lift,16/9,.2).at)[1]>0?1:-1
  const after=d.kind==='rail'?side(c,e.gate,{...way,see:[...see,on(g,(hoof?.plane?g.l:0)+.7,0,.1)],hold}):across
- if(hoof){
+ // Shown briefly after the finish, a turn is about the turn.
+ if(hoof&&!(brief&&d.bend)){
   const at=close(c,e.gate,hoof.at,hoof.plane)
   if(at.room>0){put(hoof.tick-14,at.shot);put(hoof.tick+15,after.shot)}
  }

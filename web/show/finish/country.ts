@@ -7,7 +7,7 @@ import {posts} from '../../career/arrival/shots'
 import {country} from '../arrival/country'
 import type {At} from '../replay/stock'
 import {step} from '../plan'
-import {mown,pullUp,type Ground} from './pull-up'
+import {mown,pullUp,waiting,type Ground} from './pull-up'
 import type {Long} from './rider'
 const {sin,cos,hypot,min,max,abs,atan2,PI}=Math
 export {pullUp}
@@ -28,12 +28,14 @@ const spot=(g:Ground,p:P,up:number):At=>[p[0],g.height(p[0],p[1])+up,-p[1]]
 // light comes from: of two places the better one is that from which it falls on his face.
 export function countryLens(c:Course,path:readonly P[],g:Ground,sun?:P):Long|undefined{
  const way=[0,.33,.66,1].map(k=>along(path,gone(face[0]+(face[1]-face[0])*k))),end=way[3]
+ // Whoever waits for him there is not in the way.
+ const two=waiting(path),past=(p:P,q:P)=>two.some(f=>{const x=q[0]-p[0],v=q[1]-p[1],k=max(0,min(1,((f[0]-p[0])*x+(f[1]-p[1])*v)/(x*x+v*v)));return k<.92&&hypot(f[0]-p[0]-x*k,f[1]-p[1]-v*k)<1.3})
  let best:Long|undefined,cost=1e9
  for(const up of [1.7,2.4,3.4])for(const far of [14,18,22,27,33])for(let k=0;k<48;k++){
   const a=k*PI/24,p:P=[end[0]+far*sin(a),end[1]+far*cos(a)];if(g.near(p[0],p[1])>mown)continue
   const near=min(...path.map(q=>hypot(q[0]-p[0],q[1]-p[1])));if(near<4.2)continue
   const at=spot(g,p,up),front=(i:number)=>{const q=way[i],r=way[i+1],d=hypot(p[0]-q[0],p[1]-q[1]);return ((r[0]-q[0])*(p[0]-q[0])+(r[1]-q[1])*(p[1]-q[1]))/hypot(r[0]-q[0],r[1]-q[1])/d}
-  if(front(2)<.6||way.some(q=>over(g,at,spot(g,q,1.2))<0||g.near((q[0]+p[0])/2,(q[1]+p[1])/2)>mown))continue
+  if(front(2)<.6||way.some(q=>past(p,q)||over(g,at,spot(g,q,1.2))<0||g.near((q[0]+p[0])/2,(q[1]+p[1])/2)>mown))continue
   const price=1.2*abs(front(0)-.98)+1.4*abs(front(2)-.86)+abs(far-20)*.03+.3*(up-1.7)-(sun?.5*(sun[0]*(p[0]-way[2][0])+sun[1]*(p[1]-way[2][1]))/hypot(p[0]-way[2][0],p[1]-way[2][1]):0)-.15*min(2,posts(c,at,spot(g,way[1],1.6)))
   if(price<cost){cost=price;best={at,near}}
  }

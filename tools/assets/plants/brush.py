@@ -1,6 +1,6 @@
 """The brush of the fences in open country: tips of fir and cypress and thin birch, packed upright and cut level.
 
-    python3 -I brush.py FLORA
+    python3 -I brush.py FLORA [shape]
 
 FLORA is public/flora, as beds.py leaves it. Four sprays are modelled needle by needle
 with the tools of ../blooms.py and rendered in the shade that they throw on themselves,
@@ -9,7 +9,7 @@ metre of brush that is built from them, near and far, takes the place of `brush`
 `brush-far` in flora.glb. Everything else in both files stays as it is.
 
 COLOR_0 is as in beds.py: openness to the sky, petal, dye, and how freely the wind moves
-it. Needs bpy and what beds.py needs. CELLS=folder keeps the four renderings. Own work.
+it. With `shape` only the metre is built again and the picture stays. Needs bpy and what beds.py needs. CELLS=folder keeps the four renderings. Own work.
 """
 import json, os, struct, sys, tempfile
 import numpy as np
@@ -85,6 +85,10 @@ def metre(near):
     for s in (-1, 1):
         n = 20 if near else 7
         for i in range(n): x = (i + r.uniform(.1, .9)) / n - .5; y = -.015 - .17 * ((i * .618) % 1); b.card((x, r.uniform(-.38, -.32), s * .075), (x + r.normal(0, .05), y, s * r.uniform(.135, .185)), r.uniform(-.35, .35), size=big * r.uniform(.60, .85), bow=.015)
+    # The loose tips over the firm green, up to a hand and a half high, as the rules of the sport allow. A horse goes through them.
+    for i in range(36 if near else 10):
+        x = ((i + r.uniform(.1, .9)) / (36 if near else 10) - .5); x = ((x + .5) * 5 % 1) - .5; z = r.uniform(-.11, .11); tip = r.uniform(.105, .185) if i % 6 else r.uniform(.05, .10); long = r.uniform(.30, .40); lean = A(r.normal(0, .035), 0, .22 * z + r.normal(0, .012))
+        b.card(A(x, tip - long, z) - lean, A(x, tip, z) + lean, r.uniform(-.9, .9), k=int(r.choice(4, p=[.22, .22, .24, .32])), size=big * r.uniform(.62, .9), floor=-.44)
     # And the few that spring up again behind the shears.
     for i in range(6 if near else 2): x = (i + r.uniform(.1, .9)) / (6 if near else 2) - .5; b.card((x, -.22, r.uniform(-.09, .09)), (x + r.normal(0, .05), r.uniform(.03, .10), r.uniform(-.11, .11)), r.uniform(-.8, .8), k=int(r.choice([0, 1, 3])), size=r.uniform(.45, .65))
     return b.done()
@@ -102,4 +106,6 @@ def read(path):
 
 
 if __name__ == '__main__':
-    flora = sys.argv[1]; res = read(flora + '/flora.glb'); sheet(flora + '/meadow.webp'); res['brush'], res['brush-far'] = metre(True), metre(False); write(flora + '/flora.glb', res)
+    flora = sys.argv[1]; res = read(flora + '/flora.glb')
+    if 'shape' not in sys.argv: sheet(flora + '/meadow.webp')
+    res['brush'], res['brush-far'] = metre(True), metre(False); write(flora + '/flora.glb', res)

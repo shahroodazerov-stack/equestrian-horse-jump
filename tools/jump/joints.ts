@@ -30,7 +30,7 @@ export async function skeleton(run:Run,horse=0){
  return {actor,read,stand(){const s=new Float32Array(stateSize);s.set(run.s);run.seek(0);s.set(run.s);actor.pose(s,.5);return read(0,s)},
   at(tick:number,t=0){
    run.seek(tick);const s=run.s
-   follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps},s)
+   follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps},s,undefined,undefined,run.lookAt().rider.head)
    actor.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());return read(t,s)
   }}
 }

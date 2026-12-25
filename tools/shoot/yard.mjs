@@ -11,7 +11,7 @@ try{
  const p=await browser.newPage({viewport:{width:W,height:H}})
  p.setDefaultTimeout(900000)
  p.on('pageerror',e=>console.log('PAGE',e.message))
- p.on('console',m=>{if(m.type()!=='debug'&&!/vite/.test(m.text()))console.log(m.type(),m.text().slice(0,1500))})
+ p.on('console',m=>{if(m.type()!=='debug'&&!/vite/.test(m.text()))console.log(m.type(),m.text().slice(0,6000))})
  await p.route('**/yard.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><canvas></canvas>'}))
  // Edits made while this runs must not reload the page.
  await p.routeWebSocket(/./,()=>{})

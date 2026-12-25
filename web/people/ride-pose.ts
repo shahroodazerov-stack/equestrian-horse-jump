@@ -233,6 +233,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(j_){
    sit.pelvis+=j_.pelvis;sit.chest+=j_.chest;sit.ahead+=j_.ahead;sit.lift+=j_.rise;sit.head+=j_.nod;sit.slack=Math.max(sit.slack,j_.slack)
   }
+  // Who lies along the neck already is not folded any farther by a horse that throws him: belly and thigh are in the way.
+  // Whoever falls on his neck at the landing does lie flatter.
+  if(air&&aid&&!fall){const over=sit.pelvis+sit.chest-2.05;if(over>0)sit.chest-=(over-.15*(1-Math.exp(-over/.15)))*ramp(arc,0,.3)*(1-ramp(arc,.7,1))}
   if(act){sit.pelvis+=act.pelvis;sit.chest+=act.chest;sit.lift+=act.lift;sit.head+=.25*act.nod;sit.slack=Math.max(sit.slack,.6*act.long)}
   if(pat){sit.pelvis+=.17*pat.lean;sit.chest+=.36*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
   // A knee keeps a bend to spring with: he never stands higher than that over the saddle.
@@ -422,7 +425,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    grip.x+=.052*mouth+handOn+slide+.0011*catchUp
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+handUp+pad+.38*clearance
-   return own_?grip.copy(own_[i].at):grip
+   if(own_)grip.copy(own_[i].at)
+   // Over the top he opens the hand on the side to which he will turn, and the horse goes after it: jump/aims.ts.
+   const opens=Math.max(0,side*(way?.opens??0));if(opens){grip.z+=.10*opens*side;grip.x-=.03*opens}
+   return grip
   })
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
@@ -445,6 +451,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     if(own.neck)grip.lerp(apply(V(strokes[0]+own.on[0],strokes[1]+own.on[1],side*(strokes[2]+own.on[2])),neckM),own.neck)
     // On a bow round the shoulder, never straight past it.
     if(own.air){const bow=sin(pi*own.air);grip.lerp(shoulder.clone().add(V(own.to[0],own.to[1],side*own.to[2])),own.air).add(V(.13*bow,0,side*.07*bow))}
+    if(own.apart)grip.z=mix(grip.z,side*own.apart,own.air)
     if(meet)grip.lerp(meet.at,own.held)
    }
    // A fist never comes so close to its own shoulder that the elbow does not know where to go.
@@ -465,6 +472,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // An arm that goes all the way up or out never passes the place its elbow points to: down, back and away from him.
    if(own?.air)guide.lerp(shoulder.clone().add(own.far!==undefined?V(-.15,-.35,side*.25):V(-.20,-.30,side*.10).lerp(V(.25,.05,side*.20),above)),own.air)
    const el=bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral)
+   // On a way that goes from the lap to over the head the elbow points to one place all the time, or it snaps through.
+   if(own?.elbow){guide.copy(shoulder).add(V(own.elbow[0],own.elbow[1],side*own.elbow[2]));el.copy(bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral))}
    hand.position.copy(grip)
    const forearm=grip.clone().sub(el),flat=Math.max(.03,Math.hypot(forearm.x,forearm.z))
    // Forearm, fist and rein are one line: most of it in the forearm, some in the wrist.
@@ -479,6 +488,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // In the air the wrist is straight: thumb to the head above the shoulder, to the front below it, up in a handshake.
     const free=own.held||own.air;if(meet?.turn)hand.quaternion.slerp(meet.turn,own.held);else if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):V(Math.cos(pi*above),0,-side*(sin(pi*above)+.6*above));y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
    }
+   // Round the ear of a cup the thumb goes where the ear goes.
+   if(own?.thumb&&own.air){const x=forearm.clone().normalize(),y=V(own.thumb[0],own.thumb[1],side*own.thumb[2]);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y)))}
    person.wristOf(hand,j,joinHand)
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
    // In his own picture: as ride-fists.ts has it, as far as the hand is at the rein. The upper arm is not seen there.

@@ -45,3 +45,6 @@ for(let seed=1;seed<=10;seed++){
  l.diary.push([n+8,'seen','calm',1,0]);assert.ok(lately(l,'Paperboat',n+8));assert.ok(!lately(l,'Paperboat',n+10))
 }
 console.log('three cuts, one line, one number')
+// The locks of the long coat are written behind one line of the coat's own shader. If that line is
+// not found any more, the shader breaks, and a horse that is clipped or stands in the snow is not there.
+{const {anchor}=await import('../../web/yard/barn/shear'),{readFileSync}=await import('node:fs');assert.match(readFileSync('web/hide.ts','utf8'),anchor)}

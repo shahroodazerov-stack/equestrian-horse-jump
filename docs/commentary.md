@@ -94,6 +94,8 @@ A ride across the country has a table of its own, `en.woods`, from `lines/en/woo
 
 When the deciding fence is shown again after the finish, one of them has a sentence for it, from `lines/en/again.ts`. The conditions there are what the fence is shown for (`look`) and the reason that the picture gives (`why`). They speak in the present tense and point at what can be seen, and nothing else is said while it runs.
 
+The championships of the main menu and the single rounds beside them are ridden in Athens (`web/show/from-program.ts`). Until 25 December nobody spoke there. In a championship no round is won by itself, so the lines are those of `rounds.ts`, and `program.ts` has what only several rounds have: the faults somebody brings, the place before this round, how much room the leader has, and what the new faults add up to. `npx tsx tools/show/program.ts jump near 4` prints a whole one, and `tests/show/program.test.ts` holds every such sentence against the standings. The old course in Attica has no names for its fences, so `jumpName` calls them the log, the timber rails, the brush fence, the bank, the ditch and the water.
+
 ## Two riders on one computer
 
 When two play one after the other (`app.duel`) nobody has won before both have ridden. The lines are in `lines/en/duo.ts` and
@@ -126,7 +128,7 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 | `web/show/commentary.ts` | the engine, the types of a line and of a language |
 | `web/show/facts.ts` | every fact, and `logOf`, which keeps of a round what later rounds are compared with |
 | `web/show/situation.ts` | what has to be known from outside |
-| `web/show/from-career.ts`, `from-single.ts`, `from-trail.ts` | the situation of your own round in a career, in a single class and across the country |
+| `web/show/from-career.ts`, `from-single.ts`, `from-trail.ts`, `from-program.ts` | the situation of your own round in a career, in a single class, across the country and in a championship |
 | `web/show/lines/en.ts`, `lines/en/` | English: words and numbers, and the lines by subject |
 | `web/show/pronouns.ts` | she, he or they for the first names of the world list |
 | `web/show/captions.ts`, `captions.css`, `reading.ts` | the caption and its timing |
@@ -141,3 +143,9 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 - `npx tsx tests/show/rolls.test.ts` rides nine rounds of the newest riding and checks that no pole is missed or called too early.
 - `npx tsx tools/show/read.ts keyboard 0 6` prints whole rounds of the newest riding with what happened in them. Read a few after every change of the riding, as a listener would. That is how the calls for a pole that fell too late were found.
 - `npx tsx tests/show/print-class.ts 1 11 out.txt 10` prints ten rounds as a script, with the site, the seed, the file and the number of rounds. `IDS=1` adds the ids.
+
+## The end of a clear round, and a horse beside its line
+
+`home` belongs to the last three fences of a clear jump-off (the last two elsewhere). When nobody has spoken for 3.2 seconds, one short sentence comes between two fences, each fence once. Many of them are two or three words long, because fences in a line leave no more room. `lag` is the last gap to the leader, as long as the faults have not changed. `tests/show/home.test.ts` measures the longest silence.
+
+`lost` comes when the horse rides beside its line (`web/show/beside.ts`): one kind sentence, and until he is back nothing about how well it goes. Rails, stops and everything that happens is still called.

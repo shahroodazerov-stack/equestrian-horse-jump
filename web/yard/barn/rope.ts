@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {V} from '../../mesh'
 
-const {PI,sin,cos,sqrt,max,min}=Math
+const {PI,sin,cos,sqrt,max,min,exp}=Math
 const rope={thick:.0078,lay:.043,rows:560,ring:12,tail:.62}
 export type Rope=ReturnType<typeof lay>
 export function lay(world:T.Object3D,colour=new T.Color(.40,.34,.25),second=new T.Color(.045,.075,.10)){
@@ -26,8 +26,8 @@ export function lay(world:T.Object3D,colour=new T.Color(.40,.34,.25),second=new 
   const down=out.clone().sub(into).normalize()
   // What is left over lies in the other hand, in a bight that hangs between the two.
   if(spare){
-   const [a,b]=spare,far=out.distanceTo(a);for(const u of [.12,.30,.52,.74,.90])knots.push(out.clone().lerp(a,u).add(V(0,-.62*far*(u*(1-u))**.8-.012,0)).addScaledVector(down,.05*max(0,1-u*4)).addScaledVector(swing,u*(1-u)*.8))
-   knots.push(a.clone(),b.clone());for(const s of [.05,.13,.22,.30])knots.push(b.clone().add(V(.012*sin(s*20),-s,.0)).addScaledVector(swing,s*s*2.2))
+   const [a,b]=spare,far=out.distanceTo(a);for(const u of [.12,.30,.52,.74,.90])knots.push(out.clone().lerp(a,u).add(V(0,-.62*far*(u*(1-u))**.8-.012,0)).addScaledVector(down,.085*max(0,1-u*3.2)).addScaledVector(swing,u*(1-u)*.8))
+   const away=b.clone().sub(a).normalize();knots.push(a.clone(),b.clone());for(const s of [.05,.13,.22,.30])knots.push(b.clone().addScaledVector(away,.032*(1-exp(-s*22))).add(V(.012*sin(s*20),-s,.0)).addScaledVector(swing,s*s*2.2))
   }else for(const [s,w] of [[.07,.75],[.17,.32],[.32,.10],[.47,.03],[rope.tail,.0]])knots.push(out.clone().add(V(0,-s,0)).addScaledVector(down,.10*(1-w)).addScaledVector(swing,s*s*2.2))
   const curve=new T.CatmullRomCurve3(knots,false,'centripetal');curve.arcLengthDivisions=300
   const length=curve.getLength();for(let i=0;i<=rows;i++)curve.getPointAt(i/rows,line[i])

@@ -7,6 +7,7 @@ import type {Sight} from './sights'
 let land:Object3D|undefined,of:unknown
 app.audio.sight=()=>{
  if(of!==app.course||land&&!land.parent){of=app.course;land=undefined}
- land??=app.view?.scene.children.find(o=>o.name==='Countryside'&&!(o as {isMesh?:boolean}).isMesh)
+ // The still picture of the page tests has no list, and that is how the arrival, the album and the farewell know it.
+ land??=app.view?.scene.children?.find(o=>o.name==='Countryside'&&!(o as {isMesh?:boolean}).isMesh)
  return land?.userData.moment as Sight|undefined
 }
