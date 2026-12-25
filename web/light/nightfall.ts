@@ -19,7 +19,7 @@ houseLights()
 // A bank of lamps is four metres wide and hangs sixty metres away: a shadow is clear at
 // the hoof and has a soft edge of a hand under the rider. Haze and the lamps of the
 // roofs leave a little light in it.
-export const bankShade={takes:.74,wide:.040}
+export const bankShade={takes:.74,wide:.032}
 // How far round a point five metres before the horse the lamps throw shadows. Fences
 // have them too, and at the edge they fade (web/sun-shadow.ts).
 export const bankBox={half:20,size:2048,near:3,far:160}
@@ -65,8 +65,11 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(.55),2+rig.haze)
  }
  if(row==='lamps'){
-  // Four masts, four shadows round everything that stands in the ring. The seats
-  // get what spills over, and that is what lights a horse from below and beside.
+  // Four masts. The one behind the television cameras gives two thirds of the light, as at a
+  // show that is broadcast: its shadow is what puts a horse on the ground. Two more throw
+  // a weaker one, the last only fills. With four equal ones no shadow was left to see.
+  // Not a fourth shadow map: the rider's coat reads eleven pictures of its own and a
+  // graphics card may stop at sixteen.
   const photo=photographed(c)
   if(!photo||!sky)return
   shareDiffuse()
@@ -79,12 +82,11 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   // The key follows the horse already, see web/venue/light.ts.
   for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
    const l=all[i],tone=side<0?[1.02,1,.95]:[.97,1,1.03]
-   // The nearest mast is the strongest, so no two arms of the star are alike.
-   lamp(l,tone as [number,number,number],[2.7,1.85,2.05,1.45][i])
+   lamp(l,tone as [number,number,number],[5.7,1.2,1.1,.4][i])
    if(!i)continue
    if(!l.target.parent)sc.add(l.target)
    l.position.copy(lampAxis(side,end))
-   if(rich)moving.push(bank(sc,l,lampAxis(side,end)))
+   if(rich&&i<3)moving.push(bank(sc,l,lampAxis(side,end)))
   }
   sc.userData.lampShadows=moving;sc.userData.realBanks=rich
   // One sees a beam only when there is water in the air.

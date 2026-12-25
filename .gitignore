@@ -17,3 +17,4 @@ desktop/out/
 # Built by npm run build. Not kept in Git.
 /dist/
 /evidence/
+.passed/

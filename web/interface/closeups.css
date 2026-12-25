@@ -1,0 +1,5 @@
+/* A close picture from edge to edge, cut around its subject where the window is narrow. */
+.closeups{position:absolute;inset:0;z-index:-2;overflow:hidden;background:var(--page)}
+.closeups :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:calc(100%*var(--hx,.6)) 50%}
+.closeups video{visibility:hidden}
+.closeups video.on{visibility:visible}

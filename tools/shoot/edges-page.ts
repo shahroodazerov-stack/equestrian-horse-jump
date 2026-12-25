@@ -58,9 +58,12 @@ export async function open(canvas:HTMLCanvasElement){
  // second pass, because a picture of another size makes the game forget the frames it gathered.
  const crawl=async(o:any,n:number)=>{
   if(seen.finish&&!own.has('finish'))patch([['finish','c+=g*(','c+=0.*g*('],...(o.patch??[])])
-  await w.reel(o);const {out}=await w.more(n,'image/png'),true_:string[]=[]
+  // The lens has weight, so it stands elsewhere after another number of pictures. The truth looks
+  // through the very lens of the game.
+  const v=w.view,out:string[]=[],true_:string[]=[],eyes:T.PerspectiveCamera[]=[]
+  await w.reel(o);for(let k=0;k<n;k++){out.push((await w.more(1,'image/png')).out[0]);const e=v.camera.clone() as T.PerspectiveCamera;e.position.setFromMatrixPosition(v.camera.matrixWorld);eyes.push(e)}
   looks={};wanted=['settle'];w.same(1e-5);wanted=[]
-  if(o.truth!==false){await w.reel({...o,lead:1});for(let k=0;k<n;k++){await w.more(1);true_.push(truth(4))}}
+  if(o.truth!==false){await w.reel({...o,lead:1});for(const e of eyes){await w.more(1);v.lend(e);true_.push(truth(o.fine??4));v.lend()}}
   patch([]);return {out,truth:true_,pair:looks['settle-pair']}
  }
  Object.assign(w,{moment,next,truth,patch,crawl,passes:seen,look})

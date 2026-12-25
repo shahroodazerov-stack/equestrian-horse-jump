@@ -182,7 +182,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const aid=dress||fall||salute||stands?undefined:look.rider?.aids
   // The same gait as the horse shows, or he posts to the trot of a horse that has struck off.
   const pace=way as Going|undefined,gait=revision<25?gaits(speed):gaitsOf(s,revision,pace?.asked,pace?.stop,pace?.ran)
-  const crouch=xc&&revision>=25?gait.gallop:0,sit=seatOf({mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
+  // From version 27 on he stands up and sits down when the player does it.
+  const light=xc&&revision>=27&&aid?clip(aid.perch):1,crouch=xc&&revision>=25?gait.gallop*light:0,sit=seatOf({mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,light,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined})
   // ---- Seat ---------------------------------------------------------------------
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.

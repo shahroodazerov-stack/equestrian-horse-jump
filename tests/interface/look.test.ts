@@ -35,13 +35,16 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/interface/before.css','linear-gradient(','Before a ride the letters stand on the living arena, on its upper and lower edge: the shade of the stage comes from the side'],
  ['web/interface/front.css','text-transform:uppercase','The choices of the main menu'],
  ['web/interface/place.css','text-transform:uppercase','The names of the places and the classes are what one chooses here'],
+ ['web/interface/season.css','text-transform:uppercase','The pages of the career, its places and its classes are what one chooses there'],
  ['web/interface/setup.css','text-transform:uppercase','The groups of the settings are chosen like the lines of a menu'],
+ ['web/interface/aids-page.css','text-transform:uppercase','The switches and the sets of the assists are chosen here'],
+ ['web/interface/strap.css','text-transform:uppercase','The word for reins and seat stands where the family name stood, in the same capitals'],
  ['web/interface/look.css','text-transform:uppercase','The mark, which the loading page and the main menu share'],
  ['web/show/replay/replay.css','skewX(','The two bars that close over the picture before a replay and a prize-giving'],
  ['web/style.css','url(/film/','The first picture of the film: the game opens on it']
 ]
 // What a sheet still has wrong, while somebody is at work on it. It may only fall.
-const open:Record<string,number>={'web/career.css':1}
+const open:Record<string,number>={}
 // Colours: black, white and grey, the red of the right flag, and what the sport
 // has: the line that was ridden, slow and fast, and green for a lead.
 const table=new Set(['111315','0b0c0d','ffffff','000000','b9bdc2','54595f','c8102e','1f7a45','2f7fb8','1f6396','d96a14','b04f05'])

@@ -17,7 +17,7 @@ import {trunks} from './nature/trunks'
 import {deadwood,relicsOf,type Dead} from './nature/deadwood'
 import type {Plant,Species} from './groves'
 import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
-import {peaks} from './wild-peaks'
+import {loadPeaks,peaks} from './wild-peaks'
 import {sight} from './cells'
 import {loadHorizon} from './land'
 import {loadWalls} from './estate'
@@ -46,7 +46,7 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadAnimals(),id==='bluegrass'?loadMares():undefined]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadAnimals(),id==='bluegrass'?loadMares():undefined,b.falls?.peaks?loadPeaks():undefined]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }
@@ -121,6 +121,8 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  // The last of the old pine wood of the Highlands, birch along the burns and in the hollows.
  heather:({x,v,edge,slope,crest,d,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine3',d<170?.58:.42,17],['pine4',.34,13],['pine1',d<170?0:.18,16.5],['birch2',.06,9]):deal(q(),['birch1',.36,11.5],['birch2',.32,9],['birch1+',.18,10.5],['pine4',.14,12.5])
 }
+// How a shrub grows against the common measure: hazel over a rider's knee and more, bramble never.
+const grows:Record<string,number>={hazel0:1.42,briar0:.80,'briar0+':.80}
 // How much room a tree keeps for itself, in metres from its trunk. Without it the crowns of a wood run into one hedge.
 const room:Record<string,(n:string)=>number>={autumn:n=>n.startsWith('oak')?2.9:n.startsWith('maple')?2.5:n.startsWith('beech')?2.2:n.startsWith('pine')?1.6:1.2,shore:n=>n==='pine2'?1.5:1.7,blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:n==='spruce5'?2.2:n.startsWith('spruce')?1.8:2.1,alps:n=>n==='spruce0'||n==='spruce2'?2.4:n==='spruce3'?1.5:n.startsWith('birch')?1.25:1.9,heather:n=>n.startsWith('pine')?2.3:1.4,bluegrass:n=>n==='oak2+'||n==='maple2+'?2.9:3.9,jungle:n=>n.startsWith('giant4')?2.3:n.startsWith('giant')?4.4:1.5,lavender:n=>n.startsWith('stone')?3.9:n.startsWith('olive')?2.9:n.startsWith('cypress')?1.35:2.6}
 // Trees along the water.
@@ -201,8 +203,13 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
   const hem=H.hem*Math.max(smooth(.12,.40,p)*smooth(line-9*thick-1,line+1,d)*(1-smooth(line+4,line+13,d)),.85*smooth(.03,.16,p)*(1-smooth(.36,.66,p)),.55*p*opened(H,px,pv,seed))*(.10+1.35*thick)
   if(pick<hem&&d>7.4){
    if(q()<.20&&d>d0.clear*.8){put(px,pv,Math.min(p,.5),Math.max(d,30),.13+.20*q(),.95+.3*q(),.5);continue}
-   for(let k=1+Math.floor(2.8*q()),i=0;i<k;i++){const u=px+(i?2.6*(q()+q()-1):0),w=pv+(i?2.6*(q()+q()-1):0);if(r.near(u,w)<6.8||!free(u,w,1.5)||wet(u,w,1.2))continue;add('scrub',u,w,(.55+(i?.9:2.1)*q()*Math.sqrt(q()))*(.8+.5*thick)*(.6+.4*lee(w)),.06,H.brush[Math.floor(q()*H.brush.length)],false,1.15+.5*q())}
+   for(let k=1+Math.floor(2.8*q()),i=0;i<k;i++){const u=px+(i?2.6*(q()+q()-1):0),w=pv+(i?2.6*(q()+q()-1):0);if(r.near(u,w)<6.8||!free(u,w,1.5)||wet(u,w,1.2))continue;const n=H.brush[Math.floor(q()*H.brush.length)];add('scrub',u,w,(.55+(i?.9:2.1)*q()*Math.sqrt(q()))*(.8+.5*thick)*(.6+.4*lee(w))*(.62+.5*smooth(line-9,line+1,d))*(grows[n]??1),.06,n,false,1.15+.5*q())}
    continue
+  }
+  // In the open a shrub does not stand alone like a ball on a lawn: birds sow a thicket of one kind, high in the middle and low at its rim, and then there is grass for a long way.
+  if(H.thicket){
+   const n=noise(px*.043+9+seed,pv*.043)*.64+noise(px*.15,pv*.15)*.36,full=smooth(.63,.75,n);if(d>74||pick>.80*full*H.thicket||d<8+5*full)continue
+   const k=H.brush[Math.floor(noise(px*.019+3,pv*.019+seed)*7.3)%H.brush.length];add('scrub',px,pv,(.5+.95*full+.7*q()*q())*(grows[k]??1),.06,k,false,1.2+.5*q());continue
   }
   const patch=clip((noise(px*.06+9,pv*.06)*.6+noise(px*.2,pv*.2)*.4-.25)/.5);if(d>(c.land==='shore'?120:62)||pick>d0.shrubs*(.35+1.5*patch)*(1-.5*smooth(22,60,d)))continue
   add('scrub',px,pv,(c.land==='jungle'?1.7:.9)+(c.land==='jungle'?2.6:1.3)*q()*q(),.05)
@@ -421,7 +428,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'?paddocks(r,homes.keep):[],plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);trunks(r,plan)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
  lavender(root,r,fields,clock,low)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map
