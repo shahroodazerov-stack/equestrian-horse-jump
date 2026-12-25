@@ -77,8 +77,8 @@ POSES = dict(
 # The right hand of Hanneke counts strides with its first finger. The other three are part of the hand.
 COUNTS = {'hanneke'}
 # Doors for people in files of their own (givers.py): who is old, how deep the lines of the others are, what a brow is
-# made of, how many triangles a garment may have, which garments stand against the sky, and what somebody carries.
-OLD, LINES, BROWS, WANT, OUTER, EXTRAS = {'hanneke'}, {}, {}, {}, {'wax jacket', 'camel coat', 'padded vest', 'hoodie'}, {}
+# made of, how many triangles a garment may have, which garments stand against the sky, what somebody carries, and which skin is never seen.
+OLD, LINES, BROWS, WANT, OUTER, EXTRAS, HIDE = {'hanneke'}, {}, {}, {}, {'wax jacket', 'camel coat', 'padded vest', 'hoodie'}, {}, {}
 
 
 class Star(Person):
@@ -545,6 +545,7 @@ def build(who, shop, work):
         if q['alpha']: continue
         v, f = q['v'], q['f']; vis = N.seen(everything if name == 'eyes' else tracer(*join([o for o in solid if o is not q and o['name'] not in N.HAIR])), v, f, 48); keep = vis > (.0 if name in N.HAIR else .008)
         if name == 'skin': hd = v[f, 1].min(1) > head_y; side_ = (abs(v[f[hd]].mean(1)[:, 2]) > .050) & (v[f[hd]].mean(1)[:, 1] > eye[1] - .10); keep[hd] = (vis[hd] > .008) & (N.seen(everything, v, f[hd], 48) > .008) | side_; lips = np.abs(moves[0]).sum(1) > .001; nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep = unholed(f, hd, keep); keep &= sleeveless(p, v[f].mean(1)) if who == 'tomek' else True; keep |= (lipd[f] < .012).all(1) | (nr[f].any(1) & lips[f].all(1))
+        if name == 'skin' and who in HIDE: keep &= ~HIDE[who](p, v[f].mean(1))
         if name == 'skin' and who == 'tomek':                 # the neck goes on well inside the collar, so that its cut edge is never seen
             c_ = v[f].mean(1); nk = (abs(c_[:, 1] - head_y) < .075) | (abs(c_[:, 2]) > .058) & (abs(c_[:, 1] - eye[1] + .03) < .08)      # and the ears are whole
             for _ in range(4): nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= nr[f].any(1) & nk

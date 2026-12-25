@@ -25,6 +25,8 @@ const ride:Moment[]=[];actor.root.userData.eyes=true
 while(!run.finished&&(run.s[0]<2700||!events.some(e=>e.type===5&&e.tick<run.s[0]-240))){
  run.step(rider.ride(run.s),e=>events.push(e))
  const s=run.s,down=run.sinceTouchdown(),turn=run.leanAt(s),look=run.lookAt(s)
+ // The hands he sees are made for his own eyes, as the game asks for it with this lens (web/scene.ts).
+ actor.root.userData.eyes=1
  actor.pose(s,s[0]/120,0,down,false,run.prepared,turn,look,version,run.shoesAt(s))
  ride.push({s:s.slice(),down,turn,look,face:actor.face.position.clone(),hands:actor.limbs.map(l=>l.hand.position.clone()),poll:new T.Vector3(1.08,1.969,0).applyMatrix4(actor.head.matrix)})
 }
