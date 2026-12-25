@@ -62,16 +62,20 @@ def pillow(o,low,high,rw,mat='leather',step=.0095,rows=12,shade=.5,soft=.010,onl
 # ---- the pads, from the skin upwards ----------------------------------------------
 def full(o):
     o=np.asarray(o,float);r=o[::-1]*[1,-1];return np.vstack([o,r[1:-1] if o[0,1]==0 else r])
-WITH=np.array([[.495,.0],[.500,.10],[.475,.22],[.452,.34],[.430,.45],[.385,.600],[.300,.632],[.10,.640],[-.10,.638],[-.255,.622],[-.318,.565],[-.338,.40],[-.346,.22],[-.340,.08],[-.336,0]])
+# In front it ends a hand ahead of the head of the saddle and sweeps forward to look out beside the flap.
+WITH=np.array([[.412,.0],[.416,.030],[.428,.065],[.447,.110],[.465,.160],[.477,.215],[.479,.275],[.468,.345],[.434,.455],[.385,.600],[.300,.632],[.10,.640],[-.10,.638],[-.255,.622],[-.318,.565],[-.338,.40],[-.346,.22],[-.340,.08],[-.336,0]])
+def gullet(x,a):
+    """Grooms pull cloth and wool up into the hollow under the head, so that nothing presses on the withers: there both stand up in an arch."""
+    return .0165*ez(.13,.27,x)*np.exp(-(abs(a)/.034)**2.4)
 def cloth():
-    lift=lambda x,a,d:.0045+.004*ease(0,.02,d)+.006*np.exp(-((a)/.05)**2)
+    lift=lambda x,a,d:.0045+.004*ease(0,.02,d)+.006*np.exp(-((a)/.05)**2)+gullet(x,a)
     sheet(full(WITH),lift,.004,'cloth',.0125,stitch=0,bead=.0028,beadmat='rope',round_=5)
 def fleece():
-    o=np.array([[.396,0],[.396,.050],[.386,.085],[.352,.120],[.318,.170],[.24,.225],[.08,.240],[-.04,.250],[-.14,.240],[-.222,.202],[-.268,.140],[-.284,.070],[-.286,0]]);h=np.vstack([o,(o*[1,-1])[-2:0:-1]])
+    o=np.array([[.346,0],[.347,.040],[.346,.075],[.334,.115],[.312,.170],[.24,.225],[.08,.240],[-.04,.250],[-.14,.240],[-.222,.202],[-.268,.140],[-.284,.070],[-.286,0]]);h=np.vstack([o,(o*[1,-1])[-2:0:-1]])
     # A roll as thick as a thumb looks out behind and in front. Under the leather the wool is pressed flat.
-    shows=lambda x,a:np.maximum(ez(-.02,-.10,x)*1.,ez(.290,.330,x)*ez(.100,.070,abs(a)))
+    shows=lambda x,a:np.maximum(ez(-.02,-.10,x)*1.,ez(.282,.318,x)*ez(.105,.075,abs(a)))
     def lift(x,a,d):
-        out=shows(x,a);return .0100+.0055*np.exp(-(a/.05)**2)+.0170*np.sqrt(np.clip(1-((d-.019)/.020)**2,0,1))*out+.002*(1-out)*ez(0,.02,d)
+        out=shows(x,a);return .0100+.0055*np.exp(-(a/.05)**2)+gullet(x,a)+(.0170-.0050*ez(.1,.2,x))*np.sqrt(np.clip(1-((d-.019)/.020)**2,0,1))*out+.002*(1-out)*ez(0,.02,d)
     r=leaf(flow(h),lift,.0040,'fleece',.0120,stitch=0.,soft=.006,bevel=.004)
     # The pile: the skin that shows, again and again, a little higher each time. The shader
     # leaves only the locks standing. Whoever stands far off never sees these (web/tack.ts).
