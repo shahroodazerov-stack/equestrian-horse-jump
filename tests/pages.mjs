@@ -325,6 +325,9 @@ try{
   await p.locator('.mounts button').nth(0).click();await call('Paperboat');await p.keyboard.press('Escape');await p.waitForSelector('.fitting',{state:'detached'});await dress();assert.equal((await row())[0],'Paperboat','Escape keeps the name')
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, a foal with a name, a ride at home, and the years of a horse')
   await p.context().close()
+  // A championship given up before the first round, by somebody who has not ridden today.
+  const given=await open();await visit(given,['else','comp','disc0','program0','before-more','draw','withdraw','withdrawn'])
+  assert.equal(await heading(given),'Out');assert.match(await given.locator('.five .mine').innerText(),/WD/);assert.deepEqual(errors,[]);await given.context().close()
  }
  if(!only||only==='pad'){
   // The same with a controller, through the first round.
