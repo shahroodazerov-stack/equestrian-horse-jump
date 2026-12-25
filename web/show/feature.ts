@@ -82,9 +82,10 @@ let known:Situation|undefined
 function home(ride:Ride,s:Situation){
  const r=ride.result;if(r.status!==1)return
  const mine={faults:r.score,time:r.time},lead=s.went.length>2&&s.went.every(q=>better(mine,q)<0)
- app.audio.farewell({clean:!r.score,faults:r.score,lead,home:stand.home})
+ // Where the pictures go on behind the line (web/show/away.ts) they are told there.
+ setTimeout(()=>{if(app.screen!=='away')app.audio.farewell({clean:!r.score,faults:r.score,lead,home:stand.home})})
  const won=words.find(w=>w.group==='board'&&w.at>=ended&&/ wins it/.test(w.text))
- if(lead&&s.start.pos===s.start.of)winMusic(won?(won.at-ended)/120:5,()=>app.lastResult===ride&&app.screen==='results')
+ if(lead&&s.start.pos===s.start.of)winMusic(won?(won.at-ended)/120:5,()=>app.lastResult===ride&&['away','results'].includes(app.screen))
 }
 // What Hanneke remembers of this horse, in a career.
 function past():Past|undefined{

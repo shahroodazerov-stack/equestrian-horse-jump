@@ -11,6 +11,9 @@ const rows=(list:Record<string,string|readonly string[]>,now?:true):Row[]=>Objec
 export const words:readonly Row[]=[
  // --- In the saddle ---------------------------------------------------------------
  ...rows({
+  '{jump} Both legs, and he walks on.':['Both legs, and he walks on.','Close your legs, and off he goes.'],
+  'Press {jump} once, and he walks on.':'Just close both legs once, then he walks on.',
+  '* is waiting for you. {jump} Both legs.':['Take your time. He’s waiting for you.','He’s waiting for your legs. Both of them, and off you go.'],
   '{up} Walk on.':['And walk on.','Off you go, walk on.'],
   'Drag with the mouse to look around.':'Have a look round while he walks.',
   'The right stick looks around.':'Have a look round while he walks.',
@@ -28,7 +31,9 @@ export const words:readonly Row[]=[
   '{jump} Again, once a stride.':['And again, once in every stride.','And again.'],
   'That was the beat.':['Yes, that was it.','There, you had it.'],
   'Off the beat. Wait for the third one.':['That was off the beat. Wait for the third one.','Bit early. Wait for the third beat.','Not yet. One, two, and now.'],
-  'A pole. Sit still.':'That’s only a pole, so just sit still.',
+  'The first fence. {jump} Legs, until he jumps.':['There’s your first fence. Keep your legs on until he jumps.','That one there. Legs, and legs, and he goes.'],
+  'The first fence. Sit still, he jumps.':'There’s your first fence. Sit still, he’ll jump it.',
+  'Your first jump.':'That was your first one.',
   '* jumps alone.':'See, he jumps by himself.',
   'Through the flags.':['And out through the flags.','Straight on, through the flags.'],
   // Straight and turn.
@@ -99,6 +104,11 @@ export const words:readonly Row[]=[
   'Single fence first.':'This first one’s just to warm up.',
   'Two strides inside. Look at the second fence.':'Two strides in this one. Look at the second fence already.',
   'One stride inside. Look at the second fence.':'Only one stride in here, so look at the second fence.',
+  // The first lesson until Christmas 2026.
+  'A pole. Sit still.':'That’s only a pole, so just sit still.',
+  // On the way from one fence to the next, for somebody on his first horse.
+  'In Paris they count the same three beats.':'In Paris they count the same three beats. The fences are just bigger.',
+  'A glass roof, and the whole stand goes quiet.':'There’s a glass roof over you there, and the whole stand goes quiet before a fence.',
   // A first course.
   'Seven jumps, by number.':'Seven jumps. Just follow the numbers.',
   '{jump} Leg. No power yet.':'Leg, there’s nothing in that canter yet.',
@@ -177,7 +187,7 @@ export const words:readonly Row[]=[
 // After the round, by the id of her sentence in web/interface/trainer.ts. The page names
 // the fence and the numbers, so she does not. Without its number an id stands for all of them.
 export const after:Readonly<Record<string,string|readonly string[]>>={
- lesson0:'Good. That was walk, trot, canter and two jumps. Next time, you steer.',
+ lesson0:'Good. That was walk, trot and canter, and you jumped. Next time, you steer.',
  lesson1:'All in the middle, good. Next time we do the leg.',
  lesson2:'He came out of every turn with something in hand. Next time, we ride the turn itself.',
  lesson3:'That was your leg, he bent round it. Next time, your hands.',

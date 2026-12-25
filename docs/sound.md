@@ -35,3 +35,16 @@ From riding 30 on the ride says how well a jump came together (`St.Together`, 0 
 The stand says a low "ooh" when a combination or one of the biggest fences came together, not more often than every 12 seconds. Measured in Paris with tenths of a second: the push lies about 9 dB above the canter, the flight 12 dB below it.
 
 Older rides do not know the number. They keep their sound, which goes by the spot, the push and the balance at the take-off.
+
+## With closed eyes
+
+Three rides through the engine with `tools/sound/round.mjs`, whole mix without voices, in dB. Each column is the mean of eighteen jumps.
+
+| | 3 s before | Last second | Take-off | In the air | Landing | The second after |
+| --- | --- | --- | --- | --- | --- | --- |
+| Paris, ridden with care | -21 | -21 | -15 | -24 | -15 | -20 |
+| Paris, let run | -20 | -18 | -17 | -19 | -14 | -17 |
+| Aachen, ridden with care | -22 | -21 | -15 | -30 | -15 | -21 |
+| The stand alone, Paris | -35 | -39 | -41 | -41 | | |
+
+A jump that worked is a push, a silence and a landing: over the clear fences in Paris the flight lies 12 dB below the push. A bad one has no silence. The stand falls by 10 dB towards a fence that counts and stays down through a line. Sand is brighter than grass: between 2 and 8 kHz it lies 3 dB higher, while the grass is 2 dB louder below 250 Hz.
