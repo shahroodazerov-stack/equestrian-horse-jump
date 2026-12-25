@@ -26,8 +26,9 @@ export function heaped(x:number,z:number){
 }
 const strewn=(x:number,z:number)=>{let d=0;for(const [a,b,c,e,w] of trail){const k=clip(((x-a)*(c-a)+(z-b)*(e-b))/((c-a)**2+(e-b)**2));d=max(d,exp(-1.6*(hypot(x-mix(a,c,k),z-mix(b,e,k))/(w*(.55+.7*noise(x*1.7,z*1.7))))**2))}return d}
 // Four tufts, one above the other, each drawn stalk by stalk with the shade of the stalk under it.
-const wide=512,tall=256,kinds=4
-function tufts(){
+export const kinds=4
+const wide=512,tall=256
+export function tufts(){
  const make=()=>{const c=document.createElement('canvas');c.width=wide;c.height=tall*kinds;return c.getContext('2d',{willReadFrequently:true})!},ink=make(),mask=make(),r=rand(4711)
  ink.fillStyle='#5e4a26';ink.fillRect(0,0,wide,tall*kinds);mask.fillStyle='#000';mask.fillRect(0,0,wide,tall*kinds);for(const c of [ink,mask])c.lineCap='round'
  for(let k=0;k<kinds;k++)for(let i=0;i<58;i++){
