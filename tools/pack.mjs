@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import {credit} from './credits.mjs'
 import {alsoWebp} from './assets/compress-sets.mjs'
+import {lighterModels} from './speed/models.mjs'
 // GAME names another folder for a build that is not to be shipped.
 const dist=process.env.GAME||'dist'
 let hash=d=>createHash('sha256').update(d).digest('hex')
@@ -14,6 +15,7 @@ for(const f of readdirSync(dist,{recursive:true}).map(f=>String(f).replaceAll('\
  const master=dist+'/'+f.slice(0,-5)+'.webp'
  if(existsSync(master)&&!alsoWebp(f.slice(0,-5)))rmSync(master)
 }
+await lighterModels(dist)
 let files=readdirSync(dist,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(dist.length+1)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
 // A picture takes four bytes a pixel on the card, plus its smaller copies.
 function resident(id,b){

@@ -205,12 +205,15 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    }
   })
  }
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number}=quietly,gait:Gaits=gaits(speed),turning=0){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number,still?:number}=quietly,gait:Gaits=gaits(speed),turning=0){
   if(nearest<1e9){distance=nearest;nearest=Infinity}
   if(hung===undefined&&worldModule())hung=!low&&hangingRopes(parent,breeze)||false
   // One that was on ropes stays on them a little longer than it takes to get there.
   const strings=hung&&distance<NEAR+(strungNow?3:0)?hung:undefined;strungNow=!!strings
-  if(strings){const [flag,clamp,swish]=strings.begin(t,[mood.flag,mood.clamp,mood.swish],[8,8,26]);mood={flag,clamp,swish,open:mood.open}}
+  // He strikes with his tail or he only sways with it. A back that swings under his rider sends it out by a hand's breadth or two;
+  // passed on whole, that sway went half a metre to and fro in every stride of a good round, like the pendulum of a clock.
+  const sways=Math.abs(mood.swish);if(sways&&sways<.9)mood={...mood,swish:mood.swish*(.42+.58*ease((sways-.5)/.4))}
+  if(strings){const [flag,clamp,swish]=strings.begin(t,[mood.flag,mood.clamp,mood.swish],[8,8,26]);mood={flag,clamp,swish,open:mood.open,still:mood.still}}
   // The wave has no weight: what the turn does to it was worked out and is given to it.
   else if(mood.lay)mood={...mood,swish:mood.swish+mood.lay}
   const drive=clip(speed/8),push=.53*drive+.41*k,beat=drive*(1-k)
@@ -358,7 +361,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
   // One that is pressed on hangs there like a wet one, thin and dead.
-  if(strings)onRopes(strings,{t,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:.88*ease((mood.clamp-.15)/.7)},back,rise,dock.z)
+  if(strings)onRopes(strings,{t,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded)},back,rise,dock.z)
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
   // The lateral axis stays well defined even when the hair hangs vertically.

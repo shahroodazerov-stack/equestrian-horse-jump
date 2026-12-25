@@ -19,7 +19,8 @@ if os.path.exists('body.npz'):
     m=trimesh.Trimesh(P,F,process=False)
     N=np.vstack([export.normals(q,f)]*2);N[len(q):]*=M;k=abs(P[:,2])<1e-6;N[k,2]=0;N=unit(N)
 else:
-    d=bound.load();assert d.joints==JOINTS;P,F,N,RR=d.p,d.f,unit(d.n),d.w/d.w.sum(1,keepdims=True)
+    d=bound.load();assert d.joints==JOINTS;P,F,N,RR=d.p,d.f,unit(d.n),d.w/d.w.sum(1,keepdims=True);m=trimesh.Trimesh(P,F)
+LEFT_F=F[(P[F][...,2]<1e-6).all(1)]
 P=np.asfortranarray(P);F=np.asfortranarray(F.astype(np.int64))
 BOX=igl.AABB();BOX.init(P,F)
 def near(x):
@@ -36,9 +37,11 @@ parts={};GROUP=[0];PIECE=['']
 def piece(name,group=2):
     """What follows can be left off by itself. Group 2 is only worn by choice."""
     PIECE[0]=name;GROUP[0]=group
-def add(mat,p,f,uv,col,w,smooth=True,n=None):
+def add(mat,p,f,uv,col,w,smooth=True,n=None,run=None,web=0):
+    """run is the way along the cut edge, by which stitches are counted. web is woven elastic."""
+    run=np.asarray(uv,float)[:,0]if run is None else np.asarray(run,float);run=np.stack([run-run.min()+.001,np.full(len(run),float(web))],1)
     p=np.asarray(p,float);f=np.asarray(f);n=export.normals(p,f) if n is None else n
-    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,g=GROUP[0],s=PIECE[0]))
+    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,run=run,g=GROUP[0],s=PIECE[0]))
 def both(fn):
     """Build the left piece and mirror it."""
     n0={k:len(v) for k,v in parts.items()};fn()
@@ -47,7 +50,7 @@ def both(fn):
             w=np.zeros_like(a['w'])
             for j,i in J.items():
                 o=J['R'+j[1:]] if j[0]=='L' and 'R'+j[1:] in J else J['L'+j[1:]] if j[0]=='R' and j[1:] in LEFT else i;w[:,o]+=a['w'][:,i]
-            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,g=a['g'],s=a['s']))
+            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,run=a['run'],g=a['g'],s=a['s']))
 LEFT={k[1:] for k in J if k[0]=='L' and 'R'+k[1:] in J}
 def spline(pts,n=None,step=.006,closed=False):
     pts=np.asarray(pts,float)
@@ -121,7 +124,7 @@ def occluder(away=()):
     allp=[P];allf=[F];o=len(P)
     for k in parts:
         for a in parts[k]:
-            if k in away or a['s'] in away:continue
+            if k in away or a['s'] in away or a['s']=='wool':continue
             allp.append(a['p']);allf.append(a['f']+o);o+=len(a['p'])
     ray=trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(np.vstack(allp),np.vstack(allf),process=False));rng=np.random.default_rng(5)
     def occlude(p,n,k=40,reach=.10):
@@ -130,6 +133,11 @@ def occluder(away=()):
             u=(i+rng.random(len(p)))/k;a=rng.random(len(p))*2*np.pi;r=np.sqrt(u);dr=t*(r*np.cos(a))[:,None]+b*(r*np.sin(a))[:,None]+n*np.sqrt(1-u)[:,None];org=p+n*.0012;loc,ri,_=ray.intersects_location(org,dr,multiple_hits=False);d=np.full(len(p),9.);d[ri]=np.linalg.norm(loc-org[ri],axis=1);acc+=np.clip(d/reach,0,1)**.6
         return acc/k
     return occlude
+def calm(f,v,times=2):
+    """Forty rays leave specks. Let every point agree with its neighbours."""
+    e=np.vstack([f[:,:2],f[:,1:],f[:,::2]]);e=np.vstack([e,e[:,::-1]]);n=np.maximum(np.bincount(e[:,0],minlength=len(v)),1)
+    for _ in range(times):v=.4*v+.6*np.bincount(e[:,0],v[e[:,1]],minlength=len(v))/n
+    return v
 def collect(order,shade=True,choices=()):
     """Join the pieces of every material, base pieces first, and shade them.
 
@@ -144,7 +152,7 @@ def collect(order,shade=True,choices=()):
         if key not in known:known[key]=occluder(away)
         return known[key](p,n)
     for k in order:
-        names=list(dict.fromkeys(b['s'] for b in parts[k]));a=sorted(parts[k],key=lambda b:(b['g'],names.index(b['s'])));n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
+        names=list(dict.fromkeys(b['s'] for b in parts[k]));a=sorted(parts[k],key=lambda b:(b['g'],names.index(b['s'])));n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w run'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
         # Where each piece lies in the list of triangles: name, start, count.
         runs=[];o=0
         for b in a:
@@ -155,6 +163,6 @@ def collect(order,shade=True,choices=()):
         d['pieces']=runs
         if shade:
             for i,b in enumerate(a):
-                at=slice(n[i],n[i+1]);d['c'][at,2]*=occlude(b['s'] or k,d['p'][at],d['n'][at])
+                at=slice(n[i],n[i+1]);d['c'][at,2]*=calm(b['f'],occlude(b['s'] or k,d['p'][at],d['n'][at]))
         res[k]=d;print(k,len(d['p']),'vertices',len(d['f']),'triangles')
     return res

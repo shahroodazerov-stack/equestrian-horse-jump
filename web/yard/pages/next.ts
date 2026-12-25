@@ -1,5 +1,6 @@
 // The next thing that will happen to a horse, with the number of days or weeks
 // until then. There may be several, and only the nearest is said.
+import {tr} from '../../../content/text'
 import {foalIn,scanIn,showIn} from '../../../content/yard/board'
 import {places,showOf} from '../../../content/season-plan'
 import {fits,metres,type Career} from '../../career'
@@ -7,6 +8,11 @@ import {classes} from '../../contest'
 import type {Kept} from '../record'
 import {now,shelfOf} from '../shelf'
 import {coming} from '../board'
+import {rideFrom,rode} from '../homeride'
+import {tallOf} from '../hole'
+import {moment} from '../life'
+import {lifeOf} from '../record'
+import {atHome} from '../../../content/yard/hole'
 
 type Next={days:number,text:string}
 // The first class of the next show it is planned for, and the highest that is
@@ -21,5 +27,9 @@ export function nextLine(c:Career|undefined,h:Kept):string{
  if(!c?.state)return ''
  const all=[showNext(c,h)],due=shelfOf(c.state).due.find(d=>d.mare===h.id)
  if(due){const left=48-(now(c)-due.c.at),scan=Math.max(1,3-(now(c)-due.c.at));all.push(due.seen?{days:left*7,text:foalIn(left)}:{days:scan*7,text:scanIn(scan)})}
- return all.filter(q=>!!q).sort((a,b)=>a.days-b.days)[0]?.text??''
+ const text=all.filter(q=>!!q).sort((a,b)=>a.days-b.days)[0]?.text??'',at=moment(c.season,c.state.week),l=lifeOf(c.state,h as never,at),tall=tallOf(l)
+ // Too tired to be ridden: the row has no RIDE then, and this is why.
+ const fresh=(h as {fresh?:number}).fresh;if(fresh!==undefined&&fresh<rideFrom)return [tr`Freshness ${Math.round(fresh)}%`,text].filter(Boolean).join('. ')
+ // How high it went at home stands there until it was ridden this week.
+ return tall&&!rode(l,at)?[text,atHome(tall[0])].filter(Boolean).join('. '):text
 }

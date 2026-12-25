@@ -15,7 +15,8 @@ import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
 import {St} from '../content/ride-events'
@@ -99,6 +100,8 @@ export class ArenaAudio{
  // further away, later and duller than the one before.
  horns?:GainNode
  private aside?:GainNode
+ // What a very good jump takes away: the hall, for as long as he is in the air.
+ private hold:AudioParam[]=[]
  private loud:GainNode[]=[]
  // Somebody speaks for so many seconds, and everything behind it steps back.
  under(seconds:number,db:number){
@@ -168,7 +171,7 @@ export class ArenaAudio{
   }
   // The stand makes room for the two at the microphone, and the horse does not: one
   // rides by what he says.
-  this.aside=a.createGain();this.channels.space=a.createGain();this.channels.space.connect(this.aside).connect(this.fx)
+  this.aside=a.createGain();this.channels.space=a.createGain();const hold=a.createGain();this.channels.space.connect(hold).connect(this.aside).connect(this.fx)
   this.voice=a.createGain();this.voice.gain.value=0;this.voice.connect(out)
   this.horns=a.createGain();this.horns.gain.value=0
   const thin=a.createBiquadFilter();thin.type='highpass';thin.frequency.value=230;this.horns.connect(thin)
@@ -185,7 +188,7 @@ export class ArenaAudio{
   for(const g of this.loud)g.connect(send)
   // The stand is part of the room. A little of it comes back from the walls.
   this.stand=a.createGain();this.stand.connect(this.channels.space)
-  const back=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(send)
+  const back=a.createGain(),less=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(less).connect(send);this.hold=[hold.gain,less.gain]
   this.active=new Sounding(a);this.bed=new Bed(a,this.stand,this.packs);this.ovation=new Ovation(a,this.stand,this.packs)
   let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
@@ -317,30 +320,53 @@ export class ArenaAudio{
   src.connect(env).connect(this.channels.cue);src.onended=()=>{src.disconnect();env.disconnect()}
   src.start();this.heard?.({at:a.currentTime,sound:kind+' '+n,bus:'cue',db:touches[kind],pan:0,rate:1})
  }
+ // The hall goes quiet when he leaves the ground in a jump that has come together, and
+ // comes back when he is down. If the landing never comes, it comes back by itself.
+ leap(e:RideEvent,s:Float32Array){
+  const a=this.a,good=wellJumped(s);if(!a||e.type!==3&&e.type!==12||e.type===3&&good<.45)return
+  const now=a.currentTime
+  for(const g of this.hold){
+   g.cancelScheduledValues(now)
+   if(e.type===3){g.setTargetAtTime(1-.85*Math.min(1,(good-.35)/.5),now,.045);g.setTargetAtTime(1,now+1.4,.3)}else g.setTargetAtTime(1,now+.05,.28)
+  }
+ }
  play(e:RideEvent,c:Course,s:Float32Array,horse=0){
   if(!this.a||this.a.state!=='running')return
   this.impacts.event(e,c,s,horse)
-  this.signal(e,c,s)
+  this.leap(e,s);this.signal(e,c,s)
+ }
+ private toll(last:boolean){
+  const a=this.a,key='bell'+(last?9:2);if(!a)return
+  let buffer=this.samples.get(key)
+  if(!buffer){
+   const pcm=competitionBell(a.sampleRate,last)
+   buffer=a.createBuffer(1,pcm.length,a.sampleRate)
+   buffer.copyToChannel(pcm,0)
+   this.samples.set(key,buffer)
+  }
+  const source=a.createBufferSource()
+  source.buffer=buffer
+  source.connect(this.channels.bell)
+  this.active?.keep(source);source.start()
+ }
+ // In a great class the bell comes when the rider has saluted, and not at the start line.
+ rung=false
+ ring(){if(this.rung)return;this.rung=true;this.quiet=undefined;this.toll(false)}
+ // The rider stands still and bows: they stop talking, and as he takes up the reins there
+ // are a few hands. Call it when he halts.
+ private quiet?:number
+ bow(seed:number){
+  const a=this.a,c=this.course??undefined;if(!a||!awake(a))return
+  const until=this.quiet=a.currentTime+1.7;if(!c||placeOf(c).alone||!this.packs.count('clap'))return
+  setTimeout(()=>{if(this.quiet===until)this.greet(c,false,seed)},1650)
  }
  // The bell and what follows it, at this moment.
  signal(e:RideEvent,c:Course,s:Float32Array){
   if(e.type===2){this.takes.start(e.tick);this.fallen=false}
   // At home nobody rings a bell and nobody claps. He stretches his neck and that is all.
   if(placeOf(c).alone){if(e.type===9){this.course=c;this.blow(mix(e.tick))}return}
-  if(e.type===2||e.type===9){
-   const a=this.a!,key='bell'+e.type
-   let buffer=this.samples.get(key)
-   if(!buffer){
-    const pcm=competitionBell(a.sampleRate,e.type===9)
-    buffer=a.createBuffer(1,pcm.length,a.sampleRate)
-    buffer.copyToChannel(pcm,0)
-    this.samples.set(key,buffer)
-   }
-   const source=a.createBufferSource()
-   source.buffer=buffer
-   source.connect(this.channels.bell)
-   this.active?.keep(source);source.start()
-  }
+  if(e.type===2&&this.rung){this.rung=false;return}
+  if(e.type===2||e.type===9)this.toll(e.type===9)
   // The stand judges what it has seen. The game may know more and say it in farewell().
   if(e.type===9||e.type===11||e.type===17){
    this.course=c
@@ -386,6 +412,34 @@ export class ArenaAudio{
  // page that does not call clear(). The finish itself has already started what it
  // can know, so a call within four seconds only adds the lead and the home rider.
  farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
+ // Somebody rides in: a few hands, and all of them for one of their own.
+ greet(c:Course,home:boolean,seed:number){
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // They stay quiet for so many seconds, as they do when the winner is honoured.
+ still(seconds:number){if(this.a)this.quiet=this.a.currentTime+seconds}
+ // The whole stand claps as one, a clap every `beat` seconds, from now on or from `when`
+ // on the clock of the desk. What comes back lets them stop earlier.
+ inTime(c:Course,beat:number,count:number,seed:number,when=0):(()=>void)|undefined{
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const {claps,pulse}=together(placeOf(c),beat,count,seed),gate=a.createGain(),g=gate.gain,t=Math.max(a.currentTime+.03,when);gate.connect(this.stand!);g.setValueAtTime(.8,a.currentTime)
+  for(const {at,low} of pulse){g.setTargetAtTime(1.25,t+at,.006);g.setTargetAtTime(low,t+at+.035,.045)}
+  g.setTargetAtTime(0,t+beat*count,.12)
+  const o=new Ovation(a,gate,this.packs);o.play(claps,t);this.cheers=[...this.cheers.slice(-3),o]
+  return ()=>{const n=a.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(.8,n,.1);o.stop(2.5)}
+ }
+ // Outside the gate the stand is far and dull, and it opens round him as he goes through.
+ // From 0 behind the wall to 1 inside, where nothing is changed any more.
+ private wall?:{tone:BiquadFilterNode,level:GainNode}
+ door(open:number){
+  const a=this.a;if(!a||!this.aside||!this.fx||!this.wall&&open>=1)return
+  if(!this.wall){
+   const tone=a.createBiquadFilter(),level=a.createGain();tone.type='lowpass';tone.Q.value=0;tone.frequency.value=380;level.gain.value=.5;this.wall={tone,level}
+   this.aside.disconnect();this.aside.connect(tone).connect(level).connect(this.fx)
+  }
+  this.wall.tone.frequency.setTargetAtTime(Math.min(a.sampleRate*.48,380*56**open),a.currentTime,.06);this.wall.level.gain.setTargetAtTime(.5+.5*open,a.currentTime,.06)
+ }
  // And softly off again, in `seconds`.
  dismiss(seconds=1.2){this.ovation?.stop(seconds);for(const o of this.cheers.splice(0))o.stop(seconds);this.parting=undefined}
  closing(place:number){
@@ -428,7 +482,7 @@ export class ArenaAudio{
    this.course=course
    this.nature?.ride(s,course)
    // Across country people stand at the fences. Between them there is nobody, and none at home.
-   if(!placeOf(course).alone&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
+   if(!placeOf(course).alone&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1,this.quiet&&now<this.quiet?.05:undefined)
    else this.bed?.clear(.3)
   }
   if(!home&&s&&this.inSaddle)background+=.0009*s[4]**1.7

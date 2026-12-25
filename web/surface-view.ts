@@ -9,6 +9,7 @@ type Run={box:T.Box3,start:number,end:number}
 const motionRuns=(g:T.BufferGeometry):Run[]|undefined=>g.userData.flagRuns??g.userData.motionRuns
 function strips(source:T.BufferGeometry,court:boolean,step=60){
  const positions=source.attributes.position as T.BufferAttribute,order=source.index!
+ const flat=!!positions.isBufferAttribute&&positions.itemSize===3&&!positions.normalized
  const geometry=new T.BufferGeometry()
  for(const [name,attr] of Object.entries(source.attributes))geometry.setAttribute(name,attr)
  // The dressage floor replaces small regions with deformed sand.
@@ -25,11 +26,13 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  const envelopes=motionRuns(source)
  const runs:Run[]=envelopes??[],point=new T.Vector3(),world=new T.Box3()
  const visible=new Uint8Array(envelopes?.length??Math.ceil(order.count/step))
- let lastPosition=-1,lastIndex=-1,lastCount=-1
+ // `read` is the list of triangles that the boxes were measured from, `lastIndex`
+ // the one that was handed on. What stands behind the camera is only measured.
+ let lastPosition=-1,read=-1,lastIndex=-1,lastCount=-1
  return (matrix:T.Matrix4,frustum:T.Frustum,sun?:T.Frustum)=>{
   const count=Math.min(order.count,source.drawRange.count)
   const edited=lastIndex!==order.version
-  const rebuild=(!court&&edited)||(!envelopes&&lastPosition!==positions.version)||lastCount!==count
+  const rebuild=(!court&&read!==order.version)||(!envelopes&&lastPosition!==positions.version)||lastCount!==count
   if(rebuild){
    const reference=original??order.array
    const all=new T.Box3()
@@ -40,13 +43,18 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
     run.end=end
     const b=run.box
     b.makeEmpty()
-    for(let n=i;n<end;n++)b.expandByPoint(point.fromBufferAttribute(positions,reference[n]))
+    if(flat){
+     // The sand near the horse moves in every picture. Plain numbers leave nothing for the collector.
+     const l=positions.array;let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity
+     for(let n=i;n<end;n++){const k=3*reference[n],x=l[k],y=l[k+1],z=l[k+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+     b.min.set(x0,y0,z0);b.max.set(x1,y1,z1)
+    }else for(let n=i;n<end;n++)b.expandByPoint(point.fromBufferAttribute(positions,reference[n]))
     all.union(b)
    }
    if(!envelopes)runs.length=Math.ceil(count/step)
    geometry.boundingBox=all
    geometry.boundingSphere=all.getBoundingSphere(new T.Sphere())
-   lastPosition=positions.version;lastCount=count
+   lastPosition=positions.version;lastCount=count;read=order.version
    visible.fill(2)
   }
   // All tiles are translations. Transform their bounding boxes alone,

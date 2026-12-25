@@ -4,7 +4,7 @@
 // language. The same seed, situation, memory and moments always give the same
 // words, whether they come one by one during a ride or all at once.
 import {dice} from '../../content/people'
-import type {Course} from '../../content/courses'
+import {label,type Course} from '../../content/courses'
 import {takeOff} from '../stride'
 import {aheadFacts,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
 import type {Jump,Kind,Moment} from './moments'
@@ -18,7 +18,7 @@ export type Voice='caller'|'expert'
 export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'start'|'jump'|'line'|'turn'|'next'|'why'|'later'|'time'|'run'
  |'rail'|'recap'|'rub'|'neat'|'wet'|'foot'|'stop'|'back'|'deep'|'long'|'stumble'|'slip'|'spook'|'look'|'runout'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'empty'|'broke'
- |'end'|'out'|'sum'
+ |'end'|'out'|'sum'|'again'|'rival'|'face'
 type Range=readonly [number,number]
 type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:readonly NonNullable<Facts[K]>[])
 // All of it has to hold. A number wants that number, a pair of numbers a range
@@ -46,6 +46,10 @@ export const nextClass=(m?:Memory):Memory=>({...fresh(),old:[...m?.old??[],...m?
 export type Said={id:string,voice:Voice,text:string,at:number,until:number,group:Group,on:Kind|'open'|'enter'|'after',gate:number,cut?:boolean,
  // Of which recordings it is made, if it is more than one. See voice/pieces.ts.
  pieces?:readonly string[]}
+
+// The deciding fence, shown again so many seconds after the finish: which it was, what it
+// is shown for, the jump over it if there was one, and the reason that stands in the picture.
+export type Again={from:number,to:number,kind:NonNullable<Facts['look']>,gate:number,jump?:Jump,why?:Facts['why']}
 
 export const holds=(w:When,f:Facts)=>{
  for(const k in w){
@@ -78,7 +82,7 @@ export type Tongue={
  // The one name of a number among the recordings: 12 for twelve.
  number?(value:string):string|undefined
  // Before the slots are filled, and after.
- before?(text:string,say:Words):string,after?(text:string):string
+ before?(text:string,say:Words):string,after?(text:string):string,opens?(text:string):string
 }
 export function fill(text:string,f:Facts,extra:Words,tongue:Pick<Tongue,'say'|'after'|'inside'>,mark=false):string|undefined{
  let ok=true
@@ -183,20 +187,30 @@ export class Commentary{
   const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer
   this.plan('enter',length,n=>{const step=n+Number(called);return step===0?{who:9}:step===1?goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1}},from)
  }
- // After the finish, until the next pair is called.
- after(length:number){
+ // After the finish, until the next pair is called. With `again` the deciding fence is shown
+ // once more in between: until then the result and the rider's own face, then the expert over the
+ // picture, and what is left comes with the page.
+ after(length:number,again?:Again){
   // The word about the result comes a moment after the finish. A game that
   // stops its clock there still gets it.
   if(this.think<Infinity)this.hear([],this.think)
   const from=Math.max(this.now,this.busy)+30
-  this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
+  if(again){
+   const done=this.last?.tick??this.now,at=done+again.from*rate,to=done+again.to*rate
+   this.plan('after',(at-from)/rate,step=>step?{board:7}:{face:7,board:2},from)
+   this.now=Math.max(at,this.busy+20)
+   const j=again.jump,f=this.closed();for(const k of ['root','roots','hinds'] as const)delete f[k]
+   this.f={...f,...blank,...(j?this.jumped(j):{at:label(this.course.g[again.gate]),num:this.course.g[again.gate].num}),look:again.kind,...(again.why?{why:again.why}:{})}
+   this.pick({again:9},(to-this.now)/rate)
+   this.plan('after',length,step=>step===0?{board:6,sum:4}:{board:4,place:1.5},Math.max(to,this.busy+30),f)
+  }else this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
   this.memory.clock+=(Math.max(this.now,this.busy)-this.zero)/rate+4
  }
- private plan(on:Said['on'],length:number,weigh:(step:number)=>Weights,from=-length*rate){
+ private plan(on:Said['on'],length:number,weigh:(step:number)=>Weights,from=-length*rate,f?:Facts){
   const end=from+length*rate;let t=from,step=0
   if(on!=='after'){this.zero=from}
   this.on=on;this.gate=-1
-  this.f=on==='after'?this.closed():{...this.base,phase:on==='open'?'open':'enter'}
+  this.f=f??(on==='after'?this.closed():{...this.base,phase:on==='open'?'open':'enter'})
   while(step<9){
    this.now=t
    const room=(end-t)/rate-.6;if(room<1.2)break
@@ -442,7 +456,7 @@ export class Commentary{
     const again=used.has(l.id)
     if(!any&&again&&l.weight>plain&&!(quiet&&far.has(l.id))||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
     const parts:string[]=[],made:string[][]|undefined=tongue.spoken&&[];let ok=true
-    for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue,!!made);if(!s){ok=false;break}parts.push(bare(s));made?.push(pieces(s,tongue.number))}
+    for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue,!!made);if(!s){ok=false;break}parts.push(tongue.opens?.(bare(s))??bare(s));made?.push(pieces(s,tongue.number))}
     const mute=!!made?.some((p,i)=>!tongue.spoken!(voiceOf(l,i),p))
     if(!ok||mute&&!must.has(l.group))continue
     if(parts.reduce((n,s,i)=>n+this.long(voiceOf(l,i),s,made?.[i])+.25,-.25)>room)continue
@@ -470,8 +484,8 @@ export class Commentary{
  }
 }
 // A whole ride at once.
-export function comment(tongue:Tongue,course:Course,sit:Situation,seed:number,moments:readonly Moment[],memory=fresh(),walk=14,rest=12){
+export function comment(tongue:Tongue,course:Course,sit:Situation,seed:number,moments:readonly Moment[],memory=fresh(),walk=14,rest=12,again?:Again){
  const c=new Commentary(tongue,course,sit,seed,memory);if(walk)c.enter(walk)
- c.hear(moments,(moments.at(-1)?.tick??0)+60);if(rest)c.after(rest)
+ c.hear(moments,(moments.at(-1)?.tick??0)+60);if(rest)c.after(rest,again)
  return c
 }

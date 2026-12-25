@@ -4,6 +4,7 @@ import {counted,tr} from '../../../content/text'
 import {label,type Course} from '../../../content/courses'
 import type {RideEvent} from '../../sim'
 import type {Cut} from '../../director'
+import {seconds} from '../../interface/names'
 import {clockOf,type Found} from './find'
 
 // Seconds of the ride. The last three or four fences and the finish.
@@ -21,8 +22,8 @@ export function opening(lifts:readonly number[],cuts:readonly Pick<Cut,'from'>[]
 export function clock({ride,stretch}:Found,time:number,tick:number,phase?:number){
  const {from,end}=clockOf(ride,phase);return tick>=end?time:Math.max(0,(tick-from)/120*stretch)
 }
-// 48.74, and from a minute on 1:07.05.
-export const shown=(t:number)=>{const n=Math.round(t*100),s=(n%6000/100).toFixed(2);return n<6000?s:Math.floor(n/6000)+':'+s.padStart(5,'0')}
+// As on every board of the game: 48.74, 107.05.
+export const shown=seconds
 // What the round means for you, in numbers. Before your own round it is the time to beat,
 // after it what lies between you.
 export function meant(q:{faults:number,time:number},mine?:{faults:number,time:number}):string{
