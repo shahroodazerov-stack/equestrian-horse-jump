@@ -22,7 +22,7 @@ export function lookAhead(c:Course){
 }
 // How far he may leave the line that is drawn for him, in metres: from version 26 on the bend is
 // not held to the hand's breadth.
-const strays=(version:number)=>version<26?0:2
+const strays=(version:number)=>version<26?0:1.8
 // Of the good ways the first one that a camera on the ground can see.
 export function wayOut(c:Course,u:number,v:number,yaw:number,wide=0):Out{
  const a=ready?.c===c?ready.at:undefined
