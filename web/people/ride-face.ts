@@ -59,12 +59,12 @@ export function looking(tau:number):Part{
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known. open: 0 with the lips pressed, 1 with
 // the teeth set and the lips apart. side: which corner of the mouth pulls, 1 the right one. In photographs taken over a fence
-// no mouth is even: one corner is drawn back and up, the cheek folds beside it, and the other hardly moves. With both of them
-// down everybody sulked.
+// no mouth is even: one corner is drawn back, the cheek folds beside it, and the other hardly moves. With both of them down
+// everybody sulked, and with one of them up and nothing against it they were amused.
 export function effort(t:number,fly:number,open=0,side=1):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4),r=side>0?1:.26,l=side>0?.26:1,pull=.20+.03*open
- return {browDownL:(.34+.08*l)*brow,browDownR:(.34+.08*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.28*eyes,press:.44*(1-open)*mouth,down:(.09+.12*open)*mouth,jaw:.17*open*mouth,grin:.27*open*mouth,
-  smileL:pull*l*mouth,smileR:pull*r*mouth,noseL:(.10+.26*l)*mouth,noseR:(.10+.26*r)*mouth}
+ return {browDownL:(.44+.10*l)*brow,browDownR:(.44+.10*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.14*eyes,press:.44*(1-open)*mouth,down:(.10+.34*open)*mouth,jaw:.17*open*mouth,grin:.27*open*mouth,
+  smileL:pull*l*mouth,smileR:pull*r*mouth,noseL:(.12+.26*l)*mouth,noseR:(.12+.26*r)*mouth}
 }
 // Which of the two it is over this fence, and which corner. The same in every replay.
 export const openOver=(fence:number,who:number)=>lag(fence+7*who+2)>.30?1:0
