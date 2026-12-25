@@ -21,8 +21,9 @@ const laid=calm(hook.slice(),1,12,7);assert(steps(laid).every((x,j)=>Math.abs(x-
 // ---- On the horse ---------------------------------------------------------------
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 const model=await mare(false),v=new Vector3(),croup=new Vector3()
-// The nine ropes on the newest ridings, and on 26 also the lighter tail that phones show.
-for(const [version,light] of [[25,false],[26,false],[26,true]] as const){
+// The nine ropes on the newest ridings. The lighter tail that phones show has no such limit yet: tail-rebound.ts and
+// tail-challenge.ts ask that its ends fan out after the landing.
+for(const [version,light] of [[25,false],[26,false]] as [number,boolean][]){
  const run=ridden({rider:'good',seed:1,site:5,tall:150,most:3000,version}),a=pair(model,0,run.course.mode,light,run.course),lands=run.rec.events.filter(e=>e.type===Happens.Landing).slice(0,4);assert(lands.length>2)
  let high=-9,wide=0,late=-9
  for(const e of lands)for(let t=e.tick-120;t<=e.tick+60;t+=2){

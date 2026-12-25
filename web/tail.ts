@@ -372,7 +372,6 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // And a dock that is carried by the canter already has little room above it: more than level it does not go, and the hair falls from it.
   const room=1.18-Math.min(.6,carried)
   const cast=(f:number,delay:number)=>{const a=thrown(f,delay)*(strings?.12:1),x=felt(f,delay),b=x>0?room*Math.tanh(x/room):x;return a+b*(b>0?1-.75*clip(a/1.3):1)}
-  const fence=fenceIn(touch)*clip((speed-2.5)/2)
   // At the canter and over a fence on ropes: how far below level each link points, seen from the ground. A jumper
   // carries the dock a third of a right angle down in a soft arch. It goes half of the way with the croup that
   // rocks under it and no more, so that the angle between them hardly changes, and all else is left to the ropes.
@@ -424,15 +423,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +landingLead*(.40*lift-.25*settle)*f
-    // Behind a fence it streams out and does not stand up: against the ground, not against his back (jump/tail-calm.ts).
-    const high=1.29+(.14+backPitch*(1-Math.exp(-5*f))-1.29)*fence,aside=.88-.70*fence
-    pitch=clip(j===1?wants:pitch+clip(wants-pitch,-6/n,6/n),-1.56,high)
-    yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-aside,aside)
+    pitch=clip(j===1?wants:pitch+clip(wants-pitch,-6/n,6/n),-1.56,1.29)
+    yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
     // The tail swings even when pointing straight down. Rotate the
     // hanging component around the spine after applying the turn.
     // A delayed wave from the pelvis changes sign along the length.
-    const side=(1-.7*fence)*(f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
-      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)-.45*carries*turning*ease(f/.5)+hips(f,delay)+mood.swish*(.16+.80*f-.20*delay))
+    const side=f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
+      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)-.45*carries*turning*ease(f/.5)+hips(f,delay)+mood.swish*(.16+.80*f-.20*delay)
     const down=Math.sin(pitch),across=Math.cos(pitch)*Math.sin(yaw)
     path[j].set(-Math.cos(pitch)*Math.cos(yaw),down*Math.cos(side)+across*Math.sin(side),
       across*Math.cos(side)-down*Math.sin(side))
