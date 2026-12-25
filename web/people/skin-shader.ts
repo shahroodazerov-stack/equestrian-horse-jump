@@ -210,6 +210,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     if(meat_<.5&&under_>0.)s_.r=max(s_.r,1.-1.5*under_);
     open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=rose_=dent_=mott_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
+    // From five metres the fold over a lid is a soft shade. As deep as it was scanned it looked like a line drawn round the eye.
+    open2_=mix(open2_,max(open2_,.80),.62*lid_*smoothstep(.0,.004,body.y+.002));
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
     // No face has one hue. Cheek, nose and ear are red, the brow has little blood under it and looks yellow, the hollow of the eye
     // is brown, chin and jaw are paler, the neck is flushed in patches.
@@ -383,6 +385,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-112'
+ m.customProgramCacheKey=()=>'living-skin-113'
  return m
 }
