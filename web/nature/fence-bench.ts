@@ -143,8 +143,9 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
   for(const q of low?[.05,.28,.72,.95]:[.035,.16,.32,.68,.84,.965]){const o=Math.min(R,belly(q))+.004;turned(c,axis,low?[[o,q*s-s/2-.022],[o,q*s-s/2+.022]]:[[o,q*s-s/2-.024],[o+.006,q*s-s/2-.018],[o+.006,q*s-s/2+.018],[o,q*s-s/2+.024]],n,L.plain,hoop)}
   const [d]=frame(axis);for(const e of [-1,1])disc([0,1,2].map(i=>c[i]+d[i]*e*(s/2-.035)) as P,axis,e,belly(0)*.985,n,L.planks,head)
  }
- // Where the wood of a carving lies in its trunk. A thing that lies has its trunk along x, well above the wet foot.
- function carve(from:number,f:(p:P)=>P=p=>[p[2]*1.3,p[0]+7,p[1]]){const s=solidOf(k);for(let i=from;i<k.p.length;i+=3){const q=f([k.p[i],k.p[i+1],k.p[i+2]]);s[i]=q[0];s[i+1]=q[1];s[i+2]=q[2]}}
+ // Where the wood of a carving lies in its trunk. A thing that lies has its trunk along x, well above the wet foot, and
+ // is cut from beside the heart: a crack of the material runs from the heart outwards and would be a black gash here.
+ function carve(from:number,f:(p:P)=>P=p=>[3+p[2]*1.2,p[0]+7,.62+p[1]*.7]){const s=solidOf(k);for(let i=from;i<k.p.length;i+=3){const q=f([k.p[i],k.p[i+1],k.p[i+2]]);s[i]=q[0];s[i+1]=q[1];s[i+2]=q[2]}}
  // What lies on top: boards on a table, a rail on what is thin, two bearers under a brush. Returns how thick it is.
  function lid(light=1.06){
   if(brush){for(const z of [-.05,-l+.05])beam(-w-.02,w+.02,top-.085,top,z-.05,z+.05,light);return .085}

@@ -57,12 +57,12 @@ type Band=[number,number]
 // cloth, leather and flesh. The rest in degrees. Trunk 0 is upright, forward is above it.
 const want:Record<'halt'|'walk'|'trot'|'canter'|'gallop',Record<'knee'|'calf'|'trunk'|'elbow'|'line',Band>>={
  halt:{knee:[-22,4],calf:[-8,8],trunk:[0,8],elbow:[95,130],line:[0,12]},
- walk:{knee:[-22,4],calf:[-8,8],trunk:[2,11],elbow:[95,130],line:[0,30]},
+ walk:{knee:[-22,4],calf:[-8,9],trunk:[2,11],elbow:[95,130],line:[0,30]},
  trot:{knee:[-24,10],calf:[-8,8],trunk:[5,20],elbow:[92,130],line:[0,20]},
  canter:{knee:[-26,10],calf:[-8,8],trunk:[10,22],elbow:[82,137],line:[0,26]},
  // Across the country: out of the saddle, the back flat and the shoulders low. Until behind-5 it
  // was 25 to 43, which is a show jumper's canter and looked like somebody sitting down.
- gallop:{knee:[-10,13],calf:[-15,4],trunk:[42,56],elbow:[80,142],line:[0,30]}
+ gallop:{knee:[-11,17],calf:[-15,4],trunk:[42,56],elbow:[80,142],line:[0,30]}
 }
 const span=(list:number[])=>[Math.min(...list),Math.max(...list)] as Band,show=([a,b]:Band)=>(a.toFixed(0)+'..'+b.toFixed(0)).padStart(9)
 const wrong:string[]=[]

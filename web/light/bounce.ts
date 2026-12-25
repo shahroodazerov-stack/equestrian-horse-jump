@@ -18,6 +18,7 @@ import * as T from 'three'
 import {equirect} from '../photo-sky'
 import {onVenue} from '../venue/parts'
 import {shade} from './contact'
+import {openAt} from './nooks'
 
 type Box={x:number,z:number,w:number,l:number}
 export const place={
@@ -123,6 +124,7 @@ export function faceAt(faces:readonly Face[],x:number,y:number,z:number,out:numb
 const {PI,sin,cos,min,max,abs}=Math
 type Look={rays:Float32Array,room:Float32Array,sky:Float32Array}
 const W=48,H=24
+const basis=new Float64Array(9) // one for all rays, for this runs in every picture
 // The light from the sides and from above for a point in the ring. The walls are
 // where they are, and the sky is far away.
 export function harmonics(l:Look,half:T.Vector3,eye:T.Vector3,p:T.Vector3,out:T.Vector3[]){
@@ -134,7 +136,7 @@ export function harmonics(l:Look,half:T.Vector3,eye:T.Vector3,p:T.Vector3,out:T.
   const hx=qx+x*t,hy=p.y+y*t-eye.y,hz=qz+z*t,d=Math.hypot(hx,hy,hz)
   const a=Math.floor(((Math.atan2(hz,hx)/(2*PI)+.5)%1)*W),b=min(H-1,max(0,Math.floor((Math.asin(hy/d)/PI+.5)*H))),k=4*(b*W+min(W-1,a)),s=4*((i/W|0)+H/2)*W+4*(i%W)
   const open=1-min(1,l.room[k+3]),c0=(l.room[k]+open*l.sky[s])*w,c1=(l.room[k+1]+open*l.sky[s+1])*w,c2=(l.room[k+2]+open*l.sky[s+2])*w
-  const basis=[.282095,.488603*y,.488603*z,.488603*x,1.092548*x*y,1.092548*y*z,.315392*(3*z*z-1),1.092548*x*z,.546274*(x*x-y*y)]
+  basis[0]=.282095;basis[1]=.488603*y;basis[2]=.488603*z;basis[3]=.488603*x;basis[4]=1.092548*x*y;basis[5]=1.092548*y*z;basis[6]=.315392*(3*z*z-1);basis[7]=1.092548*x*z;basis[8]=.546274*(x*x-y*y)
   for(let q=0;q<9;q++){const v=out[q],f=basis[q];v.x+=c0*f;v.y+=c1*f;v.z+=c2*f}
  }
  return out
@@ -156,6 +158,8 @@ const quad=(fragmentShader:string,uniforms:Record<string,T.IUniform>)=>{
  const tri=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}',fragmentShader:'varying vec2 at;'+fragmentShader}))
  tri.frustumCulled=false;const sc=new T.Scene();sc.add(tri);return {sc,done(){tri.geometry.dispose();(tri.material as T.Material).dispose()}}
 }
+// What the roof of a lane leaves of the light from around.
+const inLane=.26,smooth=(a:number,b:number,x:number)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 const skyThings=/^(Cloud layer|Photographed sky|Standing blades|Distant blades|Take-off spot|Approach marks|Shoe shade \d|Body shade|Loose (sand|grass)|Thrown footing|Flashes|Paper|Compacted sand|Pressed sand)$/
 const lum=(v:{x:number,y:number,z:number})=>.2126*v.x+.7152*v.y+.0722*v.z
 
@@ -212,6 +216,10 @@ onVenue('bounce',({scene,course,low,sun})=>{
    skyOnly.dispose();both.dispose();r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
   }
  }
+ const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+ // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
+ // stand beside him on the same sand. Without this the ground gave them no light at all.
+ const guests=new Map<T.Object3D,T.Material[]>();let many=-1
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
   before.apply(scene,all);const [r,,lens]=all
@@ -224,19 +232,27 @@ onVenue('bounce',({scene,course,low,sun})=>{
    stale=false;busy=true
    try{capture(r);before.apply(scene,all)}finally{busy=false}
    place.groundLight.value=ground!.texture;place.groundBox.value.set(box.x,box.z,box.w,box.l);place.roomEye.value.copy(eye);place.roomHalf.value.set(dress?25:50,40,dress?46:64)
-   if(!coat.length)pair.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!coat.includes(m)&&!(m instanceof T.ShaderMaterial)){coat.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+   if(!coat.length)lit(pair,coat)
+  }
+  if(scene.children.length!==many){
+   many=scene.children.length
+   for(const [o,own] of guests)if(o.parent!==scene){guests.delete(o);coat=coat.filter(m=>!own.includes(m))}
+   for(const o of scene.children)if(o.name.startsWith('Placed ')&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }
   const at=shade.bodyAt.value,now=sky()/base;underAt.value.set(at.x,at.y,at.z)
-  place.groundSky.value.setScalar(now)
+  // The box ends at the gate. Behind it he stands under the roof of the lane, and what light
+  // there is comes in through the gate. So he rides out of the dark into the hall.
+  const lane=dress?0:smooth(60,66,abs(at.z)),kept=1-lane*(1-inLane-(1-inLane)*smooth(.03,.92,openAt(at.x,at.y+.4,at.z)))
+  place.groundSky.value.setScalar(now*kept)
   // The first picture carries the colour of the sky, so the sun is measured against that.
   beam.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(sun.intensity)
-  const grey=lum(up);place.groundSun.value.set(beam.x*grey/up.x,beam.y*grey/up.y,beam.z*grey/up.z)
+  const grey=lum(up);place.groundSun.value.set(beam.x*grey/up.x,beam.y*grey/up.y,beam.z*grey/up.z).multiplyScalar(kept)
   // His shadow lies where the sun throws the middle of his body, longer the lower it stands.
   const p=sun.position,t=sun.target.position,sx=p.x-t.x,sy=max(1,p.y-t.y),sz=p.z-t.z,a=shade.bodyA.value[0],b=shade.bodyB.value[0],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,hx=sx/sy,hz=sz/sy
   place.shadowTurn.value.set(dx/l,dz/l)
   place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
-  harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now)
-  for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now}
+  harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now*kept)
+  for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
  }
  return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null}}
 })
