@@ -10,15 +10,20 @@ import {elsewhere,type Star} from './cast'
 import {bones} from './crowd-pack'
 import {hems} from './cast-hem'
 import {mane,manes,scalp} from './cast-strands'
+import {smaller} from '../view/textures'
 
-type Ready={pack:Packed,colour:HTMLImageElement,slope:HTMLImageElement}
+type Photo=HTMLImageElement|T.CompressedTexture
+type Ready={pack:Packed,colour:Photo,slope:Photo}
 const ready=new Map<string,Ready>()
 export const loadCast=()=>load('./crowd/cast.bin')
 // People in a file of their own come in the same way (givers.ts).
 export async function load(url:string){
  const file=await fetch(url);if(!file.ok)return
  const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();URL.revokeObjectURL(i.src);return i}
- await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{const [colour,slope]=await Promise.all([picture(pack.colour),picture(pack.slope)]);ready.set(pack.who,{pack,colour,slope})}))
+ const best=async(name:string,b:Blob,srgb:boolean):Promise<Photo>=>await smaller('crowd/cast/'+name,{srgb,up:false,near:true})??picture(b)
+ await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{
+  // The compressed twin (tools/assets/compress.mjs) takes a quarter of the memory on the card. The WebP in the body is there if it fails.
+  const [colour,slope]=await Promise.all([best(pack.who,pack.colour,true),best(pack.who+'-slope',pack.slope,false)]);ready.set(pack.who,{pack,colour,slope})}))
 }
 // A check has numbers and no pictures.
 export const known=(pack:Packed)=>{const none={width:4,height:4} as HTMLImageElement;ready.set(pack.who,{pack,colour:none,slope:none})}
@@ -177,8 +182,11 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
  for(let i=0;i<6;i++)g.setAttribute('face'+i,new T.InterleavedBufferAttribute(f,3,i*3))
  const index=new Uint16Array(pack.full.length+pack.lite.length);index.set(pack.full);index.set(pack.lite,pack.full.length);g.setIndex(new T.BufferAttribute(index,1))
  const reach=new T.Sphere(new T.Vector3(place.x,place.y+.9,place.z),1.9);g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
- const texture=(i:HTMLImageElement,srgb:boolean)=>{
+ const texture=(i:Photo,srgb:boolean)=>{
   const key=who+srgb+low,had=pictures.get(key);if(had){had.of++;return had.t}
+  if(i instanceof T.CompressedTexture){
+   const levels=(i.mipmaps as unknown as {data:Uint8Array,width:number,height:number}[]).slice(low?1:0),t=new T.CompressedTexture(levels as never,levels[0].width,levels[0].height,i.format as T.CompressedPixelFormat,i.type)
+   t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
   const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
  const eyes=eyesOf(pack),own=looks[who]??looks.steward
