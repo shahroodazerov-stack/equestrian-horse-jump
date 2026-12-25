@@ -309,7 +309,7 @@ export const lane={
  clear:['He was clear last time, so don’t change anything.'],
  tired:['He’s a bit tired today. Leave him alone wherever you can.'],
  // What this course asks.
- seen:['Take your time to number #. They had one just like it down all through the first class.'],
+ seen:['Take your time to number #. The first class had one just like it, and that’s where the poles fell.'],
  parts:['Number # is where they’ll have it down. Sit up after the first part.','Give him time at number #. In quietly, and then ride.'],
  big:['Number # is the big one. Leg on, and leave his mouth alone.','Keep something in hand for number #. That’s the big one.'],
  calm:['You know the course. Breathe out, and then go.','Jump the first one before you think about the rest.'],

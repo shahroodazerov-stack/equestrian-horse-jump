@@ -50,6 +50,10 @@ Two people who call live sport. They did not write it down first, so a line must
 
 No more than five come in one round, and their topics end with `!!`, which means once in an evening. After the sixth round nobody hears them again. `tests/show/newcomer.test.ts` rides 32 rounds and checks each of them against the ride. `npx tsx tools/show/read.ts beginner 0 3 new` prints a few to read.
 
+## After the third pole
+
+A player with three poles down and four fences left hears what is still worth riding for: Isolde asks for three fences in a row that stay up (`dare`). If they come, one of the two says so at once (`dared`), and when nothing has fallen for four fences at the end, her last word is about that. The lines that send somebody home, that he might as well pull up, are for the other riders (`you:false`). `tests/show/from-here.test.ts`.
+
 ## How to add a line
 
 Lines live in `web/show/lines/en/`. Find the group and add a row:

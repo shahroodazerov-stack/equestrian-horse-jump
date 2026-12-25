@@ -4,6 +4,7 @@ import type {Tongue} from '../commentary'
 import {again} from './en/again'
 import {detail} from './en/detail'
 import {face} from './en/face'
+import {fromHere} from './en/again-from-here'
 import {going} from './en/going'
 import {newcomer,newcomerOut} from './en/newcomer'
 import {place} from './en/place'
@@ -20,4 +21,4 @@ import {after,before,horse,inside,number,opens,rider,say} from './en/words'
 
 // The two at the microphone belong to this game and to nobody else.
 export const en:Tongue={voices:{caller:'Fergal Dunmore',expert:'Isolde Farrant'},pace:2.6,say,inside,number,rider,horse,before,after,opens,
- lines:[...walk,...ride,...detail,...going,...trouble,...result,...place,...talk,...single,...rounds,...again,...face,...rival,...newcomer],woods:[...woods,...newcomerOut]}
+ lines:[...walk,...ride,...detail,...going,...trouble,...result,...place,...talk,...single,...rounds,...again,...face,...rival,...newcomer,...fromHere],woods:[...woods,...newcomerOut]}

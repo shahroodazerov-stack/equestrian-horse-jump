@@ -22,6 +22,8 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  // What a thing costs, for somebody who has never watched this.
  // `cost` is the call itself, `rule` what the expert says to it.
  |'cost'|'rule'
+ // After the third pole: three in a row are asked for, and they came.
+ |'dare'|'dared'
 type Range=readonly [number,number]
 type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:readonly NonNullable<Facts[K]>[])
 // All of it has to hold. A number wants that number, a pair of numbers a range
@@ -165,6 +167,8 @@ export class Commentary{
  private over=false
  private line:Jump[]=[]
  private streak=0
+ // Fences in a row that stayed up since three were asked for, -1 when nobody has asked.
+ private kept=-1
  private halted=0
  private on:Said['on']='enter'
  private gate=-1
@@ -297,6 +301,7 @@ export class Commentary{
   const down=j.down&&(j.fell??0)<=t
   if(down)this.rails.push(j);if(j.wet)this.wets.push(j.gate);if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!down)this.rubs++
   this.streak=j.touched||j.wet?0:this.streak+1
+  if(this.kept>=0)this.kept=down||j.wet?0:this.kept+1
   this.lift=t+Math.round(this.ahead(j.gate,m.speed??j.speed)*rate)
   const room=(this.lift-t)/rate-.65,fell=down||j.wet
   if(down)this.owed.push(j)
@@ -315,12 +320,13 @@ export class Commentary{
   // Nobody calls the fifth rail like the first. From the fourth on every other
   // one falls without a word, and nobody finds a landing neat.
   if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.56)){this.cue=undefined;this.owed=[]}
+  if(this.kept===3&&!fell&&!j.last&&!this.topics.has('dared'))this.cue='dared'
  }
  // The pole has rolled off after all, when he had landed already. Whoever was just saying that
  // it stays up stops there.
  private rolled(m:Moment,j:Jump){
   if(this.rails.includes(j))return
-  this.rails.push(j);this.rubs--;this.streak=0
+  this.rails.push(j);this.rubs--;this.streak=0;if(this.kept>=0)this.kept=0
   if(this.done_!==j||this.over)return
   this.hush(m.tick);this.owed.push(j);this.open_={jump:j,own:this.jumped(j)}
   this.cue=this.owed.length>1?'recap':'rail';this.think=m.tick+10
@@ -364,10 +370,11 @@ export class Commentary{
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
   // What it costs, while it can be seen. Three such sentences are enough for one round.
-  if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:6
+  if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:7.5
+  if(this.kept<0)w.dare=due?7.5:9
   if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
   for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5)}
-  const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
+  const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
  }
  // The last line of a clear round. The picture speaks. A jump-off has eight fences and a
@@ -378,7 +385,7 @@ export class Commentary{
  private facts():Facts{
   const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,phase:'ride',...(m?sinceFacts(m):{})};if(!m)return f
   if(this.airs.length>2){f.least=Math.min(...this.airs);f.spread=Math.max(...this.airs)-f.least}
-  f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak
+  f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak;if(this.kept>=0)f.kept=this.kept
   const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
   const next=this.over?undefined:this.all.find(w=>w.i>(j&&!this.halted?j.gate:m.gate-1)),halted=!!this.halted
   if(halted)f.halted=true

@@ -249,7 +249,7 @@ export const result=[
   d12:['I’ve had one of those and it’s awful.',{rails:[4,14],time:[1,999]}],
   d13:['Doesn’t seem to have bothered the horse too much.',{rails:[4,14],time:[1,999],stage:'first',stops:0}],
   d14:['{Rails} down, and {he} kept jumping, which not all of them do.',{rails:[4,14],stops:0,time:[1,999]}],
-  d15:['Never had a good canter at any point, that’s the problem.',{rails:[4,14],root:['turn','balance'],time:[1,999]}],
+  d15:['Never had a good canter at any point, that’s the problem.',{you:false,rails:[4,14],root:['turn','balance'],time:[1,999]}],
   d16:['They’ll have to watch that one back.',{rails:[3,14],stage:'first'}],
   d17:['I don’t know what happened there, {he\'s} better than that.',{rails:[4,14],stage:'first'}],
   j21:['Had to have a go.',{stage:'jumpoff',faults:[8,40],tempo:['quick','even'],time:[1,999]}],
