@@ -17,12 +17,14 @@ export function powder(world:T.Object3D,air:T.Color,sun:T.Vector3,key:T.Vector3,
   vertexShader:`attribute vec4 spot,kind;varying vec2 p_;varying vec4 k_;varying float glow_,lamp_;uniform vec3 sun;uniform vec4 lampAt;
    void main(){p_=position.xy;k_=kind;vec4 c=viewMatrix*vec4(spot.xyz,1.);float a=kind.y*6.28;vec2 q=vec2(position.x*cos(a)-position.y*sin(a),position.x*sin(a)+position.y*cos(a));c.xy+=q*spot.w;c.z+=spot.w*.4;
     glow_=pow(max(0.,dot(normalize(spot.xyz-cameraPosition),sun)),4.);
-    vec3 l_=lampAt.xyz-spot.xyz;float d_=dot(l_,l_);l_/=sqrt(d_);lamp_=lampAt.w*smoothstep(.10,.50,l_.y)/(.22+d_)*(.45+2.4*pow(max(0.,dot(normalize(spot.xyz-cameraPosition),l_)),3.));
+    vec3 l_=lampAt.xyz-spot.xyz;float d_=dot(l_,l_);l_/=sqrt(d_);lamp_=lampAt.w*smoothstep(.02,.42,l_.y)/(1.1+.42*d_)*(.55+1.5*pow(max(0.,dot(normalize(spot.xyz-cameraPosition),l_)),3.));
     gl_Position=projectionMatrix*c;}`,
   fragmentShader:`varying vec2 p_;varying vec4 k_;varying float glow_,lamp_;uniform vec3 air,key,lampTone;${noiseShader}
    void main(){float d=length(p_);if(d>1.)discard;vec2 q=p_*1.7+k_.y*37.;float n=noise(q)*.55+noise(q*2.3+4.)*.30+noise(q*5.3)*.15,a;vec3 c;
     if(k_.z<.5){a=smoothstep(1.,.15,d)*smoothstep(.25,.75,n+.25*(1.-d))*k_.x;c=air*.98+key*(.055+.42*glow_);}
-    else if(k_.z<1.5){a=smoothstep(1.,.1,d)*smoothstep(.30,.68,n+.22*(1.-d))*k_.x;c=air*.80+key*(.07+.24*glow_)+lampTone*lamp_*(.55+.9*n);}
+    else if(k_.z<1.5){a=smoothstep(1.,.1,d)*smoothstep(.30,.68,n+.22*(1.-d))*k_.x;c=air*.80+key*(.07+.24*glow_)+lampTone*lamp_*(.55+.9*n);
+     // In the light of a lamp one sees that it is dust and no mist: thick in one place and thin beside it.
+     a*=mix(1.,1.7*smoothstep(.30,.72,noise(q*3.4+11.)*.6+noise(q*7.9)*.4),step(.0001,lampTone.r));}
     else if(k_.z>2.5){a=smoothstep(1.,.2,d)*k_.x;c=air+lampTone*lamp_*3.4;}
     else{a=smoothstep(1.,.62,d+.7*(n-.5))*k_.x;c=air*.60+key*(.06+.10*max(0.,p_.y)+.08*glow_);}
     if(a<.004)discard;gl_FragColor=vec4(c,a);}`})

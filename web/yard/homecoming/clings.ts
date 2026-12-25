@@ -35,7 +35,7 @@ export function reach(){
 export type Clings=ReturnType<typeof clings>
 export function clings(l:Loose,light:T.Object3D,shape:T.BufferGeometry,few:boolean){
  const g=l.limber((light.getObjectByName('Thalia') as T.Mesh).geometry),P=g.attributes.position,N=g.attributes.normal,I=g.attributes.skinIndex,W=g.attributes.skinWeight,r=rand(733)
- const most=few?70:230,stuff=new T.MeshStandardMaterial({color:0xffffff,roughness:.6}),mesh=new T.InstancedMesh(shape,stuff,most);mesh.name='straw on him';mesh.castShadow=!few;mesh.receiveShadow=true;mesh.frustumCulled=false;l.root.add(mesh)
+ const most=few?90:300,stuff=new T.MeshStandardMaterial({color:0xffffff,roughness:.6}),mesh=new T.InstancedMesh(shape,stuff,most);mesh.name='straw on him';mesh.castShadow=!few;mesh.receiveShadow=true;mesh.frustumCulled=false;l.root.add(mesh)
  // Back, flanks, neck and croup, more of it above than below, and nothing on the legs and the face.
  const c=new T.Color(),p=V(),n=V(),a=V(),s=V(),o=V(),e=new T.Matrix4(),m=new T.Matrix4(),none=new T.Matrix4().makeScale(0,0,0)
  type Stuck={v:number,on:T.Matrix4,x:number,chance:number,state:0|1|2,stays:boolean}
@@ -44,7 +44,7 @@ export function clings(l:Loose,light:T.Object3D,shape:T.BufferGeometry,few:boole
   const v=Math.floor(r()*P.count);p.fromBufferAttribute(P,v);if(p.y<.98||p.x>1.02||p.x<-1.0||p.y<1.15&&r()<.6||all.some(q=>o.setFromMatrixPosition(q.on).distanceToSquared(p)<.0009))continue
   // It lies along the hair more often than across it, and one end stands off.
   n.fromBufferAttribute(N,v).normalize();const t=PI*(r()+r()-1)*.75;a.set(-cos(t),-sin(t),.3*(r()-.5));a.addScaledVector(n,-a.dot(n)).normalize().addScaledVector(n,.05+.28*r()**2).normalize();s.crossVectors(a,n).normalize();n.crossVectors(s,a)
-  const long=mix(.035,.17,r()**1.5),leaf=r()<.3,w=leaf?mix(.22,.42,r()):mix(.12,.19,r()),h=leaf?.06:w;o.copy(p).addScaledVector(n,.003+.004*r()).addScaledVector(a,.42*long)
+  const long=mix(.03,.13,r()**1.4),leaf=r()<.35,w=leaf?mix(.26,.46,r()):mix(.17,.26,r()),h=leaf?.06:w;o.copy(p).addScaledVector(n,.003+.004*r()).addScaledVector(a,.42*long)
   all.push({v,on:new T.Matrix4().set(a.x*long,n.x*h,s.x*w,o.x,a.y*long,n.y*h,s.y*w,o.y,a.z*long,n.z*h,s.z*w,o.z,0,0,0,1),x:p.x,chance:r(),state:0,stays:r()<.13})
   const k=mix(.6,1.1,r());mesh.setColorAt(all.length-1,r()<.3?c.setRGB(.58*k,.48*k,.32*k):c.setRGB(.48*k,.35*k,.165*k))
  }

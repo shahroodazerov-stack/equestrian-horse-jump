@@ -96,7 +96,7 @@ export function rolls(t:number):Rolls{
 export const shaking={long:2.0,beat:4.1}
 export function shakes(u:number){
  const part=(from:number,to:number)=>ease((u-from)/.28)*(1-ease((u-to+.45)/.45)),wave=(late:number)=>sin(2*PI*shaking.beat*u-late),head=part(0,1.35),trunk=part(.22,1.70),rear=part(.45,shaking.long)
- return {bend:[-.10*head,.16*head*wave(.7),.42*head*wave(0),.10*head,0] as Neck,sway:[0,-.018*trunk,.010*trunk*wave(1.0),.062*trunk*wave(1.2),0,.016*rear*wave(2.2)] as [number,number,number,number,number,number],wag:[.75*rear*wave(2.8),.12*rear] as [number,number],pin:.45*head,shut:.75*head,level:-.12-.30*head,over:rear}
+ return {bend:[-.10*head,.16*head*wave(.7),.52*head*wave(0),.10*head,0] as Neck,sway:[0,-.018*trunk,.010*trunk*wave(1.0),.080*trunk*wave(1.2),0,.016*rear*wave(2.2)] as [number,number,number,number,number,number],wag:[.75*rear*wave(2.8),.12*rear] as [number,number],pin:.45*head,shut:.75*head,level:-.12-.30*head,over:rear}
 }
 // --- Lying down to rest -------------------------------------------------------------------
 // He goes down as he does for a roll and stays on his breastbone. If he feels at home he lets himself go on
