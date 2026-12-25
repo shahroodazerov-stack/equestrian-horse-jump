@@ -181,14 +181,14 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
- const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help)
+ const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help,run.version>=30&&app.course.mode!==2)
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
   case 'canter':return [input.device==='pad'||own?'jump':'up',tr`Canter`]
   // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
   case 'gallop':return own?['',hint('seatUp')+hint('reinOut')+hint('jump')+tr`Light seat, long reins, leg`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
   case 'check':return help.takeOff?['down',tr`Bring him back`]:['',hint('seatIn')+hint('reinIn')+hint('collect')+tr`Sit down, short reins, take`]
-  case 'leg':return ['jump',own?tr`Leg, on the third beat`:tr`Leg as the shoulders lift`]
+  case 'leg':return ['jump',help.takeOff?tr`Leg`:own?tr`Leg, on the third beat`:tr`Leg as the shoulders lift`]
   case 'hands':return ['collect',tr`Take, and give`]
   case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
  }

@@ -7,7 +7,7 @@ import {St,packAssists,presets,type Assists} from '../../content/ride-events'
 import {empty,followLine,nearest,ahead,angle,type Controls} from '../../web/sim'
 import {len,type Course,type P} from '../../content/courses'
 import {approach} from '../../web/stride'
-import {Eye,cueOf,type Taught} from '../../web/ride/cue'
+import {Eye,asksLeg,cueOf,type Taught} from '../../web/ride/cue'
 import {roomToTurn,roundAgain} from '../../web/ride/round-again'
 import {walk,type Stop,type Walk} from './walk'
 import {Hands,Keys,type Timing} from './hands'
@@ -25,6 +25,7 @@ export type Skill={
  forget:number    // share of fences where he leaves out one thing: filling, sitting up or the leg
  pace?:number     // holds this much leg and does nothing else
  hold?:number     // and this much hand
+ legs?:boolean    // gives a leg before a big fence when the page asks for it, with everything else ridden for him
  late?:number     // begins everything this many strides later
  dull?:boolean    // does not look for a distance at all
  think:number     // seconds between two decisions with leg and hand
@@ -33,9 +34,11 @@ export type Skill={
  taught?:Taught   // in a lesson: what the page asks of him so far
  deaf?:(keyof Taught)[] // and the prompts he takes no notice of
 }
-export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard',Skill>={
+export const skills:Record<'pace'|'beginner'|'prompted'|'good'|'near'|'keyboard',Skill>={
  pace:{name:'pace only',help:presets.guided,line:true,react:.25,half:0,see:0,clock:0,wander:0,feel:0,forget:0,think:1,pace:.25},
- beginner:{name:'beginner',help:presets.guided,line:true,react:.45,half:0,see:0,clock:.2,wander:0,feel:.2,forget:.25,late:2,dull:true,think:.8},
+ beginner:{name:'beginner',help:presets.guided,line:true,react:.45,half:0,see:0,clock:.2,wander:0,feel:.2,forget:.25,late:2,dull:true,think:.8,legs:true},
+ // Somebody new who steers and does what the page says, and it says one thing: the leg before a big fence.
+ prompted:{name:'prompted',help:presets.guided,line:true,react:.32,half:0,see:0,clock:.12,wander:.12,feel:.05,forget:.1,think:1,pace:0,legs:true},
  good:{name:'good',help:presets.club,line:false,react:.25,half:.2,see:.07,clock:.08,wander:.22,feel:.08,forget:.05,think:.4,body:{beat:.035,fold:.06}},
  near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.022,feel:.008,forget:.005,think:.2,body:{beat:.012,fold:.015}},
  keyboard:{name:'keyboard',help:presets.club,line:false,react:.25,half:.22,see:.09,clock:.1,wander:.25,feel:.11,forget:.06,think:.4,body:{beat:.042,fold:.07,keys:true}}
@@ -204,6 +207,10 @@ export class Rider{
   this.aid(s,o,q,m)
   const left=s[St.Left]
   this.body?.ride(s,m,[m[1],m[2],m[3]],left>=0&&left<1.25)
+  if(skill.legs&&c.mode!==2){
+   while(m.length<10)m.push(0)
+   if(asksLeg(o,q.g)&&this.skip!=='leg')m[8]=m[9]=1
+  }
   this.fingers?.through(s,m,c.mode===2)
   return m
  }
