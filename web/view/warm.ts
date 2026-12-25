@@ -48,6 +48,13 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
    show((m as T.MeshStandardMaterial).map)
   }
  })
+ // One picture of everything, four pixels wide, also of what stands behind the camera.
+ // It takes the shapes and the bones to the card. The first cut to another side of the
+ // ring would otherwise wait for them.
+ const held:T.Object3D[]=[],{autoUpdate,needsUpdate}=r.shadowMap
+ sc.traverse(o=>{if(o.frustumCulled){held.push(o);o.frustumCulled=false}})
+ r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false
+ try{r.render(sc,camera)}finally{for(const o of held)o.frustumCulled=true;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate}
  r.setRenderTarget(was);room.dispose()
  return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
