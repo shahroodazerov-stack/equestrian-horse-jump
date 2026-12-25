@@ -578,7 +578,7 @@ Ahead ahead(float way,const Gate&g){
  return best;
 }
 float boldness(float asked){
- return tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*s.imp+.10f*s.flow+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
+ return tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*(helps(0)?max(.9f,s.imp):s.imp)+.10f*s.flow+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
 }
 
 // ---- Take-off ------------------------------------------------------------
@@ -1468,7 +1468,9 @@ constexpr float ford=.45f; // metres of water over the ground of a hollow and of
 // The leg. How long it presses is how strong it is. One that stays on goes dead, and one that
 // comes while the hind foot stands only bothers him: he stops listening.
 void pressing(horse::Aids&a){
- const float strong=300*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
+ // Beside the leg that the help gives, his own is only a word more: what it adds is power (carry()).
+ const bool aided=helps(0)&&s.mode!=2;
+ const float strong=(aided?60.f:300.f)*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
  for(int i=0;i<2;i++){
   const float l=clamp(input.leg[i]);
   if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=w.said=0;
@@ -1477,7 +1479,7 @@ void pressing(horse::Aids&a){
   a.leg[i]=n;
   if(l>0){
    w.given+=one;w.met+=one*open;s.beat=w.met/max(.001f,w.given);
-   w.dull=clamp(w.dull+one*(.03f+.34f*(1-open))*(1+.5f*settings[34]));
+   if(!aided)w.dull=clamp(w.dull+one*(.03f+.34f*(1-open))*(1+.5f*settings[34]));
    s.heat=clamp(s.heat+one*tune.spurHeat*settings[34]*w.t.temper);
   }
  }
@@ -2067,7 +2069,10 @@ ABI int sim_step(){
    if(fabsf(near)>best)continue;
    const float toward=dx*g.dx+dz*g.dv;
    if(toward<-.28f&&near>=g.depth&&near<g.depth+.3f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.28f&&s.speed>.7f){
-    emit(WrongFence,i);if(s.start>=0&&!(xc&&helps(0)))end(3,s.tick);else refuse(i);break;
+    emit(WrongFence,i);
+    // Who has the leg ridden for him is stopped there and shown the way. It costs the four faults of a stop and does not count as one.
+    if(s.start>=0&&!helps(0))end(3,s.tick);else{if(!xc)s.refusals--;refuse(i);}
+    break;
    }
    if(toward<.42f||near>.05f||(g.kind==Edge&&w.jumped&&w.signal&&i==w.active))continue; // with his forefeet up a step he has done it
    const float d=-near/toward,off=across(g,s.u+dx*d,s.v+dz*d);
@@ -2219,8 +2224,8 @@ s.reach=s.air<0?0:wave(s.air);
   if(!w.signal&&(on||cross(g,u,v,s.u,s.v)>=0)){
    w.signal=1;s.efforts++;s.effort=i;
    if(g.number!=gates[int(s.next)].number||g.part!=gates[int(s.next)].part){
-    // Who still has the leg ridden for him pays for it across the country, and may go on.
-    if(s.mode==2&&helps(0))fault(i,WrongFence,20);else{emit(WrongFence,i);end(3,s.tick);}
+    // Who still has the leg ridden for him pays for it and may go on.
+    if(helps(0))fault(i,WrongFence,s.mode==2?20:8);else{emit(WrongFence,i);end(3,s.tick);}
    }
    else{
     s.alt=g.alt;emit(Over,i,g.alt);s.next++;

@@ -181,6 +181,10 @@ export class Rider{
    m[0]=this.steer(o[1]+Math.sin(yaw)*o[4]*t,o[2]+Math.cos(yaw)*o[4]*t,yaw,Math.max(2,o[4]),path,j,this.drift)
    m[0]=Math.round(m[0]*64)/64
   }else m[0]=Math.round(followLine(s,w.path,this.j)*1000)/1000
+  if(skill.legs&&c.mode!==2){
+   while(m.length<10)m.push(0)
+   if(asksLeg(o,q.g)&&this.skip!=='leg')m[8]=m[9]=1
+  }
   if(skill.pace!==undefined){m[1]=skill.pace;m[3]=skill.hold??0;return m}
   if(skill.keys)return this.keyboard(s,m)
   if(this.man){
@@ -207,10 +211,6 @@ export class Rider{
   this.aid(s,o,q,m)
   const left=s[St.Left]
   this.body?.ride(s,m,[m[1],m[2],m[3]],left>=0&&left<1.25)
-  if(skill.legs&&c.mode!==2){
-   while(m.length<10)m.push(0)
-   if(asksLeg(o,q.g)&&this.skip!=='leg')m[8]=m[9]=1
-  }
   this.fingers?.through(s,m,c.mode===2)
   return m
  }
@@ -266,7 +266,8 @@ export class Rider{
   const {skill,c,walk:w}=this,want=plan(q,this.fast),since=(s[0]-this.landed)/120
   const left=q.at-w.at[this.j],stride=Math.max(2.4,o[9]||3.6),away=this.way?20:left/stride-.6
   const felt=(x:number,k:number)=>clip(x+skill.feel*Math.sin(s[0]*.013+k+q.i*2.3)*1.4)
-  const imp=felt(o[St.Impulsion],1),bal=felt(o[11],2),heat=o[St.Heat]
+  // Whose canter is ridden for him gives power with the leg, when the page asks, and not with pace.
+  const imp=skill.legs?1:felt(o[St.Impulsion],1),bal=felt(o[11],2),heat=o[St.Heat]
   // The clock: what the course allows, and a little in hand.
   const cruise=clip(c.len/c.limit*1.07,5.7,6.6)+this.fast
   const near=away<7-(skill.late??0),bend=Math.abs(o[14])>.3||Math.abs(w.turn[Math.min(this.j+8,w.turn.length-1)])>.05
