@@ -4,6 +4,7 @@
 // the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
 import {filtered,nearTrees,rocked} from './near-trees'
 import {breath,grown,grownBy} from './nature/wind'
+import {crisp,dissolve,edges,first} from './nature/edges'
 import * as T from 'three'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
@@ -72,7 +73,7 @@ export function loadForest(){
   }))
  })()
 }
-const lobes=`
+const lobes=edges+`
  uniform sampler2D wood,sunlit;uniform vec4 page,page2;uniform vec2 metres;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
  // The nearest of many scattered leaves: distance from its middle, its own number and the light across it.
  vec4 leaves(vec2 g){vec2 i=floor(g);vec4 r=vec4(9.,0.,0.,0.);
@@ -84,10 +85,12 @@ const lobes=`
  float turn_(vec2 q,vec2 metres,float fine){vec2 p=q*metres;float n=smoothstep(.12,.88,lump(p*.9+7.)*.62+lump(p*2.3+31.)*.38);return mix(n,leaves(p*6.5).y,.45*fine);}
  // How much of the picture stands: all of it at one, none at zero, soft for the width of a leaf's edge.
  float stands(float n,float k){return smoothstep(0.,.07,k*1.07-n);}
- vec3 lit0,lit1;
+ vec3 lit0,lit1,out_;
  void RE_Crown(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
   float front=w.x*(d.x>0.?lit0.x:lit0.y)+w.y*max(0.,sign(d.y))*lit0.z+w.z*(d.z>0.?lit1.x:0.),back=w.z*(d.z>0.?0.:lit1.y);
+  // Where more light comes in from one side, there the bough looks out. That is its normal.
+  front*=.62+.92*smoothstep(-.35,.85,dot(d,out_));
   // Leaves held against the sun glow yellow-green.
   reflectedLight.directDiffuse+=directLight.color*(front+back*THROUGH)*1.12*BRDF_Lambert(material.diffuseColor);
  }
@@ -115,7 +118,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number}  // strand: where the sea begins, for trees that its wind has bent
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
+const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={hazel0:4.4,hazel1:2.6,briar0:1.7,'briar0+':1.7,banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -163,7 +166,7 @@ const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|o
 // colour. A dye that makes orange leaves green made their stems violet.
 const twoTone=(name:string)=>/^(maple|oak|beech|birch)/.test(name)
 const petals=(name:string)=>name.startsWith('cherry')
-const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[23]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
+const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
 export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
  if(!known.has(root)){const l:((camera:T.Camera,limit:number,most:number)=>void)[]=[];root.traverse(o=>{if(o.userData.close)l.push(o.userData.close)});known.set(root,l)}
@@ -176,7 +179,7 @@ export function travelling(sc:T.Scene,capacity:number,look:Look){
  return {wave:made.wave,fill(plan:readonly Plant[]){const sets=cast(plan,0,true);for(const [name,s] of made.stands)stand(s,sets.get(name)??[],look)}}
 }
 function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
- const breeze={value:0},group=new T.Group(),stands=new Map<string,Stand>();group.name=look.name;sc.add(group)
+ const breeze={value:0},group=new T.Group(),stands=new Map<string,Stand>();group.name=look.name;sc.add(group);first(group)
  for(const [name,n] of counts){
   const e=book?.[name]??book?.[plain(name)],maps=ready.get(name)??ready.get(plain(name))
   if(!e||!maps)continue
@@ -186,7 +189,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
   const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
-   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,breath,grown,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
+   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,breath,grown,crisp,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
   s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
@@ -218,14 +221,22 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
        // Front leaves, then the darker ones between them, then the gaps.
        float front=smoothstep(.40,.30,a.x),behind=smoothstep(.46,.34,b.x);
        leaf=mix(mix(.30,.52+.34*b.y,behind),.80+.42*a.y+.55*a.z,front);leaf=mix(1.,leaf,close_);cut_.x=close_*mix(mix(-.60,-.05,behind),.16,front);}
-      float solid=(mix(c0.a,c1.a,mixed)+cut_.x*step(.02,mix(c0.a,c1.a,mixed)))*(1.+${petals(name)?'.13':'.22'}*level)*mix(.3,1.,stays)*step(.001,stays),edge=(solid-${/^(cypress[01]|bush|stone[01])/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
-      if(edge<.5)discard;
+      // The copies of the picture hold how much of each pixel is leaf. That is the cover, no more and no less. Where there
+      // is one sample for a pixel, thin crowns are helped a little before the cut.
+      float solid=mix(c0.a,c1.a,mixed);solid=(solid+cut_.x*step(.02,solid))*mix(1.+${petals(name)?'.13':'.22'}*level,1.,crisp)*mix(.3*(1.-crisp),1.,stays)*step(.001,stays);
+            diffuseColor.a=rim(crisp>.5?smoothstep(.04,.96,solid):solid,${/^(cypress[01]|bush|stone[01])/.test(name)?'.24':'.38'},rimOwn(seen.xy*vec2(textureSize(wood,0)),level));if(diffuseColor.a<.03)discard;
       float t0=(1.-mixed)*(c0.a+1e-3),t1=mixed*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
       lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)).rgb,share);
       lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
       lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;
+      out_=normalize(vec3(lit0.x-lit0.y,.75*lit0.z+.02-.25*(lit0.x+lit0.y),lit1.x-lit1.y+.25));
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share);
+      // A leaf in the sun beside a leaf in the shade is what the eye takes for a crown. The smaller copies and the packing
+      // wash that out, so each is set off again against the bough it belongs to, down to the size of a pixel.
+      {const vec3 y_=vec3(.3,.6,.1);float round_=dot(mix(texture2D(wood,vec2(seen.x,1.-seen.y),2.6).rgb,texture2D(wood,vec2(seen.z,1.-seen.w),2.6).rgb,share),y_),bark_=smoothstep(.96,1.06,diffuseColor.r/max(diffuseColor.g,.002))*(1.-smoothstep(.17,.23,diffuseColor.r));
+      vec2 texel=seen.xy*vec2(textureSize(wood,0))*.5;float grain=mix(rimOwn(texel,level),rimOwn(texel,level+1.),fract(level));
+      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),1.5),.40,2.1)*(.74+.68*grain),1.,bark_);}
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
       float stem_=${twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':'smoothstep(1.02,1.16,diffuseColor.r/max(diffuseColor.g,.002))'};
@@ -241,7 +252,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    }
    Object.assign(mat,{defines:{THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
    mat.customProgramCacheKey=()=>'crown'+sides+roof+petals(name)+(name==='bush0')+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
-   const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
+   const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){
     m.castShadow=true
     const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})

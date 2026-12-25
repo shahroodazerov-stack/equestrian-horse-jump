@@ -10,7 +10,8 @@ import {presetOf} from '../view/presets'
 // The test pictures (tools/shoot) load this file without the menus of the game,
 // where the state of the app would not load. A study answers for itself.
 let game:typeof import('../app/state')|undefined
-if(typeof document!=='undefined'&&document.getElementById('arena'))void import('../app/state').then(m=>{game=m})
+let honour:typeof import('../show/honour/stage')|undefined
+if(typeof document!=='undefined'&&document.getElementById('arena')){void import('../app/state').then(m=>{game=m});void import('../show/honour/stage').then(m=>{honour=m})}
 function rideOf(s:Float32Array):Run|undefined{
  if(!game)return
  const {app,motion}=game
@@ -27,6 +28,15 @@ const placeIn=(run:Run)=>(e:RideEvent)=>{
 }
 export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,at:placeIn(run)})
 told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}
+// The pair on its way in is a ride of its own, which has trotted for 420 ticks before it is
+// seen (web/show/ride-in.ts). At the prize-giving the clock is that of the ceremony.
+const trotted=420
+told.scene=s=>{
+ if(!game)return
+ const {app,motion}=game
+ if(app.screen==='honour'){const at=honour?.trial.state?.at;return at===undefined?undefined:{what:'prizes',age:at}}
+ if(app.screen==='riding'&&app.opening&&app.run&&!app.run.s[0]&&app.run.s!==s&&motion.display!==s&&s[0]>=trotted)return {what:'arrives',age:(s[0]-trotted)/120}
+}
 // How many of the public the present setting wants as figures. It may change while a venue stands.
 const crews={performance:0,balanced:200,cinematic:500}
 near.wanted=()=>game?.app.view?crews[presetOf(game.app.cfg.quality,!!game.app.view.software).name as keyof typeof crews]??500:500

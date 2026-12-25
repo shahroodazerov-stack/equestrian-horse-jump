@@ -3,12 +3,12 @@
 // shows the pair for two more (web/show/away.ts), then the page comes over the same
 // picture: after.ts. At home nobody films from the rail and the page comes sooner.
 // Here also stands who is where, for every kind of ride.
-import {since,goOn} from '../show/away'
+import {arrive,since} from '../show/away'
 import {skillOf} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import type {Course} from '../../content/courses'
+import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
-import {order,placeOf} from '../competition'
 import {ranked} from '../show'
 import {announce} from '../ui'
 import {entryName} from '../app/format'
@@ -16,12 +16,13 @@ import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
-import {type Row,type Standing} from './finish-words'
+import {roundRows,type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
 import {free} from './lens'
 
-// Seconds between the finish line and the page.
-export const comes=(c:Course)=>atHome(c)?2.5:5.2
+// Seconds between the finish line and the page. Whoever has ridden against you at home comes
+// back to you first, and the trainer says who has won.
+export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:5.2
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{
@@ -31,8 +32,7 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   return {waiting:out.waiting,open:false,rows:rows.map((r,i):Row=>({place:r.out?0:i+1,team:r.team,name:r.name,horse:r.horse,faults:r.out||last(r).faults===99?undefined:last(r).faults,time:r.out||last(r).faults===99?undefined:last(r).time,off:!!r.off,you:r.you}))}
  }
  if(q){
-  const all=order(q),name=entryName(app.course,app.horse)
-  return {open:!q.ended,points:true,rows:all.map((r):Row=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?name:'',...(r.out?{}:{faults:+r.total.toFixed(2),time:r.results.at(-1)?.time}),you:r.player}))}
+  return {open:!q.ended,points:true,rows:roundRows(q,entryName(app.course,app.horse))}
  }
  // The one who can still pass you is seen first: until then nobody names a place.
  if(app.course.entry)return held()?undefined:ownStanding(own??career.after())
@@ -59,7 +59,7 @@ export function verdict(){
  const host=document.getElementById('verdict');if(!host)return
  host.className='goon';host.innerHTML=`<button data-act="sheet" aria-label="${tr`To the result`}"></button>`
  announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${app.lastResult.result.score} faults.`)
- const wait=()=>{if(app.screen!=='away')return;if(since()>=comes(app.course))goOn();else requestAnimationFrame(wait)}
+ const wait=()=>{if(app.screen!=='away')return;if(since()>=comes(app.course))arrive();else requestAnimationFrame(wait)}
  requestAnimationFrame(wait)
 }
 // Until the page comes the pair has the whole picture.

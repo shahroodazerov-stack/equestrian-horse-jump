@@ -43,6 +43,7 @@
 //   gate=n,ahead,up,side,fov              look at jump n
 //   round    the whole schooling round of 5768 ticks. Without it the ride ends six metres after jump 1
 //   calm     with reduced motion
+//   scene=arrives,SECONDS   what the public does while a pair rides in, or scene=prizes,SECONDS at the prize-giving
 //   ring=n   the nth championship course  title  the picture of the home screen
 //   done=n   the crowd n seconds after a clear round
 //   ride=FILE   a saved ride in a file of its own, as it lies in a save. After a fall eye= is

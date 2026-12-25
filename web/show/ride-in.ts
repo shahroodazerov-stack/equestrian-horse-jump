@@ -9,8 +9,10 @@ import {PoseBuffer} from '../pose'
 import {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
 import {free,open} from './ground'
+import {ownBody} from '../ride/core'
 import {bare} from './honour/march'
 import {sight} from './replay/shots'
+import {led} from './way-out'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,max,abs,PI}=Math
 // Metres down the lane at the first picture, and the length of the whole in seconds.
@@ -18,7 +20,7 @@ const back=19.5
 export const lasts=7
 // The simulation knows no ground outside the boards, so there he rides so many metres
 // further in, and is seen where he belongs.
-const inward=24
+const deep=24
 // The gate belongs to the arena, the start line to the course. Where the two lie side
 // by side he stops at the start, otherwise he turns along the boards towards it and the
 // picture leaves him on his way.
@@ -29,8 +31,11 @@ export class RideIn{
  // Ticks since the first picture.
  ticks=0
  private readonly end?:P
- constructor(wasm:WebAssembly.Module,readonly course:Course,horse:number,version:number,mount?:Run['rec']['mount']){
-  const [x,y0]=course.spawn,y=y0+inward,a=course.yaw,gate=entryOf(course),from:P=[gate,y-back],post=inward-61
+ private readonly inward:number
+ constructor(wasm:WebAssembly.Module,readonly course:Course,horse:number,version:number,mount?:Run['rec']['mount'],
+  // So many metres further down the lane he begins.
+  further=0){
+  const inward=this.inward=deep+further,[x,y0]=course.spawn,y=y0+inward,a=course.yaw,gate=entryOf(course),from:P=[gate,y-back-further],post=inward-61
   this.end=beside(course)?[x,y]:undefined
   const run=this.run=new Run(wasm,{...bare(course),spawn:from,yaw:0},horse,0,0,0,undefined,{version,mount}),s=run.s
   // Straight down the lane, then to the place and the direction in which the ride begins.
@@ -49,15 +54,15 @@ export class RideIn{
   run.j=0;this.pose.previous.set(s)
  }
  private ride(gait:number,heard:(e:RideEvent)=>void){
-  const {run}=this,s=run.s,c=empty();c[6]=run.rec.help
+  const {run}=this,s=run.s,c=empty();c[6]=led(run.version,run.rec.help)
   if(s[0]%12===0&&s[5]!==gait)c[5]=s[5]<gait?1:gait?2:4
   this.pose.previous.set(s);run.step(c,heard)
  }
  get left(){const s=this.run.s;return !this.end?Infinity:hypot(this.end[0]-s[1],this.end[1]-s[2])*(s[2]>this.end[1]?-1:1)}
- // Each event at the place where it is seen.
- tick(heard:(e:RideEvent)=>void){this.ticks++;const d=this.left;this.ride(d>2.6?2:d>.8?1:0,e=>heard({...e,v:e.v-inward}))}
+ // Each event at the place where it is seen. On his own feet he needs longer to stand still.
+ tick(heard:(e:RideEvent)=>void){this.ticks++;const d=this.left,[walk,halt]=this.run.version>=ownBody?[6.4,4.2]:[2.6,.8];this.ride(d>walk?2:d>halt?1:0,e=>heard({...e,v:e.v-this.inward}))}
  // What is drawn, `part` of a tick after the last one.
- sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[2]-=inward;return s}
+ sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[2]-=this.inward;return s}
  private readonly shown=new Float32Array(stateSize)
 }
 // The lens stands inside the ring, low and near the way in, and looks at the gate.

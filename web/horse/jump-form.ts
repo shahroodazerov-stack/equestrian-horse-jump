@@ -34,8 +34,9 @@ export type Form={
  long:number   // too far: flat, stretched, forelegs reaching
  tired:number  // low and slow, hind legs trailing
  over:number   // far higher than needed: rounder, tighter, the quarters thrown up
+ free:number   // 1 everything came together, -1 nothing did: jump/together.ts
 }
-export const good:Readonly<Form>=Object.freeze({deep:0,long:0,tired:0,over:0})
+export const good:Readonly<Form>=Object.freeze({deep:0,long:0,tired:0,over:0,free:0})
 // Which number comes from where:
 //  deep   Jumped or TakeOff .jump.off below 0, all of it at 0.70 m too close; at least
 //         .5 after the event Chip if that was 0.30 m or more
@@ -44,12 +45,12 @@ export const good:Readonly<Form>=Object.freeze({deep:0,long:0,tired:0,over:0})
 //  over   .jump.up against the speed that this fence needs, all of it at 1 m/s more.
 //         A horse that has just touched a rail (Rattle, Rail) adds .4 for one fence
 // A take-off already carries off, up and impulsion, so the form is known in time.
-export function formOf(jump:Partial<Jump>|undefined,tank=1,height=1,shy=false):Form{
+export function formOf(jump:Partial<Jump>|undefined,tank=1,height=1,shy=false,free=0):Form{
  const off=jump?.off??0,need=Math.sqrt(2*g*Math.max(.3,height-.35)),up=jump?.up??need
  return {
   deep:Math.max(clip(-off/.7),0),long:clip(off/.8),
   tired:clip(Math.max((.45-tank)/.35,(.35-(jump?.impulsion??1))/.35)),
-  over:clip(up-need-.15+(shy?.4:0))
+  over:clip(up-need-.15+(shy?.4:0)),free
  }
 }
 
@@ -57,7 +58,7 @@ export function formOf(jump:Partial<Jump>|undefined,tank=1,height=1,shy=false):F
 // Take-off 3, rail touched 5, rail down 6, a short stride put in 22, one left out 23.
 // Rides before 22 tell nothing of this and get a good jump.
 type Told={type:number,tick:number,index?:number,value?:number,jump?:Partial<Jump>}
-export function formAt(events:readonly Told[],tick:number,height:(gate:number)=>number,tank=1):Form{
+export function formAt(events:readonly Told[],tick:number,height:(gate:number)=>number,tank=1,free=0):Form{
  let i=events.length-1
  while(i>=0&&(events[i].tick>tick||events[i].type!==3))i--
  if(i<0||!events[i].jump)return good
@@ -71,7 +72,7 @@ export function formAt(events:readonly Told[],tick:number,height:(gate:number)=>
   // A horse that fits one in and still comes right shows nothing: its value is metres.
   if(type===22)short=.5*clip((value??1)/.30);if(type===23)left=.5*clip((value??1)/.30)
  }
- const f=formOf(e.jump,tank,height(e.index??0),shy)
+ const f=formOf(e.jump,tank,height(e.index??0),shy,free)
  return {...f,deep:Math.max(f.deep,short),long:Math.max(f.long,left)}
 }
 
@@ -106,20 +107,20 @@ export function approachShape(strides:number,ready:number,over=1):Shape{
 // push and to the first forefoot, below nought after it. ready is how well the horse
 // was prepared for the take-off.
 export function jumpShape(since:number,until:number,push:number,ready:number,form:Form=good,manner:Manner=plain):Shape{
- const whole=since+until,flight=clip((since-push)/Math.max(.2,whole-push)),{deep,long,tired,over}=form
+ const whole=since+until,flight=clip((since-push)/Math.max(.2,whole-push)),{deep,long,tired,over}=form,free=Math.max(0,form.free),stiff=Math.max(0,-form.free)
  // Quarters down until the last part of the push, then everything opens.
  const sit=ramp(ready,.70,1)*(1-smooth((since-.18*push)/(.80*push))),open=smooth((since-.35*push)/(.65*push))*(1-smooth(flight/.30))
  // Round over the rail. A flat, tired or late jump has less of it.
- const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)
+ const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)*(1+.60*free-.45*stiff)
  // The quarters open out behind while the forelegs already look for the ground.
- const kick=smooth((flight-.52)/.26)*smooth((until+.05)/.18)*manner.fling*(1-.75*tired)*(1+.8*over)*(1-.4*long)
+ const kick=smooth((flight-.52)/.26)*smooth((until+.05)/.18)*manner.fling*(1-.75*tired)*(1+.8*over)*(1-.4*long)*(1+.35*free-.40*stiff)
  // Head and neck come up against the weight that falls on the forehand.
  const catching=smooth((.15-until)/.16)*smooth((.34+until)/.30)
  const rise=smooth(since/(.9*push))*smooth((.62-flight)/.55),fall=smooth((flight-.45)/.45)*smooth((until+.22)/.22)
  return {
   pitch:rise*(.21*deep-.17*long-.055*tired+.05*over)+fall*(-.14*deep+.13*long+.05*tired-.05*over),
-  neck:.250*catching+crest*(.24*deep+.01*long-.19*tired+.05*over-.40*(manner.round-1))+.02*rise*long,
-  head:-.150*catching+crest*(-.17*deep+.33*long+.05*tired-.06*over+.17*(manner.round-1))+.22*rise*long,
+  neck:.250*catching+crest*(.24*deep+.01*long-.19*tired+.05*over-.40*(manner.round-1)-.21*free+.15*stiff)+.02*rise*long,
+  head:-.150*catching+crest*(-.17*deep+.33*long+.05*tired-.06*over+.17*(manner.round-1)+.10*free-.09*stiff)+.22*rise*long,
   chest:-.085*crest*round,
   tuck:.135*sit-.060*open+.090*crest*round-.095*kick,
   arch:.006*sit+.034*crest*round,
@@ -127,7 +128,7 @@ export function jumpShape(since:number,until:number,push:number,ready:number,for
   sink:.022*sit,
   // Up to the horizontal with the push, a tight horse higher. Over the rail the trunk comes down between the
   // forelegs: there the foot curls more instead, or the elbow would shut.
-  lift:.17*smooth((since-.5*push)/(.9*push))*smooth((.42-flight)/.34)*(1-.8*deep)*(1-.4*tired)*(1-.5*long)*(1+.6*manner.tight)-.20*smooth((flight-.12)/.30)*smooth((.86-flight)/.30)
+  lift:.17*smooth((since-.5*push)/(.9*push))*smooth((.42-flight)/.34)*(1-.8*deep)*(1-.4*tired)*(1-.5*long)*(1+.6*Math.max(manner.tight,Math.min(1,manner.tight+.6*free)))-.20*smooth((flight-.12)/.30)*smooth((.86-flight)/.30)
  }
 }
 // Metres along the ride from a point on the ground to the nearest rail. The core counts
@@ -149,7 +150,7 @@ export function railGap(gates:readonly (Rail|undefined)[],x:number,z:number){
 export function hoofForm(fore:boolean,gap:number,foot:number,flight:number,form:Form=good,manner:Manner=plain){
  const free=smooth((gap-.25)/.45)*smooth(foot/.30)
  if(!free)return {x:0,y:0,curl:0}
- const {deep,long,tired,over}=form,early=smooth((flight+.12)/.16)*smooth((.55-flight)/.30),late=smooth((flight-.45)/.2)*smooth((1-flight)/.18)
- if(fore)return {x:free*early*(.32*long-.10*deep),y:free*(early*(-.27*deep-.01*long-.12*tired+.07*over)+.09*early*manner.tight),curl:free*early*(-.45*deep-.42*long-.2*tired+.20*manner.tight+.1*over)}
+ const {deep,long,tired,over}=form,tight=Math.max(manner.tight,Math.min(1,manner.tight+.6*Math.max(0,form.free))),early=smooth((flight+.12)/.16)*smooth((.55-flight)/.30),late=smooth((flight-.45)/.2)*smooth((1-flight)/.18)
+ if(fore)return {x:free*early*(.32*long-.10*deep),y:free*(early*(-.27*deep-.01*long-.12*tired+.07*over)+.09*early*tight),curl:free*early*(-.45*deep-.42*long-.2*tired+.20*tight+.1*over)}
  return {x:free*late*(-.14*(manner.fling-1)-.06*tired),y:free*late*(-.13*tired+.08*over+.12*(manner.fling-1)),curl:free*late*(-.2*tired+.15*over)}
 }

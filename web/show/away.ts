@@ -14,6 +14,8 @@ import {app,motion} from '../app/state'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
 import {beside} from '../interface/finish'
+import * as again from './again'
+import {besides,shownBeside} from './duel/play'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
 import {RideOut,seconds,type Tripod} from './way-out'
@@ -23,7 +25,7 @@ import './away.css'
 export const stand={home:false}
 // The camera of the ride goes along through the bend, then one on a tripod takes over.
 const cutAt=3
-let out:RideOut|undefined,carry=0,shot:Tripod|undefined,moved=0
+let out:RideOut|undefined,carry=0,shot:Tripod|undefined,moved=0,spent=0,left=false
 const eye=new PerspectiveCamera(30,1,.04,1800)
 
 export const leads=(faults:number,time:number)=>{
@@ -37,7 +39,7 @@ export function rideAway(){
  const run=app.run,r=app.lastResult.result
  if(r.status!==1||app.rehearsal&&app.lessonAt<0||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
  page('away','results')
- out=new RideOut(run,app.course);carry=0;moved=0;app.hud=true
+ out=new RideOut(run,app.course);carry=0;moved=0;spent=0;left=false;app.hud=true
  hudView();el('hud').classList.add('away')
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
@@ -47,13 +49,27 @@ export function rideAway(){
 }
 // Seconds since the finish, for the board that comes over this picture.
 export const since=()=>out?.at??-1
-const stop=()=>{out=undefined;shot=undefined;app.view.lend();app.view.optics.side=0;results()}
+// While the deciding fence is shown again the pair waits, and the words go on: ticks of that.
+export const extra=()=>spent
+const stop=()=>{again.stop();out=undefined;shot=undefined;app.view.lend();app.view.optics.side=0;results()}
 // A press that was still meant for the ride does not take the moment away.
 export const goOn=()=>{if(out&&out.at>.7)stop()}
 
+// The time for the page has come. In a class the fence that decided the round comes first.
+export function arrive(){
+ if(!out||left)return
+ left=true
+ if(again.coming())again.cutTo(()=>{if(out)again.start()});else stop()
+}
 onScreen('away',{open:goOn,frame(now,dt){
  const run=app.run,s=run.s;if(!out)return
  if(document.hidden)return
+ if(again.showing()){
+  spent+=Math.min(dt,.1)*120
+  again.frame(now,dt,stop)
+  app.audio.loop(false,s,false,app.course)
+  return
+ }
  carry+=Math.min(dt,.1)*120
  app.audio.impacts.listen(app.view.listener())
  for(;carry>=1;carry--){
@@ -62,10 +78,10 @@ onScreen('away',{open:goOn,frame(now,dt){
    if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
    app.audio.play(e,app.course,s,app.horse)
   })
-  app.audio.impacts.step(app.course,s,run.rails)
+  app.audio.impacts.step(app.course,s,run.rails);besides(run)
  }
- app.audio.flush(s[0],app.course)
- if(out.at>=seconds){stop();return}
+ app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
+ if(out.at>=seconds&&!again.coming()){stop();return}
  if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,carry),room=beside()
@@ -79,6 +95,7 @@ onScreen('away',{open:goOn,frame(now,dt){
   eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
   app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),travel:undefined})
  }
+ shownBeside(at)
  app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,moved*(1-2*room.y),run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)
