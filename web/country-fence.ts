@@ -14,6 +14,7 @@ import {reliefFrom} from './nature/fence-bodies'
 import {bodyOf,foliage} from './nature/fence-list'
 import {drawProps,placeProp} from './nature/props'
 import {corner,ditch,lipLog,revet} from './nature/fence-ground'
+import type {Into} from './venue/gather'
 const {sin,PI,abs}=Math
 
 const names=['bark','stone','timber','slab','ends'] as const
@@ -65,7 +66,7 @@ export function homeOf(g:Gate){
 }
 
 // The fence is built twice: as it is met from the saddle, and with a fifth of the corners for the far side of the park.
-const near=42
+export const lodNear=42
 export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:Course){
  const {k}=g,c=homeOf(g),at=(x:number,z:number)=>groundAt(g,x,z,c),edge=edgeOf(c,g)
  // A fence on a bank stands on the bank. Whoever set the group down may know only the meadow under it.
@@ -87,7 +88,7 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
   if(b.k.p.length)mesh(root as T.Group,withSolid(b.k),dressed(skin)).name=name+'dress'
  }
  if(low)made(node,true,true);else{
-  const lod=new T.LOD(),[a,z]=[new T.Group(),new T.Group()];lod.name='Fence '+g.num;made(a,false,true);made(z,true,false);lod.addLevel(a,0);lod.addLevel(z,near,.06);z.visible=false;node.add(lod)
+  const lod=new T.LOD(),[a,z]=[new T.Group(),new T.Group()];lod.name='Fence '+g.num;made(a,false,true);made(z,true,false);lod.addLevel(a,0);lod.addLevel(z,lodNear,.06);z.visible=false;node.add(lod)
  }
  return pennants(node,g,low)
 }
@@ -136,18 +137,27 @@ function pennants(node:T.Group,g:Gate,low:boolean){
  geo.setAttribute('position',p);geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(index);geo.computeVertexNormals()
  const o=mesh(node,geo,cloth());o.name='Jump flags '+g.num;o.frustumCulled=true
  geo.computeBoundingSphere();geo.boundingSphere!.radius+=.2
- const rest=Float32Array.from(pos),windX=g.d[1]-.51*g.d[0],windZ=-g.d[0]-.51*g.d[1],offset=g.p[0]*.013-g.p[1]*.008
+ const q=geo.getAttribute('normal') as T.BufferAttribute,rest=Float32Array.from(pos),windX=g.d[1]-.51*g.d[0],windZ=-g.d[0]-.51*g.d[1],offset=g.p[0]*.013-g.p[1]*.008
  let last=NaN
  return (tick:number)=>{
   if(tick===last)return
   last=tick
-  const t=tick/120
-  for(let i=0;i<p.count;i++){
-   const x=rest[3*i],y=rest[3*i+1],a=clip((abs(x)-w-.158)/.36),phase=7.1*t-5.2*a+offset+.31*x
-   const gust=.6+.4*sin(1.1*t+offset),swing=a*(.10*gust+.045*sin(phase)+.02*sin(2.7*phase))
-   p.setXYZ(i,x-Math.sign(x)*a*a*.05*gust+windX*swing*.3,y-a*a*.05*(1.3-gust)+.012*a*sin(phase+.8),windZ*swing)
+  // Both edges of the cloth swing alike, so a column needs its place and its normal once. A course that has gathered
+  // its flags (venue/gather.ts) takes them where they stand.
+  const t=tick/120,gust=.6+.4*sin(1.1*t+offset),into=o.userData.into as Into|undefined,e=into?.to.elements,out=into?into.pos:p.array as Float32Array,lit=into?into.nor:q.array as Float32Array,first=into?.first??0
+  for(let i=0;i<p.count;i+=2){
+   const x=rest[3*i],a=clip((abs(x)-w-.158)/.36),phase=7.1*t-5.2*a+offset+.31*x,side=Math.sign(x)
+   const swing=a*(.10*gust+.045*sin(phase)+.02*sin(2.7*phase)),bend=.10*gust+.045*sin(phase)+.02*sin(2.7*phase)+a*(.31*side*.36-5.2)*(.045*Math.cos(phase)+.054*Math.cos(2.7*phase))
+   const X=x-side*a*a*.05*gust+windX*swing*.3,dy=-a*a*.05*(1.3-gust)+.012*a*sin(phase+.8),Z=windZ*swing
+   // Along the cloth, for one step of a. The other way it hangs upright.
+   const dx=side*(.36-a*.1*gust)+windX*bend*.3,dz=windZ*bend,long=Math.hypot(dx,dz),nx=-dz/long,nz=dx/long
+   for(let k=0;k<2;k++){
+    const j=3*(first+i+k),Y=rest[3*(i+k)+1]+dy
+    if(e){out[j]=e[0]*X+e[4]*Y+e[8]*Z+e[12];out[j+1]=e[1]*X+e[5]*Y+e[9]*Z+e[13];out[j+2]=e[2]*X+e[6]*Y+e[10]*Z+e[14];lit[j]=e[0]*nx+e[8]*nz;lit[j+1]=e[1]*nx+e[9]*nz;lit[j+2]=e[2]*nx+e[10]*nz}
+    else{out[j]=X;out[j+1]=Y;out[j+2]=Z;lit[j]=nx;lit[j+1]=0;lit[j+2]=nz}
+   }
   }
-  p.needsUpdate=true;geo.computeVertexNormals()
+  if(into)into.new=true;else p.needsUpdate=q.needsUpdate=true
  }
 }
 let silk:T.MeshStandardMaterial|undefined
