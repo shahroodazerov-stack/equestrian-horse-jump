@@ -26,6 +26,13 @@ export function widened(r:Relief,fields:readonly Field[],keep:Spot[],more=4.4):F
   return {...f,x,v,w:f.w+more/2}
  })
 }
+// Where the ride goes through the lavender and not past it (`sown` in nature/rooms.ts): rows on both hands that turn with
+// the way, in short fields one behind the other.
+export function through(r:Relief,list:readonly (readonly [number,number,number,number])[],point:(m:number,off:number,out:[number,number,number])=>void,keep:Spot[]):(Field&{berth:number})[]{
+ const out:(Field&{berth:number})[]=[],p:[number,number,number]=[0,0,0]
+ for(const [from,to,near,deep] of list)for(const side of [-1,1])for(let m=from;m<to-1;m+=9){const l=4.75,w=deep/2;point(m+4.5,side*(near+w-.4),p);out.push({x:p[0],v:p[1],c:Math.cos(p[2]),s:Math.sin(p[2]),w,l,berth:near-.35});keep.push({x:p[0],v:p[1],r:w+1.4,field:true})}
+ void r;return out
+}
 // The nearest row to a place inside a field, and whether a plant stands there.
 export function rowAt(fields:readonly Field[],x:number,v:number):readonly [number,number,boolean]|undefined{
  for(const f of fields){
@@ -47,7 +54,7 @@ export function tilled(r:Relief,fields:readonly Field[]){
 }
 // Across one row: from the middle of the earth on one side to the middle on the other.
 const side:readonly (readonly [number,number,number])[]=[[-.925,0,0],[-.52,.03,-.9],[-.40,.29,-1.5],[-.20,.45,-.7],[.20,.45,.7],[.40,.29,1.5],[.52,.03,.9],[.925,0,0]]
-export function lavender(root:T.Object3D,r:Relief,fields:readonly Field[],clock:T.IUniform,low:boolean){
+export function lavender(root:T.Object3D,r:Relief,fields:readonly (Field&{berth?:number})[],clock:T.IUniform,low:boolean){
  const old=root.getObjectByName('Lavender rows') as T.Mesh|undefined;if(old){old.removeFromParent();old.geometry.dispose();(old.material as T.Material).dispose()}
  if(!fields.length)return
  const m=new T.MeshLambertMaterial(),group=new T.Group();group.name='Lavender';root.add(group)
@@ -82,7 +89,7 @@ export function lavender(root:T.Object3D,r:Relief,fields:readonly Field[],clock:
   for(let row=-rows;row<=rows;row++){
    const o=row*rowGap,N=Math.ceil(2*f.l/gap);let old_=-1
    for(let i=0;i<=N;i++){
-    const a=-f.l+2*f.l*i/N,[mx,mv]=place(f,a,o);if(r.near(mx,mv)<berth){old_=-1;continue}
+    const a=-f.l+2*f.l*i/N,[mx,mv]=place(f,a,o);if(r.near(mx,mv)<(f.berth??berth)){old_=-1;continue}
     const k0=p.length/3,end=i<1||i===N?.35:1,alive=missing(f,row,a)?.12:1,big=(.78+.46*noise(a*1.1+row*9.7,row*3.3))*end*alive,e=.10*(noise(a*.5+row*3.1,row*7.7)-.5)
     for(const [w,y,s] of side){const [x,v]=place(f,a,o+w+(y?e:0));p.push(x,r.height(x,v),-v);h.push(y*big,w,a+row*137,alive);const nx=-f.s*s,nz=-f.c*s,l=Math.hypot(1,s);n.push(nx/l,1/l,nz/l)}
     if(old_>=0)for(let j=0;j<side.length-1;j++){const a0=old_+j,b0=k0+j;idx.push(a0,b0,a0+1,a0+1,b0,b0+1)}

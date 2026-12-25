@@ -39,7 +39,7 @@ export const tone=(t:C,s:number):C=>[t[0]*s,t[1]*s,t[2]*s]
 export function put(k:Kit,x:number,y:number,z:number,turn:number,size:number,make:(k:Kit)=>void,tip=0){
  const o=new Kit(),c=cos(turn),s=sin(turn),tc=cos(tip),ts=sin(tip);o.far=k.far;make(o)
  for(let i=0;i<o.p.length;i+=3){const f=(a:number[],e:number,m:boolean)=>{const X=a[i]*e,Y0=a[i+1]*e,Z0=a[i+2]*e,Y=Y0*tc-Z0*ts,Z=Y0*ts+Z0*tc;return m?[x+X*c+Z*s,y+Y,z-X*s+Z*c]:[X*c+Z*s,Y,-X*s+Z*c]};k.p.push(...f(o.p,size,true));k.n.push(...f(o.n,1,false))}
- k.m.push(...o.m);k.c.push(...o.c)
+ for(const v of o.m)k.m.push(v);for(const v of o.c)k.c.push(v)
 }
 // A limb in space, thick at one end. It ends in a point or a broken stump.
 export function limb(k:Kit,p:readonly P[],r0:number,r1:number,n:number,t:C,rough=.12,l:number=L.boards,both=false){

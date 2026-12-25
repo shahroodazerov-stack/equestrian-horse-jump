@@ -170,9 +170,9 @@ export const lands:Record<string,Land>={
  // Five in the afternoon in late August, between two showers: the deck is slate over the hills and
  // torn open under the sun, and pieces of light as large as a field go over the heather.
  heather:{low:[.0014,3],plate:24,sun:[186,17],rig:s(5.2,[1.18,1,.72],1.60,1.52,.0007,{relief:1.3}) as Land['rig'],clouds:[.36,.66],blow:14,damp:.50,row:'late',mood:{fill:.36,leaf:.26,sky:.66}},
- // Half past six in the evening in early September. A few great clouds, amber light along the white
- // fences, and the first mist gathers in the hollows when the balloons go up.
- bluegrass:{low:[.0024,1.8,.4],plate:42,sun:[47,18],rig:s(5.3,[1.15,1,.77],1.75,1.42,.0008,{relief:.66,mist:.20}) as Land['rig'],clouds:false,damp:.12,row:'late',mood:{fill:.44,leaf:.04,sky:.86}}
+ // Eleven in the morning in August, after a night of rain: hot and clear, the air washed, a few towers of cumulus
+ // far off over the hills. The sun stands high enough that every board draws its own line of shade over the grass.
+ bluegrass:{plate:43,sun:[150,47],rig:s(6.0,[1.04,1,.94],1.0,1.30,.00030,{polar:.5}) as Land['rig'],clouds:false,damp:.24,row:'midday',mood:{fill:.46,leaf:.20,sky:.50}}
 }
 // What web/wild-lands.ts puts into the row of a landscape.
 export const landLight=(id:string)=>{const {plate,sun,rig}=lands[id];return {plate,sun:[sun[1],sun[0]] as const,rig,haze:rig.haze}}

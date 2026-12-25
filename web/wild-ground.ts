@@ -3,6 +3,8 @@
 import * as T from 'three'
 import {picture} from './view/textures'
 import {step,type Relief} from './wild-relief'
+import {roomsOf} from './nature/rooms'
+import {wayOf} from './nature/progress'
 import {layer} from './wild-lands'
 import {breath,setWind,windShader} from './nature/wind'
 import {waterSheets,waveShader} from './nature/waves'
@@ -30,7 +32,7 @@ export const noiseShader=`
 const mean=[[.131,.231,.025],[.118,.152,.030],[.413,.295,.192],[.169,.096,.030],[.059,.037,.014],[.151,.146,.095],[.213,.178,.141],[.222,.170,.106],[.245,.149,.084],[.282,.242,.110],[.524,.364,.246],[.190,.150,.104]]
 const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,3.2,2.6,8.5,3]
 // What lies under the crowns: the colour of dead needles or leaves in linear light, and the share of moss.
-const needles:Record<string,readonly [number,number,number,number]>={alps:[.098,.064,.036,.34],blossom:[.128,.070,.036,.26],heather:[.112,.068,.038,.44],bluegrass:[.108,.080,.048,.12],lavender:[.170,.115,.066,0],autumn:[.085,.055,.032,.10]}
+const needles:Record<string,readonly [number,number,number,number]>={alps:[.098,.064,.036,.34],blossom:[.128,.070,.036,.26],heather:[.112,.068,.038,.44],bluegrass:[.104,.067,.029,.12],lavender:[.170,.115,.066,0],autumn:[.085,.055,.032,.10]}
 const N=64,LOD=[1,2,4,8]
 // A graphics card reads sixteen pictures in one shader, shadow maps and all, and the ground had come to eighteen: on
 // a real card it would not have started. Four small sheets that tile and are of one size lie in one picture now:
@@ -57,6 +59,8 @@ vec4 tex_(float l,vec2 p){return texture(pack_,vec3(p,l));}
 export const seat={at:undefined as T.IUniform<T.Vector3>|undefined}
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
  const {b}=r,[pic,rel]=sheets??[],colour=(h:number)=>new T.Color(h)
+ // Under bamboo and cedars no petals lie, but long straw-coloured leaves, and brown needles.
+ const groves=r.c.land==='blossom'?'float grove_=0.;vec3 dropped_=vec3(.36,.27,.13);'+roomsOf(r.c).filter(o=>o.kind==='wood'&&!o.roof?.[0]?.[0].startsWith('cherry')).map(o=>{const way=wayOf(r),n=Math.ceil((o.to-o.from)/30),at=Array.from({length:n+1},(_,i)=>{const p:[number,number,number]=[0,0,0];way.point(o.from+(o.to-o.from)*i/n,0,p);return [p[0],-p[1]]});return at.slice(1).map((b,i)=>{const a=at[i],f=(v:number)=>v.toFixed(2);return `{vec2 e=vec2(${f(b[0]-a[0])},${f(b[1]-a[1])}),s_=q-vec2(${f(a[0])},${f(a[1])});float l_=length(s_-e*clamp(dot(s_,e)/dot(e,e),0.,1.)),w_=smoothstep(26.,15.,l_+5.*noise(q*.31));${o.culms?'':'dropped_=mix(dropped_,vec3(.19,.098,.045),step(.01,w_));'}grove_=max(grove_,w_);}`}).join('')}).join('\n')+'\n':''
  const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
   deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)},focus,clock,breath,pack_:{value:packed()},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
@@ -217,8 +221,8 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      float crumb=noise(q*41.)*.6+noise(q*83.+7.)*.4,lie_=smoothstep(.61,.70,crumb)*smoothstep(.02,.12,torn)*smoothstep(.95,.25,torn)*(1.-smoothstep(9.,20.,d));col=mix(col,vec3(.092,.062,.040)*(.7+.9*noise(q*57.+3.)),lie_*.8*show);cavity*=1.-.3*cut*show;}`}
     // What the trees have dropped: petals or leaves, one by one near the lens and as a tint further off.
     ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*(1.-.93*mown)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
-${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*31.+float(i)*17.3;g+=2.4*(vec2(noise(q*7.+3.),noise(q*7.+31.))-.5);g.x+=7.*h2(vec2(floor(g.y),float(i)+.5));vec2 cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,1.55);float k=step(h,f*mix(.62,.95,smoothstep(.12,.42,wood)))*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9))':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}`:''}
-     col=mix(mix(col,${r.c.land==='blossom'?'vec3(.72,.50,.55)':'vec3(.30,.13,.028)'},f*${r.c.land==='autumn'?'.30*(1.-.55*near_)':'mix(.30,.58,smoothstep(.12,.42,wood))*(1.-near_)'}),fall,one*near_);}`:''}
+${groves}${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*31.+float(i)*17.3;g+=2.4*(vec2(noise(q*7.+3.),noise(q*7.+31.))-.5);g.x+=7.*h2(vec2(floor(g.y),float(i)+.5));vec2 cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,mix(1.55,3.4,grove_));float k=step(h,f*mix(.62,.95,smoothstep(.12,.42,wood)))*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9)),dropped_*(.55+.9*h2(cell+1.9)),grove_)':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}`:''}
+     col=mix(mix(col,${r.c.land==='blossom'?'mix(vec3(.72,.50,.55),dropped_*.62,grove_)':'vec3(.30,.13,.028)'},f*${r.c.land==='autumn'?'.30*(1.-.55*near_)':'mix(.30,.58,smoothstep(.12,.42,wood))*(1.-near_)'}),fall,one*near_);}`:''}
     // Wet ground by the water, and the bed seen through it.
     float damp,film,puddle_=0.;
     ${sandy?`{// The strand between the tides. The last sheet of water leaves it dark and bright

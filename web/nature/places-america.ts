@@ -29,6 +29,34 @@ const tobaccoBarn:Build=({k,low,q,at})=>{
  // A flat wagon with the sticks for the next load.
  const X=-8.6,Zz=z-1.5,g0=at(X,Zz);k.box(X,g0+.98,Zz,2.0,.10,4.6,L.boards,greyed);for(const a of [-1,1])for(const b of [-1.5,1.5])wheel(k,X+a*1.05,g0+.46,Zz+b,.46,rust,{cross:true,low,spokes:8});for(let i=0;i<(low?5:22);i++)k.beam([X-.8+1.6*q(),g0+1.08+.22*q(),Zz-2],[X-.8+1.6*q(),g0+1.08+.22*q(),Zz+1.9],.05,L.boards,fresh)
 }
+// Where the stallions live. Limestone up to the sill, cream boards, dark green trim, three cupolas, and an aisle that is
+// open from end to end, so that the light of the far door stands in the near one. Pin oaks and white boards line the drive.
+const deep:C=[.020,.056,.038],seam:C=[.040,.078,.060],ivory:C=[.60,.575,.50],ashlar:C=[.42,.395,.335]
+const stallionBarn:Build=({k,low,q,at})=>{
+ const w=13.2,d=33,h=4.5,z=d/2,a=2.15,pitch=36,tan=Math.tan(pitch*PI/180),y0=min(...[-1,1].flatMap(e=>[-z,0,z].map(b=>at(e*w/2,b))),0)-1.2,sill=1.15
+ walls(k,w,d,y0,sill,L.rubble,ashlar,[1,3]);walls(k,w,d,sill,h,L.siding,ivory,[1,3]);for(const e of [-1,1])k.box(e*w/2,sill+.03,0,.16,.11,d+.16,L.stucco,lime)
+ for(const e of [-1,1]){
+  // Both fronts: a high door under a gable with a loft hatch.
+  const f=(x:number,y:number,o=0):P=>[x*e,y,e*(z+o)];for(const s of [-1,1]){const [x0,x1]=s<0?[-w/2,-a]:[a,w/2];panel(k,f(x0,y0),f(x1,y0),f(x1,sill),f(x0,sill),L.rubble,ashlar);panel(k,f(x0,sill),f(x1,sill),f(x1,h),f(x0,h),L.siding,ivory);k.box(e*(x0+x1)/2,sill+.03,e*z,x1-x0,.11,.16,L.stucco,lime)
+   k.box(e*s*(a+1.18),2.0,e*(z+.13),2.15,3.75,.10,L.siding,deep);for(const y of [.32,1.98,3.70])k.box(e*s*(a+1.18),y,e*(z+.20),2.1,.15,.05,L.plain,ivory);for(const [u,v] of [[.32,1.98],[1.98,3.70]])k.beam([e*s*(a+.2),u,e*(z+.20)],[e*s*(a+2.16),v,e*(z+.20)],.11,L.plain,ivory)
+   k.box(e*s*(a+.09),2.0,e*z,.22,4.1,.34,L.plain,deep);pane(k,w,d,e>0?0:2,s*4.95,2.35,1.15,1.45,{frame:deep,bars:[2,3],sill:lime});k.box(s*(w/2+.01),(sill+h)/2,e*(z+.01),.24,h-sill,.24,L.plain,deep)}
+  panel(k,f(-a,3.95),f(a,3.95),f(a,h),f(-a,h),L.siding,ivory);k.box(0,3.98,e*z,2*a+.5,.24,.36,L.plain,deep)
+  k.tri(f(-w/2,h),f(w/2,h),f(0,h+w/2*tan),L.siding,ivory,[-w/2,h],[w/2,h],[0,h+w/2*tan]);k.box(0,h+.02,e*(z+.04),w,.2,.1,L.plain,deep);k.box(0,h+1.75,e*(z+.05),1.5,1.7,.10,L.siding,deep);for(const s of [-1,1])k.beam([-.72,h+1.75-.8*s,e*(z+.13)],[.72,h+1.75+.8*s,e*(z+.13)],.10,L.plain,ivory);k.box(0,h+2.68,e*(z+.05),1.8,.13,.16,L.plain,deep)
+  k.beam([0,h+w/2*tan-.55,e*z],[0,h+w/2*tan-.55,e*(z+1.7)],.2,L.boards,deep)
+ }
+ // The aisle: brick floor, dark stalls, a ceiling that holds the shade.
+ k.face([-a,.03,z],[a,.03,z],[a,.03,-z],[-a,.03,-z],L.cut,[.16,.095,.07],.55);for(const s of [-1,1]){k.face([s*a,.0,-s*z],[s*a,.0,s*z],[s*a,3.95,s*z],[s*a,3.95,-s*z],L.boards,[.11,.065,.035],.45);for(let i=0;i<(low?0:7);i++){const zz=-z+2.4+i*4.6;k.box(s*(a-.03),1.7,zz,.06,2.0,1.3,L.slats,deep)}}k.face([-a,3.95,-z],[a,3.95,-z],[a,3.95,z],[-a,3.95,z],L.boards,[.10,.07,.045],.35)
+ const top=roof(k,{w,d,y:h,pitch,eave:.85,gable:.9,thick:.14,l:L.shingle,t:seam,edge:ivory})
+ // Every stall has its own half door on the yard, some of them open, and a shade over it.
+ const n=low?5:8;for(const s of [1,3])for(let i=0;i<n;i++){const u=(i+.5-n/2)*(d-2.4)/n,p=(o:number,y:number,x=0)=>wall(w,d,s,u+x,y,o);k.box(...p(.05,.92),1.3,1.5,.09,L.siding,deep,s*PI/2);k.box(...p(.03,2.28),1.24,1.16,.05,L.plain,[.010,.009,.008],s*PI/2);if(!low){k.box(...p(.07,2.28,1.22),1.16,1.2,.06,L.siding,deep,s*PI/2);k.beam(p(.10,.28,-.55),p(.10,1.55,.55),.08,L.plain,ivory);k.beam(p(.10,1.55,-.55),p(.10,.28,.55),.08,L.plain,ivory)}k.box(...p(.09,3.0),1.75,.13,.18,L.plain,ivory,s*PI/2)}
+ // Cupolas: white louvres, a roof like a bell, a gilded ball and vane.
+ for(const [i,c] of [-.34,0,.34].entries()){const y=top-.45,zz=c*d,b=i===1?1.25:1,W=1.7*b;k.box(0,y+.55*b,zz,W,1.5*b,W,L.siding,ivory);for(const s of [0,1,2,3]){const p=wall(W,W,s,0,y+.72*b,.02);k.box(p[0],p[1],p[2]+zz,W*.62,.82*b,.06,L.slats,deep,s*PI/2)}k.box(0,y+1.34*b,zz,W+.34,.13,W+.34,L.plain,ivory)
+  const R_=(u:number)=>(W/2+.2)*(1-u)**1.55+.03,hh=1.55*b;for(let j=0;j<(low?2:5);j++){const m=low?2:5,u=j/m,v=(j+1)/m;for(const [A,B,D,E] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]])k.face([A*R_(u),y+1.4*b+hh*u,zz+B*R_(u)],[D*R_(u),y+1.4*b+hh*u,zz+E*R_(u)],[D*R_(v),y+1.4*b+hh*v,zz+E*R_(v)],[A*R_(v),y+1.4*b+hh*v,zz+B*R_(v)],L.shingle,seam)}
+  const g=y+1.4*b+hh;k.box(0,g+.35,zz,.05,.8,.05,L.plain,[.40,.30,.11]);k.box(0,g+.18,zz,.17,.17,.17,L.plain,gold,.8);k.box(.05,g+.62,zz,.95*b,.10,.03,L.plain,[.40,.30,.11]);k.box(-.42*b,g+.62,zz,.22,.30,.03,L.plain,[.40,.30,.11])}
+ // The drive, in white boards that follow the ground.
+ for(const e of [-1,1]){let last:P|undefined;const m=low?5:10;for(let i=0;i<=m;i++){const zz=z+5+i*(20/m),x=e*(4.7+3.4*(1-i/m)**3),g=at(x,zz),p:P=[x,g,zz];k.box(x,g+.55,zz,.13,1.75,.13,L.boards,ivory);if(last)for(const y of low?[.45,1.15]:[.32,.64,.96,1.27])k.beam([last[0],last[1]+y,last[2]],[x,g+y,zz],low?.2:.145,L.boards,ivory,.03);last=p}}
+ for(let i=0;i<(low?0:16);i++){const e=i%2?1:-1,x=e*(w/2+.45),zz=-z+1.2+(d-2.4)*(i>>1)/7;k.tuft(x,at(x,zz)+.22,zz,.42,i%3?[.070,.125,.034]:[.56,.50,.40],i*2.3,.85)}
+}
 const mix=(a:C,b:C,u:number):C=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]
 // The house at the end of the avenue. Six columns of the Ionic order carry its front.
 const columnHouse:Build=({k,low,at})=>{
@@ -173,10 +201,10 @@ export const kentucky:readonly Place[]=[
  {name:'Tobacco barn',size:1.15,part:.165,off:[27,46],room:17,build:tobaccoBarn,tall:12,far:800,turn:.42,path:[0,13]},
  {name:'Covered bridge',part:0,ford:[0,46],across:true,room:15,build:coveredBridge,tall:7,far:700},
  {name:'Gate with four boards',size:1.25,part:.375,gate:7,room:0,build:boardGate,tall:4},
+ {name:'Stallion barn',size:1.15,part:.945,off:[62,100],room:19,build:stallionBarn,tall:12,far:1100,turn:.22,path:[0,17],trees:[-1,1].flatMap(e=>[23,33,43].map((z,i)=>[i%2?'oak1+':'oak0+',e*(9.4+.6*(i%2)),z+(e>0?2:0),15.5+i%2] as Own))},
  {name:'House with the columns',size:1.25,part:.52,great:true,off:[66,115],room:21,build:columnHouse,tall:15,far:1200,path:[0,15],trees:[-1,1].flatMap(e=>[-2,13,27,41].map((z,i)=>[i%2?'oak1+':'oak0+',e*(24+(i===0?1:0)-i*.8),z,16.5] as Own))},
  {name:'Wind pump',size:1.25,part:.66,off:[17,30],room:8,build:windPump,tall:12,far:700},
- {name:'Lower barn',size:1.05,part:.78,off:[30,52],room:17,build:tobaccoBarn,tall:12,far:800,turn:-.35},
- {name:'Second gate',size:1.25,part:.885,gate:7,room:0,build:boardGate,tall:4}
+ {name:'Lower barn',size:1.05,part:.78,off:[30,52],room:17,build:tobaccoBarn,tall:12,far:800,turn:-.35}
 ]
 export const flathead:readonly Place[]=[
  {name:'Gate with antlers',size:1.12,part:.052,gate:7,room:0,build:antlerGate,tall:7,far:600},
