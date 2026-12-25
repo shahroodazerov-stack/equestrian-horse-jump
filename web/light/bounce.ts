@@ -32,6 +32,10 @@ export const place={
  shadowTurn:{value:new T.Vector2(0,1)},                // the way it lies
  around:{value:Array.from({length:9},()=>new T.Vector3())} // light from the sides and above, as nine harmonics
 }
+// A soft lamp beside a lens that is close to the pair, see web/show/soft.ts: the way to it, and
+// what falls on a surface that looks into it. It is for the pair alone, so nothing behind it turns pale.
+export const lamp={to:new T.Vector3(0,1,0),much:0}
+const warm=new T.Vector3(1.04,1,.94)
 const texel=.1875
 // Share of the light behind him that the fibres at his outline hand on.
 const fuzz={cloth:'.90',hair:'.36'}
@@ -76,7 +80,8 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
-     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:fuzz.cloth};
+     // Rubber and leather are rough too, and have no nap: the grip of the rein turned grey against the sand.
+     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:/^tack-(rein|leather)/.test(id)?'0.':fuzz.cloth};
      float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
@@ -265,6 +270,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   place.shadowTurn.value.set(dx/l,dz/l)
   place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
   harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now*kept)
+  if(lamp.much){const {x,y,z}=lamp.to,c=place.around.value,lean=lamp.much/4.093;[lamp.much/3.545,lean*y,lean*z,lean*x].forEach((k,i)=>c[i].addScaledVector(warm,k))}
   for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
  }
  return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null}}

@@ -11,12 +11,13 @@ import {longLens,type Long} from './finish/rider'
 import {free,open} from './ground'
 import {about} from './honour/round'
 import {beside} from './opening/sights'
-import {home,ways,type Way} from './plan'
+import {after,type Way} from './plan'
 import {sight} from './replay/shots'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,abs,PI}=Math
 export {step} from './plan'
-type Out=Way&{shot?:Tripod,long?:Long}
+// `tight` where he has to come back at once.
+type Out=Way&{shot?:Tripod,long?:Long,tight?:boolean}
 // Looking for it takes longer than one picture may, and he comes through the finish where
 // it stands. So it is looked for while the ring is loaded, and only once.
 let ready:{c:Course,at:readonly [number,number,number],out:Out}|undefined
@@ -35,9 +36,9 @@ export function wayOut(c:Course,u:number,v:number,yaw:number,wide=0):Out{
  return a&&hypot(a[0]-u,a[1]-v)<2.5&&cos(a[2]-yaw)>.97?ready!.out:look(c,u,v,yaw,wide)
 }
 function look(c:Course,u:number,v:number,yaw:number,wide:number):Out{
- const list=ways((x,y)=>free(c,x,y)-wide,u,v,yaw,home,8),best=list[0]
- for(const w of list){if(w.cost>best.cost+9)break;const shot=tripod(c,w.path);if(shot)return {...w,shot,long:longLens(c,w.path)}}
- return {...best,long:longLens(c,best.path)}
+ const {list,tight}=after((x,y)=>free(c,x,y),u,v,yaw,8,wide),best=list[0]
+ for(const w of list){if(w.cost>best.cost+9)break;const shot=tripod(c,w.path);if(shot)return {...w,shot,long:longLens(c,w.path),tight}}
+ return {...best,long:longLens(c,best.path),tight}
 }
 
 // --- The camera on the ground ------------------------------------------------------
@@ -76,12 +77,13 @@ export class RideOut{
  private readonly time:number
  private readonly faults:number
  private readonly first:number
+ private readonly tight:boolean
  private downs=0
  // `along` is a way somebody else has looked for, and `halts` the second from which he stands.
  constructor(private readonly run:Run,course:Course,along?:P[],private readonly halts=Infinity){
   const s=run.s,r=run.rec
   this.time=s[26];this.faults=s[27];this.first=s[0]
-  const way:{path:P[],shot?:Tripod,long?:Long}=along?{path:along}:wayOut(course,s[1],s[2],s[3],strays(r.version));this.path=way.path;this.shot=way.shot;this.long=way.long
+  const way:{path:P[],shot?:Tripod,long?:Long,tight?:boolean}=along?{path:along}:wayOut(course,s[1],s[2],s[3],strays(r.version));this.path=way.path;this.shot=way.shot;this.long=way.long;this.tight=!!way.tight
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
   run.replaying=false;run.line=this.path;run.j=0;run.follow=true
@@ -89,7 +91,7 @@ export class RideOut{
  get at(){return (this.run.s[0]-this.first)/120}
  tick(heard:(e:RideEvent)=>void){
   const {run}=this,s=run.s,c=empty(),now=plan[this.at<plan[1].from?0:this.at<plan[2].from?1:2]
-  c[1]=now.pace;c[4]=now.collect;c[6]=led(run.version,run.rec.help)
+  c[1]=this.tight?-1:now.pace;c[4]=now.collect;c[6]=led(run.version,run.rec.help)
   if(this.downs<now.down+ +(this.at>=this.halts)){c[5]=2;this.downs++}
   // The finish has stopped the clock of the simulation. It runs on for the legs.
   s[29]=0;run.step(c,heard);s[29]=1;s[26]=this.time;s[27]=this.faults

@@ -17,9 +17,11 @@ export type Facts={
  before?:string,after?:string,pace?:string,asked?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,touched?:string,height?:string,spread?:string,far?:string,half?:string
  gap?:string,seconds?:string,metres?:string,extra?:string,mean?:string,loss?:string,over?:string,stops?:string,spare?:string
  met?:string,all?:string,most?:string // his legs in the strides of the round, and what was wrong with most of the others
+ left?:string  // seconds beside the line
+ solid?:string // a fence across the country, where nothing falls
  alone?:string // the horse found the distance, because the rider left it to him
 }
-type Kind='one'|'many'|'near'|'luck'|'lucks'|'behind'|'clear'|'open'|'once'|'out'|'wrong'|'finish'|'clock'|'overtime'
+type Kind='one'|'many'|'near'|'luck'|'lucks'|'behind'|'clear'|'open'|'once'|'out'|'wrong'|'finish'|'clock'|'left'|'overtime'
 type Say={id:string,on:Matter|'',kind:Kind,need:(keyof Facts)[],text:(f:Record<keyof Facts,string>)=>string}
 const list:Say[]=[]
 const add=(kind:Kind,on:Matter|'',need:string,text:Say['text'])=>list.push({id:kind+(on&&'-'+on)+list.filter(q=>q.kind===kind&&q.on===on).length,on,kind,need:need?need.split(' ') as (keyof Facts)[]:[],text})
@@ -83,12 +85,12 @@ add('near','angle','',f=>tr`Crooked to ${f.fence}. Go deeper into the turn.`)
 add('many','angle','',f=>tr`Crooked to ${f.fences}. Go deeper into the turn.`)
 // The distance. Whoever left it to the horse hears that it was the horse.
 add('one','deep','alone',f=>tr`${f.what} at ${f.fence}. ${f.horse} chose the distance and came too close.`)
-add('many','deep','alone',f=>tr`Deep at ${f.fences}. ${f.horse} chose the distance.`)
+add('many','deep','alone',f=>tr`Too close at ${f.fences}. ${f.horse} chose the distance.`)
 add('one','long','alone',f=>tr`${f.what} at ${f.fence}. ${f.horse} chose the distance and took off too soon.`)
-add('many','long','alone',f=>tr`Long at ${f.fences}. ${f.horse} chose the distance.`)
+add('many','long','alone',f=>tr`Too far off at ${f.fences}. ${f.horse} chose the distance.`)
 add('one','deep','close',f=>tr`${f.what} at ${f.fence}. ${f.close} too close. Shorten six strides out.`)
 add('near','deep','close',f=>tr`${f.close} too close at ${f.fence}. Shorten six strides out.`)
-add('many','deep','',f=>tr`Deep at ${f.fences}. Shorten six strides out.`)
+add('many','deep','',f=>tr`Too close at ${f.fences}. Shorten six strides out.`)
 // A wide fence, or the second part of a combination: what was missing is the canter.
 // Across the country: past a narrow one.
 add('one','narrow','',f=>tr`${f.what} at ${f.fence}. It is narrow. Be straight three strides out.`)
@@ -96,7 +98,7 @@ add('one','forward','why',f=>tr`${f.what} at ${f.fence}. Too close. ${f.why}`)
 add('many','forward','',f=>tr`Too close at ${f.fences}. Ride forward to them.`)
 add('one','long','far',f=>tr`${f.what} at ${f.fence}. ${f.far} too far off. Lengthen six strides out, or add one.`)
 add('near','long','far',f=>tr`${f.far} too far off at ${f.fence}. Lengthen six strides out, or add one.`)
-add('many','long','',f=>tr`Long at ${f.fences}. Lengthen six strides out, or add one.`)
+add('many','long','',f=>tr`Too far off at ${f.fences}. Lengthen six strides out, or add one.`)
 // The horse and the ground.
 add('one','tired','half',f=>tr`${f.what} at ${f.fence}. ${f.horse} was tired. You rode the first half at ${f.half} m/min. Slower.`)
 add('one','tired','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was tired. Ride the first half slower.`)
@@ -113,6 +115,9 @@ add('one','heat','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was too hot. Softe
 // the same, or she would talk about a rail that stayed.
 add('one','','why',f=>tr`${f.what} at ${f.fence}. ${f.why}`)
 add('one','','',f=>tr`${f.what} at ${f.fence}.`)
+// Across the country nothing shakes and nothing falls.
+add('luck','','solid',f=>tr`${f.fence} touched, and it is solid. ${f.why}`)
+add('lucks','','solid',f=>tr`${f.fences} touched, and they are solid. ${f.why}`)
 // A rail that shook and stayed.
 add('luck','','touched',f=>tr`${f.fence} rattled. ${f.touched} lower and it falls. ${f.why}`)
 add('luck','','',f=>tr`${f.fence} rattled and stayed. ${f.why}`)
@@ -133,6 +138,8 @@ add('once','','why',f=>tr`${f.fence} again. ${f.why}`)
 add('out','','stops why',f=>tr`${f.stops} stops at ${f.fence}. ${f.why}`)
 add('out','','why',f=>tr`Out at ${f.fence}. ${f.why}`)
 add('wrong','','',f=>tr`Wrong fence after ${f.fence}. Walk the course again.`)
+// Whoever did not find the next fence has made no other mistake.
+add('left','','left',f=>tr`${f.left} s beside the line. Turn as soon as you see the next number, or let ${f.horse} follow the line, under Assists.`)
 add('clock','','',f=>tr`Twice the time allowed at ${f.fence}. Ride on after a mistake.`)
 add('finish','','',f=>tr`You finished after ${f.fence}. There were more fences.`)
 export const sentences=list
@@ -145,6 +152,7 @@ export const perMinute=(v:number)=>String(Math.round(v*60))
 const cap=(s:string)=>s.replace(/(^|[.?:] )(\p{Ll})/gu,(_,a,b)=>a.includes(':')?a+b:a+b.toUpperCase())
 export type Scene={course:Course,horse:string,status:number,time:number,limit:number,lesson:number
  place?:number,gap?:number,pace?:number,waiting?:boolean,early?:boolean
+ left?:number   // seconds beside the line
  alone?:boolean} // the help finds the distance
 // Where most of the time went, against somebody's average pace over the course.
 export function costliest(a:Account,pace:number,by:'ridden'|'seconds'='seconds'):Section|undefined{
@@ -159,7 +167,7 @@ function factsOf(a:Account,s:Scene,js:Jump[]):Facts{
  const worst=(f:(q:Jump)=>number|undefined,sign=1)=>{const l=js.map(f).filter((v):v is number=>v!==undefined);return l.length?sign*Math.max(...l.map(v=>v*sign)):undefined}
  const off=worst(q=>q.off===undefined?undefined:Math.abs(q.off)),side=worst(q=>q.side===undefined?undefined:Math.abs(q.side))
  const half=a.jumps.slice(0,Math.ceil(a.jumps.length/2)).filter(q=>q.pace)
- const f:Facts={what:j&&called[j.word]||'',fence:j?.fence??'',fences:enumerate(names,js),horse:s.horse,why:j&&!(s.alone&&['deep','wide','inside','long','distance'].includes(j.why))?instead(j.why):'',...(s.alone?{alone:'1'}:{})}
+ const f:Facts={what:j&&called[j.word]||'',fence:j?.fence??'',fences:enumerate(names,js),horse:s.horse,why:j&&!(s.alone&&['deep','wide','inside','long','distance'].includes(j.why))?instead(j.why):'',...(s.alone?{alone:'1'}:{}),...(s.course.mode===2?{solid:'1'}:{}),...(s.left&&s.left>15?{left:s.left.toFixed(0)}:{})}
  if(!j||!g)return f
  f.before=j.before;f.asked=perMinute(a.asked)
  f.pace=j.pace===undefined?undefined:perMinute(js.length>1&&matters[j.why]==='fast'?worst(q=>q.pace)!:j.pace)
@@ -208,7 +216,7 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  if(!a.done){
   const stops=last?a.jumps.filter(j=>j.index===last.index&&(j.word==='stop'||j.word==='out')):[]
   // The first stop is the one that began it.
-  if(last&&s.status===Ends.TimeLimit)plain([last],{},['clock',''])
+  if(s.status===Ends.TimeLimit&&(last||s.left))plain(last?[last]:[],{},['left',''],...(last?[['clock','']] as [Kind,Matter|''][]:[]))
   else if(last)plain([stops[0]??last],stops.length>1?{stops:String(stops.length)}:{},['out',''])
   return out
  }

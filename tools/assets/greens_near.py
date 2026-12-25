@@ -7,7 +7,7 @@ veins, a hosta leaf, petunias, cyclamen, heather, and four large cells with
 grasses, salvia and a hanging petunia. Everything is drawn here from curves, no
 photograph is used. Petals are grey, so that each arena can dye them; whatever
 has a colour of its own (a brown edge, a stalk) keeps it.
-SHEET is public/arena/greens.webp as tools/assets/greens.py left it. Its other
+SHEET is public/arena/greens.webp as tools/assets/blooms.py left it. Its other
 cells are not touched. The order is `cells` and `near` in web/arena/planters-leaves.ts.
 """
 import sys

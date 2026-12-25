@@ -4,10 +4,11 @@ the young steward with the tray. Built like the cast (crowd_cast.py, all steps a
     givers.py DATA WORK clay OUT.png madame [pose=watch] [az=.5,1.6] [face]
     givers.py DATA WORK build madame president steward
     givers.py DATA WORK proof OUT.png madame [face] [az=.2,.8] [pose=watch+joy]
-    givers.py DATA WORK pack public/crowd/givers.bin madame president steward
+    givers.py DATA WORK pack public/crowd/givers.bin madame president steward groom
 
 Tailored cloth: a jacket is a solid with one button shut, a lapel that rolls to it and a front that
-is cut away below. Where a belly pushes it out it hangs straight down from there. All three are invented.
+is cut away below. Where a belly pushes it out it hangs straight down from there. The fourth is a groom of another
+team, who stands in the lane when the pair comes in (web/people/cast-passers.ts). All of them are invented.
 """
 import os, sys
 import numpy as np
@@ -32,14 +33,18 @@ S.WHO.clear(); S.WHO.update(
     steward=dict(tall=1.81, body=dict(gender=1., age=.485, muscle=.46, weight=.36, height=.4, proportions=.55, race=(.55, .33, .12), more=[
         ('head/head-oval', .25), ('head/head-scale-horiz-decr', .15), ('nose/nose-hump-incr', .30), ('nose/nose-width2-incr', .20), ('nose/nose-scale-vert-incr', .15), ('chin/chin-height-incr', .20), ('chin/chin-width-decr', .15), *both('ears/L-ear-wing-incr', .55), ('neck/measure-neck-circ-decr', .30), ('neck/neck-scale-vert-incr', .25), ('asym/asym-nose-1-r', .40), ('asym/asym-brown-1-r', .35), ('asym/asym-mouth-1-r', .30), ('asym/asym-eye-3-l', .25), ('mouth/mouth-upperlip-volume-incr', .15), ('faceunits/browInnerUp', .30), ('faceunits/mouthPressLeft', .18), ('faceunits/mouthPressRight', .12),
         ('torso/measure-shoulder-dist-decr', .20), ('torso/torso-vshape-decr', .15), *both('arms/L-upperarm-muscle-decr', .5), *both('arms/L-upperarm-shoulder-muscle-decr', .4)]),
-        skin='young_caucasian_male', tan=(.60, .565, .545), eyes='brown', hair=0x2b1f17, brow='eyebrow006', wear=[dict(name=SUIT, colour=0x9a8c74, keep=0., push=.002, fold=.0025), dict(name=SHOE, colour=0x3b2113, keep=0., push=.002, fold=0.)]))
+        skin='young_caucasian_male', tan=(.60, .565, .545), eyes='brown', hair=0x2b1f17, brow='eyebrow006', wear=[dict(name=SUIT, colour=0x9a8c74, keep=0., push=.002, fold=.0025), dict(name=SHOE, colour=0x3b2113, keep=0., push=.002, fold=0.)]),
+    groom=dict(tall=1.70, body=dict(gender=0., age=.52, muscle=.58, weight=.42, height=.4, proportions=.62, race=(.9, .1, 0.), cup=.30, firmness=.6, more=[
+        ('head/head-oval', .45), *both('cheek/L-cheek-bones-incr', .40), ('nose/nose-point-up', .20), ('nose/nose-scale-vert-incr', .15), ('nose/nose-width2-incr', .15), ('chin/chin-width-decr', .25), ('chin/chin-prominent-incr', .15), ('asym/asym-nose-1-r', .35), ('asym/asym-brown-1-l', .30), ('asym/asym-mouth-1-l', .25), ('mouth/mouth-scale-horiz-incr', .20), *both('eyes/L-eye-height2-incr', .20), ('faceunits/browInnerUp', .15), ('faceunits/mouthSmileLeft', .12), ('faceunits/eyeSquintRight', .12), ('torso/measure-shoulder-dist-incr', .15), ('torso/measure-waist-circ-decr', .20)]),
+        skin='young_caucasian_female', tan=(.74, .680, .640), eyes='green', hair=0x5b3a22, brow='eyebrow002', wear=[dict(name='mindfront_male_trousers_1', push=.002, fold=.002), dict(name='toigo_ankle_boots_male', push=.004, fold=0.)]))
 M_ = S.M_
 S.FACES.clear(); S.FACES.update(
     madame=dict(joy=[('jawOpen', .12), *M_(mouthSmile=.95, cheekSquint=.80, eyeSquint=.42, mouthDimple=.35, mouthUpperUp=.50, browOuterUp=.30)], worry=[('browInnerUp', .85), *M_(browDown=.22, mouthPress=.40, mouthStretch=.25, eyeWide=.25)], warm=[*M_(mouthSmile=.55, cheekSquint=.50, eyeSquint=.24, mouthDimple=.30, browOuterUp=.15)], cold=[*M_(mouthPress=.7, browDown=.3), ('mouthShrugLower', .2)], hurt=[('browInnerUp', .7), *M_(mouthFrown=.45)], blink=M_(eyeBlink=1.)),
     president=dict(joy=[('jawOpen', .16), *M_(mouthSmile=.85, cheekSquint=.95, eyeSquint=.60, mouthUpperUp=.45, browOuterUp=.20)], worry=[('browInnerUp', .8), *M_(browDown=.3, mouthPress=.4)], warm=[*M_(mouthSmile=.50, cheekSquint=.65, eyeSquint=.35, mouthDimple=.20)], cold=[*M_(mouthPress=.6, browDown=.4), ('mouthShrugLower', .3)], hurt=[('browInnerUp', .7), ('jawOpen', .08), *M_(mouthFrown=.4)], blink=M_(eyeBlink=1.)),
-    steward=dict(joy=[('jawOpen', .15), *M_(mouthSmile=.90, cheekSquint=.65, eyeSquint=.30, mouthUpperUp=.45, browOuterUp=.30)], worry=[('browInnerUp', .9), *M_(mouthPress=.65, browDown=.15, eyeWide=.20)], warm=[*M_(mouthSmile=.45, cheekSquint=.35, eyeSquint=.15, mouthDimple=.25, mouthPress=.20)], cold=[*M_(mouthPress=.8)], hurt=[('browInnerUp', .8), *M_(mouthFrown=.4)], blink=M_(eyeBlink=1.)))
+    steward=dict(joy=[('jawOpen', .15), *M_(mouthSmile=.90, cheekSquint=.65, eyeSquint=.30, mouthUpperUp=.45, browOuterUp=.30)], worry=[('browInnerUp', .9), *M_(mouthPress=.65, browDown=.15, eyeWide=.20)], warm=[*M_(mouthSmile=.45, cheekSquint=.35, eyeSquint=.15, mouthDimple=.25, mouthPress=.20)], cold=[*M_(mouthPress=.8)], hurt=[('browInnerUp', .8), *M_(mouthFrown=.4)], blink=M_(eyeBlink=1.)),
+    groom=dict(joy=[('jawOpen', .16), *M_(mouthSmile=.95, cheekSquint=.75, eyeSquint=.35, mouthUpperUp=.50, browOuterUp=.30)], worry=[('browInnerUp', .85), *M_(mouthPress=.45, browDown=.2)], warm=[*M_(mouthSmile=.55, cheekSquint=.45, eyeSquint=.20, mouthDimple=.25)], cold=[*M_(mouthPress=.7, browDown=.3)], hurt=[('browInnerUp', .8), *M_(mouthFrown=.4)], blink=M_(eyeBlink=1.)))
 hands = dict(clapA=dict(arms='clapA', legs='firm', lean=-.02), clapB=dict(arms='clapB', legs='firm', lean=-.02), pinch=dict(arms='chin', legs='firm'), grip=dict(arms='cheer', legs='firm'), flat=dict(arms='wave', legs='firm'))
-S.POSES.clear(); S.POSES.update(madame=dict(watch=dict(arms='aside', legs='firm', lean=.01), **hands), president=dict(watch=dict(arms='aside', legs='firm', lean=.03), **hands), steward=dict(watch=dict(arms='hang', legs='firm', lean=.0), tray=dict(arms='tray', legs='firm', lean=.0), **hands))
+S.POSES.clear(); S.POSES.update(madame=dict(watch=dict(arms='aside', legs='firm', lean=.01), **hands), president=dict(watch=dict(arms='aside', legs='firm', lean=.03), **hands), steward=dict(watch=dict(arms='hang', legs='firm', lean=.0), tray=dict(arms='tray', legs='firm', lean=.0), **hands), groom=dict(watch=dict(arms='hang', legs='easeL', side=.03, lean=.0), **hands))
 
 
 # Cloth ------------------------------------------------------------------------
@@ -85,7 +90,7 @@ def jacket(p, room, name, hem, shut, loose=.0175, seed=21, left=1, wide=.082):
         base = B(q); low = T(q); reach = np.maximum(0, .13 - y)
         for k in (.25, .5, .75, 1.): low = np.minimum(low, T(q + np.outer(reach * k, [0, 1., 0])) + .10 * reach * k)
         base = np.where(y < .19, smin(base, low + .06 * ramp(y, .10, .19), .012), base)
-        off = loose + .006 * ramp(y, .16, -.06) + .003 * arm * ramp(t2, .1, .9) - .0070 * ramp(r, .12, .09) * ramp(t1, -.15, .25) * ramp(t2, .1, -.3); fold = room.folds(q, .0026, .0042, seed, .02) * np.where(y < .0, .5, 1.) + .0030 * front * np.exp(-((y - shut) / .035) ** 2) * ridge(noise(np.stack([q[:, 0] * 8, (y + .9 * s) * 34, s * 8], 1), seed + 5))
+        off = loose + .006 * ramp(y, .16, -.06) + .003 * arm * ramp(t2, .1, .9) - .0070 * ramp(r, .12, .09) * ramp(t1, -.15, .25) * ramp(t2, .1, -.3); fold = 1.35 * room.folds(q, .0026, .0042, seed, .02) * np.where(y < .0, .5, 1.) + .0030 * front * np.exp(-((y - shut) / .035) ** 2) * ridge(noise(np.stack([q[:, 0] * 8, (y + .9 * s) * 34, s * 8], 1), seed + 5))
         over = .0034 * front * ramp(q[:, 2] * left, .0185, .0160) * (y < shut + .02); flat = base - off - fold - over; f = flat
         lapel = np.where(front, smax(smax(s - lap(y) - .030 * ramp(y, n1[1] - .135, n1[1] - .118) * ramp(y, n1[1] - .095, n1[1] - .108), shut + .004 - y, .006), y - n1[1] + .030, .008), .1); f = np.where(lapel < .02, smin(f, smax(flat - .0068, lapel, .0035), .002), f)
         for sg in (-1, 1): w, v = q[:, 2] - sg * .118, y + .012 + .06 * (s - .118); d = np.maximum(np.maximum(abs(w) - .066, abs(v) - .025), -q[:, 0] + .01); f = np.where(d < .02, smin(f, smax(flat - .0048, d, .003), .002), f)
@@ -104,9 +109,9 @@ def coatdress(p, room):
     n1 = p.rest['neck_01']; B = lambda q: room.of(room.all, q); x0 = n1[0]; yw = waist_of(p, room); hem = p.rest['calf_l'][1] - .075; shut = n1[1] - .185; hip = p.h.v[room.own]; hip = hip[abs(hip[:, 1] + .02) < .03]; hip = hip[abs(hip[:, 2]) < .25]; cx, a0, b0 = (hip[:, 0].max() + hip[:, 0].min()) / 2, np.ptp(hip[:, 0]) / 2, np.ptp(hip[:, 2]) / 2
     gap = lambda y: .050 * ramp(y, shut + .003, n1[1] - .01); lap = lambda y: .012 + .070 * ramp(y, shut - .005, n1[1] - .085); print('waist', round(yw, 3), 'hem', round(hem, 3))
     def coat(q):
-        t1, t2, r, a = room.along(q); y = q[:, 1]; arm = (r < .115) & (t1 > .5) & (y > -.12); s = abs(q[:, 2]); front = q[:, 0] > .0; down = np.maximum(0, .0 - y); an = np.arctan2(q[:, 2] / (b0 + .03), (q[:, 0] - cx) / (a0 + .03)); wave = .0075 * ramp(down, .04, .42) * np.cos(an * 9 + .8 * np.sin(an * 3)); A_, B_ = a0 + .014 + .075 * down, b0 + .010 + .080 * down
+        t1, t2, r, a = room.along(q); y = q[:, 1]; arm = (r < .115) & (t1 > .5) & (y > -.12); s = abs(q[:, 2]); front = q[:, 0] > .0; down = np.maximum(0, .0 - y); an = np.arctan2(q[:, 2] / (b0 + .03), (q[:, 0] - cx) / (a0 + .03)); wave = .0110 * ramp(down, .10, .46) * np.cos(an * 6 + .7 * np.sin(an * 3) + .5); A_, B_ = a0 + .020 + .095 * down, b0 + .012 + .085 * down
         skirt = (np.hypot((q[:, 0] - cx) / A_, q[:, 2] / B_) - 1) * np.minimum(A_, B_) - wave; low_ = ramp(y, .05, -.08); base = B(q) * (1 - low_) + skirt * low_; off = .0100 + .0035 * ramp(y, yw + .05, n1[1] - .15) + .0035 * ramp(y, yw, yw - .08) + .002 * arm * ramp(t2, .1, .9) - .0035 * ramp(r, .12, .09) * ramp(t1, -.15, .25) * ramp(t2, .1, -.3); fold = room.folds(q, .0020, .0024, 33, yw) * np.where(y < -.02, .3, 1.)
-        over = .0028 * front * ramp(q[:, 2], -.0560, -.0585 + .005) * (y < shut + .02); flat = base - off - fold - over; f = flat; belt = ramp(abs(y - yw), .0165, .0140); f = f - .0050 * belt + .0014 * ramp(abs(y - yw), .021, .017) * (1 - belt)
+        over = .0058 * front * ramp(q[:, 2], -.0560, -.0535) * (y < shut + .02) + .0062 * ~front * ramp(q[:, 2], -.0015, .0015) * ramp(y, hem + .27, hem + .24) * (y < 0); flat = base - off - fold - over; f = flat; belt = ramp(abs(y - yw), .0165, .0140); f = f - .0050 * belt + .0014 * ramp(abs(y - yw), .021, .017) * (1 - belt)
         lapel = np.where(front, smax(smax(s - lap(y) - .022 * ramp(y, n1[1] - .092, n1[1] - .078) * ramp(y, n1[1] - .055, n1[1] - .068), shut + .002 - y, .006), y - n1[1] + .012, .008), .1); f = np.where(lapel < .02, smin(f, smax(flat - .0060, lapel, .0035), .002), f)
         for sg in (-1, 1): w, v = q[:, 2] - sg * .088, y + .010 + .14 * (s - .088); d = np.maximum(np.maximum(abs(w) - .056, abs(v) - .0165), -q[:, 0] + .01); f = np.where(d < .02, smin(f, smax(flat - .0040, d, .003), .002), f)
         f = smax(f, -(base - off + .0110 - .5 * fold), .003); f = smax(f, np.where(arm, (t2 - .93 + .015 * np.cos(a)) * .25, -1.), .006); f = smax(f, hem - y, .006); f = smax(f, np.where(front, gap(y) - s, -1.), .006); f = smax(f, y - (n1[1] + .020 - .50 * (q[:, 0] - x0)), .005)
@@ -119,8 +124,10 @@ def coatdress(p, room):
 
 def president(p, room): shut = .115; return [*shirt(p, room, shut), jacket(p, room, 'dark suit', -.165, shut, .0170, 21)]
 def steward(p, room): shut = .150; return [*shirt(p, room, shut), jacket(p, room, 'show blazer', -.150, shut, .0150, 27, wide=.074)]
-K.SEWN.update(madame=coatdress, president=president, steward=steward); S.SEWN |= {'white shirt', 'silk tie', 'cuffs', 'dark suit', 'show blazer', 'coat dress'}
-S.OLD.add('president'); S.LINES.update(madame=.45, steward=.0); S.BROWS.update(madame=[.105, .070, .042], steward=[.030, .021, .015])
+K.SEWN.update(madame=coatdress, president=president, steward=steward, groom=K.tomek); S.SEWN |= {'white shirt', 'silk tie', 'cuffs', 'dark suit', 'show blazer', 'coat dress'}
+S.OLD.add('president'); S.LINES.update(madame=.45, steward=.0); S.BROWS.update(madame=[.105, .070, .042], steward=[.030, .021, .015], groom=[.070, .045, .030])
+# What nobody sees goes, or a knee comes through the cloth in a long step.
+S.HIDE.update(madame=lambda p, c: (c[:, 1] < -.02) & (c[:, 1] > p.rest['calf_l'][1] - .025) & (abs(c[:, 2]) < .30))
 S.OUTER |= {'dark suit', 'show blazer', 'coat dress'}; S.WANT.update({'dark suit': 6600, 'show blazer': 6600, 'coat dress': 6900, 'white shirt': 1300, 'silk tie': 420, 'cuffs': 300, SUIT: 900, SHOE: 700, 'elvs_flatshoe_pointy1': 500})
 
 
@@ -160,14 +167,21 @@ def worn_steward(z, p, hi, names):
 def worn_madame(z, p, hi, names):
     fl = p.floor; at_ = z.at; n1 = p.rest['neck_01']; k = names.index('coat dress'); q = hi[k]['src']; m = np.nonzero(z.part == k)[0]; at = at_[m]; wool(z, m, at, 0x7d2530, 0xa1454e, 161, .07); z.h[m] += .00005 * noise(at * [800, 800, 800], 164); s = abs(at[:, 2]); front = at[:, 0] > .0; edge = np.where(front, s - q['gap'](at[:, 1]), 1.); lapel = np.where(front & (at[:, 1] > q['shut']), abs(s - q['lap'](at[:, 1])), 1.); t1, t2, r, a = p.room.along(at)
     st = ramp(abs(edge - .007), .0011, .0003) + ramp(abs(lapel - .006), .0011, .0003) + ramp(abs(at[:, 1] - q['hem'] - .035), .0012, .0003); z.h[m] -= .0005 * np.clip(st, 0, 1); z.rgb[m] *= (1 - .25 * ramp(lapel, .0030, .0005) - .20 * ramp(abs(t1 - .02), .010, .003) * (r < .12))[:, None]
-    line = np.exp(-((s - np.interp(at[:, 1], [q['waist'] - .3, q['waist'], n1[1] - .1], [.115, .082, .105])) / .0014) ** 2) * (at[:, 1] < n1[1] - .10); z.h[m] -= .0006 * line; z.rgb[m] *= (1 - .16 * line)[:, None]; over = front & (abs(at[:, 2] + .057) < .0016) & (at[:, 1] < q['shut']); z.rgb[m] *= np.where(over, .62, 1.)[:, None]
+    line = np.exp(-((s - np.interp(at[:, 1], [q['waist'] - .3, q['waist'], n1[1] - .1], [.115, .082, .105])) / .0014) ** 2) * (at[:, 1] < n1[1] - .10); z.h[m] -= .0006 * line; z.rgb[m] *= (1 - .16 * line)[:, None]; over = front & (abs(at[:, 2] + .0572) < .0024) & (at[:, 1] < q['shut']) | ~front & (abs(at[:, 2] + .0018) < .0026) & (at[:, 1] < q['hem'] + .26); z.rgb[m] *= np.where(over, .50, 1.)[:, None]; top = front & (abs(at[:, 2] + .0490) < .0009) & (at[:, 1] < q['shut']); z.h[m] -= .0005 * top; z.rgb[m] *= np.where(top, .80, 1.)[:, None]
     belt = ramp(abs(at[:, 1] - q['waist']), .0150, .0140) * (abs(at[:, 2]) < .25) * ~((r < .115) & (t1 > .5) & (abs(at[:, 2]) > .17)); toward(z, m, hexa(0x1b1215), belt); z.rough[m] = np.where(belt > .5, .30, z.rough[m])
     # Thin stockings: the leg a shade darker, darkest where it turns away.
     m = np.nonzero(z.name == 'skin')[0]; at = z.at[m]; leg = ramp(at[:, 1], q['hem'] + .20, q['hem'] + .12) * (at[:, 1] < 0); base = np.array(hexa(0x7a5a48)); toward(z, m, base * (1 + .03 * noise(at * 1200, 171))[:, None], .88 * leg); z.rough[m] = np.where(leg > .5, .46, z.rough[m]); z.h[m] = np.where(leg > .5, 0, z.h[m])
     k = names.index('elvs_flatshoe_pointy1'); m = np.nonzero(z.part == k)[0]; at = at_[m]; z.rgb[m] = hexa(0x171113) * (1 + .10 * noise(at * 90, 139))[:, None]; z.rough[m] = np.where(at[:, 1] < fl + .008, .9, .22); z.h[m] *= .3; dirt(z, m, .45 * ramp(at[:, 1], fl + .020, fl + .002), 0x8a7a60, 143)
 
 
-for n_ in ('madame', 'president', 'steward'): setattr(S, 'worn_' + n_, globals()['worn_' + n_])
+def worn_groom(z, p, hi, names):
+    """The clothes of Tomek's trade in the colours of somebody else's yard."""
+    S.worn_tomek(z, p, hi, names)
+    for name, colour in (('hoodie', 0x2f4a63), ('padded vest', 0x23262b), ('tshirt', 0xb9b2a2), ('mindfront_male_trousers_1', 0x6f6452)):
+        m = np.nonzero(z.part == names.index(name))[0]; y = lum(z.rgb[m]); y = np.clip(y / np.percentile(y, 55), .35, 1.9); z.rgb[m] = np.array(hexa(colour)) * (y ** .75)[:, None]
+
+
+for n_ in ('madame', 'president', 'steward', 'groom'): setattr(S, 'worn_' + n_, globals()['worn_' + n_])
 
 
 # What they wear on top ----------------------------------------------------------
@@ -236,24 +250,51 @@ def madames_things(x, p, everything, hi, lower):
             for i in range(6): p0, p1 = ringi[i], ringi[(i + 1) % 6]; F += [[j * 6 + p0, j * 6 + 6 + p0, j * 6 + 6 + p1], [j * 6 + p0, j * 6 + 6 + p1, j * 6 + p1]]
         F += [[12, 14, 15], [12, 15, 13], [14, 16, 17], [14, 17, 15]]; V = np.array(P); F = np.array(F); n = normals(V, F); F = F if ((V - V.mean(0)) * n).sum(1).mean() > 0 else F[:, ::-1]; x.add(V, F, black, 'foot_' + s, LEATHER)
 HEEL = .185
-S.EXTRAS.update(madame=madames_things, president=presidents_things, steward=stewards_things)
+
+
+def grooms_things(x, p, everything, hi, lower):
+    """A head collar over the left shoulder, its rope wound once and hanging down in front."""
+    S.strings(x, p, hi, lower); q = next(o for o in hi if o['name'] == 'padded vest'); n1 = p.rest['neck_01']; strap, brass, rope = x.ink(0x4a2415, .45), x.ink(0xb08a3e, .30), x.ink(0x2c5f4a, .85)
+    def hit(o, d): L = everything.intersects_location(np.array([o]), np.array([d]), multiple_hits=False)[0]; return L[0] if len(L) else None
+    def round_(zz, low, back, out):
+        """Down the front, over the shoulder and down the back, on whatever he wears."""
+        P = []
+        for y in np.linspace(n1[1] - low, n1[1] - .05, 9): c = hit([1., y, zz], [-1., 0, 0]); P += [c + [out, 0, 0]] if c is not None else []
+        for xx in np.linspace(n1[0] + .045, n1[0] - .055, 6): c = hit([xx, 1., zz], [0, -1., 0]); P += [c + [0, out, 0]] if c is not None else []
+        for y in np.linspace(n1[1] - .07, n1[1] - back, 7): c = hit([-1., y, zz], [1., 0, 0]); P += [c - [out, 0, 0]] if c is not None else []
+        return np.array(P)
+    weights = like(q, lower)
+    def lay(P, r, ink, n=6): P = np.array(P); P[1:-1] = .25 * P[:-2] + .5 * P[1:-1] + .25 * P[2:]; V, F = pipe(P, r, n); x.add(V, F, ink, weights(V), LEATHER, thing=9)
+    a, b = round_(-.118, .30, .24, .009), round_(-.140, .27, .27, .010); lay(a, .0078, strap); lay(b, .0078, strap)
+    for end, other in ((a[0], b[0]), (a[-1], b[-1])):          # the nose band joins the two, with a ring on each side
+        lay([end, (end + other) / 2 + [0, -.030, 0], other], .0078, strap); t = np.arange(14) / 14 * 2 * np.pi; V, F = pipe(np.stack([np.full(14, end[0] + .004 * np.sign(end[0])), end[1] - .018 + .015 * np.sin(t), end[2] + .015 * np.cos(t)], 1), .0028, 5, True); x.add(V, F, brass, weights(V), THING, thing=9)
+    f = a[0]; path = []
+    for t in np.linspace(0, 1, 16): y = f[1] - .030 - .30 * t; c = hit([1., y, f[2] + .010 * np.sin(t * 7)], [-1., 0, 0]); path.append((c if c is not None else np.array([f[0], y, f[2]])) + [.009, 0, 0])
+    lay(path, .0066, rope)
+
+
+S.EXTRAS.update(madame=madames_things, president=presidents_things, steward=stewards_things, groom=grooms_things)
 
 
 # Hair -------------------------------------------------------------------------
 cast_hair.LINE.update(madame=[(0, .066), (18, .067), (32, .066), (42, .054), (50, .038), (60, .018), (70, -.004), (78, -.018), (85, -.012), (91, .014), (104, .010), (112, -.018), (128, -.046), (150, -.062), (180, -.066)],
                       president=[(0, .090), (14, .092), (26, .104), (36, .100), (46, .076), (56, .046), (66, .016), (76, -.014), (84, -.010), (90, .014), (104, .010), (112, -.018), (128, -.044), (150, -.058), (180, -.062)],
+                      groom=[(0, .066), (18, .067), (32, .064), (42, .052), (50, .036), (60, .018), (70, -.002), (78, -.016), (85, -.012), (91, .014), (104, .010), (112, -.018), (128, -.046), (150, -.062), (180, -.066)],
                       steward=[(0, .058), (14, .057), (28, .062), (38, .060), (46, .044), (56, .026), (66, .006), (76, -.012), (84, -.008), (90, .014), (104, .010), (112, -.014), (128, -.040), (150, -.054), (180, -.058)])
 
 
-def madames(x, p, eye, hue, lower):
+def madames(x, p, eye, hue, lower, tone=(.300, .225, .140), many=2300):
     """Ash blond that lets the grey come, drawn back from a parting on her left and pinned low at the nape."""
-    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.300, .225, .140]), 31, strands=17, thin=1.05, tip=1.30, vary=(.60, .74), root=.55); knot = z.c + [-.074, -.022, 0]
+    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array(tone), 31, strands=17, thin=1.05, tip=1.30, vary=(.60, .74), root=.55); knot = z.c + [-.074, -.022, 0]
     def look(q, n, r):
         d = q - z.eye; top = ramp(d[:, 1], .050, .090); part_ = d[:, 2] + .022; side = np.where(part_ > 0, 1., -1.); front = ramp(d[:, 0], -.075, -.01); way = unit_(knot - q) + np.stack([0 * top, -.35 * (1 - top) * front, side * (1.15 * front * top)], 1) + r.normal(0, .055, q.shape); near_ = np.linalg.norm(q - knot, axis=1); layer = r.random(len(q)); lift = np.exp(-(part_ / .010) ** 2) * top * front
         long = np.minimum(.062 * (.75 + .4 * r.random(len(q))), near_ + .008); high = (.0030 + .0085 * top * (1 - .45 * front) + .0030 * (1 - top) * front) * (.45 + .65 * layer) * (1 - .6 * lift); return way, long, .0078, high, high * (.55 + .30 * layer) + .0010
-    cast_hair.comb(x, z, 2300, look, lower, HAIRY, 1130, 8, 32, steps=3, curl=.40)
+    cast_hair.comb(x, z, many, look, lower, HAIRY, 1130, 8, 32, steps=3, curl=.40)
     for turn, (r0, lift, thick, off) in enumerate(((.026, .010, .0150, 0.), (.014, .023, .0125, 1.9))):
         a = np.linspace(0, 2 * np.pi * (1.0 - .04 * turn), 18) + off; c = knot + [-.010 - lift, .002, 0]; path = np.stack([c[0] - .004 * np.sin(a * 2), c[1] + r0 * np.sin(a) * 1.0, c[2] + r0 * 1.12 * np.cos(a)], 1); V, F = pipe(path, thick, 12); A = np.arange(len(V)); ring, along_ = A % 12, A // 12; h = x.c.shape[0] - x.y0 - 6; uv = np.stack([1130 + 58 * (turn * 2 + 1) + 19 + 16 * np.abs(ring / 6 - 1), x.y0 + 2 + h * (.52 + .34 * np.abs((along_ / 17 * 3) % 2 - 1))], 1); x.add(V, F, uv, 'head', HAIRY)
+
+
+def grooms(x, p, eye, hue, lower): madames(x, p, eye, hue, lower, (.110, .062, .034), 1950)
 
 
 def presidents(x, p, eye, hue, lower):
@@ -272,5 +313,5 @@ def stewards(x, p, eye, hue, lower):
     cast_hair.comb(x, z, 3000, look, lower, HAIRY, 1130, 8, 52, steps=2, edge=.018, curl=.25)
 
 
-S.HAIRDO.update(madame=madames, president=presidents, steward=stewards)
+S.HAIRDO.update(madame=madames, president=presidents, steward=stewards, groom=grooms)
 if __name__ == '__main__': S.main()

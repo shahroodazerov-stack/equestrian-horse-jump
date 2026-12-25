@@ -16,10 +16,13 @@
 //   moment(actor,'ready',t,{at})         0 to 2.6 s. Takes the reins up in two hand's breadths (.2 and .9), sits up, looks for
 //                                        fence one, the leg closes at 2.0: strike off there. at is the fence, metres in the
 //                                        world. The lens: eye=[2.6,2.0,2.4], fov 26, from the side of the fence.
-//   moment(actor,'taken',t,{to})         0 to 3.2 s, standing. He leans down on the left and takes the hand that is held up to
-//                                        him from .75 to 2.35, shakes it twice, says thank you at 1.3. to is the palm of the other,
-//                                        metres in the world: best .48 in front of the middle of the horse, 1.71 high, .42 to
-//                                        its left, as high as somebody on foot holds a hand up. Lower than 1.60 he cannot reach. The lens: eye=[2.6,1.7,-2.4], fov 24, over the shoulder of the one on foot.
+//   moment(actor,'taken',t,{to,along})   0 to 3.2 s, standing. The reins go into the left hand, he turns his chest, leans down on
+//                                        the left and gives the right hand across the pommel: palm in palm from .75 to 2.35, two shakes (shakes(t) says how
+//                                        high, for the other one as well), says thank you at 1.3. to is where the palms meet, metres in the
+//                                        world, along the way his fingers point there: best .32 in front of the middle of the horse, 1.66 high, .48 to
+//                                        its left. Lower than 1.58 he cannot reach. The lens: eye=[2.6,1.7,-2.4], fov 24.
+//   moment(actor,'prize',t,{to,along,at,place,hand})  the whole prize-giving, from the first picture of it. He is glad, by the
+//                                        place that he has, looks once at the winner (at), pats the neck, and gives his hand at second `hand` (taken).
 //   moment(actor,'clear',t)              after the last landing, 0 to 6 s, at the canter: an arm goes up (.35 to 1.4), both hands
 //   moment(actor,'rail',t)               clap the neck (1.7 to 2.9), he looks for the board and laughs (3.2). rail: he looks back at the
 //   moment(actor,'beaten',t)             fence (.5 to 1.5), the head sinks, then he strokes her all the same (2.3). beaten: long rein,
@@ -28,7 +31,7 @@
 //
 // After a round of the player the last three come by themselves, from the events of the ride (version 26 on).
 // tools/shoot/rider-clay.ts draws them: '{"moment":"clear"}'.
-import type {Object3D,Vector3} from 'three'
+import {Matrix4,Quaternion,Vector3,type Object3D} from 'three'
 import {clip,mix} from '../mesh'
 import {blank,joy,type Face} from './ride-face'
 import {Happens as H} from '../../content/ride-events'
@@ -39,15 +42,28 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const span=(t:number,a:number,up:number,b=Infinity,down=.4)=>smooth((t-a)/up)*(1-smooth((t-b)/down))
 const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((t-at)/down))
 
-export const moments=['lane','greet','ready','clear','rail','beaten','taken'] as const
+export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize'] as const
 export type Name=typeof moments[number]
-export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2}
-export type Told={at?:Vector3,to?:Vector3}
+export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
 }
 
+// ---- Two hands that meet ------------------------------------------------------------------
+// Palm lies on palm at `to`, his fingers point along `along` and the thumb is up. Both sides take the place from here: the
+// one on foot holds his own hand there (givers.ts). PALM is the middle of the palm in the frame of the model of the hand.
+const PALM=[-.012,.026,-.014] as const
+export const shakes=(t:number)=>-.026*span(t,.90,.10,1.72,.24)*sin(2*PI*(t-.90)/.42)
+const X=new Vector3(),Y=new Vector3(),Z=new Vector3(),back=new Quaternion(),turned=new Matrix4()
+// Where the hand is put and how it is turned, in the frame of the rider. Without `along` the hand goes to the place and follows its arm.
+export function clasp({to,along,t,name,hand=0}:Asked,root:Object3D):{at:Vector3,turn?:Quaternion}{
+ back.copy(root.quaternion).invert();const at=to!.clone();at.y+=shakes(name==='prize'?t-hand+.75:t);at.sub(root.position).applyQuaternion(back)
+ if(!along)return {at}
+ X.copy(along).applyQuaternion(back).normalize();Y.set(0,1,0).addScaledVector(X,-X.y).normalize();Z.crossVectors(X,Y)
+ return {at:at.addScaledVector(X,-PALM[0]).addScaledVector(Y,-PALM[1]).addScaledVector(Z,-PALM[2]),turn:new Quaternion().setFromRotationMatrix(turned.makeBasis(X,Y,Z))}
+}
 // ---- What the body has to do -------------------------------------------------------------
 // Where a hand goes that has left its rein. air: metres from its shoulder, forward, up and out. neck: on the side of the neck,
 // along it, up and off the skin, as in ride-pat.ts. thigh: hanging down behind it. held: the hand of somebody else.
@@ -77,6 +93,7 @@ const glad:readonly Joy[]=[
  {arm:2,high:.50,wide:.26,fore:.02,shut:1,pumps:1,much:1.20,late:-.05,claps:5},  // Luana: both
  {arm:1,high:.46,wide:.13,fore:.10,shut:1,pumps:0,much:.85,late:.16,claps:3}     // Valentin: one finger's breadth above the peak, and he holds it there
 ]
+const short=[.55,.25,.55,0,1,.55]
 const peak=[false,false,false,true,false,true] // who touches the peak at the salute
 
 const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
@@ -141,11 +158,31 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   a.long=long;a.pelvis=-.17*sink;a.chest=.46*sink-.13*breath;a.shoulders=-.040*sink+.030*breath;a.breath=breath;a.nod=-.80*sink+.12*breath;a.raise=-.26*sink;a.look=.11*shake*sin(2*PI*(t-2.9)/.55);a.lift=-.012*sink
   const f=a.face;f.browIn=.40*sink;f.press=.45*sink*(1-breath);f.down=.20*sink;f.blow=.60*span(t,2.3,.25,2.8,.5);f.jaw=.09*f.blow;f.close=.30*sink+.55*span(t,1.3,.2,1.7,.3)
  },
- taken(a,t){
-  const off=span(t,.12,.22,2.55,.34),there=span(t,.22,.52,2.32,.50),lean=span(t,.10,.62,2.30,.72),shake=span(t,.85,.15,1.7,.25),thanks=span(t,1.20,.18,1.95,.3)
-  a.lean=-.54*lean;a.turn=-.50*lean;a.pelvis=.44*lean;a.chest=.86*lean;a.shoulders=-.020*lean;a.look=-.62*span(t,0,.35,2.6,.5);a.gaze=-.30*span(t,0,.2,2.5,.4);a.nod=-.10*lean-.13*hit(t,1.35,.25,.35);a.raise=-.20*lean
-  a.hands[1]={off,air:0,to:[0,.024*shake*sin(2*PI*(t-.85)/.40),0],neck:0,on:[0,0,0],held:there,flat:.55*span(t,.3,.3,.72,.2)+.55*span(t,2.35,.15,2.6,.2),shut:mix(.45,.85,span(t,.75,.12,2.28,.12))}
-  const smile=span(t,.35,.5,2.7,.7),f=a.face;f.smileL=.55*smile;f.smileR=.52*smile;f.grin=.55*smile;f.cheekL=f.cheekR=.95*smile;f.browOut=.16*thanks;f.jaw=.12*thanks*(.5+.5*sin(2*PI*(t-1.2)/.32))
+ taken(a,t,who,asked){
+  // First the reins into the left hand, then the shoulder comes round, then the arm goes out.
+  const off=span(t,.10,.22,2.62,.34),there=span(t,.20,.53,2.34,.52),lean=span(t,.06,.66,2.34,.80),thanks=span(t,1.20,.18,1.95,.3),shut=span(t,.70,.16,2.20,.16)
+  const far=short[who]??.5 // the smaller ones have to come down further
+  a.lean=-(.50+.12*far)*lean;a.turn=-(.68+.14*far)*lean;a.pelvis=(.36+.06*far)*lean;a.chest=(.72+.10*far)*lean;a.shoulders=-.012*lean
+  a.look=-.92*span(t,0,.40,2.7,.55);a.gaze=-.32*span(t,0,.2,2.6,.4);a.nod=-.16*lean-.10*hit(t,1.30,.22,.32);a.raise=-.16*lean
+  a.hands[1]={off,air:0,to:[0,0,0],neck:0,on:[0,0,0],held:there,flat:mix(.62,.50,shut)*span(t,.22,.3,2.6,.3),shut:mix(.45,.62,shut)}
+  // The hand that has all the reins stays low, in front of the pommel.
+  a.crawl=[.05*lean,0]
+  const smile=span(t,.10,.5,2.9,.7)*(asked?.place===1?1.40:asked?.place===2?.85:1.1),f=a.face;f.smileL=.58*smile;f.smileR=.52*smile;f.grin=.62*smile;f.cheekL=f.cheekR=.90*smile;f.browOut=.20*thanks;f.jaw=.13*thanks*(.5+.5*sin(2*PI*(t-1.2)/.32))
+ },
+ prize(a,t,who,asked){
+  const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7
+  scores.taken(a,t-meet,who,asked)
+  // The winner beams, whoever is second is content, and whoever is third is glad to be there at all.
+  const here=span(t,0,.9,lasts.prize-1.2,1.1),free=here*(1-span(t,meet-.1,.4,meet+2.7,.5)),much=here*(place===1?1:place===2?.46:.95),p=joy(min(1.2+t*1.4,place===2?5.8:4.4),who),f=a.face,sway=.06*sin(.9*t+who),beam=(place===1?1.42:place===2?1:1.18)*(.95+.05*sin(.7*t+who))
+  for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=min(.94,max(f[n as 'jaw'],v*much*beam))}
+  // Down to the mare, up to the stand, and a breath that has waited since the last fence.
+  const breath=span(t,1.0,.6,1.9,.9),down=span(t,meet-2.6,.5,meet-1.3,.5)+span(t,meet+3.5,.5,meet+5.4,.6)
+  if(breath)a.breath=breath;a.chest+=(-.07+.02*breath)*free+.10*down;a.pelvis+=-.05*free;a.shoulders+=(.016*breath+(place===1?.012:0))*free
+  a.nod+=.10*free*(place===1?1:.4)-.40*down;a.raise+=.10*free-.16*down;a.look+=(.16*sin(.55*t+who)+sway)*free*(1-down);a.gaze+=.10*sin(.8*t+1)*free
+  // Second and third look at the winner once, and nod.
+  if(place>1&&asked?.at){const l=span(t,glance,.5,glance+2,.6);a.look+=l;a.nod-=.12*hit(t,glance+1.1,.25,.35)}
+  // A hand on the neck, for the one who did the jumping.
+  const h=a.hands[1],hand=span(t,pat,.3,pat+1.9,.4);if(hand>0&&!h.held){h.off=hand;h.neck=span(t,pat+.15,.35,pat+1.8,.45);h.on=[.06-.06*sin(2*PI*(t-pat)/.9),.02,.03*abs(sin(PI*(t-pat)/.45))];h.flat=hand;h.shut=.5;a.chest+=.16*h.neck;a.pelvis+=.08*h.neck}
  }
 }
 // Which of the three comes by itself after the last landing: none over the small fences, where a hand on the neck will do.

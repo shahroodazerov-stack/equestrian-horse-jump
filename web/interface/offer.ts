@@ -2,7 +2,7 @@
 // the one ride that comes next, by its name. A class that is ridden once goes on
 // to its next step instead.
 import {coursesAt,hours,stops,visit} from '../../content/circuit'
-import {trails} from '../../content/country'
+import {harder,trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {challenge} from '../../content/pace'
@@ -17,6 +17,7 @@ import {mayFence} from './fence-again-page'
 import {todayJumpOff,todayWords} from './today-page'
 import {firstOffer,nightWaits} from './first-class-page'
 import {isFirstClass,isFirstNight,jumpOffOf} from './first-class'
+import {walkHome,walkWaits} from './morning-page'
 import {placed} from './rosette-won'
 import {lessHelp,onward} from './ladder-page'
 export type Offer={text:string,act:string,go?:()=>void}
@@ -61,7 +62,9 @@ export function offer(s:State):Row{
   if(q&&!q.ended)return [{act:'offer',text:tr`Next round`,go:()=>{action('resume');begin()}}]
   if(q)return [{act:'comp',text:tr`Championships`}]
   if(out?.waiting)return [{act:'offer',text:tr`To the jump-off`,go:()=>{if(!todayJumpOff())enter(jumpOffOf(c),app.grandPrix)}}]
-  // The first night is over: a short course for one more go, or the lessons, which hand over what was helped.
+  // The first night is over: he is taken home, once. Whoever did not come round tries again first.
+  if(walkWaits()){const home=walkHome();return s.done?[home,again,...(whole&&s.place!==1?[whole]:[])]:[again,home]}
+  // Later a short course for one more go, or the lessons, which hand over what was helped.
   if(out&&isFirstNight(c)){const on:Row=[{act:'clock',text:tr`Against the clock`},{act:'lesson1',text:tr`Lesson 2`}];return whole&&s.place===1?on:[again,...on]}
   // The class of the day has been ridden: to its page.
   const on_=onward(app.lastResult);if(on_)return on_
@@ -78,7 +81,7 @@ export function offer(s:State):Row{
    const less=lessHelp(app.lastResult,s.clear);return less?[again,less,further(c,track)]:[again,further(c,track)]
   }
   const trail=trails.findIndex(t=>t.id===c.id)
-  if(trail>=0){const next=trails[(trail+1)%trails.length];return [again,{act:'offer',text:titleOf(next),go:()=>{app.wild=trails.indexOf(next);enter(next)}}]}
+  if(trail>=0){const next=trails[harder(trail)];return [again,{act:'offer',text:titleOf(next),go:()=>{app.wild=trails.indexOf(next);enter(next)}}]}
   return [again]
  }
  const row=pick();ready=row.find(o=>o.go);return row

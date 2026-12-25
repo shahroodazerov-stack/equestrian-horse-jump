@@ -52,3 +52,8 @@ assert.ok(back>30,'Some of them went back');console.log(back+' times back a few 
 // eight, before the keys were made finer too. So it is counted over all thirty.
 const often=all.filter(d=>d.back.some(n=>n>7)).length,longest=Math.max(...all.flatMap(d=>d.back));console.log(often+' of 30 went back more than seven times in one lesson, the most was '+longest)
 assert.ok(often<=3&&longest<=10,'Hardly anybody needs more than seven tries in one lesson')
+// Going with the horse is all that the seventh lesson asks, so nobody should come back there for a
+// turn he missed. In riding 26 a horse can change his lead twice right before a fence and swing
+// away by himself: one of the thirty meets that. When the rider had to steer it was about sixty times.
+const missed=all.reduce((a,d)=>a+(d.mistakes['7 past']??0)+(d.mistakes['7 lost']??0),0);console.log(missed+' times past a fence in the seventh lesson')
+assert.ok(missed<=1,'In lesson 7 the horse finds the fences')
