@@ -291,7 +291,7 @@ def shell(m,G):
  for i,p in enumerate(o.P):
   c=[]
   for d in((0,0,0),(.012,0,.01),(-.012,.01,0),(0,-.01,-.012),(.01,.012,-.01)):
-   h=tree.find_nearest(Vector(p+np.array(d)));u=m.U[m.F[h[2]]].mean(0);l=int(m.L[m.F[h[2]][0]]);c.append(colour[l,min(S-1,int(u[1]*S)),min(S-1,int(u[0]*S)),:3]**2.2)
+   h=tree.find_nearest(Vector(p+np.array(d)));u=m.U[m.F[h[2]]].mean(0);l=int(m.L[m.F[h[2]][0]]);c.append(colour[l,min(S-1,int(u[1]*S)),min(S-1,int(u[0]*S)),:3]**2.2*m.C[m.F[h[2]]].mean(0))
   o.C[i]=np.mean(c,0)*.85
  return o
 def pattern(cell):
@@ -307,6 +307,27 @@ def coopered(m):
  for a,b in((.005,.075),(.135,.185),(.29,.335),(.665,.71),(.815,.865),(.925,.995)):
   g=lambda v:float(np.interp(v,t,R))+.007;o.add(skin([[(g(v)*math.cos(w),g(v)*math.sin(w),z0+h*v) for w in n] for v in(a,b)],[[(.2,.2)]*15]*2,'flat',tint=(.105,.100,.095)))
  return o
+def turnery(m,n=10,k=8,deep=0,tint=1):
+ # What came from a wheel or a lathe is turned again from its own outline: from twelve sides the ray that meets the body
+ # tells the radius, the middle one of them passes over handles and spouts. `deep`: how far down one looks into it.
+ P=m.P;z0,z1=P[:,2].min(),P[:,2].max();h=z1-z0;low=P[P[:,2]<z0+h*.3];cx,cy=(low[:,0].max()+low[:,0].min())/2,(low[:,1].max()+low[:,1].min())/2;tree=BVHTree.FromPolygons([Vector(p) for p in P],m.F.tolist());rows=[(1e-4,z0)]
+ # The body ends where a ray from some side finds nothing: above it are only handles and the lip.
+ for t in np.linspace(.99,.3,70):
+  c=np.array([cx,cy,z0+h*t])
+  if all((q:=tree.ray_cast(Vector(c),Vector((math.cos(i/16*tau),math.sin(i/16*tau),0))))[0] is not None and q[3]>.012 for i in range(16)):break
+ if deep:z1=z0+h*t;h=z1-z0
+ for t in np.concatenate([[.015],np.linspace(.12,.88,k-2),[.985]]):
+  l=[]
+  for i in range(12):
+   d=np.array([math.cos(i/12*tau+.13),math.sin(i/12*tau+.13),0]);c=np.array([cx,cy,z0+h*t]);q=tree.ray_cast(Vector(c+d*4),Vector(-d))
+   if q[0] is not None:l.append(4-q[3])
+  if len(l)>5:rows.append((max(float(np.median(l)),1e-4),z0+h*t))
+ e=rows[-1][0];rows+=[(e*.90,z1),(e*.80,z1-h*deep),(1e-4,z1-h*deep)] if deep else [(e*.9,z1),(1e-4,z1)]
+ a=np.linspace(0,tau,n+1);o=shell(m,[[(cx+r_*math.cos(w),cy+r_*math.sin(w),z) for w in a] for r_,z in rows]);R=np.array(rows);T_=np.gradient(R,axis=0);T_[0]=R[1]-R[0];T_[-1]=R[-1]-R[-2];T_/=np.linalg.norm(T_,axis=1,keepdims=True)+1e-9
+ o.N=np.array([(z*math.cos(w),z*math.sin(w),-d) for d,z in T_ for w in a]);f=np.cross(o.P[o.F[:,1]]-o.P[o.F[:,0]],o.P[o.F[:,2]]-o.P[o.F[:,0]]);w=(f*o.N[o.F].mean(1)).sum(1)<0;o.F[w]=o.F[w][:,::-1];o.F=o.F[np.linalg.norm(f,axis=1)>1e-9]
+ if deep:o.C[-2*(n+1):]*=.45
+ o.C*=tint;return o
+def turned_far(name,near,cell,only=None,n=10,k=8,deep=0,dull=1,**q):return lambda far:(lambda m:turnery(m,n,k,deep,dull) if far else m)(scan(name,near,cell,only)).at(**q)
 def basket(far,tris=3600):
  m=scan('wicker_basket_01',tris,'basket')
  if not far:return m
@@ -315,13 +336,14 @@ def basket(far,tris=3600):
  return M().add(skin(rows,[[(i/8*2%1.001,w) for i in range(9)] for w in v],'weave',tint=b[0]),skin([ring(.01,.022),ring(.78,.022)],[[(.2,.1)]*9,[(.4,.1)]*9],'weave',tint=b[0]*.6))
 def basketed(name,seed,n,far):
  k,r=fruits(name,far);b=basket(far).at(scale=(1.25,1.25,1.75));q=b.P;x,y,z=q[:,0].max(),q[:,1].max(),q[:,2].max();return join(b,pile(k,n,r,(x-.045,y-.045),z+.005,seed,z=.115,mix=tone[name]),bed(2*x-.10,2*y-.10,.12,far),M() if far else leaves(10,(x-.03,y-.03),z,seed))
-def bottle(far,which='bordeaux',cell='label1',glass=(.022,.040,.018),t=760):
+def bottle(far,which='bordeaux',cell='label1',glass=(.022,.040,.018),t=1500):
  def pick(m):
   if 'glass' in m:return ('flat',dict(cell='flat',tint=glass))
   if 'seal' in m:return ('cork',dict(cell='cork'))
   if 'wine_red' in m or 'wine_clear' in m or 'wine_light' in m:return None
   return cell
- m=scan('wine_bottles_01',90 if far else t,pick,which);l,x,y,s=cells['flat'];w=(m.L==l)&(m.U[:,0]*S>=x)&(m.U[:,0]*S<x+s)&(m.U[:,1]*S>=y)&(m.U[:,1]*S<y+s);m.U[w]=[(x+32)/S,(y+100)/S];return m
+ m=scan('wine_bottles_01',t,pick,which);l,x,y,s=cells['flat'];w=(m.L==l)&(m.U[:,0]*S>=x)&(m.U[:,0]*S<x+s)&(m.U[:,1]*S>=y)&(m.U[:,1]*S<y+s);m.U[w]=[(x+32)/S,(y+100)/S]
+ return turnery(m,7,9) if far else m
 def tablecloth(far,L=2.30,W=1.85,edge=.625):
  # Linen over a table: flat on the boards with the folds it was ironed in, over the edge in one round, then hanging in
  # shallow waves that grow towards the hem. It has been pulled a little to one side.
@@ -372,7 +394,7 @@ def parasol(far,R_=1.75,n=8,rim=2.42,top=3.12):
  if not far:
   o.add(turned([(.030,1.28),(.033,1.30),(.033,1.52),(.030,1.54)],m,u=iron,v=(.2,.4),tint=(.62,.48,.22)));o.add(turned([(.03,rim-.36),(.055,rim-.34),(.055,rim-.27),(.03,rim-.25)],m,cell='boards',u=(.22,.38),v=(0,.1),tint=pale))
  o.add(turned([(.012,top+.05),(.035,top+.09),(.042,top+.12),(.026,top+.155),(.012,top+.19),(.002,top+.20)],m,cell='boards',u=(.42,.58),v=(0,.1),tint=pale));o.add(turned([(.30,0),(.31,.02),(.31,.055),(.28,.075),(.06,.085),(.055,.26),(.03,.27)],10 if far else 26,u=satin,v=(.2,.6),tint=(.075,.080,.075)));return o
-def plate(far,k='plate_large_circular_03',t=240):return scan('tea_set_01',40 if far else t,'tea',k)
+def plate(far,k='plate_large_circular_03',t=240):m=scan('tea_set_01',t,'tea',k);return turnery(m,9,3,.5) if far else m
 def rolls(far):
  p=plate(far).at(size=1.35);o=M().add(p);c=scan('croissant',40 if far else 300,'croissant')
  for x,y,z,a,tp in((-.04,-.035,.022,.3,0),(.045,-.02,.022,1.9,0),(.0,.055,.022,2.9,0),(.005,.0,.066,1.1,.15)):o.add(c.at(x,y,z,a,.92,tp))
@@ -399,7 +421,7 @@ def hamper(far):
   r=[]
   for c in gx:e=max(abs(a),abs(c));r.append([c*(x-.02)*(1+.10*max(0,e-.86)/.14),a*(y-.02)*(1+.10*max(0,e-.86)/.14),z-.055+.075*max(0,(e-.55)/.45)**1.5-.09*max(0,(e-.93)/.07)+.018*math.sin(c*9+a*4)*(1-e*.6)+.012*math.sin(a*13-c*5)])
   G.append(r)
- o.add(skin(G,[[(.2+.12*c,.3+.16*a) for c in gx] for a in gx],'gingham',cloth=1));w=bottle(far,t=1300).at(tip=1.25,turn=.6);o.add(w.at(-.17,-.02,z-.03));o.add(bottle(far,'alsace','label2',(.10,.12,.03),1300).at(tip=1.32,turn=.35).at(-.05,-.05,z-.03));c=scan('croissant',40 if far else 300,'croissant')
+ o.add(skin(G,[[(.2+.12*c,.3+.16*a) for c in gx] for a in gx],'gingham',cloth=1));w=bottle(far).at(tip=1.25,turn=.6);o.add(w.at(-.17,-.02,z-.03));o.add(bottle(far,'alsace','label2',(.10,.12,.03)).at(tip=1.32,turn=.35).at(-.05,-.05,z-.03));c=scan('croissant',40 if far else 300,'croissant')
  for i,(u,v,a) in enumerate(((.14,-.07,.4),(.17,.05,1.3),(.07,.07,2.6))):o.add(c.at(u,v,z-.04,a,.95))
  k,r=fruits('apples',far,60 if far else 180);[o.add(k[0].at(u,v,z-.015,a,tip=.4)) for u,v,a in((.02,.10,1),(.09,-.02,2),(-.12,.11,3))];return o
 def shut(far):
@@ -436,14 +458,14 @@ def goods(far):return scan('wooden_lantern_01',180 if far else 1700,lambda m:('f
 things={
  'table':lambda far:scan('wooden_picnic_table',300 if far else 2600,lambda m:'table' if m.endswith('_table_table') else 'table2'),
  'stool':simple('folding_wooden_stool',850,150,'stool'),'cask':lambda far:(coopered if far else M.copy)(scan('wine_barrel_01',2000,'cask')),'cask-lying':lambda far:(coopered if far else M.copy)(scan('wine_barrel_01',2000,'cask')).at(z=-.4355).at(tip=math.pi/2,turn=math.pi/2),
- 'churn':simple('metal_jug',1300,170,'churn',size=2.1),'pail':simple('wooden_bucket_01',1300,160,'pail'),'tub':simple('wooden_bucket_02',1500,170,'tub'),'chest':simple('wooden_crate_01',1300,140,'chest','_01_lid|_01_latch|wooden_crate_01'),
- 'can':simple('watering_can_metal_01',1200,170,'can',size=1.5),'pannier':simple('wicker_basket_02',2200,200,'pannier',size=2.),'basket':lambda far:basket(far).at(scale=(1.25,1.25,1.75)),'lantern':goods,'steps':simple('wooden_ladder',1700,220,'ladder'),
- 'stump':stump_axe,'axe':simple('wooden_axe',900,80,'axe',size=1.25),'fallen':simple('dead_tree_trunk_02',2800,320,'fallen'),'boulder':simple('boulder_01',1900,220,'boulder'),'pot':simple('planter_pot_clay',700,120,'pot',size=1.6),'vase':simple('antique_ceramic_vase_01',1100,160,'vase'),
+ 'churn':turned_far('metal_jug',1300,'churn',n=12,k=11,size=2.1),'pail':turned_far('wooden_bucket_01',1300,'pail',k=4,deep=.7),'tub':turned_far('wooden_bucket_02',1500,'tub',n=12,k=5,deep=.7),'chest':simple('wooden_crate_01',1300,140,'chest','_01_lid|_01_latch|wooden_crate_01'),
+ 'can':simple('watering_can_metal_01',1200,170,'can',size=1.5),'pannier':simple('wicker_basket_02',2200,320,'pannier',size=2.),'basket':lambda far:basket(far).at(scale=(1.25,1.25,1.75)),'lantern':goods,'steps':simple('wooden_ladder',1700,220,'ladder'),
+ 'stump':stump_axe,'axe':simple('wooden_axe',900,80,'axe',size=1.25),'fallen':simple('dead_tree_trunk_02',2800,320,'fallen'),'boulder':simple('boulder_01',1900,220,'boulder'),'pot':turned_far('planter_pot_clay',700,'pot',k=6,deep=.3,size=1.6),'vase':turned_far('antique_ceramic_vase_01',1100,'vase',k=9,deep=.1),
  'crate':lambda far:crate(.58,.38,.26,1,far),'crate-apples':lambda far:crated('apples',2,40,far),'crate-lemons':lambda far:crated('lemons',3,58,far),'crate-pears':lambda far:crated('pears',4,44,far),'crate-pomegranates':lambda far:crated('pomegranates',5,26,far),
  'basket-apples':lambda far:basketed('apples',6,24,far),'basket-lemons':lambda far:basketed('lemons',7,36,far),'basket-pears':lambda far:basketed('pears',8,26,far),'basket-pomegranates':lambda far:basketed('pomegranates',9,17,far),
- 'parasol':parasol,'cloth':tablecloth,'rug':rug,'hamper':hamper,'hamper-shut':shut,'plate':lambda far:plate(far).at(size=1.35),'cup':lambda far:join(scan('tea_set_01',30 if far else 150,'tea','saucer_circular_04'),scan('tea_set_01',40 if far else 400,'tea','cup_small_01').at(z=.012)),'teapot':lambda far:scan('tea_set_01',90 if far else 900,'tea','teapot'),'rolls':rolls,
- 'jug':simple('jug_01',700,110,'jug',size=1.15),'bottle':bottle,'bottle-white':lambda far:bottle(far,'alsace','label2',(.13,.15,.035)),'goblet':simple('brass_goblets',420,70,'goblet','goblet_01',size=.72),
- 'apple':single('food_apple_01','apple',240,size=.86),'lemon':lambda far:single('lemon','lemon',220,size=.95,roll=1.45)(far).ground(),'bananas':lambda far:scan('bananas',60 if far else 1100,'banana','bunch').at(roll=1.4).ground()}
+ 'parasol':parasol,'cloth':tablecloth,'rug':rug,'hamper':hamper,'hamper-shut':shut,'plate':lambda far:plate(far).at(size=1.35),'cup':lambda far:join(plate(far,'saucer_circular_04',150),scan('tea_set_01',40 if far else 400,'tea','cup_small_01').at(z=.012)),'teapot':lambda far:(lambda m:turnery(m,9,7) if far else m)(scan('tea_set_01',900,'tea','teapot')),'rolls':rolls,
+ 'jug':turned_far('jug_01',700,'jug',n=8,k=7,deep=.2,size=1.15),'bottle':bottle,'bottle-white':lambda far:bottle(far,'alsace','label2',(.13,.15,.035)),'goblet':turned_far('brass_goblets',420,'goblet','goblet_01',n=7,k=7,deep=.2,dull=np.array([.50,.40,.24]),size=.72),
+ 'apple':single('food_apple_01','apple',240,size=.86),'lemon':lambda far:single('lemon','lemon',220,size=.95,roll=1.45)(far).ground(),'bananas':lambda far:scan('bananas',220 if far else 1100,'banana','bunch').at(roll=1.4).ground()}
 # —— Out ——
 def write():
  J={};B=[];I=[];nv=ni=0
