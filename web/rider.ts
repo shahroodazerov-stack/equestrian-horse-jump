@@ -105,6 +105,9 @@ const bumpOf=`
   float over=smoothstep(.02,.075,az)*(1.-smoothstep(.135,.175,az)),up=exp(-sq_((q.y-.325-.25*(az-.09))/.050));
   float g=folds((q.y+.62*az)/.044+.5*uneven),pull=clamp(1.25*reach-.25+1.6*s*-strain_.x,0.,1.)*over*up;h+=.0048*pull*g;d+=.8*pull*(1.-g);
   float hang=clamp(2.6*s*strain_.x-.08,0.,1.)*smoothstep(.05,.09,az)*(1.-smoothstep(.15,.18,az))*exp(-sq_((q.y-.27)/.085)),k=folds(az/.036+.4*uneven);h+=.0056*hang*k;d+=.8*hang*(1.-k);
+  // Too wide: what the back does not fill falls from the blades in long folds, and drags across to the waist.
+  if(stood_.z>0.){float w=stood_.z*smoothstep(.40,.33,q.y),v=exp(-sq_((q.y-.215)/.095))*smoothstep(.012,.050,az),k2=folds((az+.10*(q.y-.2))/.052+.55*uneven);h+=.0125*w*v*k2;d+=1.1*w*v*(1.-k2);
+   float u=exp(-sq_((q.y-.150+.35*az)/.060))*(1.-.5*smoothstep(.10,.16,az)),k3=folds((q.y-.80*az)/.058+.7*uneven);h+=.0105*w*u*k3;d+=.85*w*u*(1.-k3);}
   return vec2(h,min(d,1.))*back*much;
  }
  // The body under it: two shoulder blades and the hollow of the spine. The blade of an arm that
@@ -170,7 +173,7 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
    rub_=.8*smoothstep(.55,.95,.5+.5*sin(turn_+1.2))*smoothstep(.05,.14,arm)*(1.-smoothstep(.22,.30,arm))+.7*smoothstep(-.05,.06,s_)*(1.-crook)*.8;
   }else if(trim.a<.25){
    // Sitting closes the hip: in front the coat breaks over the lap, and it is drawn to its buttons.
-   float front_=smoothstep(.0,.04,q.x),un=nn(q*vec3(17.,23.,17.)),at_=exp(-sq_((q.y-.072+.10*az)/.034))*smoothstep(.012,.07,az)*front_,f=folds((q.y+.30*az)/.026+1.1*un);
+   float front_=smoothstep(.0,.04,q.x),un=nn(q*vec3(17.,23.,17.)),at_=exp(-sq_((q.y-.072+.10*az)/.034))*smoothstep(.012,.07,az)*front_*(1.-stood_.x),f=folds((q.y+.30*az)/.026+1.1*un);
    float draw_=front_*exp(-sq_(az/.085))*smoothstep(.0,.015,az)*(1.-smoothstep(opening.y-.03,opening.y,q.y))*smoothstep(opening.x,opening.x+.03,q.y),g_=folds((q.y+.42*az)/.041+.7*un);
    fold+=vec2(.0050*f*at_+.0014*g_*draw_,.62*(1.-f)*at_+.20*(1.-g_)*draw_);
    rub_=smoothstep(.095,.14,az)*smoothstep(.10,.18,q.y)*(1.-smoothstep(.30,.38,q.y));
@@ -374,7 +377,7 @@ function crested(team:string){
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
-const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.45}]
+const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
 export function rider(asked:number,mode:number,low:boolean,given:Rider){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
  const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
@@ -405,7 +408,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
   ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc,kit.buttons)]]
- const bare={value:0},sleeve={bare_:bare,arm_:{value:[fit.elbowL,fit.elbowR,fit.shoulderL,fit.shoulderR,fit.wristL,fit.wristR].map(V)},fore_:{value:new T.Vector2(names.indexOf('ForeL'),names.indexOf('ForeR'))}},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low)
+ const bare={value:0},sleeve={bare_:bare,arm_:{value:[fit.elbowL,fit.elbowR,fit.shoulderL,fit.shoulderR,fit.wristL,fit.wristR].map(V)},fore_:{value:new T.Vector2(names.indexOf('ForeL'),names.indexOf('ForeR'))}},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
@@ -465,7 +468,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
- function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying},loose=false){
+ function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying,stood?:number},loose=false){
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
@@ -476,6 +479,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
   cloth.strain.value.set(-Math.atan2(e_[8],e_[10]),Math.asin(Math.max(-1,Math.min(1,-e_[9]))),Math.asin(Math.max(-1,Math.min(1,e_[1]))),0)
   limbs.forEach((l,i)=>{n.copy(l.sleeve.position).sub(l.arm.position).normalize();u.setFromMatrixColumn(chest,0).normalize();cloth.arms.value.setComponent(i,Math.max(0,Math.min(1,.5+.9*n.dot(u))))})
   cloth.flap.value.set(...life.vents??[.25,.25,0,0] as [number,number,number,number])
+  cloth.stood.value.set(life.stood??0,fit.fold,which===4?1:0)
   stir.value.set(...life.stir??[0,0,0,0] as [number,number,number,number])
   A.multiplyMatrices(head.matrix,head0);set(at.Head,A)
   const crown=at.Head.matrix

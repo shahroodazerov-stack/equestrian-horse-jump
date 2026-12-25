@@ -66,11 +66,13 @@ function tailored(k:Piece,s:Stuff){
 // against the hips, how far it hangs over to the right, how far the loin is bent, and nought.
 // arms: how far the left and the right arm reach forward. flap: how wide the left and the right
 // vent stand open, how far the skirts have come up, and where they are in their flutter.
-export type Drape={strain:{value:T.Vector4},arms:{value:T.Vector2},flap:{value:T.Vector4}}
-export const drape=():Drape=>({strain:{value:new T.Vector4()},arms:{value:new T.Vector2()},flap:{value:new T.Vector4()}})
+// stood: 1 for one who stands on the ground, how far the trunk was bent when the coat was made, and
+// 1 for a coat that was bought too wide: it hangs from the shoulders.
+export type Drape={strain:{value:T.Vector4},arms:{value:T.Vector2},flap:{value:T.Vector4},stood:{value:T.Vector3}}
+export const drape=():Drape=>({strain:{value:new T.Vector4()},arms:{value:new T.Vector2()},flap:{value:new T.Vector4()},stood:{value:new T.Vector3()}})
 // Where the vents are, in metres from the middle of the back, and where they begin.
 export const VENT={at:.066,top:.012}
-const drapeOf='uniform vec4 strain_,flap_;uniform vec2 arms_;\n'
+const drapeOf='uniform vec4 strain_,flap_;uniform vec2 arms_;uniform vec3 stood_;\n'
 // From the saddle the lens hangs behind his face, so his shoulders would stand before it. They
 // are left out, and the upper arms are laid on along the forearms, twice as long as they
 // are: the sleeves run out of the picture below, and nobody sees where they end. Until now
@@ -97,12 +99,12 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
  // Roughness, sheen's roughness, lacquer and its roughness. Sheen's colour times its strength.
  const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0)})
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap},...all.map(q=>q.uniforms))
+  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap,stood_:cloth.stood},...all.map(q=>q.uniforms))
   shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 jaw_;\n'+sleeve.pars+'\n'+handPars+shader.vertexShader
    // A hand between two of its states. The soft fist is already there.
-   .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n int side_=position.z>0.?1:0;float upper=upper_(color,_rest);if(upper>0.)objectNormal=straight_(objectNormal,upper,side_);\n vec3 hand_=position;\n if(int(_rest.w*32.767+.5)==4&&color.a<.5){float o_=open_[position.z>0.?1:0];if(abs(o_-3.)>.002){int id=int(_rest.x*32767.+.5),k=int(floor(o_));vec4 a=held(id,k),b=held(id,min(k+1,4));float t=o_-float(k);hand_=mix(a.xyz,b.xyz,t);objectNormal=normalize(mix(facing(a.w),facing(b.w),t));}}')
-   .replace('#include <skinbase_vertex>','#include <skinbase_vertex>\n#ifdef USE_SKINNING\n if(upper>0.){mat4 f_=getBoneMatrix(side_==0?fore_.x:fore_.y)*upper;float r_=1.-upper;boneMatX=boneMatX*r_+f_;boneMatY=boneMatY*r_+f_;boneMatZ=boneMatZ*r_+f_;boneMatW=boneMatW*r_+f_;}\n#endif')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n if(upper>0.)transformed=laid_(position,upper,side_);\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // Metal and plastic are small and have no flat pattern: where they lie from the middle of the eyes.\n if(kind_==9)body=position-jaw_.xyz;\n // The chin strap gives way when the mouth opens.\n if(kind_==4&&color.a>.5&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // The skirts behind are three sheets between two vents. Each has its own beat.\n if(kind_==0&&body.x<.03&&body.y<.03){float az_=abs(body.z),w_=smoothstep(.03,-.165,body.y)*smoothstep(.03,-.02,body.x),out_=smoothstep(.050,.082,az_),s_=sign(body.z);\n  float open_v=body.z<0.?flap_.x:flap_.y,beat_=sin(flap_.w-14.*body.y+out_*(1.4+.8*s_)+6.*body.z)*(.25+.75*flap_.z);\n  transformed+=normal*w_*(w_*flap_.z*mix(.018,.030,out_)+.012*out_*open_v*w_+.0055*beat_);}\n if(kind_==4&&color.a<.5)transformed=hand_;')
+   .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n int side_=position.z>0.?1:0;float upper=upper_(color,_rest);if(upper>0.)objectNormal=straight_(objectNormal,upper,side_);\n vec3 hand_=position;\n // The coat was made for the saddle and its skirts lie on the lap. On foot they hang from the waist, as they are cut: _rest is the coat on somebody who stands.\n float hangs_=stood_.x>0.&&int(_rest.w*32.767+.5)==0&&(color.g-.2)*.8<.03?stood_.x*smoothstep(.085,.015,_rest.y*2.):0.;vec3 stands_=position;\n if(hangs_>0.){vec3 r_=_rest.xyz*2.,n_=normalize(vec3(r_.x/.0110+.4,1.1,r_.z/.0270));r_+=vec3(.010,.010,0.)+n_*(.006+.010*smoothstep(.02,-.12,r_.y)+.012*smoothstep(.0,.07,r_.x)*smoothstep(.0,-.10,r_.y));float c_=cos(stood_.y),s_=sin(stood_.y);mat2 b_=mat2(c_,s_,-s_,c_);r_.xy=b_*r_.xy;n_.xy=b_*n_.xy;stands_=r_;objectNormal=normalize(mix(objectNormal,n_,hangs_));}\n if(int(_rest.w*32.767+.5)==4&&color.a<.5){float o_=open_[position.z>0.?1:0];if(abs(o_-3.)>.002){int id=int(_rest.x*32767.+.5),k=int(floor(o_));vec4 a=held(id,k),b=held(id,min(k+1,4));float t=o_-float(k);hand_=mix(a.xyz,b.xyz,t);objectNormal=normalize(mix(facing(a.w),facing(b.w),t));}}')
+   .replace('#include <skinbase_vertex>','#include <skinbase_vertex>\n#ifdef USE_SKINNING\n if(upper>0.){mat4 f_=getBoneMatrix(side_==0?fore_.x:fore_.y)*upper;float r_=1.-upper;boneMatX=boneMatX*r_+f_;boneMatY=boneMatY*r_+f_;boneMatZ=boneMatZ*r_+f_;boneMatW=boneMatW*r_+f_;}\n if(hangs_>0.){mat4 f_=getBoneMatrix(0.)*hangs_;float r_=1.-hangs_;boneMatX=boneMatX*r_+f_;boneMatY=boneMatY*r_+f_;boneMatZ=boneMatZ*r_+f_;boneMatW=boneMatW*r_+f_;}\n#endif')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n if(upper>0.)transformed=laid_(position,upper,side_);\n if(hangs_>0.)transformed=mix(position,stands_,hangs_);\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // Metal and plastic are small and have no flat pattern: where they lie from the middle of the eyes.\n if(kind_==9)body=position-jaw_.xyz;\n // The chin strap gives way when the mouth opens.\n if(kind_==4&&color.a>.5&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // The shirt is two layers thick. In the saddle they lie on each other, on foot they would come through each other.\n if(kind_==2&&stood_.x>0.){transformed+=normal*.0016*stood_.x;trim.b=mix(trim.b,max(trim.b,.62),stood_.x);}\n // The skirts behind are three sheets between two vents. Each has its own beat.\n if(kind_==0&&body.x<.03&&body.y<.03){float az_=abs(body.z),w_=smoothstep(.03,-.165,body.y)*smoothstep(.03,-.02,body.x),out_=smoothstep(.050,.082,az_),s_=sign(body.z);\n  float open_v=body.z<0.?flap_.x:flap_.y,beat_=sin(flap_.w-14.*body.y+out_*(1.4+.8*s_)+6.*body.z)*(.25+.75*flap_.z);\n  transformed+=normal*w_*(w_*flap_.z*mix(.018,.030,out_)+.012*out_*open_v*w_+.0055*beat_);}\n if(kind_==4&&color.a<.5)transformed=hand_;')
    // From the saddle the head is left out.
    .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)+(n==='linen'?'&&color.a<.5':'')).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
   shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
@@ -140,10 +142,50 @@ export function distant(o:T.Object3D,camera:T.Camera){
  return eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(him)*2.3/camera.projectionMatrix.elements[5]>FAR
 }
 const brief=()=>{const on=economy(false);economy(on);return on}
-export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,low:boolean){
- const worn=wornBy(suit,names,low),g=worn.geometry,m=new T.SkinnedMesh(g,material),rest=g.index!
+// What throws the shadow. On foot the skirts hang elsewhere than they were sewn, and the trousers throw it alone.
+// A lamp beyond the first gets a quarter of the triangles: corners that lie together and hang on
+// the same bone become one, in cells as wide as it takes.
+const shades=new WeakMap<Suit,Map<string,T.BufferAttribute>>()
+function shadeList(suit:Suit,worn:Worn,key:string,stood:boolean,few:boolean):T.BufferAttribute{
+ const kept=shades.get(suit)??new Map<string,T.BufferAttribute>();shades.set(suit,kept)
+ const id=key+stood+few,old=kept.get(id);if(old)return old
+ const {position:p,_rest:r,color:c,skinIndex:j,skinWeight:w}=suit.buffers,wool=pieces.indexOf('wool')
+ let list=worn.whole.index!.array as Uint32Array
+ if(stood){const skirt=(i:number)=>Math.round(r.getW(i)*32.767)===wool&&(c.getY(i)-.2)*.8<.03&&r.getY(i)*2<.02;list=list.filter((_,k)=>{const q=k-k%3;return !(skirt(list[q])||skirt(list[q+1])||skirt(list[q+2]))})}
+ if(few){
+  const n=p.count,bone=new Uint8Array(n);for(let i=0;i<n;i++){let b=0,m=-1;for(let k=0;k<4;k++){const v=w.getComponent(i,k);if(v>m){m=v;b=j.getComponent(i,k)}}bone[i]=b}
+  // The grid: which cell each corner lies in, and the corner nearest to the middle of all in the cell.
+  const from=list,used=Uint32Array.from(new Set(from)),X=p.array as Float32Array,of=new Int32Array(n)
+  for(let cell=.022;cell<.07;cell*=1.12){
+   const cells=new Map<number,number>(),sum:number[]=[],best:number[]=[],far:number[]=[]
+   for(const i of used){
+    const k=((bone[i]*256+Math.floor(X[3*i]/cell)+128)*256+Math.floor(X[3*i+1]/cell)+128)*256+Math.floor(X[3*i+2]/cell)+128
+    let c=cells.get(k);if(c===undefined){cells.set(k,c=best.length);best.push(i);far.push(9);sum.push(0,0,0,0)}
+    of[i]=c;sum[4*c]+=X[3*i];sum[4*c+1]+=X[3*i+1];sum[4*c+2]+=X[3*i+2];sum[4*c+3]++
+   }
+   for(const i of used){const c=of[i],w=sum[4*c+3],d=Math.hypot(X[3*i]-sum[4*c]/w,X[3*i+1]-sum[4*c+1]/w,X[3*i+2]-sum[4*c+2]/w);if(d<far[c]){far[c]=d;best[c]=i}}
+   const out:number[]=[],seen=new Set<number>(),m=best.length
+   for(let q=0;q<from.length;q+=3){
+    const a=of[from[q]],b=of[from[q+1]],d=of[from[q+2]];if(a===b||b===d||a===d)continue
+    const low=Math.min(a,b,d),high=Math.max(a,b,d),k=(low*m+(a+b+d-low-high))*m+high;if(!seen.has(k)){seen.add(k);out.push(best[a],best[b],best[d])}
+   }
+   list=Uint32Array.from(out);if(list.length<=from.length/4)break
+  }
+ }
+ const made=new T.BufferAttribute(list,1);kept.set(id,made);return made
+}
+// The first lamp that a scene throws shadows with. All others are fill, or far away. When it has not been seen
+// for a dozen draws the lamps have been changed, and the next one is the first.
+const firsts=new WeakMap<T.Object3D,{lamp:T.Camera,ago:number}>()
+export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,low:boolean,stood:()=>boolean=()=>false){
+ const worn=wornBy(suit,names,low),g=worn.geometry,m=new T.SkinnedMesh(g,material),rest=g.index!,key=names.join()+low
  m.userData={ownLists:true,whole:worn.whole}
- m.onBeforeShadow=()=>{g.index=worn.whole.index}
+ m.onBeforeShadow=(_r,_o,_eye,lamp)=>{
+  let top:T.Object3D=m;while(top.parent)top=top.parent
+  let first=firsts.get(top);if(!first||first.ago>12)firsts.set(top,first={lamp,ago:0});first.ago=first.lamp===lamp?0:first.ago+1
+  const {left,right}=lamp as T.OrthographicCamera,few=first.lamp!==lamp||right-left>60
+  g.index=few||stood()?shadeList(suit,worn,key,stood(),few):worn.whole.index
+ }
  m.onBeforeRender=(_r,_s,camera)=>{const far=low||distant(m,camera);g.index=brief()?far?worn.farLite:worn.nearLite:far?worn.far:worn.near}
  m.onAfterShadow=m.onAfterRender=()=>{g.index=rest}
  return m

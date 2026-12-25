@@ -16,12 +16,14 @@ import {heightOn} from './wild-relief'
 import {cardRise,frontRow,standsUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
+import {restCode,restGL,seatFirst} from './people/crowd-rest'
 import {picture} from './view/textures'
 import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
 import {crewColour,crewShirt,inLane,passing,starsAt} from './people/crowd-lane'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
-import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
+import {crush,emptySeats,invite,pairFrom,type Guest} from './people/crowd-parties'
+import {comers,leftOnSeats} from './people/crowd-ways'
 
 export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:number,shade:number,
  // Seated or standing, and an optional fixed member of the cast.
@@ -60,7 +62,7 @@ export const standees=()=>sheets.get('standing')?.colour
 export const cast={seated:28,flags:[28,29,30],guests:16,country:[0,1,3,4,5,7,8,10,12,13,1,3],wave:[16,17],cheer:[18,19,20],lens:[21,22,23],steward:[24,25,26],crew:[27,28],official:[29,30,31]}
 // A picture of someone on their feet covers more metres in the same cell.
 const shapes={
- seated:{cell:[128/4096,176/4096],columns:32,metres:[128/118,176/118],foot:0,push:.24,tall:[128/81,176/81]},
+ seated:{cell:[128/4096,176/8192],columns:32,metres:[128/118,176/118],foot:0,push:.24,tall:[128/81,176/81]},
  standing:{cell:[128/2048,256/4096],columns:16,metres:[128/131,256/131],foot:.02,push:.05,tall:[0,0]},
  rail:{cell:[128/2048,256/4096],columns:16,metres:[128/131,256/131],foot:.02,push:.05,tall:[0,0]}
 }
@@ -113,7 +115,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  list.forEach((p,i)=>{
   const who=p.who??0,v=toneOf(p.phase)
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([who,p.phase,(p.mirror?-1:1)*scaleOf(p),p.follow??1],i*4)
-  tone.setHex(p.cloth);cloth.set([tone.r*v[0],tone.g*v[1],tone.b*v[2],(p.near?1:0)+(p.behind?2:0)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
+  tone.setHex(p.cloth);cloth.set([tone.r*v[0],tone.g*v[1],tone.b*v[2],(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
  })
  for(const [name,data,size] of [['place',place,4],['trait',trait,4],['cloth',cloth,4],['lit',lit,4]] as const)g.setAttribute(name,new T.InstancedBufferAttribute(data,size))
  if(shower)g.setAttribute('gear',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(p=>[p.gear||(p.under?.6:0),p.wait??0,p.dry?1:0,p.under?p.under.wait!:-1])),4))
@@ -123,17 +125,17 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()}})
-  shader.vertexShader=common(kind)+acting+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
+  shader.vertexShader=common(kind)+acting+restGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
     vec2 horse=ride.xz-place.xz;float gap=length(horse),flip=sign(trait.z);
     // Heads and shoulders come round after the horse, all of them in the approach.
     float seen=atan(dot(horse,right.xz),dot(horse,facing.xz)),keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x);
-    float back_=step(1.5,cloth.w);pose_=act(${seated?`${frontRow.toFixed(2)}*(1.-back_)`:'0.'},up_,rise_);rise_*=back_;float first=${seated?'trait.x<27.5?trait.x*25.+pose_*5.:700.+(trait.x-28.)*5.':'trait.x*8.'};${seated?'if(trait.x>27.5)pose_=0.;':''}
+    float hand_=mod(cloth.w,4.),back_=step(1.5,hand_);pose_=act(${seated?`${frontRow.toFixed(2)}*(1.-back_)`:'0.'},up_,rise_);rise_*=back_;${seated?'if(trait.x>27.5&&trait.x<30.5)pose_=0.;float rest_k=cloth.w>3.5?restAt(cloth.w,trait.y):0.;':''}float first=${seated?seatFirst('rest_k'):'trait.x*8.'};
     // The shoulders give way a little and the head does the rest. Where a hand or
     // a veil joins the two, the whole person turns.
-    vec3 n0=neckOf(first);float whole=step(1.5,n0.y),reach=trait.w*keen*smoothstep(150.,35.,gap),idle=.055*(1.-mood.x)*sin(ride.y*.7+trait.y*9.);
+    vec3 n0=neckOf(first);float whole=step(1.5,n0.y),reach=trait.w*keen*smoothstep(150.,35.,gap)${seated?'*(rest_k>2.5&&pose_<.5?.22:1.)':''},idle=.055*(1.-mood.x)*sin(ride.y*.7+trait.y*9.);
     float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+idle,view=atan(dot(eye,right),dot(eye,facing));
     float rest_=-n0.z*flip,gaze=turned+clamp(mix(rest_,aim-turned,min(1.,reach)),-1.02,1.02);
     float a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,h=(mod(view-gaze+3.14159265,6.2831853)-3.14159265)*flip-n0.z;
@@ -146,7 +148,8 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     shift_=vec4(s0.x,-s0.y,s1.x,-s1.y);nape=vec3(stem,whole);
     wash=cloth.rgb;
     // Whoever is near enough to be a figure leaves the card, by as much as the figure is there.
-    gone=(cloth.w-2.*back_)*clamp((nearEdge.x-distance(place.xyz+vec3(0.,.8,0.),nearTo.xyz)*nearTo.w)/nearEdge.y,0.,1.);
+    gone=clamp((nearEdge.x-distance(place.xyz+vec3(0.,.8,0.),nearTo.xyz)*nearTo.w)/nearEdge.y,0.,1.);
+    if(gone<1.)gone=gone<=0.?0.:clamp((gone-.96*fract(trait.y*6.17))/.04,0.,1.);gone*=hand_-2.*back_;
     vec3 objectNormal=eye;`)
    .replace('#include <begin_vertex>',`
     float still=1.-mood.y,breath=sin(ride.y*(1.1+.5*fract(trait.y*2.))+trait.y*7.)*mix(.25,1.,still),size=abs(trait.z),stands=${seated?'step(3.5,pose_)':'0.'};
@@ -185,7 +188,7 @@ ${crowdLight}${crewShirt}
   if(!shower)return
   // Hair and shoulders are dark with water and shine a little. Under an umbrella there is less sky.
   shader.uniforms.shower=shower
-  shader.vertexShader=wetHead+shader.vertexShader.replace(acting,()=>actsWet('gear.x')).replace('float back_=step(1.5,cloth.w);pose_=act(',()=>'float back_=step(1.5,cloth.w);pose_=act(').replace('rise_*=back_;',()=>'rise_*=back_;'+wetVertex)
+  shader.vertexShader=wetHead+shader.vertexShader.replace(acting,()=>actsWet('gear.x')).replace('rise_*=back_;',()=>'rise_*=back_;'+wetVertex)
   shader.fragmentShader='varying vec2 wet_;\n'+shader.fragmentShader
    .replace('#include <normal_fragment_maps>',`{float w_=wet_.x*(.38+.62*clamp(form.y*1.5+.25,0.,1.))*smoothstep(.10,.95,around.z);diffuseColor.rgb*=1.-.50*w_;diffuseColor.rgb*=1.-.34*wet_.y;${low?'':'roughnessFactor=mix(roughnessFactor,.46,.75*w_);'}}\n#include <normal_fragment_maps>`)
  }
@@ -197,7 +200,7 @@ ${crowdLight}${crewShirt}
   vec3 thrown(){
    vec3 sun=normalize(vec3(viewMatrix[0][2],1e-4,viewMatrix[2][2]));sun.y=0.;sun=normalize(sun);vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
    float flip=sign(trait.z),size=abs(trait.z),a=atan(dot(sun,right),dot(sun,facing))*flip;
-   ${seated?'float k=(trait.x<27.5?trait.x*25.:700.+(trait.x-28.)*5.)+floor(clamp(a/.50615+2.5,0.,4.99));':'float k=trait.x*8.+mod(floor(a/.785398+8.5),8.);'}
+   ${seated?'float k=(trait.x<27.5?trait.x*25.:trait.x<30.5?700.+(trait.x-28.)*5.:1156.+(trait.x-31.)*30.)+floor(clamp(a/.50615+2.5,0.,4.99));':'float k=trait.x*8.+mod(floor(a/.785398+8.5),8.);'}
    cut=cellOf(k)+vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y)*CELL;
    return place.xyz-sun*.26+cross(vec3(0.,1.,0.),sun)*(position.x*${shape.metres[0].toFixed(4)}*size)+vec3(0.,(position.y*${shape.metres[1].toFixed(4)}-${shape.foot.toFixed(3)})*size,0.);
   }\n`,sheet.colour,kind)
@@ -271,10 +274,12 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  }
  // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
- const tools=kit(jobs,course);if(tools)sc.add(tools)
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
  const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid)
- const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course);let list=[...invite(people,course,shower?shower.during?.45:.95:0),...passing(course,shower?.during?.3:1)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
+ const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
+ // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats.
+ const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:come.walkers.filter(hasFigure)
+ const tools=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(tools)sc.add(tools)
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
  sc.userData.onGrass=[...jobs,...list].filter(p=>p.y<.4&&Math.abs(p.x)<46&&Math.abs(p.z)<61).map(({x,z})=>({x,z}))
@@ -284,10 +289,10 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const owner=hasFigure({job:'philippa'} as Guest)?atTheOwnersRail(course,list,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things):undefined;if(owner){jobs.push(owner.her);list=owner.list}
  // The people of the story have no card: they come as themselves or not at all.
  const stars=jobs.filter(j=>isStar(j.job)&&hasFigure(j)),others=jobs.splice(0).filter(j=>!isStar(j.job));if(low||others.length&&!hasFigure(others[0]))list.push(...others);else jobs.push(...others)
- jobs.push(...stars)
+ jobs.push(...goers,...stars)
  crush(list);const above=openness(sc,[...list,...stars],!!shower)
  if(shower){list=rainOn(list,shower,above.over);crush(list)
-  for(const p of jobs){p.dry=above.over(p);if(isStar(p.job))continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
+  for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}

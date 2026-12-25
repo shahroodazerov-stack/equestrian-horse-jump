@@ -23,7 +23,7 @@ LUMBAR, THORAX = .14, .31
 # Length of the lashes, drawing of the brow, number and length of its hairs.
 LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=820, browlen=.0070, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=860, browlen=.0068, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=820, browlen=.0070, thin=.0031),
              # The three of the career. beard: hairs of a full beard kept short. curls: locks that the plait has let go.
-             halvard=dict(lash=.0052, brow=9, hairs=900, browlen=.0086, thin=.0044, beard=5600), luana=dict(lash=.0086, brow=3, hairs=900, browlen=.0066, thin=.0036, plait=1, curls=64), valentin=dict(lash=.0064, brow=4, hairs=780, browlen=.0064, thin=.0030))
+             halvard=dict(lash=.0052, brow=9, hairs=900, browlen=.0086, thin=.0044, beard=8200), luana=dict(lash=.0086, brow=3, hairs=900, browlen=.0066, thin=.0036, plait=1, curls=46), valentin=dict(lash=.0064, brow=4, hairs=780, browlen=.0064, thin=.0030))
 # What the coat does at the shoulder: how far the seam comes in, how much of the sleeve goes. Below nought it was bought too wide.
 SHOULDERS = dict(elena=(.007, .07), marcus=(.027, .17), marta=(.008, .08), halvard=(.020, .10), luana=(-.013, -.07), valentin=(.030, .18))
 # How firmly the left and the right hand hold the rein.
@@ -1273,15 +1273,15 @@ class Outfit(Wardrobe):
         from skin import whiskers
         rng = np.random.default_rng(71); S = self.head_rest; v, f = S.v, S.f; r = v - E; part, = self.parts['skin']; lips = part['r'][(part['lip'] > .6)] * 1000
         k = ((r[f][:, :, 1] < .0) & (r[f][:, :, 1] > -.15) & (r[f][:, :, 0] > -.09)).all(1); f = f[k]; n = LOOKS[self.F.spec['name']]['beard']
-        area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1); i = rng.choice(len(f), 60000, p=area / area.sum()); u = rng.random((len(i), 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]
+        area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1); i = rng.choice(len(f), 90000, p=area / area.sum()); u = rng.random((len(i), 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]
         p = v[f[i, 0]] + (v[f[i, 1]] - v[f[i, 0]]) * u[:, :1] + (v[f[i, 2]] - v[f[i, 0]]) * u[:, 1:]; q = (p - E) * 1000; w_ = part['r'] * 1000; low = w_[(abs(w_[:, 2]) < 14) & (w_[:, 0] > lips[:, 0].max() - 25)][:, 1].min(); much = whiskers(q, lips, low)
-        k = (rng.random(len(p)) < much ** 1.3) & (bands.query(p)[0] > .0045); p, q, much = p[k][:n], q[k][:n], much[k][:n]; n = len(p); mouth = lips.mean(0); side = np.sign(q[:, 2]); a = abs(q[:, 2])
+        k = (rng.random(len(p)) < .06 * (much > .02) + .94 * much ** 1.15) & (bands.query(p)[0] > .0045); p, q, much = p[k][:n], q[k][:n], much[k][:n]; n = len(p); mouth = lips.mean(0); side = np.sign(q[:, 2]); a = abs(q[:, 2])
         upper = (q[:, 1] > mouth[1]) & (a < np.ptp(lips[:, 2]) / 2 + 4); under = q[:, 1] < lips[:, 1].min() - 24
-        go = np.stack([np.where(under, .55, .10), np.full(n, -1.), side * np.where(upper, .75, np.where(a < 14, .10, -.05))], 1) + rng.normal(0, .20, (n, 3)); long = np.where(upper, .0058, np.where(q[:, 1] < mouth[1] - 12, .0085, .0062)) * rng.uniform(.55, 1.15, n) * (.55 + .45 * much)
+        go = np.stack([np.where(under, .55, .10), np.full(n, -1.), side * np.where(upper, .75, np.where(a < 14, .10, -.05))], 1) + rng.normal(0, .20, (n, 3)); long = np.where(upper, .0058, np.where(q[:, 1] < mouth[1] - 12, .0085, .0062)) * rng.uniform(.55, 1.2, n) * (.42 + .58 * much)
         K = 4; x, nn, *_ = S.near(p); path = [x]; rise = rng.uniform(.26, .62, n)[:, None]
         for i in range(1, K):
             d = go - nn * (go * nn).sum(1, keepdims=True); d = unit(unit(d) + nn * rise * (1 - .45 * i / K)); x = path[-1] + d * (long / (K - 1))[:, None]; c_, nn, l, *_ = S.near(x); x = x + nn * np.clip(.0004 - l, 0, .003)[:, None]; path.append(x)
-        print('beard', n); self.hairs(np.stack(path, 1), np.full(n, .000052) * rng.uniform(.7, 1.35, n), .3, [('Head', n)], rng.random(n))
+        print('beard', n); self.hairs(np.stack(path, 1), np.full(n, .000062) * rng.uniform(.7, 1.4, n), .3, [('Head', n)], rng.random(n))
 
     def plait(self, E, tail):
         """One short plait of three strands, tied off with a yellow band. It hangs from the head and lies on the back."""
@@ -1313,7 +1313,7 @@ class Outfit(Wardrobe):
         # The band, wound three times, and the tuft that it holds together.
         i = int(np.argmin(abs(t - end))); o, h = way[i], g[i]
         for j in range(3):
-            a = np.linspace(0, 2 * np.pi, 22, endpoint=False); r = size[i] * .66; q = o + h * (j - 1) * .0034 + np.cos(a)[:, None] * side[i] * r * 1.08 + np.sin(a)[:, None] * out[i] * r + h * (.0012 * np.sin(a + j))[:, None]; self.tube('tie', q, .0023, W[i], True, 8)
+            a = np.linspace(0, 2 * np.pi, 22, endpoint=False); r = size[i] * .66; q = o + h * (j - 1) * .0046 + np.cos(a)[:, None] * side[i] * r * 1.08 + np.sin(a)[:, None] * out[i] * r + h * (.0012 * np.sin(a + j))[:, None]; self.tube('tie', q, .0034, W[i], True, 8)
         rng = np.random.default_rng(19); n = 130; root = o + h * .002; a = rng.random(n) * 2 * np.pi; r = np.sqrt(rng.random(n)) * size[i] * .62; x = root + side[i] * (np.cos(a) * r)[:, None] + out[i] * (np.sin(a) * r)[:, None]; K = 9; path = [x]; c0, c1 = rng.random(n) * 6.28, rng.uniform(5., 9., n); long = rng.uniform(.020, .040, n)
         for k in range(1, K):
             t_ = k / (K - 1); d = h + side[i] * (np.cos(a) * .35 + .9 * np.cos(c0 + t_ * c1))[:, None] * .75 + out[i] * (np.sin(a) * .30 + .9 * np.sin(c0 + t_ * c1))[:, None] * .75 + np.array([0, -.3, 0]); x = path[-1] + unit(d) * (long / (K - 1))[:, None]
@@ -1326,25 +1326,27 @@ class Outfit(Wardrobe):
         for j in range(many):
             k = 1 if j % 2 else -1; at = ((.040, .012), (.047, .024), (.058, .040), (.036, .002), (-.014, -.040), (-.034, -.054), (-.050, -.060), (-.020, -.030))[(j // 2) % 8]
             z = k * (abs(ear[2]) - .018) * (rng.uniform(0, .9) if at[0] < -.02 else 1.); x = np.array([[at[0] + ear[0] + E[0] + rng.normal(0, .0035), at[1] + E[1] + rng.normal(0, .004), z]]); x, nn, *_ = skull.near(x)
-            long = rng.uniform(.026, .046) if at[0] > 0 else rng.uniform(.022, .042); r = rng.uniform(.0022, .0036); wound = rng.uniform(2.2, 3.6) * 2 * np.pi * (1 if rng.random() < .5 else -1); c0 = rng.random() * 6.28; c = [x[0] + nn[0] * .001]; d = unit(nn[0] * .9 + np.array([-.35, -.4, 0]))
+            long = rng.uniform(.036, .066) if at[0] > 0 else rng.uniform(.026, .050); r = rng.uniform(.0030, .0050); wound = rng.uniform(1.8, 2.9) * 2 * np.pi * (1 if rng.random() < .5 else -1); c0 = rng.random() * 6.28; c = [x[0] + nn[0] * .001]; d = unit(nn[0] * .9 + np.array([-.35, -.4, 0]))
             for i in range(1, K):
                 d = unit(d * .66 + .34 * np.array([-.12, -1.1, 0])); q = c[-1] + d * long / (K - 1)
                 for S_ in (skull, shell_):
                     b, m, l, *_ = S_.near(q[None]); q = q + m[0] * max(0., r * .9 + .0006 - l[0]) if np.linalg.norm(q - b[0]) < .02 else q
                 c.append(q)
-            c = np.array(c); g = unit(np.gradient(c, axis=0)); o = unit(nn[0] - g * (g @ nn[0])[:, None]); s = np.cross(g, o); t = np.linspace(0, 1, K); h = int(rng.integers(11, 20)); a = c0 + wound * t
+            c = np.array(c); g = unit(np.gradient(c, axis=0)); o = unit(nn[0] - g * (g @ nn[0])[:, None]); s = np.cross(g, o); t = np.linspace(0, 1, K); h = int(rng.integers(20, 30)); a = c0 + wound * t
             for q in range(h):
-                e = rng.normal(0, .42); R = r * np.clip(t * 5, 0, 1) * (1 + .25 * rng.normal()) * (1 - .25 * t); rows.append(c + o * (np.cos(a + e) * R)[:, None] + s * (np.sin(a + e) * R)[:, None] + rng.normal(0, .0002, 3)); wide.append(.000070 * rng.uniform(.7, 1.3)); tone.append(rng.random())
+                # Four thick strands give the curl its body, the others its loose edge.
+                body = q < 4; e = rng.normal(0, .16 if body else .34); R = r * np.clip(t * 5, 0, 1) * (1 + (.08 if body else .24) * rng.normal()) * (1 - .25 * t); lay = g * (rng.normal(0, .0004 if body else .0009) * np.clip(t * 4, 0, 1))[:, None]
+                rows.append(c + lay + o * (np.cos(a + e) * R)[:, None] + s * (np.sin(a + e) * R)[:, None] + rng.normal(0, .0002, 3)); wide.append((.00042 if body else .00012) * rng.uniform(.75, 1.25)); tone.append(rng.random() * (.45 if body else 1.))
         path = np.array(rows); keep = bands.query(path.reshape(-1, 3))[0].reshape(len(path), K).min(1) > .0022; path = path[keep]; print('curls', len(path)); self.hairs(path, np.array(wide)[keep], .6, [('Head', len(path))], np.array(tone)[keep])
         # The halo: short crinkled hairs along the whole hairline.
-        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(H, axis=0), axis=1))]; n = 900; at = np.stack([np.interp(rng.uniform(.10, .262, n), s, H[:, i]) for i in (0, 1)], 1) + rng.normal(0, .0025, (n, 2)); k = np.where(rng.random(n) < .5, -1, 1); z = k * (abs(ear[2]) - .018); nape = at[:, 0] < -.030; z = np.where(nape, z * rng.random(n), z)
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(H, axis=0), axis=1))]; n = 620; at = np.stack([np.interp(rng.uniform(.10, .235, n), s, H[:, i]) for i in (0, 1)], 1) + rng.normal(0, .0025, (n, 2)); k = np.where(rng.random(n) < .5, -1, 1); z = k * (abs(ear[2]) - .018); nape = at[:, 0] < -.030; z = np.where(nape, z * rng.random(n), z)
         x, nn, *_ = skull.near(np.c_[at[:, 0] + ear[0] + E[0], at[:, 1] + E[1], z]); on = off(x) > .0005; b, *_ = shell_.near(x); x = np.where(on[:, None], b, x); path = [x + nn * .0002]; d = unit(nn * .8 + np.array([-.45, -.35, 0]) + rng.normal(0, .35, (n, 3))); K = 7; long = rng.uniform(.007, .019, n)
         for i in range(1, K):
             d = unit(d + rng.normal(0, .55, (n, 3)) + np.array([0, -.12, 0])); x = path[-1] + d * (long / (K - 1))[:, None]
             for S_ in (skull, shell_):
                 c_, m, l, *_ = S_.near(x); x = np.where((np.linalg.norm(x - c_, axis=1) < .02)[:, None], x + m * np.clip(.0004 + .0002 * i - l, 0, .02)[:, None], x)
             path.append(x)
-        path = np.stack(path, 1); keep = bands.query(path.reshape(-1, 3))[0].reshape(n, K).min(1) > .0040; path = path[keep]; self.hairs(path, np.full(len(path), .000036) * rng.uniform(.7, 1.3, len(path)), .5, [('Head', len(path))], rng.random(len(path)))
+        path = np.stack(path, 1); keep = bands.query(path.reshape(-1, 3))[0].reshape(n, K).min(1) > .0040; path = path[keep]; self.hairs(path, np.full(len(path), .000052) * rng.uniform(.7, 1.3, len(path)), .62, [('Head', len(path))], rng.random(len(path)))
 
     def knot(self, E, tail, W):
         """A low knot: two strands twisted into a rope, laid round once and a half and tucked in, with a net over it."""
@@ -1443,10 +1445,13 @@ class Outfit(Wardrobe):
                 continue
             # Tendrils of three to nine hairs that the net has lost: in front of the ear, behind it and at the nape. They hang, and the shader lets them swing.
             roots, size = [], []
-            for place, many in (((.034, .012), 4), ((.040, .020), 3), ((-.012, -.040), 3), ((-.030, -.052), 4), ((-.052, -.060), 5)):
+            # Curly hair has none of these: curls() gives it its own.
+            for place, many in () if LOOKS[self.F.spec['name']].get('curls') else (((.034, .012), 4), ((.040, .020), 3), ((-.012, -.040), 3), ((-.030, -.052), 4), ((-.052, -.060), 5)):
                 for _ in range(many):
                     w = rng.normal(0, .0035, 2); z = k * (abs(ear[2]) - .018) * (rng.uniform(.0, .85) if place[0] < -.02 else 1.); h = int(rng.integers(2, 8)); L_ = rng.uniform(.030, .062) * (1 if place[0] > 0 else .85); b = rng.normal(0, 1.); g_ = rng.normal(0, .16, 3)
                     roots.append(np.c_[place[0] + w[0] + ear[0] + E[0] + rng.normal(0, .0011, h), place[1] + w[1] + E[1] + rng.normal(0, .0011, h), np.full(h, z) + rng.normal(0, .0011, h)]); size.append(np.c_[np.full(h, L_) * rng.uniform(.62, 1.1, h), np.full(h, b) + rng.normal(0, .28, h), np.tile(g_, (h, 1)) + rng.normal(0, .045, (h, 3))])
+            if not roots:
+                continue
             x, u = np.vstack(roots), np.vstack(size); x, nn, *_ = skull.near(x); n = len(x); on = off(x) > .0005; a_, b_, *_ = shell_.near(x); x = np.where(on[:, None], a_, x); K = 9; path = [x + nn * .0003]; to = unit(nn * .75 + np.array([[-.35, -.6, 0]]) + u[:, 2:5])
             for i in range(1, K):
                 # It leaves the head, bows and falls. Where it meets neck or hair it lies on them.
