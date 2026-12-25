@@ -18,6 +18,9 @@ import type {Models} from './stage'
 import {openHand} from './palm'
 import {loadThings} from './things'
 import {powder} from './powder'
+import {breath} from './breath'
+import {soakWith} from '../../light/soak'
+import type {Weather} from '../../light/conditions'
 
 // `build` is the shape of its age, `body` the shape it was born to have. A foal
 // under seven months stays with its mother, `dam` is her id.
@@ -52,6 +55,8 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  const herd:Sheep[]=[],palm=still?undefined:await loadThings().then(()=>openHand(world)),box={x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1}
  // The arm that is held out costs twice what it shows, once more for a shade that falls where nobody looks.
  for(const o of world.getObjectsByProperty('name','Sleeve'))o.castShadow=false
+ // Rain on a coat is what the ride has: points, streaks, drops where it cannot run on. The tail asks for it by itself.
+ const rains=o.wet>.3?new T.Vector4(clip(.42+.45*o.wet),o.wet,0,2):undefined,soaks=(sec:number)=>{if(!rains)return;rains.z=sec;soakWith({wet:rains.x,rain:rains.y,gust:2} as Weather,sec)}
  const at_=V(),coats:ReturnType<typeof lyingCoat>[]=[]
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position);return {far:d.length(),side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hears=(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>{if(!wish.hears)return;const {far,side}=pan(at),l=loud/(1+(far/(k==='tear'?2.6:7))**2);if(l>.012)wish.hears(k,l,side)}
@@ -61,6 +66,14 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Under the feet of the one you look at the grass goes down.
   print:(at:T.Vector3,yaw:number,speed:number,limb:number)=>{place.hoofs.push({x:at.x,v:-at.z,dir:yaw,tick:clock*120,limb,speed});if(place.hoofs.length>160)place.hoofs.splice(0,80)}}
  let clock=0
+ // In the cold one sees them breathe: a soft cloud from the nostrils every few seconds, more after a gallop, white where the sun is on it.
+ const cloud=o.cold>.5&&!still?breath(world,low?120:320):undefined,out_=V(),breathes=new Map<number,number>();if(cloud)(cloud.points.material as T.ShaderMaterial).uniforms.light.value.copy((world.fog as T.FogExp2).color).multiplyScalar(1.05).addScalar(.12)
+ function mist_(a:Sheep,dt:number){
+  const p=a.pose;if(!cloud||!p||a.face.distanceTo(camera.position)>14)return
+  const fast=clip((a.run.state.speed-1)/4),every=mix(3.7,1.3,fast),was=breathes.get(a.g.id)??a.g.id*1.3,now=was+dt/every;breathes.set(a.g.id,now);const u=now%1;if(u>.30)return
+  // Out of the mouth and down in front of him, wherever his head is.
+  out_.set(.92,-.38,0).transformDirection(p.face).transformDirection(p.root);cloud.puff(at_.copy(a.nose).addScaledVector(out_,.03),out_,(.75+.7*fast)*Math.sin(Math.PI*u/.30)*(a.k<.9?.7:1),0)
+ }
  // Where each of them is when you come: the first a few steps away, the others
  // behind it, further and further, and a foal beside its dam.
  const grownUps=wish.herd.filter(g=>g.dam===undefined||!wish.herd.some(m=>m.id===g.dam)),foals=wish.herd.filter(g=>!grownUps.includes(g)),spots=new Map<number,{x:number,z:number,heading:number}>()
@@ -77,11 +90,10 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   const look={...g.look,mane:foal?'pulled':'long',bonnet:'none',marks:'none',...(young?{tail:'natural',clip:'none'}:{})} as Horse,light=low||herd.length>3
   const h=withDetail(light,()=>loose(light&&models.light?models.light:models.full,{look,who:g.who,low:light,build:g.build,body:g.body}));
   if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60})}
-  if(o.wet>.3)h.film.water.set(.55*o.wet,0)
   // Whoever stands more than three and a half metres off through this lens needs only every fifth triangle: what is
   // left out moves his outline by less than a point of the picture. Nobody but the one at your hand is nearer.
   let beast:Sheep|undefined;const far=()=>min(at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position),beast?beast.face.distanceTo(camera.position):99)*2.4/camera.projectionMatrix.elements[5]
-  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.32,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root,inky(look.coat))
+  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.32,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h,rains);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root,inky(look.coat))
   // The shade of a mane falls on his own neck, and from ten metres on nobody sees it there.
   h.mane.traverse(o=>{const own=o.onBeforeShadow,after=o.onAfterShadow;if(!(o instanceof T.Mesh)||!o.castShadow)return;const g=o.geometry as T.BufferGeometry;let count=0;o.onBeforeShadow=function(...a){own.apply(this,a);count=g.drawRange.count;if(far()>6.5)g.drawRange.count=0};o.onAfterShadow=function(...a){g.drawRange.count=count;after.apply(this,a)}})
   subject(h.root);world.add(h.root)
@@ -116,7 +128,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Whoever stands before you is sharp from the lips to the eye.
   lens.focus=at?mix(camera.position.distanceTo(at.face),camera.position.distanceTo(at.here.setY(1.2)),.35*(1-reach)):8;lens.close=reach*clip((4-lens.focus)/2)
  }
- const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt)}haze?.step(dt)}
+ const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt);mist_(a,dt)}haze?.step(dt);cloud?.step(dt);soaks(clock)}
  // Nobody begins with the first bite. A few seconds have passed already.
  for(let i=0;i<(wish.free!==undefined?2:40);i++)step(1/15)
  // Now and then one of them is lying down when you come, a foal more often than not.
@@ -138,7 +150,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
    void w;void h;place.draw({focus:lens.focus,exposure:shine,aperture:low?0:mix(.012+.010*clip((8-lens.focus)/4),.005,lens.close),...(at?{pair:at.horse.root}:{}),...(cut?{cut:true}:{})});cut=false
   },
   ready:()=>place.ready(),
-  dispose(){haze?.dispose();palm?.dispose();for(const c of coats)c.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()},
+  dispose(){haze?.dispose();cloud?.dispose();if(rains)soakWith({wet:0,rain:0,gust:0} as Weather,0);palm?.dispose();for(const c of coats)c.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()},
   // For the camera of the picture tool.
   ...({probe:{herd,place,lens,camera,get clock(){return clock}}} as object)
  }
