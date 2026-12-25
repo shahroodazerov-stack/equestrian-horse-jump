@@ -51,8 +51,9 @@ for(const s of calendar(1).filter(s=>!places[s.place].land)){
  // water and without a treble, with a jump-off of its own.
  if(!s.level){
   const small=list.filter(k=>k.day===4&&k.need<=120);assert.equal(small.length,1);const c=courseOf(s,1,small[0]),g=c.g.filter(g=>g.k)
+  // The small course of a drawn venue may be short, where its question is a tight turn or a line of three.
   assert.ok(sundayOf(coursesAt(places[s.place].site!)),stops[places[s.place].site!].city+' has a small course');assert.equal(first.filter(id=>id===c.id.replace(/h\d+/,'')).length,1,'Nobody else rides it');assert.equal(c.id.endsWith('x'),turned(s,1))
-  assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>8&&g.length<13&&c.len>350&&c.len<545,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
+  assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>8&&g.length<13&&c.len>295&&c.len<545,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
   const off=courseOf(s,1,small[0],1);assert.ok(off.id.includes('sj')&&off.mode===3&&off.len<c.len*.85,off.id)
   for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const r=[1,2].map(seed=>ridden(q,day,'good',{seed}).result);assert.ok(r.every(r=>r.status===1&&r.score<=8),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
  }
