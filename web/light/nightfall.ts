@@ -41,6 +41,10 @@ export function ringOnly(sc:T.Scene){
  const box=new T.Box3()
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow)return
+  // Trees and horses round the ring are cards that carry their places with them, and their box
+  // knows only one card. Each kind was drawn into all three maps of the lamps, for nobody.
+  const place=o.geometry instanceof T.InstancedBufferGeometry?o.geometry.getAttribute('place') as T.BufferAttribute|undefined:undefined
+  if(place){let in_=false;for(let i=0;i<Math.min(place.count,o.geometry.instanceCount);i++)in_||=Math.abs(place.getX(i))<45.5&&Math.abs(place.getZ(i))<60.5;if(!in_)o.castShadow=false;return}
   box.setFromObject(o)
   if(box.isEmpty()||box.max.y>9||box.min.x>45.5||box.max.x<-45.5||box.min.z>60.5||box.max.z<-60.5)o.castShadow=false
  })

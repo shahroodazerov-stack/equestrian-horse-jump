@@ -27,6 +27,10 @@ const sc=new T.Scene(),box=(x:number,y:number,h:number)=>{const m=new T.Mesh(new
 const fence=box(10,.8,1.6),stand=box(60,6,12),bridge=box(0,14,2)
 sc.updateMatrixWorld(true);ringOnly(sc)
 assert.deepEqual([fence,stand,bridge].map(o=>o.castShadow),[true,false,false])
+// Trees and horses are cards with their places in an attribute. A wood outside throws nothing into the ring, a tree in it does.
+const cards=(...at:[number,number][])=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,0,1,0],3));g.setAttribute('place',new T.InstancedBufferAttribute(new Float32Array(at.flatMap(([x,z])=>[x,0,z,1])),4));g.instanceCount=at.length;const o=new T.Mesh(g);o.castShadow=true;return o}
+const wood=cards([70,0],[-62,30],[0,-90]),oak=cards([70,0],[20,-20]);sc.add(wood,oak);ringOnly(sc)
+assert.deepEqual([wood,oak].map(o=>o.castShadow),[false,true])
 assert.ok(bankBox.half*2/bankBox.size<.025,'a hoof is five points of the map wide')
 sc.userData.realBanks=true
 assert.equal(crosslight(sc,undefined as never,false),undefined,'drawn shadows come only without the real ones')
