@@ -44,7 +44,7 @@ export const lamplight={
  ] as {at:P3,to:[number,number],power:number}[],
  // Somebody sweeps there until his lamp goes out. Without the horse he looks at his broom.
  sweeps:{at:[-42.6,0,24.5] as P3,faces:.35},
- dust:.005,
+ dust:.010,
  open:3.0,wet:.45
 }
 // Nobody is here tonight, and nothing glows that belongs to the show.
