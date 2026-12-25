@@ -150,7 +150,7 @@ const pars=`
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
   // Fair skin in the open sun is peach and not chalk: riders in photographs have about .55 parts of green and .37 of blue to
   // one of red there, and stay well below the white of their shirts. What the lamps of the evening do: below.
-  vec3 tan_=besideLens().g>0.?vec3(1.):mix(vec3(.82,.655,.52),vec3(1.),deep);
+  vec3 tan_=besideLens().g>0.?vec3(1.):mix(vec3(.82,.675,.565),vec3(1.),deep);
   sum.directDiffuse+=full*soft*wrap*albedo_*tan_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L))*mix(1.,.45,ear_);float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
@@ -258,13 +258,17 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     vec3 brown_=vec3(.36,.58,.86)*(.62+.38*deep),blood_=vec3(.055,.34,.31)*(1.-.45*deep);
     vec3 lips=mix(vec3(.27,1.02,.76),vec3(.05,.30,.19),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
-    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.62*lips*red_*(1.+.35*brown))*(1.-.13*rose_);
+    // The blue is measured: in photographs of riders under an open sky the green of a cheek is 1.11 to 1.17 times its blue, never 1.3.
+    albedo_=tone_*vec3(1.,1.,mix(1.15-.06*smoothstep(.55,.63,tone_.r),1.07,deep))*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.62*lips*red_*(1.+.35*brown))*(1.-.13*rose_);
     // Below the hair of the head it is not brown skin either: through the roots of grey hair it looked orange.
     ear_=(1.-step(.5,meat_))*smoothstep(.06,.24,thin_)*smoothstep(.050,.060,abs(body.z))*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,body.y)*smoothstep(.040,.030,body.y);
-    {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
+    {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));
+     // No hair of the head grows inside the ear, however dark it is in there.
+     scalp_*=1.-smoothstep(.007,-.001,body.y)*smoothstep(-.050,-.042,body.y)*smoothstep(-.104,-.098,body.x)*smoothstep(-.057,-.063,body.x)*smoothstep(.058,.063,abs(body.z));
+     albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
      // Where it is thick one sees hair and no longer skin, combed back. The sky was taken from it by locks that are no longer there, and it stood round the ear like a plate.
      // Its edge is made of locks too, or it stands on the temple as if cut out of paper. The hollow of the ear is no hair.
-     float comb_=body.y*2600.+body.x*700.,lock_=sin(comb_)*sin(comb_*.37+body.x*900.),thick_=smoothstep(.25,.75,scalp_+.25*lock_)*max(smoothstep(.004,.012,body.y),max(smoothstep(-.108,-.116,body.x),smoothstep(-.072,-.068,body.x)));if(thick_>0.){albedo_=mix(albedo_,mane_*(2.1+.9*lock_),thick_);open2_=max(open2_,.66*thick_);}}
+     float comb_=body.y*2600.+body.x*700.,lock_=sin(comb_)*sin(comb_*.37+body.x*900.),thick_=smoothstep(.25,.75,scalp_+.25*lock_)*max(smoothstep(.004,.012,body.y),max(smoothstep(-.108,-.116,body.x),smoothstep(-.064,-.058,body.x)));if(thick_>0.){albedo_=mix(albedo_,mane_*(2.1+.9*lock_),thick_);open2_=max(open2_,.66*thick_);}}
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*(1.-scalp_)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
@@ -276,7 +280,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap. And behind the teeth it is dark red, never black.
-    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.68,.635,.55),white_);
+    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.55,.518,.46),white_);
      // In an open mouth it is red all round. The teeth at the back have their light from there, and the lamps outside hardly reach them.
      float back_=ajar_*smoothstep(.016,.038,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.50,.35,.30),back_);wet_back_=back_;
      // The tongue lies behind them and shines a little.
@@ -327,7 +331,14 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
    // found before it. From that light a face takes how much there is, and the ways and the colour from here.
    .replace('#include <lights_fragment_end>',`
     #if defined(USE_LIGHT_PROBES)
-    {const vec3 W=vec3(.30,.55,.15);float here_=clamp(dot(irradiance,W)/max(dot(max(vec3(0.),getLightProbeIrradiance(lightProbe,geometryNormal)),W),1e-4),mix(.75,.85,clamp((1.-stand_)*2.6,0.,1.)),1.5);
+    {const vec3 W=vec3(.30,.55,.15);
+     // Whoever has the sun behind him: his cheek is a sixth as bright as his own shirt in the same shade, and ours was a fourteenth.
+     // The dark ground before him is in the light of the place already, and nothing that he sees is as bright as the gate of Paris.
+     float away_=0.;
+     #if NUM_DIR_LIGHTS>0&&NUM_DIR_LIGHTS<4
+      away_=smoothstep(.20,-.40,dot(normalize(frame_[0]),directionalLights[0].direction))*smoothstep(.6,3.,directionalLights[0].color.g/max(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz).g,1e-3));
+     #endif
+     float here_=clamp(dot(irradiance,W)/max(dot(max(vec3(0.),getLightProbeIrradiance(lightProbe,geometryNormal)),W),1e-4),mix(.75,.85,clamp((1.-stand_)*2.6,0.,1.)),1.5);
      // The less it sees, the more the light leans away from what stands in the way.
      // Between a face and the bright sand are the neck of the horse and his own chest. What looks down gets most of its light from the side, or the fold of a lid glows white.
      vec3 n1_=aside_(Ng_,mix(.6,.92,lid_)),n2_=aside_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3),mix(.6,.92,lid_));irradiance=mix(soft_(n1_),soft_(n2_),clamp(1.45-open2_,0.,1.));
@@ -335,14 +346,14 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. In the hollow of the eye it has met skin on its way, or a green lawn makes the lids olive.
      irradiance=mix(irradiance,l_*mix(vec3(1.12,.97,.88),g_/max(s_,1e-4),.30-.24*lid_),mix(mix(.78,.66,smoothstep(.45,1.,open2_)),.78,lid_));
      // An ear is a cup of thin flesh. What light there is in it has come through its walls, and the blue sky made it green.
-     irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=here_*stand_;
+     irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=here_*mix(stand_,1.,.5*away_)*mix(vec3(1.),vec3(.95,1.03,1.03),away_);
      // In photographs half of a face in the shade is a seventh as bright as the sand behind it, and its hollows a third of that.
      // Ours was twice as bright and even, like clay: nine numbers know no neck, no shoulders and no rider's own lap.
      vec3 top_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float mid_=.5*(dot(soft_(top_),W)+s_),down_=max(0.,-dot(mix(Ng_,normal,.5),top_));
      float turn_=dot(soft_(normalize(mix(Ng_,normal,.7))),W)/max(mid_,1e-4);
      irradiance*=1.40*pow(clamp(turn_,.35,1.7),1.5)*pow(clamp(open2_,.05,1.),.85)*(1.-.50*down_);
      // Where the light is brightest, at the gate of Paris under the glass, the same as in the sun: peach and not chalk.
-     irradiance*=mix(vec3(1.),vec3(.76,.68,.59),smoothstep(.95,1.4,here_)*(1.-deep));}
+     irradiance*=mix(vec3(1.),vec3(.76,.68,.59),smoothstep(.95,1.4,here_)*(1.-deep)*(1.-away_));}
     #endif
     #include <lights_fragment_end>`)
    .replace('#include <aomap_fragment>',`
@@ -365,6 +376,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-97'
+ m.customProgramCacheKey=()=>'living-skin-107'
  return m
 }
