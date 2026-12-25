@@ -378,7 +378,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     float broad=blaze.z*(.021+.012*exp(-500.*(R.y-1.93)*(R.y-1.93))+.010*smoothstep(1.64,1.52,R.y)+.004*sin(R.y*13.+1.)),shift=.006*sin(R.y*11.+cloudOwn.x)+.003*sin(R.y*29.+cloudOwn.y)+.005*own_.x;broad*=1.+.22*own_.z;
     if(blaze.z>0.)hideWhite=max(hideWhite,smoothstep(1.12,1.18,R.x)*step(1.34,R.y)*smoothstep(.0085,-.0085,abs(R.z+shift)-broad+ragged*(.8+.5*blaze.z)+(.0185*hideFine))*smoothstep(2.005,1.965,R.y+.5*abs(R.z)-.01*blaze.z+ragged));
     hideWhite=max(hideWhite,blaze.w*bridge*smoothstep(.0235,.0140,length(vec2(R.z-.006,(R.y-1.555)*.7))+ragged+.0160*hideFine));
-    dye=mix(dye,vec3(.58,.545,.49)*clamp(1.+1.1*tone+.34*hideFine,.5,1.25)*mix(vec3(1.),vec3(.46,.505,.575)*(1.+.35*strand),.80*hideShorn),hideWhite);
+    dye=mix(dye,vec3(.58,.545,.49)*clamp(1.+1.1*tone+.34*hideFine,.5,1.25)*mix(vec3(1.),vec3(.46,.495,.535)*(1.+.35*strand),.80*hideShorn),hideWhite);
     // Along the edge dark skin lies under white hair and shows through it, a narrow blue-grey border.
     dye*=mix(vec3(1.),vec3(.60,.64,.70),2.6*hideWhite*(1.-hideWhite)*smoothstep(.30,.95,hideWhite));
     // Pink skin shines through where the white hair is thinnest, over the hoof and in the pastern.
@@ -793,6 +793,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      {float turn_=16.*dot(furLie,to_);shine2_*=max(.20,1.+mix(.42,.85,close_h)*(hideGlint*cos(turn_)+.8*hideFine*sin(turn_)));}
      vec3 through_=mix(vec3(1.),pow(hideDye/most_,vec3(.70)),(mix(.80,.14,black_)+.18*straw_)*(1.-.45*hideRain)); // the sky is blue, and the tone of the picture takes colour out of every light
      vec3 come_=radiance*through_*shine2_;float lit_=dot(come_,vec3(.3,.6,.1));come_=mix(come_,vec3(1.03,1.,.96)*lit_,.70*hideRain); // on a wet brown horse the blue of the sky was lilac
+     come_=mix(come_,vec3(.95,1.,1.09)*lit_,.60*black_); // the warm haze over a floodlit ring made a brown horse of a black one
      // On pale hair nobody sees it as a light but as a paler place.
      reflectedLight.indirectSpecular+=come_/(1.+max(dry_,.6*furry*(1.-.8*hideRain))*lit_/max(1e-4,flesh_*mix(4.0,14.,black_)));}
     // The down on the muzzle stands off the skin and catches light at its edge, like a peach.
