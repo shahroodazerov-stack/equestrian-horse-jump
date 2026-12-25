@@ -31,15 +31,16 @@ async function film(){
  // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
  if(scene.ride.aid)scene.tick??=begins(run,scene.ride.aid)
  // {"moment":"clear"} in front of the ride: web/people/ride-moments.ts, times are its seconds. Without a ride he stands.
- const show=(_:unknown,t:number)=>{if(scene.moment)moment(actor,scene.moment,t,told());const s=poseOf(actor,run,scene.tick+Math.round(t*120),scene.laid);actor.root.updateMatrixWorld(true);return s}
+ const show=(_:unknown,t:number)=>{if(scene.moment){poseOf(actor,run,scene.tick+Math.round(t*120),scene.laid);moment(actor,scene.moment,t,told(actor.root))}const s=poseOf(actor,run,scene.tick+Math.round(t*120),scene.laid);actor.root.updateMatrixWorld(true);return s}
  // Where the lens is: it has to have followed for a while.
  const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
  return {actor,show,behind}
 }
-const told=()=>({...scene.at?{at:new T.Vector3(...scene.at as [number,number,number])}:{},...scene.to?{to:new T.Vector3(...scene.to as [number,number,number])}:{}})
+// at and to are metres from the horse here, forward, up and to its right.
+const told=(on:T.Object3D)=>{on.updateMatrixWorld(true);const w=(p:number[])=>new T.Vector3(p[0],p[1],p[2]).applyMatrix4(on.matrixWorld);return {...scene.at?{at:w(scene.at)}:{},...scene.to?{to:w(scene.to)}:{}}}
 async function ground(){
  const {actor,show}=await stage(!o.high,o.who??0,o.mode??0)
- if(scene.moment)return {actor,behind:undefined,show:(_:unknown,t:number)=>{moment(actor,scene.moment,t,told());return show({type:99,still:true},t)}}
+ if(scene.moment)return {actor,behind:undefined,show:(_:unknown,t:number)=>{show({type:99,still:true},t);moment(actor,scene.moment,t,told(actor.root));return show({type:99,still:true},t)}}
  return {actor,behind:undefined,show:(_:unknown,t:number)=>{afoot(actor,scene.afoot,t,{says:scene.says});return show({type:99,still:true},t)}}
 }
 const {actor,show,behind}=scene.ride?await film():scene.afoot||scene.moment?await ground():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
