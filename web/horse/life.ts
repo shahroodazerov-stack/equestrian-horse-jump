@@ -16,6 +16,8 @@ import {afterwards} from './afterwards'
 import {answer,kept,neckAfter,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
+import {since as strides,slack} from '../jump/landing'
+import {freed,goesOn} from '../jump/together'
 import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
@@ -95,8 +97,9 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
 }
+const lastOf=(events:Rode['events'],type:number,tick:number)=>{for(let i=events.length-1;i>=0;i--)if(events[i].type===type&&events[i].tick<=tick)return events[i]}
 // Height of the fence he has just jumped.
-function over(events:Rode['events'],tick:number,c:Rode['c']){for(let i=events.length-1;i>=0;i--)if(events[i].type===H.Landing&&events[i].tick<=tick)return c.g[events[i].index??0]?.h??1;return 1}
+function over(events:Rode['events'],tick:number,c:Rode['c']){const l=lastOf(events,H.Landing,tick);return l?c.g[l.index??0]?.h??1:1}
 // What the waves of the stride have to know of the rider's wishes (gaitsOf in gait-trunk.ts):
 // asked and stop say how far the last wish for another gait and a refusal have come, ran that
 // he cantered up to it, and left how many strides there were still to go.
@@ -106,9 +109,12 @@ export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number}
 // turn is how fast he goes round, evened out where somebody has it so (Run.leanAt): the core's own shakes with every hand.
 export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32]){
  const {events,c,version,steps}=ride;way.told=ride;watch(way,events,s,version)
- way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank])
+ way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank],freed(s,version))
  const ago=(type:number)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
  way.changed=ago(H.LeadChange)
+ // What the clock of the ground lacks after a landing: jump/landing.ts.
+ way.touched=0
+ if(version>=strides&&c.mode!==2&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off)way.touched=slack(off.tick,l.tick,s[43])}
  // How long he has stood. The core does not tell, so the last picture of him going does,
  // and one from another moment of the ride says nothing.
  if(s[4]>.05)way.went=s[0];else if(way.went!==undefined&&s[0]<way.went)way.went=undefined
@@ -129,7 +135,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood,ran:fast,version})
   country(m,s,free,{c,landed:ago(H.Landing)})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
-  const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);digs(m,s,free,turn,version);if(c.mode!==1)quartersOf(m,s,free,version)
+  const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);goesOn(m,s,land,version);digs(m,s,free,turn,version);if(c.mode!==1)quartersOf(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)

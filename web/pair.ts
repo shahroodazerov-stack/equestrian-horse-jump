@@ -292,7 +292,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // While the forefeet receive the weight, use actual hind toe lift to
   // turn the croup over the shoulders. Keep the pivot just aft of the
   // point of shoulder. Arrest neck rotation as the first leg takes load.
-  const incoming=air?(fly-1)*s[43]:landing
+  const incoming=air?(fly-1)*s[43]:landing+(way.touched??0)
   // The lateral spacing of the hind toes also includes turn placement.
   // Reconstruct the pole tuck from the same drive and flight fractions
   // as the riding core. A lateral foot adjustment must not pitch the seat.
