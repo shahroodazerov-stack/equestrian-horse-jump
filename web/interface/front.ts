@@ -15,7 +15,9 @@ import {announce,filesLink,legend,ui} from '../ui'
 import {counted,tr} from '../../content/text'
 import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
-import {firstOffer} from './first-class-page'
+import {giveBack} from './ladder-page'
+import {isFirstNight} from './first-class'
+import {firstOffer,nightWaits} from './first-class-page'
 import {horseAt} from './pictures'
 import {game,mark} from './brand'
 import {film} from './film'
@@ -36,7 +38,9 @@ function season():Line{
 // What "Ride now" will be: the next lesson for somebody who is still learning,
 // otherwise the last course again.
 function now():Line{
- const n=nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id))
+ const n=nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c))
+ // After the first jump one night in Paris, and only then the second lesson.
+ if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}
  if(learning)return {act:'lesson',name:tr`Ride`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
  if(n<0&&firstOffer())return {act:'first-class',name:tr`Ride`,fact:tr`London, 1.10 m`}
  const c=quickCourse(),where=c.circuit?stops[c.circuit.site].city+', ':''
@@ -51,6 +55,7 @@ function lines():[Line[],Line[]]{
   [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
 }
 export function front(){
+ giveBack()
  const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'ring'}],[{act:'settings',name:tr`Settings`}]]:lines(),p=entrant()
  ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':`<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b><span>${entryName(quickCourse(),app.horse)}</span></p>`}</header><nav class="modes" aria-label="${tr`Main menu`}">${big.map(line).join('')}<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}</nav><footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span>${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
  announce(tr`${game}. Main menu.`)

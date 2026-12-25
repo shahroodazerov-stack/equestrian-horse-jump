@@ -18,7 +18,8 @@ import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
-import {begun,falling} from './gait-trunk'
+import {begun} from './gait-trunk'
+import {stillThere} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {Aid,since} from './aids'
 import {study} from './pace-change'
@@ -34,10 +35,10 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const g=c.g[s[24]]
  if(study.off||version<22||c.mode===1||!g||free<=0)return
  // left is how many strides there were still to go when he said no: from there it lets go.
- const air=s[19]>=0,near=air?undefined:approach(c,s)
+ const air=s[19]>=0,there=air||stopped<1?{s,left:1}:stillThere(s,version),near=air?undefined:approach(c,there.s)
  const no=stopped<1&&left!==undefined
  if(!air&&!no&&!near?.last)return
- const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),w=free*begun(s,version)*(1-falling(s,version))*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
+ const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),w=free*there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
  const {need,sits}=effort(s,g.h,version),down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
  if(!down)return
  // Phase nought is the first hind foot, the other follows a quarter of a stride later.

@@ -22,6 +22,18 @@ try{
  await p.goto(base+'ride.html?graphics=gl')
  await alone(()=>p.evaluate(async()=>{await (await import('/tools/shoot/edges-page.ts')).open(document.querySelector('canvas'))}))
  for(const [i,view] of views.entries())for(let k=0;k<frames;k++)await alone(async()=>{
+  // {"sheet":"halt.jpg",...} is a sheet as strip.mjs draws it, in the same browser.
+  const sheet=JSON.parse(view).sheet
+  if(sheet){if(!k){writeFileSync(join(out,sheet),Buffer.from(await p.evaluate(async o=>(await window.film(o)).jpg,JSON.parse(view)),'base64'));console.log(sheet)}return}
+  // {"crawl":"paris",...} is FRAMES pictures after each other and the truth of each, for crawl.py.
+  // "patch":[[pass, old, new]] tries other words in a shader, "truth":false leaves the truth out,
+  // "fine":2 draws it only twice as large, which takes a quarter of the time.
+  const crawl=JSON.parse(view).crawl
+  if(crawl){
+   if(k)return
+   const m=await p.evaluate(async([o,n])=>window.crawl(o,n),[{lead:9,every:4,...JSON.parse(view)},frames]),save=(what,png)=>writeFileSync(join(out,crawl+'-'+what+'.png'),Buffer.from(png,'base64'))
+   m.out.forEach((q,i)=>save('game'+i,q));m.truth.forEach((q,i)=>save('truth'+i,q));save('pair',m.pair);console.log(crawl);return
+  }
   const o={lead:9,every:4,...JSON.parse(view)},name=[o.site,o.cam,i,k].join('-')
   const m=await p.evaluate(async([o,k,passes])=>{const a=k?await window.next(passes):await window.moment(o,passes);a.truth=window.truth(4);return a},[o,k,passes])
   const save=(what,png)=>writeFileSync(join(out,name+'-'+what+'.png'),Buffer.from(png,'base64'))

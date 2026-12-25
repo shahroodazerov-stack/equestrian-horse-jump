@@ -15,9 +15,10 @@ import {app} from '../app/state'
 import {tr} from '../../content/text'
 import {mayFence} from './fence-again-page'
 import {todayJumpOff,todayWords} from './today-page'
-import {firstOffer} from './first-class-page'
-import {isFirstClass} from './first-class'
+import {firstOffer,nightWaits} from './first-class-page'
+import {isFirstClass,isFirstNight,jumpOffOf} from './first-class'
 import {placed} from './rosette-won'
+import {lessHelp,onward} from './ladder-page'
 export type Offer={text:string,act:string,go?:()=>void}
 let ready:Offer|undefined
 // One fence again, by the number of its jump in the round, see fence-again.ts.
@@ -53,13 +54,17 @@ export function offer(s:State):Row{
  const pick=():Row=>{
   if(app.lessonAt>=0){
    const next=app.lessonAt+1
+   if(s.clear&&!app.lessonAt&&nightWaits())return [{act:'first-night',text:tr`Paris, Grand Prix`},{act:'lesson1',text:tr`Lesson 2`},again]
    return !s.clear?[again]:[next<lessons.length?{act:'lesson'+next,text:tr`Lesson ${next+1}`}:firstOffer()?{act:'first-class',text:tr`London, 1.10 m`}:{act:'circuit',text:tr`Grand Prix`},again]
   }
   if(q?.reason==='Championship complete')return [{act:'salute',text:tr`Closing salute`}]
   if(q&&!q.ended)return [{act:'offer',text:tr`Next round`,go:()=>{action('resume');begin()}}]
   if(q)return [{act:'comp',text:tr`Championships`}]
-  if(out?.waiting)return [{act:'offer',text:tr`To the jump-off`,go:()=>{if(!todayJumpOff())enter(twin(coursesAt(c.circuit!.site)[1],c.circuit!.site,c),app.grandPrix)}}]
+  if(out?.waiting)return [{act:'offer',text:tr`To the jump-off`,go:()=>{if(!todayJumpOff())enter(jumpOffOf(c),app.grandPrix)}}]
+  // The first night is over: the lessons hand over what was helped.
+  if(out&&isFirstNight(c))return [{act:'first-night',text:tr`Ride again`},{act:'lesson1',text:tr`Lesson 2`}]
   // The class of the day has been ridden: to its page.
+  const on_=onward(app.lastResult);if(on_)return on_
   if(todayWords()?.counted)return [again,{act:'today',text:tr`Class of the day`}]
   // The first class went well: a horse of his own is next.
   if(out&&isFirstClass(c)&&!app.disk.career?.state&&(s.clear||placed(s.place,out.rows.length)))return [again,{act:'career',text:tr`New career`}]
@@ -68,7 +73,7 @@ export function offer(s:State):Row{
   if(c.circuit&&out){
    const track=Math.max(0,coursesAt(c.circuit.site).findIndex(k=>k.id===out.class.id))
    if(track&&!challenge(c)&&s.clear&&s.place===1){const gp=coursesAt(c.circuit.site)[0];return [again,{act:'offer',text:tr`Grand Prix, ${tall(gp)} m`,go:()=>enter(twin(gp,c.circuit!.site,c))}]}
-   return [again,further(c,track)]
+   const less=lessHelp(app.lastResult,s.clear);return less?[again,less,further(c,track)]:[again,further(c,track)]
   }
   const trail=trails.findIndex(t=>t.id===c.id)
   if(trail>=0){const next=trails[(trail+1)%trails.length];return [again,{act:'offer',text:titleOf(next),go:()=>{app.wild=trails.indexOf(next);enter(next)}}]}

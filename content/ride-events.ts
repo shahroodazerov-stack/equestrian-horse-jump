@@ -135,6 +135,11 @@ export const St={
  Poise:178,      // how settled he is, 0 to 1
  Wild:179,       // how much the legs disturb him, 0 to 1
  Work:180,       // what his hind legs do in a stride
- Spring:181      // what he keeps of it to go upwards, 0 to 1
+ Spring:181,     // what he keeps of it to go upwards, 0 to 1
+ // From version 27 on, across the country: a fence that he does not like the look of.
+ Since:182,      // strides since he began to doubt, -1 while he does not
+ From:183,       // how many metres in front of the fence that was
+ Wavers:184,     // how near he is to a no, 0 to 1. The rider feels it, and there is still time
+ Doubts:185      // why (Cause)
 } as const
 export const stateSize=192

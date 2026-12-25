@@ -297,10 +297,10 @@ const reach=(a:number)=>1.164+.402*a
 const rough={height:.0282,over:.126,always:.0285,haste:.65,tired:.6}
 // Against the clock, as shares of a quiet pace, set against the scripted riders of
 // tools/career/balance.ts on the riding of today: where a class starts, what the
-// quickest have over the slowest, what the height takes (between 1.20 and 1.60 m a
-// horse that jumps clear goes a third of a metre a second slower), and how much a
-// rider decides on the day. Who dares more has more rails, too.
-export const clock={speed:.016,off:.036,swift:.066,high:.105,day:.026,dares:.3}
+// quickest have over the slowest, what the height takes (between 1.20 and 1.60 m whoever
+// jumps clear goes a sixth of a metre a second slower on 26, it was a third on 25), and how
+// much a rider decides on the day. Who dares more has more rails, too.
+export const clock={speed:.006,off:.03,swift:.066,high:.065,day:.026,dares:.3}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
  const force=forceOf(t.level??real),z=natureOf(h),own=(k:keyof Nature)=>(z[k]-h[2])/100,rail=railOf(a,t.tall,push,own('power'),own('care'))*force.rails*(1+rough.tired*(t.wear??0))

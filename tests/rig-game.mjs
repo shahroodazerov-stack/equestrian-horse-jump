@@ -9,7 +9,7 @@ try{
  p.on('console',m=>{if(m.type()==='error'&&/shader/i.test(m.text()))errors.push(m.text())})
  const click=id=>p.locator('[data-act="'+id+'"]').first().click()
  const choose=async n=>{
-  await click('settings');await click('tab3')
+  await click('settings');await click('tab1')
   const now=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).quality)
   for(let i=0;i<4&&await now()!==n;i++)await p.locator('[data-step=quality]').click()
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).quality),n)
