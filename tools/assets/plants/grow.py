@@ -59,7 +59,7 @@ def atlas(pool, r, cell=128):
     for c in (cell, 20):
         s = np.zeros((4 * c, 4 * c, 4), 'f4')
         for i, (t, _) in enumerate(pick):
-            g = np.clip(np.exp(r.normal() * .24), .55, 1.45) if c == cell else 1; q = small(t, c, c); q[..., :3] *= g; pick[i] = (np.dstack([t[..., :3] * g, t[..., 3]]), pick[i][1]); s[i // 4 * c:i // 4 * c + c, i % 4 * c:i % 4 * c + c] = q
+            g = np.clip(np.exp(r.normal() * .32), .50, 1.60) if c == cell else 1; q = small(t, c, c); q[..., :3] *= g; pick[i] = (np.dstack([t[..., :3] * g, t[..., 3]]), pick[i][1]); s[i // 4 * c:i // 4 * c + c, i % 4 * c:i % 4 * c + c] = q
         sheets.append(s)
     return sheets, [(t.shape[1] / t.shape[0], f, float((t[..., 3] > .5).mean())) for t, f in pick]
 
@@ -720,9 +720,9 @@ def palm_bark(n=512):
 
 PAINTED = {'olive': olive_bark, 'palm': palm_bark, 'beech': beech_bark, 'birch': birch_bark, 'cherry': cherry_bark, 'spruce': spruce_bark}
 
-oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=3800, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
-maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=3800, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
-beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .094, .082), twig=(.075, .058, .046), tile=1.6, size=1.0, sprays=3800, tilt=(.82, .42), light=.50, even=(.84, .92), crook=.060, way=.44, rise=52, firm=.62, flare=.50, belly=.38, skirt=-.80, square=2.5, taper=.14, ragged=.12, bough=1.9, clumps=9, clump=.86, twigs=8.0, holes=.05)
+oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=5200, fray=1, limbs=5000, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
+maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=5200, fray=1, limbs=5000, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
+beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .094, .082), twig=(.075, .058, .046), tile=1.6, size=1.0, sprays=5200, fray=1, limbs=5000, tilt=(.82, .42), light=.50, even=(.84, .92), crook=.060, way=.44, rise=52, firm=.62, flare=.50, belly=.38, skirt=-.80, square=2.5, taper=.14, ragged=.12, bough=1.9, clumps=9, clump=.86, twigs=8.0, holes=.05)
 birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .385, .350), twig=(.060, .042, .036), tile=.9, size=.95, sprays=2500, tilt=(.25, .75), light=.44, even=(.90, .95), crook=.075, way=.26, rise=58, firm=.55, flare=.22, belly=.36, skirt=-.62, square=2.1, taper=.42, ragged=.20, bough=1.05, clumps=6, clump=.62, twigs=6.5, holes=.20, weep=1.25, fine=(.030, .20))
 pine = dict(shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
 cherry = dict(shoot=cherry_shoot, leaves=cherry_leaves, cell=384, bark='cherry', wood=(.058, .046, .042), twig=(.060, .038, .036), tile=.9, size=.86, sprays=3600, tilt=(.60, .55), light=.21, even=(1.10, 1.10), crook=.125, way=.34, rise=30, firm=.30, flare=.55, belly=.42, ragged=.10, clumps=3, clump=.62, twigs=5.4, holes=.10, gap=.92, fan=1.75, dip=.62, flat=.42, weep=.10, turn=.52)
@@ -847,15 +847,16 @@ def dress(g, tree, art):
             j = tree.par[j]
             if j < 0 or tree.load[j] > 7: break
             if k % 2: q = unit(r.normal(size=3)); q = unit(q - tree.D[j] * (q @ tree.D[j])); at.append(tree.X[j]); axis.append(unit(tree.D[j] * .65 + q * .8 + [0, .15, 0])); bough.append(b); size.append(.92)
-    at, axis, bough, size = map(np.array, (at, axis, bough, size)); first = np.arange(len(at)) < len(tree.tip)
+    at, axis, bough, size = map(np.array, (at, axis, bough, size)); first = np.arange(len(at)) < len(tree.tip); outer = lambda p: np.clip((np.linalg.norm((p - tree.centre) / [g['width'] / 2, g['height'] * .6, g['width'] / 2], axis=1) - .52) / .34, 0, 1)
     # The thinnest twigs are not built, so a tuft all alone would hang in the air.
     from scipy.spatial import cKDTree
     near_ = cKDTree(at); company = np.array([len(q) for q in near_.query_ball_point(at, 1.0)]) >= 7; at, axis, bough, size, first = at[company], axis[company], bough[company], size[company], first[company]
     # A tree that has lost half its leaves keeps those on the low and sheltered boughs.
     if 'bare' in g: high = (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1]); own = r.normal(size=bough.max() + 1); rank = r.random(len(at)) * .7 + g['bare'] * high + .30 * own[bough]; keep = np.zeros(len(at), bool); keep[np.argsort(rank)[:g['sprays']]] = True
-    elif len(at) > g['sprays']: keep = np.zeros(len(at), bool); keep[np.argsort(r.random(len(at)) + ~first)[:g['sprays']]] = True   # every tip keeps its leaves
+    elif len(at) > g['sprays']: keep = np.zeros(len(at), bool); keep[np.argsort(r.random(len(at)) + ~first - g.get('fray', 0) * outer(at))[:g['sprays']]] = True   # every tip keeps its leaves
     else: keep = np.ones(len(at), bool)
-    at, axis, bough, size = at[keep], axis[keep], bough[keep], size[keep] * g['size'] * r.uniform(.82, 1.16, keep.sum()); lift, out_ = g['tilt']; out = unit(at - tree.centre * [1, .75, 1]); out = unit((at - tree.centre) * [1, 0, 1] + [0, .35, 0]) if g.get('tiers') == 'whorls' else out; axis = unit(axis + g.get('outward', .30) * out + r.normal(size=axis.shape) * .15 - np.array([0, g.get('weep', 0), 0])); size = size * np.clip(1.35 * (1 - (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1])) + .34, 0, 1) if g.get('tiers') == 'whorls' else size
+    # At its outline a crown ends in short shoots with sky between them, inside the sprays are large and few.
+    at, axis, bough, size = at[keep], axis[keep], bough[keep], size[keep] * g['size'] * r.uniform(.82, 1.16, keep.sum()) * (1 + g.get('fray', 0) * (.10 - .52 * outer(at[keep]))); lift, out_ = g['tilt']; out = unit(at - tree.centre * [1, .75, 1]); out = unit((at - tree.centre) * [1, 0, 1] + [0, .35, 0]) if g.get('tiers') == 'whorls' else out; axis = unit(axis + g.get('outward', .30) * out + r.normal(size=axis.shape) * .15 - np.array([0, g.get('weep', 0), 0])); size = size * np.clip(1.35 * (1 - (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1])) + .34, 0, 1) if g.get('tiers') == 'whorls' else size
     if g.get('tiers') == 'whorls':                                                 # the last years stand close around the leader and end in one shoot
         up_ = np.clip(((at[:, 1:2] - at[:, 1].min()) / np.ptp(at[:, 1]) - .88) / .12, 0, 1); axis = unit(axis + np.array([0, 2.4, 0]) * up_); size = size * (1 - .55 * up_[:, 0]); own_ = tree.X[np.argmax(tree.X[:, 1])]
         if 'fork' not in g: at = at + (own_ - at) * [1, 0, 1] * up_ * .72

@@ -19,6 +19,7 @@ export default id=>{
  if(/^flora\/south\./.test(id))return {author:ours,source:'tools/assets/plants/south.py',rights:'Original work',modification:'Lavender, poppies, cornflowers and rainforest herbs drawn and built from random numbers'}
  const at=id.match(/^trees\/(near\/)?(.+)\.\w+$/);if(!at)return
  const name=at[2],kind=name.replace(/^bark-/,'').replace(/_bark$/,'').replace(/[\d-].*$/,'')
+ if(/^hedge-/.test(name))return {author:ours,source:'tools/assets/plants/hedge.py',rights:'Original work',modification:'The face of a clipped hedge, needles and leaves drawn shoot by shoot from random numbers'}
  if(/^bark-(beech|birch|cherry|spruce|olive|palm)$/.test(name))return {author:ours,source:'tools/assets/plants/grow.py',rights:'Original work',modification:'Bark painted from random numbers'}
  if(name==='bark-pine_bark')return {author:'Dimitrios Savva',source:haven('pine_bark'),rights:cc0,modification:'Colour levelled by tools/assets/plants/grow.py'}
  if(grown[kind]&&(!grown[kind].only||grown[kind].only.test(name)))return tree(kind,!!at[1])

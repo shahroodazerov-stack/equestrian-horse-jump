@@ -43,6 +43,21 @@ export function board(k:Kit,p:readonly (readonly [number,number])[],thick:number
  for(const [a,b,c] of T.ShapeUtils.triangulateShape(v,[])){const q=(i:number,s:number):P=>[v[i].x,v[i].y,z+s*thick/2],u=(i:number)=>[v[i].x,v[i].y];k.tri(q(a,1),q(b,1),q(c,1),l,t,u(a),u(b),u(c));k.tri(q(a,-1),q(c,-1),q(b,-1),l,t,u(a),u(c),u(b),.8)}
  for(let i=0;i<v.length;i++){const a=v[i],b=v[(i+1)%v.length];k.face([a.x,a.y,z+thick/2],[a.x,a.y,z-thick/2],[b.x,b.y,z-thick/2],[b.x,b.y,z+thick/2],l,t,.72)}
 }
+// Single shoots along the cut, most of them where the outline stands against the light. `at` gives a place and the way
+// out of the hedge, `many` how many shoots, `size` how long they are.
+const chance=(i:number,j:number)=>{const v=sin(i*12.9898+j*78.233)*43758.5453;return v-Math.floor(v)}
+export function shoots(k:Kit,many:number,at:(i:number,q:(j:number)=>number)=>[P,P],t:C,seed=0){
+ const beech=t[1]<=t[0]*1.3,e=beech?.115:.075
+ for(let i=0;i<many;i++){
+  const q=(j:number)=>chance(i+seed*17.3,j+1),[p,n]=at(i,q),L=e*(.55+.75*q(11)),d=[n[0]+(q(12)-.5)*1.3,n[1]*.8+.45+.5*q(13),n[2]+(q(14)-.5)*1.3],w=hypot(d[0],d[1],d[2])||1,D=d.map(v=>v/w*L)
+  // Across the shoot, turned about it by chance.
+  const a=[D[1]*n[2]-D[2]*n[1],D[2]*n[0]-D[0]*n[2],D[0]*n[1]-D[1]*n[0]],b=[a[1]*D[2]-a[2]*D[1],a[2]*D[0]-a[0]*D[2],a[0]*D[1]-a[1]*D[0]],f=q(15)*PI,la=hypot(a[0],a[1],a[2])||1,lb=hypot(b[0],b[1],b[2])||1,h=L*(beech?.42:.30),S=[0,1,2].map(j=>(a[j]/la*cos(f)+b[j]/lb*sin(f))*h)
+  const c=(s:number,u:number):P=>[p[0]-n[0]*.012+S[0]*s+D[0]*u,p[1]-n[1]*.012+S[1]*s+D[1]*u,p[2]-n[2]*.012+S[2]*s+D[2]*u],from=k.p.length/3
+  k.tri(c(-1,0),c(1,0),c(1,1),L_,t,[-1,0],[1,0],[1,1]);k.tri(c(-1,0),c(1,1),c(-1,1),L_,t,[-1,0],[1,1],[-1,1])
+  for(let j=from;j<k.p.length/3;j++){k.n[3*j]=n[0];k.n[3*j+1]=n[1];k.n[3*j+2]=n[2]}
+ }
+}
+const L_=L.shoot
 // Hedge with a gently uneven face. Every side is cut straight, no edge is sharp.
 export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:number,t:C,low:boolean,turn=0){
  const from=k.p.length/3,e=low?.75:.36,cs=cos(turn),sn=sin(turn),nx=max(2,round(w/e)),ny=max(2,round(h/e)),nz=max(2,round(d/e))
@@ -50,10 +65,17 @@ export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:numb
  const side=(n:number,m:number,f:(a:number,b:number)=>P,flip:boolean,shade=1)=>{for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=[f(i/n,j/m),f((i+1)/n,j/m),f((i+1)/n,(j+1)/m),f(i/n,(j+1)/m)];k.face(...(flip?[q[1],q[0],q[3],q[2]]:q) as [P,P,P,P],L.hedge,t,shade*(.70+.36*(j+1)/m))}}
  side(nx,ny,(a,b)=>p(2*a-1,b,1),false);side(nx,ny,(a,b)=>p(2*a-1,b,-1),true);side(nz,ny,(a,b)=>p(1,b,1-2*a),false);side(nz,ny,(a,b)=>p(-1,b,1-2*a),true)
  side(nx,nz,(a,b)=>p(2*a-1,1,1-2*b),false,1.12);soft(k,from)
+ if(low||k.far)return
+ // Three in five along the upper edges, the rest over the faces.
+ const rim=round((w+d)*34),wide=round((w+d)*h*13),out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
+ shoots(k,rim+wide,(i,q)=>{const long_=q(0)*(w+d)<w,s=q(1)<.5?-1:1,u=2*q(2)-1,edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
+  if(flat)return long_?out(u,1,s*(.55+.4*q(5)),[0,1,0]):out(s*(.55+.4*q(5)),1,u,[0,1,0])
+  return long_?out(u,b,s,[0,up*.7,s*.8]):out(s,b,u,[s*.8,up*.7,0])},t,x*3+z*7+w)
 }
 export function round_(k:Kit,x:number,y:number,z:number,rx:number,ry:number,rz:number,l:number,t:C,n=14,m=9){
  const from=k.p.length/3,q=(i:number,j:number):P=>{const a=i/n*tau,b=j/m*PI;return [x+rx*sin(b)*sin(a),y-ry*cos(b),z+rz*sin(b)*cos(a)]}
  for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.face(q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1),l,t,1,[i*rx*tau/n,j*ry*PI/m]);soft(k,from,.1)
+ if(l===L.hedge&&n>=14&&min(rx,ry,rz)>.16&&!k.far)shoots(k,round(120*rx*(ry+rz)),(_,e)=>{const a=e(0)*tau,c=1-1.7*e(1),r=Math.sqrt(1-c*c),v:P=[r*sin(a),c,r*cos(a)];return [[x+rx*v[0],y+ry*c,z+rz*v[2]],v]},t,x*5+y*3+z)
 }
 const turned=(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[],n:number,l:number,t:C,edge=.62)=>{const from=k.p.length/3;lathe(k,x,z,rows,n,l,t);soft(k,from,edge)}
 export const disc=(k:Kit,x:number,y:number,z:number,r:number,n:number,l:number,t:C,back=false)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau,q=(w:number):P=>[x+r*cos(w),y+r*sin(w),z],u=(w:number)=>[r*cos(w),r*sin(w)];if(back)k.tri([x,y,z],q(b),q(a),l,t,[0,0],u(b),u(a));else k.tri([x,y,z],q(a),q(b),l,t,[0,0],u(a),u(b))}}

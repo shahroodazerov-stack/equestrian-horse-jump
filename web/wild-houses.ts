@@ -5,11 +5,14 @@ import * as T from 'three'
 import {noise} from './wild-relief'
 import {twelve,noiseShader} from './wild-ground'
 import {scatter} from './cells'
+import {picture} from './view/textures'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
-export const loadHouses=()=>going??=twelve('wild/homes').then(p=>{sheets=p}).catch(e=>{going=undefined;throw e})
+// The face of a clipped hedge: needles of yew, and leaves for box and beech (tools/assets/plants/hedge.py).
+let cut:[T.Texture,T.Texture]|undefined
+export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18}
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -273,9 +276,11 @@ const metres=[2,2,1.8,2,1.7,1.8,1.5,.95,2.5,3,1.5,1.6]
 export function houseMaterial(warm:number){
  const [pic,rel]=sheets??[null,null],m=new T.MeshStandardMaterial({roughness:.88,vertexColors:true,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{sheet:{value:pic},slopes:{value:rel}})
+  Object.assign(s.uniforms,{sheet:{value:pic},slopes:{value:rel},yew:{value:cut?.[0]??null},leafage:{value:cut?.[1]??null}})
   s.vertexShader='attribute vec3 matter;varying vec3 mat_,at3,wide3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;own=0.;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nmat_=matter;at3=vec3(position.x,position.y,position.z);wide3=mat3(modelMatrix)*n;}')
-  s.fragmentShader=`varying vec3 mat_,at3,wide3;varying float own;uniform highp sampler2DArray sheet,slopes;${noiseShader}
+  s.fragmentShader=`varying vec3 mat_,at3,wide3;varying float own;uniform highp sampler2DArray sheet,slopes;uniform sampler2D yew,leafage;${noiseShader}
+  // Which plant a hedge is cut from: dark green is yew, brighter green box, everything else beech in its autumn leaf.
+  float plantOf(vec3 t){return t.g>t.r*1.3?t.g>(t.r+t.b)*1.34?1.:0.:2.;}
   const float metres_[12]=float[12](${metres.map(v=>v.toFixed(2)).join(',')});const vec3 mean_[12]=vec3[12](MEANS);
   vec3 bump_;float gloss_,glow_,crev_;
 `.replace('MEANS',means.map(v=>`vec3(${v.map(n=>n.toFixed(3)).join(',')})`).join(','))+s.fragmentShader.replace('#include <color_fragment>',`{
@@ -305,11 +310,21 @@ export function houseMaterial(warm:number){
     vec3 petal=tint*(.72+.62*r2);petal=mix(petal,petal*1.35,smoothstep(.22,.0,leafy));diffuseColor.rgb=plant?tint*(.55+1.15*r1):mix(green,petal,step(.40,r2));diffuseColor.rgb*=.55+.75*smoothstep(.5,.05,leafy);
     bump_=vec3(fr*1.3,1.);crev_=.45+.55*smoothstep(.45,.1,leafy);
    }else if(l==16){
-    // A clipped hedge: closed all over, each leaf a little lighter or darker, soft shade where the shears went deeper.
-    // The leaves lie on the face itself, so the pattern is taken from the two directions the face runs in.
-    vec3 w_=abs(normalize(wide3));vec2 g=(w_.y>.6?at3.xz:w_.x>w_.z?at3.zy:at3.xy)*vec2(21.,23.);g+=.9*vec2(noise(g*.6),noise(g*.6+5.));vec2 id=floor(g),fr=fract(g)-.5;float r1=h2(id),r2=h2(id+31.),a_=r2*6.28;fr+=.22*(vec2(r1,h2(id+7.))-.5);vec2 le=vec2(fr.x*cos(a_)+fr.y*sin(a_),fr.y*cos(a_)-fr.x*sin(a_));float leafy=length(le*vec2(1.,1.7)),fine=1.-smoothstep(11.,46.,d);
-    float dip=noise(g*.10+3.)*.6+noise(g*.31+9.)*.4,rib=smoothstep(.05,.0,abs(le.y))*.18;
-    diffuseColor.rgb=tint*mix(1.,(.55+.95*r1)*(1.30-1.15*smoothstep(.22,.66,leafy)+rib),fine)*(.66+.70*dip);bump_=vec3((le.y*1.8+(r1-.5))*fine,(r2-.5)*1.1*fine,1.);crev_=.40+.60*mix(.8,smoothstep(.66,.25,leafy),fine);
+    // A clipped hedge: a felt of shoots, dark between them, lighter where this year's have grown past the cut. The
+    // leaves lie on the face itself, so the picture is laid along the two directions the face runs in. It is laid
+    // twice, once turned about, and the shoot that stands out further wins, so that no hedge repeats itself.
+    vec3 w_=abs(normalize(wide3));vec2 q=(w_.y>.6?at3.xz:w_.x>w_.z?at3.zy:at3.xy);float kind_=plantOf(tint),k_=kind_>1.5?.56:1.25;
+    vec2 a_=q*k_+own,b_=vec2(-q.x,q.y)*k_*.93+vec2(.37,.61);float yew_=step(kind_,.5);
+    vec4 c1=yew_>.5?texture2D(yew,a_):texture2D(leafage,a_),c2=yew_>.5?texture2D(yew,b_):texture2D(leafage,b_);
+    float turn_=smoothstep(-.10,.10,(noise(q*2.3+own*7.)-.5)*1.1+(c2.a-c1.a)*.9);vec4 c=mix(c1,c2,turn_);vec2 n_=c.xy*2.-1.;n_.x*=mix(1.,-1.,turn_);
+    float high=clamp((c.a-.3)/.7,0.,1.),big=noise(q*1.3+3.+own*5.)*.6+noise(q*4.1+9.)*.4,fresh=smoothstep(.62,.98,high)*smoothstep(.35,.75,noise(q*2.7+21.)),b=c.b/(yew_>.5?.44:.56);
+    diffuseColor.rgb=tint*pow(b,1.35)*(.42+.62*big)*mix(vec3(1.),vec3(1.10,1.,.82),big)*mix(vec3(1.),kind_>1.5?vec3(1.25,1.05,.9):vec3(1.42,1.28,.92),fresh);
+    bump_=vec3(n_*1.15,1.);crev_=.22+.78*smoothstep(.30,.95,high);gloss_=.72;
+   }else if(l==19){
+    // A single shoot that stands out from the cut: needles in two ranks, or leaves on a twig. Everything between is air.
+    float kind_=plantOf(tint),n_=kind_<.5?9.:kind_<1.5?5.:3.,side=sign(u.x),x=abs(u.x),y=u.y,reach_=min(1.,.35+y*4.)*(1.-.60*y*y*y),v=(y-x*(kind_<.5?.42:.30))*n_+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/reach_,0.,1.);
+    float wide_=kind_<.5?.27*(1.-.6*t_*t_):.47*sin(3.1416*pow(t_,.8));if(x>.05*(1.-y*.6)&&(x>reach_||f>wide_||v<0.))discard;
+    float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.));diffuseColor.rgb=tint*(.62+.75*r1)*(.70+.55*y)*(kind_>1.5?vec3(1.15,1.05,.95):vec3(1.35,1.22,.90));bump_=vec3(0.,0.,1.);crev_=.55+.45*y;gloss_=.6;
    }else if(l==17){
     // Split willow, woven over and under upright stakes.
     float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));
@@ -322,7 +337,7 @@ export function houseMaterial(warm:number){
    }else{diffuseColor.rgb=tint*(.86+.20*noise(u*3.7+own*3.)+.06*noise(u*31.));gloss_=.62;}
   }`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')
-   .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}}')
+   .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen.\nif(int(mat_.z+.5)==19)normal*=faceDirection;\n#endif\n}')
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=.45;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev_;reflectedLight.indirectSpecular*=crev_;')

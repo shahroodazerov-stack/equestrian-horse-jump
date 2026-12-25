@@ -88,6 +88,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
+| `trees/near/hedge-*` | `tools/assets/plants/hedge.py`: the face of a clipped hedge, needles of yew and leaves for box and beech, drawn from random numbers. Slope, brightness and height in one picture |
 | `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1` to `trees/pine4`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark. `pine3` and `pine4` are Scots pines, `maple3-summer` is an American sycamore: `over` gives them a second bark, painted, above a ragged line on the stem |
 | `trees/cherry0` to `cherry2`, `trees/spruce0` to `spruce6`, also in `near/` (with the sheets `fir`, `larch`, `sugi`) | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan. `spruce3` is a subalpine fir, `spruce4` a larch, `spruce5` and `spruce6` are sugi |
 | `trees/hazel0`, `trees/hazel1`, `trees/briar0`, also in `near/` | `tools/assets/plants/grow.py`: hazel and dogwood, bramble and wild rose for the edges of the woods. Leaves, flowers and bark are drawn there, no scan |
