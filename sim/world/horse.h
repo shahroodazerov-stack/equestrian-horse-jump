@@ -210,7 +210,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  for(int i=0;i<2;i++){
   const int k=i*2;float since=h.phase-lands(h,k)-stand;since-=(float)(since<-.5f?-1:since>.5f?1:0);
   // In a trot one of the two is always on its way, and any leg will do.
-  const float beat=1-ease((positive(since-.095f)-.105f)/.15f),open=h.gait<3?most(beat,.80f):beat,n=a.leg[i],one=n*dt/45; // 45 Ns is a firm short aid
+  const float beat=1-ease((positive(since-.155f)-.13f)/.15f),open=h.gait<3?most(beat,.80f):beat,n=a.leg[i],one=n*dt/45; // 45 Ns is a firm short aid
   if(n>0&&h.before[i]<=0)h.beat=open;
   h.before[i]=n;
   h.ask[i]+=one*(.08f+.92f*open)*(a.behind[i]>.5f?.6f:1);

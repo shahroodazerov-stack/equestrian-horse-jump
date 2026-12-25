@@ -79,9 +79,9 @@ export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {typ
  })
  return goal
 }
-export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number,ran?:number,version?:number}
+export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,earlier?:number,stopped?:number,stood?:number,ran?:number,version?:number}
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9,ran=0,version=25}:Seen={}){
+export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,earlier=9,stopped=9,stood=9,ran=0,version=25}:Seen={}){
  if(study.off)return
  const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
@@ -143,8 +143,9 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   if(back){m.tuck+=.19*back;m.sink+=.056*back;m.pitch+=.030*back;m.neck-=.05*back;m.head-=.19*back;m.arch+=.008*back;m.jaw+=.12*back;m.ears[0]-=.45*back;m.ears[1]-=.45*back}
  }
  // A change of lead happens in the air, so that is higher once, and the hips change sides.
+ // He lands on one lead and may change to the other a fifth of a second later: what the first one did runs out under the second.
  if(changed<.6&&gait>=3){
-  const leap=w*bump(changed,.09,.03,.26),hips=w*(s[8]||1)*bump(changed,.12,.06,.36)
+  const leap=w*Math.max(bump(changed,.09,.03,.26),bump(earlier,.09,.03,.26)),hips=w*(s[8]||1)*(bump(changed,.12,.06,.36)-bump(earlier,.12,.06,.36))
   m.up+=.030*leap;m.neck+=.055*leap;m.tuck+=.06*leap;m.pitch+=.012*leap;m.step+=.35*leap
   m.yaw+=.045*hips;m.roll+=.035*hips;m.swing-=.022*hips;m.swish-=.55*hips;m.flag+=.25*leap
  }
