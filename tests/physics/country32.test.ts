@@ -39,3 +39,19 @@ test('Sitting still over a fence is not going with him',()=>{
  const still=folds(true),goes=folds(false);console.log(still,goes)
  assert(still.left>still.all*.7&&goes.left<goes.all*.25);assert(still.rubs>goes.rubs)
 })
+test('Every foot goes on from where it was when he changes the gait',()=>{
+ // Out of the walk into the trot and on into the canter, on every course, and down and up again.
+ const jump=(v:number)=>{
+  let most=0,times=0
+  for(const [k,c] of trails.entries()){
+   const skill=skills.good,r=new Run(cores.get(v)!,c,0,packAssists(skill.help,v),0,1,undefined,{version:v,mount:neutral,ground:{grip:1,deep:0}}),man=new Rider(c,skill,3),go=[0,0,0,0]
+   while(!r.finished&&r.s[0]<1500){
+    const was=Float32Array.from(r.s),m=man.ride(r.s);if(was[0]%700>600)m[5]=was[0]%700<680?2:0;r.step(m)
+    for(let i=0;i<4;i++){const d=r.s[48+4*i]-was[48+4*i];if(r.s[6]>was[6]&&was[6]>0){times+=+!i;most=Math.max(most,Math.abs(d-go[i]))}go[i]=d}
+   }
+  }
+  return {most,times}
+ }
+ const was=jump(30),is=jump(32);console.log('metres that a foot leaves its way by, on 30 and on 32:',was,is)
+ assert(is.times>=12&&is.most<.05&&was.most>.06)
+})
