@@ -324,10 +324,10 @@ export const designs:Record<number,Design[]>={5:[
   [up(4,0)],
   [up(3,4),ox(3,1.04,6,{strides:7})],
   [ox(1,1.08,1)]]},
- {id:'gp102m',question:'Three oxers stand by themselves, at 4, 7 and the end. In front of each of them you have time to make a mistake.',name:'Foothills Classic',lines:[
+ {id:'gp102m',question:'Gallop to the water at 4, then collect him: a double comes next. Two oxers stand by themselves, at 7 and at the end.',name:'Foothills Classic',lines:[
   [up(12,2)],
   [ox(8,.95,1),up(5,4,{strides:6})],
-  [ox(4,1.04,5)],
+  [water()],
   [up(9,3,{part:1}),ox(11,.95,3,{strides:2,part:2})],
   [up(3,0)],
   [ox(1,1.08,6)],
@@ -378,13 +378,13 @@ export const designs:Record<number,Design[]>={5:[
   [up(9,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
   [up(4,6),ox(4,1.04,4,{strides:4})],
   [up(1,3)]]},
- {id:'gp103m',question:'Every oxer has an upright behind it. Land, sit up, and count: five, one, six.',name:'Liffey Challenge',lines:[
+ {id:'gp103m',question:'Behind every oxer stands an upright, and behind the water at 8 as well. Land, sit up, and count: five, one, six.',name:'Liffey Challenge',lines:[
   [up(12,2)],
   [ox(8,.95,1),up(4,4,{strides:5})],
   [up(4,3)],[ox(4,1.04,0,{bend:6})],
   [ox(9,.95,6,{part:1}),up(10,6,{strides:1,part:2,more:.35})],
   [up(1,5)],
-  [ox(3,1.04,3),up(2,1,{strides:6})],
+  [water(),up(4,1,{strides:6})],
   [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
   [up(0,0)]]},
  {id:'challenge103',question:'Walls, planks and two trebles. The first treble opens on an upright, the second on an oxer, and they are not ridden alike.',name:'Liffey Chase',lines:[

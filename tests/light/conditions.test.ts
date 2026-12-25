@@ -1,7 +1,7 @@
 // The weather record: the same on every machine, dry where there is none, and
 // at every moment a function of the record and the time alone.
 import assert from 'node:assert/strict'
-import {stops,visit,coursesAt} from '../../content/circuit'
+import {stops,visit,coursesAt,groundsAt} from '../../content/circuit'
 import {lands,trails} from '../../content/country'
 import {placeAt} from '../../content/season-plan'
 import {climates,climateOf,placeOf} from '../../content/climate'
@@ -9,7 +9,8 @@ import {intro} from '../../content/courses'
 import {hash} from '../../web/sim'
 import {checkedConditions,conditionsOf,drying,dry,everWet,footingOf,forecast,kept,soaking,weather,weatherAt,wetAt,type Conditions} from '../../web/light/conditions'
 
-const at=(site:number,evening=false)=>visit(coursesAt(site)[0],site,0,stops[site].sand,false,evening)
+// The rain comes and goes with the length of a class, so the table below belongs to the courses it was written with.
+const at=(site:number,evening=false)=>visit((groundsAt(site)[1]??coursesAt(site))[0],site,0,stops[site].sand,false,evening)
 const places=[...stops.map((_,i)=>placeAt(i).id),...lands.map(l=>l.id)]
 assert.deepEqual([...places].sort(),Object.keys(climates).sort(),'one row for every place and no other')
 assert.equal(places.length,40)

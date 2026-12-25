@@ -3,7 +3,7 @@
 // it: a beginner of the tests never gets round. So the first class is a small
 // one, and the line stays in the ring until three courses have been ridden clear
 // at a show. Nothing here knows the page.
-import {coursesAt,stops,visit} from '../../content/circuit'
+import {coursesAt,groundsAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {nightAt} from '../../content/drawn'
 import type {Course} from '../../content/courses'
@@ -11,9 +11,10 @@ import {cut,shortened} from '../../content/jumpoff'
 import {field} from '../show.ts'
 import type {Disk} from '../vault'
 import type {Aids} from './aids'
-// London: sand, eleven efforts, no water.
+// London: sand, eleven efforts, no water. The class for all has a course of its own now, with three doubles.
+// The first one stays on the course it was picked for, which every save still knows.
 const site=9,tall=110
-export const firstClass=():Course=>visit(raised(coursesAt(site)[2],tall),site,0,stops[site].sand)
+export const firstClass=():Course=>visit(raised(groundsAt(site)[1][2],tall),site,0,stops[site].sand)
 // The first night: straight after the first jump, before any other lesson, a small Grand
 // Prix at 1.20 m, in the hall with the most to look at. It has a course of its own: eight
 // fences, a kind first one, and the widest last, so that nothing is over early. Twenty start, and
