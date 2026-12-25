@@ -185,11 +185,11 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
    const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
    const hidden:T.Object3D[]=[]
    // This picture is for one map. The others would be drawn along with it, and once more a moment later.
-   const waiting:T.LightShadow[]=[]
+   const waiting:[T.LightShadow,boolean,boolean][]=[]
    for(const o of moving)o.visible=false
    sc.traverse(o=>{
     if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
-    const other=o!==light&&(o as T.DirectionalLight).isLight&&o.castShadow?(o as T.DirectionalLight).shadow:undefined;if(other?.autoUpdate){other.autoUpdate=false;waiting.push(other)}
+    const other=o!==light&&(o as T.DirectionalLight).isLight&&o.castShadow?(o as T.DirectionalLight).shadow:undefined;if(other&&(other.autoUpdate||other.needsUpdate)){waiting.push([other,other.autoUpdate,other.needsUpdate]);other.autoUpdate=other.needsUpdate=false}
     if(o instanceof T.Mesh){const v=casts(o);if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
    })
    sc.updateMatrixWorld()
@@ -202,7 +202,7 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
     r.renderBufferDirect=draw
     r.setRenderTarget(back)
     for(const [o,v] of changed)o.castShadow=v
-    for(const q of waiting)q.autoUpdate=true
+    for(const [q,auto,needs] of waiting){q.autoUpdate=auto;q.needsUpdate=needs}
     for(const o of hidden)o.visible=true
     moving.forEach((o,i)=>o.visible=seen[i])
    }

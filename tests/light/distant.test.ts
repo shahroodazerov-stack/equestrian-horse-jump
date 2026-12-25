@@ -25,18 +25,19 @@ const r={target:null as T.WebGLRenderTarget|null,getRenderTarget(){return this.t
    const walk=(o:T.Object3D)=>{if(!o.visible)return;if(o.layers.test(cam.layers)&&o instanceof T.Mesh&&o.castShadow&&seen(o,cam,f))said.shadow.push(o.name);o.children.forEach(walk)};walk(scene)
    l.shadow.needsUpdate=false
   }}},
+ renderBufferDirect(_:T.Camera,o:T.Object3D){said.drawn.push(o.name)},
  render(scene:T.Scene,cam:T.Camera){
   said.renders++;scene.updateMatrixWorld();const lights:T.Light[]=[],f=frustumOf(cam)
-  const walk=(o:T.Object3D)=>{if(!o.visible)return;if(o.layers.test(cam.layers)){if(o instanceof T.LOD)o.update(cam);else if(o instanceof T.Light)lights.push(o);else if(o instanceof T.Mesh&&seen(o,cam,f))said.drawn.push(o.name)}o.children.forEach(walk)};walk(scene)
+  const walk=(o:T.Object3D)=>{if(!o.visible)return;if(o.layers.test(cam.layers)){if(o instanceof T.LOD)o.update(cam);else if(o instanceof T.Light)lights.push(o);else if(o instanceof T.Mesh&&seen(o,cam,f))this.renderBufferDirect(cam,o)}o.children.forEach(walk)};walk(scene)
   said.lamps=lights.map(l=>l.name);this.shadowMap.render(lights.filter(l=>l.castShadow) as T.DirectionalLight[],scene,cam)
  }}
-const before=()=>JSON.stringify([...sc.children].map(o=>[o.name,o.layers.mask,o.visible,o.castShadow,(o as T.DirectionalLight).shadow?.autoUpdate])),was=before(),fill=r.shadowMap.render
+const before=()=>JSON.stringify([...sc.children].map(o=>[o.name,o.layers.mask,o.visible,o.castShadow,(o as T.DirectionalLight).shadow?.autoUpdate])),was=before(),fill=r.shadowMap.render,draw=r.renderBufferDirect
 far.render(r as unknown as T.WebGLRenderer,[horse])
 assert.equal(said.renders,1);assert.deepEqual(said.drawn,[],'nothing is drawn into the picture of the sky')
 assert.deepEqual(said.lamps,['near','sky','Distant shadow'],'all lamps that light the scene, and none that is switched off')
 assert.deepEqual(said.maps,['Distant shadow'],'the closer map waits for the pair')
 assert.deepEqual(said.shadow.sort(),['crowd','far fence','stand'],'everything that stands still, the fences as from far away')
-assert.equal(before(),was,'the scene is as it was');assert.equal(r.shadowMap.render,fill);assert.equal(r.target,null)
+assert.equal(before(),was,'the scene is as it was');assert.equal(r.shadowMap.render,fill);assert.equal(r.renderBufferDirect,draw,'the next picture is drawn as always');assert.equal(r.target,null)
 far.render(r as unknown as T.WebGLRenderer,[horse]);assert.equal(said.renders,1,'and only once')
 near.shadow.needsUpdate=true;far.stale();far.render(r as unknown as T.WebGLRenderer,[horse]);assert(said.renders===2&&near.shadow.needsUpdate,'a map that waits to be drawn still waits')
 console.log('distant shadow: ok')
