@@ -107,7 +107,7 @@ export const shadeOf=(phase:number)=>.86+.17*part(phase*3.77)
 // How strongly the ring lights the people around it, as a share of the sky.
 export function ringLight(sand:boolean,sunny:boolean,night:boolean){
  const k=sunny?1:night?.55:.4
- return sand?new T.Vector3(.98*k,.74*k,.44*k):new T.Vector3(.66*k,.60*k,.30*k)
+ return sand?new T.Vector3(.98*k,.74*k,.44*k):new T.Vector3(.60*k,.60*k,.46*k)
 }
 // The sun sees the same pictures, so everybody throws a shadow on whoever sits
 // behind. The picture stands a little further from the sun than its owner.
