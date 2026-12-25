@@ -11,6 +11,7 @@ import {runOf} from './run-of'
 import {turfHoles} from './turf-holes'
 import {plunging} from './plunge'
 import './brushed' // leaves, dust and splinters of a fence that he touched
+import './box-people' // the starter, his official and the groom at the start box
 
 onVenue('living water',({scene,course,low})=>{
  rested()

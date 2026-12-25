@@ -9,4 +9,4 @@ const root=fileURLToPath(new URL('..',import.meta.url)),outDir=process.env.TARGE
 if(!outDir)throw Error('Set TARGET to a folder outside dist')
 // Only these two: web/show has a scene.ts as well, and that one stays.
 const stands=/\/web\/(scene|stable-set)(\.ts)?$/
-export default {root,base:'./',build:{outDir,emptyOutDir:true,chunkSizeWarningLimit:9999},plugins:[{name:'still',enforce:'pre',resolveId:(id,from)=>id.startsWith('.')&&from&&stands.test(resolve(dirname(from),id))?root+'tests/still-view.ts':undefined}]}
+export default {root,base:'./',worker:{format:'es'},build:{outDir,emptyOutDir:true,chunkSizeWarningLimit:9999},plugins:[{name:'still',enforce:'pre',resolveId:(id,from)=>id.startsWith('.')&&from&&stands.test(resolve(dirname(from),id))?root+'tests/still-view.ts':undefined}]}

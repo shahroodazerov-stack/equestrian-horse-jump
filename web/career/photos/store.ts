@@ -33,14 +33,14 @@ const write=(f:(s:IDBObjectStore)=>void)=>{try{if(db)f(db.transaction(shelf,'rea
 // drawer is full the oldest goes, and one with a rosette goes last. Those for the album have
 // a larger one: a year has about twenty shows, often with two horses, and some of the years
 // before stay for the pages of a horse on the day it leaves. A show with two of them gives one up
-// before the oldest goes.
+// before the oldest goes. The very first one stays: every way that is shown begins with it.
 const proofs=12
 export const aside=60
 // Each career has a drawer of its own. In one for all, a new career had the oldest weeks and
 // lost its pictures to one in its third year, the bought ones as well.
 export const goes=(all:readonly Print[]):Print[]=>[...new Set(all.map(p=>p.of))].flatMap(of=>over(all.filter(p=>p.of===of)))
 const over=(all:readonly Print[]):Print[]=>{
- const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),all_=all.filter(p=>p.held&&!p.kept).sort(old),twice=(p:Print,i:number)=>+all_.slice(i+1).some(q=>q.at===p.at),held=all_.map((p,i)=>({p,n:twice(p,i)})).sort((a,b)=>b.n-a.n||old(a.p,b.p)).map(q=>q.p),loose=all.filter(p=>!p.kept&&!p.held).sort(old)
+ const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),all_=all.filter(p=>p.held&&!p.kept).sort(old),twice=(p:Print,i:number)=>+all_.slice(i+1).some(q=>q.at===p.at),held=all_.map((p,i)=>({p,n:i?twice(p,i):-1})).sort((a,b)=>b.n-a.n||old(a.p,b.p)).map(q=>q.p),loose=all.filter(p=>!p.kept&&!p.held).sort(old)
  return [...loose.slice(0,Math.max(0,loose.length-proofs)),...bought.slice(0,Math.max(0,bought.length-most)),...held.slice(0,Math.max(0,held.length-aside))]
 }
 export function drop(ids:readonly string[]){
