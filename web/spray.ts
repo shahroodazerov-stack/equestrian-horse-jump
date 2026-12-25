@@ -23,7 +23,7 @@ export function sandSpray(site:number,low:boolean,home=false){
    const age=(tick-(kick?(m.off??Infinity):m.tick))/120
    if(age<0||age>.57)return
    const fore=m.limb%2===1,pace=clip((m.speed-1.05)/6.6)
-   const energy=kick?pace*(fore?.52:1):m.landing?1:.079+.69*pace
+   const energy=kick?pace*(fore?.52:1)*(1+.6*(m.push??0)):m.landing?1+.6*(m.hard??0):.079+.69*pace
    if(energy<.035)return
    const direction=kick?(m.releaseDir??m.dir):m.dir
    const a=Math.sin(direction),b=Math.cos(direction)

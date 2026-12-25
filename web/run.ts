@@ -118,6 +118,8 @@ export class Run{
  landingAt(s=this.s){
   return s[19]<0?this.sinceTouchdown(s):Infinity
  }
+ // From how long he is in the air follows how fast he goes up and comes down.
+ private weighs(){return Math.max(0,Math.min(1,(4.905*this.s[43]-1.9)/1.9))}
  // An unprepared second takeoff may interrupt the previous recovery.
  // Keep that clock for the rider only. A replay can already contain
  // the next contact event, even when displaying the last airborne tick.
@@ -200,6 +202,8 @@ export class Run{
      const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
      if(!judge){
       m.landing=!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
+      // The hind feet come down a third of a second later, with less.
+      const after=this.landingAt();if(m.landing||after<.5)m.hard=(m.landing?1:.6)*this.weighs()
       this.planted[e.limb]=m
      }
      this.contacts.push(m);e.impression=m
@@ -246,7 +250,7 @@ export class Run{
    if(!judge)for(let i=0;i<4;i++){
     const m=this.planted[i]
     if(m&&!(s[15]&(1<<i))){
-     m.off=s[0];m.releaseDir=s[3];this.planted[i]=undefined
+     m.off=s[0];m.releaseDir=s[3];if(!(i%2)&&s[19]>=0&&s[19]<.3)m.push=this.weighs();this.planted[i]=undefined
     }
    }
    this.collected=s[0]
