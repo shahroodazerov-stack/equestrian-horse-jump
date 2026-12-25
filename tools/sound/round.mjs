@@ -50,7 +50,9 @@ try{
 async function render({ride,site,course,o}){
  const [{ArenaAudio},{Run},{Reader},{empty},{defaults},{coursesAt,visit,stops},{coreFile},{dry},{placeOf}]=await Promise.all(['web/audio','web/run','web/show/moments','web/sim','web/controls','content/circuit','web/riding-core','web/light/conditions','web/sound/place'].map(f=>import(`/${f}.ts`)))
  const {intro,schooling,ring,xc}=await import('/content/courses.ts')
- const c=site<0?ride.c.g?ride.c:[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
+ let c=site<0?ride.c.g?ride.c:[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
+ // A stored ride does not say where it was ridden. With "site" it goes back to that ring.
+ if(site<0&&!c.circuit&&o.site!==undefined)c={...c,circuit:{site:o.site,mount:0,sand:stops[o.site].sand}}
  const wasm=new WebAssembly.Module(await (await fetch('/'+coreFile(ride.version))).arrayBuffer())
  ride.c=c
  if(o.rain)c.conditions={...dry,rain:o.rain,cloud:1,wet:.5}

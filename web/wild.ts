@@ -159,8 +159,10 @@ const rests=new WeakMap<Relief,{x:number,v:number,r:number}[]>()
 const kindOf=(name:string):Species=>name.startsWith('pine')?'pine':name.startsWith('cypress')?'cypress':name.startsWith('palm')?'palm':/^(banana|treefern)/.test(name)?'scrub':'olive'
 export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number,name?:string,near?:boolean}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
- const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
- const firm=(x:number,v:number,w:number)=>keep.every(k=>k.field||Math.hypot(k.x-x,k.v-v)>k.r+w)
+ // Asked for every square of the wood, so without a root.
+ const off=(k:Spot,x:number,v:number,w:number)=>{const a=k.x-x,b=k.v-v,d=k.r+w;return d<0||a*a+b*b>d*d}
+ const free=(x:number,v:number,w:number)=>keep.every(k=>off(k,x,v,w))
+ const firm=(x:number,v:number,w:number)=>keep.every(k=>k.field||off(k,x,v,w))
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
  const clear_=(x:number,v:number,far:number)=>{for(let j=plan.length-1;j>=0;j--)if((plan[j].x-x)**2+(plan[j].z+v)**2<(plan[j].kind==='scrub'?far*.4:far)**2)plan.splice(j,1)}
  // Nobody plants a trunk into the last sixty metres before a fence.
@@ -480,20 +482,34 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
    }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Adrift';o.frustumCulled=false;o.renderOrder=8;root.add(o)
 }
-export function wildLand(sc:T.Scene,c:Course,low:boolean){
+// In parts, see view/parts.ts: all at once it holds the page for seconds.
+export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
- const homes=settle(root,r,sun,low),own=planOf(c.land),before=homes.keep.length;own?.claim?.(r,homes.keep,homes.trees,low);const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low),fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],yard=plantVines(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...grown.plants.filter(p=>p.kind!=='scrub').map(p=>({x:p.x,v:-p.z,r:1.5}))],homes.keep,fields),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[],near=wayside(root,r,low),plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants);deadwood.get(r)?.push(...grown.dead)
- const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);buildRooms(root,r,clock,low)
+ const homes=settle(root,r,sun,low),own=planOf(c.land),before=homes.keep.length;own?.claim?.(r,homes.keep,homes.trees,low);yield;const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low)
+ yield
+ const fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],yard=plantVines(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...grown.plants.filter(p=>p.kind!=='scrub').map(p=>({x:p.x,v:-p.z,r:1.5}))],homes.keep,fields),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[]
+ yield
+ const near=wayside(root,r,low);yield;const plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants);deadwood.get(r)?.push(...grown.dead)
+ yield
+ const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);yield;buildRooms(root,r,clock,low);yield
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- dressFences(root,r,low);dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
- const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
- lavender(root,r,fields,clock,low,sun);vines(root,r,yard,clock,low);if(c.land==='lavender')flutter(root,r,fields,sun,key,rig.sky,clock,focus,low);wisteria(root,r,clock,focus,sun,key,rig.sky,low);aheadOnly(root);skylights(root,sun,clock,({jungle:1.6,autumn:1.4,bluegrass:1.4,alps:1.05,shore:.9} as Record<string,number>)[c.land!]??1.1,c.land==='shore'?.40:.60)
+ yield;dressFences(root,r,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ yield
+ const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand})
+ yield
+ const relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1)
+ yield
+ const plants=ground(sc,r,wood,fields,low)
+ yield
+ lavender(root,r,fields,clock,low,sun);yield;vines(root,r,yard,clock,low);if(c.land==='lavender')flutter(root,r,fields,sun,key,rig.sky,clock,focus,low);wisteria(root,r,clock,focus,sun,key,rig.sky,low);aheadOnly(root);skylights(root,sun,clock,({jungle:1.6,autumn:1.4,bluegrass:1.4,alps:1.05,shore:.9} as Record<string,number>)[c.land!]??1.1,c.land==='shore'?.40:.60)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,[...fields,...yard?.bare??[]]):undefined):undefined;void map
  let tick=0
- const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;root.userData.band=herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
+ const life=wildLife(root,r,meadows,key,rig.sky,clock,low)
+ yield
+ const flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);yield;const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;root.userData.band=herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
- tiles.join()
+ yield;tiles.join()
  const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.

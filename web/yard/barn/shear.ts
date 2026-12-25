@@ -54,15 +54,15 @@ function dressed(material:Loose['material']):Taught{
  const own:Taught={cutMap:{value:clean()},lockMap:{value:locked()},winter:{value:new T.Vector4(0,0,0,0)},twitch:{value:new T.Vector4(0,0,0,0)},clock:{value:0}}
  material.onBeforeCompile=(s,q)=>{
   before(s,q);Object.assign(s.uniforms,{cutMap:own.cutMap,lockMap:own.lockMap,winter_:own.winter,twitch_:own.twitch,clock_:own.clock})
-  const pars=`uniform sampler2D cutMap,lockMap;uniform vec4 winter_,twitch_;uniform float clock_;float long_=1.,step_,comb_,lock_,wall_;
-   vec2 cutAt(vec2 p,float side){vec4 c=texture2D(cutMap,vec2((p.x+1.08)/2.70,p.y/2.26));return side<.5?c.rg:c.ba;}
-   vec2 two_(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+  const pars=`uniform sampler2D cutMap,lockMap;uniform vec4 winter_,twitch_;uniform float clock_;float fleeceLong=1.,fleeceStep,fleeceComb,fleeceLock,fleeceWall;
+   vec2 fleeceCut(vec2 p,float side){vec4 c=texture2D(cutMap,vec2((p.x+1.08)/2.70,p.y/2.26));return side<.5?c.rg:c.ba;}
+   vec2 fleeceTwo(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
    // The painted locks, laid out in patches of five centimetres. Each patch turns with the
    // hair under it and a little of its own accord, and where two meet the higher lock lies on top.
-   vec4 locks_(vec2 at,vec2 way,vec2 ux,vec2 uy){
+   vec4 fleeceLocks(vec2 at,vec2 way,vec2 ux,vec2 uy){
     vec2 g=at/.052,i=floor(g),f=g-i;vec4 sum=vec4(0.);float all=0.;
     for(int k=0;k<4;k++){
-     vec2 a=vec2(float(k&1),float(k>>1)),o=1.-abs(f-a),h=two_(i+a);float turn=(h.x-.5)*.62,c=cos(turn),s=sin(turn);vec2 d=vec2(way.x*c-way.y*s,way.x*s+way.y*c),e=vec2(-d.y,d.x),p=at-(i+a)*.052;
+     vec2 a=vec2(float(k&1),float(k>>1)),o=1.-abs(f-a),h=fleeceTwo(i+a);float turn=(h.x-.5)*.62,c=cos(turn),s=sin(turn);vec2 d=vec2(way.x*c-way.y*s,way.x*s+way.y*c),e=vec2(-d.y,d.x),p=at-(i+a)*.052;
      vec4 t=textureGrad(lockMap,vec2(dot(p,d),dot(p,e))/.24+h,vec2(dot(ux,d),dot(ux,e))/.24,vec2(dot(uy,d),dot(uy,e))/.24);
      o=smoothstep(0.,1.,o);float w=o.x*o.y*exp(7.*t.r);sum+=t*w;all+=w;
     }
@@ -76,61 +76,61 @@ function dressed(material:Loose['material']):Taught{
     if(n_.z>.42){at_=R.xy;way_=layAt.xy;ux_=gx_.xy;uy_=gy_.xy;}else if(n_.y>n_.x){at_=R.xz+.37;way_=layAt.xz;ux_=gx_.xz;uy_=gy_.xz;}else{at_=R.zy+.71;way_=layAt.zy;ux_=gx_.zy;uy_=gy_.zy;}
     way_=normalize(way_+1e-5);
     // R is how high a place in the lock lies, G the single hairs, B how far from the root, A which lock.
-    vec4 l_=locks_(at_,way_,ux_,uy_);float close_=1.-smoothstep(.0012,.0045,px);
-    lock_=l_.r;vec2 lay_=normalize(layAt.xy+1e-5),here_=cutAt(R.xy,side);
+    vec4 l_=fleeceLocks(at_,way_,ux_,uy_);float close_=1.-smoothstep(.0012,.0045,px);
+    fleeceLock=l_.r;vec2 lay_=normalize(layAt.xy+1e-5),here_=fleeceCut(R.xy,side);
     // A lock is gone when the place it grows from is bare, wherever it hangs. So the edge of a
     // band has the shape of the locks above it and is as soft as they are long.
-    float hang_=winter_.x*(.10+l_.b*(.55+.75*l_.a)),root_=1.-cutAt(R.xy-lay_*hang_,side).r,own_c=1.-here_.x;
-    long_=smoothstep(.5-.14-60.*px,.5+.14+60.*px,mix(own_c,root_,mix(1.,.6,smoothstep(.0015,.005,px))));
+    float hang_=winter_.x*(.10+l_.b*(.55+.75*l_.a)),root_=1.-fleeceCut(R.xy-lay_*hang_,side).r,own_c=1.-here_.x;
+    fleeceLong=smoothstep(.5-.14-60.*px,.5+.14+60.*px,mix(own_c,root_,mix(1.,.6,smoothstep(.0015,.005,px))));
     // Never on horn, muzzle and lids: there it was short all year.
     float grows_=(1.-hideHorn)*smoothstep(1.34,1.16,R.x+.10*(R.y-1.7))*smoothstep(.34,.62,R.y+.05*cloudA);
     // The coat beside a band stands as a wall and takes the light from the short hair at its foot.
-    vec2 off_=lay_*winter_.x*.45;wall_=0.;float over_=.5*(2.-cutAt(R.xy+vec2(-.002,.010)-off_,side).r-cutAt(R.xy+vec2(-.004,.021)-off_,side).r),round_=0.;
-    for(int k=0;k<8;k++){float g_=float(k)*2.3999+.7;round_+=.125*(1.-cutAt(R.xy+vec2(cos(g_),sin(g_))*.0048*sqrt(float(k)+.6),side).r);}
-    wall_=mix(round_,long_,.25);
+    vec2 off_=lay_*winter_.x*.45;fleeceWall=0.;float over_=.5*(2.-fleeceCut(R.xy+vec2(-.002,.010)-off_,side).r-fleeceCut(R.xy+vec2(-.004,.021)-off_,side).r),round_=0.;
+    for(int k=0;k<8;k++){float g_=float(k)*2.3999+.7;round_+=.125*(1.-fleeceCut(R.xy+vec2(cos(g_),sin(g_))*.0048*sqrt(float(k)+.6),side).r);}
+    fleeceWall=mix(round_,fleeceLong,.25);
     // At the edge the locks lose their hold and open.
-    float last_=long_*clamp(1.5*max(here_.x,cutAt(R.xy+lay_*.014,side).r),0.,1.);
-    comb_=l_.g-.5;
+    float last_=fleeceLong*clamp(1.5*max(here_.x,fleeceCut(R.xy+lay_*.014,side).r),0.,1.);
+    fleeceComb=l_.g-.5;
     vec3 was_=diffuseColor.rgb;float v_=dot(was_,vec3(.3,.6,.1)),light_c=smoothstep(.05,.42,v_);
     // Long: dull, dark where one looks between the locks, and bleached at the tips by the
     // autumn. White hair lets the light through, so on a grey horse there is little shade in it.
     vec3 dull_=mix(was_,vec3(v_)*vec3(1.16,1.,.86),.24),pale_=mix(dull_*1.34,vec3(v_)*vec3(1.70,1.42,1.10)+vec3(.0070,.0052,.0035),.40);
-    float deep_=smoothstep(.46,.16,lock_),tip_=smoothstep(.52,.95,l_.b)*smoothstep(.40,.70,lock_);
-    vec3 winter=dull_*(1.+mix(1.75,.46,light_c)*(lock_-.50)+mix(.75,.22,light_c)*(l_.a-.5)+mix(.62,.20,light_c)*comb_*close_);
-    winter*=mix(vec3(1.),mix(vec3(.55,.50,.47),vec3(.80,.77,.74),light_c),deep_);winter=mix(winter,pale_*(1.+.4*comb_*close_),tip_*mix(.58,.42,light_c));
+    float deep_=smoothstep(.46,.16,fleeceLock),tip_=smoothstep(.52,.95,l_.b)*smoothstep(.40,.70,fleeceLock);
+    vec3 winter=dull_*(1.+mix(1.75,.46,light_c)*(fleeceLock-.50)+mix(.75,.22,light_c)*(l_.a-.5)+mix(.62,.20,light_c)*fleeceComb*close_);
+    winter*=mix(vec3(1.),mix(vec3(.55,.50,.47),vec3(.80,.77,.74),light_c),deep_);winter=mix(winter,pale_*(1.+.4*fleeceComb*close_),tip_*mix(.58,.42,light_c));
     winter*=1.+last_*(.20*l_.b-.04);
     // Short: the colour of a mouse and even. Where the blade ended a thin line stands until it is gone over again.
-    float ridge_=smoothstep(.97,.82,here_.x)*(1.-long_)*(1.-.8*here_.y);
-    vec3 bare_=mouse(was_)*(1.+.12*comb_*close_*(1.-.6*here_.y)+.05*cloudB+.05*tone+.06*hideFine);
+    float ridge_=smoothstep(.97,.82,here_.x)*(1.-fleeceLong)*(1.-.8*here_.y);
+    vec3 bare_=mouse(was_)*(1.+.12*fleeceComb*close_*(1.-.6*here_.y)+.05*cloudB+.05*tone+.06*hideFine);
     bare_=mix(bare_,mix(bare_,dull_,.55)*.90,ridge_);
     bare_*=1.-.30*round_;bare_*=1.-.46*over_;
-    step_=long_*grows_;
-    hideShorn=(1.-long_)*grows_;
-    diffuseColor.rgb=mix(was_,mix(bare_,winter,long_),grows_);
+    fleeceStep=fleeceLong*grows_;
+    hideShorn=(1.-fleeceLong)*grows_;
+    diffuseColor.rgb=mix(was_,mix(bare_,winter,fleeceLong),grows_);
     // Chalk lies on the tips of the long hair and leaves with it. White on a dark horse and
     // blue on a light one.
     if(winter_.y>.001){float d_=toLine(winter_.z,R.xy);float raw_=length(vec2(dFdx(d_),dFdy(d_)))/max(1e-6,.72*px),g_=clamp(raw_,.4,2.);
      // A stick that is drawn over hair: it catches on the tips of the locks and jumps the
      // hollows between them, now and then the hand presses less, and dust falls beside it.
-     float off_c=abs(d_/g_+.0045*cloudB+.0035*(l_.a-.5)+.0012*comb_),holds_c=(1.-smoothstep(1.10,1.13,R.x))*(1.-smoothstep(1.7,2.5,raw_))*winter_.y*long_*(1.-.8*last_);
-     float line_=smoothstep(.0048,.0014,off_c),press_=clamp(.62+.42*sin(R.x*31.+4.*cloudB)*sin(R.y*23.+2.)+.35*cloudC,.12,1.),skips_=smoothstep(.40,.62,lock_+.34*cloudC+.30*comb_-.22*(1.-press_));
-     float dust_=holds_c*(line_*skips_*press_*(.70+.75*comb_*close_)+.16*smoothstep(.017,.003,off_c)*smoothstep(.42,.78,lock_+.35*comb_+.25*cloudC));
+     float off_c=abs(d_/g_+.0045*cloudB+.0035*(l_.a-.5)+.0012*fleeceComb),holds_c=(1.-smoothstep(1.10,1.13,R.x))*(1.-smoothstep(1.7,2.5,raw_))*winter_.y*fleeceLong*(1.-.8*last_);
+     float line_=smoothstep(.0048,.0014,off_c),press_=clamp(.62+.42*sin(R.x*31.+4.*cloudB)*sin(R.y*23.+2.)+.35*cloudC,.12,1.),skips_=smoothstep(.40,.62,fleeceLock+.34*cloudC+.30*fleeceComb-.22*(1.-press_));
+     float dust_=holds_c*(line_*skips_*press_*(.70+.75*fleeceComb*close_)+.16*smoothstep(.017,.003,off_c)*smoothstep(.42,.78,fleeceLock+.35*fleeceComb+.25*cloudC));
      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.47,.46,.43),vec3(.040,.075,.185),smoothstep(.16,.24,v_)),clamp(dust_,0.,.78));}
     hideDye=diffuseColor.rgb;
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-   if(winter_.w>.5)roughnessFactor=clamp(mix(roughnessFactor+.10,.92,step_),.2,1.);
+   if(winter_.w>.5)roughnessFactor=clamp(mix(roughnessFactor+.10,.92,fleeceStep),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
    {
     vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1),h_=0.;
     // The coat is as thick as it is long, less what lies down, and the locks stand up out of it.
-    if(winter_.w>.5)h_+=winter_.x*(.20*wall_+.22*step_*lock_*(1.-smoothstep(.0014,.0045,px)));
+    if(winter_.w>.5)h_+=winter_.x*(.20*fleeceWall+.22*fleeceStep*fleeceLock*(1.-smoothstep(.0014,.0045,px)));
     // Where it tickles he pulls the skin together in upright folds, two fingers apart and no two alike, and lets go again.
     // They stand where they are and tremble. A stone in water makes rings, and skin does not.
     if(twitch_.w>.001){vec3 t_=restAt-twitch_.xyz-vec3(.03,.02,0.);float e_=exp(-dot(t_*vec3(1.,.78,.7),t_*vec3(1.,.78,.7))/.0105),q_=(restAt.x+.34*restAt.y+.075*(cloud3(restAt*vec3(17.,11.,17.))-.5)+.009*sin(clock_*44.)*twitch_.w)/.037,f_=.5+.5*sin(6.2832*q_+4.*cloud3(restAt*vec3(9.,23.,9.)+3.));h_+=twitch_.w*e_*.0030*f_*f_*(3.-2.*f_)*smoothstep(.22,.66,cloud3(restAt*vec3(23.,13.,23.)+7.));}
     normal=normalize(abs(det_)*normal-sign(det_)*clamp(1.,0.,1.)*(dFdx(h_)*r1+dFdy(h_)*r2));
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   if(winter_.w>.5){material.specularColor*=mix(1.,.10+.22*lock_,step_);material.roughness=mix(material.roughness,max(material.roughness,.80),step_);}
+   if(winter_.w>.5){material.specularColor*=mix(1.,.10+.22*fleeceLock,fleeceStep);material.roughness=mix(material.roughness,max(material.roughness,.80),fleeceStep);}
 `)
  }
  material.customProgramCacheKey=()=>key()+'-winter';material.needsUpdate=true

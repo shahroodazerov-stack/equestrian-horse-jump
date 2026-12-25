@@ -80,7 +80,8 @@ function pair(){
 }
 export function front(){
  giveBack();app.duel=app.clock=undefined
- const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'rome'}],[{act:'settings',name:tr`Settings`}]]:lines(),{p,with_}=pair()
+ // The first thing that anybody sees is the hall in which the first evening ends.
+ const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'paris'}],[{act:'settings',name:tr`Settings`}]]:lines(),{p,with_}=pair()
  ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':`<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b><span>${with_}</span></p>`}</header><nav class="modes" aria-label="${tr`Main menu`}">${big.map(line).join('')}<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}</nav><footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span>${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
  announce(tr`${game}. Main menu.`)
  relabelPage()

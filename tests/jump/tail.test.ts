@@ -51,12 +51,12 @@ for(const [version,light] of [[25,false],[26,false],[26,true]] as const){
   }
   const mean=(l:number[])=>l.reduce((a,x)=>a+x,0)/l.length
   console.log(`riding ${version}${light?', light':''}: at the highest point the ends are ${(100*mean(out)).toFixed(0)} cm behind the dock and ${(100*mean(down)).toFixed(0)} cm below it, the highest ${(-100*Math.min(...down)).toFixed(0)} cm above. ${(100*far).toFixed(0)} cm in the fastest tick`)
-  assert(mean(out)>.6&&mean(down)<.75,'over the fence the tail hangs like a broom');assert(far<.10,`on the way over the fence the tail leaps by ${(100*far).toFixed(0)} cm in a tick`)}
+  assert(mean(out)>.6&&mean(down)<.75,'over the fence the tail hangs like a broom');assert(mean(down)>.35&&Math.min(...down)>.05,'over the fence the tail stands up like a plume, and from the riding camera it hides the rider');assert(far<.10,`on the way over the fence the tail leaps by ${(100*far).toFixed(0)} cm in a tick`)}
  // From the landing until the hold has let go no end of a lock leaps: 25 cm in one tick once, where a piece came past the plumb line.
  {const {tick}=lands[0];let last:Vector3[]=[];for(let t=tick-30;t<tick+145;t++){
   run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps},s);a.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt())
   a.tail.ends.forEach((x,i)=>{if(last[i])leap=Math.max(leap,last[i].distanceTo(x))});last=a.tail.ends.map(x=>x.clone())
  }}assert(leap<.10,`the tail leaps by ${(100*leap).toFixed(0)} cm in a tick`)
  console.log(`riding ${version}${light?', light':''}: the ends at most ${(100*high).toFixed(0)} cm over the croup, ${(100*wide).toFixed(0)} cm to the side, and ${(100*late).toFixed(0)} cm from .35 s on. ${(100*leap).toFixed(0)} cm in the fastest tick`)
- assert(high<(light?.32:.24),'the tail stands up after a landing');assert(wide<(light?.40:.25),'it flies to the side');assert(late<-.10,'it does not come down with him')
+ assert(high<.02,'the tail stands up after a landing');assert(wide<(light?.40:.25),'it flies to the side');assert(late<-.10,'it does not come down with him')
 }

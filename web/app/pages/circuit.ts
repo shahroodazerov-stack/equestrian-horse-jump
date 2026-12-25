@@ -11,6 +11,7 @@ import {take} from '../../focus'
 import {ribbon} from '../../interface/ribbon'
 import {lookOf} from '../../wardrobe'
 import {on} from '../actions'
+import {lookedAt} from '../coming'
 import {action,page,unlock} from '../flow'
 import {classes,ordinal,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
@@ -20,6 +21,7 @@ import {placeAt,places} from '../../../content/season-plan'
 import {onScreen} from '../screens'
 import {app} from '../state'
 import {pick} from './brief'
+import {barn} from './home'
 import '../../interface/stage.css'
 import '../../interface/place.css'
 // Day, evening or floodlights, as far as the place has them. Each place opens in the light that
@@ -87,7 +89,12 @@ export function circuit(){
 }
 const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
 // The pictures of the next two places are there before anybody goes on.
-function ahead(){if(app.wild<0)for(const by of [1,-1])new Image().src=`./venues/${next(by)}.webp`}
+// And the place itself is built behind its photograph, for the horse that will be ridden there.
+const rides=()=>app.wild<0?{c:enter(),horse:app.mount%3}:{c:withWeather(trails[app.wild]),horse:app.horse}
+function ahead(){
+ lookedAt(rides,()=>barn().rest())
+ if(app.wild<0)for(const by of [1,-1])new Image().src=`./venues/${next(by)}.webp`
+}
 // Another place: the picture cuts, the name comes in from the side one went to.
 function show(by=0){
  const root=ui.querySelector<HTMLElement>('.panel'),ground=root?.querySelector<HTMLImageElement>('.ground');if(!root||!ground)return circuit()
@@ -113,7 +120,7 @@ ui.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLEl
 ui.addEventListener('laid',e=>{
  const at=(e as CustomEvent<HTMLElement>).detail,m=/^(land|class)(\d+)$/.exec(at.dataset?.act??'')
  if(app.screen!=='circuit'||!m||!app.byHand||at.getAttribute('aria-pressed')==='true')return
- if(m[1]==='class'){app.track=+m[2];for(const q of ui.querySelectorAll('.events button'))q.setAttribute('aria-pressed',String(q===at));return}
+ if(m[1]==='class'){app.track=+m[2];for(const q of ui.querySelectorAll('.events button'))q.setAttribute('aria-pressed',String(q===at));ahead();return}
  choose(m[1],+m[2]);show()
 })
 // What the buttons do.
