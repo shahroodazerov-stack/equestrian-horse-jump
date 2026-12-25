@@ -133,7 +133,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  }
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood,ran:fast,version})
-  country(m,s,free,{c,landed:ago(H.Landing)})
+  country(m,s,free,{c,landed:ago(H.Landing),version})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
   const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);goesOn(m,s,land,version);digs(m,s,free,turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup)
   const riderless=s[St.Down]>0
