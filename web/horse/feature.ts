@@ -67,6 +67,7 @@ onHorse((way,course)=>{
   if(!run){way.told=undefined;way.form=good;way.mood=s[4]<.05?stands(clock,way):calm;return}
   // Whoever only rides in or goes round has nobody's name on his ride: he stays who he was.
   if(known!==run.rec){known=run.rec;if(own||known.c.entry)mannerOf(way,known.c,known.mount,known.horse)}
+  way.learns=own&&game&&!game.app.cfg.hasBeat&&!own.replaying?1:0
   follow(way,run.rec,s,clock,run.leanAt(s),run.lookAt(s).rider.head)
  }
 })

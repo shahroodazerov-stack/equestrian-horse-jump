@@ -236,7 +236,7 @@ export function heard(steps:Steps|undefined,s:Float32Array,version:number):Heard
 }
 // seed is the number of the horse: every one has an ear of his own for the rider. lashes is how
 // much of his answer to a kick is tail (temper.ts has the rest of it).
-export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefined,free:number,seed:number,lashes=1){
+export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefined,free:number,seed:number,lashes=1,learns=0){
  if(version<22)return
  const h=heard(steps,s,version),far=1-.6*smooth(clip(s[36])/.6),own=seed%2?1:0,w=free
  // Of two aids in a row the stronger answer counts, so that a new one does not cut off the old one.
@@ -249,15 +249,23 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
   m.ears[own]-=.95*ear;m.ears[1-own]-=.20*ear
   // On the beat it was easy for him: he blows softly and looks ahead. Off the beat it was a
   // kick, and the tail says so.
-  let puff=0,open=0,ahead=0,lash=0,shut=0,flat=0,back=0,push=0
+  let puff=0,open=0,ahead=0,lash=0,shut=0,flat=0,back=0,push=0,lifts=0,hollow=0
   for(const {t,beat} of h.leg)if(beat!==undefined){
    const good=w*smooth((beat-.55)/.35),bad=w*smooth((.42-beat)/.34),at=(after:number,a:number,b:number,c:number)=>bell(t-after,a,b,c),blow=at(.13,.06,.09,.28),looks=at(.30,.14,.30,.40)
-   push=Math.max(push,good*at(.02,.09,.10,.30));puff=Math.max(puff,good*blow);open=Math.max(open,good*(blow+.5*looks));ahead=Math.max(ahead,good*looks)
+   push=Math.max(push,good*at(.02,.09,.10,.30));lifts=Math.max(lifts,good*at(.01,.12,.10,.36));hollow=Math.max(hollow,bad*at(.02,.11,.05,.24));puff=Math.max(puff,good*blow);open=Math.max(open,good*(blow+.5*looks));ahead=Math.max(ahead,good*looks)
    lash+=bad*(at(.05,.13,.02,.22)-.55*at(.27,.16,.02,.30));shut=Math.max(shut,bad*at(0,.06,.10,.25));flat=Math.max(flat,bad*at(.02,version<26?.05:.09,.22,.35));back=Math.max(back,bad*at(.03,version<26?.05:.09,.20,.35))
   }
   // From behind his ears are hidden by the rider. There it is the croup that sits under the
   // leg and pushes, and the root of the tail that comes up with it.
   m.tuck+=.055*push;m.sink+=.012*push;m.up+=.010*push;m.flag+=.34*push;m.step+=.10*push;m.bounce+=.05*push
+  // None of that could be seen from there: the croup moved by three millimetres (what a first lesson showed nobody). The hind leg that comes forward is
+  // set down farther under him and the croup goes up over it, all within one stride, and before a fence it belongs to the jump. At the walk
+  // it is smaller, and whoever has not found the beat yet sees it twice as large. A leg off the beat only makes his back hollow and his head come up: nothing pushes.
+  if(version>=26){
+   const loud=(1+learns)*(1-.8*smooth(clip(s[36])/.6)),{share}=changeOf(s,version),up=lifts*loud*(1-.4*share[1]-.2*share[2]),dull=hollow*loud
+   m.up+=.018*up;m.pitch-=.026*up;m.under+=.045*up;m.step+=.10*up
+   m.tuck-=.060*dull;m.arch-=.010*dull;m.neck+=.045*dull;m.head+=.030*dull;m.under-=.020*dull;m.step-=.08*dull
+  }
   m.puff+=.42*puff;m.nostril+=.45*open;m.neck-=.022*puff;m.ears[0]+=.55*ahead;m.ears[1]+=.55*ahead
   m.swish+=(own?1:-1)*(.30+.55*lashes)*clip(lash,-1,1);m.clamp+=.25*shut;m.ears[own]-=.35*flat;m.ears[1-own]-=.45*back
  }
