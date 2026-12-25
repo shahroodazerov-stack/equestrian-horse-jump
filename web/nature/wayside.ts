@@ -43,7 +43,7 @@ export function wayside(root:T.Object3D,r:Relief,low:boolean):{pines:Pine[],perc
   // The scanned trunk is bent and stands on a stump of a bough with both ends in the air. Rolled by 120 degrees it lies
   // on the ground for two thirds of its length and lifts the end where the roots were. The lowest ground under it decides.
   const lies=kind==='fallen',c=Math.cos(a+turn),n=Math.sin(a+turn),y=lies?Math.min(...[-1.2,0,1.2].map(e=>r.height(x+e*size*c,v+e*size*n)))+(.71-deep)*size:r.height(x,v)-deep*size*(kind==='boulder'?1:.9)
-  if(kind==='boulder'){const top=erratic(r,low,x,v,Math.min(size*1.42,(r.near(x,v)-4.45)/.52),q);if(perched[r.c.land!]?.includes(i))perches.push({x,v,y:top-.02});return}
+  if(kind==='boulder'){const top=erratic(r,low,x,v,Math.min(size*1.42,(r.near(x,v)-4.6)/.62),q);if(perched[r.c.land!]?.includes(i))perches.push({x,v,y:top-.02});return}
   placeProp(root,kind,x,y,-v,a+turn,{size,tip:lies?-2.094:0,dye:lies?[1.12,1.18,1.22]:[1,1,1]})
   if(perched[r.c.land!]?.includes(i))perches.push({x:x+(.05*c+.47*n)*size,v:v+(.05*n-.47*c)*size,y:y+.985*size})
  })

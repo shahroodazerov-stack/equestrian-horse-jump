@@ -50,7 +50,7 @@ export function arrowBoard(k:Kit,land:string,side:number,seed:number,low:boolean
  for(let i=0;i<o.planks;i++){
   const y=mid-H/2+o.high/2+i*(o.high+o.gap),e0=(q(20+i)-.5)*.07,e1=(q(30+i)-.5)*.07,turn=(q(40+i)-.5)*.011,z=.008+.010*q(50+i),x0=-W/2+e0,x1=W/2+e1,w=.034,v=.86+.24*q(60+i)
   const lay=(x:number,b:number,c:number):P=>at(x-turn*b,y+b+turn*x,c),wood:C=[o.wood[0]*v,o.wood[1]*v,o.wood[2]*v]
-  k.beam(lay(x0,0,z),lay(x1,0,z),o.high-.004,L.boards,wood,w)
+  k.beam(lay(x0,0,z),lay(x1,0,z),w,L.boards,wood,o.high-.004)
   const front=z+w/2+.006;let face=front
   if(o.paint){const g=.92+.14*q(70+i),t:C=[o.paint[0]*g,o.paint[1]*g,o.paint[2]*g],n=low?1:6,edge=(e:number)=>(b:number)=>e<0?x0+.018+.030*chance(i*7+Math.round((b+1)*40),1):x1-.018-.030*chance(i*7+Math.round((b+1)*40),2);film(edge(-1),edge(1),-o.high/2+.006,o.high/2-.006,front,t,n,lay);face+=.005}
   // What of the arrow falls on this plank, cut where shaft and head meet.

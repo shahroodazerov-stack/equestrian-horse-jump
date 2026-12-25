@@ -43,7 +43,7 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
  for(const side of sidesOf(o)){
   if(!(o.bank![side<0?0:1]>.2))continue
   // The land under it, once for every half metre: it is asked for thousands of times.
-  const dm=.5,n=Math.ceil((m1-m0)/dm)+1,own=Array.from({length:n+1},(_,i)=>{const m=m0+i*dm;way.point(m,side*crown,p);const top=r.height(p[0],p[1]),room=smooth(5.2,8.0,clear(p[0],p[1]));way.point(m,side*5.0,p);const foot=r.height(p[0],p[1]),H=(top-foot)*room,none=1-smooth(least,least+.3,H);return {foot,H,none,ground:prof.map(([off])=>{way.point(m,side*off,p);return r.height(p[0],p[1])})}})
+  const dm=.5,n=Math.ceil((m1-m0)/dm)+1,own=Array.from({length:n+1},(_,i)=>{const m=m0+i*dm;way.point(m,side*crown,p);const top=r.height(p[0],p[1]),room=smooth(5.2,8.0,clear(p[0],p[1]));way.point(m,side*5.0,p);const foot=r.height(p[0],p[1]),H=(top-foot)*room*smooth(4.4,4.92,clear(p[0],p[1])),none=1-smooth(least,least+.3,H);return {foot,H,none,ground:prof.map(([off])=>{way.point(m,side*off,p);return r.height(p[0],p[1])})}})
   const col=(m:number)=>{const f=max(0,min(n-1.001,(m-m0)/dm)),i=floor(f),u=f-i,a=own[i],b=own[i+1],l=(x:number,y:number)=>x+(y-x)*u;return {foot:l(a.foot,b.foot),H:l(a.H,b.H),none:l(a.none,b.none),ground:(e:number)=>{let j=0;while(j<11&&prof[j+1][0]<e)j++;const w=max(0,min(1,(e-prof[j][0])/((prof[j+1][0]-prof[j][0])||1)));return l(a.ground[j]+(a.ground[j+1]-a.ground[j])*w,b.ground[j]+(b.ground[j+1]-b.ground[j])*w)}}}
   const s5=side*5+2,s9=side*9,fallAt=(m:number)=>sandy?0:smooth(.60,.74,noise(m*.062+no*3,side*11+4)),gully=(m:number)=>smooth(.80,.97,1-abs(2*noise(m*.37+no*5,side*7+1)-1))
   const hard=(b:number)=>{const h=Math.sin(b*127.1+no*31.7+side*9)*43758.5453;return h-floor(h)}
@@ -66,7 +66,7 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
     // What has crumbled lies at the foot, in heaps where the water brought it.
     h+=(.05+.26*g*big+.12*noise(m*.7,side*5))*smooth(.9,2.1,u)*(1-smooth(2.4,4.0,u));if(u>9)h+=.05*(noise(m*2.1,u*2.2)-.5)
    }
-   e=max(e,4.70+.05*u);way.point(m,side*e,p);const ground=c.ground(e),sunk=1-smooth(1.0,1.9,H),toe=.02+.14*(1-smooth(.5,1.5,u))
+   e=max(e,4.86+.05*u);way.point(m,side*e,p);const ground=c.ground(e),sunk=1-smooth(1.0,1.9,H),toe=.02+.14*(1-smooth(.5,1.5,u))
    if(u>9){const w=(u-9)/3,t=h+(min(h,ground+.10)-h)*.62*sunk*smooth(5.6,6.6,off);h=u>10.6?max(ground+(u>11.6?-.06:.05),min(t,ground+.25)):t;void w;h-=c.none*.5}else h=max(h,ground)-toe-c.none*.6
    return [p[0],h+lift,-p[1]]}
   const tall=(m:number)=>{const c=col(m);return c.H*(1-c.none)}
@@ -91,10 +91,10 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const e=new T.InstancedMesh(g,shade(),1);e.setMatrixAt(0,new T.Matrix4());e.name='Bank '+no+' · shade';e.castShadow=true;e.userData.castFar=true;e.frustumCulled=false;e.onBeforeRender=()=>{e.count=0};e.onBeforeShadow=()=>{e.count=1};root.add(e)}
   const face=(m:number,u:number)=>{const a=point(m,u),b=point(m,u+.4),c=point(m+.15,u),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...v)||1;return {a,n:v.map(e=>e/l*side) as P}}
   // Stones on their way out of it, and those that have come down.
-  if(soil.stones)for(let m=m0+4;m<m1-4;m+=(low?3:1)/soil.stones*(.4+1.2*q())){const H=tall(m);if(H<.45)continue;const u=1.4+5.2*q()**1.3,{a,n}=face(m,u),s=(.10+.52*q()**3)*min(1.2,.5+H*.5),in_=.20+.24*q(),t=.62+.30*q(),e=mix3([1,1,1],[soil.earth[0]/.16,soil.earth[1]/.16,soil.earth[2]/.16],.30);way.point(m,side*4.7,p);
+  if(soil.stones)for(let m=m0+4;m<m1-4;m+=(low?3:1)/soil.stones*(.4+1.2*q())){const H=tall(m);if(H<.45)continue;const u=1.4+5.2*q()**1.3,{a,n}=face(m,u),s=(.10+.52*q()**3)*min(1.2,.5+H*.5),in_=.20+.24*q(),t=.62+.30*q(),e=mix3([1,1,1],[soil.earth[0]/.16,soil.earth[1]/.16,soil.earth[2]/.16],.30);if(clear(a[0],-a[2])<4.6+s*.8)continue
    // Flat side down, as they were laid by the ice, and most of each still in the earth.
    yard.loose(a[0]-n[0]*s*in_,a[1]-n[1]*s*in_,a[2]-n[2]*s*in_,s,q,[soil.dye[0]*e[0]*t,soil.dye[1]*e[1]*t,soil.dye[2]*e[2]*t],.38+.55*q())
-   if(!low)for(let j=0,many=floor(3*q());j<many;j++){const c=.04+.13*q()**3,b=point(m+1.4*(q()-.5),.15+1.7*q());yard.loose(b[0],b[1]+c*.06,b[2],c,q,[soil.dye[0]*.72,soil.dye[1]*.70,soil.dye[2]*.66],.5+.4*q())}}
+   if(!low)for(let j=0,many=floor(3*q());j<many;j++){const c=.04+.13*q()**3,b=point(m+1.4*(q()-.5),.15+1.7*q());if(clear(b[0],-b[2])<4.6+c)continue;yard.loose(b[0],b[1]+c*.06,b[2],c,q,[soil.dye[0]*.72,soil.dye[1]*.70,soil.dye[2]*.66],.5+.4*q())}}
   // The edge: tufts that lean out over it, thick here and thin there, ferns, and behind them higher grass.
   for(let m=m0+3;m<m1-3;m+=(low?.8:sandy?.34:.24)*(.6+.8*q())){const H=tall(m);if(H<.38)continue;const thick=noise(m*.31+no,side*4+1),g=gully(m);if(q()>.35+1.1*thick||g>.7)continue
    if(sandy){const u=7.9+2.6*q()*q(),a=point(m,u);tufts.push({x:a[0],y:a[1]-.03,z:a[2],s:.55+.75*thick*q()+.2*q(),tone:.9+.3*q()});continue}
