@@ -9,7 +9,7 @@ export const full:Cut[]=[{shot:'line',long:4.4},{shot:'you',long:4},{shot:'salut
 export const brief:Cut[]=[{shot:'line',long:4.5},{shot:'you',long:4.5}],still:Cut[]=[{shot:'you',long:7}]
 // In a Grand Prix the cup is handed over first: off the table, across the sand, and up into two hands (web/people/handing.ts).
 // It is the longest picture of the evening, and nothing cuts into it.
-export const given:Cut={shot:'given',long:9.2}
+export const given:Cut={shot:'given',long:9.8}
 // In a Grand Prix the hymn follows for whoever has won it, on the face first and then up
 // to the hall, until the last chord. It is as long as the music, see web/music/pieces.ts.
 export const hymn:Cut[]=[{shot:'honoured',long:5.6},{shot:'hall',long:6}]

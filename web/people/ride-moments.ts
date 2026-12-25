@@ -121,7 +121,7 @@ const peak=[false,false,false,true,false,true] // who touches the peak at the sa
 // The cup: how far its ears are from its middle, web/show/honour/cup.ts. It is up so many seconds after it left the saddle.
 export const ear=.183,raised=.55
 // How it comes to him, in seconds: off the table, up, four hands on it, the other two let go, and it stands on the saddle.
-export const given={lift:.45,raise:3.35,meet:4.55,let:5.25,sits:6.85} as const
+export const given={lift:.45,raise:3.95,meet:5.15,let:5.85,sits:7.45} as const
 // ---- The winner and the stand --------------------------------------------------------------
 // Five ways to greet a full house, each to be read from thirty metres behind him. One hand has the reins, except in the third.
 const orders:readonly (readonly number[])[]=[[0,3,1,4,2],[0,2,3,1,4],[1,0,3,4,2],[1,3,4,0,2],[2,1,0,4,3],[0,1,3,2,4]]

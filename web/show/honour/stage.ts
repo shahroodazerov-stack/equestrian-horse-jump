@@ -260,7 +260,7 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
  if(name==='given'){
   // It waits at the table until the cup is up, goes along beside him across the sand, and is before the two
   // of them when it changes hands. Then it is on the face that looks down at it.
-  const q=slots[0],s=t*cut(w).long,go=ease((s-1.1)/2.9),near=ease((s-given.let-.2)/2.6),at=eyeAt(q,5.05-1.75*go-.25*near,.70+1.25*go-.35*near,1.42+.18*go+.10*near),to=eyeAt(q,2.15-1.90*go-.18*near,3.05-2.62*go-.33*near,1.16+.72*go+.14*near)
+  const q=slots[0],s=t*cut(w).long,go=ease((s-1.15)/3.4),near=ease((s-given.let-.2)/2.6),at=eyeAt(q,5.05-1.75*go-.25*near,.70+1.25*go-.35*near,1.42+.18*go+.10*near),to=eyeAt(q,2.15-1.90*go-.18*near,3.05-2.62*go-.33*near,1.16+.72*go+.14*near)
   return {at,to,fov:lens(at,to,.66+.10*sin(PI*go)-.10*near,(slim?.46:1.0)-.12*near),open:.03}
  }
  if(name==='honoured'){
