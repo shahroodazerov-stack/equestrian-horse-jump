@@ -17,8 +17,9 @@ import {Soft} from '../show/soft'
 import {sight} from '../show/replay/shots'
 import type {At} from '../show/replay/stock'
 import {ui} from '../ui'
+import {numeral} from './numeral'
 const {sin,cos,hypot,atan,exp,PI}=Math
-type Walk={run:Run,goes:Stroll,carry:number,yaw:number,shown?:Shown,since:number,drawn:number,soft:Soft}
+type Walk={run:Run,goes:Stroll,carry:number,yaw:number,shown?:Shown,since:number,drawn:number,soft:Soft,rank?:ReturnType<typeof numeral>}
 let w:Walk|undefined
 const eye=new PerspectiveCamera(27,1,.04,1800)
 const inRing=()=>(app.course.mode===0||app.course.mode===3)&&!app.course.land
@@ -37,7 +38,12 @@ export function walkOn():boolean{
 }
 export function stop(){
  if(!w)return
- w.goes.over=true;w.soft.off();moment(app.view.actor);w=undefined;app.view.lend();gone()
+ w.goes.over=true;w.soft.off();w.rank?.off();moment(app.view.actor);w=undefined;app.view.lend();gone()
+}
+// The place he has ridden to stands behind him, taller than horse and rider: numeral.ts.
+export function towers(rank:string){
+ if(!w||w.rank?.text===rank)return
+ w.rank?.off();w.rank=rank&&!app.view.software?numeral(app.view.scene,rank):undefined
 }
 function tick(q:Walk){
  const {run}=q,{s}=run
@@ -66,6 +72,7 @@ export function walkFrame(now:number,dt:number){
  eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
  app.view.lend(eye,{focus:away,aperture:view.open*Number(app.cfg.depth),travel:undefined})
  shownBeside(at)
+ if(q.rank){q.rank.stand(eye,away,innerWidth/innerHeight<1.1?{x:.5,y:.2,high:.3,wide:.8}:{x:.75,y:.345,high:.55,wide:.4});if(q.drawn>1)ui.querySelector('.after.rank')?.classList.add('towers')}
  app.view.draw(at,dt,at[0]/120,3,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  q.drawn++;app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)

@@ -65,7 +65,8 @@ export async function gameView(canvas:HTMLCanvasElement){
  let reflection:ReturnType<typeof waterMirror>
  const rival=ghost()
  // `who` is somebody who rides at your home, and `taken` the coat of your own horse.
- const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[])=>{works.finish();return rival.prepare(sc,lightModel||model,course,who,taken,land.indirect)}
+ // `close`: one looks him in the face, so he has every triangle and every hair.
+ const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[],close=false)=>{works.finish();return rival.prepare(sc,close?model:lightModel||model,course,who,taken,land.indirect,close)}
  // Who will ride beside you in the ring that is being built. They wait in it, hidden, and their shaders are
  // made with the others, so that nobody waits for them at the start.
  let second:{who?:Parameters<typeof rival.prepare>[3],taken?:string[]}|undefined
