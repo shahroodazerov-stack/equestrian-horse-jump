@@ -21,7 +21,7 @@ export const swardLight=(sun:T.Vector3)=>{const up=sun.y/Math.max(1e-6,sun.lengt
 const CANOPY=.86
 // One meadow has one green. How far it lies between the two greens of its landscape, and how much further it goes towards
 // the pale one on dry crests: gold at Pratoni with green left in the hollows, a deep October green at Burghley.
-const leans:Record<string,readonly [number,number]>={bluegrass:[.30,.30],alps:[.38,.45],blossom:[.30,.35],jungle:[.34,.45],autumn:[.28,.40],heather:[.48,.55],lavender:[.70,1.15]}
+const leans:Record<string,readonly [number,number]>={bluegrass:[.30,.30],alps:[.38,.45],blossom:[.30,.35],jungle:[.34,.45],autumn:[.28,.40],heather:[.48,.55],lavender:[.72,1.45]}
 // Needs `noise` and `windHash`. q is x and z of the world, warp the answer of `bent`.
 // `ride` and `field` are the names of the map of the track and of its place. With them the turf shows the wind.
 export const tussockShader=(land?:string,ride='chart',field='box')=>`
@@ -45,7 +45,7 @@ export const tussockShader=(land?:string,ride='chart',field='box')=>`
  // The green of the meadow at a place. It changes over tens of metres, with the swell of the land, the damp and the slope, and
  // it is lightness that changes and hardly hue. Whatever is smaller than that is made of blades, never of colour.
  float swellAt(vec2 q){return noise(q*.021+7.)*.50+noise(q*.049+19.)*.36+noise(q*.115+3.)*.14-.5;}
- vec3 meadowAt(vec2 q,vec3 lush,vec3 dry,float tilt){float s=swellAt(q);return mix(lush,dry,clamp(${(leans[land??'']??[.40,.45])[0].toFixed(2)}+${(leans[land??'']??[.40,.45])[1].toFixed(2)}*s+.7*tilt,0.,1.))*(1.+.36*s)*vec3(.632,.638,.565);}
+ vec3 meadowAt(vec2 q,vec3 lush,vec3 dry,float tilt){float s=swellAt(q);return mix(lush,dry,clamp(${(leans[land??'']??[.40,.45])[0].toFixed(2)}+${(leans[land??'']??[.40,.45])[1].toFixed(2)}*s+.7*tilt,0.,1.))*(1.+.36*s)*${land==='lavender'?'mix(vec3(.632,.638,.565),vec3(.722,.624,.610),smoothstep(-.16,.02,s))':land==='jungle'?'vec3(.548,.604,.560)':'vec3(.632,.638,.565)'};}
  // Where forty horses went the grass is bruised and lies flat: the same green, paler, a ribbon and not a road.
  float ribbonAt(vec2 q,float route){return smoothstep(1.80,.50,route+.60*(noise(q*.16+2.)-.5)+.40*(noise(q*2.7+8.)-.5));}
  vec3 bruised(vec3 c,float k){return mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.70)*vec3(1.34,1.26,1.08),.66*k);}

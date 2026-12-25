@@ -74,7 +74,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
   :ring?`{float l_=distance(q,vec2(${ring.x.toFixed(2)},${(-ring.v).toFixed(2)})),in_=smoothstep(${ring.r.toFixed(1)},${(ring.r*.72).toFixed(1)},l_+5.*(mid-.5))*g_;col=mix(col,vec3(.055,.075,.022)*(.55+.55*noise(q*3.1)+.5*noise(q*11.)),.78*in_);}`:''
  const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
-  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)},focus,clock,breath,pack_:{value:packed()},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
+  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)*(r.c.land==='alps'?.84:1)},focus,clock,breath,pack_:{value:packed()},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
   s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
@@ -177,7 +177,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     {float k=root_.y*(1.-worn)*(1.-mown);col=mix(col*(1.-.45*root_.x*(1.-root_.y)),vec3(.118,.098,.076)*(.55+.8*noise(q*vec2(19.,23.))),k*.85);slope_+=vec2(root_.z,-root_.w)*k*1.3;cavity*=1.-.40*root_.x*(1.-root_.y);}
     ${b.bank===layer.sand?`{// Marram, where grass-tufts.ts lets it stand. Beside him the blades are there themselves; further off than they reach the
      // ground carries their colour, in tufts with sand between them, or every dune beyond forty metres is a heap of sand.
-     float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.57,noise(q*.10+4.)*.55+noise(q*.42)*.45+.12*(big-.4))*(1.-worn)*smoothstep(5.5,10.5,route+2.*(n1-.5)),tuft_=noise(q*.9+21.)*.34+noise(q*2.3+5.)*.36+noise(q*6.7+2.)*.30;
+     float dune=smoothstep(.7,1.9,-depth)*smoothstep(12.,34.,d)*smoothstep(.35,.57,noise(q*.10+4.)*.55+noise(q*.42)*.45+.12*(big-.4))*(1.-worn)*smoothstep(5.5,10.5,route+2.*(n1-.5)),tuft_=noise(q*.9+21.)*.34+noise(q*2.3+5.)*.36+noise(q*6.7+2.)*.30;
      // A tuft stands or it does not: where the stand grows thin there are fewer of them, and clean sand between, never sand with a breath of green.
      float crop_=smoothstep(-.035,.035,tuft_-mix(.76,.36,dune)),far_=smoothstep(60.,190.,d);dune*=mix(crop_,.25+.75*crop_,far_);col=mix(col,mix(vec3(.205,.222,.122),vec3(.33,.290,.165),.65*mid)*(.62+.62*fine2_),dune*mix(.55,.86,smoothstep(12.,40.,d)));g_*=dune*.3;
      // Wind ripples on dry sand.
@@ -192,7 +192,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
      col=mix(col,mix(col,grey_*vec3(1.10,1.24,1.16),.6)*1.12,.50*dew_*(1.-gone_));col*=1.-.20*dew_*gone_;}`:''}
     // Beside the line the grass is trodden flat and pale, and single shoes have cut through it: a dark crescent, a clod thrown out behind.
     {float side_=smoothstep(4.6,1.4,route+1.3*(mid-.5))${sandy?'*.6':''}*(1.-worn)*(1.-shore)*(1.-rock)*(1.-.35*mown)*step(depth,-.02);
-     ${sandy?'':`vec3 cut_=cutAt(q,ribbon_*(.10+.34*churn_)*smoothstep(.28,.66,noise(q*.43+61.)))*(1.-worn)*(1.-shore)*(1.-rock)*(1.-leafy)*step(depth,-.02)*(1.-smoothstep(16.,36.,d));if(cut_.x+abs(cut_.y)>.01){float sunny_=dot(cut_.yz,normalize(sunAt.xz));col=mix(col,vec3(${soil})*(.62+.70*fine2_),.86*cut_.x);cavity*=1.-.30*cut_.x;open_*=1.-.45*max(0.,sunny_)*cut_.x;slope_+=cut_.yz*vec2(-1.,1.)*.9+(vec2(noise(q*29.),noise(q*29.+9.))-.5)*1.1*cut_.x;}`}
+     ${sandy?'':`vec3 cut_=cutAt(q,ribbon_*(${r.c.land==='jungle'?'.26':'.10'}+.34*churn_)*smoothstep(.28,.66,noise(q*.43+61.)))*(1.-worn)*(1.-shore)*(1.-rock)*(1.-leafy)*step(depth,-.02)*(1.-smoothstep(16.,36.,d));if(cut_.x+abs(cut_.y)>.01){float sunny_=dot(cut_.yz,normalize(sunAt.xz));col=mix(col,vec3(${soil})*(.62+.70*fine2_),.86*cut_.x);cavity*=1.-.30*cut_.x;open_*=1.-.45*max(0.,sunny_)*cut_.x;slope_+=cut_.yz*vec2(-1.,1.)*.9+(vec2(noise(q*29.),noise(q*29.+9.))-.5)*1.1*cut_.x;}`}
      // The marks of shoes point along the line, lie thickest where every horse goes and over each other: the toe digs in, the soil
      // rises in front of it, and the wall towards the sun throws its shade on the floor.
      float reach=max(side_*(.25+.75*churn_)*mix(.06,.62,smoothstep(2.8,.4,route+.8*(n1-.5))),max((worn-own_)*mix(.45,1.,smoothstep(1.5,.2,route)),max(kept.w*mown,grit_*grit_*mix(.22,.92,smoothstep(.36,.62,noise(q*.71+3.)*.65+noise(q*1.9+8.)*.35)))))*(1.-smoothstep(16.,34.,d))*(1.-smoothstep(.035,.10,max(length(dx3),length(dy3))));
@@ -251,7 +251,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
       col=mix(col,turfTone(q,col,crown.y*wide_),turf_);
       // Tufts a hand and a stride wide, soft, for the middle distance.
       float soft_=noise(q*3.7+vec2(4.,9.))*.36+noise(q*8.9+31.)*.36+noise(q*19.+77.)*.28;col*=mix(1.,.72+.56*soft_,turf_*wide_*mix(.95,.35,near_));
-      col*=mix(1.,${low?'.84':'.60'},near_*turf_);
+      col*=mix(1.,${low?'.84':r.c.land==='alps'?'.70':r.c.land==='jungle'?'.40+.34*fine2_':'.60'},near_*turf_);
       ${low?'':`if(d<26.&&crown.y>.001)cavity*=1.-.25*crown.y*turf_*(1.-smoothstep(14.,26.,d));`}
      }}
     // The sod breaks off a hand high: roots and dark soil under its rim, its shade on the earth, crumbs that fell off it.

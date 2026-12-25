@@ -159,7 +159,7 @@ ${tussockShader(r.c.land,'chart_','box_')}
   tall_*=mix(tuft,1.,rough_);
   tall_=mix(tall_,(${mown.low}+${mown.more}*mid)*clamp(tuft,${mown.bunch[0]},${mown.bunch[1]}),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-smoothstep(.30,.85,abs(kept.z)))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
   // A tussock of coarse grass stands out of the rest, on the mown ground only just.
-  float ribbon_=ribbonAt(q,route)*(1.-.8*mown);${g.own?'':'there_*=1.-.94*cutAt(q,ribbon_*(.10+.34*churn_)*smoothstep(.28,.66,noise(q*.43+61.))).x;'}
+  float ribbon_=ribbonAt(q,route)*(1.-.8*mown);${g.own?'':`there_*=1.-.94*cutAt(q,ribbon_*(${r.c.land==='jungle'?'.26':'.10'}+.34*churn_)*smoothstep(.28,.66,noise(q*.43+61.))).x;`}
   coarse_*=(1.-rough_)*there_;tall_=mix(tall_,max(tall_*1.5,mix(.135,min(tall_*1.1,.10),mown)),coarse_);
   // Where they ride, the grass lies flat in the way they went.
   trod_=.55*smoothstep(2.3,.5,route+.9*(mid-.5))*(1.-.45*mown);tall_*=1.-.24*trod_;
@@ -169,11 +169,11 @@ ${tussockShader(r.c.land,'chart_','box_')}
   float dry_=max(smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_),smoothstep(15.,38.,${(riverOf(r.c)!.l.strand??1e4).toFixed(1)}+q.y+9.*(big-.5)));
   float crest_=ground_-.25*(land_(q+vec2(9.,0.)).r+land_(q-vec2(9.,0.)).r+land_(q+vec2(0.,9.)).r+land_(q-vec2(0.,9.)).r);
   there_*=dry_*smoothstep(.36,.60,noise(q*.10+4.)*.55+noise(q*.42)*.45+.22*clamp(crest_,-.8,.8));rough_=max(rough_,.8);there_*=1.-mown;`}
-  ${g.own?`tone_=mix(${v3(b.blade.base)}*vec3(1.36,1.42,1.72),${v3(b.blade.ripe)},smoothstep(.40,.75,mid)*.42);`:`
+  ${g.own?`tone_=mix(${v3(b.blade.base)}*vec3(1.72,1.76,2.15),${v3(b.blade.ripe)},smoothstep(.40,.75,mid)*.42);`:`
   // The same green as the ground below it (tussock.ts). A bunch is lighter or deeper than its neighbour and hardly of another hue.
   vec3 green_=meadowAt(q,rich_,pale_,tilt);tone_=bruised(green_,ribbon_)*(1.+bandAt(q,route,0.)*(1.-mown));
   vec3 cut=green_*vec3(1.61,1.67,1.62)*(1.+.17*kept.y);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
-  tone_*=mix(vec3(1.),mix(vec3(1.12,1.07,.98),mix(vec3(.82,.91,.85),vec3(.90,.97,.91),mown),smoothstep(.25,.95,bunch.y)),.70*(1.-rough_))*(1.+.22*mown)*mix(vec3(1.),vec3(1.12,1.07,.94),rough_);tone_=turfTone(q,tone_,coarse_);`}
+  tone_*=mix(vec3(1.),mix(vec3(1.12,1.07,.98),mix(vec3(.82,.91,.85),vec3(.90,.97,.91),mown),smoothstep(.25,.95,bunch.y)),.70*(1.-rough_))*(1.+.22*mown)*mix(vec3(1.),vec3(1.12,1.07,.94),rough_);tone_=turfTone(q,tone_,coarse_)${r.c.land==='alps'?'*1.12':''};`}
  }`}
 const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
  vec4 root=texelFetch(roots,ivec2(gl_InstanceID%${wide_},gl_InstanceID/${wide_}),0);vec2 at=root.xy;float seed=root.w;
@@ -241,7 +241,7 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    leaf_=vec4(side,t,1.-.7*dead,mix(1.,clamp(up_,0.,1.),smoothstep(.02,.06,tall_)*.85+.15));${first&&!low?`
    // Its neighbours stand in its light.
    lit_=sunOn(at_,warp_,share_,max(0.,made.y-g_),vec2(tall_*.92+.012,tall_*1.25),toSun.xy,toSun.z);`:''}`}`}
-   lean_=slope_;air_=vec3(mix(mix(.74,.24,wilder_),1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.56,chart4.g),smoothstep(6.,24.,away));
+   lean_=slope_;air_=vec3(mix(mix(.74,${g.own?'.52':'.24'},wilder_),1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.56,chart4.g),smoothstep(6.,24.,away));
   }
  }
 `
