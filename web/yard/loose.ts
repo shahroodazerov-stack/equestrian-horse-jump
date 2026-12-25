@@ -339,7 +339,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  }
  // --- the face
  const chew=w.chew??0,grind=.5+.5*sin(2*pi*1.35*t),lip=w.lip??0
- const jaw=clip(.012+.016*max(0,drift(t*1.7,who.seed+12))+chew*(.030+.085*grind)+(w.open??0)*limits.jaw+.02*lip,0,limits.jaw)
+ const jaw=clip(.012+.016*max(0,drift(t*1.7,who.seed+12))+chew*(.020+.042*grind)+(w.open??0)*limits.jaw+.02*lip,0,limits.jaw)
  const heads=[-1,1].map(s=>{
   const k=s<0?0:1,sound=w.hark?.[k],pin=w.pin??0
   // 0 opens to the front, 1 to the side, 2 behind.
@@ -444,7 +444,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  let hot=0 // how warm he is under his coat, 0 to 1
  function pose(t:number,w:Wish={}){
   // Whose lips can come apart (barn/feed.ts) keeps them together when he chews.
-  if(w.chew&&horse.userData.parted)w={...w,chew:w.chew*.42}
+  // All others have no lips of their own, and a jaw that goes as far as at the trough was a horse that laughs.
+  if(w.chew)w={...w,chew:w.chew*(horse.userData.parted?.76:.22)}
   const c=carriage(t,who,w,shape_)
   root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
   for(const [g,m] of [[head,c.head],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}

@@ -73,7 +73,7 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
    doze:Math.max(hi.doze??0,.42*s.calm+.10*away*(1-lively)),lip:s.contact?mix(.32,.55,m.greed)*(1-.5*s.stroke)+.35*s.calm:.15*hope,pin:m.door==='turns'?Math.max(hi.pin??0,.5*ease((.8-s.off)/.4)):m.door==='waits'?.14+.22*s.shy:0
   }
   // One ear stays with you, the other with whatever it is.
-  w.hark=m.door==='turns'?[hi.hark?.[0]??(s.close>.6?you:undefined),undefined]:away>.6?[undefined,undefined]:[ears.clone(),m.door==='waits'&&s.near<.2?undefined:ears.clone()]
+  w.hark=m.door==='turns'?[hi.hark?.[0]??(s.close>.6?you:undefined),undefined]:away>.6?[undefined,undefined]:[ears.clone(),s.near<.2&&(m.door==='waits'||(m.seat??0)>.3)?undefined:ears.clone()]
   const rest=hi.reach!,n0=(hi.near??0)*(1-s.shy)*(1-.3*away)
   // Towards the bucket it stretches a little, as if that would help.
   if(hope>.4&&s.near<.05){rest.lerp(o.thing!.at,.16*hope)}

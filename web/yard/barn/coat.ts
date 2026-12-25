@@ -221,7 +221,7 @@ export type Coat=ReturnType<typeof dusty>
 // `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
 export function dusty(l:Loose,soil:number,seed=1,shine=.2){
  // A horse of the middle of the week is dusty enough to be worth a brush, and one that has been done today is not.
- const thick=.52*ease((soil-.12)/.38)+.38*soil,data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
+ const thick=.60*ease((soil-.12)/.38)+.38*soil,data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
  map.magFilter=map.minFilter=T.LinearFilter
  // It lay on one side. There the dust is thick, with a cake of mud at the
  // hip, the elbow and the hock.
@@ -234,7 +234,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
    let d=.54+.10*clip((y-1.35)/.35)+.10*clip((1.0-y)/.6)+(s?.05:0)
    // In drifts, as the straw let go of it.
    d*=.66+.62*n
-   d=Math.min(d,.70)
+   d=Math.min(d,.76)
    for(const c of cakes)if(c.side===s)d+=.55*ease((1.55-Math.hypot(x-c.x,(y-c.y)*.8)/c.r)/1.35+.45*(n-.5))
    data[k+2*s]=Math.round(255*clip(d*thick*(1-.6*ease((x-.84)/.34))));data[k+2*s+1]=Math.round(128+100*Math.min(.5,shine))
   }

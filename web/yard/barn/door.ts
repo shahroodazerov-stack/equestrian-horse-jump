@@ -41,6 +41,8 @@ export function greeting(b:Box,m:Manner,you:T.Vector3,t:number,tired=0):Wish{
  return {...w,level:mix(w.level??0,-.52,.85*tired),near:(w.near??0)*(1-.62*tired),heed:(w.heed??0)*(1-.45*tired),doze:Math.max(w.doze??0,.62*tired),hark:tired>.5?[w.hark?.[0],undefined]:w.hark,flare:(w.flare??0)*(1-.6*tired)}
 }
 function greets(b:Box,m:Manner,you:T.Vector3,t:number):Wish{
+ // No two of them greet alike: one stands higher and a little to the side, another low and straight, and some keep an ear for the neighbour.
+ const own=m.seat??0,spare=own>.3?undefined:you
  const quick=mix(1.5,.8,m.lively)*{comes:.75,looks:1.1,waits:1.5,turns:1.7}[m.door],u=ease((t-.5*quick)/(1.6*quick)),at=stands[m.door],place=b.at(at.x,0,-at.back),heading=b.heading+at.turn
  // You have come in the middle of his hay. He hears you and stops, as they all do, with his mouth full, and
  // only when he knows who it is does he chew on.
@@ -50,10 +52,10 @@ function greets(b:Box,m:Manner,you:T.Vector3,t:number):Wish{
  if(m.door==='comes')
   // The nose comes over the door and on towards you, both ears in front of it.
   // It takes in who that is with the nose far out, and then stands and looks.
-  return {place,chew,heading:heading+.08*u,look:wall.lerp(you,u),heed:.66,level:mix(-.35,mix(.20,.34,m.lively),u),reach:b.at(.04+.02*Math.sin(t*.7),1.50+.03*Math.sin(t*.9),.98),near:mix(.52,.86,2*smell)*u,hark:u<.4?[you,undefined]:[you,you],flare:smell}
+  return {place,chew,heading:heading+(.08+.12*own)*u,look:wall.lerp(you,u),heed:.66,level:mix(-.35,mix(.20,.34,m.lively)+.13*own,u),reach:b.at(.04+.07*own+.02*Math.sin(t*.7),1.50+.03*Math.sin(t*.9),.98),near:mix(.52,.86,2*smell)*u,hark:u<.4?[you,undefined]:[you,spare],flare:smell}
  if(m.door==='looks')
   // The head goes up behind the door. It has seen you, and that will do.
-  return {place,chew,heading,look:wall.lerp(you,u),heed:.62,level:mix(-.40,mix(.15,.50,m.lively),u),reach:b.at(.2,1.5,.3),near:0,hark:[you,u>.7?you:undefined],flare:smell}
+  return {place,chew,heading:heading+.12*own*u,look:wall.lerp(you,u),heed:.62,level:mix(-.40,mix(.15,.50,m.lively)+.13*own,u),reach:b.at(.2+.07*own,1.5,.3),near:0,hark:[you,u>.7?spare:undefined],flare:smell}
  if(m.door==='waits')
   // It stays where it stands and turns no more than the head and one ear.
   return {place,chew,heading,look:wall.lerp(you,u),heed:mix(.4,.60,u),level:mix(-.45,-.02,u),reach:b.at(.2,1.4,.2),near:0,hark:[u>.2?you:undefined,undefined],pin:.16*u}
