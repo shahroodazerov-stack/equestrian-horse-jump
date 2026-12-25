@@ -15,7 +15,7 @@ import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 const cores=new Map<number,WebAssembly.Module>(),core=(v:number)=>cores.get(v)??cores.set(v,new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(v),import.meta.url)))).get(v)!
 const legs=(m:number[],s:Float32Array)=>{ // out of a walk or a trot back into the canter
- if(s[6]>2||s[28])return
+ if(s[6]>2||m[5]&64)return // and not while he steps back from a fence
  if(s[0]%60===0)m[5]|=1
  while(m.length<10)m.push(0)
  if(s[0]%66<20)m[8]=m[9]=1

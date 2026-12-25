@@ -246,6 +246,8 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'near-deep':'That was tight, and he folded up for you. Shorten him earlier.',
  'many-deep':'You keep getting too close. Decide six strides out, and stay with it.',
  'one-forward':'Too close, because you came too quietly. Ride forward to the wide ones.',
+ 'one-still':'You were still kicking, and he got too close. Three strides out, sit still.',
+ 'many-still':'You don’t leave him alone in front of the wide ones. Three strides out, sit still.',
  'one-long':'You took off miles away. More leg early on, or wait for one more.',
  'near-long':'That was very long. He stretched for you, but please don’t do it again.',
  'many-long':'You’re hoping for a distance. Ride forward early, or wait and add one.',
