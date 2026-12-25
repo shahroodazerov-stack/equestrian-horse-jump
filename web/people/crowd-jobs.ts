@@ -17,7 +17,7 @@ import type {Guest} from './crowd-parties'
 import {staysHere} from '../venue/one-ring'
 import {feels,type Star} from './cast'
 import {atGate,ownersPlace} from './cast-gate'
-import {uniform} from './crowd-lane'
+import {crewPosts,starsAt,uniform} from './crowd-lane'
 import type {Left} from './crowd-ways'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
@@ -60,16 +60,17 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  }
  if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{...uniform(c.circuit?.site,k),size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
  // Two photographers at the corner of the fences every picture desk wants.
+ const site=c.circuit?.site,busy=site===undefined?[]:crewPosts(site,starsAt(c,things as Disc[]),c),beside=(x:number,z:number,far:number)=>taken(x,z,far)||busy.some(p=>hypot(p.x-x,p.z+p.step/2-z)<min(far,5.5))
  const wanted=[...jumps].filter(q=>q.i!==crew?.i).sort((a,b)=>(b.i===c.g.length-2?9:b.g.l+b.g.h)-(a.i===c.g.length-2?9:a.g.l+a.g.h));let sent=0
  for(const {g} of wanted){
   if(sent>=2)break
   let top=-1,spot:number[]|undefined
-  for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||taken(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
+  for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||beside(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
   if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2}));sent++}
  }
  // The course builder where most of the course can be seen, on open ground.
  let view=-1,place:number[]|undefined
- for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||taken(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
+ for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||beside(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  return out
 }

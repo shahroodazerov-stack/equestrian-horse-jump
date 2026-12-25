@@ -98,12 +98,12 @@ export const clothGL=`
  }
  // Cloth hangs from the armpits, lies in rolls above the belt, and bunches at elbow, hip, knee and shoe.
  float bunch_(vec3 q,vec3 p,float px){
-  float a;if(p.y<-.04)a=.30+.75*exp(-pow((p.y+.42)/.075,2.))+.70*exp(-pow((p.y+.06)/.09,2.))+.55*exp(-pow((p.y+.80)/.07,2.));
+  float a;if(p.y<-.04)a=.17+.52*exp(-pow((p.y+.42)/.075,2.))+.45*exp(-pow((p.y+.06)/.09,2.))+.42*exp(-pow((p.y+.80)/.07,2.));
   else if(q.z>.5)a=.34+.85*exp(-pow((q.y+.245)/.075,2.))+.35*smoothstep(-.07,.0,q.y);
   else a=.40+.55*smoothstep(-.24,-.38,q.y)+.45*exp(-dot(vec2(abs(p.z)-.15,q.y+.12),vec2(abs(p.z)-.15,q.y+.12))/.006);
   return a*smoothstep(.020,.004,px);
  }
  vec3 crease_(vec3 q,vec3 p,float own){
-  vec2 at=p.y<-.04?vec2(q.x*2.4+sign(p.z)*.23,p.y*2.1):q.z>.5?vec2(q.x*2.6+sign(p.z)*.31,q.y*2.4+.5*abs(q.x)):vec2(p.z*1.9+q.x*.6,(q.y-.62*abs(p.z)*smoothstep(-.36,-.08,q.y))*2.2);
+  vec2 at=p.y<-.04?vec2(q.x*1.9+sign(p.z)*.23,p.y*1.55):q.z>.5?vec2(q.x*2.6+sign(p.z)*.31,q.y*2.4+.5*abs(q.x)):vec2(p.z*1.9+q.x*.6,(q.y-.62*abs(p.z)*smoothstep(-.36,-.08,q.y))*2.2);
   return texture(creased,at+own*vec2(3.7,5.3)).xyz-.5;
  }`
