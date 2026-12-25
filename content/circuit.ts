@@ -68,7 +68,7 @@ export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
 export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // These are best known in their last light, so they are offered in it first. A place that
 // has the low sun in its day already does not stand here.
-const byEvening=['rome','newyork','ramatuelle']
+const byEvening=['newyork','ramatuelle']
 export const firstHour=(site:number)=>byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
