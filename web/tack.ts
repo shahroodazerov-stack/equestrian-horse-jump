@@ -12,6 +12,7 @@ import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
 import {dyed} from './costume/dye'
+import {closed} from './costume/bonnet'
 import {swell} from './horse/flex'
 import {filmOf,workOf} from './hide'
 import {dirty} from './horse/soil'
@@ -26,7 +27,7 @@ export function loadTack(){
   scene.traverse(o=>{
    if(!(o instanceof T.Mesh))return
    const {part,base}=o.geometry.userData as {part:Part,base:number}
-   parts.set(part,{geometry:part==='leather'?askew(o.geometry):part==='metal'?threaded(o.geometry):o.geometry,base})
+   parts.set(part,{geometry:part==='leather'?askew(o.geometry):part==='metal'?threaded(o.geometry):part==='knit'?closed(o.geometry):o.geometry,base})
   })
  })
 }
