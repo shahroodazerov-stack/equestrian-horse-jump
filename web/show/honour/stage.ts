@@ -425,7 +425,8 @@ onScreen('honour',{open:go,frame(now,dt){
 // For the pictures of a test: hold the clock, and show one moment.
 export const trial={
  hold(on:boolean){held=on},
- get state(){return show&&{at:show.at,cut:show.cut,shot:show.cuts[show.cut]?.shot}},
+ // `wins`: when he begins to call the winner, and when the name is out and the stand cheers.
+ get state(){const won=show?.said.find(q=>show!.honour.in[q.who].place===1);return show&&{at:show.at,cut:show.cut,shot:show.cuts[show.cut]?.shot,wins:won&&[won.at,won.until-.7] as const}},
  to(t:number){
   const w=show;if(!w||w.cut<0)return
   if(t&&closing()){lift();plate(w)}
