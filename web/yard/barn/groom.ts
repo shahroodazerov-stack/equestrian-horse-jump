@@ -87,7 +87,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   {
    const moved=Math.hypot((h.x-px.x)*c.aspect,h.y-px.y)
    if(h.down&&px.on&&last&&he.state.gone===0&&s.holding<0){const p=skin.copy(body.carried(lain??last.rest)).applyMatrix4(l.root.matrix).add(gap).project(c);slip.set(p.x-px.x,p.y-px.y).multiplyScalar(Math.exp(-moved*.9)).clampLength(0,.6)}
-   else slip.multiplyScalar(Math.exp(-dt*(h.down?1.5:5)-moved*2))
+   else slip.multiplyScalar(Math.exp(-moved*1.6))
   }
   ray.setFromCamera(new T.Vector2(clip(h.x+slip.x,-1,1),clip(h.y+slip.y,-1,1)),c);now=h.on&&he.state.gone<.12?body.hit(ray.ray,stamp):undefined
   // How fast the hand itself goes. That he moves under it is not a stroke.
