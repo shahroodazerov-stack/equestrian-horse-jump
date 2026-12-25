@@ -111,6 +111,8 @@ function outside(){
  first.barn=false;barn.close();document.body.classList.remove('barn');app.view.reset();app.lastView=0
 }
 function seat(){
+ // The press that takes the reins does nothing else: A would be a squeeze as well, and he walked on at once.
+ input.clear()
  first.waiting=false;shown();app.cam=0;app.view.reset();app.lastView=0;html=''
 }
 export function leaveFirst(){
@@ -119,7 +121,7 @@ export function leaveFirst(){
 }
 // Her line while nobody has the reins yet.
 let told={text:'',until:0}
-export const beckon=()=>!first.waiting?'':building?tr`Loading`+` ${Math.round(far*100)} %`:ask==='take'?performance.now()-asked>600?tr`Loading`:'':performance.now()<told.until?told.text:tr`{up} Start riding.`
+export const beckon=()=>!first.waiting?'':building&&performance.now()>=told.until?tr`Loading`+` ${Math.round(far*100)} %`:ask==='take'?performance.now()-asked>600?tr`Loading`:'':performance.now()<told.until?told.text:tr`{up} Start riding.`
 const sizes=[1,1.15,1.35]
 const size=()=>sizes.reduce((a,b,i)=>Math.abs(b-app.cfg.text)<Math.abs(sizes[a]-app.cfg.text)?i:a,0)
 // Plain words here: nobody knows the names of the four sets yet.
