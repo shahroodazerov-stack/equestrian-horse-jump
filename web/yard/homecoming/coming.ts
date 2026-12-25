@@ -34,7 +34,7 @@ export const feel={
  call:1.5,answer:4.0,said:5.6,      // when he calls, when somebody answers, and when his ears let go of it
  ramp:.78,own:1.42,                 // his pace on the ramp, and in the yard, where he knows the way
  rope:1.42,eyes:1.64,
- smells:1.7,scrapes:1.5             // in the box, before he goes down
+ smells:1.3,scrapes:1.4             // in the box, before he goes down
 }
 export type Said='call'|'answer'|'step'|'ramp'|'nicker'|'bolt'|'scrape'|'down'|'grunt'|'up'|'shake'|'eats'|'blow'|'home'
 export type Place='ramp'|'yard'|'aisle'|'box'
@@ -161,7 +161,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    else if(s.doing==='gathers'){run.step(dt,0,0);if(s.phase>1.25){s.doing='rolls';s.phase=0}}
    else if(s.doing==='rolls'){const u=s.phase;for(const [x,k,v] of [[1.6,'down',1],[2.95,'down',.7],[4.4,'grunt',.8],[5.5,'grunt',.6],[8.3,'blow',.7],[long-1.6,'up',1]] as const)if(u>=x&&u-dt<x)say(k,v,face);if(u>long){s.doing='shakes';s.phase=0;say('shake',1,face)}}
    else if(s.doing==='shakes'){if(s.phase>2.1){s.doing='eats';s.phase=s.bite=0;say('blow',1,face)}}
-   else{s.bite+=dt;if(s.phase-dt<1.2&&s.phase>=1.2)say('eats',1);if(s.phase>4&&!s.end){s.end=true;say('home',1)}}
+   else{s.bite+=dt;if(s.phase-dt<1.2&&s.phase>=1.2)say('eats',1);if(s.phase>3.6&&!s.end){s.end=true;say('home',1)}}
    if(s.since>.9&&s.since-dt<=.9)say('nicker',.6)
   }
   s.pace=r.speed;s.sway+=s.mine*dt*2*PI/1.45

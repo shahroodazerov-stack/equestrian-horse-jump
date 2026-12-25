@@ -19,7 +19,7 @@ const {PI,sin,cos,abs,sign,exp,min,max,hypot,atan2,sqrt}=Math
 const feel={
  pace:1.55,gain:1.4,brake:1.6,      // metres a second, and how fast he gets there and stops
  lead:1.95,                         // so far in front of his middle the way is laid
- turn:.95,                          // radians a second that the way can bend
+ turn:.52,                          // radians a second that the way can bend: a circle of five metres across, as one leads a horse
  clear:1.35,                        // metres that you keep from a fence as you pass
  stops:[1.75,3.7],                  // his nose is so far from the thing when he stops: known, and feared
  nose:1.50,                         // his middle from the thing when he touches it
@@ -138,7 +138,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
    if(s.since>1.35&&s.since-dt<=1.35)say('touch',thing_,g)
    if(s.since>2.1&&s.since-dt<=2.1){s.blew=0;met.add(g.index);say('seen',thing_,g,s.pulled)}
    // He goes back a length by himself, in his own prints, so that there is room to turn.
-   if(s.since>4.1||s.since>2.7&&press){s.phase='back';s.since=0;s.sincePast=0;s.close=0;s.back=halt(s.horse-1.75)}
+   if(s.since>4.1||s.since>2.7&&press){s.phase='back';s.since=0;s.sincePast=0;s.close=0;s.back=halt(s.horse-2.2)}
   }else if(s.phase==='back'){
    const left=s.horse-s.back;s.pace=-min(.85,.12+left*1.6,.12+s.since*1.8);s.horse=max(s.back,s.horse+s.pace*dt);s.going+=(clip(-s.pace/.75)-s.going)*min(1,dt*9);s.square=0;s.stood=0
    if(left<=.002){s.pace=0;s.phase='walk';s.look=undefined;line.length=Math.floor((s.horse+.75-begins)/step)+1;s.aim=way.heading(s.horse)}
