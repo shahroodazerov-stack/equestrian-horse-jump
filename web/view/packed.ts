@@ -2,9 +2,9 @@
 // it again with --list. Width, height, layers, 1 if it is turned over, 1 if it
 // holds colour for the eye, and the seal of the WebP that it was made from.
 export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]>={
- 'arena/craft':[512,512,27,0,1,'bf78fb7534102ce4'],
- 'arena/craft-n':[512,512,27,0,0,'62198fc25808f101'],
- 'arena/greens':[2048,5120,0,1,1,'5b3adcda5b6432ba'],
+ 'arena/craft':[512,512,27,0,1,'9143b5482468b91a'],
+ 'arena/craft-n':[512,512,27,0,0,'86a8e9c22e9a6364'],
+ 'arena/greens':[2048,5120,0,1,1,'bf59177e96e1bdf5'],
  'crowd/figures':[512,512,105,0,1,'675e7e4cc1fda3a7'],
  'crowd/figures-far':[128,128,105,0,1,'c20e30a550938fc2'],
  'crowd/figures-slope':[256,256,105,0,0,'b2cc6f0941450bbf'],
