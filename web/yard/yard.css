@@ -96,7 +96,7 @@ body.hc .yard header>div{background:#000;padding:.4rem .8rem;margin:-.4rem -.8re
  .yard header{display:block;top:3.4vh}
  .yard h1[style]{font-size:min(2.6rem,calc(100vw/var(--n)));white-space:normal}
  .yard header p{margin-top:.4rem;font-size:1.16rem}
- .yard .names{margin:.6rem 0 0;max-width:calc(100vw - 2*var(--edge))}
+ .yard .names{margin:.6rem 0 0;max-width:calc(100vw - 2*var(--edge));width:max-content;flex-wrap:wrap}
  .yard .number{position:absolute;right:0;top:4.6rem}
  .yard .number strong{font-size:5.6rem}
  .yard .number small{font-size:1.16rem;margin-top:.7rem}

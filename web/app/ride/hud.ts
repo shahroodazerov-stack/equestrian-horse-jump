@@ -41,6 +41,7 @@ import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,mountOf,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
+import {nearFence} from '../../interface/near-fence'
 import {beatMark,beating,running,teaching} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {owed} from '../../interface/clock'
@@ -144,7 +145,7 @@ export function updateHud(){
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
- stand(dt);beatMark()
+ stand(dt);beatMark();nearFence(app.view.camera)
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)

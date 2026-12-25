@@ -161,9 +161,11 @@
 .after .legend button{white-space:nowrap}
 /* In a small window five buttons need the whole line. R only says again what one of them does. */
 @media (max-width:1100px) and (min-aspect-ratio:11/10){.after .bar:has(.actions>:nth-child(5)) .legend>:not(.crumb:last-child){display:none}}
-@media (max-height:380px) and (min-aspect-ratio:11/10){
+@media (max-height:400px) and (min-aspect-ratio:11/10){
  .after .me .large{font-size:3.4rem}
  .after .top{margin-top:.3rem}
+ /* Names stand at the top beside the place, the lines at the bottom need the whole width. */
+ .after .top.me{top:3.4vh;bottom:auto;margin:0}
  .after :is(.why,.tell){max-width:none}
  .after .levelled{width:auto;margin-top:.5rem}
  .after .levelled>div{flex-wrap:nowrap;white-space:nowrap;min-width:0}
@@ -178,6 +180,14 @@
  .after .bar .secondary{font-size:.95rem;padding-inline:.6rem}
  .after .bar .actions>:nth-child(1):nth-last-child(n+4)~.secondary{font-size:.85rem;padding-inline:.45rem}
 }
-@media (max-height:340px) and (min-aspect-ratio:11/10){.after{padding-block:.25rem}.after :is(.levelled,.note),.after .legend kbd{display:none}.after .bar .secondary{padding-inline:.4rem}}
+@media (max-height:430px) and (min-aspect-ratio:11/10){
+ .after .five{margin-top:.5rem}.after .why{margin-top:.35rem}.after .levelled{margin-top:.4rem}
+ .after .me .large{font-size:min(4.6rem,13vh)}
+ /* Five buttons or more stand in two rows, and the name of the list and the line about the helps make room for them. */
+ .after:has(.actions>:nth-child(5)) .five:has(.head){margin-top:-1rem}
+ .after:has(.actions>:nth-child(5)) :is(.five .head,.note){display:none}
+}
+@media (max-height:370px) and (min-aspect-ratio:11/10){.after .why{margin-top:.2rem;font-size:.94rem}.after .levelled{margin-top:.1rem}}
+@media (max-height:340px) and (min-aspect-ratio:11/10){.after{padding-block:.25rem}.after :is(.levelled,.note),.after .legend kbd{display:none}.after .bar .secondary{padding-inline:.4rem}.after .bar .actions:has(>:nth-child(5))>*{min-height:1.9rem}.after .me .large{font-size:2.7rem}.after .five{margin-top:.5rem}.after .why{margin-top:.3rem}}
 @media (prefers-reduced-motion:reduce){.five li{transition:none}.after .top{animation:none!important}}
 body.hc .five .mine{outline:.13rem solid #fff}

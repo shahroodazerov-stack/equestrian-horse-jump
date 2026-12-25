@@ -40,7 +40,7 @@
 .campaign.turning h1{font-size:calc(2.9*var(--big))}
 .campaign.turning .numbers{margin:4vh 0 2.4vh}
 .campaign.turning .clock dd{font-size:calc(6*var(--big));font-weight:820;letter-spacing:-.03em;line-height:.8;min-width:3.2em}
-.campaign.turning .numbers{align-items:flex-end}
+.campaign.turning .numbers>div{display:flex;flex-direction:column;justify-content:flex-end}
 .campaign.turning .offer{font-size:1.32rem;font-weight:640;font-stretch:92%;width:calc(36*var(--big))}
 .campaign.turning .offer output{min-width:4.6rem;font-weight:760}
 .campaign.turning .full{width:30rem;margin-top:1vh}
@@ -59,7 +59,7 @@
  .campaign.plotted .full :is(td,th){padding-right:.8em}
  .campaign.plotted.test .full{width:auto}
  .aid_{font-size:1.3rem;max-width:none;margin-bottom:calc(.7*var(--big))}
- .campaign.turning .numbers{margin:calc(.4*var(--big)) 0 calc(.3*var(--big));flex-wrap:nowrap}
+ .campaign.turning .numbers{margin:calc(.4*var(--big)) 0 calc(.3*var(--big));flex-wrap:wrap}
  .campaign.turning .clock dd{font-size:calc(2.8*var(--big))}
  .campaign.turning .offer{font-size:1.06rem;width:auto}
  .campaign.turning .full{flex-basis:26%;width:auto}
