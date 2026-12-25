@@ -7,7 +7,7 @@
 import {stops,visit,tracks} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {rigFor} from '../../web/photo-sky'
-import {knee,look} from '../../web/broadcast'
+import {aim,knee,look} from '../../web/broadcast'
 import {harrow} from '../../web/harrow'
 import {moodFor} from '../../web/light/moods'
 import {sandAt} from '../../web/light/places'
@@ -26,7 +26,7 @@ export function lightness(c:number[],c_:Course){
  const over=max(log2(max(bright(c),1e-6)/.18)-knee[0],0);c=c.map(v=>v*2**(-knee[1]*over*over/(over+.5)))
  let f=times(inset,times(rec2020,c)).map(v=>min(1,max(0,(log2(max(v,1e-10))+12.47393)/16.5))).map(x=>{const a=x*x,b=a*a;return max(0,15.5*b*a-40.14*b*x+31.96*b-6.868*a*x+.4298*a+.1191*x-.00232)**(look.contrast*m.contrast)})
  const l=bright(f);f=times(rec709,times(outset,f.map(v=>l+(v-l)*look.colour*m.colour)).map(v=>max(0,v)**2.2)).map(v=>encode(min(1,max(0,v))))
- const s=(x:number)=>x*x*(3-2*x),k0=max(bright(f),1e-4),cut=(x:number)=>max(x+(s(x)-x)*m.punch[0]-m.punch[1],0)/(1-m.punch[1]),k=cut(k0)
+ const s=(x:number)=>x*x*(3-2*x),k0=max(bright(f),1e-4),cut=(x:number)=>max(x+(s(x)-x)*m.punch[0]-m.punch[1],0)/((m.white??1)-m.punch[1]),k=cut(k0)
  const o=f.map(v=>v*k/k0*.75+.25*cut(v)),foot=c.map(v=>encode(min(1,max(0,v*2**-(m.toe??1.7))))),out=o.map((v,i)=>(v**5+foot[i]**5)**.2)
  const y=bright(out.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4))
  return y>.008856?116*Math.cbrt(y)-16:903.3*y
@@ -43,7 +43,7 @@ export function toneOf(c:Course,ground=sandOf(c)){
  const sun=ground.map((v,i)=>v*(level*rig.tint[i]+rig.sky)/Math.PI),shade=ground.map(v=>v*rig.sky/Math.PI)
  // The rest of the picture is about a sixth as light as white paper in the sun.
  const rest=.17*(level+rig.sky)/Math.PI,sum=.5*Math.log(min(.9,bright(sun)*rig.exposure))+.5*Math.log(min(.9,rest*rig.exposure))
- let iris=.43/exp(sum);iris=min(2.4,max(.85,iris**(iris>1?.72:.5)))
+ const [middle,least]=moodFor(c)!.aim??aim;let iris=middle/exp(sum);iris=min(2.4,max(least,iris**(iris>1?.72:.5)))
  const seen=(v:number[])=>lightness(v.map(q=>q*rig.exposure*iris),c)
  return {albedo:bright(ground),stops:log2((level+rig.sky)/rig.sky),iris,sun:seen(sun),shade:seen(shade),white:seen([.8,.8,.8].map((v,i)=>v*(level*rig.tint[i]+rig.sky)/Math.PI))}
 }

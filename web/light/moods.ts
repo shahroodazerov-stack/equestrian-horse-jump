@@ -9,6 +9,7 @@ import {conditionsOf} from './conditions'
 export type Mood={
  fill:number                       // stops of light the camera gives the shade
  punch:[number,number]             // curve through the middle, and the level that turns black
+ white?:number                     // the level that turns white, 1 without it. The film alone stops at .9, and a white rail in the sun was grey
  calm:number                       // how much colour the shade loses
  cool:number                       // and how far it leans to the blue of the sky
  leaf:number                       // how far acid green gives way to the green of a mown lawn
@@ -17,6 +18,7 @@ export type Mood={
  open:number                       // how far the lens is open beside what the meter says
  sky:number                        // times the brightness of the sky in the picture. A grey one runs into white behind a ring that is exposed well
  balance:[number,number,number]    // what the camera calls white
+ aim?:[number,number]               // where the meter puts the middle of the picture, and how far the lens shuts at most. Without it as under lamps, see web/broadcast.ts
  toe?:number                       // how many stops under the plain picture the darkest shade may lie. 1.7 without it, more is blacker
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
@@ -26,8 +28,8 @@ const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:nu
 const true_:Mood['balance']=[1,1,1]
 export const moods={
  //          fill curve black calm cool leaf contrast colour open  sky  white
- // `open` is set for the ground: sand in the sun lies at a lightness of 64 to 72 and white
- // rails twenty and more over it. `fill` gives the horse back what that takes from him.
+ // By day `inDaylight` below goes over each of these rows: sand in the sun lies at a lightness of 50 to 60 and
+ // white rails thirty over it.
  midday: row(.56, .66, .048, .20, 0,   .30, 1.18,   1.0,   1.05, 1.12,true_),
  // Cloud with holes in it, and a closed sky without rain.
  broken: row(.46, .64, .046, .14, 0,   .28, 1.18,   1.0,   1.09, 1.0, true_),
@@ -61,16 +63,23 @@ export function moodOf(c:Course):MoodName|undefined{
  return 'midday'
 }
 // Turf gives back a ninth of the light and sand a third. The curve that gives sand its depth
-// lies on grass where that is in the shade already: with .80, a curve of .66 and a black of .048
-// a lawn in the shade came out at a lightness of 13 to 24, a cellar, and in the sun at 38. At a
-// show it is 42 to 58 in the sun and never below 24.
-const onTurf={open:.91,curve:.62,black:.45,fill:.28}
+// lies on grass where that is in the shade already, so a lawn has less of it and a little more fill.
+export const onTurf={open:1.08,curve:.80,black:.60,fill:.45}
+// The day has a floor and a body. The meter put the middle of every sunny picture at .43 of white, a stop and a
+// quarter over middle grey, then the camera gave its shade three quarters of a stop more, and nothing was dark:
+// the darkest tenth of a noon lay at .20 and the middle at .49 of the range, in the ring of every place. Now the middle
+// lies half a stop over middle grey, the fill has a third of what it had, and the shade falls
+// a stop deeper before the film catches it. What the sun meets stays bright, so it is the sun again.
+export const inDaylight={aim:[.24,.60] as [number,number],fill:.42,toe:2.4,contrast:1,curve:1.4,white:.92}
+// A roof of glass, a wood and a grey sky have the same day. After dark the lamps have rows of their own.
+const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue','lamps','final','barn'].includes(name)
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
  const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
  // The meter takes a green ring for dusk and opens by more than a stop, so that grass in the
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
+ if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]]}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
