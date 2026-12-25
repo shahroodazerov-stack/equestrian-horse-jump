@@ -8,9 +8,13 @@ export class FrameBudget{
  private spare=0
  private native=1
  private soft=false
+ private floor=.64
+ // Slow at the lowest resolution, in looks of 21 pictures. Only prepareRide clears it.
+ worn=0
  level=0
  scale=1
- reset(scale:number,software:boolean){
+ reset(scale:number,software:boolean,floor=.64){
+  this.floor=floor
   this.native=this.scale=scale
   this.soft=software
   this.level=this.spare=0
@@ -36,13 +40,14 @@ export class FrameBudget{
   this.spare=mid<(capped?35:18)?this.spare+1:0
   const next=slow?Math.min(this.soft?2:5,this.level+1):
    this.spare>=3?Math.max(0,this.level-1):this.level
+  if(slow&&this.level===5&&!capped)this.worn++
   if(next===this.level)return
   this.spare=0
   this.ready=ms+(slow?2750:5500)
   this.level=next
   // Drawing fewer pixels has little effect once the software preset
   // already fits in 680 pixels. Preserve the lettering and reins there.
-  this.scale=next<=2?this.native:Math.max(Math.min(this.native,.64),this.native*.865**(next-2))
+  this.scale=next<=2?this.native:Math.max(Math.min(this.native,this.floor),this.native*.865**(next-2))
   return {level:next,scale:this.scale}
  }
 }
