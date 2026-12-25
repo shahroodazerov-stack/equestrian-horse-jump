@@ -268,7 +268,7 @@ export const result=[
   a10:['Close on the time, and I think {she} knew.',{clean:true,under:[0,2],stage:'first'}],
   a11:['They’ll all have watched that, in the warm-up.',{clean:true,stage:'first',togo:[5,40]}],
   a12:['Oh look, {she\'s} happy with that.',{clean:true,stage:'first'}],
-  a13:['The turns were really good, all of them.',{clean:true,rubs:0,stage:'first'}],
+  a13:['The turns were really good, all of them.',{clean:true,rubs:0,under:[4,40],stage:'first'}],
   a14:['Never looked like having one down.',{clean:true,rubs:0,stage:'first'}],
   a15:['And {he\'s} only {hage}, wow.',{clean:true,hage:[7,9],stage:'first'},'hage'],
   b1:['I thought that was a good round, actually.',{onlyRail:true,stage:'first'}],
