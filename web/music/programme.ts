@@ -2,7 +2,7 @@
 // and forgotten afterwards, for two minutes of music are 50 MB once they are decoded.
 // Whatever stops it, it fades, and the next one waits until it is gone.
 import {Sounding,awake} from '../sound/sounding'
-import {circle,closes,closing,level,type Name,type Part} from './pieces'
+import {circle,closes,closing,hands,level,type Name,type Part} from './pieces'
 // The strings begin before the beat. A cut therefore lies this much before it, and
 // what was and what comes overlap for `join`.
 const early=.1,join=.07
@@ -40,6 +40,12 @@ export class Programme{
  menu(){
   if(this.failed.has('menu'))return false
   if(this.playing==='menu'||!awake(this.a))return true
+  // The music of an arrival goes over into this one: it still rings when the menu begins.
+  if(this.asked==='arrival'&&!this.failed.has('arrival')){
+   const p=this.on,on=p?.name==='arrival'&&this.playing
+   if(on?this.a.currentTime<p!.at+hands-p!.from:this.coming.has('arrival'))return true
+   if(on&&this.data.has('menu')){this.asked=undefined;this.data.delete('arrival');this.lay('menu',[{at:0,from:circle.margin-.15,long:Infinity}],Infinity,2.2);return true}
+  }
   if(this.playing)this.end(1.2)
   if(!this.data.has('menu')){void this.load('menu');return true}
   const from=circle.starts.find(t=>t>this.place-.5)??0,again=this.place>0
@@ -52,7 +58,7 @@ export class Programme{
  async play(name:Name,parts:Part[],last=Infinity,valid=()=>true){
   const id=++this.wanted;this.asked=name
   if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a))return
-  this.end(.3)
+  this.end(.3);this.asked=name
   // Pictures wait for nobody. If the menu is still on its way out, it goes faster.
   const now=this.a.currentTime
   if(this.silent>now+.3){this.going?.gain.setTargetAtTime(0,now,.05);this.silent=now+.25}

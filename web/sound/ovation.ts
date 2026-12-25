@@ -71,7 +71,7 @@ export function ovation(o:Farewell,p:Place,seed:number):Clap[]{
 // is a few hands and gone before the next line. After the last fence of a clear
 // round it is everybody, and it runs into the finish.
 export function burst(last:boolean,p:Place,seed:number):Clap[]{
- const out:Clap[]=[],loud=(last?-29.5:-34)+15*Math.log10(p.size),until=last?4.2:2.7
+ const out:Clap[]=[],loud=(last?-29:-34)+15*Math.log10(p.size),until=last?4.2:2.7
  let n=0,was=-1
  const r=()=>mix(seed*197+n++*6151)/4294967296
  const add=(group:Clap['group'],at:number,long:number,rise:number,fall:number,db:number,pan:number)=>{
@@ -87,6 +87,17 @@ export function burst(last:boolean,p:Place,seed:number):Clap[]{
  if(p.size>.2)for(let k=0;k<(last?3:1);k++)add('roar',.02+.12*k,last?3.6:1.9,.14,last?2.2:1.2,loud-(last?2.5:6)-(p.near>.5?4:0),last?-.5+.5*k:.2)
  // The last hands are single ones.
  for(let k=0;k<4+3*p.near;k++)add('one',until-1.9+.6*r(),1.3+.5*r(),.05,.3,loud-10-5*r(),1.6*r()-.8)
+ return out
+}
+// One fence nearer to a clear round. `force` grows from 0 to 1 towards the last fence: first
+// a murmur that swells for a second, then voices from all sides, and hands that stop at once
+// because the next fence is there.
+export function stir(force:number,p:Place,seed:number):Clap[]{
+ const out:Clap[]=[],loud=-39.5+9*force+15*Math.log10(p.size),voices=1+Math.round(2*force),long=1.35+.45*force
+ let n=0
+ const r=()=>mix(seed*223+n++*6151)/4294967296
+ for(let k=0;k<voices;k++)out.push({group:'roar',take:(mix(seed)+k*2)%6,at:.03+.11*k+.05*r(),from:.25*r(),long,rise:.22,fall:.85,db:loud-10*Math.log10(voices)-(p.near>.5?4:0),rate:.93+.06*r()+.05*force,pan:voices>1?-.7+1.4*k/(voices-1):.4*r()-.2})
+ for(let k=0,m=Math.round(2+5*force);k<m;k++)out.push({group:'one',take:Math.floor(r()*12),at:.25+.5*r(),from:.1*r(),long:.75+.5*r(),rise:.03,fall:.25,db:loud-7-5*r()+3*p.near,rate:.95+.1*r(),pan:1.7*r()-.85})
  return out
 }
 // The rider who fell sits up. Warm and even, from all sides at once, and nobody shouts.

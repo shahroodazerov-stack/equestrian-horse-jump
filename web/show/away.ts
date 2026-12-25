@@ -52,8 +52,9 @@ export const since=()=>out?.at??-1
 // While the deciding fence is shown again the pair waits, and the words go on: ticks of that.
 export const extra=()=>spent
 const stop=()=>{again.stop();out=undefined;shot=undefined;app.view.lend();app.view.optics.side=0;results()}
-// A press that was still meant for the ride does not take the moment away.
-export const goOn=()=>{if(out&&out.at>.7)stop()}
+// A press that was still meant for the ride does not take the moment away, unless its key can
+// mean only one thing.
+export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
 
 // The time for the page has come. In a class the fence that decided the round comes first.
 export function arrive(){
@@ -61,7 +62,7 @@ export function arrive(){
  left=true
  if(again.coming())again.cutTo(()=>{if(out)again.start()});else stop()
 }
-onScreen('away',{open:goOn,frame(now,dt){
+onScreen('away',{open:()=>goOn(),frame(now,dt){
  const run=app.run,s=run.s;if(!out)return
  if(document.hidden)return
  if(again.showing()){

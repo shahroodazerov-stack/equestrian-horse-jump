@@ -44,7 +44,11 @@ const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
 // it should be, and not upright. A hand's breadth behind it is nobody's mistake (allows in
 // interface/verdict.ts begins at .86) and looks like a rider who folds a little less. Only what
 // the game calls left behind looks left behind.
-const over=(w:number,x:number)=>right(x)-.17*ramp(-w,.35,.85)-.72*ramp(-w,.80,1)+.45*ramp(w,.24,1)
+// He is nearly always found behind when the horse is half way up and the fold has begun. It does not go back into an
+// upright seat, that looked like a choice: it stops, the seat falls on the cantle, and over the top the horse pulls him along.
+const lost=(w:number)=>ramp(-w,.80,1)
+const goes=(x:number)=>.8*ramp(x,-.07,.26)*(1-ramp(x,.66,.98)) // with the forehand that comes up, and not after it
+const over=(w:number,x:number)=>goes(x)-.17*ramp(-w,.35,.85)-.27*lost(w)*(1-ramp(x,.55,.85))+.45*ramp(w,.24,1)
 // At the landing the horse stops under him and his weight goes on ahead: he takes it in knees and
 // hands and opens up. Who lies on the neck there is .9 and more ahead.
 const lands=(w:number,since:number)=>w>0?w*(1-.42*(1-ramp(w,.70,1))*(1-ramp(since,.30,.80))):w
@@ -66,7 +70,9 @@ export function trackAids(a:number[],s:Float32Array){
  if(air&&a[SINCE]>0){a[SINCE]=0;a[LATE]=0;a[SOON]=body?ramp(s[St.Weight],.30,.90):clip((w-.30)/.6)}
  if(!air)a[SINCE]=min(9,a[SINCE]+dt)
  const total=max(.4,s[43]),gap=air?max(0,right(x)-max(0,w)-.20):0
- if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
+ // From 26 on the number says it itself. It comes at once and goes away as he gets hold of the horse again.
+ if(air&&body)a[LATE]=max(lost(s[St.Weight]),a[LATE]-dt*(x>.5?2.6:.6));
+ else if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
  const near=!air&&s[6]>=3&&s[21]>0&&a[SINCE]>.5?1-ramp(s[21],4.5,8.5):0
  const to:Record<Part,number>={
   calf:press,heel:press,loin:press,hips:weight,chest:weight,fold:air||a[SINCE]<.5?w:max(0,w),left:hand[0],right:hand[1],
@@ -74,7 +80,7 @@ export function trackAids(a:number[],s:Float32Array){
   early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
   // The push goes through him before the riding has counted it as a mistake. But whoever answers it
   // a sixth of a second later is right, and so he is let off as soon as his weight begins to go.
-  behind:air?clip(1.9*max(0,.8*ramp(x,.11,.32)-max(0,weight)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
+  behind:body?a[LATE]*(air?1:.8):air?clip(1.9*max(0,.8*ramp(x,.11,.32)-max(0,weight)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
   prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0)
  }
  parts.forEach((k,i)=>{

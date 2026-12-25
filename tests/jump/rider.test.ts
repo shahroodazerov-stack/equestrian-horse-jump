@@ -19,9 +19,12 @@ for(const rider of ['near','keyboard']){
  const lands=events.filter(e=>e.type===Happens.Landing)
  events.filter(e=>e.type===Happens.TakeOff).slice(0,9).forEach((off,i)=>{
   const land=lands[i],top=off.tick+(land.tick-off.tick>>1);run.seek(top);const w=run.s[St.Weight],of=(what:string)=>`${rider}, jump ${i+1}, ${w.toFixed(2)} from his balance: ${what}`
-  if(w<=-.99){counted[2]++;hold(of('trunk on the top, left behind'),trunk(top),-25,15);return}
+  // Left behind he stops half way in the fold and falls on the cantle. He does not sit up as if he wanted to, and he gets hold of the horse again before it lands.
+  if(w<=-.99){counted[2]++;hold(of('trunk on the top, left behind'),trunk(top),-5,22);hold(of('trunk as the first hoof comes down, left behind'),trunk(land.tick),12,45);return}
   if(w<-.80){counted[1]++;hold(of('trunk on the top, late'),trunk(top),0,55);return}
-  counted[0]++;hold(of('trunk on the top'),trunk(top),45,68);hold(of('trunk as the first hoof comes down'),trunk(land.tick),26,54);hold(of('trunk half a second later'),trunk(land.tick+56),2,35)
+  counted[0]++;hold(of('trunk on the top'),trunk(top),45,68);hold(of('trunk as the first hoof comes down'),trunk(land.tick),26,54)
+  // Whoever is unseated by a horse that stumbles may still lie on his neck then.
+  const flung=events.some(e=>e.type===Happens.Unseated&&e.tick===land.tick);hold(of('trunk half a second later'),trunk(land.tick+56),2,flung?80:35)
  })
  // Nobody is thrown about: no part of him goes faster than a body does, and none gets there with a jerk. A hand that
  // the rein catches may stop as short as in people/aids.test.ts, the trunk never does, and the head nods at the blow

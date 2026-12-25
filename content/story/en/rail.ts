@@ -30,7 +30,7 @@ export const rail:Rail={
   ['hanneke','{Gap} behind {who}. Watch the video and count your strides in the turns.'],
   ['hanneke','Stay on. Prize-giving first, then you walk {him}.'],
   ['hanneke','{Best} was the best of them.'],
-  ['tomek','A ribbon, and enough money for the diesel.'],
+  ['tomek','A ribbon for the lorry door, I still have two pins.'],
   ['tomek','They want you back in for the prize-giving, I’ll brush {him} quickly.']],
  againfirst:[
   ['hanneke','Your first clear at {tall}. We talk later. Turn inside from {from} to {to}.'],
