@@ -84,7 +84,7 @@ export function inAir(t:number,fly:number,way:Way,side=1):Part{
   case 'hope':return {...two('browDown',-.30,-.34,b),press:-.16*m,browIn:.50*b,browOut:.32*b,wide:.34*e,jaw:.15*m,down:.14*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
   case 'smile':return {...two('browDown',-.18,-.20,b),press:-.18*m,browOut:.12*b,...two('cheek',.62,.50,e),...two('smile',.62,.46,m),grin:.32*m,jaw:.07*m,...two('nose',.18,.02,m)}
   case 'calm':return {...two('browDown',-.14,-.20,b),press:-.16*m,wide:.05*e,jaw:.065*m,down:.08*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
-  case 'call':return {press:-.16*m,...two('browDown',.38,.30,b),...two('cheek',.26,.14,e),wide:.05*e,jaw:.36*m,down:.18*m,...two('smile',.18,.02,m),...two('nose',.26,.10,m)}
+  case 'call':return {press:-.16*m,...two('browDown',.62,.50,b),...two('cheek',.26,.14,e),wide:.05*e,jaw:.36*m,down:.18*m,...two('smile',.18,.02,m),...two('nose',.26,.10,m)}
  }
 }
 // Which corner of the mouth pulls.
