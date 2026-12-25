@@ -19,6 +19,13 @@ type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean}
 type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
+// Half as thick as a pole of ten centimetres. One that has rolled so far across the
+// ring has turned about its own length by as much.
+const radius=.05
+const rolled=(p:Float32Array,far:number)=>{
+ const h=far/radius/2,s=Math.sin(h),c=Math.cos(h),[x,y,z,i,j,k,w]=p
+ return [x,y,z+far,c*i+s*w,c*j-s*k,c*k+s*j,c*w-s*i]
+}
 export class Rails{
  private world?:World
  private plans=new Map<number,FencePlan>()
@@ -69,6 +76,12 @@ export class Rails{
    if(sign){
     const rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0)),age=tick-abs(sign)
     if(age===30&&world.resting(i,rail)===2||!free&&age===110&&world.pose(i,rail+1)[7*rail+1]>plan.rails[rail].y-.06)world.open(i,rail)
+   }
+   // Called down and yet it lies on the wall under it: the coping is round and lets
+   // nothing lie, so it rolls over the nearer edge.
+   if(sign&&!free&&plan.wall){
+    const rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0)),age=tick-abs(sign),o=7*rail,p=world.pose(i,rail+1).slice(o),z=p[2]-plan.wallZ
+    if(age>40&&hypot(z)<plan.wallDeep/2+.02&&abs(p[1]-plan.wall-radius)<.012&&abs(p[0])<plan.width/2)world.lay(i,rail,rolled(p,(z<0?-1:1)*min(.0045,(age-40)*.0001)))
    }
    const awake=world.step(i)
    if(!awake){if(part)part.still=true;this.busy.delete(i);continue}
