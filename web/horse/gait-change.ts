@@ -3,7 +3,7 @@
 // 5 m/s as well as at 3. A back of half a ton does neither. The waves of the old gait run out in the first
 // steps of the new one, each on its own clock, while the new ones come in, and both are nought where they begin.
 //
-// For that the picture has to know when the change was and out of which gait. From version 30 on the core says so
+// For that the picture has to know when the change was and out of which gait. From version 30 on the core of the ring says so
 // (St.Changed and St.Before). Before that it is counted: whoever draws a ride tick by tick sees the change itself, and what
 // has been seen once is kept with the ride, so that a replay, slow motion and a step back show the same horse. After a
 // leap into the middle of a stride nobody knows, and until the next one begins the slow beat of the first stride has to say it (gait-trunk.ts).
@@ -11,7 +11,8 @@ import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
 import {Dev} from '../ride/core'
 import type {Gaits} from './gait-trunk'
-export const told=30
+// The core of the dressage has numbers of its own: 31 is what 29 was, and does not say it.
+export const told=30,tells=(version:number)=>version>=told&&version!==31
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Seconds until the old gait has run out of his back: about half a stride.
 const lasts=.32
@@ -37,9 +38,10 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // The neck stands where the hands are over two whole strides, or it would pump: a rider who brings him back on every
 // second stride, and most do that in a turn, had it go up by 13 degrees and down by 10.
 // So does the rein on which he leans: it is taken and given with every beat, and a trunk that tips over does not come back in between: one stride.
+// The weight that runs forward before a fence turns round in one tick as well: his nose came down by 2 cm a tick and stood still in the next.
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
-const GOES=-1,slow=[5,13,St.Leg,161,163,GOES,156],bows=[38,40,20,132,70,60,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156],bows=[38,40,20,132,24,70,60,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -86,7 +88,7 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
   for(let j=k;j<=i;j++){const f=list[j],n=smooth((tick-f.tick)/120/lasts);share=share.map((x,g)=>x*(1-n)+(g===f.to?n:0));leads[f.from]=f.lead;off[f.to]=0;for(let g=0;g<4;g++)if(g!==f.to)off[g]+=f.off}
   Object.assign(c,{since:(tick-list[i].tick)/120,from:list[i].from,share,off,lead:leads,sure:true})
  }
- if(version>=told)said(c,s)
+ if(tells(version))said(c,s)
  now.set(s,c);return c
 }
 // From 30 on the core counts the seconds. Nought at the start of a ride is no change.
@@ -117,7 +119,7 @@ export function heldTo(s:Float32Array,version:number,asked:number):Held{
 export function changeOf(s:Float32Array,version:number):Change{
  const c=now.get(s);if(c&&c.tick===s[0])return c
  const gait=kind(s[6]),lead=s[8]<0?-1:1,q:Change={since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:false,fell:9,struck:9}
- if(version>=told)said(q,s);return q
+ if(tells(version))said(q,s);return q
 }
 // The same state with the fence still in it, for what he had begun to do for it, and how much of that is left.
 export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:number}{

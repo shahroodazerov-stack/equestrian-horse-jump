@@ -47,7 +47,7 @@ import {workHorse,type Dressed} from './costume/everyday'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,spares,uneven} from './jump/flight'
 import {tips,late,leads,props,reaches,since as strides} from './jump/landing'
-import {bows,carries} from './jump/takeoff'
+import {bows,carries,coasts} from './jump/takeoff'
 import {tucks} from './jump/stop'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
@@ -149,7 +149,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   way.follow?.(s,revision,clock)
   s=slowed(s,revision)
-  const t=clock,phase=s[7]*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
+  const t=clock,phase=(s[7]+(s[19]>=0&&!xc&&revision>=strides?coasts(s[10],s[19]*s[43]):0))*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -191,10 +191,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // of it and gives it up over the first forefoot.
   const brace=revision<22?air?ease(clip((arc-.63)/.257))*ease(clip((1-arc)/.098)):0:
    .15*(air?ease(clip((arc-.63)/.30)):1-ease(clip(landing/.17)))
+  // A low fence, by its flight: one of a metre takes .7 s, one of 1.50 m .85 s. Everything that is told in shares of the flight goes faster there, and he has less to do.
+  const small=revision<strides||xc?0:1-ease(clip((s[43]-.62)/.20))
   const effort=clip((speed-5)/4)
   // Let the scapula clear the sternum before the withers turn down.
   // The load moves onto the leading pair as the first foreleg uncurls.
-  const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163)):0
+  const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163))*(1-.65*small):0
   pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
   let sink=(.077+.038*effort)*push+.084*brace-.067*opening-wave.height
   // While both forelegs are folded over the rail and the hind legs have let go, the trunk is
@@ -284,6 +286,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const receive=ease(clip((incoming+.032)/.030))
   let transfer=!xc&&incoming>-.23&&incoming<.2?
    .273*ease(carry)*ease(clip((incoming+.23)/.175))*(tuck+(1-tuck)*receive)*ease(clip((.20-incoming)/.04)):0
+  transfer*=1-.6*small
   let releaseSeat=0,slideBack=0,soften=0,raise=0,yieldSeat=0,releasePoll=0
   // On a rail the hocks unfold before the hind pair take weight. Stop
   // following toe height through that interval or the croup will dip,
@@ -318,7 +321,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // A high rail carries the quarters over the receiving foreleg
    // while the neck starts to come back. Keep water jumps level.
    const rise=drive*ramp(time,-.165,-.018)*(1-ramp(time,.012,.218))
-   const target=mix(flat,rail,drive)+(.032+.041*size)*rise
+   const target=mix(flat,rail,drive)+(.032+.041*size)*rise-.13*small*Math.exp(-time/.15)
    sink+=.011*clip(1-Math.abs(time-1/5.15)/.032)**2
    // One Newton step on the height of (-.735,1.61,0) in the spine
    // frame. Vary pitch and height together around the shoulder.
@@ -428,7 +431,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
   // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
-  const up_=dress||revision<25?0:.06*(1-gallop)*(xc?1:carries(s[36],s[7],air,landing))
+  const up_=dress||revision<25?0:.06*(1-gallop)*(xc?1:carries(s[36],s[7],air,landing,fly*s[43]))
   const baseAngle=mix(baseNod,-.016+up_-.091*gallop,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
   const {poll:nose}=manner,swinging=manner.nod+mood.nod,proud=manner.neck+manner.rein*stride.walk
@@ -517,7 +520,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore,revision>=23)),carry=0
    const leadingNow=fore&&landing_?leads(air,s[8],side,(s[60]-s[52])*side):0
-   if(xc&&revision>=26)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
+   if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
     toe.x+=carryFore
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
@@ -534,7 +537,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/.12))-(air?0:mood.trail*stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
    }
    // He says no at speed: both hocks under him, and not where they stood by chance (jump/stop.ts).
-   if(!fore&&held){const h=tucks(held,toe.x,side*s[8]>0);toe.x+=h.ahead;toe.y+=h.up-toe.y*h.share;flex=flex*(1-h.share)+2.6*h.up}
+   // A hoof that was all but down goes up again there for three ticks, and it may not curl for that.
+   if(!fore&&held){const h=tucks(held,toe.x,side*s[8]>0);flex=Math.min(flex,9*Math.max(0,toe.y));toe.x+=h.ahead;toe.y+=h.up-toe.y*h.share;flex=flex*(1-h.share)+2.6*h.up}
    flex*=1+mood.curl[i]
    // Standing at ease a hind foot is put down on its toe, a little forward (life.ts).
    const rest=fore?0:mood.rest[i/2]*(1-active)

@@ -12,7 +12,7 @@ import type {Daylight} from '../../stable-set'
 import {breath} from '../barn/breath'
 import {box} from '../barn/door'
 import {track} from '../barn/gait'
-import {ropeHands} from '../barn/rope-hands'
+import {fist,ropeHands} from '../barn/rope-hands'
 import {lantern} from '../barn/hour'
 import type {Hand} from '../barn/input'
 import {square} from '../barn/lying'
@@ -66,7 +66,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const spot_=spots.lies,at=b.at(spot_.x,0,spot_.z),lies=b.heading+spot_.turn
  let run=runner({x:0,z:0,heading,k:1,ground,landed(_i,p,speed){const on=steep(p.x,p.z)>0||p.y>.5;say(on?'ramp':'step',clip(.30+speed*.35),p)}}),way=over
  const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'walk' as 'walk'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,end:false,bite:0,free:false}
- const calm=settle(3.6,9),lens:Lens={from:V(),to:V(),fov:46,open:.008,bright:1},ring=V(),palm=V(),lag=V(),swing=V(),nose=V(),face=V(),out=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4();let pose:ReturnType<Loose['pose']>|undefined,cut=true
+ const calm=settle(3.6,9),lens:Lens={from:V(),to:V(),fov:46,open:.008,bright:1},ring=V(),palm=V(),nose=V(),face=V(),out=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4();let pose:ReturnType<Loose['pose']>|undefined,cut=true
  const mine=new Set<T.Object3D>([l.root,rope.mesh,snap,hands.right.group,hands.left.group,steam.points]),hidden:T.Object3D[]=[]
  // --- From one place to the other ---
  function goes(place:Place){
@@ -184,11 +184,11 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  function hold(){
   const led=s.place==='yard';hands.show(led);rope.mesh.visible=snap.visible=led;if(!led)return
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.lookAt(lens.to);c.updateMatrixWorld();const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion)
-  palm.copy(lens.from).add(cam(.160,-.216+.006*sin(s.sway*2),-.60));const far=ring.distanceTo(palm);if(far>feel.rope)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.24,far-feel.rope))
+  const at0=fist(c);palm.copy(lens.from).add(cam(at0[0],at0[1]+.006*sin(s.sway*2),at0[2]));const far=ring.distanceTo(palm);if(far>feel.rope)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.24,far-feel.rope))
   const to=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(to,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
   basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.t,s.tight,0,s.sway);const at_=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
   const pull=p.subVectors(at_(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull);snap.matrix.compose(ring.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
-  lag.lerp(palm,.2);swing.subVectors(lag,palm).multiplyScalar(2);if(swing.length()>.5)swing.set(0,0,0);const start=ring.clone().addScaledVector(pull,.102),d=start.distanceTo(palm);rope.set(start,at_(.004,.056,-.006),at_(.004,-.030,-.006),d*mix(1.10,1.003,ease(s.tight*1.6)),swing.add(V(.05,0,.02)),spare_)
+  const swing=hands.swing(s.t,ring,palm),start=ring.clone().addScaledVector(pull,.102),d=start.distanceTo(palm);rope.set(start,at_(.004,.056,-.006),at_(.004,-.030,-.006),d*mix(1.10,1.003,ease(s.tight*1.6)),swing.add(V(.05,0,.02)),spare_)
  }
  {const a=over.at(starts);run.state.x=a.x;run.state.z=a.z;run.state.y=ground(a.x,a.z);run.feet.forEach((f,i)=>{const c=cos(heading),n=sin(heading),x=(i%2?.76:-.65),z=(i<2?-1:1)*.146;f.at.set(a.x+x*c+z*n,0,a.z-x*n+z*c);f.at.y=ground(f.at.x,f.at.z)})}
  // The others are led in while he is still outside, so that nobody has to wait for them at the cut.

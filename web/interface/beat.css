@@ -1,0 +1,14 @@
+/* Two bars beside the horse. They meet where the leg belongs. */
+#beat{position:absolute;left:0;top:0;display:flex;align-items:stretch;height:2.5em;line-height:1;white-space:nowrap;will-change:transform;transition:opacity .12s linear}
+#beat[hidden]{display:none}
+#beat kbd{align-self:stretch;display:grid;align-items:center;margin:0;border:0;border-radius:0;background:#fff;color:#0b0c0d;font-size:1.1em;padding:0 .7em}
+#beat .run{position:relative;width:7.6em;background:var(--plate);overflow:hidden}
+#beat .run i{position:absolute;left:50%;top:.42em;bottom:.42em;width:.5em;background:#fff}
+#beat .run i:first-child{margin-left:-.5em}
+/* Where they meet: two small ticks at the edges of the plate. */
+#beat .run:before,#beat .run:after{content:'';position:absolute;left:50%;width:1em;height:.2em;margin-left:-.5em;background:#fff}
+#beat .run:before{top:0}#beat .run:after{bottom:0}
+#beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-size:1.16em;font-weight:760;font-stretch:84%}
+#beat b:empty{display:none}
+#beat.met .run{background:var(--lead)}
+#beat.soon .run,#beat.late .run{background:#0b0c0d}

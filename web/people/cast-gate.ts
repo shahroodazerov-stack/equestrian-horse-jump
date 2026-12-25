@@ -5,6 +5,7 @@
 // Whoever rides in has the gate behind him. So in three of the five Hanneke does not wait there:
 // she has walked down to the rail beside the start, where he sees her in his first strides.
 import type {Course} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {entryOf} from '../arena/entry'
 import {feels,isStar,type Star} from './cast'
 
@@ -15,7 +16,7 @@ export type Stand={job:'groom'|'vet'|Star,x:number,z:number,yaw:number,has?:'cas
 // At the rail down the side: how far behind its line somebody stands, and how far ahead of the first stride.
 // The follow camera stands six metres behind the horse and sees 40 degrees to either side. Nearer than 24 m
 // she is behind the start sign or beside the picture before he has seen her.
-export const rail={x:45.72,ahead:[29,27.6,30.4,26.2,24.8,23.4,22]}
+export const rail={off:1.72,ahead:[29,27.6,30.4,26.2,24.8,23.4,22]}
 export const ways:readonly (readonly Stand[])[]=[
  // The groom holds the gate, the vet waits behind the rail.
  [{job:'groom',x:-2.30,z:1.25,yaw:.12},{job:'vet',x:-3.55,z:4.4,yaw:.30},{job:'tomek',x:3.45,z:.62,yaw:.10},{job:'hanneke',x:4.35,z:.70,yaw:.24}],
@@ -41,12 +42,12 @@ const aside:Record<number,Partial<Record<Star,[number,number]>>>={
  31:{hanneke:[4.35,1.07]}
 }
 export function atGate(c:Course,things:readonly Disc[]=[]){
- const site=c.circuit?.site??0,gate=entryOf(c),way=ways[+wayOf[site]],free=(x:number,z:number,r:number)=>!things.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)
+ const site=c.circuit?.site??0,gate=entryOf(c),line=floorOf(c).half+rail.off,way=ways[+wayOf[site]],free=(x:number,z:number,r:number)=>!things.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)
  return way.filter(p=>p.job==='groom'||p.job==='vet'||feels(p.job)).map(p=>{
   if(p.rail&&c.spawn){
    // Between two posts, on the side that is nearer, and turned to where the ride begins.
-   const side=c.spawn[0]<0?-1:1,from=-c.spawn[1],post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))},spots=rail.ahead.map(a=>from-a).filter(z=>post(z)>.24),z=spots.find(z=>free(side*rail.x,z,.4))
-   if(z!==undefined)return {...p,x:side*rail.x,z,yaw:Math.atan2(c.spawn[0]-side*rail.x,(from-4-z)*.55)}
+   const side=c.spawn[0]<0?-1:1,from=-c.spawn[1],post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))},spots=rail.ahead.map(a=>from-a).filter(z=>post(z)>.24),z=spots.find(z=>free(side*line,z,.4))
+   if(z!==undefined)return {...p,x:side*line,z,yaw:Math.atan2(c.spawn[0]-side*line,(from-4-z)*.55)}
   }
   const middle=gate>0?-1:1,own=isStar(p.job)?aside[site]?.[p.job]:undefined,x=own?.[0]??p.x
   // Whatever lies about today: then on the other side.
@@ -59,7 +60,7 @@ export function atGate(c:Course,things:readonly Disc[]=[]){
 const owners=[27.6,24.9,30.3,22.2,33,35.8,19.4]
 export function ownersPlace(c:Course,things:readonly Disc[]=[]):{x:number,z:number,yaw:number}|undefined{
  if(!c.spawn||!feels('philippa'))return
- const side=c.spawn[0]<0?1:-1,from=-c.spawn[1],first=(c.circuit?.site??0)*3%owners.length,post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))},spots=owners.map((_,i)=>from-owners[(i+first)%owners.length]).filter(z=>Math.abs(z)<54&&post(z)>.24)
- const z=spots.find(z=>!things.some(o=>Math.hypot(o.x-side*rail.x,o.z-z)<o.r+.4));if(z===undefined)return
- return {x:side*rail.x,z,yaw:Math.atan2(-side*30,(from-12-z)*.45)}
+ const f=floorOf(c),line=f.half+rail.off,side=c.spawn[0]<0?1:-1,from=-c.spawn[1],first=(c.circuit?.site??0)*3%owners.length,post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))},spots=owners.map((_,i)=>from-owners[(i+first)%owners.length]).filter(z=>z<f.south-5&&z>5-f.north&&post(z)>.24)
+ const z=spots.find(z=>!things.some(o=>Math.hypot(o.x-side*line,o.z-z)<o.r+.4));if(z===undefined)return
+ return {x:side*line,z,yaw:Math.atan2(-side*30,(from-12-z)*.45)}
 }

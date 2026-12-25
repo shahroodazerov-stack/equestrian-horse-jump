@@ -34,17 +34,17 @@ function teach(m:Loose['material']):Taught{
      hideDye=diffuseColor.rgb;
     #endif
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor-.13*(laidOver_-against_)+.16*against_,.2,1.);`).replace('#include <clearcoat_normal_fragment_begin>',`
+   roughnessFactor=clamp(roughnessFactor-.06*(laidOver_-against_)+.16*against_,.2,1.);`).replace('#include <clearcoat_normal_fragment_begin>',`
    if(laidOver_>.01){
     vec3 w_=normalize(laidWay_+1e-5),p_=feltAt-w_*dot(feltAt,w_)*.86;float a_=fn_(p_*250.)-.5,b_=fn_(p_*250.+7.)-.5,c_=fn_(p_*92.+3.)-.5;
-    normal=normalize(normal+laidOver_*((.34+.5*against_)*(a_*normalize(cross(normal,vec3(0.,1.,.01)))+b_*vec3(0.,1.,0.))+.30*c_*vec3(0.,1.,0.)));
+    normal=normalize(normal+laidOver_*((.20+.5*against_)*(a_*normalize(cross(normal,vec3(0.,1.,.01)))+b_*vec3(0.,1.,0.))+.16*c_*vec3(0.,1.,0.)));
    }
    if(shiver_.w>.001){
     float r_=length(feltAt-shiver_.xyz),h_=shiver_.w*.0036*sin(r_*170.-feltClock_*62.)*exp(-r_*r_*95.);
     vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1);normal=normalize(abs(det_)*normal-sign(det_)*(dFdx(h_)*r1+dFdy(h_)*r2));
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   material.specularColor*=1.+.45*(laidOver_-against_)-.35*against_;`).replace('vec3 totalDiffuse =',`{
+   material.specularColor*=1.+.10*(laidOver_-against_)-.35*against_;`).replace('vec3 totalDiffuse =',`{
     vec3 P_=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz,c_=P_-nearAll_.xyz;
     if(nearAll_.w>0.&&dot(c_,c_)<nearAll_.w*nearAll_.w){
      vec3 N_=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);float open_=1.,tight_=1.;
