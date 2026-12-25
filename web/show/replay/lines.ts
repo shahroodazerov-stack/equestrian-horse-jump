@@ -66,8 +66,8 @@ export class Lines{
    t.hidden=!p;if(!p)return
    t.className='tip '+cls;if(t.dataset.html!==html)t.innerHTML=t.dataset.html=html
    // A plate never leaves the window and never lies under the bar or the words.
-   const w=t.offsetWidth,h=t.offsetHeight,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*14)),beside=left<words.right+6,under=told?.height&&left<told.right+6?told.top:innerHeight-bar,most=beside&&!high?Math.min(words.top,under):under
-   const top=Math.max(beside&&high?words.bottom+6:8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*14))
+   const w=t.offsetWidth,h=t.offsetHeight,free=cls.includes('size')?26:14,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*free)),beside=left<words.right+6,under=told?.height&&left<told.right+6?told.top:innerHeight-bar,most=beside&&!high?Math.min(words.top,under):under
+   const top=Math.max(beside&&high?words.bottom+6:8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*free))
    t.style.transform=`translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`
   }
   const near=shot==='close',from=e.lift,past=tick>=from&&!e.stop
@@ -104,10 +104,11 @@ export class Lines{
   // The hoof at the rail, and how far it was from going clear.
   if(hoof){
    const cls=hoof.touched?'red':'gold',at=hoof.at,there=tick>=hoof.tick-.5
-   line('hoof','fine '+cls,past&&tick>=from+12&&(near||tick<hoof.tick+60),()=>{const t=Math.min(tick,hoof.tick+(near?14:26)),l:At[]=[];for(let k=near?hoof.tick-26:from+12;k<t;k+=2)l.push(film.hoof(k,hoof.limb));l.push(film.hoof(t,hoof.limb));return l})
-   line('ring',cls,there,()=>ring(at,eye,near?.085:.14))
-   line('gap','fine '+cls,there&&near,()=>[[at[0],at[1]-.046,at[2]],[at[0],at[1]-.046-hoof.air,at[2]]])
-   tip('hoof',hoof.touched?high?'bad size':'bad':'gold',there&&(near||!high),at,`<b>${limbs[hoof.limb]()}</b><span>${sum(hoof.air)}</span>`,1,near?-1:1)
+   // After the finish the side view has the measure of the take-off, and the close one the hoof.
+   line('hoof',(high?'way ':'fine ')+cls,past&&tick>=from+12&&(near||!high&&tick<hoof.tick+60),()=>{const t=Math.min(tick,hoof.tick+(near?14:26)),l:At[]=[];for(let k=near?hoof.tick-26:from+12;k<t;k+=2)l.push(film.hoof(k,hoof.limb));l.push(film.hoof(t,hoof.limb));return l})
+   line('ring',(high?'way ':'')+cls,there&&(near||!high),()=>ring(at,eye,near?.085:.14))
+   line('gap',(high?'way ':'fine ')+cls,there&&near,()=>[[at[0],at[1]-.046,at[2]],[at[0],at[1]-.046-hoof.air,at[2]]])
+   tip('hoof',hoof.touched?high?'bad size':'bad':'gold',there&&(near||!high),at,high?`<b>${sum(hoof.air)}</b><span>${limbs[hoof.limb]()}</span>`:`<b>${limbs[hoof.limb]()}</b><span>${sum(hoof.air)}</span>`,1,near?-1:1)
   }
  }
  // The words come one after the other, each when the picture shows it.

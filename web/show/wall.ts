@@ -6,7 +6,7 @@ import {entrant} from '../app/format'
 import {app} from '../app/state'
 const at=new Vector3()
 // Metres of the ring that the picture on the wall is high, and how far below the eyes its middle is.
-const high=1.15,below=.16
+const high=.78,below=.1
 // Said for every picture in which the lens is on a face, with the name that belongs to it.
 export function onWall(eye:PerspectiveCamera,who=entrant().name,actor:{face?:unknown}=app.view.actor){
  const {scene}=app.view,face=actor.face as Object3D|undefined;if(!scene||!face)return

@@ -32,7 +32,7 @@ export function ledWall(c:Course){
    vec2 lamps=vMapUv*vec2(1280.,436.)*.5,cell=fract(lamps)-.5;
    vec3 lit=texture2D(map,(floor(lamps)+.5)/(vec2(1280.,436.)*.5)).rgb,all_=texture2D(map,vMapUv).rgb;
    vec2 shot=vMapUv/vec2(.4375,1.);
-   if(on>.5&&shot.x<1.){vec3 v=max(vec3(0.),texture2D(feed,crop.xy+shot*crop.zw).rgb)*gain;v=v*(1.+v*.12)/(v+.62);all_=clamp(mix(vec3(dot(v,vec3(.3,.6,.1))),v,1.16),0.,1.);lit=all_;}
+   if(on>.5&&shot.x<1.){vec3 v=max(vec3(0.),texture2D(feed,crop.xy+shot*crop.zw).rgb);v=on>1.5?pow(v,vec3(2.2)):v*gain*(1.+v*gain*.12)/(v*gain+.62);all_=clamp(mix(vec3(dot(v,vec3(.3,.6,.1))),v,1.16),0.,1.);lit=all_;}
    // Separate diodes close to the wall. From the rail they run together.
    float near_=1.-smoothstep(.22,.6,max(fwidth(lamps.x),fwidth(lamps.y)));
    float diode=smoothstep(.46,.30,length(cell))*1.55;
@@ -77,12 +77,12 @@ export function ledWall(c:Course){
  }
  // Called on the mesh that carries the wall.
  const tune=(o:T.Object3D)=>{o.onBeforeRender=(_r,scene)=>{
-  // The face belongs to the name beside it. Of whoever has none yet the wall shows what is filmed, the middle of it.
-  const kept=scene.userData.kept as {x:number,y:number,tall:number,who:string,map:T.Texture}|undefined,face=kept&&named.includes(kept.who)?kept:undefined
+  // The face belongs to the name beside it, and it comes as it was on television. Of whoever has none yet the
+  // wall shows what is filmed, the middle of it.
+  const kept=scene.userData.kept as {who:string,map:T.Texture}|undefined,face=kept&&named.includes(kept.who)?kept:undefined
   const t=face?.map??scene.userData.feed as T.Texture|undefined;if(!t)return
-  const {width,height}=t.image as {width:number,height:number},part=(560/436)/(width/height)
-  const H=Math.min(1,1/part,face?.tall??1),W=H*part,at=(p:number,n:number)=>Math.max(0,Math.min(1-n,p-n/2))
-  live.feed.value=t;live.on.value=1;live.crop.value.set(at(face?.x??.5,W),at(face?.y??.5,H),W,H);live.gain.value=(scene.userData.exposure as number|undefined)??1
+  const {width,height}=t.image as {width:number,height:number},part=(560/436)/(width/height),H=face?1:Math.min(1,1/part),W=face?1:H*part
+  live.feed.value=t;live.on.value=face?2:1;live.crop.value.set(.5-W/2,.5-H/2,W,H);live.gain.value=(scene.userData.exposure as number|undefined)??1
  }}
  return {mat,draw,tune}
 }

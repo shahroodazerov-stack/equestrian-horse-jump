@@ -873,7 +873,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
  const limbs=settle&&float?motion():undefined
  const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
- const kept=own(surface())
+ // A piece of the finished picture for the big screens, web/show/wall.ts.
+ const clip=make('varying vec2 at;uniform sampler2D src;uniform vec4 part;void main(){gl_FragColor=texture2D(src,part.xy+at*part.zw);}',{part:{value:new T.Vector4()}}),kept=own(surface(T.LinearFilter,T.UnsignedByteType))
  const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
  const run=(m:T.ShaderMaterial,to:T.WebGLRenderTarget|null)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(scene,cam)}
  let across=0,down_=0
@@ -1018,10 +1019,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(!shot.overlay){
     let source=image
     for(const t of chain){down.uniforms.src.value=source.texture;texel(down,source);run(down,t);source=t}
-    // The big screens in the venue carry the same pictures, one frame later. A picture with the face of a
-    // rider in it is kept for them (web/show/wall.ts) until the next one comes.
+    // The big screens in the venue carry the same pictures, one frame later.
     world.userData.feed=chain[0].texture
-    if(world.userData.faced){kept.setSize(640,360);down.uniforms.src.value=chain[0].texture;texel(down,chain[0]);run(down,kept);world.userData.kept={...world.userData.faced,map:kept.texture};world.userData.faced=undefined}
     for(let i=chain.length-2;i>=0;i--){
      up.uniforms.src.value=chain[i].texture;up.uniforms.wide.value=source.texture;texel(up,source)
      up.uniforms.share.value=.62
@@ -1047,6 +1046,13 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
+   // The face of a rider stays on the big screens until the next one comes: 560 by 436 lamps of them.
+   const whom=world.userData.faced as {who:string,x:number,y:number,tall:number}|undefined
+   if(whom&&!shot.overlay){
+    const part=560/436*height/width,tall=Math.min(1,1/part,whom.tall),wide=tall*part,at=(p:number,n:number)=>Math.max(0,Math.min(1-n,p-n/2))
+    kept.setSize(560,436);clip.uniforms.src.value=picture.texture;clip.uniforms.part.value.set(at(whom.x,wide),at(whom.y,tall),wide,tall);run(clip,kept)
+    world.userData.kept={who:whom.who,map:kept.texture};world.userData.faced=undefined
+   }
    finish.uniforms.src.value=picture.texture;texel(finish,picture)
    run(finish,null)
   }finally{
@@ -1057,7 +1063,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  // Compile what the first picture did not need: the blur of a longer lens, the
  // beams, the pass that follows the limbs. Otherwise they come during the ride.
  render.warm=()=>{
-  for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade?picture:full[0]);renderer.compile(scene,cam)}
+  for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade||m===clip?picture:full[0]);renderer.compile(scene,cam)}
   limbs?.warm(renderer);renderer.setRenderTarget(null)
  }
  // What the iris is open and what the meter asks for, for the tools.

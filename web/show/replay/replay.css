@@ -12,6 +12,8 @@
 /* What is measured on the ground is read from across the room. */
 #lines .size,#lines .bar{stroke-width:calc(10*var(--u));stroke-linecap:butt}
 #lines :is(.size,.bar).under{stroke-width:calc(15*var(--u))}
+#lines .way{stroke-width:calc(5*var(--u))}
+#lines .way.under{stroke-width:calc(9*var(--u))}
 #lines .tip{position:absolute;left:0;top:0;display:flex;align-items:stretch;white-space:nowrap;font:700 max(1em,13px)/1 'Saira Variable',Arial,sans-serif;background:var(--plate);color:var(--white)}
 #lines .tip>*{padding:.32em .5em .28em}
 #lines .tip b{font-weight:700;background:var(--white);color:var(--ink)}
@@ -20,6 +22,7 @@
 #lines .tip.pair{font-size:calc(19*var(--u));font-weight:800;font-stretch:112%}
 #lines .tip.pair b{background:var(--team);color:var(--onteam);font-weight:900;font-stretch:125%}
 #lines .tip.size b{padding:.2em .32em .24em;font-size:calc(42*var(--u));font-weight:900;font-stretch:125%;line-height:1}
+#lines .tip.size span{display:grid;align-content:center;font-size:calc(20*var(--u));font-weight:800;font-stretch:112%}
 .told #spoken,.told #caption{display:none}
 /* Nobody needs the buttons while the replay runs. See rest() in film.ts. */
 .ride-ui{transition:opacity .35s}
