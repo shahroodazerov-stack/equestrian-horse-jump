@@ -240,9 +240,10 @@ def light(S,name,wide):
     rgb,w,dark=S.lay(name);L=np.log(np.maximum(rgb@[.35,.5,.15],.004))
     # In the shade of a tree the skin is compared with other skin in that shade, and the edge between the two belongs to neither.
     edge=1-.93*(4*dark*(1-dark))**.5;lit=within(L,w*edge*(1-dark)+1e-6,wide*K);dim=within(L,w*edge*dark+1e-6,wide*K);return (L-lit*(1-dark)-dim*dark)*edge,w
-def form(S,wide=.075,beta=.6,hard=False):
-    """Height in metres, slope ahead and up, the light itself, and trust, on the sheet. hard: a horse at work, whose vessels stand up."""
-    G=0;T=0;V=0;S.hard=hard
+def form(S,wide=.075,beta=.6,hard=False,shared=None):
+    """Height in metres, slope ahead and up, the light itself, and trust, on the sheet. hard: a horse at work, whose vessels stand up.
+    shared: where the mean of eleven horses (mean.py) gives the broad form. There this one keeps his vessels and folds and little of his patches."""
+    G=0;T=0;V=0;S.hard=hard;S.shared=shared;own_=1-(0 if shared is None else shared(S.x,S.y).reshape(S.x.shape))
     for name,places in ({S.name:S.q['places']} if isinstance(S,Lens) else FORM).items():
         q=S.q if isinstance(S,Lens) else PHOTOS[name];L,w=light(S,name,q.get('wide',wide))
         # The grain of the hair and of the film is no form. A vein is five to nine millimetres wide and stays, what is a hand wide stays whole.
@@ -250,7 +251,7 @@ def form(S,wide=.075,beta=.6,hard=False):
         if name==VESSELS:vein=slopes(.5*np.tanh((1.1 if hard else .8)*(b-c)/.5)*calm,q['light'],beta)
         # A broad bright place is mostly the sky in his coat and no hill. Taken as one it came back as a pale patch with a torn edge.
         broad=np.where(c>0,.17*np.tanh(c/.17),c)
-        L=broad+(1. if hard else .8)*(b-c)+(.75 if hard else .5)*(a-b);L=.60*np.tanh(L/.60)*w*(1-soft(S.x,S.y,QUIET))
+        L=broad*(.35+.65*own_)+(1. if hard else .8)*(.75+.25*own_)*(b-c)+(.75 if hard else .5)*(a-b);L=.60*np.tanh(L/.60)*w*(1-soft(S.x,S.y,QUIET))
         z,gx,gy=slopes(L,q['light'],beta);v=(soft(S.x,S.y,places)+1e-4)*w
         if name==VESSELS:V=np.stack([*vein,.8*(b-c)*calm/q['gain']])*q['gain'];own=v
         G=G+np.stack([z,gx,gy,L/q['gain']])*q['gain']*v;T=T+v
@@ -265,7 +266,7 @@ def on_skin(S,X,N,made):
     where another lens looked at the skin more squarely, that one."""
     g,z,l,t=from_side(S,X,N,made);t=t*ease(.05,.40,-N[:,2])
     for L in S.others():
-        g2,z2,l2,k=L.on_skin(X,N,form(L,hard=S.hard));k=ease(.05,.75,k)*ease(*L.q['faces'],-(N*L.flip*L.d).sum(1))*(1-.9*ease(.50,.80,-N[:,2]));n=k+(1-k)*t;m=np.maximum(n,1e-6);mix=lambda a,b:((b.T*k+a.T*(1-k)*t)/m).T
+        g2,z2,l2,k=L.on_skin(X,N,form(L,hard=S.hard,shared=S.shared));k=ease(.05,.75,k)*ease(*L.q['faces'],-(N*L.flip*L.d).sum(1))*(1-.9*ease(.50,.80,-N[:,2]));n=k+(1-k)*t;m=np.maximum(n,1e-6);mix=lambda a,b:((b.T*k+a.T*(1-k)*t)/m).T
         g,l,z,t=mix(g,g2),mix(l,l2),mix(z,z2),n
     return g,z,l,t
 def from_side(S,X,N,made):
