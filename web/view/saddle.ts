@@ -74,7 +74,7 @@ export const ride={
  thud:.016,for:.10,    // and before the knees give the ground itself: a short knock in the picture in which the first foot lands, metres and seconds
  stop:.22,dive:.12,    // the horse brakes and his rider doesn't: forward over the neck, and the eyes go down with it, then he sits back
  knock:.017,jar:.013,  // a rail: metres and radians
- trip:.25,falls:.055,late:6,aside:.07,tips:.05, // a stumble: metres that the horse is gone from under him, radians that the eyes go down after him, ticks that he is later than the horse, and metres and radians to the side of the leg that gave way
+ trip:.20,falls:-.035,late:6,aside:.07,tips:.05, // a stumble: metres that the horse is gone from under him, radians that he looks up from it, for his eyes hold the way, ticks that he is later than the horse, and metres and radians to the side of the leg that gave way
  wavers:.05,rocks:.014,shy:.05, // he doubts the fence: metres from side to side, radians, and metres that the rider sits further back
  breath:.006,shifts:.013,leans:.009, // at a halt: the horse breathes, metres, and shifts his weight every six or seven seconds, metres and radians to one side
  wide:5                // degrees the lens opens at a gallop
@@ -119,7 +119,7 @@ export function saddle(){
   const land=k*landing(o.down)*clip(s[4]/5)*clip(.45+beat.top()),hit=k*knock(o.knocks,s[0]),fell=much*stumble(o.knocks,s[0]-ride.late,o.down-ride.late/120),gives=fell*stumble.side(o.knocks,s[0]-ride.late),rests=halted(o.time??t),halts=much*g.halts,thud=k*clip(s[4]/5)*(o.down>=0&&o.down<ride.for?Math.sin(Math.PI*o.down/ride.for)**2:0),wavers=much*g.doubt*g.ground*Math.sin(a)
   const thrown=much*g.ground*brakes(t,s[4],cut)
   const tug=g.pull*(ride.arms+(1-ride.arms)*b.pull),before=Math.max(0,g.weight),behind=Math.max(0,-g.weight),flat=.5+.5*g.ground
-  const tall_=grows.track(o.rises??o.near,dt,seat.slow),forward=seat.forward-seat.sits*tall_-seat.rears[1]*g.rears+seat.folds[1]*g.folds+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug+ride.light*g.room-ride.sits*g.waits-ride.shy*g.doubt)+ride.stop*thrown+ride.on*land+.4*ride.trip*fell
+  const tall_=grows.track(o.rises??o.near,dt,seat.slow),forward=seat.forward-seat.sits*tall_-seat.rears[1]*g.rears+seat.folds[1]*g.folds+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug+ride.light*g.room-ride.sits*g.waits-ride.shy*g.doubt)+ride.stop*thrown+ride.on*land+.5*ride.trip*fell
   const up=seat.up+seat.stands*tall_-seat.folds[0]*g.folds+seat.rears[0]*g.rears+body-much*rise(t,body,ride.heave,cut)+much*flat*(-ride.drop*before+.3*ride.drop*behind)-ride.knees*land+hard*knocks*(ride.hang*b.hang-ride.seat*b.sit-ride.back*b.pair-ride.fore*b.fore)-ride.knock*hit-ride.thud*thud-ride.trip*fell+halts*ride.breath*rests.breath+much*ride.tall*g.waits
   const meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.6)
   const down=seat.down+near_.track(seat.land*(.4+.6*much)*meet-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground),dt,seat.lids)

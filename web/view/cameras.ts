@@ -74,7 +74,8 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(cam===2){
     // How near the next fence is: he looks up and the rail stands between the ears.
     // On the way down he lowers his eyes again, all of it before he lands.
-    const neck_=actor.limbs?.length?actor.limbs.reduce((a,l)=>a+l.hand.position.z,0)/actor.limbs.length:actor.face.position.z,face=V(actor.face.position.x,actor.face.position.y,beside(actor.face.position.z,neck_))
+    // Where the neck is: between his hands, as long as both are at it. A hand that pats or waves says nothing of that.
+    const at_z=actor.face.position.z,[l_,r_]=(actor.limbs??[]).map(l=>l.hand.position),apart=l_&&r_?1-smooth((l_.distanceTo(r_)-.32)/.14):0,neck_=at_z+(l_&&r_?apart*(.5*(l_.z+r_.z)-at_z):0),face=V(actor.face.position.x,actor.face.position.y,beside(actor.face.position.z,neck_))
     const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(face,{time,s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),rises:s[19]>=0?1-smooth((s[19]-.4)/.6):s[20]>=0?smooth((seat.tall[0]-s[21])/(seat.tall[0]-seat.tall[1])):0,down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks,aids:(look as {rider?:{aids?:{room:number,waits:number}}}).rider?.aids})
     // He goes over to the new side within a tenth of a second, and in between the neck stays in the middle of what he sees.
     e.side=beside(e.side,neck_,.17)
