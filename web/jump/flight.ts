@@ -27,25 +27,26 @@ export function opens(until:number,gap:number,seconds:number,form:Form,manner:Ma
 }
 // What one leg does in the air that is his alone, clear of the rails: before them, behind them, and over them only upwards and only as far as
 // there is air under the hoof already (room, in metres), or a rail would fall that he does not touch.
+// speed: at a gallop the rail is behind him in half the time, so there every way of his own takes more metres to begin.
 // first: this is the foreleg that comes down first. past: the last rail lies behind this hoof, or left metres before it.
 // A hoof that hangs behind the place where the core has it comes to the last rail later than there, and lower: so at that rail it is back in its place. Returned are metres and a share of the curl.
-export type Air={fore:boolean,first:boolean,flight:number,until:number,gap:number,past:boolean,left:number,room:number}
-export function ownWay(top:Partial<Top>,{fore,first,flight,until,gap,past,left,room}:Air){
+export type Air={fore:boolean,first:boolean,flight:number,until:number,gap:number,past:boolean,left:number,room:number,speed?:number}
+export function ownWay(top:Partial<Top>,{fore,first,flight,until,gap,past,left,room,speed=6}:Air){
  const {hangs=0,throws=0,holds=0,trails=0,tucks=0,heels=0,aside=0}=top,o={ahead:0,up:0,aside:0,curl:0}
  const put=(w:number,ahead:number,up:number,curl:number)=>{o.ahead+=w*ahead;o.up+=w*up;o.curl+=w*curl}
- const clear=smooth((gap-.10)/(fore?1.1:1.4)),above=smooth((room-.06)/.22)*(fore?1:smooth(left/.5))
+ const pace=Math.max(1,speed/6),clear=smooth((gap-.10)/((fore?1.1:1.4)*pace)),above=smooth((room-.06)/.22)*(fore?1:smooth(left/.5))
  if(fore){
   const folded=smooth((flight-.04)/.20)*smooth((.72-flight)/.20)
   // Over the rail itself the knee that hangs comes up a little, or the cannon under it would go through.
   const near=1-smooth((gap-.10)/.7)
   if(first)put(hangs*folded,-.20+.08*near,.055*near-.05*(past?clear:0),.28)
   put(holds*folded*Math.max(clear,above),.03,.07,.10)
-  if(past){const w=smooth((flight-.15)/.25)*smooth((gap-.05)/.35)*smooth((until-.05)/.16);put(throws*w,.20,.08,-.35);put(holds*w,-.15,.15,.30);if(first)put(hangs*w,-.06,-.10,.10)}
+  if(past){const w=smooth((flight-.15)/.25)*smooth((gap-.05)/(.35*pace))*smooth((until-.05)/.16);put(throws*w,.20,.08,-.35);put(holds*w,-.15,.15,.30);if(first)put(hangs*w,-.06,-.10,.10)}
   // The one he lands on first reaches for the ground while the other is still folded, whoever he is. Side by side they are two posts.
-  if(past){const w=smooth((.36-until)/.14)*smooth((gap-.05)/.35)*(1-.6*holds);if(first)put(w*smooth((until-.06)/.10),.04,-.10,-.20);else put(w*smooth((until-.005)/.11),-.07,.27,.45)}
+  if(past){const w=smooth((.36-until)/.14)*smooth((gap-.05)/(.35*pace))*(1-.6*holds);if(first)put(w*smooth((until-.06)/.10),.04,-.10,-.20);else put(w*smooth((until-.005)/.11),-.07,.27,.45)}
  }else{
   // From the push until the forehand is down. Near a rail only with air under him.
-  const w=smooth((flight-.06)/.20)*smooth((until-.02)/.14)*Math.max(clear,above)
+  const w=smooth((flight-.06)/.20)*smooth((until-.02)/.14)*(1-(1-clear)*(1-above))
   put(trails*w*(first?1-.9*hangs:1),-.28,-.09,-.35);put(heels*w,-.16,.12,.35)
   o.aside=.17*aside*smooth((flight-.30)/.35)*smooth((until+.05)/.20)
  }

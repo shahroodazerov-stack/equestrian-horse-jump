@@ -26,7 +26,8 @@ export const rollOver=(fore:boolean,x:number,high:number,flex:number,speed=0,sho
  const fast=Math.max(smooth((speed-6.3)/3),short)
  // The fast foreleg of a canter. Off the ground the core curls the hoof in the course of six ticks, and what it had rolled over its toe was gone after two: between
  // them it tipped back by fifteen degrees, the fetlock went backwards and was then whipped forward by 12 cm in a tick, and the knee with it. Now one goes over into the other.
- if(fore&&picks)return .88*smooth((.39+.07*fast-x+.5*Math.min(.2,high))/(.47+.04*fast))*(1-smooth(flex/1.05))
+ // It also begins four centimetres sooner than below: a hoof that was still half flat when it had to leave flew up in a tick.
+ if(fore&&picks)return .88*smooth((.43+.07*fast-x+.5*Math.min(.2,high))/(.47+.04*fast))*(1-smooth(flex/1.05))
  // Out of a jump the hind hoof trails behind him, sole to the sky, for as long as the leg is at full stretch. It was laid flat within four ticks of leaving the
  // ground: the hock was pulled back by five centimetres in each of them, and stopped dead.
  return .88*smooth(((fore?.39+.07*fast:-1.13+.11*fast)-x)/((fore?.47:.45)+(fore?.04:.09)*fast))*(1-smooth((high-.01)/(picks?.42:.15)))*(1-smooth(flex/1.1))
@@ -45,7 +46,11 @@ export const overshoot=(x:number,high:number)=>{const over=Math.max(0,x-1.31);re
 // And it lifts a forefoot off the ground at three metres a second from one tick to the next: the knee, that had gone back and hardly up, was thrown up by
 // eight centimetres. Metres that it is lower at first. It counts behind him only, where he picks it up, and not where he puts it down.
 export const picked=(x:number,high:number)=>high<=0?0:high*LAG/(high+LAG)*smooth((.62-x)/.17)
-const LAG=.05
+const LAG=.02
+// The lift that the picture adds is a share of the height that the foot has. It comes in with the first sixteen centimetres, or the hoof leaves the ground at twice the speed.
+// Who goes off without having got ready still has it in the air, and there the foot is three times as high as in a stride: it was carried up to
+// the elbow, half a metre above the core. What is more than a stride has does not count.
+export const strideHigh=(high:number)=>high<.30?high*smooth(high/.16):.30+.08*(1-Math.exp((.30-high)/.08))
 // share is what this horse adds or takes off by its own way of going, at every gait.
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6,trotting=0){
  return air?0:(usual*gaits.canter+trotting*gaits.trot+share*(.85*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))

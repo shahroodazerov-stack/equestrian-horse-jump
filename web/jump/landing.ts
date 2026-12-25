@@ -59,7 +59,7 @@ export function reaches(time:number,speed:number,leading:number,foot=0,ahead=0){
  // Lifted again it goes forward, three centimetres for each one up.
  const wide=Math.max(0,ahead-3*foot*ramp(time,.06,.10)-.26),spared=wide*wide/(wide+.09)
  const stays=leading*Math.max(0,APART*ramp(time,-.24,-.02)-spared)*(1-ramp(time,stands(speed),stands(speed)+.13))
- const still=time>=0&&time<.06?.65*leading*Math.min(foot,.15):0
+ const still=time>=0&&time<.06?.65*leading*Math.min(foot,.15)*ramp(time,0,.025):0
  return Math.max(far*swing(left/OPENS),still)+stays
 }
 // The ground under a forefoot that the picture has put way metres farther on than the core, from x: how high it lies there, and how much it has

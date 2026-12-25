@@ -30,9 +30,9 @@ import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {underBody,underHoof} from './horse/field-form'
 import {changeOf,notYet,parts,readiness,rearing,regained,resigned,slowed,steady,stillThere,summed} from './horse/gait-change'
-import {arrives} from './horse/touchdown'
+import {arrives,carriesOn} from './horse/touchdown'
 import type {Shoes} from './plant'
-import {curl,folding,overshoot,picked,receiving,rollOver,swingLift,twiceHill} from './horse/gait-limb'
+import {curl,folding,overshoot,picked,receiving,rollOver,strideHigh,swingLift,twiceHill} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
@@ -557,14 +557,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const landing_=revision>=strides,since_=(t?:number)=>!air&&(t??9)<landing-.004?-1:1,led=s[8]*since_(way.changed)*since_(way.earlier)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
-   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
+   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1],s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
    const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0,ground=(x:number)=>xc?localHeight(x,toe.z)-s[33]:0
    if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
     toe.x+=carryFore
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     const more=knees*folding(toe.x)
-    toe.y+=more*high-(landing_?picked(toe.x,high)*(air?1-ease(clip(fly*s[43]/.16)):1):0);flex*=1+.4*more;carry=clip(more/.6)*ease(clip(high/.2))
+    toe.y+=more*(landing_?strideHigh(high):high)-(landing_?picked(toe.x,high)*(air?1-ease(clip(fly*s[43]/.16)):1):0);flex*=1+.4*more;carry=clip(more/.6)*ease(clip(high/.2))
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
     if(!air&&hung)toe.x-=overshoot(toe.x,high)
     // The first and the second forefoot of a landing: jump/landing.ts.
@@ -611,13 +611,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     // And what he does over the highest point that no other horse does.
     if(landing_&&owns){
      const {past,left,gate}=railOf([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),foot=gate&&xc?groundAt(field,gate.p[0]-gate.d[0]*.4,gate.p[1]-gate.d[1]*.4)-s[33]:0
-     const own=ownWay(jumps,{fore,first:side*s[8]<0,flight:(fly*s[43]-shove)/Math.max(.2,s[43]-shove),until:(1-fly)*s[43],gap,past,left,room:toe.y-foot-(gate?.h??0)});toe.x+=own.ahead;toe.y+=own.up;toe.z+=own.aside;flex*=1+own.curl
+     const own=ownWay(jumps,{fore,first:side*s[8]<0,flight:(fly*s[43]-shove)/Math.max(.2,s[43]-shove),until:(1-fly)*s[43],gap,past,left,room:toe.y-foot-(gate?.h??0),speed});toe.x+=own.ahead;toe.y+=own.up;toe.z+=own.aside;flex*=1+own.curl
     }
    // The forefeet stand and the hind ones are still over the back rail: they fell by two centimetres in the tick of the touch.
    }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-ground(toe.x),fore)
    // It is drawn back before it touches and slides into its print: touchdown.ts. Behind a fence the forefeet have a way of their own.
-   const slid=landing_&&shoes?.stood&&!(fore&&(air||incoming<.22))?(stride.canter+stride.gallop)*arrives(fore,toe.x,toe.y-ground(toe.x),speed,shoes.stood[i],air?120*fly*s[43]:-1):0
+   const slid=landing_&&shoes?.stood&&!(fore&&(air||incoming<.18))?(stride.canter+stride.gallop)*(fore?ease(clip((incoming-.18)/.08)):1)*arrives(fore,toe.x,toe.y-ground(toe.x),speed,shoes.stood[i],air?120*fly*s[43]:-1,stride.gallop):0
    toe.x-=slid
+   if(landing_&&!fore&&!air&&landing>.25)toe.x+=stride.canter*carriesOn(side*s[8]>0,speed,120*(way.changed??1))
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
    const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0
