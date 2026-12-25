@@ -32,7 +32,6 @@ export type Outcome={rows:Line[],place:number,waiting:boolean,class:Course,first
 // Everything that more than one part of the flow reads or changes.
 export type State={
  duel:Duel|undefined
- clock:Course|undefined // the short course against the clock, web/interface/clock.ts
  region:number
  withGhost:boolean
  ghost:Ghost|undefined
@@ -203,7 +202,7 @@ export const app:State={
  bowStart:0,
  earned:[],
  outcome:undefined,
- grandPrix:undefined,duel:undefined,clock:undefined,
+ grandPrix:undefined,duel:undefined,
  ceremony:undefined!,
  ceremonyStart:0,
  reel:undefined,

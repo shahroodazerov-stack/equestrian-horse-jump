@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {visit,stops,mounts,formerly} from '../content/circuit'
+import {visit,stops,mounts,coursesAt} from '../content/circuit'
 import {len,type Course} from '../content/courses'
 import {empty,hash} from '../web/sim'
 import {Run} from '../web/run'
 import {checked,fresh} from '../web/vault'
-const tour=stops.map((_,i)=>[formerly(i)[2],formerly(i)[1]])
+const tour=stops.map((_,i)=>[coursesAt(i)[2],coursesAt(i)[1]])
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const routes=new Set<string>(),scores=[]
 assert.equal(tour.length,stops.length)

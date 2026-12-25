@@ -36,7 +36,7 @@ canvas#arena,#behind,#ui,.cover{position:fixed;inset:0;width:100%;height:100%;to
 @keyframes page-in{from{transform:translateX(-12%)}}
 /* The game opens on the first picture of the film behind the main menu, so that
    the menu is there before one sees it come. */
-#load{z-index:10;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:6vh var(--edge) 4vh;color:#fff;background:#0b0c0d url(/film/sun.webp) 78% 50%/cover}
+#load{z-index:10;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:6vh var(--edge) 4vh;color:#fff;background:#0b0c0d url(/film/ring-a.webp) 78% 50%/cover}
 #load:before{content:'';position:absolute;inset:0;z-index:-1;background:#0008}
 #load small{color:#fff;font-weight:600;font-stretch:80%;font-size:1.32rem;max-width:34rem;line-height:1.25}
 /* A pole that comes together piece by piece. */
@@ -281,7 +281,6 @@ canvas#arena.away{opacity:0}
 #note.call{font-size:1.32em;padding:.5em .85em}
 #note b{margin-left:.6em}
 #note kbd{margin:0 .3em 0 .1em}
-:is(#note,#cue) .close kbd{margin:0 .08em 0 0}
 /* On a narrow screen the hint stands below the name of the course. */
 @media (max-width:1100px){#note{top:17vh}}
 /* Replays, photographs and presentations: the picture, and the buttons on a

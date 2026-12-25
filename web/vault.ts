@@ -151,7 +151,7 @@ export function checked(x:Disk){
   Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+(?:-[a-z0-9]+)*-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
- assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+8&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
+ assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
  const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),tack=checkedTack(x.tack)
  return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }

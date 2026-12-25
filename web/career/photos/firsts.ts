@@ -47,8 +47,8 @@ export function firstText(f:First):string{
   case 'stop':return tr`First refusal`
   case 'over':{
    const water=f.what==='water'
-   if(f.day!==undefined){const d=say(days[f.day]);return water?tr`First time over water since the stop on ${d}`:tr`First clear combination since the stop on ${d}`}
-   if(f.place){const city=places[f.place].city;return water?tr`First time over water since the stop in ${city}`:tr`First clear combination since the stop in ${city}`}
+   if(f.day!==undefined){const d=say(days[f.day]);return water?tr`First time over water since the stop on ${d}`:tr`First time through a combination since the stop on ${d}`}
+   if(f.place){const city=places[f.place].city;return water?tr`First time over water since the stop in ${city}`:tr`First time through a combination since the stop in ${city}`}
    return tr`First time over water since ${month(f.at!)}`
   }
  }

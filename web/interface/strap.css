@@ -47,10 +47,6 @@
 .no-strap .strap.signed .me>:not(.who){display:none}
 #cue{align-items:center;height:2.07em;font-size:1.16em;padding:0 .95em 0 .7em}
 #cue>*{flex:none}
-/* A sentence with a key in it runs on as a sentence. */
-#cue:has(.said){padding-inline:.95em}
-#cue .said kbd{margin:0 .3em 0 .1em}
-#cue .said .close kbd{margin-right:.08em}
 #cue:not(:has(kbd)){padding-inline:.95em}
 #cue.ready{background:#fff;color:#0b0c0d}
 #cue kbd{font-size:.9em;margin:0 .6em 0 0}
