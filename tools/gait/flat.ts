@@ -21,11 +21,14 @@ export const sharp=[
  {name:'halt',at:0,bend:0,ask:0},{name:'walk',at:1,bend:0,ask:1},{name:'canter',at:4,bend:0,ask:1},{name:'on',at:4.1,bend:0,ask:1},
  {name:'to halt',at:10,bend:0,ask:4},{name:'stands',at:12.5,bend:0,ask:0},{name:'off',at:15,bend:0,ask:1},{name:'up',at:15.1,bend:0,ask:1},{name:'and up',at:15.2,bend:0,ask:1},{name:'end',at:22,bend:0,ask:0}
 ] as const
-export function ridden({version=newest(0),horse=0,to=35,plan='parts'}:{version?:number,horse?:number,to?:number,plan?:'parts'|'sharp'}={}){
+// The canter for ten seconds straight ahead, to see how he goes when nothing is asked of him.
+export const straight=[{name:'halt',at:0,bend:0,ask:0},{name:'walk',at:.5,bend:0,ask:1},{name:'trot',at:1.5,bend:0,ask:1},{name:'canter',at:3,bend:0,ask:1},{name:'end',at:14,bend:0,ask:0}] as const
+const plans={parts,sharp,straight}
+export function ridden({version=newest(0),horse=0,to=35,plan='parts'}:{version?:number,horse?:number,to?:number,plan?:keyof typeof plans}={}){
  const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),c=place(),help=packAssists(presets.guided,version)
  const r=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)}})
  for(let i=0;i<120*to&&!r.finished;i++){
-  const t=i/120,q=(plan==='sharp'?sharp:parts).findLast(p=>p.at<=t)!,m=empty();m[0]=q.bend;m[5]=Math.abs(t-q.at)<.004?q.ask:0;m[6]=help;r.step(m)
+  const t=i/120,q=plans[plan].findLast(p=>p.at<=t)!,m=empty();m[0]=q.bend;m[5]=Math.abs(t-q.at)<.004?q.ask:0;m[6]=help;r.step(m)
  }
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,0,d.help,0,0,d)
 }
