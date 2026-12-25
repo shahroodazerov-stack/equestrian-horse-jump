@@ -27,6 +27,7 @@ import {quarters} from './pelvis'
 import {levelled,liftOf} from './horse/stride-behind'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
+import {underBody,underHoof} from './horse/field-form'
 import {changeOf,notYet,parts,readiness,rearing,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift,twiceHill} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
@@ -183,7 +184,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   let pitch=rearing(s,revision)+wave.pitch+going.pitch+(lacks&&!air?tips(lacks,landing,speed):0)
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?standOn(field,u,v):terrain(u,v)}
-  const grade=xc?Math.atan2(localHeight(.72,0)-localHeight(-.72,0),1.44):0
+  const under=(x:number,z:number)=>field&&revision>=26?underBody(d=>localHeight(x+d,z)):localHeight(x,z)
+  const grade=xc?Math.atan2(under(.72,0)-under(-.72,0),1.44):0
   pitch+=grade*(1-k*.75)
   // The pelvis follows the pushing hind pair. At the opposite end of
   // flight the ribcage yields to the first carrying forelimb. Preserve
@@ -372,7 +374,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // What it feels goes on top of that, through the same joints (reactions.ts).
   for(const k in form)form[k as keyof typeof form]+=mood[k as keyof typeof form]
   pitch+=form.pitch;sink-=mood.up
-  const crossfall=xc?Math.atan2(localHeight(0,-.48)-localHeight(0,.48),.96):0
+  const crossfall=xc?Math.atan2(under(0,-.48)-under(0,.48),.96):0
   // Carry the rib cage over the supporting diagonal. The gait mix
   // changes continuously, with a short handover to the jump pose.
   const walk=1-ease(clip((speed-1.55)/1.29))
@@ -406,7 +408,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
-  const loosely=(1-k)*ease(clip((.80-s[11])/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing+(revision<26?0:own*stride.canter*manner.crook)
+  const loosely=(1-k)*ease(clip((.80-(revision<26?s[11]:steady(s,11)))/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing+(revision<26?0:own*stride.canter*manner.crook)
   const veer=new T.Matrix4().makeRotationY(turned)
   veer.setPosition(.15*(1-cos(turned)),0,.15*sin(turned))
   // base carries shoulders, neck and pelvis. The ribs between them, with saddle and
@@ -579,8 +581,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
    const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0
-   const slope=groundWeight?Math.atan2(localHeight(toe.x+.084,toe.z)-localHeight(toe.x-.084,toe.z),.168)*groundWeight:0
-   const bank=groundWeight?Math.atan2(localHeight(toe.x,toe.z-.07)-localHeight(toe.x,toe.z+.07),.14)*groundWeight:0
+   const tilt=revision<26?Math.atan:underHoof,slope=groundWeight?tilt((localHeight(toe.x+.084,toe.z)-localHeight(toe.x-.084,toe.z))/.168)*groundWeight:0
+   const bank=groundWeight?tilt((localHeight(toe.x,toe.z-.07)-localHeight(toe.x,toe.z+.07))/.14)*groundWeight:0
    // Turn about the terrain normal, then flex in the shoe frame.
    // The entire distal chain follows this transform, including IK.
    const yaw=shoes?.[i]??0

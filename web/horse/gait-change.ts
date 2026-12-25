@@ -41,8 +41,9 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
 // A fright makes him hot in one tick, and he does not grow by a hand's breadth in it.
+// One more stride before a fence costs him a fifth of his balance (11) in one tick, and his hips swung out by two degrees with it.
 // While he stands the core keeps the bend of his neck, and it lets go of it in the tick in which he walks on: nine degrees.
-const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -164,10 +165,11 @@ export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:n
 // How ready he is to take off (36). The core lets go of that at a no as fast as it was growing the tick before, and croup, back and
 // neck hang on it. A body gathers itself a little farther, comes to rest and only then lets go.
 // When he puts in one more short stride after all, the core lets go of it and takes it up again from one tick to the next, and the croup
-// stopped dead there: going down it is the mean of the last eighth of a second.
+// stopped dead there: going down it is the mean of the last eighth of a second. When he gathers himself again before that has run out,
+// the one goes over into the other in a bow, or his neck turned round on the spot.
 export function readiness(s:Float32Array,version:number){
  if(version<26||s[19]>=0)return s[36]
- const {lost}=changeOf(s,version),own=Math.max(s[36],steady(s,36)),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
+ const {lost}=changeOf(s,version),late=steady(s,36),wide=.2*smooth(Math.min(s[36],late)/.3),near=wide?clip(1-Math.abs(s[36]-late)/wide):0,own=clip(Math.max(s[36],late)+wide*near*near/4),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
  return on?own+on*(Math.max(own,coasts(lost!.had.ready,lost!.grew!,3,lost!.since*120))-own):own
 }
 // How ready he was when he said no, and what is left of that for whatever comes back slowly then: none after a third of a second.
