@@ -60,14 +60,17 @@ export function moodOf(c:Course):MoodName|undefined{
  if(scene==='hall'||scene==='glass')return
  return 'midday'
 }
-const onTurf=.80
+// Turf gives back a ninth of the light and sand a third. The curve that gives sand its depth
+// lies on grass where that is in the shade already: with .80, a curve of .66 and a black of .048
+// a lawn in the shade came out at a lightness of 13 to 24, a cellar, and in the sun at 38. At a
+// show it is 42 to 58 in the sun and never below 24.
+const onTurf={open:.91,curve:.62,black:.45,fill:.28}
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
  const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
- // Turf gives back a third of what sand does, and the meter takes a green ring for dusk: it
- // opened by more than a stop, and grass in the sun lay as pale as straw. A man at a camera
- // looks at the white rails and stops down again.
- if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night)mood.open*=onTurf
+ // The meter takes a green ring for dusk and opens by more than a stop, so that grass in the
+ // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
+ if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry

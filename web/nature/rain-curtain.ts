@@ -25,9 +25,9 @@ export function rainCurtain(s:Shower,cx:number,cz:number,land:T.ShaderMaterial,d
     float thread=noise(vec2(lean*.021,y*.0011+clock*.05))*.42+noise(vec2(lean*.057+9.,y*.0019+clock*.09))*.32${low?'+.13':'+noise(vec2(lean*.143+4.,y*.0034+clock*.16))*.26'};
     float body=noise(vec2(lean*.0036+3.,2.7+y*.0007))*.62+noise(vec2(lean*.0088,7.1+y*.0012))*.38,side=min(at_.x,1.-at_.x);
     // Soft at both sides, thin where one shaft ends and the next begins, gone where it leaves the cloud.
-    float a=smoothstep(.0,.34,side+.20*(body-.5))*(.34+.66*smoothstep(.30,.62,body))*(.80+.26*(thread-.5))*smoothstep(1.,.45,at_.y+.16*(body-.5));
-    // The falling water is darker than the cloud it comes from and paler where the sun reaches it.
-    vec3 sky_=air(h,.13)*dim;float grey=dot(sky_,vec3(.3,.6,.1));vec3 veil=mix(sky_,vec3(grey),.30)*mix(.86,1.07,smoothstep(.15,.85,thread*.45+body*.55))*vec3(.94,.99,1.05);
+    float a=smoothstep(.0,.34,side+.20*(body-.5))*(.34+.66*smoothstep(.30,.62,body))*(.86+.13*(thread-.5))*smoothstep(1.,.45,at_.y+.16*(body-.5));
+    // The falling water is darker than the sky behind it, in one broad sheet: pale threads were taken for rays of the sun.
+    vec3 sky_=air(h,.13)*dim;float grey=dot(sky_,vec3(.3,.6,.1));vec3 veil=mix(sky_,vec3(grey),.30)*mix(.68,.84,smoothstep(.15,.85,thread*.22+body*.78))*vec3(.96,.99,1.03);
     float ring=acos(clamp(dot(d,-sun),-1.,1.))*57.29578,t=(ring-40.6)/1.9,o=(ring-50.2)/3.1;
     vec3 bow=exp(-pow((vec3(t)-vec3(.98,.55,.10))/vec3(.30,.27,.30),vec3(2.)))+.22*exp(-pow((vec3(o)-vec3(.05,.45,.92))/vec3(.30,.27,.30),vec3(2.)));
     // Inside the first bow the drops send a little of every colour, between the two hardly any.

@@ -115,24 +115,28 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,rises=(s[16]-liftOf(s,version,landed(s,events)))/.075
  // It comes to its end softly: into a fence he goes deeper than that, and where it was cut off the croup jumped by 16 mm in a tick.
  const high=rises/Math.sqrt(Math.sqrt(1+rises**4))
+ // Three of these signs hold the croup still while the back goes up and down, and every horse has a little of one of them: at a good canter
+ // in Paris it had 7 to 13 cm left and at the trot 3.5, where real ones have 16 to 24 and 8 to 10. From 26 on they take a third of that.
+ // Only who is collected as far as it goes keeps the level croup: good riders of today have .7 between two fences and .85 in one stride out of ten.
+ const still_=version<26||taught(s,version)?1:.35,level=Math.max(still_,smooth((f-.70)/.10))
  // Collected. He goes up more and on less: with every stride withers and rider are carried up in front of a croup that
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
  const flexed=(1-smooth((-s[4]*s[32]/9.81-.02)/.12))*(1-strong(against)),up_=leaps*bound(phase)
- add(m,round,{neck:.315-.11*strong(against)-.045*up_,head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105,sink:.084+.045*high,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
+ add(m,round,{neck:.315-.11*strong(against)-.045*up_,head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105,sink:.084+.045*high*level,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
  ears(m,-.18*round)
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, the hind feet are left behind and drag out from under the tail, which is a dead rope between the quarters.
  // With the rider up off his back the neck does not sink as far: his hands go forward with it, and there they end.
  // Not so at the walk: on a long rein he walks with a back that swings more than ever, and the tail swings with it.
  const fast=1-runs.walk
- add(m,long,{neck:-.240+.110*clip(s[Aid.Weight]),head:.270,chest:-.040,up:-.095,pitch:-.006,tuck:-.200,sink:.012+.085*high,arch:-.006,step:-.30,under:-.12,trail:.17,ahead:.085,bounce:-.20,crest:-.010,clamp:.55*fast,lilt:-.60*fast})
+ add(m,long,{neck:-.240+.110*clip(s[Aid.Weight]),head:.270,chest:-.040,up:-.095,pitch:-.006,tuck:-.200,sink:.012+.085*high*still_,arch:-.006,step:-.30,under:-.12,trail:.17,ahead:.085,bounce:-.20,crest:-.010,clamp:.55*fast,lilt:-.60*fast*still_})
  m.curl[0]-=.25*long;m.curl[2]-=.25*long
  // On the forehand. He runs away downhill, flat and hasty: withers and rider have sunk in front and hardly go up and
  // down any more, the croup stands higher than the saddle cloth through the whole of the stride, and every forefoot that
  // comes down in front of it throws it up once more against the rider's back, tail and all.
  const thud=leaps*knock(phase)+steps_*(.5-.5*Math.cos(2*phase-.4))
- add(m,heavy,{neck:-.330-.040*thud,head:.130,chest:-.050-.015*thud,up:-.130-.012*thud,pitch:-.140-.035*thud,tuck:-.050-.070*thud,sink:-.066+.026*high*leaps-.040*thud,step:-.30,under:-.030,bounce:-.42,crest:-.006,clamp:.45*(1-clip(thud)),flag:.30*clip(thud)})
+ add(m,heavy,{neck:-.330-.040*thud,head:.130,chest:-.050-.015*thud,up:-.130-.012*thud,pitch:-.140-.035*thud,tuck:-.050-.070*thud,sink:-.066+.026*high*still_*leaps-.040*thud,step:-.30,under:-.030,bounce:-.42,crest:-.006,clamp:.45*(1-clip(thud)),flag:.30*clip(thud)})
  const nods=lies.neck/lies.body-1;if(nods)m.neck-=nods*(.330*heavy+.240*long),m.head+=nods*(.130*heavy+.270*long)
  // Above nought to the right. His legs stay where they are under one side and the trunk tips over them like a table with a
  // short leg: the farther up, the farther over, so the rider hangs out most. That hip sinks, the back is bent and

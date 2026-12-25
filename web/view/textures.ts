@@ -67,6 +67,11 @@ async function compressed(name:string,w:Want){
  if(!w.near){const full=(t.mipmaps as unknown as Level[]).slice();large.push({t,full,w});fit(t,full,w)}
  return t as T.Texture
 }
+// The compressed file or nothing, for whoever has the picture in another form as well.
+export async function smaller(name:string,w:Want={}):Promise<T.CompressedTexture|undefined>{
+ if(!packed[name]||compare.off||!known)return
+ try{return await compressed(name,w) as T.CompressedTexture}catch(e){console.warn(name+'.ktx2: '+(e instanceof Error?e.message:e))}
+}
 export async function picture(name:string,w:Want={}):Promise<T.Texture>{
  let t:T.Texture|undefined,img:HTMLImageElement|undefined
  const small=!!packed[name]&&!compare.off,webp=async()=>{const i=new Image();i.src='./'+name+'.webp';await i.decode();return i}

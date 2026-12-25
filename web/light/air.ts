@@ -40,13 +40,18 @@ export function houseLights(){
   if(fogDensity>.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
-   // Geneva: the lamps end at the rail. The first rows have what the sand gives back, the
-   // steep ones above them little and the roof nothing. Doha: a warm edge from the shells.
-   if(fogDensity<1.5){vec2 q=vec2(at.x/${final.x},(at.z-${final.z})/${final.l});out_=length(max(abs(vec2(at.x,at.z-${final.z}))-vec2(${final.x},${final.l}),0.));float mid_=exp(-1.1*dot(q,q)*dot(q,q)),off_=smoothstep(.5,9.,out_);
-    // Every second lamp is drawn in to a spot: a rider comes out of one, is darker for a stride and rides into the next.
-    vec2 c_=vec2(at.x+(mod(floor((at.z+60.)/13.),2.)<.5?0.:6.5),at.z+60.),n_=vec2(floor(c_.x/13.+.5),floor(c_.y/13.)),e_=(vec2(c_.x-13.*n_.x,c_.y-13.*n_.y-6.5)-1.5*vec2(sin(n_.x*5.1+n_.y*2.3),cos(n_.x*3.7+n_.y*4.9)))/(4.5+.7*sin(n_.x*2.9+n_.y*7.));
-    float spot_=smoothstep(1.24,.52,length(e_))*(1.-smoothstep(5.,9.,at.y));vec3 tint_=mix(vec3(1.05,.99,.90),vec3(.94,1.,1.08),step(0.,sin(n_.x*8.+n_.y*3.)));
-    gl_FragColor.rgb*=mix(vec3(.40+.17*mid_)+.86*spot_*tint_,mix(vec3(.50,.52,.56),vec3(.20,.22,.27),smoothstep(3.,12.,at.y)),off_)*mix(1.,.40,smoothstep(12.,23.,at.y));}
+   // Geneva, a final in the dark, in a ring of fifty by ninety metres. The lamps of the bridges are aimed at the fences, and the pools
+   // there (nightfall.ts) run into each other. Between them the sand is half dark, a little lighter
+   // under each bridge. A horse and a fence stand in the light of several lamps from the side, so
+   // they lose little of it. The house lights are down: the first rows have what comes off the
+   // sand, warm, and those behind them a cool rest.
+   if(fogDensity<1.5){
+    vec2 q=vec2(at.x,at.z-${final.z});out_=length(max(abs(q)-vec2(${final.x},${final.l}),0.));
+    float pool=.40+.14*cos(.31416*q.y)*cos(.2856*q.x);
+    pool=mix(pool,.86+.5*(pool-.40),smoothstep(.08,.45,at.y));
+    vec3 house=mix(vec3(.085,.105,.155)+vec3(.62,.54,.44)*exp(-out_/3.6),vec3(.085,.10,.14),up);
+    gl_FragColor.rgb*=mix(vec3(pool),house,max(smoothstep(0.,5.,out_),up*.9));
+   }
    // Paris, the prize-giving. The beams are in web/sun-shadow.ts and stay as they are. What
    // is left of the house light lies on the seats, and one wide soft lamp on the stairs.
    else if(fogDensity>5.5){
@@ -75,10 +80,14 @@ export function houseLights(){
    // the middle and at the rail. The faces of the first rows are lit, the tenth row and the roof hardly, and what stands a
    // hundred metres off has only the light of its own windows.
    else if(fogDensity>2.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(.60+.50*exp(-dot(q,q))),vec3(.60,.61,.63)*(1.-.88*smoothstep(1.,9.5,at.y))*mix(1.,.045,smoothstep(16.,80.,out_)),smoothstep(-.5,7.,out_));}
-   // The masts reach the middle best, and the last metres of sand are left to the shells.
-   // Each lamp has its own spot on the sand, no two alike. Between them the floor falls to half, a rider only to four fifths.
-   else{float pool_=smoothstep(.30,.86,.5+.5*sin(at.x*.40+1.3*sin(at.z*.17+.6))*cos(at.z*.35+1.2*sin(at.x*.15+2.))),low_=1.-smoothstep(.04,.55,at.y);
-    gl_FragColor.rgb*=mix(vec3(1.-.42*smoothstep(.35,1.15,length(at.xz/vec2(46.,62.))))*mix(1.,mix(mix(.80,.46,low_),1.30,pool_),1.-smoothstep(4.,10.,at.y))*mix(vec3(.93,.98,1.10),vec3(1.05,1.,.92),pool_),vec3(.62,.50,.40),smoothstep(-2.,7.,out_-2.*(1.-up)));}
+   // Doha. Broad pools thirty metres apart. Between them there is less of the white lamps and the
+   // blue of the sky shows on the sand; whoever stands there has the light of the masts on his
+   // side and loses little. The last metres to the rail are left to the shells, and gold.
+   else{
+    float c_=.5+.5*cos(3.14159*(at.x+at.z)/30.)*cos(3.14159*(at.x-at.z)/30.),pool=c_*sqrt(c_)*(1.-.45*smoothstep(.55,1.15,length(at.xz/vec2(46.,62.))));
+    vec3 ring=mix(vec3(.34,.41,.58),vec3(1.12,1.08,1.),pool);ring=mix(ring,.62+.40*ring,smoothstep(.10,.60,at.y));
+    gl_FragColor.rgb*=mix(ring,vec3(.62,.50,.40),smoothstep(-2.,7.,out_-2.*(1.-up)));
+   }
   }
   #endif`)
 }

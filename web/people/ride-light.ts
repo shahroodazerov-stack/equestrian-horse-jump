@@ -31,7 +31,7 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 type Manner={most:number,least:number,lean:number,gap:number,hinge:number,loin:number,waits:number,back:number,elbow:number,shoulders:number,sway:number,crook:number,breath:number,round:number,chin:number,tilt:number,heel:number,fists:readonly [number,number,number]}
 const six:readonly Manner[]=[
  // Elena, soft and near the leather: the most upright of them, everything close to her, the heel deep.
- {most:.92,least:.02,lean:.11,gap:.016,hinge:1.00,loin:.66,waits:.50,back:0,elbow:-.012,shoulders:-.020,sway:.016,crook:.01,breath:.004,round:-.03,chin:.02,tilt:0,heel:.07,fists:[0,0,0]},
+ {most:.92,least:.02,lean:.165,gap:.016,hinge:1.00,loin:.66,waits:.50,back:0,elbow:-.012,shoulders:-.020,sway:.016,crook:.01,breath:.004,round:-.03,chin:.02,tilt:0,heel:.07,fists:[0,0,0]},
  // Marcus, far forward and lively: elbows like wings, a round back, the head a little to the left.
  {most:1.0,least:.10,lean:.20,gap:.060,hinge:1.35,loin:.40,waits:.22,back:.012,elbow:.125,shoulders:.004,sway:.066,crook:-.060,breath:.048,round:.07,chin:-.02,tilt:.085,heel:-.03,fists:[.02,.02,.012]},
  // Marta stands on stiff knees: high over the saddle with a flat back, the shoulders at her ears, the hands low and wide.
@@ -58,7 +58,7 @@ export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend
  const full=max(0,h.most+.12*forward+.10*min(2,s[St.Perch]))
  // Out of a landing he opens first and looks up for the next fence, and then he goes forward again.
  // In a combination the next jump comes before he has opened all the way, and he goes on from there.
- const opens=!a?1:(s[19]>=0?1-.45*smooth(s[19]):1)*(.55+.45*smooth((landed-.40)/.55))
+ const opens=!a?1:(s[19]>=0?1-.22*smooth(s[19]):1)*(.78+.22*smooth((landed-.40)/.55))
  // The last two strides before a fence his chin goes ahead of the collar, and he leaves the ground like that. Never in one picture:
  // when he has just landed before the next one, it takes him a moment.
  const reach=pace*(1-smooth((d-3.6)/5))*smooth(landed/.55)

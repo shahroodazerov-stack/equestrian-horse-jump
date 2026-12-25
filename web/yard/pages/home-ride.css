@@ -1,6 +1,6 @@
 /* At home nobody keeps a score. What stays on the picture is the pause and, until he
    canters, how to set off. */
-.free-ride :is(.strap,#nextup,#radar,#card,#word,#mark){display:none!important}
+.free-ride :is(.strap,#radar,#card,#word,#mark){display:none!important}
 .free-ride.under-way #cue{visibility:hidden}
 
 /* The height of the upright after it went up, where the strap stands at a show. */

@@ -81,10 +81,12 @@ for(const [name,o] of kinds){
 // A whole round in Paris. The good rider touches both reins in every other stride, and up to here the horse laid both ears back for it and stood
 // with his mouth open for a quarter of the round. On the ground he keeps his lips shut now, and one ear stays on the next fence.
 const faces=Object.fromEntries(['good','beginner'].map(rider=>{
- const round=ridden({site:5,rider,seed:'1',horse:0}),way:Way={form:styles[0],manner:styles[0],mood:calm,back:{rise:0,push:0,roll:0,side:0,turn:0,across:0,tilt:0}};let n=0,open=0,flat=0,heard=0
+ let n=0,open=0,flat=0,heard=0
+ // Three days, because one alone can be an odd one.
+ for(const seed of ['1','2','3']){const round=ridden({site:5,rider,seed,horse:0}),way:Way={form:styles[0],manner:styles[0],mood:calm,back:{rise:0,push:0,roll:0,side:0,turn:0,across:0,tilt:0}}
  for(let t=1;t<Math.min(8000,round.rec.ticks);t++){
   round.step(empty());if(t%12)continue;follow(way,{events:round.rec.events,c:round.course,version:round.rec.version,steps:round.rec.steps,start:round.rec.start} as never,round.s,t/120,round.leanAt());if(round.s[19]>=0||round.s[4]<2)continue
-  n++;if(way.mood.jaw>.3)open++;if(Math.max(...way.mood.ears)<-.5)flat++;if(Math.min(...way.mood.ears)<-.5)heard++}
+  n++;if(way.mood.jaw>.3)open++;if(Math.max(...way.mood.ears)<-.5)flat++;if(Math.min(...way.mood.ears)<-.5)heard++}}
  return [rider,{open:open/n,flat:flat/n,heard:heard/n}]}))
 assert(faces.good.open<.02&&faces.good.flat<.03,`ridden well he stands with his mouth open in ${(100*faces.good.open).toFixed(0)} % of the round and with both ears back in ${(100*faces.good.flat).toFixed(0)} %`)
 assert(faces.good.heard>.10,'he does not listen to the hand any more');assert(faces.good.flat<=faces.beginner.flat,'the good rider has the angrier horse')

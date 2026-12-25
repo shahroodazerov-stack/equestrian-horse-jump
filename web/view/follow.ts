@@ -71,8 +71,8 @@ export function aside(){
   if(g?.k&&s[19]<0){
    const x=g.p[0]-1.9*g.d[0]-s[1],z=-g.p[1]+1.9*g.d[1]+s[2],far=Math.hypot(x,z)||1,on=(x*Math.sin(s[3])-z*Math.cos(s[3]))/far,left=on*far/Math.max(4.5,s[4]),[a,b]=approach.from
    const place=((at.x-s[1])*-z+(at.z+s[2])*x)/far,share=smooth((a-left)/(a-b))*smooth(left/approach.until)*smooth((on-.95)/.04)*(1-over)
-   // Once it goes to a side it stays there until the fence.
-   if(share<.1)hand=place<approach.left?-1:1
+   // Once it goes to a side it stays there until the fence. After a cut it looks anew, or a replay would stand on the side of the ride before.
+   if(share<.1||cut||dt<0||dt>.55)hand=place<approach.left?-1:1
    const lack=approach.beside-hand*place
    goal=hand*share*.5*(lack+Math.hypot(lack,.12))
   }

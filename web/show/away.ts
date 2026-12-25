@@ -22,7 +22,7 @@ import {ahead} from '../interface/trace'
 import * as again from './again'
 import {besides,shownBeside} from './duel/play'
 import {countryCrane,countryLens,crane,face,pullUp,type Crane} from './finish/country'
-import {hold,outline,type Box} from './finish/hold'
+import {hold,outline,spanFor,type Box} from './finish/hold'
 import {longPicture,type Long} from './finish/rider'
 import {panning} from './pan'
 import {Soft} from './soft'
@@ -97,7 +97,7 @@ function heldFor(q:Tripod,path:readonly P[],ground:number,span:number){
 export function arrive(){
  if(!out||left)return
  left=true
- if(again.coming())again.cutTo(()=>{if(out)again.start()});else stop()
+ if(again.coming())again.enter(()=>!!out);else stop()
 }
 onScreen('away',{open:()=>goOn(),frame(now,dt){
  const run=app.run,s=run.s;if(!out)return
@@ -131,7 +131,9 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
  if(on==='face'&&long){
   // The operator holds the rider, not the canter: the picture stays where it is while he goes
   // up and down in it.
-  const x=pan[0].to(at[1]+.3*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-.3*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],innerWidth<innerHeight,!!app.course.land),q=light(app.course),d=[e.at[0]-e.to[0],e.to[2]-e.at[2]],from=q?(q[0]*d[0]+q[1]*d[1])/Math.hypot(...d):0
+  // An upright picture is narrow, and in the middle of it is the rider rather than the neck.
+  const slim=innerWidth<innerHeight,fore=slim?-.12:.3
+  const x=pan[0].to(at[1]+fore*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-fore*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],slim,!!app.course.land),q=light(app.course),d=[e.at[0]-e.to[0],e.to[2]-e.at[2]],from=q?(q[0]*d[0]+q[1]*d[1])/Math.hypot(...d):0
   // Where he comes out of the sun his face would be black, and so would a dark horse.
   soft?.beside(e.at,e.to,2.4+4*Math.max(0,-from))
   through(eye,e,0);app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
@@ -140,8 +142,8 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   const e=high.see(out.at,at[1],at[2]);through(eye,{...e,open:.004},0);app.view.lend(eye,{focus:e.away,aperture:.004*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&shot){
   soft?.off()
-  const {e,away}=goingBy(shot,at[1],at[2],at[3],at[33],room.span)
-  if(cut)held=heldFor(shot,out.path,at[33],room.span)
+  const span=spanFor(room.span,innerWidth/innerHeight),{e,away}=goingBy(shot,at[1],at[2],at[3],at[33],span)
+  if(cut)held=heldFor(shot,out.path,at[33],span)
   through(eye,e,0)
   eye.setViewOffset(innerWidth,innerHeight,(.5-room.x-held.x)*innerWidth,(.5-room.y+held.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
   app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})

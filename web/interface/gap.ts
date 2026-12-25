@@ -13,6 +13,7 @@ import {watch} from './ahead'
 import {guestIn} from '../career/home/guest'
 import {splits} from '../career/watch/watch'
 import {ranked,toBeat} from '../show'
+import {posts as ridden} from '../show/both/lead'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
@@ -26,7 +27,7 @@ import {aimWild,pointsOf,reachWild,wildGap} from './wild-page'
 
 export type Leader={name:string,time:number,faults?:number,own?:boolean}
 // `other` is the ride that the gap is taken to: your own best one, or that of whoever rides beside you.
-type Chase={leader:Leader,posts:Post[],at:number[],other?:Ride,mine?:boolean}
+type Chase={leader:Leader,posts:Post[],at:number[],other?:Ride,mine?:boolean,sure?:boolean}
 let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean,wild?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
 
 function leaderNow():Leader|undefined{
@@ -92,7 +93,7 @@ export const leader=()=>chase?.leader
 export function homeLine(run:Run):Line|undefined{
  const to=chase?.leader;if(!to||!to.name||clocked()||run.s[27]!==(to.faults??0))return
  const by=Math.round((run.s[26]-to.time)*100)/100
- return {tone:by<=0?'ahead':'behind',text:to.own?tr`To your best round`:tr`To ${rider(to.name)}`,value:(by<0?'−':by>0?'+':'')+Math.abs(by).toFixed(2)}
+ return {tone:by<=0?'ahead':'behind',text:to.own?tr`To your best round`:tr`To ${rider(to.name)}|gap`,value:(by<0?'−':by>0?'+':'')+Math.abs(by).toFixed(2)}
 }
 // The clock is read when the horse leaves the ground, and shown when he is
 // back on it: nobody looks at a number in the air.
@@ -109,6 +110,8 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
   return
  }
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
+  // His ride is looked for while you come in. From the first gap on it is one and the same.
+  if(!chase.sure){chase.sure=true;chase.posts=ridden(run.course,chase.leader)??chase.posts}
   const his=chase.posts.find(q=>q.gate===e.index)
   if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.other?owed(chase.other.events,e.index):0))*100)/100,until:now+3000}
   // Across country the gap is worth something after a stop as well.

@@ -15,6 +15,7 @@ export type Manner={
  greed:number         // how it goes at its feed
  pull:number          // how it walks in hand: 0 behind you, .5 beside you, 1 past you
  ease:number          // how soon it settles
+ seat?:number         // his own way to stand and greet, from -1 to 1: how high and how far to the side he has his head
  startles:string[]    // things on the way to the field it will look at, hardest first
 }
 export type Groomed={
