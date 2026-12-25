@@ -3,7 +3,7 @@
 // Heights in centimetres, angles in degrees: withers, croup, neck, head, pelvis against
 // the trunk. slide is how far a hoof on the ground is from where the core has it, measured at the toe over which it rolls, socket how
 // far the top of a leg is pulled out of the body, turn the fastest joint in one
-// tick and hoof the fastest hoof, which tips over its toe in five hundredths of a second.
+// tick, pastern the fastest pastern or fetlock (its skin, half way to the cannon), which springs up as the hoof tips over, and hoof the fastest hoof, which tips over its toe in five hundredths of a second.
 // every line comes twice, first as it is, then without pace-change.ts.
 import {Matrix4,Quaternion,Vector3} from 'three'
 import {mare} from '../../tests/rig-canvas'
@@ -23,7 +23,7 @@ export async function tracer(run:Run,{lay,version=run.rec.version}:{lay?:(s:Floa
  const legs=['LH','LF','RH','RF'],joints=bones.filter(b=>!/Ear|Lid|Nostril|Jaw|Ribs/.test(b.name)),v=new Vector3(),w=new Vector3(),m=new Matrix4()
  const pitch=(a:Matrix4)=>Math.atan2(a.elements[1],a.elements[0])*deg
  let last:Quaternion[]|undefined,at=-9
- const foot=joints.map(b=>b.name.endsWith('Foot'))
+ const foot=joints.map(b=>b.name.endsWith('Foot')),lies=joints.map(b=>/(Pastern|Fetlock)$/.test(b.name))
  // The neck goes by the hands of the rider (neckAfter in aids.ts). Reins that somebody has written into the state count only where the game holds them.
  const steps=lay?run.rec.steps.map(q=>({...q,input:q.input.map((x,i)=>i===6&&Math.floor(x/6)%2===0?x+6:x)})):run.rec.steps
  return (tick:number)=>{
@@ -32,7 +32,7 @@ export async function tracer(run:Run,{lay,version=run.rec.version}:{lay?:(s:Floa
   actor.pose(s,tick/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,shoes)
   actor.root.updateMatrixWorld(true)
   const high=(n:'withers'|'croup'|'poll')=>pointAt(actor.horse.skeleton,n,v).y*100-s[33]*100,spine=bone('Spine').matrix
-  let slide=0,socket=0,turn=0,hoof=0,where=''
+  let slide=0,socket=0,turn=0,hoof=0,pastern=0,where=''
   // Each leg: how far its top has gone from the body, ahead, up and to the side, how much farther
   // it is from the upper border of the blade than in the standing horse, and where the toe is.
   const pulled:number[][]=[]
@@ -44,9 +44,9 @@ export async function tracer(run:Run,{lay,version=run.rec.version}:{lay?:(s:Floa
    if(s[15]&1<<i){const yaw=shoes?.[i]??0;v.set(bearingToe,0,0).applyMatrix4(actor.feet[i].matrix);slide=Math.max(slide,Math.hypot(v.x-bearingToe*Math.cos(yaw)-s[e]-(i%2?foreCarry(s):0),v.y-s[e+1],v.z+bearingToe*Math.sin(yaw)-s[e+2]))}
   })
   m.copy(spine).invert();const now=joints.map(b=>{const q=new Quaternion();new Matrix4().multiplyMatrices(m,b.matrix).decompose(v,q,w.clone());return q})
-  if(last&&at===tick-1)last.forEach((q,i)=>{const a=q.angleTo(now[i])*deg;if(foot[i])hoof=Math.max(hoof,a);else if(a>turn){turn=a;where=joints[i].name}})
+  if(last&&at===tick-1)last.forEach((q,i)=>{const a=q.angleTo(now[i])*deg;if(foot[i])hoof=Math.max(hoof,a);else if(lies[i])pastern=Math.max(pastern,a);else if(a>turn){turn=a;where=joints[i].name}})
   last=now;at=tick
-  return {v:s[4],withers:high('withers'),croup:high('croup'),poll:high('poll'),trunk:pitch(spine),neck:pitch(bone('Neck').matrix),head:pitch(bone('Poll').matrix),pelvis:pitch(m.multiply(bone('Pelvis').matrix)),slide:slide*100,socket:socket*100,turn,hoof,where,legs:pulled}
+  return {v:s[4],withers:high('withers'),croup:high('croup'),poll:high('poll'),trunk:pitch(spine),neck:pitch(bone('Neck').matrix),head:pitch(bone('Poll').matrix),pelvis:pitch(m.multiply(bone('Pelvis').matrix)),slide:slide*100,socket:socket*100,turn,hoof,pastern,where,legs:pulled}
  }
 }
 if(process.argv[1]?.endsWith('trace.ts')){

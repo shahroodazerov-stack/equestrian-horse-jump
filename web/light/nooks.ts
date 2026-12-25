@@ -49,7 +49,14 @@ export const nookShader=`
   if(nookAt.w>0.){
    vec3 q=((p+n*1.1-nookAt.xyz)/nookAt.w+.5)/vec3(${nx}.,${ny}.,${nz}.);
    if(all(greaterThan(q.xz,vec2(0.)))&&all(lessThan(q.xz,vec2(1.)))&&q.y<1.)
-    k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,texture(nookSky,max(q,vec3(0.)).xzy).r));
+    {
+     // A wall hides half of the sky itself, and that half never lit it: the probe is read along its normal.
+     float sky_=min(1.,texture(nookSky,max(q,vec3(0.)).xzy).r*(1.75-.75*smoothstep(.15,.45,abs(n.y))));
+     k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,sky_));
+     // Nothing was counted above the block and beside it. It ends softly, or every tall house shows a level line.
+     vec2 rim_=min(q.xz,1.-q.xz)*vec2(${(nx*step).toFixed(1)},${(nz*step).toFixed(1)});
+     k=mix(k,1.,max(smoothstep(mix(.42,.84,smoothstep(.1,.5,-n.y)),.97,q.y),1.-smoothstep(0.,9.,min(rim_.x,rim_.y))));
+    }
   }
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
@@ -68,7 +75,16 @@ export function nooked(m:T.Material,person:boolean){
  lastLight(m,person?'-nook-person':'-nook',nookShader,`{float o_=nookOpen(cameraPosition-vViewPosition*mat3(viewMatrix),${person?'vec3(0.,.5,0.),nookLeft.z,nookLeft.z':'inverseTransformDirection(normal,viewMatrix),nookLeft.x,nookLeft.y'});
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;}`,{...open,openSky:shade.openSky,openBox:shade.openBox})
 }
+// The same for a point that only the program asks for: 1 in the open, 0 where no sky is seen.
+let counted:Uint8Array|undefined
+export function openAt(x:number,y:number,z:number){
+ if(!counted||!open.nookAt.value.w)return 1
+ const q=[x/step+(nx-1)/2,z/step+(nz-1)/2,(y-.4)/step].map((v,i)=>Math.max(0,Math.min([nx,nz,ny][i]-1.001,v))),[i,k,j]=q.map(Math.floor),[a,b,c]=[q[0]-i,q[1]-k,q[2]-j]
+ let sum=0;for(let n=0;n<8;n++){const u=n&1,v=n>>1&1,w=n>>2;sum+=(u?a:1-a)*(v?b:1-b)*(w?c:1-c)*counted[(j+w)*nz*nx+(k+v)*nx+i+u]}
+ return sum/255
+}
 onVenue('nooks',({scene,course,low})=>{
+ counted=undefined
  open.nookAt.value.w=0
  if(low||course.mode===2)return
  const stop=stops[course.circuit?.site??0],thin=lateUnderGlass(course)?0:cloth[stop.place??stop.scene]??0
@@ -80,6 +96,7 @@ onVenue('nooks',({scene,course,low})=>{
  const full=ring.sort((a,b)=>a-b)[ring.length>>1]
  if(full<90)return
  for(let i=0;i<data.length;i++)data[i]=Math.min(255,Math.round(data[i]*255/full))
+ counted=data
  const map=new T.Data3DTexture(data,nx,nz,ny);map.format=T.RedFormat;map.minFilter=map.magFilter=T.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true
  open.nookSky.value=map;open.nookAt.value.set(at(0,nx),.4,at(0,nz),step)
  scene.traverse(o=>{if(o instanceof T.Mesh&&!never.test(o.name))for(const m of [o.material].flat())nooked(m,people.test(o.name))})

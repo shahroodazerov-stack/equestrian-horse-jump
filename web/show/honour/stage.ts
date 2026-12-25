@@ -21,6 +21,7 @@ import {onRide} from '../../app/ride/listen'
 import {onScreen} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {rider} from '../../interface/names'
+import {prizeFace} from '../../faces/prize'
 import {firstView} from '../../present'
 import {onVenue} from '../../venue/parts'
 import {contactShadows} from '../../venue/shade'
@@ -107,7 +108,7 @@ function close(){
  const w=show;if(!w)return
  show=undefined
  for(const k of ['keydown','click'])removeEventListener(k,press,{capture:true})
- drop(w);lift();announcer.stop()
+ drop(w);lift();announcer.stop();delete app.view.actor.root.userData.mien
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
 function drop(w:Show){for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
@@ -205,6 +206,7 @@ onVenue('honour',({sun:key})=>{sun=key;return {update(s){
  const list=w.ones.filter(o=>o.s.length),n=list.length,x=list.reduce((a,o)=>a+o.s[1],0)/n-s[1]-5*sin(s[3]),z=-list.reduce((a,o)=>a+o.s[2],0)/n+s[2]+5*cos(s[3])
  sun.target.position.x+=x;sun.target.position.z+=z;sun.position.x+=x;sun.position.z+=z;sun.target.updateMatrixWorld()
 }}})
+const lapClap={from:13,beat:1.7375/4}
 // The clock and the horses go on by so many seconds. False when it is over.
 function advance(w:Show,step:number){
  w.at+=step;w.ticks+=step*120;w.carry+=step*120
@@ -215,6 +217,8 @@ function advance(w:Show,step:number){
  if(q&&w.at>=q.at){w.called++;if(!held&&aloud())void announcer.say(q.call,q.told)}
  if(r&&w.at>=r.until-.7){w.clapped++;const {place,team}=w.honour.in[r.who];app.audio.farewell({clean:true,faults:0,lead:place===1,home:team===w.honour.nation})}
  if(w.cut!==was){plate(w);if(cut(w).shot===lap(w))app.audio.farewell({clean:true,faults:0,lead:true,home:w.honour.in[0].team===w.honour.nation})}
+ // From here on the stand claps in time, to the end. The hands that are seen do the same.
+ if(w.at>=lapClap.from&&w.at-step<lapClap.from){const left=w.cuts.reduce((n,c)=>n+c.long,0)-w.at;if(left>2)app.audio.inTime(w.course,lapClap.beat,Math.floor(left/lapClap.beat),w.ones.length)}
  if(!lapping(cut(w).shot)){w.carry=0;return true}
  for(;w.carry>=1;w.carry--)for(const [i,o] of w.ones.entries())o.run!.tick(i?w.ones[i-1].run!.at:undefined,e=>{
   if(e.type!==1)return
@@ -234,6 +238,8 @@ function draw(w:Show,now:number,dt:number){
  const last=w.course.g.length-1,cheer=w.drawn?1.25+min(4.2,t):.7
  for(const o of w.ones){
   if(!o.s.length)continue
+  // When their name falls, or the lens is on nobody else: web/faces/prize.ts.
+  const all=o.friend?.actor??app.view.actor;all.root.userData.mien=prizeFace(w.at+3*o.seed,name==='line'?t-1-.8*o.seed:name==='you'?o===mine?t-.35:-1:t+2,o.who.place,o.who.name)
   if(!moving)o.s[0]=w.ticks
   const a=o.friend?.actor,r=moving?o.run!.run:undefined;if(!a)continue
   a.pose(o.s,clock+o.seed*1.7,bow,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},version,r?.shoesAt(o.s))

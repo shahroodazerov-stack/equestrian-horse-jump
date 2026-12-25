@@ -68,7 +68,7 @@ export async function open(W:number,H:number,who:number,low:boolean){
    const d=new T.DirectionalLight(colour,power);d.position.copy(middle).addScaledVector(dir,8);d.target.position.copy(middle);world.add(d,d.target)
    if(cast){d.castShadow=true;d.shadow.mapSize.setScalar(1024);Object.assign(d.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:.5,far:16});d.shadow.normalBias=.012;d.shadow.bias=-.00019}
   }
-  actor=pair(low?light.scene:body.scene,mount%3,mode,low,undefined,false,{mount,horse:{...horseOf(undefined,mount),...horse} as never,who,rider:{...riderOf(undefined,who),...rider} as never})
+  actor=pair(low?light.scene:body.scene,mount%3,mode,low,undefined,false,{mount,horse:{...horseOf(undefined,mount),...horse} as never,who,rider:{...riderOf(undefined,who),...rider} as never,work:mode===0&&'work' in rider})
   if(l.night){
    const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))
    for(const s of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,s[0]*s[1]>0&&s[0]>0?2.42:.9,new T.Vector3(50*s[0],19.3,57*s[1]).normalize(),s[0]>0&&s[1]>0)

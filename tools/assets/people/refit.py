@@ -76,9 +76,9 @@ def shirt(o):
     from scipy.spatial import cKDTree
     from tailor import Surface
     coat = o.parts['wool'][0]; over = Surface(coat['p'], coat['f'])
-    band = o.parts['linen'][1]; axis = np.subtract(o.F.fit['skull'], o.F.fit['neck']); axis = axis / np.linalg.norm(axis)
+    linen = sorted(o.parts['linen'], key=lambda b: -len(b['p'])); body, band = linen[:2]; axis = np.subtract(o.F.fit['skull'], o.F.fit['neck']); axis = axis / np.linalg.norm(axis)
     foot = np.array(o.F.fit['neck']); rise = (band['p'] - foot) @ axis; ring = np.arange(len(rise)) % 96; rise = np.array([rise[ring == k].max() for k in range(96)])[ring] - rise
-    for b in o.parts['linen'][:1]:
+    for b in [body]:
         p, f = b['p'], b['f']; c, n, d, i, u = over.near(p); side = np.linalg.norm(p - c - d[:, None] * n, axis=1)
         hid = (side < .004) & (d < .012) & (np.abs(d) < .05)
         # Between the edge of the coat and the fold of its collar only the collar covers the shirt.
@@ -97,8 +97,8 @@ def shirt(o):
                 b[k] = v[left]
         b['f'] = new[f[keep]]; print('shirt', len(p), 'to', len(left), 'points')
     # The stand collar is sewn to the shirt: below it goes with it, and only its rim goes with the neck.
-    sewn = Surface(o.parts['linen'][0]['p'], o.parts['linen'][0]['f']); i, u, _ = sewn.at(band['p']); h = np.clip((.038 - rise) / .032, 0, 1)
-    h = (h * h * (3 - 2 * h))[:, None]; band['w'] = band['w'] * h + sewn.mix(o.parts['linen'][0]['w'], i, u) * (1 - h)
+    sewn = Surface(body['p'], body['f']); i, u, _ = sewn.at(band['p']); h = np.clip((.038 - rise) / .032, 0, 1)
+    h = (h * h * (3 - 2 * h))[:, None]; band['w'] = band['w'] * h + sewn.mix(body['w'], i, u) * (1 - h)
     w = band['w'].reshape(-1, 96, band['w'].shape[1])
     for _ in range(6):
         w = .5 * w + .25 * (np.roll(w, 1, 1) + np.roll(w, -1, 1))
@@ -111,6 +111,15 @@ def shirt(o):
         need = np.maximum(need, .5 * need + .25 * (np.pad(need, ((0, 0), (1, 0)))[:, :-1] + np.pad(need, ((0, 0), (0, 1)))[:, 1:]))
     out = q - foot; out = out - (out @ axis)[..., None] * axis; out /= np.linalg.norm(out, axis=-1, keepdims=True)
     b['p'] = (q + out * need[..., None]).reshape(-1, 3); print('collar out by', (need.max() * 1000).round(1), 'mm')
+    # Its tips lie on the lapels and not half in them.
+    q = b['p'].reshape(-1, 72, 3); flaps = np.vstack([k['p'] for k in o.parts['wool'] if len(k['p']) > 300 and .25 < k['c'][:, 3].mean() < .75 and k['r'][:, 1].min() > .4]); up = over.near(b['p'])[1]
+    tree = cKDTree(flaps); need = np.zeros(len(b['p']))
+    for k, near in enumerate(tree.query_ball_point(b['p'], .016)):
+        v = flaps[near] - b['p'][k]; h = v @ up[k]; h = h[np.linalg.norm(v - h[:, None] * up[k], axis=1) < .0045]; need[k] = np.clip(h.max() + .0014, 0, .009) if len(h) else 0
+    need = need.reshape(-1, 72) * np.clip((np.arange(len(q)) - 4) / 3, 0, 1)[:, None]
+    for _ in range(8):
+        s_ = np.pad(need, 1, mode='edge'); need = np.maximum(need, .25 * (s_[2:, 1:-1] + s_[:-2, 1:-1] + s_[1:-1, 2:] + s_[1:-1, :-2]))
+    b['p'] = (q + up.reshape(q.shape) * need[..., None]).reshape(-1, 3); print('tips up by', (need.max() * 1000).round(1), 'mm')
     return []
 
 

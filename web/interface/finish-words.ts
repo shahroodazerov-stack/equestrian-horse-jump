@@ -1,12 +1,19 @@
 // What a round means, in one line, and which five lines of the standings are
 // shown. No page and no picture here, so the tests can read it.
 import {counted,language,tr} from '../../content/text'
+import {order,placeOf,type Session} from '../competition'
 import {parts} from './names'
 export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
 // riders out, so nobody counts in it.
 export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,cut?:boolean}
+// The list of a championship. Whoever came home and is not among those who ride on keeps
+// the result, without a place.
+export function roundRows(q:Session,horse:string):Row[]{
+ const all=order(q)
+ return all.map(r=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?horse:'',...(r.out&&r.results.at(-1)?.status!==1?{}:{faults:+r.total.toFixed(2),time:r.results.at(-1)?.time}),you:r.player}))
+}
 const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'
 const ordinal=(n:number)=>n+suffix(n)
 // 2 and ND: the page sets them in two sizes.
@@ -34,7 +41,8 @@ export function meaning(q:{score:number,time:number,limit:number,standing?:Stand
  // What one rail was worth, for whoever had one. The clock alone can cost as much, a fault
  // for every second begun, and then it is the time that was worth it.
  const over=q.limit&&q.time>q.limit?Math.ceil(q.time-q.limit):0,rail=n-over>=4,fewer=rail?4:Math.min(n,over)
- const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit))).length:me.place
+ const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&(r.off&&!me.off||!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit)))).length:me.place
+ if(rail&&n<=4&&!over&&rows.some(r=>r.off))return tr`With one rail less you are in the jump-off.`
  if(less<me.place)return rail?tr`With one rail less ${ordinal(less)}.`:tr`Inside the time ${ordinal(less)}.`
  const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined),late=n&&next?.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
  return late>0?tr`${late.toFixed(2)} s behind ${next!.name}, same faults.`:''
