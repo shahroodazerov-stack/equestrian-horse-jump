@@ -378,7 +378,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const aloft=air?.36*ease((air-.30)/.45)-.16*ease(air/.10)*(1-ease((air-.10)/.35)):0,down_=touch>0&&touch<1?(.36+.12*effort)*(1-ease((touch-.06)/.36)):0
   const borne=(f:number,delay:number)=>{
    const x=felt(f,delay),mine=x>0?.68*room*Math.tanh(x/room):x,loose_=ease((f-.10)/.30)
-   return -(.45+.20*(1-carriage))-.62*ease(f/.27)-.16*ease((f-.20)/.5)+(aloft+down_)*(1-.7*loose_)+backPitch-.38*(1-loose_)*croup+(.01+.20*loose_)*bound*waveAt(1.95+5.97*f+.5*delay)+mine+(turn?turn*.5:0)
+   return -(.45+.20*(1-carriage))-.62*ease(f/.27)-.16*ease((f-.20)/.5)+(aloft+down_)*(1-.7*loose_)+backPitch-.38*(1-loose_)*croup+(.01+.13*loose_)*bound*waveAt(4.6+3.6*f+.5*delay)+mine+(turn?turn*.5:0)
   }
   for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
    const drag=Math.max(0,lag)*hang
@@ -437,7 +437,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   // Hair on hair: a real tail of a hundred thousand strands is stiller than nine ropes. A part of its line is the one
   // that was worked out, most after a landing, or the ends whip up over the croup.
-  const held=carries*(.22+(touch>-.05&&touch<.9?.30*ease((touch+.05)/.15)*(1-ease((touch-.40)/.45)):0))
+  const held=carries*(.34+(touch>-.05&&touch<.9?.30*ease((touch+.05)/.15)*(1-ease((touch-.40)/.45)):0))
   const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
   // One that is pressed on hangs there like a wet one, thin and dead.
   if(strings)onRopes(strings,{t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded),held,open:mood.open??0},back,rise,dock.z)
