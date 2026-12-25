@@ -34,7 +34,7 @@
   linear-gradient(0deg,rgb(var(--night)/.92) 0,rgb(var(--night)/.76) 22vh,rgb(var(--night)/.6) 31vh,rgb(var(--night)/0) 50vh),
   linear-gradient(90deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.8) calc(var(--flap)*.45),rgb(var(--night)/.6) calc(var(--flap)*.75),rgb(var(--night)/.34) var(--flap),rgb(var(--night)/.12) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 18vw))}
 /* Where numbers stand over the whole width the right half of the picture stays clear. */
-.campaign:is(.honours,.year).panel:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.56) 22vh,rgb(var(--night)/.2) 42vh,rgb(var(--night)/0) 50vh),linear-gradient(0deg,rgb(var(--night)/.96) 0,rgb(var(--night)/.84) 20vh,rgb(var(--night)/.5) 38vh,rgb(var(--night)/0) 56vh),linear-gradient(90deg,rgb(var(--night)/.6) 0,rgb(var(--night)/.4) 34vw,rgb(var(--night)/0) 66vw)}
+.campaign:is(.honours,.year).panel:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.56) 22vh,rgb(var(--night)/.2) 42vh,rgb(var(--night)/0) 50vh),linear-gradient(0deg,rgb(var(--night)/.96) 0,rgb(var(--night)/.84) 20vh,rgb(var(--night)/.62) 40vh,rgb(var(--night)/.46) 52vh,rgb(var(--night)/0) 66vh),linear-gradient(90deg,rgb(var(--night)/.6) 0,rgb(var(--night)/.4) 34vw,rgb(var(--night)/0) 66vw)}
 /* Under the plan of a course the shade is wide: the line lies on it, not on the horse. */
 .campaign.plotted.panel:before{background:linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.5) 12vh,rgb(var(--night)/0) 24vh),linear-gradient(90deg,rgb(var(--night)/.88) 0,rgb(var(--night)/.8) 50vw,rgb(var(--night)/.74))}
 /* A picture that has been moved on goes into black before its mirrored part shows. */
@@ -57,11 +57,10 @@ body.hc :is(.panel,.home):before{background:#000c}
  :is(.panel,.home):before{background:linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
  .campaign.campaign:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
  .campaign.leaf.leaf:before{background:rgb(var(--night)/.8)}
- .campaign.panel.atdoor:before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.76) 20vh,rgb(var(--night)/0) 34vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
  .campaign.town.panel:is(.sunday,.sunday:has(.weeksathome,.talk)):before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 42vh,rgb(var(--night)/.8) 52vh,rgb(var(--night)/.68) 64vh,rgb(var(--night)/0) 82vh)}
  .campaign.town.panel:is(.year,:not(.sunday):has(.town)):before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.7) 14vh,rgb(var(--night)/.62) 31vh,rgb(var(--night)/0) 43vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 46vh,rgb(var(--night)/0) 58vh)}
  .campaign.honours.panel:before{background:rgb(var(--night)/.62)}
- .campaign.atdoor.atdoor:before{background:linear-gradient(180deg,rgb(var(--night)/.7) 0,rgb(var(--night)/.3) 14vh,rgb(var(--night)/0) 24vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 41vh,rgb(var(--night)/.7) 50vh,rgb(var(--night)/0) 64vh)}
+ .campaign.atdoor.atdoor:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.64) 19vh,rgb(var(--night)/0) 32vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 41vh,rgb(var(--night)/.7) 50vh,rgb(var(--night)/0) 64vh)}
  .stage h1,.cover .sheet>header h2{font-size:1.9rem}
  .bar .primary{font-size:1.4rem;min-height:3rem}
  .bar .secondary{font-size:.94rem;min-height:2.6rem;padding-inline:.7rem}
