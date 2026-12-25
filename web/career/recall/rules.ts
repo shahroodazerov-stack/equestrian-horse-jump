@@ -18,6 +18,8 @@ export type Thing=typeof things[number]
 export type Bad={at:number,place:string,what:'stop'|'fall'|'rail'}
 export type Recall=Partial<Record<Thing,{z:number,bad?:Bad}>>
 
+// The riding from which on the saddle hears it. Before that nobody speaks of it.
+export const heard=34
 const told:Partial<Record<Kind,Thing>>={water:'water',wall:'wall',planks:'planks',gate:'gate',casks:'casks',brush:'brush',flowers:'flowers',box:'box'}
 // What he sees when he canters towards it.
 export function thingsAt(c:Course,g:Gate):Thing[]{

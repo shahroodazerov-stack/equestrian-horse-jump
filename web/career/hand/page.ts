@@ -7,6 +7,8 @@ import {homeRide,type Skill} from '../../../content/exercises'
 import {ends,taught} from '../../../content/season-hand'
 import type {Horse} from '../../career'
 import {lines} from '../recall/words'
+import {heard} from '../recall/rules'
+import {measured} from '../riding'
 import {eases,habits,pricedBy,traits} from './habit'
 
 // The number of its tab, next to the years of the book.
@@ -14,7 +16,7 @@ export const handTab=99
 const at=(z:number)=>(50+50*z).toFixed(1)+'%'
 export function handPart(q:Horse):string{
  const h=q.hand;if(!h)return ''
- const minds=lines(q.recall,q.name)
+ const minds=measured>=heard?lines(q.recall,q.name):''
  const list=traits(h),top=list[0],bad=list.find(t=>t.k==='pace'?Math.abs(t.z)>.5:t.z<0),cure=bad&&(Object.keys(eases) as Skill[]).find(k=>eases[k]===bad.k&&(bad.k!=='pace'||(k==='calm')===(bad.z>0)))
  const much=Math.round(100*(pricedBy(h)-1)),rows=habits.map(k=>{
   const z=h[k],on=Math.abs(z)<.35?-1:z>0?1:0,was=h.came?.[habits.indexOf(k)]
