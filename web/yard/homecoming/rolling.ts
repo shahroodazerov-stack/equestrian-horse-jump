@@ -32,7 +32,7 @@ export function rolls(t:number):Rolls{
   // It rolls on its ribs, so the middle of it goes along by as much as it turns.
   const side=laid(turn,mix(flat.high,.335,u)+.045*4*u*(1-u),flat.behind+.27*(turn-flat.roll),feet,.10*rub*u,.035*u)
   const body=falls<1?wakes(lie(down),side,falls):side
-  return {body,phase:u>.5?'over':'side',press:1,neck:[mix(-.10,-.02,u)*falls,(.50*(1-u)+.34*rub)*falls,.10*rub*u,mix(.30,.62,u)*falls],heave:rub*u,over:u}
+  return {body,phase:u>.5?'over':'side',press:1,neck:[mix(-.10,-.02,u),(.50*(1-u)+.34*rub)*falls,.10*rub*u,mix(mix(.20,.30,falls),.62,u)],heave:rub*u,over:u}
  }
  const w=soft((t-sits)/.95),r=max(0,t-stands),side=laid(flat.roll,flat.high,flat.behind,i=>[...flat.feet[i],flat.loose[i]] as [number,number,number,number]),rise=rising(r)
  return {body:r>0?lie(rise):wakes(side,lie(down),w),phase:r>0?'rises':'lies',press:1-max(rise.front,rise.rear),neck:[mix(-.10,0,w),.50*(1-w),0,.30*(1-w)],heave:0,over:0}

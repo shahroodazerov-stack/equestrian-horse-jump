@@ -48,7 +48,7 @@ export function lie(s:Rise=down):Pose{
   const root=H.clone().applyMatrix4(body),line=[root],long=[H.distanceTo(A),A.distanceTo(B),B.distanceTo(C),C.distanceTo(D)]
   // Folded, one bone after the other towards its place in the photograph.
   for(let j=0;j<4;j++){const d=V(...f.at[j]).sub(line[j]);line.push(line[j].clone().addScaledVector(d.normalize(),long[j]))}
-  let planted:T.Matrix4|undefined
+  let planted:T.Matrix4|undefined;const folded=line.map(p=>p.clone())
   // Where the foot stands once it carries: ahead of the shoulder while the horse sits.
   if(on>0){
    const x=fore?mix(.52,.02,ease(s.front)):mix(.30,0,ease(s.rear)),flex=(1-on)*.9,lift=sin(PI*on)
@@ -60,8 +60,9 @@ export function lie(s:Rise=down):Pose{
    const out=n.addScaledVector(to,-n.dot(to)).normalize().cross(to),w=(u*u+far*far-v*v)/(2*far);k_.copy(a).addScaledVector(to,w).addScaledVector(out,sqrt(max(0,u*u-w*w)))
    // A foreleg opens like a pocket knife. The forearm stays ahead of the chest and lifts as far
    // as the cannon needs, and the foot swings through under the knee and out to the front.
+   // It starts from where the folded leg really is, which is higher while the chest is still up.
    if(fore&&on<1){
-    const way=(from:T.Vector3,to_:T.Vector3,under=false)=>{const q=to_.clone().sub(from),l=q.length();let turn=atan2(q.y,q.x);if(under&&turn>0)turn-=2*PI;return [turn,q.z/l] as const},e=V(...f.at[0]),kn=V(...f.at[1]),ft=V(...f.at[2])
+    const way=(from:T.Vector3,to_:T.Vector3,under=false)=>{const q=to_.clone().sub(from),l=q.length();let turn=atan2(q.y,q.x);if(under&&turn>0)turn-=2*PI;return [turn,q.z/l] as const},[,e,kn,ft]=folded
     const [a0,a1]=way(e,kn),[b0,b1]=way(kn,ft,true),[c0,c1]=way(p[1],p[2]),[d0,d1]=way(p[2],p[3],true),swing=mix(b0,d0,on),zf=mix(b1,d1,on),zk=mix(a1,c1,on),free=max(0,(on-.86)/.14),flat_=sqrt(1-zf*zf),need=(.066+.135*sin(PI*on)-v*flat_*sin(swing)-a.y)/u
     const plain=mix(a0,c0,on),arm=mix(max(plain,need>-1?Math.asin(clip(need,-1,.90)):-9),plain,ease(free)),r1=sqrt(1-zk*zk);k_.set(a.x+u*r1*Math.cos(arm),a.y+u*r1*sin(arm),a.z+u*zk);c.set(k_.x+v*flat_*Math.cos(swing),k_.y+v*flat_*sin(swing),k_.z+v*zf)
    }

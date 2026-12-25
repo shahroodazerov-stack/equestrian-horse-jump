@@ -37,11 +37,14 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  for(const m of place.blades?.meshes??[])m.visible=false
  root.traverse(q=>{if(q instanceof T.Mesh&&(q.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-'))q.visible=false})
  bare(root)
+ // Over snow the air is blue, and the mist in front of the wood takes its colour.
+ const chill=(c:T.Color)=>{const v=c.r*.3+c.g*.6+c.b*.1;c.lerp(new T.Color(v*.90,v*1.0,v*1.20),.62)};chill((world.fog as T.FogExp2).color)
+ world.traverse(q=>{const a=q instanceof T.Mesh&&q.material instanceof T.ShaderMaterial&&/^(Mist on the field|Land behind the field)$/.test(q.name)?q.material.uniforms.air:undefined;if(a){a.value=(world.fog as T.FogExp2).color}})
  const snow=snowGround(root,place.ground,out.sun,{x:gx-7,z:gz-10.5},low),dust=powder(world,(world.fog as T.FogExp2).color,out.sun,V(...rig.tint).multiplyScalar(rig.sun),snow.high,low),palm=await loadThings().then(()=>openHand(world))
  const s={t:0,since:-1,open:0,turned:0,phase:'gate' as 'gate'|'out'|'may'|'called'|'here'|'done',may:0,blew:0,hollow:0,own:0,shed:0,called:-1,shine:1},herd:Sheep[]=[],coats=new Map<Sheep,ReturnType<typeof snowed>>(),lungs=new Map<Sheep,number>()
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position),far=d.length();return {far,side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hear=(k:Parameters<NonNullable<typeof o.hears>>[0],loud:number,at:T.Vector3)=>{const {far,side}=pan(at),l=loud/(1+(far/8)**2);if(l>.012)o.hears?.(k,l,side)}
- const around={ground:place.ground,near:()=>9,box:{x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1},trough:place.trough,wind:0,gate:gx,still:false,wet:0,cold:1,others:()=>herd,
+ const around={ground:place.ground,near:()=>9,box:{x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1},trough:place.trough,wind:0,deep:.085,gate:gx,still:false,wet:0,cold:1,others:()=>herd,
   say:(k:string,id:number)=>{if(k==='rolls'&&id===herd[0]?.g.id)o.say?.('rolls');if(k==='greets'){s.phase='here';o.say?.('here')}},
   hears:(k:string,loud:number,at:T.Vector3)=>{if(k==='blow'){const a=herd.find(h=>h.nose.distanceTo(at)<.05);if(a)puff(a,1.2)}if(k!=='tear')hear(k as 'hoof',loud*(k==='hoof'?.55:1),at)},
   // Each hoof leaves its hole, and a fast one takes some of the snow along.
@@ -103,7 +106,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
    }
   }
   // Up again, and it goes everywhere.
-  if(m.shake<1.05&&m.t>2.2+rolled){if(s.shed===0){s.shed=1;hear('shake',1,p)}const k=sin(PI*clip(m.shake));c.x=max(.62,c.x-dt*.42*k);c.y=max(.40,c.y-dt*.75*k);const yaw=mine.run.state.heading;for(let i=0;i<(low?1:3);i++){const a=(s.t*61+i*.37)%1.7-.9,side=sin(s.t*52+i)>0?1:-1;dust.throw(V(p.x+a*cos(yaw)+side*.25*sin(yaw),p.y+1.30+.2*sin(a*4),p.z-a*sin(yaw)+side*.25*cos(yaw)),V(side*sin(yaw)*2.2,.5,side*cos(yaw)*2.2),.75*k,.08)}}
+  if(m.shake<1.05&&m.t>2.2+rolled){if(s.shed===0){s.shed=1;hear('shake',1,p)}const k=sin(PI*clip(m.shake));c.x=max(.50,c.x-dt*.42*k);c.y=max(.34,c.y-dt*.75*k);const yaw=mine.run.state.heading;for(let i=0;i<(low?1:3);i++){const a=(s.t*61+i*.37)%1.7-.9,side=sin(s.t*52+i)>0?1:-1;dust.throw(V(p.x+a*cos(yaw)+side*.25*sin(yaw),p.y+1.30+.2*sin(a*4),p.z-a*sin(yaw)+side*.25*cos(yaw)),V(side*sin(yaw)*2.2,.5,side*cos(yaw)*2.2),.75*k,.08)}}
   if(s.phase==='out'&&s.shed&&m.doing==='stand'){s.phase='may';o.say?.('may')}
   if(s.phase==='may')s.may+=dt;if(s.phase==='called'||s.phase==='here'){s.called+=dt;if(s.phase==='here'&&m.doing!=='hand')s.phase='done';if(s.phase==='called'&&!['come','hand'].includes(m.doing)&&s.called>3){s.phase='done'}}
   dust.step(dt)
@@ -157,7 +160,7 @@ function bare(root:T.Object3D){
     s.fragmentShader=`float bareH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
      float bareN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bareH(i),bareH(i+vec3(1,0,0)),f.x),mix(bareH(i+vec3(0,1,0)),bareH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bareH(i+vec3(0,0,1)),bareH(i+vec3(1,0,1)),f.x),mix(bareH(i+vec3(0,1,1)),bareH(i+1.),f.x),f.y),f.z);}
     `+s.fragmentShader.replace(at,`{vec3 w_=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz,c_=diffuseColor.rgb;float l_=dot(c_,vec3(.3,.6,.1)),leaf_=smoothstep(-.02,.10,(c_.g-c_.b)/max(c_.g,1e-4)-.10),n_=bareN(w_*.75)*.40+bareN(w_*2.6)*.34+bareN(w_*9.)*.26;
-     if(leaf_>.3&&n_>.44)discard;diffuseColor.rgb=mix(c_,l_*vec3(1.55,.95,.55)+vec3(.012,.007,.004),leaf_);}\n`+at)})
+     if(leaf_>.3&&n_>.30)discard;diffuseColor.rgb=mix(c_,l_*vec3(1.55,.95,.55)+vec3(.012,.007,.004),leaf_);}\n`+at)})
   }
  })
 }

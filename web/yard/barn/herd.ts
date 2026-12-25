@@ -14,7 +14,7 @@ import {long as rolled,rolls} from '../homecoming/rolling'
 const {PI,sin,cos,atan2,min,max,abs,hypot,exp,floor}=Math
 type Doing='graze'|'stand'|'walk'|'free'|'trot'|'circle'|'buck'|'calm'|'come'|'hand'|'stare'|'follow'|'drink'|'orbit'|'pair'|'wait'|'path'|'nose'|'roll'
 export type Sheep=ReturnType<typeof animal>
-type Around={ground:(x:number,z:number)=>number,near:(x:number,z:number)=>number,box:{x0:number,x1:number,z0:number,z1:number},trough:T.Vector3,wind:number,gate:number,still:boolean,wet:number,cold:number,others:()=>readonly Sheep[],
+type Around={ground:(x:number,z:number)=>number,near:(x:number,z:number)=>number,box:{x0:number,x1:number,z0:number,z1:number},trough:T.Vector3,wind:number,gate:number,still:boolean,wet:number,cold:number,deep?:number,others:()=>readonly Sheep[],
  say:(k:OutSay,id:number)=>void,hears:(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>void,print:(at:T.Vector3,yaw:number,speed:number,foot:number)=>void}
 export const trusts=(g:Grazer)=>clip(g.trust>1.5?g.trust/100:g.trust)
 const wrap=(a:number)=>atan2(sin(a),cos(a)),drift=(t:number,s:number)=>.5*sin(t*.61+s*5.1)+.31*sin(t*1.07+s*9.7)+.19*sin(t*1.93+s*2.3)
@@ -149,7 +149,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
    ...(reach?{reach}:{}),...(look?{look}:{}),...(scrape>0?{stamp:[1,scrape] as [number,number]}:{}),
    bend:[legs.bend![0]+bend[0]+(b?.neck??0),bend[1]+.10*r.turning*go_+.16*shook,bend[2]+.45*shook,(legs.bend![3]??0)+bend[3]+(b?.nod??0)],
    wag:[.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.62,1,clip((k-.8)/.2)):1]}
-  if(laid){delete wish.feet;delete wish.sway;wish.body=laid.body;wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[0,.1,1]}
+  if(laid){wish.place!.y+=(w.deep??0)*laid.press;delete wish.feet;delete wish.sway;wish.body=laid.body;wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[0,.1,1]}
   s.down=laid?laid.press:0;s.heave=laid?laid.heave:0;pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
  }
  const feetBusy=()=>run.feet.some(f=>f.flying)
