@@ -130,7 +130,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   hands.show(shown);rope.mesh.visible=snap.visible=shown;if(!shown)return
   c.position.copy(lens.from);c.fov=lens.fov;c.lookAt(lens.to);c.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion)
-  palm.copy(lens.from).add(cam(fist[0],fist[1]-.38*(1-o)-.42*gone+.006*sin(s.sway*2),fist[2]))
+  const at0=fist(c);palm.copy(lens.from).add(cam(at0[0],at0[1]-.38*(1-o)-.42*gone+.006*sin(s.sway*2),at0[2]))
   // A pull goes through the arm.
   const far=ring.distanceTo(palm);if(far>feel.rope&&gone===0)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-feel.rope))
   const toRing=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(toRing,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()

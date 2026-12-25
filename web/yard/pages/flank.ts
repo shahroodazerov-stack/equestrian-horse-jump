@@ -8,7 +8,7 @@ import {ease,grown,type Loose,type Temper} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
 import type {Build} from '../../horse/build'
 import type {Lens,Stage} from '../barn/stage'
-import {eye} from '../barn/eye'
+import {eye,nearness} from '../barn/eye'
 import {grip} from '../barn/grip'
 import {ticking,type Hand} from '../barn/input'
 import {settle} from '../barn/settle'
@@ -52,7 +52,7 @@ export function flank(set:Stage,light:T.Object3D,o:{mare:{look:Horse,who:Temper,
  const beside=new T.Ray(),aim=V()
  function tick(dt:number,h:Hand,w:number,H:number,still:boolean){
   s.t+=dt;s.since+=dt;s.turned+=dt;stamp++;view(w,H,still);head.see(dt,lens,{...(now?{hand:spot}:{}),mind:s.press*.8,still})
-  head.close(dt,lens,{hand:now&&s.laid>0?spot:undefined,by:s.press*(1-ease(s.ends)),near:.78,fov:40,still})
+  head.close(dt,lens,{hand:now&&s.laid>0?spot:undefined,by:s.press*(1-ease(s.ends)),...nearness(.78,40,w/H),still})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   // Two kicks, and then she wants her hay.
   if(s.kicks>=2&&s.since>2.6)s.ends+=dt

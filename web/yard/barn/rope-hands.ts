@@ -8,7 +8,9 @@ import type {Cloth} from './sleeve'
 const {sin,exp}=Math
 // Where the right fist is before the eye. High enough that the wrist, the bare
 // forearm and the cuff behind it are in the picture. All who lead hold it so.
-export const fist=[.170,-.128,-.64] as const
+// On a phone that is held upright both come to the middle, or they would be outside.
+const beside=(c:T.PerspectiveCamera,x:number,far:number)=>Math.min(x,Math.tan(c.fov*Math.PI/360)*far*c.aspect*.62)
+export const fist=(c:T.PerspectiveCamera):[number,number,number]=>[beside(c,.170,.64),c.aspect<1?-.165:-.128,-.64]
 // Whoever leads has the light in front of him, and the lens is open for the light.
 // Skin that throws back a little more of it looks then as it does in the barn.
 const pale=[.345,.205,.140] as const
@@ -32,7 +34,7 @@ export function ropeHands(world:T.Object3D,camera:T.PerspectiveCamera,few=false,
    to.setFromMatrixColumn(frame.matrix,0);thumb.setFromMatrixColumn(frame.matrix,1);out.crossVectors(to,thumb);at.set(-.013,0,.007).applyMatrix4(frame.matrix)
    right.lay({at,to,out,shoulder:shoulderAt(camera,1,at,shoulder),body:chestAt(camera,1,body),shapes:{rope:{by:1,round:.0085}},press:mix(.35,1,tight),seconds:time})
    // The left one swings against the step and follows a little late.
-   cam(-.150+.006*sin(sway),-.176-.40*gone+.008*sin(sway+1.2),-.57,want).add(camera.position);if(fresh||lag.distanceTo(want)>.5)lag.copy(want);lag.lerp(want,.30);fresh=false
+   cam(-beside(camera,.150,.57)+.006*sin(sway),-.176-(camera.aspect<1?.035:0)-.40*gone+.008*sin(sway+1.2),-.57,want).add(camera.position);if(fresh||lag.distanceTo(want)>.5)lag.copy(want);lag.lerp(want,.30);fresh=false
    cam(.62,.16,-.76,to).normalize();cam(-.16,.90,.30,thumb);thumb.addScaledVector(to,-thumb.dot(to)).normalize();out.crossVectors(thumb,to)
    left.lay({at:lag,to,out,shoulder:shoulderAt(camera,-1,lag,shoulder),body:chestAt(camera,-1,body),shapes:{rope:{by:1,round:.010}},press:.35,seconds:time})
    a.copy(lag).addScaledVector(to,.017).addScaledVector(out,-.013);b.copy(a).addScaledVector(thumb,-.034);a.addScaledVector(thumb,.044)

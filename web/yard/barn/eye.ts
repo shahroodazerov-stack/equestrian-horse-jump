@@ -18,6 +18,9 @@ const feel={
  // eye comes after it. `turns` is how far the look goes round to it as well.
  rests:[.13,.34],swift:2.3,turns:.20
 }
+// How near the eye goes to a hand, and how wide it sees there. Upright on a phone
+// there is little room beside the hand, so one keeps farther back.
+export const nearness=(near:number,fov:number,aspect:number)=>{const u=clip((1.25-aspect)/.75);return {near:near*mix(1,1.55,u),fov:mix(fov,Math.max(fov,58),u)}}
 export type Eye=ReturnType<typeof eye>
 export function eye(seed=1){
  const s={t:seed*3.7,foot:1,from:1,since:9,long:6,side:0,walked:0,going:0,dip:0,focus:0},look=V(),last=V(),right=V(),ahead=V(),away=V(),was=V(),lean={by:0,at:V(),off:V(),v:V(),bend:V(),bv:V(),goal:V(),d:V(),known:false};let fresh=true

@@ -88,7 +88,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     // Not under the other arm.
     to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.150-slack)return 9
     // In the picture, as far as that can be, with some of the wrist.
-    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-(wide-.30))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
+    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.62))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
     const far=h.at.distanceTo(shoulderAt(camera,-1,h.at,shoulder));if(far>.70+slack)return 9
     return h.at.distanceTo(go(near,-aside,-low,out))+.35*(1-faces)+1.2*Math.max(0,far-.52)+1.5*out_+(h.region==='face'?.05:0)
    }

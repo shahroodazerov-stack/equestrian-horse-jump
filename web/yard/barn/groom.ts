@@ -8,7 +8,7 @@ import {ease,type Loose,type Wish} from '../loose'
 import type {Groomed,Manner,Region} from '../hands'
 import type {Lens,Stage} from './stage'
 import {dusty} from './coat'
-import {eye,steady} from './eye'
+import {eye,nearness,steady} from './eye'
 import {grip,roundLeg,type Tool} from './grip'
 import {motes} from './motes'
 import {settle} from './settle'
@@ -54,7 +54,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;stamp++
   root.makeRotationY(heading).setPosition(place);lens=head.see(dt,view(),{hand:s.turn>.05?spot:undefined,mind:s.turn*(s.holding>=0?.6:1),still,...(pose?{face:face.set(1.18,1.84,0).applyMatrix4(pose.face).applyMatrix4(pose.root),turns:clip(s.sore+.7*s.cross+.6*s.itch)*(1-ease(s.bent))}:{})})
-  head.close(dt,lens,{hand:s.turn>.03?spot:undefined,by:s.holding>=0?0:s.turn*mix(.80,1,s.press),near:mix(feel.near.eye,feel.near.leg,s.low),fov:feel.near.fov,turns:mix(.20,.62,s.low*ease(s.bent)),still,keep})
+  head.close(dt,lens,{hand:s.turn>.03?spot:undefined,by:s.holding>=0?0:s.turn*mix(.80,1,s.press),...nearness(mix(feel.near.eye,feel.near.leg,s.low),feel.near.fov,width/height),turns:mix(.20,.62,s.low*ease(s.bent)),still,keep})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on?body.hit(ray.ray,stamp):undefined
   // The edge of the picture leads along the horse.
