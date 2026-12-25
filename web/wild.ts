@@ -498,6 +498,8 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Adrift';o.frustumCulled=false;o.renderOrder=8;root.add(o)
 }
 // In parts, see view/parts.ts: all at once it holds the page for seconds.
+// The plants beside the way as the runner of web/view/passing.ts knows shrubs: a place, a height and one mass.
+export const beside=(r:Relief,low:boolean)=>companyOf(r,low).filter(f=>!f.over).map(f=>({x:f.x,z:-f.v,h:f.tall/.86,w:kinds[f.kind].wide*f.s*1.9,yaw:0,kind:'scrub'}))
 export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
@@ -527,7 +529,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield;tiles.join()
  // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
  // The plants beside the way (nature/company.ts) lie in one batch, so their places are told: each one mass, as a shrub is.
- survey_(c,solids(root,c,[...plan,...companyOf(r,low).filter(f=>!f.over).map(f=>({x:f.x,z:-f.v,h:f.tall/.86,w:kinds[f.kind].wide*f.s*1.9,yaw:0,kind:'scrub'}))],roster))
+ survey_(c,solids(root,c,[...plan,...beside(r,low)],roster))
  const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);for(const o of others)o?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
