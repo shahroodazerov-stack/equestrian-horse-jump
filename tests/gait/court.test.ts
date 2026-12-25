@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict'
 import {measured,type Row} from '../../tools/gait/court'
 
-// Three horses, as in the measurements: one test of one horse goes this way or that by a stride.
+// The middle one of three horses: one test of one horse goes this way or that by a stride.
 const three=[await measured({most:5}),await measured({most:5,horse:1}),await measured({most:5,horse:2})]
-const all=Object.fromEntries(Object.keys(three[0]).map(k=>{const of=three.map(t=>t[k]).filter(r=>r);return [k,Object.fromEntries(Object.keys(of[0]).map(f=>[f,of.reduce((n,r)=>n+(r[f as keyof Row] as number),0)/of.length]))]})) as Record<string,Row>,{piaffe,passage,pirouette}=all
+const all=Object.fromEntries(Object.keys(three[0]).map(k=>{const of=three.map(t=>t[k]).filter(r=>r);return [k,Object.fromEntries(Object.keys(of[0]).map(f=>[f,of.map(r=>r[f as keyof Row] as number).sort((a,b)=>a-b)[of.length>>1]]))]})) as Record<string,Row>,{piaffe,passage,pirouette}=all
 const within=(name:string,x:number,a:number,b:number)=>assert(x>=a&&x<=b,`${name}: ${x.toFixed(1)}, should be ${a} to ${b}`)
 // The trunk goes up and down by 6.9 cm, 11.1 and 7.7 on the average of three horses, give or take 2.
 within('piaffe, trunk up and down, cm',piaffe.trunk,4.8,9);within('passage, trunk up and down, cm',passage.trunk,9,12.8);within('collected trot, trunk up and down, cm',all['collected trot'].trunk,6.2,9.2)

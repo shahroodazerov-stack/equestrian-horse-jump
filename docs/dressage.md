@@ -69,3 +69,14 @@ From judging 5 on the diagonal of the freestyle to B runs into the circle. Befor
 - **The note says what was behind in this figure**, measured against what a good ride has there. Before, 30 of 35 lines were "Straighten the line".
 
 `tests/riding/obeys.test.ts` keeps all of it.
+
+## What once was luck
+
+Clean rides of the same rider came to between 65 and 85 % in the Special. Four things decided that and none of them was the rider:
+
+- **A figure was over only when he came within 1.8 m of its last letter.** Three metres beside it the test waited for ten seconds, he rode on, and the next six figures were too far away as well. From judging 5 on it is over when he comes past the letter, with the mark that its line is worth.
+- **A light leg in the walk made him trot.** After a halt or a trot he crept along at .3 m/s, the leg that should give him a walk gave a trot, the hand took him back, and so on for eighty seconds. A light leg now only makes the walk longer. For the trot he wants a new firm one, or one that stays on (`Aids::walks`, `w.sent`). In 48 rides he fell into the trot 15 times instead of 384, and the walks have 8.2 on the average instead of 6.7.
+- **In a slow canter he changed in front only.** The limit was 3.4 m/s, above the pace of a real collected canter. Now 3.1.
+- **The hand of a rider out of a pirouette** still costs him a line of figures in two rides of sixteen: full legs, a horse on the right lead, and eyes to the left.
+
+A rider who always holds a little too firmly now loses 3 points and not 10. The rest were figures that he had lost for the reasons above.
