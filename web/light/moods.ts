@@ -68,9 +68,9 @@ export const onTurf={open:1.08,curve:.80,black:.60,fill:.45}
 // The day has a floor and a body. The meter put the middle of every sunny picture at .43 of white, a stop and a
 // quarter over middle grey, then the camera gave its shade three quarters of a stop more, and nothing was dark:
 // the darkest tenth of a noon lay at .20 and the middle at .49 of the range, in the ring of every place. Now the middle
-// lies half a stop over middle grey, the fill has a third of what it had, and the shade falls
+// lies a quarter of a stop over middle grey, the fill has a third of what it had, and the shade falls
 // a stop deeper before the film catches it. What the sun meets stays bright, so it is the sun again.
-export const inDaylight={aim:[.24,.60] as [number,number],fill:.42,toe:2.4,contrast:1,curve:1.4,white:.92}
+export const inDaylight={aim:[.21,.55] as [number,number],fill:.32,toe:2.5,contrast:1,curve:1.4,black:1.15,white:.92}
 // A roof of glass, a wood and a grey sky have the same day. After dark the lamps have rows of their own.
 const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue','lamps','final','barn'].includes(name)
 // The row of this ride, with what is different at its place.
@@ -79,7 +79,7 @@ export function moodFor(c:Course):Mood|undefined{
  // The meter takes a green ring for dusk and opens by more than a stop, so that grass in the
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
- if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]]}
+ if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]*inDaylight.black]}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
