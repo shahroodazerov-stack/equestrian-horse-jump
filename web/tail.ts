@@ -6,7 +6,7 @@ import type {Horse} from '../content/wardrobe'
 import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
 import {gaits,type Gaits} from './horse/gait-trunk'
-import {strands,nearness} from './horse/tail-strands'
+import {strands} from './horse/tail-strands'
 import {builds,moved,plainBody,standard,type Build} from './horse/build'
 import {careOf,straws,type Care} from './horse/care'
 import {hangingRopes,horseOf,skinOf,STEP,lates,type Breeze,type Hanging} from './horse/tail-ropes'
@@ -19,7 +19,7 @@ import {economy} from './lite'
 import {wetNow} from './light/soak'
 
 // The tail in three layers that share one set of curves: a dense heart of
-// broad locks, finer locks over it, and near the camera single strands that
+// broad locks, finer locks over it, and single strands that
 // run between them (horse/tail-strands.ts). There the broad locks are only the dark heart and
 // end above the hocks: what one sees, and all of the lower third, is drawn strand by strand.
 // Locks gather into wisps, wisps into seven uneven hanks, and each hank comes after the core in
@@ -93,7 +93,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  const clumps=Array.from({length:low?12:25},(_,c)=>{
   const phi=c*2.39996323+.4*random(),dist=c?.34+.86*Math.sqrt(c/(low?11:24)):0
   const x=dist*Math.cos(phi),z=dist*Math.sin(phi),hank=c?hankOf((Math.atan2(x,-z)/(2*Math.PI)+1)%1):0
-  return {phi,x,z,hank,wave:random()*6.28,reach:.86+.175*random()**.7,group:c?1+c%6:0,tone:.70+.62*((c*.618+.2)%1)}
+  return {phi,x,z,hank,pull:.12*((c*.382+.21)%1)**2.2,wave:random()*6.28,reach:.86+.175*random()**.7,drift:c?.014+.026*((c*.755+.4)%1):0,way:c*1.7+.6,group:c?1+c%6:0,tone:.70+.62*((c*.618+.2)%1)}
  })
  const uv:number[]=[],filament:number[]=[]
  const along=(j:number)=>(j/n)**(low?1.05:1.12)
@@ -105,14 +105,16 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // The hair grows on the back and the sides of the dock. Below it is bare.
   const turn=((phi/Math.PI+1)%2+2)%2-1,sit=turn*1.95
   const x=dist*Math.cos(phi),z=dist*Math.sin(phi)
-  let clump=clumps[0],best=9;for(const c of clumps){const d=(c.x-x)**2+(c.z-z)**2+(i?.05*random():0);if(d<best&&(i>0||c===clumps[0])){best=d;clump=c}}
-  const width=full*(low?.052+.020*random():inner?.031+.014*random():.017+.014*random())
+  let clump=clumps[0],best=9;for(const c of clumps){const d=(c.x-x)**2+(c.z-z)**2-c.pull+(i?.05*random():0);if(d<best&&(i>0||c===clumps[0])){best=d;clump=c}}
+  const width=full*(low?.052+.020*random():inner?.031+.014*random():.010+.036*random()**2.4)
   const grown=clump.reach*(inner?.955+.05*random():.80+.23*random()**.6)
   const reach=i===0?level?.77:.985:level?Math.min(grown+.1,.775)+.010*Math.sin(83.367*i):Math.max(root+.42,grown+.35*(root-DOCK*.6))
   const tint=new T.Color(palette[i%6])
   // On a coloured horse white hair falls from the sides of the dock.
   if(pied&&Math.sin(phi+.6*dist)>(pied===2?.35:-.25))tint.copy(snow)
   const twist=1.1*(random()-.5),roll=.9*(random()-.5),stay=.15+.55*random(),wave=random()*6.28,curl=.6+.8*random(),bright=(inner?.66:.86)+.42*random()
+  // One lock in six does not keep to its bundle and falls across the others.
+  const crosses=!inner&&(i*.618+.05)%1<.17?.30:1
   const strip=random()*3,wide=(low?.34:.24)*(.8+.4*random())
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
    const a=3*(i*(n+1)+j)+side
@@ -131,17 +133,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    const f=along(j),h=root+(reach-root)*f,s=h*fine,index=Math.max(0,Math.min(fine-1,Math.floor(s)))
    const free=(h-root)*LONG,past=(DOCK+h-root)*fine,later=Math.min(fine-1,Math.floor(past))
    // Slim over the dock, widest at the hocks, then the bundles close.
-   const open=ease(free/(low?.34:.46)),part=ease((h-.30)/.48)*(low?.86:.92)*(i?1:0)
+   const open=ease(free/(low?.34:.46)),part=ease((h-.30)/.48)*(low?.86:.92)*(i?crosses:0)
    const {w,d}=shapeOf(h,full,low)
    const px=x+(clump.x+.12*(x-clump.x)-x)*part,pz=z+(clump.z+.12*(z-clump.z)-z)*part
-   const crimp=(.012+.016*ease((h-.45)/.5)*(level?.4:1))*curl*open*Math.sin(9*h+wave)
+   const crimp=(.012+.016*ease((h-.45)/.5)*(level?.4:1))*curl*open*Math.sin((6.5+5*((i*.755)%1))*h+wave)
+   // The bundles wind slowly round each other on the way down, or all of them fall in one curve like the bristles of a broom.
+   const away=clump.drift*ease((h-.22)/.45)*(level?.5:1),winds=clump.way+3.1*h
    const turned_=Math.atan2(z*w,-x*d)+(twist+roll*f)*ease(free/.3)
    return {f,h,index,a:s-index,later,b:past-later,frame:Math.max(0,Math.min(fine,Math.round(s))),
     // Leaves the line of the dock and hangs from the place where it grows.
     fall:ease(free/.24)*(i?stay:0),
     // The first hairs come out of the skin.
     under:.013*(1-ease(h*11))*(i?.6:1),
-    q:(i?-.021:0)*Math.cos(sit)*(1-open)-d*px*open+crimp*Math.cos(wave*3),w:.024*Math.sin(sit)*(1-open)+w*pz*open+crimp*Math.sin(wave*3),
+    q:(i?-.021:0)*Math.cos(sit)*(1-open)-d*px*open+crimp*Math.cos(wave*3)+away*Math.cos(winds),w:.024*Math.sin(sit)*(1-open)+w*pz*open+crimp*Math.sin(wave*3)+away*Math.sin(winds),
     outer:Math.hypot(px,pz)*open,open,near:1-ease(free/.11),roped:roped(h),
     r:.5*width*(.24+.76*ease(free/.22))*(1-.30*ease((f-.45)/.4))*(level?1:low?1-.62*ease((f-.80)/.22):1-.62*ease((f-.62)/.40)),
     // Everything about this place that no moment changes, so that a picture costs additions and no sines.
@@ -149,7 +153,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   })
   // Lit as one rounded body, and each bundle as a smaller one on it.
   for(const S of sections){const even=1/Math.max(.018,Math.hypot(S.q,S.w));S.nq=S.q*even;S.nw=S.w*even}
-  return {long:hanks[clump.hank].long,group:clump.group,tuft:clumps.indexOf(clump),dist,sections,wave,clump:clump.wave,lag:i===0?0:.12+.70*dist*dist}
+  return {long:hanks[clump.hank].long,group:clump.group,tuft:clumps.indexOf(clump),dist,wide:width,sections,wave,clump:clump.wave,lag:i===0?0:.12+.70*dist*dist}
  })
  // The same as one row of numbers for every place of every lock, for the loop that runs through all of them in every picture.
  const EACH=30,fixed=new Float64Array(EACH*count*(n+1)),spots=new Int32Array(3*count*(n+1))
@@ -158,7 +162,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // First every lock with all its joints, then the same once more with half of them and flat: that is enough for the
  // shadow, and for the dark heart of the tail wherever single strands lie over it.
  const strips=(js:readonly number[],across:readonly number[])=>{for(let i=0;i<count;i++)for(let k=1;k<js.length;k++)for(let c=1;c<across.length;c++){const a=3*(i*(n+1)+js[k-1]),b=3*(i*(n+1)+js[k]),l=across[c-1],r=across[c];indices.push(a+l,b+l,b+r,b+r,a+r,a+l)}}
- const all_=Array.from({length:n+1},(_,j)=>j);strips(all_,[0,1,2]);const full_=indices.length;if(!low)strips(all_.filter(j=>j%2===0||j===n),[0,2])
+ const all_=Array.from({length:n+1},(_,j)=>j);strips(all_,[0,1,2]);const full_=indices.length;strips(all_.filter(j=>j%2===0||j===n),[0,2])
  // Which two of the eight outer ropes a bundle lies between, how far out, and how near to each.
  // The first of them hangs to his left, the third above, and so round.
  const strung=clumps.map(({x,z,hank},c)=>{const turn=(Math.atan2(x,-z)/(2*Math.PI)+1)%1,a=turn*8,i=Math.floor(a)%8,out=Math.min(1.1,Math.hypot(x,z));return {one:1+i,two:1+(i+1)%8,f:a-Math.floor(a),out,hank,late:(level?.65:1)*hanks[hank].late*(.45+.55*Math.min(1,out))*(.88+.24*((c*.618)%1))}})
@@ -170,15 +174,14 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  geo.setIndex(indices);geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,3))
- const thin={value:0},tint=new T.Color(1,1,1),gloss=(silver?.8:1)*(1+.35*care.bloom)
- const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.33,gloss,thin:low?undefined:thin}));o.frustumCulled=false;o.name='Tail'
- // Under single strands only the short list of triangles is drawn, and only its corners are worked out.
+ const thin={value:1},tint=new T.Color(1,1,1),gloss=(silver?.8:1)*(1+.35*care.bloom)
+ const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.33,gloss,thin,bare:low}));o.frustumCulled=false;o.name='Tail'
+ // Under single strands, and there are some at every distance, only the short list of triangles is drawn, and only its corners
+ // are worked out as soon as somebody looks. The long list is for whoever asks without a picture.
  let whole_=true
  const lens=V(),here=V()
- o.onBeforeRender=(_r,_s,camera)=>{const e=camera.projectionMatrix.elements;if(e[15])return;const far=lens.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(o.matrixWorld))/e[5];nearest=Math.min(nearest,far*2.3)
-  // Where strands are drawn, the broad locks stop above the hocks.
-  const all=economy(false);economy(all);thin.value=low||all?0:ease(nearness(far*3.2)*2.2);const short=thin.value>.98||!whole_;geo.setDrawRange(short?full_:0,short?indices.length-full_:full_)}
- o.onBeforeShadow=()=>{if(!low)geo.setDrawRange(full_,indices.length-full_)}
+ o.onBeforeRender=(_r,_s,camera)=>{const e=camera.projectionMatrix.elements;if(e[15])return;const far=lens.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(o.matrixWorld))/e[5];nearest=Math.min(nearest,far*2.3);whole_=false;geo.setDrawRange(full_,indices.length-full_)}
+ o.onBeforeShadow=()=>{geo.setDrawRange(full_,indices.length-full_)}
  geo.setDrawRange(0,full_)
  o.customDepthMaterial=hairDepth(true)
  const nor=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
@@ -186,12 +189,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // Which way the hair runs, for the glint across it.
  const flow=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('flow',flow)
- const single=low?undefined:strands(o,{count,n,colors,gloss,level,heart,combed:care.bloom-.8*care.dust,full:full>1,locks,thin}),straw=single&&straws(o,care,single.data,2*(n+1),count,n)
+ const single=strands(o,{count,n,colors,gloss,level,heart,combed:care.bloom-.8*care.dust,full:full>1,locks,low}),straw=!low&&straws(o,care,single.data,2*(n+1),count,n)
  const P_=pos.array as Float32Array,N_=nor.array as Float32Array,F_=flow.array as Float32Array
  const ends=locks.map(()=>V())
  const {leg:limb,constrain}=hindClearance(),hocks=[V(9,.5,0),V(9,.5,0)]
  const leg=(i:number,points:T.Vector3[])=>{limb(i,points);hocks[i].copy(points[1])}
- const curves=single?.data
+ const curves=single.data
 
  // A small family of curves keeps adjacent locks together. Recompute
  // them analytically so a seek never needs the previous frame.
@@ -506,7 +509,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const sx=back+DX,sy=rise+DY,[h0,h1]=hocks,h0x=h0.x,h0y=h0.y,h1x=h1.x,h1y=h1.y
   for(let j=0;j<=fine;j++){const a=frames[j],u=a.normal,b=a.binormal,m=9*j;cross_[m]=u.x;cross_[m+1]=u.y;cross_[m+2]=u.z;cross_[m+3]=b.x;cross_[m+4]=b.y;cross_[m+5]=b.z;cross_[m+6]=a.fan;cross_[m+7]=a.drift;cross_[m+8]=a.burst;guide[j].toArray(middle,3*j)}
   if(!strings)bundles.forEach(({line},b)=>line.forEach((p,j)=>p.toArray(spun,stretch*b+3*j)))
-  let v=0;whole_=low||thin.value<=.98
+  let v=0
   for(let i=0;i<count;i++){
    const {group,tuft,wave,clump,dist,lag}=locks[i],line=stretch*(strings?tuft:group),place=i*(n+1),K0=EACH*place
    const row=8*(n+1)*i,air_=.004*wind*Math.sin(1.7*t+clump),side_=.006*wind*Math.sin(1.3*t+2.1*clump),slap=strings?0:.55+Math.sin(wave*6.4)
@@ -570,7 +573,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    }
    ends[i].set(cx[n],cy[n],cz[n])
   }
-  pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single?.done();straw?.set()
+  pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single.done();if(straw)straw.set()
  }
  return {set,ends,mesh:o,leg}
 }

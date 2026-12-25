@@ -28,6 +28,7 @@ let dark=false
 export const palaceHaze=4.0003,duskHaze=5.0003,spotHaze=6.0003
 // The middle of its ring and how far the sand reaches from there, in metres for the shader.
 const nave=(()=>{const e=sideOf(floorAt(5),1);return {stair:(floorAt(5).north+7).toFixed(1),z:(-e.mid).toFixed(2),x:(e.d-1.5).toFixed(2),l:(e.half-1.5).toFixed(2)}})()
+const final=(()=>{const e=sideOf(floorAt(8),1);return {z:(-e.mid).toFixed(2),x:(e.d-1).toFixed(2),l:(e.half-1).toFixed(2)}})()
 export function houseLights(){
  if(dark)return
  dark=true
@@ -39,9 +40,9 @@ export function houseLights(){
   if(fogDensity>.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
-   // Geneva: half of the light over the seats. Doha: a warm edge from the shells.
-   // The three bridges leave slightly darker sand between them.
-   if(fogDensity<1.5){float to=(abs(mod(at.z+60.,40.)-20.))/10.;gl_FragColor.rgb*=mix(vec3(.82+.20*exp(-to*to)),vec3(.56,.57,.59),max(smoothstep(0.,5.,out_),up*.8));}
+   // Geneva: the lamps end at the rail. The first rows have what the sand gives back, the
+   // steep ones above them little and the roof nothing. Doha: a warm edge from the shells.
+   if(fogDensity<1.5){vec2 q=vec2(at.x/${final.x},(at.z-${final.z})/${final.l});out_=length(max(abs(vec2(at.x,at.z-${final.z}))-vec2(${final.x},${final.l}),0.));float mid_=exp(-1.1*dot(q,q)*dot(q,q)),off_=smoothstep(.5,9.,out_);gl_FragColor.rgb*=mix(vec3(.74+.30*mid_),mix(vec3(.50,.52,.56),vec3(.20,.22,.27),smoothstep(3.,12.,at.y)),off_)*mix(1.,.40,smoothstep(12.,23.,at.y));}
    // Paris, the prize-giving. The beams are in web/sun-shadow.ts and stay as they are. What
    // is left of the house light lies on the seats, and one wide soft lamp on the stairs.
    else if(fogDensity>5.5){

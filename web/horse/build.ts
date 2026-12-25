@@ -61,8 +61,9 @@ export type Build={
  listens:number   // one ear always a little behind him, the left one; below 0 the right one
  age:number       // hollows over the eyes, a back that has dropped
  feather:number   // long hair on heels and fetlocks, 0 to 1
+ work:number      // what training puts on: neck before the withers, loin, croup, buttock; below 0 it is missing there
 }
-export const standard:Readonly<Build>=Object.freeze({neck:0,crest:0,reach:0,belly:0,tuck:0,girth:0,barrel:0,chest:0,withers:0,topline:0,quarters:0,hip:0,croup:0,bone:0,head:0,coarse:0,brow:0,face:0,dry:0,jowl:0,muzzle:0,nostril:0,lip:0,throat:0,poll:0,eye:0,low:0,bulge:0,ear:0,shell:0,apart:0,tips:0,lid:0,worry:0,slack:0,lop:0,turned:0,listens:0,age:0,feather:0})
+export const standard:Readonly<Build>=Object.freeze({neck:0,crest:0,reach:0,belly:0,tuck:0,girth:0,barrel:0,chest:0,withers:0,topline:0,quarters:0,hip:0,croup:0,bone:0,head:0,coarse:0,brow:0,face:0,dry:0,jowl:0,muzzle:0,nostril:0,lip:0,throat:0,poll:0,eye:0,low:0,bulge:0,ear:0,shell:0,apart:0,tips:0,lid:0,worry:0,slack:0,lop:0,turned:0,listens:0,age:0,feather:0,work:0})
 const of=(b:Partial<Build>):Readonly<Build>=>Object.freeze({...standard,...b})
 // The three frames that a horse person tells apart as black outlines.
 export const breeds={
@@ -101,7 +102,7 @@ export function buildOf(h:Pick<HorseRecord,'shape'|'genes'|'id'|'age'|'health'|'
  Object.assign(b,blend(b,breeds.pony,clip(cob)));Object.assign(b,blend(b,breeds.thoroughbred,clip(blood)))
  const fat=(h.health.condition-50)/50,fitness=(h.training.strength-50)/50
  b.belly+=.9*fat+dice(.2);b.barrel+=.6*fat;b.tuck-=.4*fat;b.crest+=.4*fat+dice(.35)+(h.sex===2?.7:0);b.neck+=.25*fat+dice(.3)+(h.sex===2?.35:0)
- b.topline+=.8*fitness+dice(.2);b.quarters+=.35*fitness+dice(.25);b.bone+=dice(.4);b.head+=dice(.5);b.brow+=dice(.5);b.face+=dice(.85);b.croup+=dice(.5);b.withers+=dice(.3)
+ b.work=within((h.training.strength-58)/25);b.topline+=.8*fitness+dice(.2);b.quarters+=.35*fitness+dice(.25);b.bone+=dice(.4);b.head+=dice(.5);b.brow+=dice(.5);b.face+=dice(.85);b.croup+=dice(.5);b.withers+=dice(.3)
  b.age=clip((h.age-13)/11);b.topline-=.6*b.age
  // The head is his own: two of one shape in one yard have another eye, another ear and another mouth. A stallion has the
  // cheek of a stallion and a mare the finer head. Years let the lip and the lid hang and bring the bones out.
@@ -182,7 +183,8 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
   if(on>0){
    const under=h<0?.22*Math.tanh(h/.22)*S(s,.05,.45):.30*h,rise=(1-face)*S(x,.42,.70)
    dz+=.24*b.neck*on*z;const up=.22*b.neck*on*under+(.034*b.crest*G(s,.56,.34)*S(h,.03,.19)+.012*b.topline*G(s,.22,.18)*S(h,.05,.2))*rise
-   dx-=q2*up;dy+=q2*up;dz+=.30*b.crest*z*G(s,.56,.32)*S(h,.06,.17)*rise
+   const base=.028*b.work*G(s,.24,.24)*S(h,.03,.19)*rise
+   dx-=q2*(up+base);dy+=q2*(up+base);dz+=.30*b.crest*z*G(s,.56,.32)*S(h,.06,.17)*rise+.20*b.work*z*G(s,.26,.26)*S(h,-.02,.14)*rise
   }
   // Behind the ears and under the throat, where the head is set on.
   if(b.throat&&h<0){const by=b.throat*G(s,.70,.20)*(1-.8*face)*S(-h,.02,.15);dx+=q2*.026*by;dy-=q2*.026*by;dz+=.14*z*by}
@@ -207,10 +209,13 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
   const front=S(x,.34,.44)*(1-S(x,.50,.66)),top=S(y,1.50,1.62)
   dy+=.026*b.withers*front*top;dz-=.26*b.withers*z*front*S(y,1.44,1.60)
   const loin=G(x,-.44,.13)*S(x,-.27,-.38)
-  dy+=(.014*b.topline-.022*b.age)*loin*S(y,1.42,1.56);dz+=.07*b.topline*z*S(x,-.30,-.46)*S(y,1.34,1.50)
+  dy+=(.014*b.topline+.011*b.work-.022*b.age)*loin*S(y,1.42,1.56);dz+=(.07*b.topline+.035*b.work)*z*S(x,-.30,-.46)*S(y,1.34,1.50)
   if(x<-.28){
    const rump=S(x,-.36,-.58)*S(y,.84,1.06)
-   dz+=z*.17*b.quarters*rump*G(y,1.13,.24)
+   dz+=z*(.17*b.quarters*G(y,1.13,.24)+.045*b.work*G(y,1.24,.28))*rump
+   // The croup is a ridge with a hollow at each side until there is muscle on it.
+   dy+=.013*b.work*G(x,-.64,.20)*S(y,1.40,1.54)*(.45+.55*G(a,.11,.08))
+   dx-=.016*b.work*S(y,1.0,1.16)*S(y,1.50,1.34)*S(x,-.66,-.90)
    dx-=(.030*b.quarters*S(y,.98,1.12)*S(y,1.52,1.36)+.040*b.hip*S(y,.96,1.12))*S(x,-.62,-.90)
    dy+=.052*b.croup*S(x,-.40,-.88)*S(y,1.28,1.52)+.014*b.quarters*G(x,-.60,.16)*S(y,1.48,1.60)
   }

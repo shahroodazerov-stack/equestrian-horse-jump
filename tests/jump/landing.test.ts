@@ -54,7 +54,7 @@ for(const e of [lands[0],lands[1],changes[0]]){
 // He touches between two ticks. In the first one on the ground the croup fell by 25 mm after 9 in each one before, and behind
 // a water it stopped dead. Millimetres that a tick may go farther or less far than the one before, over all fences of a round, one of them a water.
 {
- const run=ridden({rider:'near',seed:1,site:2,tall:150,most:9000}),bodies=await skeleton(run),most={croup:6,withers:6,seat:6,poll:13},worst={croup:0,withers:0,seat:0,poll:0};let waters=0
+ const run=ridden({rider:'near',seed:1,site:1,tall:150,most:9000}),bodies=await skeleton(run),most={croup:6,withers:6,seat:6,poll:13},worst={croup:0,withers:0,seat:0,poll:0};let waters=0
  for(const e of run.rec.events.filter(e=>e.type===Happens.Landing)){
   waters+=Number(run.course.g[e.index!].k===2);const rows:Joints[]=[];for(let i=-60;i<10;i++){const j=bodies.at(e.tick+i,i/120);if(i>=-6)rows.push(j)}
   for(const n of ['croup','withers','seat','poll'] as const)for(let q=2;q<rows.length;q++){const d=1000*Math.abs(rows[q][n].y-2*rows[q-1][n].y+rows[q-2][n].y);worst[n]=Math.max(worst[n],d);assert(d<most[n],`${n} jolts by ${d.toFixed(0)} mm at fence ${e.index!+1}`)}
