@@ -10,6 +10,7 @@ import {elsewhere,type Star} from './cast'
 import {bones} from './crowd-pack'
 import {hems} from './cast-hem'
 import {mane,manes,scalp} from './cast-strands'
+import {grown} from './cast-locks'
 import {smaller} from '../view/textures'
 
 type Photo=HTMLImageElement|T.CompressedTexture
@@ -319,8 +320,8 @@ ${crowdLight}
  const range=(full:boolean)=>{g.setDrawRange(full?0:pack.full.length,full?pack.full.length:pack.lite.length)}
  mesh.onBeforeRender=()=>range(near);mesh.onBeforeShadow=()=>range(false)
  g.addEventListener('dispose',()=>{gives(uniforms.colour_.value);gives(uniforms.slope_.value);depth.dispose();hairs?.geometry.dispose();(hairs?.material as T.Material|undefined)?.dispose()})
- const seen=uniforms.watch_.value as T.Vector4,hairs=low?undefined:mane(who,pack,stage,uniforms.row_ as T.IUniform<number>);if(hairs)mesh.add(hairs)
- return {who,mesh,cost,live,uniforms,face:uniforms.face_.value as Float32Array,
+ const seen=uniforms.watch_.value as T.Vector4,rooted=!low&&grown(who),hairs=low||rooted?undefined:mane(who,pack,stage,uniforms.row_ as T.IUniform<number>);if(hairs)mesh.add(hairs)
+ return {who,mesh,cost,live,uniforms,near:pack.full.length,detailed:()=>near,face:uniforms.face_.value as Float32Array,
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.
   watch(x:number,y:number,z:number,heed:number){seen.set(x,y,z,heed)},
   // How each arm is held: raised, bent, across the chest, each from 0 to 1.
@@ -331,6 +332,6 @@ ${crowdLight}
   dyes(c:readonly [number,number,number]){(uniforms.dyed_.value as T.Vector4).set(c[0],c[1],c[2],1)},
   hand(j:number,rest:number,wide:number){(uniforms.hand_.value as T.Vector2[])[j].set(rest,wide)},
   // In which row the pose lies, and how far away the person is for this lens.
-  at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;uniforms.mane_.value=hairs?Math.max(0,Math.min(1,(8-far)/3)):0;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=!elsewhere.has(who as Star)}}
+  at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;uniforms.mane_.value=hairs||rooted?Math.max(0,Math.min(1,(8-far)/3)):0;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=!elsewhere.has(who as Star)}}
 }
 export type Body=ReturnType<typeof body>
