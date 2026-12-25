@@ -92,9 +92,12 @@ Selene isn't unfair, she wants a leg that means it. Over 32 rounds each with the
 usual leg, in 41 % when every press is a full one, and in 6 % with a soft one. On the keyboard it is 13, 19 and 0 %. With every help
 off a full leg at every stride is too much: 3 % against 59.
 
-## Still without weight
+## On riding 33
 
-- The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
+- **The help for turns lets him go on.** Who sends his horse on with his own leg, in the beat, keeps most of that pace in a turn. A horse that runs away by himself is still taken back. With the club's helps at 1.30 m a near-perfect rider is 1.3 s a round quicker, a practised one 1.4, a good one 1.2, and somebody whose legs are beside the beat .4 (60 rounds each, `W=good tools/riding/club.ts`). Own turns still win 69 % of the duels against the help.
+- **The last leg before the take-off** rounds him over the fence: without it he comes 2 cm nearer to the poles at 1.20 m, half a centimetre at 1.40 m and none at 1.60 m, where he gives all he has anyway.
+- **A later part of a combination** that he only comes past on his way back to the first counts as no stop.
+- With every help on nothing has changed: 60 rounds of three newcomers are the same to the hundredth of a second.
 
 ## Free on purpose
 
