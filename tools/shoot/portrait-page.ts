@@ -32,6 +32,7 @@ const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  mouth:{eye:[.245,-.040,.075],at:[.012,-.068,.004],fov:16,open:.002},
  nose:{eye:[.245,-.010,.075],at:[.012,-.034,.004],fov:16,open:.002},
  // From above and beside, as the lens at his face has him when he looks down at the neck of his horse.
+ temple:{eye:[-.02,.0,1.1],at:[-.085,-.02,.05],fov:9.5,open:.004},
  bow:{eye:[.62,.20,.72],at:[.01,-.045,.01],fov:12.5,open:.002},
  chest:{eye:[1.75,-.02,.0],at:[-.03,-.19,0],fov:17,open:.004},side:{eye:[1.25,.0,1.2],at:[-.05,-.19,0],fov:17,open:.004},
  // Hands: counted from the right one. From outside, from above as the rider sees it, from inside, from in front.

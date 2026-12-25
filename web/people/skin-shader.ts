@@ -7,7 +7,9 @@ import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
 import {shadePars,shadeUniforms,type FaceShade} from '../faces/face-shadow'
 
 export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture,sun:T.Texture}
-export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,beard:number,full?:readonly [number,number,number],drawn?:boolean,moves:Moves,felt:Felt,shade:FaceShade,
+export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,
+ // What grows on the head. Round the ears its ground is painted on the skin.
+ hair?:T.Color,roots:number,beard:number,full?:readonly [number,number,number],drawn?:boolean,moves:Moves,felt:Felt,shade:FaceShade,
  // Where the lids meet on the outside, from the middle between the eyes: forward, up, out. How deep the skin folds, 1 at thirty.
  corner?:readonly [number,number,number],years?:number,
  // How hot the ride has made him, 0 to 1.
@@ -58,7 +60,7 @@ const pars=`
  #else
   #define HALL 0.
  #endif
- uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat,tears;uniform vec3 corner;uniform vec4 faceNow[4],fold;
+ uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt,mane_;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat,tears;uniform vec3 corner;uniform vec4 faceNow[4],fold;
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_,slid_;
  float wet_back_,ear_,pit_,flood_,run_,scalp_,damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;vec2 tilt_;
  ${around}
@@ -143,11 +145,11 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
  }`
 
-export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,shade,corner=[.006,-.002,.0445],years=1,heat={value:0},tears={value:0}}:SkinLook){
+export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),roots,beard,full,drawn,moves,felt,shade,corner=[.006,-.002,.0445],years=1,heat={value:0},tears={value:0}}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0},corner:{value:new T.Vector3(...corner)},fold:{value:new T.Vector4(...moves.fold)},years:{value:years},heat,tears},uniformsOf(moves,felt),shadeUniforms(shade))
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},mane_:{value:hair},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0},corner:{value:new T.Vector3(...corner)},fold:{value:new T.Vector4(...moves.fold)},years:{value:years},heat,tears},uniformsOf(moves,felt),shadeUniforms(shade))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_,slid_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
@@ -216,7 +218,9 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
     albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
     // Below the hair of the head it is not brown skin either: through the roots of grey hair it looked orange.
     ear_=(1.-step(.5,meat_))*smoothstep(.06,.24,thin_)*smoothstep(.050,.060,abs(body.z))*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,body.y)*smoothstep(.040,.030,body.y);
-    {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);}
+    {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
+     // Where it is thick one sees hair and no longer skin, combed back. The sky was taken from it by locks that are no longer there, and it stood round the ear like a plate.
+     float thick_=scalp_*smoothstep(.45,1.15,brown);if(thick_>0.){float comb_=body.y*2600.+body.x*700.;albedo_=mix(albedo_,mane_*(1.05+.35*sin(comb_)*sin(comb_*.37+body.x*900.)),thick_);open2_=max(open2_,.42*thick_);}}
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
@@ -284,6 +288,6 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-47'
+ m.customProgramCacheKey=()=>'living-skin-49'
  return m
 }
