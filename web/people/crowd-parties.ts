@@ -3,7 +3,6 @@
 // stay away together, sit turned towards each other, and dress alike a little.
 // Everything follows from where the seats are, so a replay fills the same ones.
 import type {Course} from '../../content/courses'
-import {floorOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
@@ -132,21 +131,18 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  })
  emptySeats.set(out,groups.filter((_,i)=>!stay.has(i)).flatMap(g=>g.people))
  const strolling=(p:Person,r:()=>number,near:'standing'|'rail'='standing')=>guest(p,near,r)
- out.push(...atTheRail(floorOf(course),upright,strolling,lists.rail,sold))
+ out.push(...atTheRail(upright,strolling,lists.rail,sold))
  // Stairs are never empty: somebody is late, or fetches coffee.
  out.push(...stairs(seated,r0).map(p=>strolling(p,rand(place(p)))))
  return out
 }
 // The rail stands .1 m behind the edge of the footing. Whoever leans on it has
 // both feet half a metre further back, in the gaps between the flowers.
-const lane={foot:.60,bed:6.4},leaning=[0,1,2,3,4,5],leaningPairs=[28,29,31],pairs=[24,25,26,27,30]
+const lane={foot:.60,bed:6.4,ends:{long:59,short:44}},leaning=[0,1,2,3,4,5],leaningPairs=[28,29,31],pairs=[24,25,26,27,30]
 export const pairFrom=24
-// `k` counts the sides: the far end, left, the end with the gate, right. How far out the rail of each
-// stands, how long half of it is, and how far its middle lies from the middle of the ring.
-const sideOf=(f:Floor,k:number)=>k%2?{edge:f.half+1,end:(f.north+f.south)/2,mid:(k===3?1:-1)*(f.south-f.north)/2}:{edge:(k?f.south:f.north)+1,end:f.half,mid:0}
-function atTheRail(ring:Floor,people:Person[],guest:(p:Person,r:()=>number,near?:'standing'|'rail')=>Guest,weights:number[],sold:number){
+function atTheRail(people:Person[],guest:(p:Person,r:()=>number,near?:'standing'|'rail')=>Guest,weights:number[],sold:number){
  const out:Guest[]=[],used=new Set<string>(),choose=(from:number[],r:()=>number)=>{const w=from.map(i=>weights[i]??0);return w.some(v=>v>0)?from[draw(w,r())]:undefined}
- const side=(p:Person)=>p.y>1?-1:abs(p.x)>ring.half+2.4&&abs(p.x)<ring.half+3.7&&p.z>-ring.north-.5&&p.z<ring.south+.5?p.x>0?3:1:abs(p.x)<ring.half+.5?p.z>ring.south+2.4&&p.z<ring.south+3.7?2:p.z<-ring.north-2.4&&p.z>-ring.north-3.7?0:-1:-1
+ const side=(p:Person)=>p.y>1?-1:abs(p.x)>46.4&&abs(p.x)<47.7&&abs(p.z)<59.5?p.x>0?3:1:abs(p.z)>61.4&&abs(p.z)<62.7&&abs(p.x)<44.5?p.z>0?2:0:-1
  for(const run of rows(people,1.06)){
   const r=rand(place(run[0])^313)
   for(const g of parties(run,r)){
@@ -156,10 +152,10 @@ function atTheRail(ring:Floor,people:Person[],guest:(p:Person,r:()=>number,near?
     for(const [i,q] of g.people.entries()){const o=g.people[(i+1)%n],a=guest(q,r,r()<.45?'rail':'standing');if(leaning.includes(a.who!)&&a.sheet==='rail')a.who=10;if(n>1&&r()<.6&&hypot(o.x-q.x,o.z-q.z)<1.7)a.yaw=atan2(o.x-q.x,o.z-q.z)+(r()-.5)*.8;out.push(a)}
     continue
    }
-   const yaw=[0,PI/2,PI,-PI/2][k],s=sin(yaw),c=cos(yaw),{edge,end,mid}=sideOf(ring,k)
+   const yaw=[0,PI/2,PI,-PI/2][k],s=sin(yaw),c=cos(yaw),edge=k%2?45:60,end=k%2?lane.ends.long:lane.ends.short
    // u runs along the side as village.ts plants it, v away from the ring.
-   const u0=g.people.reduce((t,q)=>t+q.x*c-q.z*s,0)/n,bed=floor((u0-mid+end-3)/lane.bed),middle=mid-end+3+lane.bed*(bed+.5),set=(q:Guest,u:number,v:number)=>{q.x=c*u-s*(edge+v);q.z=-s*u-c*(edge+v)},key=k+':'+bed
-   if(!used.has(key)&&r()<.72&&abs(middle-mid)<end-3){
+   const u0=g.people.reduce((t,q)=>t+q.x*c-q.z*s,0)/n,bed=floor((u0+end-3)/lane.bed),middle=-end+3+lane.bed*(bed+.5),set=(q:Guest,u:number,v:number)=>{q.x=c*u-s*(edge+v);q.z=-s*u-c*(edge+v)},key=k+':'+bed
+   if(!used.has(key)&&r()<.72&&abs(middle)<end-3){
     // At the rail, elbow to elbow.
     used.add(key);let u=middle-.31*(n-1)-.15
     for(let i=0;i<n;i++){
@@ -182,10 +178,10 @@ function atTheRail(ring:Floor,people:Person[],guest:(p:Person,r:()=>number,near?
  // since taken the rail in front of them.
  const sides=people.map(p=>({k:side(p),p})).filter(q=>q.k>=0)
  for(let k=0;k<4;k++){
-  const yaw=[0,PI/2,PI,-PI/2][k],s=sin(yaw),c=cos(yaw),{edge,end,mid}=sideOf(ring,k),here=sides.filter(q=>q.k===k).map(q=>q.p.x*c-q.p.z*s)
+  const yaw=[0,PI/2,PI,-PI/2][k],s=sin(yaw),c=cos(yaw),edge=k%2?45:60,end=k%2?lane.ends.long:lane.ends.short,here=sides.filter(q=>q.k===k).map(q=>q.p.x*c-q.p.z*s)
   if(!here.length)continue
   for(let bed=0;-end+3+lane.bed*(bed+.5)<end-3;bed++){
-   const middle=mid-end+3+lane.bed*(bed+.5),r=rand(k*7919+bed*131+5);if(used.has(k+':'+bed)||!here.some(u=>abs(u-middle)<4.2)||r()>.80*sold+.12)continue
+   const middle=-end+3+lane.bed*(bed+.5),r=rand(k*7919+bed*131+5);if(used.has(k+':'+bed)||!here.some(u=>abs(u-middle)<4.2)||r()>.80*sold+.12)continue
    let u=middle-.95+.5*r();for(let n=2+floor(2.4*r());n>0;n--){
     const two=n>1&&r()<.4?choose(leaningPairs,r):undefined,who=two??choose(leaning,r);if(who===undefined)break
     const q=guest({x:c*u-s*edge,y:here.length?sides.find(q=>q.k===k)!.p.y:0,z:-s*u-c*edge,yaw,size:.95+.1*r(),phase:r()*6.283,shade:.92,stand:true},r,'rail');q.who=who
