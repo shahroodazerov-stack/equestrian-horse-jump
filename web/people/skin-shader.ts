@@ -276,7 +276,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap. And behind the teeth it is dark red, never black.
-    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.68,.635,.55),white_);
+    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.55,.505,.425),white_);
      // In an open mouth it is red all round. The teeth at the back have their light from there, and the lamps outside hardly reach them.
      float back_=ajar_*smoothstep(.016,.038,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.50,.35,.30),back_);wet_back_=back_;
      // The tongue lies behind them and shines a little.
@@ -365,6 +365,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-97'
+ m.customProgramCacheKey=()=>'living-skin-98'
  return m
 }
