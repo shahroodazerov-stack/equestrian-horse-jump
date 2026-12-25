@@ -17,7 +17,8 @@ function ride(off:number,known=false,seconds=26){
   const t=run.s[0]/120,canters=run.s[5]>=3,bars=run.s[0]%2?undefined:beat.look(run.s)
   if(!(run.s[0]%2)){
    if(bars){seen++;assert.ok(bars.apart<=1&&bars.apart>=-1)}
-   if(canters&&run.s[6]>=3&&run.s[19]<0)frames++
+   // After a stop there are no bars: then the way back to the fence comes first.
+   if(canters&&run.s[6]>=3&&run.s[19]<0&&!run.s[28]&&!run.s[29])frames++
    if(bars?.still&&!shown)hits[bars.hit!]++
    shown=bars?.still
    // He sees them come and is ahead of it, as one is with any beat.

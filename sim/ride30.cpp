@@ -1222,6 +1222,7 @@ void poles(){
 void fold(){
  const bool own=!helps(2),rein=!helps(1);const float x=s.air;Report&r=w.report[w.slot];
  const float took=rein?w.took:0;
+ if(own)w.along=max(w.along,w.man.ahead);
  if(own&&x<.8f)w.behind=max(w.behind,clamp((-w.man.ahead-tune.leftFree)/tune.leftFar));
  w.drops=max(w.drops,w.man.thump);
  const float mouth=clamp(max(took*ease(0,.15f,x),own?(w.man.hang-15)/170:0)),soon=own&&x>.3f?clamp(w.drops/1.8f):0;

@@ -9,9 +9,9 @@ import {challenge} from '../../../content/pace'
 import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
-import {dayOf as todayIs} from '../../../content/today'
 import {lastOver,mayRoll,rollIn} from './again'
 import {dayOf,ridingOn} from './riding'
+import {dayOf as onDay} from '../../../content/today'
 import {advance,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
@@ -224,7 +224,7 @@ export function endRide(retired=false){
    app.disk.best[key]=Math.min(app.disk.best[key]??Infinity,v)
   }
  }
- if(app.course.mode===0&&app.lessonAt<0&&app.lastResult.version>=ownBody)app.disk.rounds=noteRound(app.disk.rounds,app.lastResult,Math.round(100*Math.max(...app.course.g.map(g=>g.h||0))),todayIs())
+ if(app.course.mode===0&&app.lessonAt<0&&app.lastResult.version>=ownBody)app.disk.rounds=noteRound(app.disk.rounds,app.lastResult,Math.round(100*Math.max(...app.course.g.map(g=>g.h||0))),onDay())
  if(app.course.mode===2&&r.status===1)keepBest(app.disk,app.lastResult)
  app.earned=[]
  if(clocked()){
