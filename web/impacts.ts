@@ -165,7 +165,7 @@ export class Impacts{
  readonly beats=new Beats()
  private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
- clear(){this.open=0;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.open=this.heave=0;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -452,13 +452,14 @@ export class Impacts{
  private nose(s:Float32Array,level:number,more:Partial<Hit>,pitch=1){if(more.how&&more.how!=='draw')this.nosed=s[0];this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),level,-1,pitch,false,more)}
  // A course costs breath. The last fences of a long one can be heard.
  private spent(s:Float32Array){return clamp(told(s)?.9*smooth(.7,.08,s[St.Tank])+.2*s[30]/14:1.5*s[12]+.45*s[30]/14)}
+ private heave=0
  private inhale(s:Float32Array){
   if(!told(s))return
-  const work=clamp((s[4]-1)/8),need=clamp(.5*work+.5*this.spent(s)+.35*tense(s))
+  const work=Math.max(clamp((s[4]-1)/8),s[6]<3?.85*this.heave:0),need=clamp(.5*work+.5*this.spent(s)+.35*tense(s))
   this.nose(s,.009+.020*need,{how:'draw',work:need},.94+.12*need)
  }
  private exhale(s:Float32Array,down=false){
-  const work=clamp((s[4]-1)/8)
+  const work=Math.max(clamp((s[4]-1)/8),s[6]<3?.85*this.heave:0)
   // Keep the exhale locked to the falling rib cage, but vary the
   // pressure across consecutive strides. A tucked head over a rail
   // damps the puff, with a stronger release on the recovery stride.
@@ -475,7 +476,9 @@ export class Impacts{
  }
  // What he blows out in the picture (puff in horse/reactions.ts): before the bell, at something that he looks at, on a long rein behind the
  // finish. What an event or the ear of the rider has just let him say he does not say twice.
- blows(s:Float32Array,puff:number){
+ // `heave` is how hard his flanks go in the same picture, and he is heard to breathe as fast as they do.
+ blows(s:Float32Array,puff:number,heave=0){
+  this.heave=heave
   const starts=puff>.3&&this.puffs<=.3;this.puffs=puff;if(!starts||s[St.Down]>0||s[0]>=this.nosed&&s[0]-this.nosed<150)return
   this.blew=s[0];this.nose(s,.012+.040*clamp(puff),{how:puff>.75?'snort':'blow'})
  }
@@ -490,8 +493,10 @@ export class Impacts{
   }
   // Standing, at a walk and at a trot he breathes in his own time, with the rib
   // cage. A seek starts with an empty history, so it cannot emit a partial breath.
-  const air=breathing(s[0]/120,s[7],s[4])
+  const air=breathing(s[0]/120,s[7],s[4],this.heave)
   if(s[6]<3&&this.air>=.35&&air<.35&&s[0]-this.lastBreath>=47)this.exhale(s)
+  // Out of breath one hears it go in as well.
+  if(s[6]<3&&this.heave>.35&&this.air<-.1&&air>=-.1&&s[0]-this.lastBreath>=22)this.inhale(s)
   this.air=air
   if(this.swing.length){
    const irons=this.loose(s)
