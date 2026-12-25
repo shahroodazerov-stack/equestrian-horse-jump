@@ -31,7 +31,7 @@ try{
   })
  },names)
  const loops=['stream','falls','surf','leaves','cicadas','insects','summer','rain','drum','harbour','city','nave','masts','cowbells','crickets','flock','steam','gust','herd'],nature=new Set(Object.keys({...index.nature.takes,...index.flight.takes,...index.world.takes,...index.sights.takes}).map(k=>k.slice(0,k.lastIndexOf('-'))))
- const swells=[...nature,'gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','flag','neigh','puff','blow','snort','grunt','creak','ring','iron','brush','drag','huff','scrape','scrapesand','skid','skidsand','heave','slide','page','paper','back']
+ const swells=[...nature,'draw','gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','flag','neigh','puff','blow','snort','grunt','creak','ring','iron','brush','drag','huff','scrape','scrapesand','skid','skidsand','heave','slide','page','paper','back']
  const names=packs.flatMap(k=>Object.keys(index[k].takes)),got=await load(names),worst={}
  names.forEach((id,i)=>{
   const t=got[i],pack=index[packs.find(k=>index[k].takes[id])],group=id.slice(0,id.lastIndexOf('-'))

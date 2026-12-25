@@ -21,6 +21,16 @@ export function going(s:Float32Array):Going{
 // How strong he is against the hand, 0 to 1. Revision 25 says it, before that it is
 // what a hot horse and a full hand make together.
 export const against=(s:Float32Array)=>Math.max(s[St.Against]||0,smooth(.4,.85,s[St.Heat]||0)*smooth(.6,.9,s[St.Hand]||0))
+// What hangs on the reins at this moment, 0 as long as the hand is soft, to 1 for all he has, and on
+// which side more of it. From riding 33 on the ride says what each rein pulls, before that how firm
+// the contact is.
+export function strain(s:Float32Array):{all:number,side:number}{
+ if(!told(s))return {all:0,side:0}
+ const [l,r]=[s[190]||s[St.ReinL]||0,s[191]||s[St.ReinR]||0],most=Math.max(l,r)
+ return {all:Math.max(smooth(.62,1,most),smooth(.1,.8,s[St.Against]||0)),side:Math.max(-1,Math.min(1,(r-l)*2.5))}
+}
+// He is about to say no, or to go his own way: 0 to 1, strides before he does it.
+export const tense=(s:Float32Array)=>told(s)?Math.max(smooth(.2,.75,s[St.Wavers]||0),smooth(.15,.8,s[St.Against]||0)):0
 // How good a take-off was, from the first half of its report: the spot, the push
 // and the balance. All three have to be there.
 export const leap=(j?:Partial<Jump>)=>j?.off===undefined?undefined:

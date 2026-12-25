@@ -8,7 +8,7 @@ Eleven packs of short recordings play every rub, knock, rattle and fall of a pol
 | `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 1.0 MB |
 | `sound/crowd.flac` | gasp 10, groan 10, mass 5 | 1.2 MB |
 | `sound/horse.flac` | puff 28, blow 6, snort 6, grunt 6, creak 14, ring 14, iron 6, brush 14, drag 14 | 1.4 MB |
-| `sound/moments.flac` | huff 8, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10 | 0.9 MB |
+| `sound/moments.flac` | huff 8, draw 12, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10 | 1.0 MB |
 | `sound/menu.flac` | slide 6, press 6, page 5, paper 6, back 5 | 0.2 MB |
 | `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 | `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
@@ -184,7 +184,7 @@ From the middle of a clear round on, each fence is answered (`stir` in `ovation.
 
 ## The horse
 
-At a canter he breathes out when the leading foreleg takes the weight, once in every stride. Speed, the landing and the length of the course make it louder and brighter. Standing, at a walk and at a trot he breathes with the rib cage that one can see. He grunts over some wide oxers, snorts at a refusal or when something frightens him, and blows three times after the finish. Leather speaks on one foreleg of each stride and, with the stirrup irons, once at a landing.
+At a canter he breathes out when the leading foreleg takes the weight, once in every stride, and in as the outside hind foot comes under him (`draw`), except in the last stride before a fence, for which he holds it. Speed, the landing and the length of the course make it louder and brighter. Standing, at a walk and at a trot he breathes with the rib cage that one can see. He grunts over some wide oxers, snorts at a refusal or when something frightens him, and blows three times after the finish. Leather speaks on one foreleg of each stride and, with the stirrup irons, once at a landing.
 
 `impacts.wetness`, 0 to 1, lays a wet step over the dry one and takes weight off the dry one. It is 0 until the weather sets it.
 
