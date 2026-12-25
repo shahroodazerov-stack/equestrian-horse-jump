@@ -66,7 +66,7 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const steadies=(_t:number,me:Rig):Hold=>({at:own(me,cheek),to:dir(me,.30,.92,.10),palm:dir(me,.05,.05,1),reach:.13,off:.016,curl:.22,thumb:.25,out:V(-.2,-1,-.5)})
  const strokes=(t:number,me:Rig):Hold=>({...steadies(t,me),at:own(me,cheek.clone().add(V(.012*sin(t*5),.035*cos(t*5)-.02,0)))})
  // Done: the fingers close, the hand comes away from it and down.
- const opens=(_t:number,me:Rig):Hold=>({at:own(me,seat.clone().addScaledVector(out,.11).addScaledVector(upward,-.17)),to:dir(me,.35,.55,.25),palm:dir(me,.30,-.55,.65),reach:.10,off:.013,curl:.50,thumb:.5,out:V(-.2,-1,.5)})
+ const opens=(_t:number,me:Rig):Hold=>({at:own(me,seat.clone().addScaledVector(out,.11).addScaledVector(upward,-.17)),to:dir(me,.35,.55,.25),palm:dir(me,.30,-.55,.65),reach:.10,off:.013,curl:.42,thumb:.15,out:V(-.2,-1,.5)})
  const folds=(j:number)=>(t:number,me:Rig):Hold=>({at:me.chest(.215,1.10+.004*sin(t*1.7),j?.035:-.030),to:V(.25,.12,j?-1:1),palm:j?V(-1,.10,0):V(-1,-.1,0),reach:.10,off:.012,curl:.38,thumb:.4,out:V(-.4,-1,j?.7:-.7)})
  const ladyRight:Turn[]=[[-9,1,folds(1)],[s.take-.48,.48,picks],[s.take+.05,.40,carried],[s.pin-.62,.62,pins],[s.free,.42,opens],[s.free+.36,.80,()=>undefined],[s.clap-.7,.6,(t,me)=>clap(t,2.55,1,me,1.40)],[s.clap+6.5,.8,folds(1)]]
  const ladyLeft:Turn[]=[[-9,1,folds(0)],[s.take-.30,.6,()=>undefined],[s.pin-.80,.62,steadies],[s.free+.25,.40,strokes],[s.back-.15,.75,()=>undefined],[s.clap-.7,.55,(t,me)=>clap(t,2.55,0,me,1.40)],[s.clap+6.5,.8,folds(0)]]
