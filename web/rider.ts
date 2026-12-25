@@ -10,6 +10,7 @@ import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
+import {faceShadow,noShade} from './faces/face-shadow'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
@@ -99,11 +100,11 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
- const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still()
+ const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),shade=noShade()
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
-  strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade}),
+  strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir,shade),
   hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
   locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss})
  }
@@ -116,12 +117,15 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc,kit.buttons)]]
  const bare={value:0},sleeve={bare_:bare,arm_:{value:[fit.elbowL,fit.elbowR,fit.shoulderL,fit.shoulderR,fit.wristL,fit.wristR].map(V)},fore_:{value:new T.Vector2(names.indexOf('ForeL'),names.indexOf('ForeR'))}},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
+ let dark:ReturnType<typeof faceShadow>|undefined
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
   if(single&&low)continue
   const m=new T.SkinnedMesh(parts.get(name)!.geometry,make());m.name='Rider '+name;m.bind(skeleton,new T.Matrix4());m.frustumCulled=false
   // The suit throws the shadow of the whole rider.
   m.castShadow=false;m.receiveShadow=true;if(single)nearOnly(m);root.add(m)
+  // Whichever of the two is drawn first draws the shadow on the face for both.
+  if(!low&&!single)m.onBeforeRender=(r,scene,camera)=>{(dark??=faceShadow({skin:m,suit,head:at.Head,face:V(fit.face),moves,felt,shade})).draw(r,scene,camera)}
  }
  // Frames of the pose in which the clothes were made.
  const q=new T.Quaternion(),e=new T.Euler(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),t=new T.Vector3()

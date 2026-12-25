@@ -4,9 +4,10 @@
 // Made by tools/assets/people/skin.py.
 import * as T from 'three'
 import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
+import {shadePars,shadeUniforms,type FaceShade} from '../faces/face-shadow'
 
 export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture,sun:T.Texture}
-export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,beard:number,full?:readonly [number,number,number],drawn?:boolean,moves:Moves,felt:Felt}
+export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,beard:number,full?:readonly [number,number,number],drawn?:boolean,moves:Moves,felt:Felt,shade:FaceShade}
 
 // The nine numbers of the light all round, read along any direction.
 export const around=`
@@ -44,6 +45,7 @@ const pars=`
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_,slid_;
  float red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;
  ${around}
+ ${shadePars}
  // A lamp seen by flesh with a radius: the edge of the light is as wide as
  // the light can travel under the surface, and red travels farthest.
  vec3 terminator(vec3 c,vec3 w){vec3 x=c/w;return c/(1.+exp(-1.6*x-.07*x*x*x))+w*.3989*exp(-.5*x*x);}
@@ -65,12 +67,13 @@ const pars=`
   free_=mix(free_,1.,.85*covered_);
   return mix(free_,.24+.76*free_,HALL*step(.12,open2_));
  }
- void flesh(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
+ void flesh(int lamp_,vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
   float shadow=clamp(max(lit.r,max(lit.g,lit.b))/max(max(full.r,max(full.g,full.b)),1e-5),0.,1.);
-  float own=reach(L);shadow*=own;lit*=own;
+  // The first lamp has a picture of its own of what stands before this face. The others read the arcs.
+  vec3 own=lamp_==0&&faceOn>.5&&meat_<.5?faceShade(-vViewPosition,Ng_,.0024*(1.-.5*deep)):vec3(reach(L));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
-  vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.);
+  vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.)*own;
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.86)),L),dot(normalize(mix(N,Ng_,.52)),L),dot(normalize(mix(N,Ng_,.30)),L));
   vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.42,.25,.17))*(1.-.45*deep);
   // Skin that a strap or a helmet covers sees little of the lamp's halo either.
@@ -91,11 +94,11 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
  }`
 
-export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt}:SkinLook){
+export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,shade}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0}},uniformsOf(moves,felt))
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0}},uniformsOf(moves,felt),shadeUniforms(shade))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_,slid_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
@@ -170,7 +173,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt}
      // How tightly the head itself is rounded, one over millimetres.
      curve_=under_<-.5?.05:clamp(round_,.006,.33);
     }`)
-   .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
+   .replace('#include <lights_fragment_begin>',lamps('flesh(UNROLLED_LOOP_INDEX,directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.
      'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));{vec3 g_=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);float l_=dot(irradiance,vec3(.30,.55,.15)),s_=dot(g_,vec3(.30,.55,.15));/* Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. */irradiance=mix(irradiance,l_*mix(vec3(1.11,.995,.80),g_/max(s_,1e-4),.30),mix(.72,.38,smoothstep(.45,1.,open2_))*(1.-.55*lid_));}'))
    .replace('#include <aomap_fragment>',`
@@ -184,6 +187,6 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt}
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-5'
+ m.customProgramCacheKey=()=>'living-skin-6'
  return m
 }

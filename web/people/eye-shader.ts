@@ -3,6 +3,7 @@
 // sunlit ground mirrored in it, which is what tells a glance from a hole.
 import * as T from 'three'
 import {around,beyond,lamps} from './skin-shader'
+import {shadePars,shadeUniforms,type FaceShade} from '../faces/face-shadow'
 
 // Middle bearing, half width, heights of the two corners, then three numbers
 // each for the curve of the upper and the lower lid. From dress.py.
@@ -22,12 +23,12 @@ const shape=`
  // The ball has a radius of one. The rim of the cornea lies at .375 rad.
  const float LIM=.375;uniform float dome,far_;
  float ballR(float th){float c=cos(th),s=sin(th);float o=far_*c+sqrt(max(dome*dome-far_*far_*s*s,0.));return th<LIM+.02?max(1.,o):1.;}`
-export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:readonly number[],skin:readonly [number,number,number],state:EyeState}){
+export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:readonly number[],skin:readonly [number,number,number],state:EyeState,shade:FaceShade}){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.08,metalness:0})
  const R=.0086/o.globe,x0=Math.cos(.375)-Math.sqrt(R*R-Math.sin(.375)**2)
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{outer:{value:new T.Vector3(...o.iris.outer)},inner:{value:new T.Vector3(...o.iris.inner)},ring:{value:o.iris.ring},lids:{value:[...o.lids[0],...o.lids[1]]},turn:o.state.turn,shut:o.state.shut,
-   dome:{value:R},far_:{value:x0},brim:{value:new T.Vector3(...o.brim)},flesh_:{value:new T.Vector3(...o.skin)},ball_:{value:o.globe}})
+   dome:{value:R},far_:{value:x0},brim:{value:new T.Vector3(...o.brim)},flesh_:{value:new T.Vector3(...o.skin)},ball_:{value:o.globe}},shadeUniforms(o.shade))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 ball,ve,bent_;varying float side_,open_;varying mat3 frame_;uniform float shut,ball_;'+shape+'\n'+shader.vertexShader
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
     {vec3 keep=objectNormal;objectNormal=_bent;
@@ -50,10 +51,12 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
      return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),
       mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    ${shadePars}
     float iris_,lid_,wet_,tear_;vec3 bowl_,clear_,tone_;
-    void lamp(vec3 L,vec3 lit,vec3 V,inout ReflectedLight sum){
-     // The peak keeps a high sun out.
-     {vec3 h=normalize(transpose(frame_)*L);float az=atan(h.z*side_,h.x),top=brim.x+brim.y*az+brim.z*az*az;lit*=1.-smoothstep(top-.03,top+.04,asin(clamp(h.y,-1.,1.)));}
+    void lamp(int lamp_,vec3 L,vec3 lit,vec3 V,inout ReflectedLight sum){
+     // Peak, nose and lids keep the sun out.
+     if(lamp_==0&&faceOn>.5)lit*=faceShade(-vViewPosition,normalize(vNormal),.0006).g;
+     else {vec3 h=normalize(transpose(frame_)*L);float az=atan(h.z*side_,h.x),top=brim.x+brim.y*az+brim.z*az*az;lit*=1.-smoothstep(top-.03,top+.04,asin(clamp(h.y,-1.,1.)));}
      // The iris is a bowl: the side away from the lamp lights up.
      float w=max(0.,dot(normalize(vNormal),L)*.80+.20),b=max(0.,dot(bowl_,L));
      sum.directDiffuse+=lit*tone_*.31831*mix(w*vec3(1.,.94,.90),vec3(b*1.5),iris_)*lid_;
@@ -118,7 +121,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     tear_=smoothstep(.052,.022,dd)*smoothstep(-.014,.006,dd)*w_*(.75+.5*nn(vec3(az*9.,1.,side_)));
     diffuseColor.rgb=tone_;`)
    .replace('#include <normal_fragment_maps>','normal=clear_;')
-   .replace('#include <lights_fragment_begin>',lamps('lamp(directLight.direction,directLight.color,geometryViewDir,reflectedLight);')
+   .replace('#include <lights_fragment_begin>',lamps('lamp(UNROLLED_LOOP_INDEX,directLight.direction,directLight.color,geometryViewDir,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
    .replace('#include <lights_fragment_maps>','')
    .replace('#include <lights_fragment_end>',`
@@ -133,6 +136,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95;}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye'
+ m.customProgramCacheKey=()=>'living-eye-2'
  return m
 }
