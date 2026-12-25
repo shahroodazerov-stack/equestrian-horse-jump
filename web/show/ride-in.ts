@@ -12,7 +12,7 @@ import {empty,type RideEvent} from '../sim'
 import {free,open} from './ground'
 import {ownBody} from '../ride/core'
 import {bare} from './honour/march'
-import {sight} from './replay/shots'
+import {posted,sight} from './replay/shots'
 import {led} from './way-out'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,max,abs,PI}=Math
@@ -26,6 +26,21 @@ const deep=24
 // by side he stops at the start, otherwise he turns along the boards towards it and the
 // picture leaves him on his way.
 const beside=(c:Course)=>abs(c.spawn[0]-entryOf(c))<3
+// Straight down the lane, then to the place and the direction in which the ride begins, all of
+// it `inward` metres further in than it is seen.
+function track(c:Course,inward:number,v0:number):P[]{
+ const [x,y0]=c.spawn,y=y0+inward,a=c.yaw,gate=entryOf(c),post=inward-61,path:P[]=[]
+ for(let v=v0;v<post;v+=.5)path.push([gate,v])
+ if(beside(c)){
+  const n=Math.ceil((y-post)/.5);for(let i=0;i<=n;i++){const t=i/n,u=t*t*(3-2*t);path.push([gate+(x-gate)*u,post+(y-post)*t])}
+  for(let d=.5;d<9;d+=.5)path.push([x+sin(a)*d,y+cos(a)*d])
+ }else{
+  const to=x<gate?-1:1,R=4.5,v=post+1.2;path.push([gate,v])
+  for(let b=.1;b<PI/2;b+=.1)path.push([gate+to*R*(1-cos(b)),v+R*sin(b)])
+  for(let u=R;u<abs(x-gate)+R+6;u+=.5)path.push([gate+to*u,v+R])
+ }
+ return path
+}
 export class RideIn{
  readonly run:Run
  readonly pose=new PoseBuffer()
@@ -36,20 +51,10 @@ export class RideIn{
  constructor(wasm:WebAssembly.Module,readonly course:Course,horse:number,version:number,mount?:Run['rec']['mount'],
   // So many metres further down the lane he begins.
   further=0){
-  const inward=this.inward=deep+further,[x,y0]=course.spawn,y=y0+inward,a=course.yaw,gate=entryOf(course),from:P=[gate,y-back-further],post=inward-61
+  const inward=this.inward=deep+further,[x,y0]=course.spawn,y=y0+inward,from:P=[entryOf(course),y-back-further]
   this.end=beside(course)?[x,y]:undefined
   const run=this.run=new Run(wasm,{...bare(course),spawn:from,yaw:0},horse,0,0,0,undefined,{version,mount}),s=run.s
-  // Straight down the lane, then to the place and the direction in which the ride begins.
-  const path:P[]=[];for(let v=from[1]-2;v<post;v+=.5)path.push([gate,v])
-  if(!this.end){
-   const to=x<gate?-1:1,R=4.5,v=post+1.2;path.push([gate,v])
-   for(let b=.1;b<PI/2;b+=.1)path.push([gate+to*R*(1-cos(b)),v+R*sin(b)])
-   for(let u=R;u<abs(x-gate)+R+6;u+=.5)path.push([gate+to*u,v+R])
-  }else{
-   const n=Math.ceil((y-post)/.5);for(let i=0;i<=n;i++){const t=i/n,u=t*t*(3-2*t);path.push([gate+(x-gate)*u,post+(y-post)*t])}
-   for(let d=.5;d<9;d+=.5)path.push([x+sin(a)*d,y+cos(a)*d])
-  }
-  run.follow=true;run.line=path
+  run.follow=true;run.line=track(course,inward,from[1]-2)
   // He is trotting when he comes into the picture.
   for(let i=0;i<420;i++){this.ride(2,()=>{});s[1]=from[0];s[2]=from[1];s[3]=0}
   run.j=0;this.pose.previous.set(s)
@@ -66,17 +71,37 @@ export class RideIn{
  sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[2]-=this.inward;return s}
  private readonly shown=new Float32Array(stateSize)
 }
+// The way that he is seen from there: from the gate on, or as far as the place where he halts.
+const passes=(c:Course)=>{let long=0;const all=track(c,0,-58);return all.filter((p,i)=>(long+=i?hypot(p[0]-all[i-1][0],p[1]-all[i-1][1]):0)<(beside(c)?c.spawn[1]+58:9.5)&&i%3===0)}
+// How much of it is hidden. The post of a start line would go through his head when he turns off
+// behind it.
+const hides=(c:Course,at:At,way:readonly P[])=>way.filter(([x,v])=>posted(c,at,x,-v)||min(sight(c,at,[x,1.4,-v]),open(c,at,[x,1.4,-v]))<.2).length/way.length
 // The lens stands inside the ring, low and near the way in, and looks at the gate.
 export function porch(c:Course):At{
- const gate=entryOf(c),[u,w]=beside(c)?c.spawn:[gate+(c.spawn[0]<gate?-.7:.7),-56],see:At[]=[[gate,1.4,71],[gate,1.4,64],[u,1.4,-w]]
+ const gate=entryOf(c),[u,w]=beside(c)?c.spawn:[gate+(c.spawn[0]<gate?-.7:.7),-56],see:At[]=[[gate,1.4,71],[gate,1.4,64],[u,1.4,-w]],way=passes(c)
  let best:At=[gate+4,1.35,43],cost=1e9
  for(const up of [1.3,1.9,2.8])for(const far of [12,14,10.5,16.5,19])for(let k=-8;k<=8;k++){
   if(!k)continue
   const a=k*.11,x=u+far*sin(a),v=w+far*cos(a);if(abs(x)>floorOf(c).half-3||free(c,x,v)<.6)continue
   const at:At=[x,up,-v],room=min(...see.map(q=>min(sight(c,at,q),open(c,at,q))))
   // A little from the side, so that one sees the horse and not only his chest.
-  const price=30*max(0,.3-room)+abs(abs(a)-.38)*2+abs(far-13)*.12+.5*(up-1.3)+(x*gate>gate*gate?.25:0)
+  const price=30*max(0,.3-room)+6*hides(c,at,way)+abs(abs(a)-.38)*2+abs(far-13)*.12+.5*(up-1.3)+(x*gate>gate*gate?.25:0)
   if(price<cost){cost=price;best=at}
  }
  return best
+}
+// After the lane, in which one has seen him from behind, he comes towards the lens and goes by
+// it. It need not look into the lane any more.
+export function meets(c:Course):At{
+ const way=passes(c),n=way.length-1,mid=way[n>>1],f=floorOf(c)
+ let best:At|undefined,cost=1e9
+ for(const up of [1.3,1.9,2.8])for(const far of [12,10,14,16.5,19])for(let k=0;k<40;k++){
+  const a=k*PI/20,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(abs(x)>f.half-1.6||v<2.2-f.south||free(c,x,v)<.6||way.some(p=>hypot(p[0]-x,p[1]-v)<5.5))continue
+  const at:At=[x,up,-v],hidden=hides(c,at,way);if(hidden>.2)continue
+  // The way he goes against the way to the lens.
+  const front=(i:number)=>{const p=way[i],q=way[i+1];return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/hypot(q[0]-p[0],q[1]-p[1])/hypot(x-p[0],v-p[1])}
+  const price=9*hidden+2.4*abs(front(0)-.72)+1.8*abs(front(n-1)-.6)+abs(far-12)*.12+.6*(up-1.3)
+  if(price<cost){cost=price;best=at}
+ }
+ return best??porch(c)
 }
