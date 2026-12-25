@@ -101,13 +101,15 @@ function out(){
 onScreen('yard-hall',{open,back(){if(ended||!booked)return false;finish();return true},frame(now,dt){
  if(!play||!set||!running)return
  const software=app.view.software,none={x:0,y:0,on:false,down:false};hands?.step(dt)
+ // Whoever steers with the arrows looks straight ahead again when he lets go of them, and does not walk in circles.
+ if(hands?.by==='keys'&&!hands.steering)hands.hand.x*=Math.exp(-dt*5)
  // The pointer still lies on the button that opened the page. It steers once it has moved.
  let hand=hands?.hand??none;if(hand.on&&input.device!=='touch'){lay??=hand.x;if(Math.abs(hand.x-lay)>.05)lay=9;if(lay<9)hand={...hand,x:0}}
  if(showing){
   play.step(dt,hand,app.cfg.reduced);const s=play.state
   if(!ended){
    const m=Math.floor(starts+20*Math.min(1,s.t/ends)),c=when(m),w=q('.when');if(w&&w.textContent!==c)w.textContent=c;set.clock(m)
-   if(s.t>.9&&s.t-dt<=.9&&isNew('hall'))tells(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6000)
+   if(s.t>.9&&s.t-dt<=.9&&isNew('hall'))tells(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand||hands?.by==='keys'?'keys':'mouse'](),6000)
   }
   set.attend(dt,play.noseAt())
   hear?.bed('wind',.22)
