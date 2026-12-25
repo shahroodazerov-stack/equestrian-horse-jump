@@ -34,4 +34,8 @@
  .weeksathome p{margin-top:calc(.6*var(--big));font-size:1.1rem}
 }
 /* "0.05 s ahead" is a long word for a phone. */
-@media(max-width:560px){.after.word .large{font-size:min(7.4rem,12.4vw)}}
+@media(max-width:560px){
+ .after.word .large{font-size:min(7.4rem,12.4vw)}
+ /* So are "12.34 s behind" and "12 faults ahead" beside a guest, and that one may take two lines. */
+ .after.word:has(.talk,.says,[data-act^=c-beside],[data-act=c-homeagain]) .large{font-size:min(7.4rem,9.2vw);white-space:normal}
+}

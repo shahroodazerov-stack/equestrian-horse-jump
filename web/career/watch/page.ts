@@ -8,6 +8,7 @@ import type {Career} from '../../career'
 import {onRide} from '../../app/ride/listen'
 import {again} from '../../interface/before'
 import {play,prepare,ready,rest,seen,waiting} from './watch'
+import {getsOff} from '../home/turn'
 
 function button(){
  // Before the very first round of a career there is the course and one button.
@@ -31,9 +32,10 @@ const release=()=>{const all=kept;kept=[];for(const f of all)f()}
 export const afterwards=(f:()=>void)=>{if(held())kept.push(f);else f()}
 if(typeof addEventListener!=='undefined')addEventListener('pagehide',release)
 // Called before the page of the result opens. True while the last fences are shown, and
-// `done` opens the page after them. Once for each round.
+// `done` opens the page after them. Once for each round. At home it is the guest who is seen
+// first: they get off beside their horse, web/career/home/turn.ts.
 export function lastToGo(done:()=>void):boolean{
- const q=app.disk.career&&waiting(app.disk.career);if(!q){release();return false}
+ const q=app.disk.career&&waiting(app.disk.career);if(!q){release();return getsOff(done)}
  const on=()=>{release();done()}
  seen();void import('./play').then(({show})=>show(q.r,q.found,on,q.mine),on);return true
 }
