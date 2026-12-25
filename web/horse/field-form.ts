@@ -34,14 +34,20 @@ export const galloping=(speed:number)=>ramp(speed,7.0,9.4)
 // The height of the ground under his fore or hind end as the trunk takes it, from the heights around that place. At the edge of a bank it goes
 // up by two thirds of a metre within a hand's breadth, and he tipped by 25 degrees in two ticks. Half a ton goes by the mean of
 // what lies up to 90 cm before and behind: on an even slope that is the slope, and over an edge it is a bow.
-const bell=(n:number)=>Array.from({length:2*n-1},(_,i)=>(1+Math.cos(Math.PI*((i+1)/n-1)))/(2*n)),near=bell(9),wide=bell(18)
-export const underBody=(height:(x:number)=>number,weighs=near)=>weighs.reduce((sum,w,i)=>sum+w*height((i-(weighs.length>>1))*.1),0)
+// The heights are asked for every ten centimetres of the track and not of him: along is how far this place is on his way. When the ten
+// centimetres went along with him, an edge fell between two of them in every other tick, and his neck trembled by two centimetres on the steps.
+const near=9,wide=18
+export function underBody(height:(x:number)=>number,along:number,half=near){
+ const off=(along%.1+.1)%.1;let sum=0
+ for(let i=1-half;i<=half;i++){const d=i*.1-off;sum+=(1+Math.cos(Math.PI*d/(half*.1)))/(2*half)*height(d)}
+ return sum
+}
 // And how much a hoof tips with the ground under it: with a hillside all of it, with an edge that steps up under the toe nothing.
 export const underHoof=(rise:number)=>Math.atan(rise)*(1-ramp(Math.abs(rise),.2,.45))
 // The ground ahead, as a share of the steepest that the tracks have. He looks at what is
 // coming and still carries what was: from a stride behind to a stride ahead. For his neck an edge is a hill that begins slowly, over twice as far.
 export function slope(c:Course,x:number,v:number,heading:number,version=25){
- const u=Math.sin(heading),w=Math.cos(heading),on=(d:number)=>standOn(c,x+u*d,v+w*d),at=version<26?on:(d:number)=>underBody(k=>on(d+k),wide),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
+ const u=Math.sin(heading),w=Math.cos(heading),on=(d:number)=>standOn(c,x+u*d,v+w*d),way=x*u+v*w,at=version<26?on:(d:number)=>underBody(k=>on(d+k),way+d,wide),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
  return {up:ramp(grade,.012,.072),down:ramp(-grade,.012,.072)}
 }
 // How far the ground lies lower where he lands than where he takes off, in metres.
@@ -64,11 +70,20 @@ const wetBehind=(c:Course,g:Gate)=>fordsOf(c).includes(g.num)&&(!c.land||waterAt
 
 // How far he comes down behind it, 0 to 1, over an edge alone and with water as well.
 function fallOf(c:Course,g:Gate){const edge=ramp(dropOf(c,g),.06,.42);return {edge,fall:Math.max(edge,wetBehind(c,g)?.55:0)}}
+// And how far he comes up onto a bank with it.
+const riseOf=(c:Course,g:Gate)=>ramp(-dropOf(c,g),.10,.50)
 // The first stride: from the neck held up behind him into the fold, and up again.
 function lands(m:Mood,fall:number,landed:number){
  const hold=1-smooth(landed/.30),bow=smooth(landed/.34)*(1-ramp(landed,.36,.90))
  m.neck+=fall*(.38*hold-.24*bow);m.head+=fall*(.10*hold-.06*bow);m.pitch-=fall*.035*hold;m.chest+=fall*(.020*hold-.03*bow);m.tuck+=fall*(.05*hold+.14*bow);m.sink+=fall*.03*bow
 }
+// Up onto a bank it is the other way round: with the forehand up there he folds in the middle, sits down and pulls both hind legs over the
+// edge under him. His neck helps, down and out. how: 0 to 1, how much of that there is just now. He was a board on the steps before.
+function climbs(m:Mood,rise:number,how:number){
+ const w=rise*how;m.tuck+=.30*w;m.arch+=.034*w;m.chest-=.075*w;m.up-=.13*w;m.pitch-=.22*w;m.neck-=.26*w;m.head+=.14*w
+}
+// How long after the first forefoot is up there: at its most as the hind feet come under him.
+const pulls=(landed:number)=>(.75+.25*smooth(landed/.10))*(1-ramp(landed,.22,.50))
 // runs: how much faster than in the core he still looks (jump/landing.ts).
 // In the air: flies is the number of the fence under him, left that of the one before and after the seconds that he was on the ground between them.
 export type Ground={c:Course,landed?:number,version?:number,flies?:number,left?:number,after?:number,runs?:number}
@@ -137,13 +152,17 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9,version=25
  // ---- In the air and after it ----
  // Off again a stride after a drop, and he is still folded over the forelegs that caught him. That runs out in the air: it was over
  // in one tick, and the whole neck came up by 10 cm.
- if(air&&left!==undefined&&after<.9){const t=s[19]*s[43];if(t<.2)lands(m,fallOf(c,c.g[left]).fall*(1-smooth(t/.2)),after+t)}
+ if(air&&left!==undefined&&after<.9){const t=s[19]*s[43];if(t<.2){lands(m,fallOf(c,c.g[left]).fall*(1-smooth(t/.2)),after+t);if(version>=25)climbs(m,riseOf(c,c.g[left]),pulls(after+t)*(1-smooth(t/.2)))}}
  const g=air?over:landed<1?last:undefined
  if(!g?.k)return
  const {edge,fall}=fallOf(c,g)
  if(air){
   const t=s[19],down=ramp(t,.42,.86)
+  if(version>=25)climbs(m,riseOf(c,g),.75*ramp(t,.45,.95))
   if(fall){m.neck+=.38*fall*down-.10*edge*smooth(t/.22)*(1-ramp(t,.3,.55));m.head+=.10*fall*down-.08*edge*smooth(t/.25)*(1-ramp(t,.3,.6));m.pitch-=.035*fall*down;m.chest+=.020*fall*down;m.tuck+=.05*fall*down}
   if(g.k===6){const flat=smooth(t/.25)*(1-ramp(t,.70,1));m.neck-=.17*flat;m.head+=.17*flat;m.tuck-=.10*flat;m.pitch-=.02*flat;m.flag+=.3*flat}
- }else if(fall)lands(m,fall,landed)
+ }else{
+  if(fall)lands(m,fall,landed)
+  if(version>=25)climbs(m,riseOf(c,g),pulls(landed))
+ }
 }

@@ -85,9 +85,24 @@ export type Manner={
  fling:number   // how far the hind legs open behind: 1 as today
 }
 export const plain:Readonly<Manner>=Object.freeze({round:1,tight:0,twist:0,fling:1})
+// Up to the highest point one could tell the six apart, and from there on all of them were one horse in six colours. But that is where
+// real ones differ most: one drops his neck to the rail, one lets a knee hang, one clicks his heels up behind.
+export type Top={
+ stretch:number // radians that the neck goes down to the rail with the nose out, below 0 he holds it up
+ flex:number    // radians that the nose comes in while he does it
+ basket:number  // how much rounder the back is there than all the rest of him says
+ kicks:number   // the croup is thrown up behind the withers on the way down, 0 to 1
+ hangs:number   // how far the knee of the foreleg that he will land on first points at the ground, 0 to 1
+ throws:number  // both forelegs go out to the ground as soon as they are over, 0 to 1
+ holds:number   // or stay folded up to the last moment, 0 to 1
+ heels:number   // the hooves fly up behind as soon as the last rail is past, 0 to 1
+ trails:number  // the hind legs stay out behind him, long and straight, 0 to 1
+ tucks:number   // or folded under his belly from the ground up until the forehand is down, 0 to 1
+ aside:number   // both hind legs are carried to one side over the rail, -1 left to 1 right
+}
 // Over a fence the six were told apart by their necks alone: backs, knees and hind legs were nearly the same on all of them. So what a
 // horse has of its own counts half as much again. Rides from before the new landing look as they did, and never ask for this.
-export const bold=({round,tight,twist,fling}:Manner):Manner=>({round:Math.max(.2,1+1.5*(round-1)),tight:1.4*tight,twist,fling:Math.max(.2,1+1.5*(fling-1))})
+export const bold=({round,tight,twist,fling,top}:Manner&{top?:Partial<Top>}):Manner&Partial<Top>=>({round:Math.max(.2,1+1.5*(round-1)),tight:1.4*tight,twist,fling:Math.max(.2,1+1.5*(fling-1)),...top})
 // And what this one jump adds to it runs into a limit, or a round horse on a good day folds up like a hedgehog.
 const most=(x:number)=>x<1.6?x:1.6+1.1*Math.tanh((x-1.6)/1.1)
 
@@ -111,21 +126,23 @@ export function approachShape(strides:number,ready:number,over=1):Shape{
 // In the air and over the landing. since and until are seconds from the start of the
 // push and to the first forefoot, below nought after it. ready is how well the horse
 // was prepared for the take-off, sits how much of that his quarters show: up a step he is off again before he has them under him.
-export function jumpShape(since:number,until:number,push:number,ready:number,form:Form=good,manner:Manner=plain,sits=1):Shape{
+export function jumpShape(since:number,until:number,push:number,ready:number,form:Form=good,manner:Manner&Partial<Top>=plain,sits=1):Shape{
  const whole=since+until,flight=clip((since-push)/Math.max(.2,whole-push)),{deep,long,tired,over}=form,free=Math.max(0,form.free),stiff=Math.max(0,-form.free)
  // Quarters down until the last part of the push, then everything opens.
  const sit=sits*ramp(ready,.70,1)*(1-smooth((since-.18*push)/(.80*push))),open=smooth((since-.35*push)/(.65*push))*(1-smooth(flight/.30))
  // Round over the rail. A flat, tired or late jump has less of it.
- const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=most(manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)*(1+.60*free-.45*stiff))
+ const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=most(manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)*(1+.60*free-.45*stiff))+(manner.basket??0)*(1-.8*long)*(1-.5*tired)
  // The quarters open out behind while the forelegs already look for the ground.
  const kick=smooth((flight-.52)/.26)*smooth((until+.05)/.18)*manner.fling*(1-.75*tired)*(1+.8*over)*(1-.4*long)*(1+.35*free-.40*stiff)
  // Head and neck come up against the weight that falls on the forehand.
  const catching=smooth((.15-until)/.16)*smooth((.34+until)/.30)
+ // The neck of his own begins when the forehand is up and ends where it has to come back.
+ const down=(manner.stretch??0)*smooth((flight-.02)/.38)*smooth((until+.06)/.30)*(1-.8*deep)*(1-.6*long)
  const rise=smooth(since/(.9*push))*smooth((.62-flight)/.55),fall=smooth((flight-.45)/.45)*smooth((until+.22)/.22)
  return {
-  pitch:rise*(.21*deep-.17*long-.055*tired+.05*over)+fall*(-.14*deep+.13*long+.05*tired-.05*over),
-  neck:.250*catching+crest*(.24*deep+.01*long-.19*tired+.05*over-.40*(manner.round-1)-.21*free+.15*stiff)+.02*rise*long,
-  head:-.150*catching+crest*(-.17*deep+.33*long+.05*tired-.06*over+.17*(manner.round-1)+.10*free-.09*stiff)+.22*rise*long,
+  pitch:rise*(.21*deep-.17*long-.055*tired+.05*over)+fall*(-.14*deep+.13*long+.05*tired-.05*over)-.17*(manner.kicks??0)*smooth((flight-.36)/.34)*smooth((until+.11)/.20),
+  neck:.250*catching+crest*(.24*deep+.01*long-.19*tired+.05*over-.40*(manner.round-1)-.21*free+.15*stiff)+.02*rise*long-down,
+  head:-.150*catching+crest*(-.17*deep+.33*long+.05*tired-.06*over+.17*(manner.round-1)+.10*free-.09*stiff)+.22*rise*long+.75*down-(manner.flex??0)*smooth((flight-.02)/.38)*smooth((until+.06)/.30),
   chest:-.085*crest*round,
   tuck:.135*sit-.060*open+.090*crest*round-.095*kick,
   arch:.006*sit+.034*crest*round,
@@ -147,6 +164,12 @@ export function railGap(gates:readonly (Rail|undefined)[],x:number,z:number){
   gap=Math.min(gap,Math.hypot(Math.max(0,-along,along-g.l),Math.max(0,across-4)))
  }
  return gap
+}
+// The fence whose rail that is: how high it is, how many metres are left to its last rail, and whether that lies behind this point already.
+export function railOf<G extends Rail&{h:number}>(gates:readonly (G|undefined)[],x:number,z:number){
+ let gap=99,past=false,left=99,gate:G|undefined
+ for(const g of gates)if(g){const along=(x-g.p[0])*g.d[0]+(z-g.p[1])*g.d[1],far=Math.hypot(Math.max(0,-along,along-g.l),Math.max(0,Math.abs((x-g.p[0])*g.d[1]-(z-g.p[1])*g.d[0])-4));if(far<gap){gap=far;past=along>g.l/2;left=g.l-along;gate=g}}
+ return {past,left,gate}
 }
 // Hooves belong to the core. Only where a foot is well away from every rail may the
 // picture move it a little: gap is the distance to the nearest rail along the ride,
