@@ -466,6 +466,149 @@ export const designs:Record<number,Design[]>={5:[
   [up(5,3)],
   [up(3,4)],
   [ox(4,1.04,0)]]}
+],6:[
+ // Port Hercule, between the quay and the houses. A ring that feels small, and the street circuit next to it:
+ // the courses are all corners. A long canter is no use here, a short one that stays alive wins.
+ {id:'masters106',question:'Corners, like the race that is driven round the harbour. No line is longer than five strides. Keep the canter short and alive.',name:'Riviera Masters',lines:[
+  [ox(16,.85,1)],
+  [up(6,4)],[ox(6,1,5,{bend:5})],
+  [up(3,1),ox(4,1.04,2,{strides:4})],
+  [up(1,0)],
+  [ox(9,.95,3,{part:1}),up(10,3,{strides:1,part:2,more:.35})],
+  [up(2,3)],[ox(3,1.04,6,{bend:5})],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [ox(0,1.08,4)],
+  [up(1,5)]]},
+ {id:'gp106s',question:'Eight fences and seven corners. Whoever looks at the next one in the air is already turning.',name:'Marina sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(7,1)],
+  [ox(6,1,5),up(4,4,{strides:4})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(3,0)],
+  [ox(4,1.04,6)],
+  [up(1,3)]]},
+ {id:'gp106m',question:'Left, right, left. After each fence the way changes its hand, so land on the lead you need next.',name:'Yacht Club Cup',lines:[
+  [up(12,2)],
+  [ox(8,.95,1)],[up(5,4,{bend:5})],
+  [up(4,3),ox(4,1.04,0,{strides:4})],
+  [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [up(2,1)],[ox(3,1.04,3,{bend:5})],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [ox(1,1.08,4)]]},
+ {id:'challenge106',question:'Twice round the harbour. The second time everything stands closer together, and the treble is out of the tightest corner.',name:'Harbour Circuit',lines:[
+  [ox(16,.9,1)],
+  [up(9,3),ox(7,1,5,{strides:5})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [up(3,1)],[ox(4,1.04,4,{bend:5})],
+  [ox(2,1.08,6)],
+  [up(3,0),up(2,0,{strides:4})],
+  [ox(9,.95,5,{part:1}),up(11,5,{strides:1,part:2,more:.35})],
+  [up(2,3)],
+  [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2}),up(12,2,{strides:1,part:3,more:.35})],
+  [ox(1,1.08,1)]]},
+ {id:'masters106s',question:'Six corners and not one of them sharp. Turn your head first, then the horse.',name:'Riviera Medal',lines:[
+  [up(14,4)],
+  [ox(8,.9,1)],
+  [up(6,2),ox(6,1,0,{strides:4})],
+  [up(4,3)],
+  [up(11,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(5,1,5)],
+  [up(3,1)]]}
+],7:[
+ // Al Shaqab by night, under a roof like a dune. The light is even, the ground is even, and the distances are
+ // not: each line lies between two numbers, and the rider has to decide before he is in it.
+ {id:'masters107',question:'No line is even. From 2 to 3 wait, from 5 to 6 ride on, from 11 to 12 wait again. Decide in the turn, not in the line.',name:'Desert Pearl',lines:[
+  [ox(16,.85,1)],
+  [up(7,4),ox(7,.95,5,{strides:5,more:-.4})],
+  [up(3,1)],
+  [up(4,3),ox(4,1.04,0,{strides:6,more:.45})],
+  [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
+  [up(2,2)],[ox(3,1.04,6,{bend:6})],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [up(1,0),up(0,4,{strides:5,more:-.4})],
+  [ox(0,1.1,5)]]},
+ {id:'gp107s',question:'From 2 to 3 it is six strides, or five if you gallop the whole of it. Choose at the first fence.',name:'Moonlit sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(6,1,5,{strides:6,more:-.45})],
+  [up(3,0)],
+  [ox(9,.95,2,{part:1}),up(12,2,{strides:1,part:2,more:.35})],
+  [up(3,4),ox(4,1.04,6,{strides:5,more:.35})],
+  [up(1,3)]]},
+ {id:'gp107m',question:'Two lines ask you to wait and two to ride on, by turns. Walk the course on the map before you ride it.',name:'Pearl Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:5,more:-.35})],
+  [up(4,3),ox(4,1.04,0,{strides:6,more:.4})],
+  [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(4,1.04,5),up(2,1,{strides:4,more:-.35})],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(2,3),ox(2,1.08,4,{strides:5,more:.4})]]},
+ {id:'challenge107',question:'Seven strides across the sand from 7 to 8. Six are faster, and leave you nothing for the treble.',name:'Falcon Trophy',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:5,more:.35})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [up(3,1)],[ox(4,1.04,4,{bend:6})],
+  [up(3,0),ox(3,1.04,6,{strides:7,more:-.4})],
+  [ox(2,1.08,1)],
+  [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35}),up(11,3,{strides:2,part:3})],
+  [up(2,2),up(1,1,{strides:4,more:-.3})],
+  [ox(0,1.1,4)]]},
+ {id:'masters107s',question:'One line is a little short and one a little long. Everything else is even.',name:'Desert Medal',lines:[
+  [up(14,4)],
+  [ox(8,.9,1),up(6,2,{strides:6,more:-.25})],
+  [ox(6,1,0)],
+  [up(4,3),ox(5,1,5,{strides:5,more:.25})],
+  [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(3,1.04,4)]]}
+],9:[
+ // The Royal Hospital in Chelsea, brick house beside brick house. So the fences stand in rows here:
+ // doubles and trebles, and in between hardly anything.
+ {id:'masters109',question:'Four combinations: 4, 6, 8 and 10. The way out of one is the way into the next, so never stop riding between them.',name:'Serpentine Stakes',lines:[
+  [ox(16,.85,1)],
+  [up(7,4),ox(7,.95,5,{strides:5})],
+  [up(9,3,{part:1}),ox(11,.95,3,{strides:2,part:2})],
+  [up(2,1)],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [ox(2,1.08,6)],
+  [up(9,0,{part:1}),up(11,0,{strides:1,part:2}),ox(11,.95,0,{strides:2,part:3})],
+  [up(0,0)],
+  [up(9,5,{part:1}),ox(11,.95,5,{strides:1,part:2})],
+  [ox(1,1.08,4)]]},
+ {id:'gp109s',question:'Two doubles, at 3 and at 6. Meet them straight and you can gallop everything else.',name:'Thames sprint',mode:3,lines:[
+  [ox(12,.95,1),up(7,3,{strides:5})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(3,0)],
+  [ox(5,1.04,5)],
+  [ox(10,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [up(1,4)]]},
+ {id:'gp109m',question:'One stride in the first double, two in the second, one in the third. Count before you jump in.',name:'Chelsea Trophy',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:5})],
+  [ox(10,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
+  [ox(4,1.04,0)],
+  [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [up(2,1)],[ox(3,1.04,3,{bend:6})],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2})],
+  [ox(1,1.08,4)]]},
+ {id:'challenge109',question:'Five combinations and nineteen jumps. Nobody rides it perfectly. Keep going, and take the next one as if it were the first.',name:'Hyde Park Chase',lines:[
+  [ox(16,.9,1)],
+  [up(9,3),ox(7,1,5,{strides:5})],
+  [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
+  [up(3,1)],
+  [ox(10,.95,4,{part:1}),up(11,4,{strides:1,part:2,more:.35})],
+  [up(3,0),ox(4,1.04,0,{strides:5})],
+  [up(9,6,{part:1}),up(11,6,{strides:2,part:2}),ox(12,.95,6,{strides:1,part:3})],
+  [ox(2,1.08,3)],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2})],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(1,1.1,4)]]},
+ {id:'masters109s',question:'Two easy doubles, two strides in each. The second is the first one over again.',name:'Serpentine Medal',lines:[
+  [up(14,4)],
+  [ox(8,.9,1),up(6,2,{strides:5})],
+  [up(11,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [up(4,1)],
+  [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [up(3,0),ox(3,1.04,5,{strides:5})]]}
 ],17:[
  // Two lines and nothing else to count: five strides up, five strides back.
  {id:'dash117',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[
