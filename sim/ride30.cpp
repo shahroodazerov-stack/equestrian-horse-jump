@@ -998,7 +998,8 @@ void groundFeet(float dx,float dz){
     // what is left of the old one is gone in a twelfth of a second.
     const float ahead=s.phase+w.even*dt;const Beat n=footOf(i,gait,ahead<1?ahead:ahead-1,w.even,right);
     const float goes=n.x-planX,rises=n.y-planY;
-    w.splice[i]={f.x-x+goes,max(0.f,f.y)-y+rises,oldZ-z,f.flex-flex};
+    // How high it is over the ground under itself: the height of that ground comes on top again at the end.
+    w.splice[i]={f.x-x+goes,max(0.f,oldY)-y+rises,oldZ-z,f.flex-flex};
     w.swing[i]={w.vel[i].x-goes/dt,planted?0:w.vel[i].y-rises/dt,0,0};
    }
    if(w.bridge[i]>0){
@@ -2040,6 +2041,7 @@ ABI int sim_step(){
   s.speed=follow(s.speed,s.target==2?3.3f:0,w.stopRate);s.gait=min(max(1.f,s.gait),s.speed<.07f?0.f:s.speed<2.24f?1.f:s.speed<4.32f?2.f:3.f);
   if(w.jumped&&w.strides==0)s.gait=3; // came down in front of the rails: the stride he lands in comes first
   if(s.target==0)s.turn=0;
+  w.carried=0; // his body still has the pace of the landing: it begins again from how he goes by then
  }
  if(w.halt.time>=0){w.halt.time+=dt;if(w.halt.time>w.halt.span+1.2f&&w.wait<=0)w.halt.time=-1;}
  sits();

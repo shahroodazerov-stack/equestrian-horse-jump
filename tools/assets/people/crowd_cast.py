@@ -521,6 +521,23 @@ def philippas(x, p, eye, hue, lower):
     cast_hair.comb(x, z, 1500, look, lower, HAIRY, 1964, 2, 23, steps=1, w=40, far=False, edge=.060)
 
 
+def tuck(P, N, f, kind, M, eye):
+    """Lips that press fold inwards, and the lining of the mouth, thinned as it is, came out through the chin. What
+    faces backwards there stays three millimetres behind what faces forward, in every mood."""
+    r = P - eye; near = (kind == SKIN) & (r[:, 0] > -.045) & (r[:, 1] < -.050) & (r[:, 1] > -.115) & (abs(r[:, 2]) < .036); out, lining = np.nonzero(near & (N[:, 0] > .25))[0], np.nonzero(near & (N[:, 0] < .12))[0]; M = M.copy(); rest = cKDTree(P[out][:, 1:]).query(P[lining][:, 1:], k=5)[1]; behind = np.clip((P[out][rest, 0].min(1) - P[lining, 0] - .0015) / .0015, 0, 1)
+    # The edge of a lip is seen and stays. It lies where the profile dips between the lips, and a centimetre below that nothing is an edge.
+    import trimesh
+    from trimesh.ray.ray_pyembree import RayMeshIntersector
+    y = np.arange(-.055, -.095, -.0005); hit, ray, _ = RayMeshIntersector(trimesh.Trimesh(P, f[near[f].all(1)], process=False)).intersects_location(np.c_[np.full(len(y), .3), y, np.zeros(len(y))] + eye, np.tile([-1., 0, 0], (len(y), 1)), multiple_hits=False)
+    x = np.full(len(y), -9.); x[ray] = hit[:, 0]; mouth = y[max(range(12, len(y) - 12), key=lambda i: min(x[i - 12:i].max(), x[i + 1:i + 13].max()) - x[i])] + eye[1]
+    behind = np.maximum(behind, np.clip((mouth - P[lining, 1] - .007) / .004, 0, 1)); print('  mouth', round(1e3 * (mouth - eye[1])), 'mm from the eyes')
+    # The gum of the lower row hangs on the jaw, and where a smile thins the lip it would come through as well.
+    gum = np.nonzero((kind == EYE) & (r[:, 0] > -.045) & (P[:, 1] < mouth - .010) & (r[:, 1] > -.115) & (abs(r[:, 2]) < .036))[0]; lining, behind = np.r_[lining, gum], np.r_[behind, np.ones(len(gum))]
+    for i in range(M.shape[1]):
+        q, s_ = P[lining] + M[lining, i], P[out] + M[out, i]; d, j = cKDTree(s_[:, 1:]).query(q[:, 1:], k=5); over = np.clip(q[:, 0] - (s_[j, 0].min(1) - .003), 0, .005) * (d[:, 0] < .006) * behind; M[lining, i, 0] -= over; print('  lining taken back', list(MOODS)[i], int((over > 0).sum()), 'of', len(lining), 'at most', round(1000 * over.max(), 1), 'mm')
+    return M
+
+
 HAIRDO = dict(tomek=tomeks, hanneke=hannekes, philippa=philippas)
 
 
@@ -613,7 +630,7 @@ def build(who, shop, work):
             for b in ('fingers_r', 'tips_r'): R[b] = R['hand_r'] @ Ro.from_rotvec(Ro.from_matrix(R['hand_r'].T @ R[b]).as_rotvec() * (.05 if b == 'fingers_r' else .15)).as_matrix()
         turns.append(Ro.from_matrix(np.stack([(R[b] if UP[b] is None else R[UP[b]].T @ R[b]) for b in BONES])).as_quat()); poses.append(name); rises.append(kw.get('rise', 0.))
     J = [rest[src[b]] if b.startswith(('fingers', 'tips')) and who in COUNTS and b.endswith('_r') else np.mean([rest[f'{f}_{"01" if b.startswith("fingers") else "02"}{b[-2:]}'] for f in ('index', 'middle', 'ring', 'pinky')], 0) if b.startswith(('fingers', 'tips')) else rest['thumb_01' + b[-2:]] if b.startswith('thumb') else rest[b] for b in BONES]
-    np.savez(f'{work}/{who}.npz', P=P, N=Nn, W=W, uv=uv, kind=kind, M=M, thing=thing, full=full, lite=lite, joints=np.array(J), turns=np.array(turns), poses=np.array(poses), rises=np.array(rises), floor=p.floor, colour=(np.clip(colour, 0, 1) * 255 + .5).astype('u1'), slope=(np.clip(slope, 0, 1) * 255 + .5).astype('u1'), used=used, eye=eye); tick(f'done: {len(P)} vertices, {len(full)} / {len(lite)} triangles')
+    M = tuck(P, Nn, full, kind, M, eye); np.savez(f'{work}/{who}.npz', P=P, N=Nn, W=W, uv=uv, kind=kind, M=M, thing=thing, full=full, lite=lite, joints=np.array(J), turns=np.array(turns), poses=np.array(poses), rises=np.array(rises), floor=p.floor, colour=(np.clip(colour, 0, 1) * 255 + .5).astype('u1'), slope=(np.clip(slope, 0, 1) * 255 + .5).astype('u1'), used=used, eye=eye); tick(f'done: {len(P)} vertices, {len(full)} / {len(lite)} triangles')
 
 
 def bent(z, pose, add=None):

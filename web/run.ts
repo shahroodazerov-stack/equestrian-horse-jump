@@ -20,6 +20,8 @@ import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
 import {Judge,judging,judgingOf} from './dressage'
 import type {Ground,Ride} from './vault'
 import {clip} from './mesh'
+import {since as landings} from './jump/landing'
+import {furrows,type Slide} from './jump/stop'
 import {eventKey,reduceSheet} from './judging'
 // `wasm` is the module of the ride's own revision, see coreOf in riding-core.ts.
 // Without a version it is the rated riding, which stills and studies use.
@@ -72,6 +74,9 @@ export class Run{
   this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:course.mode===1?judgingOf(this.version):judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built,...(floor?{floor}:{})}:{})}
   this.replaying=!!ride;this.checkpoint()
  }
+ // Nobody looks at this one: only the ride itself, without poles, ground, water and the look of
+ // the rider, for who counts a finished round. It cannot be wound back.
+ bare=false
  // Transient view data. Replaying from a checkpoint may visit a tick
  // many times. Keep one ordered contact stream outside the score file.
  // How much of the rider’s preparation actually happened on the ground.
@@ -109,6 +114,7 @@ export class Run{
   return {eye:a[0]+lag*(a[3]-a[0]),head:a[2]+lag*(a[4]-a[2]),rider:regardOf(this.regard,lag)}
  }
  private collected=0
+ private sliding?:Slide&{told?:boolean}
  private contacts:Impression[]=[]
  private planted:(Impression|undefined)[]=[]
  restoreFooting(press:(m:Impression)=>void){
@@ -233,6 +239,8 @@ export class Run{
       const after=this.landingAt();if(m.landing||after<.5)m.hard=(m.landing?1:.6)*this.weighs()
       this.planted[e.limb]=m
      }
+     // While he stops in front of a fence his hooves slide: jump/stop.ts.
+     const slide=this.sliding;if(slide&&e.tick>=slide.tick&&e.tick<slide.tick+90){m.furrows=[...slide.told?[]:furrows(slide),...e.limb%2?furrows(slide,m):[]];slide.told=true}
      this.contacts.push(m);e.impression=m
     }else{
      for(let j=this.contacts.length-1;j>=0&&this.contacts[j].tick>=e.tick;j--){
@@ -242,6 +250,7 @@ export class Run{
     }
    }
    if(judge&&e.type===13)judge.onChange(e.value)
+   if(e.type===7)this.sliding=!judge&&!e.side&&this.version>=landings&&this.course.mode!==2?{tick:e.tick,x:s[1],v:s[2],dir:s[3],from:s[4],far:s[21]}:undefined
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
     if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
@@ -265,6 +274,7 @@ export class Run{
    }
    onEvent?.(e)
   })
+  if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
   this.rails.step(s);this.ground.step(s);this.water.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading)

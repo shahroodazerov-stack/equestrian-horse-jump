@@ -10,6 +10,7 @@ import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
+import {travel} from '../../travel'
 import {presets} from '../../view/presets'
 import {autoStep} from '../../view/auto'
 import {page} from '../flow'
@@ -24,7 +25,7 @@ import {pick} from './brief'
 let led:ReturnType<typeof barnFront>|undefined
 const barn=()=>led??=barnFront(),over=['home','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today']
 new MutationObserver(()=>{if(!led?.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))led.page();else led.close()}).observe(ui,{childList:true})
-let warm=false
+let warm=false,fetched=false
 export function goHome(){
  if(firstTime()&&app.screen==='boot')return startFirst()
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
@@ -32,6 +33,8 @@ export function goHome(){
  // At the start one arena is built and drawn once, out of sight, so that the
  // first ride does not wait for it. After a ride its arena simply stays.
  if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined);app.view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}
+ // What a lesson at home needs is fetched while he reads the page, not when he presses.
+ if(!fetched&&nextLesson()>=0){fetched=true;setTimeout(()=>{if(app.screen==='home')void travel(courses8[0]).catch(()=>{fetched=false})},900)}
  front();barn().open()
 }
 // The next step of the riding lesson, until all of them are ridden clear.

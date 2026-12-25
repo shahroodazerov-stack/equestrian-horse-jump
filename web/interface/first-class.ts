@@ -6,8 +6,8 @@
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {nightAt} from '../../content/drawn'
-import {cut} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
+import {cut,shortened} from '../../content/jumpoff'
 import {field} from '../show.ts'
 import type {Disk} from '../vault'
 import type {Aids} from './aids'
@@ -27,11 +27,15 @@ export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:tru
 // Its round and its jump-off.
 export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.includes(c.id)
 export const others=(level:number,season=11088)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19)
-// The jump-off of a Grand Prix is built to its height.
+// The jump-off of a Grand Prix is built to its height, over fences of the round before.
 export function jumpOffOf(c:Course):Course{
- const {site,mount,sand,floodlights,hour}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),off=c.id.startsWith('night')?cut(nightAt(site)!):coursesAt(site)[1]
- return visit(tall?raised(off,+tall[1]):off,site,mount,sand,!!floodlights,!!hour,c.conditions)
+ const {site,mount,sand,floodlights,hour}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),[grand,sprint]=coursesAt(site)
+ const own=c.id.startsWith('night')?nightAt(site):c.id===grand.id&&shortened(grand)?grand:undefined
+ const off=own?raised(cut(own),tall?+tall[1]:heightOf(own)):tall?raised(sprint,+tall[1]):sprint
+ return visit(off,site,mount,sand,!!floodlights,!!hour,c.conditions)
 }
+// In steps of five centimetres, as a class is written out.
+const heightOf=(c:Course)=>Math.round(Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h))*20)*5
 export const isFirstClass=(c:Course)=>c.id===firstClass().id&&c.circuit?.site===site
 // A class of twelve. The best of the list do not start in one as small as this.
 // Who falls where is drawn from the number at the end, as in every class. This

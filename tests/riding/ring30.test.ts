@@ -13,7 +13,7 @@ import {asksLeg,Quiet} from '../../web/ride/cue'
 import {coreFile,newest} from '../../web/riding-core'
 import type {Controls} from '../../web/sim'
 assert.equal(newest(0),30);assert.equal(newest(2),30)
-const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(30))),paris=coursesAt(5).find(c=>c.id==='gp5m')!
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(30))),paris=coursesAt(5).find(c=>c.id==='gp105m')!
 const at=(cm:number,help:number,seed=1)=>new Core(wasm,raised(paris,cm),{traits:{...neutral,...entitled(cm)},fatigue:0,start:3,ground:{grip:1,deep:0},seed})
 // ---- Who does more goes clear more often ------------------------------------------------
 const rides=(who:keyof typeof skills,cm:number,n=12)=>{let ok=0,rails=0;for(let i=0;i<n;i++){const r=round(raised(paris,cm),skills[who],{seed:i+1,traits:who==='near'?topHorse:entitled(cm)});ok+=+clear(r);rails+=r.rails}return {ok:ok/n,rails:rails/n}}
