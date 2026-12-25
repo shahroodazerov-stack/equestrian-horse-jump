@@ -57,7 +57,9 @@ export function five(at:Standing){
  // Whoever is out sees who leads, and stands below them.
  const out=!me.place&&!at.waiting,{shown,mine}=out?{shown:[...all.filter(r=>!r.you).slice(0,4),me],mine:Math.min(4,all.length-1)}:boardOf(all),lead=all.find(r=>r.place===1)
  const mark=(r:Row)=>r.clock||(r.time===undefined?'':app.course.mode===2?timeOf(app.course,r.time):seconds(r.time))
- const gap=(r:Row)=>!lead||r===lead||at.points||at.waiting||r.faults!==lead.faults||!!r.off!==!!lead.off||r.time===undefined||lead.time===undefined?'':'+'+(r.time-lead.time).toFixed(2)
+ // Who rode twice has the faults and the time of the jump-off, and it says so for everybody who did not.
+ const twice=(r:Row)=>!!r.off&&!me.off
+ const gap=(r:Row)=>twice(r)?tr`Jump-off`:!lead||r===lead||at.points||at.waiting||r.faults!==lead.faults||!!r.off!==!!lead.off||r.time===undefined||lead.time===undefined?'':'+'+(r.time-lead.time).toFixed(2)
  const n=shown.length,last=shown.at(-1)!.place,left=shown.map((r,i)=>i&&r.place&&shown[i-1].place&&r.place>shown[i-1].place+1?1:0).map((_,i,all)=>all.slice(0,i+1).reduce<number>((a,b)=>a+b,0)),no=(k:number)=>at.waiting||!k?'':String(k)
  const line=(r:Row,i:number)=>{
   const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
