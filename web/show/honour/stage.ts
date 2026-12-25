@@ -11,6 +11,7 @@ import {PerspectiveCamera} from 'three'
 import type {Mesh,Object3D,InstancedBufferAttribute,DirectionalLight,Data3DTexture} from 'three'
 import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
+import {floorOf} from '../../../content/small'
 import {btn,el,ui} from '../../ui'
 import {coreOf} from '../../riding-core'
 import {lookOf} from '../../wardrobe'
@@ -120,14 +121,14 @@ on('onward',go)
 const after=100,begun=42
 function made(honour:Honour):Show{
  const {course}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
- const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array):1
+ const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array,floorOf(course)):1
  let way=lane(course,best);if(way.room<1.4){const other=lane(course,best===1?-1:1);if(other.room>way.room)way=other}
  // Once round the whole ring, wherever a horse gets through. Otherwise the long side has to
  // do. Without a free lane nobody canters, and without a free view the tripod stays at home.
  const slow=app.cfg.reduced||app.view.software&&!held,whole=slow?undefined:about(course,best)??about(course,best===1?-1:1);if(whole)way=whole
  const place=post(course,way,26,56),heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),ride=!slow&&way.room>=enough
  const own=honour.grand||ride,all=shots(honour,said),names=own?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?brief:[...names,...honour.grand?hymn:[],...ride?[...whole&&place.room>=-.15?[off]:[],{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after:begun))}]:[]]
- return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.in.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best,honour.in.length),lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],round:ride,cam:app.cam,lens:shoulder(),known:course.circuit&&sightOf(course.circuit.site),greeted:-9,times:0}
+ return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.in.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best,honour.in.length),lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],round:ride,cam:app.cam,lens:shoulder(),known:sightOf(course),greeted:-9,times:0}
 }
 function open(w:Show){
  const {honour,cuts}=w

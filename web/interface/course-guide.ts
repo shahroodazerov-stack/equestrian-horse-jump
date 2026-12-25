@@ -5,6 +5,7 @@
 import './course-guide.css'
 import {say,tr} from '../../content/text'
 import {len,length,suggested,type Course,type P} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {test} from '../../content/tests'
 import {beside,free,moved,radii,room,tightest,turns} from '../planner'
 import {canter} from '../stride'
@@ -24,9 +25,9 @@ type Paper={svg:SVGSVGElement,to:(p:readonly number[])=>[number,number],from:(e:
 // How the ground sits on the page: an arena whole, with its edge, a course in the
 // country as large as its loop allows.
 function paper(box:HTMLElement,c:Course,route:P[],numbers=true):Paper{
- const W=box.clientWidth,H=box.clientHeight,dress=c.mode===1,xc=c.mode===2,rem=parseFloat(getComputedStyle(document.documentElement).fontSize)
+ const W=box.clientWidth,H=box.clientHeight,dress=c.mode===1,xc=c.mode===2,f=floorOf(c),rem=parseFloat(getComputedStyle(document.documentElement).fontSize)
  const pts=[...route,...c.g.map(g=>g.p)],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1])
- const [l,r,b,t]=dress?[-13,13,-3.4,63.4]:xc?[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]:[-45,45,-60,60]
+ const [l,r,b,t]=dress?[-13,13,-3.4,63.4]:xc?[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]:[-f.half-1,f.half+1,-f.south-1,f.north+1]
  const edge=xc?1.6*rem:2,k=Math.min((W-2*edge)/(r-l),(H-2*edge)/(t-b)),w=(r-l)*k+2*edge,h=(t-b)*k+2*edge,x0=(W-w)/2+edge,y0=(H-h)/2+h-edge
  const to=(p:readonly number[]):[number,number]=>[x0+(p[0]-l)*k,y0-(p[1]-b)*k]
  const step=xc?6:2,trace=(line:P[],a=0,e=line.length-1)=>{let d='';for(let i=a;i<=e;i=i<e&&i+step>e?e:i+step){const q=to(line[i]);d+=(d?'L':'M')+n(q[0])+' '+n(q[1])}return d}
@@ -36,7 +37,7 @@ function paper(box:HTMLElement,c:Course,route:P[],numbers=true):Paper{
  const gates=dress?[]:c.g.map((g,i)=>({g,i})),bars=gates.map(q=>[q.i,bar(q.g),q.g.k?'':' gateway'] as const)
  const names=dress?letters.map(([s,x,y]:[string,number,number])=>{const [u,v]=to([x*1.13,30+(y-30)*1.075]);return `<text x="${n(u)}" y="${n(v)}">${s}</text>`}).join('')+`<text x="${n(to([0,30])[0])}" y="${n(to([0,30])[1])}">X</text>`
   :!numbers?'':labels(c,{px:x=>to([x,0])[0],py:y=>to([0,y])[1],scale:k,w:W,h:H,arena:!xc},route.map(p=>({x:p[0],y:p[1],speed:0,tick:0,metres:0})),size).map(q=>`<text class="${c.g[q.index].k?'':'gateway'}" data-num="${q.index}" x="${n(q.x)}" y="${n(q.y)}">${c.g[q.index].k?nameOf(c.g[q.index]):q.text}</text>`).join('')
- box.innerHTML=`<svg id="course" viewBox="0 0 ${W} ${H}" style="font-size:${n(size)}px" role="img" aria-label="${tr`Plan of the course`}">${dress?rect(-10,0,10,60):xc?'':rect(-45,-60,45,60)}<path class="under all" d="${all}"/><path class="all" d="${all}"/><path class="under ahead"/><path class="ahead"/><path class="under tight"/><path class="tight"/><path class="arrow"/>${bars.map(q=>`<path class="under bar${q[2]}" d="${q[1]}"/>`).join('')}${bars.map(q=>`<path class="bar${q[2]}" data-gate="${q[0]}" d="${q[1]}"/>`).join('')}<g class="you"></g>${names}</svg>`
+ box.innerHTML=`<svg id="course" viewBox="0 0 ${W} ${H}" style="font-size:${n(size)}px" role="img" aria-label="${tr`Plan of the course`}">${dress?rect(-10,0,10,60):xc?'':rect(l,b,r,t)}<path class="under all" d="${all}"/><path class="all" d="${all}"/><path class="under ahead"/><path class="ahead"/><path class="under tight"/><path class="tight"/><path class="arrow"/>${bars.map(q=>`<path class="under bar${q[2]}" d="${q[1]}"/>`).join('')}${bars.map(q=>`<path class="bar${q[2]}" data-gate="${q[0]}" d="${q[1]}"/>`).join('')}<g class="you"></g>${names}</svg>`
  const svg=box.querySelector('svg')!
  return {svg,to,trace,from:e=>{const q=svg.getBoundingClientRect(),x=(e.clientX-q.left)*W/q.width,y=(e.clientY-q.top)*H/q.height;return [l+(x-x0)/k,b+(y0-y)/k]}}
 }
@@ -119,11 +120,11 @@ export function turnPlan(){
    prior=path;svg.setPointerCapture(e.pointerId);svg.classList.add('held')
    const t=list_.findIndex(q=>drag>=q.from&&drag<=q.to);if(t>=0)root.querySelector<HTMLElement>(`tr[data-i="${t}"]`)?.focus({preventScroll:true})
   }
-  svg.onpointermove=e=>{if(drag<0)return;path=moved(prior,lock,drag,beside(prior,drag,p.from(e),start));app.planned=path;draw()}
+  svg.onpointermove=e=>{if(drag<0)return;path=moved(prior,lock,drag,beside(prior,drag,p.from(e),start),floorOf(c));app.planned=path;draw()}
   svg.onlostpointercapture=()=>{drag=-1;svg.classList.remove('held')}
  }
  hand=e=>{const i=e.closest<HTMLElement>('tr[data-i]')?.dataset.i;if(i!==undefined&&+i!==lit){lit=+i;show()}}
- turned=(e,by)=>{lit=+e.dataset.i!;path=moved(path,lock,list_[lit].at,by*.5);app.planned=path;draw()}
+ turned=(e,by)=>{lit=+e.dataset.i!;path=moved(path,lock,list_[lit].at,by*.5,floorOf(c));app.planned=path;draw()}
  slider.oninput=()=>{pace=+slider.value;draw()}
  again()
 }

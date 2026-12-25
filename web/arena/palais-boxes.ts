@@ -2,6 +2,7 @@
 // those who paid most, a cabin for the jury, cameras under their covers, the
 // photographers' deck, the riders' own steps beside the way in, and what is
 // under the arms of the great stair. No two of them were set up by one hand.
+import {groundFloor} from './palais-floor'
 import * as T from 'three'
 import {attend,cast} from '../crowd'
 import {pane} from '../glazing'
@@ -9,26 +10,36 @@ import {V} from '../mesh'
 import {Body,along,type P3} from './body'
 import {membrane} from './joinery'
 import {bin,extinguisher,lot,thrown,wire} from './lived'
-import {batten,canvas,dark,edge,exit,night,old,pine,plank,ply,slate,tube,type Side} from './palais-stands'
+import {batten,canvas,dark,edge,exit,leaning,night,old,pine,plank,ply,slate,tube,type Side} from './palais-stands'
+import {cross,nave} from './palais-form'
 import {clear,words,type Work} from './parts'
 import {paint} from './surfaces'
 
 const {sin,cos,PI,floor,round,max,min,abs,hypot}=Math
 const linen=()=>paint('canvas',0xf0ece1),chair=()=>paint('timber',0x9a7a45),chrome=()=>paint('zinc',0xcdd2d3),glass=()=>paint('glass',0xdfe8e5),black=()=>paint('fibre',0x191c1e),white=()=>paint('steel',0xe9e6db)
 // ---------------------------------------------------------------- light of their own
-type Glow={p:number[],c:number[]}
-const lights:Glow={p:[],c:[]}
-const shine=(s:Side,q:P3[],rgb:P3)=>{const {a,d}=s,w=(p:P3)=>[p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)];for(let i=2;i<q.length;i++)for(const j of [0,i-1,i]){lights.p.push(...w(q[j]));lights.c.push(...rgb)}}
+type Glow={p:number[],c:number[],n?:number[]}
+const lights:Glow={p:[],c:[],n:[]}
+export const shine=(s:Side,q:P3[],rgb:P3)=>{const {a,d}=s,w=(p:P3)=>[p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)];for(let i=2;i<q.length;i++)for(const j of [0,i-1,i]){lights.p.push(...w(q[j]));lights.c.push(...rgb);lights.n!.push(0,0,0)}}
+// A globe of opal glass with a lamp in it, in metres of the arena. A little brighter below, where the glass is thinner.
+export function opal(x:number,y:number,z:number,r:number,low:boolean){
+ const n=low?4:6,m=low?7:10,t=.88+.24*lot([x,y,z]),at=(i:number,j:number):P3=>{const a=-PI/2+PI*i/n,b=2*PI*j/m;return [cos(a)*sin(b),sin(a),cos(a)*cos(b)]}
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++)for(const [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]]){const q=at(a,b),k=t*(1.02-.16*q[1]);lights.p.push(x+r*q[0],y+r*q[1],z+r*q[2]);lights.n!.push(...q);lights.c.push(1.42*k,1.22*k,.88*k)}
+}
 const face=(x:number,y:number,z:number,w:number,h:number):P3[]=>[[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]]
 const under=(x:number,y:number,z:number,w:number,d:number):P3[]=>[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2]]
 // The pool of light round a lamp, on the cloth or the wood behind it: adds, and fades to nothing.
 const pools:Glow={p:[],c:[]}
-const pool=(s:Side,o:P3,e:P3,f:P3,rgb:P3)=>{const {a,d}=s,n=14,at=(r:number,j:number)=>{const x=r*cos(2*PI*j/n),y=r*sin(2*PI*j/n),p=[0,1,2].map(i=>o[i]+e[i]*x+f[i]*y);return [p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)]},R=[0,.3,.62,1],L=[1,.52,.15,0],put=(i:number,j:number)=>{pools.p.push(...at(R[i],j));pools.c.push(...rgb.map(v=>v*L[i]))};for(let i=0;i<3;i++)for(let j=0;j<n;j++){put(i,j);put(i+1,j);put(i+1,j+1);if(i){put(i,j);put(i+1,j+1);put(i,j+1)}}}
+export const pool=(s:Side,o:P3,e:P3,f:P3,rgb:P3)=>{const {a,d}=s,n=14,at=(r:number,j:number)=>{const x=r*cos(2*PI*j/n),y=r*sin(2*PI*j/n),p=[0,1,2].map(i=>o[i]+e[i]*x+f[i]*y);return [p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)]},R=[0,.3,.62,1],L=[1,.52,.15,0],put=(i:number,j:number)=>{pools.p.push(...at(R[i],j));pools.c.push(...rgb.map(v=>v*L[i]))};for(let i=0;i<3;i++)for(let j=0;j<n;j++){put(i,j);put(i+1,j);put(i+1,j+1);if(i){put(i,j);put(i+1,j+1);put(i,j+1)}}}
 const warm:P3=[1.9,1.42,.78],cool:P3=[1.5,1.6,1.62]
 export function lamps():T.Object3D|undefined{
  if(!lights.p.length)return
- const shape=(q:Glow)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));q.p=[];q.c=[];return g}
- const o=new T.Mesh(shape(lights),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));o.name='Lamps of the stands';o.userData.noShadow=true
+ const shape=(q:Glow)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));if(q.n){g.setAttribute('bulb',new T.Float32BufferAttribute(q.n,3));q.n=[]}q.p=[];q.c=[];return g}
+ const m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+ // Through frosted glass the filament is a soft spot in the middle, and the rim is only as bright as milk.
+ m.onBeforeCompile=s=>{s.vertexShader='attribute vec3 bulb;varying vec3 vBulb,vEye;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBulb=bulb;vEye=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;');s.fragmentShader='varying vec3 vBulb,vEye;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if(dot(vBulb,vBulb)>.1){float f=max(0.,dot(normalize(vBulb),normalize(vEye)));diffuseColor.rgb*=.46+.42*f+.95*pow(f,7.);}')}
+ m.customProgramCacheKey=()=>'palais-opal'
+ const o=new T.Mesh(shape(lights),m);o.name='Lamps of the stands';o.userData.noShadow=true
  if(pools.p.length){const h=new T.Mesh(shape(pools),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));h.name='Pools of lamplight';h.userData.noShadow=true;h.renderOrder=2;o.add(h)}
  return o
 }
@@ -67,7 +78,7 @@ const cable=(b:Body,p:P3[],r=.014)=>b.pipe(paint('fibre',0x16181a),p,r,3)
 
 // ---------------------------------------------------------------- the boxes at the ring
 function ringside(s:Side){
- const {k}=s,{b,low}=k,r=k.r,Y=1.34,z0=-3.52,z1=edge(6)+.06,X0=-23.1,X1=22.7
+ const {k}=s,{b,low}=k,r=k.r,Y=1.34,z0=-3.52,z1=edge(6)+.06,X0=-14.4,X1=5.1
  deck(k,X0,X1,z0,z1,Y,plank())
  // Carpet that has been walked on since Thursday.
  {const c=paint('canvas',0x5b2429);for(let i=0;i<14;i++){const a=X0+.1+(X1-X0-.2)*i/14,e=a+(X1-X0-.2)/14,g=.82+.3*lot([i,3,9]);hue(b,g,()=>b.quad(c,[a,Y+.008,z0-.1],[e,Y+.008,z0-.1],[e,Y+.008,z1+.1],[a,Y+.008,z1+.1],[1,0,0]))}}
@@ -89,6 +100,9 @@ function ringside(s:Side){
    const turn=.6*sin(-q)*.8+(r()-.5)*.55,there=r()<.72&&!(j===2&&e>1);stool(b,px,Y,pz,turn,low,t>.5?chair():paint('timber',0xd8d2c1),t>.5?0x7c2b33:0x39544b);if(there)k.person(px,Y+.03,pz,true,turn);else if(!low&&lot([e,i,8])<.4)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
   if(t>.72)k.person(cx+(t>.85?.8:-.8),Y+.02,z0-.45,false,(r()-.5)*.7)}
  behind(s,X0,Y,z1)
+ // Behind the steps stands what the kitchen sent up and nobody has taken back: crates, linen in a cage, a tray of glasses.
+ for(const [i,[c,g]] of ([[0x7a3b2c,0],[0x7a3b2c,.03],[0x3d5a46,-.04],[0x2f4a63,.05]] as const).entries()){const y=.14+.31*i;b.slab(paint('fibre',c),X1+.62+g,y+.14,-8.2+g,.62,.27,.42,'b');b.slab(black(),X1+.62+g,y+.17,-7.985+g,.20,.06,.012)}b.slab(old(),X1+.62,.09,-8.2,.70,.05,.5);b.slab(paint('render',0xb99a6c),X1+.60,1.56,-8.18,.5,.32,.36,'b')
+ b.slab(white(),X1+1.42,.62,-8.9,.62,.95,.5,'b');for(const u of [-.33,.33])for(const v of [-.27,.27])b.pipe(old(),[[X1+1.42+u,.05,-8.9+v],[X1+1.42+u,1.62,-8.9+v]],.012,4);if(!low)for(const y of [.5,.95,1.4])b.pipe(old(),[[X1+1.09,y,-8.63],[X1+1.75,y,-8.63]],.007,3)
  // Steps up from the floor at one end, with the rope that is never hung back.
  for(let i=0;i<5;i++)b.slab(ply(),X1+.35+.27*(4-i),(i+.5)*Y/10*1.0,-5.4,.28,(i+1)*Y/5*1.0,1.2,'b')
 }
@@ -100,32 +114,32 @@ function behind(s:Side,X0:number,Y:number,z1:number){
  const {k}=s,{b,low}=k,r=k.r,gold=paint('zinc',0xb99550),cap=paint('timber',0x3b4a42),z=z1+.12
  const sconce=(x:number,y:number,z:number,g=1)=>{b.slab(gold,x,y,z,.07,.22,.03);b.pipe(gold,[[x,y,z],[x,y-.04,z+.12],[x,y+.05,z+.15]],.011,4);b.turn(paint('canvas',0xf3e2bb),x,z+.15,[[.09,y+.05],[.055,y+.20]],low?6:9);shine(s,[[x-.08,y+.055,z+.235],[x+.08,y+.055,z+.235],[x+.05,y+.195,z+.205],[x-.05,y+.195,z+.205]],warm);pool(s,[x,y+.12,z+.035],[1.05,0,0],[0,1.25,0],[.30*g,.19*g,.075*g])}
  // Sheets of 1.22, painted twice in one evening. The fourth stands open to the pantry.
- const paper=paint('timber',0xb9bda4),dado=paint('timber',0x5f7263),x0=X0+.1,n=10,w=1.31,y1=Y+2.18;for(let i=0;i<n;i++){const a=x0+i*w,c=a+w,x=(a+c)/2,t=lot([i,5,5]);if(i===3){
+ const paper=paint('timber',0xb9bda4),dado=paint('timber',0x5f7263),x0=X0+.1,n=6,w=1.31,y1=Y+2.18;for(let i=0;i<n;i++){const a=x0+i*w,c=a+w,x=(a+c)/2,t=lot([i,5,5]);if(i===3){
    b.quad(paint('canvas',0x231d17),[a,Y,z-.9],[c,Y,z-.9],[c,y1,z-.9],[a,y1,z-.9],[1,0,0]);for(const e of [a,c])b.leaf(ply(),[e,Y,z],[e,Y,z-.9],[e,y1,z-.9],[e,y1,z],[0,1,0]);b.slab(plank(),x,Y+.9,z-.7,w-.1,.04,.36);b.slab(plank(),x,Y+1.35,z-.75,w-.1,.03,.26);if(!low)for(let e=0;e<9;e++)goblet(b,a+.15+e*.125,Y+(e%2?.93:1.37),z-.68,false);shine(s,under(x,y1-.06,z-.5,.5,.08),[2.4,1.8,1.0]);pool(s,[x,Y+1.45,z-.86],[.8,0,0],[0,.95,0],[.42,.28,.12]);if(!low)membrane(b,paint('canvas',0x6c2a2d),(u,v)=>[a+.03+.40*u,Y+.04+(y1-Y-.1)*v,z+.05+.045*sin(u*24)+.02*sin(u*9)],14,2,true,'v')
   }else{hue(b,.90+.18*t,()=>b.quad(paper,[a+.004,Y+.82,z],[c-.004,Y+.82,z],[c-.004,y1,z+.004*t],[a+.004,y1,z],[1,0,0]));hue(b,.86+.2*t,()=>b.quad(dado,[a+.004,Y,z+.01],[c-.004,Y,z+.01],[c-.004,Y+.8,z+.01],[a+.004,Y+.8,z+.01],[1,0,0]));b.slab(cap,x,Y+.82,z+.03,w,.05,.05);if(!low)b.slab(cap,a,Y+1.1,z+.012,.045,2.16,.02,'b')}
   b.slab(cap,x,y1,z+.02,w,.09,.08,'')}
- for(const [i,x] of [1,4.9,8.05].entries())sconce(x0+x*w+.1*i,Y+1.55,z+.02)
- // Three frames, bought with the panels. One hangs crooked, one is a mirror.
- for(const [x,wd,h,t,g] of [[2.02,.62,.80,.015,0],[6.45,1.05,.70,-.03,1],[9.2,.50,.66,.05,0]] as const){const X=x0+x*w,y=Y+1.52,q=(u:number,v:number,o:number):P3=>[X+u*cos(t)-v*sin(t),y+u*sin(t)+v*cos(t),z+o];for(const e of [-1,1]){b.bar(gold,q(-wd/2,e*h/2,.03),q(wd/2,e*h/2,.03),.04,.03);b.bar(gold,q(e*wd/2,-h/2,.03),q(e*wd/2,h/2,.03),.04,.03)}b.quad(g?paint('glass',0x9fb0ac):paint('render',0xe9e1cc),q(-wd/2,-h/2,.02),q(wd/2,-h/2,.02),q(wd/2,h/2,.02),q(-wd/2,h/2,.02),[1,0,0]);if(!g&&!low)b.quad(paint('render',0x7f8a7a),q(-wd*.32,-h*.30,.024),q(wd*.32,-h*.30,.024),q(wd*.32,h*.32,.024),q(-wd*.32,h*.32,.024),[1,0,0])}
- // The curtain: linen on a tube, in four lengths that do not quite meet. Behind it the deck runs on.
- {const Z=z1-.70,top=Y+2.42;b.quad(plank(),[-9.1,Y,z1+.02],[6.9,Y,z1+.02],[6.9,Y,Z],[-9.1,Y,Z],[1,0,0]);const g0=z1-.52;b.pipe(tube(),[[-8.9,top+.03,g0],[6.8,top+.03,g0]],.0242,low?4:6)
-  for(const [a,c,e] of [[-8.75,-4.9,0],[-4.86,-2.2,1],[-.75,3.1,2],[3.16,6.65,3]] as const){const l=c-a,m=paint('canvas',[0xcfc3a6,0xc9bea4,0xd2c6aa,0xc6b999][e]),n=low?round(l*3):round(l*13);membrane(b,m,(u,v)=>{const f=l*u*9.2+1.1*sin(l*u*1.7+e);return [a+l*u+.02*sin(f*.5+e),Y+.03+.02*sin(u*31+e)+(top-Y-.03)*v,g0+(.055-.02*v)*sin(f)+.02*sin(f*2.3+e)*(1-v)]},n,2,true,'v')}
-  for(const x of [-7.1,-3.5,1.4,5.2])pool(s,[x,Y+1.7,g0+.10],[1.25,0,0],[0,1.35,0],[.20,.13,.05]);if(!low)for(const x of [-7.1,-3.5,1.4,5.2]){wire(b,[x,top+.1,g0+.2],[x,Y+2.0,g0+.3],0,.006)}for(const x of [-7.1,-3.5,1.4,5.2]){b.turn(gold,x,g0+.3,[[.11,Y+1.86],[.06,Y+1.98],[.02,Y+2.02]],low?6:10);shine(s,Array.from({length:6},(_,e):P3=>[x+.095*sin(e*PI/3),Y+1.87,g0+.3+.095*cos(e*PI/3)]),[3,2.2,1.2])}
-  k.person(-1.6,Y+.02,g0+.35,false,-.5)}
+ for(const [i,x] of [1,4.72].entries())sconce(x0+x*w+.1*i,Y+1.55,z+.02)
+ // Two frames, bought with the panels. One hangs crooked, one is a mirror.
+ for(const [x,wd,h,t,g] of [[2.02,.62,.80,.035,0],[5.45,.66,.92,-.012,1]] as const){const X=x0+x*w,y=Y+1.52,q=(u:number,v:number,o:number):P3=>[X+u*cos(t)-v*sin(t),y+u*sin(t)+v*cos(t),z+o];for(const e of [-1,1]){b.bar(gold,q(-wd/2,e*h/2,.03),q(wd/2,e*h/2,.03),.04,.03);b.bar(gold,q(e*wd/2,-h/2,.03),q(e*wd/2,h/2,.03),.04,.03)}b.quad(g?paint('glass',0x9fb0ac):paint('render',0xe9e1cc),q(-wd/2,-h/2,.02),q(wd/2,-h/2,.02),q(wd/2,h/2,.02),q(-wd/2,h/2,.02),[1,0,0]);if(!g&&!low)b.quad(paint('render',0x7f8a7a),q(-wd*.32,-h*.30,.024),q(wd*.32,-h*.30,.024),q(wd*.32,h*.32,.024),q(-wd*.32,h*.32,.024),[1,0,0])}
+ // The curtain: linen on a tube, in three lengths that do not quite meet. Behind it the deck runs on.
+ {const Z=z1-.70,top=Y+2.42;b.quad(plank(),[-6.4,Y,z1+.02],[2.3,Y,z1+.02],[2.3,Y,Z],[-6.4,Y,Z],[1,0,0]);const g0=z1-.52;b.pipe(tube(),[[-6.3,top+.03,g0],[2.2,top+.03,g0]],.0242,low?4:6)
+  for(const [a,c,e] of [[-6.2,-3.4,0],[-3.36,-1.7,1],[-.8,2.1,2]] as const){const l=c-a,m=paint('canvas',[0xcfc3a6,0xc9bea4,0xd2c6aa][e]),n=low?round(l*3):round(l*13);membrane(b,m,(u,v)=>{const f=l*u*9.2+1.1*sin(l*u*1.7+e);return [a+l*u+.02*sin(f*.5+e),Y+.03+.02*sin(u*31+e)+(top-Y-.03)*v,g0+(.055-.02*v)*sin(f)+.02*sin(f*2.3+e)*(1-v)]},n,2,true,'v')}
+  for(const x of [-4.8,-2.6,.9])pool(s,[x,Y+1.7,g0+.10],[1.25,0,0],[0,1.35,0],[.20,.13,.05]);if(!low)for(const x of [-4.8,-2.6,.9]){wire(b,[x,top+.1,g0+.2],[x,Y+2.0,g0+.3],0,.006)}for(const x of [-4.8,-2.6,.9]){b.turn(gold,x,g0+.3,[[.11,Y+1.86],[.06,Y+1.98],[.02,Y+2.02]],low?6:10);shine(s,Array.from({length:6},(_,e):P3=>[x+.095*sin(e*PI/3),Y+1.87,g0+.3+.095*cos(e*PI/3)]),[3,2.2,1.2])}
+  k.person(-1.25,Y+.02,g0+.35,false,-.5)}
  // The sideboard, a stack of chairs too many, and a man who waits to be asked.
- for(const [x,wd] of [[9.6,2.2],[20.1,1.5]] as const){b.slab(cap,x,Y+.43,z1+.42,wd,.86,.5,'b');cloth_(b,x,Y+.865,z1+.42,wd+.06,.56,low);if(!low){for(let e=0;e<wd*4;e++)goblet(b,x-wd/2+.14+e*.235,Y+.88,z1+.33+.15*(e%2),false);bucket(b,x+wd*.3,Y+.88,z1+.52,1)}}
- if(!low)for(let i=0;i<6;i++){const y=Y+.12*i,c=paint('timber',0xd8d2c1);b.slab(c,18.0+.012*i,y+.47,z1+.42,.42,.05,.42);if(!i)for(const u of [-.17,.17])for(const v of [-.17,.17])b.pipe(c,[[18+u,Y,z1+.42+v],[18+u,Y+.45,z1+.42+v]],.016,4);b.bar(c,[17.82+.012*i,y+.86,z1+.24],[18.2+.012*i,y+.86,z1+.24],.03,.10)}
- for(const x of [8.9,12.3,20.6])sconce(x,Y+1.72,z1+.16,.8)
- k.person(11.3,Y+.02,z1+.75,false,.2+(r()-.5)*.6);k.person(-14.6,Y+.02,z1+1.0,false,-.7);k.person(20.9,Y+.02,z1+1.0,false,.9)
+ for(const [x,wd] of [[3.95,1.8]] as const){b.slab(cap,x,Y+.43,z1+.42,wd,.86,.5,'b');cloth_(b,x,Y+.865,z1+.42,wd+.06,.56,low);if(!low){for(let e=0;e<wd*4;e++)goblet(b,x-wd/2+.14+e*.235,Y+.88,z1+.33+.15*(e%2),false);bucket(b,x+wd*.3,Y+.88,z1+.52,1)}}
+ if(!low)for(let i=0;i<6;i++){const y=Y+.12*i,c=paint('timber',0xd8d2c1);b.slab(c,2.68+.012*i,y+.47,z1+.42,.42,.05,.42);if(!i)for(const u of [-.17,.17])for(const v of [-.17,.17])b.pipe(c,[[2.68+u,Y,z1+.42+v],[2.68+u,Y+.45,z1+.42+v]],.016,4);b.bar(c,[2.50+.012*i,y+.86,z1+.24],[2.88+.012*i,y+.86,z1+.24],.03,.10)}
+ for(const x of [3.1,4.75])sconce(x,Y+1.72,z1+.16,.8)
+ k.person(3.7,Y+.02,z1+.95,false,.2+(r()-.5)*.6);k.person(-12.9,Y+.02,z1+1.0,false,-.7)
 }
 // A runner of linen over a sideboard, longer at one end.
 function cloth_(b:Body,x:number,y:number,z:number,w:number,d:number,low:boolean){const m=linen(),h=.34,n=low?2:9;b.quad(m,[x-w/2,y+.006,z+d/2],[x+w/2,y+.006,z+d/2],[x+w/2,y+.006,z-d/2],[x-w/2,y+.006,z-d/2],[1,0,0]);for(let i=0;i<n;i++){const u=x-w/2+w*i/n,v=u+w/n,f=(j:number)=>z+d/2+.012+.016*sin(j*2.4),l=(j:number)=>y-h-.07*j/n+.012*sin(j*3);hue(b,.88+.12*lot([i,x,1]),()=>b.quad(m,[u,l(i),f(i)],[v,l(i+1),f(i+1)],[v,y+.006,z+d/2],[u,y+.006,z+d/2],[1,0,0]))}}
 
 // ---------------------------------------------------------------- the jury
 function jury(s:Side){
- const {k}=s,{b,low}=k,r=k.r,X0=-5.55,X1=3.75,z0=-3.62,z1=-9.7,Y=1.92,H=2.5,F=paint('steel',0xdcd8ca),D=dark(),w=X1-X0
+ const {k}=s,{b,low}=k,r=k.r,X0=-11.2,X1=-1.9,z0=-3.62,z1=-9.7,Y=1.92,H=2.5,F=paint('steel',0xdcd8ca),D=dark(),w=X1-X0
  deck(k,X0,X1,z0+.1,z1,Y);for(let v=0;v<4;v++){const a=X0+w*v/4,c=X0+w*(v+1)/4;if(v!==2)canvas(b,slate,u=>[a+(c-a)*u,.05,z0+.16],u=>[a+(c-a)*u,Y-.02,z0+.15],[0,0,1],c-a,low,{seed:.2*v,drop:v===3?1:undefined})}
- for(const x of [X0,X1])canvas(b,slate,u=>[x,.05,x<0?z1+(z0-z1)*u:z0+(z1-z0)*u],u=>[x,Y-.02,x<0?z1+(z0-z1)*u:z0+(z1-z0)*u],[x<0?-1:1,0,0],z0-z1,low)
+ for(const x of [X0,X1])canvas(b,slate,u=>[x,.05,x===X0?z1+(z0-z1)*u:z0+(z1-z0)*u],u=>[x,Y-.02,x===X0?z1+(z0-z1)*u:z0+(z1-z0)*u],[x===X0?-1:1,0,0],z0-z1,low)
  // Floor, back wall with what they have pinned to it, a roof of ply under roofing felt.
  b.quad(paint('canvas',0x4b5257),[X0,Y+.01,z0],[X1,Y+.01,z0],[X1,Y+.01,z1],[X0,Y+.01,z1],[1,0,0]);const W=paint('render',0xd9d2c0),R=paint('timber',0xc9b48a)
  b.quad(W,[X0,Y,z1+.06],[X1,Y,z1+.06],[X1,Y+H,z1+.06],[X0,Y+H,z1+.06],[1,0,0]);b.quad(ply(),[X1,Y,z1],[X0,Y,z1],[X0,Y+H,z1],[X1,Y+H,z1],[1,0,0]);b.slab(R,(X0+X1)/2,Y+H+.06,(z0+z1)/2+.1,w+.5,.10,z0-z1+.8);b.slab(paint('fibre',0x3b4042),(X0+X1)/2,Y+H+.12,(z0+z1)/2+.1,w+.52,.02,z0-z1+.82,'b')
@@ -169,7 +183,7 @@ function platform(s:Side,x0:number,x1:number,Y:number,z0:number,z1:number,c:numb
 }
 // ---------------------------------------------------------------- where the lenses kneel
 function pit(s:Side){
- const {k}=s,{b,low}=k,X0=28.95,X1=35.85,Y=.92,z0=-3.55,z1=edge(3)+.04;deck(k,X0,X1,z0,z1,Y);b.pipe(tube(),[[X0,Y+.98,z0-.04],[X1,Y+.98,z0-.04]],.0242,6)
+ const {k}=s,{b,low}=k,X0=27.5,X1=34.4,Y=.92,z0=-3.55,z1=edge(3)+.04;deck(k,X0,X1,z0,z1,Y);b.pipe(tube(),[[X0,Y+.98,z0-.04],[X1,Y+.98,z0-.04]],.0242,6)
  // The rail is wrapped in pipe lagging, so that nobody dents a lens. One length has slipped.
  for(const [a,c] of [[X0+.2,X0+2.1],[X0+2.16,X0+4.0],[X0+4.5,X1-.3]])b.pipe(paint('fibre',0x54585a),[[a,Y+.98,z0-.04],[c,Y+.98,z0-.04]],.055,low?5:8);for(let i=0;i<4;i++)b.pipe(tube(),[[X0+(X1-X0)*i/3,Y-.2,z0-.04],[X0+(X1-X0)*i/3,Y+1,z0-.04]],.0242,5)
  for(const [i,x] of [.62,1.5,2.95,4.55,5.35,6.3].entries()){const t=lot([i,6,2]),z=z0-.55-.75*(i%2)-.1*t;attend(hold(s),V(X0+x,Y+(i%2?.36:0),z),(t-.5)*.7,{who:cast.lens[i%3],stand:true,follow:1.3,phase:i*1.9});if(i%2)b.slab(paint('fibre',i%4===1?0x2b2f31:0x6d7470),X0+x,Y+.18,z,.6,.36,.45,'b')
@@ -184,7 +198,7 @@ const hold=(s:Side)=>{let o=holds.get(s);if(!o){o=new T.Object3D();o.position.se
 
 // ---------------------------------------------------------------- the riders' own steps
 function riders(s:Side){
- const {k}=s,{b,low}=k,r=k.r,X0=-57.9,X1=-47.7,steps=5,D=1.32,Y=(i:number)=>.95+.46*i,Z=(i:number)=>-3.6-D*i,w=X1-X0
+ const {k}=s,{b,low}=k,r=k.r,X0=-58.6,X1=-48.4,steps=5,D=1.32,Y=(i:number)=>.95+.46*i,Z=(i:number)=>-3.6-D*i,w=X1-X0
  for(let i=0;i<steps;i++){const y=Y(i),z=Z(i),n=5;for(let v=0;v<n;v++){const a=X0+w*v/n+.006,c=X0+w*(v+1)/n-.006,t=lot([v,i,57]),g=.74+.34*t;b.hue=[g,g*.98,g*.94];b.quad(ply(),[a,y,z],[c,y,z],[c,y,z-D],[a,y,z-D],[1,0,0]);b.quad(plank(),[a,y-.24,z],[c,y-.24,z],[c,y,z],[a,y,z],[1,0,0])}b.hue=undefined
   for(let v=0;v<=4;v++){const x=X0+.04+(w-.08)*v/4;b.pipe(tube(),[[x,.05,z-.1],[x,y-.1,z-.1]],.0242,low?4:5);if(!low)b.slab(batten(),x,.025,z-.1,.5,.05,.22,'b')}
   // Benches of plank that people have pulled about.
@@ -241,12 +255,21 @@ function gap(s:Side,x:number,seed:number){
  if(!low){extinguisher(b,x-e*2.2,0,-4.6);bin(b,x+e*2.0,0,-6.1);b.turn(black(),x-e*1.2,-9.2,[[.05,0],[.42,.01],[.42,.05],[.1,.07],[.1,.30],[.42,.32],[.42,.36],[.05,.37]],12)}
  k.person(x-e*.7,.02,-7.6,false,(t-.5)*2);if(t>.3)k.person(x+e*.3,.02,-8.1,false,-1.2+t);k.person(x-e*1.4,.02,-4.9,false,.2)
 }
+// Duckboards behind the rail for those who have no seat, in lengths as they came off the lorry.
+function planks(s:Side){
+ const {b,low}=s.k;for(const o of leaning)if(o.side===s.side){const n=max(1,round((o.u1-o.u0)/2.44)),w=(o.u1-o.u0)/n;for(let i=0;i<n;i++){const x=o.u0+(i+.5)*w,t=lot([x,s.side,4]),z=-.92+.05*(t-.5);if(low){b.slab(ply(),x,o.y-.02,z,w-.03,.04,1.2,'b');continue}
+  for(let j=0;j<8;j++){const g=.72+.36*lot([x,j,2]);b.hue=[g,g*.985,g*.95];b.slab(plank(),x+.012*(lot([x,j,3])-.5),o.y-.014,z-.525+.15*j,w-.03,.028,.128,'b',[1,0,0]);b.hue=undefined}for(const e of [-.42,0,.42])b.slab(batten(),x+e*w,.012,z,.06,.024,1.16,'b',[0,0,1])}
+  // Yellow tape on the edge one would trip over, and a paper cup.
+  b.slab(paint('fibre',0xc9a52f),(o.u0+o.u1)/2,o.y+.002,-1.50,o.u1-o.u0-.1,.004,.045,'b');if(!low)b.turn(paint('render',0xe9e3d2),o.u0+1.7,-1.32,[[.028,o.y],[.038,o.y+.09],[.034,o.y+.09],[.026,o.y+.01]],8)}
+}
 export function dressing(s:Side){
- const {k,side}=s,{b,low}=k
- if(side===0){bar(s);coats(s)
-  // Before the block nobody bought stand things that had to go somewhere.
+ const {k,side}=s,{b,low}=k;planks(s);groundFloor(s)
+ if(side===0){bar(s);coats(s);pit(s)
+  // In the corner stand things that had to go somewhere.
   flight(b,36.1,0,-4.35,1.3,1.1,.7,.12);flight(b,36.2,1.11,-4.4,1.2,.75,.66,-.08,0x33424a);flight(b,38.0,0,-4.5,.9,1.35,.7,-.2,0x1f2426);b.slab(ply(),39.9,.95,-4.95,1.6,1.9,.08,'b');for(let i=0;i<(low?2:6);i++)b.pipe(old(),[[34.8,.10+.055*(i%3),-4.4-.06*i],[37.9,.12+.05*(i%2),-4.75-.06*i]],.0242,4)
-  k.person(-31.5,.02,-5.2,false,.3);k.person(-31.6,.02,-7.4,false,2.2);k.person(33.8,.02,-6,false,-.4)}
- if(side===1){riders(s);jury(s);pit(s);platform(s,38.0,47.9,2.15,-3.62,-7.4,night,1);gap(s,-26,1);gap(s,26,2)}
- if(side===3){ringside(s);platform(s,39.9,43.7,3.05,-3.7,-7.2,pine,0);gap(s,-26,3);gap(s,26,4)}
+  k.person(-33.4,.02,-5.2,false,.3);k.person(-33.3,.02,-7.3,false,2.2);k.person(35.5,.02,-6.6,false,-.4)}
+ // The cameras stand high, at the backs of two low blocks. In front of the great piers one walks in.
+ const lo=nave.z-cross.pier,hi=nave.z+cross.pier
+ if(side===1){riders(s);jury(s);platform(s,-22.2,-12.3,5.35,-10.95,-14.7,night,1);gap(s,-hi,1);gap(s,-lo,2)}
+ if(side===3){ringside(s);platform(s,54.3,58.1,4.95,-10.9,-14.3,pine,0);gap(s,lo,3);gap(s,hi,4)}
 }

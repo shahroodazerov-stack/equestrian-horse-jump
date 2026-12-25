@@ -7,6 +7,8 @@ import {lived,years} from './wear'
 import {fenceDepth,fenceFeet} from '../fence-depth'
 import {rand} from '../mesh'
 import {picture} from '../view/textures'
+import {air} from './planters-leaves'
+import {shadeOf} from './glance'
 
 // Order in public/arena/craft.webp: metres covered by one tile, which way the
 // photograph runs (g: grain along V, u: grain along U, c: courses that stay
@@ -49,12 +51,12 @@ export const loadCraft=()=>waiting??=Promise.all([sheet('arena/craft',true),shee
 const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:boolean)=>{
  const own={art:{value:art??null},soil:{value:new T.Color(soil)}}
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,sheets,own)
+  Object.assign(s.uniforms,sheets,own,{roomAir:air})
   s.vertexShader='attribute vec4 surf;attribute vec2 craft;varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCraft=craft;vSurf=surf;vAt=position;vAtN=normal;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray craftA,craftB;uniform vec3 soil;${art?'uniform sampler2D art;':''}
+   uniform sampler2DArray craftA,craftB;uniform vec3 soil;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
    varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;
-   float craftRough,pool_;vec2 craftBump;
+   float craftRough,pool_;vec2 craftBump,poolTilt=vec2(0.);vec3 poolU=vec3(0.),poolW=vec3(0.);
    vec2 knock_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
    vec3 paint_(float c){return pow(vec3(floor(c/256.),mod(floor(c/16.),16.),mod(c,16.))/15.,vec3(2.2));}`)
    .replace('#include <map_fragment>',`
@@ -69,12 +71,31 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     diffuseColor.rgb=tile;`)
    .replace('#include <color_fragment>',`#include <color_fragment>
    if(pool_>.5){
-    // The painted bottom, a hand under the surface: worn to the sheet where hooves and the
-    // shovel went, silt in its hollows, and on the water itself dust in long islands.
-    vec3 p1=texture(craftB,vec3(vCraft*.37+.23,${WEAR}.)).rgb,p2=texture(craftB,vec3(vCraft.yx*1.31+.61,${WEAR}.)).rgb;
-    float bald=smoothstep(.66,.86,p1.g*.7+p2.g*.4+.12*used),silt=smoothstep(.22,.86,p1.b*.55+p2.b*.45+.08*used);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2))),.22)*(.60+.24*p2.b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.14,.135),bald*.35);diffuseColor.rgb=mix(diffuseColor.rgb,soil*.40,silt*(.27+.40*used));
-    float film=smoothstep(.56,.80,texture(craftB,vec3(vCraft*vec2(.21,.63)+.4,${WEAR}.)).b*.7+p2.g*.3);diffuseColor.rgb+=soil*.05*film;craftRough=.05+.12*film;
+    // Water has next to no colour of its own. One sees what lies under it, bent towards the eye:
+    // dark sheet with a weld, folds and what the hooves kicked in, and over it the place upside down.
+    vec3 N_=normalize(vNormal),q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition),a_=cross(q1,N_),b_=cross(N_,q0),V_=normalize(vViewPosition);vec2 s0=dFdx(vCraft),s1=dFdy(vCraft);
+    poolU=normalize(a_*s0.x+b_*s1.x+1e-9);poolW=normalize(a_*s0.y+b_*s1.y+1e-9);
+    vec2 slant=vec2(dot(V_,poolU),dot(V_,poolW)),w=vCraft+.11*sin(vCraft.yx*vec2(4.1,6.3)+vec2(.5,-.4)*roomAir.x+7.*fract(vSurf.w*.37));
+    // The air walks over it in patches, and between them it lies like glass.
+    float gust=.38+.85*smoothstep(.35,.75,texture(craftB,vec3(vCraft*.23+vec2(.021,.013)*roomAir.x,${WEAR}.)).b),far_=1./(1.+45.*length(fwidth(vCraft)));
+    poolTilt=(vec2(cos(w.x*13.+w.y*5.-roomAir.x*1.9)+.7*cos(w.x*31.-w.y*17.+roomAir.x*3.1)*far_,cos(w.y*17.-w.x*4.+roomAir.x*2.2)+.7*cos(w.y*37.+w.x*21.-roomAir.x*2.7)*far_)*.024+vec2(cos(w.x*71.+w.y*43.+roomAir.x*4.),cos(w.y*83.-w.x*39.-roomAir.x*4.6))*.012*far_*far_)*gust;
+    float half_=floor(vSurf.z/524288.)*.1-.13,back_=max(.55,mod(floor(vSurf.z/2048.),256.)*.01-.12)-.04,s2=min(dot(slant,slant),.97);
+    vec2 q=vCraft-slant*.075*.752/sqrt(1.-.565*s2)+poolTilt*1.6;
+    vec3 p1=texture(craftB,vec3(q*.37+.23,${WEAR}.)).rgb,p2=texture(craftB,vec3(q.yx*1.31+.61,${WEAR}.)).rgb,p3=texture(craftB,vec3(q*3.7+.11,${WEAR}.)).rgb;
+    float rim=min(half_-abs(q.x),min(.29-q.y,q.y+back_)),weld=abs(q.x+.31+.012*sin(q.y*9.)-floor((q.x+.31)/1.42+.5)*1.42);
+    vec3 sheet_=mix(vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),diffuseColor.rgb,.50)*(.62+.5*p2.b);
+    // The upper sheet laps over the lower: a lit edge, a shade beside it.
+    sheet_*=1.+1.6*smoothstep(.007,.002,weld)-.5*smoothstep(.030,.008,weld)*step(.007,weld);
+    float fold=sin(q.x*5.+q.y*14.+6.*p1.b)+.6*sin(q.x*17.-q.y*9.+9.*p1.g);sheet_*=1.+.55*smoothstep(1.05,1.55,fold)-.30*smoothstep(-1.0,-1.5,fold);
+    // Chalk and dust settle in the low places, sand where a hoof threw it, most of it along the front.
+    float silt=smoothstep(.34,.92,p1.b*.62+p2.b*.38),heap=p1.g*.46+p2.r*.22+p3.b*.20+.50*exp(-max(rim,0.)*(q.y>0.?6.:11.)),sand_=smoothstep(.54,.84,heap);
+    sheet_=mix(sheet_,soil*.30,silt*.34);sheet_=mix(sheet_,soil*(.46+.55*p3.g),sand_*.88);
+    sheet_=mix(sheet_,soil*(.55*p3.b),smoothstep(.80,.92,p3.g*.7+p2.g*.3)*.6*(1.-sand_));
+    // Threads of light on the bottom, and the shade of the rim.
+    float net=abs(sin(q.x*21.+3.*poolTilt.x*90.+2.*p1.g))*abs(sin(q.y*25.+3.*poolTilt.y*90.+2.*p1.b));sheet_*=.72+1.05*pow(net,3.);sheet_*=.30+.70*smoothstep(-.02,.09,rim);
+    // Dust, chaff and a line of fine bubbles float where the air has pushed them.
+    float raft=smoothstep(.60,.80,texture(craftB,vec3(vCraft*vec2(.33,.81)+.4+vec2(.004,0.)*roomAir.x,${WEAR}.)).b*.62+p2.g*.18+.22*exp(-max(half_-vCraft.x,0.)*5.))*smoothstep(.35,.8,texture(craftB,vec3(vCraft*5.3,${WEAR}.)).b);
+    diffuseColor.rgb=mix(sheet_*vec3(.80,.93,.96),soil*.95,raft*.30);craftRough=.045+.10*raft;
    }
    ${low?'':`else{
     vec3 w=texture(craftB,vec3(wuv*.93+.17,${WEAR}.)).rgb,wide=texture(craftB,vec3(wuv.yx*vec2(.31,.23)+.37,${WEAR}.)).rgb;
@@ -114,24 +135,23 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=craftRough;')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.z*(1.-pool_);')
-   .replace('#include <normal_fragment_maps>',low?'':`
+   .replace('#include <normal_fragment_maps>',`if(pool_>.5)normal=normalize(normal+poolU*poolTilt.x+poolW*poolTilt.y);
+`+(low?'':`
    {
     vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vCraft),s1=dFdy(vCraft);
     vec3 a=cross(q1,normal),b=cross(normal,q0),tx=a*s0.x+b*s1.x,ty=a*s0.y+b*s1.y;
     float det=max(dot(tx,tx),dot(ty,ty)),k=det==0.||drawn?0.:inversesqrt(det)*(1.-pool_);
     normal=normalize(normal+(tx*craftBump.x+ty*craftBump.y)*k*(gl_FrontFacing?1.:-1.));
-   }`)
+   }`))
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vSurf.w*(1.-pool_);')
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
    {
-    // A flat mirror. The sky is in the probe; of what hangs over it the poles are reckoned
+    // The sky and the hall are in the probe; of what hangs over the water the poles are reckoned
     // here, each a round bar in the plane of the fence, with the paint it has. The probe has no
-    // stand and no hedge in it: held down, or a tray is a white sheet and nobody sees a bottom.
-    vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vCraft),s1=dFdy(vCraft);
+    // stand and no hedge in it: what is very bright there is held down a little.
     if(pool_>.5){
-     vec3 N=normalize(vNormal),a=cross(q1,N),b=cross(N,q0),U=normalize(a*s0.x+b*s1.x+1e-9),W=normalize(a*s0.y+b*s1.y+1e-9),V=normalize(vViewPosition);
-     vec2 breath=vec2(sin(vCraft.x*19.+vCraft.y*7.)+.6*sin(vCraft.x*43.-vCraft.y*29.),sin(vCraft.y*23.-vCraft.x*5.)+.5*sin(vCraft.y*51.+vCraft.x*17.))*.0045;
-     vec3 R=reflect(-V,normalize(N+U*breath.x+W*breath.y)),r=vec3(dot(R,U),max(.001,dot(R,N)),dot(R,W)),seen=vec3(0.);
+     vec3 N=normalize(vNormal),V=normalize(vViewPosition);
+     vec3 R=reflect(-V,normalize(N+poolU*poolTilt.x+poolW*poolTilt.y)),r=vec3(dot(R,poolU),max(.001,dot(R,N)),dot(R,poolW)),seen=vec3(0.);
      float rails=mod(vSurf.z,8.),top=mod(floor(vSurf.z/8.),256.)*.01,back=mod(floor(vSurf.z/2048.),256.)*.01,wide=floor(vSurf.z/524288.)*.2,cover=0.,l=length(r.yz);
      vec3 one=paint_(mod(vSurf.w,4096.)),two=paint_(floor(vSurf.w/4096.));
      for(int i=0;i<6;i++){
@@ -140,10 +160,14 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
       float on=t>0.?(1.-smoothstep(.051-soft,.051+soft,off))*step(abs(x),wide*.5+.06):0.;if(on<=cover)continue;
       float k=abs(x)/wide*9.;cover=on;seen=mix(one,two,step(.5,fract(k*.5+.25)))*mix(.55,1.,smoothstep(-.05,.05,to.x*r.z-to.y*r.y));
      }
-     float facing=clamp(dot(N,V),0.,1.),f=.02+.98*pow(1.-facing,5.);
+     float facing=clamp(dot(N,V),0.,1.),f=min(1.,.04+1.15*pow(1.-facing,4.4));
      vec3 day=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));
      reflectedLight.directDiffuse*=1.-f;reflectedLight.indirectDiffuse*=1.-f;
-     vec3 sky=reflectedLight.indirectSpecular;sky*=(1.45-.7*saturate((craftRough-.05)*8.))/(1.+5.*max(sky.r,max(sky.g,sky.b)));reflectedLight.indirectSpecular=mix(sky,seen*day*.62*f,cover);reflectedLight.directSpecular*=1.-cover;
+     // Clouds and the ribs of a roof are too soft in the probe to be seen in a tray: what is light and
+     // what is dark up there is drawn out, the blue held back, and low down stand the stand and the hedge.
+     vec2 up_=r.xz/(r.y+.15);float at_=6.3*fract(vSurf.w*.13),high=.5+.27*sin(up_.x*1.3+2.1*sin(up_.y*.8+at_))+.23*sin(up_.y*2.1-1.6*sin(up_.x*1.1+at_));
+     // However bright the day, a tray never shines like paper.
+     vec3 sky=reflectedLight.indirectSpecular*16.;sky/=1.+dot(sky,vec3(.2126,.7152,.0722))/(dot(day,vec3(.2126,.7152,.0722))*(.055+.5*f)+.02);sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,.16)*mix(.32,1.9,smoothstep(.22,.80,high))*mix(.30,1.,smoothstep(.12,.36,r.y));reflectedLight.indirectSpecular=mix(sky,seen*day*1.7*f,cover);reflectedLight.directSpecular*=1.-cover;
     }
    }`)
  }
@@ -165,6 +189,10 @@ export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Te
  return m
 }
 
+// The eight outermost corners of a box whose edges are eased, as twelve triangles.
+const sides=[[0,1,3,0,3,2],[4,6,7,4,7,5],[0,4,5,0,5,1],[2,3,7,2,7,6],[0,2,6,0,6,4],[1,5,7,1,7,3]].flat()
+const hull=(g:T.BufferGeometry)=>{const p=g.attributes.position.array,at=Array.from({length:8},(_,k)=>{let far=-1e9,o=0;for(let i=0;i<p.length;i+=3){const d=(k&4?1:-1)*p[i]+(k&2?1:-1)*p[i+1]+(k&1?1:-1)*p[i+2];if(d>far+1e-7){far=d;o=i/3}}return o});return sides.map(k=>at[k])}
+
 export type P3=[number,number,number]
 export type P2=[number,number]
 const {sin,cos,PI,hypot,abs,max,min,round,atan2}=Math
@@ -174,6 +202,9 @@ export type BoxOptions=Turn&{b?:number}
 // Everything is laid in metres in the frame on top of the stack.
 export class Craft{
  pos:number[]=[];nor:number[]=[];col:number[]=[];uv:number[]=[];surf:number[]=[];idx:number[]=[]
+ // What the lamp sees of it: the same corners, but a box without its rounded edges, a lathe with
+ // half its sides, a bar with its two broad faces, and nothing that is smaller than a hand.
+ cast:number[]=[]
  m=new T.Matrix4();private count=0
  // Bends flat work over cloth or a bell before it is put in place.
  bend?:(x:number,y:number)=>number
@@ -199,8 +230,12 @@ export class Craft{
   return {c:[tint.r*k*tone[0],tint.g*k*tone[1],tint.b*k*tone[2]],s:[layer,mat.rough??-1,mat.metal??0,mat.glow??0]}
  }
  // Vertices with their normals; uv in tiles already when given.
- raw(mat:Mat,pos:ArrayLike<number>,nor:ArrayLike<number>,idx:ArrayLike<number>,uv?:ArrayLike<number>,shade?:ArrayLike<number>){
-  const base=this.pos.length/3,n=pos.length/3,{c,s}=this.paint(mat),flip=this.m.determinant()<0
+ raw(mat:Mat,pos:ArrayLike<number>,nor:ArrayLike<number>,idx:ArrayLike<number>,uv?:ArrayLike<number>,shade?:ArrayLike<number>,cast:ArrayLike<number>=idx){
+  const base=this.pos.length/3,n=pos.length/3,{c,s}=this.paint(mat),flip=this.m.determinant()<0,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9]
+  for(let i=0;i<3*n;i++){const a=i%3;if(pos[i]<lo[a])lo[a]=pos[i];if(pos[i]>hi[a])hi[a]=pos[i]}
+  const e_=this.m.elements,big=hi.map((h,a)=>(h-lo[a])*hypot(e_[4*a],e_[4*a+1],e_[4*a+2])).sort((a,b)=>b-a),seen=big[0]>.14&&big[1]>.030
+  // On Performance a bolt is not worth its triangles.
+  if(this.low&&big[0]<.045)return
   n3.getNormalMatrix(this.m)
   for(let i=0;i<n;i++){
    v.set(pos[3*i],pos[3*i+1],pos[3*i+2]+(this.bend?.(pos[3*i],pos[3*i+1])??0)).applyMatrix4(this.m);this.pos.push(v.x,v.y,v.z)
@@ -209,7 +244,8 @@ export class Craft{
   }
   if(uv)for(let i=0;i<2*n;i++)this.uv.push(uv[i])
   else this.project(mat,pos,nor)
-  for(let i=0;i<idx.length;i+=3)flip?this.idx.push(base+idx[i],base+idx[i+2],base+idx[i+1]):this.idx.push(base+idx[i],base+idx[i+1],base+idx[i+2])
+  const lay=(to:number[],f:ArrayLike<number>)=>{for(let i=0;i<f.length;i+=3)flip?to.push(base+f[i],base+f[i+2],base+f[i+1]):to.push(base+f[i],base+f[i+1],base+f[i+2])}
+  lay(this.idx,idx);if(seen)lay(this.cast,cast)
   this.count++
  }
  private project(mat:Mat,pos:ArrayLike<number>,nor:ArrayLike<number>){
@@ -230,9 +266,9 @@ export class Craft{
    this.uv.push(U+ou,V+ov)
   }
  }
- geo(mat:Mat,g:T.BufferGeometry){
+ geo(mat:Mat,g:T.BufferGeometry,cast?:number[]){
   const p=g.attributes.position.array,q=g.attributes.normal.array
-  this.raw(mat,p,q,g.index?g.index.array:Array.from({length:p.length/3},(_,i)=>i));g.dispose()
+  this.raw(mat,p,q,g.index?g.index.array:Array.from({length:p.length/3},(_,i)=>i),undefined,undefined,cast);g.dispose()
   // Forty summers bleach a painted board from above, and the hose never reaches its foot.
   if(mat.s==='paint'&&!mat.art&&!mat.glow&&mat.wear!==0){
    let lo=1e9,hi=-1e9;for(let i=1;i<p.length;i+=3){lo=min(lo,p[i]);hi=max(hi,p[i])}if(hi-lo<.10)return
@@ -242,7 +278,7 @@ export class Craft{
  box(mat:Mat,x:number,y:number,z:number,w:number,h:number,d:number,{b,rx=0,ry=0,rz=0}:BoxOptions={}){
   this.in(x,y,z,()=>{
    const e=b??min(.006,.18*min(w,h,d))
-   if(this.fine<.6||e<=0||this.fine<1&&min(w,h,d)<.03)this.geo(mat,new T.BoxGeometry(w,h,d));else this.geo(mat,eased(w,h,d,e))
+   if(this.fine<.6||e<=0||this.fine<1&&min(w,h,d)<.03)this.geo(mat,new T.BoxGeometry(w,h,d));else{const g=eased(w,h,d,e);this.geo(mat,g,hull(g))}
   },{rx,ry,rz})
  }
  // A board between two points of a plane facing the rider.
@@ -252,8 +288,8 @@ export class Craft{
  // Turned on the lathe: radius and height from foot to top. Corners sharper
  // than 40 degrees keep their edge.
  turn(mat:Mat,profile:readonly P2[],x=0,y=0,z=0,o:Turn&{n?:number,arc?:number,s?:P3}={}){
-  const full=o.n??18,n=full<8?full:max(6,round(full*this.fine)),arc=o.arc??2*PI,R=max(...profile.map(p=>p[0])),k=1/(mat.size??surfaces[mat.s][0])
-  const across=arc<6?arc*R*k:max(1,round(2*PI*R*k)),pos:number[]=[],nor:number[]=[],uv:number[]=[],idx:number[]=[]
+  const full=o.n??18,n=full<8?this.low?min(full,5):full:max(this.low?5:6,round(full*this.fine*(this.low?.72:1))),arc=o.arc??2*PI,R=max(...profile.map(p=>p[0])),k=1/(mat.size??surfaces[mat.s][0])
+  const across=arc<6?arc*R*k:max(1,round(2*PI*R*k)),pos:number[]=[],nor:number[]=[],uv:number[]=[],idx:number[]=[],cast:number[]=[],two=n%2||n<6?1:2
   let len=0
   const dir=(i:number)=>{const [a,b]=profile[i],[c,d]=profile[i+1],l=hypot(c-a,d-b)||1;return [(d-b)/l,(a-c)/l] as P2}
   for(let i=0;i<profile.length-1;i++){
@@ -266,10 +302,11 @@ export class Craft{
    }
    len+=step
    for(let j=0;j<n;j++){const p=base+j,q=base+n+1+j;if(a[0]>1e-5)idx.push(p,q,p+1);if(b[0]>1e-5)idx.push(p+1,q,q+1)}
+   if(step>.012)for(let j=0;j<n;j+=two){const p=base+j,q=base+n+1+j;if(a[0]>1e-5)cast.push(p,q,p+two);if(b[0]>1e-5)cast.push(p+two,q,q+two)}
   }
   if(mat.art){const [a,b,c,d]=mat.art;for(let i=0;i<uv.length;i+=2){uv[i]=a+(c-a)*Math.min(1,-uv[i]/across);uv[i+1]=b+(d-b)*Math.min(1,uv[i+1]/(len*k||1))}}
   else if(surfaces[mat.s][1]==='u')for(let i=0;i<uv.length;i+=2){const t=uv[i];uv[i]=uv[i+1];uv[i+1]=t}
-  this.in(x,y,z,()=>this.raw(mat,pos,nor,idx,uv),o)
+  this.in(x,y,z,()=>this.raw(mat,pos,nor,idx,uv,undefined,cast),o)
  }
  rod(mat:Mat,a:P3,b:P3,r:number,r2=r,n=10){
   const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),old=this.m.clone()
@@ -291,7 +328,7 @@ export class Craft{
  bar(mat:Mat,path:readonly P2[],z:number,w:number,d:number,closed=false){
   // From afar a bend needs half its points. Corners stay.
   if(this.fine<.9&&path.length>7)path=path.filter((p,i)=>{const a=path[i-1],b=path[i+1];return i%2===0||!a||!b||abs(atan2((p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0]),(p[0]-a[0])*(b[0]-p[0])+(p[1]-a[1])*(b[1]-p[1])))>.6})
-  const n=path.length,pos:number[]=[],nor:number[]=[],uv:number[]=[],idx:number[]=[],k=1/(mat.size??surfaces[mat.s][0])
+  const n=path.length,pos:number[]=[],nor:number[]=[],uv:number[]=[],idx:number[]=[],cast:number[]=[],k=1/(mat.size??surfaces[mat.s][0])
   const at=(i:number)=>path[closed?(i+n)%n:max(0,min(n-1,i))],ring=d?4:this.fine<.9?4:6,count=closed?n+1:n
   let len=0
   const rows:{p:P2,t:P2,l:number}[]=[]
@@ -305,14 +342,14 @@ export class Craft{
     else{const g=2*PI*(s+e)/ring;na=cos(g);nb=sin(g);a=na*w/2;b=nb*w/2}
     pos.push(p[0]-t[1]*a,p[1]+t[0]*a,z+b);nor.push(-t[1]*na,t[0]*na,nb);uv.push(l*k,(d?(e?w:0):(s+e)/ring*w*3)*k)
    }
-   for(let i=0;i<count-1;i++){const p=base+2*i;idx.push(p,p+1,p+2,p+1,p+3,p+2)}
+   for(let i=0;i<count-1;i++){const p=base+2*i,f=[p,p+1,p+2,p+1,p+3,p+2];idx.push(...f);if(!d||s%2===+(w>=d))cast.push(...f)}
   }
   if(!closed)for(const [i,s] of [[0,-1],[count-1,1]] as const){
    const {p,t}=rows[i],base=pos.length/3
    for(let j=0;j<ring;j++){const g=2*PI*(j+(d?.5:0))/ring,a=d?[1,1,-1,-1][j]*w/2:cos(g)*w/2,b=d?[-1,1,1,-1][j]*d/2:sin(g)*w/2;pos.push(p[0]-t[1]*a,p[1]+t[0]*a,z+b);nor.push(s*t[0],s*t[1],0);uv.push(a*k,b*k)}
    for(let j=1;j<ring-1;j++)s>0?idx.push(base,base+j,base+j+1):idx.push(base,base+j+1,base+j)
   }
-  this.raw(mat,pos,nor,idx,uv)
+  this.raw(mat,pos,nor,idx,uv,undefined,cast)
  }
  // Cloth, sails, sheet metal: a surface over (u, v) with a back of its own.
  skin(mat:Mat,nu:number,nv:number,at:(u:number,v:number)=>P3,o:{back?:boolean|Mat,t?:number,scale?:P2,shade?:(u:number,v:number)=>number}={}){
@@ -326,11 +363,11 @@ export class Craft{
     if(mat.art){const [A,B,C,D]=mat.art;uv.push(A+(C-A)*u,B+(D-B)*w)}else{const [f,g]=o.scale??[1,1];uv.push(u*f*k,w*g*k)}
     sh.push(o.shade?.(u,w)??1)
    }
-   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const p=j*(nu+1)+i,q=p+nu+1;s>0?idx.push(p,p+1,q,q,p+1,q+1):idx.push(p,q,p+1,q,q+1,p+1)}
-   return [pos,nor,idx,uv,sh] as const
+   const lay=(to:number[],a:number,b:number)=>{for(let j=0;j<nv;j+=b)for(let i=0;i<nu;i+=a){const p=j*(nu+1)+i,q=p+b*(nu+1);s>0?to.push(p,p+a,q,q,p+a,q+a):to.push(p,q,p+a,q,q+a,p+a)}return to}
+   return [pos,nor,lay(idx,1,1),uv,sh,lay([],nu%2?1:nu%4?2:nu>4?4:2,nv%2?1:2)] as const
   }
-  const f=grid(1);this.raw(mat,f[0],f[1],f[2],f[3],f[4])
-  if(o.back!==false){const b=grid(-1);this.raw(typeof o.back==='object'?o.back:mat,b[0],b[1],b[2],b[3],b[4])}
+  const f=grid(1);this.raw(mat,f[0],f[1],f[2],f[3],f[4],f[5])
+  if(o.back!==false){const b=grid(-1);this.raw(typeof o.back==='object'?o.back:mat,b[0],b[1],b[2],b[3],b[4],b[5])}
  }
  // A picture of the place on a flat board, front only.
  face(mat:Mat,x:number,y:number,z:number,w:number,h:number,o:Turn={}){
@@ -347,7 +384,7 @@ export class Craft{
   return this.stood=fenceFeet.get(g)!
  }
  // Another piece of the same frame, before either is shaded.
- append(o:Craft){const base=this.pos.length/3;for(const n of ['pos','nor','col','uv','surf'] as const){const to=this[n];for(const v of o[n])to.push(v)}for(const i of o.idx)this.idx.push(base+i)}
+ append(o:Craft){const base=this.pos.length/3;for(const n of ['pos','nor','col','uv','surf'] as const){const to=this[n];for(const v of o[n])to.push(v)}for(const i of o.idx)this.idx.push(base+i);for(const i of o.cast)this.cast.push(base+i)}
  // Take in a finished piece at its place in the ring.
  feet:number[]=[]
  take(o:Craft,at:T.Matrix4){
@@ -355,14 +392,16 @@ export class Craft{
   const feet=o.shaded(),base=this.pos.length/3;n3.getNormalMatrix(at)
   for(let i=0;i<o.pos.length;i+=3){v.set(o.pos[i],o.pos[i+1],o.pos[i+2]).applyMatrix4(at);this.pos.push(v.x,v.y,v.z);v.set(o.nor[i],o.nor[i+1],o.nor[i+2]).applyMatrix3(n3).normalize();this.nor.push(v.x,v.y,v.z)}
   for(let i=0;i<feet.length;i+=3){v.set(feet[i],feet[i+1],feet[i+2]).applyMatrix4(at);this.feet.push(v.x,v.y,v.z)}
-  for(const x of o.col)this.col.push(x);for(const x of o.uv)this.uv.push(x);for(const x of o.surf)this.surf.push(x);for(const x of o.idx)this.idx.push(base+x)
+  for(const x of o.col)this.col.push(x);for(const x of o.uv)this.uv.push(x);for(const x of o.surf)this.surf.push(x);for(const x of o.idx)this.idx.push(base+x);for(const x of o.cast)this.cast.push(base+x)
  }
  // `depth` works out the shade in joints and where the thing stands.
- build(material:T.Material,depth=true){
+ // `light` puts the triangles for the shadow behind the others (glance.ts knows how to draw them).
+ build(material:T.Material,depth=true,light=false){
   const g=new T.BufferGeometry(),f=(a:number[],n:number)=>new T.BufferAttribute(new Float32Array(a),n)
   g.setAttribute('position',f(this.pos,3));g.setAttribute('normal',f(this.nor,3));g.setAttribute('color',f(this.col,3));g.setAttribute('craft',f(this.uv,2));g.setAttribute('surf',f(this.surf,4))
-  g.setIndex(this.idx)
+  if(!light)g.setIndex(this.idx)
   if(this.feet.length)fenceFeet.set(g,new Float32Array(this.feet));else if(depth&&this.idx.length)fenceDepth(g)
+  if(light)shadeOf(g,this.idx,this.cast)
   const m=new T.Mesh(g,material);m.castShadow=m.receiveShadow=true;return m
  }
 }
