@@ -102,18 +102,18 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
  eye=normalize(eye);
  float high=${depth?'0.':'smoothstep(.62,.80,eye.y)'};
  vec3 flat_=normalize(vec3(eye.x,1e-4,eye.z)*vec3(1.,0.,1.));
- float turn_=mod((atan(flat_.x,flat_.z)-place.w)/${(2*Math.PI/sides).toFixed(8)}+${2*sides}.,${sides}.),i0=floor(turn_),i1=mod(i0+1.,${sides}.);
+ float turn_=mod((atan(flat_.x,flat_.z)-yawOf(place.w))/${(2*Math.PI/sides).toFixed(8)}+${2*sides}.,${sides}.),i0=floor(turn_),i1=mod(i0+1.,${sides}.);
  float even=smoothstep(.36,.64,turn_-i0);
  vec2 cell=page.xy;
  ${roof?`
- float cy=cos(place.w),sy=sin(place.w);
+ float cy=cos(yawOf(place.w)),sy=sin(yawOf(place.w));
  vec3 x_=vec3(cy,0.,-sy),z_=vec3(-sy,0.,-cy),up_=vec3(0.,1.,0.);
  float on=step(.001,high);
  vec3 transformed=place.xyz+vec3(0.,shape.x*.62,0.)+(x_*position.x+z_*(position.y-.5))*shape.w*on;
  vec2 uv0=vec2(position.x+.5,1.-position.y)*page.zw+vec2(0.,${Math.ceil(sides/wide)}.*cell.y),uv1=uv0;even=0.;`:`
  vec3 x_=normalize(cross(vec3(0.,1.,0.),flat_)),z_=vec3(0.,1.,0.),up_=flat_;
  float gust_=gustAt(place.xz,breeze),bend=rocking(position.y,shape,breeze,gust_);
- vec3 transformed=place.xyz+leaning(position.y,shape,breeze,gust_)+blown(position.y,shape,place.xz)+x_*(position.x*shape.y+bend)+vec3(0.,(position.y-page2.x)*page2.y*shape.x,0.);
+ vec3 transformed=place.xyz+leaning(position.y,shape,breeze,gust_)+blown(position.y,shape,place.xz)+leant(x_*(position.x*shape.y+bend)+vec3(0.,(position.y-page2.x)*page2.y*shape.x,0.),place.w,shape.x);
  vec2 uv0=(${cell('i0')}+vec2(position.x+.5,1.-position.y))*cell,uv1=(${cell('i1')}+vec2(position.x+.5,1.-position.y))*cell;`}
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number}  // strand: where the sea begins, for trees that its wind has bent
@@ -133,7 +133,7 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
  const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=book?.[s.name]===e&&s.name!==plain(s.name)?[1,1,1]:season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
   const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=/^(hazel|briar|azalea)/.test(s.name)?2*p.w/p.h:2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(p.kind==='scrub'?1.8:1.42,Math.max(.72,.42+.58*ratio))
-  P.set([p.x,p.y,p.z,(p.yaw%6.283+6.283)%6.283+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
+  const yaw=(p.yaw%6.283+6.283)%6.283;P.set([p.x,p.y,p.z,p.lean?Math.min(6.26,Math.max(.02,yaw))-6.2831853*p.lean:yaw+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
   c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));D.set([c.r*warm[0],c.g*warm[1],c.b*warm[2]],3*i)
  }
  for(const g of s.geometries)g.instanceCount=n
