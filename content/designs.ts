@@ -52,4 +52,9 @@ export const designs:Record<number,Design[]>={5:[
   [ox(12,.95,2,{part:1}),up(12,2,{strides:1,part:2})],
   [up(3,1),ox(4,1.04,4,{strides:4})],
   [up(2,6)],[ox(3,1.04,3,{bend:6})]]}
-]}
+,
+ {id:'dash105',question:'Six fences, two turns with a way inside: from 1 to 2 and from 3 to 4. Dare both and you win two seconds.',name:'Nave dash',mode:3,lines:[
+  [ox(12,.95,1)],
+  [up(6,4),ox(6,1,6,{strides:4})],
+  [ox(5,1,5),up(2,1,{strides:5})],
+  [ox(3,1.04,6)]]}]}

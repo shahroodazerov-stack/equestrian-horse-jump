@@ -8,7 +8,7 @@ import {raised,sixbars} from '../../content/classes'
 import {len,length} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {designs} from '../../content/designs'
-import {stations} from '../../content/drawn'
+import {dash,stations} from '../../content/drawn'
 import {cut,shortened,shortWays} from '../../content/jumpoff'
 import {floors} from '../../content/small'
 import {sunday} from '../../content/sunday'
@@ -41,6 +41,10 @@ for(const site of Object.keys(designs).map(Number)){
   const c=visit(courseAt(site,id)!,site,1,true),run=new Run(wasm,c,1,0);while(!run.finished&&run.s[0]<c.limit*132){const m=empty();m[6]=0;if(run.s[0]<3)m[5]=1;run.step(m)}
   rides.push(run.finish())
  }
+ // The short course: under fifty seconds, found again by its name, two turns to dare.
+ const quick=dash(site)
+ if(quick){assert.equal(courseAt(site,quick.id),quick);assert.equal(courseAt(site,quick.id+'h120x'),raised(quick,120,true));assert.ok(quick.len<250&&!four.includes(quick));assert.ok(shortWays(quick,quick).filter(q=>q.metres>3).length>1)
+  assert.ok(quick.route.every(([x,y])=>Math.abs(x)<half-3&&y<north-3&&y>-56))}
  assert.ok(!four.some(c=>formerly(site).some(q=>q.id===c.id)))
  const save=checked({...fresh(),rides});save.rides.forEach((r,i)=>{assert.equal(hash(r.c),rides[i].hash);const shown=new Run(wasm,r.c,r.horse,0,0,0,r);shown.seek(r.ticks);assert.equal(shown.s[27],rides[i].result.score)})
 }
