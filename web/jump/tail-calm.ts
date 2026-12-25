@@ -9,7 +9,7 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // The rise of a piece as a share of its length, and metres to either side of the dock: free up to here, and never past there.
 // In a turn the tail leans out by up to a hand, and that stays as it is. Over a fence and just behind it there is no turn
 // that could carry it out: what goes to the side there is the throw of the landing, and it stays behind him.
-export const most={up:[.05,.15],side:[.22,.31],fence:[.07,.15]} as const
+export const most={up:[.05,.15],side:[.19,.27],fence:[.06,.13]} as const
 // How much of a fence there is in this moment: from the way down until he canters on. touch: seconds since the forefeet
 // touched, below nought in the air. flight: the seconds of the whole jump. prepare: how near he is to the next take-off.
 // Between two fences of a combination the one clock ends where the other begins, and at that tick it is nought in both.

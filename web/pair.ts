@@ -42,7 +42,7 @@ import {heldBack,legLean} from './horse/pace-change'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,spares,uneven} from './jump/flight'
 import {late,leads,props,reaches,since as strides} from './jump/landing'
-import {carries} from './jump/takeoff'
+import {bows,carries} from './jump/takeoff'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
 import type {Going} from './horse/life'
@@ -457,7 +457,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const lipMotion=mouthing(t,mount,mouth,col)
   // The front end of the back: withers, shoulders and neck turn against the ribs.
   const chest=base.clone().multiply(swung(ribs,.45)).multiply(pivotY(.30,1.32,form.chest,-.5*aft.bend-.030*bend))
-  const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+form.neck-form.chest+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
+  const nods=nod+form.neck-form.chest+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend
+  // Its angle against the ground: at rest it stands at 45 degrees, and a turn above nought takes it up.
+  const gives=dress||xc||revision<strides?0:bows(.79+pitch+form.chest+nods,s[36],air,fly*s[43])
+  const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nods-gives))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,form.head+.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationFromEuler(new T.Euler(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0))
   headM.multiply(new T.Matrix4().makeTranslation(1.08,1.969,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,-1.969,0))
@@ -528,7 +531,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const gap=railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
     const more=hoofForm(fore,gap,toe.y,(fly*s[43]-shove)/Math.max(.2,s[43]-shove),way.form,way.manner)
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
-    if(landing_)toe.y+=spares(gap,toe.y)
+    if(landing_)toe.y+=spares(gap,toe.y,fore)
     if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*way.manner.tight));toe.x+=own.ahead;flex*=1+own.curl}
    }
    // Estimate a support plane from the four extremities of the shoe. Use

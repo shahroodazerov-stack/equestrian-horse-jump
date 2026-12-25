@@ -134,7 +134,7 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
     // The root has gone on since then: the hair near it goes along.
     const dx=to[0]-(o.row[0]+(b.row[0]-o.row[0])*f),dy=to[1]-(o.row[1]+(b.row[1]-o.row[1])*f),dz=to[2]-(o.row[2]+(b.row[2]-o.row[2])*f)
     for(let r=0;r<ropes;r++)for(let j=0;j<points;j++){const i=3*(points*r+j),w=(1-j/(points-1))**2;line[i]=o.line[i]+(b.line[i]-o.line[i])*f+dx*w;line[i+1]=o.line[i+1]+(b.line[i+1]-o.line[i+1])*f+dy*w;line[i+2]=o.line[i+2]+(b.line[i+2]-o.line[i+2])*f+dz*w}
-    calm(line,ropes,points,a.speed/scale,a.fence)
+    if(a.fence!==undefined)calm(line,ropes,points,a.speed/scale,a.fence)
     for(let i=0;i<knots;i+=3)q.fromArray(line,i).applyMatrix4(back).toArray(line,i)
    }
    return lines
