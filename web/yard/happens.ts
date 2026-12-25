@@ -74,3 +74,5 @@ export function without(l:Life,k:Kind,at:Moment):Life{
 }
 // How much of a clip still shows: the winter coat has grown over the line after some ten weeks.
 export const clipped=(l:Life,at:Moment):[style:number,shows:number]=>stillShows(l.clip,at)
+// From the week after somebody has opened his bolt there is a chain on it.
+export const chained=(l:Life,at:Moment)=>!!l.met?.some(m=>m[0]==='loose'&&m[1]<at)

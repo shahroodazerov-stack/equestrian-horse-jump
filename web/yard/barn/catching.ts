@@ -20,14 +20,14 @@ export const feel={
  wide:[.62,2.35]              // from here to here round from his nose is from the side, in radians
 }
 // Where he goes when he goes, in metres of the box: never far, always round the hay.
-const places:[number,number][]=[[1.15,2.35],[-1.55,2.75],[2.55,3.05],[-.25,3.55]]
+const places:[number,number][]=[[2.62,1.95],[-1.70,2.70],[.55,3.35],[2.75,3.45]]
 export type Catching=ReturnType<typeof catching>
 export function catching(set:Stage,l:Loose,o:{who:Temper,trust:number,leather?:string,still?:boolean,say?:(k:CatchSay)=>void,hears?:(k:'hoof'|'blow'|'chew'|'bolt'|'chain'|'collar',loud:number,pan?:number)=>void}){
  const b=box(set),r=rand(o.who.seed*13+7),at=(p:readonly [number,number],y=0)=>b.at(p[0],y,p[1]),hay=new T.Group(),lens:Lens={from:V(),to:V(),fov:44,open:.012,bright:1.36},you=V(-1.15,0,5.05)
  b.open(.92);set.world.add(hay)
  // Somebody else's breakfast: a net's worth, pulled apart.
- for(let i=0;i<9;i++){const g=thing('hay'),a=2*PI*r(),d=.42*Math.sqrt(r());g.position.copy(b.at(1.55+d*cos(a)*1.3,-.03+.10*(1-d*2)*Math.max(0,r()),1.55+d*sin(a)));g.rotation.y=6*r();g.scale.set(.55+.5*r(),.30+.45*(1-d*1.6),.55+.5*r());hay.add(g)}
- const heap=b.at(1.55,.06,1.55),mouth=new T.Group();mouth.position.set(1.372,1.448,0);const wisp=thing('wisp');wisp.scale.setScalar(1.5);mouth.add(wisp,thing('wisp'));mouth.children[1].rotation.set(.6,1.3,.4);l.head.add(mouth)
+ for(let i=0;i<9;i++){const g=thing('hay'),a=2*PI*r(),d=.42*Math.sqrt(r());g.position.copy(b.at(1.30+d*cos(a)*1.3,-.03+.10*(1-d*2)*Math.max(0,r()),1.62+d*sin(a)));g.rotation.y=6*r();g.scale.set(.55+.5*r(),.30+.45*(1-d*1.6),.55+.5*r());hay.add(g)}
+ const heap=b.at(1.30,.06,1.62),mouth=new T.Group();mouth.position.set(1.372,1.448,0);const wisp=thing('wisp');wisp.scale.setScalar(1.5);mouth.add(wisp,thing('wisp'));mouth.children[1].rotation.set(.6,1.3,.4);l.head.add(mouth)
  const collar=thing('collar',o.leather??'oak');collar.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});collar.visible=false;l.head.add(collar)
  const start=at(places[0]),face0=atan2(-(heap.z-start.z),heap.x-start.x),run=runner({x:start.x,z:start.z,heading:face0,k:1,ground:()=>0,landed(_i,p,speed){o.hears?.('hoof',clip(.12+speed*.16),clip(p.clone().project(set.camera).x*.6,-1,1))}})
  const s={t:0,doing:'eat' as 'eat'|'go'|'look'|'held'|'home'|'in',goal:start.clone(),place:0,nerve:0,pace:0,held:0,run:0,step:0,times:0,near:9,side:0,since:0,bite:0,door:1,yaw:0,got:0,over:false,blown:false},said=new Set<CatchSay>(),tell=(k:CatchSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
@@ -74,8 +74,8 @@ export function catching(set:Stage,l:Loose,o:{who:Temper,trust:number,leather?:s
   pose=l.pose(s.t,calm(dt,wish));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.set(1.40,1.48,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
   // --- the eye: at first the open box and all of it, then him
   const tall=clip((1.2-w/H)/.6),arrives=ease(s.t/1.8),bob=o.still?0:.012*sin(s.step*7.4)*clip(s.pace*2);lens.from.copy(b.at(you.x,1.62+bob,you.z))
-  const mid=spare.set(q.x+.30*cos(q.heading),mix(1.18,1.32,clip(2.6-s.near)),q.z-.30*sin(q.heading)).clone(),turnTo=b.at(you.x+sin(go)*4,1.25,you.z-cos(go)*4);mid.lerp(turnTo,.42*clip(abs(s.yaw)*2)*(caught?0:1));if(caught)mid.lerp(b.at(0,1.25,.1),ease((s.doing==='held'?0:s.since)/3)*.7+(s.doing==='in'?.3:0))
-  const first=b.at(.35,1.20,.6);if(lens.to.lengthSq()<1e-6)lens.to.copy(first);lens.to.lerp(first.lerp(mid,arrives),min(1,dt*(s.t<.1?60:3.2)));lens.fov=mix(mix(47,41,clip((3-s.near)/2)),64,tall);lens.focus=lens.from.distanceTo(face)
+  const by_=clip((2.9-s.near)/1.6),mid=spare.set(q.x+.40*cos(q.heading),1.16,q.z-.40*sin(q.heading)).clone().lerp(face.lengthSq()?face.clone().setY(mix(face.y,1.35,.35)):spare,.25+.50*by_),turnTo=b.at(you.x+sin(go)*4,1.25,you.z-cos(go)*4);mid.lerp(turnTo,.42*clip(abs(s.yaw)*2)*(caught?0:1));if(caught)mid.lerp(b.at(0,1.25,.1),ease((s.doing==='held'?0:s.since)/3)*.7+(s.doing==='in'?.3:0))
+  const first=b.at(.35,1.20,.6);if(lens.to.lengthSq()<1e-6)lens.to.copy(first);lens.to.lerp(first.lerp(mid,arrives),min(1,dt*(s.t<.1?60:3.2)));lens.fov=mix(mix(47,41,clip((3-s.near)/2)),64,tall);lens.focus=lens.from.distanceTo(face);lens.bright=mix(1.36,1.75,by_)
  }
  return {
   horse:l,box:b,face,get state(){return s},get lens(){return lens},get you(){return you},
