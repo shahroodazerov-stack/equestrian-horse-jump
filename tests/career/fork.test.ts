@@ -12,7 +12,8 @@ import {checked,fresh} from '../../web/vault'
 
 const bits={own:'Paperboat',she:'she',her:'her',foe:'Luana',theirs:'Sisal',city:'Basel',n:'€180',low:'1.20 m',high:'1.25 m'}
 const plain=(t:string,most:number)=>{ok.ok(t.length>2&&!/undefined|NaN|!|—|–|…|\{/.test(t),t);ok.ok(t.split(/\s+/).length<=most,t)}
-for(const k of forks){const w=words(k,bits);plain(w.text,22);for(const a of [w.yes,w.no]){plain(a.say,6);plain(a.note,12);plain(a.after,12);plain(a.later,18)}if(w.went)plain(w.went,20)}
+const heard=new Set<string>()
+for(const k of forks)for(let n=0;n<4;n++){const w=words(k,bits,n);if(n<2&&!['wedding','girl'].includes(k)){ok.ok(!heard.has(w.text),'Not in the same words twice: '+w.text);heard.add(w.text)}plain(w.text,22);for(const a of [w.yes,w.no]){plain(a.say,6);plain(a.note,12);plain(a.after,12);plain(a.later,18)}if(w.went)plain(w.went,20)}
 
 let asked=0,evenings=0,first=0,firsts=0,wrong=0;const had=new Set<string>()
 for(let seed=1;seed<=12;seed++){

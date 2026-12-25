@@ -309,7 +309,7 @@ export function careerPages(h:Host){
    body:`<div class="top_">${s&&at?town(spelt(at.city),`${fl(at.flag)}<b>${tr`Week ${s.week}, ${daysOf(s)}`}</b><span>${say(level(s))}</span>`):town(tr`Winter`,`<b>${tr`No further show is planned this season.`}</b>`)}</div><div>${busy?voice:home+facts+told}</div>`,
    // One press to the ring: the weeks at home go by, the horses of the plan are loaded
    // and the way is paid.
-   actions:(s?primary('c-go',`${tr`To ${at!.city}`}${q.cost?`<small>${money(q.cost)}</small>`:''}`):primary('c-week',tr`On to week ${y.week+1}`))+(s&&(q.here||q.away>1)?btn('c-week',tr`One week at home`):'')+(ride?btn('c-session',tr`Schooling`):'')+(post?btn('c-post',`${tr`Letters`}<small>${post}</small>`):'')+btn('c-all',tr`Other shows`)})
+   actions:(s?primary('c-go',`${tr`To ${at!.city}`}${q.cost?`<small>${money(q.cost)}</small>`:''}`):primary('c-winter',tr`Into the winter`)+btn('c-week',tr`One week at home`))+(s&&(q.here||q.away>1)?btn('c-week',tr`One week at home`):'')+(ride?btn('c-session',tr`Schooling`):'')+(post?btn('c-post',`${tr`Letters`}<small>${post}</small>`):'')+btn('c-all',tr`Other shows`)})
  }
  // Everything that somebody wrote or wants this week. The lorry waits here once if one of
  // them needs an answer, and leaves with the next press.
@@ -1025,6 +1025,8 @@ export function careerPages(h:Host){
    else if(is('odd')){const q=odd&&now().sudden(odd),t=q&&now().decide(q.id,n).text;odd=undefined;go(redraw);if(t)h.toast(t)}
    else if(is('session')){const d=drill(n),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
    else if(x==='pass'){const [,t]=homeward();go(week);if(t)h.toast(t)}
+   // No show is left: the weeks go by until the year is over or somebody wants something.
+   else if(x==='winter'){const [,t]=homeward();go(week);if(t)h.toast(t)}
    else if(x==='week'){const t=weekEnds();taking=[];go(week);if(t)h.toast(t)}
    else if(x==='book')books.year(review,true)
    else if(x==='year'){books.over();y.review=undefined;delete y.review;y.memory=keep(memory(),K.now(c));go(week)}
