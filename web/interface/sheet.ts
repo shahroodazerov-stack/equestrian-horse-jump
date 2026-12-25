@@ -46,7 +46,7 @@ export function sentence(q:Sheet,at?:Standing):Said|undefined{
 export function reason(q:Sheet,at?:Standing):string{
  const {ride,account:a}=q,r=ride.result,said=sentence(q,at)?.text??''
  if(!a.done||app.lessonAt>=0)return said
- const more=at?meaning({score:r.score,time:r.time,limit:ride.c.limit,standing:at}):''
+ const more=at?meaning({score:r.score,time:r.time,limit:ride.c.limit,mode:ride.c.mode,standing:at}):''
  if(r.score)return [said,more].filter(Boolean).join(' ')
  const v=rival(at),me=v?.me
  if(v&&me){
