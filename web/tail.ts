@@ -170,10 +170,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,3))
  const thin={value:0},tint=new T.Color(1,1,1),gloss=(silver?.8:1)*(1+.35*care.bloom)
  const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.33,gloss,thin:low?undefined:thin}));o.frustumCulled=false;o.name='Tail'
+ // Under single strands only the short list of triangles is drawn, and only its corners are worked out.
+ let whole_=true
  const lens=V(),here=V()
  o.onBeforeRender=(_r,_s,camera)=>{const e=camera.projectionMatrix.elements;if(e[15])return;const far=lens.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(o.matrixWorld))/e[5];nearest=Math.min(nearest,far*2.3)
   // Where strands are drawn, the broad locks stop above the hocks.
-  const all=economy(false);economy(all);thin.value=low||all?0:ease(nearness(far*3.2)*2.2);geo.setDrawRange(thin.value>.98?full_:0,thin.value>.98?indices.length-full_:full_)}
+  const all=economy(false);economy(all);thin.value=low||all?0:ease(nearness(far*3.2)*2.2);const short=thin.value>.98||!whole_;geo.setDrawRange(short?full_:0,short?indices.length-full_:full_)}
  o.onBeforeShadow=()=>{if(!low)geo.setDrawRange(full_,indices.length-full_)}
  geo.setDrawRange(0,full_)
  o.customDepthMaterial=hairDepth(true)
@@ -248,16 +250,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // Over a fence the air is thrown into it from below, and after the landing it comes down in pieces.
   const apart=(touch>-.3?.95*Math.exp(-(((touch-.16)/.17)**2)):0)*(1-.8*still)*(1-.8*wet)
   const slow=(1-.75*still)*(1-.65*wet),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
+  // Water draws the hair of a hank together into one string that is pointed at its end. The strings hang closer to each other
+  // than dry hair does, with air between them.
+  const strings_=ease((wet-.15)/.6),narrow=1-.38*strings_
   whole.fill(0)
   strung.forEach(({one,two,f,out,hank,late},c)=>{
    const H=hanks[hank]
    for(let j=0;j<points;j++){
     const u=j/last,ago=Math.min(lates-1.001,late*slow*u/STEP),k=Math.floor(ago),g=ago-k,a=lines[k],b=lines[k+1],m=3*j,A=3*(points*one+j),B=3*(points*two+j),to=3*(points*c+j)
-    const w=out*wideAt[j]*(1+u*(apart*(.8+.6*Math.cos(H.beat*2))+.34*open*(1-wet))),n=1/members[hank].length
+    const w=(out+(.80-out)*strings_*(out>.1?1:0))*narrow*wideAt[j]*(1+u*(apart*(.8+.6*Math.cos(H.beat*2))+.34*open*(1-wet))),n=1/members[hank].length
     // Once in a stride, as the hair falls back, the hanks also swing apart, each at its own moment.
-    const by=out*away*u*u*Math.sin(phase-3.4*u+H.beat)
+    const by=out*away*u*u*Math.sin(phase-3.4*u+H.beat),gap=strings_*(.036*H.side*ease(u*1.7)+.007*Math.sin(5.5*u+3*H.beat)*u)
     for(let q=0;q<3;q++){
-     const mid=a[m+q]+(b[m+q]-a[m+q])*g,ring=a[A+q]+(b[A+q]-a[A+q])*g,next=a[B+q]+(b[B+q]-a[B+q])*g,v=mid+w*(ring+(next-ring)*f-mid)+(q===2?by*H.side:q?.4*by:0)
+     const mid=a[m+q]+(b[m+q]-a[m+q])*g,ring=a[A+q]+(b[A+q]-a[A+q])*g,next=a[B+q]+(b[B+q]-a[B+q])*g,v=mid+w*(ring+(next-ring)*f-mid)+(q===2?by*H.side+gap:q?.4*by:strings_*.030*Math.cos(2.1*H.beat+1)*ease(u*1.6))
      hung_[to+q]=v;whole[3*(points*hank+j)+q]+=n*v
     }
    }
@@ -266,7 +271,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   strung.forEach(({hank},c)=>{
    const line=stretch*c
    // Down there the wisps of a hank hold together.
-   for(let j=0;j<points;j++){const k=gather[j];for(let q=0;q<3;q++){const to=3*(points*c+j)+q;hung_[to]+=(whole[3*(points*hank+j)+q]-hung_[to])*k}}
+   for(let j=0;j<points;j++){const k=gather[j]+(.97*ease((j/(points-1)-.04)/.34)-gather[j])*strings_;for(let q=0;q<3;q++){const to=3*(points*c+j)+q;hung_[to]+=(whole[3*(points*hank+j)+q]-hung_[to])*k}}
    for(let m=0;m<3*from;m++)spun[line+m]=middle[m]
    curve(hung_,3*points*c,(j,x,y,z)=>{const w=ropedAt[j],m=3*j,to=line+m;spun[to]=middle[m]+w*(x-laid[m]);spun[to+1]=middle[m+1]+w*(y-laid[m+1]);spun[to+2]=middle[m+2]+w*(z-laid[m+2])})
   })
@@ -471,11 +476,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // Plain numbers from here on: this runs through every place of every lock in every picture.
   const {sqrt,max,min,tanh,exp}=Math,wind=.35+.65*drive,A=(p:number)=>Math.cos(p),B=(p:number)=>Math.sin(p)
   const c0=A(4.2*t),s0=B(4.2*t),c1=A(10*t),s1=B(10*t),c2=A(3.7*t),s2=B(3.7*t),c3=A(9*t),s3=B(9*t),c4=A(7.1*t),s4=B(7.1*t),c5=A(11.3*t),s5=B(11.3*t)
-  const open_=.62*(mood.open??0),gale=.30*drive*drive,fans=low?5.2:2.6,bursts=low?2.2:1.5,damp=.45*wet,held_=.50*mood.clamp,trails=strings?0:clip((k-.03)*2.4),step_=1.1/n,keeps=1-.9/n,air0=.25+.75*drive,air1=.4*drive,stirs=drive*(strings?.5:1)
+  const open_=.62*(mood.open??0),gale=.30*drive*drive,fans=low?5.2:2.6,bursts=low?2.2:1.5,soaked=ease((wet-.15)/.6),damp=.93*soaked,cling_=.74*wet,held_=.50*mood.clamp,trails=strings?0:clip((k-.03)*2.4),step_=1.1/n,keeps=1-.9/n,air0=.25+.75*drive,air1=.4*drive,stirs=drive*(strings?.5:1)
   const sx=back+DX,sy=rise+DY,[h0,h1]=hocks,h0x=h0.x,h0y=h0.y,h1x=h1.x,h1y=h1.y
   for(let j=0;j<=fine;j++){const a=frames[j],u=a.normal,b=a.binormal,m=9*j;cross_[m]=u.x;cross_[m+1]=u.y;cross_[m+2]=u.z;cross_[m+3]=b.x;cross_[m+4]=b.y;cross_[m+5]=b.z;cross_[m+6]=a.fan;cross_[m+7]=a.drift;cross_[m+8]=a.burst;guide[j].toArray(middle,3*j)}
   if(!strings)bundles.forEach(({line},b)=>line.forEach((p,j)=>p.toArray(spun,stretch*b+3*j)))
-  let v=0
+  let v=0;whole_=low||thin.value<=.98
   for(let i=0;i<count;i++){
    const {group,tuft,wave,clump,dist,lag}=locks[i],line=stretch*(strings?tuft:group),place=i*(n+1),K0=EACH*place
    const row=8*(n+1)*i,air_=.004*wind*Math.sin(1.7*t+clump),side_=.006*wind*Math.sin(1.3*t+2.1*clump),slap=strings?0:.55+Math.sin(wave*6.4)
@@ -484,7 +489,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    const mx=middle[g]+(middle[g+3]-middle[g])*a0-spun[l0]-(spun[l0+3]-spun[l0])*b0,my=middle[g+1]+(middle[g+4]-middle[g+1])*a0-spun[l0+1]-(spun[l0+4]-spun[l0+1])*b0,mz=middle[g+2]+(middle[g+5]-middle[g+2])*a0-spun[l0+2]-(spun[l0+5]-spun[l0+2])*b0
    for(let j=0;j<=n;j++){
     const K=K0+EACH*j,P=3*(place+j),index=spots[P],later=line+spots[P+1],m=spots[P+2]
-    const a=fixed[K],b=fixed[K+1],fall=fixed[K+2],open=fixed[K+3],sway=fixed[K+4],outer=fixed[K+5],r=fixed[K+9]
+    const a=fixed[K],b=fixed[K+1],fall=fixed[K+2]*(1-.86*soaked*fixed[K+12]),open=fixed[K+3],sway=fixed[K+4],outer=fixed[K+5],r=fixed[K+9]
     const ux=cross_[m],uy=cross_[m+1],uz=cross_[m+2],bx=cross_[m+3],by=cross_[m+4],bz=cross_[m+5],fan=cross_[m+6],burst=cross_[m+8]
     const at=line+index;let ax=spun[at]+(spun[at+3]-spun[at])*a,ay=spun[at+1]+(spun[at+4]-spun[at+1])*a,az=spun[at+2]+(spun[at+5]-spun[at+2])*a
     if(!strings){const f=lag*open,x=middle[index]+(middle[index+3]-middle[index])*a,y=middle[index+1]+(middle[index+4]-middle[index+1])*a,z=middle[index+2]+(middle[index+5]-middle[index+2])*a;ax=x+(ax-x)*f;ay=y+(ay-y)*f;az=z+(az-z)*f}
@@ -524,13 +529,15 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     const ex=ty*az-tz*ay,ey=tz*ax-tx*az,ez=tx*ay-ty*ax,nx=q*ux+w*bx+.55*ax,ny=q*uy+w*by+.55*ay,nz=q*uz+w*bz+.55*az
     if(curves){
      const at=row+4*j,to=at+4*(n+1),W=K+25
-     curves[at]=X;curves[at+1]=Y;curves[at+2]=Z;curves[at+3]=r
+     curves[at]=X;curves[at+1]=Y;curves[at+2]=Z;curves[at+3]=r*(1-.45*wet*fixed[K+3])
      one=1/(sqrt(nx*nx+ny*ny+nz*nz)||1);curves[to]=nx*one;curves[to+1]=ny*one;curves[to+2]=nz*one
      // What the air does to the strands that stand off, a wave that runs down the lock.
      curves[to+3]=air0*(fixed[W]*c4+fixed[W+1]*s4)+air1*(fixed[W+2]*c5+fixed[W+3]*s5)
     }
+    if(!whole_&&(j&1)&&j<n){v+=9;continue}
     for(let side=-1;side<2;side++,v+=3){
-     const out=side?-.13*r:.26*r,far=side*r,turn=.55*side,x=nx+turn*ex,y=ny+turn*ey,z=nz+turn*ez
+     if(!side&&!whole_)continue
+     const thick=r*(1-cling_*fixed[K+3]),out=side?-.13*thick:.26*thick,far=side*thick,turn=.55*side,x=nx+turn*ex,y=ny+turn*ey,z=nz+turn*ez
      one=1/(sqrt(x*x+y*y+z*z)||1);N_[v]=x*one;N_[v+1]=y*one;N_[v+2]=z*one;F_[v]=tx;F_[v+1]=ty;F_[v+2]=tz
      P_[v]=X+far*ex+out*ax;P_[v+1]=Y+far*ey+out*ay;P_[v+2]=Z+far*ez+out*az
     }

@@ -2,6 +2,8 @@ import {fieldLoad} from './field-load'
 import {currentRevision} from './sim'
 import {martingale} from './martingale'
 import {attention,pinna} from './attention'
+import {earsOf,lay,nodded,sleeved} from './horse/ears'
+import {living} from './horse/face-life'
 import {lookOf,type Look} from './wardrobe'
 import {carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {crest} from './hair'
@@ -117,8 +119,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const dress=mode===1,xc=mode===2
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
- root.add(tack)
- const ears=[new T.Euler(),new T.Euler()]
+ root.add(tack);if(bonnet){const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit)sleeved(knit)}
+ const ears=[new T.Euler(),new T.Euler()],shells=earsOf(horse.skeleton);shells.set([fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])],8)
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)
  const feet=[0,1,2,3].map(()=>group(root))
  // Nobody plaits for the cross-country. A hogged mane has nothing to plait.
@@ -489,11 +491,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   pelvis.dock.z-=aft.ribs-.017*bend
   pelvis.dock.add(V(-.917,1.506,0)).applyMatrix4(carried).sub(V(-.917,1.506,0))
   const focus=attention(mount,t,active,bend,bob,air?prepared:Math.min(s[36],prepared),arc,landing)
+  const nod_=nodded(neckM,headM)
+  living(film.live,t,way.seed??mount,{breath,speed,blown:film.sweat.z,chew:lipMotion,mood,air:k})
   for(let j=0;j<2;j++){
    const {pitch,outward,swivel}=pinna(focus,sx[j])
    // Pricked, or flat against the neck: what it feels comes before its habit.
-   const e=mood.ears[j],on=Math.max(0,e),flat=Math.max(0,-e),own=1-Math.abs(e)
-   ears[j].set((outward-.158*sx[j])*own-.05*flat*sx[j],(swivel+.12*sx[j])*own+sx[j]*(.02*on-.95*flat),(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.02*on+.78*flat)
+   const e=mood.ears[j],on=Math.max(0,e),own=1-Math.abs(e)
+   // The joint has the small turns of habit, and what he feels lays the shell back from there: horse/ears.ts.
+   ears[j].set((outward-.158*sx[j])*own-.07*on*sx[j],(swivel+.12*sx[j])*own+sx[j]*.02*on,(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.05*on)
+   lay(shells,j,e,nod_,mood.ears[1-j])
   }
   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k+mood.nostril*(.5+.3*breath)+.5*mood.puff,0,1.6)
   // The country is still ridden on version 21, so its horses get their shoulders as well.
@@ -610,7 +616,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   if(mood.twitch)for(const right of [false,true]){work[at('thigh',right)]=clip(work[at('thigh',right)]+.35*mood.twitch);work[at('loin',right)]=clip(work[at('loin',right)]+.2*mood.twitch);if(right)work[shakeAt('bellyUp')]+=.006*mood.twitch}
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing+lacks
-  setMane(t,speed,sway*(1+mood.mane),touch)
+  setMane(t,speed,sway*(1+mood.mane),touch,{steps,ground:active*stay,touch,flight:s[43],bounce:mood.mane})
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,touch,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
   neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
