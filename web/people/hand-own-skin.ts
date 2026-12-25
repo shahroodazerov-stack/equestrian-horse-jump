@@ -84,6 +84,8 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     blood-=.55*max(taut_,0.);
     // The palm is mottled by itself, the back of the hand needs its reds stronger to be seen in a barn.
     albedo_=tone_*exp(-1.3*brown_*min(brown,2.)-mix(1.55,.72,palm_)*blood_*blood);
+    // Nothing dark is laid down in a palm. It is paler and yellower than the back, and its lines are where the red is.
+    albedo_*=mix(vec3(1.),vec3(1.18,1.36,1.42)*(1.+.28*deep_),palm_*(1.-nail_));
     // A vein lies deep: red light comes back from above it, so it looks blue green and a little darker.
     albedo_*=mix(vec3(1.),vec3(.70,.90,.965),v_.b*(.60+.35*strain_)*(1.-.5*deep_));
     albedo_=mix(albedo_,tone_*vec3(.98,.98,1.04)*exp(-blood_*blood*.95-vec3(.34,.60,.86)*max(brown+.60,0.)),nail_*.95);

@@ -177,7 +177,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const c=set.camera,cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion),open=busy()||s.last==='treat',on=s.show>.01,carry=open?undefined:s.carry??s.last,has=!!s.carry&&s.show>.8,k_=1-ease(s.show)*(open?tells?.hand??1:1)
   // From below on the right, where the elbow is.
   const from=cam(.17*k_,-.50*k_,.13*k_)
-  arm.show(on);scoop.visible=on&&(carry==='oats'||carry==='balancer');full.visible=carry==='oats'&&has&&s.pour<.8;dose.visible=carry==='balancer'&&has&&s.pour<.8;lock.visible=carry==='hay'&&has&&s.pour<.55
+  arm.show(on);scoop.visible=on&&(carry==='oats'||carry==='balancer');full.visible=carry==='oats'&&has&&s.pour<.8;dose.visible=carry==='balancer'&&has&&s.pour<.8;lock.visible=carry==='hay'&&has&&s.pour<.5
   if(on){
    const m=open?palm.matrix:fist.matrix,at=q2.copy(open?P.at:hand).add(from)
    // The arm comes in from the right and the hand lies across the picture, so
@@ -197,13 +197,15 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
      const f=cam(-.80,0,-.62).setY(mix(-.18,.04,let_)).normalize(),up=V(0,1,0).addScaledVector(cam(.15,0,1),.42);up.addScaledVector(f,-up.dot(f)).normalize()
      basis.makeBasis(f,Z.crossVectors(up,f),up);m.copy(basis).setPosition(at)
     }
-    lock.position.copy(at).add(V(0,-.115-.35*ease(s.pour/.55),0)).addScaledVector(cam(-1,0,-.6),.055);lock.rotation.y=heading+.5
+    lock.position.copy(at).add(V(0,-.115-.19*ease(s.pour/.5),0)).addScaledVector(cam(-1,0,-.6),.055);lock.rotation.y=heading+.5
    }
    m.elements[15]=1
    // The same hand does three things: it lies open, it closes round the handle, it grips a flake of hay.
    const f=V().setFromMatrixColumn(m,0),y=V().setFromMatrixColumn(m,1),z=V().setFromMatrixColumn(m,2),scoops=carry==='oats'||carry==='balancer',let_=carry==='hay'?s.carry?max(ease(s.pour/.4),1-ease((s.show-.75)/.25)):1:0
    const p=(open?V(0,0,0):scoops?V(.007,-.015,-.027):V(-.035,0,-.006)).applyMatrix4(m)
-   arm.lay({at:p,to:f,out:open?y.negate():z,shoulder:shoulderAt(c,1,p),body:chestAt(c,1),shapes:open?{offer:1}:scoops?{wrap:{by:1,round:.0125}}:carry==='hay'?{wrap:{by:1-let_,round:.045},rest:let_}:{rest:1},press:open?.25*(tells?.press??0):scoops?.7:carry==='hay'?.6*(1-let_):0,seconds:s.time})
+   // The elbow goes out to the side and over the edge of the trough. Hanging down it went through the board,
+   // and the sleeve looked as if it had been cut in two.
+   arm.lay({at:p,to:f,out:open?y.negate():z,shoulder:shoulderAt(c,1,p),body:chestAt(c,1),...(open?{}:{pole:cam(.9,0,.1).setY(.30)}),shapes:open?{offer:1}:scoops?{wrap:{by:1,round:.0125}}:carry==='hay'?{wrap:{by:1-let_,round:.045},rest:let_}:{rest:1},press:open?.25*(tells?.press??0):scoops?.7:carry==='hay'?.6*(1-let_):0,seconds:s.time})
    if(open)offered(from)
   }
   // The trough.
