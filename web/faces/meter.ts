@@ -36,9 +36,11 @@ export function faceIn(world:T.Object3D,eye:T.PerspectiveCamera,out:Seen):Seen{
   // Nineteen centimetres from the hat to the chin. Nearer than a hand are only his own eyes.
   const tall=.19*eye.projectionMatrix.elements[5]/(2*away)
   if(away<.25||tall<.10||!shown(bone,world))continue
-  n.set(1,0,0).applyMatrix3(turn.setFromMatrix4(bone.matrixWorld)).normalize();const front=n.dot(lens.sub(p))/away;lens.setFromMatrixPosition(eye.matrixWorld)
+  n.set(1,0,0).applyMatrix3(turn.setFromMatrix4(bone.matrixWorld)).normalize();const front=n.dot(lens.sub(p))/away
+  // Seen from above, a peak hides the face. Then the light was read on the hat, and the whole picture turned white for it.
+  const above=n.set(0,1,0).applyMatrix3(turn).normalize().dot(lens)/away;lens.setFromMatrixPosition(eye.matrixWorld)
   p.project(eye);if(p.z>1)continue
-  const much=smooth(.10,.30,tall)*smooth(-.15,.25,front)*smooth(1.05,.75,Math.max(Math.abs(p.x),Math.abs(p.y)))
+  const much=smooth(.10,.30,tall)*smooth(-.15,.25,front)*smooth(.68,.42,above)*smooth(1.05,.75,Math.max(Math.abs(p.x),Math.abs(p.y)))
   if(much>out.much){out.much=much;best=head}
  }
  if(!best)return out
