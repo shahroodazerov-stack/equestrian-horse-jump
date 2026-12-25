@@ -188,6 +188,9 @@ static Gate gates[64],loadbuf[64];static int n;static over::Gate posts[64];stati
 // the full depth on the other. `spreads` is that depth. gates[i].depth is what he has to jump
 // where he comes to it.
 static float corners[64],spreads[64];
+// What he remembers of a fence like this one with this rider: -1 it went badly, 0 nothing, 1 it always went well.
+static float known[64];
+float dreads(int i){return min(1.f,1.5f*max(0.f,-known[i]));}
 static float downhill[64]; // from the fence to the landing
 struct Pool{int gate;float from,to;}; // water behind a fence in the country, metres after its front
 static Pool pools[2];
@@ -558,7 +561,7 @@ void tell();
 // How much a fence frightens him before anybody rides at it.
 float fright(int i){
  const Gate&g=gates[i];const bool splash=pools[0].gate==i||pools[1].gate==i;
- const float odd=.08f+.72f*sq(chance(i,2))+(wet(g)||splash?.34f:0)+(g.kind==Bank||g.kind==Edge?.12f:0)+.42f*ease(.3f,1.7f,fallAt[i])+(g.width<3.5f?.12f:0)+(i==1?.06f:0);
+ const float odd=.08f+.72f*sq(chance(i,2))+(wet(g)||splash?.34f:0)+(g.kind==Bank||g.kind==Edge?.12f:0)+.42f*ease(.3f,1.7f,fallAt[i])+(g.width<3.5f?.12f:0)+(i==1?.06f:0)+tune.knownFear*dreads(i);
  return clamp(odd*tune.look*(1.15f-.75f*w.t.courage-.35f*s.trust)-.12f);
 }
 struct Doubt{float sum;int cause;};
@@ -570,11 +573,14 @@ Doubt doubts(const Gate&g,float high,float off,float align){
  const float skinny=ease(4.2f,2.4f,g.width);
  const float part[]={tune.doubtHigh*ease(.86f,1.35f,high),tune.doubtSpot*ease(.55f,1.8f,fabsf(off)),
   tune.doubtLine*(ease(.96f,.62f,align)+(.6f+.5f*skinny+.4f*ease(2.4f,1.6f,g.width))*ease(g.width*.24f,g.width*.5f,beside)),
-  tune.doubtSlow*ease(4.7f,3.4f,s.speed),tune.doubtLook*s.lookHow,
+  tune.doubtSlow*ease(4.7f,3.4f,s.speed),tune.doubtLook*s.lookHow*(1+tune.knownDoubt*dreads(int(&g-gates))),
   tune.doubtFast*puzzle[&g-gates]*ease(6.9f,9.3f,s.speed)};
  static const int names[]={Height,Distance,Line,Slow,Sight,Fast};
+ // A fence that has always gone well with this rider is an old friend.
+ const float old=1-tune.knownLike*max(0.f,known[&g-gates]);
  float sum=0;int most=0;
  for(int k=0;k<6;k++){sum+=part[k];if(part[k]>part[most])most=k;}
+ sum*=old;
  if(!wet(g)&&g.kind!=Bank&&g.kind!=Edge)sum*=ease(.2f,.7f,g.h);
  return {sum,sum<.04f?0:names[most]==Sight&&s.trust<.4f?int(Trust):names[most]};
 }
@@ -1335,6 +1341,7 @@ ABI int sim_bed_room(){return going::room;}
 // For the test: surface, grip and depth at one place.
 ABI double* sim_going(double u,double v,double wet,double passes){static going::Feel f;f=going::at(u,v,wet,passes);return &f.surface;}
 ABI float* sim_corners(){return corners;}
+ABI float* sim_known(){return known;}
 ABI Rise* sim_rises(){return rises;}
 // The poles of the course, as web/physics/over.ts writes them: filled before the course is loaded.
 ABI over::Gate* sim_posts(){return posts;}
@@ -1369,7 +1376,7 @@ ABI int sim_load_course(int len,int version){
  for(int i=0;i<risen;i++){const Rise&q=rises[i];if(!std::isfinite(q.u+q.v+q.dx+q.dv+q.wide+q.high+q.flat)||!(q.face>=.1f)||!(q.back>=.5f)||q.flat<0||fabsf(q.high)>2.6f||fabsf(q.dx*q.dx+q.dv*q.dv-1)>.003f)return 0;}
  stood=settings[29];half=settings[30]?settings[30]:44;farRail=settings[31]?settings[31]:59;
  for(int i=0;i<stood;i++){Thing&o=things[i];if(!std::isfinite(o.u+o.v+o.r)||o.r<=0||o.r>8)return 0;o.met=0;}
- for(int i=0;i<len;i++)if(!(fabsf(corners[i])<=1))return 0;
+ for(int i=0;i<len;i++)if(!(fabsf(corners[i])<=1&&fabsf(known[i])<=1))return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];

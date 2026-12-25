@@ -163,6 +163,9 @@ X(doubtSlow,    .55f,  "",      "he stops sooner when he is slow") \
 X(doubtFast,    .75f,  "",      "a difficult fence in the country worries him more when he comes at a gallop") \
 X(doubtLook,    .65f,  "",      "what he looks at worries him more") \
 X(look,         1.25f,  "",      "horses look at more things") \
+X(knownFear,   3.00f,  "",      "he looks harder at a fence that went badly with him before") \
+X(knownDoubt,  1.30f,  "share", "what he looks at there worries him more as well") \
+X(knownLike,    .40f,  "share", "he doubts a fence less that has always gone well with him") \
 X(lookBack,     .14f,  "share", "he slows down more when he looks") \
 X(calmLeg,      .75f,  "1/s",   "the leg answers a look sooner") \
 X(shyOften,     .06f,  "share", "he jumps aside more often") \

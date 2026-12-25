@@ -1,5 +1,6 @@
 // Between the lens and the rider stands no trunk. He leaves the middle of the way out of the start box and round two
 // turns; web/nature/rooms.ts knows that line (`ridden`, `swung`), and here a scripted rider rides it.
+import {sampleGround} from '../../tools/riding/sample'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -23,7 +24,7 @@ for(const c of trails){
  const until=c.land==='blossom'?31600:c.land==='bluegrass'?30800:900
  const r=relief(c)!,homes=settle(new T.Group(),r,new T.Vector3(.5,.6,.5).normalize(),false),before=homes.keep.length;for(const o of [planOf(c.land),...alsoOf(c.land)])o?.claim?.(r,homes.keep,homes.trees,false)
  const g=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>k.field)],homes.keep,false),trees=[...woods(r,homes.keep,homes.trees,false),...g.plants].filter(o=>o.kind!=='scrub'&&o.h>4)
- const version=newest(c.mode),k=skills.prompted,run=new Run(await loadCore(version),c,0,packAssists(k.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),rider=new Rider(c,k,'1'),way=wayOf(r),line:[number,number][]=[]
+ const version=newest(c.mode),k=skills.prompted,run=new Run(await loadCore(version),c,0,packAssists(k.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:sampleGround(c)}),rider=new Rider(c,k,'1'),way=wayOf(r),line:[number,number][]=[]
  while(!run.finished&&run.s[0]<until){
   run.step(rider.ride(run.s));if(run.s[0]%12)continue
   const x=run.s[1],v=run.s[2];line.push([x,v]);way.follow(run.s);let j=line.length-1;while(j>0&&Math.hypot(line[j][0]-x,line[j][1]-v)<7.2)j--

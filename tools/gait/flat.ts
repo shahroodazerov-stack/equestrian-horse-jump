@@ -2,6 +2,7 @@
 // tight turn to the right, across and a change of lead, a tight turn to the left, on at a pace, back
 // to the trot, the walk and the halt. No fence. The helps ride it, so that the gaits can be asked for.
 //   npx tsx tools/shoot/clay.ts OUT.png canter follow '{"play":"/home/.../tools/gait/flat.ts","rider":"flat","list":1}'
+import {sampleGround} from '../riding/sample'
 import {readFileSync} from 'node:fs'
 import {packAssists,presets} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
@@ -28,7 +29,7 @@ export const slow=[{name:'halt',at:0,bend:0,ask:0},{name:'walk',at:.5,bend:0,ask
 const plans={parts,sharp,straight,slow}
 export function ridden({version=newest(0),horse=0,to=35,plan='parts'}:{version?:number,horse?:number,to?:number,plan?:keyof typeof plans}={}){
  const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),c=place(),help=packAssists(presets.guided,version)
- const r=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)}})
+ const r=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)},ground:sampleGround(c)})
  for(let i=0;i<120*to&&!r.finished;i++){
   const t=i/120,q=plans[plan].findLast(p=>p.at<=t)!,m=empty();m[0]=q.bend;m[5]=Math.abs(t-q.at)<.004?q.ask:0;m[6]=help;r.step(m)
  }
