@@ -31,6 +31,7 @@ import {cameraman,type Optics} from './view/cameras'
 import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
+import {meet} from './view/auto'
 import {loadModels} from './view/load'
 import {letGo,settled,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
@@ -38,7 +39,7 @@ import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement){
- const {r,gpu,software,backend}=await renderer(canvas)
+ const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
  picturesFor(r)
  const smooth=software
  // The camera that takes the picture. One is kept per quality tier.
