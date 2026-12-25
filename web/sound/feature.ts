@@ -2,6 +2,7 @@
 // where it is. Here the ear learns where to look for it.
 import type {Object3D} from 'three'
 import {app} from '../app/state'
+import {roomsOf} from '../nature/rooms'
 import type {Sight} from './sights'
 
 let land:Object3D|undefined,of:unknown
@@ -13,3 +14,4 @@ const find=()=>{
 }
 app.audio.sight=()=>find()?.moment
 app.audio.band=()=>{const l=find();return l?.band===l?.moment?undefined:l?.band}
+app.audio.places=c=>c.land?roomsOf(c):undefined

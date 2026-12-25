@@ -26,7 +26,8 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
  stake:number,      // how much this class means to those who came: a schooling round little, a Grand Prix all
  nerve:number,      // how much hangs on the next fence. It grows with every one that stays up
  claps:number,      // the share who clap because a pair comes in, or because prizes are given
- stands:number,rose:number,// the share who get up for that, and the seconds since the first did
+ stands:number,rose:number,// the share who get up for that, and the seconds since the winner has a name, below 0 before
+ lead:number,spread:number,// the first gets up so long before that, and so many seconds later the last is up
  beat:number,time:number,// how far they clap as one, and the claps since they began to
  ola:number,        // how often the wave has gone round the ring on the lap of honour, below 0 where there is none
  waves:Moment&{dx:number,dz:number},// on the lap of honour: where he rides, which way, and how long ago he waved to the stand
@@ -44,11 +45,14 @@ export type Told={events:readonly RideEvent[],version?:number,saluted?:boolean,a
 // in through the gate, or the prizes are given. `age` counts the seconds of it. `sees` is how
 // long ago he came into the light, 0 while he is still in the lane, and `named` how long ago one
 // has heard who it is, 0 if that is still to come. `bows` is how long he has stood before the jury. `lap` is how long the lap of honour goes on
-// already, `greeted` how long ago he waved to the stand on it, and `quiet` is the hymn: whoever
-// stands stays on their feet, and no hand moves.
-export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,bows?:number,quiet?:boolean,lap?:number,greeted?:number}
+// already, less than 0 while the names are called, `greeted` how long ago he waved to the stand on it, and
+// `quiet` is the hymn: whoever stands stays on their feet, and no hand moves. `wins` are the seconds
+// at which he begins to call the winner, and has said the name.
+export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,bows?:number,quiet?:boolean,lap?:number,greeted?:number,wins?:readonly [number,number]}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
+// Nobody gets up as one: it takes so many seconds at least until the last is on their feet.
+export const gather=2.2
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
 export const sitsUp=2.6,fallLasts=12
 // How strong each event is from 0 to 1. `value` means something else for each, and
@@ -75,7 +79,9 @@ export const stakeOf=(c:Course|undefined)=>!c?.circuit||c.home?.2:clip((placeOf(
 export const greets=3
 // The share who clap once he has saluted. The rest wait for the bell.
 const few=.22
-// The prizes: they are called out to people in their seats, get up for the salute, and clap
+// The prizes: the first names are called out to people in their seats. Who has won they know, they have seen
+// it, so they get up while it comes to that: a few at first, then more and more, and with the winner's
+// name all of them are on their feet. Where nobody calls a winner they get up for the salute. Then they clap
 // in time through the lap of honour. The music of it (web/music/times.json) says when.
 export const prizes={salute:8.4,lap:13,beat:1.7375/4}
 // The wave goes round in twelve seconds, and each of them is on their feet for about one. crowd.ts has the same.
@@ -104,7 +110,7 @@ export function feel(course:Course|undefined){
  }
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),stir:{...none(),hands:0},early:0,fall:none(),irons:0,air:-1,landed:-1,home:Infinity,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,ola:-1,waves:{...none(),dx:0,dz:0},sits:-1,sees:Infinity,share:.78,board:none()}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),stir:{...none(),hands:0},early:0,fall:none(),irons:0,air:-1,landed:-1,home:Infinity,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,lead:0,spread:gather,beat:0,time:0,ola:-1,waves:{...none(),dx:0,dz:0},sits:-1,sees:Infinity,share:.78,board:none()}
    if(!course||!(jumping||field))return m
    const scene=told.scene(s)
    if(scene&&jumping){
@@ -120,7 +126,9 @@ export function feel(course:Course|undefined){
      return m
     }
     const lap=scene.lap??t-prizes.lap
-    m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
+    const [calls,name]=scene.wins??[Infinity,prizes.salute+.3],from=min(name,max(.9,calls-6))
+    m.rose=t-name;m.lead=name-from;if(scene.wins)m.spread=max(gather,calls+1.5-from)
+    m.claps=scene.quiet?.001:.72+.24*ease((m.rose-.1)/2);m.stands=.46+.51*stake
     m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55
     // For the lap they sit down again, and get up where he comes past (hails in crowd-acting.ts). In Mexico
     // and Rio a wave goes round as well. Only in Aachen all stay on their feet, to say goodbye.

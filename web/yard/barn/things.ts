@@ -174,6 +174,8 @@ function oiled(m:T.MeshPhysicalMaterial){
    float a_=dot(reflectedLight.directSpecular,lum_)/.30,b_=dot(reflectedLight.indirectSpecular,lum_)/.075;
    reflectedLight.directSpecular*=mix(vec3(1.),own_,.55)*a_*a_/(1.+a_*a_)*.42/max(a_,.05);
    reflectedLight.indirectSpecular*=mix(vec3(1.),own_,.35)/(1.+b_);
+   // Oil makes leather deep. Beside a black horse the lens is open, and there it was as orange as a new football.
+   vec3 deep_=mix(vec3(1.),vec3(.88,1.,1.22),.8)*(.58+.10*smoothstep(.02,.20,dot(diffuseColor.rgb,lum_)));reflectedLight.directDiffuse*=deep_;reflectedLight.indirectDiffuse*=deep_;
   }
   vec3 totalDiffuse =`)}
  m.customProgramCacheKey=()=>key()+'-oiled';return m
@@ -233,6 +235,8 @@ export function indoors(root:T.Object3D,plane=doorway,beside=doorside){
    done.add(m);m.userData.indoors=true;const inner=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
    m.onBeforeCompile=(s,r)=>{
     inner(s,r);s.uniforms.indoors_=plane;s.uniforms.beside_=beside
+    // A copy that calls the stuff it was made from has it from there, and twice the same word is no shader at all.
+    if(s.vertexShader.includes('varying float inside_;'))return
     s.vertexShader='varying float inside_;uniform vec4 indoors_,beside_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec3 in_=(modelMatrix*vec4(transformed,1.)).xyz;inside_=min(dot(in_,indoors_.xyz)-indoors_.w,(2.35-abs(dot(in_,beside_.xyz)-beside_.w))*4.);')
     s.fragmentShader='varying float inside_;\n'+s.fragmentShader.replace('vec3 totalDiffuse =',`{float dim_=mix(1.,.085,smoothstep(-.05,1.25,inside_)),lamp_=mix(1.,.12,smoothstep(.35,1.8,inside_));reflectedLight.indirectDiffuse*=dim_;reflectedLight.indirectSpecular*=dim_*dim_;reflectedLight.directDiffuse*=lamp_;reflectedLight.directSpecular*=lamp_;}
      vec3 totalDiffuse =`)

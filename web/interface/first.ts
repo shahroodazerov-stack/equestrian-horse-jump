@@ -101,7 +101,7 @@ export function leaveFirst(){
 }
 // Her line while nobody has the reins yet.
 let told={text:'',until:0}
-export const beckon=()=>!first.waiting?'':ask==='take'?performance.now()-asked>600?tr`Loading`:'':performance.now()<told.until?told.text:tr`{up} Take up the reins.`
+export const beckon=()=>!first.waiting?'':ask==='take'?performance.now()-asked>600?tr`Loading`:'':performance.now()<told.until?told.text:tr`{up} Start riding.`
 const sizes=[1,1.15,1.35]
 const size=()=>sizes.reduce((a,b,i)=>Math.abs(b-app.cfg.text)<Math.abs(sizes[a]-app.cfg.text)?i:a,0)
 // Plain words here: nobody knows the names of the four sets yet.

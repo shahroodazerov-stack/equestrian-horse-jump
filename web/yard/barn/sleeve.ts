@@ -118,12 +118,17 @@ const plain=(cloth:Cloth):Laid=>{
 export type Sleeve=ReturnType<typeof sleeve>
 export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
  // Bare from the wrist to here, as a part of the forearm.
- const bare=bareOf[cloth],lower=bones.fore*(1-bare),bend=.040,thin=few?2:1,ring=net.ring/thin,cloths=net.rows/thin,hem=3,over=few?14:42,rows=hem+cloths+over,whole=lower+bones.upper
+ const bare=bareOf[cloth],lower=bones.fore*(1-bare),bend=.040,thin=few?2:1,ring=net.ring/thin,cloths=net.rows/thin,hem=3,over=few?26:96,rows=hem+cloths+over,whole=lower+bones.upper
  const n=(rows+1)*(ring+1),P3=new Float32Array(3*n),N3=new Float32Array(3*n),C4=new Float32Array(4*n),pos=new T.BufferAttribute(P3,3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(N3,3).setUsage(T.DynamicDrawUsage),col=new T.BufferAttribute(C4,4).setUsage(T.DynamicDrawUsage),uv=new Float32Array(2*n),idx:number[]=[],h_=new Float32Array(rows+1)
  let folds=laid[cloth],old:Laid|undefined
  // Which row of the net this row is. The hem is turned in before the first, the last goes on over the shoulder.
  // There the same folds and seams go on as in a mirror, so that no smooth end is ever seen.
- const of=(i:number)=>i<=hem+cloths?Math.max(0,i-hem)*thin:net.rows-Math.round((i-hem-cloths)*(few?5:2)),wear=(h:number,a:number)=>exp(-(((h-lower)/.05)**2))*exp(-((near(a,PI)/.9)**2))
+ // From the shoulder to your chest is a longer way than the net is, and one sees more of it than of the upper arm when
+ // the arm is stretched out. Drawn from a few rows it was a smooth tube with long stripes for stitches. So as much cloth
+ // lies there as anywhere, and it runs to and fro over the folds between elbow and shoulder. `turns` says which way.
+ const from=24,span=net.rows-from,beyond=(i:number)=>(i-hem-cloths)*(few?7:2)/span,turns=(i:number)=>Math.floor(beyond(i))%2?1:-1
+ const of=(i:number)=>{if(i<=hem+cloths)return Math.max(0,i-hem)*thin;const u=beyond(i),k=Math.floor(u);return Math.round(k%2?from+(u-k)*span:net.rows-(u-k)*span)}
+ const wear=(h:number,a:number)=>exp(-(((h-lower)/.05)**2))*exp(-((near(a,PI)/.9)**2))
  function rowsOf(f:Laid){old=f;for(let i=0;i<=rows;i++)h_[i]=i<hem?0:i<=hem+cloths?f.mean[of(i)]:whole+.36*(i-hem-cloths)/over}
  for(let i=0;i<=rows;i++)for(let j=0;j<=ring;j++){
   const k=i*(ring+1)+j,a=j/ring*2*PI;uv[2*k]=a/(2*PI)*(cloth==='wool'?52*.0060:.33);uv[2*k+1]=of(i)/net.rows*long[cloth];C4[4*k]=1
@@ -166,7 +171,7 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
     for(let j=0;j<=ring;j++){
      // The left sleeve is the right one in a mirror.
      const c=4*(s+(side>0?j*thin:net.ring*2-j*thin)%net.ring);let x=mix(A[c],Z[c],w),y=mix(A[c+1],Z[c+1],w),z=side*mix(A[c+2],Z[c+2],w)
-     if(i<hem){const q=lip[i];x+=q[0];const l=1+q[1]/Math.hypot(y,z);y*=l;z*=l}else if(fall<1)x*=-fall
+     if(i<hem){const q=lip[i];x+=q[0];const l=1+q[1]/Math.hypot(y,z);y*=l;z*=l}else if(fall<1){x*=turns(i)*fall;const wide=1.24-.24*fall*fall;y*=wide;z*=wide}
      if(hems>0&&least>0){const l=Math.hypot(y,z)+1e-6,k=1+hems*max(0,least+(i===0?-.004:0)-l)/l;y*=k;z*=k}
      // Whatever looks down hangs a little lower.
      const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
