@@ -94,6 +94,35 @@ def close(b, top):
     return edge, old
 
 
+def span(o, b):
+    """Worsted with canvas behind it hangs from the breast and spans over the hollow below it. The simulated cloth
+    lies in that hollow like a diving suit. Moves the front forward there and returns by how much, for every point."""
+    from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator, RegularGridInterpolator
+    from scipy.ndimage import gaussian_filter
+    r, p = b['r'], b['p']; at = (r[:, 0] > .02) & (np.abs(r[:, 2]) < .19) & (r[:, 1] > .0) & (r[:, 1] < .50)
+    ys, zs = np.arange(.06, .4401, .01), np.arange(-.16, .1601, .01); Y, Z = np.meshgrid(ys, zs, indexing='ij'); a = -o.F.fit['pitch']; ahead = np.array([np.cos(a), -np.sin(a), 0]); up = np.array([np.sin(a), np.cos(a), 0])
+    g = LinearNDInterpolator(r[at][:, 1:], p[at])(Y, Z); g = np.where(np.isnan(g), NearestNDInterpolator(r[at][:, 1:], p[at])(Y, Z), g); g = gaussian_filter(g, (1.3, 1.3, 0), mode='nearest'); D, H, W = g @ ahead, g @ up, g[..., 2]
+
+    def tight(x, d):
+        """The cord that is drawn over a profile."""
+        k = [0]
+        for i in range(1, len(x)):
+            while len(k) > 1 and (d[k[-1]] - d[k[-2]]) * (x[i] - x[k[-1]]) < (d[i] - d[k[-1]]) * (x[k[-1]] - x[k[-2]]):
+                k.pop()
+            k.append(i)
+        return np.interp(x, x[k], d[k]) - d
+    go = np.zeros_like(D); low = np.argmin(np.abs(ys - .10))
+    for j in range(len(zs)):                                # from the breast down to the narrowest place of the waist
+        go[low:, j] = .9 * tight(H[low:, j], D[low:, j])
+    mid = np.abs(zs) < .125
+    for i in range(low, len(ys)):                           # and from one side of the breast to the other
+        go[i, mid] += .7 * tight(W[i, mid], (D + go)[i, mid])
+    go = gaussian_filter(np.pad(go, 6), 1.1)[6:-6, 6:-6]; read = lambda G: RegularGridInterpolator((ys, zs), G, bounds_error=False, fill_value=0)(r[:, 1:])
+    m = np.clip((r[:, 0] - .02) / .05, 0, 1); m = m * m * (3 - 2 * m); by = read(go) * m
+    # Where it spans it has less of the creases that it had in the hollow.
+    flat = np.clip(by / .010, 0, 1) * .5; crease = np.where(by > 1e-5, p @ ahead - read(D), 0); b['p'] = p + ahead * (by - flat * np.clip(crease, -.012, .012))[:, None]; b['n'] = normals(b['p'], b['f']); print('the front spans by', (by.max() * 1000).round(1), 'mm'); return by
+
+
 def lapels(o, b, edge, top, wide):
     from scipy.interpolate import LinearNDInterpolator
     r, p, W = b['r'], b['p'], b['w']; R = r[edge]; cut = np.argmin(np.where(R[:, 0] < .03, 9, 0) + R[:, 1]); half = np.argmin(R[:, 0]); first, second = np.arange(0, half), np.arange(len(R) - 1, half, -1)
@@ -161,7 +190,7 @@ def lapels(o, b, edge, top, wide):
 
 def front(o):
     wool = o.parts['wool']; b = wool[0]; top = o.F.fit['front'][1]; before = Surface(b['p'], b['f'])
-    b['c'] = b['c'].copy(); edge, old = close(b, top); go = b['p'] - old
+    b['c'] = b['c'].copy(); edge, old = close(b, top); by = span(o, b); go = b['p'] - old
     # What is sewn on goes along with the cloth: buttons, flag, pockets.
     now = Surface(b['p'], b['f'])
     for q in o.parts['button']:                             # a button stays round
@@ -187,7 +216,7 @@ def front(o):
     r = b['r']; rim = edge[r[edge, 0] > .045]; d = cKDTree(r[rim]).query(r)[0]; t = np.clip(1.25 - d / .016, 0, 1) * np.clip((r[:, 1] - r[rim, 1].min() - .004) / .010, 0, 1); b['p'] = b['p'] - b['n'] * (.0034 * t * t * (3 - 2 * t))[:, None]; b['n'] = normals(b['p'], b['f'])
     b['c'][(d < .03) & (r[:, 0] > .03), 0] = .99
     # The slit was dark inside. Now that it is closed the front sees the sky like the cloth beside it.
-    was = b['c'][:, 2].copy(); o.crook = (); o.shade([b]); r = b['r']; m = np.clip((.10 - np.abs(r[:, 2])) / .03, 0, 1) * np.clip((r[:, 0] - .03) / .03, 0, 1) * np.clip((r[:, 1] - top + .20) / .03, 0, 1); b['c'][:, 2] = was + (b['c'][:, 2] - was) * m
+    was = b['c'][:, 2].copy(); o.crook = (); o.shade([b]); r = b['r']; m = np.clip((.10 - np.abs(r[:, 2])) / .03, 0, 1) * np.clip((r[:, 0] - .03) / .03, 0, 1) * np.clip((r[:, 1] - top + .20) / .03, 0, 1); m = np.maximum(m, np.clip(by / .006, 0, 1)); b['c'][:, 2] = was + (b['c'][:, 2] - was) * m
     return wool[n:]
 
 
@@ -197,6 +226,8 @@ def stand(o):
     from scipy.spatial import cKDTree
     # Under the buttoned coat the shirt lies deeper. When the rider folds it came out beside the top button.
     for q in o.parts['linen']:
+        if not q['r'].any():                                # the cuffs have no place in the pattern and stay as they are
+            continue
         t = np.clip((o.low + .026 - q['r'][:, 1]) / .016, 0, 1); q['p'] = q['p'] - q['n'] * (.0065 * t * t * (3 - 2 * t))[:, None]
     b = o.parts['wool'][0]; r, p, W = b['r'], b['p'], b['w']; cloth = Surface(p, b['f']); shirt, band = sorted(o.parts['linen'], key=lambda q: -len(q['p']))[:2]
     foot = np.array(o.F.fit['neck']); axis = unit(np.subtract(o.F.fit['skull'], foot)); K_ = 96
