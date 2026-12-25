@@ -21,11 +21,11 @@ const feel={
  bright:1.16,                 // the lens opened for the darker side of the barn
  arm:.86,wide:57,             // how far your eye is from him, in metres, and the lens that goes with it
  near:{eye:.66,fov:50,leg:.62}, // so near the eye comes to the hand that works
- brush:{dandy:.105,body:.112,hand:.05,pick:.02,clip:0} as Record<Tool,number>,
+ brush:{dandy:.128,body:.136,hand:.05,pick:.02,clip:0} as Record<Tool,number>,
  firm:{dandy:1,body:.72,hand:.12,pick:0,clip:0} as Record<Tool,number>,
  light:.42,                   // slower than this over a ticklish place is gentle, in metres a second
  itch:2.6,cool:4.5,stays:.7,   // seconds at the place it likes until the lip goes long, to forget it, and between two strokes
- bite:.014,                   // metres of stroke that take a fifth of the dust
+  bite:.0100,                  // metres of stroke that take a fifth of the dust
  clean:.20,                   // less dust than this is clean
  lift:1.1,pick:1.15           // seconds to lift a foot, metres of picking until it is clean
 }

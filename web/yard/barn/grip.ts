@@ -26,7 +26,7 @@ const soft=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 // How thick the leg is where the hand meets it. Above the knee it is too thick to
 // be held, and there the hand lies flat.
 export const roundLeg=(h:Hit|undefined,press:number)=>{if(!h||press<.02||h.region!=='legs'||h.rest.y>.62)return 0;const y=h.rest.y;return y<.12?.045:y<.24?.040:y<.46?.034:.050}
-const cheek=(h:Hit)=>h.rest.x<1.22&&h.rest.y>1.54&&h.rest.y<1.72
+const cheek=(h:Hit)=>h.rest.x<1.22&&h.rest.y>1.58&&h.rest.y<1.74
 export type Grip=ReturnType<typeof grip>
 export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false,cloth}:{few?:boolean,cloth?:Cloth}={}){
  const root=new T.Group(),right=arm(world,1,{few,cloth}),left=arm(world,-1,{few,cloth}),felt=l&&contact(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
@@ -93,7 +93,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     return h.at.distanceTo(go(near,-aside,-low,out))+.35*(1-faces)+1.2*Math.max(0,far-.52)+1.5*out_+(h.region==='face'?.05:0)
    }
    // The whole hand must find room there, not only the middle of the palm.
-   const holds=(h:Hit,wide=.062)=>[[.01,.112],[-wide,.075],[-wide,.02],[.045,.06]].every(([a,b])=>{const q=cast(go(h.at,a,b,o.to));return !!q&&q.region!=='poll'&&(q.region!=='face'||h.region==='face')&&Math.abs(o.to.subVectors(q.at,h.at).dot(h.normal))<.050&&q.normal.dot(h.normal)>.55})
+   const holds=(h:Hit,wide=.062)=>[[.01,.112],[-wide,.075],[-wide,.02],[.045,.06],...(h.region==='face'?[[.055,.105],[.080,.02],[.05,-.03],[-.03,.125]]:[])].every(([a,b])=>{const q=cast(go(h.at,a,b,o.to));return !!q&&q.region!=='poll'&&(q.region!=='face'||h.region==='face')&&Math.abs(o.to.subVectors(q.at,h.at).dot(h.normal))<.050&&q.normal.dot(h.normal)>.55})
    // Whoever bends down to a leg needs it for himself, on his own knee.
    if(e[9]>(o.on>.02?.56:.50))near=undefined
    // He breathes, leans and nods, and the hand goes with the hair it lies on.
