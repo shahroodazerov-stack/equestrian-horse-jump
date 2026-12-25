@@ -58,8 +58,9 @@ export function shoots(k:Kit,many:number,at:(i:number,q:(j:number)=>number)=>[P,
  }
 }
 const L_=L.shoot
-// Hedge with a gently uneven face. Every side is cut straight, no edge is sharp.
-export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:number,t:C,low:boolean,turn=0){
+// Hedge with a gently uneven face. Every side is cut straight, no edge is sharp. `bare` is the end that is kept shaved
+// (-1 or 1 along x), because a horse passes there: no shoot stands into a gate.
+export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:number,t:C,low:boolean,turn=0,bare=0){
  const from=k.p.length/3,e=low?.75:.36,cs=cos(turn),sn=sin(turn),nx=max(2,round(w/e)),ny=max(2,round(h/e)),nz=max(2,round(d/e))
  const p=(a:number,b:number,c:number):P=>{const r=.10,X=a*w/2,Y=b*h,Z=c*d/2,in_=1-r*(Math.max(0,abs(a)-.7)/.3)**2*(max(0,abs(c)-.7)/.3)**2*2.2-.10*(max(0,b-.86)/.14)**2*(max(abs(a),abs(c))>.8?1:0),k_=1+.05*(noise(X*2.1+x*3+7,Y*2.3+Z*1.7)-.5)/max(.3,min(w,d)/2);const u=X*in_*k_,v=Z*in_*(1+.09*(noise(X*1.9+3,Y*2.1+Z*3)-.5)/max(.4,d/2));return [x+u*cs+v*sn,y0+Y*(1+.018*(noise(X*1.7+x,Z*2)-.5)),z-u*sn+v*cs]}
  const side=(n:number,m:number,f:(a:number,b:number)=>P,flip:boolean,shade=1)=>{for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=[f(i/n,j/m),f((i+1)/n,j/m),f((i+1)/n,(j+1)/m),f(i/n,(j+1)/m)];k.face(...(flip?[q[1],q[0],q[3],q[2]]:q) as [P,P,P,P],L.hedge,t,shade*(.70+.36*(j+1)/m))}}
@@ -68,7 +69,7 @@ export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:numb
  if(low||k.far)return
  // Three in five along the upper edges, the rest over the faces.
  const rim=round((w+d)*34),wide=round((w+d)*h*13),out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
- shoots(k,rim+wide,(i,q)=>{const long_=q(0)*(w+d)<w,s=q(1)<.5?-1:1,u=2*q(2)-1,edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
+ shoots(k,rim+wide,(i,q)=>{const long_=q(0)*(w+d)<w,s=!long_&&bare?-bare:q(1)<.5?-1:1,u=(2*q(2)-1)*(bare?.84:1),edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
   if(flat)return long_?out(u,1,s*(.55+.4*q(5)),[0,1,0]):out(s*(.55+.4*q(5)),1,u,[0,1,0])
   return long_?out(u,b,s,[0,up*.7,s*.8]):out(s,b,u,[s*.8,up*.7,0])},t,x*3+z*7+w)
 }
@@ -457,7 +458,7 @@ export const yewArch=(t:C=[.034,.066,.018],side:C=beech):Wing=>s=>{
   const from=k.p.length/3,n=n_(s,26,14),a=3.05,b=2.85,y0=3.0,D=.95,m=n_(s,4,2),w0=1.75,q=(i:number,o:number,z:number):P=>{const u=i/n*PI,c=-cos(u),d=sin(u),r=1+.018*(noise(i*1.3+o*3,z*2.1+4)-.5)*4,e=o?1:0,R=[a+e*w0,b+e*(w0*1.02)];return [c*R[0]*(o?1+.045*d*d:1)*r,y0+d*R[1]*r,z*D*(1+.06*(noise(i*.9,o*5+7)-.5))]}
   const quad=(A:P,B:P,c:P,d:P,v:number)=>k.face(A,B,c,d,L.hedge,t,v)
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const mix=(p:P,r:P,u:number):P=>[p[0]+(r[0]-p[0])*u,p[1]+(r[1]-p[1])*u,p[2]+(r[2]-p[2])*u],f=(ii:number,u:number,z:number)=>mix(q(ii,0,z),q(ii,1,z),u);const u0=j/m,u1=(j+1)/m;quad(f(i,u0,1),f(i,u1,1),f(i+1,u1,1),f(i+1,u0,1),.86+.2*u0);quad(f(i+1,u0,-1),f(i+1,u1,-1),f(i,u1,-1),f(i,u0,-1),.86+.2*u0);const z0=-1+2*j/m,z1=-1+2*(j+1)/m;quad(q(i,1,z0),q(i+1,1,z0),q(i+1,1,z1),q(i,1,z1),1.12);quad(q(i,0,z1),q(i+1,0,z1),q(i+1,0,z0),q(i,0,z0),.55)}
-  soft(k,from,.4);for(const e of [-1,1]){hedge(k,e*(a+w0/2),-.4,0,w0+.02,y0+.5,2*D,t,s.low);hedge(k,e*(a+w0/2+.05),-.4,0,w0+.5,.95,2*D+.5,box_,s.low)}
+  soft(k,from,.4);for(const e of [-1,1]){hedge(k,e*(a+w0/2),-.4,0,w0+.02,y0+.5,2*D,t,s.low,0,-e);hedge(k,e*(a+w0/2+.05),-.4,0,w0+.5,.95,2*D+.5,box_,s.low,0,-e)}
   const y=y0+b+w0*1.02;for(const e of [-1,0,1]){const x=e*2.55,h=y-.10-.86*abs(e)*1.0;round_(k,x,h+.42-.10*abs(e),0,.62-.12*abs(e),.60-.12*abs(e),.62-.12*abs(e),L.hedge,t,n_(s,16,10),n_(s,11,7))}
   turned(k,0,0,[[.16,y+.86],[.30,y+.96],[.14,y+1.10],[.10,y+1.30]],10,L.plain,[.56,.40,.11]);round_(k,0,y+1.52,0,.26,.26,.26,L.plain,[.56,.40,.11],14,9)
  })

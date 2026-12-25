@@ -108,9 +108,9 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
   if(palms>.655)return deal(q(),['palm3',.62,14],['palm3',.18,8.5],['banana0',.08,5],['giant4',.12,9])
   // Three trees that one knows from afar: the embauba with its silver hands wherever light fell in, the quaresmeira in
   // purple at the edge, and here and there an ipe that has dropped its leaves and stands in gold.
-  if(d<20)return deal(q(),['giant4',.28,10.5],['giant4!',.10,9],['giant3',.20,23],['palm3',.15,12.5],['treefern0',.10,4.6],['banana1',.05,5.4],['giant5',.05,12],['giant6',.05,7.6],['giant2',.02,31]);
+  if(d<20)return deal(q(),['giant4',.28,10.5],['giant4!',.09,9],['giant3',.235,23],['palm3',.15,12.5],['treefern0',.10,4.6],['banana1',.05,5.4],['giant5',.05,12],['giant6',.05,7.6],['giant2',.04,31]);
   if(d>42&&noise(x*.045+71,v*.045+2)>.76)return ['bamboo0',10]
-  if(noise(x*.034+88,v*.034+19)*.8+noise(x*.13,v*.13+9)*.2>.66)return deal(q(),['giant5',.62,14.5],['giant5',.20,10],['giant4!',.18,11])
+  if(noise(x*.034+88,v*.034+19)*.8+noise(x*.13,v*.13+9)*.2>.66)return deal(q(),['giant5',.50,14.5],['giant5',.16,10],['giant4!',.16,11],['giant3',.18,24])
   // Behind the front row the trees of the shade close the view with a dark wall.
   if(edge<.40)return deal(q(),['giant4',.33,12],['giant4!',.15,10],['giant3',.28,22],['palm3',.13,13],['giant6',.05,8.6],['giant7',.025,15],['giant2',.035,31])
   return old>.56?deal(q(),['giant2',.28,33],['giant3',.24,25],['giant4',.40,13.5],['giant4!',.07,12],['giant7',.01,17]):deal(q(),['giant4',.38,13.5],['giant4!',.13,12],['giant3',.26,25],['giant3!',.10,22],['palm3',.09,14],['giant7',.02,16.5],['giant6',.02,10])
