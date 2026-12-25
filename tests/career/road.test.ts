@@ -9,6 +9,7 @@ import {desk,join} from '../../web/career/desk'
 import {propose} from '../../web/career/plan'
 import {road} from '../../web/career/road'
 import {placed} from '../../web/career/prospect'
+import {ahead as onBoard} from '../../web/yard/board'
 import {daysAtHome} from '../../web/career/home/days'
 import {calendar,places,showOf} from '../../content/season-plan'
 
@@ -62,4 +63,21 @@ console.log(`${rounds} rounds to five licences, and every door opened when it wa
 {
  const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:9},60000,[],{}),y=c.state!;y.licence=3;y.week=12;for(let i=0;i<9;i++)y.p.push((K.now(c)-3)*10000+400)
  for(let i=0;i<6;i++){const was=JSON.stringify(y),on=structuredClone(c);K.endWeek(on);const said=K.rankOf(on);ok.equal(JSON.stringify(y),was);K.endWeek(c);ok.equal(K.rankOf(c),said)}
+}
+// The board in the stable has the ride of the week on its day, under the name it has on the
+// page of the week, and a week without one has none.
+{
+ let had=0,without=0
+ for(let seed=1;seed<=4;seed++){
+  const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed},60000,[],{}),m=blank();join(c,m);const y=c.state!,d=desk(c,m);y.memory=m
+  for(let i=0;i<9;i++){
+   const p=y.plan=propose(c,m),h=y.horses[0];h.fresh=100;delete h.hurt
+   const due=(d.weeks(p,false)?.list??[]).filter(e=>e.week===y.week&&e.k!=='show'),own=daysAtHome(c,h),board=onBoard(c,h).days
+   ok.deepEqual(own.map(q=>q.day),due.map(e=>(e.day+6)%7));for(const q of own){whole(q.name);ok.equal(board[q.day].own,q.name)}
+   ok.equal(board.filter(q=>q.own).length,own.length);if(own.length)had++;else without++
+   const next=p.stops.find(q=>q.week===y.week);if(next&&!d.arrive(next.show,[h.id]).why)while(y.visit!.next<classes(K.visiting(c)!).length)K.skip(c)
+   d.endWeek()
+  }
+ }
+ ok.ok(had>3&&without>3,`${had} weeks with a ride, ${without} without`)
 }

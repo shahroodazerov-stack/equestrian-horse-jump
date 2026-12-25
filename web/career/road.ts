@@ -17,7 +17,7 @@ export type Way={k:'licence'|'invited'|'rank'|'horse'|'open',show:Show
  // The name of the arena and when, how far it is, and by which rule, in one sentence each.
  to:string,far:string,how:string}
 // Arenas that somebody has heard of who has never been to a show.
-export const famous=new Set(['aachen','paris','rome','versailles','newyork','hickstead','dublin','calgary','london','geneva','monaco','stockholm','rotterdam','athens','doha'])
+export const famous=new Set(['aachen','paris','rome','versailles','newyork','hickstead','dublin','calgary','london','geneva','monaco','stockholm','rotterdam','athens'])
 const ordinary=(s:Show)=>!s.legs.some(l=>l.endsWith('Final')||l==='championship'||l==='ride'||l==='combined'),plain=(s:Show)=>famous.has(s.place)&&ordinary(s)
 const nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 // Good rounds until a horse is ready for this height. Nothing if it never will be this year.

@@ -169,9 +169,11 @@ export function careerPages(h:Host){
  // The name of a horse, as large as its longest word allows. It breaks at a word.
  const large=(name:string)=>{const words=name.split(' '),rows=words.reduce<string[]>((all,w)=>{const last=all.at(-1);if(last!==undefined&&(last+' '+w).length<=Math.max(7,...words.map(q=>q.length)))all[all.length-1]=last+' '+w;else all.push(w);return all},[]);return `<h2 class="big" style="--len:${Math.max(6,...rows.map(q=>q.length))};--rows:${rows.length}">${rows.join('<br>')}</h2>`}
  const builds=[tr`even stride`,tr`long stride`,tr`short stride`]
+ // A stride like any other is nothing that somebody has to read on the first page of all.
+ const strideWord=(look:number)=>look%3?', '+builds[look%3]:''
  // What it does best, and what it does worst.
  function nature(r:ReturnType<typeof horseOf>):Num[]{
-  const by=[...horseKeys].sort((a,b)=>r[b]-r[a]),one=(k:typeof by[number],more=''):Num=>[ratingName[k][tongue()],r[k]+more];return [one(by[0]),one(by[1]),one(by.at(-1)!,`<small>${tr`weakest`}</small>`)]
+  const by=[...horseKeys].sort((a,b)=>r[b]-r[a]),one=(k:typeof by[number]):Num=>[ratingName[k][tongue()],String(r[k])];return [one(by[0]),one(by.at(-1)!)]
  }
  // The horse of a new career as it will be, before there is a career.
  const newcomer=()=>K.newHorse(1,draft.look,1,{name:draft.horse,sex:Math.floor(dice(draft.seed,'sex')()*2),age:8,grade:120,scope:150})
@@ -183,10 +185,10 @@ export function careerPages(h:Host){
    sheet({kind:'atdoor form',picture:'',door:doorOf(q),title:tr`Names and nation`,purse:earned?[[tr`Account`,money(earned+K.start)]]:[],back:tr`Back`,
     body:`<div class="naming"><label><span>${tr`Horse`}</span><input id="horsename" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.horse}"></label><label><span>${tr`Rider`}</span><input id="ridername" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.name}"></label></div>
     <div class="lands" role="group" aria-label="${tr`Nation`}">${Object.keys(nations).map(t=>`<button data-act="c-nation${t}" aria-pressed="${t===draft.team}" aria-label="${say(nations[t].country)}">${fl(t)}<small>${t}</small></button>`).join('')}</div>${dial(draft.level??50)}`,actions:go_})
-  }else sheet({kind:'atdoor founding',picture:'',door:doorOf(q),title:tr`New career`,purse:[],back:wayBack(),hint:tr`Choose`,
-   body:`<div>${large(q.name)}<p class="at">${tr`${q.age} years, ${say(K.sexes[q.sex])}, ${builds[draft.look%3]}`}</p>${numbers([[tr`Ready for`,m(q.grade)],...nature(horseOf(K.recordFor({seed:draft.seed,week:opening,books:[]} as unknown as K.State,q)))])}
+  }else sheet({kind:'atdoor founding',picture:'',door:doorOf(q),title:tr`Career`,purse:[],back:wayBack(),hint:tr`Choose`,
+   body:`<div>${large(q.name)}<p class="at">${tr`${q.age} years, ${say(K.sexes[q.sex])}`+strideWord(draft.look)}</p>${numbers([[tr`Jumps`,m(q.grade)],...nature(horseOf(K.recordFor({seed:draft.seed,week:opening,books:[]} as unknown as K.State,q)))])}
    <div class="picks">${pick('look',tr`Horse`,mounts.map((_,i)=>['c-look'+i,h.coat(i)]),draft.look)}${pick('rider',tr`Rider`,pairs.map((p,i)=>['c-rider'+i,i===draft.rider?person(draft.team,draft.name):person(p.team,p.name)]),draft.rider)}</div></div>`,
-   actions:go_+btn('c-more',tr`Names and nation`)})
+   actions:go_+btn('c-more',tr`Name, nation`)})
   knock(q,draft.seed)
  }
  const typed=(id:string,was:string)=>{const v=(document.getElementById(id) as HTMLInputElement|null)?.value;return v===undefined?was:v.replace(/[<>&"\0]/g,'').replace(/\s+/g,' ').trim().slice(0,26)||was}
@@ -354,12 +356,12 @@ export function careerPages(h:Host){
    if(d){const r=d.rows.find(q=>!q.id)?.r.at(-1);return numbers([[tr`Place`,d.place?tr`${ordinal(d.place)} of ${d.rows.length}`:tr`Out`],r&&!r[2]?[tr`Faults and time`,`${r[0]} / ${h.time(r[1])}`]:undefined,d.prize?[tr`Prize money`,money(d.prize)]:undefined])}
    const now_=i===v!.next,facts=numbers([firstOf(k),lastNum(s,k)??toBeat(v!.line.riders),now_&&horse&&able.length<2?freshNums([horse.id]):undefined])
    if(no)return facts+line_(no+'.')
-   if(!now_)return facts+line_(knows(k)?'':say(how[k.kind]))
+   if(!now_)return facts+line_(rode(k.kind)?'':say(how[k.kind]))
    // What is asked for in the warm-up stands here once somebody means to go.
    if(ring&&warm)return wants(ring)
    const after=v!.next?W.learned(c)?.say:undefined
-   if(!knows(k))ruled=k.kind
-   return facts+(line_(done?tr`Warmed up. ${done.n} of ${done.of} goals.`:'')||(knows(k)?'':line_(say(how[k.kind])))||quip(voice,70)||line_(after&&after.length<=90?after:'')||brings(prospect(c,s,k,horse)))
+   if(!rode(k.kind))ruled=k.kind
+   return facts+(line_(done?tr`Warmed up. ${done.n} of ${done.of} goals.`:'')||(rode(k.kind)?'':line_(say(how[k.kind])))||quip(voice,70)||line_(after&&after.length<=90?after:'')||brings(prospect(c,s,k,horse)))
   }
   const fee=K.feeOf(c,s,k),other=able[(able.findIndex(q=>q.id===mount)+1)%Math.max(1,able.length)]
   sheet({kind:'classlist',picture:photo(s.place),title:at.city,tab:0,purse:[],reach:.74,back:wayBack(),under:placeLine(s),
@@ -481,9 +483,7 @@ export function careerPages(h:Host){
  // How a class is won, before the first one of its kind, unless the page of the show has just
  // said it. Before the very first round it is the one rule that decides them all.
  let ruled=''
- // One round and the clock is one rule, whatever the class is called.
- const once_=(['speed','clock','derby'] as Class['kind'][]),knows=(k:Class)=>rode(k.kind)||once_.includes(k.kind)&&once_.some(rode)
- const ruleOf=(k:Class)=>knows(k)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Every rail knocked down is 4 faults. The fewest faults win, and the clock splits a tie.`
+ const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`A rail down is 4 faults, fewest win, then time.`
  // Said on the way into the first class over 1.30 m, and never again once it was ridden. The
  // mark has the name of a person, because those are the ones that `heard` never drops.
  const legs=(c:Course)=>high(c)&&!h.help()&&!state().heard?.includes('met.leg')?`<p class="says">${(h.keyed??String)(tr`From 1.35 m on a horse jumps better from your own leg than from the leg help. {jump}, once a stride, with Leg off under Assists.`)}</p>`:''
