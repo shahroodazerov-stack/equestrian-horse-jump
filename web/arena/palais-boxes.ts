@@ -2,6 +2,7 @@
 // those who paid most, a cabin for the jury, cameras under their covers, the
 // photographers' deck, the riders' own steps beside the way in, and what is
 // under the arms of the great stair. No two of them were set up by one hand.
+import {groundFloor} from './palais-floor'
 import * as T from 'three'
 import {attend,cast} from '../crowd'
 import {pane} from '../glazing'
@@ -19,17 +20,17 @@ const linen=()=>paint('canvas',0xf0ece1),chair=()=>paint('timber',0x9a7a45),chro
 // ---------------------------------------------------------------- light of their own
 type Glow={p:number[],c:number[],n?:number[]}
 const lights:Glow={p:[],c:[],n:[]}
-const shine=(s:Side,q:P3[],rgb:P3)=>{const {a,d}=s,w=(p:P3)=>[p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)];for(let i=2;i<q.length;i++)for(const j of [0,i-1,i]){lights.p.push(...w(q[j]));lights.c.push(...rgb);lights.n!.push(0,0,0)}}
+export const shine=(s:Side,q:P3[],rgb:P3)=>{const {a,d}=s,w=(p:P3)=>[p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)];for(let i=2;i<q.length;i++)for(const j of [0,i-1,i]){lights.p.push(...w(q[j]));lights.c.push(...rgb);lights.n!.push(0,0,0)}}
 // A globe of opal glass with a lamp in it, in metres of the arena. A little brighter below, where the glass is thinner.
 export function opal(x:number,y:number,z:number,r:number,low:boolean){
- const n=low?4:8,m=low?7:12,t=.88+.24*lot([x,y,z]),at=(i:number,j:number):P3=>{const a=-PI/2+PI*i/n,b=2*PI*j/m;return [cos(a)*sin(b),sin(a),cos(a)*cos(b)]}
+ const n=low?4:6,m=low?7:10,t=.88+.24*lot([x,y,z]),at=(i:number,j:number):P3=>{const a=-PI/2+PI*i/n,b=2*PI*j/m;return [cos(a)*sin(b),sin(a),cos(a)*cos(b)]}
  for(let i=0;i<n;i++)for(let j=0;j<m;j++)for(const [a,b] of [[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]]){const q=at(a,b),k=t*(1.02-.16*q[1]);lights.p.push(x+r*q[0],y+r*q[1],z+r*q[2]);lights.n!.push(...q);lights.c.push(1.42*k,1.22*k,.88*k)}
 }
 const face=(x:number,y:number,z:number,w:number,h:number):P3[]=>[[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]]
 const under=(x:number,y:number,z:number,w:number,d:number):P3[]=>[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2]]
 // The pool of light round a lamp, on the cloth or the wood behind it: adds, and fades to nothing.
 const pools:Glow={p:[],c:[]}
-const pool=(s:Side,o:P3,e:P3,f:P3,rgb:P3)=>{const {a,d}=s,n=14,at=(r:number,j:number)=>{const x=r*cos(2*PI*j/n),y=r*sin(2*PI*j/n),p=[0,1,2].map(i=>o[i]+e[i]*x+f[i]*y);return [p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)]},R=[0,.3,.62,1],L=[1,.52,.15,0],put=(i:number,j:number)=>{pools.p.push(...at(R[i],j));pools.c.push(...rgb.map(v=>v*L[i]))};for(let i=0;i<3;i++)for(let j=0;j<n;j++){put(i,j);put(i+1,j);put(i+1,j+1);if(i){put(i,j);put(i+1,j+1);put(i,j+1)}}}
+export const pool=(s:Side,o:P3,e:P3,f:P3,rgb:P3)=>{const {a,d}=s,n=14,at=(r:number,j:number)=>{const x=r*cos(2*PI*j/n),y=r*sin(2*PI*j/n),p=[0,1,2].map(i=>o[i]+e[i]*x+f[i]*y);return [p[0]*cos(a)+(p[2]-d)*sin(a),p[1],-p[0]*sin(a)+(p[2]-d)*cos(a)]},R=[0,.3,.62,1],L=[1,.52,.15,0],put=(i:number,j:number)=>{pools.p.push(...at(R[i],j));pools.c.push(...rgb.map(v=>v*L[i]))};for(let i=0;i<3;i++)for(let j=0;j<n;j++){put(i,j);put(i+1,j);put(i+1,j+1);if(i){put(i,j);put(i+1,j+1);put(i,j+1)}}}
 const warm:P3=[1.9,1.42,.78],cool:P3=[1.5,1.6,1.62]
 export function lamps():T.Object3D|undefined{
  if(!lights.p.length)return
@@ -262,7 +263,7 @@ function planks(s:Side){
   b.slab(paint('fibre',0xc9a52f),(o.u0+o.u1)/2,o.y+.002,-1.50,o.u1-o.u0-.1,.004,.045,'b');if(!low)b.turn(paint('render',0xe9e3d2),o.u0+1.7,-1.32,[[.028,o.y],[.038,o.y+.09],[.034,o.y+.09],[.026,o.y+.01]],8)}
 }
 export function dressing(s:Side){
- const {k,side}=s,{b,low}=k;planks(s)
+ const {k,side}=s,{b,low}=k;planks(s);groundFloor(s)
  if(side===0){bar(s);coats(s);pit(s)
   // In the corner stand things that had to go somewhere.
   flight(b,36.1,0,-4.35,1.3,1.1,.7,.12);flight(b,36.2,1.11,-4.4,1.2,.75,.66,-.08,0x33424a);flight(b,38.0,0,-4.5,.9,1.35,.7,-.2,0x1f2426);b.slab(ply(),39.9,.95,-4.95,1.6,1.9,.08,'b');for(let i=0;i<(low?2:6);i++)b.pipe(old(),[[34.8,.10+.055*(i%3),-4.4-.06*i],[37.9,.12+.05*(i%2),-4.75-.06*i]],.0242,4)

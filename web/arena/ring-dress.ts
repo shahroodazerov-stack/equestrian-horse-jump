@@ -14,7 +14,7 @@ import {Leaves} from './planters-leaves'
 import {openAt} from './rail-table'
 import {ringLot} from './planters-lot'
 import {beside,room,settle,turned,type Disc} from './ring-plan'
-import {spare,type Prop} from './ring-props'
+import {others,spare,type Prop} from './ring-props'
 import {ringSets,type Item} from './ring-sets'
 // What the filling may cost, in triangles.
 export const share={high:172000,low:42000}
@@ -36,11 +36,11 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  const lot=ringLot(sc);if(!lot||c.mode!==0&&c.mode!==3)return
  const floor=floorOf(c),part=partOf(floor),site=c.circuit?.site??0,sets=ringSets(site),at=room(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],id=identity(site)
  if(kept.site!==site||kept.low!==low)kept={site,low,made:new Map()}
- const {made}=kept,jumps=c.g.filter(g=>g.k)
+ let turns=0;const {made}=kept,jumps=c.g.filter(g=>g.k)
  const start=lot.craft.tris+lot.leaves.tris,limit=low?share.low:share.high*(sets.part??1),used=()=>lot.craft.tris+lot.leaves.tris-start
  // Each piece is built once and set down as often as the ring asks for it.
  const piece=(p:Prop)=>{let m=made.get(p);if(!m){const n=made.size*7+site,fine=low?.4:.5,k=new Craft(low,n,fine),l=new Leaves(low,n,fine);p({k,l,size:'corner',site,paint:id.paint,d:id.dyes.map(d=>[...dyes(d)]),r:l.r});m=measure(k,l,p);made.set(p,m)}return m}
- const set=(p:Prop,x:number,z:number,ry:number,s=1)=>{const {k,l}=piece(p),m=new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,0,z);lot.craft.take(k,m);lot.leaves.take(l,m,shade.setRGB(.90+.24*lot.leaves.r(),.91+.18*lot.leaves.r(),.88+.20*lot.leaves.r()));call(sc,p,x,z,ry,s);out.push(...feet(p,x,z,ry,s))}
+ const set=(p:Prop,x:number,z:number,ry:number,s=1)=>{const all=low?undefined:others.get(p),{k,l}=piece(all?all[turns++%all.length]:p),m=new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,0,z);lot.craft.take(k,m);lot.leaves.take(l,m,shade.setRGB(.90+.24*lot.leaves.r(),.91+.18*lot.leaves.r(),.88+.20*lot.leaves.r()));call(sc,p,x,z,ry,s);out.push(...feet(p,x,z,ry,s))}
  const feet=(p:Prop,x:number,z:number,ry:number,s=1)=>turned(piece(p).feet.map(d=>({x:d.x*s,z:d.z*s,r:d.r*s,h:d.h*s})),x,z,ry),cost=(p:Prop)=>piece(p).tris
  const clear=(p:Prop,x:number,z:number,ry:number)=>feet(p,x,z,ry).every(d=>at.free(d)>=0&&!stood.some(o=>hypot(o.x-d.x,o.z-d.z)<o.R+d.r+.4))
  const price=(g:readonly Item[])=>g.reduce((a,[p])=>a+cost(p),0)

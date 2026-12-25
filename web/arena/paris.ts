@@ -9,6 +9,7 @@ import {dice} from './masonry'
 import {begin,type Work} from './parts'
 import type {Setting} from './places'
 import {aired} from './sward'
+import {coarse,strips} from './glance'
 import {cross,gallery as walk,nave,onSide,ring} from './palais-form'
 import {hang,Iron,roofIron} from './palais-iron'
 import {grandStair} from './palais-stair'
@@ -96,12 +97,12 @@ function tower(root:T.Group,low:boolean){
  b.turn(M,X,Z,[[4.2*S,(H-22)*S],[4.2*S,(H-12)*S],[2.6*S,(H-8)*S],[1.4*S,H*S],[.9*S,(H+22)*S],[.1*S,(H+30)*S]],8);b.into(g);settle(g,{cast:false});aired(g,1.3,1.2);g.name='Iron tower'
 }
 function build(m:Making){
- const {k,end}=begin(m,()=>1,131),{b,r}=k,low=m.low;const iron=new Iron(),places=grandStair(k,iron,low);for(const s of [-1,1]){newel(b,s*7.25,1.63,face+13.05,low);for(const x of [15.1,18.8])newel(b,s*x,0,face+13.25,low)}vase(b,low);gallerylamps(b,low);piers(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low),low);for(const x of [-15.5,15.5])silk(b,x,low);clock(k,low);const lit=salon(low),lamps=show(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low));tower(group(m.sc),low);hang(group(m.sc),roofIron(low),'Vault iron');hang(group(m.sc),iron.bars,'Stair iron',[ring.far+2])
+ const {k,end}=begin(m,()=>1,131),{b,r}=k,low=m.low;const iron=new Iron(),places=grandStair(k,iron,low);for(const s of [-1,1]){newel(b,s*7.25,1.63,face+13.05,low);for(const x of [15.1,18.8])newel(b,s*x,0,face+13.25,low)}vase(b,low);gallerylamps(b,low);piers(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low),low);for(const x of [-15.5,15.5])silk(b,x,low);clock(k,low);const lit=salon(low),lamps=show(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low));tower(group(m.sc),low);hang(group(m.sc),roofIron(low),'Vault iron',undefined,low);hang(group(m.sc),iron.bars,'Stair iron',[ring.far+2],low)
  // Guests on the balcony and on the steps.
  for(const p of places)k.person(p.x,p.y,p.z,false,p.turn)
  // The gallery is where Paris watches Paris: alone, in pairs, in knots of four, with long gaps between.
  for(let i=0,n=low?14:46;i<n;i++){const q=floor(4*r()),half=walk.half[q]-7,u=(r()-.5)*2*half;if(q===0&&abs(u)<9)continue;for(let j=0,c=1+floor(3.2*r()*r());j<c;j++){const v=u+j*(.62+.2*r()),a=q*PI/2,[x,,z]=onSide(q,v,0,.35+.5*r()*(j%2));k.person(x,gallery+.05,z,false,-a*(q%2?-1:1)+(j%2?1.9:-.5)*(c>1?1:0)*r()+(r()-.5)*.6)}}
- const root=end();root.add(lit,lamps,face_(low),smithwork(low));root.name='Iron stair'
+ const root=end();root.add(lit,lamps,face_(low),smithwork(low));root.name='Iron stair';root.traverse(o=>{if(o instanceof T.Mesh&&o.castShadow&&!(o instanceof T.InstancedMesh))strips(coarse(o,.006))})
  palaisStands(m,dressing);const small=standLamps();if(small)m.sc.add(small)
  return root
 }
