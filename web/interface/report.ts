@@ -27,6 +27,7 @@ import {measured,ridden} from './ridden'
 import {sentence,sheetOf,table as lay,type Sheet} from './sheet'
 import {splitsIn,splitsOf} from './splits'
 import {cm,perMinute} from './trainer'
+import {wildTable} from './wild-page'
 import {instead,near,phrase,words as called} from './verdict'
 import {counted,say,tr} from '../../content/text'
 import './report.css'
@@ -72,7 +73,7 @@ function strip(a:Account,times:ReturnType<typeof legs>){
 // A table of the page before, without the plates that the old pages had.
 function board(q:Sheet){
  const session=app.round,out=app.outcome,own=app.course.entry?career.after():undefined
- return [session?standings(session):out?leaders(out):own?.body??'',app.course.mode===2?fieldReport(q.ride):''].filter(Boolean).join('')
+ return [session?standings(session):out?leaders(out):own?.body??(q.filed?'':wildTable(q.ride)),app.course.mode===2?fieldReport(q.ride):''].filter(Boolean).join('')
 }
 export function report(){
  const ride=app.lastResult,q=lay(sheetOf(ride)),a=q.account,c=app.course;if(filed)q.filed=true

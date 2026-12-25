@@ -5,11 +5,11 @@ import {tongue,type Lang} from './season-weekend'
 type Say=Record<Lang,string>
 // In the order of an account: what came in, then what went out. `keep` is the one
 // sum for the yard that older years were booked with.
-export const lines=['prize','lessons','rides','sponsors','federation','half','wages','feed','farrier','vet','lease','cover','upkeep','keep','travel','stable','fees','horses','works'] as const
+export const lines=['prize','lessons','rides','sponsors','federation','half','wages','feed','farrier','vet','lease','cover','upkeep','keep','tax','travel','stable','fees','horses','works'] as const
 export type Line=typeof lines[number]
 export const lineName:Record<Line|'tack',Say>={
  prize:{en:'Prize money',de:'Preisgeld'},lessons:{en:'Lessons',de:'Reitstunden'},rides:{en:'Other people’s horses',de:'Fremde Pferde'},sponsors:{en:'Supporters',de:'Förderer'},federation:{en:'Federation',de:'Verband'},half:{en:'Half a horse',de:'Halbes Pferd'},
- wages:{en:'Wages',de:'Löhne'},feed:{en:'Feed and straw',de:'Futter und Stroh'},farrier:{en:'Farrier',de:'Schmied'},vet:{en:'Vet',de:'Tierarzt'},lease:{en:'Lease',de:'Pacht'},cover:{en:'Insurance',de:'Versicherung'},upkeep:{en:'Repairs',de:'Instandhaltung'},keep:{en:'Upkeep',de:'Unterhalt'},
+ wages:{en:'Wages',de:'Löhne'},feed:{en:'Feed and straw',de:'Futter und Stroh'},farrier:{en:'Farrier',de:'Schmied'},vet:{en:'Vet',de:'Tierarzt'},lease:{en:'Lease',de:'Pacht'},cover:{en:'Insurance',de:'Versicherung'},upkeep:{en:'Repairs',de:'Instandhaltung'},tax:{en:'Tax on prizes',de:'Steuer auf Preisgeld'},keep:{en:'Upkeep',de:'Unterhalt'},
  travel:{en:'Road and air',de:'Fahrten und Flüge'},stable:{en:'Boxes at shows',de:'Turnierboxen'},fees:{en:'Entry fees',de:'Nenngeld'},horses:{en:'Horses',de:'Pferde'},works:{en:'Buildings',de:'Bauten'},tack:{en:'Equipment',de:'Ausrüstung'}}
 export const lineOf=(k:Line|'tack',l:Lang=tongue())=>lineName[k][l]
 // Told once to a career from before there was this table.

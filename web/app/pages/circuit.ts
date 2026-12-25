@@ -11,14 +11,17 @@ import {take} from '../../focus'
 import {ribbon} from '../../interface/ribbon'
 import {lookOf} from '../../wardrobe'
 import {on} from '../actions'
+import {lookedAt} from '../coming'
 import {action,page,unlock} from '../flow'
 import {classes,ordinal,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
+import {bestLine,lastTrail,rankOn,toBeatLine} from '../../interface/wild-page'
 import {airOf,horseAt,isWide} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
 import {onScreen} from '../screens'
 import {app} from '../state'
 import {pick} from './brief'
+import {barn} from './home'
 import '../../interface/stage.css'
 import '../../interface/place.css'
 // Day, evening or floodlights, as far as the place has them. Each place opens in the light that
@@ -29,7 +32,6 @@ const fair=()=>visit(coursesAt(app.site)[app.track],app.site,app.mount,app.sand,
 export const enter=()=>withWeather(fair())
 // A ride with water in it has a best of its own, see bestKey in web/vault.ts.
 const wetKey=(c:Course)=>everWet(conditionsOf(c))?'w':''
-const trailBest=(c:Course)=>Math.min(...Object.entries(app.disk.best).filter(([k])=>k.startsWith(c.id+wetKey(withWeather(c))+'-')).map(([,v])=>v))
 // The vault already stores a best per assist and line setting. Keep
 // each mount separate and show its quickest clear on either surface.
 function challengeBest(c:Course,mount:number,wet=''){
@@ -65,9 +67,9 @@ function place(){
 }
 // Open country: one list at the left, and the picture changes with the line.
 function lands(){
- const trail=trails[app.wild],land=landOf(trail)!,best=trailBest(trail)
- return `<div class="body lines">${byEase.map(i=>`${press('land'+i,i===app.wild)}${landOf(trails[i])!.name}</button>`).join('')}</div>
- <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${land.city}</b><span>${land.region}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fences(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${isFinite(best)?`<p class="best">${tr`Your best`} <b>${best<10000?minutes(best):tr`${+(Math.floor(best/10000)).toFixed(1)} penalties`}</b></p>`:''}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
+ const trail=trails[app.wild],land=landOf(trail)!,best=bestLine(trail),beat=toBeatLine(trail)
+ return `<div class="body lines">${byEase.map(i=>`${press('land'+i,i===app.wild)}${landOf(trails[i])!.name}${rankOn(trails[i])?`<small>${rankOn(trails[i])}</small>`:''}</button>`).join('')}</div>
+ <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${land.city}</b><span>${land.region}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fences(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${[beat,best].map(q=>q?`<p class="best">${q[0]} <b>${q[1]}</b></p>`:'').join('')}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
  <footer class="bar"><div class="actions"><button class="primary" data-act="enterLand">${tr`Ride`}</button>${underSky(trail)?turn('weather',chosen.sky,skies):''}</div>`
 }
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)
@@ -87,7 +89,12 @@ export function circuit(){
 }
 const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
 // The pictures of the next two places are there before anybody goes on.
-function ahead(){if(app.wild<0)for(const by of [1,-1])new Image().src=`./venues/${next(by)}.webp`}
+// And the place itself is built behind its photograph, for the horse that will be ridden there.
+const rides=()=>app.wild<0?{c:enter(),horse:app.mount%3}:{c:withWeather(trails[app.wild]),horse:app.horse}
+function ahead(){
+ lookedAt(rides,()=>barn().rest())
+ if(app.wild<0)for(const by of [1,-1])new Image().src=`./venues/${next(by)}.webp`
+}
 // Another place: the picture cuts, the name comes in from the side one went to.
 function show(by=0){
  const root=ui.querySelector<HTMLElement>('.panel'),ground=root?.querySelector<HTMLImageElement>('.ground');if(!root||!ground)return circuit()
@@ -113,12 +120,12 @@ ui.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLEl
 ui.addEventListener('laid',e=>{
  const at=(e as CustomEvent<HTMLElement>).detail,m=/^(land|class)(\d+)$/.exec(at.dataset?.act??'')
  if(app.screen!=='circuit'||!m||!app.byHand||at.getAttribute('aria-pressed')==='true')return
- if(m[1]==='class'){app.track=+m[2];for(const q of ui.querySelectorAll('.events button'))q.setAttribute('aria-pressed',String(q===at));return}
+ if(m[1]==='class'){app.track=+m[2];for(const q of ui.querySelectorAll('.events button'))q.setAttribute('aria-pressed',String(q===at));ahead();return}
  choose(m[1],+m[2]);show()
 })
 // What the buttons do.
 on('circuit',()=>{if(app.screen==='home')app.wild=-1;circuit()})
-on('trails',()=>{if(app.wild<0)app.wild=byEase[0];circuit()})
+on('trails',()=>{if(app.wild<0)app.wild=lastTrail(app.disk);circuit()})
 on('city* land*',(id,a)=>{
  const was=order.indexOf(app.site);choose(a.slice(0,4),id)
  if(a.startsWith('city')){show(order.indexOf(id)<was?-1:1);take(ui.querySelector<HTMLElement>('.primary'))}

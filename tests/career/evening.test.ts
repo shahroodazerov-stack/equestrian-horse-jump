@@ -16,8 +16,8 @@ import {play} from '../../tools/career/play'
 
 // --- After every show ---------------------------------------------------------------------
 let evenings=0,plain=0,silent=0,ribbons=0,last=0
-// Careers that are at the last show of a year. The first two before were not, since the rivals of riding 30.
-for(const [seed,level] of [[2,'fair'],[2,'strong']] as const){
+// Four careers: in one alone nearly every evening can be a silent one.
+for(const [seed,level] of [[3,'fair'],[6,'strong'],[1,'fair'],[2,'fair']] as const){
  let before=''
  play({seed,level,seasons:2,on:{leave({career:c,memory:m},show){
   const y=c.state!,copy=JSON.stringify(c),e=homecoming(c,m);evenings++
@@ -34,7 +34,7 @@ for(const [seed,level] of [[2,'fair'],[2,'strong']] as const){
   const heard=(y.heard??[]).length;spoken(c,m);if(e.says)ok.ok((y.heard??[]).length>=Math.min(heard,1),'What was said is noted')
  }}})
 }
-ok.ok(evenings>30,evenings+' evenings');ok.ok(silent>plain*.25&&silent<plain*.75,`Without a win somebody speaks on some evenings and not on others: ${silent} of ${plain} silent`);ok.ok(last>0&&last<8,'Only the last one of a year has nothing after it: '+last)
+ok.ok(evenings>30,evenings+' evenings');ok.ok(silent>plain*.25&&silent<plain*.75,`Without a win somebody speaks on some evenings and not on others: ${silent} of ${plain} silent`);ok.ok(last>0&&last<16,'Only the last one of a year has nothing after it: '+last)
 // --- With a rival ---------------------------------------------------------------------------
 {
  const found=()=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5}),m=blank();join(c,m);c.state!.plan=propose(c,m);return {c,m}},{c,m}=found(),y=c.state!,one=y.world.riders[7]

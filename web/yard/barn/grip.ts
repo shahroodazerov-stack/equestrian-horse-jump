@@ -181,8 +181,9 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   // The left hand, flat on him, as everybody's is who brushes: on the shoulder, the
   // neck or the back, to the left of the work and mostly a little lower. It stays
   // where it is until it is in the way, out of reach or out of sight. `cast` asks the
-  // horse what is under a point of the picture.
-  second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.29,low=.07,carry,shove,head=true}:{dt?:number,aside?:number,low?:number,carry?:(rest:T.Vector3)=>T.Vector3,shove?:T.Vector3,head?:boolean}={}){
+  // horse what is under a point of the picture. `calm` from 0 to 1 says that he has stepped away and you stand
+  // back and quiet him: then it goes to his shoulder and stays there, however far that is.
+  second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.29,low=.07,calm=0,carry,shove,head=true}:{dt?:number,aside?:number,low?:number,calm?:number,carry?:(rest:T.Vector3)=>T.Vector3,shove?:T.Vector3,head?:boolean}={}){
    seen=cast
    const o=other,e=camera.matrixWorld.elements,wide=camera.aspect,go=(p:T.Vector3,a:number,b:number,out:T.Vector3)=>out.set(p.x+e[0]*a+e[4]*b,p.y+e[1]*a+e[5]*b,p.z+e[2]*a+e[6]*b)
    // Two arms that cross, as one sees them: the left one from its shoulder to the place, the right one from its shoulder over the elbow to the work.
@@ -192,16 +193,16 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    // What speaks against a place, from nothing to everything. One that is taken already is given up later.
    const against=(h:Hit|undefined,kept:boolean)=>{
     // His head is held by the strap and not by the skin.
-    if(!h||!near||h.region==='poll'||h.region==='face'||h.region==='legs'||h.rest.y<.80)return 9
+    if(!h||!near||h.region==='poll'||h.region==='face'||h.region==='legs'||h.rest.y<.80+.38*calm)return 9
     if(crosses(h.at))return 9
     const slack=kept?.05:0,faces=h.normal.dot(at.subVectors(camera.position,h.at).normalize());if(faces<.46-2*slack)return 9
-    const d=h.at.distanceTo(near);if(d<.250-slack||d>.62+3*slack)return 9
+    const d=h.at.distanceTo(near);if(d<.250-slack||d>.62+3*slack+.35*calm)return 9
     // Not under the other arm, and not on the far side of it: nobody works with crossed arms.
     if(at.subVectors(h.at,near).dot(ask.set(e[0],e[1],e[2]))*way>.07+slack)return 9
     to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.175-slack)return 9
     // In the picture, as far as that can be, with some of the wrist.
-    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.66))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
-    const far=h.at.distanceTo(shoulderAt(camera,other_(),h.at,shoulder));if(far>.70+slack)return 9
+    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.66))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack+.10*calm)return 9
+    const far=h.at.distanceTo(shoulderAt(camera,other_(),h.at,shoulder));if(far>.70+slack+.30*calm)return 9
     return h.at.distanceTo(go(near,(wide<1?-.12:-aside)*way,wide<1?-.27:-low,out))+.35*(1-faces)+1.2*Math.max(0,far-.52)+1.5*out_
    }
    // The whole hand must find room there, not only the middle of the palm.
@@ -214,7 +215,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    o.seek-=dt;let lies=o.on>.02?cast(o.held):undefined;const bad=o.u>=1?against(lies,true)>=9:o.on<=.02;o.lost=bad&&o.on>.02?o.lost+dt:0
    if(near&&bad&&o.seek<=0&&(o.u>=1||o.on<=.02)){
     o.seek=.18;const found:[number,Hit][]=[]
-    for(const a of wide<1?[-.19,-.14,-.09,-.03,.04]:[-.38,-.30,-.23,-.13,0])for(const b of wide<1?[.30,.25,.20,-.21,-.27,-.33,-.40]:[.16,.04,-.07,-.19,-.31,-.42]){const h=cast(go(near,a*way,b,o.want)),c=against(h,false);if(c<9)found.push([c,h!])}
+    for(const a of wide<1?[-.19,-.14,-.09,-.03,.04]:[-.38,-.30,-.23,-.13,0])for(const b of wide<1?[.30,.25,.20,-.21,-.27,-.33,-.40]:[.27,.16,.04,-.07,-.19,-.31,-.42]){const h=cast(go(near,a*way,b,o.want)),c=against(h,false);if(c<9)found.push([c,h!])}
     found.sort((a,b)=>a[0]-b[0]);const best=(found.slice(0,9).find(([,h])=>holds(h))??found.slice(0,5).find(([,h])=>holds(h,.035)))?.[1]
     if(best){const first=o.on<=.02;o.from.copy(first?best.at:o.held);o.goal.copy(best.at);o.u=first?1:0;o.held.copy(o.from);o.tied=false;if(first)o.on=.021;lies=cast(o.held)}
    }
