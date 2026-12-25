@@ -6,13 +6,15 @@ import {mostHelp} from '../../content/ride-events'
 import {coreVersion} from '../ride/core'
 import type {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
+import {longLens,type Long} from './finish/rider'
 import {free,open} from './ground'
+import {beside} from './opening/sights'
 import {home,ways,type Way} from './plan'
 import {sight} from './replay/shots'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,abs,PI}=Math
 export {step} from './plan'
-type Out=Way&{shot?:Tripod}
+type Out=Way&{shot?:Tripod,long?:Long}
 // Looking for it takes longer than one picture may, and he comes through the finish where
 // it stands. So it is looked for while the ring is loaded, and only once.
 let ready:{c:Course,at:readonly [number,number,number],out:Out}|undefined
@@ -27,8 +29,8 @@ export function wayOut(c:Course,u:number,v:number,yaw:number):Out{
 }
 function look(c:Course,u:number,v:number,yaw:number):Out{
  const list=ways((x,y)=>free(c,x,y),u,v,yaw,home,8),best=list[0]
- for(const w of list){if(w.cost>best.cost+9)break;const shot=tripod(c,w.path);if(shot)return {...w,shot}}
- return best
+ for(const w of list){if(w.cost>best.cost+9)break;const shot=tripod(c,w.path);if(shot)return {...w,shot,long:longLens(c,w.path)}}
+ return {...best,long:longLens(c,best.path)}
 }
 
 // --- The camera on the ground ------------------------------------------------------
@@ -42,9 +44,9 @@ export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
   const a=k*PI/10,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(abs(x)>40||abs(v)>53)continue
   const near=min(...by.map(p=>hypot(p[0]-x,p[1]-v)));if(near<6.5||free(c,x,v)<.7)continue
   const at:At=[x,up,-v];if(way.some(p=>{const to:At=[p[0],1.3,-p[1]];return sight(c,at,to)<.1||open(c,at,to)<.5}))continue
-  // From the front at first: the way he goes against the way to the lens.
+  // From the front at first, and with what the place is known for behind him: the way he goes against the way to the lens.
   const seen=(i:number)=>{const p=way[i],q=way[i+1],d=hypot(x-p[0],v-p[1]);return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/3/d}
-  const price=.35*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)
+  const price=.35*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)+1.4*beside(c,at,[mid[0],1.4,-mid[1]])
   if(price<cost){cost=price;best={at,near}}
  }
  return best
@@ -62,6 +64,7 @@ export const led=(version:number,help:number)=>version>=coreVersion?mostHelp(ver
 export class RideOut{
  readonly path:P[]
  readonly shot?:Tripod
+ readonly long?:Long
  private readonly time:number
  private readonly faults:number
  private readonly first:number
@@ -70,7 +73,7 @@ export class RideOut{
  constructor(private readonly run:Run,course:Course,along?:P[],private readonly halts=Infinity){
   const s=run.s,r=run.rec
   this.time=s[26];this.faults=s[27];this.first=s[0]
-  const way:{path:P[],shot?:Tripod}=along?{path:along}:wayOut(course,s[1],s[2],s[3]);this.path=way.path;this.shot=way.shot
+  const way:{path:P[],shot?:Tripod,long?:Long}=along?{path:along}:wayOut(course,s[1],s[2],s[3]);this.path=way.path;this.shot=way.shot;this.long=way.long
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
   run.replaying=false;run.line=this.path;run.j=0;run.follow=true

@@ -1,6 +1,6 @@
 // From the finish line to the page of the result. In a ring the horse canters on
-// and the stand claps. The lens stays with him for three seconds, a tripod at the rail
-// shows the pair for two more (web/show/away.ts), then the page comes over the same
+// and the stand claps. A long lens has the rider's face, a tripod at the rail shows the
+// pair for two seconds and a half (web/show/away.ts), then the page comes over the same
 // picture: after.ts. At home nobody films from the rail and the page comes sooner.
 // Here also stands who is where, for every kind of ride.
 import {arrive,since} from '../show/away'
@@ -23,7 +23,7 @@ import {free} from './lens'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
 // back to you first, and the trainer says who has won.
-export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:5.2
+export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:5.8
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{

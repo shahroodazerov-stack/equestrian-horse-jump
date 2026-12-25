@@ -175,10 +175,10 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   // They stand above and to the right of the list of names.
   const more=slots.length>3?1:0,at=eyeAt(slots[0],wide[0]-.9*u,wide[1]-.6-1.1*u+1.6*more,wide[2]),to=eyeAt(slots[0],-.9,(slim?0:-1.05)+2.1*more,slim?1.0:.98);return {at,to,fov:lens(at,to,2.05,(slim?3.6:4.9)+1.5*more),open:.012}
  }
- if(name==='you'){
-  // Head, rosette and rider, on the right of the words. The lens rises a little from the
-  // horse to the face.
-  const q=slots[w.honour.mine],at=eyeAt(q,3.5-.15*u,2.55,1.62+.1*u),aim=eyeAt(q,.62-.12*u,-.02,1.86+.08*u),k=slim?0:.42*1.05/hypot(at[0]-aim[0],at[2]-aim[2]),to:At=[aim[0]+k*(aim[2]-at[2]),aim[1],aim[2]-k*(aim[0]-at[0])];return {at,to,fov:lens(at,to,.80,slim?.62:1.05),open:.022}
+ if(name==='you'||name==='winner'){
+  // Head, rosette and rider, yours on the right of the words. The lens rises a little from
+  // the horse to the face.
+  const own=name==='you',q=slots[own?w.honour.mine:0],at=eyeAt(q,3.5-.15*u,2.55,1.62+.1*u),aim=eyeAt(q,.62-.12*u,-.02,1.86+.08*u),k=slim||!own?0:.42*1.05/hypot(at[0]-aim[0],at[2]-aim[2]),to:At=[aim[0]+k*(aim[2]-at[2]),aim[1],aim[2]-k*(aim[0]-at[0])];return {at,to,fov:lens(at,to,.80,slim?.62:1.05),open:.022}
  }
  if(name==='salute'){
   // From the right, where the arm goes down.

@@ -35,7 +35,9 @@ export function shots(h:Honour,said:readonly Spoken[]):Cut[]{
  const [,second,winner]=said.map(q=>q.at-.25),rest=full.filter(q=>lapping(q.shot)),mine=h.in[h.mine].place===1?1:h.mine+1
  // The arm needs four seconds and a half.
  const bow=Math.min(winner+(mine===1?1:0),walk-4.6)
- const cuts:Cut[]=mine===1?[{shot:'line',long:second+1.5},{shot:'you',long:bow-second-1.5},{shot:'salute',long:walk-bow}]:
-  mine===2?[{shot:'line',long:second},{shot:'you',long:bow-second},{shot:'salute',long:walk-bow}]:[{shot:'you',long:second},{shot:'line',long:bow-second},{shot:'salute',long:walk-bow}]
+ if(mine===1)return [{shot:'line',long:second+1.5},{shot:'you',long:bow-second-1.5},{shot:'salute',long:walk-bow},...rest]
+ // Where there is time for it one sees the winner as close as you were, and then the salute.
+ const face=walk-7-second>=2.4?walk-7:bow,two=mine===2?['line','you'] as const:['you','line'] as const
+ const cuts:Cut[]=[{shot:two[0],long:second},{shot:two[1],long:face-second},...face<bow?[{shot:'winner',long:2.4}] as const:[],{shot:'salute',long:face<bow?4.6:walk-bow}]
  return [...cuts,...rest]
 }

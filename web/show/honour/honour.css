@@ -9,7 +9,8 @@
 #plate b{font-size:1.9em;font-weight:700;line-height:1.1}
 #plate span{font-size:1.5em;font-weight:560}
 #plate .fl{width:1.5em;height:1em;margin:0}
-#plate .row{display:grid;grid-template-columns:4em auto minmax(0,auto) 1fr;gap:.7em;align-items:center;padding:.28em .7em .28em 0}
+#plate .row{display:grid;grid-template-columns:4em auto auto minmax(0,1fr);gap:.7em;align-items:center;padding:.28em .7em .28em 0}
+#plate .row b{white-space:nowrap}
 #plate .row i{font-size:1.5em;grid-column:1}
 #plate .row.me{background:#fff;color:#111315;border-right:.5em solid #c8102e;margin-left:-.8em;padding-left:.8em;width:max-content;max-width:100%}
 #plate .big{display:block;font-size:clamp(5em,12vw,13em);font-stretch:125%;line-height:.86;letter-spacing:-.02em;margin:0 0 .1em -.05em}
@@ -21,6 +22,8 @@
 #plate .called,#plate p{animation:named .18s both cubic-bezier(.2,.7,.2,1)}
 @keyframes named{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .honour .on{position:absolute;right:var(--pad,var(--edge));bottom:max(4vh,16px);pointer-events:auto;opacity:0;animation:onward .18s 2s forwards}
+/* A ground of its own, as on every other picture: pale sand would swallow white letters. */
+.honour .on button{min-height:2.3rem;color:#fff;background:var(--plate);--face:#fff;--mark:#0b0c0d}
 @keyframes onward{to{opacity:1}}
 /* Nobody else talks. */
 #ui[data-page=honour] .here{background:none;color:inherit}
