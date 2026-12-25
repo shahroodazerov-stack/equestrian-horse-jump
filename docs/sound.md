@@ -58,6 +58,12 @@ A doubt cannot wait for the next stride: from the first thought of it to the ref
 
 While somebody rides, the horse leads the mix (`heardFrom` in `web/audio.ts`). Before that a ride from behind had the balance of a broadcast: in a round in Paris the commentators lay 5 dB above the horse whenever they spoke, a third of the time. Now his feet, his breath and the leather come forward, the hall and the voices step back, and the ground gives more below 160 Hz (`weight`), so that a landing has half a ton in it. While somebody speaks the horse leaves room around 2.3 kHz, where the consonants are, and keeps his weight. From the saddle all of this goes further. A replay keeps the balance of a broadcast.
 
+## The last three strides
+
+In front of a fence his breath leads. From three strides out it rises above his hooves (`near` in `web/impacts.ts`), and it rasps the more, the less he has left (`rough`). Measured from the saddle in Paris, the loudest breath of a stride against the loudest hoof, over the last three strides: at the first fence from -6 dB to +1, at the last three from -3 to +3. On landing the breath comes back half as loud again with the first foot, he grunts over big fences two times in three, and the girth and the flaps take the weight, also when the jump came together.
+
+After a clear round the stand claps the pair out to the gate: about fifteen seconds, with a second cheer as the first one ends.
+
 ## His own feet
 
 A broad heavy horse comes down deep and shakes the ground, a small quick one taps it (`web/sound/tread.ts`): by build and name the take runs slower or faster, with more or less of the drum under the step and of the ground that breaks. It goes with the voice of his breath (`lungs.ts`), so a rider knows with closed eyes which of the stable is under the saddle. The other horse in the ring has feet of its own as well.
