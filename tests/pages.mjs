@@ -95,7 +95,8 @@ const tap=async(p,i)=>{
  }
 }
 // A page of leather needs a moment to come in, longer on a busy machine.
-const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.target?.matches?.('.sheet')).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
+// The letters of a page before a ride slide in for a third of a second, and are measured where they come to rest.
+const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.target?.matches?.('.sheet,.before>.bar')).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
 // Nothing runs off the page or under the footer, and every control in sight
 // can be reached with the arrows.
 async function sound(p,name){
