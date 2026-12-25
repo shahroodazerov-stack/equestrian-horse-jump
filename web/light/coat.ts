@@ -27,13 +27,18 @@ import * as T from 'three'
 export const hair={
  // Straight on, and what is added where the eye skims along the coat: shares of the light that comes in.
  // Set so that a dark bay at speed lies where the brown horses in our photographs of shows begin, at a median
- // of 51 of 255 on shoulder and croup, and the brightest tenth above 110.
- straight:.265,skim:.57,
+ // of about 50 of 255 on shoulder and croup, and the brightest tenth near 100. When the lens was shut by a stop for the
+ // day (moods.ts) this went up with it, or he had been a hole in a bright ring.
+ straight:.37,skim:.78,
  // Of both: the share on what faces the ground, and on what faces the roof.
- under:{straight:.95,skim:.32},over:{straight:.88,skim:.90},
+ under:{straight:.95,skim:.32},over:{straight:.94,skim:1.0},
  // Under lamps, set by contact.ts for each place: how much of what a lamp throws straight at him comes back in the same way. A
- // hall or a ring at night has dozens of them in banks, each a little further round. The sun is one, and hide.ts has it.
- lamps:{value:0},share:.5,
+ // hall or a ring at night has dozens of them in banks, each a little further round. The sun is one, and hide.ts has its
+ // glint. What of it goes through the hairs and out on all sides is `sun`, a twelfth as much: so the side in the sun
+ // stands out from the other one. With .45 a dark bay was pink on every lawn.
+ lamps:{value:0},share:.5,sun:.08,
+ // The share of all this for the lens of the place, set by contact.ts: 1 by day, .42 under lamps.
+ lens:{value:.42},
  // 0 takes it all away, for the picture tools: before and after in one page.
  much:{value:1}
 }
@@ -44,8 +49,8 @@ export function offTheHair(m:T.Material){
  if(!/^hide-/.test(id)||id.includes('-hair'))return
  done.add(m);m.customProgramCacheKey=()=>key.call(m)+'-hair'
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps
-  shader.fragmentShader='uniform float hairMuch,hairLamps;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
+  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps;shader.uniforms.hairLens=hair.lens
+  shader.fragmentShader='uniform float hairMuch,hairLamps,hairLens;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
    float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),flat_=1.-saturate(dot(normal,normalize(vViewPosition)));
    // Black is hair without a colour of its own: legs, tail and points stay black.
    float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));
@@ -68,7 +73,7 @@ export function offTheHair(m:T.Material){
     come_+=ring_*(.30*RECIPROCAL_PI)*(.5-.5*high_);
    #endif
    if(hairLamps>0.)come_+=min(hairLamps*${hair.share.toFixed(2)}*reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),vec3(2.));
-   reflectedLight.indirectSpecular+=hairMuch*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
+   reflectedLight.indirectSpecular+=hairMuch*hairLens*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
   }
   vec3 totalDiffuse =`)
  }
