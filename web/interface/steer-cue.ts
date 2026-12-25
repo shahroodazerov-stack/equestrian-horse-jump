@@ -18,10 +18,15 @@ import {IdleHand} from './idle-hand'
 import {LostLine} from './lost-line'
 import {OwnTurn} from './own-turn'
 import {BeforeWide,takeBack} from './before-wide'
+import {InsideLine} from './inside-line'
+import type {Line} from './strap'
 const idle=new IdleHand()
 const found=new LostLine
 const turns=new OwnTurn;let inside=0
-export const wide=new BeforeWide;let back=false
+const shorter=new InsideLine;let won:{by:number,until:number}|undefined
+// After a fence that stayed up: what the turn before it has won against the marked line.
+export const ownTurn=():Line|undefined=>won&&app.run.s[0]<won.until&&!app.run.replaying?{tone:'ahead',text:tr`Inside the line`,value:'−'+won.by.toFixed(2)}:undefined
+export const wide=new BeforeWide;let back=false,fallen=0
 // A Novice on his own legs who chooses the distance with his horse.
 export const holdsBack=(run:Run)=>app.lessonAt<0&&leads(run)&&!run.follow&&run.course.mode!==2&&run.version>=ownBody&&presetOf(aidsOf(app.cfg))==='novice'
 const told=(run:Run)=>run.follow&&(idle.led&&run.s[0]-idle.since<720||found.lent&&run.s[0]-found.since<720)
@@ -38,7 +43,7 @@ export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg
 // Only a Novice, and whoever has the line lent to him anyway. Nobody takes the reins from a Club rider.
 const mayLead=()=>{const mine=aidsOf(app.cfg);return mine.line||presetOf(mine)==='novice'}
 export function sets(run:Run){
- found.begin();turns.begin();wide.begin();inside=0;back=false
+ found.begin();turns.begin();wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
@@ -50,6 +55,7 @@ export function sees(run:Run){
  // Eight times a second is often enough.
  if(s[0]%15)return
  holds(run,15/120)
+ shorter.look(s[1],s[2],run.j,run.path,c.mode!==2&&!run.follow&&!run.round&&s[19]<0&&s[25]>=0)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
  if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:leads(run)&&(c.mode===2?aidsOf(app.cfg).takeOff:mayLead()),country:c.mode===2}))run.follow=true
  if(!began&&s[4]>1.5)began=s[0]
@@ -64,6 +70,9 @@ export function past(e:RideEvent,run:Run){
  if(e.type===Happens.Refusal&&e.side&&e.index===run.s[24])watch.ranOut(e.side)
  else if(e.type===Happens.TakeOff||e.type===Happens.Landing){
   watch.jumped()
+  // Said when he has landed, and not over a rail: there the turn has won nothing.
+  if(e.type===Happens.TakeOff){shorter.off(15/120);fallen=run.s[27]}
+  else{const by=shorter.landed();if(by&&run.s[27]===fallen)won={by,until:run.s[0]+300}}
   if(e.type===Happens.Landing&&found.landed(!!run.round)&&run.follow){run.follow=false;notify(tr`You have the reins`)}
  }
 }
