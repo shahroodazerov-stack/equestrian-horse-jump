@@ -33,8 +33,8 @@ export type Hung={x:number,y:number,v:number,burn:number,tilt:number,full:number
 export function heroAt(r:Relief,m:number):Hung{
  const p:[number,number,number]=[0,0,0];wayOf(r).point(pad.at,pad.off,p);const [wx,wv]=wind(),t=(m-leaves)/pace,rise=t<=0?0:t<3?.40*t*t:3.6+2.4*(t-3)+.035*(t-3)*(t-3),far=t<=0?0:.34*t*t/(1+.12*t)
  const up=ease((m-1712)/(upright-1712)),x=p[0]+wx*far,v=p[1]+wv*far
- // It is blown hard while it stands up and before it leaves, and then in short breaths.
- const beat=(t*.21+.1)%1,burn=m<leaves+46?mix(.55,1,ease((m-1716)/14))*ease((m-1706)/8):ease((beat-.55)/.04)*ease((.93-beat)/.05)
+ // Long breaths with hardly a pause while it stands up and before it leaves, then short ones far apart. The sound of the burner follows them.
+ const early=m<leaves+46,beat=((early?(m-1706)/pace/4.4:t*.21+.1)+100)%1,burn=early?ease((m-1706)/4)*mix(.10,mix(.7,1,ease((m-1716)/14)),ease(beat/.05)*ease((.76-beat)/.05)):ease((beat-.55)/.04)*ease((.93-beat)/.05)
  return {x,v,y:r.height(p[0],p[1])-.05+rise+(t>0?.25*sin(t*.7)*min(1,t/5):0),burn,tilt:1.16*(1-up)+.022*sin(m*.21)*up,full:mix(.62,1,ease((m-1712)/62)),high:rise}
 }
 const places=new WeakMap<Relief,{x:number,y:number,v:number}[]>()
@@ -153,7 +153,7 @@ function raise({root,r,way,clock,low}:Stage):Moment{
  for(const [a,d,k] of [[.75,4.6,0],[-.75,4.9,3],[2.6,3.4,7],[-2.5,3.8,5],[3.0,12,1],[2.75,13.2,8],[2.9,13.6,12]] as const){const b=lean+a,x=X+d*cos(b),z=Z+d*sin(b);roster.push({x,y:r.height(x,-z),z,yaw:Math.atan2(X-x,Z-z),size:.96+.02*(k%4),phase:k*1.3,shade:1,stand:true,who:cast.country[k%12],dyed:true})}
  const M=new T.Matrix4(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),S=new T.Vector3(),P=new T.Vector3(),hung:Hung={x:0,y:0,v:0,burn:0,tilt:0,full:1,high:0};let m=0,open=false,warm=3
  const moment:Moment={name:'balloons',from:seen[0],to:seen[1],at:new T.Vector3(home.x,home.y+4,-home.v),level:0,
-  step(t,s){open=way.at>seen[0]&&way.at<seen[1];m=timeOf(since(t,way),way);if(!open){moment.level=0;return}const h=heroAt(r,m);moment.at.set(h.x,h.y+4,-h.v);const d=hypot(h.x-s[1],h.v-s[2],h.y-r.height(s[1],s[2]));moment.level=min(1,(.25+.75*h.burn)*min(1,70/max(70,d))*ease((420-d)/200))},
+  step(t,s){open=way.at>seen[0]&&way.at<seen[1];m=timeOf(since(t,way),way);if(!open){moment.level=moment.pulse=0;return}const h=heroAt(r,m);moment.pulse=h.burn;moment.at.set(h.x,h.y+4,-h.v);const d=hypot(h.x-s[1],h.v-s[2],h.y-r.height(s[1],s[2]));moment.level=min(1,(.25+.75*h.burn)*min(1,70/max(70,d))*ease((420-d)/200))},
   roam(eye){
    if(warm>0)warm--;group.visible=open||warm>0;if(!group.visible)return
    fire.begin();const put=(o:T.InstancedMesh,i:number,h:Hung,size:number,turn:number,luck:number)=>{
