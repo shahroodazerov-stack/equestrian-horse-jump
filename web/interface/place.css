@@ -43,6 +43,7 @@
 .lines button.here{color:var(--mark)}
 .lines [aria-pressed=true]{font-size:4.5rem;font-weight:840;letter-spacing:-.036em;padding-block:.09em .13em}
 .lines small{font-size:1.1rem;font-weight:600;font-stretch:80%;letter-spacing:0;text-transform:none}
+.lines [aria-pressed=true] small{font-size:max(1.1rem,.42em);font-weight:680}
 .told{display:flex;align-items:baseline;gap:0 2.6rem;margin:0 0 1.6rem;font-size:1.4rem;font-stretch:82%;line-height:1.1;color:var(--white)}
 .told p{margin:0;max-width:none;color:var(--white);line-height:1.1}
 .told .at{margin:0}

@@ -62,10 +62,11 @@ try{
  await act('before-list');await act('c-scratch');await act('c-scratch')
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
  assert.match(await title(),/^.+, \w+day evening$/i)
- assert.match(await shown('.sunday .numbers'),/^Week \d+, \d/)
+ // The town of the next show stands large, and under it the day and who waits there.
+ assert.match(await shown('.sunday .at'),/^\w+day \d+ [A-Z][a-z]+\./)
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The evening at '+w);await p.screenshot({path:out+'/'+w+'-evening.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
- const named=await shown('.sunday .numbers dd')
+ const named=await shown('.sunday p.town')
  await act('c-leave')
  assert.match(await title(),/^Week \d+$/i)
  assert.equal((await shown('p.town')).toLowerCase(),named.toLowerCase(),'The show that the evening named')

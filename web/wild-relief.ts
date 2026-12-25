@@ -5,8 +5,9 @@ import * as T from 'three'
 import {groundAt,stepsAt,suggested,terrain,len,type Course,type P} from '../content/courses'
 import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
+import {cascadeOf} from './nature/cascade'
 import {kept} from './nature/apron'
-import {raiseBanks} from './nature/rooms'
+import {cutCreeks,raiseBanks} from './nature/rooms'
 
 export const step=2.5,corridor=10.5
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -68,6 +69,7 @@ export function relief(c:Course):Relief|undefined{
  // The hills step aside where a great view opens.
  let mx=0,mv=0;for(const [x,v] of R){mx+=x/R.length;mv+=v/R.length}
  const open=(x:number,v:number)=>{if(!b.view)return 1;const [at,half,left]=b.view;let a=Math.abs(Math.atan2(x-mx,v-mv)*180/Math.PI-at)%360;if(a>180)a=360-a;return left+(1-left)*smooth(half*.62,half*1.35,a)}
+ const fall=cascadeOf(c)
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
   const n=j*nx+i,x=x0+i*step,v=-(z0+j*step),raw=terrain(x,v),rise=b.hills.rise*open(x,v),d=route[n],keep=smooth(corridor,corridor+20,d)
   let y=raw
@@ -82,7 +84,7 @@ export function relief(c:Course):Relief|undefined{
     y=raw+(g-raw)*keep
    }
   }else{
-   const [s,t]=f.local(x,v),c0=r.centre(s),wide=r.wide(s),e=Math.abs(t-c0),fs=b.falls?-f.half-b.falls.back:0,up=b.falls?cliff(s-fs-ledge(t,r.centre(fs),r.wide(fs))):0,L=r.level(s)+up*(b.falls?.rise??0)
+   const [s,t]=f.local(x,v),c0=r.centre(s),wide=r.wide(s),e=Math.min(Math.abs(t-c0),fall?wide+fall.bay(x,v):1e4),fs=b.falls?-f.half-b.falls.back:0,up=b.falls?cliff(s-fs-ledge(t,r.centre(fs),r.wide(fs))):0,L=r.level(s)+up*(b.falls?.rise??0)
    if(e<wide+15)level[n]=up>.02&&up<.98?-60:L
    // A flat bank dries out by and by. For the picture alone the level sinks away here, where it would end along a ruled line.
    else if(e<wide+48&&(up<=.02||up>=.98))wane[n]=L-2.6*smooth(15,48,e-wide)
@@ -100,12 +102,14 @@ export function relief(c:Course):Relief|undefined{
     if(e<wide+3.5){const q=e/wide,w=wide>24?2.6:1.5,bed=L-w*(1-Math.pow(Math.min(1,q),2.6))-.02-.22*noise(x*.23,v*.23);g=bed+(g-bed)*smooth(wide-2.4,wide+3.5,e)}
     const tight=e<wide+22?smooth(corridor-3,corridor+7,d):keep
     y=raw+(g-raw)*tight
+    // The rock of a fall that stands beside the crossing (nature/cascade.ts). It ends before the ground he rides on.
+    const stone=fall?.up(x,v)??0;if(stone>0){y+=stone*smooth(corridor,corridor+6.5,d);if(stone>.4)level[n]=-60}
    }
   }
   h[n]=y;raw_[n]=raw
  }
  // Banks beside a sunken way. Whoever rides up one is carried like on any other hill.
- raiseBanks(c,{x0,z0,nx,nz,step,route,level,h});for(let n=0;n<N;n++)rise_[n]=Math.max(h[n],level[n]-.95)-raw_[n]
+ raiseBanks(c,{x0,z0,nx,nz,step,route,level,h});cutCreeks(c,{x0,z0,nx,nz,step,route,level,h});for(let n=0;n<N;n++)rise_[n]=Math.max(h[n],level[n]-.95)-raw_[n]
  const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
  const half=new Uint16Array(2*N);
  // Banks and drops belong to every height that is asked for (nature/ground-steps.ts draws them). The map that grass

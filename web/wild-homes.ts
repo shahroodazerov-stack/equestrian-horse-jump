@@ -17,8 +17,10 @@ import {park,clearings,parish} from './nature/park'
 import {boards,inLane,laneKeep,laneOf} from './nature/broodmares'
 import {wayOf} from './nature/progress'
 import {wallAway,walled} from './nature/walls'
+import {broken,farm,farmKeep,planFarm} from './nature/paddocks'
+import {cascadeKeep} from './nature/cascade'
 
-type Spot={x:number,v:number,r:number}
+type Spot={x:number,v:number,r:number,field?:boolean}
 export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
 export const rowGap=1.85
 // The nearest row of a lavender field, or nothing outside one.
@@ -32,6 +34,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   if(r.near(x,v)<Math.hypot(w,d)/2+11)return
   const y=Math.min(...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>r.height(x+i*w*.4,v+j*d*.4)));list.push({k:0,h,b:0,y:y-.25,r:1,c:'',rc:'',m:'',n:'',p:plan(x,-v,w,d,a),...o});keep.push({x,v,r:Math.hypot(w,d)*.62+2});solid.push({x,z:-v,w:Math.max(w,d)*.55,h:h*.8})
  }
+ // Nobody builds on the rock of a fall, and nothing hides it from the ride. Trees may stand on it.
+ const fall=cascadeKeep(c);keep.push(...fall.rock,...fall.view)
  // A place for a village: open ground the track looks across.
  const seek=(near:number,far:number,from:number,to:number,flat=.10)=>{let best:[number,number]|undefined,score=1e9;for(let i=0;i<900;i++){const s=from+(to-from)*q(),t=(q()<.5?-1:1)*(near+(far-near)*q()),[x,v]=f.at(s,t),d=r.near(x,v);if(d<26||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+22))continue
   const e=Math.abs(t-river.centre(s))-river.wide(s);if(l.strand!==undefined?v>l.strand-46:e<9)continue
@@ -82,7 +86,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  const common=made.filter(m=>!m.rare).length,V3=()=>Math.floor(q()*common),mark=b.village==='hamlet'?landmark(95,175,52):b.village==='croft'?landmark(85,170,42):b.village==='shore'?landmark(48,110,14):undefined
  // The house of the place has the first choice, then temples, gates and fallen trees. Farms and walls keep clear of them.
  // In Kentucky the mares choose before the barns: theirs is the open stretch between two fences, not what is left at the end.
- const stud=c.land==='bluegrass'||c.land==='alps'?laneOf(r,[...keep,...clearings(r)]):undefined,held=stud?laneKeep(r,stud):[];keep.push(...held)
+ const stud=c.land==='bluegrass'||c.land==='alps'?laneOf(r,[...keep,...clearings(r)]):undefined,held:Spot[]=stud?laneKeep(r,stud).map(o=>c.land==='bluegrass'?{...o,field:true}:o):[];keep.push(...held)
  park(root,r,keep,solid,trees,low)
  if(b.village==='ranch'){loose(seek(38,85,-h*.7,h*.7),3,36,i=>[0,2,1][i]);for(let i=0;i<3;i++)loose(seek(100,320,-300,300,.2),3,40,V3);garden('cypress',17,.6)}
  if(b.village==='hamlet'){
@@ -117,8 +121,11 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  const between=(a:T.Vector3,e:T.Vector3,y=1,z=1)=>{const d=e.clone().sub(a),m=new T.Matrix4().makeBasis(d.clone().normalize(),V(0,1,0).cross(d.clone().normalize()).normalize().cross(d.clone().normalize()).negate(),V());const x=d.clone().normalize(),w=x.clone().cross(V(0,1,0)).normalize(),u=w.clone().cross(x);return m.makeBasis(x.multiplyScalar(d.length()),u.multiplyScalar(y),w.multiplyScalar(z)).setPosition(a.clone().add(e).multiplyScalar(.5))}
  // The boards run through what was held for the mares.
  for(const o of held)keep.splice(keep.indexOf(o),1)
+ // Kentucky is a horse farm: its fences are planned one by one (nature/paddocks.ts).
+ const beds=c.land==='bluegrass'?broken(r,keep):[];for(const m of beds)keep.push({x:m.elements[12],v:-m.elements[14],r:4.6,field:true})
+ const plan_=c.land==='bluegrass'?planFarm(r,keep):undefined;if(plan_)farm(root,r,plan_,beds,low)
  // Fences and walls keep an even distance from the track for long stretches.
- if(b.fence){
+ if(b.fence&&!plan_){
   const posts:T.Matrix4[]=[],bars:T.Matrix4[]=[],R=c.route,away=wallAway(r),gap=b.fence==='board'?2.5:b.fence==='wall'?1.15:2.9,
    // Where the mares run beside the rider the boards have no gap.
    way=stud&&wayOf(r)
@@ -147,7 +154,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
    for(let i=0;i<7;i++){const w=noise(i*3.7,2.2),h=.17+.13*w,v=.72+.62*noise(i*5.1,7.3);k.box(-.5+(i+.5)/7,top+h/2-.02,.02*(w-.5),.128+.02*w,h,.36+.10*w,L.stucco,[t[0]*v,t[1]*v,t[2]*v*(.92+.12*w)],.10*(w-.5))}row(k.geometry(),houseMaterial(0),bars,'Dry stone wall',new T.BoxGeometry(1,1.49,.44).translate(0,.395,0))
   }else{row(tinted(new T.BoxGeometry(1,1,1),.9),wood,bars,'Rails');row(tinted(new T.BoxGeometry(.13,b.fence==='board'?1.7:1.35,.13),.85),wood,posts,'Posts')}
  }
- keep.push(...held)
+ keep.push(...held,...plan_?farmKeep(r,plan_):[])
  // One bridge upstream or downstream of a crossing, in sight of it.
  if(b.span){
   const s0=h+(b.falls?64:74),c0=river.centre(s0),w=river.wide(s0)+4.5,y=river.level(s0),n=28,deck=b.span==='red'?2.3:b.span==='stone'?4.4:3,rise=b.span==='red'?2.6:b.span==='stone'?2.0:.5,foot=1.15
@@ -176,6 +183,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   const o=new T.Mesh(g,material);o.name='Bridge';o.castShadow=o.receiveShadow=true;root.add(o)
   for(const t of [-w-3,w+3]){const [x,v]=f.at(s0,c0+t);keep.push({x,v,r:6})}
  }
+ for(const o of fall.rock)keep.splice(keep.indexOf(o),1)
  // The woods stand back from the fences. Houses and walls have found their own distance.
  keep.push(...clearings(r))
  return {keep,solid,fields,trees,homes:stands,step:(t:number)=>{flutter.value=t;const p=seat.at?.value;if(p)walk.step?.(p.x,p.z);if(turning)turning.rotation.z=-t*.75}}

@@ -40,6 +40,8 @@ const disk=(c:K.Career)=>checked(JSON.parse(JSON.stringify({...fresh(),career:c}
  const c=begun(ride),l=c.state!.visit!.live!;l.v=older;l.rows=l.rows.map(q=>({...q,r:q.r.map(r=>r.slice(0,3) as typeof r)}))
  const had=disk(c);ok.equal(today(had)!.version,older,'Begun on 21, finished on 21')
  const limit=K.ticket(had)!.course.limit,v=K.ridden(had,{status:1,score:0,time:limit*.7,tired:.1,waited:true})!;ok.equal(v.place,1,'And by the rule of that day');ok.equal(v.rows.find(q=>!q.id)!.r[0].length,3)
+ // One that was begun on 27 ends on it, by the rule of today.
+ const last=begun(ride);last.state!.visit!.live!.v=27;const kept=disk(last);ok.equal(today(kept)!.version,27,'Begun on 27, finished on 27');const at_=K.ticket(kept)!.course.limit;ok.equal(K.ridden(kept,{status:1,score:0,time:at_-1,tired:.1})!.rows.find(q=>!q.id)!.r[0][3],1)
  const none=begun(ride);delete none.state!.visit!.live!.v;ok.equal(today(disk(none))!.version,older,'Older still, without a number')
 }
 for(const v of [byTheClock,30]){

@@ -241,7 +241,8 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
  }
  // Over a fence every neck does the same: what stays is taken off and comes back.
  // Up a bank he goes off again before all of it is back.
- const free=s[19]>=0?(1-smooth(s[19]/.23))*(revision>=strides?smooth((landed-s[19]*s[43])/.42):1):smooth(landed/.42)
+ // Over a log at a gallop the flight is half a second long, and a neck that he carried high in front of water fell by 30 cm in eight ticks.
+ const free=s[19]>=0?(1-smooth(s[19]/(revision>=strides?Math.max(.23,.17/Math.max(.3,s[43])):.23)))*(revision>=strides?smooth((landed-s[19]*s[43])/.42):1):smooth(landed/.42)
  if(now){
   // The core has often done with a small thing before he has: the start in his neck takes three quarters of a second, whatever it was.
   const how=s[St.LookHow],since=looked?(tick-looked.tick)/120:9
@@ -276,7 +277,7 @@ export type Back={rise:number,push:number,roll:number,side:number,turn:number,ac
 // The rider on foot beside the horse: his joints in the world, where the irons hang, where he
 // holds each rein, and what his face does. See web/career/last/afoot.ts.
 export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,stood?:number,went?:number,rose?:{tick:number,had:number},told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,runs?:number,braked?:number,stood?:number,went?:number,rose?:{tick:number,had:number},told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 // How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
 export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
 const waiting:((way:Way,course?:Course)=>void)[]=[]

@@ -3,7 +3,9 @@
 import {Mesh,Vector3,type BufferAttribute,type MeshStandardMaterial,type Scene,type Texture} from 'three'
 import type {Gate} from '../../../content/courses'
 import {floorOf} from '../../../content/small'
+import {repaint} from '../../arena/repaint'
 import type {Disc} from '../../arena/ring-plan'
+import {rakedOver} from '../../nature/arena-sand'
 import type {Emptied} from './crew'
 const {abs,ceil,floor,hypot,max,min,round,PI}=Math
 // Metres by which the wings with their feet and signs reach past the poles, and the leaves of a plant past its pot.
@@ -31,9 +33,11 @@ export function carry(sc:Scene,{course,gone,stuff}:Pick<Emptied,'course'|'gone'|
  // Their flags are cloth of its own, and each knows where its pole stands.
  const cloth=(sc.getObjectByName('Jump flags') as Mesh|undefined)?.geometry.getAttribute('pole') as BufferAttribute|undefined
  if(cloth){const down:number[]=[];for(let i=0;i<cloth.count;i++)if(gone.some(g=>over(g,cloth.getX(i),-cloth.getZ(i),wings,deep)))down.push(i);const hoist=(by:number)=>{for(const i of down)cloth.setY(i,cloth.getY(i)+by);cloth.needsUpdate=true};if(down.length){hoist(-below);back.push(()=>hoist(below))}}
- const map=((sc.getObjectByName('Competition surface') as Mesh|undefined)?.material as MeshStandardMaterial|undefined)?.map
+ const sand=(sc.getObjectByName('Competition surface') as Mesh|undefined)?.material as MeshStandardMaterial|undefined,map=sand?.map
  if(map?.image instanceof HTMLCanvasElement)back.push(rake(map,map.image,gone,stuff,floorOf(course),course.g))
- return ()=>{for(const f of back)f()}
+ if(sand){rakedOver(sand,gone);back.push(()=>rakedOver(sand,[]))}
+ repaint(sc)
+ return ()=>{for(const f of back)f();repaint(sc)}
 }
 // A piece of ground: its middle, the way it lies, and half of it along that way and across.
 export type Bed={x:number,v:number,d:readonly [number,number],far:number,wide:number}
