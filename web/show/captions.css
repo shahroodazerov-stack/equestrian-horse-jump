@@ -28,5 +28,8 @@ body.hc #spoken{background:#000}
    fill the window the screen reader still gets the words. */
 /* It stands clear of the buttons and the way back, which are the last lines of every page. */
 .beside #spoken{left:auto;right:var(--pad);bottom:max(5vh + 3.2rem,var(--row,0px) + 1rem);max-width:min(26em,38vw);justify-items:end}
+/* Above the name of the rider, where the page of a result has it. */
+body:has(.after.rank) .beside #spoken{bottom:calc(3.4vh + 15.6rem)}
+body:has(.after.report) .beside #spoken{bottom:calc(3.4vh + 10rem)}
 @media (max-width:1000px),(max-aspect-ratio:13/10){.beside #spoken{display:none}}
 @media (prefers-reduced-motion:reduce){#spoken.in{animation:none}}

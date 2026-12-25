@@ -93,6 +93,16 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
   uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_,deep_,under_;vec2 slope_;
+  // How the upper half lies, in metres. A sleeve is wider than the hole it is sewn into: its head is eased in, and stands off the seam in
+  // small soft gathers. From the point of the shoulder the cloth is drawn towards the chest and the armpit, and nowhere is it quite flat.
+  float hung_(vec3 q){
+   vec2 l=vec2(abs(q.z)-joint.y+.004,q.y-joint.x);float d=l.x+.30*l.y,r=length(vec3(q.x,l));
+   float head_=smoothstep(.0,.006,d)*exp(-sq_(max(0.,d-.008)/.020)),up_=smoothstep(.12,.26,q.y);
+   return .0046*head_*(nn(vec3(q.x*62.,l.y*62.,q.z*6.))-.5)+.0024*head_
+    // Across the upper arm lie a few long creases: there the sleeve is drawn to the armpit when the hands are in front.
+    +.0190*smoothstep(.004,.03,d)*exp(-sq_((r-.090)/.062))*(nn(vec3(r*34.+22.*q.x,q.x*9.,q.z*5.))-.5)
+    +up_*(.0110*(nn(vec3(q.x*15.,q.y*9.+q.x*9.,q.z*15.)+4.)-.5)+.0050*(nn(vec3(q.x*31.-q.y*17.,q.y*19.,q.z*29.)+9.)-.5));
+  }
  `,`
   tl=woven(${layer('wool')},at*23.).rgb;rub_=0.;float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;
   // The line of the armhole on the flat pattern, and not the triangles, says where the trunk ends.
@@ -115,7 +125,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   }
   // Two vents behind. They stand open as far as the skirts have come up, and one sees the breeches.
   float gape=1.,shadow_=0.;
-  if(trim.a<.25&&q.x<-.01&&q.y<${VENT.top}){
+  if((trim.a<.25||trim.a>.9&&arm<.02&&q.y<-.06)&&q.x<-.01&&q.y<${VENT.top}){
    float open_v=q.z<0.?flap_.x:flap_.y,deep=(${VENT.top}-q.y)/.17,wide=.0005+.010*open_v*pow(deep,1.3);
    gape=abs(az-${VENT.at}-.010*deep)-wide;
    // It opens from a point. Beside the opening and where it hardly opens one sees the layer below, the same cloth in the dark.
@@ -130,6 +140,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   // The folds of trunk and sleeves were found by cloth (falls.ts): how steep it is here, and how much light the cloth beside it takes away.
   int arm_=trunk?-1:q.z>0.?1:0;vec2 p_=placed_(q,arm_),a_=placed_(q+dFdx(q),arm_)-p_,b_=placed_(q+dFdy(q),arm_)-p_;a_.x-=floor(a_.x+.5);b_.x-=floor(b_.x+.5);
   vec4 h_=fallen_(p_,arm_,a_,b_);float hem_=${fallEnds};slope_=hem_*vec2(dot(h_.xy,a_),dot(h_.xy,b_));
+  if(trim.a<.25){float o_=hung_(q);slope_+=vec2(hung_(q+dFdx(q)),hung_(q+dFdy(q)))-o_;}
   fold=vec2(0.);deep_=hem_*min(1.,2.6*h_.w);
   if(trunk&&trim.a<.25){vec3 x_=dFdx(q),y_=dFdy(q);vec2 l_=loin_(q);float gone_=exp(-sq_(max(length(x_),length(y_))/.014));slope_+=gone_*(vec2(loin_(q+x_).x,loin_(q+y_).x)-l_.x);deep_=min(1.,deep_+l_.y);}
   if(!trunk)rub_=.8*smoothstep(.0,.006,h_.z);
@@ -317,15 +328,16 @@ export function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,whi
  // Seven riders of ten wear a lacquered shell. The day lies on it: a sharp spot of sky on top, and below a dark band of whatever stands
  // around the ring. The others are covered in suede, with a nap so short that it takes the light in, and their peak is lacquered. Only
  // the velvet cap of the old days has none of it. Down the middle runs a strip of suede, which one of them has left out, and a shell
- // that was bought second-hand is dull and full of scratches.
+ // that was bought second-hand is dull and full of scratches. A peak lies nearly flat before the lens, where lacquer mirrors most: as sharp
+ // as the shells it carried the beams of a roof and looked like marble, so its lacquer is satin.
  const shiny=finish==='gloss',nap=finish==='velvet',suede=!cover&&!shiny&&!nap
- return stuff({rough:cover?.5:shiny?.26:nap?.92:.86,shine:nap?.4:suede?.42:cover?1:.5,graze:shiny?1:nap?.1:suede?.22:undefined,coat:(shiny||suede)&&!cover?.9:0,coatRough:which===4?.17:.085,fibres:cover?undefined:nap?.3:suede?.25:0,sheen:cover?.5:nap?.22:suede?.10:.12,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},suede_:{value:suede||nap?1:0},lacquer_:{value:shiny?1:0},peaked_:{value:suede?1:0},band_:{value:shiny&&which===1?0:1},used_:{value:which===4?.42:.80},full_:{value:nap?2.5:suede?2.38:1},grainy:{value:shiny?.12:1},steel_:{value:new T.Vector3(...([[.30,.29,.28],[.075,.076,.080],[.42,.36,.27],[.050,.044,.036],[.13,.13,.135],[.42,.42,.43]] as P3[])[which])}},'uniform vec3 tone0,tone1,steel_;uniform float gems,grainy,suede_,full_,lacquer_,peaked_,band_,used_;float relief_,soft_,glaze_,peak_,gem_,worn_,nick_,metal_,strip_,floor_,mark_,dusty_,wire_;vec2 cut_;',`
+ return stuff({rough:cover?.5:shiny?.26:nap?.92:.86,shine:nap?.4:suede?.42:cover?1:.5,graze:shiny?1:nap?.1:suede?.22:undefined,coat:cover?0:shiny?.9:suede?.55:0,coatRough:which===4?.17:suede?.34:.085,fibres:cover?undefined:nap?.3:suede?.25:0,sheen:cover?.5:nap?.22:suede?.10:.12,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},suede_:{value:suede||nap?1:0},lacquer_:{value:shiny?1:0},peaked_:{value:suede?1:0},band_:{value:shiny&&which===1?0:1},used_:{value:which===4?.42:.80},full_:{value:nap?2.5:suede?2.38:1},grainy:{value:shiny?.12:1},steel_:{value:new T.Vector3(...([[.30,.29,.28],[.075,.076,.080],[.42,.36,.27],[.050,.044,.036],[.13,.13,.135],[.42,.42,.43]] as P3[])[which])}},'uniform vec3 tone0,tone1,steel_;uniform float gems,grainy,suede_,full_,lacquer_,peaked_,band_,used_;float relief_,soft_,glaze_,peak_,gem_,worn_,nick_,metal_,strip_,floor_,mark_,dusty_,wire_;vec2 cut_;',`
   // What the piece is made of (dress.py): shell, strip of suede, floor of an intake, metal, our mark.
   float made_=trim.a<.5?trim.g:-1.;strip_=${cover?'0.':'step(.1,made_)*step(made_,.3)*band_'};floor_=${cover?'0.':'step(.3,made_)*step(made_,.5)'};metal_=${cover?'0.':'step(.5,made_)*step(made_,.7)'};mark_=${cover?'0.':'step(.7,made_)'};
   float fine=nn(body*2600.),far_px=length(fwidth(body)),bear_=atan(at.y,at.x);
   // The strip is suede: a short nap that lies one way here and another way there, and is pale at a flat angle.
   float lie_=nn(body*vec3(70.,50.,110.)+5.)*.35+nn(body.zxy*vec3(260.,200.,320.))*.30+nn(body.yzx*900.)*.35,flat_=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
-  peak_=step(.5,trim.a);soft_=suede_*(1.-peaked_*peak_);glaze_=max(lacquer_,peaked_*peak_);float brushed_=nn(body*vec3(26.,19.,34.)+11.)*.6+nn(body.zxy*vec3(61.,47.,55.))*.4;
+  peak_=step(.5,trim.a);soft_=suede_*(1.-peaked_*peak_);glaze_=max(lacquer_,peaked_*peak_);satin_=.20*lacquer_*peak_;float brushed_=nn(body*vec3(26.,19.,34.)+11.)*.6+nn(body.zxy*vec3(61.,47.,55.))*.4;
   vec3 skin_=mix(tone0*(1.+grainy*(.22*fine-.11)),(tone0*1.05+.0022)*(.66+.68*mix(lie_,.5,.45*peak_))*(.86+.28*brushed_),soft_);
   diffuseColor.rgb=mix(skin_,(tone1*1.15+.0045)*(.62+.76*lie_)*(1.+1.6*flat_*flat_*flat_),strip_);
   // Small cut stones set close together in the strip.
@@ -350,7 +362,7 @@ export function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,whi
   relief_=-.0006*bound_+.0003*stitch_-.00005*nick_+.000022*grainy*fine*exp(-far_px*1600.)+.0009*wire_*floor_*exp(-far_px*700.)+.00022*lie_*max(strip_,.5*soft_*(1.-peak_))*exp(-far_px*500.);
  `,'roughnessFactor=mix(roughnessFactor,.94,strip_*(1.-gem_));roughnessFactor=mix(roughnessFactor,.40+.5*(1.-wire_),floor_);roughnessFactor=mix(roughnessFactor,.30,metal_);roughnessFactor-=.20*soft_*peak_;roughnessFactor+=(.10*(.5-worn_)-.10*nick_+.18*dusty_)*(1.-gems)*(1.-strip_)*(1.-metal_);roughnessFactor=mix(roughnessFactor,.08,gem_);',`metalnessFactor=metal_;normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));`,`
   // Only the shell is lacquered. Suede, wire and hollow swallow the light.
-  float clear_=glaze_*(1.-max(strip_*(1.-gem_),max(floor_,metal_)));clearcoatSpecularDirect*=clear_;clearcoatSpecularIndirect*=clear_;
+  float clear_=glaze_*(1.-.35*lacquer_*peak_)*(1.-max(strip_*(1.-gem_),max(floor_,metal_)));clearcoatSpecularDirect*=clear_;clearcoatSpecularIndirect*=clear_;
   {float dull_=max(.9*strip_*(1.-gem_),.7*floor_*(1.-wire_)),bright_=mix(1.,full_,max(metal_,gem_));reflectedLight.directSpecular*=bright_;reflectedLight.indirectSpecular*=bright_;reflectedLight.directSpecular*=1.-dull_;reflectedLight.indirectSpecular*=1.-dull_;reflectedLight.indirectDiffuse*=1.-.6*floor_;reflectedLight.directDiffuse*=1.-.5*floor_;}`)
 }
 const pal:[number,number,number,number,number][]=[

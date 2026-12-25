@@ -10,7 +10,8 @@
 .week .chart .was{stroke-width:.1rem;stroke-opacity:.5}
 .week .chart circle{fill:var(--white)}
 /* The days. What is done stands in wide capitals, the day small above it. */
-.week .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.week .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.week .bar .weekday:not(.here),.week .days .weekday:not(.here){background:var(--plate);border-top:1px solid var(--rim)}
 .week .bar .weekday{position:relative;display:grid;grid-template-rows:auto 2.1em auto;justify-items:center;align-content:start;gap:.2rem;min-height:5.4rem;padding:.55rem calc(.3rem + var(--redge)) .4rem .3rem;font-size:1.06rem;text-align:center;white-space:normal}
 .week .weekday b{font-size:.86rem;font-weight:640;color:var(--soft)}
 .week .weekday strong{display:grid;align-content:center;font-size:1em;font-weight:760;line-height:1.05;hyphens:manual}

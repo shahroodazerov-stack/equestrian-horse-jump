@@ -106,7 +106,7 @@ tr.me .mates{color:var(--ink)}
 .talk p{margin:0 0 .4em;max-width:46ch}
 .says{font-size:1.1em;font-weight:500;line-height:1.38;color:var(--white)}
 .sees{color:var(--soft);font-size:.96em}
-.talk .mine{font-size:1.06em;font-weight:500;line-height:1.38;color:var(--soft);padding-left:1.1em;border-left:2px solid var(--white);margin:.7em 0}
+.talk .mine{font-size:1.06em;font-weight:500;line-height:1.38;color:var(--soft);margin:.7em 0}
 .replies{display:grid;justify-items:start;gap:.15rem;margin:.7em 0 0 -.7em}
 .replies button{text-align:left;padding:.42em .7em;font-size:1.06em;font-weight:500;line-height:1.38;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
 .replies button:hover,.replies button:focus-visible{background:var(--white);color:var(--ink);outline:0;text-decoration:none}
@@ -178,12 +178,12 @@ tr.me .mates{color:var(--ink)}
 .strength .rungs .real{font-weight:650;color:var(--white)}
 .strength .rungs i:last-child{transform:translateX(-86%)}.strength .rungs i:last-child:before{left:86%}
 .strength .about{margin:.35rem 0 .2rem;font-size:1.1rem;font-weight:500;line-height:1.38;color:var(--white)}
-.advised{border-left:2px solid var(--white);padding-left:1rem;margin:0 0 1rem}
+.advised{margin:0 0 1rem}
 .advised p{margin:0 0 .3rem}
 @media (min-width:900px) and (min-aspect-ratio:7/5){.founding .heads .pic{aspect-ratio:2.1}.founding .strength output{font-size:2.1rem}.founding .tag{margin-top:.6rem}.founding :is(p,.lands,.heads){margin-bottom:.45rem}.founding .field{margin-bottom:.6rem}}
 /* After something went wrong: what is left to do. */
 .wayon{margin:0 0 1.2rem}
-.wayon .what{border-left:2px solid var(--red);padding-left:1rem;margin-bottom:.8rem}
+.wayon .what{margin-bottom:.8rem}
 .wayon .what p{margin:0 0 .35em}
 .wayon ul{list-style:none;margin:0;padding:0}
 .wayon li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1.4rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--line)}
@@ -191,7 +191,7 @@ tr.me .mates{color:var(--ink)}
 .wayon li b{font-size:1.12rem;font-weight:700;font-stretch:92%;line-height:1.3;color:var(--white)}
 .wayon li p{margin:.1rem 0 0;max-width:52ch}
 .wayon li small{color:var(--soft)}
-.wayon.short{border-left:2px solid var(--red);padding-left:1rem;margin-top:.9rem}
+.wayon.short{margin-top:.9rem}
 .wayon.short p{margin:0 0 .35em}
 /* A horse of the market. */
 .gap small{font:430 1rem/1 'Saira Variable',Arial,sans-serif;color:var(--soft);margin-left:.6em}

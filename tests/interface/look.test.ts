@@ -34,6 +34,8 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/interface/stage.css','text-transform:uppercase','The name of a page and what one can choose stand in wide capitals'],
  ['web/interface/before.css','linear-gradient(','Before a ride the letters stand on the living arena, on its upper and lower edge: the shade of the stage comes from the side'],
  ['web/interface/front.css','text-transform:uppercase','The choices of the main menu'],
+ ['web/interface/before.css','text-transform:uppercase','The place, and the choice that begins the ride'],
+ ['web/interface/after.css','text-transform:uppercase','The place, and the names of the two blocks of a result'],
  ['web/interface/place.css','text-transform:uppercase','The names of the places and the classes are what one chooses here'],
  ['web/interface/season.css','text-transform:uppercase','The pages of the career, its places and its classes are what one chooses there'],
  ['web/interface/setup.css','text-transform:uppercase','The groups of the settings are chosen like the lines of a menu'],

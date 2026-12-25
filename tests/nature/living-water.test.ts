@@ -1,5 +1,6 @@
 // The water of the physics on its way to the card: every place keeps its texel, a wave
 // goes up the bank, slopes point the right way, and a jump in time changes nothing.
+import {busy} from '../cpu'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -42,7 +43,7 @@ const w=wade(new Water(c));assert.ok(lay(w,150,false)&&living.liveAt.value.w===1
 {const want=[Array.from(sheet),Array.from(marks)];wade(w);rested();lay(w,150,false);assert.deepEqual([Array.from(sheet),Array.from(marks)],want)}
 // 3. What it costs: far less than a tick.
 {
- let time=0,n=0;const all=new Water(c);wade(all,0,400,tick=>{const t=performance.now();lay(all,tick,false);time+=performance.now()-t;n++})
+ let time=0,n=0;const all=new Water(c);wade(all,0,400,tick=>{const t=busy();lay(all,tick,false);time+=busy()-t;n++})
  console.log('Milliseconds a tick to fill the sheets',+(time/n).toFixed(3));assert.ok(time/n<4)
 }
 // 4. Without water there is nothing to look up.

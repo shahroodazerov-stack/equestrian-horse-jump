@@ -122,8 +122,8 @@ function ringside(s:Side){
   if(c>2.6){for(const [u,v,q,who] of [[-.62,-7.05,.9,'loge'],[-.12,-7.32,-.5,'loge'],[.42,-6.98,-.9,'loge'],[-1.12,-7.42,.4,'loge']] as const)if(x+u>a+.3&&x+u<c-.3)k.person(x+u,Y+step+.02,v,false,q,who);continue}
   // Behind them, a step higher, the long table of the same house, elbow to elbow.
   const wide=w-.34,n=max(3,floor(wide/.60)),zt=-7.13-.06*t,Yt=Y+step,yt=Yt+.755;board(b,x,Yt,zt,wide,.70,.75,low,i);laid(s,Array.from({length:n},(_,e)=>[x-wide/2+wide*(e+.5)/n,zt-.16,PI]),yt,i+3,low)
-  posy(b,x,yt,zt+.06,0,low);bouquets.push({at:[x,yt,zt+.06],tall:false});candle(s,x-wide*.27,yt,zt+.10,low);candle(s,x+wide*.24,yt,zt+.12,low);if(!low)bucket(b,x+wide*(t>.5?.38:-.36),yt,zt+.14,t>.5?1:-1)
-  for(let e=0;e<n;e++){const px=x-wide/2+wide*(e+.5)/n+.05*(r()-.5),pz=zt-.70-.07*r(),turn=(r()-.5)*.5;stool(b,px,Yt,pz,turn,true,chair(),0xd9d2c0);if(r()<.94)k.person(px,Yt+.03,pz,true,turn,'loge')}
+  if(!low)posy(b,x,yt,zt+.06,0,low);bouquets.push({at:[x,yt,zt+.06],tall:false});candle(s,x-wide*.27,yt,zt+.10,low);candle(s,x+wide*.24,yt,zt+.12,low);if(!low)bucket(b,x+wide*(t>.5?.38:-.36),yt,zt+.14,t>.5?1:-1)
+  for(let e=0;e<n;e++){const px=x-wide/2+wide*(e+.5)/n+.05*(r()-.5),pz=zt-.70-.07*r(),turn=(r()-.5)*.5;if(!low)stool(b,px,Yt,pz,turn,true,chair(),0xd9d2c0);if(r()<.94)k.person(px,Yt+.03,pz,true,turn,'loge')}
   if(t>.45)k.person(t>.7?c-.36:a+.36,Y+.02,-6.05,false,(t>.7?-1:1)*.35,i%2?'waiter':'loge')}
  behind(s,X0,Y,z1)
  // Behind the steps stands what the kitchen sent up and nobody has taken back: crates, linen in a cage, a tray of glasses.

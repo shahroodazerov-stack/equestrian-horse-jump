@@ -26,7 +26,7 @@
 .team{background:var(--team);color:var(--onteam)}
 /* Letters. Titles and large figures are wide and heavy, what one reads is narrower. */
 h1,h2,h3,h4,p{margin:0}
-h1,h2{font-size:2.7rem;font-weight:800;font-stretch:92%;line-height:1}
+h1,h2{font-size:2.21rem;font-weight:900;font-stretch:125%;line-height:1}
 /* The mark: the name of the game in the widest letters. */
 .mark.mark{font-size:clamp(1.4rem,min(2.15rem,4.8vh),6vw);font-weight:900;font-stretch:125%;letter-spacing:-.012em;text-transform:uppercase;line-height:1;white-space:nowrap}
 h3{font-size:1.25rem;font-weight:700;font-stretch:92%;line-height:1.2}

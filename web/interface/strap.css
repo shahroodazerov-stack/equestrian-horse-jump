@@ -55,7 +55,7 @@
 @keyframes strap-left{40%{transform:translateX(-.5em)}}@keyframes strap-right{40%{transform:translateX(.5em)}}
 .hud.signed #spoken{visibility:hidden}
 @media (pointer:coarse){.hud>.sign{bottom:calc(2.4vh + 68px)}}
-body.hc :is(.strap,.hud>.sign){outline:.13rem solid #fff}
+body.hc :is(.strap>div,.hud>.sign){outline:.13rem solid #fff}
 @media (prefers-reduced-motion:reduce){.strap .pens.hit b,.hud>.sign i{animation:none}}
 /* A small window: smaller figures. An upright one has no row for the name, the card had it. */
 @media (max-width:1000px){.strap .me{height:3.7em}.strap .bib{font-size:1.7em}.strap .pens{min-width:2.4em;padding:0 .5em}.strap .pens b,.strap .time b{font-size:1.9em}.strap .who small{display:none}}

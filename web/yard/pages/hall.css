@@ -16,7 +16,7 @@ body.hall-dark canvas#arena{opacity:.5}
 .nave .actions button:not(.primary){padding:.6rem 1.5rem .6rem var(--in)}
 .nave .worth{margin-top:.5rem}
 .nave .two{display:flex;gap:2rem;font-size:1.5rem;font-weight:520;font-stretch:92%;line-height:1;align-items:baseline;font-variant-numeric:tabular-nums}
-.nave .two i{font-style:normal;font-size:3rem;font-weight:760;font-stretch:92%}
+.nave .two i{font-style:normal;font-size:2.46rem;font-weight:900;font-stretch:125%}
 .nave .two em{font-style:normal;font-weight:640}
 @media(max-width:760px),(max-aspect-ratio:10/11){
  .nave.panel:before{inset:0 0 -52vh}

@@ -9,7 +9,7 @@ body.in-evening #behind{visibility:hidden}
 .evening header{position:absolute;left:var(--edge);top:6vh;max-width:min(34vw,30rem)}
 .evening.stage h1{font-size:min(3.9rem,5.1vw)}
 .evening .when{margin-top:.8rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
-.evening.afterwards .when{font-size:3.4rem;font-weight:720;font-stretch:92%}
+.evening.afterwards .when{font-size:2.79rem;font-weight:900;font-stretch:125%}
 .evening .next{position:absolute;right:var(--edge);top:6.2vh;font-size:1.32rem;font-stretch:92%;line-height:1.1;color:#fff;font-weight:470;text-align:right}
 .evening.afterwards .next{display:none}
 .evening .next b{margin-left:.5em;font-weight:720}

@@ -31,7 +31,7 @@ function standing(site:number){
 function told(){
  const {c,rows,time,place,next}=standing(siteOf()),stop=stops[siteOf()]
  const mine=time===undefined?tr`First to beat: ${rider(next!.name)}, ${next!.time.toFixed(2)} s`:next?tr`${rider(next.name)} is ${(time-next.time).toFixed(2)} s ahead`:tr`Nobody was ever quicker here`
- return `<aside class="told"><p class="at">${teamFlag(placeAt(siteOf()).flag)}<b>${stop.name}</b><span>${counted(fencesOf(c),'fence')}</span></p><p class="best">${time===undefined?'':`<b>${tr`${time.toFixed(2)} s, ${ordinal(place)} of ${rows.length+1}`}</b> `}${mine}</p><p class="way">${say(c.question)}</p></aside>`
+ return `<aside class="told"><p class="at">${teamFlag(placeAt(siteOf()).flag)}<b>${stop.name}</b><span>${counted(fencesOf(c),'fence')}</span></p><p class="best">${time===undefined?'':`<b>${tr`${time.toFixed(2)} s, ${ordinal(place)} of ${rows.length+1}`}</b> `}${mine}</p><p class="asks">${say(c.question)}</p></aside>`
 }
 const lines=()=>`<div class="body lines">${places.map(({site},i)=>{const {time,place}=standing(site);return `<button data-act="town${i}" aria-pressed="${i===at}">${spelt(stops[site].city)}${time===undefined?'':`<small>${ordinal(place)}</small>`}</button>`}).join('')}</div>`
 const foot=()=>`<footer class="bar"><div class="actions"><button class="primary" data-act="town-ride">${tr`Ride`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer>`
