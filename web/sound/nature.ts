@@ -7,7 +7,7 @@ import {bedsOf,callOf,covered,voicesOf,type Bed} from './air'
 import type {Packs} from './pack'
 import {awake,release} from './sounding'
 import {beat,yardOf} from './yard'
-import {bedOf,burns,onceOf,place,sights,type Sight} from './sights'
+import {band,bedOf,blowsOf,burns,onceOf,place,sights,type Sight} from './sights'
 import {aroundOf,eventsOf,greeting,holds} from './world'
 // A bird, or something that somebody does in the yard.
 type Call={at:number,sound:string,take:number,db:number,pan:number,near:number,inside?:boolean}
@@ -31,7 +31,10 @@ export class Nature{
  private readonly now=weather()
  // The big moment of a course across the country, while it lasts, and since when.
  sight?:()=>Sight|undefined
+ band?:()=>Sight|undefined
  private began?:number
+ private ran?:number
+ private blew=0
  private seen=0
  // The breath of the burner that is to be heard now, and the time at which its recording ends.
  private flame?:{node:AudioBufferSourceNode,gain:GainNode,ends:number}
@@ -50,6 +53,7 @@ export class Nature{
   const w=weatherAt(conditionsOf(c),tick/120,this.now),on=new Set<Bed>()
   for(const l of [...bedsOf(c,s,w),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
   const big=c.land&&this.sight?.();if(big)this.look(c.land!,big,s,t,now,on);else{this.began=undefined;if(this.flame)this.burn(c.land??'',{level:0,at:{x:0,y:0,z:0}},s,now)}
+  const run=c.land?this.band?.():undefined;if(run)this.race(run,s,t,now,on);else this.ran=undefined
   for(const [bed,l] of this.loops)if(!on.has(bed)){this.loops.delete(bed);this.end(l,1.2)}
   if(t+.4>this.given){for(const b of eventsOf(c,this.given,t+.4,this.turn))if(!holds(s,c))this.call(b,now+Math.max(0,b.at-t),false);this.given=t+.4}
   if(v)for(;;this.next++){
@@ -60,6 +64,13 @@ export class Nature{
    const b=yardOf(this.work,s,covered(s,w),w.rain);if(this.work*beat>t+.4||b&&b.at>t+.4)break
    if(b&&b.at>=t)this.call(b,now+b.at-t,b.sound==='neigh'||b.sound==='hammer')
   }
+ }
+ private race(m:Sight,s:Float32Array,t:number,now:number,on:Set<Bed>){
+  const l=band(m,s);if(!l){this.ran=undefined;return}
+  on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)
+  if(this.ran===undefined||t<this.ran){this.ran=t;this.blew=0}
+  const to=t-this.ran+.2;for(const [at,sound,db] of blowsOf(this.blew,to))this.call({at,sound,take:Math.round(at)+1,db,pan:l.pan,near:.7},now+Math.max(0,this.ran+at-t),false)
+  this.blew=to
  }
  private look(land:string,m:Sight,s:Float32Array,t:number,now:number,on:Set<Bed>){
   const l=bedOf(land,m,s);if(l){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}

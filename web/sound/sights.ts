@@ -37,6 +37,10 @@ export function bedOf(land:string,m:Sight|undefined,s:ArrayLike<number>):{bed:No
  const {far,pan}=place(m,s)
  return {bed:v.bed,db:v.db-20*Math.log10(Math.max(1,far/v.near))+20*Math.log10(Math.max(.03,smooth(0,.8,m.level))),pan}
 }
+// Horses that run beside him while something else is going on in that country: their hooves in
+// the grass, and one of them blows. In the Alps they are the big moment themselves.
+export const band=(m:Sight|undefined,s:ArrayLike<number>)=>bedOf('alps',m,s)
+export const blowsOf=(from:number,to:number)=>onceOf('alps',from,to)
 // What comes once, between two moments of it, in seconds since it began.
 // Where the picture says when it burns, the fixed times of the burner are not needed.
 export const onceOf=(land:string,from:number,to:number,flame=false)=>(sights[land]?.once??[]).filter(([t,sound])=>t>=from&&t<to&&!(flame&&sound==='burner'))

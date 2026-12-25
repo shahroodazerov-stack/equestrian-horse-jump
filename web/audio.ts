@@ -97,6 +97,8 @@ export class ArenaAudio{
  private nature?:Nature
  // Where the big moment of a course across the country is, from the picture of it.
  sight?:()=>Sight|undefined
+ // Horses that run beside him besides.
+ band?:()=>Sight|undefined
  private active?:Sounding
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
@@ -192,7 +194,7 @@ export class ArenaAudio{
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
   this.songs=new Programme(a,this.music);this.free=new Freestyle(a,this.songs.desk)
   this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
-  this.nature.sight=()=>this.sight?.()
+  this.nature.sight=()=>this.sight?.();this.nature.band=()=>this.band?.()
   this.amb.connect(this.channels.space)
   const send=this.send!;send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
