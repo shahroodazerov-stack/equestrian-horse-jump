@@ -93,6 +93,34 @@ The table above is a horse by himself on a straight line. In a round the wave of
 - **Downhill a hind foot was 12 cm higher from one tick to the next** as it left the ground, and the stifle shut by 38° in a sixtieth of a second. The core counts the height of the ground behind him twice there and forgets it within a tenth of a second. `twiceHill` in `web/horse/gait-limb.ts` takes it off again.
 - A stride lasts .53 to .55 s, real ones .48 to .50 at this pace [CC E]: simulation.
 
+### The figures of the dressage horse
+
+25 December 2026, riding 29, a Grand Prix Special that is ridden with reins, legs and weight alone (`aids` in `tools/riding/dressage.ts`), the middle stride of each figure. `npx tsx tools/gait/court.ts` measures it, `tests/gait/court.test.ts` watches it. "Trunk" is the mean of withers and croup.
+
+| | Before | Now | Real | Verdict |
+| --- | --- | --- | --- | --- |
+| **Piaffe**, trunk up and down | 13.8 cm | 7.0 cm | 6.9 ± 2.1 cm [EE] | right |
+| **how far he sits**, croup below that of a standing horse | 4 cm, he stood | 15 cm | no height found. The hind legs give by 7.8 % of their length, more than in passage and trot, the forelegs by 1.5 % [EE] | right by the order: piaffe, passage, trot |
+| he goes uphill, croup to withers | 3° | 13° | – | by eye |
+| neck above level | 36° | 52° | – | by eye. The poll is the highest point |
+| hips roll | .2° | 3.5° | – | by eye. The back swings |
+| forefoot, hind foot come up | 37, 27 cm | 39, 28 cm | the middle of the other cannon, about 36, and just above the fetlock [FF] | right |
+| **Passage**, trunk up and down | 9.3 cm | 9.6 cm | 11.1 ± 1.7 cm [EE] | right, a little low |
+| goes on | 1.18 m/s | same | 1.2 to 1.9 m/s [FF] | slow: simulation |
+| **Collected trot**, trunk up and down | 7.4 cm | 7.6 cm | 7.7 ± 1.5 cm [EE] | right |
+| in the air | 2 % of a stride | same | 9.1 %, in the passage 4.8 % [FF] | none to speak of: simulation |
+| **Extended trot**, stride | 3.48 m | same | 3.55 m [GG] | right |
+| **Collected canter**, stride | .62 s | same | .63 s, in the air for .01 s of it [HH] | right |
+| croup up and down | 6.6 cm | 10.4 cm | no figure found. 16 to 24 cm at 5.8 m/s [A] | by eye, it hung on a rail |
+| **Pirouette**, stride | .65 s | same | .88 s, four beats and no moment in the air [HH] | too quick: simulation |
+| **Extended canter**, nose ahead of the plumb line | -1.3° | 9.7° | in front of it, by the rules of the sport | right |
+| **Extended walk**, stride | 2.07 m in 1.12 s | same | 1.93 m in 1.06 s [II] | right |
+| Working trot and medium walk, neck above level | 28°, 17° | 33°, 25° | – | by eye. He hung it |
+
+- **He stood in the piaffe.** What gathers a horse hung on his pace, so that nobody stands in a halt like one in the passage, and in the piaffe the pace is nought. Now it hangs on whether he is gathered in trot or canter (`gathered` in `web/horse/schooled.ts`), and the neck no longer falls by 14° on the way out of the piaffe into the passage.
+- **No horse is strung out at .32.** The core of riding 29 calls that the frame of one whom nobody gathers. Measured by the numbers of the arena he was half come apart at every walk and every working trot.
+- **The croup** has a wave of its own at the canter and in the passage, as a jumper has it (`web/horse/stride-behind.ts`), only smaller.
+
 ### Trot at 3.3 m/s
 
 | | Before | Now | Real | Verdict |
@@ -383,6 +411,10 @@ Version 23 has the longer contact at canter, trot and gallop, the long walk, the
 3. **The swing of a forefoot** goes up to 1.49 m ahead and comes back to 1.34 m. No leg is so long. 1.36 would do, and `overshoot` could go.
 4. **The strides to a fence** are counted anew by up to a whole stride in one tick (`St.Left`). The pose goes by metres because of that.
 
+5. **At the boards of the dressage court** `sim/ride29.cpp` holds his place (`s.u=clamp(s.u,-10,10)`) and lets the pace be: he trots on the spot at 2.6 m/s and all four feet slide, for up to three seconds in a corner that is ridden too deep. The pace should end where the way does, or the horse turn away from the boards by himself, as any horse does.
+6. **A slope counted twice.** `groundFeet` in `sim/ride27.cpp` takes `f.y` with the height of the ground in it for the way a foot goes on by itself (`w.splice`), and adds that height again at the end. `twiceHill` in `web/horse/gait-limb.ts` takes it off and must go when that is repaired.
+7. **The pirouette** goes at the beat of a collected canter, .65 s to a stride. Real ones take .88 [HH].
+
 If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swingLift` in `web/horse/gait-limb.ts` adds 60 to 72 % to it for the eye and must then go.
 
 ## How we measure
@@ -428,5 +460,10 @@ If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swin
 | BB | Johnson and Moore-Colyer 2009, the back at the canter and gallop on a treadmill, 6 to 8 m/s | **Abstract only.** The loin moves by 6.1, 6.3, 6.6 and 7.2° at 6, 6.5, 7 and 8 m/s |
 | CC | Parsons, Pfau and Wilson 2008, galloping up a slope. *J Exp Biol* 211, 935 and 945 | **Parts of the text.** 8 to 12 %: 2.01 to 2.08 strides a second at 9.5 m/s, 2.10 to 2.17 at 12.5 |
 | DD | A study of racehorses near the end of a race, PubMed 33993952, and a pilot study on a treadmill | **Abstracts only.** 2.34 to 2.21 strides a second; the trunk 3 cm more up and down |
+| EE | Hobbs and Clayton 2019, *Collisional mechanics of the diagonal gaits of horses over a range of speeds*. *PeerJ* 7, e7689. PMC6753918 | Table 1. Three highly trained horses in piaffe, passage and slow trot |
+| FF | Clayton and Hobbs 2019, *A Review of Biomechanical Gait Classification with Reference to Collected Trot, Passage and Piaffe in Dressage Horses*. *Animals* 9, 763. PMC6826507 | Full text, without its figures |
+| GG | Clayton 1994, collected, working, medium and extended trot. *Equine Vet J* | **Abstract only.** 2.50, 2.73, 3.26 and 3.55 m |
+| HH | Burns and Clayton 1997, the collected canter and the canter pirouette. *Equine Vet J* | **Abstract only.** .629 s and .879 s |
+| II | Clayton 1995, collected, medium and extended walk. *Am J Vet Res* | **Abstract only.** 1.57 to 1.93 m, 1.159 to 1.064 s |
 
 Not used: the recordings of the PFERD project. Their terms could not be read.
