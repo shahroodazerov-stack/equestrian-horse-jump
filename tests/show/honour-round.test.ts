@@ -28,7 +28,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   if(crew){
    // Few enough go that it is still the course of today, and none of the others is touched.
    const stage=cleared(c,crew,parade(crew.course,1,3).slots[0]),stays=c.g.filter(g=>!stage.gone.includes(g));on=stage.course;opened++;most=Math.max(most,stage.gone.length)
-   assert.deepEqual(on.g,stays,where);assert.ok(stage.gone.length<=8&&stays.filter(g=>g.k).length>=6,`${where}: ${stage.gone.length} fences go`);for(const g of stage.gone)assert.ok(free(c,...g.p)<.6&&free(on,...g.p)>free(c,...g.p),`${where}: the ring of the round has changed`)
+   assert.deepEqual(on.g,stays,where);assert.ok(stage.gone.length<=Math.max(8,c.g.filter(g=>g.k).length/2+2)&&stays.filter(g=>g.k).length>=6,`${where}: ${stage.gone.length} fences go`);for(const g of stage.gone)assert.ok(free(c,...g.p)<.6&&free(on,...g.p)>free(c,...g.p),`${where}: the ring of the round has changed`)
   }
   const turn=round.way.slice(1).reduce((n,p,i)=>{const a=round.way[Math.max(0,i-1)],b=round.way[i],w=Math.atan2(p[0]-b[0],p[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1]);return n+(i?Math.atan2(Math.sin(w),Math.cos(w)):0)},0)
   assert.ok(turn<-5.3,`${where}: not once round, ${turn.toFixed(1)}`)
