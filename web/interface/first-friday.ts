@@ -15,7 +15,7 @@ export function firstShow(c?:Career):{day:number}|undefined{
  const list=classes(s),today=list[v.next]?.day,had=v.done.flatMap((d,i)=>d?[list[i].day]:[])
  return today===undefined?undefined:{day:new Set([...had,today]).size}
 }
-type Known=Pick<Disk,'best'|'rides'|'career'>
+type Known=Pick<Disk,'best'|'rides'|'career'|'reins'>
 type Held=Pick<Settings,'help'|'cues'|'aids'>
 // Before the first ride of a career. True where the assists are other ones now.
 export function asNovice(disk:Known,cfg:Held):boolean{

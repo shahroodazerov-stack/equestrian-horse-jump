@@ -37,6 +37,8 @@ function ride(q:Step|undefined){
  if(!q)return
  giveBack();lend(without(aidsOf(app.cfg),q),c=>c===schooling,q);pick(schooling,'train',true)
 }
+// The ride that comes is another one: what was lent for the last one goes back before it starts.
+export const lentFor=(c:Course)=>{if(open&&!open.keep(c))giveBack();return !!open}
 const here=()=>open?.q&&open.keep(app.course)?{...open,q:open.q}:undefined
 // Before the ride: which help is off, and what the rider does in its place.
 export const task=()=>{const o=here();if(!o)return '';const {keys,yours}=aidLine(o.q.k);return `<h4>${tr`${nameOf(o.q)}: off`}</h4><p>${o.q.k==='eye'&&o.q.to?tr`The horse makes up half a metre before a fence, no more.`:keys+' '+yours}</p>`}
