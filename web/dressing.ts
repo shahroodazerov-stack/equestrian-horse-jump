@@ -3,7 +3,7 @@ import {sow,potted} from './flora'
 import * as T from 'three'
 import {fordsOf,suggested,type Course,type Gate} from '../content/courses'
 import {heightOn} from './wild-relief'
-import {waterLine} from './nature/water-line'
+import {waterAt} from '../content/country'
 import {biomes} from './wild-lands'
 import {V,mesh,box,rod,group,bake} from './mesh'
 import {roping} from './nature/roping'
@@ -18,7 +18,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate,low=false){
  const at=(x:number,z:number)=>heightOn(c,g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
  // Posts and tents keep to dry ground, and off the longer way of the fence behind this one.
  const lane=c.land?suggested(c,true).filter(p=>Math.hypot(p[0]-g.p[0],p[1]-g.p[1])<42):[]
- const dry=(x:number,z:number)=>{if(!c.land)return true;const a=g.p[0]+x*g.d[1]-z*g.d[0],b=g.p[1]-x*g.d[0]-z*g.d[1];return !lane.some(p=>Math.hypot(p[0]-a,p[1]-b)<4.2)&&heightOn(c,a,b)>(waterLine(c,a,b)??-99)+.12}
+ const dry=(x:number,z:number)=>{if(!c.land)return true;const a=g.p[0]+x*g.d[1]-z*g.d[0],b=g.p[1]-x*g.d[0]-z*g.d[1];return !lane.some(p=>Math.hypot(p[0]-a,p[1]-b)<4.2)&&heightOn(c,a,b)>(waterAt(c,a,b)??-99)+.12}
  const ink=c.land?biomes[c.land].canvas:0x0d52a0,linen=c.land?0xf3ecdc:0xfffcef
  const furniture=group(local),runs:P[][]=[]
  for(const side of [-1,1]){
@@ -71,7 +71,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate,low=false){
  for(const side of [-1,1]){
   const x=side*(g.w/2+.72),z=-g.l*.51
   // No gardener plants them in a pond.
-  if(c.land){const u=g.p[0]+x*g.d[1]-z*g.d[0],v=g.p[1]-x*g.d[0]-z*g.d[1];if(heightOn(c,u,v)<(waterLine(c,u,v)??-99)+.06)continue}
+  if(c.land){const u=g.p[0]+x*g.d[1]-z*g.d[0],v=g.p[1]-x*g.d[0]-z*g.d[1];if(heightOn(c,u,v)<(waterAt(c,u,v)??-99)+.06)continue}
   if(g.k!==7)sow(local,'patch',V(x,at(x,z),z),1.7*g.num+side,.86+.1*Math.sin(g.num*3+side),drifts[(g.num+(side>0?2:0))%drifts.length])
  }
 }

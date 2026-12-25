@@ -3,14 +3,13 @@
 // a slope one waits on, and not inside a hedge, a stone or a house.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
-import {inWater} from '../../content/country'
-import {waterLine} from '../nature/water-line'
+import {inWater,waterAt} from '../../content/country'
 import {claimed} from '../nature/claimed'
 import {heightOn} from '../wild-relief'
 
 const {abs,ceil,floor,hypot,max,min}=Math
 // The bed of a river lies deeper than the ground of the simulation says.
-export const dry=(c:Course,x:number,v:number,over=.10)=>heightOn(c,x,v)>=(waterLine(c,x,v)??-99)+over
+export const dry=(c:Course,x:number,v:number,over=.10)=>heightOn(c,x,v)>=(waterAt(c,x,v)??-99)+over
 export const steep=(c:Course,x:number,v:number)=>max(abs(heightOn(c,x+.5,v)-heightOn(c,x-.5,v)),abs(heightOn(c,x,v+.5)-heightOn(c,x,v-.5)))
 // Shoes are a hand's breadth away from the place itself, and one steps back from the edge.
 export const firm=(c:Course,x:number,v:number)=>!inWater(c,x,v)&&!claimed(c,x,v)&&dry(c,x,v)&&dry(c,x+.35,v)&&dry(c,x-.35,v)&&dry(c,x,v+.35)&&dry(c,x,v-.35)&&steep(c,x,v)<.45

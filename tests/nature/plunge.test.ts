@@ -3,8 +3,7 @@
 // high as it should, is down again in time and stays within what was set aside for it.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {trails} from '../../content/country'
-import {waterLine} from '../../web/nature/water-line'
+import {trails,waterAt} from '../../content/country'
 import {groundAt} from '../../content/courses'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
@@ -28,7 +27,7 @@ for(const land of ['alps','autumn','shore']){
   assert.ok(l.on.length<=slots&&l.drops<=limit.high&&low.drops<=limit.low);if(l.on.length<all.length)shed++
   // Most of what one sees is there: only at its very end something may give way.
   for(const q of all){
-   const deep=(waterLine(c,q.x,q.v)??-9)-groundAt(c,q.x,q.v)
+   const deep=(waterAt(c,q.x,q.v)??-9)-groundAt(c,q.x,q.v)
    if(q.kind<2)assert.ok(deep>.01,`${land} ${t}: water flies off dry land`);else assert.ok(deep<=.03&&share(q,false).drops<200,'only drips fall on land')
    assert.ok(t-q.tick<=lasts&&q.life<=1.6);if(q.landing&&q.tick===t){walls++;for(let i=0;i<=20;i++)top=Math.max(top,...[.2,.3,.4,.5].map(s=>way(q,i/20,0,q.side,s,1.1).up))}
   }

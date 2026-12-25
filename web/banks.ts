@@ -2,7 +2,7 @@ import {cast,roster} from './crowd'
 import {fordsOf,type Course,type Gate} from '../content/courses'
 import {heightOn} from './wild-relief'
 import {claimed} from './nature/claimed'
-import {waterLine} from './nature/water-line'
+import {waterAt} from '../content/country'
 import {rand} from './mesh'
 const {atan2}=Math
 
@@ -31,7 +31,7 @@ export function audience(c:Course){
     const d=(rope+margin)*side
     const x=g.p[0]+g.d[0]*f+g.d[1]*d,z=-g.p[1]-g.d[1]*f+g.d[0]*d
     // Nobody stands in the river.
-    if(c.land&&heightOn(c,x,-z)<(waterLine(c,x,-z)??-99)+.12||claimed(c,x,-z)){random();random();random();random();random();continue}
+    if(c.land&&heightOn(c,x,-z)<(waterAt(c,x,-z)??-99)+.12||claimed(c,x,-z)){random();random();random();random();random();continue}
     const width=.87+.22*random(),height=.873+.17*random()
     const angle=atan2(g.p[0]-x+(river?5:1)*g.d[0],-g.p[1]-z-(river?5:1)*g.d[1])+(random()-.5)*.46
     kind=(kind+1+Math.floor(random()*6))%8

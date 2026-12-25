@@ -8,7 +8,6 @@ import {biomes,type Biome} from './wild-lands'
 import {cascadeOf} from './nature/cascade'
 import {kept} from './nature/apron'
 import {cutCreeks,raiseBanks} from './nature/rooms'
-import {swell} from './nature/water-line'
 
 export const step=2.5,corridor=10.5
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -111,8 +110,6 @@ export function relief(c:Course):Relief|undefined{
  }
  // Banks beside a sunken way. Whoever rides up one is carried like on any other hill.
  raiseBanks(c,{x0,z0,nx,nz,step,route,level,h});cutCreeks(c,{x0,z0,nx,nz,step,route,level,h});for(let n=0;n<N;n++)rise_[n]=Math.max(h[n],level[n]-.95)-raw_[n]
- // The water stands higher in the picture where he goes through it (nature/water-line.ts).
- if(!l.strand)for(let n=0;n<N;n++)if(level[n]>-50||wane[n]>-50){const k=swell(c,f.local(x0+n%nx*step,-(z0+Math.floor(n/nx)*step))[0]);if(k){level[n]+=k;wane[n]+=k}}
  const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
  const half=new Uint16Array(2*N);
  // Banks and drops belong to every height that is asked for (nature/ground-steps.ts draws them). The map that grass

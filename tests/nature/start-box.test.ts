@@ -7,7 +7,6 @@ import {groundAt} from '../../content/courses'
 import {roster} from '../../web/crowd'
 import {boxOf,finishOf,gate,pen} from '../../web/nature/box-place'
 import {startBox} from '../../web/nature/start-box'
-import {swell,over,waterLine} from '../../web/nature/water-line'
 import {wayOf} from '../../web/nature/progress'
 import {relief} from '../../web/wild-relief'
 
@@ -37,16 +36,4 @@ for(const c of trails)for(const low of [false,true]){
  assert.ok(count<(low?14000:52000),`${c.name} ${low?'Performance':'full'}: ${count} triangles`)
  for(const p of roster){const {a,b}=own(box,p.x,p.z);if(Math.hypot(a,b)<16)assert.ok(Math.abs(a)>4.5,`${c.name}: somebody stands ${a.toFixed(1)} m beside the box`)}
 }
-// The ride keeps its own level. Only the picture stands higher, and only at the fords.
-for(const c of trails){
- const r=relief(c)!,way=wayOf(r),p:[number,number,number]=[0,0,0],whole=way.metres.at(-1)!,runs:number[][]=[];let run:number[]=[]
- for(let m=0;m<whole;m+=1){way.point(m,0,p);const [x,v]=p,w=waterAt(c,x,v),y=waterLine(c,x,v);assert.equal(w===undefined,y===undefined)
-  if(w!==undefined){assert.ok(y!>=w-1e-9&&y!<=w+over+1e-9);if(c.land==='shore')assert.equal(y,w)}
-  const deep=(y??-99)-groundAt(c,x,v);if(deep>0)run.push(deep);else{if(run.length>8)runs.push(run);run=[]}}
- if(c.land==='shore')continue
- assert.ok(runs.length>=2,`${c.name}: ${runs.length} fords`);for(const d of runs)assert.ok(Math.max(...d)>.24&&Math.max(...d)<.36,`${c.name}: a ford ${Math.max(...d).toFixed(2)} m deep`)
- assert.equal(swell(c,0),0,`${c.name}: the river is higher where nobody rides through it`)
-}
-// Under the drop at Burghley he lands in it.
-{const c=trails.find(t=>t.land==='autumn')!,g=c.g.find(g=>g.num===7&&!g.alt)!,at=(d:number)=>{const x=g.p[0]+d*g.d[0],v=g.p[1]+d*g.d[1];return waterLine(c,x,v)!-groundAt(c,x,v)};for(const d of [2.5,3.5,5,7])assert.ok(at(d)>.15&&at(d)<.35,`${d} m behind the drop the water is ${at(d).toFixed(2)} m deep`)}
-console.log('eight boxes, eight gates, two fords in each of seven lands')
+console.log('eight boxes and eight gates')

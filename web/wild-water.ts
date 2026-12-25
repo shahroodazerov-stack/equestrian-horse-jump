@@ -6,8 +6,7 @@ import {V} from './mesh'
 import {step,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
 import type {Skyline} from './wild-peaks'
-import {riverOf,tide} from '../content/country'
-import {swell,waterLine} from './nature/water-line'
+import {riverOf,tide,waterAt} from '../content/country'
 import {wakeShader,wakeUniform} from './shallows'
 import {breath,setWind,windShader} from './nature/wind'
 import {waterSheets,waveShader} from './nature/waves'
@@ -38,7 +37,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
   let j=0;for(let s=-span;s<=span;s+=m){
    if(!inside(s))continue
    const c0=river.centre(s),c1=(river.centre(s+2)-river.centre(s-2))/4,w=river.wide(s)+12,k=Math.hypot(1,c1),dir=f.at(1,c1),o=f.at(0,0)
-   across.forEach((a,i)=>{const [x,v]=f.at(s,c0+a*w);p.push(x,river.level(s)+swell(r.c,s)+(s<b_?r.b.falls!.rise:0),-v);along.push((dir[0]-o[0])/k,-(dir[1]-o[1])/k);if(j&&i&&!(s>b_&&s-m<=b_)){const t=j*n+i;index.push(t-n-1,t-n,t-1,t-1,t-n,t)}});j++
+   across.forEach((a,i)=>{const [x,v]=f.at(s,c0+a*w);p.push(x,river.level(s)+(s<b_?r.b.falls!.rise:0),-v);along.push((dir[0]-o[0])/k,-(dir[1]-o[1])/k);if(j&&i&&!(s>b_&&s-m<=b_)){const t=j*n+i;index.push(t-n-1,t-n,t-1,t-1,t-n,t)}});j++
   }
  }
  const sands=l.strand?(l.strand+100).toFixed(1):'0.' // beyond this the bed is not surveyed and falls away evenly
@@ -206,14 +205,14 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  // The sheet around the horse. The physics says where it lies, the river how high.
  if(!low&&!sea){
   const near=new T.Mesh(patch(),mat);near.name='River around the horse';near.frustumCulled=false;near.renderOrder=2;near.visible=false;root.add(near)
-  const level=(x:number,z:number)=>{const s=f.local(x,-z)[0];return river.level(s)+swell(r.c,s)},o=f.at(0,0)
+  const level=(x:number,z:number)=>river.level(f.local(x,-z)[0]),o=f.at(0,0)
   near.userData.settle=(x:number,z:number)=>{
    const L=level(x,z);liveLevel.value.set(L,level(x+1,z)-L,level(x,z+1)-L)
    const s=f.local(x,-z)[0],c1=(river.centre(s+2)-river.centre(s-2))/4,k=Math.hypot(1,c1),d=f.at(1,c1);liveFlow.value.set((d[0]-o[0])/k,-(d[1]-o[1])/k)
   }
  }
  // Where the pair can be mirrored: over water, and on sand that the sea has wetted.
- m.userData.level=(x:number,z:number)=>{if(sea)return -z>l.strand!-34&&r.height(x,-z)<tide+1?Math.max(tide,r.height(x,-z)):undefined;const w=waterLine(r.c,x,-z);return w!==undefined&&r.height(x,-z)<w+.6?w:undefined}
+ m.userData.level=(x:number,z:number)=>{if(sea)return -z>l.strand!-34&&r.height(x,-z)<tide+1?Math.max(tide,r.height(x,-z)):undefined;const w=waterAt(r.c,x,-z);return w!==undefined&&r.height(x,-z)<w+.6?w:undefined}
  streams(sc,root,r,{key,fill,sun,clock,low})
  pondGlass(root,r,{key,fill,sun,clock,low})
  lowMist(root,r,fog?.color??new T.Color(.6,.7,.8),sun,key,clock,low)

@@ -18,7 +18,7 @@
 // is why there was next to nothing to see before.
 import * as T from 'three'
 import {groundAt,type Course} from '../../content/courses'
-import {waterLine} from './water-line'
+import {waterAt} from '../../content/country'
 import {clip,rand} from '../mesh'
 import type {Impression} from '../footing'
 import type {Fall,Lens} from '../light/rain'
@@ -30,7 +30,7 @@ export const slots=22,lasts=186
 // lens: throws as far as the camera behind him. mass: 1 is a foreleg at a landing. side: 1 for a right leg. opens: seconds that a sheet is fed.
 export type Cast={tick:number,x:number,v:number,y:number,dir:number,speed:number,u:number,carry:number,mass:number,side:number,seed:number,kind:0|1|2,opens:number,life:number,landing:boolean,lens?:boolean}
 const smooth=(a:number,b:number,x:number)=>{const t=clip((x-a)/(b-a));return t*t*(3-2*t)}
-const depthAt=(c:Course,x:number,v:number)=>(waterLine(c,x,v)??-1e3)-groundAt(c,x,v)
+const depthAt=(c:Course,x:number,v:number)=>(waterAt(c,x,v)??-1e3)-groundAt(c,x,v)
 // Did this foot come down out of a jump? Then how long he was in the air, how hard he comes
 // down and how fast he came. The ride marks one foreleg only, and with the pace that he has
 // left afterwards, so it is read from the steps: the last hoof before that left the ground.
@@ -53,7 +53,7 @@ export function castsOf(c:Course,all:readonly Impression[],tick:number):Cast[]{
    const age=(tick-all_.tick)/120;if(age>=0&&age<all_.life&&all_.mass>.02)out.push(all_)
   }
   if(pool>0){
-   const y=waterLine(c,m.x,m.v)!
+   const y=waterAt(c,m.x,m.v)!
    let jump=flightOf(c,all,i)
    // The hind legs land in the water that the forelegs have opened, with all his weight behind them.
    if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump;j--)jump=flightOf(c,all,j)

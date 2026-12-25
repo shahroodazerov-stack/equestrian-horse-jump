@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {stops} from '../content/circuit'
-import {waterLine} from './nature/water-line'
+import {waterAt} from '../content/country'
 import {asHome} from '../content/home'
 import {Course} from '../content/courses'
 import {answers} from './answer'
@@ -129,7 +129,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   stepAt(m:Impression){if(!wet(c,m.x,m.v)){court.stepAt(m);spray.strike(m)}},
   clear(){court.clear();spray.clear();fragments.count=0}
  }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
- const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:c.land?waterLine(c,x,v)!+.01:field(c,x,-v)+.062}:
+ const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:c.land?waterAt(c,x,v)!+.01:field(c,x,-v)+.062}:
   {ground:court||c.land==='shore'?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)},c.home,c.land==='shore'?[1.02,.92,.74]:sandAt(c))
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
