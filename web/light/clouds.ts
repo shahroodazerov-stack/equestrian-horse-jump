@@ -29,8 +29,8 @@ const fine=16,wrap=16384
 const edge=[.90,1.10] as const
 export const cloudShader=`
  float cloudShade(vec3 kind,vec3 at){
-  // Below minus eight it is the place of a follow spot, see followSpot in web/sun-shadow.ts.
-  if(kind.g>=0.||kind.g<-8.)return 1.;
+  // Below minus one it is a field of sun or, below minus eight, the place of a follow spot, see web/sun-shadow.ts.
+  if(kind.g>=0.||kind.g<-1.)return 1.;
   vec2 part=fract(kind.rb),p=(floor(kind.rb)*${1/fine}-at.xz)*kind.g;
   p+=vec2(.42*sin(p.y*1.31+.7)+.16*sin(p.y*3.1+p.x*1.2),.38*sin(p.x*1.13+2.1)+.15*sin(p.x*2.9-p.y*1.4));
   float n=.5+.28*sin(p.x+.4*p.y)*cos(p.y*.93)+.22*sin(p.x*.47-p.y*.71+1.9)+.07*sin(p.x*2.3+p.y*1.7)*sin(p.y*2.6-p.x*1.1);

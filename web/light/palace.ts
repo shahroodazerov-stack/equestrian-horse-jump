@@ -14,7 +14,7 @@ import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {cross,gallery,nave,rig,ring} from '../arena/palais-form'
 import {diffuseProbe,equirect} from '../photo-sky'
-import {highFrom,softRadius,spotAt} from '../sun-shadow'
+import {fieldAt,highFrom,softRadius,spotAt} from '../sun-shadow'
 import {duskHaze,palaceHaze,spotHaze} from './air'
 import {shade} from './contact'
 import {moodOfLook} from './moods'
@@ -55,7 +55,7 @@ type Row={
 const none:P3=[0,0,0]
 export const looks:Record<Look,Row>={
  day:{lamps:0,unlit:{'White cloth':1,'Show lamps':1,'Light in the salons':.5,'Dial of the great clock':1},
-  pane:{sun:1,sky:[1.30,1.52,1.86],zenith:[.23,.40,.80],horizon:[.62,.74,.92],west:none,see:.62,lamps:0,sand:0}},
+  pane:{sun:.8,sky:[3.0,3.2,3.45],zenith:[.23,.40,.80],horizon:[.62,.74,.92],west:none,see:.42,lamps:0,sand:0}},
  grey:{lamps:0,unlit:{'White cloth':1,'Show lamps':1,'Light in the salons':.5,'Dial of the great clock':1},
   pane:{sun:.35,sky:[2.0,2.12,2.24],zenith:[.52,.58,.66],horizon:[.80,.84,.88],west:none,see:.5,lamps:0,sand:0}},
  dusk:{air:duskHaze,key:3.4,second:.80,lamps:1,lampsShade:.92,throws:1.6,over:.5,gleam:5,hall:{roof:[.036,.054,.092],crowd:1.1,sand:.9,salon:1,lamps:.9},
@@ -64,7 +64,7 @@ export const looks:Record<Look,Row>={
  night:{air:palaceHaze,key:2.9,second:.90,lamps:1,lampsShade:.80,throws:1.6,over:.5,gleam:5,hall:{roof:[.022,.024,.025],crowd:1,sand:1,salon:1,lamps:1},
   unlit:{'White cloth':.06,'Show lamps':3.2,'Light in the salons':.8,'Dial of the great clock':.75},
   pane:{sun:0,sky:none,zenith:none,horizon:none,west:none,see:0,lamps:1,sand:1}},
- honour:{air:spotHaze,key:2.6,second:2.3,lamps:.10,lampsShade:1,hall:{roof:[.02,.022,.028],crowd:1.2,sand:.8,salon:1.2,lamps:.25},white:.30,
+ honour:{air:spotHaze,key:2.6,second:2.3,lamps:.18,lampsShade:1,hall:{roof:[.02,.022,.028],crowd:1.2,sand:.8,salon:1.2,lamps:.25},white:.30,
   unlit:{'White cloth':.05,'Show lamps':.35,'Light in the salons':1.1,'Dial of the great clock':1.7},
   pane:{sun:0,sky:none,zenith:[.0012,.0016,.0032],horizon:[.002,.0025,.004],west:none,see:1,lamps:.35,sand:.25}}
 }
@@ -178,9 +178,18 @@ const linen=()=>{
 // for the row on the right and the one on the left: two lamps of a row stand close enough
 // together to leave a dark middle under the belly, and the row across the ring is further off.
 const lampShade=[.06,.11]
-// How much of the sun a rib takes away on a clear day. Old glass scatters a part of the sun,
-// and that part goes round the ribs.
-const ribs=.80
+// How much of the sun a rib takes away on a clear day, and how many metres its shade is soft to each side. Old glass scatters
+// most of the sun, and that goes round the ribs. In the films of the show nobody sees the roof drawn on the sand: at .80
+// and a hand wide the ring was a net of dark stripes, and sand between them brown. A fifth of it, as wide as a rib is high, is
+// a breath that moves over him when he canters through.
+const ribs=.20,ribSoft=1.0
+// The one field of sun, which lies across the ring over the middle fences: where its middle is, and the share of the
+// sun that the rest of the ring has. Between a photograph of the show (walls of glass, no shadow at all) and
+// one of the course walk in the morning, where sun lies on the sand.
+const clearing={x:4,z:2,outside:.55}
+// The seats look at a half of the vault and the ring at all of it, and in every film of the show the public lies two stops
+// under the sand. The share of the light from around that they have.
+const seats=.58
 // Degrees to the right of straight ahead and degrees of height, as in places.ts.
 // The second row stands across from the first and a little behind, so that there is light on
 // the quarters of a horse that one follows, whichever way he goes. At 104 it only grazed them,
@@ -279,7 +288,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
   if(at){sc.environment=at;info.hall=at}else{sc.environment=own.world;delete info.hall}
   info.ambient=at?.11*(r.hall?.sand??1):own.ambient;info.exposure=own.exposure;info.white=white(l);info.mood=l===first?own.mood:moodOfLook(l)
   sc.fog=r.air?new T.FogExp2(0x07080a,r.air):own.fog
-  underRoof(r.air?0:undefined);info.throws=r.throws??1;info.gleam=r.gleam??1;shade.overLamps.value=r.over??0;lap=undefined
+  underRoof(r.air?0:undefined,r.air?1:seats);info.throws=r.throws??1;info.gleam=r.gleam??1;shade.overLamps.value=r.over??0;lap=undefined
   if(far){far.shadow.bias=own.bias;far.shadow.normalBias=own.offset}
   if(floor&&own.sand)l===first?floor.color.copy(own.sand):floor.color.setRGB(...sandAt(c))
   const takes=r.lampsShade??1
@@ -291,9 +300,10 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
   }else if(l==='grey'){
    // On a grey day the light still comes from above and a little from the side where the sun
    // stands behind the cloud, so a horse has a wide soft shadow, and the iron a breath of one.
-   sun.intensity=1.25;sun.color.setRGB(1,1,.995);sun.shadow.radius=softRadius(.5,sun.shadow.camera);sun.shadow.intensity=.92;if(far)far.shadow.intensity=.30
-  }else{sun.shadow.radius=softRadius(.02,sun.shadow.camera);sun.shadow.intensity=1;if(far){far.shadow.intensity=ribs;far.intensity=0;far.color.setRGB(1,1,1)}}
-  if(!r.air&&far)far.shadow.radius=farRadius
+   sun.intensity=1.25;sun.color.setRGB(1,1,.995);sun.shadow.radius=softRadius(.5,sun.shadow.camera);sun.shadow.intensity=.92;if(far){far.shadow.intensity=.20;far.intensity=0;far.color.setRGB(1,1,1)}
+  }else{// So wide a lamp leaves no edge under a horse, only at the foot of what stands.
+   sun.shadow.radius=softRadius(.10,sun.shadow.camera);sun.shadow.intensity=1;if(far){far.shadow.intensity=ribs;fieldAt(far,clearing.x,clearing.z,clearing.outside)}}
+  if(!r.air&&far){const c=far.shadow.camera;far.shadow.radius=farRadius<highFrom?farRadius:highFrom+ribSoft*far.shadow.mapSize.x/(c.right-c.left)}
   second.shadow.autoUpdate=!!r.air;second.shadow.needsUpdate=true
   const p=r.pane
   u.key.value.copy(axis);u.sun.value.set(own.tone.r,own.tone.g,own.tone.b).multiplyScalar(own.sun*p.sun*(r.air?0:1));u.sky.value.set(...p.sky);u.zenith.value.set(...p.zenith);u.horizon.value.set(...p.horizon);u.west.value.set(...p.west);u.way.value.set(p.see,p.lamps,p.sand,r.air?1:0)

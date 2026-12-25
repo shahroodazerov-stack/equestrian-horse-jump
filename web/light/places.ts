@@ -51,7 +51,7 @@ export const spots:Record<string,Spot>={
  // Five in the afternoon in July. A tower of cloud stands over the far end, its rim in the sun and its
  // foot dark. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
- aachen:{plate:39,turn:60,sun:[98,31],rig:day(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:.66}},
+ aachen:{plate:39,turn:60,sun:[98,31],rig:day(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:.60}},
  // Six in September: gold over his left shoulder. It lights the faces of the mountains and the red roofs ahead,
  // his own shadow runs before him over the grass, and the shade of the stand crosses the first line. From the
  // left before him, as it was, the whole start lay in that shade, and he rode off over a black lawn.
@@ -60,9 +60,9 @@ export const spots:Record<string,Spot>={
  // comes in under it, on the wet grass, on the gables and on the people under the long roof. From the left
  // that roof laid its shade over half of the ring.
  dublin:{plate:30,turn:-18,sun:[108,31],rig:day(5.4,[1.10,1,.84],1.10,1.40,.0005,{disc:false,relief:1.6}),clouds:[.26,.66],damp:.35,row:'broken',mood:{contrast:1.20}},
- // Six in the evening in May. The light comes through the pines on the left like honey, their shade lies
+ // Six in the evening in May. The light comes through the pines on the left low, and only edges, crowns and coats are gold: the lawn stays deep and cool. Their shade lies
  // over half of the ring, and the public opposite sits in the sun.
- rome:{plate:23,turn:0,sun:[-104,21],rig:day(5.2,[1.17,1,.77],1.0,1.50,.0008),clouds:false,row:'late',lamps:true,mood:{open:1.08}},
+ rome:{plate:23,turn:0,sun:[-104,21],rig:day(5.4,[1.10,1,.86],1.15,1.40,.0006),clouds:false,row:'late',lamps:true,mood:{open:.94,leaf:.85,balance:[.93,1.01,1.06]}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark. The sun lies on the sand in
@@ -72,7 +72,7 @@ export const spots:Record<string,Spot>={
  // The paint of the sand is a warm cream (red to blue 1.46 in light), and photographs of the
  // show have it pale grey with a trace of beige. So the blue is multiplied most. In the sun it is no
  // lighter than 180 of 255: it is his ring, and the lens is open for him.
- glass:{plate:5,sun:[50,46],row:'midday',sand:[.584,.545,.501],clouds:false,rig:{sun:6.2,tint:[1.05,1,.93],sky:1.35,pale:.45},mood:{fill:.54,open:.97,toe:2.1}},
+ glass:{plate:5,sun:[50,46],row:'midday',sand:[.690,.680,.685],clouds:false,rig:{sun:5.4,tint:[1.05,1,.95],sky:2.8,pale:.60},mood:{fill:.54,open:.97,toe:2.3}},
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  monaco:{plate:2,turn:0,sun:[-78,34],rig:day(6.0,[1.05,1,.92],1.0,1.30,.0007,{polar:.6}),clouds:false,mood:{sky:.90,contrast:1.20,fill:.46}},
@@ -83,7 +83,7 @@ export const spots:Record<string,Spot>={
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
- hall:{plate:5,row:'final',sand:[.60,.715,.955]},
+ hall:{plate:5,row:'final',sand:[1.16,1.35,1.75],mood:{open:.98}},
  // Ten minutes after the rain. A lid of slate stands behind the dome, and below its edge the low
  // sun breaks in from the right behind him: brick burns, columns and gables are white against
  // the dark, and everything has one bright side and a long shadow on wet sand. The lamps are still lit.
@@ -212,9 +212,9 @@ export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen. The lens shuts as far as by day (aim):
 // with the opening of a floodlit ring the sand at nine lay brighter than at three in the sun.
-const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.505,.475,.445],mood:{fill:.38,open:.79,toe:2.5,sky:.03,aim:[.28,.62]}}
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.58,.56,.545],mood:{fill:.38,open:.94,toe:2.5,sky:.03,aim:[.28,.62]}}
 // Half past six, the jump-off: the same lamps, and the sky behind the iron is still blue.
-const palaceBlue:Spot={...palace,mood:{fill:.54,open:.80,toe:2.4,sky:.03,aim:[.28,.62]}}
+const palaceBlue:Spot={...palace,mood:{fill:.54,open:.95,toe:2.4,sky:.03,aim:[.28,.62]}}
 export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=blueFrom
 // The lamps are lit from here on, and from here on the glass is black.
@@ -279,4 +279,7 @@ export const sandAt=(c:Course):Three=>{
 // Turf in the sun: the ground behind the standing blades was lighter than they are, and
 // yellower, so a dark ring went with the pair.
 export const turfTone:Three=[.90,.92,.94]
+// The lawn in Rome is watered every night in May. In films of the show it is a deep cool green with a fifth less red than
+// that of the north, whatever the sun does.
+export const lawnTone=(c:Course):Three=>c.circuit&&stops[c.circuit.site]?.place==='rome'?[turfTone[0]*.80,turfTone[1],turfTone[2]*1.06]:turfTone
 export const dampOf=(c:Course)=>c.night?0:spotFor(c)?.damp??0
