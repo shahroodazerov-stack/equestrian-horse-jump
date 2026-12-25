@@ -12,7 +12,7 @@ a direction, so the ceremony has nothing to count and the head may turn as it li
 The file: how many people and how many points a hair has (uint32), then for each: how many hairs (uint32), how many
 units of a step make a metre (float32). Then for each person, one after the other: roots (n * 3 int16, 12000 to a
 metre), steps from point to point (n * (K-1) * 3 int8), light at the root, the middle and the tip
-(n * 3 * 4 int8: middle, x, y, z, 127 is one), tone and kind (n * 2 uint8).
+(n * 3 * 4 int8: middle, x, y, z, 127 is one), tone, kind and the tone of the lock (n * 3 uint8).
 """
 import json, re, struct, sys, os, zlib
 import numpy as np
@@ -49,8 +49,8 @@ def packed(file):
 def madame(z, r):
     knot = z.c + [-.074, -.022, 0]; q, nn = roots(z, 18000, r, .028); d = q - z.eye; top = ramp(d[:, 1], .050, .090); part_ = d[:, 2] + .022 + .0016 * noise(q * 90, 77); side = np.where(part_ > 0, 1., -1.); front = ramp(d[:, 0], -.075, -.01)
     way = unit_(knot - q) + np.stack([0 * top, -.35 * (1 - top) * front, side * (1.15 * front * top)], 1) + (ramp(d[:, 0], -.060, -.025) * ramp(d[:, 1], .095, .070))[:, None] * np.stack([-.5 + 0 * top, .45 - .9 * ramp(abs(part_), .010, .045), .95 * side], 1) + .07 * np.stack([noise(q * 60, 34), 0 * top, noise(q * 60, 35)], 1) + r.normal(0, .035, q.shape)
-    near = np.linalg.norm(q - knot, axis=1); layer = r.random(len(q)) ** .7; lift = np.exp(-(part_ / .006) ** 2) * top * front; free = r.random(len(q)) < .035
-    long = np.minimum(.066 * (.70 + .5 * r.random(len(q))), near + .004); lie = (.0032 + .0092 * top * (1 - .45 * front) + .0032 * (1 - top) * front) * (.30 + .80 * layer) * (1 - .6 * lift); edge = ramp(z.line(q), -.001, .017); lie = lie * (.22 + .78 * edge) + free * .0035 * r.random(len(q)); long = np.where(free, long * .7, long) * (.45 + .55 * np.maximum(edge, r.random(len(q))))
+    near = np.linalg.norm(q - knot, axis=1); layer = r.random(len(q)) ** .7; lift = np.exp(-(part_ / .006) ** 2) * top * front; free = r.random(len(q)) < .022
+    long = np.minimum(.066 * (.70 + .5 * r.random(len(q))), near + .004); lie = (.0032 + .0092 * top * (1 - .45 * front) + .0032 * (1 - top) * front) * (.52 + .50 * layer) * (1 - .6 * lift); edge = ramp(z.line(q), -.001, .017); lie = lie * (.22 + .78 * edge) + free * .0035 * r.random(len(q)); long = np.where(free, long * .7, long) * (.45 + .55 * np.maximum(edge, r.random(len(q))))
     P = grow(z, r, q, nn, way, long, lambda t: lie * np.where(t < .4, (t / .4) ** .6, 1 - .16 * ((t - .4) / .6) ** 2), K, .012, lock=.35, locks=1500); return np.vstack([P, coiled(knot + [-.010, 0, 0], r)])
 
 
@@ -92,15 +92,15 @@ def light(P, egg, through, wide):
 
 
 def main():
-    people, out = sys.argv[1:3]; made = []; looks = dict(madame=(madame, .66, .00020, .16), president=(president, .84, .00018, .10), steward=(steward, .52, .00020, .0))
+    people, out = sys.argv[1:3]; made = []; looks = dict(madame=(madame, .66, .00020, .16, 900), president=(president, .84, .00018, .10, 700), steward=(steward, .52, .00020, .0, 1100))
     # The hairlines stand with the bundles, and that file wants the bodies of MakeHuman when it is read as a module.
     LINE.update(eval('dict(' + re.search(r"LINE\.update\((.*?)\]\)\n", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'givers.py')).read(), re.S)[1] + '])'))
     for w, *body in packed(people):
         if w not in looks: continue
-        comb, through, wide, grey = looks[w]; z = Packed(w, *body); r = np.random.default_rng(71); P = comb(z, r); egg = skull(z.P[z.thick(z.P) > .5]); n = len(P)
+        comb, through, wide, grey, locks = looks[w]; z = Packed(w, *body); r = np.random.default_rng(71); P = comb(z, r); egg = skull(z.P[z.thick(z.P) > .5]); n = len(P)
         fine = UNIT * min(1, 126 / (np.abs(np.diff(P, axis=1)).max() * UNIT)); root = np.round(P[:, 0] * UNIT).astype(int); step = np.zeros((n, K - 1, 3), int); at = root / UNIT
         for k in range(1, K): step[:, k - 1] = np.clip(np.round((P[:, k] - at) * fine), -127, 127); at = at + step[:, k - 1] / fine
-        off = np.abs(at - P[:, -1]).max() * 1000; L = np.clip(np.round(light(P, egg, through, wide) * 127), -127, 127).astype('i1'); look = np.c_[r.integers(0, 256, n), np.where(r.random(n) < grey, 255, 0)].astype('u1')
+        off = np.abs(at - P[:, -1]).max() * 1000; L = np.clip(np.round(light(P, egg, through, wide) * 127), -127, 127).astype('i1'); own = cKDTree(P[:locks, 0]).query(P[:, 0])[1]; look = np.c_[r.integers(0, 256, n), np.where(r.random(n) < grey, 255, 0), r.integers(0, 256, locks)[own]].astype('u1')
         made.append((struct.pack('<If', n, fine), root.astype('<i2').tobytes() + step.astype('i1').tobytes() + L.tobytes() + look.tobytes())); print(w, n, 'hairs, tip off by %.2f mm' % off, len(made[-1][1]) // 1024, 'KB', flush=True)
     open(out, 'wb').write(struct.pack('<II', len(made), K) + b''.join(h for h, _ in made) + b''.join(b for _, b in made))
 

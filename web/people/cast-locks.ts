@@ -17,7 +17,7 @@ const heads=new Map<string,Hair>(),who=['madame','president','steward'] as const
 // Two colours a hair is mixed from, where the second belongs to the grey ones and `grey` is their share, and how thick one is that stands for the
 // eight or so that grow there, in metres.
 const dyes:Record<typeof who[number],{a:readonly [number,number,number],b:readonly [number,number,number],grey:number,wide:number}>={
- madame:{a:[.315,.226,.138],b:[.47,.43,.37],grey:.16,wide:.00021},
+ madame:{a:[.345,.250,.155],b:[.47,.43,.37],grey:.16,wide:.00021},
  president:{a:[.60,.60,.585],b:[.30,.295,.28],grey:.10,wide:.00017},
  steward:{a:[.026,.0175,.012],b:[.06,.045,.035],grey:0,wide:.00025}}
 // Whether the hairs of this one are there: then nobody else has to draw any on that head.
@@ -30,7 +30,7 @@ export function readLocks(b:ArrayBuffer){
    for(let c=0;c<3;c++){let x=v.getInt16(at+6*h+2*c,true)/starUnit;P[3*h*K+c]=x;for(let k=1;k<K;k++)P[3*(h*K+k)+c]=x+=v.getInt8(step+3*(h*(K-1)+k-1)+c)/fine}
    for(let k=0;k<K;k++){const u=2*k/(K-1),i=Math.min(1,Math.floor(u)),w=u-i;for(let c=0;c<4;c++)light[4*(h*K+k)+c]=(v.getInt8(lit+12*h+4*i+c)*(1-w)+v.getInt8(lit+12*h+4*i+4+c)*w)/127}
   }
-  heads.set(who[p],{n,K,P,light,look:new Uint8Array(b,look,2*n)});at=look+2*n
+  heads.set(who[p],{n,K,P,light,look:new Uint8Array(b,look,3*n)});at=look+3*n
  }
  if(at!==b.byteLength)throw Error('The hairs end at '+at+' of '+b.byteLength)
  return heads as ReadonlyMap<string,Readonly<Hair>>
@@ -42,7 +42,7 @@ function material(d:typeof dyes[keyof typeof dyes],share:{value:number}){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,side:T.DoubleSide,alphaToCoverage:true})
  m.onBeforeCompile=q=>{
   Object.assign(q.uniforms,{first:{value:new T.Vector3(...d.a)},second:{value:new T.Vector3(...d.b)},wide:{value:d.wide},grey:{value:d.grey},share})
-  q.vertexShader='attribute vec4 way,lit4,look;uniform float wide,share;varying float cover_;varying vec3 look_;varying vec4 light_;varying vec3 along_;\n'+q.vertexShader
+  q.vertexShader='attribute vec4 way,lit4,look;uniform float wide,share;varying float cover_;varying vec4 look_;varying vec4 light_;varying vec3 along_;\n'+q.vertexShader
    .replace('#include <beginnormal_vertex>','vec3 objectNormal=way.xyz;')
    .replace('#include <begin_vertex>',`vec3 transformed=position/${starUnit}.;`)
    .replace('#include <shadowmap_vertex>',beyond)
@@ -51,8 +51,8 @@ function material(d:typeof dyes[keyof typeof dyes],share:{value:number}){
      // Half a pixel at this distance, for a picture of about a thousand lines. The fewer there are, the more each one covers.
      float px=-mvPosition.z/(projectionMatrix[1][1]*900.),w=wide*.5*share*mix(1.,.30,look.x*look.x);
      cover_=clamp(w/px,0.,1.);mvPosition.xyz+=s*sign(way.w)*max(w,px);gl_Position=projectionMatrix*mvPosition;
-     look_=look.xyz;light_=vec4(lit4.x,normalize(modelViewMatrix*vec4(lit4.yzw,0.)).xyz*length(lit4.yzw));}`)
-  q.fragmentShader='varying float cover_;varying vec3 look_,along_;varying vec4 light_;uniform vec3 first,second;uniform float grey;\n'+q.fragmentShader
+     look_=look;light_=vec4(lit4.x,normalize(modelViewMatrix*vec4(lit4.yzw,0.)).xyz*length(lit4.yzw));}`)
+  q.fragmentShader='varying float cover_;varying vec3 along_;varying vec4 look_,light_;uniform vec3 first,second;uniform float grey;\n'+q.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
     ${around}
     ${footing}
@@ -61,16 +61,16 @@ function material(d:typeof dyes[keyof typeof dyes],share:{value:number}){
     void hair_(vec3 L,vec3 lit,vec3 V,inout ReflectedLight sum){
      vec3 t=normalize(along_),H=normalize(L+V);float s=sqrt(max(0.,1.-pow(dot(t,L),2.))),seen=clamp(light_.x+dot(light_.yzw,L),0.,1.);
      // The first shine lies on the scales and has the colour of the lamp, the second has gone through the hair.
-     float a=dot(t,H)+.07+.05*(tone_-.5),b=dot(t,H)-.13+.08*(tone_-.5);
-     float r=pow(sqrt(max(0.,1.-a*a)),mix(130.,40.,many_))*mix(1.,.45,many_),trt=pow(sqrt(max(0.,1.-b*b)),26.),tt=pow(max(0.,-dot(V,L)),5.);
+     float a=dot(t,H)+.07+.09*(tone_-.5),b=dot(t,H)-.13+.08*(tone_-.5);
+     float r=pow(sqrt(max(0.,1.-a*a)),mix(130.,60.,many_))*mix(1.,.8,many_),trt=pow(sqrt(max(0.,1.-b*b)),26.),tt=pow(max(0.,-dot(V,L)),5.);
      sum.directDiffuse+=lit*seen*dye_*.31831*(.34+.66*s);sum.directSpecular+=lit*seen*s*(vec3(.028)*r+dye_*(.15*trt+.40*tt));}`)
    .replace('#include <map_fragment>',`
     // Thinner than a point: the hair is there or not, by a throw of its own for every point. Shares of a point all
     // fall on the same samples, and ten hairs one behind the other would hide no more than one.
-    many_=1.-smoothstep(.08,.42,cover_);tone_=mix(look_.y,.5,.8*many_);
+    many_=1.-smoothstep(.08,.42,cover_);tone_=mix(mix(look_.y,look_.w,.35),look_.w,.85*many_);
     {vec3 p_=fract(vec3(gl_FragCoord.xy,look_.y*917.)*vec3(.1031,.1030,.0973));p_+=dot(p_,p_.yxz+33.33);
      diffuseColor.a=clamp((cover_*1.15-fract((p_.x+p_.y)*p_.z))/mix(.30,.75,many_)+.5,0.,1.);if(diffuseColor.a<.10)discard;}
-    dye_=mix(first,second,mix(step(.5,look_.z),grey,.85*many_))*(.70+.60*tone_)*mix(.78,1.12,look_.x);diffuseColor.rgb=dye_;`)
+    dye_=mix(first,second,mix(step(.5,look_.z),grey,.85*many_))*(.60+.80*tone_)*mix(.78,1.12,look_.x);diffuseColor.rgb=dye_;`)
    .replace('#include <normal_fragment_maps>','normal=normalize(vViewPosition);')
    .replace('#include <lights_fragment_begin>',lamps('stands(UNROLLED_LOOP_INDEX,directionalLight.color,directLight.color);if(directionalLight.color.g>=0.)hair_(directLight.direction,directLight.color,geometryViewDir,reflectedLight);').replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
    .replace('#include <lights_fragment_maps>','')
@@ -78,7 +78,7 @@ function material(d:typeof dyes[keyof typeof dyes],share:{value:number}){
      vec3 all_=.5*stand_*(soft_(n)+soft_(up_))+besideLens();reflectedLight.indirectDiffuse+=all_*.31831*dye_*open_*1.25;reflectedLight.indirectSpecular+=all_*.31831*.016*open_;}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'cast-locks-3'
+ m.customProgramCacheKey=()=>'cast-locks-4'
  return m
 }
 // The hairs of one of them. `set` goes after each pose of the body, with the place of the lens.
@@ -89,7 +89,7 @@ export function locks(world:T.Object3D,name:string,body:Body,stage:Float32Array)
   const i=h*K+k,a=3*(h*K+Math.max(0,k-1)),b=3*(h*K+Math.min(K-1,k+1)),dx=P[b]-P[a],dy=P[b+1]-P[a+1],dz=P[b+2]-P[a+2],l=127/Math.max(1e-6,Math.hypot(dx,dy,dz))
   for(const s of [0,1]){
    const v=4*(2*i+s);for(let c=0;c<3;c++)at[v+c]=Math.round(P[3*i+c]*starUnit)
-   way[v]=dx*l;way[v+1]=dy*l;way[v+2]=dz*l;way[v+3]=s?127:-127;for(let c=0;c<4;c++)lit[v+c]=Math.max(-127,Math.min(127,light[4*i+c]*127));see[v]=255*k/(K-1);see[v+1]=look[2*h];see[v+2]=look[2*h+1]
+   way[v]=dx*l;way[v+1]=dy*l;way[v+2]=dz*l;way[v+3]=s?127:-127;for(let c=0;c<4;c++)lit[v+c]=Math.max(-127,Math.min(127,light[4*i+c]*127));see[v]=255*k/(K-1);for(let c=0;c<3;c++)see[v+1+c]=look[3*h+c]
   }
   if(k<K-1){const v=2*i;index.set([v,v+1,v+3,v,v+3,v+2],q);q+=6}
  }
