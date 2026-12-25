@@ -22,7 +22,7 @@ import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
 import {begun} from './gait-trunk'
-import {letGo,notYet,readiness,stillThere} from './gait-change'
+import {busyWith,letGo,readiness,stillThere} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {Aid,since} from './aids'
 import {study} from './pace-change'
@@ -43,10 +43,10 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  // left is how many strides there were still to go when he said no: from there it lets go. From 26 on whoever has seen him
  // come knows it better, with the speed that he had, and nothing of it changes in the tick of the no.
  const air=s[19]>=0,let_=version>=strides&&version<26&&c.mode!==2&&stopped>=9?letGo(s):undefined;if(let_)m.pitch+=settles(let_.ready,let_.ticks)
- const said=stopped<1,there:ReturnType<typeof stillThere>=air||said&&version<26?{s,left:1}:stillThere(s,version),near=air?undefined:approach(c,there.s),came=!said?undefined:there.v??(version>=26&&near?.last?s[4]:undefined)
+ const said=stopped<1,there:ReturnType<typeof stillThere>=said&&version<26?{s,left:1}:busyWith(s,version),near=air?undefined:approach(c,there.s),came=!said?undefined:there.v??(version>=26&&near?.last?s[4]:undefined)
  const no=said&&left!==undefined&&came===undefined
  if(!air&&!no&&!near?.last)return
- const v=came??s[4],u=air?0:no?left:near!.left/Math.max(2.4,.58*v),here=there.left*begun(s,version)*(said&&came===undefined?1-smooth(stopped/(version<26?.45:.32)):smooth((v-2.4)/1.6)*(said?1:smooth((stopped-1)/.6)))*(1-(air?0:notYet(s,version)?.left??0)),w=free*here
+ const v=came??s[4],u=air?0:no?left:near!.left/Math.max(2.4,.58*v),here=there.left*begun(s,version)*(said&&came===undefined?1-smooth(stopped/(version<26?.45:.32)):smooth((v-2.4)/1.6)*(said?1:smooth((stopped-1)/.6))),w=free*here
  const {need,sits}=effort(s,g.h,version)
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
  const knows=version<strides?1:1-smooth((.40-u)/.12)*(1-(air?Math.max(smooth(was(s[36],s[19]*s[43])/.45)*ebbs(s[36],s[19]*s[43],.14),smooth(s[19]*s[43]/.14)):smooth(readiness(s,version)/.45)))

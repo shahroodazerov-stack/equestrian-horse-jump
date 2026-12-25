@@ -83,9 +83,9 @@ export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {typ
  })
  return goal
 }
-export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,earlier?:number,stopped?:number,stood?:number,ran?:number,version?:number}
+export type Seen={next?:{p:readonly number[]},other?:number,steps?:Steps,changed?:number,earlier?:number,stopped?:number,stood?:number,ran?:number,version?:number}
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,earlier=9,stopped=9,stood:stands=9,ran=0,version=25}:Seen={}){
+export function manage(m:Mood,s:Float32Array,free:number,{next,other=0,steps,changed=9,earlier=9,stopped=9,stood:stands=9,ran=0,version=25}:Seen={}){
  if(study.off)return
  const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold,sent}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
  // He may be at rest for a quarter of a second before the last hoof is down and the core calls it a halt: what follows a halt counts from there.
@@ -172,7 +172,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  if(next&&canters){
   const x=next.p[0]-s[1],z=next.p[1]-s[2],far=Math.hypot(x,z);let to=Math.atan2(x,z)-s[3];to-=2*Math.PI*Math.round(to/(2*Math.PI))
   // Nobody looks over his shoulder, and what is straight ahead needs no turn of the head.
-  eye+=.26*canters*Math.tanh(1.1*to)*(1-ramp(Math.abs(to),1.15,1.9))*ramp(far,3,8)*(1-ramp(far,17,27))
+  eye+=.26*(1-other)*canters*Math.tanh(1.1*to)*(1-ramp(Math.abs(to),1.15,1.9))*ramp(far,3,8)*(1-ramp(far,17,27))
  }
  // Turns of the neck count to the left.
  m.bend-=w*.62*eye;m.face-=w*.75*eye;m.tilt+=w*.18*eye

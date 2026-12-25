@@ -29,7 +29,7 @@ import {levelled,liftOf} from './horse/stride-behind'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {underBody,underHoof} from './horse/field-form'
-import {changeOf,notYet,parts,readiness,rearing,slowed,steady,stillThere,summed} from './horse/gait-change'
+import {changeOf,notYet,parts,readiness,rearing,resigned,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift,twiceHill} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
@@ -372,7 +372,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The shape of the whole horse over a fence: jump-form.ts. On the ground it is the
   // last strides before one and the first after one. The core of today counts its strides anew
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
-  const shove=pushFor(revision,s[43],s[Dev.Push]),there=air||!field||refusing?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing?undefined:notYet(s,revision)
+  // Who has run past one fence and goes round sees the next one as he sees any other, although the no is not a second old.
+  const shove=pushFor(revision,s[43],s[Dev.Push]),done=!!refusing&&(revision<26||refusing<1||!!resigned(s,revision)),there=air||!field||done?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing&&revision<26?undefined:notYet(s,revision)
   const readied=ebbing===s[36]?Math.min(s[36],prepared):ebbing
   const goes=({s:q,left}:typeof there)=>{const near=field&&approach(field,q);return approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,q===s&&revision>=26?readied:q===s||ebbing===s[36]?Math.min(q[36],prepared):readied,left*ease(clip(landing/.26))*begun(s,revision))}
   const known=refusing&&refusing<1&&revision>=26&&!air&&field?stillThere(s,revision):undefined,kept=known&&known.s!==s?known:undefined
@@ -397,7 +398,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // through suspension and take up the new side over hind support.
   // The envelope and its derivative vanish at the handover.
   const crossing=ease(clip(Math.min(s[7],1-s[7])/.185))
-  const leadWave=canters*Math.sin(phase-1.36)*(s[8]||1)*crossing
+  const leadWave=canters*Math.sin(phase-1.36)*(changeOf(s,revision).led??(s[8]||1))*crossing
   // Quarters, ribs and shoulders each have their own way across (gait-rear.ts).
   // The back swings as far in a walk of 1.2 m/s as in one of 1.7: it is the first step out of a halt that is small.
   const swings=revision<25||!active?loadBlend:loadBlend*Math.max(clip(speed*.82),.8*spot(s,revision))/active
@@ -651,7 +652,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+.55*mood.heave)-.9*mood.puff-1.9*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest)
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
-  exert(work,{phase:s[7],rate:s[10],speed,lead:s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
+  exert(work,{phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
    push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck})
   // The leg that holds him in a tight turn.
   if(mood.dig)for(const g of ['croup','thigh','ham'] as const){const k=at(g,mood.dig>0);work[k]=clip(work[k]+.4*Math.abs(mood.dig))}
