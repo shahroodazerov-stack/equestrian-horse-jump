@@ -35,6 +35,7 @@ import {JOINTS,layTails,type Cut,type Flying} from './people/ride-tails'
 import {kitOf,standIn} from './people/ride-rivals'
 import {ownCoat,raising} from './costume/raised'
 import {bending} from './costume/elbow'
+import {falling,falls} from './costume/falls'
 import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
@@ -202,7 +203,8 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   ...(home?[]:xc?[['vest',()=>protector(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc||!!home,kit.buttons)]]
- const bare={value:0},empty=new T.Vector2(),sleeve={bare_:bare,empty_:{value:empty}},jaw={value:new T.Vector4()},open={value:Array<number>(10).fill(SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),plain,()=>cloth.stood.value.x>.5)
+ const bare={value:0},empty=new T.Vector2(),sleeve={bare_:bare,empty_:{value:empty}},jaw={value:new T.Vector4()},open={value:Array<number>(10).fill(SOFT)},cloth=drape(),coat_=falls(suit,which,home||xc?0:which===4?1.35:1.15),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve,coat_),plain,()=>cloth.stood.value.x>.5,home||xc?undefined:coat_)
+ const crooked:[number,number]=[80,80],raised_:[number,number]=[18,18],DEG_=180/Math.PI
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  const worn_=wears.map(w=>w[0]),hisCoat=ownCoat(suit,cut.userData.apart as ()=>T.BufferGeometry),lifted=raising(suit,worn_,[fit.shoulderL,fit.shoulderR],bones,hisCoat)
  const bent_=bending(suit,worn_,[{shoulder:fit.shoulderL,elbow:fit.elbowL,wrist:fit.wristL},{shoulder:fit.shoulderR,elbow:fit.elbowR,wrist:fit.wristR}],bones,hisCoat,()=>cut.userData.close===true,low)
@@ -324,7 +326,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    A.elements[12]+=n2.x;A.elements[13]+=n2.y;A.elements[14]+=n2.z;set(at['Clav'+S],A)
    n.crossVectors(n2.copy(el).sub(sh),u.copy(wr).sub(sh))
    if(n.lengthSq()<1e-9)n.copy(a.turn)
-   basis(sh,n2,n,B).multiply(a.arm);set(at['Arm'+S],B);cap(i,sh);const rise_=n2.normalize().dot(u.setFromMatrixColumn(chest,1).normalize())
+   basis(sh,n2,n,B).multiply(a.arm);set(at['Arm'+S],B);cap(i,sh);const rise_=n2.normalize().dot(u.setFromMatrixColumn(chest,1).normalize());crooked[i]=n2.angleTo(u.copy(wr).sub(el))*DEG_;raised_[i]=(Math.PI-Math.acos(Math.max(-1,Math.min(1,rise_))))*DEG_
    basis(el,u.copy(wr).sub(el),n,B).multiply(a.fore);set(at['Fore'+S],B)
    half(at['Elbow'+S].matrix,at['Arm'+S].matrix,at['Fore'+S].matrix,a.el,el);at['Elbow'+S].matrixWorldNeedsUpdate=true;if(!bare.value){lifted(i,rise_);bent_(i,sh,el,wr)}
    l.hand.updateMatrix();A.multiplyMatrices(l.hand.matrix,a.hand);set(at['Hand'+S],A)
@@ -340,7 +342,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    // The skirts of the coat swing from the small of the back.
    // When he folds the cloth runs up over the seat and is drawn together there: rise, left and right.
    {const up=life.rise?.[i]??0;A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);if(up)A.multiply(B.makeScale(1+.05*up,1-up,1+.10*up))}n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
-  })
+  });falling(coat_,crooked,raised_)
   if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)
  }
