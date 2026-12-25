@@ -173,7 +173,7 @@ function close(){
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
 function drop(w:Show){w.soft.off();w.people?.drop();moment(app.view.actor);if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.cup?.drop();o.friend?.drop()}}
-// One piece for each picture of the display, behind the bars: first the pairs, then
+// One piece for each picture of the display, behind the rails: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
  if(w.ones.some(q=>!q.who.you&&fetching(q.who,w.course.entry?.rider)))return true
@@ -225,8 +225,9 @@ function plate(w:Show){
 }
 const runs=panning()
 // How strong the soft lamp beside the lens is in each picture, see soft.ts. The spot comes from high up, and
-// under a helmet it leaves the eyes in the dark.
-const lamps:Partial<Record<Name,number>>={line:1.7,you:2.4,winner:2.4,honoured:2.8,hall:1.2,lift:2.2,salute:1.8,post:1,lead:2,ride:1.5,together:2.2}
+// under a helmet it leaves the eyes in the dark. They need a hint and no more: with twice as much the
+// shade of the peak was gone, and a fair face was white without eyes.
+const lamps:Partial<Record<Name,number>>={line:1,you:1.3,winner:1.3,honoured:1.4,hall:.7,lift:1.7,salute:1,post:.7,lead:1.2,ride:1,together:1.5}
 // Seconds that lens takes from one of them to the next.
 const goes_=1.05
 const heading=(s:Float32Array)=>[sin(s[3]),-cos(s[3])]
@@ -406,7 +407,7 @@ function draw(w:Show,now:number,dt:number){
  const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
  if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry,o.run!.run.rec.version)
  // One clock for the paper from the rail and the lights of the telephones, and it runs on through the cuts:
- // from the first picture, which is still behind the bars and puts the pigeons up, again when the cup is up,
+ // from the first picture, which is still behind the rails and puts the pigeons up, again when the cup is up,
  // and whenever you greet the stand. During the hymn nothing flies.
  const last=app.course.g.length-1,up=upAt(w),cheer=w.drawn?1.25+w.at-(w.greeted>0?w.greeted:w.at<up?0:up+.45):.7
  for(const o of w.ones){
@@ -429,7 +430,7 @@ function draw(w:Show,now:number,dt:number){
  if(ride&&app.cam!==w.cam){app.view.lend();w.soft.off()}
  else{
   const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
-  w.soft.beside(e.at,e.to,front?2:lamps[name]??0,.7)
+  w.soft.beside(e.at,e.to,front?1.2:lamps[name]??0,.7)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }
  // They stand beside him until he canters off, and then they have left the ring.
@@ -445,7 +446,7 @@ function draw(w:Show,now:number,dt:number){
 let held=false
 onScreen('honour',{open:go,frame(now,dt){
  const w=show;if(!w||document.hidden)return
- // The bars have to be closed before anything takes time behind them. Without them the
+ // The rails have to be closed before anything takes time behind them. Without them the
  // last picture of the round stands still until the first one of these is there.
  if(closing()&&!closed()||w.painted++<1)return
  if(w.cut<0){if(!able||build(w))return;w.loose.push(honourLight(app.view.scene));w.cut=0;if(!closing())plate(w)}
