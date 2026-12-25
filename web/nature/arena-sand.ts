@@ -5,6 +5,11 @@
 // harrow drove, where it is damp and where horses go. Around the lens lies a
 // second, much finer sheet, one centimetre to a texel, that holds the real
 // height of the sand: soft ridges of the comb, clods and every single print.
+// Where the lens is nearest lies a third, four millimetres to a texel.
+//
+// What it has to look like was learnt from the great halls: sand with fibre in it
+// is firm. A hoof leaves no dent but the flat mark of a sole, an iron's rim around
+// it, a steep little wall at the toe, and crumbs, thousands of them.
 // The card draws it from the lists below and only draws what has come into view
 // or what a hoof has just touched. The shader of the floor then reads slope,
 // hollow and shade from it. Performance goes without that sheet.
@@ -32,8 +37,12 @@ export type Bed={width:number,length:number,mid:number,base:[number,number,numbe
 // shear: how many metres the foot slid, landing: the sand goes forward.
 export type Press=(x:number,z:number,fx:number,fz:number,depth:number,shear:number,landing:boolean)=>void
 
-const texels=2048,texel=.01,span=texels*texel,block=64,live=texels-128,brim=16
-export const window_={span,half:live*texel/2}
+// `steps` says how many texels a centimetre is, for all that looks as far as a hand is wide.
+type Pane={texels:number,texel:number,span:number,live:number,half:number,steps:number,brim:number}
+const paneOf=(texels:number,texel:number):Pane=>({texels,texel,span:texels*texel,live:texels-128,half:(texels-128)*texel/2,steps:.01/texel,brim:Math.ceil(.16/texel)})
+const block=64,wide_=paneOf(2048,.01),fine_=paneOf(2048,.004)
+// What the sheets hold, black to white, in metres up and down.
+const tall_='.03/127.'
 
 // ---- the ring as a whole
 // What everybody who rode before has left, on a grid of a quarter metre: 0 raked .. 1 trodden
@@ -145,9 +154,9 @@ const raw=(m:T.ShaderMaterialParameters)=>new T.ShaderMaterial({depthTest:false,
 // The height of the sand before anybody rode there since the drag. Red: metres.
 // Green: damp sand that has been turned up.
 const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>`
- uniform vec2 corner;uniform float even;uniform sampler2D sandLay,bed;varying vec2 to;${grain}
+ uniform vec2 corner;uniform float even,span;uniform sampler2D sandLay,bed;varying vec2 to;${grain}
  void main(){
-  vec2 p=corner+to*${span.toFixed(3)};
+  vec2 p=corner+to*span;
   vec4 lay=texture2D(sandLay,vec2(p.x/${bed.width.toFixed(1)},(p.y-(${bed.mid.toFixed(1)}))/${bed.length.toFixed(1)})+.5);
   lay=mix(lay,vec4(0.,.5,.42,0.),even);
   float n1=vn(p*.9),n2=vn(p*2.7+9.),n3=vn(p*7.3+3.),n4=vn(p*17.+5.),n5=vn(p*39.+11.);
@@ -169,25 +178,28 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>
   // Where horses have gone lies the ridden tile, two turned pieces of it that trade places.
   float swap=smoothstep(.44,.56,vn(p*.21+11.)*.7+vn(p*.8+2.)*.3);vec4 old=texture2D(bed,p*.09765625);
   if(swap>0.)old=mix(old,texture2D(bed,vec2(.2588*p.x-.9659*p.y,.9659*p.x+.2588*p.y)*.09765625+.41),swap);
-  float trod=(old.r*255.-128.)*(.05/127.),busy=smoothstep(.10,.44,used+.45*(vn(p*1.15+90.)-.5)+.22*(vn(p*3.3+95.)-.5));
-  h+=.016*(n1-.5)+.012*(n2-.5)+(.008*(n3-.5)+.009*(n4-.5)+.008*(n5-.5))*(1.-busy);
+  float trod=(old.r*255.-128.)*(${tall_}),busy=smoothstep(.10,.44,used+.45*(vn(p*1.15+90.)-.5)+.22*(vn(p*3.3+95.)-.5));
+  h+=.013*(n1-.5)+.007*(n2-.5)+(.005*(n3-.5)+.005*(n4-.5)+.005*(n5-.5))*(1.-busy);
   h=mix(h,h*.45+trod,busy);
+  ${court?'float shore=0.;':`// The harrow cannot reach the foot of the boards. What it pushes there stays as a low, crumbling bank.
+  float shore=max(0.,rail-.16*n2-.05*n4);shore=exp(-shore*shore*24.);h+=shore*(.030+.055*n2*n1+.014*n3);`}
   // Clods, loose where horses go and along the banks.
-  float loose=(.03+.10*n2*n1+.30*bank)*(1.-.8*busy);
-  h+=clod(p*13.+3.,loose*.55-.03)*.050+clod(vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)*26.,loose)*.030+clod(vec2(.35*p.x+.94*p.y,.94*p.x-.35*p.y)*51.,loose+.1)*.0135;
-  h-=.034*lay.a;
-  gl_FragColor=vec4(h,busy*old.g*.55+.3*lay.a*n4,0.,1.);
+  float loose=(.10+.34*n2*n1+.30*bank)*(1.-.45*busy)+.75*shore*n2;
+  h+=clod(p*17.+3.,loose*.40-.05)*.036+clod(vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)*31.,loose)*.025+clod(vec2(.35*p.x+.94*p.y,.94*p.x-.35*p.y)*57.,loose+.12)*.0145+clod(vec2(.94*p.x-.35*p.y,.35*p.x+.94*p.y)*103.,loose+.25)*.0070;
+  h-=.014*lay.a;
+  // What stands above the rest has been thrown up, and is damp from below.
+  gl_FragColor=vec4(h,busy*smoothstep(.002,.013,trod)*.40+.14*lay.a*n4,0.,1.);
  }`
 
 // One print over whatever lay there. Its shape is one of sixteen on the sheet, four each
 // of a walking foot, a cantering one, a push and a landing, or their mirror picture: the
 // hole, the steep front, the heap on the heel and the clods behind it.
 const printVertex=`
- attribute vec4 place,how,real,pull;uniform vec2 corner;varying vec2 at;flat varying vec4 own,real_,pull_;
+ attribute vec4 place,how,real,pull;uniform vec2 corner;uniform float span;varying vec2 at;flat varying vec4 own,real_,pull_;
  void main(){at=vec2(position.x>0.?.236:-.39,position.y*.31);own=how;real_=real;pull_=pull;
   if(how.z>2.5)at=vec2(position.x>0.?.40:-real.x-.16,position.y*.25);
   vec2 p=place.xy+place.zw*at.x+vec2(-place.w,place.z)*at.y;
-  gl_Position=vec4((p-corner)*${(2/span).toFixed(8)}-1.,0.,1.);}`
+  gl_Position=vec4((p-corner)*2./span-1.,0.,1.);}`
 const printFragment=`
  ${grain}
  uniform sampler2D sheet;varying vec2 at;flat varying vec4 own,real_,pull_;
@@ -195,7 +207,7 @@ const printFragment=`
  vec3 shape(vec2 d,float row){
   float k=own.w*37.;vec2 c=vec2(floor(fract(k)*4.),row);d.y*=fract(k*4.)>.5?1.:-1.;
   vec4 t=texture2D(sheet,(c+clamp(vec2(.62+d.x/.64,.5+d.y/.64),.012,.988))*.25);
-  return vec3((t.r*255.-128.)*(.05/127.),t.g,t.b);}
+  return vec3((t.r*255.-128.)*(${tall_}),t.g,t.b);}
  // What a hoof ploughs up that slides to a stop: a lane, a crumbling bank to both sides, and
  // at the end the sand that he has pushed along in front of it. at.x is nought where the hoof is by now.
  vec3 furrow(vec2 d){
@@ -221,29 +233,31 @@ const printFragment=`
    // stands there only its sole shows, the heap and the clods come as it leaves.
    float left=clamp(pull_.w*55.,0.,1.),run=pull_.z;vec2 d=at;d+=pull_.xy*clamp(-dot(d,pull_.xy),0.,run);
    vec3 sole=shape(d,0.),gone=shape(d,real_.x>.024?3.:real_.y+real_.z>.010?2.:1.);
-   float deep=real_.x+.6*(real_.y+real_.z);sole.x*=clamp(deep/.015,.1,1.7);gone.x*=clamp(deep/(real_.x>.024?.029:real_.y+real_.z>.010?.034:.024),.3,1.6);
+   float deep=real_.x+.6*(real_.y+real_.z);sole.x*=clamp(deep/.0085,.1,3.);gone.x*=clamp(deep/(real_.x>.024?.0165:real_.y+real_.z>.010?.0185:.0118),.3,2.2);
    vec3 o=mix(sole,gone,left);h=own.x+o.x;cut=o.y;wet=o.z*(.35+.65*left);
   }else{
    float depth=own.x,row=own.z>.5?3.:depth>.60?2.:depth>.30?1.:0.;
-   vec3 o=shape(at,row);h=o.x*(row<.5?.45+2.*depth:row<1.5?.45+1.1*depth:row<2.5?.35+.85*depth:.45+.8*depth);cut=o.y*.88;wet=o.z*(.2+.8*depth);
+   vec3 o=shape(at,row);h=o.x*(row<.5?.45+2.*depth:row<1.5?.45+1.1*depth:row<2.5?.34+.64*depth:.42+.62*depth);cut=o.y*.88;wet=o.z*(.2+.8*depth);
   }
   if(cut+abs(h)*400.+wet<.02)discard;
   gl_FragColor=vec4(h,wet,0.,cut);
  }`
 // Height into what the floor needs: slope, hollow, and the shade of the sun.
 const settle=`
- uniform sampler2D raw_;uniform vec3 sun;varying vec2 to;
- float at(vec2 d){return texture2D(raw_,to+d*${(1/texels).toFixed(9)}).r;}
+ uniform sampler2D raw_;uniform vec3 sun;uniform float texels,texel,steps;varying vec2 to;
+ float at(vec2 d){return texture2D(raw_,to+d/texels).r;}
  void main(){
   vec4 me=texture2D(raw_,to);float h=me.r;
   float l=at(vec2(-1.,0.)),r=at(vec2(1.,0.)),d=at(vec2(0.,-1.)),u=at(vec2(0.,1.));
-  vec2 s=vec2(r-l,u-d)/${(2*texel).toFixed(4)};
+  vec2 s=vec2(r-l,u-d)/(2.*texel);
   float near=(l+r+d+u+at(vec2(2.,2.))+at(vec2(-2.,2.))+at(vec2(2.,-2.))+at(vec2(-2.,-2.)))*.125;
-  float wide=(at(vec2(7.,0.))+at(vec2(-7.,0.))+at(vec2(0.,7.))+at(vec2(0.,-7.))+at(vec2(4.,4.))+at(vec2(-4.,4.))+at(vec2(4.,-4.))+at(vec2(-4.,-4.)))*.125;
-  float far_=(at(vec2(17.,0.))+at(vec2(-17.,0.))+at(vec2(0.,17.))+at(vec2(0.,-17.))+at(vec2(11.,11.))+at(vec2(-11.,11.))+at(vec2(11.,-11.))+at(vec2(-11.,-11.)))*.125;
-  float hollow=clamp(.80+27.*(h-near)+7.5*(h-wide)+2.6*(h-far_),.08,1.);hollow=min(hollow,.80+(hollow-.80)*.6);
+  float a=3.6*steps,b=2.4*steps,e=8.*steps,f=5.6*steps;
+  float wide=(at(vec2(a,0.))+at(vec2(-a,0.))+at(vec2(0.,a))+at(vec2(0.,-a))+at(vec2(b,b))+at(vec2(-b,b))+at(vec2(b,-b))+at(vec2(-b,-b)))*.125;
+  float far_=(at(vec2(e,0.))+at(vec2(-e,0.))+at(vec2(0.,e))+at(vec2(0.,-e))+at(vec2(f,f))+at(vec2(-f,f))+at(vec2(f,-f))+at(vec2(-f,-f)))*.125;
+  // The sand is flatter than it was dug in a riding school, so each hollow counts for more.
+  float hollow=clamp(.80+(20.+22.*steps)*(h-near)+22.*(h-wide)+9.*(h-far_),.08,1.);hollow=min(hollow,.80+(hollow-.80)*.6);
   float dark=0.,rise=sun.y/length(sun.xz);vec2 way=normalize(sun.xz);
-  for(int i=0;i<6;i++){float t=1.+float(i)*(1.+.42*float(i)),over=at(way*t)-h-rise*t*${texel.toFixed(3)};dark=max(dark,over/(.0016+t*${texel.toFixed(3)}*.10));}
+  for(int i=0;i<8;i++){float t=steps*(.6+float(i)*(.55+.12*float(i))),over=at(way*t)-h-rise*t*texel;dark=max(dark,over/(.0009+t*texel*.10));}
   gl_FragColor=vec4(clamp(s*.42+.5,0.,1.),hollow*(1.-.20*clamp(me.g,0.,1.)),1.-clamp(dark,0.,1.));
  }`
 
@@ -256,7 +270,10 @@ const cut=`
   gl_FragColor=mix(mix(a,b,w.x),mix(c,d,w.x),w.y);}`
 
 type Rect=[number,number,number,number] // whole texels of the world, x and z from .. to
-// The fine sheet. It wraps around: a place in the ring always has the same
+// What a lens sees of a floor: from where it stands, the way it looks, and how far to the sand
+// at the lower edge of the picture (`first`) and in the middle of it (`hit`).
+type Look={x:number,z:number,dx:number,dz:number,first:number,hit:number,zoom:number}
+// The fine sheets. They wrap around: a place in the ring always has the same
 // texel, so a step forward only draws the strip that comes into view.
 function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
  const court=c.mode===1,rake=harrow(c.circuit?.site??0),room=court?14000:most
@@ -274,44 +291,74 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
  const before=count
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));geo.setIndex([0,1,2,1,3,2])
  geo.setAttribute('place',place);geo.setAttribute('how',how);geo.setAttribute('real',real);geo.setAttribute('pull',pull)
- const corner={value:new T.Vector2()},even={value:0},sheet=(o:T.RenderTargetOptions,name:string)=>{const t=new T.WebGLRenderTarget(texels,texels,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,...o});t.texture.name=name;t.scissorTest=true;return t}
- const tall=sheet({type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter},'Height of the sand')
- const done=sheet({generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8},'Relief of the sand')
+ const corner={value:new T.Vector2()},even={value:0},span={value:wide_.span},texels_={value:wide_.texels},texel_={value:wide_.texel},steps={value:1},raw_={value:null as T.Texture|null}
  const wide=new T.WebGLRenderTarget(1024,1024,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});wide.texture.name='Trodden sand'
- const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,sandLay:{value:lay},bed:{value:old??null}},vertexShader:flat,fragmentShader:plain(rake,bed,railBox(c),court)}))
- const prints=new T.Mesh(geo,raw({uniforms:{corner,sheet:{value:shapes??null}},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
- const last=new T.Mesh(quad(),raw({uniforms:{raw_:{value:tall.texture},sun:{value:bed.sun?.clone()??new T.Vector3(0,1,0)}},vertexShader:flat,fragmentShader:settle}))
- const piece_=new T.Mesh(quad(),raw({uniforms:{from:{value:done.texture}},vertexShader:flat,fragmentShader:cut}))
+ const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,span,sandLay:{value:lay},bed:{value:old??null}},vertexShader:flat,fragmentShader:plain(rake,bed,railBox(c),court)}))
+ const prints=new T.Mesh(geo,raw({uniforms:{corner,span,sheet:{value:shapes??null}},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
+ const last=new T.Mesh(quad(),raw({uniforms:{raw_,texels:texels_,texel:texel_,steps,sun:{value:bed.sun?.clone()??new T.Vector3(0,1,0)}},vertexShader:flat,fragmentShader:settle}))
+ const from={value:null as T.Texture|null},piece_=new T.Mesh(quad(),raw({uniforms:{from},vertexShader:flat,fragmentShader:cut}))
  const parts=[ground,prints,last,piece_],eye=new T.Camera(),stage=parts.map(m=>{m.frustumCulled=false;const s=new T.Scene();s.add(m);return s})
  prints.renderOrder=1
  const lie=stage[0];lie.add(prints)
- let held:Rect|undefined,fresh:Rect[]=[],stale=true,started=false,drawn=0
- const area=new T.Vector4(0,0,0,0) // centre, half size, 1 when it is there
- function piece(r:T.WebGLRenderer,[a,b,c0,d]:Rect){
-  // Cut where the sheet wraps.
-  for(let j=Math.floor(b/texels);j*texels<d;j++)for(let i=Math.floor(a/texels);i*texels<c0;i++){
-   const ox=i*texels,oz=j*texels,x0=Math.max(a,ox),x1=Math.min(c0,ox+texels),z0=Math.max(b,oz),z1=Math.min(d,oz+texels)
-   if(x1<=x0||z1<=z0)continue
-   corner.value.set(ox*texel,oz*texel)
-   tall.scissor.set(x0-ox,z0-oz,x1-x0,z1-z0);r.setRenderTarget(tall);r.render(lie,eye)
-  }
- }
- function finish(r:T.WebGLRenderer,[a,b,c0,d]:Rect,mips:boolean){
-  done.texture.generateMipmaps=mips
-  for(let j=Math.floor(b/texels);j*texels<d;j++)for(let i=Math.floor(a/texels);i*texels<c0;i++){
-   const ox=i*texels,oz=j*texels,x0=Math.max(a,ox),x1=Math.min(c0,ox+texels),z0=Math.max(b,oz),z1=Math.min(d,oz+texels)
-   if(x1<=x0||z1<=z0)continue
-   done.scissor.set(x0-ox,z0-oz,x1-x0,z1-z0);r.setRenderTarget(done);r.render(stage[2],eye);drawn++
-  }
- }
  const grow=([a,b,c0,d]:Rect,n:number):Rect=>[a-n,b-n,c0+n,d+n]
- let known:T.WebGLRenderer|undefined;const again=()=>{started=false;stale=true}
- const size=new T.Vector2(),info={x:0,z:0}
- // Where the lens looks at the sand from close by.
+ let drawn=0
+ // One sheet around the lens. `where` says how far ahead its middle lies.
+ function sheetOf({texels,texel,live,half,brim,...pane}:Pane,name:string,where:(l:Look)=>number,first?:(r:T.WebGLRenderer,all:Rect)=>void){
+  const target=(o:T.RenderTargetOptions,name:string)=>{const t=new T.WebGLRenderTarget(texels,texels,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,...o});t.texture.name=name;t.scissorTest=true;return t}
+  const tall=target({type:T.HalfFloatType,format:T.RGFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter},'Height of the '+name)
+  const done=target({generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8},'Relief of the '+name)
+  const area=new T.Vector4(0,0,0,0) // centre, half size, 1 when it is there
+  const hand=Math.round(.56/texel)
+  let held:Rect|undefined,fresh:Rect[]=[],stale=true,started=false
+  // Cut where the sheet wraps.
+  function each([a,b,c0,d]:Rect,draw:(x:number,z:number,w:number,h:number,ox:number,oz:number)=>void){
+   for(let j=Math.floor(b/texels);j*texels<d;j++)for(let i=Math.floor(a/texels);i*texels<c0;i++){
+    const ox=i*texels,oz=j*texels,x0=Math.max(a,ox),x1=Math.min(c0,ox+texels),z0=Math.max(b,oz),z1=Math.min(d,oz+texels)
+    if(x1>x0&&z1>z0)draw(x0-ox,z0-oz,x1-x0,z1-z0,ox,oz)
+   }
+  }
+  const piece=(r:T.WebGLRenderer,q:Rect)=>each(q,(x,z,w,h,ox,oz)=>{corner.value.set(ox*texel,oz*texel);tall.scissor.set(x,z,w,h);r.setRenderTarget(tall);r.render(lie,eye)})
+  const finish=(r:T.WebGLRenderer,q:Rect,mips:boolean)=>{done.texture.generateMipmaps=mips;each(q,(x,z,w,h)=>{done.scissor.set(x,z,w,h);r.setRenderTarget(done);r.render(stage[2],eye);drawn++})}
+  return {relief:done.texture,area,get held(){return !!held},
+   // Something at this place has changed, or everything has.
+   touch(x:number,z:number){const i=Math.round(x/texel),j=Math.round(z/texel);fresh.push([i-hand,j-hand,i+hand,j+hand]);if(fresh.length>24)stale=true},
+   spoil(empty=false){stale=true;if(empty)started=false},
+   update(r:T.WebGLRenderer,look:Look){
+    const ahead=where(look),cx=Math.round((look.x+look.dx*ahead)/texel/block)*block,cz=Math.round((look.z+look.dz*ahead)/texel/block)*block,far=live/2
+    let next:Rect=[cx-far,cz-far,cx+far,cz+far]
+    // Stay while the lens moves less than two and a half blocks.
+    if(held&&!stale&&Math.abs(held[0]-next[0])<block*2.5&&Math.abs(held[1]-next[1])<block*2.5)next=held
+    const work:Rect[]=[]
+    if(!held||stale||Math.abs(held[0]-next[0])>=live||Math.abs(held[1]-next[1])>=live)work.push(next)
+    else if(next!==held){
+     const [a,b,c0,d]=next,[p,q,s,t]=held
+     if(a<p)work.push([a,b,p,d]);else if(c0>s)work.push([s,b,c0,d])
+     const u=Math.max(a,p),v=Math.min(c0,s)
+     if(b<q)work.push([u,b,v,q]);else if(d>t)work.push([u,t,v,d])
+    }
+    if(work.length===1&&work[0]===next)fresh=[]
+    else for(const f of fresh){const g:Rect=[Math.max(f[0],next[0]),Math.max(f[1],next[1]),Math.min(f[2],next[2]),Math.min(f[3],next[3])];if(g[2]>g[0]&&g[3]>g[1])work.push(g)}
+    fresh=[];stale=false;held=next
+    area.set((next[0]+far)*texel,(next[1]+far)*texel,half,1)
+    if(!work.length&&started)return
+    span.value=pane.span;texels_.value=texels;texel_.value=texel;steps.value=pane.steps;raw_.value=tall.texture
+    if(!started){started=true;if(first){const all:Rect=[0,0,texels,texels];even.value=1;piece(r,all);finish(r,all,true);even.value=0;from.value=done.texture;first(r,all)}}
+    for(const w of work)piece(r,grow(w,brim))
+    work.forEach((w,i)=>finish(r,w,i===work.length-1))
+   },
+   dispose(){tall.dispose();done.dispose()}
+  }
+ }
+ // The wide one lies where the lens looks. The fine one begins at the lower edge of the picture, where a grain is largest.
+ const broad=sheetOf(wide_,'sand',l=>Math.min(Math.max(wide_.half-2.2,5.2*l.zoom),Math.max(l.hit,wide_.half-2.2)),r=>{r.setRenderTarget(wide);r.render(stage[3],eye)})
+ const close=sheetOf(fine_,'sand close by',l=>l.first+fine_.half*.70),sheets=[broad,close]
+ const touch=(x:number,z:number)=>{for(const s of sheets)s.touch(x,z)},spoil=(empty=false)=>{for(const s of sheets)s.spoil(empty)}
+ let known:T.WebGLRenderer|undefined;const again=()=>spoil(true)
+ const size=new T.Vector2(),look:Look={x:0,z:0,dx:0,dz:1,first:0,hit:0,zoom:1}
  function aim(lens:T.PerspectiveCamera){
-  const e=lens.matrixWorld.elements,fx=-e[8],fy=-e[9],fz=-e[10],flatLen=Math.hypot(fx,fz)||1,zoom=1/Math.tan(lens.fov*Math.PI/360)*lens.zoom
-  const hit=fy<-.02?e[13]*flatLen/-fy:60,far=Math.min(Math.max(window_.half-2.2,5.2*zoom),Math.max(hit,window_.half-2.2))
-  info.x=e[12]+fx/flatLen*far;info.z=e[14]+fz/flatLen*far
+  const e=lens.matrixWorld.elements,fx=-e[8],fy=-e[9],fz=-e[10],flatLen=Math.hypot(fx,fz)||1,half=lens.fov*Math.PI/360,low=Math.atan2(-fy,flatLen)+Math.atan(Math.tan(half)/lens.zoom)
+  look.x=e[12];look.z=e[14];look.dx=fx/flatLen;look.dz=fz/flatLen;look.zoom=1/Math.tan(half)*lens.zoom
+  look.hit=fy<-.02?e[13]*flatLen/-fy:60;look.first=low>.05?low<1.5?Math.min(60,e[13]/Math.tan(low)):0:60
  }
  function update(r:T.WebGLRenderer,lens:T.Camera){
   if(!(lens instanceof T.PerspectiveCamera))return
@@ -319,38 +366,17 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
   if(!known){known=r;r.domElement.addEventListener?.('webglcontextrestored',again)}
   const to=r.getRenderTarget();r.getDrawingBufferSize(size)
   // A small picture inside the picture lives with what is there.
-  if(to&&to.width<size.x*.6&&held)return
+  if(to&&to.width<size.x*.6&&broad.held)return
   if(lens.matrixWorld.elements[13]<.05)return
   aim(lens)
-  const cx=Math.round(info.x/texel/block)*block,cz=Math.round(info.z/texel/block)*block,half=live/2
-  let next:Rect=[cx-half,cz-half,cx+half,cz+half]
-  // Stay while the lens moves less than a metre and a half.
-  if(held&&!stale&&Math.abs(held[0]-next[0])<block*2.5&&Math.abs(held[1]-next[1])<block*2.5)next=held
-  const work:Rect[]=[]
-  if(!held||stale||Math.abs(held[0]-next[0])>=live||Math.abs(held[1]-next[1])>=live)work.push(next)
-  else if(next!==held){
-   const [a,b,c0,d]=next,[p,q,s,t]=held
-   if(a<p)work.push([a,b,p,d]);else if(c0>s)work.push([s,b,c0,d])
-   const u=Math.max(a,p),v=Math.min(c0,s)
-   if(b<q)work.push([u,b,v,q]);else if(d>t)work.push([u,t,v,d])
-  }
-  if(work.length===1&&work[0]===next)fresh=[]
-  else for(const f of fresh){const g:Rect=[Math.max(f[0],next[0]),Math.max(f[1],next[1]),Math.min(f[2],next[2]),Math.min(f[3],next[3])];if(g[2]>g[0]&&g[3]>g[1])work.push(g)}
-  fresh=[];stale=false;held=next
-  area.set((next[0]+half)*texel,(next[1]+half)*texel,window_.half,1)
-  if(!work.length&&started)return
   const clear=r.autoClear,shadows=r.shadowMap.autoUpdate,counts=r.info.autoReset,cube=r.getActiveCubeFace(),level=r.getActiveMipmapLevel()
   r.autoClear=false;r.shadowMap.autoUpdate=false;r.info.autoReset=false
-  try{
-   if(!started){started=true
-    const all:Rect=[0,0,texels,texels];even.value=1;piece(r,all);finish(r,all,true);even.value=0;r.setRenderTarget(wide);r.render(stage[3],eye)}
-   for(const w of work)piece(r,grow(w,brim))
-   work.forEach((w,i)=>finish(r,w,i===work.length-1))
-  }finally{r.autoClear=clear;r.shadowMap.autoUpdate=shadows;r.info.autoReset=counts;r.setRenderTarget(to,cube,level)}
+  try{for(const s of sheets)s.update(r,look)}
+  finally{r.autoClear=clear;r.shadowMap.autoUpdate=shadows;r.info.autoReset=counts;r.setRenderTarget(to,cube,level)}
  }
  geo.instanceCount=count
  // ---- the ride that is on. Slot `before` + k belongs to hole k of the physics.
- const hole=new Float32Array(16),touch=(x:number,z:number)=>{const i=Math.round(x/texel),j=Math.round(z/texel);fresh.push([i-56,j-56,i+56,j+56]);if(fresh.length>24)stale=true}
+ const hole=new Float32Array(16)
  const own=trail(room-before,{
   write(k,g,tick){
    const n=before+k,last=readHole(g,k,tick,hole)
@@ -359,7 +385,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
    touch(hole[0],hole[1]);return last
   },
   drop(k){touch(place.getX(before+k),place.getY(before+k))},
-  fresh(){if(count!==before)stale=true}
+  fresh(){if(count!==before)spoil()}
  })
  // A furrow grows as long as the hoof slides. What lies behind it stays as it is, so only its end is drawn anew.
  const ploughed:{q:Furrow,run:number}[]=[]
@@ -373,20 +399,19 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
    const {q}=o,t=Math.min(q.seconds,Math.max(0,(tick-q.tick)/120)),run=q.speed*t-.5*q.rate*t*t;if(Math.abs(run-o.run)<.004)return
    const dx=Math.sin(q.dir),dz=-Math.cos(q.dir),x=q.x+dx*run,z=-q.v+dz*run,force=Math.min(1,q.speed/4)
    o.run=run;if(run<.01)lane(lanes+i,x,z,0,0,0);else lane(lanes+i,x,z,dx,dz,run,.024+.018*force,.018+.030*Math.min(1,run/.8)*force)
-   touch(x,z);if(run>.6&&(t===q.seconds||t===0))stale=true
+   touch(x,z);if(run>.6&&(t===q.seconds||t===0))spoil()
   })
  }
  const plough=(q:Furrow)=>{if(before-lanes<slots)return;ploughed[turn]={q,run:-1};turn=(turn+1)%slots}
  const follow=(g:Ground,tick:number)=>{slide(tick);if(own.follow(g,tick)){count=before+own.shown;geo.instanceCount=count}}
- return {relief:done.texture,follow,plough,slide,told:false,wide:wide.texture,area,update,get drawn(){return drawn},get count(){return count},
+ return {relief:broad.relief,close:close.relief,follow,plough,slide,told:false,wide:wide.texture,area:broad.area,closeArea:close.area,update,get drawn(){return drawn},get count(){return count},
   press(...a:Parameters<Press>){
    const n=count;press(...a);if(n===count)return
    geo.instanceCount=count;for(const b of [place,how]){b.addUpdateRange(n*4,4);b.needsUpdate=true}
-   const x=Math.round(a[0]/texel),z=Math.round(a[1]/texel);fresh.push([x-56,z-56,x+56,z+56])
-   if(fresh.length>24)stale=true
+   touch(a[0],a[1])
   },
-  clear(){own.clear();if(ploughed.length){for(let i=0;i<ploughed.length;i++)lane(lanes+i,0,0,0,0,0);ploughed.length=0;turn=0;stale=true};if(count!==before){count=before;geo.instanceCount=count;stale=true}},
-  dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}tall.dispose();done.dispose();wide.dispose()}
+  clear(){own.clear();if(ploughed.length){for(let i=0;i<ploughed.length;i++)lane(lanes+i,0,0,0,0,0);ploughed.length=0;turn=0;spoil()};if(count!==before){count=before;geo.instanceCount=count;spoil()}},
+  dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}for(const s of sheets)s.dispose();wide.dispose()}
  }
 }
 // A hoof that slides: from where and when, which way, how fast, how much slower every second, and for how long.
@@ -432,11 +457,11 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const soft=g.lamps||!g.sun?1:Math.min(1,.40+.68*Math.max(.22,g.sun.y/g.sun.length()))
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))},
-   ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandWide:{value:near.wide},sandArea:{value:near.area}}:{ridden:{value:ridden}})})
+   ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandWide:{value:near.wide},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{ridden:{value:ridden}})})
   shader.vertexShader='varying vec2 groundAt;varying float groundLift;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n groundAt=(modelMatrix*vec4(transformed,1.)).xz;groundLift=transformed.y;')
   shader.fragmentShader=`
    varying vec2 groundAt;varying float groundLift;
-   uniform sampler2D groundColour,sandLay,${near?'sandNear,sandGrain,sandWide':'ridden'};${near?'uniform vec4 sandArea;':''}
+   uniform sampler2D groundColour,sandLay,${near?'sandNear,sandFine,sandGrain,sandWide':'ridden'};${near?'uniform vec4 sandArea,sandFineArea;':''}
    uniform vec3 groundTint,sandBase;
    vec2 groundSlope;float groundCavity,sheen_=0.,sandShade=1.,sandWin=0.;
    float groundHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -462,7 +487,10 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    }
    if(sandWin>0.){
     // A centimetre of the sheet is wider than a crumb. The crumbs fray the edge of every print.
-    vec4 f=texture2D(sandNear,(q+fray*.018)*${n(1/span,7)});
+    // Close by lies the finer sheet, where crumbs of a finger's width are there themselves.
+    off=abs(q-sandFineArea.xy);float fine=sandFineArea.w*(1.-smoothstep(sandFineArea.z-1.5,sandFineArea.z-.7,max(off.x,off.y)));vec4 f=vec4(.5,.5,.8,1.);
+    if(fine<1.)f=texture2D(sandNear,(q+fray*.012)*${n(1/wide_.span,7)});
+    if(fine>0.)f=mix(f,texture2D(sandFine,(q+fray*.005)*${n(1/fine_.span,7)}),fine);
     groundSlope+=(f.xy-.5)*2.381*sandWin;groundCavity=mix(groundCavity,f.z,sandWin);sandShade=mix(1.,f.w,sandWin);
    }
    if(sandWin<1.){
@@ -477,9 +505,12 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // The photograph gives the single grains, the ring its colour.
    vec3 photo=texture2D(groundColour,q*.62).rgb,broad=texture2D(groundColour,vec2(.8*q.x+.6*q.y,.8*q.y-.6*q.x)*.137).rgb;
    float speck=dot(photo,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)},cloud_=dot(broad,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)};
-   // The painted map says how light the sand is. Its hue belongs to the ring.
-   ring=mix(ring,sandBase*dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1)),.75);
-   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.14*close)*mix(1.,cloud_,.30);
+   // The painted map says how light the sand is. Its hue belongs to the ring. In photographs of the great
+   // rings the ground is one calm colour from board to board: what has been ridden on shows by its prints,
+   // hardly by its shade. Only what is really dark stays, the shadow under a fence and along the boards.
+   {float much=dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1)),less=1.-much;
+    ring=mix(ring/max(much,.02),sandBase,.75)*(1.-less*mix(.24,1.,smoothstep(.56,.84,less)));}
+   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.14*close)*mix(1.,cloud_,.18);
    {
     // Each pass of the harrow lies a little differently and was driven the other way.
     vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s=dot(q,way)+lay.r,turned=0.;
@@ -490,16 +521,16 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float mix_=smoothstep(1.-soft,1.,f)*.5-smoothstep(soft,0.,f)*.5,a0=groundHash(vec2(here,3.)),a1=groundHash(vec2(here+sign(mix_),3.)),lane=mix(a0,a1,abs(mix_));
     float dir=mix(mod(here,2.),1.-mod(here,2.),abs(mix_))*2.-1.,kept=1.-worn;
     vec3 eye=normalize(vec3(cameraPosition.xz-q,max(.2,cameraPosition.y))).xzy;
-    diffuseColor.rgb*=1.+kept*(.055+.17*(lane-.5)+.15*dir*dot(eye.xz,vec2(way.y,-way.x)));
+    diffuseColor.rgb*=1.+kept*(.035+.085*(lane-.5)+.10*dir*dot(eye.xz,vec2(way.y,-way.x)));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
-    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.76,.718,.655),wet*(.8+.2*lane));
+    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.92,.90,.87),wet*(.8+.2*lane));
     // The lines everybody rode turn up the damp sand below, and in front of and behind
     // the fences it lies open: dark, torn and with a ragged edge.
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
     // Beside it lies what they threw out of it, dry and pale.
     float rim=smoothstep(.03,.16,lay.b)*smoothstep(.52,.22,lay.b)*smoothstep(.30,.62,patchy);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.61,.567,.50),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.76,.715,.65),torn)*(1.+.10*rim);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.905,.89,.862),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.95,.94,.922),torn)*(1.+.06*rim);
     // Prints and clods too small to resolve still speckle the sand, at any distance.
     float level=log2(max(px*2.6,.03)),whole=floor(level),part=level-whole;
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
@@ -511,7 +542,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    }
    ${near?`diffuseColor.rgb*=mix(1.,.10+1.80*grainy,1.25);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.515,.50)*(.7+.6*grainy),felt*.72);`:''}
-   diffuseColor.rgb*=mix(vec3(.72,.688,.635),vec3(1.04,1.03,1.01),smoothstep(.15,.80,groundCavity));
+   diffuseColor.rgb*=mix(vec3(.70,.668,.62),vec3(1.05,1.04,1.02),smoothstep(.12,.80,groundCavity));
   `).replace('#include <normal_fragment_maps>',`
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);

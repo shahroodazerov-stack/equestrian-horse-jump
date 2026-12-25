@@ -2,7 +2,7 @@
    be read at one glance. */
 .post.post{--flap:24vw}
 .post .wrote{width:min(28rem,44vw);margin-bottom:1.8rem}
-.post .wrote p{max-width:none;margin-top:.6rem;font-size:1.9rem;font-weight:640;font-stretch:80%;line-height:1.2;color:var(--white);text-wrap:pretty}
+.post .wrote p{max-width:none;margin-top:.6rem;font-size:1.9rem;font-weight:640;font-stretch:92%;line-height:1.2;color:var(--white);text-wrap:pretty}
 .post .bar .secondary{position:relative}
 .post .bar .secondary[aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto 1rem .5rem;height:.14rem;background:currentColor}
 @media (max-width:760px),(max-aspect-ratio:10/11){

@@ -1,31 +1,31 @@
 /* The eleven months on the stage (stage.css). The grey picture of the vet lies
    from edge to edge, and the day is the one large figure. The watch and the
    morning stand on the photograph of the barn. */
-.expecting.expecting{--flap:18vw;position:absolute;inset:0;overflow:hidden;background:#0b0c0d;color:#fff;font-variant-numeric:tabular-nums}
+.expecting.expecting{--flap:18vw;position:absolute;inset:0;overflow:hidden;background:#0a0c12;color:#fff;font-variant-numeric:tabular-nums}
 .expecting :is(h1,p){margin:0;max-width:none;color:#fff}
 .expecting .glass{position:absolute;inset:0;z-index:-2;touch-action:none}
 .expecting .glass>canvas:first-child,.expecting .caliper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .expecting .glass>canvas:first-child{cursor:ew-resize}
 .expecting .caliper{pointer-events:none;fill:none;stroke:#fff;stroke-width:.32}
 .expecting .caliper .dots{stroke-dasharray:.4 .9}
-.expecting .caliper .pen{stroke:#c8102e;stroke-width:.6}
+.expecting .caliper .pen{stroke:#d61f2c;stroke-width:.6}
 .expecting .kept{position:absolute;right:var(--edge);top:6vh;width:15vw;border:2px solid #fff}
-.expecting .glass .mm{position:absolute;pointer-events:none;padding:0 .3em;background:#fff;color:#0b0c0d;font-size:1.32rem;font-weight:720;font-stretch:78%;line-height:1.3;letter-spacing:0;text-transform:none;white-space:nowrap}
+.expecting .glass .mm{position:absolute;pointer-events:none;padding:0 .3em;background:#fff;color:#0a0c12;font-size:1.32rem;font-weight:720;font-stretch:92%;line-height:1.3;letter-spacing:0;text-transform:none;white-space:nowrap}
 .expecting .glass .mm:empty{display:none}
-.expecting .side{position:absolute;left:var(--edge);right:var(--edge);top:50%;display:flex;justify-content:space-between;pointer-events:none;font-size:1.15rem;font-weight:640;font-stretch:80%;color:#fff}
+.expecting .side{position:absolute;left:var(--edge);right:var(--edge);top:50%;display:flex;justify-content:space-between;pointer-events:none;font-size:1.15rem;font-weight:640;font-stretch:92%;color:#fff}
 .expecting header{position:absolute;left:var(--edge);top:6vh;max-width:60vw;pointer-events:none}
-.expecting header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2}
+.expecting header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.2}
 .expecting footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh;pointer-events:none}
 .expecting footer :is(button,input){pointer-events:auto}
-.expecting .tall{font-size:1.5rem;font-weight:600;font-stretch:78%;line-height:1}
-.expecting .tall b{font-size:7.4rem;font-weight:740;font-stretch:76%;letter-spacing:-.02em;line-height:.92}
-.expecting .line{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.25;max-width:44rem}
+.expecting .tall{font-size:1.5rem;font-weight:600;font-stretch:92%;line-height:1}
+.expecting .tall b{font-size:5.62rem;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:.92}
+.expecting .line{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:92%;line-height:1.25;max-width:44rem}
 .expecting .bar{margin-top:.8rem}
 .expecting .bar .pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.3rem;text-align:left}
 .expecting .bar .pick b{font-weight:inherit}
-.expecting .bar .pick small{font-size:1.15rem;font-weight:560;font-stretch:80%;letter-spacing:0;line-height:1.15;text-transform:none}
-.expecting input{width:min(30rem,100%);margin-top:.6rem;padding:.3rem 0;border:0;border-bottom:var(--redge) solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:78%;line-height:1.1;outline:0}
-.expecting input:focus{border-color:#c8102e}
+.expecting .bar .pick small{font-size:1.15rem;font-weight:560;font-stretch:92%;letter-spacing:0;line-height:1.15;text-transform:none}
+.expecting input{width:min(30rem,100%);margin-top:.6rem;padding:.3rem 0;border:0;border-bottom:.3rem solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:92%;line-height:1.1;outline:0}
+.expecting input:focus{border-color:#d61f2c}
 @media(max-width:760px),(max-aspect-ratio:10/11){
  .expecting.panel:before{inset:0 0 -40vh}
  .expecting header{top:3.4vh;max-width:none;right:var(--edge)}

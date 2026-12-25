@@ -9,6 +9,11 @@ import {noise,type Relief} from '../wild-relief'
 import {wallOf} from '../wild-falls'
 import {breath} from './wind'
 import {granite} from './domes'
+// How high the air is free around a place: the lowest boughs of the trees that stand within `far` metres of it.
+export function roofOver(r:Relief,x:number,v:number,far:number){
+ let free=99;for(let i=0;i<13;i++){const d=i?far*(i%2?.5:1):0,a=i*1.05,X=Math.round((x+d*Math.cos(a)-r.x0)/2),J=Math.round((-v+d*Math.sin(a)-r.z0)/2);if(X<0||J<0||X>=r.cx||J>=r.cz)continue;const h=r.chart[4*(J*r.cx+X)+3]*40/255;if(h>3)free=Math.min(free,Math.max(1.5,h*.24))}
+ return free
+}
 export function haze(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vector3,clock:T.IUniform,low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!;if(c.land==='jungle')granite(root,sc,r,clock,low);if(b.mist<.05)return
  // Where it stands, how wide and tall, its own seed, how thick, and how far up its foot is hidden.
@@ -18,7 +23,8 @@ export function haze(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vec
   const [x,v]=l.strand?[l.a[0]-100+900*q(),l.strand-60-90*q()]:f.at(s,river.centre(s)+side)
   if(!l.strand&&drift<.06)continue
   // Most of it lies low. A few columns climb, as they do on a cold morning.
-  const tall=q()<.22?6+7*q():1.6+3.2*q();put(x,v,(18+30*q())*(tall>6?.55:1),tall,l.strand?r.height(x,v)-.4:river.level(s)-.15,(.22+.30*q())*(l.strand?.7:.35+.65*drift)*(tall>6?.65:1),.9)
+  // Under a tree it stays below the boughs: a sheet that cuts through a crown ends there in a line.
+  const wide=18+30*q(),tall=Math.min(q()<.22?6+7*q():1.6+3.2*q(),roofOver(r,x,v,wide*.5));put(x,v,wide*(tall>6?.55:1),tall,l.strand?r.height(x,v)-.4:river.level(s)-.15,(.22+.30*q())*(l.strand?.7:.35+.65*drift)*(tall>6?.65:1),.9)
  }
  if(c.land==='jungle')for(let i=0;i<70;i++){const k=c.route[Math.floor(q()*c.route.length)],a=q()*6.28,d=45+190*q(),x=k[0]+d*Math.cos(a),v=k[1]+d*Math.sin(a);put(x,v,60+50*q(),14+14*q(),r.height(x,v)+3,.12+.10*q(),4)}
  const wall=wallOf(r);if(wall)for(let i=0;i<34;i++){const [x,v]=wall.at((q()-.5)*wall.W*2.1,2.5+5*q());put(x,v,5+7*q(),3+7*q()*q(),wall.low-.7,.55,.8)}

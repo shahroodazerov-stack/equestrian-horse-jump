@@ -1,0 +1,24 @@
+/* The label of a replay and the plate that comes before it. Straight edges, the number on white, the rider's
+   colour as a whole cell. `--u` is a pixel of a picture with 720 lines, and never much less on a telephone. */
+#why,#wipe,#lines{--u:max(.92px,min(100vh/720,100vw/1000));font-family:'Saira Variable',Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;color:#fff}
+#why{position:absolute;left:5vw;top:5vh;display:flex;min-height:calc(74*var(--u));max-width:90vw;font-size:calc(17*var(--u));background:var(--plate);border-top:1px solid var(--rim)}
+#why [hidden]{display:none}
+#why .no{display:grid;place-items:center;min-width:calc(104*var(--u));padding:0 .4em;background:#fff;color:var(--mark);font-size:calc(38*var(--u));font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+#why .words{display:grid;align-content:center;gap:calc(6*var(--u));padding:calc(8*var(--u)) calc(20*var(--u)) calc(8*var(--u)) calc(16*var(--u))}
+#why .head{font-size:calc(24*var(--u));font-weight:900;font-stretch:125%;line-height:1}
+#why p{max-width:26em;margin:0;font-size:inherit;font-weight:600;line-height:1.15;color:var(--soft)}
+#why .re{display:grid;place-items:center;padding:0 calc(16*var(--u));background:var(--team);color:var(--onteam);font-weight:900;font-stretch:125%}
+/* An upright telephone has room for the same three cells when the letters are smaller. */
+@media (max-width:760px) and (max-aspect-ratio:11/10){
+ #why{font-size:calc(14*var(--u))}
+ #why .no{min-width:calc(72*var(--u));font-size:calc(27*var(--u))}
+ #why .words{padding-inline:calc(12*var(--u))}
+ #why .head{font-size:calc(18*var(--u))}
+ #why .re{padding:0 calc(10*var(--u));font-size:calc(13*var(--u))}
+}
+/* On the page of the replay it stands over the bar with the buttons. */
+#lines:not(.tv) #why{top:auto;bottom:calc(var(--bar,30vh) + .6em)}
+#wipe{position:fixed;left:0;top:0;width:100%;height:100%;z-index:3;display:flex;overflow:hidden;pointer-events:none;font-size:min(31vh,17vw);background:var(--team);color:var(--onteam);line-height:1}
+#wipe b,#wipe span{display:grid;place-items:center;font-weight:900;font-stretch:125%;white-space:nowrap}
+#wipe b{width:44%;background:#fff;color:var(--mark);font-size:calc(1em*var(--fits,1));letter-spacing:-.03em}
+#wipe span{flex:1;font-size:calc(.5em*var(--fits,1))}

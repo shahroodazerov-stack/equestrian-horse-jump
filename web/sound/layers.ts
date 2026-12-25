@@ -66,8 +66,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='snort')return [{group:'snort',take:one('snort',6),level:-4,rate:own*rate,after:0}]
   if(h.how==='grunt')return [{group:'grunt',take:one('grunt',6),level:-4,rate:own*(.94+.12*near(at)),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9*own,after:.07,cut:3e3*edge}]
   // Hard work opens the nostrils: brighter and longer. An easy canter is a soft huff.
-  const work=h.work??.5
-  return [{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:own*(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:edge*(1900+5200*work)}]
+  const work=h.work??.5,rough=h.rough??0
+  // Tired, the air rasps on its way out.
+  return [...(rough>.12?[{group:'huff',take:one('huff',8),level:-15+9*rough,rate:own*(.9+.1*near(at+2)),after:0}]:[]),{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:own*(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:edge*(1900+5200*work)}]
  }
  if(kind==='leather'){
   if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]

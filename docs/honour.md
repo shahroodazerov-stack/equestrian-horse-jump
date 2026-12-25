@@ -18,7 +18,7 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `salute` | 4.6 | The first salutes with the right hand |
 | `given` | 9.8 | Only before a hymn: the president takes the cup off its table, carries it across and hands it up to the winner |
 | `honoured` | 5.6 | The hymn: a long lens goes from the ribbon up to the winner's face |
-| `hall` | 6.0 | Back and up over the three, until the whole place stands round them |
+| `hall` | 6.0 | The whole place, and down to the three until the last chord |
 | `lift` | 4.4 | The last chord has rung, and the winner lifts the cup over his head. The lens falls back with it, and the stand answers |
 | `post` | 4.6 | The first picture of the lap, from a tripod inside the ring |
 | `off` | 5.4 | The way round begins: a lens beside the track lets the first go by and keeps the others |

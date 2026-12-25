@@ -5,14 +5,14 @@
 .stud .number small{grid-column:1/3}
 .stud .number strong{white-space:nowrap;font-size:6.2rem}
 .stud .passes{width:min(24rem,40vw);margin-bottom:1.6rem;pointer-events:auto}
-.stud .passes h2{font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.15}
+.stud .passes h2{font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.15}
 .stud .passes .names{margin:0 0 0 -.7rem;flex-wrap:wrap}
 .stud .passes ul{margin:.7rem 0 .8rem;padding:0;list-style:none}
-.stud .passes li{display:grid;grid-template-columns:11rem auto;gap:1rem;align-items:baseline;font-size:1.75rem;font-stretch:78%;line-height:1.22;color:var(--white)}
+.stud .passes li{display:grid;grid-template-columns:11rem auto;gap:1rem;align-items:baseline;font-size:1.75rem;font-stretch:92%;line-height:1.22;color:var(--white)}
 .stud .passes li b{font-weight:760}
 .stud .passes li span{font-weight:560;font-size:1.32rem}
 .stud .passes :is(.down,.same){color:var(--soft)}
-.stud .passes p,.stud .whynot{max-width:none;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:var(--white)}
+.stud .passes p,.stud .whynot{max-width:none;font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.2;color:var(--white)}
 .stud .passes .warn{margin-top:.3rem;color:var(--soft)}
 .stud .whynot{margin-bottom:.7rem}
 .stud .bar .secondary[aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto 1rem .5rem;height:.14rem;background:currentColor}

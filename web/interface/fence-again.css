@@ -1,9 +1,9 @@
 /* One fence again. Television: flat, chalk on near-black, red only for a fault. */
-.fencing :is(.strap,.corner,#radar,#word,#card){display:none!important}
+.fencing :is(.strap,#nextup,.corner,#radar,#word,#card){display:none!important}
 .fencing.told :is(#prompt,#note){visibility:hidden!important}
-#told{position:absolute;top:8vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(80vw,46em);padding:.75em 1.3em .7em 1.45em;background:var(--plate);border-left:.26em solid var(--white);animation:told .14s ease-out both}
-#told.fault{border-color:var(--flag,var(--red))}
-#told b{display:block;font-size:1.78em;font-weight:700;font-stretch:82%;line-height:1.18}
+#told{position:absolute;top:8vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(80vw,46em);padding:.75em 1.3em .7em;background:var(--plate);border-top:1px solid var(--rim);animation:told .14s ease-out both}
+#told.fault b{width:max-content;max-width:100%;margin:-.42em -.73em .2em;padding:.24em .73em .28em;background:var(--red)}
+#told b{display:block;font-size:1.6em;font-weight:800;font-stretch:112%;line-height:1.18}
 #told span{display:block;margin-top:.3em;font-size:1.2em;font-weight:560;color:var(--soft)}
 #told p{display:flex;gap:1.9em;margin:.7em 0 0}
 #told button{display:flex;align-items:center;gap:.55em;padding:.2em 0;font-size:1.12em;font-weight:640;color:var(--white);pointer-events:auto}

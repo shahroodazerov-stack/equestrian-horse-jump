@@ -1,7 +1,7 @@
-/* The ring of a dressage test. The letter he rides to is white, the others wait. */
-#radar .court{margin:-.4em}
-#radar .court rect{fill:#0b0c0d;fill-opacity:.42;stroke:#fff;stroke-width:1.6;stroke-opacity:.72}
-#radar .court text{font:700 13px var(--body);fill:#fff;fill-opacity:.72;text-anchor:middle;paint-order:stroke;stroke:#0b0c0d;stroke-width:2.4;stroke-opacity:.55}
-#radar .court text.on{fill-opacity:1;font-size:19px}
-#radar .court .then{stroke-opacity:.5}
-#radar .court .then.under{stroke-opacity:0}
+/* The ring of a dressage test. The letter he rides to is in the colour of the rider, the others wait. */
+#radar .court rect{fill:none;stroke:#8b92a0;stroke-width:1.6}
+#radar .court text{font-size:13px;font-weight:700;fill:#b9bdc2;stroke-width:3px}
+#radar .court text.on{fill:#fff;font-size:20px;font-weight:800}
+#radar .court .ahead{stroke:var(--team);stroke-width:4.4}
+#radar .court .then{stroke:#8b92a0;stroke-width:2.4}
+#radar .court .under{stroke:none}

@@ -40,9 +40,12 @@ export function unsure(m:Mood,s:Float32Array,version:number,free:number,t:number
  }
  if(d){
   // He takes one eye to it and then the other, and never for long.
-  const side=Math.tanh(1.8*Math.sin(4.1*t)),hold=.5+.5*Math.cos(phase-1.2)
-  add(m,{neck:.330,head:.085,chest:.034,crest:-.014,pitch:.050,tuck:.165+.035*hold,sink:.062+.020*hold,ahead:-.075,under:-.075,step:.24,bounce:-.20,lilt:-.60,bend:.16*side,face:.11*side,swing:-.045*side,yaw:-.030*side,
-   nostril:.5,white:.35,jaw:.10,lid:-.35,flag:.30,clamp:.25},d)
+  // Once he stands, nobody asks him any more. His quarters come up from under him and only his eyes stay with the fence: for as long as the
+  // rider thought it over he sat there with his croup eleven centimetres low.
+  const {halt,share}=changeOf(s,version),rests=halt?share[0]*smooth((halt.since-1)/1.8):0,body=1-.9*rests,mind=1-.5*rests
+  const side=mind*Math.tanh(1.8*Math.sin(4.1*t)),hold=.5+.5*Math.cos(phase-1.2)
+  add(m,{neck:.330*mind,head:.085*mind,chest:.034*body,crest:-.014,pitch:.050*body,tuck:(.165+.035*hold)*body,sink:(.062+.020*hold)*body,ahead:-.075*body,under:-.075*body,step:.24*body,bounce:-.20*body,lilt:-.60*body,bend:.16*side,face:.11*side,swing:-.045*side*body,yaw:-.030*side*body,
+   nostril:.5*mind,white:.35*mind,jaw:.10*mind,lid:-.35*mind,flag:.30*mind,clamp:.25*body},d)
   for(const i of [0,1])m.ears[i]=m.ears[i]*(1-d)+1.0*d
  }
 }
