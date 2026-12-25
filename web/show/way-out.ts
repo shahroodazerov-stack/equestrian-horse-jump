@@ -18,15 +18,18 @@ type Out=Way&{shot?:Tripod}
 let ready:{c:Course,at:readonly [number,number,number],out:Out}|undefined
 export function lookAhead(c:Course){
  const f=c.g.at(-1);if(!f||f.k||ready?.c===c)return
- const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at)}
+ const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at,strays(coreVersion))}
 }
+// How far he may leave the line that is drawn for him, in metres: from version 26 on the bend is
+// not held to the hand's breadth.
+const strays=(version:number)=>version<26?0:1.8
 // Of the good ways the first one that a camera on the ground can see.
-export function wayOut(c:Course,u:number,v:number,yaw:number):Out{
+export function wayOut(c:Course,u:number,v:number,yaw:number,wide=0):Out{
  const a=ready?.c===c?ready.at:undefined
- return a&&hypot(a[0]-u,a[1]-v)<2.5&&cos(a[2]-yaw)>.97?ready!.out:look(c,u,v,yaw)
+ return a&&hypot(a[0]-u,a[1]-v)<2.5&&cos(a[2]-yaw)>.97?ready!.out:look(c,u,v,yaw,wide)
 }
-function look(c:Course,u:number,v:number,yaw:number):Out{
- const list=ways((x,y)=>free(c,x,y),u,v,yaw,home,8),best=list[0]
+function look(c:Course,u:number,v:number,yaw:number,wide:number):Out{
+ const list=ways((x,y)=>free(c,x,y)-wide,u,v,yaw,home,8),best=list[0]
  for(const w of list){if(w.cost>best.cost+9)break;const shot=tripod(c,w.path);if(shot)return {...w,shot}}
  return best
 }
@@ -70,7 +73,7 @@ export class RideOut{
  constructor(private readonly run:Run,course:Course,along?:P[],private readonly halts=Infinity){
   const s=run.s,r=run.rec
   this.time=s[26];this.faults=s[27];this.first=s[0]
-  const way:{path:P[],shot?:Tripod}=along?{path:along}:wayOut(course,s[1],s[2],s[3]);this.path=way.path;this.shot=way.shot
+  const way:{path:P[],shot?:Tripod}=along?{path:along}:wayOut(course,s[1],s[2],s[3],strays(r.version));this.path=way.path;this.shot=way.shot
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
   run.replaying=false;run.line=this.path;run.j=0;run.follow=true

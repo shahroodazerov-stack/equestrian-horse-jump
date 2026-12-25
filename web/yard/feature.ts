@@ -10,7 +10,7 @@ import {explain,type Shown} from './effect'
 import {moment,type Life} from './life'
 import {firstThing,lineOf} from './monday'
 import {hooks} from './hooks'
-import {sellYoung,sought} from './shelf'
+import {sellYoung,sought,toField} from './shelf'
 import {keep,lifeOf} from './record'
 import {afterRide,afterWeek,kept,nightFalls,settleUp} from './calendar'
 import './pages/yard'
@@ -41,6 +41,7 @@ hooks.week=(y,season,away)=>{
  const c=app.disk?.career;if(c?.state===y)settleUp(c)
 }
 hooks.night=y=>nightFalls(y as State)
+hooks.field=(y,h,season)=>{const at=moment(season,y.week);toField(y as State,h as State['horses'][number],lifeOf(y,h,at),at)}
 hooks.barred=(y,h,season)=>{const why=kept(y as State,h as State['horses'][number],season);return why?barredFor(why,h.name):''}
 hooks.show=(h,l)=>{const q=h.id?lineOf(app.disk?.career,{...h,id:h.id},l as Life):undefined;return q&&slate(q)}
 hooks.leg=h=>{const c=app.disk?.career,own=c?.state?.horses.find(q=>q.id===h.id),q=own&&firstThing(c,own);return q?.do==='leg'?q.leg:undefined}

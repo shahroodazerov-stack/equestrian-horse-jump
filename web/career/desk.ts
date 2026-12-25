@@ -16,14 +16,16 @@ import {plant,stamp,takes,wants} from '../rivals'
 import type {Fact,Memory,Result,Round} from './facts'
 import * as N from './notice'
 import * as S from './showday'
-import {courseOf} from '../contest'
+import {courseOf,waited} from '../contest'
 import * as T from './training'
 import * as U from './sudden'
 import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
 import {treat} from './setback'
 import * as H from './home/weeks'
+import * as A from './home/rematch'
 import type {Plan} from './plan'
+import {lead} from './last/when'
 
 // Halvard, Luana and Valentin join the world, once, and the horses get their
 // names in the memory. For a new career and for one from before there was a
@@ -61,7 +63,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    return {...out,facts:note([{k:'warm',at:stamp(c.season,s.week),day:w.day,place:s.place,level:s.level,h,n:out.n,of:out.of}])}
   },
   // A ride at home for what went wrong at the last show, and what came of it.
-  session(h:number){return T.session(c,m,h)},
+  session(h:number,soon=false){return T.session(c,m,h,undefined,soon)},
   trained(h:number,id:string,events:readonly RideEvent[],result?:unknown){
    const out=T.trained(c,m,h,id,events,result);if(!out)return
    return {...out,facts:note([{k:'drill',at:stamp(c.season,c.state!.week),h,what:id.split('-')[0],n:out.n,need:out.need,ok:out.done?1:0}])}
@@ -71,6 +73,9 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   weeks(p:Plan,drill:boolean){const f=H.asked(c,m,p);if(f)note([f]);return H.weeksOf(c,m,p,drill)},
   duel(p:Plan,again=false){return H.duelOf(c,m,p,again)},
   dueled(d:H.Duel,theirs:{faults:number,time:number},result:{status:number,score:number,time:number}){const {out,fact}=H.dueled(c,d,theirs,result);return {...out,facts:note([fact])}},
+  // The last round of a class once more beside one who was in front of you, see home/rematch.ts.
+  rematch(i:number){return A.again(c,m,i)},
+  rematched(r:A.Rematch,result:{status:number,score:number,time:number}){const {went,fact}=A.ended(c,m,r,result);note([fact]);return went},
   line(p:Plan){return H.lineOf(c,p)},
   ahead(p:Plan){return H.aheadOf(c,p)},
   lined(w:H.Waits,events:readonly RideEvent[]){const {list,fact}=H.lined(c,w,events);return {list,facts:note([fact])}},
@@ -88,7 +93,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // the class is closed.
   ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>,heard?:(f:Round)=>void):Ridden|undefined{
    const t=K.ticket(c);if(!t)return
-   whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
+   whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...(waited(course,events)?{waited:true}:{}),...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
    const facts=note([round]);heard?.(round)
    if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}
    const out=N.resultFact({at:where.at,place:show.place,level:show.level,cls:t.cls},{...verdict,horse},m.ids)
@@ -127,6 +132,9 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>K.sell(c,h),to?{to}:{});return {done:x,facts}},
   build(id:string){const {x,facts}=act(()=>K.build(c,id));return {done:x,facts}},
   answer(yes:boolean){K.answer(c,yes)},
+  // The horse has been led out of the ring after its last class, see last/when.ts. It
+  // goes to the field when the week is over, and the fact is written then.
+  farewell(){const {x,facts}=act(()=>lead(c));return {...(x??{}),facts}},
   // The owner on the telephone, see owners.ts.
   call(yes:boolean){const {x,facts}=act(()=>K.reply(c,yes));return {done:x,facts}}}
 }

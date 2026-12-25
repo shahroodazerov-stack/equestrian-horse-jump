@@ -17,15 +17,19 @@ const names=(i:number)=>i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','
 const binding=[0,1,2,3].map(landmarks)
 const p=V(),q=V(),a=new T.Quaternion(),b=new T.Quaternion(),one=V(1,1,1),scratch=new T.Matrix4(),raised=new T.Matrix4()
 // A joint turned half way between its neighbours keeps the volume of the
-// skin that a straight blend of two matrices would pinch.
-function between(out:T.Matrix4,u:T.Matrix4,v:T.Matrix4,at:T.Vector3,share=.5){
+// skin that a straight blend of two matrices would pinch. share is how far it turns with the
+// second one, held how far it goes along with it at that place.
+function between(out:T.Matrix4,u:T.Matrix4,v:T.Matrix4,at:T.Vector3,share=.5,held=share){
  a.setFromRotationMatrix(u);b.setFromRotationMatrix(v);a.slerp(b,share)
- p.copy(at).applyMatrix4(u);q.copy(at).applyMatrix4(v);p.lerp(q,share)
+ p.copy(at).applyMatrix4(u);q.copy(at).applyMatrix4(v);p.lerp(q,held)
  out.compose(V(),a,one)
  q.copy(at).applyMatrix4(out)
  return out.setPosition(p.sub(q))
 }
-const lumbar=V(-.40,1.36,0)
+// Where the loin meets the croup. The skin goes from one to the other within a hand's breadth there, so the loin has to
+// be where the croup is: when it hung half way between croup and ribs, a croup that sinks by 8 cm at the canter
+// left a step of 4 cm behind it. Now the long way to the saddle takes that up, in one curve.
+const lumbar=V(-.44,1.36,0),ROUND=.24
 // The upper border of the blade, about which it turns.
 export const border=V(.41,1.545,0)
 export type Life={breath:number,jaw:number,flare:number,blink:number,ears:T.Euler[],work?:number[]}
@@ -55,11 +59,11 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
  const corner=V(fit.lid[0],fit.lid[1],0).normalize(),lift=new T.Matrix4()
  return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0,crown=0){
   place(spine,trunk);place(front,chest);place(pelvis,hips);place(neck,crown?raised.makeTranslation(-.70*crown,.71*crown,0).premultiply(crest):crest);place(head,face)
-  between(loin.matrix,trunk,hips,lumbar,.62);between(root.matrix,chest,neck.matrix,neckRoot)
+  between(loin.matrix,trunk,hips,lumbar,.62,.95);between(root.matrix,chest,neck.matrix,neckRoot)
   // crown: the neck between withers and poll is carried up into an arch, or the throat stands
   // out below it. Its two ends stay where they are.
-  // A back that rounds stands higher between its two ends than a hinge would.
-  if(arch)loin.matrix.multiply(scratch.makeTranslation(0,arch,0))
+  // A back that rounds stands higher between its two ends than a hinge would, by arch a hand's breadth or two behind the saddle.
+  if(arch){scratch.makeRotationZ(arch/ROUND);p.copy(lumbar).applyMatrix4(scratch);scratch.setPosition(q.copy(lumbar).sub(p));loin.matrix.multiply(scratch)}
   between(nape.matrix,neck.matrix,face,poll)
   for(const o of [loin,root,nape])o.matrixWorldNeedsUpdate=true
   inverse.copy(chest).invert()

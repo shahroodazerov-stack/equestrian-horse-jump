@@ -327,6 +327,9 @@ try{
   await p.locator('.mounts button').nth(0).click();await call('Paperboat');await p.keyboard.press('Escape');await p.waitForSelector('.fitting',{state:'detached'});await dress();assert.equal((await row())[0],'Paperboat','Escape keeps the name')
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, a foal with a name, a ride at home, and the years of a horse')
   await p.context().close()
+  // A championship given up before the first round, by somebody who has not ridden today.
+  const given=await open();await visit(given,['else','comp','disc0','program0','before-more','draw','withdraw','withdrawn'])
+  assert.equal(await heading(given),'Out');assert.match(await given.locator('.five .mine').innerText(),/WD/);assert.deepEqual(errors,[]);await given.context().close()
  }
  if(!only||only==='pad'){
   // The same with a controller, through the first round.
@@ -444,7 +447,7 @@ try{
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),10,'All that one can do, as a list, and the settings')
+  assert.equal(await p.locator('.home nav button').count(),11,'All that one can do, as a list, two riders among it, and the settings')
   assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
   console.log('Lesson: nine clear rounds on the marks')
   // Restarting is immediate and costs one key.

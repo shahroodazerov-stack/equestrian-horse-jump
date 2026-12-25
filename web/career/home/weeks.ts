@@ -52,9 +52,14 @@ export function span(c:K.Career,p:Plan):Span|undefined{
 }
 // The horse that goes to the show, as long as it is not tired. Otherwise the freshest. A week
 // in the box is enough for a tired one, so whatever comes later than this week can stand on the
-// page on the Monday after a show already.
+// page on the Monday after a show already. The same goes for one that is lame today and
+// back by then.
 function mountFor(c:K.Career,s:Span,week=c.state!.week):K.Horse|undefined{
- const y=c.state!,able=y.horses.filter(h=>!h.hurt&&!h.lent&&h.fresh>=(week>y.week?tired-20:tired));return able.find(h=>s.stop.h.includes(h.id))??able.sort((a,b)=>b.fresh-a.fresh)[0]
+ const y=c.state!,later=week>y.week,able=y.horses.filter(h=>(!h.hurt||later&&h.hurt.until<=stamp(c.season,week))&&!h.lent&&h.fresh>=(later?tired-20:tired));return able.find(h=>s.stop.h.includes(h.id))??able.sort((a,b)=>b.fresh-a.fresh)[0]
+}
+// The week in which whoever rang in week `rang` comes: the first one with a horse for you.
+function guestIn(c:K.Career,s:Span,rang:number):number|undefined{
+ for(let w=Math.max(c.state!.week,comes(s,rang));w<s.stop.week;w++)if(mountFor(c,s,w))return w
 }
 // 3 is the day in the week, and 0 is Sunday. content/season-plan.ts counts from Monday.
 export type Entry={k:'drill'|'guest'|'line'|'show',week:number,day:number,done?:Ring|FactOf<'drill'>}
@@ -64,13 +69,13 @@ export function weeksOf(c:K.Career,m:Memory,p:Plan,drill:boolean):{list:Entry[],
  const last=s.stop.week-1,now=y.week,here=(f:Fact)=>f.at>=stamp(c.season,s.from)&&f.at<=stamp(c.season,s.stop.week),list:Entry[]=[]
  const did=m.facts.filter((f):f is FactOf<'drill'>=>f.k==='drill'&&here(f)).at(-1),met=rings(m).filter(here),been=met.filter(f=>f.what==='guest'),line=met.filter(f=>f.what==='line').at(-1),ask=met.filter(f=>f.what==='asked').at(-1)
  const weekOf=(f:Fact)=>f.at-stamp(c.season,0)
- const own=!line&&last>=now&&!!lineOf(c,p),guestWeek=ask?Math.max(now,comes(s,weekOf(ask))):now,visit=!!ask&&!been.some(f=>f.at>=ask.at)&&guestWeek<=last&&!!mountFor(c,s,guestWeek)
+ const own=!line&&last>=now&&!!lineOf(c,p),guestWeek=ask&&!been.some(f=>f.at>=ask.at)?guestIn(c,s,weekOf(ask)):undefined,visit=guestWeek!==undefined
  // The trainer speaks of last Sunday in the week after it. Whoever lets that week go by has
  // somebody else before them, and is asked again only if nobody comes.
  if(did)list.push({k:'drill',week:weekOf(did),day:tuesday,done:did});else if(drill&&now<=s.stop.week&&(now<=s.from||!visit&&!own))list.push({k:'drill',week:now,day:tuesday})
  // Two goes on one Thursday are one entry, the last one.
  for(const [i,f] of been.entries())if(been[i+1]?.at!==f.at)list.push({k:'guest',week:weekOf(f),day:thursday,done:f})
- if(visit)list.push({k:'guest',week:guestWeek,day:thursday})
+ if(visit)list.push({k:'guest',week:guestWeek!,day:thursday})
  if(line)list.push({k:'line',week:weekOf(line),day:friday,done:line})
  else if(own)list.push({k:'line',week:last,day:visit&&guestWeek===last||been.some(f=>weekOf(f)===last)?saturday:friday})
  if(!list.length)return
@@ -94,7 +99,7 @@ export function asked(c:K.Career,m:Memory,p:Plan):Ring|undefined{
  const had=rings(m),at=K.now(c),since=stamp(c.season,s.from),here=had.filter(f=>f.at>=since&&f.what!=='line');if(here.some(f=>f.at>at-3)||here.length&&here.at(-1)!.what==='asked')return
  const been=had.filter(f=>f.what==='guest').at(-1),sure=!been||c.season<2&&(at-been.at>=lonely||s.stop.week-y.week>=lonely||!lineOf(c,p))
  const r=dice(y.seed,'who comes',c.season,here.length?y.week:s.from);if(r()>often&&!sure)return
- if(!mountFor(c,s,comes(s,y.week)))return
+ if(guestIn(c,s,y.week)===undefined)return
  const last=had.filter(f=>f.what!=='line').at(-1)?.who,cast=['luana','valentin'].map(w=>castOf(y.world,w as 'luana')),fit=(q:Rider|undefined):q is Rider=>!!q&&q.id!==last&&!newcomer(q,at)&&!injured(q,at)&&q.h.length>0
  const free=[...cast.filter(fit),...y.world.riders.filter(q=>!q.cast&&q.t===y.team&&q.n!==y.name&&fit(q))],known=chances(y,q=>free.includes(q));if(!known.size)return
  // Whoever was beaten here tells the next one to bring a better horse, and the other way
@@ -110,7 +115,9 @@ export type Duel={course:Course,h:K.Horse,fatigue:number,who:Rider,mount:Mount,h
  want:{faults:number,time:number},seed:string,again:boolean}
 export function duelOf(c:K.Career,m:Memory,p:Plan,again=false):Duel|undefined{
  const y=c.state!,s=span(c,p);if(!s)return
- const ask=rings(m).filter(f=>f.what==='asked'&&f.at>=stamp(c.season,s.from)).at(-1),who=ask&&y.world.riders.find(q=>q.id===ask.who),h=ask&&mountFor(c,s,comes(s,ask.at-stamp(c.season,0)));if(!ask||!who||!h)return
+ const ask=rings(m).filter(f=>f.what==='asked'&&f.at>=stamp(c.season,s.from)).at(-1),who=ask&&y.world.riders.find(q=>q.id===ask.who),went=again&&ask?rings(m).filter(f=>f.what==='guest'&&f.at>=ask.at).at(-1):undefined
+ // The second go is on the horse of the first, which is a little tired by then.
+ const h=went?y.horses.find(q=>q.id===went.h&&!q.hurt):ask&&mountFor(c,s,guestIn(c,s,ask.at-stamp(c.season,0)));if(!ask||!who||!h)return
  const mount=who.h.find(q=>q[0]===ask.horse)??who.h[0],r=dice(y.seed,'at home',c.season,s.from,who.id),plan=Math.floor(r()*duels),turned=r()<.5,tall=tallAt(h.grade-25,90,135),base=duelRide(plan,turned,tall)
  const big=bigOf(c,s.show),fee=s.show.level?stableOf(s.show):big?K.feeOf(c,s.show,big):0,sum=c.cash>fee*12&&r()<.7?fee:0
  // Form comes and goes from week to week. What was arranged on Monday is ridden without it.
