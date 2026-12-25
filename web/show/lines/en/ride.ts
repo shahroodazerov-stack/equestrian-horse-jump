@@ -217,7 +217,7 @@ export const ride=[
   c6:['The treble, two strides and two strides.',{nshape:'treble',nelem:1,nin:2,nin2:2},'combo'],
   c7:['Here’s the treble, {nat}.',{nshape:'treble',nelem:1},'combo'],
   c8:['The treble. {Nfell} rails there so far.',{nshape:'treble',nelem:1,nfell:[3,60]},'combo'],
-  d1:['The oxer at {nat}, {nwide} across.',{nshape:'oxer'},'spread'],
+  d1:['The oxer at {nat}, {nwide} across.',{nshape:'oxer',nwide:[100,200]},'spread'],
   d2:['{Nat} is an oxer, off the turn.',{nshape:'oxer',nturn:[80,300]},'spread'],
   d3:['Then an oxer.',{nshape:'oxer'},'spread'],
   d4:['The oxer. {Nfell} down there already.',{nshape:'oxer',nfell:[2,40]},'spread'],
