@@ -19,6 +19,7 @@ import {square} from '../barn/lying'
 import {bedding,metered,spots} from '../barn/rest'
 import {lay} from '../barn/rope'
 import {ribbon} from '../barn/ribbons'
+import {powder} from '../barn/powder'
 import {row,type Neighbour} from '../barn/row'
 import {runner} from '../barn/run'
 import {settle} from '../barn/settle'
@@ -72,6 +73,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // What he has won hangs at his cheek, on the ring of the headcollar.
  const won=o.won&&ribbon(o.won,few);if(won){won.mesh.position.set(...pinned);won.mesh.rotation.set(.06,PI,0);l.head.add(won.mesh)}
  const last=farewell(set,b,few);lamp.map=last.gap
+ // Chaff and dust out of the straw, golden in the light of the one lamp and gone again before the hand goes up to it.
+ const chaff=powder(set.world,new T.Color(.115,.084,.050).multiplyScalar(meter),V(0,-1,0),V(.17,.115,.060).multiplyScalar(meter),()=>.10,few);let owes=0;const any=rand(63)
  const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few,'quilt'),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  // --- The two ways: from the lorry to the door, and from the gate to the straw ---
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
@@ -81,7 +84,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  let run=runner({x:0,z:0,heading,k:1,ground,landed(_i,p,speed){const on=steep(p.x,p.z)>0||p.y>.5;say(on?'ramp':'step',clip(.30+speed*.35),p)}}),way=over
  const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'walk' as 'walk'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,end:false,bite:0,free:false,again:false,out:0,off:-1}
  const calm=settle(3.6,9),lens:Lens={from:V(),to:V(),fov:46,open:.008,bright:1},ring=V(),palm=V(),nose=V(),face=V(),out=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4();let pose:ReturnType<Loose['pose']>|undefined,cut=true,wide=1.78
- const mine=new Set<T.Object3D>([l.root,rope.mesh,snap,hands.right.group,hands.left.group,steam.points]),hidden:T.Object3D[]=[]
+ const mine=new Set<T.Object3D>([l.root,rope.mesh,snap,hands.right.group,hands.left.group,steam.points,chaff.mesh]),hidden:T.Object3D[]=[]
  // --- From one place to the other ---
  function goes(place:Place){
   const was=s.place;s.place=place;s.since=0;cut=true
@@ -178,8 +181,15 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    else if(s.doing==='smells'){run.step(dt,0,0);if(s.phase>feel.smells){s.doing='scrapes';s.phase=0;say('scrape',1)}}
    else if(s.doing==='scrapes'){run.step(dt,0,0);if(s.phase>feel.scrapes){s.doing='gathers';s.phase=0}}
    else if(s.doing==='gathers'){run.step(dt,0,0);if(s.phase>1.25){s.doing='rolls';s.phase=0}}
-   else if(s.doing==='rolls'){const u=s.phase;for(const [x,k,v] of [[1.6,'down',1],[2.95,'down',.7],[4.4,'grunt',.8],[5.5,'grunt',.6],[8.3,'blow',.7],[long-1.6,'up',1]] as const)if(u>=x&&u-dt<x)say(k,v,face);if(u>long){s.doing='shakes';s.phase=0;say('shake',1,face)}}
-   else if(s.doing==='shakes'){if(s.phase>2.2){s.doing='eats';s.phase=s.bite=0;say('blow',1,face)}}
+   else if(s.doing==='rolls'){const u=s.phase;for(const [x,k,v] of [[1.6,'down',1],[2.95,'down',.7],[4.4,'grunt',.8],[5.5,'grunt',.6],[8.3,'blow',.7],[long-1.6,'up',1]] as const)if(u>=x&&u-dt<x)say(k,v,face);
+    const c=cos(r.heading),n=sin(r.heading),flies=(x:number,z:number,y:number,strong:number,out:number)=>chaff.throw(V(r.x+x*c+z*n,y,r.z-x*n+z*c),V(n,.3,c).multiplyScalar(out*sign(z)),strong,.10)
+    if(u>=1.95&&u-dt<1.95||u>=2.95&&u-dt<2.95)for(let i=0;i<9;i++)flies(1.5*any()-.85,i%2?.44:-.44,.14,1.2,.8)
+    if(u>4.2&&u<long-3){const k=rolls(u);owes+=dt*(4*k.over+22*abs(k.heave));for(;owes>1;owes-=1)flies(1.3*any()-.75,any()<.5?-.42:.42,.14,.8,.6)}
+    if(u>long){owes=0;s.doing='shakes';s.phase=0;say('shake',1,face)}}
+   else if(s.doing==='shakes'){
+    // Out of the coat, along the whole back.
+    if(s.phase<1.7){const c=cos(r.heading),n=sin(r.heading);owes+=dt*46*sin(PI*s.phase/1.7);for(;owes>1;owes-=1){const x=1.4*any()-.80,e=any()<.5?-1:1;chaff.throw(V(r.x+x*c+.24*e*n,1.05+.42*any(),r.z-x*n+.24*e*c),V(n,.2,c).multiplyScalar(1.2*e),.55,.08)}}
+    if(s.phase>2.2){s.doing='eats';s.phase=s.bite=0;say('blow',1,face)}}
    else{
     s.bite+=dt;if(s.phase-dt<1.2&&s.phase>=1.2)say('eats',1)
     // One more hold: the hand goes up to the lamp. Whoever lets go too soon takes it down again, and whoever does nothing has it done for him.
@@ -205,7 +215,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   }else{bed.root.visible=true;them.step(dt,face,o.few?w/h:2.2,true)}
   // Warm air, and more of it when he calls.
   const every=s.called<1.7?.5:r.speed>.4?1.5:2.6,was=s.breath;s.breath+=dt/every;const ph=s.breath%1,big=s.called<1.7?1.5:outdoors?1:.35;if(Math.floor(was*every*30)!==Math.floor(s.breath*every*30)&&ph<.42)for(const z of [-.055,.055]){nose.set(1.385,1.475,z).applyMatrix4(pose.face).applyMatrix4(pose.root);out.set(.70,-.62,z*4).transformDirection(pose.face).transformDirection(pose.root);steam.puff(nose,out,big*sin(PI*ph/.42),r.speed)}
-  steam.lit(outdoors?1.15:s.off<0?.5:.5*exp(-s.off*17)+.22*Number(s.off<feel.shuts)*(1-ease((s.off-feel.moon)/(feel.shuts-feel.moon))));steam.step(dt)
+  chaff.step(dt);steam.lit(outdoors?1.15:s.off<0?.5:.5*exp(-s.off*17)+.22*Number(s.off<feel.shuts)*(1-ease((s.off-feel.moon)/(feel.shuts-feel.moon))));steam.step(dt)
  }
  // The arm, the fist and the rope. In the box the snap is undone and he is on his own.
  function hold(){
@@ -228,7 +238,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
   draw(w:number,h:number){set.draw(lens,w,h,cut);cut=false},
-  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();last.dispose();if(old)old.visible=true;lane.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
+  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();chaff.dispose();rope.dispose();last.dispose();if(old)old.visible=true;lane.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
  }
 }
 void sign;void max

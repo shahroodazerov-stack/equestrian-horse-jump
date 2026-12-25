@@ -22,7 +22,7 @@ export function powder(world:T.Object3D,air:T.Color,sun:T.Vector3,key:T.Vector3,
     if(a<.004)discard;gl_FragColor=vec4(c,a);}`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Breath and powder';o.frustumCulled=false;o.renderOrder=7;world.add(o)
  const add=(q:Puff)=>{if(all.length>=most)all.shift();all.push(q)}
- return {
+ return {mesh:o,
   get count(){return all.length},
   // Out of the nostrils and down along the nose, one breath in several small clouds.
   breath(at:T.Vector3,way:T.Vector3,strong:number){for(let i=0;i<(low?2:4);i++)add({p:at.clone().addScaledVector(way,.05*i),v:way.clone().multiplyScalar((.55+.5*strong)*(1-.12*i)).add(V((r()-.5)*.12,.04+.05*r(),(r()-.5)*.12)),t:-.05*i,long:1.0+1.1*r()*(.6+strong),from:.035,to:.20+.20*strong*r(),thick:.13+.12*strong,kind:0})},
