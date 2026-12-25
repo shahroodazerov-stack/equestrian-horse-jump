@@ -9,7 +9,7 @@ type Answer={say:string,note:string,after:string,later:string,by:Asker}
 // `went` is for an answer that can go two ways: what is said if it went wrong. `paid` is said on the evening a bet is settled.
 export type Words={who:Asker,text:string,yes:Answer,no:Answer,went?:string,paid?:[string,string]}
 const cap=(s:string)=>s[0].toUpperCase()+s.slice(1)
-export function words(k:Fork,o:Bits):Words{
+function first(k:Fork,o:Bits):Words{
  switch(k){
   case 'lesson':return {who:'foe',text:'I’ve got the ring on Thursday, with lights, and nobody to chase. Come over.',
    yes:{say:'I’ll come',note:`${o.own} nearer to ${o.high}, ${o.theirs} faster too`,after:`${o.own} is going to ${o.foe} on Thursday.`,later:'Thursday was good. I know how many strides you count now.',by:'foe'},
@@ -54,4 +54,50 @@ export function words(k:Fork,o:Bits):Words{
    yes:{say:'Take him',note:`${o.n}, and ${o.theirs} is well looked after`,after:'Tomek asks for a second bucket.',later:'Your Tomek plaits better than anybody I ever had. You can’t have him back.',by:'foe'},
    no:{say:'He’s busy',note:`${o.theirs} slower next time`,after:`${o.foe} carries the water alone.`,later:'I did the plaits myself. Look at them. Go on, look.',by:'foe'}}
  }
+}
+// The second time and later nobody says it in the same words: what is asked, then what is said after it and at the next
+// show for a yes, and the same for a no. What it costs is written as before.
+type Turn=[text:string,yes:string,later:string,no:string,later:string,went?:string]
+function turns(k:Fork,o:Bits):Turn[]{
+ const him=o.her==='his'?'him':'her'
+ switch(k){
+  case 'lesson':return [
+   [`I’ve built something nasty at home. ${o.theirs} hates it. Bring ${o.own}, I want to see ${him} hate it too.`,`${o.own} is going to ${o.foe} on Thursday.`,`I took that fence down again. ${o.theirs} thanks you.`,`${o.foe} shrugs and eats your crisps.`,'You missed the nasty one. It’s firewood now.'],
+   ['My trainer has cancelled Thursday. I’d rather be shouted at by you than by nobody.','Thursday at five. You bring the shouting.','I can still hear you on Thursday. Heels, heels, heels.',`${o.foe} trains with the radio on.`,'Nobody shouted at me all week. I missed it a bit.'],
+   [`Thursday, my place. We swap the two for a round. You sit on ${o.theirs}.`,'You lengthen the stirrups by two holes.',`${o.own} pulls like a tractor. How do you do that every week?`,'Everybody stays on what is theirs.','I’d have liked to know what yours feels like.']]
+  case 'lift':return [
+   [`${o.city} again, and my lorry is half empty again. Same deal, but this time you bring food.`,'You bring soup in a bucket. A clean one.','I’ve watched you walk a course now. You count out loud.',`${o.foe} takes a hay bale along for company.`,'A hay bale can’t read a map, I’ve learnt.'],
+   [`Diesel to ${o.city} is a joke. Half each? ${o.own} knows the way up my ramp.`,`${o.own} walks up the ramp without a lead rope.`,'I counted your warm-up fences again. Still four.','Two lorries, the same road, the same traffic jam.','We stood in the same jam, didn’t we? I saw your roof.']]
+  case 'leg':return [
+   [`Feel this. Not there, lower. ${cap(o.she)} pulls the leg away when I press.`,'An abscess, nearly out by itself. The vet stays for coffee.','The foot is fine. The vet has forgotten his hat with us.','Tomek stands the foot in a bucket of warm water.',`I’ve had that foot in a bucket all week. ${cap(o.she)} likes it now.`],
+   [`${cap(o.she)} took one short step at the trot-up. One. I may have dreamt it.`,'The vet has dreamt nothing. A loose nail.','New nails, straight steps. I count them anyway.','You both watch. The second time all four are even.','All even so far. Don’t ask me how often I looked.'],
+   [`There’s a cut inside the hock, as long as a match. It has closed. I still don’t like the look.`,'Cleaned, two stitches, a very red bandage.','The stitches are out. I’ve kept one.','Tomek puts blue spray on it, and on his shirt.','It’s only a line now. My shirt is worse.']]
+  case 'higher':return [
+   [`I’ve put the poles up while you had your coffee. ${o.high}. We can also ride under it.`,'Thursday at ten. Nobody rides under it.',`${o.high}, twice, and then ${o.she} bucked for joy. I pretended not to see.`,'She takes the poles down and says nothing.',`The poles still lie there. ${o.low} today, and make it look boring.`,`${o.high} came down on Thursday, and so did the wing. Let ${him} look at the first one.`],
+   [`You both get lazy at ${o.low}. I want one at ${o.high}, on a Thursday, when nobody watches.`,'Thursday, and the gate is shut.','Nobody watched on Thursday. A pity.',`Then ${o.low} it is, until it’s perfect.`,'Not lazy this week. I take that back.',`${cap(o.she)} hit it with both knees on Thursday. Ride forward to the first and be nice.`]]
+  case 'bet':return [
+   [`${o.n} again, for ${o.city}. First class we both ride. I need new tyres.`,`${o.foe} writes it on the back of the programme.`,'I’ve looked at tyres. Winter ones.',`${o.foe} puts the note back, slowly.`,'You can still say yes. No? The tyres can wait.'],
+   [`I dreamt that you beat me in ${o.city}. ${o.n} says it was only a dream.`,'You shake hands, very seriously.','I slept badly. Don’t get your hopes up.',`${o.foe} looks almost relieved.`,'No bet, and I dreamt it again. That’s your fault.'],
+   [`${o.city}. ${o.n}. You know how it goes.`,'You know how it goes.','Good morning. Have you got it in cash?',`${o.foe} draws a small chicken on your start list.`,'The chicken was a good likeness.']]
+  case 'night':return [
+   ['It has started to rain, and it’s six hours. They’ve left us the box and the light on.','Tomek finds a pizza at eleven at night.',`Dry road, dry horse. We should do that more often.`,'Six hours of wipers.',`I still hear the wipers. ${cap(o.she)} was stiff on Monday, watch the first turns.`],
+   [`${o.own} is lying down. I haven’t the heart to load ${him} now.`,`Nobody wakes ${him}.`,`${cap(o.she)} snored that night. I’ve got it on my phone.`,`${cap(o.she)} gets up, and gives Tomek a look.`,`${cap(o.she)} hasn’t forgiven me the ramp at midnight. Bring sugar.`]]
+  case 'lorry':return [
+   ['The heater smells of something. Not of heater.','A cable, half melted. Lucky.','It smells of nothing now. It’s cold, but it smells of nothing.','You drive with the window open.','I drove in two coats. We’re here.','We stood outside in our coats and watched it smoke. All horses fine, all rugs wet.'],
+   ['The left tyre at the back has a bald patch. A small one, like mine.','Two new tyres. Tomek pats them.','You can hear the new tyres. They’re proud.','Tomek turns the bald side to the wall.','I didn’t go over eighty. Everybody overtook us, also a tractor.','The tyre went in the tunnel. I’ve never changed one so fast.']]
+  case 'film':return [
+   [`The television people are back. This time they want ${o.own} at sunrise, and you with a cup of tea, looking far away.`,'You look far away until eleven.','I’ve seen it. You look as if you’d lost your keys.','They film a sunrise without you.','The sunrise was on Tuesday. Nobody in it. Very peaceful.']]
+  case 'guests':return [
+   [`The firm rang again, the one with the carrots. Twelve this time. They ask for ${o.own} by name.`,'Twelve guests, no carrot left in the village.',`One of them has bought a horse because of ${o.own}. He can’t ride.`,'The guests go to a bowling alley.','They went bowling. One of them broke a toe, so we were lucky.']]
+  case 'groom':return [
+   ['Mine has gone home for a funeral. Could Tomek hold my bucket as well next time? I’d pay him.','Tomek says he has two hands.',`Your Tomek talks to ${o.theirs} in Polish now. ${cap(o.theirs)} answers.`,`${o.foe} nods. It was only a question.`,'I forgot the girth. You saw that, didn’t you?']]
+  case 'paper':return [
+   [`The paper wants one sentence from you about ${o.foe}. They’d like a rude one.`,'It is short, and it is rude.','I had your sentence printed on a mug.','They get a polite one, and don’t print it.','You could have been rude. I was looking forward to it.']]
+  default:return []
+ }
+}
+// `n` is how often it has been asked before.
+export function words(k:Fork,o:Bits,n=0):Words{
+ const w=first(k,o),all=turns(k,o),t=n&&all.length?all[(n-1)%(all.length+1)]:undefined;if(!t)return w
+ const [text,yes,done,no,left,went]=t;return {...w,text,yes:{...w.yes,after:yes,later:done},no:{...w.no,after:no,later:left},...(went?{went}:{})}
 }

@@ -54,9 +54,10 @@ function asked(c:K.Career,m:Memory):Asked|undefined{
  const id=free.find(({k})=>!pays.includes(k)||c.cash-can[k]!>K.limitOf(c))?.k
  return id&&{id,h,n:can[id]!,to:to.id,...(foe?{foe}:{})}
 }
-function said(c:K.Career,q:{id:Fork,h?:K.Horse,foe?:number,n?:number,to?:string}){
+// `told`: it has been asked and stands on the list already.
+function said(c:K.Career,q:{id:Fork,h?:K.Horse,foe?:number,n?:number,to?:string,told?:boolean}){
  const y=c.state!,p=rider(y,q.foe),h=q.h,s=q.to?showOf(c.season,q.to):undefined,he=h?.sex!==0
- return words(q.id,{own:h?.name??'',she:he?'he':'she',her:he?'his':'her',foe:p?p.n.split(' ')[0]:'',theirs:p?.h[0]?.[0]??'',city:s?cityName(places[s.place].city,'en'):'',n:euros(q.n??0),low:h?K.metres(h.grade):'',high:h?K.metres(nextHeight(h)):''})
+ return words(q.id,{own:h?.name??'',she:he?'he':'she',her:he?'his':'her',foe:p?p.n.split(' ')[0]:'',theirs:p?.h[0]?.[0]??'',city:s?cityName(places[s.place].city,'en'):'',n:euros(q.n??0),low:h?K.metres(h.grade):'',high:h?K.metres(nextHeight(h)):''},(y.forks??[]).filter(f=>f.id===q.id).length-(q.told?1:0))
 }
 export type Question={id:Fork,who:Asker,foe?:number,text:string,answers:{say:string,note:string}[]}
 export function fork(c:K.Career,m:Memory):Question|undefined{
@@ -100,14 +101,14 @@ export function settle(c:K.Career,table:readonly {row:{id:number},place:number}[
 // What is said about it that evening.
 export function settled(c:K.Career):string{
  const y=c.state!,q=y.forks?.at(-1);if(q?.id!=='bet'||q.paid!==K.now(c))return ''
- return said(c,{id:'bet',foe:q.who,n:q.n}).paid![q.bad?1:0]
+ return said(c,{id:'bet',foe:q.who,n:q.n,told:true}).paid![q.bad?1:0]
 }
 // At the next show, once: before the first class that has nothing more important to say.
 export function echo(c:K.Career):{who:Asker,foe?:number,text:string}|undefined{
  const y=c.state!,l=y.visit?.live,q=y.forks?.at(-1);if(!l||!q||l.me.length||q.s!==c.season||q.w===y.week||y.week-q.w>14)return
  if(q.told!==undefined&&q.told!==y.week*100+l.i)return
  // Whoever is lame says it himself, and a rival who isn't here says nothing.
- const h=y.horses.find(h=>h.id===q.h),w=said(c,{id:q.id,h,foe:q.who,n:q.n}),a=q.did?w.no:w.yes;if(!h||q.id==='leg'&&q.bad)return
+ const h=y.horses.find(h=>h.id===q.h),w=said(c,{id:q.id,h,foe:q.who,n:q.n,told:true}),a=q.did?w.no:w.yes;if(!h||q.id==='leg'&&q.bad)return
  if(a.by==='foe'&&!(q.who&&y.visit!.line.riders.includes(q.who)))return
  q.told=y.week*100+l.i;return {who:a.by,...(q.who?{foe:q.who}:{}),text:q.bad&&w.went?w.went:a.later}
 }
