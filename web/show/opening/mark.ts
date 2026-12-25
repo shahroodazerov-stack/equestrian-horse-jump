@@ -5,10 +5,12 @@ import type {Course,P} from '../../../content/courses'
 import {free,open} from '../ground'
 import {sight as over} from '../replay/shots'
 import type {At} from '../replay/stock'
-import {sightOf} from './sights'
+import {landmark,sightOf} from './sights'
 const {sin,cos,atan2,hypot,min,max,abs,PI}=Math
 // `at` and `yaw` are where he stands, `way` is how he gets there, `lens` where the camera is.
-export type Mark={at:P,yaw:number,way:P[],lens:At,room:number,cost:number}
+// `sight` is what stands behind him, and `crown` how steep the lens looks up to its top, 1 for
+// 45 degrees.
+export type Mark={at:P,yaw:number,way:P[],lens:At,room:number,cost:number,crown?:number,sight?:At}
 // Metres that he trots in the picture.
 export const run=11
 // What it costs to see him from the left, where the hand goes down behind the horse.
@@ -25,21 +27,23 @@ function clutter(c:Course,lens:At,p:P,far:number){
  }
  return sum
 }
+// How far off it has to stand: in Paris as tall as the pair, elsewhere so that the first picture
+// of greet.ts has all of it over his head, sixteen degrees at the most.
 // Where nothing is known the stand on the long side is behind him. `side` 1 is where x is above zero.
 export function mark(c:Course,side:1|-1=1):Mark|undefined{
- const known=sightOf(c),tall=known?.tall??8,want=tall/3.35
+ const known=landmark(c),tall=known?.tall??8,own=!known||!!sightOf(c),top=own?0:known.at[1]+tall/2-1.35
  let best:Mark|undefined,price=Infinity
  for(let u=-34;u<=34;u+=2)for(let v=-50;v<=50;v+=2){
   const room=free(c,u,v);if(room<1.5)continue
   const l:At=known?.at??[side*62,5,-v],back=atan2(u-l[0],v+l[2]),deep=hypot(u-l[0],v+l[2])
   for(const lean of [0,-9,9,-18,18])for(const away of [13.5,11.5,15.5]){
-   const a=back+lean*rad,x=u+away*sin(a),y=v+away*cos(a),base=abs((deep+away)/away/want-1)*3.4+abs(lean)*.035+abs(away-13.5)*.12+.012*hypot(u,v)
+   const a=back+lean*rad,x=u+away*sin(a),y=v+away*cos(a),want=own?tall/3.35:top/.28/away,base=abs((deep+away)/away/want-1)*3.4+abs(lean)*.035+abs(away-13.5)*.12+.012*hypot(u,v)
    if(base>=price||free(c,x,y)<.6)continue
    for(const up of [1.35,1.9]){
-    const lens:At=[x,up,-y],own=base+(up-1.35)*1.5+clutter(c,lens,[u,v],away+deep);if(own>=price)continue
+    const lens:At=[x,up,-y],sum=base+(up-1.35)*1.5+clutter(c,lens,[u,v],away+deep);if(sum>=price)continue
     // Best from his right: that is the hand which leaves the reins.
     for(const off of [-36,36,-26,26,-48,48]){
-     const cost=own+abs(abs(off)-36)*.02+(off>0?left:0);if(cost>=price)continue
+     const cost=sum+abs(abs(off)-36)*.02+(off>0?left:0);if(cost>=price)continue
      const yaw=turn(a+off*rad),way:P[]=[];for(let d=run+2;d>=-6;d-=.5)way.push([u-sin(yaw)*d,v-cos(yaw)*d])
      const least=min(...way.slice(0,-9).map(p=>free(c,p[0],p[1])));if(least<1.05)continue
      const seen=min(...way.filter((_,i)=>i%3===1).slice(0,-3).flatMap(p=>[.7,2.2].map(h=>clear(c,lens,[p[0],h,-p[1]]))));if(seen<.12)continue
@@ -48,5 +52,6 @@ export function mark(c:Course,side:1|-1=1):Mark|undefined{
    }
   }
  }
+ if(best&&known&&!own){best.sight=known.at;best.crown=min(.47,(known.at[1]+tall/2-best.lens[1])/hypot(known.at[0]-best.lens[0],known.at[2]-best.lens[2]))}
  return best
 }

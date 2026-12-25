@@ -46,4 +46,6 @@ told.scene=s=>{
 }
 // How many of the public the present setting wants as figures. It may change while a venue stands.
 const crews={performance:0,balanced:200,cinematic:500}
-near.wanted=()=>game?.app.view?crews[presetOf(game.app.cfg.quality,!!game.app.view.software).name as keyof typeof crews]??500:500
+const preset=()=>game?.app.view?presetOf(game.app.cfg.quality,!!game.app.view.software).name:''
+near.wanted=()=>crews[preset() as keyof typeof crews]??500
+near.finest=()=>['','cinematic'].includes(preset())?20:0

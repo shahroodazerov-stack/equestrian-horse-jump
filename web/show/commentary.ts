@@ -503,6 +503,12 @@ export class Commentary{
   }
   f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wets.length
   f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
+  const {beside}=this.sit
+  if(beside&&!m.stops&&m.faults===4*this.rails.length){
+   const by=Math.round((time+m.faults-beside.time)*100)/100;f.mate=family(beside.name)
+   if(!by)f.tie=true;else if(by<0)f.mateUp=-by;else f.mateDown=by
+   f.cheap=f.onlyRail&&by>0&&by<4
+  }
   if(this.sit.class.placed===false)return f
   // Nobody takes the lead with nobody behind him, unless he is clear.
   f.place=place;f.leads=place===1&&(!m.faults||this.sit.went.length>0)

@@ -19,7 +19,7 @@ import {guestIn} from '../career/home/guest'
 import {twoRounds} from '../show'
 import {el} from '../ui'
 import {onRide} from '../app/ride/listen'
-import {clocked,dueling,entrant,entryName} from '../app/format'
+import {clocked,dueling,entrant,entryName,mountOf} from '../app/format'
 import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
@@ -35,6 +35,11 @@ import type {Said} from './commentary'
 import {fromCareer} from './from-career'
 import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
+import {Happens} from '../../content/ride-events'
+import {Visitor} from './duel/visitor'
+import {aim} from '../interface/clock-page'
+import {lungsOf} from '../sound/lungs'
+import {Race} from '../sound/race'
 import {across,fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
@@ -44,7 +49,7 @@ import {entry,landOf,result} from './ring/announcer'
 import {Starter} from './ring/box'
 import {against} from '../interface/gap'
 import {Beside} from './beside'
-import {Welcome,welcome} from './ring/welcome'
+import {Welcome,welcome,type News} from './ring/welcome'
 import type {Situation} from './situation'
 import {wordInLane,type Past} from './trainer/lane'
 import {hers} from './trainer/words'
@@ -75,10 +80,18 @@ function situation(first=app.grandPrix):Situation|undefined{
  const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
   // The first of two riders is not the last, and the short course stays open for the next try.
   dueling()&&!app.duel!.turn||clocked()?1:0)
- if(said&&clocked())said.timed=true
+ if(said&&clocked()){said.timed=true;const to=aim();if(to)said.beside={name:to.name,time:to.time}}
  // Two riders on one computer: the class is over when both of them have ridden.
  if(said&&app.duel){said.duo=app.duel.turn?2:1;said.start={pos:said.duo,of:2}}
  return said
+}
+// The gap to whoever rides beside you is told once: to the two at the microphone and to the stand.
+app.audio.whose=()=>lungsOf(mountOf(app.course,app.horse),entryName(app.course,app.horse))
+const race=new Race(),towns=new Set<string>()
+function gap(gate:number){
+ const to=against(gate),{run,course:c}=app
+ if(to?.by!==undefined&&app.ghost instanceof Visitor){const x=race.at(to.by,!c.g.some((g,i)=>i>gate&&g.k&&!g.alt));if(x)app.audio.impacts.answers.race(x,c,run.s[0])}
+ return to
 }
 // Has whoever sits here ridden fewer than six rounds of this kind, in the career or outside it?
 // Then what things cost is said while they happen. Both lists are short, so the longer one counts.
@@ -149,7 +162,7 @@ function replayed(r:Ride):readonly Said[]{
 welcome.step=at=>{if(inClass()&&!app.audio.songs?.arriving)greeting.step(at,app.course,()=>{const s=situation();if(s)void shelf.warm('ring');return s})}
 onRide({
  begin(run,course){
-  booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
+  race.clear();booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
   if((course.mode===0||course.mode===3)&&!course.land&&!skillOf(course)&&!isLine(course))lookAhead(course)
   muster()
   // Nobody announces a pair that is already on its way: that is practice.
@@ -170,7 +183,9 @@ onRide({
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
   if(across(course)&&!app.again)starter.begin()
   // The loudspeakers say who comes in, once: not when he tries again.
-  const [call,told]=entry(s),called=!across(course)&&app.opening&&aloud()&&announcer.long(call,told)!==undefined
+  // Against the clock it is the town, the first time that he comes there.
+  const town=clocked()&&!towns.has(s.show.city),[call,told]:News=town?['open',{city:s.show.city}]:entry(s),called=!across(course)&&app.opening&&aloud()&&announcer.long(call,told)!==undefined
+  if(called&&town)towns.add(s.show.city)
   if(called)gate.call=()=>void announcer.say(call,told)
   if(app.opening&&aloud()&&walksOut()){
    void shelf.warm('trainer')
@@ -182,11 +197,11 @@ onRide({
   }
   if(!wanted())return
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
-  beside=new Beside();booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
+  beside=new Beside();booth=new Booth(course,s,run.rec.id,undefined,called&&!town);words=booth.said;start()
  },
- event(e,run,live){if(live)booth?.event(e,run.s)},
+ event(e,run,live){if(live)booth?.event(e,run.s);if(live&&!booth&&e.type===Happens.Landing)gap(e.index)},
  step(run,live){
-  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
+  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,gap,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
   if(live&&across(run.course))starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!app.opening&&(!booth||words[0]?.until<=run.s[0]&&!speaker.speaking),el('hud'))
  },
  end(ride,run){

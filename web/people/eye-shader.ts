@@ -2,7 +2,7 @@
 // blood in it, shade from the lids, a line of tears, and the horizon and the
 // sunlit ground mirrored in it, which is what tells a glance from a hole.
 import * as T from 'three'
-import {around,beyond,lamps} from './skin-shader'
+import {around,beyond,footing,lamps} from './skin-shader'
 import {shadePars,shadeUniforms,type FaceShade} from '../faces/face-shadow'
 
 // Middle bearing, half width, heights of the two corners, then three numbers
@@ -47,6 +47,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     uniform vec3 outer,inner,brim,flesh_;uniform float ring,shut,tears;uniform float lids[20];uniform mat3 turn;
     ${shape}
     ${around}
+    ${footing}
     float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
     float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
      return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),
@@ -123,16 +124,16 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     tone_*=1.-.42*full_*exp(-pow((dd-hi_)/.016,2.))*w_;tone_*=1.+.30*full_*tear_;
     diffuseColor.rgb=tone_;`)
    .replace('#include <normal_fragment_maps>','normal=clear_;')
-   .replace('#include <lights_fragment_begin>',lamps('lamp(UNROLLED_LOOP_INDEX,directLight.direction,directLight.color,geometryViewDir,reflectedLight);')
+   .replace('#include <lights_fragment_begin>',lamps('stands(UNROLLED_LOOP_INDEX,directionalLight.color,directLight.color);lamp(UNROLLED_LOOP_INDEX,directLight.direction,directLight.color,geometryViewDir,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
    .replace('#include <lights_fragment_maps>','')
    .replace('#include <lights_fragment_end>',`
     {float open2=clamp(open_*1.15,.16,1.);vec3 Nb=normalize(bent_+.35*normalize(vNormal));
-     vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2+besideLens()*.55*mix(open2,1.,.5);
+     vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2*stand_+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
-     reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
+     reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
      // from the lens, but it is kept where a photographer wants it, high at the edge of the iris and never in the pupil,
      // and below the lid. Both eyes have it in the same place, or they look at two things. From far away it is less
@@ -156,6 +157,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-8'
+ m.customProgramCacheKey=()=>'living-eye-9'
  return m
 }

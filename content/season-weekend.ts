@@ -51,8 +51,8 @@ export const nth=(n:number,l:Lang)=>l==='de'?n+'.':n+(n%100>10&&n%100<14?'th':['
 export function goalText(g:Goal,l:Lang):string{
  const de=l==='de',N=up(count(g.n,l)),one=g.n===1
  switch(g.k){
-  case 'spot':{const at=g.of==='oxer'?de?' am Oxer':' to an oxer':g.of==='upright'?de?' am Steilsprung':' to an upright':'';return de?`${one?'Eine gute Distanz':N+' gute Distanzen'}${at}.`:`${N} good distance${one?'':'s'}${at}.`}
-  case 'quiet':return g.of==='oxer'?de?`${one?'Ein':N} Oxer aus ruhigem Galopp.`:`${N} oxer${one?'':'s'} from a quiet canter.`:de?`${N} Steilspr${one?'ung':'ünge'} aus ruhigem Galopp.`:`${N} upright${one?'':'s'} from a quiet canter.`
+  case 'spot':{const at=g.of==='oxer'?de?' am Oxer':' at a wide oxer':g.of==='upright'?de?' am Steilsprung':' at an upright':'';return de?`${one?'Eine gute Distanz':N+' gute Distanzen'}${at}.`:`${N} good take-off${one?'':'s'}${at}.`}
+  case 'quiet':return g.of==='oxer'?de?`${one?'Ein':N} Oxer aus ruhigem Galopp.`:`${N} wide oxer${one?'':'s'} from a quiet canter.`:de?`${N} Steilspr${one?'ung':'ünge'} aus ruhigem Galopp.`:`${N} upright${one?'':'s'} from a quiet canter.`
   case 'calm':return g.of==='water'?de?'Über den Wassergraben, ohne zu gucken.':'Over the water without a look at it.':de?`${N} ${one?'Sprung':'Sprünge'}, ohne zu gucken.`:`${N} fence${one?'':'s'} without a look at ${one?'it':'them'}.`
   case 'clean':return de?`${N} hintereinander, ohne anzuschlagen.`:`${N} in a row and not a touch.`
   case 'double':return de?'Durch die Kombination, ohne anzuschlagen.':'Through the combination without a touch.'

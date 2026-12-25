@@ -28,7 +28,7 @@ export type Plan={v:1,season:number,made:number,stops:Stop[],aims:Aim[]}
 const till={
  trip:(c:K.Career,s:Show,horses:number)=>K.trip(c,s,horses),limit:M.limit,
  fee:(s:Show,k:Class,cash:number)=>s.level?k.fee:Math.min(k.fee,Math.max(0,cash-M.limit)),
- week:(y:K.State,week:number,horses:number,away:boolean)=>K.lessons(y,away)-M.total(M.bills(week,horses,horses,K.built(y),K.step(y,'own')>0,K.step(y,'groom')>0))}
+ week:(y:K.State,week:number,horses:number,away:boolean)=>K.lessons(y,away)-M.total(M.bills(week,horses,horses,K.built(y),K.step(y,'own')>0,K.step(y,'groom')>0,K.dearOf(y)))}
 
 // --- What is known about the pairs ------------------------------------------------
 const sandy=(s:Show)=>places[s.place].sand||places[s.place].indoor,wild=(s:Show)=>!!places[s.place].land
