@@ -1,7 +1,6 @@
 // The nearest guests leave their cards and become figures. Everybody is there
 // exactly once, as a card, as a figure, or as so much of one and the rest of
 // the other. And what a figure does follows from the ride alone.
-import {quickest} from '../cpu'
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import * as T from 'three'
@@ -47,7 +46,8 @@ for(let k=0;k<=400;k++){
  if(k&&k!==200)assert(Math.abs(q.edge-last)<1.3,'The edge jumps from '+last+' to '+q.edge);last=q.edge
 }
 assert(most>.95*near.most);assert.equal(choose(lens([0,6000,0],[1,7000,0],50),near.most).count,0)
-{const l=lens([43,2.4,-6],[52,3.6,-8],42),ms=quickest(()=>{for(let i=0;i<200;i++)choose(l,near.most)},3)/200;assert(ms<.3,'Choosing takes '+ms.toFixed(2)+' ms');console.log({figures:most,choosing:+ms.toFixed(3),slowest:+slowest.toFixed(2)})}
+// The quickest of ten rounds: what it costs, and not what else the machine is doing at the moment.
+{const l=lens([43,2.4,-6],[52,3.6,-8],42);let ms=1e9;for(let k=0;k<10;k++){const t=performance.now();for(let i=0;i<20;i++)choose(l,near.most);ms=Math.min(ms,(performance.now()-t)/20)}assert(ms<.3,'Choosing takes '+ms.toFixed(2)+' ms');console.log({figures:most,choosing:+ms.toFixed(3),slowest:+slowest.toFixed(2)})}
 // The file.
 const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
 assert(statSync('public/crowd/near.bin').size<4.5e6)

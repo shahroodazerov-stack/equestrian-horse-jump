@@ -9,7 +9,7 @@ import {faceUnit,starUnit,unpackCast,type Star as Packed} from './cast-pack'
 import {elsewhere,type Star} from './cast'
 import {bones} from './crowd-pack'
 import {hems} from './cast-hem'
-import {combAhead,mane,manes,rooted as scalped} from './cast-strands'
+import {combAhead,mane,manes,rooted as rootsOf} from './cast-strands'
 import {grown} from './cast-locks'
 import {smaller} from '../view/textures'
 
@@ -176,7 +176,7 @@ const gives=(t:T.Texture)=>{for(const [k,p] of pictures)if(p.t===t&&!--p.of){pic
 export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
  if(live.seatGlow&&live.ride)lit.live=live
  const {pack,colour,slope}=ready.get(who)!,g=new T.BufferGeometry()
- hems(pack);if(!low)scalped(pack)
+ hems(pack);if(!low)rootsOf(pack)
  const s=new T.InterleavedBuffer(pack.skin,8),f=new T.InterleavedBuffer(pack.face,18)
  g.setAttribute('position',new T.BufferAttribute(pack.position,4));g.setAttribute('bent',new T.BufferAttribute(pack.normal,4,true));g.setAttribute('uv',new T.BufferAttribute(pack.uv,2,true))
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true))

@@ -19,13 +19,15 @@ export function hindsOf(r:Relief,low:boolean):Deer[]{
  const first=1796,span=170,every=1.6,n=Math.ceil(span/every),tracks:Float32Array[]=[],spot:[number,number,number]=[0,0,0]
  for(let i=0;i<N;i++){
   const stag=i===N-1?2:i===N-2?1:0,a=stag===2?1:i/(N-1)*.94,calf=!stag&&i>2&&i%5===3;let best:Deer|undefined,score=-1,track=tracks[0]
+  // Three stand by the dyke with their heads up until he is twenty metres away, and go over it before his eyes.
+  const late=i===N-4||i===N-6||i===N-8
   for(let k=0;k<14;k++){
    const l=q()*2-1,e=q()*2-1,w=q()*2-1,j=2.4*(q()-.5),ring=1.55*Math.sqrt(i+.6),turn=i*2.39996+.5*e
    // The old hind stands foremost, the stag by himself a little higher up the way.
    const C=1858+24*a+j,path=[stag===2?at(1901,17.5):at(1862+30*a+3.2*l,17.5+4.6*w),at(C+1.6+1.5*l,11.2+.6*e),at(C-.4,dyke),at(C-1.2+1.0*l,0),at(C+4+1.5*e,-11),at(mix(C+17,1902,.35)+2.5*w,-23+2.5*l),at(1917+ring*Math.cos(turn)*1.5,-36.5+ring*Math.sin(turn)*1.05)]
    const line=new T.CatmullRomCurve3(path,false,'centripetal');line.arcLengthDivisions=320;const long=line.getLength(),m=Math.floor(long/step),X=new Float32Array(m+1),V=new Float32Array(m+1),P=new T.Vector3();for(let j=0;j<=m;j++){line.getPointAt(j/m,P);X[j]=P.x;V[j]=P.z}
    const L=line.getLengths(320),of=(k:number)=>L[Math.round(k/6*320)]*m*step/long,seed=stag?.98+.008*stag:.95*q()
-   const o:Deer={X,V,long:m*step,over:of(3),rail:of(2),when:C-mix(35,19.5,ease(a/.85)),quick:mix(1.46,1.30,ease(a/.6)),leaps:[],strikes:[],size:stag?[0,1.30,1.47][stag]:calf?.92:1.14+.10*seed,buck:Number(stag>0),seed,late:q(),face:(q()<.5?-1:1)*(.3+.9*q()),shy:0}
+   const o:Deer={X,V,long:m*step,over:of(3),rail:of(2),when:C-mix(35,19.5,ease(a/.85))+(late?3.4:0),quick:mix(1.46,1.30,ease(a/.6)),leaps:[],strikes:[],size:stag?[0,1.30,1.47][stag]:calf?.92:1.14+.10*seed,buck:Number(stag>0),seed,late:q(),face:(q()<.5?-1:1)*(.3+.9*q()),shy:0}
    // Whoever comes to the dyke springs over it, higher than need be. Beyond its end they fly over the trodden way instead.
    if(C-.4<wallEnd+1)o.leaps.push({s:o.rail,long:7.0+.8*seed,high:(1.24+.20*q())*(stag?1.05:1)});else if(q()<.7)o.leaps.push({s:o.over,long:6,high:.42})
    if(q()<.5)o.leaps.push({s:o.over+13+8*q(),long:6,high:.42})

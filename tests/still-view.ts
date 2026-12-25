@@ -21,7 +21,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   listener:()=>({u:0,v:0,rightX:1,rightV:0}),
   prepare:(c:Course,...rest:unknown[])=>{course=c;log.prepared.push(c.id+' '+rest.join(' '))},
   prepareInParts:(c:Course,...rest:unknown[])=>view.prepare(c,...rest),
-  prepareGhost:none,showGhost:none,dropGhost:none,expectGhost:none,nextGhost:none,together:none,alone:none,drawTwo:none,two:undefined,things:[],stands:()=>false,syncInstances:none,
+  prepareGhost:none,showGhost:none,dropGhost:none,expectGhost:none,nextGhost:none,together:none,alone:none,drawTwo:none,two:undefined,card:{apart:false,ms:0,steps:new Map(),of:(f:()=>unknown)=>f(),forget:none},things:[],stands:()=>false,syncInstances:none,
   draw:(s:Float32Array,_dt:number,_t:number,cam:number,_comfort=false,dist=6.1,fov=47)=>{
    log.draws++;log.cam=cam
    const dx=Math.sin(s[3]),dz=-Math.cos(s[3]),x=s[1],z=-s[2],y=s[33]

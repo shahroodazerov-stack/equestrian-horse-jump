@@ -14,6 +14,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {take} from '../../focus'
 import {sound} from '../../interface/sound'
 import {firstView} from '../../present'
@@ -77,9 +78,11 @@ function gather(){
 }
 function frame(t:number,dt:number){
  takes(mine)
+ // The birds are there before the picture is.
+ hear?.air('field',dayAt(10.5,true),.75)
  if(!play||!running)return
  const software=app.view.software;last_.w=innerWidth;last_.h=innerHeight
- if(showing){play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.75);hear?.bed('chew',.5*play.state.near*Number(play.state.phase==='graze'),.94)}
+ if(showing){play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('chew',.5*play.state.near*Number(play.state.phase==='graze'),.94)}
  else if(!app.pendingDraw){play.tick(1e-3,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.add('meadow-live');app.lastView=0}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return

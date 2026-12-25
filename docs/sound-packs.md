@@ -8,13 +8,13 @@ Eleven packs of short recordings play every rub, knock, rattle and fall of a pol
 | `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 1.0 MB |
 | `sound/crowd.flac` | gasp 10, groan 10, mass 5 | 1.2 MB |
 | `sound/horse.flac` | puff 28, blow 6, snort 6, grunt 6, creak 14, ring 14, iron 6, brush 14, drag 14 | 1.4 MB |
-| `sound/moments.flac` | huff 8, draw 12, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10 | 1.0 MB |
+| `sound/moments.flac` | huff 8, draw 12, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10. The rider: cluck 6, pat 8 | 1.1 MB |
 | `sound/menu.flac` | slide 6, press 6, page 5, paper 6, back 5 | 0.2 MB |
 | `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 | `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
 | `sound/world.mp3` | Round a show. Without an end, two each: harbour, city, nave, masts, cowbells, crickets. Events, 1 to 4 each: ferry, ship, copter, siren, bells, train, plane, wings, buoy | 2.7 MB |
 | `sound/sights.mp3` | The big moment of a course across the country. Without an end, two each: flock, steam, gust, herd. Once: jets, whistle, temple, the burner of a balloon (it follows `pulse` of the picture: on above .5, off below .3), macaws, a deer that barks (`deer`), and the splash of a horse that lands in a pond (`plunge`) | 1.2 MB |
-| `sound/flight.mp3` | Birds that fly up beside the way across the country. Wings: rise 4, whirr 2 (a grouse). Voices: raven 4, goose 4, duck 3, egret 3, parakeet 3, starling 2, hawk 3 | 0.4 MB |
+| `sound/flight.mp3` | Birds that fly up beside the way across the country. Wings: rise 4, whirr 2 (a grouse). Voices: raven 4, goose 4, duck 3, egret 3, parakeet 3, starling 2, hawk 3. For the nights in the yard: owl 3 | 0.4 MB |
 
 Decoded they take 181 MB, of which the open air has 71, the world round a show 37 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
 
@@ -163,6 +163,8 @@ An ooh follows the biggest fence of a course when it was clear, a treble without
 - **The ring at home** has no stand, no bell, no applause and no echo of a stadium. `web/sound/yard.ts` gives it what goes on there, each thing from its place in `web/home/plan.ts`: somebody sweeps in front of the barn for twenty seconds and then stops for forty, a bolt and a bucket at the half doors, on some turns the smith behind the barn or a tractor beyond the wood. A horse in the barn calls after him when he rides in. The trainer's voice comes from where she stands in the ring, up to 7 dB quieter and a little duller at the far end, and beside him again when the round is over.
 - **Beds** are loops of 10 to 24 s, a different stretch for each ear. In the file a tenth of a second of the other end lies on either side of each, because an MP3 comes back a few samples early or late.
 
+- **The barn and the field** live, too (`web/sound/barn.ts`, played by `barn-play.ts`, asked for with `ears().air` from every page of the yard). The horses beside yours breathe out, shift their weight and eat. By day somebody works, one thing at a time and each for a quarter of a minute: a broom, bolts and buckets, a horse that is led past in four beats, the smith, a tractor, and before the hay two horses who call each other. The birds are those of the season, most of them early in the morning: swallows only from April to September, robins and rooks in winter. At night nobody works, a tawny owl calls and is answered, and in summer there are crickets. Through the boards the high tones stay outside. The yard goes on while one is on another page.
+
 ## Where one is
 
 `web/sound/world.ts` gives each of the 32 arenas and 8 landscapes what lies round it: the harbour, a ferry and a helicopter in New York, bells in Rome, halyards in Monaco, a goods train in Calgary, cowbells in St. Gallen, ship horns in Hamburg. No two places have the same list.
@@ -298,6 +300,8 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 | 816581 naturenotesuk (CC BY 4.0), 607224 D4XX | Wood pigeons |
 | 744595 genghisattenborough, 434847 mike_stranks | Rooks. Taken down to what is left of them after two hundred metres |
 | 734668 Vrymaa, 108276 klakmart, 522330 cyoung510 | Brooms, for somebody who sweeps across the yard |
+| 202917 sean.townsend, CC BY 3.0 | A male tawny owl, for the nights in the yard |
+| 754955 AlexTerziyski, 443214 Topschool | A click of the tongue, and a hand that pats a horse |
 | 413070 tomstales, 436461 rabban625 | Buckets and a handle |
 | 710871 NapierFreesound, 391794 Alexbuk, 590114 Troutpack (CC BY 4.0) | Latches and a door bolt |
 | 157822, 157839 viertelnachvier (CC BY 4.0) | Two old tractors |
