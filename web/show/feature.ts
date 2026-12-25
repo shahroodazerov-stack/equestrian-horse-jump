@@ -35,6 +35,7 @@ import type {Said} from './commentary'
 import {fromCareer} from './from-career'
 import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
+import {fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
@@ -63,13 +64,14 @@ onLoad(()=>shelf.open())
 // The results have no HUD. The last words stand beside them, on the side of the picture.
 const aside=document.createElement('div');aside.className='hud beside'
 
-const inClass=()=>app.lessonAt<0&&!app.rehearsal&&!atHome(app.course)&&(!!app.course.land||[0,3].includes(app.course.mode)&&(!!app.course.entry||!!app.course.circuit))
+const inClass=()=>app.lessonAt<0&&!app.rehearsal&&!atHome(app.course)&&(!!app.course.land||inAthens(app.course)||[0,3].includes(app.course.mode)&&(!!app.course.entry||!!app.course.circuit))
 const wanted=()=>app.cfg.commentary&&inClass()
 // Where this round stands in its class. A class that is not known gets no words.
 function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
  const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
  if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
+ if(inAthens(app.course))return fromProgram(app.course,app.horse,you,rivals(),app.round)
  const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
   // The first of two riders is not the last, and the short course stays open for the next try.
   dueling()&&!app.duel!.turn||clocked()?1:0)
@@ -81,7 +83,7 @@ function situation(first=app.grandPrix):Situation|undefined{
 // Then what things cost is said while they happen. Both lists are short, so the longer one counts.
 function isNew(land:boolean){
  const own=app.disk.career?.state?.log.filter(q=>(q.k==='ride'||q.k==='combined')===land).length??0
- return Math.max(own,app.disk.rides.filter(r=>r.c.land?land:!land&&!!(r.c.entry||r.c.circuit)).length)<6
+ return Math.max(own,app.disk.rides.filter(r=>r.c.land||r.c.mode===2?land:!land&&!!(r.c.entry||r.c.circuit||inAthens(r.c))).length)<6
 }
 // Home across the country. Nobody rides out there, so the people at the finish are told here
 // what they have seen, and whoever has won it hears the horns with the word of the winner.
@@ -157,7 +159,7 @@ onRide({
   if(!inClass()||run.s[0]>0)return
   gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
   const s=situation();if(!s)return
-  if(isNew(!!course.land))s.learner=true
+  if(isNew(course.mode===2))s.learner=true
   known=s
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
   if(course.land&&!app.again)starter.begin()

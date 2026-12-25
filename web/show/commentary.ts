@@ -4,6 +4,7 @@
 // language. The same seed, situation, memory and moments always give the same
 // words, whether they come one by one during a ride or all at once.
 import {dice} from '../../content/people'
+import {ford} from '../../content/country'
 import {label,type Course} from '../../content/courses'
 import {takeOff} from '../stride'
 import {named,aheadFacts,family,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
@@ -191,7 +192,7 @@ export class Commentary{
  private on:Said['on']='enter'
  private gate=-1
  constructor(readonly tongue:Tongue,readonly course:Course,readonly sit:Situation,readonly seed:number,readonly memory:Memory=fresh()){
-  this.all=ways(course);this.wild=!!course.land
+  this.all=ways(course);this.wild=course.mode===2
   this.by=new Map();for(const l of this.wild?tongue.woods??[]:tongue.lines)this.by.set(l.group,[...this.by.get(l.group)??[],l])
   this.base={...courseFacts(course,this.all),...boardFacts(sit,this.all,course.limit),...pairFacts(sit),...(this.wild?trailFacts(course):{})}
   this.say_={...tongue.rider[sit.rider.pronoun??pronounOf(sit.rider.name)],...tongue.horse(sit.horse.sex)}
@@ -356,7 +357,7 @@ export class Commentary{
   this.hush(m.tick);this.owed.push(j);this.open_={jump:j,own:this.jumped(j)}
   this.cue=this.owed.length>1?'recap':'rail';this.think=m.tick+10
  }
- private pond(gate:number){const g=this.course.g[gate];return !!g?.k&&!!this.course.fords?.includes(g.num)}
+ private pond(gate:number){const g=this.course.g[gate];return !!g?.k&&ford(this.course,g)}
  private sore(){return this.rails.length>3}
  // Somebody could speak now. Is there time, is there something to say, and has
  // enough been said already?
@@ -430,6 +431,7 @@ export class Commentary{
   const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,phase:'ride',...(m?sinceFacts(m):{})};if(!m)return f
   if(this.airs.length>2){f.least=Math.min(...this.airs);f.spread=Math.max(...this.airs)-f.least}
   f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak;if(this.kept>=0)f.kept=this.kept
+  if(f.carry!==undefined&&this.over)f.total=Math.round((f.carry+f.faults)*100)/100
   const railed=this.rails.at(-1);if(railed){f.railAt=railed.label;f.dryfoot=this.splash<=(railed.land||0)}
   const halted=!!this.halted,from=halted?this.stood:j?j.gate+1:this.near,at=this.all.find(w=>w.i>=from)
   // After a stop inside a combination it is the first part again.
