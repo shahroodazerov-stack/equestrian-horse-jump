@@ -17,7 +17,8 @@ import {St} from '../../content/ride-events'
 const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider'),{lookOf}=await import('../../web/wardrobe')
 const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5],wrong:string[]=[];await Promise.all(who_.map(loadRider))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(2)}, wanted ${lo} to ${hi}`)}
-const run=ridden({rider:'good'}),low=await mare(true),deg=180/Math.PI,FROM=1290
+// One ride for good, on the riding it was measured on: what is looked at here is how they sit and not how the horse goes.
+const run=ridden({rider:'good',version:32}),low=await mare(true),deg=180/Math.PI,FROM=1290
 // What one sees of each from behind, the mean of a stride.
 const seen:number[][]=[]
 type Said=Partial<Record<keyof typeof St,number>>
