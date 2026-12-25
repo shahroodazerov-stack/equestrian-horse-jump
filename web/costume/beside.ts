@@ -3,9 +3,9 @@
 // the saddle there was no rein to be seen. Leather lies on the outside.
 import * as T from 'three'
 import {fit} from '../fit'
+import {seat} from '../view/saddle' // his eyes over the middle of the horse: `forward` and `up`
 const COLS=11,ROWS=9,HIGH=.27,REACH=.055,FULL=1.9 // along, up and down, half the height, how far a point speaks, and how many points make a neck
 const FIST=[.405,1.818] as const
-const EYE=[-.12,2.41] as const // the face of the rider over the middle of the horse, as in web/view/saddle.ts
 type Spot={bind:T.Vector3,bones:number[],weights:number[]}
 const known=new WeakMap<T.BufferGeometry,Spot[]>()
 // Points of the skin on a net between fist and bit, each with its bones. Only the off side:
@@ -31,7 +31,7 @@ function net(horse:T.SkinnedMesh){
 }
 export type Beside=ReturnType<typeof beside>
 export function beside(horse:T.SkinnedMesh){
- const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3(),stands=horse.skeleton.bones[0].position.y;let eye=EYE[1]
+ const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3(),stands=horse.skeleton.bones[0].position.y;let eye=seat.up
  // How far out the skin lies on that side at this length and height. Softly above the crest and under
  // the throat, where there is no neck, it goes over into what the leather does by itself.
  // For the eye the widest place near by counts and not the middle of all.
@@ -42,14 +42,14 @@ export function beside(horse:T.SkinnedMesh){
  }
  // How far out something at this length and height has to be if the rider wants to see it past the neck.
  function seen(x:number,y:number,side:number,free:number){
-  let far=free;for(let u=.44;u<1;u+=.08){const w=out(EYE[0]+(x-EYE[0])*u,eye+(y-eye)*u,side,free*u,true)/u;if(w>far)far=w}
+  let far=free;for(let u=.44;u<1;u+=.08){const w=out(seat.forward+(x-seat.forward)*u,eye+(y-eye)*u,side,free*u,true)/u;if(w>far)far=w}
   return far
  }
  return {
   // Once for each picture, when the horse stands as it will be drawn.
   fit(){
    // Over a fence his eyes go up with the back of the horse, most of the way.
-   eye=EYE[1]+.85*Math.max(0,horse.skeleton.bones[0].matrix.elements[13]-stands)
+   eye=seat.up+.85*Math.max(0,horse.skeleton.bones[0].matrix.elements[13]-stands)
    for(const [s,list] of now.entries())for(let i=0;i<n;i++){
     const {bind,bones,weights}=spots[i];q.set(0,0,0)
     for(let k=0;k<bones.length;k++){p.copy(bind);if(!s)p.z*=-1;q.addScaledVector(p.applyMatrix4(horse.skeleton.bones[bones[k]].matrix),weights[k])}
