@@ -16,7 +16,12 @@ import {rounds} from './clock-rounds'
 // what a rider without a mistake needs who takes both turns inside, and the slowest is there
 // for whoever comes round for the first time.
 const tall=110
-export const places=[{site:5,quickest:32.7,slowest:46},{site:4,quickest:35.3,slowest:52}] as const
+// Paris and Rome come first, because the first evening and the lessons lead there. Then the
+// others as one would travel, and Geneva at the end.
+export const places=[
+ {site:5,quickest:32.7,slowest:46},{site:4,quickest:35.3,slowest:52},{site:3,quickest:34.3,slowest:48},{site:1,quickest:36.6,slowest:51},
+ {site:17,quickest:33,slowest:48},{site:31,quickest:36,slowest:50},{site:21,quickest:35.1,slowest:51},{site:8,quickest:34.4,slowest:50}
+] as const
 const built=new Map<string,Course>()
 export const clockCourse=(horse:number,site:number=places[0].site):Course=>{
  const key=site+'/'+horse;let c=built.get(key)
