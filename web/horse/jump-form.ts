@@ -85,6 +85,11 @@ export type Manner={
  fling:number   // how far the hind legs open behind: 1 as today
 }
 export const plain:Readonly<Manner>=Object.freeze({round:1,tight:0,twist:0,fling:1})
+// Over a fence the six were told apart by their necks alone: backs, knees and hind legs were nearly the same on all of them. So what a
+// horse has of its own counts half as much again. Rides from before the new landing look as they did, and never ask for this.
+export const bold=({round,tight,twist,fling}:Manner):Manner=>({round:Math.max(.2,1+1.5*(round-1)),tight:1.4*tight,twist,fling:Math.max(.2,1+1.5*(fling-1))})
+// And what this one jump adds to it runs into a limit, or a round horse on a good day folds up like a hedgehog.
+const most=(x:number)=>x<1.6?x:1.6+1.1*Math.tanh((x-1.6)/1.1)
 
 export type Shape={
  pitch:number,neck:number,head:number   // turns, up is above 0
@@ -111,7 +116,7 @@ export function jumpShape(since:number,until:number,push:number,ready:number,for
  // Quarters down until the last part of the push, then everything opens.
  const sit=sits*ramp(ready,.70,1)*(1-smooth((since-.18*push)/(.80*push))),open=smooth((since-.35*push)/(.65*push))*(1-smooth(flight/.30))
  // Round over the rail. A flat, tired or late jump has less of it.
- const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)*(1+.60*free-.45*stiff)
+ const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=most(manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)*(1+.60*free-.45*stiff))
  // The quarters open out behind while the forelegs already look for the ground.
  const kick=smooth((flight-.52)/.26)*smooth((until+.05)/.18)*manner.fling*(1-.75*tired)*(1+.8*over)*(1-.4*long)*(1+.35*free-.40*stiff)
  // Head and neck come up against the weight that falls on the forehand.
