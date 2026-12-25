@@ -111,7 +111,7 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  // Out of the irons, and the fist goes up as if it had been held down for the whole round. Two short ones after it.
  (a,t,g,s,h)=>{
   const up=span(t,.06,.30,2.55,.65),arm=span(t,.10,.36,2.45,.46),over=hit(t,.48,.12,.26);let pump=0;for(let i=0;i<max(2,g.pumps);i++)pump+=hit(t,1.02+.34*i,.14,.18)
-  a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=.10*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
+  a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=-.06*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
   a.look=.80*s*span(t,.55,.35,2.75,.5);a.gaze=.25*s*span(t,.45,.2,2.7,.4);a.nod=.10*arm;a.raise=.16*arm
   h.off=span(t,.02,.14,2.70,.34);h.air=arm;h.far=arm*(1-pump);h.to=[.05+.05*pump,.60+.012*over-.18*pump,.11+.03*pump];h.shut=mix(.62,g.shut?1:.05,arm);h.flat=g.shut?0:.8*arm
   // A shout, long and from below.
@@ -120,7 +120,7 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  // To the last row under the roof: the arm long, the hand open, and the whole arm goes from side to side.
  (a,t,g,s,h)=>{
   const up=span(t,.10,.45,2.75,.6),arm=span(t,.12,.36,2.70,.46),w=sin(2*PI*(t-.50)/.66)*span(t,.42,.2,2.45,.4)
-  a.up=.55*up;a.lift=.02*up;a.chest=-.10*arm;a.lean=(.12+.035*w)*s*arm;a.turn=.34*s*arm;a.shoulders=.030*arm
+  a.up=.55*up;a.lift=.02*up;a.chest=-.10*arm;a.lean=(-.05+.035*w)*s*arm;a.turn=.34*s*arm;a.shoulders=.030*arm
   a.look=1.0*s*span(t,.05,.40,2.9,.5);a.gaze=.20*s*arm;a.raise=.20*arm;a.nod=.06*arm
   h.off=span(t,.04,.18,2.85,.34);h.air=arm;h.far=arm;h.to=[.03,.57-.06*w*w,.19+.21*w];h.flat=.9*arm;h.shut=mix(.62,0,arm)
   // He looks for the last row, finds it, and says thank you to it: two syllables.
