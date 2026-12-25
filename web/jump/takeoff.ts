@@ -5,6 +5,8 @@
 import {clip} from '../mesh'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
-// Metres that the trunk is higher than in the core. strides are those to the take-off, time the seconds since it.
-// It is over before the hind legs are long, or they would lose the ground too soon.
-export const rears=(strides:number,time:number)=>(.115*smooth((.32-strides)/.34)+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
+// Metres that the trunk is higher than in the core. On the ground it follows the last stride, phase, and how far he
+// is prepared: every one of them ends at 1 as he goes off, however far from the fence that is, so the flight takes
+// over without a step. time is the seconds since then, below nought on the ground. It is over before the hind legs
+// are long, or they would lose the ground too soon. Who says no is not prepared, and nothing of it is left.
+export const rears=(ready:number,phase:number,time:number)=>time<0?.115*smooth((phase-.58)/.42)*smooth((ready-.35)/.55):(.115+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
