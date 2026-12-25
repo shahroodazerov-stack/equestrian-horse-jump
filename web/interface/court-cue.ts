@@ -27,6 +27,7 @@ export class Coach{
   if(m.gait===1&&!gait)return {aids:['forward'],text:tr`Walk on`}
   this.trots=m.gait===1&&gait===2?this.trots+1:0
   if(this.trots&&this.trots<150)return {aids:['back'],text:tr`Sit back, and let go as he walks`}
+  if(gait===1&&kind===1)return {aids:['legs','reins'],text:tr`Trot, hands closed`}
   if(gait<m.gait)return m.gait===3?{aids:['lead','legs'],text:tr`Canter`}:{aids:['legs'],text:m.gait===2?tr`Trot`:tr`Walk`}
   if(gait>m.gait)return {aids:['back','reins'],text:m.gait===2?tr`Trot, legs quiet`:tr`Walk, legs quiet`}
   if(m.lead&&gait===3&&s[8]!==m.lead)return {aids:['lead'],text:tr`Change lead`}
@@ -35,9 +36,14 @@ export class Coach{
    if(j.changes!==this.changes){this.changes=j.changes;this.changed=s[0]}
    return j.changes<4&&j.j>3&&s[0]-this.changed>200?{aids:['lead'],text:tr`Change lead, ${j.changes+1} of 4`}:undefined
   }
+  // A piaffe is ridden into, and nobody is on the spot at once out of a passage of two metres a second.
+  const end=m.path.at(-1)!
+  if(kind!==1&&j.moves[j.index+1]?.special===1&&speed>1.1&&Math.hypot(end[0]-s[1],end[1]-s[2])<4.5)return {aids:['legs','reins'],text:tr`Shorter and shorter`}
   this.well+=(figure(s,m,j.j)-this.well)*.02
-  if(this.well>.62)return
-  if(kind===1)return speed>.8?{aids:['back','reins'],text:tr`Hold him on the spot`}:{aids:['legs'],text:tr`Legs in the beat`}
+  // The piaffe lasts for six seconds. Whoever lets go because the words have gone has lost it.
+  if(this.well>.62&&kind!==1)return
+  // On the spot he needs both at once: the hand alone lets him die, and the moment it opens he goes.
+  if(kind===1)return speed>1.9?{aids:['back','reins'],text:tr`Hold him on the spot`}:speed<.3&&s[St.Lofty]<.3?{aids:['legs'],text:tr`Legs in the beat`}:{aids:['legs','reins'],text:tr`Legs in the beat, hands closed`}
   if(kind===2)return speed<.6?{aids:['legs'],text:tr`Give, and legs`}:speed>2.2?{aids:['reins'],text:tr`Shorter`}:spring<.7||s[St.Lofty]<.3?{aids:['legs','reins'],text:tr`Up, not ahead`}:undefined
   if(kind===3){const to=m.lead>0?'right':'left';return speed>3.2?{aids:['back','reins'],text:tr`Shorter first`}:{aids:['legs','reins',to],text:tr`Legs, hold and look round`}}
   if(kind===4){const inn:Side=insideAt(s)>0?'R':'L';return {aids:[`leg${inn}`,`rein${other(inn)}`],text:tr`Inside leg, outside rein`}}
