@@ -23,7 +23,7 @@ import {stage} from '../../web/yard/barn/stage'
 import {loadThings,thing} from '../../web/yard/barn/things'
 import {daylight} from '../../web/yard/barn/hour'
 import {touch} from '../../web/yard/barn/touch'
-import {hand,loadOwnHands,palmAt,type OwnHand,type Wants} from '../../web/people/hand-own'
+import {hand,loadOwnHands,type OwnHand,type Wants} from '../../web/people/hand-own'
 type F=Record<string,string>
 const num=(f:F,k:string,d:number)=>Number(f[k]??d),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 function wants(f:F):Wants{
@@ -83,4 +83,3 @@ export async function barn(W:number,H:number){
   return {shot:canvas.toDataURL('image/png').split(',')[1],ms:Math.round(performance.now()-t0),region:hit.region,at:hit.rest.toArray().map(q=>+q.toFixed(2)),triangles:r.info.render.triangles}
  }
 }
-export {palmAt}
