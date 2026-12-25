@@ -159,7 +159,8 @@ window.addEventListener('pointerdown',e=>{if(first.waiting&&(app.screen==='ridin
 export function firstPad(act:string){
  if(!first.on||input.device!=='pad'||app.screen==='pause')return false
  if(act==='enter'||act==='padstart')return true
- const name=({cam:'text',retry:'skip'} as Record<string,string>)[act]
+ // In the barn he speaks as on a page, in the saddle as on a ride.
+ const name=({cam:'text',retry:'skip',...first.barn?{'pad-y':'text','pad-again':'skip'}:{}} as Record<string,string>)[act]
  if(!name)return false
  turn[name]();return true
 }
