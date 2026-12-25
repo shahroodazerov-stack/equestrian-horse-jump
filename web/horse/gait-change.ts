@@ -75,10 +75,11 @@ export const letGo=(s:Float32Array)=>{const c=now.get(s);return c?.tick===s[0]&&
 // faults. The core keeps the number of the next one all the while (24). To his back it was no fence at all until he was off the
 // ground, and then the whole horse was thrown up by 14 cm in one tick.
 function facing(s:Float32Array,flies?:number){const i=s[19]>=0?flies===s[46]?undefined:flies:s[20];return i!==undefined&&i>0&&i!==s[24]?i:undefined}
-// The one that he is in the air over: the core counts on in the middle of the flight.
+// The one that he is in the air over: the core counts on in the middle of the flight. Between two ticks he is off already before the
+// tick of the take-off is over.
 function overOf(s:Float32Array,ride:object){
  if(!(s[19]>=0)||!Array.isArray(ride))return
- const all=ride as readonly {type:number,tick:number,index?:number}[];let k=all.length-1;while(k>=0&&(all[k].type!==Happens.TakeOff||all[k].tick>s[0]))k--
+ const all=ride as readonly {type:number,tick:number,index?:number}[];let k=all.length-1;while(k>=0&&(all[k].type!==Happens.TakeOff||all[k].tick>Math.ceil(s[0])))k--
  return all[k]?.index
 }
 // Called for every picture before the pose. eye is the horse that is drawn, ride anything that stays the same for one ride.
