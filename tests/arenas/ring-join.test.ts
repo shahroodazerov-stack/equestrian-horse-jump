@@ -25,8 +25,8 @@ for(const site of [1,5,12])for(const low of [true,false])withDetail(low,()=>{
  // The short list of corners is for the shadow. From far away, on Performance and in a mirror the rest of the game draws its short lists, and the poles
  // lost their stripes there: all the fences of a ring were painted in one colour until the camera came close.
  const g=mesh.geometry,whole=g.index!,draw=mesh.onBeforeRender as (...a:unknown[])=>void,shade=mesh.onBeforeShadow as (...a:unknown[])=>void
- const usual=economy(true);draw.call(mesh);assert.equal(g.index,whole,where+': the poles lose their stripes from far away');(mesh.onAfterRender as ()=>void).call(mesh);economy(usual)
- shade.call(mesh);assert(g.index!.count<whole.count/2,where+': the shadow of a pole has all its corners');(mesh.onAfterShadow as ()=>void).call(mesh);assert.equal(g.index,whole)
+ const usual=economy(true);draw.call(mesh);assert(g.index===whole,where+': the poles lose their stripes from far away');(mesh.onAfterRender as ()=>void).call(mesh);economy(usual)
+ shade.call(mesh);assert(g.index!.count<whole.count/2,where+': the shadow of a pole has all its corners');(mesh.onAfterShadow as ()=>void).call(mesh);assert(g.index===whole,where+': the shadow leaves its list behind')
  // Throw every second pole down and look where its wood lies now.
  rails.forEach((r,i)=>{if(i%2){r.position.set(.02*i,.051,-1.1-.1*i);r.rotation.set(1.3*i,.11*i,.04,'YZX')}})
  sc.updateMatrixWorld(true)
