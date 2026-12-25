@@ -1,7 +1,7 @@
 // The whole test list, several at a time. npm test runs it here and the
 // checks on GitHub run it in parts:
 //   node tools/tests.mjs            everything
-//   node tools/tests.mjs 2/6        the second of six parts 
+//   node tools/tests.mjs 2/6        the second of six parts
 //   LIST=1 node tools/tests.mjs     only names them
 //   node tools/tests.mjs horse yard only tests with one of these words in the name
 // The list is tools/test.sh. A new test does not have to be written there: any
