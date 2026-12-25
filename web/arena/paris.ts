@@ -73,7 +73,9 @@ export function dial(low:boolean,hour=1,minute=55){
  return map
 }
 function face_(low:boolean){
- const map=dial(low),e=new T.Mesh(new T.CircleGeometry(3.74,low?24:48),new T.MeshBasicMaterial({map}));e.position.set(0,21.3,face+1.96);e.name='Dial of the great clock';e.userData.noShadow=true;return e
+ const map=dial(low),e=new T.Mesh(new T.CircleGeometry(3.74,low?24:48),new T.MeshBasicMaterial({map}));e.position.set(0,21.3,face+1.96);e.name='Dial of the great clock';e.userData.noShadow=true
+ // web/light/palace.ts turns the light of the hall to an hour, and the hands go with it.
+ e.userData.show=(h:number)=>{const was=e.material.map;e.material.map=dial(low,floor(h),Math.round(h%1*60));was?.dispose()};return e
 }
 // Behind the arcade the salons are open: lustres, curtains, the shadow of a guest. Eight rooms painted once, dealt out unevenly.
 function salon(low:boolean){

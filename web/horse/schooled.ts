@@ -15,16 +15,18 @@ import {changeOf,steady} from './gait-change'
 import type {Mood} from './reactions'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 export const school=29
+// Whether this is a dressage horse at all: from riding 30 on the ring and the country share a number with him.
+export const taught=(s:Float32Array,version:number)=>version===school||version>school&&s[40]===1
 // How much of a trot he treads without going on, 0 to 1: a piaffe, and half of it a passage that hardly gets anywhere.
-export const spot=(s:Float32Array,version:number)=>version<school||s[19]>=0?0:changeOf(s,version).share[2]*ramp(s[St.Lofty],.20,.70)*(1-ramp(s[4],.30,1.50))
+export const spot=(s:Float32Array,version:number)=>!taught(s,version)||s[19]>=0?0:changeOf(s,version).share[2]*ramp(s[St.Lofty],.20,.70)*(1-ramp(s[4],.30,1.50))
 // Gathered he stays between his rider's leg and hand at any pace, down to none: out of the piaffe, into the passage and
 // into the canter he would let go of himself for half a second else. 0 to 1, and nought at the halt.
 export function gathered(s:Float32Array,version:number){
- if(version<school||s[19]>=0)return 0
+ if(!taught(s,version)||s[19]>=0)return 0
  const {share}=changeOf(s,version);return (share[2]+share[3])*ramp(steady(s,13),.30,.90)
 }
 export function schooled(m:Mood,s:Float32Array,free:number,version:number){
- if(version<school||s[19]>=0)return
+ if(!taught(s,version)||s[19]>=0)return
  const {share}=changeOf(s,version),v=s[4],rise=s[16]-s[17],high=clip(rise/.075,-1,1),lofty=free*share[2]*steady(s,St.Lofty)
  // The sign for a gathered horse (aids.ts) keeps the croup level, as the canter wants it. In the passage it goes along.
  if(lofty)m.sink-=.026*lofty*high

@@ -40,3 +40,38 @@ for(const e of [lands[0],lands[1],changes[0]]){
  assert(apart>.34&&apart<.60&&feet[1].t-feet[0].t>.04,'he lands on both forefeet at once');assert(feet.every(f=>f.knee>163),'a knee gives way');assert(feet.every(f=>f.slides<.01),'a hoof slides')
  assert(feet[1].out>.28,'the leading foreleg does not reach');assert(feet.every(f=>f.drags<3));assert(up(0)>1.74&&up(0)-up(.075)>.05&&up(0)-up(.075)<.18,'he drops through his forelegs');assert(jerk<13,'a joint twitches')
 }
+// ---- No jolt --------------------------------------------------------------------
+// He touches between two ticks. In the first one on the ground the croup fell by 25 mm after 9 in each one before, and behind
+// a water it stopped dead. Millimetres that a tick may go farther or less far than the one before, over all fences of a round, one of them a water.
+{
+ const run=ridden({rider:'near',seed:1,site:2,tall:150,most:9000}),bodies=await skeleton(run),most={croup:6,withers:6,seat:6,poll:13},worst={croup:0,withers:0,seat:0,poll:0};let waters=0
+ for(const e of run.rec.events.filter(e=>e.type===Happens.Landing)){
+  waters+=Number(run.course.g[e.index!].k===2);const rows:Joints[]=[];for(let i=-60;i<10;i++){const j=bodies.at(e.tick+i,i/120);if(i>=-6)rows.push(j)}
+  for(const n of ['croup','withers','seat','poll'] as const)for(let q=2;q<rows.length;q++){const d=1000*Math.abs(rows[q][n].y-2*rows[q-1][n].y+rows[q-2][n].y);worst[n]=Math.max(worst[n],d);assert(d<most[n],`${n} jolts by ${d.toFixed(0)} mm at fence ${e.index!+1}`)}
+ }
+ console.log('the largest step from tick to tick, in mm: '+Object.entries(worst).map(([n,d])=>n+' '+d.toFixed(1)).join(', '));assert(waters)
+}
+// ---- Down over the hind feet --------------------------------------------------------
+// The croup was held up out of a big jump for a fifth of a second and then let go: it fell by 13 mm more than the tick before. Millimetres
+// that it may fall faster from one tick to the next in the first stride. Up it may go harder, for there the hind feet touch.
+{
+ const run=ridden({rider:'good',seed:2,site:14,tall:160,most:4200}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing&&e.tick<4100);let worst=0,low=9
+ for(const e of lands){
+  const rows:number[]=[];for(let i=-60;i<50;i++){const y=bodies.at(e.tick+i,i/120).croup.y;if(i>=4)rows.push(y)}
+  for(let q=2;q<rows.length;q++)worst=Math.max(worst,-1000*(rows[q]-2*rows[q-1]+rows[q-2]));low=Math.min(low,...rows)
+ }
+ console.log(`behind ${lands.length} fences the croup falls faster by ${worst.toFixed(1)} mm a tick at most, down to ${low.toFixed(2)} m`);assert(lands.length>4);assert(worst<7,'the croup is let go');assert(low>1.38,'he sits down behind the fence')
+}
+// ---- Low fences ---------------------------------------------------------------------
+// The first ones that a new player jumps take .7 s and not .85, and what was told in shares of the flight went too fast there: a tenth of
+// a second before the landing the croup was thrown up by 20 cm, as high as over 1.50 m, and the head fell. Centimetres that the croup may still
+// come up over the last quarter of a second in the air, and millimetres from tick to tick as above.
+{
+ const run=ridden({rider:'beginner',seed:1,site:5,tall:90,most:3700}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing&&e.tick<3650);let thrown=0,worst=0,low=0
+ for(const e of lands){
+  const rows:Joints[]=[];for(let i=-90;i<14;i++){const j=bodies.at(e.tick+i,i/120);if(i>=-30)rows.push(j)}
+  if(run.s[43]>.75)continue;low++
+  thrown=Math.max(thrown,100*(Math.max(...rows.map(r=>r.croup.y))-rows[0].croup.y));for(const n of ['croup','withers','seat','poll'] as const)for(let q=2;q<rows.length;q++)worst=Math.max(worst,1000*Math.abs(rows[q][n].y-2*rows[q-1][n].y+rows[q-2][n].y))
+ }
+ console.log(`over ${low} fences of 90 cm the croup comes up by ${thrown.toFixed(0)} cm before the landing, the largest step ${worst.toFixed(1)} mm`);assert(low>4);assert(thrown<12,'the croup is thrown up');assert(worst<10,'he jerks before the landing')
+}

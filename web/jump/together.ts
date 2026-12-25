@@ -12,16 +12,20 @@ export const since=30,TOGETHER=189,WEIGHT=St.Weight // of the state
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // 1 is a jump one remembers, 0 one like any other, -1 one where nothing fitted. Rides before that know nothing of it.
 export const freed=(s:ArrayLike<number>,version:number)=>version<since?0:smooth((s[TOGETHER]-.42)/.40)-smooth((.32-s[TOGETHER])/.30)
+// Half a second behind a fence stands the next one, and there the blow of the landing becomes the spring of the take-off: what
+// is left of it runs out as he gets ready. It was cut off in one tick, and his head flew up by 11 cm. ready: 0 to 1.
+export const goesInto=(ready:number,t:number)=>t<.1?1:1-smooth((ready-.05)/.80)
 // The first strides after a jump that was right. t counts from the first forefoot on the ground.
 export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
  if(!(t>.1&&t<3))return
- const k=Math.max(0,freed(s,version))*smooth((t-.1)/.45);if(!k)return
+ const k=Math.max(0,freed(s,version))*smooth((t-.1)/.45)*goesInto(s[36],t);if(!k)return
  m.neck-=.095*k;m.head+=.055*k;m.ears[0]+=.75*k;m.ears[1]+=.75*k;m.step+=.14*k;m.under+=.03*k;m.flag+=.50*k;m.open+=.35*k;m.nostril+=.10*k
 }
 // Whoever is left behind falls on the cantle and hangs on the mouth, and the horse says so in the same moment: head up,
-// back hollow, ears flat, jaw open. From riding 26 on the state tells how far behind he is.
+// back hollow, ears flat, jaw open. From riding 26 on the state tells how far behind he is. The farther the more: from the last
+// quarter alone it was gone again within .07 s, while the rider still hung there.
 export function jabbed(m:Mood,s:ArrayLike<number>,version:number){
  if(version<26||!(s[19]>=0))return
- const k=smooth((-s[WEIGHT]-.76)/.24)*smooth((1-s[19])/.15);if(!k)return
+ const k=smooth((-s[WEIGHT]-.60)/.40)*smooth((1-s[19])/.15);if(!k)return
  m.neck+=.21*k;m.head+=.20*k;m.crest-=.018*k;m.arch-=.016*k;m.ears[0]-=1.1*k;m.ears[1]-=1.1*k;m.jaw+=.55*k;m.white+=.6*k;m.nostril+=.3*k;m.swish+=.25*k
 }

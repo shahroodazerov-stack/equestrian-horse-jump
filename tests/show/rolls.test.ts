@@ -17,14 +17,17 @@ import {Rider,skills} from '../../tools/riding/players'
 
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 let fell=0,late=0,first=0,called=0,trots=0,stays=0
-for(let q=0;q<15;q++){ // enough rides that twenty poles come down, now that the keys ride finer
+for(let q=0;q<20;q++){ // enough rides that twenty poles come down, now that the keys ride finer
  const site=(q*3)%stops.length,c=visit(coursesAt(site)[q%coursesAt(site).length],site,0,stops[site].sand)
  const run=new Run(wasm,c,q%3,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed:q+1}}),rider=new Rider(c,skills.keyboard,q)
  const you={name:'Shahrad Test',team:'CAN',horse:'Thalia'},sit=fromSingle(c,q%3,you,field(c,q%3,1),'only')!
  const reader=new Reader(c),live=new Commentary(en,c,sit,q),all=[] as Reader['moments']
  live.enter(9)
  while(!run.finished&&run.s[0]<120*240){
-  run.step(rider.ride(run.s),e=>reader.event(e,run.s));reader.step(run.s)
+  const hands=rider.ride(run.s)
+  // Riders carry the canter now. In four rides of the twenty he has no help with it and forgets it for four seconds, twice.
+  if(q%6===0&&run.s[0]%2400>1500&&run.s[0]%2400<1980){hands.fill(0,1,3);hands.fill(0,5)}
+  run.step(hands,e=>reader.event(e,run.s));reader.step(run.s)
   const list=reader.take();all.push(...list);live.hear(list,run.s[0])
  }
  live.hear([],(all.at(-1)?.tick??0)+60);live.after(8)
