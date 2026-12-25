@@ -67,6 +67,19 @@ export const hanneke:Texts={
   {lines:['You did not ride against Halvard this year, so next year we go where he goes.']},
   {lines:['{Met} against Halvard this year, and {ahead} in front.']},
   {lines:['You were in front of Halvard {ahead}, but I don’t count it, he was on the young horse.']}],
+ dreamnext:[
+  {lines:['So. What do we want next?'],answers:[
+   {say:'Win the Grand Prix in Aachen.',reply:['Then we save the best horse for July.']},
+   {say:'A medal for my country.',reply:['They pick four riders in summer.']},
+   {say:'The first ten in the world.',reply:['Okay. I fill the calendar.']}]},
+  {lines:['I need something new for the wall.'],answers:[
+   {say:'Aachen, the Grand Prix, first place.',reply:['Good. That is every July.']},
+   {say:'A medal in the summer.',reply:['For that we need 1.60.']},
+   {say:'First ten of the world list.',reply:['That is a lot of motorway.']}]},
+  {lines:['You have been in the first ten. So what is left?'],answers:[
+   {say:'To win in Aachen.',reply:['Me too.']},
+   {say:'A medal.',reply:['Yes. I never got one.']},
+   {say:'Number one.',reply:['Okay. I tell Tomek.']}]}],
  chairs:[
   {lines:['Walk today’s course twice, last year you went out here, at {fence}.']},
   {lines:['Last {month} you got as far as {fence} here, so look at it again.']}],

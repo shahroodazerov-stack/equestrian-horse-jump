@@ -7,7 +7,7 @@ import {answers} from '../../content/story/answers'
 import {classes,courseOf,kinds,type Class} from '../contest'
 import {pages} from './notebook'
 import {year} from './year'
-import {blank,cast,riders,type Fact,type FactOf,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Said,type Spot,type Theirs,type Trade,type Vow,type Who} from './facts'
+import {blank,cast,dreams,riders,type Fact,type FactOf,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Said,type Spot,type Theirs,type Trade,type Vow,type Who} from './facts'
 
 // --- Time --------------------------------------------------------------------
 export const seasonOf=(at:number)=>Math.floor(at/52),weekOf=(at:number)=>at%52
@@ -294,7 +294,7 @@ export function checkedMemory(x:unknown):Memory{
   // The order is the order in which it happened.
   m.facts=m.facts.map((f,i)=>({f,i})).sort((a,b)=>a.f.at-b.f.at||a.i-b.i).map(q=>q.f)
   const ids=new Set(all(m,'vow').map(v=>v.id));m.facts=m.facts.filter(f=>f.k!=='kept'&&f.k!=='broke'||ids.has(f.vow))
-  if(one('aachen','own','best')(q.dream))m.dream=q.dream
+  if(one(...dreams)(q.dream))m.dream=q.dream
   m.next=Math.max(int(q.next,1)?q.next:1,1+Math.max(0,...ids))
  }catch{}
  return m

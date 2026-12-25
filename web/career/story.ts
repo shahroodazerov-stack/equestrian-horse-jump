@@ -12,7 +12,7 @@ import type {Course} from '../../content/courses'
 import type {Kind} from '../contest'
 import type {Dream,Fact,FenceKind,Kept,Memory,Rider,Said,Spot,Vow,Who} from './facts'
 import {sulks} from './rail'
-import {all,earnest,has,open,passage,rounds,said,score,seasonOf,vows,clear} from './memory'
+import {all,earnest,has,open,passage,results,rounds,said,score,seasonOf,vows,clear} from './memory'
 
 // Where in a week a scene can stand. None of them holds anybody up: the scene
 // is beside the button and never in front of it.
@@ -30,6 +30,7 @@ export type Moment={where:Where,at:number,day?:number,seed:number,horses:Stabled
  free?:Rider[]                // which of them ride nowhere this week and may come to look
  called?:boolean              // named for the team at this show
  room?:number,cash?:number    // boxes that are free, money in the account
+ rank?:number                 // the place on the world list, 0 without one
  side?:Side                   // the national team, at the show for which it was named
  heard?:readonly string[]     // what was said at the rail, so that nobody is introduced twice
  soon?:Coming[]               // the shows you have planned, next one first
@@ -176,6 +177,9 @@ export function settle(m:Memory,now:number):Kept[]{
    // Clear at 1.50 m on a horse that began with you at 1.30 m or below.
    case 'own':{const w=rounds(m,{from:v.at}).find(r=>r.tall>=150&&!r.stage&&clear(r)&&rounds(m,{h:r.h})[0].tall<=130);return w?end('kept',w.at,w.day):[]}
    case 'best':{const q=earnest(m,v.at).find((q,_,list)=>{const s=score(list.filter(p=>seasonOf(p.fact.at)===seasonOf(q.fact.at)&&p.fact.at<=q.fact.at));return s.you>=3&&s.you>s.they});return q?end('kept',q.fact.at,q.fact.day):[]}
+   // What comes after the first dream. All of them get later and none is broken.
+   case 'win':case 'medal':{const q=results(m,{from:v.at+1}).find(q=>v.what==='win'?q.pos===1&&q.cls==='grandprix'&&q.place==='aachen'&&q.level===5:q.cls==='championship'&&q.pos>0&&q.pos<4);return q?end('kept',q.at,q.day):[]}
+   case 'ten':case 'first':{const most=v.what==='ten'?10:1,f=m.facts.find(f=>f.at>v.at&&(f.k==='door'&&f.what==='rank'&&f.n<=most||f.k==='year'&&f.rank>0&&f.rank<=most));return f?end('kept',f.at):[]}
    default:return now>v.until?end('kept',v.until+1):[]
   }
  })

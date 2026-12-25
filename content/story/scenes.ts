@@ -4,7 +4,7 @@
 import {dice} from '../people'
 import {calendar,places} from '../season-plan'
 import {Ends} from '../ride-events'
-import type {Fact,Memory,Round,Trade} from '../../web/career/facts'
+import type {Dream,Fact,Memory,Round,Trade} from '../../web/career/facts'
 import type {Effect,Found,Moment,Scene} from '../../web/career/story'
 import {all,clear,done,earnest,fear,firstStart,has,horse,meetings,notebook,open,railed,results,rounds,said,score,seasonOf,settled,theirs,trades,vows,weekOf} from '../../web/career/memory'
 import {around,bad,build,first,going,good,ground,here,in_,opener,other,rivers,stamp,todays,yours} from './found'
@@ -88,7 +88,7 @@ export const scenes:Scene[]=[
   find:(m,o)=>{const d=all(m,'door').find(d=>d.what==='licence');return d&&o.at-d.at<2?{facts:[d],h:first(m,o)}:undefined}},
  {id:'dreamyear',who:'hanneke',where:['winter'],often:'season',weight:82,
   find:(m,o)=>{
-   const s=said(m,'dream')[0],v=vows(m,'hanneke').find(v=>v.what===m.dream),y=seasonOf(o.at),now=stamp(y,1);if(!m.dream||!s||!v||settled(m,v))return
+   const s=said(m,'dream')[0],v=vows(m,'hanneke',m.dream).at(-1),y=seasonOf(o.at),now=stamp(y,1);if(!m.dream||!s||!v||settled(m,v)||!['aachen','own','best'].includes(m.dream))return
    if(m.dream==='aachen'){const left=seasonOf(v.until)-y;return left<0?undefined:{facts:[s,v],h:first(m,o),only:[left>1?0:left===1?1:2]}}
    if(m.dream==='own'){
     const q=o.horses.map(q=>({h:q.h,ups:all(m,'raised').filter(f=>f.h===q.h)})).filter(q=>q.ups.length>1).sort((a,b)=>b.ups.length-a.ups.length)[0];if(!q)return
@@ -101,6 +101,17 @@ export const scenes:Scene[]=[
    if(low.length)return easy.length?{facts:easy.slice(-4).map(q=>q.fact),h:first(m,o),num:{ahead:easy.length,met:low.length},only:[7]}:undefined
    return his.length?{facts:[s,...his.slice(-2)],h:first(m,o),only:[5]}:undefined
   }},
+ // What you rode for is done, or its time is over. Then there is something bigger to want,
+ // and she asks for it at home, where an answer can be given.
+ {id:'dreamnext',who:'hanneke',where:['morning','plan'],often:'season',weight:96,
+  find:(m,o)=>{
+   const v=m.dream&&vows(m,'hanneke',m.dream).at(-1),end=v?settled(m,v):undefined,start=firstStart(m);if(!start||seasonOf(o.at)<2)return
+   if(v&&(end?o.at-end.at<3:seasonOf(v.until)>=seasonOf(o.at)))return
+   const top=!!o.rank&&o.rank<=10||all(m,'door').some(d=>d.what==='rank'&&d.n<=10)
+   // Whoever never said what it is for can be asked in a quiet week.
+   return {facts:[end??v??start],...(v?{}:{much:-36}),h:first(m,o),num:{top:top?1:0},only:top?[2]:[0,1]}
+  },
+  effects:(m,o,f)=>{const to='hanneke' as const,until=stamp(seasonOf(o.at)+2,49),want=(dream:Dream):Effect[]=>[{k:'dream',dream},{k:'vow',to,what:dream,until,...(dream==='win'?{place:'aachen'}:{})}];return [want('win'),want('medal'),want(f.num?.top?'first':'ten')]}},
  // The place remembers. So does she.
  {id:'chairs',who:'hanneke',where:['arrive','walk'],often:'season',weight:66,
   find:(m,o)=>{

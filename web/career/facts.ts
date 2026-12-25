@@ -108,6 +108,9 @@ export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.
 export type Known={name:string,sex:number,look:number,born:number,from?:Who|'market'|'home',owner?:Who,call?:string}
-export type Dream='aachen'|'own'|'best'
+// The first three are chosen in the first weeks. The others are what is left to want once
+// one of those is done, or was not done in time.
+export const dreams=['aachen','own','best','win','medal','ten','first'] as const
+export type Dream=typeof dreams[number]
 export type Memory={v:1,ids:Partial<Record<Rider,number>>,horses:Record<number,Known>,facts:Fact[],dream?:Dream,next:number}
 export const blank=():Memory=>({v:1,ids:{},horses:{},facts:[],next:1})
