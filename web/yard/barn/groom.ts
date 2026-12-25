@@ -83,7 +83,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
      count.all+=far;if(lay>-.1)count.with+=far
      if(now.region===m.tickle){ticklish=v>feel.light||lay<-.3;if(ticklish)count.hard+=far;else count.soft+=far}
      else if(lay<-.35)s.cross=Math.min(1,s.cross+dt*1.1*(.5+m.lively))
-     if(out>.15&&r()<.75)air.puff(spot,normal,way.multiplyScalar(Math.min(1.2,v)),out*1.6)
+     if(out>.15&&r()<.75)air.puff(spot,normal,way.multiplyScalar(Math.min(1.2,v)),out*1.1)
      if(now.region===m.itch&&v>.05)itching=true
     }
    }else s.speed*=Math.exp(-dt*6)

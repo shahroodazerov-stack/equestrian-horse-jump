@@ -63,7 +63,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  // They have come here from the yard, and one sees which way.
  for(const [i,a] of herd.entries()){const h=a.run.state.heading;for(let n=1;n<(i===2?13:16);n++){const d=.42*n,side=(n%2?1:-1)*.12,x=a.run.state.x-(d+.6)*cos(h)+side*sin(h)+.5*sin(d*.4)*(i-1),z=a.run.state.z+(d+.6)*sin(h)+side*cos(h);snow.print(x,z,h,1.2);if(n%3)snow.print(x+.16*cos(h),z-.16*sin(h),h,1.1)}}
  const way=V(),lens={from:V(gx+3.5,0,gz+4.9),to:V(gx-1.4,1.05,gz-1.2),fov:42,focus:6},goal={from:lens.from.clone(),to:lens.to.clone(),fov:42},stand=V(),hold=V();lens.from.y=goal.from.y=place.ground(lens.from.x,lens.from.z)+snowAt.eye
- let cut=true,wide=1.6
+ const at_=V();let cut=true,wide=1.6,sharp=0
  function puff(a:Sheep,strong:number){way.copy(a.nose).sub(a.face).normalize().multiplyScalar(.75).add(V(0,-.12,0)).normalize();dust.breath(a.nose.clone().addScaledVector(way,.03),way,strong)}
  function go(){
   s.since=0;s.phase='out';o.say?.('open')
@@ -126,13 +126,14 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
   }
   goal.from.y=place.ground(goal.from.x,goal.from.z)+snowAt.eye;if(!cut)wide=mix(wide,1,0)
   const reach=s.called>=0&&mine&&['come','hand'].includes(mine.s.doing)?ease(s.called/1.2):0
-  if(reach>0){goal.from.copy(stand);goal.to.copy(mine.face).lerp(hold,.52).lerp(mine.here.add(V(0,1.15,0)),clip((mine.face.distanceTo(stand)-1.8)/3));goal.fov=mix(goal.fov,44,clip((6-mine.face.distanceTo(stand))/3))}
+  if(reach>0){goal.from.copy(stand);goal.to.copy(mine.face).lerp(hold,.52).lerp(mine.here.add(V(0,1.15,0)),clip((mine.face.distanceTo(stand)-1.8)/3));const close=ease((2.4-mine.face.distanceTo(stand))/1.1);goal.fov=mix(mix(goal.fov,44,clip((6-mine.face.distanceTo(stand))/3)),a<1?50:41,close);goal.to.lerp(at_.copy(mine.nose).lerp(hold,.45).setY(mix(hold.y,mine.nose.y,.62)),.30*close)}
   if(cut){lens.from.copy(goal.from);lens.to.copy(goal.to);lens.fov=goal.fov*(1+.12*up)}
   else{const k=1-exp(-dt*1.5),e=1-exp(-dt*2.6);lens.from.lerp(goal.from,k);lens.to.lerp(goal.to,e);lens.fov=mix(lens.fov,goal.fov*(1+.12*up),1-exp(-dt*1.7))}
   camera.position.copy(lens.from);if(!o.calm)camera.position.add(V(.006*sin(s.t*.71),.005*sin(s.t*1.13+1)+.014*sin(s.t*7)*clip(goal.from.distanceTo(lens.from)/2),.006*sin(s.t*.57+2)))
   camera.fov=lens.fov;camera.aspect=a;camera.lookAt(lens.to);camera.updateProjectionMatrix();camera.updateMatrixWorld()
   s.shine+=((1+.55*reach*clip((3.2-(mine?.face.distanceTo(stand)??9))/1.8))-s.shine)*min(1,dt*2)
-  palm.hold(hold,s.called<0||!mine?0:clip((s.called-.1)/.7)*(s.phase==='done'?0:1),camera);lens.focus=camera.position.distanceTo(lens.to)
+  palm.hold(hold,s.called<0||!mine?0:clip((s.called-.1)/.7)*(s.phase==='done'?0:1),camera);// Sharp are his lips and your fingers, as soon as they are near each other.
+  sharp+=((reach>0&&mine?ease((3-mine.face.distanceTo(stand))/1.4):0)-sharp)*min(1,dt*3);lens.focus=mix(camera.position.distanceTo(lens.to),mine?mix(mine.nose.distanceTo(camera.position),hold.distanceTo(camera.position),.35):1,sharp)
  }
  return {
   world,herd,place,snow,dust,get state(){return {...s,doing:mine?.s.doing??'',near:mine?mine.face.distanceTo(camera.position):99,sunk:snow.sunk}},get lens(){return lens},get live(){return s},
@@ -145,7 +146,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
   // How it went: whoever has called and had him at the hand has had the most of it.
   how(){return s.phase==='here'||s.phase==='done'?(s.shed?1:.6):s.shed?.7:s.since>0?.4:.1},
   step(dt:number,h:Hand,w:number,H:number){for(let left=min(dt,.25);left>1e-5;left-=1/60)step(min(left,1/60),h);aim(min(dt,.25),w,H);place.step(s.t,mine&&s.since>9?mine.here.lerp(V(gx-3,0,gz-4),.35):V(gx-2,0,gz-1),0)},
-  draw(){snow.send();place.draw({focus:lens.focus,exposure:s.shine,aperture:low?0:.010+.012*clip((8-lens.focus)/4),...(mine?{pair:mine.horse.root}:{}),...(cut?{cut:true}:{})});cut=false},
+  draw(){snow.send();place.draw({focus:lens.focus,exposure:s.shine,aperture:low?0:mix(.010+.012*clip((8-lens.focus)/4),.0065,sharp),...(mine?{pair:mine.horse.root}:{}),...(cut?{cut:true}:{})});cut=false},
   ready:()=>place.ready(),
   dispose(){wool?.dispose();palm.dispose();oaks.dispose();dust.dispose();snow.dispose();year.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()}
  }
