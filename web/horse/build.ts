@@ -110,7 +110,7 @@ export function buildOf(h:Pick<HorseRecord,'shape'|'genes'|'id'|'age'|'health'|'
  b.dry+=.55*b.age;b.lid+=.35*b.age;b.slack+=.55*b.age-.15;b.lop+=.25*b.age;b.lip+=.3*b.age
  for(const k in b)b[k as keyof Build]=within(b[k as keyof Build],-1.1,1.15)
  // Its scars and whorls come with its number, so whoever wears this body wears them too.
- b.lip=within(b.lip,-1,.95);b.muzzle=within(b.muzzle,-1,1);b.feather=clip(b.feather);b.slack=clip(b.slack);b.worry=clip(b.worry);return keptAs(owned(b,marksOf(h.id,(h as {name?:string}).name)),careFrom(h))
+ b.lip=within(b.lip,-1,.95);b.muzzle=within(b.muzzle,-1,1);b.lid=within(b.lid,-1,1);b.nostril=within(b.nostril,-.8,1);b.feather=clip(b.feather);b.slack=clip(b.slack);b.worry=clip(b.worry);return keptAs(owned(b,marksOf(h.id,(h as {name?:string}).name)),careFrom(h))
 }
 export const plainBody=(b:Readonly<Build>):boolean=>b===standard||(Object.values(b) as number[]).every(v=>v===0)
 
