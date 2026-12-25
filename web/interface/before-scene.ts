@@ -17,6 +17,7 @@ import {coreOf,newest} from '../riding-core'
 import {Run} from '../run'
 import {empty} from '../sim'
 import {canter} from '../stride'
+import * as arrival from '../show/arrival/play'
 import {welcome} from '../show/ring/welcome'
 import {ui} from '../ui'
 import {heightOn} from '../wild-relief'
@@ -90,26 +91,30 @@ function put(p:Place,e:Stand){
 export function frame(time:number,dt:number){
  const p=now;if(!p||document.hidden)return
  // The first picture is on its way to the screen. Until then the still stands.
- if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on){p.on=true;app.audio.clear();label();ui.querySelector('.before')?.classList.add('alive')}}
+ if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on){p.on=true;app.audio.clear();arrival.begin({stand:p.stand,aspect:p.win.w/p.win.h,floor:floorOf(p.c)});label();ui.querySelector('.before')?.classList.add('alive')}}
  const gap=app.cfg.fps?[0,1000/60,25,1000/30][app.cfg.fps]-1.5:0
  if(time-p.drawn<gap)return
  if(innerWidth!==p.win.w||innerHeight!==p.win.h){quality();p.win={w:innerWidth,h:innerHeight};p.stand=standOf(p.c,innerWidth/innerHeight,floorOf(p.c));const s=p.shown;lay(p);p.shown=s;label()}
  const step=Math.min(dt,.05)+trial.skip
  p.carry+=step*120;for(;p.carry>=1;p.carry--)p.run.step(empty(),()=>{})
- if(p.on){p.at+=step;p.shown=Math.min(1,p.shown+step/draws)}
- const e=calm()?p.stand:drift(p.stand,p.at),k=p.shown
+ // Whoever is here for the first time sees the place before the letters come.
+ const first=p.on?arrival.picture(step):undefined
+ if(p.on&&!first){p.at+=step;p.shown=Math.min(1,p.shown+step/draws)}
+ const e=first??(calm()?p.stand:drift(p.stand,p.at)),k=p.shown
  p.line?.draw(k*k*(3-2*k))
- look(e);show(p,step);p.drawn=p.on?time:p.drawn+1
- if(p.on)put(p,e);else p.ready=firstView(app.view.r)
- if(p.on){app.audio.loop(false,p.run.s,false,p.c);welcome.step?.(p.at)}
+ if(p.line)p.line.mesh.visible=!first
+ look(e,first?.06:.3);show(p,step,first);p.drawn=p.on?time:p.drawn+1
+ if(p.on){if(!first)put(p,e)}else p.ready=firstView(app.view.r)
+ if(p.on){app.audio.loop(false,p.run.s,false,p.c);welcome.step?.(arrival.gone()+p.at)}
 }
-const show=(p:Place,dt:number)=>{
+const show=(p:Place,dt:number,first?:{focus:number,open:number})=>{
  const s=p.run.s,r=p.run
- app.view.lend(eye,{focus:Math.hypot(eye.position.x-s[1],eye.position.y,eye.position.z+s[2]),aperture:0,travel:undefined})
+ app.view.lend(eye,{focus:first?.focus??Math.hypot(eye.position.x-s[1],eye.position.y,eye.position.z+s[2]),aperture:(first?.open??0)*Number(app.cfg.depth),travel:undefined})
  app.view.draw(s,dt,s[0]/120,0,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,r.prepared,r.leanAt(s),r.lookAt(s),r.rec.version,r.travelAt(s),r.shoesAt(s),r.rails)
 }
 // Another page, or the ride.
 export function strike(){
+ arrival.finish()
  if(!now)return
  if(now.on)app.audio.clear()
  now.ready?.dispose();now.line?.dispose();now=undefined;marks=[];app.view.lend()
@@ -120,6 +125,7 @@ type Flight={from:Stand,line?:Place['line'],still?:Place,t:number,begun:boolean,
 let flight:Flight|undefined
 // Called before the page of the ride is made: what is up there now goes along.
 export function hold():Flight{
+ arrival.finish()
  const p=now,c=app.course,aspect=innerWidth/innerHeight,f:Flight={from:p?.on&&!calm()?drift(p.stand,p.at):standOf(c,aspect,floorOf(c)),t:0,begun:false,held:true}
  if(p?.on){f.line=p.line;f.still=p;p.line=undefined;now=undefined;marks=[];app.view.lend()}
  return f
