@@ -1,5 +1,6 @@
 // What a rider wears, one function for each piece: how it shines and the few lines of shader
 // that draw its seams, folds and wear. web/people/suit.ts puts them together into one draw.
+import {fallEnds} from './falls'
 import * as T from 'three'
 import {canvasTexture} from '../mesh'
 import {layer,weavesPars} from '../cloth'
@@ -83,7 +84,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
-  uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_;vec2 slope_;
+  uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_,deep_,under_;vec2 slope_;
  `,`
   tl=woven(${layer('wool')},at*23.).rgb;rub_=0.;float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;
   // The line of the armhole on the flat pattern, and not the triangles, says where the trunk ends.
@@ -117,35 +118,36 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   float hem=smoothstep(.0007+fwidth(edge),.0,abs(edge-.0060))*min(1.,.0010/max(fwidth(edge),1e-5))*step(.0001,trim.r);
   float broad=nn(q*vec3(26.,17.,26.))-.5;
   // Cloth sinks towards a seam on both sides. That is what one sees of it from ten metres.
-  vec2 fold=trunk?creased(q,1.):vec2(0.);float sunk=exp(-seam*seam/.000050);
-  // From eight metres a fold is four pixels wide. The card knows how a height changes only for four pixels together, and the
-  // folds broke up into dots. So each pixel asks for itself, and where a fold is narrower than three it fades.
-  vec3 across_=dFdx(q),upward_=dFdy(q);float gone_=exp(-sq_(max(length(across_),length(upward_))/.016)),back_=fold.x;
-  slope_=vec2(0.);if(trunk&&q.x<.02)slope_=gone_*(vec2(creased(q+across_,1.).x,creased(q+upward_,1.).x)-back_);
-  if(!trunk){
-   ${crook}
-  }else if(trim.a<.25){
+  vec2 fold;float sunk=exp(-seam*seam/.000050);
+  // The folds of trunk and sleeves were found by cloth (falls.ts): how steep it is here, and how much light the cloth beside it takes away.
+  int arm_=trunk?-1:q.z>0.?1:0;vec2 p_=placed_(q,arm_),a_=placed_(q+dFdx(q),arm_)-p_,b_=placed_(q+dFdy(q),arm_)-p_;a_.x-=floor(a_.x+.5);b_.x-=floor(b_.x+.5);
+  vec4 h_=fallen_(p_,arm_,a_,b_);float hem_=${fallEnds};slope_=hem_*vec2(dot(h_.xy,a_),dot(h_.xy,b_));
+  fold=vec2(0.);deep_=hem_*min(1.,2.6*h_.w);
+  if(!trunk)rub_=.8*smoothstep(.0,.006,h_.z);
+  else if(trim.a<.25){
    // Sitting closes the hip: in front the coat breaks over the lap, and it is drawn to its buttons.
    float front_=smoothstep(.0,.04,q.x),un=nn(q*vec3(17.,23.,17.)),at_=exp(-sq_((q.y-.072+.10*az)/.034))*smoothstep(.012,.07,az)*front_*(1.-stood_.x),f=folds((q.y+.30*az)/.026+1.1*un);
    float draw_=front_*exp(-sq_(az/.085))*smoothstep(.0,.015,az)*(1.-smoothstep(opening.y-.03,opening.y,q.y))*smoothstep(opening.x,opening.x+.03,q.y),g_=folds((q.y+.42*az)/.041+.7*un);
    fold+=vec2(.0050*f*at_+.0014*g_*draw_,.62*(1.-f)*at_+.20*(1.-g_)*draw_);
    rub_=smoothstep(.095,.14,az)*smoothstep(.10,.18,q.y)*(1.-smoothstep(.30,.38,q.y));
   }
-  // Trunk and sleeve have folds of their own. Each runs out before the seam between them.
-  float own_=smoothstep(.0,.030,abs(set_));fold*=own_;slope_*=own_;
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
-  diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
+  diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.36*fold.y)*(1.-.30*deep_)*(1.-.26*sunk)*(1.-.55*shadow_);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.60,.43,.13)*(1.+.3*(tl.b-.5))*(.45+.55*smoothstep(.0,-.008,cut_))*(1.-.35*smoothstep(.0012,.0,abs(cut_+(.011+.030*max(0.,1.-abs(az-.040)/.036))-.0035))),vest_);':''}
-  relief_=lap*.0007-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-own_*back_-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
+  relief_=lap*.0007-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
   if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
   diffuseColor.rgb=mix(diffuseColor.rgb,pipe*(1.+.3*(tl.b-.5)),cord_);relief_+=.0009*cord_;
  `,'roughnessFactor+=.10*(tl.b-.5)-.15*rub_+.10*sand_;',`
-  normal=relief(normal,-vViewPosition,relief_,slope_);
+  // Behind the crest of a fold the cloth turns away. What is still seen there is its edge, and an edge does not shine. And where it turns
+  // down, the next fold lies below and not the bright sand.
+  vec3 flat_=normal,see_=normalize(vViewPosition);normal=relief(normal,-vViewPosition,relief_,slope_);
+  float away_=dot(normal,see_),least_=min(.16,max(.02,dot(flat_,see_)));if(away_<least_)normal=normalize(normal+see_*(least_-away_)*1.02);
+  under_=dot(flat_-normal,viewMatrix[1].xyz);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
- `)
+ `,'float lit_=1.-.75*max(deep_,.6*smoothstep(.15,.95,under_)),edge_=lit_*(1.-.9*smoothstep(.05,.45,under_));reflectedLight.indirectDiffuse*=lit_;reflectedLight.indirectSpecular*=edge_;sheenSpecularIndirect*=edge_;')
 }
 // The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
 export function tailcloth(tone:T.Color){
