@@ -14,8 +14,9 @@ import {bestOf,board,clockCourse,keep,lastPlace,nextPlace,nextTo,owed,placeIn,to
 import type {Two} from './duel-page'
 import type {Row} from './finish-words'
 import {fetchPlace} from './curtain'
-import {nightAids} from './first-class'
+import {isFirstNight,nightAids} from './first-class'
 import {lend} from './ladder-page'
+import {nextShow} from './morning'
 const course=(site=app.clock?.circuit?.site??lastPlace(app.disk))=>clockCourse(app.horse,site)
 const best=(c=course())=>bestOf(app.disk,c.id)
 const cityOf=(site:number)=>stops[site].city
@@ -25,17 +26,20 @@ export function clockLine():{act:string,name:string,fact:string}{
  const fact=!b?tr`${place}, six fences. A rail costs four seconds.`:next?tr`${place} ${total(b).toFixed(2)}, ${ordinal(placeIn(rows,total(b)))}. ${next.name} is ${(total(b)-next.time).toFixed(2)} s ahead.`:tr`${place} ${total(b).toFixed(2)}, 1st`
  return {act:'clock',name:tr`Against the clock`,fact}
 }
-// Whom he rides against: the next one on the board. Before the first round that is the last one.
-export const aim=()=>{if(!clocked())return;const b=best();return nextTo(board(app.course),b?total(b):undefined)}
+// Whom he rides against: the next one on the board. Before the first round that is the last one,
+// or after the first evening the one who was next to him there.
+export const aim=()=>{if(!clocked())return;const b=best(),rows=board(app.course),known=!b&&app.course.circuit?.site===nextShow&&app.disk.night?.rival?.name;return (known?rows.find(q=>q.name===known):undefined)??nextTo(rows,b?total(b):undefined)}
 const ride=(c:Course)=>{
  const had=best(c);app.clock=c
  Object.assign(app,{lessonAt:-1,round:undefined,grandPrix:undefined,duel:undefined,rehearsal:false,course:c,rideStart:0,wide:false,planned:undefined,withGhost:false,briefFrom:'home',outcome:undefined})
  // Whoever has only had the first lesson keeps the helps of the first night in here.
- const own=aidsOf(app.cfg);if(!had&&!app.disk.rides.some(r=>r.c.circuit)&&!own.line)lend(nightAids,clocked)
+ const own=aidsOf(app.cfg);if(!had&&!app.disk.rides.some(r=>r.c.circuit&&!isFirstNight(r.c))&&!own.line)lend(nightAids,clocked)
  invite(c,aim())
  begin(!!had)
 }
 on('clock',()=>ride(course()))
+// The morning after the first evening: the place where the one ahead rides next.
+on('morning-show',()=>ride(course(nextShow)))
 on('clock-next',()=>ride(course(nextPlace(app.course.circuit!.site))))
 // The round is over: kept if it is the best.
 let before:Ride|undefined
