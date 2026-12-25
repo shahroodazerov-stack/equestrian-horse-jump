@@ -115,7 +115,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  const self={
   who:me.who,mesh:him.mesh,face:him.face,high,person:me,
   // Of the last pose, in the frame of the world: where the hands, the eyes and a place on the trunk are.
-  hands:[V(),V()],wrists:[V(),V()],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
+  hands:[V(),V()],wrists:[V(),V()],short:[0,0],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
   // From the frame of the person into the world and back.
   out(p:T.Vector3){const {x,z,turn}=self.root,c=cos(turn),s=sin(turn);return V(x+c*p.x+s*p.z,p.y,z-s*p.x+c*p.z)},
   own(p:T.Vector3){const {x,z,turn}=self.root,c=cos(turn),s=sin(turn),X=p.x-x,Z=p.z-z;return V(c*X-s*Z,p.y,s*X+c*Z)},
@@ -151,7 +151,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     Q[l.u].copy(framed(joint.clone().sub(hips[j]),side)).multiply(l.Ru.clone().invert());Q[l.l].copy(framed(g.at.clone().sub(joint),side)).multiply(l.Rl.clone().invert());Q[l.f].setFromAxisAngle(Y,g.turn).multiply(q.setFromAxisAngle(V(0,0,1),-g.roll));A[l.u].copy(hips[j]);A[l.l].copy(joint);A[l.f].copy(g.at)
    }
    // ---- The trunk. The shoulders go against the hips, and a little after the head.
-   const goal=self.goal(t,d.looks,.0),slowly=self.goal(t-.10,d.looks,.55),eye0=V(hip.x+.05,high+eyes.y-(d.low??0),hip.z),aim=(g:T.Vector3)=>{const v=self.own(g).sub(eye0);return [Math.atan2(-v.z,v.x),Math.atan2(v.y,hypot(v.x,v.z))]},[ya,pi]=aim(slowly),turned=.95*Math.tanh(ya/1.25),twist=(d.twist??0)+.30*turned+.16*stride*walking
+   const goal=self.goal(t,d.looks,.0),slowly=self.goal(t-.10,d.looks,.55),/* What is straight behind turns nobody's head. */eye0=V(hip.x+.05,high+eyes.y-(d.low??0),hip.z),aim=(g:T.Vector3)=>{const v=self.own(g).sub(eye0);const y=Math.atan2(-v.z,v.x),behind=ease((PI-abs(y))/1.1);return [y*behind,Math.atan2(v.y,hypot(v.x,v.z))*behind]},[ya,pi]=aim(slowly),turned=.95*Math.tanh(ya/1.25),twist=(d.twist??0)+.30*turned+.16*stride*walking
    for(const b of [1,2,3]){
     const u=carrier[b],k=[0,.30,.35,.35][b];Q[b].copy(Q[u]).multiply(q.setFromAxisAngle(Y,k*twist+(b===1?.10*stride*walking:0))).multiply(q.setFromAxisAngle(V(1,0,0),-[0,.5,.55,.5][b]*tip*.95)).multiply(q.setFromAxisAngle(V(0,0,1),-[0,.25,.40,.35][b]*lean+(b===3?.010*breath:0)));A[b].subVectors(J[b],J[u]).applyQuaternion(Q[u]).add(A[u])
    }
@@ -173,7 +173,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     let now=inside(i>=0?list[i][2](t,self as Rig):undefined)
     if(i>=0){const k=ease((t-list[i][0])/list[i][1]);if(k<1){const was=inside(i>0?list[i-1][2](t,self as Rig):undefined),sh=A[a.u];now={R:was.R.clone().slerp(now.R,k),w:bow(was.w.clone().sub(sh),now.w.clone().sub(sh),k,V(1,-.1,s*.2).normalize()).add(sh),curl:mix(was.curl,now.curl,k),thumb:mix(was.thumb,now.thumb,k),out:was.out.clone().lerp(now.out,k).normalize()}}}
     const v=now.w.clone().sub(A[a.u]),far_=v.length()/a.length;base(.012*breath+.30*clip((v.y/a.length+.15)/.9)*clip((far_-.55)/.4),.34*clip((v.x/a.length-.35)/.6)*clip((far_-.75)/.25))
-    const end=now.w.clone(),{joint,out,n}=between(A[a.u],end,a.upper,a.fore,now.out),hinge=V().crossVectors(out,n)
+    const end=now.w.clone(),{joint,out,n}=between(A[a.u],end,a.upper,a.fore,now.out);self.short[j]=end.distanceTo(now.w);const hinge=V().crossVectors(out,n)
     Q[a.u].copy(framed(joint.clone().sub(A[a.u]),hinge)).multiply(a.Ru.clone().invert());A[a.l].copy(joint);Q[a.l].copy(framed(end.clone().sub(joint),hinge)).multiply(a.Rl.clone().invert());A[a.h].copy(end)
     // Half of the turn of a hand is made by the forearm.
     const rel=Q[a.l].clone().invert().multiply(now.R),dot=rel.x*a.b.x+rel.y*a.b.y+rel.z*a.b.z;let tw=2*Math.atan2(dot,rel.w);tw=near(tw);Q[a.l].multiply(q.setFromAxisAngle(a.b,.5*clip(tw,-2.2,2.2)))

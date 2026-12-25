@@ -17,6 +17,8 @@ export async function load(url:string){
  const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();URL.revokeObjectURL(i.src);return i}
  await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{const [colour,slope]=await Promise.all([picture(pack.colour),picture(pack.slope)]);ready.set(pack.who,{pack,colour,slope})}))
 }
+// A check has numbers and no pictures.
+export const known=(pack:Packed)=>{const none={width:4,height:4} as HTMLImageElement;ready.set(pack.who,{pack,colour:none,slope:none})}
 export const packOf=(who:string)=>ready.get(who)?.pack
 export const packs=()=>[...ready.values()].map(r=>r.pack)
 // Beyond this many metres of a lens like the eye one does not see what the light level leaves out.

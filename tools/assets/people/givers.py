@@ -247,13 +247,13 @@ cast_hair.LINE.update(madame=[(0, .066), (18, .067), (32, .066), (42, .054), (50
 
 def madames(x, p, eye, hue, lower):
     """Ash blond that lets the grey come, drawn back from a parting on her left and pinned low at the nape."""
-    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.300, .225, .140]), 31, strands=17, thin=1.05, tip=1.30, vary=(.60, .74), root=.55); knot = z.c + [-.108, -.030, 0]
+    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.300, .225, .140]), 31, strands=17, thin=1.05, tip=1.30, vary=(.60, .74), root=.55); knot = z.c + [-.088, -.018, 0]
     def look(q, n, r):
         d = q - z.eye; top = ramp(d[:, 1], .050, .090); part_ = d[:, 2] + .022; side = np.where(part_ > 0, 1., -1.); front = ramp(d[:, 0], -.075, -.01); way = unit_(knot - q) + np.stack([0 * top, -.35 * (1 - top) * front, side * (1.15 * front * top)], 1) + r.normal(0, .055, q.shape); near_ = np.linalg.norm(q - knot, axis=1); layer = r.random(len(q)); lift = np.exp(-(part_ / .010) ** 2) * top * front
         long = np.minimum(.062 * (.75 + .4 * r.random(len(q))), near_ + .008); high = (.0030 + .0085 * top * (1 - .45 * front) + .0030 * (1 - top) * front) * (.45 + .65 * layer) * (1 - .6 * lift); return way, long, .0078, high, high * (.55 + .30 * layer) + .0010
     cast_hair.comb(x, z, 2300, look, lower, HAIRY, 1130, 8, 32, steps=3, curl=.40)
     for turn, (r0, lift, thick, off) in enumerate(((.026, .010, .0150, 0.), (.014, .023, .0125, 1.9))):
-        a = np.linspace(0, 2 * np.pi * (1.0 - .04 * turn), 18) + off; c = knot + [-.010 - lift, .002, 0]; path = np.stack([c[0] - .004 * np.sin(a * 2), c[1] + r0 * np.sin(a) * 1.0, c[2] + r0 * 1.12 * np.cos(a)], 1); V, F = pipe(path, thick, 12); A = np.arange(len(V)); ring, along_ = A % 12, A // 12; h = x.c.shape[0] - x.y0 - 6; uv = np.stack([1130 + 58 * (turn * 2 + 1) + 4 + 46 * np.abs(ring / 6 - 1), x.y0 + 2 + h * (.10 + .35 * np.abs((along_ / 17 * 3) % 2 - 1))], 1); x.add(V, F, uv, 'head', HAIRY)
+        a = np.linspace(0, 2 * np.pi * (1.0 - .04 * turn), 18) + off; c = knot + [-.010 - lift, .002, 0]; path = np.stack([c[0] - .004 * np.sin(a * 2), c[1] + r0 * np.sin(a) * 1.0, c[2] + r0 * 1.12 * np.cos(a)], 1); V, F = pipe(path, thick, 12); A = np.arange(len(V)); ring, along_ = A % 12, A // 12; h = x.c.shape[0] - x.y0 - 6; uv = np.stack([1130 + 58 * (turn * 2 + 1) + 4 + 46 * np.abs(ring / 6 - 1), x.y0 + 2 + h * (.52 + .34 * np.abs((along_ / 17 * 3) % 2 - 1))], 1); x.add(V, F, uv, 'head', HAIRY)
 
 
 def presidents(x, p, eye, hue, lower):
