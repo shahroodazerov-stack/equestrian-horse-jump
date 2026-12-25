@@ -112,8 +112,10 @@ export function hairMaterial(o:Options){
  const tail=!!o.strand&&!o.strand.scale
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide,vertexColors:!!o.own})
  m.alphaToCoverage=!!o.fine
+ // A place with a lamp near by can take some of the gloss off (yard/loose.ts).
+ const shine={value:o.gloss??1};m.userData.shine=shine
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
+  Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:shine})
   if(o.sway)shader.uniforms.sway=o.sway
   if(o.thin)shader.uniforms.thin=o.thin
   if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}

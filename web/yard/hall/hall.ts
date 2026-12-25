@@ -2,6 +2,7 @@
 // those of tomorrow's ride, built by the same hands. What is different is the light:
 // the lamps of the show are off, nobody sits on the seats, and only a few work lights
 // burn over the long side. The night of the city stands in the glass.
+import {raked} from './raked'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {Course} from '../../../content/courses'
@@ -122,6 +123,7 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
  await travel(course);view.prepare(course,0,low,rich,rich&&view.software,o.preset)
  const sc=view.scene,land=view.land,mine:T.Object3D[]=[],bin:{dispose():void}[]=[],models=view.models()
  view.actor.root.visible=false
+ const sand=raked(sc);bin.push(sand)
  // --- What is switched off ---
  const glass=panes();bin.push(glass)
  sc.traverse(q=>{if(nobody.test(q.name))q.visible=false})
