@@ -54,13 +54,12 @@ const kinds:Record<Odd,(o:Here)=>Omit<Happened,'id'>|undefined>={
  groom(o){const q=foeHere(o),h=mine(o)[0];return q&&h?{when:'arrive',who:q.id,h:h.id}:undefined},
  // Only a horse that did well here, and never the only one.
  buyer(o){const all=mine(o).filter(h=>!h.owner&&!h.lent&&o.y.half?.h!==h.id);return o.y.horses.filter(h=>!h.lent&&!h.guest).length>1&&all.length?{when:'after'}:undefined}}
-// Whatever has been offered once this year is not offered again, taken or not.
 export function roll(c:K.Career):void{
  const o=here(c,'roll');if(!o||o.v.odd||o.y.log.length<2||places[o.s.place].land||o.v.called)return
  if(o.y.odd?.s!==c.season)o.y.odd={s:c.season,seen:[]}
  if(o.r()>=chance)return
  const free=odds.filter(k=>!o.y.odd!.seen.includes(k)).map(k=>({k,z:o.r()})).sort((a,b)=>a.z-b.z)
- for(const {k} of free){const q=kinds[k](o);if(q){o.v.odd={id:k,...q};o.y.odd!.seen.push(k);return}}
+ for(const {k} of free){const q=kinds[k](o);if(q){o.v.odd={id:k,...q};return}}
 }
 
 // --- What is said -------------------------------------------------------------------------------
@@ -89,8 +88,10 @@ function bits(o:Here,q:Happened,l:Lang):Bits{
  return {name:n(p),horse:q.name,own:y.horses.find(h=>h.id===q.h)?.name,foe:q.id==='ride'?foeHere(o)&&n(foe):n(p),sum:to?classes(to).length&&K.trip(o.c,to,1).stable:q.n,extra:q.id==='shoe'?live?.fee:q.x,day:q.i===undefined?undefined:dayName(o.list[q.i].day,l),of:live&&live.rows.length+1,
   ...(to?{city:cityName(places[to.place].city,l),stars:to.level,weeks:to.week-y.week}:{})}
 }
+// Whatever has been asked once this year is not asked again, answered or not.
 export function sudden(c:K.Career,_m:Memory,when:When,l:Lang=tongue()):Sudden|undefined{
  const o=here(c),q=o?.v.odd&&ready(o,o.v.odd,when);if(!o||!q)return
+ const seen=o.y.odd?.seen;if(seen&&!seen.includes(q.id))seen.push(q.id)
  const w=words(q.id,bits(o,q,l),l);return {id:q.id,text:w.text,choices:w.choices.map(({say,note})=>note?{say,note}:{say})}
 }
 export type Decided={text?:string,facts:Fact[]}
