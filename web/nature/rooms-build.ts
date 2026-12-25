@@ -22,10 +22,12 @@ import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from 
 
 type Q=()=>number
 const {abs,sin}=Math
-export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){
+export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){for(const part of roomsInParts(root,r,clock,low))void part}
+// Room by room, so that the picture behind which a land is made never stands still for long.
+export function* roomsInParts(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean):Generator<undefined,void>{
  const list=roomsOf(r.c),g=grownOf(r);if(!list.length||!g)return
  const clear=clearOf(r),banks=new Pieces('Banks',earth(r))
- list.forEach((o,i)=>{
+ for(const [i,o] of list.entries()){
   if(o.bank)bank(root,r,o,i,clear,clock,low,banks)
   if(o.roots||o.lianas)wood(root,r,o,i,clear,low)
   if(o.top==='wall')dryWall(root,r,o,i,clear,low)
@@ -34,10 +36,11 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
   if(o.stones)boulders(r,o,i,low,clear)
   if(o.things||o.line||o.gates||o.creek)raiseThings(root,r,o,i,clear,clock,low)
   for(const [what,hand,off,a,b] of o.line??[])if(what==='dry')dryWall(root,r,{...o,from:a??o.from,to:b??o.to,...(hand?{sides:[hand]}:{})},i,clear,low,off)
- })
+  yield
+ }
  if(g.culms.length)bamboo(root,g.culms,clock,low)
- raiseSites(root,r,clock,low)
- banks.raise(root,low);raiseYard(root,r);raiseErratics(root,r,clock)
+ raiseSites(root,r,clock,low);yield
+ banks.raise(root,low);yield;raiseYard(root,r);raiseErratics(root,r,clock)
 }
 // The feet of the great trees (roots.ts), and lianas, in curtains beside the way and in short ends above it, where no rider and no lens can reach them.
 function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
