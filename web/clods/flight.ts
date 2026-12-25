@@ -62,7 +62,8 @@ export function lumpsOf(p:Print,under:Under,wet=0,most=1):Lump[]{
   if(r()<chance){// The toe flips it up as it leaves: as high as his hocks, seldom to his belly.
    const [on,up]=cup(.72+.5*r(),.85+.95*r()**1.4);put(sod,flat(big),on,(r()-.5)*.5,up);left*=.5}
  }
- left*=turf?.62:1
+ // The sods take seven tenths of what all strides together tore loose. This is the rest, with a little left in the hole.
+ left*=turf?.40:1
  const count=min(floor((turf||p.surface==='track'?10:11)*most+r()),40)
  // Sizes as when something breaks: many small ones, few large ones. Together they are what the print lost.
  const parts=Array.from({length:count},()=>.03+r()**(turf?7:4.5)),all=parts.reduce((n,q)=>n+q,0)||1
