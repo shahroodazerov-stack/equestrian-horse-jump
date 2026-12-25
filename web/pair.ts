@@ -25,7 +25,7 @@ import {quarters} from './pelvis'
 import {levelled,liftOf} from './horse/stride-behind'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
-import {changeOf,parts,slowed,steady,stillThere,summed} from './horse/gait-change'
+import {changeOf,notYet,parts,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift,twiceHill} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
@@ -342,9 +342,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The shape of the whole horse over a fence: jump-form.ts. On the ground it is the
   // last strides before one and the first after one. The core of today counts its strides anew
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
-  const shove=pushFor(revision,s[43],s[Dev.Push]),there=air||!field||refusing?{s,left:1}:stillThere(s,revision),near=air||!field?undefined:approach(field,there.s)
-  const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner):
-   approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(there.s[36],prepared),there.left*ease(clip(landing/.26))*begun(s,revision))
+  const shove=pushFor(revision,s[43],s[Dev.Push]),there=air||!field||refusing?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing?undefined:notYet(s,revision)
+  const goes=({s:q,left}:typeof there)=>{const near=field&&approach(field,q);return approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(q[36],prepared),left*ease(clip(landing/.26))*begun(s,revision))}
+  const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner):goes(there)
+  if(unseen){const had=goes({s:unseen.s,left:1});for(const k in form)form[k as keyof typeof form]+=unseen.left*(had[k as keyof typeof form]-form[k as keyof typeof form])}
   // Who leaves the ground too early still has his neck down for the last stride.
   if(air&&revision>=22&&way.form.long){const had=approachShape(.95*way.form.long/Math.max(2.4,.58*speed),0),fades=1-ease(clip(fly*s[43]/.14));for(const k in form)form[k as keyof typeof form]+=fades*had[k as keyof typeof form]}
   // What he had begun for a fence that he then refuses lets go little by little.

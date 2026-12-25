@@ -18,13 +18,13 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const lasts=.32
 // How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
 // the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
-export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number},calm?:readonly number[],halt?:{since:number,was:number}}
+export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number},sees?:{had:Had,since:number},calm?:readonly number[],halt?:{since:number,was:number}}
 // What the core said of the fence while he was still on his way to it.
 type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number}
 type Fact={tick:number,from:number,to:number,off:number,lead:number,v:number}
 type Lost={tick:number,had:Had}
-type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had,v:number}
-const facts=new WeakMap<object,{changes:Fact[],lost:Lost[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
+type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had,v:number,air:boolean}
+const facts=new WeakMap<object,{changes:Fact[],lost:Lost[],sees:Lost[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
 const wrap=(x:number)=>x-Math.round(x)
 // The gallop is a fast canter: nothing changes there.
 const kind=(gait:number)=>Math.min(3,Math.max(0,Math.round(gait)))
@@ -60,7 +60,7 @@ export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.in
 export function watch(eye:object,ride:object,s:Float32Array,version:number):Change|undefined{
  if(version<23)return
  const tick=s[0],gait=kind(s[6]),lead=s[8]<0?-1:1,had=eyes.get(eye),gone=had&&had.ride===ride?tick-had.tick:-1
- let known=facts.get(ride);if(!known)facts.set(ride,known={changes:[],lost:[]});const {changes:list,lost}=known
+ let known=facts.get(ride);if(!known)facts.set(ride,known={changes:[],lost:[],sees:[]});const {changes:list,lost,sees}=known
  // Thirty ticks are half a stride: no picture of the game and no strip of pictures leaves out more.
  const goes=gone>=0&&gone<=30
  if(goes&&gone>0&&had!.gait!==gait){
@@ -72,14 +72,17 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  }
  // A canter that ends, a fence that he ducks out of: the core forgets the fence in one tick, his neck does not.
  if(goes&&gone>0&&s[19]<0&&had!.had.strides>=0&&had!.had.fence>=0&&(s[St.Left]<0||s[20]<0)&&!lost.some(f=>Math.abs(f.tick-tick)<24)){lost.push({tick,had:had!.had});lost.sort((a,b)=>a.tick-b.tick)}
+ // And out of a tight turn it sees the next one from two strides away, all at once.
+ if(goes&&gone>0&&s[19]<0&&!had!.air&&s[20]>=0&&s[St.Left]>=0&&had!.had.fence!==s[20]&&!sees.some(f=>Math.abs(f.tick-tick)<4)){sees.push({tick,had:had!.had});sees.sort((a,b)=>a.tick-b.tick)}
  const calm=calmed(ride,s,had?.tick??tick,goes&&gone>0)
- const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s),v:s[4]})
+ const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s),v:s[4],air:s[19]>=0})
  let i=list.length-1;while(i>=0&&list[i].tick>tick)i--
  const c:Change&{tick:number}={tick,since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:tick-first>110,fell:9,struck:9,calm}
  // Seconds since he last left the canter and since he last struck off into it.
  // And since he last stood still, with how fast he came to it: he may have been sent on again before he had finished stopping.
  for(const f of list)if(f.tick<=tick){if(f.to===0)c.halt={since:(tick-f.tick)/120,was:f.v};if(f.from===3)c.fell=(tick-f.tick)/120;if(f.to===3)c.struck=(tick-f.tick)/120}
  for(const f of lost)if(f.tick<=tick&&tick-f.tick<120*lasts)c.lost={had:f.had,since:(tick-f.tick)/120}
+ for(const f of sees)if(f.tick<=tick&&tick-f.tick<120*lasts)c.sees={had:f.had,since:(tick-f.tick)/120}
  if(list[i]?.to===gait){
   // Out of a halt from the canter he goes through three gaits in a second, and one is not over when the next begins.
   let k=i;while(k>0&&list[k-1].to===list[k].from&&list[k].tick-list[k-1].tick<120*lasts)k--
@@ -121,9 +124,14 @@ export function changeOf(s:Float32Array,version:number):Change{
  if(tells(version))said(q,s);return q
 }
 // The same state with the fence still in it, for what he had begun to do for it, and how much of that is left.
+const with_=(s:Float32Array,had:Had)=>{const q=s.slice();q[20]=had.fence;q[24]=had.next;q[21]=had.left;q[St.Left]=had.strides;q[36]=had.ready;q[Dev.Spot]=had.spot;return q}
 export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:number}{
  const lost=version<23||s[19]>=0||s[St.Left]>=0&&s[20]>=0?undefined:changeOf(s,version).lost;if(!lost)return {s,left:1}
- const q=s.slice(),{had}=lost;q[20]=had.fence;q[24]=had.next;q[21]=had.left;q[St.Left]=had.strides;q[36]=had.ready;q[Dev.Spot]=had.spot;return {s:q,left:1-smooth(lost.since/lasts)}
+ return {s:with_(s,lost.had),left:1-smooth(lost.since/lasts)}
+}
+// And the state in which he had not seen this one yet: a neck does not go down for a fence in the tick in which he finds it.
+export function notYet(s:Float32Array,version:number):{s:Float32Array,left:number}|undefined{
+ const sees=version<26||s[19]>=0?undefined:changeOf(s,version).sees;return sees&&{s:with_(s,sees.had),left:1-smooth(sees.since/lasts)}
 }
 // One wave for each gait that is still in him, on its own clock in radians. Nought is the left hind at the walk and at
 // the trot. From 23 on the core begins the trot with the outside hind foot of the last canter, and that can be the right one.
