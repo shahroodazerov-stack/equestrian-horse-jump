@@ -133,7 +133,7 @@ const fur=`{float k_=fract(seed*7.77);bool white=seed>.955,black=!white&&k_>.80,
  {float w=smoothstep(-.575,-.655,at.x+.035*(noise(at.zy*19.)-.5))*smoothstep(.79,.87,at.y)*step(part,.5),edge=smoothstep(.066,.092,abs(at.z)+.018*noise(at.yx*23.));fur=mix(fur,black?vec3(.05,.042,.034):mix(vec3(.60,.57,.50),vec3(.032,.024,.018),edge),w*(1.-.6*edge*smoothstep(-.665,-.60,at.x)));}if(part>6.5&&part<7.5)fur=under>.5&&!black?vec3(.64,.61,.55):vec3(.030,.025,.021);
  if(part>1.5&&part<2.5)fur=vec3(.03);if(part>2.5&&part<3.5)fur=black?vec3(.035,.028,.022):vec3(.20,.13,.075);
  if(white){fur=vec3(.62,.565,.47)*(.86+.2*noise(at.xy*7.));if(part>1.5&&part<2.5)fur=vec3(.32,.20,.16);}
- if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):mix(vec3(.120,.082,.050),vec3(.250,.190,.122),smoothstep(1.80,2.16,at.y));}`
+ if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):mix(vec3(.085,.056,.034),vec3(.150,.108,.066),smoothstep(1.80,2.20,at.y))*(.75+.5*noise(at.xy*19.));}`
 // Every hair at the rim of a deer that stands before the sun lets light through: gold round the whole animal.
 const rim=`
  #if NUM_DIR_LIGHTS>0
