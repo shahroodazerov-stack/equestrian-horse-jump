@@ -17,7 +17,7 @@
 .stays .all:before,.stays .all:after{content:none!important}
 /* With high contrast the stage would lie black over the whole of them. There the words have the ground. */
 body.hc .stays.panel:before{content:none}
-body.hc .stays :is(.how,.theirs){background:#000;box-shadow:0 0 0 .8rem #000}
+body.hc .stays :is(.how,.theirs){background:#000;outline:.8rem solid #000}
 @keyframes theirs{from{opacity:0}to{opacity:1}}
 @media (max-width:760px),(max-aspect-ratio:11/10){
  .stays.panel:before{inset:0 0 -56vh}
