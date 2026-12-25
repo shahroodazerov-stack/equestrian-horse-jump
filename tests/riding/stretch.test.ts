@@ -5,6 +5,7 @@ import {len,suggested,xc} from '../../content/courses'
 import {parts,stretches,wholeOf} from '../../content/stretch'
 import {trails} from '../../content/country'
 import {create,park,practice,ridingOf,rivalResult,stagesOf} from '../../web/competition'
+import {galloped} from '../../web/career/riding'
 import {relief} from '../../web/wild-relief'
 import {longer} from '../../web/ride/brave'
 import {ridden} from '../../tools/shoot/scripted'
@@ -25,8 +26,8 @@ for(const [k,c] of parts.entries()){
 }
 assert.ok(practice.includes(parts[3])&&practice.includes(parts[6])&&practice[4]===park&&park.land==='bluegrass')
 // The three-day event.
-const s=create('event',0);assert.equal(stagesOf(s)[1],park);assert.equal(ridingOf(s,park),30)
+const s=create('event',0);assert.equal(stagesOf(s)[1],park);assert.equal(ridingOf(s,park),galloped)
 // The others keep their share of clear rounds and of those who are late, whatever time a course allows.
 for(const c of [xc,park]){let late=0,n=0;for(const seed of [1,2,3])for(const q of create('event',0,seed).field){n++;late+=+(rivalResult(q,c,seed*99).time>c.limit)}console.log(c.id,late,'of',n,'late');assert.ok(late/n>.4&&late/n<.7,c.id)}
-const {open,...before}=s;assert.equal(open,30);assert.equal(stagesOf(before)[1],xc,'What was begun in Attica');assert.equal(ridingOf(before,xc),21);assert.equal(stagesOf({...before,v:22})[1],xc)
+const {open,...before}=s;assert.equal(open,galloped);assert.equal(stagesOf(before)[1],xc,'What was begun in Attica');assert.equal(ridingOf({...before,v:25},xc),21);assert.equal(stagesOf({...before,v:22})[1],xc)
 console.log('stretch ok')

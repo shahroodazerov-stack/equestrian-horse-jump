@@ -9,7 +9,7 @@ import {fromSingle} from '../../web/show/from-single'
 import {again,klass} from './rides'
 
 let heard=0,rides=0
-for(const site of [0,8])for(const r of klass(site,1,2,site+3)){
+for(const site of [0,8])for(const r of klass(site,0,2,site+3)){
  rides++
  const sit=fromSingle(r.c,0,{name:'Elena Vardis',team:'GRE',horse:'Thalia'},field(r.c,0,1),'first')!
  const run=again(r),booth=new Booth(r.c,sit,`beside${site}${rides}`),beside=new Beside(),away=new Beside(),s=run.s

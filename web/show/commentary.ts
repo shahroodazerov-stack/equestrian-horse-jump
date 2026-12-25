@@ -407,12 +407,15 @@ export class Commentary{
   // Out there nine minutes are long. Whoever talked a lot at the start may still say a word
   // when it has been quiet for a while.
   const dull=this.wild&&t-this.busy>(12+5*this.roll('dull',this.busy))*rate
-  if(!due&&!wet&&!dull&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
+  // The word that makes a round of it again is worth more than quiet. On a course that goes from
+  // line to line there are only two or three places where it fits.
+  const dare=!this.wild&&this.kept<0&&!!f.you&&this.rails.length>2&&(f.left??0)>3&&!this.halted
+  if(!due&&!wet&&!dull&&!dare&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
   // What it costs, while it can be seen. Three such sentences are enough for one round.
   if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:7.5
-  if(this.kept<0)w.dare=due?7.5:9
+  if(this.kept<0)w.dare=due&&!dare?7.5:13
   if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:wet?16:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
   // A kind of sentence that has come up often steps back, but across the country none of them is
   // ever used up: there are sixty sentences in nine minutes.
