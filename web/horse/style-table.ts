@@ -5,7 +5,7 @@
 //
 // plain moves as the game always did. It is Thalia, and every horse without a style.
 import {clip} from '../mesh'
-import {plain as steady,type Manner} from './jump-form'
+import {plain as steady,type Manner,type Top} from './jump-form'
 import {seeded,type Mount} from '../../content/horse'
 
 export type Style=Manner&{
@@ -39,8 +39,11 @@ export type Style=Manner&{
  lash:number    // the tail
  mild:number    // forgives, and takes away from all the others
  glad:number    // and how he carries his tail when it went well: .3 lets it swing low, 1.2 over his back
+ top?:Readonly<Partial<Top>> // what he does over the highest point of a jump and nobody else does (jump-form.ts)
 }
-export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6})
+export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6,
+ // Over the fence the bow that every book draws: neck and nose go down to the rail and the loin comes up behind the saddle.
+ top:Object.freeze({stretch:.38,basket:.60,tucks:.35})})
 const of=(s:Partial<Style>):Readonly<Style>=>Object.freeze({...plain,...s})
 
 // The six everybody knows, in the order of mounts. The differences are as large as those between
@@ -50,23 +53,23 @@ export const styles:readonly Readonly<Style>[]=[
  plain,   // Thalia, the warmblood of the textbook: correct, even, quiet
  // Orion, a thoroughbred: long and low, daisy-cutting, throws his forelegs out, flat in the back, jumps off power
  of({knee:-.35,hock:-.20,reach:.09,step:.06,neck:-.165,rein:-.150,poll:.09,nod:1.5,tail:.06,ears:.2,look:.15,
-  back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.05,rock:.70,croup:.8,round:.80,tight:.1,fling:1.25,
+  back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.05,rock:.70,croup:.8,round:.80,tight:.1,fling:1.25,top:{stretch:.75,throws:1,trails:1},
   fret:.5,rush:1,pins:.2,lash:0,mild:0,glad:.75}),   // a wrong word and he is off, short and tight
  // Sienna, a pony: upright, quick, knees to the chin, tail up, sees everything
  of({knee:.90,hock:.25,reach:-.02,step:-.03,neck:.235,rein:.060,poll:-.06,nod:.55,tail:.26,ears:.9,look:.7,
-  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.70,croup:1.9,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,
+  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.70,croup:1.9,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,top:{stretch:-.45,holds:1,heels:1,kicks:.4},
   fret:.7,lash:1,pins:.25,mild:0,glad:1.0}),         // says it with the tail, at once and twice
  // Selene, a dressage-bred mare: soft in the poll, sits and swings, a basket over the rail
  of({knee:.35,hock:.30,reach:.03,step:.05,neck:.105,rein:-.030,poll:-.25,nod:1.15,tail:.10,ears:.45,look:.2,
-  back:1.40,bounce:1.25,roll:1.1,tilt:.016,under:.11,rock:1.17,croup:1.2,round:1.40,tight:.6,fling:1.1,
+  back:1.40,bounce:1.25,roll:1.1,tilt:.016,under:.11,rock:1.17,croup:1.2,round:1.40,tight:.6,fling:1.1,top:{stretch:.10,flex:.25,basket:.9,kicks:.5,holds:.4,tucks:1},
   fret:.3,pins:1,lash:.15,mild:0,glad:.9}),          // lays back her ears, looks at your boot, and does it all the same
  // Mistral, a cob: heavy and honest, nose first, rolls like a ship, tail down, ears on the rider
  of({knee:-.10,hock:.15,step:-.04,neck:-.090,rein:-.110,poll:.17,nod:1.35,tail:-.40,ears:-.6,look:.05,
-  back:.60,bounce:.70,roll:2,tilt:-.022,under:.02,rock:.80,croup:.9,crook:.045,round:.55,tight:-.25,fling:.70,
+  back:.60,bounce:.70,roll:2,tilt:-.022,under:.02,rock:.80,croup:.9,crook:.045,round:.55,tight:-.25,fling:.70,top:{stretch:.12,hangs:1,trails:.9},
   fret:0,sulk:1,lash:0,mild:.1,glad:.3}),           // gets slow and heavy until you ask him nicely
  // Vesper, a hot mare: jogs instead of walking, nose in the wind, tail like a flag, twists the quarters over
  of({knee:.12,hock:.60,reach:.08,step:.03,neck:.150,rein:.110,poll:.20,nod:.55,tail:.62,ears:-.2,look:1,
-  back:1.10,bounce:1.10,roll:.8,tilt:.010,under:.06,rock:1.10,croup:.8,crook:.070,jig:1,round:1.10,tight:.5,twist:1,fling:1.4,
+  back:1.10,bounce:1.10,roll:.8,tilt:.010,under:.06,rock:1.10,croup:.8,crook:.070,jig:1,round:1.10,tight:.5,twist:1,fling:1.4,top:{stretch:-.40,throws:.5,kicks:1,heels:.6,aside:1},
   fret:1,toss:1,rush:.25,lash:.2,mild:0,glad:1.2})  // her head goes up before you know what you did
 ]
 
@@ -99,7 +102,7 @@ export function styleOf(m:Mount,seed:number):Style{
   // Only a careful horse with little schooling throws the quarters to one side.
   twist:side*clip((r()-.60)/.40)*clip(.6+.5*at('care')-.6*at('technique')),
   fling:within(1+dice(.25)+.30*at('scope')+.10*at('care'),.6,1.45),
-  ...going(m,seed),...taking(m,seed)
+  ...going(m,seed),...taking(m,seed),top:above(m,seed)
  }
 }
 // One of the five ways to take it is his, a second shows a little. A hot one throws his head or runs,
@@ -110,6 +113,18 @@ function taking(m:Mount,seed:number){
  const keys=Object.keys(odds) as (keyof typeof odds)[],pick=(not?:string)=>{let x=r()*keys.reduce((a,k)=>a+(k===not?0:odds[k]),0);for(const k of keys)if(k!==not&&(x-=odds[k])<=0)return k;return keys.find(k=>k!==not)!}
  const first=pick(),second=pick(first),out={pins:0,toss:0,rush:0,sulk:0,lash:0,mild:clip(.25+.55*at('rideability')+.25*at('trust')-.20*hot+.35*(r()-.5)),glad:Math.min(1.2,Math.max(.25,.65+.35*hot+.2*at('trust')+.4*(r()-.5)))}
  out[first]=1;out[second]=.15+.2*r();return out
+}
+// And what he does over the highest point: more or less of the bow of the textbook, and one habit in front and one behind. Who is careful holds
+// his forelegs up longer, who is not lets a knee hang, and a hot one comes over with his head up.
+function above(m:Mount,seed:number):Partial<Top>{
+ const r=seeded(seed,0x3a91),dice=(by:number)=>(r()+r()-1)*by,at=(k:keyof Mount)=>(m[k]-50)/50,within=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x))
+ const out:Partial<Top>={
+  stretch:within(.25+dice(.45)+.15*at('technique')-.35*at('temper'),-.45,.75),
+  basket:within(.40+dice(.45)+.35*at('technique')+.15*at('suppleness'),0,.9),
+  flex:Math.max(0,.10*at('rideability')+dice(.18))}
+ out[(['heels','trails','tucks'] as const)[Math.floor(r()*3)]]=.3+.7*r()
+ const care=.5+dice(.6)+.4*at('care')+.2*at('technique');if(care>.65)out.holds=clip(1.6*(care-.65)+.3);else if(care<.25)out.hangs=clip(1.6*(.25-care)+.3);else out.throws=r()
+ if(r()<.4)out.kicks=r();return out
 }
 // The rest of it has dice of its own, so that what a horse of an older save did stays.
 function going(m:Mount,seed:number){

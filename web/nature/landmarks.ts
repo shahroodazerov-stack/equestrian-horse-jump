@@ -188,7 +188,7 @@ function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:numbe
  const face=(X:number,Z:number)=>Math.atan2(g.p[0]-X,-g.p[1]-Z)
  const stand=(x:number,z:number,who:number,more={})=>{const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}
  // The judge looks for the driest place in reach. Umbrella, chair and table need three metres of it, and the steward stands beside.
- const desk=ashore(side,9.6,g.num%3?6.6+3*q():-7.5,(x,z)=>clear(x,z)&&clear(x+side*1.4,z,1)&&clear(x+side*.9,z-.75));
+ const desk=ashore(side,9.6,g.num%3?6.6+3*q():-7.5,(x,z)=>clear(x,z)&&clear(x+side*1.4,z,1)&&clear(x+side*.9,z-.75)&&[0,.55,1.45].every(a=>clear(x+side*a,z-.1,.6)));
  if(desk){
   const [px,z]=desk,out=px-edge
   const paint:readonly [C,C]=([[[.70,.68,.62],[.055,.20,.12]],[[.70,.68,.62],[.52,.045,.03]],[[.70,.68,.62],[.045,.11,.30]],[[.72,.52,.07],[.70,.68,.62]]] as const)[g.num%4]

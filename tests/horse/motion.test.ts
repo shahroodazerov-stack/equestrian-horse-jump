@@ -82,13 +82,14 @@ assert(formAt([{type:3,tick:5,index:0,jump:{off:-.04}},{type:22,tick:5,index:0,v
 
 // Six horses, and one for every record.
 assert.equal(styles[0],still);assert.deepEqual({...plain},{round:1,tight:0,twist:0,fling:1})
-const known=Object.keys(still) as (keyof typeof still)[]
+const known=Object.keys(still).filter(k=>k!=='top') as Exclude<keyof typeof still,'top'>[]
 for(let i=0;i<6;i++)for(let j=0;j<i;j++)assert(known.filter(k=>Math.abs(styles[i][k]-styles[j][k])>.04).length>=6,`horses ${j} and ${i} move alike`)
 assert.deepEqual(styleOf(neutral,7),styleOf(neutral,7));assert.notDeepEqual(styleOf(neutral,7),styleOf(neutral,8))
 for(let seed=0;seed<300;seed++){
  const m={...neutral};for(const k of Object.keys(m) as (keyof typeof m)[])m[k]=(seed*37+k.length*53)%101
  const s=styleOf(m,seed)
  assert(known.every(k=>Number.isFinite(s[k]))&&s.knee>=-.35&&s.knee<=.9&&Math.abs(s.neck)<=.15&&s.back>=.6&&s.back<=1.4&&Math.abs(s.ears)<=1&&Math.abs(s.twist)<=1)
+ const {stretch,basket,flex,...habits}=s.top!;assert(stretch!>=-.45&&stretch!<=.75&&basket!>=0&&basket!<=.9&&flex!>=0&&flex!<.35&&Object.values(habits).every(x=>x>=0&&x<=1))
 }
 
 // The whole horse through a real fence of the simulation, tick by tick, for every kind of
