@@ -72,7 +72,7 @@ export function five(at:Standing){
  const n=shown.length,last=shown.at(-1)!.place,left=shown.map((r,i)=>i&&r.place&&shown[i-1].place&&r.place>shown[i-1].place+1?1:0).map((_,i,all)=>all.slice(0,i+1).reduce<number>((a,b)=>a+b,0)),no=(k:number)=>at.waiting||!k?'':String(k)
  const line=(r:Row,i:number)=>{
   const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
-  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you?`<small${rider(r.name).length+r.horse.length>27?' class="long"':''}>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo||clocked()?'':r.you&&({RT:tr`RT`,WD:tr`WD`,EL:tr`EL`})[outOf(r.status??app.lastResult?.result.status??2)??'EL'])}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
+  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you?`<small${rider(r.name).length+r.horse.length>27?' class="long"':''}>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo||clocked()?'':({RT:tr`RT`,WD:tr`WD`,EL:tr`EL`})[outOf(r.status??(r.you?app.lastResult?.result.status:undefined)??2)??'EL'])}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
  }
  return `<ol class="five" style="--n:${n};--left:${left.at(-1)}">${shown.map(line).join('')}</ol>`
 }
