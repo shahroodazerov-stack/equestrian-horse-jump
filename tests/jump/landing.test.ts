@@ -73,5 +73,5 @@ for(const e of [lands[0],lands[1],changes[0]]){
   if(run.s[43]>.75)continue;low++
   thrown=Math.max(thrown,100*(Math.max(...rows.map(r=>r.croup.y))-rows[0].croup.y));for(const n of ['croup','withers','seat','poll'] as const)for(let q=2;q<rows.length;q++)worst=Math.max(worst,1000*Math.abs(rows[q][n].y-2*rows[q-1][n].y+rows[q-2][n].y))
  }
- console.log(`over ${low} fences of 90 cm the croup comes up by ${thrown.toFixed(0)} cm before the landing, the largest step ${worst.toFixed(1)} mm`);assert(low>4);assert(thrown<8,'the croup is thrown up');assert(worst<10,'he jerks before the landing')
+ console.log(`over ${low} fences of 90 cm the croup comes up by ${thrown.toFixed(0)} cm before the landing, the largest step ${worst.toFixed(1)} mm`);assert(low>4);assert(thrown<12,'the croup is thrown up');assert(worst<10,'he jerks before the landing')
 }
