@@ -7,6 +7,8 @@
 //                            [setup="JS before the ride"] [out=/tmp/ride.json] [size=1280x720] [most=9000]
 //   node tools/cost-ride.mjs look=heap most=1800    which functions leave something for the collector
 //   node tools/cost-ride.mjs look=time most=1800    and which take the time of the script (keep=FILE.json: the profile)
+//   node tools/cost-ride.mjs draws=12               the heaviest picture on the way to each fence, and the 12 things
+//                                                   with the most calls in it (the time of the script means nothing then)
 import {readFileSync,writeFileSync} from 'node:fs'
 import {root,serve,start} from './shoot/host.mjs'
 const word=Object.fromEntries(process.argv.slice(2).map(a=>{const i=a.indexOf('=');return [a.slice(0,i),a.slice(i+1)]})),site=+(word.site??5),preset=+(word.preset??3),fps=+(word.fps??60)
@@ -21,6 +23,8 @@ try{
  await p.addInitScript(q=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:q}))},preset)
  await p.addInitScript(readFileSync(root+'/tools/cost/ride.js','utf8'))
  await p.addInitScript(()=>{window.blind=true})
+ // Which file made a thing is only known if somebody listens before the game begins.
+ if(word.draws)await p.route(u=>u.pathname==='/',async q=>{const got=await q.fetch(),text=await got.text();await q.fulfill({response:got,body:text.replace(/<script type="module" src="(?!\/@vite)/,'<script type="module" src="/tools/cost/origin.ts"></script>$&')})})
  await p.goto(base+'?graphics=gl')
  for(;;){if(await p.evaluate(async()=>!!(await import('/web/app/state.ts')).app.view))break;await p.waitForTimeout(200)}
  console.log('open')
@@ -31,7 +35,7 @@ try{
   if(look==='heap'){await eye.send('HeapProfiler.enable');await eye.send('HeapProfiler.startSampling',{samplingInterval:8192,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true})}
   if(look==='time'){await eye.send('Profiler.enable');await eye.send('Profiler.setSamplingInterval',{interval:500});await eye.send('Profiler.start')}
  })
- const {rows:got,from}=await p.evaluate(async([site,cam,who,setup,fps,most])=>{
+ const {rows:got,from,heavy}=await p.evaluate(async([site,cam,who,setup,fps,most,draws])=>{
   const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f
   const {app}=await import(own('/web/app/state.ts')),{input}=await import(own('/web/app/input.ts')),{pick}=await import(own('/web/app/pages/brief.ts')),{visit,coursesAt}=await import(own('/content/circuit.ts')),{Rider,skills}=await import('/tools/riding/players.ts')
   const {action}=await import(own('/web/app/flow.ts'))
@@ -54,11 +58,27 @@ try{
   // What the rider of the test bench thinks about is not the game's time.
   let thought=0
   const read=input.read;let run,rider;input.read=m=>{if(app.run!==run){run=app.run;rider=new Rider(app.course,skills[who],1)}const from=clock();try{return rider.ride(app.run.s)}finally{thought+=clock()-from}}
+  // Who asks for the calls: by the name of the thing, or of the nearest group around it.
+  const heavy=new Map();let tally
+  if(draws){
+   const {origin}=await import('/tools/cost/origin.ts')
+   const draw=r.renderBufferDirect.bind(r),shadow=r.shadowMap.render.bind(r.shadowMap),named=o=>{for(let q=o;q;q=q.parent)if(q.name)return q.name;return o.material?.name||o.type};let dark=false
+   r.shadowMap.render=(...a)=>{dark=true;try{shadow(...a)}finally{dark=false}}
+   r.renderBufferDirect=(camera,scene,geometry,material,object,group)=>{
+    const {calls,triangles}=r.info.render;draw(camera,scene,geometry,material,object,group);const c=r.info.render.calls-calls;if(!c||!tally)return
+    const k=named(object)+', '+(origin(object)[0]??'?')+(dark?' (shadow)':''),t=tally.get(k)??[0,0];t[0]+=c;t[1]+=r.info.render.triangles-triangles;tally.set(k,t)
+   }
+  }
   window.gc?.()
   let after=0,looked=false,from=0
   for(let n=0;n<most;n++){
-   const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();thought=0;window.tick(1000/fps);const ms=clock()-t-thought
+   const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();thought=0;tally=draws?new Map():undefined;window.tick(1000/fps);const ms=clock()-t-thought
    const s=app.run?.s;rows.push({...line(n),ms,thought,heap:performance.memory.usedJSHeapSize-heap,tick:s?.[0],clock:s?.[26],fence:s?.[24],air:s?.[19],faults:s?.[9],screen:app.screen,opening:app.opening,wait:!!app.presentation})
+   if(tally&&app.screen==='riding'&&s?.[0]>30){
+    // The large shadow is drawn anew in one picture of eighty. That is no picture to judge a place by.
+    const all=[...tally.values()].reduce((n,[c])=>n+c,0),own=[...tally].filter(([k])=>k.endsWith('(shadow)')).reduce((n,[,[c]])=>n+c,0),was=heavy.get(s[24]),least=Math.min(own,was?.least??own)
+    if(!was||was.own>least*1.5||all>was.all&&own<=least*1.5)heavy.set(s[24],{all,own,least,triangles:[...tally.values()].reduce((n,[,t])=>n+t,0),at:[s[1],-s[2]].map(v=>Math.round(v)),list:[...tally].sort((a,b)=>b[1][0]-a[1][0]).slice(0,draws)})
+   }
    // Pictures come here faster than any display would ask for them. The process that talks to
    // the driver falls behind, and then a hand-over waits for seconds, which is no stop of the game.
    if(n%10===9){const gl=r.getContext(),mark=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();do await rest(0);while(gl.getSyncParameter(mark,gl.SYNC_STATUS)!==gl.SIGNALED);gl.deleteSync(mark)}
@@ -67,8 +87,8 @@ try{
    if(app.presentation)await rest(5)
    if(app.screen!=='riding'&&++after>fps*1.5)break
   }
-  input.read=read;rows.from=from;return {rows,from}
- },[site,+(word.view??0),word.who??'good',word.setup??'',fps,+(word.most??9000)])
+  input.read=read;rows.from=from;return {rows,from,heavy:[...heavy]}
+ },[site,+(word.view??0),word.who??'good',word.setup??'',fps,+(word.most??9000),+(word.draws??0)])
  if(look){
   // By function. What three does counts for the function of the game that asked for it.
   const sum=new Map(),of=f=>f.functionName+' '+f.url.replace(/^.*?\/(?=web\/|node_modules|content)/,'').replace(/\?.*/,'').replace(/node_modules.*\//,'')+':'+f.lineNumber,ours=f=>/\/(web|content)\//.test(f.url)
@@ -81,6 +101,7 @@ try{
   }
   console.log('\nfor each picture, in '+(look==='heap'?'kB':'ms'));for(const [k,v] of [...sum].sort((a,b)=>b[1]-a[1]).slice(0,45))console.log((v/(got.length-from)).toFixed(3).padStart(9),k)
  }
+ for(const [fence,q] of heavy)console.log(`\nto fence ${fence} at ${q.at}: ${q.all} calls, ${q.own} of them for shadows, ${(q.triangles/1e6).toFixed(2)} M triangles\n`+q.list.map(([k,[c,t]])=>`  ${String(c).padStart(4)} ${String(Math.round(t/1000)).padStart(5)} k  ${k}`).join('\n'))
  writeFileSync(word.out??'/tmp/ride.json',JSON.stringify(got))
  console.log(got.length+' pictures, last page '+got.at(-1).screen)
 }catch(e){console.error(e.message);process.exitCode=1}
