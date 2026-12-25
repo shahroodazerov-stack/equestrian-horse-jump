@@ -9,6 +9,7 @@ import {polesAt} from '../arena/fence-style'
 import {Craft,M,iron,painted} from '../arena/fences-craft'
 import {rand} from '../mesh'
 import {pole} from '../poles'
+import {postPlace} from '../venue/line-place'
 import {cones,faded,wing} from './gear'
 import {risingFence} from './rising'
 const {max,min,PI}=Math
@@ -20,7 +21,7 @@ export function homeFence(local:T.Group,c:Course,g:Gate,i:number,low:boolean,mat
  const piece=(make:(k:Craft)=>void)=>{const k=new Craft(low,200+i*9);make(k);fence.take(k,at)}
  if(!g.k){
   // Nobody times a lesson. Two cones say where it begins and where it ends.
-  if(c.id!==freeId&&Math.abs(g.p[0])<ringX&&Math.abs(g.p[1])<ringZ)for(const s of [-1,1])piece(k=>cones(k,s*(w+.14),0,.05*s,1,s>0?0x9c5138:0x8f6a3a))
+  if(c.id!==freeId&&Math.abs(g.p[0])<ringX&&Math.abs(g.p[1])<ringZ)for(const s of [-1,1]){const at=postPlace(c,g,s)?.at;if(at!==undefined)piece(k=>cones(k,s*at,0,.05*s,1,s>0?0x9c5138:0x8f6a3a))}
  }else if(g.h<.32){
   // A pole on the ground, on two blocks cut from a beam.
   const {front}=polesAt(c,g)
