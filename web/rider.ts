@@ -6,6 +6,7 @@ import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
 import {hairMaterial,hairFromAfar} from './hair'
 import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {endNeck} from './costume/neck'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
@@ -59,7 +60,7 @@ export function loadRider(which:number){
   // that one can be lost. They are the second tone of the hardware, see hardware().
   const bones=[...model,'IronL','IronR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
-  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit)
+  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,cut}
  })
 }
