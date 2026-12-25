@@ -8,7 +8,7 @@ import {coreAt,ridden} from '../../tools/career/saddle'
 import * as K from '../../web/career'
 import {courseOf} from '../../web/contest'
 import {led} from '../../web/career/leg'
-import {measured,older,strain} from '../../web/career/riding'
+import {galloped,measured,older,strain} from '../../web/career/riding'
 import {duelRide} from '../../content/home-duel'
 import {mountFor,today} from '../../web/career/showday'
 import {supported} from '../../web/riding-core'
@@ -51,10 +51,10 @@ ok.ok(supported(measured)&&measured>older)
  const c=found();c.state!.visit!.live=undefined;ok.equal(today(c),undefined);const d=today(c,'Paperboat')!;ok.equal(d.version,measured);ok.deepEqual(d.mount,mountFor(c,1),'For the warm-up')
  const q=c.state!.market[0];ok.equal(today(c,q.name)!.version,measured,'And a horse of the market that is tried');ok.equal(today(c,'Nobody'),undefined)
 }
-// The country and dressage stay where they are.
+// Dressage stays where it is. The country has a riding of its own, see country.test.ts.
 {
  const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:1,horse:'Paperboat',hard:1,seed:6}),y=c.state!,s=calendar(1).find(s=>s.legs.includes('combined')||s.legs.includes('ride'))!;while(y.week<s.week)K.endWeek(c)
- ok.equal(K.arrive(c,s.id,[1]),'');ok.equal(K.enter(c,1),'');ok.equal(today(c)!.version,older)
+ ok.equal(K.arrive(c,s.id,[1]),'');ok.equal(K.enter(c,1),'');ok.equal(today(c)!.version,s.legs.includes('combined')?older:galloped)
 }
 console.log(`Faults of 14 rounds: ${told}`)
 console.log(`A round of the career is ridden on ${measured} by the horse from the yard, and what was started on ${older} is finished on it`)

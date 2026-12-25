@@ -83,7 +83,7 @@ for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(si
  // The stand: a quarter to six tenths of a second later, one voice at a time.
  const told=reader.moments.filter(m=>['rub','knock','clear','stop'].includes(m.kind)),oohs=due.filter(x=>x.kind==='ooh'),bad=(k:string)=>k==='knock'||k==='stop'
  due.forEach((x,i)=>{
-  assert.ok(told.some(m=>(x.kind==='groan')===bad(m.kind)&&(x.kind!=='ooh'||m.kind==='clear')&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
+  assert.ok(told.some(m=>(x.kind==='groan')===bad(m.kind)&&(x.kind!=='ooh'&&x.kind!=='stir'||m.kind==='clear')&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
   assert.ok(!i||x.tick-due[i-1].tick>=20)
   if(i&&x.kind===due[i-1].kind)assert.ok(x.tick-due[i-1].tick>=80)
   for(const v of chorus(x,takes))has(v.group,v.take)

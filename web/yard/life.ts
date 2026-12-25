@@ -68,6 +68,8 @@ export type Life={
  own?:number                      // the plan is your own, written while the career stood on this one of its three
  last?:[at:Moment,asked:string,away:number,by:number[],stood:number[]]  // the last week, from web/yard/training: seven days as they were asked for, what changed, and where it stood at the end. See `marks`
  eve?:[at:Moment,day:number,find:number,leg:number,care:number,you:0|1|2]  // from web/yard/evening: the last evening at a show, and what was done
+ met?:[kind:'clip'|'loose'|'snow',at:Moment,how:number][]  // from web/yard/happens: what a week at home brought, and how it went
+ clip?:[style:number,at:Moment]   // from web/yard/happens: 1 blanket, 2 hunter, 3 trace, and when the coat came off
  signs?:[what:string,since:Moment,leg:number,choice?:number][]  // from web/yard/health: what can be seen, and what you said about it
 }
 
@@ -83,7 +85,7 @@ export const skill=(l:Life,k:Skill)=>l.skill[skills.indexOf(k)]
 export const knows=(l:Life,bit:number)=>!!(l.known>>bit&1)
 
 // The last sixty lines, and every line that is worth keeping for good.
-const kept=new Set(['grew','mended','easy','covered','moved','born','stood','learned','named','bought','backed','first','clear','won','fell','foaled','ill','friend','retired','lay','slept'])
+const kept=new Set(['grew','mended','easy','covered','moved','born','stood','learned','named','bought','backed','first','clear','won','fell','foaled','ill','friend','retired','lay','slept','snow'])
 export function write(l:Life,at:Moment,what:string,...with_:(string|number)[]){
  l.diary.push([at,what,...with_])
  for(let i=0,over=l.diary.length-60;i<l.diary.length&&over>0;)if(kept.has(l.diary[i][1]))i++;else{l.diary.splice(i,1);over--}
@@ -138,6 +140,8 @@ export const worked=(l:Pick<Life,'plan'>)=>l.plan.filter(d=>d>1&&d!==9).length
 export const heat=(l:Life)=>tenth(clamp((l.feed[1]-.6-.55*worked(l))*7,0,30))
 
 // --- The save --------------------------------------------------------------
+const soundMet=(m:unknown,c:unknown)=>(m===undefined||Array.isArray(m)&&m.length<=6&&m.every(q=>Array.isArray(q)&&q.length===3&&['clip','loose','snow'].includes(q[0])&&num(q[1],-52*40,52*400)&&num(q[2],0,1)))
+ &&(c===undefined||Array.isArray(c)&&c.length===2&&[1,2,3].includes(c[0] as number)&&num(c[1],-52*40,52*400))
 const num=(n:unknown,a:number,b:number)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b
 const word=(s:unknown,max=48)=>typeof s==='string'&&s.length<=max&&!/[<>&"\0]/.test(s)
 const row=(v:unknown,n:number,a:number,b:number)=>Array.isArray(v)&&v.length===n&&v.every(q=>num(q,a,b))
@@ -155,6 +159,6 @@ export function sound(l:unknown):l is Life{
   &&Array.isArray(q.diary)&&q.diary.length<=200&&q.diary.every(e=>Array.isArray(e)&&num(e[0],-52*40,52*400)&&word(e[1])&&e.slice(2).every(a=>typeof a==='number'?Number.isFinite(a):word(a)))
   &&(q.did===undefined||Array.isArray(q.did)&&q.did.length===2&&num(q.did[0],-52*40,52*400)&&num(q.did[1],0,31))&&(q.fed===undefined||Array.isArray(q.fed)&&q.fed.length<=12&&q.fed.every(k=>word(k)))
   &&(q.form===undefined||Array.isArray(q.form)&&q.form.length===4&&q.form.slice(0,3).every(n=>num(n,0,400))&&word(q.form[3],14))&&(q.deep===undefined||num(q.deep,0,400))&&(q.own===undefined||num(q.own,0,2))&&(q.last===undefined||Array.isArray(q.last)&&q.last.length===5&&num(q.last[0],-52*40,52*400)&&word(q.last[1],7)&&num(q.last[2],0,1)&&row(q.last[3],10,-100,100)&&row(q.last[4],10,0,100))
-  &&(q.eve===undefined||row(q.eve,6,-52*40,52*400)&&num(q.eve[2],0,3)&&num(q.eve[3],0,3)&&num(q.eve[4],0,2)&&num(q.eve[5],0,1))
+  &&soundMet(q.met,q.clip)&&(q.eve===undefined||row(q.eve,6,-52*40,52*400)&&num(q.eve[2],0,3)&&num(q.eve[3],0,3)&&num(q.eve[4],0,2)&&num(q.eve[5],0,1))
   &&(q.signs===undefined||Array.isArray(q.signs)&&q.signs.length<=4&&q.signs.every(g=>Array.isArray(g)&&word(g[0])&&num(g[1],-52*40,52*400)&&num(g[2],-1,3)&&(g[3]===undefined||num(g[3],0,2))))
 }

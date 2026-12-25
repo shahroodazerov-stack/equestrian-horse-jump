@@ -17,7 +17,7 @@ const clean=.046 // Metres above the rail that count as clear.
 export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace{
  const run=new Run(core,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s
  const line:Point[]=[],room=new Map<number,Room>(),old=new Float32Array(12)
- const legs=ride.version>=ownBody&&c.mode!==1&&!unpackAssists(ride.help).takeOff?new Count(ride.steps,ride.ticks):undefined
+ const legs=ride.version>=ownBody&&c.mode!==1&&!unpackAssists(ride.help).takeOff?new Count(ride.steps,ride.ticks,ride.version):undefined
  let metres=0,lift=0,index=-1,last=-99
  while(s[0]<ride.ticks&&!run.finished){
   const x=s[1],y=s[2],flying=s[19]>=0
