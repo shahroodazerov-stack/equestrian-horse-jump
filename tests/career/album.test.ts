@@ -26,7 +26,11 @@ function read(l:Leaf,o:Book,of:string){
  assert.ok(w.lines.length<4&&w.lines.every(s=>s.length<64)&&w.big.length<27,of+': '+t.join(' | '));if(l.k==='day')assert.ok(w.big&&w.where&&w.when,of+' '+l.key+': '+t.join(' | '))
  assert.ok(aloud(w).length<420)
 }
-for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4],['strong',4]] as [Level,number][])play({level,seed,seasons:3,on:{
+const lives:[Level,number][]=[['weak',5],['fair',7],['strong',3],['fair',4],['strong',4]]
+// Not every life parts with a horse in three years. If none of the five did, the next ones are
+// read in the same way until one does, eight at the most.
+for(let i=1;i<=8;i++)lives.push(['fair',i+7])
+for(const [i,[level,seed]] of lives.entries())if(i<5||!parted)play({level,seed,seasons:3,on:{
  leave(at,show){
   // As in the game: a few pictures of each round, taken before the lorry drives home.
   const c=at.career,m=at.memory,w=c.season*52+show.week,rode=rounds(m,{from:w,to:w}).filter(r=>r.h>0);if(!rode.length)return;shows++

@@ -47,16 +47,18 @@ export const timeOf=(ride:Ride,from?:number)=>{const c=clockOf(ride,from);return
 // and seat are left to the horse. On the horse of 26 even that is not enough, and a mistake
 // on purpose seldom costs a rail. There somebody holds a leg, a little more or a little less,
 // and the horse does the rest. For a round with rails it is one that takes less care of its
-// legs. Nothing of it is seen from outside.
-const saddle=(version:number)=>version<25?{who:skills.near,answers:.95,quiet:5.78,slowest:-1.2,quickest:2}:
+// legs. Nothing of it is seen from outside. On the horse of 30 nobody gets over a big fence without
+// a leg of his own, and the best of the list go round a jump-off faster than the help can. There the
+// best of the scripted riders does everything himself, slowly or fast.
+const saddle=(version:number)=>version>=30?{who:skills.near,answers:.72,quiet:6.27,slowest:-2,quickest:1.9}:version<25?{who:skills.near,answers:.95,quiet:5.78,slowest:-1.2,quickest:2}:
  version<ownBody?{who:{...skills.near,help:{...presets.expert,balance:true,seat:true}},answers:.95,quiet:5.78,slowest:-1.2,quickest:2}:
  {who:skills.pace,answers:1.05,quiet:6.27,slowest:-1.25,quickest:.75}
-const careless=(m:Mount,rails:number):Mount=>({...m,care:Math.max(5,m.care-15*rails)})
+const careless=(m:Mount,rails:number,version:number):Mount=>({...m,care:Math.max(5,m.care-(version>=30?30:15)*rails)})
 export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:number|string,tries:number,more:More):Generator<undefined,Found|undefined>{
  if(want.status||!(want.time>0))return
  const r=dice('watch',seed,course.id),version=more.version??measured,{who,answers,quiet,slowest,quickest}=saddle(version),c:Course=look?{...course,entry:look}:course,way=walk(course),len=want.from===undefined?course.len:way.at[way.at.length-1]-way.stops[want.from].at
  const goal=len/want.time,gates=course.g.flatMap((g,i)=>g.k===1&&!g.alt?[i]:[]),rails=Math.floor(want.faults/4)
- const under=version<ownBody?mount:careless(mount,rails)
+ const under=version<ownBody?mount:careless(mount,rails,version)
  let best:Found|undefined,clean:Found|undefined,off=0,n=0,sum=0;yield
  for(let k=0;k<tries;k++){
   // The first tries ride as planned. Later ones look a little to both sides.

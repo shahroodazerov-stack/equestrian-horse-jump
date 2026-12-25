@@ -54,7 +54,7 @@ for(const [seed,stops] of [[8,17],[15,17],[5,0]]){
   farewell(at,h,sum){
    const c=at.career,y=c.state!,s=K.visiting(c)!;led++
    ok.ok(sum>=0&&sum<=Math.max(...classes(s).map(k=>k.purse))*.5+50);ok.equal(W.hopes(c),undefined,'Led out once')
-   const d=W.deeds(c,h)!,log=y.log.filter(l=>l.o===h.name);ok.equal(d.shows,new Set(log.map(l=>l.s*100+l.w)).size);ok.equal(d.wins,log.filter(l=>l.n===1&&l.k!=='nations').length)
+   const d=W.deeds(c,h)!,log=y.log.filter(l=>l.o===h.name);ok.equal(d.shows,new Set(log.map(l=>l.s*100+l.w)).size);ok.equal(d.wins,log.filter(l=>l.n===1&&!['nations','ride','combined'].includes(l.k)).length,'What it won over jumps: the country is another story')
    if(d.wins)ok.equal(d.best!.n,1)
    for(const q of [T.together(d,h,'Robin Sample'),T.rounds(d),T.biggest(d)])if(q)for(const t of q)ok.ok(t&&!/undefined|NaN|[!–—…<>]/.test(t),t)
    ok.ok(y.horses.some(q=>q.id===h.id),'It goes home on the same lorry')

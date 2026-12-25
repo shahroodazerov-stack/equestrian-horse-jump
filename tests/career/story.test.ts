@@ -205,6 +205,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const m=memory();round(m,{week:8,place:'rome'});m.facts.push({k:'money',at:stamp(1,10),what:'owing',n:-900});brings('wages',m,now({where:'morning',week:11,cash:-900}),[0,1]);ok.ok(!candidates(m,now({where:'morning',week:11,cash:200})).some(t=>t.scene==='wages'))
  const n=memory();for(let w=3;w<17;w++)result(n,round(n,{week:w,place:'rome'}),{cast:[{who:'valentin',pos:9,s:1}]});const t=brings('poach',n,now({where:'arrive',week:18,cash:4000,here:['valentin'],show:{place:'rome',level:1}}),[0,1]);const was=warmth(n,'tomek',stamp(1,18)).n;n.facts.push(remember(n,t,1).said);ok.ok(warmth(n,'tomek',stamp(1,18)).n<was,'He hears about it')
 }
+{ // Philippa has heard that you owe somebody: on the evening of a show there is one take, over the plan there are two.
+ const m=memory();m.horses[3]={name:'Waveney',sex:0,look:1,born:-6,from:'philippa',owner:'philippa'};round(m,{week:8,place:'rome'});m.facts.push({k:'said',at:stamp(1,3),scene:'note',who:'philippa',answer:0,take:0},{k:'money',at:stamp(1,10),what:'owing',n:-1500})
+ const o={week:11,cash:-1500,horses:[{h:1,fresh:90,ready:130,worth:40000},{h:3,fresh:90,ready:130,worth:30000}]};brings('figure',m,now({where:'plan',...o}),[0,1]);brings('figure',m,now({where:'evening',...o}),[0])
+}
 { // Valentin names a price, and remembers it.
  const m=memory();for(const w of [5,8,11,14,17,20,23,26])result(m,round(m,{week:w,place:'cascais',tall:120,cls:'clock'}),{pos:w>20?1:2})
  const o=now({where:'evening',week:26,here:['valentin']}),t=brings('price',m,o);ok.equal(t.effects![0][0].k,'sell')

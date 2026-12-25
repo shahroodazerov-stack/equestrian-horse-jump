@@ -108,7 +108,7 @@ ok.equal(tourPoints(1),20);ok.equal(tourPoints(17),0)
  ok.ok(along(c,i)>.3&&along(c,i)<.75,'The second phase starts near the middle');ok.ok(!(c.g[i+1].part>1))
 }
 // A big field, many times over: clear rounds thin out with the height, and
-// the time of the winner lies within what the horses can canter.
+// the time of the winner lies within what the horses can canter: 7 m/s for the best on riding 30.
 const c0=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:3}),y0=c0.state!
 {
  const at:Record<number,[number,number]>={}
@@ -118,7 +118,7 @@ const c0=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat
   classes(s).forEach((k,i)=>{
    if(k.kind!=='grandprix')return
    const {rows}=sheets(y0.world,s,1,k,i,line,3),t=at[k.tall]??=[0,0];t[0]+=rows.length;t[1]+=rows.filter(q=>!q.r[0][0]&&!q.r[0][2]).length
-   const course=courseOf(s,1,k,1);for(const q of rows)if(q.r[1]&&!q.r[1][2])ok.ok(q.r[1][1]>course.len/6.75&&q.r[1][1]<course.len/4.4,'Jump-off time '+q.r[1][1]+' for '+Math.round(course.len)+' m')
+   const course=courseOf(s,1,k,1);for(const q of rows)if(q.r[1]&&!q.r[1][2])ok.ok(q.r[1][1]>course.len/7.2&&q.r[1][1]<course.len/4.4,'Jump-off time '+q.r[1][1]+' for '+Math.round(course.len)+' m')
   })
  }
  const share=(h:number)=>at[h][1]/at[h][0]
