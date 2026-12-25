@@ -40,6 +40,17 @@ const unproject=`
  }
  float distanceAt(vec2 uv){return projection[3][2]/(texture2D(depthMap,uv).x*2.-1.+projection[2][2]);}
 `
+// A material can go wrong in one single point: a normal of no length, a mirror that is too bright for sixteen bits. Such a
+// point is no number. Painted black it became a black disc as soon as the picture was soft there, because the passes behind
+// give the darkest point the most weight. It takes the colour of its neighbours, and nobody sees that it was missing.
+const soundShader=`
+ bool sound(vec3 c){return dot(c,c)<1e9;}
+ vec4 mended(sampler2D map,vec2 uv,vec2 pixel){
+  vec4 sum=vec4(0.);float all=0.;
+  for(int i=0;i<24;i++){int k=i<12?i:i+1;vec2 d=vec2(float(k%5)-2.,float(k/5)-2.);vec4 c=texture2D(map,uv+d*pixel);if(sound(c.rgb)){float w=exp(-dot(d,d));sum+=c*w;all+=w;}}
+  return all>0.?sum/all:vec4(0.,0.,0.,1.);
+ }
+`
 const vertexShader='varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}'
 
 // Ground truth ambient occlusion over three slices. The same rays
@@ -92,7 +103,8 @@ const occlusionShader=`
      float s1=mix(low,dot(ray,v)/dist,keep);
      if(s1>h){
       float facing=max(0.,dot(ray,n)/dist-.04);
-      gather+=min(texture2D(src,to).rgb,vec3(6.))*(s1-h)*facing;
+      // One point that is no number would turn all black that it shines on.
+      vec3 shines=texture2D(src,to).rgb;if(dot(shines,shines)<1e9)gather+=min(shines,vec3(6.))*(s1-h)*facing;
       h=s1;
      }
     }
@@ -192,11 +204,12 @@ const combineShader=`
  uniform vec2 pixel;
  uniform float ambient,apart;
  ${unproject}
+ ${soundShader}
  ${airShader}
  ${mistShader}
  void main(){
   vec4 c=texture2D(src,at);
-  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
+  if(!sound(c.rgb))c=mended(src,at,pixel);
   c.rgb=clamp(c.rgb,0.,4000.);
   float raw=texture2D(depthMap,at).x;
   if(raw<1.){
@@ -208,7 +221,7 @@ const combineShader=`
     float w=1./(abs(distanceAt(to)-z)/z+.0015);
     near+=texture2D(contacts,to)*w;total+=w;
    }
-   near/=total;
+   near=dot(near,near)<1e9?near/total:vec4(0.,0.,0.,1.);
    // Shade falls on skylight. What replaces it is the light that
    // leaves the surfaces doing the shading, relative to open sky.
    float open=near.a;
@@ -241,13 +254,14 @@ const halveShader=`
   for(int i=0;i<4;i++){
    vec2 to=at+pixel*.5*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
    vec3 c=texture2D(src,to).rgb;
+   if(!(dot(c,c)<1e9))continue;
    // Weight by inverse brightness to stop single glints crawling.
    float w=1./(1.+max(c.r,max(c.g,c.b)));
    sum.rgb+=c*w;total+=w;
    float q=circle(distanceAt(to));
    if(i==0||abs(q)<abs(r))r=q;
   }
-  gl_FragColor=vec4(sum.rgb/total,r);
+  gl_FragColor=vec4(sum.rgb/max(total,1e-4),r);
  }`
 // A golden spiral over the disc of the pupil. Samples in front of the
 // subject may spread over it. Samples behind it may not.
