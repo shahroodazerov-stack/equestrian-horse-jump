@@ -47,6 +47,7 @@ The table above is a horse by himself on a straight line. In a round the wave of
 
 - **What added up.** A horse in flow rolled his hips by 13° on top of the wave of the stride and always to the same side, whatever lead he was on. Now it is 1°, and it shows in his neck, his ears, his tail and his spring.
 - **The neck pumped.** A rider who brings him back on every second stride, and most do that in a turn, had the neck go up by 13° and down by 10. It now stands where the hands are over two strides (`bows` in `web/horse/gait-change.ts`). The jaw and the ears still answer at once.
+- **Only from riding 25 on**, where the hand, the leg and the weight have a share in it. Rides from before look as they did.
 - `tools/gait/body.ts` measures it, `tools/gait/flat.ts` is a ride with every gait and no fence, `tests/gait/stride.test.ts` watches it.
 
 ### Fast canter at 7 m/s and gallop at 9.5 m/s
