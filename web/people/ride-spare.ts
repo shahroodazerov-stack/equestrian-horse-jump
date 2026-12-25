@@ -126,11 +126,13 @@ export function coated(horse:SkinnedMesh,mane?:Object3D){
   const n=raw.length-1,[a0,a1,b1,b0]=hands,A0=at(a0,-3),A1=at(a1,-3),C=at(top,0),B1=at(b1,3),B0=at(b0,3),mid=(ACROSS-1)/2
   // Leather falls straight down: on a steep neck that is back along it, on a level one round it.
   const i=clip(round(C[0]),3,ALONG-4),p=3*((i+3)*ACROSS+mid),q=3*((i-3)*ACROSS+mid),steep=atan2(skin[p+1]-skin[q+1],hypot(skin[p]-skin[q],skin[p+2]-skin[q+2])),back=max(0,sin(steep)),round_=cos(steep)
-  const step=(j:number)=>apart(i*ACROSS+j,i*ACROSS+j+1),down=(d:number,on:number)=>{const u=C[0]+(on-back*d)/STEP;let v=C[1],left=round_*d;while(v<ACROSS-2&&left>0){const s=step(floor(v));v+=min(1,left/s);left-=s}return [max(1,u),v,.009] as [number,number,number]}
-  const P=[A0,A1,[C[0],C[1],.010],down(.55*drop,-.046),down(drop+.04,sway),down(.55*drop,.052),B1,B0],m=P.length-1,K=(j:number)=>P[clip(j,0,m)]
+  const step=(j:number)=>apart(i*ACROSS+j,i*ACROSS+j+1),fall=(d:number)=>{let v=C[1],left=d;while(v<ACROSS-2&&left>0){const s=step(floor(v));v+=min(1,left/s);left-=s}return v}
+  // Out of the fist it goes a hand forward before it turns down: a strap that was laid down from there at once had a corner on the crest.
+  const past=(d:number,on:number)=>[C[0]+on/STEP,fall(d),.009] as [number,number,number],down=(d:number,on:number)=>[max(1,C[0]+(on-back*d)/STEP),fall(round_*d),.009] as [number,number,number]
+  const P=[A0,A1,[C[0]+.03/STEP,C[1],.010],past(.05,.02),down(.55*drop,-.046),down(drop+.04,sway),down(.55*drop,.052),B1,B0],m=P.length-1,K=(j:number)=>P[clip(j,0,m)]
   for(let i=0;i<=n;i++){
    const a=i/n*(m+2)-1,k=floor(a),t=a-k,w=[(1-t)**3/6,(3*t**3-6*t*t+4)/6,(-3*t**3+3*t*t+3*t+1)/6,t**3/6],c=(e:number)=>w[0]*K(k-1)[e]+w[1]*K(k)[e]+w[2]*K(k+1)[e]+w[3]*K(k+2)[e]
-   const h=c(2)-LEATHER,u=c(0),v=c(1);on(u,v,LEATHER+.5*(h+sqrt(h*h+1e-6)),raw[i]);if(h<.02&&a>1.5&&a<6.5)clear(raw[i])
+   const h=c(2)-LEATHER,u=c(0),v=c(1);on(u,v,LEATHER+.5*(h+sqrt(h*h+1e-6)),raw[i]);if(h<.02&&a>1.5&&a<m-.5)clear(raw[i])
   }
   // The net knows the place of a hand above the neck only nearly. What is missing goes into the piece next to the hand.
   ends[0].copy(a0).sub(raw[0]);ends[1].copy(b0).sub(raw[n])

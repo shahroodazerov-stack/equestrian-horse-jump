@@ -47,7 +47,7 @@ const pairs:readonly (readonly [Own,Own])[]=[
 const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
 // Where the rein enters the fist: along the neck, over the crest, beside it. Both fists stand just before the withers with a
 // hand's width between them, as every trainer tells him.
-const REST={ahead:.46,up:.060,out:.082}
+const REST={ahead:.46,up:.060,out:.106}
 const FENCE={ahead:.230,up:-.050}               // how far it goes along the crest over a fence, and how much lower beside it
 // In the frame of a hand, thumb side up: which way the rein lies in the fist, and how far it leans in by itself.
 const LEAN=25.9
