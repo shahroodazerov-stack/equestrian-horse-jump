@@ -58,6 +58,10 @@ A doubt cannot wait for the next stride: from the first thought of it to the ref
 
 While somebody rides, the horse leads the mix (`heardFrom` in `web/audio.ts`). Before that a ride from behind had the balance of a broadcast: in a round in Paris the commentators lay 5 dB above the horse whenever they spoke, a third of the time. Now his feet, his breath and the leather come forward, the hall and the voices step back, and the ground gives more below 160 Hz (`weight`), so that a landing has half a ton in it. While somebody speaks the horse leaves room around 2.3 kHz, where the consonants are, and keeps his weight. From the saddle all of this goes further. A replay keeps the balance of a broadcast.
 
+## His own feet
+
+A broad heavy horse comes down deep and shakes the ground, a small quick one taps it (`web/sound/tread.ts`): by build and name the take runs slower or faster, with more or less of the drum under the step and of the ground that breaks. It goes with the voice of his breath (`lungs.ts`), so a rider knows with closed eyes which of the stable is under the saddle. The other horse in the ring has feet of its own as well.
+
 ## The rider
 
 He has no voice in a ride, but a tongue. He clicks it with the leg where a leg alone might not be enough: at a horse who doubts, whose canter dies, or who stands and shall go (`cluck` in `web/impacts.ts`), and not again for two and a half seconds. In a round that goes well it is heard at the start and once or twice more, each time for a real doubt. The hand that pats the neck is heard when it lands there in the picture (`palmOf`), three claps after a clear round and one stroke after faults.
