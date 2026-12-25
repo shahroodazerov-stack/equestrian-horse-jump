@@ -4,6 +4,7 @@
  "tsx tests/people/behind.test.ts": 134,
  "tsx tests/career/story.test.ts": 128,
  "tsx tests/interface/beginner.test.ts": 105,
+ "tsx tests/career/walls.test.ts": 90,
  "tsx tests/career/ratings-jump.test.ts": 95,
  "tsx tests/arenas/ring-dress.test.ts": 94,
  "tsx tests/venues.ts 1/8": 92,
