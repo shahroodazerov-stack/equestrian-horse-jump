@@ -155,7 +155,7 @@ export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3
 const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
 const WATCH=.074 // metres from the wrist to the middle of the stopwatch
 // How deep the skin folds beside the eyes when they laugh.
-const YEARS=[.85,.72,1,1.5,.60,.60]
+const YEARS=[1.05,1,1.2,1.5,.80,.85]
 // Where the lids meet on the outside, from the middle between the eyes.
 const cornerOf=({globe,face,eye_R,lidsR:[at,half,low]}:Build):P3=>{const r=globe*1.06,a=at+half;return [eye_R[0]-face[0]+r*Math.cos(a)*Math.cos(low),eye_R[1]-face[1]+r*Math.sin(low),eye_R[2]-face[2]+r*Math.sin(a)]}
 const LIFT=[0,0,.5,0,0,0],WIDE=shapes.indexOf('wide')

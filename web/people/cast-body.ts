@@ -146,10 +146,10 @@ const living=`
    // The edge of the light is as wide as light travels under the skin, and red travels farthest.
    N=normalize(mix(calm_,N,mix(.35,1.,smoothstep(.05,.50,dot(calm_,L)))));nl=max(dot(N,L),0.);nh=max(dot(N,H),0.);
    vec3 c=vec3(dot(normalize(mix(N,calm_,.85)),L),dot(normalize(mix(N,calm_,.5)),L),dot(normalize(mix(N,calm_,.3)),L)),w=vec3(.19,.085,.055)*(1.-.5*deep);
-   sum.directDiffuse+=lit*edge_(c,w*(1.-.5*HALL_))*tone*.31831*mix(vec3(1.),vec3(.77,.69,.64),HALL_);float a=rough*rough;      // so many lamps from all sides bleach a face
+   sum.directDiffuse+=lit*edge_(c,w*(1.-.5*HALL_))*tone*.31831*mix(mix(vec3(.91,.80,.70),vec3(1.),deep),vec3(.77,.69,.64),HALL_);float a=rough*rough;      // so many lamps from all sides bleach a face
    sum.directSpecular+=lit*nl*f*mix(lobe_(clamp(a*1.4,.05,1.),nh,nv,nl),lobe_(clamp(a*.60,.02,1.),nh,nv,nl),.20)*(.90-.30*deep);
    // An ear is two millimetres of skin with blood in it: the light of the other side comes through, red.
-   if(ear_>0.){float back_=max(0.,-dot(calm_,L)*.75+.25*max(0.,-dot(V,L)));sum.directDiffuse+=lit*ear_*back_*vec3(.23,.040,.020)*(1.-.75*deep);}
+   if(ear_>0.){float back_=max(0.,-dot(calm_,L)*.75+.25*max(0.,-dot(V,L)));sum.directDiffuse+=lit*ear_*back_*vec3(.13,.024,.012)*(1.-.75*deep);}
    float rim=pow(1.-nv,3.5)*(.35+.65*nl)*smoothstep(-.35,.35,dot(N,L));sum.directDiffuse+=lit*rim*vec3(.042,.035,.030);
   }else if(kind_>1.5&&kind_<2.5){
    // Strands: light wraps round them, comes through at the tips and draws a soft band.
@@ -232,13 +232,24 @@ ${crowdLight}
   // Locks, lashes, the towel and other small things have no slope in the picture.
   vec3 n_=s_.xyz*2.-1.;if(dot(n_,n_)<.2)lean_=normalize(slant_);else{lean_=normalize(n_);
    if(cut_>.5&&kind_<.5&&rest_.y>-.19){const float E=.0016;float h_=crumple_(rest_,1.);vec3 g_=vec3(crumple_(rest_+vec3(E,0.,0.),1.),crumple_(rest_+vec3(0.,E,0.),1.),crumple_(rest_+vec3(0.,0.,E),1.))-h_;g_/=E;g_-=lean_*dot(g_,lean_);g_*=min(1.,1.2/max(length(g_),1e-4));lean_=normalize(lean_-g_);fold_=h_;}
-   lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);}diffuseColor=vec4(c_.rgb,cover_);iris_=0.;fuzz_=kind_<.5?smoothstep(.93,.99,gloss_):0.;
+   lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);}iris_=0.;fuzz_=kind_<.5?smoothstep(.93,.99,gloss_):0.;
   vec4 pl_=SLOT(52);float s0_=sin(pl_.w),c0_=cos(pl_.w);
   // The form without its pores, for light that goes under the skin.
   calm_=lean_;if(kind_>.5&&kind_<1.5){// Where a small piece of the picture ends, what lies beside it is of another finger.
    vec3 m_=texture2D(slope_,on_,3.2).xyz*2.-1.,o_=normalize(dot(n_,n_)<.2?slant_:n_);float l_=length(m_);calm_=normalize(mix(o_,m_/max(l_,1e-3),smoothstep(.35,.85,dot(m_,o_)/max(l_,1e-3))*step(.3,l_)));calm_+=2.*cross(q_.xyz,cross(q_.xyz,calm_)+q_.w*calm_);calm_=normalize(calm_);}
   if(kind_>.5&&kind_<1.5){vec3 e_=(rest_-ears_[rest_.z>0.?1:0])*vec3(1.,.72,1.);ear_=smoothstep(.028,.012,length(e_.xy))*smoothstep(-.016,-.004,(rest_.z>0.?1.:-1.)*e_.z);}
+  // No face has one hue, as on the riders (skin-shader.ts): red on cheek, nose and ear, yellow on the brow, brown round the eyes, a hollow
+  // below the bone, and none of it even. Who stands beside a ring for years has more of it than the pictures of the skin.
+  if(flesh_){
+   vec3 r_=rest_-vec3(eyes_[0].x+.012,eyes_[0].y,0.);float z_=abs(r_.z),y_=r_.y,on=step(-.055,r_.x)*step(-.13,y_)*step(z_,.09),head_=step(-.17,y_)*step(-.20,r_.x)*step(z_,.10);
+   vec3 b_=r_*vec3(1.,1.,.93)+vec3(0.,0.,.004*sign(r_.z));float patch_=.62*sin(b_.x*395.+1.9*sin(b_.z*310.+b_.y*120.))*sin(b_.y*345.+1.7*sin(b_.x*260.+1.))+.38*sin(b_.z*890.+1.6*sin(b_.y*610.))*sin(b_.y*760.+b_.x*540.+1.5*sin(b_.z*480.+2.));
+   float cheek_=exp(-pow((z_-.044)/.020,2.)-pow((y_+.034)/.019,2.))*on,tip_=smoothstep(.018,.007,z_)*smoothstep(-.020,-.034,y_)*smoothstep(-.054,-.045,y_)*on,brow_=smoothstep(.018,.034,y_)*on,orbit_=exp(-pow((z_-.031)/.0185,2.)-pow((y_-.0015)/.0135,2.))*on;
+   vec2 l_=vec2(-.0235,-.0265),q0_=vec2(z_-.062,y_+.033);float t_=clamp(dot(q0_,l_)/dot(l_,l_),0.,1.),d_=length(q0_-l_*t_),fall_=exp(-d_*d_/(.0082*.0082))*on*smoothstep(-.05,.25,t_);
+   float blood_=.50*cheek_+.45*tip_+.30*ear_-.22*brow_+.12*orbit_+.20*patch_*(.45+.55*cheek_),brown_=.10+.30*orbit_+.16*brow_+.22*fall_+.07*patch_;
+   c_.rgb*=exp(-vec3(.055,.34,.31)*(1.-.45*deep)*blood_-vec3(.22,.36,.53)*brown_*mix(.4,1.,head_))*(1.-.10*fall_);
+  }
   // In the ground of a fold there is less light than on its ridge.
+  diffuseColor=vec4(c_.rgb,cover_);
   if(fold_!=0.)diffuseColor.rgb*=clamp(1.+fold_*75.,.70,1.12);
   bool eye_=hole_.x<8.;
   if(eye_){vec3 v_=(vec4(normalize(vViewPosition),0.)*viewMatrix).xyz;v_=vec3(v_.x*s0_+v_.z*c0_,v_.y,-v_.x*c0_+v_.z*s0_);v_+=2.*cross(-q_.xyz,cross(-q_.xyz,v_)+q_.w*v_);
@@ -283,7 +294,7 @@ ${crowdLight}
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-13'+low
+ m.customProgramCacheKey=()=>'cast-body-14'+low
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-3'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.
