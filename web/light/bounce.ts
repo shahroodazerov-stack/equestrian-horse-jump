@@ -19,6 +19,7 @@ import {stops} from '../../content/circuit'
 import {turf} from '../daylit'
 import {turfAt} from '../nature/show-turf'
 import {equirect} from '../photo-sky'
+import {pieces} from '../people/suit'
 import {onVenue} from '../venue/parts'
 import {offTheHair} from './coat'
 import {most,pairIn,shade} from './contact'
@@ -107,6 +108,10 @@ const pars=`
  }
 `
 const underAt={value:new T.Vector3()}
+// A shirt and its collar hang over the horse. What they see below is his neck and the rider's own lap, dark and
+// without a colour, and only past both of them the lawn: half of the light from below, and a third of its colour.
+// With all of it white linen was as green as a leaf in the shade, beside a cheek that was not (89 98 76 of 255).
+const lap={left:.5,colour:.33},linen=(['linen','collar'] as const).map(k=>pieces.indexOf(k))
 
 // The share of the light from behind that gets past one capsule of his body to the point p of an
 // outline, going on along d. JavaScript and shader say the same, tests/light/outline.test.ts.
@@ -146,7 +151,9 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
      // His legs stand between the belly and the grass, and take a third of it.
-     irradiance=max(vec3(0.),shGetIrradianceAt(n_,skyAround))+PI*(.5-.5*n_.y)*mix(1.,.67,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     vec3 below_=groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     ${/^tack-suit/.test(id)?`if(kind_==${linen[0]}||kind_==${linen[1]})below_=${lap.left.toFixed(2)}*mix(vec3(dot(below_,vec3(.2126,.7152,.0722))),below_,${lap.colour.toFixed(2)});`:''}
+     irradiance=max(vec3(0.),shGetIrradianceAt(n_,skyAround))+PI*(.5-.5*n_.y)*mix(1.,.67,smoothstep(-.2,-.9,n_.y))*below_;
      irradiance*=PLACE_;
      ${guest?'float beside_=besidePair(p_,n_);irradiance*=beside_;radiance*=beside_;':''}
      #if defined( RE_IndirectSpecular )
