@@ -91,7 +91,7 @@ export function begin(again=false){
   again=app.again=once
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
- pulse.clear();tell.begin(app.run,app.course)
+ pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
@@ -166,7 +166,7 @@ function record(e:RideEvent){
   // At home no bell rings, and where he has saluted it has rung already.
   const bell=e.type===Happens.Start||e.type===Happens.Finish,rings=bell&&!atHome(app.course)&&!(e.type===Happens.Start&&app.audio.rung)
   if(!bell||rings)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
-  if(e.type===Happens.Step&&s[6]>=3&&(e.limb===3)===(s[8]>0))beat()
+  if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
   if([6,7,8].includes(e.type)){
