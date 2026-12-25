@@ -259,7 +259,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const g=goes[who]*shape.room,n=sunk(since)*(1-(air?ramp(arc,0,.2):0));does.lift+=.055*g
    for(const j of [0,1]){does.elbow[j]+=.044*g-.026*shape.waits+.030*n;does.hand[j][0]+=.05*n-.080*shape.waits-.012*(1-shape.room);does.hand[j][1]-=.022*shape.waits}
    does.pelvis+=.10*n;does.chest+=.31*n;does.head-=.26*n;does.shoulders[1]+=.018*n
-   const up_=stays(since)*(1-(air?ramp(arc,0,.2):0)),heel=heels(since,air?arc:undefined)
+   const up_=stays(touchdown)*(1-(air?ramp(arc,0,.2):0)),heel=heels(touchdown,air?arc:undefined)
    does.pelvis+=.12*up_;does.chest+=.40*up_;does.head+=.05*up_;does.sole+=.24*heel
    for(const j of [0,1]){does.hand[j][1]-=.05*up_;does.elbow[j]+=.012*up_}
    does.foot[0]+=.045*heel

@@ -53,7 +53,8 @@ export const down=(since:number)=>since<=0||since>.54?0:since<.145?smooth(since/
 // second after the hooves had come down, straighter than ever between two fences, with his arms out before him.
 export const stays=(since:number)=>smooth((since-.20)/.20)*(1-smooth((since-.50)/.58))
 // His weight goes down into the heel as the horse comes down, and the lower leg stays in front of it. arc: over the fence.
-export const heels=(since:number,arc?:number)=>arc===undefined?(.55+.45*smooth(since/.12))*(1-smooth((since-.26)/.55)):.55*smooth((arc-.72)/.28)
+const down_=(since:number)=>(.55+.45*smooth(since/.12))*(1-smooth((since-.26)/.55))
+export const heels=(since:number,arc?:number)=>arc===undefined?down_(since):down_(since)*(1-smooth(arc/.3))+.55*smooth((arc-.72)/.28)
 
 // ---- What the stride does to him -----------------------------------------------------
 // A body is not a stick on a saddle. The saddle pushes the hips, the hips push the back and the back pushes the head, and each
