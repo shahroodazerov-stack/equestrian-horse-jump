@@ -4,7 +4,7 @@
 //   npx tsx tools/shoot/rider-clay.ts OUT.png '{"type":21,"value":0.8,"side":-1}' '{"times":[0,0.1],"views":["side","quarter"]}'
 // First the event at second nought (tests/people/jolt-kit.ts), then the sheet: times in
 // seconds, views side, other, quarter, behind, front, top or [x,y,z, x,y,z, fov], W, H,
-// cols, who 0 to 5, high for the full models, world to stand still while the horse goes on,
+// cols, who 0 to 5 (all of them on the same horse in a ride), high for the full models, world to stand still while the horse goes on,
 // follow to stay with a rider who has come off, mode 1 for the tailcoat and 2 for the country.
 // {"afoot":"hurt"} is the rider who has got down and stands beside the horse (web/people/afoot.ts), times are
 // then the seconds of the loop, views front, quarter, near or numbers.
@@ -22,12 +22,13 @@ import {mare} from '../../tests/rig-canvas'
 import {ridden} from './scripted'
 import {chaseFrame,pursuit} from '../../web/pursuit'
 import {loadRider} from '../../web/rider'
+import {lookOf} from '../../web/wardrobe'
 import {afoot} from '../../web/people/afoot'
 import {moment} from '../../web/people/ride-moments'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
 if(o.who>2)await loadRider(o.who)
 async function film(){
- const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,o.mode??run.course.mode,!o.high,run.course)
+ const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),0,o.mode??run.course.mode,!o.high,run.course,false,{...lookOf(0),who:o.who??0})
  // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
  if(scene.ride.aid)scene.tick??=begins(run,scene.ride.aid)
  // {"moment":"clear"} in front of the ride: web/people/ride-moments.ts, times are its seconds. Without a ride he stands.

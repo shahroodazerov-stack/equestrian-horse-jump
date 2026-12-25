@@ -209,7 +209,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // the elbow stands out.
   if(does&&light&&aid){
    const one=does.turn>0?1:-1,alone=clip(Math.abs(Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5))/.42-.12)*(1-flying)*(1-.6*clip(1.4*Math.abs(bend)))
-   does.sway+=.075*one*alone;does.across+=.020*one*alone;does.elbow[one>0?1:0]+=.030*alone;does.elbow[one>0?0:1]-=.012*alone;does.hand[one>0?1:0][0]-=.030*alone;does.chest-=.05*alone;does.pelvis-=.03*alone
+   does.sway+=.095*one*alone;does.across+=.022*one*alone;does.elbow[one>0?1:0]+=.062*alone;does.elbow[one>0?0:1]-=.012*alone;does.hand[one>0?1:0][0]-=.045*alone;does.chest-=.05*alone;does.pelvis-=.03*alone
   }
   if(does){
    sit.pelvis+=does.pelvis;sit.chest+=does.chest;sit.ahead+=does.ahead;sit.lift+=does.lift;sit.head+=does.head;sit.give=clip(sit.give+(1-sit.give)*Math.max(does.give,.9*does.stretch))
@@ -435,7 +435,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // A fist never comes so close to its own shoulder that the elbow does not know where to go.
    if(does||bears){const from=grip.clone().sub(shoulder),short=.27-from.length();if(short>-.10)grip.addScaledVector(V(.86,-.50,0),.5*(short+Math.sqrt(short*short+.0016))*ramp(short,-.10,-.02))}
    // The bit pulls the arms of one who was left behind out until they are straight.
-   if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch)
+   if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch*(1-(own?.off??0)))
    // The elbow keeps a bend, so that it can give.
    reach(shoulder,grip,.560*armLength,.05+.11*ramp(aid?.behind??0,0,.25))
    // Elbows close to the body and in front of the hip.
@@ -499,7 +499,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Out of the saddle the coat runs up over the seat and hangs free of the cantle: more as he folds, and on the side
   // whose hip is up. The vents gape and the breeches show white.
   const out=light?light.up*gait.canter*active*(1-flying)*clip(.35+9*sit.lift)+.8*flying:0,fold_=clip((sit.pelvis-.30)/.35)
-  const hem=light?sx.map(k=>clip(out*(.24+.15*fold_)-k*.7*behind.roll+.06*wave_.hem,0,.44)) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
+  // Over the thigh that he has stretched away from himself the front of the coat lies tight and holds the back of it down.
+  const aside=(bears?.across??0)+(does?.across??0)
+  const hem=light?sx.map(k=>clip(out*(.22+.13*fold_)-k*.7*behind.roll+.06*wave_.hem,0,.40)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
   blink=afoot?afoot.close:clip(Math.max(blink,mien.close)+.8*Math.max(0,-up));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,
    swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,

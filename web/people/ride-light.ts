@@ -25,8 +25,8 @@ const six:readonly Manner[]=[
  {most:1.0,least:.10,lean:.26,gap:.056,hinge:1.35,loin:.40,waits:.22,back:.012},   // Marcus, far forward and lively
  {most:1.0,least:.12,lean:.29,gap:.070,hinge:.40,loin:.15,waits:.18,back:.004},    // Marta stands on stiff knees
  {most:.90,least:0,lean:.19,gap:.044,hinge:.70,loin:.60,waits:.66,back:.004},      // Halvard, tall, waits for the horse
- {most:1.0,least:.45,lean:.19,gap:.058,hinge:1.20,loin:.50,waits:.12,back:0},      // Luana is never quite in the saddle
- {most:1.0,least:0,lean:.31,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004}       // Valentin, as in the book
+ {most:1.0,least:.45,lean:.25,gap:.058,hinge:1.20,loin:.50,waits:.12,back:0},      // Luana is never quite in the saddle
+ {most:1.0,least:0,lean:.27,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004}       // Valentin, as in the book
 ]
 export type Light={up:number}&Omit<Manner,'most'|'least'|'waits'>
 export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend:number):Light{

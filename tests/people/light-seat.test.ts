@@ -14,13 +14,13 @@ import {poseOf} from './behind-kit'
 import {standing} from '../../web/people/ride-light'
 import {bearsOf} from '../../web/people/ride-state'
 import {St} from '../../content/ride-events'
-const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider')
+const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider'),{lookOf}=await import('../../web/wardrobe')
 const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5],wrong:string[]=[];await Promise.all(who_.map(loadRider))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(2)}, wanted ${lo} to ${hi}`)}
 const run=ridden({rider:'good'}),low=await mare(true),deg=180/Math.PI,FROM=1290
 type Said=Partial<Record<keyof typeof St,number>>
 for(const who of who_){
- const actor=pair(low,who,0,true,run.course),span=(v:number[])=>Math.max(...v)-Math.min(...v)
+ const actor=pair(low,0,0,true,run.course,false,{...lookOf(0),who}),span=(v:number[])=>Math.max(...v)-Math.min(...v)
  const film=(said:Said)=>{
   const gap:number[]=[],hip:number[]=[],back:number[]=[],head:number[]=[],fore:number[]=[],trunk:number[]=[],knee:number[]=[]
   for(let t=FROM;t<FROM+72;t+=2){

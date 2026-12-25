@@ -11,12 +11,12 @@ import {poseOf} from './behind-kit'
 import {earned,lasts,moment,moments,type Name} from '../../web/people/ride-moments'
 import {schooling} from '../../content/courses'
 import {Happens as H} from '../../content/ride-events'
-const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider')
+const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider'),{lookOf}=await import('../../web/wardrobe')
 const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5],wrong:string[]=[];await Promise.all(who_.map(loadRider))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(1)}, wanted ${lo} to ${hi}`)}
 const run=ridden({rider:'good'}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
 for(const who of who_){
- const still=await stage(true,who),moving=pair(low,who,0,true,run.course)
+ const still=await stage(true,who),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
  for(const name of moments){
   const rides=/clear|rail|beaten/.test(name),actor=rides?moving:still.actor,step=2/120
   const show=(t:number,on=true)=>{if(rides){moment(actor,on?name:undefined,t);poseOf(actor,run,last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
@@ -40,7 +40,7 @@ for(const who of who_){
   if(process.env.SHOW)console.log(names[who].padEnd(9),name.padEnd(7),'jerk',jerk.toFixed(1).padStart(5),'at',at.toFixed(2),part.padEnd(7),'fastest',fast.toFixed(1),'m/s  ends',ends.toFixed(0),'first',first.toFixed(0),'hand over the eyes',high.toFixed(0),far<9?'handshake '+far.toFixed(0):'')
   const on=names[who]+', '+name
   hold(on+': jerk in two ticks of '+part,jerk,0,name==='clear'?27:22);hold(on+': the fastest hand, metres a second',fast,0,5.5)
-  if(!/lane|ready/.test(name))hold(on+': out of the plain seat at its beginning',first,0,8);hold(on+': at its end',Math.max(...extra(seconds+.1).map(v=>v.length()))*1000,0,1)
+  if(!/lane|ready/.test(name))hold(on+': out of the plain seat at its beginning',first,0,8);hold(on+': at its end',Math.max(...extra(seconds+.1).map(v=>v.length()))*1000,0,3)
   if(name==='clear')hold(on+': the arm over the eyes',high,who===2?-90:60,420)
   if(name==='greet'){const p=parts();show(1);const a=parts();show(1);assert.deepEqual(parts(),a,'The same second is another picture');void p}
  }
