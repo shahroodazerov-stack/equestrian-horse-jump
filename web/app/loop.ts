@@ -64,7 +64,7 @@ function picture(now:number){
     app.view.showGhost(app.ghostPose,s,app.ghost.leanAt())
    }
    if(live&&!app.startWait&&app.cfg.quality===0){
-    const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38)
+    const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38,app.view.card)
     if(next){
      app.view.land.load(next.level)
      if(Math.abs(app.view.scale-next.scale)>.001)app.view.resize(next.scale)

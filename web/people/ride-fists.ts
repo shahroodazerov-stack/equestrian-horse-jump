@@ -205,7 +205,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // Every place of the hand that is in it has its say, the deeper one the more: with the deepest alone the fist leapt to the side
   // where another one became the deepest and its piece of the skin looked another way.
   if(q.skin){
-   const allowed=mix(.002,.004,lies);let sum=0,much=0;way_.set(0,0,0)
+   const allowed=mix(.002,.003,lies);let sum=0,much=0;way_.set(0,0,0)
    for(const [a,b,c] of TOUCH){const lack=-allowed-q.skin.off(p.set(a,b,side*c).applyQuaternion(turn).add(at),side,n),out_=.5*(lack+sqrt(lack*lack+4e-6)),w=out_**4;sum+=w;much+=w*out_;way_.addScaledVector(n,w)}
    if(sum>0)at.addScaledVector(way_.normalize(),much/sum)
   }

@@ -27,6 +27,9 @@ export function gathered(s:Float32Array,version:number){
 }
 export function schooled(m:Mood,s:Float32Array,free:number,version:number){
  if(!taught(s,version)||s[19]>=0)return
+ // On the head of living horses (head-mean.ts) the line from forehead to nose stands 2.8 degrees steeper on the same joint.
+ // He carries it higher by that, so that the nose stays as far in front of the plumb line as it was measured on real ones.
+ m.head+=free*(.049+.056*gathered(s,version))
  const {share}=changeOf(s,version),v=s[4],rise=s[16]-s[17],high=clip(rise/.075,-1,1),lofty=free*share[2]*steady(s,St.Lofty)
  // The sign for a gathered horse (aids.ts) keeps the croup level, as the canter wants it. In the passage it goes along.
  if(lofty)m.sink-=.026*lofty*high
