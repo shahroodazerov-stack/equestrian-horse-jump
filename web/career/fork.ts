@@ -47,7 +47,8 @@ function asked(c:K.Career,m:Memory):Asked|undefined{
   lorry:!way.air?ten(150+90*r()):undefined,
   night:K.trip(c,s,1).road>=180?ten(70+40*r()):undefined,
   film:y.rep>=12?0:undefined,
-  groom:foe?ten(90+60*r()):undefined}
+  // Her groom has left already this spring, and who stood in for him was Tomek.
+  groom:foe&&!(y.odd?.s===c.season&&y.odd.seen.includes('groom'))?ten(90+60*r()):undefined}
  const free=forks.filter(k=>can[k]!==undefined&&!all.some(q=>q.id===k&&(once.includes(k)||K.now(c)-stamp(q.s,q.w)<17||!often.includes(k)&&q.s===c.season))).map(k=>({k,z:r()})).sort((a,b)=>a.z-b.z)
  // Nobody asks for what is not on the account.
  const id=free.find(({k})=>!pays.includes(k)||c.cash-can[k]!>K.limitOf(c))?.k
