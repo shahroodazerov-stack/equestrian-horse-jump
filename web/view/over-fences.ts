@@ -11,9 +11,7 @@ import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 export const arc={
  clear:2.38,     // metres of air between the lens and the top rail
- close:.28,      // and so much less in a combination, where the next element comes at once and it would hang high over all of them
- wings:1.05,     // an arena fence counts as at least this high, because its wings stand 1.85 m high however low the rails lie
- pole:-.42,      // but a pole on the ground counts as this, and the lens goes between the wings at the height it has, as he does
+ pole:-.42,      // in an arena a pole on the ground counts as this, and the lens goes between the wings at the height it has, as he does
  low:[.2,.8],    // from one to the other of these heights of the rail
  most:2.8,       // it never rises more than this, and comes near it slowly
  long:9,      // metres that a rise of one metre takes, on the way up and on the way down. Twice the rise takes 1.4 times as long
@@ -35,8 +33,7 @@ export const arc={
  grow:1.8,       // metres it falls back as well while it is up. Without them it has to look down so far that the sky leaves the picture
  middle:1,       // how much of its place beside the horse it gives up over the fence, clear of the wing,
  aside:[1.6,8],  // from so many metres on either side of the rail, and in so many metres it goes there and back. Before and after that it stands beside him, or the pair would cover the take-off of the next fence in a line
- tilt:.38,       // how much of the rise it looks down again. At 1 the pair keeps its exact place
- steep:.47,      // the same in open country, where the ground falls away under him
+ steep:.47,      // how much of the rise it looks down again. At 1 the pair keeps its exact place
  calm:.7,        // the same with reduced motion, where it neither rises nor falls back
  still:.62       // the constant height in place of the arc with reduced motion
 }
@@ -45,13 +42,11 @@ export const arc={
 // to pass over the top rail itself, highest when the rail lies below it and not when he is.
 export const ring={...arc,
  clear:.58,      // metres of air over the top rail, less the few that the landing takes
- close:0,wings:0, // it goes between the wings and not over them
  wing:2.75,      // how high it goes where it swings past a wing from the outside
  pass:4,
  long:7,behind:4.3,late:.2,
  hold:9,sag:5,   // in a double it stays up, on a line of four strides it comes down
  aside:[.8,5],middle:.65, // it keeps a part of its place beside him, so that he does not cover the next fence
- grow:0,
  follows:.25,    // of his own rise, so much it goes up with him
  soft:7,         // and this heavily. Lower is heavier
  air:.085,       // share of the picture that stays free above his helmet. Only for that it tilts up,
@@ -80,7 +75,7 @@ type Line={list:Fence[],down:number[],first:number,last:number,top:number,drop:n
 export function overFences(course:Course,ground:(x:number,v:number)=>number){
  const own=course.mode===2?arc:ring
  // What he jumps decides, and not the wings beside it.
- const counts=(h:number)=>own.pole+(Math.max(own.wings,h)-own.pole)*step((h-own.low[0])/(own.low[1]-own.low[0]))
+ const counts=(h:number)=>own.pole+(h-own.pole)*step((h-own.low[0])/(own.low[1]-own.low[0]))
  const far=course.mode===2?own.country:1,gates=course.mode===1?[]:course.g
  // A fence with an easier way beside it stands in the list twice with the same number.
  // Both are one step of the ride.
@@ -89,7 +84,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  const fences=gates.map((g,gate)=>{
   // Where he lands lower than he took off, the lens sinks with him while the fence still lies below it.
   const drop=clip(ground(g.p[0]-.5*g.d[0],g.p[1]-.5*g.d[1])-ground(g.p[0]+(g.l+1.5)*g.d[0],g.p[1]+(g.l+1.5)*g.d[1])-.25,0,2)
-  return {gate,x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:course.mode===2?g.h:counts(g.h)-(g.part?own.close:0))+.15*drop,wing:ground(g.p[0],g.p[1])+(course.mode===2?g.h+.15*drop:ring.wing-ring.clear),drop,at:0}})
+  return {gate,x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:course.mode===2?g.h:counts(g.h))+.15*drop,wing:ground(g.p[0],g.p[1])+(course.mode===2?g.h+.15*drop:ring.wing-ring.clear),drop,at:0}})
  const join=(route:number[])=>{
   const lines:Line[]=[]
   for(const i of route){

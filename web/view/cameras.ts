@@ -159,8 +159,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     target=pt(2.5,low.high+follow.h-reach*Math.tan(downFor(low.sky,fov)),low.side+reach*Math.tan(low.pan))
    }
    if(cam===0&&!narrow&&course.mode!==1){
-    // Over a fence the lens rises and looks down on the pair. It begins at the
-    // take-off, so it leaves the hop of the horse out.
+    // Over a fence the lens does what over-fences.ts says, and leaves the hop of the horse out.
     if(known!==course){known=course;over=overFences(course,(x,v)=>course.mode===2?heightOn(course,x,v):0)}
     const wait=low&&course.mode!==2?lingers(course,s,knocks as readonly Told[]|undefined,rails):{back:0,look:0}
     const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120,s[4],wait.back),up=comfort?arc.still:flight.lift,hop=follow.h
@@ -187,7 +186,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     }
     // Also when it is already down but not yet back at its place beside him.
     else if(up||!comfort&&(flight.share>1e-5||flight.middle>1e-5)){
-     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:course.mode===2?arc.steep:arc.tilt)
+     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:arc.steep)
      const nearer=back-to.back
      pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
      target.y=pos.y-(ahead-nearer)*Math.tan(to.pitch)
