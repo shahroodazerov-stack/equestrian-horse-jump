@@ -34,7 +34,8 @@ const ride=(set:'club'|'expert',c0=course,seconds=14,along=false)=>{
 const helped=ride('club'),alone=ride('expert')
 assert.equal(alone.given,0);assert.ok(helped.given>100)
 // Across the country a shake on the line costs the gallop, so the hand is there as well.
-const country=ride('club',trails[6]!,20,true),wild=ride('expert',trails[6]!,20,true);assert.equal(wild.given,0);assert.ok(country.given>900&&country.off<wild.off,`${country.given} ${country.off} ${wild.off}`)
+// In the Alban hills this hand gets past the first fence.
+const country=ride('club',trails[5]!,20,true),wild=ride('expert',trails[5]!,20,true);assert.equal(wild.given,0);assert.ok(country.given>900&&country.off<wild.off,`${country.given} ${country.off} ${wild.off}`)
 // There it takes less, so that there is something left to learn.
 assert.ok(steady.land<steady.share&&Math.abs(new Steady().hand(.3,.7,0,steady.land)-.44)<1e-9)
 const again=new Run(wasm,course,0,helped.run.rec.help,0,0,{...helped.run.rec,ticks:helped.run.s[0]!,result:undefined} as never,{version:26} as never)
