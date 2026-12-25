@@ -43,6 +43,8 @@ type Row={
  // well, and from there chin, belly and the underside of a peak: times the light off the ground.
  // And under a horse in the air most of them are hidden: the share of the light that is theirs.
  throws?:number,over?:number
+ // The broad shine that all of them together make on a face, times what the picture of the hall gives.
+ gleam?:number
  hall?:{roof:P3,crowd:number,sand:number,salon:number,lamps:number}   // what the coat sees around it
  white?:number                     // what unlit paint is multiplied with
  unlit:Record<string,number>       // and how bright the things are that burn by themselves
@@ -56,10 +58,10 @@ export const looks:Record<Look,Row>={
   pane:{sun:1,sky:[1.30,1.52,1.86],zenith:[.23,.40,.80],horizon:[.62,.74,.92],west:none,see:.62,lamps:0,sand:0}},
  grey:{lamps:0,unlit:{'White cloth':1,'Show lamps':1,'Light in the salons':.5,'Dial of the great clock':1},
   pane:{sun:.35,sky:[2.0,2.12,2.24],zenith:[.52,.58,.66],horizon:[.80,.84,.88],west:none,see:.5,lamps:0,sand:0}},
- dusk:{air:duskHaze,key:3.4,second:.80,lamps:1,lampsShade:.92,throws:1.6,over:.5,hall:{roof:[.036,.054,.092],crowd:1.1,sand:.9,salon:1,lamps:.9},
+ dusk:{air:duskHaze,key:3.4,second:.80,lamps:1,lampsShade:.92,throws:1.6,over:.5,gleam:2.5,hall:{roof:[.036,.054,.092],crowd:1.1,sand:.9,salon:1,lamps:.9},
   unlit:{'White cloth':.10,'Show lamps':3.2,'Light in the salons':.85,'Dial of the great clock':.75},
   pane:{sun:0,sky:[.045,.080,.170],zenith:[.024,.062,.205],horizon:[.080,.150,.320],west:[.58,.62,.68],see:.84,lamps:.32,sand:.5}},
- night:{air:palaceHaze,key:2.9,second:.90,lamps:1,lampsShade:.80,throws:1.6,over:.5,hall:{roof:[.022,.024,.025],crowd:1,sand:1,salon:1,lamps:1},
+ night:{air:palaceHaze,key:2.9,second:.90,lamps:1,lampsShade:.80,throws:1.6,over:.5,gleam:2.5,hall:{roof:[.022,.024,.025],crowd:1,sand:1,salon:1,lamps:1},
   unlit:{'White cloth':.06,'Show lamps':3.2,'Light in the salons':.8,'Dial of the great clock':.75},
   pane:{sun:0,sky:none,zenith:none,horizon:none,west:none,see:0,lamps:1,sand:1}},
  honour:{air:spotHaze,key:2.6,second:2.3,lamps:.10,lampsShade:1,hall:{roof:[.02,.022,.028],crowd:1.2,sand:.8,salon:1.2,lamps:.25},white:.30,
@@ -136,6 +138,42 @@ function panes(){
 // Iron and cloth above the lamps. They hang under it, so it throws no shade.
 const overhead=/^(Vault iron|Scrolled iron|White cloth|Show lamps|Iron stair)$/
 const trussed=(o:T.Object3D)=>o instanceof T.Mesh&&o.name==='Stair iron'&&(o.geometry.computeBoundingBox(),o.geometry.boundingBox!.max.z>ring.far+10)
+// What hangs above the lid throws its shade in the distant map alone, which knows how wide the
+// edge of it is. In the close map of the horse it had an edge as sharp as that of a rail: the
+// loudspeakers under the ribs lay on the sand as a dark leaf with corners. They are one body with
+// things that stand on the floor, so each point asks how high it is, and the map how wide it is.
+const lid=9
+const lidded=()=>{
+ const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.name='Shade under the lid'
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 lid_;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   {vec4 w_=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    w_=instanceMatrix*w_;
+   #endif
+   lid_=vec2((modelMatrix*w_).y,step(.03,projectionMatrix[0][0]));}`)
+  s.fragmentShader='varying vec2 lid_;\n'+s.fragmentShader.replace('#include <map_fragment>',`if(lid_.y>.5&&lid_.x>${lid.toFixed(1)})discard;\n#include <map_fragment>`)
+ }
+ m.customProgramCacheKey=()=>'palace-lid'
+ return m
+}
+// Linen under the glass. Two fifths of the sun come through the weave, and more at the border,
+// where it hangs in folds and the light comes round it: the shade begins over a metre and a half
+// and never as a line. Points are left out of the map in an even pattern that the wide filter of
+// the distant map takes in at one look. `uv` runs along the length and across it, 0 to 1.
+const linen=()=>{
+ const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});m.name='Shade of the linen'
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 weave_;\n'+s.vertexShader.replace('#include <project_vertex>','weave_=uv;\n#include <project_vertex>')
+  s.fragmentShader='varying vec2 weave_;\n'+s.fragmentShader.replace('#include <map_fragment>',`{
+   vec2 in_=min(weave_,1.-weave_)*vec2(22.,7.);float shut=.60*smoothstep(.0,1.6,min(in_.x,in_.y));
+   vec2 g=mod(floor(gl_FragCoord.xy),4.),h=mod(g,2.),k=floor(g*.5);
+   if((4.*mod(2.*h.x+3.*h.y,4.)+mod(2.*k.x+3.*k.y,4.)+.5)/16.>shut)discard;
+  }\n#include <map_fragment>`)
+ }
+ m.customProgramCacheKey=()=>'palace-linen'
+ return m
+}
 // How many metres the edge of a shadow grows for each metre between the thing and the sand,
 // for the row on the right and the one on the left: two lamps of a row stand close enough
 // together to leave a dark middle under the belly, and the row across the ring is further off.
@@ -177,11 +215,17 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  if(evening)sc.traverse(o=>{if(overhead.test(o.name)||trussed(o))o.traverse(q=>{q.userData.noShadow=true})})
  // Cloth hangs over some bays, and the sand under it lies in the shade.
  else{
-  const cloth=sc.getObjectByName('White cloth');if(cloth){cloth.userData.noShadow=false;cloth.userData.castFar=true}
+  const cloth=sc.getObjectByName('White cloth');if(cloth){cloth.userData.noShadow=false;cloth.userData.castFar=true;bin.push(cloth.customDepthMaterial=linen())}
   // What hangs thirty metres up throws its shadow in the distant map, which knows how wide the
   // edge of it is. In the close one the edge was as sharp as that of a rail.
-  const box=new T.Box3();sc.traverse(o=>{if(/^(Vault iron|White cloth|Show lamps)$/.test(o.name))o.traverse(q=>{q.castShadow=false});else if(o instanceof T.Mesh&&o.castShadow&&box.setFromObject(o).min.y>9)o.castShadow=false})
+  sc.traverse(o=>{if(/^(Vault iron|White cloth|Show lamps)$/.test(o.name))o.traverse(q=>{q.castShadow=false})})
  }
+ // At every hour: the lamps hang lower than the loudspeakers do.
+ const box=new T.Box3(),under=lidded();bin.push(under)
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh)||!o.castShadow||o.userData.noShadow||o.customDepthMaterial)return
+  box.setFromObject(o);if(box.min.y>lid)o.castShadow=false;else if(box.max.y>lid)o.customDepthMaterial=under
+ })
 
  // The second row of lamps, and by day a light that gives nothing. It is there at every
  // hour, or all shaders of the place would have to be made again for the prize-giving.
@@ -226,7 +270,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
   if(at){sc.environment=at;info.hall=at}else{sc.environment=own.world;delete info.hall}
   info.ambient=at?.11*(r.hall?.sand??1):own.ambient;info.exposure=own.exposure;info.white=white(l);info.mood=l===first?own.mood:moodOfLook(l)
   sc.fog=r.air?new T.FogExp2(0x07080a,r.air):own.fog
-  underRoof(r.air?0:undefined);info.throws=r.throws??1;shade.overLamps.value=r.over??0;lap=undefined
+  underRoof(r.air?0:undefined);info.throws=r.throws??1;info.gleam=r.gleam??1;shade.overLamps.value=r.over??0;lap=undefined
   if(far){far.shadow.bias=own.bias;far.shadow.normalBias=own.offset}
   if(floor&&own.sand)l===first?floor.color.copy(own.sand):floor.color.setRGB(...sandAt(c))
   const takes=r.lampsShade??1
