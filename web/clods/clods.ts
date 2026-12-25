@@ -147,8 +147,8 @@ export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight)
    for(let m=made.at(-1);m&&m.to>tick;m=made.at(-1)){
     made.pop();for(const [i,s] of sets.entries()){const home=s.data[0];for(let j=0;j<m.many[i];j++)home.setW((m.from[i]+j)%s.room,1e9);if(m.many[i]){s.next=m.from[i];s.first=0;s.count=s.room}}
    }
-   // Far back the older ones have been written over: lay them out anew.
-   if(made.length<40)wipe()
+   // Far back the older ones may have been written over: lay them out anew.
+   if(seen-tick>240||made.length<40)wipe()
    else{const have=new Set(made.map(m=>m.k)),low_=made[0].k;open.length=0;shown=low_;while(shown<g.count&&g.print(shown).from<=tick){if(!have.has(shown))open.push(shown);shown++}}
   }
   seen=tick
