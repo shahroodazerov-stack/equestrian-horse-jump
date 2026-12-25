@@ -5,6 +5,7 @@ import {Craft,M,iron,painted,type Mat,type P3} from '../arena/fences-craft'
 import {rand} from '../mesh'
 import {tractor} from '../arena/machines'
 import {heap,lorry,walker} from './plan'
+import {snowHeap} from './winter'
 const {cos,sin,PI}=Math
 type Ground=(x:number,z:number)=>number
 const oak=(c:number,wear=.7)=>M('oak',c,{wear}),wood=(c:number,wear=.7)=>M('wood',c,{wear}),dark=iron(0x26241f,{rough:.6,wear:.8}),zinc=M('zinc',0x8a8f8d,{rough:.5,metal:.6,wear:.6})
@@ -16,9 +17,12 @@ export const things=[
  {x:-43.4,z:37.7,r:1.4,h:1.3},{x:-42.5,z:34.1,r:1.2,h:.9},{x:-43.6,z:29.6,r:2.0,h:.9},{x:-44.0,z:24.6,r:1.3,h:1.7},
  // Jumps that nobody needs today, and the tractor at the end of its lanes. Nothing
  // may stand further in: a practised line comes to x 34 and to z -46.
- {x:-42.3,z:16.9,r:2.0,h:1.5},{x:42.4,z:22.4,r:2.0,h:1.4},{x:42.7,z:15.8,r:2.0,h:1.5},{x:9.4,z:-56.6,r:2.1,h:1.4},{x:-10.2,z:-53.6,r:2.4,h:1.8},
+ {x:-42.3,z:16.9,r:2.0,h:1.5},{...snowHeap},{x:-39.6,z:11.4,r:2.9,h:2.1},{x:42.4,z:22.4,r:2.0,h:1.4},{x:42.7,z:15.8,r:2.0,h:1.5},{x:9.4,z:-56.6,r:2.1,h:1.4},{x:-10.2,z:-53.6,r:2.4,h:1.8},
  {x:42.8,z:-57.4,r:1.6,h:1.7},{x:-43,z:-57.8,r:1.3,h:.5}]
-export function gear(near:Craft,far:Craft,ground:Ground,low:boolean,posts:readonly {x:number,z:number}[]=[]){
+// Posts with a lamp, x and z, which way they look and how they lean, and where their light falls.
+const posted=[[-46.05,-21.5,PI/2,.012],[46.1,24.6,-PI/2,-.018],[-46.2,33.4,PI/2,-.010]] as const
+export const lampsAt=posted.map(([x,z,turn])=>[x+.98*sin(turn),z+.98*cos(turn)] as const)
+export function gear(near:Craft,far:Craft,ground:Ground,low:boolean,posts:readonly {x:number,z:number}[]=[],on=false){
  const q=rand(9041),pole=(k:Craft,x:number,y:number,z:number,l:number,c:number,yaw:number)=>k.in(x,y,z,()=>{const n=5,p=l/n;for(let i=0;i<n;i++)k.rod(painted(i%2?c:0xc4bca8,{wear:.95,rough:.6}),[-l/2+p*i,0,0],[-l/2+p*(i+1),0,0],.0505,.0505,low?8:14)},{ry:yaw})
  // --- the mounting block: three steps of old boards, the top one renewed
  near.in(-43.25,0,38.25,()=>{const k=near
@@ -67,7 +71,7 @@ export function gear(near:Craft,far:Craft,ground:Ground,low:boolean,posts:readon
  // --- the hose, let fall where it was needed last
  hose(near,-46.4,51.5,ground)
  // --- two lamps for the winter evenings
- for(const [x,z,turn,lean] of [[-46.05,-21.5,PI/2,.012],[46.1,24.6,-PI/2,-.018]] as const)far.in(x,ground(x,z)-.2,z,()=>{const k=far;k.turn(M('oak',0x5a4c3e,{wear:.8}),[[.115,0],[.095,3.2],[.080,6.5],[0,6.52]],0,0,0,{n:9});k.rod(dark,[0,6.1,0],[0,6.45,.95],.022);k.in(0,6.43,.98,()=>{k.turn(iron(0x4d5a55,{wear:.8,rough:.5}),[[.03,.12],[.06,.10],[.10,.03],[.26,-.06],[.27,-.07]],0,0,0,{n:16});k.ball(M('glaze',0xd9d5c8,{rough:.25}),0,-.02,0,.065,10)},{rx:.18});k.box(dark,0,1.5,.12,.16,.24,.09);k.rod(dark,[0,1.62,.09],[0,6.1,.085],.008,.008,5)},{ry:turn,rz:lean})
+ for(const [x,z,turn,lean] of posted)far.in(x,ground(x,z)-.2,z,()=>{const k=far;k.turn(M('oak',0x5a4c3e,{wear:.8}),[[.115,0],[.095,3.2],[.080,6.5],[0,6.52]],0,0,0,{n:9});k.rod(dark,[0,6.1,0],[0,6.45,.95],.022);k.in(0,6.43,.98,()=>{k.turn(iron(0x4d5a55,{wear:.8,rough:.5}),[[.03,.12],[.06,.10],[.10,.03],[.26,-.06],[.27,-.07]],0,0,0,{n:16});k.ball(on?M('glaze',0xffc98a,{rough:.4,glow:9}):M('glaze',0xd9d5c8,{rough:.25}),0,-.02,0,on?.085:.065,10)},{rx:.18});k.box(dark,0,1.5,.12,.16,.24,.09);k.rod(dark,[0,1.62,.09],[0,6.1,.085],.008,.008,5)},{ry:turn,rz:lean})
  // --- droppings, raked to the side and forgotten
  for(const [x,z] of [[46.0,-34],[-46.1,37.2],[45.9,8.4]] as const)for(let i=0;i<(low?5:12);i++){const a=q()*6.3,r=.22*Math.sqrt(q());near.ball(M('soil',0x4b3f22,{rough:1,wear:0}),x+r*cos(a),ground(x,z)+.03+.05*q()*(1-r*3),z+r*sin(a),[.034,.028,.032],7)}
  // --- leaves of the last autumn in the far left corner, and some along the boards

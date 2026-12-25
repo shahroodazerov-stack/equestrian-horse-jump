@@ -3,7 +3,7 @@
 // the same buffers, so that one mesh throws the whole rider's shadow.
 import * as T from 'three'
 import {economy} from '../lite'
-import {frameOf} from '../cloth'
+import {frameOf,weaves} from '../cloth'
 import {handPars,type Hands} from './hands'
 
 // The order is the number in the buffer.
@@ -99,7 +99,7 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
  // Roughness, sheen's roughness, lacquer and its roughness. Sheen's colour times its strength.
  const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0)})
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap,stood_:cloth.stood},...all.map(q=>q.uniforms))
+  Object.assign(shader.uniforms,{weaves_:weaves,looks_:looks,sheens_:sheens,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap,stood_:cloth.stood},...all.map(q=>q.uniforms))
   shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 jaw_;\n'+sleeve.pars+'\n'+handPars+shader.vertexShader
    // A hand between two of its states. The soft fist is already there.
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n int side_=position.z>0.?1:0;float upper=upper_(color,_rest);if(upper>0.)objectNormal=straight_(objectNormal,upper,side_);\n vec3 hand_=position;\n // The coat was made for the saddle and its skirts lie on the lap. On foot they hang from the waist, as they are cut: _rest is the coat on somebody who stands.\n float hangs_=stood_.x>0.&&int(_rest.w*32.767+.5)==0&&(color.g-.2)*.8<.03?stood_.x*smoothstep(.085,.015,_rest.y*2.):0.;vec3 stands_=position;\n if(hangs_>0.){vec3 r_=_rest.xyz*2.,n_=normalize(vec3(r_.x/.0110+.4,1.1,r_.z/.0270));r_+=vec3(.010,.010,0.)+n_*(.006+.010*smoothstep(.02,-.12,r_.y)+.012*smoothstep(.0,.07,r_.x)*smoothstep(.0,-.10,r_.y));float c_=cos(stood_.y),s_=sin(stood_.y);mat2 b_=mat2(c_,s_,-s_,c_);r_.xy=b_*r_.xy;n_.xy=b_*n_.xy;stands_=r_;objectNormal=normalize(mix(objectNormal,n_,hangs_));}\n if(int(_rest.w*32.767+.5)==4&&color.a<.5){float o_=open_[position.z>0.?1:0];if(abs(o_-3.)>.002){int id=int(_rest.x*32767.+.5),k=int(floor(o_));vec4 a=held(id,k),b=held(id,min(k+1,4));float t=o_-float(k);hand_=mix(a.xyz,b.xyz,t);objectNormal=normalize(mix(facing(a.w),facing(b.w),t));}}')
