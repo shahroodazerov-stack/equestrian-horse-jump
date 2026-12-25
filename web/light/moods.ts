@@ -64,7 +64,7 @@ export function moodOf(c:Course):MoodName|undefined{
 }
 // Turf gives back a ninth of the light and sand a third. The curve that gives sand its depth
 // lies on grass where that is in the shade already, so a lawn has less of it and a little more fill.
-export const onTurf={open:1.08,curve:.80,black:.60,fill:.45}
+export const onTurf={open:1.08,curve:.7,black:.1,fill:1.15}
 // The day has a floor and a body. The meter put the middle of every sunny picture at .43 of white, a stop and a
 // quarter over middle grey, then the camera gave its shade three quarters of a stop more, and nothing was dark:
 // the darkest tenth of a noon lay at .20 and the middle at .49 of the range, in the ring of every place. Now the meter
@@ -72,7 +72,7 @@ export const onTurf={open:1.08,curve:.80,black:.60,fill:.45}
 // a stop deeper before the film catches it. What the sun meets stays bright, so it is the sun again: in photographs and
 // films of real shows sand has a lightness of 62 to 80 and a lawn of 44 to 49, and right beside it the darkest tenth
 // of the picture lies at 4 to 20. A meter that lay lower (.21) gave the shade, and sand and grass like before a storm.
-export const inDaylight={aim:[.33,.80] as [number,number],fill:.5,toe:2.5,contrast:1,curve:1.6,black:1.3,white:.92}
+export const inDaylight={aim:[.31,.77] as [number,number],fill:.5,toe:2.3,contrast:1,curve:1.5,black:1.2,white:.92}
 // A roof of glass, a wood and a grey sky have the same day. After dark the lamps have rows of their own.
 const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue','lamps','final','barn'].includes(name)
 // The row of this ride, with what is different at its place.

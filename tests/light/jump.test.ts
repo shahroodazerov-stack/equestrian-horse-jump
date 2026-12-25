@@ -75,8 +75,8 @@ if(site){
 // In Paris at 1.60 m, in Aachen at 1.30, in Doha at 1.10 and 1.60: uprights, oxers, a double
 // and a treble, an open water. The game has no triple bar.
 let fences=0
-for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as const){
- const f=film(site,track,tall),name=stops[site].city+' '+tall/100,worst={off:9,top:9,land:9,later:9,least:9,fold:9,near:9,metre:9,air:9,feet:0,rise:9,high:0,back:0,over:9,wing:9,held:0}
+for(const [site,tall,track] of ([[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as const).filter((_,i)=>!process.env.ONLY||+process.env.ONLY===i)){
+ const f=film(site,track,tall),name=stops[site].city+' '+tall/100,worst={off:9,top:9,land:9,later:9,least:9,fold:9,near:9,metre:9,air:9,feet:0,rise:9,sky:9,high:0,back:0,over:9,wing:9,held:0}
  f.which.forEach((g,n)=>{
   const q=f.c.g[g],off=f.offs[n],land=f.lands[n];if(!q||!land||f.lands[n]-off<60)return
   const at=(t:number)=>f.rows.reduce((a,r)=>Math.abs(r.t-t)<Math.abs(a.t-t)?r:a),last=f.rows.filter(r=>r.t<=off&&r.t>off-54),size=last.reduce((x,y)=>x+y.size,0)/last.length
@@ -87,7 +87,7 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
   w.off=Math.min(w.off,at(off).size/size);w.top=Math.min(w.top,apex.size/size);w.land=Math.min(w.land,at(land).size/size)
   w.air=Math.min(w.air,...after.map(r=>r.top));w.feet=Math.max(w.feet,at(land+4).foot,at(land+24).foot)
   // He goes up through the horizon: so much more of the pair stands above it at the highest point than before the fence.
-  const above=(r:Row)=>(r.sky-r.top)/r.size;w.rise=Math.min(w.rise,above(apex)-above(last[0]))
+  const above=(r:Row)=>(r.sky-r.top)/r.size;w.rise=Math.min(w.rise,above(apex)-above(last[0]));w.sky=Math.min(w.sky,above(apex))
   if(q.k===1){for(const r of [over,back]){w.over=Math.min(w.over,r.up-q.h);w.high=Math.max(w.high,r.up-Math.max(q.h,1.3))}w.wing=Math.min(w.wing,q.w/2-Math.abs((over.pos.x-q.p[0])*q.d[1]+(over.pos.z+q.p[1])*q.d[0]))}
   // In a combination it may still wait for the rail of the fence before: two and a half seconds after the touch it is back.
   const waits=(t:number)=>f.run.rec.events.some(e=>e.type===6&&e.tick<t&&e.tick>t-300)
@@ -99,13 +99,15 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
  // Until 25 December the lens was asked to keep him equally large from the last stride to a second after the landing, and that
  // was the same back for ninety seconds. Now it tells the jump: close and low before the fence, it stays below while he goes up,
  // and lets go of him behind it, so that the way to the next fence lies open. It is held from both sides: he shrinks where he
- // lands, so that one sees that he has landed, but by no more than a sixth, and a second later by no more than a fifth.
+ // lands, so that one sees that he has landed, but by no more than a sixth, and by no more than a quarter while he folds
+ // over his front legs and gallops off. The lens itself never lets go of him by more than a fifth: a metre of him is as large as that.
  assert(worst.off>.95&&worst.top>.96,name+': he is as large at the take-off and at the top as in the last stride')
- assert(worst.land>.84&&worst.later>.80&&worst.least>.78,name+': behind the fence the lens breathes out and does not lose him')
- assert(worst.near>.82&&worst.fold>.82&&worst.metre>.78,name+': and it is the lens that asks for this, not only his fold: '+[worst.near,worst.fold,worst.metre].map(v=>v.toFixed(3)))
+ assert(worst.land>.84&&worst.later>.76&&worst.least>.74,name+': behind the fence the lens breathes out and does not lose him')
+ assert(worst.near>.82&&worst.fold>.84&&worst.metre>.80,name+': and it is the lens that asks for this, not only his fold: '+[worst.near,worst.fold,worst.metre].map(v=>v.toFixed(3)))
  assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.04,name+': he lands with his feet in the picture')
- // He goes up through the horizon, away from a lens that is still low: it only rises when he is over the top.
- assert(worst.rise>.01,name+': he goes up through the horizon');assert(worst.back<5.1,name+': the lens stays close')
+ // At the top his head and shoulders stand in the sky. It was more while the lens rose later (a third of him), and then the
+ // rail that he had jumped lay across the picture for a second after each fence. In the last stride all of him is above a low lens.
+ assert(worst.sky>.15,name+': at the top his head and his shoulders stand above the horizon');assert(worst.back<5.1,name+': the lens stays close')
  // A metre over the rail and not half of one: at .58 the rail he had jumped lay across the lower quarter of the picture.
  assert(worst.over>.7&&worst.high<1.35,name+': the lens passes over the rail and leaves it below the picture')
  // In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.

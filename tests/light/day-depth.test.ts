@@ -1,5 +1,6 @@
-// The day keeps its depth. In the pictures of this year's best games the darkest tenth of a noon lies at .10 of the
-// range and its middle at .28; ours lay at .20 and .49 in every arena, because the meter put the middle of each
+// The day keeps its depth. In 25 frames of real shows (Aachen, Calgary, Rome, Paris, Geneva, New York) the darkest tenth
+// lies at .02 to .20 of the range and the middle at .38 to .55, with a lawn at .43 and sand at .60 to .78 beside it. In pictures
+// of this year's best games the middle is lower, .28. Ours lay at .20 and .49 in every arena, and nothing was dark, because the meter put the middle of each
 // picture a stop and a quarter over middle grey and the camera filled what shade was left. Nothing is drawn here: a plain
 // picture from behind the pair is put together from the light of each place, the paint of its ground and the film.
 import assert from 'node:assert/strict'
@@ -22,10 +23,10 @@ for(const [site,s] of stops.entries()){
  // How much of the picture each of them has, and how light it is there.
  const parts:[number,number][]=[[.26,seen(ground,1,1)],[.15,seen(ground,0,.85)],[.15,seen(crowd,.8,.7)],[.07,seen(crowd,0,.20)],[.05,seen(leaves,.8,.6)],[.05,seen(leaves,0,.4)],[.05,seen([.8,.8,.8],1,1)],[.05,seen([.02,.014,.01],.3,.7)],[.17,seen([1,1,1],0,rig.filter??1)]]
  parts.sort((a,b)=>a[1]-b[1]);const at=(q:number)=>{let n=0;for(const [w,v] of parts)if((n+=w)>=q)return v;return 1},dark=at(.10),middle=at(.5)
- assert.ok(m.aim&&m.aim[0]<=.30,`${s.city}: the meter of the day puts the middle at ${m.aim?.[0]}`)
+ assert.ok(m.aim&&m.aim[0]<=.34,`${s.city}: the meter of the day puts the middle at ${m.aim?.[0]}`)
  // Before slice 25 the same sum gave .05 to .10 and .34 to .44. A drawn picture lies a tenth higher in its darks: hair, haze and the softness of a lens are not in it.
- assert.ok(dark<=.05,`${s.city}: the darkest tenth of a day lies at ${dark.toFixed(3)}, and nothing in it is dark`)
- assert.ok(middle<=.39,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
+ assert.ok(dark<=.07,`${s.city}: the darkest tenth of a day lies at ${dark.toFixed(3)}, and nothing in it is dark`)
+ assert.ok(middle<=.45,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
  // And it is a day: the sun is there, white is white, and the shade is no hole.
  assert.ok(t.sun-t.shade>=17,`${s.city}: only ${(t.sun-t.shade).toFixed(0)} between sun and shade`)
  assert.ok(t.white>=78,`${s.city}: white is grey, ${t.white.toFixed(0)}`);assert.ok(t.shade>=6,`${s.city}: the shade is a hole, ${t.shade.toFixed(0)}`)

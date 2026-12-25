@@ -54,17 +54,17 @@ export const ring={...arc,
  quick:.5,       // metres higher that it aims where he gallops at a fence: it has less time there, and would still be on its way up over the rail
  follows:0,      // of his own rise, so much it goes up with him
  soft:7,         // and this heavily. Lower is heavier
- air:.111,       // share of the picture that stays free above his helmet. Only for that it tilts up,
+ air:[.114,.095],       // share of the picture that stays free above his helmet, and over a fence, where his feet need the room. Only for that it tilts up,
  looks:28,       // and this quickly
  nods:[20,7],    // how quickly it looks up for his helmet, and down again and for his feet. Lower is heavier: with nothing to hold it the horizon went at thirty degrees a second
- feet:[1.05,.03],// metres that his hind feet are behind him, and the share of the picture that stays free below them where he lands
+ feet:[1.05,.052],// metres that his hind feet are behind him, and the share of the picture that stays free below them where he lands
  helmet:[2.62,1.36], // metres that his helmet is above the ground, and how much of the rise of the horse he goes up: he stands in the stirrups
  water:.05,      // metres that it comes nearer at an open water, which he gallops to and jumps long and flat
  closes:[-3.5,.5,7,13], // over this stretch, from so many metres that the horse is past the first rail to so many, and back again, his feet count and how near it comes:
  slips:[.05,.05],  // metres that it may hang nearer than its place behind him, however much he slows down for a high fence, and further
  leaves:[1.5,4,7,13], // over this stretch he gallops off from the landing,
  next:20,        // where the next fence is not nearer than this, or the lens would come close in the last stride before it,
- runs:.6,        // and where he gets further ahead than that the lens hurries after him, by so many metres at the most
+ runs:.9,        // and where he gets further ahead than that the lens hurries after him, by so many metres at the most
  lands:[.1,.05],// radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands
  opens:3.8       // degrees that the lens opens while he is in the air, for each metre of it
 }

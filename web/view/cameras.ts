@@ -205,7 +205,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z)
      // In the air the lens opens, so that he and what lies under him have room.
      const above=upward.track(s[17],jump,ring.looks);fov+=ring.opens*above
-     const top=Math.atan((1-2*ring.air)*Math.tan(fov*PI/360))-Math.atan2(y+ring.helmet[0]+ring.helmet[1]*above-pos.y,back)
+     const top=Math.atan((1-2*(ring.air[0]+(ring.air[1]-ring.air[0])*flight.near))*Math.tan(fov*PI/360))-Math.atan2(y+ring.helmet[0]+ring.helmet[1]*above-pos.y,back)
      const pitch=downFor(low.sky,fov)+ring.lands[0]*more
      // He lands with his feet in the picture. Where there is no room for both, the helmet counts.
      // It lowers its look for them from the top of his jump on, or it would drop with him.

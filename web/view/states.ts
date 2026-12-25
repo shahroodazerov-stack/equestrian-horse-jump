@@ -19,8 +19,8 @@ export const states={
  open:{high:.03,back:-.45,wide:3,sky:.04} as State,
  turn:{high:0,back:.1,wide:4,sky:0} as State,
  hold:{high:-.78,back:-.35,wide:2,sky:.154} as State,
- fly:{high:0,back:.12,wide:2.3,sky:0} as State,
- land:{high:0,back:.01,wide:3.2,sky:-.09} as State,
+ fly:{high:0,back:.05,wide:1.9,sky:0} as State,
+ land:{high:0,back:.05,wide:3.4,sky:-.09} as State,
  walk:{high:.42,back:.53,wide:-5.6,sky:.03} as State
 }
 export type Mood=keyof typeof states
