@@ -79,7 +79,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 
 | Folder | Builder |
 | --- | --- |
-| `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
+| `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps. The saddle stands in `saddle.py`, on the flat chart of the horse's side in `chart.py`. After `tack.py`: `tools/assets/thin.mjs`, which takes out triangles where a surface is flat, then `tools/assets/lite.mjs` |
 | `horse/form.webp`, `horse/pigment.webp`, `horse/plaits.glb` | `muscle.py`, `pigment.py` and `plaits.py` in `tools/assets/horse`, from the finished body (`bound.py` reads it back) |
 | `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, paints the skin of the riders (`skin.py`), and pictures the crowd from several sides. The riders are fictional. No face follows a real person. `NAME.glb` is the person, `NAME-suit.glb` what he wears: `part.mjs` takes the exporter's file apart |
 | `crowd/near.bin` | `tools/assets/people/crowd_near.py` builds the people of the cards once more as figures of 2,800 triangles with 26 bones, for the guests nearest to the camera |
