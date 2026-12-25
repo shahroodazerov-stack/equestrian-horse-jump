@@ -5,9 +5,9 @@ import {order,placeOf,type Session} from '../competition'
 import {parts} from './names'
 export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
-// `points`: the faults are the total of all rounds. `cut`: the list leaves
+// `points`: the faults are the total of all rounds, `marks`: more of them is better. `cut`: the list leaves
 // riders out, so nobody counts in it.
-export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,cut?:boolean}
+export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,marks?:boolean,cut?:boolean}
 // The list of a championship. Whoever came home and is not among those who ride on keeps
 // the result, without a place.
 export function roundRows(q:Session,horse:string):Row[]{
@@ -30,9 +30,9 @@ export function meaning(q:{score:number,time:number,limit:number,standing?:Stand
  if(q.standing!.waiting){const others=rows.filter(r=>!r.you&&r.faults===0).length;if(n||cut&&others===rows.length-1)return tr`Into the jump-off.`;return others?tr`Into the jump-off with ${counted(others,'other')}.`:''}
  const lead=rows.find(r=>r.place===1&&!r.you)??rows.find(r=>!r.you&&r.place),total=me.faults??n
  if(q.standing!.points){
-  const d=+(total-(lead?.faults??total)).toFixed(2)
+  const d=+((total-(lead?.faults??total))*(q.standing!.marks?-1:1)).toFixed(2)
   if(me.place===1)return lead&&d<0?tr`${-d} ahead of ${lead.name}.`:''
-  const late=!d&&lead?.time!==undefined&&me.time!==undefined?me.time-lead.time:0
+  const late=!d&&!q.standing!.marks&&lead?.time!==undefined&&me.time!==undefined?me.time-lead.time:0
   return late>0?tr`Level with ${lead!.name}, ${late.toFixed(2)} s slower.`:d>0?tr`${d} behind ${lead!.name}.`:tr`Level with ${lead!.name}.`
  }
  const level=lead&&lead.faults===me.faults&&lead.time!==undefined&&me.time!==undefined&&!!lead.off===!!me.off,gap=level?me.time!-lead.time!:0
