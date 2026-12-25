@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
-import {coursesAt,formerly,stops,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
 import {known} from '../../web/people/cast-body'
 import {unpackCast} from '../../web/people/cast-pack'
 import {elsewhere} from '../../web/people/cast'
@@ -29,8 +29,7 @@ function watch(c:Parameters<typeof team>[1],next:()=>Float32Array|undefined,what
   t+=1/30}
  g.dispose();assert.equal(elsewhere.size,0);void was}
 for(const [site,k] of [[0,0],[5,0],[5,1],[9,2],[12,0],[20,1],[27,2],[30,0]]){
- // Of these eight rides only the one in Chantilly comes home, on the course that stood there before.
- const c=visit((site===12?formerly(site):coursesAt(site))[k],site,0,stops[site].sand),name=stops[site].name;if(c.mode!==0&&c.mode!==3||c.land)continue;plant(c)
+ const c=visit(coursesAt(site)[k],site,0,stops[site].sand),name=stops[site].name;if(c.mode!==0&&c.mode!==3||c.land)continue;plant(c)
  const r=new RideIn(wasm,c,1,23);let seen=0;watch(c,()=>{if(r.ticks>=lasts*120)return;for(let i=0;i<4;i++)r.tick(()=>{});return r.sample(1)},(t,shown,_f,[ahead,right])=>{
   assert(shown,`${name}: nobody is there at ${t.toFixed(1)}`);seen++;if(ahead>-1.1&&ahead<.9)close=min(close,abs(right));assert(!(ahead>-1.3&&ahead<1.9&&abs(right)<.62),`${name} ${t.toFixed(1)}: Tomek is under the horse, ${ahead.toFixed(2)} ${right.toFixed(2)}`)});assert(seen>200)
  // And the way out of the ring, after a ride with every help.
