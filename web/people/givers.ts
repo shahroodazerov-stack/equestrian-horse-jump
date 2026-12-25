@@ -17,6 +17,7 @@ import {load,packOf} from './cast-body'
 import {fetchLocks,locks} from './cast-locks'
 import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Turn} from './cast-rig'
 import {Joy,Warm,Worry,talks} from './cast-say'
+import {handing,type Handing} from './handing'
 import {lapping,lifts,type Name} from '../show/honour/cuts'
 import {lasts,moment,shakes} from './ride-moments'
 import type {Sees} from './ride-pose'
@@ -135,7 +136,7 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  }
  const M=new T.Matrix4(),turned=new T.Quaternion(),X=V(),U=V(),Z=V()
  const self={
-  score:s,reach,people:[lady,his,boy] as const,
+  score:s,reach,people:[lady,his,boy] as const,shadows,tray:tray.root,
   // `t` the seconds of the ceremony, `h` where the horse stands and which way it looks (angle about Y), `eye` the lens and
   // `saddle` what they look up to: the face of the rider, in the world.
   pose(t:number,h:Place,eye:T.Vector3,saddle?:T.Vector3){
