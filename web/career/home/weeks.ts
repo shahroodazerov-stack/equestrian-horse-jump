@@ -127,9 +127,9 @@ export function duelOf(c:K.Career,m:Memory,p:Plan,again=false):Duel|undefined{
  for(let i=0;i<9&&sheet[2];i++)sheet=round(q,mount,{course:base,tall,way:'jumpoff',big:false,grass:false,build,level:levelOf(y)},go)
  return {course:{...base,entry:entryOf(y,h)},h,fatigue:tiredness(h),who,mount,horse:mount[0],stake:sum?'entry':'poles',sum,city:places[s.show.place].city,want:{faults:sheet[0],time:cents(small(base.len,plan,sheet[1])+.55*bell(go))},seed:[y.seed,c.season,s.from,who.id,base.id,Number(again)].join('/'),again}
 }
-// The rules of the career know the rings of the shows. Ours is smaller and all turns, and
-// there everybody loses a little, and some of what separates riders at a show is gone. Set against the scripted riders on these courses by tools/career/weeks.ts.
-const small=(len:number,plan:number,t:number)=>{const quick=len/6.61;return (quick*1.023+.65*(t-quick))*(plan===3?1.012:1)}
+// The rules of the career know the rings of the shows. Ours is smaller and all turns: the
+// quickest are as quick there on riding 30, and whoever is slower loses more than at a show. Set against the scripted riders on these courses by tools/career/weeks.ts.
+const small=(len:number,plan:number,t:number)=>{const quick=len/6.61;return (quick*1.003+1.25*(t-quick))*(plan===3?1.012:1)}
 const tallAt=(n:number,low:number,high:number)=>Math.min(high,Math.max(low,Math.round(n/5)*5))
 const tiredness=(h:K.Horse)=>strain(Math.max(0,Math.min(.85,(100-h.fresh)*.008)))
 const entryOf=(y:Career.State,h:K.Horse)=>({mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name})
