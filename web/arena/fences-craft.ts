@@ -47,6 +47,10 @@ const sheet=(name:string,srgb:boolean)=>picture(name,{srgb,layers,repeat:true}) 
 // earlier shows plain colours and takes the surfaces over when they arrive.
 export const loadCraft=()=>waiting??=Promise.all([sheet('arena/craft',true),sheet('arena/craft-n',false)]).then(([a,b])=>{sheets.craftA.value=a;sheets.craftB.value=b},e=>{waiting=undefined;throw e})
 
+// One surface of the sheet for a material of somebody else: where it lies, how many metres a
+// tile is wide, and the mean that a colour is multiplied over.
+export const faceOf=(s:Surface)=>({uniforms:sheets,layer:names.indexOf(s),size:surfaces[s][0],mean:surfaces[s].slice(2) as unknown as number[]})
+
 // Pictures of a place: tile panels, signs, cloth. Drawn once for each ring.
 const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:boolean)=>{
  const own={art:{value:art??null},soil:{value:new T.Color(soil)}}
