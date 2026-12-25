@@ -14,7 +14,7 @@ export const sectors=[
  {a:29,b:32,name:'Olive turn'},
  {a:33,b:35,name:'Home stretch'}
 ]
-export const profile=(g:Gate,c:Course=xc)=>fordsOf(c).includes(g.num)?'Water entry':g.k===4?'Bank':g.k===5?'Brush':g.k===6?'Ditch':g.k===7?(g.h>0?'Step up':'Drop'):g.w<4?'Narrow timber':'Timber'
+export const profile=(g:Gate,c:Course=xc)=>fordsOf(c).includes(g.num)?'Water entry':g.k===4?'Table':g.k===5?'Brush':g.k===6?'Ditch':g.k===7?(g.h>0?'Step up':'Drop'):g.w<4?'Narrow timber':'Timber'
 export const segment=(n:number)=>sectors.find(k=>k.a<=n&&n<=k.b)!
 export const fieldIndex=(n:number)=>xc.g.find(g=>g.num===n&&!g.alt)!
 

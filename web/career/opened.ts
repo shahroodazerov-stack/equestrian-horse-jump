@@ -7,14 +7,13 @@
 //   stood(career)              how it stands, kept by the visit from the day of arrival
 //   opened(career,was,on,o)    what came since then
 //   meeting(on,show)           who is there, and how it stands between you
-import {counted,tr} from '../../content/text'
+import {counted,ordinal,tr} from '../../content/text'
 import {calendar,dateOf,monthOf,places,showOf,type Show} from '../../content/season-plan'
 import * as K from '../career'
 import {classes} from '../contest'
 import {doors,injured,newcomer,ranking,stamp} from '../rivals'
 import {lastYear,onBoard} from './walls'
 
-const nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 export type Stood=K.Stood
 export const stood=K.stood
 // The rest of the show passes without you in it, and everybody else rides their week.
@@ -37,16 +36,16 @@ export function opened(c:K.Career,was:Stood,on:K.Career,o:{rank?:number,invited?
  const at=(s:Show)=>tr`${places[s.place].city} in ${monthOf(s.week)}`
  if(lic>2&&was.l<3){const s=nextOf(c,1);return yes(s?tr`Licence 3 of 3, and ${places[s.place].city} in ${monthOf(s.week)} is open.`:tr`Licence 3 of 3.`)}
  const guest=y.invites.find(q=>!(o.invited??was.i??[]).includes(q.show)),call=guest&&showOf(c.season,guest.show);if(call)return yes(tr`Invited to ${at(call)}, ${call.level}*.`)
- const stars=starsAt(rank);if(rank&&stars>1&&stars>starsAt(before)){const s=nextOf(c,stars);if(s)return yes(tr`${places[s.place].city} in ${monthOf(s.week)} is open, ${nth(rank)} in the world.`)}
+ const stars=starsAt(rank);if(rank&&stars>1&&stars>starsAt(before)){const s=nextOf(c,stars);if(s)return yes(tr`${places[s.place].city} in ${monthOf(s.week)} is open, ${ordinal(rank)} in the world.`)}
  const pairs=y.horses.flatMap(h=>{const w=was.h.find(q=>q[0]===h.id);return w?[{h,grade:w[1],good:w[2]}]:[]}),up=pairs.filter(q=>q.h.grade>q.grade).sort((a,b)=>b.h.grade-a.h.grade)[0]
  if(up){const open=calendar(c.season).some(s=>s.week>y.week&&s.level<=(K.licensed(y)?stars:0)&&ordinary(s)&&classes(s).some(k=>k.need===up.h.grade));return yes(open?tr`${K.metres(up.h.grade)} is open to ${up.h.name} now.`:tr`${up.h.name} is ready for ${K.metres(up.h.grade)}.`)}
  if(lic>was.l&&lic<3)return yes(tr`Licence ${lic} of 3.`)
  const climb=before-rank
- if(rank&&!before)return yes(tr`On the world list, ${nth(rank)}.`)
- if(rank&&climb>4)return yes(tr`${climb} places up in the world, ${nth(rank)}.`)
+ if(rank&&!before)return yes(tr`On the world list, ${ordinal(rank)}.`)
+ if(rank&&climb>4)return yes(tr`${climb} places up in the world, ${ordinal(rank)}.`)
  const step=pairs.filter(q=>q.h.grade===q.grade&&q.h.good>q.good).sort((a,b)=>K.roundsFor(a.grade)-a.h.good-K.roundsFor(b.grade)+b.h.good)[0]
  if(step)return yes(tr`${step.h.name}: ${step.h.good} of ${K.roundsFor(step.grade)} good rounds for ${K.metres(step.grade+5)}.`)
- if(rank&&climb>0)return yes(tr`${counted(climb,'place')} up in the world, ${nth(rank)}.`)
+ if(rank&&climb>0)return yes(tr`${counted(climb,'place')} up in the world, ${ordinal(rank)}.`)
  return missing(c,rank,o.horse)
 }
 // The nearest thing that is still shut, and what it takes. The horse that has just been ridden

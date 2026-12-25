@@ -9,7 +9,8 @@ import type {Line} from '../show'
 import type {Ride} from '../vault'
 import type {Preset} from './aids'
 export type Side={name:string,horse:number,help:Preset}
-export type Setup={sides:[Side,Side],site:number,tall:number}
+// `turns`: one after the other, and not side by side. `race`: where they rode side by side.
+export type Setup={sides:[Side,Side],site:number,tall:number,turns?:boolean,race?:{site:number,tall:number}}
 export type Who=0|1
 export type Duel={setup:Setup,order:[Who,Who],turn:Who,done:[Ride?,Ride?],wins:[number,number],round:number,course:Course}
 export const heights=[100,110,120,130,140,150]

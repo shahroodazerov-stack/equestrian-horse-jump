@@ -18,11 +18,16 @@ export async function loadOwnSkin(){
  if(maps)return
  const [pigment,relief,veins,shade]=await Promise.all(['','-relief','-veins','-shade'].map(k=>picture('stable/hand-own'+k,{near:true,anisotropy:8})));maps={pigment,relief,veins,shade}
 }
+// What shines on your own hands and sleeves and on nothing else: two lamps a long way off, `at` in the world and
+// `lit` as bright as a lamp of the scene, and how the eye has got used to the colour of the light. They are nought and
+// one unless a scene says otherwise, and that scene puts them back.
+export const ownLight={at:{value:[new T.Vector3(0,1,0),new T.Vector3(0,1,0)]},lit:{value:[new T.Vector3(),new T.Vector3()]},eye:{value:new T.Vector3(1,1,1)}}
+export const darkOwn=()=>{for(const l of ownLight.lit.value)l.set(0,0,0);ownLight.eye.value.set(1,1,1)}
 export type Tone=readonly [number,number,number]
 const usual:Tone=[.250,.128,.080]
 export const flexed=15                                     // joints whose bend changes the shape of the flesh
 const pars=`
- uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;uniform vec4 wet_,over_[2];uniform vec4 away_;uniform vec3 beside_;
+ uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;uniform vec4 wet_,over_[2];uniform vec4 away_;uniform vec3 beside_;uniform vec3 at_ho[2],lit_ho[2],eye_ho;
  varying vec2 at_;varying float shut_,taut_,palm_;varying vec3 body_;
  vec3 albedo_,Ng_,glint_;float open_,thin_,oil_,curve_,dull_,nail_,rim_,film_,under_;
  ${around}
@@ -60,7 +65,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.37,.275,.215)},strain={value:.6},dust={value:0},closed={value:0},wet={value:new T.Vector4(.062,.002,.05,0)},over={value:[new T.Vector4(0,-9,0,.01),new T.Vector4(0,-9,0,.01)]}
  const {pigment,relief,veins,shade}=maps!
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,wet_:wet,over_:over,flex_:flex,closed_:closed})
+  Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,wet_:wet,over_:over,flex_:flex,closed_:closed,at_ho:ownLight.at,lit_ho:ownLight.lit,eye_ho:ownLight.eye})
   s.vertexShader=`#define FLEX ${flexed}
    #define BEND .008
    attribute vec4 _benda,_bendb;attribute vec3 _turna,_turnb;uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_,palm_;varying vec3 body_;
@@ -122,8 +127,10 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      // How tightly the flesh is rounded here, one over millimetres.
      curve_=clamp(length(fwidth(Ng_))/max(length(fwidth(vViewPosition)),1e-6)*.001,.012,.16);
     }`)
-   .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
-    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','{vec3 s_=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);float f_=free_(normalize(mix(normal,Ng_,.6)),-1.15,.80);irradiance+=mix(dot(s_,vec3(.33))*beside_,s_,f_);}'))
+   // A lamp on a wall is a lamp as the sun is, and shines into the skin like it.
+   .replace('#include <lights_fragment_begin>','#undef RE_Direct\n#define RE_Direct(L,P,N,V,C,M,R) flesh(L.direction,L.color,L.color,V,normal,M.roughness,R)\n'+lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
+    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','{vec3 s_=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);float f_=free_(normalize(mix(normal,Ng_,.6)),-1.15,.80);irradiance+=mix(dot(s_,vec3(.33))*beside_,s_,f_);}')+`
+    for(int k=0;k<2;k++)if(lit_ho[k].g>0.)flesh(normalize((viewMatrix*vec4(at_ho[k],0.)).xyz),lit_ho[k],lit_ho[k],geometryViewDir,normal,material.roughness,reflectedLight);`)
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open_*(1.-.52*shut_)*under_,.06,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.78);
@@ -132,9 +139,10 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      // Fingers behind a strap or round a rope lie deep in the shade. There the eye sees brown and grey and no red.
      {float deepIn_=smoothstep(.75,.25,a);vec3 d_=reflectedLight.indirectDiffuse;float l_=dot(d_,vec3(.2126,.7152,.0722));reflectedLight.indirectDiffuse=mix(d_,l_*vec3(1.42,.93,.70),.70*deepIn_)*(1.+.22*deepIn_);reflectedLight.indirectSpecular*=mix(vec3(1.),vec3(.42,.36,.31),deepIn_);}
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*(1.+1.1*nail_)*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
-     reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_)*(1.-.7*deep_);}`)
+     reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_)*(1.-.7*deep_);}
+    reflectedLight.directDiffuse*=eye_ho;reflectedLight.indirectDiffuse*=eye_ho;reflectedLight.directSpecular*=eye_ho;reflectedLight.indirectSpecular*=eye_ho;`)
  }
- m.customProgramCacheKey=()=>'own-hand-14'
+ m.customProgramCacheKey=()=>'own-hand-15'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.90,.74,.54)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{

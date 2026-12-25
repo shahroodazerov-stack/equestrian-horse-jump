@@ -6,7 +6,7 @@ import {skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
 // Rounds until there are enough of both: a good day has two touches only.
 const all:ReturnType<typeof brushes>=[]
-for(const seed of [1,2,3]){const run=ridden({rider:'near',seed,site:5,tall:150,most:14000});all.push(...brushes(run,await skeleton(run)));if(all.filter(b=>b.said).length>2)break}
+for(const seed of [5,8,3]){const run=ridden({rider:'near',seed,site:5,tall:150,most:14000});all.push(...brushes(run,await skeleton(run)));if(all.filter(b=>b.said).length>2)break}
 const clean=all.filter(b=>!b.said),hit=all.filter(b=>b.said)
 console.log(`${clean.length} jumps without a touch, the nearest leg ${(100*Math.min(...clean.map(b=>b.gap))).toFixed(1)} cm from the rail. ${hit.length} with one, the lightest ${(100*Math.max(...hit.map(b=>b.gap))).toFixed(1)} cm into it`)
 assert(clean.length>5&&hit.length>2)

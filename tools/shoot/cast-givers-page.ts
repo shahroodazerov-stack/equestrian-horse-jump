@@ -2,6 +2,7 @@
 // their work, without the round before it and without the ring, in the light of the game and seen from as near as one likes.
 // The horse is there as a grey shape at most, because what is looked at here are hands, hair and cloth.
 import * as T from 'three'
+import {picturesFor} from '../../web/view/textures'
 import {renderer} from '../../web/render'
 import {broadcast,tagSubject} from '../../web/broadcast'
 import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDome} from '../../web/photo-sky'
@@ -18,7 +19,7 @@ const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],nig
 // shoulder0, shoulder1, elbow1, of `who` 0 to 2. `from` is bearing, height in degrees and metres from there.
 export type Shot={who:number,t:number,on?:string,from:[number,number,number],fov:number,light?:string,at?:[number,number],away?:boolean,place?:number,expose?:number}
 export async function open(W:number,H:number){
- const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun();await fetchGivers()
+ const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);picturesFor(r);tagSubject();shareDiffuse();shareSun();await fetchGivers()
  const picture=broadcast(r,true),cam=new T.PerspectiveCamera(20,W/H,.05,300);let key='',world=new T.Scene(),them:ReturnType<typeof givers>
  const build=async(q:Shot)=>{
   world=new T.Scene();const l=lights[q.light??'sun'],el=l.sun[0]*rad,az=l.sun[1]*rad,axis=new T.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)),mount=0

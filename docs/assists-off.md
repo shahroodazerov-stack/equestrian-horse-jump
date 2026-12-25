@@ -74,9 +74,32 @@ clear, he is 2 to 5 seconds quicker (`K=stick FAST=.8 npx tsx tools/riding/again
 
 Better balance for a horse that is bent round his rider's own inner leg was tried and brought nothing over 240 rounds.
 
-## Still without weight
+## The six horses with the club's helps
 
-- The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
+Seat and turns ridden for him, legs and hands his own. The Grand Prix of Paris at 1.40 m on riding 32, a good rider and one
+on the keyboard, 12 rounds each (`W=good/club tools/riding/six.ts`).
+
+| | Clear | Faults | Time | Rounds in which he goes against the hand | Pace won in the .8 s after a landing |
+| --- | --- | --- | --- | --- | --- |
+| Thalia | 75 % | 1.2 | 76.4 | none of 24 | .41 m/s |
+| Orion | 46 % | 2.8 | 76.9 | none | .35 |
+| Sienna, who pulls | 55 % | 3.0 | 73.4 | 21 | .86 |
+| Selene, who waits | 8 % | 5.0 | 80.9 | none | .36 |
+| Mistral, large and quick | 59 % | 8.7 | 77.9 | 9 | .67 |
+| Vesper, who looks | 50 % | 2.5 | 76.4 | none, but 4 fences a round are looked at | .41 |
+
+Selene isn't unfair, she wants a leg that means it. Over 32 rounds each with the club's helps, a good rider is clear in 22 % with his
+usual leg, in 41 % when every press is a full one, and in 6 % with a soft one. On the keyboard it is 13, 19 and 0 %. With every help
+off a full leg at every stride is too much: 3 % against 59.
+
+## On riding 33
+
+- **The help for turns lets him go on.** Who sends his horse on with his own leg, in the beat, keeps most of that pace in a turn. A horse that runs away by himself is still taken back. With the club's helps at 1.30 m a near-perfect rider is 1.3 s a round quicker, a practised one 1.4, a good one 1.2, and somebody whose legs are beside the beat .4 (60 rounds each, `W=good tools/riding/club.ts`). Own turns still win 69 % of the duels against the help.
+- **Only for a rider who also has a hand.** The horse is let go in a turn when his rider has taken him back with his own hand within the last ten seconds or so. With the leg alone nothing changes. At first the leg was enough, and beginners from the lessons got round their first class in 41 of 48 rides instead of 47 and clear in 6 instead of 16. Now it is 47 and 15.
+- **The step down from a bank** is taken out of a trot too. Who stops up there is asked again for that step, and not for the first part, which he cannot reach from the top.
+- **The last leg before the take-off** rounds him over the fence: without it he comes 2 cm nearer to the poles at 1.20 m, half a centimetre at 1.40 m and none at 1.60 m, where he gives all he has anyway.
+- **A later part of a combination** that he only comes past on his way back to the first counts as no stop.
+- With every help on nothing has changed: 60 rounds of three newcomers are the same to the hundredth of a second.
 
 ## Free on purpose
 

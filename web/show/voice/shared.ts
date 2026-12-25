@@ -4,6 +4,7 @@ import type {Course} from '../../../content/courses'
 import {app} from '../../app/state'
 import {standsAt} from '../../home/people'
 import {calls} from '../../sound/yard'
+import type {Said} from '../commentary'
 import {Announcer} from '../ring/announcer'
 import {Trainer} from '../trainer/voice'
 import {Shelf} from './shelf'
@@ -11,6 +12,9 @@ export const shelf=new Shelf(),announcer=new Announcer(shelf,app.audio)
 // Whether anybody is heard. Without a recording, or with the slider at nothing, all of
 // it is read.
 export const aloud=()=>app.cfg.voiceMix>0&&!app.cfg.mute&&shelf.size>0
+// Whether this line is heard right now. Then nobody has to read it as well: at a ring nothing is written under
+// the picture. What the trainer says is meant for you and stays, and so does all of it if you want to read it.
+export const heard=(s:Said)=>!app.cfg.written&&(s.voice as string)!=='trainer'&&aloud()&&app.audio.now!==undefined&&shelf.spoken(s.voice,s.pieces??[s.text])!==undefined
 // She waits for everybody else. Who that is besides the loudspeakers, feature.ts says.
 export const others={talking:()=>false,mare:()=>false}
 // Where she stands is looked for once in every course.

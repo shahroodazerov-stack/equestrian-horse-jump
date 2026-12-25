@@ -17,10 +17,15 @@ const last=(phase:number,from:number)=>smooth((phase-from)/(1-from))+1-smooth(ph
 export const coasts=(rate:number,time:number)=>time<0?0:rate*.03*(1-Math.exp(-time/.03))
 // In the air the core lets go of the preparation in a fifth of a second at most. This is what it was as he went off, ready is
 // the state in the air. Once that is at nought nobody can tell any more: whatever hangs on it has to be over by then.
-export const was=(ready:number,time:number)=>ready>0?ready+5*(time+1/120):0
+// Who goes off half ready was still getting ready in the tick before, by five of these a second. That runs out as well: his withers were on their
+// way up by 5 mm a tick and in the next one on their way down by 9, and the nose turned with them by 2 degrees.
+export const was=(ready:number,time:number)=>ready>0?Math.min(1,ready+5*(time+1/120)+.10*(1-Math.exp(-Math.max(0,time+1/120)/.02))):0
 // Share that is left of it at time seconds: it goes from `from` on and is over at `to`, or earlier if the core has let go before. A
-// horse that went off a little unready lost 1.5 cm of his forehand in one tick.
-export const ebbs=(ready:number,time:number,to:number,from=0)=>ready>0?1-smooth((time-from)/Math.max(1e-4,Math.min(to,time+ready/5)-from)):0
+// horse that went off a little unready lost 1.5 cm of his forehand in one tick. The less time there is, the earlier it begins.
+export function ebbs(ready:number,time:number,to:number,from=0){
+ const end=Math.min(to,time+ready/5),begins=Math.min(from,.4*end)
+ return ready>0?1-smooth((time-begins)/Math.max(1e-4,end-begins)):0
+}
 // In a short, quick last stride it begins earlier, or withers and head would be thrown up and stopped again within a tenth of a second.
 // Shares of a stride, rate: strides a second.
 const earlier=(rate:number)=>.25*Math.max(0,Math.min(1.2,rate-3.3))

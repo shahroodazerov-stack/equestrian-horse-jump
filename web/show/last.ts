@@ -11,7 +11,7 @@ import {seedOf} from './booth'
 import {en} from './lines/en'
 import type {Stock} from './replay/stock'
 import {wordsOver,type Rival} from './rival'
-import {aloud,announcer,shelf} from './voice/shared'
+import {aloud,announcer,heard,shelf} from './voice/shared'
 import {Speaker} from './voice/speaker'
 const speaker=new Speaker(shelf,app.audio,()=>announcer.speaking)
 let captions:Captions|undefined,words:readonly Said[]=[]
@@ -28,7 +28,7 @@ export function begin(q:Shown){
  won=q.ends.faults<q.against.faults||q.ends.faults===q.against.faults&&q.ends.time<q.against.time;home=q.front||!!q.wins
 }
 let won=false,home=false
-export function step(tick:number){if(!words.length)return;captions?.step(words,tick);speaker.step(words,tick)}
+export function step(tick:number){if(!words.length)return;captions?.step(words,tick,heard);speaker.step(words,tick)}
 // The stand has clapped for the finish already. It goes on where the class is decided.
 export const decided=()=>{if(won||home)app.audio.farewell({clean:true,faults:0,lead:true})}
 export function end(){words=[];captions?.clear();speaker.clear()}

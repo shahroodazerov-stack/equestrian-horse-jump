@@ -38,6 +38,8 @@
 #wipe i{position:absolute;top:-2%;bottom:-2%;width:100%;left:0;transform:translateX(-135%) ;animation:wipe .4s both cubic-bezier(.45,.1,.55,.9)}
 #wipe i:first-child{background:var(--white)}
 #wipe i:last-child{background:var(--red);animation-delay:.07s;width:112%;left:-6%}
+/* While they stay closed they lie over the plates as well, or the clock stands on the title. */
+#wipe.shut,#wipe.open{z-index:3}
 #wipe.shut i{animation:shut .3s both cubic-bezier(.45,.1,.6,1)}
 #wipe.open i{animation:open .3s both cubic-bezier(.4,0,.55,.9)}
 #wipe.shut i:first-child,#wipe.open i:first-child{background:var(--red)}

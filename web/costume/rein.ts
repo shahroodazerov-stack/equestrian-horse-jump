@@ -12,7 +12,7 @@ const AIR=.0125 // metres between the middle of the strap and the coat
 // In the picture from the saddle the rider sees both reins down to `far` of the way, counted from the bit, and there
 // each stands `clear` metres beside the outline of the neck. Between that place and the fist it is straight, as
 // leather is that somebody holds. `most` is how far it may stand off the coat for it. From outside it lies on the neck.
-const SEEN={far:.20,clear:.020,most:.12}
+const SEEN={far:.36,clear:.020,most:.12}
 const LIFT=.04 // In that picture the straight way to the mouth lies behind the fist. The strap stands so much higher in the middle of it, and one sees where it goes
 export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,neck?:Beside){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
