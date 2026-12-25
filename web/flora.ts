@@ -136,9 +136,19 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=fals
    .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
     #ifdef SEASON
     {vec3 up_=viewMatrix[1].xyz;normal-=2.*min(0.,dot(normal,up_))*up_;}
+    // The ribs of a waxy leaf stand up and break the shine of the sky into fields. They are the pale lines of its picture.
+    if(leafy.b>.02&&level<2.){
+     vec3 x_=dFdx(-vViewPosition),y_=dFdy(-vViewPosition);vec2 h_=vec2(dFdx(c.g),dFdy(c.g))*.022*leafy.b*(1.-.5*level);
+     vec3 a_=cross(y_,normal),b_=cross(normal,x_);float d_=dot(x_,a_);
+     normal=normalize(abs(d_)*normal-clamp(sign(d_)*(h_.x*a_+h_.y*b_),-abs(d_)*.6,abs(d_)*.6));
+    }
     #endif`)
-   .replace('#include <roughnessmap_fragment>',season?'float roughnessFactor=mix(.96,.84,thin);':'float roughnessFactor=mix(.92,.58,thin);')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;')
+   .replace('#include <roughnessmap_fragment>',season?'float roughnessFactor=mix(mix(.96,.84,thin),.52,leafy.b);':'float roughnessFactor=mix(.92,.58,thin);')
+   .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;
+    #ifdef SEASON
+    // Between other leaves a leaf mirrors mostly green, not the white of the sky. What is left on a waxy one is a glint.
+    reflectedLight.indirectSpecular*=mix(.35,.14,leafy.b);reflectedLight.directSpecular*=mix(.60,.42,leafy.b);
+    #endif`)
  }
  if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:'',...(brush?{BRUSH:''}:{})}});mat.customProgramCacheKey=()=>'wild-leafage'+fine+brush}
  return mat

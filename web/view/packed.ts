@@ -17,6 +17,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'flora/meadow':[2048,2048,0,0,1,'59d52df5e5b7d5b8'],
  'flora/palm':[2048,2048,0,0,1,'a1b57b6651080386'],
  'flora/park':[1024,1024,0,0,1,'20549759e2b8f6c4'],
+ 'flora/south':[2048,2048,0,0,1,'cf634397331b3958'],
  'flora/wilds':[2048,2048,0,0,1,'b5963931d96e8712'],
  'footing/dry':[1024,1024,0,1,1,'b493ed5bf13dd53c'],
  'footing/dry-n':[1024,1024,0,1,0,'89f278aaf07f14a9'],
