@@ -19,7 +19,7 @@ function skinOf(name:string){
  return {points,alpha:(i:number)=>d[tint.from+i*tint.step+3]/255,red:(i:number)=>d[tint.from+i*tint.step]/255}
 }
 function movesOf(name:string){
- const d=readFileSync(new URL(name+'-face.bin',folder)),size=d.readUInt32LE(0),head=JSON.parse(d.toString('utf8',4,4+size)) as {rows:number,skin:number,strand:number,shapes:{name:string,count:number,scale:number}[]}
+ const d=readFileSync(new URL(name+'-face.bin',folder)),size=d.readUInt32LE(0),head=JSON.parse(d.toString('utf8',4,4+size)) as {rows:number,skin:number,strand:number,fold:number[],shapes:{name:string,count:number,scale:number}[]}
  let at=4+size;const rows=Array.from({length:head.skin},(_,i)=>d.readUInt16LE(at+2*i));at+=2*(head.skin+head.strand)
  const ways=new Map<string,Map<number,number[]>>()
  for(const s of head.shapes){const m=new Map<number,number[]>(),way=at+2*s.count;for(let i=0;i<s.count;i++)m.set(d.readUInt16LE(at+2*i),[0,2,4].map(k=>d.readInt16LE(way+6*i+k)*s.scale));ways.set(s.name,m);at=way+9*s.count;at+=at%2}
@@ -50,6 +50,18 @@ test('a smile lifts the corners of the mouth, and the teeth stay behind the lips
   }
   assert.ok(teeth>0&&lips-teeth>.001,`${name}: teeth ${(1000*(lips-teeth)).toFixed(1)} mm behind the lips`)
   assert.ok(lift>4&&lift<18,`${name}: the corner goes up by ${lift.toFixed(1)} mm`)
+ }
+})
+test('a laugh pushes nothing from behind the lids through the skin, and leaves a fold beside the mouth',()=>{
+ for(const name of names){
+  const d=readFileSync(new URL(name+'.glb',folder)),{globe,face,eye_R}=JSON.parse(d.toString('utf8',20,20+d.readUInt32LE(12))).extras.fit as {globe:number,face:number[],eye_R:number[]}
+  const {points,alpha}=skinOf(name),m=movesOf(name),ball=eye_R.map((v,k)=>v-face[k]),laugh=Object.entries({cheekR:.8,smileR:.9,grin:.6,browIn:.2});let hidden=0,out=0
+  for(let i=0;i<points.count;i++){
+   const p=points.at(i),far=(q:number[])=>Math.hypot(...q.map((v,k)=>v-ball[k]));if(alpha(i)<.5||p[2]<.015||far(p)>globe-.0005)continue
+   const q=[...p];for(const [k,w] of laugh)m.way(k,i).forEach((v,c)=>{q[c]+=w*v});hidden++;out=Math.max(out,far(q)-globe)
+  }
+  assert.ok(hidden>50&&out<.0012,`${name}: ${hidden} points behind the lids, one comes out by ${(1000*out).toFixed(1)} mm`)
+  const [z0,y0,z1,y1]=m.head.fold;assert.ok(z0>.012&&z0<.022&&z1>.028&&z1<.037&&y0<-.025&&y1<y0-.025,`${name}: the fold goes from ${z0} ${y0} to ${z1} ${y1}`)
  }
 })
 test('one name is always the same person, and never a twin of the player without need',()=>{
