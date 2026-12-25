@@ -48,6 +48,10 @@ One press goes from the lane into the ring, a second one into the saddle. Any ai
 
 After a clear round the shortest turn may be the reason. Then the replay begins with the turn: `bendOf` in `web/show/replay/decisive.ts` finds where it begins, where it is tightest and where it ends, and the lens stands inside it (`bend` in `replay/shots.ts`). It counts only if it is less than four seconds before the fence, so that both fit into eight seconds. What was good is shown again without a red word beside it.
 
+The groom comes with the rug when the horse walks (`meet` in `web/people/cast-lane.ts`). He takes the side on which he does not hide the horse from this lens, `covers` measures it, and that is mostly the far one: over the neck one sees his face when he looks up.
+
+In the country the lens that goes along beside the horse passes the flags of every fence. `web/view/above-flags.ts` takes it over them in time.
+
 Trees, posts and people at work stand in the way of a lens. `open` in `web/show/ground.ts` knows the trees and the people, `sight` in `replay/shots.ts` the fences and `posted` the posts of start and finish.
 
 The side view takes the place where what the ring is known for stands behind the horse, in Paris the golden staircase. The result comes on the screen after 5.8 seconds, when the pictures have been seen (`comes` in `web/interface/finish.ts`).

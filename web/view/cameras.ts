@@ -13,6 +13,7 @@ import {chaseFrame,pursuit,Spring} from '../pursuit'
 import type {Rails} from '../rail-motion'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
+import {overFlags} from './above-flags'
 import {afterFall,type Fallen} from './fallen'
 import {besideHim,flank} from './flank'
 import {approach,aside,downFor,standing,weight} from './follow'
@@ -28,7 +29,7 @@ export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolea
 // More than nothing, and it begins without a corner: the lens feels a hillside before it would touch it.
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim()
+ const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim(),flags=overFlags()
  const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,yaw=0,reset=true,offset=0,tilt=0,lift=0
@@ -131,6 +132,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     const q=flanks(course,s,cut||cam!==was),on=cam===3?1:stand.ahead,up=pos.y-y
     pos=pt(on+q.lead+flank.away*cos(q.round),up+q.lift,flank.away*sin(q.round))
    }
+   if(course.mode===2&&(cam===3||cam===7))pos.y+=flags(course,s,pos,cut||cam!==was)
    if(cam===4){
     const roof=stops[course.circuit?.site??0].scene
     const indoor=roof==='hall'||roof==='glass'
@@ -142,7 +144,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     target=pt(boom.focus,portraitFocus(h))
     fov=portraitAngle(aspect,bottomInset)
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
-   }else if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
+   }else if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32;if(course.mode===2)pos.y+=flags(course,s,pos,cut||cam!==was)}
    if(cam===5&&bottomInset>0&&course.id==='school'){
     // A side view of both hands and the shoulder line at the vertical.
     const half=Math.max(1.04/(1-bottomInset),1.31/aspect)
