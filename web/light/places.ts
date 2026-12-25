@@ -95,8 +95,9 @@ export const spots:Record<string,Spot>={
  miami:{plate:26,sand:[.62,.62,.625],sun:[-82,62],rig:s(5.8,[1.05,1,.93],1.2,1.34,.0003),clouds:false},
  // Half past nine in the morning in September. Its paint is a little yellow, seen best from the saddle.
  newyork:{plate:26,sun:[105,37],rig:s(5.4,[1.07,1,.89],1.05,1.36,.0003),clouds:false,sand:[.70,.71,.785]},
- // The sun stands overhead. Helmets put the faces in the dark.
- mexico:{plate:1,sun:[64,74],rig:s(6.3,[1.04,1,.95],1.0,1.26,.0004),clouds:[.22,.70],mood:{fill:.32,contrast:1.20}},
+ // Four in the afternoon, two and a half kilometres up: a hard sun from the left, a dark blue sky,
+ // and white cloud that builds behind the volcano. His shadow runs ahead of him over the sand.
+ mexico:{plate:1,turn:-138,sun:[-62,36],rig:s(6.0,[1.04,1,.94],.95,1.28,.0004,{polar:.8,relief:1.15}),clouds:[.26,.74],mood:{fill:.32,contrast:1.20}},
  // Humid. The sky is white and the sun comes through it.
  rio:{veil:.12,plate:40,sun:[-112,58],rig:s(3.9,[1.05,1,.93],2.1,1.30,.0011,{disc:false}),clouds:false,row:'broken',mood:{sky:1.5}},
  // White haze. No shadow, no blue.

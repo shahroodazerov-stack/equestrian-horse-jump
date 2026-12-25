@@ -1,5 +1,4 @@
-// Every arena has an hour and a light of its own, most of them the plain ones of a
-// live picture, and shows that follow each other in the season never look alike.
+// Every arena has an hour and a light of its own, and shows that follow each other in the season never look alike.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {trails} from '../../content/country'
@@ -38,14 +37,19 @@ for(const a of season)for(const b of season)if(a!==b&&b.week-a.week>=0&&b.week-a
 const near=[...pairs].sort((a,b)=>a[1]-b[1])
 if(process.env.LIST)for(const [k,d] of near.slice(0,+process.env.LIST)){const [i,j]=k.split(' ').map(Number);console.log(d.toFixed(2),looks[i].city,'/',looks[j].city)}
 assert.ok(pairs.size>60)
-// Nothing that wants to please: by day at most a quarter of the places has a low or a
-// warm sun, at least eight a high neutral one, at least six a grey sky.
+// Every place has the best hour it has, and it is not everywhere the same one. By day at most ten
+// of them lie in a low warm sun, and no two of these ten in the same: another sky, or the sun on
+// another side, or another colour. The others live from cloud, clear air and wet ground. Who has a
+// sun has it from the side, so that a horse has a bright flank and a dark one.
 {
- const days=stops.map((_,i)=>i).filter(i=>!ride(i).night&&stops[i].scene!=='glass'),of=(f:(r:ReturnType<typeof rigFor>,high:number)=>boolean)=>days.filter(i=>f(rigFor(ride(i)),Math.asin(illumination(ride(i)).sun.clone().normalize().y)*180/Math.PI)).length
- const warm=of((r,h)=>r.sun>2&&(h<25||r.tint[0]/r.tint[2]>1.35)),plain=of((r,h)=>r.sun>4.5&&h>40&&r.tint[0]/r.tint[2]<1.2),grey=of(r=>r.sun<4&&r.sky>1.6)
- assert.ok(warm<=4,'warm '+warm);assert.ok(plain>=8,'plain '+plain);assert.ok(grey>=6,'grey '+grey);assert.ok(Object.keys(evenings).length<=4)
+ const days=stops.map((_,i)=>i).filter(i=>!ride(i).night&&stops[i].scene!=='glass').map(i=>{const r=rigFor(ride(i)),p=illumination(ride(i)).sun.clone().normalize();return {city:stops[i].city,plate:plateFor(ride(i)),r,high:Math.asin(p.y)*180/Math.PI,side:Math.atan2(p.x,-p.z)*180/Math.PI,red:r.tint[0]/r.tint[2]}})
+ const warm=days.filter(d=>d.r.sun>2&&(d.high<25&&d.red>1.25||d.red>1.35)),clear=days.filter(d=>d.r.sun>4.5&&d.red<=1.35&&!warm.includes(d)),cloudy=days.filter(d=>d.r.sun<=4.5&&d.r.sky>=1.4)
+ assert.ok(Object.keys(evenings).length<=4)
+ assert.ok(warm.length<=10,'warm: '+warm.map(d=>d.city).join(', '))
+ for(const a of warm)for(const b of warm)if(a.city<b.city)assert.ok(a.plate!==b.plate||Math.abs(a.side-b.side)>25||Math.abs(a.high-b.high)>4||Math.abs(a.red-b.red)>.12,a.city+' and '+b.city+' have the same evening')
  for(const m of Object.values(moods))assert.ok(Math.max(...m.balance)/Math.min(...m.balance)<1.03,'the camera is balanced')
- console.log(`By day ${warm} warm, ${plain} plain, ${grey} grey`)
+ assert.ok(new Set(days.map(d=>d.plate)).size>=12,'skies: '+new Set(days.map(d=>d.plate)).size)
+ console.log(`By day ${warm.length} warm (${warm.map(d=>d.city).join(', ')}), ${clear.length} clear, ${cloudy.length} cloudy, ${new Set(days.map(d=>d.plate)).size} skies`)
 }
 for(const [k,d] of near){const [i,j]=k.split(' ').map(Number);assert.ok(d>.1,looks[i].city+' and '+looks[j].city+' follow each other and look alike: '+d.toFixed(2))}
 for(const [place,e] of Object.entries(evenings)){const site=stops.findIndex(s=>s.place===place);assert.ok(site>=0&&hours(site).includes('evening'),place+' has an evening class');assert.ok(existsSync('public/sky/'+e.plate+'.webp'));assert.notDeepEqual(rigFor(ride(site,true)),rigFor(ride(site)))}
