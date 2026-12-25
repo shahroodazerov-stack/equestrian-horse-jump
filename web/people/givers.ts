@@ -1,9 +1,10 @@
 // The people of the prize-giving, in the frame of the horse whose rider is honoured: a lady of
 // the committee, the president of the show and a young steward with the tray. They have
-// walked up when his picture begins. She takes the rosette off the tray, goes to the horse's head, where the
-// horse knows about her before she is there, and pins it to the end of the browband. The president
-// holds his hand up to the rider. Then they stand clear, she claps, and he has something to
-// say about it to whoever stands beside him.
+// walked up when his picture begins. The lens stands at the horse's left, so she and the steward come from the
+// other side and look towards it over the horse's nose, and only the president stands on the near side, at the knee.
+// She takes the rosette off the tray, reaches across the forehead, where the
+// horse knows about her before she is there, pins it to the end of the browband and tugs at it. The president
+// gives his hand up to the rider: palm in palm, two shakes. Then they stand clear and clap.
 //
 //   const g=givers(scene,{actor,rosette,low,times:{you,next,end}})     once the pair and its rosette are there
 //   g.pose(seconds,place,eye,rider)      before each picture; g.reach says where his hand is; g.drop() at the end
@@ -15,7 +16,8 @@ import type {Mood,Way} from '../horse/reactions'
 import {load,packOf} from './cast-body'
 import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Turn} from './cast-rig'
 import {Joy,Warm,Worry,talks} from './cast-say'
-import {moment} from './ride-moments'
+import {lapping,type Name} from '../show/honour/cuts'
+import {lasts,moment,shakes} from './ride-moments'
 
 const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const crew=['madame','president','steward'] as const
@@ -26,6 +28,7 @@ export const giversReady=()=>crew.every(w=>packOf(w))
 let asked=0
 export const giversPending=()=>{if(giversReady()||failed)return false;void fetchGivers();asked||=performance.now();return performance.now()-asked<6000}
 
+const EDGE=.046                                   // she holds the rosette by its edge, so far from the middle of it
 const HEEL=.185                                    // how much steeper her foot stands, tools/assets/people/givers.py
 const people:Record<typeof crew[number],Person>={
  madame:{who:'madame',heel:HEEL,ball:.126,wide:.066,apart:.085,beat:.31,slack:.004},
@@ -33,71 +36,93 @@ const people:Record<typeof crew[number],Person>={
  steward:{who:'steward',ball:.146,wide:.085,apart:.10,beat:.12,slack:.003}}
 // Seconds of the ceremony: when the picture of the rider begins, when the next one begins, when it is over.
 export type Times={you:number,next:number,end:number}
-export type Reach={at:T.Vector3,up:number,held:number} // the middle of his palm in the world, how far it is up, and how much of a handshake it is
+// The middle of his palm in the world, how far it is up, and how much of a handshake it is. `place` is where the palms meet and `along` the way
+// the fingers of the rider point there.
+export type Reach={at:T.Vector3,up:number,held:number,place:T.Vector3,along:T.Vector3}
 export type Givers=ReturnType<typeof givers>
 // Everything that happens has its second here, so that whoever films it can ask.
 export function score({you,next}:Times){
- const long=min(4.2,next-you),pin=you+.20*long+.30,free=pin+.62,up=free+.02,hold=up+.55,down=max(hold+.85,you+long-.10)
- return {take:you-1.15,go:you-.87,pin,free,back:down+.62,step:pin-.30,up,hold,down,away:down+.05,clap:down+2.75,word:down+4.0}
+ const long=min(5.2,next-you),pin=you+.16*long+.10,free=pin+.62,hold=max(pin+.65,you+.40*long),up=hold-.55,down=hold+1.55,back=max(free+.80,next-.65)
+ return {take:you-1.15,go:you-.87,pin,free,back,step:pin-.55,up,hold,down,away:down+.05,clap:max(back+2.2,down+1.6),word:max(back+3.6,down+3.0)}
 }
-// Where they stand. The tray keeps clear of the lens at the horse's head.
-const spots={tray:[.74,-2.10],waits:[1.26,-1.34],pins:[1.06,-.475],clear:[1.36,-1.52],his:[-.04,-1.60],hand:[.50,-.92],off:[-.06,-1.70]} as const
+// Where they stand: she and the tray on the far side of the horse, he at the knee of the rider.
+const spots={tray:[1.02,1.30],waits:[1.60,.80],pins:[1.42,.44],clear:[1.02,1.62],aside:[.95,2.32],his:[-.04,-1.60],hand:[.38,-.94],off:[-.06,-1.70]} as const
+// Where palm meets palm, and the way the fingers of the rider point there. He and the rider both have it from here.
+export const meets={at:[.32,1.695,-.460],along:[.08,-.50,-.86]} as const
 export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:rank=1}:{actor:{horse:T.SkinnedMesh,way:Way},rosette?:T.Object3D,low?:boolean,times:Times,place?:number}){
  const s=score(times),[lady,his,boy]=crew.map(w=>rig(world,people[w],low)),shadows=[lady,his,boy].map(()=>tread(world)),tray=traySet(rank),poll=actor.horse.skeleton.getBoneByName('Poll')!
  world.add(tray.root)
  const at=(k:keyof typeof spots,turn:number)=>({x:spots[k][0],z:spots[k][1],turn}),faces=(k:keyof typeof spots,x:number,z:number)=>toward(x-spots[k][0],z-spots[k][1])
- // They come from his side, across the grass, and not in one line.
- const from=(k:keyof typeof spots,lag:number,d:number):{x:number,z:number,turn:number}=>({x:spots[k][0]+.50*d+lag,z:spots[k][1]-.87*d,turn:toward(-.50*d-lag,.87*d)})
+ // They come across the grass from two sides, and not in one line. Where another horse stands at that side they come from ahead,
+ // and don't go back so far.
+ const near=rank===2||rank>3,come=(k:keyof typeof spots,lag:number,d:number,side:number):{x:number,z:number,turn:number}=>{const a=side<0?[.50,-.87]:near?[.99,.10]:[.62,.78];return {x:spots[k][0]+a[0]*d+lag,z:spots[k][1]+a[1]*d,turn:toward(-a[0]*d-lag,-a[1]*d)}}
+ const last=near?{x:1.50,z:.98}:{x:spots.clear[0],z:spots.clear[1]},aside=near?{x:1.02,z:1.55}:{x:spots.aside[0],z:spots.aside[1]}
  const P:Record<string,Path>={
-  madame:path([{at:s.take-.70-4.6,...from('waits',.30,5.7)},{at:s.take-.60,go:s.go,...at('waits',faces('waits',.80,-1.75))},{at:s.pin-.36,go:s.back,...at('pins',toward(.86,.50)),soft:.36},{at:s.back+2.0,...at('clear',faces('clear',.05,.15)),back:true}]),
-  president:path([{at:s.take+.10-4.4,...from('his',-.45,5.0)},{at:s.take+.25,go:s.step,...at('his',faces('his',.35,.4))},{at:s.step+1.0,go:s.away,...at('hand',faces('hand',.16,.1)),soft:.36},{at:s.away+1.7,...at('off',faces('off',.75,.45)),back:true}]),
-  steward:path([{at:s.take-1.05-4.6,...from('tray',.05,5.5)},{at:s.take-.85,...at('tray',faces('tray',.98,0)),soft:.7}])}
+  madame:path([{at:s.take-.70-4.6,...come('waits',.30,5.7,1)},{at:s.take-.60,go:s.go,...at('waits',faces('waits',1.22,.94))},{at:s.pin-.32,go:s.back,...at('pins',toward(-.10,-.99)),soft:.36},{at:s.back+1.9,...last,turn:toward(-.45-last.x*.4,-.20-last.z),back:true}]),
+  president:path([{at:s.take+.10-4.4,...come('his',-.45,5.0,-1)},{at:s.take+.25,go:s.step,...at('his',faces('his',.35,.4))},{at:s.step+.95,go:s.away,...at('hand',toward(-.02,1)),soft:.36},{at:s.away+1.7,...at('off',faces('off',.75,.45)),back:true}]),
+  steward:path([{at:s.take-1.05-4.6,...come('tray',.05,5.5,1)},{at:s.take-.85,go:s.back+.35,...at('tray',toward(.46,-.89)),soft:.7},{at:s.back+2.3,...aside,turn:toward(.25-aside.x,-.3-aside.z),back:true}])}
  const S=Object.fromEntries(Object.entries(P).map(([k,w])=>[k,steps(w,-1.4,times.end+2,k==='steward'?.55:k==='madame'?.47:.58,people[k as 'madame'].wide,k==='president'?1:0)]))
  // ---- What moves while they are there, in the frame of the horse.
  const pinned=rosette?.matrix.clone(),keep=rosette?{p:rosette.position.clone(),q:rosette.quaternion.clone()}:undefined,frame=new T.Matrix4(),back=new T.Matrix4(),bridle=new T.Matrix4(),head=new T.Matrix4()
- const seat=V(1.176,1.95,-.12),out=V(0,0,-1),upward=V(0,1,0),cheek=V(1.20,1.74,-.13),eyeOf=V(1.24,1.86,-.10),rider=V(-.02,2.42,0),lens=V(3,1.6,-3),nose=V(1.55,1.45,0)
- const reach:Reach={at:V(),up:0,held:0}
- const trayAt=(t:number)=>{const b=P.steward(t),sway=.006*sin(t*1.7),c=cos(b.turn),z=sin(b.turn),d=.395+.004*sin(t*.9);return {p:V(b.x+c*d,1.045+sway+.012*sin(t*5.7)*moving(P.steward,t),b.z-z*d),turn:b.turn}}
+ const seat=V(1.176,1.95,-.12),out=V(0,0,-1),upward=V(0,1,0),ahead_=V(1,0,0),cheek=V(1.20,1.74,.13),eyeOf=V(1.24,1.86,-.10),rider=V(-.02,2.42,0),lens=V(3,1.6,-3),nose=V(1.55,1.45,0),bridge=V(1.42,1.62,-.03)
+ const reach:Reach={at:V(),up:0,held:0,place:V(),along:V()}
+ const trayAt=(t:number)=>{const b=P.steward(t),sway=.006*sin(t*1.7),c=cos(b.turn),z=sin(b.turn),d=.395+.004*sin(t*.9);return {p:V(b.x+c*d,1.135+sway+.012*sin(t*5.7)*moving(P.steward,t),b.z-z*d),turn:b.turn}}
  const onTray=(t:number,x:number,y:number,z:number)=>{const q=trayAt(t),c=cos(q.turn),n=sin(q.turn);return V(q.p.x+c*x+n*z,q.p.y+y,q.p.z-n*x+c*z)}
  const own=(me:Rig,p:T.Vector3)=>me.own(p),dir=(me:Rig,x:number,y:number,z:number)=>me.inward(V(x,y,z))
  // ---- Her hands. She holds the rosette by its lower edge, the fingers behind it and the thumb in front.
  const carried=(_t:number,me:Rig):Hold=>({at:me.chest(.30,1.20,.10),to:V(.42,.80,-.38),palm:V(-.72,.52,.22),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:V(-.45,-1,.42)})
  const picks=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,.032,.058,.10)),to:dir(me,-.55,.10,-.75),palm:V(-.15,1,.05),reach:.14,off:.030,curl:-.05,thumb:.6,pinch:.7,out:V(-.4,-.8,.6)})
- const pins=(t:number,me:Rig):Hold=>{const push=.026*(1-ease((t-s.pin)/.22))+.004*sin((t-s.pin)*15)*swell(t-s.pin,.62,.1,.2);return {at:own(me,seat.clone().addScaledVector(out,.004+push)),to:dir(me,upward.x-.12-.35*out.x,upward.y-.35*out.y,upward.z+.10-.35*out.z),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:V(-.15,-1,.55)}}
- const steadies=(_t:number,me:Rig):Hold=>({at:own(me,cheek),to:dir(me,.30,.92,.10),palm:dir(me,.05,.05,1),reach:.13,off:.016,curl:.22,thumb:.25,out:V(-.2,-1,-.5)})
+ // Across the forehead, from the front: the back of her hand to the horse, the fingers behind the rosette and the thumb on it.
+ const beside=(up:number,off:number,ahead=0)=>seat.clone().addScaledVector(out,off).addScaledVector(upward,up).addScaledVector(ahead_,ahead)
+ const pins=(t:number,me:Rig):Hold=>{const push=.030*(1-ease((t-s.pin)/.22))+.004*sin((t-s.pin)*15)*swell(t-s.pin,.62,.1,.2),way=ahead_.clone().multiplyScalar(-.70).addScaledVector(upward,.55).addScaledVector(out,-.12).normalize();return {at:own(me,beside(0,.004+push).addScaledVector(way,-EDGE)),to:me.inward(way),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:dir(me,1,-.9,-.1)}}
+ // Then she takes the ribbon between two fingers and sees that it holds.
+ const tugs=(t:number,me:Rig):Hold=>({at:own(me,beside(-.150-.012*swell(t-s.free-.14,.34,.08,.2),.020)),to:dir(me,-.80*ahead_.x+.10*upward.x,-.80*ahead_.y+.10,-.80*ahead_.z-.12*out.z),palm:dir(me,out.x-.2,out.y+.35,out.z),reach:.135,off:.028,curl:.12,thumb:.7,pinch:.9,out:dir(me,1,-.7,.3)})
+ const steadies=(_t:number,me:Rig):Hold=>({at:own(me,cheek),to:dir(me,-.10,.90,-.10),palm:dir(me,-.15,.05,-1),reach:.12,off:.016,curl:.24,thumb:.25,out:dir(me,-.2,-1,.6)})
  const strokes=(t:number,me:Rig):Hold=>({...steadies(t,me),at:own(me,cheek.clone().add(V(.012*sin(t*5),.035*cos(t*5)-.02,0)))})
- // Done: the fingers close, the hand comes away from it and down.
- const opens=(_t:number,me:Rig):Hold=>({at:own(me,seat.clone().addScaledVector(out,.11).addScaledVector(upward,-.17)),to:dir(me,.35,.55,.25),palm:dir(me,.30,-.55,.65),reach:.10,off:.013,curl:.42,thumb:.15,out:V(-.2,-1,.5)})
+ // Done: the hand goes down the bridge of the nose, and there it stays while the horse blows.
+ const opens=(t:number,me:Rig):Hold=>({at:own(me,bridge),to:dir(me,-.55,.62,-.50),palm:dir(me,-.80,-.45,.10),reach:.10,off:.016+.004*sin(t*7),curl:.26,thumb:.2,out:dir(me,.6,-1,.2)})
  const folds=(j:number)=>(t:number,me:Rig):Hold=>({at:me.chest(.215,1.10+.004*sin(t*1.7),j?.035:-.030),to:V(.25,.12,j?-1:1),palm:j?V(-1,.10,0):V(-1,-.1,0),reach:.10,off:.012,curl:.38,thumb:.4,out:V(-.4,-1,j?.7:-.7)})
- const ladyRight:Turn[]=[[-9,1,folds(1)],[s.take-.48,.48,picks],[s.take+.05,.40,carried],[s.pin-.62,.62,pins],[s.free,.42,opens],[s.free+.36,.80,()=>undefined],[s.clap-.7,.6,(t,me)=>clap(t,2.55,1,me,1.40)],[s.clap+6.5,.8,folds(1)]]
+ const ladyRight:Turn[]=[[-9,1,folds(1)],[s.take-.48,.48,picks],[s.take+.05,.40,carried],[s.pin-.62,.62,pins],[s.free-.02,.26,tugs],[s.free+.46,.44,opens],[s.free+1.45,.70,()=>undefined],[s.clap-.7,.6,(t,me)=>clap(t,2.55,1,me,1.40)],[s.clap+6.5,.8,folds(1)]]
  const ladyLeft:Turn[]=[[-9,1,folds(0)],[s.take-.30,.6,()=>undefined],[s.pin-.80,.62,steadies],[s.free+.25,.40,strokes],[s.back-.15,.75,()=>undefined],[s.clap-.7,.55,(t,me)=>clap(t,2.55,0,me,1.40)],[s.clap+6.5,.8,folds(0)]]
  const face=(me:Rig)=>()=>me.eye.clone().add(V(0,-.03,0)),far=()=>V(9,1.2,-4)
- const ladyLooks:Look[]=[[-9,.5,()=>rider],[s.take-1.5,.5,t=>onTray(t,0,.02,0)],[s.take+.12,.6,()=>eyeOf],[s.pin-.55,.4,()=>seat],[s.free+.10,.45,()=>rider],[s.back+.35,.5,()=>nose],[s.back+1.15,.6,()=>rider],[s.word+.45,.6,face(his)],[s.word+2.3,.7,()=>rider]]
+ const ladyLooks:Look[]=[[-9,.5,()=>rider],[s.take-1.5,.5,t=>onTray(t,0,.02,0)],[s.take+.12,.5,()=>eyeOf],[s.pin-.62,.35,()=>seat],[s.free+.36,.35,()=>nose],[s.free+1.02,.45,()=>rider],[s.back+1.5,.6,()=>nose],[s.back+2.3,.6,()=>rider],[s.word+.45,.6,face(boy)],[s.word+2.3,.7,()=>rider]]
  // ---- His. One hand up to the rider, open, and it waits there.
- const offered=(t:number,me:Rig):Hold=>{const shake=.020*sin((t-s.hold)*13)*swell(t-s.hold-.18,.80,.15,.35);return {at:own(me,V(.30,1.63+shake,-.47)),to:dir(me,-.22,.62,.72),palm:dir(me,.93,.22,.05),reach:.10,off:.02,curl:mix(.24,.46,swell(t-s.hold-.05,s.down-s.hold+.1,.25,.3)),thumb:.25,out:V(-.1,-1,.45)}}
+ // The place is one for both, and so are the two shakes: ride-moments.ts.
+ const palms=V(...meets.at),along=V(...meets.along).normalize(),upright=V(0,1,0).addScaledVector(along,-along.y).normalize(),inner=V().crossVectors(along,upright)
+ const offered=(t:number,me:Rig):Hold=>{const on=ease((t-s.hold+.22)/.22)*(1-ease((t-s.down)/.25)),k=1-on;return {at:own(me,V(palms.x+.02*k,palms.y+shakes(t-s.hold+.75)-.035*k,palms.z-.035*k)),to:dir(me,-along.x,-along.y+.10*k,-along.z),palm:dir(me,inner.x,inner.y+.18*k,inner.z),reach:.080,off:.021,curl:mix(.16,.74,on),thumb:mix(.10,.80,on),out:V(-.1,-1,.45)}}
  const lapel=(_t:number,me:Rig):Hold=>({at:me.chest(.245,1.13,-.035),to:V(.30,-.10,1),palm:V(-1,.05,.15),reach:.10,off:.014,curl:.34,thumb:.5,out:V(-.4,-1,-.75)})
  const behind=(j:number)=>(_t:number,me:Rig):Hold=>({at:me.chest(-.185,.93+.02*j,j?.02:-.02),to:V(-.1,-.35,j?-1:1),palm:V(-1,.15,0),reach:.08,curl:.5,thumb:.4,out:V(-1,-.4,j?.6:-.6)})
  const saying=(_t:number,me:Rig):Hold=>({at:me.chest(.34,1.17+.02*sin(_t*3.1),.17),to:V(.85,.30,-.25),palm:V(-.1,.75,-.65),reach:.10,curl:.24,thumb:.1,out:V(-.6,-1,.4)})
- const hisRight:Turn[]=[[-9,1,()=>undefined],[s.take-.2,.8,behind(1)],[s.up-.42,.95,offered],[s.down,.75,()=>undefined],[s.clap+.55,.6,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word,.7,saying],[s.word+1.9,.7,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word+7,.9,()=>undefined]]
+ const hisRight:Turn[]=[[-9,1,()=>undefined],[s.take-.2,.8,behind(1)],[s.up-.50,.95,offered],[s.down,.75,()=>undefined],[s.clap+.55,.6,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word,.7,saying],[s.word+1.9,.7,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word+7,.9,()=>undefined]]
  const hisLeft:Turn[]=[[-9,1,()=>undefined],[s.take-.1,.8,behind(0)],[s.step+.1,.8,lapel],[s.down+.2,.8,()=>undefined],[s.clap+.55,.6,(t,me)=>clap(t,1.9,0,me,1.36,1.15)],[s.word,.8,lapel],[s.word+1.9,.7,(t,me)=>clap(t,1.9,0,me,1.36,1.15)],[s.word+7,.9,()=>undefined]]
- const hisLooks:Look[]=[[-9,.5,()=>rider],[s.take,.5,()=>seat],[s.up-.55,.5,()=>rider],[s.away+.55,.6,()=>eyeOf],[s.away+1.5,.6,()=>rider],[s.word-.1,.5,face(lady)],[s.word+2.0,.7,()=>rider]]
+ // Up to the face of the rider, and in the second shake over to the lady: did you see that?
+ const hisLooks:Look[]=[[-9,.5,()=>rider],[s.take,.5,()=>seat],[s.up-.55,.45,()=>rider],[s.hold+.62,.45,face(lady)],[s.hold+1.62,.45,()=>rider],[s.away+1.0,.6,()=>eyeOf],[s.away+1.9,.6,()=>rider],[s.word+1.9,.5,()=>nose],[s.word+3.0,.7,()=>rider]]
  // ---- The boy with the tray. He has been told four times not to drop anything.
  const rim=(j:number)=>(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.050,-.004,(j?1:-1)*.215)),to:V(.80,.02,(j?-1:1)*.42),palm:V(0,1,(j?-1:1)*.10),reach:.10,off:.010,curl:.16,thumb:.9,out:V(-.6,-1,(j?1:-1)*.55)})
- const boyLooks:Look[]=[[-9,.5,()=>eyeOf],[s.take-1.0,.4,t=>onTray(t,0,0,0)],[s.take+.45,.5,()=>seat],[s.free+.35,.6,()=>rider],[s.hold+.3,.4,t=>onTray(t,0,0,0)],[s.hold+1.0,.5,()=>rider],[s.clap+1.4,.5,far],[s.clap+2.6,.6,face(lady)],[s.clap+4.2,.6,()=>rider]]
+ // One of the two that still have to go has slipped. He carries the tray on one arm and puts it straight, and then he has a hand free.
+ const under=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.02,-.030,-.02)),to:V(.55,.05,.80),palm:V(0,1,0),reach:.05,off:.022,curl:.10,thumb:.3,out:V(-.4,-1,-.5)})
+ const neatens=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,.050+.010*sin(t*9),.030,-.12+.012*sin(t*6))),to:V(.80,-.35,-.45),palm:V(-.15,-1,-.1),reach:.15,off:.02,curl:.20,thumb:.6,pinch:.6,out:V(-.4,-.8,.8)})
+ const taps=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,-.050,.012+.020*max(0,sin(t*12.6)),.205)),to:V(.85,-.10,-.35),palm:V(0,-1,-.1),reach:.15,off:.012,curl:.12,thumb:.3,out:V(-.4,-1,.7)})
+ const boyRight:Turn[]=[[-9,1,rim(1)],[s.free+.10,.55,neatens],[s.free+1.45,.6,rim(1)],[s.clap+.2,.5,taps],[s.clap+5,.6,rim(1)]],boyLeft:Turn[]=[[-9,1,rim(0)],[s.free-.35,.5,under]]
+ const boyLooks:Look[]=[[-9,.5,()=>eyeOf],[s.take-1.0,.4,t=>onTray(t,0,0,0)],[s.take+.45,.5,()=>seat],[s.free+.06,.35,t=>onTray(t,.05,0,-.12)],[s.free+1.15,.5,()=>rider],[s.clap+1.4,.5,far],[s.clap+2.6,.6,face(lady)],[s.clap+4.2,.6,()=>rider]]
  // ---- The horse knows about it: the head comes down and round to her, one ear is with her, and it blinks when she is at the strap.
- const way=actor.way,before=way.follow;let now=0
+ const way=actor.way,before=way.follow;let now=0,plain:Readonly<Mood>=way.mood,made:Mood|undefined
  way.follow=(st,revision,clock)=>{
-  before?.(st,revision,clock);const m=way.mood as Mood,w=ease((now-times.you+1.5)/1.1)*(1-ease((now-s.free-.6)/1.6)),touch=swell(now-s.pin+.05,1.1,.14,.5);if(w<=0&&touch<=0)return
-  m.neck=mix(m.neck,-.20,w);m.bend=mix(m.bend,.17,w);m.head+=.03*w-.05*touch;m.lid+=.30*touch;m.ears[0]=mix(m.ears[0],-.85+.45*touch,w);m.ears[1]=mix(m.ears[1],.28,w*.8);m.nostril+=.18*w
+  // What the horse has from elsewhere stays as it is, and may even be locked: this is written on a copy.
+  before?.(st,revision,clock);if(way.mood!==made)plain=way.mood;const m:Mood=made={...plain,ears:[...plain.ears]};way.mood=m;const w=ease((now-times.you+1.5)/1.1)*(1-ease((now-s.back-.2)/1.4)),touch=swell(now-s.pin+.05,1.1,.14,.5),blows=swell(now-s.free-.18,1.0,.28,.45),grand=ease((now-s.back-.2)/1.6)
+  // It has worked: it breathes, and the nostrils are wide. Then the head goes up, because everybody claps.
+  const spent=1-.5*ease((now-times.you)/12);m.heave=max(m.heave,.55*spent);m.nostril+=.30*spent;m.neck+=.10*grand;m.ears[0]=mix(m.ears[0],.95,grand);m.ears[1]=mix(m.ears[1],.80,grand);if(w<=0&&touch<=0)return
+  // The head down and a little round to her, one ear with her. When the pin is in it blows at her sleeve.
+  m.neck=mix(m.neck,-.20,w)-.05*blows;m.bend=mix(m.bend,-.05,w)-.10*blows;m.face-=.07*blows;m.head+=.03*w-.05*touch+.06*blows;m.lid+=.30*touch+.25*blows;m.puff=max(m.puff,swell(now-s.free-.42,.5,.1,.3));m.ears[1]=mix(m.ears[1],-.80+.45*touch,w);m.ears[0]=mix(m.ears[0],.30,w*.8);m.nostril+=.18*w+.35*blows
  }
  const doing=(t:number):[Rig,Doing][]=>{
-  const wary=ease((t-s.go)/.5)*(1-ease((t-s.pin)/.4)),lent=swell(t-s.pin+.62,1.75,.55,.6),glad=ease((t-s.free+.1)/.7),told=swell(t-s.word-.75,2.3,.25,.9),given=swell(t-s.up+.5,s.down-s.up+1.1,.6,.7),say=swell(t-s.word-.1,1.75,.2,.3)
+  const wary=ease((t-s.go)/.5)*(1-ease((t-s.pin)/.4)),lent=swell(t-s.pin+.62,2.15,.55,.6),laughs=swell(t-s.free-.44,1.5,.30,.6),glad=ease((t-s.free+.1)/.7),told=swell(t-s.word-.75,2.3,.25,.9),given=swell(t-s.up+.5,s.down-s.up+1.0,.6,.7),say=swell(t-s.word-.1,1.75,.2,.3)
   return [
-   [lady,{path:P.madame,steps:S.madame,right:ladyRight,left:ladyLeft,looks:ladyLooks,lean:.02+.130*lent-.035*wary,side:.020*sin(t*.31+1),chin:.02,tilt:.05*glad*(1-lent),arms:.8,
-    face:f=>{f[Warm]=max(.35*(1-wary),.95*glad*(1-told));f[Worry]=.42*wary;f[Joy]=max(.30*glad*(1-told),.95*told);talks(f,t,s.free+.38,.75,1)}}],
-   [his,{path:P.president,steps:S.president,right:hisRight,left:hisLeft,looks:hisLooks,lean:-.035+.10*given,side:.026*sin(t*.23+2),chin:.03,arms:.75,nod:-.055*swell(t-s.hold,.5,.2,.25)-.04*swell(t-s.hold-.5,.45,.2,.2),
-    face:f=>{f[Warm]=.55+.35*given;f[Joy]=max(.75*given,.35*say);talks(f,t,s.hold+.15,.75,2);talks(f,t,s.word+.15,1.5,3)}}],
-   [boy,{path:P.steward,steps:S.steward,right:[[-9,1,rim(1)]],left:[[-9,1,rim(0)]],looks:boyLooks,lean:-.025,side:.014*sin(t*.27+3),arms:0,sway:.5,
+   [lady,{path:P.madame,steps:S.madame,right:ladyRight,left:ladyLeft,looks:ladyLooks,lean:.02+.10*lent-.035*wary-.05*laughs*(1-lent),twist:.60*lent,toes:.55*lent,side:.020*sin(t*.31+1),chin:.02,tilt:.05*glad*(1-lent),arms:.8,
+    face:f=>{f[Warm]=max(.35*(1-wary),.95*glad*(1-told));f[Worry]=.42*wary;f[Joy]=max(.34*glad*(1-told),.95*told,.92*laughs);talks(f,t,s.free+1.10,.80,1)}}],
+   [his,{path:P.president,steps:S.president,right:hisRight,left:hisLeft,looks:hisLooks,lean:-.035+.13*given,twist:.10*given,side:.026*sin(t*.23+2),chin:.03,arms:.75,nod:-.055*swell(t-s.hold,.5,.2,.25)-.04*swell(t-s.hold-.5,.45,.2,.2),
+    face:f=>{f[Warm]=.55+.35*given;f[Joy]=max(.85*given,.35*say);talks(f,t,s.hold+.10,.60,2);talks(f,t,s.word+.15,1.5,3)}}],
+   [boy,{path:P.steward,steps:S.steward,right:boyRight,left:boyLeft,looks:boyLooks,lean:-.025,side:.014*sin(t*.27+3),arms:0,sway:.5,
     face:f=>{f[Worry]=.55*(1-ease((t-s.take-.1)/.8));f[Warm]=.75*ease((t-s.free-.4)/.9);f[Joy]=.30*swell(t-s.clap-2.7,1.8,.4,.8)}}]
   ]
  }
@@ -109,8 +134,8 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
   pose(t:number,h:Place,eye:T.Vector3,saddle?:T.Vector3){
    now=t;frame.makeRotationY(h.turn).setPosition(h.x,0,h.z);back.copy(frame).invert()
    actor.horse.updateWorldMatrix(true,false);poll.updateWorldMatrix(true,false);head.copy(back).multiply(poll.matrixWorld)
-   if(pinned&&keep){bridle.compose(keep.p,keep.q,V(1,1,1)).premultiply(head);bridle.extractBasis(X,U,Z);seat.setFromMatrixPosition(bridle);upward.copy(U).normalize();out.copy(Z).normalize()}
-   cheek.set(1.215,1.775,-.118).applyMatrix4(head);eyeOf.set(1.24,1.90,-.10).applyMatrix4(head);nose.set(1.42,1.60,-.04).applyMatrix4(head)
+   if(pinned&&keep){bridle.compose(keep.p,keep.q,V(1,1,1)).premultiply(head);bridle.extractBasis(X,U,Z);seat.setFromMatrixPosition(bridle);upward.copy(U).normalize();out.copy(Z).normalize();ahead_.crossVectors(upward,out).normalize();if(ahead_.x<0)ahead_.negate()}
+   cheek.set(1.225,1.755,.112).applyMatrix4(head);eyeOf.set(1.24,1.90,-.10).applyMatrix4(head);nose.set(1.46,1.58,.03).applyMatrix4(head);bridge.set(1.440,1.615,-.035).applyMatrix4(head)
    // Bones of the horse rest in the frame of the horse: a place at rest goes with its bone.
    if(saddle)rider.copy(saddle).applyMatrix4(back);lens.copy(eye).applyMatrix4(back)
    for(const [i,[me,d]] of doing(t).entries()){const p=me.pose(t,d,h,eye.distanceTo(V(h.x,1.2,h.z)));shadows[i].set(p.feet,h,me.person.ball)}
@@ -122,27 +147,33 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
     else{
      const q=trayAt(t),k=lifted?ease((t-s.take-.02)/.24):0
      M.makeRotationY(q.turn-PI/2).multiply(new T.Matrix4().makeRotationX(-.95)).setPosition(onTray(t,.045,.055,.10)).premultiply(back.copy(head).invert()).decompose(rosette.position,rosette.quaternion,Z)
-     if(k){M.copy(lady.held(1,.14,.030)).premultiply(back).decompose(X,turned,Z);rosette.position.lerp(X,k);rosette.quaternion.slerp(turned,k)}
+     if(k){M.copy(lady.held(1,.14+EDGE,.030)).premultiply(back).decompose(X,turned,Z);rosette.position.lerp(X,k);rosette.quaternion.slerp(turned,k)}
      if(t>s.pin){const k=ease((t-s.pin)/.25);rosette.position.lerp(keep.p,k);rosette.quaternion.slerp(keep.q,k)}
     }
    }
-   reach.at.copy(his.hands[1]).applyMatrix4(frame);reach.up=swell(t-s.up+.42,s.down-s.up+.95,.9,.6);reach.held=swell(t-s.hold,s.down-s.hold,.2,.2)
+   reach.at.copy(his.hands[1]).applyMatrix4(frame);reach.up=swell(t-s.up+.42,s.down-s.up+.95,.9,.6);reach.held=swell(t-s.hold,s.down-s.hold,.2,.2);reach.place.set(...meets.at).applyMatrix4(frame);reach.along.set(...meets.along).transformDirection(frame)
   },
   show(yes:boolean){for(const p of [lady,his,boy])p.show(yes);for(const q of shadows)q.show(yes);tray.root.visible=yes},
-  drop(){way.follow=before;if(rosette&&keep){rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q)}for(const p of [lady,his,boy])p.drop();for(const q of shadows)q.drop();tray.drop()}
+  drop(){way.follow=before;if(way.mood===made)way.mood=plain;if(rosette&&keep){rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q)}for(const p of [lady,his,boy])p.drop();for(const q of shadows)q.drop();tray.drop()}
  }
  void abs;void clip;void ahead
  return self
 }
-// For the prize-giving as it is filmed (web/show/honour/stage.ts): the pair, its rosette, where it stands and the
-// shots in their order. In the one picture without movement his hand is up to the rider.
-export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.SkinnedMesh,way:Way,face:T.Object3D},ribbon?:{root:T.Object3D},place:number,s:Float32Array,cuts:readonly {shot:string,long:number}[]}){
+// For the prize-giving as it is filmed (web/show/honour/stage.ts): the pair, its rosette, where it stands, the
+// shots in their order and `all` the pairs that stand there. In the one picture without movement his hand is up to the rider.
+type Pair={who:{place:number,you?:true},s:Float32Array,friend?:{actor:{root:T.Object3D}}}
+export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.SkinnedMesh,way:Way,face:T.Object3D},ribbon?:{root:T.Object3D},place:number,s:Float32Array,cuts:readonly {shot:Name,long:number}[],all?:readonly Pair[]}){
  if(!giversReady())return
  const from=(shot:string)=>{let at=0;for(const c of o.cuts){if(c.shot===shot)return at;at+=c.long}return at},you=from('you'),one=o.cuts.length===1,long=one?4.2:o.cuts.find(c=>c.shot==='you')?.long??4,h={x:o.s[1],z:-o.s[2],turn:PI/2-o.s[3]},face=V()
  const g=givers(world,{actor:o.actor,rosette:o.ribbon?.root,times:{you,next:you+long,end:o.cuts.reduce((t,c)=>t+c.long,0)},place:o.place})
- // The rider leans down to the hand that is held up to him: his own takes it .75 s into the moment (ride-moments.ts).
- const thanks=(at:number)=>{const t=at-g.score.hold+.75;if(t>0&&t<3.2)moment(o.actor,'taken',t,{to:g.reach.at});else moment(o.actor)}
- return {...g,drop(){moment(o.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{thanks(one?g.score.hold+.5:at);o.actor.face.updateWorldMatrix(true,false);g.pose(one?g.score.hold+.5:at,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld))}}
+ // All of them are glad, each by the place (`prize` in ride-moments.ts), until they canter off. This one gives his hand as well.
+ let on=0;for(const c of o.cuts){if(lapping(c.shot))break;on+=c.long}
+ const first=o.all?.find(p=>p.who.place===1),winner=first?.s.length?V(first.s[1],2.1,-first.s[2]):undefined,others=(o.all??[]).flatMap(p=>p.friend&&p.friend.actor.root!==o.actor.root?[{actor:p.friend.actor,place:p.who.place}]:[])
+ const glad=(at:number)=>{
+  if(at>=min(on,lasts.prize)){moment(o.actor);for(const p of others)moment(p.actor);return}
+  moment(o.actor,'prize',at,{to:g.reach.place,along:g.reach.along,at:winner,place:o.place,hand:g.score.hold});for(const [i,p] of others.entries())moment(p.actor,'prize',at,{at:winner,place:p.place,hand:-9+1.3*i})
+ }
+ return {...g,drop(){moment(o.actor);for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{const t=one?g.score.hold+.5:at;o.actor.face.updateWorldMatrix(true,false);g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
 }
 const moving=(w:Path,t:number)=>{const a=w(t-.1),b=w(t+.1);return clip(Math.hypot(a.x-b.x,a.z-b.z)/.2)}
 

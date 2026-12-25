@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {backlot} from '../rig-canvas'
 import {coursesAt,stops,visit} from '../../content/circuit'
-import {design,makeOf} from '../../web/arena/fence-style'
+import {floorAt} from '../../web/arena/fence-floor'
+import {design,makeOf,polesAt} from '../../web/arena/fence-style'
 import {dress} from '../../web/arena/fences'
 import {hungBoard} from '../../web/arena/fence-boards'
 import {tonesOf} from '../../web/arena/fences'
@@ -47,7 +48,7 @@ for(const site of [1,2,4,5,8,9,13,16,18,20,25,30])for(const low of [true,false])
     assert(at.z<=.405,where+' lies '+at.z+' m before the front plane');assert(at.z>=-g.l-.35||d.kind==='water'&&at.z>-1.1,where+' lies behind '+at.z)
     assert(at.y<d.level-.05,where+' reaches the top pole '+at.y)}})
   // What is drawn loose is what the physics lets fall, piece by piece.
-  const f=obstacle(sc,c,g,i,low,undefined,enamel),loose=f.local.children.filter(o=>o.userData.jumpingPole),plan=planOf(c,g).rails
+  const f=obstacle(sc,c,g,i,low,undefined,enamel),loose=f.local.children.filter(o=>o.userData.jumpingPole),plan=planOf(c,g,polesAt(c,g),floorAt(c,g)).rails
   assert.equal(loose.length,plan.length,where);loose.forEach((o,k)=>{assert(Math.abs(o.position.y-plan[k].y)<1e-6,where+' piece '+k);assert(Math.abs(o.position.z+plan[k].z)<1e-6,where+' piece '+k)})
   d.hung.forEach((h,n)=>{const b=new T.Box3().setFromObject(hungBoard(d,h,n,g.w,tonesOf(d),low,enamel),true),s=b.getSize(new T.Vector3())
    assert(s.y<=h.height+.06&&s.y>h.height*.7,where+' board '+s.y+' for '+h.height);assert(s.z<.12&&Math.abs(b.min.y+b.max.y)<.09,where+' middle '+(b.min.y+b.max.y)/2)})

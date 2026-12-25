@@ -61,15 +61,19 @@ def cluster(k):
     core=np.exp(-((U-.2*way*(V-.5))**2+(2*V-1)**2)/.16)
     return np.maximum(d,web*core*.5)
 def grains(k):
-    r=np.random.default_rng(1510+k);d=np.zeros((W,W))
-    cx=[(r.normal(0,.22),r.normal(0,.22),.12+.18*r.random()) for _ in range(7)]
+    # A handful in the air: grains too small to count, thick here and torn there, with a few crumbs in it.
+    r=np.random.default_rng(1510+k);d=np.zeros((W,W));q=np.hypot(U,2*V-1);lean=r.uniform(-.5,.5)
+    field=.50*noise(r,3,3)+.32*noise(r,7,7)+.18*noise(r,17,17);thick=np.clip((field-.30)*2.6,0,1)**1.3*smooth(1.,.10,q*(1+.25*lean*U))
+    x,y=r.integers(0,W,(2,190000));keep=np.nonzero(r.random(190000)<thick[y,x])[0][:30000];tall=.22+.78*r.random(len(keep))**1.4;big=1.0+2.1*r.random(len(keep))**4
+    for i,t,R in zip(keep,tall,big):
+        cx,cy=x[i],y[i];e=int(R)+1
+        if cx<e or cy<e or cx>=W-e-1 or cy>=W-e-1:continue
+        Y,X=np.mgrid[-e:e+1,-e:e+1];np.maximum(d[cy-e:cy+e+1,cx-e:cx+e+1],np.clip(1.25-(X*X+Y*Y)/(R*R)*.6,0,1)*t,out=d[cy-e:cy+e+1,cx-e:cx+e+1])
+    c=np.zeros((W,W))
     def at():
-        x,y,s=cx[r.integers(7)] if r.random()<.7 else (0,0,.36)
-        return x+r.normal(0,s),.5+.5*(y+r.normal(0,s)),1,r.random()*6
-    drops(r,d,2600,.0045,.024,5.,at,1.7)
-    drops(r,d,9,.03,.075,1.6,at,1.4)
-    lump=.72+.5*(noise(r,60,60)-.5)+.4*(noise(r,110,110)-.5)
-    return np.clip(d*lump*1.15,0,1)
+        x,y=r.normal(0,.36,2);return x,.5+.5*y,1,r.random()*6
+    drops(r,c,34,.010,.040,2.,at,1.5)
+    return np.maximum(d,np.clip(c*(.72+.5*(noise(r,60,60)-.5)+.4*(noise(r,110,110)-.5))*1.2,0,1))
 def mist():
     r=np.random.default_rng(7);q=np.hypot(U,2*V-1)
     f=.5*noise(r,4,4)+.3*noise(r,9,9)+.2*noise(r,21,21)

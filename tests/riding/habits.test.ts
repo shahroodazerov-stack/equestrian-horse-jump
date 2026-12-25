@@ -11,7 +11,9 @@ for(const [help,tall,n,names] of [['expert',130,3,['legs twice a second','legs e
  const r=tryHabit(habits[name],tall,n,presets[help])
  assert.equal(r.clear,0,`${name}, ${help}, ${tall}: somebody came home clear`)
  if(help==='expert')assert.ok(r.home<.5,`${name} got home without any help: ${r.home}`)
- else if(r.home)assert.ok(r.faults>8,`${name}, ${help}: only ${r.faults} faults`)
+ // Since riding 30 a fence ridden past no longer ends the round of who has his turns ridden for him, so
+ // rounds that were out before are home now and count here. Still more than a rail and a half.
+ else if(r.home)assert.ok(r.faults>6,`${name}, ${help}: only ${r.faults} faults`)
  said.push(`${help}, ${name}: ${r.home?r.faults.toFixed(0)+' faults':'not home'}`)
 }
 let clean=0,faults=0;const n=10
