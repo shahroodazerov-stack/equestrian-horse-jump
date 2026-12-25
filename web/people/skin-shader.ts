@@ -112,8 +112,9 @@ const pars=`
  // The fold from the wing of the nose to beside the mouth, 1 at its bottom. A smile draws it, a wrinkled nose helps.
  float furrow(vec3 p,float wide){
   bool r=p.z>0.;float much=smoothstep(.12,.95,(r?faceNow[2].x:faceNow[1].w)+.30*(r?faceNow[1].y:faceNow[1].x)+.45*(r?faceNow[3].x:faceNow[2].w)),t=(fold.y-p.y)/(fold.y-fold.w);
-  if(much<=0.||t<-.3||t>1.5||p.x<-.06)return 0.;
-  float u=max(t,0.),lean=(fold.z-fold.x)/(fold.y-fold.w),d=(abs(p.z)-fold.x-(fold.z-fold.x)*pow(max(u,1e-3),.72))/sqrt(1.+lean*lean),w=max(mix(.0017,.0034,clamp(t,0.,1.)),wide);
+  // Even at rest it is there in a grown face, broad and soft. Only a laugh makes a line of it.
+  much=max(much,.20*min(years,1.4));if(t<-.3||t>1.5||p.x<-.06)return 0.;
+  float u=max(t,0.),lean=(fold.z-fold.x)/(fold.y-fold.w),d=(abs(p.z)-fold.x-(fold.z-fold.x)*pow(max(u,1e-3),.72))/sqrt(1.+lean*lean),w=max(mix(.0017,.0034,clamp(t,0.,1.))*mix(2.3,1.35,smoothstep(.25,.9,much)),wide);
   return much*smoothstep(-.16,.12,t)*smoothstep(1.42,.80,t)*exp(-d*d/(w*w));
  }
  float dice(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -198,10 +199,19 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
    .replace('#include <map_fragment>',`
     vec3 p_=texture2D(pigment,at_,-.7).rgb,s_=texture2D(shade,at_).rgb;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=max(0.,p_.b-.16)/.756;pit_=p_.b/.13*smoothstep(.19,.135,p_.b);
+    // The strap presses into the cheek: beside it the skin falls away into a thin soft shade, or it lies there like a drawn band.
+    float z0_=abs(body.z),y0_=body.y,groove_=(1.-step(.5,meat_))*smoothstep(.01,.13,.90-.5*(texture2D(shade,at_,2.5).r+texture2D(shade,at_,3.7).r))*smoothstep(.70,.90,s_.r)*max(smoothstep(.030,.010,y0_)*smoothstep(.040,.048,z0_)*smoothstep(-.060,-.045,body.x),smoothstep(-.074,-.082,y0_)*smoothstep(.004,.012,z0_)*smoothstep(-.050,-.030,body.x));
     {float s0=smoothstep(.86,.60,s_.r)*slid_;s_.r=mix(s_.r,.84,s0);covered_=s0;}
-    open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=0.;
+    open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
+    // No face has one hue. Cheek, nose and ear are red, the brow has little blood under it and looks yellow, the hollow of the eye
+    // is brown, chin and jaw are paler, the neck is flushed in patches.
+    if(meat_<.5&&under_>-.5&&under_<.5){
+     float face_=step(-.055,body.x),cheek_=exp(-pow((z0_-.044)/.020,2.)-pow((y0_+.034)/.019,2.))*face_,tip_=smoothstep(.018,.007,z0_)*smoothstep(-.020,-.034,y0_)*smoothstep(-.054,-.045,y0_),brow_=smoothstep(.018,.034,y0_)*face_,jaw_=smoothstep(-.056,-.074,y0_)*smoothstep(-.112,-.100,y0_)*smoothstep(-.060,-.035,body.x);
+     float orbit_=exp(-pow((z0_-.031)/.0185,2.)-pow((y0_-.0015)/.0135,2.))*face_,ear0_=smoothstep(.050,.060,z0_)*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,y0_)*smoothstep(.040,.030,y0_),neck_=smoothstep(-.095,-.115,y0_-.35*min(0.,body.x+.05));
+     blood+=(.42*cheek_+.55*tip_+.55*ear0_+.30*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=1.-.24*orbit_;
+    }
     // After a round forehead, nose and upper lip are damp. The cheeks stay matt and burn from within.
     damp_=0.;
     if(heat>0.&&meat_<.5&&under_>-.5&&under_<.5){
@@ -277,7 +287,10 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      float px=length(fwidth(at_))*2048.;roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
      if(run_>0.){vec3 up_=frame_[1]-Ng_*dot(frame_[1],Ng_);normal=normalize(mix(normal,Ng_,.92*run_)+run_*.62*(tilt_.x*sign(body.z)*normalize(frame_[2])+tilt_.y*normalize(up_)));roughnessFactor=mix(roughnessFactor,.07,run_);dull_=mix(dull_,1.,run_);albedo_*=1.-.16*run_;}
      if(meat_<.5&&under_>-.5&&under_<.5){
-      float w_=length(fwidth(body)),laugh_=furrow(body,.9*w_),line_=creases(body,.9*w_),deep_=line_+laugh_*.00060*min(years,1.3);vec2 slope=vec2(dFdx(deep_),dFdy(deep_));
+      float w_=length(fwidth(body)),laugh_=furrow(body,.9*w_),line_=creases(body,.9*w_),deep_=line_+laugh_*.00060*min(years,1.3);
+      // The cord that runs from behind the ear to the collarbone, with a hollow before and behind it. Without it a neck is a column.
+      float down0_=clamp((-.055-body.y)/.145,0.,1.),cord_=smoothstep(-.056,-.082,body.y)*(1.-step(.0,body.x))*(1.-scalp_),off_=(atan(abs(body.z),body.x+.088)-mix(1.45,.22,down0_))*.041;
+      deep_-=cord_*.0022*exp(-pow(off_/.0075,2.));open2_*=1.-cord_*.30*(exp(-pow((off_+.0145)/.0080,2.))+.6*exp(-pow((off_-.0145)/.0080,2.)));vec2 slope=vec2(dFdx(deep_),dFdy(deep_));
       vec3 r1=cross(q1,Ng_),r2=cross(Ng_,q0);float d_=dot(q0,r1);vec3 g_=sign(d_)*(slope.x*r1+slope.y*r2);
       normal=normalize(normal+g_/max(abs(d_),1e-12));float full_=min(1.,line_/.00026);open2_*=(1.-.30*full_)*(1.-.56*laugh_);albedo_*=mix(vec3(1.),vec3(.95,.84,.80),laugh_);dull_*=1.-.5*full_;albedo_*=mix(vec3(1.),vec3(.94,.85,.82),full_);
       // Drops as fine as a pin's head, only where one is near enough to see them.
@@ -327,6 +340,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-67'
+ m.customProgramCacheKey=()=>'living-skin-69'
  return m
 }

@@ -64,7 +64,7 @@ export function effort(t:number,fly:number):Part{
 }
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
- return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.036*much*mouth,blow:.15*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+ return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.115*much*mouth,blow:.20*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
 }
 export function wince(t:number,a:number,side:number):Part{
  // He hears it before he feels it. Then it makes him angry, and that lasts a little longer.
@@ -152,7 +152,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  // photographs has it. Over a fence there is less of it, because then the eyes have to be seen.
  if(!c.night&&!c.circuit?.floodlights&&c.circuit?.hour!=='evening'){
   const glare=(1-.55*(air?smooth(jumped/.35):1-smooth(landed/.5)))*(.92+.08*stir(.37,.61))*(1-.8*shock),{lids}=tempers[who]??tempers[0]
-  f.cheekL+=.30*lids*glare;f.cheekR+=.26*lids*glare;f.browDownL+=.17*glare;f.browDownR+=.20*glare;f.down+=.07*glare
+  f.cheekL+=.30*lids*glare;f.cheekR+=.26*lids*glare;f.browDownL+=.17*glare;f.browDownR+=.20*glare;f.down+=.07*glare;f.close+=.07*lids*glare
  }
  const next=c.g[min(c.g.length-1,max(0,s[24]))],end=endOf(scene,tick,s)
  // ---- The next fence. Once the last one lies behind him, there is none.
@@ -171,9 +171,10 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   f.gaze+=.018*sin(3.1*t)*sin(1.27*t+1)*(1-near)
   // When it goes well one sees it only between the fences, and in the eyes alone: with the corners of the mouth up she
   // looked as if she rode past friends. In photographs from the ring every mouth is straight or a little sour, the brow is low.
-  // On a long way to the next fence the lips part a little for the breath, more towards the end of the round.
+  // On a long way to the next fence the lips part for the breath, a finger wide and dark between them, more towards the end of
+  // the round. Riders at work have it in most photographs, and ours had the mouth of a passport.
   const good=clip((s[St.Trust]??.5)*1.4-.4)*(end.clean?1:.3)*(1-near)*(landed<9?1:0),work=smooth((s[4]-2)/2)
-  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.down+=.12*work;f.browDownL+=.10*work;f.browDownR+=.08*work;f.press-=.05*work;f.jaw+=.045*work*f.heat*(1-seen*smooth((5.6-tau)/1.2))*(.75+.25*sin(4.4*t))}
+  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.down+=.12*work;f.browDownL+=.10*work;f.browDownR+=.08*work;f.press-=.05*work;f.jaw+=.105*work*(.45+.55*f.heat)*(1-seen*smooth((5.6-tau)/1.2))*(.75+.25*sin(4.4*t))}
  }
  if(air)f.blinks=false
  if(jumped<.5)add(f,looking(-jumped))
