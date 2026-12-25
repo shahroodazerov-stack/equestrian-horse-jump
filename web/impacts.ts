@@ -48,7 +48,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
  // How a canter goes, see sound/ear.ts: the push under a hind foot, the weight on
  // a forefoot, and the hurry in all four. `good` is how well an aid or a jump was.
  deep?:number,dull?:number,hard?:number,good?:number,
- // Seconds after its tick, when the ride ends before a thing has fallen.
+ // Seconds after its tick: the ride ends before a thing has fallen, or a foot is drawn a little later.
  late?:number}
 // What one kind can be besides itself. Of the breath a snort, a grunt and a short
 // blow at something he has seen. Of the leather the saddle under a rider who is
@@ -208,6 +208,7 @@ export class Impacts{
    this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed)*(1+.092*change),e.limb,
     pace-(landing?.085:0)+.048*change-.017*outside*gallop)
    const foot=this.hits[this.hits.length-1]
+   if(e.impression?.late)foot.late=e.impression.late
    if(s[6]>=3&&(c.mode===0||c.mode===3)&&c.g.length>1&&!landing){
     const g=s[20]>0&&s[20]===s[24]?c.g[s[20]]:undefined
     foot.level*=10**(gather(g?.k?Math.max(0,s[21]-2)/Math.max(3,s[4]):9)/20)

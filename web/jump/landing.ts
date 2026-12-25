@@ -22,6 +22,8 @@ export const since=25
 // a second already, and in a slow film both are one blow. A real horse has the trunk on the first leg alone for a moment.
 export const AFTER=.052
 const TOLD=.022
+// So its print, its sound and the sand it throws are due this many seconds after the step of the core.
+export const LATER=AFTER-TOLD
 // Metres that the leading foot stands farther on than the core has it.
 const APART=.20
 // Seconds before the touch in which the leg opens forward and comes back.

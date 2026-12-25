@@ -11,8 +11,8 @@
 //
 // It needs no library, like world.cpp: bash tools/compile-ride31.sh
 #include "court/horse.h"
-#include "world/over.h"
-#include "world/rider.h"
+#include "old/29/world/over.h"
+#include "old/29/world/rider.h"
 #define ABI extern "C" __attribute__((used,visibility("default")))
 using solid::least;using solid::most;using solid::within;using solid::positive;using solid::root;using horse::toward;
 constexpr float dt=1.f/120,pi=3.141592654f;
