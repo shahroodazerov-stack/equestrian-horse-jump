@@ -6,7 +6,7 @@ import {Core} from '../../web/ride/core'
 import {ownShare} from '../../web/dressage'
 import {scoreMark,test} from '../../content/tests'
 import {dressage} from '../../content/courses'
-import {empty,hash,type Controls} from '../../web/sim'
+import {empty,type Controls} from '../../web/sim'
 import {packAssists,presets,St} from '../../content/ride-events'
 import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
@@ -34,7 +34,7 @@ for(const [name,least,f] of [
 ] as [string,number,(x:number[])=>void][]){const r=rideTest(wasm,'gp',heavy(f));assert.ok(r.done&&r.score<own-least,`${name}: ${r.score.toFixed(1)} against ${own.toFixed(1)}`);said.push(`${name} ${r.score.toFixed(0)}`)}
 // The same aids are the same ride, and one that was put away goes on where it was.
 {
- const a=rideTest(wasm,'event',aids()),b=ridden.event[1];assert.equal(hash(Array.from(a.state)),hash(Array.from(b.state)),'the same ride twice')
+ const a=rideTest(wasm,'event',aids()),b=ridden.event[1];assert.deepEqual(Array.from(a.state),Array.from(b.state),'the same ride twice')
  const c=dressage('event','event'),one=new Core(wasm,c,{start:2}),two=new Core(wasm,c,{start:2}),x=[.3,0,.1,.4,0,0,0,0,.5,.75]
  for(let i=0;i<1500;i++)one.step(x as any,()=>{})
  two.restore(one.snapshot());for(let i=0;i<1500;i++){one.step(x as any,()=>{});two.step(x as any,()=>{})}
