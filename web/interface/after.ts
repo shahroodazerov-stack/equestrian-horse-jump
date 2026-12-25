@@ -160,10 +160,17 @@ export function behind(q:Sheet){
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,app.course.g[j.index].w).grade||1,tick:j.tick,height:app.course.g[j.index].h})))
 }
 // R rides again from anywhere, also while the horse still canters out of the ring.
+// The button that restarts a round does the same on a controller.
+function rideAgain(){
+ if(!['results','away'].includes(app.screen))return
+ if(app.screen==='away')goOn(true)
+ const at=(a:string)=>ui.querySelector<HTMLElement>(`.after [data-act=${a}]`)
+ ;(at('start')??at('again')??at('first-night'))?.click()
+}
 window.addEventListener('keydown',e=>{
  if(e.code!=='KeyR'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||!['results','away'].includes(app.screen))return
- const b=()=>ui.querySelector<HTMLElement>('.after [data-act=start],.after [data-act=again]')
- e.preventDefault();e.stopImmediatePropagation();if(app.screen==='away')goOn(true);b()?.click()
+ e.preventDefault();e.stopImmediatePropagation();rideAgain()
 },true)
+on('pad-again',rideAgain)
 on('prizes',()=>{given=app.lastResult;if(!ceremony())action(app.course.entry?'c-prize':'whole')})
 export const cursor=()=>take(ui.querySelector<HTMLElement>('.after [data-first]'))

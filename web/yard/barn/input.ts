@@ -37,7 +37,8 @@ export function input(canvas:HTMLElement,keys:boolean|(()=>boolean)=false):Input
     pace=Math.min(1,pace+dt*2.6);let x=0,y=0;for(const k of held){x+=arrows[k][0];y+=arrows[k][1]}
     hand.x=clip(hand.x+x*(.25+pace)*dt,-1,1);hand.y=clip(hand.y+y*(.25+pace)*dt,-1,1)
    }else pace=0
-   const g=navigator.getGamepads?.().find(q=>q?.connected);if(!g)return
+   // Of several controllers the one that is in use.
+   const all=[...navigator.getGamepads?.()??[]].filter(q=>q?.connected),g=all.find(q=>Math.hypot(q!.axes[0]??0,q!.axes[1]??0)>.2||(q!.buttons[7]?.value??0)>.25||q!.buttons[0]?.pressed)??all[0];if(!g)return
    const dead=(v:number)=>Math.abs(v)<.16?0:(v-Math.sign(v)*.16)/.84,x=dead(g.axes[0]??0),y=dead(g.axes[1]??0),press=(g.buttons[7]?.value??0)>.25||!!g.buttons[0]?.pressed
    if(x||y||press){pad=hand.on=true;self.by='pad'}
    if(!pad)return

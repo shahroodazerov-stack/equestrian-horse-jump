@@ -65,7 +65,7 @@ import {curtain} from '../../interface/curtain'
 export function begin(again=false){
  app.grace=breath=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
- const from=app.screen
+ const from=app.screen;input.fresh()
  const day=dayOf(app.course),version=ridingOn(app.course,day);if(day)app.tiredFrom=day.fatigue
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  // Once more the same: the ride before, or the one that is still going on.
@@ -190,7 +190,7 @@ function record(e:RideEvent){
 }
 // What the horse gives back to hands and seat: web/hands/pulse.ts.
 const pulse=new Pulse()
-const play=(f:Felt|undefined)=>{if(f)rumble(input.index,f.kind,app.cfg.rumble,f.hands,f.much)}
+const play=(f:Felt|undefined)=>{if(f)rumble(input.motor,f.kind,app.cfg.rumble,f.hands,f.much)}
 // A blink beside the strap for every stride, for riders who cannot hear them.
 function beat(){
  if(!app.cfg.captions)return
