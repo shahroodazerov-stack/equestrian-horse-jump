@@ -43,9 +43,9 @@ const legs=p=>p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{co
  const go=()=>{if(!document.querySelector('#hud'))return on&&key('keyup');const now=performance.now()%540<170;if(now!==on)key((on=now)?'keydown':'keyup');requestAnimationFrame(go)};go()})
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
-// the test hangs up the lines that come later.
-async function hub(p){
- if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel','career','night-home','cities'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
+// the test hangs up the lines that come later, or only the one that it wants to press.
+async function hub(p,only){
+ if(await p.locator('.home').count())await p.evaluate(only=>{for(const a of only?[only]:['circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}},only)
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
@@ -231,7 +231,7 @@ async function there(p){
 }
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40);await there(p)}
+ for(const [k,a] of path.entries()){await (a==='else'?hub(p,path[k+1]):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40);await there(p)}
  await p.waitForTimeout(240)
 }
 try{

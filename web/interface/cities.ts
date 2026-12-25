@@ -3,7 +3,7 @@
 // Whoever has only ridden one of them never gets here from the main menu: there one press rides.
 import {stops} from '../../content/circuit'
 import {placeAt} from '../../content/season-plan'
-import {counted,tr} from '../../content/text'
+import {counted,say,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {page} from '../app/flow'
 import {ordinal,teamFlag} from '../app/format'
@@ -17,8 +17,10 @@ import {airOf,horseAt,isWide} from './pictures'
 import {rider} from './names'
 import './stage.css'
 import './place.css'
+import './cities.css'
 let at=0
 const siteOf=()=>places[at].site
+// Under it stands what the course asks for: where the way inside lies, which is what the time hangs on.
 // What was ridden there, and who is next. Before the first round that is the last name.
 function standing(site:number){
  const c=clockCourse(app.horse,site),b=bestOf(app.disk,c.id),rows=board(c),time=b&&total(b)
@@ -27,7 +29,7 @@ function standing(site:number){
 function told(){
  const {c,rows,time,place,next}=standing(siteOf()),stop=stops[siteOf()]
  const mine=time===undefined?tr`First to beat: ${rider(next!.name)}, ${next!.time.toFixed(2)} s`:next?tr`${rider(next.name)} is ${(time-next.time).toFixed(2)} s ahead`:tr`Nobody was ever quicker here`
- return `<aside class="told"><p class="at">${teamFlag(placeAt(siteOf()).flag)}<b>${stop.name}</b></p><p class="facts">${time===undefined?'':`<b>${time.toFixed(2)} s</b><b>${tr`${ordinal(place)} of ${rows.length+1}`}</b>`}<b>${counted(fencesOf(c),'fence')}</b></p><p class="best">${mine}</p></aside>`
+ return `<aside class="told"><p class="at">${teamFlag(placeAt(siteOf()).flag)}<b>${stop.name}</b><span>${counted(fencesOf(c),'fence')}</span></p><p class="best">${time===undefined?'':`<b>${tr`${time.toFixed(2)} s, ${ordinal(place)} of ${rows.length+1}`}</b> `}${mine}</p><p class="way">${say(c.question)}</p></aside>`
 }
 const lines=()=>`<div class="body lines">${places.map(({site},i)=>{const {time,place}=standing(site);return `<button data-act="town${i}" aria-pressed="${i===at}">${stops[site].city}${time===undefined?'':`<small>${ordinal(place)}</small>`}</button>`}).join('')}</div>`
 const foot=()=>`<footer class="bar"><div class="actions"><button class="primary" data-act="town-ride">${tr`Ride`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
@@ -36,7 +38,7 @@ export function cities(){
  page('cities')
  at=Math.max(0,places.findIndex(p=>p.site===lastPlace(app.disk)))
  const won=places.filter(p=>standing(p.site).place===1).length
- ui.innerHTML=`<div class="cover stage panel lined arrive"><img class="ground" alt=""><header><h1>${tr`Against the clock`}</h1>${won?`<p>${tr`First in ${won} of ${places.length}`}</p>`:''}</header></div>`
+ ui.innerHTML=`<div class="cover stage panel lined clocktour arrive"><img class="ground" alt=""><header><h1>${tr`Against the clock`}</h1>${won?`<p>${tr`First in ${won} of ${places.length}`}</p>`:''}</header></div>`
  show();take(ui.querySelector<HTMLElement>('.primary'))
 }
 function show(here=''){
