@@ -10,6 +10,7 @@ import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,studs,s
 import {homeJacket} from './costume/home-jacket'
 import {endNeck} from './costume/neck'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
+import {dyed} from './costume/dye'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {picture as photo} from './view/textures'
@@ -105,9 +106,9 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const rgb=(h:number)=>new T.Color(h)
  const [hairTone,tip]=(hairs[kit.hair]??hairs.brown).map(rgb),ink=(h:string)=>new T.Color(h)
  // A tailcoat is dark whatever the colours of the yard.
- const coat=ink(kit.jacket)
+ const coat=dyed(ink(kit.jacket))
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
- const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
+ const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):dyed(ink(kit.collar)).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):home?ink(home.jacket):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),shade=noShade()
  // The sun that has crossed a hair comes out redder than it went in. Even a red head is not as red as that.

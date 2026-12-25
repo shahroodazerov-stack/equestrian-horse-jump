@@ -15,6 +15,7 @@
 //  a mistake        they hold on to the mane and let go one after the other
 //  at rest          one of them settles the spare rein, strokes the mane with the thumb, opens and closes once
 // All of it is a function of the state at one tick. Which hand begins and how often comes from the tick of the landing.
+import {seat} from '../view/saddle'
 import {Matrix4,Quaternion,Vector3} from 'three'
 import type {SkinnedMesh} from 'three'
 import {V,clip,mix} from '../mesh'
@@ -125,7 +126,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3)
  // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
  const share=air?.84:.70,on=share*(q.face.x-.10),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-2.431)/.16)
- const lens=calm?{x:-.12,y:2.43+.85*q.h+.12*comes,z:q.face.z,down:.262,half:PI/6}:{x:-.12+(on<0?.2*Math.tanh(on/.2):.32*Math.tanh(on/.32)),y:2.41+.97*q.h+to*mix(1,to<0?.35:1,aloft),z:q.face.z,down:.262-.042*comes+.014*meet,half:PI/6}
+ const lens=calm?{x:-.12,y:2.43+.85*q.h+.12*comes,z:q.face.z,down:.262,half:seat.lens*PI/360}:{x:-.12+(on<0?.2*Math.tanh(on/.2):.32*Math.tanh(on/.32)),y:2.41+.97*q.h+to*mix(1,to<0?.35:1,aloft),z:q.face.z,down:.262-.042*comes+.014*meet,half:seat.lens*PI/360}
  // So far below his horizon a thing lies that is at this height of the picture, from the top. In a turn the picture tips
  // with him by a part of the lean, and the outer hand goes down in it.
  const tips=calm?0:.28

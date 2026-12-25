@@ -124,7 +124,15 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
   flocks.push(...mine)
  }
  root.userData.flocks=flocks
- return (s:Float32Array)=>{const t=s[0],px=s[1]+.9*s[4]*Math.sin(s[3]),pv=s[2]+.9*s[4]*Math.cos(s[3]);for(const o of flocks){
+ // One mesh holds every flock of its kind in the country. It is drawn while one of them is near enough to be seen
+ // or in the air, and throws shadows while they could fall next to the horse.
+ const kinds_=new Map<T.Mesh,number>();for(const o of flocks)kinds_.set(o.mesh,0);
+ const all=(m:T.Mesh)=>m.geometry.getAttribute('go').count
+ return (s:Float32Array)=>{const t=s[0],px=s[1]+.9*s[4]*Math.sin(s[3]),pv=s[2]+.9*s[4]*Math.cos(s[3]);
+  for(const m of kinds_.keys())kinds_.set(m,Infinity)
+  for(const o of flocks){const d=t<o.left?Math.hypot(o.x-px,o.v-pv):t-o.left<1900?0:Infinity;if(d<kinds_.get(o.mesh)!)kinds_.set(o.mesh,d)}
+  for(const [m,d] of kinds_){(m.geometry as T.InstancedBufferGeometry).instanceCount=d<160?all(m):0;m.castShadow=d<30}
+  for(const o of flocks){
   let left=o.left;if(t<left)left=Infinity;if(left===Infinity&&(Math.hypot(o.x-px,o.v-pv)<o.alarm*(.35+.65*Math.min(1,s[4]/7))))left=t
   // In the air the ball grows with them. After a quarter of a minute they are gone.
   const g=o.mesh.geometry as T.InstancedBufferGeometry,up=left===Infinity?0:(t-left)/120;g.boundingSphere!.radius=rest+1.6*o.pace*Math.min(up,16);g.instanceCount=up>16?0:o.n
