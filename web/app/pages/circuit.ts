@@ -1,4 +1,4 @@
-import {tr} from '../../../content/text'
+import {say,spelt,tr} from '../../../content/text'
 import {coursesAt,firstHour,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
 import {byEase,landOf,trails} from '../../../content/country'
 import {Course} from '../../../content/courses'
@@ -58,7 +58,7 @@ function classRow(){
 // The name of the place, as large as it goes, and after it the names of the next ones.
 function names(){
  const at=Math.max(0,order.indexOf(app.site)),turned=[...order.slice(at),...order.slice(0,at)]
- return `<div class="towns">${turned.map((i,k)=>`<button data-act="city${i}" aria-pressed="${!k}"${k?'':` style="--len:${stops[i].city.length}"`}${k>6?' tabindex="-1"':''}>${stops[i].city}</button>`).join('')}</div>`
+ return `<div class="towns">${turned.map((i,k)=>`<button data-act="city${i}" aria-pressed="${!k}"${k?'':` style="--len:${stops[i].city.length}"`}${k>6?' tabindex="-1"':''}>${spelt(stops[i].city)}</button>`).join('')}</div>`
 }
 function place(){
  const q=stops[app.site],p=placeAt(app.site),c=fair(),h=hours(app.site),dampened=underSky(c)?toRider(withWeather(c)):''
@@ -68,8 +68,8 @@ function place(){
 // Open country: one list at the left, and the picture changes with the line.
 function lands(){
  const trail=trails[app.wild],land=landOf(trail)!,best=bestLine(trail),beat=toBeatLine(trail)
- return `<div class="body lines">${byEase.map(i=>`${press('land'+i,i===app.wild)}${landOf(trails[i])!.name}${rankOn(trails[i])?`<small>${rankOn(trails[i])}</small>`:''}</button>`).join('')}</div>
- <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${land.city}</b><span>${land.region}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fences(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${[beat,best].map(q=>q?`<p class="best">${q[0]} <b>${q[1]}</b></p>`:'').join('')}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
+ return `<div class="body lines">${byEase.map(i=>`${press('land'+i,i===app.wild)}${say(landOf(trails[i])!.name)}${rankOn(trails[i])?`<small>${rankOn(trails[i])}</small>`:''}</button>`).join('')}</div>
+ <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${say(land.city)}</b><span>${say(land.region)}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fences(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${[beat,best].map(q=>q?`<p class="best">${q[0]} <b>${q[1]}</b></p>`:'').join('')}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
  <footer class="bar"><div class="actions"><button class="primary" data-act="enterLand">${tr`Ride`}</button>${underSky(trail)?turn('weather',chosen.sky,skies):''}</div>`
 }
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)
@@ -85,7 +85,7 @@ export function circuit(){
  app.grandPrix=undefined
  const title=app.wild<0?tr`Grand Prix`:tr`Cross-country`
  ui.innerHTML=`<div class="cover stage panel ${app.wild<0?'tourpage':'lined'} ${air()} arrive"><img class="ground" alt="" style="${stand()}" src="./venues/${picture()}.webp"><header><h1>${title}</h1></header>${foot(inside())}</div>`
- announce(title+(app.wild<0?', '+stops[app.site].city:''));ahead()
+ announce(title+(app.wild<0?', '+spelt(stops[app.site].city):''));ahead()
 }
 const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
 // The pictures of the next two places are there before anybody goes on.
@@ -105,7 +105,7 @@ function show(by=0){
  root.classList.remove('rainy','floodlit','late');const now=air();if(now)root.classList.add(now)
  root.style.setProperty('--from',String(by));root.classList.remove('turned');void root.offsetWidth;if(by)root.classList.add('turned')
  take(ui.querySelector<HTMLElement>(`[data-act="${at}"]`)??ui.querySelector<HTMLElement>('.events [aria-pressed=true]')??ui.querySelector<HTMLElement>('.primary'))
- announce(app.wild<0?stops[app.site].city:landOf(trails[app.wild])!.name);ahead()
+ announce(app.wild<0?spelt(stops[app.site].city):say(landOf(trails[app.wild])!.name));ahead()
 }
 function choose(act:string,id:number){
  if(act==='city'){app.site=id;app.sand=stops[id].sand;if(!turned)app.hour=firstHour(id)}else app.wild=id

@@ -30,6 +30,8 @@ function ready(n:Next){
  }
  const own=going=work().catch(e=>console.error(e)).finally(()=>{if(going===own)going=undefined})
 }
+// Whoever needs the canvas himself: what is being built stops at its next pause.
+export function stopReady(){clearTimeout(settle);turn++;what=undefined}
 export function makeReady(next:()=>Next|undefined){
  clearTimeout(settle);if(!can())return
  const n=next();if(n)ready(n)

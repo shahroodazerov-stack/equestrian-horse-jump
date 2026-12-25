@@ -4,8 +4,9 @@ import {courseAt,visit} from '../content/circuit'
 import {courseBefore} from '../content/before'
 import {trails} from '../content/country'
 import {trailsBefore} from '../content/country-before'
-import {Course,intro} from '../content/courses'
+import {Course,intro,sector,xc} from '../content/courses'
 import {linked,singles} from '../content/field'
+import {parts} from '../content/stretch'
 import {checkedMount,type Mount} from '../content/horse'
 import {checkedDays,type Days} from '../content/today'
 import {formerly,lessons,walkBefore} from '../content/lessons'
@@ -37,7 +38,7 @@ export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,sess
  // He has steered himself while the line was lent to him, web/interface/lent-line.ts.
  reins?:1}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
-const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
+const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore,xc,sector(10,12,'Water complex'),sector(22,24,'Narrow or wide'),...parts]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)
@@ -46,7 +47,7 @@ function assert(valid:unknown,why:string):asserts valid {if(!valid)throw Error(w
 function validSession(q:Session){
  const p=programs.find(row=>row.id===q.id)
  assert(p&&int(q.stage,0,p.stages.length)&&int(q.horse,0,2)&&int(q.seed,0,0xffffffff)&&
-    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1)&&(q.v===undefined||supported(q.v))&&(q.flat===undefined||supported(q.flat)&&q.flat>=court),'Incompatible championship')
+    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1)&&(q.v===undefined||supported(q.v))&&(q.flat===undefined||supported(q.flat)&&q.flat>=court)&&(q.open===undefined||q.id==='event'&&supported(q.open)),'Incompatible championship')
  const e=q.entrant
  assert(e===undefined||e&&plainName(e.name)===e.name&&e.name&&flags.includes(e.team)&&int(e.bib,1,highest),'Incompatible entrant')
  const draw=create(q.id,q.horse,q.seed,e)
@@ -167,9 +168,9 @@ export function checked(x:Disk){
   Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+(?:-[a-z0-9]+)*-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
- assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+8&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),rounds=checkedRounds(x.rounds),tack=checkedTack(x.tack),night=checkedEvening(x.night,flags),trails=checkedTrails(x.trails)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(night?{night}:{}),...(x.reins===1?{reins:1 as const}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(trails?{trails}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+parts.length+trails.length+8&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
+ const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),rounds=checkedRounds(x.rounds),tack=checkedTack(x.tack),night=checkedEvening(x.night,flags),paths=checkedTrails(x.trails)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(night?{night}:{}),...(x.reins===1?{reins:1 as const}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(paths?{trails:paths}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 // A career that fails only for a horse on the market goes on without that horse: others come
 // in four weeks. Undefined if something else is wrong with it.

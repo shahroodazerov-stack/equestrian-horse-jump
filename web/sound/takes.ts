@@ -17,8 +17,11 @@ export class Takes{
   while(i&&list[i-1].at>at)i--
   if(i&&list[i-1].at===at)return list[i-1].take
   const before=list[i-1]?.take,after=list[i]?.take
-  // Nor does a take sound twice on one tick, however many share it.
-  const tick=Math.floor(at/8),used=new Set([before,after]);for(let k=i;k&&Math.floor(list[k-1].at/8)===tick;k--)used.add(list[k-1].take);for(let k=i;k<list.length&&Math.floor(list[k].at/8)===tick;k++)used.add(list[k].take)
+  // Nor does a take sound twice on one tick, however many share it, or on the ticks before
+  // and after, where the one next to it in this list need not be the only one.
+  const tick=(k:number)=>Math.floor(list[k].at/8),own=Math.floor(at/8),used=new Set([before,after])
+  for(let k=i;k&&tick(k-1)>=own-1;k--)used.add(list[k-1].take)
+  for(let k=i;k<list.length&&tick(k)<=own+1;k++)used.add(list[k].take)
   let n=wish
   for(let k=0;k<count&&used.has(first+n);k++)n=(n+1)%count
   list.splice(i,0,{at,take:first+n})

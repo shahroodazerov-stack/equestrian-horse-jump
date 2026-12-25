@@ -5,7 +5,7 @@ import {railFinish} from '../web/rail-finish'
 import {cup,pole} from "../web/poles"
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {coursesAt,stops,tracks,visit} from '../content/circuit'
+import {coursesAt,groundsAt,stops,tracks,visit} from '../content/circuit'
 import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
 import {design} from '../web/arena/fences'
@@ -15,6 +15,9 @@ import {decorateWing,filler,marker,wingStyle} from '../web/wings'
 import {aqueductPanel,coping} from '../web/aqueduct'
 import {fall,polePose} from '../web/impacts'
 await backlot()
+// Athens has a design of its own for almost every fence. They were made for the courses it had
+// before its present ones, and who opens a ride on those still sees them: both are looked at.
+const offered=(site:number)=>site?coursesAt(site):[...new Set([...groundsAt(0).at(-2)!,...coursesAt(0)])]
 
 const seen=new Set<string>(),kinds=new Set<string>()
 let wings=0,panels=0
@@ -84,7 +87,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
 for(const {fence} of identities.slice(1))for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
 assert.ok(kinds.has('aegean')&&![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
 const islands:string[]=[]
-for(const [site] of stops.entries())for(const course of coursesAt(site)){
+for(const [site] of stops.entries())for(const course of offered(site)){
  const c=visit(course,site,0,false)
  const village=c.g.filter(g=>wingStyle(c,g)==='island')
  assert(village.length<=(site?0:1))
@@ -114,10 +117,10 @@ for(const [site] of stops.entries())for(const course of coursesAt(site)){
   })
  }
 }
-assert.deepEqual(islands,['masters200/2','gp0s/3','gp200m/2','challenge200/12','a/2','b/8','c/10','d/2','e/12'])
+assert.deepEqual(islands,['masters200/2','gp0s/3','gp200m/2','challenge200/12','a/2','b/8','c/10','d/2','e/12','masters100/6','gp100s/2','gp100m/5','challenge100/10'])
 console.log('Village verticals',islands)
 const boats=[]
-for(const [site] of stops.entries())for(const course of coursesAt(site)){
+for(const [site] of stops.entries())for(const course of offered(site)){
  const c=visit(course,site,0,false)
  const found=c.g.filter(g=>wingStyle(c,g)==='caique')
  assert(found.length<=(site?0:1))
@@ -150,7 +153,7 @@ for(const [site] of stops.entries())for(const course of coursesAt(site)){
 }
 console.log('Boat verticals',boats)
 assert(boats.length>=4)
-for(const [site] of stops.entries())for(const track of coursesAt(site)){
+for(const [site] of stops.entries())for(const track of offered(site)){
  const c=visit(track,site,0,false)
  const found=c.g.filter(g=>wingStyle(c,g)==='span')
  assert(found.length<=(site?0:1))
@@ -171,7 +174,7 @@ for(const [site] of stops.entries())for(const track of coursesAt(site)){
  }
  if(!site&&c.id==='challenge200')assert.deepEqual(found.map(g=>g.num),[7])
 }
-for(const c of coursesAt(0)){
+for(const c of offered(0)){
  const found=c.g.filter(g=>wingStyle(c,g)==="pegasus")
  assert(found.length<=1)
  for(const g of found)assert.equal(wingStyle(c,{...g}),"pegasus")
@@ -225,7 +228,7 @@ console.log('Direction flags visible from both sides. Flower beds clear the ridi
 
 // A combination should read as a single question even where the rail
 // colours from the course generator would otherwise change at each part.
-for(const course of coursesAt(0)){
+for(const course of offered(0)){
  const first=course.g.find(g=>g.k===1&&g.part===1&&g.num>1)
  const scrolls=course.g.filter(g=>wingStyle(course,g)==='ionic')
  if(course.id==='school'||!first)assert.equal(scrolls.length,0)
@@ -235,7 +238,7 @@ for(const course of coursesAt(0)){
  }
 }
 for(let site=1;site<10;site++){
- for(const c of coursesAt(site)){
+ for(const c of offered(site)){
   const event=visit(c,site,0,false)
   assert(!event.g.some(g=>wingStyle(event,g)==='ionic'))
  }
@@ -245,12 +248,13 @@ for(let site=1;site<10;site++){
 // the separate wave panel sits on the ground. Check the moving pole
 // against each outline through impact, bounce and reset.
 let waves=0
-for(const course of coursesAt(0))for(const g of course.g){
+for(const course of offered(0))for(const g of course.g){
  if(wingStyle(course,g)!=='ionic'||g.part>2)continue
  for(const low of [true,false]){
   const piece=new T.Group()
   filler(piece,g,'ionic',low)
-  const first=g.part===1,level=g.h
+  // A spread hangs its front poles lower, and the frieze with them.
+  const first=g.part===1,level=g.h-(g.l?.11:0)
   assert(piece.getObjectByName(first?'Hanging wave':'Ground wave'))
   const bounds=new T.Box3().setFromObject(piece,true)
   if(first){
@@ -277,7 +281,7 @@ console.log(waves,'Athens wave panels clear the released rail')
 // The plaster wing has a through window on each side. A loose rail
 // must pass behind the fixed blue gate, even at maximum tilt.
 let courtyards=0
-for(const [site] of stops.entries())for(const track of coursesAt(site)){
+for(const [site] of stops.entries())for(const track of offered(site)){
  const c=visit(track,site,0,false)
  for(const g of c.g){
   if(wingStyle(c,g)!=='courtyard')continue
@@ -321,7 +325,7 @@ assert.equal(courtyards,5)
 console.log(courtyards,'open courtyard gates checked through the rebound at 240 Hz')
 
 let bridges=0
-for(const [site] of stops.entries())for(const track of coursesAt(site)){
+for(const [site] of stops.entries())for(const track of offered(site)){
  const c=visit(track,site,0,false)
  for(const g of c.g){
   if(wingStyle(c,g)!=='aqueduct')continue
@@ -437,7 +441,7 @@ for(const low of [true,false])withDetail(low,()=>{
 // The side frames link two standards. The coloured foliage must stay
 // clear of both pole ends even as the rail tilts on the way down.
 const runs:string[]=[]
-for(const [site] of stops.entries())for(const course of coursesAt(site)){
+for(const [site] of stops.entries())for(const course of offered(site)){
  const c=visit(course,site,0,false)
  for(const g of c.g.filter(g=>wingStyle(c,g)==='pergola')){
   runs.push(c.id+'/'+g.num)
@@ -466,12 +470,12 @@ for(const [site] of stops.entries())for(const course of coursesAt(site)){
   })
  }
 }
-assert.deepEqual(runs,['masters200/12','gp0s/6','challenge200/2','a/3','b/2','off/2'])
+assert.deepEqual(runs,['masters200/12','gp0s/6','challenge200/2','a/3','b/2','off/2','gp100s/3','gp100m/4','challenge100/3','challenge100/5'])
 console.log('Timber oxers',runs)
 // The small spiral has an opening in its centre and a return across
 // the lower half. Probe both faces after the supports have been baked.
 for(const low of [false,true])for(const side of [-1,1]){
- const c=coursesAt(0)[3],g=c.g.find(g=>wingStyle(c,g)==='ionic')!
+ const c=offered(0)[3],g=c.g.find(g=>wingStyle(c,g)==='ionic')!
  const root=new T.Group(),h=g.h+.44
  decorateWing(root,root,c,g,side,h,low)
  bake(root,true)
@@ -493,7 +497,7 @@ for(const low of [false,true])for(const side of [-1,1]){
 // Both fan standards must clear the entire tilted pole, including its
 // end grain. Check for relief on both sides of each plane after baking.
 for(const low of [true,false])withDetail(low,()=>{
- const course=coursesAt(0).find(c=>c.id==='school')!
+ const course=offered(0).find(c=>c.id==='school')!
  const g=course.g[2]
  assert.equal(wingStyle(course,g),'anthemion')
  assert.equal(wingStyle(visit(course,0,0,true,true),g),'anthemion')

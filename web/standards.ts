@@ -8,13 +8,15 @@ const {sin,cos,PI,sqrt}=Math
 const height=8.04,width=3.46,top=20.22,depth=16
 const aluminium=0x9ba7b0,dark=0x344252,warm=0xbba26a
 
-export function stations(side:number){
- const n=side%2?13:9
- return Array.from({length:n},(_,i)=>(i-(n-1)/2)*9.36)
-}
+// Metres along each side. They hang in two groups over the rows, the largest at the gate,
+// and none at the far end, where the lake is.
+const hangs:Record<number,readonly number[]>={0:[],1:[-52.6,-47.9,-43.4,17.2],2:[-22.8,-18.1,14.9,19.7,24.3],3:[-7.4,46.3,51.2]}
+export const stations=(side:number)=>hangs[side]
+// The rail of the ring they hang round, as architecture.ts frames a side and as it is.
+const framed=(side:number)=>side%2?45:60
 export function standardArms(root:T.Group,side:number){
  for(const x of stations(side)){
-  const g=group(root,x,top,-depth)
+  const g=group(root,x,top,framed(side)-sideOf(floorAt(8),side).d-depth)
   rod(g,aluminium,V(-1.966,.184),V(1.966,.184),.054,.054,8)
   for(const s of [-1,1]){
    const u=s*1.579

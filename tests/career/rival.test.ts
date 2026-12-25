@@ -27,8 +27,10 @@ for(const s of calendar(1).filter(s=>s.week<30&&!places[s.place].land)){
 const rows=[1,2,3,4,5,6].map(id=>({id,h:'',r:[]}))
 ok.deepEqual(ahead(rows,2,5,.5).rows.map(q=>q.id),[1,5,2,3,4,6]);ok.equal(ahead(rows,2,5,.5).at,3,'You start after the same two as before, and after them');ok.equal(ahead(rows,4,2,.5).at,4);ok.equal(ahead(rows,0,2,.5).at,0,'Nobody goes before the first')
 // --- Over some years -------------------------------------------------------------------------
-const share=(level:'weak'|'fair'|'strong')=>{const all=[4,9].map(n=>pull(level,n,2)),sum=(k:'met'|'won'|'shows'|'there'|'before'|'classes')=>all.reduce((n,q)=>n+q[k],0);return {won:sum('won')/sum('met'),there:sum('there')/sum('shows'),before:sum('before')/sum('classes'),n:all.flatMap(q=>q.rivals)}}
-for(const [level,low,high] of [['weak',.38,.65],['fair',.4,.65],['strong',.45,.7]] as const){
+const share=(level:'weak'|'fair'|'strong')=>{const all=[4,9,2,7].map(n=>pull(level,n,2)),sum=(k:'met'|'won'|'shows'|'there'|'before'|'classes')=>all.reduce((n,q)=>n+q[k],0);return {won:sum('won')/sum('met'),there:sum('there')/sum('shows'),before:sum('before')/sum('classes'),n:all.flatMap(q=>q.rivals)}}
+// Over fourteen careers the weakest wins two of five, 0.39 of a thousand meetings, and four
+// careers are three hundred of them, which can lie 0.05 beside that.
+for(const [level,low,high] of [['weak',.33,.65],['fair',.4,.65],['strong',.45,.7]] as const){
  const q=share(level);ok.ok(q.won>low&&q.won<high,level+' beats the rival in '+q.won.toFixed(2));ok.ok(q.there>.7,level+' has them there: '+q.there.toFixed(2));ok.ok(q.before>.7,level+': before you '+q.before.toFixed(2));ok.ok(!q.n.includes('nobody'))
 }
 // --- The save ---------------------------------------------------------------------------------

@@ -43,7 +43,9 @@ export type Wish={
  // Metres to each side that he would like to have, and those below which nobody rides.
  like:number,least:number,
  // How much tighter than the bends above all of them are.
- sharp?:number}
+ sharp?:number,
+ // How much worse than the best a way may be and still be followed: less is quicker.
+ within?:number}
 // The best ways, of which no two end near each other.
 export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1):Way[]{
  let list:State[]=[{x,y,a,k:4,cost:0}];const much=w.sharp??1
@@ -64,7 +66,7 @@ export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1):Way[]{
   }
   list=[...next.values()]
   // Whoever has run into something is not followed any further, as long as others go on.
-  const best=list.reduce((m,s)=>min(m,s.cost),Infinity);list=list.filter(s=>s.cost<best+60)
+  const best=list.reduce((m,s)=>min(m,s.cost),Infinity);list=list.filter(s=>s.cost<best+(w.within??60))
  }
  list.sort((p,q)=>p.cost-q.cost)
  const out:Way[]=[],ends:State[]=[]

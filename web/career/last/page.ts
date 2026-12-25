@@ -1,6 +1,7 @@
 // What the pages of the career show about the last show of a horse: somebody at home who
 // brings it up, the choice on the page of the horse, one line before the ride and one on
 // the evening after it.
+import {spelt} from '../../../content/text'
 import {places,showOf} from '../../../content/season-plan'
 import * as K from '../../career'
 import {money} from '../../show'
@@ -23,7 +24,7 @@ export function lastSet(c:K.Career,h:K.Horse):string{
 }
 export function lastList(c:K.Career,plan:Plan,h:K.Horse):string{
  const list=W.stages(c,plan,h);if(!list.length)return `<p class="tell">${clean(T.none())}</p>`
- return `<p class="tell">${clean(T.about(h))}</p><div class="classrows stages" role="group" aria-label="${T.head()}">${list.map((q,i)=>`<button data-act="c-lastat${i}.${h.id}"${i?'':' data-first'}><b>${clean(places[q.place].city)}</b><span>${clean(T.stageLine(q,c.season))}</span></button>`).join('')}</div>`
+ return `<p class="tell">${clean(T.about(h))}</p><div class="classrows stages" role="group" aria-label="${T.head()}">${list.map((q,i)=>`<button data-act="c-lastat${i}.${h.id}"${i?'':' data-first'}><b>${clean(spelt(places[q.place].city))}</b><span>${clean(T.stageLine(q,c.season))}</span></button>`).join('')}</div>`
 }
 export function lastAct(c:K.Career,m:Memory,h:K.Horse,open:boolean):string{
  const y=c.state!,set=W.chosen(y,h.id);if(y.visit&&(!set||y.visit.show===set.show))return ''

@@ -17,6 +17,16 @@ import {Visitor} from './visitor'
 // She breathes between two sentences, and lets him land before she calls.
 const breath=36,after=30
 let own:Run|undefined,guest:Visitor|undefined,match:Match|undefined,took=-1,captions:Captions|undefined
+// When the guest took off at each fence and when you did, and the gap at the one before.
+let his:ReadonlyMap<number,number>=new Map(),mine=new Map<number,number>(),was:number|undefined
+// Called when a pole has come down under the guest, with the number of them.
+export const wood:{call?:(count:number,run:Run)=>void}={}
+// How the two of you lie at this fence. Asked once for each, when you have landed.
+export function lying(gate:number){
+ const at=his.get(gate),t=mine.get(gate),p=guest?.at(),s=own?.s;if(at===undefined||t===undefined||!p||!s)return
+ const by=t-at,swing=was===undefined?0:by-was;was=by
+ return {by,swing,near:Math.abs(by)<.7&&Math.hypot(p[1]-s[1],p[2]-s[2])<7}
+}
 let next:{word:Word,at:number}[]=[],said:Said[]=[]
 const queue=(w:Word|undefined,at:number)=>{if(w){next=next.filter(q=>q.at<at-240);next.push({word:w,at})}}
 // Your clock of the round, in seconds.
@@ -25,18 +35,20 @@ onRide({
  begin(run,course){
   own=run;guest=undefined;match=undefined;next=[];said=[];took=-1;captions?.clear()
   const g=guestIn(course),who=app.ghost;if(!g?.ride||!(who instanceof Visitor))return
-  guest=who
+  guest=who;his=takeOffs(g.ride);mine=new Map();was=undefined
+  guest.fell=()=>wood.call?.(guest!.rails.length,run)
   // Two riders on one computer ride for nothing but the round, and nobody stands at the rail for them.
   if(!g.stake)return
   match=new Match(fencesOf(course),takeOffs(g.ride),dice('at the rail',g.ride.id,run.rec.id))
-  guest.fell=()=>queue(match?.wood(false,guest!.rails.length*4,clock(run)),run.s[0]+after)
+  guest.fell=()=>{wood.call?.(guest!.rails.length,run);queue(match?.wood(false,guest!.rails.length*4,clock(run)),run.s[0]+after)}
   queue(match.start(),run.s[0]+60)
  },
  event(e,run,live){
   if(!live||run!==own||!guest)return
   if(e.type===Happens.Step)guest.foot(e,run.s[0])
-  else if(!match)return
-  else if(e.type===Happens.TakeOff)took=clock(run)
+  else if(e.type===Happens.TakeOff)mine.set(e.index,clock(run))
+  if(!match)return
+  if(e.type===Happens.TakeOff)took=clock(run)
   else if(e.type===Happens.Landing&&took>=0){queue(match.over(e.index,took,clock(run)),run.s[0]+after);took=-1}
   else if(e.type===Happens.Rail)queue(match.wood(true,run.s[27],clock(run)),run.s[0]+after)
  },

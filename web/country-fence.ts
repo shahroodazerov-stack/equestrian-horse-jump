@@ -6,6 +6,7 @@ import {groundAt as built,terrain,type Course,type Gate} from '../content/course
 import {trails} from '../content/country'
 import {rand,clip,mesh} from './mesh'
 import {picture} from './view/textures'
+import {frameOf,weave} from './cloth'
 import {scan} from './ground-scan'
 import {sow} from './flora'
 import {edgeOf} from './nature/ground-steps'
@@ -15,6 +16,7 @@ import {arch,reliefFrom} from './nature/fence-bodies'
 import {bodyOf,foliage,nameOf} from './nature/fence-list'
 import {drawProps,placeProp} from './nature/props'
 import {corner,ditch,lipLog,revet} from './nature/fence-ground'
+import {drawn} from './nature/fence-relief'
 import type {Into} from './venue/gather'
 import {Kit,L} from './wild-houses'
 const {sin,cos,PI,abs}=Math
@@ -34,6 +36,14 @@ export const loadCountry=()=>waiting??=Promise.all(names.flatMap(n=>[n,n+'-n']).
 })).then(()=>{},e=>{waiting=undefined;throw e})
 
 reliefFrom(()=>heights)
+// The carved log of a land, brought with it.
+const logs:Record<string,string>={autumn:'fox',bluegrass:'hound',shore:'seal',blossom:'koi',jungle:'caiman',heather:'salmon',alps:'trout'}
+const cut_=new Map<string,Promise<void>>()
+export function loadCarved(land:string){
+ const n=logs[land];if(!n)return
+ let going=cut_.get(n);if(!going)cut_.set(n,going=Promise.all([picture('country/carved-'+n,{srgb:true}),picture('country/carved-'+n+'-o')]).then(([a,b])=>drawn(n,a,b),()=>{cut_.delete(n)}))
+ return going
+}
 export type Skins=Record<Skin,T.MeshStandardMaterial>
 export function skins():Skins{
  const make=(name:Skin,rough:number,depth:number)=>{
@@ -87,10 +97,11 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
   // Scans among it: one more call, near by only.
   if(b.things.length){for(const t of b.things)placeProp(root,t.name,...t.at,t.turn,{size:t.size});drawProps(root,false,true)}
   if(b.k.p.length)mesh(root as T.Group,withSolid(b.k),dressed(skin)).name=name+'dress'
+  // The log under it throws the shadow already.
+  for(const [g,m] of b.own){const o=mesh(root as T.Group,g,m);o.name=name+'carving';o.castShadow=false}
  }
- if(low)made(node,true,true);else{
-  const lod=new T.LOD(),[a,z]=[new T.Group(),new T.Group()];lod.name='Fence '+g.num;made(a,false,true);made(z,true,false);lod.addLevel(a,0);lod.addLevel(z,lodNear,.06);z.visible=false;node.add(lod)
- }
+ // On Performance too: nothing on a course comes nearer to the lens, and all of them together are thirty thousand triangles.
+ const lod=new T.LOD(),[a,z]=[new T.Group(),new T.Group()];lod.name='Fence '+g.num;made(a,false,true);made(z,true,false);lod.addLevel(a,0);lod.addLevel(z,lodNear,.06);z.visible=false;node.add(lod)
  return pennants(node,g,low)
 }
 // Painted, woven, sewn and carved things share one material for all fences of a course.
@@ -141,15 +152,15 @@ export function shore(node:T.Group,g:Gate,low:boolean,skin:Skins){
 }
 // Woven flags on both uprights, moving in the prevailing wind.
 function pennants(node:T.Group,g:Gate,low:boolean){
- const w=g.w/2,n=low?g.alt?6:4:g.alt?12:10,pos:number[]=[],rgb:number[]=[],index:number[]=[]
+ const w=g.w/2,n=low?g.alt?9:7:g.alt?12:10,pos:number[]=[],rgb:number[]=[],uv:number[]=[],index:number[]=[]
  for(const side of [-1,1])for(let j=0;j<=n;j++)for(const v of [-1,1]){
   const t=j/n
-  pos.push(side*(w+.14+.018+t*.36),1.68+v*.115,0)
-  const c=side>0?[.60,.018,.022]:[.80,.80,.78],dark=g.alt&&t>.34&&t<.67?[.012,.012,.014]:c;rgb.push(...dark)
+  pos.push(side*(w+.14+.018+t*.36),1.68+v*.115,0);uv.push(t*.36+(g.num%7)*2,v*.115+.115+(side>0?1:0))
+  const c=side>0?[.56,.020,.024]:[.74,.74,.71],dark=g.alt&&t>.34&&t<.67?[.012,.012,.014]:c;rgb.push(...dark)
   if(j<n&&v<0){const a=pos.length/3-1;index.push(a,a+2,a+3,a,a+3,a+1)}
  }
  const geo=new T.BufferGeometry(),p=new T.Float32BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage)
- geo.setAttribute('position',p);geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(index);geo.computeVertexNormals()
+ geo.setAttribute('position',p);geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(index);geo.computeVertexNormals()
  const o=mesh(node,geo,cloth());o.name='Jump flags '+g.num;o.frustumCulled=true
  geo.computeBoundingSphere();geo.boundingSphere!.radius+=.2
  const q=geo.getAttribute('normal') as T.BufferAttribute,rest=Float32Array.from(pos),windX=g.d[1]-.51*g.d[0],windZ=-g.d[0]-.51*g.d[1],offset=g.p[0]*.013-g.p[1]*.008
@@ -175,5 +186,37 @@ function pennants(node:T.Group,g:Gate,low:boolean){
   if(into)into.new=true;else p.needsUpdate=q.needsUpdate=true
  }
 }
+// Bunting that has hung outside for a week: woven, hemmed all round with a double seam, creased where it is tied to its
+// pole, and the sun comes through it. uv: metres on the cloth, and whole numbers that tell one flag from the next.
 let silk:T.MeshStandardMaterial|undefined
-const cloth=()=>silk??=new T.MeshStandardMaterial({name:'Flag cloth',vertexColors:true,side:T.DoubleSide,roughness:.82})
+function cloth(){
+ if(silk)return silk
+ silk=new T.MeshStandardMaterial({name:'Flag cloth',vertexColors:true,side:T.DoubleSide,roughness:.70});Object.assign(silk,{defines:{STANDARD:'',USE_UV:''}})
+ silk.onBeforeCompile=s=>{
+  s.uniforms.thread_={value:weave('twill')}
+  s.fragmentShader='uniform sampler2D thread_;float hem_=0.;'+frameOf+`
+   float n2_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    #define R_(o) fract(sin(dot(i+o,vec2(127.1,311.7)))*43758.5453)
+    return mix(mix(R_(vec2(0.)),R_(vec2(1.,0.)),f.x),mix(R_(vec2(0.,1.)),R_(vec2(1.)),f.x),f.y);}
+   // Height of the creases: they run out from the two ties, and long soft ones lie across the fly.
+   float crease_(vec2 q,float k){float d0=length(q),d1=length(q-vec2(0.,.23)),a0=atan(q.y,q.x+.004),a1=atan(.23-q.y,q.x+.004);
+    return .0042*exp(-d0*9.)*sin(a0*17.+k)+.0042*exp(-d1*9.)*sin(a1*15.+k*1.7)+.0034*(n2_(q*vec2(19.,7.)+k*3.)-.5)+.0011*(n2_(q*vec2(60.,34.)+k)-.5);}
+  `+s.fragmentShader
+   .replace('#include <color_fragment>',`#include <color_fragment>
+    float red_=step(.6,vUv.y);vec2 q_=vec2(mod(vUv.x,2.),max(0.,vUv.y-red_));float k_=floor(vUv.x*.5)*2.3+red_*5.1;
+    vec2 rim_=min(q_,vec2(.36,.23)-q_);float in_=min(rim_.x,rim_.y),wide_=max(.0004,fwidth(in_));hem_=1.-smoothstep(.0125-wide_,.0125+wide_,in_);
+    // The seam: a row of short stitches a finger's breadth from the edge.
+    float run_=rim_.x<rim_.y?q_.y:q_.x,stitch=(1.-smoothstep(.0005,.0007+wide_,abs(in_-.0112)))*step(.35,fract(run_*330.))*(1.-smoothstep(.0008,.002,wide_));
+    float rain=n2_(q_*vec2(26.,9.)+k_*7.),dust=smoothstep(.55,.95,n2_(q_*13.+k_*3.)+.35*(1.-q_.y/.23));
+    diffuseColor.rgb*=(1.-.16*hem_)*(1.-.35*stitch)*(.90+.14*rain);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.70+vec3(.030,.024,.015),dust*.45);
+    // The eyelets at the pole.
+    float eye_=min(length(q_-vec2(.012,.022)),length(q_-vec2(.012,.208)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.38),(1.-smoothstep(.0052,.0058+wide_,eye_)));diffuseColor.rgb*=smoothstep(.0020,.0028+wide_,eye_);`)
+   .replace('#include <normal_fragment_maps>',`{float h_=crease_(q_,k_);vec2 e_=vec2(.002,0.),slope_=vec2(crease_(q_+e_.xy,k_)-h_,crease_(q_+e_.yx,k_)-h_)/.002;float close_=1.-smoothstep(.0006,.0022,wide_);
+     vec2 thread=texture2D(thread_,q_*9.).xy*2.-1.;normal=bend(normal,-vViewPosition,q_,-slope_*1.5+thread*.42*close_+vec2(rim_.x<rim_.y?1.:0.,rim_.x<rim_.y?0.:1.)*.35*smoothstep(.003,.0,abs(in_-.0125))*close_);}`)
+   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    #if NUM_DIR_LIGHTS>0
+    reflectedLight.directDiffuse+=pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(1.25))*directionalLights[0].color*RECIPROCAL_PI*max(0.,-dot(normal,directionalLights[0].direction))*.62*(1.-.45*hem_);
+    #endif`)
+ }
+ silk.customProgramCacheKey=()=>'flag cloth';return silk
+}

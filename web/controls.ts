@@ -19,8 +19,12 @@ export const keySets=[{name:tr`Left hand`,keys:defaultKeys},{name:tr`Right hand`
 // Which of the two it is, or -1 for keys of his own.
 export const keySetOf=(cfg:Pick<Settings,'bindings'>)=>keySets.findIndex(q=>Object.entries(q.keys()).every(([k,v])=>cfg.bindings[k]===v))
 export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:usual.curve,showBeat:1,hasBeat:false,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:usual.deadzone,invert:false}
-const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
-export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
+const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Space:tr`Space`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
+// What is printed on a key of the player's own keyboard: on a German one Z and Y have changed
+// places, on a French one A and Q. Numbers stay numbers, though some print them above.
+const printed=new Map<string,string>()
+if(typeof navigator!=='undefined')void (navigator as {keyboard?:{getLayoutMap?():Promise<Map<string,string>>}}).keyboard?.getLayoutMap?.().then(m=>m.forEach((sign,code)=>{if(!code.startsWith('Digit')&&/^\S$/u.test(sign))printed.set(code,sign.toUpperCase())})).catch(()=>{})
+export const keyname=(code:string)=>printed.get(code)??named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
 // The arrow keys always steer and Esc always stops the clock, whatever the letters are set to.
 const spare:Record<string,string>={Escape:'pause',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}
 

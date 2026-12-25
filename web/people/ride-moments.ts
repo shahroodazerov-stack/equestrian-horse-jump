@@ -23,6 +23,7 @@
 //                                        its left. Lower than 1.58 he cannot reach. The lens: eye=[2.6,1.7,-2.4], fov 24.
 //   moment(actor,'prize',t,{to,along,at,place,hand})  the whole prize-giving, from the first picture of it. He is glad, by the
 //                                        place that he has, looks once at the winner (at), pats the neck, and gives his hand at second `hand` (taken).
+//                                        `sees` are the seconds at which he turns to the winner instead: when the name falls, and when the cup goes up.
 //   moment(actor,'clear',t)              after the last landing, 0 to 6 s, at the canter: an arm goes up (.35 to 1.4), both hands
 //   moment(actor,'rail',t)               clap the neck (1.7 to 2.9), he looks for the board and laughs (3.2). rail: he looks back at the
 //   moment(actor,'beaten',t)             fence (.5 to 1.5), the head sinks, then he strokes her all the same (2.3). beaten: long rein,
@@ -53,8 +54,8 @@ const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((
 
 export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','home'] as const
 export type Name=typeof moments[number]
-export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26,stand:3.7,cup:30,home:60}
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,side?:1|-1,how?:Went}
+export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,home:60}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -256,8 +257,8 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   const breath=span(t,1.0,.6,1.9,.9),down=span(t,meet-2.6,.5,meet-1.3,.5)+span(t,meet+3.5,.5,meet+5.4,.6)
   if(breath)a.breath=breath;a.chest+=(-.07+.02*breath)*free+.10*down;a.pelvis+=-.05*free;a.shoulders+=(.016*breath+(place===1?.012:0))*free
   a.nod+=.10*free*(place===1?1:.4)-.40*down;a.raise+=.10*free-.16*down;a.look+=(.16*sin(.55*t+who)+sway)*free*(1-down);a.gaze+=.10*sin(.8*t+1)*free
-  // Second and third look at the winner once, and nod.
-  if(place>1&&asked?.at){const l=span(t,glance,.5,glance+2,.6);a.look+=l;a.nod-=.12*hit(t,glance+1.1,.25,.35)}
+  // Second and third look at the winner, and nod.
+  if(place>1&&asked?.at)for(const g of asked.sees??[glance]){const l=span(t,g,.5,g+2,.6);a.look+=l;a.nod-=.12*hit(t,g+1.1,.25,.35)}
   // A hand on the neck, for the one who did the jumping.
   const h=a.hands[1],hand=span(t,pat,.3,pat+1.9,.4);if(hand>0&&!h.held){h.off=hand;h.neck=span(t,pat+.15,.35,pat+1.8,.45);h.on=[.06-.06*sin(2*PI*(t-pat)/.9),.02,.03*abs(sin(PI*(t-pat)/.45))];h.flat=hand;h.shut=.5;a.chest+=.16*h.neck;a.pelvis+=.08*h.neck}
  },

@@ -47,7 +47,7 @@ const made=new Map<string,T.Material>(),texel={value:.002}
 function leather(kind:string,grip:Grip){
  const key=kind+grip,known=made.get(key)
  if(known)return known
- const {tone,seam}=hides[kind],m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,specularIntensity:.42,clearcoat:.06,clearcoatRoughness:.4})
+ const {tone,seam}=hides[kind],m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.54,specularIntensity:.34})
  dress(m,'rein',{hideTile:{value:weave('leather')},hideTone:{value:new T.Color().setRGB(...tone)},threadTone:{value:new T.Color().setRGB(...seam)},rubber:{value:grip==='rubber'?1:0}},`
   uniform sampler2D hideTile;uniform vec3 hideTone,threadTone;uniform float rubber;float hold_,seam_,groove;vec3 tile_;vec2 knob_;
  `,`

@@ -6,7 +6,7 @@
 //   npx tsx tools/yard/felt.ts [n=24] [tall=130] [who=good] [only=oats,field] [nights=1]
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {coursesAt} from '../../content/circuit'
+import {formerly} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {recordOf,type Mount} from '../../content/horse'
 import {St} from '../../content/ride-events'
@@ -65,7 +65,8 @@ export const cares:Record<string,(l:Life)=>Life>={
 export const nights=Object.fromEntries(finds.flatMap(f=>works.map(w=>[f+', '+w,(l:Life)=>cared(l,at,2,f,1,w,true)] as const))) as Record<string,(l:Life)=>Life>
 export type Felt={mount:Mount,rounds:Round[],heat:number[],hand:number[],end:number[]}
 export function felt(l:Life,i:number,seed:number,who:keyof typeof skills='good',tall=130,when:Moment=at,turn:(m:Mount)=>Mount=m=>m){
- const c=raised(coursesAt(i%8)[0],tall),own=recordOf({id:1,name:'x',look:l.frame,sex:0,age:9},7),r=old?tuned(able(own,l,when),l,when):settled(own,l,when),m=turn(mountFor(r,l,when,c))
+ // The old plans, so that the table can be laid beside the ones of before: they are longer than the drawn courses.
+ const c=raised(formerly(i%8)[0],tall),own=recordOf({id:1,name:'x',look:l.frame,sex:0,age:9},7),r=old?tuned(able(own,l,when),l,when):settled(own,l,when),m=turn(mountFor(r,l,when,c))
  let pull=0,ticks=0,late=0,lates=0,hot=0,low=0,most=0,open=false;const events:RideEvent[]=[]
  // The bench keeps what it needs of a round. The yard reads the events, so they are listened to on the way.
  const listen=(sim:Core)=>{if(open)return;open=true;const step=sim.step.bind(sim);sim.step=(m,heard)=>step(m,e=>{events.push({...e});heard(e)})}

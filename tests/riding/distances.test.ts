@@ -8,13 +8,15 @@ import {walk} from '../../tools/riding/walk'
 
 let lines=0,bad=0
 for(const site of stops.keys())for(const c of coursesAt(site).slice(0,4)){
+ // The drawn courses give an upright one stride behind an oxer 7.95 m on purpose, which is .15
+ // over. That is allowed for, and beyond it next to nothing is.
  // Only straight lines: a turn between two fences can be ridden long or short.
  for(const {i,g,bend} of walk(c).stops.slice(2,-1)){
   const before=c.g[i-1],gap=len(before.p,g.p)-before.l
-  if(bend<10&&gap<29.6){lines++;if(off(gap)>.12)bad++}
+  if(bend<10&&gap<29.6){lines++;if(off(gap)>.16)bad++}
  }
 }
-assert.ok(lines>500,lines+' lines');assert.ok(bad/lines<.05,`${bad} of ${lines} lines fall between two strides`)
+assert.ok(lines>500,lines+' lines');assert.ok(bad/lines<.01,`${bad} of ${lines} lines fall between two strides`)
 // A fence moves as little as possible, the first one never nearer to the turn.
 assert.deepEqual(rideable([],[],[]),[])
 const [a,b,d]=rideable([13,25,44],[0,0,0],[false,true,false])

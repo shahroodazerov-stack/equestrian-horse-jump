@@ -29,37 +29,44 @@ function stand(m:Making){
   const c=-half+(i+.5)*wide,q=(t:number,r=reach,z=front):P3=>[c-r*cos(PI*t),spring+rise*r*sin(PI*t),z]
   // Ribbed green sheet outside, white boards on iron ribs inside.
   for(let j=0;j<n;j++){const s=j/n,t=(j+1)/n,l:P3=[sin(PI*(s+t)/2),rise*cos(PI*(s+t)/2),0];b.quad(roofs[(i+(j>>2))%3],q(s,reach+.2,front+.55),q(t,reach+.2,front+.55),q(t,reach+.2,rear),q(s,reach+.2,rear),l);b.quad(C,q(t,reach,front),q(s,reach,front),q(s,reach,rear),q(t,reach,rear),[0,0,1]);b.quad(I,q(s,reach-.02,front+.56),q(t,reach-.02,front+.56),q(t,reach+.22,front+.56),q(s,reach+.22,front+.56));b.quad(C,q(t,reach-.02,front),q(s,reach-.02,front),q(s,reach-.02,front+.56),q(t,reach-.02,front+.56),[0,0,1])}
-  for(let z=-6;z>rear;z-=3.1)for(let j=0;j<n;j++)b.bar(I,q(j/n,reach-.09,z),q((j+1)/n,reach-.09,z),.1,.16,false)
+  for(let z=-6;z>rear;z-=low?4.6:3.1)for(let j=0;j<n;j++)low?b.quad(I,q((j+1)/n,reach-.09,z+.06),q(j/n,reach-.09,z+.06),q(j/n,reach-.09,z-.06),q((j+1)/n,reach-.09,z-.06)):b.bar(I,q(j/n,reach-.09,z),q((j+1)/n,reach-.09,z),.1,.16,false)
   // They were releaded one after the other, whenever there was money: no two have the same bloom on the glass.
   {const t=.74+.34*lot([i,c,7]),g=.94+.1*lot([c,i,3]);k.b.hue=[t*g,t,t*(1.98-g)];fanlight(k,f,c,spring,reach-.1,low,i%2);k.b.hue=undefined}
   if(i%3===1)lantern(b,c,spring+rise*reach+.1,-10.4,low)
  }
  // The girder at the foot of the vaults: two rails, and rings of cast iron between.
  const y0=spring-.86;for(const [v,h,o] of [[spring-.12,.26,.17],[y0,.16,.12]])f.box(I,-half,half,v,v+h,-o,o,'');f.box(G,-half,half,spring-.02,spring+.03,.17,.19,'k')
- for(let i=0,c=round(2*half/(low?1.3:.62));i<c;i++){const u=-half+(i+.5)*2*half/c,r=low?.27:.27;b.pipe(I,Array.from({length:(low?6:10)+1},(_,j)=>{const a=2*PI*j/(low?6:10);return f.at(u+r*cos(a),y0+.45+r*sin(a),0)}),.035,low?3:4);if(!low)f.box(I,u-.31-.014,u-.31+.014,y0+.16,spring-.12,-.03,.03,'tb')}
- f.valance(C,-half,half,y0+.02,.13,.41,.46,low)
+ for(let i=0,c=round(2*half/(low?1.3:.62));i<c;i++){const u=-half+(i+.5)*2*half/c,r=low?.27:.27;if(low)for(let j=0;j<6;j++){const q=(t:number,R:number)=>f.at(u+R*cos(t*PI/3),y0+.45+R*sin(t*PI/3),0);b.quad(I,q(j,r-.04),q(j,r+.04),q(j+1,r+.04),q(j+1,r-.04))}else b.pipe(I,Array.from({length:11},(_,j)=>{const a=2*PI*j/10;return f.at(u+r*cos(a),y0+.45+r*sin(a),0)}),.035,4);if(!low)f.box(I,u-.31-.014,u-.31+.014,y0+.16,spring-.12,-.03,.03,'tb')}
+ f.valance(C,-half,half,y0+.02,.13,low?1.4:.41,.46,low)
+ // On Performance a bracket is its curve alone, cut from flat iron.
+ const crook=(p:P3,q:P3,t:number,n:number)=>{if(!low){bracket(b,I,p,q,t,n);return}const at=(k:number,e:number):P3=>{const a=PI/2*k/4,c=1-cos(a);return [p[0]+(q[0]-p[0])*c,p[1]+(q[1]-p[1])*sin(a)-e*.09,p[2]+(q[2]-p[2])*c]};for(let k=0;k<4;k++)b.leaf(I,at(k,1),at(k+1,1),at(k+1,-1),at(k,-1))}
  for(let i=0;i<=bays;i++){
   const x=-half+i*wide,z=front-.1
   // A cast column: plinth, base, fluted shaft, two collars, a capital of leaves.
-  b.slab(granite(),x,.25,z,.8,.5,.8,'b');b.turn(I,x,z,[[.34,.5],[.34,.72],[.26,.86],[.2,1.05],[.19,2.6],[.23,2.66],[.23,2.8],[.17,2.9],[.135,8.1],[.2,8.18],[.2,8.3],[.15,8.38],[.17,8.5],[.34,8.86],[.36,9.0]],low?7:12);for(const [y,r] of [[2.73,.245],[8.24,.215]])b.turn(G,x,z,[[r,y-.035],[r+.012,y],[r,y+.035]],low?7:12)
+  b.slab(granite(),x,.25,z,.8,.5,.8,'b');b.turn(I,x,z,low?[[.34,.5],[.34,.72],[.2,1.05],[.135,8.1],[.2,8.25],[.15,8.4],[.36,9.0]]:[[.34,.5],[.34,.72],[.26,.86],[.2,1.05],[.19,2.6],[.23,2.66],[.23,2.8],[.17,2.9],[.135,8.1],[.2,8.18],[.2,8.3],[.15,8.38],[.17,8.5],[.34,8.86],[.36,9.0]],low?6:12);for(const [y,r] of [[2.73,.245],[8.24,.215]])b.turn(G,x,z,low?[[r,y-.035],[r,y+.035]]:[[r,y-.035],[r+.012,y],[r,y+.035]],low?6:12)
   if(!low)for(let j=0;j<8;j++){const a=2*PI*j/8;b.bar(D,[x+.165*sin(a),2.95,z+.165*cos(a)],[x+.135*sin(a),8.05,z+.135*cos(a)],.03,.03,false);b.leaf(I,[x+.17*sin(a-.3),8.5,z+.17*cos(a-.3)],[x+.17*sin(a+.3),8.5,z+.17*cos(a+.3)],[x+.42*sin(a+.18),8.9,z+.42*cos(a+.18)],[x+.42*sin(a-.18),8.9,z+.42*cos(a-.18)])}
-  for(const s of [-1,1])if(i+s>=0&&i+s<=bays)bracket(b,I,[x,6.55,z],[x+s*2.5,y0+.02,z],.062,low?4:9)
-  bracket(b,I,[x,6.9,z],[x,y0+.4,z-2.2],.055,low?4:7)
+  for(const s of [-1,1])if(i+s>=0&&i+s<=bays)crook([x,6.55,z],[x+s*2.5,y0+.02,z],.062,9)
+  crook([x,6.9,z],[x,y0+.4,z-2.2],.055,7)
   // Valley gutter and the lattice under it, back to the wall. A second column stands in the aisle.
   b.slab(P.zinc(),x,spring+.05,(front+rear)/2,.52,.12,front-rear,'b');b.bar(I,[x,spring-.14,front],[x,spring-.14,rear],.16,.24);b.bar(I,[x,y0+.1,front],[x,y0+.1,rear],.14,.14)
   for(let j=0,c=low?6:12;j<c;j++){const a=front-(front-rear)*j/c,e=front-(front-rear)*(j+1)/c;b.bar(I,[x,j%2?y0+.1:spring-.14,a],[x,j%2?spring-.14:y0+.1,e],.05,.07,false)}
   const mz=-11.45,my=1.59+9*.386;b.turn(I,x,mz,[[.2,my],[.13,my+.3],[.11,y0-.35],[.24,y0+.05]],low?6:10)
-  for(const s of [-1,1])if(i+s>=0&&i+s<=bays)bracket(b,I,[x,y0-1.3,mz],[x+s*1.5,y0+.1,mz],.045,low?4:6);if(i<bays)b.bar(I,[x,y0+.1,mz],[x+wide,y0+.1,mz],.1,.16,false)
+  for(const s of low?[]:[-1,1])if(i+s>=0&&i+s<=bays)bracket(b,I,[x,y0-1.3,mz],[x+s*1.5,y0+.1,mz],.045,low?4:6);if(i<bays)b.bar(I,[x,y0+.1,mz],[x+wide,y0+.1,mz],.1,.16,false)
   // Flags of the gutter: a finial over every column.
   b.turn(I,x,front+.2,[[.16,spring+.1],[.1,spring+.6],[.2,spring+.75],[.05,spring+1.15]],low?6:10);b.turn(G,x,front+.2,[[0,spring+1.1],[.13,spring+1.22],[.13,spring+1.34],[0,spring+1.75]],low?6:10)
   b.pipe(P.zinc(),[[x+.3,spring-.1,z-.25],[x+.3,spring-.7,z-.25],[x+.24,8,z-.18],[x+.24,.4,z-.18]],.055,low?4:6)
   // A gas globe on either side of the column.
-  if(i>0&&i<bays)for(const s of [-1,1]){const u=x+s*.85;b.pipe(D,[[x,6.1,z+.1],[x+s*.5,6.35,z+.1],[u,6.2,z+.1],[u,6.0,z+.1]],.025,4);b.turn(paint('glass',0xf3efe0),u,z+.1,[[.07,5.55],[.19,5.66],[.22,5.8],[.16,5.96]],low?6:10);b.turn(D,u,z+.1,[[.22,5.95],[.05,6.08]],low?6:10)}
+  if(i>0&&i<bays)for(const s of [-1,1]){const u=x+s*.85;if(low){b.bar(D,[x,6.25,z+.1],[u,6.1,z+.1],.05,.05,false);b.turn(paint('glass',0xf3efe0),u,z+.1,[[.07,5.55],[.22,5.8],[.05,6.06]],5);continue}b.pipe(D,[[x,6.1,z+.1],[x+s*.5,6.35,z+.1],[u,6.2,z+.1],[u,6.0,z+.1]],.025,4);b.turn(paint('glass',0xf3efe0),u,z+.1,[[.07,5.55],[.19,5.66],[.22,5.8],[.16,5.96]],10);b.turn(D,u,z+.1,[[.22,5.95],[.05,6.08]],10)}
  }
  // Back wall of brick: round windows light the walk behind the last row.
  const B=paint('brick',0x8d5140),S=granite(),w=new Face(b,0,0,rear),r=new Face(b,0,0,rear-.6,PI);b.slab(P.concrete(),0,crest-.13,(rear-15.2)/2,2*half,.26,-rear-15.2,'',[1,0,0])
  w.sheet(B,-half,crest,half,parapet);r.sheet(B,-half,0,half,parapet);b.slab(S,0,parapet+.12,rear-.3,2*half+.5,.24,1.1);r.box(S,-half,half,crest+.1,crest+.4,0,.12,'k');r.box(S,-half,half,0,.9,0,.14,'k')
- for(let i=0;i<bays*2;i++){const u=-half+(i+.5)*wide/2,v=crest+.95;w.window(k,u,v,1.7,1.7,{frame:C,bars:[2,2]});w.fan(u,v+1.8,.92,{frame:C,stone:S,n:low?5:8});r.window(k,u,1.6,1.8,2.6,{frame:C,bars:[2,3]});r.fan(u,4.3,.98,{frame:C,stone:S,n:low?5:8});r.window(k,u,v+.4,1.7,1.9,{frame:C,bars:[2,2]});if(i%2)r.box(B,u-wide/4-.4,u-wide/4+.4,0,parapet-.6,0,.3,'kb')}
+ for(let i=0;i<bays*2;i++){const u=-half+(i+.5)*wide/2,v=crest+.95;if(low){
+   // Glass in a frame and half a wheel of stone over it.
+   for(const [q,y,ww,h,a] of [[w,v,.85,1.7,v+1.8],[r,1.6,.9,2.6,4.3],[r,v+.4,.85,1.9,0]] as [Face,number,number,number,number][]){q.box(C,u-ww-.09,u+ww+.09,y-.09,y+h+.09,0,.05,'klrtb');q.box(paint('glass',0x4d5f63),u-ww,u+ww,y,y+h,.05,.06,'klrtb');q.box(C,u-.04,u+.04,y,y+h,.06,.08,'klrtb')
+    if(a)for(let j=0;j<5;j++){const P=(R:number,t:number,o:number)=>q.at(u-R*cos(PI*t/5),a+R*sin(PI*t/5),o);b.tri(paint('glass',0x26343c),q.at(u,a,.03),P(.92,j+1,.03),P(.92,j,.03));b.quad(S,P(.92,j,.08),P(.92,j+1,.08),P(1.22,j+1,.08),P(1.22,j,.08))}}
+  }else{w.window(k,u,v,1.7,1.7,{frame:C,bars:[2,2]});w.fan(u,v+1.8,.92,{frame:C,stone:S,n:8});r.window(k,u,1.6,1.8,2.6,{frame:C,bars:[2,3]});r.fan(u,4.3,.98,{frame:C,stone:S,n:8});r.window(k,u,v+.4,1.7,1.9,{frame:C,bars:[2,2]})}
+  if(i%2)r.box(B,u-wide/4-.4,u-wide/4+.4,0,parapet-.6,0,.3,'kb')}
  for(let i=0,c=low?14:56;i<c;i++)k.person((k.r()-.5)*2*(half-1),crest,-15.9-1.8*k.r(),false)
  for(const s of [-1,1]){flank(b,s*half,s,[[-3.25,2],[-3.7,2],[-15.4,crest+.7],[-15.41,crest]],rear-.6,B);b.bar(S,[s*(half+.05),2.05,-3.6],[s*(half+.05),crest+.8,-15.4],.5,.16);b.slab(B,s*(half+.1),(crest+parapet)/2,rear+.9,.6,parapet-crest,2.6)}
  return end()
@@ -70,13 +77,15 @@ function fanlight(k:Work,f:Face,u:number,v:number,r:number,low:boolean,odd:numbe
  const {b}=k,W=cream(),I=iron(),n=low?9:18,at=(R:number,t:number,o:number)=>f.at(u-R*cos(PI*t),v+.14+rise*R*sin(PI*t),o),l=f.way(0,1),z=-.06
  const panes=[0x4f7b78,0x416a68,0x5f8a84].map(c=>paint('glass',c)),dark=[0x1f4d3f,0x8a5426].map(c=>paint('glass',c))
  for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n;b.tri(dark[odd],f.at(u,v+.14,z),at(r*.17,c,z),at(r*.17,a,z),l);for(const [R,Q,j] of [[.17,.52,0],[.52,.84,1]] as const)b.quad(panes[(i+j)%3],at(r*R,a,z),at(r*R,c,z),at(r*Q,c,z),at(r*Q,a,z),l);b.quad(dark[(i+odd)%2],at(r*.84,a,z),at(r*.84,c,z),at(r,c,z),at(r,a,z),l)}
- const ring=(R:number,t:number,h:number,m=W)=>{const c=low?12:28;for(let i=0;i<c;i++)b.bar(m,at(R*r,i/c,0),at(R*r,(i+1)/c,0),t,h,false)}
+ // On Performance the bars are laid on the glass as flat laths: from the ring they look the same and cost a tenth.
+ const lath=(m:T.Material,A:P3,B:P3,t:number)=>{const x=B[0]-A[0],y=B[1]-A[1],q=t/2/(Math.hypot(x,y)||1),o=(P:P3,e:number):P3=>[P[0]-e*y*q,P[1]+e*x*q,P[2]];b.quad(m,o(A,-1),o(B,-1),o(B,1),o(A,1))},bar=(m:T.Material,A:P3,B:P3,t:number,h:number)=>low?lath(m,A,B,t):b.bar(m,A,B,t,h,false),loop=(q:P3[])=>low?q.forEach((p,i)=>i&&lath(W,q[i-1],p,.07)):b.pipe(W,q,.034,4)
+ const ring=(R:number,t:number,h:number,m=W)=>{const c=low?9:28;for(let i=0;i<c;i++)bar(m,at(R*r,i/c,0),at(R*r,(i+1)/c,0),t,h)}
  ring(.17,.1,.12);ring(.52,.09,.1);ring(.84,.1,.12);ring(1,.2,.22,I)
- const spokes=9;for(let i=1;i<spokes;i++)b.bar(W,at(r*.17,i/spokes,0),at(r*.84,i/spokes,0),.08,.1,false)
+ const spokes=9;for(let i=1;i<spokes;i++)bar(W,at(r*.17,i/spokes,0),at(r*.84,i/spokes,0),.08,.1)
  // Petals between the spokes: each a loop drawn from the boss to the second ring.
- for(let i=0;i<spokes;i++){const c=(i+.5)/spokes,e=low?6:10;for(const s of [-1,1])b.pipe(W,Array.from({length:e+1},(_,j)=>{const q=j/e;return at(r*(.2+.3*q),c+s*.5/spokes*.86*sin(PI*q**.8),.02)}),.034,4)
-  b.pipe(W,Array.from({length:e+1},(_,j)=>{const q=j/e;return at(r*(.83-.13*sin(PI*q)),(i+q)/spokes,.02)}),.034,4)}
- for(let i=1,c=low?14:27;i<c;i++)b.bar(W,at(r*.85,i/c,0),at(r*.985,i/c,0),.055,.07,false)
+ for(let i=0;i<spokes;i++){const c=(i+.5)/spokes,e=low?3:10;for(const s of [-1,1])loop(Array.from({length:e+1},(_,j)=>{const q=j/e;return at(r*(.2+.3*q),c+s*.5/spokes*.86*sin(PI*q**.8),.02)}))
+  if(!low)loop(Array.from({length:e+1},(_,j)=>{const q=j/e;return at(r*(.83-.13*sin(PI*q)),(i+q)/spokes,.02)}))}
+ for(let i=1,c=low?9:27;i<c;i++)bar(W,at(r*.85,i/c,0),at(r*.985,i/c,0),.055,.07)
  f.box(W,u-r,u+r,v+.06,v+.2,-.08,.08,'')
 }
 // A louvred ventilator on the crown of a vault, with a cap of green lead.
@@ -95,12 +104,12 @@ function georgian(k:Work,f:Face,u0:number,w:number,i:number,low:boolean){
  f.sheet(R,u0,0,u1,g+.1,.06,'u');f.sheet(B,u0,g,u1,h);f.box(S,u0,u1,g,g+.24,0,.14,'k');f.box(S,u0,u1,h-.16,h+.1,-.4,.18);const back=f.turned((u0+u1)/2,0,-D,PI);back.sheet(dark,-w/2,0,w/2,h-1)
  for(const [u,t] of [[u0,-PI/2],[u1,PI/2]])f.turned(u,0,-D/2,t).sheet(dark,-D/2,0,D/2,h)
  // Slates behind the parapet, the stack on the party wall with a row of pots.
- const s=slates(),a=(u:number,v:number,o:number)=>f.at(u,v,o);courses(b,s,a(u0,h-.6,-.5),a(u1,h-.6,-.5),a(u1,h+2.5,-D/2),a(u0,h+2.5,-D/2),low?.8:.42);courses(b,s,a(u1,h-.6,-D),a(u0,h-.6,-D),a(u0,h+2.5,-D/2),a(u1,h+2.5,-D/2),.8)
+ const s=slates(),a=(u:number,v:number,o:number)=>f.at(u,v,o);courses(b,s,a(u0,h-.6,-.5),a(u1,h-.6,-.5),a(u1,h+2.5,-D/2),a(u0,h+2.5,-D/2),low?.8:.42);courses(b,s,a(u1,h-.6,-D),a(u0,h-.6,-D),a(u0,h+2.5,-D/2),a(u1,h+2.5,-D/2),low?9:.8)
  stack(f,u1,h-1,-D/2,1.3,4.6+.9*sin(i*2.3),4.4,B,low?4:7,S)
  if(!low){if(i%2)downpipe(f,u1-.22,g-1.4,h-.2,.02);if(i%3===1)aerial(b,f.at(u0+w*.3,h+1.4,-D*.36),2.2,i)}
  // Not two of them were built by the same man: two windows wide or three, and one never got its attic.
  const c=w/n,floors=([[g+.85,2.35,1.3],[g+4.35,2.75,1.3],[g+8.15,low_?1.6:2.15,1.25],[g+11.1,1.3,1.2]] as [number,number,number][]).slice(0,low_?3:4),d=i%2?n-1:0
- for(const [j,[v,hh,ww]] of floors.entries())for(let q=0;q<n;q++){if(!j&&q===d)continue;const u=u0+(q+.5)*c;f.box(W,u-ww/2-.17,u+ww/2+.17,v-.02,v+hh+.17,.0,.03,'k');f.window(k,u,v,ww,hh,{frame:W,bars:[3,j===3?2:4],out:.06,wide:.07,sill:false});f.box(S,u-ww/2-.2,u+ww/2+.2,v-.2,v-.05,0,.2,'k');for(let t=0;t<(low?3:5);t++){const e=(low?3:5),x=u-ww/2-.12+(ww+.24)*(t+.5)/e;f.box(dark,x-(ww+.24)/e/2+.02,x+(ww+.24)/e/2-.02,v+hh+.16,v+hh+.46,.0,.035,'k')}
+ for(const [j,[v,hh,ww]] of floors.entries())for(let q=0;q<n;q++){if(!j&&q===d)continue;const u=u0+(q+.5)*c;if(low)f.sheet(W,u-ww/2-.17,v-.02,u+ww/2+.17,v+hh+.17,.03);else f.box(W,u-ww/2-.17,u+ww/2+.17,v-.02,v+hh+.17,.0,.03,'k');f.window(k,u,v,ww,hh,{frame:W,bars:low?[2,2]:[3,j===3?2:4],out:.06,wide:.07,sill:false});f.box(S,u-ww/2-.2,u+ww/2+.2,v-.2,v-.05,0,.2,low?'klrb':'k');if(low)f.sheet(dark,u-ww/2-.22,v+hh+.16,u+ww/2+.22,v+hh+.46,.035);else for(let t=0;t<5;t++){const e=5,x=u-ww/2-.12+(ww+.24)*(t+.5)/e;f.box(dark,x-(ww+.24)/e/2+.02,x+(ww+.24)/e/2-.02,v+hh+.16,v+hh+.46,.0,.035,'k')}
   // Iron balcony on the floor of the drawing rooms.
   if(j===1&&i%3!==2){f.box(black(),u-ww/2-.35,u+ww/2+.35,v-.1,v-.03,.05,.7);f.balustrade(black(),u-ww/2-.33,u+ww/2+.33,v-.03,.66,.85,low,.12,2.1)}}
  // The door: granite steps, two columns, a painted leaf with brass, the fan above.
@@ -122,7 +131,7 @@ function timbered(f:Face,u0:number,u1:number,v0:number,v1:number,low:boolean,top
 function hall(k:Work,f:Face,low:boolean){
  // Three jettied gables over an arcade of brick, the clock over the middle one.
  const {b}=k,K=paint('timber',0x24211e),B=paint('brick',0x8a4e3e),S=granite(),D=13,F=4.1,E=8.3,g=[[-16.5,-5.7],[-5.7,5.7],[5.7,16.5]]
- for(const [q,l] of [[f.turned(16.5,0,-D/2,PI/2),D/2],[f.turned(0,0,-D,PI),16.5],[f.turned(-16.5,0,-D/2,-PI/2),D/2]] as [Face,number][]){q.sheet(B,-l,0,l,F);timbered(q,-l,l,F,E,low);for(let i=0,n=round(l/1.8);i<n;i++)for(const v of [1.1,F+1.2])q.window(k,-l+(i+.5)*2*l/n,v,1.4,1.9,{frame:paint('timber',0xf1ece0),bars:[3,3]})}
+ for(const [q,l] of [[f.turned(16.5,0,-D/2,PI/2),D/2],[f.turned(0,0,-D,PI),16.5],[f.turned(-16.5,0,-D/2,-PI/2),D/2]] as [Face,number][]){q.sheet(B,-l,0,l,F);if(low&&l>9){q.sheet(paint('render',0xf1ece0),-l,F,l,E);continue}timbered(q,-l,l,F,E,low);for(let i=0,n=round(l/1.8);i<n;i++)for(const v of [1.1,F+1.2])q.window(k,-l+(i+.5)*2*l/n,v,1.4,1.9,{frame:paint('timber',0xf1ece0),bars:[3,3]})}
  f.sheet(B,-16.5,0,16.5,F);f.box(S,-16.5,16.5,0,.7,0,.12,'k');f.box(K,-16.6,16.6,F-.3,F+.05,0,.75,'k')
  for(let i=0;i<9;i++){const u=-14.7+i*3.67;f.box(paint('timber',i%4===0?0x1f5a43:0x232a2c),u-1.05,u+1.05,.1,2.45,.02,.08,'k');f.window(k,u,.95,1.7,1.4,{frame:cream(),bars:[3,2],sill:false,out:.09});f.fan(u,2.45,1.05,{frame:cream(),stone:S,n:low?6:10,wide:.32});b.bar(K,f.at(u+1.83,F-1.3,.05),f.at(u+1.83,F-.2,.7),.16,.16)}
  for(const [i,[u0,u1]] of g.entries()){
@@ -164,7 +173,7 @@ function mountains(root:T.Object3D,low:boolean){
 function build(m:Making){
  const at=new T.Object3D();at.position.set(45,0,0);at.rotation.y=3*PI/2;stand({...m,at,w:60,side:3})
  const {k,end}=begin(m,()=>1,211),{b,r}=k,low=m.low,land=group(m.sc);land.name='Ballsbridge'
- {const f=new Face(b,0,0,-90);let u=12;for(const [i,w] of [8.1,9.3,7.4,8.6,7.6,9.6,8.2].entries()){georgian(k,f,u,w,i,low);if(i===5)scaffold(f,u+.25,u+w-.25,13.2,.62);u+=w}}
+ {const f=new Face(b,0,0,-90);let u=12;for(const [i,w] of [8.1,9.3,7.4,8.6,7.6,9.6,8.2].entries()){georgian(k,f,u,w,i,low);if(i===5)scaffold(f,u+.25,u+w-.25,13.2,.62,undefined,true);u+=w}}
  hall(k,new Face(b,-8.5,0,-84),low);church(b,16,-146,low)
  // The pavement in front: granite flags, a kerb, lamps with five globes, people.
  b.slab(paint('stone',0xa3a19a),24,.03,-83.4,98,.1,12.6,'b',[1,0,0]);b.slab(granite(),24,.08,-77,98,.18,.3,'b')
