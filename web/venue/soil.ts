@@ -5,10 +5,11 @@ import {sin} from './kit'
 // The ring is built from the same seeded pixels every time. Reuse the
 // canvas only. Each surface still owns its sampler, tiling and GPU lifetime.
 export let grassTile:HTMLCanvasElement|undefined
+const tiles=new Map<string,HTMLCanvasElement>()
 export function soil(sand:boolean,xc:boolean){
  const r=rand()
- const grass=!sand&&!xc
- const tex=grass&&grassTile?new T.CanvasTexture(grassTile):canvasTexture(1024,1024,c=>{
+ const grass=!sand&&!xc,kind=sand?'sand':xc?'track':'grass',old=tiles.get(kind)
+ const tex=old?new T.CanvasTexture(old):canvasTexture(1024,1024,c=>{
   let d=c.createImageData(1024,1024)
   // Give the short grass a natural, tileable fleck. Randomise each
   // octave independently, with no sinusoidal checker at riding distance.
@@ -41,6 +42,7 @@ export function soil(sand:boolean,xc:boolean){
    c.fillStyle=r()>.52?'#f5db9635':'#2a301e32';c.fillRect(x,y,1.2,sand?1.5:2+r()*4)
   }
  })
+ tiles.set(kind,tex.image)
  if(grass)grassTile=tex.image
  tex.colorSpace=T.SRGBColorSpace
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;return tex

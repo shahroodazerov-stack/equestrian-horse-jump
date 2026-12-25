@@ -35,7 +35,7 @@ import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
-import {early,letGo,settled,warm} from './view/warm'
+import {early,hold,letGo,settled,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -91,6 +91,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
+ let shaders:ReturnType<typeof hold>|undefined
  let cinematic=false,compactVenue=false,fresh=false,tier:Preset=presetFor(false)
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
   rich=rich&&!perf;c=asHome(c)
@@ -105,6 +106,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
+   const before=shaders;shaders=hold(r);before?.()
    sc.userData.airlight?.field.dispose()
    land.relay?.dispose();land.dispose()
    reflection?.dispose();reflection=undefined
@@ -219,7 +221,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
    // The loading screen is still up. On the processor alone every shader costs
    // a fifth of a second and nobody waits for those that may never come.
-   if(fresh&&!home){fresh=false;if(!software){trickle=warm(r,sc,camera);picture!.warm();reflection?.warm(r);settled(r)}}
+   if(fresh&&!home){fresh=false;if(!software){trickle=warm(r,sc,camera);picture!.warm();reflection?.warm(r);settled(r)};shaders?.();shaders=undefined}
   }
  }
  // Another camera may take over the picture, or photograph a single pose

@@ -78,6 +78,13 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
+// The clothes of everybody who came last, on the card. The jump-off has the same public,
+// give or take one or two, and it does not dress a second time. Another public sends them away.
+type Clothes={names:string[],tiles:T.DataArrayTexture,slopes:T.DataArrayTexture,smalls:T.DataArrayTexture}
+let wardrobe:Clothes|undefined
+const strip=(q:Clothes)=>{for(const t of [q.tiles,q.slopes,q.smalls])t.dispose()}
+const fetched=(names:string[])=>{const q=wardrobe;wardrobe=undefined;if(q&&q.names.length<names.length+9&&names.every(n=>q.names.includes(n)))return q;if(q)strip(q);return undefined}
+
 export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[]){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
@@ -86,8 +93,8 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   const two=twoOf(g);if(!two){crew.push(g);return}
   for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth})}
  });firstOf[list.length]=crew.length;const hired=crew.length;crew.push(...jobs.filter(g=>!isStar(g.job)&&hasFigure(g)))
- const present=[...new Set(crew.map(keyOf))],known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
- if(!stars.length&&(!present.length||most<=0))return undefined
+ const here=[...new Set(crew.map(keyOf))],worn=fetched(here),present=worn?.names??here,known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
+ if(!stars.length&&(!present.length||most<=0)){if(worn)strip(worn);return undefined}
  crew.push(...stars)
  const slots=most+90+crew.length-hired,team=present.map(k=>members.get(k)!),frames:(Shape|Frame)[]=[...team.map(m=>m.shape),...stars.map(g=>packOf(g.job!)!.frame)]
  // Everybody who may come, one after the other in the same buffers.
@@ -107,7 +114,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const data=new Float32Array(wide*slots*4),stage={value:new T.DataTexture(data,wide,slots,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
  const layers=(size:number,srgb:boolean)=>{const t=new T.DataArrayTexture(null,size,size,team.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;if(srgb)t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.generateMipmaps=true;t.unpackAlignment=4;t.source.dataReady=false;t.needsUpdate=true;return t}
- const tiles=layers(512,true),slopes=layers(256,false),smalls=layers(farTile,true);let filled=false
+ const clothes=worn??{names:present,tiles:layers(512,true),slopes:layers(256,false),smalls:layers(farTile,true)},{tiles,slopes,smalls}=clothes;let filled=!!worn
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});m.side=T.DoubleSide
  const dress=dressing(m,stage)
  m.onBeforeCompile=q=>{
@@ -184,7 +191,7 @@ ${crowdLight}${crewShirt}
  for(const m of movers.splice(0))m.mesh.removeFromParent()
  movers.push({mesh:stir,clipNow,clipThen})
  const picked=mesh._indirectTexture,cast=order(slots*2),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
- mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,smalls,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
+ mesh.addEventListener('dispose' as never,()=>{});let closed=false;g.addEventListener('dispose',()=>{if(closed)return;closed=true;if(wardrobe&&wardrobe!==clothes)strip(wardrobe);if(filled)wardrobe=clothes;else strip(clothes);for(const t of [stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
  const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
  const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),goes_=goer(poses),part=play(poses)

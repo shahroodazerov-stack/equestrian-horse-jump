@@ -5,6 +5,8 @@ export function quiet(){
  const P=WebGL2RenderingContext.prototype,ask=P.getParameter
  for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced','clear','clearBufferfv','clearBufferiv','clearBufferuiv','clearBufferfi','blitFramebuffer','generateMipmap'])P[n]=()=>{}
  P.getParameter=function(k){return k===0x9246?'ANGLE (Counting card)':ask.call(this,k)}
+ // How many shaders the driver has been asked for.
+ const link=P.linkProgram;window.shaders_=0;P.linkProgram=function(p){window.shaders_++;return link.call(this,p)}
  const ext=P.getExtension;P.getExtension=function(n){const e=ext.call(this,n);if(e&&/multi_draw/.test(n))for(const k in e)if(typeof e[k]==='function')e[k]=()=>{};return e}
  const real=requestAnimationFrame.bind(window),frames=window.frames_=[]
  window.requestAnimationFrame=f=>real(t=>{const a=performance.now();try{f(t)}finally{frames.push([a,performance.now()-a,t])}})

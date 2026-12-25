@@ -4,8 +4,10 @@
 import {noise} from '../wild-relief'
 // How wet the week is, set before the ring is painted: rain takes the edge off every lane.
 export const weather={wet:0}
-const {abs,hypot,max,min,PI,sin}=Math
-const bell=(t:number)=>Math.exp(-t*t)
+const {abs,max,min,PI,sin}=Math
+// Far from its middle a bell is nothing, and Math.hypot takes ten times as long as a root.
+const bell=(t:number)=>{const q=t*t;return q>40?0:Math.exp(-q)}
+const hypot=(a:number,b:number)=>Math.sqrt(a*a+b*b)
 const clip=(v:number)=>v<0?0:v>1?1:v
 // Metres to the rail along the way that is ridden, which rounds the corners.
 function inside(x:number,z:number){const u=max(abs(x)-33,0),v=max(abs(z)-48,0);return u||v?12-hypot(u,v):min(45-abs(x),60-abs(z))}
@@ -29,8 +31,9 @@ export function used(x:number,z:number){
 export function shade(x:number,z:number){
  const d=inside(x,z)+.5*sin(x*.13+z*.09),track=bell((d-1.7)/1.05),wet=clip((noise(x*.052+11,z*.043+2)*.7+noise(x*.17,z*.15+7)*.3-.52)*3.4),gate=bell(hypot(x+27.5,(z-58.6)*.8)/4.4),far=.5+.5*sin(z*PI/60+.6)
  // What the tines turn up is damp and darker, and every lane lies the other way.
- const f=fresh(x,z),u=(x-lanes.x+.16*sin(z*.11)+.07*sin(z*.37+2))/lanes.wide,i=Math.floor(u),seam=bell((u-i-.5)*2.6-1.3)+bell((u-i-.5)*2.6+1.3)
- return (1-.17*track-.20*wet*(1-.6*f)-.26*gate-.05*far)*(1-f*(weather.wet>.3?.30:1)*(.135+(i%2?.045:-.03)+.02*sin(i*2.4)-.06*seam))
+ const f=fresh(x,z),plain=1-.17*track-.20*wet*(1-.6*f)-.26*gate-.05*far;if(!f)return plain
+ const u=(x-lanes.x+.16*sin(z*.11)+.07*sin(z*.37+2))/lanes.wide,i=Math.floor(u),seam=bell((u-i-.5)*2.6-1.3)+bell((u-i-.5)*2.6+1.3)
+ return plain*(1-f*(weather.wet>.3?.30:1)*(.135+(i%2?.045:-.03)+.02*sin(i*2.4)-.06*seam))
 }
 
 // --- what lies there, for web/home/footing.ts ------------------------------------------------
