@@ -280,6 +280,12 @@ export function track(l:Land,sites:readonly Site[]=plans[l.id],id=(stepped.has(l
  return {...(steps.length?{steps}:{}),id,name:l.name,mode:2,night:false,land:l.id,fords,question:l.line,g,route,spawn:[route[0][0]-14*g[0].d[0],route[0][1]-14*g[0].d[1]],yaw:Math.atan2(...g[0].d),len:hill,limit:Math.ceil(hill/(tempo[l.id]??9))}
 }
 export const trails:readonly Course[]=lands.map(l=>track(l))
+// The order in which a player meets them, the friendliest first. A trail keeps its number in
+// `trails`, because rides and places are found by it.
+const met=['bluegrass','shore','lavender','blossom','jungle','heather','alps','autumn']
+export const byEase:readonly number[]=met.map(id=>trails.findIndex(t=>t.land===id))
+// Which one comes next.
+export const harder=(trail:number)=>byEase[(byEase.indexOf(trail)+1)%byEase.length]
 // The course of a land for the career and for its saves: without steps and corners.
 const level=new Map(lands.map(l=>[l.id,flat[l.id]?track(l,flat[l.id],'track-'+l.id):trails.find(c=>c.land===l.id)!]))
 export const trailOf=(id:string)=>level.get(id)

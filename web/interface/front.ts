@@ -3,7 +3,7 @@
 // or the living barn. The picture belongs to the line on which the board
 // stands. A new player sees the name of the game and one line.
 import {stops} from '../../content/circuit'
-import {landOf,trails} from '../../content/country'
+import {byEase,landOf,trails} from '../../content/country'
 import {intro,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {entrant,entryName,ordinal,teamFlag,titleOf} from '../app/format'
@@ -53,7 +53,7 @@ function now():Line{
 const at=(c?:Course)=>c?.land?'land-'+c.land:c?.circuit?String(c.circuit.site):c?.mode===1?'dressage':''
 // Large: what one rides. Small: everything else.
 function lines():[Line[],Line[]]{
- const wild=landOf(trails[Math.max(0,app.wild)])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
+ const wild=landOf(trails[app.wild<0?byEase[0]:app.wild])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
  const day=nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
  const ride={...now(),film:'ring'}
  return [[...(riding()?[own,ride]:[ride,own.act==='career'?own:{act:'career',name:tr`New career`}]),...(day?[{...todayLine(true),pic:String(today(dayOf()).site)}]:[]),{act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),film:'ring'}],
