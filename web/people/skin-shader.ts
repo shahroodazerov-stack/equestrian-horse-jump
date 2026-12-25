@@ -146,8 +146,8 @@ const pars=`
   // Skin that a strap or a helmet covers sees little of the lamp's halo either.
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
   // Fair skin in the open sun is peach and not chalk: riders in photographs have about .55 parts of green and .37 of blue to
-  // one of red there, and stay well below the white of their shirts.
-  vec3 tan_=HALL<.5?mix(vec3(.82,.655,.52),vec3(1.),deep):vec3(1.);
+  // one of red there, and stay well below the white of their shirts. What the lamps of the evening do: below.
+  vec3 tan_=besideLens().g>0.?vec3(1.):mix(vec3(.82,.655,.52),vec3(1.),deep);
   sum.directDiffuse+=full*soft*wrap*albedo_*tan_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L));float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
@@ -319,7 +319,9 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // Ours was twice as bright and even, like clay: nine numbers know no neck, no shoulders and no rider's own lap.
      vec3 top_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float mid_=.5*(dot(soft_(top_),W)+s_),down_=max(0.,-dot(mix(Ng_,normal,.5),top_));
      float turn_=dot(soft_(normalize(mix(Ng_,normal,.7))),W)/max(mid_,1e-4);
-     irradiance*=1.40*pow(clamp(turn_,.35,1.7),1.5)*pow(clamp(open2_,.05,1.),.85)*(1.-.50*down_);}
+     irradiance*=1.40*pow(clamp(turn_,.35,1.7),1.5)*pow(clamp(open2_,.05,1.),.85)*(1.-.50*down_);
+     // Where the light is brightest, at the gate of Paris under the glass, the same as in the sun: peach and not chalk.
+     irradiance*=mix(vec3(1.),vec3(.76,.68,.59),smoothstep(.95,1.4,here_)*(1.-deep));}
     #endif
     #include <lights_fragment_end>`)
    .replace('#include <aomap_fragment>',`
@@ -329,7 +331,9 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse*=many*mix(vec3(1.06,.985,.955),vec3(1.03,1.,.98),deep);
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);vec3 r_=reflect(-geometryViewDir,normal);
      float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(pow(a,1.4),1.,.25*a);
-     {vec3 near_=besideLens();if(near_.g>0.&&under_>-.5&&under_<.5&&meat_<.5){float w_=pow(clamp(.5+.5*dot(mix(Ng_,normal,.6),normalize(geometryViewDir+(viewMatrix*vec4(0.,.35,0.,0.)).xyz)),0.,1.),1.6)*mix(a,1.,.45);reflectedLight.directDiffuse+=near_*(1.+2.1*deep)*w_*albedo_*.31831;reflectedLight.directSpecular+=near_*w_*(.010+.022*pow(nv,6.)*(oil_+damp_))*dull_;}}
+     {vec3 near_=besideLens();if(near_.g>0.&&under_>-.5&&under_<.5&&meat_<.5){float w_=pow(clamp(.5+.5*dot(mix(Ng_,normal,.6),normalize(geometryViewDir+(viewMatrix*vec4(0.,.35,0.,0.)).xyz)),0.,1.),1.6)*mix(a,1.,.45);reflectedLight.directDiffuse+=near_*(1.+2.1*deep)*w_*albedo_*.31831;reflectedLight.directSpecular+=near_*w_*(.010+.022*pow(nv,6.)*(oil_+damp_))*dull_;}
+      // Under floodlights a face has the same colour as in the sun, and the shirt is what is white.
+      if(near_.g>0.&&meat_<.5&&under_>-.5){vec3 lamp0_=mix(vec3(.74,.595,.475),vec3(.70,.63,.56),deep);reflectedLight.directDiffuse*=lamp0_;reflectedLight.indirectDiffuse*=lamp0_;}}
      // Wet skin seen from the side would mirror the lamps of a hall as a white line round the chin and in the fold of the lid.
      // Deep skin lives from its sheen, but only where it looks at the sky: brow, cheekbone, bridge of the nose. Everywhere it is a grey veil.
      float wet_=(mix(1.25,.70+2.3*smoothstep(-.05,.75,(vec4(r_,0.)*viewMatrix).y)*(.45+.55*oil_),deep)+2.6*damp_*(1.-.8*smoothstep(.40,.80,1.-nv)))*mix(1.,.5,lid_);
@@ -340,6 +344,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-69'
+ m.customProgramCacheKey=()=>'living-skin-73'
  return m
 }
