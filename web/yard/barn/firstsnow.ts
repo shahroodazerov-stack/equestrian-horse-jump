@@ -77,7 +77,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  }
  const due:[number,()=>void][]=[],setTimeout_=(sec:number,f:()=>void)=>{due.push([sec,f])}
  function step(dt:number,h:Hand){
-  s.t+=dt;if(s.t<20&&Math.floor(s.t*2)!==Math.floor((s.t-dt)*2))winter()
+  s.t+=dt;if(Math.floor(s.t*2)!==Math.floor((s.t-dt)*2))winter()
   // Hold, and it opens. Let go, and it stays where it is.
   if(s.phase==='gate'){
    const was=s.open;if(h.down)s.open=min(1,s.open+dt/snowAt.opens);if(was===0&&s.open>0){hear('latch',1,V(gx+1.7,1,gz));for(let i=0;i<9;i++)dust.throw(V(gx-1.6+3.2*i/8,snow.high(gx,gz)+1.08,gz),V(0,0,-.4),.35,.05)}
