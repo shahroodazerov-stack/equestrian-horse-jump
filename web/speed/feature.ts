@@ -1,4 +1,4 @@
-// The speed test: open the game with ?speed. It rides the first seconds of six
+// The speed test: open the game with ?speed. It rides the first seconds of seven
 // places in the three presets, by itself, and writes down how fast the picture
 // was. tools/speed/ has the launchers that start it with one click and keep the
 // report as a file. Nothing that it does is saved with the player's progress.
@@ -11,14 +11,16 @@ import {goHome} from '../app/pages/home'
 import {app} from '../app/state'
 import {perform} from './drive'
 import {summary,type Cell} from './sums'
+import {autoStep} from '../view/auto'
 import './speed.css'
 
 const seconds=9,warmUp=1.5
 const presets=[[1,'Performance'],[2,'Balanced'],[3,'Cinematic']] as const
 const ring=(site:number,name:string,night=false,evening=false):[string,Course]=>[stops[site].city+', '+name,visit(coursesAt(site)[0],site,0,stops[site].sand,night,evening)]
-// One of each kind: open stadium, old city park, hall, floodlights, and two
+// Paris first, where the Grand Prix is. Then one of each kind: open stadium, old city park, hall, floodlights, and two
 // landscapes, where the plants cost the most.
 const places=():[string,Course][]=>[
+ ring(stops.findIndex(s=>s.city==='Paris'),'Grand Prix'),
  ring(1,'open stadium'),ring(4,'evening in the park',false,true),ring(8,'indoor hall'),ring(0,'floodlights',true),
  ...[0,trails.length-1].map(i=>[landOf(trails[i])!.name+', landscape',trails[i]] as [string,Course])
 ]
@@ -82,7 +84,7 @@ async function machine(){
  const more=await nav.userAgentData?.getHighEntropyValues(['platformVersion','architecture']).catch(()=>undefined)
  // How fast the display runs without any work to do.
  const empty:number[]=[];let last=await frame();for(let i=0;i<60;i++){const now=await frame();empty.push(now-last);last=now}
- return {game:version,gpu:app.view.gpu,software:app.view.software,threads:nav.hardwareConcurrency,memory:nav.deviceMemory??0,
+ return {game:version,gpu:app.view.gpu,auto:['Cinematic','Balanced','Performance'][autoStep()],software:app.view.software,threads:nav.hardwareConcurrency,memory:nav.deviceMemory??0,
   system:more?[nav.userAgentData!.platform,more.platformVersion,more.architecture].join(' '):nav.platform,browser:nav.userAgentData?.brands.map(b=>b.brand+' '+b.version).join(', ')??nav.userAgent,
   window:innerWidth+' × '+innerHeight,ratio:devicePixelRatio,display:Math.round(1000/(empty.sort((a,b)=>a-b)[30]||1)),unlimited:new URLSearchParams(location.search).has('unlimited')}
 }
@@ -91,7 +93,7 @@ async function test(){
  const only=new URLSearchParams(location.search).get('speed'),before={...app.cfg}
  Object.assign(app.cfg,{help:0,render:1,fps:0,reduced:false,mute:true,hud:0});app.audio.set(app.cfg)
  document.addEventListener('visibilitychange',()=>{hidden||=document.hidden})
- const list=places().slice(0,only==='short'?1:6),cells:Cell[]=[],failed:string[]=[]
+ const list=places().slice(0,only==='short'?1:7),cells:Cell[]=[],failed:string[]=[]
  const about=await machine();let n=0
  for(const [place,course] of list)for(const [quality,preset] of presets){
   n++;say(`<b>Speed test ${n} of ${list.length*presets.length}</b><span>${place}, ${preset}</span><small>Please leave the mouse and keyboard alone and keep this window in front.</small>`)

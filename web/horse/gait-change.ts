@@ -17,12 +17,12 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const lasts=.32
 // How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
 // the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
-export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number},calm?:readonly number[]}
+export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number},calm?:readonly number[],was?:number}
 // What the core said of the fence while he was still on his way to it.
 type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number}
-type Fact={tick:number,from:number,to:number,off:number,lead:number}
+type Fact={tick:number,from:number,to:number,off:number,lead:number,v:number}
 type Lost={tick:number,had:Had}
-type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had}
+type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had,v:number}
 const facts=new WeakMap<object,{changes:Fact[],lost:Lost[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
 const wrap=(x:number)=>x-Math.round(x)
 // The gallop is a fast canter: nothing changes there.
@@ -37,7 +37,7 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // The neck stands where the hands are over two whole strides, or it would pump: a rider who brings him back on every
 // second stride, and most do that in a turn, had it go up by 13 degrees and down by 10.
 // So does the rein on which he leans: it is taken and given with every beat, and a trunk that tips over does not come back in between: one stride.
-const slow=[5,13,St.Leg,161,163],bows=[20,40,20,132,70]
+const slow=[5,13,St.Leg,161,163],bows=[38,40,20,132,70]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -64,13 +64,13 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
   // Seen tick by tick it was now. Between two pictures the stride of the new gait tells how long it goes already.
   const at=tick-Math.min(Math.max(0,gone-1),s[10]>.1&&gait?s[7]/s[10]*120:0),from=had!.gait
   if(!list.some(f=>f.from===from&&f.to===gait&&Math.abs(f.tick-at)<24)){
-   list.push({tick:at,from,to:gait,off:wrap(had!.phase+gone/120*had!.rate-s[7]),lead:had!.lead});list.sort((a,b)=>a.tick-b.tick)
+   list.push({tick:at,from,to:gait,off:wrap(had!.phase+gone/120*had!.rate-s[7]),lead:had!.lead,v:had!.v});list.sort((a,b)=>a.tick-b.tick)
   }
  }
  // A canter that ends, a fence that he ducks out of: the core forgets the fence in one tick, his neck does not.
  if(goes&&gone>0&&s[19]<0&&had!.had.strides>=0&&had!.had.fence>=0&&(s[St.Left]<0||s[20]<0)&&!lost.some(f=>Math.abs(f.tick-tick)<24)){lost.push({tick,had:had!.had});lost.sort((a,b)=>a.tick-b.tick)}
  const calm=calmed(ride,s,had?.tick??tick,goes&&gone>0)
- const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s)})
+ const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s),v:s[4]})
  let i=list.length-1;while(i>=0&&list[i].tick>tick)i--
  const c:Change&{tick:number}={tick,since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:tick-first>110,fell:9,struck:9,calm}
  // Seconds since he last left the canter and since he last struck off into it.
@@ -81,7 +81,7 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
   let k=i;while(k>0&&list[k-1].to===list[k].from&&list[k].tick-list[k-1].tick<120*lasts)k--
   let share=only(list[k].from);const off=[0,0,0,0],leads=[...c.lead]
   for(let j=k;j<=i;j++){const f=list[j],n=smooth((tick-f.tick)/120/lasts);share=share.map((x,g)=>x*(1-n)+(g===f.to?n:0));leads[f.from]=f.lead;off[f.to]=0;for(let g=0;g<4;g++)if(g!==f.to)off[g]+=f.off}
-  Object.assign(c,{since:(tick-list[i].tick)/120,from:list[i].from,share,off,lead:leads,sure:true})
+  Object.assign(c,{since:(tick-list[i].tick)/120,from:list[i].from,share,off,lead:leads,sure:true,was:list[i].v})
  }
  if(version>=told)said(c,s)
  now.set(s,c);return c
@@ -91,6 +91,23 @@ function said(c:Change,s:Float32Array){
  const gait=kind(s[6]),from=kind(s[St.Before]),since=s[St.Changed],n=since>0||s[0]>1?smooth(since/lasts):1
  if(!c.sure||Math.abs(c.since-since)>.05){c.off=[0,0,0,0];c.share=only(from).map((x,g)=>x*(1-n)+(g===gait?n:0))}
  c.since=since;c.from=from;c.sure=true;if(from===3)c.fell=since;if(gait===3)c.struck=since
+}
+// The core lets him walk until the hoof is down and then takes the last half metre a second away in one tick. Half a ton
+// goes on a little over the feet that already stand, and so do the neck, the tail and everything that is worked out from
+// his speed: here it runs out in less than half a second. Everything else of the state stays as it is.
+export function slowed(s:Float32Array,version:number):Float32Array{
+ if(version<25||s[6]||s[4])return s
+ const c=now.get(s);if(!c||c.tick!==s[0]||!c.was||c.since>=.45)return s
+ const q=s.slice();q[4]=Math.min(.7,c.was)*(1-smooth(c.since/.45));now.set(q,c);return q
+}
+// What he is held back to, how much he is, and whether that is a halt. Up to 25 the hand asks for a gait, and asked says how
+// far that has arrived. From 26 on nobody asks: s[5] is what comes out of leg and hand, and it jumps before the gait does or
+// together with it. There both run into the new one over a third of a second, so that no back and no neck makes a step.
+export type Held={goal:number,wish:number,halts:number}
+export function heldTo(s:Float32Array,version:number,asked:number):Held{
+ if(version<26){const goal=Math.min(4,Math.max(0,Math.round(s[5])));return {goal,wish:asked,halts:goal?0:asked}}
+ const goal=Math.min(4,Math.max(0,steady(s,5))),{share}=changeOf(s,version),goes=share[1]+2*share[2]+3*share[3]
+ return {goal,wish:smooth((goes-goal-.15)/.7),halts:smooth(1-goal)}
 }
 // What is known about the state that is being drawn. A tool that makes up a state has no ride behind it: there
 // nothing has changed.

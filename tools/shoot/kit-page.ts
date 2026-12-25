@@ -1,6 +1,7 @@
 // The part of kit.mjs that runs in the page: the pair as it rides, in the
 // studio of portrait-page.ts, without a venue. For saddlery and clothes.
 import * as T from 'three'
+import {headless} from '../../web/saddle-view'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {renderer} from '../../web/render'
 import {broadcast,tagSubject,subject} from '../../web/broadcast'
@@ -34,7 +35,9 @@ export const views:Record<string,number[]>={
  breast:[2.1,1.35,1.0,.85,1.25,0,30,.004],hands:[.95,1.95,1.05,.35,1.72,.05,30,.002],
  legs:[.75,.72,1.8,.62,.42,.05,30,.003],hind:[-1.5,.75,1.4,-.75,.42,.05,30,.003],
  jacket:[1.55,2.15,1.3,.0,2.0,0,30,.004],chest:[1.35,2.05,.35,.0,2.02,0,26,.004],back:[-1.7,2.35,.6,-.1,1.98,0,32,.004],flank:[-.1,2.05,1.7,-.02,1.92,0,30,.004],
- thigh:[.5,1.75,1.15,.08,1.6,.25,30,.002]}
+ thigh:[.5,1.75,1.15,.08,1.6,.25,30,.002],
+ // From the saddle, as web/view/saddle.ts has it at a canter.
+ eyes:[-.17,2.55,0,.83,2.213,0,76,.0005]}
 export async function open(W:number,H:number,who:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
@@ -71,6 +74,7 @@ export async function open(W:number,H:number,who:number,low:boolean){
   run.seek(o.tick);const s=run.s.slice();s[1]=s[2]=0;s[33]=0;s[3]=Math.PI/2
   actor!.pose(s,o.tick/120,0,Infinity,false,run.prepared,0,{head:0,eye:0},run.rec.version)
   actor!.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
+  headless(actor!.person.root,view==='eyes')
   world.updateMatrixWorld()
   const v=typeof view==='string'?views[view]:view,spine=actor!.bones[0],rise=spine.matrix.elements[13]
   void rise

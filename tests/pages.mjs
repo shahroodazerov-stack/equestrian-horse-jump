@@ -319,6 +319,12 @@ try{
   await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>document.querySelector('.diaryline').textContent.length>6);await p.keyboard.press('End');await p.waitForFunction(()=>/^3 years/.test(document.querySelector('.agenow').textContent.replace(/\u00a0/g,' ')));assert.ok(await tall()>small+.4,'It has grown')
   await p.keyboard.press('Escape');await p.waitForSelector('.meadow');assert.equal(await p.locator('.lifetime').count(),0,'Back in the field')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+  // A new name for a horse. The click that ends the typing counts, it goes to the horse it was typed for, and Escape takes it along.
+  const dress=async()=>{for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='pair';document.querySelector('.home nav').append(b);b.click()});await p.waitForSelector('.fitting');await p.locator('.mounts button').nth(0).click()}
+  const call=async name=>{if(!await p.locator('#fit-text').count())await act(p,'fit-open-name-horses');await p.locator('#fit-text').fill(name)},row=()=>p.locator('.mounts button').allInnerTexts()
+  await dress();await call('Zebedee');await p.locator('.mounts button').nth(1).click();assert.equal(await p.locator('.mounts [aria-pressed=true]').innerText(),(await row())[1],'One click is enough after typing');assert.equal((await row())[0],'Zebedee')
+  const second=(await row())[1];await p.locator('.mounts button').nth(0).click();await call('Marigold');await p.locator('.mounts button').nth(1).evaluate(e=>e.click());assert.deepEqual((await row()).slice(0,2),['Marigold',second],'The name stays with its horse')
+  await p.locator('.mounts button').nth(0).click();await call('Paperboat');await p.keyboard.press('Escape');await p.waitForSelector('.fitting',{state:'detached'});await dress();assert.equal((await row())[0],'Paperboat','Escape keeps the name')
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, a foal with a name, a ride at home, and the years of a horse')
   await p.context().close()
  }

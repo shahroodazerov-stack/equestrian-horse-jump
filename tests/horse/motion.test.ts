@@ -45,7 +45,7 @@ for(const T of [.5,.65,.8,1]){
 
 // Every kind of jump by every horse is one movement, for the shortest and the longest
 // arc of the game. A step is what one tick of 1/120 s adds.
-const none:Form={deep:0,long:0,tired:0,over:0},kinds:Form[]=[good,{...none,deep:1},{...none,long:1},{...none,tired:1},{...none,over:1}]
+const none:Form={deep:0,long:0,tired:0,over:0,free:0},kinds:Form[]=[good,{...none,free:1},{...none,free:-1},{...none,deep:1},{...none,long:1},{...none,tired:1},{...none,over:1}]
 const parts=['pitch','neck','head','chest','tuck','roll','yaw'] as const
 let worst=0
 for(const revision of [18,22])for(const T of [.5,.65,.9,1])for(const form of kinds)for(const manner of styles){
