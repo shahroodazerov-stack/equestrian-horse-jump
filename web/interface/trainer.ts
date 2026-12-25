@@ -7,7 +7,7 @@ import {Ends} from '../../content/ride-events'
 import type {Account,Jump,Section} from './account'
 import {given,mostly} from './legs'
 import {counted,tr} from '../../content/text'
-import {instead,near,type Why} from './verdict'
+import {instead,near,phrase,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
 // Causes that ask for the same thing next time.
 export type Matter='early'|'late'|'unasked'|'leg'|'beat'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'narrow'|'angle'|'deep'|'forward'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
@@ -186,6 +186,21 @@ function enumerate(names:string[],js:Jump[]){
  const shown=js.filter((q,i)=>js.findIndex(p=>p.fence===q.fence)===i).slice(0,names.length>5?4:5).sort((a,b)=>a.index-b.index).map(q=>q.fence),more=names.length-shown.length
  return more?tr`${shown.join(', ')} and ${more} more`:listed(shown)
 }
+// What cost something. A pole that shook and stayed is no fault, and where fences have fallen
+// she speaks of those and of no other.
+const dear=(j:Jump)=>!!j.faults||j.word==='stop'||j.word==='out'||j.word==='hit'
+// The other fences that fell, each with its own reason in a few words.
+function others(a:Account,named:Jump[]){
+ const left=a.jumps.filter((j,i)=>dear(j)&&!named.some(q=>q.index===j.index)&&a.jumps.findIndex(q=>dear(q)&&q.index===j.index)===i),short=(t:string)=>t.charAt(0).toLowerCase()+t.slice(1)
+ const cause=(j:Jump)=>{const t=phrase(j.why),by=j.off!==undefined&&Math.abs(j.off)>=.05&&(j.why==='deep'||j.why==='long')?cm(j.off)+' ':'';return t&&left.length<4?` (${by}${short(t)})`:''}
+ const rails=left.filter(j=>j.word==='rail'),rest=left.filter(j=>j.word!=='rail'),list=(l:string[])=>listed(l.length>5?[...l.slice(0,4),tr`${l.length-4} more`]:l),down=list(rails.map(j=>j.fence+cause(j)))
+ return [down&&(named.some(j=>j.word==='rail')?tr`Also down: ${down}.`:tr`Down: ${down}.`),rest.length?tr`Also: ${list(rest.map(j=>tr`${short(called[j.word]??called.rail!)} at ${j.fence}`+cause(j)))}.`:''].filter(Boolean).join(' ')
+}
+// The same mistake where nothing fell: it makes a habit out of one rail.
+function alike(a:Account,js:Jump[]){
+ const m=matters[js[0].why],same=m?a.jumps.filter(j=>!dear(j)&&matters[j.why]===m&&!js.some(q=>q.index===j.index)):[]
+ return same.length&&new Set(js.map(j=>j.index)).size<3?tr`The same at ${enumerate([...new Set(same.map(j=>j.fence))],same)}, where nothing fell.`:''
+}
 const usable=(q:Say,f:Facts)=>q.need.every(k=>k in f?f[k]!==undefined&&f[k]!=='':false)
 export type Said={id:string,text:string,matter:string,jumps:Jump[]}
 // The matter that cost most. A fault counts what it cost, a rail that only
@@ -210,7 +225,9 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  if(s.lesson>=0&&!a.done)return plain(last?[last]:[],{},['once','']),out
  if(s.status===Ends.Retired)return out
  if(s.status===Ends.WrongFence)return plain(last?[last]:[],{},[s.early?'finish':'wrong','']),out
- const top=weigh(a),fault=top.filter(q=>q.jumps.some(j=>j.faults||j.word==='stop'||j.word==='out'||j.word==='hit'))
+ const top=weigh(a),paidFor=new Set(top.filter(q=>q.jumps.some(dear)).map(q=>q.matter))
+ // Only what fell weighs here. The poles that shook decide between two that cost the same.
+ const fault=weigh({...a,jumps:a.jumps.filter(dear)}).sort((x,y)=>y.cost-x.cost||top.findIndex(q=>q.matter===x.matter)-top.findIndex(q=>q.matter===y.matter))
  if(!a.done){
   const stops=last?a.jumps.filter(j=>j.index===last.index&&(j.word==='stop'||j.word==='out')):[]
   // The first stop is the one that began it.
@@ -256,7 +273,7 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  if(lucky.length>1||s.waiting)luck()
  if(!paid&&!fault.length&&s.lesson<0)clock()
  if(!out.length)luck()
- for(const q of top.filter(q=>!fault.includes(q))){const n=pattern(q);if(n>2||!s.waiting&&s.place!==1)plain(n>1?q.jumps:[q.jumps[0]],{},...(n>1?[['many',on(q.matter)]] as [Kind,Matter][]:[]),['near',on(q.matter)])}
+ for(const q of top.filter(q=>!paidFor.has(q.matter))){const n=pattern(q);if(n>2||!s.waiting&&s.place!==1)plain(n>1?q.jumps:[q.jumps[0]],{},...(n>1?[['many',on(q.matter)]] as [Kind,Matter][]:[]),['near',on(q.matter)])}
  // With a hand to spare everywhere there is nothing to say about it.
  if(a.clear&&tight&&room(tight)<=near)plain([tight],{spare:cm(room(tight))},[s.waiting?'open':'clear',''])
  return out
@@ -266,6 +283,9 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
 export function speak(a:Account,s:Scene):Said|undefined{
  for(const c of choices(a,s))for(const [kind,on] of c.kinds){
   const q=list.find(q=>q.kind===kind&&q.on===on&&usable(q,c.facts))
-  if(q)return {id:q.id,text:cap(q.text(c.facts as Record<keyof Facts,string>)).trim(),matter:on||kind,jumps:c.jumps}
+  if(!q)continue
+  // The share of the legs names no fence of its own.
+  const rest=a.done&&c.jumps.some(dear)?others(a,q.on==='beat'&&q.kind==='many'?[]:c.jumps)||(q.kind==='one'||q.kind==='many'?alike(a,c.jumps):''):''
+  return {id:q.id,text:[cap(q.text(c.facts as Record<keyof Facts,string>)).trim(),rest].filter(Boolean).join(' '),matter:on||kind,jumps:c.jumps}
  }
 }

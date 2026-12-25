@@ -91,11 +91,14 @@ for(const q of rides){
 }
 console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the trainer lead back to their events, ${silent} times she says nothing, ${again} fences ridden again from a quiet moment`)
 
-// One mistake at every other fence is one matter, and she names it as a pattern.
+// One mistake at every other fence is one matter, and she names it as a pattern: first what
+// fell, and then where the same was wrong and nothing fell.
 {
  const c=gp(1,0),q=ride(c,1,{early:f=>f%4===1?1.2:.25}),a=account(q,[],wasm),top=weigh(a)[0]
  assert.equal(top.matter,'early');assert.ok(new Set(top.jumps.map(j=>j.index)).size>1)
- assert.match(speak(a,scene(q))!.id,/^many-early/);assert.equal(choices(a,scene(q))[0].kinds[0][0],'many')
+ const down=a.jumps.filter(j=>j.faults).length,said=speak(a,scene(q))!;assert.match(said.id,down>1?/^many-early/:/^one-early/);assert.match(said.text,/The same at .+ where nothing fell\.$/)
+ for(const j of top.jumps)assert.ok(said.text.includes(j.fence),`${j.fence} is missing: ${said.text}`)
+ assert.equal(choices({...a,jumps:a.jumps.map(j=>top.jumps.includes(j)?{...j,word:'rail',faults:4}:j)} as typeof a,scene(q))[0].kinds[0][0],'many')
 }
 // Against your own best round, fence by fence.
 {
@@ -148,5 +151,23 @@ assert.equal(inkOf(4,5),'slower');assert.equal(inkOf(5.5,5),'steady');assert.equ
  // With faults for the time alone it is the time, however many rails shook.
  const slow={...a,done:true,clear:false,timeFaults:3.6,seconds:q.c.limit+9,jumps:[{...one,...lucky},{...three,...lucky}]};assert.match(speak(slow,scene(q))!.text,/^3\.6 faults for the time/)
  assert.match(speak({...slow,timeFaults:0,seconds:q.c.limit-5},scene(q))!.text,/rattled and stayed/)
+}
+// Where fences have fallen the page names every one of them with its reason, and none that stood.
+{
+ const q=rides.find(q=>q.c.limit&&q.result.status===1&&q.c.g.filter(g=>g.k).length>=7)!,a=account(q,undefined,wasm),j=a.jumps,stood=(i:number)=>({...j[i],word:'lucky',why:'landing',faults:0,touched:.01} as const),fell=(i:number,why:'landing'|'deep'|'leg',more={})=>({...j[i],word:'rail',why,faults:4,...more} as const)
+ const say=(jumps:unknown[])=>speak({...a,done:true,clear:false,timeFaults:0,jumps:jumps as typeof j},scene(q))!.text,n=j.map(k=>k.fence)
+ const evening=say([stood(0),fell(1,'landing'),stood(2),fell(3,'deep',{off:-.87}),fell(4,'landing'),stood(5)])
+ assert.equal(evening,`Still flat from the fence before at ${n[1]} and ${n[4]}. Sit up in the first stride. Also down: ${n[3]} (87\u00a0cm too close).`)
+ assert.match(say([stood(0),fell(1,'landing',{since:1.2,before:n[0]}),stood(2),stood(3)]),new RegExp(`^Rail at ${n[1]}\\. The canter was still flat`),'One that fell is no pattern, however many shook')
+ assert.match(say([fell(0,'leg'),{...fell(1,'deep',{off:-.4}),word:'stop',faults:20}]),new RegExp(`^Stop at ${n[1]}\\..*Also down|^Stop at ${n[1]}\\..*Down: ${n[0]} \\(no leg in the last stride\\)`))
+ assert.doesNotMatch(say([fell(1,'deep',{off:-.4}),stood(4)]),/Also/)
+}
+{
+ let bad=0
+ for(const q of rides)if(q.result.status===1){
+  const a=account(q,[],wasm),down=[...new Set(a.jumps.filter(k=>k.word==='rail').map(k=>k.fence))];if(!down.length)continue
+  bad++;const text=speak(a,scene(q))!.text;if(down.length<6)for(const f of down)assert.match(text,new RegExp(`(^|[^\\d])${f}(?![\\dA-C])`),`${q.c.id}: ${f} fell, and the page says: ${text}`)
+ }
+ assert.ok(bad>5,'rounds with rails down')
 }
 console.log(`${old} old rides open, ${sentences.length} sentences, numbers clear of each other on ${plans} plans`)
