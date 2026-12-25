@@ -210,6 +210,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   if(hung===undefined&&worldModule())hung=!low&&hangingRopes(parent,breeze)||false
   // One that was on ropes stays on them a little longer than it takes to get there.
   const strings=hung&&distance<NEAR+(strungNow?3:0)?hung:undefined;strungNow=!!strings
+  // He strikes with his tail or he only sways with it. A back that swings under his rider sends it out by a hand's breadth or two;
+  // passed on whole, that sway went half a metre to and fro in every stride of a good round, like the pendulum of a clock.
+  const sways=Math.abs(mood.swish);if(sways&&sways<.9)mood={...mood,swish:mood.swish*(.42+.58*ease((sways-.5)/.4))}
   if(strings){const [flag,clamp,swish]=strings.begin(t,[mood.flag,mood.clamp,mood.swish],[8,8,26]);mood={flag,clamp,swish,open:mood.open,still:mood.still}}
   // The wave has no weight: what the turn does to it was worked out and is given to it.
   else if(mood.lay)mood={...mood,swish:mood.swish+mood.lay}
