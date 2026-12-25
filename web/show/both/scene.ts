@@ -42,7 +42,7 @@ class Shown{
  }
 }
 // As bright as the white one it would be pink.
-const red=new Color(.8,.004,.018)
+const red=new Color(.5,.002,.012)
 type Lent={who:Placed,coats:string[]}
 export type Duel=ReturnType<typeof make>
 // Asked at the finish, with the film of your own round.
