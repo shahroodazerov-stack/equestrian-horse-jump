@@ -135,7 +135,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   const slim=innerWidth<innerHeight,fore=slim?-.12:.3
   const x=pan[0].to(at[1]+fore*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-fore*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],slim,!!app.course.land),q=light(app.course),d=[e.at[0]-e.to[0],e.to[2]-e.at[2]],from=q?(q[0]*d[0]+q[1]*d[1])/Math.hypot(...d):0
   // Where he comes out of the sun his face would be black, and so would a dark horse.
-  soft?.beside(e.at,e.to,2.4+4*Math.max(0,-from))
+  soft?.beside(e.at,e.to,1.45+2.4*Math.max(0,-from))
   through(eye,e,0);app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&high){
   soft?.off()
