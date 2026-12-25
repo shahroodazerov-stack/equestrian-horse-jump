@@ -113,7 +113,9 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  const list=(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>(w.hold?[...behind,...before]:[...before,...behind]).map(([away,along])=>on(g,mid+along,s*away,2.1)))
  // Where he leaves the ground and where he lands no tree and no man stands before his legs, if
  // there is such a place.
- const legs=c.land?undefined:place(c,list,[...w.see,...[w.lift,w.land].map(([x,,z]):At=>[x,.35,z])],i),{at,room}=legs&&legs.room>.12?legs:place(c,list,w.see,i)
+ const legs=c.land?undefined:place(c,list,[...w.see,...[w.lift,w.land].map(([x,,z]):At=>[x,.35,z])],i),low=legs&&legs.room>.12?legs:place(c,list,w.see,i)
+ // Where the crew stands together in every line of sight, the lens goes over their heads.
+ const {at,room}=low.room<0?place(c,list.map(([x,,z]):At=>[x,3.4,z]),w.see,i):low
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
   // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
