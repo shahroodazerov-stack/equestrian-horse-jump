@@ -81,8 +81,9 @@ export function footAt(list:readonly Plant[],t:number):Foot{
  const a=list[i],b=list[i+1],size=(p?:Plant,q?:Plant)=>p&&q?clip(hypot(p.x-q.x,p.z-q.z)/.62):0,came=size(list[i-1],a),goes=size(a,b)
  if(!b||t<=a.off){
   // The heel comes first, the foot rolls down, and before it leaves the heel goes up.
+  // The weight comes over with it: all at once, the hips jumped two centimetres to the side at every step.
   const down=came*(1-ease((t-a.on)/.13)),up=b?ease((t-a.off+.24)/.24):0
-  return {x:a.x,z:a.z,turn:a.turn,up:0,roll:-.26*down+up*(.12+.50*goes),held:1-up*.8,lands:came*ease((t-a.on)/.10)*(1-ease((t-a.on-.10)/.24))}
+  return {x:a.x,z:a.z,turn:a.turn,up:0,roll:-.26*down+up*(.12+.50*goes),held:(1-up)*(came?ease((t-a.on)/.13):1),lands:came*ease((t-a.on)/.10)*(1-ease((t-a.on-.10)/.24))}
  }
  const u=clip((t-a.off)/(b.on-a.off)),k=ease(u*.94+.03),high=sin(PI*u)
  return {x:mix(a.x,b.x,k),z:mix(a.z,b.z,k),turn:mix(a.turn,b.turn,k),up:(.028+.052*goes)*high**.8,roll:(.12+.50*goes)*(1-ease(u/.55))*(1+.3*high)-.26*goes*ease((u-.55)/.45),held:0,lands:0}

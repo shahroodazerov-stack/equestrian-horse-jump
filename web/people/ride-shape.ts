@@ -34,7 +34,7 @@ export function shapeAt(s:Float32Array,since:number,leans:number):Shape{
  if(air||s[29])return {room:0,leans:0,waits:0,grows:0,into:0}
  const open=smooth((since-.34)/.42),comes=1-smooth((d-near)/(far-near)),turn=smooth((abs(leans)-.30)/.45)
  // Nobody goes forward on a horse that pulls, or on one that he holds together.
- const holds=.62*gathers(s[0]/120)*smooth((since-1.3)/.5)*(1-comes)
+ const holds=.52*gathers(s[0]/120)*smooth((since-1.3)/.5)*(1-comes)
  const room=pace*open*(1-comes)*(1-.50*turn)*(1-.7*holds)*smooth((v-4.6)/1.2)*(1-smooth(1.2*s[St.Against]))*(1-.6*smooth((s[St.Frame]-.66)/.34)),waits=pace*open*max(holds,comes*smooth((d-to)/(from-to))*(1-.5*turn))
  // Hips and shoulders want the same, and get there one after the other: each has a spring of its own in ride-aids.ts.
  // The last is how far a body of flesh would have to lean at this pace and in this turn, as a part of twenty degrees.

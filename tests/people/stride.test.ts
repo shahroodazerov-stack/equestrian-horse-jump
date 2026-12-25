@@ -26,6 +26,12 @@ for(const who of who_){
  const actor=pair(low,0,0,true,run.course,false,{...lookOf(0),who}),seat=new Vector3(),rows=ticks.map(t=>{
   poseOf(actor,run,t);const l=actor.limbs;return [seat.set(-.034,1.733,0).applyMatrix4(actor.bones[0].matrix).y*1000,actor.torso.position.y*1000,(l[0].arm.position.y+l[1].arm.position.y)*500,actor.face.position.y*1000,actor.face.rotation.z*deg]
  })
+ // Every few strides he takes his horse together and comes up for it. That is slower than a stride and is not looked at here:
+ // each stride is measured from the straight line between where it began and where it ended.
+ for(let k=0,n;k<rows.length;k=n){
+  n=k+1;while(n<rows.length&&phases[n]>phases[n-1]-3)n++
+  const first=[...rows[k]],last=[...rows[n-1]];for(let i=k;i<n;i++)rows[i]=rows[i].map((v,j)=>v-first[j]-(last[j]-first[j])*(i-k)/Math.max(1,n-1-k))
+ }
  // The first swing of the stride: how much, and when.
  const [saddle,hips,shoulders,head,nod]=rows[0].map((_,i)=>{const mean=rows.reduce((a,r)=>a+r[i],0)/rows.length;let c=0,s=0;rows.forEach((r,k)=>{c+=(r[i]-mean)*Math.cos(phases[k]);s+=(r[i]-mean)*Math.sin(phases[k])});return {much:2*Math.hypot(c,s)/rows.length,at:Math.atan2(s,c)}})
  const after=(a:{at:number},b:{at:number})=>Math.atan2(Math.sin(a.at-b.at),Math.cos(a.at-b.at))*SECOND
