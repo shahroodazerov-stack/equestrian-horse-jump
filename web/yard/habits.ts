@@ -17,6 +17,17 @@ export type Habits={
 export const plain:Readonly<Habits>={pace:0,leg:0,hand:0,turn:0}
 // Career lays its answer down here. Until then every horse is as he was.
 export const kept:{of?:(horse:number)=>Readonly<Habits>|undefined}={}
+// How Career keeps it (`handOf(horse)`): the same four, but leaning is below nought there and lightness above, and the
+// turn has one bad end only, out of the bend, and 1 is straight. To which side a horse falls he brought with him, so that comes from
+// his seed. One who answers the leg is a good horse: of that one sees half, an ear that stays with you.
+export type Store={pace:number,leg:number,hand:number,turn:number}
+export const sideOf=(seed:number):-1|1=>chance(seed,7.7)<.5?-1:1
+export const fromStore=(k:Readonly<Partial<Store>>,seed:number):Habits=>({pace:k.pace??0,leg:(k.leg??0)>0?.5*k.leg!:k.leg??0,hand:-(k.hand??0)||0,turn:sideOf(seed)*max(0,-(k.turn??0))||0})
+// And what is left of it after a week of work, in the numbers of Career. What is good in him stays as it is.
+export function mendedStore(k:Readonly<Store>,days:readonly number[]):Store{
+ const by=mendsWeek(days),less=(v:number,e:End)=>min(0,v+by[e])
+ return {pace:k.pace>0?max(0,k.pace-by.rushes):less(k.pace,'waits'),leg:k.leg<0?less(k.leg,'numb'):k.leg,hand:k.hand<0?less(k.hand,'leans'):k.hand,turn:k.turn<0?less(k.turn,'falls'):k.turn}
+}
 export const habitsOf=(horse:number|undefined)=>horse===undefined?undefined:kept.of?.(horse)
 
 // --- From the numbers to what one sees, each from 0 to 1 -----------------------------------------
@@ -65,19 +76,20 @@ const more=(a:readonly number[]|undefined,b:readonly number[])=>b.map((v,i)=>v+(
 // How he stands at the door. `flinched` is how long ago a hand came near his flank, `side` where that hand was,
 // -1 on his left. `hand` is how much of his nose lies in yours, and `rouse` how far you have got a numb one to
 // come at all.
-export type Door={t:number,seed:number,you:T.Vector3,flinched?:number,side?:number,hand?:number,rouse?:number}
+export type Door={t:number,seed:number,you:T.Vector3,flinched?:number,side?:number,hand?:number,rouse?:number,wall?:T.Vector3}
 export function atDoor(w:Wish,s:Shown|undefined,o:Door):Wish{
  if(!s)return w
  const h=w.heading??0,r=right(h),f=ahead(h),out:Wish={...w},hand=clip(o.hand??0),alone=1-hand,reach=w.reach?.clone(),bend=[...(w.bend??[0,0,0,0,0])] as number[],up=(v:number)=>{out.level=(out.level??0)+v};while(bend.length<5)bend.push(0)
  // Numb: the hay behind the door is what there is. The head is down there and stays there, and nobody has come in.
  if(s.deaf){
-  // Half numb he hangs his head over the door and does not mind you. Quite numb he stands well back, so that his head is
-  // free of the wood, and to come to you he first has to lift it and then to walk.
+  // Half numb he hangs his head over the door and does not mind you. Quite numb he stands across the box, a step behind the door, and
+  // looks at the wall: one sees all of his neck and his head from the side, and nobody has come in. To come to you he has to turn round first.
   const back=s.deaf>.5,wakes=clip(o.rouse??hand),k=back?1:s.deaf,low=k*(1-ease(wakes/.45)),d=s.deaf*(1-.8*wakes)
   out.heed=(out.heed??0)*(1-.90*d);out.watch=(out.watch??1)*(1-.85*d)
-  if(back){const far=1-ease((wakes-.35)/.65),pull=ease(sin(o.t*1.15+o.seed)*3-1.6);out.place=out.place?.clone().addScaledVector(f,-.86*far);if(w.place&&reach){reach.lerp(new T.Vector3().copy(w.place).addScaledVector(f,-.86*far+1.22+.04*sin(o.t*1.9)).setY(.60+.16*pull),low);out.near=mix((out.near??0)*(1-far),.98,low)}}
+  if(back){const far=1-ease((wakes-.25)/.65);out.place=out.place?.clone().addScaledVector(f,-.52*far).addScaledVector(r,.46*far);out.heading=h+.60*far;out.near=(out.near??0)*(1-far)
+   if(o.wall)out.look=(out.look??o.you).clone().lerp(o.wall,far);out.level=mix(out.level??0,.22+.03*sin(o.t*.37+o.seed),far);out.chew=max(out.chew??0,.8*far*ease(sin(o.t*.52+o.seed)*3));out.lip=max(out.lip??0,.25*far)}
   else if(reach){out.place=out.place?.clone().addScaledVector(f,-.10*low);reach.y-=.42*low;out.near=mix(out.near??0,.9,low)}
-  out.level=mix(out.level??0,-.62,low);out.chew=max(out.chew??0,.75*low);out.doze=max(out.doze??0,.26*d);out.flare=(out.flare??0)*(1-.7*d)
+  if(!back){out.level=mix(out.level??0,-.62,low);out.chew=max(out.chew??0,.75*low)}out.doze=max(out.doze??0,.26*d);out.flare=(out.flare??0)*(1-.7*d)
   if(d>.5)out.hark=[undefined,undefined];else out.harken=[(w.harken?.[0]??1)*(1-1.6*d),(w.harken?.[1]??1)*(1-1.9*d)].map(v=>clip(v)) as [number,number]
  }
  // Late: half a step farther back and lower, and the ears hang a little.
@@ -87,7 +99,7 @@ export function atDoor(w:Wish,s:Shown|undefined,o:Door):Wish{
  // Light: a breath on your palm and no more, the neck up and the nose in.
  if(s.light){const k=s.light;if(reach)reach.y+=.035*k;out.near=(out.near??0)*(1-.10*k);up(.22*k);bend[3]-=.07*k*alone;out.lip=(out.lip??0)*(1-.5*k)}
  // On one shoulder: in that corner, across the box, and his nose looks back out of it.
- if(s.falls){const k=s.falls,m=abs(k);out.place=out.place?.clone().addScaledVector(r,.20*k*alone).addScaledVector(f,-.07*m);out.heading=h-.20*k;reach?.addScaledVector(r,.40*k*alone);bend[1]+=.34*k;bend[2]-=.13*k;out.give=more(out.give,[.022*k,.026*k,0]) as [number,number,number]}
+ if(s.falls){const k=s.falls,m=abs(k);out.place=out.place?.clone().addScaledVector(r,.20*k*alone).addScaledVector(f,-.07*m);out.heading=(out.heading??h)-.20*k;reach?.addScaledVector(r,.40*k*alone);bend[1]+=.34*k;bend[2]-=.13*k;out.give=more(out.give,[.022*k,.026*k,0]) as [number,number,number]}
  // Sharp: one ear stays on you, whatever the other one hears, and the hand at the flank is felt before it is there.
  if(s.starts){
   const k=s.starts,own=out.hark?.[0]??o.you.clone(),e=k*flinch(o.flinched??-1),away=-(o.side??-1);out.hark=[own,k>.5?undefined:out.hark?.[1]];out.harken=[max(w.harken?.[0]??1,.9),(w.harken?.[1]??1)*(1-.8*k)];out.watch=max(out.watch??0,.75*k)

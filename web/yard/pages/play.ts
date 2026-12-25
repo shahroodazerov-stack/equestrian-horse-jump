@@ -208,7 +208,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(kind==='groom'||kind==='feed'){set.world.add(hay.root);hay.show(true)}
   if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{open:metered(g.look.coat??'bright').lens,soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
-  else{const scene=await lead(set,l,m,{field:1,say});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate);prizes=ribbons(scene.box,g.won??[],g.fresh??0,set.low);thrifty(prizes.root)}
+  else{const scene=await lead(set,l,m,{field:1,say,habit:g.habit,seed:g.mood.seed});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate);prizes=ribbons(scene.box,g.won??[],g.fresh??0,set.low);thrifty(prizes.root)}
   // Outside it is day, whatever the hour was. Away from the door the light comes from the window.
   shine(kind==='lead'?outside(sky):sky)
   heard.bolt=0;cut=true;step(1/60,{x:.9,y:-.6,down:false,on:false},false)

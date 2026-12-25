@@ -80,6 +80,11 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      float hem_lc=smoothstep(.02,.35,hideHorn)*smoothstep(.98,.55,hideHorn);dye=mix(dye,vec3(.265,.215,.160)*(1.+.7*grain_),.45*hem_lc);dye*=1.-.35*smoothstep(.55,.85,hideHorn)*smoothstep(1.,.90,hideHorn);
      dye+=vec3(.014,.011,.0075)*(1.-hideHorn)*smoothstep(.235,.09,R.y)*(.35+.9*smoothstep(-.1,.5,cloudA+.6*grain_));}
     hideDye=dye;diffuseColor.rgb=dye;`)
+   // The fine dark grain on his trunk from three metres was no colour at all. Each hair leans the skin a little, and from there a hair is finer
+   // than a point of the picture: what one point happened to hit looked up or down, and was light or dark. (Found by switching off one thing
+   // after the other: only without the lean it was gone.) From where hairs cannot be told apart, the muscles alone lean the skin.
+   .replace('#include <lights_physical_fragment>',`if(woolNow>0.){vec3 muscle_lc=normalize(tbn*vec3(hideRise,sqrt(max(.05,1.-dot(hideRise,hideRise)))));normal=normalize(mix(normal,muscle_lc,smoothstep(.0006,.0015,px)*mix(.78,.94,hideRain)*(1.-hideHorn)*(1.-.8*hideBare)*smoothstep(1.34,1.16,R.x)));}
+    #include <lights_physical_fragment>`)
    // A lamp a man's height over him burnt a white patch into the shoulder of a black horse. The more a place mirrors, the less is added.
    // (Wet hair lies flat and mirrors the white sky as water does, so in the rain more of it is left.)
    .replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;',`vec3 totalSpecular=reflectedLight.directSpecular+reflectedLight.indirectSpecular;
@@ -113,7 +118,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      if(red_lc>0.){float broad_lc=clamp(dot(normalize(mix(normalize(vNormal),normal,.35)),half_),0.,1.);totalSpecular+=red_lc*(1.-hideRain)*sees_*(.017*pow(broad_lc,7.)+.036*pow(broad_lc,30.))*(1.+.55*strandNow_)*directionalLights[0].color*vec3(1.,.52,.27);}}
     #endif`)
  }
- m.customProgramCacheKey=()=>key.call(m)+'-lying13'+(rain?'-rain':'');m.needsUpdate=true
+ m.customProgramCacheKey=()=>key.call(m)+'-lying14'+(rain?'-rain':'');m.needsUpdate=true
  // The lamp hangs a man's height above him, and a coat that was brushed for a show gives it back.
  const gloss=m.specularIntensity
  // The lamp is nearer to his crest than to anything else on him, and a black mane was brown under it.
