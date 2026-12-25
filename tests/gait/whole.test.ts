@@ -23,6 +23,13 @@ await Promise.all([[4,7850,8000],[1,6560,6680],[5,10560,10700,26]].map(async ([h
  for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${horse}`)
  console.log(`horse ${horse}, ticks ${from} to ${to}: ${flat.length} small steps`)
 }))
+// Sent at a fence and stopped. Vesper dances while she stands, and in the tick in which she set off at 1938 that was cut off, 10 cm at the poll. And
+// Sienna carries her neck upright as it is: when she said no at 3438 it flew back past upright.
+await Promise.all([[5,1880,1960],[2,3420,3500]].map(async ([horse,from,to])=>{
+ const {steps}=await whole(ridden({rider:'stop',horse}),{style:horse,from,to})
+ for(const q of steps)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${horse}, stopped again and again`)
+ console.log(`horse ${horse}, ticks ${from} to ${to}, stopped and sent on: ${steps.length} small steps`)
+}))
 // Up the two steps of a bank in the Highlands. The ground goes up by two thirds of a metre within a hand's breadth there, and trunk, neck and head
 // went with it in two ticks: 14 cm at the poll. Between the landing on the upper step and the edge that he jumps down from he goes on quietly.
 {
