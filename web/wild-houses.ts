@@ -318,8 +318,8 @@ export function houseMaterial(warm:number){
     vec4 c1=yew_>.5?texture2D(yew,a_):texture2D(leafage,a_),c2=yew_>.5?texture2D(yew,b_):texture2D(leafage,b_);
     float turn_=smoothstep(-.10,.10,(noise(q*2.3+own*7.)-.5)*1.1+(c2.a-c1.a)*.9);vec4 c=mix(c1,c2,turn_);vec2 n_=c.xy*2.-1.;n_.x*=mix(1.,-1.,turn_);
     float high=clamp((c.a-.3)/.7,0.,1.),big=noise(q*1.3+3.+own*5.)*.6+noise(q*4.1+9.)*.4,fresh=smoothstep(.62,.98,high)*smoothstep(.35,.75,noise(q*2.7+21.)),b=c.b/(yew_>.5?.44:.56);
-    diffuseColor.rgb=tint*pow(b,1.35)*(.42+.62*big)*mix(vec3(1.),vec3(1.10,1.,.82),big)*mix(vec3(1.),kind_>1.5?vec3(1.25,1.05,.9):vec3(1.42,1.28,.92),fresh);
-    bump_=vec3(n_*1.15,1.);crev_=.22+.78*smoothstep(.30,.95,high);gloss_=.72;
+    diffuseColor.rgb=tint*pow(b,1.45)*(.36+.54*big)*mix(vec3(1.),vec3(1.10,1.,.82),big)*mix(vec3(1.),kind_>1.5?vec3(1.25,1.05,.9):vec3(1.42,1.28,.92),fresh);
+    bump_=vec3(n_*1.15,1.);crev_=.22+.78*smoothstep(.30,.95,high);gloss_=.96;
    }else if(l==19){
     // A single shoot that stands out from the cut: needles in two ranks, or leaves on a twig. Everything between is air.
     float kind_=plantOf(tint),n_=kind_<.5?9.:kind_<1.5?5.:3.,side=sign(u.x),x=abs(u.x),y=u.y,reach_=min(1.,.35+y*4.)*(1.-.60*y*y*y),v=(y-x*(kind_<.5?.42:.30))*n_+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/reach_,0.,1.);
@@ -339,7 +339,7 @@ export function houseMaterial(warm:number){
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')
    .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen.\nif(int(mat_.z+.5)==19)normal*=faceDirection;\n#endif\n}')
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;')
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=.45;')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev_;reflectedLight.indirectSpecular*=crev_;')
  }
  m.customProgramCacheKey=()=>'wild-houses'+warm;return m

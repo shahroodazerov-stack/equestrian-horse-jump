@@ -90,7 +90,7 @@ const lobes=edges+`
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
   float front=w.x*(d.x>0.?lit0.x:lit0.y)+w.y*max(0.,sign(d.y))*lit0.z+w.z*(d.z>0.?lit1.x:0.),back=w.z*(d.z>0.?0.:lit1.y);
   // Where more light comes in from one side, there the bough looks out. That is its normal.
-  front*=.42+.92*smoothstep(-.35,.85,dot(d,out_));
+  front*=.62+.92*smoothstep(-.35,.85,dot(d,out_));
   // Leaves held against the sun glow yellow-green.
   reflectedLight.directDiffuse+=directLight.color*(front+back*THROUGH)*1.12*BRDF_Lambert(material.diffuseColor);
  }
@@ -166,7 +166,7 @@ const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|o
 // colour. A dye that makes orange leaves green made their stems violet.
 const twoTone=(name:string)=>/^(maple|oak|beech|birch)/.test(name)
 const petals=(name:string)=>name.startsWith('cherry')
-const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[23]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
+const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
 export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
  if(!known.has(root)){const l:((camera:T.Camera,limit:number,most:number)=>void)[]=[];root.traverse(o=>{if(o.userData.close)l.push(o.userData.close)});known.set(root,l)}
@@ -236,7 +236,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       // wash that out, so each is set off again against the bough it belongs to, down to the size of a pixel.
       {const vec3 y_=vec3(.3,.6,.1);float round_=dot(mix(texture2D(wood,vec2(seen.x,1.-seen.y),2.6).rgb,texture2D(wood,vec2(seen.z,1.-seen.w),2.6).rgb,share),y_),bark_=smoothstep(.96,1.06,diffuseColor.r/max(diffuseColor.g,.002))*(1.-smoothstep(.17,.23,diffuseColor.r));
       vec2 texel=seen.xy*vec2(textureSize(wood,0))*.5;float grain=mix(rimOwn(texel,level),rimOwn(texel,level+1.),fract(level));
-      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),1.5),.40,1.9)*(.66+.68*grain),1.,bark_);}
+      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),1.5),.40,2.1)*(.74+.68*grain),1.,bark_);}
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
       float stem_=${twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':'smoothstep(1.02,1.16,diffuseColor.r/max(diffuseColor.g,.002))'};

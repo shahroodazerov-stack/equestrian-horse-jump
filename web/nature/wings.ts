@@ -77,7 +77,11 @@ export function round_(k:Kit,x:number,y:number,z:number,rx:number,ry:number,rz:n
  for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.face(q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1),l,t,1,[i*rx*tau/n,j*ry*PI/m]);soft(k,from,.1)
  if(l===L.hedge&&n>=14&&min(rx,ry,rz)>.16&&!k.far)shoots(k,round(120*rx*(ry+rz)),(_,e)=>{const a=e(0)*tau,c=1-1.7*e(1),r=Math.sqrt(1-c*c),v:P=[r*sin(a),c,r*cos(a)];return [[x+rx*v[0],y+ry*c,z+rz*v[2]],v]},t,x*5+y*3+z)
 }
-const turned=(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[],n:number,l:number,t:C,edge=.62)=>{const from=k.p.length/3;lathe(k,x,z,rows,n,l,t);soft(k,from,edge)}
+const turned=(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[],n:number,l:number,t:C,edge=.62)=>{
+ const from=k.p.length/3;lathe(k,x,z,rows,n,l,t);soft(k,from,edge);if(l!==L.hedge||n<16||k.far)return
+ // A turned yew: shoots all over it, by the area of each ring.
+ rows.slice(1).forEach(([r1,y1],i)=>{const [r0,y0]=rows[i],s=hypot(r1-r0,y1-y0)||1;shoots(k,round(min(420,tau*(r0+r1)/2*(s*16+5))),(_,e)=>{const a=e(0)*tau,u=e(1),r=r0+(r1-r0)*u,o=(y1-y0)/s;return [[x+r*cos(a),y0+(y1-y0)*u,z+r*sin(a)],[o*cos(a),-(r1-r0)/s,o*sin(a)]]},t,x*5+z+i*7)})
+}
 export const disc=(k:Kit,x:number,y:number,z:number,r:number,n:number,l:number,t:C,back=false)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau,q=(w:number):P=>[x+r*cos(w),y+r*sin(w),z],u=(w:number)=>[r*cos(w),r*sin(w)];if(back)k.tri([x,y,z],q(b),q(a),l,t,[0,0],u(b),u(a));else k.tri([x,y,z],q(a),q(b),l,t,[0,0],u(a),u(b))}}
 
 // Colours are what a surface gives back of white light, linear.

@@ -37,7 +37,7 @@ export const biomes:Record<string,Biome>={
  jungle:{...landLight('jungle'),horizon:'gericino',murk:5,
   hills:{rise:66,near:34,far:330,knoll:4.2,crag:.2},rich:0x4f7d24,pale:0x7d8f3a,litter:layer.litter,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:[1.22,.82,.58],bare:.7,
   water:{deep:0x17382a,shallow:0x5b7b4c,clear:.55,rush:.55},
-  woods:{...none,olive:['giant2','giant3','giant4','giant4'],pine:['giant4','giant3'],cypress:['treefern0','banana0','bamboo0'],palm:['palm3'],scrub:['banana1','treefern0','flower0','banana0','treefern0']},wood:[.018,.040,.010],
+  woods:{...none,olive:['giant2','giant3','giant4','giant4'],pine:['giant4','giant3','giant5','giant6','giant7'],cypress:['treefern0','banana0','bamboo0'],palm:['palm3'],scrub:['banana1','treefern0','flower0','banana0','treefern0']},wood:[.018,.040,.010],
   dense:{near:.86,inside:.66,hills:.90,clear:8.5,shrubs:.42,size:21,mix:[.42,.33,.25]},
   herbs:[['fronds',.34,1.0,.5],['window',.24,.95,.6],['heliconia',.20,1.05,.2],['taro',.16,1.0,.4],['fern',.05,1.1,.6],['tall',.05,.9,0]],
   canvas:0x2c5a3c,
