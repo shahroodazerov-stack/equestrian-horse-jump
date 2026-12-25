@@ -94,7 +94,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     // Dust out of a coat: greyer, and it stays where the skin is not smooth.
     {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;}
     // What his lips have left: a film with a ragged edge, thick in the hollow of the palm, that runs together into drops and lines.
-    {vec2 w_=(body_.xz-wet_.xy)/wet_.z*vec2(.82,1.15);float r_=length(w_)+.55*(vx_(body_.xz*95.)-.5)+.30*(vx_(body_.xz*260.+9.)-.5);film_=wet_.w*smoothstep(.98,.72,r_+.6*(1.-wet_.w))*smoothstep(.2,.6,palm_)*smoothstep(.18,.42,vx_(body_.xz*150.+3.)+.35*wet_.w);
+    {vec2 w_=(body_.xz-wet_.xy)/wet_.z*vec2(.82,1.15);float r_=length(w_)+.55*(vx_(body_.xz*95.)-.5)+.30*(vx_(body_.xz*260.+9.)-.5);film_=wet_.w*smoothstep(.98,.72,r_+.6*(1.-wet_.w))*smoothstep(.2,.6,palm_)*mix(.72,1.,vx_(body_.xz*150.+3.));
      albedo_*=1.-vec3(.10,.16,.18)*film_;}
     // Something close over the palm keeps the sky from it.
     under_=1.;for(int k=0;k<2;k++){vec3 d_=over_[k].xyz-body_;float r_=over_[k].w;under_*=1.-.88*smoothstep(.1,.7,palm_)*clamp(r_*r_/max(dot(d_,d_),1e-6),0.,1.);}
@@ -116,8 +116,8 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      float steep_=dot(r_,r_);roughnessFactor+=.30*smoothstep(.02,.25,steep_)*(1.-nail_);dull_=1.-.6*smoothstep(.02,.22,steep_)*(1.-nail_);
      roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
      // Under the film the furrows are filled, and it has slow waves and small drops of its own.
-     if(film_>0.){vec2 f_=body_.xz*420.,g_=body_.xz*1300.;float n_=vx_(f_),o_=smoothstep(.70,.86,vx_(g_));vec2 v_=vec2(vx_(f_+vec2(.6,0.))-n_,vx_(f_+vec2(0.,.6))-n_)*.75+vec2(vx_(g_+vec2(.5,0.))-vx_(g_-vec2(.5,0.)),vx_(g_+vec2(0.,.5))-vx_(g_-vec2(0.,.5)))*.55*o_;
-      glint_=normalize(mix(glint_,normalize(Ng_-t_*v_.x-b_*v_.y),.85*film_));roughnessFactor=mix(roughnessFactor,.17,film_);dull_=mix(dull_,1.9,film_);}
+     if(film_>0.){vec2 f_=body_.xz*170.;float n_=vx_(f_);vec2 v_=vec2(vx_(f_+vec2(.6,0.))-n_,vx_(f_+vec2(0.,.6))-n_)*.16;
+      glint_=normalize(mix(glint_,normalize(Ng_-t_*v_.x-b_*v_.y),.55*film_));roughnessFactor=mix(roughnessFactor,.36,film_);dull_=mix(dull_,1.45,film_);}
      // How tightly the flesh is rounded here, one over millimetres.
      curve_=clamp(length(fwidth(Ng_))/max(length(fwidth(vViewPosition)),1e-6)*.001,.012,.16);
     }`)

@@ -35,7 +35,7 @@ const feel={
 export type FeedSay='pour'|'push'|'wait'|'eat'|'treat'|'done'
 export type Feed=ReturnType<typeof feed>
 // Where the front of the mouth is on the standing head, and which way it looks.
-const front={at:V(1.399,1.429,0),out:V(.727,-.687,0)}
+const front={at:V(1.386,1.416,0),out:V(.727,-.687,0)}
 export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed=1,say=()=>{}}:{heading?:number,at?:T.Vector3,seed?:number,say?:(what:FeedSay)=>void}={}){
  const root=new T.Matrix4().makeRotationY(heading).setPosition(at),group=new T.Group(),r=rand(seed*71+3),air=motes(set.world,set.sun)
  group.matrixAutoUpdate=false;group.matrix.copy(root);group.matrixWorldNeedsUpdate=true;set.world.add(group)
@@ -168,7 +168,10 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const flat=out.clone().addScaledVector(P.up,-out.dot(P.up)).normalize(),turn=Math.atan2(-flat.dot(P.z),flat.dot(P.f)),yaw=mix(sweet==='carrot'?.32:.5,turn,sweet==='carrot'?.86*a.turn:.4*a.turn)
   qa.setFromRotationMatrix(palm.matrix).multiply(qc.setFromAxisAngle(V(0,1,0),yaw)).multiply(qc.setFromAxisAngle(V(1,0,0),sweet==='carrot'?a.roll:0));if(sweet==='apple')qa.multiply(qc.setFromAxisAngle(V(0,0,1),1.28-.45*a.roll))
   const rests=P.at.clone().add(from).addScaledVector(P.up,high).addScaledVector(P.z,a.shove).addScaledVector(P.f,-.004).addScaledVector(flat,.45*half*a.turn)
-  qb.setFromRotationMatrix(basis.makeBasis(out,n2.crossVectors(P.z,out).normalize(),V().crossVectors(out,n2)));const w=ease(a.inside/.42);mouth.addScaledVector(out,half-(2*half+.030)*a.inside)
+  // It goes in between the lips with its thin end first, behind the upper one. The other end lies
+  // on the palm as long as it is long enough for that, and only what is left of it is lifted.
+  const gone=(2*half+.030)*a.inside,rest=max(.012,2*half-gone),steep=Math.asin(clip(-out.dot(P.up))),lie=Math.asin(clip((q.subVectors(mouth,P.at).dot(P.up)-high*.75)/rest)),down_=min(steep,lie),w=ease(a.inside/.24),along=flat.clone().multiplyScalar(cos(down_)).addScaledVector(P.up,-sin(down_))
+  qb.setFromRotationMatrix(basis.makeBasis(along,n2.crossVectors(P.z,along).normalize(),V().crossVectors(along,n2)));mouth.addScaledVector(along,half-gone)
   g.matrix.compose(rests.lerp(mouth,w),qa.slerp(qb,sweet==='peppermint'?0:w),one);g.matrixWorldNeedsUpdate=true;arm.hand.under(1,w<.5?rests:undefined,high*.9)
  }
  // Hand, scoop and what is in it, as the pointer has them now.

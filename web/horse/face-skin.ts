@@ -80,6 +80,12 @@ export const facePars=`
    go+=lipDrop(R,jaw)+lipWork(R,jaw);if(lipOn[0].w>0.)go+=lipLies(R+go,vec3(1.375,1.470,0.),jaw);
   }
   return go;}
+ // What lies behind the lips: how much of it goes with the lower one, or below nought with the
+ // upper one. It stays a little farther in than the skin that hides it.
+ vec3 lipInside(vec3 R,float hangs){
+  float k=abs(hangs);if(k<.001)return vec3(0.);
+  float jaw=step(0.,hangs);vec3 go=k*(lipWork(R,jaw)+(jaw>.5?lipDrop(R,1.):vec3(0.)));if(lipOn[0].w>0.)go+=k*lipLies(R+go,vec3(1.375,1.470,0.),jaw);
+  float busy=min(1.,abs(lipNow.x)+abs(lipNow.y)+abs(lipNow.z));go.z-=R.z*.13*k*busy;return go+vec3(-.687,-.727,0.)*.0030*k*busy*(jaw>.5?1.:-1.);}
  float jawOf(float bone){return dot(skinWeight,1.-step(.5,abs(skinIndex-bone)));}
 `
 // For the coat: how high the skin stands here in metres. The ridge over the eye is a line
@@ -113,8 +119,8 @@ export function withFace(m:T.Material,{face,gape,lips=resting}:{face:T.Vector4,g
  m.onBeforeCompile=(shader,r)=>{
   old.call(m,shader,r);shader.uniforms.faceNow={value:face};shader.uniforms.gapeNow=gape;shader.uniforms.lipNow={value:lips.now};shader.uniforms.lipOn={value:lips.lies}
   const at=rest?'rest':'position'
-  shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`${only}*(lipDrop(${at},1.)+lipWork(${at},1.))`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
+  shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`lipInside(${at},${only})`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
  }
- m.customProgramCacheKey=()=>name+'-face2'+only+jaw+rest
+ m.customProgramCacheKey=()=>name+'-face3'+only+jaw+rest
  return m
 }
