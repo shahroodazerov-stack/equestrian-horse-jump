@@ -13,13 +13,22 @@ A canter is three beats and a silence, and so is the theme: three steps and a br
 | Hymn | `hymn.mp3` | 15.6 s | horns alone, then all, with timpani | For the winner, while the stand is quiet |
 | Arrival | `arrival.mp3` | 16.4 s | a harp and one held note, a horn far away, then everybody | The first time one opens a show. It opens at 6.8 s and lands at 12.2 s with the letters of the page |
 | Lap of honour | `lap.mp3` | 53 s, goes round from bar 28 to bar 4 | all | The lap that you ride yourself |
+| Freestyle | `../freestyle/0.mp3` to `9.mp3` | 349 s in ten parts | all, a part of the test at a time | The dressage freestyle |
 | Sting | `sting.mp3` | 1.5 s | harp | The wipe before the decisive fence |
 
 The menu has 40 bars: four to begin, the theme in the clarinet, in the horn, the second thought in the cellos over plucked strings, the theme in the violins with richer harmony, and four bars back. The way in leaves its last chord open, and the bell is the answer. In the lap of honour the plucked and struck strings play the three beats and the silence of a canter.
 
 A great class begins in the lane behind the gate, and there it is still: hooves, the hum of the hall and the trainer's voice. The horns come as the hall opens round you. The sting also goes with the bars before the deciding fence is shown again after the finish.
 
-**There is no music during a round or in the warm-up ring.** The computed score of the dressage freestyle is part of the test and stays.
+**There is no music during a round or in the warm-up ring.** The dressage freestyle has its own piece, because there the music is part of the test.
+
+## The freestyle
+
+`tools/music/freestyle.py` writes it. It has 139 bars at 96 beats a minute, and each of its ten sections begins on the bar where `web/score.ts` begins another part of the test: a quiet entry, two trots, the canter, passage, the changes, a walk with almost nobody playing, the centre line, the return with everybody, and the salute.
+
+`web/music/freestyle.ts` plays it. The files go over into each other on the same notes. At most two of them are unpacked, since the whole piece would take 134 MB. The music follows the seconds of the test, not the clock: on a slow machine it goes up to 5 % slower, which nobody hears as another key, and after a pause or in a replay it comes in at the place where the horse is. Winding is silent. If the files are missing, the computed notes of `web/score.ts` play as before.
+
+To put a composed piece in, keep the length and the bars of `starts` in `web/music/times.json`, save it as `freestyle.wav` and run `encode.py`. It makes the ten files.
 
 ## In the game
 

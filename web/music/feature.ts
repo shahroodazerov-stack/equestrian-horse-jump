@@ -31,6 +31,7 @@ function watch(){
 }
 onRide({
  begin(run){
+  if(run.course.id==='music')app.audio.free?.load(0)
   // Only his own legs, and never in a replay. Whoever has the beat hears an even canter.
   app.audio.impacts.teaches=()=>app.run===run&&!run.replaying&&run.version>=ownBody&&!run.judge&&!unpackAssists(helpNow(run)).takeOff
   if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}

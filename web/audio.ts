@@ -1,5 +1,6 @@
 import {reflections} from './reflections'
 import {competitionBell} from './bell'
+import {Freestyle} from './music/freestyle'
 import {Programme} from './music/programme'
 import {Course} from '../content/courses'
 import {atHome} from '../content/home'
@@ -86,6 +87,7 @@ export class ArenaAudio{
  heard?:(h:Heard)=>void
  // The game's own music, see web/music.
  songs?:Programme
+ free?:Freestyle
 
  private nature?:Nature
  // Where the big moment of a course across the country is, from the picture of it.
@@ -138,7 +140,7 @@ export class ArenaAudio{
  // Behind the finish the ring opens up again round a rider in the saddle.
  endRide(){this.saddle(false,.5);if(!this.applauding)this.closeRoom();this.nature?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
-  this.songs?.clear();this.nature?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
+  this.songs?.clear();this.free?.clear();this.nature?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
   this.active?.end(0)
@@ -183,7 +185,7 @@ export class ArenaAudio{
   })
   // Keep procedural audio available offline.
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
-  this.songs=new Programme(a,this.music)
+  this.songs=new Programme(a,this.music);this.free=new Freestyle(a,this.songs.desk)
   this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
   this.nature.sight=()=>this.sight?.()
   this.amb.connect(this.channels.space)
@@ -503,6 +505,7 @@ export class ArenaAudio{
   if(freestyle&&s){
    const music=s[26]/.625
    const latency=this.advance()
+   if(this.free?.ride(s[26]+latency)){this.barBeat=-1;return}
    if(this.barBeat>music+1||this.barBeat<music-1.3)this.barBeat=Math.floor(music)-1
    while(this.barBeat+1<=music+(.19+latency)/.625){
     this.barBeat++
@@ -510,7 +513,7 @@ export class ArenaAudio{
    }
    return
   }
-  this.barBeat=-1
+  this.barBeat=-1;this.free?.leave()
   if(!home||this.songs?.menu())return
   const beat=Math.floor(now/.83333)
   if(beat===this.beat)return
