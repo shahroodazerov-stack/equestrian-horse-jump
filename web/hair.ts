@@ -184,7 +184,8 @@ export function hairMaterial(o:Options){
    if(mix(st.g*(1.+.22*lod),wide.g*(1.+.12*lod),merge)<coverAt+.26*smoothstep(.45,1.,lockAt.y))discard;`}
    ${o.scalp?`{
     float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
+    // At the outline of the nape no skin lies behind it, and the street showed through in bright dots. There it ends at once.
+    if(lockOf.g<mix(.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge),.60+.16*(own_-.5),smoothstep(.45,.80,1.-abs(normalize(vNormal).z))*step(lockOf.a,.5)))discard;
    }`:''}
    float along=lockOf.g;
    // Wet hair gathers into a few cords with gaps between them, darker and round.
@@ -274,7 +275,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-24'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-25'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
