@@ -522,6 +522,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Standing at ease a hind foot is put down on its toe, a little forward (life.ts).
    const rest=fore?0:mood.rest[i/2]*(1-active)
    if(rest){flex+=.62*rest;toe.x+=.055*rest;toe.y+=.075*sin(flex)+.12*rest*(1-rest)}
+   // And one that cannot stand still picks up a foot and scrapes (restless.ts).
+   const picks=mood.picks[i]*(1-active),scrapes=mood.reaches[i]*(1-active)
+   if(picks||scrapes){flex+=(fore?1.15:.80)*picks;toe.y+=(fore?.17:.10)*picks+.075*sin(Math.min(1,flex))*clip(picks*6);toe.x+=scrapes}
    // The toe stays where it is judged. With less curl the fetlock comes up over it, and
    // the forearm with it, to the horizontal.
    if(air&&fore)flex*=1-form.lift*(side*s[8]>0?1:.8)

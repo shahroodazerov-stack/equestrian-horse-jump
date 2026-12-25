@@ -21,6 +21,8 @@ import {freed,goesOn,jabbed} from '../jump/together'
 import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
+import {bit,restless} from './restless'
+import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {schooled} from './schooled'
 import {slowed,watch} from './gait-change'
@@ -73,7 +75,10 @@ export function idle(t:number,seed:number,free=1):Readonly<Mood>{
 }
 // The same in a ride, laid over what he feels. w takes it off over a fence. s is the state
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.
-export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig}:{look:number,jig:number}={look:0,jig:0}){
+// c is the ring he is in, since riding 26: then what he looks at is there. stood is how long he has been standing, rung
+// how long ago the bell was.
+export type Where={c:Rode['c'],stood:number,rung:number}
+export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0}:{look:number,jig:number,fret?:number}={look:0,jig:0},where?:Where){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
  m.heave=Math.max(m.heave,blown);m.nostril+=.55*blown;m.neck-=.10*blown*(1-.5*still)
@@ -81,16 +86,24 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
   const q=idle(t+3,seed,0)
   for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
   for(const i of [0,1])m.ears[i]+=w*still*q.ears[i]
+  if(where)restless(m,t,seed,fret,w*still,where.stood,where.rung)
  }
+ if(where&&slow)bit(m,t,seed,.8*w*slow*(1-still)*(1-smooth(prep/.3)))
  // One ear goes back to the rider who takes him together, but not in front of a fence.
  const ask=turnOf(t,4.7,2.6,seed,2),aid=w*(1-still)*(1-smooth(prep/.4))*(.22+.36*smooth((s[13]-.35)/.5))
  m.ears[ask.a>.5?1:0]-=aid*bell(ask.age,.16,.6+1.4*ask.b,.26)
  // The leg closes for the take-off. Some horses at some fences answer with the tail.
  const cross=die(seed+.9,s[20]+.5);if(cross>.55)m.swish+=w*(cross>.78?1:-1)*.55*smooth(prep/.3)*smooth((1-prep)/.45)
  const fly=turnOf(t,9.1,1.5,seed,1);if(fly.a>.4)m.swish+=w*(1-prep)*(1-still)*(.55-.30*canter)*switched(fly.age,fly.b>.5?1:-1)
+ const there=where&&sightsOf(where.c).length>0
+ if(there){
+  // In a ring it is something that is there, and he keeps his eyes on it while he goes by (sights.ts).
+  const {on,to,far}=sight(where.c,s,t,seed,look,still),a=w*on*(1-smooth(prep/.3))*(1-.72*canter),turn=Math.max(-1.25,Math.min(1.25,to)),near=1-smooth(far/14)
+  if(a){m.bend+=.24*turn*a;m.face+=.17*turn*a;m.neck+=(.075-.05*near)*a;m.head+=.03*a;m.tilt-=.035*turn*a;m.nostril+=.25*a*near;m.lid-=.15*a;const first=to>0?0:1;for(const i of [0,1]){const e=a*(i===first?1:.72);m.ears[i]=m.ears[i]*(1-e)+.9*e}}
+ }
  // One horse looks at everything there is on the way, another at nothing: the neck goes over to
  // it and both ears with it, most of all at the walk and never on the way to a fence.
- const calmly=w*(1-still)*(1-smooth(prep/.3)),seen=turnOf(t,7.7,3.3,seed,7),stare=seen.a<look?calmly*(1-.75*canter)*bell(seen.age,.38,.7+1.5*seen.b,.8):0
+ const calmly=w*(1-still)*(1-smooth(prep/.3)),seen=turnOf(t,7.7,3.3,seed,7),stare=!there&&seen.a<look?calmly*(1-.75*canter)*bell(seen.age,.38,.7+1.5*seen.b,.8):0
  if(stare){const side=seen.b*7%1>.5?1:-1;m.bend+=side*.19*stare;m.face+=side*.15*stare;m.neck+=.075*stare;m.head+=.03*stare;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-stare)+.85*stare}
  // A hot one that may not go throws its head up against the hand.
  const toss=turnOf(t,8.9,1,seed,8);if(toss.a<.7*jig){const a=calmly*jig*(1-.6*canter)*bell(toss.age,.13,.03,.42);m.neck+=.11*a;m.head+=.14*a;m.jaw+=.3*a;m.ears[0]-=.4*a;m.ears[1]-=.4*a}
@@ -139,7 +152,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);digs(m,s,free,turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
-  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
+  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood,rung:c.circuit?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
  })
