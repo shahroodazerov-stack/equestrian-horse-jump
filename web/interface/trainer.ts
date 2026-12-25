@@ -21,7 +21,7 @@ export type Facts={
  solid?:string // a fence across the country, where nothing falls
  alone?:string // the horse found the distance, because the rider left it to him
 }
-type Kind='one'|'many'|'near'|'luck'|'lucks'|'behind'|'clear'|'open'|'once'|'out'|'wrong'|'finish'|'clock'|'left'|'overtime'
+type Kind='one'|'many'|'near'|'luck'|'lucks'|'behind'|'clear'|'open'|'once'|'out'|'wrong'|'finish'|'clock'|'left'|'overtime'|'order'
 type Say={id:string,on:Matter|'',kind:Kind,need:(keyof Facts)[],text:(f:Record<keyof Facts,string>)=>string}
 const list:Say[]=[]
 const add=(kind:Kind,on:Matter|'',need:string,text:Say['text'])=>list.push({id:kind+(on&&'-'+on)+list.filter(q=>q.kind===kind&&q.on===on).length,on,kind,need:need?need.split(' ') as (keyof Facts)[]:[],text})
@@ -92,10 +92,7 @@ add('one','deep','close',f=>tr`${f.what} at ${f.fence}. ${f.close} too close. Sh
 add('near','deep','close',f=>tr`${f.close} too close at ${f.fence}. Shorten six strides out.`)
 add('many','deep','',f=>tr`Too close at ${f.fences}. Shorten six strides out.`)
 // A wide fence, or the second part of a combination: what was missing is the canter.
-// Across the country: past a narrow one.
-add('one','narrow','',f=>tr`${f.what} at ${f.fence}. It is narrow. Be straight three strides out.`)
 add('one','forward','why',f=>tr`${f.what} at ${f.fence}. Too close. ${f.why}`)
-add('many','forward','',f=>tr`Too close at ${f.fences}. Ride forward to them.`)
 add('one','long','far',f=>tr`${f.what} at ${f.fence}. ${f.far} too far off. Lengthen six strides out, or add one.`)
 add('near','long','far',f=>tr`${f.far} too far off at ${f.fence}. Lengthen six strides out, or add one.`)
 add('many','long','',f=>tr`Too far off at ${f.fences}. Lengthen six strides out, or add one.`)
@@ -138,6 +135,7 @@ add('once','','why',f=>tr`${f.fence} again. ${f.why}`)
 add('out','','stops why',f=>tr`${f.stops} stops at ${f.fence}. ${f.why}`)
 add('out','','why',f=>tr`Out at ${f.fence}. ${f.why}`)
 add('wrong','','',f=>tr`Wrong fence after ${f.fence}. Walk the course again.`)
+add('order','','fence before mean',f=>tr`You jumped ${f.fence} before ${f.before}. That alone is ${f.mean} faults. The numbers stand beside the fences.`)
 // Whoever did not find the next fence has made no other mistake.
 add('left','','left',f=>tr`${f.left} s beside the line. Turn as soon as you see the next number, or let ${f.horse} follow the line, under Assists.`)
 add('clock','','',f=>tr`Twice the time allowed at ${f.fence}. Ride on after a mistake.`)
@@ -238,6 +236,7 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  if(l&&flat.length)plain(flat,{met:String(l.met),all:String(given(l)),most:most[mostly(l)]},[new Set(flat.map(j=>j.index)).size>1?'many':'one','beat'])
  // Where the horse found the distance himself, nobody rode him too quietly to it.
  const on=(m:Matter):Matter=>s.alone&&m==='forward'?'deep':m
+ if(a.order)plain([],{fence:a.order.jumped,before:a.order.due,mean:String(a.order.cost)},['order',''])
  const pattern=(q:ReturnType<typeof weigh>[number])=>new Set(q.jumps.map(j=>j.index)).size
  for(const q of fault){
   const first=q.jumps[0],n=pattern(q)

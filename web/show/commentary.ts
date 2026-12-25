@@ -165,7 +165,7 @@ export class Commentary{
  private landed=-1e9
  private last?:Moment
  private rails:Jump[]=[]
- private wets:number[]=[]
+ private wets:number[]=[];private splash=0
  private airs:number[]=[]
  private rubs=0
  private trots=0
@@ -316,7 +316,7 @@ export class Commentary{
   const t=m.tick;this.behind.add(j);this.prior=this.done_;this.done_=j;this.jump=j;this.landed=t;this.quiet=false;this.on=m.kind;this.gate=j.gate
   if(!j.related){this.line=[];this.owed=[]}this.line.push(j)
   const down=j.down&&(j.fell??0)<=t
-  if(down)this.rails.push(j);if(j.wet)this.wets.push(j.gate);if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!down)this.rubs++
+  if(down)this.rails.push(j);if(j.wet){this.wets.push(j.gate);this.splash=t}if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!down)this.rubs++
   this.streak=j.touched||j.wet?0:this.streak+1
   if(this.kept>=0)this.kept=down||j.wet?0:this.kept+1
   this.lift=t+Math.round(this.ahead(j.gate,m.speed??j.speed)*rate)
@@ -428,7 +428,7 @@ export class Commentary{
   const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,phase:'ride',...(m?sinceFacts(m):{})};if(!m)return f
   if(this.airs.length>2){f.least=Math.min(...this.airs);f.spread=Math.max(...this.airs)-f.least}
   f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak;if(this.kept>=0)f.kept=this.kept
-  const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
+  const railed=this.rails.at(-1);if(railed){f.railAt=railed.label;f.dryfoot=this.splash<=(railed.land||0)}
   const halted=!!this.halted,from=halted?this.stood:j?j.gate+1:this.near,at=this.all.find(w=>w.i>=from)
   // After a stop inside a combination it is the first part again.
   const next=this.over?undefined:halted&&at&&at.part>1?this.all.find(w=>w.num===at.num):at
@@ -495,7 +495,8 @@ export class Commentary{
   f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wets.length
   f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
   if(this.sit.class.placed===false)return f
-  f.place=place;f.leads=place===1
+  // Nobody takes the lead with nobody behind him, unless he is clear.
+  f.place=place;f.leads=place===1&&(!m.faults||this.sit.went.length>0)
   if(lead&&!lead.out){
    if(place===1&&lead.faults===m.faults)f.leadBy=Math.round((lead.time-time)*100)/100
    // The same time to the hundredth: they share the place and nobody takes it.

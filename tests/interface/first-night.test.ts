@@ -27,6 +27,10 @@ assert.ok(twoRounds(c)&&!twoRounds(off),'After the jump-off of the first night t
 for(const round of [c,firstClass(),visit(coursesAt(5)[0],5,0,true),visit(raised(coursesAt(4)[0],140),4,0,true)]){const next=jumpOffOf(round);assert.ok(isFirstClass(round)||twoRounds(round),round.id);assert.ok(!twoRounds(next),next.id+' is the last round')}
 assert.ok(neverAtShow({rides:[],best:{[c.id+'-0-0']:62}}),'London still waits after the lessons')
 const field=others(50);assert.equal(field.length,19);assert.equal(field.filter(q=>!q.out&&!q.faults).length,3)
+// In the jump-off they are as quick as his own first round lets one expect of him, within bounds,
+// and one after the other as before. The first round of the others stays what it was.
+const offs=(mine?:number)=>others(50,mine).flatMap(q=>q.off?[q.off.time]:[]).sort((a,b)=>a-b),plain=offs()
+for(const mine of [44,47,51,54,60,90]){const now=offs(mine),by=now[0]-plain[0];assert.ok(by>=0&&by<=2.61&&now.every((t,i)=>Math.abs(t-plain[i]-by)<.011),mine+': '+now);assert.ok(mine<48?by<.01:mine<51.5?now[0]<mine*.78:by>2,mine+' s, then '+now[0]);assert.deepEqual(others(50,mine).map(q=>q.time),field.map(q=>q.time))}
 // Every second one leaves the steering to the horse, as he is told. The others steer after
 // the line, which lies on the sand as soon as somebody does.
 function ride(c:Course,k:number,idle=false){

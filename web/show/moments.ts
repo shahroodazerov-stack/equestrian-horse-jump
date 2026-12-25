@@ -190,7 +190,7 @@ export class Reader{
     this.say(j.down||j.wet?'land':'clear',s,e.index)
     this.again(s);break
    }
-   case H.TimeFaults:this.faults+=e.value;break
+   case H.TimeFaults:case H.WrongWay:this.faults+=e.value;break
    case H.Finish:this.over=true;this.say('finish',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:1});break
    case H.Eliminated:case H.Retired:case H.Withdrawn:if(!this.over){this.over=true;this.say('out',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:e.status??s[29]})}break
    default:{

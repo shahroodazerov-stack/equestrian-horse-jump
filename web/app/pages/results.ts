@@ -34,7 +34,7 @@ export const rivals=()=>{
  const day=todayField();if(day)return field(day.day.course,app.horse,day.day.n,day.day.off,day.level)
  if(isFirstClass(app.course))return starters(strength())
  // The first night in Paris, both rounds: riders of a national class for whoever has not chosen.
- if(isFirstNight(app.course))return others(chosen()?strength():50)
+ if(isFirstNight(app.course))return others(chosen()?strength():50,app.grandPrix?.line.time)
  return app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffOf(app.course):undefined,strength())
 }
 export function classResult(r:{status:number,score:number,time:number}):Outcome{

@@ -27,7 +27,7 @@ import {Soft} from './soft'
 import {leader} from './opening/leader'
 import {mark} from './opening/mark'
 import {RivalShot,invite,lasts as looks,waits} from './opening/rival'
-import {RideIn,lasts,porch} from './ride-in'
+import {RideIn,lasts,meets,porch} from './ride-in'
 import {lookOf} from '../wardrobe'
 import {mountOf} from '../app/format'
 import {moment} from '../people/ride-moments'
@@ -50,8 +50,9 @@ let lane=false,hurry=false,still=false,inside=0,greeted=false,far=0,seen=''
 // Along the lane, metres of the ring: where he comes into the picture, where the hall is all
 // round the lens, and where the lens inside takes over.
 const from=-73.5,mouth=-61,cut=-58.2
-// Metres more for the long way, and those of them that he is seen from in front.
-const longer=14,faces=7.5
+// Metres more for the long way, and those of them that he is seen from in front. The lens
+// before him stays between the drapes: a step further on, Paris shows the bare wall over them.
+const longer=16,faces=6.5
 // Somebody is called in with the first picture of it, see web/show/feature.ts. On the long way
 // the trainer has a word for him before that. `word` begins it and says how many seconds it
 // takes, and `waits` is true until he has been called.
@@ -79,7 +80,7 @@ export function welcome(){
  way=undefined;greet=undefined;carry=0
  if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){app.view.lend();air('');callIn();return 3600}
  hurry=still=false;lane=walksOut();far=lane&&seen!==c.id&&!foe?longer:0;seen=c.id
- way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=porch(c);inside=0;greeted=false
+ way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=lane?meets(c):porch(c);inside=0;greeted=false
  moment(app.view.actor)
  const word=far||foe?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8-(foe?looks:0))*120:0;if(!word)callIn()
  // Her lips move with it, and she stands where the pair is by then.
@@ -115,6 +116,8 @@ export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|unde
  const to:At=[s[1]+.35*Math.sin(s[3]),1.38,-s[2]-.35*Math.cos(s[3])],away=Math.hypot(to[0]-lens[0],to[1]-lens[1],to[2]-lens[2])
  // Wide while the gate opens, and never so near that the picture loses his head.
  const t=Math.min(1,(w.ticks-inside)/120/(inside?3.6:lasts)),half=2.35-.55*t*t*(3-2*t),slim=innerWidth<innerHeight?.8:1
+ // The card stands at the lower left, so he is a little to the right of the middle.
+ if(slim===1){const x=(to[0]-lens[0])/away,z=(to[2]-lens[2])/away;to[0]+=.4*half*z;to[2]-=.4*half*x}
  through(eye,{at:lens,to,fov:Math.min(40,2*Math.atan(half/slim/away)*180/Math.PI),open:.02},0)
  app.view.lend(eye,{focus:away,aperture:.02*Number(app.cfg.depth),travel:undefined})
  return {s,run:w.run}
