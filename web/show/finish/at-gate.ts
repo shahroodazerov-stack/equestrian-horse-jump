@@ -3,13 +3,13 @@
 // fell, and now one sees in that face what it means: second, or the class won after all.
 // The other pair is brought in behind closed bars with the name on them, as for the replay of both.
 import type {Course} from '../../../content/courses'
-import {ordinal,tr} from '../../../content/text'
-import {colours,entrant,mountOf} from '../../app/format'
+import {tr} from '../../../content/text'
+import {entrant,mountOf} from '../../app/format'
 import {canDraw,discardDraw} from '../../app/preview'
 import {app,canvas} from '../../app/state'
 import {short} from '../../career/watch/watch'
-import {rider,timeOf} from '../../interface/names'
-import {restart,strap,strapHtml} from '../../interface/strap'
+import {surname,timeOf} from '../../interface/names'
+import {wornBy} from '../honour/company'
 import {announce,el} from '../../ui'
 import type {Ride} from '../../vault'
 import {lookOf} from '../../wardrobe'
@@ -19,6 +19,7 @@ import type {Leader} from '../opening/leader'
 import {invite,waits} from '../opening/rival'
 import {close,closed,open} from '../replay/wipe'
 import {meaning,passedFace,type Score} from './news'
+import {plates} from './plates'
 import {Winner} from './winner'
 // Seconds of the picture. The breath was held during the replay, so the face begins shortly before the news.
 const lasts={passed:3.2,wins:3.6},begins=.4
@@ -31,16 +32,14 @@ export class AtGate{
  constructor(private readonly c:Course,private readonly who:Leader,private readonly kind:'passed'|'wins',private readonly you:Score,private readonly version:number){invite(who)}
  // The body of somebody known comes over the network. If it is not there by now the page comes at once.
  get ready(){return !invite(this.who)}
- enter(){close(canvas,short(this.who.name),this.kind==='wins'?tr`Winner`:ordinal(2))}
+ enter(){close(canvas,{no:this.kind==='wins'?'1':'2',word:short(this.who.name),colour:wornBy({place:1,...this.who})})}
  // Whether the bars have met. Then what was shown before can go.
  get dark(){return closed()}
  private build(){
   const {c,who,kind,you}=this,name=who.name
   this.shot=new Winner(c,who,lookOf(mountOf(c,app.horse)).horse.coat,this.version,kind==='wins'?undefined:t=>passedFace(t+begins,name))
-  // The strap goes on to the one who is seen.
-  el('lower').outerHTML=strapHtml(colours(who.team),who.team,name,who.horse,false);restart()
-  const by=who.time-you.time,line=kind==='wins'?{text:tr`Winner`}:you.score===who.faults?{text:tr`To ${rider(entrant().name)}|gap`,value:'+'+by.toFixed(2),tone:'behind' as const}:undefined
-  strap({seconds:who.time,running:false,minutes:false,fault:String(who.faults),points:who.faults,score:false,late:false,...(line?{line}:{})})
+  // The plates go on to the one who is seen.
+  plates(c,el('hud'),{no:kind==='wins'?'1':'2',name,team:who.team,horse:who.horse,faults:who.faults,time:who.time,...(kind==='wins'?{worth:{text:tr`Winner`,tone:'ahead'}}:you.score===who.faults?{worth:{text:surname(entrant().name),value:'+'+(who.time-you.time).toFixed(2),tone:'behind'}}:{})})
   announce(`${name}, ${timeOf(c,who.time)}`)
  }
  // One picture. What comes back are the seconds that are left, and nothing before the bars open.

@@ -249,7 +249,7 @@ function gradoni(m:Making){
  line.push([1.5+(rows+2)*rise+.02,-3.6-(rows+3)*run])
  line.forEach(([y,z],i)=>{for(let u=0;u<=n;u++){const x=-L+u*2*L/n,e=noise(x,floor(i/2));p.push([x,y+(i?e*.7:0),z+e]);tone.push(0);if(i&&u){const a=i*(n+1)+u;f.push([a-n-2,a-n-1,a],[a-n-2,a,a-1])}}})
  k.root.add(sweep(p,f,stone,.95))
- for(let j=0;j<rows+2;j++){let near=true;for(let i=0,q=floor((2*L-3)/.7);i<q;i++){const x=-L+1.5+i*.7;if(abs(((x+100)%14)-7)<.7||m.side===0&&abs(x-casina)<4.6)continue;if(k.r()<.3)near=k.r()<.72-.05*j;if(near&&(!m.low||i%2))k.person(x,1.5+j*rise,-3.95-j*run,true)}}
+ for(let j=0;j<rows+2;j++){let near=true;for(let i=0,q=floor((2*L-3)/.57);i<q;i++){const x=-L+1.5+i*.57;if(abs(((x+100)%14)-7)<.7||m.side===0&&abs(x-casina)<4.6)continue;if(k.r()<.3)near=k.r()<.95-.02*j;if(near&&(!m.low||i%2))k.person(x,1.5+j*rise,-3.95-j*run,true)}}
  // The bank behind the steps climbs into the park.
  const bank:number[][]=[],g:number[][]=[],zs=[-10.2,-11.5,-13,-15,-17.5,-20.5,-24],hs=[4.35,4.5,4.72,4.9,4.6,3,.2]
  zs.forEach((z,i)=>{for(let u=0;u<=n;u++){const x=-L-8+u*(2*L+16)/n;bank.push([x,hs[i]+.12*sin(x*.4+i)+.08*sin(x*1.1),z]);if(i&&u){const a=i*(n+1)+u;g.push([a-n-2,a-n-1,a],[a-n-2,a,a-1])}}})

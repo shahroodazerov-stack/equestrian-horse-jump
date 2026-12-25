@@ -19,10 +19,11 @@ for(const [name,viewport,q,touch] of jobs){
  if(out)await page.screenshot({path:`${out}/captions-${name}.png`})
  const r=await page.evaluate(()=>{
   const at=s=>{const e=document.querySelector(s);if(!e?.getClientRects().length)return;const b=e.getBoundingClientRect();return b.width&&b.height?b:undefined},a=at('#spoken'),over=[]
-  for(const s of ['#cue','#bar','#rating','#radar','.strap','#note','#card','#caption','.touch>div:nth-child(1)','.touch>div:nth-child(2)','.touch>div:nth-child(3)','.ride-ui']){const b=at(s);if(b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)over.push(s)}
-  // What is said to the rider lies on nothing else and, on a screen with room, not on the horses in the middle of it.
-  const own=[];for(const s of ['#note','#beat'])for(const t of ['.strap .me','.strap .above','#cue','#radar','#note','#beat','.touch>div:nth-child(1)','.touch>div:nth-child(2)','.touch>div:nth-child(3)']){const b=at(s),c=s!==t&&at(t);if(b&&c&&c.left<b.right&&b.left<c.right&&c.top<b.bottom&&b.top<c.bottom)own.push(s+' on '+t)}
-  if(innerWidth>1100&&!document.querySelector('.ride-ui'))for(const s of ['#note','#beat']){const b=at(s);if(b&&b.top<innerHeight*.75)own.push(s+' on the horses')}
+  for(const s of ['#cue','#bar','#rating','#radar','.strap .me','.strap .who','.strap .above','#nextup','#note','#card','#caption','.touch>div:nth-child(1)','.touch>div:nth-child(2)','.touch>div:nth-child(3)','.ride-ui']){const b=at(s);if(b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)over.push(s)}
+  // What is said to the rider lies on nothing else and, on a screen with room, not on the horse in the middle
+  // of it: it stands in the upper third, over the fence.
+  const own=[];for(const s of ['#note','#beat','#cue','#nextup'])for(const t of ['.strap .me','.strap .who','.strap .above','#nextup','#cue','#radar','#note','#beat','.touch>div:nth-child(1)','.touch>div:nth-child(2)','.touch>div:nth-child(3)']){const b=at(s),c=s!==t&&at(t);if(b&&c&&c.left<b.right&&b.left<c.right&&c.top<b.bottom&&b.top<c.bottom)own.push(s+' on '+t)}
+  if(innerWidth>1100&&!document.querySelector('.ride-ui'))for(const s of ['#note','#beat']){const b=at(s);if(b&&b.bottom>innerHeight*.32)own.push(s+' on the horse')}
   return {own,a:{left:a.left,top:a.top,right:a.right,bottom:a.bottom},over,size:parseFloat(getComputedStyle(document.querySelector('#spoken p')).fontSize)}
  })
  assert.deepEqual(errors,[],name);assert.deepEqual(r.over,[],`${name}: the words lie over ${r.over}`);assert.deepEqual(r.own,[],name)
@@ -38,7 +39,7 @@ for(const [name,viewport,q,touch] of jobs){
   const c=new window.Captions({caller:'A',expert:'B'}),hud=document.createElement('div');document.body.append(hud);c.attach(hud)
   const live=[...document.querySelectorAll('[aria-live]')].at(-1),said=[];let list=[],news=0
   for(let i=0;i<40;i++)list.push({id:'q'+i,voice:i%3?'caller':'expert',text:'Line '+i,at:i*270,until:i*270+200,group:i%4?'run':'rail',on:'clear',gate:1})
-  for(let t=0;t<40*270;t+=2){c.step(list,t,t/120);if(live.textContent&&live.textContent!==said.at(-1))said.push(live.textContent)}
+  for(let t=0;t<40*270;t+=2){c.step(list,t,()=>false,t/120);if(live.textContent&&live.textContent!==said.at(-1))said.push(live.textContent)}
   news=said.filter(s=>Number(s.slice(5))%4===0).length;c.dispose();return {n:said.length,news,hidden:document.querySelector('#spoken').getAttribute('aria-hidden')}
  })
  assert.ok(told.n>0&&told.n<=10&&told.news===told.n,`A screen reader hears ${told.n} of 40`);assert.equal(told.hidden,'true')
