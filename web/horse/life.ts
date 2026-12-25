@@ -24,7 +24,7 @@ import {freed,goesOn,jabbed} from '../jump/together'
 import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
-import {bit,restless} from './restless'
+import {bit,box,restless} from './restless'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {schooled} from './schooled'
@@ -94,7 +94,7 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
   const q=idle(t+3,seed,0)
   for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
   for(const i of [0,1])m.ears[i]+=w*still*q.ears[i]
-  if(where)restless(m,t,seed,fret,w*still,where.stood,where.rung)
+  if(where)restless(m,t,seed,fret,w*still,where.stood,where.rung,box.go<0||where.c.mode!==2?1e3:(box.go-s[0])/120)
  }
  if(where&&slow)bit(m,t,seed,.8*w*slow*(1-still)*(1-smooth(prep/.3)))
  // One ear goes back to the rider who takes him together, but not in front of a fence.

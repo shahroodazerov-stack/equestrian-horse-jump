@@ -8,6 +8,7 @@ import {St,stateSize} from '../../content/ride-events'
 import {afterwards} from '../../web/horse/afterwards'
 import {follow,type Way} from '../../web/horse/life'
 import {blank,type Mood} from '../../web/horse/reactions'
+import {box} from '../../web/horse/restless'
 import {sight,sightsOf} from '../../web/horse/sights'
 import {styles} from '../../web/horse/style-table'
 
@@ -43,6 +44,26 @@ assert(feet[5]>feet[2]&&feet[2]>feet[1]&&feet[1]>feet[3],'by their character: '+
 // The bell: a hot one has both ears on it within half a second, and the neck comes up.
 {const s=standing(),way=wayOf(5),ride={events:[] as {type:number,tick:number}[],c,version:26},at=(t:number)=>{s[0]=t;follow(way,ride as never,s,t/120,0);return way.mood}
  assert(Math.min(...at(66).ears)>.7&&at(66).neck>at(1).neck+.05,'she does not hear the bell')}
+
+// ---- In the start box ----
+// A man counts from five. Nearer the word every one of them is more awake, both ears go to it, nobody has two feet in the air
+// or makes a jump, and nobody goes farther than the groom can hold him. In the ring the number means nothing.
+{const go=120*30,country={...c,mode:2} as typeof c,seen=(h:number,mode:typeof c,from:number,to:number)=>{const s=standing(),way=wayOf(h),all:Mood[]=[];for(let t=from;t<to;t++){s[0]=t;follow(way,{events:[],c:mode,version:26} as never,s,t/120,0);all.push(structuredClone(way.mood))}return all}
+ for(let h=0;h<6;h++){
+  box.go=go;const from=go-659,all=seen(h,country,from,go+400),at=(sec:number)=>all[Math.round(go-from+120*sec)]
+  const ring=seen(h,c,go-200,go-80);box.go=-1;const calm=seen(h,country,from,go+400);assert.deepEqual(seen(h,c,go-200,go-80),ring,'a count in the ring')
+  let steps=0,was=[0,0,0,0]
+  all.forEach((m,i)=>{
+   const up=m.picks.filter(x=>x>.02).length;assert(up<2,`${names[h]} has ${up} feet in the air in the box`);m.picks.forEach((x,k)=>{if(x>.12&&was[k]<=.12&&i>100&&i<659)steps++});was=m.picks.slice()
+   assert(Math.abs(m.aside)<.075&&Math.abs(m.bend)+Math.abs(m.face)<.75&&Math.max(...m.reaches)<.32,`${names[h]} leaves his place`)
+   if(i>1)kinds.forEach(k=>{const by=Math.abs(m[k]-2*all[i-1][k]+all[i-2][k]);assert(by<.045,`${names[h]}: ${k} makes a step of ${by.toFixed(3)} in the box`)})
+  })
+  const lift=(sec:number)=>at(sec).neck-calm[Math.round(go-from+120*sec)].neck
+  assert(lift(-.1)>lift(-4)+.02&&lift(-.1)>.04,`${names[h]} does not grow: ${lift(-4).toFixed(3)} to ${lift(-.1).toFixed(3)}`)
+  assert(Math.min(...at(-.1).ears)>.8,`${names[h]} has his ears elsewhere: ${at(-.1).ears}`);assert(steps>=1&&steps<=3,`${names[h]} takes ${steps} steps`)
+  for(const k of kinds)assert(Math.abs(at(2.9)[k]-calm[Math.round(go-from+348)][k])<1e-6,`${names[h]} is still in the box: ${k}`)
+ }
+ box.go=-1}
 
 // ---- What he looks at -------------------------------------------------------------
 {const all=sightsOf(c);assert(all.some(q=>q.kind==='gate')&&all.some(q=>q.kind==='people')&&all.filter(q=>q.kind==='fence').length>=20)
