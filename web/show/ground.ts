@@ -11,9 +11,13 @@ import {standsAt} from '../home/people'
 import {onVenue} from '../venue/parts'
 import {chart,type Free} from './plan'
 const {hypot,max,min,ceil}=Math
+type Man={x:number,z:number}
 const name=(c:Course)=>{const q=asHome(c);return q.id+' '+(q.circuit?.site??'')}
-let ground:{of:string,things:Disc[],free?:Free}={of:'',things:[]}
+let ground:{of:string,things:Disc[],folk:readonly Man[],free?:Free}={of:'',things:[],folk:[]}
 export const things=(c:Course):Disc[]=>emptier.get(c)?.things??(name(c)===ground.of?ground.things:[])
+// Who works in the ring during the ride: the crew beside a fence, two photographers on one knee,
+// the course builder. They keep off the way of the horse, but not out of a picture.
+const folk=(c:Course)=>name(c)===ground.of?ground.folk:[]
 // The garden in each corner, see web/corners.ts.
 const corners=(c:Course)=>{const f=floorOf(c);return [-1,1].flatMap(x=>[2-f.north,f.south-2].map((z):Disc=>({x:x*(f.half-2),z,r:2.7,h:2.4})))}
 export function survey(c:Course,scene:Object3D){
@@ -25,7 +29,7 @@ export function survey(c:Course,scene:Object3D){
   const [a,b]=o.userData.half as [number,number],n=ceil(a/b),r=b*1.15
   list.push(...turned(Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*2*(a-b)/max(1,n-1),z:0,r,h:.95})),o.position.x,o.position.z,o.rotation.y))
  }
- ground={of:name(c),things:list}
+ ground={of:name(c),things:list,folk:scene.userData.onGrass??[]}
 }
 onVenue('ground',({scene,course})=>{survey(course,scene);return undefined})
 // The same ring when some of its fences and flowers have been carried away. It is a
@@ -38,10 +42,13 @@ export function without(c:Course,gone:readonly Gate[],stuff:readonly Disc[]):Cou
 // Metres of free ground round a point, up to four.
 export function free(c:Course,x:number,y:number){
  const own=emptier.get(c);if(own)return own.free(x,y)
- if(name(c)!==ground.of)ground={of:name(c),things:[]}
+ if(name(c)!==ground.of)ground={of:name(c),things:[],folk:[]}
  return (ground.free??=chart(c,ground.things))(x,y)
 }
-// Metres by which a line of sight clears what is planted. Below 0 it is hidden.
+// The same, and nobody at work stands there either.
+export const alone=(c:Course,x:number,y:number)=>min(free(c,x,y),...folk(c).map(p=>hypot(p.x-x,p.z+y)-.6))
+// Metres by which a line of sight clears what is planted and who stands there. Below 0 it is
+// hidden.
 export function open(c:Course,from:readonly number[],to:readonly number[]){
  let best=9
  const dx=to[0]-from[0],dz=to[2]-from[2],long=dx*dx+dz*dz||1
@@ -49,6 +56,13 @@ export function open(c:Course,from:readonly number[],to:readonly number[]){
   const u=((t.x-from[0])*dx+(t.z-from[2])*dz)/long;if(u<=0||u>=1)continue
   const side=hypot(from[0]+dx*u-t.x,from[2]+dz*u-t.z)-t.r;if(side>=best)continue
   best=min(best,max(side,from[1]+(to[1]-from[1])*u-t.h-.1))
+ }
+ for(const p of folk(c)){
+  if(hypot(p.x-from[0],p.z-from[2])<1.1)return -1
+  const u=((p.x-from[0])*dx+(p.z-from[2])*dz)/long;if(u<=0||u>=1)continue
+  // Close to the lens a man reaches into the picture long before he stands in the line.
+  const side=hypot(from[0]+dx*u-p.x,from[2]+dz*u-p.z)-.45-(u<.35?2.4*u:0);if(side>=best)continue
+  best=min(best,max(side,from[1]+(to[1]-from[1])*u-1.95))
  }
  return best
 }

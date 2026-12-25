@@ -14,7 +14,7 @@ import {on} from '../actions'
 import {action,page,unlock} from '../flow'
 import {classes,ordinal,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
-import {horseAt,isWide} from '../../interface/pictures'
+import {airOf,horseAt,isWide} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
 import {onScreen} from '../screens'
 import {app} from '../state'
@@ -71,6 +71,7 @@ function lands(){
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)
 // Where the horse stands in the picture, and to which side it may step nearer.
 const stand=()=>{const x=horseAt(picture());return `--hx:${x};--ox:${x<.5?0:60}%${isWide(picture())?';--zoom:1':''}`}
+const air=()=>airOf(app.wild<0?enter():withWeather(trails[app.wild]))
 const next=(by:number)=>order[(order.indexOf(app.site)+by+order.length)%order.length]
 const inside=()=>app.wild>=0?lands():place()
 export function circuit(){
@@ -79,7 +80,7 @@ export function circuit(){
  page('circuit')
  app.grandPrix=undefined
  const title=app.wild<0?tr`Grand Prix`:tr`Cross-country`
- ui.innerHTML=`<div class="cover stage panel ${app.wild<0?'tourpage':'lined'} arrive"><img class="ground" alt="" style="${stand()}" src="./venues/${picture()}.webp"><header><h1>${title}</h1></header>${foot(inside())}</div>`
+ ui.innerHTML=`<div class="cover stage panel ${app.wild<0?'tourpage':'lined'} ${air()} arrive"><img class="ground" alt="" style="${stand()}" src="./venues/${picture()}.webp"><header><h1>${title}</h1></header>${foot(inside())}</div>`
  announce(title+(app.wild<0?', '+stops[app.site].city:''));ahead()
 }
 const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
@@ -92,6 +93,7 @@ function show(by=0){
  for(const e of [...root.children])if(e!==ground&&e.tagName!=='HEADER')e.remove()
  root.insertAdjacentHTML('beforeend',foot(inside()))
  ground.src=`./venues/${picture()}.webp`;ground.style.cssText=stand()
+ root.classList.remove('rainy','floodlit','late');const now=air();if(now)root.classList.add(now)
  root.style.setProperty('--from',String(by));root.classList.remove('turned');void root.offsetWidth;if(by)root.classList.add('turned')
  take(ui.querySelector<HTMLElement>(`[data-act="${at}"]`)??ui.querySelector<HTMLElement>('.events [aria-pressed=true]')??ui.querySelector<HTMLElement>('.primary'))
  announce(app.wild<0?stops[app.site].city:landOf(trails[app.wild])!.name);ahead()

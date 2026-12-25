@@ -1,7 +1,7 @@
 // The announcer at the prize-giving: whoever is called is called once, from the back,
 // never over himself, and all of it is over when the lap begins.
 import {strict as assert} from 'node:assert'
-import {calls,given,roars,shots,slowly,walk} from '../../web/show/honour/calls'
+import {calls,given,medal,roars,shots,slowly,walk} from '../../web/show/honour/calls'
 import {full,lapping,lasts} from '../../web/show/honour/cuts'
 import {forms} from '../../web/show/ring/announcer'
 import type {Honour} from '../../web/show/honour/when'
@@ -22,4 +22,7 @@ for(const places of [[1,2,3],[1,1,3],[1,2,2],[1,1,1],[1,2],[1],[1,2,3,4],[1,2,2,
  assert.ok(before.at(-1)!.shot==='salute'&&before.at(-1)!.long>=4.6,where)
 }
 for(const place of [1,2,3]){const said=calls(honour([place,place,place],1,'Canada'),()=>undefined);assert.equal(said.length,1);assert.ok(forms(said[0].call,said[0].told).length)}
+// At the end of a championship the three medals are called, and nobody after them.
+for(const team of [false,true])for(const place of [1,2,3]){const call=medal(place,team)!;assert.ok(call.endsWith('Team')===team&&forms(call,{country:'Canada'}).length,call);told++}
+assert.equal(medal(4,false),undefined);assert.equal(medal(Infinity,true),undefined)
 console.log(`ok  ${told} calls, none over another, the lap begins on time`)

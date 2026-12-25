@@ -54,13 +54,16 @@ export function houseLights(){
    else if(fogDensity>3.5){
     vec2 p=abs(vec2(at.x,at.z-${nave.z}));out_=length(max(p-vec2(${nave.x},${nave.l}),0.));
     vec2 q=vec2((p.x-11.)/8.,(mod(p.y-7.,14.)-7.)/6.),k=vec2(at.x/10.,(p.y-35.)/8.);
-    float pool=.42+.66*exp(-dot(q,q))+.42*exp(-dot(k,k)),wall=smoothstep(25.,38.,max(p.x,p.y-28.))*smoothstep(9.,12.,at.y);
-    pool*=1.-.46*smoothstep(-14.,1.,max(p.x-${nave.x},p.y-${nave.l}));
+    // A ring is lit for the cameras: between two pools there is two thirds of the light, and
+    // it falls off over the last metres to the rail. A rider's face must not go out on the way.
+    float pool=.62+.36*exp(-dot(q,q))+.20*exp(-dot(k,k)),wall=smoothstep(25.,38.,max(p.x,p.y-28.))*smoothstep(9.,12.,at.y);
+    pool*=1.-.56*smoothstep(-8.,1.,max(p.x-${nave.x},p.y-${nave.l}));
     // The sand lights the vault from below.
     float high=mix(mix(.30,.17,smoothstep(3.,12.,at.y)),.46,smoothstep(15.,26.,at.y));
     // At dusk nobody has lit the ribs yet, and the iron is black against the sky.
     // The people under the gallery have the light that comes off the sand and through the panes.
-    float foot=fogDensity>4.5?.35:1.25;if(fogDensity>4.5)high*=mix(1.5,.30,smoothstep(12.,20.,at.y));
+    // They sit in less than half of the light of the ring, or the wall behind a rider is brighter than his face.
+    float foot=fogDensity>4.5?.35:1.25;if(fogDensity>4.5)high*=mix(1.05,.30,smoothstep(12.,20.,at.y));
     gl_FragColor.rgb*=mix(vec3(pool),vec3(high)+vec3(1.10,.93,.70)*wall*foot*exp(-max(0.,at.y-11.)/8.),max(smoothstep(0.,5.,out_),up));
    }
    // Four banks aimed at a quarter of the ring each: brightest there, a little less in

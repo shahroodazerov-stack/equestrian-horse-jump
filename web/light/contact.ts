@@ -19,6 +19,7 @@ export const shade={
  bodyA:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // one end, and the radius
  bodyB:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // the other end
  bodyAt:{value:new T.Vector4(0,-99,0,2)},                              // the middle, and how much more light comes from straight above
+ overLamps:{value:0},                                                  // share of the straight light that hangs over him in many lamps, see palace.ts
  openSky:{value:null as T.Texture|null},
  openBox:{value:new T.Vector4(0,0,0,0)}                                // corner and size of the picture from above, in metres
 }
@@ -37,7 +38,7 @@ export function hides(p:readonly number[],a:readonly number[],b:readonly number[
  return min(.97,f*(1+zenith*c)/(1+zenith*.6667))
 }
 export const shadeShader=`
- uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform sampler2D openSky;
+ uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform float overLamps;uniform sampler2D openSky;
  float underBody(vec3 p){
   vec2 far_=p.xz-bodyAt.xz;float near_=1.-smoothstep(3.6,5.2,length(far_));
   if(near_<=0.)return 1.;
@@ -101,7 +102,7 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
 export function grounded(m:T.Material){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),o_=mix(underBody(p_),.78,h_.z)*t_*h_.x;h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
+ lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
 }
 

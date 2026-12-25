@@ -23,7 +23,7 @@ import {testPlan} from '../../interface/test-plan'
 import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {letters} from '../../venue'
-import {phrase} from '../../score'
+import {partOf,parts} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
@@ -163,7 +163,7 @@ function letterAhead(){
 function above(limit:number):Line|undefined{
  const s=app.run.s,j=app.run.judge,live=!app.run.replaying,xc=app.course.mode===2
  if(j){
-  if(app.course.id==='music'&&s[25]>=0)return {text:phrase(Math.floor(s[26]/.625)).part.title,value:'96 BPM'}
+  if(app.course.id==='music'&&s[25]>=0)return {text:parts[partOf(j.index)].title,value:'96 BPM'}
   return {text:say((j.m?.name||tr`Salute`).replace(/^.* · /,'')),value:Math.min(j.index+1,j.moves.length)+'/'+j.moves.length}
  }
  // While he pulls up the strap says what the time is worth.

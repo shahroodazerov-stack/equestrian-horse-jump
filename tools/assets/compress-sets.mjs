@@ -25,7 +25,7 @@ export const sets={
  'places/walls-n':{layers:16,repeat:1},
  'places/finishes':{layers:12,repeat:1,how:'small'},
  'places/finishes-n':{layers:12,repeat:1},
- 'flora/flora|meadow|palm|wilds|park':{srgb:1,how:'small'},
+ 'flora/flora|meadow|palm|wilds|park|south':{srgb:1,how:'small'},
  'wild/ground|homes':{srgb:1,layers:12,repeat:1,how:'small'},
  'wild/ground-n':{layers:12,repeat:1,how:'small'},
  'wild/homes-n':{layers:12,repeat:1},
