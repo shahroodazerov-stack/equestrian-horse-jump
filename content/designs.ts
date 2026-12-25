@@ -195,6 +195,54 @@ export const designs:Record<number,Design[]>={5:[
   [up(6,5,{part:1}),up(7,5,{strides:1,part:2})],
   [ox(5,1,2),up(2,4,{strides:4})],
   [ox(4,1.04,6)]]}
+],21:[
+ // Governors Island. The city has one street that cuts through all the others, and so has
+ // each course here: a long line with four or five fences on it, and corners all round.
+ {id:'masters121',question:'The avenue decides: from 4 to 6 four fences in one line towards the city, five strides, one, and four. What you give away at 4 you miss at 6.',name:'Hudson Masters',home:12,lines:[
+  [ox(20,.85,1)],
+  [up(6,4),ox(5,1,5,{strides:5})],
+  // The avenue, up the ring with Manhattan in front of him. The double begins with the
+  // spread, so he lands long and has to wait for 6.
+  [up(3,1),ox(9,.98,2,{strides:5,part:1}),up(10,2,{strides:1,part:2,more:.35}),ox(3,1.04,0,{strides:4})],
+  // Planks after the turn, alone.
+  [up(3,3)],
+  [ox(0,1.1,6)],
+  [up(2,5)],[ox(3,1.04,3,{bend:6})],
+  [ox(11,.95,4,{part:1}),up(11,4,{strides:2,part:2}),up(10,4,{strides:1,part:3})],
+  // Home over a tall one: the last rail of the day lies loosest.
+  [ox(4,1.04,1),up(0,0,{strides:5,more:-.3})]]},
+ {id:'gp121s',question:'A way inside at every corner. Ride the avenue from 3 to 5 as fast as you dare.',name:'Upper Bay sprint',mode:3,home:12,lines:[
+  [ox(12,.95,3)],
+  [up(6,1)],
+  [up(4,4),ox(6,1,0,{strides:4}),up(3,2,{strides:5})],
+  [ox(5,1,5)],
+  [ox(8,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(3,1.04,1)]]},
+ {id:'gp121m',question:'Two curves, one on each hand, and an avenue of three fences at the end. Keep something for it.',name:'Liberty Classic',home:12,lines:[
+  [up(13,2)],
+  [ox(8,.95,1),up(5,5,{strides:6})],
+  [up(5,0)],[ox(4,1.04,4,{bend:5})],
+  [up(9,3,{part:1}),ox(11,.95,3,{strides:2,part:2})],
+  [ox(1,1.08,6)],
+  [up(3,1)],[ox(4,1.04,2,{bend:6})],
+  [up(3,4),ox(9,.95,5,{strides:4,part:1}),up(11,5,{strides:1,part:2,more:.35}),ox(2,1.04,0,{strides:5})]]},
+ {id:'challenge121',question:'Three combinations, the treble at 10 in the middle of the avenue. After it comes the widest oxer, and nobody has breath to spare.',name:'Manhattan Marathon',home:12,lines:[
+  [ox(16,.9,1)],
+  [up(6,3),ox(5,1,0,{strides:5})],
+  [up(8,5,{part:1}),ox(10,1,5,{strides:2,part:2})],
+  [up(3,2)],[ox(4,1.04,4,{bend:6})],
+  [ox(9,.98,6,{part:1}),up(10,6,{strides:1,part:2,more:.35})],
+  [ox(1,1.1,1)],
+  [up(2,3),up(8,2,{strides:5,part:1}),ox(11,.95,2,{strides:2,part:2}),up(11,2,{strides:1,part:3,more:.35})],
+  [ox(0,1.1,5)],
+  [up(1,0),ox(3,1.04,4,{strides:5})]]},
+ {id:'masters121s',question:'One fence at a time, then the avenue: 3, 4 and 5 stand in one line, five strides and five.',name:'Hudson Medal',home:12,lines:[
+  [up(14,4)],
+  [ox(8,.9,1)],
+  [up(6,2),ox(6,1,0,{strides:5}),up(3,1,{strides:5})],
+  [up(4,3)],[ox(5,1,5,{bend:6})],
+  [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(3,1.04,4)]]}
 ],17:[
  // Two lines and nothing else to count: five strides up, five strides back.
  {id:'dash117',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[
