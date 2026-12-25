@@ -12,6 +12,7 @@ import {neutral,type Mount} from '../content/horse'
 import {builtOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
+import {Steady} from './ride/steady'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
@@ -53,7 +54,7 @@ function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
 const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(last.type===Happens.Finish||last.type===Happens.Eliminated)}
 export class Run{
  from=0
- line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;quiet=0 // how much less pace than the rider asks for
+ line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
@@ -188,6 +189,10 @@ export class Run{
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
    }
+   else if(this.steadies&&this.version>=26&&this.course.mode===0&&!this.round&&s[19]<0&&s[6]>=3&&this.path.length>1){
+    const p=this.path[this.j]
+    cmd[0]=Math.round(this.steady.hand(cmd[0],followLine(s,this.path,this.j),Math.hypot(p[0]-s[1],p[1]-s[2]))*64)/64
+   }
    if(this.quiet)cmd[1]=Math.max(-1,cmd[1]-this.quiet)
    const prev=rec.steps.at(-1)
    if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
@@ -256,6 +261,14 @@ export class Run{
   }
   if(judge)judge.update(s,!!(cmd[5]&8),!!(cmd[5]&128))
   if(s[0]%240===0)this.checkpoint()
+ }
+ // Fence i at another height from this tick on, for the horse, for the poles and for the
+ // picture, which all read the same course. Only for a ride that nobody keeps: a replay
+ // knows one height for each fence.
+ setFence(i:number,h:number){
+  const g=this.course.g[i];if(g.h===h||!(this.sim instanceof Core))return
+  g.h=h;const built=this.rec.built&&builtOf(this.course);if(built)this.rec.built=built
+  this.sim.rebuilt(built);this.rails.renew(i)
  }
  finish(status=0){
   const r=this.rec

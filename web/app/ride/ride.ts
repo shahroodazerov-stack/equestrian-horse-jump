@@ -1,4 +1,5 @@
 import {say,tr} from '../../../content/text'
+import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
 import {Happens,St} from '../../../content/ride-events'
@@ -41,6 +42,7 @@ import {finalRank} from '../pages/championships'
 import {goHome,nextLesson} from '../pages/home'
 import {classResult,results,rivals} from '../pages/results'
 import {rideAway} from '../../show/away'
+import {Visitor} from '../../show/duel/visitor'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
 import {helpOf} from '../../interface/lesson'
@@ -75,7 +77,7 @@ export function begin(again=false){
  hudView()
  const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
   const guest=guestIn(app.course),his=guest?.ride
-  app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
+  app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
   if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
   again=app.again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
@@ -117,7 +119,7 @@ export function pause(reason=''){
  const d=app.run.judge,own=atLiberty(app.run),fence=own??fenceRow()
  panel(tr`Paused`,titleOf(app.course),`${own?'':`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>`}
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${fence?row(fence.act,typeof fence.name==='string'?fence.name:fence.name(),''):''}${own||app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${own?'':row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('controls',tr`Controls`,'',layoutName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()&&!own?row('retire',tr`Retire`,''):''}${own||app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
+ <div class="list">${fence?row(fence.act,typeof fence.name==='string'?fence.name:fence.name(),''):''}${(own?.more?.()??[]).map(q=>row(q[0],q[1],'')).join('')}${own||app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${own?'':row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('controls',tr`Controls`,'',layoutName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()&&!own?row('retire',tr`Retire`,''):''}${own||app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
@@ -140,9 +142,10 @@ function record(e:RideEvent){
  tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
-  play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
+  // The bell that has rung already is not felt a second time, and at home there is none.
+  if(e.type!==2&&e.type!==9||(e.type===9||!app.audio.rung)&&!atHome(app.course))play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
   if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
-  if(e.type===2||e.type===9)caption(e.type===2?tr`Bell`:tr`Bell and applause`)
+  if((e.type===9||e.type===2&&!app.audio.rung)&&!atHome(app.course))caption(e.type===2?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
   if([6,7,8].includes(e.type)){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
@@ -243,7 +246,7 @@ export function advanceRide(live:boolean){
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
   }
-  if(audible)app.audio.flush(s[0],app.course)
+  if(audible){app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined
 export function stopPulse(){

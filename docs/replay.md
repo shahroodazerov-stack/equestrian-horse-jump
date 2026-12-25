@@ -94,6 +94,12 @@ Dressage, cross-country and little motion keep the simple rule `plain`.
 - The path of the hoof that touched, or came closest, with a ring in the tick it happened and the centimetres.
 - After a short turn, the way that was ridden and the line of the track.
 
+## Shown again after the finish
+
+At a show the fence that decided the round comes again by itself, about five seconds after the finish and in slow motion, before the page with the result. `web/show/again.ts` decides whether there is one and plays it: the same reason, cameras and lines as on the replay page, with a red *Replay* at the plate and only what went wrong written on it. The film is ready because `web/show/replay/live.ts` keeps it while the round is ridden. Enter, Space or a click goes on to the page.
+
+There is none for a second try, a rehearsal, a lesson, at home, with little motion or on a computer without a graphics card. While it runs, the clock of the commentary goes on (`extra()` in `web/show/away.ts`), so that the two at the microphone can speak over it. Their words for it are in `web/show/lines/en/again.ts`, chosen by the reason that stands in the picture.
+
 ## Files
 
 | File | What it does |

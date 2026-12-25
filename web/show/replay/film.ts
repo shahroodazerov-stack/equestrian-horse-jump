@@ -17,6 +17,7 @@ import {app,canvas} from '../../app/state'
 import {input} from '../../app/input'
 import {chosen,decisive,type Decisive} from './decisive'
 import {Lines} from './lines'
+import {taken as recorded} from './live'
 import {pace,speedAt,type Mark} from './pace'
 import type {Eye} from './shots'
 import {Stock,type At} from './stock'
@@ -36,7 +37,7 @@ const measured=(r:Ride)=>r.c.mode!==1&&r.steps.length>0
 // The film of a ride is made once, when somebody first asks for it.
 function develop(){
  if(!ride||!measured(ride))return
- if(!film){const r=ride;film=new Stock(new Run(coreOf(r.version),r.c,r.horse,r.help,r.fatigue,r.start,r) as never)}
+ if(!film){const r=ride;film=recorded(r)?.film??new Stock(new Run(coreOf(r.version),r.c,r.horse,r.help,r.fatigue,r.start,r) as never)}
  return film
 }
 // Loads a ride. `whole` is a round from its start: it is cut like a broadcast,

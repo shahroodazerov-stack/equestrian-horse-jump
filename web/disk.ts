@@ -1,7 +1,7 @@
 // The desktop build keeps every save a second time as a file in the player's
 // folder, where Steam Cloud and the player can reach it. The file wins over
 // the browser store, because it may come from another computer.
-import {checked,type Disk} from './vault'
+import {fromFile,type Disk} from './vault'
 const local={settings:'athens-04',awards:'last-stride-awards'}
 export async function recall(){
  for(const [key,name] of Object.entries(local)){
@@ -9,9 +9,9 @@ export async function recall(){
   if(text)localStorage.setItem(name,text)
  }
 }
-export async function rides():Promise<Disk|undefined>{
+export async function rides(beside:Disk):Promise<Disk>{
  const text=await window.desktop?.load('progress')
- if(text)try{return checked(JSON.parse(text))}catch(error){console.warn('The save file belongs to another version',error)}
+ return text?fromFile(text,beside):beside
 }
 let waiting=0
 export function mirror(key:'progress'|'settings',value:unknown){

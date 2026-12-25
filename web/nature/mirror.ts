@@ -50,6 +50,11 @@ export function pairReflection(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,r
     const brief=economy(true);try{r.render(feed,camera)}finally{economy(brief)}
    }finally{for(const o of small)o.visible=true;small.length=0;r.setClearColor(clear,alpha);r.setRenderTarget(null);parent.add(actor);rider.visible=shown;if(masked)headless(rider,true)}
   },
+  warm(r:Renderer){
+   const parent=actor.parent!,shown=rider.visible,masked=!!rider.userData.headless
+   feed.add(actor);rider.visible=true;if(masked)headless(rider,false)
+   try{r.setRenderTarget(target);r.compile(feed,camera)}finally{r.setRenderTarget(null);parent.add(actor);rider.visible=shown;if(masked)headless(rider,true)}
+  },
   dispose(){target.dispose();if(pairMirror.pairMap.value===target.texture){pairMirror.pairMap.value=null;spot.w=0}}
  }
 }

@@ -2,6 +2,8 @@
 // bend, past the fences and away from the boards, long enough to come back to
 // a walk. Pure geometry, so that it can be tried on every course.
 import type {Course,P} from '../../content/courses'
+import {mostHelp} from '../../content/ride-events'
+import {coreVersion} from '../ride/core'
 import type {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
 import {free,open} from './ground'
@@ -10,8 +12,20 @@ import {sight} from './replay/shots'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,abs,PI}=Math
 export {step} from './plan'
+type Out=Way&{shot?:Tripod}
+// Looking for it takes longer than one picture may, and he comes through the finish where
+// it stands. So it is looked for while the ring is loaded, and only once.
+let ready:{c:Course,at:readonly [number,number,number],out:Out}|undefined
+export function lookAhead(c:Course){
+ const f=c.g.at(-1);if(!f||f.k||ready?.c===c)return
+ const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at)}
+}
 // Of the good ways the first one that a camera on the ground can see.
-export function wayOut(c:Course,u:number,v:number,yaw:number):Way&{shot?:Tripod}{
+export function wayOut(c:Course,u:number,v:number,yaw:number):Out{
+ const a=ready?.c===c?ready.at:undefined
+ return a&&hypot(a[0]-u,a[1]-v)<2.5&&cos(a[2]-yaw)>.97?ready!.out:look(c,u,v,yaw)
+}
+function look(c:Course,u:number,v:number,yaw:number):Out{
  const list=ways((x,y)=>free(c,x,y),u,v,yaw,home,8),best=list[0]
  for(const w of list){if(w.cost>best.cost+9)break;const shot=tripod(c,w.path);if(shot)return {...w,shot}}
  return best
@@ -42,6 +56,9 @@ export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
 export const seconds=8.4
 // Seconds after the finish, and what the rider does from then on.
 const plan=[{from:0,pace:-.4,collect:.35,down:0},{from:2.1,pace:0,collect:.2,down:1},{from:4.9,pace:0,collect:0,down:2}]
+// Nobody sits on him with hands and legs of their own any more, so from here on he is
+// ridden for the rider. With what an expert has switched off he would trot on for ever.
+export const led=(version:number,help:number)=>version>=coreVersion?mostHelp(version):help
 export class RideOut{
  readonly path:P[]
  readonly shot?:Tripod
@@ -49,10 +66,11 @@ export class RideOut{
  private readonly faults:number
  private readonly first:number
  private downs=0
- constructor(private readonly run:Run,course:Course){
+ // `along` is a way somebody else has looked for, and `halts` the second from which he stands.
+ constructor(private readonly run:Run,course:Course,along?:P[],private readonly halts=Infinity){
   const s=run.s,r=run.rec
   this.time=s[26];this.faults=s[27];this.first=s[0]
-  const way=wayOut(course,s[1],s[2],s[3]);this.path=way.path;this.shot=way.shot
+  const way:{path:P[],shot?:Tripod}=along?{path:along}:wayOut(course,s[1],s[2],s[3]);this.path=way.path;this.shot=way.shot
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
   run.replaying=false;run.line=this.path;run.j=0;run.follow=true
@@ -60,8 +78,8 @@ export class RideOut{
  get at(){return (this.run.s[0]-this.first)/120}
  tick(heard:(e:RideEvent)=>void){
   const {run}=this,s=run.s,c=empty(),now=plan[this.at<plan[1].from?0:this.at<plan[2].from?1:2]
-  c[1]=now.pace;c[4]=now.collect;c[6]=run.rec.help
-  if(this.downs<now.down){c[5]=2;this.downs++}
+  c[1]=now.pace;c[4]=now.collect;c[6]=led(run.version,run.rec.help)
+  if(this.downs<now.down+ +(this.at>=this.halts)){c[5]=2;this.downs++}
   // The finish has stopped the clock of the simulation. It runs on for the legs.
   s[29]=0;run.step(c,heard);s[29]=1;s[26]=this.time;s[27]=this.faults
  }

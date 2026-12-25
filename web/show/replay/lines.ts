@@ -29,14 +29,19 @@ export class Lines{
  private d?:Decisive
  private film!:Stock
  private shown=''
+ private mute=false
  private tight?:{tick:number,at:At}
  constructor(){
   this.box.id='lines';this.box.setAttribute('aria-hidden','true');this.box.append(this.svg)
   this.plate.id='why';this.plate.append(this.head,this.text);this.box.append(this.plate)
  }
- begin(d:Decisive,film:Stock,hud:Element){
+ // `tv` is for the seconds after the finish: a tag says that it is a replay, the plate stands
+ // at the top, and where somebody talks over the picture there are no words to read. Only
+ // what went wrong is written into the picture: it is there for five seconds.
+ begin(d:Decisive,film:Stock,hud:Element,tv?:{tag:string,words:boolean}){
   this.end();this.d=d;this.film=film;this.head.textContent=d.head;this.text.textContent='';this.shown=''
-  hud.prepend(this.box);hud.classList.add('told')
+  this.mute=!!tv&&!tv.words;this.box.classList.toggle('tv',!!tv);this.head.dataset.tag=tv?.tag??''
+  hud.prepend(this.box);hud.classList.toggle('told',!this.mute)
   if(d.kind==='turn')this.tight=tightest(film,d.from,d.study.effort.lift-40)
  }
  end(){
@@ -49,7 +54,7 @@ export class Lines{
  draw(eye:PerspectiveCamera,tick:number,shot:string,bar:number){
   const d=this.d;if(!d)return
   const {effort:e,take,apex,hoof}=d.study,g=this.film.course.g[e.gate],film=this.film
-  this.speak(tick);const words=this.plate.getBoundingClientRect()
+  this.speak(tick);const words=this.plate.getBoundingClientRect(),high=this.box.classList.contains('tv'),told=this.mute?document.getElementById('spoken')?.getBoundingClientRect():undefined
   const line=(id:string,cls:string,on:boolean,pts:()=>At[])=>{
    let pair=this.strokes.get(id)
    if(!pair){if(!on)return;pair=['under '+cls.replace(/gold|red|dash/g,''),cls].map(c=>{const p=document.createElementNS(xml,'path');p.setAttribute('class',c);this.svg.append(p);return p}) as [SVGPathElement,SVGPathElement];this.strokes.set(id,pair)}
@@ -63,8 +68,8 @@ export class Lines{
    t.hidden=!p;if(!p)return
    t.className='tip '+cls;if(t.dataset.html!==html)t.innerHTML=t.dataset.html=html
    // A plate never leaves the window and never lies under the bar or the words.
-   const w=t.offsetWidth,h=t.offsetHeight,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*14)),most=left<words.right+6?Math.min(words.top,innerHeight-bar):innerHeight-bar
-   const top=Math.max(8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*14))
+   const w=t.offsetWidth,h=t.offsetHeight,left=Math.max(8,Math.min(innerWidth-w-8,p[0]-w*(1-x)/2+x*14)),beside=left<words.right+6,under=told?.height&&left<told.right+6?told.top:innerHeight-bar,most=beside&&!high?Math.min(words.top,under):under
+   const top=Math.max(beside&&high?words.bottom+6:8,Math.min(most-h-6,p[1]-h*(1-y)/2+y*14))
    t.style.transform=`translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`
   }
   const near=shot==='close',from=e.lift,past=tick>=from&&!e.stop
@@ -80,7 +85,7 @@ export class Lines{
   // the best spot was, and the metres from there to the fence.
   if(take){
    const yaw=film.yaw(from),x=Math.cos(yaw),z=Math.sin(yaw),bar=(p:At,w=.62):At[]=>[[p[0]-x*w,p[1]+.02,p[2]-z*w],[p[0]+x*w,p[1]+.02,p[2]+z*w]]
-   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near
+   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(high&&right)
    line('best','bar gold'+(right?'':' dash'),show,()=>bar(take.ideal))
    line('take','bar'+(right?'':' red'),show&&!right,()=>bar(take.at))
    line('metres','fine',show,()=>[[take.at[0],take.at[1]+.02,take.at[2]],foot])
@@ -91,7 +96,7 @@ export class Lines{
   if(apex){
    const late=apex.past>.12,early=apex.past<-.12
    line('top','fine dash',past&&!near&&tick>=apex.tick&&(late||early),()=>[apex.at,[apex.at[0],apex.at[1]-1.2,apex.at[2]]])
-   tip('top',late||early?'bad':'',past&&!near&&tick>=apex.tick,apex.at,`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
+   tip('top',late||early?'bad':'',past&&!near&&tick>=apex.tick&&(late||early||!high),apex.at,`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
   }
   // The hoof at the rail, and how far it was from going clear.
   if(hoof){
@@ -105,6 +110,7 @@ export class Lines{
  // The words come one after the other, each when the picture shows it.
  private speak(tick:number){
   const d=this.d!,{effort:e,hoof,apex}=d.study,rail=hoof?.tick??apex?.tick??e.lift+40
+  if(this.mute)return
   const when={before:d.from+60,lift:e.lift-(e.stop?2:0),air:Math.min(e.lift+16,rail-14),rail:rail+2}
   const text=d.say.filter(q=>tick>=when[q.when]).map(q=>q.text).join(' ')
   if(text===this.shown)return
