@@ -109,6 +109,17 @@ export function test(id:string,revision=2){
 }
 export type Mark={name:string,mark:number,coef:number,reason:string,tick:number,metrics:number[]}
 export const pct=(scores:Mark[])=>scores.reduce((p,m)=>p+m.mark*m.coef,0)*10/Math.max(1,scores.reduce((p,m)=>p+m.coef,0))
+const usual=[.88,.97,.82,.74,.97,.5]
+const figures:Record<number,string>={0:'Lighter in the hand, quieter in the leg',1:'More lift, and on the spot',2:'More lift in every step',3:'Turn him round the inner hind leg',4:'Bring the shoulders further in',5:'Let him cross further',6:'Longer steps, not quicker ones',7:'Shorter and rounder steps',8:'Four clean changes'}
+const bends=(p:P[])=>p.some((q,i)=>{const a=p[i-4],b=p[i+4];return !!a&&!!b&&(q[0]-a[0])*(b[0]-q[0])+(q[1]-a[1])*(b[1]-q[1])<.8*len(a,q)*len(q,b)})
+function remark(m:Movement,weights:number[],values:number[]){
+ if(values[1]<.44&&m.path.length>1)return 'Into the gait that was asked for, sooner'
+ const lost=weights.map((w,i)=>w*(usual[i]-values[i])),worst=lost.indexOf(Math.max(...lost)),kind=Math.abs(m.special)
+ if(lost[worst]<.012)return 'Good, with more to come'
+ if(worst===0)return m.path.length<2?kind===1?'Stay on the spot':'Halt on the letter':m.name.includes('circle')?'Make the circle rounder':kind===3?'Smaller, on a dinner plate':kind===5?'Keep to the diagonal':bends(m.path)?'Look round the corner sooner':'Straighten the line'
+ if(worst===2)return figures[kind]
+ return ['','Keep the beat','','Sit him down before the turn','Ask for the new gait sooner','Listen for the phrase'][worst]
+}
 export function scoreMark(m:Movement,values:number[],tick:number,miss=false,music=false){
  let weights=music?[.24,.22,.19,.13,.08,.14]:[.30,.25,.20,.15,.10]
  const diagnostics=['Straighten the line','Restore the rhythm','Prepare the requested aid','Rebalance earlier','Time the transition','Listen for the phrase']
@@ -116,8 +127,10 @@ export function scoreMark(m:Movement,values:number[],tick:number,miss=false,musi
  // The seventh, from revision 5 of the judging on: how much of it the rider rode, 1 all of it.
  const own=values[6]??1
  let worst=0;weights.forEach((w,i)=>{if(w*(1-values[i])>weights[worst]*(1-values[worst]))worst=i})
+ // From 5 on the note says what was behind in this movement, beside what a good ride has there.
+ const says=values.length>6?remark(m,weights,values):diagnostics[worst]
  return {name:m.name,coef:m.coef,tick,metrics:values,mark:miss?0:Math.min(result*10*(1-.16*(1-own)),values[1]<.44?4:values[2]<.22?5:10),
- reason:miss?'Omitted':result>.93?own<.7?'Accurate, with a lot of help':'Even and accurate':diagnostics[worst]}
+ reason:miss?'Omitted':result>.93?own<.7?'Accurate, with a lot of help':'Even and accurate':says}
 }
 export const stationary=(m:Movement)=>m.path.length===1
 export const works=(m:Movement)=>m.path.length>1?length(m.path):0

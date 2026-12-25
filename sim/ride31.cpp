@@ -63,6 +63,7 @@ struct World{
  float sent;                                            // seconds for which a firm leg out of the walk still counts
  float line;                                            // the way he looked when nobody asked for a turn any more
  float keeps;                                           // the work he goes on with by himself
+ float leaves;                                          // seconds for which the leg out of a halt is louder than the hand
  float shuns,rounds;                                    // radians a second that he turns away from the boards by himself, and how he goes round over a stride
  float hip,word;                                        // to which side the hip goes, and for how long the rider still asks
  float bent,firm,drive,side,offer;                      // the trained hands: turn, hand, leg, what they add for the way aside, and how much of a figure they ask
@@ -233,6 +234,9 @@ void ride(){
   for(int i=0;i<2;i++){w.hand[i]=follow(w.hand[i],take[i],take[i]>w.hand[i]?9.f:13.f);a.hand[i]=(b.gait==1?.002f:.010f)+.054f*w.hand[i]*sharp;} // in the walk the hand goes along with his nod
   if(helps(1)){for(float&h:a.hand)h=most(h,.020f);if(b.speed>(b.gait>=3?5.6f:4.6f))for(float&h:a.hand)h=most(h,.040f);}
   if(b.gait==1)a.rein-=.018f*(1-.7f*most(w.hand[0],w.hand[1]));
+  // Out of a halt the leg is the louder word: the hand that held him there gives, whoever holds it.
+  if(b.gait<1&&(input.leg[0]>0||input.leg[1]>0))w.leaves=1.2f;else w.leaves=most(0,w.leaves-dt);
+  if(w.leaves>0&&b.speed<1.2f)for(float&h:a.hand)h=least(h,.012f);
   pressing(a);carries(a);
   // Two legs that do the same drive. One that does more bends him or sends him aside, and it
   // lies behind the girth when he is asked to look the other way: that is travers and half-pass.

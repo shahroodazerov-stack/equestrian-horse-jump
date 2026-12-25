@@ -55,3 +55,17 @@ Revision 29 lies finished in `sim/old/29`. Two things are different on 31.
 - **A canter pirouette takes its time.** .82 to .87 s to a stride instead of .65, real ones .88. A leg lasts for as many strides as before, so it asks no more of the rider, and the beat comes back as soon as he looks out of the turn.
 
 From judging 5 on the diagonal of the freestyle to B runs into the circle. Before, it ended at the boards and he had to turn round by 150 degrees on the spot. A rider with small errors came to between 57 and 79 % there and now comes to between 73 and 82.
+
+## Somebody who does what the page says
+
+    npx tsx tools/riding/obeys.ts gp say
+
+`tools/riding/obeys.ts` is a rider at the keyboard who has never seen a test and presses what the page names, nothing else. Where he is stuck, or is sent from one order to the next and back, the page is wrong and not he. He came to 48 % in the Grand Prix before, and now rides all five tests to the end with 70 to 87 %.
+
+- **One order at a time.** `Coach` keeps an order until it is met or no longer fits, and does not go back to the one before within two seconds. In the extended walk that is the left and right leg in turn with long reins, from beginning to end.
+- **The halt stays on the page once it has been shown** (`Halting`), and it is asked for as early as he needs from the pace he is in.
+- **A halt in the wrong place costs marks and the test goes on.** From judging 5 on a halt counts wherever he stands, whoever rides past the letter goes on after 16 m, and no figure waits for ever.
+- **A leg at the halt moves him** although a rein is still held. For 1.2 s the hand gives way, then it is the rider's again.
+- **The note says what was behind in this figure**, measured against what a good ride has there. Before, 30 of 35 lines were "Straighten the line".
+
+`tests/riding/obeys.test.ts` keeps all of it.

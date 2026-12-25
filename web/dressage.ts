@@ -62,7 +62,8 @@ export class Judge{
   if(!this.start)this.start=tick
   this.j=j
   if(still){
-    let stable=(spec===1?s[45]===1:speed<.05)&&dist<(this.revision<4?1.8:spec===1?9:5)
+    // Where he stands is what the line is worth. From 5 on it is counted wherever it is, for a rider who has stopped has done what he can.
+    let stable=(spec===1?s[45]===1:speed<.05)&&(this.revision>=5||dist<(this.revision<4?1.8:spec===1?9:5))
     this.hold=stable?this.hold+1:0
     this.progress=clip(this.hold/this.holdGoal)
   }else{
@@ -84,14 +85,19 @@ export class Judge{
    this.sum[2]+=q
    this.sum[3]+=s[11]
   }
-  const finished=still?this.hold>=this.holdGoal&&(press||spec===1):round?this.round>=6.1:ending&&final<1.82&&(!circle||this.travel>1.9*Math.PI)
+  // Whoever stops for the halt a few steps too soon has come to it.
+  const stops=this.revision>=5&&!still&&speed<.05&&final<6&&this.moves[this.index+1]?.gait===0
+  const finished=stops||(still?this.hold>=this.holdGoal&&(press||spec===1):round?this.round>=6.1:ending&&final<1.82&&(!circle||this.travel>1.9*Math.PI))
   // A movement that can't come any more scores nothing, and the test goes on:
   // past the place of a halt, half a minute without one, or far off the line.
   if(this.revision>=3&&!finished&&!omit){
    this.close||=dist<2.5
-   const away=still?!this.hold&&(this.close&&dist>5||speed>.05&&tick-this.start>3600):dist>9||j===this.last&&speed>.5
+   const five=this.revision>=5
+   // Past a halt he has the way to stop in, and longer than half a minute nobody waits: not for a figure
+   // that does not come, and from 5 on not for a horse that stands either.
+   const away=still?!this.hold&&(this.close&&dist>(five?16:5)||(five||speed>.05)&&tick-this.start>3600):dist>9||j===this.last&&(five||speed>.5)
    this.astray=away?this.astray+1:0;this.last=j
-   omit=this.astray>=(still?30:dist>9?480:1200)
+   omit=this.astray>=(still?30:dist>9?480:speed>.5?1200:3600)
   }
   if(!finished&&!omit)return
   if(finished&&!omit&&still&&spec!==1&&press)this.saluteTick=tick
