@@ -9,6 +9,7 @@
 //               drops when it takes the weight.
 // All of it hangs on the feet and on the height that the core gives the trunk, so it goes through a
 // change of lead, into a fence and out of one without a corner.
+import {readiness} from './gait-change'
 import {clip} from '../mesh'
 import {begun} from './gait-trunk'
 import type {Mood} from './reactions'
@@ -23,7 +24,7 @@ export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
 export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){
  // Who goes off without having got ready still carries his croup high out of the stride: he takes it along into the air.
  const air=s[19]>=0?s[19]*s[43]:-1;if(version<22||air>=0&&(version<strides||air>.12))return
- const on=free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?s[36]:was(s[36],air))-.35)/.5));if(!on||version<23&&s[6]<3)return
+ const on=free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?readiness(s,version):was(s[36],air))-.35)/.5));if(!on||version<23&&s[6]<3)return
  m.sink-=.018*(version<26?1:throws)*on*highOf(s)
  m.roll-=(version<25?.026:.008)*on*Math.tanh(9*(s[57]-s[49]))
 }
@@ -37,7 +38,7 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,thro
 // From 26 on he keeps closer to it: one stride in ten went up and down by 25 cm and more, and the tail and the rider with it.
 const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*Math.tanh((x-free)/most):0
 export function levelled(croup:number,s:Float32Array,landing:number,version:number){
- const on=version<22?0:begun(s,version)*(1-smooth(clip(s[36]-.35)/.5))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
+ const on=version<22?0:begun(s,version)*(1-smooth(clip(readiness(s,version)-.35)/.5))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  const down=bent(stands-croup,.055,.105),up=bent(croup-stands,.045,.070);if(version<26)return on*(down-up)
  return on*(down+bent(stands-croup-down,.110,.035)-up-bent(croup-stands-up,.060,.025))
 }

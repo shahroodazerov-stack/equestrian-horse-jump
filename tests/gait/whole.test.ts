@@ -1,0 +1,16 @@
+// Whole rides on the flat, every tick of them: a good round, and a rider who keeps sending him at a fence and stopping him. Before
+// the fence that he refused again and again his neck jumped by up to thirteen degrees each time that he was sent on.
+import assert from 'node:assert/strict'
+import {names,whole,type What} from '../../tools/gait/whole'
+import {Happens} from '../../content/ride-events'
+import {ridden} from '../../tools/shoot/scripted'
+
+const most:Record<What,number>={croup:1.6,withers:1.3,poll:2.1,neck:1.3,nose:2,trunk:1.3,tips:2.3,rolls:1.6}
+await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}].map(async o=>{
+ const run=ridden(o as never),{steps,stances}=await whole(run),flat=steps.filter(q=>q.air<0&&q.landed>.45),named=JSON.stringify(o)
+ for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of ${named}`)
+ // He slides when he digs his heels in, and at no other time.
+ const no=(t:number)=>run.rec.events.some(e=>e.type===Happens.Refusal&&Math.abs(e.tick-t)<120),held=stances.filter(q=>!no(q.tick))
+ assert(held.length>40,`only ${held.length} steps`);for(const q of held)assert(q.seen-q.core<2,`hoof ${q.limb} slides ${q.seen.toFixed(1)} cm from tick ${q.tick} of ${named}`)
+ console.log(`${named}: ${flat.length} small steps in ${run.rec.ticks} ticks, ${held.length} hooves on the ground, the worst goes ${Math.max(...held.map(q=>q.seen)).toFixed(1)} cm`)
+}))

@@ -44,13 +44,14 @@ const own=[0,1.58,3.48,7.4,9.9]
 const paceOf=(goal:number)=>{const g=Math.min(4,Math.max(0,goal)),i=Math.floor(g);return own[i]+(g-i)*((own[i+1]??own[i])-own[i])}
 export const heldBack=(v:number,goal:number)=>smooth((v-paceOf(goal))/1.6)
 type Steps=readonly {tick:number,input:readonly number[]}[]
+const gathering=(t:number)=>smooth(t/.10)*(1-ramp(t,.45,.9))
 // What the rider's hand asked for on the average of the last quarter of a second, how long
 // ago he asked for another gait, and for how much of the last half second he had him go
 // backwards (undefined where nobody kept the controls).
 export function askedFor(steps:Steps|undefined,tick:number,bend:number){
- if(!steps?.length)return {steer:bend,since:9,back:undefined,on:9}
+ if(!steps?.length)return {steer:bend,since:9,back:undefined,sent:0}
  let i=steps.length-1;while(i>0&&steps[i].tick>tick)i--
- let steer=0,since=9,back=0,end=tick,on=9,last=0
+ let steer=0,since=9,back=0,end=tick,sent=0,held=0
  for(let k=i;k>=0;k--){
   const {tick:from,input}=steps[k],a=clip((tick-end)/30),b=k?clip((tick-from)/30):1
   // A hill over the last quarter of a second: a neck that answered the hand from one tick to the next had the nose
@@ -59,11 +60,12 @@ export function askedFor(steps:Steps|undefined,tick:number,bend:number){
   if(input[5]&64)back+=clip((tick-from)/60)-clip((tick-end)/60)
   end=from
   if(since===9&&input[5]&7)since=Math.max(0,(tick-from)/120)
-  // on: how long ago he was sent on. Who says it three times in half a second has said it once, and who holds him has not said it.
-  if(input[5]&7&&last>=0){if(input[5]&1&&(!last||last-from<40)){on=Math.max(0,(tick-from)/120);last=from}else last=-1}
+  // sent: he has been sent on and gathers himself, 0 to 1. Who says it three times in half a second has said it once, who says
+  // it again and again has him stay gathered, and who holds him after that lets it run out.
+  if(input[5]&7){const ago=Math.max(0,(tick-from)/120);if(input[5]&1)sent=Math.max(sent,gathering(ago)*(1-smooth(held/.2)));else held=ago}
   if(tick-from>300)break
  }
- return {steer,since,back,on}
+ return {steer,since,back,sent}
 }
 // A quarter of a second after he was asked it shows, and a horse that has just refused is no
 // horse that is being stopped.
@@ -85,7 +87,7 @@ export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopp
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
 export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9,ran=0,version=25}:Seen={}){
  if(study.off)return
- const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold,on}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
+ const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold,sent}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
  const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
@@ -109,7 +111,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  // trots off after three steps does not lose all of this in the tick in which he does.
  const goes=version<26?Number(goal>=1&&gait<=1):(1-halts)*(change.share[0]+change.share[1])
  if(goes&&v<1.5){
-  const ready=w*goes*(1-ramp(v,.08,.55))*(hold===undefined?0:(t=>smooth(t/.10)*(1-ramp(t,.45,.9)))(version<26?since:on)),off=v>0?w*goes*bump(v,.42,.25,.85):0
+  const ready=w*goes*(1-ramp(v,.08,.55))*(hold===undefined?0:version<26?gathering(since):sent),off=v>0?w*goes*bump(v,.42,.25,.85):0
   m.neck+=.095*ready-.175*off;m.head+=-.07*ready+.08*off;m.tuck+=.150*ready-.045*off;m.sink+=.050*ready;m.pitch+=.020*ready-.034*off;m.chest+=.012*ready-.022*off
   m.up-=.018*off;m.ears[0]+=.4*ready;m.ears[1]+=.4*ready;m.nostril+=.25*off;m.step+=.12*off
  }

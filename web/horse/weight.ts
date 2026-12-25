@@ -22,7 +22,7 @@ import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
 import {begun} from './gait-trunk'
-import {notYet,stillThere} from './gait-change'
+import {notYet,readiness,stillThere} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {Aid,since} from './aids'
 import {study} from './pace-change'
@@ -39,15 +39,15 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  if(study.off||version<22||c.mode===1||!g)return
  // left is how many strides there were still to go when he said no: from there it lets go. From 26 on whoever has seen him
  // come knows it better, with the speed that he had, and nothing of it changes in the tick of the no.
- const air=s[19]>=0,said=stopped<1,there:ReturnType<typeof stillThere>=air||said&&version<26?{s,left:1}:stillThere(s,version),near=air?undefined:approach(c,there.s),came=said?there.v:undefined
+ const air=s[19]>=0,said=stopped<1,there:ReturnType<typeof stillThere>=air||said&&version<26?{s,left:1}:stillThere(s,version),near=air?undefined:approach(c,there.s),came=!said?undefined:there.v??(version>=26&&near?.last?s[4]:undefined)
  const no=said&&left!==undefined&&came===undefined
  if(!air&&!no&&!near?.last)return
  const v=came??s[4],u=air?0:no?left:near!.left/Math.max(2.4,.58*v),here=there.left*begun(s,version)*(said&&came===undefined?1-smooth(stopped/(version<26?.45:.32)):smooth((v-2.4)/1.6)*(said?1:smooth((stopped-1)/.6)))*(1-(air?0:notYet(s,version)?.left??0)),w=free*here
  const {need,sits}=effort(s,g.h,version)
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
- const knows=version<strides||c.mode===2?1:1-smooth((.40-u)/.12)*(1-Math.max(smooth((air?was(s[36],s[19]*s[43]):s[36])/.45),air?smooth(s[19]*s[43]/.14):0))
+ const knows=version<strides||c.mode===2?1:1-smooth((.40-u)/.12)*(1-Math.max(smooth((air?was(s[36],s[19]*s[43]):readiness(s,version))/.45),air?smooth(s[19]*s[43]/.14):0))
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
- if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;m.up+=here*need*(rears(s[36],s[7],t)+keeps(s[18],t));m.neck-=here*need*stretches(s[36],s[7],t)}
+ if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;const ready=readiness(s,version);m.up+=here*need*(rears(ready,s[7],t)+keeps(s[18],t));m.neck-=here*need*stretches(ready,s[7],t)}
  if(free<=0)return
  const down=w*need*sits*knows*smooth((2.25-u)/1.25),up=w*need*knows*smooth((1.15-u)/.95)
  if(!down)return
