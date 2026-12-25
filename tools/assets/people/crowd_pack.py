@@ -110,6 +110,8 @@ def one(a):
     u, first = np.unique(full.ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(z['P']), -1); new[order] = np.arange(len(order)); full, lite = new[full], new[lite]; assert lite.min() >= 0
     P, uv, W, M0, M1, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'thing'))
     M0, M1 = (np.where(np.linalg.norm(m, axis=1, keepdims=True) < .0007, 0, m) for m in (M0, M1))      # what moves by less than a millimetre stays where it is
+    # On a broad face with small lips a laugh hardly shows. Theirs goes a little further.
+    c = P - z['joints'].reshape(-1, 3)[5]; corner = (c[:, 0] > .04) & (c[:, 1] < -.012) & (c[:, 1] > -.05) & (abs(c[:, 2]) > .018) & (abs(c[:, 2]) < .034); M0 = M0 * np.clip(.0046 / M0[corner, 1].mean(), 1, 1.3)
     # A seam of the picture splits a point of the surface. Its place and its bones are written once.
     raw = np.hstack([np.round(P * UNIT), np.round(M0 * SHIFT), np.round(M1 * SHIFT), K[:, None], z['kind'][order][:, None]]).astype('i8'); _, at, own = np.unique(raw, axis=0, return_index=True, return_inverse=True); own = own.ravel(); turn = np.argsort(at); back = np.empty_like(turn); back[turn] = np.arange(len(turn)); at, own = at[turn], back[own]
     top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0); face = np.abs(raw[:, 3:9]).sum(1) > 0; f = at[face[at]]
