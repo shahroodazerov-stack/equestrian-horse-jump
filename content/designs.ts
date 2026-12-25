@@ -56,10 +56,18 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,6)],[ox(3,1.04,3,{bend:6})]]}
 ,
  // The first evening of a player: eight fences, and nothing is decided before the last.
+ {id:'nights105',question:'Eight fences. Three of them stand in one line up the hall, and the widest comes last.',name:'First night',home:12,lines:[
+  [ox(25,.75,1)],
+  [up(16,4),ox(14,.85,2,{strides:5})],
+  // The line to remember: up the hall towards the great clock, four strides and four. From a good canter
+  // over 4 he arrives a little close, so the wide one stands half a metre further on.
+  [up(12,0),ox(10,.9,5,{strides:4,more:.5}),up(8,6,{strides:4,more:-.5})],
+  [up(8,3)],
+  [ox(0,.95,1)]]},
+ // As it stood on the first day: rides on it are saved.
  {id:'night105',question:'Eight fences. Three of them stand in one line up the hall, and the widest comes last.',name:'First night',home:12,lines:[
   [ox(25,.75,1)],
   [up(16,4),ox(14,.85,2,{strides:5})],
-  // The line to remember: up the hall towards the great clock, four strides and four.
   [up(12,0),ox(10,.9,5,{strides:4}),up(8,6,{strides:4})],
   [up(8,3)],
   [ox(0,.95,1)]]},

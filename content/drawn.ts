@@ -83,7 +83,7 @@ export function drawnAt(site:number):Course[]|undefined{
  const had=made.get(site),list=designs[site];if(had||!list?.some(d=>!small.test(d.id)))return had
  const out=list.filter(d=>!small.test(d.id)).map(lay);made.set(site,out);return out
 }
-const small=/^(?:masters\d+s|dash\d+|night\d+)$/
+const small=/^(?:masters\d+s|dash\d+|nights?\d+)$/
 function lay(d:Design){const p=(plans as unknown as Record<string,Drawn>)[d.id],c=p&&draw(d,p);if(!c)throw Error('No plan for '+d.id);return c}
 // The short course of a venue, to be ridden again and again: every turn has a safe
 // way round the outside and a brave one inside.
@@ -93,8 +93,11 @@ export function nightAt(site:number):Course|undefined{
  const c=lay(d);evenings.set(site,c);return c
 }
 const evenings=new Map<number,Course>()
+// The one before it as well: somebody may have a ride on it.
+export const nightsAt=(site:number):readonly Course[]=>(designs[site]??[]).filter(q=>q.id.startsWith('night')).map((q,i)=>i?drawnAlone(q.id)!:nightAt(site)!)
 // One course of the list by its id, also one that stands at no show.
-export const drawnAlone=(id:string)=>{const d=designs[Number(/\d+/.exec(id)?.[0])%100]?.find(q=>q.id===id);return d&&lay(d)}
+const alone=new Map<string,Course>()
+export const drawnAlone=(id:string)=>{const d=designs[Number(/\d+/.exec(id)?.[0])%100]?.find(q=>q.id===id);if(d&&!alone.has(id))alone.set(id,lay(d));return alone.get(id)}
 const quick=new Map<number,Course>()
 export function dash(site:number):Course|undefined{
  const had=quick.get(site),d=designs[site]?.find(q=>q.id.startsWith('dash'));if(had||!d)return had

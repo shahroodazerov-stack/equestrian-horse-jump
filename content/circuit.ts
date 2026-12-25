@@ -3,7 +3,7 @@ import {world} from './world'
 import {finals} from './masters'
 import {variant} from './classes'
 import {tour} from './tour'
-import {dash,drawnAt,nightAt} from './drawn'
+import {dash,drawnAt,nightsAt} from './drawn'
 import {opened} from './opening'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
@@ -69,7 +69,7 @@ export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene=
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
-export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),nightAt(site)].flatMap(c=>c??[]))??named(id,formerly(site))
+export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),...nightsAt(site)].flatMap(c=>c??[]))??named(id,formerly(site))
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')

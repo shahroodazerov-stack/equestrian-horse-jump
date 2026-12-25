@@ -26,8 +26,7 @@ for(const [land,c] of trails.entries()){
  const late=s[26]-s[31];assert.ok(late<60,`${c.id}: ${late.toFixed(0)} s over the time`);if(!s[27])clear++
  said.push(`${c.id} ${s[26].toFixed(0)}/${s[31].toFixed(0)} s`)
 }
-// Six rounds of each gave 29 clear out of 48, so one round of each gives five, and now and then four.
-assert.ok(clear>=4,`${clear} of 8 clear`)
+assert.ok(clear>=5,`${clear} of 8 clear`)
 // ---- With every help on he gallops as well, comes back for the fence, and nobody is sent home for the wrong one
 let home=0,prompt=0
 for(const [land,c] of trails.entries()){
