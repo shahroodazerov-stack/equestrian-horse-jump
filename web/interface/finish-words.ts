@@ -11,7 +11,8 @@ export type Row={place:number,team?:string,flag?:string,name:string,horse:string
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
 // riders out, so nobody counts in it. `high`: percent, where more is better.
-export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean}
+// `beside`: whoever this round is held against, where that is not the leader.
+export type Standing={rows:Row[],open:boolean,beside?:string,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean}
 // The list of a championship. Whoever came home and is not among those who ride on keeps
 // the result, without a place. How long a dressage test took says nothing about it.
 export function roundRows(q:Session,horse:string):Row[]{

@@ -56,7 +56,7 @@ export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
  const buttons=app.run.version<realAids&&challenge(app.course)?[...touch().slice(0,4),['long',tr`Lengthen`],...touch().slice(4)]:touch(),button=([id,name]:string[])=>`<button data-held="${id}">${name}</button>`
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
- <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="beat" hidden aria-hidden="true"></div>
+ <div id="mark" hidden aria-hidden="true"></div><div class="aside"><div id="note"></div><div id="beat" hidden aria-hidden="true"></div></div>
  ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
  ${replay?'':nextHtml}
  <div id="caption" aria-hidden="true"></div>${mapHtml}</div>`

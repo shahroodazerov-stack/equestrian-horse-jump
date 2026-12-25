@@ -5,6 +5,10 @@ import '../../web/style.css'
 import {Captions} from '../../web/show/captions'
 import {seconds,type Said,type Voice} from '../../web/show/commentary'
 import {en} from '../../web/show/lines/en'
+import {restart,strap,strapHtml} from '../../web/interface/strap'
+import '../../web/interface/beat.css'
+import '../../web/interface/card.css'
+import '../../web/interface/course-map.css'
 const q=new URLSearchParams(location.search),rate=120
 const talk:[Voice,string,Said['group']][]=[
  ['caller','Silver Heron and Mackenzie Vandeveer, the pair for the United States.','who'],
@@ -18,11 +22,12 @@ const talk:[Voice,string,Said['group']][]=[
 let at=0;const said:Said[]=talk.map(([voice,text,group],i)=>{const s:Said={id:'t'+i,voice,text,at,until:at+Math.round(seconds(text)*rate),group,on:'clear',gate:1};at=s.until+(i===4?30:150);return s})
 const bar=q.has('bar')?'<div class="ride-ui"><div class="inline"><b>Clear</b><span class="push">1.00×</span></div><div class="track"><input type="range"></div><div class="inline"><button class="iconbtn">II</button></div></div>':''
 document.querySelector('#ui')!.innerHTML=bar+`<div class="hud" id="hud">${q.has('card')?'<div id="card" style="animation:none"><b>Hamburg</b><span>Hanseatic Derby</span></div>':''}
- <div id="note">${q.has('note')?'Hold the canter to the first fence.':''}</div><div id="rating" style="opacity:1"><b>Deep</b><span>31 cm</span></div>
- <div id="prompt"><div id="cue" class="ready"><kbd>Space</kbd>Jump</div><div id="bar"><i style="--v:62%"></i></div></div>
- <div class="strap"><span class="who"><b>Mackenzie Vandeveer</b><small>Silver Heron</small></span><span class="pens"><b>4</b></span><span class="time" style="--spent:.6"><b>58.31</b></span><span class="tagline"><small>To beat</small><b>42.34</b></span></div>
- <div id="caption">${q.has('sound')?'Rail falls':''}</div><canvas id="radar" width="258" height="323" style="background:#0b100d8c"></canvas></div>
+ <div id="rating" style="opacity:1"><b>Deep</b><span>31 cm</span></div><div class="aside"><div id="note">${q.has('note')?q.get('note')||'Hold the canter to the first fence.':''}</div><div id="beat"${q.has('beat')?' class="late"':' hidden'}>${q.has('beat')?'<kbd>Space</kbd><span class="run"><i></i><i style="transform:translateX(calc(var(--run)*.3))"></i></span><b>Too late</b>':''}</div></div>
+ ${strapHtml('/flags/us.svg','USA','Mackenzie Vandeveer','Silver Heron',false)}
+ <div id="caption">${q.has('sound')?'Rail falls':''}</div><div id="radar" style="width:11.8em;height:11.8em;background:#0b100d8c"></div></div>
  <div class="touch"><div><button>◀</button><button>▶</button></div><div><button>Slow</button><button>Go</button></div><div><button data-held="jump">Jump</button><button>Collect</button></div></div>`
+restart();strap({seconds:58.31,running:true,minutes:false,fault:'4',points:4,score:false,late:false,line:{text:'To beat: Vandeveer',value:'42.34'}})
+document.querySelector('#cue')!.innerHTML='<kbd>Shift</kbd>Pull, then let go'
 if(q.has('hc'))document.body.classList.add('hc')
 const captions=new Captions(en.voices);captions.attach(document.querySelector('#hud')!)
 const mid=(s:Said)=>s.at+(s.until-s.at)*(Number(q.get('in')??.4)),fixed=q.has('case')?mid(said[+q.get('case')!]):Number(q.get('t')??1)*rate
