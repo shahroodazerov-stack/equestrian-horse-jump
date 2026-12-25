@@ -41,7 +41,7 @@ import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
 import {action,confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
-import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,spoken,stat,titleOf} from '../format'
+import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,roaming,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -65,6 +65,7 @@ import {guestIn} from '../../career/home/guest'
 import {groundEvent} from './replay'
 import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
+import {wildDone} from '../../interface/wild-page'
 import {curtain} from '../../interface/curtain'
 import {lineLent,lineSaid} from '../../interface/lent-line'
 // A restart goes straight back to the start. The opening shot is for the
@@ -226,6 +227,7 @@ export function endRide(retired=false){
   return
  }
  if(clocked())clockDone(app.lastResult)
+ if(roaming())wildDone(app.lastResult)
  if(app.lastResult.steps.length){
   app.disk.rides.unshift(app.lastResult);app.disk.rides.length=Math.min(8,app.disk.rides.length)
   if(r.status===1){

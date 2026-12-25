@@ -210,8 +210,10 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  const c=K.found(setup(4)),s=calendar(1).find(s=>!s.level&&!places[s.place].land)!,gp=classes(s).find(k=>k.kind==='grandprix')!;ok.ok(gp.purse*.25<K.trip(c,s,1).cost)
  // The weak one struggles and lives, the strong one goes on wishing. Against the
  // field these sums were made with, which was called True to life and is 99 now.
- // One of them has luck now and then, so they are taken together.
- {const all=[2,5,3,4].map(seed=>ride('weak',seed,5,false,99)),cash=all.flatMap(r=>r.cash).sort((a,b)=>a-b),sum=(k:'red'|'dealer')=>all.reduce((n,r)=>n+r[k],0);ok.ok(all.every(r=>r.low>=M.limit&&r.horses.every(h=>h)),'Never beyond the bank');ok.ok(cash[10]<8000&&cash[19]<20000,'And never rich: '+cash);ok.ok(all.every(r=>r.red<80)&&sum('red')>5&&sum('dealer')>5,sum('red')+' weeks in the red, '+sum('dealer')+' at the dealer')}
+ // One of them has luck now and then, so they are taken together: nine in a row, because
+ // on riding 30 the middle of three (2, 5 and 3) stands above that of eighteen by luck alone.
+ // The richest of 45 winters was held under 20,000 until national classes paid a real prize.
+ {const all=[1,2,3,4,5,6,7,8,9].map(seed=>ride('weak',seed,5,false,99)),cash=all.flatMap(r=>r.cash).sort((a,b)=>a-b),sum=(k:'red'|'dealer')=>all.reduce((n,r)=>n+r[k],0);ok.ok(all.every(r=>r.low>=M.limit&&r.horses.every(h=>h)),'Never beyond the bank');ok.ok(cash[22]<8000&&cash[44]<22000,'And never rich: '+cash);ok.ok(all.every(r=>r.red<80)&&sum('red')>15&&sum('dealer')>15,sum('red')+' weeks in the red, '+sum('dealer')+' at the dealer')}
  {const r=ride('strong',3,7,false,99);ok.ok(r.cash[0]<30000,'The first year makes nobody rich');ok.ok(r.next.every(n=>Number.isFinite(n))&&r.left.every((n,i)=>n>r.cash[i]*2),'There is always more to want than money')}
  // From the end of the overdraft back above nothing within a year, with one horse that is never lost.
  for(const seed of [1,4]){let up=0,n=0;const r=play({seed,level:'weak',seasons:1,extra:-17900,on:{week(_,at){n++;if(!up&&at.career.cash>0)up=n}}});ok.ok(up&&r.bank.halves===1&&r.career.state!.horses.some(h=>h.id===1),'Half of the horse is sold and the horse stays')}
