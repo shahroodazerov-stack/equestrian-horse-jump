@@ -650,7 +650,7 @@ void launch(int i,float off,float align,float will,int why){
  }
  w.spareCare=max(0.f,w.spareCare-extra*3.2f);
  s.can=can;s.need=need;s.under=under;s.push=a.push;s.off=off;s.will=will;
- s.together=s.gait<3?0:ease(.62f,.14f,fabsf(off))*ease(.58f,.86f,s.balance)*ease(helps(0)?.35f:.50f,.82f,s.imp)*ease(.30f,0,w.ahead);
+ s.together=s.gait<3?0:ease(.60f,.03f,fabsf(off))*ease(.56f,.94f,s.balance)*ease(helps(0)?.35f:.50f,.87f,s.imp)*ease(.30f,0,w.ahead);
 
  Report&r=w.report[w.slot];r={};
  r.index=i;r.off=off;r.call=off<-.35f?0:off>.45f?2:1;
