@@ -6,6 +6,7 @@ import type {Course,P} from '../../content/courses'
 import {stateSize} from '../../content/ride-events'
 import {floorOf} from '../../content/small'
 import {entryOf} from '../arena/entry'
+import {shows} from '../nature/run-of'
 import {PoseBuffer} from '../pose'
 import {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
@@ -49,7 +50,7 @@ export class RideIn{
    const n=Math.ceil((y-post)/.5);for(let i=0;i<=n;i++){const t=i/n,u=t*t*(3-2*t);path.push([gate+(x-gate)*u,post+(y-post)*t])}
    for(let d=.5;d<9;d+=.5)path.push([x+sin(a)*d,y+cos(a)*d])
   }
-  run.follow=true;run.line=path
+  run.follow=true;run.line=path;shows(run,this.shown)
   // He is trotting when he comes into the picture.
   for(let i=0;i<420;i++){this.ride(2,()=>{});s[1]=from[0];s[2]=from[1];s[3]=0}
   run.j=0;this.pose.previous.set(s)

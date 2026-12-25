@@ -73,6 +73,11 @@ export function idle(t:number,seed:number,free=1):Readonly<Mood>{
  }
  return bounded(m)
 }
+// A horse that stands and has no ride behind it: at home in the lane with nothing on his mind (ease 1), or with somebody
+// on his back in the row of the prize-giving, where a hot one cannot keep his feet still.
+export function stands(t:number,{seed=0,ease=0,manner}:Pick<Way,'seed'|'ease'|'manner'>):Readonly<Mood>{
+ const m=idle(t,seed,ease) as Mood;if(ease<1)restless(m,t,seed,manner.fret,1-ease);return bounded(m)
+}
 // The same in a ride, laid over what he feels. w takes it off over a fence. s is the state
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.
 // c is the ring he is in, since riding 26: then what he looks at is there. stood is how long he has been standing, rung
@@ -152,7 +157,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);digs(m,s,free,turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
-  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood,rung:c.circuit?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
+  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
  })
