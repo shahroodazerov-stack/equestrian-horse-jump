@@ -28,7 +28,7 @@ import {rival,tells,type Rival} from './lead'
 import {lensOf,type Lens} from './lens'
 import {Names} from './names'
 import {trail} from './trail'
-import {beats,behind,both,head,lasts,ofHis,ofMine,places,words,type Both} from './where'
+import {beats,behind,both,head,span,lasts,ofHis,ofMine,places,words,type Both} from './where'
 const {sin,cos,max,min,floor,hypot}=Math
 // A ride that is shown from one take-off on, wherever the picture jumps to.
 class Shown{
@@ -72,7 +72,7 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
   const sc=app.view.scene!,white=(sc.userData.white as number|undefined)??1,from=min(b.mine[0].down-b.mine[0].lift,(b.his[0].down-b.his[0].lift)*b.stretch)
   lines=[trail(plan.mine,from,end,beats(film,b.mine[0].down,ofMine(b,end)).map(t=>t-b.mine[0].lift),new Color(1.7,1.7,1.7).multiplyScalar(white)),trail(plan.his,from,end,beats(him.film,b.his[0].down,ofHis(b,end)).map(t=>(t-b.his[0].lift)*b.stretch),red.clone().multiplyScalar(white))]
   for(const l of lines)sc.add(...l.parts)
-  names.begin(el('hud'),{tag:tr`Replay`,head:head(c,b),mine:tr`You`,his:name});announce(head(c,b)+'. '+words(b,name))
+  names.begin(el('hud'),{tag:tr`Replay`,no:span(c,b),head:tr`You and ${name}`,mine:tr`You`,his:name});announce(head(c,b)+'. '+words(b,name))
  }
  function picture(now:number,dt:number){
   const {lenses,shift,gap}=plan!,p=b.parts[at],lens=lenses[at],m=you!.to(ofMine(b,k)),h=other!.to(ofHis(b,k)),s=shift(k)
@@ -94,7 +94,7 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
   seconds:b.parts.reduce((n,q)=>n+lasts(q),0),
   say:{kind:b.why==='short'?'short' as const:'quick' as const,gate:b.gates[1]} satisfies Omit<Again,'from'|'to'>,
   // The bars close with the two names on them, and stay as long as it takes to bring the other pair.
-  enter(){close(canvas,tr`You and ${name}`,tr`Replay`)},
+  enter(){close(canvas,{no:span(c,b),word:tr`Replay`})},
   // One picture. What comes back are the seconds that are left, and nothing before it runs.
   frame(now:number,dt:number):number|undefined{
    if(state==='wait'){if(!closed()||fetching(lent.who,c.entry?.rider))return;build();state='made'}

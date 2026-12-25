@@ -22,7 +22,7 @@ import {taken as recorded} from './live'
 import {pace,speedAt,type Mark} from './pace'
 import type {Eye} from './shots'
 import {Stock,type At} from './stock'
-import {wipe} from './wipe'
+import {wipe,type Plate} from './wipe'
 import {carriage,tilting} from '../../view/tv'
 type Scene={d:Decisive,marks:Mark[],list:Cut[],after:'stop'|'round',auto:boolean,speed:number,hud:boolean,over:boolean}
 let ride:Ride|undefined,film:Stock|undefined,round:Cut[]|undefined,told:Decisive|undefined,scene:Scene|undefined,encore=false,cut:Cut|undefined,busy=false
@@ -79,9 +79,9 @@ function show(d:Decisive,after:Scene['after'],direct=false){
   lines.begin(d,f,el('hud'));el('camname').textContent=camName()
   announce(d.head+'. '+d.say.map(q=>q.text).join(' '))
  }
- if(calm||direct)start();else sweep(start)
+ if(calm||direct)start();else sweep(start,{no:d.label,word:tr`Replay`})
 }
-function sweep(change:()=>void){busy=true;wipe(canvas,()=>{busy=false;change()})}
+function sweep(change:()=>void,q:Plate){busy=true;wipe(canvas,()=>{busy=false;change()},q)}
 // With little motion one camera stands still beside the fence.
 const still=(d:Decisive):Cut[]=>ride!.c.mode===2?country(d):[analysis(film!,{...d,kind:'last'}).find(c=>c.shot?.name==='side')!].map(c=>({...c,from:0}))
 // In open country the ground rises and falls, and the cameras of the game know it.

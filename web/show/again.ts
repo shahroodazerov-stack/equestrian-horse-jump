@@ -30,7 +30,7 @@ import {taken} from './replay/live'
 import {brisk,ends,lasts,speedAt,starts,type Mark} from './replay/pace'
 import type {Stock} from './replay/stock'
 import {spokenWhy} from './replay/why'
-import {closing as bars,meets,shuts,wipe} from './replay/wipe'
+import {closing as bars,meets,shuts,wipe,type Plate} from './replay/wipe'
 
 type Scene={d:Decisive,two?:Duel,film:Stock,own:Run,ride:Ride,marks:Mark[],from:number,to:number,seconds:number,run?:Run,list?:Cut[],cut?:Cut,carry:number,on:boolean,closing?:boolean,
  // Who is seen after the replay, and whether it is their turn.
@@ -53,14 +53,13 @@ export function prepare(r:Ride,last=false):{from:number,seconds:number,say:Omit<
 }
 export const coming=()=>!!q
 export const showing=()=>!!q?.on
-// Two bars cross the picture, and where they meet it changes. `gone` says that the player
-// has left in the meantime.
-function cutTo(change:()=>void){const mine=q;wipe(canvas,()=>{if(q===mine)change()})}
-// Seconds from the first bar to the new picture.
+// The picture changes, unless the player has left in the meantime.
+function cutTo(change:()=>void,plate?:Plate){const mine=q;wipe(canvas,()=>{if(q===mine)change()},plate)}
+// Seconds from the plate to the new picture.
 const before=meets/1000,brings=1.2
 // `here` says whether the picture behind the finish is still there when the bars have closed.
 export function enter(here:()=>boolean){
- const mine=q;if(!mine?.two){cutTo(()=>{if(here())start()});return}
+ const mine=q;if(!mine?.two){cutTo(()=>{if(here())start()},mine&&{no:mine.d.label,word:tr`Replay`});return}
  mine.two.enter();setTimeout(()=>{if(q===mine&&here())mine.on=true},shuts)
 }
 function start(){

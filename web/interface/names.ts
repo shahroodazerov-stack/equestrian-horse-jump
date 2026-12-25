@@ -28,7 +28,7 @@ export function parts(name:string):{first:string,family:string}{
  return {first:words.slice(0,at).join(' '),family:words.slice(at).join(' ')}
 }
 // ß becomes SS. An apostrophe and a hyphen stay.
-const capitals=(t:string)=>t.toLocaleUpperCase('en')
+export const capitals=(t:string)=>t.toLocaleUpperCase('en')
 export function rider(name:string){const {first,family}=parts(name);return first?first+' '+capitals(family):family}
 // Only the family, for the strap in the ring.
 export const surname=(name:string)=>capitals(parts(name).family)
