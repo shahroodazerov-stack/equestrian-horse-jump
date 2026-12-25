@@ -8,13 +8,13 @@ import {lessons} from '../../content/lessons'
 import {Happens,unpackAssists} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {Lesson,helpOf,honest} from '../../web/interface/lesson'
-import {schoolVersion} from '../../web/riding-core'
+import {coreFile,schoolVersion} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {approach} from '../../web/stride'
 import type {Ride} from '../../web/vault'
 import {Beginner} from './beginner'
 // The lessons as the game starts them: schoolVersion in web/riding-core.ts, on the schoolmaster.
-export const wasm=new WebAssembly.Module(readFileSync('public/ride26.wasm'))
+export const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(schoolVersion)))
 const riding={version:schoolVersion,mount:{...neutral,...schoolmaster}}
 export type Told={t:number,text:string}
 export type Diary={first:Record<string,number>,done:number[],rides:number[],back:number[],told:Told[],mistakes:Record<string,number>,end:number,kept:Ride[]}

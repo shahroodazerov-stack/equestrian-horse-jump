@@ -3,7 +3,7 @@
 // canter by himself, so whoever does nothing is carried round as well. Nobody can ride
 // into anything: near a fence or the boards the horse takes his own way again.
 import type {Course} from '../../../content/courses'
-import {free} from '../ground'
+import {free,open} from '../ground'
 import type {At} from '../replay/stock'
 import {carriage} from '../../view/tv'
 import {along,type Lane} from './place'
@@ -46,16 +46,36 @@ export class Reins{
   const off=Math.atan2(x,y)-yaw,k=cos(off)<0?Math.sign(sin(off)):2*sin(off)/max(d,Math.hypot(x,y))*v/min(1.21,5.95/v)
   return max(-1,min(1,k))
  }
- // The most pace for this tick. Before a bend he takes himself back, whatever the hands ask for.
+ // The most pace for this tick. Before a bend he takes himself back, whatever the hands ask for,
+ // and goes on again when he is out of it.
  most(at:number){
-  const from=along(this.lane.way,at+1).yaw,turn=max(...[6,10,14].map(d=>abs(sin(along(this.lane.way,at+d).yaw-from))))
+  const from=along(this.lane.way,at+1).yaw,turn=max(...[-5,6,10,14].map(d=>abs(sin(along(this.lane.way,max(0,at+d)).yaw-from))))
   return .5-2.1*turn
  }
 }
-// Seconds he greets the stand, and how long the next time has to wait.
-export const greets=2.4,rests=4
-// The hand goes down and comes back, as in the salute, from 0 to 1.
-export const hand=(t:number)=>{const u=max(0,min(1,t*2.4)),v=max(0,min(1,(greets-t)*1.9));return u*u*(3-2*u)*v*v*(3-2*v)}
+// Seconds the lens has him from the front when he greets the stand, and how long the next greeting
+// has to wait: the longest takes a little less (`stand` in web/people/ride-moments.ts).
+export const greets=2.9,rests=4
+// Where that lens goes along: metres ahead of him on his way, and in from it. The stand has to rise
+// behind him, so it is as far inside as the fences let it for as long as the picture lasts. Nothing
+// where there is no room for it: then the lens stays behind his shoulder.
+const front=[[5.4,3.3],[5.9,2.6],[4.8,2.6],[6.2,1.9],[5.2,1.4],[6.6,1.1]] as const
+export type Hail=readonly [ahead:number,inside:number]
+export function hailing(c:Course,lane:Lane,at:number,pace=6.4):Hail|undefined{
+ const spot=(d:number,[ahead,inside]:Hail)=>{const {p,yaw}=along(lane.way,d+ahead);return [p[0]-inside*cos(yaw),p[1]+inside*sin(yaw)] as const}
+ for(const k of front){
+  let fine=true
+  for(let d=0;fine&&d<=greets*pace+1;d+=1){
+   const [x,v]=spot(at+d,k),{p}=along(lane.way,at+d);fine=free(c,x,v)>.55&&open(c,[x,1.5,-v],[p[0],2,-p[1]])>.1
+  }
+  if(fine)return k
+ }
+}
+// The picture: from below his boots, so that the arm stands against the stand.
+export function hail(lane:Lane,at:number,s:Float32Array,[ahead,inside]:Hail,slim:boolean):{at:At,to:At,fov:number,open:number}{
+ const {p,yaw}=along(lane.way,at+ahead),eye:At=[p[0]-inside*cos(yaw),1.25,-(p[1]+inside*sin(yaw))],to:At=[s[1]-.2*sin(s[3]),1.86,-(s[2]-.2*cos(s[3]))]
+ return {at:eye,to,fov:2*Math.atan((slim?1.7:1.42)/Math.hypot(eye[0]-to[0],eye[1]-to[1],eye[2]-to[2]))*180/Math.PI,open:.012}
+}
 // How many seconds the ride takes on so many metres.
 export const rides=(metres:number)=>min(44,metres/5.7)
 // --- The lens of the lap --------------------------------------------------------------

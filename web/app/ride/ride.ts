@@ -6,7 +6,9 @@ import {Happens,St} from '../../../content/ride-events'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
-import type {Course} from '../../../content/courses'
+import {label,type Course} from '../../../content/courses'
+import {puffOf} from '../../horse/reactions'
+import {won} from '../../ride/brave'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {lastOver,mayRoll,rollIn} from './again'
@@ -34,9 +36,10 @@ import {carried} from '../../stride'
 import {arrived} from '../../travel'
 import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
+import {offered} from '../../interface/steer-cue'
 import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
-import {confirmation,page} from '../flow'
+import {action,confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
 import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
@@ -63,6 +66,7 @@ import {groundEvent} from './replay'
 import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
 import {curtain} from '../../interface/curtain'
+import {lineLent,lineSaid} from '../../interface/lent-line'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 export function begin(again=false){
@@ -75,7 +79,8 @@ export function begin(again=false){
  const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
  // The jump-off again: the first round stands as it was.
  const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
- const still=curtain();page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ const still=curtain(app.run?.course,app.course);page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ lineLent()
  const make=()=>{
   const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
   if(app.lessonAt<0)steer(run,app.cfg)
@@ -99,6 +104,7 @@ export function begin(again=false){
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
  pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
+ lineSaid(again)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;still()
  if(rolling)breathe(450)
@@ -176,10 +182,10 @@ function record(e:RideEvent){
   if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
-  if([6,7,8].includes(e.type)){
+  if([6,7,8].includes(e.type)||e.type===Happens.WrongWay&&e.value){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    if(e.type===6&&s[27]===e.value)offerAgain()
-   caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
+   if(e.type!==Happens.WrongWay)caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
@@ -187,8 +193,12 @@ function record(e:RideEvent){
    const split=splitSheet(app.run.rec).at(-1)
    if(split)notify(tr`${name} · ${minutes(split.duration)} · ${Math.round(split.pace)} m/min`,3)
   }
-  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
-  if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
+  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt)){
+   const seconds=e.value?0:won(app.course,e.index),{num}=app.course.g[e.index]
+   notify(seconds?tr`Fence ${num} · Direct · ${seconds} s won`:tr`Fence ${num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
+  }
+  if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
+  else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
  }
  if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
 }
@@ -289,7 +299,7 @@ export function advanceRide(live:boolean){
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
   }
-  if(audible){app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
+  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined
 export function stopPulse(){
@@ -328,6 +338,15 @@ on('leave',(_,a)=>{
 })
 on('retire',()=>confirmation('retire',tr`Retire?`,app.course.entry?tr`The round counts as retired.`:counting()||dueling()?tr`The round counts as retired.`:app.round?tr`This ends the championship.`:'','retired',tr`Retire`))
 on('retired',()=>endRide(true))
+// On a controller it is the stick, pressed down. Where the page offers it one press is enough,
+// anywhere else it takes two.
+let pressedAt=-1e9
+on('line-pad',()=>{
+ if(app.screen!=='riding'||app.run.judge)return
+ const now=performance.now()
+ if(offered()||now-pressedAt<2000){pressedAt=-1e9;action('line');return}
+ pressedAt=now;notify(app.run.follow?tr`Press again to take the reins`:tr`Press again to follow the line`,2)
+})
 on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();notify(app.run.follow?tr`Following the line`:tr`You have the reins`)})
 on('omit',()=>{resume();input.queue|=128})
 onScreen('riding',{open:resume})

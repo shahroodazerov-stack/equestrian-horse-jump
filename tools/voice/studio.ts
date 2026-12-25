@@ -15,6 +15,7 @@ export function fileOf(voice:Voice,id:string,...change:string[]){
 // it comes, how it is said, and how much voice it takes, from 1 (aside) to 5 (a
 // rail in the last line). The day is recorded from the quiet ones to the loud ones.
 export const moments:Record<string,[when:string,how:string,voice:number]>={
+ court:['A dressage test, while it is ridden.','Low, close to the microphone. The ring is quiet and the horse can hear you.',1],
  place:['Before the first rider. The camera shows the arena.','Unhurried. You like being here.',2],
  course:['Before the first rider, walking through the course.','To somebody who knows the sport. Matter of fact.',2],
  who:['A pair rides in.','A name is a name: clear, warm, no hurry.',2],
@@ -33,6 +34,9 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
  rail:['A rail falls. Now.','Out before you have thought about it. Up, and down with the pole. Never sad.',5],
  recap:['Several rails are down.','Plain. No drama left.',2],
  rub:['The rail moved and stayed up.','Breath held, then let go.',4],
+ home:['The last fences of a round that is still clear.','Low, close to the microphone and tense. It has to stay up.',4],
+ split:['The display has just shown the gap to the leader.','Quick and exact, and pleased or worried about it.',3],
+ lost:['He has ridden past the line and has to find it again.','Kind. It happens to everybody.',1],
  neat:['Something was ridden really well.','Two or three words. You mean it.',3],
  wet:['A foot in the water.','A fact, a bit of a pity.',3],
  again:['After the round. Everybody sees the fence again in slow motion.','Pointing at something. Relaxed, you have all the time there is.',2],

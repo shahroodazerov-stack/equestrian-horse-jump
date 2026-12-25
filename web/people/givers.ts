@@ -18,6 +18,7 @@ import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,ty
 import {Joy,Warm,Worry,talks} from './cast-say'
 import {lapping,type Name} from '../show/honour/cuts'
 import {lasts,moment,shakes} from './ride-moments'
+import type {Sees} from './ride-pose'
 
 const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const crew=['madame','president','steward'] as const
@@ -91,10 +92,11 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const palms=V(...meets.at),along=V(...meets.along).normalize(),upright=V(0,1,0).addScaledVector(along,-along.y).normalize(),inner=V().crossVectors(along,upright)
  const offered=(t:number,me:Rig):Hold=>{const on=ease((t-s.hold+.22)/.22)*(1-ease((t-s.down)/.25)),k=1-on;return {at:own(me,V(palms.x+.02*k,palms.y+shakes(t-s.hold+.75)-.035*k,palms.z-.035*k)),to:dir(me,-along.x,-along.y+.10*k,-along.z),palm:dir(me,inner.x,inner.y+.18*k,inner.z),reach:.080,off:.021,curl:mix(.16,.74,on),thumb:mix(.10,.80,on),out:V(-.1,-1,.45)}}
  const lapel=(_t:number,me:Rig):Hold=>({at:me.chest(.245,1.13,-.035),to:V(.30,-.10,1),palm:V(-1,.05,.15),reach:.10,off:.014,curl:.34,thumb:.5,out:V(-.4,-1,-.75)})
- const behind=(j:number)=>(_t:number,me:Rig):Hold=>({at:me.chest(-.185,.93+.02*j,j?.02:-.02),to:V(-.1,-.35,j?-1:1),palm:V(-1,.15,0),reach:.08,curl:.5,thumb:.4,out:V(-1,-.4,j?.6:-.6)})
+ // Before the last button, one hand over the other. Behind the back the shoulders of the coat were pushed up to the ears.
+ const waits=(j:number)=>(_t:number,me:Rig):Hold=>({at:me.chest(.262+.026*j,.925-.010*j,j?.022:-.022),to:V(.12,-.45,j?-1:1),palm:V(-1,.10,0),reach:.08,curl:.42,thumb:.35,out:V(-.3,-.6,j?1:-1)})
  const saying=(_t:number,me:Rig):Hold=>({at:me.chest(.34,1.17+.02*sin(_t*3.1),.17),to:V(.85,.30,-.25),palm:V(-.1,.75,-.65),reach:.10,curl:.24,thumb:.1,out:V(-.6,-1,.4)})
- const hisRight:Turn[]=[[-9,1,()=>undefined],[s.take-.2,.8,behind(1)],[s.up-.50,.95,offered],[s.down,.75,()=>undefined],[s.clap+.55,.6,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word,.7,saying],[s.word+1.9,.7,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word+7,.9,()=>undefined]]
- const hisLeft:Turn[]=[[-9,1,()=>undefined],[s.take-.1,.8,behind(0)],[s.step+.1,.8,lapel],[s.down+.2,.8,()=>undefined],[s.clap+.55,.6,(t,me)=>clap(t,1.9,0,me,1.36,1.15)],[s.word,.8,lapel],[s.word+1.9,.7,(t,me)=>clap(t,1.9,0,me,1.36,1.15)],[s.word+7,.9,()=>undefined]]
+ const hisRight:Turn[]=[[-9,1,()=>undefined],[s.take-.2,.8,waits(1)],[s.up-.50,.95,offered],[s.down,.75,()=>undefined],[s.clap+.55,.6,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word,.7,saying],[s.word+1.9,.7,(t,me)=>clap(t,1.9,1,me,1.36,1.15)],[s.word+7,.9,()=>undefined]]
+ const hisLeft:Turn[]=[[-9,1,()=>undefined],[s.take-.1,.8,waits(0)],[s.step+.1,.8,lapel],[s.down+.2,.8,()=>undefined],[s.clap+.55,.6,(t,me)=>clap(t,1.9,0,me,1.36,1.15)],[s.word,.8,lapel],[s.word+1.9,.7,(t,me)=>clap(t,1.9,0,me,1.36,1.15)],[s.word+7,.9,()=>undefined]]
  // Up to the face of the rider, and in the second shake over to the lady: did you see that?
  const hisLooks:Look[]=[[-9,.5,()=>rider],[s.take,.5,()=>seat],[s.up-.55,.45,()=>rider],[s.hold+.62,.45,face(lady)],[s.hold+1.62,.45,()=>rider],[s.away+1.0,.6,()=>eyeOf],[s.away+1.9,.6,()=>rider],[s.word+1.9,.5,()=>nose],[s.word+3.0,.7,()=>rider]]
  // ---- The boy with the tray. He has been told four times not to drop anything.
@@ -173,7 +175,14 @@ export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.Skinne
   if(at>=min(on,lasts.prize)){moment(o.actor);for(const p of others)moment(p.actor);return}
   moment(o.actor,'prize',at,{to:g.reach.place,along:g.reach.along,at:winner,place:o.place,hand:g.score.hold});for(const [i,p] of others.entries())moment(p.actor,'prize',at,{at:winner,place:p.place,hand:-9+1.3*i})
  }
- return {...g,drop(){moment(o.actor);for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{const t=one?g.score.hold+.5:at;o.actor.face.updateWorldMatrix(true,false);g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
+ // What the rider has eyes for: the rosette on its way to the bridle, then the face of the man whose hand it is. From one to the
+ // other they go in a blink, and when he steps back they are free again.
+ const sees={at:V(),much:0} satisfies Sees,watch=(at:number)=>{
+  const s=g.score,his=at>s.up-.12,hers=o.ribbon?.root;sees.much=his?1-ease((at-s.down-.70)/.45):.9*ease((at-s.take+.1)/.5)
+  if(his||!hers)sees.at.copy(g.people[1].eye).applyMatrix4(ground);else hers.getWorldPosition(sees.at)
+  o.actor.root.userData.sees=sees
+ },ground=new T.Matrix4().makeRotationY(h.turn).setPosition(h.x,0,h.z)
+ return {...g,drop(){moment(o.actor);o.actor.root.userData.sees=undefined;for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{const t=one?g.score.hold+.5:at;watch(t);o.actor.face.updateWorldMatrix(true,false);g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
 }
 const moving=(w:Path,t:number)=>{const a=w(t-.1),b=w(t+.1);return clip(Math.hypot(a.x-b.x,a.z-b.z)/.2)}
 

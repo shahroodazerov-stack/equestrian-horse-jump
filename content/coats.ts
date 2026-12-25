@@ -2,7 +2,8 @@
 // photographs: the body, the soft parts under the belly and in the flank,
 // and the points. Mane and tail go with the coat, as they do in life.
 type Tone=[number,number,number]
-export type Hair={mane:number,streak:number,tip:number,tail:number[],silver?:boolean}
+// rust: what the sun has made of the outermost hairs, and of no others. A bay has a black mane and not a brown one.
+export type Hair={mane:number,streak:number,tip:number,tail:number[],silver?:boolean,rust?:number}
 export type Coat={
  label:string,group:string
  coat:Tone,pale:Tone,dark:Tone
@@ -16,15 +17,15 @@ export type Coat={
  pied?:number                    // which arrangement of patches
  hair:Hair
 }
-const blackHair:Hair={mane:0x140f0e,streak:0x241914,tip:0x543628,tail:[0x201916,0x171213,0x241d1a,0x2b221f,0x181413,0x151315]}
-const inkHair:Hair={mane:0x121117,streak:0x231f23,tip:0x393033,tail:[0x171416,0x1d1616,0x231d1d,0x19171b,0x1e1814,0x251d1e]}
+const blackHair:Hair={mane:0x161312,streak:0x1c1816,tip:0x2c201a,rust:0x623d29,tail:[0x1c1816,0x161312,0x1f1a17,0x231d19,0x171413,0x151313]}
+const inkHair:Hair={mane:0x131212,streak:0x1c1a1a,tip:0x252120,rust:0x40312b,tail:[0x171515,0x1a1716,0x1e1b1a,0x181717,0x1b1816,0x201c1b]}
 const redHair:Hair={mane:0x5e2f1b,streak:0x875037,tip:0xb67c50,tail:[0x6b412b,0x5a301f,0x7a4c34,0x6e4028,0x4f2b1c,0x5e3525]}
 const steelHair:Hair={mane:0x747374,streak:0xb6b5b1,tip:0xdddad3,tail:[0x918e8b,0x706e70,0x969699,0xa8a5a1,0x646369,0x7e7c7c],silver:true}
 const whiteHair:Hair={mane:0xb8b4ab,streak:0xdad7ce,tip:0xebe7de,tail:[0xcbc7be,0xb9b5ad,0xd2cfc7,0xdad7cf,0xadaaa2,0xc2beb6],silver:true}
 const flaxHair:Hair={mane:0xb48c69,streak:0xdab895,tip:0xf1dcc2,tail:[0xc39b78,0xab825e,0xcdaa86,0xdaba98,0x99704c,0xb58c69]}
 const creamHair:Hair={mane:0xc9bda4,streak:0xe6dcc6,tip:0xf6efde,tail:[0xd8ccb3,0xc4b79c,0xdfd5bf,0xe8dfcb,0xb9ab8e,0xcec2a8]}
-const seal:Hair={mane:0x201716,streak:0x382523,tip:0x67402e,tail:[0x32201d,0x211617,0x3b2921,0x281c1a,0x170f0e,0x201a18]}
-const dusk:Hair={mane:0x181416,streak:0x352824,tip:0x513932,tail:[0x231e21,0x151217,0x332624,0x221816,0x201c19,0x151317]}
+const seal:Hair={mane:0x181413,streak:0x231b18,tip:0x33241c,rust:0x6a4330,tail:[0x201917,0x181413,0x261d19,0x1c1715,0x151312,0x1a1615]}
+const dusk:Hair={mane:0x161313,streak:0x211b19,tip:0x2e231e,rust:0x614433,tail:[0x1b1717,0x151313,0x231c1a,0x1a1614,0x191614,0x151314]}
 const mixed:Hair={mane:0x3b3a3e,streak:0x7d7b7c,tip:0xb3aea6,tail:[0x55535a,0x3a393f,0x6a686c,0x7c797a,0x2c2b30,0x4a484e],silver:true}
 export const coats={
  bright:{label:'Bright bay',group:'Bay',coat:[.160,.0635,.0205],pale:[.345,.178,.066],dark:[.0125,.0092,.0080],points:1,mealy:.8,gloss:1.02,sheen:.18,hair:blackHair},
@@ -34,7 +35,7 @@ export const coats={
  chestnut:{label:'Chestnut',group:'Chestnut',coat:[.158,.0525,.0178],pale:[.310,.140,.057],dark:[.095,.0345,.0170],points:.72,mealy:.7,gloss:1.05,sheen:.18,hair:redHair},
  liver:{label:'Liver chestnut',group:'Chestnut',coat:[.062,.0215,.0098],pale:[.138,.054,.024],dark:[.040,.0135,.0072],points:.7,mealy:.7,gloss:1.1,sheen:.14,hair:{mane:0x3a1c12,streak:0x5c3020,tip:0x8a5436,tail:[0x47241a,0x371a11,0x532c1f,0x4a2518,0x2d150e,0x3d1f16]}},
  flaxen:{label:'Flaxen chestnut',group:'Chestnut',coat:[.150,.0555,.0210],pale:[.305,.148,.064],dark:[.098,.036,.0175],points:.6,mealy:.95,gloss:1.02,sheen:.18,hair:flaxHair},
- black:{label:'Black',group:'Black and grey',coat:[.0115,.0088,.0076],pale:[.036,.021,.013],dark:[.0095,.0078,.0072],points:1,mealy:.8,gloss:1.15,sheen:.05,hair:inkHair},
+ black:{label:'Black',group:'Black and grey',coat:[.0070,.0067,.0070],pale:[.031,.0185,.0118],dark:[.0066,.0063,.0066],points:1,mealy:.8,gloss:1.15,sheen:.05,hair:inkHair},
  steel:{label:'Steel grey',group:'Black and grey',coat:[.150,.147,.150],pale:[.270,.262,.252],dark:[.020,.0190,.0200],points:.95,mealy:.7,gloss:.92,sheen:.12,dapple:[1.05,.86,.92],hair:mixed},
  dapple:{label:'Dapple grey',group:'Black and grey',coat:[.40,.385,.365],pale:[.56,.54,.50],dark:[.052,.049,.050],points:.82,mealy:.8,gloss:.72,sheen:.18,dapple:[1,.62,.62],fleck:.45,hair:steelHair},
  fleabitten:{label:'Flea-bitten grey',group:'Black and grey',coat:[.60,.575,.535],pale:[.62,.585,.54],dark:[.150,.130,.122],points:.62,mealy:.5,gloss:.62,sheen:.18,fleck:1,hair:{...whiteHair,mane:0xa39c90}},
@@ -47,7 +48,7 @@ export const coats={
  bayroan:{label:'Bay roan',group:'Roan',coat:[.116,.0440,.0175],pale:[.235,.108,.046],dark:[.0115,.0088,.0078],points:1,mealy:.6,gloss:.82,sheen:.16,roan:.42,hair:blackHair},
  redroan:{label:'Strawberry roan',group:'Roan',coat:[.170,.0600,.0220],pale:[.320,.150,.066],dark:[.104,.0380,.0185],points:.72,mealy:.6,gloss:.8,sheen:.18,roan:.42,hair:redHair},
  blueroan:{label:'Blue roan',group:'Roan',coat:[.0135,.0105,.0096],pale:[.036,.024,.017],dark:[.0100,.0082,.0076],points:1,mealy:.6,gloss:.88,sheen:.08,roan:.35,hair:inkHair},
- piebald:{label:'Piebald',group:'Coloured',coat:[.0120,.0092,.0080],pale:[.036,.021,.013],dark:[.0095,.0078,.0072],points:1,mealy:.5,gloss:1.1,sheen:.05,pied:1,hair:inkHair},
+ piebald:{label:'Piebald',group:'Coloured',coat:[.0074,.0070,.0072],pale:[.031,.0185,.0118],dark:[.0066,.0063,.0066],points:1,mealy:.5,gloss:1.1,sheen:.05,pied:1,hair:inkHair},
  skewbald:{label:'Bay skewbald',group:'Coloured',coat:[.103,.0385,.0148],pale:[.205,.092,.037],dark:[.0115,.0088,.0078],points:1,mealy:.6,gloss:1.02,sheen:.16,pied:2,hair:blackHair},
  painted:{label:'Chestnut skewbald',group:'Coloured',coat:[.150,.0540,.0200],pale:[.300,.138,.058],dark:[.098,.0350,.0170],points:.7,mealy:.6,gloss:1.02,sheen:.18,pied:3,hair:redHair}
 } as const satisfies Record<string,Coat>

@@ -13,6 +13,7 @@ import {hangingRopes,horseOf,skinOf,STEP,lates,type Breeze,type Hanging} from '.
 import {hanks,hankOf,shapeOf} from './horse/tail-shape'
 import {ropes,points} from './physics/tail'
 import {fenceIn} from './jump/tail-calm'
+import {flight as flown,fanned} from './horse/tail-flight'
 import {worldModule} from './physics/module'
 import {economy} from './lite'
 import {wetNow} from './light/soak'
@@ -133,7 +134,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    const open=ease(free/(low?.34:.46)),part=ease((h-.30)/.48)*(low?.86:.92)*(i?1:0)
    const {w,d}=shapeOf(h,full,low)
    const px=x+(clump.x+.12*(x-clump.x)-x)*part,pz=z+(clump.z+.12*(z-clump.z)-z)*part
-   const crimp=.012*curl*open*Math.sin(9*h+wave)
+   const crimp=(.012+.016*ease((h-.45)/.5)*(level?.4:1))*curl*open*Math.sin(9*h+wave)
    const turned_=Math.atan2(z*w,-x*d)+(twist+roll*f)*ease(free/.3)
    return {f,h,index,a:s-index,later,b:past-later,frame:Math.max(0,Math.min(fine,Math.round(s))),
     // Leaves the line of the dock and hangs from the place where it grows.
@@ -161,6 +162,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // Which two of the eight outer ropes a bundle lies between, how far out, and how near to each.
  // The first of them hangs to his left, the third above, and so round.
  const strung=clumps.map(({x,z,hank},c)=>{const turn=(Math.atan2(x,-z)/(2*Math.PI)+1)%1,a=turn*8,i=Math.floor(a)%8,out=Math.min(1.1,Math.hypot(x,z));return {one:1+i,two:1+(i+1)%8,f:a-Math.floor(a),out,hank,late:(level?.65:1)*hanks[hank].late*(.45+.55*Math.min(1,out))*(.88+.24*((c*.618)%1))}})
+ const middles=hanks.map((_,h)=>{const own=clumps.filter(q=>q.hank===h),n=Math.max(1,own.length);return {x:own.reduce((a,q)=>a+q.x,0)/n,z:own.reduce((a,q)=>a+q.z,0)/n}})
  const members=hanks.map((_,h)=>strung.flatMap((q,c)=>q.hank===h?[c]:[]))
  // The ropes hang from the end of the dock to the end of the hair.
  const lowest=level?.79:1,spare=economy(false);economy(spare)
@@ -170,10 +172,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,3))
  const thin={value:0},tint=new T.Color(1,1,1),gloss=(silver?.8:1)*(1+.35*care.bloom)
  const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.33,gloss,thin:low?undefined:thin}));o.frustumCulled=false;o.name='Tail'
+ // Under single strands only the short list of triangles is drawn, and only its corners are worked out.
+ let whole_=true
  const lens=V(),here=V()
  o.onBeforeRender=(_r,_s,camera)=>{const e=camera.projectionMatrix.elements;if(e[15])return;const far=lens.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(o.matrixWorld))/e[5];nearest=Math.min(nearest,far*2.3)
   // Where strands are drawn, the broad locks stop above the hocks.
-  const all=economy(false);economy(all);thin.value=low||all?0:ease(nearness(far*3.2)*2.2);geo.setDrawRange(thin.value>.98?full_:0,thin.value>.98?indices.length-full_:full_)}
+  const all=economy(false);economy(all);thin.value=low||all?0:ease(nearness(far*3.2)*2.2);const short=thin.value>.98||!whole_;geo.setDrawRange(short?full_:0,short?indices.length-full_:full_)}
  o.onBeforeShadow=()=>{if(!low)geo.setDrawRange(full_,indices.length-full_)}
  geo.setDrawRange(0,full_)
  o.customDepthMaterial=hairDepth(true)
@@ -200,7 +204,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // One line for each bundle, and the last one for the middle of the tail.
  const stretch=3*(fine+1),middle=new Float64Array(stretch),spun=new Float64Array(stretch*Math.max(clumps.length,bundles.length)),laid=new Float32Array(3*(fine+1)),hung_=new Float32Array(3*points*clumps.length),whole=new Float32Array(3*points*hanks.length),asked={at:V(),along:V(),up:V()};let strungNow=false
  // How far the bundles stand from the core and how much a hank has gathered, at each of the twelve points.
- const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.48+.62*ease((h-.28)/.32)-.40*ease((h-.60)/.40))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
+ const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.52+.80*ease((h-.24)/.36)-.42*ease((h-.64)/.36))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
+ // How each wisp differs from the others of its hank, and where it is over a fence, seen from the middle of the tail.
+ const wilful=clumps.map((_,c)=>c?2*((c*.618+.37)%1)-1:0),away_=new Float32Array(3*points*clumps.length),rolls=new Float64Array(2*(fine+1))
  const ropedAt=Array.from({length:fine+1},(_,j)=>roped(j/fine)),cross_=new Float64Array(9*(fine+1))
  // A smooth curve through the links, so the hair never shows a corner.
  function smooth(g:T.Vector3[],line:T.Vector3[]){
@@ -215,8 +221,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  }
  // Puts the ropes to the end of the dock, which the lines of the waves have found, and lays the
  // middle of the tail and every bundle along them.
- type Moving={fence:number|undefined,t:number,drive:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number,held:number,open:number}
- function onRopes(ropes_:Hanging,{fence,t,drive,speed,phase,touch,flight,gait,swish,wet,turn,still,held,open}:Moving,x:number,y:number,z:number){
+ type Moving={fence:number|undefined,t:number,drive:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number,held:number,open:number,over:ReturnType<typeof flown>|undefined,pitch:number}
+ function onRopes(ropes_:Hanging,{fence,t,drive,speed,phase,touch,flight,gait,swish,wet,turn,still,held,open,over,pitch}:Moving,x:number,y:number,z:number){
   const s=DOCK*fine,first=Math.floor(s),long=lowest-DOCK
   asked.at.lerpVectors(guide[first],guide[first+1],s-first);asked.along.subVectors(guide[first+1],guide[first-1]).normalize()
   asked.up.set(asked.along.y,-asked.along.x,0).normalize();x+=DX;y+=DY;asked.at.x+=x;asked.at.y+=y;asked.at.z+=z
@@ -243,33 +249,53 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    const m=3*j,firm=Math.max(still,held),dx=firm*(guide[j].x+x-laid[m]),dy=firm*(guide[j].y+y-laid[m+1]),dz=Math.max(still,.85*held*clip(1-1.2*open))*(guide[j].z+z-laid[m+2])
    guide[j].set(laid[m]+dx-x,laid[m+1]+dy-y,laid[m+2]+dz-z)
   }
+  // The ropes know nothing of the flight and hang. What lies round the core has to turn up with it, or a tail that flies is as flat as a board.
+  const fly=over?.on??0,ajar=over?.open??0
+  if(fly)for(let j=from;j<=fine;j++){
+   const a=Math.max(from,j-2),b=Math.min(fine,j+2),A=guide[a],B=guide[b],by=fly*T.MathUtils.euclideanModulo(Math.atan2(B.y-A.y,B.x-A.x)-Math.atan2(laid[3*b+1]-laid[3*a+1],laid[3*b]-laid[3*a])+Math.PI,2*Math.PI)-fly*Math.PI
+   rolls[2*j]=Math.cos(by);rolls[2*j+1]=Math.sin(by)
+  }
   // Every bundle hangs between its two ropes, where they were a moment ago, and the longer ago the
   // farther down: so the hanks come one after the other and the tail parts when it turns round.
   // Over a fence the air is thrown into it from below, and after the landing it comes down in pieces.
   const apart=(touch>-.3?.95*Math.exp(-(((touch-.16)/.17)**2)):0)*(1-.8*still)*(1-.8*wet)
   // And there no hank stays long behind the core, or the last of them still stand up when he canters on.
-  const slow=(1-.75*still)*(1-.65*wet)*(1-.75*(fence??0)),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
+  const slow=(1-.75*still)*(1-.65*wet)*(1-Math.max(.80*fly,.75*(fence??0))),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
+  // Water draws the hair of a hank together into one string that is pointed at its end. The strings hang closer to each other
+  // than dry hair does, with air between them.
+  const strings_=ease((wet-.15)/.6),narrow=1-.38*strings_
   whole.fill(0)
   strung.forEach(({one,two,f,out,hank,late},c)=>{
    const H=hanks[hank]
    for(let j=0;j<points;j++){
     const u=j/last,ago=Math.min(lates-1.001,late*slow*u/STEP),k=Math.floor(ago),g=ago-k,a=lines[k],b=lines[k+1],m=3*j,A=3*(points*one+j),B=3*(points*two+j),to=3*(points*c+j)
-    const w=out*wideAt[j]*(1+u*(apart*(.8+.6*Math.cos(H.beat*2))+.34*open*(1-wet))),n=1/members[hank].length
+    const w=(out+(.80-out)*strings_*(out>.1?1:0))*narrow*wideAt[j]*(1+u*(apart*(.8+.6*Math.cos(H.beat*2))+.34*open*(1-wet))),n=1/members[hank].length
     // Once in a stride, as the hair falls back, the hanks also swing apart, each at its own moment.
-    const by=out*away*u*u*Math.sin(phase-3.4*u+H.beat)
+    const by=out*away*u*u*Math.sin(phase-3.4*u+H.beat),gap=strings_*(.036*H.side*ease(u*1.7)+.007*Math.sin(5.5*u+3*H.beat)*u)
     for(let q=0;q<3;q++){
-     const mid=a[m+q]+(b[m+q]-a[m+q])*g,ring=a[A+q]+(b[A+q]-a[A+q])*g,next=a[B+q]+(b[B+q]-a[B+q])*g,v=mid+w*(ring+(next-ring)*f-mid)+(q===2?by*H.side:q?.4*by:0)
+     const mid=a[m+q]+(b[m+q]-a[m+q])*g,ring=a[A+q]+(b[A+q]-a[A+q])*g,next=a[B+q]+(b[B+q]-a[B+q])*g,v=mid+w*(ring+(next-ring)*f-mid)+(q===2?by*H.side+gap:q?.4*by:strings_*.030*Math.cos(2.1*H.beat+1)*ease(u*1.6))
      hung_[to+q]=v;whole[3*(points*hank+j)+q]+=n*v
     }
+   }
+  })
+  // Over a fence every wisp flies on its own line. How far each is from the middle was worked out seen from the ground.
+  // The single ropes jerk when the dock is thrown about, and the picture showed every one of them. So in the air a wisp takes its
+  // place round the middle from the table alone.
+  if(over&&fly)strung.forEach(({hank},c)=>{
+   const to=3*points*c,G=middles[hank];fanned(over,hank,wilful[c],pitch,long*LONG,points,away_,to)
+   for(let j=1;j<points;j++){
+    const i=Math.min(fine-1,Math.round(s+j/last*(fine*long))),A=guide[i-1],B=guide[i+1],dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,k=gather[j]*(1-.38*ajar),w=fly*.052*wideAt[j]*(1+.5*ajar),x=w*(clumps[c].x+(G.x-clumps[c].x)*k),z=w*(clumps[c].z+(G.z-clumps[c].z)*k),m=to+3*j
+    away_[m]+=x*dy/l;away_[m+1]-=x*dx/l;away_[m+2]+=z
    }
   })
   for(let j=0;j<=fine;j++)guide[j].toArray(middle,3*j)
   strung.forEach(({hank},c)=>{
    const line=stretch*c
    // Down there the wisps of a hank hold together.
-   for(let j=0;j<points;j++){const k=gather[j];for(let q=0;q<3;q++){const to=3*(points*c+j)+q;hung_[to]+=(whole[3*(points*hank+j)+q]-hung_[to])*k}}
+   for(let j=0;j<points;j++){const k=(gather[j]+(.97*ease((j/(points-1)-.04)/.34)-gather[j])*strings_)*(1-.38*ajar);for(let q=0;q<3;q++){const to=3*(points*c+j)+q;hung_[to]+=(whole[3*(points*hank+j)+q]-hung_[to])*k}}
    for(let m=0;m<3*from;m++)spun[line+m]=middle[m]
-   curve(hung_,3*points*c,(j,x,y,z)=>{const w=ropedAt[j],m=3*j,to=line+m;spun[to]=middle[m]+w*(x-laid[m]);spun[to+1]=middle[m+1]+w*(y-laid[m+1]);spun[to+2]=middle[m+2]+w*(z-laid[m+2])})
+   curve(hung_,3*points*c,(j,x,y,z)=>{const w=ropedAt[j]*(1-fly),m=3*j,to=line+m,dx=x-laid[m],dy=y-laid[m+1],co=fly?rolls[2*j]:1,si=fly?rolls[2*j+1]:0;spun[to]=middle[m]+w*(co*dx-si*dy);spun[to+1]=middle[m+1]+w*(si*dx+co*dy);spun[to+2]=middle[m+2]+w*(z-laid[m+2])})
+   if(fly)curve(away_,3*points*c,(j,x,y,z)=>{const to=line+3*j;spun[to]+=x;spun[to+1]+=y;spun[to+2]+=z})
   })
  }
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number,still?:number}=quietly,gait:Gaits=gaits(speed),turning=0,calmed=false){
@@ -384,6 +410,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   // calmed: from the riding on whose landings are drawn anew. Older pictures keep the throw that they had.
   const over=calmed?fenceIn(touch,flight,prepare):0,fence=over*clip((speed-2.5)/2)
+  // The jump itself: thrown up as he leaves the ground, borne by the air, and down again in pieces behind the landing (horse/tail-flight.ts).
+  const over_=calmed?flown(touch,flight,prepare,t,{drive:clip((speed-2.5)/2),carriage,flag:mood.flag-.8*mood.clamp,wet:ease((wetNow()-.12)/.48)}):undefined
   for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
@@ -421,7 +449,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     const desired=through+carryUp+sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
        +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+push*(.28+.91*f)+rolling(f,delay)-drape
        +(.68+.73*f-shaft)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))+cast(f,delay)
-    const wants=carries?desired+(borne(f,delay)-desired)*carries:desired
+    const plain=carries?desired+(borne(f,delay)-desired)*carries:desired,wants=over_?plain+(over_.at(f,.055*lag)+.10*lag*f*over_.open+backPitch-plain)*over_.on-.24*over_.press*(1-f):plain
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +landingLead*(.40*lift-.25*settle)*f
@@ -445,9 +473,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // Hair on hair: a real tail of a hundred thousand strands is stiller than nine ropes. A part of its line is the one
   // that was worked out, most after a landing, or the ends whip up over the croup.
   const held=carries*(.34+(touch>-.05&&touch<.9?.30*ease((touch+.05)/.15)*(1-ease((touch-.40)/.45)):0))
-  const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
+  const flies=over_?.on??0,back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
   // One that is pressed on hangs there like a wet one, thin and dead.
-  if(strings)onRopes(strings,{fence:calmed?over:undefined,t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded),held,open:mood.open??0},back,rise,dock.z)
+  if(strings)onRopes(strings,{fence:calmed?over:undefined,t,drive,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:Math.max(.88*ease((mood.clamp-.15)/.7),.60*(mood.still??0)*grounded),held:held+(.90-held)*flies,open:mood.open??0,over:over_,pitch:backPitch},back,rise,dock.z)
   settle(back,rise,strings?1:clip(speed/.5))
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
@@ -472,11 +500,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // Plain numbers from here on: this runs through every place of every lock in every picture.
   const {sqrt,max,min,tanh,exp}=Math,wind=.35+.65*drive,A=(p:number)=>Math.cos(p),B=(p:number)=>Math.sin(p)
   const c0=A(4.2*t),s0=B(4.2*t),c1=A(10*t),s1=B(10*t),c2=A(3.7*t),s2=B(3.7*t),c3=A(9*t),s3=B(9*t),c4=A(7.1*t),s4=B(7.1*t),c5=A(11.3*t),s5=B(11.3*t)
-  const open_=.62*(mood.open??0),gale=.30*drive*drive,fans=low?5.2:2.6,bursts=low?2.2:1.5,damp=.45*wet,held_=.50*mood.clamp,trails=strings?0:clip((k-.03)*2.4),step_=1.1/n,keeps=1-.9/n,air0=.25+.75*drive,air1=.4*drive,stirs=drive*(strings?.5:1)
+  const open_=.62*(mood.open??0),gale=.30*drive*drive,fans=low?5.2:2.6,bursts=low?2.2:1.5,soaked=ease((wet-.15)/.6),damp=.93*soaked,cling_=.74*wet,held_=.50*mood.clamp,trails=strings?0:clip((k-.03)*2.4),step_=1.1/n,keeps=1-.9/n,air0=.25+.75*drive,air1=.4*drive,stirs=drive*(strings?.5:1)
+  // In the air the hair stands off the dock as well, and the strands of a wisp come apart.
+  const ajar=over_?.open??0,puffs=.60*ajar,frays=.45*ajar
   const sx=back+DX,sy=rise+DY,[h0,h1]=hocks,h0x=h0.x,h0y=h0.y,h1x=h1.x,h1y=h1.y
   for(let j=0;j<=fine;j++){const a=frames[j],u=a.normal,b=a.binormal,m=9*j;cross_[m]=u.x;cross_[m+1]=u.y;cross_[m+2]=u.z;cross_[m+3]=b.x;cross_[m+4]=b.y;cross_[m+5]=b.z;cross_[m+6]=a.fan;cross_[m+7]=a.drift;cross_[m+8]=a.burst;guide[j].toArray(middle,3*j)}
   if(!strings)bundles.forEach(({line},b)=>line.forEach((p,j)=>p.toArray(spun,stretch*b+3*j)))
-  let v=0
+  let v=0;whole_=low||thin.value<=.98
   for(let i=0;i<count;i++){
    const {group,tuft,wave,clump,dist,lag}=locks[i],line=stretch*(strings?tuft:group),place=i*(n+1),K0=EACH*place
    const row=8*(n+1)*i,air_=.004*wind*Math.sin(1.7*t+clump),side_=.006*wind*Math.sin(1.3*t+2.1*clump),slap=strings?0:.55+Math.sin(wave*6.4)
@@ -485,14 +515,14 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    const mx=middle[g]+(middle[g+3]-middle[g])*a0-spun[l0]-(spun[l0+3]-spun[l0])*b0,my=middle[g+1]+(middle[g+4]-middle[g+1])*a0-spun[l0+1]-(spun[l0+4]-spun[l0+1])*b0,mz=middle[g+2]+(middle[g+5]-middle[g+2])*a0-spun[l0+2]-(spun[l0+5]-spun[l0+2])*b0
    for(let j=0;j<=n;j++){
     const K=K0+EACH*j,P=3*(place+j),index=spots[P],later=line+spots[P+1],m=spots[P+2]
-    const a=fixed[K],b=fixed[K+1],fall=fixed[K+2],open=fixed[K+3],sway=fixed[K+4],outer=fixed[K+5],r=fixed[K+9]
+    const a=fixed[K],b=fixed[K+1],fall=fixed[K+2]*(1-.86*soaked*fixed[K+12]),open=fixed[K+3],sway=fixed[K+4],outer=fixed[K+5],r=fixed[K+9]
     const ux=cross_[m],uy=cross_[m+1],uz=cross_[m+2],bx=cross_[m+3],by=cross_[m+4],bz=cross_[m+5],fan=cross_[m+6],burst=cross_[m+8]
     const at=line+index;let ax=spun[at]+(spun[at+3]-spun[at])*a,ay=spun[at+1]+(spun[at+4]-spun[at+1])*a,az=spun[at+2]+(spun[at+5]-spun[at+2])*a
     if(!strings){const f=lag*open,x=middle[index]+(middle[index+3]-middle[index])*a,y=middle[index+1]+(middle[index+4]-middle[index+1])*a,z=middle[index+2]+(middle[index+5]-middle[index+2])*a;ax=x+(ax-x)*f;ay=y+(ay-y)*f;az=z+(az-z)*f}
     if(fall){ax+=(spun[later]+(spun[later+3]-spun[later])*b+mx-ax)*fall;ay+=(spun[later+1]+(spun[later+4]-spun[later+1])*b+my-ay)*fall;az+=(spun[later+2]+(spun[later+5]-spun[later+2])*b+mz-az)*fall}
     // The bundles open in the wind and when the tail slaps down, each at its own
     // moment. Single locks at the edge flutter by themselves.
-    const spread=(1+open_*open+sway*(gale+fans*fan+bursts*burst))*(strings?(1-HELD*fixed[K+12])*(1-damp*open)*(1-held_*open):1),stir=sway*stirs*outer,W=K+17
+    const spread=(1+open_*open+sway*(gale+fans*fan+bursts*burst))*(strings?(1-HELD*fixed[K+12])*(1-damp*open)*(1-held_*open)*(1+puffs*(1-fixed[K+12])):1),stir=sway*stirs*outer,W=K+17
     const q=fixed[K+6]*spread+stir*(.034*(fixed[W]*c0+fixed[W+1]*s0)+.012*(fixed[W+2]*c1+fixed[W+3]*s1))+sway*air_-1.75*burst*sway*outer*slap
     const w=fixed[K+7]*spread+stir*(.026*(fixed[W+4]*c2+fixed[W+5]*s2)+.010*(fixed[W+6]*c3+fixed[W+7]*s3))+cross_[m+7]*dist+sway*side_
     const x=sx+fixed[K+8]+ax+q*ux+w*bx,y=sy+ay+q*uy+w*by,across=az+q*uz+w*bz
@@ -516,7 +546,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    for(let j=n-1;j>0;j--)slid[j]=max(slid[j],slid[j+1]-step_*fixed[K0+EACH*j+3])
    for(let j=0;j<=n;j++){const K=K0+EACH*j;cx[j]-=slid[j];if(fixed[K+11]>=.06)cz[j]=constrain(cx[j],cy[j],cz[j],fixed[K+9])}
    for(let j=0;j<=n;j++){
-    const K=K0+EACH*j,m=spots[3*(place+j)+2],r=fixed[K+9],co=fixed[K+13],si=fixed[K+14],q=fixed[K+15],w=fixed[K+16],before=j?j-1:0,after=j<n?j+1:n
+    const K=K0+EACH*j,m=spots[3*(place+j)+2],r=fixed[K+9],sway_=fixed[K+4],co=fixed[K+13],si=fixed[K+14],q=fixed[K+15],w=fixed[K+16],before=j?j-1:0,after=j<n?j+1:n
     const ux=cross_[m],uy=cross_[m+1],uz=cross_[m+2],bx=cross_[m+3],by=cross_[m+4],bz=cross_[m+5],X=cx[j],Y=cy[j],Z=cz[j]
     let tx=cx[after]-cx[before],ty=cy[after]-cy[before],tz=cz[after]-cz[before],one=1/(sqrt(tx*tx+ty*ty+tz*tz)||1);tx*=one;ty*=one;tz*=one
     // The broad side of a lock lies along the surface of the tail, give or take.
@@ -525,13 +555,15 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     const ex=ty*az-tz*ay,ey=tz*ax-tx*az,ez=tx*ay-ty*ax,nx=q*ux+w*bx+.55*ax,ny=q*uy+w*by+.55*ay,nz=q*uz+w*bz+.55*az
     if(curves){
      const at=row+4*j,to=at+4*(n+1),W=K+25
-     curves[at]=X;curves[at+1]=Y;curves[at+2]=Z;curves[at+3]=r
+     curves[at]=X;curves[at+1]=Y;curves[at+2]=Z;curves[at+3]=r*(1-.45*wet*fixed[K+3])*(1+frays*sway_)
      one=1/(sqrt(nx*nx+ny*ny+nz*nz)||1);curves[to]=nx*one;curves[to+1]=ny*one;curves[to+2]=nz*one
      // What the air does to the strands that stand off, a wave that runs down the lock.
      curves[to+3]=air0*(fixed[W]*c4+fixed[W+1]*s4)+air1*(fixed[W+2]*c5+fixed[W+3]*s5)
     }
+    if(!whole_&&(j&1)&&j<n){v+=9;continue}
     for(let side=-1;side<2;side++,v+=3){
-     const out=side?-.13*r:.26*r,far=side*r,turn=.55*side,x=nx+turn*ex,y=ny+turn*ey,z=nz+turn*ez
+     if(!side&&!whole_)continue
+     const thick=r*(1-cling_*fixed[K+3]),out=side?-.13*thick:.26*thick,far=side*thick,turn=.55*side,x=nx+turn*ex,y=ny+turn*ey,z=nz+turn*ez
      one=1/(sqrt(x*x+y*y+z*z)||1);N_[v]=x*one;N_[v+1]=y*one;N_[v+2]=z*one;F_[v]=tx;F_[v+1]=ty;F_[v+2]=tz
      P_[v]=X+far*ex+out*ax;P_[v+1]=Y+far*ey+out*ay;P_[v+2]=Z+far*ez+out*az
     }

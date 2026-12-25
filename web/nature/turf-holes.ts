@@ -18,16 +18,18 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,1,2,1,3,2])
  const list=['place','how','real','pull','tilt'].map(name=>{const a=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);g.setAttribute(name,a);return a}),[place,how,real,pull,tilt]=list
  g.instanceCount=0
- const mat=new T.MeshStandardMaterial({name:'Holes',roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide}),sunAt={value:new T.Vector3(0,1,0)},open=c.mode===2,tone=c.land?biomes[c.land].trailTint:[1,.95,.85],earth={value:new T.Vector3(tone[0]*.21,tone[1]*.160,tone[2]*.110)}
+ const mat=new T.MeshStandardMaterial({name:'Holes',roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide}),clock={value:0},sunAt={value:new T.Vector3(0,1,0)},open=c.mode===2,tone=c.land?biomes[c.land].trailTint:[1,.95,.85],earth={value:new T.Vector3(tone[0]*.21,tone[1]*.160,tone[2]*.110)}
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{sunAt,weather,earth})
-  s.vertexShader=`attribute vec4 place,how,real,pull,tilt;varying vec2 at;varying vec3 eye_;flat varying vec4 own,real_,pull_;flat varying vec4 lie;\n`+s.vertexShader
+  Object.assign(s.uniforms,{sunAt,weather,earth,clock})
+  s.vertexShader=`attribute vec4 place,how,real,pull,tilt;varying vec2 at;varying vec3 eye_;flat varying vec4 own,real_,pull_;flat varying vec4 lie;uniform float clock;\n`+s.vertexShader
    .replace('#include <beginnormal_vertex>','vec3 up_=normalize(vec3(-tilt.y,1.,-tilt.z)),objectNormal=up_;')
    .replace('#include <begin_vertex>',`at=vec2(position.x>0.?.25:-.30,position.y*.21);own=how;real_=real;pull_=pull;lie=vec4(place.zw,tilt.w,0.);
+    // Mud runs back into the hole: the same share of it as in web/physics/ground.ts, and water seeps in behind it.
+    if(how.z>0.){float gone=max(0.,clock-floor(how.z))/120.;real_*=1.-fract(how.z)*gone/(gone+1.6);lie.w=1.-exp(-gone*.45);}
     vec2 o=place.zw*at.x+vec2(-place.w,place.z)*at.y;vec3 transformed=vec3(place.x+o.x,tilt.x+dot(o,tilt.yz),place.y+o.y);
     // The way of the eye in the frame of the hoof: ahead, across, down.
     vec3 e=transformed-cameraPosition;eye_=vec3(dot(e.xz,place.zw),dot(e.xz,vec2(-place.w,place.z)),e.y-dot(e.xz,tilt.yz));`)
-  s.fragmentShader=`varying vec2 at;varying vec3 eye_;flat varying vec4 own,real_,pull_,lie;uniform vec3 sunAt,earth;uniform vec2 weather;
+  s.fragmentShader=`varying vec2 at;varying vec3 eye_;flat varying vec4 own,real_,pull_,lie;uniform vec3 sunAt,earth,weather;
    ${holeShader}
    float th(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
    float tn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1.,0.)),f.x),mix(th(i+vec2(0.,1.)),th(i+1.),f.x),f.y);}
@@ -43,7 +45,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
     // What the hoof tore out lies behind it, to one side or the other: a clod of dark earth with grass still on its edge.
     vec2 lump=(w-vec2(-.205-.045*own.w,(fract(own.w*7.3)-.5)*.24))/vec2(.040+.022*own.w,.030+.016*fract(own.w*3.7));float round2=dot(lump,lump)+1.1*(tn(p*58.+seed_)-.5);
     clod_=step(lie.z,1.5)*step(.30,fract(own.w*5.1))*smoothstep(1.,.62,round2)*smoothstep(.0,.05,pull_.w+real_.y);h=max(h,clod_*(.030-.012*round2)*(1.-k_.y));
-    return h+(tn(p*140.+seed_)-.5)*.0030*k_.y;
+    return h+(tn(p*140.+seed_)-.5)*mix(.0030,.0012,step(1.5,lie.z)*step(lie.z,2.5))*k_.y;
    }
   `+s.fragmentShader.replace('#include <map_fragment>',`
    seed_=vec2(own.w*61.,own.w*23.);float pit=real_.x+real_.y+.004,far_=length(vViewPosition);
@@ -67,11 +69,12 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    float bare=mix(kind<.5?.66:.42,.94,max(smoothstep(.010,.030,pit),smoothstep(.25,.9,length(slope))))*(kind>.5&&kind<1.5?.72:1.);
    float cover=max(max(smoothstep(.10,.55,cut)*bare,max(flap,clod)),max(crumb*.9,(1.-cut)*smoothstep(.0012,.006,k.w)*smoothstep(.35,.7,n1)*.8));
    // After rain the bottom fills.
-   water_=smoothstep(.35,.8,wet)*smoothstep(-.35*pit,-.62*pit,h)*cut;col=mix(col,soil*.30,water_*.8);
+float fresh=kind>1.5&&kind<2.5?1.-lie.w:0.,wade=mix(-1.4,-.34,smoothstep(.30,.80,wet)*(1.-.75*fresh))*pit-h;
+   water_=smoothstep(-.0006,.0010+far_*.0002,wade)*smoothstep(.30,.5,wet)*smoothstep(.55,.9,cut);col=mix(col*mix(1.,.72,smoothstep(-.010,0.,wade)*wet*cut),soil*.44,water_*(1.-exp(-max(0.,wade)*110.)));cover=max(cover,water_);
    diffuseColor=vec4(col,cover);if(cover<.02)discard;
   `).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.96,.42,wet*cut),.06,water_);')
    .replace('#include <normal_fragment_maps>','{vec2 sl=slope*(1.-water_);vec3 b=vec3(lie.x*sl.x-lie.y*sl.y,0.,lie.y*sl.x+lie.x*sl.y);normal=normalize(normal-mat3(viewMatrix)*b*.9);}')
-   .replace('#include <aomap_fragment>',`float deep_=clamp(-h/max(.012,pit),0.,1.)*cut;reflectedLight.directDiffuse*=mix(1.,.22+.78*sun_,cut);reflectedLight.directSpecular*=mix(1.,sun_,cut);reflectedLight.indirectDiffuse*=1.-.45*deep_*(1.-.4*water_);reflectedLight.indirectSpecular*=mix(.25,1.,max(water_,wet*.4*cut));`)
+   .replace('#include <aomap_fragment>',`float deep_=clamp(-h/max(.012,pit),0.,1.)*cut;reflectedLight.directDiffuse*=mix(1.,.22+.78*sun_,cut);reflectedLight.directSpecular*=mix(1.,sun_,cut);reflectedLight.indirectDiffuse*=1.-.45*deep_*(1.-.4*water_);reflectedLight.indirectSpecular*=mix(.25,1.,max(water_*.72,wet*.4*cut));`)
  }
  mat.customProgramCacheKey=()=>'turf holes'
  const mesh=new T.Mesh(g,mat);mesh.name='Holes in the ground';mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.renderOrder=1;sc.add(mesh)
@@ -79,7 +82,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  const own=trail(Infinity,{
   write(k,ground,tick){
    const n=k%capacity,last=readHole(ground,k,tick,hole),p=ground.print(k)
-   place.array.set(hole.subarray(0,4),4*n);how.array.set(hole.subarray(4,8),4*n);how.setW(n,(k*.61803+.13)%1);real.array.set(hole.subarray(8,12),4*n);pull.array.set(hole.subarray(12,16),4*n)
+   place.array.set(hole.subarray(0,4),4*n);how.array.set(hole.subarray(4,8),4*n);how.setZ(n,p.closes&&p.to?p.to+Math.min(.98,p.closes):0);how.setW(n,(k*.61803+.13)%1);real.array.set(hole.subarray(8,12),4*n);pull.array.set(hole.subarray(12,16),4*n)
    let y=.004,a=0,b=0
    if(open){
     groundNormal(p.x,p.v,up);a=-up.x/up.y;b=-up.z/up.y
@@ -97,7 +100,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  })
  let ride:Ground|undefined,seen=0
  return {mesh,follow(ground:Ground,tick:number){
-  ride=ground;seen=tick;sunAt.value.copy(sun.position).sub(sun.target.position).normalize()
+  ride=ground;seen=clock.value=tick;sunAt.value.copy(sun.position).sub(sun.target.position).normalize()
   if(own.follow(ground,tick))g.instanceCount=Math.min(capacity,own.shown)
  },clear(){own.clear();g.instanceCount=0}}
 }

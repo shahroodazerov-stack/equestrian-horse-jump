@@ -1,3 +1,4 @@
+import {plainId} from './opening'
 import world from './world-plans.json'
 import {len,type Course,type P} from './courses'
 
@@ -40,8 +41,8 @@ const gold=[
  ...world.map(v=>v.gold)
 ]
 // Of the derbies that were drawn for their ring, by the number in their id.
-const drawn:Record<number,number[]>={105:[91,85,95],108:[91,85,95]}
+const drawn:Record<number,number[]>={101:[97,91,101],105:[91,85,95],108:[91,85,95],121:[95,89,99]}
 export function goldTime(c:Course,horse:number){
- const n=Number(c.id.slice('challenge'.length))
+ const n=Number(plainId(c.id).slice('challenge'.length))
  return (drawn[n]??gold[n])[horse]
 }

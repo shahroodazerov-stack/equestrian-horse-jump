@@ -6,11 +6,12 @@ import {order,placeOf,programs,type Rival,type Session} from '../competition'
 import {overTime} from '../judging'
 import {parts} from './names'
 // `status`: how the ride of somebody without a result ended, if it is not the last one ridden.
-export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number}
+export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number,gap?:string}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
-// riders out, so nobody counts in it. `high`: percent, where more is better.
-export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean}
+// riders out, so nobody counts in it. `high`: percent, where more is better. `near`: across
+// country, where the time in a row is the distance to the time allowed, and what that means.
+export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean,near?:string}
 // The list of a championship. Whoever came home and is not among those who ride on keeps
 // the result, without a place. How long a dressage test took says nothing about it.
 export function roundRows(q:Session,horse:string):Row[]{
@@ -48,7 +49,7 @@ export function meaning(q:{score:number,time:number,limit:number,mode?:number,la
  // as the judges count it, and then it is the time that was worth it.
  const over=q.late??(q.limit?overTime(q.time,q.limit,q.mode??0):0),rail=n-over>=4,fewer=rail?4:Math.min(n,over)
  const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&(r.off&&!me.off||!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit)))).length:me.place
- if(rail&&n<=4&&!over&&rows.some(r=>r.off))return tr`With one rail less you are in the jump-off.`
+ if(rail&&n<=4&&!over&&!me.off&&rows.some(r=>r.off))return tr`With one rail less you are in the jump-off.`
  if(less<me.place)return rail?tr`With one rail less ${ordinal(less)}.`:tr`Inside the time ${ordinal(less)}.`
  const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined),late=n&&next?.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
  return late>0?tr`${late.toFixed(2)} s behind ${next!.name}, same faults.`:''
@@ -59,7 +60,7 @@ export type Lost={from:string,to:string,turn:boolean,seconds:number}
 export function lostWords(lost:Lost|undefined,gap:{seconds:number,name:string,first?:boolean}|undefined,place:number,without:number):string{
  const behind=!gap?'':gap.first?tr`${parts(gap.name).family} led by ${gap.seconds.toFixed(2)}.`:tr`${parts(gap.name).family} was ${gap.seconds.toFixed(2)} ahead.`
  if(!lost||lost.seconds<.12)return gap&&gap.seconds>0?tr`${gap.seconds.toFixed(2)} s behind ${gap.name}.`:''
- const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from ${lost.from} to ${lost.to}.`:tr`${n} s lost from ${lost.from} to ${lost.to}.`
+ const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to fence ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from fence ${lost.from} to ${lost.to}.`:tr`${n} s lost from fence ${lost.from} to ${lost.to}.`
  return [where,gap&&gap.seconds<lost.seconds?behind:without&&without<place?tr`Without it ${ordinal(without)}.`:''].filter(Boolean).join(' ')
 }
 // What this round gained on the best one before it, or what that one was.
@@ -72,8 +73,10 @@ export function gained(now:{score:number,time:number},best:{score:number,time:nu
  if(!f&&t<-.004)return tr`${(-t).toFixed(2)} s faster than your best`
  return tr`Your best ${shown}`
 }
-// Five around you, the leader's end first. At the ends of the list the window
-// stands still and you move in it.
+// The leader always stands at the top, because he is the one the commentators name and the one
+// to beat. As long as you are among the first five those are the lines, and behind that you
+// stand between your neighbours with the leader over them.
 export function boardOf(rows:Row[],lines=5){
- const at=rows.findIndex(r=>r.you),from=Math.max(0,Math.min(at-2,rows.length-lines)),shown=rows.slice(from,from+lines);return {shown,mine:at-from}
+ const at=rows.findIndex(r=>r.you);if(at<lines)return {shown:rows.slice(0,lines),mine:at}
+ const from=Math.max(1,Math.min(at-2,rows.length-lines+1)),shown=[rows[0],...rows.slice(from,from+lines-1)];return {shown,mine:at-from+1}
 }

@@ -21,7 +21,7 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | H / B | B | Halt. Step back from a halt. |
 | C | Y | Next camera. Drag, with the middle button where the other two are your legs, or right stick looks around, double-click or right stick press centres. |
 | U | | Graphics while riding: full, minimal, off. |
-| L | | Follow the line for me, on or off. |
+| L | Left stick press | Follow the line for me, on or off. On a controller one press while the page offers it, two at any other time. With one hand only it is RB or LB of the other half. Whoever does not steer at all gets it by himself, 2.5 s after the page has asked him to turn. |
 | M | | Course guide. |
 | R | View | Start the round again. A championship round asks first. |
 | Esc | Menu | Pause. |

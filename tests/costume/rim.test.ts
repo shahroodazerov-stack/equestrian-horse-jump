@@ -1,0 +1,25 @@
+// Light from behind goes through the ends of fibres, so cloth has a soft bright edge. A rein, a stirrup and a
+// polished boot have no fibres: with that edge the rein stood as grey as tin before the rider in a bright hall.
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import {litByPlace} from '../../web/light/bounce'
+import {fibresOf} from '../../web/people/suit'
+import {supple} from '../../web/costume/fabrics'
+
+function edge(key:string){
+ const m=new T.MeshPhysicalMaterial();m.customProgramCacheKey=()=>key;litByPlace(m,new T.Texture(),false)
+ const shader={uniforms:{},vertexShader:'',fragmentShader:T.ShaderLib.physical.fragmentShader};m.onBeforeCompile(shader as never,undefined as never)
+ const found=/float fuzz_=([^;]+);/.exec(shader.fragmentShader);assert.ok(found,key);return found[1]
+}
+for(const key of ['tack-rein','tack-leather','tack-steel'])assert.equal(Number(edge(key)),0,key)
+for(const key of ['tack-fleece','tack-quilt'])assert.ok(Number(edge(key))>.5,key)
+// Fine worsted is shorn short: less than fleece, more than nothing.
+assert.ok(Number(edge('tack-sleeve-wool'))>.2&&Number(edge('tack-sleeve-wool'))<.5)
+assert.ok(Number(edge('hide-30'))>0&&Number(edge('hide-30'))<.5)
+assert.match(edge('tack-suit-wool'),/sheens_\[kind_\]\.w/)
+const plain={uniforms:{},pars:'',colour:''}
+assert.equal(fibresOf({rough:.4,coat:.4,...plain}),0)
+assert.equal(fibresOf({rough:.4,...plain}),0)
+assert.equal(fibresOf({rough:.8,sheen:.2,...plain}),1)
+const glove=fibresOf(supple(new T.Color('#1b1b1d'),new T.Color('#1b1b1d'),new T.Texture()));assert.ok(glove>0&&glove<.5)
+console.log('edge of leather 0, of a glove',glove,'of cloth',edge('tack-sleeve-wool'))

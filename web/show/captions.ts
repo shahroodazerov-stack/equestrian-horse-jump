@@ -45,13 +45,15 @@ export class Captions{
  }
  // The plate is as wide as its widest row, which the browser does not do for a
  // text in two rows. The caption for sounds stands above the voices, and in a
- // replay the voices stand above the bar.
+ // replay the voices stand above the bar, beside the results above the row of buttons.
  private fit(){
   if(this.box.hidden)return
   const p=this.line,r=document.createRange(),hud=this.box.parentElement;p.style.width='';r.selectNodeContents(p)
   const css=getComputedStyle(p),wide=Math.ceil(r.getBoundingClientRect().width+parseFloat(css.paddingLeft)+parseFloat(css.paddingRight))+1
   if(wide<p.offsetWidth)p.style.width=wide+'px'
   const bar=document.querySelector('.ride-ui')?.getBoundingClientRect();if(bar)hud?.style.setProperty('--bar',innerHeight-bar.top+'px')
+  // Beside the results they stand above the row of buttons, which can have two lines.
+  const row=hud?.classList.contains('beside')?document.querySelector('footer.bar')?.getBoundingClientRect():undefined;if(row?.height)hud!.style.setProperty('--row',innerHeight-row.top+'px')
   hud?.style.setProperty('--spoken',this.box.offsetHeight+'px')
  }
  clear(){this.key='';this.box.hidden=true;this.live.textContent=''}

@@ -115,13 +115,14 @@ export const cypress=({k,l,r}:Tools,x:number,z:number,h:number)=>{
   l.twig('cypressT',x+m*.60*cos(a),y,z+m*.60*sin(a),[cos(e)*(.30-.18*b),1,sin(e)*(.30-.18*b)],s,(r()-.5)*2.2,{ao,sway:.18*b,n:[cos(a)*.9,.22,sin(a)*.9],tint:new T.Color(k_*(1+.12*r()),k_,k_*.92)})
  }
 }
-// Stone pine: bare limbs that carry a roof of small green clouds.
-export const stonePine=(g:Tools,h:number,R:number)=>{
- const {k,l,r}=g,low=l.low,m=M('bark',0x7a6150,{wear:.05}),thin=M('bark',0x4a3c33,{wear:0}),lean=.10*h*(r()-.3),fork=h*.56,c:P3=[lean,h,0],nodes:P3[]=[];limb(k,m,[[0,0,0],[-lean*.35,fork*.45,.03*h],[lean*.5,fork,.01*h],[lean*.9,h*.86,0]],.050+.016*h,.035,low?6:9,{roots:.45,dark:.2})
- for(let i=0,n=low?5:8;i<n;i++){const a=i*2.4+r()*.4,q=R*(.38+.26*r()),f=fork+(h*.80-fork)*(i/n)*.8,p:P3=[lean*(.5+.4*i/n),f,0],e:P3=[c[0]+q*cos(a),h-.05*R,q*sin(a)];limb(k,m,[p,mix(p,[e[0],f+(e[1]-f)*.72,e[2]],.60),e],.040+.004*h-.002*i,.012,low?4:5,{dark:.4});nodes.push(e)}
+// Stone pine: bare limbs that carry a roof of small green clouds. `at` is where it begins, for
+// one that sits on a stem already there.
+export const stonePine=(g:Tools,h:number,R:number,at:P3=[0,0,0])=>{
+ const {k,l,r}=g,low=l.low,m=M('bark',0x7a6150,{wear:.05}),thin=M('bark',0x4a3c33,{wear:0}),lean=.10*h*(r()-.3),fork=h*.56,o=(x:number,y:number,z:number):P3=>[at[0]+x,at[1]+y,at[2]+z],c=o(lean,h,0),nodes:P3[]=[];limb(k,m,[at,o(-lean*.35,fork*.45,.03*h),o(lean*.5,fork,.01*h),o(lean*.9,h*.86,0)],.050+.016*h,.035,low?6:9,{roots:.45,dark:.2})
+ for(let i=0,n=low?5:8;i<n;i++){const a=i*2.4+r()*.4,q=R*(.38+.26*r()),f=fork+(h*.80-fork)*(i/n)*.8,p=o(lean*(.5+.4*i/n),f,0),e=o(lean+q*cos(a),h-.05*R,q*sin(a));limb(k,m,[p,mix(p,[e[0],p[1]+(e[1]-p[1])*.72,e[2]],.60),e],.040+.004*h-.002*i,.012,low?4:5,{dark:.4});nodes.push(e)}
  const N=round((low?9:21)*R**1.6)
  for(let i=0;i<N;i++){
-  const q=sqrt((i+.5)/N),a=i*2.39996,x=c[0]+q*R*.92*cos(a),z=q*R*.92*sin(a),y=h+R*(.40*(1-q*q)-.10+.13*r()),p:P3=[x,y,z];let from=nodes[0];for(const e of nodes)if(far(e,p)<far(from,p))from=e
+  const q=sqrt((i+.5)/N),a=i*2.39996,p=o(lean+q*R*.92*cos(a),h+R*(.40*(1-q*q)-.10+.13*r()),q*R*.92*sin(a)),[x,y,z]=p;let from=nodes[0];for(const e of nodes)if(far(e,p)<far(from,p))from=e
   if(!low)limb(k,thin,[from,[(from[0]+x)/2,(from[1]+y)/2-.04,(from[2]+z)/2],p],.012,.004,3,{dark:.6})
   for(let j=0,n=low?5:11;j<n;j++){const b=r()*6.3,u=r(),d=unit(q*cos(a)*.75+cos(b)*u*1.15,.95-.75*u*r(),q*sin(a)*.75+sin(b)*u*1.15),f=.85+.3*r();l.twig('pineT',x+.10*R*cos(b)*u,y-.12+(r()-.5)*.06,z+.10*R*sin(b)*u,d,(low?1.25:.92)*(.75+.4*r()),r()*PI,{ao:(.45+.55*(1-u*.8))*(.8+.2*r()),sway:.15,n:[q*cos(a)*.55+cos(b)*u*.45,.75,q*sin(a)*.55+sin(b)*u*.45],tint:new T.Color(f*(1+.2*r()),f,f*.85)})}
  }
