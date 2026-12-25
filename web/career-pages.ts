@@ -525,11 +525,12 @@ export function careerPages(h:Host){
   const q=verdict;if(!q)return {facts:'',body:'',voice:'',wide:false,actions:primary('c-show',tr`Back to the show`)}
   const y=state(),v=y.visit!,done=v.done.at(v.next-1),stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
   redraw=()=>{};const scene=!yardSays&&done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',quiet=greatDay(life(),memory(),'after',done&&!q.again?q.cls:undefined,done?.horse??0),heard=yardSays?`<p class="says">${yardSays}</p>`:scene||rail(q),voice=(asks(heard)?heard:quip(heard,110))+(y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'');voiced=voice
-  const side=sides(q.cls,q.rows,q.stage,false)
+  // Once the class is over its places are those of all its rounds, whoever rode them.
+  const upTo=q.again?q.stage:q.cls.stages-1,side=sides(q.cls,q.rows,upTo,false)
   // Riders and teams beside each other need the whole width.
   return {wide:!!side,place:q.again?0:q.place,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize&&!quiet.less('prize')?stat(tr`Prize money`,money(q.prize)):'')+(q.points&&!quiet.less('points')?stat(tr`Ranking points`,String(q.points)):''),
    voice,
-   body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${result(q.cls,q.rows,q.stage,q.again,false)}</section><section>${side}</section></div>`:result(q.cls,q.rows,q.stage,q.again,false)}</div>`,
+   body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${result(q.cls,q.rows,upTo,q.again,false)}</section><section>${side}</section></div>`:result(q.cls,q.rows,upTo,q.again,false)}</div>`,
    actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())}
  }
  // The first three of a class stand in the ring once more.
