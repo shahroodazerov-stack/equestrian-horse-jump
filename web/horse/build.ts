@@ -233,8 +233,9 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
  }
  if(b.bone&&y<1.0&&a>.03){
   // Bone and sinew, thicker about the middle of the leg. The sole keeps its place.
+  // Between the forelegs it begins gently: with a step there, skin under the breast lay on its back and one saw through him in six places.
   const ahead=x>0,c=ahead?(y>.544?.62-.13*(y-.544)/.406:y>.178?.612:.612+.079*(1-y/.178)):(y>.56?-.845+.335*(y-.56)/.395:y>.178?-.80-.045*(y-.178)/.382:-.80+.09*(1-y/.178))
-  const on=S(y,.055,.13)*(1-S(y,ahead?.80:.74,ahead?.98:.93))*(1-S(abs(x-c),.12,.19))
+  const on=S(y,.055,.13)*(1-S(y,ahead?.80:.74,ahead?.98:.93))*(1-S(abs(x-c),.12,.19))*S(a,.032,.095)
   if(on>0){const by=.20*b.bone*on;dx+=by*(x-c);dz+=by*(z-sign(z)*.167)}
  }
  out[0]=x+dx;out[1]=y+dy;out[2]=z+dz
@@ -308,6 +309,8 @@ export function besideNeck(g:T.BufferGeometry){
  const known=beside.get(g);if(known!==undefined)return known
  const [gx,gy]=HAND,dx=fit.bit[0]-gx,dy=fit.bit[1]-gy,long=dx*dx+dy*dy;let room=0
  for(let i=0;i<is.count;i++){
+  // The edge of the jaw is of the head, and that carries the bit with it.
+  if(was.getX(i)+.35*(was.getY(i)-1.75)>1)continue
   const x=was.getX(i)-gx,y=was.getY(i)-gy,u=(x*dx+y*dy)/long;if(u<.18||u>.76||Math.abs(x*dy-y*dx)>.10*Math.sqrt(long))continue
   room=Math.max(room,(Math.abs(is.getZ(i))-Math.abs(was.getZ(i)))/Math.sin(Math.PI*u))
  }
