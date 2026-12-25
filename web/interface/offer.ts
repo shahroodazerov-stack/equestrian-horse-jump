@@ -20,6 +20,7 @@ import {isFirstClass,isFirstNight,jumpOffOf} from './first-class'
 import {walkHome,walkWaits} from './morning-page'
 import {placed} from './rosette-won'
 import {lessHelp,onward} from './ladder-page'
+import {useIt} from './use-it'
 export type Offer={text:string,act:string,go?:()=>void}
 let ready:Offer|undefined
 // One fence again, by the number of its jump in the round, see fence-again.ts.
@@ -56,6 +57,8 @@ export function offer(s:State):Row{
   if(app.lessonAt>=0){
    const next=app.lessonAt+1
    if(s.clear&&!app.lessonAt&&nightWaits())return [{act:'first-night',text:tr`Paris, Grand Prix`},{act:'lesson1',text:tr`Lesson 2`},again]
+   const used=s.clear?useIt(app.disk,app.lessonAt,app.horse):undefined
+   if(used)return [used,{act:'lesson'+next,text:tr`Lesson ${next+1}`},again]
    return !s.clear?[again]:[next<lessons.length?{act:'lesson'+next,text:tr`Lesson ${next+1}`}:firstOffer()?{act:'first-class',text:tr`London, 1.10 m`}:{act:'circuit',text:tr`Grand Prix`},again]
   }
   if(q?.reason==='Championship complete')return [{act:'salute',text:tr`Closing salute`}]

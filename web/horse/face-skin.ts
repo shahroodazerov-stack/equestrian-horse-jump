@@ -191,6 +191,6 @@ export function withFace(m:T.Material,{face,gape,live,lips=resting}:{face:T.Vect
   shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`lipInside(${at},${only})`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
   if(only)shader.vertexShader='attribute float lifts;\n'+shader.vertexShader.replace('#include <project_vertex>','{vec3 far_=lipLift('+at+',lifts);transformed+=far_;}\n vColor.rgb*=mix(.42,1.,agape());\n#include <project_vertex>')
  }
- m.customProgramCacheKey=()=>name+'-face6'+only+jaw+rest
+ m.customProgramCacheKey=()=>name+'-face7'+only+jaw+rest
  return m
 }

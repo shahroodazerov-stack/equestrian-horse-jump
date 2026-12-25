@@ -16,7 +16,9 @@ import type {Pose} from '../loose'
 const {PI,sin,cos,atan2,min,max,abs,hypot,exp,floor}=Math
 type Doing='graze'|'stand'|'walk'|'free'|'trot'|'circle'|'buck'|'calm'|'come'|'hand'|'stare'|'follow'|'drink'|'orbit'|'pair'|'wait'|'path'|'nose'|'roll'|'rest'
 export type Sheep=ReturnType<typeof animal>
-type Around={ground:(x:number,z:number)=>number,near:(x:number,z:number)=>number,box:{x0:number,x1:number,z0:number,z1:number},trough:T.Vector3,wind:number,gate:number,still:boolean,wet:number,cold:number,deep?:number,others:()=>readonly Sheep[],
+type Around={ground:(x:number,z:number)=>number,near:(x:number,z:number)=>number,box:{x0:number,x1:number,z0:number,z1:number},trough:T.Vector3,wind:number,gate:number,still:boolean,wet:number,cold:number,deep?:number,
+ // Dry earth and chaff into the air, where the ground is dry enough for it.
+ dust?:(at:T.Vector3,push:T.Vector3,strong:number)=>void,others:()=>readonly Sheep[],
  say:(k:OutSay,id:number)=>void,hears:(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>void,print:(at:T.Vector3,yaw:number,speed:number,foot:number)=>void}
 export const trusts=(g:Grazer)=>clip(g.trust>1.5?g.trust/100:g.trust)
 const wrap=(a:number)=>atan2(sin(a),cos(a)),drift=(t:number,s:number)=>.5*sin(t*.61+s*5.1)+.31*sin(t*1.07+s*9.7)+.19*sin(t*1.93+s*2.3)
@@ -24,6 +26,15 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
  const build=g.build??grown,shape=shaping(build),k=shape.k,q=rand(977+g.id*131+g.who.seed*17),lively=g.who.lively,young=!!g.build&&!g.old,foal=g.dam!==undefined
  const run:Runner=runner({x:start.x,z:start.z,heading:start.heading,k,ground:w.ground,landed(i,at,speed,yaw){w.print(at,yaw,speed,i);w.hears('hoof',clip(.10+speed*.11)*k,at)}})
  const s={doing:start.doing as Doing,t:0,long:4+6*q(),clock:g.id*7.3+q()*20,goal:V(start.x,0,start.z),pace:0,next:3+4*q(),bite:0,step:0,head:0,round:0,centre:V(),r:8,buck:-1,bucked:0,tail:0,blow:9,shiver:9,side:1 as 1|-1,look:V(),told:new Set<string>(),shake:9,hope:0,sated:q()*40,fed:0,mind:0,mouth:0,hand:1.25,was:'',down:0,heave:0,nap:{long:30} as Nap,sinks:0,wary:9}
+ let owes=0;const fly_=rand(431+g.id*7)
+ // When he drops, while he rubs his back in it, and out of the coat when he shakes himself.
+ function dusty(dt:number,laid:{press:number,heave:number,over:number}|undefined,was:number){
+  if(!w.dust)return
+  const r=run.state,at=(x:number,z:number,y:number)=>{const p=ahead(x*k,z*k);p.y=w.ground(p.x,p.z)+y*k;return p},out=(v:number)=>V(sin(r.heading)*v,.25,cos(r.heading)*v)
+  if(laid&&laid.press>.9&&was<=.9&&s.doing==='roll')for(let i=0;i<9;i++){const e=i%2?1:-1;w.dust(at(1.5*fly_()-.85,.42*e,.08),out(.9*e),.5)}
+  const shakes_=s.shake<shaking.long*.8&&s.told.has('rolls')?1:0;owes+=dt*((laid&&s.doing==='roll'?2*laid.over+9*Math.abs(laid.heave):0)+42*shakes_*sin(PI*clip(s.shake/(shaking.long*.8))))
+  for(;owes>1;owes-=1){const e=fly_()<.5?-1:1;if(shakes_)w.dust(at(1.35*fly_()-.75,.26*e,1.05+.40*fly_()),out(1.3*e),.30);else w.dust(at(1.3*fly_()-.75,.40*e,.06),out(.6*e),.26)}
+ }
  const calm=settle(3.4,9),nose=V(start.x,1.5,start.z),face=V(start.x,1.7,start.z),muzzle=V();let eye:T.Vector3|undefined,hand:T.Vector3|undefined,pose:ReturnType<Loose['pose']>|undefined
  const tell=(key:OutSay)=>w.say(key,g.id),go=(d:Doing,long=1e9)=>{s.doing=d;s.t=0;s.long=long;s.bite=0}
  const ahead=(d:number,side=0)=>{const {x,z,heading:h}=run.state;return V(x+d*cos(h)+side*sin(h),0,z-d*sin(h)+side*cos(h))}
@@ -176,7 +187,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
    ...(shook?{sway:legs.sway!.map((v,i)=>v+shook.sway[i]) as typeof legs.sway,shut:shook.shut}:{}),
    wag:[(shook?.wag[0]??0)+.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.62,1,clip((k-.8)/.2)):1]}
   if(laid){wish.place!.y+=(w.deep??0)*(laid.press+.9*laid.over);delete wish.feet;delete wish.sway;wish.body=laid.body;wish.own=laid.own;if(on==='rest'){wish.place!.y+=.035*out_;wish.shut=out_;wish.wag=[.35*fly*laid.press*(1-out_),.10+.25*out_,wish.wag![2]??1]}else{wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[.5*laid.heave,.1+1.25*laid.over,1]}}
-  s.down=laid?laid.press:0;s.heave=laid?laid.heave:0;pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
+  dusty(dt,laid,s.down);s.down=laid?laid.press:0;s.heave=laid?laid.heave:0;pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
  }
  const feetBusy=()=>run.feet.some(f=>f.flying)
  // Head down, back up, both hind feet out behind as high as the rump, and down

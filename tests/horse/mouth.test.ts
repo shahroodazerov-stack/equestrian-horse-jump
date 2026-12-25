@@ -5,10 +5,12 @@ import * as T from 'three'
 import {mare} from '../rig-canvas'
 import {pair} from '../../web/pair'
 
-const model=await mare(false),before=(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry.index!.count/3
+// Below the ear bonnet, which leaves out skin as well (web/costume/bonnet.ts).
+const below=(g:T.BufferGeometry)=>{let n=0;const p=g.attributes.rest??g.attributes.position,q=g.index!;for(let i=0;i<q.count;i+=3)if(p.getY(q.getX(i))<1.8)n++;return n}
+const model=await mare(false),before=below((model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
 const {horse,mane}=pair(model,0,0,false) as unknown as {horse:T.SkinnedMesh,mane:T.Group},g=horse.geometry
 const names=horse.skeleton.bones.map(b=>b.name),jaw=names.indexOf('Jaw'),skull=names.indexOf('Poll')
-const cut=before-g.index!.count/3
+const cut=before-below(g)
 assert.ok(cut>150&&cut<900,`${cut} triangles left out between the lips`)
 const inside=mane.getObjectByName('Mouth') as T.SkinnedMesh
 // Tongue, cheeks and teeth of slice 15 took it from 3840 to about 4900.
@@ -42,6 +44,6 @@ for(let i=0;i<g.attributes.position.count;i+=7){let s=0;for(let k=0;k<4;k++)s+=g
 let up=0,down=0;const w=inside.geometry.attributes.skinWeight;for(let i=0;i<w.count;i++){if(w.getX(i)<.01)up++;if(w.getX(i)>.99)down++}
 assert.ok(up>300&&down>300);assert.equal(inside.geometry.attributes.skinIndex.getY(0),skull)
 // A second horse shares the same lips and is not cut twice.
-assert.equal(pair(model,0,0,false).horse.geometry.index!.count/3,before-cut)
+assert.equal(below(pair(model,0,0,false).horse.geometry),before-cut)
 assert.ok(!pair(await mare(true),0,0,true).mane.getObjectByName('Mouth'),'a mouth on low')
 console.log('mouth ok:',cut,'triangles out,',(1e3*worst).toFixed(2),'mm drawn at most')

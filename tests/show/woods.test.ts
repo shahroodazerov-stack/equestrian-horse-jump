@@ -5,7 +5,7 @@ import {strict as assert} from 'node:assert'
 import {trails,jumpName,narrow} from '../../content/country'
 import {label} from '../../content/courses'
 import {field} from '../../web/show'
-import {comment} from '../../web/show/commentary'
+import {Commentary,comment} from '../../web/show/commentary'
 import {fromTrail} from '../../web/show/from-trail'
 import {en} from '../../web/show/lines/en'
 import {number} from '../../web/show/lines/en/words'
@@ -16,6 +16,11 @@ assert.ok(en.woods!.some(l=>l.group==='board'&&l.when.leads===true&&/ wins it/.t
 const wrong:string[]=[],ok=(good:boolean,what:string)=>{if(!good)wrong.push(what)}
 const num=(w:string)=>+(number(w)??w),W="([A-Z][a-z-]+|\\d+)",used=new Set<string>(),shares:number[]=[]
 let rounds=0,lines=0,home=0
+// When the loudspeakers have named him, the first word is another one. It still knows that he has not ridden.
+for(const c of trails)for(let q=0;q<60;q++){
+ const t=new Commentary(en,c,fromTrail(c,0,{name:'Elena Vardis',team:'ITA',horse:'Thalia'},field(c,0,1))!,q);t.enter(4.4,0,true)
+ for(const s of t.said)assert.ok(!/everybody home|wins it|the winner is/.test(s.text),s.text)
+}
 for(const [k,course] of trails.entries())for(const [who,wide,horse] of [['good',false,'bold'],['good',true,'bold'],['good',true,'plain'],['beginner',false,'plain'],['beginner',true,'bold']] as const)for(const seed of [1,2]){
  const {c,reader}=trail(course.land!,who,wide,seed+k*10,horse),sit=fromTrail(c,k%3,{name:'Elena Vardis',team:'ITA',horse:k%2?'Thalia':'Orion'},field(c,k%3,1))!
  const said=comment(en,c,sit,seed*977+k,reader.moments,undefined,5,10).said,end=reader.moments.at(-1)!,first=reader.moments[0].tick,where=`${c.land} ${who} ${horse}${wide?' wide':''} ${seed}`,efforts=c.g.filter(g=>g.k&&!g.alt).length
@@ -35,6 +40,7 @@ for(const [k,course] of trails.entries())for(const [who,wide,horse] of [['good',
   // After a stop at the third part he takes the first one again, and may stop there.
   const refused=s.group==='stop'?[...reader.moments].reverse().find(q=>q.kind==='stop'&&q.tick<=s.at)?.gate:undefined
   if(named.length&&s.group!=='course'){const g=refused??(/^Then comes/.test(t)?c.g.findIndex((q,i)=>i>next&&!q.alt):coming?next:last?.gate??-1);ok(g>0&&low.includes(name(g)),`another fence, ${g>0?name(g):'none'}: `+at)}
+  if(/everybody home|wins it|the winner is/.test(t))ok(over,'he has not ridden yet, '+at)
   const label_=last&&label({...c.g[last.gate],alt:0}),x=(r:RegExp)=>r.exec(t)
   if(/^\d+[A-C]?, done/.test(t))ok(t.startsWith(label_+','),at)
   let m=x(/^Number (\d+),/);if(m)ok(+m[1]===c.g[next].num,at)

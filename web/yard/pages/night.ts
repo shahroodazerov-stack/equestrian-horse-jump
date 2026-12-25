@@ -68,7 +68,7 @@ function open(id?:number){
  const mine=++turn;mode='watch';rubbed=false;clock=0;given=q.name;first=!q.name;document.body.classList.add('in-night','night-dark');canvas.classList.add('away')
  const m=mother(q);dam=m.name
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!!hands?.hand.down);steer??=input.steerCam;acts??=input.action;input.steerCam=()=>{}
- input.action=a=>{if(mode==='watch'&&a==='confirm'){return}acts!(a)}
+ input.action=a=>{if(mode==='watch'&&a==='enter'){return}acts!(a)}
  render()
  // The yard, if we come from there, is taken down before this is built.
  later(60,()=>void build(mine,m))
