@@ -9,6 +9,7 @@
 //   run=SEC                      time goes by, 30 steps a second, nothing is drawn
 //   until=EXPRESSION             the same until it is true, a minute at most
 //   film=SEC/EVERY/NAME          a picture every so many seconds
+//   reel=SEC/TICKS/NAME          every so many thirtieths of a second, one draw each, for movement
 //   shot=NAME, act=ACTION, key=Enter, real=MS, eval=EXPRESSION
 //   size=1280x720                for the pictures that follow
 //   patch=FILE|OLD|NEW           before open: shows a line that belongs to somebody else as it
@@ -98,6 +99,7 @@ async function step(line){
  // Something that is built, drawn and compiled in real time.
  if(k==='wait'){for(let i=0;i<1200;i++){if(await p.evaluate(v))return;await p.evaluate(()=>window.go(1,true));await p.waitForTimeout(100)}return say('never: '+v)}
  if(k==='film'){const [sec,every,name='']=v.split('/');for(let t=0;t<+sec-1e-6;t+=+every){await shot(name||'t');const n=Math.round(+every*30)-3;if(n>0)await go(n,true)}return}
+ if(k==='reel'){const [sec,every='2',name='r']=v.split('/');await p.evaluate(()=>window.hold());for(let i=0;i<+sec*30/+every;i++){const q=+every-1;if(q)await go(q,true);const at=await go(1,false);const file=String(shots.length).padStart(3,'0')+'-'+name+'.jpg';await p.screenshot({path:join(out,file),type:'jpeg',quality:88});shots.push({file,name,i:trace.length-1,...at})}return}
  if(k==='shot')return shot(v)
  if(k==='act')return p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;(document.querySelector('.home nav')??document.querySelector('#ui')).append(b)}b.click()},v)
  if(k==='key')return p.keyboard.press(v)
@@ -107,7 +109,7 @@ async function step(line){
  if(k==='page')return p.screenshot({path:join(out,v+'.jpg'),type:'jpeg'})
  throw Error('No step '+k)
 }
-const draws=/^(open|film|shot|wait)/
+const draws=/^(open|film|reel|shot|wait)/
 // One list of steps after the other.
 let before=Promise.resolve()
 const server=createServer((q,r)=>{
