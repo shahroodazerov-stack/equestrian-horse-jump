@@ -54,7 +54,7 @@ export function welcome(){
  if(flying()){callIn();return depart()}
  const c=app.course,r=app.run.rec
  way=undefined;greet=undefined;carry=0
- if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){callIn();return 3600}
+ if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){app.view.lend();air('');callIn();return 3600}
  hurry=still=false;lane=walksOut();far=lane&&seen!==c.id?longer:0;seen=c.id
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=porch(c);inside=0;greeted=false
  const word=far?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8)*120:0;if(!word)callIn()
@@ -122,7 +122,8 @@ export function entered(){
  // Not when somebody leaves for another page: then it comes with the start line.
  if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return
- if(way){way=greet=undefined;app.view.lend()}
+ // Also when it never came to that: then the page before the ride has lent its own view.
+ way=greet=undefined;app.view.lend()
 }
 // For the pictures of a test, on a machine without a graphics card.
 // `skip` ticks more go by from one picture to the next.

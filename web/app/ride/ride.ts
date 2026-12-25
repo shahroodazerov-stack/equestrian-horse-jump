@@ -59,6 +59,7 @@ import {guestIn} from '../../career/home/guest'
 import {groundEvent} from './replay'
 import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
+import {curtain} from '../../interface/curtain'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 export function begin(again=false){
@@ -71,7 +72,7 @@ export function begin(again=false){
  const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
  // The jump-off again: the first round stands as it was.
  const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
- page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ const still=curtain();page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
  const make=()=>{
   const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
   if(app.lessonAt<0)steer(run,app.cfg)
@@ -96,7 +97,7 @@ export function begin(again=false){
  pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
- app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
+ app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;still()
  if(rolling)breathe(450)
 }
 // The aids of this tick. Below Expert an aid that comes too soon is kept for
