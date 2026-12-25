@@ -39,6 +39,9 @@ export const hair={
  lamps:{value:0},share:.5,sun:.08,
  // The share of all this for the lens of the place, set by contact.ts: 1 by day, .42 under lamps.
  lens:{value:.42},
+ // How much of the open sky there is over the place where he stands, 0 to 1 (bounce.ts asks nooks.ts). The picture of the surroundings
+ // is taken in the middle of the ring, and under a tree or the roof of a stand he shone in the light of the sky over it.
+ open:{value:1},
  // 0 takes it all away, for the picture tools: before and after in one page.
  much:{value:1}
 }
@@ -49,8 +52,8 @@ export function offTheHair(m:T.Material){
  if(!/^hide-/.test(id)||id.includes('-hair'))return
  done.add(m);m.customProgramCacheKey=()=>key.call(m)+'-hair'
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps;shader.uniforms.hairLens=hair.lens
-  shader.fragmentShader='uniform float hairMuch,hairLamps,hairLens;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
+  compile.call(m,shader,r);shader.uniforms.hairMuch=hair.much;shader.uniforms.hairLamps=hair.lamps;shader.uniforms.hairLens=hair.lens;shader.uniforms.hairOpen=hair.open
+  shader.fragmentShader='uniform float hairMuch,hairLamps,hairLens,hairOpen;\n'+shader.fragmentShader.replace('vec3 totalDiffuse =',`{
    float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),flat_=1.-saturate(dot(normal,normalize(vViewPosition)));
    // Black is hair without a colour of its own: legs, tail and points stay black.
    float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));
@@ -67,6 +70,11 @@ export function offTheHair(m:T.Material){
    // a bay in the rain was pink.
    // The sky is blue, and the tone of the picture deepens every colour: as it comes, a bay under a clear sky was lilac.
    vec3 come_=mix(all_,radiance,.7);come_=mix(come_,vec3(1.02,1.,.97)*dot(come_,vec3(.3,.6,.1)),.65);
+   // No more than arrives where he stands. The mirror of a coat is no brighter than the light that falls on him from all sides, and that
+   // is less where a crown or a roof hangs over him.
+   #ifdef PLACE_
+   {float falls_=dot(all_,vec3(.3,.6,.1)),comes_=dot(come_,vec3(.3,.6,.1)),cap_=1.10*falls_;come_*=(comes_>cap_?cap_/comes_:1.)*mix(.22,1.,hairOpen);}
+   #endif
    // Under lamps nobody tells him how bright the ring is: the picture of the surroundings knows only sky and stands. Three
    // tenths of what the lamps throw on the sand come back from below. A lamp with a colour below nought is no
    // lamp, it carries the places of the two spots of Paris (web/sun-shadow.ts).
