@@ -1,7 +1,7 @@
 // The boards of the cross-country courses: nineteen riders who stay, in the order of the sport,
 // and a save that keeps the best ride. Full gallop with the line followed may not win one.
 import assert from 'node:assert/strict'
-import {trails} from '../../content/country'
+import {byEase,trails} from '../../content/country'
 import {trailsBefore} from '../../content/country-before'
 import {Happens} from '../../content/ride-events'
 import {rideOn} from '../../tools/career/trails'
@@ -12,7 +12,7 @@ import {checked,fresh,rescued,type Disk,type Ride} from '../../web/vault'
 const of=(land:string)=>trails.find(c=>c.land===land)!,course=of('autumn')
 // Somebody a second ahead yesterday is a second ahead today. Whoever changes the riders, `afield`
 // or a course moves these: measure with tools/career/trails.ts and look at `from` in wild.ts first.
-const leaders:Record<string,string>={alps:'Ana Lane 331.10',jungle:'Lucas Haddad 336.05',shore:'Noah Delcourt 222.11',autumn:'Ana Lane 334.37',blossom:'Dario Fiore 341.67',lavender:'Lucas Haddad 340.95',heather:'Theo Berger 330.16',bluegrass:'Max Winter 348.00'}
+const leaders:Record<string,string>={alps:'Jo Vale 330.92',jungle:'Max Winter 336.21',shore:'Noah Delcourt 221.81',autumn:'Nora Holm 333.64',blossom:'Jo Vale 342.22',lavender:'Alix Asteri 340.60',heather:'Lucas Haddad 329.96',bluegrass:'Clara Heller 348.36'}
 const now=Object.fromEntries(trails.map(c=>[c.land!,`${board(c)[0].name} ${board(c)[0].time.toFixed(2)}`]))
 assert.deepEqual(now,leaders)
 for(const c of trails){
@@ -35,7 +35,7 @@ for(const c of trails){
  assert.ok(reach(rows,20)!.faults>=20);assert.equal(reach(rows,0),rows[0]);assert.equal(reach(rows,900),undefined)
 }
 // Rides of the scripted riders. The way of a rival on the course is that of a real one.
-const flat=rideOn(course,'flat 6',1),good=rideOn(course,'good, clock',1),far=rideOn(course,'beginner',3),out=rideOn(course,'prompted',1),rows=board(course),place=(r:Ride)=>placeIn(course,rows,markOf(r)!)
+const flat=rideOn(course,'flat 6',1),good=rideOn(course,'good, clock',2),far=rideOn(course,'beginner',3),out=rideOn(course,'beginner',4),rows=board(course),place=(r:Ride)=>placeIn(course,rows,markOf(r)!)
 console.log('Burghley: flat out',place(flat)+', a good one',place(good)+', a beginner',place(far),'| board',rows.map(q=>q.out?'out':`${q.faults}/${(course.limit-q.time).toFixed(1)}`).join(' '))
 assert.ok(flat.result.status===1&&!flat.result.score&&flat.result.time<good.result.time-20,'The quicker one is home long before')
 assert.ok(place(flat)>10);assert.ok(place(good)>2&&place(good)<9);assert.ok(place(far)<19)
@@ -46,16 +46,16 @@ const waits=rideOn(of('shore'),'flat, waits',1);assert.ok(slow(waits)&&!slow(goo
 
 // The best one stays, whatever comes after it, and the save takes it back.
 const d=fresh();keep(d,flat);assert.deepEqual(d.trails![course.id],markOf(flat));keep(d,good);assert.deepEqual(bestOf(d,course),markOf(good));keep(d,flat);keep(d,out)
-assert.deepEqual(bestOf(d,course),markOf(good),'Closer to the time beats faster');keep(d,waits);assert.equal(lastTrail(d),trails.indexOf(of('shore')));assert.equal(lastTrail(fresh()),0)
+assert.deepEqual(bestOf(d,course),markOf(good),'Closer to the time beats faster');keep(d,waits);assert.equal(lastTrail(d),trails.indexOf(of('shore')));assert.equal(lastTrail(fresh()),byEase[0])
 const back=checked(JSON.parse(JSON.stringify(d)));assert.deepEqual(back.trails,d.trails)
 // A save from before the boards opens, and the rides in it count.
-const old=JSON.parse(JSON.stringify({...fresh(),rides:[good],best:{'cross-autumn-a3-0':good.result.time}})) as Disk,read=checked(old);assert.equal(read.trails,undefined);assert.deepEqual(bestOf(read,course),markOf(good));assert.equal(lastTrail(read),trails.indexOf(course))
+const old=JSON.parse(JSON.stringify({...fresh(),rides:[good],best:{[course.id+'-a3-0']:good.result.time}})) as Disk,read=checked(old);assert.equal(read.trails,undefined);assert.deepEqual(bestOf(read,course),markOf(good));assert.equal(lastTrail(read),trails.indexOf(course))
 // A ride of the career over the same ground does not.
 assert.equal(bestOf({rides:[{...good,c:{...course,entry:{mount:0,rider:0,name:'A',team:'GER',horse:'B'}}} as Ride]},course),undefined)
 // What is broken is dropped, and the rest stays.
-const fine:Kept=[0,330.5],bad={'cross-autumn':fine,'track-shore':[0,null],'cross-alps':[-1,300],'cross-heather':[0,300,1],'nowhere':[0,300],[trailsBefore.find(c=>c.land==='autumn')!.id]:[0,300],'cross-jungle':'x'}
-assert.deepEqual(checked({...fresh(),trails:bad as never}).trails,{'cross-autumn':fine})
+const fine:Kept=[0,330.5],bad={'brave-autumn':fine,'brave-shore':[0,null],'brave-alps':[-1,300],'brave-heather':[0,300,1],'nowhere':[0,300],[trailsBefore.find(c=>c.land==='autumn')!.id]:[0,300],'brave-jungle':'x'}
+assert.deepEqual(checked({...fresh(),trails:bad as never}).trails,{'brave-autumn':fine})
 for(const x of [null,7,'x',[],{}])assert.equal(checked({...fresh(),trails:x as never}).trails,undefined)
-assert.deepEqual(rescued({...fresh(),trails:bad as never}).disk.trails,{'cross-autumn':fine})
+assert.deepEqual(rescued({...fresh(),trails:bad as never}).disk.trails,{'brave-autumn':fine})
 assert.ok(good.events.some(e=>e.type===Happens.Finish))
 console.log('The boards of the country: '+Object.values(now).join(', '))

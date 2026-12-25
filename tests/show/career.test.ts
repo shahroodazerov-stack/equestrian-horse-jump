@@ -32,6 +32,8 @@ c.state!.horses[0].age=9;c.state!.horses[0].grade=c.state!.horses[0].scope=165;c
 const worth=(s:Show)=>classes(s).filter(k=>!big(k.kind)&&!other[k.kind]&&!K.classOpen(c,s,k)).length
 const need=['speed','clock','phases','ride'],full=()=>rounds>=N&&need.every(k=>other[k])
 while(!full()&&c.season<9){
+ // A horse for 1.65 m costs more in insurance than this rider wins, and the shows are what is looked at here.
+ c.cash=Math.max(c.cash,50000)
  const y=c.state!,fit=y.horses.filter(h=>h.fresh>50),open=inWeek(c.season,y.week).filter(s=>K.admission(c,s).open).sort((a,b)=>worth(b)-worth(a)||b.level-a.level)[0]
  if(open&&fit.length&&K.arrive(c,open.id,fit.slice(0,3).map(h=>h.id))==='')for(const k of classes(open)){
   if((big(k.kind)?rounds>=N:(other[k.kind]??0)>1)||K.classOpen(c,open,k)||K.enter(c,y.horses[0].id)){K.skip(c);continue}

@@ -43,7 +43,8 @@ const c=K.found({name:'Robin Sample',team:'FRA',rider:0,look:0,horse:'Paperboat'
 c.state!.horses[0].age=9;c.state!.horses[0].grade=c.state!.horses[0].scope=165;c.state!.licence=3
 assert.equal(fromCareer(c),undefined,'at home');assert.equal(fromCareer(undefined),undefined)
 while(c.season<4){
- const y=c.state!;y.horses[0].fresh=100
+ // A horse for 1.65 m costs more in insurance than this rider wins, and the shows are what is looked at here.
+ const y=c.state!;y.horses[0].fresh=100;c.cash=Math.max(c.cash,50000)
  const open=inWeek(c.season,y.week).filter(s=>!places[s.place].land&&K.admission(c,s).open).sort((a,b)=>b.level-a.level)[0]
  if(open&&K.arrive(c,open.id,[y.horses[0].id])==='')for(const k of classes(open)){
   if(K.classOpen(c,open,k)||K.enter(c,y.horses[0].id)){K.skip(c);continue}
