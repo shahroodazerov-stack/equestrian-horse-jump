@@ -131,7 +131,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   // Between two levels both are drawn, and each pixel belongs to one of them.
   bool light=what_>7.5;kind_=light?what_-8.:what_;float third=SLOT(63).w;if(third>0.&&third<1.&&(grit(gl_FragCoord.yx+vec2(37.,113.))<third)!=light)discard;
   if(light){
-   vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;
+   vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb);
    if(kind_<.5){if(rest_.y<-.04&&own_<.5)s_.rgb=trousers_(s_.rgb,SLOT(59).w);vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.9*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
    lean_=normalize(slant_);vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
@@ -141,6 +141,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   // Nobody wears sunglasses in a hall: the frame stays and the dark glass goes.
   if(kind_>4.5&&hall_>.5&&on_.y>.92&&on_.x>.086&&on_.x<.203&&dot(c_.rgb,vec3(1.))<.6&&length((on_-vec2(.1445,.957))/vec2(.052,.030))<1.)discard;
   vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);float own_=smoothstep(.62,.82,s_.a),dark_=1.;
+  // White shoes and caps are the first thing one sees in the sun, and nobody should see them first.
+  if(rest_.y<-.80&&(kind_<.5||kind_>2.5))c_.rgb=shoes_(c_.rgb,SLOT(59).w);else if(kind_>2.5&&kind_<3.5)c_.rgb=min(c_.rgb,vec3(.58));else if(kind_>.5&&kind_<1.5)c_.rgb=skin_(c_.rgb);
   if(kind_<.5){
    if(rest_.y<-.04&&own_<.5)c_.rgb=trousers_(c_.rgb,SLOT(59).w);
    vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_)),bunch=0.;vec3 q=seam_(rest_,lean_,cut);

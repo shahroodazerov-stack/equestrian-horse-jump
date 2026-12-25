@@ -21,4 +21,12 @@ export const trousersGL=`
   vec3 t=own<.50?vec3(.030,.040,.070):own<.63?vec3(.058,.060,.064):own<.73?vec3(.110,.105,.066):own<.84?vec3(.120,.078,.048):vec3(.075,.115,.190);
   return mix(c,t*(.35+1.5*l),smoothstep(.13,.27,l)*(1.-smoothstep(1.75,2.2,c.r/max(c.b,.01))));
  }
+ // Pale skin in low sun burns out to a mask. It gets a little darker and warmer, dark skin stays.
+ vec3 skin_(vec3 c){return c*mix(vec3(1.),vec3(.80,.69,.60),smoothstep(.16,.50,dot(c,vec3(.2126,.7152,.0722))));}
+ // One in four has come in white shoes. The rest wear leather, black, brown or tan, or grey canvas.
+ vec3 shoes_(vec3 c,float own){
+  float k=fract(own*7.31);if(own<=0.||k<.26)return min(c,vec3(.62));
+  vec3 t=k<.52?vec3(.030):k<.74?vec3(.085,.050,.030):k<.87?vec3(.150,.092,.050):vec3(.13,.135,.15);
+  return mix(c,t*(.5+dot(c,vec3(.8))),smoothstep(.10,.30,min(c.r,min(c.g,c.b))));
+ }
 `
