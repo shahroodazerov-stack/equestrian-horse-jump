@@ -55,6 +55,8 @@ export function weave(list:Guest[],dress:Dress){
   g.weave=kind;g.alt=alt;g.cloth=base
  }
 }
+// Whose shirt has buttons the game has to draw: 1 a polo shirt, 2 a shirt.
+export const buttons=(g:{sheet:string,who?:number,job?:unknown,figure?:string})=>{const top=g.job||g.figure?'':tops[g.sheet]?.[g.who??-1];return top==='polo'?1:top==='shirt'?2:0}
 // What somebody wears seen from far away.
 export const meanCloth=(g:Guest)=>g.weave?mix(g.cloth,g.alt!,coverage[g.weave]):g.cloth
 
@@ -80,9 +82,13 @@ export const clothGL=`
  uniform sampler2D creased;uniform float hall_;
  float band_(float x,float period,float duty,float px){float q=x/period,w=px/period;float f=abs(fract(q)-.5)*2.;return mix(clamp((duty-f)/max(1e-4,2.*w)+.5,0.,1.),duty,smoothstep(.22,.55,w));}
  // Where a point lies on the garment: across, along (down the sleeve, or up the body), and whether it is a sleeve.
+ // A pattern has a seam where the front meets the side. A crease runs on round it, so both ways of counting across
+ // are kept, how much of the second counts, and how far the seam of the sleeve and that of the belt are.
+ vec3 across2_;float sewn_;
  vec3 seam_(vec3 p,vec3 n,vec4 s){
-  vec2 k=vec2(abs(p.z)-s.y,p.y-s.x);float down=dot(k,vec2(.663,-.748)),over=dot(k,vec2(.748,.663));
-  bool sleeve=down>0.&&over>-.088;return sleeve?vec3(abs(n.x)>.62?over:p.x,-down,1.):vec3(abs(n.x)>.55?p.z:p.x,k.y,0.);
+  vec2 k=vec2(abs(p.z)-s.y,p.y-s.x);float down=dot(k,vec2(.663,-.748)),over=dot(k,vec2(.748,.663)),in_=min(down,over+.088);
+  bool sleeve=in_>0.;sewn_=smoothstep(0.,.016,min(abs(in_),abs(p.y+.04)));across2_=sleeve?vec3(p.x,over,smoothstep(.48,.76,abs(n.x))):vec3(p.x,p.z,smoothstep(.41,.69,abs(n.x)));
+  return vec3(across2_.z>.5?across2_.y:across2_.x,sleeve?-down:k.y,sleeve?1.:0.);
  }
  // How much of the second colour is here.
  float weave_(vec3 q,float kind,float own,float px){
@@ -109,7 +115,13 @@ export const clothGL=`
   else a=.40+.55*smoothstep(-.24,-.38,q.y)+.45*exp(-dot(vec2(abs(p.z)-.15,q.y+.12),vec2(abs(p.z)-.15,q.y+.12))/.006);
   return a*smoothstep(.020,.004,px);
  }
+ vec2 fold_(float u,vec3 q,vec3 p){return p.y<-.04?vec2(u*1.9+sign(p.z)*.23,p.y*1.55):q.z>.5?vec2(u*2.6+sign(p.z)*.31,q.y*2.4+.5*abs(u)):vec2(p.z*1.9+u*.6,(q.y-.62*abs(p.z)*smoothstep(-.36,-.08,q.y))*2.2);}
  vec3 crease_(vec3 q,vec3 p,float own){
-  vec2 at=p.y<-.04?vec2(q.x*1.9+sign(p.z)*.23,p.y*1.55):q.z>.5?vec2(q.x*2.6+sign(p.z)*.31,q.y*2.4+.5*abs(q.x)):vec2(p.z*1.9+q.x*.6,(q.y-.62*abs(p.z)*smoothstep(-.36,-.08,q.y))*2.2);
-  return texture(creased,at+own*vec2(3.7,5.3)).xyz-.5;
+  vec2 to=own*vec2(3.7,5.3);return (mix(texture(creased,fold_(across2_.x,q,p)+to).xyz,texture(creased,fold_(across2_.y,q,p)+to).xyz,across2_.z)-.5)*sewn_;
+ }
+ // Buttons, 1 for the two of a polo shirt and 2 for the row of a shirt. p is the place, up_ that of the shoulder.
+ // What comes back is how much of it there is and how light, and in z the shadow it throws on the cloth.
+ vec3 button_(vec3 p,float up_,float kind,float px){
+  float y=p.y-up_,x=p.z+(kind<1.5?.0105:0.),step_=kind<1.5?.042:.088,top=kind<1.5?.013:-.012,k=clamp(floor((top-y)/step_+.5),0.,kind<1.5?1.:4.),d=length(vec2(x,y-top+k*step_)),e=max(px,.0003),far=smoothstep(.0045,.0016,px);
+  return vec3(clamp((.0056-d)/e+.5,0.,1.)*far,1.-.42*smoothstep(.0030,.0050,d)-.5*step(d,.0014)*smoothstep(.0011,.0005,px),.45*far*smoothstep(.0095,.0050,length(vec2(x,y-top+k*step_+.0014))));
  }`
