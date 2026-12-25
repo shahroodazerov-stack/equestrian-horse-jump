@@ -51,7 +51,7 @@ type Kept={tick:number,clock:number,row:Float64Array,line:Float32Array,mood:Floa
 export type Breeze=(seconds:number)=>readonly [x:number,v:number]
 // What came before this tick, as far as this tick tells: how much higher the dock was so many seconds ago.
 export type Before=(ago:number)=>number
-export type Asked={at:T.Vector3,along:T.Vector3,up:T.Vector3,speed:number,turn:number,long:number,swing:number,wet:number,fence:number,before:Before}
+export type Asked={at:T.Vector3,along:T.Vector3,up:T.Vector3,speed:number,turn:number,long:number,swing:number,wet:number,fence:number|undefined,before:Before}
 
 export function hangingRopes(dock:T.Object3D,air?:Breeze){
  const horse=horseOf(dock),module=worldModule();if(!horse||!module)return
@@ -124,7 +124,7 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
    const dx=to[0]-(o.row[0]+(b.row[0]-o.row[0])*f),dy=to[1]-(o.row[1]+(b.row[1]-o.row[1])*f),dz=to[2]-(o.row[2]+(b.row[2]-o.row[2])*f)
    back.copy(local).invert()
    for(let r=0;r<ropes;r++)for(let j=0;j<points;j++){const i=3*(points*r+j),w=(1-j/(points-1))**2;line[i]+=dx*w;line[i+1]+=dy*w;line[i+2]+=dz*w}
-   calm(line,ropes,points,a.speed/scale,a.fence)
+   if(a.fence!==undefined)calm(line,ropes,points,a.speed/scale,a.fence)
    for(let i=0;i<knots;i+=3)q.fromArray(line,i).applyMatrix4(back).toArray(line,i)
    return line
   }
