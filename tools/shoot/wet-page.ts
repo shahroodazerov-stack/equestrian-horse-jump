@@ -60,7 +60,7 @@ export async function open(W:number,H:number,low:boolean,frames:number){
    const geo=new T.PlaneGeometry(90,120,90,120);geo.rotateX(-Math.PI/2);geo.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count*3).fill(.92),3))
    floor=new T.Mesh(geo,low?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({map:tex,vertexColors:true,roughness:.94}));floor.name='Competition surface';floor.receiveShadow=true;sc.add(floor)
   }
-  ringSoil(sc,c,low,sun)
+  whole(ringSoil(sc,c,low,sun))
   soak(floor.material as T.Material,ground)
   // Something for the horizon: a hedge, a white rail and open grass.
   const lawn=new T.Mesh(new T.PlaneGeometry(3000,3000).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x4d5b2c,roughness:1}));lawn.position.y=-.06;lawn.receiveShadow=true;sc.add(lawn)

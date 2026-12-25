@@ -30,6 +30,9 @@ export type BarnFront={
  // Everything goes, at once. Safe to call when nothing is open. Call it before
  // the arena draws its first picture: the barn bends light in shared shaders.
  close():void
+ // The living barn goes and its photograph stays, because the canvas is needed behind a page that
+ // covers it. It comes back with the next page that shows it.
+ rest():void
  // The living horse is on the page.
  readonly alive:boolean
  readonly on:boolean
@@ -86,6 +89,9 @@ function drop(){
  turn++;if(scene){discardDraw();scene.dispose()}
  scene=undefined;alive=drawn=ready=false;since=0;document.body.classList.remove('barn-alive')
 }
+// These pages show the photograph of a place over everything.
+const covered=['circuit','cities']
+let resting=false
 async function build(who:ReturnType<typeof guest>){
  const mine=++turn,v=app.view
  try{
@@ -108,7 +114,7 @@ const barn:BarnFront={
   if(!lives()){if(scene)drop();return}
   const who=guest(),k=who.key+low()
   if(scene&&k===key||!scene&&k===key&&turn&&since)return
-  drop();key=k;since=1;void build(who)
+  drop();key=k;since=1;resting=false;void build(who)
  },
  frame(now,dt){
   if(!open||!scene||!ready)return
@@ -128,7 +134,9 @@ const barn:BarnFront={
   scene.step(took,innerWidth,innerHeight);scene.draw(innerWidth,innerHeight)
   if(since>4&&spot==='face'&&!scene.walking&&kept!==key&&since<1e6){since=1e6;remember()}
  },
+ rest(){if(!open||resting)return;resting=true;drop()},
  page(){
+  if(open&&resting&&!covered.includes(app.screen)){resting=false;this.open();return}
   const to=stands[app.screen]??spot;if(!open||to===spot)return
   const long=alive?pace(spot,to):0;spot=to;document.body.dataset.stand=to;scene?.go(to,long);hangStill(to)
   // A page with a photograph of its own shows it when one has come to the door.
@@ -137,7 +145,7 @@ const barn:BarnFront={
  close(){
   if(!open)return
   if(app.screen==='yard'&&!app.cfg.reduced)try{dissolve()}catch(e){console.warn(e)}
-  open=false;drop();spot='face';hangStill('face',false);delete document.body.dataset.stand;clearTimeout(walks);document.body.classList.remove('barn-walk');key='';plate=undefined;document.body.classList.remove('barn');app.menuDirty=true;app.lastView=0
+  open=resting=false;drop();spot='face';hangStill('face',false);delete document.body.dataset.stand;clearTimeout(walks);document.body.classList.remove('barn-walk');key='';plate=undefined;document.body.classList.remove('barn');app.menuDirty=true;app.lastView=0
  },
  get alive(){return alive},get on(){return open}
 }
@@ -145,7 +153,7 @@ door.barn=barn
 // `still` keeps the photograph: nothing is built, nothing moves.
 export function barnFront(still=false):BarnFront{
  if(!still)return barn
- return {open(){document.body.classList.add('barn');open=true},frame(){},page(){},close:barn.close,alive:false,get on(){return open}}
+ return {open(){document.body.classList.add('barn');open=true},frame(){},page(){},rest(){},close:barn.close,alive:false,get on(){return open}}
 }
 // For the tests and for whoever takes the still.
 export const peek=()=>({scene,open,alive,ready,key,kept,spot})

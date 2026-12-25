@@ -37,7 +37,7 @@ function cutUp(c:Course){
 export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
 // `stands` is the course whose fences are in the ring, when they can change.
 // Then `renew` puts the shade at the feet of the ones that stand there now.
-export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands?:Course){
+export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands?:Course){
  let repaint:(()=>void)|undefined
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const court=c.mode===1
@@ -62,75 +62,78 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
  const width=court?40:90,length=court?80:120,w=width*density,h=length*density,ring=floorOf(c),arc=bend(ring)
  const shade=court?courtShadow(scene,sun,w,h):undefined
  const roots=grass?rootWear(density):undefined
- const map=canvasTexture(w,h,ctx=>{
-  const buffer=ctx.createImageData(w,h),data=buffer.data
-  // Everything that a whole column of the ring has in common is worked out before the rows.
-  const xs=Float64Array.from({length:w},(_,i)=>(i+.5)/density-width/2)
-  const [wide,middle,fine]=[.23,1.8,6.5].map(s=>noiseRow(seed,xs.map(x=>x*s))),drift=sand?rake.drift(xs):undefined
-  for(let j=0,n=0;j<h;j++){
-   const z=(j+.5)/density-length/2
-   const patches=wide(z*.23),clumps=middle(z*1.8),grains=fine(z*6.5),drifts=drift?.(z)
-   for(let i=0;i<w;i++){
-    const x=xs[i],patch=patches[i],clump=clumps[i],grain=grains[i]
-    const dry=clip(.19+patch*.79+.45*clump+.34*grain)
-    const boundary=clip((court?Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3):3-inside(ring,x,z))/3)
-    const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
-    const u=court?Math.max(Math.abs(x)-9,0):0,v=court?Math.max(Math.abs(z)-29,0):0
-    const edge=court?Math.sqrt(u*u+v*v):arc(x,z)
-    const rail=edge>4.2&&edge<11.6?clip((edge-4.2)*.47)*clip((11.6-edge)*.79):0
-    // Ruts are only seen along the rail.
-    const rut=rail?Math.sin(edge*4.97+.41*patch+clump):0
-    if(sand){
-     const moisture=clip(rake.damp+patch*.81+.46*clump+.26*grain)
-     // The darker layer below the dry surface breaks through in
-     // narrow clods where overlapping hoofprints cut into the bed.
-     const pressure=prior!.wear(x,z)
-     const churn=clip(pressure*(1+.67*clump+.82*grain))
-     // The passes at a third of their strength: a tenth lighter or darker looks like the shadow of something that is not there.
-     const ridges=.36*rake.tracks(x,z,patch,clump,grain,rail,drifts![i])*(1-.92*churn)
-     const d=(c.home?atHome(x,z):1)*(1.027+.72*(l-1)+ridges+(.103+.16*churn)*(r()-.5)-.062*boundary
-       -.097*moisture+rail*(.054*rut-.091)-churn*(.094+.082*moisture))
-     data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14-9*churn)
-    }else{
-     const {wear,red,green,blue}=grass!
-     const worn=rail*(.52-.31*rut+.24*grain)
-     const stress=wear(x,z)
-     const hay=.30*plot.dry*grass!.straw(x,z)*(1-.67*clip(stress))*(1+.42*grain)
-     // Grass goes pale before it tears. A passing hoof exposes
-     // soil where the roots have already been worked loose.
-     const use=clip((stress-grass!.stress-.045)*1.79)*plot.worn*(.12+1.25*used!(x,z))
-     const thin=clip(stress+.12*patch+.22*clump+.29*grain)
-     const bare=.80*use*clip((thin-.52)*2.25+clump*.43+grain*.91)
-     // Bright leaf edges and roller tracks lose contrast in the
-     // diffuse light under the covered stand.
-     const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
-     const d=1+(l-1)*(.45+.6*plot.lumps)+.4*tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+.012*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
-     data[n++]=(red+dry*3+thin*8+bare*27+worn*9+hay*28-5*shadow)*d
-     data[n++]=(green+dry*4+thin*3-bare*24-worn*6+hay*6)*d
-     data[n++]=(blue+dry*3+thin*4+bare*5-worn*3+hay*14+3*shadow)*d
-    }
-    if(shade){
-     const pixel=j*w+i
-     const shadeSun=shade.cast[pixel]/255,ambient=1-.43*shade.contact[pixel]/255
-     data[n-3]*=ambient*(1-.423*shadeSun)
-     data[n-2]*=ambient*(1-.363*shadeSun)
-     data[n-1]*=ambient*(1-.26*shadeSun)
-    }
-    const cast=mast?.(x,z)??0
-    if(cast>0){
-     // Preserve the stand shade already in the floor vertices.
-     const dim=Math.max(0,cast+incidence(x,z)-1)
-     data[n-3]*=1-.69*dim;data[n-2]*=1-.6*dim;data[n-1]*=1-.42*dim
-    }
-    data[n++]=255
+ const data=new Uint8ClampedArray(4*w*h)
+ // Everything that a whole column of the ring has in common is worked out before the rows.
+ const xs=Float64Array.from({length:w},(_,i)=>(i+.5)/density-width/2)
+ const [wide,middle,fine]=[.23,1.8,6.5].map(s=>noiseRow(seed,xs.map(x=>x*s))),drift=sand?rake.drift(xs):undefined
+ for(let j=0,n=0;j<h;j++){
+  // A pause now and then, see view/parts.ts.
+  if(j&&j%200===0)yield
+  const z=(j+.5)/density-length/2
+  const patches=wide(z*.23),clumps=middle(z*1.8),grains=fine(z*6.5),drifts=drift?.(z)
+  for(let i=0;i<w;i++){
+   const x=xs[i],patch=patches[i],clump=clumps[i],grain=grains[i]
+   const dry=clip(.19+patch*.79+.45*clump+.34*grain)
+   const boundary=clip((court?Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3):3-inside(ring,x,z))/3)
+   const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
+   const u=court?Math.max(Math.abs(x)-9,0):0,v=court?Math.max(Math.abs(z)-29,0):0
+   const edge=court?Math.sqrt(u*u+v*v):arc(x,z)
+   const rail=edge>4.2&&edge<11.6?clip((edge-4.2)*.47)*clip((11.6-edge)*.79):0
+   // Ruts are only seen along the rail.
+   const rut=rail?Math.sin(edge*4.97+.41*patch+clump):0
+   if(sand){
+    const moisture=clip(rake.damp+patch*.81+.46*clump+.26*grain)
+    // The darker layer below the dry surface breaks through in
+    // narrow clods where overlapping hoofprints cut into the bed.
+    const pressure=prior!.wear(x,z)
+    const churn=clip(pressure*(1+.67*clump+.82*grain))
+    // The passes at a third of their strength: a tenth lighter or darker looks like the shadow of something that is not there.
+    const ridges=.36*rake.tracks(x,z,patch,clump,grain,rail,drifts![i])*(1-.92*churn)
+    const d=(c.home?atHome(x,z):1)*(1.027+.72*(l-1)+ridges+(.103+.16*churn)*(r()-.5)-.062*boundary
+      -.097*moisture+rail*(.054*rut-.091)-churn*(.094+.082*moisture))
+    data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14-9*churn)
+   }else{
+    const {wear,red,green,blue}=grass!
+    const worn=rail*(.52-.31*rut+.24*grain)
+    const stress=wear(x,z)
+    const hay=.30*plot.dry*grass!.straw(x,z)*(1-.67*clip(stress))*(1+.42*grain)
+    // Grass goes pale before it tears. A passing hoof exposes
+    // soil where the roots have already been worked loose.
+    const use=clip((stress-grass!.stress-.045)*1.79)*plot.worn*(.12+1.25*used!(x,z))
+    const thin=clip(stress+.12*patch+.22*clump+.29*grain)
+    const bare=.80*use*clip((thin-.52)*2.25+clump*.43+grain*.91)
+    // Bright leaf edges and roller tracks lose contrast in the
+    // diffuse light under the covered stand.
+    const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
+    const d=1+(l-1)*(.45+.6*plot.lumps)+.4*tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+.012*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
+    data[n++]=(red+dry*3+thin*8+bare*27+worn*9+hay*28-5*shadow)*d
+    data[n++]=(green+dry*4+thin*3-bare*24-worn*6+hay*6)*d
+    data[n++]=(blue+dry*3+thin*4+bare*5-worn*3+hay*14+3*shadow)*d
    }
+   if(shade){
+    const pixel=j*w+i
+    const shadeSun=shade.cast[pixel]/255,ambient=1-.43*shade.contact[pixel]/255
+    data[n-3]*=ambient*(1-.423*shadeSun)
+    data[n-2]*=ambient*(1-.363*shadeSun)
+    data[n-1]*=ambient*(1-.26*shadeSun)
+   }
+   const cast=mast?.(x,z)??0
+   if(cast>0){
+    // Preserve the stand shade already in the floor vertices.
+    const dim=Math.max(0,cast+incidence(x,z)-1)
+    data[n-3]*=1-.69*dim;data[n-2]*=1-.6*dim;data[n-1]*=1-.42*dim
+   }
+   data[n++]=255
   }
+ }
+ const map=canvasTexture(w,h,ctx=>{
+  const buffer=ctx.createImageData(w,h),show=()=>{buffer.data.set(data);ctx.putImageData(buffer,0,0)}
   divots(data,w,h,c,seed,sand,sun,roots,court?previousTests:undefined)
-  if(court){ctx.putImageData(buffer,0,0);return}
+  if(court){show();return}
   const bare=stands&&data.slice()
   const paint=()=>{
   fenceContact(scene,data,w,h)
-  ctx.putImageData(buffer,0,0)
+  show()
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
   ctx.save();ctx.scale(density,density);ctx.translate(45,60)

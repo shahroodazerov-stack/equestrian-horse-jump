@@ -14,7 +14,7 @@ import {wildLand} from '../wild'
 import {cos,field,pi,sin} from './kit'
 import {soil} from './soil'
 import {layFor,sandOf} from '../nature/arena-sand'
-export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number){
+export function* ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number){
  const irradiance=arenaLight(c.circuit?.site??0,c.night)
  // The projected sunlight pass uses the full cover texture per pixel.
  // Leave vertex colour for surface variation, including the shoe inserts.
@@ -23,7 +23,7 @@ export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
  let court:ReturnType<typeof courtSurface>|undefined
  let updateGround=(s:Float32Array)=>{},wild:ReturnType<typeof verge>
- const open=c.land?wildLand(sc,c,performanceMode):undefined
+ const open=c.land?yield* wildLand(sc,c,performanceMode):undefined
  if(open){updateGround=open.step;wild=open.wild as ReturnType<typeof verge>}
  else if(xc){
   const tex=drySoil(false,performanceMode)

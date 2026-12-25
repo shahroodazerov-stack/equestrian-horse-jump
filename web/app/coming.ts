@@ -8,20 +8,42 @@ import {trial} from '../career/photos/desk'
 import {rehearse} from '../interface/before-scene'
 import {arrived,travel} from '../travel'
 import {spare} from '../yard/barn/still'
+import {alike} from '../view/parts'
 import {app} from './state'
-const pages=['home','settings','aids','controls','level','comp','circuit','train','field','archive','career','found','today']
-let going:Promise<void>|undefined
+const pages=['home','settings','aids','controls','level','comp','circuit','cities','train','field','archive','career','found','today']
+type Next={c:Course,horse:number}
+let going:Promise<void>|undefined,what:Next|undefined,turn=0,settle=0
 export const ringReady=()=>going??Promise.resolve()
-export function makeReady(next:()=>{c:Course,horse:number}|undefined){
- // The processor alone would take a minute for it. And the photographer of the last round
- // still needs its ring.
- if(going||app.view.software||trial.left)return
- const here=()=>pages.includes(app.screen)
+// The processor alone would take a minute for it. And the photographer of the last round
+// still needs its ring.
+const can=()=>!app.view.software&&!trial.left
+function ready(n:Next){
+ if(going&&alike(what,n))return
+ const mine=++turn,before=going,here=()=>mine===turn&&pages.includes(app.screen)
+ what=n
  const work=async()=>{
-  const n=next();if(!n)return
+  // Two never build at once. The one before stops at its next pause.
+  await before;if(!here())return
   // The files of a far place come first, but the barn does not wait for a slow line.
   if(!arrived(n.c)){if(spare())return;await Promise.race([travel(n.c).catch(()=>{}),new Promise(go=>setTimeout(go,4000))]);if(!arrived(n.c)||!here())return}
   await rehearse(n.c,n.horse,here)
  }
- going=work().catch(e=>console.error(e)).finally(()=>{going=undefined})
+ const own=going=work().catch(e=>console.error(e)).finally(()=>{if(going===own)going=undefined})
+}
+export function makeReady(next:()=>Next|undefined){
+ clearTimeout(settle);if(!can())return
+ const n=next();if(n)ready(n)
+}
+// WHOEVER LOOKS AT A PLACE WILL RIDE THERE. On the page of the places its photograph covers the
+// canvas, so the place is built behind it. Only when somebody stays with it: who walks through
+// the towns goes past. `clear` gives the canvas free first.
+export function lookedAt(next:()=>Next,clear:()=>void){
+ clearTimeout(settle);if(!can())return
+ const screen=app.screen,go=()=>{
+  if(app.screen!==screen||!can())return
+  // The way from the barn to the door is still on the canvas.
+  if(document.hidden||document.body.classList.contains('barn-walk')){settle=window.setTimeout(go,300);return}
+  clear();ready(next())
+ }
+ settle=window.setTimeout(go,700)
 }
