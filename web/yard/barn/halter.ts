@@ -4,11 +4,27 @@
 import * as T from 'three'
 import {V} from '../../mesh'
 import type {Loose} from '../loose'
+import {thing} from './things'
 
-// Where one takes hold, on the head of the standing horse, a hand's breadth over the lower
-// ring, and the way the strap runs up from there.
-const where=[1.241,1.733,.103] as const,runs=[-.275,.924,.265] as const
-const feel={stands:.0115,wide:.046,far:.13} // metres it stands off him, how far that goes along it, and beyond which nothing moves
+// Where one takes hold, on the head of the standing horse, a good hand's breadth over the lower
+// ring, so that the fist leaves ring and noseband free, and the way the strap runs up from there.
+const where=[1.236,1.751,.108] as const,runs=[-.275,.924,.265] as const
+const feel={stands:.0200,wide:.056,far:.135} // metres it stands off him, how far that goes along it, and beyond which nothing moves
+// The headcollar goes with the bone of the head, and the skin behind his jaw with the neck. When he
+// turns, a finger's breadth of skin comes over the strap there and it ended in the middle of his
+// cheek. So it is drawn as if it lay that much nearer, except where a hand goes round it.
+const over=.024,buckles=new WeakMap<T.Material,T.Material>()
+function above(m:T.Material){
+ const had=buckles.get(m);if(had)return had
+ const c=m.clone(),key=m.customProgramCacheKey;buckles.set(m,c)
+ c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  {float free_=smoothstep(.11,.17,distance(vec3(position.xy,abs(position.z)),vec3(${where.map(v=>v.toFixed(3)).join()})));vec4 near_=projectionMatrix*vec4(mvPosition.xyz*(1.-${over}*free_/max(.1,length(mvPosition.xyz))),1.);gl_Position.z=near_.z/near_.w*gl_Position.w;}`)}
+ c.customProgramCacheKey=()=>key.call(m)+'-worn';return c
+}
+// One for his own head, and on it.
+export function buckled(l:Loose,leather='oak'){
+ const c=thing('collar',leather);c.traverse(o=>{if(o instanceof T.Mesh){o.geometry=l.bent(o.geometry,true);o.material=above(o.material as T.Material)}});l.head.add(c);return c
+}
 export type Held={at:T.Vector3,out:T.Vector3,up:T.Vector3,nose:T.Vector3}
 type Part={mesh:T.Mesh,old:T.BufferGeometry,own:T.BufferGeometry,index:number[],much:Float32Array,slope:Float32Array,at:Float32Array,normal:Float32Array}
 export type Halter=ReturnType<typeof halter>

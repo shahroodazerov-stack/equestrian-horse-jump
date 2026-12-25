@@ -10,7 +10,8 @@ import {dressage} from '../../content/courses'
 import {empty} from '../../web/sim'
 import {aids,asks} from '../../tools/riding/dressage'
 import {pct,test as movements} from '../../content/tests'
-import {CourtTalk,figureOf} from '../../web/show/court/talk'
+import {Shelf} from '../../web/show/voice/shelf'
+import {CourtTalk,figureOf,hands} from '../../web/show/court/talk'
 import {court,percent,script,textOf,voiceOf} from '../../web/show/court/words'
 
 const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
@@ -41,4 +42,8 @@ assert.ok(Math.max(...shares)<.4&&Math.min(...shares)>.05,shares.map(x=>x.toFixe
 // Every movement of every test has a figure that has its words.
 for(const id of ['test','event','gp','special','music'])for(const m of movements(id,4)){const f=figureOf(m);assert.ok(court.good[f].length&&court.bad[f].length&&court.best[f].length)}
 for(const line of script()){assert.ok(!/[!—–…]|\.\./.test(line)&&/\.$/.test(line),line);assert.ok(['caller','expert'].includes(voiceOf(line)))}
+// All of it has been recorded: the mark at the end was missing once, and nobody noticed.
+const shelf=new Shelf();shelf.fill(JSON.parse(readFileSync(new URL('../../public/sound/voice/index.json',import.meta.url),'utf8')))
+for(const q of script())assert.ok(shelf.spoken(voiceOf(q),[textOf(q)]),`not recorded: ${q}`)
+const flat=(n:number)=>hands([{name:'',mark:n,coef:1} as never]);assert.deepEqual([flat(7),flat(6),flat(4)],[{clean:true,faults:0},{clean:false,faults:4},{clean:false,faults:8}])
 console.log(`court ok, ${shares.length} tests, speech ${shares.map(x=>Math.round(100*x)+'%').join(' ')}, ${script().length} sentences`)

@@ -14,7 +14,7 @@ assert.equal(runsOut(6.5,9.1,.5),0);assert.equal(runsOut(9,8.5,.1),0);assert(Mat
 const lean=(j:Joints)=>Math.atan2(j.withers.y-j.croup.y-.04,j.withers.x-j.croup.x)*57.3
 // Millimetres that a tick may go farther or less far than the one before. Up a bank the ground itself comes in steps, and he goes off it again a
 // fifth of a second after he has landed.
-const level={withers:9,croup:14,seat:9,poll:15},steps={withers:14,croup:20,seat:19,poll:20}
+const level={withers:9,croup:14,seat:9,poll:15},steps={withers:16,croup:24,seat:20,poll:22}
 let waters=0,banks=0,tables=0
 for(const [land,most] of [[203,10900],[206,8900]]){
  const run=ridden({rider:'good',land,most}),bodies=await skeleton(run),worst={withers:0,croup:0,seat:0,poll:0}

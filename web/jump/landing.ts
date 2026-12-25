@@ -38,6 +38,8 @@ const stands=(speed:number)=>TOLD+.92/Math.max(3.5,speed)
 // they come down side by side, and then the core lets the leading one fall behind less.
 export const leads=(air:boolean,lead:number,side:number,ahead:number)=>air?smooth(.5+ahead/.10):Number(side*lead>0)
 // How far this forefoot is in front of the print of the first one, landing seconds after that touched. The core puts the first one down there.
+// speed is the mean since then: the water slows him down bit by bit from riding 32 on (braked in life.ts), and with the speed of the moment the
+// leading foot slid on by 10 cm. Before that it took all of it in the first tick.
 export const apart=(x:number,speed:number,landing:number)=>x+speed*landing-.699
 // Metres forward for this forefoot. time counts from the touch of the first one, speed in metres a second,
 // leading as above. foot is the height of the leading one in the core once the first one stands. In one landing out of four

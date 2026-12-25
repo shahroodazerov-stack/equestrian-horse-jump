@@ -29,7 +29,7 @@ const placeIn=(run:Run)=>(e:RideEvent)=>{
  if(at)places.set(e,at)
  return at
 }
-export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,at:placeIn(run)})
+export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,saluted:scene.saluted&&run===game?.app.run,at:placeIn(run)})
 told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}
 // The pair on its way in is a ride of its own, which has trotted for 420 ticks before it is
 // seen (web/show/ride-in.ts). What the picture is about just then the show writes down in
@@ -37,9 +37,9 @@ told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}
 const trotted=420
 told.scene=s=>{
  if(!game)return
- const {app,motion}=game,{part,age}=scene
- if(app.screen==='honour'){const at=honour?.trial.state?.at;return at===undefined?undefined:{what:'prizes',age:at,quiet:part==='hymn',lap:part==='lap'?age:undefined,greeted:part==='lap'?scene.greeted:undefined}}
- if(app.screen==='riding'&&app.opening&&app.run&&!app.run.s[0]&&app.run.s!==s&&motion.display!==s&&s[0]>=trotted)return {what:'arrives',age:part==='lane'?0:part==='enters'?age:9,named:part==='named'?age:part==='enters'?0:undefined,quiet:part==='bows'}
+ const {app,motion}=game,{part,age,seen,greeted}=scene
+ if(app.screen==='honour'){const at=honour?.trial.state?.at;return at===undefined?undefined:{what:'prizes',age:at,quiet:part==='hymn',lap:part==='lap'?age:undefined,greeted:part==='lap'?greeted:undefined}}
+ if(app.screen==='riding'&&app.opening&&app.run&&!app.run.s[0]&&app.run.s!==s&&motion.display!==s&&s[0]>=trotted){const since=Math.min(seen,(s[0]-trotted)/120);return {what:'arrives',age:since,sees:since,named:part==='named'?age:part==='enters'?0:undefined,bows:part==='bows'?age:undefined}}
 }
 // How many of the public the present setting wants as figures. It may change while a venue stands.
 const crews={performance:0,balanced:200,cinematic:500}

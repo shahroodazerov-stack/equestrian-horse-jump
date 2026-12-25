@@ -7,7 +7,7 @@ import {riverOf} from '../content/country'
 import {buildings,type Building} from './estate'
 import {regions} from './estate-styles'
 import {skins} from './country-fence'
-import {scatter} from './cells'
+import {nearRows,scatter} from './cells'
 import {noise,type Relief} from './wild-relief'
 import {noiseShader,seat} from './wild-ground'
 import {walk} from './nature/stones'
@@ -110,7 +110,9 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  raise(root,b.village??'',stands,b.rig.sun!>4?.10:.55)
  let turning:T.Mesh|undefined;if(mark&&b.village==='shore'){const g=new T.Group();turning=new T.Mesh(sails(),houseMaterial(.1));turning.name='Mill sails';turning.castShadow=true;turning.position.set(0,14.75,3.9);g.position.set(mark.x,mark.y,mark.z);g.rotation.y=mark.turn;g.add(turning);root.add(g)}
  if(list.length)buildings(root,list,regions[b.style??'weald'] as never,sun,1,false,'Farms and villages')
- const skin=skins(),set=(g:T.BufferGeometry,m:T.Material,at:T.Matrix4[],name:string)=>scatter(root,g,m,at,name,60,name==='Dry stone wall'||name==='Rails'||name==='Posts'?low?180:420:Infinity)
+ const skin=skins(),set=(g:T.BufferGeometry,m:T.Material,at:T.Matrix4[],name:string)=>scatter(root,g,m,at,name,60),
+  // A shadow of a wall far off is a line under it that nobody sees. Near by it is thrown by a plain block.
+  row=(g:T.BufferGeometry,m:T.Material,at:T.Matrix4[],name:string,plain=g)=>nearRows(root,m,at,name,[{g,to:low?180:420}],{g:plain,to:low?80:130,near:48})
  const tinted=(g:T.BufferGeometry,l=1)=>{const n=g.getAttribute('position').count;g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(3*n).fill(l),3));return g}
  const between=(a:T.Vector3,e:T.Vector3,y=1,z=1)=>{const d=e.clone().sub(a),m=new T.Matrix4().makeBasis(d.clone().normalize(),V(0,1,0).cross(d.clone().normalize()).normalize().cross(d.clone().normalize()).negate(),V());const x=d.clone().normalize(),w=x.clone().cross(V(0,1,0)).normalize(),u=w.clone().cross(x);return m.makeBasis(x.multiplyScalar(d.length()),u.multiplyScalar(y),w.multiplyScalar(z)).setPosition(a.clone().add(e).multiplyScalar(.5))}
  // The boards run through what was held for the mares.
@@ -142,8 +144,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
    // A yard of dry limestone: laid courses that lean in, and a row of stones on edge along the top.
    // Old stone in the shade of trees is grey and mossy, a good deal darker than grass in the sun.
    const k=new Kit(),t:C=[.205,.185,.142],top=.98;for(const e of [-1,1])k.face([-.5*e,-.35,.27*e],[.5*e,-.35,.27*e],[.5*e,top,.19*e],[-.5*e,top,.19*e],L.rubble,t);k.face([-.5,top,.19],[.5,top,.19],[.5,top,-.19],[-.5,top,-.19],L.stucco,t)
-   for(let i=0;i<7;i++){const w=noise(i*3.7,2.2),h=.17+.13*w,v=.72+.62*noise(i*5.1,7.3);k.box(-.5+(i+.5)/7,top+h/2-.02,.02*(w-.5),.128+.02*w,h,.36+.10*w,L.stucco,[t[0]*v,t[1]*v,t[2]*v*(.92+.12*w)],.10*(w-.5))}set(k.geometry(),houseMaterial(0),bars,'Dry stone wall')
-  }else{set(tinted(new T.BoxGeometry(1,1,1),.9),wood,bars,'Rails');set(tinted(new T.BoxGeometry(.13,b.fence==='board'?1.7:1.35,.13),.85),wood,posts,'Posts')}
+   for(let i=0;i<7;i++){const w=noise(i*3.7,2.2),h=.17+.13*w,v=.72+.62*noise(i*5.1,7.3);k.box(-.5+(i+.5)/7,top+h/2-.02,.02*(w-.5),.128+.02*w,h,.36+.10*w,L.stucco,[t[0]*v,t[1]*v,t[2]*v*(.92+.12*w)],.10*(w-.5))}row(k.geometry(),houseMaterial(0),bars,'Dry stone wall',new T.BoxGeometry(1,1.49,.44).translate(0,.395,0))
+  }else{row(tinted(new T.BoxGeometry(1,1,1),.9),wood,bars,'Rails');row(tinted(new T.BoxGeometry(.13,b.fence==='board'?1.7:1.35,.13),.85),wood,posts,'Posts')}
  }
  keep.push(...held)
  // One bridge upstream or downstream of a crossing, in sight of it.
