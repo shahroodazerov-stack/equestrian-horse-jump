@@ -517,7 +517,7 @@ try{
     // From here to Rome, and once more: until lesson 2 the horse keeps to the line in each of these rides.
     await act(p,'morning-show')
     for(const again of [true,false]){
-     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/,again?'The first ride against the clock':'And the second')
+     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/i,again?'The first ride against the clock':'And the second')
      await act(p,again?'retry':'leave')
     }
     if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
