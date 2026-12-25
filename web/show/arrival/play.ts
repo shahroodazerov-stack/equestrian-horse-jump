@@ -14,6 +14,7 @@ import {atHome} from '../../../content/home'
 import {say} from '../../../content/text'
 import {input} from '../../app/input'
 import {townOf} from '../../app/format'
+import {settle} from '../../interface/plate'
 import {app} from '../../app/state'
 import {arenas} from './arenas'
 import {country} from './country'
@@ -88,6 +89,8 @@ function off(){
  on=now=undefined;list=[]
  for(const k of ['keydown','click'])removeEventListener(k,press,{capture:true})
  const page=box();page?.classList.remove('arriving');page?.classList.add('arrived');page?.querySelector('.place')?.remove()
+ // What was hidden could not take the cursor.
+ if(page)settle()
 }
 function press(e:Event){
  // Not the keys that belong to the computer.
