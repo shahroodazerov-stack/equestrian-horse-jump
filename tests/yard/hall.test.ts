@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {calendar,places} from '../../content/season-plan'
+import {formerly} from '../../content/circuit'
 import {classes,courseOf} from '../../web/contest'
 import {recordOf} from '../../content/horse'
 import {eveOfParis,burning,dread,ends,glowOf,looksOf,outAt,patience,rowOf,saw,worthOf} from '../../web/yard/hall/rules'
@@ -29,7 +30,8 @@ test('The hall is open on the evening before the Grand Prix of Paris, and on no 
  assert.equal(eveOfParis(career(elsewhere,i),evening(elsewhere,i)),undefined)
  assert.equal(places.paris.site,5)
 })
-const show=paris.find(s=>s.level===5)!,cls=classes(show).find(k=>k.kind==='grandprix'||k.kind==='final')!,course=courseOf(show,1,cls)
+// Water under a fence: the Grand Prix of Paris has none since it was drawn, the one before has.
+const show=paris.find(s=>s.level===5)!,cls=classes(show).find(k=>k.kind==='grandprix'||k.kind==='final')!,course=formerly(places.paris.site!)[0]
 test('There is one thing to look at for each number of the course',()=>{
  const looks=looksOf(course,shy('water'),at),numbers=[...new Set(course.g.filter(g=>g.k).map(g=>g.num))]
  assert.deepEqual(looks.map(q=>q.num),numbers);assert.ok(looks.some(q=>q.kind==='water'&&q.fear>.5));assert.ok(looks.filter(q=>q.kind!=='water').every(q=>q.fear===0))
