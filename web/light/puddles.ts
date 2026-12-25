@@ -13,6 +13,10 @@ import {glassOf,wetNow} from './soak'
 // What can't be seen in a puddle, or lies on the ground that is the mirror.
 const leave=/surface|blades|grass|mist|reflection|shade|halo|glare|dust|water|lash|whiskers|forelock|^Rein |rope|small lights|flash/i
 const low=.30 // metres: whatever stays below this is ground
+// How wet it must be before anything of the mirror is seen. The film on the ground (web/light/soak.ts)
+// takes it in from .05 on, and on sand, which has the thickest, that is at a wetness of .392. From .30
+// on London, damp by .34, drew its whole ring a second time for a picture that nobody saw.
+export const shows=.39
 export function puddles(sc:T.Scene,floor:T.Mesh){
  const target=new T.WebGLRenderTarget(16,16,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),eye=new T.PerspectiveCamera(),glass=glassOf(target.texture)
  const plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4(),look=new T.Vector3(),up=new T.Vector3(),turn=new T.Matrix4(),box=new T.Box3(),size=new T.Vector2(),was=floor.onBeforeRender
@@ -34,7 +38,7 @@ export function puddles(sc:T.Scene,floor:T.Mesh){
   was.call(floor,r,scene,lens,...rest)
   if(busy||scene!==sc||!(lens instanceof T.PerspectiveCamera))return
   glass.seen.value=0
-  if(wetNow()<.30||lens.position.y<.05)return
+  if(wetNow()<shows||lens.position.y<.05)return
   busy=true
   const to=r.getRenderTarget(),automatic=r.shadowMap.autoUpdate,clears=r.autoClear,world=sc.matrixWorldAutoUpdate
   if(to)size.set(to.width,to.height);else r.getDrawingBufferSize(size)
