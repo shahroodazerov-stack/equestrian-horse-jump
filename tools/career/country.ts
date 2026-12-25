@@ -18,7 +18,7 @@ import {keep,lifeOf} from '../../web/yard/record'
 import {moment} from '../../web/yard/life'
 import * as K from '../../web/career'
 import {classes,courseOf,off,sheets,standings,waited,waiting,type Class} from '../../web/contest'
-import {galloped,strain} from '../../web/career/riding'
+import {byTheClock,galloped,strain} from '../../web/career/riding'
 import {lineups,people,ranking,stamp,type Sheet} from '../../web/rivals'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -90,7 +90,7 @@ export const rideAs=(e:Entry,who:Who,seed:number,version:number)=>{
  return a==='flat'||a==='own'?flatOut(e.course,day,+n,a==='own'?presets.club:presets.guided):ridden(e.course,day,who as 'good',{seed})
 }
 // What the judges of the career make of it.
-export const sheetOf=(r:Ride):Sheet=>[r.result.score+(r.version>=galloped&&r.result.status===1&&waited(r.c,r.events)?waiting:0),Math.round(r.result.time*100)/100,r.result.status===1?0:r.result.status===6?2:1]
+export const sheetOf=(r:Ride):Sheet=>[r.result.score+(r.version>=byTheClock&&r.result.status===1&&waited(r.c,r.events)?waiting:0),Math.round(r.result.time*100)/100,r.result.status===1?0:r.result.status===6?2:1]
 const dir=process.env.KEEP??'/tmp/country'
 export const kept=(version:number):Kept[]=>readdirSync(dir).filter(f=>f.startsWith(version+'-')).flatMap(f=>JSON.parse(readFileSync(dir+'/'+f,'utf8')) as Kept[])
 // Every round among the fields of some worlds. In a class with dressage before it he has the

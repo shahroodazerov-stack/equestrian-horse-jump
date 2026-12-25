@@ -16,8 +16,8 @@ const cores:{last:number,file:string}[]=[
  {last:30,file:'ride30.wasm'}
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own line with a
-// schooled horse, sim/old/29. In the country he gallops on 27, and in the ring he is
-// ridden on 30, sim/ride30.cpp: with every help on the canter is ridden for him, the big fence is not.
+// schooled horse, sim/old/29. In the ring and in the country he is ridden on 30, sim/ride30.cpp:
+// with every help on the canter is ridden for him, the big fence in the ring is not.
 export const newest=(mode:number)=>mode===1?29:30
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.

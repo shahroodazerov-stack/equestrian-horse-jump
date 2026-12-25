@@ -20,7 +20,7 @@ import {noteRound} from '../../ride/better'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
-import {aidsOf,helpNow,helpOn,steer} from '../../interface/aids'
+import {helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
 import {forRide} from '../../interface/tack'
@@ -65,7 +65,7 @@ export function begin(again=false){
  const from=app.screen
  // A championship and the career say themselves which riding they are ridden on,
  // because their rivals were measured against it. The career brings its own horse.
- const day=free.lent??(app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse,aidsOf(app.cfg).takeOff):undefined);if(day)app.tiredFrom=day.fatigue
+ const day=free.lent??(app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined);if(day)app.tiredFrom=day.fatigue
  const version=day?.version??(app.course.entry?ratedVersion:app.lessonAt>=0?schoolVersion:app.round?ridingOf(app.round,app.course):newest(app.course.mode))
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})

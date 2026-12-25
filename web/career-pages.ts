@@ -39,7 +39,6 @@ import {rival} from './career/rival'
 import {atGate,atNight,type Said} from './career/foe'
 import {news,type When} from './career/sudden'
 import type {Session,Trained} from './career/training'
-import {high} from './career/leg'
 import {goalNotes,oddBox,sessionEnd} from './career/pages/goals'
 import {greatDay} from './career/pages/greatday'
 import {greatOf} from './career/day'
@@ -444,7 +443,7 @@ export function careerPages(h:Host){
    const green=!y.log.length&&!stage,foe=stage?foeSays(atGate(c,t)):'',voice=green||foe?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
    // On the page before the ride there is room for one thing: something to decide, somebody
    // who speaks, or the line of this course that you know from home.
-   word=oddBox(happens('before'))||foe||legs(t.course)||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course)||lastHere(c,s,k,fl));h.preview(false);return
+   word=oddBox(happens('before'))||foe||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course)||lastHere(c,s,k,fl));h.preview(false);return
   }
   const list=K.order(y,k,l,stage),mine=list.findIndex(q=>!q.id),lead=K.chase(y,k,l,stage)
   // What each rider brings into a later round, and the place in the class of those who have gone.
@@ -458,9 +457,6 @@ export function careerPages(h:Host){
   whole_(ui.querySelector('.campaign .full'),ui.querySelector('.order .me'))
   h.preview(true)
  }
- // Said on the way into the first class over 1.30 m, and never again once it was ridden. The
- // mark has the name of a person, because those are the ones that `heard` never drops.
- const legs=(c:Course)=>high(c)&&!h.help()&&!state().heard?.includes('met.leg')?`<p class="says">${(h.keyed??String)(tr`From 1.35 m on a horse jumps better from your own leg than from the leg help. {jump}, once a stride, with Leg off under Assists.`)}</p>`:''
 
  // --- After the round -----------------------------------------------------------
  // Rounds, faults and prizes of one class.
@@ -494,7 +490,6 @@ export function careerPages(h:Host){
   if(session&&!session.out){session.out=now().trained(session.h,session.q.id,r.events,r.result)??{n:0,need:session.q.need,done:false};if(session.out.done)session.out.gives=hosts.eases(session.q)??session.out.gives;return[]}
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
-  if(legs(c))(state().heard??=[]).push('met.leg')
   yardSays=because(r)
   const seen=D.describe(life());if(seen)D.after(r,seen)
   let part:number|undefined
