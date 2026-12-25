@@ -102,7 +102,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const slack=kept?1:0,d=near.distanceTo(s.at),eye=hold.at.subVectors(camera.position,s.at).normalize(),p=near_.copy(s.at).project(camera),far=s.at.distanceTo(shoulderAt(camera,other_(),s.at,shoulder))
    // Not under the other arm.
    hold.to.subVectors(right.elbow,near);const k=clip(hold.out.subVectors(s.at,near).dot(hold.to)/Math.max(1e-4,hold.to.lengthSq())),under=hold.out.addScaledVector(hold.to,-k).length()
-   fits=d>.235-.035*slack&&d<.70+.24*slack&&eye.dot(s.out)>.34-.12*slack&&Math.abs(p.x)*wide<wide-.16+.10*slack&&p.y>-.86-.1*slack&&p.y<.80+.1*slack&&far<.80+.16*slack&&under>.15-.04*slack&&!crosses(s.at)
+   fits=d>.235-.035*slack&&d<.70+.24*slack&&eye.dot(s.out)>.34-.12*slack&&Math.abs(p.x)*wide<Math.max(wide-.16,wide*.82)+Math.min(.10,wide*.12)*slack&&p.y>-.86-.1*slack&&p.y<.80+.1*slack&&far<.80+.16*slack&&under>.15-.04*slack&&!crosses(s.at)
   }
   if(!kept){
    if(!fits||o.u<1&&o.on>.02)return false
