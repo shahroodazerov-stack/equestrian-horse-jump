@@ -5,6 +5,7 @@
 import type {Object3D} from 'three'
 import type {Course,Gate} from '../../content/courses'
 import {asHome} from '../../content/home'
+import {floorOf} from '../../content/small'
 import {turned,type Disc} from '../arena/ring-plan'
 import {standsAt} from '../home/people'
 import {onVenue} from '../venue/parts'
@@ -14,11 +15,11 @@ const name=(c:Course)=>{const q=asHome(c);return q.id+' '+(q.circuit?.site??'')}
 let ground:{of:string,things:Disc[],free?:Free}={of:'',things:[]}
 export const things=(c:Course):Disc[]=>emptier.get(c)?.things??(name(c)===ground.of?ground.things:[])
 // The garden in each corner, see web/corners.ts.
-const corner=[-1,1].flatMap(x=>[-1,1].map((z):Disc=>({x:x*42,z:z*57,r:2.7,h:2.4})))
+const corners=(c:Course)=>{const f=floorOf(c);return [-1,1].flatMap(x=>[2-f.north,f.south-2].map((z):Disc=>({x:x*(f.half-2),z,r:2.7,h:2.4})))}
 export function survey(c:Course,scene:Object3D){
  const list:Disc[]=[...scene.userData.ringThings?.things??[]]
  // At home there is no garden, but the trainer stands in the ring.
- if(c.home)list.push({...standsAt(c),r:.8,h:1.8});else if(c.mode===0||c.mode===3)list.push(...corner)
+ if(c.home)list.push({...standsAt(c),r:.8,h:1.8});else if(c.mode===0||c.mode===3)list.push(...corners(c))
  // The boxes of flowers beside the fences, as a row of circles.
  for(const o of scene.children)if(o.name==='Flower border'&&o.userData.half){
   const [a,b]=o.userData.half as [number,number],n=ceil(a/b),r=b*1.15

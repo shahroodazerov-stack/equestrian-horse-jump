@@ -2,6 +2,7 @@
 // bend, past the fences and away from the boards, long enough to come back to
 // a walk. Pure geometry, so that it can be tried on every course.
 import type {Course,P} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {mostHelp} from '../../content/ride-events'
 import {coreVersion} from '../ride/core'
 import type {Run} from '../run'
@@ -45,9 +46,10 @@ function look(c:Course,u:number,v:number,yaw:number,wide:number):Out{
 export type Tripod={at:At,near:number}
 export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
  const way=[32,38,44,50,56,60].map(i=>path[i]).filter(Boolean),mid=way[2],by=path.slice(24)
+ const f=floorOf(c)
  let best:Tripod|undefined,cost=1e9
  for(const up of [1.55,2.7,4.2,6])for(const far of [11,13,9.5,15.5,18])for(let k=0;k<20;k++){
-  const a=k*PI/10,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(abs(x)>40||abs(v)>53)continue
+  const a=k*PI/10,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(abs(x)>f.half-4||v<6-f.south||v>f.north-6)continue
   const near=min(...by.map(p=>hypot(p[0]-x,p[1]-v)));if(near<6.5||free(c,x,v)<.7)continue
   const at:At=[x,up,-v];if(way.some(p=>{const to:At=[p[0],1.3,-p[1]];return sight(c,at,to)<.1||open(c,at,to)<.5}))continue
   // From the front at first, and with what the place is known for behind him: the way he goes against the way to the lens.

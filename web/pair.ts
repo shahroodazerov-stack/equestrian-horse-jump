@@ -514,7 +514,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore,revision>=23)),carry=0
    const leadingNow=fore&&landing_?leads(air,s[8],side,(s[60]-s[52])*side):0
-   if(xc&&revision>=26)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
+   if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
     toe.x+=carryFore
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)

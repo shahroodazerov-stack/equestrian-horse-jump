@@ -2,7 +2,7 @@
 // the railing of the balcony, curled brackets where a rib leaves its pier.
 import * as T from 'three'
 import {canvasTexture} from '../mesh'
-import {bay,cross,ribs,type P3} from './palais-form'
+import {cross,gallery,nave,onSide,paired,ribs,type P3} from './palais-form'
 import type {Iron} from './palais-iron'
 import {volute} from './palais-stair'
 import type {Work} from './parts'
@@ -10,8 +10,8 @@ import {paint} from './surfaces'
 
 const {sin,cos,PI,abs}=Math
 const U:P3=[0,1,0]
-// The piers that carry a pair of ribs.
-export const paired=[-1,1].flatMap(s=>[0,2,4].map(j=>s*(cross.pier+j*bay)))
+export {paired}
+// u runs along a long wall from its middle.
 const carries=(z:number)=>paired.some(p=>abs(p-z)<.1)
 
 // ---------------------------------------------------------------- thin work, drawn once
@@ -44,7 +44,7 @@ function pattern(low:boolean){
 }
 export function smithwork(low:boolean){
  const p:number[]=[],n:number[]=[],uv:number[]=[],ix:number[]=[],v1=1-TOP/H,v0=v1-40/H
- for(const [side,half,count] of [[0,63,14],[1,78,18],[2,63,14],[3,78,18]]){const d=side%2?63:78,a=side*PI/2,pitch=2*half/count,at=(u:number,y:number,o:number)=>{p.push(-(d-o)*sin(a)+u*cos(a),y,-(d-o)*cos(a)-u*sin(a));n.push(sin(a),0,cos(a))}
+ for(const side of [0,1,2,3]){const half=gallery.half[side],count=gallery.bays[side],a=side*PI/2,pitch=2*half/count,at=(u:number,y:number,o:number)=>{p.push(...onSide(side,u,y,o));n.push(sin(a),0,cos(a))}
   const sheet=(u0:number,u1:number,y0:number,y1:number,o:number,q:number[])=>{const k=p.length/3;at(u0,y0,o);at(u1,y0,o);at(u1,y1,o);at(u0,y1,o);uv.push(q[0],q[1],q[2],q[1],q[2],q[3],q[0],q[3]);ix.push(k,k+1,k+2,k,k+2,k+3)}
   for(let j=0;j<count;j++){const u=-half+j*pitch;if(!(side===0&&abs(u+pitch/2)<9))for(const e of [0,.5])sheet(u+e*pitch,u+(e+.5)*pitch,10.56,11.40,1.05,[0,.01,1,v0])
    if(j&&!(side%2&&abs(u)<cross.pier-1))sheet(u-pitch/2,u+pitch/2,12.746,17.446,-.02,[0,v1,1,1])}}
@@ -54,17 +54,17 @@ export function smithwork(low:boolean){
 
 // ---------------------------------------------------------------- piers and brackets
 export function piers(w:Work,k:Iron,globe:(x:number,y:number,z:number,r:number)=>void,low:boolean){
- const {b}=w,S=paint('stone',0xcdbf9d),[xo]=ribs.outer,[xi]=ribs.inner
- for(const s of [-1,1])for(const [j,z] of paired.entries()){
-  const great=abs(z)===cross.pier,e=great?1.15:.85,X=(x:number)=>s*x,y0=ribs.foot
+ const {b}=w,S=paint('stone',0xcdbf9d),[xo]=ribs.outer,[xi]=ribs.inner,xm=(xo+xi)/2
+ for(const s of [-1,1])for(const [j,z0] of paired.entries()){
+  const z=nave.z+z0,great=abs(z0)===cross.pier,e=great?1.15:.85,X=(x:number)=>s*x,y0=ribs.foot
   // Three courses of stone with a chamfered shoulder, and base plates held by nuts.
-  b.slab(S,X(61.8),.42,z,3.5,.84,2*e+2.0,'b');b.slab(S,X(61.8),1.0,z,3.1,.36,2*e+1.6,'b');k.tone=(j*.31+.2)%1;for(const q of [-e,e])for(const x of [xi,xo])k.bar([X(x),y0,z+q-.45],[X(x),y0,z+q+.45],.8,.09)
+  b.slab(S,X(xm),.42,z,3.5,.84,2*e+2.0,'b');b.slab(S,X(xm),1.0,z,3.1,.36,2*e+1.6,'b');k.tone=(j*.31+.2)%1;for(const q of [-e,e])for(const x of [xi,xo])k.bar([X(x),y0,z+q-.45],[X(x),y0,z+q+.45],.8,.09)
   // Collars: where the balcony is hung from the pier, and where the arch begins.
   for(const [y,h,o] of [[9.45,.5,.16],[10.6,.16,.10],[11.35,.34,.14]]){const a=xi-o,c=xo+o,q=e+.46+o*.4,P:P3[]=[[X(a),y,z-q],[X(a),y,z+q],[X(c),y,z+q],[X(c),y,z-q]];for(let i=0;i<4;i++)k.bar(P[i],P[(i+1)%4],.10,h)}
   if(low)continue
   const N:P3=[s,0,0]
   for(const f of [-1,1]){
-   const F:P3=[0,0,f],q=z+f*(e+.42),x=X(61.0),R=great?1.18:1,at=(u:number,y:number,o=0):P3=>[X(61.0+o),y,q+f*u*R]
+   const F:P3=[0,0,f],q=z+f*(e+.42),x=X(xi+.3),R=great?1.18:1,at=(u:number,y:number,o=0):P3=>[X(xi+.3+o),y,q+f*u*R]
    // A strap leaves the pier, leans out over the balcony and ends in a curl, as fern does.
    const lean=(h:number,r:number,t:number)=>Array.from({length:12},(_,i):P3=>{const a=PI/2*.96*i/11;return at(r*(1-cos(a)),11.5+t+h*sin(a))})
    for(const [h,r,t,c] of [[4.6,2.7,0,.46],[3.2,1.65,.3,.34],[1.9,.85,.5,.24]] as const){const l=lean(h,r,t);k.ribbon(l,.26,.09,N);const g=l[11];k.ribbon(volute([x,g[1]-c,g[2]+f*.05],F,U,c,c*.22,PI/2,-1.35,14),.20,.07,N)}

@@ -1,6 +1,12 @@
 // Two riders in turns: who has won, who goes first, and that the same course waits for both.
 import assert from 'node:assert/strict'
 import {begin,compare,heights,next,other,put,restored,saddle,winner,type Setup} from '../../web/interface/duel'
+import {parts,surname} from '../../web/interface/names'
+import type {Line} from '../../web/show'
+import {comment} from '../../web/show/commentary'
+import {fromSingle} from '../../web/show/from-single'
+import {en} from '../../web/show/lines/en'
+import type {Moment} from '../../web/show/moments'
 import {hash} from '../../web/sim'
 import type {Ride} from '../../web/vault'
 const setup:Setup={sides:[{name:'Anna',horse:0,help:'guided'},{name:'Tom',horse:2,help:'expert'}],site:5,tall:120}
@@ -20,3 +26,17 @@ put(d,ride(0,45));next(d);put(d,ride(0,45));assert.equal(winner(d),-1);assert.de
 for(const tall of heights){const c=begin({...setup,tall}).course;assert.ok(c.len>200&&c.len<520,'A short course: '+c.len);assert.ok(Math.abs(Math.max(...c.g.filter(g=>g.k).map(g=>g.h))-tall/100)<.11)}
 assert.deepEqual(restored(JSON.stringify(setup),['a','b']),setup);for(const bad of [null,'','{}','7',JSON.stringify({...setup,site:99}),JSON.stringify({...setup,sides:[]})])assert.equal(restored(bad,['a','b']).sides[1].name,'b')
 console.log('Two riders: the better one goes first, the other one sees what there is to beat')
+// A name is words on a page, whatever somebody types or an old save holds.
+assert.deepEqual(restored(JSON.stringify({...setup,sides:[{...setup.sides[0],name:'<i>A&B'},{...setup.sides[1],name:'<b>'}]}),['a','b']).sides.map(s=>s.name),['iAB','b'])
+// The names as they come: a number is not a family name.
+assert.deepEqual([parts('Rider 2'),parts('Anna B'),parts('Elena Vardis')],[{first:'',family:'Rider 2'},{first:'',family:'Anna B'},{first:'Elena',family:'Vardis'}]);assert.equal(surname('Rider 2'),'RIDER 2')
+// Nobody has won while the other one still has to ride. After him the class is over.
+{
+ const c=begin(setup).course,you={name:'Anna',team:'GRE',horse:'Thalia'},his:Line={name:'Tom',team:'GER',horse:'Valentin',faults:4,time:44}
+ for(const [rows,more,start] of [[[],1,{pos:1,of:2}],[[his],0,{pos:2,of:2}]] as const){
+  const s=fromSingle(c,0,you,rows,'only',undefined,more)!;assert.deepEqual(s.start,start)
+  let over=0
+  for(let seed=0;seed<40;seed++)for(const q of comment(en,c,s,seed,[{kind:'finish',at:6000,faults:0,clock:43}] as unknown as Moment[],undefined,9,8).said)if(/that’s the class|it holds|\bwins\b/i.test(q.text))over++
+  assert.equal(over>0,!more,more?'Said too soon':'Nobody says who has won')
+ }
+}

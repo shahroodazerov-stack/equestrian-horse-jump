@@ -15,7 +15,7 @@ export const irises:Iris[]=[
  {outer:[.046,.023,.010],inner:[.135,.066,.024],ring:.62},                  // hazel brown
  {outer:[.018,.0085,.0045],inner:[.052,.022,.0085],ring:.5},                 // dark brown
  {outer:[.060,.092,.098],inner:[.135,.135,.088],ring:.70},                  // grey green
- {outer:[.032,.066,.140],inner:[.090,.150,.215],ring:.72},                  // deep blue
+ {outer:[.036,.062,.106],inner:[.100,.142,.178],ring:.72},                  // blue, with the grey in it that every blue eye has
  {outer:[.024,.0115,.0058],inner:[.078,.034,.0125],ring:.45},               // very dark brown
  {outer:[.060,.090,.070],inner:[.170,.172,.094],ring:.58}]                  // grey green, lighter than the third
 
@@ -77,11 +77,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      #endif
      vec3 ground=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz)*.31831;
      sky=mix(sky,ground*vec3(.10,.10,.12),under);
-     // The brightest patch of sky under the peak, on the side of the sun: the light in the eye.
-     #if NUM_DIR_LIGHTS>0
-      vec3 s_=turn*(transpose(frame_)*directionalLights[0].direction);vec3 g_=normalize(vec3(1.,tan(top-.13),.42*sign(s_.z)));float spot=acos(clamp(dot(h,g_),-1.,1.));
-      sky+=smoothstep(.115,.075,spot)*soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*9.;
-     #endif
      return mix(sky,flesh_*ground*1.2,smoothstep(-.75,-1.15,el+.35*max(0.,-az)));
     }`)
    .replace('#include <map_fragment>',`
@@ -131,11 +126,23 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
      reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
+     // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
+     // from the lens, but it is kept where a photographer wants it, high at the edge of the iris and never in the pupil,
+     // and below the lid. Both eyes have it in the same place, or they look at two things. From far away it is less
+     // than a point wide: then it is drawn wider and weaker, so that no eye loses it.
+     #if NUM_DIR_LIGHTS>0
+      vec3 s_=turn*(transpose(frame_)*directionalLights[0].direction);float sun_=sign(s_.z);
+      vec3 half_=normalize(normalize(transpose(frame_)*geometryViewDir)+transpose(turn)*normalize(vec3(1.,tan(brim.x-.13),.42*sun_)));
+      vec3 ahead_=turn*vec3(1.,0.,0.);float t0=clamp((atan(ahead_.z*side_,ahead_.x)-lids[k_])/lids[k_+1],-1.,1.),roof_=mix(lids[k_+2],lids[k_+3],t0*.5+.5)+sqrt(1.-t0*t0)*(lids[k_+4]+lids[k_+5]*t0+lids[k_+6]*t0*t0)-shut*.72-asin(ahead_.y);
+      vec2 at_=half_.yz/.52;at_.x=clamp(at_.x,.34,.62);at_*=clamp(length(at_),.52,.70)/max(length(at_),1e-3);at_.x=min(at_.x,roof_/LIM-.26);
+      vec2 off_=normalize(transpose(frame_)*clear_).yz/.52-at_;float soft2=length(fwidth(off_)),wide_=max(.155,.55*soft2);
+      reflectedLight.indirectSpecular+=smoothstep(wide_*1.18,wide_*.72,length(off_*vec2(1.,.82)))*pow(.155/wide_,1.7)*soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.30*wet_*step(.0,b_.x)*(1.-shut);
+     #endif
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
      reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95;}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-2'
+ m.customProgramCacheKey=()=>'living-eye-4'
  return m
 }

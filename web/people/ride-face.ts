@@ -48,12 +48,12 @@ export function looking(tau:number):Part{
  const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes)
  // In the last stride the lips close and the jaw sets.
  const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
- return {browDownL:.42*brow+.10*set,browDownR:.36*brow+.12*set,cheekL:.17*eyes+.05*set,cheekR:.20*eyes+.05*set,press:.40*set,noseL:.02*brow,noseR:.02*brow}
+ return {browDownL:.32*brow+.10*set,browDownR:.27*brow+.12*set,cheekL:.17*eyes+.05*set,cheekR:.20*eyes+.05*set,press:.22*set,noseL:.02*brow,noseR:.02*brow}
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known.
 export function effort(t:number,fly:number):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
- return {browDownL:.50*brow,browDownR:.40*brow,cheekL:.20*eyes,cheekR:.16*eyes,wide:.16*eyes,press:.62*mouth,down:.14*mouth,noseL:.12*mouth,noseR:.09*mouth}
+ return {browDownL:.30*brow,browDownR:.24*brow,cheekL:.18*eyes,cheekR:.14*eyes,wide:.24*eyes,press:.30*mouth,down:.10*mouth,noseL:.12*mouth,noseR:.09*mouth}
 }
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)

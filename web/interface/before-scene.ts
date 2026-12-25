@@ -135,6 +135,8 @@ export function fly(f:Flight){
  flight=f;app.opening=true;app.openUntil=Infinity
  if(f.line&&!f.line.mesh.parent)app.view.scene.add(f.line.mesh)
 }
+// The ride begins somewhere else: this view stays until its first picture is there.
+export function stay(f:Flight){look(f.from);app.view.lend(eye,{focus:Math.hypot(...f.from.at),aperture:0,travel:undefined})}
 export const flying=()=>!!flight
 export const skip=()=>{if(flight?.begun)app.openUntil=1}
 // The picture of the ride is there: now the time of the way down runs.

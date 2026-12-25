@@ -113,7 +113,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  }
  // Hand, scoop and what is in it, as the pointer has them now.
  function hold(){
-  const c=set.camera,cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion),open=s.carry==='treat'||s.treat>0,on=s.phase==='fill'||open||s.pour>0
+  const c=set.camera,cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion),open=s.carry==='treat'||s.treat>0,on=open||!!s.carry||s.pour>0   // an empty hand stays with the player and does not hang over the trough
   palm.visible=open;for(const [k,g] of Object.entries(sweets))g.visible=s.carry==='treat'&&s.treat<.985&&k===treat;arm.show(on);scoop.visible=on&&(s.carry==='oats'||s.carry==='balancer');full.visible=s.carry==='oats'&&s.pour<.8;dose.visible=s.carry==='balancer'&&s.pour<.8;lock.visible=s.carry==='hay'&&s.pour<.55
   if(on){
    const m=open?palm.matrix:fist.matrix

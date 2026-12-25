@@ -11,14 +11,17 @@ export function lay(world:T.Object3D,colour=new T.Color(.40,.34,.25),second=new 
  const {rows,ring,thick}=rope,nv=(rows+1)*(ring+1),pos=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),col=new Float32Array(3*nv),idx:number[]=[]
  for(let i=0;i<rows;i++)for(let j=0;j<ring;j++){const k=i*(ring+1)+j;idx.push(k,k+1,k+ring+1,k+1,k+ring+2,k+ring+1)}
  const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(idx)
- const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.94}),mesh=new T.Mesh(g,m);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.name='Rope';world.add(mesh)
+ const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.94}),mesh=new T.Mesh(g,m);
+ // On the outline of a thin strand the colour is read a little outside of it, and there it can fall below nothing.
+ m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=clamp(vColor.rgb,0.,1.);')}
+ mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.name='Rope';world.add(mesh)
  const p=V(),q=V(),t=V(),n=V(1,0,0),b=V(),line=Array.from({length:rows+1},()=>V())
  // `from` the ring, `into` and `out` the two ends of the fist, `long` the rope
  // between ring and hand. `free` lets go of it: the hand end falls.
  function set(from:T.Vector3,into:T.Vector3,out:T.Vector3,long:number,swing:T.Vector3,spare?:readonly [T.Vector3,T.Vector3]){
   const d=from.distanceTo(into),L=max(long,d*1.0006),sag=d*sqrt(.375*(L/d-1)),knots:T.Vector3[]=[]
   // A hanging rope is close to a parabola as long as it is not very slack.
-  for(let k=0;k<=9;k++){const u=k/10;knots.push(from.clone().lerp(into,u).add(V(0,-4*sag*u*(1-u),0)))}
+  for(let k=0;k<=9;k++){const u=k/10;knots.push(from.clone().lerp(into,u).add(V(0,-4*sag*u*(1-u),0)).addScaledVector(swing,L>d*1.01?4*u*(1-u)*.8:0))}
   knots.push(into.clone(),out.clone())
   const down=out.clone().sub(into).normalize()
   // What is left over lies in the other hand, in a bight that hangs between the two.
