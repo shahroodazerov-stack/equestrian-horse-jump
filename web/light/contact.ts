@@ -106,40 +106,6 @@ export function grounded(m:T.Material){
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
 }
 
-// ---- Under his own hands ------------------------------------------------------
-// From the saddle his fists and forearms are the nearest things of all, a finger's breadth over the coat, and they
-// seemed to float there because nothing darkened under them. Four capsules, two for the fists and two for the forearms,
-// take away the light of the coat, the plaits and the short hair below them. Only in that picture: elsewhere the first
-// radius is nought and nothing is worked out.
-export const hands={thick:[.038,.044],from:.03,to:.10,sun:.5} as const // half the thickness of a fist and of a sleeve, the metres between them and the coat from which the shade fades and at which it is gone, and how much of it the straight light loses as well
-export const grips={handA:{value:Array.from({length:4},()=>new T.Vector4(0,-9,0,0))},handB:{value:Array.from({length:4},()=>new T.Vector4(0,-9,0,0))}}
-// So much of the light is left at a point of the coat with this normal. JavaScript and shader say the same.
-export function underHand(p:readonly number[],n:readonly number[],a:readonly number[],b:readonly number[],r:number){
- const u=[0,1,2].map(i=>b[i]-a[i]),w=[0,1,2].map(i=>a[i]-p[i]),t=min(1,max(0,-(w[0]*u[0]+w[1]*u[1]+w[2]*u[2])/max(u[0]*u[0]+u[1]*u[1]+u[2]*u[2],1e-6))),q=w.map((v,i)=>v+u[i]*t),d=max(hypot(q[0],q[1],q[2]),1e-4)
- const face=max(0,.3+.7*(q[0]*n[0]+q[1]*n[1]+q[2]*n[2])/d),k=min(1,max(0,(d-r-hands.from)/(hands.to-hands.from)))
- return 1-min(.82,(r/max(d,r))**1.6*face)*(1-k*k*(3-2*k))
-}
-const handShader=`
- uniform vec4 handA[4],handB[4];
- float underHands(vec3 p,vec3 n){
-  float open=1.;
-  for(int i=0;i<4;i++){
-   float r=handA[i].w;if(r<=0.)break;
-   vec3 u=handB[i].xyz-handA[i].xyz,w=handA[i].xyz-p;
-   vec3 q=w+u*clamp(-dot(w,u)/max(dot(u,u),1e-6),0.,1.);float d=max(length(q),1e-4);
-   if(d>r+${hands.to.toFixed(3)})continue;
-   open*=1.-min(.82,pow(r/max(d,r),1.6)*max(0.,.3+.7*dot(q,n)/d))*(1.-smoothstep(${hands.from.toFixed(3)},${hands.to.toFixed(3)},d-r));
-  }
-  return open;
- }`
-const under=new WeakSet<T.Material>()
-export function handled(m:T.Material){
- if(under.has(m)||!(m instanceof T.MeshStandardMaterial))return
- under.add(m)
- lastLight(m,'-hands',handShader,`if(handA[0].w>0.){float o_=underHands(cameraPosition-vViewPosition*mat3(viewMatrix),normalize(normal*mat3(viewMatrix)));
-  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_*o_;reflectedLight.directDiffuse*=mix(1.,o_,${hands.sun.toFixed(2)});reflectedLight.directSpecular*=o_;}`,grips)
-}
-
 // ---- The capsules ----------------------------------------------------------
 type End={bone:number,at:T.Vector3}
 type Limb={mesh:T.SkinnedMesh,a:End,b:End,r:number}
@@ -148,7 +114,6 @@ const horse:[RegExp][]=[
  [/^(Spine|LRibs|RRibs|Chest)$/],[/^(Pelvis|Loin|LHHip|RHHip)$/],[/^(NeckRoot|Neck)$/],[/^(Nape|Poll|Jaw|[LR]Nostril)$/],
  ...['LH','RH'].flatMap(s=>[[RegExp(`^${s}(Upper|Stifle)$`)],[RegExp(`^${s}(Lower|Hock)$`)],[RegExp(`^${s}(Cannon|Fetlock)$`)],[RegExp(`^${s}(Foot|Pastern)$`)]] as [RegExp][]),
  ...['LF','RF'].flatMap(s=>[[RegExp(`^${s}(Upper|Elbow|Lower)$`)],[RegExp(`^${s}(Carpus|Cannon|Fetlock)$`)],[RegExp(`^${s}(Foot|Pastern)$`)]] as [RegExp][])]
-export const fists:[RegExp][]=[[/^HandL$/],[/^HandR$/],[/^(Fore|Twist)L$/],[/^(Fore|Twist)R$/]]
 const rider:[RegExp][]=[[/^(Lumbar|Thorax|Pelvis|Clav[LR])$/],[/^(ThighL|HipL|KneeL)$/],[/^(ThighR|HipR|KneeR)$/]]
 // Lay a capsule through the skin that hangs on these bones: along its longest way,
 // as thick as the skin lies away from that line.
@@ -192,13 +157,6 @@ export function follow(list:readonly Limb[],zenith:number){
   if(!i){x=(a.x+b.x)/2;y=(a.y+b.y)/2;z=(a.z+b.z)/2}
  }
  shade.bodyAt.value.set(x,y,z,zenith)
-}
-
-// The hand of the suit is stretched flat until the shader closes it, so its thickness is given and not measured.
-export const armsOf=(suit:T.SkinnedMesh)=>limbs(suit,fists).map((l,i)=>({...l,r:hands.thick[i<2?0:1]}))
-// The fists, only while the picture is his own. Without them the first radius is nought.
-export function grasp(list:readonly Limb[],seen:boolean){
- for(let i=0;i<4;i++){const l=seen?list[i]:undefined,a=grips.handA.value[i],b=grips.handB.value[i];if(l){place(l,l.a,a,l.r);place(l,l.b,b,l.r)}else a.set(0,-9,0,0)}
 }
 
 // ---- What stands still ------------------------------------------------------
@@ -287,12 +245,12 @@ const floors=/^(Competition surface|Pressed sand|Standing blades|Distant blades)
 let busy=false
 onVenue('contact',({scene,course,low})=>{
  shade.openBox.value.set(0,0,0,0);shade.openSky.value=null;shade.bodyAt.value.y=-99
- for(const a of [...shade.bodyA.value,...grips.handA.value])a.set(0,-9,0,0)
+ for(const a of shade.bodyA.value)a.set(0,-9,0,0)
  noFeet()
  if(low)return
  footIn(course)
  const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
- let pair:T.Object3D|undefined,list:Limb[]=[],arms:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
+ let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
  // The picture of the soft dark that lay under him until now, see web/venue/shade.ts.
  scene.userData.contact=true
  const before=scene.onBeforeRender
@@ -305,8 +263,7 @@ onVenue('contact',({scene,course,low})=>{
    const body=pair.getObjectByName('Thalia') as T.SkinnedMesh,suit=pair.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    // The horse, the short hair at its outline and its shoes. The rider never gets that low.
    pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
-   list=[...limbs(body,horse),...suit?limbs(suit,rider):[]];arms=suit?armsOf(suit):[]
-   if(arms.length)pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||/^(Button plaits|thread|wisps|Mane)$/.test(o.name)))for(const m of [o.material].flat())handled(m)})
+   list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
    scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m)})
   }
   if(stale&&box){
@@ -314,7 +271,7 @@ onVenue('contact',({scene,course,low})=>{
    try{picture?.dispose();picture=fromAbove(r,scene,box,[pair],zenith);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
    finally{busy=false}
   }
-  follow(list,zenith);grasp(arms,!!pair.userData.eyes)
+  follow(list,zenith)
  }
  return {update:s=>treadAt(course,s),change(){stale=!!box},dispose(){scene.onBeforeRender=before;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })

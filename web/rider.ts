@@ -131,7 +131,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   ...(home?[]:xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc||!!home,kit.buttons)]]
- const bare={value:0},sleeve={bare_:bare},jaw={value:new T.Vector4()},open={value:Array<number>(10).fill(SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
+ const bare={value:0},empty=new T.Vector2(),sleeve={bare_:bare,empty_:{value:empty}},jaw={value:new T.Vector4()},open={value:Array<number>(10).fill(SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc||home?'silk':'wool',pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
  let dark:ReturnType<typeof faceShadow>|undefined
@@ -194,7 +194,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // The fist round the rein: 0 the fingers open as when one gives it, .5 the soft fist of every
  // stride, 1 closed hard. And the hand that lets go of it altogether and lies flat, 0 to 1.
  const fist=[.5,.5],straight=[0,0],held=(side:number)=>{open.value.fill(stateOf(fist[side],straight[side]),5*side,5*side+5)}
- const grip=(side:number,closed:number)=>{fist[side]=closed;held(side)},spread=(side:number,much:number)=>{straight[side]=much;held(side)}
+ const grip=(side:number,closed:number)=>{fist[side]=closed;held(side)},spread=(side:number,much:number,off=much)=>{straight[side]=much;empty.setComponent(side,off);held(side)}
  // Each finger by itself, thumb first, in the states of hands.ts: 2 open, 3 the soft fist, 4 closed hard. much: how far that counts.
  const finger=(side:number,states:readonly number[],much=1)=>{for(let i=0;i<5;i++){const k=5*side+i;open.value[k]+=much*(states[i]-open.value[k])}}
  // An iron without a boot in it: where its eye is and how it is turned. Undefined puts it

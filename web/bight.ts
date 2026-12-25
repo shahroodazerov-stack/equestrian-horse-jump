@@ -71,7 +71,13 @@ function support(horse:T.SkinnedMesh,braids:boolean){
   return py
  }
  // front: on the crest a hand's breadth before the saddle.
- return {fit,floor,front:grid[9][5].point}
+ const front=grid[9][5].point,neck=horse.skeleton.bones.find(b=>b.name==='NeckRoot')
+ // How far to the side the crest stands at this length. In a turn horse and rider lean, and the neck stands half a metre
+ // beside the middle: all that lies on it goes over with it.
+ const beside=(x:number)=>{let i=1;while(i<grid.length-1&&grid[i][5].point.x<x)i++;const a=grid[i-1][5].point,b=grid[i][5].point;return mix(a.z,b.z,clip((x-a.x)/(b.x-a.x)))}
+ // And how much further for each metre up.
+ const lean=()=>{const e=neck?.matrix.elements;return e?e[6]/Math.max(.3,Math.hypot(e[4],e[5])):0}
+ return {fit,floor,front,beside,lean}
 }
 
 // The loose end. Between the fists it lies over the mane, falls down on the off side between the neck and the right
@@ -79,6 +85,7 @@ function support(horse:T.SkinnedMesh,braids:boolean){
 // short piece of it cross the crest. When it hung between the hands as a wide bow it said that nobody holds the horse.
 const LONG=.84        // metres from thumb to thumb
 const AIR=.012,MANE=.012 // how far the middle of the strap lies above coat, and above hair that is not plaited
+type Own={crest(a:T.Vector3,b:T.Vector3,out:T.Vector3):T.Vector3,drape(hands:readonly T.Vector3[],top:T.Vector3,drop:number,sway:number,raw:readonly T.Vector3[]):void}
 // ends: where the rein leaves each fist over the first finger, and which way, in the frame of the hand.
 export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean,kind='havana',ends:readonly {over:T.Vector3,way:T.Vector3}[]=[-1,1].map(k=>({over:V(.015,.050,-.034*k),way:V(.86,-.13,-.49*k)}))){
  const crest=support(horse,braids),neck=beside(horse),hair=braids?0:MANE
@@ -89,20 +96,22 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
  const {geometry,lay,done,material}=strap(n,kind,'rubber'),strip=measured(mesh(parent,geometry,material))
  strip.name='Rein bight';strip.frustumCulled=false
  const tangents=points.map(()=>V()),wides=points.map(()=>V())
- const wide=V(),thin=V(),u=V(),v=V(),knots=Array.from({length:9},()=>V())
+ const wide=V(),thin=V(),u=V(),v=V(),knots=Array.from({length:9},()=>V()),held=[0,1,7,8].map(i=>knots[i])
  const fine=2*n,raw=Array.from({length:fine+1},()=>V()),run=new Float64Array(fine+1)
  const over=(a:number,b:number,soft:number)=>.5*(a+b+Math.sqrt((a-b)*(a-b)+soft))
  // How wide the neck is there, half of it. Where nobody has measured it, below the shoulder, it gets wider evenly.
- let top=0
- const side=(x:number,y:number)=>neck.out(x,y,1,.075+.40*clip((top-y)/.30)*.30,true)+AIR+hair
+ let top=0,over_=0,lean=0
+ const middle=(y:number)=>over_+lean*(y-top)
+ const side=(x:number,y:number)=>neck.out(x,y,1,middle(y)+.075+.40*clip((top-y)/.30)*.30,true)+AIR+hair
  // On top the strap lies on the crest, further down beside the neck.
  function rest(p:T.Vector3,t:number){
-  const down=ramp(top-p.y,.0,.09)*ramp(t,.15,.30),near=ramp(-p.z,.12,.06)
+  const down=ramp(top-p.y,.0,.09)*ramp(t,.15,.30),near=ramp(middle(p.y)-p.z,.12,.06)
   if(down<1)p.y+=(over(p.y,crest.floor(p.x,p.z)+AIR,.00002)-p.y)*(1-down)*near
   if(down)p.z+=(over(p.z,side(p.x,p.y),.00002)-p.z)*down
  }
  // Through all knots in one even curve, the first and the last three times: it begins and ends there.
- function curve(){
+ function curve(own:Own|undefined,drop:number,sway:number){
+  if(own)own.drape(held,knots[3],drop,sway,raw);else{
   const m=knots.length-1
   for(let i=0;i<=fine;i++){
    const at=i/fine*(m+2)-1,k=Math.floor(at),t=at-k,w0=(1-t)**3/6,w1=(3*t**3-6*t*t+4)/6,w2=(-3*t**3+3*t*t+3*t+1)/6,w3=t**3/6
@@ -111,10 +120,12 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
    rest(p,i/fine)
   }
   raw[0].copy(knots[0]);raw[fine].copy(knots[m])
+  }
   for(let i=1;i<=fine;i++)run[i]=run[i-1]+raw[i].distanceTo(raw[i-1])
   return run[fine]
  }
- function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number){
+ // own: under his own eyes it lies on the skin itself (web/people/ride-spare.ts).
+ function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own){
   crest.fit()
   const [k0,k1,k2,k3,k4,k5,k6,k7,k8]=knots
   // The thumb presses it on the index finger, over which it falls to the front. The first
@@ -123,16 +134,18 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   from(k0,left,0,-.010,-.0006);from(k1,left,0,.030,.002);from(k8,right,1,-.010,-.0006);from(k7,right,1,.030,.002)
   const x=(k1.x+k7.x)*.5,back=.030*ramp(close,0,.5)+.007*Math.sin(clock*6.6)*swing,sway=.004*Math.sin(clock*11+1)*swing
   // It falls in front of the saddle, however far back the hands are.
-  const front=crest.front.x+.02,ahead=over(x,front,.002);top=crest.floor(ahead,0)
+  let ahead=over(x,crest.front.x+.02,.002);lean=crest.lean()
+  // Where a horse carries its neck steep, what stands above his hands is not what lies between them.
+  if(own){own.crest(k1,k7,k3);ahead=k3.x;over_=k3.z;top=k3.y}else{over_=crest.beside(ahead);top=crest.floor(ahead,over_)}
   // Over the crest a little behind the thumbs, then down, and up again further ahead.
-  k2.set(mix(x,ahead,.35)+.004,mix(k1.y,top+.02,.6),mix(k1.z,0,.55));k3.set(ahead-.022,top+.012,.030)
+  k2.set(mix(x,ahead,.35)+.004,mix(k1.y,top+.02,.6),mix(k1.z,over_,.55));if(!own)k3.set(ahead-.022,top+.012,over_+.030)
   let drop=.26,was=0,lacked=0
   for(let r=0;r<4;r++){
    const y=top-drop
    k4.set(ahead-.046-.5*back,mix(top,y,.55),0);k5.set(ahead-.004-back,y-.040,0);k6.set(ahead+.052-.6*back,mix(top,y,.55),0)
    for(const k of [k4,k5,k6])k.z=side(k.x,k.y)+(k===k5?.006:.002)+sway
    // The strap is as long as it is: it falls as far as that lets it.
-   const short=LONG-curve();if(r===3)break
+   const short=LONG-curve(own,drop,-back);if(r===3)break
    const slope=r?clip((drop-was)/(lacked-short||1),.3,1.2):.6
    was=drop;lacked=short;drop=clip(drop+short*slope,.05,.42)
   }
