@@ -155,9 +155,10 @@ const loch=(s:Site,d:number)=>{s.put(2.7,-.75,.36,k=>A.kelpie(k,d,1.18,s.q))}
 const young=(s:Site,d:number)=>{s.put(1.75,-.62,.42,k=>A.kelpie(k,min(d,1),.52,s.q,0))}
 
 // —— Kentucky: the mallard and her three ——
+// They are pinned to posts under water and lie in it as deep as a duck does, not on it.
 const drake:A.Feather={head:[.010,.060,.032],ring:[.56,.55,.50],breast:[.145,.062,.034],flank:[.40,.38,.33],back:[.20,.155,.11],rump:[.028,.030,.032],bill:[.46,.34,.055]},down:A.Feather={head:[.56,.37,.075],ring:[.6,.45,.1],breast:[.56,.37,.075],flank:[.56,.37,.075],back:[.235,.145,.050],rump:[.24,.15,.05],bill:[.36,.20,.06]}
-const mallard=(s:Site,d:number)=>{s.put(3.5,-.35,.46,k=>{A.duck(k,d,1.52,.0,drake);for(const x of [-.5,1.0])k.beam([x,-1.7,0],[x,.35,0],.26,L.boards,grey)});for(const [x,z,w] of [[.8,1.0,.9],[6.7,.4,1.3]] as const)s.put(x,z,1,k=>stone(k,0,-.6,0,w,.88,w*.8,[.30,.29,.26],x,0,0,of(d,6,9,13)));for(let i=0;i<of(d,20,60,130);i++){const a=i*2.4,r=.7*Math.sqrt(s.q());s.put(7.4+r*cos(a),-.4+r*sin(a),0,k=>{const h=1.3+.9*s.q(),o=.30*(s.q()-.3);k.tri([-.028,-.8,0],[.028,-.8,0],[o,h,.1*(s.q()-.5)],L.plain,tone([.13,.19,.05],.7+.7*s.q()));if(i%5===0)turned(k,o*.9,0,[[.03,h-.35],[.042,h-.3],[.042,h-.08],[.01,h-.04]],6,L.plain,[.16,.075,.03])})}}
-const ducklings=(s:Site,d:number)=>{for(const [x,z,e,a] of [[1.25,.25,.46,.55],[2.85,-.45,.42,.10],[4.45,.20,.39,.38]] as const)s.put(x,z,a,k=>{A.duck(k,min(d,1),e,.0,down,true);k.beam([0,-1.5,0],[0,.15,0],.14,L.boards,grey)})}
+const mallard=(s:Site,d:number)=>{s.put(3.5,-.35,.46,k=>{A.duck(k,d,1.52,-.50,drake);for(const x of [-.5,1.0])k.beam([x,-1.7,0],[x,.35,0],.26,L.boards,grey)});for(const [x,z,w] of [[.8,1.0,.9],[6.7,.4,1.3]] as const)s.put(x,z,1,k=>stone(k,0,-.6,0,w,.88,w*.8,[.30,.29,.26],x,0,0,of(d,6,9,13)));for(let i=0;i<of(d,20,60,130);i++){const a=i*2.4,r=.7*Math.sqrt(s.q());s.put(7.4+r*cos(a),-.4+r*sin(a),0,k=>{const h=1.3+.9*s.q(),o=.30*(s.q()-.3);k.tri([-.028,-.8,0],[.028,-.8,0],[o,h,.1*(s.q()-.5)],L.plain,tone([.13,.19,.05],.7+.7*s.q()));if(i%5===0)turned(k,o*.9,0,[[.03,h-.35],[.042,h-.3],[.042,h-.08],[.01,h-.04]],6,L.plain,[.16,.075,.03])})}}
+const ducklings=(s:Site,d:number)=>{for(const [x,z,e,a] of [[1.25,.25,.46,.55],[2.85,-.45,.42,.10],[4.45,.20,.39,.38]] as const)s.put(x,z,a,k=>{A.duck(k,min(d,1),e,-.34*e,down,true);k.beam([0,-1.5,0],[0,.15,0],.14,L.boards,grey)})}
 
 // The water of each course is where the crowd stands, so most of them are there. In Norfolk it lies on the open beach.
 export const greats:Record<string,Great>={
