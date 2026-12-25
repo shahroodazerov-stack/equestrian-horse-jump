@@ -47,11 +47,17 @@ Sixteen rounds are few, a difference of two or three says nothing. What holds is
 2. **He is finished with his hand before the last stride.** What has to be put right is put right four strides out.
 3. **He goes with the horse and gives the rein**, neither early nor late.
 4. **He rides the double at the first part**, and still has an answer in the one stride between.
-5. **He rides on at once behind the fence.** A second of doing nothing costs 1.7 s at 1.60 m.
-6. **He buys time where it is cheap.** Leg to the fence saves about half a second and costs a pole 15 % more often.
+5. **He sits right as the horse lands.** Before a long way to the next fence it heals by itself: a second later the horse has 40 % of his power under a rider who is still up, 89 % under one who sat down, and both are back in time. In the double there is no such time. Faults at the second part in 24 rounds:
+
+   | From the landing on, for .45 s | 1.40 m | 1.60 m |
+   | --- | --- | --- |
+   | Comes back with the horse | 1 | 9 |
+   | Drops into the saddle | 15 | 19 |
+   | Stays up | 7 | 19 |
+6. **He rides on at once behind the fence.** A second of doing nothing costs 1.7 s at 1.60 m.
+7. **He buys time where it is cheap.** Leg to the fence saves about half a second and costs a pole 15 % more often.
 
 ## Still without weight
 
 - The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
-- How the rider sits as the horse lands.
 - Half a metre beside the line. The rider of the tool corrects it on his way, so this measures nothing yet.

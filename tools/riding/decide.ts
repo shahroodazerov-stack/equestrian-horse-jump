@@ -1,7 +1,7 @@
 // What a decision is worth with every assist off. One rider rides a course, and then the same round again with one thing
 // done otherwise at one fence. The difference at that fence is what the decision was worth. A decision that changes
 // nothing is a key that lies. And the same faultless rider on many days: what still differs is luck.
-//   npx tsx tools/riding/decide.ts [n=100] [part=0/1] [height=140] [what=worth|luck]
+//   npx tsx tools/riding/decide.ts [n=100] [part=0/1] [height=140] [what=worth|luck] [only=a word of the decision]
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {presets,St} from '../../content/ride-events'
@@ -42,10 +42,12 @@ export function ride(k:number,seed:number,hand?:Hand,fence=0){
 }
 const jumps=(r:Round)=>r.fences.map(f=>f.jump as {off:number,fore:number,hind:number,landed:number,mouth?:number,fold?:number}|undefined)
 if(process.argv[1]?.endsWith('decide.ts')&&o.what!=='luck'){
- const rows:Record<string,number[][]>=Object.fromEntries(Object.keys(otherwise).map(k=>[k,[]]))
+ const said=Object.keys(otherwise).filter(k=>!o.only||k.includes(o.only))
+ const rows:Record<string,number[][]>=Object.fromEntries(said.map(k=>[k,[]]))
  for(let i=part;i<n;i+=of){
   const k=i%3,was=ride(k,i+1),a=jumps(was),list=was.fences.map((f,j)=>j).filter(j=>a[j]&&a[j+1]),j=list[(i*7)%list.length],fence=was.fences[j].i
-  for(const [name,hand] of Object.entries(otherwise)){
+  for(const name of said){
+   const hand=otherwise[name]
    const r=ride(k,i+1,hand,fence),b=jumps(r)[j],p=a[j]!,q=r.fences[j]
    const next=jumps(r)[j+1],then=a[j+1]!
    rows[name].push([b?100*(Math.min(b.fore,b.hind)-Math.min(p.fore,p.hind)):NaN,b?100*(b.off-p.off):NaN,b?b.landed-p.landed:NaN,+(q.rail||!!q.stop)-+(was.fences[j].rail||!!was.fences[j].stop),next?100*(Math.min(next.fore,next.hind)-Math.min(then.fore,then.hind)):NaN,r.faults-was.faults,r.time-was.time,+(r.status!==1)])
