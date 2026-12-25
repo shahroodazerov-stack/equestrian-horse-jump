@@ -44,7 +44,7 @@ type Scene={open:()=>void,up:()=>boolean,first?:number,hand?:()=>Place,to?:()=>P
 let base=''
 export const founded=()=>{const c=app.disk.career!;delete (c.state as {visit?:unknown}).visit;base=JSON.stringify(c)}
 const anew=(week=20)=>{
- const c=JSON.parse(base) as NonNullable<typeof app.disk.career>;app.disk.career=c;const y=c.state!,h=y.horses[0];y.week=week;front.horse=h
+ app.view.software=true;const c=JSON.parse(base) as NonNullable<typeof app.disk.career>;app.disk.career=c;const y=c.state!,h=y.horses[0];y.week=week;front.horse=h
  const at=moment(c.season,week),l=lifeOf(y,h,at);return {c,y,h,at,l,store:()=>{keep(y,h,l,at)}}
 }
 // A week that has this one thing in it.
@@ -82,9 +82,7 @@ const lit=()=>!!yardNow().showing,still=():Place=>[.5,.55,true]
 const deed=(k:string)=>({open(){anew();act('yard')},up(){const y=yardNow();if(y.mode==='box'&&lit()&&!y.made?.work)act('yard-do-'+k);return y.mode==='work'&&lit()&&!!y.made?.work}})
 const tool=(i:number,x:number,y:number,x2:number,y2:number):Scene=>({open:()=>act('yard-tool'+i),up:lit,first:i===3?1.6:.2,hand:on(x,y),to:on(x2,y2),runs:.6})
 export const scenes:Record<string,Scene>={
- // Only where a graphics card draws the barn of the first page is alive. The check says that there is one.
- first:{open(){app.view.software=false;act('career');act('back')},up:()=>barnNow().alive,runs:1},
- door:{open(){app.view.software=true;anew();act('yard')},up:lit,first:3.2,hand:()=>[.42,.5,false],runs:1.2},
+ door:{open(){anew();act('yard')},up:lit,first:3.2,hand:()=>[.42,.5,false],runs:1.2},
  groom:{...deed('groom'),first:.4,hand:on(.95,1.75),to:on(.60,1.45),runs:.8},
  'groom-body':tool(1,.45,1.50,.05,1.42),
  'groom-hand':tool(2,.62,1.62,.45,1.52),
@@ -107,7 +105,10 @@ export const scenes:Record<string,Scene>={
  evening:{open(){paris();act('yard-evening')},up:()=>peekEvening().showing,first:1,hand:()=>[.5,.6,true],runs:.8},
  hall:{open(){paris();act('yard-evening');act('eve-hall')},up:()=>peekHall().showing,first:.6,hand:still,runs:2},
  home:{open(){const q=anew();gate.open!(()=>act('yard'),{horse:q.h as never,at:q.at,key:'scenes'})},up:()=>peekHomecoming().showing,first:1.2,hand:still,runs:3.4},
- ride:{open(){anew();act('yard')},up:()=>{if(lit()&&!riding()&&app.screen==='yard')act('yard-ride');return !!(riding() as {shown?:boolean}|undefined)?.shown},first:.5}
+ ride:{open(){anew();act('yard')},up:()=>{if(lit()&&!riding()&&app.screen==='yard')act('yard-ride');return !!(riding() as {shown?:boolean}|undefined)?.shown},first:.5},
+ // Only where a graphics card draws the barn of the first page is alive. The check says that there is one,
+ // until the barn stands. After that a picture costs so much that no clock runs here.
+ first:{open(){app.view.software=false;act('career');act('back')},up:()=>barnNow().alive&&(app.view.software=true),first:.05}
 }
 // --- What is drawn -------------------------------------------------------------------------
 // Each scene that goes through the renderer is written down, so that the horses in it are found
@@ -150,9 +151,11 @@ export async function horses():Promise<Found[]>{
  }).sort((a,b)=>b.box-a.box)
 }
 // A program that could not be linked draws nothing, whether or not somebody has said so.
+// Each broken one is told once, in the scene that brought it.
+const told=new WeakSet<object>()
 export function broken(){
  const r=app.view.r,gl=r.getContext() as WebGL2RenderingContext,out:string[]=[]
- for(const p of (r.info.programs??[]) as unknown as {name:string,program:WebGLProgram}[])if(!gl.getProgramParameter(p.program,gl.LINK_STATUS))out.push(p.name+': '+(gl.getProgramInfoLog(p.program)??'').slice(0,300))
+ for(const p of (r.info.programs??[]) as unknown as {name:string,program:WebGLProgram}[])if(!told.has(p)&&!gl.getProgramParameter(p.program,gl.LINK_STATUS)){told.add(p);out.push(p.name+': '+(gl.getProgramInfoLog(p.program)??'').slice(0,300))}
  return out
 }
 // A scene that is left throws its shaders away, and the next one makes most of them again. That was two

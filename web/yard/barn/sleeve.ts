@@ -87,10 +87,11 @@ function worn_(q:Laid):Laid{
   for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const k=4*(i*ring+j);far[i*ring+j]=Math.hypot(f[k+1],f[k+2])}
   for(let i=0;i<=rows;i++){
    const h=q.mean[i],on=soft((h-.045)/.035);if(on<=0)continue
+   const close=sickles.filter(s=>Math.abs(h-s.h)<s.long+5*s.wide)
    for(let j=0;j<ring;j++){
     const a=j/ring*2*PI,k=4*(i*ring+j);let r=0,o=0,n=0;for(let b=-near_;b<=near_;b++){const u=Math.min(rows,max(0,i+b)),w=1-Math.abs(b)/(near_+1);r+=far[u*ring+j]*w;o+=f[4*(u*ring+j)+3]*w;n+=w}
     r/=n;o/=n;const own=far[i*ring+j],keeps=mix(1,mix(.06,1.14,soft((grain(h/.060+3,2.1*cos(a)+5,2.1*sin(a)+5)-.33)/.32)),on)
-    let x=0;for(const s of sickles){
+    let x=0;for(const s of close){
      const u=h-s.h,v=near(a,s.a)*.054,c=cos(s.lean),t=sin(s.lean),along=v*c-u*t,l=along/s.long;if(l*l>=1)continue
      const across=u*c+v*t-s.bow*along*along,p=across/s.wide;if(p<-4||p>5)continue
      // Steep on the side to which it hangs, and a hollow under it.
