@@ -94,9 +94,11 @@ export function plumage(){
    const vec3 scarlet=vec3(.560,.012,.010),gold=vec3(.760,.365,.010),azure=vec3(.005,.082,.330),deep=vec3(.006,.030,.205),pale=vec3(.045,.225,.480),skin=vec3(.560,.490,.420);
    // Small feathers lie like tiles: a paler rim, dark where one goes under the next.
    float tiles(vec2 q){q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-vec2(.5,0.);float d=length(f*vec2(1.,.8));return mix(1.,.80+.27*smoothstep(.08,.62,d),smoothstep(1.1,.35,max(fwidth(q.x),fwidth(q.y))));}\n`+s.fragmentShader.replace('#include <color_fragment>',`{
-   float k=floor(rig_.x+.5),u=rig_.z,v=rig_.w;bool red=who_.x<.5,top=gl_FrontFacing;vec3 c,p=rest_;
+   float k=floor(rig_.x+.5),u=rig_.z,v=rig_.w;bool red=who_.x<.5;vec3 c,p=rest_;
+   // Seen along its edge a wing is neither its top nor its underside.
+   float top=mix(.60,gl_FrontFacing?1.:0.,smoothstep(.04,.30,abs(dot(normalize(vNormal),normalize(vViewPosition)))));
    if(k<.5){
-    float y=p.y-(p.x>.12?.022:.0),t=tiles(vec2(rig_.w*(p.x>.15?5.2:7.),p.x*(p.x>.15?150.:88.)))*(.84+.30*noise(vec2(rig_.w*9.,p.x*42.)));float n=noise(p.xz*90.);
+    float y=p.y-(p.x>.12?.022:.0),t=mix(1.,tiles(vec2(rig_.w*(p.x>.15?5.2:7.),p.x*(p.x>.15?150.:88.))),.34)*(.80+.24*noise(vec2(rig_.w*7.,p.x*26.))+.16*noise(vec2(rig_.w*46.,p.x*70.)));float n=noise(p.xz*90.);
     if(red){c=scarlet;c=mix(c,pale,smoothstep(-.035,-.062,p.x+.012*(n-.5))*smoothstep(-.012,.012,p.y));c=mix(c,vec3(.36,.012,.012),.5*smoothstep(.0,-.05,y));}
     else{float side=smoothstep(-.004,.010,y+.10*max(0.,-p.x-.02)-.016*smoothstep(.09,.16,p.x)+.008*(n-.5));c=mix(gold,azure,side);c=mix(c,vec3(.10,.33,.055),smoothstep(.205,.232,p.x)*smoothstep(.040,.052,p.y));}
     c*=t;
@@ -107,20 +109,18 @@ export function plumage(){
     float i=length(p.xy-vec2(.2300,.0330))*step(.018,abs(p.z))+step(abs(p.z),.018);c=mix(c,vec3(.10,.085,.075),smoothstep(.0112,.0088,i)*.8);c=mix(c,vec3(.50,.42,.20),smoothstep(.0080,.0070,i));c=mix(c,vec3(.006),smoothstep(.0058,.0050,i));}
    else if(k<1.5){
     // Coverts: rows of feathers from the front edge to the quills.
-    float s=rig_.y*.345,row=u*5.5,t=tiles(vec2(s*62.,row)),j=u+.05*sin(s*195.)*step(.2,u);
-    if(v>0.){if(red){c=mix(scarlet,gold,smoothstep(.40,.46,j));c=mix(c,mix(vec3(.10,.30,.10),azure,.55),smoothstep(.80,.87,j));c=mix(c,deep*1.5,smoothstep(.70,.80,rig_.y)*step(.15,u));}else c=mix(vec3(.012,.150,.330),azure,smoothstep(.1,.6,j));}
-    else c=red?mix(vec3(.60,.030,.012),vec3(.52,.13,.012),smoothstep(.35,.95,j)):mix(gold,vec3(.62,.30,.012),smoothstep(.5,1.,j));
+    float s=rig_.y*.345,row=u*5.5,t=mix(1.,tiles(vec2(s*62.,row)),.7),j=u+.05*sin(s*195.)*step(.2,u);
+    vec3 b=red?mix(vec3(.60,.030,.012),vec3(.52,.13,.012),smoothstep(.35,.95,j)):mix(gold,vec3(.62,.30,.012),smoothstep(.5,1.,j));if(v>0.){if(red){c=mix(scarlet,gold,smoothstep(.40,.46,j));c=mix(c,mix(vec3(.10,.30,.10),azure,.55),smoothstep(.80,.87,j));c=mix(c,deep*1.5,smoothstep(.70,.80,rig_.y)*step(.15,u));}else c=mix(vec3(.012,.150,.330),azure,smoothstep(.1,.6,j));}else c=b;
     c*=t;thin_=.25;}
    else if(k<4.5){
     float shaft=smoothstep(.10,.03,abs(v))*smoothstep(.9,.3,fwidth(v)),barb=.5+.5*sin((u*9.+abs(v)*1.4)*34.),fine=smoothstep(.9,.25,fwidth(u)*48.),rim=smoothstep(.72,1.,abs(v));
     if(k<3.5){
-     if(top){c=red?mix(deep,azure,.55*u+.2):mix(azure,deep*1.4,k>2.5?.25+.4*u:.2);if(red&&k<2.5)c=mix(gold,c,smoothstep(.10,.26,u));c=mix(c,c*.42,rim*.7);}
-     else c=red?mix(vec3(.36,.042,.014),vec3(.22,.040,.020),u):mix(vec3(.46,.26,.014),vec3(.215,.140,.030),u);
+     c=red?mix(deep,azure,.55*u+.2):mix(azure,deep*1.4,k>2.5?.25+.4*u:.2);if(red&&k<2.5)c=mix(gold,c,smoothstep(.10,.26,u));c=mix(c,c*.42,rim*.7);
+     c=mix(red?mix(vec3(.36,.042,.014),vec3(.22,.040,.020),u):mix(vec3(.46,.26,.014),vec3(.215,.140,.030),u),c,top);
     }else{float out_=abs(rig_.y-.5)*2.;
-     if(top)c=red?mix(scarlet,azure,max(smoothstep(.62,.95,out_),.75*smoothstep(.80,1.,u)*step(.25,out_))):mix(azure,deep*1.3,u*.6);
-     else c=red?vec3(.50,.035,.012):vec3(.56,.27,.012);
+     c=mix(red?vec3(.50,.035,.012):vec3(.56,.27,.012),red?mix(scarlet,azure,max(smoothstep(.62,.95,out_),.75*smoothstep(.80,1.,u)*step(.25,out_))):mix(azure,deep*1.3,u*.6),top);
      c=mix(c,c*.5,rim*.6);}
-    c*=mix(1.,.86+.24*barb,fine);c=mix(c,top?c*.35:vec3(.24,.17,.10),shaft*.6);thin_=1.-.5*shaft;}
+    c*=mix(1.,.86+.24*barb,fine);c=mix(c,mix(vec3(.24,.17,.10),c*.35,top),shaft*.6);thin_=1.-.5*shaft;}
    else if(k<5.5)c=vec3(.055,.050,.048);
    else if(k<6.5)c=red?mix(vec3(.56,.455,.31),vec3(.030,.026,.024),max(smoothstep(.62,1.,u),smoothstep(.016,.006,p.y)*step(p.x,.266))):vec3(.016,.016,.017);
    else c=vec3(.014,.014,.015);
