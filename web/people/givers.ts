@@ -44,7 +44,7 @@ export type Reach={at:T.Vector3,up:number,held:number,place:T.Vector3,along:T.Ve
 export type Givers=ReturnType<typeof givers>
 // Everything that happens has its second here, so that whoever films it can ask.
 export function score({you,next}:Times){
- const long=min(5.2,next-you),pin=you+.16*long+.10,free=pin+.62,hold=max(pin+.65,you+.40*long),up=hold-.55,down=hold+1.55,back=max(free+.80,next-.65)
+ const long=min(5.2,next-you),pin=you+.16*long+.10,free=pin+.95,hold=max(pin+.65,you+.40*long),up=hold-.55,down=hold+1.55,back=max(free+.80,next-.65)
  return {take:you-1.15,go:you-.87,pin,free,back,step:pin-.55,up,hold,down,away:down+.05,clap:max(back+2.2,down+1.6),word:max(back+3.6,down+3.0)}
 }
 // Where they stand: she and the tray on the far side of the horse, he at the knee of the rider.
@@ -82,8 +82,9 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const over=(up:number,t:number,me:Rig):Hold=>({at:own(me,onTray(t,.032,.058+up,.10)),to:dir(me,-.55,.10,-.75),palm:V(-.15,1,.05),reach:.14,off:.030,curl:-.05,thumb:.6,pinch:.7,out:V(-.4,-.8,.6)})
  // Across the forehead, from the front: the back of her hand to the horse, the fingers behind the rosette and the thumb on it.
  const beside=(up:number,off:number,ahead=0)=>seat.clone().addScaledVector(out,off).addScaledVector(upward,up).addScaledVector(ahead_,ahead)
- const pins=(t:number,me:Rig):Hold=>{const push=.030*(1-ease((t-s.pin)/.22))+.004*sin((t-s.pin)*15)*swell(t-s.pin,.62,.1,.2),way=ahead_.clone().multiplyScalar(-.70).addScaledVector(upward,.55).addScaledVector(out,-.12).normalize();return {at:own(me,beside(0,.004+push).addScaledVector(way,-EDGE)),to:me.inward(way),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:dir(me,1,-.9,-.1)}}
- // Then she takes the ribbon between two fingers and sees that it holds.
+ const pins=(t:number,me:Rig):Hold=>{const push=.030*(1-ease((t-s.pin)/.22))+.011*abs(sin((t-s.pin-.22)*PI/.36))*swell(t-s.pin-.22,.72,.06,.1),way=ahead_.clone().multiplyScalar(-.70).addScaledVector(upward,.55).addScaledVector(out,-.12).normalize();return {at:own(me,beside(0,.004+push).addScaledVector(way,-EDGE)),to:me.inward(way),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:dir(me,1,-.9,-.1)}}
+ // The palm presses it on twice, so that one sees that it is made fast. Then she takes the ribbon between two fingers and
+ // sees that it holds.
  const tugs=(t:number,me:Rig):Hold=>({at:own(me,beside(-.150-.012*swell(t-s.free-.14,.34,.08,.2),.020)),to:dir(me,-.80*ahead_.x+.10*upward.x,-.80*ahead_.y+.10,-.80*ahead_.z-.12*out.z),palm:dir(me,out.x-.2,out.y+.35,out.z),reach:.135,off:.028,curl:.12,thumb:.7,pinch:.9,out:dir(me,1,-.7,.3)})
  const steadies=(_t:number,me:Rig):Hold=>({at:own(me,cheek),to:dir(me,-.10,.90,-.10),palm:dir(me,-.15,.05,-1),reach:.12,off:.016,curl:.24,thumb:.25,out:dir(me,-.2,-1,.6)})
  const strokes=(t:number,me:Rig):Hold=>({...steadies(t,me),at:own(me,cheek.clone().add(V(.012*sin(t*5),.035*cos(t*5)-.02,0)))})

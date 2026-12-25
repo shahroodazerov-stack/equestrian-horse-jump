@@ -127,6 +127,17 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
   return {at,to,fov:angle(2.75,span,gap(at,to),aspect,inset),open:.02}
  }}}
 }
+// A bold take-off is seen from low down and near by, on his side of the fence: the last stride, the place where he leaves the
+// ground, and how far it is from there to the rails. The frame stands still until he is in the air, and goes along to the landing.
+export function spring(c:Course,i:number,w:Way):Found{
+ const g=c.g[i],[a]=over(g,w.lift),[b]=over(g,w.land),mid=a+.9,foot=(p:At,back=0):At=>[p[0]-g.d[0]*back,.2,p[2]+g.d[1]*back]
+ const list=[.75,1.05,1.5].flatMap(up=>[9,8,10.5,12].flatMap(away=>[-1.6,-2.8,-.4,-4].flatMap(along=>[1,-1].map(s=>on(g,mid+along,s*away,up)))))
+ const {at,room}=place(c,list,[...w.see,foot(w.lift),foot(w.lift,2.4),foot(on(g,-.4,over(g,w.lift)[1],0))],i)
+ return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
+  const slim=aspect<1,span=slim?3.1:4.5,[h]=over(g,horse),late=max(0,min(h,b)-(mid+(slim?.4:1.4))),to=on(g,mid+soft(late),0,1.45)
+  return {at,to,fov:angle(2.2,span,gap(at,to),aspect,inset),open:.02}
+ }}}
+}
 // A pan that starts from rest.
 const soft=(d:number)=>Math.sign(d)*(hypot(d,.8)-.8)
 // The hoof and the rail, from behind the fence and outside the wing.

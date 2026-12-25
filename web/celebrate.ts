@@ -1,5 +1,5 @@
-// For a clear round: paper from the cannons at the rail, and at night
-// fireworks above the far stand. Both are drawn only while they last, and
+// For the winner: paper from the cannons at the rail, over the whole width of the ring and at every height at once, so that
+// it falls round the pair and not beside the picture. At night fireworks above the far stand. Both are drawn only while they last, and
 // every piece finds its place from the time since the last fence.
 import * as T from 'three'
 import type {Course} from '../content/courses'
@@ -9,11 +9,11 @@ import {rand} from './mesh'
 const {sin,cos,PI,sqrt,floor}=Math
 export const paperTime=11,skyTime=13
 function paper(sc:T.Scene,c:Course,light:number,low:boolean){
- const n=low?160:620,g=new T.InstancedBufferGeometry(),from=new Float32Array(4*n),kick=new Float32Array(4*n),tone=new Float32Array(3*n),r=rand(7717),stop=stops[c.circuit?.site??0],dyes=[stop.trim,stop.gold,0xf6f3ea,stop.seat,stop.gold,0xf6f3ea].map(v=>new T.Color(v))
+ const n=low?220:1500,g=new T.InstancedBufferGeometry(),from=new Float32Array(4*n),kick=new Float32Array(4*n),tone=new Float32Array(3*n),r=rand(7717),stop=stops[c.circuit?.site??0],dyes=[stop.trim,stop.gold,0xf6f3ea,stop.seat,stop.gold,0xf6f3ea].map(v=>new T.Color(v))
  const z0=-c.g[c.g.length-1].p[1],f=floorOf(c)
  for(let i=0;i<n;i++){
-  const k=i%8,sx=k<4?-1:1,z=Math.max(9-f.north,Math.min(f.south-9,z0+[-26,-9,9,26][k%4])),a=(r()-.5)*1.1,v=9+13*r()
-  from.set([sx*(f.half+.7),.5,z,r()],4*i);kick.set([-sx*cos(a)*v*(.45+.4*r()),20+17*r(),sin(a)*v,r()],4*i);dyes[floor(r()*6)].toArray(tone,3*i)
+  const k=i%8,sx=k<4?-1:1,z=Math.max(9-f.north,Math.min(f.south-9,z0+[-26,-9,9,26][k%4])),a=(r()-.5)*1.1,v=10+34*r()
+  from.set([sx*(f.half+.7),.5,z,r()],4*i);kick.set([-sx*cos(a)*v*(.5+.5*r()),8+27*r(),sin(a)*v,r()],4*i);dyes[floor(r()*6)].toArray(tone,3*i)
  }
  g.setAttribute('position',new T.Float32BufferAttribute([-.075,-.042,0,.075,-.042,0,.075,.042,0,-.075,.042,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('from',new T.InstancedBufferAttribute(from,4));g.setAttribute('kick',new T.InstancedBufferAttribute(kick,4));g.setAttribute('tone',new T.InstancedBufferAttribute(tone,3));g.instanceCount=n
  const time={value:-1},m=new T.ShaderMaterial({name:'Paper',side:T.DoubleSide,uniforms:{time,light:{value:light}},vertexShader:`attribute vec4 from,kick;attribute vec3 tone;uniform float time,light;varying vec3 dye;

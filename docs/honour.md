@@ -15,7 +15,7 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `line` | 4.4 | All of them in front of what the place is known for, or of the fullest stand, with their names |
 | `you` | 4.0 | Head, rosette and rider, whichever place you took |
 | `winner` | 2.4 | The same picture of the winner, when that is somebody else and the names leave time for it |
-| `salute` | 4.6 | The first salutes with the right hand |
+| `salute` | 4.6 | The second thanks the mare and has a word for the winner, who lays a hand on the heart and gives it back; the third waves up to the last row (`honours` in `stage.ts`). Whoever is alone salutes with the right hand |
 | `given` | 9.8 | Only before a hymn: the president takes the cup off its table, carries it across and hands it up to the winner |
 | `honoured` | 5.6 | The hymn: a long lens goes from the ribbon up to the winner's face |
 | `hall` | 6.0 | The whole place, and down to the three until the last chord |
