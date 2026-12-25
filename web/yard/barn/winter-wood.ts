@@ -2,7 +2,9 @@
 // November mist. Here it is drawn bare: what the photograph has below stays as dark undergrowth and litter, and over it stand
 // trees without leaves in four rows, the farther ones paler, each grown from a number like the oaks in bare-trees.ts. Between the
 // twigs one sees the sky. It is one picture all the way round in the place of the other one and costs no triangle.
+import type * as T from 'three'
 import {clip,mix,rand} from '../../mesh'
+import {bareTrees} from './bare-trees'
 
 const {sin,cos,max,round}=Math,W=8192,H=910,ground=.9      // the horizon lies nine tenths down (backdrop in meadow-set.ts)
 type Canvas=HTMLCanvasElement
@@ -14,9 +16,11 @@ function tree(seed:number,kind:'broad'|'birch'|'slim'|'bush'|'fir'){
   const n=level<2?5:3;let u=x,v=y,t=a
   for(let i=1;i<=n;i++){
    t+=(r()-.5)*(level<1?.10:.42)+(kind==='birch'&&level>1?.10*Math.sign(sin(t)||1):0);const s=long/n,p=u+s*sin(t),q=v-s*cos(t),k=w*mix(1,.66,i/n)
-   const shade=kind==='birch'&&level<1?mix(118,170,r()):mix(44,84,r())-level*2
+   const shade=kind==='birch'&&level<1?mix(104,150,r()):mix(48,88,r())-level*3
    g.strokeStyle=`rgb(${shade},${shade*(kind==='birch'&&level<1?.985:.93)},${shade*(kind==='birch'&&level<1?.95:.86)})`;g.lineWidth=max(.42,k);g.beginPath();g.moveTo(u,v);g.lineTo(p,q);g.stroke()
-   if(k>2.4){g.strokeStyle='rgba(28,24,22,.55)';g.lineWidth=k*.45;g.beginPath();g.moveTo(u+k*.24,v);g.lineTo(p+k*.24,q);g.stroke();if(kind==='birch'&&r()<.7){g.fillStyle='rgba(20,17,15,.8)';g.fillRect(u-k*.4,v-s*r(),k*.7*r()+.6,1.1)}}
+   if(k>1.7){// A trunk is round: it has a side to the light, a dark one, and furrows down its bark.
+    g.strokeStyle='rgba(16,13,11,.72)';g.lineWidth=k*.50;g.beginPath();g.moveTo(u+k*.26,v);g.lineTo(p+k*.26,q);g.stroke();if(kind!=='birch'){g.strokeStyle='rgba(150,138,120,.50)';g.lineWidth=k*.20;g.beginPath();g.moveTo(u-k*.34,v);g.lineTo(p-k*.34,q);g.stroke();for(let j=0;j<4;j++){const o=(r()-.6)*k*.7,m=r();g.strokeStyle=`rgba(14,11,9,${mix(.35,.75,r())})`;g.lineWidth=.55;g.beginPath();g.moveTo(mix(u,p,m)+o,mix(v,q,m));g.lineTo(mix(u,p,m)+o+(r()-.5),mix(v,q,m)-s*.22);g.stroke()}}
+    if(kind==='birch'&&r()<.7){g.fillStyle='rgba(20,17,15,.8)';g.fillRect(u-k*.4,v-s*r(),k*.7*r()+.6,1.1)}}
    u=p;v=q;if(level<6&&i>(level<1?(kind==='slim'?3:2):0)&&r()<(level<1?.9:.78))limb(u,v,t+(r()<.5?-1:1)*mix(.38,1.02,r()),long*mix(.36,.60,r()),k*.52,level+(r()<.6?1:2))
   }
   if(level<6){const m=level<1?4:2;for(let k=0;k<m;k++)limb(u,v,t+(k-(m-1)/2)*mix(.34,.66,r())+(r()-.5)*.3,long*mix(.46,.70,r()),w*.56,level+1)}
@@ -43,7 +47,7 @@ export function winterWood(photo:HTMLImageElement):Canvas{
   for(let x=0;x<1024;x++){lift=lift*.86+(r()-.5)*.16;const tall=high(x/1024)/H*228,wood=clip((tall-16)/16);for(let y=0;y<228;y++){const up=(y0-y)/max(1,tall),keep=mix(1,1-clip((up-.10-lift)/.26)*.97,wood);img.data[4*(y*1024+x)+3]=255*keep}}
   k.putImageData(img,0,0);g.globalCompositeOperation='destination-in';g.drawImage(cut,0,0,W,H);g.globalCompositeOperation='source-over'}
  const kinds=['broad','slim','broad','birch','slim','broad','fir','slim','broad','bush','bush','bush'] as const,trees=kinds.map((k,i)=>tree(i+3,k)),r=rand(1207)
- for(const [step,size,colour,much] of [[27,.98,'#7d838a',.84],[36,.96,'#56585c',.74],[50,.94,'#34302e',.66],[92,.92,'#1c1815',.55]] as const){
+ for(const [step,size,colour,much] of [[25,.98,'#5d6268',.80],[34,.96,'#3f4145',.66],[52,.95,'#2a2624',.46],[88,.97,'#171311',.24]] as const){
   const row=trees.map(t=>dyed(t,colour,much))
   for(let x=0;x<W;x+=step*mix(.55,1.5,r())){
    const tall=high(x/W);if(tall<70)continue
@@ -56,4 +60,19 @@ export function winterWood(photo:HTMLImageElement):Canvas{
   const l=mix(5,30,r()**2.2),a=(r()-.5)*1.5,v=mix(26,64,r()),y=base+6-r()*5;g.strokeStyle=`rgba(${v*1.12},${v},${v*.82},${mix(.35,.85,r())})`;g.lineWidth=mix(.6,1.7,r());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l*.3*a,y-l*.7,x+l*a,y-l);g.stroke()
  }
  return known=out
+}
+// The oaks at the side of the field in January. Those of the first snow carry snow on every limb: here it is taken off, and on a cold
+// morning a breath of frost stays on what lies open to the sky. The bark of a trunk is deep, dark in its furrows and pale on its ribs.
+export function winterOaks(root:T.Object3D,plan:readonly {x:number,y:number,z:number,w:number,h:number,yaw:number}[],few:boolean,rime:number){
+ const {group}=bareTrees(root,plan,few);group.name='Trees of the field'
+ for(const o of group.children){
+  const g=(o as T.Mesh).geometry,c=g.attributes.color as T.BufferAttribute,p=g.attributes.position as T.BufferAttribute
+  for(let i=0;i<c.count;i++){
+   const lies=clip((c.getX(i)-.12)/.68),x=p.getX(i),y=p.getY(i),z=p.getZ(i),thick=clip((1.1-Math.hypot(x,z))/.5)*clip((5-y)/3),rib=sin(Math.atan2(z,x)*23+1.7*sin(y*2.3)+.9*sin(y*7.1+x*5))
+   const bark=mix(.052,.094,clip(.5+.5*rib*thick+.25*sin(i*12.9898)))*(1-.25*thick),frost=lies*rime*.26
+   c.setXYZ(i,mix(bark*1.06,.46,frost),mix(bark*.94,.49,frost),mix(bark*.80,.53,frost))
+  }
+  c.needsUpdate=true
+ }
+ return (_tick:number)=>{}
 }

@@ -18,6 +18,7 @@ import {settle} from './settle'
 import type {Lens,Stage} from './stage'
 import {doorway,indoors,thing} from './things'
 import {touch,type Hit} from './touch'
+import {woolly} from '../homecoming/woolly-tail'
 
 export type NightSay='near'|'lies'|'tries'|'falls'|'again'|'allows'|'rubs'|'dry'|'nearly'|'stands'|'walks'|'wrong'|'finds'|'drinks'
 export type Who={look:Horse,who:Temper,body?:Readonly<Build>}
@@ -53,8 +54,12 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  // Where it drinks, seen from where it was born.
  const goal:Goal=(()=>{const dx=mare.x+milk.x-bed.x,dz=mare.z+milk.z-bed.z,c=cos(bed.turn),s=sin(bed.turn);return {x:(dx*c-dz*s)/k,z:(dx*s+dz*c)/k,yaw:milk.turn-bed.turn}})()
  const straw=litter(few?600:2600);b.root.add(straw)
+ // The straw of the barn is a stiff sheet a hand high. She stood in it to over the hooves, and the foal had no feet when it stood up at
+ // last, which is what the night is about. Trodden, it is two fingers thick.
+ const sheet=b.root.getObjectByName('room-straw');if(sheet){sheet.scale.y=.42;sheet.position.y=-.004}
  const hand=grip(set.world,set.camera,foal,{few}),head=eye(9),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
+ woolly(foal,1)
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
  const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0,tall:0,aside:0}
  let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,damNose=V(),face=V(),h_=0
@@ -176,7 +181,7 @@ function litter(count:number){
  for(let i=0;i<count;i++){
   const near=r()<.62,a=2*PI*r(),d=.95*Math.pow(r(),.55),x=near?bed.x+.02+d*cos(a)*1.05:-1.95+3.9*r(),z=near?bed.z+d*sin(a)*.80:-.16-3.1*r()
   const wall=.13*exp(-min(2.02-Math.abs(x),z+3.42)/.22),l=.11+.24*r()
-  o.position.set(clip(x,-1.95,1.95),.070+wall+.052*r()+(near?.03*exp(-((d-.62)**2)/.05)*r():0),clip(z,-3.3,-.10));o.rotation.set((r()-.5)*.7,2*PI*r(),(r()-.5)*(near?.50:.30),'YZX');o.scale.set(l,.30+.22*r(),.30+.22*r());o.scale.y*=l*1.1+.55;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
+  o.position.set(clip(x,-1.95,1.95),.030+.6*wall+.7*(.052*r()+(near?.03*exp(-((d-.62)**2)/.05)*r():0)),clip(z,-3.3,-.10));o.rotation.set((r()-.5)*.7,2*PI*r(),(r()-.5)*(near?.50:.30),'YZX');o.scale.set(l,.30+.22*r(),.30+.22*r());o.scale.y*=l*1.1+.55;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
   const v=.62+.60*r();mesh.setColorAt(i,c.setRGB(.80*v,.63*v*(1-.07*r()),.37*v*(1-.22*r())))
  }
  mesh.castShadow=false;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.name='litter';void hypot;return mesh

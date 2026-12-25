@@ -21,29 +21,42 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      dye*=1.+.55*hair_;foldUp+=.0016*hair_;
      // From five metres no lock is seen any more, but where a hundred of them lie together the coat is a little lighter or
      // darker along the way it grows. Without that he was smooth leather in the evening. On a foal it is still wool.
-     if(woolNow>0.){vec3 lies2_=mix(vec3(R.x*8.+R.y*7.,R.y*58.-R.x*21.,R.z*58.),vec3(R.x*70.,R.y*9.,R.z*70.),leg_);float far_=smoothstep(.0008,.0022,px)*smoothstep(.012,.0045,px)*(1.-hideBare)*smoothstep(1.34,1.22,R.x),hanks_=(.60*cloud3(lies2_+cloudOwn*1.7)+.40*cloud3(lies2_*vec3(1.9,2.2,2.2)+cloudOwn*2.3)-.5)*far_*woolNow;dye*=1.+.50*hanks_;foldUp+=.0016*hanks_;
+     if(woolNow>0.){vec3 lies2_=mix(vec3(R.x*8.+R.y*7.,R.y*58.-R.x*21.,R.z*58.),vec3(R.x*70.,R.y*9.,R.z*70.),leg_);float far_=smoothstep(.0008,.0022,px)*smoothstep(.012,.0045,px)*(1.-hideBare)*smoothstep(1.34,1.22,R.x),hanks_=(.60*cloud3(lies2_+cloudOwn*1.7)+.40*cloud3(lies2_*vec3(1.9,2.2,2.2)+cloudOwn*2.3)-.5)*far_*woolNow;float foal_lc=smoothstep(.8,1.,woolNow);dye*=1.+mix(.50,.26,foal_lc)*hanks_;foldUp+=.0016*hanks_;
+      // The first coat of a foal is wool: soft waves as wide as a finger, mousy and not red, and paler where it is thin, under the belly and inside the legs.
+      // Fine grain on bright orange made felt of it.
+      if(foal_lc>0.){float curl_lc=.6*cloud3(R*vec3(34.,46.,34.)+cloudOwn*2.)+.4*cloud3(R*vec3(71.,95.,71.)+cloudOwn)-.5,l_lc=dot(dye,vec3(.3,.6,.1));
+       dye=mix(dye,l_lc*vec3(1.62,.88,.60),.55*foal_lc*smoothstep(.55,.90,(dye.r-dye.b)/max(.004,dye.r)));dye*=1.+.34*curl_lc*foal_lc*far_;foldUp+=.0030*curl_lc*foal_lc*far_;
+       dye=mix(dye,dye*1.25+vec3(.050,.038,.025),.55*foal_lc*smoothstep(.030,.075,l_lc)*max(smoothstep(1.18,1.02,R.y)*step(.80,R.y),.7*smoothstep(.62,.30,R.y))*(1.-hideHorn));}
       // Finer than that the hair is seen only where it shines: each strand of it as wide as a point of the picture, a hand long.
       strandNow_=((.72*cloud3(lies2_*mix(vec3(5.2,8.,8.),vec3(5.2,3.,5.2),leg_)/(1.+260.*px)+cloudOwn)+.28*cloud3(lies2_*2.3/(1.+160.*px)+cloudOwn*2.))-.5)*2.4*far_;
       // Under an open sky brown hair keeps its brown. Its shade was milk with a drop of lilac in it.
-      float most_=max(dye.r,max(dye.g,dye.b)),hue_=(most_-dye.b)/max(.004,most_);dye*=mix(vec3(1.),vec3(1.07,.92,.76),smoothstep(.22,.60,hue_)*smoothstep(.12,.035,dot(dye,vec3(.3,.6,.1)))*woolNow);
+      float most_=max(dye.r,max(dye.g,dye.b)),hue_=(most_-dye.b)/max(.004,most_);dye*=mix(vec3(1.),mix(vec3(1.07,.92,.76),vec3(.92,1.02,1.10),smoothstep(.80,.88,hue_)),smoothstep(.22,.60,hue_)*smoothstep(.12,.035,dot(dye,vec3(.3,.6,.1)))*woolNow);
       // In the rain the hair sticks together: points as long as a finger with the dark between them, and out of them water runs down his
       // sides in threads that wander. On his back it stands, under him he stays dry for a long time.
       if(hideRain>.02){float up2_lc=clamp((1.52-R.y)/.12,0.,1.),run_lc=.62*cloud3(vec3(R.x*96.+1.5*cloudB,R.y*3.1+rainNow.y*.16,7.*sign(R.z)))+.38*cloud3(vec3(R.x*211.+1.1*cloudC,R.y*6.3+rainNow.y*.30,19.*sign(R.z))),thread_lc=smoothstep(.52,.74,run_lc)*up2_lc*smoothstep(.55,.90,R.y)*hideRain;
        float point_lc=smoothstep(-.10,.30,hanks_/max(.2,woolNow)+.5*(cloud3(lies2_*vec3(2.6,1.7,1.7)+3.)-.5));
-       dye*=1.-hideRain*(.30*(1.-point_lc)+.34*thread_lc);foldUp+=hideRain*.00035*point_lc;strandNow_*=1.-.85*hideRain;hideRun=max(hideRun,.6*thread_lc);}
+       // The scales on forearm, thigh and flank: which way a surface looks is worked out for four points of the picture at a time, and the points of
+       // wet hair are finer than that. So they came out as small tiles in rows. Out here they have a colour and no height, and on the legs,
+       // where the hair lies in one wet sheet, there are hardly any.
+       float sheet_lc=clamp(.45+.55*smoothstep(1.34,1.08,R.y+.06*cloudA),0.,1.)*smoothstep(.0003,.0009,px);foldUp-=hideRain*(.00026*clump_.x+.0004*hideRun)*smoothstep(.0003,.0007,px);clump_.x*=1.-.94*sheet_lc;hideFine*=1.-.75*sheet_lc*hideRain;
+       dye*=1.-hideRain*(.30*(1.-point_lc)*(1.-.5*sheet_lc)+.34*thread_lc);strandNow_*=1.-.85*hideRain;hideRun=max(hideRun,.6*thread_lc);}
       // A grey was plaster out here: one white all over. What is left of his dapples lies on quarters, ribs and shoulder, pale discs in
       // a net of slate hair. Between the locks of white hair one looks onto dark skin. He has lain in the field, more on one side than on the
       // other, and on white hair one sees it: earth at hip, ribs and elbow, green at the hocks and the knees, brushed out along the hair.
       float white_lc=greyish*smoothstep(.10,.30,dot(dye,vec3(.3,.6,.1)))*(1.-hideWhite)*(1.-hideHorn)*(1.-hideBare)*smoothstep(1.52,1.30,R.x);
       if(white_lc>.01){
-       float own_lc=fract(cloudOwn.x*3.7+.31),side_lc=mix(.70,1.,step(0.,R.z*(own_lc-.5)));vec2 net_lc=cells(R*vec3(17.,20.,15.)+.65*vec3(cloudA,cloudB,cloudA)+cloudOwn*3.);
-       float deep_lc=clamp(dapples.x,0.,1.),disc_lc=smoothstep(.66,.26,net_lc.x+.22*cloudB+.30*hanks_)*smoothstep(-.02,.22,net_lc.y-net_lc.x+.10),where_lc=smoothstep(.74,1.06,R.y)*smoothstep(.98,.60,R.x)*smoothstep(-.35,.45,cloudA+.45*smoothstep(-.1,-.6,R.x)+.25);
+       float own_lc=fract(cloudOwn.x*3.7+.31),side_lc=mix(.70,1.,step(0.,R.z*(own_lc-.5)));vec2 net_lc=cells(R*vec3(14.,16.5,13.)*(1.+.16*cloudA)+1.15*vec3(cloudA,cloudB,cloudC)+.55*vec3(cloudC,cloudA,cloudB)+cloudOwn*3.);
+       float deep_lc=clamp(dapples.x,0.,1.),disc_lc=smoothstep(.76,.16,net_lc.x+.26*cloudB+.40*hanks_)*smoothstep(-.06,.30,net_lc.y-net_lc.x+.08),where_lc=smoothstep(.74,1.06,R.y)*smoothstep(.98,.60,R.x)*smoothstep(-.35,.45,cloudA+.45*smoothstep(-.1,-.6,R.x)+.25);
        float thin_lc=clamp(.5+1.15*hanks_/max(.2,woolNow)-.55*strandNow_,0.,1.);
-       dye*=mix(vec3(1.),mix(mix(vec3(.56,.57,.61),vec3(.36,.365,.40),deep_lc),vec3(1.06,1.05,1.03),disc_lc),white_lc*where_lc*.88);
+       dye*=mix(vec3(1.),mix(mix(vec3(.56,.57,.61),vec3(.36,.365,.40),deep_lc),vec3(1.03,1.025,1.01),disc_lc),white_lc*where_lc*mix(.60,1.,smoothstep(-.35,.45,cloudC+.6*cloudA)));
        dye*=mix(vec3(1.),vec3(.66,.665,.69),white_lc*thin_lc*.62*(1.+.5*leg_));
-       float low_lc=smoothstep(1.42,1.05,R.y)*smoothstep(.66,.86,R.y),lain_lc=smoothstep(-.08,.08,cloud3(R*vec3(2.6,3.4,2.2)+cloudOwn*5.)-.50+.20*cloudB+.25*hanks_)*low_lc*smoothstep(.95,.60,R.x);
-       float joint_lc=smoothstep(.17,.04,abs(R.y-.54+.05*cloudA))*smoothstep(-.35,.25,cloudB+.5*cloudA+.8*hanks_);
-       float earth_lc=smoothstep(.20,.86,(lain_lc*side_lc+joint_lc*.95)*(.92+1.1*(.5-thin_lc)))*.90*white_lc*(1.-.8*hideRain);
+       // Where a horse lies his weight is on the elbow, the point of the hip, the stifle and the outside of the hock, and there the earth is, in
+       // patches with a torn edge and more on one side. Laid along his whole belly it was a band, and he was of two colours.
+       float rag_lc=.9*(cloud3(R*vec3(7.,10.,7.)+cloudOwn*5.)-.5)+.7*(cloud3(R*vec3(19.,31.,19.)+cloudOwn*2.)-.5)+.45*hanks_;
+       #define LAIN_LC(x_,y_,w_,h_) smoothstep(1.25,.10,length((R.xy-vec2(x_,y_))/vec2(w_,h_))+1.35*rag_lc)
+       float lain_lc=max(max(LAIN_LC(.46,.98,.19,.15),.80*LAIN_LC(-.68,1.33,.19,.17)),max(.75*LAIN_LC(-.47,1.02,.12,.12),.45*LAIN_LC(.02,1.02,.30,.10)));
+       float joint_lc=max(LAIN_LC(-.83,.55,.10,.12),.7*LAIN_LC(.62,.50,.08,.09));
+       float earth_lc=smoothstep(.20,1.05,max(lain_lc,joint_lc)*side_lc*(1.05+1.1*(.5-thin_lc)))*.66*white_lc*(1.-.8*hideRain);
        dye=mix(dye,mix(vec3(.140,.094,.050),vec3(.098,.106,.036),clamp(joint_lc*.75+.5*cloudC,0.,1.))*(1.+.5*hanks_),earth_lc);
        foldUp+=.0012*(disc_lc-.5)*white_lc*where_lc;}}
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.
@@ -84,7 +97,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      totalDiffuse*=1.+.34*strandNow_*sees_*woolNow;totalSpecular+=woolNow*sees_*ridge_*smoothstep(-.05,.75,strandNow_)*directionalLights[0].color*sqrt(hideDye)*.078;}
     #endif`)
  }
- m.customProgramCacheKey=()=>key.call(m)+'-lying5'+(rain?'-rain':'');m.needsUpdate=true
+ m.customProgramCacheKey=()=>key.call(m)+'-lying9'+(rain?'-rain':'');m.needsUpdate=true
  // The lamp hangs a man's height above him, and a coat that was brushed for a show gives it back.
  const gloss=m.specularIntensity
  // The lamp is nearer to his crest than to anything else on him, and a black mane was brown under it.

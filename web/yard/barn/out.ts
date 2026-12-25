@@ -20,6 +20,7 @@ import {loadThings} from './things'
 import {powder} from './powder'
 import {breath} from './breath'
 import {drips} from './drips'
+import {woolIn,woolly} from '../homecoming/woolly-tail'
 import {soakWith} from '../../light/soak'
 import type {Weather} from '../../light/conditions'
 
@@ -90,7 +91,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Out here nobody is plaited, and nobody wears anything.
   const look={...g.look,mane:foal?'pulled':'long',bonnet:'none',marks:'none',...(young?{tail:'natural',clip:'none'}:{})} as Horse,light=low||herd.length>3
   const h=withDetail(light,()=>loose(light&&models.light?models.light:models.full,{look,who:g.who,low:light,build:g.build,body:g.body}));
-  if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60})}
+  if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60});woolly(h,woolIn(g.build?.trunk[1]??1))}
   // Whoever stands more than three and a half metres off through this lens needs only every fifth triangle: what is
   // left out moves his outline by less than a point of the picture. Nobody but the one at your hand is nearer.
   let beast:Sheep|undefined;const far=()=>min(at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position),beast?beast.face.distanceTo(camera.position):99)*2.4/camera.projectionMatrix.elements[5]
