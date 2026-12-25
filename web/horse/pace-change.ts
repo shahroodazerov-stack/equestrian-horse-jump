@@ -19,7 +19,7 @@
 // last tick at which he still went, and after a jump in time he simply stands. By eye, from photographs. For the lean see docs/gaits.md.
 import {clip} from '../mesh'
 import type {Mood} from './reactions'
-import {changeOf,heldTo} from './gait-change'
+import {changeOf,heldTo,steady} from './gait-change'
 
 // For pictures of before and after: true takes everything of this file away again.
 export const study={off:false}
@@ -83,33 +83,45 @@ export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopp
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
 export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9,ran=0,version=25}:Seen={}){
  if(study.off)return
- const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version)
+ const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
  const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
- if(still&&(went>2.6&&went<6||version>=26)){
-  // From 26 on that happens at any speed, so there the seconds say it: it begins with the first hind foot.
-  const up=w*still*(version<26||ran?ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85)):change.from<3?bump(change.since,.24,.22,.75):0)
+ if(version>=26&&!ran){
+  // From 26 on that happens at any speed, so there the seconds say it. Leg and hand ask for it a second or two
+  // before the hind foot comes on which he can strike off. For so long he gets ready: he grows shorter, the poll comes up and the hind
+  // legs step under. Then the outside hind foot carries him alone, the croup sits down on it and withers and neck come up over
+  // the first stride: a horse that runs from the trot into the canter lies flat and gets longer. Who falls out of it again
+  // before that stride is over lets go of it as quickly, but not in one tick.
+  const {share}=change,ready=w*smooth((Math.min(3,steady(s,5))-2.15)/.7)*smooth((3-share[1]-2*share[2]-3*share[3]-.15)/.7)*ramp(v,.5,1.4),up=w*bump(change.struck,.21,.16,.72)*(gait>=3?1:1-smooth(change.fell/.28))
+  m.neck+=.15*ready+.20*up;m.head-=.07*ready+.09*up;m.pitch+=.018*ready+.080*up;m.tuck+=.085*ready+.150*up;m.sink+=.030*ready+.055*up;m.chest+=.010*ready+.026*up;m.step+=.10*ready+.18*up
+  m.flag+=.12*ready+.30*up;const e=.35*ready-.25*up;m.ears[0]-=e;m.ears[1]-=e
+ }else if(still&&(went>2.6&&went<6||version>=26)){
+  const up=w*still*ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85))
   m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
  }
  // Half a ton does not begin to walk, it is pushed off. First he gathers himself: the croup goes down over
  // a hind leg that bends, the neck comes up. Then he leans into it, the neck goes down and out and the
  // weight falls forward over the first step, and the one hind leg opens behind him.
- if(goal>=1&&v<1.5&&gait<=1){
-  const ready=w*(1-ramp(v,.08,.55))*(hold===undefined?0:smooth(since/.10)*(1-ramp(since,.45,.9))),off=v>0?w*bump(v,.42,.25,.85):0
+ // From 26 on the wish to go on comes over him in half a second: he may be asked for it before he has stopped. And who
+ // trots off after three steps does not lose all of this in the tick in which he does.
+ const goes=version<26?Number(goal>=1&&gait<=1):(1-halts)*(change.share[0]+change.share[1])
+ if(goes&&v<1.5){
+  const ready=w*goes*(1-ramp(v,.08,.55))*(hold===undefined?0:smooth(since/.10)*(1-ramp(since,.45,.9))),off=v>0?w*goes*bump(v,.42,.25,.85):0
   m.neck+=.095*ready-.175*off;m.head+=-.07*ready+.08*off;m.tuck+=.150*ready-.045*off;m.sink+=.050*ready;m.pitch+=.020*ready-.034*off;m.chest+=.012*ready-.022*off
   m.up-=.018*off;m.ears[0]+=.4*ready;m.ears[1]+=.4*ready;m.nostril+=.25*off;m.step+=.12*off
  }
  // Out of the walk into the trot he springs: one round moment behind, and the withers come up.
- if(goal>=2&&gait>=1&&gait<3&&since<2.5&&v>1.5&&v<3.3){
-  const spring=w*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
+ // Who is asked for more in the middle of it goes on into the canter with it, and it runs out there.
+ const trots=version<26?Number(gait<3):gait<3?1:1-change.share[3]
+ if(goal>=2&&gait>=1&&trots&&since<2.5&&v>1.5&&v<3.3){
+  const spring=w*trots*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
  }
  // Down again. held is nought once he goes the pace that is asked for.
- const {goal:to,wish,halts}=heldTo(s,version,asked)
  if(halts||wish&&v-paceOf(to)>.05){
   // He does not spring up again as the last hoof stops: he sits, and then he lets go. Who has only just walked on (begins)
   // is not stopping, though what he was held to still runs out.
-  const held=w*wish*heldBack(v,to),begins=version>=26&&change.from<gait?smooth((change.since-.5)/.5):1,settle=gait>0?begins:1-smooth((stood-.10)/.60),end=w*halts*settle*(1-ramp(v,.9,2.4)),sum=.75*(held+end),sit=version<26?Math.min(1,sum):sum<.7?sum:.7+.3*Math.tanh((sum-.7)/.3)
+  const held=w*wish*heldBack(v,to),begins=version>=26&&change.from<gait?smooth((change.since-.5)/.5):1,settle=gait>0?Math.max(begins,version>=26&&change.from===0&&change.halt?1-smooth((change.halt.since-.10)/.60):0):1-smooth((stood-.10)/.60),end=w*halts*settle*(1-ramp(v,.9,2.4)),sum=.75*(held+end),sit=version<26?Math.min(1,sum):sum<.7?sum:.7+.3*Math.tanh((sum-.7)/.3)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
   // A canter that has to stop at once: he sits down on it with both hocks under him and holds it with his back,
   // and at the halt the neck, which had come up, goes on down past its place, and he blows.

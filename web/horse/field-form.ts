@@ -4,17 +4,20 @@
 // that there is water behind the fence, that the ground falls away, stands in the course
 // and in its terrain, so a picture of any moment knows it.
 //
-//  gallop    the neck goes out and down until crest and back are nearly one line, the nose
-//            is carried ahead of it, and the neck pumps once a stride: out while the forelegs
-//            carry, up as the hind legs come under. The loin folds and opens with them, the
-//            trunk lies lower between legs that reach farther. The tail streams.
+//  gallop    the neck goes out ahead of him, 20 to 25 degrees above level, the nose is carried
+//            well ahead of it, and both pump once a stride: down while the forelegs carry, up
+//            as the hind legs come under. The loin folds and opens with them, the trunk lies
+//            lower between legs that reach farther. The tail streams.
 //  uphill    the weight goes to the front, the neck low and out, the loin pushes harder.
 //  downhill  the croup sinks, the hocks stay under, the neck comes up and back.
+//  tired     the neck sinks and swings, he comes up more heavily, the feet skim the ground.
 //  water     he sees it, comes up and back, goes in with high knees and hocks.
 //  ditch     a look down into it, then long and flat with the neck out.
 //  a drop    a look down, over the edge with the neck up behind him as a counterweight,
 //            down steeply on straight forelegs, and only then he folds.
-// By eye, from photographs of eventing and racing. For the pump of the neck see docs/gaits.md.
+// By eye, from photographs of eventing and racing. What the gallop does is measured, on the plates
+// that Muybridge took of a racehorse and in studies on the treadmill: docs/gaits.md. Until version
+// 25 crest and back were nearly one line and the head went up and down by half a metre.
 import {clip} from '../mesh'
 import {fordsOf,groundAt,type Course,type Gate} from '../../content/courses'
 import {waterAt} from '../../content/country'
@@ -51,8 +54,8 @@ export function wade(c:Course,x:number,v:number){
 // A fence with water behind it.
 const wetBehind=(c:Course,g:Gate)=>fordsOf(c).includes(g.num)&&(!c.land||waterAt(c,g.p[0]+g.d[0]*7,g.p[1]+g.d[1]*7)!==undefined)
 
-export type Ground={c:Course,landed?:number}
-export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
+export type Ground={c:Course,landed?:number,version?:number}
+export function country(m:Mood,s:Float32Array,free:number,{c,landed=9,version=25}:Ground){
  if(study.off||c.mode!==2)return
  const v=s[4],phase=s[7]*2*Math.PI,air=s[19]>=0
  const next=c.g[s[24]],last=c.g[s[46]],over=air?(last&&Math.hypot(last.p[0]-s[1],last.p[1]-s[2])<5?last:next):undefined
@@ -68,17 +71,31 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
   // The phase counts from the first hind foot. That is when the neck is highest and the
   // loin most folded; both are longest as the forelegs take over.
   const pump=Math.cos(phase+.55),fold=Math.cos(phase+.35)
-  m.neck+=run*(-.185+.068*pump);m.head+=run*(.33-.085*Math.cos(phase+.1));m.chest+=run*.014*pump
-  m.tuck+=run*(.012+.090*fold);m.arch+=run*(.008+.016*fold);m.up-=.035*run
+  // From 26 on the neck pumps in trunkWave (gait-trunk.ts), where nothing cuts the wave off, and the head keeps ahead of it.
+  if(version<26){m.neck+=run*(-.185+.068*pump);m.head+=run*(.33-.085*Math.cos(phase+.1));m.chest+=run*.014*pump;m.tuck+=run*(.012+.090*fold)}
+  else{m.neck+=.020*run;m.head+=.36*run;m.bounce-=.16*run;m.chest+=run*.014*pump;m.tuck+=run*(.012+.045*fold)}
+  m.arch+=run*(.008+.016*fold);m.up-=.035*run
   m.flag+=.22*run;m.ears[0]-=.22*run;m.ears[1]-=.22*run;m.nostril+=.40*run
  }
  if(up){
   const w=going*up
-  m.neck-=w*(.09+.045*strong);m.head+=w*.09;m.pitch-=w*.028;m.tuck+=w*(.035+.035*strong*Math.cos(phase+.35));m.chest-=w*.012;m.nostril+=.3*w
+  m.neck-=w*(version<26?.09+.045*strong:.16+.080*strong);m.head+=w*.09;m.pitch-=w*.028;m.tuck+=w*(.035+(version<26?.035:.012)*strong*Math.cos(phase+.35));m.chest-=w*.012;m.nostril+=.3*w
  }
  if(down){
   const w=going*down
-  m.neck+=w*(.15+.07*strong);m.head-=w*.10;m.pitch+=w*.055;m.tuck+=w*.15;m.sink+=w*.060;m.chest+=w*.020;m.flag+=.2*w
+  m.neck+=w*(version<26?.15+.07*strong:.18+.080*strong);m.head-=w*.10;m.pitch+=w*.055;m.tuck+=w*.15;m.sink+=w*.060;m.chest+=w*.020;m.flag+=.2*w
+ }
+ // ---- The last third of the way ----
+ // What is left of him goes from 1 to about .4 on a long track. From .62 down it shows, and always more: the neck goes
+ // down and out and is swung to help him along, a moment late, he comes off the ground more heavily and lets the feet
+ // skim it, the ears go out to the sides and the tail falls. Measured are the 3 cm that the trunk goes up and down more
+ // and that he can no longer stretch (docs/gaits.md), the rest is by eye.
+ const weary=version<26?0:free*ramp(v,2,6)*(1-.7*Math.max(come,deep))*ramp(.64-s[St.Tank],0,.24)
+ if(weary){
+  const swing=Math.cos(phase+.2)
+  m.neck+=weary*(-.220+.020*swing);m.head+=weary*(.09-.030*swing);m.chest-=.020*weary;m.pitch-=.018*weary;m.bounce+=.14*weary;m.tuck-=.030*weary;m.under-=.04*weary;m.trail+=.05*weary
+  m.step-=.16*weary;m.late+=.10*weary;m.roll+=.022*weary*Math.sin(phase);m.aside+=.012*weary*Math.sin(phase-.4)
+  m.ears[0]-=.55*weary;m.ears[1]-=.55*weary;m.nostril+=.45*weary;m.jaw+=.12*weary;m.heave=Math.max(m.heave,weary);m.flag-=.35*weary;m.clamp+=.10*weary
  }
  // ---- Something in front of him ----
  if(ahead){

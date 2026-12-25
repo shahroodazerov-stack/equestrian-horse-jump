@@ -30,3 +30,8 @@ export function uneven(flight:number,side:number,habit:number){
  const w=smooth((flight-.10)/.20)*smooth((.74-flight)/.22)*(.6+.8*habit)
  return {ahead:w*(side>0?.050:-.018),curl:w*(side>0?-.20:.10)}
 }
+// Metres that every leg is drawn higher near a rail. The core judges a point under the hoof, but shin, wall and coronet are
+// thick, and in one clear jump out of ten they sank two to six centimetres into the pole. A leg that has
+// touched is far deeper in it, so it still gets there. The forelegs need more, for close under a fence the
+// cannon still hangs down when the knee is over. gap as above, foot is the height of the hoof.
+export const spares=(gap:number,foot:number,fore:boolean)=>(fore?.075:.03)*(1-smooth((gap-.10)/.45))*smooth(foot/.5)

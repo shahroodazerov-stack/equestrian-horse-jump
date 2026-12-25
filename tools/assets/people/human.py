@@ -88,8 +88,8 @@ class Human:
     """gender 0 female to 1 male; age .5 is about 25; every other slider is 0..1."""
 
     def __init__(self, lib, gender=0., age=.5, muscle=.5, weight=.5, height=.5, proportions=.7,
-                 race=(1, 0, 0), cup=.4, firmness=.6, more=()):
-        self.lib = lib
+                 race=(1, 0, 0), cup=.4, firmness=.6, more=(), head=None):
+        self.lib = lib; self.kind = dict(gender=gender, race=race)
         v = lib.base.copy()
         G, A = lib.parts('gender', gender), lib.parts('age', age)
         M, K = lib.parts('muscle', muscle), lib.parts('weight', weight)
@@ -123,9 +123,16 @@ class Human:
         self.ground = v[body, 1].min()
         self.root = 0                                  # moved to the hips once a pose is wanted
         self.v = self.metres(v)
+        if head:                                       # somebody of heads.json
+            from figure import wear
+            self.worn = wear(self, head)
 
     def metres(self, v):
         return ((v - [0, self.ground, 0]) @ SWAP.T) * .1 - self.root
+
+    def set(self, v):
+        """Other points for the same person, in metres. What is fitted to it follows."""
+        self.v = v; self.raw = (v + self.root) * 10 @ SWAP + [0, self.ground, 0]
 
     def joint(self, name, v=None):
         return (self.v if v is None else v)[self.lib.cubes[name]].mean(0)

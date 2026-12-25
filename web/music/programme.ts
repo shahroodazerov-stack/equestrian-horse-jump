@@ -2,7 +2,7 @@
 // and forgotten afterwards, for two minutes of music are 50 MB once they are decoded.
 // Whatever stops it, it fades, and the next one waits until it is gone.
 import {Sounding,awake} from '../sound/sounding'
-import {circle,closes,closing,level,type Name,type Part} from './pieces'
+import {circle,closes,closing,hands,lands,level,type Name,type Part} from './pieces'
 // The strings begin before the beat. A cut therefore lies this much before it, and
 // what was and what comes overlap for `join`.
 const early=.1,join=.07
@@ -24,6 +24,8 @@ export class Programme{
  get playing(){const p=this.on;return p&&this.a.currentTime<p.ends?p.name:undefined}
  // When the piece that sounds began, by the clock of the desk.
  get began(){return this.playing?this.on!.at:undefined}
+ // One arrives, and the last chord has not come yet: nobody speaks into that.
+ get arriving(){const p=this.on;return this.asked==='arrival'&&!this.failed.has('arrival')&&(p?.name!=='arrival'||this.a.currentTime<p.at-p.from+lands+1.2)}
  load(name:Name){
   if(this.data.has(name))return Promise.resolve(true)
   if(this.failed.has(name))return Promise.resolve(false)
@@ -40,6 +42,12 @@ export class Programme{
  menu(){
   if(this.failed.has('menu'))return false
   if(this.playing==='menu'||!awake(this.a))return true
+  // The music of an arrival goes over into this one: it still rings when the menu begins.
+  if(this.asked==='arrival'&&!this.failed.has('arrival')){
+   const p=this.on,on=p?.name==='arrival'&&this.playing
+   if(on?this.a.currentTime<p!.at+hands-p!.from:this.coming.has('arrival'))return true
+   if(on&&this.data.has('menu')){this.asked=undefined;this.data.delete('arrival');this.lay('menu',[{at:0,from:circle.margin-.15,long:Infinity}],Infinity,2.2);return true}
+  }
   if(this.playing)this.end(1.2)
   if(!this.data.has('menu')){void this.load('menu');return true}
   const from=circle.starts.find(t=>t>this.place-.5)??0,again=this.place>0
@@ -51,8 +59,8 @@ export class Programme{
  // somebody stops it. `valid` is asked when the recording has arrived.
  async play(name:Name,parts:Part[],last=Infinity,valid=()=>true){
   const id=++this.wanted;this.asked=name
-  if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a))return
-  this.end(.3)
+  if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a)){if(id===this.wanted)this.asked=undefined;return}
+  this.end(.3);this.asked=name
   // Pictures wait for nobody. If the menu is still on its way out, it goes faster.
   const now=this.a.currentTime
   if(this.silent>now+.3){this.going?.gain.setTargetAtTime(0,now,.05);this.silent=now+.25}

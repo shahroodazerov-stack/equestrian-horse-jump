@@ -16,10 +16,12 @@ export const words:readonly Row[]=[
   'The right stick looks around.':'Have a look round while he walks.',
   'Drag to look around.':'Have a look round while he walks.',
   '{up} Trot.':['Now trot.','And trot on.'],
-  '{jump} Both legs, again and again. Trot.':['Both legs, again and again, until he trots.','Leg, and leg, and trot.'],
+  'Hold {up}, and he walks on.':'Lean forward and stay there, then he walks on.',
+  '* is waiting for you. Hold {up}.':['Take your time. He’s waiting for you.','He’s waiting. Lean forward, and off you go.'],
+  '{jump} Both legs, once in each stride, until he trots.':['Both legs, once in each stride, until he trots.','Leg, and leg, and trot.'],
   'Trot, two beats.':'That’s the trot. One, two, one, two.',
   '{up} Canter.':['And canter.','Now canter, please.','Canter on.'],
-  '{jump} Both legs, again and again. Canter.':['Both legs, again and again, until he canters.','Leg, and leg, and canter.'],
+  '{jump} Both legs, once in each stride, until he canters.':['Both legs, once in each stride, until he canters.','Leg, and leg, and canter.'],
   '* waits for your legs. {jump} Canter.':['He’s waiting for your legs. And canter.','You stopped asking, so he stopped cantering. Legs again.'],
   'Canter, three beats.':'That’s the canter. One, two, three. One, two, three.',
   '{jump} Legs, on every third beat.':['Now your legs, on every third beat.','One, two, leg. One, two, leg.','Keep asking, on every third beat.'],
@@ -149,7 +151,8 @@ export const words:readonly Row[]=[
   '* strides. 7 was the plan. Shorter.':'Too few. I want seven short ones.',
   'No power out of the turn. {jump} once a stride.':'No power out of that turn. Leg, once a stride.',
   'You held on. One stride, then let go.':'You held on, so he leaned on you. One stride, and then let go.',
-  'Heavy. {collect} in the turn for one stride, and let go.':'He’s heavy in front. Take him in the turn, one stride, and let go.'
+  'Heavy. {collect} in the turn for one stride, and let go.':'He’s heavy in front. Take him in the turn, one stride, and let go.',
+  'He felt that. {jump} And again.':['Good, he felt that. And again.','Yes. And again.','And again.']
  },true),
  // --- At home, after each of five tries -------------------------------------------
  ...rows({
@@ -185,6 +188,7 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  lesson8:'Nothing fell. I think you can go to a show.',
  fallen:'A few came down, that’s fine. Do that one again when you like.',
  once:'That one again. We’ll go back, and you ride it once more.',
+ one:'That one cost you. Look at it once more before you go again.',
  'one-early':'You asked too early there. Wait for the last stride.',
  'near-early':'It stayed up, but you asked a stride too soon.',
  'many-early':'You keep asking too soon. Wait until he’s there, and then ask.',
