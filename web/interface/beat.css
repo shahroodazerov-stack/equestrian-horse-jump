@@ -2,6 +2,8 @@
    in its row, the words above them. Neither lies on a horse. */
 .aside{position:absolute;left:calc(var(--pad) + var(--strap,33.3em) + .5em);right:calc(var(--pad) + 13em);bottom:var(--foot);display:grid;grid-template:auto 3.95em / minmax(0,1fr);row-gap:.28em;justify-items:start;align-items:end}
 .aside #note{position:static;transform:none;grid-area:1 / 1;max-width:min(100%,36em)}
+/* The word after a fence with its next step is longer than the strap: a line beside it goes one row up. */
+@media (min-width:941px) and (min-aspect-ratio:10/11) and (pointer:fine){#hud.telling:has(#word em) .aside #note{transform:translateY(-2.6em)}}
 :is(.lesson,.fencing) .aside{bottom:calc(var(--foot) + 3.7em)}
 /* Until the card has gone the voices have the other corner. */
 .carded .aside{right:calc(var(--pad) + 23em)}

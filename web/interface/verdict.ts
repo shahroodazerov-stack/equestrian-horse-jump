@@ -60,7 +60,7 @@ export type Told={one:string,why?:string,next?:string,plain?:boolean}
 export function kindly(j:Judged,leg:boolean):Told{
  const far=distances.includes(j.why),mine=!leg?undefined:j.why==='leg'?tr`Keep squeezing until take-off`:j.why==='fast'?tr`Leave out one squeeze`:undefined
  if(j.fault){
-  const why=j.why==='wide'?phrase('spread'):far||j.why==='none'?'':phrase(j.why),next=mine?mine+'.':!leg?'':j.why==='wide'?instead('spread'):far?tr`Squeeze in every stride, on the beat.`:instead(j.why)
+  const why=j.why==='wide'?phrase('spread'):far||j.why==='none'?'':phrase(j.why),next=mine?mine+'.':!leg?'':j.why==='wide'?instead('spread'):far?tr`Squeeze once a stride, on the beat.`:instead(j.why)
   return {one:say(words[j.word]),why,next}
  }
  if(j.word==='lucky')return {one:tr`Just over`}
