@@ -22,17 +22,17 @@ import type {Lens} from '../barn/stage'
 export type View=Awaited<ReturnType<typeof gameView>>
 export type Who={look:Horse,who:Temper,body?:Readonly<Build>}
 type P3=[number,number,number]
-const {PI,cos,sin,max,min,hypot,exp}=Math
+const {PI,cos,sin,max,min,exp}=Math
 // All colours are linear, and all strengths in the units of the ride.
 export const lamplight={
- warm:[1,.63,.30] as P3,cold:[.36,.56,1] as P3,
+ warm:[1,.68,.37] as P3,cold:[.36,.56,1] as P3,
  moon:.36,                          // the city and the sky, from the left
  sky:[.010,.025,.066] as P3,        // the glass overhead
  lamp:620,wide:1.12,                // one work light, and half the angle of its cone
  rows:[-42,-15,11,35] as number[],  // where they hang along the hall, from the far end to the gate
  at:[-7,14.5] as [number,number],   // on a cable from the truss: metres across and up
  aim:-17,                           // metres across the ring where the middle of a pool lies
- open:2.2,wet:.45
+ open:3.0,wet:.45
 }
 // Nobody is here tonight, and nothing glows that belongs to the show.
 const nobody=/^(Seated public|Standing public|Public at the rail|Public shadows|Public footing|Ring crew|Near public|Near public in motion|What they work with|What the public brought|Prams|Painted signs|Scoring desk)/
@@ -45,7 +45,7 @@ function around(){
  for(let j=0;j<h;j++){const el=((j+.5)/h-.5)*PI,y=sin(el),r=cos(el);for(let i=0;i<w;i++){
   const a=((i+.5)/w-.5)*2*PI,x=r*cos(a),z=r*sin(a),n=4*(j*w+i),t=min(63/max(1e-4,Math.abs(x)),78/max(1e-4,Math.abs(z))),up=1.6+t*y
   const glass=up>18?1-.45*y:0,floor=y<0?1:0,wall=!glass&&!floor?1:0,pool=max(0,x)*exp(-(((up-10)/6)**2))
-  for(let c=0;c<3;c++)out[n+c]=glass*k.sky[c]*2.4+floor*(.012*k.cold[c]+.034*k.warm[c])+wall*(.010*k.cold[c]+.05*pool*k.warm[c]);out[n+3]=1
+  for(let c=0;c<3;c++)out[n+c]=glass*k.sky[c]*2.4+floor*(.012*k.cold[c]+.078*k.warm[c])+wall*(.010*k.cold[c]+.05*pool*k.warm[c]);out[n+3]=1
  }}
  return equirect(out,w,h,'The hall without lamps')
 }
@@ -98,6 +98,8 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
  const put=(name:string)=>sc.getObjectByName(name)?.traverse(q=>{if(q instanceof T.Mesh)q.material=glass})
  put('Vault glazing');sc.traverse(q=>{if(q.name==='Fan glazing'&&q instanceof T.Mesh)q.material=glass})
  sc.traverse(q=>{if(dark.test(q.name)&&q instanceof T.Mesh){const m=q.material as T.MeshBasicMaterial;m.color?.multiplyScalar(.004);if(q.name==='Lamp faces')q.visible=false}})
+ // The big screen is off, and nobody has set the clock back since the last ride.
+ sc.traverse(q=>{const m=(q as T.Mesh).material as T.MeshBasicMaterial|undefined;if(m&&!Array.isArray(m)&&m.customProgramCacheKey?.()==='led-wall')m.color.setScalar(.03)})
  const second=sc.getObjectByName('Lamps on the left');if(second)sc.remove(second)
  const env=around(),probe=sc.getObjectByName('Diffuse surround') as T.LightProbe|undefined;if(probe){probe.sh.copy(diffuseProbe(env,1).sh);probe.intensity=1}
  sc.environment=env;sc.userData.hall=env;sc.environmentIntensity=1;sc.userData.ambient=.02;sc.userData.exposure=k.open;sc.userData.studio=true
@@ -131,6 +133,7 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
   // How far each row still burns, from 0 to 1. A halogen lamp dies in half a second and glows on.
   burn,
   step(time:number){for(const r of rows)r.u.time.value=time},
+  pose,
   // Puts the horse there and lets the sand know where its feet are.
   stand(place:T.Vector3,heading:number,t:number,w:Wish={}){return pose(t,{place,heading,...w})},
   draw(lens:Lens,width:number,height:number,cut=false,dt=0){
@@ -141,4 +144,3 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
   dispose(){sc.remove(l.root);l.dispose();for(const q of mine)sc.remove(q);for(const q of bin)q.dispose();for(const r of rows)r.light.dispose();view.actor.root.visible=true}
  }
 }
-void hypot
