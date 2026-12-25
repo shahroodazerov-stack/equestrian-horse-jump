@@ -22,7 +22,7 @@ import {gazing} from './horse/gaze'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
-import {levelled} from './horse/stride-behind'
+import {levelled,liftOf} from './horse/stride-behind'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {changeOf,parts,slowed,steady,stillThere,summed} from './horse/gait-change'
@@ -170,9 +170,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const canters=revision<23?1:stride.canter
   // Its own way of going, as far as it has the freedom. In a dressage frame and over a
   // fence every trunk and every neck does the same.
-  const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),manner=way.manner,going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-s[17],{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
+  const lift=liftOf(s,revision,landing)
+  const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),manner=way.manner,going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-lift,{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
   wave.height+=going.height
-  const bob=s[16]-s[17]+wave.height
+  const bob=s[16]-lift+wave.height
   let pitch=s[18]+wave.pitch+going.pitch
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?standOn(field,u,v):terrain(u,v)}
@@ -402,7 +403,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The same in numbers, for the rider: where the place under him goes and turns with the stride,
   // against a trunk that would only be carried along. Nought at the halt and in the air.
   const tipped=wave.pitch+going.pitch+stride.canter*astride*.044*sin(phase-1.2)+ribs.tilt
-  Object.assign(way.back,{rise:loadBlend*(s[16]-s[17])+wave.height+ribs.rise,push:-.40*tipped,roll:barrel-mood.bank+ribs.roll,side:aft.bend,turn:aft.swing+ribs.yaw,across:shift+aft.ribs+ribs.side+.40*(barrel-mood.bank)+.16*ribs.roll,tilt:tipped})
+  Object.assign(way.back,{rise:loadBlend*(s[16]-lift)+wave.height+ribs.rise,push:-.40*tipped,roll:barrel-mood.bank+ribs.roll,side:aft.bend,turn:aft.swing+ribs.yaw,across:shift+aft.ribs+ribs.side+.40*(barrel-mood.bank)+.16*ribs.roll,tilt:tipped})
   // Blend by speed through gait changes. During flight phase is held,
   // then reset at contact. Settle into the receiving beat in advance.
   const seek=air?ease(clip((arc-.54)/.46)):0
@@ -472,7 +473,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   form.sink-=aft.lift
   const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter,aft,form,revision)
   // However much comes together, a canter is no levade (stride-behind.ts).
-  if((!xc||revision>=26)&&!air){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-s[17],s,landing,revision);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
+  if((!xc||revision>=26)&&!air){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,landing,revision);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
   const hind=base.clone().multiply(pelvis.local)
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
