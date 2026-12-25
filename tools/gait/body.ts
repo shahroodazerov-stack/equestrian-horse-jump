@@ -9,6 +9,7 @@ import {follow} from '../../web/horse/life'
 import {pointAt,type PointName} from '../../web/horse/rig-points'
 import {styles} from '../../web/horse/style-table'
 import type {Run} from '../../web/run'
+import {empty} from '../../web/sim'
 const {pair}=await import('../../web/pair'),deg=180/Math.PI
 export type Line={tick:number,v:number,phase:number,gait:number,air:number,prep:number,left:number,turn:number,lead:number,withers:number,croup:number,poll:number,neck:number,nose:number,uphill:number,lean:number,hips:number,trunk:number,tips:number,hipsYaw:number,saddle:number[],toes:number[],stifles:number[],tail:number,points:Record<string,Vector3>}
 export async function seen(run:Run,{style,low=true}:{style?:number,low?:boolean}={}){
@@ -18,7 +19,9 @@ export async function seen(run:Run,{style,low=true}:{style?:number,low?:boolean}
  const pitch=(n:string)=>Math.atan2(bone(n).elements[1],bone(n).elements[0])*deg
  const roll=(m:Matrix4)=>Math.asin(Math.max(-1,Math.min(1,-m.elements[9])))*deg
  return (tick:number):Line=>{
-  run.seek(tick);const s=run.s
+  // A seek rides up to two seconds again from the last checkpoint. To the next few ticks it is the same ride one step further.
+  const on=tick-run.s[0];if(on>=0&&on<=8)for(let i=0;i<on;i++)run.step(empty());if(run.s[0]!==tick)run.seek(tick)
+  const s=run.s
   follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps,start:run.rec.start},s,s[0]/120,run.leanAt())
   actor.pose(s,tick/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.updateMatrixWorld(true)
   const at=(n:PointName)=>pointAt(actor.horse.skeleton,n,new Vector3()),[w,c,p,f,n]=(['withers','croup','poll','forehead','nose'] as const).map(at)

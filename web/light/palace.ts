@@ -149,7 +149,7 @@ type P2=[number,number]
 // 34 degrees beside his face and as high, so that the peak leaves the eyes in the light. The
 // second sits on the girder under the end light, left of the clock, and draws the outline
 // over the other shoulder. When the winner rides, they stay where they are.
-export const operators={front:[rig[2][1][0],rig[2][1][1]-1,rig[2][1][2]-1] as P3,back:[-15,20.6,-gallery.d[0]+1.4] as P3,beam:2.3}
+export const operators={front:[rig[2][1][0],rig[2][1][1]-2,rig[2][1][2]-1] as P3,back:[-15,20.6,-gallery.d[0]+1.4] as P3,beam:2.3}
 const sunAxis=(c:Course)=>lampTurn(...(spotFor({...c,conditions:undefined})?.sun??[50,46])).normalize()
 const named=new WeakMap<T.Scene,(look?:Look,fresh?:boolean)=>void>()
 // Eight o'clock, whatever hour the last ride had: the prize-giving calls this when it begins,

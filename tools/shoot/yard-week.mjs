@@ -16,7 +16,7 @@ try{
  await p.goto(base);await p.waitForSelector('.home')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.B=await import(own('/web/yard/board.ts'));window.R=await import(own('/web/yard/record.ts'));window.S=await import(own('/web/yard/shelf.ts'));window.L=await import(own('/web/yard/life.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
- await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look3');await act('c-found');await p.waitForTimeout(200);await p.evaluate(()=>{window.c=s.disk.career})
+ await act('career');if(await p.locator('#horsename').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3')}await act('c-found');await p.waitForTimeout(200);await p.evaluate(()=>{window.c=s.disk.career})
  const sheet=async()=>{for(let i=0;i<6&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(60)}await act(process.env.OPEN||'yard-week');await p.waitForSelector(process.env.WAIT||'.week .day');await p.waitForTimeout(1000)}
  for(const step of steps){
   const [k,...rest]=step.split('='),v=rest.join('=')

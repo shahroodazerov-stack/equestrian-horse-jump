@@ -13,7 +13,8 @@ import type {Desk} from '../desk'
 import type {Memory} from '../facts'
 import type {Plan} from '../plan'
 import type {Session} from '../training'
-import {duelEnd,homeMet,rematchEnd,lineEnd,lineKnown,strip} from '../pages/home'
+import type {Planned} from '../../yard/rides'
+import {duelEnd,homeMet,rematchEnd,lineEnd,lineKnown,ridden,strip} from '../pages/home'
 import {comes,goes,prepare,prepareRound,type Guest} from './guest'
 import {jobOf,type Rematch,type Went} from './rematch'
 import {atHomeWith,knownLine,type Duel,type Entry,type Outcome,type Try,type Waits} from './weeks'
@@ -39,6 +40,17 @@ export function atHome(u:Uses){
    return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill,eases:eases(q.q)??q.q.gives}:{}),...(duel?{duel,says:greeting(u.life(),u.memory(),duel)}:{}),...(line?{line}:{})})
   },
   get next(){return next},
+  // The same rides for the week of a horse in the yard, so that both name one plan.
+  week():Planned[]{
+   const y=u.life().state;if(!y||y.visit)return []
+   const p=u.plan(),q=u.drill(),w=u.desk().weeks(p,!!q);if(!w)return []
+   const duel=u.desk().duel(p),line=u.desk().line(p)
+   return w.list.flatMap(e=>{
+    if(e.done||e.week!==y.week||e.k==='show')return []
+    const horse=e.k==='drill'?q?.h:e.k==='guest'?duel?.h.id:line?.h.id
+    return horse===undefined?[]:[{day:(e.day+6)%7,horse,text:ridden(e,{...(q?{k:skillOf(q.q.course) as Skill}:{}),...(duel?{guest:duel.who.n}:{}),...(line?{city:places[line.show.place].city}:{})})}]
+   })
+  },
   eases,
   // Begins the one that is next. The trainer's ride and the show belong to the pages.
   begin(again=false):boolean{

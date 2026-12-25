@@ -19,6 +19,8 @@ export async function load(url:string){
 }
 // A check has numbers and no pictures.
 export const known=(pack:Packed)=>{const none={width:4,height:4} as HTMLImageElement;ready.set(pack.who,{pack,colour:none,slope:none})}
+// Somebody out of another file, with the pictures already open (cast-rail.ts).
+export const enter=(pack:Packed,colour:HTMLImageElement,slope:HTMLImageElement)=>{ready.set(pack.who,{pack,colour,slope})}
 export const packOf=(who:string)=>ready.get(who)?.pack
 export const packs=()=>[...ready.values()].map(r=>r.pack)
 // Beyond this many metres of a lens like the eye one does not see what the light level leaves out.
@@ -32,7 +34,8 @@ const looks:Record<string,{deep:number,rim:readonly [number,number,number],heart
  philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45},              // dark brown
  madame:{deep:0,rim:[.050,.066,.040],heart:[.135,.120,.052],ring:.66},                      // green with some brown
  president:{deep:0,rim:[.070,.110,.165],heart:[.200,.245,.290],ring:.60},                   // blue, washed out
- steward:{deep:.30,rim:[.018,.0090,.0045],heart:[.060,.0270,.0100],ring:.50}}               // dark brown
+ steward:{deep:.30,rim:[.018,.0090,.0045],heart:[.060,.0270,.0100],ring:.50},               // dark brown
+ groom:{deep:0,rim:[.034,.040,.022],heart:[.110,.088,.034],ring:.62}}                       // hazel
 // Where the two balls lie in the resting head, and how large they are.
 function eyesOf(pack:Packed){
  const at=[new T.Vector3(),new T.Vector3()],lo=[new T.Vector3(9,9,9),new T.Vector3(9,9,9)],hi=[new T.Vector3(-9,-9,-9),new T.Vector3(-9,-9,-9)],v=new T.Vector3();let top=-9
@@ -102,14 +105,14 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
   const key=who+srgb+low,had=pictures.get(key);if(had){had.of++;return had.t}
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
   const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
- const eyes=eyesOf(pack),own=looks[who]
- const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring}}
+ const eyes=eyesOf(pack),own=looks[who]??looks.steward
+ const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)}}
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide})
  m.onBeforeCompile=q=>{
   dressed(q,uniforms,true)
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,row_),0)
- uniform highp sampler2D stage;uniform int row_;uniform sampler2D colour_,slope_;
+ uniform highp sampler2D stage;uniform int row_;uniform sampler2D colour_,slope_;uniform vec4 dyed_;
  varying vec3 at_,slant_;varying vec4 turn_;varying vec2 on_;flat varying float kind_;vec3 lean_;float shut_,gloss_,free_,iris_,fuzz_;vec3 calm_;
  uniform vec3 rim_,heart_,eyes_[2];uniform float deep,ring_,ball_;varying vec3 rest_;flat varying vec3 look_,hole_;
 ${crowdLight}
@@ -141,6 +144,8 @@ ${crowdLight}
   // Far away the ends of the hair would melt into the air before the rest does.
   vec2 du_=dFdx(on_)*2048.,dv_=dFdy(on_)*2048.;c_.a*=1.+.22*max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));if(kind_<3.5&&clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5||kind_>4.5&&c_.a<.5)discard;
   vec4 s_=texture2D(slope_,on_),q_=normalize(turn_);gloss_=s_.a;
+  // The figures of the public have their colour from outside and know nothing of gloss.
+  if(dyed_.w>.5){c_.rgb*=mix(vec3(.88),dyed_.rgb,smoothstep(.62,.82,s_.a));gloss_=kind_<.5?.88:kind_<1.5?.56:kind_<2.5?.62:.50;}
   // Locks, lashes, the towel and other small things have no slope in the picture.
   vec3 n_=s_.xyz*2.-1.;if(dot(n_,n_)<.2)lean_=normalize(slant_);else{lean_=normalize(n_);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);}diffuseColor.rgb=c_.rgb;iris_=0.;fuzz_=kind_<.5?smoothstep(.93,.99,gloss_):0.;
   vec4 pl_=SLOT(52);float s0_=sin(pl_.w),c0_=cos(pl_.w);
@@ -197,7 +202,7 @@ ${crowdLight}
  mesh.onBeforeRender=()=>range(near);mesh.onBeforeShadow=()=>range(false)
  g.addEventListener('dispose',()=>{gives(uniforms.colour_.value);gives(uniforms.slope_.value);depth.dispose()})
  const seen=uniforms.watch_.value as T.Vector4
- return {who,mesh,cost,live,face:uniforms.face_.value as Float32Array,
+ return {who,mesh,cost,live,uniforms,face:uniforms.face_.value as Float32Array,
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.
   watch(x:number,y:number,z:number,heed:number){seen.set(x,y,z,heed)},
   // In which row the pose lies, and how far away the person is for this lens.

@@ -28,8 +28,9 @@ import {mannered,standing,standsFrom} from './ride-light'
 import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
-import {actOf,earned,type Asked} from './ride-moments'
+import {actOf,clasp,earned,type Asked} from './ride-moments'
 import {ironsAt,joltAt} from './ride-jolt'
+import {coatOf,fistsOf} from './ride-fists'
 import {flap} from './ride-tails'
 import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {standsAt,type Stands} from './afoot'
@@ -48,17 +49,14 @@ const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,sink:
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
+// For his own eyes further up, where he sees it, and further still for the quiet lens in front of his face.
+const SEEN=[.84,1.897,.099],CALM=[.94,1.950,.126]
 // Where both hands lie on the crest: of somebody who lies on the neck, and of one who props himself.
 const CREST={up:[.88,1.850],low:[.57,1.855],wide:.056,round:.096}
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
-// What he sees himself of his arms. The real fists lie sixty-five degrees below his horizon, where
-// no lens shows them and an eye only knows of them. So for the lens in the saddle alone they stand
-// further along the neck and higher, metres, and the shoulders come forward with them. The trunk
-// is left out of that picture (web/saddle-view.ts), and what the ride knows stays as it is.
-// Over a fence they give along the crest, `along` and `climb` metres in the frame of the neck, and
-// the arms reach them from behind and above, `arm`: folded over his hands he has his elbows out, and one
-// saw the open ends of the sleeves. `quiet` is how much less they go up and down in a stride.
-export const seen={ahead:.20,up:.075,out:.012,shoulder:.10,along:.22,climb:.09,arm:[.43,.22],quiet:.5}
+// What he sees himself of his hands is made in ride-fists.ts: the real fists lie sixty-five degrees below his horizon,
+// where no lens shows them and an eye only knows of them. The trunk is left out of that picture
+// (web/saddle-view.ts), and what the ride knows stays as it is.
 function ease(x:number){return x*x*(3-2*x)}
 // A joint of the back so high above the hip.
 const hinge=(m:Matrix4,q:Quaternion,h:number)=>m.makeRotationFromQuaternion(q).setPosition(V(0,h,0).sub(V(0,h,0).applyQuaternion(q)))
@@ -79,7 +77,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
  const spare=dress?undefined:bight(root,horse,low,plaited,leather,person.thumbs)
- const armLength=(build.upper+build.fore+.080)/.588
+ const armLength=(build.upper+build.fore+.080)/.588,wristOwn=[0,1].map(j=>person.wristOf({position:V(),quaternion:new Quaternion()} as unknown as Object3D,j,V()))
  const iron=ironOf(room,build,mode,dress?-.010:IRON[0],[SEAT[0],SEAT[1]])
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
   wrist:V(),leather:stirrupLeather(root,leather,LINKS)}))
@@ -379,15 +377,14 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch+his.fist[0];fist.y=his.fist[1]+.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   // Over a fence the hands go along the neck by themselves.
-  const eyes=!!root.userData.eyes&&!fall&&!stands,mine=eyes?(1-.75*sit.give)*(1-gatherHands)*(1-(pat?.there??0)):0,far=eyes?sit.give*(air?ramp(arc,.2,.6):1):0
-  // When he greets or pats the neck the fists go back to where he has them, and don't jump.
-  // His back goes up and down with every stride and the fists go along only a part of the way.
-  const heave=eyes?seen.quiet*mine*(air?1-ramp(arc,0,.15):ramp(since,.05,.45))*(apply(V(fist.x,fist.y,0),spine).y-fist.y-s[17]):0
+  const own_=root.userData.eyes&&!fall&&!stands&&!salute?fistsOf({who,tick:s[0],t,phase,canter:gait.canter,walk,active,speed,bend,air,arc,since:touchdown,far:s[21],ready:Math.min(s[36],prepared),horse,h:s[17],starts,face:face.position,
+   aid,act,jolt:j_,later:j_&&joltAt(told!.events,s[0]-14,s,told!.version),events:told?.events,calm:root.userData.eyes===2,coat:coatOf(horse),gone:sx.map((_,j)=>Math.max(pat&&j===patHand?pat.off:0,act?.hands[j].off??0)),wrist:wristOwn,fore:build.fore}):undefined
+  const strokes=!own_?NECK:root.userData.eyes===2?CALM:SEEN
   const targets=sx.map((side,i)=>{
    const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
-   const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow*(1-seen.quiet*mine))
+   const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
-   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch+seen.along*far,GRIP[1]-REIN.sink*sit.low+nod*.076+seen.climb*far,apart),neckM),ramp(sit.give,0,.8))
+   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
    if(does){
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.
@@ -411,15 +408,13 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    grip.x+=.052*mouth+handOn+slide+.0011*catchUp
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+handUp+pad+.38*clearance
-   if(mine){grip.x+=seen.ahead*mine;grip.y+=seen.up*mine-heave;grip.z+=seen.out*mine*side}
-   return grip
+   return own_?grip.copy(own_[i].at):grip
   })
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
   const sockets=sx.map((side,i)=>clavicle(side,at(SX,SY,SZ*side).distanceTo(targets[i])/armLength,openArm,liftArm,catchUp,shrug))
   limbs.forEach(({arm,sleeve,hand,wrist:joinHand},j)=>{
-   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+seen.shoulder*mine+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
-   if(far){shoulder.x=mix(shoulder.x,grip.x-seen.arm[0],far);shoulder.y=mix(shoulder.y,grip.y+seen.arm[1],far)}
+   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
@@ -429,14 +424,14 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     }
    }
    const patting=pat&&j===patHand?pat:undefined,freed=patting?grip.clone():undefined
-   if(patting)grip.lerp(apply(V(NECK[0]+patting.along,NECK[1]+patting.up,side*(NECK[2]+patting.out)),neckM),patting.there)
+   if(patting)grip.lerp(apply(V(strokes[0]+patting.along,strokes[1]+patting.up,side*(strokes[2]+patting.out)),neckM),patting.there)
    // A hand that has left its rein in a moment of his own.
-   const does_=act?.hands[j],own=does_&&does_.off>0?does_:undefined,held_=own?grip.clone():undefined
+   const does_=act?.hands[j],own=does_&&does_.off>0?does_:undefined,held_=own?grip.clone():undefined,meet=own?.held&&asked!.to?clasp(asked!,root):undefined
    if(own){
-    if(own.neck)grip.lerp(apply(V(NECK[0]+own.on[0],NECK[1]+own.on[1],side*(NECK[2]+own.on[2])),neckM),own.neck)
+    if(own.neck)grip.lerp(apply(V(strokes[0]+own.on[0],strokes[1]+own.on[1],side*(strokes[2]+own.on[2])),neckM),own.neck)
     // On a bow round the shoulder, never straight past it.
     if(own.air){const bow=sin(pi*own.air);grip.lerp(shoulder.clone().add(V(own.to[0],own.to[1],side*own.to[2])),own.air).add(V(.13*bow,0,side*.07*bow))}
-    if(own.held&&asked!.to)grip.lerp(asked!.to.clone().sub(root.position).applyQuaternion(root.quaternion.clone().invert()).add(V(...own.to)),own.held)
+    if(meet)grip.lerp(meet.at,own.held)
    }
    // A fist never comes so close to its own shoulder that the elbow does not know where to go.
    if(does||bears){const from=grip.clone().sub(shoulder),short=.27-from.length();if(short>-.10)grip.addScaledVector(V(.86,-.50,0),.5*(short+Math.sqrt(short*short+.0016))*ramp(short,-.10,-.02))}
@@ -464,10 +459,17 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(own){
     if(own.neck)hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(neckM).multiply(new Quaternion().setFromEuler(new Euler(side*FLAT[0],side*FLAT[1],FLAT[2],'YXZ'))),own.neck)
     // In the air the wrist is straight: thumb to the head above the shoulder, to the front below it, up in a handshake.
-    const free=own.held||own.air;if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):own.to[1]>0?V(-1,0,-.6*side):V(1,0,0);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
+    const free=own.held||own.air;if(meet?.turn)hand.quaternion.slerp(meet.turn,own.held);else if(free){const x=forearm.clone().normalize(),y=own.held?V(0,1,0):own.to[1]>0?V(-1,0,-.6*side):V(1,0,0);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),free)}
    }
    person.wristOf(hand,j,joinHand)
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
+   // In his own picture: as ride-fists.ts has it, as far as the hand is at the rein. The upper arm is not seen there.
+   const fist_=own_?.[j],on=fist_?1-Math.max(patting?.off??0,own?.off??0):0
+   if(fist_&&on){
+    grip.lerp(fist_.at,on);hand.position.copy(grip);hand.quaternion.slerp(fist_.turn,on);person.wristOf(hand,j,joinHand)
+    el.lerp(fist_.elbow.clone().sub(fist_.wrist).add(joinHand),on).sub(joinHand).setLength(build.fore).add(joinHand)
+    shoulder.sub(el).normalize().addScaledVector(el.clone().sub(joinHand).normalize(),1.3*on).setLength(build.upper).add(el);person.finger(j,fist_.fingers,on)
+   }
    link(arm,shoulder,el);link(sleeve,el,joinHand)
    const holding=j===1&&salute?grip.clone().lerp(limbs[0].hand.position,handoff):grip
    // Without a hand the reins lie on the crest where they are buckled, and slide with it.
@@ -477,9 +479,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(own){const other=act!.hands[1-j].off;holding.copy(held_!).lerp(targets[1-j].clone().add(V(.004,.012,side*.012)),own.off*(1-other)).lerp(restOf(j,neckM,phase,99),own.off*other);idleHands[j].position.copy(holding);idleHands[j].quaternion.copy(hand.quaternion)}
    reins[j].forEach(({set},r)=>{
     const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
-    // What hangs through is what the leather is longer than the way. The neck keeps the two apart.
+    // What hangs through is what the leather is longer than the way. Seen from the saddle it is hardly anything on contact,
+    // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
-    const drops=does?.hangs[j]??0,paid=long+.004+REIN.walk*loose+.03*r+.055*drops,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
+    const drops=does?.hangs[j]??0,given=long+.004+REIN.walk*loose+.03*r+.055*drops,easy=.010+.022*clip(3.2-(own_?.[j].fingers[4]??3.2))+.3*Math.max(loose,letGo,drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
     const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
     set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
    })
@@ -507,7 +510,6 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   }
    else if(stands){afoot=getDown(stands,spine,neckM,headM);gaze=afoot.gaze;up=afoot.raise}
   if(!fall&&!way?.afoot&&!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
-  // The upper lid goes down with the eye.
   const openUp=air?.75*sin(pi*arc)**1.5:0
   // Out of the saddle the coat runs up over the seat and hangs free of the cantle: more as he folds, and on the side
   // whose hip is up. The vents gape and the breeches show white.
@@ -515,7 +517,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Over the thigh that he has stretched away from himself the front of the coat lies tight and holds the back of it down.
   const aside=(bears?.across??0)+(does?.across??0)
   const hem=half?sx.map(k=>clip(out*(.22+.13*fold_)-k*.7*behind.roll+.06*wave_.hem,0,.40)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
-  blink=afoot?afoot.close:clip(Math.max(blink,mien.close)+.8*Math.max(0,-up));person.feel(afoot?.face_??mien)
+  blink=afoot?afoot.close:clip(Math.max(blink,mien.close));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,
    swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
    rise:hem,
