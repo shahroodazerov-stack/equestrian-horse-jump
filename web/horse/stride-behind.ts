@@ -32,10 +32,12 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,thro
 // at the moment when both hind feet are under him, and then thigh and stifle vanish in the flank and a ball
 // stands on two thin legs. A real croup goes down 10 to 15 cm from where it stands, and up by less than ten.
 // Here are the metres that it has to come up or down again. Before the push and after a landing he may go as deep as the jump wants.
+// Out of a big jump he comes down with his croup high and lets it down over the hind feet. It is only then that the stride has it: it
+// was held up for a fifth of a second and then let go, and it fell twice as fast from one tick to the next.
 // From 26 on he keeps closer to it: one stride in ten went up and down by 25 cm and more, and the tail and the rider with it.
 const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*Math.tanh((x-free)/most):0
 export function levelled(croup:number,s:Float32Array,landing:number,version:number){
- const on=version<22?0:begun(s,version)*(1-smooth(clip(s[36]-.35)/.5))*smooth(landing/.36);if(!on)return 0
+ const on=version<22?0:begun(s,version)*(1-smooth(clip(s[36]-.35)/.5))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  const down=bent(stands-croup,.055,.105),up=bent(croup-stands,.045,.070);if(version<26)return on*(down-up)
  return on*(down+bent(stands-croup-down,.110,.035)-up-bent(croup-stands-up,.060,.025))
 }
