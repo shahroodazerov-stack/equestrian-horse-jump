@@ -23,8 +23,8 @@ const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(
 // where a strand has its joints, in links of its lock: close up, and from two horses' lengths on.
 // air: how much of the wind it takes. hangs: how gladly it follows its weight and not its root, at the root and at the end.
 const styles={
- pulled:{n:7,crest:104,brow:52,stray:34,long:[.118,.182],front:[.205,.330],wisps:23,most:7600,joints:[[0,1,2,3,4,5,6,7],[0,1.4,3.2,5.2,7]],scale:.42,air:.0095,hangs:[.35,1.5],broad:1.15},
- long:{n:11,crest:112,brow:56,stray:30,long:[.24,.42],front:[.27,.40],wisps:15,most:7600,joints:[[0,1,2,3.5,5,6.5,8,9.5,11],[0,1.5,3.6,6,8.5,11]],scale:.80,air:.0140,hangs:[.45,2.2],broad:1.6},
+ pulled:{n:7,crest:104,brow:52,stray:34,long:[.118,.182],front:[.205,.330],wisps:23,most:7600,joints:[[0,1,2,3,4,5,6,7],[0,1.4,3.2,5.2,7]],scale:.42,air:.0052,hangs:[.35,1.5],broad:1.15},
+ long:{n:11,crest:112,brow:56,stray:30,long:[.24,.42],front:[.27,.40],wisps:15,most:7600,joints:[[0,1,2,3.5,5,6.5,8,9.5,11],[0,1.5,3.6,6,8.5,11]],scale:.80,air:.0095,hangs:[.45,2.2],broad:1.6},
  // Shaved to a brush: short bristles in three uneven rows that stand up along the crest.
  hogged:{n:3,crest:230,brow:0,stray:0,long:[.024,.031],front:[.02,.03],wisps:0,most:9500,joints:[[0,1,2,3],[0,1.4,3]],scale:.62,air:.0004,hangs:[0,0],broad:1}
 } as const
@@ -269,7 +269,10 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    if(front)turn(i,M,0);else for(let q=0,a=9*at0,b=9*Math.min(crest-1,at0+1);q<9;q++)M[q]=turns[a+q]+(turns[b+q]-turns[a+q])*af
    // Which way is down, against where it was as the hair was laid.
    // On a crest that lies level nothing holds it up any more, and it falls to its side.
-   const fx=M[3],fy=M[4]-1,fz=M[5],level=front?1:1+1.6*clip(1-M[4]),slip=kind===4?-.5:.5
+   let fx=M[3],fy=M[4]-1,fz=M[5];
+   // Combed over to its side it stays there as he raises the neck: hair on hair slides less gladly along the crest than down from it.
+   if(!front){const c=.75*Math.min(0,fx*M[0]+fy*M[1]+fz*M[2]);fx-=c*M[0];fy-=c*M[1];fz-=c*M[2]}
+   const level=front?1:1+1.6*clip(1-M[4]),slip=kind===4?-.5:.5
    // The air breaks up behind the ears and the rider's hands: locks side by side lift
    // together, a little later towards the withers.
    const a=t*8.6-moment,flap=Math.sin(a)+.5*Math.sin(1.83*a+moment*3),flut=Math.sin(.83*a+1),side_=Math.sin(1.21*a+2)
