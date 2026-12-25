@@ -18,7 +18,7 @@ import {bark,black,girder,leg,steel,transfer} from './newyork-quay'
 import {officers,storehouse} from './newyork-row'
 import {P,begin,fence,flight,words,type Work} from './parts'
 import type {Setting} from './places'
-import {paintBoard,sponsors} from './sponsors'
+import {houseOf,paintBoard} from './sponsors'
 import {aired} from './sward'
 import {plan as city} from '../skyline/newyork'
 import {paint,settle,shelter} from './surfaces'
@@ -224,7 +224,7 @@ function tug(root:T.Group,x:number,z:number,yaw:number,low:boolean){const g=grou
 function build(m:Making){
  const {k,end}=begin(m,()=>1,501),land=group(m.sc);land.name='Harbour';viaduct(m,k,land);waterfront(m,k,land);officers(k,-34.6,92.4,PI-.05,m.low);storehouse(k,-7.6,93,PI+.07,m.low)
  // The board hangs in a frame of riveted steel.
- const {b}=k,S=steel(),{x,z}=board;for(const s of [-1,1]){leg(b,S,x+s*9.6,z-1,0,12.6,1,m.low)}girder(b,S,[x-10.2,12.4,z-1],[x+10.2,12.4,z-1],1.1,m.low);girder(b,S,[x-9.6,2.2,z-1],[x+9.6,2.2,z-1],.7,m.low);for(const s of [-1,1])bracket(b,S,[x+s*9.1,10.6,z-1],[x+s*6.9,12.4,z-1],.09);const p=k.print.face('gantry',900,72,(c,w,h)=>paintBoard(c,sponsors[2],w,h));k.print.board(x,12.95,z-.78,13,1.02,p)
+ const {b}=k,S=steel(),{x,z}=board;for(const s of [-1,1]){leg(b,S,x+s*9.6,z-1,0,12.6,1,m.low)}girder(b,S,[x-10.2,12.4,z-1],[x+10.2,12.4,z-1],1.1,m.low);girder(b,S,[x-9.6,2.2,z-1],[x+9.6,2.2,z-1],.7,m.low);for(const s of [-1,1])bracket(b,S,[x+s*9.1,10.6,z-1],[x+s*6.9,12.4,z-1],.09);const p=k.print.face('gantry',900,72,(c,w,h)=>paintBoard(c,houseOf(21),w,h));k.print.board(x,12.95,z-.78,13,1.02,p)
  const root=end();root.name='Harbour works';return root
 }
 export const board={x:-34,y:.2,z:-67.5}

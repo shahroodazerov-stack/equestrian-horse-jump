@@ -103,6 +103,9 @@ export function ironwork(){
     vec3 under=mix(vec3(.27,.10,.055),vec3(.34,.36,.27),step(.5,ns(p*4.3)));diffuseColor.rgb=mix(diffuseColor.rgb,under,bare_);
     // Dust lies where a hand would.
     dust_=smoothstep(.35,.95,normalize(vUp).y)*(.55+.45*ns(vIn.xz*2.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.345,.30),dust_*.72);
+    // Up in the vault every bar stands before the panes. An eye that is set for the sky sees it
+    // nearly black, and only the flanges that look down at the sand keep their green.
+    float high_=smoothstep(15.,27.,vIn.y);diffuseColor.rgb*=mix(1.,.50+.16*smoothstep(-.2,-.9,normalize(vUp).y),high_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),.30*high_);
     // Low between wall and stand little of the sky is seen.
     air_=mix(.42,1.,smoothstep(3.,25.,vIn.y));
     // The great stair stands free before the end light. What leans forward gets most of
@@ -133,7 +136,7 @@ export function ironwork(){
    #include <fog_fragment>
    gl_FragColor.rgb=mix(gl_FragColor.rgb,near_,.75*stage_);`)
  }
- m.customProgramCacheKey=()=>'palais-iron-7'
+ m.customProgramCacheKey=()=>'palais-iron-8'
  return m
 }
 

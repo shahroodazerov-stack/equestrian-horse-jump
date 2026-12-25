@@ -13,14 +13,13 @@ import {cover,tribune,footing,type Roof} from './stand-kit'
 import {canopies,grandstand,horseshoe,flagFeet} from './tribunes'
 import {lowerRows,owns} from './arena/rows'
 import {takes} from './arena/aachen'
-import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-boards'
+import {frame as strut,hedged,stock} from './arena/ring-boards'
 import {ringRail} from './arena/ringside'
 import {openAt} from './arena/rail-table'
 import {laneThings} from './arena/lane-floor'
 import {hedgerow} from './village'
 import {gated,gateway,poles as gatePoles} from './arena/gates'
-import {boardsAt,paintBoard} from './arena/sponsors'
-import {paintShow} from './arena/show-name'
+import {bandOf,bands,boardCoat} from './arena/show-boards'
 import {ageOf} from './arena/wear'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
@@ -83,79 +82,6 @@ function ripple(u:number,v:number,phase:number,time:number,emit?:(x:number,y:num
 
 export function pennant(u:number,v:number,phase:number,time:number){
  return ripple(u,v,phase,time)
-}
-
-// Bands of the printed sheet: the show, five houses, the show on gold, and
-// one house twice over for the short returns at the corners, and last what all
-// of them show at the back.
-const bands=9,round=[0,1,2,6,3,4,7,5]
-export function branding(course:Course,low:boolean){
- const site=course.circuit?.site??0,stop=stops[site],own=stock(site),town=boardsAt(site),houses=Array.from({length:6},(_,k)=>housed(town[k%town.length],own))
- const hex=(c:number,k=1)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
- // Each printed panel is about six times as wide as it is tall.
- // Match texel density on both axes so text and the reinforcing hems
- // stay legible at a grazing angle. Keep the smaller map on compact.
- const width=low?1024:1536,band=low?176:256
- const atlas=canvasTexture(width,band*bands,ctx=>{
-  ctx.scale(width/1536,band/128)
-  for(let row=0;row<bands;row++){
-   ctx.save();ctx.translate(0,row*128)
-   ctx.beginPath();ctx.rect(0,0,1536,128);ctx.clip()
-   // The scale is not square: 2.07 undoes it for letters and signs.
-   const wide=(x:number,w:number,draw:(w:number,h:number)=>void)=>{ctx.save();ctx.translate(x,0);ctx.beginPath();ctx.rect(0,0,w,128);ctx.clip();ctx.scale(2.07,1);draw(w/2.07,128);ctx.restore()}
-   if(row===8){reverse(ctx,own,site,stop.trim,wide);ctx.restore();continue}
-   if(row===0||row===6){
-    const paper=row?stop.gold:stop.trim,ink=row?hex(stop.trim,.6):'#fffaea'
-    const fill=ctx.createLinearGradient(0,128,390,-210)
-    fill.addColorStop(0,hex(paper,.7));fill.addColorStop(1,hex(paper))
-    ctx.fillStyle=fill;ctx.fillRect(0,0,1536,128)
-    for(let j=0;j<7;j++){
-     ctx.lineWidth=j===4?5:2.5;ctx.strokeStyle=row?'#fff9e640':j===4?'#f3d16e70':'#fff9e626'
-     ctx.beginPath();ctx.moveTo(-20,124-j*8)
-     ctx.bezierCurveTo(224,90-j*16,343,-69+j*8,606,70+j*8)
-     ctx.bezierCurveTo(930,219+j*11,1230,31+j*10,1600,65-j*18)
-     ctx.stroke()
-    }
-    wide(0,1536,(w,h)=>{
-     paintShow(ctx,site,w,h,ink)
-    })
-   }else if(row===7)for(const x of [0,768])wide(x,768,(w,h)=>paintBoard(ctx,{...houses[5],line:undefined},w,h))
-   else wide(0,1536,(w,h)=>paintBoard(ctx,houses[row-1],w,h))
-   if(own.kind!=='cloth'){weather(ctx,own,row);ctx.restore();continue}
-   for(let i=0;i<88;i++){
-    const x=1536*i/88
-    ctx.strokeStyle='rgba(10,36,70,'+(.013+.016*(1+sin(i*5.3)))+')'
-    ctx.lineWidth=3+2*sin(i*11);ctx.beginPath();ctx.moveTo(x,0)
-    ctx.quadraticCurveTo(x+8*cos(i),67,x+sin(i*4.5)*11,128);ctx.stroke()
-   }
-   // Folded canvas edge, paired stitch lines and crimped eyelets.
-   // Keep these inside the guard band discarded by the UVs.
-   for(const edge of [-1,1]){
-    ctx.save();ctx.translate(0,64+edge*60);ctx.scale(1,-edge)
-    ctx.fillStyle='#0e23353d';ctx.fillRect(0,0,1536,4.2)
-    ctx.fillStyle='#fff9e740';ctx.fillRect(0,4,1536,.75)
-    for(let i=0;i<256;i++){
-     ctx.fillStyle='#f9ecd984';ctx.fillRect(i*6,2.85,3.5,.53)
-     ctx.fillStyle='#152e413b';ctx.fillRect(i*6,3.38,3.5,.5)
-    }
-    for(let i=0;i<8;i++){
-     ctx.save();ctx.translate(16+215*i,3.65);ctx.scale(1.94,1)
-     for(const [r,tint] of [[2.85,'#344855'],[2.43,'#f8f4dc'],[1.43,'#172c41']] as const){
-      ctx.fillStyle=tint;ctx.beginPath();ctx.arc(0,0,r,0,PI*2);ctx.fill()
-     }
-     ctx.restore()
-    }
-    ctx.restore()
-   }
-   ctx.restore()
-  }
- })
- atlas.anisotropy=low?4:8
- const cloth=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide})
- // Ink does not come through to the back. That has a band of its own.
- cloth.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`{vec2 px=dFdx(vMapUv),py=dFdy(vMapUv);diffuseColor*=textureGrad(map,gl_FrontFacing?vMapUv:vec2(1.-vMapUv.x,fract(vMapUv.y*${bands}.)/${bands}.),px,py);}`)}
- cloth.customProgramCacheKey=()=>'printed-cloth'
- return cloth
 }
 
 // Original mesh strips for national colours on the promenade. Stripes
@@ -332,7 +258,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
  }
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
- const m=mesh(sc,g,atlas??branding(course,low))
+ const m=mesh(sc,g,atlas??boardCoat(sc,course.circuit?.site??0,low))
  m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
  // Planks and walls stand still.
@@ -525,7 +451,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
- const entry=entryOf(course),athens=!course.circuit?.site,made=stock(course.circuit?.site??0),hedges:number[][]=[]
+ const entry=entryOf(course),athens=!course.circuit?.site,made=stock(course.circuit?.site??0),skirt=course.circuit?.site===5?0x1c1310:0x485361,hedges:number[][]=[]
  if(indoor)salons(sc,enclosure(2,entry,floor),room==='glass',low,guests)
  const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
@@ -570,8 +496,8 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    const free_=(j:number)=>openAt(course.circuit?.site??0,side,from+(j+.5)*wide+.036),bare=(j:number)=>{const f=free_(j);return f==='none'||f==='pots'}
    const runs=(top:boolean)=>{const out:[number,number][]=[];let a=top?from:start;for(let j=0;j<=boards;j++)if(j===boards||(top?free_(j):bare(j))){const b=j===boards?top?to:finish:from+j*wide;if(b-a>.05)out.push([a,b]);a=from+(j+1)*wide}return out},whole=!Array.from({length:boards},(_,j)=>bare(j)).some(Boolean)
    board(0xc7c3b5,-.074,-1.87,.096,3.74)
-   if(whole){board(kerb,.023,-2.76,.092,.19);board(0x485361,.112,-3.082,.252,.1)}
-   else for(const [a,b] of runs(false)){box(root,kerb,(a+b)/2,.023,-2.76,b-a,.092,.19);box(root,0x485361,(a+b)/2,.112,-3.082,b-a,.252,.1)}
+   if(whole){board(kerb,.023,-2.76,.092,.19);board(skirt,.112,-3.082,.252,.1)}
+   else for(const [a,b] of runs(false)){box(root,kerb,(a+b)/2,.023,-2.76,b-a,.092,.19);box(root,skirt,(a+b)/2,.112,-3.082,b-a,.252,.1)}
    if(!athens)board(0x626461,-.001,-.16,.024,.28)
    if(!low)laneThings((c_,x,y,z,w,h,d_,rz=0)=>{box(root,c_,x,y,z,w,h,d_).rotation.z=rz},course.circuit?.site??0,side,start,finish)
    // The rail of every other place is one mesh for the whole ring (web/arena/ringside.ts).
@@ -584,7 +510,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    }
    for(let j=0;j<boards;j++){
     // Nobody measures the gaps between them, and before some stands there are none at all.
-    const q=odd(j*3.1+side*7.7+start),loose=.03+(made.kind==='cloth'?.16*q*q:.05*q),a=from+j*wide+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
+    const q=odd(j*3.1+side*7.7+start),loose=.03+(made.kind==='cloth'?.16*q*q:.05*q),a=from+j*wide+.036,band=bandOf(course.circuit?.site??0,side,j,boards,true),at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
     const free=free_(j);if(bare(j))continue
     if(free||hedged(made,j,boards)){const near=j&&hedged(made,j-1,boards)?0:.1,far=j<boards-1&&hedged(made,j+1,boards)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+wide-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
     cloths.push({x:c*(a+loose-.03)-(d+depth)*s,y:.221,z:-s*(a+loose-.03)-(d+depth)*c,turn,width:wide-.042-loose,phase:r()*6,band,use:q,lot:odd(q*91+j)})

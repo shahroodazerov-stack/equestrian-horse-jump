@@ -22,8 +22,10 @@ export function carry(sc:Scene,{course,gone,stuff}:Pick<Emptied,'course'|'gone'|
  // Everything that grows in the ring is two meshes, with the wings of the place and the numbers
  // in them, and for Performance the poles are one more. What stands on these places goes under
  // the ground.
- const takes=(x:number,v:number)=>gone.some(g=>over(g,x,v,wings,deep))||stuff.some(t=>hypot(t.x-x,t.z+v)<t.r+leaves)
+ const near=(t:Disc,x:number,v:number)=>hypot(t.x-x,t.z+v)<t.r+leaves,takes=(x:number,v:number)=>gone.some(g=>over(g,x,v,wings,deep))||stuff.some(t=>!t.foot&&near(t,x,v))
  sc.traverse(o=>{
+  // The plants at the wings go one by one, see arena/fence-plants.ts.
+  const lift=o.userData.lift as ((takes:(x:number,v:number)=>boolean)=>()=>void)|undefined;if(lift)back.push(lift((x,v)=>takes(x,v)||stuff.some(t=>near(t,x,v))))
   if(!(o instanceof Mesh)||!['Planters','Greens','Fences'].includes(o.name||(o.material as MeshStandardMaterial).name))return
   const at=o.geometry.getAttribute('position') as BufferAttribute,sunk:number[]=[]
   for(let i=0;i<at.count;i++){p.fromBufferAttribute(at,i).applyMatrix4(o.matrixWorld);if(takes(p.x,-p.z)){at.setY(i,at.getY(i)-below);sunk.push(i)}}
@@ -37,7 +39,7 @@ export function carry(sc:Scene,{course,gone,stuff}:Pick<Emptied,'course'|'gone'|
  const cloth=(sc.getObjectByName('Jump flags') as Mesh|undefined)?.geometry.getAttribute('pole') as BufferAttribute|undefined
  if(cloth){const down:number[]=[];for(let i=0;i<cloth.count;i++)if(gone.some(g=>over(g,cloth.getX(i),-cloth.getZ(i),wings,deep)))down.push(i);const hoist=(by:number)=>{for(const i of down)cloth.setY(i,cloth.getY(i)+by);cloth.needsUpdate=true};if(down.length){hoist(-below);back.push(()=>hoist(below))}}
  const sand=(sc.getObjectByName('Competition surface') as Mesh|undefined)?.material as MeshStandardMaterial|undefined,map=sand?.map
- if(map?.image instanceof HTMLCanvasElement)back.push(rake(map,map.image,gone,stuff,floorOf(course),course.g))
+ if(map?.image instanceof HTMLCanvasElement)back.push(rake(map,map.image,gone,stuff.filter(t=>!t.foot),floorOf(course),course.g))
  if(sand){rakedOver(sand,gone);back.push(()=>rakedOver(sand,[]))}
  repaint(sc)
  return ()=>{for(const f of back)f();repaint(sc)}

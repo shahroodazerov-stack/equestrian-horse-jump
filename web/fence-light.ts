@@ -29,7 +29,8 @@ export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object
  root.updateWorldMatrix(true,true)
  root.traverseVisible(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow||o instanceof T.InstancedMesh)return
-  const g=o.geometry as T.BufferGeometry,v=g.attributes.position
+  // What is set out many times brings its own lump for this.
+  const g=(o.userData.stand??o.geometry) as T.BufferGeometry,v=g.attributes.position
   const X=new Float32Array(v.count),Y=new Float32Array(v.count)
   for(let i=0;i<v.count;i++){
    p.fromBufferAttribute(v,i).applyMatrix4(o.matrixWorld)

@@ -25,39 +25,42 @@ export const tread=(j:number)=>row0+up*j-.012,edge=(j:number)=>-3.58-back*j
 export const rake=(z:number)=>tread(0)+up*(-z+edge(0))/back
 export const tube=()=>paint('zinc',0xb9bec0),old=()=>paint('zinc',0x8d9291),dark=()=>paint('steel',0x24282a)
 export const ply=()=>paint('timber',0xa98a5f),plank=()=>paint('timber',0x937651),batten=()=>paint('timber',0x6f5636)
-export const night=0x1d2729,pine=0x22392f,slate=0x2c3742,wine=0x4a2027
+// What the public sees of a block: grey film ply, darker under it, iron that a hand has blackened.
+// One cloth goes along all the fronts, in the brown of the boards round the sand.
+const step=()=>paint('fibre',0x4b5053),riser=()=>paint('fibre',0x353a3d),under=()=>paint('fibre',0x24282b),panel=()=>paint('steel',0xe8e6df)
+export const hide=0x33201a,night=hide,pine=hide,slate=hide
 
-// How the side of a block is closed. open: tube to be seen. cloth: to the floor. loose: one corner has come off. work: palais-ends.ts.
-type End='open'|'cloth'|'loose'|'half'|'work'
+// How the side of a block is closed. panel: white board to the floor. half: only along the rail. work: palais-ends.ts.
+type End='panel'|'half'|'work'
 type Hole={u0:number,u1:number,from:number,to:number,name:string}
 export type Block={u0:number,u1:number,first:number,last:number,aisles:number[],ends:[End,End],cloth:number,seat:number,kind:'shell'|'bench',full:number,hole?:Hole,bare?:number[],rail?:'cloth'|'tube'|'bill',unsold?:boolean,
  // Nothing hangs below the first row: the wall of the boxes stands there, and a cloth would show in its cupboard.
  open?:boolean}
-const green=0x486966,blue=0x3a4d5c,grey=0x5b6260,moss=0x4d5c46
+const shell=0x2c3134
 // Side 0 is the far end with the stair, 1 the left as one rides in, 3 the right. u is x on
 // side 0, -z on side 1 and z on side 3, so the ring reaches from 42 to -60 and from -42 to 60.
 // The great piers come down between the blocks; in front of the smaller ones they end at row 13.
 export const blocks:Record<number,Block[]>={
  0:[
-  {u0:stairRoom+.15,u1:26.4,first:0,last:10,aisles:[],ends:['cloth','open'],cloth:pine,seat:wine,kind:'bench',full:.96,rail:'tube'},
-  {u0:27.5,u1:34.4,first:3,last:11,aisles:[32.9],ends:['half','cloth'],cloth:night,seat:blue,kind:'shell',full:.96}],
+  {u0:stairRoom+.15,u1:26.4,first:0,last:10,aisles:[],ends:['panel','panel'],cloth:hide,seat:shell,kind:'bench',full:.96,rail:'tube'},
+  {u0:27.5,u1:34.4,first:3,last:11,aisles:[32.9],ends:['half','panel'],cloth:hide,seat:shell,kind:'shell',full:.96}],
  1:[
-  {u0:-47.3,u1:-37.3,first:0,last:12,aisles:[-44.1],ends:['cloth','work'],cloth:night,seat:blue,kind:'shell',full:.97},
-  {u0:-32.5,u1:-23.4,first:0,last:13,aisles:[-25.2],ends:['open','work'],cloth:night,seat:green,kind:'shell',full:.96,hole:{u0:-29.9,u1:-27.9,from:4,to:8,name:'B'}},
-  {u0:-22.5,u1:-12.1,first:0,last:7,aisles:[-18.9],ends:['open','half'],cloth:slate,seat:moss,kind:'bench',full:.96,rail:'bill'},
-  {u0:-10.9,u1:-2.3,first:9,last:13,aisles:[-5.4],ends:['open','open'],cloth:night,seat:grey,kind:'shell',full:.96,rail:'tube'},
-  {u0:-.9,u1:14.5,first:0,last:12,aisles:[2.6,10.2],ends:['work','open'],cloth:slate,seat:green,kind:'shell',full:.97,bare:[3]},
-  {u0:19.3,u1:30.5,first:0,last:12,aisles:[24.1],ends:['loose','open'],cloth:night,seat:green,kind:'shell',full:.97},
-  {u0:31.3,u1:41.4,first:0,last:9,aisles:[38.2],ends:['half','cloth'],cloth:pine,seat:blue,kind:'shell',full:.96,rail:'tube'}],
+  {u0:-47.3,u1:-37.3,first:0,last:12,aisles:[-44.1],ends:['panel','work'],cloth:hide,seat:shell,kind:'shell',full:.97},
+  {u0:-32.5,u1:-23.4,first:0,last:13,aisles:[-25.2],ends:['panel','work'],cloth:hide,seat:shell,kind:'shell',full:.96,hole:{u0:-29.9,u1:-27.9,from:4,to:8,name:'B'}},
+  {u0:-22.5,u1:-12.1,first:0,last:7,aisles:[-18.9],ends:['panel','half'],cloth:hide,seat:shell,kind:'bench',full:.96,rail:'bill'},
+  {u0:-10.9,u1:-2.3,first:9,last:13,aisles:[-5.4],ends:['panel','panel'],cloth:hide,seat:shell,kind:'shell',full:.96,rail:'tube'},
+  {u0:-.9,u1:14.5,first:0,last:12,aisles:[2.6,10.2],ends:['work','panel'],cloth:hide,seat:shell,kind:'shell',full:.97,bare:[3]},
+  {u0:19.3,u1:30.5,first:0,last:12,aisles:[24.1],ends:['panel','panel'],cloth:hide,seat:shell,kind:'shell',full:.97},
+  {u0:31.3,u1:41.4,first:0,last:9,aisles:[38.2],ends:['half','panel'],cloth:hide,seat:shell,kind:'shell',full:.96,rail:'tube'}],
  3:[
-  {u0:-41.7,u1:-30.4,first:0,last:12,aisles:[-37.6],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.96},
-  {u0:-29.5,u1:-19.2,first:0,last:10,aisles:[-22.3],ends:['open','loose'],cloth:pine,seat:wine,kind:'bench',full:.96,rail:'tube'},
-  {u0:-14.5,u1:-5.2,first:6,last:13,aisles:[-10.9],ends:['half','open'],cloth:slate,seat:green,kind:'shell',full:.97,open:true},
-  {u0:-4.0,u1:5.0,first:7,last:13,aisles:[2.6],ends:['open','cloth'],cloth:pine,seat:green,kind:'shell',full:.97,hole:{u0:-2.2,u1:-.4,from:7,to:11,name:'F'},rail:'tube'},
-  {u0:7.0,u1:17.7,first:0,last:13,aisles:[14.6],ends:['open','half'],cloth:night,seat:green,kind:'shell',full:.97},
-  {u0:18.5,u1:32.5,first:0,last:11,aisles:[22.0,29.8],ends:['open','work'],cloth:slate,seat:moss,kind:'shell',full:.97,bare:[4],hole:{u0:25.0,u1:26.9,from:3,to:7,name:'D'}},
-  {u0:37.3,u1:49.2,first:0,last:12,aisles:[45.8],ends:['loose','open'],cloth:night,seat:blue,kind:'shell',full:.96},
-  {u0:50.1,u1:61.0,first:0,last:7,aisles:[53.4],ends:['half','cloth'],cloth:pine,seat:grey,kind:'shell',full:.96,bare:[1]}]
+  {u0:-41.7,u1:-30.4,first:0,last:12,aisles:[-37.6],ends:['panel','panel'],cloth:hide,seat:shell,kind:'shell',full:.96},
+  {u0:-29.5,u1:-19.2,first:0,last:10,aisles:[-22.3],ends:['panel','panel'],cloth:hide,seat:shell,kind:'bench',full:.96,rail:'tube'},
+  {u0:-14.5,u1:-5.2,first:6,last:13,aisles:[-10.9],ends:['half','panel'],cloth:hide,seat:shell,kind:'shell',full:.97,open:true},
+  {u0:-4.0,u1:5.0,first:7,last:13,aisles:[2.6],ends:['panel','panel'],cloth:hide,seat:shell,kind:'shell',full:.97,hole:{u0:-2.2,u1:-.4,from:7,to:11,name:'F'},rail:'tube'},
+  {u0:7.0,u1:17.7,first:0,last:13,aisles:[14.6],ends:['panel','half'],cloth:hide,seat:shell,kind:'shell',full:.97},
+  {u0:18.5,u1:32.5,first:0,last:11,aisles:[22.0,29.8],ends:['panel','work'],cloth:hide,seat:shell,kind:'shell',full:.97,bare:[4],hole:{u0:25.0,u1:26.9,from:3,to:7,name:'D'}},
+  {u0:37.3,u1:49.2,first:0,last:12,aisles:[45.8],ends:['panel','panel'],cloth:hide,seat:shell,kind:'shell',full:.96},
+  {u0:50.1,u1:61.0,first:0,last:7,aisles:[53.4],ends:['half','panel'],cloth:hide,seat:shell,kind:'shell',full:.96,bare:[1]}]
 }
 // The cabin of the broadcasters (web/media-box.ts), 10.5 m wide: below the screen, beside the stair.
 export const cabins:Record<number,number[]>={0:[-27.3],1:[],3:[]}
@@ -98,59 +101,64 @@ function foot(b:Body,x:number,z:number,low:boolean){
 // ---------------------------------------------------------------- one block
 type Side={side:number,d:number,a:number,m:Making,k:Work}
 export function scaffold(s:Side,o:Block,i:number){
- const {k}=s,{b,low}=k,w=o.u1-o.u0,F=edge(o.first),Z=edge(o.last)-back-.02,h=o.hole,seed=s.side*17+i,r=rand(6007+seed*131),T0=tube()
+ const {k}=s,{b,low}=k,w=o.u1-o.u0,F=edge(o.first),Z=edge(o.last)-back-.02,h=o.hole,seed=s.side*17+i,r=rand(6007+seed*131),T0=tube(),I0=dark()
  const span=(j:number):[number,number][]=>h&&j>=h.from&&j<=h.to?[[o.u0,h.u0],[h.u1,o.u1]]:[[o.u0,o.u1]]
  const holed=(x:number,z:number)=>!!h&&x>h.u0-.05&&x<h.u1+.05&&z<edge(h.from)+.02&&z>edge(h.to+1)-.02
  // Treads: panels of birch ply on steel frames, each as worn as its last ten shows.
  for(let j=o.first;j<=o.last;j++)for(const [p,q] of span(j)){
   const n=max(1,round((q-p)/2.07)),c=(q-p)/n,y=tread(j),z=edge(j),e=z-back-.03
-  for(let v=0;v<n;v++){const x0=p+v*c+.006,x1=p+(v+1)*c-.006,t=lot([x0,j,seed],1),g=.80+.32*t;b.hue=t<.06?[1.24,1.18,1.06]:[g,g*.985,g*.95]
-   b.quad(ply(),[x0,y,z],[x1,y,z],[x1,y,e],[x0,y,e],[1,0,0]);b.quad(plank(),[x0,y-.052,z],[x1,y-.052,z],[x1,y,z],[x0,y,z],[1,0,0])
+  for(let v=0;v<n;v++){const x0=p+v*c+.006,x1=p+(v+1)*c-.006,t=lot([x0,j,seed],1),g=.88+.20*t;b.hue=t<.05?[1.18,1.17,1.15]:[g,g,g*.99]
+   b.quad(step(),[x0,y,z],[x1,y,z],[x1,y,e],[x0,y,e],[1,0,0]);b.quad(riser(),[x0,y-.052,z],[x1,y-.052,z],[x1,y,z],[x0,y,z],[1,0,0])
    // A riser board that leaves a hand of air below it. Every so often it was not worth the walk to the lorry.
-   if(j>o.first&&t<.93){const R=lot([x1,j,seed],2);b.hue=[.62+.2*R,.60+.2*R,.56+.18*R];b.quad(plank(),[x0,y-.27+.01*R,z-.05],[x1,y-.27-.01*R,z-.05],[x1,y-.05,z-.05],[x0,y-.05,z-.05],[1,0,0])}}
+   if(j>o.first&&t<.93){const R=lot([x1,j,seed],2);b.hue=[.80+.2*R,.80+.2*R,.80+.2*R];b.quad(riser(),[x0,y-.27+.01*R,z-.05],[x1,y-.27-.01*R,z-.05],[x1,y-.05,z-.05],[x0,y-.05,z-.05],[1,0,0])}}
   b.hue=undefined;b.quad(old(),[p,y+.004,z-.045],[p,y-.022,z+.006],[q,y-.022,z+.006],[q,y+.004,z-.045].map((v,m)=>m===1?y+.004:v) as unknown as P3,[1,0,0])
-  b.quad(batten(),[q,y-.055,z],[p,y-.055,z],[p,y-.055,e],[q,y-.055,e],[1,0,0])}
+  b.quad(under(),[q,y-.055,z],[p,y-.055,z],[p,y-.055,e],[q,y-.055,e],[1,0,0])}
  // Raking girders and what stands under them.
  const cols=max(2,round(w/2.35)),X=(v:number)=>o.u0+.05+(w-.1)*v/cols,frames=floor((F-Z)/1.62),fz=(f:number)=>F-.08-f*(F-Z-.16)/frames,topAt=(z:number)=>rake(z)-.30
+ // Behind a white side panel nobody sees the tube. The plain setting leaves it out.
+ const shut=low&&o.ends.every(e=>e==='panel')&&!h&&!o.open&&!o.bare
  for(let v=0;v<=cols;v++){const x=X(v),A:P3=[x,tread(o.first)-.17,F-.02],B:P3=[x,tread(o.last)-.17,edge(o.last)-.78];if(h&&x>h.u0-.05&&x<h.u1+.05){b.bar(T0,A,[x,tread(h.from)-.4,edge(h.from)],.055,.15,false);b.bar(T0,[x,tread(h.to+1)-.17,edge(h.to+1)],B,.055,.15,false)}else b.bar(T0,A,B,.055,.15,false)
   const outer=v===0||v===cols,seen=outer||abs(x-(h?.u0??1e9))<2.4||abs(x-(h?.u1??1e9))<2.4
-  for(let f=0;f<=frames;f++){const z=fz(f),y=holed(x,z)?tread(h!.from-1)-.1:topAt(z);if(y<.4)continue;if(low&&!outer&&(f%2||!seen&&v%2))continue
+  for(let f=0;f<=frames;f++){const z=fz(f),y=holed(x,z)?tread(h!.from-1)-.1:topAt(z);if(y<.4||shut||low&&(v?v===cols&&o.ends[1]==='panel':o.ends[0]==='panel'))continue;if(low&&!outer&&(f%2||!seen&&v%2))continue
    if(!low&&(seen||f<2))foot(b,x,z,low);b.pipe(T0,[[x,outer?.3:.05,z],[x,y+.1,z]],.0242,low?3:outer?6:4)
    if(outer||f<2)for(let l=.42;l<y-.1;l+=2)if(!low)rosette(b,x,l,z)
    // Transoms run into the depth, a brace across every second field.
    if(f<frames&&(seen||!low)){const q=fz(f+1),n=low?3:4,yq=topAt(q);for(let l=.42;l<min(y,yq)+.05;l+=2)if(outer||!(f%2))b.pipe(T0,[[x,l,z],[x,l,q]],.0242,n);if((outer?(f+i)%2===0||f===frames-1:(f+v)%4===1))b.pipe(old(),(f+v+i)%4<2?[[x+.03,.42,z],[x+.03,min(yq,2.42),q]]:[[x+.03,min(y,2.42),z],[x+.03,.42,q]],.0242,n);if(outer&&yq>4.3)b.pipe(old(),[[x+.03,2.42,z],[x+.03,min(yq,4.42),q]],.0242,n)}}}
- for(let f=0;f<=frames;f+=low?2:1){const z=fz(f),y=topAt(z);for(let l=.42;l<y;l+=2)if(f<2||f===frames||(f+round(l))%2===0){const cut=h&&z<edge(h.from)&&l>1.9;if(cut)for(const [p,q] of [[o.u0,h!.u0],[h!.u1,o.u1]])b.pipe(T0,[[p,l,z],[q,l,z]],.0242,low?3:4);else b.pipe(T0,[[o.u0,l,z],[o.u1,l,z]],.0242,low?3:4)}
+ if(!shut)for(let f=0;f<=frames;f+=low?2:1){const z=fz(f),y=topAt(z);for(let l=.42;l<y;l+=2)if(f<2||f===frames||(f+round(l))%2===0){const cut=h&&z<edge(h.from)&&l>1.9;if(cut)for(const [p,q] of [[o.u0,h!.u0],[h!.u1,o.u1]])b.pipe(T0,[[p,l,z],[q,l,z]],.0242,low?3:4);else b.pipe(T0,[[o.u0,l,z],[o.u1,l,z]],.0242,low?3:4)}
   if(f%3===1)for(let v=f%2;v<cols;v+=3)if(!holed(X(v),z)&&!holed(X(v+1),z))b.pipe(old(),[[X(v),.42,z+.03],[X(v+1),min(y,2.42),z+.03]],.0242,4)}
  // Stairs between the seats: a half step to each row, the middle trodden pale, tape on the edge.
- const stair=1.06,rowsOf=(x:number)=>h&&x+stair/2>h.u0&&x-stair/2<h.u1
- for(const x of o.aisles){for(let j=o.first;j<=o.last;j++){const y=tread(j),z=edge(j),t=lot([x,j,seed],5),tape=paint('fibre',t<.16?0xb9ae8a:0xd9cfa8);if(rowsOf(x)&&j>=h!.from&&j<=h!.to)continue
-   if(j<o.last){const g=.92+.2*t;b.hue=[g,g,g*.97];b.slab(ply(),x,y+up/4,z-back*.75,stair,up/2,back/2+.02,'bk',[1,0,0]);b.hue=undefined}
+ const stair=.90,rowsOf=(x:number)=>h&&x+stair/2>h.u0&&x-stair/2<h.u1
+ for(const x of o.aisles){for(let j=o.first;j<=o.last;j++){const y=tread(j),z=edge(j),t=lot([x,j,seed],5),tape=paint('fibre',t<.16?0x8f908c:0xb9bab5);if(rowsOf(x)&&j>=h!.from&&j<=h!.to)continue
+   if(j<o.last){const g=.92+.2*t;b.hue=[g,g,g*.97];b.slab(step(),x,y+up/4,z-back*.75,stair,up/2,back/2+.02,'bk',[1,0,0]);b.hue=undefined}
    if(low)continue
    b.quad(tape,[x-stair/2+.02,y+.007,z-.008],[x+stair/2-.02*t,y+.007,z-.008],[x+stair/2-.02,y+.007,z-.055],[x-stair/2+.02+.1*(t>.8?1:0),y+.007,z-.055],[1,0,0])
-   b.hue=[1.22,1.18,1.08];b.quad(ply(),[x-.24-.1*t,y+.004,z-.06],[x+.21,y+.004,z-.06],[x+.17+.1*t,y+.004,z-.36],[x-.2,y+.004,z-.36],[1,0,0]);b.hue=undefined
-   if(j<o.last){b.quad(tape,[x-stair/2+.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.05],[x-stair/2+.02,y+up/2+.006,z-back/2-.05],[1,0,0]);const f=k.print.face('row'+(j+1),44,32,words(String(j+1),'#d9d6ca','#1f2b2c','700',.82));if(t<.94)k.print.board(x-stair/2+.17+.03*t,y+up/4,z-back/2+.016,.19,.13,f)}}
+   b.hue=[1.16,1.15,1.12];b.quad(step(),[x-.24-.1*t,y+.004,z-.06],[x+.21,y+.004,z-.06],[x+.17+.1*t,y+.004,z-.36],[x-.2,y+.004,z-.36],[1,0,0]);b.hue=undefined
+   if(j<o.last){b.quad(tape,[x-stair/2+.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.05],[x-stair/2+.02,y+up/2+.006,z-back/2-.05],[1,0,0]);const f=k.print.face('row'+(j+1),44,32,words(String(j+1),'#d9d6ca','#1f2b2c','700',.82));if(t<.94)k.print.board(x-stair/2+.15+.02*t,y+up/4,z-back/2+.016,.19,.13,f)}}
   // A tube to hold on to, in lengths of four rows.
-  for(let j=o.first+1;j+2<o.last;j+=5){const e=min(o.last-1,j+3);if(h&&rowsOf(x))continue;const A:P3=[x+.05,tread(j),edge(j)-.2],B:P3=[x+.05,tread(e),edge(e)-.2],q=(p:P3,v:number):P3=>[p[0],p[1]+v,p[2]];b.pipe(T0,[A,q(A,.88),q(along(A,B,.04),.95),q(along(A,B,.96),.95),q(B,.88),B],.021,low?4:6)}}
+  for(let j=o.first+1;j+2<o.last;j+=5){const e=min(o.last-1,j+3);if(h&&rowsOf(x))continue;const A:P3=[x+.05,tread(j),edge(j)-.2],B:P3=[x+.05,tread(e),edge(e)-.2],q=(p:P3,v:number):P3=>[p[0],p[1]+v,p[2]];b.pipe(I0,[A,q(A,.88),q(along(A,B,.04),.95),q(along(A,B,.96),.95),q(B,.88),B],.021,low?4:6)}}
  // Guard rails: in front, on the slopes, and above the last row. Some crews hang one sheet from the rail to
  // the floor, others two, and then the toe board shows between them.
  // A plank more in front of the first row, or the tips of its shoes come through the cloth. High up nobody sees them, and other people's walls stand there.
  const front=F+(o.first?.10:.235),y0=tread(o.first),bays=max(1,round(w/2.07)),bx=(v:number)=>o.u0+.04+(w-.08)*v/bays,m=low?3:6
- for(let v=0;v<=bays;v++)b.pipe(T0,[[bx(v),y0-.3,front],[bx(v),y0+1.02,front]],.0242,m)
- b.pipe(T0,[[o.u0,y0+1.02,front],[o.u1,y0+1.02,front]],.0242,m);b.pipe(T0,[[o.u0,y0+.54,front],[o.u1,y0+.54,front]],.0242,m);b.slab(plank(),(o.u0+o.u1)/2,y0+.07,front-.03,w-.05,.15,.03,'',[1,0,0]);b.slab(plank(),(o.u0+o.u1)/2,y0-.028,F+.105,w-.03,.045,.20,'',[1,0,0])
+ for(let v=0;v<=bays;v++)b.pipe(I0,[[bx(v),y0-.3,front],[bx(v),y0+1.02,front]],.0242,m)
+ b.pipe(I0,[[o.u0,y0+1.02,front],[o.u1,y0+1.02,front]],.0242,m);b.pipe(I0,[[o.u0,y0+.54,front],[o.u1,y0+.54,front]],.0242,m);b.slab(riser(),(o.u0+o.u1)/2,y0+.07,front-.03,w-.05,.15,.03,'',[1,0,0]);b.slab(riser(),(o.u0+o.u1)/2,y0-.028,F+.105,w-.03,.045,.20,'',[1,0,0])
  const single=seed%3===1&&y0>1.2&&o.rail!=='tube';for(let v=0;v<bays;v++){const x0=bx(v),x1=bx(v+1),t=lot([v,seed,9]),gone=o.bare?.includes(v)
   // Below the first row, floor to deck. Without its cloth a field shows all that carries it.
   if(y0>1.2&&!gone&&!o.open&&!single)canvas(b,o.cloth,u=>[x0+(x1-x0)*u,.06+.04*sin(u*9+v),front+.05],u=>[x0+(x1-x0)*u,y0-.03,front+.045],[0,0,1],x1-x0,low,{seed:t,drop:o.first>1&&v===floor(bays*.6)?1:undefined,ties:o.rail==='tube'})
   if(o.rail!=='tube'&&!(gone&&v%2))canvas(b,o.cloth,u=>[x0+(x1-x0)*u,single&&!gone?.05+.03*sin(u*7+v):y0+.17+.012*sin(u*6+v),front+.078],u=>[x0+(x1-x0)*u,y0+.97,front+.045],[0,0,1],x1-x0,low,{seed:t+.3,drop:t>.93?-1:undefined})}
  if(o.rail==='bill')bill(k,(o.u0+o.u1)/2+.4,y0+.52,front+.13,2.7,.62)
  for(const [n,e] of o.ends.entries()){const u=n?1:-1,x=n?o.u1:o.u0,j0=o.first,j1=o.last,q=(j:number,v:number):P3=>[x-u*.03,tread(j)+v,edge(j)-.12]
-  for(let j=j0;j<=j1;j+=2)b.pipe(T0,[q(j,-.2),q(j,1.02)],.0242,m);for(const v of [.52,1.02])b.pipe(T0,[[x-u*.03,tread(j0)+v,front],q(j0,v),q(j1,v),[x-u*.03,tread(j1)+v,Z]],.0242,m)
+  for(let j=j0;j<=j1;j+=2)b.pipe(I0,[q(j,-.2),q(j,1.02)],.0242,m);for(const v of [.52,1.02])b.pipe(I0,[[x-u*.03,tread(j0)+v,front],q(j0,v),q(j1,v),[x-u*.03,tread(j1)+v,Z]],.0242,m)
   const S=(t:number)=>F-.02+(Z-F)*t,high=(t:number,v:number):P3=>{const z=S(t);return [x+u*.045,rake(z)-.386+v,z]},L=F-Z,out:P3=[u,0,0]
-  // The great triangle at the side has hung in the sun more often than the skirt in front.
-  const pale=new T.Color(o.cloth).lerp(new T.Color(0x74807a),.42).getHex()
-  if(e==='cloth'||e==='loose')canvas(b,pale,t=>[x+u*.055,.05,S(u<0?t:1-t)],t=>high(u<0?t:1-t,1.0),out,L,low,{drop:e==='loose'?(u<0?1:-1):undefined,every:1.68})
-  else if(e==='half')canvas(b,pale,t=>high(u<0?t:1-t,-.35),t=>high(u<0?t:1-t,1.0),out,L,low,{every:1.68})
+  // White boards on a frame of tube, a joint every metre and a half, the edge along the slope capped. One of them
+  // has gone back on with a finger of air, and the lowest strip is grey from the brooms.
+  if(e==='panel'){const n=max(2,round(L/1.5)),X=x+u*.05;for(let i=0;i<n;i++){const t=lot([x,i,seed]),z0=S(i/n)-.004,z1=S((i+1)/n)+.004,o_=X+u*.012*t*t,y0=.03+.02*t,Q=(z:number,y:number):P3=>[o_+u*.006*(y/4)*(t-.5),y,z],g=.94+.08*t;b.hue=[g,g,g*(.985+.01*t)]
+    const q=[Q(z0,y0),Q(z1,y0),Q(z1,rake(z1)-.386+1.03),Q(z0,rake(z0)-.386+1.03)] as unknown as [P3,P3,P3,P3];if(u<0)q.reverse();b.quad(panel(),...q,[0,1,0]);b.quad(under(),q[3],q[2],q[1],q[0],[0,1,0])
+    if(!low){b.hue=[.70,.68,.64];const w=[Q(z0,y0),Q(z1,y0),Q(z1,y0+.13+.05*t),Q(z0,y0+.10)].map(p=>[p[0]+u*.002,p[1],p[2]]) as unknown as [P3,P3,P3,P3];if(u<0)w.reverse();b.quad(panel(),...w,[0,0,1])}b.hue=undefined}
+   b.bar(panel(),[X-u*.03,rake(S(0))-.386+1.05,S(0)],[X-u*.03,rake(S(1))-.386+1.05,S(1)],.10,.045)}
+  else if(e==='half')canvas(b,o.cloth,t=>high(u<0?t:1-t,-.35),t=>high(u<0?t:1-t,1.0),out,L,low,{every:1.68})
  }
- {const y=tread(o.last),z=Z+.02;b.pipe(T0,[[o.u0,y+1.12,z],[o.u1,y+1.12,z]],.0242,m);b.pipe(T0,[[o.u0,y+.6,z],[o.u1,y+.6,z]],.0242,4);for(let v=0;v<=bays;v++)b.pipe(T0,[[bx(v),y-.4,z],[bx(v),y+1.14,z]],.0242,m);for(let v=0;v<bays;v++){const t=lot([v,seed,3]);if(t<.14)continue;canvas(b,o.cloth,u=>[bx(v)+(bx(v+1)-bx(v))*u,y-.02,z-.03],u=>[bx(v)+(bx(v+1)-bx(v))*u,y+1.10,z-.03],[0,0,1],bx(v+1)-bx(v),low,{seed:t,drop:t>.93?1:undefined})}
+ {const y=tread(o.last),z=Z+.02;b.pipe(I0,[[o.u0,y+1.12,z],[o.u1,y+1.12,z]],.0242,m);b.pipe(I0,[[o.u0,y+.6,z],[o.u1,y+.6,z]],.0242,4);for(let v=0;v<=bays;v++)b.pipe(I0,[[bx(v),y-.4,z],[bx(v),y+1.14,z]],.0242,m);for(let v=0;v<bays;v++){const t=lot([v,seed,3]);if(t<.14)continue;canvas(b,o.cloth,u=>[bx(v)+(bx(v+1)-bx(v))*u,y-.02,z-.03],u=>[bx(v)+(bx(v+1)-bx(v))*u,y+1.10,z-.03],[0,0,1],bx(v+1)-bx(v),low,{seed:t,drop:t>.93?1:undefined})}
   // Cloth down the back, for whoever stands behind it among the arches.
   b.quad(paint('canvas',o.cloth),[o.u1,.05,Z-.05],[o.u0,.05,Z-.05],[o.u0,y,Z-.05],[o.u1,y,Z-.05],[0,1,0])}
  if(h)mouth(s,o,h)
@@ -186,13 +194,13 @@ function sheet(k:Work,o:Sheet,y:number,z:number){
 // A way out through the rows: ply cheeks, a black curtain half drawn, a lamp with the running man over it.
 function mouth(s:Side,o:Block,h:Hole){
  const {k}=s,{b,low}=k,f=tread(h.from-1),z0=edge(h.from),z1=edge(h.to+1),x=(h.u0+h.u1)/2,w=h.u1-h.u0,y=tread(h.to+1),deep=z1-1.5
- b.quad(plank(),[h.u0,f+.004,z0+.02],[h.u1,f+.004,z0+.02],[h.u1,f+.004,deep],[h.u0,f+.004,deep],[1,0,0])
- for(const u of [h.u0,h.u1]){for(let j=h.from;j<=h.to;j++){const a=edge(j),c=edge(j+1),t=.72+.2*lot([u,j,1]);b.hue=[t,t,t*.96];b.leaf(ply(),[u,f,a],[u,f,c],[u,tread(j)+.02,c],[u,tread(j)+.02,a],[0,1,0])}b.hue=[.5,.5,.48];b.leaf(ply(),[u,f,z1],[u,f,deep],[u,y-.1,deep],[u,y-.1,z1],[0,1,0]);b.hue=undefined
-  const A:P3=[u,tread(h.from)+.0,z0-.05],B:P3=[u,tread(h.to)+0,edge(h.to)-back+.05],R=(p:P3,v:number):P3=>[p[0],p[1]+v,p[2]];for(const v of [.55,1.02])b.pipe(tube(),[R(A,v),R(B,v)],.0242,low?4:6);for(const t of [0,.5,1]){const p=along(A,B,t);b.pipe(tube(),[p,R(p,1.03)],.0242,5)}}
- b.slab(paint('timber',0x3c4240),x,y-.17,z1+.02,w+.16,.34,.06);for(const v of [.5,1.02])b.pipe(tube(),[[h.u0,y+v,z1+.02],[h.u1,y+v,z1+.02]],.0242,5)
+ b.quad(riser(),[h.u0,f+.004,z0+.02],[h.u1,f+.004,z0+.02],[h.u1,f+.004,deep],[h.u0,f+.004,deep],[1,0,0])
+ for(const u of [h.u0,h.u1]){for(let j=h.from;j<=h.to;j++){const a=edge(j),c=edge(j+1),t=.72+.2*lot([u,j,1]);b.hue=[t,t,t*.96];b.leaf(step(),[u,f,a],[u,f,c],[u,tread(j)+.02,c],[u,tread(j)+.02,a],[0,1,0])}b.hue=[.5,.5,.48];b.leaf(step(),[u,f,z1],[u,f,deep],[u,y-.1,deep],[u,y-.1,z1],[0,1,0]);b.hue=undefined
+  const A:P3=[u,tread(h.from)+.0,z0-.05],B:P3=[u,tread(h.to)+0,edge(h.to)-back+.05],R=(p:P3,v:number):P3=>[p[0],p[1]+v,p[2]];for(const v of [.55,1.02])b.pipe(dark(),[R(A,v),R(B,v)],.0242,low?4:6);for(const t of [0,.5,1]){const p=along(A,B,t);b.pipe(dark(),[p,R(p,1.03)],.0242,5)}}
+ b.slab(paint('timber',0x3c4240),x,y-.17,z1+.02,w+.16,.34,.06);for(const v of [.5,1.02])b.pipe(dark(),[[h.u0,y+v,z1+.02],[h.u1,y+v,z1+.02]],.0242,5)
  b.quad(paint('canvas',0x0c0f10),[h.u0,f,deep],[h.u1,f,deep],[h.u1,y,deep],[h.u0,y,deep],[0,1,0])
  if(!low){const c=(u:number,v:number):P3=>[h.u0+.03+w*.62*u,f+.05+(y-.35-f)*v,z1-.12+.06*sin(u*26)+.03*sin(u*11)];membrane(b,paint('canvas',0x15191b),c,18,2,true,'v')}
- exit(s,x,y-.17,z1+.055,h.name);b.pipe(tube(),[[h.u0,y-.36,z1-.05],[h.u1,y-.36,z1-.05]],.018,4)
+ exit(s,x,y-.17,z1+.055,h.name);b.pipe(dark(),[[h.u0,y-.36,z1-.05],[h.u1,y-.36,z1-.05]],.018,4)
 }
 // Green for the way out, a letter for the block.
 export function exit(s:{k:Work},x:number,y:number,z:number,name=''){
@@ -207,7 +215,7 @@ function bill(k:Work,x:number,y:number,z:number,w:number,h:number){
 
 // ---------------------------------------------------------------- seats, and who has come
 function seat(s:Side,o:Block,seed:number,r:()=>number){
- const {k,m,a,d}=s,{b,low}=k,at=(x:number,z:number):[number,number]=>[x*cos(a)+(z-d)*sin(a),-x*sin(a)+(z-d)*cos(a)],cuts=[...o.aisles.map(x=>[x-.56,x+.56]),...(o.hole?[[o.hole.u0-.08,o.hole.u1+.08]]:[])].sort((p,q)=>p[0]-q[0]),wear=rand(977+seed)
+ const {k,m,a,d}=s,{b,low}=k,at=(x:number,z:number):[number,number]=>[x*cos(a)+(z-d)*sin(a),-x*sin(a)+(z-d)*cos(a)],cuts=[...o.aisles.map(x=>[x-.52,x+.52]),...(o.hole?[[o.hole.u0-.08,o.hole.u1+.08]]:[])].sort((p,q)=>p[0]-q[0]),wear=rand(977+seed)
  let from=o.u0+.12;const runs:[number,number][]=[];for(const [p,q] of cuts){if(p-from>.6)runs.push([from,p]);from=max(from,q)}if(o.u1-.12-from>.6)runs.push([from,o.u1-.12])
  const tone=new T.Color(),base=new T.Color(o.seat)
  for(const [v,[p,q]] of runs.entries()){
@@ -215,12 +223,12 @@ function seat(s:Side,o:Block,seed:number,r:()=>number){
   // The hole is shorter than the stand: above and below it the seats go on.
   const [wx,wz]=at((p+q)/2,-8.84),bay:Bay={x:wx,z:wz,people:[]},count=round(rows*n*min(.97,o.full)),sold=new Set(o.unsold||!count?[]:reservation(rows,n,count,seed*7+v+400).map(e=>e.row*n+e.col))
   for(let i=0;i<rows;i++){const j=o.first+i,y=tread(j),z=-4-back*j
-   if(o.kind==='bench'){const cx=(p+q)/2,w=n*pitch,g=.85+.25*wear();b.hue=[g,g,g];b.slab(plank(),cx,y+.41,z-.09,w,.045,.32,'',[1,0,0]);b.hue=undefined;if(!low)for(let e=0,l=max(1,round(w/1.7));e<=l;e++){const X=cx-w/2+.12+(w-.24)*e/l;b.slab(old(),X,y+.2,z-.09,.05,.38,.24,'tb')}}
+   if(o.kind==='bench'){const cx=(p+q)/2,w=n*pitch,g=.85+.25*wear();b.hue=[g,g,g];b.slab(riser(),cx,y+.41,z-.09,w,.045,.32,'',[1,0,0]);b.hue=undefined;if(!low)for(let e=0,l=max(1,round(w/1.7));e<=l;e++){const X=cx-w/2+.12+(w-.24)*e/l;b.slab(old(),X,y+.2,z-.09,.05,.38,.24,'tb')}}
    for(let e=0;e<n;e++){
-    const x=c0+e*pitch,t=wear(),[ux,uz]=at(x,z-.089),g=.80+.30*t,taken=sold.has(i*n+e)
+    const x=c0+e*pitch,t=wear(),[ux,uz]=at(x,z-.089),g=.86+.24*t,taken=sold.has(i*n+e)
     if(o.kind==='shell'){
      // One shell in forty has been changed for whatever the yard had left. A few are missing.
-     if(t<.012&&!taken)continue;tone.copy(base).multiplyScalar(g);if(t>.982)tone.set([blue,grey,wine][floor(t*999)%3]);m.chairs?.push([ux,y,uz,1,1,1,tone.getHex(),a+(taken?0:.05*(t-.5))])
+     if(t<.012&&!taken)continue;tone.copy(base).multiplyScalar(g);if(t>.982)tone.set([0x3b4144,0x23282b,0x454b4e][floor(t*999)%3]);m.chairs?.push([ux,y,uz,1,1,1,tone.getHex(),a+(taken?0:.05*(t-.5))])
     }else if(t>.10&&!low){const c=paint('canvas',o.seat),h=.80+.4*lot([x,j,1]);b.hue=[h,h,h];b.slab(c,x+.03*(t-.5),y+.455,z-.08+.03*(t-.6),.43,.05,.33,'b');b.hue=undefined}
     if(!taken)continue
     const f=r()*6.283,[px,pz]=at(x+.02*sin(f*7),z-.02),team=f*97%1<.012?[5,5,0,1,5,2][floor(f*31)%6]:undefined

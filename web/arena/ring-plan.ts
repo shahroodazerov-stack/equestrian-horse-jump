@@ -10,7 +10,8 @@ const {abs,min,max,atan2,round,sqrt,PI}=Math
 const hypot=(a:number,b:number)=>sqrt(a*a+b*b)
 // A horse on its line keeps this much of the ground for itself.
 export const berth=2.8
-export type Disc={x:number,z:number,r:number,h:number}
+// `foot`: plants at a wing. They are carried by themselves, the wing beside them stays.
+export type Disc={x:number,z:number,r:number,h:number,foot?:boolean}
 const near=(x:number,z:number,a:number[],b:number[])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return hypot(x-a[0]-t*dx,z-a[1]-t*dz)}
 const W=91,H=121
 // Where the fixed pictures of every ring are taken from, see the notes of the department.
@@ -59,7 +60,7 @@ export function room(c:Course){
  return {gx,deep:floor.north+67,free:(d:Disc)=>at(d.h>.95?tall:low,d.x,d.z)-d.r}
 }
 export type Room=ReturnType<typeof room>
-export const turned=(items:readonly Disc[],x:number,z:number,ry:number)=>{const c=Math.cos(ry),s=Math.sin(ry);return items.map(d=>({x:x+d.x*c+d.z*s,z:z-d.x*s+d.z*c,r:d.r,h:d.h}))}
+export const turned=(items:readonly Disc[],x:number,z:number,ry:number)=>{const c=Math.cos(ry),s=Math.sin(ry);return items.map(d=>({...d,x:x+d.x*c+d.z*s,z:z-d.x*s+d.z*c}))}
 // How far a place lies beside the line from the gate to the landmark at the far
 // end, in radians: left is negative. `deep` is how far off that end lies.
 export const beside=(at:Room,x:number,z:number)=>{const far=atan2(-at.gx,at.deep);return atan2(x-at.gx,64-z)-far}

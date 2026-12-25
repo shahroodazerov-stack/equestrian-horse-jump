@@ -1,8 +1,8 @@
 // The ends of the high blocks that the lap of honour rides past. The cloth was measured for
 // another stand, so it closes the front half, and the rest is what the crew left when the
 // doors opened: tubes, ply cheeks, a lamp on a hook, crates, the vest of the foreman.
-import {blocks,canvas,edge,old,plank,ply,rake,tube,type Block,type Side} from './palais-stands'
-import {flight,opal,pool} from './palais-boxes'
+import {blocks,canvas,edge,old,plank,ply,rake,tread,tube,up,type Block,type Side} from './palais-stands'
+import {flight,opal,pool,shine} from './palais-boxes'
 import type {P3} from './body'
 import {membrane} from './joinery'
 import {bin,lot,wire} from './lived'
@@ -11,8 +11,8 @@ import {paint} from './surfaces'
 
 const {sin,cos,PI,abs,max,exp,round,floor}=Math
 const share=[.47,.40,.60]
-// Bleached by nine winters of tarmac in front of other people's halls.
-const faded=[0x7d8a83,0x7f8996,0x74877c]
+// White once, like the boards at the other blocks, and washed since.
+const faded=[0xd8d6ce,0xcfcfca,0xdad7cd]
 const grey=(g:number):P3=>[g,g*.985,g*.95]
 
 function work(s:Side,o:Block,u:1|-1,way:number){
@@ -58,4 +58,7 @@ function work(s:Side,o:Block,u:1|-1,way:number){
  // A wedge, two spare tubes and a bucket, where a foot finds them.
  for(let i=0;i<2;i++)b.pipe(i?tube():old(),[[X(.28+.07*i),.03,z0-.4-.5*i],[X(.24+.09*i),.03,z0-3.4]],.0242,low?4:6);if(floor(seed)%2)b.turn(paint('fibre',0x23262a),X(.35),z1+.5,[[.11,.01],[.15,.30],[.155,.31]],low?7:12)
 }
-export function ends(s:Side){let way=0;for(const [side,list] of Object.entries(blocks))for(const o of list)for(const [n,e] of o.ends.entries())if(e==='work'){if(+side===s.side)work(s,o,n?1:-1,way%3);way++}}
+// A small warm lamp in the half step of every second row, so that nobody falls who comes in late. Two are out.
+function treads(s:Side){for(const [i,o] of blocks[s.side].entries())for(const x of o.aisles)for(let j=o.first+(i%2);j<o.last;j+=2){if(o.hole&&x+.6>o.hole.u0&&x-.6<o.hole.u1&&j>=o.hole.from-1&&j<=o.hole.to||lot([x,j,3])<.06)continue
+ const y=tread(j)+up*.29,z=edge(j)-.42+.018,e=lot([x,j,4])<.5?-.30:.30,g=.8+.4*lot([x,j,5]);shine(s,[[x+e-.055,y-.014,z],[x+e+.055,y-.014,z],[x+e+.055,y+.014,z],[x+e-.055,y+.014,z]],[1.5*g,1.15*g,.66*g])}}
+export function ends(s:Side){treads(s);let way=0;for(const [side,list] of Object.entries(blocks))for(const o of list)for(const [n,e] of o.ends.entries())if(e==='work'){if(+side===s.side)work(s,o,n?1:-1,way%3);way++}}
