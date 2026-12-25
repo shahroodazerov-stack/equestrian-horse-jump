@@ -51,6 +51,8 @@ export function placeOf(c?:Course):Place{
 }
 // How cool it is where the public sits. An evening asks for a jacket.
 export const coolness=(c?:Course)=>{const p=placeOf(c),hall=stops[c?.circuit?.site??0].scene==='hall';return Math.min(3,p.cool+(c?.circuit?.hour==='evening'||c?.night&&!hall?.75:0))}
+// Under a roof with lamps nobody needs a hat with a brim or dark glasses.
+export const indoors=(c?:Course)=>{const s=c?.home||c?.mode===2?'':stops[c?.circuit?.site??0].scene;return s==='hall'||s==='glass'}
 export const dressOf=(c?:Course)=>dresses[placeOf(c).dress]
 
 // The figures of the two sheets, in the order of tools/assets/people/crowd.py.
@@ -61,6 +63,8 @@ export const seatedKit=['S','S','S','Sh','Sa','S','Sb','SMa','SK','SK','SM','SM'
  '','','','SM','SM','SMW','SM','SM','SM','Sb','S','SM','SMK']
 export const standingKit=['S','S','SMF','SM','M','S','M','S','M','SMb','Sh','MWa','SM','M','Gw','G']
 export const railKit=['M','M','M','M','SM','S','SM','M','MW','S','SM','MWa','M','SMb','SM','M','W','M','S','SK','M','SMF','G','G','M','S','S','SM','M','MW','M','SM']
+// Those of the seated with a straw hat that is no wide one: nobody keeps it on in a hall.
+const strawHats=[2,34]
 const amount=(kit:string,t:number)=>{
  const s=Math.max(0,Math.min(1,1.62-.72*t)),w=Math.max(0,Math.min(1,(t-1.55)/1.1)),m=Math.max(0,Math.min(1,t*.62))*(1-.45*w)
  return Math.max(kit.includes('S')?s:0,kit.includes('M')?m:0,kit.includes('W')?w:0)
@@ -69,7 +73,7 @@ const amount=(kit:string,t:number)=>{
 // Who dresses for it when the rain is on the radar: shirts and tweed stay in the wardrobe, jackets and scarves come out.
 export function guestList(kits:string[],c?:Course,chill=0){
  const p=placeOf(c),t=Math.min(3,coolness(c)+chill),mix={g:0,a:.05,b:.06,...p.who},n={a:0,b:0,g:0,o:0}
- const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?k.includes('w')?2.2:1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55*(chill>.9?.6:1):chill>.9&&k.includes('S')?.34:k.includes('h')?(chill?.1:1)*(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
+ const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map((k,i)=>indoors(c)&&(k.includes('h')||kits===seatedKit&&strawHats.includes(i))?0:k.includes('G')?k.includes('w')?2.2:1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55*(chill>.9?.6:1):chill>.9&&k.includes('S')?.34:k.includes('h')?(chill?.1:1)*(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
  raw.forEach((v,i)=>n[kind(kits[i])]+=v)
  const rest=1-mix.g-mix.a-mix.b,to={g:mix.g,a:mix.a,b:mix.b,o:Math.max(0,rest)}
  return raw.map((v,i)=>{const k=kind(kits[i]);return n[k]?v/n[k]*to[k]:0})

@@ -20,6 +20,8 @@ import {neckAt,necks} from './people/crowd-necks'
 import {restCode,restGL,seatFirst} from './people/crowd-rest'
 import {picture} from './view/textures'
 import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
+import {meanCloth,weave} from './people/crowd-cloth'
+import {dressOf,indoors} from './people/crowd-wardrobe'
 import {crewColour,crewShirt,inLane,passing,starsAt} from './people/crowd-lane'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
@@ -50,10 +52,10 @@ function neckTable(){
 }
 type Sheet={colour:T.Texture,relief:T.Texture}
 type Kind='seated'|'standing'|'rail'
-const sheets=new Map<Kind,Sheet>()
+const sheets=new Map<Kind|'upright',Sheet>()
 let pending:Promise<void>|undefined
 export function loadCrowd(){
- return pending??=Promise.all((['seated','standing','rail'] as const).map(async kind=>{
+ return pending??=Promise.all((['seated','standing','rail','upright'] as const).map(async kind=>{
   const [colour,relief]=await Promise.all([picture('crowd/'+kind,{srgb:true,anisotropy:4}),picture('crowd/'+kind+'-relief',{anisotropy:4})])
   sheets.set(kind,{colour,relief})
  }).concat(loadFigures())).then(()=>{})
@@ -67,6 +69,9 @@ const shapes={
  standing:{cell:[128/2048,256/4096],columns:16,metres:[128/131,256/131],foot:.02,push:.05,tall:[0,0]},
  rail:{cell:[128/2048,256/4096],columns:16,metres:[128/131,256/131],foot:.02,push:.05,tall:[0,0]}
 }
+// Whoever stands claps from pictures of their own, half as large: hands apart, together, and up. First come
+// those at the rail, then the guests who stand (`applause` in crowd.py).
+const onFeet={cell:[64/2048,88/2048],columns:32,metres:[64/40.5,88/40.5],of:{standing:(who:string)=>`(${who}<15.5?${who}+32.:-1.)`,rail:(who:string)=>who}}
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
 const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},given:{value:new T.Vector4()},cares:{value:new T.Vector2(.2,.78)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
@@ -117,7 +122,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  list.forEach((p,i)=>{
   const who=p.who??0,v=toneOf(p.phase)
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([who,p.phase,(p.mirror?-1:1)*scaleOf(p),p.follow??1],i*4)
-  tone.setHex(p.cloth);cloth.set([tone.r*v[0],tone.g*v[1],tone.b*v[2],(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
+  tone.setHex(meanCloth(p));cloth.set([tone.r*v[0],tone.g*v[1],tone.b*v[2],(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
  })
  for(const [name,data,size] of [['place',place,4],['trait',trait,4],['cloth',cloth,4],['lit',lit,4]] as const)g.setAttribute(name,new T.InstancedBufferAttribute(data,size))
  if(shower)g.setAttribute('gear',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(p=>[p.gear||(p.under?.6:0),p.wait??0,p.dry?1:0,p.under?p.under.wait!:-1])),4))
@@ -126,8 +131,8 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  const m=low?new T.MeshLambertMaterial({color:0xffffff}):new T.MeshStandardMaterial({color:0xffffff,roughness:.86})
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()}})
-  shader.vertexShader=common(kind)+acting+restGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
+  Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()},...seated?{}:{clapping:{value:sheets.get('upright')!.colour},clapping_:{value:sheets.get('upright')!.relief}}})
+  shader.vertexShader=common(kind)+acting+restGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_,claps_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
@@ -149,8 +154,17 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
      :`float turn=mod(a/.785398+8.,8.),i0=floor(turn),i1=mod(i0+1.,8.),w=turn-i0,turnH=mod(h/.785398+8.,8.),j0=floor(turnH),j1=mod(j0+1.,8.),wH=turnH-j0;`}
     w=smoothstep(.22,.78,w);wH=smoothstep(.22,.78,wH);
     swap=vec4(w,flip,lit.x,wH);body_=vec4(cellOf(first+i0),cellOf(first+i1));head_=vec4(cellOf(first+j0),cellOf(first+j1));
+    claps_=0.;${kind==='seated'?'':`
+    // The arms go up for a few seconds, then the hands find each other. Whoever leans on the rail keeps
+    // the elbows there for a welcome. There are no pictures of this from behind.
+    float who_=${onFeet.of[kind]('trait.x')},does_=pose_>3.5?max(mood.z,given.z)>1.6+2.4*fract(trait.y*4.1)?1.+step(.5,fract(ride.y*(2.7+1.3*fract(trait.y*5.31))+trait.y)):3.:pose_>2.5?0.:pose_;
+    ${kind==='rail'?'if(given.x>0.&&given.z<=0.&&(trait.x<5.5||trait.x>27.5&&abs(trait.x-30.)>.5))does_=0.;':''}
+    if(who_>=0.&&does_>.5&&abs(a)<1.75){
+     claps_=1.;float turn_=clamp(a/.50615+2.,0.,4.);i0=min(3.,floor(turn_));i1=i0+1.;w=smoothstep(.22,.78,turn_-i0);swap.x=swap.w=w;
+     float k_=who_*15.+(does_-1.)*5.;body_=head_=vec4(vec2(mod(k_+i0,${onFeet.columns}.),floor((k_+i0)/${onFeet.columns}.)),vec2(mod(k_+i1,${onFeet.columns}.),floor((k_+i1)/${onFeet.columns}.)))*vec4(${[...onFeet.cell,...onFeet.cell].join()});
+    }`}
     vec2 stem=mix(neckOf(first+i0).xy,neckOf(first+i1).xy,w),s0=neckOf(first+j0).xy-stem,s1=neckOf(first+j1).xy-stem;
-    shift_=vec4(s0.x,-s0.y,s1.x,-s1.y);nape=vec3(stem,whole);
+    shift_=vec4(s0.x,-s0.y,s1.x,-s1.y);nape=vec3(stem,max(whole,claps_));
     wash=cloth.rgb;
     // Whoever is near enough to be a figure leaves the card, by as much as the figure is there.
     gone=clamp((nearEdge.x-distance(place.xyz+vec3(0.,.8,0.),nearTo.xyz)*nearTo.w)/nearEdge.y,0.,1.);
@@ -159,6 +173,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
    .replace('#include <begin_vertex>',`
     float still=1.-mood.y,breath=sin(ride.y*(1.1+.5*fract(trait.y*2.))+trait.y*7.)*mix(.25,1.,still),size=abs(trait.z),stands=${seated?'step(3.5,pose_)':'0.'};
     vec2 metres=mix(vec2(${shape.metres.map(v=>v.toFixed(4))}),vec2(${shape.tall.map(v=>v.toFixed(4))}),stands);
+    ${seated?'':`if(claps_>.5){metres=vec2(${onFeet.metres.map(v=>v.toFixed(4))});size*=${kind==='rail'?`(trait.x>${pairFrom-.5}?112./131.:1.)`:'1.'};}`}
     float upper=smoothstep(.42,1.,position.y),high_=position.y*metres.y-${shape.foot.toFixed(3)};
     float bad=step(2.5,pose_)*step(pose_,3.5),jolt=close_(gasp,30.*wide)*step(0.,since(gasp,.2))*smoothstep(1.6,.1,since(gasp,.2)),bow=.05*mood.x+.07*mood.y+.16*jolt+.05*bad;
     ${seated?'':'high_+=.05*abs(sin(ride.y*(5.+2.*fract(trait.y*2.3))+trait.y*5.))*step(fract(trait.y*4.7),.5)*step(.3,mood.z)*(1.-smoothstep(4.,6.,mood.z));'}
@@ -168,20 +183,20 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
    .replace('#include <project_vertex>','#include <project_vertex>\nif(gone>=1.)gl_Position=vec4(2.,2.,2.,1.);')
   shader.fragmentShader=`#define CELL vec2(${shape.cell})
-uniform sampler2D people,relief_;uniform float grain;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone,crew_;vec3 form;
+uniform sampler2D people,relief_,clapping,clapping_;uniform float grain;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone,crew_,claps_;vec3 form;
 ${crowdLight}${crewShirt}
 `+shader.fragmentShader
    .replace('#include <map_fragment>',`
     if(gone>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy+grain,vec2(.06711056,.00583715))))<gone)discard;
     // Above the nape the picture comes from where the head is looking.
     bool head=nape.z<.5&&1.-on_.y>nape.y+.10*abs(on_.x-nape.x);
-    vec2 p0=clamp(head?on_+shift_.xy:on_,.004,.996),p1=clamp(head?on_+shift_.zw:on_,.004,.996),dx=dFdx(on_)*CELL,dy=dFdy(on_)*CELL;dx.y=-dx.y;dy.y=-dy.y;
-    vec2 u0=(head?head_.xy:body_.xy)+p0*CELL,u1=(head?head_.zw:body_.zw)+p1*CELL;u0.y=1.-u0.y;u1.y=1.-u1.y;float w_=head?swap.w:swap.x;
-    vec4 c0=textureGrad(people,u0,dx,dy),c1=textureGrad(people,u1,dx,dy);
+    vec2 p0=clamp(head?on_+shift_.xy:on_,.004,.996),p1=clamp(head?on_+shift_.zw:on_,.004,.996),cell=${seated?'CELL':`claps_>.5?vec2(${onFeet.cell.join()}):CELL`},dx=dFdx(on_)*cell,dy=dFdy(on_)*cell;dx.y=-dx.y;dy.y=-dy.y;
+    vec2 u0=(head?head_.xy:body_.xy)+p0*cell,u1=(head?head_.zw:body_.zw)+p1*cell;u0.y=1.-u0.y;u1.y=1.-u1.y;float w_=head?swap.w:swap.x;
+ ${seated?'   vec4 c0=textureGrad(people,u0,dx,dy),c1=textureGrad(people,u1,dx,dy);':'   vec4 c0,c1;if(claps_>.5){c0=textureGrad(clapping,u0,dx,dy);c1=textureGrad(clapping,u1,dx,dy);}else{c0=textureGrad(people,u0,dx,dy);c1=textureGrad(people,u1,dx,dy);}'}
     float solid=mix(c0.a,c1.a,w_);
     float edge=clamp((solid-.5)/max(fwidth(solid),.08)+.5,0.,1.);if(edge<.5)discard;
     float t0=(1.-w_)*(c0.a+1e-3),t1=w_*(c1.a+1e-3);float share=t1/(t0+t1);
-    vec3 r_=mix(textureGrad(relief_,u0,dx,dy).rga,textureGrad(relief_,u1,dx,dy).rga,share);r_.z=smoothstep(.54,.80,r_.z);
+    vec3 r_=${seated?'':'claps_>.5?mix(textureGrad(clapping_,u0,dx,dy).rga,textureGrad(clapping_,u1,dx,dy).rga,share):'}mix(textureGrad(relief_,u0,dx,dy).rga,textureGrad(relief_,u1,dx,dy).rga,share);r_.z=smoothstep(.54,.80,r_.z);
     form=vec3(r_.xy*2.-1.,0.);form.z=sqrt(max(.05,1.-dot(form.xy,form.xy)));form.x*=swap.y;
     vec3 both=mix(c0.rgb,c1.rgb,share);${kind==='standing'?'if(crew_>.5)both=crewShirt(both,wash);':''}
     vec3 body=both*mix(vec3(.88),wash,r_.z)*swap.z*mix(.66,1.,smoothstep(.5,.97,solid));
@@ -298,6 +313,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  crush(list);const above=openness(sc,[...list,...stars],!!shower)
  if(shower){list=rainOn(list,shower,above.over);crush(list)
   for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
+ if(!low)weave([...list,...jobs],dressOf(course))
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
@@ -311,7 +327,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  }
  const upright=[...list,...stars].filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
- const soul=feel(course),close=figures(sc,list,live,low?0:near.most,wet,jobs)
+ const soul=feel(course),close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course))
  if(close)seen.stage=close.stage
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{

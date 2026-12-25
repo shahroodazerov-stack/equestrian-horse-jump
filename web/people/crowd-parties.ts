@@ -27,6 +27,8 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  walk?:(now:number)=>void,step?:number,going?:number,
  // How they sit once they have settled (crowd-rest.ts): the first way, and the one they change to.
  rest?:[number,number],
+ // The pattern of what they wear and its second colour (crowd-cloth.ts).
+ weave?:number,alt?:number,
  // On the way to a seat (crowd-ways.ts): how far they sit already, how much they duck past knees, and who sits with the back to them.
  sits?:number,ducks?:number,leads?:boolean}
 // The seats that nobody has taken, for those who come late and for what lies on them.
