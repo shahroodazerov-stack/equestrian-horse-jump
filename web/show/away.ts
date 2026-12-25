@@ -11,7 +11,7 @@ import {button} from '../glyph'
 import {btn,el,ui} from '../ui'
 import {rumble,reins} from '../haptics'
 import {Pulse,type Felt} from '../hands/pulse'
-import {claps,moment} from '../people/ride-moments'
+import {moment} from '../people/ride-moments'
 import {realAids} from '../ride/core'
 import {page} from '../app/flow'
 import {results} from '../app/pages/results'
@@ -36,7 +36,7 @@ import {Soft} from './soft'
 import {through} from './replay/film'
 import {seen} from './replay/lines'
 import {carriage} from '../view/tv'
-import {puffOf} from '../horse/reactions'
+import {heaveOf,palmOf,puffOf} from '../horse/reactions'
 import type {At} from './replay/stock'
 import {RideOut,seconds,step,type Tripod} from './way-out'
 import './away.css'
@@ -53,11 +53,11 @@ let held={x:0,y:0}
 // back to a walk, in every picture. Whoever has ridden from the saddle stays there, for he is sitting on
 // him, and the first press is a hand on the neck. The one after it goes on.
 const pulse=new Pulse(),feel=(f:Felt|undefined)=>{if(f)rumble(input.motor,f.kind,app.cfg.rumble,f.hands,f.much)}
-let patted:number|undefined,clapped=0
+let patted:number|undefined
 const patting=2
 function hand(){
  if(patted===undefined||!out)return
- const t=(app.run.s[0]-patted)/120;for(;clapped<claps.length&&t>=claps[clapped];clapped++)feel({kind:'pat',much:1})
+ const t=(app.run.s[0]-patted)/120
  moment(app.view.actor,t<patting?'pat':undefined,t)
 }
 const eye=new PerspectiveCamera(30,1,.04,1800),pan=[carriage(),carriage()],runs=panning()
@@ -76,7 +76,7 @@ export function rideAway(){
  if(r.status!==1||app.rehearsal&&app.lessonAt<0||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3&&!app.course.land)return false
  const land=app.course.land?relief(app.course):undefined,{s}=run
  page('away','results')
- out=new RideOut(run,app.course,land&&pullUp(app.course,s[1],s[2],s[3],land));cuts=land?wild:ring;carry=0;moved=0;spent=0;left=false;patted=undefined;clapped=0;pulse.clear(run.version);app.hud=true
+ out=new RideOut(run,app.course,land&&pullUp(app.course,s[1],s[2],s[3],land));cuts=land?wild:ring;carry=0;moved=0;spent=0;left=false;patted=undefined;pulse.clear(run.version);app.hud=true
  // The card of the start is part of every new strap, and would lie over it here.
  hudView();el('hud').classList.add('away');el('hud').classList.remove('carded');el('card').hidden=true
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on asks">${btn('sheet',tr`Pat ${entryName(app.course,app.horse)}`)}</div>`)
@@ -101,7 +101,7 @@ export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
 export function press(){
  if(!out||out.at<.35)return
  if(patted!==undefined||left||app.run.version<realAids){goOn();return}
- patted=app.run.s[0];clapped=0
+ patted=app.run.s[0]
  const on=ui.querySelector('.away .on'),b=on?.querySelector('button');on?.classList.remove('asks');if(b)b.textContent=tr`Continue`
 }
 
@@ -148,7 +148,8 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   hand()
   app.audio.impacts.step(app.course,s,run.rails);besides(run)
  }
- app.audio.impacts.blows(s,puffOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
+ app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
+ if(run.version>=realAids)feel(pulse.palm(palmOf(app.view.actor)))
  if(run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
  if(out.at>=cuts.end&&!again.coming()){stop();return}
  if(!canDraw())return

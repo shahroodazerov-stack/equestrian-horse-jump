@@ -14,6 +14,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {land} from '../../focus'
 import {firstView} from '../../present'
 import {announce,ui} from '../../ui'
@@ -99,7 +100,7 @@ onScreen('yard-round',{open,frame(t,dt){
 // boxes further on who snores.
 function listen(dt:number){
  if(!hear||!play)return
- const s=play.state,near=s.came,sleeps=s.woke<1&&found==='sleeps';hear.bed('wind',.40);hear.bed('chew',(.35+.45*near)*s.chews,.92)
+ const s=play.state,near=s.came,sleeps=s.woke<1&&found==='sleeps';hear.air('box',dayAt(22.4),.40);hear.bed('chew',(.35+.45*near)*s.chews,.92)
  // Your own boots in the straw, two steps for each metre.
  const foot=Math.floor(s.off*2.35);if(foot!==steps){steps=foot;hear.rustle(.5+.5*Math.min(1,s.pace),foot%2?.12:-.12)}
  // Its breath, once you stand near enough. And when your hand is on its neck, the long one.

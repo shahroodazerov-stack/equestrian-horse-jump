@@ -18,7 +18,7 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export const share=(x:number)=>[.92*smooth((x-.06)/.32),.92*smooth((-.02-x)/.40)] as const
 // How much of the weight of Foot goes to the Pastern here: nothing on the horn, all of it four
 // centimetres above the hairline, which falls away towards the heel (coronet in hide.ts).
-export const abovehoof=(x:number,y:number)=>smooth((y-.068-.30*(x-(x>0?.699:-.710)))/.042)
+export const abovehoof=(x:number,y:number)=>smooth((y-.0725-.40*(x-(x>0?.699:-.710)))/.040)
 const done=new WeakSet<object>()
 
 // Adds the joints to a skeleton. They rest where all joints rest.

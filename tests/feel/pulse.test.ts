@@ -44,4 +44,5 @@ assert.ok(sent.every(e=>e.strongMagnitude<=1&&e.weakMagnitude<=1));rumble(0,'lan
  z[6]=3;z[4]=5;for(let i=0;i<600;i++){z[0]=i;assert.equal(q.step(z),undefined,'in a canter the feet are enough')}
  const feet=(tank:number,balance:number)=>{z[St.Tank]=tank;z[11]=balance;return [0,3].map(l=>q.event(step(l),z,true)!.much)}
  const good=feet(1,.9);for(const [h,f] of [feet(.15,.9),feet(1,.25)])assert.ok(h!<.65*good[0]!&&f!>1.25*good[1]!,`${h} ${f}`)}
+{const q=new Pulse();assert.deepEqual([1,.09,.05,.005,.004,.06,.005,1].map(v=>q.palm(v)?.kind),[undefined,undefined,undefined,'pat',undefined,undefined,'pat',undefined],'each clap once')}
 console.log('The canter, the leg, the hand and the fence are felt')

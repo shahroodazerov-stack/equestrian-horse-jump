@@ -47,7 +47,7 @@ export class Pulse{
  // How hard his flanks go, 0 as ever to 1, as the picture has it.
  heave=0
  // At the beginning of a ride, with the version of its riding.
- clear(version:number){this.top=this.leg=this.late=this.ran=this.heave=0;this.ribs=-1;this.then=undefined;this.told=-999;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=tells(version)}
+ clear(version:number){this.top=this.leg=this.late=this.ran=this.heave=this.high=0;this.ribs=-1;this.then=undefined;this.told=-999;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=tells(version)}
  // `aids`: he rides with the aids of a rider, from version 25 on, and not before a judge.
  event(e:RideEvent,s:Float32Array,aids:boolean,water=false):Felt|undefined{
   switch(e.type){
@@ -96,6 +96,13 @@ export class Pulse{
   const left=s[St.Left],near=left>=0&&left<counts.from?1-left/counts.from:0,weigh=(at:number)=>Math.max(0,s[at]-.34)*1.3
   if(this.pulls)return {kind:'tug',much:.7+.6*clip(s[St.Against]!),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
   return {kind:'lead',much:(1+.35*front)*(1+counts.more*near*(1-doubt))*(1-.3*dies)*(1-.45*doubt),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
+ }
+ // The rider's palm on his neck, in metres above the skin, once in a picture: each clap that one sees and hears.
+ private high=0
+ palm(at:number):Felt|undefined{
+  if(at>.02){this.high=Math.min(.1,Math.max(this.high,at));return}
+  if(at>.012||!this.high)return
+  const much=.6+4*this.high;this.high=0;return {kind:'pat',much}
  }
  // What the fingers feel between the footfalls, left and right. Older riding does not know it.
  reins(s:Float32Array):[number,number]|undefined{return s[6]!>0&&s[PULL[0]]!+s[PULL[1]]!>.02?[s[PULL[0]]!*(1-.5*doubtOf(s)),s[PULL[1]]!*(1-.5*doubtOf(s))]:undefined}

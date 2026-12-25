@@ -12,6 +12,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {firstView} from '../../present'
 import {announce,legend,ui} from '../../ui'
 import {rumble} from '../../haptics'
@@ -72,7 +73,7 @@ onScreen('yard-hand',{open:()=>{if(w)openHand(w,from)},frame(t,dt){
  if(!play||!set||!running)return
  const software=app.view.software,none={x:0,y:0,on:false,down:false};hands?.step(dt)
  if(showing){
-  play.step(dt,hands?.hand??none,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.4);hear?.bed('chew',play.state.kicks<2&&play.state.since>1.5?.42:0,.96)
+  play.step(dt,hands?.hand??none,innerWidth,innerHeight,app.cfg.reduced);hear?.air('box',dayAt(21.5),.4);hear?.bed('chew',play.state.kicks<2&&play.state.since>1.5?.42:0,.96)
   if(play.over){didOnce('flank');end(words.end())}
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('flank-dark');app.lastView=0;later(500,()=>{if(!play?.state.laid&&isNew('flank'))speak(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),12000)})}

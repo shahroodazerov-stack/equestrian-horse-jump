@@ -54,6 +54,6 @@ for(const [id,course] of [['school',schooling],['c',ring[2]],['contact',schoolin
   }
  }
  run.seek(0)
- assert.deepEqual(run.shoesAt(),[0,0,0,0])
+ assert.deepEqual([...run.shoesAt()],[0,0,0,0])
  console.log({id,max,peak,when,held,slip})
 }
