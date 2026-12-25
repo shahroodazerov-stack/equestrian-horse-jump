@@ -154,13 +154,21 @@ function shadeList(suit:Suit,worn:Worn,key:string,stood:boolean,few:boolean):T.B
  if(stood){const skirt=(i:number)=>Math.round(r.getW(i)*32.767)===wool&&(c.getY(i)-.2)*.8<.03&&r.getY(i)*2<.02;list=list.filter((_,k)=>{const q=k-k%3;return !(skirt(list[q])||skirt(list[q+1])||skirt(list[q+2]))})}
  if(few){
   const n=p.count,bone=new Uint8Array(n);for(let i=0;i<n;i++){let b=0,m=-1;for(let k=0;k<4;k++){const v=w.getComponent(i,k);if(v>m){m=v;b=j.getComponent(i,k)}}bone[i]=b}
-  const from=list,used=[...new Set(from)]
-  for(let cell=.016;cell<.07;cell*=1.15){
-   const sums=new Map<string,[number,number,number,number,number,number]>(),name=(i:number)=>[bone[i],Math.floor(p.getX(i)/cell),Math.floor(p.getY(i)/cell),Math.floor(p.getZ(i)/cell)].join(),at=new Map<number,string>()
-   for(const i of used){const k=name(i);at.set(i,k);const s=sums.get(k)??[0,0,0,0,-1,9];s[0]+=p.getX(i);s[1]+=p.getY(i);s[2]+=p.getZ(i);s[3]++;sums.set(k,s)}
-   for(const i of used){const s=sums.get(at.get(i)!)!,d=Math.hypot(p.getX(i)-s[0]/s[3],p.getY(i)-s[1]/s[3],p.getZ(i)-s[2]/s[3]);if(d<s[5]){s[5]=d;s[4]=i}}
-   const out:number[]=[],seen=new Set<string>(),to=(i:number)=>sums.get(at.get(i)!)![4]
-   for(let q=0;q<from.length;q+=3){const a=to(from[q]),b=to(from[q+1]),d=to(from[q+2]);if(a===b||b===d||a===d)continue;const k=[a,b,d].sort((x,y)=>x-y).join();if(!seen.has(k)){seen.add(k);out.push(a,b,d)}}
+  // The grid: which cell each corner lies in, and the corner nearest to the middle of all in the cell.
+  const from=list,used=Uint32Array.from(new Set(from)),X=p.array as Float32Array,of=new Int32Array(n)
+  for(let cell=.022;cell<.07;cell*=1.12){
+   const cells=new Map<number,number>(),sum:number[]=[],best:number[]=[],far:number[]=[]
+   for(const i of used){
+    const k=((bone[i]*256+Math.floor(X[3*i]/cell)+128)*256+Math.floor(X[3*i+1]/cell)+128)*256+Math.floor(X[3*i+2]/cell)+128
+    let c=cells.get(k);if(c===undefined){cells.set(k,c=best.length);best.push(i);far.push(9);sum.push(0,0,0,0)}
+    of[i]=c;sum[4*c]+=X[3*i];sum[4*c+1]+=X[3*i+1];sum[4*c+2]+=X[3*i+2];sum[4*c+3]++
+   }
+   for(const i of used){const c=of[i],w=sum[4*c+3],d=Math.hypot(X[3*i]-sum[4*c]/w,X[3*i+1]-sum[4*c+1]/w,X[3*i+2]-sum[4*c+2]/w);if(d<far[c]){far[c]=d;best[c]=i}}
+   const out:number[]=[],seen=new Set<number>(),m=best.length
+   for(let q=0;q<from.length;q+=3){
+    const a=of[from[q]],b=of[from[q+1]],d=of[from[q+2]];if(a===b||b===d||a===d)continue
+    const low=Math.min(a,b,d),high=Math.max(a,b,d),k=(low*m+(a+b+d-low-high))*m+high;if(!seen.has(k)){seen.add(k);out.push(best[a],best[b],best[d])}
+   }
    list=Uint32Array.from(out);if(list.length<=from.length/4)break
   }
  }

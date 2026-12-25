@@ -41,7 +41,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'rider/luana':[2048,1536,0,1,0,'2cf1543a82d16ffe'],
  'rider/marcus':[2048,1536,0,1,0,'4f69eb20448a2ccd'],
  'rider/marta':[2048,1536,0,1,0,'4fd1424695540c16'],
- 'rider/valentin':[2048,1536,0,1,0,'86a3dacfefc3ae9f'],
+ 'rider/valentin':[2048,1536,0,1,0,'5f2409cb1640c3ff'],
  'trees/bamboo0':[864,1312,0,1,1,'e02b3369362e2251'],
  'trees/bamboo0-light':[864,656,0,1,0,'7433883aa8bdc879'],
  'trees/banana0':[1536,1392,0,1,1,'bd8536cc9372d516'],
