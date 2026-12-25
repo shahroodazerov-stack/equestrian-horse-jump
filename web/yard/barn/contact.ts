@@ -96,16 +96,23 @@ function teach(m:Loose['material']):Taught{
    material.specularColor*=1.+.10*(laidOver_-against_)-.35*against_;`).replace('vec3 totalDiffuse =',`{
     vec3 P_=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz,c_=P_-nearAll_.xyz;
     if(nearAll_.w>0.&&dot(c_,c_)<nearAll_.w*nearAll_.w){
-     vec3 N_=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);float open_=1.,tight_=1.;
+     vec3 N_=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);float open_=1.,tight_=1.,shade_=1.;
+     // The shadow of the sun begins two fingers beside what throws it, or it would lie in stripes on him everywhere. The first two fingers are reckoned here:
+     // what stands between this place and the sun, close over the skin.
+     vec3 sun_=vec3(0.);
+     #if NUM_DIR_LIGHTS>0
+      sun_=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz;
+     #endif
      for(int i=0;i<${many};i++){
       float r_=nearA_[i].w;if(r_<=0.)continue;vec3 b_=nearB_[i].xyz-nearA_[i].xyz,p_=P_-nearA_[i].xyz;
       vec3 d_=b_*clamp(dot(p_,b_)/max(dot(b_,b_),1e-6),0.,1.)-p_;float l_=max(length(d_),1e-4),o_=min(1.,pow(r_/l_,2.6)),f_=clamp(dot(N_,d_)/l_*.62+.38,0.,1.);
+      {float s_=9.;for(int k_=0;k_<2;k_++){vec3 g_=p_+sun_*(k_==0?.013:.032);s_=min(s_,length(b_*clamp(dot(g_,b_)/max(dot(b_,b_),1e-6),0.,1.)-g_)/r_);}shade_*=1.-.72*nearB_[i].w*smoothstep(1.30,.70,s_);}
       open_*=1.-.86*nearB_[i].w*o_*f_;tight_*=1.-.90*nearB_[i].w*smoothstep(1.65,.95,l_/r_)*f_;
      }
      // Close under it it is dark and a hand's breadth away there is nothing left. The light that has gone into the hair comes
      // out again beside it, most of all from pale hair, so it is brown there or grey and never a black cloud.
      open_=mix(.30+.34*smoothstep(.02,.30,dot(diffuseColor.rgb,vec3(.3,.6,.1))),1.,open_*open_*(3.-2.*open_));tight_=mix(.16,1.,tight_);
-     reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=open_*open_;float direct_=mix(1.,open_,.35)*tight_;reflectedLight.directDiffuse*=direct_;reflectedLight.directSpecular*=direct_;
+     reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=open_*open_;float direct_=mix(1.,open_,.35)*tight_*mix(.30,1.,shade_);reflectedLight.directDiffuse*=direct_;reflectedLight.directSpecular*=direct_;
      #ifdef USE_SHEEN
       sheenSpecularDirect*=direct_;sheenSpecularIndirect*=open_;
      #endif

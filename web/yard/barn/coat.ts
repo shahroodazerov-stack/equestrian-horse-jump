@@ -13,7 +13,7 @@ import type {Region} from '../hands'
 // A third of a centimetre to the cell, seen from the side. Two pictures lie one over the other in it: below what is left
 // of the dust and how smooth the hair lies, above which way the last stroke turned the hair and what each tuft of bristles drew.
 const W=810,H=678,left=-1.08,scale=300,above=4*W*H
-const bristles={dandy:[.080,.034],body:[.076,.050],hand:[.045,.050]} as const,edge=.0065 // half as long and half as wide as what touches him, and how softly it ends, in metres
+const bristles={dandy:[.080,.034],body:[.076,.050],hand:[.045,.050]} as const,edge=.0045 // half as long and half as wide as what touches him, and how softly it ends, in metres
 const cell=(x:number,y:number)=>[(x-left)*scale,y*scale] as const
 // Names for the parts of a horse, from a point on the standing body.
 export function regionOf(p:T.Vector3):Region{
@@ -72,7 +72,7 @@ function dressed(material:Loose['material']):Taught{
  material.onBeforeCompile=(s,q)=>{
   before(s,q);Object.assign(s.uniforms,{coatMap,ahead_:ahead});for(const [was,is] of near)s.fragmentShader=s.fragmentShader.replace(was,()=>is)
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
-  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec3 ahead_;float dust_,lies0_,cake_,grit_,tufts_,lock2_,turn2_,track_;vec3 satinAll_;
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec3 ahead_;float dust_,lies0_,cake_,grit_,tufts_,lock2_,turn2_,track_,laned_;vec3 satinAll_,laidAll_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
    // What the upper half of the picture says of a place: which way the hair was turned, and the line a tuft of bristles left.
@@ -108,12 +108,16 @@ function dressed(material:Loose['material']):Taught{
     vec2 rag_=vec2(.80,.60)*((lane1_-.5)*.105+(lane2_-.5)*.060)+(vec2(dn_(dustAt*150.),dn_(dustAt*150.+5.))-.5)*.010+vec2(.012,-.006)*hideFine;
     const vec2 all_=vec2(2.70,4.52);vec2 there_=vec2(dustAt.x+1.08,dustAt.y);
     // Where no brush has been the dust lies as the straw left it, in patches and not in lanes.
-    vec4 plain_=texture2D(coatMap,there_/all_);float brushed_=smoothstep(.22,.60,abs(mix(plain_.a,plain_.g,smoothstep(.02,-.02,dustAt.z))*2.-1.));rag_*=mix(.22,.17,brushed_);track_=stroked_(dustAt).y;there_+=rag_;
+    vec4 plain_=texture2D(coatMap,there_/all_);float brushed_=smoothstep(.22,.60,abs(mix(plain_.a,plain_.g,smoothstep(.02,-.02,dustAt.z))*2.-1.));rag_*=mix(.22,.075,brushed_);track_=stroked_(dustAt).y;there_+=rag_;
     vec4 c_=.46*texture2D(coatMap,there_/all_)+.18*(texture2D(coatMap,(there_+vec2(.0025,.0010))/all_)+texture2D(coatMap,(there_+vec2(-.0020,.0020))/all_)+texture2D(coatMap,(there_+vec2(-.0005,-.0027))/all_));vec2 own_=mix(c_.ba,c_.rg,smoothstep(.02,-.02,dustAt.z));
     float far_=smoothstep(.0012,.006,length(fwidth(dustAt)));
     grit_=mix(dn_(dustAt*vec3(340.,520.,340.))*.6+dn_(dustAt*vec3(140.,60.,140.))*.4,.5,far_*.7);
     float n_=dn_(dustAt*31.)*.6+dn_(dustAt*83.)*.4;
     lies0_=own_.y*2.-1.;dust_=clamp(own_.x*1.15-.25*(n_-.4)*step(.02,own_.x),0.,1.);
+    // (Brushed against the hair it is a lane as well, only duller, or there was a dark stain where his hair turns at the throat.)
+    // Where the brush went it lies as good as nowhere, and beside it as before. Between the two there are a few hairs and no twilight, and some
+    // long ones lie over from the one into the other.
+    laned_=smoothstep(.42,.60,max(lies0_,-.86*lies0_)+.34*(lane2_-.5)+.20*hideFine*(1.-far_));dust_*=1.-.62*laned_;
     // Where half of it is gone it is gone from some hairs and still lies on others.
     {float half_=smoothstep(.0,.12,dust_)*smoothstep(.52,.16,dust_);dust_=clamp(dust_+(.55*lane1_+.45*lane2_-.52)*.30*half_*(1.-.5*far_),0.,1.);}
     // Between the locks the brush gets at it last, and what is left lies in threads the way the hair goes.
@@ -145,15 +149,15 @@ function dressed(material:Loose['material']):Taught{
     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.44,1.68,1.38),vec3(1.05,1.22,1.02),smoothstep(.007,.017,light_)),(1.-dust_)*smoothstep(.0045,.0075,light_)*smoothstep(.060,.028,light_)*smoothstep(1.35,1.9,diffuseColor.r/max(.001,diffuseColor.g)));
     diffuseColor.rgb*=min(1.,mix(1.,tufts_,.6));
     // Brown hair that is clean is deeper than it was painted: the light goes in, and what comes back is the shine on it.
-    diffuseColor.rgb*=1.-.26*(1.-dust_)*smoothstep(.012,.035,light_)*smoothstep(.30,.12,light_);
+    diffuseColor.rgb*=1.-.20*(1.-dust_)*smoothstep(.012,.035,light_)*smoothstep(.30,.12,light_);
     // Between two locks one looks in. In dust they stand farther apart.
     diffuseColor.rgb*=max(.2,1.+(lock2_*mix(.30,.42,dust_)+.07*turn2_)*mix(1.,.62,smoothstep(.12,.34,light_)));
     #ifdef HIDE_RICH
      hideDye=diffuseColor.rgb;
     #endif
     // Hair that lies like glass throws the light back in one place, and everywhere else one looks deep into it.
-    diffuseColor.rgb*=1.-.40*smoothstep(.1,.9,lies0_)*(1.-dust_)*smoothstep(.40,.12,light_);
-    diffuseColor.rgb*=1.+.16*track_*max(0.,lies0_)*(1.-.5*dust_);
+    diffuseColor.rgb*=1.-.30*smoothstep(.1,.9,lies0_)*(1.-dust_)*smoothstep(.40,.12,light_);
+    diffuseColor.rgb*=1.+.15*track_*max(0.,lies0_)*(1.-.5*dust_);
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-lies0_)-.04*max(0.,lies0_)*(1.-dust_),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
@@ -179,7 +183,7 @@ function dressed(material:Loose['material']):Taught{
     // threads: along the hair it is narrow and across it wide, so the open door lies on him in bands over neck,
     // shoulder, ribs and croup, and each band goes with the muscle. It has the colour of the sky and only
     // a little of his own. Dust takes all of it away, and hair that was brushed the wrong way most of it.
-    satinAll_=vec3(0.);float px0_=length(fwidth(restAt)),glass0_=max(0.,lies0_);glass0_=smoothstep(.12,1.,glass0_);float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.24+.40*max(0.,lies0_)+.70*glass0_)*(1.-.85*max(0.,-lies0_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*(1.-.88*smoothstep(.05,.5,whorlHere))*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
+    satinAll_=laidAll_=vec3(0.);float px0_=length(fwidth(restAt)),glass0_=max(0.,lies0_);glass0_=smoothstep(.12,1.,glass0_);float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.24+.40*max(0.,lies0_)+.70*glass0_)*(1.-.85*max(0.,-lies0_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*(1.-.88*smoothstep(.05,.5,whorlHere))*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
     if(clear0_>.004){
      vec3 to0_=normalize(vViewPosition),n0_=normalize(mix(normal,normalize(vNormal),.25)),t0_=normalize(strandT-n0_*dot(strandT,n0_)),b0_=cross(n0_,t0_);
      vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+.60*hideGlint+.25*hideFine+.85*turn2_+.75*lock2_,.08,3.2),skim0_=1.-saturate(dot(n0_,to0_));
@@ -203,10 +207,16 @@ function dressed(material:Loose['material']):Taught{
       #endif
       shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*(1.-.8*glass0_)*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));
       #if HIDE_RICH==1
+       // Brown and black, and how much of black there is in it: a dark bay is dark, but his hair is red.
+       float dark0_=(1.-hideWhite)*smoothstep(.20,.09,dot(hideDye,vec3(.3,.6,.1))),coal0_=hideInk*smoothstep(1.55,1.2,hideDye.r/max(.0004,hideDye.g));
        vec3 door_=directionalLights[0].direction,up_1=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,over_1=normalize(up_1*1.15+door_*.55),low_1=normalize(door_-up_1*.80*dot(door_,up_1));
-       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0125*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.20,.60)+(mix(.011,.026,smoothstep(.12,.42,restAt.x))+.013*smoothstep(.52,.68,restAt.x))*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),mix(.25,.40,smoothstep(.50,.70,restAt.x)),.80);sky0_*=.62+9.*sky0_;sky0_/=1.+15.*sky0_; // Where two of them lie on one another it is still hair and no frost.
+       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0125*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.20,.60)+(mix(.011,.026,smoothstep(.12,.42,restAt.x))+.013*smoothstep(.52,.68,restAt.x))*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),mix(.25,.40,smoothstep(.50,.70,restAt.x)),.80);sky0_*=.62+9.*sky0_;sky0_/=1.+mix(15.,62.,dark0_)*sky0_; // Where two of them lie on one another it is still hair and no frost.
        // Dust is warm and dull. On a dark coat the light is cool beside it, or one would take the one for the other.
-       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(mix(vec3(1.,1.,1.),vec3(1.03,1.,.94),smoothstep(.04,.11,hideDye.r)),hue0_,mix(.66,.66,smoothstep(.04,.11,hideDye.r)))*mix(1.,.62,hideInk)*(.45+.55*hideAO)*mix(.82,1.,smoothstep(.02,.10,hideDye.r));
+       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(mix(vec3(1.,1.,1.),vec3(1.03,1.,.94),smoothstep(.04,.11,hideDye.r)),hue0_,mix(.66,.92,dark0_*(1.-coal0_)))*mix(1.,.62,max(hideInk,.55*dark0_))*(.45+.55*hideAO)*mix(.82,1.,smoothstep(.02,.10,hideDye.r));
+       // Hair that the brush has laid shines wherever one looks at it, not only where the door stands in it: half of what comes from the whole bright side of the
+       // yard goes along the threads, brown from brown hair. So one sees after the first stroke where it went, and by the light and not by a dark place.
+       {float near0_=satin_(normalize(door_*.55+to0_+up_1*.35),to0_,g0_,s0_,cross(g0_,s0_),.40,1.1);
+        laidAll_=directLight.color*dark0_*laned_*(1.-dust_)*near0_*.0058*mix(pow(hue0_,vec3(.95))*vec3(1.,1.,.94),vec3(.60,.66,.74),coal0_)*pow(clamp(.86+.40*track_+.90*hideGlint+.65*hideFine+.62*lock2_,.05,2.1),1.6)*(.5+.5*hideAO)*(1.-hideHorn)*(1.-.45*smoothstep(.05,.5,whorlHere))*(1.-.30*max(0.,-lies0_));}
       #endif
      }
      #endif
@@ -235,7 +245,7 @@ function dressed(material:Loose['material']):Taught{
      #endif
    }}
    // What a horse mirrors who has been done with the body brush goes over all of that, black or brown.
-   reflectedLight.directSpecular+=satinAll_;
+   reflectedLight.directSpecular+=satinAll_+laidAll_;
    // Under him stands his own shade: belly and the inside of the legs see the floor and not the sky.
    {float down2_=(vec4(normalize(mix(normal,normalize(vNormal),.6)),0.)*viewMatrix).y;reflectedLight.indirectDiffuse*=mix(.50,1.,smoothstep(-.92,.10,down2_));}
    // The bare skin deep in the fold before the stifle is dry, and nothing but his own thigh is before it. It mirrored the sky there in a hatched patch.
@@ -289,26 +299,31 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
   // What is under the bristles gets clean and nothing else, so a stroke has an edge, a finger wide.
   // The bristles do not all press alike: each tuft draws a line of its own along the stroke.
   stroke(p:T.Vector3,tool:'dandy'|'body'|'hand',firm:number,lay:number,way?:{x:number,y:number},long?:{x:number,y:number},turn=0){
-   const [u,v]=cell(p.x,p.y),out={dust:0},pushed=[0,0],l=way?Math.hypot(way.x,way.y):0,a=l>1e-5?way!.x/l:-.8,b=l>1e-5?way!.y/l:-.6,m=long?Math.hypot(long.x,long.y):0,c=m>1e-5?long!.x/m:-b,d=m>1e-5?long!.y/m:a
+   const [u,v]=cell(p.x,p.y),out={dust:0},pushed=[0,0],l=way?Math.hypot(way.x,way.y):0,a=l>1e-5?way!.x/l:-.8,b=l>1e-5?way!.y/l:-.6,m=long?Math.hypot(long.x,long.y):0,c_=m>1e-5?long!.x/m:-b,d_=m>1e-5?long!.y/m:a,c=-b,d=a
+   // What a brush leaves has two straight sides, however aslant one holds it: as wide as the wood stands across the way it goes, and
+   // clean from the one side to the other. Reckoned as a block of wood that is turned, it got least of all at the corners, and a stroke was a cloud.
    // Somebody who draws it along its own length still turns the wrist a little, and never cleans a stripe of three fingers.
-   const across=Math.abs(c*b-d*a),[half,deep]=bristles[tool],h=(half+edge)*scale,w_=(mix(.060,deep,across)+edge)*scale,e=2*edge*scale,R=Math.ceil(Math.hypot(h,w_)),goal=128+(lay<-.2?-92:tool==='body'?127:tool==='hand'?56:94),way_=128+127*Math.max(-1,Math.min(1,turn/1.4))
+   const across=Math.abs(c_*b-d_*a),[half,deep]=bristles[tool],h=(mix(Math.max(.046,deep),half*.94,ease(across*1.15))+edge)*scale,w_=(mix(.042,deep,across)+edge)*scale,e=2*edge*scale,rim=.0095*scale/e,jag=.040*scale,R=Math.ceil(Math.hypot(h+.0095*scale,w_)),goal=128+(lay<-.2?-92:tool==='body'?127:tool==='hand'?56:94),way_=128+127*Math.max(-1,Math.min(1,turn/1.4))
    const i0=Math.max(0,Math.floor(u-R)),i1=Math.min(W-1,Math.floor(u+R));if(i1<i0)return 0
    for(let j=Math.max(0,Math.floor(v-R));j<=Math.min(H-1,v+R);j++){if(sent){map.addUpdateRange(4*(j*W+i0),4*(i1-i0+1));map.addUpdateRange(above+4*(j*W+i0),4*(i1-i0+1))}for(let i=i0;i<=i1;i++){
-    const x=i-u,y=j-v,q=(h-Math.abs(x*c+y*d))/e,z=(w_-Math.abs(x*d-y*c))/e;if(q<=0||z<=0)continue
+    const x=i-u,y=j-v,q=(h-Math.abs(x*c+y*d))/e,z=(w_-Math.abs(x*d-y*c+jag*(noise((x*c+y*d)*.34+60,(u*a+v*b)*.012+5)-.5)))/e;if(q<=0||z<=0){
+     // Some of it goes to the side and lies along the lane as a small ridge, thick here and thin there.
+     if(z>0&&q>-rim&&tool!=='hand'&&lay>-.2)for(let s=0;s<2;s++){if((p.z<0)!==(s===0))continue;const k=4*(j*W+i)+2*s,was=data[k],top=was<70?64:Math.min(206,was+46),g=Math.sin(Math.PI*Math.min(1,-q/rim)**.6)*ease(z)*firm*clip(1.7*noise((x*c+y*d>0?90:50),(i*a+j*b)*.045+20)-.25);if(top>was)data[k]=was+(top-was)*clip(.16*g)}
+     continue}
     // The line goes where the tuft goes, also when the stroke is bent.
-    const line=.6*noise((x*c+y*d)*.40+40,(i*a+j*b)*.014+40)+.4*noise((x*c+y*d)*.95+9,(i*a+j*b)*.022+70),w=ease(q)*ease(z)*firm*mix(1,.30+1.4*line,.6)
+    const line=.40*noise((x*c+y*d)*.46+40,(i*a+j*b)*.014+40)+.60*noise((x*c+y*d)*.97+9,(i*a+j*b)*.022+70),w=ease(q)*ease(z)*firm*mix(1,.30+1.4*line,.6)
     for(let s=0;s<2;s++){
      // Over the back both sides are under the same brush.
      const near=(p.z<0)===(s===0)?1:Math.abs(p.z)<.06?1-Math.abs(p.z)/.06:0;if(!near)continue
      const k=4*(j*W+i)+2*s,was=data[k],take=was*clip(w*near*(lay>-.2?.36:.085)*(was>215?.6:1));data[k]=was-take;out.dust+=take/2300;pushed[s]+=take
      // What the body brush has laid the dandy brush does not take away again.
      if(lay<-.2||data[k+1]<goal)data[k+1]+=(goal-(lay<-.2?0:12*(1-line))-data[k+1])*clip(w*near*(.6+.4*Math.abs(lay))*(tool==='body'?.30:.52))
-     {const g=clip(w*near*.55);data[above+k]+=(way_-data[above+k])*g;data[above+k+1]+=(255*clip(1.9*(line-.5)+.5)-data[above+k+1])*g}
+     {const g=clip(w*near*.55);data[above+k]+=(way_-data[above+k])*g;data[above+k+1]+=(255*clip(1.7*(line-.5)+.5)-data[above+k+1])*g}
     }
    }}
    // Not all of it flies. The bristles push some along before them, and where the brush is lifted it lies as a pale seam.
    if(tool!=='hand'&&lay>-.2&&pushed[0]+pushed[1]>40){
-    const front=(mix(.060,deep,across)+.004)*scale,wide=.011*scale,n=2*h*wide*.55
+    const front=(mix(.042,deep,across)+.004)*scale,wide=.011*scale,n=2*h*wide*.55
     for(let j=Math.max(0,Math.floor(v-R-wide));j<=Math.min(H-1,v+R+wide);j++){let i0_=W,i1_=-1;for(let i=Math.max(0,Math.floor(u-R-wide));i<=Math.min(W-1,u+R+wide);i++){
      const x=i-u,y=j-v,t=(x*a+y*b-front)/wide,q=(h-Math.abs(x*c+y*d))/(2*e);if(t<=0||t>=1||q<=0)continue
      const g=Math.sin(Math.PI*Math.sqrt(t))*ease(q)*ease(1.9*noise((x*c+y*d)*.38+3,8+t+(i*a+j*b)*.05)-.35)*1.5;i0_=Math.min(i0_,i);i1_=Math.max(i1_,i)

@@ -33,7 +33,7 @@ const onWood=(()=>{const p=with_('brush',.85);p[0]=-15;p[1]=20;p[2]=17;p[3]=13;p
 // by its own few degrees, and they knead, from the first to the last, slowly and hardly to be seen, as one does without thinking of it.
 // How far each of them has to close until it lies on him the arm finds out, for it knows the skin and this table does not (`yields` in hand-own.ts).
 const feels=(round:number|undefined,seconds:number):Pose=>{const p=[...(round?bent(round):with_('flat',1))],w=(k:number)=>Math.sin(2*Math.PI*(seconds*.21-.14*k))
- for(const [f,out,knuckle,middle,end] of [[1,-.6,-1,4,3],[2,.2,1,6,4],[3,.3,2,7,4],[4,-.4,-1,5,2]]){const i=f*5,k=w(f);p[i]+=knuckle+.7*k;p[i+1]+=middle+1.3*k;p[i+2]+=end+.8*k;p[i+3]=out}
+ for(const [f,out,knuckle,middle,end] of [[1,1.1,-1,4,3],[2,.2,1,6,4],[3,-.9,2,7,4],[4,-3.0,-1,5,2]]){const i=f*5,k=w(f);p[i]+=knuckle+.7*k;p[i+1]+=middle+1.3*k;p[i+2]+=end+.8*k;p[i+3]=out}
  p[3]=-4;p[1]+=5+.6*w(0);p[2]+=4;p[25]+=3;return p}
 export const shapes:Record<Shape,(round?:number,press?:number,seconds?:number)=>Pose>={
  rest:()=>rest,

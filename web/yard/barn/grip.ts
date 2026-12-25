@@ -231,13 +231,13 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const points=(h:Hit,z:T.Vector3,x:T.Vector3)=>{z.subVectors(h.at,shoulderAt(camera,other_(),h.at,shoulder)).addScaledVector(at.set(0,1,0),.20).addScaledVector(at.set(e[0],e[1],e[2]),(.10-.26*cups)*way);z.addScaledVector(h.normal,-z.dot(h.normal)).normalize();x.crossVectors(h.normal,z)}
    // The whole hand must find room there, from the heel to the tips, and a finger's breadth round it as well: then it lies on him and
    // not half over his edge. Where he is rounder than fingers can bend it does not lie either.
-   const holds=(h:Hit,slack=0)=>{points(h,flat_,ask);return ([[-.050,0,.020],[.045,.036,.022],[.045,-.036,.022],[.100,.024,.036],[.100,-.024,.036],[.140,0,.062],[.020,.074,.048],[.020,-.074,.048]] as const).every(([a,b,most])=>{const q=cast(o.to.copy(h.at).addScaledVector(flat_,a).addScaledVector(ask,b));return !!q&&q.region!=='poll'&&q.region!=='face'&&q.region!=='legs'&&Math.abs(o.to.subVectors(q.at,h.at).dot(h.normal))<most+.014*slack&&q.normal.dot(h.normal)>.60-.16*slack})}
+   const holds=(h:Hit,slack=0)=>{points(h,flat_,ask);return ([[-.050,0,.020],[.045,.036,.022],[.045,-.036,.022],[.100,.024,.036],[.100,-.024,.036],[.140,0,.062],[.020,.074,.048],[.020,-.074,.048],[.050,.108,.085],[.050,-.108,.085]] as const).every(([a,b,most])=>{const q=cast(o.to.copy(h.at).addScaledVector(flat_,a).addScaledVector(ask,b));return !!q&&q.region!=='poll'&&q.region!=='face'&&q.region!=='legs'&&Math.abs(o.to.subVectors(q.at,h.at).dot(h.normal))<most+.014*slack&&q.normal.dot(h.normal)>(Math.abs(b)>.1?.30:.60)-.16*slack})}
    // How the skin lies under the whole of it, from the heel to the knuckles and from side to side.
    const leans=(h:Hit,z:T.Vector3,x:T.Vector3,o:T.Vector3)=>{for(const [i,[a,b]] of ([[-.042,0],[.062,0],[0,.034],[0,-.034]] as const).entries()){const q=cast(gap_.copy(h.at).addScaledVector(z,a).addScaledVector(x,b));if(q&&Math.abs(gap_.subVectors(q.at,h.at).dot(h.normal))<.040)ends_[i].copy(q.at);else ends_[i].copy(h.at).addScaledVector(z,a).addScaledVector(x,b)}
     o.subVectors(ends_[1],ends_[0]).cross(gap_.subVectors(ends_[2],ends_[3])).normalize();return o.dot(h.normal)<.5?o.copy(h.normal):o}
    // How far each finger will have to close there, before it is there: a hand that comes down on something round is round already.
    const fits_=(h:Hit)=>{points(h,flat_,ask);const n=leans(h,flat_,ask,theirs);flat_.addScaledVector(n,-flat_.dot(n)).normalize();ask.crossVectors(n,flat_)
-    for(let k=0;k<5;k++){const q=cast(o.to.copy(h.at).addScaledVector(flat_,[.055,.104,.112,.104,.088][k]).addScaledVector(ask,[.050,.024,.003,-.017,-.036][k]*way)),off=q?o.to.subVectors(q.at,h.at).dot(n):0;o.goals[k]=Math.max(-30,Math.min(40,-Math.max(-.05,Math.min(.05,off))/(k?.085:.055)*57.3-(k?6:0)))}}
+    for(let k=0;k<5;k++){const q=cast(o.to.copy(h.at).addScaledVector(flat_,[.055,.104,.112,.104,.088][k]).addScaledVector(ask,[.050,.024,.003,-.017,-.036][k]*way)),off=q?o.to.subVectors(q.at,h.at).dot(n):0;o.goals[k]=Math.max(-28,Math.min(24,-Math.max(-.05,Math.min(.05,off))/(k?.085:.055)*57.3-(k?6:0)))}}
    // Whoever bends down to a leg needs it for himself, on his own knee.
    if(e[9]>(o.on>.02?.56:.50))near=undefined;if(!near&&o.on<=.02&&!o.holds){left.show(false);felt?.lay(1);return}
    if(strap(near,crosses,dt,head))return
@@ -255,7 +255,8 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    if(near&&bad&&!o.leaves&&o.seek<=0&&(o.u>=1||o.on<=.02)){
     o.seek=.18;const found:[number,Hit][]=[]
     for(const a of wide<1?[-.19,-.14,-.09,-.03,.04]:[-.38,-.30,-.23,-.13,0])for(const b of wide<1?[.30,.25,.20,-.21,-.27,-.33,-.40]:[.27,.16,.04,-.07,-.19,-.31,-.42]){const h=cast(go(near,a*way,b,o.want)),c=against(h,false);if(c<9)found.push([c,h!])}
-    found.sort((a,b)=>a[0]-b[0]);const best=found.slice(0,12).find(([,h])=>holds(h))?.[1]
+    found.sort((a,b)=>a[0]-b[0]);// Of the places where it has room the one where it can lie flat. Where the fingers would have to close like a claw it does not go.
+    let best:Hit|undefined,least=9;for(const [c,h] of found.slice(0,14))if(c<least&&holds(h)){fits_(h);const bends=o.goals.slice(1).reduce((s,g)=>s+Math.abs(g+6),0)/4,cost=c+.016*bends;if(Math.max(...o.goals.slice(1))<15&&cost<least){least=cost;best=h}}
     // To a place beside it, it goes over the coat. To one farther away it does not fly: it goes out of the picture and comes again.
     if(best&&(o.on<=.02||best.at.distanceTo(o.held)<.24)){const first=o.on<=.02;o.from.copy(first?best.at:o.held);o.goal.copy(best.at);o.u=first?1:0;o.held.copy(o.from);o.tied=false;o.stood=0;fits_(best);if(first){o.on=.021;for(let k=0;k<5;k++)o.yields[k]=o.goals[k];o.skin=best}lies=cast(o.held)??best}
    }
@@ -279,7 +280,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    // Each finger closes until it feels him. One of them asks in every picture, so it is a fifth of a second for all.
    const touches=up<.40&&away<.16;if(touches)for(let n=0;n<2;n++){
     const k=o.next=(o.next+1)%5,pad=left.hand.pad(k,ask),q=cast(pad);if(!q){o.gaps[k]=.05;continue}
-    const gap=o.gaps[k]=pad.sub(q.at).dot(q.normal);o.tips[k].copy(q.rest);if(Math.abs(gap)<.09)o.yields[k]=Math.max(-34,Math.min(48,o.yields[k]+Math.max(-14,Math.min(14,(gap+.0012)/(k?.085:.055)*57.3))*(1-Math.exp(-dt*13))))
+    const gap=o.gaps[k]=pad.sub(q.at).dot(q.normal);o.tips[k].copy(q.rest);if(Math.abs(gap)<.09)o.yields[k]=Math.max(-30,Math.min(20,o.yields[k]+Math.max(-14,Math.min(14,(gap+.0012)/(k?.085:.055)*57.3))*(1-Math.exp(-dt*13))))
    }else{o.gaps.fill(.05);for(let k=0;k<5;k++)o.yields[k]+=(o.goals[k]-o.yields[k])*(1-Math.exp(-dt*7))}
    felt?.lay(1,{at,to,out,elbow:left.elbow,side:other_(),press:press*1.7,what:'flat',hit:up<.1&&away<.1?lies:undefined,...(touches?{tips:o.tips.map((rest,k)=>({rest,at:left.hand.pad(k,V()),on:clip(1.4-Math.abs(o.gaps[k])/.006)*(1-away*6)}))}:{})})
   },
