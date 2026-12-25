@@ -16,9 +16,12 @@ import {canterTracks,priorStrides} from '../divots'
 import {courtTraffic,previousTests} from '../court-bed'
 import type {Course} from '../../content/courses'
 import type {Ground} from '../physics/ground'
-import {holeShader,readHole,trail} from './holes'
+import {readHole,trail} from './holes'
+import {railBox,type RailBox} from './rail-box'
 
-export type Sheets={albedo:T.Texture,ridden:T.Texture}
+// bed, prints and crumb come from tools/assets/ridden.py: sand that hoofs have gone over, worked
+// out print by print, sixteen single prints, and the crumbs of a scanned soil.
+export type Sheets={albedo:T.Texture,ridden:T.Texture,bed?:T.Texture,prints?:T.Texture,crumb?:T.Texture}
 // What web/ring-soil.ts knows about the ring.
 export type Bed={width:number,length:number,mid:number,base:[number,number,number],colour:[number,number,number],sun?:T.Vector3,lamps?:boolean}
 
@@ -31,12 +34,35 @@ const texels=2048,texel=.01,span=texels*texel,block=64,live=texels-128,brim=16
 export const window_={span,half:live*texel/2}
 
 // ---- the ring as a whole
+// What everybody who rode before has left, on a grid of a quarter metre: 0 raked .. 1 trodden
+// all over, along their lines and, by itself, where they took off and landed. It is counted
+// from the very prints that lie there, so that the dark ground and the holes agree.
+const cell=.25
+export function trodden(c:Course,bed:Bed){
+ const w=Math.round(bed.width/cell)+1,h=Math.round(bed.length/cell)+1
+ const gather=(from:(c:Course,press:Press)=>void,half:number,wide:number)=>{
+  let a=new Float32Array(w*h),b=new Float32Array(w*h)
+  from(c,(x,z,_fx,_fz,depth,shear)=>{
+   const u=(x+bed.width/2)/cell,v=(z-bed.mid+bed.length/2)/cell,i=Math.floor(u),j=Math.floor(v),p=u-i,q=v-j,much=depth*(.55+5*shear)
+   if(i<0||j<0||i>=w-1||j>=h-1)return
+   const k=j*w+i;a[k]+=much*(1-p)*(1-q);a[k+1]+=much*p*(1-q);a[k+w]+=much*(1-p)*q;a[k+w+1]+=much*p*q
+  })
+  // A hoof moves sand as far as two hands to each side.
+  for(let n=0;n<wide;n++)for(const by of [1,w]){
+   for(let k=0;k<a.length;k++)b[k]=.4*a[k]+.3*((a[k-by]??0)+(a[k+by]??0))
+   ;[a,b]=[b,a]
+  }
+  for(let k=0;k<a.length;k++)a[k]=1-Math.exp(-a[k]/half)
+  return a
+ }
+ return {w,h,lines:gather(rounds,.12,6),fences:gather(strides,.20,6)}
+}
 // Red: metres that the comb is pushed aside. Green: damp. Blue: how much it is
 // ridden on. Alpha: where take-off and landing churn it up.
 export function layout(c:Course,bed:Bed){
- const step=.5,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
- const site=c.circuit?.site??0,court=c.mode===1,seed=site*113+5077,field=noise(seed),rake=harrow(site)
- const used=court?courtTraffic():sandTraffic(c)
+ const court=c.mode===1,step=court?.5:cell,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
+ const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site),box=railBox(c)
+ const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed)
  const out=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat,gates=court?[]:c.g.filter(g=>g.k)
  for(let j=0,n=0;j<h;j++){
   const z=j*step-bed.length/2+bed.mid
@@ -48,10 +74,13 @@ export function layout(c:Course,bed:Bed){
     const dx=x-g.p[0]-g.d[0]*g.l*.5,dz=z+g.p[1]+g.d[1]*g.l*.5,r2=(dx*dx+dz*dz)/27
     if(r2<5)aside-=.62*(dx*rake.x+dz*rake.z)*Math.exp(-r2)
    }
-   const damp=.5+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
-   const wear=court?used.wear(x,z-bed.mid):used.wear(x,z)
-   const churn=Math.max(0,Math.min(1,(wear-.60)/.34))
-   out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn*churn*(3-2*churn))
+   // The water cart has gone around along the rail last. Before an evening under lamps it
+   // waters the whole ring, and only the ridden lines have begun to dry.
+   const rail=court?9:Math.min(box.half-Math.abs(x),box.long-Math.abs(z-box.mid))+.7*field(x*.13+70,z*.13),lane=Math.max(0,Math.min(1,(rail-.5)/1.1,(5.6-rail)/1.6))
+   const damp=.44*lane+.5+(bed.lamps?.30:0)+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
+   let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
+   if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn)}
+   out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
   }
  }
  const map=new T.DataTexture(out,w,h,T.RGBAFormat,T.HalfFloatType)
@@ -61,15 +90,15 @@ export function layout(c:Course,bed:Bed){
 // Before a round everyone goes once or twice around: loose loops past the
 // fences, a circle here and there, and nobody rides into the corners.
 function warmUp(c:Course,seed:number,press:Press){
- const r=rand(seed^70771),fences=c.g.filter(g=>g.k)
+ const r=rand(seed^70771),fences=c.g.filter(g=>g.k),{half,long,mid}=railBox(c)
  for(let horse=0;horse<30;horse++){
-  let x=(r()-.5)*60,z=(r()-.5)*88,a=r()*6.283,bend=0,left=95+90*r(),gait=r()
+  let x=(r()-.5)*(2*half-30),z=mid+(r()-.5)*(2*long-32),a=r()*6.283,bend=0,left=95+90*r(),gait=r()
   const step=gait<.4?.86:.78,out=horse<20?.06+.24*r():.34+.4*r()
   for(let k=0;left>0;k++){
    // Steer gently, and turn away from the rail in time.
    bend+=(r()-.5)*.030-bend*.05
-   const dx=Math.sin(a),dz=-Math.cos(a),u=x+dx*9,v=z+dz*9,rx=Math.max(0,Math.abs(u)-35),rz=Math.max(0,Math.abs(v)-50)
-   if(rx+rz>0){const to=Math.atan2(-x,z),d=Math.atan2(Math.sin(to-a),Math.cos(to-a));bend+=Math.sign(d)*.018*Math.min(4,rx+rz)}
+   const dx=Math.sin(a),dz=-Math.cos(a),u=x+dx*9,v=z+dz*9,rx=Math.max(0,Math.abs(u)-half+10),rz=Math.max(0,Math.abs(v-mid)-long+10)
+   if(rx+rz>0){const to=Math.atan2(-x,z-mid),d=Math.atan2(Math.sin(to-a),Math.cos(to-a));bend+=Math.sign(d)*.018*Math.min(4,rx+rz)}
    bend=Math.max(-.16,Math.min(.16,bend));a+=bend*step;x+=dx*step;z+=dz*step;left-=step
    if(fences.some(g=>Math.hypot(x-g.p[0]-g.d[0]*g.l*.5,z+g.p[1]+g.d[1]*g.l*.5)<g.w*.5+.7))continue
    const side=(k&1?1:-1)*(.10+.05*r()),yaw=a+(r()-.5)*.35
@@ -82,14 +111,17 @@ function warmUp(c:Course,seed:number,press:Press){
 // As many prints as the bed has room for. The strides at the fences come last: with too little room they are the ones missing.
 export const most=32000
 export function earlier(c:Course,press:Press){
- const site=c.circuit?.site??0,seed=21337+211*site
  if(c.mode===1){previousTests((x,z,fx,fz,landing,depth,drag)=>press(x,z-30,fx,fz,depth*.9,drag,landing));return}
- const r=rand(seed+5)
+ rounds(c,press);strides(c,press)
+}
+const seedOf=(c:Course)=>21337+211*(c.circuit?.site??0)
+function rounds(c:Course,press:Press){
+ const seed=seedOf(c),r=rand(seed+5)
  canterTracks(c,seed+977,(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,depth*(.35+.35*r()),drag*.6,landing))
  canterTracks(c,seed,(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,depth*(.55+.5*r()),drag*.7,landing))
  warmUp(c,seed,press)
- priorStrides(c,seed,(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,.22+.78*depth,drag*.8,landing))
 }
+function strides(c:Course,press:Press){priorStrides(c,seedOf(c),(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,.22+.78*depth,drag*.8,landing))}
 
 // ---- noise for all passes. Small whole numbers in, so that no card disagrees.
 const grain=`
@@ -107,62 +139,21 @@ const quad=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.F
 const flat='varying vec2 to;void main(){to=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}'
 const raw=(m:T.ShaderMaterialParameters)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,...m})
 
-// Grains, crumbs of a few millimetres and shreds of felt, a tile of one metre.
-// Red and green: slope. Blue: light and dark of the grains. Alpha: felt.
-const fine=`
- varying vec2 to;
- float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
- float vt(vec2 p,float n){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec2 a=mod(i,n),b=mod(i+1.,n);return mix(mix(hash(a),hash(vec2(b.x,a.y)),f.x),mix(hash(vec2(a.x,b.y)),hash(b),f.x),f.y);}
- float crumb(vec2 p,float n,float share){float m=0.;vec2 c0=floor(p);
-  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=c0+vec2(i,j),k=mod(c,n);if(hash(k+3.7)>share)continue;
-   vec2 d=p-c-vec2(hash(k+1.1),hash(k+8.3));d+=.16*(vec2(vt(p*3.,n*3.),vt(p*3.+19.,n*3.))-.5);float r=.16+.30*hash(k+5.9),q=1.-dot(d,d)/(r*r);if(q>0.)m=max(m,r*sqrt(q));}
-  return m;}
- float height(vec2 p){
-  float damp=vt(p*5.,5.);
-  return .022*crumb(p*27.,27.,.07+.10*damp)+.0155*crumb(p*59.,59.,.20+.35*damp)+.0092*crumb(p*117.,117.,.45+.4*damp)+.0045*crumb(p*229.,229.,.8)
-   +.0060*(vt(p*13.,13.)-.5)+.0036*(vt(p*43.,43.)-.5)+.0024*(vt(p*131.,131.)-.5)+.0014*(vt(p*307.,307.)-.5);}
- // A shred: a short bent hair of felt, two to four centimetres long.
- float felt(vec2 p,float n,float share){float m=0.;vec2 c0=floor(p);
-  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=c0+vec2(i,j),k=mod(c,n);if(hash(k+13.7)>share)continue;
-   vec2 d=p-c-vec2(hash(k+2.1),hash(k+6.3));float t=6.283*hash(k+4.4);d=vec2(d.x*cos(t)+d.y*sin(t),d.y*cos(t)-d.x*sin(t));
-   float l=.16+.34*hash(k+7.7);d.y-=(hash(k+9.1)-.5)*1.6*d.x*d.x/l;
-   m=max(m,(1.-smoothstep(.010,.034,abs(d.y)))*(1.-smoothstep(l*.8,l,abs(d.x)))*(.45+.55*hash(k+3.3)));}
-  return m;}
- void main(){
-  float e=1./1024.,h=height(to),dx=height(to+vec2(e,0.))-height(to-vec2(e,0.)),dz=height(to+vec2(0.,e))-height(to-vec2(0.,e));
-  vec2 s=vec2(dx,dz)/(2.*e);
-  float wide=(height(to+.007)+height(to-.007)+height(to+vec2(.007,-.007))+height(to+vec2(-.007,.007)))*.25;
-  float g=hash(floor(to*1024.)),own=.5+.26*(vt(to*331.,331.)-.5)+.34*(g-.5)+95.*(h-wide);
-  float f=max(felt(to*14.,14.,.34),felt(to*23.+.37,23.,.22));
-  gl_FragColor=vec4(clamp(s*.5+.5,0.,1.),clamp(own,0.,1.),f);
- }`
-
 // The height of the sand before anybody rode there since the drag. Red: metres.
 // Green: damp sand that has been turned up.
-const trodden=`
- // Older prints, half closed by the wind and by the next horse: cups the size of
- // a hoof with a crumbling edge, wherever anybody went.
- float cups(vec2 p,float size,float share){
-  vec2 q=p/size,c0=floor(q);float m=0.;q+=(vec2(vn(p*21.),vn(p*21.+5.))-.5)*.26+(vec2(vn(p*52.),vn(p*52.+5.))-.5)*.12;
-  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=c0+vec2(i,j);float a=hash(c+12.7);if(a>share)continue;
-   vec2 d=q-c-vec2(hash(c+3.1),hash(c+8.7));float t=6.283*hash(c+5.3),deep=.35+.65*hash(c+2.9);d=vec2(d.x*cos(t)+d.y*sin(t),(d.y*cos(t)-d.x*sin(t))*1.28);
-   float r=length(d)/(.30+.16*hash(c+6.6)),bowl=1.-smoothstep(.35,1.15,r),l=(r-1.25)/.25;
-   m=mix(m,0.,(1.-smoothstep(1.,1.4,r))*.7)+deep*(-bowl*(.72+.30*d.x)+.42*exp(-l*l)*step(r,2.)*(.3+1.1*vn(p*26.+c)));}
-  return m*size;}
-`
-const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
- uniform vec2 corner;uniform float even;uniform sampler2D sandLay;varying vec2 to;${grain}${trodden}
+const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>`
+ uniform vec2 corner;uniform float even;uniform sampler2D sandLay,bed;varying vec2 to;${grain}
  void main(){
   vec2 p=corner+to*${span.toFixed(3)};
   vec4 lay=texture2D(sandLay,vec2(p.x/${bed.width.toFixed(1)},(p.y-(${bed.mid.toFixed(1)}))/${bed.length.toFixed(1)})+.5);
   lay=mix(lay,vec4(0.,.5,.42,0.),even);
   float n1=vn(p*.9),n2=vn(p*2.7+9.),n3=vn(p*7.3+3.),n4=vn(p*17.+5.),n5=vn(p*39.+11.);
   // Nobody drives the harrow for every horse: most of the ring has been crossed since.
-  float used=clamp(.34+lay.b*.95+.5*(n2-.5)*lay.b+.62*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
+  float used=clamp(.20+lay.b*1.05+.5*(n2-.5)*lay.b+.62*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
   vec2 way=vec2(${rake.x.toFixed(6)},${rake.z.toFixed(6)});float s=dot(p,way)+lay.r,along=way.y*p.x-way.x*p.y;
   ${court?'':`// The last two rounds go along the rail.
-  vec2 k=abs(p)-vec2(${(bed.width/2-11).toFixed(1)},${(bed.length/2-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
-  if(rail<${(rake.width*2).toFixed(2)}+.35*(n2-.5)){s=rail;along=abs(p.x)>${(bed.width/2-11).toFixed(1)}?p.y:p.x;}`}
+  vec2 k=abs(p-vec2(0.,${box.mid.toFixed(1)}))-vec2(${(box.half-11).toFixed(1)},${(box.long-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
+  if(rail<${(rake.width*2).toFixed(2)}+.35*(n2-.5)){s=rail;along=abs(p.x)>${(box.half-11).toFixed(1)}?p.y:p.x;}`}
   s+=.05*(n1-.5)+.022*(n3-.5)+.012*(n4-.5);
   float tooth=s*${(1/rake.spacing).toFixed(4)},ti=floor(tooth+.5),tf=tooth-ti;
   // Some teeth dig, some only scratch, and here and there the roller closed them all.
@@ -172,65 +163,49 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
   // Between two passes a low, crumbling bank stays behind.
   float f=fract(s/${rake.width.toFixed(3)}),edge=min(f,1.-f)*${rake.width.toFixed(3)},bank=exp(-edge*edge*160.)*(1.-.8*used);
   h+=.012*bank*(.2+n3)*n2;
-  float lump=smoothstep(.25,.8,vn(p*5.1+70.)*.6+vn(p*11.3+80.)*.4);
-  h+=.018*(n1-.5)+.020*(n2-.5)+(.010+.034*used)*(n3-.5)+(.008+.026*used)*(n4-.5)+(.004+.011*used)*(n5-.5)+(.006+.022*used)*(lump-.5);
-  float busy=smoothstep(.22,.72,used+.55*(vn(p*1.15+90.)-.5)+.25*(vn(p*3.3+95.)-.5));
-  h+=cups(p,.215,.10+.70*busy)*(.012+.085*busy)+cups(vec2(.6*p.x-.8*p.y,.8*p.x+.6*p.y),.141,.06+.60*busy)*(.012+.075*busy);
+  // Where horses have gone lies the ridden tile, two turned pieces of it that trade places.
+  float swap=smoothstep(.44,.56,vn(p*.21+11.)*.7+vn(p*.8+2.)*.3);vec4 old=texture2D(bed,p*.09765625);
+  if(swap>0.)old=mix(old,texture2D(bed,vec2(.2588*p.x-.9659*p.y,.9659*p.x+.2588*p.y)*.09765625+.41),swap);
+  float trod=(old.r*255.-128.)*(.05/127.),busy=smoothstep(.16,.52,used+.45*(vn(p*1.15+90.)-.5)+.22*(vn(p*3.3+95.)-.5));
+  h+=.016*(n1-.5)+.012*(n2-.5)+(.007*(n3-.5)+.006*(n4-.5)+.005*(n5-.5))*(1.-busy);
+  h=mix(h,h*.45+trod,busy);
   // Clods, loose where horses go and along the banks.
-  float loose=.03+.10*n2*n1+.30*used*n3*2.+.30*bank;
+  float loose=(.03+.10*n2*n1+.30*bank)*(1.-.8*busy);
   h+=clod(p*13.+3.,loose*.55-.03)*.050+clod(vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)*26.,loose)*.030+clod(vec2(.35*p.x+.94*p.y,.94*p.x-.35*p.y)*51.,loose+.1)*.0135;
-  h-=.022*lay.a;
-  gl_FragColor=vec4(h,used*.35*n3+.3*lay.a*n4,0.,1.);
+  h-=.034*lay.a;
+  gl_FragColor=vec4(h,busy*old.g*.55+.3*lay.a*n4,0.,1.);
  }`
 
-// One print over whatever lay there. A hoof closes older marks under it, pushes
-// a bowl that is deepest at the toe, a rim that breaks into clods, and throws.
+// One print over whatever lay there. Its shape is one of sixteen on the sheet, four each
+// of a walking foot, a cantering one, a push and a landing, or their mirror picture: the
+// hole, the steep front, the heap on the heel and the clods behind it.
 const printVertex=`
  attribute vec4 place,how,real,pull;uniform vec2 corner;varying vec2 at;flat varying vec4 own,real_,pull_;
- void main(){at=vec2(position.x>0.?.30:-.52,position.y*.27);own=how;real_=real;pull_=pull;
+ void main(){at=vec2(position.x>0.?.236:-.39,position.y*.31);own=how;real_=real;pull_=pull;
   vec2 p=place.xy+place.zw*at.x+vec2(-place.w,place.z)*at.y;
   gl_Position=vec4((p-corner)*${(2/span).toFixed(8)}-1.,0.,1.);}`
-// A hole that the physics has pressed: as deep, as long and as far open as it says.
-// The noise only breaks its edge and strews what flew out of it.
-const told=`
- void told(){
-  float seed=own.w;vec2 o=vec2(seed*61.,seed*23.),w=at+(vec2(vn(at*23.+o),vn(at*23.+o+7.))-.5)*.022+(vec2(vn(at*67.+o),vn(at*67.+o+3.))-.5)*.010;
-  vec4 k=holeAt(w,own.x,own.y,real_,pull_);float cut=k.y,r=k.z,much=smoothstep(.004,.030,real_.x);
-  float h=(k.x+(vn(at*83.+o)-.5)*.0034+(vn(at*31.+o)-.5)*.0040)*cut;
-  float rim=k.w*(.35+1.35*vn(at*29.+o+11.));h+=rim*(1.-cut);
-  // What flew out lies in a fan behind the toe, the rest crumbles from the edge.
-  float t=-at.x,fly=clamp(pull_.w*9.,0.,1.),fan=smoothstep(.05,.10,t)*(1.-smoothstep(.12,.48,t))*(1.-smoothstep(.55,1.,abs(at.y)/(.05+.40*t)))*fly;
-  float near_=smoothstep(1.9,1.1,r)*(1.-cut);vec2 g=at+o;
-  h+=(clod(g*31.,fan*.7+.35*near_*much)*.026+clod(g*57.+9.,fan*.9+.6*near_*much)*.013)*(.45+.75*much)*(1.-.75*cut);
-  h+=clod(g*43.+3.,.30*cut)*.010*cut;
-  float wet=clamp(cut*.95+near_*.6*much+fan*.4,0.,1.)*(.25+.75*much);
-  if(cut+abs(h)*400.+wet<.01)discard;
-  gl_FragColor=vec4(h,wet,0.,cut*.97);
- }`
 const printFragment=`
- varying vec2 at;flat varying vec4 own,real_,pull_;${grain}${holeShader}${told}
+ uniform sampler2D sheet;varying vec2 at;flat varying vec4 own,real_,pull_;
+ // Height in metres, how much of the older ground is gone, how much is turned up.
+ vec3 shape(vec2 d,float row){
+  float k=own.w*37.;vec2 c=vec2(floor(fract(k)*4.),row);d.y*=fract(k*4.)>.5?1.:-1.;
+  vec4 t=texture2D(sheet,(c+clamp(vec2(.62+d.x/.64,.5+d.y/.64),.012,.988))*.25);
+  return vec3((t.r*255.-128.)*(.05/127.),t.g,t.b);}
  void main(){
-  if(own.z>1.5){told();return;}
-  float depth=own.x,shear=own.y,land=own.z,seed=own.w;vec2 o=vec2(seed*61.,seed*23.);
-  vec2 w=at+(vec2(vn(at*19.+o),vn(at*19.+o+7.))-.5)*.034+(vec2(vn(at*61.+o),vn(at*61.+o+3.))-.5)*.013;
-  // The foot slides: the bowl is drawn out behind it.
-  float a=w.x<0.?-max(0.,-w.x-shear*smoothstep(0.,.05,-w.x)):w.x;
-  vec2 u=vec2(a/(.070+.012*fract(seed*7.)),w.y/((.060+.012*fract(seed*13.))*(1.-.10*clamp(-w.x*9.,0.,1.))));
-  float r=length(u),front=u.x/max(r,.2),press=.009+.044*depth;
-  float bowl=1.-smoothstep(.42,1.20,r);
-  float h=-press*bowl*mix(.52,1.,smoothstep(-.9,.8,u.x))*(.80+.42*vn(at*47.+o));
-  // The wall of the hoof and the frog show for a while in deep, damp sand.
-  h+=press*.16*smoothstep(.62,.2,length(vec2(u.x+.35,u.y*1.7)))*step(.35,fract(seed*17.));
-  float side=mix(.5-.5*front,.5+.5*front,land*.75),lift=(r-1.30)/.27;
-  float rim=exp(-lift*lift)*(.06+1.05*side)*(.2+1.5*vn(at*27.+o+11.))*smoothstep(.22,.62,vn(at*11.+o+23.)+.25*side);
-  h+=press*.62*rim;
-  // What it throws: a fan of crumbs behind, or in front of a braking foot.
-  float t=mix(-at.x,at.x+.10,step(.5,land)*step(.4,fract(seed*5.))),fan=smoothstep(.05,.10,t)*(1.-smoothstep(.12,.46,t))*(1.-smoothstep(.55,1.,abs(at.y)/(.05+.40*t)));
-  vec2 g=at+o;h+=(clod(g*31.,fan*.75*(.4+depth)+.4*rim*depth)*.028+clod(g*57.+9.,fan*(.5+depth)+.5*rim*depth)*.014)*(.5+.7*depth);
-  float shut=1.-smoothstep(1.06,1.72,r);
-  float wet=clamp(bowl*.95+rim*.55*side+fan*.35,0.,1.)*(.08+.92*depth);
-  if(shut+abs(h)*400.+wet<.01)discard;
-  gl_FragColor=vec4(h,wet,0.,shut*.94);
+  float h,cut,wet;
+  if(own.z>1.5){
+   // A hole that the physics has pressed: as deep and as long as it says. While the hoof
+   // stands there only its sole shows, the heap and the clods come as it leaves.
+   float left=clamp(pull_.w*55.,0.,1.),run=pull_.z;vec2 d=at;d+=pull_.xy*clamp(-dot(d,pull_.xy),0.,run);
+   vec3 sole=shape(d,0.),gone=shape(d,real_.x>.024?3.:real_.y+real_.z>.010?2.:1.);
+   float deep=real_.x+.6*(real_.y+real_.z);sole.x*=clamp(deep/.015,.1,1.7);gone.x*=clamp(deep/(real_.x>.024?.029:real_.y+real_.z>.010?.034:.024),.3,1.6);
+   vec3 o=mix(sole,gone,left);h=own.x+o.x;cut=o.y;wet=o.z*(.35+.65*left);
+  }else{
+   float depth=own.x,row=own.z>.5?3.:depth>.60?2.:depth>.30?1.:0.;
+   vec3 o=shape(at,row);h=o.x*(row<.5?.45+2.*depth:row<1.5?.45+1.1*depth:row<2.5?.35+.85*depth:.45+.8*depth);cut=o.y*.88;wet=o.z*(.2+.8*depth);
+  }
+  if(cut+abs(h)*400.+wet<.02)discard;
+  gl_FragColor=vec4(h,wet,0.,cut);
  }`
 // Height into what the floor needs: slope, hollow, and the shade of the sun.
 const settle=`
@@ -260,7 +235,7 @@ const cut=`
 type Rect=[number,number,number,number] // whole texels of the world, x and z from .. to
 // The fine sheet. It wraps around: a place in the ring always has the same
 // texel, so a step forward only draws the strip that comes into view.
-function closeUp(c:Course,bed:Bed,lay:T.Texture){
+function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
  const court=c.mode===1,rake=harrow(c.circuit?.site??0),room=court?14000:most
  const place=new T.InstancedBufferAttribute(new Float32Array(room*4),4),how=new T.InstancedBufferAttribute(new Float32Array(room*4),4)
  const real=new T.InstancedBufferAttribute(new Float32Array(room*4),4),pull=new T.InstancedBufferAttribute(new Float32Array(room*4),4),lists=[place,how,real,pull]
@@ -275,16 +250,14 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));geo.setIndex([0,1,2,1,3,2])
  geo.setAttribute('place',place);geo.setAttribute('how',how);geo.setAttribute('real',real);geo.setAttribute('pull',pull)
  const corner={value:new T.Vector2()},even={value:0},sheet=(o:T.RenderTargetOptions,name:string)=>{const t=new T.WebGLRenderTarget(texels,texels,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,...o});t.texture.name=name;t.scissorTest=true;return t}
- const tall=sheet({type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter},'Height of the sand')
+ const tall=sheet({type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter},'Height of the sand')
  const done=sheet({generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8},'Relief of the sand')
- const tile=new T.WebGLRenderTarget(1024,1024,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});tile.texture.name='Grain of the sand'
  const wide=new T.WebGLRenderTarget(1024,1024,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});wide.texture.name='Trodden sand'
- const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,sandLay:{value:lay}},vertexShader:flat,fragmentShader:plain(rake,bed,court)}))
- const prints=new T.Mesh(geo,raw({uniforms:{corner},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
+ const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,sandLay:{value:lay},bed:{value:old??null}},vertexShader:flat,fragmentShader:plain(rake,bed,railBox(c),court)}))
+ const prints=new T.Mesh(geo,raw({uniforms:{corner,sheet:{value:shapes??null}},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
  const last=new T.Mesh(quad(),raw({uniforms:{raw_:{value:tall.texture},sun:{value:bed.sun?.clone()??new T.Vector3(0,1,0)}},vertexShader:flat,fragmentShader:settle}))
- const grains=new T.Mesh(quad(),raw({vertexShader:flat,fragmentShader:fine}))
  const piece_=new T.Mesh(quad(),raw({uniforms:{from:{value:done.texture}},vertexShader:flat,fragmentShader:cut}))
- const parts=[ground,prints,last,grains,piece_],eye=new T.Camera(),stage=parts.map(m=>{m.frustumCulled=false;const s=new T.Scene();s.add(m);return s})
+ const parts=[ground,prints,last,piece_],eye=new T.Camera(),stage=parts.map(m=>{m.frustumCulled=false;const s=new T.Scene();s.add(m);return s})
  prints.renderOrder=1
  const lie=stage[0];lie.add(prints)
  let held:Rect|undefined,fresh:Rect[]=[],stale=true,started=false,drawn=0
@@ -344,8 +317,8 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
   const clear=r.autoClear,shadows=r.shadowMap.autoUpdate,counts=r.info.autoReset,cube=r.getActiveCubeFace(),level=r.getActiveMipmapLevel()
   r.autoClear=false;r.shadowMap.autoUpdate=false;r.info.autoReset=false
   try{
-   if(!started){started=true;r.setRenderTarget(tile);r.render(stage[3],eye)
-    const all:Rect=[0,0,texels,texels];even.value=1;piece(r,all);finish(r,all,true);even.value=0;r.setRenderTarget(wide);r.render(stage[4],eye)}
+   if(!started){started=true
+    const all:Rect=[0,0,texels,texels];even.value=1;piece(r,all);finish(r,all,true);even.value=0;r.setRenderTarget(wide);r.render(stage[3],eye)}
    for(const w of work)piece(r,grow(w,brim))
    work.forEach((w,i)=>finish(r,w,i===work.length-1))
   }finally{r.autoClear=clear;r.shadowMap.autoUpdate=shadows;r.info.autoReset=counts;r.setRenderTarget(to,cube,level)}
@@ -364,7 +337,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
   fresh(){if(count!==before)stale=true}
  })
  const follow=(g:Ground,tick:number)=>{if(own.follow(g,tick)){count=before+own.shown;geo.instanceCount=count}}
- return {relief:done.texture,follow,told:false,grain:tile.texture,wide:wide.texture,area,update,get drawn(){return drawn},get count(){return count},
+ return {relief:done.texture,follow,told:false,wide:wide.texture,area,update,get drawn(){return drawn},get count(){return count},
   press(...a:Parameters<Press>){
    const n=count;press(...a);if(n===count)return
    geo.instanceCount=count;for(const b of [place,how]){b.addUpdateRange(n*4,4);b.needsUpdate=true}
@@ -372,7 +345,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
    if(fresh.length>24)stale=true
   },
   clear(){own.clear();if(count!==before){count=before;geo.instanceCount=count;stale=true}},
-  dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}tall.dispose();done.dispose();tile.dispose();wide.dispose()}
+  dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}tall.dispose();done.dispose();wide.dispose()}
  }
 }
 export type Sand={press:Press,follow(ground:Ground,tick:number):void,told:boolean,readonly count:number,clear():void,area:T.Vector4,update(r:T.WebGLRenderer,lens:T.Camera):void,dispose():void}
@@ -382,18 +355,19 @@ const courses=new WeakMap<T.Material,Course>()
 export const layFor=(m:T.Material,c:Course)=>{courses.set(m,c)}
 
 // ---- the floor itself
-export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed,{albedo,ridden}:Sheets){
+export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed,sheets:Sheets){
+ const {albedo,ridden,crumb}=sheets
  const course=courses.get(mat);if(!course)return false
  mat.normalMap=null;mat.bumpMap=null
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}
- const lay=layout(course,g),rake=harrow(course.circuit?.site??0),court=course.mode===1,near=standard?closeUp(course,g,lay):undefined
+ const lay=layout(course,g),rake=harrow(course.circuit?.site??0),court=course.mode===1,box=railBox(course),near=standard?closeUp(course,g,lay,sheets):undefined
  if(near)beds.set(mat,near)
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose()})
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d)
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))},
-   ...(near?{sandNear:{value:near.relief},sandGrain:{value:near.grain},sandWide:{value:near.wide},sandArea:{value:near.area}}:{ridden:{value:ridden}})})
+   ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandWide:{value:near.wide},sandArea:{value:near.area}}:{ridden:{value:ridden}})})
   shader.vertexShader='varying vec2 groundAt;varying float groundLift;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n groundAt=(modelMatrix*vec4(transformed,1.)).xz;groundLift=transformed.y;')
   shader.fragmentShader=`
    varying vec2 groundAt;varying float groundLift;
@@ -406,15 +380,25 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    vec2 q=groundAt;float reach=length(vViewPosition),px=sqrt(length(dFdx(q))*length(dFdy(q)));
    vec4 lay=texture2D(sandLay,vec2(q.x/${n(g.width,1)},(q.y-(${n(g.mid,1)}))/${n(g.length,1)})+.5);
    float patchy=groundNoise(q*.9)*.55+groundNoise(q*2.9+7.)*.45;
-   float worn=smoothstep(.06,.80,lay.b+.42*(patchy-.5)*(.25+lay.b));
+   float worn=smoothstep(.06,.86,lay.b+.42*(patchy-.5)*(.25+lay.b));
    ${near?`// Beside the lens the marks are real ones. Then the painted ones step back.
    vec2 off=abs(q-sandArea.xy);sandWin=sandArea.w*(1.-smoothstep(sandArea.z-2.,sandArea.z-.4,max(off.x,off.y)));
    vec3 ring=texture2D(map,vMapUv,1.1+2.4*sandWin).rgb;`:'vec3 ring=texture2D(map,vMapUv,1.1).rgb;'}
-   groundSlope=vec2(0.);groundCavity=.86;float felt=0.,grainy=.5;
+   groundSlope=vec2(0.);groundCavity=.86;float felt=0.,grainy=.5,close=0.;
    ${near?`
+   vec2 fray=vec2(0.);
+   if(px<.03){
+    // Crumbs and grains of a metre and a half, read twice and turned, so that no tile shows. Raked sand is finer.
+    vec2 q2=vec2(.8193*q.x-.5734*q.y,.5734*q.x+.8193*q.y)*.554+.37;
+    vec4 f1=texture2D(sandGrain,q*.66666667),f2=texture2D(sandGrain,q2);
+    float pick=smoothstep(.45,.55,groundNoise(q*1.1+3.)*.7+groundNoise(q*4.3)*.3);close=1.-smoothstep(.010,.03,px);
+    vec2 s1=(f1.xy-.5)*2.,s2=(f2.xy-.5)*2.;s2=vec2(.8193*s2.x+.5734*s2.y,.8193*s2.y-.5734*s2.x);
+    fray=mix(s1,s2,pick)*close;groundSlope+=fray*(.62+.26*worn);grainy=mix(.5,mix(f1.z,f2.z,pick),close*(.55+.45*worn));felt=max(f1.w*(1.-pick),f2.w*pick)*close;
+   }
    if(sandWin>0.){
-    vec4 f=texture2D(sandNear,q*${n(1/span,7)});
-    groundSlope=(f.xy-.5)*2.381*sandWin;groundCavity=mix(groundCavity,f.z,sandWin);sandShade=mix(1.,f.w,sandWin);
+    // A centimetre of the sheet is wider than a crumb. The crumbs fray the edge of every print.
+    vec4 f=texture2D(sandNear,(q+fray*.018)*${n(1/span,7)});
+    groundSlope+=(f.xy-.5)*2.381*sandWin;groundCavity=mix(groundCavity,f.z,sandWin);sandShade=mix(1.,f.w,sandWin);
    }
    if(sandWin<1.){
     // Two turned pieces of trodden sand trade places every few metres.
@@ -422,14 +406,6 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     vec2 at1=q*${n(1/10.24,6)},at2=vec2(.2588*q.x-.9659*q.y,.9659*q.x+.2588*q.y)*${n(1/11.9,6)}+.41;
     if(swap<1.)f=texture2D(sandWide,at1);if(swap>0.){vec4 b=texture2D(sandWide,at2);b.xy-=.5;b.xy=vec2(.2588*b.x+.9659*b.y,.2588*b.y-.9659*b.x)+.5;f=mix(f,b,swap);}
     groundSlope+=(f.xy-.5)*2.381*far;groundCavity=mix(groundCavity,f.z,far);sandShade*=mix(1.,f.w,far);
-   }
-   if(px<.02){
-    // Two turned reads of the grain, so that no tile shows.
-    vec2 q2=vec2(.8193*q.x-.5734*q.y,.5734*q.x+.8193*q.y)*.731+.37;
-    vec4 f1=texture2D(sandGrain,q),f2=texture2D(sandGrain,q2);
-    float pick=smoothstep(.30,.70,groundNoise(q*1.9+3.)),close=1.-smoothstep(.006,.02,px);
-    vec2 s1=(f1.xy-.5)*2.,s2=(f2.xy-.5)*2.;s2=vec2(.8193*s2.x+.5734*s2.y,.8193*s2.y-.5734*s2.x);
-    groundSlope+=mix(s1,s2,pick)*close*(1.0+.5*worn);grainy=mix(.5,mix(f1.z,f2.z,pick),close);felt=max(f1.w*(1.-pick),f2.w*pick)*close;
    }`:`
    if(worn>0.){vec4 f=texture2D(ridden,vec2(q.x,-q.y)*.25);groundSlope=vec2(1.-f.x*2.,f.y*2.-1.)*worn;groundCavity=mix(groundCavity,f.z,worn);}
    {float fresh=smoothstep(.0004,.004,abs(groundLift));groundSlope*=1.-.7*fresh;groundCavity=mix(groundCavity,.97,fresh);}`}
@@ -438,38 +414,42 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    float speck=dot(photo,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)},cloud_=dot(broad,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)};
    // The painted map says how light the sand is. Its hue belongs to the ring.
    ring=mix(ring,sandBase*dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1)),.75);
-   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62)*mix(1.,cloud_,.30);
+   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.50*close)*mix(1.,cloud_,.30);
    {
     // Each pass of the harrow lies a little differently and was driven the other way.
     vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s=dot(q,way)+lay.r,turned=0.;
-    ${court?'':`vec2 k=abs(q)-vec2(${n(g.width/2-11,1)},${n(g.length/2-11,1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
+    ${court?'':`vec2 k=abs(q-vec2(0.,${n(box.mid,1)}))-vec2(${n(box.half-11,1)},${n(box.long-11,1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
     if(rail<${n(rake.width*2,2)}+.35*(groundNoise(q*2.7+9.)-.5)){s=rail;turned=60.;way=abs(k.x)<abs(k.y)?vec2(0.,1.):vec2(1.,0.);}`}
     float pass=s/${n(rake.width)}+turned,here=floor(pass),f=pass-here,soft=.05+px*.5;
     float rag=.16*(groundNoise(q*1.3+31.)-.5)+.05*(groundNoise(q*6.1)-.5);f+=rag;if(f<0.){f+=1.;here-=1.;}else if(f>1.){f-=1.;here+=1.;}
     float mix_=smoothstep(1.-soft,1.,f)*.5-smoothstep(soft,0.,f)*.5,a0=groundHash(vec2(here,3.)),a1=groundHash(vec2(here+sign(mix_),3.)),lane=mix(a0,a1,abs(mix_));
     float dir=mix(mod(here,2.),1.-mod(here,2.),abs(mix_))*2.-1.,kept=1.-worn;
     vec3 eye=normalize(vec3(cameraPosition.xz-q,max(.2,cameraPosition.y))).xzy;
-    diffuseColor.rgb*=1.+kept*(.10*(lane-.5)+.060*dir*dot(eye.xz,vec2(way.y,-way.x)));
+    diffuseColor.rgb*=1.+kept*(.13*(lane-.5)+.085*dir*dot(eye.xz,vec2(way.y,-way.x)));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
-    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.80,.785,.765),wet*(.8+.2*lane));
-    // Used lines turn up the damp sand below.
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.885,.868,.845),worn*(.20+.95*patchy)+.55*lay.a);
+    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.76,.718,.655),wet*(.8+.2*lane));
+    // The lines everybody rode turn up the damp sand below, and in front of and behind
+    // the fences it lies open: dark, torn and with a ragged edge.
+    float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.618,.555),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.74,.695,.63),torn);
     // Prints and clods too small to resolve still speckle the sand, at any distance.
     float level=log2(max(px*2.6,.03)),whole=floor(level),part=level-whole;
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
     float still=${near?'mix(1.,smoothstep(.008,.05,px),sandWin)':'smoothstep(3.,14.,reach)'}*(1.-.55*smoothstep(.10,.60,px));
     diffuseColor.rgb*=1.+(crumb-.5)*${near?'(.10+.12*worn)':'(.13+.34*worn)'}*still;
+    ${g.lamps?`// Sand that was watered at sunset is dark all through. White sand under white lamps is noon.
+    diffuseColor.rgb*=vec3(.70,.652,.605);`:''}
     sheen_=wet;
    }
-   ${near?`diffuseColor.rgb*=.66+.68*grainy;
+   ${near?`diffuseColor.rgb*=mix(1.,.10+1.80*grainy,1.25);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.515,.50)*(.7+.6*grainy),felt*.72);`:''}
-   diffuseColor.rgb*=mix(vec3(.90,.888,.87),vec3(1.02),smoothstep(.15,.80,groundCavity));
+   diffuseColor.rgb*=mix(vec3(.80,.772,.725),vec3(1.03,1.02,1.),smoothstep(.15,.80,groundCavity));
   `).replace('#include <normal_fragment_maps>',`
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);
     normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)*1.35));}`
-   :'normal=normalize(normal+mat3(viewMatrix)*vec3(groundSlope.x,0.,groundSlope.y)*1.2);'}
+   :'normal=normalize(normal-mat3(viewMatrix)*vec3(groundSlope.x,0.,groundSlope.y)*1.2);'}
   `).replace('#include <roughnessmap_fragment>',`
    float roughnessFactor=mix(.80,.97,groundCavity)-.12*sheen_;
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
@@ -490,7 +470,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,g.lamps?1:0,standard?1:0,course.night?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,standard?1:0,course.night?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

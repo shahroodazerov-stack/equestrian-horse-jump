@@ -24,7 +24,7 @@ const cell={sheet:0,drops:4,grains:8,mist:12,clod:13,torn:14,drop:15}
 type Kind=keyof typeof cell
 const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
 
-export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number},loose=false){
+export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number},loose=false,light:readonly number[]=[.7,.65,.56]){
  const capacity=low?1400:4200
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
@@ -57,9 +57,9 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     float s=mix(trait.x,trait.y,1.-(1.-a)*(1.-a));
     // Sheets and flying drops point along their flight. The rest tumble.
     vec2 way=vec2(dot(v,R),dot(v,U));float pace=length(way);way/=max(pace,1e-4);
-    bool aims=kind<8.||kind==15.;
-    float angle=aims?atan(-way.x,way.y)+(kind>3.5&&kind<7.5?(luck-.5)*.9:0.):6.283*luck+(kind>11.5&&kind<14.5&&kind!=12.?(luck-.5)*34.*t:(luck-.5)*1.6*t);
-    vec2 at=position.xy*vec2(s*(luck>.5?1.:-1.),kind<8.?s*(1.+.17*pace):kind==15.?s+pace*.0021:s);
+    bool aims=kind<12.||kind==15.;
+    float angle=aims?atan(-way.x,way.y)+(kind>3.5&&kind<11.5?(luck-.5)*.9:0.):6.283*luck+(kind>11.5&&kind<14.5&&kind!=12.?(luck-.5)*34.*t:(luck-.5)*1.6*t);
+    vec2 at=position.xy*vec2(s*(luck>.5?1.:-1.),kind<12.?s*(1.+.17*pace):kind==15.?s+pace*.0021:s);
     if(kind<4.)at.y+=s*.55;
     float C=cos(angle),S=sin(angle);
     vec2 o=vec2(at.x*C-at.y*S,at.x*S+at.y*C);
@@ -72,9 +72,11 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     vec3 pic=texture2D(thrownMap,cut).rgb;
     float kind=floor(age_.y+.5),a=age_.x;wet_=kind<8.||kind==15.?1.:0.;
     // The level of the cut rises with age.
-    float level=kind<4.?mix(.10,.70,pow(a,.8)):kind<8.?mix(.16,.62,a):kind<12.?mix(.14,.58,a*a):.12;
+    float level=kind<4.?mix(.10,.70,pow(a,.8)):kind<8.?mix(.16,.62,a):kind<12.?mix(.27,.80,a):.12;
     float soft=max(kind<4.?.16:.10,fwidth(pic.r));
     float body=smoothstep(level-soft*.5,level+soft,pic.r);
+    // From far away the grains are smaller than a point of the picture. Then they count by how thick they lie.
+    if(wet_<.5)body=mix(body,clamp(pic.r*1.25-.04,0.,1.)*(1.-.8*a),smoothstep(2.4,7.,fwidth(cut.x)*1024.));
     if(kind==12.)body=pic.r*smoothstep(0.,.12,a)*(1.-a)*(1.-a);
     if(kind>12.5)body*=1.-smoothstep(.86,1.,a);
     diffuseColor=vec4(dye_.rgb,dye_.a*body);
@@ -85,13 +87,13 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    .replace('#include <color_fragment>','')
    .replace('#include <normal_fragment_maps>',`
     vec2 tilt=(pic.gb*2.-1.)*vec2(sign(roll_.y+1e-5)*0.+1.,1.);tilt=vec2(tilt.x*roll_.x-tilt.y*roll_.y,tilt.x*roll_.y+tilt.y*roll_.x);
-    normal=normalize(vec3(tilt*1.1,.75));`)
+    normal=normalize(vec3(tilt*mix(.7,1.1,wet_),.75));`)
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
     // Drops scatter light in every direction and most of it onwards, so a
     // splash against the sun shines. Sand and soil are lit as small solids.
     void RE_Thrown(const in IncidentLight light,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 K,const in PhysicalMaterial m,inout ReflectedLight sum){
      float d=dot(N,light.direction),on=max(0.,dot(-V,light.direction));
-     float solid=.18+.82*clamp(d*.7+.3,0.,1.),drop=.42+.38*clamp(d*.6+.4,0.,1.)+1.9*on*on*on*on;
+     float solid=.16+.56*clamp(d*.7+.3,0.,1.),drop=.42+.38*clamp(d*.6+.4,0.,1.)+1.9*on*on*on*on;
      sum.directDiffuse+=light.color*m.diffuseColor*.31831*mix(solid,drop,wet_);
      float glint=pow(max(0.,dot(N,normalize(light.direction+V))),70.);
      sum.directSpecular+=light.color*wet_*glint*.30*bead_;
@@ -125,7 +127,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   since=Math.min(since,tick);until=Math.max(until,tick+life*120)
  }
  const foam=linear(206,212,208),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(74,61,49),leaf=linear(92,116,48)
- const {red,green,blue,damp}=harrow(site,loose),grain=linear(red,green,blue),clump=grain.clone().multiplyScalar(.62-.12*damp)
+ const {red,green,blue,damp}=harrow(site,loose),// Sand in the air is as dyed as the floor and shades itself.
+  grain=linear(red,green,blue).multiply(new T.Color(...light as [number,number,number])).multiplyScalar(.98),clump=grain.clone().multiplyScalar(.74-.16*damp)
  const share=low?.45:1
  type Contact={m:Impression,struck?:boolean,left?:boolean}
  const contacts:Contact[]=[]
@@ -222,12 +225,14 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    if(kick){
     // A few crumbs that held together fly higher and farther than the grains, up to a man's hip. They fall like stones.
     times((hind?3.2:.8)*e*clip((m.speed-4.2)/3),()=>fly('clod',-(.5+2.2*r()),(r()-.5)*1.7,2.7+2.1*r()**1.5,.2,.006+.010*r()**2,.005,1.2,clump,.8+.4*r(),1.,.05,.02))
-    times(30*e,()=>fly('grains',-(.35+2.3*r())*e,(r()-.5)*1.1*e,(.6+2.1*r())*e,1.9,.03,.10+.10*r(),.62,grain,.62+.44*r(),.95,.05,.02))
-    times(30*e,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.010*r()**2,.004,.9,clump,.8+.5*r(),1.,.05,.02))
+    // The toe leaves last and flings a tongue of sand after itself. It opens as it flies.
+    const tongue=(r()-.5)*.5
+    times(46*e,()=>{const g=r();fly('grains',-(.2+3.1*g)*e,(tongue+(r()-.5)*.9)*(.3+g)*e,(.4+1.7*g+1.*r())*e,1.3,.028,.08+.17*r(),.8,grain,.70+.55*r(),.62+.38*r(),.05,.015)})
+    times(44*e,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.013*r()**2.4,.004,.9,clump,.8+.5*r(),1.,.05,.02))
     times(4*(1-damp)*e,()=>fly('mist',-(.3+.9*r())*e,(r()-.5)*.6*e,(.35+.5*r())*e,3.,.08,.30+.14*r(),.7,grain,1.04,.20,.05,.05))
     return
    }
-   times(24*e,a=>{const q=(.35+1.5*r())*e;fly('grains',Math.cos(a)*q+.35*e,Math.sin(a)*q,(.45+1.5*r())*e,2.1,.03,.09+.08*r(),.5,grain,.62+.44*r(),.95,.07)})
+   times(26*e,a=>{const q=(.35+1.5*r())*e;fly('grains',Math.cos(a)*q+.45*e,Math.sin(a)*q,(.40+1.4*r())*e,1.8,.028,.08+.12*r(),.6,grain,.70+.55*r(),.60+.4*r(),.07)})
    times(26*e,a=>{const q=(.3+2.*r())*e;fly('clod',Math.cos(a)*q+.3*e,Math.sin(a)*q,(.5+1.7*r())*e,.6,.0025+.009*r()**2,.0035,.8,clump,.8+.5*r(),1.,.07)})
    times(3*(1-damp)*e,a=>{const q=(.3+.5*r())*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.25+.4*r())*e,3.,.07,.26+.12*r(),.6,grain,1.04,.16,.07,.05)})
   }else{
