@@ -39,7 +39,9 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
       // A chestnut was orange felt: one bright tone with a grain in it. It is dark brown hair with a copper shine, and the brightness is all in the
       // shine. The hair is long along him and as fine as before across.
       red_lc=redNow*(1.-foal_lc)*smoothstep(.62,.82,hue_)*(1.-hideWhite)*(1.-hideHorn)*(1.-hideBare)*smoothstep(1.60,1.30,R.x);
-      if(red_lc>0.){dye*=mix(vec3(1.),vec3(.76,.80,.84),red_lc);strandNow_=mix(strandNow_,(cloud3(lies2_*mix(vec3(1.5,7.,7.),vec3(6.,1.5,6.),leg_)/(1.+300.*px)+cloudOwn)-.5)*1.5*far_,red_lc);hideFine*=1.-.7*red_lc*smoothstep(.0006,.0016,px);}
+      if(red_lc>0.){dye*=mix(vec3(1.),vec3(.76,.80,.84),red_lc);
+       // A strand is never narrower than three points of the picture. At one point what is drawn is chance, and that chance was the felt.
+       float fine_lc=min(7.,.0060/px);strandNow_=mix(strandNow_,(cloud3(lies2_*mix(vec3(min(1.5,fine_lc),fine_lc,fine_lc),vec3(fine_lc,min(1.5,fine_lc),fine_lc),leg_)+cloudOwn)-.5)*1.3*far_,red_lc);hideFine*=1.-.7*red_lc*smoothstep(.0006,.0016,px);}
       // In the rain the hair sticks together: points as long as a finger with the dark between them, and out of them water runs down his
       // sides in threads that wander. On his back it stands, under him he stays dry for a long time.
       if(hideRain>.02){float up2_lc=clamp((1.52-R.y)/.12,0.,1.),run_lc=.62*cloud3(vec3(R.x*58.+1.5*cloudB,R.y*3.1+rainNow.y*.16,7.*sign(R.z)))+.38*cloud3(vec3(R.x*127.+1.1*cloudC,R.y*6.3+rainNow.y*.30,19.*sign(R.z))),thread_lc=smoothstep(.52,.74,run_lc)*up2_lc*smoothstep(.55,.90,R.y)*hideRain;
@@ -48,7 +50,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
        // wet hair are finer than that. So they came out as small tiles in rows. Out here they have a colour and no height, and on the legs,
        // where the hair lies in one wet sheet, there are hardly any.
        float sheet_lc=clamp(.45+.55*smoothstep(1.34,1.08,R.y+.06*cloudA),0.,1.)*smoothstep(.0003,.0009,px);foldUp-=hideRain*(.00026*clump_.x*smoothstep(.0013,.0004,px)+.0004*hideRun)*smoothstep(.0003,.0007,px);clump_.x*=1.-.94*sheet_lc;hideFine*=1.-.75*sheet_lc*hideRain;
-       dye*=1.-hideRain*(.30*(1.-point_lc)*(1.-.5*sheet_lc)+.24*thread_lc);strandNow_*=1.-.95*hideRain;hideFine*=1.-.8*hideRain*smoothstep(.0008,.0020,px);hideRun=max(hideRun,.6*thread_lc);}
+       float many_lc=smoothstep(.0012,.0034,px);dye*=mix(1.,.80/(1.+.50*hanks_*many_lc),hideRain);dye*=1.-hideRain*(.30*mix(1.-point_lc,.45,many_lc)*(1.-.5*sheet_lc)+.24*thread_lc);strandNow_*=1.-.95*hideRain;hideFine*=1.-.8*hideRain*smoothstep(.0008,.0020,px);hideRun=max(hideRun,.6*thread_lc);}
       // A grey was plaster out here: one white all over. What is left of his dapples lies on quarters, ribs and shoulder, pale discs in
       // a net of slate hair. Between the locks of white hair one looks onto dark skin. He has lain in the field, more on one side than on the
       // other, and on white hair one sees it: earth at hip, ribs and elbow, green at the hocks and the knees, brushed out along the hair.
@@ -99,7 +101,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
     if(woolNow>0.){float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));totalSpecular=mix(totalSpecular,dot(totalSpecular,vec3(.3,.6,.1))*sqrt(hideDye/most_)*1.25,.75*woolNow*(1.-.75*hideRain)*smoothstep(.22,.55,(most_-hideDye.b)/most_));}
     // The sky lies on his back. On wet hair it is white, and it is what one knows a wet horse by; on a chestnut it is copper.
     if(woolNow>0.&&max(red_lc,hideRain)>.01){vec3 sky_lc=reflectedLight.indirectDiffuse/max(hideDye,vec3(.012)),smooth_lc=normalize(mix(normalize(vNormal),normal,.4));float skim_lc=pow(1.-clamp(dot(smooth_lc,normalize(vViewPosition)),0.,1.),3.),top_lc=smoothstep(-.1,.95,dot(smooth_lc,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));
-     totalSpecular+=sky_lc*top_lc*(red_lc*(1.-hideRain)*vec3(1.,.63,.38)*(.022+.085*skim_lc)*(1.+.4*strandNow_)+hideRain*(1.-hideHorn)*vec3(.95,1.,1.04)*(.020+.16*skim_lc)*(1.-.35*hideRun));}
+     totalSpecular+=sky_lc*top_lc*(red_lc*(1.-hideRain)*vec3(1.,.56,.32)*(.016+.070*skim_lc)*(1.+.4*strandNow_)+hideRain*(1.-hideHorn)*vec3(.95,1.,1.04)*top_lc*(.004+.060*skim_lc)*(1.-.35*hideRun));}
     #if NUM_DIR_LIGHTS > 0
     // The hair stands off at his outline, and where the sun comes from behind it lets the light through.
     if(woolNow>0.){vec3 sun_=directionalLights[0].direction;float edge_=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalSpecular+=woolNow*edge_*smoothstep(-.30,.50,dot(normal,sun_))*directionalLights[0].color*(hideDye*.95+.012)*.30*(.45+1.1*clamp(.5+strandNow_,0.,1.));
@@ -108,10 +110,10 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      vec3 half_=normalize(sun_+normalize(vViewPosition));float ridge_=pow(clamp(dot(normal,half_),0.,1.),9.);
      totalDiffuse*=1.+.34*strandNow_*sees_*woolNow;totalSpecular+=woolNow*sees_*ridge_*smoothstep(-.05,.75,strandNow_)*directionalLights[0].color*sqrt(hideDye)*.078;
      // Copper: a wide sheen over the muscles and a narrow one on top of it, both of the colour of the hair.
-     if(red_lc>0.){float broad_lc=clamp(dot(normalize(mix(normalize(vNormal),normal,.35)),half_),0.,1.);totalSpecular+=red_lc*(1.-hideRain)*sees_*(.030*pow(broad_lc,7.)+.055*pow(broad_lc,30.))*(1.+.55*strandNow_)*directionalLights[0].color*vec3(1.,.60,.34);}}
+     if(red_lc>0.){float broad_lc=clamp(dot(normalize(mix(normalize(vNormal),normal,.35)),half_),0.,1.);totalSpecular+=red_lc*(1.-hideRain)*sees_*(.017*pow(broad_lc,7.)+.036*pow(broad_lc,30.))*(1.+.55*strandNow_)*directionalLights[0].color*vec3(1.,.52,.27);}}
     #endif`)
  }
- m.customProgramCacheKey=()=>key.call(m)+'-lying12'+(rain?'-rain':'');m.needsUpdate=true
+ m.customProgramCacheKey=()=>key.call(m)+'-lying13'+(rain?'-rain':'');m.needsUpdate=true
  // The lamp hangs a man's height above him, and a coat that was brushed for a show gives it back.
  const gloss=m.specularIntensity
  // The lamp is nearer to his crest than to anything else on him, and a black mane was brown under it.

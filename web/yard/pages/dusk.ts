@@ -24,7 +24,7 @@ import {deed,type Taking} from './deed'
 
 const {sin,max,min,PI,floor}=Math
 // Where it stands, in metres of the box: to the right of the door and behind it.
-const stand={x:-.58,z:-1.70,turn:.20},feel={hold:.60,arrive:3.6}
+const stand={x:-.58,z:-1.70,turn:.20},feel={hold:.60,arrive:3.6,arm:1.06}
 const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.32,.32],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Dusk=ReturnType<typeof dusk>
 export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,other?:Horse,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
@@ -32,7 +32,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
  // One kneels before his legs here, and a leg ends in a hoof.
  trodden(b.root)
  // One lamp hangs right over him, as in his own box at home: a black mane was blond in it, and his shoulder a white patch.
- const coat=lyingCoat(l);coat.box(true)
+ const coat=lyingCoat(l);coat.box(true);coat.under(1.4)
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
  // A grey burns out in the light that a bay needs, so the lamp and the lens know the coat.
@@ -141,7 +141,8 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   if(now){
    at_.lerp(now.at,at_.lengthSq()?min(1,dt*18):1);normal.lerp(now.normal,min(1,dt*12)).normalize()
   }
-  const seen=(!!now||s.press>.05)&&s.bent>.4;hand.show(seen)
+  // An arm is as long as an arm. To a hind leg on the far side a grey sleeve went right across the picture; now the hand is there when you are.
+  const seen=(!!now||s.press>.05)&&s.bent>.4&&at_.distanceTo(lens.from)<feel.arm;hand.show(seen)
   if(seen)hand.lay(at_,normal,s.press,{dt,hit:now,around:roundLeg(now,s.press)});else hand.rest(dt)
   pose=l.pose(s.t,calm(dt,wish()))
  }
