@@ -182,7 +182,7 @@ export function bedding(finds:Finds,few:boolean){
  return {root,press:press_,dispose(){root.removeFromParent();g.dispose();m.dispose();straw.geometry.dispose();(straw.material as T.Material).dispose();straw.dispose()}}
 }
 function stalks(count:number){
- const g=new T.BufferGeometry(),n=3,p:number[]=[],q:number[]=[],f:number[]=[]
+ const g=new T.BufferGeometry(),n=2,p:number[]=[],q:number[]=[],f:number[]=[]
  for(let i=0;i<=n;i++){const u=i/n-.5,y=.10*(.25-u*u);for(let j=0;j<3;j++){const a=j*2*PI/3+PI/2;p.push(u,y+.010*sin(a),.010*cos(a));q.push(0,.75+.5*sin(a),.6*cos(a))}}
  for(let i=0;i<n;i++)for(let j=0;j<3;j++){const a=3*i+j,b=3*i+(j+1)%3;f.push(a,b,a+3,b,b+3,a+3)}
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(q,3));g.setIndex(f)

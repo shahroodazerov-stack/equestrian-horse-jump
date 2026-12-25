@@ -58,9 +58,12 @@ def share(P, T, fit):
     return out
 
 
+def write(where, name):
+    path = f'{where}/{name}-hands.bin'; b = open(path, 'rb').read(); n, s = (int(v) for v in np.frombuffer(b, '<u4', 2)); box = np.frombuffer(b, '<f4', 6, 8); P = np.frombuffer(b, '<i2', 3 * n * s, 32).reshape(s, n, 3) / 32767 * box[3:] + box[:3]
+    T, fit = triangles_of(f'{where}/{name}-suit.glb'); print(name, n, 'points'); q = np.clip(share(P, T, fit) * [85, 255], 0, 255).round().astype('u1')
+    open(path, 'wb').write(b[:32 + 8 * n * s] + q.tobytes())
+
+
 if __name__ == '__main__':
-    where, names = sys.argv[1], sys.argv[2:]
-    for name in names:
-        path = f'{where}/{name}-hands.bin'; b = open(path, 'rb').read(); n, s = (int(v) for v in np.frombuffer(b, '<u4', 2)); box = np.frombuffer(b, '<f4', 6, 8); P = np.frombuffer(b, '<i2', 3 * n * s, 32).reshape(s, n, 3) / 32767 * box[3:] + box[:3]
-        T, fit = triangles_of(f'{where}/{name}-suit.glb'); print(name, n, 'points'); q = np.clip(share(P, T, fit) * [85, 255], 0, 255).round().astype('u1')
-        open(path, 'wb').write(b[:32 + 8 * n * s] + q.tobytes())
+    for name in sys.argv[2:]:
+        write(sys.argv[1], name)

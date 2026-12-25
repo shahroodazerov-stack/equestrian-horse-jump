@@ -28,6 +28,7 @@ import {clip} from '../mesh'
 import type {Form,Shape} from './jump-form'
 import type {Style} from './style-table'
 import {Happens as H,St,type Detail} from '../../content/ride-events'
+import {steady} from './gait-change'
 import type {Course} from '../../content/courses'
 import {since as strides} from '../jump/landing'
 import {halt,hangs,type Halt} from '../jump/stop'
@@ -216,13 +217,13 @@ const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.
 // From the events of a ride and the tick. s is its state, of which only rides from
 // revision 22 on tell of a look, of strength and of heat.
 export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revision:number,clock=tick/120,alive?:(m:Mood,free:number)=>void):Readonly<Mood>{
- const m=blank(),now=revision>=22;let any=false,landed=Infinity,looked:Told|undefined
+ const m=blank(),now=revision>=22;let any=false,landed=Infinity,looked:Told|undefined,before:Told|undefined
  // The latest of each kind and limb is enough: what is older has faded.
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],t=(tick-e.tick)/120
   if(t<0)continue
   if(e.type===H.Landing&&landed===Infinity)landed=t
-  if(e.type===H.Look&&!looked)looked=e
+  if(e.type===H.Look){if(!looked)looked=e;else before??=e}
   if(t>12)break
   if(t>(lasts[e.type]??0))continue
   const v=e.value??0,side=e.side??0,limb=e.limb??-1
@@ -244,8 +245,12 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
  if(now){
   // The core has often done with a small thing before he has: the start in his neck takes three quarters of a second, whatever it was.
   const how=s[St.LookHow],since=looked?(tick-looked.tick)/120:9
-  if((how>0||revision>=26&&since<.9)&&free>0){add(m,look(since,how,looked?.value??how),free);any=true}
-  const empty=clip((.46-s[St.Tank])/.34),hot=clip((s[St.Heat]-.40)/.45)
+  if((how>0||revision>=26&&since<.9)&&free>0){
+   // He has not done with the one thing when he sees the next: his neck comes away from the first while it goes to the second.
+   const on=revision>=26&&before&&since<.3?smooth(since/.3):1;any=true
+   add(m,look(since,how,looked?.value??how),free*on);if(on<1)add(m,look((tick-before!.tick)/120,how,before!.value??how),free*(1-on))
+  }
+  const empty=clip((.46-s[St.Tank])/.34),hot=clip(((revision>=26?steady(s,St.Heat):s[St.Heat])-.40)/.45)
   if(empty||hot){add(m,state(clock,empty,hot,s[St.Hand]),free);m.heave=Math.max(m.heave,smooth(empty));any=true}
  }
  if(alive){alive(m,free);any=true}

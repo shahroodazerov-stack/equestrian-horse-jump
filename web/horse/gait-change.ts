@@ -41,8 +41,10 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // And the rider who fell behind him over a fence and gets his balance back within a twentieth of a second: see jabbed in jump/together.ts.
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
+// A fright makes him hot in one tick, and he does not grow by a hand's breadth in it.
+// One more stride before a fence costs him a fifth of his balance (11) in one tick, and his hips swung out by two degrees with it.
 // While he stands the core keeps the bend of his neck, and it lets go of it in the tick in which he walks on: nine degrees.
-const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,St.Weight],bows=[38,40,20,132,24,70,60,60,30,24,12,16,18],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -56,6 +58,12 @@ function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
   return sum/n
  })
 }
+// How much higher the right hind hoof is than the left, for the hips that go up with them. A hoof is off the ground and on its way in a
+// single tick, and the hips of the core's canter jerked by up to two degrees with it in every stride. Bone and muscle take a twelfth of a second.
+export const hindsOf=(s:Float32Array,version:number)=>version<26?s[57]-s[49]:steady(s,57)-steady(s,49)
+// How far ahead they are, for the hips that tuck under with both and turn with the one in front. When the core gives him one more short
+// stride before a fence, both feet lose two thirds of their speed in one tick, and the croup stopped dead as it tipped.
+export const hindsAhead=(s:Float32Array,version:number)=>version<26?[s[48],s[56]]:[steady(s,48),steady(s,56)]
 // The same number of the state as his body takes it: place is one of slow, any other comes back as it is.
 export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:read(s,place)}
 // How far he had got ready for a fence when he let go of it again on the ground, because one more short stride still fits in, and how many ticks ago.
@@ -73,7 +81,8 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  if(goes&&gone>0&&had!.gait!==gait){
   // Seen tick by tick it was now. Between two pictures the stride of the new gait tells how long it goes already.
   const at=tick-Math.min(Math.max(0,gone-1),s[10]>.1&&gait?s[7]/s[10]*120:0),from=had!.gait
-  if(!list.some(f=>f.from===from&&f.to===gait&&Math.abs(f.tick-at)<24)){
+  // Seen once more in a replay it is the same one, unless he went back in between: who will not go on may set off and stop five times in a second.
+  if(!list.some(f=>f.from===from&&f.to===gait&&Math.abs(f.tick-at)<24&&!list.some(b=>b.to===from&&(b.tick-f.tick)*(at-b.tick)>0))){
    list.push({tick:at,from,to:gait,off:wrap(had!.phase+gone/120*had!.rate-s[7]),lead:had!.lead,v:had!.v});list.sort((a,b)=>a.tick-b.tick)
   }
  }
@@ -83,8 +92,8 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  if(goes&&gone>0&&s[19]<0&&had!.had.strides>=0&&had!.had.fence>=0&&(no||s[St.Left]<0||s[20]<0)&&!lost.some(f=>Math.abs(f.tick-tick)<24)){lost.push({tick,had:had!.had,no,grew:had!.grew});lost.sort((a,b)=>a.tick-b.tick)}
  // And out of a tight turn it sees the next one from two strides away, all at once.
  if(goes&&gone>0&&s[19]<0&&!had!.air&&s[20]>=0&&s[St.Left]>=0&&had!.had.fence!==s[20]&&!sees.some(f=>Math.abs(f.tick-tick)<4)){sees.push({tick,had:had!.had});sees.sort((a,b)=>a.tick-b.tick)}
- // He was coming off the ground, and the core gives him one more stride.
- if(goes&&gone>0&&version>=26&&s[19]<0&&!had!.air&&had!.had.strides>=0&&(no||s[St.Left]>had!.had.strides+.2)&&!again.some(f=>Math.abs(f.tick-tick)<4)){again.push({tick,rears:had!.rears,tips:had!.tips});again.sort((a,b)=>a.tick-b.tick)}
+ // He was coming off the ground, and the core gives him one more stride. It does not always count that one: then only his readiness turns round.
+ if(goes&&gone>0&&version>=26&&s[19]<0&&!had!.air&&had!.had.strides>=0&&(no||s[St.Left]>had!.had.strides+.2||had!.grew>.01&&s[36]<had!.had.ready-.02)&&!again.some(f=>Math.abs(f.tick-tick)<4)){again.push({tick,rears:had!.rears,tips:had!.tips});again.sort((a,b)=>a.tick-b.tick)}
  const calm=calmed(ride,s,had?.tick??tick,goes&&gone>0)
  const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s),v:version<26?s[4]:calm[slow.indexOf(4)],air:s[19]>=0,wish:s[5],grew:goes&&gone>0?clip((s[36]-had!.had.ready)/gone,-.05,.05):0,rears:s[18],tips:0})
  // A no at a slow canter takes a third of a metre a second away in one tick. Half a ton needs five or six for that.
@@ -157,10 +166,11 @@ export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:n
 // How ready he is to take off (36). The core lets go of that at a no as fast as it was growing the tick before, and croup, back and
 // neck hang on it. A body gathers itself a little farther, comes to rest and only then lets go.
 // When he puts in one more short stride after all, the core lets go of it and takes it up again from one tick to the next, and the croup
-// stopped dead there: going down it is the mean of the last eighth of a second.
+// stopped dead there: going down it is the mean of the last eighth of a second. When he gathers himself again before that has run out,
+// the one goes over into the other in a bow, or his neck turned round on the spot.
 export function readiness(s:Float32Array,version:number){
  if(version<26||s[19]>=0)return s[36]
- const {lost}=changeOf(s,version),own=Math.max(s[36],steady(s,36)),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
+ const {lost}=changeOf(s,version),late=steady(s,36),wide=.2*smooth(Math.min(s[36],late)/.3),near=wide?clip(1-Math.abs(s[36]-late)/wide):0,own=clip(Math.max(s[36],late)+wide*near*near/4),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
  return on?own+on*(Math.max(own,coasts(lost!.had.ready,lost!.grew!,3,lost!.since*120))-own):own
 }
 // How ready he was when he said no, and what is left of that for whatever comes back slowly then: none after a third of a second.

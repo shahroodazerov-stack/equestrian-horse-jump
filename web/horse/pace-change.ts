@@ -161,7 +161,9 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  }
  // The head goes to the inside before the body does. s[14] is how far the turn has come.
  // In the bend it stays there, so that from the saddle his inside eye can be seen.
- let eye=(.17*Math.tanh(1.3*(steer-s[14]))+.14*Math.tanh(1.9*s[14]))*smooth(v/1.2)
+ // From 26 on the core has it back and forth from tick to tick where the hand is not still, and his nose went with it.
+ const come=version<26?s[14]:steady(s,14)
+ let eye=(.17*Math.tanh(1.3*(steer-come))+.14*Math.tanh(1.9*come))*smooth(v/1.2)
  // The next fence draws his eyes from 25 m on, once it is not behind him.
  // It lets go of his eyes as slowly as he leaves the canter.
  const canters=version<23?Number(gait>=3):change.share[3]

@@ -30,7 +30,6 @@ export class Lines{
  private film!:Stock
  private shown=''
  private mute=false
- private tight?:{tick:number,at:At}
  constructor(){
   this.box.id='lines';this.box.setAttribute('aria-hidden','true');this.box.append(this.svg)
   this.plate.id='why';this.plate.append(this.head,this.text);this.box.append(this.plate)
@@ -42,10 +41,9 @@ export class Lines{
   this.end();this.d=d;this.film=film;this.head.textContent=d.head;this.text.textContent='';this.shown=''
   this.mute=!!tv&&!tv.words;this.box.classList.toggle('tv',!!tv);this.head.dataset.tag=tv?.tag??''
   hud.prepend(this.box);hud.classList.toggle('told',!this.mute)
-  if(d.kind==='turn')this.tight=tightest(film,d.from,d.study.effort.lift-40)
  }
  end(){
-  this.box.parentElement?.classList.remove('told');this.box.remove();this.d=undefined;this.tight=undefined
+  this.box.parentElement?.classList.remove('told');this.box.remove();this.d=undefined
   for(const [a,b] of this.strokes.values()){a.remove();b.remove()}
   for(const t of this.tips.values())t.remove()
   this.strokes.clear();this.tips.clear()
@@ -73,19 +71,22 @@ export class Lines{
    t.style.transform=`translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`
   }
   const near=shot==='close',from=e.lift,past=tick>=from&&!e.stop
+  // After a clear round it is shown again because it was good. Then nothing red stands beside her
+  // "That's really good". The page of the replay still tells all of it.
+  const praise=high&&['turn','bold','last'].includes(d.kind)
   // The turn: the way that was ridden, and the track as it was measured.
-  if(d.kind==='turn'&&this.tight){
+  if(d.bend){
    const on=tick<from-50,c=film.course.route,[a,b]=[film.body(d.from),film.body(from-50)]
    const near_=(p:At)=>c.reduce((k,q,i)=>Math.hypot(q[0]-p[0],q[1]+p[2])<Math.hypot(c[k][0]-p[0],c[k][1]+p[2])?i:k,0),[i,j]=[near_(a),near_(b)]
    line('track','gold dash',on,()=>c.slice(Math.min(i,j),Math.max(i,j)+1).filter((_,k)=>k%3===0).map(q=>[q[0],.03,-q[1]]))
    line('rode','',on,()=>ground(film,d.from,tick,5))
-   tip('radius','',on&&tick>=this.tight.tick,this.tight.at,`<b>${tr`Ridden`}</b><span>${d.study.effort.jump!.radius.toFixed(1)} m</span>`,0,-1)
+   tip('radius','',on&&tick>=d.bend.tight,d.bend.at,`<b>${tr`Ridden`}</b><span>${d.study.effort.jump!.radius.toFixed(1)} m</span>`,0,-1)
   }
   // The take-off: a bar across the way where the hind feet stood, gold where
   // the best spot was, and the metres from there to the fence.
   if(take){
    const yaw=film.yaw(from),x=Math.cos(yaw),z=Math.sin(yaw),bar=(p:At,w=.62):At[]=>[[p[0]-x*w,p[1]+.02,p[2]-z*w],[p[0]+x*w,p[1]+.02,p[2]+z*w]]
-   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(high&&right)
+   const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(high&&right)&&!praise
    line('best','bar gold'+(right?'':' dash'),show,()=>bar(take.ideal))
    line('take','bar'+(right?'':' red'),show&&!right,()=>bar(take.at))
    line('metres','fine',show,()=>[[take.at[0],take.at[1]+.02,take.at[2]],foot])
@@ -95,9 +96,9 @@ export class Lines{
   line('arc','',past&&!near,()=>{const t=Math.min(tick,e.down),l:At[]=[];for(let k=from;k<t;k+=3)l.push(film.body(k));l.push(film.body(t));return l})
   if(apex){
    const late=apex.past>.12,early=apex.past<-.12
-   line('top','fine dash',past&&!near&&tick>=apex.tick&&(late||early),()=>[apex.at,[apex.at[0],apex.at[1]-1.2,apex.at[2]]])
+   line('top','fine dash',past&&!near&&!praise&&tick>=apex.tick&&(late||early),()=>[apex.at,[apex.at[0],apex.at[1]-1.2,apex.at[2]]])
    // Straight above the place and over the head of the rider: this is the picture that everybody waits for.
-   tip('top',late||early?'bad':'',past&&!near&&tick>=apex.tick&&(late||early||!high),high?apex.at:[apex.at[0],apex.at[1]+overHead,apex.at[2]],`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
+   tip('top',late||early?'bad':'',past&&!near&&!praise&&tick>=apex.tick&&(late||early||!high),high?apex.at:[apex.at[0],apex.at[1]+overHead,apex.at[2]],`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
   }
   // The hoof at the rail, and how far it was from going clear.
   if(hoof){
@@ -126,13 +127,4 @@ const ground=(film:Stock,a:number,b:number,step:number)=>{const l:At[]=[];for(le
 function ring(at:At,eye:PerspectiveCamera,r:number):At[]{
  const e=eye.matrixWorld.elements
  return Array.from({length:25},(_,k)=>{const a=k*Math.PI/12,x=Math.cos(a)*r,y=Math.sin(a)*r;return [at[0]+e[0]*x+e[4]*y,at[1]+e[1]*x+e[5]*y,at[2]+e[2]*x+e[6]*y]})
-}
-// The tick of the shortest turn, as the reader measures it.
-function tightest(film:Stock,from:number,to:number){
- let best=Infinity,tick=from
- for(let t=from+1;t<to;t++){
-  const a=film.body(t-1),b=film.body(t),d=Math.hypot(b[0]-a[0],b[2]-a[2]),w=film.yaw(t)-film.yaw(t-1),r=d/Math.max(1e-6,Math.abs(Math.atan2(Math.sin(w),Math.cos(w))))
-  if(d>.02&&r<best){best=r;tick=t}
- }
- const p=film.body(tick);return {tick,at:[p[0],.1,p[2]] as At}
 }
