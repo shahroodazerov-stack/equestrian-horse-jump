@@ -42,12 +42,18 @@ const aside:Record<number,Partial<Record<Star,[number,number]>>>={
  31:{hanneke:[4.35,1.07]}
 }
 const railX=(c:Course)=>floorOf(c).half+1+rail.behind
+// Whether one of the two flags of the start line stands before (x, y) in the first picture of the ride, six metres
+// behind the horse. That picture stays as long as the player likes.
+export function behindFlag(c:Course,x:number,y:number){
+ const g=c.g[0],[u,v]=[Math.sin(c.yaw),Math.cos(c.yaw)],lx=c.spawn[0]-6*u,ly=c.spawn[1]-6*v,a=Math.atan2(x-lx,y-ly);if(!g||g.k)return false
+ return [-1,1].some(q=>Math.abs(Math.atan2(g.p[0]+q*g.d[1]*(g.w/2+.25)-lx,g.p[1]-q*g.d[0]*(g.w/2+.25)-ly)-a)<.030)
+}
 export function atGate(c:Course,things:readonly Disc[]=[]){
  const site=c.circuit?.site??0,gate=entryOf(c),way=ways[+wayOf[site]],free=(x:number,z:number,r:number)=>!things.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)
  return way.filter(p=>p.job==='groom'||p.job==='vet'||feels(p.job)).map(p=>{
   if(p.rail&&c.spawn){
    // Between two posts, on the side that is nearer, and turned to where the ride begins.
-   const side=c.spawn[0]<0?-1:1,from=-c.spawn[1],post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))},at=side*railX(c),spots=rail.ahead.map(a=>from-a).filter(z=>post(z)>.24),z=spots.find(z=>free(at,z,.4))
+   const side=c.spawn[0]<0?-1:1,from=-c.spawn[1],post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))},at=side*railX(c),spots=rail.ahead.map(a=>from-a).filter(z=>post(z)>.24),z=spots.find(z=>free(at,z,.4)&&!behindFlag(c,at,-z))??spots.find(z=>free(at,z,.4))
    if(z!==undefined)return {...p,x:at,z,yaw:Math.atan2(c.spawn[0]-at,(from-4-z)*.55)}
   }
   const middle=gate>0?-1:1,own=isStar(p.job)?aside[site]?.[p.job]:undefined,x=own?.[0]??p.x

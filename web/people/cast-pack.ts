@@ -7,7 +7,7 @@ import {turnsOf} from './crowd-pack'
 type Row={who:string,points:number,moving:number,full:number,lite:number,floor:number,poses:string[],rises:number[],data:[number,number],colour:[number,number],slope:[number,number]}
 // What the figures of the public need to pose somebody: bones, bearings and the ground.
 export type Frame=Pick<Shape,'joints'|'turns'|'poses'|'floor'>&{rises:number[]}
-export type Star={who:string,frame:Frame,names:string[],points:number,position:Int16Array,normal:Int8Array,uv:Uint16Array,skin:Uint8Array,face:Int16Array,full:Uint16Array,lite:Uint16Array,colour:Blob,slope:Blob}
+export type Star={who:string,frame:Frame,names:string[],points:number,position:Int16Array,normal:Int8Array,uv:Uint16Array,skin:Uint8Array,face:Int16Array,full:Uint16Array,lite:Uint16Array,colour:Blob,slope:Blob,dye?:readonly [number,number,number]}
 export const starUnit=12000,faceUnit=20000,moodsOfFace=['joy','worry','warm','cold','hurt','blink'] as const
 async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 export function starOf(row:Row,data:Uint8Array,colour=new Blob(),slope=new Blob()):Star{

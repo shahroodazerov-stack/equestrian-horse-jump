@@ -6,6 +6,8 @@ SCANS holds one folder per Poly Haven model, SOIL is a picture of earth (all
 CC0). The leaves and blooms are cut from photographs of a gazania and
 folded into cards, the ferns and clay pots are scans. Everything shares one
 sheet. OUT receives flora.webp, meadow.webp and flora.glb, each kind at two or three levels.
+Run brush.py on OUT afterwards: the lower right quarter of meadow.webp and the brush of
+the fences in flora.glb are its own.
 
 COLOR_0 holds openness to the sky, petal or not, which of the two dyes of
 a bed a bloom takes with its tone within that half, and how freely the wind
@@ -46,14 +48,7 @@ def sheet(soil, out):
     keep(s, out)
     # The second sheet holds what grows wild.
     s[:] = 0; s[..., :3] = .1; lay(Scan('grass_medium_01')['mid_b'][0]['tex'], 0, 0, 1024, .025); lay(Scan('grass_medium_02')['c'][0]['tex'], 1024, 0, 1024); lay(Scan('dandelion_01')['c'][0]['tex'], 0, 1024, 1024)
-    for i, k in enumerate('abca'): lay(sprig(k, i * 1.7), 1024 + i % 2 * 512, 1024 + i // 2 * 512, 512)
     keep(s, out.replace('flora.webp', 'meadow.webp'))
-
-
-def sprig(kind, side):
-    """The top of a young fir, photographed upright: what brush fences are stuffed with."""
-    t = trees.Tree().add([p for p in Scan('fir_sapling')[kind]]).centre(); lo, hi = t.bounds(); span = max(hi[1] - lo[1], 1.05 * max(hi[0] - lo[0], hi[2] - lo[2])) * 1.02
-    a = trees.picture(t, t.scatter(), side, .05, 512, 512, 512 / span, -lo[1] + .01, 2)[..., :4].copy(); y = a[..., :3] @ [.2, .7, .1]; a[..., :3] *= .075 / max(1e-4, y[a[..., 3] > .5].mean()); return a
 
 
 def keep(s, out):
@@ -189,16 +184,6 @@ def build(kind, level):
         for i in range(n):
             name, part = pick[i % len(pick)]; a = i * 2.4; q = .19 * np.sqrt((i + .3) / n) if n > 1 else 0; had = len(Scan(name)[part][0]['f']); want = {6: (330, 64, 26), 7: (300, 60, 26), 8: (290, 64, 26), 9: (700, 150, 60)}[kind][level]
             b.scan(name, part, (q * np.cos(a), -.012, q * np.sin(a)), b.r.uniform(.85, 1.25) * [1, 1.12, 1.35][level], a * 3.1, min(had, want), sway=.75)
-    if kind == 10:  # a metre of fir tops packed upright and cut level; the top is at zero
-        rows = f(5, 3); each = f(17, 9)
-        for j in range(rows):
-            for i in range(each):
-                k = b.r.integers(4); w = b.r.uniform(.17, .25) * f(1, 1.3); high = b.r.uniform(.40, .50); x = (i + b.r.uniform(.1, .9)) / each - .5; z = ((j + .5) / rows - .5) * .27 + b.r.uniform(-.03, .03); yaw = b.r.uniform(-.7, .7) + (np.pi / 2 if i % 4 == 0 else 0)
-                lean = np.array([b.r.uniform(-.10, .10), 0, b.r.uniform(-.05, .05) + .10 * (j / (rows - 1) - .5)]); cut = b.r.uniform(-.035, .0); foot = -.44; X = np.array([np.cos(yaw), 0, np.sin(yaw)]) * w; t = np.linspace(0, 1, 4)[:, None]; u = np.array([-1, 1.])
-                line = np.array([x, foot, z]) + t * (lean + [0, cut - foot, 0]); v = line[:, None] + u[None, :, None] * X * (.55 + .45 * t[:, None]); v[..., 2] = np.clip(v[..., 2], -.178, .178)
-                part = (cut - foot) / high; uv = np.stack([1024 + k % 2 * 512 + 256 + np.broadcast_to(u * 200, (4, 2)), 1024 + k // 2 * 512 + 508 - np.broadcast_to(t * min(1, part) * 480, (4, 2))], -1) / SIZE
-                b.grid(v, uv, sway=.12)
-                n = np.array([0., 1., 0]) * .8 + np.array([0, 0, 1.]) * (j / (rows - 1) - .5) * 1.3; b.N[-1] = np.broadcast_to(unit(n), b.N[-1].shape).copy(); b.C[-1][:, 3] = np.repeat(t[:, 0] ** 2 * .35, 2).reshape(-1)
     if kind in (6, 7, 8, 9):
         c = b.C; p = b.P
         for i in range(len(c)): c[i][:, 3] = np.clip(p[i][:, 1] / .3, 0, 1) ** .7
@@ -208,7 +193,7 @@ def build(kind, level):
 if __name__ == '__main__':
     trees.DATA, soil, out = sys.argv[1:4]
     sheet(soil, out + '/flora.webp'); res = {}
-    for k, name in enumerate(['bed0', 'bed1', 'bed2', 'pot', 'urn', 'patch', 'green', 'dry', 'tall', 'wild', 'brush']):
+    for k, name in enumerate(['bed0', 'bed1', 'bed2', 'pot', 'urn', 'patch', 'green', 'dry', 'tall', 'wild']):
         res[name], m = build(k, 0).done(); res[name + '-far'], _ = build(k, 1).done()
         if 5 < k < 10: res[name + '-thin'], _ = build(k, 2).done()
     write(out + '/flora.glb', res)

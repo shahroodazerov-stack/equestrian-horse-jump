@@ -6,7 +6,7 @@
 import {St,type Assists} from '../../content/ride-events'
 import {Body,noPad} from '../../web/ride/body'
 import type {Controls} from '../../web/sim'
-export type Timing={beat:number,fold:number,keys?:boolean,stick?:boolean} // spread of a tap and of the fold, in seconds, and whether he has only keys, or a controller
+export type Timing={moment?:number,beat:number,fold:number,keys?:boolean,stick?:boolean} // spread of a tap and of the fold, in seconds, and whether he has only keys, or a controller
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const early=.17 // seconds before the hind feet land: legEarly in the simulation
 export class Hands{

@@ -6,7 +6,7 @@ import * as T from 'three'
 import {arc,Craft,gilt,iron,lamp,M,painted,pantiles,spiral,type Mat,type P2,type P3} from './fences-craft'
 import {baluster,boards,course,prism} from './fences-parts'
 import {spareFence,spareWings,stripes} from './fences'
-import {agave,ball,blade,bush,caisse,chest,cone,earth,lilies,palm,pot,shoots,tree,trunk,tufts,vessel,type G,type Size} from './planters'
+import {agave,ball,blade,bush,caisse,chest,clipped,cone,earth,lilies,palm,pot,shoots,tree,trunk,tufts,vessel,type G,type Size} from './planters'
 import {Leaves,type Sprig} from './planters-leaves'
 import {canes,cypress,grow,limb,pad,spruce,stonePine,type Kind} from './planters-trees'
 const {PI,sin,cos,min,max,round,sqrt,abs}=Math
@@ -25,11 +25,14 @@ export const planted=(size:Size):Prop=>{const p=[0,1,3].map(n=>piece(g=>vessel(g
 
 // ---- green ----
 // Cut mass with its last growth on it, for what is seen from across the ring.
-const mass=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,leaf:Sprig='box',tint?:T.Color,m=leafy)=>{
- const {k,l}=g,box=leaf==='box';k.in(x,y,z,()=>k.box(m,0,h/2,0,w,h,d,{b:min(.04,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E
- l.skin(box?'boxT':leaf,round((box?34:64)*S),box?.24:.15,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}},{tint})
- // Along the upper edges the last growth stands out from the cut.
- if(box)shoots(g,round(w*9),(a,b)=>{const f=b<.5?1:-1;return {p:P((a-.5)*w,h-.02,f*d*.48),n:[f*s*.5,.8,f*c*.5]}})
+const mass=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,leaf:Sprig='box',tint?:T.Color)=>{
+ const {k,l}=g;if(leaf==='box'){
+  clipped(g,x,y,z,w,h,d,ry,undefined,'box',.85)
+  // Along the upper edges the last growth stands out from the cut.
+  const c=cos(ry),s=sin(ry);shoots(g,round(w*9),(a,b)=>{const f=b<.5?1:-1,u=(a-.5)*w,q=f*d*.46;return {p:[x+u*c+q*s,y+h-.02,z-u*s+q*c],n:[f*s*.5,.8,f*c*.5]}});return
+ }
+ k.in(x,y,z,()=>k.box(leafy,0,h/2,0,w,h,d,{b:min(.04,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E
+ l.skin(leaf,round(64*S),.15,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}},{tint})
 }
 type Top='balls'|'cones'|'steps'|'piers'|'plain'
 // A length of clipped hedge. Its ends carry what the gardener likes.

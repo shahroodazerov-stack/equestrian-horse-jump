@@ -94,7 +94,7 @@ window.addEventListener('pointermove',()=>{
 },{passive:true})
 // Where each leg is the rider's own (from version 26 on) the two buttons of the mouse are his
 // legs, the wheel is the length of the reins, and the middle button looks around.
-const legged=()=>{const at=!app.photo&&input.saddle();return !!at&&!!at.own&&!at.help.takeOff}
+const legged=()=>{const at=!app.photo&&input.saddle();return !!at&&!!at.own&&(!at.help.takeOff||!!at.power)}
 const sides:Record<number,string>={0:'latL',2:'latR'}
 canvas.onmousedown=e=>{const k=sides[e.button];if(k&&legged()){e.preventDefault();input.press(k,true,false,e.timeStamp)}}
 window.addEventListener('mouseup',e=>{const k=sides[e.button];if(k&&input.held.has(k))input.press(k,false,false,e.timeStamp)})
