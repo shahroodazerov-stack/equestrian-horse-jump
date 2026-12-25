@@ -13,7 +13,7 @@ import {cut,shortened,shortWays} from '../../content/jumpoff'
 import {homeCourse} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {homeDash} from '../../content/home-dash'
-import {floors} from '../../content/small'
+import {planned} from '../../content/small'
 import {sunday} from '../../content/sunday'
 import {goldTime} from '../../content/pace'
 import {Run} from '../../web/run'
@@ -21,7 +21,7 @@ import {empty,hash} from '../../web/sim'
 import {checked,fresh} from '../../web/vault'
 
 for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
- const four=coursesAt(site),{half,north}=floors[site];assert.equal(four.length,4)
+ const four=coursesAt(site),{half,north}=planned[site];assert.equal(four.length,4)
  for(const c of [...four,sunday(four[0])]){
   const d=designs[site].find(q=>q.id===c.id)!,jumps=c.g.slice(1,-1);assert.equal(jumps.length,d.lines.flat().length)
   // No long stretch of bare sand.
@@ -50,7 +50,7 @@ for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
 // The short courses: found again by their names, inside their ring, two turns to dare.
 for(const [site,quick] of [...Object.keys(designs).map(k=>[+k,dash(+k)] as const),[-1,homeDash(110)] as const]){
  if(!quick||site===99)continue
- const ring=site<0?{half:42,north:57}:floors[site]??{half:44,north:59}
+ const ring=site<0?{half:42,north:57}:planned[site]??{half:44,north:59}
  assert.ok(quick.len<260&&shortWays(quick,quick).filter(q=>q.metres>3).length>1,quick.id+' has nothing to dare')
  assert.ok(quick.route.every(([x,y])=>Math.abs(x)<ring.half-3&&y<ring.north-3&&y>-56),quick.id+' leaves the ring')
  for(const g of quick.g)if(g.k){let n=0,inside=false;for(const p of quick.route){const near=len(p,g.p)<4.4;if(near&&!inside)n++;inside=near}assert.equal(n,1,quick.id+' passes fence '+g.num+' once')}
@@ -59,12 +59,12 @@ for(const [site,quick] of [...Object.keys(designs).map(k=>[+k,dash(+k)] as const
 }
 // The first evening: eight fences, five in the jump-off, the widest last, all in the ring.
 {
- const c=nightAt(5)!,j=cut(c),{half,north}=floors[5];assert.equal(c.g.length-2,8);assert.equal(j.g.length-2,5);assert.ok(c.g.at(-2)!.h===Math.max(...c.g.map(g=>g.h))&&c.g[1].h<c.g.at(-2)!.h-.2)
+ const c=nightAt(5)!,j=cut(c),{half,north}=planned[5];assert.equal(c.g.length-2,8);assert.equal(j.g.length-2,5);assert.ok(c.g.at(-2)!.h===Math.max(...c.g.map(g=>g.h))&&c.g[1].h<c.g.at(-2)!.h-.2)
  for(const q of [c,j]){assert.ok(q.route.every(([x,y])=>Math.abs(x)<half-3&&y<north-3&&y>-56),q.id);for(const x of [false,true]){const h=raised(q,120,x);assert.equal(courseAt(5,h.id),h)}}
  assert.ok(!coursesAt(5).includes(c)&&c.len<300)
 }
 // The six bars stand inside a small ring too, with room to pull up behind the last.
-for(const north of [undefined,...new Set(Object.values(floors).map(q=>q.north))]){
+for(const north of [undefined,...new Set(Object.values(planned).map(q=>q.north))]){
  const c=sixbars(165,north),last=c.g.at(-2)!.p[1]
  assert.equal(courseAt(5,c.id),c)
  if(north!==undefined)assert.ok(last<=north-14&&c.route.at(-1)![1]<=north-7&&c.spawn[1]>-59,c.id)
