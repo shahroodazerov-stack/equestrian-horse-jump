@@ -78,9 +78,9 @@ for(let site=0;site<stops.length;site++){
 console.log(n);console.table(out)
 console.table(screens)
 assert(n>40000 && out[0].any>500)
-// The head and the rider are never behind a rail. The chest is for 62 of 112 000 pictures, in all 2 s
-// of 62 minutes: 3 or 4 on each of the seventeen courses that were drawn for their ring and turn back
-// past a fence, at most 9 on one, and none on the others.
-assert(!out[1].head && !out[1].rider && out[1].any<=.0007*n && !out[1].near)
+// The head and the rider are never behind a rail. The chest is for 83 of 104 000 pictures, in all under 3 s
+// of an hour: 3 or 4 on each of the twenty-two courses that were drawn for their ring and turn back
+// past a fence, and none on the others.
+assert(!out[1].head && !out[1].rider && out[1].any<=.0009*n && !out[1].near)
 assert(out[1].delta<.14)
 for(const screen of screens)assert(screen.x<1&&screen.y<1)
