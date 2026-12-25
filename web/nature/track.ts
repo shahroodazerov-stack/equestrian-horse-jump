@@ -54,7 +54,7 @@ export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*
  // It is a height, not a threshold: the ground lets the relief of turf and soil fight over the fringe, and the blades thin out over it.
  float tornAt(vec2 q,float route,float mid,float fine_,float keeps){
   float tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.48+noise(q*1.7+13.)*.52,edge=1.30+.75*noise(q*.17)+.95*(tear-.5)+.35*(mid-.5);
-  return min((edge-route)*1.3,(tear+.34*(mid-.5)+.30*smoothstep(edge,.25,route)-.46*heldAt(q)-keeps)*3.2);
+  return min((edge-route)*1.3,(tear+.34*(mid-.5)+.30*smoothstep(edge,.25,route)-.46*heldAt(q)-keeps)*3.2)+fine_*((noise(q*23.+3.)-.5)*.34+(noise(q*51.)-.5)*.20);
  }`
 // How much wear the turf of a landscape bears before it opens. `bare` stands in wild-lands.ts.
 export const keepsAt=(bare:number)=>(.76-.55*bare).toFixed(3)

@@ -60,11 +60,11 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:1,blades:4,rows:[one],least:1.3,wide:2.4}]:[
   {name:'Standing blades',kind:'blade',reach:11.5,full:5.2,cell:1.3,tufts:159,blades:12,rows:[two,one,one,one],least:.84,wide:1.52},
   {name:'Distant blades',kind:'blade',reach:40,full:10,cell:3.5,tufts:16,blades:7,rows:[two,one,one,one],least:1.0,wide:1.7},
-  {name:'Far tufts',kind:'blade',reach:170,full:36,cell:12,tufts:1.2,blades:5,rows:[one],least:1.1,wide:2.5}]
+  {name:'Far tufts',kind:'blade',reach:170,full:36,cell:12,tufts:1.0,blades:5,rows:[one],least:1.1,wide:2.5}]
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [[1,1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
  if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.4:2.2,blades:low?3:4,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
- if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:11.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:g.petals?20:11.5,blades:4,rows:[],least:0,wide:1})
+ if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:10.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:g.petals?20:11.5,blades:4,rows:[],least:0,wide:1})
  if(g.finds)l.push({name:'Small things',kind:'thing',reach:low?9:15,full:low?4:7,cell:2,tufts:low?1.5:3.2,blades:1,rows:[],least:0,wide:1})
  return l
 }
@@ -81,9 +81,9 @@ export function pattern(ring:Ring,seed:number){
 // Lists the roots of one ring that this lens sees. Returns their number.
 const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>150?26:18)
 export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array){
- const size=ring.cell,R=ring.reach,most=data.length/4;frustum.setFromProjectionMatrix(lens);list.length=0
+ const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true;frustum.setFromProjectionMatrix(lens);list.length=0
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
-  const X=(a+.5)*size,Z=(b+.5)*size,d=Math.hypot(Math.max(0,Math.abs(X-x)-size/2),Math.max(0,Math.abs(Z-z)-size/2));if(d>=R||ring.kind==='stalk'&&r.near(X,-Z)<4-size)continue
+  const X=(a+.5)*size,Z=(b+.5)*size,d=Math.hypot(Math.max(0,Math.abs(X-x)-size/2),Math.max(0,Math.abs(Z-z)-size/2));if(d>=R||ring.kind==='stalk'&&r.near(X,-Z)<4-size||far&&d>19&&r.near(X,-Z)<4.2)continue
   const y=r.height(X,-Z);ball.center.set(X,y+.3,Z);ball.radius=size*.71+.5;if(!frustum.intersectsSphere(ball)||sunk(r,X,Z,size,y))continue
   list.push({a,b,d})
  }
@@ -146,7 +146,7 @@ ${tussockShader(r.c.land,'chart_','box_')}
   float torn_=tornAt(q,route,mid,1.,${keepsAt(b.bare)});wilder_=smoothstep(3.4,7.6,route+2.2*(mid-.5))*(1.-mown);tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},wilder_);tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.66+.68*mid)*mix(1.,.62,under);
   // Sappy and long where the ground is damp.
   float bank_=ground_-hl.g;tall_*=1.+.8*smoothstep(1.5,.35,bank_);
-  worn_=smoothstep(-.42,.16,torn_);there_=smoothstep(.24,-.22,torn_)*mix(1.,.34,under)*(wood>.03?(1.-.74*littered(q,wood,n1))*(1.-.95*smoothstep(.25,.8,rootAt(q).x)):1.)*smoothstep(.0,${shoreline},bank_)*mix(smoothstep(.34,.24,tilt),1.-face_,hand_);tall_*=mix(1.,.55,worn_);
+  worn_=smoothstep(-.50,.20,torn_);there_=smoothstep(.52,-.34,torn_)*mix(1.,.34,under)*(wood>.03?(1.-.74*littered(q,wood,n1))*(1.-.95*smoothstep(.25,.8,rootAt(q).x)):1.)*smoothstep(.0,${shoreline},bank_)*mix(smoothstep(.34,.24,tilt),1.-face_,hand_);tall_*=mix(1.,.55,worn_);
   // Bunches of unequal height, and a few places where cattle, feet or drought have thinned them.
   float bare=smoothstep(.70,.84,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(mix(.84,1.24,bunch.y),mix(.55,1.70,bunch.y*bunch.y)*(1.18-.55*smoothstep(.10,.62,bunch.w)),wilder_*.75);bare*=mix(.35,1.,wilder_);
   tall_*=mix(tuft,1.,rough_);
@@ -282,7 +282,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
      // Spikelets along the head: the outline is combed, never smooth.
      if(leaf_.y>.77){float k=fract(leaf_.y*46.+abs(leaf_.x)*.9);if(abs(leaf_.x)>.38+.62*k)discard;}
      diffuseColor.rgb=tone*(leaf_.y>.77?.72+.5*fract(leaf_.y*46.+abs(leaf_.x)*.9):1.);`:`
-     diffuseColor.rgb=tone*mix(mix(.62,.94,air_.z),mix(1.20,1.02,air_.z),smoothstep(0.,.85,leaf_.y))*(1.-.20*smoothstep(.34,.0,abs(leaf_.x))*(1.-air_.z));`)
+     diffuseColor.rgb=tone*mix(mix(.62,.94,air_.z),mix(1.30,1.06,air_.z),smoothstep(0.,.85,leaf_.y))*(1.-.20*smoothstep(.34,.0,abs(leaf_.x))*(1.-air_.z));`)
     .replace('#include <normal_fragment_begin>',`
      own_=normalize(vNormal);vec3 up_=normalize((viewMatrix*vec4(-lean_.x,1.,-lean_.y,0.)).xyz);
      // From afar the light falls on the field as a whole.

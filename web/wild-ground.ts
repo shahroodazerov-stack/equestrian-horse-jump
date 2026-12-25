@@ -35,7 +35,7 @@ const N=64,LOD=[1,2,4,8]
 export const seat={at:undefined as T.IUniform<T.Vector3>|undefined}
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
  const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
- const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
+ const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
   deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
@@ -45,7 +45,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
    ${low?'#define PLAIN':''}
    ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${heldShader}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
-   vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity,still_,sward_=0.;
+   vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity,still_,sward_=0.,lean_=1.;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
     if(w<.01)return;float k=1./size_[l];vec4 c=textureGrad(sheet,vec3(p*k,float(l)),px*k,py*k);vec3 n=textureGrad(slopes,vec3(p*k,float(l)),px*k,py*k).xyz;
     // Sand keeps its grain but not the twigs and shells of the scan, which would repeat.
@@ -55,11 +55,11 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
    // metres on, and a plain mipmap would leave flat paint there. So the pattern grows with the pixel, one octave melting
    // into the next, and only its contrast falls off: from bunch to bunch, as the eye gathers it.
    void turf(float w,vec2 p,vec2 px,vec2 py,vec3 green,float d){
-    if(w<.01)return;float foot=sqrt(length(px)*length(py)),z=clamp(log2(max(foot/.0034,1.)),0.,2.99),k=floor(z),part=smoothstep(.15,.85,z-k),s0=exp2(-k)/${size[1].toFixed(1)},s1=s0*.5,far_=1.-smoothstep(16.,75.,d);
+    if(w<.01)return;float foot=sqrt(length(px)*length(py)),z=clamp(log2(max(foot/.0034,1.)),0.,1.99),k=floor(z),part=smoothstep(.15,.85,z-k),s0=exp2(-k)/${size[1].toFixed(1)},s1=s0*.5,far_=mix(1.,.52,smoothstep(5.,15.,d))*(1.-smoothstep(16.,85.,d));
     mat2 R0=k<.5?mat2(1.,0.,0.,1.):k<1.5?mat2(.777,-.629,.629,.777):mat2(.208,-.978,.978,.208),R1=k<.5?mat2(.777,-.629,.629,.777):k<1.5?mat2(.208,-.978,.978,.208):mat2(-.454,-.891,.891,-.454);
     vec3 u0=vec3(R0*p*s0+k*.37,${layer.meadow}.),u1=vec3(R1*p*s1+(k+1.)*.37,${layer.meadow}.);vec2 x0=R0*px*s0,y0=R0*py*s0,x1=R1*px*s1,y1=R1*py*s1;
     vec4 c=mix(textureGrad(sheet,u0,x0,y0),textureGrad(sheet,u1,x1,y1),part);vec3 n0=textureGrad(slopes,u0,x0,y0).xyz,n1=textureGrad(slopes,u1,x1,y1).xyz;vec2 n=mix((n0.xy*2.-1.)*R0,(n1.xy*2.-1.)*R1,part);
-    vec3 r=c.rgb/means[${layer.meadow}];float l=dot(r,vec3(.3,.6,.1));r=mix(vec3(l),r,.55);r=mix(vec3(1.),pow(max(r,vec3(.02)),vec3(mix(1.,1.30,part*(1.-part)*4.))),mix(.26,.92,far_));
+    vec3 r=c.rgb/means[${layer.meadow}];float l=dot(r,vec3(.3,.6,.1));r=mix(vec3(l),r,.55);r=mix(vec3(1.),pow(max(r,vec3(.02)),vec3(mix(1.,1.30,part*(1.-part)*4.))),mix(.14,.95,far_));
     w=pow(w,1.4)*exp(5.*(c.a-.5)*w*(1.-w)*4.);sumC+=w*green*r;sumN+=w*n*.9*far_;sumA+=w*mix(1.,mix(n0.z,n1.z,part),far_);sumW+=w;}
   `+s.fragmentShader.replace('#include <map_fragment>',`{
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 ch=texture2D(chart,uv);vec2 hl=texture2D(relief_,(uv*(cells-1.)+.5)/cells).rg;
@@ -88,12 +88,12 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     // The track: bare in the middle, with grass creeping back in.
     {float fine_=1.-smoothstep(18.,60.,d),tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.48+noise(q*1.7+13.)*.52,edge=1.30+.75*noise(q*.17)+.95*(tear-.5)+.35*(mid-.5);over=route-edge-.08;fine=fine_;
      // Bare where most of them galloped. Turf holds on in islands. The fringe is wide here, and the relief of both layers cuts it.
-     torn=tornAt(q,route,mid,fine_,${keepsAt(b.bare)});worn=smoothstep(-.34,.30,torn)*.96;
+     torn=tornAt(q,route,mid,fine_,${keepsAt(b.bare)});worn=smoothstep(-.40,.58,torn)*.97;
      worn=mix(worn,max(kept.w*(.55+.6*n1),worn*.45),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
     vec4 root_=vec4(0.);if(wood>.03&&d<70.){root_=rootAt(q)*(1.-smoothstep(45.,70.,d));}
     float leafy=${needle?'max(littered(q,wood,n1),.75*root_.x)':'smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))'}*(1.-.75*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
-    ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`turf(g_,q,px,py,grass,d);sward_=g_;`}
+    ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`turf(g_,q,px,py,grass,d);sward_=g_*(1.-.35*away);{vec2 to_=q-cameraPosition.xz;lean_=1.+.16*dot(to_,normalize(sunAt.xz))/max(length(to_),.1)*smoothstep(4.,16.,d);}`}
     ${needle?`// Needles, bark and twigs, with cushions of moss where the ground stays damp.
     float cushion=smoothstep(.62-.40*${needle[3].toFixed(2)},.74-.40*${needle[3].toFixed(2)},noise(q*.52+71.)*.55+noise(q*2.1+17.)*.45)*(1.-root_.x);
     lay(leafy*(1.-rock)*(1.-shore)*(1.-worn)*(1.-${b.litter===layer.leaves?'.62*cushion-.30':'cushion'}),${layer.litter},q,px,py,vec3(${needle.slice(0,3).join(',')})/means[${layer.litter}]*(.62+.76*mid)*mix(1.,.72,root_.x),1.3);`:'float cushion=1.;'}
@@ -104,7 +104,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     ${wild?.scree?`{// Below the crags lies what the frost has broken off.
      float scree=smoothstep(.16,.30,tilt+.10*(big-.5))*(1.-rock)*smoothstep(.46,.58,noise(q*.055+33.)*.7+noise(vec2(q.x+q.y,q.x-q.y)*.21)*.3)*smoothstep(5.,9.,route)*(1.-shore)*${wild.scree.toFixed(2)};g_*=1.-scree;lay(scree,${layer.pebbles},q*.62,px*.62,py*.62,vec3(.62,.60,.57)/means[${layer.pebbles}]*.42*(.7+.6*mid),1.5);}`:''}
     lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(1.14)'}*(.86+.28*mid),1.);
-    lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.420,.350,.252)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
+    lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.420,.350,.252)/means[${layer.sand}]`:''}${r.c.land==='autumn'?'*vec3(.74,.86,.94)':''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
     // Roots come out of the soil beside the trunk. Bark is grey where feet and rain have polished it.
     {float k=root_.y*(1.-worn)*(1.-mown);col=mix(col*(1.-.45*root_.x*(1.-root_.y)),vec3(.118,.098,.076)*(.55+.8*noise(q*vec2(19.,23.))),k*.85);slope_+=vec2(root_.z,-root_.w)*k*1.3;cavity*=1.-.40*root_.x*(1.-root_.y);}
@@ -157,14 +157,14 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
       vec2 warp=bent(q),crown=crownAt(q,warp,share);
       col=mix(col,turfTone(q,col,crown.y*wide_),turf_);
       // Tufts a hand and a stride wide, soft, for the middle distance.
-      float soft_=noise(q*3.3+vec2(4.,9.))*.42+noise(q*7.9+31.)*.30+noise(q*1.25+77.)*.28;col*=mix(1.,.70+.60*soft_,turf_*wide_*mix(.95,.35,near_));
-      col*=mix(1.,${low?'.80':'.58'},near_*turf_);
+      float soft_=noise(q*3.3+vec2(4.,9.))*.42+noise(q*7.9+31.)*.30+noise(q*1.25+77.)*.28;col*=mix(1.,.78+.44*soft_,turf_*wide_*mix(.95,.35,near_));
+      col*=mix(1.,${low?'.86':'.74'},near_*turf_);
       ${low?'':`if(d<26.&&crown.y>.001)cavity*=1.-.25*crown.y*turf_*(1.-smoothstep(14.,26.,d));`}
      }}
     // The sod breaks off a hand high: roots and dark soil under its rim, its shade on the earth, crumbs that fell off it.
     if(torn>-.5&&d<46.&&mown<.5){float show=(1.-smoothstep(26.,46.,d))*(1.-shore)*(1.-rock);vec2 L=normalize(sunAt.xz);float t2_=tornAt(q+L*.075,texture2D(chart,uv+L*.075/box.zw).r*16.,mid,fine,${keepsAt(b.bare)});
-     float cut=smoothstep(-.06,.05,torn)*smoothstep(.30,.10,torn),shade_=smoothstep(-.02,.14,torn)*smoothstep(.12,-.10,t2_)*step(.0001,torn-t2_);
-     col=mix(col,vec3(.052,.036,.022)*(.6+.9*noise(q*vec2(57.,61.))),cut*.72*show);open_*=1.-.72*shade_*show;
+     float cut=smoothstep(.02,.12,torn)*smoothstep(.34,.14,torn)*smoothstep(.30,.62,noise(q*2.9+11.)),shade_=smoothstep(.02,.22,torn)*smoothstep(.16,-.10,t2_)*step(.0001,torn-t2_);
+     col=mix(col,vec3(.052,.036,.022)*(.6+.9*noise(q*vec2(57.,61.))),cut*.50*show);open_*=1.-.58*shade_*show;
      float crumb=noise(q*41.)*.6+noise(q*83.+7.)*.4,lie_=smoothstep(.61,.70,crumb)*smoothstep(.02,.12,torn)*smoothstep(.95,.25,torn)*(1.-smoothstep(9.,20.,d));col=mix(col,vec3(.092,.062,.040)*(.7+.9*noise(q*57.+3.)),lie_*.8*show);cavity*=1.-.3*cut*show;}`}
     // What the trees have dropped: petals or leaves, one by one near the lens and as a tint further off.
     ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*(1.-.93*mown)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
@@ -199,7 +199,7 @@ ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.95,${sandy?'.055':'mix(.34,.05,still_)'},shine);`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(sumN.x,0.,-sumN.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.42,.9,shine);material.specularF90=mix(.14,.8,shine);')
-   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_*mix(1.,1.30,sward_);reflectedLight.directSpecular*=open_*(1.-.8*sward_);reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${sandy?'':'{\n    // A film on mud is no mirror: what the sky gives it comes back muddy. Blue on red earth would be violet.\n    vec3 sky_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(sky_,dot(sky_,vec3(.28,.60,.12))*vec3(1.,.95,.76),min(1.,shine*3.)*(1.-.35*still_));reflectedLight.directSpecular*=mix(vec3(1.),vec3(.62,.56,.44),min(1.,shine*3.)*(1.-still_));float shade_=dot(reflectedLight.indirectDiffuse,vec3(.28,.60,.12));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,shade_*vec3(1.04,1.,.78),.70*shine);}'}${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
+   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_*mix(vec3(1.),vec3(.82,.88,.56)*lean_,sward_);reflectedLight.directSpecular*=open_*(1.-.8*sward_);reflectedLight.indirectDiffuse*=cavity*mix(vec3(1.),vec3(.84,.88,.70),sward_);reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${sandy?'':'{\n    // A film on mud is no mirror: what the sky gives it comes back muddy. Blue on red earth would be violet.\n    vec3 sky_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(sky_,dot(sky_,vec3(.28,.60,.12))*vec3(1.,.95,.76),min(1.,shine*3.)*(1.-.35*still_));reflectedLight.directSpecular*=mix(vec3(1.),vec3(.62,.56,.44),min(1.,shine*3.)*(1.-still_));float shade_=dot(reflectedLight.indirectDiffuse,vec3(.28,.60,.12));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,shade_*vec3(1.04,1.,.78),.70*shine);}'}${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
  }
  m.customProgramCacheKey=()=>'wild-ground-'+r.c.land+low
  return m
