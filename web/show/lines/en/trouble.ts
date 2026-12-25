@@ -376,10 +376,15 @@ export const trouble=[
   b1:['Just leave it and jump.'],b2:['Oh, that’s horrible, over these.'],b3:['Don’t look down for it.']
  }),
  ...caller('found',{a1:['Foot back in.'],a2:['Got the stirrup back.'],a3:['And it’s back.']}),
+ // Most of the time only the seat was lost for a stride. Nobody is nearly off then.
  ...caller('unseated',{
-  a1:['Nearly off.'],a2:['{Last} is right up {his} neck.',{force:[.5,1]}],a3:['Hanging on there.'],a4:['Oh. No, still on.']
+  a5:['Bit loose in the saddle there.',{force:[0,.33]}],a6:['A bump in the saddle.',{force:[0,.33]}],
+  a1:['Nearly off.',{force:[.33,1]}],a2:['{Last} is right up {his} neck.',{force:[.5,1]}],a3:['Hanging on there.',{force:[.33,1]}],a4:['Oh. No, still on.',{force:[.33,1]}]
  }),
- ...expert('unseated',{b1:['Hold on to the mane.'],b2:['How {is} {she} still on.']}),
+ ...expert('unseated',{
+  b3:['Sit down, shoulders back.',{force:[0,.33]}],b4:['Got left behind a touch there.',{force:[0,.33]}],
+  b1:['Hold on to the mane.',{force:[.33,1]}],b2:['How {is} {she} still on.',{force:[.33,1]}]
+ }),
  ...caller('fall',{
   a1:['Oh, {last} is off.'],a2:['{Last} is off. The horse is fine.',{cause:'rider'}],a3:['Oh, that’s a fall.'],a4:['A fall, so let’s give them a moment.']
  }),

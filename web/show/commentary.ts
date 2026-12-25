@@ -29,8 +29,8 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'foe'
  // The last two fences of a round that is still clear.
  |'home'
- // He rides beside his line.
- |'lost'
+ // He rides beside his line, and after a while he is still looking for it.
+ |'lost'|'still'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -158,8 +158,9 @@ export class Commentary{
  private homed=new Set<number>()
  // He is riding beside his line: then nobody says how well it is going.
  private lost=false
+ private strayed=0
  // It is said when it happens, whatever they had planned for later.
- stray(lost:boolean,now:number){if(lost&&!this.lost)this.think=Math.min(this.think,now+12);this.lost=lost}
+ stray(lost:boolean,now:number){if(lost&&!this.lost){this.think=Math.min(this.think,now+12);this.strayed=now}this.lost=lost}
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
@@ -289,6 +290,8 @@ export class Commentary{
  }
  private react(cue:Group,m:Moment,wait:number){
   // A pole on the ground is said first and to its end, unless the round stops there.
+  // A stride without a seat is nothing much. Every third one is worth a word, and none of them stops another sentence.
+  if(m.kind==='unseated'&&(m.value??0)<.33&&(this.busy>m.tick||this.cue||this.roll('seat',m.tick)>.35))return
   if(!grave.has(m.kind)){
    if(fallen.has(this.cue!))return
    const s=this.said.at(-1);if(big.has(m.kind)&&!(s&&s.until>m.tick&&fallen.has(s.group)))this.hush(m.tick)
@@ -389,8 +392,9 @@ export class Commentary{
    if(!done&&room<2.2&&cue!=='stop')this.think=Infinity
    return
   }
-  // Beside the line there is one sentence about that, and otherwise nothing.
-  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')&&this.pick({lost:9},4,{...f,lost:true}))this.think=this.busy+rate;return}
+  // Beside the line there is one sentence about that, and otherwise nothing. Only whoever looks for his fence for a
+  // long time is not left alone with it.
+  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')?this.pick({lost:9},4,{...f,lost:true}):t-Math.max(this.strayed,this.said.at(-1)?.until??0)>10*rate&&(this.pick({still:9},6,{...f,lost:true})||this.pick({still:9},6,{...f,lost:true},true)))this.think=this.busy+rate;return}
   // The gap itself. Nothing may run into the last strides.
   const room=left-1.05;if(room<1.25)return
   if(this.dare(room))return
