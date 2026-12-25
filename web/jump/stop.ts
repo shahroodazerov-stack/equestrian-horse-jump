@@ -26,13 +26,15 @@ export const hangs=({t,until,hard}:Halt)=>hard*(-.17*smooth((t-.03)/.18)*(1-smoo
 // A hoof that slides: from where and when, which way, how fast, how much slower every second, and for how long.
 export type Furrow={x:number,v:number,dir:number,tick:number,limb:number,speed:number,rate:number,seconds:number}
 export type Slide={tick:number,x:number,v:number,dir:number,from:number,far:number}
-// The hind feet plough until he stands. A forefoot digs in where it comes down and gives way for a hand's breadth.
+// The hind feet plough until he stands. A forefoot digs in where it comes down and gives way for a hand's breadth. On top of the brake the sand
+// takes 1.7 m/s from him in every second: without that the furrow ran 28 cm out ahead of the hoof that makes it.
+const SAND=1.7
 export function furrows(slide:Slide,step?:{x:number,v:number,tick:number,limb:number}):Furrow[]{
  const {tick,x,v,dir,from,far}=slide,all=halt(0,from,far);if(!all||all.hard<.25)return []
- const rate=from/all.until,f=Math.sin(dir),b=Math.cos(dir),after=(t:number)=>from*t-.5*rate*t*t
+ const rate=from/all.until+SAND,f=Math.sin(dir),b=Math.cos(dir),after=(t:number)=>from*t-.5*rate*t*t
  if(step){const t=(step.tick-tick)/120,speed=from-rate*t;return t<0||speed<.8?[]:[{...step,dir,speed:speed*.8,rate:speed*.8/.14,seconds:.14}]}
  return ([[0,.19,-.36,-.167],[2,.22,-.44,.167]] as const).flatMap(([limb,starts,ahead,side])=>{
-  const on=after(starts)+ahead,seconds=all.until-starts
-  return seconds<.05?[]:[{x:x+f*on+b*side,v:v+b*on-f*side,dir,tick:tick+120*starts,limb,speed:from-rate*starts,rate,seconds}]
+  const on=after(starts)+ahead,seconds=from/rate-starts
+  return seconds<.03?[]:[{x:x+f*on+b*side,v:v+b*on-f*side,dir,tick:tick+120*starts,limb,speed:from-rate*starts,rate,seconds}]
  })
 }

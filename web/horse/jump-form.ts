@@ -137,12 +137,12 @@ export function jumpShape(since:number,until:number,push:number,ready:number,for
  // Head and neck come up against the weight that falls on the forehand.
  const catching=smooth((.15-until)/.16)*smooth((.34+until)/.30)
  // The neck of his own begins when the forehand is up and ends where it has to come back.
- const down=(manner.stretch??0)*smooth((flight-.02)/.38)*smooth((until+.06)/.30)*(1-.8*deep)*(1-.6*long)
+ const down=(manner.stretch??0)*smooth((flight-.02)/.48)*smooth((until+.06)/.30)*(1-.8*deep)*(1-.6*long)
  const rise=smooth(since/(.9*push))*smooth((.62-flight)/.55),fall=smooth((flight-.45)/.45)*smooth((until+.22)/.22)
  return {
   pitch:rise*(.21*deep-.17*long-.055*tired+.05*over)+fall*(-.14*deep+.13*long+.05*tired-.05*over)-.17*(manner.kicks??0)*smooth((flight-.36)/.34)*smooth((until+.11)/.20),
   neck:.250*catching+crest*(.24*deep+.01*long-.19*tired+.05*over-.40*(manner.round-1)-.21*free+.15*stiff)+.02*rise*long-down,
-  head:-.150*catching+crest*(-.17*deep+.33*long+.05*tired-.06*over+.17*(manner.round-1)+.10*free-.09*stiff)+.22*rise*long+.75*down-(manner.flex??0)*smooth((flight-.02)/.38)*smooth((until+.06)/.30),
+  head:-.150*catching+crest*(-.17*deep+.33*long+.05*tired-.06*over+.17*(manner.round-1)+.10*free-.09*stiff)+.22*rise*long+.75*down-(manner.flex??0)*smooth((flight-.02)/.48)*smooth((until+.06)/.30),
   chest:-.085*crest*round,
   tuck:.135*sit-.060*open+.090*crest*round-.095*kick,
   arch:.006*sit+.034*crest*round,

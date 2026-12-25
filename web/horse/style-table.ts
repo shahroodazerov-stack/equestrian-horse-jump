@@ -43,7 +43,7 @@ export type Style=Manner&{
 }
 export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6,
  // Over the fence the bow that every book draws: neck and nose go down to the rail and the loin comes up behind the saddle.
- top:Object.freeze({stretch:.42,basket:.60,tucks:.35})})
+ top:Object.freeze({stretch:.38,basket:.60,tucks:.35})})
 const of=(s:Partial<Style>):Readonly<Style>=>Object.freeze({...plain,...s})
 
 // The six everybody knows, in the order of mounts. The differences are as large as those between
