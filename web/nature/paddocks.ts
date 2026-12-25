@@ -111,10 +111,12 @@ function planks(){
    {bool post=part_.x>4.5;vec2 q=post?vec2(plank_.y*2.,plank_.x*30.):vec2(plank_.x*2.2,plank_.y*30.);float d=length(vViewPosition),near_=smoothstep(34.,8.,d),grain=noise(q*vec2(1.,3.))*.55+noise(q*vec2(3.1,9.))*.45,worn=noise(vec2(plank_.x*.55,plank_.y*4.+part_.x*7.))*.6+noise(q*vec2(1.7,1.1))*.4;
    float white=step(.2,diffuseColor.r);vec3 bare=vec3(.235,.215,.185)*(.6+.7*grain);
    // Black paint goes grey on the upper edges and flakes at the nails, white paint shows the weather below them.
-   float gone=smoothstep(.70,.86,worn+.16*part_.y+.10*(grain-.5))*mix(.50,.30,white);
+   float gone=smoothstep(.70,.86,worn+.16*part_.y+.10*(grain-.5))*mix(.30,.30,white);
    diffuseColor.rgb=mix(diffuseColor.rgb*(1.+near_*(grain-.5)*mix(.9,.22,white)),bare,gone);
    float moss=smoothstep(.45,-.02,plank_.y+.25*(worn-.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.085,.030),moss*.55);
    if(!post){float n=min(fract(plank_.x/${board.toFixed(2)}),1.);diffuseColor.rgb*=1.-.0*n;}}`)
+  // Creosote drinks the light: no sheen of the sky on black boards.
+  s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.35;material.specularF90=.35;')
  }
  m.customProgramCacheKey=()=>'four-board';return m
 }
@@ -135,7 +137,7 @@ function rockFence(fine:boolean,seed:number){
 // Where the ground breaks open: beds of grey limestone lie one behind the other like steps, worn round by the rain,
 // with fern and moss in the seams and water that comes out under the lowest of them.
 function ledges(low:boolean){
- const k=new Kit(),q=rand(6113),grey:C=[.335,.325,.295],moss:C=[.075,.105,.022];k.far=low
+ const k=new Kit(),q=rand(6113),grey:C=[.185,.180,.160],moss:C=[.075,.105,.022];k.far=low
  for(let row=0;row<4;row++){const n=[7,8,6,4][row],y=[.05,.50,.98,1.42][row];for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,x=u*(5.4-.75*row)+.5*(q()-.5),zz=1.7-1.25*row-.9*u*u+.45*(q()-.5),w=11/n*(.88+.4*q())*(1-.1*row),t=.50+.22*q();if(row&&q()<.13)continue
   stone(k,x,y-.22,zz,w,t+.18,1.7+.7*q(),tone(grey,.74+.42*q()),i*2.7+row*5.1,.22*(q()-.5)-.25*u,0,low?6:11)
   if(!low&&q()<.24)k.tuft(x+.5*(q()-.5),y+t-.10,zz-.2,.20,moss,i*1.7+row,.35)
@@ -149,11 +151,11 @@ const breaks:readonly (readonly [number,1|-1])[]=[[256,-1],[336,1],[556,-1],[625
 export function broken(r:Relief,keep:readonly {x:number,v:number,r:number}[]){
  const way=wayOf(r),p:[number,number,number]=[0,0,0],q=rand(977),{f,r:river}=riverOf(r.c)!,out:T.Matrix4[]=[]
  for(const [m,side] of breaks)for(let i=0;i<5;i++){
-  const line=lineAt(side,m),off=(line>17.5?11.5:line+5.5)+i*2.2,size=.95+.5*q();way.point(m+(q()-.5)*7,off*side,p);const [x,v,a]=p,[s,t]=f.local(x,v);if(line>17.5&&off>line-5)break
+  const line=lineAt(side,m),off=(line>17.5?11.5:line+5.5)+i*2.2,size=.70+.4*q();way.point(m+(q()-.5)*7,off*side,p);const [x,v,a]=p,[s,t]=f.local(x,v);if(line>17.5&&off>line-5)break
   if(r.near(x,v)<7.6||Math.abs(t-river.centre(s))<river.wide(s)+8||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+3))continue
   // The beds dip with the ground. Their steps look to the ride and a little towards him who comes.
   const e=3,nx=-(r.height(x+e,v)-r.height(x-e,v))/(2*e),nz=(r.height(x,v+e)-r.height(x,v-e))/(2*e),up=new T.Vector3(nx,1,nz).normalize(),b=a+side*(Math.PI/2+.45),z=new T.Vector3(Math.cos(b),0,-Math.sin(b)).projectOnPlane(up).normalize(),X=up.clone().cross(z)
-  out.push(new T.Matrix4().makeBasis(X.multiplyScalar(size),up.clone().multiplyScalar(size*.9),z.multiplyScalar(size)).setPosition(x,r.height(x,v)-.06,-v));keep=[...keep,{x,v,r:7}];break
+  out.push(new T.Matrix4().makeBasis(X.multiplyScalar(size),up.clone().multiplyScalar(size*.52),z.multiplyScalar(size)).setPosition(x,r.height(x,v)-.20,-v));keep=[...keep,{x,v,r:7}];break
  }
  return out
 }

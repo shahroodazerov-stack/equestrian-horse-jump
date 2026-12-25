@@ -54,7 +54,7 @@ const stallionBarn:Build=({k,low,q,at})=>{
   const R_=(u:number)=>(W/2+.2)*(1-u)**1.55+.03,hh=1.55*b;for(let j=0;j<(low?2:5);j++){const m=low?2:5,u=j/m,v=(j+1)/m;for(const [A,B,D,E] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]])k.face([A*R_(u),y+1.4*b+hh*u,zz+B*R_(u)],[D*R_(u),y+1.4*b+hh*u,zz+E*R_(u)],[D*R_(v),y+1.4*b+hh*v,zz+E*R_(v)],[A*R_(v),y+1.4*b+hh*v,zz+B*R_(v)],L.shingle,seam)}
   const g=y+1.4*b+hh;k.box(0,g+.35,zz,.05,.8,.05,L.plain,[.40,.30,.11]);k.box(0,g+.18,zz,.17,.17,.17,L.plain,gold,.8);k.box(.05,g+.62,zz,.95*b,.10,.03,L.plain,[.40,.30,.11]);k.box(-.42*b,g+.62,zz,.22,.30,.03,L.plain,[.40,.30,.11])}
  // The drive, in white boards that follow the ground.
- for(const e of [-1,1]){let last:P|undefined;const m=low?5:10;for(let i=0;i<=m;i++){const zz=z+5+i*(25/m),x=e*(4.7+3.4*(1-i/m)**3),g=at(x,zz),p:P=[x,g,zz];k.box(x,g+.55,zz,.13,1.75,.13,L.boards,ivory);if(last)for(const y of low?[.45,1.15]:[.32,.64,.96,1.27])k.beam([last[0],last[1]+y,last[2]],[x,g+y,zz],low?.2:.145,L.boards,ivory,.03);last=p}}
+ for(const e of [-1,1]){let last:P|undefined;const m=low?5:10;for(let i=0;i<=m;i++){const zz=z+5+i*(20/m),x=e*(4.7+3.4*(1-i/m)**3),g=at(x,zz),p:P=[x,g,zz];k.box(x,g+.55,zz,.13,1.75,.13,L.boards,ivory);if(last)for(const y of low?[.45,1.15]:[.32,.64,.96,1.27])k.beam([last[0],last[1]+y,last[2]],[x,g+y,zz],low?.2:.145,L.boards,ivory,.03);last=p}}
  for(let i=0;i<(low?0:16);i++){const e=i%2?1:-1,x=e*(w/2+.45),zz=-z+1.2+(d-2.4)*(i>>1)/7;k.tuft(x,at(x,zz)+.22,zz,.42,i%3?[.070,.125,.034]:[.56,.50,.40],i*2.3,.85)}
 }
 const mix=(a:C,b:C,u:number):C=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]
@@ -201,7 +201,7 @@ export const kentucky:readonly Place[]=[
  {name:'Tobacco barn',size:1.15,part:.165,off:[27,46],room:17,build:tobaccoBarn,tall:12,far:800,turn:.42,path:[0,13]},
  {name:'Covered bridge',part:0,ford:[0,46],across:true,room:15,build:coveredBridge,tall:7,far:700},
  {name:'Gate with four boards',size:1.25,part:.375,gate:7,room:0,build:boardGate,tall:4},
- {name:'Stallion barn',size:1.15,part:.425,off:[48,92],room:19,build:stallionBarn,tall:12,far:1100,turn:.22,path:[0,17],trees:[-1,1].flatMap(e=>[23,33,43].map((z,i)=>[i%2?'oak1+':'oak0+',e*(9.4+.6*(i%2)),z+(e>0?2:0),15.5+i%2] as Own))},
+ {name:'Stallion barn',size:1.15,part:.945,off:[62,100],room:19,build:stallionBarn,tall:12,far:1100,turn:.22,path:[0,17],trees:[-1,1].flatMap(e=>[23,33,43].map((z,i)=>[i%2?'oak1+':'oak0+',e*(9.4+.6*(i%2)),z+(e>0?2:0),15.5+i%2] as Own))},
  {name:'House with the columns',size:1.25,part:.52,great:true,off:[66,115],room:21,build:columnHouse,tall:15,far:1200,path:[0,15],trees:[-1,1].flatMap(e=>[-2,13,27,41].map((z,i)=>[i%2?'oak1+':'oak0+',e*(24+(i===0?1:0)-i*.8),z,16.5] as Own))},
  {name:'Wind pump',size:1.25,part:.66,off:[17,30],room:8,build:windPump,tall:12,far:700},
  {name:'Lower barn',size:1.05,part:.78,off:[30,52],room:17,build:tobaccoBarn,tall:12,far:800,turn:-.35}
