@@ -38,7 +38,8 @@ const feel={
 }
 export type Groom=ReturnType<typeof groom>
 export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
-export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=stands,place=V(),side=-1,say=()=>{}}:{soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
+// `open`: how far the lens is opened for the coat he has. A dark bay needs more light than a chestnut.
+export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=stands,place=V(),side=-1,open=1,say=()=>{}}:{open?:number,soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:set.low}),head=eye(seed),air=motes(set.world,set.sun),unshoe=shod(l.feet),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>(),he=answer(m,seed)
  const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0,behind:0,nose:9,lacks:0,gap:9,at:0,round:0}
@@ -55,11 +56,11 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   const a=s.along+.22*s.behind*s.wide,front=ease((a-.35)/.4)
   if(s.holding>=0&&s.lifted>.02){
    const fore=s.holding%2===1,z=(s.holding<2?-1:1),u=ease(s.lifted),far=V(fore?.02:-1.32,1.02,z*.62),at=V(fore?.33:-.93,.47,z*.16),home=V(a-.24,1.60,flank*(.24+feel.arm)),to=V(a+.05,1.42,flank*.12)
-   return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(feel.wide,44,u),open:.010,bright:feel.bright}
+   return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(feel.wide,44,u),open:.010,bright:feel.bright*open}
   }
   // Whoever is bent down to the belly stands up when he says something, or one would see a flank and no face.
   const b=ease(s.bent)*(1-.72*ease(s.wide)*(1-s.low)),w=b*s.low,out=feel.back*(s.wide+s.more)*(1-.6*b)+feel.gives*ease(he.state.bliss)+.030*he.state.nudge
-  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.20*s.low,b),flank*(.24+feel.arm+.12*b-.20*w+out)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.46-.26*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
+  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.20*s.low,b),flank*(.24+feel.arm+.12*b-.20*w+out)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.46-.26*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright*open}
  }
  // On a phone held upright there is only room for a hand's breadth of neck beside the brush. There one stands
  // farther back with a wider lens, and turns a little to his head, or one would brush a horse without a face.
@@ -70,7 +71,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  // you, or one would brush his other side in his own shade.
  let door:T.Vector3|undefined
  // So low a light runs along him, and with the shade of the ring there were rows of dots in it.
- const shade=set.sun.shadow,was={normal:shade.normalBias,bias:shade.bias};shade.normalBias=.024;shade.bias=-.0009
+ const shade=set.sun.shadow,was={normal:shade.normalBias,bias:shade.bias};shade.normalBias=.017;shade.bias=-.0007
  function daylight(dt:number){
   const to=flank<0?0:1;if(s.round===to)return
   door??=set.sun.position.clone();s.round=to>s.round?Math.min(to,s.round+dt/1.7):Math.max(to,s.round-dt/1.7);const u=1-2*ease(s.round)

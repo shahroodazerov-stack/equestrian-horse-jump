@@ -13,6 +13,7 @@ import {groom,type Groom} from '../../web/yard/barn/groom'
 import {wear} from '../../web/yard/barn/arm'
 import {daylight} from '../../web/yard/barn/hour'
 import {workday,worklight} from '../../web/yard/barn/workday'
+import {metered} from '../../web/yard/barn/key'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 import {gate,type Gate} from '../../web/yard/barn/gate'
 import {lead} from '../../web/yard/barn/lead'
@@ -64,7 +65,7 @@ export async function fixed(set:Stage){
   async groom(look:Horse,f:Fields):Promise<Show>{
    if(!hay)set.world.add((hay=haystacks()).root);hay.show(f.hay!=='0')
    wear((f.wear??'wool') as never)
-   const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
+   const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{open:metered(look.coat??'bright').lens,soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
    // The light of the game: hour= and wet= as in the yard, light=game without what grooming makes of it.
    {const d=daylight({at:Number(f.hour??10.5),wet:Number(f.wet??0)},Number(f.week??20));set.shine(f.light==='game'?d:workday(d));if(f.light!=='game')worklight(set,d)}
    let clock=0

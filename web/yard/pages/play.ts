@@ -22,7 +22,7 @@ import {feed} from '../barn/feed'
 import {groom} from '../barn/groom'
 import {hang,type Hanging} from '../barn/hung'
 import type {Hand} from '../barn/input'
-import {faceLight} from '../barn/key'
+import {faceLight,metered} from '../barn/key'
 import {lead} from '../barn/lead'
 import {meeting,type Meeting} from '../barn/meet'
 import {helper,openHand} from '../barn/palm'
@@ -202,7 +202,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   }
   const light=set.light??models.full
   if(kind==='groom'||kind==='feed'){set.world.add(hay.root);hay.show(true)}
-  if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
+  if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{open:metered(g.look.coat??'bright').lens,soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
   else{const scene=await lead(set,l,m,{field:1,say});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate);prizes=ribbons(scene.box,g.won??[],g.fresh??0,set.low);thrifty(prizes.root)}
   // Outside it is day, whatever the hour was. Away from the door the light comes from the window.
