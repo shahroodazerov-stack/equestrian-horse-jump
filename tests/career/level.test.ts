@@ -10,6 +10,8 @@ import * as K from '../../web/career'
 import {advice,later,setLevel,since} from '../../web/career/level'
 import {measure,old,share,speed} from '../../tools/career/strength'
 import {checked,fresh} from '../../web/vault'
+import {stops} from '../../content/circuit'
+import {opened} from '../../web/contest'
 
 // --- The curve -------------------------------------------------------------------
 let last=S.field(0),bend=0
@@ -22,11 +24,14 @@ for(const [tall,real] of Object.entries(S.sport)){const q=share(at.get(100)!.get
 for(const key of ['all','grandprix 130','grandprix 160','speed 110'])for(const [a,b] of [[20,50],[50,80],[80,100],[100,110]]){const p=at.get(a)!.get(key)!,q=at.get(b)!.get(key)!;ok.ok(share(q)>share(p)&&speed(q)>speed(p),`${key}: ${b} is stronger than ${a}`)}
 // The settings of before feel the same as their numbers. The new fields have a
 // few clear rounds less over the low fences and are a little faster, so both
-// are weighed together, each in its own spread from Forgiving to Hard.
+// are weighed together, each in its own spread from Forgiving to Hard. Both on the ground
+// that the numbers of `old` come from: many courses have a kinder beginning since then.
+opened.laid=()=>Object.fromEntries(stops.map((_,site)=>[site,[1e6,0,0]]))
 for(const [i,o] of old.entries()){
  const q=measure(S.before[i],seeds).get('all')!,a=(share(q)-o.clear)/.17,b=(speed(q)-o.speed)/.28
  ok.ok(Math.abs(a+b)<.15,`${o.name}: ${a.toFixed(2)} and ${b.toFixed(2)} together`);ok.ok(Math.abs(a)<.35&&Math.abs(b)<.35,`${o.name}: clear ${share(q).toFixed(3)}, was ${o.clear}, winners ${speed(q).toFixed(2)} m/s, were ${o.speed}`)
 }
+opened.laid=undefined
 // --- The same rider on the same day --------------------------------------------------
 // Whoever is clear at 50 is clear at 100: the number moves everybody the same way.
 const found=(more:Partial<K.Setup>={})=>K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5,...more}),c=found(),y=c.state!

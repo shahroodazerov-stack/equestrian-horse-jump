@@ -68,7 +68,9 @@ const whole=(c:Ctx)=>c.cls.rounds.find(r=>r.sit.class.stage===c.r.sit.class.stag
 // What can be seen from where.
 const views:Record<string,string>={Mesogeia:'Athens','olive trees':'Athens',Soers:'Aachen','clock tower':'Calgary',Rockies:'Calgary',Dublin:'Dublin',Borghese:'Rome','stone steps':'Rome','green steel':'Paris',Yachts:'Monaco','small ring':'Monaco','shells of steel':'Doha',Thames:'London','South Downs':'Hickstead','palace stands':'Versailles',Chantilly:'Chantilly','La Baule':'La Baule','Tall oaks':'Hamburg','two towers, built':'Stockholm',Alpstein:'St. Gallen',Kralingse:'Rotterdam',Baltic:'Falsterbo','Royal palms':'Wellington','surf on':'Miami Beach',Manhattan:'New York','two thousand metres':'Mexico City',Tijuca:'Rio de Janeiro','red pavilion':'Shanghai',Keyaki:'Tokyo','Gum trees':'Sydney','Red rock':'AlUla','Vines behind':'Saint-Tropez','streets away':'Cascais','Cork oaks':'Vejer',Tibidabo:'Barcelona'}
 // Everybody but the player goes by the family name.
-const family=(n:string)=>n.split(' ').slice(1).join(' ')||n,named=(t:string,n:string)=>t.split(/[^\p{L}’'-]+/u).join(' ').includes(family(n))
+const family=(n:string)=>n.split(' ').slice(1).join(' ')||n
+// Whole words only: whoever says Vossberg has not said Vos.
+const named=(t:string,n:string)=>(' '+t.split(/[^\p{L}’'-]+/u).join(' ').replace(/[’']s?(?= |$)/g,'')+' ').includes(' '+family(n).replace(/[’']s?$/,'')+' ')
 export const rules=[
  rule('back rail',at(/back (bar|rail)/i,'rail','rub','why','later'),c=>c.of?.kind==='oxer'&&c.of.plane===1),
  rule('back rail stays',at(/back bar/i,'jump','neat'),c=>c.last?.kind==='oxer'),

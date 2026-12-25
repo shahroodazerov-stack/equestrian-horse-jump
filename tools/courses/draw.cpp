@@ -52,11 +52,15 @@ static double join(const Way&w,const vector<Line>&l,int i){double m=w.gap[i];con
  if(!i)return 10*over(fabs(l[0].x-startX)-5)+5*over(17-m)+3*over(m-26);
  if(q.bend)return 9*over(13-l[i].r)+60*over(.5-q.arc/l[i].r);
  return 1.2*over(m-43)+4*over(m-56)+20*over(27-m)+10*over(11-l[i].r);}
+static const int up=getenv("UP")?atoi(getenv("UP")):-1;
 static double whole(const vector<Line>&l){
  static Way w;for(size_t i=0;i<l.size();i++)if(!extend(w,l,i))return 1e9;finish(w,l);
  double c=railAt(w,0);for(int i=0;i<w.m;i++)c+=stands(w,i)+pass(w,w.g[i],0,w.n)-220;for(size_t i=0;i<l.size();i++)c+=join(w,l,i);
  c+=5*over(fabs(w.right-w.left)-2*pi)+3*over(w.right+w.left-rows.size()*2.3)+.8*over(fabs(w.metres-target)-6);
  double x=w.p[w.n-1].x,y=w.p[w.n-1].y,u=cos(l.back().a),v=sin(l.back().a);c+=30*(over(fabs(x+14*u)-half_+2)+over(y+14*v-north+2)+over(-57-y-14*v));
+ // Asked for by hand, UP=2: the third line looks up the ring, towards what the place is known
+ // for, and nothing stands behind the finish where he pulls up.
+ if(up>=0){c+=400*over(.9-sin(l[up].a));for(int i=0;i<w.m-1;i++){double p=(w.g[i].x-x)*u+(w.g[i].y-y)*v,q=fabs((w.g[i].x-x)*v-(w.g[i].y-y)*u);if(p>-8&&p<20)c+=15*over(6-q);}}
  int cells[6]={};for(int i=0;i<w.m;i++)cells[(w.g[i].x>0?3:0)+min(2,max(0,(int)floor((w.g[i].y+54)/(north+54)*3)))]++;for(int n:cells)c+=7*over(1.5-n)+2*over(n-5.);return c;}
 static void hands(vector<Line>&l,int i){if(!i||rows[i].bend)return;const Row&o=rows[i-1],&q=rows[i];const Line&b=l[i-1];Line&t=l[i];double out=o.along[o.n-1]+o.deep[o.n-1]+7,into=q.part?13.5:11,least=1e9;int bh=t.h,bk=t.k;
  for(int s:{1,-1})for(int e:{1,-1}){double f,r,a,z;if(between(b.x+cos(b.a)*out,b.y+sin(b.a)*out,b.a,t.x-cos(t.a)*into,t.y-sin(t.a)*into,t.a,t.r,s,e,f,r,a,z)&&(f+z)*t.r+r<least){least=(f+z)*t.r+r;bh=s;bk=e;}}t.h=bh;t.k=bk;}
@@ -70,6 +74,7 @@ int main(int c,char**v){
   for(auto&o:row)for(int k=0;k<(i?120:width*2);k++){static Way w;static vector<Line> l;l=o.l;if(i)w=o.w;
    if(!i)l[0]={startX-5+rnd()*10,-29+rnd()*4,pi/2,12,1,1};else if(rows[i].bend){l[i].r=13+rnd()*(rows[i].bend>5?12:7);l[i].h=pm();settle(l,i);}else follow(l,i);
    {const Line&t=l[i];double m=rows[i].along[rows[i].n-1]+3;if(fabs(t.x)>half_-3||t.y>north-3||t.y<-55||fabs(t.x+m*cos(t.a))>half_-3||t.y+m*sin(t.a)>north-3||t.y+m*sin(t.a)<-55)continue;}
+   if(i==up&&sin(l[i].a)<.8)continue;
    int was=i?w.n:0,had=i?w.m:0;if(!extend(w,l,i))continue;double cost=o.c+railAt(w,was)+join(w,l,i);
    for(int j=0;j<had;j++)cost+=pass(w,w.g[j],was,w.n);for(int j=had;j<w.m;j++)cost+=stands(w,j)+pass(w,w.g[j],0,w.n)-220;
    // Fences ask for a little luck, so that the beginnings stay different.

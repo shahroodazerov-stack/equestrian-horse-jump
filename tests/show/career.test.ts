@@ -42,8 +42,9 @@ while(!full()&&c.season<9){
     if(course.mode===1){assert.equal(s,undefined);if(!K.ridden(c,{status:1,score:70,time:200,tired:0})?.again)break;continue}
     assert.ok(s,`nobody speaks in ${k.name}`);other[k.kind]=(other[k.kind]??0)+1
     assert.equal(s.went.length,K.order(y,k,live,t.stage).findIndex(q=>!q.id));assert.ok(s.class.stage==='only'||s.class.stage==='second'&&s.class.part===t.stage+1)
-    const reader=course.land?trail(course.land,'good',false,3).reader:read(again(ride(course,K.buildOf(t.horse),{eye:.1,hand:.12,pace:.2,nerve:.05},other[k.kind])),empty)
-    const talk=comment(en,course,s,other[k.kind]*31,reader.moments,memory);words(s,talk.said)
+    // A place can have a short track beside its long one: what is said belongs to the one that was ridden here.
+    const wild=course.land?trail(course.land,'good',false,3):undefined,reader=wild?wild.reader:read(again(ride(course,K.buildOf(t.horse),{eye:.1,hand:.12,pace:.2,nerve:.05},other[k.kind])),empty)
+    const talk=comment(en,wild?.c??course,s,other[k.kind]*31,reader.moments,memory);words(s,talk.said)
     assert.ok(talk.said.length>3&&talk.said[0].group==='who',`${k.name}: ${talk.said.map(q=>q.text).join(' ')}`);assert.ok(talk.said.some(q=>q.group==='end'||q.group==='out'),`${k.name}: no word at the end`)
     if(process.env.SAY)console.log(k.name,k.kind,t.stage,'\n '+talk.said.map(q=>q.voice[0].toUpperCase()+' '+q.text).join('\n '))
     // The kinds that ask for a call to the team or a place in a tour are said over the same round.

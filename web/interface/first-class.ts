@@ -11,7 +11,7 @@ import {cut,shortened} from '../../content/jumpoff'
 import {field} from '../show.ts'
 import type {Disk} from '../vault'
 import type {Aids} from './aids'
-// London: sand, twelve efforts, no water.
+// London: sand, eleven efforts, no water.
 const site=9,tall=110
 export const firstClass=():Course=>visit(raised(coursesAt(site)[2],tall),site,0,stops[site].sand)
 // The first night: straight after the first jump, before any other lesson, a small Grand

@@ -7,6 +7,7 @@ import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
 import type {Course} from '../../../content/courses'
+import {won} from '../../ride/brave'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {lastOver,mayRoll,rollIn} from './again'
@@ -187,7 +188,10 @@ function record(e:RideEvent){
    const split=splitSheet(app.run.rec).at(-1)
    if(split)notify(tr`${name} · ${minutes(split.duration)} · ${Math.round(split.pace)} m/min`,3)
   }
-  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
+  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt)){
+   const seconds=e.value?0:won(app.course,e.index),{num}=app.course.g[e.index]
+   notify(seconds?tr`Fence ${num} · Direct · ${seconds} s won`:tr`Fence ${num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
+  }
   if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
  }
  if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
