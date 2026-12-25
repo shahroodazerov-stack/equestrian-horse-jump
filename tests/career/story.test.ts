@@ -7,11 +7,12 @@ import {fileURLToPath} from 'node:url'
 import {calendar} from '../../content/season-plan'
 import {classes} from '../../web/contest'
 import {cast,blank,type Fact,type Memory,type Result,type Round} from '../../web/career/facts'
-import {all,checkedMemory,earnest,fear,has,keep,meetings,most,seasonOf,vows,warmth} from '../../web/career/memory'
+import {all,checkedMemory,courseFor,earnest,fear,has,keep,meetings,most,seasonOf,vows,warmth} from '../../web/career/memory'
 import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../../web/career/story'
 import {aims,said as aimLine,type Aim} from '../../web/career/aims'
 import {scenes} from '../../content/story/scenes'
 import {big,bigs} from '../../content/story/found'
+import {question} from '../../content/story/ground'
 import {answers} from '../../content/story/answers'
 import {en} from '../../content/story/en'
 import type {Line} from '../../content/story/text'
@@ -335,6 +336,11 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const m=memory();m.horses[1].owner='philippa';m.facts.push({k:'money',at:stamp(1,10),what:'owing',n:900})
  for(const [where,takes] of [['plan',[0,1]],['evening',[0]]] as const)brings('figure',m,now({where,week:12,cash:-1240,...(where==='evening'?{show:{place:'rome',level:1}}:{})}),[...takes])
  ok.ok(!candidates(m,now({where:'plan',week:12,cash:-700})).some(t=>t.scene==='figure'),'Not for a small sum')
+}
+{ // Luana lent you a rein, and the next time you walk a course with her she gives the way from one fence to the next for it.
+ const s=calendar(1).filter(s=>s.level<2&&s.week>12).flatMap(s=>classes(s).map(c=>({s,c}))).find(({s,c})=>{const g=courseFor({at:stamp(1,s.week),place:s.place,cls:c.kind,tall:c.tall,stage:0});return g&&question(g)})!
+ const m=memory();round(m,{week:s.s.week-6,place:'rome'});m.facts.push({k:'said',at:stamp(1,s.s.week-6),scene:'rein',who:'luana',take:1,answer:0})
+ brings('quits',m,now({where:'walk',week:s.s.week,day:s.c.day,show:s.s,cls:{cls:s.c.kind,tall:s.c.tall,stage:0},here:['luana']}),[2,3])
 }
 { // The last show of an old horse had a name, and then came another one.
  for(const [place,rode,takes] of [['rome',true,[0,1]],['rome',false,[1]],[undefined,true,[2]]] as const){

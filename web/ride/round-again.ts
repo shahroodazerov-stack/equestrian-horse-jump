@@ -59,7 +59,7 @@ const meets=(path:readonly P[],to:Fence,field:readonly Fence[])=>{
  return n
 }
 function way([x,y]:P,{p,d:[dx,dy],num}:Fence,field:readonly Fence[]|undefined,moving:boolean,yaw:number|undefined,sand:readonly Fence[]|undefined,bend:number,free:boolean,turn:1|-1,broad:number,on=1,straight=0):P[]{
- const ring=!field,behind=(field??sand??[]).filter(o=>sand&&ring||o.num!==num).map(o=>[(p[0]-o.p[0])*dx+(p[1]-o.p[1])*dy,Math.abs((o.p[0]-p[0])*dy-(o.p[1]-p[1])*dx)]).filter(([far,side])=>far>0&&side<(ring?4:22)).map(([far])=>ring?far:far-13)
+ const ring=!field,behind=(field??sand??[]).filter(o=>ring?sand&&o.k!==0:o.num!==num).map(o=>[(p[0]-o.p[0])*dx+(p[1]-o.p[1])*dy,Math.abs((o.p[0]-p[0])*dy-(o.p[1]-p[1])*dx)]).filter(([far,side])=>far>0&&side<(ring?4:22)).map(([far])=>ring?far:far-13)
  // In the ring there is seldom room for a turn between two fences of one line. Then he starts
  // behind the other one, goes past it at `gap` metres and takes this one a little from the side.
  const other=ring?Math.min(...behind):Infinity,past=other<27,gap=3.8
@@ -112,7 +112,7 @@ export function skirt(road:readonly P[],g:Fence,fences:readonly Fence[]):P[]{
  for(let round=0;round<3;round++){
   let bent=false
   for(const o of fences){
-   if(o===g||o.num===g.num)continue
+   if(o===g||o.num===g.num||o.k===0)continue // between the posts of start and finish he may ride
    const [dx,dy]=o.d,wide=(o.w??4)/2,off=([a,b]:P)=>(a-o.p[0])*dx+(b-o.p[1])*dy,beside=([a,b]:P)=>(a-o.p[0])*dy-(b-o.p[1])*dx
    for(let i=1;i<path.length;i++){
     const u=off(path[i-1]!),v=off(path[i]!);if(u*v>0||u===v)continue

@@ -240,7 +240,8 @@ export class Run{
    cmd=this.active
   }else{
    this.hand=cmd[0] // what the rider steers himself, before any help adds to it
-   if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
+   // The way back to a fence crosses itself, and where he drifts wide its beginning can lie nearer than its end.
+  if(!judge)this.j=nearest(this.path,s[1],s[2],this.j,54,this.round?4:54)
    if(this.round)this.comeAgain(cmd);else this.rodePast()
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
