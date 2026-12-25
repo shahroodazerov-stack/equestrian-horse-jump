@@ -263,9 +263,9 @@ export class Impacts{
   }else if(e.type===3){
    // Up and over something wide. Not over every oxer, or it would be a tick.
    const g=c.g[e.index],mass=g?g.h+.6*g.l:0
-   if(g?.k===1&&g.l>.8&&mass>=1.75&&(e.index===biggest(c)||shuffle(e.tick)%5<2))this.nose(s,.021+.03*clamp(mass-1.6),{how:'grunt'})
-   // Two hind feet that push as one, or one after the other and too late.
    this.says||=together(s)>0
+   if((!this.says||together(s)<.7)&&g?.k===1&&g.l>.8&&mass>=1.75&&(e.index===biggest(c)||shuffle(e.tick)%5<2))this.nose(s,.021+.03*clamp(mass-1.6),{how:'grunt'})
+   // Two hind feet that push as one, or one after the other and too late.
    const good=this.leap=this.says?together(s):leap(e.jump)
    if(g?.k)this.flight(s,good)
    if(g?.k)this.say('scuff','push',s,good===undefined?[.045,.14]:[.045+.03*good,.14],effort(g),0,{on,good})
@@ -347,7 +347,7 @@ export class Impacts{
  private down(s:Float32Array,g:Gate){
   this.after=[];if(!this.says)return
   const good=this.leap??0,h=shuffle(s[0]*7+5)
-  if(good>.7&&s[0]-this.blew>1100&&h%5<3){this.after=[{tick:s[0]+62+h%30,how:'blow'}];return}
+  if(good>.7&&s[0]-this.blew>1800&&h%5<3){this.after=[{tick:s[0]+62+h%30,how:'blow'}];return}
   if(good>.25)return
   const bad=1-good/.25
   this.add('buckle',s,s[1],s[2],.008+.009*bad,-1,1,false,{how:'loose'})
@@ -410,7 +410,7 @@ export class Impacts{
    if(a.kind==='lift')this.say('leather','lift',s,strength.lift,a.at*(1-.6*going(s).rush))
    else if(a.kind==='leg')this.say('leather','leg',s,strength.leg,a.at,0,{good:a.good})
    else if(a.kind==='rein')this.say('leather','rein',s,strength.rein,a.at,a.side)
-   else if(a.kind==='ease')this.nose(s,.03,{how:'blow'})
+   else if(a.kind==='ease'){if(s[0]-this.blew>600)this.nose(s,.03,{how:'blow'});this.blew=s[0];this.after=this.after.filter(x=>x.how!=='blow')}
    else this.say('breath','huff',s,strength.look,a.at)
   }
   // Half a second after he has left the saddle.
