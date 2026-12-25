@@ -10,7 +10,7 @@ import {arrived,travel} from '../travel'
 import {spare} from '../yard/barn/still'
 import {alike} from '../view/parts'
 import {app} from './state'
-const pages=['home','settings','aids','controls','level','comp','circuit','train','field','archive','career','found','today']
+const pages=['home','settings','aids','controls','level','comp','circuit','cities','train','field','archive','career','found','today']
 type Next={c:Course,horse:number}
 let going:Promise<void>|undefined,what:Next|undefined,turn=0,settle=0
 export const ringReady=()=>going??Promise.resolve()

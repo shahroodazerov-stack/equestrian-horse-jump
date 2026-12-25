@@ -89,6 +89,8 @@ function drop(){
  turn++;if(scene){discardDraw();scene.dispose()}
  scene=undefined;alive=drawn=ready=false;since=0;document.body.classList.remove('barn-alive')
 }
+// These pages show the photograph of a place over everything.
+const covered=['circuit','cities']
 let resting=false
 async function build(who:ReturnType<typeof guest>){
  const mine=++turn,v=app.view
@@ -134,7 +136,7 @@ const barn:BarnFront={
  },
  rest(){if(!open||resting)return;resting=true;drop()},
  page(){
-  if(open&&resting&&app.screen!=='circuit'){resting=false;this.open();return}
+  if(open&&resting&&!covered.includes(app.screen)){resting=false;this.open();return}
   const to=stands[app.screen]??spot;if(!open||to===spot)return
   const long=alive?pace(spot,to):0;spot=to;document.body.dataset.stand=to;scene?.go(to,long);hangStill(to)
   // A page with a photograph of its own shows it when one has come to the door.
