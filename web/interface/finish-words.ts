@@ -2,7 +2,6 @@
 // shown. No page and no picture here, so the tests can read it.
 import {counted,language,tr} from '../../content/text'
 import {order,placeOf,programs,type Rival,type Session} from '../competition'
-import {overTime} from '../judging'
 import {parts} from './names'
 export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
@@ -21,7 +20,7 @@ const ordinal=(n:number)=>n+suffix(n)
 export const rankOf=(n:number):[string,string]=>[String(n),suffix(n)]
 // Faults, time and place stand above it in large, so it only says what they do
 // not: the gap, and to whom. Nothing to add, no line.
-export function meaning(q:{score:number,time:number,limit:number,mode?:number,standing?:Standing}):string{
+export function meaning(q:{score:number,time:number,limit:number,late?:number,standing?:Standing}):string{
  const n=+q.score.toFixed(2),rows=q.standing?.rows,me=rows?.find(r=>r.you)
  if(!rows||!me||!me.place&&!q.standing!.waiting){
   const d=q.time-q.limit
@@ -39,9 +38,9 @@ export function meaning(q:{score:number,time:number,limit:number,mode?:number,st
  const level=lead&&lead.faults===me.faults&&lead.time!==undefined&&me.time!==undefined&&!!lead.off===!!me.off,gap=level?me.time!-lead.time!:0
  if(me.place===1)return level?tr`${(-gap).toFixed(2)} s ahead of ${lead!.name}.`:!n&&lead?.faults?tr`Nobody else clear.`:''
  if(level)return tr`${gap.toFixed(2)} s behind ${lead!.name}.`
- // What one rail was worth, for whoever had one. The clock alone can cost as much, counted
- // as the judges count it, and then it is the time that was worth it.
- const over=q.limit?overTime(q.time,q.limit,q.mode??0):0,rail=n-over>=4,fewer=rail?4:Math.min(n,over)
+ // What one rail was worth, for whoever had one. The clock alone can cost as much, as the
+ // judges counted it (`late`), and then it is the time that was worth it.
+ const over=q.late??0,rail=n-over>=4,fewer=rail?4:Math.min(n,over)
  const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&(r.off&&!me.off||!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit)))).length:me.place
  if(rail&&n<=4&&!over&&rows.some(r=>r.off))return tr`With one rail less you are in the jump-off.`
  if(less<me.place)return rail?tr`With one rail less ${ordinal(less)}.`:tr`Inside the time ${ordinal(less)}.`
