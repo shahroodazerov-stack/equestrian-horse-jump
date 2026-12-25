@@ -7,8 +7,8 @@ import {horseAt} from '../../interface/pictures'
 import type {Memory} from '../facts'
 const nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 export type Card={src:string,x:number,tell:string}
-// A column shows a good half of the photograph, and the horse on it stands in the middle of that.
-const part=.55,venue=(p:string)=>{const g=String(places[p].site);return {src:`./venues/${g}.webp`,x:Math.round(100*Math.max(0,Math.min(1,(horseAt(g)-part/2)/(1-part))))}}
+// Beside the words there is room for most of the photograph, and the horse stands in the middle of that.
+const part=.8,venue=(p:string)=>{const g=String(places[p].site);return {src:`./venues/${g}.webp`,x:Math.round(100*Math.max(0,Math.min(1,(horseAt(g)-part/2)/(1-part))))}}
 
 export function cards(c:K.Career,m:Memory,scene:string,own:(c:K.Career,h:K.Horse)=>string|undefined=()=>undefined):Card[]{
  const y=c.state!,h=y.horses.find(q=>!q.owner&&!q.guest)??y.horses[0],aachen=venue('aachen')
@@ -16,7 +16,8 @@ export function cards(c:K.Career,m:Memory,scene:string,own:(c:K.Career,h:K.Horse
   const rank=m.ids.halvard===undefined?0:K.ranks(c).findIndex(q=>q.id===m.ids.halvard)+1
   return [
    {...aachen,tell:tr`The biggest show there is, every July in Germany. Only the first ${K.gates[5]} in the world may start.`},
-   {src:own(c,h)??'./closeups/eye.webp',x:50,tell:tr`${h.name} can jump ${K.metres(h.grade)} today. At 1.50 m the top rail is as high as your chin.`},
+   // The horse one begins with looks over its door on the first page of the game, and a face says more than a jump.
+   {src:h.id===1?'./home-wide.webp':own(c,h)??'./home-wide.webp',x:70,tell:tr`${h.name} can jump ${K.metres(h.grade)} today. At 1.50 m the top rail is as high as your chin.`},
    {src:'./people/halvard-rest.webp',x:50,tell:rank?tr`From Norway, ${nth(rank)} in the world. Finish in front of him three times in one year, and more often than he does.`:tr`From Norway. Finish in front of him three times in one year, and more often than he does.`}]
  }
  const next=[c.season,c.season+1].flatMap(s=>calendar(s).filter(q=>q.legs.includes('championship')&&(s>c.season||q.week>=y.week)))[0],rank=K.rankOf(c),top=!!rank&&rank<=10

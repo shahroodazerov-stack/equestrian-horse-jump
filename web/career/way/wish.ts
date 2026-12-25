@@ -1,5 +1,5 @@
 // The question a career begins with, and the one that comes when the first answer has come
-// true: what is this for? Three pictures over the whole window, each with the words one
+// true: what is this for? She asks it from one half of the window, and the other holds three pictures, each with the words one
 // says to the trainer and one sentence for somebody who has never heard of the place, the
 // height or the man. What is chosen fills the window, and she answers.
 //
@@ -38,7 +38,7 @@ export function theWish(h:Host){
   const w=now!,said=w.said,n=said===undefined?'':w.q.answers[said].reply.map(text).join(' ')
   h.page('career',said===undefined?'home':'c-wishon')
   ui.innerHTML=`<div class="wish${said===undefined?'':' said'}"><header><img alt="" src="./people/hanneke-${said===undefined?'rest':'warm'}.webp"><div><h1>${clean(said===undefined?w.q.lines.map(text).join(' '):n)}</h1><p>${people.hanneke.name}, ${tr`your trainer`}</p></div></header>
-  <div class="three">${w.list.map((k,i)=>said!==undefined&&said!==i?'':`<button data-act="${said===undefined?'c-wish'+i:'c-wishon'}"${i||said!==undefined?'':' data-first'}${said===undefined?'':' tabindex="-1"'}><img alt="" src="${k.src}" style="object-position:${k.x}% 50%"><span><b>${clean(w.q.answers[i].say)}</b><i>${clean(k.tell)}</i></span></button>`).join('')}</div>${said===undefined?'':`<footer>${primary('c-wishon',tr`Next`)}</footer>`}</div>`
+  <div class="three">${w.list.map((k,i)=>said!==undefined&&said!==i?'':`<button data-act="${said===undefined?'c-wish'+i:'c-wishon'}"${i||said!==undefined?'':' data-first'}${said===undefined?'':' tabindex="-1"'}><img alt="" src="${k.src}" style="object-position:${k.x}% 30%"><span><b>${clean(w.q.answers[i].say)}</b><i>${clean(k.tell)}</i></span></button>`).join('')}</div>${said===undefined?'':`<footer>${primary('c-wishon',tr`Next`)}</footer>`}</div>`
   announce(said===undefined?w.q.lines.map(text).join(' '):n)
   ui.querySelector<HTMLElement>(said===undefined?'.wish [data-first]':'.wish .primary')?.focus({preventScroll:true})
  }

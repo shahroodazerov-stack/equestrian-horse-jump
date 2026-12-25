@@ -12,14 +12,17 @@
 //
 // Everything is read from the memory. The save keeps only which of them were shown.
 import type * as K from '../../career'
-import {all,clear,earnest,firstStart,firstWin,horse,resultOf,results,rounds,settled,vows} from '../memory'
+import {all,clear,earnest,firstStart,firstWin,horse,resultOf,results,rounds,settled,trades,vows} from '../memory'
 import {dreams,type Dream,type Memory,type Result,type Round,type Said,type Vow} from '../facts'
 import type {Print} from '../photos/store'
+import {read} from '../story'
 import {between,type Leaf} from '../album/choose'
 
 export type Way={id:string,k:'win'|Dream,from:number,to:number,h?:number,place?:string,round?:Round,result?:Result,vow?:Vow,said?:Said,
  // How far in front of Halvard, where the clock decided it.
- near?:NonNullable<Leaf['gap']>}
+ near?:NonNullable<Leaf['gap']>,
+ // The horse that was promised, where another one did it in the end.
+ instead?:number}
 // A win at one of the first shows has no way behind it.
 const least=3,isDream=(w:string):w is Dream=>(dreams as readonly string[]).includes(w)
 const showsOf=(l:readonly Round[])=>new Set(l.map(r=>r.at+r.place)).size
@@ -46,7 +49,7 @@ export function ways(m:Memory):Way[]{
   const d=deed(m,v,end.at),c=d.round??d.result,said=all(m,'said').filter(s=>s.at===v.at&&(s.scene==='dream'||s.scene==='dreamnext')&&s.answer!==undefined).at(-1)
   // The first time she asked is after the first show. The way began on that one.
   const from=said?.scene==='dream'&&start?start.at:v.at;if(end.at<=from)continue
-  out.push({id:'vow'+v.id,k:v.what as Dream,from,to:end.at,vow:v,...(said?{said}:{}),...(c?{h:c.h,place:c.place}:{}),...d})
+  out.push({id:'vow'+v.id,k:v.what as Dream,from,to:end.at,vow:v,...(said?{said}:{}),...(c?{h:c.h,place:c.place}:{}),...d,...(v.what==='own'&&said?.h&&c&&c.h!==said.h&&horse(m,said.h)?{instead:said.h}:{})})
  }
  return out.sort((a,b)=>a.to-b.to||+(b.k==='win'&&b.id==='win')-+(a.k==='win'&&a.id==='win'))
 }
@@ -60,6 +63,29 @@ export function wanted(m:Memory,prints:readonly Print[],now:number):string[]{
  const start=firstStart(m);if(!start)return []
  const films=[...ways(m).map(w=>leaves(m,w,prints)),between(m,start.at,now+1,{key:'ride'},prints)]
  return [...new Set(films.flatMap(l=>l.flatMap(d=>d.print?[d.print.id]:[])))]
+}
+// What became of the horse that was promised: where it went, or how high it got.
+export function fate(m:Memory,w:Way){
+ const h=w.instead;if(h===undefined)return
+ const gone=trades(m,h).filter(t=>t.at<=w.to&&(t.what==='sold'||t.what==='retired'||t.what==='returned')).at(-1),best=rounds(m,{h,to:w.to}).filter(r=>!r.stage&&clear(r)).sort((a,b)=>b.tall-a.tall||a.at-b.at)[0]
+ return {h,gone,best}
+}
+// What somebody said in the week of one of these days, if it is short enough to stand under a
+// picture and stands by itself. Not twice the same person, as long as another one spoke.
+// Whoever is angry has another day in mind than the good one in the picture.
+const short=96,cross=['thenumber','polite']
+export function voices(m:Memory,l:readonly Leaf[],most=3):Map<Leaf,{who:Said['who'],say:string}>{
+ const out=new Map<Leaf,{who:Said['who'],say:string}>(),heard=new Set<string>()
+ for(const again of [false,true])for(const d of l.slice(0,-1)){
+  if(out.size>=most||out.has(d))continue
+  for(const s of all(m,'said')){
+   if(s.at!==d.at||s.take===undefined||cross.includes(s.scene)&&!['cost','out','fell','hurt','sold'].includes(d.key)||s.answer!==undefined||heard.has(s.who)&&!again||s.h!==undefined&&d.h!==undefined&&s.h!==d.h)continue
+   let say='';try{say=read(m,{scene:s.scene,who:s.who,take:s.take,weight:0,found:{facts:[],...(s.h!==undefined?{h:s.h}:{})},moment:{where:'morning',at:s.at,seed:0,horses:[]}}).lines.map(q=>typeof q==='string'?q:'{').join(' ')}catch{continue}
+   if(say.length<14||say.length>short||/[{}]|undefined|NaN/.test(say))continue
+   out.set(d,{who:s.who,say});heard.add(s.who);break
+  }
+ }
+ return out
 }
 export function count(m:Memory,w:Way){
  const l=rounds(m,{from:w.from,to:w.to}).filter(r=>r.h>0&&horse(m,r.h)&&(r.at<w.to||!w.round||(r.day??0)<=(w.round.day??9)))

@@ -8,21 +8,25 @@
 //   way.act(a)           true if the button was one of its own
 import {tr} from '../../../content/text'
 import {places} from '../../../content/season-plan'
+import {people} from '../../../content/story/people'
 import {primary} from '../../app/format'
 import {app} from '../../app/state'
 import * as K from '../../career'
 import {horseAt} from '../../interface/pictures'
 import {sound} from '../../interface/sound'
+import {seenAt} from '../../interface/taken'
 import {announce,btn,ui} from '../../ui'
 import type {Memory} from '../facts'
 import type {Leaf} from '../album/choose'
+import {rounds} from '../memory'
+import {value} from '../photos/moments'
 import {all,keep,urlOf} from '../photos/store'
-import {due,leaves,shown,ways,type Way} from './rules'
-import {dated,heading,promised,told,took} from './words'
+import {due,leaves,shown,voices,ways,type Way} from './rules'
+import {dated,heading,instead,promised,told,took} from './words'
 import './way.css'
 
 type Host={life():K.Career,memory():Memory,page(name:string,back?:string):void,store():void}
-type Frame={src:string,at:number,big:string,small:string,when:string,long:number}
+type Frame={src:string,at:number,big:string,small:string,when:string,long:number,said?:string,who?:string}
 const clean=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
 const still=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
 // Milliseconds: long enough to read what stands there once, and no longer.
@@ -31,26 +35,40 @@ const ground=(d:Leaf)=>d.place?places[d.place].land?'land-'+places[d.place].land
 
 export function theWay(h:Host){
  let now:{w:Way,frames:Frame[],i:number,then:()=>void}|undefined,timer=0
- const frame=(m:Memory,d:Leaf):Frame=>{
+ // `bare`: without a picture of its own it stands in the dark, as what was said does.
+ const frame=(m:Memory,d:Leaf,said='',who='',bare=false):Frame=>{
   const own=d.print&&urlOf(d.print),g=ground(d),[big,small]=told(m,d)
-  return {src:own||`./venues/${g}.webp`,at:own?.5:horseAt(g),big,small,when:dated(d.at,(d.round??d.result)?.day),long:read(big+small)}
+  return {src:own||(bare?'':`./venues/${g}.webp`),at:own?.5:horseAt(g),big,small,said,who,when:dated(d.at,(d.round??d.result)?.day),long:read(big+small+said)}
+ }
+ // Both of them after it: the picture from the prize-giving of that day. It is overwritten when he
+ // comes there again with the same horse, and then it is another day.
+ const after=(m:Memory,w:Way)=>{
+  const q=w.h===undefined?undefined:m.horses[w.h];if(!q||!w.place||rounds(m,{h:w.h}).some(r=>r.place===w.place&&r.at>w.to))return
+  return seenAt('pair',String(places[w.place].land?'land-'+places[w.place].land:places[w.place].site),q.name)
  }
  function filmOf(w:Way):Frame[]{
-  const m=h.memory(),every=leaves(m,w,all(h.life()).filter(p=>urlOf(p))),own=every.filter(d=>d.print)
+  const m=h.memory(),every=leaves(m,w,all(h.life()).filter(p=>urlOf(p))),own=every.filter(d=>d.print),enough=own.length>2
   // The photograph of a place shows somebody else on it. With enough of their own the others stay out.
-  const l=own.length>2?every.filter((d,i)=>d.print||i===every.length-1):every,out=l.map(d=>frame(m,d)),words=promised(m,w),end=l.at(-1);if(!out.length)return out
+  // What went wrong is told all the same, in words alone.
+  const dark=(d:Leaf)=>enough&&!d.print&&['cost','out','fell'].includes(d.key),l=enough?every.filter((d,i)=>d.print||dark(d)||i===every.length-1):every,heard=voices(m,l),out=l.map(d=>{const v=heard.get(d);return frame(m,d,v?`“${v.say}”`:'',v?people[v.who].name.split(' ')[0]:'',dark(d))}),words=promised(m,w),end=l.at(-1);if(!out.length)return out
+  // Another horse did it than the one that was promised: that is said, before the day itself.
+  const not=instead(m,w)
+  if(not){
+   const best=all(h.life()).filter(p=>p.h===not.h&&urlOf(p)&&!every.some(d=>d.print===p)&&!['rail','stop','fall'].includes(p.shot.kind)).sort((a,b)=>value(b.shot,b.pos)-value(a.shot,a.pos))[0]
+   out.splice(-1,0,{src:best?urlOf(best):'',at:.5,big:not.big,small:not.small,when:dated(not.at),long:read(not.big+not.small)+900})
+  }
   // What was said stands alone, before there is any picture.
   if(words)out.unshift({src:'',at:.5,big:`“${words}”`,small:tr`You to Hanneke`,when:dated(w.said!.at),long:read(words)+1400})
   // The day itself has no words but the place. They come with the last press, under the same picture.
-  const day=out.at(-1)!;day.big=end?.place?places[end.place].city:'';day.small='';day.long=2600
-  out.push({...day});return out
+  const day=out.at(-1)!;day.big=end?.place?places[end.place].city:'';day.small=day.said='';day.long=2600
+  out.push({...day,src:after(m,w)??day.src});return out
  }
- const imgOf=(f:Frame,i:number)=>!f.src?'':`<img alt="" class="${i%2?'out':''}" style="--long:${i>=now!.frames.length-2?9000:f.long+900}ms;object-position:${Math.round(f.at*100)}% 40%" src="${f.src}">`
+ const imgOf=(f:Frame,i:number)=>!f.src?'':`<img alt="" class="${i%2?'out':''}" style="--long:${i>=now!.frames.length-2?9000:f.long+900}ms;object-position:${Math.round(f.at*100)}% 30%" src="${f.src}">`
  function show(){
   clearTimeout(timer);const q=now!,f=q.frames[q.i],last=q.i===q.frames.length-1,m=h.memory(),root=ui.querySelector<HTMLElement>('.way')
-  const [weeks,sum,horses]=last?took(m,q.w):['','',''],text=last?[heading(m,q.w),weeks+'. '+sum+'.',horses]:[f.big,f.small]
+  const [weeks,sum,horses]=last?took(m,q.w):['','',''],text=last?[heading(m,q.w),weeks+'. '+sum+'.',horses]:[f.big,f.small,f.said??'']
   const strip=last?`<div><b>${clean(text[0])}</b><span>${clean(text[1])}</span><span>${clean(horses)}</span></div><div class="actions">${primary('c-wayon',tr`Next`)}${btn('c-wayagain',tr`Watch again`)}</div>`
-   :`<div><b>${clean(f.big)}</b><span>${clean(f.small)}</span></div><time>${clean(f.when)}</time>`
+   :`<div><b>${clean(f.big)}</b><span>${clean(f.small)}</span>${f.said?`<q>${clean(f.said)}<i>${clean(f.who??'')}</i></q>`:''}</div><time>${clean(f.when)}</time>`
   const film=root?.querySelector<HTMLElement>('.film')
   const kind='way'+(f.src?'':' words')+(last?' end':'')
   // The last picture stays where it is, and only what stands under it changes.
