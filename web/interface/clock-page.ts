@@ -14,8 +14,9 @@ import {bestOf,board,clockCourse,keep,lastPlace,nextPlace,nextTo,owed,placeIn,to
 import type {Two} from './duel-page'
 import type {Row} from './finish-words'
 import {fetchPlace} from './curtain'
-import {isFirstNight,nightAids} from './first-class'
-import {lend} from './ladder-page'
+import {nightAids} from './first-class'
+import {giveBack,lend} from './ladder-page'
+import {led} from './lesson-book'
 import {nextShow} from './morning'
 const course=(site=app.clock?.circuit?.site??lastPlace(app.disk))=>clockCourse(app.horse,site)
 const best=(c=course())=>bestOf(app.disk,c.id)
@@ -32,8 +33,9 @@ export const aim=()=>{if(!clocked())return;const b=best(),rows=board(app.course)
 const ride=(c:Course)=>{
  const had=best(c);app.clock=c
  Object.assign(app,{lessonAt:-1,round:undefined,grandPrix:undefined,duel:undefined,rehearsal:false,course:c,rideStart:0,wide:false,planned:undefined,withGhost:false,briefFrom:'home',outcome:undefined})
- // Whoever has only had the first lesson keeps the helps of the first night in here.
- const own=aidsOf(app.cfg);if(!had&&!app.disk.rides.some(r=>r.c.circuit&&!isFirstNight(r.c))&&!own.line)lend(nightAids,clocked)
+ // Whoever has only had the first lesson keeps the helps of the first night in here, in every ride.
+ // What was lent for that night goes back first, or it would count as his own.
+ giveBack();if(led(app.disk)&&!aidsOf(app.cfg).line)lend(nightAids,clocked)
  invite(c,aim())
  begin(!!had)
 }

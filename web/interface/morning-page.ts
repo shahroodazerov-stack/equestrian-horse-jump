@@ -30,7 +30,7 @@ export const walkWaits=()=>isFirstNight(app.course)&&!app.disk.night&&!!app.outc
 export const walkHome=():Offer=>({act:'night-home',text:tr`Take ${entryName(app.course,app.horse)} home`})
 on('night-home',()=>{
  const out=app.outcome,look=app.course.circuit?.mount??app.horse,name=entryName(app.course,app.horse);if(!out){morning();return}
- const e=app.disk.night??=eveningOf(out.rows,look,name);persist()
+ const c=out.class,seen=eveningOf(out.rows,look,name),e=app.disk.night??=seen&&{...seen,site:c.circuit?.site,c:c.id};persist()
  const at=stalls().at,box=stalls().list[look]?.horse
  const night=box&&{horse:box,guest:look,at,key:'first '+(e?.at??0),...(placed(out.place,out.rows.length)?{won:{at,place:out.place,satin:satinOf('FRA',out.place),town:'Paris',year:yearOf(1),level:1}}:{})}
  if(!night||!gate.open?.(morning,night))morning()

@@ -25,5 +25,6 @@ const lost=eveningOf([...field(),me({out:true,faults:0,time:0})],0,'Thalia',5)!;
 // The save.
 assert.equal(checked(fresh()).night,undefined);assert.ok(!('night' in checked(fresh())))
 const kept=checked({...fresh(),night:lost});assert.deepEqual(kept.night,lost)
+const there={...lost,site:5,c:'night105'};assert.deepEqual(checked({...fresh(),night:there}).night,there);assert.deepEqual(checked({...fresh(),night:{...there,site:-1,c:'<b>'}}).night,lost)
 for(const bad of [1,'x',{},{...lost,look:9},{...lost,horse:'<b>'},{...lost,time:NaN}])assert.equal(checked({...fresh(),night:bad as never}).night,undefined)
 assert.equal(checked({...fresh(),night:{...lost,rival:{...lost.rival!,team:'XXX'}}}).night?.rival,undefined)
