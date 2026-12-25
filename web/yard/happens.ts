@@ -9,6 +9,7 @@ import {dice} from '../../content/people'
 import {trusted} from './care'
 import {homeFrom} from './monday'
 import {lifeOf} from './record'
+import {stillShows} from '../horse/shorn'
 import type {Career} from '../career'
 
 export const kinds=['clip','loose','snow'] as const
@@ -72,4 +73,4 @@ export function without(l:Life,k:Kind,at:Moment):Life{
  return l
 }
 // How much of a clip still shows: the winter coat has grown over the line after some ten weeks.
-export const clipped=(l:Life,at:Moment):[style:number,shows:number]=>{const c=l.clip;if(!c||at<c[1])return [0,0];const w=at-c[1];return w>12?[0,0]:[c[0],w<5?1:Math.max(0,1-(w-5)/7)]}
+export const clipped=(l:Life,at:Moment):[style:number,shows:number]=>stillShows(l.clip,at)

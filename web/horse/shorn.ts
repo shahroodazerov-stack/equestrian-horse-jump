@@ -10,6 +10,9 @@ export const styles=['none','blanket','hunter','trace'] as const
 export const clipWord=(style:number,shows:number)=>!style||shows<=0?'none':styles[style]+(shows<1?':'+(1-shows).toFixed(2):'')
 export const clipOf=(word:string|undefined)=>{const [name,grown]=(word??'none').split(':'),i=styles.indexOf(name as 'none');return i>0?i+min(.99,max(0,Number(grown)||0)):0}
 
+// Which clip and how much of it still shows, so many weeks after it was made.
+export const stillShows=(c:readonly [style:number,at:number]|undefined,at:number):[style:number,shows:number]=>{if(!c||at<c[1])return [0,0];const w=at-c[1];return w>12?[0,0]:[c[0],w<5?1:max(0,1-(w-5)/7)]}
+
 // Metres to the line on the standing horse: above nought the coat comes off.
 const soft=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)},mix=(a:number,b:number,u:number)=>a+(b-a)*u
 const round=(a:number,b:number,r:number)=>hypot(max(a+r,0),max(b+r,0))+min(max(a+r,b+r),0)-r
