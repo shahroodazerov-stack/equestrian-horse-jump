@@ -6,7 +6,7 @@ import {trails} from '../../content/country'
 import {groundAt,suggested} from '../../content/courses'
 import {liftOn,relief} from '../../web/wild-relief'
 import {wayOf} from '../../web/nature/progress'
-import {ahead,behind,clearOf,culmAt,growRooms,hangs,head,hides,roomsOf,sightsOf} from '../../web/nature/rooms'
+import {ahead,behind,clearOf,culmAt,growRooms,hangs,head,hides,inWindow,roomsOf,sightsOf} from '../../web/nature/rooms'
 import {skirts} from '../../web/nature/skirts'
 import {skirt} from '../../tools/assets/skirts.mjs'
 
@@ -31,6 +31,7 @@ for(const c of trails){
  for(const d of g.dead)assert.ok(clear(d.x,d.v)>4.5,`${at(d)}: dead wood in the way`)
  // From forty-five metres on every fence stands free, between its flags and a little beside them, and so does the landing.
  for(const p of g.plants)for(const s of sights)if(Math.abs(s.gx-p.x)<60&&Math.abs(s.gv+p.z)<60)assert.ok(!hides(s,p.x,-p.z,0),`${at({x:p.x,v:-p.z})}: ${p.name} before a fence`)
+ for(const p of g.plants)if(p.kind!=='scrub')assert.ok(!inWindow(c,p.x,-p.z,.8),`${at({x:p.x,v:-p.z})}: ${p.name} before a landmark that the television looks for`)
  // The drawn ground is the ground of the simulation where he rides. Beside it he is carried over what is drawn.
  for(let i=0;i<both.length;i+=5){const [x,v]=both[i];assert.ok(Math.abs(liftOn(c,x,v))<1e-6,`${at({x,v})}: a bank in the way`)}
  let bank=0;for(const o of list)for(let m=o.from;m<o.to;m+=4)for(const off of [-3,3,-4.4,4.4,-8.5,8.5]){const p:[number,number,number]=[0,0,0];way.point(m,off,p);const up=liftOn(c,p[0],p[1]);if(clear(p[0],p[1])<3.1)assert.ok(Math.abs(up)<.12,`${o.name}, metre ${m}: ${up.toFixed(2)} m of bank ${off} m beside the way`);if(o.bank)bank=Math.max(bank,up);assert.ok(Math.abs(groundAt(c,p[0],p[1])+up-r.height(p[0],p[1]))<.06)}

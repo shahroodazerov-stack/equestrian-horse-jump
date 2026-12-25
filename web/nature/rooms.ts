@@ -41,9 +41,9 @@ export type Room={
 export const rooms:Record<string,readonly Room[]>={
  // Rio. Out of the glare into the hall of the fig trees, a red lane that the rain has cut, a tunnel of bamboo.
  jungle:[
-  {kind:'wood',name:'Hall of the fig trees',from:463,to:583,deep:34,near:5.8,roof:[['giant2',29,.38,1.05],['giant3',24,.62,1.1]],front:[['palm3',14,.35],['giant5',15,.2],['giant7',14,.1]],mid:[['giant4',15.5,.46,1.25],['giant4!',14,.16,1.2],['giant5',14,.12],['palm3',13,.26]],young:[['giant6',7.4,.3],['giant4',7.5,.4],['palm3',7.5,.3]],brush:[['treefern0',4.0,.40],['banana1',4.6,.28],['banana0',4.0,.20],['treefern0',2.4,.12]],full:[13,20,16,44],bank:[.9,.7],roots:true,lianas:true,dead:4,way:3.3,beams:16},
+  {kind:'wood',name:'Hall of the fig trees',from:463,to:583,deep:34,near:5.8,roof:[['giant2',29,.38,1.05],['giant3',24,.62,1.1]],front:[['palm3',14,.35],['giant5',15,.2],['giant7',14,.1]],mid:[['giant4',15.5,.46,1.25],['giant4!',14,.16,1.2],['giant5',14,.12],['palm3',13,.26]],young:[['giant6',7.6,.34],['palm3',7.5,.44],['giant5',7,.22]],brush:[['treefern0',4.0,.40],['banana1',4.6,.28],['banana0',4.0,.20],['treefern0',2.4,.12]],full:[13,20,16,44],bank:[.9,.7],roots:true,lianas:true,dead:4,way:3.3,beams:16},
   {kind:'open',name:'Trees by the ford road',from:1355,to:1415,near:7.6,step:26,roof:[['giant4',18,.5,1.2],['giant7',17,.5,1.25]],brush:[['treefern0',2.6,1]],way:4.2},
-  {kind:'hollow',name:'Red lane',from:1619,to:1719,deep:26,near:7.6,roof:[['giant3',22,.5,1.1],['giant2',27,.5]],mid:[['giant4',13,.6,1.2],['palm3',12,.4]],young:[['giant6',7,.5],['giant4',6.5,.5]],brush:[['treefern0',3.6,.5],['banana1',4.2,.3],['treefern0',2.2,.2]],full:[6,12,8,40],bank:[2.5,2.1],roots:true,lianas:true,dead:2,way:3.0,beams:6},
+  {kind:'hollow',name:'Red lane',from:1619,to:1719,deep:26,near:7.6,roof:[['giant3',22,.5,1.1],['giant2',27,.5]],mid:[['giant4',13,.6,1.2],['palm3',12,.4]],young:[['giant6',7,.4],['palm3',6.5,.4],['giant5',6.5,.2]],brush:[['treefern0',3.6,.5],['banana1',4.2,.3],['treefern0',2.2,.2]],full:[6,12,8,40],bank:[2.5,2.1],roots:true,lianas:true,dead:2,way:3.0,beams:6},
   {kind:'open',name:'Ipes in the pasture',from:2095,to:2192,near:7.8,step:34,roof:[['giant7',18,.6,1.25],['giant4',18,.4,1.2]],brush:[['treefern0',2.6,1]],way:4.2},
   {kind:'wood',name:'Bamboo tunnel',from:2752,to:2900,deep:28,near:9.5,roof:[['giant3',23,1,1.1]],step:11,mid:[['bamboo0',10,.7],['giant4',13,.3,1.1]],young:[['bamboo0',7.5,1]],brush:[['treefern0',3.2,.6],['banana1',4,.4]],full:[4,26,12,26],culms:'giant',way:2.9,beams:15}
  ],
@@ -129,6 +129,14 @@ export function hangs(r:Relief,clear:(x:number,v:number)=>number,name:string,x:n
   const px=x+d*Math.cos(a),pv=v-d*Math.sin(a);if(clear(px,pv)<4.6&&y+low<r.height(px,pv)+head)return true}
  return false
 }
+// Where the television finds a landmark (/arrival views: x and z of the lens, x and z of the thing): the wood has a
+// window there, and whoever rides by has it too.
+export const windows:Record<string,readonly (readonly [number,number,number,number])[]>={
+ jungle:[[716.1,-1637.3,704.7,-1706.2],[163.3,-1365.7,201.1,-1301.6],[295.8,-1662.8,306.2,-1538.7]],
+ autumn:[[369.9,-1088.8,208,-994],[299,-1637.7,340.7,-1560.4]],
+ heather:[[791,-748.4,716.5,-752.2],[726.9,-1109.7,852.4,-1203.5]],
+ bluegrass:[[884.6,-1162.5,790.3,-1210.4],[1578,-1313.4,1539.5,-1255.3],[1310.8,-1390.7,1243.3,-1411.5]]}
+export const inWindow=(c:Course,x:number,v:number,wide:number)=>(windows[c.land??'']??[]).some(([ex,ez,ax,az])=>{const a=ax-ex,b=az-ez,l=a*a+b*b,t=((x-ex)*a+(-v-ez)*b)/l;return t>-.03&&t<1.05&&Math.hypot(ex+a*t-x,ez+b*t+v)<1.6+.03*t*Math.sqrt(l)+wide})
 export type Culm={x:number,v:number,y:number,h:number,lean:number,turn:number,kind:number,tone:number}
 export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:number,h:number,room:Room}[]}
 const grown=new WeakMap<Relief,Grown>()
@@ -152,6 +160,7 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
   const stand=(s:Stem,m:number,off:number,size:number,room:number,least:number,sure=false)=>{
    way.point(m,off,p);const [x,v]=p,h=s[1]*size,wide=(s[3]??1)*(.9+.22*q()),k=skirts[s[0].replace('!','')],scrub=kindOf(s[0])==='scrub';let yaw=q()*6.283
    if(clear(x,v)<least||wet(x,v,2.5)||!free(x,v,scrub?.4:1.2)||!sure&&crowded(x,v,room)||!seen(x,v,scrub?h*.42:k?Math.min(3.2,k[1]*h/k[0]*.30):1))return false
+   if(!scrub&&inWindow(c,x,v,k?k[1]*h/k[0]*wide*.42:1))return false
    if(k){let i=0;while(i<12&&hangs(r,clear,s[0],x,v,h,wide,yaw)){i++;yaw+=6.283/12}if(i>=12)return false}
    taken.push([x,v,room]);plant(s[0],x,v,h,wide,yaw);if(!scrub&&k&&h>13&&clear(x,v)<12&&o.roots)out.great.push({x,v,h,room:o});return true
   }

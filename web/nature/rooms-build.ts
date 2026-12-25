@@ -15,10 +15,10 @@ import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from 
 
 // Per land: the soil of a bank, what lies on top of it, and its hanging grass, in linear light.
 const soils:Record<string,{earth:C,deep:C,turf:C,blade:C,layer:number,over:number}>={
- jungle:{earth:[.30,.105,.042],deep:[.135,.045,.020],turf:[.060,.085,.026],blade:[.095,.165,.032],layer:layer.trail,over:layer.litter},
+ jungle:{earth:[.30,.105,.042],deep:[.135,.045,.020],turf:[.098,.062,.030],blade:[.095,.165,.032],layer:layer.trail,over:layer.litter},
  heather:{earth:[.085,.062,.044],deep:[.034,.026,.020],turf:[.115,.105,.045],blade:[.205,.180,.072],layer:layer.trail,over:layer.moss},
  bluegrass:{earth:[.205,.135,.078],deep:[.095,.062,.036],turf:[.085,.125,.036],blade:[.125,.190,.050],layer:layer.trail,over:layer.meadow},
- autumn:{earth:[.190,.135,.085],deep:[.085,.058,.036],turf:[.120,.105,.040],blade:[.185,.185,.060],layer:layer.trail,over:layer.leaves}
+ autumn:{earth:[.190,.135,.085],deep:[.085,.058,.036],turf:[.225,.125,.048],blade:[.185,.185,.060],layer:layer.trail,over:layer.leaves}
 }
 type Q=()=>number
 export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){
@@ -48,7 +48,7 @@ function face(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
    const fall=smooth(.64,.74,noise(m*.062+no*3,side*11+4)),none=1-smooth(.30,.60,H);tall.push(H*(1-none));void fall
    for(const [j,[off,up]] of profile.entries()){
     const lean=(1-fall*.75),e=off+shift+(1-lean)*(1.05*(1-Math.min(1,up))*-0+1.5*Math.min(1,up))+.17*(noise(m*1.7+j*.9,side*3+j*1.3)-.5)*Number(j>0&&j<9)+.09*(noise(m*4.3,j*2.1+side)-.5)*Number(j<9)
-    way.point(m,side*e,p);const at=r.height(p[0],p[1]),y=low_+up*H+.10*(noise(m*.8+j,side)-.5)*Number(j>0&&j<8),last=j>=rows-2
+    way.point(m,side*e,p);const at=r.height(p[0],p[1]),full=low_+up*H+.10*(noise(m*.8+j,side)-.5)*Number(j>0&&j<8),last=j>=rows-2,y=j>8?full+(Math.min(full,at+.10)-full)*.62*(1-smooth(1.0,1.9,H))*smooth(5.6,6.6,off):full
     col.push([p[0],last?Math.max(at+(j===rows-1?-.06:.05),Math.min(y,at+.25))-none*.5:Math.max(y,at-.02)-none*.6,-p[1]])}
    grid.push(col)
   }
