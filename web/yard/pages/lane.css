@@ -1,44 +1,44 @@
 /* The lane on the stage (stage.css). The height is the one large thing. What can
    be changed stands in one row, and only while the horse canters round. */
-body.in-lane{background:#0b0c0d}
+body.in-lane{background:#0a0c12}
 body.in-lane #behind{visibility:hidden}
 body.in-lane canvas#arena{transition:none}
 .lane.lane{background:none}
 .lane{--flap:16vw;position:absolute;inset:0;isolation:isolate;pointer-events:none;color:#fff;font-variant-numeric:tabular-nums;overflow:hidden}
 .lane :is(h1,p,ol){margin:0;padding:0}
 .lane header{position:absolute;left:var(--edge);top:6vh}
-.lane header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.15;color:#fff}
-.lane .bad{color:#c8102e}
+.lane header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.15;color:#fff}
+.lane .bad{color:#d61f2c}
 .lane .over{position:absolute;right:var(--edge);top:6vh;text-align:right}
-.lane .over p{font-size:1.32rem;font-weight:520;font-stretch:80%;line-height:1.35;color:#fff}
+.lane .over p{font-size:1.32rem;font-weight:520;font-stretch:92%;line-height:1.35;color:#fff}
 .lane .over b{font-weight:720}
-.lane .over .went{font-size:3.4rem;font-weight:760;font-stretch:78%;line-height:1}
-.lane .over .bad{padding:.02em .22em;background:#c8102e;color:#fff}
+.lane .over .went{font-size:3.4rem;font-weight:760;font-stretch:92%;line-height:1}
+.lane .over .bad{padding:.02em .22em;background:#d61f2c;color:#fff}
 .lane .over .went.bad{display:inline-block}
 .lane footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
-.lane .jumps{display:flex;gap:1rem;min-height:1.5rem;font-size:1.25rem;font-stretch:78%;line-height:1.2;color:#fff}
+.lane .jumps{display:flex;gap:1rem;min-height:1.5rem;font-size:1.25rem;font-stretch:92%;line-height:1.2;color:#fff}
 .lane .jumps b{font-weight:640}
-.lane .jumps .bad{padding-inline:.25em;margin-inline:-.25em;background:#c8102e;color:#fff}
+.lane .jumps .bad{padding-inline:.25em;margin-inline:-.25em;background:#d61f2c;color:#fff}
 .lane .high{display:flex;align-items:center;gap:1rem}
-.lane .high>b{font-size:7.4rem;font-weight:740;font-stretch:76%;line-height:.92;letter-spacing:-.02em;color:#fff}
+.lane .high>b{font-size:7.4rem;font-weight:740;font-stretch:92%;line-height:.92;letter-spacing:-.02em;color:#fff}
 .lane .bar{margin-top:.7rem;gap:1.4rem}
 .lane .actions{gap:.2rem 1.6rem}
-.lane .step{display:flex;align-items:center;font-size:1.15rem;font-weight:560;font-stretch:80%;color:#fff;white-space:nowrap}
-.lane .step b{font-size:1.35em;font-weight:740;font-stretch:78%}
+.lane .step{display:flex;align-items:center;font-size:1.15rem;font-weight:560;font-stretch:92%;color:#fff;white-space:nowrap}
+.lane .step b{font-size:1.35em;font-weight:740;font-stretch:92%}
 .lane .step button{min-width:2.6rem;min-height:2.9rem;justify-content:center;text-align:center;font-size:1.7rem;font-weight:640;color:#fff}
-.lane .step button.here{color:#0b0c0d}
+.lane .step button.here{color:#0a0c12}
 .lane .high .step{gap:.2rem}
 .lane .high .step button{min-width:3rem;min-height:3.2rem;font-size:2.3rem}
 .lane [data-send]{touch-action:none;user-select:none}
-.lane .pace{margin-left:auto;font-size:1.15rem;font-stretch:80%;color:#fff;white-space:nowrap}
-.lane .pace b{font-size:2.2rem;font-weight:740;font-stretch:78%;line-height:1}
+.lane .pace{margin-left:auto;font-size:1.15rem;font-stretch:92%;color:#fff;white-space:nowrap}
+.lane .pace b{font-size:2.2rem;font-weight:740;font-stretch:92%;line-height:1}
 .lane .legend{margin-left:0}
 .lane[data-shut] .step{visibility:hidden}
-.lane .marks{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:.5rem;font-size:1.15rem;font-stretch:80%;color:#fff}
-.lane .marks b{font-size:1.5em;font-weight:740;font-stretch:78%}
-.lane .heights{list-style:none;margin:1rem 0 .3rem;width:min(25rem,100%);font-size:1.32rem;font-stretch:80%}
+.lane .marks{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:.5rem;font-size:1.15rem;font-stretch:92%;color:#fff}
+.lane .marks b{font-size:1.5em;font-weight:740;font-stretch:92%}
+.lane .heights{list-style:none;margin:1rem 0 .3rem;width:min(25rem,100%);font-size:1.32rem;font-stretch:92%}
 .lane .heights li{display:grid;grid-template-columns:2rem 1fr auto;margin-inline:-1.2rem;padding:.3rem calc(1.2rem + var(--redge)) .3rem 1.2rem;color:#fff}
-.lane .heights .own{background:#fff;color:#0b0c0d;border-right:var(--redge) solid #c8102e;padding-right:1.2rem;font-weight:700}
+.lane .heights .own{background:#fff;color:#0a0c12;padding-right:1.2rem;font-weight:700}
 .lane.result{--flap:30vw}
 @media(max-width:760px),(max-aspect-ratio:10/11){
  .lane.panel:before{inset:0 0 -30vh}

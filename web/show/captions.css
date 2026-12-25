@@ -1,35 +1,29 @@
-/* The voices beside the ring. The words of others are the quietest thing on the picture: small, on a
-   thin plate that the ring shows through. They stand over the one line above the strap, end well before the
-   middle, where the fence is, and give way while something is said to the rider himself. Only who
-   does not hear them keeps them all the time. */
-#spoken{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 7.2em);width:max-content;max-width:min(29em,50vw - var(--pad) - 8.5em);display:grid;justify-items:start;color:#fff;background:rgb(var(--night)/.44);padding:.42em .8em .48em}
+/* The voices beside the ring, at the lower right: a small plate with the name of who speaks, as the
+   radio of a driver. They give way while something is said to the rider himself. Only who does not
+   hear them keeps them all the time. */
+#spoken{position:absolute;right:var(--pad);bottom:var(--foot);width:max-content;max-width:min(27em,34vw);display:grid;justify-items:start;color:#fff;background:var(--plate);border-top:1px solid var(--rim);padding:.5em .9em .55em}
 .hud:not(.read,.ride-ui~.hud):is(.telling,:has(#cue:not(:empty))) #spoken{visibility:hidden}
-#spoken b{font-size:1.05em;font-weight:700;font-stretch:82%;line-height:1.2;color:var(--soft)}
+#spoken b{font-size:.98em;font-weight:800;line-height:1.2;color:var(--soft)}
 #spoken[data-voice=expert] b{color:var(--white)}
-#spoken p{max-width:none;font-size:max(1.14em,15px);font-weight:560;font-stretch:92%;line-height:1.28;margin-top:.1em;color:var(--white)}
+#spoken p{max-width:none;font-size:max(1.14em,15px);font-weight:560;font-stretch:100%;line-height:1.28;margin-top:.1em;color:var(--white)}
 body.hc #spoken{background:#000}
 /* The plate comes with its words. Without them it would stand there black and empty
    for as long as a slow machine takes for one picture. */
 #spoken.in{animation:spoken .3s both cubic-bezier(.2,.7,.2,1)}
 @keyframes spoken{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
 /* The caption for sounds has this place. It moves above the voices. */
-.hud:has(>#spoken:not([hidden])) #caption{bottom:calc(var(--foot) + 7.5em + var(--spoken,0px))}
+.hud:has(>#spoken:not([hidden])) #caption{bottom:calc(var(--foot) + .4em + var(--spoken,0px))}
 .hud-off #spoken{display:none}
-/* In a replay the strap is at the top and the bar for the time at the bottom. */
-.ride-ui~.hud #spoken{left:var(--edge);bottom:calc(var(--bar,30vh) + .6em)}
+/* In a replay the bar for the time is at the bottom. */
+.ride-ui~.hud #spoken{right:var(--edge);bottom:calc(var(--bar,30vh) + .6em)}
 /* On a touch screen the lower corners belong to the thumbs. The voices go to the
    upper left, below the name of the show and beside the map. */
 @media (pointer:coarse){
- #spoken{bottom:auto;top:calc(max(3.6vh,14px) + 6.2em);max-width:min(27em,100vw - 2*var(--pad) - max(84px,clamp(6em,10vw,12em)) - .8em)}
+ #spoken{right:auto;left:var(--pad);bottom:auto;top:calc(var(--foot) + 5em);max-width:min(25em,42vw)}
  .hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 4.3em)}
  .ride-ui~.hud #spoken{top:auto;bottom:calc(var(--bar,30vh) + .6em)}
 }
-@media (pointer:coarse) and (min-aspect-ratio:11/10){#spoken{top:calc(9vh + 4.4em);max-width:min(25em,42vw)}}
-/* A small window with a mouse has the strap, the call and the voices above one
-   another. */
-@media (pointer:fine) and (max-width:900px){#spoken{bottom:auto;top:calc(max(3.6vh,14px) + 6.2em);max-width:min(27em,100vw - 2*var(--pad))}}
-/* In a small window wider than high a note to the rider stands there too: while there is one, the words go below it. */
-@media (pointer:fine) and (max-width:900px) and (min-aspect-ratio:11/10){.hud:has(>#note:not(:empty)) #spoken{top:calc(9vh + 4.4em)}}
+@media (pointer:coarse) and (max-aspect-ratio:10/11){#spoken{top:calc(var(--foot) + 18.4em);max-width:min(25em,52vw)}}
 /* Beside the results, over the part of the picture they leave free. Where they
    fill the window the screen reader still gets the words. */
 /* It stands clear of the buttons and the way back, which are the last lines of every page. */

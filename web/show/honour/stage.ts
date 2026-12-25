@@ -40,13 +40,14 @@ import {contactShadows} from '../../venue/shade'
 import {panning} from '../pan'
 import {through} from '../replay/film'
 import {Soft} from '../soft'
+import {onWall} from '../wall'
 import {crowned,takeSoon} from '../../interface/taken'
 import {close as shut,closed,closing,open as lift} from '../replay/wipe'
 import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,given as giving,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,together,type Cut,type Name} from './cuts'
-import {apartAll,coatOf,fetching,fine,friend,looksOf,ready,type Friend} from './company'
+import {apartAll,coatOf,fetching,fine,friend,looksOf,ready,wornBy,type Friend} from './company'
 import {named} from '../../horse/feature'
 import {Reins,greets,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
@@ -161,7 +162,7 @@ function made(honour:Honour):Show{
 function open(w:Show){
  const {honour,cuts}=w
  void shelf.warm();page('honour','results');show=w;opened=performance.now();w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
- if(!app.cfg.reduced&&!closing())shut(canvas,honour.class,honour.alone?tr`Lap of honour in ${honour.city}`:honour.city?tr`Prize-giving in ${honour.city}`:tr`Prize-giving`)
+ if(!app.cfg.reduced&&!closing())shut(canvas,{no:String(honour.mine+1),word:honour.alone?tr`Lap of honour`:tr`Prize-giving`})
  ui.innerHTML=`<div class="honour"><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  const names=cuts.findIndex(q=>q.shot==='honoured'||ridden(cuts)&&lapping(q.shot));w.music=anthem(lasts(names<0?cuts:cuts.slice(0,names)));w.loose.push(()=>w.music?.())
@@ -270,9 +271,10 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   const q=slots[0],k=ease(t*2.1),near=ease((t-.38)/.55),at=eyeAt(q,5.4-.5*u,-3.7,1.5+.12*u),to=eyeAt(q,1.02-.9*k-.04*near,-.02,1.95+.2*k+.26*near);return {at,to,fov:lens(at,to,.66-.13*u-.2*near,(slim?.42:.8)-.2*near),open:.045}
  }
  if(name==='hall'){
-  // Back and up over them, until the whole place stands round the three.
-  const q=slots[0],far=w.known,low=eyeAt(q,-.6,0,1.5),high:At=far?[far.at[0],far.tall*.72,far.at[2]]:eyeAt(q,-42,0,11),k=.62*u
-  return {at:eyeAt(q,8.4+6.4*u,1.3,1.35+4.4*u),to:[low[0]+(high[0]-low[0])*k,low[1]+(high[1]-low[1])*k,low[2]+(high[2]-low[2])*k],fov:(slim?46:31)+19*u,open:.01}
+  // From the eyes of the winner to the whole place, and then down to the three, who grow until the last chord.
+  // The other way round one looked for six seconds at small people for whom nothing happens.
+  const q=slots[0],far=w.known,low=eyeAt(q,-.6,0,1.5),high:At=far?[far.at[0],far.tall*.72,far.at[2]]:eyeAt(q,-42,0,11),r=.86*(1-u),k=.62*r
+  return {at:eyeAt(q,8.4+6.4*r,1.3,1.35+4.4*r),to:[low[0]+(high[0]-low[0])*k,low[1]+(high[1]-low[1])*k,low[2]+(high[2]-low[2])*k],fov:(slim?46:31)+19*r,open:.01}
  }
  if(name==='lift'){
   // The one second everybody waits for. Close on him and what he has in his hands, from below the eyes of
@@ -362,7 +364,10 @@ function rowOf(w:Show,o:One){
  return {...row,to:atan2(dx*z-dz*x,dx*x+dz*z),keen:ease((u-.9)/.9)*(1-ease((u-given.raise+.1)/.9))}
 }
 const placeOf=(s:Float32Array)=>({x:s[1],z:-s[2],turn:PI/2-s[3]}),into=(w:Show,shot:Name)=>w.at-start(w,w.cuts.findIndex(q=>q.shot===shot))
-const billed=(w:Show,who:number)=>{const q=w.honour.in[who];app.view.land.board('FINAL',String(q.place),q.team+'   '+q.name,tr`Prize-giving`)}
+const billed=(w:Show,who:number)=>{
+ const q=w.honour.in[who]
+ app.view.land.board('FINAL',ordinal(q.place),q.team+'   '+q.name,tr`Prize-giving`,q.you?undefined:wornBy(q))
+}
 // What begins with a shot: the hymn, the music of the lap, and the reins for the player.
 function turned(w:Show){
  const {shot}=cut(w)
@@ -461,6 +466,7 @@ function draw(w:Show,now:number,dt:number){
  if(ride&&app.cam!==w.cam){app.view.lend();w.soft.off()}
  else{
   const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
+  const seen=name==='you'?mine:name==='winner'||name==='honoured'?w.ones[0]:undefined;if(seen)onWall(w.eye,seen.who.name,seen.friend?.actor)
   w.soft.beside(e.at,e.to,front?1.2:lamps[name]??0,.7)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }

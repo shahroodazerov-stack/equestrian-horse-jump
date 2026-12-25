@@ -113,10 +113,15 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  const list=(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>(w.hold?[...behind,...before]:[...before,...behind]).map(([away,along])=>on(g,mid+along,s*away,2.1)))
  // Where he leaves the ground and where he lands no tree and no man stands before his legs, if
  // there is such a place.
- const legs=c.land?undefined:place(c,list,[...w.see,...[w.lift,w.land].map(([x,,z]):At=>[x,.35,z])],i),low=legs&&legs.room>.12?legs:place(c,list,w.see,i)
+ // The metre before the take-off belongs to that: the measure lies there. Where the next fence hides it from all of
+ // these places, the lens goes up and looks over it.
+ const foot=(p:At,back=0):At=>[p[0]-g.d[0]*back,.35,p[2]+g.d[1]*back],ground=[...w.see,foot(w.lift),foot(w.lift,1),foot(w.land)]
+ const above=()=>[3,4,5.2,6.6].flatMap(up=>(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>[12,14.5,10,17.5].flatMap(away=>[2.6,-2.6,.4,4.6,-4.6].map(along=>on(g,mid+along,s*away,up)))))
+ let legs=c.land?undefined:place(c,list,ground,i)
+ if(legs&&legs.room<=.12)legs=place(c,above(),ground,i)
+ const low=legs&&legs.room>.12?legs:place(c,list,w.see,i)
  // Where the crew stands together in every line of sight, the lens goes over their heads.
- const {at,room}=low.room<0?place(c,list.map(([x,,z]):At=>[x,3.4,z]),w.see,i):low
- return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
+ const {at,room}=low.room<0?place(c,list.map(([x,,z]):At=>[x,3.4,z]),w.see,i):low return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
   // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
   const slim=aspect<1,span=slim?half*.82:half,[h]=over(g,horse),reach=slim?.6:half-3.6,early=min(0,h-(mid-reach)),late=min(w.hold&&!w.goes?1.3:99,max(0,h-(mid+reach))),to=on(g,mid+soft(early)*(slim?.75:1)+soft(late)*(slim?.5:1),0,1.2)

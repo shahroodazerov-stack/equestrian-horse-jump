@@ -6,14 +6,14 @@
 #masthead .mark{font-size:clamp(1.8rem,4.4vw,5.6rem)}
 .waiting #masthead{opacity:1}
 /* Until the reins are taken up there is nothing else to look at. */
-.waiting :is(#goal,#card,#mark,#prompt,.corner,.strap,#radar){display:none!important}
-body.waiting #note.call{left:var(--pad);top:auto;bottom:max(4vh,16px);transform:none;font-size:2.3em}
+.waiting :is(#goal,#card,#mark,#prompt,#nextup,.corner,.strap,#radar){display:none!important}
+body.waiting #note.call{position:fixed;left:var(--pad);top:auto;margin:0;max-width:none;text-align:left;bottom:max(4vh,16px);transform:none;font-size:2.3em}
 /* On the way to the canter: her line and the goal. No name card, no gate. */
 .first :is(#card,#mark){display:none!important}
 .first .carded #goal{visibility:visible}
 @media (max-width:900px){#first{right:auto;left:var(--pad);bottom:calc(max(4vh,16px) + 4em);flex-wrap:wrap;height:auto}body.waiting #note.call{bottom:calc(max(4vh,16px) + 8em)}}
 /* From the barn on to the grass: dark for a moment. */
-#dusk{position:fixed;inset:0;z-index:30;background:#0b0c0d;animation:dusk .13s ease-in both;pointer-events:none}
+#dusk{position:fixed;inset:0;z-index:30;background:#0a0c12;animation:dusk .13s ease-in both;pointer-events:none}
 #dusk.gone{animation:dawn .17s ease-out both}
 @keyframes dusk{from{opacity:0}}
 @keyframes dawn{to{opacity:0}}

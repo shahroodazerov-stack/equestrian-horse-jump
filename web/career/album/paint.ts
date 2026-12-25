@@ -13,8 +13,8 @@ export type Picture={image:CanvasImageSource,w:number,h:number,
  at:number,print:boolean}
 export type Page={key:string,i:number,n:number,words:Words,foot:string,picture?:Picture,strip?:Picture[]}
 type Box=[x:number,y:number,w:number,h:number]
-const ink='#0b0c0d',soft='#54595f',hair='#0b0c0d2e',red='#c8102e',paper='#ffffff'
-const face="'Archivo Variable',Arial,sans-serif"
+const ink='#0a0c12',soft='#54595f',hair='#0a0c122e',red='#d61f2c',paper='#ffffff'
+const face="'Saira Variable',Arial,sans-serif"
 type Type={size:number,weight?:number,width?:'normal'|'expanded'|'condensed'|'semi-condensed',colour?:string,right?:boolean,close?:number}
 type G=CanvasRenderingContext2D
 // A new font forgets how wide the last one was, and the browser does not look again if it is
