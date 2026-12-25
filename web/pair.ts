@@ -515,16 +515,17 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const limbsNow:T.Matrix4[][]=[],shoulders:T.Vector3[]=[]
   // Share of the stride for which a foot stands, fore and hind.
   const open=Number(g===4),shared=revision<23?[0,stride.walk,stride.trot,stride.canter]:changeOf(s,revision).share,duty=(n:number,fore:boolean)=>n===1?.63:n===2?fore?.49:.40:contactOf(speed,revision),duties=g===1?[.63,.63]:g===2?revision<23?[.404,.404]:[.49,.40]:Array(2).fill(revision<23&&xc?.295-.075*open:contactOf(speed,revision))
-  const carryFore=foreCarry(s),knees=swingLift(stride,ebbing,stay,air,clip(way.manner.knee+mood.step,-.35,.9),revision<23?.6:.72,revision<23?0:.30),hocks=swingLift(stride,ebbing,stay,air,clip(way.manner.hock+.6*mood.step,-.25,.6),0)
+  const carryFore=revision<26?foreCarry(s):0,knees=swingLift(stride,ebbing,stay,air,clip(way.manner.knee+mood.step,-.35,.9),revision<23?.6:.72,revision<23?0:.30),hocks=swingLift(stride,ebbing,stay,air,clip(way.manner.hock+.6*mood.step,-.25,.6),0)
   const thrown=air?0:way.manner.reach*stay*(stride.trot+stride.canter)*(1-ease(clip((ebbing-.5)/.4)))
   const carriedOn=air?0:(manner.step+mood.under)*stay*(.6*stride.walk+stride.trot+stride.canter)*(1-ease(clip((ebbing-.5)/.4)))
   // Both hind feet push him up: from the last half metre before the fence until they let go.
   const heave=air?1-ease(clip((fly*s[43]-.6*shove)/(.5*shove))):ease(clip((readied-.3)/.65))
-  const landing_=revision>=strides&&!xc
+  // The forefoot that led him over the fence stays the leading one of this landing, whatever lead he goes on: he may change a fifth of a second later.
+  const landing_=revision>=strides&&!xc,since_=(t?:number)=>!air&&(t??9)<landing-.004?-1:1,led=s[8]*since_(way.changed)*since_(way.earlier)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore,revision>=23)),carry=0
-   const leadingNow=fore&&landing_?leads(air,s[8],side,(s[60]-s[52])*side):0
+   const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0
    if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
     toe.x+=carryFore

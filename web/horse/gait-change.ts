@@ -41,7 +41,7 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
 // While he stands the core keeps the bend of his neck, and it lets go of it in the tick in which he walks on: nine degrees.
-const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -70,7 +70,8 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  if(goes&&gone>0&&had!.gait!==gait){
   // Seen tick by tick it was now. Between two pictures the stride of the new gait tells how long it goes already.
   const at=tick-Math.min(Math.max(0,gone-1),s[10]>.1&&gait?s[7]/s[10]*120:0),from=had!.gait
-  if(!list.some(f=>f.from===from&&f.to===gait&&Math.abs(f.tick-at)<24)){
+  // Seen once more in a replay it is the same one, unless he went back in between: who will not go on may set off and stop five times in a second.
+  if(!list.some(f=>f.from===from&&f.to===gait&&Math.abs(f.tick-at)<24&&!list.some(b=>b.to===from&&(b.tick-f.tick)*(at-b.tick)>0))){
    list.push({tick:at,from,to:gait,off:wrap(had!.phase+gone/120*had!.rate-s[7]),lead:had!.lead,v:had!.v});list.sort((a,b)=>a.tick-b.tick)
   }
  }
