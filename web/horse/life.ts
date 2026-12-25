@@ -25,7 +25,8 @@ import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
 import {bit,restless} from './restless'
-import {ringForm} from './ring-form'
+import {earsAfter,earsOver,since as earsSince} from './ears-fence'
+import {onTheRein,opens,ringForm} from './ring-form'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {strideOf} from './style-table'
@@ -91,7 +92,9 @@ export type Where={c:Rode['c'],stood:number,rung:number}
 export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig,fret=0}:{look:number,jig:number,fret?:number}={look:0,jig:0},where?:Where){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=where?clip(readiness(s,26)):clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
- m.heave=Math.max(m.heave,blown);m.nostril+=.55*blown;m.neck-=.10*blown*(1-.5*still)
+ // And in the last third of a round already he fills himself with every stride. Up to riding 25 the first of it was seen at the walk.
+ const works=where?.6*smooth((s[12]-.10)/.30)*(1-slow)*canter:0
+ m.heave=Math.max(m.heave,blown,works);m.nostril+=.55*blown+.40*works;m.neck-=.10*blown*(1-.5*still)
  if(still){
   const q=idle(t+3,seed,0)
   for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
@@ -177,11 +180,17 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides);if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version)
   // Who goes off half a second after a landing, and not ready for it, still has that one in his neck: it went up by three degrees in the tick of the take-off.
   else if(up&&version>=26&&c.mode!==2&&way.stood!<1.3&&s[19]*s[43]<.15){const left_=blank();lands(left_,s,way.stood!+s[19]*s[43],c.g[left??-1]?.h??1,version);add(m,left_,1-smooth(s[19]*s[43]/.15))}
-  goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
+  goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0)opens(m,s,version,land);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
+  // Last of all, for over a fence nothing else moves them.
+  if(version>=earsSince&&c.mode===0&&!riderless){
+   const of=(k=0)=>({fence:k,seed:way.seed??0,high:c.g[k]?.h??1,pricks:way.manner.ears}),down=lastOf(events,H.Landing,s[0])
+   if(up)earsAfter(m,way.stood!+to+s[43],of(left),1-smooth((to+s[43])/.08)),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index))
+  }
  })
 }
