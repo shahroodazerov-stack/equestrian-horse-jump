@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {broadcast,subject,type Shot} from './broadcast'
 import {pair} from './pair'
+import {loadRiders} from './rider'
 import {thrifty,economy} from './lite'
 import {clip,separate,withDetail} from './mesh'
 import {windowShade,shareSun,paneRadius} from './sun-shadow'
@@ -110,6 +111,8 @@ export type Daylight={tone:Three,pane:Three,around:Three,sun:Three,from:[turned:
 const overDoor=[-.28,1.45,-1.25] as const
 export type Set=Awaited<ReturnType<typeof stableSet>>
 export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?:T.Object3D},still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
+ // The menu opens before the riders are there, and somebody always belongs to the horse.
+ await loadRiders()
  const {low,rich,software}=quality
  const map=await photograph(Math.min(r.capabilities.maxTextureSize,low?4096:6144))
  let unpane=windowShade(low);shareDiffuse();shareSun()
@@ -144,15 +147,23 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  // where the middle of it lies along the wall, half its width, its height. Then
  // the direction of the sun outside and how bright its patch on the floor is.
  const way={gateAt:{value:new T.Vector4(room.gable,0,0,0)},beamAt:{value:new T.Vector4(0,1,0,0)}},out={OUT_X:cos(axis).toFixed(6),OUT_Z:sin(axis).toFixed(6),OUT:'OUT_X,OUT_Z'}
- const hour={toneAt:{value:new T.Vector3(1,1,1)},paneAt:{value:new T.Vector3(1,1,1)},lampAt:{value:new T.Vector4(0,3,0,0)},lampTone:{value:new T.Vector3(1,.64,.32)}}
+ const hour={toneAt:{value:new T.Vector3(1,1,1)},paneAt:{value:new T.Vector3(1,1,1)},lampAt:{value:new T.Vector4(0,3,0,0)},lampTone:{value:new T.Vector3(1,.64,.32)},hush:{value:0}}
  const uniforms={plate:{value:map},tripod:{value:tripod},...way,...hour}
  const walls=new T.ShaderMaterial({uniforms,vertexShader:'varying vec3 at;void main(){vec4 p=modelMatrix*vec4(position,1.);at=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec3 at;uniform vec4 gateAt;${lookup}
+  fragmentShader:`varying vec3 at;uniform vec4 gateAt;uniform float hush;${lookup}
+   // The roof as an eye sees it that looks at something an arm's length away: posts and laths run into one another.
+   vec3 dim_(vec3 at){
+    vec3 d=normalize(at-tripod);vec2 uv=vec2(atan(d.z,d.x)*.15915494,.5+asin(clamp(d.y,-1.,1.))*.31830989);float wide=1./max(.2,length(d.xz));vec3 sum=vec3(0.);
+    for(int i=0;i<12;i++){float k=float(i),a=k*2.39996,r=.0017*sqrt(k+.5);sum+=min(light(textureLod(plate,uv+r*vec2(cos(a)*wide*.5,sin(a)),3.2)),vec3(3.));}
+    return sum/12.;}
    void main(){
     // The way out is cut into the gable. Without one the opening has no width.
     vec2 g=vec2(dot(at.xz,vec2(OUT)),dot(at.xz,vec2(-OUT_Z,OUT_X)));
     if(gateAt.z>0.&&g.x>gateAt.x-.05&&abs(g.y-gateAt.y)<gateAt.z&&at.y<gateAt.w)discard;
-    gl_FragColor=vec4(lit(seen(at),at)*DIM,1.);
+    vec3 is=seen(at);float high=hush*smoothstep(1.75,2.75,at.y);
+    // What stands over and behind him is darker and cooler than he is, or it takes the eye off his neck.
+    if(high>0.){is=mix(is,dim_(at),min(1.,1.4*high));is=mix(is,vec3(dot(is,vec3(.2126,.7152,.0722)))*vec3(.95,1.,1.06),.40*high)*mix(1.,.50,high);}
+    gl_FragColor=vec4(lit(is,at)*DIM,1.);
    }`,defines:{DIM:dim,...out}})
  // The floor keeps its photographed light and only gives up what the pair hides.
  const floor=new T.ShaderMaterial({lights:true,uniforms:{...T.UniformsUtils.merge([T.UniformsLib.lights]),...uniforms},
@@ -203,7 +214,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   // Lime wash, old boards and the photograph are warm by themselves, and the sky
   // that comes in is not. The camera stays neutral.
   const cool=(v:Three):Three=>k?.film?[v[0]*.97,v[1],v[2]*1.05]:v,tone=cool(of.tone),pane=cool(of.pane),around=cool(of.around),beam=cool(of.sun),grey=.2126*around[0]+.7152*around[1]+.0722*around[2]
-  hour.toneAt.value.set(...tone);hour.paneAt.value.set(...pane)
+  hour.hush.value=0;hour.toneAt.value.set(...tone);hour.paneAt.value.set(...pane)
   probe.sh.coefficients.forEach((c,i)=>c.set(noon.sh[i].x*around[0],noon.sh[i].y*around[1],noon.sh[i].z*around[2]))
   world.environmentIntensity=noon.env*grey;world.userData.ambient=noon.ambient*grey
   const strong=k?.film?2.5:1;sun.color.setRGB(noon.sun.r*beam[0],noon.sun.g*beam[1],noon.sun.b*beam[2]).multiplyScalar(strong);sun.position.copy(noon.at).applyAxisAngle(new T.Vector3(0,1,0),-from[0]*rad);sun.position.y=noon.at.y*from[1]
@@ -270,7 +281,9 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   camera.fov=now.fov;camera.aspect=aspect;camera.lookAt(target)
  }
  return {
-  world,camera,stood,picture,sun,heading,way,shine,hangLamp,out:{axis,wall:room.gable},
+  world,camera,stood,picture,sun,heading,way,shine,hangLamp,
+  // How far roof and rafters step back behind whoever stands before you, 0 to 1. The next hour takes it away.
+  hush(x:number){hour.hush.value=x},out:{axis,wall:room.gable},
   get actor(){return actor},
   release,
   wear,

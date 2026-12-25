@@ -70,6 +70,7 @@ Boisvert bwɑːvˈɛː
 Boonstra bˈQnstɹə
 Borghese bɔːɡˈAzA
 Borowiec bɔɹˈɒvjɛts
+Bosque bˈɒskA
 Boxwood bˈɒkswʊd
 Bram bɹˈam
 Brandis bɹˈandɪs
@@ -85,6 +86,7 @@ Burghley bˈɜːli
 Burnham bˈɜːnəm
 Bustamante bˌʊstəmˈantA
 Bühlmann bˈuːlmən
+Cabo_da_Roca kˈabuː_də_ɹˈɒkə
 Caduff kədˈʊf
 Caio kˈIQ
 Caledonia kˌalədˈQniə
@@ -185,9 +187,11 @@ Ginevra ʤɪnˈɛvɹə
 Golondrina ɡˌɒləndɹˈiːnə
 Gonzalo ɡɒnzˈɑːlQ
 Goossens ɡˈQsəns
+Gran_Derbi_de_Barcelona ɡɹˈan_dˈɛəbi_də_bˌɑːsəlˈQnə
 Grandjean ɡɹˈɒnʒɒn
 Greta ɡɹˈɛtə
 Gründenmoos ɡɹˈuːndənmQs
+Guincho ɡˈiːnʃuː
 Haddad hadˈad
 Hagedorn hˈɑːɡədɔːn
 Halvard hˈalvɑːd
@@ -354,6 +358,7 @@ Montalbán mˌɒntalbˈɑːn
 Montaño mɒntˈɑːnjQ
 Montefalco mˌɒntAfˈalkQ
 Montenmedio mˌɒntɛnmˈAdiQ
+Montjuïc mˌɒnʒuˈiːk
 Montrevel mˌɒntɹəvˈɛl
 Moosbrugger mˈQsbɹʊɡə
 Moreau mɔːɹˈQ
@@ -400,6 +405,7 @@ Otso ˈɒtsQ
 Palexpo palˈɛkspQ
 Pampelonne pˌampəlˈɒn
 Paula pˈWlə
+Pedralbes pədɹˈalbəs
 Penhallow pɛnhˈalQ
 Penrose pˈɛnɹQz
 Perrigaud pˈɛɹɪɡQ
@@ -525,6 +531,7 @@ Tomek's tˈɒmɛks
 Tommaso tɒmˈɑːzQ
 Tomás tɒmˈas
 Tournesol tˈʊənəsɒl
+Trofeu tɹufˈAuː
 Trudel tɹuːdˈɛl
 Tsukamoto tsˌuːkəmˈQtQ
 Tuva tˈuːvə
@@ -590,6 +597,8 @@ Zilver zˈɪlvə
 Zofia zˈɒfiə
 Zonnebloem zˈɒnəbluːm
 Zubarah zuːbˈɑːɹə
+de_la_Dehesa də_la_dAˈAsə
+de_las_Jacarandas də_las_hˌakəɹˈandəs
 di di
 flatwork flˈatwɜːk
 hopped hˈɒpt

@@ -64,7 +64,7 @@ export async function open(canvas:HTMLCanvasElement){
   const {site,cam,mount=0,every=6,step=every,rider='good'}=o,town=site>99?site-90:site,court=site>=300,country=site>=200&&!court,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:court?dressage(tests[site-300],''):country?trails[site-200]:o.track!==undefined?of(town,o.track):o.tall?lifted(town,o.tall):schooling
   const run=played?.run??(runs[(court||country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track].join()+run.rec.version
   if(next!==key){
-   let place:Course=court||country||o.track!==undefined&&!o.evening&&!o.night?course:o.track!==undefined?visit(coursesAt(town)[o.track],town,0,stops[town].sand,!!o.night,!!o.evening):visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=court||country||o.track!==undefined&&!o.evening&&!o.night?course:o.track!==undefined?visit(coursesAt(town)[o.track],town,0,stops[town].sand,!!o.night,!!o.evening):visit(played?schooling:o.tall?raised(coursesAt(town)[0],o.tall):course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)

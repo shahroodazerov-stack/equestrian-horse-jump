@@ -11,6 +11,7 @@ import {groundMaterial,groundTiles,loadWildGround,noiseShader} from './wild-grou
 import {wildWater} from './wild-water'
 import {forest,loadTrees,plantRegion} from './forest'
 import {undergrowth,loadWilds} from './flora'
+import {loadCompany} from './nature/company'
 import {standing} from './nature/grass-tufts'
 import {aged,bays,company,dyeOf,generation,habitOf,opened} from './nature/stand'
 import {trunks} from './nature/trunks'
@@ -69,7 +70,7 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),loadCarved(id),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined,loadBark(id)]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),loadCarved(id),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined,loadBark(id),loadCompany(id)]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }

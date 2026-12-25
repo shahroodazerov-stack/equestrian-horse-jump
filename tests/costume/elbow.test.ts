@@ -1,6 +1,6 @@
-// The sleeve in the crook of the elbow, web/costume/elbow.ts. Whoever is seen from close by gets a coat of his own, ironed there and
-// laid in a few folds. Here: the crumples go with the shade that was painted for them, next to no triangle turns over at any bend, the sleeve stays round the arm, nobody else's
-// coat changes, and between two bends nothing jumps.
+// The sleeve in the crook of the elbow, web/costume/elbow.ts. Whoever is seen from close by gets a coat of his own, ironed there. Here:
+// the crumples go with the shade that was painted for them, next to no triangle turns over at any bend, the sleeve stays round the arm,
+// nobody else's coat changes, and between two bends nothing jumps.
 //   npx tsx tests/costume/elbow.test.ts     WHO=1 for one rider
 import assert from 'node:assert/strict'
 import {SkinnedMesh,Vector3,type BufferAttribute} from 'three'

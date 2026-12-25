@@ -7,7 +7,7 @@ import {Happens} from '../../content/ride-events'
 import {angle,skeleton,type Joints} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
 import {rollOver} from '../../web/horse/gait-limb'
-import {AFTER,apart,holds,late,leads,props,reaches} from '../../web/jump/landing'
+import {loads,low,sways,AFTER,apart,holds,late,leads,props,reaches} from '../../web/jump/landing'
 // ---- By themselves --------------------------------------------------------------
 for(const speed of [3,6,9])for(const lead of [0,.5,1]){
  assert.equal(reaches(-.5,speed,lead),0);assert.equal(reaches(.7,speed,lead),0)
@@ -28,6 +28,11 @@ for(const [speed,lift] of [[5.5,.19],[7,.15]])assert(props(lift-.05,0,1,speed)>.
  const sooner=rollOver(true,.046,0,0,4.9,0,true)-rollOver(true,.046,0,0,4.9);assert(sooner>0&&sooner<.1,`rolled over by ${sooner.toFixed(3)} more`);assert(rollOver(true,.60,0,0,4.9,0,true)===0,'and stands flat under his shoulder')}
 // The second forefoot comes down later than in the core and never lower than there.
 for(const seconds of [.55,.70,.85]){assert(late(0,.10,seconds,1)>.01&&late(AFTER,0,seconds,1)===0&&late(0,.10,seconds,0)===0&&late(-.2,.5,seconds,1)===0);for(let t=-.2;t<.1;t+=.01)assert(late(t,.12,seconds,1)>=0)}
+// The chest goes down between the forelegs once and comes up again before the first stride, more over a bigger fence and not at all without one. Ribs and hips sway to
+// the side of the foot that carries, first the trailing one. Nothing of it is there at the touch, and nothing is left after a second.
+assert(loads(0,1)===0&&loads(.12,1)>.8&&loads(.30,1)===0&&loads(.12,.4)<.5&&loads(.12,0)===0)
+for(const t of [0,1])assert(Object.values(sways(t,1)).every(x=>Math.abs(x)<1e-9)&&low(t,1)===0)
+assert(sways(.05,1).ribs<-.03&&sways(.13,1).ribs>.03&&sways(.24,1).hips<-.03&&sways(.35,1).hips>.03);assert(low(.53,1)>.04)
 // ---- On the horse ---------------------------------------------------------------
 // Rounds until he has changed his lead over a fence: that comes once or twice in a round, and not in every one.
 let ride:ReturnType<typeof ridden>,lands:typeof ride.rec.events,changes:typeof lands,seed=1
@@ -49,7 +54,10 @@ for(const e of [lands[0],lands[1],changes[0]]){
  let jerk=0,what='';const names=['blade','elbow','knee','fetlock'];for(let q=2;q<rows.length;q++)for(const i of [1,3])for(let p=0;p<4;p++){const [a,b,c]=[2,1,0].map(k=>rows[q-k].j.legs[i][p]),d=120*Math.hypot(a.x-2*b.x+c.x,a.y-2*b.y+c.y);if(d>jerk){jerk=d;what=names[p]+' at '+rows[q].j.t.toFixed(2)}}
  console.log(`apart ${(apart*100).toFixed(0)} cm and ${((feet[1].t-feet[0].t)*1000).toFixed(0)} ms, knees ${feet.map(f=>f.knee.toFixed(0)+'°').join(' ')}, slides ${feet.map(f=>(f.slides*1000).toFixed(0)).join(' ')} mm, ahead of the elbow ${feet.map(f=>(f.out*100).toFixed(0)).join(' ')} cm, over the ground ${feet.map(f=>f.drags.toFixed(1)).join(' ')} m/s, withers ${[0,.075,.2].map(t=>up(t).toFixed(2)).join(' ')} m, largest change ${jerk.toFixed(1)} m/s, ${what}`)
  assert(apart>.34&&apart<.60&&feet[1].t-feet[0].t>.04,'he lands on both forefeet at once');assert(feet.every(f=>f.knee>163),'a knee gives way');assert(feet.every(f=>f.slides<.01),'a hoof slides')
- assert(feet[1].out>.28,'the leading foreleg does not reach');assert(feet.every(f=>f.drags<3));assert(up(0)>1.74&&up(0)-up(.075)>.05&&up(0)-up(.075)<.18,'he drops through his forelegs');assert(jerk<9,'a joint twitches')
+ assert(feet[1].out>.28,'the leading foreleg does not reach');assert(feet.every(f=>f.drags<3));assert(up(0)>1.74&&up(0)-up(.075)>.05&&up(0)-up(.075)<.22,'he drops through his forelegs');assert(jerk<9,'a joint twitches')
+ // Half a ton: the withers go down by a hand and a half and more after the first hoof stands, lower than at the top of a stride (1.68 m), where they stopped before,
+ // and he does not go to his knees.
+ const deep=Math.min(...rows.filter(r=>r.j.t>=0&&r.j.t<=.22).map(r=>r.j.withers.y));assert(deep<1.60&&deep>1.47&&up(0)-deep>.15,`the withers go down to ${deep.toFixed(2)} m from ${up(0).toFixed(2)}`)
 }
 // ---- No jolt --------------------------------------------------------------------
 // He touches between two ticks. In the first one on the ground the croup fell by 25 mm after 9 in each one before, and behind

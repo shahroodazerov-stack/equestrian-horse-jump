@@ -193,7 +193,10 @@ type P2=[number,number]
 // on the girder under the end light, right of the clock, and draws the outline over the other
 // shoulder. They stay where they are. On the lap each has one horse, and the one towards whom
 // the player rides off has his.
-export const operators={front:[rig[5][0][0],rig[5][0][1]-1,rig[5][0][2]] as P3,back:[18,20.6,-gallery.d[0]+1.4] as P3,beam:2.3,lap:2.8}
+// Two sit in front, one at each end of the truss over the gate half, and the one whom the winner has more
+// nearly before his nose has the lamp. From the side it comes in below the peak and stands on the bare
+// eyes. From ahead the peak lays its shade over them, as it does on every rider in the sun.
+export const operators={front:[rig[5][0][0],rig[5][0][1]-1,rig[5][0][2]] as P3,right:[rig[5][1][0],rig[5][1][1]-1,rig[5][1][2]] as P3,back:[18,20.6,-gallery.d[0]+1.4] as P3,beam:2.3,lap:2.8}
 // How strong the two lamps are on the lap, in the units of the row: he has one of them now, not two.
 const lapLight={key:3.8,second:4.2}
 const sunAxis=(c:Course)=>lampTurn(...(spotFor({...c,conditions:undefined})?.sun??[50,46])).normalize()
@@ -250,7 +253,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  const rooms=new Map<Look,T.DataTexture>(),room=(l:Look)=>{let t=rooms.get(l);if(!t){t=hallAtNight(undefined,l);rooms.set(l,t);bin.push(t)}return t}
  const white=(l:Look)=>looks[l].white??own.white
  const farRadius=far?.shadow.radius??1,axis=sunAxis(c)
- let now:Look|undefined,shown=0,lap:'front'|'back'|undefined
+ let now:Look|undefined,shown=0,lap:'front'|'back'|undefined,man=operators.front
  const unlit=new Map<T.Color,{name:string,by:number}>()
  // Paint that is not lit, and things that burn by themselves.
  const plain=()=>sc.traverse(o=>{const m=(o as T.Mesh).material as T.Material|undefined;if((m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial)&&!m.userData.emitter&&!m.userData.kept&&!unlit.has(m.color))unlit.set(m.color,{name:o.name,by:1})})
@@ -308,12 +311,14 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
   if(!looks[now!].air)return
   if(now!=='honour'){second.target.position.set(s[1]+5*sin(s[3]),0,-s[2]-5*cos(s[3]));second.position.copy(second.target.position).add(from);return}
   toWinner.set(s[1],1.2,-s[2]);toYou.copy(toWinner);winner(toWinner)
-  toFront.set(...operators.front).sub(toYou);toBack.set(...operators.back).sub(toYou)
+  const nose=(v:T.Vector3)=>(v.x*sin(s[3])-v.z*cos(s[3]))/hypot(v.x,v.z)
+  if(!lap)man=nose(toFront.set(...operators.right).sub(toWinner))>nose(toBack.set(...operators.front).sub(toWinner))?operators.right:operators.front
+  toFront.set(...man).sub(toYou);toBack.set(...operators.back).sub(toYou)
   // They stand still for the names and canter from the first picture of the lap on. The lamp
   // that he has in his face as he sets off is his until the end: they swap no lamps in between.
-  if(!lap&&s[4]>1.5){const ahead=(v:T.Vector3)=>(v.x*sin(s[3])-v.z*cos(s[3]))/hypot(v.x,v.z);lap=ahead(toBack)>ahead(toFront)?'back':'front';sun.intensity=lapLight.key;second.intensity=lapLight.second}
+  if(!lap&&s[4]>1.5){lap=nose(toBack)>nose(toFront)?'back':'front';sun.intensity=lapLight.key;second.intensity=lapLight.second}
   const first=lap==='front'?toYou:toWinner,other=lap==='back'?toYou:toWinner
-  toFront.set(...operators.front).sub(first);toBack.set(...operators.back).sub(other)
+  toFront.set(...man).sub(first);toBack.set(...operators.back).sub(other)
   for(const [light,way,at] of [[sun,toFront,first],[second,toBack,other]] as const){light.target.position.set(at.x,0,at.z);light.position.copy(light.target.position).addScaledVector(way,44/way.length());light.target.updateMatrixWorld()}
   if(far)spotAt(far,first.x,first.z,lap?operators.lap:operators.beam,[other.x,other.z],!!lap)
  },dispose(){named.delete(sc);shade.overLamps.value=0;sc.remove(second,second.target,...heads);for(const o of bin)o.dispose();second.shadow.dispose()}}

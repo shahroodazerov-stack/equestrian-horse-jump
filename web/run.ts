@@ -161,6 +161,7 @@ export class Run{
  round?:P[]
  private back=0                     // since when he steps back to have room for it, 0 before the rider wants to go on
  private fence=0
+ private nose=0                     // for how long he has stood there after he had gone on
  private stood=0                    // the fence that he stopped at, which need not be the one he goes back to
  private get guided(){return !this.judge&&this.version>=23&&unpackAssists(this.rec.help).eye>0}
  // From the first wish to go on: a few steps back, then around.
@@ -168,19 +169,24 @@ export class Run{
   const s=this.s,g=this.course.g[this.fence]
   // In the air over the wrong fence the way back has only begun.
   if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
+  // He walked up to the fence again instead of round, and stands with his nose at it. Then he goes back once more.
+  this.nose=this.back<0&&s[4]<.3&&s[19]<0&&this.j<12?this.nose+1:0
+  if(this.nose>120)this.back=this.nose=0
   if(this.back<0){
    // Whoever has lent the line comes back in a quiet canter: at a gallop the bend is too wide for him.
    if((this.course.mode===2||this.follow)&&this.version>=30&&Math.abs(cmd[0])<.05&&this.j<this.round!.length-30&&s[4]>6){cmd[1]=Math.min(cmd[1],-.6);cmd[2]=0;cmd[3]=Math.max(cmd[3],.6);cmd[5]&=~1}
    return
   }
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
-  if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
+  // A leg is a wish to go on like any other. Whoever has the legs himself gives nothing else, and once he pushed
+  // his horse into the fence with them until the time was up.
+  if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05&&!cmd[8]&&!cmd[9])return;this.back=s[0]}
   // He needs the room in front of the fence that he stands at. Where his own is another one, this one
   // may have stopped him from either side.
   const at=this.course.g[this.stood],ahead=(at.p[0]-s[1])*at.d[0]+(at.p[1]-s[2])*at.d[1],far=this.stood===this.fence?ahead:Math.abs(ahead)
-  if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
+  if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=cmd[8]=cmd[9]=0;cmd[5]=cmd[5]&~1|64;return}
   const field=this.course.mode===2?this.course.g:undefined
-  this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g);this.j=0
+  this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field,false,undefined,undefined,8,false,field?undefined:this.course.g):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g);this.j=0
  }
  private tours:number[]=[] // ways back that the lent line has shown him, for each fence
  // Whoever rode past his fence, or over another one, is shown the way back to it at

@@ -21,7 +21,7 @@ export const swardLight=(sun:T.Vector3)=>{const up=sun.y/Math.max(1e-6,sun.lengt
 const CANOPY=.86
 // One meadow has one green. How far it lies between the two greens of its landscape, and how much further it goes towards
 // the pale one on dry crests: gold at Pratoni with green left in the hollows, a deep October green at Burghley.
-const leans:Record<string,readonly [number,number]>={bluegrass:[.30,.30],alps:[.38,.45],blossom:[.30,.35],jungle:[.34,.45],autumn:[.28,.40],heather:[.48,.55],lavender:[.72,1.45]}
+const leans:Record<string,readonly [number,number]>={bluegrass:[.30,.30],alps:[.38,.45],blossom:[.30,.35],jungle:[.34,.45],autumn:[.28,.40],heather:[.48,.55]}
 // Needs `noise` and `windHash`. q is x and z of the world, warp the answer of `bent`.
 // `ride` and `field` are the names of the map of the track and of its place. With them the turf shows the wind.
 export const tussockShader=(land?:string,ride='chart',field='box')=>`
@@ -45,10 +45,17 @@ export const tussockShader=(land?:string,ride='chart',field='box')=>`
  // The green of the meadow at a place. It changes over tens of metres, with the swell of the land, the damp and the slope, and
  // it is lightness that changes and hardly hue. Whatever is smaller than that is made of blades, never of colour.
  float swellAt(vec2 q){return noise(q*.021+7.)*.50+noise(q*.049+19.)*.36+noise(q*.115+3.)*.14-.5;}
- vec3 meadowAt(vec2 q,vec3 lush,vec3 dry,float tilt){float s=swellAt(q);return mix(lush,dry,clamp(${(leans[land??'']??[.40,.45])[0].toFixed(2)}+${(leans[land??'']??[.40,.45])[1].toFixed(2)}*s+.7*tilt,0.,1.))*(1.+.36*s)*${land==='lavender'?'mix(vec3(.632,.638,.565),vec3(.722,.624,.610),smoothstep(-.16,.02,s))':land==='jungle'?'vec3(.548,.604,.560)':'vec3(.632,.638,.565)'};}
- // Where forty horses went the grass is bruised and lies flat: the same green, paler, a ribbon and not a road.
- float ribbonAt(vec2 q,float route){return smoothstep(1.80,.50,route+.60*(noise(q*.16+2.)-.5)+.40*(noise(q*2.7+8.)-.5));}
- vec3 bruised(vec3 c,float k){return mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.70)*vec3(1.34,1.26,1.08),.66*k);}
+${land==='lavender'?` // The volcanic hills by Rome in the first days of June: straw on the crests, oats and feather grass in silver green between them,
+ // and dark green where the water of the spring still stands in the ground. dip_ is 1 in a hollow and -1 on a crest; whoever asks sets it first.
+ float dip_=0.;
+ vec3 meadowAt(vec2 q,vec3 lush,vec3 dry,float tilt){float s=swellAt(q)+.55*(noise(q*.0083+3.)-.5),w=clamp(.52+1.55*s-.42*dip_+.6*tilt,0.,1.);
+  vec3 c=mix(vec3(.066,.104,.034),vec3(.160,.184,.102),smoothstep(.06,.46,w));return mix(c,vec3(.285,.236,.138),smoothstep(.48,.94,w))*(1.+.22*s);}`
+:` vec3 meadowAt(vec2 q,vec3 lush,vec3 dry,float tilt){float s=swellAt(q);return mix(lush,dry,clamp(${(leans[land??'']??[.40,.45])[0].toFixed(2)}+${(leans[land??'']??[.40,.45])[1].toFixed(2)}*s+.7*tilt,0.,1.))*(1.+.36*s)*${land==='jungle'?'vec3(.548,.604,.560)':'vec3(.632,.638,.565)'};}`}
+${land==='shore'?` // Marram needs sand that is still arriving, but not the wind itself: it stands on the crests and down the lee side, in tussocks,
+ // and leaves the windward side bare. crest: metres above the ground around, lee: how much the slope turns away from the wind.
+ float marramAt(vec2 q,float crest,float lee){return smoothstep(.30,.62,noise(q*.10+4.)*.46+noise(q*.42)*.30+.40*smoothstep(-.10,.75,crest)+.24*smoothstep(-.02,.16,lee)-.34*smoothstep(.02,.15,-lee));}`:''}
+ // Where forty horses went the grass is bruised and lies flat: the same green, paler, a ribbon and not a road (treads.ts knows where).
+ vec3 bruised(vec3 c,float k){return mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.62)*vec3(1.42,1.33,1.12),.84*k);}
  // A coarse tussock is the same grass, longer and fuller: a shade deeper, and no other colour.
  vec3 turfTone(vec2 q,vec3 c,float coarse){
   c*=mix(vec3(1.),vec3(.80,.87,.86),.50*coarse);

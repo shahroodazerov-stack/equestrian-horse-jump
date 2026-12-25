@@ -21,6 +21,8 @@
 #beat b:empty{display:none}
 /* No bars and nothing red: he has done nothing wrong, it is the horse. */
 #beat.runs b{background:#fff;color:#0b0c0d}
+/* The key that he should let go of stands white beside it. */
+#beat.pulls b{background:var(--plate);color:#fff}
 #beat.met .run{background:var(--lead)}
 #beat.soon .run,#beat.late .run{background:#0b0c0d}
 /* An upright or a small window has no room in that row: the bars stand above the strap, at the right.

@@ -124,7 +124,7 @@ function tick(t:number){
  if(scene&&!scene.over){
   if(scene.auto){
    if(app.seekSpeed!==scene.speed)scene.auto=false
-   else{const was=scene.speed;scene.speed=app.seekSpeed=speedAt(scene.marks,t);if(was===1&&scene.speed<1)app.audio.clear()}
+   else scene.speed=app.seekSpeed=speedAt(scene.marks,t)
   }
   if(t>=scene.d.to){
    if(scene.after==='round')queueMicrotask(leave)
