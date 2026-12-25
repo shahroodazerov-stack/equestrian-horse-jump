@@ -2,7 +2,7 @@
 // towards the lens from what the place is known for, halts, and has it behind him. Pure
 // geometry, tried on every course.
 import type {Course,P} from '../../../content/courses'
-import {free,open} from '../ground'
+import {free,open,things} from '../ground'
 import {sight as over} from '../replay/shots'
 import type {At} from '../replay/stock'
 import {landmark,sightOf} from './sights'
@@ -27,12 +27,26 @@ function clutter(c:Course,lens:At,p:P,far:number){
  }
  return sum
 }
+// What stands behind the two heads when he halts, the horse's and his own. A clipped tree there looks as
+// if it grew out of the ears, or as if he ate it. The further behind, the softer it is, and the less it costs.
+const heads=[[1.3,1.35,.55,1],[0,2.2,.4,.6]] as const // metres before him, how high, half as wide, what it costs
+function tangled(tall:readonly {x:number,z:number,r:number,h:number}[],lens:At,p:P,yaw:number){
+ let sum=0
+ for(const [fore,high,half,much] of heads){
+  const x=p[0]+fore*sin(yaw)-lens[0],v=p[1]+fore*cos(yaw)+lens[2],d=hypot(x,v),a=atan2(x,v)
+  for(const t of tall){
+   const tx=t.x-lens[0],tv=lens[2]-t.z,away=hypot(tx,tv);if(away<d||(t.h-lens[1])/away<(high-lens[1])/d)continue
+   const off=(abs(turn(atan2(tx,tv)-a))-t.r/away)*d/half;if(off<1.5)sum+=much*min(1,1.5-off)*min(1,24/away)
+  }
+ }
+ return sum
+}
 // How far off it has to stand: in Paris as tall as the pair, elsewhere so that the first picture
 // of greet.ts has all of it over his head, sixteen degrees at the most.
 // Where nothing is known the stand on the long side is behind him. `side` 1 is where x is above zero.
 export function mark(c:Course,side:1|-1=1):Mark|undefined{
  const known=landmark(c),tall=known?.tall??8,own=!known||!!sightOf(c),top=own?0:known.at[1]+tall/2-1.35
- let best:Mark|undefined,price=Infinity
+ const high=things(c).filter(t=>t.h>1.4);let best:Mark|undefined,price=Infinity
  for(let u=-34;u<=34;u+=2)for(let v=-50;v<=50;v+=2){
   const room=free(c,u,v);if(room<1.5)continue
   const l:At=known?.at??[side*62,5,-v],back=atan2(u-l[0],v+l[2]),deep=hypot(u-l[0],v+l[2])
@@ -43,8 +57,9 @@ export function mark(c:Course,side:1|-1=1):Mark|undefined{
     const lens:At=[x,up,-y],sum=base+(up-1.35)*1.5+clutter(c,lens,[u,v],away+deep);if(sum>=price)continue
     // Best from his right: that is the hand which leaves the reins.
     for(const off of [-36,36,-26,26,-48,48]){
-     const cost=sum+abs(abs(off)-36)*.02+(off>0?left:0);if(cost>=price)continue
-     const yaw=turn(a+off*rad),way:P[]=[];for(let d=run+2;d>=-6;d-=.5)way.push([u-sin(yaw)*d,v-cos(yaw)*d])
+     const yaw=turn(a+off*rad);let cost=sum+abs(abs(off)-36)*.02+(off>0?left:0);if(cost>=price)continue
+     cost+=tangled(high,lens,[u,v],yaw);if(cost>=price)continue
+     const way:P[]=[];for(let d=run+2;d>=-6;d-=.5)way.push([u-sin(yaw)*d,v-cos(yaw)*d])
      const least=min(...way.slice(0,-9).map(p=>free(c,p[0],p[1])));if(least<1.05)continue
      const seen=min(...way.filter((_,i)=>i%3===1).slice(0,-3).flatMap(p=>[.7,2.2].map(h=>clear(c,lens,[p[0],h,-p[1]]))));if(seen<.12)continue
      price=cost;best={at:[u,v],yaw,way,lens,room:min(least,seen+1),cost}

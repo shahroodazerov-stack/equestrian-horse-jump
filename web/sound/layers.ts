@@ -66,8 +66,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='snort')return [{group:'snort',take:one('snort',6),level:-4,rate:own*rate,after:0}]
   if(h.how==='grunt')return [{group:'grunt',take:one('grunt',6),level:-4,rate:own*(.94+.12*near(at)),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9*own,after:.07,cut:3e3*edge}]
   // Hard work opens the nostrils: brighter and longer. An easy canter is a soft huff.
-  const work=h.work??.5
-  return [{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:own*(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:edge*(1900+5200*work)}]
+  const work=h.work??.5,rough=h.rough??0
+  // Tired, the air rasps on its way out.
+  return [...(rough>.12?[{group:'huff',take:one('huff',8),level:-15+9*rough,rate:own*(.9+.1*near(at+2)),after:0}]:[]),{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:own*(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:edge*(1900+5200*work)}]
  }
  if(kind==='leather'){
   if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]
@@ -85,6 +86,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
    const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at+under,10),level:-14-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
    return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+under,8),level:-16.5,rate:.86,after:.02,cut:1300}]:[thud,creak(-9,1.35,5200,.01)]
   }
+  // The rider himself: a tongue, and a flat hand on the neck.
+  if(h.how==='cluck')return [{group:'cluck',take:takes.pick('cluck',at,6),level:0,rate:.97+.06*near(at+3),after:h.late??0}]
+  if(h.how==='pat')return [{group:'pat',take:takes.pick('pat',at+under,8),level:0,rate:.94+.10*near(at+4),after:0}]
   // He throws his head up against the hand: the bit and all its rings.
   if(h.how==='caught')return [{group:'ring',take:takes.pick('ring',at+under,14),level:-3,rate:.9+.08*near(at+4),after:0},creak(-6,1.3,5200,.012)]
   // The rider comes down in the saddle.

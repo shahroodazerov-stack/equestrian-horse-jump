@@ -100,21 +100,33 @@ export const soilPars=`
  float soilCover,soilHigh,soilWet;vec3 soilDye;
  float dh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(mix(dh(i),dh(i+vec3(1.,0.,0.)),f.x),mix(dh(i+vec3(0.,1.,0.)),dh(i+vec3(1.,1.,0.)),f.x),f.y),
-   mix(mix(dh(i+vec3(0.,0.,1.)),dh(i+vec3(1.,0.,1.)),f.x),mix(dh(i+vec3(0.,1.,1.)),dh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+  // The eight corners of dh, four at a time: the same sums, and a shader that Windows builds sooner.
+  vec4 x=fract((i.x+vec4(0.,1.,0.,1.))*.1031),y=fract((i.y+vec4(0.,0.,1.,1.))*.1030),d=x*(y+33.33)+y*(x+33.33);vec2 z=fract((i.z+vec2(0.,1.))*.0973),e=z*(z+33.33);
+  vec4 g=d+e.x,h=d+e.y,a=fract((x+g+(y+g))*(z.x+g)),b=fract((x+h+(y+h))*(z.y+h));
+  a=mix(a,b,f.z);a.xy=mix(a.xz,a.yw,f.x);return mix(a.x,a.y,f.y);}
  // Drops from the hoof at c. The first axis runs away from it, so that each is a streak with
  // a round head. many is how many cells of a metre hold one, amount how many of them do so
  // far: a drop has its own hour, and once there it does not move. x how thick, y how near the edge.
+ // Dry ground throws no drops. Its sand comes as grains of one to three millimetres, three to five together; one white
+ // fleck as large as a finger nail on a brown thigh was taken for a hole in the picture.
  vec2 thrown(vec3 R,vec2 c,float many,float amount,float small,float px){
   if(amount<=.004)return vec2(0.);
   vec2 d=R.xy-c;float r=length(d),wob=dn(R*many*1.7)-.5;
-  vec3 q=vec3(r*many*.55,atan(d.x,d.y)*many*.52,R.z*many)+vec3(.42,.34,.42)*wob+.18*small+dirtMore.w,i=floor(q),f=fract(q);float best=0.;
+  vec3 q=vec3(r*many*.55,atan(d.x,d.y)*many*.52,R.z*many)+vec3(.42,.34,.42)*wob+.18*small+dirtMore.w,i=floor(q),f=fract(q);float best=0.,grains=0.;
   for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){
    vec3 g=vec3(float(x),float(y),float(z)),k=i+g;float hour=dh(k);if(hour>amount)continue;
    float big=dh(k+7.7),s=(.08+.24*big*big*big)*(.6+.4*smoothstep(0.,.08,amount-hour));
-   vec3 o=f-g-.3-.4*vec3(dh(k+3.1),dh(k+5.3),dh(k+9.7));o.x*=o.x<0.?.48+.4*dh(k+11.):1.2;
+   vec3 o=f-g-.3-.4*vec3(dh(k+3.1),dh(k+5.3),dh(k+9.7));
+   if(dirtMore.x<.12){
+    if(dot(o,o)>.8)continue;
+    for(int j=0;j<4;j++){float n=float(j);if(n>2.&&big<.4)break;
+     vec3 e=(o-(vec3(dh(k+n*2.3+21.),dh(k+n*3.7+23.),dh(k+n*4.1+29.))-.5)*vec3(.5,.8,.8))*vec3(1.8,r*1.9,1.);float s_=.024+.046*dh(k+n+31.),S=max(s_,px*many*.75);
+     grains=max(grains,smoothstep(1.,.45,length(e)/S)*min(1.,s_*s_/(S*S)));}
+    continue;}
+   o.x*=o.x<0.?.48+.4*dh(k+11.):1.2;
    best=max(best,1.-length(o)/s);
   }
+  if(dirtMore.x<.12)return vec2(grains,.6*grains);
   float w=clamp(px*many*1.6,.10,.9);return vec2(smoothstep(0.,w,best),best);}
  // R: the place on the standing horse. hair: 1 where powder finds hold between hairs, 0 on what
  // is smooth. low: 1 in a groove. Writes how much of the surface is hidden, its colour, how
@@ -125,10 +137,12 @@ export const soilPars=`
   bool ahead=R.x>-.44;vec2 hoof=ahead?vec2(.66,-.02):vec2(-.72,-.02);
   float broad=dn(R*7.+dirtMore.w)-.5,mid=dn(R*vec3(27.,15.,27.)+dirtMore.w)-.5,small=dn(R*vec3(88.,60.,88.))-.5,kept=mix(1.,dirtMore.z,smoothstep(dirtMore.y+.03,dirtMore.y-.05,R.y+.03*mid));
   float leg=smoothstep(.98,.74,R.y),y_=R.y;
-  // Dry powder: thick at the heels, thinner with every hand's breadth, gone above knee and hock.
-  // It lies in the grooves and between the hairs and is rubbed off where something sticks out.
-  float reach=ahead?.60:.66,dust=dirtMuch.x*(.92*smoothstep(reach+.10,.02,y_+.10*broad)+.16*smoothstep(1.22,.92,y_)*(1.-leg));
-  dust*=clamp(.62+.40*low+.50*mid+.34*small+.42*fine,.05,1.)*mix(.42,1.,hair);
+  // Dry powder: single hairs hold single grains. Most of them behind the pastern, where the heel throws them up and the
+  // hair is long, a few in front, and a hand's breadth above the fetlock it is over. The black shows through everywhere:
+  // closed and up to the hock it was one grey stocking.
+  float stem=ahead?mix(.668,.612,smoothstep(.09,.16,y_)):mix(-.735,-.788,smoothstep(.09,.16,y_)),rear_=smoothstep(.022,-.032,R.x-stem);
+  float dust=dirtMuch.x*((.09+.27*rear_)*smoothstep(.31,.07,y_+.12*broad+.05*mid)+.07*smoothstep(.11,.05,y_)+.030*smoothstep(1.15,.30,y_));
+  dust*=clamp(.62+.60*low+.70*mid,.15,1.3)*mix(.42,1.,hair)*mix(1.,clamp(1.+2.4*fine+1.9*small,0.,2.6),smoothstep(.0040,.0012,px));
   // Earth: closed from below, torn at its upper edge into streaks that point away from the hoof.
   vec2 d=R.xy-hoof;float away=atan(d.x,d.y),torn=dn(vec3(length(d)*9.,away*30.,R.z*30.)+dirtMore.w)*.62+dn(vec3(length(d)*21.,away*74.,R.z*74.)+3.)*.38;
   // Most of it is muddy water that has run through the hair and dyes it. Only at the heels,
@@ -162,12 +176,12 @@ export const soilPars=`
   soilWet=dirtMore.x;
   // Wet earth is dark and shines. It dries from the edge, where it is thin, and pales.
   float dryish=clamp(1.-dirtMore.x*1.35+.55*edge*drop*(1.-mud)+.35*(torn-.5)*mud+.30*small,0.,1.);
-  float light_=dot(dirtTone,vec3(.4,.5,.1));vec3 pale=mix(dirtTone,vec3(light_),.10)*mix(1.30,.92,smoothstep(.10,.42,light_)),wet=dirtTone*vec3(.50,.46,.42);
+  float light_=dot(dirtTone,vec3(.4,.5,.1));vec3 pale=mix(dirtTone,vec3(light_),.10)*mix(1.12,.80,smoothstep(.10,.42,light_)),wet=dirtTone*vec3(.50,.46,.42);
   vec3 solid=mix(wet,pale,dryish)*(1.+.42*small+.30*(torn-.5));
   soilDye=pale*(1.+.30*small);
   float thick=max(mud,max(drop*.94,press*.90));
   soilDye=mix(mix(soilDye,mix(wet,pale,.35+.4*dryish),stain/max(.001,stain+dust)),solid,thick/max(.001,max(thick,max(dust,stain))));
-  soilCover=clamp(max(max(max(dust*.74,stain),haze),thick*mix(.80,.96,thick)),0.,.97);
+  soilCover=clamp(max(max(max(dust,stain),haze),thick*mix(.80,.96,thick)),0.,.97);
   soilWet*=thick*(1.-dryish);
   soilHigh=max(max(.0011*sqrt(max(0.,a.y))*a.x,.0004*b.x),mud*(.0008+.0022*clamp(here*3.,0.,1.)*(.4+torn))+.0006*press);
   // The juice of the grass on horn and pastern, and bits of it that stick there.

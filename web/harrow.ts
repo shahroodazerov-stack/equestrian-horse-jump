@@ -54,19 +54,19 @@ const undo:Record<string,number[]>={
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
 export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
-// marl of Andalusian bullrings, black volcanic loam round Tokyo, crushed brick, tezontle,
+// marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
  vejer:[227,186,120],
- tokyo:[148,127,107],
- london:[170,136,113],
+ tokyo:[177,153,129],
+ london:[190,153,128],
  versailles:[221,188,140],
  chantilly:[214,180,134],
- shanghai:[163,145,128],
+ shanghai:[177,158,140],
  rio:[239,207,166],
  sydney:[221,180,135],
  miami:[250,230,210],
- mexico:[209,164,133],
+ mexico:[222,175,143],
  alula:[214,154,112]
 }
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen

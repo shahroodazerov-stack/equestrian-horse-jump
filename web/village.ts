@@ -1,6 +1,7 @@
 // The show village: everything that stands between the grandstands and the
 // town on a show day. Marquees, hospitality terraces, traders, the warm-up
 // ring, lorries, stables and cars, each on open, level ground of the survey.
+import {whole} from './view/parts'
 import * as T from 'three'
 import {V,bake,box,group,mesh,rand,rod,canvasTexture} from './mesh'
 import {pane,glazing} from './glazing'
@@ -375,7 +376,9 @@ function kerb(b:Bench,side:number){
  const w=side%2?56:41,edge=side%2?45.62:60.62,step=b.light.low?14:7.1,g=group(b.g,side===1?-edge:side===3?edge:0,-.07,side===0?-edge:0);g.rotation.y=[0,PI/2,PI,-PI/2][side];g.updateWorldMatrix(true,true)
  for(let x=-w,k=side;x<=w;x+=step,k++)for(let i=-1;i<=1;i++)sow(g,'patch',V(x+i*.98,.04,.05*(i&1)),k*1.7+i*2.1,V(.9,i?1.05:1.35,.66),[potted[1],potted[3],potted[4],potted[0]][(k+(i?0:1))%4],1.25)
 }
-export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Ground,light:Light){
+export const village=(...of:Parameters<typeof villageInParts>)=>whole(villageInParts(...of))
+// The same with pauses, see view/parts.ts.
+export function* villageInParts(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Ground,light:Light){
  const g=group(parent),r=rand(6301),b:Bench={g,cloth:new Canvas(),r,light,fair,bulbs:[],pools:[],flags:[],horses:[]},clear=(d.clear??[22,22,30,22]).map((v,i)=>fair.open?.[i]?min(v,13):max(v,fair.clear?.[i]??0)),map=plot(d,ground,clear),{low}=light
  g.name='Show village'
  const [c0,c1,c2,c3]=clear,E=46+c3,W=-46-c1,S=61+c2,F=-61-c0,hedges:number[][]=[]
@@ -387,11 +390,13 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  // At the end of the lane if there is room for it, or else where the place had it.
  const field=()=>{const z=108,h=[-22,22].flatMap(u=>[-12,12].map(v=>ground.height(gx+3+u,z+v))),hi=max(...h);map.block(gx-20,gx+26,z-14,z+14);return {x:gx+3,z,yaw:PI,y:hi-.07,drop:hi-min(...h)+.3,w:40,deep:25}}
  const warm=(sc.userData.gateSite===undefined?undefined:fair.field?field():map.find(46,28,gx+5,max(S+17,107),17,{turn:0,slope:1.8,wood:4,margin:6})??map.find(38,24,gx+4,max(S+15,104),22,{turn:0,slope:2.4,wood:3,margin:5})??map.find(30,20,gx+3,102,26,{slope:3.2,wood:2,margin:2}))??map.find(46,28,wx,wz,90,{hard:-1,slope:1.3})??map.find(36,22,wx,wz,110,{slope:1.8,wood:2});b.trees=[];b.gate=gx;if(warm)warmUp(b,warm,warm.w,warm.deep,fair.sand??0xc6a878,wsite)
+ yield
  // Hospitality on the corners first, then wherever the ring can be seen.
  // An open side first: that is where the ring is looked at from a table.
  if(fair.open?.[0]||fair.axis){const a=fair.axis??15;map.bar(-a,a,F-110,F+2)}
  const wishes=[...fair.open?.[0]?[[-33,F-12],[33,F-12]]:[],...fair.open?.[3]?[[E+12,-20],[E+12,26]]:[],...fair.open?.[1]?[[W-12,-20],[W-12,26]]:[],[W-8,F-4],[E+8,F-4],[E+10,S-12],[W-10,S-12],[W-14,0],[E+14,0],[0,F-14]]
  for(let i=0,n=fair.halls??5;i<n;i++){const [x,z]=wishes[i%wishes.length],w=[25,20,30,15,20][i%5],s=map.find(w,17.5,x,z,46,{slope:1.4})??map.find(15,16.5,x,z,60,{slope:1.8});if(s)hall(b,s,s.w,10,i%2===0)}
+ yield
  // A street of traders with lights strung across.
  for(let k=0,n=fair.shops??3;k<n;k++){
   const s=map.find(34,16,[E+20,W-20,0][k%3],[S-34,S-40,S+34][k%3],74,{hard:.5,slope:1.6});if(!s)continue
@@ -401,8 +406,10 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   for(const x of [-16.6,16.6])for(const z of [-2.6,2.6])sow(o,'urn',V(x,0,z),r()*6,1.25,potted[floor(r()*potted.length)])
  }
  for(let k=0,n=fair.boxes??2;k<n;k++){const s=map.find(33,12,[E+30,W-30][k%2],S+44,120,{slope:2,hard:-.3});if(s)stables(b,s,30,8)}
+ yield
  for(let k=0,left=fair.lorries??10;left>0&&k<4;k++){const s=map.find(38,17,[W-30,E+30,0,W-60][k],S+30,130,{hard:.8,slope:2.2,wood:3});if(!s)continue;const o=put(s),parked:Parked[]=[],here:number=sc.userData.gateSite??0,yard=[...came(here),['wooden',0x6d2a24,0xe5d6ae],['van',0xd8d6cd,0x34566a]] as const;for(let i=0;i<5&&left>0;i++,left--){const [make,paint,band]=yard[(i+k*2)%yard.length];parked.push({make,x:-15.2+i*7.4,z:(r()-.5)*1.6,yaw:-PI/2+(r()-.5)*.14,paint:i>=yard.length?[0xe4e2da,0x55636b,0xb9b3a2][(i+k)%3]:paint,band,open:r()<.6});if(r()<.7){const p=world(o,-15.2+i*7.4+3.4,0,-3-3*r());b.horses.push({x:p.x,y:p.y,z:p.z,yaw:r()*6.28,coat:r(),gait:'stand'});crowdAt(b,o,-15.2+i*7.4+2.3,0,-3.4,r()*6,cast.crew[i%2])}}const park=group(g);park.name='Forecourt';o.updateWorldMatrix(true,false);g.updateWorldMatrix(true,false);park.applyMatrix4(g.matrixWorld.clone().invert().multiply(o.matrixWorld));lorries(park,here,low,parked,false)}
  for(let k=0,left=fair.cars??60;left>0&&k<6;k++){const s=map.find(32,17,[W-50,E+50,E+50,W-50,0,0][k],[S+20,S+20,F-20,F-20,F-60,S+90][k],110,{hard:1,slope:2.4,wood:2,margin:1});if(!s)continue;const o=put(s);for(const z of [-5.6,5.6])for(let i=0;i<11&&left>0;i++,left--)if(r()<.88)car(b,o,-14.2+i*2.84+(r()-.5)*.2,0,z+(r()-.5)*.5,(z<0?PI/2:-PI/2)+(r()-.5)*.05,coats[floor(r()*coats.length)],r()<.45)}
+ yield
  // The houses and tents behind the gate, with all this village can lend them.
  const site:number|undefined=sc.userData.gateSite,entry:number=sc.userData.gateAt??0,court=site===undefined?undefined:forecourt(g,site,entry,{r,low,
   person:(x,y,z,yaw,who)=>crowdAt(b,g,x,y,z,yaw,who),table:(x,z,y)=>table(b,g,x,z,y),parasol:(x,z,y,paint,R)=>parasol(b,g,x,z,y,paint,R),
@@ -411,6 +418,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   cloth:(rows,paint,lit)=>b.cloth.sheet(rows,paint,lit),flag:(x,y,z,w,h,paint)=>{b.flags.push([x,y,z,w,h,paint])}})
  const green=court&&greenery(g,site??0,entry,low,b.trees)
  for(const [i,o] of (fair.open??[]).entries())if(o)hedges.push(...ringside(b,ground,i,entry,i===2?court:undefined));else if(i!==2)kerb(b,i)
+ yield
  // Television has its towers and a crane at the corners of the ring.
  for(const [x,z,crane] of fair.cameras??[])lens(b,x,z,!!crane)
  // Single tents, lamps, planters and flags in what is left around the ring.
@@ -419,6 +427,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  for(const [x,z] of lamps.filter((_,i)=>i%2===0))for(const e of [-1,1])if(map.free(x+e*1.3,z))sow(g,'urn',V(x+e*1.3,ground.height(x+e*1.3,z)-.07,z),r()*6,1.1,potted[floor(r()*potted.length)])
  if(fair.hedges!==false)for(const [x,z] of lamps)for(const [ux,uz] of abs(x)/E>abs(z)/S?[[0,1],[0,-1]]:[[1,0],[-1,0]]){let l=2;while(l<9&&map.free(x+ux*l,z+uz*l))l+=1;if(l>4&&r()<.8){const X=x+ux*(l-1),Z=z+uz*(l-1);if(abs(ground.height(X,Z)-ground.height(x,z))<.5)hedges.push([x+ux*1.6,z+uz*1.6,X,Z,min(ground.height(x,z),ground.height(X,Z))-.1,1.05+.25*r(),.75])}}
  hedgerow(g,hedges,low)
+ yield
  return {bench:b,map,clear,taken:map.taken,finish(){
   // Loose parts become a few large meshes. Canvas, glass and lamps stay apart.
   const windows=group(g);g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)windows.userData.any=true})

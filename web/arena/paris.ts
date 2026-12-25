@@ -18,7 +18,8 @@ import {show} from './palais-show'
 import {groundRooms} from './palais-rooms'
 import {piers,smithwork,spared} from './palais-wall'
 import {dressing,lamps as standLamps,opal as bulb} from './palais-boxes'
-import {palaisStands} from './palais-stands'
+import {palaisInParts} from './palais-stands'
+import type {Parts} from '../view/parts'
 import {ends} from './palais-ends'
 import {paint,settle} from './surfaces'
 
@@ -109,12 +110,13 @@ function tower(root:T.Group,low:boolean){
  for(let q=0;q<4;q++)for(let i=0,n=low?8:16;i<n;i++){const a=q*PI/2,p=(j:number,k:number):P3=>{const t=PI*j/n,u=-(37+k)*cos(t),v=8+(33+k)*sin(t),r=half(v)-1;return at(u*cos(a)+r*sin(a),v,-u*sin(a)+r*cos(a))};bar(p(i,0),p(i+1,0),1.8);bar(p(i,4.5),p(i+1,4.5),1.4);bar(p(i,0),p(i+1,4.5),.9)}
  b.turn(M,X,Z,[[4.2*S,(H-22)*S],[4.2*S,(H-12)*S],[2.6*S,(H-8)*S],[1.4*S,H*S],[.9*S,(H+22)*S],[.1*S,(H+30)*S]],8);b.into(g);settle(g,{cast:false});aired(g,1.3,1.2);g.name='Iron tower'
 }
-function build(m:Making){
+function* build(m:Making):Parts<T.Object3D>{
  const {k,end}=begin(m,()=>1,131),{b,r}=k,low=m.low;const iron=new Iron(),places=grandStair(k,iron,low);for(const s of [-1,1]){newel(b,s*7.25,1.63,face+13.05,low);for(const x of [15.1,18.8])newel(b,s*x,0,face+13.25,low)}vase(b,low);gallerylamps(b,low);piers(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low),low);for(const x of [-15.5,15.5])silk(b,x,low);clock(k,low);const paper=lanterns(b,low),lit=salon(low),lamps=show(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low));tower(group(m.sc),low);hang(group(m.sc),roofIron(low),'Vault iron',undefined,low);hang(group(m.sc),iron.bars,'Stair iron',[ring.far+2],low)
  // Guests on the balcony and on the steps.
  for(const p of places)k.person(p.x,p.y,p.z,false,p.turn)
  const root=end();root.add(paper,lit,lamps,face_(low),smithwork(low),groundRooms(low));root.name='Iron stair';root.traverse(o=>{if(o instanceof T.Mesh&&o.castShadow&&!(o instanceof T.InstancedMesh))strips(coarse(o,.006))})
- palaisStands(m,s=>{dressing(s);ends(s)});const small=standLamps();if(small)m.sc.add(small)
+ yield
+ yield* palaisInParts(m,s=>{dressing(s);ends(s)});const small=standLamps();if(small)m.sc.add(small)
  return root
 }
 export const paris:Setting={build}

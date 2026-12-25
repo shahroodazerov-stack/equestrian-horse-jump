@@ -9,8 +9,10 @@ npx --no-install tsx tests/venues.ts 5/8
 npx --no-install tsx tests/venues.ts 6/8
 npx --no-install tsx tests/venues.ts 7/8
 npx --no-install tsx tests/venues.ts 8/8
-npx --no-install tsx tests/challenge.ts 1/2
-npx --no-install tsx tests/challenge.ts 2/2
+npx --no-install tsx tests/challenge.ts 1/4
+npx --no-install tsx tests/challenge.ts 2/4
+npx --no-install tsx tests/challenge.ts 3/4
+npx --no-install tsx tests/challenge.ts 4/4
 bash tools/native.sh
 npx --no-install tsc
 npx --no-install tsx tests/accept.ts

@@ -14,7 +14,7 @@ try{
  await p.evaluate(async([W,H,low])=>{const {open}=await import('/tools/shoot/yard-home.ts');window.shoot=await open(W,H,low)},[W,H,process.env.LOW==='1']);console.log('open',Date.now()-began)
  const shots=[]
  for(const v of views){
-  const f=Object.fromEntries(v.split(':').map(q=>[q.slice(0,q.indexOf('=')),q.slice(q.indexOf('=')+1)])),{shots:s,...info}=await p.evaluate(a=>window.shoot(...a),[f,Number(f.strip??1),Number(f.span??2),Number(process.env.FRAMES||2)])
+  const f=Object.fromEntries(v.split(/:(?=[a-z_0-9]+=)/).map(q=>[q.slice(0,q.indexOf('=')),q.slice(q.indexOf('=')+1)])),{shots:s,...info}=await p.evaluate(a=>window.shoot(...a),[f,Number(f.strip??1),Number(f.span??2),Number(process.env.FRAMES||2)])
   for(const q of s){shots.push(q);writeFileSync(out.replace(/\.png$/,`-${shots.length}.png`),Buffer.from(q,'base64'))}console.log(v,JSON.stringify(info))
  }
  const n=Number(cols),sheet=await browser.newPage({viewport:{width:W*Math.min(n,shots.length),height:H*Math.ceil(shots.length/n)}})

@@ -80,7 +80,7 @@ export function hand(side:-1|1,{glove,tone,colour}:{glove?:GloveKind,tone?:Tone,
    const thick=cover?.thick??0
    // What the joints should do: the mean of the shapes that are asked for.
    let sum=0;goal.fill(0)
-   for(const [k,w] of Object.entries(shapes) as [Shape,number|{by:number,round?:number}][]){const g=typeof w==='number'?w:w.by;if(!(g>0))continue;const t=table[k](typeof w==='number'?undefined:w.round&&w.round+(k==='flat'?-1:1)*thick,press);sum+=g;for(let i=0;i<goal.length;i++)goal[i]+=g*t[i]}
+   for(const [k,w] of Object.entries(shapes) as [Shape,number|{by:number,round?:number}][]){const g=typeof w==='number'?w:w.by;if(!(g>0))continue;const t=table[k](typeof w==='number'?undefined:w.round&&w.round+(k==='flat'||k==='feel'?-1:1)*thick,press,seconds);sum+=g;for(let i=0;i<goal.length;i++)goal[i]+=g*t[i]}
    if(!sum){const t=table.rest(undefined,press);for(let i=0;i<goal.length;i++)goal[i]=t[i];sum=1}
    // It follows with a little weight, each finger in its own time.
    const dt=last===undefined?1:clamp(seconds-last,0,.1);const first=last===undefined||Math.abs(seconds-last)>.5;last=seconds

@@ -38,6 +38,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign .bar .secondary{padding-inline:calc(.9*var(--big))}
 .campaign .bar .primary small{font-size:.86em;font-weight:700;font-stretch:80%;margin-left:.15em;letter-spacing:0}
 .campaign .bar .secondary small{font-size:1em;font-weight:560;font-stretch:80%;text-transform:none;margin-left:.1em}
+/* On a Sunday evening the answers are the way on: one under the other, what each costs beside it. */
 /* Somebody asks. The answers stand in one row over the choices of the page. */
 .campaign .talk{display:block;margin:calc(1.8*var(--big)) 0 calc(1.5*var(--big))}
 .campaign .talk .face{display:none}
@@ -47,6 +48,9 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign .talk .mine{color:var(--soft)}
 .campaign .replies{display:flex;flex-wrap:wrap;gap:calc(.2*var(--big)) calc(.5*var(--big));margin:calc(1*var(--big)) 0 0 calc(-1*var(--big))}
 .campaign .replies button{padding:calc(.6*var(--big)) calc(1*var(--big) + var(--redge)) calc(.62*var(--big)) calc(1*var(--big));font-size:1.3rem;font-weight:640;font-stretch:84%;line-height:1.05;color:var(--white);background:none}
+.campaign .fork .replies{flex-direction:column;align-items:flex-start;gap:0;margin-top:calc(.7*var(--big))}
+.campaign .fork .replies button{font-size:1.5rem;font-weight:760;font-stretch:125%;letter-spacing:-.018em;text-transform:uppercase;text-decoration:none}
+.campaign .fork .replies button small{font-size:1.12rem;font-weight:560;font-stretch:80%;letter-spacing:0;text-transform:none;text-decoration:none}
 .campaign .replies button.here{color:var(--mark)}
 .campaign .replies button small{color:inherit;margin-left:.7em;font-size:.88em;font-weight:500}
 /* --- A show and its classes --- */
@@ -315,6 +319,8 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .goals_{margin-top:auto;padding-bottom:calc(2*var(--big));display:grid;gap:calc(1*var(--big))}
 .goals_ p{display:grid;grid-template-columns:15rem 1fr;font-size:1.46rem;font-weight:560;font-stretch:84%;line-height:1.24;color:var(--white);max-width:62rem}
 .goals_ b{font-weight:760}
+.goals_ .came{margin-top:calc(-.55*var(--big))}.goals_ .came:has(b:not(:empty)){margin-top:0}
+.goals_ .came button{justify-self:start;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.2em}
 .wk .code{width:auto;font-size:1.06rem;font-weight:700;font-stretch:66%;letter-spacing:0;line-height:.95rem;color:inherit;background:none;border:0;padding:0}
 /* A class from the first to the last, and the three who stood in the ring. */
 .campaign.sheet_.panel{--flap:64vw}

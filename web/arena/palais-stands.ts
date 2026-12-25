@@ -16,6 +16,7 @@ import {membrane} from './joinery'
 import {lot,thrown} from './lived'
 import {ring,stairRoom} from './palais-form'
 import {begin,words,type Work} from './parts'
+import {whole,type Parts} from '../view/parts'
 import {paint} from './surfaces'
 
 const {sin,cos,PI,floor,round,max,min,abs,exp}=Math
@@ -252,12 +253,14 @@ function daylight(side:number){
   return .95-.80*hid}
 }
 export type Dress=(s:Side)=>void
-export function palaisStands(m:Making,dress:Dress){
+export const palaisStands=(m:Making,dress:Dress)=>whole(palaisInParts(m,dress))
+// One long side after the other, see view/parts.ts.
+export function* palaisInParts(m:Making,dress:Dress):Parts<void>{
  for(const side of [0,1,3]){
   const a=side*PI/2,d=side%2?ring.x:-ring.far,at=new T.Object3D();at.position.set(-sin(a)*d,0,-cos(a)*d);at.rotation.y=a
   const mine:Making={...m,at,side,w:side%2?ring.near:ring.x},{k,end}=begin(mine,daylight(side),700+side),s:Side={side,d,a,m:mine,k}
   for(const [i,o] of blocks[side].entries())scaffold(s,o,i)
-  dress(s);end()
+  dress(s);end();yield
  }
 }
 export type {Side}

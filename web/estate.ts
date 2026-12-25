@@ -7,7 +7,7 @@ import {styles,type Style,type Region} from './estate-styles'
 import {forest} from './forest'
 import type {Plant} from './groves'
 import {shadeReach} from './sun-shadow'
-import {village} from './village'
+import {villageInParts} from './village'
 import {theRock} from './rock'
 import {picture as layered} from './view/textures'
 import {landmarks,beachClub,type Mark} from './landmarks'
@@ -332,7 +332,8 @@ function channel(img:HTMLImageElement,half:number,k:number){
  return (X:number,Z:number)=>a[4*(clip(Math.floor((Z/(2*half)+.5)*n),0,n-1)*n+clip(Math.floor((X/(2*half)+.5)*n),0,n-1))+k]/255
 }
 function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return t}
-export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false,white=1){
+// In parts, see view/parts.ts.
+export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false,white=1){
  const found=places.get(name);if(!found||!sheets)return
  const {data:d}=found,root=new T.Group();root.name='Show ground';sc.add(root);spare=low
  const cover=plain(found.cover),shade=plain(found.shade),sheet=sheets,axis=sun.clone().normalize()
@@ -397,14 +398,17 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
  const lamps=night?1:evening?1.15:0
  const keep=region.keep??(()=>true),own=(l:Building[],far:boolean)=>region.town?l.flatMap(b=>region.town!(b,far)??[]):l,stands=own(d.buildings,false).filter(b=>keep(b.p[0],b.p[1],b.h)),near=stands.filter(b=>Math.hypot(b.p[0],b.p[1])<130),rest=stands.filter(b=>!near.includes(b))
  buildings(root,near,region,axis,murk,lamps,'Near buildings')
+ yield
  const town=buildings(root,rest,region,axis,murk,lamps,'Town');if(town)town.castShadow=town.receiveShadow=false
  buildings(root,own(d.far,true).concat(region.built??[]),region,axis,murk,lamps,'Skyline',2)
  const city=region.city&&raiseCity(root,region.city,{sun:axis,night,evening,murk,sc,low})
  const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night,city):undefined
+ yield
  // Trees where the map has them. Performance keeps the nearer half.
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5
  const shore=d.water.i.length?beach(found.shade,d.half,region.quay):()=>-999,pave=channel(found.cover,d.half,0)
- const fair=region.fair===null?undefined:village(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
+ const fair=region.fair===null?undefined:yield* villageInParts(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
+ yield
  // No tree grows through a grandstand.
  const [c0,c1,c2,c3]=fair?.clear??[0,0,0,0],free=(x:number,z:number)=>keep(x,z,0)&&!(fair&&x>-46-c1&&x<46+c3&&z>-61-c0&&z<61+c2)&&!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
  // The broad trees stay below the crowns of the pines beside the ring.

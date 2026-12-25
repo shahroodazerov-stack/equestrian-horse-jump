@@ -14,6 +14,7 @@ import {builtOf,floorsOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
+import {SharedTurn} from './ride/shared-turn'
 import {Steady,steady} from './ride/steady'
 import {roomToTurn,roundAgain,skirt,wheelAway} from './ride/round-again'
 import {ratedVersion} from './riding-core'
@@ -61,6 +62,8 @@ const apart=.20
 export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;hand=0;gives=false;starts=false;private wished=-1e4;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
+ // The turns are asked of him while the line is lent to him.
+ shares?:SharedTurn
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
@@ -158,6 +161,7 @@ export class Run{
  round?:P[]
  private back=0                     // since when he steps back to have room for it, 0 before the rider wants to go on
  private fence=0
+ private nose=0                     // for how long he has stood there after he had gone on
  private stood=0                    // the fence that he stopped at, which need not be the one he goes back to
  private get guided(){return !this.judge&&this.version>=23&&unpackAssists(this.rec.help).eye>0}
  // From the first wish to go on: a few steps back, then around.
@@ -165,19 +169,24 @@ export class Run{
   const s=this.s,g=this.course.g[this.fence]
   // In the air over the wrong fence the way back has only begun.
   if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
+  // He walked up to the fence again instead of round, and stands with his nose at it. Then he goes back once more.
+  this.nose=this.back<0&&s[4]<.3&&s[19]<0&&this.j<12?this.nose+1:0
+  if(this.nose>120)this.back=this.nose=0
   if(this.back<0){
    // Whoever has lent the line comes back in a quiet canter: at a gallop the bend is too wide for him.
    if((this.course.mode===2||this.follow)&&this.version>=30&&Math.abs(cmd[0])<.05&&this.j<this.round!.length-30&&s[4]>6){cmd[1]=Math.min(cmd[1],-.6);cmd[2]=0;cmd[3]=Math.max(cmd[3],.6);cmd[5]&=~1}
    return
   }
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
-  if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
+  // A leg is a wish to go on like any other. Whoever has the legs himself gives nothing else, and once he pushed
+  // his horse into the fence with them until the time was up.
+  if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05&&!cmd[8]&&!cmd[9])return;this.back=s[0]}
   // He needs the room in front of the fence that he stands at. Where his own is another one, this one
   // may have stopped him from either side.
   const at=this.course.g[this.stood],ahead=(at.p[0]-s[1])*at.d[0]+(at.p[1]-s[2])*at.d[1],far=this.stood===this.fence?ahead:Math.abs(ahead)
-  if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
+  if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=cmd[8]=cmd[9]=0;cmd[5]=cmd[5]&~1|64;return}
   const field=this.course.mode===2?this.course.g:undefined
-  this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g);this.j=0
+  this.back=-1;cmd[5]|=1;this.round=this.stood===this.fence?roundAgain([s[1],s[2]],g,field,false,undefined,undefined,8,false,field?undefined:this.course.g):wheelAway([s[1],s[2]],s[3],at,g,field,this.course.g);this.j=0
  }
  private tours:number[]=[] // ways back that the lent line has shown him, for each fence
  // Whoever rode past his fence, or over another one, is shown the way back to it at
@@ -242,7 +251,11 @@ export class Run{
    this.hand=cmd[0] // what the rider steers himself, before any help adds to it
    if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
    if(this.round)this.comeAgain(cmd);else this.rodePast()
-   if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
+   if(this.follow&&this.shares&&!judge&&!this.round&&this.path.length>1&&(s[19]<0||Math.abs(cmd[0])<.05)){
+    cmd[0]=Math.round((s[19]<0?this.shares.hand(cmd[0],followLine(s,this.path,this.j),this.j):followLine(s,this.path,this.j))*1000)/1000
+    const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)
+   }
+   else if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
     // The line is ridden with the weight and the outer leg too: the reins alone turn him in a circle of thirty metres.
     if(!judge&&this.version>=30){const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)}
@@ -324,11 +337,11 @@ export class Run{
   if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
   this.rails.step(s);this.ground.step(s);this.water.step(s);this.brush.step(s)
-  plantStep(this.plant,mask,s[15],s[3]-heading)
+  plantStep(this.plant,mask,s[15],s[3]-heading,s)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))
-  regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
+  regard(this.regard,this.course,s,suggested(this.course,!!rec.wide),cmd)
   this.previousTilt=this.tilt
   // The core keeps his last turn all the way over a fence. There is nothing up there to lean against: he comes upright in a third of
   // a second, lands so and goes into the next turn from there in a quarter of one. He came down with the lean of the turn before

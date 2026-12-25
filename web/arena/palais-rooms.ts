@@ -5,12 +5,14 @@
 import * as T from 'three'
 import {canvasTexture} from '../mesh'
 import {dice} from './masonry'
-import {gallery,onSide} from './palais-form'
+import {gallery,onSide,ring} from './palais-form'
 
 const {sin,cos,PI,min,max,floor,round}=Math
 type C=CanvasRenderingContext2D
 // Metres of one picture: as wide as an arch and as high as its crown.
-const wide=6.02,tall=8.42
+const wide=6.02,tall=8.42,clip=(t:number)=>max(-1,min(1,t))
+// Half as wide as the passage from the backstage into the hall, and as high: backstage.ts builds it.
+const way={half:3.5,high:5.08}
 type Pen={c:C,p:(x:number,y:number,d:number)=>[number,number],poly:(f:string,q:number[][])=>void,line:(f:string,w:number,q:number[][])=>void,r:()=>number,k:number}
 const shade=(r:number,g:number,b:number,v:number)=>`rgb(${r*v|0},${g*v|0},${b*v|0})`
 const back=5.4
@@ -67,9 +69,12 @@ export function groundRooms(low:boolean){
    for(const [x0,x1] of [[0,W*.16],[W,W*.84]]){const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'rgba(10,8,6,.62)');g.addColorStop(1,'rgba(10,8,6,0)');c.fillStyle=g;c.fillRect(min(x0,x1),0,W*.16,H)}{const g=c.createLinearGradient(0,0,0,H*.42);g.addColorStop(0,'rgba(10,8,6,.72)');g.addColorStop(1,'rgba(10,8,6,0)');c.fillStyle=g;c.fillRect(0,0,W,H*.42)}c.restore()}})
  const pos:number[]=[],uv:number[]=[],rgb:number[]=[],ix:number[]=[],r=dice(1907);let was=-1
  for(const side of [0,1,2,3]){const half=gallery.half[side],n=gallery.bays[side],pitch=2*half/n
-  for(let j=0;j<n;j++){const u=-half+(j+.5)*pitch,t=r();let i=floor(8*r());if(i%4===was%4)i=(i+1+floor(2*r()))%8;was=i;const m=r()<.5,l=(t<.22?.30:.72+.50*r()),e=pos.length/3
-   for(const [q,v] of [[-1,0],[1,0],[1,1],[-1,1]]){pos.push(...onSide(side,u+q*wide/2,v*tall,-3.50));const f=(m?-q:q)*.496+.5;uv.push((i%4+f)/4,1-((i>>2)+1-v*.994-.003)/2);rgb.push(l,l*(.95+.05*t),l*(.90+.08*t))}
-   ix.push(e,e+1,e+2,e,e+2,e+3)}}
+  for(let j=0;j<n;j++){const u=-half+(j+.5)*pitch,t=r();let i=floor(8*r());if(i%4===was%4)i=(i+1+floor(2*r()))%8;was=i;const m=r()<.5,l=(t<.22?.30:.72+.50*r())
+   // The way in goes through the wall of the end with the gate. There is no room there, only above it.
+   const cut=side===2?[-1,1].map(k=>clip((-ring.gate+k*way.half-u)*2/wide)):[1,1]
+   for(const [a,b,low_] of [[-1,cut[0],0],[cut[0],cut[1],way.high/tall],[cut[1],1,0]]){if(b-a<.01)continue;const e=pos.length/3
+    for(const [q,v] of [[a,low_],[b,low_],[b,1],[a,1]]){pos.push(...onSide(side,u+q*wide/2,v*tall,-3.50));const f=(m?-q:q)*.496+.5;uv.push((i%4+f)/4,1-((i>>2)+1-v*.994-.003)/2);rgb.push(l,l*(.95+.05*t),l*(.90+.08*t))}
+    ix.push(e,e+1,e+2,e,e+2,e+3)}}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(ix);g.computeVertexNormals();map.anisotropy=low?2:8
  const mat=new T.MeshBasicMaterial({map,vertexColors:true})
  // After dark the street gives nothing: whatever is blue in the picture was daylight. And one

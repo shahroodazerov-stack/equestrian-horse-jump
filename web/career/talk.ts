@@ -24,7 +24,8 @@ export type Host={
  life():K.Career,memory():Memory,store():void
  // The page changed with the answer: money, a horse, a class that is left out.
  redraw():void}
-type Open={told:Told,answer?:number}
+// `quiet`: it was asked and answered on a page of its own, and the page after it goes without.
+type Open={told:Told,answer?:number,quiet?:true}
 const lang=():Lang=>language==='de'?'de':'en'
 // Names and words come out of a save and of the text tables. Neither is markup.
 const plain=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
@@ -121,7 +122,7 @@ export function talker(h:Host){
  }
  const line=(l:Line)=>typeof l==='string'?`<p class="says">${plain(l)}</p>`:`<p class="sees">${plain(l.see)}</p>`
  function html(o:Open|undefined):string{
-  if(!o)return ''
+  if(!o||o.quiet)return ''
   const {who}=o.told,r=words(o),p=people[who],look=mood(who,o),face=faces[who]?.includes(look)?look:faces[who]?.[0],chosen=o.answer!==undefined&&o.answer>=0?r.answers[o.answer]:undefined
   // Said once what somebody is to you. After that you know them.
   const fresh=all(h.memory(),'said').filter(f=>f.who===who&&f.at<o.told.moment.at).length<2
@@ -146,6 +147,9 @@ export function talker(h:Host){
    const y=h.life().state!,t=R.closing(h.memory(),moment('drive',{}),horse,q,y.heard??=[]);return t.said?short(t.said.who,t.words(lang()),'rest',t.said.met):''
   })},
   at:(where:Where|Where[],more:Partial<Moment>={},key='')=>html(ask(where,more,key)),
+  // What somebody has asked and nobody has answered yet, for a page of its own (way/wish.ts).
+  asked(){const o=shown;return o&&o.answer===undefined&&words(o).answers.length?{scene:o.told.scene,...words(o)}:undefined},
+  apart(n:number){const o=shown;if(!o||o.answer!==undefined||!words(o).answers[n])return;o.answer=n;o.quiet=true;const r=write(o,n);for(const e of r.effects)carry(e,r.vows);h.store()},
   // An answer was pressed. True if the page has to be drawn again.
   answer(n:number){
    const o=shown;if(!o||o.answer!==undefined||!words(o).answers[n])return

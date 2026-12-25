@@ -63,6 +63,14 @@ export function posted(c:Course,at:At,x:number,z:number,half=1.35):boolean{
  const dx=x-at[0],dz=z-at[2],far=hypot(dx,dz)
  return list.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>.2&&u<far-.4&&at[1]+(1-at[1])*u/far<2.6&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<half*u/far+.12})
 }
+// The same for the wings of the fences and the flags on them, where the pair has nothing to do with the fence and only goes by
+// behind it. The lens may look over them, down to his girth. The post with the flag is higher than the wing, see web/venue/fence.ts.
+const wings=new WeakMap<Course,readonly {x:number,z:number,h:number}[]>()
+export function winged(c:Course,at:At,x:number,z:number,half=1.35):boolean{
+ let list=wings.get(c);if(!list)wings.set(c,list=c.g.filter(g=>g.k).flatMap(g=>(g.l>.6?[0,g.l]:[g.l/2]).flatMap(a=>[1,-1].flatMap(s=>[.15,.55].map(k=>{const [x,,z]=on(g,a,s*(g.w/2+k),0);return {x,z,h:max(1.55,g.h+.44)+.4}})))))
+ const dx=x-at[0],dz=z-at[2],far=hypot(dx,dz)
+ return list.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>.2&&u<far-.4&&at[1]+(1.05-at[1])*u/far<p.h&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<half*u/far+.12})
+}
 // The part of the ring that is free: what the track and the fences take, with a
 // margin, and never behind the boards.
 export function ring(c:Course){
@@ -105,7 +113,9 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  const list=(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>(w.hold?[...behind,...before]:[...before,...behind]).map(([away,along])=>on(g,mid+along,s*away,2.1)))
  // Where he leaves the ground and where he lands no tree and no man stands before his legs, if
  // there is such a place.
- const legs=c.land?undefined:place(c,list,[...w.see,...[w.lift,w.land].map(([x,,z]):At=>[x,.35,z])],i),{at,room}=legs&&legs.room>.12?legs:place(c,list,w.see,i)
+ const legs=c.land?undefined:place(c,list,[...w.see,...[w.lift,w.land].map(([x,,z]):At=>[x,.35,z])],i),low=legs&&legs.room>.12?legs:place(c,list,w.see,i)
+ // Where the crew stands together in every line of sight, the lens goes over their heads.
+ const {at,room}=low.room<0?place(c,list.map(([x,,z]):At=>[x,3.4,z]),w.see,i):low
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
   // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
