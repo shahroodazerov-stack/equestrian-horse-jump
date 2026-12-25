@@ -57,7 +57,7 @@ const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(
 const apart=.20
 export class Run{
  from=0
- line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;gives=false;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
+ line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;gives=false;starts=false;private wished=-1e4;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
@@ -216,6 +216,15 @@ export class Run{
     cmd[0]=Math.round(this.steady.hand(cmd[0],followLine(s,this.path,this.j),Math.hypot(p[0]-s[1],p[1]-s[2]),this.course.mode===2?steady.land:steady.share)*64)/64
    }
    if(this.quiet)cmd[1]=Math.max(-1,cmd[1]-this.quiet)
+   // Who has the line ridden for him says once that he wants to go, and the help goes on asking, every
+   // half second, until the horse canters. From then on every leg is his own.
+   if(this.starts&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2){
+    if(s[6]>=3||s[28]&&this.back>=0||cmd[3]>.3||cmd[5]&64)this.wished=-1e4
+    else{
+     if(cmd[8]||cmd[9])this.wished=s[0]
+     if(s[0]-this.wished<3*120)cmd[8]=cmd[9]=s[0]%60<30?1:0
+    }
+   }
    // With all the help on somebody new holds on to the reins until he is over the fence, and that costs
    // him a pole. The help gives them for him in the last strides. What he meant with it was said before.
    if(this.gives&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2&&(s[19]>=0||s[St.Left]>=0&&s[St.Left]<4))cmd[3]=0
