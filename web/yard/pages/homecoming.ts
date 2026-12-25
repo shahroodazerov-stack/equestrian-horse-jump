@@ -58,6 +58,7 @@ function says(k:Said,loud:number,pan:number){
  else if(k==='bolt')h.play('bolt2',.8,-.2);else if(k==='scrape')h.rustle(1,pan);else if(k==='down')h.thud(loud,pan)
  else if(k==='grunt'){h.rustle(.9*loud,pan);h.play('blow',.45*loud,pan,.72)}else if(k==='up'){h.thud(.7,pan);h.rustle(1,pan)}
  else if(k==='shake'){h.rustle(.7,pan);later(900,()=>hear?.play('blow',.9,pan,.9))}else if(k==='blow')h.play('blow',loud,pan)
+ else if(k==='snap'){h.play('bolt1',.5,pan,1.75);h.click(pan)}
  else if(k==='click')h.click()
  else if(k==='rolls')h.rolls()
  else if(k==='dark'){h.knock(.8,.35);later(130,()=>hear?.play('bolt1',.6,.3,.86));blacken()}
