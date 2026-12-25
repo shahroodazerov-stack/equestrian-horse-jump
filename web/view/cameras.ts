@@ -20,6 +20,7 @@ import {approach,aside,downFor,standing,weight} from './follow'
 import {level,rounded} from './level'
 import {lingers,type Told} from './linger'
 import {arc,crane as raise,overFences,ring} from './over-fences'
+import {passing,roomBeside} from './passing'
 import {saddle,seat} from './saddle'
 import {carriage,television,tilting} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
@@ -29,7 +30,7 @@ export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolea
 // More than nothing, and it begins without a corner: the lens feels a hillside before it would touch it.
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim(),flags=overFlags()
+ const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim(),squeeze=roomBeside(),flags=overFlags()
  const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),bends=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring(),crag=new Spring(),land=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,climbed=-1,yaw=0,reset=true,offset=0,tilt=0,lift=0
@@ -139,6 +140,11 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(arena&&(cam===3||cam===7)){
     const q=flanks(course,s,cut||cam!==was),on=cam===3?1:stand.ahead,up=pos.y-y
     pos=pt(on+q.lead+flank.away*cos(q.round),up+q.lift,flank.away*sin(q.round))
+   }
+   // In the country it passes between him and what stands beside the way, and opens so that he stays as large.
+   if(course.mode===2&&(cam===3||cam===7)){
+    const {away,up}=squeeze(course,s,cam===3?0:1,cut||cam!==was),full=passing.away[0]
+    pos=pt(cam===3?1:stand.ahead,pos.y-y+up,away);fov=2*Math.atan(full/away*Math.tan(fov*PI/360))*180/PI
    }
    if(course.mode===2&&(cam===3||cam===7))pos.y+=flags(course,s,pos,cut||cam!==was)
    if(cam===4){

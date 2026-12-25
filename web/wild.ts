@@ -20,6 +20,8 @@ import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {loadPeaks,peaks,ranged} from './wild-peaks'
 import {sight} from './cells'
 import {gatherPlaces} from './venue/gather'
+import {roster} from './crowd'
+import {solids,survey as survey_} from './view/passing'
 import {loadProps} from './nature/props'
 import {horizonReady,loadHorizon} from './land'
 import {loadWalls} from './estate'
@@ -475,6 +477,8 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  tiles.join()
+ // While each thing is still a mesh of its own: where the lens beside him has to go round it (web/view/passing.ts).
+ survey_(c,solids(root,c,plan,roster))
  const see=sight(root),drawn=gatherPlaces(root)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
