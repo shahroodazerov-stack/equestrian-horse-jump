@@ -9,6 +9,7 @@ import {strap,measured,type Grip} from '../horse/rein-strap'
 import type {Beside} from './beside'
 const pi=Math.PI,{sin,cos}=Math
 const AIR=.0125 // metres between the middle of the strap and the coat
+const CLEAR=.014,WIDE=.095 // how far it stands beside the neck in the eyes of the rider, and how far at most from the coat
 export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,neck?:Beside){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
  const {geometry,lay,done,material}=strap(n,leather,grip)
@@ -27,7 +28,12 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
  function round(){
   let size=0
   for(let i=0;i<=n;i++){
-   const need=!neck||!i||i===n?0:neck.out(free(i/n,point).x,point.y,side)+AIR-side*point.z
+   let need=0
+   if(neck&&i&&i<n){
+    // Riders carry their hands so that they see both reins down to where the cheek hides them.
+    const {x,y,z}=free(i/n,point),own=side*z,lies=neck.out(x,y,side,own-AIR)+AIR-own,far=ramp(i/n,.10,.36);need=lies
+    if(far)need+=far*Math.min(WIDE,Math.max(0,neck.seen(x,y,side,own-CLEAR)+CLEAR-own-lies))
+   }
    off[i]=!neck||!i||i===n?0:.5*(need+Math.sqrt(need*need+.00002))
    while(size>1){const a=top[size-2],b=top[size-1];if((off[b]-off[a])*(i-b)>(off[i]-off[b])*(b-a))break;size--}
    top[size++]=i
@@ -43,9 +49,9 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
    tangent.subVectors(grip,start);tangent.y-=sag*rate+slope;tangent.z+=bow*rate+side*(off[Math.min(n,i+1)]-off[Math.max(0,i-1)])*n/(Math.min(n,i+1)-Math.max(0,i-1));tangent.normalize()
    along(t,point)
    if(i===1)keeper(start,next.copy(point))
-   // Upright at the ring. The fist takes it between two fingers with the
-   // thumb on top, so it turns flat on its way there and faces the rider.
-   const lean=.26*ramp(t,.04,.34)-.72*ramp(t,.40,.97),hold=ramp(t,.40,.43)
+   // Upright at the ring. The fist takes it between two fingers that lie one
+   // on the other, so it turns flat on its way there and faces the rider.
+   const lean=.26*ramp(t,.04,.34)-1.32*ramp(t,.36,.97),hold=ramp(t,.40,.43)
    lay(i,point,tangent,out.set(0,sin(lean),side*cos(lean)),{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(t<.12),grip:hold})
   }
   done()
