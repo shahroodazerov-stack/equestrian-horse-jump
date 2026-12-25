@@ -181,8 +181,10 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>
   float trod=(old.r*255.-128.)*(${tall_}),busy=smoothstep(.10,.44,used+.45*(vn(p*1.15+90.)-.5)+.22*(vn(p*3.3+95.)-.5));
   h+=.013*(n1-.5)+.007*(n2-.5)+(.005*(n3-.5)+.005*(n4-.5)+.005*(n5-.5))*(1.-busy);
   h=mix(h,h*.45+trod,busy);
+  ${court?'float shore=0.;':`// The harrow cannot reach the foot of the boards. What it pushes there stays as a low, crumbling bank.
+  float shore=max(0.,rail-.16*n2-.05*n4);shore=exp(-shore*shore*24.);h+=shore*(.030+.055*n2*n1+.014*n3);`}
   // Clods, loose where horses go and along the banks.
-  float loose=(.10+.34*n2*n1+.30*bank)*(1.-.45*busy);
+  float loose=(.10+.34*n2*n1+.30*bank)*(1.-.45*busy)+.75*shore*n2;
   h+=clod(p*17.+3.,loose*.40-.05)*.036+clod(vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)*31.,loose)*.025+clod(vec2(.35*p.x+.94*p.y,.94*p.x-.35*p.y)*57.,loose+.12)*.0145+clod(vec2(.94*p.x-.35*p.y,.35*p.x+.94*p.y)*103.,loose+.25)*.0070;
   h-=.014*lay.a;
   // What stands above the rest has been thrown up, and is damp from below.
