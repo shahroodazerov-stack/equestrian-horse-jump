@@ -379,9 +379,9 @@ def skin():
             # The skin over a joint is a size too large. Its folds run across and draw together at the sides.
             offs=[-5.6,-4.3,-3.0,-1.8,-.6,.6,1.9,3.2,4.6] if strong else [-2.6,-1.5,-.4,.7,1.9];
             for o in offs:
-                o=o+rng.normal()*.22;deep=(.30 if strong else .17)*rng.uniform(.65,1.25)*np.exp(-(o/(5. if strong else 3.))**2);mid_=o*(1-.42*ramp(abs(f),.35,1.35))+.35*np.sin(f*3+o);c_=line(t-mid_,.30 if strong else .26)*np.exp(-(f/(.95 if strong else .85))**4)*near_*(.62+.38*value(np.stack([f*2.2,np.full(len(f),o),np.zeros(len(f))],1),a*7+b))
-                H_-=deep*c_;brown+=.30*deep/.3*c_;blood+=.10*c_
-            pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.40 if strong else .26)*pad_;brown+=.16*pad_;oil+=.10*pad_
+                o=o+rng.normal()*.22;deep=(.46 if strong else .25)*rng.uniform(.65,1.25)*np.exp(-(o/(5. if strong else 3.))**2);mid_=o*(1-.42*ramp(abs(f),.35,1.35))+.35*np.sin(f*3+o);c_=line(t-mid_,.34 if strong else .30)*np.exp(-(f/(.95 if strong else .85))**4)*near_*(.62+.38*value(np.stack([f*2.2,np.full(len(f),o),np.zeros(len(f))],1),a*7+b))
+                H_-=deep*c_;brown+=.30*deep/.3*c_;blood+=.12*c_
+            pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.58 if strong else .40)*pad_;brown+=.16*pad_;oil+=.10*pad_
             # On the inside the creases are few, long and deep.
             g=np.abs(np.abs(f)-np.pi);inside=np.exp(-(g/1.25)**4)*near_
             for o,deep in (((-1.3,.42),(1.2,.50)) if strong else ((0.,.44),(1.6,.12))):
@@ -390,8 +390,8 @@ def skin():
         if k!='thumb':
             w_=marks[k][0]*1e3;d=unit(j[1]-j[0]);t=(P-w_)@d+.4*n2_;c_=line(t+1.5,.5)*palm*own_;H_-=.36*c_;blood+=.35*c_
             # Over the knuckle the skin is thin and red.
-            r=P-j[0]-np.array([2.,0,0]);kn=np.exp(-(r[:,0]/9.)**2-(r[:,2]/7.5)**2)*back;blood+=.50*kn;oil+=.10*kn;brown+=.08*kn
-            for o in (-4.2,-2.4,-.8,1.1,2.9,4.8):H_-=.055*line(r[:,0]-o-.9*n2_+.03*r[:,2]**2*np.sign(o),.34)*np.exp(-(r[:,2]/6.5)**2)*back
+            r=P-j[0]-np.array([2.,0,0]);kn=np.exp(-(r[:,0]/9.)**2-(r[:,2]/7.5)**2)*back;blood+=.72*kn;oil+=.10*kn;brown+=.08*kn
+            for o in (-4.2,-2.4,-.8,1.1,2.9,4.8):H_-=.085*line(r[:,0]-o-.9*n2_+.03*r[:,2]**2*np.sign(o),.34)*np.exp(-(r[:,2]/6.5)**2)*back
         # Tips.
         e=j[3];u=nail[k];d=unit(j[3]-j[2]);r=P-e;tip=np.exp(-(np.linalg.norm(r+d*2-0*u,axis=1)/11.)**4)*own_;pad_=tip*ramp(-(r@u),-2,4);blood+=.62*tip+.32*pad_;thin=np.maximum(thin,.75*tip)
         # The nail, where the sculptor cut it.
@@ -402,7 +402,7 @@ def skin():
         out_=above*(1-inside);root=ramp(-A_,-aa*.55,aa*.35);H_-=.26*line(dist-.10,.30)*above*(.45+.55*root)*(1-free);H_+=.13*line(dist-1.0,.55)*above*root;H_+=.004*np.sin(B_*7.5+.5*n2_)*inside
         blood+=out_*(.55*line(dist-1.2,1.3)+.2*line(dist-.3,.4));brown=np.where(inside>.01,brown*(1-inside)+inside*(-.55+.10*n2_),brown);blood=np.where(inside>.01,blood*(1-inside)+inside*(.95+.22*ramp(end,2.6,.9)+.12*n1-.62*moon),blood)
         # What the brush does not get out: a dark line under the rim and in the fold beside it.
-        dirt+=above*(.75*line(end-.42,.20)*inside*(.6+.4*n2_)+.62*line(dist-.20,.22)*(1-.35*root)*(.55+.45*n3_)*(end>.2));oil=oil*(1-inside)+inside*(.86-.30*free);thin=np.maximum(thin,.5*inside)
+        dirt+=above*(1.05*line(end-.55,.24)*inside*(.6+.4*n2_)+1.0*line(dist-.22,.26)*(1-.45*root)*(.55+.45*n3_)*(end>.2));oil=oil*(1-inside)+inside*(.86-.30*free);thin=np.maximum(thin,.5*inside)
     # Lines of the palm run where the sculptor bent it, sharpened here.
     def curve(Qs,wide,deep):
         nonlocal H_,brown,blood
@@ -415,7 +415,7 @@ def skin():
     for o,deep in ((1.,.34),(-6.5,.24)):
         c_=line(x-o-.05*(z/3)**2-.8*n1,.55)*palm*np.exp(-(z/22)**4);H_-=deep*c_;blood+=.3*c_
     # The net of fine lines: diamonds on the back, drawn out across the hand, and small on the arm.
-    big=cells(np.stack([x*1.02+.25*n2_,y*.62,z*.62],1),7);small=cells(np.stack([x*1.75,y*1.45,z*1.45],1),9);net=1-ramp(big[:,1]-big[:,0],0,.16);fine=1-ramp(small[:,1]-small[:,0],0,.22);dors=np.clip(1-palm*1.15,0,1)*(1-nailed);H_-=(.050*net+.022*fine)*dors*(.75+.35*n1);H_-=.018*fine*palm
+    big=cells(np.stack([x*1.02+.25*n2_,y*.62,z*.62],1),7);small=cells(np.stack([x*1.75,y*1.45,z*1.45],1),9);net=1-ramp(big[:,1]-big[:,0],0,.16);fine=1-ramp(small[:,1]-small[:,0],0,.22);dors=np.clip(1-palm*1.15,0,1)*(1-nailed);H_-=(.062*net+.026*fine)*dors*(.75+.35*n1);H_-=.018*fine*palm
     H_+=.030*n3_*dors+.05*n2_*dors*.5
     # Pores and the roots of small hairs.
     pores=cells(P*.62,21);pit=line(pores[:,0],.17)*(cells(P*.62+3.3,22)[:,0]>.35)*dors*(1-.8*ramp(fing,.2,.8));H_-=.055*pit;brown+=.30*pit
