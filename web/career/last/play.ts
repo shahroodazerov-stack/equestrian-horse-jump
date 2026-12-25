@@ -22,6 +22,8 @@ import {scenery} from '../../app/format'
 import {input} from '../../app/input'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
+import {ownGround} from '../../interface/pictures'
+import {standIn} from '../../interface/taken'
 import {app} from '../../app/state'
 import {today} from '../showday'
 import {cuts,lasts} from './shots'
@@ -62,7 +64,8 @@ export function farewell(career:K.Career|undefined,h:K.Horse,done:()=>void):bool
  now_={course,horse:h,career,facts,done,still:app.cfg.reduced,since:performance.now(),there:false,painted:0,seen:false,clock:0,pad:padDown(),fact:-1,clapped:-1}
  const plate=([big,small]:[string,string],i:number)=>`<div class="fact${app.cfg.reduced?' on':''}" data-i="${i}"><b>${clean(big)}</b><span>${clean(small)}</span></div>`
  // The photograph of the place stays until the ring has been drawn behind it.
- ui.innerHTML=`<div class="lastring${app.cfg.reduced?' still':''}"><img class="ground" alt="" src="./venues/${scenery(course)}.webp">${app.cfg.reduced?`<div class="list">${facts.map(plate).join('')}</div>`:facts.map(plate).join('')}${btn('ledout',tr`Continue`,'all')}</div>`
+ const ground=standIn(scenery(course),h.name,'pair')
+ ui.innerHTML=`<div class="lastring${app.cfg.reduced?' still':''}"><img ${ownGround(ground)} alt="" src="${ground}">${app.cfg.reduced?`<div class="list">${facts.map(plate).join('')}</div>`:facts.map(plate).join('')}${btn('ledout',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce(facts.flat().join('. '))
  const w=now_

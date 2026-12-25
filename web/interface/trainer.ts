@@ -233,7 +233,8 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  }
  // Legs that miss the stride leave the canter empty, and an empty canter finds no distance.
  const l=a.legs,flat=l&&given(l)>20&&l.met<.7*given(l)?fault.filter(q=>canters.has(q.matter)).flatMap(q=>q.jumps):[]
- if(l&&flat.length)plain(flat,{met:String(l.met),all:String(given(l)),most:most[mostly(l)]},[new Set(flat.map(j=>j.index)).size>1?'many':'one','beat'])
+ const said=l&&{met:String(l.met),all:String(given(l)),most:most[mostly(l)]}
+ if(said&&flat.length)plain(flat,said,[new Set(flat.map(j=>j.index)).size>1?'many':'one','beat'])
  // Where the horse found the distance himself, nobody rode him too quietly to it.
  const on=(m:Matter):Matter=>s.alone&&m==='forward'?'deep':m
  if(a.order)plain([],{fence:a.order.jumped,before:a.order.due,mean:String(a.order.cost)},['order',''])
@@ -243,6 +244,8 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
   plain(n>1?q.jumps:[first],{},...(n>1?[['many',on(q.matter)]] as [Kind,Matter][]:[]),['one',on(q.matter)],['one',''])
  }
  const unnamed=a.jumps.filter(j=>j.faults&&!matters[j.why]).sort((x,y)=>y.faults-x.faults)[0];if(unnamed)plain([unnamed],{},['one',''])
+ // Who hardly ever meets the stride hears it after a clear round too: it costs him a quarter of a minute, and every pole that rattled.
+ if(said&&!fault.length&&!unnamed&&given(l!)>20&&l!.met<.3*given(l!))plain([],said,['many','beat'])
  const lucky=a.jumps.filter(j=>j.word==='lucky'&&!j.faults)
  const luck=()=>{
   if(lucky.length>1){const m=top.find(q=>q.jumps.some(j=>lucky.includes(j))),why=m?.jumps.find(j=>lucky.includes(j))??lucky[0];plain(lucky,{why:instead(why.why)},['lucks',''])}

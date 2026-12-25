@@ -18,7 +18,7 @@ try{
  p.on('pageerror',e=>trouble.add('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning'&&/ktx2/i.test(m.text()))trouble.add(m.text().slice(0,300))})
  await p.route('**/cost.html*',r=>r.fulfill({contentType:'text/html',body:html('<canvas></canvas><script>'+read('shoot/keeper.js')+'</script><script>'+read('cost/gl.js')+'</script>')}))
  await p.goto(base+'cost.html')
- const places=await p.evaluate(async()=>{window.hitch=await (await import('/tools/cost/hitch.ts')).open();const {stops}=await import('/content/circuit.ts'),{trails}=await import('/content/country.ts');return [...stops.map((s,i)=>[s.city,i<10?i:i+90]),...trails.map((c,i)=>[c.name,200+i])]})
+ const places=await p.evaluate(async()=>{window.hitch=await (await import('/tools/cost/hitch.ts')).open();const {stops}=await import('/content/circuit.ts'),{trails}=await import('/tools/cost/parts.ts');return [...stops.map((s,i)=>[s.city,i<10?i:i+90]),...trails.map((c,i)=>[c.name,200+i])]})
  for(const w of wanted.length?wanted:['Athens','Aachen','Burghley']){
   const [name,site]=places.find(([n])=>n.toLowerCase().includes(w.toLowerCase())),land=site>=200
   const moments=[...[12,60,120,240,360].map(t=>['tick '+t,{tick:t}]),...[1,2,3,4,5].map(c=>['camera '+c,{tick:360,cam:c}]),...(land?[]:[['a jump',{near:[3,1]}]])]

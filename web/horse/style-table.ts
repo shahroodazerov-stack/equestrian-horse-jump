@@ -54,7 +54,7 @@ export const styles:readonly Readonly<Style>[]=[
   fret:.5,rush:1,pins:.2,lash:0,mild:0,glad:.75}),   // a wrong word and he is off, short and tight
  // Sienna, a pony: upright, quick, knees to the chin, tail up, sees everything
  of({knee:.90,hock:.25,reach:-.02,step:-.03,neck:.235,rein:.060,poll:-.06,nod:.55,tail:.26,ears:.9,look:.7,
-  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.90,croup:2.6,crook:-.030,jig:.15,round:1.15,tight:.9,fling:.95,
+  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.70,croup:2.6,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,
   fret:.7,lash:1,pins:.25,mild:0,glad:1.0}),         // says it with the tail, at once and twice
  // Selene, a dressage-bred mare: soft in the poll, sits and swings, a basket over the rail
  of({knee:.35,hock:.30,reach:.03,step:.05,neck:.105,rein:-.030,poll:-.25,nod:1.15,tail:.10,ears:.45,look:.2,
@@ -66,7 +66,7 @@ export const styles:readonly Readonly<Style>[]=[
   fret:0,sulk:1,lash:0,mild:.1,glad:.3}),           // gets slow and heavy until you ask him nicely
  // Vesper, a hot mare: jogs instead of walking, nose in the wind, tail like a flag, twists the quarters over
  of({knee:.12,hock:.60,reach:.08,step:.03,neck:.150,rein:.110,poll:.20,nod:.55,tail:.62,ears:-.2,look:1,
-  back:1.10,bounce:1.10,roll:.8,tilt:.010,under:.06,rock:1.10,croup:2.0,crook:.060,jig:1,round:1.10,tight:.5,twist:1,fling:1.4,
+  back:1.10,bounce:1.10,roll:.8,tilt:.010,under:.06,rock:1.18,croup:.8,crook:.070,jig:1,round:1.10,tight:.5,twist:1,fling:1.4,
   fret:1,toss:1,rush:.25,lash:.2,mild:0,glad:1.2})  // her head goes up before you know what you did
 ]
 
