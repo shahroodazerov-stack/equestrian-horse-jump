@@ -369,7 +369,7 @@ def skin():
     line=lambda d,w:np.exp(-(d/w)**2);noise=lambda size,seed:value(P/size,seed)
     x,y,z=P.T;back=ramp(n3[:,1],-.10,.45);palm=ramp(-n3[:,1],.05,.55);I=names.index;H_=np.zeros(len(P));brown=np.zeros(len(P));blood=np.zeros(len(P));dirt=np.zeros(len(P));nailed=np.zeros(len(P));edge=np.zeros(len(P));oil=np.full(len(P),.34);thin=np.zeros(len(P))
     n1,n2_,n3_,n4=noise(11.,1),noise(4.2,2),noise(1.7,3),noise(24.,4);arm=ramp(-x,8,30)
-    fing=np.zeros(len(P))
+    fing=np.zeros(len(P));noise1=lambda t,seed:value(np.stack([t,np.full(len(t),.37),np.full(len(t),.61)],1),seed);chip=[(1.6,1.),(-2.3,.9),(9.,0.),(1.1,1.2),(-1.2,.7)]
     for a,k in enumerate(FINGERS):
         j=np.array(J[k])*1e3;own_=ramp(W[:,[I(k+'1'),I(k+'2'),I(k+'3')]].sum(1),.45,.9);
         if k!='thumb':fing=np.maximum(fing,own_)
@@ -379,9 +379,9 @@ def skin():
             # The skin over a joint is a size too large. Its folds run across and draw together at the sides.
             offs=[-5.6,-4.3,-3.0,-1.8,-.6,.6,1.9,3.2,4.6] if strong else [-2.6,-1.5,-.4,.7,1.9];
             for o in offs:
-                o=o+rng.normal()*.22;deep=(.46 if strong else .25)*rng.uniform(.65,1.25)*np.exp(-(o/(5. if strong else 3.))**2);mid_=o*(1-.42*ramp(abs(f),.35,1.35))+.35*np.sin(f*3+o);c_=line(t-mid_,.34 if strong else .30)*np.exp(-(f/(.95 if strong else .85))**4)*near_*(.62+.38*value(np.stack([f*2.2,np.full(len(f),o),np.zeros(len(f))],1),a*7+b))
+                o=o+rng.normal()*.22;deep=(.58 if strong else .34)*rng.uniform(.65,1.25)*np.exp(-(o/(5. if strong else 3.))**2);mid_=o*(1-.42*ramp(abs(f),.35,1.35))+.35*np.sin(f*3+o);c_=line(t-mid_,.34 if strong else .30)*np.exp(-(f/(.95 if strong else .85))**4)*near_*(.62+.38*value(np.stack([f*2.2,np.full(len(f),o),np.zeros(len(f))],1),a*7+b))
                 H_-=deep*c_;brown+=.30*deep/.3*c_;blood+=.12*c_
-            pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.58 if strong else .40)*pad_;brown+=.16*pad_;oil+=.10*pad_
+            pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.80 if strong else .58)*pad_;brown+=.30*pad_;oil+=.10*pad_
             # On the inside the creases are few, long and deep.
             g=np.abs(np.abs(f)-np.pi);inside=np.exp(-(g/1.25)**4)*near_
             for o,deep in (((-1.3,.42),(1.2,.50)) if strong else ((0.,.44),(1.6,.12))):
@@ -390,19 +390,20 @@ def skin():
         if k!='thumb':
             w_=marks[k][0]*1e3;d=unit(j[1]-j[0]);t=(P-w_)@d+.4*n2_;c_=line(t+1.5,.5)*palm*own_;H_-=.36*c_;blood+=.35*c_
             # Over the knuckle the skin is thin and red.
-            r=P-j[0]-np.array([2.,0,0]);kn=np.exp(-(r[:,0]/9.)**2-(r[:,2]/7.5)**2)*back;blood+=(.52+.16*n2_)*kn;oil+=.10*kn;brown+=.08*kn
-            for o in (-4.2,-2.4,-.8,1.1,2.9,4.8):H_-=.085*line(r[:,0]-o-.9*n2_+.03*r[:,2]**2*np.sign(o),.34)*np.exp(-(r[:,2]/6.5)**2)*back
+            r=P-j[0]-np.array([2.,0,0]);kn=np.exp(-(r[:,0]/9.)**2-(r[:,2]/7.5)**2)*back;blood+=(.80+.30*n2_)*kn;oil+=.10*kn;brown+=.20*kn
+            for o in (-4.2,-2.4,-.8,1.1,2.9,4.8):H_-=.13*line(r[:,0]-o-.9*n2_+.03*r[:,2]**2*np.sign(o),.34)*np.exp(-(r[:,2]/6.5)**2)*back
         # Tips.
-        e=j[3];u=nail[k];d=unit(j[3]-j[2]);r=P-e;tip=np.exp(-(np.linalg.norm(r+d*2-0*u,axis=1)/11.)**4)*own_;pad_=tip*ramp(-(r@u),-2,4);blood+=.62*tip+.32*pad_;thin=np.maximum(thin,.75*tip)
+        e=j[3];u=nail[k];d=unit(j[3]-j[2]);r=P-e;tip=np.exp(-(np.linalg.norm(r+d*2-0*u,axis=1)/11.)**4)*own_;pad_=tip*ramp(-(r@u),-2,4);blood+=(.86+.2*n2_)*tip+.32*pad_;thin=np.maximum(thin,.75*tip)
         # The nail, where the sculptor cut it.
         m=np.unique(q[S['fs3']==SETS[k][3]]);v_=p[m]*1e3;c0=v_.mean(0);nl=u;al=unit(d-nl*(d@nl));sd=np.cross(al,nl);la,lb=np.ptp(v_@al)/2,np.ptp(v_@sd)/2;aa,bb=la*1.10,lb*1.36;r=P-c0;A_,B_=(r@al)-.35,(r@sd);above=ramp(r@nl,-5.5,-3.)*own_
         # Straight at the sides, round at the root, and at the end it follows the tip.
+        e_=(np.abs(B_/bb)**3.4+np.abs(A_/aa)**np.where(A_<0,2.6,3.0))**(1/3.);dist=(e_-1)*bb;rag=noise1(B_*.95,40+a)*.26+noise1(B_*2.7,50+a)*.12+.42*line(B_-chip[a][0],.42)*chip[a][1];A_=A_+rag*ramp(A_,0,aa*.7)
         e_=(np.abs(B_/bb)**3.4+np.abs(A_/aa)**np.where(A_<0,2.6,3.0))**(1/3.);dist=(e_-1)*bb;inside=(1-ramp(dist,-.18,.18))*above;nailed=np.maximum(nailed,inside);end=aa*(1-np.abs(np.clip(B_/bb,-1,1))**3.0)**(1/3.)-A_
-        free=inside*(1-ramp(end,.55,.95));edge=np.maximum(edge,free);moon=inside*(1-ramp(np.hypot(B_/(bb*.66),(A_+aa*1.12)/(aa*(.62 if k in('thumb','index','middle') else .40))),.62,1.08))*(1. if k!='little' else .3)
-        out_=above*(1-inside);root=ramp(-A_,-aa*.55,aa*.35);H_-=.26*line(dist-.10,.30)*above*(.45+.55*root)*(1-free);H_+=.13*line(dist-1.0,.55)*above*root;H_+=.004*np.sin(B_*7.5+.5*n2_)*inside
-        blood+=out_*(.55*line(dist-1.2,1.3)+.2*line(dist-.3,.4));brown=np.where(inside>.01,brown*(1-inside)+inside*(-.55+.10*n2_),brown);blood=np.where(inside>.01,blood*(1-inside)+inside*(.95+.22*ramp(end,2.6,.9)+.12*n1-.62*moon),blood)
+        wide=1.02+.30*noise1(B_*.55,60+a)+.16*noise1(B_*1.9,65+a);free=inside*(1-ramp(end,wide-.22,wide+.22));edge=np.maximum(edge,free);moon=inside*(1-ramp(np.hypot(B_/(bb*.66),(A_+aa*1.12)/(aa*(.62 if k in('thumb','index','middle') else .40))),.62,1.08))*(1. if k!='little' else .3)
+        out_=above*(1-inside);root=ramp(-A_,-aa*.55,aa*.35);H_-=.26*line(dist-.10,.30)*above*(.45+.55*root)*(1-free);H_+=.13*line(dist-1.0,.55)*above*root;H_+=(.085*noise1(B_*1.25+.05*A_,80+a)+.045*noise1(B_*2.4,85+a)+.060*noise1(A_*.45+.12*B_,90+a))*inside*(1-.5*free)
+        blood+=out_*(.55*line(dist-1.2,1.3)+.2*line(dist-.3,.4));brown=np.where(inside>.01,brown*(1-inside)+inside*(-.42+.14*n2_-.20*moon),brown);blood=np.where(inside>.01,blood*(1-inside)+inside*(.80+.34*line(end-wide-.75,.60)+.16*n1+.12*noise1(B_*.8,95+a)-.70*moon),blood)
         # What the brush does not get out: a dark line under the rim and in the fold beside it.
-        dirt+=above*(1.05*line(end-.55,.24)*inside*(.6+.4*n2_)+1.0*line(dist-.22,.26)*(1-.45*root)*(.55+.45*n3_)*(end>.2));oil=oil*(1-inside)+inside*(.86-.30*free);thin=np.maximum(thin,.5*inside)
+        filth=np.clip(.98+.62*noise1(B_*.62,30+a)+.25*n3_,.30,1.5);dirt+=above*(1.75*free*filth*ramp(end,-.12,.30)+1.25*line(dist-.24,.30)*(1-.30*root)*np.clip(.62+.55*n3_+.3*n2_,0,1.2)+.20*inside*np.clip(n2_+.2*n3_,0,1)+.75*(1-inside)*line(end+.35,.42)*(np.abs(B_)<bb*.9));oil=oil*(1-inside)+inside*(.60+.16*n2_+.12*n3_-.34*free-.18*ramp(-A_,aa*.4,aa));thin=np.maximum(thin,.5*inside)
     # Lines of the palm run where the sculptor bent it, sharpened here.
     def curve(Qs,wide,deep):
         nonlocal H_,brown,blood
@@ -415,12 +416,12 @@ def skin():
     for o,deep in ((1.,.20),(-6.5,.13)):
         c_=line(x-o-.05*(z/3)**2-.8*n1,.8)*palm*np.exp(-(z/22)**4);H_-=deep*c_*(.6+.4*n2_);blood+=.12*c_
     # The net of fine lines: diamonds on the back, drawn out across the hand, and small on the arm.
-    big=cells(np.stack([x*1.02+.25*n2_,y*.62,z*.62],1),7);small=cells(np.stack([x*1.75,y*1.45,z*1.45],1),9);net=1-ramp(big[:,1]-big[:,0],0,.16);fine=1-ramp(small[:,1]-small[:,0],0,.22);dors=np.clip(1-palm*1.15,0,1)*(1-nailed);H_-=(.062*net+.026*fine)*dors*(.75+.35*n1);H_-=.018*fine*palm
-    H_+=.030*n3_*dors+.05*n2_*dors*.5
+    big=cells(np.stack([x*1.02+.25*n2_,y*.62,z*.62],1),7);small=cells(np.stack([x*1.75,y*1.45,z*1.45],1),9);net=1-ramp(big[:,1]-big[:,0],0,.16);fine=1-ramp(small[:,1]-small[:,0],0,.22);dors=np.clip(1-palm*1.15,0,1)*(1-nailed);tight=cells(np.stack([x*.95+.3*n2_,y*.42,z*.42],1),17);tight=(1-ramp(tight[:,1]-tight[:,0],0,.17))*ramp(fing,.2,.8);net=net*(1-.75*ramp(fing,.2,.8))+tight*.95;H_-=(.105*net+.042*fine)*dors*(.80+.38*n1);H_-=.018*fine*palm
+    H_+=.040*n3_*dors+.05*n2_*dors*.5
     # Pores and the roots of small hairs.
-    pores=cells(P*.62,21);pit=line(pores[:,0],.17)*(cells(P*.62+3.3,22)[:,0]>.35)*dors*(1-.8*ramp(fing,.2,.8));H_-=.055*pit;brown+=.30*pit
+    pores=cells(P*.62,21);pit=line(pores[:,0],.17)*(cells(P*.62+3.3,22)[:,0]>.35)*dors*(1-.8*ramp(fing,.2,.8));H_-=.095*pit;brown+=.42*pit
     # Colour that the sun, the cold and the work have left.
-    pal=palm*(1-nailed);blood+=.10*n1+.10*n2_+.07*n3_+.42*pal+pal*(.34*n2_+.22*n3_+.20*n1);brown+=.13*n1+.10*n4+.07*n3_+.20*back*(1-nailed)-.62*pal+.05*net*dors
+    pal=palm*(1-nailed);patch=ramp(noise(5.6,71)+.45*n2_,-.05,.75);pale=ramp(noise(7.7,72)+.35*n2_,.10,.8);blood+=dors*(.22*patch-.17*pale)*(1-.45*arm)+.12*n1+.12*n2_+.10*n3_+.42*pal+pal*(.34*n2_+.22*n3_+.20*n1);brown+=.13*n1+.10*n4+.07*n3_+.20*back*(1-nailed)-.62*pal+.17*net*dors+.08*patch*dors
     heel=np.exp(-((x-17)/15)**2)*np.clip(np.exp(-((z+15)/12)**2)+np.exp(-((z-22)/11)**2),0,1)*pal;blood+=.45*heel;blood-=.12*arm;pads=np.exp(-((x-84)/9)**2)*pal*(1-.7*ramp(fing,.4,.9));blood+=.38*pads
     s_=rng.integers(0,len(P),260);keep=(back[s_]>.7)&(nailed[s_]<.05);s_=s_[keep][:120];dd,ii=cKDTree(P[s_]).query(P,workers=2);size=rng.uniform(.35,1.05,len(s_))**1.2;brown+=(rng.uniform(.25,.85,len(s_))[ii]*(1-ramp(dd/size[ii]*(1+.25*n3_),.55,1.25)))*back
     # A little dust stays in the lines.
@@ -433,18 +434,18 @@ def skin():
     for k,zz in (('index',-6),('middle',-2),('ring',4),('little',9)):
         a0=np.array([-14.,zz*.7]);b0=np.array(J[k][0])[[0,2]]*1e3;dd=b0-a0;L=np.linalg.norm(dd);dd/=L;r=np.stack([x,z],1)-a0;t=r@dd;s=r@np.array([-dd[1],dd[0]]);cord=np.maximum(cord,.50*np.exp(-(s/(1.5+.012*t))**2)*ramp(t,8,34)*(1-ramp(t,L-12,L+2)))
     a0=np.array(J['thumb'][0])*1e3;b0=np.array(J['thumb'][1])*1e3;dd=unit(b0-a0);r=P-a0;t=r@dd;u=Bones[I('thumb1')]['axes'][:,1];u=unit(u-dd*(u@dd));s=r@np.cross(dd,u);cord=np.maximum(cord,.42*np.exp(-(s/1.7)**2)*ramp(t,-6,10)*(1-ramp(t,30,44))*ramp((r-np.outer(t,dd))@u,0,5))
-    stand=v+cord*ramp(n3[:,1],.0,.45)
+    stand=v+cord*ramp(n3[:,1],.0,.45);pull=np.clip(cord*2,0,1)*ramp(n3[:,1],.0,.45);blood-=.13*pull;brown-=.05*pull;gap=np.clip(1-pull*1.6,0,1)*back*(1-fing)*ramp(x,22,40)*(1-ramp(x,74,84));blood+=.10*gap;brown+=.10*gap
     # Sheets --------------------------------------------------------------
     sheet=lambda a:(lambda s:(s.__setitem__(i,a),s.reshape(N,N)[near3[0],near3[1]])[1])(np.zeros(N*N));near3=distance_transform_edt(~on.reshape(N,N),return_distances=False,return_indices=True)
     JX,JY=np.clip(blur(sheet(jx),2),.08,.6),np.clip(blur(sheet(jy),2),.08,.6)
     def slope(h):gy,gx=np.gradient(h);return gx/JX,gy/JY
     hs=blur(sheet(H_),.45);gx,gy=slope(hs);sx,sy=sheet(carve[:,0]),sheet(carve[:,1]);code=lambda a,k=1.9:np.clip(a/k+.50196,0,1);R=np.stack([code(gx+blur(sx,.6)),code(gy+blur(sy,.6)),np.zeros((N,N))],-1)
     vs=blur(sheet(stand),2.2);vx,vy=slope(vs);Vv=np.stack([code(vx,.95),code(vy,.95),np.clip(blur(sheet(tint),2.),0,1)],-1)
-    cav=blur(hs,1.)-blur(hs,7.);openly=np.clip(1+1.9*np.minimum(cav,0)+.12*np.maximum(cav,0),.18,1.);web=np.zeros(len(P))
+    cav=blur(hs,.7)-blur(hs,6.);openly=np.clip(1+3.2*np.minimum(cav,0)+.12*np.maximum(cav,0),.18,1.);web=np.zeros(len(P))
     for a in range(1,4):
         w_=(marks[FINGERS[a]][0]+marks[FINGERS[a+1]][0])*500;web=np.maximum(web,np.exp(-(np.linalg.norm(P-w_,axis=1)/6.)**2))
     sides=ramp(np.abs(n3[:,2]),.55,.95)*fing;thin=np.maximum(thin,np.maximum(.38*sides,.6*web));crotch=(np.array(J['thumb'][1])+np.array(J['index'][0]))*500;thin=np.maximum(thin,.55*np.exp(-(np.linalg.norm(P-crotch,axis=1)/12.)**2))
-    oil+=.10*n1+.09*n2_+.12*n3_*dors+.06*pal;C=np.stack([openly*(1-.25*sheet(web)),np.clip(sheet(thin),0,1),np.clip(blur(sheet(oil),.7)-.35*np.clip(-cav*2.5,0,1),0,1)],-1)
+    oil+=.10*n1+.14*n2_*dors+.17*n3_*dors-.20*net*dors+.06*pal;C=np.stack([openly*(1-.25*sheet(web)),np.clip(sheet(thin),0,1),np.clip(blur(sheet(oil),.7)-.35*np.clip(-cav*2.5,0,1),0,1)],-1)
     A=np.stack([sheet(brown)*.22+.5,sheet(blood)*.22+.5,np.clip(sheet(nailed)*.5+sheet(edge)*.5,0,1)],-1);A=np.stack([blur(A[...,k],.5) for k in range(3)],-1)
     def save(name,a,size=None):
         im=Image.fromarray((np.clip(a,0,1)[::-1]*255+.5).astype('u1'))
