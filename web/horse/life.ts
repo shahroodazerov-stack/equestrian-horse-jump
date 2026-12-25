@@ -99,12 +99,6 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
  // And in the last third of a round already he fills himself with every stride. Up to riding 25 the first of it was seen at the walk.
  const works=where?.6*smooth((s[12]-.10)/.30)*(1-slow)*canter:0
  m.heave=Math.max(m.heave,blown,works);m.nostril+=.55*blown+.40*works;m.neck-=.10*blown*(1-.5*still)
- // A round in the ring takes a third of his strength. From the third or fourth fence on he carries himself
- // less: the neck comes down and out, the ears go to the sides, the stride gets flatter. In front of
- // a fence he takes himself together again, though not as he did at the first. When the tank runs
- // empty, state() in reactions.ts takes over, and across the country field-form.ts tells it.
- const tired=where&&where.c.mode!==2?smooth((s[12]-.06)/.30)*(1-clip((s[12]-.54)/.34))*(1-slow)*w*(1-.45*smooth(prep/.4)):0
- if(tired){m.neck-=.115*tired;m.head+=.05*tired;m.chest-=.012*tired;m.pitch-=.012*tired;m.step-=.09*tired;m.jaw+=.08*tired;for(const i of [0,1])m.ears[i]-=.15*tired}
  if(still){
   const q=idle(t+3,seed,0)
   for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
