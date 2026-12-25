@@ -39,7 +39,7 @@ export const receiving=(time:number,x:number,stands:boolean,revision:number)=>st
  revision<25?.11*smooth((time+.11)/.11)*(1-smooth((x-.85)/.21)):.08*smooth((time+.17)/.09)*(1-smooth((time+.075)/.08))
 // The core swings a forefoot up to 15 cm farther than where it will stand and draws it back. No
 // leg is that long. This is what the picture takes off again while the foot is clear of the ground.
-export const overshoot=(x:number,high:number)=>x<=1.31?0:.88*(x-1.31)*smooth((x-1.31)/.05)*smooth(high/.035)
+export const overshoot=(x:number,high:number)=>{const over=Math.max(0,x-1.31);return .92*over*over/(over+.03)*smooth(high/.16)}
 // share is what this horse adds or takes off by its own way of going, at every gait.
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6,trotting=0){
  return air?0:(usual*gaits.canter+trotting*gaits.trot+share*(.85*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))

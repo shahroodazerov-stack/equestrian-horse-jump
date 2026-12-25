@@ -22,6 +22,8 @@ export const since=25
 // a second already, and in a slow film both are one blow. A real horse has the trunk on the first leg alone for a moment.
 export const AFTER=.052
 const TOLD=.022
+// And begins to leave it behind under him a little before that.
+const GLIDES=.018
 // So its print, its sound and the sand it throws are due this many seconds after the step of the core.
 export const LATER=AFTER-TOLD
 // Metres that the leading foot stands farther on than the core has it.
@@ -41,6 +43,9 @@ export const leads=(air:boolean,lead:number,side:number,ahead:number)=>air?smoot
 // speed is the mean since then: the water slows him down bit by bit from riding 32 on (braked in life.ts), and with the speed of the moment the
 // leading foot slid on by 10 cm. Before that it took all of it in the first tick.
 export const apart=(x:number,speed:number,landing:number)=>x+speed*landing-.699
+// Seconds from the touch, below nought in the air, on the clock of the riding core: it puts the first foot down in a whole tick, up to a hundredth
+// of a second after it reached the ground. On the clock of the fall the hoof stood still under him for that one tick, and slid on by 5 cm.
+export const told=(tick:number,incoming:number)=>(tick-Math.ceil(tick-120*incoming-.0005))/120
 // Metres forward for this forefoot. time counts from the touch of the first one, speed in metres a second,
 // leading as above. foot is the height of the leading one in the core once the first one stands. In one landing out of four
 // the core sets it down two ticks later and nine centimetres farther on, and says so only then: it goes on evenly to that place.
@@ -48,14 +53,22 @@ export const apart=(x:number,speed:number,landing:number)=>x+speed*landing-.699
 // lead than he took off, it puts it down 45 cm farther on by itself: then the picture adds less, or he would stand with his forelegs spread.
 export function reaches(time:number,speed:number,leading:number,foot=0,ahead=0){
  if(time<=-OPENS-TOLD||time>.6)return 0
- const left=leading*TOLD-time
+ const left=leading*GLIDES-time
  // Where the core has it down already it only sinks. As fast back as he goes forward, so that the hoof is put down and not pushed along.
  const far=OPENS/6.75*Math.min(6.9,Math.max(3.5,speed))*.92
  // Lifted again it goes forward, three centimetres for each one up.
- const wide=Math.max(0,ahead-3*foot*ramp(time,.06,.10)-.35),spared=wide*wide/(wide+.03)
+ const wide=Math.max(0,ahead-3*foot*ramp(time,.06,.10)-.26),spared=wide*wide/(wide+.09)
  const stays=leading*Math.max(0,APART*ramp(time,-.24,-.02)-spared)*(1-ramp(time,stands(speed),stands(speed)+.13))
  const still=time>=0&&time<.06?.65*leading*Math.min(foot,.15):0
  return Math.max(far*swing(left/OPENS),still)+stays
+}
+// The ground under a forefoot that the picture has put way metres farther on than the core, from x: how high it lies there, and how much it has
+// risen. A slope rises, and the foot with it. The edge of a step does not: it runs past under a hoof that is already over the top, and
+// with it the hoof was thrown up by ten centimetres and down again in two ticks. So it counts as far as the whole way and its end rise alike.
+export function onto(ground:(x:number)=>number,x:number,way:number){
+ const there=ground(x+way),all=there-ground(x),end=way<.01?all:(there-ground(x+way-.08))/.08*way
+ const rise=all*end>0?Math.sign(all)*Math.min(Math.abs(all),Math.abs(end)):0,step=ramp(Math.abs(rise)/(way+.05),.18,.36)
+ return {under:there-rise*(1-step),rise:rise*(1-step)}
 }
 // Metres that the second foot is still higher than the core has it: it comes down as fast as he falls, and to the same place.
 // foot is the height in the core, seconds the length of the whole jump.

@@ -49,7 +49,7 @@ import {workHorse,type Dressed} from './costume/everyday'
 import {straight} from './costume/cheek'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,ownWay,spares,uneven} from './jump/flight'
-import {apart,tips,late,leads,props,reaches,since as strides} from './jump/landing'
+import {apart,tips,late,leads,onto,props,reaches,told,since as strides} from './jump/landing'
 import {bows,carries,coasts,ups} from './jump/takeoff'
 import {tucks} from './jump/stop'
 import {approachShape,bold,good,hoofForm,jumpClock,jumpShape,pushFor,railGap,railOf,type Manner,type Top} from './horse/jump-form'
@@ -569,8 +569,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     // Up a step he is off again a fifth of a second after he has landed, and the leading one still stands where he put it.
     if(landing_&&air&&rested<.6)toe.x+=reaches(rested+fly*s[43],speed,Number(s[8]*side>0),s[l+1]-ground(toe.x))
     if(landing_){
-     const under=ground(toe.x),high=toe.y-under;toe.x+=reaches(incoming,speed,leadingNow,air?0:s[l+1]-under,air?0:apart(s[l],speed+(way.braked??0),landing))
-     toe.y+=late(incoming,high,s[43],leadingNow)+(ground(toe.x)-under)*clip(1-high/.5)
+     const x=toe.x;toe.x+=reaches(air?told(s[0],incoming):landing,speed,leadingNow,air?0:s[l+1]-onto(ground,x,.2).under,air?0:apart(s[l],speed+(way.braked??0),landing))
+     const {under,rise}=onto(ground,x,toe.x-x),high=toe.y-under
+     toe.y+=late(incoming,high,s[43],leadingNow)+rise*clip(1-high/.5)
     }
     else if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
    }else if(hocks||carriedOn||mood.curl[i]||mood.trail){

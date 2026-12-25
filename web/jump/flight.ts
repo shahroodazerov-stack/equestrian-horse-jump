@@ -41,6 +41,8 @@ export function ownWay(top:Partial<Top>,{fore,first,flight,until,gap,past,left,r
   if(first)put(hangs*folded,-.20+.08*near,.055*near-.05*(past?clear:0),.28)
   put(holds*folded*Math.max(clear,above),.03,.07,.10)
   if(past){const w=smooth((flight-.15)/.25)*smooth((gap-.05)/.35)*smooth((until-.05)/.16);put(throws*w,.20,.08,-.35);put(holds*w,-.15,.15,.30);if(first)put(hangs*w,-.06,-.10,.10)}
+  // The one he lands on first reaches for the ground while the other is still folded, whoever he is. Side by side they are two posts.
+  if(past){const w=smooth((.36-until)/.14)*smooth((gap-.05)/.35)*(1-.6*holds);if(first)put(w*smooth((until-.06)/.10),.04,-.10,-.20);else put(w*smooth((until-.005)/.11),-.07,.27,.45)}
  }else{
   // From the push until the forehand is down. Near a rail only with air under him.
   const w=smooth((flight-.06)/.20)*smooth((until-.02)/.14)*Math.max(clear,above)
