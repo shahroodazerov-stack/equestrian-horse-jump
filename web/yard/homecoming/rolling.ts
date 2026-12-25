@@ -5,8 +5,8 @@
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {ease,neckline,type Pose} from '../loose'
-import {clear,down,flat,laid,lie,wakes,type Rise} from '../barn/lying'
-import {rising} from '../barn/rest'
+import {asleep,clear,down,flat,laid,lie,wakes,type Rise} from '../barn/lying'
+import {hauls,rising} from '../barn/rest'
 
 const {PI,sin,cos,min,max,exp,log,abs}=Math,soft=(x:number)=>{const u=clip(x);return u*u*u*(u*(6*u-15)+10)}
 // Up, and down again.
@@ -80,7 +80,7 @@ export function rolls(t:number):Rolls{
  }else{const r=rising(t-stands);body=lie(r);phase='rises';press=1-max(r.front,r.rear)}
  // The neck. It comes down last when he falls, swings up to take the body over, sweeps from side to side
  // while he rubs, poll and jaw on the ground, and is up again first.
- let neck:Neck=[-.10*ease(t/.8)*(1-soft((t-1.95)/.65)),0,0,bows,0]
+ const [pull,nods]=hauls(t-stands);let neck:Neck=[-.10*ease(t/.8)*(1-soft((t-1.95)/.65))+pull,0,0,bows+nods,0]
  if(own>0){
   const want:Neck=[mix(onSide[0],onBack[0],u)-.42*hill(t,roll.over-.30,roll.over+.22,roll.over+.80)+.10*n4(.6),onSide[1]*(1-u)+.62*wave(-.8),.30*wave(-.3),mix(onSide[3],onBack[2],u)-.62*hill(t,roll.over-.30,roll.over+.18,roll.over+.75)+.20*n4(0)+.30*hill(t,sits-.35,sits+.10,sits+.70),onSide[4]*(1-u)*soft((t-roll.side-.30)/.55)*(1-soft((t-sits+.40)/.45))]
   const gap=-.012+.46*(1-soft((t-roll.side-.12)/.80))+.17*hill(t,roll.over-.32,roll.over+.20,roll.over+.82)+.045*max(0,n4(1.2))+.14*hill(t,ends+.05,ends+.50,e+.02)+.55*soft((t-sits+.35)/.95)
@@ -94,4 +94,20 @@ export const shaking={long:2.0,beat:4.1}
 export function shakes(u:number){
  const part=(from:number,to:number)=>ease((u-from)/.28)*(1-ease((u-to+.45)/.45)),wave=(late:number)=>sin(2*PI*shaking.beat*u-late),head=part(0,1.35),trunk=part(.22,1.70),rear=part(.45,shaking.long)
  return {bend:[-.10*head,.16*head*wave(.7),.42*head*wave(0),.10*head,0] as Neck,sway:[0,-.018*trunk,.010*trunk*wave(1.0),.062*trunk*wave(1.2),0,.016*rear*wave(2.2)] as [number,number,number,number,number,number],wag:[.75*rear*wave(2.8),.12*rear] as [number,number],pin:.45*head,shut:.75*head,level:-.12-.30*head,over:rear}
+}
+// --- Lying down to rest -------------------------------------------------------------------
+// He goes down as he does for a roll and stays on his breastbone. If he feels at home he lets himself go on
+// his side for a while: `flat` is from when to when, in seconds since he lay down. `long` is how long he lies in all.
+export type Nap={long:number,flat?:readonly [from:number,to:number]}
+export const napping=(n:Nap)=>roll.chest+n.long+3.3
+// `out` is how far he lies flat, `press` how much of him is on the ground, and `up` counts from the moment he gets up.
+export function naps(t:number,n:Nap):{body:Pose,neck:Neck,press:number,out:number,up:number}{
+ const lies=t-roll.chest,up=lies-n.long
+ if(lies<0){const r=kneels(t),nod=.20*ease(t/.8)*(1-ease((t-1.2)/.75));return {body:lie(r),neck:[-.5*nod,0,0,nod,0],press:1-max(r.front,r.rear),out:0,up:-1}}
+ if(up>=0){const r=rising(up),[pull,nods]=hauls(up);return {body:lie(r),neck:[pull,0,0,nods,0],press:1-max(r.front,r.rear),out:0,up}}
+ const [from,to]=n.flat??[1e9,1e9],falls=soft((lies-from)/2.1),wakes_=ease((lies-to)/2.6),out=falls*(1-wakes_),dream=clip((sin(t*.9-1)-.55)*3)*Number(out===1)
+ const body=out===0?lie(down):out===1?asleep(t,dream):clear(wakes_>0?wakes(asleep(t),lie(down),wakes_):settled(wakes(lie(down),asleep(t),falls),falls))
+ // The head goes down last and comes up first.
+ const late=wakes_>0?1-ease((lies-to)/1.5):ease((lies-from-.45)/1.75),[a,b,c,d]=flat.neck
+ return {body,neck:[a*late,b*late,c*late,d*late,0],press:1,out:late,up:-1}
 }
