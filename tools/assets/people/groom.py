@@ -5,11 +5,12 @@
 DIR holds the whole riders as dress.py leaves them, before part.mjs takes them apart: the locks that
 show the way are not in the game any more.
 
-    python3 tools/assets/people/groom.py public/rider wisps [elena marta luana]
+    python3 tools/assets/people/groom.py public/rider wisps [elena marta ...]
 
 lays only the wisps anew, and the parted riders are enough for that: hairs that have slipped out from under
-the helmet in front of the ear, behind it and in the nape. No rider comes out of a round without them.
-They stand last in the file, so only whoever is near enough draws them.
+the helmet in front of the ear, behind it and in the nape, and short ones past the hairline. No rider comes
+out of a round without them. The locks stand first in the file, and as many as `first` says are always drawn.
+The short ones go among the others.
 
 dress.py lays a smooth shell over the skull where hair grows, and combs a few hundred locks over it.
 From close up that is one smooth piece. Here thousands of single hairs follow the comb of those locks,
@@ -33,7 +34,7 @@ from kin import dense
 from tailor import Surface
 
 unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
-HAIR, NET, LOOSE = 0, 128, 255
+HAIR, NET, SHORTS, LOOSE = 0, 128, 250, 255
 # How many hairs on the head and on knot or plait, points of each, length from and to in metres, how
 # high they lie over the shell, how wide a strand is and how much its hairs draw together.
 LONG = dict(n=5600, rope=2300, K=8, long=(.040, .088), high=(.0001, .0009), strand=.0040, pull=.30, wide=(90, 170))
@@ -113,37 +114,68 @@ def net(skin, K):
     P = np.array([g[0] for g in got]); i, b, _ = S.at(P.reshape(-1, 3)); n = len(P); return dict(P=P, open=S.mix(skin.C[:, 2], i, b).reshape(n, K), tone=np.full(n, .5), wide=np.full(n, 95.), kind=np.full(n, NET), body=np.zeros((n, 2)))
 
 
+# What has slipped out from under the helmet: how many locks before the ear, behind it and in the nape on each side, how long they are,
+# how many hairs in one, how much of a wave they keep, how much the wind of the ride has laid them back, and how many short hairs
+# grow on the skin past the hairline. A man's hair is cut there, and stands out in ruffled ends.
+FREE = dict(elena=dict(locks=(3, 4, 5), long=(.034, .072), many=(28, 60), wave=.26, back=.34, down=1500), marta=dict(locks=(4, 4, 6), long=(.030, .064), many=(26, 56), wave=.38, back=.20, down=1700),
+            luana=dict(locks=(3, 3, 3), long=(.026, .056), many=(24, 50), wave=.75, back=.16, down=1500), marcus=dict(locks=(5, 5, 6), long=(.011, .022), many=(18, 34), wave=.10, back=.42, down=1900),
+            valentin=dict(locks=(6, 6, 7), long=(.013, .028), many=(18, 36), wave=.24, back=.40, down=1900), halvard=dict(locks=(6, 6, 6), long=(.012, .025), many=(18, 34), wave=.14, back=.40, down=1900))
+
+
 def wisps(folder, name):
-    """Little tufts that hang loose, and short hairs along the hairline that no net holds."""
-    path = f'{folder}/{name}-hair.bin'; b = open(path, 'rb').read(); size = struct.unpack('<I', b[:4])[0]; head = json.loads(b[4:4 + size]); K, had = head['points'], head['hairs']; old = had - head.get('wisps', 0); mid, scale = np.array(head['mid']), head['scale']
-    pts = np.frombuffer(b, '<i2', 4 * K * had, 4 + size).reshape(had, K, 4)[:old]; of = np.frombuffer(b, 'u1', 4 * had, 4 + size + 8 * K * had).reshape(had, 4)[:old]
-    rng = np.random.default_rng(211 + ord(name[2])); g = model(f'{folder}/{name}.glb'); suit = g if 'shell' in g else model(f'{folder}/{name}-suit.glb'); face = np.array(fit_of(f'{folder}/{name}.glb')['face']); h, sk = g['hair'], g['skin']
-    worn = cKDTree(np.vstack([dense(suit[p]) for p in ('hard', 'shell', 'hide', 'linen', 'wool', 'collar') if p in suit])); look = sk['COLOR_0'][:, 3] > .5; f = sk['index'].reshape(-1, 3); f = f[look[f].all(1)]; k, i = np.unique(f, return_inverse=True); skin = Surface(sk['POSITION'][k], i.reshape(f.shape))
+    """Locks that have come loose, and the short hairs past the hairline that no net holds and no comb takes."""
+    path = f'{folder}/{name}-hair.bin'; b = open(path, 'rb').read(); size = struct.unpack('<I', b[:4])[0]; head = json.loads(b[4:4 + size]); K, had = head['points'], head['hairs']; skip = head.get('first', 0); mid, scale = np.array(head['mid']), head['scale']
+    pts = np.frombuffer(b, '<i2', 4 * K * had, 4 + size).reshape(had, K, 4); of = np.frombuffer(b, 'u1', 4 * had, 4 + size + 8 * K * had).reshape(had, 4); stay = (np.arange(had) >= skip) & (np.arange(had) < had - head.get('wisps', 0)) & (of[:, 2] != SHORTS); pts, of = pts[stay], of[stay]
+    look = FREE[name]; rng = np.random.default_rng(211 + ord(name[2])); g = model(f'{folder}/{name}.glb'); suit = g if 'shell' in g else model(f'{folder}/{name}-suit.glb'); face = np.array(fit_of(f'{folder}/{name}.glb')['face']); h, sk = g['hair'], g['skin']
+    worn = cKDTree(np.vstack([dense(suit[p]) for p in ('hard', 'shell', 'hide', 'linen', 'wool', 'collar') if p in suit])); ours = sk['COLOR_0'][:, 3] > .5; f = sk['index'].reshape(-1, 3); f = f[ours[f].all(1)]; k, i = np.unique(f, return_inverse=True); skin = Surface(sk['POSITION'][k], i.reshape(f.shape))
     # Where hair begins: the rim of the shell that lies on the skin and that no helmet covers.
-    _, one, own = np.unique(np.round(h['POSITION'] * 2e5), axis=0, return_index=True, return_inverse=True); own = own.ravel(); P, open_ = h['POSITION'][one], h['COLOR_0'][one][:, 2]; t = own[h['index'].reshape(-1, 3)]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
-    e = np.sort(np.vstack([t[:, :2], t[:, 1:], t[:, [2, 0]]]), 1); u, n = np.unique(e, axis=0, return_counts=True); u = u[n == 1]; m = np.linspace(.1, .9, 5)[:, None, None]; rim = (P[u[:, 0]] * (1 - m) + P[u[:, 1]] * m).reshape(-1, 3); c, no, off, *_ = skin.near(rim); ok = (abs(off) < .004) & (worn.query(rim)[0] > .0045); rim, no = c[ok], no[ok]; q = rim - face
+    _, one, own = np.unique(np.round(h['POSITION'] * 2e5), axis=0, return_index=True, return_inverse=True); own = own.ravel(); P = h['POSITION'][one]; t = own[h['index'].reshape(-1, 3)]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
+    e = np.vstack([t[:, :2], t[:, 1:], t[:, [2, 0]]]); in_ = P[np.concatenate([t[:, 2], t[:, 0], t[:, 1]])]; u, one, n = np.unique(np.sort(e, 1), axis=0, return_index=True, return_counts=True); u, in_ = u[n == 1], in_[one[n == 1]]; m = np.linspace(.1, .9, 5)[:, None, None]
+    rim = (P[u[:, 0]] * (1 - m) + P[u[:, 1]] * m).reshape(-1, 3); past = rim - np.tile(in_, (5, 1)); c, no, off, *_ = skin.near(rim); ok = (abs(off) < .004) & (worn.query(rim)[0] > .0045); rim, no, past = c[ok], no[ok], past[ok]; q = rim - face
+    # Past the hairline: away from the hair, along the skin.
+    past = unit(past - no * (past * no).sum(1, keepdims=True))
     temple, behind, nape = (q[:, 0] > -.080) & (q[:, 1] > -.045) & (abs(q[:, 2]) > .045), (q[:, 0] <= -.080) & (abs(q[:, 2]) > .040), (abs(q[:, 2]) <= .040) & (q[:, 0] < -.09)
-    root, way, long, wide, spread = [], [], [], [], []
-    def tuft(where, many, lo, hi, back):
+    # Before the ear, not over it.
+    if temple.any(): temple &= q[:, 0] > np.quantile(q[temple, 0], .45)
+    lines_, wide = [], []
+
+    def over(x, lift):
+        """Out of the skin, and over a strap that lies in the way instead of through it."""
+        c, n, off, *_ = skin.near(x); x = x + n * np.maximum(lift - off, 0)[:, None]
+        for _ in range(4): x = x + n * np.where(worn.query(x)[0] < .0017, .0012, 0)[:, None]
+        return x
+
+    def lock(where, share):
+        """One lock: hairs round a way that falls, waves and draws together to a point, as sweat leaves it."""
         at = np.flatnonzero(where)
         if not len(at): return
-        i = rng.choice(at); near = at[np.linalg.norm(rim[at] - rim[i], axis=1) < .004]; j = rng.choice(near, many); L = rng.uniform(lo, hi); side = np.sign(rim[i, 2]) or 1
-        lead = unit(no[i] * .55 + np.array([back + rng.normal(0, .16), -.75, side * .05])); root.append(rim[j]); way.append(unit(lead + rng.normal(0, .05, (many, 3)))); long.append(L * rng.uniform(.55, 1.08, many)); wide.append(rng.uniform(46, 74, many)); spread.append(np.repeat(rng.normal(0, 1, (1, 4)), many, 0) + rng.normal(0, .22, (many, 4)))
-    for side in (-1, 1):
-        s_ = np.sign(q[:, 2]) == side
-        for _ in range(3): tuft(temple & s_, rng.integers(5, 12), .022, .050, -.10)
-        for _ in range(2): tuft(behind & s_, rng.integers(5, 11), .020, .046, -.20)
-        for _ in range(2): tuft(nape & s_, rng.integers(6, 12), .020, .044, -.35)
-    n = 170; j = rng.choice(np.flatnonzero(temple | behind | nape), n); root.append(rim[j]); way.append(unit(no[j] * rng.uniform(.3, 1.1, (n, 1)) + np.array([-.35, -.45, 0]) + rng.normal(0, .35, (n, 3)))); long.append(rng.uniform(.006, .020, n)); wide.append(rng.uniform(40, 62, n)); spread.append(rng.normal(0, 1, (n, 4)))
-    x, d, long, wide, a = (np.concatenate(v) for v in (root, way, long, wide, spread)); n = len(x); line = [x]; step = (long / (K - 1))[:, None]
-    for i in range(1, K):
-        # It falls, and it keeps something of the wave in which it was tied up.
-        t = i / (K - 1); w = np.stack([np.sin(5.5 * t + a[:, 0] * 2), np.zeros(n), np.cos(4.7 * t + a[:, 1] * 2)], 1); d = unit(d * .80 + np.array([0, -.20, 0]) + w * .15 * (1 + .3 * a[:, 2:3])); x = x + d * step
-        c, no_, off, *_ = skin.near(x); x = x + no_ * np.clip(.0005 + .0030 * t * (1 + .3 * np.clip(a[:, 3], -1, 1)) - off, 0, .006)[:, None]; line.append(x)
-    P = np.stack(line, 1); free = (worn.query(P[:, 2:].reshape(-1, 3))[0].reshape(n, -1) > .0012).all(1); P, wide = P[free], wide[free]; n = len(P)
-    P = np.clip(np.round((P - mid) / scale), -32767, 32767); seen = np.linspace(.62, .98, K)[None].repeat(n, 0) * 32767; new = np.concatenate([P, np.round(seen)[..., None]], 2).astype('<i2')
-    more = np.stack([rng.uniform(80, 200, n), wide, np.full(n, LOOSE), np.zeros(n)], 1).astype('u1'); out = dict(hairs=old + n, points=K, mid=head['mid'], scale=scale, wisps=n)
-    text = json.dumps(out, separators=(',', ':')).encode(); text += b' ' * (-(len(text) + 4) % 4); open(path, 'wb').write(struct.pack('<I', len(text)) + text + pts.tobytes() + new.tobytes() + of.tobytes() + more.tobytes()); print(name, old, 'hairs and', n, 'loose ones, rim', int(temple.sum()), int(behind.sum()), int(nape.sum()))
+        i = rng.choice(at); many = rng.integers(*look['many']); L = rng.uniform(*look['long']) * share; near = at[np.linalg.norm(rim[at] - rim[i], axis=1) < .0065]; root = rim[rng.choice(near, many)]; out = np.sign(rim[i, 2]) or 1
+        d = unit(no[i] * .35 + np.array([-look['back'] + rng.normal(0, .16), -.75, out * .04])); x = rim[i].copy(); way, a, turn = [x], rng.uniform(0, 6.3, 2), rng.uniform(.7, 1.4) * (1 + 1.2 * look['wave'])
+        for k in range(1, K):
+            t = k / (K - 1); w = np.array([np.sin(5.5 * t * turn + a[0]), .25 * np.cos(4 * t * turn + a[1]), np.cos(5.0 * t * turn + a[1])]); d = unit(d * .80 + np.array([-.05 * look['back'], -.20, 0]) + w * look['wave']); x = over((x + d * L / (K - 1))[None], .0008 + .0030 * t)[0]; way.append(x)
+        way = np.array(way); t = np.linspace(0, 1, K)[None, :, None]; round_ = root - rim[i]; lone = rng.random(many) < .16; long = np.where(lone, rng.uniform(.7, 1.25, many), rng.uniform(.62, 1.04, many))[:, None, None]
+        # A shorter hair ends further up on the same way, a lone one leaves it.
+        s = np.clip(t * long, 0, 1)[..., 0] * (K - 1); i0 = np.clip(s.astype(int), 0, K - 2); w = (s - i0)[..., None]; run = way[i0] * (1 - w) + way[i0 + 1] * w
+        off = round_[:, None] * (1 - .86 * t ** .8) + rng.normal(0, .00055, (many, 1, 3)) * np.sin(np.pi * t) + np.where(lone, 1, 0)[:, None, None] * unit(rng.normal(0, 1, (many, 1, 3))) * t ** 1.6 * L * .16
+        lines_.append(run + off); wide.append(rng.uniform(84, 132, many))
+    for o in (-1, 1):
+        s_ = np.sign(q[:, 2]) == o
+        for where, n, share in zip((temple, behind, nape), look['locks'], (1., .9, .85)):
+            for _ in range(n): lock(where & s_, share)
+    locks = sum(len(l) for l in lines_)
+    # Short ones on the skin past the hairline, fewer the further out: no hair ends as if cut from paper.
+    n = look['down']; j = rng.choice(np.flatnonzero(temple | behind | nape), n); x = rim[j] + past[j] * (rng.exponential(.0034, n) - .002)[:, None]; long = rng.uniform(.0035, .0105, n); d = unit(past[j] * .7 + np.array([-.30, -.55, 0]) + rng.normal(0, .28, (n, 3))); run = []
+    for k in range(K):
+        x = over(x, .0001 + .0007 * k / (K - 1)); run.append(x); d = unit(d + rng.normal(0, .10, (n, 3))); x = x + d * (long / (K - 1))[:, None]
+    lines_.append(np.stack(run, 1)); wide.append(rng.uniform(44, 74, n))
+    L, wide = np.concatenate(lines_), np.concatenate(wide); n = len(L); L = over(L.reshape(-1, 3), .0003).reshape(n, K, 3); L[:, 1:-1] = .5 * L[:, 1:-1] + .25 * (L[:, :-2] + L[:, 2:]); free = (worn.query(L[:, 1:].reshape(-1, 3))[0].reshape(n, -1) > .0010).all(1); locks = int(free[:locks].sum()); L, wide = L[free], wide[free]; n = len(L)
+    # They may hang further down than the middle and the scale of the file reach.
+    all_ = np.concatenate([L.reshape(-1, 3), pts[..., :3].reshape(-1, 3) * scale + mid]); lo, hi = all_.min(0), all_.max(0); mid1 = np.round((lo + hi) / 2, 5); scale1 = float(abs(all_ - mid1).max() / 32700); was = pts.copy(); was[..., :3] = np.round((pts[..., :3] * scale + mid - mid1) / scale1)
+    seen = np.linspace(.62, .98, K)[None].repeat(n, 0) * 32767; new = np.concatenate([np.round((L - mid1) / scale1), np.round(seen)[..., None]], 2).astype('<i2'); more = np.stack([rng.uniform(40, 130, n), wide, np.where(np.arange(n) < locks, LOOSE, SHORTS), np.zeros(n)], 1).astype('u1')
+    # The locks stand first in the file: at the outline they are what one sees of the hair, also from further off. The short ones go among the others.
+    pts, of = np.concatenate([new[locks:], was.astype('<i2')]), np.concatenate([more[locks:], of]); i = rng.permutation(len(pts)); pts, of = np.concatenate([new[:locks], pts[i]]), np.concatenate([more[:locks], of[i]])
+    text = json.dumps(dict(hairs=len(pts), points=K, mid=[round(float(a), 5) for a in mid1], scale=scale1, first=locks), separators=(',', ':')).encode(); text += b' ' * (-(len(text) + 4) % 4)
+    open(path, 'wb').write(struct.pack('<I', len(text)) + text + pts.tobytes() + of.tobytes()); print(name, len(was), 'hairs,', locks, 'in locks and', n - locks, 'short ones, rim', int(temple.sum()), int(behind.sum()), int(nape.sum()), 'scale', round(scale1 / scale, 3))
 
 
 def fit_of(path):
@@ -176,8 +208,8 @@ def groom(folder, name):
 
 if __name__ == '__main__':
     if sys.argv[2:3] == ['wisps']:
-        for name in sys.argv[3:] or ['elena', 'marta', 'luana']: wisps(sys.argv[1], name)
+        for name in sys.argv[3:] or FREE: wisps(sys.argv[1], name)
         sys.exit()
     for name in sys.argv[2:] or [w for w in WHO if os.path.exists(f'{sys.argv[1]}/{w}.glb')]:
         groom(sys.argv[1], name)
-        if WHO[name]['rope']: wisps(sys.argv[1], name)
+        wisps(sys.argv[1], name)

@@ -98,7 +98,9 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     // The free end lets through what is under it: air is white, and the yard is not.
     albedo_=mix(albedo_,mix(tone_,vec3(.40,.34,.25),.55)*exp(-vec3(.95,1.15,1.38)*max(brown+.30,0.)),rim_*.92);
     // Dust out of a coat: greyer, and it stays where the skin is not smooth.
-    {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;}
+    {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;
+     // Earth stays longest where it is not washed out: under the rim of a nail, round its bed, and in the folds.
+     float bed_=clamp(rim_*.85+nail_*(1.-nail_)*2.4,0.,1.),fold_h=smoothstep(.80,.42,open_)*(1.-nail_);albedo_=mix(albedo_,vec3(.060,.040,.027),clamp(dust_*(1.75*bed_+.75*fold_h),0.,.78));}
     // What his lips have left: a film with a ragged edge, thick in the hollow of the palm, that runs together into drops and lines.
     {vec2 w_=(body_.xz-wet_.xy)/wet_.z*vec2(.82,1.15);float r_=length(w_)+.55*(vx_(body_.xz*95.)-.5)+.30*(vx_(body_.xz*260.+9.)-.5);film_=wet_.w*smoothstep(.98,.72,r_+.6*(1.-wet_.w))*smoothstep(.2,.6,palm_)*mix(.72,1.,vx_(body_.xz*150.+3.));
      albedo_*=1.-vec3(.10,.16,.18)*film_;}
@@ -142,7 +144,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_)*(1.-.7*deep_);}
     reflectedLight.directDiffuse*=eye_ho;reflectedLight.indirectDiffuse*=eye_ho;reflectedLight.directSpecular*=eye_ho;reflectedLight.indirectSpecular*=eye_ho;`)
  }
- m.customProgramCacheKey=()=>'own-hand-15'
+ m.customProgramCacheKey=()=>'own-hand-16'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.90,.74,.54)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{

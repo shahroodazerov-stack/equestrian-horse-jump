@@ -139,8 +139,9 @@ const pars=`
   // The first lamp has a picture of its own of what stands before this face. The others read the arcs.
   // On a hollow a shadow from above reaches further down than on a bone. The model is smoother than a cheek, and the peak drew a
   // line on it as with a ruler. So the shade is looked up a little nearer to the lamp where the skin lies deeper.
-  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_);
-  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0034*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));lit*=own.g;
+  // Where the lamp only grazes, as on a neck in a low sun, that made brown patches like a pelt.
+  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_)*smoothstep(.15,.50,dot(Ng_,L));
+  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
   vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.)*own;
@@ -209,6 +210,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     if(meat_<.5&&under_>0.)s_.r=max(s_.r,1.-1.5*under_);
     open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=rose_=dent_=mott_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
+    // From five metres the fold over a lid is a soft shade. As deep as it was scanned it looked like a line drawn round the eye.
+    open2_=mix(open2_,max(open2_,.80),.62*lid_*smoothstep(.0,.004,body.y+.002));
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
     // No face has one hue. Cheek, nose and ear are red, the brow has little blood under it and looks yellow, the hollow of the eye
     // is brown, chin and jaw are paler, the neck is flushed in patches.
@@ -227,16 +230,19 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      rose_=red_*smoothstep(fold.w+.0008,fold.w-.0032,y0_);open2_*=1.-.22*rose_;
      {float sulk_=exp(-pow((y0_-fold.w+.0158)/.0046,2.))*smoothstep(.021,.007,z0_)*step(-.02,body.x)*(1.-red_);open2_*=1.-.26*sulk_;brown+=.12*sulk_;dent_+=.0007*sulk_;}
      float orbit_=exp(-pow((z0_-.031)/.0185,2.)-pow((y0_-.0015)/.0135,2.))*face_,ear0_=smoothstep(.050,.060,z0_)*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,y0_)*smoothstep(.040,.030,y0_),neck_=smoothstep(-.095,-.115,y0_-.35*min(0.,body.x+.05));
-     blood+=((.40*cheek_+.48*tip_)*(1.-.75*heat)+.20*ear0_+.30*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=(1.-.24*orbit_)*(1.-.14*ear0_);
+     blood+=((.38*cheek_*(1.+.75*mott_)+.44*tip_)*(1.-.75*heat)+.20*ear0_+.30*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=(1.-.24*orbit_)*(1.-.14*ear0_);
     }
     // After a round forehead, nose and upper lip are damp. The cheeks stay matt and burn from within.
     damp_=0.;
     if(heat>0.&&meat_<.5&&under_>-.5&&under_<.5){
      float z_=abs(body.z),front=step(-.03,body.x),fore=smoothstep(.024,.034,body.y)*smoothstep(.062,.044,z_),nose=smoothstep(.0145,.0085,z_)*smoothstep(.010,-.002,body.y)*smoothstep(-.050,-.043,body.y),lip=smoothstep(.030,.014,z_)*smoothstep(-.0470,-.0510,body.y)*smoothstep(-.0660,-.0600,body.y),chin=smoothstep(.022,.010,z_)*smoothstep(-.080,-.086,body.y)*smoothstep(-.108,-.098,body.y),temple=smoothstep(.052,.060,z_)*smoothstep(-.004,.010,body.y);
      float bone=.55*exp(-pow((z_-.046)/.011,2.)-pow((body.y+.019)/.008,2.));damp_=heat*front*max(max(max(fore,nose),bone),max(.85*lip,max(.65*chin,.7*temple)))*(1.-red_)*(.70+.30*s_.b);
-     float cheek=exp(-pow((z_-.045)/.022,2.)-pow((body.y+.036)/.021,2.))*(1.-red_),tip=smoothstep(.016,.006,z_)*smoothstep(-.026,-.036,body.y)*smoothstep(-.052,-.044,body.y);
-     blood+=heat*(.50*cheek+.24*tip+.16*front)*(.72+.56*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
+     // An even spot looks put on with a brush. Blood comes up in patches, and out to the jaw.
+     float cheek=exp(-pow((z_-.047)/.027,2.)-pow((body.y+.040)/.027,2.))*(1.-red_)*(1.+.7*mott_),tip=smoothstep(.016,.006,z_)*smoothstep(-.026,-.036,body.y)*smoothstep(-.052,-.044,body.y);
+     blood+=heat*(.44*cheek+.24*tip+.16*front)*(.72+.56*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
     }
+    // However warm a face gets, the red of a cheek stays under 1.5 times its green in photographs. Fair faces went to 1.7.
+    if(meat_<.5)blood-=.62*max(blood-.34,0.)*(1.-deep)*(1.-red_);
     // Eyes that fill: the rims of the lids and the tip of the nose redden and shine. One drop may run down a cheek.
     flood_=min(abs(tears),1.);run_=0.;
     if(flood_>0.&&meat_<.5&&under_>-.5&&under_<.5){
@@ -282,10 +288,11 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap. And behind the teeth it is dark red, never black.
-    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.55,.518,.46),white_);
+    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.52*ajar_*smoothstep(.012,.030,abs(body.z)),white_),mix(.08,.03,white_),1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.60,.255,.215),vec3(.40,.165,.13),deep)*mix(.30,1.,smoothstep(-.036,.004,body.x)),vec3(.55,.518,.46),white_);
      // In an open mouth it is red all round. The teeth at the back have their light from there, and the lamps outside hardly reach them.
      float back_=ajar_*smoothstep(.016,.038,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.50,.35,.30),back_);wet_back_=back_;
-     // The tongue lies behind them and shines a little.
+     // The tongue lies behind them and shines a little. In there red light meets red skin again and again: it is redder than a lip,
+     // and dark towards the throat. With the paint of a gum it was grey.
      open2_=min(1.,open2_*(1.+1.5*smoothstep(.12,.40,faceNow[2].y)*(1.-white_)));}
     albedo_=clamp(albedo_,0.,.92);
     // Little light finds its way out of a pore, and none of the oil shines in it.
@@ -378,6 +385,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-107'
+ m.customProgramCacheKey=()=>'living-skin-113'
  return m
 }

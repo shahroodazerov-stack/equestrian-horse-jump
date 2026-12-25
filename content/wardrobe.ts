@@ -24,7 +24,7 @@ export const options={
  piping:items({id:'none',label:'None'},{id:'piped',label:'Piped',price:180}),
  buttons:items({id:'gold',label:'Gold'},{id:'silver',label:'Silver'},{id:'dark',label:'Black'}),
  legwear:items({id:'plain',label:'Plain'},{id:'patent',label:'Patent',price:950},{id:'tops',label:'Brown tops',price:780}),
- helmet:items({id:'suede',label:'Suede'},{id:'gloss',label:'Gloss',price:420},{id:'velvet',label:'Velvet',price:260},{id:'crystal',label:'Crystal panel',price:690}),
+ helmet:items({id:'gloss',label:'Gloss'},{id:'suede',label:'Suede'},{id:'velvet',label:'Velvet',price:260},{id:'crystal',label:'Crystal panel',price:690}),
  skin:items({id:'0',label:'1'},{id:'1',label:'2'},{id:'2',label:'3'},{id:'3',label:'4'},{id:'4',label:'5'},{id:'5',label:'6'},{id:'6',label:'7'}),
  hair:items({id:'black',label:'Black'},{id:'dark',label:'Dark brown'},{id:'brown',label:'Brown'},{id:'chestnut',label:'Chestnut'},{id:'auburn',label:'Auburn'},{id:'blonde',label:'Blonde'},{id:'ash',label:'Ash'},{id:'grey',label:'Grey'},{id:'white',label:'White'})
 }
@@ -68,8 +68,8 @@ export const stock:{horses:Horse[],riders:Rider[]}={
   horse(5,'Vesper','seal',{face:'snip',legs:['sock','pastern','sock','pastern'],leather:'black',bonnet:'plain'})
  ],
  riders:[
-  {name:'Elena Vardis',team:'GRE',number:124,skin:'2',hair:'brown',jacket:'#101f3d',collar:'#14335f',piping:'none',pipe:'#b89a5c',buttons:'gold',breeches:'#e2e0da',legwear:'plain',boot:'#151313',gloves:'#151313',helmet:'suede',shell:'#10182b',panel:'#070b16',vest:'#0f1a30',silk:'#101f3d'},
-  {name:'Marcus Bell',team:'GBR',number:209,skin:'5',hair:'black',jacket:'#6e1019',collar:'#0f1830',piping:'none',pipe:'#b89a5c',buttons:'gold',breeches:'#e2e0da',legwear:'plain',boot:'#151313',gloves:'#151313',helmet:'suede',shell:'#101013',panel:'#08080a',vest:'#1a1a1d',silk:'#6e1019'},
+  {name:'Elena Vardis',team:'GRE',number:124,skin:'2',hair:'brown',jacket:'#101f3d',collar:'#14335f',piping:'none',pipe:'#b89a5c',buttons:'gold',breeches:'#e2e0da',legwear:'plain',boot:'#151313',gloves:'#151313',helmet:'gloss',shell:'#10182b',panel:'#070b16',vest:'#0f1a30',silk:'#101f3d'},
+  {name:'Marcus Bell',team:'GBR',number:209,skin:'5',hair:'black',jacket:'#6e1019',collar:'#0f1830',piping:'none',pipe:'#b89a5c',buttons:'gold',breeches:'#e2e0da',legwear:'plain',boot:'#151313',gloves:'#151313',helmet:'gloss',shell:'#101013',panel:'#08080a',vest:'#1a1a1d',silk:'#6e1019'},
   {name:'Marta Rovelli',team:'ITA',number:316,skin:'1',hair:'chestnut',jacket:'#10382f',collar:'#081d1b',piping:'none',pipe:'#b89a5c',buttons:'gold',breeches:'#e2e0da',legwear:'plain',boot:'#151313',gloves:'#151313',helmet:'suede',shell:'#101013',panel:'#08080a',vest:'#12201f',silk:'#10382f'}
  ]
 }

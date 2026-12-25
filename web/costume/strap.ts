@@ -60,13 +60,13 @@ function along(C:Place[]){
  return {at,walk,way,long:way.at(-1)!}
 }
 const DOWN=v(0,-1,0)
-// `dark`: the buckle is of burnished steel, not of bright.
-export function harness(hide:T.BufferGeometry,hard:T.BufferGeometry,dark=false){
+// `dark`: the buckle is of burnished steel, not of bright. `beside`: where the shell draws a place near its rim, see lowRim() in helmet.ts.
+export function harness(hide:T.BufferGeometry,hard:T.BufferGeometry,dark=false,beside:(p:V)=>V=p=>p){
  const {position:p,normal:q,uv:u,color:c}=hide.attributes,leather=shape(),metal=shape(),gone=new Set<number>(),rings=new Set<number>(),STEEL=(dark?1.5:.5)/16
  // The sewn bands of the head: the middle line of each, out of its pattern (nine corners across, see band() in dress.py).
  const bands=pieces(hide,i=>c.getW(i)>.6&&p.getY(i)>.4).filter(l=>l.length>150).map(l=>{
   const rows=new Map<number,number[]>();for(const i of l){const k=Math.round(u.getX(i)*1e6);(rows.get(k)??rows.set(k,[]).get(k)!).push(i)}
-  const line=[...rows].sort((a,b)=>a[0]-b[0]).map(([,r])=>r.sort((a,b)=>u.getY(a)-u.getY(b))).filter(r=>r.length>6).map(r=>{const m=r[r.length>>1],n=v().fromBufferAttribute(q,m).normalize();return {p:v().fromBufferAttribute(p,m).addScaledVector(n,-UNDER),n}})
+  const line=[...rows].sort((a,b)=>a[0]-b[0]).map(([,r])=>r.sort((a,b)=>u.getY(a)-u.getY(b))).filter(r=>r.length>6).map(r=>{const m=r[r.length>>1],n=v().fromBufferAttribute(q,m).normalize();return {p:beside(v().fromBufferAttribute(p,m).addScaledVector(n,-UNDER)),n}})
   return {l,line}
  }).filter(b=>b.line.length>8)
  // Along, away from the skin and across, at right angles, and smooth from row to row.

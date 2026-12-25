@@ -78,7 +78,7 @@ export function soundsOf(where:Where,d:Day,from:number,to:number):Sound[]{
 }
 export function bedsOf(where:Where,d:Day):Bed[]{
  const out:Bed[]=[],shut=inside(where),cut=shut?2600:14000,less=shut?-9:0,dry=d.wet<.3
- if(dry&&warm(d))out.push(dark(d)?{bed:'crickets',db:-46+less,pan:.2,cut:cut*1.6}:{bed:'summer',db:-43+less,pan:0,cut})
+ if(dry&&warm(d))out.push(dark(d)?{bed:'crickets',db:-46+less,pan:.2,cut:Math.min(20000,cut*1.6)}:{bed:'summer',db:-43+less,pan:0,cut})
  // In winter there is nothing on the oaks that could rustle.
  if(!shut&&week(d)>=17&&week(d)<46)out.push({bed:'leaves',db:-42,pan:0,cut})
  if(!shut&&d.wet>.02)out.push({bed:'rain',db:-51+13*d.wet**.7,pan:0,cut})
