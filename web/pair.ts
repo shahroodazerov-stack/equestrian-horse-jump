@@ -47,7 +47,7 @@ import {heldBack,legLean} from './horse/pace-change'
 import {workHorse,type Dressed} from './costume/everyday'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,spares,uneven} from './jump/flight'
-import {tips,late,leads,props,reaches,since as strides} from './jump/landing'
+import {apart,tips,late,leads,props,reaches,since as strides} from './jump/landing'
 import {bows,carries,coasts} from './jump/takeoff'
 import {tucks} from './jump/stop'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
@@ -157,7 +157,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
-  const kind=field?.g[s[46]]?.k
+  // Who comes down in the middle of a fence has cleared none, and the core names none. He lands over a rail all the same: the croup went
+  // up by 18 cm in the last four ticks before his feet were on the ground.
+  const kind=revision>=strides&&!xc&&!s[46]&&(air?s[19]>.7:landing<.6)?1:field?.g[s[46]]?.k
   // In a fast combination the next launch can arrive before the
   // neck and rider have finished recovering. Gather both with the
   // actual aid, and the wave of the stride with them. The limbs and
@@ -281,7 +283,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The lateral spacing of the hind toes also includes turn placement.
   // Reconstruct the pole tuck from the same drive and flight fractions
   // as the riding core. A lateral foot adjustment must not pitch the seat.
-  const pole=air&&field?.g[s[46]]?.k===1
+  const pole=air&&kind===1
   const tuck=air&&field?(pole?ease(clip((.275-s[44])/.253))*ease(clip((arc-.555)/.307)):0):
    clip((s[58]-s[50]-.3342)/.0738)
   const carry=clip((.5*(s[49]+s[57])-s[17]-.211)/.702)
@@ -537,7 +539,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
     if(!air&&hung)toe.x-=overshoot(toe.x,high)
     // The first and the second forefoot of a landing: jump/landing.ts.
-    if(landing_){toe.x+=reaches(incoming,speed,leadingNow,air?0:s[l+1]);toe.y+=late(incoming,toe.y,s[43],leadingNow)}
+    if(landing_){toe.x+=reaches(incoming,speed,leadingNow,air?0:s[l+1],air?0:apart(s[l],speed,landing));toe.y+=late(incoming,toe.y,s[43],leadingNow)}
     else if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
    }else if(hocks||carriedOn||mood.curl[i]||mood.trail){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
@@ -607,7 +609,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(landing_?.55+.45*leadingNow:leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
-   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,hung,ankle_,fore&&landing_?props(incoming,toe.y,leadingNow):0)
+   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,hung,ankle_,fore&&landing_?props(incoming,toe.y,leadingNow,speed):0)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    if(!fore){
     rear[0].copy(upper).applyMatrix4(inverseSpine)

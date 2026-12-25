@@ -29,7 +29,7 @@ import {eventKey,reduceSheet} from './judging'
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
 export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
-export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight,regard:Regard}
+export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number,number],sight:Sight,regard:Regard}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
 // practice: `from` says so, and it counts for no record.
@@ -98,6 +98,7 @@ export class Run{
  shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
  private demand=0
  private tilt=0
+ private stands=30 // ticks since he came down, for the lean
  private previousTilt=0
  leanAt(s=this.s){
   const lag=clip(this.s[0]-s[0])
@@ -188,7 +189,7 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight],regard:[...this.regard]}
+  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt,this.stands],sight:[...this.sight],regard:[...this.regard]}
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
@@ -197,7 +198,7 @@ export class Run{
   this.plant=structuredClone(item.plant)
   this.travel=item.travel;this.advance=item.advance
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
-  ;[this.demand,this.tilt,this.previousTilt]=item.lean
+  ;[this.demand,this.tilt,this.previousTilt,this.stands]=item.lean
   this.sight=[...item.sight];this.regard=[...item.regard]
   if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
@@ -287,9 +288,13 @@ export class Run{
   trackSight(this.sight,aim(this.course,s))
   regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
   this.previousTilt=this.tilt
+  // The core keeps his last turn all the way over a fence. There is nothing up there to lean against: he comes upright in a third of
+  // a second, lands so and goes into the next turn from there in a quarter of one. He came down with the lean of the turn before
+  // the fence, and his croup went 5 cm out and back at once.
+  const flies=this.rec.version>=landings&&this.course.mode!==2&&s[19]>=0;this.stands=flies?0:Math.min(30,this.stands+1)
   // Where he runs past a fence or refuses it in a turn, the core turns the other way from one tick to the next. Half a ton leans over in
   // a third of a second. In a good round the limit is met two or three times.
-  const more=.38*(s[32]-this.demand),most=this.rec.version<26?9:.045
+  const more=flies?-.07*this.demand:.38*Math.min(1,.03+.032*this.stands)*(s[32]-this.demand),most=this.rec.version<26?9:.045
   this.demand+=Math.max(-most,Math.min(most,more))
   this.tilt+=.38*(this.demand-this.tilt)
   if(s[19]<0)this.prepared=Math.max(this.prepared-.08,Math.min(this.prepared+.08,s[36]))

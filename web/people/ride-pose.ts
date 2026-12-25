@@ -422,7 +422,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    grip.x+=.052*mouth+handOn+slide+.0011*catchUp
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+handUp+pad+.38*clearance
-   return own_?grip.copy(own_[i].at):grip
+   if(own_)grip.copy(own_[i].at)
+   // Over the top he opens the hand on the side to which he will turn, and the horse goes after it: jump/aims.ts.
+   const opens=Math.max(0,side*(way?.opens??0));if(opens){grip.z+=.10*opens*side;grip.x-=.03*opens}
+   return grip
   })
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
