@@ -9,13 +9,14 @@ export const roomToTurn=3.2 // metres from the rail
 // longer way to a narrow one, but not over the fence that comes before it. `moving`: he ran past
 // and is still cantering, so the first turn is no wheel on the spot. `sand`: every
 // fence of the ring, for the one that stands before it on the same line, and that he has jumped.
-export function roundAgain([x,y]:P,{p,d:[dx,dy],num}:Fence,field?:readonly Fence[],moving=false,yaw?:number,sand?:readonly Fence[]):P[]{
+// `bend`: the radius that he can turn in at his pace, in the ring.
+export function roundAgain([x,y]:P,{p,d:[dx,dy],num}:Fence,field?:readonly Fence[],moving=false,yaw?:number,sand?:readonly Fence[],bend=8):P[]{
  const ring=!field,behind=(field??sand??[]).filter(o=>sand&&ring||o.num!==num).map(o=>[(p[0]-o.p[0])*dx+(p[1]-o.p[1])*dy,Math.abs((o.p[0]-p[0])*dy-(o.p[1]-p[1])*dx)]).filter(([far,side])=>far>0&&side<(ring?4:22)).map(([far])=>ring?far:far-13)
  // In the ring there is seldom room for a turn between two fences of one line. Then he starts
  // behind the other one, goes past it at `gap` metres and takes this one a little from the side.
  const other=ring?Math.min(...behind):Infinity,past=other<27,gap=3.8
  const long=!ring?Math.max(13,Math.min(27,...behind)):past?other+4:17
- const beside=(x-p[0])*dy-(y-p[1])*dx,side=ring?(p[0]*dy-p[1]*dx)>0?-1:1:beside<0?-1:1,nx=dy*side,ny=-dx*side,aside=ring?11:14,r=!moving?1.9:ring?8:14,path:P[]=[[x,y]]
+ const beside=(x-p[0])*dy-(y-p[1])*dx,side=ring?(p[0]*dy-p[1]*dx)>0?-1:1:beside<0?-1:1,nx=dy*side,ny=-dx*side,aside=ring?11:14,r=!moving?1.9:ring?bend:14,path:P[]=[[x,y]]
  const hold=(v:number,most:number)=>Math.min(most,Math.max(-most,v))
  // Inside the boards of the ring. In the country there is room everywhere.
  const fit=([a,b]:P):P=>ring?[hold(a,41),hold(b,56)]:[a,b]
