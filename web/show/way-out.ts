@@ -5,6 +5,7 @@ import type {Course,P} from '../../content/courses'
 import {floorOf} from '../../content/small'
 import {mostHelp} from '../../content/ride-events'
 import {coreVersion} from '../ride/core'
+import {newest} from '../riding-core'
 import type {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
 import {longLens,type Long} from './finish/rider'
@@ -23,7 +24,7 @@ type Out=Way&{shot?:Tripod,long?:Long,tight?:boolean}
 let ready:{c:Course,at:readonly [number,number,number],out:Out}|undefined
 export function lookAhead(c:Course){
  const f=c.g.at(-1);if(!f||f.k||ready?.c===c)return
- const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at,strays(coreVersion))}
+ const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at,strays(newest(c.mode)))}
  // And the way round for the lap of honour, wherever there is a prize to win.
  if(c.entry||c.circuit)for(const side of [1,-1] as const)about(c,side)
 }
@@ -74,6 +75,11 @@ export const led=(version:number,help:number)=>version>=coreVersion?mostHelp(ver
 // The sheet of a round is closed with the finish, and nothing more is written into it. But he changes the lead in the bend
 // behind it all the same, and horse and rider have to know since when, or they go over to the other side in one picture.
 export const told=(run:Run,e:RideEvent)=>{const {events}=run.rec;if(e.type!==1&&events.at(-1)!==e)events.push(e)}
+// The way of the last horse that went out of the ring, for the groom who meets it. He looks a picture later than the
+// horse did, and in a slow picture it has gone two metres by then.
+type Went={path:P[],shot?:Tripod,long?:Long,tight?:boolean}
+let gone:{c:Course,at:readonly [number,number],out:Went}|undefined
+export const wayGone=(c:Course,u:number,v:number,yaw:number):Went=>gone?.c===c&&hypot(gone.at[0]-u,gone.at[1]-v)<2.5?gone.out:wayOut(c,u,v,yaw)
 export class RideOut{
  readonly path:P[]
  readonly shot?:Tripod
@@ -87,7 +93,7 @@ export class RideOut{
  constructor(private readonly run:Run,course:Course,along?:P[],private readonly halts=Infinity){
   const s=run.s,r=run.rec
   this.time=s[26];this.faults=s[27];this.first=s[0]
-  const way:{path:P[],shot?:Tripod,long?:Long,tight?:boolean}=along?{path:along}:wayOut(course,s[1],s[2],s[3],strays(r.version));this.path=way.path;this.shot=way.shot;this.long=way.long;this.tight=!!way.tight
+  const way:Went=along?{path:along}:wayOut(course,s[1],s[2],s[3],strays(r.version));gone={c:course,at:[s[1],s[2]],out:way};this.path=way.path;this.shot=way.shot;this.long=way.long;this.tight=!!way.tight
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
   run.replaying=false;run.line=this.path;run.j=0;run.follow=true

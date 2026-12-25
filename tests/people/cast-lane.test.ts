@@ -1,5 +1,6 @@
 // Tomek and Hanneke before the ride and after it: that no foot slides, that nobody gets under the horse or into its way, that
-// he lets go before the gate and is at his place when the ride begins, and that after the finish he comes from where there is ground.
+// he lets go before the gate and is at his place when the ride begins, and that after the finish he comes from where there is ground,
+// on his feet: they stay under him, and he never goes faster than somebody goes with a rug over his arm.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -11,9 +12,13 @@ import {goneBy,meets,team,wayIn} from '../../web/people/cast-lane'
 import {entryOf} from '../../web/arena/entry'
 import {RideIn,lasts} from '../../web/show/ride-in'
 import {RideOut,seconds} from '../../web/show/way-out'
+import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
+import {packAssists,presets} from '../../content/ride-events'
+import {Rider,skills} from '../../tools/riding/players'
 import {plant} from '../show/planted'
 
 const raw=readFileSync('public/crowd/cast.bin');for(const p of await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer))known(p)
@@ -44,3 +49,18 @@ for(const [site,k] of [[0,0],[5,0],[5,1],[9,2],[12,0],[20,1],[27,2],[30,0]]){
  if(there){met++;assert(last<.7,`${name}: he is ${last.toFixed(2)} m from where he should be at the end`)}
 }
 console.log('he is as close as',close.toFixed(2),'m to the middle of the horse, meets it after',met,'of',rides,'rides, the table is wrong by',worst.toFixed(1),'m, he is there after',meets,'s. He stands between the lens and the horse in',(100*before/pictures).toFixed(0)+'% of the pictures');assert(met>=rides*.8);assert(pictures>100&&before<.12*pictures);void slide;void cos
+// On the riding of today, by somebody who jumps it as a player does.
+const version=newest(0),today=new WebAssembly.Module(readFileSync(`public/ride${version}.wasm`));let home=0,comes=0,apart=0,fast=0
+for(const site of [0,1,14,20,27]){
+ const c=visit(coursesAt(site)[0],site,0,stops[site].sand),name=stops[site].name;plant(c)
+ const run=new Run(today,c,0,packAssists(presets.club,version),0,0,undefined,{version,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills.near,'2')
+ while(!run.finished&&run.s[0]<216*c.limit)run.step(man.ride(run.s))
+ run.finish(run.finished?0:6);if(run.s[29]!==1)continue;home++
+ const world=new T.Group(),poll=new T.Bone();poll.name='Poll';world.add(poll);const g=team(world,c,true),out=new RideOut(run,c);let there=false,at:[number,number][]=[]
+ while(out.at<seconds){for(let i=0;i<4;i++)out.tick(()=>{})
+  const s=run.s;poll.position.set(s[1],0,-s[2]);poll.rotation.y=Math.PI/2-s[3];world.updateMatrixWorld(true);g.update(s);const me=elsewhere.has('tomek')?g.figures.get('tomek')?.me:undefined;if(!me)continue
+  const [a,b]=me.feet,{x,z}=me.root;there=true;at.push([x,z]);if(at.length>12)at.shift();if(at.length===12)fast=max(fast,hypot(x-at[0][0],z-at[0][1])/11*30)
+  apart=max(apart,hypot((a.x+b.x)/2-x,(a.z+b.z)/2-z));for(const f of me.feet)if(f.up<.01)assert(hypot(f.x-x,f.z-z)<1,`${name}: a foot stands ${hypot(f.x-x,f.z-z).toFixed(2)} m from him at ${out.at.toFixed(1)}`)}
+ if(there)comes++;g.dispose()
+}
+console.log('today he comes after',comes,'of',home,'rides, his feet are at most',apart.toFixed(2),'m from under him and he goes at most',fast.toFixed(1),'m/s');assert(home>2&&comes>=home*.7);assert(apart<.46&&fast<3)
