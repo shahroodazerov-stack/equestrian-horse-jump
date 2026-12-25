@@ -17,7 +17,7 @@ export function why(k:Cause,o:Why,l:Lang):string{
   case 'home':return de?`${rails(o.n,l)} auf dem Heimweg in ${o.city}`:`${rails(o.n,l)} on the way home in ${o.city}`
   case 'water':return de?`${o.n===1?'1 Verweigerung':o.n+' Verweigerungen'} am Wasser in ${o.city}`:`${o.n===1?'1 stop':o.n+' stops'} at the water in ${o.city}`
   case 'stop':return de?`Verweigert in ${o.city}, Sprung ${o.n}`:`A stop in ${o.city} at fence ${o.n}`
-  case 'out':return de?`Ausgeschieden in ${o.city}, Sprung ${o.n}`:`Out in ${o.city} at fence ${o.n}`
+  case 'out':return (de?`Ausgeschieden in ${o.city}`:`Out in ${o.city}`)+(o.n?de?`, Sprung ${o.n}`:` at fence ${o.n}`:'')
   case 'slow':return de?`${secs(o.time!,l)} s zu langsam in ${o.city}, ${nth(o.n,l)} Platz`:`${secs(o.time!,l)} s too slow in ${o.city}, ${nth(o.n,l)} place`
  }
 }
