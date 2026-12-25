@@ -568,7 +568,7 @@ export class RideClock{
  reset(){this.feet.reset();this.effects.reset()}
  times(list:Hit[],tick:number,now:number){
   const feet:Hit[]=[],effects:Hit[]=[]
-  const contact=(h:Hit)=>h.kind==='grass'||h.kind==='earth'||h.kind==='sand'||h.kind==='water'
+  const contact=(h:Hit)=>h.how!=='plunge'&&(h.kind==='grass'||h.kind==='earth'||h.kind==='sand'||h.kind==='water')
   for(const h of list){
    if(contact(h))feet.push(h)
    else effects.push(h)
