@@ -530,7 +530,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const patting=pat&&j===patHand?pat:undefined,freed=patting?grip.clone():undefined
    if(patting)grip.lerp(lies[j]?.at??apply(V(strokes[0]+patting.along,strokes[1]+patting.up,side*(strokes[2]+patting.out)),neckM),patting.there)
    // A hand that has left its rein in a moment of his own.
-   const does_=act?.hands[j],own=does_&&does_.off>0?does_:undefined,held_=own?grip.clone():undefined,meet=own?.held&&asked!.to?clasp(asked!,root):undefined
+   const does_=act?.hands[j],own=does_&&does_.off>0?does_:undefined,held_=own?grip.clone():undefined,meet=own?.held?asked!.ears?{at:asked!.ears[j].clone().sub(root.position).applyQuaternion(root.quaternion.clone().invert()),turn:undefined}:asked!.to?clasp(asked!,root):undefined:undefined
    if(own){
     if(own.neck)grip.lerp(lies[j]?.at??apply(V(strokes[0]+own.on[0],strokes[1]+own.on[1],side*(strokes[2]+own.on[2])),neckM),own.neck)
     // On a bow round the shoulder, never straight past it.

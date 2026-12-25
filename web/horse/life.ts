@@ -81,8 +81,12 @@ export function idle(t:number,seed:number,free=1):Readonly<Mood>{
 }
 // A horse that stands and has no ride behind it: at home in the lane with nothing on his mind (ease 1), or with somebody
 // on his back in the row of the prize-giving, where a hot one cannot keep his feet still.
-export function stands(t:number,{seed=0,ease=0,manner}:Pick<Way,'seed'|'ease'|'manner'>):Readonly<Mood>{
- const m=idle(t,seed,ease) as Mood;if(ease<1)restless(m,t,seed,manner.fret,1-ease);return bounded(m)
+export function stands(t:number,{seed=0,ease=0,manner,row}:Pick<Way,'seed'|'ease'|'manner'|'row'>):Readonly<Mood>{
+ const m=idle(t,seed,ease) as Mood;if(ease<1)restless(m,t,seed,clip(manner.fret+(row?.thrill??0)),1-ease,9,row?.rung)
+ // Somebody walks up to him with something that shines. He turns his head to it, and the ear on that side is there first.
+ const keen=row?.keen??0
+ if(keen){const to=Math.max(-1.1,Math.min(1.1,row!.to??0));m.bend=m.bend*(1-keen)+.26*to*keen;m.face=m.face*(1-keen)+.20*to*keen;m.neck+=.045*keen;m.nostril+=.35*keen;m.lid-=.15*keen;for(const i of [0,1]){const e=keen*(i===(to>0?0:1)?1:.65);m.ears[i]=m.ears[i]*(1-e)+.95*e}}
+ return bounded(m)
 }
 // The same in a ride, laid over what he feels. w takes it off over a fence. s is the state
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.

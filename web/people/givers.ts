@@ -139,7 +139,7 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  }
  const M=new T.Matrix4(),turned=new T.Quaternion(),X=V(),U=V(),Z=V()
  const self={
-  score:s,reach,people:[lady,his,boy] as const,
+  score:s,reach,people:[lady,his,boy] as const,shadows,tray:tray.root,
   // `t` the seconds of the ceremony, `h` where the horse stands and which way it looks (angle about Y), `eye` the lens and
   // `saddle` what they look up to: the face of the rider, in the world.
   pose(t:number,h:Place,eye:T.Vector3,saddle?:T.Vector3){
@@ -194,7 +194,8 @@ export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.Skinne
   if(his||!hers)sees.at.copy(g.people[1].eye).applyMatrix4(ground);else hers.getWorldPosition(sees.at)
   o.actor.root.userData.sees=sees
  },ground=new T.Matrix4().makeRotationY(h.turn).setPosition(h.x,0,h.z)
- return {...g,drop(){moment(o.actor);o.actor.root.userData.sees=undefined;for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{const t=one?g.score.hold+.5:at;watch(t);o.actor.face.updateWorldMatrix(true,false);g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
+ // `here`: they still stand at this horse, and not where the cup is handed over (handing.ts).
+ return {...g,drop(){moment(o.actor);o.actor.root.userData.sees=undefined;for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3,here=true)=>{const t=one?g.score.hold+.5:at;watch(t);o.actor.face.updateWorldMatrix(true,false);if(here)g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
 }
 const moving=(w:Path,t:number)=>{const a=w(t-.1),b=w(t+.1);return clip(Math.hypot(a.x-b.x,a.z-b.z)/.2)}
 
