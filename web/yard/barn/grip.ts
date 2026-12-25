@@ -8,7 +8,7 @@ import {arm,chestAt,shoulderAt,type Shapes} from './arm'
 import {contact,type Lies} from './contact'
 import {halter} from './halter'
 import {thing,type Thing} from './things'
-import type {Cloth} from './sleeve'
+import {soiled,type Cloth} from './sleeve'
 import type {Hit} from './touch'
 
 export type Tool='dandy'|'body'|'pick'|'hand'|'clip'
@@ -51,17 +51,30 @@ export function bed(h:Hit,cast:(p:T.Vector3)=>Hit|undefined,camera:T.Perspective
 }
 // What a brush brings home: dust that greys the bristles from their tips, and hairs of his that
 // hang between them and stand out at the edge. Drawn once for each brush, and shown little by little.
-const loads=new WeakMap<T.Material,{own:T.Material,load:{value:number}}>()
+const loads=new WeakMap<T.Material,{own:T.Material,load:{value:number},give:{value:T.Vector4}}>()
+const woods=new WeakMap<T.Material,T.Material>()
 function filled(g:T.Group,name:Tool,l?:Loose){
- const mesh=g.children.find((m):m is T.Mesh=>m instanceof T.Mesh&&m.name.endsWith('bristle'));if(!mesh)return {show(_x:number){},drop(){}}
+ const mesh=g.children.find((m):m is T.Mesh=>m instanceof T.Mesh&&m.name.endsWith('bristle'));if(!mesh)return {name,show(_x:number){},press(_x:number,_way:T.Vector3){},drop(){}}
  const m=mesh.material as T.Material;let own=loads.get(m);mesh.geometry.computeBoundingBox();const {min:a,max:b}=mesh.geometry.boundingBox!
  if(!own){
-  const load={value:0},c=m.clone(),key=m.customProgramCacheKey;own={own:c,load};loads.set(m,own)
-  c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.uniforms.load_=load;s.fragmentShader='uniform float load_;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  const load={value:0},give={value:new T.Vector4()},c=m.clone(),key=m.customProgramCacheKey;own={own:c,load,give};loads.set(m,own)
+  c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.uniforms.load_=load;s.uniforms.give_={value:give.value}
+   // Bristles that stand free are straight and close together. Under the hand they are shorter than they are long: they bend out
+   // to all sides from the wood, those at the rim most, and all of them trail behind the way it goes.
+   s.vertexShader='uniform vec4 give_;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    {float u_=clamp((${b.y.toFixed(4)}-position.y)/${(b.y-a.y).toFixed(4)},0.,1.),p_=give_.w;vec2 m_=vec2(${((a.x+b.x)/2).toFixed(4)},${((a.z+b.z)/2).toFixed(4)});
+     transformed.y+=u_*${(b.y-a.y).toFixed(4)}*mix(${name==='dandy'?'.14,.40':'.0,.18'},p_);
+     transformed.xz+=(position.xz-m_)*u_*u_*mix(vec2(-.10,-.26),vec2(.035,.12),p_)-give_.xy*u_*u_*(.4+.6*fract(position.x*913.+position.z*571.));}`);s.fragmentShader='uniform float load_;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    {float n_=nn_(on_*vec3(170.,60.,170.)),t_=nn_(on_*vec3(38.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.185,.135,.092)*(.7+.6*n_),clamp(load_*(.35+.9*t_)*(.55+.6*n_),0.,.78));roughnessFactor=mix(roughnessFactor,1.,load_);}`)}
   c.customProgramCacheKey=()=>key.call(m)+'-filled'
  }
  mesh.material=own.own
+ // The wood gets it too: in the pores, along the lower edge and where the fingers are not.
+ const board=g.children.find((m):m is T.Mesh=>m instanceof T.Mesh&&m.name.endsWith('beech'));if(board){const m=board.material as T.Material;let mine=woods.get(m);if(!mine){
+  const c=m.clone(),key=m.customProgramCacheKey,{load}=own;c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.uniforms.load_=load;s.fragmentShader='uniform float load_;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+   {float n_=nn_(on_*vec3(60.,90.,240.)),t_=nn_(on_*vec3(27.)),low_=smoothstep(.022,.004,on_.y);float d_=clamp(load_*(.22+.55*low_+.75*smoothstep(.45,.8,t_))*(.35+.9*n_),0.,.72);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.175,.138,.102),d_);roughnessFactor=mix(roughnessFactor,.95,d_);}`)}
+  c.customProgramCacheKey=()=>key.call(m)+'-worked';mine=c;woods.set(m,c)}
+  board.material=mine}
  // His own hairs, in the colour of his coat, lost as they are: bent, across each other, in small tangles.
  const many=420,at=new Float32Array(many*18),d=rand(name==='dandy'?77:78),mid=V().addVectors(a,b).multiplyScalar(.5),half=V().subVectors(b,a).multiplyScalar(.5),p=V(),q=V(),c=V(),turn=V()
  for(let i=0;i<many;i++){
@@ -71,7 +84,7 @@ function filled(g:T.Group,name:Tool,l?:Loose){
  }
  const hairs=new T.BufferGeometry();hairs.setAttribute('position',new T.BufferAttribute(at,3));hairs.setDrawRange(0,0)
  const lines=new T.LineSegments(hairs,new T.LineBasicMaterial({color:hairOf(l),transparent:true,opacity:.62,depthWrite:false}));lines.name='Hairs in the brush';lines.visible=false;g.add(lines);own.load.value=0
- const {load}=own;return {show(x:number){load.value=.85*x;const n=Math.floor(many*Math.min(1,x*1.25));lines.visible=n>0;hairs.setDrawRange(0,n*6)},drop(){hairs.dispose();lines.material.dispose()}}
+ const {load}=own;return {show(x:number){load.value=.85*x;const n=Math.floor(many*Math.min(1,x*1.25));lines.visible=n>0;hairs.setDrawRange(0,n*6)},press(x:number,way:T.Vector3){own!.give.value.set(way.x,way.z,0,x)},drop(){hairs.dispose();lines.material.dispose()},name}
 }
 const hairOf=(l?:Loose)=>{const c=l?coatOf(l.look.coat).coat:[.12,.07,.04] as const;return new T.Color().setRGB(c[0]*.9+.012,c[1]*.9+.010,c[2]*.9+.008)}
 export type Grip=ReturnType<typeof grip>
@@ -85,7 +98,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
  const other_=():1|-1=>way>0?-1:1
  let tool:Tool='dandy',seen:((p:T.Vector3)=>Hit|undefined)|undefined,clock=0,shapes:Shapes|undefined,what:Lies['what']|undefined
  const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V(),bulge=V(),mine=V(),theirs=V(),bent=V(),leaves=V();let fresh=true,alone=9
- const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),seek:0,lost:0,hoof:0,rest:V(),gap:V(),tied:false,holds:0 as 0|1|-1,shut:0,lag:V(),strap:{at:V(),out:V(),up:V(),nose:V()}}
+ const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),seek:0,lost:0,hoof:0,rest:V(),gap:V(),tied:false,holds:0 as 0|1|-1,shut:0,lain:0,pet:0,lag:V(),strap:{at:V(),out:V(),up:V(),nose:V()}}
  function take(t:Tool){
   tool=t;for(const [k,g] of tools)g.visible=k===t
   // The tip of the hook is where the pointer is. The handle lies beside it, a
@@ -140,7 +153,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    if(other.holds)collar?.give(other.holds,0);Object.assign(other,{on:0,u:1,holds:0,shut:0,tied:false,lost:0,seek:0});fresh=true
   },
   // What has come out of his coat, 0 to 1: it is in the brush, and on both your hands.
-  soil(x:number){for(const f of fills)f.show(x);rightArm.hand.soil(.55*x);leftArm.hand.soil(.30*x)},
+  soil(x:number){for(const f of fills)f.show(x);soiled.value=.62*x;rightArm.hand.soil(.55*x);leftArm.hand.soil(.30*x)},
   // Another way to hold it, for instance round a leg.
   shape(s?:Shapes,as?:Lies['what']){shapes=s;what=as},
   show(on:boolean){root.visible=on;right.show(on);if(!on){felt?.lay(0);fresh=true}},
@@ -157,7 +170,8 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    if(fresh){was.copy(p);drag.set(0,0,0)}drag.lerp(at.subVectors(p,was).divideScalar(Math.max(dt,1e-3)).clampLength(0,1.2),Math.min(1,dt*7));was.copy(p)
    if(run)z.copy(run);else z.subVectors(p,shoulder).addScaledVector(V(0,1,0),.34);z.addScaledVector(drag,-.10);if(lean){const e=camera.matrixWorld.elements;z.addScaledVector(ask.set(e[0],e[1],e[2]),-lean*way)}z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    if(tilt){q.setFromAxisAngle(x,tilt);y.applyQuaternion(q);z.applyQuaternion(q)}
-   m.makeBasis(x,y,z).setPosition(at.copy(p).addScaledVector(normal,h.lift+.016*(1-press)-(tool==='dandy'?.013:.003)*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
+   m.makeBasis(x,y,z).setPosition(at.copy(p).addScaledVector(normal,h.lift+.016*(1-press)-(tool==='dandy'?.026:tool==='body'?.010:.003)*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
+   {const f=fills.find(f=>f.name===tool);if(f)f.press(press,at.set(x.dot(drag),0,z.dot(drag)).multiplyScalar(.013*press).applyAxisAngle(ask.set(0,1,0),-tools.get(tool)!.rotation.y))}
    if(around){
     // Round a leg: the palm at the side of it, the fingers behind the tendon and
     // the thumb in front.
@@ -185,7 +199,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   // horse what is under a point of the picture. `calm` from 0 to 1 says that he has stepped away and you stand
   // back and quiet him: then it goes to his shoulder and stays there, however far that is.
   // `cups` closes the fingers a little over the round of his shoulder. Two hands that lie flat side by side were one that is there twice.
-  second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.29,low=.07,calm=0,cups=0,carry,shove,head=true}:{cups?:number,dt?:number,aside?:number,low?:number,calm?:number,carry?:(rest:T.Vector3)=>T.Vector3,shove?:T.Vector3,head?:boolean}={}){
+  second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.29,low=.07,calm=0,cups=0,carry,shove,head=true,free}:{free?:T.Vector3,cups?:number,dt?:number,aside?:number,low?:number,calm?:number,carry?:(rest:T.Vector3)=>T.Vector3,shove?:T.Vector3,head?:boolean}={}){
    seen=cast
    const o=other,e=camera.matrixWorld.elements,wide=camera.aspect,go=(p:T.Vector3,a:number,b:number,out:T.Vector3)=>out.set(p.x+e[0]*a+e[4]*b,p.y+e[1]*a+e[5]*b,p.z+e[2]*a+e[6]*b)
    // Two arms that cross, as one sees them: the left one from its shoulder to the place, the right one from its shoulder over the elbow to the work.
@@ -197,6 +211,8 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     // His head is held by the strap and not by the skin.
     if(!h||!near||h.region==='poll'||h.region==='face'||h.region==='legs'||h.rest.y<.80+.38*calm)return 9
     if(crosses(h.at))return 9
+    // While he dozes nothing lies before his face, no hand and no sleeve either.
+    if(free&&h.at.distanceTo(free)<(kept?.42:.48))return 9
     const slack=kept?.05:0,faces=h.normal.dot(at.subVectors(camera.position,h.at).normalize());if(faces<.46-2*slack)return 9
     const d=h.at.distanceTo(near);if(d<.250-slack||d>.62+3*slack+.35*calm)return 9
     // Not under the other arm, and not on the far side of it: nobody works with crossed arms.
@@ -214,6 +230,8 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    if(strap(near,crosses,dt,head))return
    // He breathes, leans and nods, and the hand goes with the hair it lies on.
    if(o.tied&&carry&&o.on>.02)o.held.copy(carry(o.rest)).add(o.gap)
+   // It is not laid down there and forgotten. After a while it goes along his hair for a hand's breadth, comes off him, and lies down where it was.
+   o.lain=o.tied&&o.on>.98?o.lain+dt:0;o.pet=o.lain%5.6-3.1;const slides=o.pet>0?o.pet<1.35?soft(o.pet/1.35):1-soft((o.pet-1.35)/.85):0,lifts=o.pet>1.35&&o.pet<2.2?Math.sin(Math.PI*(o.pet-1.35)/.85):0
    o.seek-=dt;let lies=o.on>.02?cast(o.held):undefined;const bad=o.u>=1?against(lies,true)>=9:o.on<=.02;o.lost=bad&&o.on>.02?o.lost+dt:0
    if(near&&bad&&o.seek<=0&&(o.u>=1||o.on<=.02)){
     o.seek=.18;const found:[number,Hit][]=[]
@@ -225,14 +243,15 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    else if(lies&&!o.tied&&carry){o.rest.copy(lies.rest);o.gap.subVectors(lies.at,carry(o.rest));o.tied=true}
    // It leaves him only when there is no work, or nothing under it any more.
    const stays=!!near&&o.lost<.25&&!!lies&&lies.at.distanceTo(o.held)<.12&&near.distanceTo(o.held)>.12;o.on=o.on<=.02?0:clip(o.on+(stays?dt/.42:-dt/.34))
+   if(slides>0&&lies){const goes=cast(ask.copy(o.held).addScaledVector(lies.lay,.085*slides));if(goes&&goes.region!=='legs'&&goes.normal.dot(lies.normal)>.6)lies=goes}
    if(o.on<=.02||!lies){left.show(false);felt?.lay(1);o.on=0;o.u=1;o.tied=false;return}
-   const up=Math.sin(Math.PI*clip(o.u)),away=(1-clip((o.on-.02)/.98))**2;o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
+   const up=Math.max(Math.sin(Math.PI*clip(o.u)),.30*lifts),away=(1-clip((o.on-.02)/.98))**2;o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
    shoulderAt(camera,other_(),lies.at,shoulder);z.subVectors(lies.at,shoulder).addScaledVector(V(0,1,0),.20).addScaledVector(at.set(e[0],e[1],e[2]),(.10-.26*cups)*way);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
-   at.copy(lies.at).addScaledVector(y,.0005+.007*cups+.045*up+.035*Math.sin(Math.PI*Math.sqrt(away)));// It comes from where your arm is and goes back there, in one reach. It never waits in the air beside him.
+   at.copy(lies.at).addScaledVector(y,-.0035*(1-up)*(1-away)+.006*cups+.045*up+.035*Math.sin(Math.PI*Math.sqrt(away)));// It comes from where your arm is and goes back there, in one reach. It never waits in the air beside him.
    at.lerp(to.copy(shoulder).addScaledVector(V(e[4],e[5],e[6]),-.10),.80*away);to.copy(z);// On its way the fingers go ahead and the back of the hand is up, as in every reach.
    if(away>.01){to.lerp(mine.subVectors(lies.at,shoulder).normalize(),Math.min(1,away*2.2)).normalize();y.lerp(bent.set(e[4],e[5],e[6]),Math.min(.85,away*1.8)).addScaledVector(to,-y.dot(to)).normalize()}
    if(up>.01)to.addScaledVector(y,.25*up).normalize();out.copy(y).addScaledVector(to,-.25*up).normalize()
-   const press=(1-up)*(1-away)*.55;if(shove)shoulder.addScaledVector(shove,.85);left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,other_(),body),pole:pole.set(0,-1,0).addScaledVector(x,.60*way).addScaledVector(o.normal,.30).addScaledVector(shove??ask.set(0,0,0),6),off:o.normal,shapes:{flat:{by:(1-.6*up)*(1-.34*cups),round:.35-.21*cups},rest:Math.max(.6*up,.8*Math.min(1,away*2),.34*cups)},press,seconds:clock})
+   const press=(1-up)*(1-away)*.55;if(shove)shoulder.addScaledVector(shove,.85);left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,other_(),body),pole:pole.set(0,-1,0).addScaledVector(x,.60*way).addScaledVector(o.normal,.30).addScaledVector(shove??ask.set(0,0,0),6),off:o.normal,shapes:{feel:{by:(1-.6*up)*(1-.22*cups),round:.30-.17*cups},rest:Math.max(.6*up,.8*Math.min(1,away*2),.22*cups)},press,seconds:clock})
    felt?.lay(1,{at,to,out,elbow:left.elbow,side:other_(),press:press*1.7,what:'flat',hit:up<.1&&away<.1?lies:undefined})
   },
   // The left hand round the front of a hoof, from below.

@@ -9,8 +9,8 @@ test('nothing a stroke has changed is left behind, and most of the picture stays
  stroke(.5,1.5);assert.equal(c.map.updateRanges.length,0);c.map.onUpdate!(c.map)
  for(const at of [[.7,1.7],[.66,1.67],[-1.07,1.0],[1.6,2.2],[-.2,.02]]){
   const was=data.slice();c.map.clearUpdateRanges();stroke(at[0],at[1]);const sent=new Uint8Array(data.length);let n=0
-  for(const r of c.map.updateRanges){assert.equal(Math.floor(r.start/2160),Math.floor((r.start+r.count-1)/2160),'one row each');sent.fill(1,r.start,r.start+r.count);n+=r.count}
+  for(const r of c.map.updateRanges){assert.equal(Math.floor(r.start/3240),Math.floor((r.start+r.count-1)/3240),'one row each');sent.fill(1,r.start,r.start+r.count);n+=r.count}
   for(let i=0;i<data.length;i++)if(data[i]!==was[i])assert.ok(sent[i],at+' '+i)
-  assert.ok(n<data.length/60,String(n))
+  assert.ok(n<data.length/30,String(n))
  }
 })

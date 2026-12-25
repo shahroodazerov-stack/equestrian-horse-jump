@@ -116,7 +116,7 @@ export function answer(m:Manner,seed:number){
    const t=s.t,b=s.bliss,work=soft(b*1.7)*(1-.8*s.come),h=heavy,chews=s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7)*(1-.8*s.well):0,hangs=max(.4*s.low,s.well*(1-.7*work))*(1-s.sore)
    // The lower lip hangs of its own weight, and every now and then it trembles.
    const shakes=.16*sin(2*PI*5.7*t)*soft(1.6*sin(2*PI*.31*t+seed)-.2)+.05*sin(2*PI*.8*t)
-   return [work*mix(1.25,.55,h)*(.62*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(mix(2.65,1.35,h)+mix(.75,.30,h)*sin(2*PI*1.9*t+.8))+.55*s.nudge+.12*s.come,work*(.30+.30*sin(2*PI*2.3*t+2)),work*mix(-.55,.50+2.2*shakes,h)+.25*s.nudge+hangs*(.92+shakes)*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
+   return [work*mix(1.25,.55,h)*(.62*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(mix(2.65,1.35,h)+mix(.75,.30,h)*sin(2*PI*1.9*t+.8))*(1-.6*s.nudge)+.30*s.nudge+.12*s.come,work*(.30+.30*sin(2*PI*2.3*t+2)),work*mix(-.55,.50+2.2*shakes,h)-.45*s.nudge-.30*s.come*(1-h)+hangs*(.92+shakes)*(1-s.come)*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
   },
   get chews(){return s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7):0}
  }
