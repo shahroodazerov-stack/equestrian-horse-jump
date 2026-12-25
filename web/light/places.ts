@@ -109,8 +109,9 @@ export const spots:Record<string,Spot>={
  // pink and mauve, and every hut is lit from the side. A pink sky over grass gives brown, so the camera is
  // set a little to the green, or the lawn is a stubble field.
  falsterbo:{plate:7,turn:-24,sun:[78,19],rig:s(5.0,[1.10,1,.86],1.35,1.50,.0006),clouds:false,row:'late',mood:{open:1.14,contrast:1.18,balance:[.975,1.03,.985]}},
- // Half past nine in the morning in March, without a cloud.
- wellington:{plate:16,sun:[128,36],rig:s(5.5,[1.07,1,.89],1.05,1.32,.0003),clouds:false},
+ // Half past eight in the morning in February, without a cloud: a washed blue that is deep high up, white walls and
+ // red roofs in hard clean light from the right, and every palm lays its whole length over the sand.
+ wellington:{plate:16,turn:0,sun:[98,26],rig:s(5.8,[1.09,1,.86],.95,1.36,.0006,{polar:.5}),clouds:false,mood:{fill:.42,contrast:1.20}},
  // Half an hour after sunrise. The first sun comes over the ocean from the right onto the pastel fronts,
  // the sky is peach on its side and turquoise above them, and the neon is still lit.
  miami:{plate:29,turn:8,sand:[.62,.62,.625],sun:[66,18],rig:s(5.0,[1.17,1,.80],1.25,1.44,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.14,sky:.84}},
@@ -139,8 +140,9 @@ export const spots:Record<string,Spot>={
  // The mist off the Atlantic is lifting, a rest of it lies before the hill and the harbour. The sun comes from
  // behind on the right onto the pink palace and the wall of blue tiles.
  cascais:{veil:.05,plate:35,turn:-187,sun:[112,31],rig:s(5.2,[1.05,1,.92],1.35,1.36,.0014,{mist:.20}),clouds:false,low:[.0020,6],row:'broken',mood:{sky:.74,contrast:1.20}},
- // March, noon.
- vejer:{plate:2,sun:[84,44],rig:s(5.4,[1.06,1,.91],1.2,1.32,.0004),clouds:false},
+ // Two hours before sunset in March, the wind off the strait. Streaks of cloud on slate stand behind the hill,
+ // and the white village before them is the brightest thing far and wide. It throws the sun back into the ring.
+ vejer:{plate:35,turn:172,sun:[84,25],rig:s(5.8,[1.13,1,.81],1.0,1.38,.0010,{pale:-1}),clouds:false,round:[.34,.29,.22],mood:{fill:.44,contrast:1.18,sky:.94}},
  // The evening of the final in September: the sun goes down ahead on the left behind the town, the flags hang
  // against it, and the brick arches opposite burn in it. The iron lamps are lit.
  // The camera is set a little to the green and the blue: a lawn in the last sun is gold and green, not khaki.
