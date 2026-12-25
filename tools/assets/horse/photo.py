@@ -244,7 +244,9 @@ def form(S,wide=.075,beta=.6,hard=False):
         # The grain of the hair and of the film is no form. A vein is five to nine millimetres wide and stays, what is a hand wide stays whole.
         small=.55 if name=='bay-head-close' else q.get('fine',1.);a,b,c=(gaussian_filter(L,r*small) for r in (1.6,4.,9.));calm=w*(1-soft(S.x,S.y,QUIET))
         if name==VESSELS:vein=slopes(.5*np.tanh((1.1 if hard else .8)*(b-c)/.5)*calm,q['light'],beta)
-        L=c+(1. if hard else .8)*(b-c)+(.75 if hard else .5)*(a-b);L=.60*np.tanh(L/.60)*w*(1-soft(S.x,S.y,QUIET))
+        # A broad bright place is mostly the sky in his coat and no hill. Taken as one it came back as a pale patch with a torn edge.
+        broad=np.where(c>0,.17*np.tanh(c/.17),c)
+        L=broad+(1. if hard else .8)*(b-c)+(.75 if hard else .5)*(a-b);L=.60*np.tanh(L/.60)*w*(1-soft(S.x,S.y,QUIET))
         z,gx,gy=slopes(L,q['light'],beta);v=(soft(S.x,S.y,places)+1e-4)*w
         if name==VESSELS:V=np.stack([*vein,.8*(b-c)*calm/q['gain']])*q['gain'];own=v
         G=G+np.stack([z,gx,gy,L/q['gain']])*q['gain']*v;T=T+v
