@@ -78,7 +78,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     const x=near.x*e[0]+near.y*e[1]+near.z*e[2];o.side=o.on<.02&&o.side===1e9?x:Math.min(o.side+dt*.10,x);const over=x-o.side
     for(const [a,b] of [[aside,low],[aside*.8,low+.13],[aside*.42,low+.24],[aside*.95,low-.14]]){
     const hit=cast(o.want.copy(near).add(at.set(-e[0],-e[1],-e[2]).multiplyScalar(a+over)).add(at.set(-e[4],-e[5],-e[6]).multiplyScalar(b)))
-    if(hit&&hit.at.distanceTo(shoulderAt(camera,-1,hit.at,shoulder))<.60&&hit.region!=='face'&&hit.region!=='poll'&&hit.at.distanceTo(o.want)<.30&&hit.normal.dot(at.subVectors(camera.position,hit.at).normalize())>.42){wanted=hit;break}
+    if(hit&&hit.at.distanceTo(shoulderAt(camera,-1,hit.at,shoulder))<.60&&hit.region!=='face'&&hit.region!=='poll'&&(hit.region!=='legs'||hit.rest.y>.80)&&hit.at.distanceTo(o.want)<.30&&hit.normal.dot(at.subVectors(camera.position,hit.at).normalize())>.42){wanted=hit;break}
    }}else o.side=1e9
    const ok=!!wanted
    if(wanted&&(o.on<.02||o.u>=1&&o.held.distanceTo(wanted.at)>.23)){o.from.copy(o.on<.02?wanted.at:o.held);o.goal.copy(wanted.at);o.u=o.on<.02?1:0;o.held.copy(o.from)}
@@ -86,7 +86,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const lies=o.on>.02||ok?cast(o.held):undefined,stays=!!lies&&lies.region!=='face'&&(!near||o.held.distanceTo(near)<.62)&&lies.normal.dot(at.subVectors(camera.position,lies.at).normalize())>.2;o.on=clip(o.on+(stays&&near?dt/.45:-dt/.35))
    if(o.on<=.02||!lies){left.show(false);felt?.lay(1);o.on=lies?o.on:0;return}
    const up=Math.sin(Math.PI*clip(o.u)),away=1-soft(o.on);o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
-   shoulderAt(camera,-1,lies.at,shoulder);z.subVectors(lies.at,shoulder).addScaledVector(V(0,1,0),.12).addScaledVector(at.set(e[0],e[1],e[2]),.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
+   shoulderAt(camera,-1,lies.at,shoulder);z.subVectors(lies.at,shoulder).addScaledVector(V(0,1,0),.20).addScaledVector(at.set(e[0],e[1],e[2]),.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    at.copy(lies.at).addScaledVector(y,.001+.045*up+.10*away).add(to.set(0,-.30*away,0));to.copy(z);if(up>.01)to.addScaledVector(y,.25*up).normalize();out.copy(y).addScaledVector(z,-.25*up).normalize()
    const press=(1-up)*(1-away)*.55;left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.35),shapes:{flat:1-.6*up,rest:.6*up},press,seconds:clock})
    felt?.lay(1,{at,to,out,elbow:left.elbow,side:-1,press:press*1.7,what:'flat',hit:up<.1&&away<.1?lies:undefined})
