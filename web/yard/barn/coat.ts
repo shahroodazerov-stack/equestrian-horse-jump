@@ -157,7 +157,7 @@ function dressed(material:Loose['material']):Taught{
      hideDye=diffuseColor.rgb;
     #endif
     // Hair that lies like glass throws the light back in one place, and everywhere else one looks deep into it.
-    diffuseColor.rgb*=1.-.26*smoothstep(.1,.9,lies0_)*(1.-dust_)*smoothstep(.40,.12,light_);
+    diffuseColor.rgb*=1.-.52*smoothstep(.1,.9,lies0_)*(1.-dust_)*smoothstep(.40,.12,light_);
     diffuseColor.rgb*=1.+.15*track_*max(0.,lies0_)*(1.-.5*dust_);
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-lies0_)-.04*max(0.,lies0_)*(1.-dust_),.2,1.);
@@ -217,7 +217,7 @@ function dressed(material:Loose['material']):Taught{
        // Hair that the brush has laid shines wherever one looks at it, not only where the door stands in it: half of what comes from the whole bright side of the
        // yard goes along the threads, brown from brown hair. So one sees after the first stroke where it went, and by the light and not by a dark place.
        {float near0_=satin_(normalize(door_*.55+to0_+up_1*.35),to0_,g0_,s0_,cross(g0_,s0_),.48,1.3);
-        laidAll_=directLight.color*dark0_*max(laned_,smoothstep(.15,.05,dust_))*(1.-dust_)*near0_*.0068*mix(pow(hue0_,vec3(.95))*vec3(1.,1.,.94),vec3(.60,.66,.74),coal0_)*pow(clamp(.95+.32*track_+.85*hideGlint+.60*hideFine+.46*lock2_,.10,2.1),1.4)*(.5+.5*hideAO)*(1.-hideHorn)*(1.-.45*smoothstep(.05,.5,whorlHere))*(1.-.30*max(0.,-lies0_));}
+        laidAll_=directLight.color*dark0_*max(laned_,smoothstep(.15,.05,dust_))*(1.-dust_)*near0_*.0046*mix(pow(hue0_,vec3(1.35))*1.1*vec3(1.,1.,.94),vec3(.60,.66,.74),coal0_)*pow(clamp(.95+.26*track_+.60*hideGlint+.45*hideFine+.36*lock2_,.30,1.8),1.5)*(.5+.5*hideAO)*(1.-hideHorn)*(1.-.45*smoothstep(.05,.5,whorlHere))*(1.-.30*max(0.,-lies0_));}
       #endif
      }
      #endif

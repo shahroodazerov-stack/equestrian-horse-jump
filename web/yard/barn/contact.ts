@@ -106,7 +106,7 @@ function teach(m:Loose['material']):Taught{
      for(int i=0;i<${many};i++){
       float r_=nearA_[i].w;if(r_<=0.)continue;vec3 b_=nearB_[i].xyz-nearA_[i].xyz,p_=P_-nearA_[i].xyz;
       vec3 d_=b_*clamp(dot(p_,b_)/max(dot(b_,b_),1e-6),0.,1.)-p_;float l_=max(length(d_),1e-4),o_=min(1.,pow(r_/l_,2.6)),f_=clamp(dot(N_,d_)/l_*.62+.38,0.,1.);
-      {float s_=9.;for(int k_=0;k_<2;k_++){vec3 g_=p_+sun_*(k_==0?.013:.032);s_=min(s_,length(b_*clamp(dot(g_,b_)/max(dot(b_,b_),1e-6),0.,1.)-g_)/r_);}shade_*=1.-.72*nearB_[i].w*smoothstep(1.30,.70,s_);}
+      {float s_=9.;for(int k_=0;k_<2;k_++){vec3 g_=p_+sun_*(k_==0?.013:.032);s_=min(s_,length(b_*clamp(dot(g_,b_)/max(dot(b_,b_),1e-6),0.,1.)-g_)/r_);}shade_*=1.-(i<7?0.:.72)*nearB_[i].w*smoothstep(1.30,.70,s_);}
       open_*=1.-.86*nearB_[i].w*o_*f_;tight_*=1.-.90*nearB_[i].w*smoothstep(1.65,.95,l_/r_)*f_;
      }
      // Close under it it is dark and a hand's breadth away there is nothing left. The light that has gone into the hair comes
