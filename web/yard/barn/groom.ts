@@ -42,11 +42,11 @@ export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
 export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=stands,place=V(),side=-1,open=1,say=()=>{}}:{open?:number,soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:set.low}),head=eye(seed),air=motes(set.world,set.sun),unshoe=shod(l.feet),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>(),he=answer(m,seed)
- const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0,behind:0,nose:9,lacks:0,gap:9,at:0,round:0,off:0,shy:false,load:0,cloud:0,edge:true,quiet:0,away:false,air:false,empty:0}
+ const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0,behind:0,nose:9,lacks:0,gap:9,at:0,round:0,off:0,shy:false,load:0,cloud:0,edge:true,quiet:0,away:false,air:false,empty:0,waits:0,frees:false,worked:false}
  // The lip that goes long is the upper one alone, so they have to come apart.
  if(!set.low)parted(l)
  const calm=settle(9),ticks=ticking();let lain:T.Vector3|undefined,last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
- const ray=new T.Raycaster(),beside=new T.Ray(),aim=V(),face=V(),normal=V(0,0,-1),spot=V(),way=V(),lift=V(),up=V(),high=V(0,.8,0),root=new T.Matrix4(),floor=new T.Matrix4(),px={x:0,y:0,on:false,still:false},slip=new T.Vector2(),slipped=new T.Vector2(),skin=V(),gap=V(),tip=V(),held=V(),shoves=[V(),V()] as const,toArm=V(),sweep=V(),stood=V(),ribs={from:V(),to:V(),gap:V()},lift_=new T.Matrix4(),turned=new T.Quaternion(),gap_=V(),flat=V(),wood={x:1,y:0},sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
+ const ray=new T.Raycaster(),beside=new T.Ray(),aim=V(),face=V(),normal=V(0,0,-1),spot=V(),way=V(),lift=V(),up=V(),high=V(0,.8,0),root=new T.Matrix4(),floor=new T.Matrix4(),px={x:0,y:0,on:false,still:false},slip=new T.Vector2(),slipped=new T.Vector2(),skin=V(),gap=V(),tip=V(),held=V(),shoves=[V(),V()] as const,toArm=V(),sweep=V(),stood=V(),ribs={from:V(),to:V(),gap:V()},stays={from:V(),at:V()},lift_=new T.Matrix4(),turned=new T.Quaternion(),gap_=V(),flat=V(),wood={x:1,y:0},sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  coat.heads(heading)
  // Where one stands does not go with him when he steps aside.
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(floor)
@@ -160,6 +160,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // At the end of a stroke the brush leaves him with a flick, and there the dust flies.
   if(s.cloud>.06&&(!h.down||!now||sweep.dot(held.copy(way))<0&&s.speed>.1||s.speed<.05)){air.puff(held.copy(spot).addScaledVector(normal,.03),normal,sweep,8+18*s.cloud,Math.min(1,.35+s.cloud));s.cloud=0}
   last=h.down?now:undefined;if(last&&(!px.still||!lain)){lain=(bare??last).rest.clone();gap.copy(body.carried(lain)).applyMatrix4(l.root.matrix).sub((bare??last).at).negate()}if(!last)lain=undefined
+  if(h.down&&now&&tool!=='pick'){s.worked=now.region!=='face'&&now.region!=='poll'&&now.region!=='legs';if(s.worked)stays.at.copy(now.rest)}
   // What the horse makes of it.
   const a=he.state,strokes=now&&tool!=='pick'&&s.holding<0;he.step(dt,{on:!!strokes,down:h.down,x:now?.rest.x??a.x,y:now?.rest.y??a.y,region:now?.region,speed:s.mine,lay:now?.along??0})
   s.itch=clip(s.itch+(a.there>0&&a.bliss>.2?dt*Math.min(1,a.warm*1.6)/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
@@ -190,6 +191,17 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    if(now)held.copy(now.at);else held.copy(body.carried(ribs.from)).applyMatrix4(l.root.matrix).add(ribs.gap)
    held.lerp(skin.copy(body.carried(ribs.to)).applyMatrix4(l.root.matrix),ease(s.quiet));lies=body.hit(beside.set(lens.from,aim.subVectors(held,lens.from).normalize()),stamp);if(lies){spot.copy(lies.at);normal.lerp(lies.normal,Math.min(1,dt*9)).normalize()}
   }else if(now)ribs.from.copy(now.rest)
+  // He sinks his head or turns it to you, and the pointer that has not moved is suddenly over his face or over the floor. Nobody
+  // holds a brush before the eyes of a horse who looks at him: it waits on his coat where it worked last, until one goes on with it.
+  {
+   const talks=Math.max(a.well,a.look,a.come,a.bliss,.8*a.low)>(s.waits>0?.08:.22),waits=s.worked&&talks&&tool!=='pick'&&s.holding<0&&s.quiet===0&&!left_&&(!now||!h.down&&(now.region==='face'||now.region==='poll'))
+   if(s.waits===0)stays.from.copy(now?now.rest:stays.at)
+   s.waits=s.quiet>0?0:clip(s.waits+(waits?dt/.45:-dt/.40));if(!s.worked)s.waits=0
+   if(s.waits>0){
+    held.copy(now&&!waits?now.at:skin.copy(body.carried(stays.from)).applyMatrix4(l.root.matrix)).lerp(skin.copy(body.carried(stays.at)).applyMatrix4(l.root.matrix),ease(s.waits))
+    lies=body.hit(beside.set(lens.from,aim.subVectors(held,lens.from).normalize()),stamp);if(lies&&lies.region!=='face'&&lies.region!=='poll'){spot.copy(lies.at);normal.lerp(lies.normal,Math.min(1,dt*9)).normalize()}else lies=undefined
+   }
+  }
   // Whoever has the pick in his hand has it there wherever he points: beside the hoof it is before him in the air.
   const idle=tool==='pick'&&!lies&&a.gone<.12&&s.quiet===0
   if(idle){ray.setFromCamera(slipped.set(h.on?clip(h.x+slip.x,-.62,.72):.26,h.on?clip(h.y+slip.y,-.62,.55):-.34),c);const far=ray.ray.direction.y<-.05?Math.min(.62,(c.position.y-.06)/-ray.ray.direction.y):.62;held.copy(c.position).addScaledVector(ray.ray.direction,far);if(s.air)spot.lerp(held,1-Math.exp(-dt*16));else spot.copy(held);normal.lerp(held.copy(ray.ray.direction).negate(),1-Math.exp(-dt*9)).normalize()}
@@ -201,7 +213,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   pose=l.pose(s.time,calm(dt,wish()));lipsOn(l,pose,he.lip());pushes(dt)
   // The other hand carries the foot.
   if(s.holding>=0&&s.lifted>.25){sole.multiplyMatrices(root,pose.soles[s.holding]);hand.hold(sole)}
-  else{hand.hold();const under=lies?ease((1.32-lies.rest.y)/.22)*(lies.region==='legs'?0:1):0,wide=Math.max(under,calms);hand.second(lies&&s.holding<0?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt,aside:mix(.29,.40,wide),low:mix(.07,-.30,wide),cups:wide,calm:calms,carry:p=>body.carried(p).applyMatrix4(l.root.matrix),shove:shoves[1],head:a.come<.05})}
+  else{hand.hold();const under=lies?ease((1.32-lies.rest.y)/.22)*(lies.region==='legs'?0:1):0,wide=Math.max(under,calms);{const says=Math.max(a.well,a.look,a.bliss,.9*a.low);s.frees=says>(s.frees?.22:.50)}hand.second(lies&&s.holding<0?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt,aside:mix(.29,.40,wide),low:mix(.07,-.30,wide),cups:wide,calm:calms,carry:p=>body.carried(p).applyMatrix4(l.root.matrix),shove:shoves[1],head:a.come<.05&&!s.frees})}
  }
  // The arm he can get at. That is mostly the one that lies on his shoulder: no horse reaches
  // his own ribs with his nose, and behind the withers he only looks round.
@@ -227,14 +239,14 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   if(feet[k]>=1)tell('foot',k)
  }
  function wish():Wish{
-  const me=lens.from,a=he.state,hind=flank<0?0:2,bliss=ease(a.bliss*1.15)*(1-a.come),tight=ease(Math.max(a.sore,.6*a.flinch)*1.5),gone=he.aside,soft=ease(a.melt),well=a.well*(1-tight)*(1-a.come),wakes=a.look*(1-tight)
+  const me=lens.from,a=he.state,hind=flank<0?0:2,bliss=ease(a.bliss*1.15)*(1-a.come),tight=ease(Math.max(a.sore,.6*a.flinch)*1.5),gone=he.aside,soft=ease(a.melt),much=mix(.50,1,he.heavy),well=a.well*much*(1-tight)*(1-a.come),wakes=a.look*(1-tight)
   // The farther back the place is, the farther he comes round to it. So his face is in the picture.
   const round=-flank*(.26+.75*ease((.30-(a.x>5?.5:a.x))/.85)),goes=(1-s.lifted)*(1-ease(s.lifted))
   // The nose goes to the hand, or to the arm behind it, and pushes.
   const by=forearm(),nose=tip.copy(by?by.a.wrist:spot).lerp(by?by.a.elbow:hand.right.elbow,by?.62:.52).addScaledVector(by?.shove??held.set(0,0,0),-.55).applyMatrix4(lift_.copy(root).invert()).add(by?held.set(feel.nose*.80,feel.nose*.62,0):held.set(.17-.11*a.nudge,.02+.03*a.nudge,0));// Farther back than this his neck would have to fold up.
   if(by)nose.addScaledVector(held.copy(toArm).transformDirection(lift_),s.lacks+.022*a.nudge);nose.x=clip(nose.x,by?.65:.30,1.0);nose.y=Math.max(by?1.24:1.36,nose.y);nose.z=flank*Math.max(.46,Math.min(by?.74:.62,nose.z*flank));nose.applyMatrix4(root)
   // The lid does not stand still where it hangs: it sinks, comes up a little and sinks again.
-  const lids=Math.max(.46*bliss,.30*a.low*(1-tight),.72*soft,.5*a.sigh,well*(.52+.05*Math.sin(s.time*1.1)+.04*Math.sin(s.time*.47)));mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,.8*a.low,soft,well)*(1-tight);mood.rest[0]=Math.max(.8*a.low,soft,well)*(1-tight)*(1-bliss)
+  const lids=Math.max(mix(.16,.62,he.heavy)*bliss,.30*a.low*(1-tight),.72*soft,.5*a.sigh,well*(.52+.05*Math.sin(s.time*1.1)+.04*Math.sin(s.time*.47)));mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,.8*a.low,soft,well)*(1-tight);mood.rest[0]=Math.max(.8*a.low,soft,well)*(1-tight)*(1-bliss)
   // The ear on the far side falls out to the side, as a hand does that has gone to sleep. His weight goes over to the other foot, slowly.
   const ear=flat.set(1.16,2.04,-flank*2.4).applyMatrix4(pose?pose.face:lift_.identity()).applyMatrix4(root),over=well*(ease(.5+.75*Math.sin(s.time*.82))-.5)
   const swish=a.swish<0?0:Math.min(1,a.swish*5,(1.1-a.swish)*3)*(a.swish<1.1?1:0)
@@ -242,12 +254,12 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    // The ear on your side goes to the hand and stays there for a while. The eye is there
    // first, and the head comes only when something is wrong or when you have stopped.
    hark:flank<0?[spot,ear]:[ear,spot],harken:flank<0?[a.ear*(1-.75*bliss)*(1-.8*well),.95*well]:[.95*well,a.ear*(1-.75*bliss)*(1-.8*well)],look:me,heed:clip(.50*tight*(1-.3*gone)+.30*ease(s.cross*1.5)+(.62+.3*ease((.2-a.x)/.4))*a.come+.25*gone+.44*wakes),eye:me,watch:Math.max(.9*a.eye*(1-bliss)*(1-well),a.come,.9*tight,wakes),
-   level:clip(mix(.06,-.98,ease(Math.max(a.low*.96,.66*well)+.04))*(1-wakes)+.45*wakes-.12*bliss+.80*tight+.35*s.cross-.35*soft,-1,1),doze:clip(Math.max(.45*ease(a.low*1.1-.12),.70*well)*(1-tight)*(1-bliss)+.55*bliss+.6*soft-.5*a.come)*(1-wakes),pin:.90*ease((a.sore-.16)/.42)*(1-.6*gone),shut:lids*(1-a.come)*(1-wakes),open:.16*well*(1-bliss),
+   level:clip(mix(.06,-.64,ease(Math.max(a.low*.96,.80*well)+.04))*(1-wakes)+.45*wakes-.12*bliss+.80*tight+.35*s.cross-.35*soft,-1,1),doze:clip(Math.max(.45*ease(a.low*1.1-.12),.70*well)*(1-tight)*(1-bliss)+.55*bliss+.6*soft-.5*a.come)*(1-wakes),pin:.90*ease((a.sore-.16)/.42)*(1-.6*gone),shut:lids*(1-a.come)*(1-wakes),open:.16*well*(1-bliss),
    stretch:bliss,round,lip:.85*bliss+.25*a.come+.4*a.nudge+.18*a.low,chew:.55*he.chews,lean:flank*.3*bliss,flare:.45*tight+.25*bliss+.9*a.sigh+.4*a.come,blow:.8*a.sigh+.5*a.come,
    reach:nose.clone(),near:clip(by?.88*ease(a.come)+.12*Math.min(1,a.nudge*1.6):.66*ease(a.come)+.20*a.nudge)*(.25+.75*ease(((a.x>5?.4:a.x)+.15)/.4)),
-   give:[goes*(flank*(feel.leans*bliss+.012*s.press*(1-tight)+.030*a.nudge+.045*ease(a.come))-flank*(.030*tight+.020*a.flinch)*(1-gone)+.042*over),goes*(flank*(feel.rolls*bliss-.030*tight*(1-gone))+.030*over),goes*(.010*s.rock+.012*a.nudge)],
+   give:[goes*(flank*(feel.leans*mix(.62,1.55,he.heavy)*bliss*(1+mix(.35,.08,he.heavy)*Math.sin(s.time*5.2))+.012*s.press*(1-tight)+.030*a.nudge+.045*ease(a.come))-flank*(.030*tight+.020*a.flinch)*(1-gone)+.042*over),goes*(flank*(feel.rolls*bliss-.030*tight*(1-gone))+.030*over),goes*(.010*s.rock+.012*a.nudge)],
    step:a.gone>0?[0,1,2,3].map(k=>{const f=he.foot(k,flank);return [-flank*he.far*(f.at-gone),.055*f.up,.50*f.up] as const}):undefined,
-   bend:[-.05*a.sigh+.03*bliss*Math.sin(s.time*6.9),-flank*.10*soft+flank*.16*tight*(1-gone),-flank*(.12*soft-.03*bliss*Math.sin(s.time*8.3)),.10*tight-.10*a.sigh+.10*a.nudge],
+   bend:[-.05*a.sigh+bliss*(mix(.27,-.17,he.heavy)+mix(.05,.015,he.heavy)*Math.sin(s.time*6.9)),-flank*.10*soft+flank*.16*tight*(1-gone)+flank*bliss*mix(.10,.0,he.heavy)*Math.sin(s.time*3.1),-flank*(.12*soft-bliss*(mix(.05,.015,he.heavy)*Math.sin(s.time*8.3)-.16*he.heavy)),.10*tight-.10*a.sigh+.10*a.nudge+bliss*mix(.16,-.26,he.heavy)+.10*well],
    ...(swish?{wag:[.62*swish*Math.sin(a.swish*8.8)*-flank,.16*swish] as [number,number]}:{}),
    stamp:[hind,s.stamp>0?1.6*ease(Math.min((1-s.stamp)*4,s.stamp*2.6)):0],held:s.holding>=0?[s.holding,ease(s.lifted)]:undefined
   }

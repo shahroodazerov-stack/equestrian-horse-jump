@@ -68,9 +68,12 @@ function dressed(material:Loose['material']):Taught{
  material.onBeforeCompile=(s,q)=>{
   before(s,q);Object.assign(s.uniforms,{coatMap,ahead_:ahead});for(const [was,is] of near)s.fragmentShader=s.fragmentShader.replace(was,()=>is)
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
-  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec3 ahead_;float dust_,lies0_,cake_,grit_,tufts_,lock2_,turn2_;
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec3 ahead_;float dust_,lies0_,cake_,grit_,tufts_,lock2_,turn2_;vec3 satinAll_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
+   // How much of a light that is as large as a door lies on hair that is laid flat: \`t\` along it, \`b\` across, \`wide\` half the height of the door as the hair sees it.
+   // It is brightest in the middle and runs out softly, as light on satin does.
+   float satin_(vec3 l,vec3 to,vec3 n,vec3 t,vec3 b,float wide,float round){vec3 h=normalize(l+to);float c=max(.05,dot(n,h)),a=dot(t,h)/c,s=dot(b,h)/c;a/=wide;return (.62*exp(-a*a)+.38/(1.+a*a*a*a))*exp(-s*s/round)*clamp(dot(n,l)*1.3+.10,0.,1.);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    // Hair lies on hair, and what one sees of it from one to three metres is not the single one but locks: some twenty
    // that lie together, two or three points of the picture wide and as long as a joint of a finger, each a shade of its own
@@ -161,14 +164,19 @@ function dressed(material:Loose['material']):Taught{
     // threads: along the hair it is narrow and across it wide, so the open door lies on him in bands over neck,
     // shoulder, ribs and croup, and each band goes with the muscle. It has the colour of the sky and only
     // a little of his own. Dust takes all of it away, and hair that was brushed the wrong way most of it.
-    float glass0_=max(0.,lies0_);glass0_*=glass0_;float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.24+.40*max(0.,lies0_)+.70*glass0_)*(1.-.85*max(0.,-lies0_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
+    satinAll_=vec3(0.);float glass0_=max(0.,lies0_);glass0_*=glass0_;float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.24+.40*max(0.,lies0_)+.70*glass0_)*(1.-.85*max(0.,-lies0_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
     if(clear0_>.004){
      vec3 to0_=normalize(vViewPosition),n0_=normalize(mix(normal,normalize(vNormal),.25)),t0_=normalize(strandT-n0_*dot(strandT,n0_)),b0_=cross(n0_,t0_);
      vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+.60*hideGlint+.25*hideFine+.85*turn2_+.75*lock2_,.08,3.2),skim0_=1.-saturate(dot(n0_,to0_));
      t0_=normalize(t0_+n0_*(.13*turn2_+.09*lock2_+.05*hideGlint));
-     vec3 shine0_=vec3(0.);
+     vec3 shine0_=vec3(0.),satin0_=vec3(0.);
+     // The light is no point but an open door as high as he is, and over it the sky. Hair that lies like glass mirrors all of it: one band along his
+     // upper line and one over neck, shoulder and ribs, smooth as satin, and both slide over the muscles when he breathes or you move. Hair
+     // that is only brushed clean mirrors a narrow piece, broken from lock to lock.
+     vec3 g0_=normalize(mix(normal,normalize(vNormal),.64)),s0_=normalize(strandT-g0_*dot(strandT,g0_));s0_=normalize(s0_+g0_*(.030*turn2_+.022*lock2_));
+     float silk0_=clamp(1.+.22*hideGlint+.10*hideFine+.26*turn2_+.24*lock2_,.45,1.7);
      #if NUM_DIR_LIGHTS>0
-     {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_));
+     {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_)),sky0_=0.;
       // A hard, narrow light on the ridge of the muscle, nearly the colour of the lamp, and a wide one round it that has
       // gone into the hair and comes out brown.
       // At the lowest quality there are no locks to break it, and so hard a light was a stroke of white paint there.
@@ -177,7 +185,13 @@ function dressed(material:Loose['material']):Taught{
       #else
        const vec3 hard_=vec3(.022,.030,.150);
       #endif
-      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));}
+      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*(1.-.8*glass0_)*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));
+      #if HIDE_RICH==1
+       vec3 door_=directionalLights[0].direction,over_1=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz*1.15+door_*.55);
+       sky0_=.031*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0105*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.12,.50);
+       satin0_=directLight.color*sky0_*glass0_*mix(vec3(1.02,1.,.95),hue0_,.42)*mix(1.,.72,hideInk)*(.45+.55*hideAO);
+      #endif
+     }
      #endif
      #if defined(USE_ENVMAP)&&defined(USE_ANISOTROPY)
       shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*mix(vec3(.96,1.,1.03),vec3(1.),hideInk)*(.036+.055*glass0_+.30*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.66)*hideAO;
@@ -185,7 +199,8 @@ function dressed(material:Loose['material']):Taught{
      // The brightest place is still hair and not paint.
      shine0_/=1.+.85*dot(shine0_,vec3(.3,.6,.1));
      // Black hair swallows what is wide and keeps what is narrow.
-     reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.26,hideInk);
+     reflectedLight.directSpecular+=shine0_*clear0_*mix(threads0_,silk0_,.6*glass0_)*mix(1.,.26,hideInk);
+     satinAll_=satin0_*silk0_*min(1.,clear0_*1.1);
     }
    }
    // What brown hair throws back has gone through it and is brown as well. White light lay on a bay like a grey veil, and he was a plum.
@@ -202,6 +217,8 @@ function dressed(material:Loose['material']):Taught{
       reflectedLight.directSpecular+=coal2_*directLight.color*vec3(.98,1.,1.02)*.0026*l2_*exp(-a2_*a2_*3.4)*broken2_*(.4+.6*hideAO)*(1.-.7*hideVelvet);}
      #endif
    }}
+   // What a horse mirrors who has been done with the body brush goes over all of that, black or brown.
+   reflectedLight.directSpecular+=satinAll_;
    // Under him stands his own shade: belly and the inside of the legs see the floor and not the sky.
    {float down2_=(vec4(normalize(mix(normal,normalize(vNormal),.6)),0.)*viewMatrix).y;reflectedLight.indirectDiffuse*=mix(.50,1.,smoothstep(-.92,.10,down2_));}
    // The bare skin deep in the fold before the stifle is dry, and nothing but his own thigh is before it. It mirrored the sky there in a hatched patch.
@@ -223,6 +240,8 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
  // A horse of the middle of the week is dusty enough to be worth a brush, and one that has been done today is not.
  const thick=.60*ease((soil-.12)/.38)+.38*soil,data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
  map.magFilter=map.minFilter=T.LinearFilter
+ // The whole picture goes to the graphics card once. After that a stroke sends only the rows it has touched, and of those only as much as the brush is long.
+ let sent=false;map.onUpdate=()=>{sent=true}
  // It lay on one side. There the dust is thick, with a cake of mud at the
  // hip, the elbow and the hock.
  const cakes=Array.from({length:9},(_,i)=>{const side=r()<.72?1:0,spot=[[-.72,1.22,.17],[-.60,.98,.13],[.30,.98,.14],[.50,1.08,.11],[-.80,.62,.09],[-.15,.98,.20],[.62,1.30,.08],[-.86,1.02,.10],[.60,.60,.07]][i];return {side,x:spot[0]+.1*(r()-.5),y:spot[1]+.1*(r()-.5),r:spot[2]*(.6+.7*r())}})
@@ -256,7 +275,8 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
    const [u,v]=cell(p.x,p.y),out={dust:0},l=way?Math.hypot(way.x,way.y):0,a=l>1e-5?way!.x/l:-.8,b=l>1e-5?way!.y/l:-.6,m=long?Math.hypot(long.x,long.y):0,c=m>1e-5?long!.x/m:-b,d=m>1e-5?long!.y/m:a
    // Somebody who draws it along its own length still turns the wrist a little, and never cleans a stripe of three fingers.
    const across=Math.abs(c*b-d*a),[half,deep]=bristles[tool],h=(half+edge)*scale,w_=(mix(.060,deep,across)+edge)*scale,e=2*edge*scale,R=Math.ceil(Math.hypot(h,w_)),goal=128+(lay<-.2?-92:tool==='body'?127:tool==='hand'?56:66)
-   for(let j=Math.max(0,Math.floor(v-R));j<=Math.min(H-1,v+R);j++)for(let i=Math.max(0,Math.floor(u-R));i<=Math.min(W-1,u+R);i++){
+   const i0=Math.max(0,Math.floor(u-R)),i1=Math.min(W-1,Math.floor(u+R));if(i1<i0)return 0
+   for(let j=Math.max(0,Math.floor(v-R));j<=Math.min(H-1,v+R);j++){if(sent)map.addUpdateRange(4*(j*W+i0),4*(i1-i0+1));for(let i=i0;i<=i1;i++){
     const x=i-u,y=j-v,q=(h-Math.abs(x*c+y*d))/e,z=(w_-Math.abs(x*d-y*c))/e;if(q<=0||z<=0)continue
     const line=noise((i*b-j*a)*.42+40,(i*a+j*b)*.020+40),w=ease(q)*ease(z)*firm*mix(1,.45+1.1*line,.5)
     for(let s=0;s<2;s++){
@@ -266,7 +286,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
      // What the body brush has laid the dandy brush does not take away again.
      if(lay<-.2||data[k+1]<goal)data[k+1]+=(goal-(lay<-.2?0:12*(1-line))-data[k+1])*clip(w*near*(.6+.4*Math.abs(lay))*(tool==='body'?.26:.34))
     }
-   }
+   }}
    map.needsUpdate=true;return out.dust
   },
   // Clean again, as far as one can see from the box.
