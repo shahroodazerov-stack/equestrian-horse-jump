@@ -7,10 +7,10 @@ import {frameOf,weaves} from '../cloth'
 import {handPars,type Hands} from './hands'
 
 // The order is the number in the buffer.
-export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin','tails'] as const
+export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin','tails','stand'] as const
 export type Piece=typeof pieces[number]
 // What a lens in front of the face must not see, see web/saddle-view.ts.
-const head:readonly Piece[]=['wool','tails','collar','linen','shell','hard','hair','badge','vest']
+const head:readonly Piece[]=['wool','tails','collar','linen','stand','shell','hard','hair','badge','vest']
 export type Stuff={
  rough:number,sheen?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
  uniforms:Record<string,{value:unknown}>,pars:string,colour:string,bumpy?:string,normal?:string,after?:string,done?:()=>void
