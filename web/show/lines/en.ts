@@ -13,8 +13,8 @@ import {talk} from './en/talk'
 import {trouble} from './en/trouble'
 import {walk} from './en/walk'
 import {woods} from './en/woods'
-import {after,before,horse,inside,number,rider,say} from './en/words'
+import {after,before,horse,inside,number,opens,rider,say} from './en/words'
 
 // The two at the microphone belong to this game and to nobody else.
-export const en:Tongue={voices:{caller:'Fergal Dunmore',expert:'Isolde Farrant'},pace:2.6,say,inside,number,rider,horse,before,after,
+export const en:Tongue={voices:{caller:'Fergal Dunmore',expert:'Isolde Farrant'},pace:2.6,say,inside,number,rider,horse,before,after,opens,
  lines:[...walk,...ride,...detail,...going,...trouble,...result,...place,...talk,...single,...rounds,...again],woods}

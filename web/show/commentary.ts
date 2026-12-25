@@ -82,7 +82,7 @@ export type Tongue={
  // The one name of a number among the recordings: 12 for twelve.
  number?(value:string):string|undefined
  // Before the slots are filled, and after.
- before?(text:string,say:Words):string,after?(text:string):string
+ before?(text:string,say:Words):string,after?(text:string):string,opens?(text:string):string
 }
 export function fill(text:string,f:Facts,extra:Words,tongue:Pick<Tongue,'say'|'after'|'inside'>,mark=false):string|undefined{
  let ok=true
@@ -454,7 +454,7 @@ export class Commentary{
     const again=used.has(l.id)
     if(again&&l.weight>plain&&!(quiet&&far.has(l.id))||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
     const parts:string[]=[],made:string[][]|undefined=tongue.spoken&&[];let ok=true
-    for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue,!!made);if(!s){ok=false;break}parts.push(bare(s));made?.push(pieces(s,tongue.number))}
+    for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue,!!made);if(!s){ok=false;break}parts.push(tongue.opens?.(bare(s))??bare(s));made?.push(pieces(s,tongue.number))}
     const mute=!!made?.some((p,i)=>!tongue.spoken!(voiceOf(l,i),p))
     if(!ok||mute&&!must.has(l.group))continue
     if(parts.reduce((n,s,i)=>n+this.long(voiceOf(l,i),s,made?.[i])+.25,-.25)>room)continue
