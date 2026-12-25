@@ -44,7 +44,7 @@ import {crowned,takeSoon} from '../../interface/taken'
 import {close as shut,closed,closing,open as lift} from '../replay/wipe'
 import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
-import {calls,shots,slowly,type Spoken} from './calls'
+import {bowed,calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,given as giving,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,together,type Cut,type Name} from './cuts'
 import {apartAll,coatOf,fetching,fine,friend,looksOf,ready,type Friend} from './company'
 import {named} from '../../horse/feature'
@@ -188,7 +188,9 @@ function build(w:Show){
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+ones.slice(i+1).reduce((n,_,k)=>n+(w.round?loose(!!ones[i+k].who.you):gap),0),i*23)
  return false
 }
-function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts,all:w.ones})}
+function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts,all:w.ones,...roar(w)})}
+// When the stand is up for the winner: his name is out, and nobody bows any more.
+function roar(w:Show){const won=w.said.find(q=>w.honour.in[q.who].place===1),k=w.cuts.findIndex(q=>q.shot==='salute');if(!won||k<0)return {};const at=max(won.until-.7,start(w,k)+bowed);return start(w,k+1)-at>2?{roar:at}:{}}
 function join(w:Show,k:number){
  const {ones,honour:h,course:c}=w,view=app.view,rec=app.lastResult,o=ones[k]
  o.s=standing(coreOf(rec.version),bare(c),c.entry?0:app.horse,rec.version,w.ground.slots[k])
@@ -429,7 +431,7 @@ function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number,since:number
 }
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120
- const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
+ const ride=name==='ride',salute=name==='salute'?ease((t-.2)*1.25)*ease((bowed-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
  if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry,o.run!.run.rec.version)
  // One clock for the paper from the rail and the lights of the telephones, and it runs on through the cuts:
  // from the first picture, which is still behind the bars and puts the pigeons up, again when the cup is up,

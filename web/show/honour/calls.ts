@@ -30,10 +30,13 @@ export function calls(h:Honour,long:(call:Call,told:Told)=>number|undefined):Spo
 // the music waits for the picture and the lap has a piece of its own. The stand cheers for the
 // winner, and the hymn does not begin into it: from the name to the end so many seconds.
 export const given=5.2,roars=2.6
+// So long after the picture of the salute has begun all of them have bowed. Then the winner has an arm free for the stand, and so long that takes.
+// If it is you, there is the cup right after it, and nobody waits for the arm.
+export const bowed=3.35,waves=2.8
 export function slowly(h:Honour,cuts:readonly Cut[],said:readonly Spoken[]):Cut[]{
  // Whoever has won sees the name of the second in the picture of all of them.
  const names=h.in[h.mine].place===1&&said.length>2?1.2:0
- const out=cuts.filter(q=>!lapping(q.shot)).map(q=>q.shot==='you'&&q.long<given?{...q,long:given}:q.shot==='line'?{...q,long:q.long+names}:{...q}),short=Math.max(0,...said.map(q=>q.until+roars))-lasts(out)
+ const out=cuts.filter(q=>!lapping(q.shot)).map(q=>q.shot==='you'&&q.long<given?{...q,long:given}:q.shot==='line'?{...q,long:q.long+names}:{...q}),bows=out.findIndex(q=>q.shot==='salute'),short=Math.max(bows<0||h.in[h.mine].place===1?0:lasts(out.slice(0,bows))+bowed+waves,...said.map(q=>q.until+roars))-lasts(out)
  if(short>0)out.at(-1)!.long+=short
  return out
 }

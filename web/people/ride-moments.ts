@@ -65,7 +65,7 @@ export type Name=typeof moments[number]
 // The second at which one begins that is under way before the lens is close.
 export const begins:Partial<Record<Name,number>>={arrive:-5.7}
 export const lasts:Record<Name,number>={arrive:4.6,lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,given:14,home:60}
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[],roar?:number}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -272,8 +272,9 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   greetings[asked?.way??wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j]);for(const n of smiles)f[n]*=1-(a.hush??0)
  },
  prize(a,t,who,asked){
-  const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7
-  scores.taken(a,t-meet,who,asked)
+  const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,roar=place===1?asked?.roar:undefined,pat=roar!==undefined?roar+3.75:alone?6.2+.9*(who%4):meet+3.7
+  // The name of the winner is out and the stand gets up: an arm goes up to it, and then a hand down to the horse.
+  if(roar!==undefined&&t>roar&&t<=roar+lasts.stand)scores.stand(a,t-roar,who,asked);else scores.taken(a,t-meet,who,asked)
   // The winner beams, whoever is second is content, and whoever is third is glad to be there at all.
   const here=span(t,0,.9,lasts.prize-1.2,1.1),free=here*(1-span(t,meet-.1,.4,meet+2.7,.5)),much=here*(place===1?1:place===2?.46:.95),p=joy(min(1.2+t*1.4,place===2?5.8:4.4),who),f=a.face,sway=.06*sin(.9*t+who),beam=(place===1?1.42:place===2?1:1.18)*(.95+.05*sin(.7*t+who))
   for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=min(.94,max(f[n as 'jaw'],v*much*beam))}
