@@ -91,7 +91,7 @@ export async function barn(W:number,H:number){
   const h=put(set.world,{lift:'.002',...f},hit.at,right,to,out);held.clear();if(f.thing==='rein')held.add(strap(h))
   if(f.thing&&f.thing!=='rein'){const g=thingIn(f),[x,y,z]=(f.hold??'0,0,0').split(',').map(Number);held.add(g);g.position.copy(hit.at).addScaledVector(right,x).addScaledVector(to,y).addScaledVector(out,z);g.quaternion.setFromRotationMatrix(f.thing==='bar'?new T.Matrix4().makeBasis(to,out,right):new T.Matrix4().makeBasis(right,out,to.clone().negate()))}
   const spot=hit.at.clone().addScaledVector(out,num(f,'lift',0)),eye=look(f,c,spot,right,to,out),own=f.eye?world(...f.eye.split(',').map(Number) as [number,number,number]):eye
-  c.up.set(0,1,0);for(let q=0;q<frames;q++)set.draw({from:own,to:spot.addScaledVector(to,num(f,'cy',.015)),fov:num(f,'fov',30),open:num(f,'open',.004),bright:num(f,'bright',1.16)},W,H,q===0)
+  c.up.set(0,1,0);for(let q=0;q<frames;q++)set.draw({from:own,to:spot.clone().addScaledVector(to,num(f,'cy',.015)),fov:num(f,'fov',30),open:num(f,'open',.004),bright:num(f,'bright',1.16)},W,H,q===0)
   return {shot:canvas.toDataURL('image/png').split(',')[1],ms:Math.round(performance.now()-t0),region:hit.region,at:hit.rest.toArray().map(q=>+q.toFixed(2)),triangles:r.info.render.triangles}
  }
 }
