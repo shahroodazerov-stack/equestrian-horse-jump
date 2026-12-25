@@ -6,6 +6,11 @@
 :root{--night:7 9 12}
 .cover:is(.stage,.panel){isolation:isolate;background:none}
 :is(.panel,.home) .ground.ground{z-index:-2;left:0;width:100%;height:100%;object-position:calc(100%*var(--hx,.5)) 50%}
+/* The one photograph of a place, printed for the weather and the hour of the ride. */
+.panel .ground{transition:filter .3s}
+.rainy .ground{filter:saturate(.42) brightness(.74) contrast(.92)}
+.late .ground{filter:sepia(.42) hue-rotate(-14deg) saturate(1.45) brightness(.8) contrast(1.08)}
+.floodlit .ground{filter:saturate(.7) brightness(.46) contrast(1.22)}
 :is(.panel,.home):before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.62) 9vh,rgb(var(--night)/0) 24vh),
   linear-gradient(90deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.86) calc(var(--flap)*.4),rgb(var(--night)/.7) calc(var(--flap)*.7),rgb(var(--night)/.42) var(--flap),rgb(var(--night)/.16) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 20vw))}
