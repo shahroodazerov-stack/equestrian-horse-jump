@@ -20,7 +20,8 @@ from human import Library
 SHAPES = [
     ('browDownL', dict(browDownLeft=1)), ('browDownR', dict(browDownRight=1)),
     ('browIn', dict(browInnerUp=1)), ('browOut', dict(browOuterUpLeft=1, browOuterUpRight=1)),
-    ('cheekL', dict(cheekSquintLeft=.5, eyeSquintLeft=.62)), ('cheekR', dict(cheekSquintRight=.5, eyeSquintRight=.62)),
+    # The cheek that comes up and the lower lid that tightens: without them a smile stops at the mouth.
+    ('cheekL', dict(cheekSquintLeft=1.05, eyeSquintLeft=.90)), ('cheekR', dict(cheekSquintRight=1.05, eyeSquintRight=.90)),
     ('wide', dict(eyeWideLeft=1, eyeWideRight=1)),
     ('smileL', dict(mouthSmileLeft=1.3, mouthDimpleLeft=.25)), ('smileR', dict(mouthSmileRight=1.3, mouthDimpleRight=.25)),
     ('jaw', dict(jawOpen=1)), ('press', dict(mouthPressLeft=.6, mouthPressRight=.6, mouthRollLower=.5, mouthRollUpper=.35)),

@@ -105,7 +105,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   a.nod=-.50*(1-smooth((t-2.0)/.8))*span(t,-1,.5,9)+.13*up-.34*stroke+.08*again;a.raise=-.16*(1-smooth((t-1.9)/.5))+.12*up-.20*stroke+.08*again
   a.look=.22*stroke-.06*up;a.gaze=.12*stroke
   a.hands[1]={off:stroke,air:0,to:[0,0,0],neck:stroke,on:[mix(.10,-.13,go),mix(.02,-.03,go),.05*(1-smooth((t-3.3)/.4))+.05*smooth((t-4.9)/.4)],held:0,flat:span(t,3.25,.25,5.05,.3),shut:.5}
-  const f=a.face;f.blow=.5*span(t,1.35,.25,1.75,.4);f.jaw=.10*f.blow;f.browIn=.10*long;f.press=.12*span(t,2.4,.6,6,.8);f.smileL=f.smileR=.10*stroke;f.cheekL=f.cheekR=.18*up;f.close=.55*span(t,.95,.14,1.2,.22)
+  const f=a.face;f.blow=.5*span(t,1.35,.25,1.75,.4);f.jaw=.10*f.blow;f.browIn=.10*long;f.press=.12*span(t,2.4,.6,6,.8);f.smileL=f.smileR=.10*stroke;f.cheekL=f.cheekR=.12*up;f.close=.55*span(t,.95,.14,1.2,.22)
  },
  greet(a,t,who){
   const hat=peak[who],off=span(t,.10,.22,2.0,.34),there=span(t,.22,.40,1.62,.44),nod=span(t,.75,.34,1.22,.42)
@@ -151,7 +151,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   a.look=1.30*l*back_;a.turn=.24*l*back_;a.gaze=.42*l*span(t,.34,.18,1.2,.3);a.raise=-.06*back_-.26*sink;a.nod=-.05*back_-.58*sink
   a.lean=.04*l*back_;a.up=.30*span(t,.1,.3,1.4,.6);a.pelvis=-.05*sink+.10*there;a.chest=.12*sink+.22*there;a.shoulders=-.026*sink+.014*back_;a.breath=span(t,1.5,.3,1.9,.8);a.long=.55*sink
   const j=l>0?1:0,h=a.hands[j];h.off=off;h.neck=there;h.on=[mix(.10,-.12,go),mix(.02,-.02,go),.05*(1-smooth((t-2.35)/.4))+.05*smooth((t-4.0)/.4)];h.flat=span(t,2.3,.22,4.15,.3)
-  const f=a.face;f.browIn=.55*sink+.3*back_;f.cheekL=.35*back_;f.cheekR=.25*back_;f.press=.35*sink*(1-there);f.blow=.45*span(t,1.75,.2,2.1,.4);f.close=.22*sink+.5*span(t,1.35,.12,1.55,.2);f.smileL=.12*there;f.smileR=.08*there
+  const f=a.face;f.browIn=.55*sink+.3*back_;f.cheekL=.22*back_;f.cheekR=.16*back_;f.press=.35*sink*(1-there);f.blow=.45*span(t,1.75,.2,2.1,.4);f.close=.22*sink+.5*span(t,1.35,.12,1.55,.2);f.smileL=.12*there;f.smileR=.08*there
  },
  beaten(a,t){
   const long=span(t,.4,.8,4.4,.6),sink=span(t,.3,.9,4.1,.9),breath=span(t,1.6,.6,2.3,1.0),shake=span(t,2.9,.3,3.5,.4)
@@ -167,7 +167,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   a.hands[1]={off,air:0,to:[0,0,0],neck:0,on:[0,0,0],held:there,flat:mix(.62,.50,shut)*span(t,.22,.3,2.6,.3),shut:mix(.45,.62,shut)}
   // The hand that has all the reins stays low, in front of the pommel.
   a.crawl=[.05*lean,0]
-  const smile=span(t,.10,.5,2.9,.7)*(asked?.place===1?1.40:asked?.place===2?.85:1.1),f=a.face;f.smileL=.58*smile;f.smileR=.52*smile;f.grin=.62*smile;f.cheekL=f.cheekR=.66*smile;f.browOut=.20*thanks;f.jaw=.13*thanks*(.5+.5*sin(2*PI*(t-1.2)/.32))
+  const smile=span(t,.10,.5,2.9,.7)*(asked?.place===1?1.40:asked?.place===2?.85:1.1),f=a.face;f.smileL=.58*smile;f.smileR=.52*smile;f.grin=.62*smile;f.cheekL=f.cheekR=.90*smile;f.browOut=.20*thanks;f.jaw=.13*thanks*(.5+.5*sin(2*PI*(t-1.2)/.32))
  },
  prize(a,t,who,asked){
   const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7

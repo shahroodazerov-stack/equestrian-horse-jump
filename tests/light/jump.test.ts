@@ -91,8 +91,10 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
   // In a combination it may still wait for the rail of the fence before: two and a half seconds after the touch it is back.
   const waits=(t:number)=>f.run.rec.events.some(e=>e.type===6&&e.tick<t&&e.tick>t-300)
   w.later=Math.min(w.later,at(land+120).size/size);w.least=Math.min(w.least,...after.map(r=>r.size/size))
+  // Between the parts of a double the last stride is the landing of the first, where he is at his largest, and is no measure for the fold.
+  const double=(f.lands[n-1]??-999)>off-130
   // Where the outline is lowest: how large a metre of him is there. And the least that a metre ever is.
-  const metre=last.reduce((x,y)=>x+y.near,0)/last.length,small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93&&!waits(small.t))w.fold=Math.min(w.fold,small.near/metre);w.near=Math.min(w.near,at(off).near/metre,at(land).near/metre);w.metre=Math.min(w.metre,...after.filter(r=>!waits(r.t)).map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
+  const metre=last.reduce((x,y)=>x+y.near,0)/last.length,small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93&&!waits(small.t)&&!double)w.fold=Math.min(w.fold,small.near/metre);w.near=Math.min(w.near,at(off).near/metre,at(land).near/metre);w.metre=Math.min(w.metre,...after.filter(r=>!waits(r.t)).map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
  })
  console.log(name.padEnd(10),Object.entries(worst).map(([k,v])=>k+' '+v.toFixed(2)).join(', '))
  // The outline of a horse breathes by a twelfth within a stride of canter, so a twentieth is no difference.

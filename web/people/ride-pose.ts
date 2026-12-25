@@ -66,6 +66,8 @@ function link(g:Object3D,a:Vector3,b:Vector3){
 }
 export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number):void}
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
+// A place in the world that the eyes rest on, and how much: whoever films a scene puts it into root.userData.sees.
+export type Sees={at:Vector3,much:number}
 export type Moment={s:Float32Array,look:{head:number,eye:number,rider?:Looking},cushionXC:ReturnType<typeof fieldLoad>,spine:Matrix4,neckM:Matrix4,headM:Matrix4,air:boolean,kind:number|undefined,form:Readonly<Form>}&
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
 export type Saddled={root:Group,horse:SkinnedMesh,who:number,mode:number,mount:number,low:boolean,plaited:boolean,leather:string,kit:Dressed,reins:Rein[][],bit:readonly number[]}
@@ -509,6 +511,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    on.flat?.forEach((flat,j)=>{person.spread(j,flat);person.grip?.(j,.8)})
   }
    else if(stands){afoot=getDown(stands,spine,neckM,headM);gaze=afoot.gaze;up=afoot.raise}
+  // Somebody in particular: the eyes go to that place exactly. What is too far aside for them the head has to give.
+  const sees=root.userData.sees as Sees|undefined
+  if(sees&&sees.much>0&&!fall&&!stands&&!way?.afoot){
+   const from=sees.at.clone().sub(root.position).applyQuaternion(root.quaternion.clone().invert()).sub(face.position),aim=()=>{const d=from.clone().applyQuaternion(face.quaternion.clone().invert()).applyAxisAngle(V(0,0,1),build.nod);return [Math.atan2(d.z,d.x),Math.atan2(d.y,Math.hypot(d.x,d.z))]}
+   // At somebody who stands below him he looks down with his eyes and keeps his chin up: under the peak nobody would see them.
+   const [side,high]=aim(),below=Math.atan2(-from.y,Math.hypot(from.x,from.z)),rest=(x:number,ease:number,most:number)=>clip(x-clip(x,-ease,ease),-most,most)
+   face.rotation.y-=.85*sees.much*rest(side,.22,.75);face.rotation.z+=sees.much*(below>.2?clip(high+Math.min(.42,.75*below),-.45,.60):.85*rest(high,.18,.45))
+   const [g_,r_]=aim();gaze=mix(gaze,clip(g_,-.55,.55),sees.much);up=mix(up,clip(r_,-.50,.32),sees.much)
+  }
   if(!fall&&!way?.afoot&&!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
   const openUp=air?.75*sin(pi*arc)**1.5:0
   // Out of the saddle the coat runs up over the seat and hangs free of the cantle: more as he folds, and on the side
