@@ -2962,7 +2962,7 @@ export default {
  "{right} Turn right.":"{right} Rechts herum.",
  "{left} Turn left.":"{left} Links herum.",
  "You rode {0} yourself.":"Du hast {0} selbst geritten.",
- "{0} took the turns. Steer into the next one, and it is yours.":"{0} hat die Wendungen übernommen. Lenk in die nächste hinein, und sie gehört dir.",
+ "{0} took the turns. Steer into the next one yourself.":"{0} hat die Wendungen übernommen. Lenk selbst in die nächste hinein.",
  "{jump} Squeeze once in each stride. Turn with {left} and {right}.":"{jump} Treib einmal in jedem Galoppsprung. Lenk mit {left} und {right}.",
  "That turn was yours.":"Die Wendung war von dir.",
  "{jump} Legs, on every third beat.":"{jump} Treiben, auf jeden dritten Schlag.",
