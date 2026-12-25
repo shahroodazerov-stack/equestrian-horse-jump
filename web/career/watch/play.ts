@@ -21,6 +21,7 @@ import {Run} from '../../run'
 import {Verdict} from '../../show/finish/verdict'
 import {fetching,looksOf} from '../../show/honour/company'
 import * as voices from '../../show/last'
+import {lent} from '../../faces/kin'
 import {through} from '../../show/replay/film'
 import type {At} from '../../show/replay/stock'
 import {Stock} from '../../show/replay/stock'
@@ -50,21 +51,21 @@ const crosses=1.1
 
 // The clothes are those of the prize-giving, so everybody is known again by them. There the
 // horse is never of the same colour as yours, so it is not here either.
-function pairOf(r:Round):{course:Course,yard:unknown}{
+function pairOf(r:Round):{course:Course,yard:unknown,l:ReturnType<typeof looksOf>}{
  const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[],mine?.rider),horses:unknown[]=[],riders:unknown[]=[]
  horses[l.mount]={...l.horse,rider:l.who};riders[l.who]=l.rider
  for(const list of [horses,riders])for(let i=0;i<list.length;i++)list[i]??={}
- return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders}}
+ return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders},l}
 }
 // Without `mine` it is the round that you have to beat. With it, yours stands in the book
 // and this one is still to go.
 export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
- const {course,yard}=pairOf(r)
+ const {course,yard,l}=pairOf(r)
  if(!arrived(course)){arrive(course,()=>show(r,f,done,mine));return}
  // A rival with a body of his own is fetched first. Whoever has gone on in that moment is left alone.
- if(fetching(r.name)){const from=app.screen,wait=()=>{if(app.screen!==from)return;if(fetching(r.name))setTimeout(wait,50);else show(r,f,done,mine)};wait();return}
+ const on_=()=>fetching({place:1,name:r.name,horse:r.horse,team:r.team},app.course.entry?.rider);if(on_()){const from=app.screen,wait=()=>{if(app.screen!==from)return;if(on_())setTimeout(wait,50);else show(r,f,done,mine)};wait();return}
  // The wardrobe is lent for these seconds and never saved.
- const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard)
+ const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard);lent.clear();lent.set(l.who,{skin:l.rider.skin,...(l.rider.like?{like:l.rider.like}:{})})
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
  const reel=new Stock(make() as never),list=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
@@ -122,7 +123,7 @@ export function end(){
 // The page of the result shows your round and the prize-giving your horse. The page
 // before the start builds what it needs itself.
 function back({own:{yard,...own},mine}:Film){
- hang(yard);Object.assign(app,own)
+ hang(yard);lent.clear();Object.assign(app,own)
  if(mine){prepareRide(own.course,own.horse);wear(app.view.actor,leads(app.disk.career));app.view.reset();app.view.land.clear()}
 }
 function aim(pose:Float32Array){

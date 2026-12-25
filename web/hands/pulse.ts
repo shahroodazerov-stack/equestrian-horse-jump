@@ -5,7 +5,8 @@
 // the leg belongs, is the clearest. Over the last strides before a fence it grows and counts
 // him in. The answer to the leg is crisp when it met the stride and dull when it did not.
 // A jump that came together is one deep push, nothing in the air, and a soft landing. One that
-// did not lands hard and in two. And a canter that is dying grows weak and uneven.
+// did not lands hard and in two. A canter that is dying grows weak and uneven, and so the hands
+// also hear when a gallop is lost in the open.
 import {Happens,St} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import type {Feel} from '../haptics'
@@ -18,11 +19,14 @@ const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 const counts={from:3.6,more:1.7}
 // From where on a jump is a good one, below which it lands in two, and how many ticks lie between.
 const good=.6,split=.12,apart=17
+// Metres before the next fence within which he comes back out of the gallop on purpose, and how
+// many ticks pass before the hands hear of a lost one again.
+const open=30,again=600
 export class Pulse{
  private top=0;private leg=0;private pulls=false;private fades=false;private doubts=false
- private late=0;private odd=false;private speaks=false
+ private late=0;private odd=false;private speaks=false;private ran=0;private told=-999
  // At the beginning of a ride, with the version of its riding.
- clear(version:number){this.top=this.leg=this.late=0;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=version>=tells}
+ clear(version:number){this.top=this.leg=this.late=this.ran=0;this.told=-999;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=version>=tells}
  // `aids`: he rides with the aids of a rider, from version 25 on, and not before a judge.
  event(e:RideEvent,s:Float32Array,aids:boolean,water=false):Felt|undefined{
   switch(e.type){
@@ -66,6 +70,9 @@ export class Pulse{
  step(s:Float32Array):Felt|undefined{
   const air=s[19]>=0,leg=s[St.Leg],was=this.leg;this.leg=leg
   if(air){this.top=Math.max(this.top,s[17]);return}
+  // Across the country, with nothing in front of him, the gallop is falling back into a canter.
+  const ran=this.ran;this.ran=s[6]
+  if(this.speaks&&ran===4&&s[6]===3&&s[21]>open&&s[0]-this.told>again){this.told=s[0];return {kind:'fade',much:1}}
   if(this.late&&!--this.late)return {kind:'knock',much:.9}
   if(leg>.95&&was<=.95){const met=s[St.Beat];return met>.55?{kind:'leg',much:.55+.45*clip((met-.55)/.4)}:{kind:'dull',much:1}}
   // Each of these is told once, when it begins, and again only after it was over.

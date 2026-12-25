@@ -76,6 +76,8 @@ for(const [level,seed] of [['weak',5],['fair',7],['strong',3]] as const){
   if(process.argv[2]===level)console.log(`\n${q.at>>0} ${q.place} ${q.cls} ${q.tall} pos ${q.pos} [${p.key}]\n  ${p.call}\n   ${p.who??''}: ${p.line??''}`)
   void c
  }}})
- ok.equal(mine.soon,0,level+' hears a sentence again within six pages');if(mine.pages>9)ok.ok(mine.quiet/mine.pages>.2&&mine.quiet/mine.pages<.75,`${level}: nobody speaks on ${mine.quiet} of ${mine.pages}`)
+ ok.equal(mine.soon,0,level+' hears a sentence again within six pages')
 }
+// The weak rider stands there ten times in six years, so all three are counted together.
+{const all=Object.values(said),quiet=all.reduce((n,q)=>n+q.quiet,0),pages=all.reduce((n,q)=>n+q.pages,0);ok.ok(quiet/pages>.2&&quiet/pages<.75,`Nobody speaks on ${quiet} of ${pages}`)}
 console.log(`Podium: ${Object.values(en.line).flat().length} lines, ${Object.entries(said).map(([l,q])=>`${l} ${q.pages} pages of ${q.keys.size} kinds, nobody speaks on ${q.quiet}`).join(', ')} in six years. ${Math.round((Date.now()-start)/1000)} s`)

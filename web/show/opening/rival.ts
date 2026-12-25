@@ -25,7 +25,7 @@ const away=1.42,round=33*PI/180,under=.03,half=.21
 const placed=(q:Leader)=>({place:1,name:q.name,team:q.team,horse:q.horse})
 export const waits=(c:Course)=>!!c.circuit
 // The body may have to come over the network first. Asked for early, it is there in time.
-export const invite=(q:Leader|undefined)=>!!q&&fetching(q.name)
+export const invite=(q:Leader|undefined)=>!!q&&fetching(placed(q),app.course.entry?.rider)
 export class RivalShot{
  time=0
  private readonly friend:Friend

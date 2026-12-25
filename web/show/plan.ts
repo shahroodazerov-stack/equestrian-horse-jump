@@ -2,6 +2,7 @@
 // both sides, and no bend that a horse at his pace could not take. Pure geometry,
 // without a picture: the planting asks here too what it has to leave free.
 import type {Course,P} from '../../content/courses'
+import {floorAt,floorOf} from '../../content/small'
 import {borderSpots} from '../arena/border-spots'
 const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
 
@@ -11,8 +12,8 @@ const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
 export type Free=(x:number,y:number)=>number
 const W=179,H=239,most=4
 export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Free{
- const m=new Float32Array(W*H)
- for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=min(most,43.7-abs(i/2-44.5),58.6-abs(j/2-59.5))
+ const m=new Float32Array(W*H),f=floorOf(c)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=min(most,f.half-.3-abs(i/2-44.5),j/2-59.5+f.south-.4,f.north-.4-(j/2-59.5))
  const put=(x:number,y:number,reach:number,from:(x:number,y:number)=>number)=>{
   for(let j=max(0,ceil((y-reach+59.5)*2));j<H&&j/2-59.5<=y+reach;j++)for(let i=max(0,ceil((x-reach+44.5)*2));i<W&&i/2-44.5<=x+reach;i++){const d=from(i/2-44.5,j/2-59.5);if(d<m[j*W+i])m[j*W+i]=d}
  }
@@ -95,12 +96,12 @@ export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:
 // room that hardly swings. 1 is the side where x is above zero.
 export type Side=1|-1
 export type Lane={way:P[],room:number,side:Side}
-const inner=8,outer=41.4,fine=.2,ends=46,turn=9
-export function lane(free:Free,side:Side):Lane{
- const n=round((outer-inner)/fine)+1,m=2*ends+1,cost=new Float64Array(n*m),from=new Int8Array(n*m)
- const x=(i:number)=>side*(inner+i*fine),v=(j:number)=>side*(j-ends)
+const inner=8,fine=.2,turn=9
+export function lane(free:Free,side:Side,f=floorAt()):Lane{
+ const outer=f.half-2.6,like=f.half-5,first=side>0?13-f.south:f.north-13,n=round((outer-inner)/fine)+1,m=f.north+f.south-25,cost=new Float64Array(n*m),from=new Int8Array(n*m)
+ const x=(i:number)=>side*(inner+i*fine),v=(j:number)=>first+side*j
  for(let j=0;j<m;j++)for(let i=0;i<n;i++){
-  const space=min(3,free(x(i),v(j))),own=5*max(0,2.6-space)**2+60*max(0,1.7-space)**2+.006*(inner+i*fine-39)**2
+  const space=min(3,free(x(i),v(j))),own=5*max(0,2.6-space)**2+60*max(0,1.7-space)**2+.006*(inner+i*fine-like)**2
   let best=j?Infinity:0
   if(j)for(let k=-3;k<=3;k++){const q=i+k;if(q<0||q>=n)continue;const w=cost[(j-1)*n+q]+.5*k*k;if(w<best){best=w;from[j*n+i]=k}}
   cost[j*n+i]=best+own
@@ -118,10 +119,10 @@ export function lane(free:Free,side:Side):Lane{
   line=soft(moved,1)
  }
  const mid:P[]=[]
- for(let j=0;j<m-1;j++)for(const f of [0,step])mid.push([side*(line[j]+(line[j+1]-line[j])*f),side*(j+f-ends)])
- mid.push([side*line[m-1],side*ends])
+ for(let j=0;j<m-1;j++)for(const f of [0,step])mid.push([side*(line[j]+(line[j+1]-line[j])*f),v(j+f)])
+ mid.push([side*line[m-1],v(m-1)])
  // In and out through a wide corner at each end.
- const bend=(end:number,at:number):P[]=>Array.from({length:floor(turn*PI/2/step)},(_,k)=>{const a=(k+1)*step/turn;return [side*(at-turn+turn*cos(a)),side*end*(ends+turn*sin(a))]})
+ const bend=(end:number,at:number):P[]=>Array.from({length:floor(turn*PI/2/step)},(_,k)=>{const a=(k+1)*step/turn;return [side*(at-turn+turn*cos(a)),v(end<0?0:m-1)+side*end*turn*sin(a)]})
  const way=[...bend(-1,line[0]).reverse(),...mid,...bend(1,line[m-1])]
  return {way,side,room:min(...way.map(p=>free(p[0],p[1])))}
 }
@@ -132,5 +133,5 @@ export function tracks(c:Course):{at:P,half:number}[]{
  const f=c.g.at(-1);if(!f||f.k)return []
  const boxes=borderSpots(c).flatMap(({g,x,v})=>[-.65,0,.65].map(d=>({x:x+d*g.d[1],z:-v+d*g.d[0],r:.7}))),plain=chart(c,boxes),[out]=after(plain,f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])).list
  const every=(way:readonly P[],half:number)=>way.filter((_,i)=>i%2===0).map(at=>({at,half}))
- return [...every(out.path,2.3),...([1,-1] as const).flatMap(s=>every(lane(plain,s).way,1.9))]
+ return [...every(out.path,2.3),...([1,-1] as const).flatMap(s=>every(lane(plain,s,floorOf(c)).way,1.9))]
 }

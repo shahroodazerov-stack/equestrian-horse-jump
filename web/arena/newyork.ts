@@ -9,15 +9,15 @@ import {hedgerow} from '../village'
 import type {Making} from '../tribunes'
 import {group,V} from '../mesh'
 import {lamp} from '../bulbs'
-import {deco,shore} from './behind'
 import {along,Body,type P3} from './body'
 import {Face,bracket} from './joinery'
 import {boxes,herd,loft,schooling,strung,tables} from './far-end'
-import {lot,scaffold,washed} from './lived'
+import {lot,washed} from './lived'
 import {P,begin,fence,flight,words,type Work} from './parts'
 import type {Setting} from './places'
 import {paintBoard,sponsors} from './sponsors'
 import {aired} from './sward'
+import {plan as city} from '../skyline/newyork'
 import {paint,settle,shelter} from './surfaces'
 
 const {sin,cos,PI,abs,round,min,max,hypot,floor,atan2}=Math
@@ -79,13 +79,28 @@ function house(k:Work,f:Face,g:House,low:boolean){
  const t=f.at(g.u0+3.2,0,-8);b.slab(W,t[0],g.h+.7,t[2],3,2.8,3.4,'b');for(let i=0;i<3;i++){const v=f.at(g.u0+7+i*3.1,0,-12);b.pipe(P.zinc(),[[v[0],g.h-.7,v[2]],[v[0],g.h+.7,v[2]]],.28,8);b.turn(P.zinc(),v[0],v[2],[[.5,g.h+.7],[.5,g.h+.8],[.05,g.h+1.15]],8)}
 }
 const crest=6.96
+// Tubes and planks before the brick. Strips of green net are laced to the rails of every
+// lift, sagging between the tubes. Some bays have lost theirs, and one hangs by a corner.
+function netted(f:Face,u0:number,u1:number,h:number,o:number,low:boolean){
+ const {b}=f,d=1.05,n=round((u1-u0)/2.2),w=(u1-u0)/n,m=round(h/2),H=h/m,K=paint('zinc',0x9ba1a3),B=paint('timber',0x9c8159),C=paint('canvas',0x4c6b57),rail=(y:number,q:number,r=.024)=>b.pipe(K,[f.at(u0-.25,y,q),f.at(u1+.3*lot([y,q,2]),y,q)],r,low?3:5)
+ for(let i=0;i<=n;i++)for(const q of [o,o+d])b.pipe(K,[f.at(u0+i*w,-.2,q),f.at(u0+i*w,h+.5+.6*lot([i,q,h]),q)],.027,low?4:6)
+ for(let j=1;j<=m;j++){
+  const y=j*H;rail(y,o+d);rail(y+1,o+d);if(!low){rail(y+.5,o+d);rail(y,o)}
+  f.box(B,u0-.1,u1+.1,y-.05,y,o+.05,o+d-.08);if(!low)f.box(B,u0,u1,y,y+.16,o+d-.06,o+d-.03)
+  for(let i=j%3;i<n;i+=3)b.pipe(K,[f.at(u0+(i+(j%2))*w,y-H,o+d+.04),f.at(u0+(i+1-(j%2))*w,y,o+d+.04)],.022,low?3:5)
+  for(let i=0;i<n;i++){const a=lot([i,j,h]),c=low?2:6;if(a<.17||j===m&&i>n-3)continue;const loose=i===2&&j===3,top=(t:number)=>y+1-.05*4*t*(1-t)-(loose?.8*t*t:0),foot=(t:number)=>y+.05+.06*sin(t*PI)*a-(loose?.45*t:0),z=(t:number,v:number)=>o+d+.05+.09*sin(PI*t)*sin(PI*(.15+v*.7))+.018*sin(t*19+i*2+j)
+   for(let k=0;k<c;k++)for(let v=0;v<2;v++){const t0=k/c,t1=(k+1)/c,at=(t:number,q:number)=>f.at(u0+(i+t)*w,foot(t)+(top(t)-foot(t))*q,z(t,q)),t=.72+.34*a+.16*sin((i+t0)*7+j*2)-(v?0:.1);washed(b,[t,t,t*(.94+.1*a)],()=>b.leaf(C,at(t0,v/2),at(t1,v/2),at(t1,v/2+.5),at(t0,v/2+.5),f.way(1,0)))}}
+  // Bricks, sand and buckets wait where the men left off.
+  if(!low&&j<m)for(let i=0;i<3;i++){const u=u0+1+(u1-u0-2.4)*lot([i,j,7]);f.box(paint(i?'brick':'render',i?0x8c4a38:0xb9ad97),u,u+.5+.5*lot([j,i,3]),y,y+.25+.35*lot([i,j,5]),o+.2,o+.65)}
+ }
+}
 const shade=(half:number)=>shelter([11.2,-10.3],[1.6,-3.3],wall,half,()=>11.4)
 function stand(m:Making){
  const half=57.75,low=m.low,{k,end}=begin(m,shade(half),93),{b}=k,f=new Face(b,0,0,wall)
  b.slab(P.concrete(),0,crest-.13,(wall-15.2)/2,2*half,.26,-wall-15.2,'',[1,0,0]);for(const s of [-1,1])endWall(k,s*half,s)
  for(const h of row)house(k,f,h,low)
  // The city makes them inspect the cornice every five years.
- scaffold(new Face(b,0,crest,wall),-36.4,-25.4,14.2,.9,0x4f7a5e)
+ netted(new Face(b,0,crest,wall),-36.4,-25.4,14.4,.9,low)
  // Water for the upper floors, one tank to a roof.
  for(const [i,x,s] of [[0,-44,1.05],[1,-19,1.2],[2,3,1],[3,29,1.25],[3,18,.9],[4,50,1.05]])tank(b,x,row[i].h-.7,wall-7.5,s,low)
  // A dock roof of steel and ribbed sheet hangs from the brick on rods.
@@ -129,11 +144,10 @@ function waterfront(m:Making,k:Work,land:T.Group){
  for(let i=0;i<9;i++){const x=-22+i*10.4,z=-79.4;b.slab(paint('timber',0x9c7a55),x,.55,z,2.4,.09,.6);for(const s of [-.9,.9])b.slab(black(),x+s,.33,z,.07,.42,.5,'b');b.slab(paint('timber',0x9c7a55),x,.9,z-.3,2.4,.42,.06)
   // Cast lamps with two globes.
   const u=x+5.2;b.turn(black(),u,-79.8,[[.2,.12],[.16,.5],[.08,.75],[.06,3.6],[.09,3.7],[.05,3.9]],low?6:10);b.pipe(black(),[[u-.55,4.05,-79.8],[u-.4,3.75,-79.8],[u,3.65,-79.8],[u+.4,3.75,-79.8],[u+.55,4.05,-79.8]],.035,5);for(const s of [-1,1]){const c=paint('glass',0xf2efe2);b.turn(c,u+s*.55,-79.8,[[.05,4.05],[.2,4.15],[.24,4.32],[.18,4.5],[0,4.58]],low?7:12)}}
- for(let i=0,c=low?26:90;i<c;i++){const x=-24+88*r();k.person(x,.12,-66.5-11*r()**1.6,false,(r()-.5)*1.6+(r()<.3?PI:0))}
- const hedges:number[][]=[];for(let i=0;i<5;i++)hedges.push([-18+i*19,-68.6,-6+i*19,-68.6,.1,1.05,.9]);hedgerow(land,hedges,low)
+ for(let i=0,c=low?26:90;i<c;i++){const x=-24+88*r(),z=-66.5-11*r()**1.6,t=(r()-.5)*1.6+(r()<.3?PI:0);if(x<6||x>17)k.person(x,.12,z,false,t)}
+ const hedges:number[][]=[];for(let i=0;i<5;i++)if(i!==1)hedges.push([-18+i*19,-68.6,-6+i*19,-68.6,.1,1.05,.9]);hedgerow(land,hedges,low)
  // A pier shed on the left, its front to the water street, a ferry alongside.
  pier(k,-52,-150,17,low);slip(k,79,-190,12,low);workingPier(k,land,m)
- for(const [x,z,yaw,s] of [[-20,-176,.12,1],[118,-330,-.5,1],[-110,-420,.35,1]])ferry(land,x,z,yaw,s,low)
  tug(land,42,-150,1.25,low);tug(land,-6,-262,-1.1,low)
 }
 // The show on the water: steel boxes stacked for a bar, carts under umbrellas, a tank of cedar staves
@@ -151,9 +165,9 @@ function workingPier(k:Work,land:T.Group,m:Making){
   k.person(...f.at(-.2,0,-.85),false,yaw);for(let j=0;j<1+i%3;j++)k.person(...f.at(-.3+.2*j,0,1.1+.7*j),false,yaw+PI+(r()-.5))}
  tank_(b,-54,8.9,-88,low);tank_(b,-47.4,8.7,-121,low)
  // The second pier.
- {const x0=9,x1=63,z1=-119,z0=-82.2,y=1.5;b.slab(plank(),(x0+x1)/2,y-.13,(z0+z1)/2,x1-x0,.26,z0-z1,'');b.slab(paint('timber',0x54473a),(x0+x1)/2,.65,z0+.1,x1-x0,1.4,.2,'b');for(let i=0;i<6;i++)b.slab(plank(),30,.24+i*.23,z0+2.1-i*.33,5,.12,.4,'');b.slab(paint('timber',0x54473a),(x0+x1)/2,-.75,z1-.2,x1-x0,1.4,.4);for(const x of [x0,x1])for(let z=z0;z>z1;z-=low?8:3.4)b.pipe(paint('timber',0x3d352c),[[x,level-1,z],[x,y+.45,z]],.2,6,.18,true)
-  const ride=schooling(k,{x0:15,x1:47,z0:-109,z1:-89,y,sand:0xcdb893,edge:'white',poles:[[0x2d4a3f,0xf2ecdc],[0xd9b25f,0xf2ecdc]],gate:24,seed:21}),home=boxes(k,{x:44,y,z:-113.4,yaw:0,n:9,cloth:0xf2efe4,door:0x6b4a32,trim:0x2d4a3f,seed:213,rise:1.7})
-  loft(k,{x:54.4,y,z:-84.6,yaw:-.12,w:13,d:6,h:3.6,floor:plank(),post:K,front:[0x2d4a3f,0xefe8d6],shade:{c1:0xefe8d6,c2:0xefe8d6,rise:1.1,wave:.2},seed:214,full:.75});herd(land,[...ride,...home,{x:7,y:.12,z:-70,yaw:1.9,coat:.35,gait:'stand'}]);k.person(8.1,.12,-69.4,false,-1.2)}
+ {const x0=18,x1=71,z1=-119,z0=-82.2,y=1.5;b.slab(plank(),(x0+x1)/2,y-.13,(z0+z1)/2,x1-x0,.26,z0-z1,'');b.slab(paint('timber',0x54473a),(x0+x1)/2,.65,z0+.1,x1-x0,1.4,.2,'b');for(let i=0;i<6;i++)b.slab(plank(),38,.24+i*.23,z0+2.1-i*.33,5,.12,.4,'');b.slab(paint('timber',0x54473a),(x0+x1)/2,-.75,z1-.2,x1-x0,1.4,.4);for(const x of [x0,x1])for(let z=z0;z>z1;z-=low?8:3.4)b.pipe(paint('timber',0x3d352c),[[x,level-1,z],[x,y+.45,z]],.2,6,.18,true)
+  const ride=schooling(k,{x0:24,x1:55,z0:-109,z1:-89,y,sand:0xcdb893,edge:'white',poles:[[0x2d4a3f,0xf2ecdc],[0xd9b25f,0xf2ecdc]],gate:24,seed:21}),home=boxes(k,{x:52,y,z:-113.4,yaw:0,n:9,cloth:0xf2efe4,door:0x6b4a32,trim:0x2d4a3f,seed:213,rise:1.7})
+  loft(k,{x:62.4,y,z:-84.6,yaw:-.12,w:13,d:6,h:3.6,floor:plank(),post:K,front:[0x2d4a3f,0xefe8d6],shade:{c1:0xefe8d6,c2:0xefe8d6,rise:1.1,wave:.2},seed:214,full:.75});herd(land,[...ride,...home,{x:7,y:.12,z:-70,yaw:1.9,coat:.35,gait:'stand'}]);k.person(8.1,.12,-69.4,false,-1.2)}
  if(!low)strung(b,[[-20,4.6,-73],[-6,6.2,-73.4],[8,4.7,-73],[22,4.9,-73.2],[36,4.6,-73],[48,4.9,-73.2]],.7,1.35,p=>b.turn(paint('glass',0xffe6b0),p[0],p[2],[[0,p[1]-.17],[.07,p[1]-.1],[.05,p[1]],[0,p[1]+.01]],5));for(const x of [8,22,36,48])b.pipe(K,[[x,y,-73.1],[x,4.95,-73.1]],.05,6)
 }
 // Cedar staves, iron hoops, a hat of tar paper: it has leaked since 1931.
@@ -173,27 +187,9 @@ function pier(k:Work,x:number,z1:number,w:number,low:boolean){
  const N=low?6:12;for(let i=0;i<N;i++){const q=(t:number):[number,number]=>[x-(h+.4)*cos(PI*t/N),6.7+2.9*sin(PI*t/N)],[a,c]=[q(i),q(i+1)];b.leaf(paint('sheet',0x6d7f78),[a[0],a[1],z0-1],[c[0],c[1],z0-1],[c[0],c[1],z1],[a[0],a[1],z1],[c[0]-a[0],c[1]-a[1],0])}
 }
 function slip(k:Work,x:number,z1:number,w:number,low:boolean){const {b}=k;b.slab(plank(),x,-.05,(quay+z1)/2,w,.3,quay-z1,'');for(const s of [-1,1])for(let z=quay;z>z1;z-=low?6:3)b.pipe(paint('timber',0x3d352c),[[x+s*(w/2+.15),level-1,z],[x+s*(w/2+.15),.8,z]],.22,6,.2,true);for(let i=0;i<6;i++){const z=quay-9-i*17;b.pipe(black(),[[x,0,z],[x,4.4,z]],.06,6);b.slab(paint('glass',0xf2efe2),x,4.55,z,.34,.4,.34)}}
-// A double-ended harbour ferry: green hull, three cream decks, a wheelhouse at each end.
-function ferry(root:T.Group,x:number,z:number,yaw:number,s:number,low:boolean){
- const g=group(root,x,level,z);g.rotation.y=yaw;const b=new Body(),H=paint('steel',0x20413a),C=paint('steel',0xefe8d2),D=paint('steel',0xa03a2c),dark=paint('glass',0x26333a),L=29*s,W=7*s,n=low?12:24
- const rim=(t:number,q:number)=>{const u=-1+2*t;return [u*L*(1-.02*q),W*q*(1-abs(u)**5*.72)]};for(let i=0;i<n;i++)for(const e of [-1,1]){const a=rim(i/n,1),c=rim((i+1)/n,1),p:P3[]=[[a[0]*.97,-.6,e*a[1]*.86],[c[0]*.97,-.6,e*c[1]*.86],[c[0],2.7,e*c[1]],[a[0],2.7,e*a[1]]],q:P3[]=[p[3],p[2],[c[0],3.05,e*c[1]*1.01],[a[0],3.05,e*a[1]*1.01]];if(e<0){b.quad(H,p[1],p[0],p[3],p[2]);b.quad(C,q[1],q[0],q[3],q[2])}else{b.quad(H,p[0],p[1],p[2],p[3]);b.quad(C,q[0],q[1],q[2],q[3])}if(e>0)b.quad(D,[a[0],2.9,a[1]],[c[0],2.9,c[1]],[c[0],2.9,-c[1]],[a[0],2.9,-a[1]])}
- for(const [j,l,w] of [[0,.86,.94],[1,.8,.9],[2,.62,.78]]){const y=2.9+j*2.9,X=2*L*l,Z=2*W*w;b.slab(C,0,y+.55,0,X,1.1,Z,'b');b.slab(dark,0,y+1.7,0,X-.4,1.2,Z-.3,'tb');b.slab(C,0,y+2.6,0,X,.6,Z);for(let i=0,c=round(X/(low?5:2.4));i<=c;i++)for(const e of [-1,1])b.slab(C,-X/2+i*X/c,y+1.7,e*Z/2-.06*e,.36,1.2,.12,'tb');b.slab(D,0,y+2.95,0,X+1.6,.1,Z+.9)}
- for(const e of [-1,1]){b.slab(C,e*L*.52,12.9,0,3.6,2.5,4.4,'b');b.slab(dark,e*L*.52+e*.1,13.3,0,3.6,1,4.5,'tb');b.slab(D,e*L*.52,14.25,0,4.3,.16,5.1)}
- b.pipe(paint('steel',0xd9a13b),[[0,11.6,0],[.1,17,0]],1.35,low?8:16,1.25);b.pipe(black(),[[.1,16.2,0],[.12,17.6,0]],1.3,low?8:16,1.28,true);b.pipe(P.white(),[[-6,11.6,0],[-6,21,0]],.1,5);b.into(g);settle(g);for(const o of g.children)o.userData.noShadow=true
-}
-function tug(root:T.Group,x:number,z:number,yaw:number,low:boolean){const g=group(root,x,level,z);g.rotation.y=yaw;const b=new Body(),H=paint('steel',0x7a241f),C=paint('steel',0xe9ddbd);for(let i=0;i<8;i++)for(const e of [-1,1]){const q=(t:number):[number,number]=>[-9+18*t,3*(1-(2*t-1)**4*.8)],[a,c]=[q(i/8),q((i+1)/8)],h=1.5+1.1*(i/8)**2,j=1.5+1.1*((i+1)/8)**2,p:P3[]=[[a[0],-.5,e*a[1]*.8],[c[0],-.5,e*c[1]*.8],[c[0],j,e*c[1]],[a[0],h,e*a[1]]];b.quad(H,...(e>0?p:[p[1],p[0],p[3],p[2]]) as [P3,P3,P3,P3]);if(e>0)b.quad(paint('timber',0x6d5a45),[a[0],h-.1,a[1]],[c[0],j-.1,c[1]],[c[0],j-.1,-c[1]],[a[0],h-.1,-a[1]])}b.slab(C,1.5,2.8,0,8,2.4,3.6,'b');b.slab(C,3.2,5,0,3.4,2.2,3,'b');b.slab(paint('glass',0x26333a),3.2,5.3,0,3.5,.9,3.1,'tb');b.slab(H,3.2,6.2,0,3.9,.16,3.5);b.pipe(black(),[[-1,4,0],[-1,7.4,0]],.6,low?7:12);b.pipe(P.white(),[[2,6,0],[2,10,0]],.06,5);b.into(g);settle(g);for(const o of g.children)o.userData.noShadow=true}
-// Two towers of granite with pointed arches, cables and stays, true to size.
-function bridge(root:T.Group,low:boolean){
- const b=new Body(),S=paint('stone',0x8d7a62),D=paint('steel',0x7c6c5a),W=paint('steel',0xb9b6ab),d=700,a0=.725,a1=1.27,A=[d*sin(a0),-d*cos(a0)],C=[(d+60)*sin(a1),-(d+60)*cos(a1)],l=hypot(C[0]-A[0],C[1]-A[1]),ux=(C[0]-A[0])/l,uz=(C[1]-A[1])/l,f=new Face(b,A[0],level,A[1],atan2(-uz,ux)),deck=41,top=84,half=13
- for(const u of [0,l]){for(const o of [-half,0,half])f.box(S,u-5.5,u+5.5,-2,top-9,o-3.2,o+3.2,'b');f.box(S,u-6.5,u+6.5,-2,9,-half-5,half+5,'b');for(const o of [-half/2,half/2]){const n=low?4:8;for(let i=0;i<n;i++){const q=(t:number):[number,number]=>[o-(half/2-3.2)*(1-t)*1,58+13*Math.sqrt(max(0,1-(1-t)**2))];for(const s of [-1,1]){const [p0,v0]=q(i/n),[p1,v1]=q((i+1)/n),z=(p:number)=>o+s*(o-p)*-1;for(const e of [-1,1]){const P=(p:number,v:number)=>f.at(u+e*5.5,v,z(p));b.leaf(S,P(p0,v0),P(p1,v1),P(p1,75),P(p0,75))}}}}f.box(S,u-5.5,u+5.5,73,top-6,-half-3.2,half+3.2);f.box(S,u-6.6,u+6.6,top-6,top-3.5,-half-4.4,half+4.4);f.box(S,u-5.8,u+5.8,top-3.5,top,-half-3.6,half+3.6)}
- f.box(D,-320,l+280,deck-2.2,deck,-half,half);for(const o of [-half,half]){f.box(D,-320,l+280,deck,deck+4.6,o-.3,o+.3)
-  const sag=(u:number)=>u<0?deck+4+(top-deck-4)*((u+290)/290)**2*1:u>l?deck+4+(top-deck-4)*(max(0,l+250-u)/250)**2:deck+5+(top-deck-5)*((2*u/l-1)**2),n=low?30:70;const line:P3[]=[];for(let i=0;i<=n;i++){const u=-290+(l+540)*i/n;line.push(f.at(u,max(deck+3,sag(u)),o))}b.pipe(W,line,.75,4);for(let u=-280;u<l+240;u+=low?22:9)b.bar(W,f.at(u,deck,o),f.at(u,max(deck+3,sag(u)),o),.3,.3,false)
-  for(const t of [0,l])for(let i=1;i<(low?6:13);i++)for(const s of [-1,1])b.bar(W,f.at(t,top-7,o),f.at(t+s*i*11,deck,o),.3,.3,false)}
- for(let u=-300;u>-520;u-=26)f.box(S,u-4,u+4,-2,deck-2.2,-half,half)
- const g=group(root);b.into(g);settle(g,{cast:false});aired(g,1.3,2);g.name='Bridge';
-}
+function tug(root:T.Group,x:number,z:number,yaw:number,low:boolean){const g=group(root,x,level,z);g.rotation.y=yaw;const b=new Body(),H=paint('steel',0x7a241f),C=paint('steel',0xe9ddbd);for(let i=0;i<8;i++)for(const e of [-1,1]){const q=(t:number):[number,number]=>[-9+18*t,3*(1-(2*t-1)**4*.8)],[a,c]=[q(i/8),q((i+1)/8)],h=1.5+1.1*(i/8)**2,j=1.5+1.1*((i+1)/8)**2,p:P3[]=[[a[0],-.5,e*a[1]*.8],[c[0],-.5,e*c[1]*.8],[c[0],j,e*c[1]],[a[0],h,e*a[1]]];b.quad(H,...(e>0?p:[p[1],p[0],p[3],p[2]]) as [P3,P3,P3,P3]);if(e>0)b.quad(paint('timber',0x6d5a45),[a[0],h-.1,a[1]],[c[0],j-.1,c[1]],[c[0],j-.1,-c[1]],[a[0],h-.1,-a[1]])}b.slab(C,1.5,2.8,0,8,2.4,3.6,'b');b.slab(C,3.2,5,0,3.4,2.2,3,'b');b.slab(paint('glass',0x26333a),3.2,5.3,0,3.5,.9,3.1,'tb');b.slab(H,3.2,6.2,0,3.9,.16,3.5);b.pipe(black(),[[-1,4,0],[-1,7.4,0]],.6,low?7:12);b.pipe(P.white(),[[2,6,0],[2,10,0]],.06,5);for(const e of [-1,1])for(const [u,v,o,w] of [[3.1,5.95,1.58,.5],[-.4,3.8,1.86,.35],[1.9,3.8,1.86,.35],[-5,2.6,1.2,.2]])lamp(g,u,v,e*o,w,.09,.08);lamp(g,2,10,0,.16,.16,.16);b.into(g);settle(g);for(const o of g.children)o.userData.noShadow=true}
 function build(m:Making){
- const {k,end}=begin(m,()=>1,501),land=group(m.sc);land.name='Harbour';viaduct(m,k,land);waterfront(m,k,land);bridge(land,m.low)
+ const {k,end}=begin(m,()=>1,501),land=group(m.sc);land.name='Harbour';viaduct(m,k,land);waterfront(m,k,land)
  // The board hangs in a frame of riveted steel.
  const {b}=k,S=steel(),{x,z}=board;for(const s of [-1,1]){leg(b,S,x+s*9.6,z-1,0,12.6,1,m.low)}girder(b,S,[x-10.2,12.4,z-1],[x+10.2,12.4,z-1],1.1,m.low);girder(b,S,[x-9.6,2.2,z-1],[x+9.6,2.2,z-1],.7,m.low);for(const s of [-1,1])bracket(b,S,[x+s*9.1,10.6,z-1],[x+s*6.9,12.4,z-1],.09);const p=k.print.face('gantry',900,72,(c,w,h)=>paintBoard(c,sponsors[2],w,h));k.print.board(x,12.95,z-.78,13,1.02,p)
  const root=end();root.name='Harbour works';return root
@@ -201,19 +197,11 @@ function build(m:Making){
 export const board={x:-34,y:.2,z:-67.5}
 
 // ---------------------------------------------------------------- skyline
-// Lower Manhattan as surveyed, but a third nearer and turned to face the ring.
-// Half the towers are given stone or brick, the rest keep their glass.
-const turn=(x:number,z:number):[number,number]=>{const a=atan2(x,-z)*180/PI,d=hypot(x,z)*.6,t=(15+(a+8)*1.22)*PI/180;return [d*sin(t),-d*cos(t)]}
-const masonry=['#e6d6b4','#d3b58c','#b9775a','#efe3c8','#a66a50','#dccaa8','#b79a7a']
-function town(b:Building,far:boolean){
- if(!far||hypot(b.p[0],b.p[1])<900)return b
- let x=0,z=0;const n=b.p.length/2;for(let i=0;i<n;i++){x+=b.p[2*i]/n;z+=b.p[2*i+1]/n}const [u,v]=turn(x,z),q=((x*13.7+z*7.1)%1+1)%1,tall=b.h>70
- return {...b,h:b.h*1.08,p:b.p.map((c,i)=>i%2?c-z+v:c-x+u),...(q<.5&&b.h<230?{k:2,m:'',c:masonry[floor(q*2*masonry.length)],n:''}:tall?{k:2,c:['#7f9aa8','#54707f','#8fa3a8','#3f5661','#a9b3b2'][floor(q*97)%5]}:{})}
-}
+// The city itself is web/skyline/newyork.ts. Of the survey only the near shores are left.
+const town=(b:Building,far:boolean)=>far?undefined:b
 export const newyork:Setting={
  roofs:{1:{build:stand,way:'brick',open:shade,full:.8}},build,
  fair:{open:[false,false,true,false],clear:[640,42,30,24],halls:2,shops:1,boxes:1,rows:[],cameras:[[51.8,68.5,0]]},
- land:{keep:(x,z,h)=>z>-63&&!(h>20&&x<-130&&x>-160&&z>80&&z<110)&&!(x>45&&z<8&&x<420&&(h<1||h>9))&&!(x>45&&x<74&&z<64)&&!(x<-44&&x>-84&&abs(z)<66),town,quay,mark:m=>{if(m.k!=='freedom')return m;const [x,z]=turn(m.x,m.z);return {...m,x,z}},
-  built:[...deco(14,820,46,282,'#ead9b6'),...deco(24,760,40,228,'#d6bb90'),...deco(5,900,44,248,'#efe4c9'),...deco(31,800,38,196,'#bd8262'),...deco(20,1000,42,300,'#e0cfab'),...shore],
-  plants:[...[[-23,-81.5,8.5],[8.6,-81.2,10],[33,-80.8,7.6],[66,-83,9.5]].map(([x,z,h],i)=>({kind:'olive' as const,x,z,h,w:h*.62,yaw:i*2.1,tint:.95+.1*(i%3),up:.3})),...Array.from({length:4},(_,i)=>({kind:'olive' as const,x:80+4*sin(i*3),z:14+i*15,h:12+3*sin(i*7),w:5.4,yaw:i,tint:.9+.2*sin(i*5)}))]}
+ land:{keep:(x,z,h)=>z>-63&&!(h>20&&x<-130&&x>-160&&z>80&&z<110)&&!(x>45&&z<8&&x<420&&(h<1||h>9))&&!(x>45&&x<74&&z<64)&&!(x<-44&&x>-84&&abs(z)<66),town,quay,city,mark:m=>m.k==='freedom'?undefined:m,
+  plants:[...[[-23,-81.5,8.5],[5.2,-81.2,9],[33,-80.8,7.6],[66,-83,9.5]].map(([x,z,h],i)=>({kind:'olive' as const,x,z,h,w:h*.62,yaw:i*2.1,tint:.95+.1*(i%3),up:.3})),...Array.from({length:4},(_,i)=>({kind:'olive' as const,x:80+4*sin(i*3),z:14+i*15,h:12+3*sin(i*7),w:5.4,yaw:i,tint:.9+.2*sin(i*5)}))]}
 }
