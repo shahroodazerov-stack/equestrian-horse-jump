@@ -42,6 +42,7 @@ import {spokenWhy} from './replay/why'
 import {entry,result} from './ring/announcer'
 import {Starter} from './ring/box'
 import {against} from '../interface/gap'
+import {Beside} from './beside'
 import {Welcome,welcome} from './ring/welcome'
 import type {Situation} from './situation'
 import {wordInLane,type Past} from './trainer/lane'
@@ -84,7 +85,7 @@ function isNew(land:boolean){
 }
 // Home across the country. Nobody rides out there, so the people at the finish are told here
 // what they have seen, and whoever has won it hears the horns with the word of the winner.
-let known:Situation|undefined
+let known:Situation|undefined,beside=new Beside()
 // A dressage test has a judge instead of poles, and the two follow him (web/show/court).
 let test:CourtTalk|undefined
 const tested=(run:Run)=>!!run.judge&&app.cfg.commentary&&app.lessonAt<0&&!app.rehearsal&&!atHome(run.course)&&!skillOf(run.course)
@@ -173,11 +174,11 @@ onRide({
   }
   if(!wanted())return
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
-  booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
+  beside=new Beside();booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
  },
  event(e,run,live){if(live)booth?.event(e,run.s)},
  step(run,live){
-  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against);else if(!turning&&run!==shown)start()
+  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
   if(live&&run.course.land)starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!booth||words[0]?.until<=run.s[0]&&!speaker.speaking,el('hud'))
  },
  end(ride,run){
