@@ -333,7 +333,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     }
     // Sun-bleached tips and shadowed roots along each strand.
     // On a pale coat a dark gap between two hairs shows more: clipped hair, not a winter coat.
-    dye*=clamp(1.+.80*tone+mix(.46,.30,greyish)*hideFine,.4,1.8);
+    dye*=clamp(1.+.80*tone+mix(.46,.28,smoothstep(.10,.24,coatTone.g))*hideFine,.4,1.8);
     // White markings show pink skin where the hair is thin.
     float limb=front>.5?(side<.5?socks.y:socks.w):(side<.5?socks.x:socks.z),higher_=front>.5?(side<.5?sockOwn.y:sockOwn.w):(side<.5?sockOwn.x:sockOwn.z);limb+=higher_*smoothstep(.09,.24,limb);
     float edge=limb+.016*cloudB+.010*tuft_+.012*cloudA-.02*(R.x-centre)+step(.2,limb)*(.085*(cloud3(R*vec3(26.,6.,26.)+limb*9.)-.5)-.10*(R.x-centre));
@@ -720,7 +720,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      vec3 to_=normalize(vViewPosition),sky_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),half_=normalize(sky_*1.15+to_),lie_=normalize(strandT-normal*.12);
      float square_=dot(half_,lie_),band_=.12+.88*exp2(-mix(5.,9.,hideInk)*square_*square_),flat_=1.-saturate(dot(normal,to_)),flat2_=flat_*flat_;
      float sheen_=(.056+.46*flat2_*flat2_)*band_*smoothstep(-.35,.75,dot(normal,sky_))*furry*mix(.35,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp));
-     sheen_*=(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*max(.2,1.+1.15*hideGlint)*(1.+.8*hideSweat)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.62,1.,smoothstep(.55,1.05,R.y))*mix(1.,.62,hideInk)*(1.+.35*bloom_)*(1.-.45*face_);
+     sheen_*=(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*max(.2,1.+1.15*hideGlint)*(1.+.8*hideSweat)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.62,1.,smoothstep(.55,1.05,R.y))*mix(1.,.90,hideInk)*(1.+.35*bloom_)*(1.-.45*face_);
      // Brown hair gives the sky back warm. Blue strokes on a chestnut neck looked like chalk.
      vec3 through=mix(vec3(1.),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),mix(.72,.25,hideInk));
      reflectedLight.indirectSpecular+=(irradiance+iblIrradiance)*RECIPROCAL_PI*1.5*through*max(0.,sheen_);
