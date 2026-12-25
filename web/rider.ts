@@ -186,7 +186,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
- function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying,stood?:number},loose=false){
+ function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,rise?:readonly [number,number],vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying,stood?:number},loose=false){
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
@@ -225,7 +225,8 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    half(at['Hip'+S].matrix,pelvis,at['Thigh'+S].matrix,a.hp,hp);at['Hip'+S].matrixWorldNeedsUpdate=true
    l.shoe.updateMatrix();A.multiplyMatrices(l.shoe.matrix,a.foot);set(at['Foot'+S],A);set(at['Iron'+S],irons[i]?B.multiplyMatrices(irons[i]!,a.iron):A)
    // The skirts of the coat swing from the small of the back.
-   A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
+   // When he folds the cloth runs up over the seat and is drawn together there: rise, left and right.
+   {const up=life.rise?.[i]??0;A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);if(up)A.multiply(B.makeScale(1+.05*up,1-up,1+.10*up))}n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
   })
   if(dressage&&tailed)layTails(tailed,bones,own.length,life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)

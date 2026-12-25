@@ -122,7 +122,9 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // be a camera that slips. Every horse of the core hangs by up to .55 when nobody takes the reins up,
  // and lets go of it within a stride when somebody does: so this one alone comes in later than the others. The neck is held straight in front of him, or it would be the sign of a rein.
  const g=hang
- add(m,g,{bank:.225,aside:.120,bend:.17,face:.05,tilt:.14,swing:-.105,yaw:-.120,roll:.075})
+ // He hangs for whole seconds of a round, at the canter, where a body leans as far as the turn asks for and no further: with
+ // three times as much he went 11 degrees over on a straight line and stood up in the turn to the other side.
+ add(m,g,{bank:.085,aside:.030,bend:.20,face:.05,tilt:.10,swing:-.105,yaw:-.080,roll:.035})
  add(m,Math.abs(g),{neck:-.035,head:.055,up:-.034,jaw:.14,step:-.08})
  m.ears[g>0?1:0]-=.35*Math.abs(g)
  if(cross){
@@ -151,7 +153,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // every stride and as even as a bell, and the hind feet step on into the prints of the forefeet. The tail is
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
  const bell_=Math.sin(phase-.6),free_=1-.6*round
- add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.085*leaps*reach(phase),under:.10-.05*round,
+ add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
   swish:.56*Math.sin(phase+.4),roll:.010*bell_,yaw:-.012*Math.sin(phase-.2),aside:.014*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.

@@ -31,9 +31,9 @@ export function tussocks(){
  return made=t
 }
 // How each landscape is grazed: height of the tussocks, sheep paths, bracken
-// (and its colour), scree, molehills.
-export const grazed:Record<string,{rough:number,paths:number,bracken:number,fern:readonly[number,number,number],scree:number,moles:number}>={
- alps:{rough:.72,paths:.9,bracken:.0,fern:[.10,.13,.03],scree:1,moles:0},
+// (and its colour), scree, molehills, and banks where grass, stones and sage hang down the slope.
+export const grazed:Record<string,{rough:number,paths:number,bracken:number,fern:readonly[number,number,number],scree:number,moles:number,hang?:number}>={
+ alps:{rough:.72,paths:.9,bracken:.0,fern:[.10,.13,.03],scree:1,moles:0,hang:1},
  jungle:{rough:.8,paths:.25,bracken:.5,fern:[.055,.12,.02],scree:0,moles:0},
  autumn:{rough:.5,paths:.5,bracken:.42,fern:[.165,.086,.034],scree:0,moles:.8},
  blossom:{rough:.45,paths:.4,bracken:.12,fern:[.10,.15,.03],scree:0,moles:.8},

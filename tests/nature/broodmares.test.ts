@@ -49,3 +49,19 @@ for(const c of trails.filter(c=>c.land==='bluegrass'))for(const low of [false,tr
  console.log(low?'low':'high',n,'horses at',places.map(p=>r.near(p.x,p.v).toFixed(0)+' m').join(', '),'most triangles',most,'calls',calls,'beside him',beside.toFixed(0),'m, moved',far.toFixed(0),'m, fastest',fastest.toFixed(2))
 }
 assert.ok(seen>=9,'a herd and not a few: '+seen)
+// In Montana the band breaks out of the trees and races him along a rail fence: never nearer to the ride than twelve
+// metres, at least six seconds of it before his eyes, and twice the same when he rides the same.
+for(const c of trails.filter(c=>c.land==='alps'))for(const low of [false,true]){
+ const r=relief(c)!,places=paddocks(r,clearings(r)),root=new T.Group(),clock={value:0},herd=mares(root,r,places,clock,low)!,way=wayOf(r),s=new Float32Array(64),p:[number,number,number]=[0,0,0],M=new T.Matrix4(),eye=new T.Vector3(),pace=10.4
+ const stand=(m:number)=>{
+  way.point(m,0,p);const [x,v,a]=p;s[0]=m/pace*120;s[1]=x;s[2]=v;s[3]=Math.PI/2-a;s[4]=pace;clock.value=m/pace;herd.meet(s);const cx=x-6*Math.cos(a),cv=v-6*Math.sin(a);herd.roam(eye.set(cx,r.height(cx,cv)+2.6,-cv))
+  let seen=0,tris=0,where='';for(const o of root.children as T.InstancedMesh[]){if(!o.visible)continue;tris+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3*(o.count??1)*(o.castShadow?2:1);if(o.name!=='Mares and foals')continue
+   for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const X=M.elements[12],V=-M.elements[14],d=Math.hypot(X-cx,V-cv),b=Math.atan2(V-cv,X-cx)-a;assert.ok(r.near(X,V)>=12,`a horse runs ${r.near(X,V).toFixed(1)} m from the ride`);where+=X.toFixed(2)+' '+V.toFixed(2)+' ';if(d<62&&Math.abs(Math.atan2(Math.sin(b),Math.cos(b)))<.68)seen++}}
+  return {seen,tris,where}
+ }
+ let long=0,most=0;const once=new Map<number,string>()
+ for(let m=120;m<420;m+=2){const e=stand(m);most=Math.max(most,e.tris);if(e.seen>=(low?4:8))long+=2;once.set(m,e.where)}
+ assert.ok(long/pace>=6,`the band is seen for ${(long/pace).toFixed(1)} s`);assert.ok(most<=(low?22500:90000),'triangles of the band: '+most)
+ for(let m=120;m<420;m+=2)assert.equal(stand(m).where,once.get(m),'the same ride, the same band')
+ console.log(`Montana${low?' on Performance':''}: ${(long/pace).toFixed(1)} s before his eyes, at most ${most|0} triangles`)
+}

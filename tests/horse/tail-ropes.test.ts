@@ -10,6 +10,7 @@ import {follow} from '../../web/horse/life'
 import {pointAt} from '../../web/horse/rig-points'
 import {ridden} from '../../tools/shoot/scripted'
 import {setWorld} from '../../web/physics/module'
+import {hang} from '../../web/wardrobe'
 const {pair}=await import('../../web/pair')
 const run=ridden({rider:'paces',version:25}),model=await mare(false),make=()=>pair(model,0,run.course.mode,false,run.course)
 const plain=make(),p=new Vector3(),q=new Vector3()
@@ -54,3 +55,7 @@ console.log('ms for a pose',+each.toFixed(2),'with a leap',+leapt.toFixed(1))
 // Carried high, with the rider in rhythm and the horse in a frame, the hair still falls from the dock and does not fly level.
 {let back=0,down=0;const lofty=make();for(let t=1820;t<2030;t+=3){at(lofty,t,{161:.8,156:1});if(t>1900){const e=ends(lofty);back+=e.back;down+=e.down}}
  const below=Math.atan2(down,back)*180/Math.PI;console.log('carried high it hangs',+below.toFixed(1),'degrees below level');assert(below>38,'a carried tail flies level')}
+// Cut level or left full, no lock is longer than its hair: one that ends above the last point of the ropes was drawn on past it, and flew off.
+for(const tail of ['banged','full']){hang({horses:[{tail}]});const a=make();let far=0;for(const t of [340,640,900,2100]){const p=at(a,t);for(let i=0;i<p.length;i+=3)far=Math.max(far,Math.hypot(p[i]-p[0],p[i+1]-p[1],p[i+2]-p[2]))}
+ console.log(tail,'reaches',+far.toFixed(2),'m');assert(far<(tail==='full'?1.65:1.35),`the ${tail} tail reaches ${far} m from the dock`)}
+hang(undefined)

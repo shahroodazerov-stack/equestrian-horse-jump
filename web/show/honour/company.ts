@@ -8,6 +8,7 @@ import {dice,pickOf} from '../../../content/people'
 import {stock,turnouts,type Horse,type Rider} from '../../../content/wardrobe'
 import {subject} from '../../broadcast'
 import {builds} from '../../horse/build'
+import {lookOf} from '../../wardrobe'
 import {soakPair} from '../../light/soak'
 import {separate,withDetail} from '../../mesh'
 import {pair} from '../../pair'
@@ -79,7 +80,7 @@ function short(root:T.Object3D){
 export const ready=()=>MeshoptSimplifier.ready
 export type Friend={actor:Actor,drop:()=>void}
 export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined):Friend{
- const look=looksOf(who,taken,course.entry?.rider)
+ const look=who.pair===undefined?looksOf(who,taken,course.entry?.rider):{...lookOf(who.pair),build:builds[who.pair]}
  // Drawn over a course of nobody, or it would wear the coat of the player's career.
  const actor=withDetail(true,()=>pair(model,look.mount,course.mode,true,{...course,entry:undefined},false,look)),root=actor.root
  separate(root);short(root);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
