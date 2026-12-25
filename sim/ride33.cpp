@@ -161,6 +161,7 @@ struct World{
  float mood,aside,idea,ideaPace,ideaSide;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
  float word;                   // the rider asks for the other lead with everything he has, seconds left
+ float wavers,fears;             // how far he is in it, and how much of it one can feel coming, long before the last strides
  float unsure,leansTo;          // how much he doubts this fence in this stride, and to which side he would run past it
  float used;                   // how much of what the ground can hold his feet ask of it
  float swung;                  // how he turns, without the swing of each stride
@@ -763,6 +764,19 @@ void wavers(int i,float will,int cause){
   if(s.since<0){s.since=0;s.from=s.dist;s.doubts=cause;}else s.since+=1;
   if(w.leansTo==0)w.leansTo=fabsf(s.offset)>.10f*g.width?sign(s.offset):chance(i,46)<.5f?-1:1;
  }else if(s.since>=0)s.since+=1;
+}
+// What he would say to this fence if he had to say it now, as he is and as he comes, with a good spot in front of
+// it. In the hand and in the back one feels it five strides away, when there is still time to put him in front of
+// the leg, to straighten him or to steady him. He decides later, and this has no part in it.
+float foresees(){
+ if(s.focus<0||s.air>=0||s.gait<=0||w.duck!=0||s.start<0||s.dist>26||s.status)return 0;
+ const int i=int(s.focus);const Gate&g=gates[i];
+ const float align=max(0.f,sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv);
+ const Arc a=idea(g,s.speed,1);
+ const float high=max(usual(g),needs(a,i,s.spot,max(.5f,align),hump(g)))/max(.1f,thrust()*a.worth+vault(s.speed)),will=boldness(0)-doubts(g,high,0,align).sum+tune.closes*closes(g);
+ // Slower than this he does not come to a jump at all.
+ const float dies=downs(g)?0:ease(3.3f,2.6f,s.speed)*ease(14.f,8.f,s.dist);
+ return max(ease(.22f,-.12f,will),dies)*ease(26.f,21.f,s.dist);
 }
 // Once in every stride both hind feet come under. Only then can he leave the
 // ground: now, one stride later, or after a short one.
@@ -1662,7 +1676,7 @@ void minds(){
 float locks(){
  if(s.mode!=2||s.air>=0||s.focus<0||s.focus!=s.next||s.dist<1.2f||w.duck!=0)return 0;
  const Gate&g=gates[int(s.focus)];
- return -clamp(s.offset/(.4f*min(3.f,g.width)),-1,1)*(helps(0)?ease(34.f,20.f,s.dist)*(1-.5f*clamp(2.5f*s.wavers)):ease(20.f,13.f,s.dist)*clamp(.15f+.85f*s.trust)*(1-clamp(2.5f*s.wavers)))*(1-.7f*s.against);
+ return -clamp(s.offset/(.4f*min(3.f,g.width)),-1,1)*(helps(0)?ease(34.f,20.f,s.dist)*(1-.5f*clamp(2.5f*w.wavers)):ease(20.f,13.f,s.dist)*clamp(.15f+.85f*s.trust)*(1-clamp(2.5f*w.wavers)))*(1-.7f*s.against);
 }
 void carry(float wanted){
  horse::Horse&b=w.body;
@@ -1685,7 +1699,7 @@ void carry(float wanted){
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
  s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
- s.wavers=follow(s.wavers,w.unsure,2.5f);
+ w.wavers=follow(w.wavers,w.unsure,2.5f);w.fears=follow(w.fears,foresees(),6.f);s.wavers=max(w.wavers,w.fears);
  // The look and the seat tell him where to. Reins and legs are what turns him.
  const float line=(s.mode==2&&helps(0)?1.7f:1.f)*tune.locks*locks();if(helps(1)||turns())s.steer=clamp(s.steer+dt*4*line,-1,1);
  a.look=tune.lookTurns*s.steer+line;a.side=tune.seatTurns*s.steer+.06f*line;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
@@ -1701,8 +1715,8 @@ void carry(float wanted){
  horse::Traits t{};const Nature is=nature();w.fresh=max(0.f,w.fresh-dt*(.45f+.35f*max(0.f,.4f-w.both)));
  t.power=.90f+.20f*w.t.power;t.stride=.93f+.14f*w.t.stride+.035f*is.large-.030f*is.small;t.supple=(.75f+.5f*w.t.scope)*(1-.45f*s.against);
  t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.60f*w.mood+.25f*home*to*w.t.temper+(helps(0)?.3f:1.f)*(is.hot*(.03f+.45f*w.fresh)-.42f*is.lazy*(1-w.drive))
-  -1.1f*s.wavers-1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
- t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+1.5f*s.wavers*w.leansTo+.5f*home*over*(1-.5f*s.trust));
+  -1.1f*w.wavers-1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
+ t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+1.5f*w.wavers*w.leansTo+.5f*home*over*(1-.5f*s.trust));
  const horse::Ground e={s.grip,hill,w.deep,ford*water};
  const int was=b.gait,lead=b.lead;const float phase=b.phase,work=b.work;
  // Short and quick strides, before a fence and after it, are strides of the same body.

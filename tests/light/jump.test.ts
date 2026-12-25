@@ -19,7 +19,8 @@ import {cameraman,type Take} from '../../web/view/cameras'
 ;(document as any).getElementById??=()=>null
 await import('../../web/horse/feature')
 const {pair}=await import('../../web/pair')
-const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),horse=await mare(true)
+// The lens was set to these rounds as they are ridden on riding 32.
+const riding=Math.min(32,newest(0)),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(riding))),horse=await mare(true)
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 // Points on the skin and the clothes of the pair, a few hundred of each piece.
 function skin(root:T.Object3D){
@@ -29,7 +30,7 @@ function skin(root:T.Object3D){
 }
 export type Row={t:number,j:number,horse:number,ahead:number,up:number,back:number,h:number,size:number,top:number,foot:number,left:number,near:number,sky:number,pitch:number,fov:number,pos:T.Vector3,who:string}
 export function film(site:number,track:number,tall:number,seed=7,every=6,comfort=false,shake=.6){
- const c=visit(tall?raised(coursesAt(site)[track],tall):coursesAt(site)[track],site,0,stops[site].sand,false,false),skill=skills.near,version=newest(0)
+ const c=visit(tall?raised(coursesAt(site)[track],tall):coursesAt(site)[track],site,0,stops[site].sand,false,false),skill=skills.near,version=riding
  const run=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,power:90,scope:90,care:85}}),man=new Rider(c,skill,seed)
  const actor=pair(horse,0,0,true,c),eye=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(eye,()=>({blur:1,shake,speed:1,depth:1,side:0})),p=new T.Vector3(),q=new T.Vector3(),rows:Row[]=[]
  ;(actor as any).way.ride=run.rec;const points=skin(actor.root)
