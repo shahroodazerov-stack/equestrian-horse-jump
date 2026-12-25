@@ -13,7 +13,7 @@ const kinds={
  // How wide the cloth is, how much longer than the arm it covers, how stiff a fold is,
  // how thick two layers are, and where the cuff ends.
  wool:{bare:.44,wide:h=>mix(.0430,.0565,soft((h-.040)/.050))+.004*soft((h-.30)/.20),cuff:.042,tight:.0415,long:.534,stiff:.060,far:.110,thick:.0085,slide:.85,turn:.80},
- quilt:{bare:.035,wide:h=>mix(.0415,.0545,soft((h-.030)/.060))+.006*soft((h-.26)/.22),cuff:.032,tight:.0395,long:.588,stiff:.100,far:.200,thick:.0115,slide:.80,turn:.70}
+ quilt:{bare:.035,wide:h=>mix(.0415,.0545,soft((h-.030)/.060))+.006*soft((h-.26)/.22),cuff:.032,tight:.0395,long:.566,stiff:.300,far:.450,thick:.0190,slide:.70,turn:.70}
 }
 const noise=(()=>{let s=1234567;return()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}})()
 // The middle line of the sleeve at `h` metres above the cuff: a point, the way it goes, and the crook side.
@@ -33,7 +33,7 @@ function lay(kind){
  // stands out there in shallow waves that run aslant. The cloth makes folds of them by itself.
  const spare=o.long-all,at=(i,j)=>3*(i*ring+j%ring),much=home.map(h=>h<o.cuff?0:.55+1.0*exp(-(((h-o.cuff-.05)/.055)**2))*(kind==='wool'?1:.25)+.8*exp(-(((h-o.long+bones.upper)/.06)**2))),sum=much.reduce((a,b)=>a+b,0);let gone=0
  const waves=Array.from({length:9},()=>[noise()*2*PI,noise()*2*PI,(noise()-.5)*2.4,noise()]),away=home.map((h,i)=>gone+=spare*much[i]/sum)
- for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const a=j/ring*2*PI,k=at(i,j),h=home[i];let w=0;for(const [f,g,s,l] of waves)w+=sin(2*PI*h/(.026+.022*l)+f+s*sin(a+g));const r=o.wide(h)+(h<o.cuff?0:.0022*w*min(1,much[i]+.2))*soft((h-o.cuff)/.02)+.0006*(noise()-.5);p[k]=h-away[i]-lower;p[k+1]=r*cos(a);p[k+2]=r*sin(a)}
+ for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const a=j/ring*2*PI,k=at(i,j),h=home[i];let w=0;for(const [f,g,s,l] of waves)w+=sin(2*PI*h/(kind==='wool'?.026+.022*l:.070+.050*l)+f+s*sin(a+g));const r=o.wide(h)+(h<o.cuff?0:.0022*w*min(1,much[i]+.2))*soft((h-o.cuff)/.02)+.0006*(noise()-.5);p[k]=h-away[i]-lower;p[k+1]=r*cos(a);p[k+2]=r*sin(a)}
  q.set(p)
  const links=[],add=(a,b,L,k,least)=>links.push([a,b,L,k,least?1:0])
  const round=i=>2*PI*o.wide(home[i])/ring
@@ -77,8 +77,9 @@ function lay(kind){
  }
  // The jags of the net itself go out, twice there and once back, so that the folds keep their height.
  const smooth=x=>{let s=Float64Array.from(x);for(const f of [.5,.5,-.40,.5,.5,-.40]){const t=Float64Array.from(s);for(let i=1;i<rows;i++)for(let j=0;j<ring;j++)for(let c=0;c<3;c++){const k=at(i,j)+c,m=(s[at(i-1,j)+c]+s[at(i+1,j)+c]+s[at(i,j+1)+c]+s[at(i,j+ring-1)+c])/4;t[k]=s[k]+f*(m-s[k])}s=t}return s}
+ const wad=x=>{let s=x;for(let e=0;e<14;e++){const t=Float64Array.from(s);for(let i=1;i<rows;i++)for(let j=0;j<ring;j++)for(let c=0;c<3;c++){const k=at(i,j)+c;t[k]=.5*s[k]+.125*(s[at(i-1,j)+c]+s[at(i+1,j)+c]+s[at(i,j+1)+c]+s[at(i,j+ring-1)+c])}s=t}return s}
  const deg=PI/180;run(.6,15*deg,.35);run(1.0,45*deg,1)
- for(const b of [...bends].reverse()){run(b===bends[bends.length-1]?1.6:1.4,b*deg,1);states[bends.indexOf(b)]=smooth(p)}
+ for(const b of [...bends].reverse()){run(b===bends[bends.length-1]?1.6:1.4,b*deg,1);states[bends.indexOf(b)]=kind==='wool'?smooth(p):wad(smooth(p))}
  // Where each row lies along the arm, the same for all bends, so that one may go from one to the next.
  const mean=new Float64Array(rows+1)
  bends.forEach((b,e)=>{const line=path(lower,b*deg),s=states[e];for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const k=at(i,j);let best=0,least=1e9;for(let w=-10;w<=440;w+=2){const h=w/1000,[x,y]=line(h),d=hypot(s[k]-x,s[k+1]-y);if(d<least){least=d;best=h}}mean[i]+=best/ring/bends.length}})
@@ -88,7 +89,9 @@ function lay(kind){
   // How much light gets in: every other bit of cloth that looks at this one takes some away.
   const N=new Float64Array(3*n),S=new Float64Array(n);for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const a=at(max(0,i-1),j),c=at(min(rows,i+1),j),d=at(i,j+ring-1),h=at(i,j+1),ux=s[c]-s[a],uy=s[c+1]-s[a+1],uz=s[c+2]-s[a+2],vx=s[h]-s[d],vy=s[h+1]-s[d+1],vz=s[h+2]-s[d+2],x=vy*uz-vz*uy,y=vz*ux-vx*uz,z=vx*uy-vy*ux,l=hypot(x,y,z)+1e-12,k=at(i,j);N[k]=-x/l;N[k+1]=-y/l;N[k+2]=-z/l;S[k/3]=l/4}
   {let w=0;for(let j=0;j<ring;j++){const k=at(60,j);w+=N[k+2]*s[k+2]}if(w<0)for(let k=0;k<3*n;k++)N[k]=-N[k]}
-  if(kind==='quilt'){for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const u=j/ring*.33,h=home[i],p=(u+h)/.066,q=(u-h)/.066,e=.5-max(abs(p-Math.floor(p)-.5),abs(q-Math.floor(q)-.5)),k=at(i,j),r=(.0052*clip(e*2.6)**.62-.0026)*soft((h-o.cuff)/.02);for(let c=0;c<3;c++)s[k+c]+=N[k+c]*r}
+  // Wadding does not crumple. What is narrower than a diamond goes out of its folds, and the diamonds stand up as round cushions: how sharp
+  // the seam between them is cut, the net of the cloth is too wide to say, and it came out as a row of teeth. The shader draws that.
+  if(kind==='quilt'){for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const u=j/ring*.33,h=home[i],p=(u+h)/.066,q=(u-h)/.066,k=at(i,j),r=(.0068*(.5-.25*cos(2*PI*p)-.25*cos(2*PI*q))-.0034)*soft((h-o.cuff)/.02);for(let c=0;c<3;c++)s[k+c]+=N[k+c]*r}
    for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const a=at(max(0,i-1),j),c=at(min(rows,i+1),j),d=at(i,j+ring-1),h=at(i,j+1),k=at(i,j),ux=s[c]-s[a],uy=s[c+1]-s[a+1],uz=s[c+2]-s[a+2],vx=s[h]-s[d],vy=s[h+1]-s[d+1],vz=s[h+2]-s[d+2],x=vy*uz-vz*uy,y=vz*ux-vx*uz,z=vx*uy-vy*ux,l=(hypot(x,y,z)+1e-12)*(x*N[k]+y*N[k+1]+z*N[k+2]<0?-1:1);N[k]=x/l;N[k+1]=y/l;N[k+2]=z/l}}
   const dark=new Float64Array(n);for(let a=0;a<n;a++){let w=0;for(let b=0;b<n;b++){if(a===b)continue;const x=s[3*b]-s[3*a],y=s[3*b+1]-s[3*a+1],z=s[3*b+2]-s[3*a+2],d2=x*x+y*y+z*z;if(d2>.0144)continue;const d=sqrt(d2)+1e-9,to=(N[3*a]*x+N[3*a+1]*y+N[3*a+2]*z)/d;if(to<=.02)continue;const fr=-(N[3*b]*x+N[3*b+1]*y+N[3*b+2]*z)/d;if(fr<=0)continue;w+=min(.30,S[b]*fr*to/(PI*d2))}dark[a]=1-min(1,w)}
   for(let i=0;i<=rows;i++){const [x,y,tx,ty]=line(mean[i]);for(let j=0;j<ring;j++){const k=at(i,j),X=s[k]-x,Y=s[k+1]-y,w=4*(i*ring+j);f[w]=X*tx+Y*ty;f[w+1]=-X*ty+Y*tx;f[w+2]=s[k+2]}}

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {Happens,St,stateSize} from '../../content/ride-events'
 import {Pulse} from '../../web/hands/pulse'
-const s=new Float32Array(stateSize);s[6]=3;s[8]=1;s[19]=-1;s[St.Left]=-1
+const s=new Float32Array(stateSize);s[St.Tank]=1;s[11]=.9;s[6]=3;s[8]=1;s[19]=-1;s[St.Left]=-1
 const step=(limb:number)=>({tick:0,type:Happens.Step,index:-1,value:6,limb}) as never
 const p=new Pulse(),beat=(left:number)=>{s[St.Left]=left;return p.event(step(3),s,true)!.much}
 // Three beats: the hind foot that begins, the other foreleg, and the leading one.
@@ -37,4 +37,12 @@ const sent:any[]=[];Object.defineProperty(globalThis,'navigator',{value:{getGame
 const {rumble}=await import('../../web/haptics')
 rumble(0,'land',1,undefined,1.1);rumble(0,'leg',1);rumble(0,'lead',1,[1,1],2.7);assert.equal(sent.length,1);rumble(0,'stop',1);assert.equal(sent.length,2)
 assert.ok(sent.every(e=>e.strongMagnitude<=1&&e.weakMagnitude<=1));rumble(0,'land',0);assert.equal(sent.length,2,'Off is off')
+// Standing he breathes, and one feels each breath once. Tired, and before he stumbles, he lies on his forelegs.
+{const q=new Pulse();q.clear(33);const z=new Float32Array(stateSize);z[19]=-1;z[8]=1;z[11]=.9;z[St.Left]=-1;z[St.Tank]=1
+ const breaths=(tank:number)=>{z[St.Tank]=tank;const f=[];for(let i=0;i<1200;i++){z[0]=i;const a=q.step(z);if(a)f.push(a)}assert.ok(f.every(a=>a.kind==='breath'));return f}
+ const fresh=breaths(1),spent=breaths(.1);assert.ok(fresh.length>=2&&fresh.length<=4,`${fresh.length} in ten seconds`);assert.ok(spent[0]!.much>fresh[0]!.much+.3)
+ z[6]=3;z[4]=5;for(let i=0;i<600;i++){z[0]=i;assert.equal(q.step(z),undefined,'in a canter the feet are enough')}
+ const feet=(tank:number,balance:number)=>{z[St.Tank]=tank;z[11]=balance;return [0,3].map(l=>q.event(step(l),z,true)!.much)}
+ const good=feet(1,.9);for(const [h,f] of [feet(.15,.9),feet(1,.25)])assert.ok(h!<.65*good[0]!&&f!>1.25*good[1]!,`${h} ${f}`)}
+{const q=new Pulse();assert.deepEqual([1,.09,.05,.005,.004,.06,.005,1].map(v=>q.palm(v)?.kind),[undefined,undefined,undefined,'pat',undefined,undefined,'pat',undefined],'each clap once')}
 console.log('The canter, the leg, the hand and the fence are felt')

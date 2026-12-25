@@ -43,7 +43,7 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const map=canvasTexture(w,h,ctx=>{
   const buffer=ctx.createImageData(w,h),show=()=>{buffer.data.set(data);ctx.putImageData(buffer,0,0)}
   // On grass the prints of the others are drawn one by one by the ground itself (nature/treads.ts).
-  if(sand)divots(data,w,h,c,seed,sand,sun,undefined,court?previousTests:undefined)
+  if(court)divots(data,w,h,c,seed,sand,sun,undefined,previousTests)
   if(court){show();return}
   const bare=stands&&data.slice()
   const paint=()=>{

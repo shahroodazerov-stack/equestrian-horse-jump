@@ -25,7 +25,7 @@ export type Shape={n:number,
 // the fourth number, and its own small picture.
 export type Far={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,index:Uint16Array}
 // How many people there are, and so how many layers each of the three sheets has.
-export const heads=105
+export const heads=111
 // Two people who share a card: which figures they are, how both stand, and the
 // quiet colour of the second.
 export type Couple={of:[number,number],quiet:number,acts:[string,string],turns:[Float32Array,Float32Array]}

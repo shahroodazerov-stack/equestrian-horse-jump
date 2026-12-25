@@ -4,6 +4,7 @@
 // worked out after them and before the picture, so it is never a picture late.
 import * as T from 'three'
 import type {pair} from '../../pair'
+import {coat as coatNamed} from '../../../content/coats'
 import {ear} from '../../people/ride-moments'
 const {sin,cos,PI}=Math
 type Point=[number,number]
@@ -29,8 +30,20 @@ function bowl(){
  return g
 }
 const handle=(side:number)=>new T.TubeGeometry(new T.CatmullRomCurve3(loop.map(([x,y])=>new T.Vector3(side*x,y,0))),44,.0068,9)
-export function cup(actor:ReturnType<typeof pair>){
- const silver=new T.MeshStandardMaterial({color:new T.Color().setRGB(.77,.765,.745),metalness:1,roughness:.12}),shapes=[bowl(),handle(-1),handle(1)],root=new T.Group(),[left,right]=actor.limbs.map(l=>l.hand)
+// jacket: the colour of the coat it is held before, #rrggbb. coat: the horse, by its name in content/coats.ts.
+export function cup(actor:ReturnType<typeof pair>,{jacket='#1c2741',coat='darkbay'}:{jacket?:string,coat?:string}={}){
+ const silver=new T.MeshStandardMaterial({color:new T.Color().setRGB(.77,.765,.745),metalness:1,roughness:.10}),shapes=[bowl(),handle(-1),handle(1)],root=new T.Group(),[left,right]=actor.limbs.map(l=>l.hand)
+ // Silver is dark and bright side by side. What stands nearest to it is in no picture of the hall: the coat over it, the neck
+ // of the horse before it and the shadow under it. Without them it was a cup of porcelain.
+ const near={coat_:{value:new T.Vector3(0,1,0)},neck_:{value:new T.Vector3(1,0,0)},cloth_:{value:new T.Color(jacket).multiplyScalar(.55)},hide_:{value:new T.Color().fromArray(coatNamed(coat).coat).multiplyScalar(.6)}}
+ silver.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,near);s.fragmentShader='uniform vec3 coat_,neck_,cloth_,hide_;\n'+s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  {vec3 r_=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);float all_=dot(reflectedLight.indirectSpecular,vec3(.2126,.7152,.0722)),near_=.35+.65*min(1.,all_);
+   reflectedLight.indirectSpecular*=mix(.30,1.18,smoothstep(.10,.62,all_));
+   reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,cloth_*near_,.90*smoothstep(.60,.80,dot(r_,coat_)));
+   reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,hide_*near_,.86*smoothstep(.70,.86,dot(r_,neck_)));
+   reflectedLight.indirectSpecular*=mix(.26,1.,smoothstep(-.78,-.10,r_.y));}`)}
+ silver.customProgramCacheKey=()=>'silver-1'
  for(const g of shapes){const m=new T.Mesh(g,silver);m.name='Rider cup';m.castShadow=m.receiveShadow=true;m.frustumCulled=false;root.add(m)}
  const a=new T.Vector3(),b=a.clone(),across=a.clone(),up=a.clone(),out=a.clone(),turn=new T.Matrix4(),lean=new T.Vector3()
  // From one hand to the other is one axis of it. The other two follow the thumbs, and it stands nearly upright.
@@ -44,7 +57,11 @@ export function cup(actor:ReturnType<typeof pair>){
   root.quaternion.setFromRotationMatrix(turn.makeBasis(across,up,out));root.position.addVectors(a,b).multiplyScalar(.5).addScaledVector(up,-grip)
   if(carried.at&&carried.his){given.copy(actor.root.matrixWorld).invert().multiply(carried.at).decompose(place,turned,size);root.position.lerp(place,carried.his);root.quaternion.slerp(turned,carried.his)}
  }
- root.updateMatrixWorld=()=>{fit();own(true)}
+ const chest=new T.Vector3(),here=new T.Vector3()
+ root.updateMatrixWorld=()=>{
+  fit();own(true);here.setFromMatrixPosition(root.matrixWorld);actor.root.localToWorld(chest.set(-.05,1.95,0));near.coat_.value.subVectors(chest,here).normalize()
+  actor.root.localToWorld(chest.set(1.05,1.75,0));near.neck_.value.subVectors(chest,here).normalize()
+ }
  root.name='Cup';actor.root.add(root)
  return {root,carried,drop(){root.removeFromParent();for(const g of shapes)g.dispose();silver.dispose()}}
 }
