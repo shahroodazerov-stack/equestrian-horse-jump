@@ -24,3 +24,25 @@ export function left(tick:number,events:readonly Told[]=[]){
  }
  return {body:1-.85*body,neck:1-.85*neck}
 }
+// ---- What it does to him ---------------------------------------------------------------
+// The body goes down by the size of the stumble. The fright does not: a nose at the sand is a fright, however small the core calls
+// it. Both ears fall back while he hangs there, and the everyday life of his ears is out of it: one of them stood pricked before.
+// When he has his feet again one ear stays with his rider for a good second, the other goes ahead to what comes next, his eye is
+// wide, and he blows out once. With the next take-off he has forgotten it.
+export type Fright={much:number,ears:readonly [left:number,right:number],lid:number,white:number,nostril:number,heave:number,puff:number}
+const swell=(t:number,a:number,b:number,c:number)=>t<=0?0:smooth(t/a)*(1-smooth((t-a-b)/c))
+export function fright(time:number,size:number,left:boolean):Fright{
+ const f=smooth(size/.45),d=down(size),low=swell(time,.11,d-.18,.26),later=time-d,on=1-smooth((later-1.15)/.6),listens=-.72*low-.50*(1-low),ahead=-.72*low+.55*(1-low)
+ return {much:f*smooth(time/.08)*on,ears:left?[listens,ahead]:[ahead,listens],lid:-.45*f*swell(time-.04,.12,d+.15,.8),white:.8*f*swell(time-.04,.12,d,.7),
+  nostril:.85*f*swell(later+.10,.25,.5,.9),heave:.55*f*swell(later+.15,.3,1.1,1.2),puff:.9*f*swell(later-.42,.05,.10,.30)}
+}
+// The last one of the ride at this tick, if he still feels it.
+export function scared(tick:number,events:readonly Told[]=[]):Fright|undefined{
+ let again=1
+ for(let i=events.length-1;i>=0;i--){
+  const e=events[i],t=(tick-e.tick)/120;if(t<0)continue;if(t>3)break
+  if(e.type===Happens.TakeOff)again=Math.min(again,1-smooth(t/.12))
+  if(e.type===Happens.Stumble&&(e.limb??1)%2){const f=fright(t,e.value??0,(e.limb??1)<2);return f.much&&again?{...f,much:f.much*again}:undefined}
+ }
+ return undefined
+}
