@@ -54,8 +54,9 @@ export function neigh(p:Place,k:number){
  return h%7<(p.hall?2:3)?{at:(k+.1+.8*((h>>>8)%256)/256)*31,take:(h>>>16)%3,pan:-.62+.2*((h>>>12)%8)/7,db:-46+5*p.near-(p.hall?3:0)-4*((h>>>19)%8)/8}:undefined
 }
 // How loud the bed is, K-weighted and before the bus: at a break between rounds,
-// and how far a hush takes it down. A hoof has −28.
-export const level=(p:Place,mood:number)=>-41+6*Math.log10(p.size)+(p.hall?1:0)-22*(1-mood)**1.35
+// and how far a hush takes it down. A hoof has −28. Under a roof everybody is heard, and a full hall
+// that lies 13 dB below the horse sounds empty.
+export const level=(p:Place,mood:number)=>-39.5+6*Math.log10(p.size)+(p.hall?3.5:0)-22*(1-mood)**1.35
 const shape=(u:number)=>Math.sin(Math.PI/2*Math.min(1,Math.max(0,u)))
 type Voice={gain:GainNode,pan:StereoPannerNode,next:number,db:number}
 // No two beds begin within so many seconds. A ride at six times its speed would
