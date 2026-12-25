@@ -29,9 +29,10 @@ With little motion chosen in the settings there is no wipe, one speed (0.25), on
 | rail | A rail fell | The one with the clearest reason: the largest cause stands furthest above the next |
 | water | A foot in the water | The first |
 | stop | A refusal, and the round went on | The first |
+| lost | No faults, and the leader was quicker by 0.3 s or more on the way to a fence (`against.ts`) | Where the most time went |
 | touch | Touched, and it stayed up | The hardest |
-| bold | A stride left out, or a take-off far out | The most |
-| turn | A turn on less than 16 m, and more than 0.8 m shorter in radius than the track | The shortest against the track |
+| bold | A stride left out, or a take-off far out, and no time lost there against the leader | The most |
+| turn | A turn on less than 16 m, more than 0.8 m shorter in radius than the track, and no time lost there against the leader | The shortest against the track |
 | last | None of these | The last fence |
 
 A finished round with exactly one rail always gives that rail. The test rides over a hundred rounds to hold it to that.
@@ -117,6 +118,7 @@ The leader's ride is no recording. `web/show/both/lead.ts` finds one with the ti
 | `web/director.ts` | The cut of a round and of a fence |
 | `web/show/replay/stock.ts` | One pass over a ride: every jump and refusal, and where body and hoofs were in each tick |
 | `web/show/replay/decisive.ts` | Which fence |
+| `web/show/replay/against.ts` | The seconds from fence to fence, yours and the leader's |
 | `web/show/replay/why.ts` | The reason and its words |
 | `web/show/replay/pace.ts` | The speed |
 | `web/show/replay/shots.ts` | The cameras and what stands in their way |
