@@ -45,7 +45,8 @@ export function beatMark(){
  runs=false
  // The last good one is still shown before they go.
  if(!now||app.cfg.showBeat===1&&app.cfg.hasBeat&&now.hit!=='met')return hide()
- const text=now.hit?words[now.hit]:'',key=hint('jump')+text
+ // The word after a fence stands alone. The bars show by themselves how far he was off.
+ const text=now.hit&&!el('hud')?.classList.contains('telling')?words[now.hit]:'',key=hint('jump')+text
  if(key!==said||!box.firstChild){box.innerHTML=`${hint('jump')}<span class="run"><i></i><i></i></span><b>${text}</b>`;said=key}
  box.className=now.still?now.hit!:'';box.hidden=false;seen=true
  // Past each other they are never far apart: half a bar more is late.

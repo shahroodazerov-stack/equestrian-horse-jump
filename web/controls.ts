@@ -107,7 +107,7 @@ const legs=165
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
- private thumb=new Heading();private repeat=0;private heading='';private pulled=false;private backing=false
+ private thumb=new Heading();private repeat=0;private turned=0;private heading='';private pulled=false;private backing=false
  private body=new Body();private pad25=noPad();private lean=0
  // The buttons of the other controllers. When the one in charge was last used, whether anybody
  // has given an aid in this ride, and for how many pictures each has ridden, the keys as -1.
@@ -301,9 +301,11 @@ export class Input{
    // One hand on the right half has only that stick.
    const at=only?.own?sticks(this.cfg).steer:0,sx=pad.axes[at]||0,sy=pad.axes[at+1]||0
    const way=directions.find(([i,sign,k])=>v[i]||(k==='go-up'||k==='go-down'?Math.abs(sy)>=Math.abs(sx)&&sy*sign>.55:Math.abs(sx)>Math.abs(sy)&&sx*sign>.55))?.[2]??''
-   const now=performance.now()
-   if(way!==this.heading){this.heading=way;this.repeat=now+380;if(way)this.action(way)}
-   else if(way&&now>this.repeat){this.repeat=now+95;this.action(way)}
+   // The time it has been held is counted in pictures, 50 ms for each at the most: when the page
+   // hangs while it is down, one short press is still one line.
+   const now=performance.now();this.repeat-=Math.min(50,now-this.turned);this.turned=now
+   if(way!==this.heading){this.heading=way;this.repeat=380;if(way)this.action(way)}
+   else if(way&&this.repeat<0){this.repeat=95;this.action(way)}
   }
   this.prev=v
  }
