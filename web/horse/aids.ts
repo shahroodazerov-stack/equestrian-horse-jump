@@ -23,10 +23,9 @@
 // the croup is, on which side the neck comes out beside him, what the tail does.
 import {clip} from '../mesh'
 import {liftOf} from './stride-behind'
-import {readiness} from './gait-change'
 import {Happens,St} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
-import {changeOf,steady} from './gait-change'
+import {changeOf,readiness,steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
 import {galloping} from './field-form'

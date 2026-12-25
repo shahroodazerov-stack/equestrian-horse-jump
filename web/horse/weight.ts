@@ -16,13 +16,13 @@
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
 import {holds,since as strides} from '../jump/landing'
-import {coasts,ebbs,keeps,rears,stretches,was} from '../jump/takeoff'
+import {coasts,ebbs,keeps,rears,settles,stretches,was} from '../jump/takeoff'
 import {freed,goesInto} from '../jump/together'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
 import {begun} from './gait-trunk'
-import {notYet,readiness,stillThere} from './gait-change'
+import {letGo,notYet,readiness,stillThere} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {Aid,since} from './aids'
 import {study} from './pace-change'
@@ -37,9 +37,10 @@ export function effort(s:Float32Array,h:number,version:number){
 export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left?:number){
  const g=c.g[s[24]]
  if(study.off||version<22||c.mode===1||!g)return
+ // One more short stride after all: from 26 on rearing in gait-change.ts takes the forehand down from where it was drawn.
  // left is how many strides there were still to go when he said no: from there it lets go. From 26 on whoever has seen him
  // come knows it better, with the speed that he had, and nothing of it changes in the tick of the no.
- const air=s[19]>=0
+ const air=s[19]>=0,let_=version>=strides&&version<26&&c.mode!==2&&stopped>=9?letGo(s):undefined;if(let_)m.pitch+=settles(let_.ready,let_.ticks)
  const said=stopped<1,there:ReturnType<typeof stillThere>=air||said&&version<26?{s,left:1}:stillThere(s,version),near=air?undefined:approach(c,there.s),came=!said?undefined:there.v??(version>=26&&near?.last?s[4]:undefined)
  const no=said&&left!==undefined&&came===undefined
  if(!air&&!no&&!near?.last)return

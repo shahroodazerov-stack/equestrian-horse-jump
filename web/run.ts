@@ -292,11 +292,11 @@ export class Run{
   // a second, lands so and goes into the next turn from there in a quarter of one. He came down with the lean of the turn before
   // the fence, and his croup went 5 cm out and back at once.
   const flies=this.rec.version>=landings&&this.course.mode!==2&&s[19]>=0;this.stands=flies?0:Math.min(30,this.stands+1)
-  // Where he runs past a fence or refuses it in a turn, the core turns the other way from one tick to the next. Half a ton leans over in
-  // a third of a second. In a good round the limit is met two or three times.
-  const more=flies?-.07*this.demand:.38*Math.min(1,.03+.032*this.stands)*(s[32]-this.demand),most=this.rec.version<26?9:.045
-  this.demand+=Math.max(-most,Math.min(most,more))
-  this.tilt+=.38*(this.demand-this.tilt)
+  // From 26 on he leans over as fast as half a ton can, a fifteenth of a second behind the turn: where he runs past a fence or refuses
+  // it in a turn, the turn goes the other way from one tick to the next. There it takes him a third of a second.
+  const own=this.rec.version<26,rate=own?.38:.22,most=own?9:.045
+  this.demand+=flies?-.07*this.demand:Math.max(-most,Math.min(most,rate*(own?1:Math.min(1,.03+.034*this.stands))*(s[32]-this.demand)))
+  this.tilt+=rate*(this.demand-this.tilt)
   if(s[19]<0)this.prepared=Math.max(this.prepared-.08,Math.min(this.prepared+.08,s[36]))
   if(s[0]>this.collected){
    if(!judge)for(let i=0;i<4;i++){
