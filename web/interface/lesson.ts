@@ -77,7 +77,7 @@ export class Lesson{
  count=0                    // canter strides since the last landing
  private eye=new Eye()
  lean=0;leant=0                     // how much he leant on the hand since the last landing
- private beats=0;private last=9;private struck=0;private missed=0;private took=0;private gave=9;private tick=0
+ private beats=0;private last=9;private asked=0;private struck=0;private missed=0;private took=0;private gave=9;private tick=0
  round=new Round()
  went=false                 // his weight went forward as the horse left the ground
  ridden=0                   // and between the last landing and the last take-off, 0 if he came in halfway
@@ -120,7 +120,7 @@ export class Lesson{
  private feel(){
   const s=this.run.s,dt=Math.max(0,Math.min(.2,(s[0]-this.tick)/120));this.tick=s[0]
   const leg=s[St.Leg];this.last+=dt;this.missed=Math.max(0,this.missed-dt);this.gave+=dt
-  if(leg>.9&&this.struck<=.9){const met=s[St.Beat]>.5;this.last=0;if(met){this.beats++;this.missed=0}else this.missed=1.8;if(this.number===0&&this.beats>=enough.beats)this.met.add(-4)}
+  if(leg>.9&&this.struck<=.9){const met=s[St.Beat]>.5;this.last=0;this.asked++;if(met){this.beats++;this.missed=0}else this.missed=1.8;if(this.number===0&&this.beats>=enough.beats)this.met.add(-4)}
   this.struck=leg
   const input=this.run.rec.steps.at(-1)?.input,held=(input?.[3]??0)>.3
   if(s[19]>=0&&s[19]<.35&&(input?.[4]??0)>.3)this.went=true
@@ -147,7 +147,7 @@ export class Lesson{
   const {run,course:c}=this,s=run.s,t=this.t
   if(run.finished)return false
   this.feel()
-  if(s[5]!==this.gait){if(this.gait>=3)this.fell=true;this.gait=s[5];this.from=t}
+  if(s[5]!==this.gait){if(this.gait>=3)this.fell=true;this.gait=s[5];this.from=t;this.asked=0}
   if(this.number===0){if(s[6]>0&&s[4]>.6)this.met.add(-1);if(s[6]===2)this.met.add(-2);if(s[6]>=3){this.met.add(-1);this.met.add(-2);this.met.add(-3)}}
   if(this.away){
    if(s[0]>=this.away.at)return this.again()
@@ -215,7 +215,7 @@ export class Lesson{
   const tried=this.tries.get(index)??1,n=tried+(this.back>4?2:0)
   // Where even the horse alone does not get out of it twice, the place is lost: it begins at the start.
   const start=this.beaten>1;rideFrom(run,start?0:placeBefore(run,tick,first,(turned?8:5)+3*Math.max(0,n-2)))
-  this.back++;this.count=0;this.whole=false;this.round=new Round();if(this.turning)this.lend(this.ease==='all',this.turning=false);this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
+  this.back++;this.count=0;this.whole=false;this.round=new Round();if(this.turning)this.lend(this.ease==='all',this.turning=false);this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.asked=0;this.progress=this.far[run.j]??0;this.moved=this.t
   // Whatever went wrong while the horse did it, he does it quieter this time, and not the same again.
   run.quiet=this.ease==='all'?.15*Math.min(4,tried):0
   let help=''
@@ -242,7 +242,7 @@ export class Lesson{
   return {horse:this.horse,look:this.look(),legs:run.version>=ownBody&&!help.takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
    round:bend&&this.round.to===bend.to?this.round:undefined,rest:bend?bend.to-at:0,over:bend?bend.way*this.off(at):0,both:i>2,turned:this.round.to>0&&at>this.round.to-7&&at<this.round.to+14&&!this.round.fault(i>2),ahead:bend?.way??0,strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
    fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<7?0:help.eye),
-   beats:this.beats,idle:this.last,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}
+   beats:this.beats,idle:this.last,asked:this.asked,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}
  }
  // The line on the screen now.
  say():string{
