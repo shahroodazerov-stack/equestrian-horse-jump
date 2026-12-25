@@ -7,12 +7,12 @@ import {traitsOf} from '../../content/horses'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
 import {newest} from '../../web/riding-core'
-import {aids,module29} from '../riding/dressage'
+import {aids,module31} from '../riding/dressage'
 import {seen,strides,travel,type Line} from './body'
 export type Figure={name:string,kind:number,gait:number,from:number,to:number}
 export const kinds:Record<string,string>={'2/1':'piaffe','2/2':'passage','2/7':'collected trot','2/0':'working trot','2/6':'extended trot','3/7':'collected canter','3/0':'working canter','3/6':'extended canter','3/3':'pirouette','1/0':'medium walk','1/6':'extended walk'}
 export function tested({id='special',horse=0,start=2,ride}:{id?:string,horse?:number,start?:number,ride?:object}={}){
- const wasm=module29(),c=dressage(id,id),make=(rec?:any)=>new Run(wasm,c,0,rec?.help??0,0,rec?.start??start,rec,{version:newest(1),mount:{...neutral,...traitsOf(horse)}})
+ const wasm=module31(),c=dressage(id,id),make=(rec?:any)=>new Run(wasm,c,0,rec?.help??0,0,rec?.start??start,rec,{version:newest(1),mount:{...neutral,...traitsOf(horse)}})
  const r=make(),hand=aids(),figures:Figure[]=[];let from=0,at=0
  while(!r.finished&&r.s[0]<120*700){
   const j=r.judge!,m=j.m;if(!m)break
