@@ -451,7 +451,7 @@ export class Impacts{
  // A sound from the nostrils, 1.3 m ahead of the saddle.
  private nose(s:Float32Array,level:number,more:Partial<Hit>,pitch=1){if(more.how&&more.how!=='draw')this.nosed=s[0];this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),level,-1,pitch,false,more)}
  // A course costs breath. The last fences of a long one can be heard.
- private spent(s:Float32Array){return clamp(told(s)?.9*smooth(.7,.08,s[St.Tank])+.2*s[30]/14:1.5*s[12]+.45*s[30]/14)}
+ private spent(s:Float32Array){return clamp(told(s)?Math.max(.9*smooth(.7,.08,s[St.Tank]),.5*smooth(.95,.62,s[St.Tank]))+.2*s[30]/14:1.5*s[12]+.45*s[30]/14)}
  private heave=0
  private inhale(s:Float32Array){
   if(!told(s))return
