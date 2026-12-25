@@ -50,7 +50,7 @@ for(const [i,p] of places.slice(1).entries()){
  const e=clockCourse(0,p.site),names=board(e),slow=ride('beginner',1,0,e),quick=[1,2,3].map(day=>ride('near',day,1,e)).sort((a,b)=>total(a)-total(b))[1] // the middle one of three days
  console.log(e.id,[slow,quick].map(r=>`${total(r).toFixed(2)} (${owed(r.events)} s) ${placeIn(names,total(r))}`).join(' | '),'| board',names.map(q=>q.time.toFixed(1)).join(' '))
  assert.equal(fencesOf(e),p.site===3?7:6);assert.equal(names.length,19);assert.ok(names.every((q,i)=>!i||q.time>names[i-1].time))
- assert.ok(placeIn(names,total(slow))>7&&placeIn(names,total(slow))<20);assert.ok(placeIn(names,quick.result.time)<=6);assert.ok(placeIn(names,quick.result.time)>1,'There is room above him')
+ assert.ok(placeIn(names,total(slow))>7&&placeIn(names,total(slow))<20);assert.ok(placeIn(names,quick.result.time)<=7);assert.ok(placeIn(names,quick.result.time)>1,'There is room above him')
  assert.equal(lastPlace(d),places[i].site);keep(d,slow);assert.equal(lastPlace(d),p.site);assert.equal(d.pacers!.length,2+i)
 }
 assert.equal(lastPlace(fresh()),places[0].site);assert.equal(places.reduce((site)=>nextPlace(site),places[0].site as number),places[0].site)

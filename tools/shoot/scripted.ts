@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {Rider,skills,type Skill} from '../riding/players'
+import {sampleGround} from '../riding/sample'
 import {schooling,xc} from '../../content/courses'
 import {coursesAt,groundsAt,tracks} from '../../content/circuit'
 import {raised} from '../../content/classes'
@@ -38,7 +39,7 @@ export function ridden({rider='good',seed='1',ring,land,before,most=1e9,version=
  if(rider==='balk')return balk(version,+seed)
  if(rider==='guided')return guided(land??202,before)
  const place_=land!==undefined?(before&&trailsBefore.find(t=>t.id==='cross-'+trails[land-200].land)||(land>=300?parts[land-300]:trails[land-200])):site!==undefined?raised((before&&groundsAt(site).at(-2)||coursesAt(site))[0],tall??150):ring===undefined?schooling:tracks[ring],c=rails?{...place_,g:place_.g.map(q=>q.h>0?{...q,h:rails}:q)}:place_,stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
- const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)}}),man=new Rider(c,timed(skill,version),String(seed))
+ const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)},ground:sampleGround(c)}),man=new Rider(c,timed(skill,version),String(seed))
  let gave=0,lets=false
  const hand=()=>{const k=man.ride(r.s);if(stop&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){
   // On a horse with a body that is no leg and both hands closed.
@@ -57,13 +58,13 @@ export function moment(run:Run,at:number|[number,number]=0){
  return e.tick
 }
 function paces(version:number,grip?:number){
- const wasm=module(version),c=place(),d=teach(new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},...(grip===undefined?{}:{ground:{grip,deep:0,seed:7}})}))
+ const wasm=module(version),c=place(),d=teach(new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:grip===undefined?sampleGround(c):{grip,deep:0,seed:7}}))
  d.c=c;return new Run(wasm,c,0,d.help,0,0,d)
 }
 function balk(version:number,seed:number){
  const [a,g,z]=[schooling.g[0],schooling.g[3],schooling.g[schooling.g.length-1]],on=(o:typeof g,v:number,num:number)=>({...o,p:[0,v] as [number,number],d:[0,1] as [number,number],num})
  const wasm=module(version),c={...schooling,spawn:[0,-38] as [number,number],yaw:0,g:[on(a,-30,0),on({...g,h:1.05+seed%4*.1},2+seed%13*.28,1),on(z,30,2)]}
- const r=new Run(wasm,c,0,packAssists(presets.expert),0,3,undefined,{version,mount:{...neutral,courage:5+seed*37%50,trust:20+seed*53%60}})
+ const r=new Run(wasm,c,0,packAssists(presets.expert),0,3,undefined,{version,mount:{...neutral,courage:5+seed*37%50,trust:20+seed*53%60},ground:sampleGround(c)})
  // He takes the leg away, and after the stop he sits still for three seconds.
  for(let i=0;i<1700&&!r.finished;i++){const m=empty();m[1]=r.rec.events.some(e=>e.type===Happens.Refusal)?0:-.3-.25*(seed%3);m[3]=.5;m[6]=packAssists(presets.expert);r.step(m)}
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,0,d.help,0,3,d)

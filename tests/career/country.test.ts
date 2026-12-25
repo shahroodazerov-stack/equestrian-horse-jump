@@ -14,7 +14,7 @@ import {blank} from '../../web/career/facts'
 import {newest} from '../../web/riding-core'
 import {checked,fresh} from '../../web/vault'
 
-ok.equal(galloped,newest(2),'The career gallops as the single rides do');ok.equal(versionOf([1]),older);ok.equal(versionOf([1,2]),galloped)
+ok.equal(galloped,32,'The career gallops on the riding that its rivals were measured on');ok.equal(versionOf([1]),older);ok.equal(versionOf([1,2]),galloped)
 // --- Rules ------------------------------------------------------------------------------
 const ride=calendar(1).find(s=>s.legs.includes('ride'))!,combined=calendar(1).find(s=>s.legs.includes('combined'))!
 {
