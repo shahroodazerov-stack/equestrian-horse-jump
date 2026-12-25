@@ -3,11 +3,12 @@
 // why, and along the lower edge what a press begins. Every kind of ride has it:
 // without a rank the time is the large thing, after an early end the fence is.
 import {Ends} from '../../content/ride-events'
+import {atHome as isHome} from '../../content/home'
 import {lessons} from '../../content/lessons'
 import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
-import {teamFlag,titleOf,townOf} from '../app/format'
+import {entryName,scenery,teamFlag,titleOf,townOf} from '../app/format'
 import {rollReel} from '../app/pages/results'
 import {career} from '../app/pages/career'
 import {finalRank} from '../app/pages/championships'
@@ -38,6 +39,7 @@ import {reason,sheetOf,table as lay,type Sheet} from './sheet'
 import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
 import {stays} from './ladder-page'
+import {takeSoon} from './taken'
 import './stage.css'
 import './after.css'
 export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
@@ -141,7 +143,11 @@ export function after(){
 }
 // The living ring. Where there is none, the fences that decided run once more.
 export function behind(q:Sheet){
- if(!q.filed&&walkOn())return
+ if(!q.filed&&walkOn()){
+  // One picture of the two in this ring, for the evening of the show.
+  const c=app.course,run=app.run;if(!isHome(c)&&app.lessonAt<0)takeSoon('pair',scenery(c),entryName(c,app.horse),900,()=>app.screen==='results'&&app.run===run)
+  return
+ }
  const {ride,account:a}=q
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,app.course.g[j.index].w).grade||1,tick:j.tick,height:app.course.g[j.index].h})))
 }

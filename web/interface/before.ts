@@ -14,7 +14,7 @@ import {everWet,conditionsOf} from '../light/conditions'
 import {announce,btn,legend,ui} from '../ui'
 import {on} from '../app/actions'
 import {onScreen} from '../app/screens'
-import {scenery,tall,titleOf,townOf} from '../app/format'
+import {entryName,scenery,tall,titleOf,townOf} from '../app/format'
 import {input} from '../app/input'
 import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
@@ -28,11 +28,12 @@ import {recordOf} from './records'
 import {dayRidden} from './today-page'
 import {chooses} from './tack'
 import {task} from './ladder-page'
-import {fly,hold,relay,standsBuilt} from './before-scene'
+import {seenAt,takeSoon} from './taken'
+import {alive,fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
 // The second row of choices is open.
-let more=false
+let more=false,seen=0
 const line=(faults:number,time:number,country:boolean)=>`${faults} / ${country?minutes(time):seconds(time)}`
 // Your best round here, out of the save: ten thousand for each fault and the time.
 function mine(c:Course){
@@ -84,9 +85,12 @@ const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts t
 export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c)
  // An arena that is built already stands there with the page. No still between.
- const there=standsBuilt()&&!low()
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
+ const there=standsBuilt()&&!low(),horse=entryName(c,app.horse),own=seenAt('before',pic,horse)
+ ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${own?.5:horseAt(pic)}" src="${own??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
+ // As soon as the crane stands there, before the line has been drawn, this place has its picture.
+ const mine=++seen,look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(alive())takeSoon('before',pic,horse,0,alive);else setTimeout(look,60)}
+ if(!own)look()
 }
 const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;f.innerHTML=foot();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}
 // RIDE. The arena may still be on its way; the page waits for it.

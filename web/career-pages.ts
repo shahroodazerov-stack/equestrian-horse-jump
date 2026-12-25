@@ -31,6 +31,7 @@ import {horizons,type Goal} from './career/horizons'
 import {tries} from '../content/exercises'
 import {doorOf,knock} from './interface/door'
 import {numbers,sheet,short,town,turnTo,whole_,type Num} from './interface/season'
+import {seenAt} from './interface/taken'
 import {ribbon as ribbonOf} from './interface/ribbon'
 import {placed} from './interface/rosette-won'
 import {rankOf} from './interface/finish-words'
@@ -90,6 +91,8 @@ const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
 const many=(n:number,one:string,more=one+'s')=>counted(n,one,more)
 const times=(n:number)=>n===1?tr`once`:n===2?tr`twice`:n?tr`${n} times`:tr`never`
 const month=[tr`Jan`,tr`Feb`,tr`Mar`,tr`Apr`,tr`May`,tr`Jun`,tr`Jul`,tr`Aug`,tr`Sep`,tr`Oct`,tr`Nov`,tr`Dec`]
+// What he saw there himself after the finish, on this horse.
+const mineAt=(place:string,horse?:string)=>horse?seenAt('pair',photo(place),horse):undefined
 const photo=(place:string)=>places[place].land?'land-'+places[place].land:String(places[place].site)
 const specials:Record<string,string>={gold:tr`Gold Tour`,derby:tr`Derby`,nations:tr`Nations Trophy`,bars:tr`Six bars`,ride:tr`Cross-country`,combined:tr`Dressage and cross-country`,bronzeFinal:tr`Bronze Tour Final`,silverFinal:tr`Silver Tour Final`,nationsFinal:tr`Nations Trophy Final`,worldFinal:tr`World Final`,championship:tr`The Championship`}
 const surface=(s:Show)=>places[s.place].land?'':places[s.place].sand?tr`Sand`:tr`Grass`
@@ -379,7 +382,7 @@ export function careerPages(h:Host){
   const n=e.next,at=n&&places[n.place],gap=n?.rival?.gap,cost=n?K.trip(c,showOf(c.season,n.show)!,1).cost:0
   const [big,small]=top?rankOf(top.d.place):['','']
   const list=done.filter(q=>q!==top).map(({d,k,i})=>`<button data-act="c-sheet${i}"><i>${short[k.day]}</i><b>${say(k.name)}</b>${endOf(d)}</button>`).join(''),horse=top&&y.horses.length>1&&y.horses.find(q=>q.id===top.d.horse)?.name
-  sheet({kind:'sunday after '+(top?'rank':'word'),picture:photo(s.place),title:tr`${places[s.place].city}, ${say(days[cs.at(-1)!.day])} evening`,purse:[standing()],reach:.74,back:wayBack(),
+  sheet({kind:'sunday after '+(top?'rank':'word'),picture:photo(s.place),own:mineAt(s.place,top?y.horses.find(q=>q.id===top.d.horse)?.name:undefined),title:tr`${places[s.place].city}, ${say(days[cs.at(-1)!.day])} evening`,purse:[standing()],reach:.74,back:wayBack(),
    body:`<div><div class="top"><p class="large">${top?`${big}<sup>${small}</sup>${placed(top.d.place,top.d.rows.length)?ribbonOf(top.d.place):''}`:done.length?tr`Unplaced`:tr`Not ridden`}</p>${top?`<div class="sum"><strong>${say(top.k.name)}</strong><span>${[heightOf(s,top.k),horse].filter(Boolean).join(', ')}</span>${won&&!quiet.less('sums')?`<p class="paid"><span><i>${tr`Won`}</i>${money(won)}</span>${spent_?`<span><i>${tr`Costs`}</i>${money(spent_)}</span>`:''}</p>`:''}</div>`:''}</div>
    ${list?`<div class="classrows rest">${list}</div>`:''}</div>
    <div>${busy?voice:quip(voice)}${n&&at&&!busy?numbers([[tr`Week ${n.week}, ${daysOf(showOf(c.season,n.show)!)}`,fl(at.flag)+at.city],n.cls&&n.tall?[say(kinds[n.cls]),m(n.tall)]:undefined,n.rival&&gap?[gap>0?tr`Rival, ${gap.toFixed(2)} s behind you`:tr`Rival, ${(-gap).toFixed(2)} s ahead of you`,person(n.rival.team,n.rival.name),'whom']:undefined]):''}</div>`,
@@ -505,7 +508,7 @@ export function careerPages(h:Host){
   const told=podiumWords(q,timed&&!mine.row.r.at(-1)![2]?mine.row.r.at(-1)![1]:undefined),n=stand(q),[big,small]=rankOf(n)
   const three=k.kind==='nations'&&q.teams?q.teams.slice(0,3).map(t=>[t.place,fl(t.team)+K.federation(t.team).replace(/^the /,''),'',many(t.total,'fault'),t.team===y.team] as const):board.slice(0,3).map(b=>[b.place,person(K.teamOf(y,b.row.id),K.nameOf(y,b.row.id)),b.row.h,mark(b),!b.row.id] as const)
   const voice=told.says.map(l=>typeof l==='string'?l:l.see).join(' ')
-  sheet({kind:'sunday after rank podium_',picture:photo(s.place),title:tr`${at.city}, prize-giving`,purse:[],reach:.74,back:tr`Back`,
+  sheet({kind:'sunday after rank podium_',picture:photo(s.place),own:mineAt(s.place,mine.row.h),title:tr`${at.city}, prize-giving`,purse:[],reach:.74,back:tr`Back`,
    body:`<div><div class="top"><p class="large">${big}<sup>${small}</sup></p>${ribbonOf(n)}<div class="sum"><strong>${say(k.name)}</strong><span>${[heightOf(s,k),mine.row.h].filter(Boolean).join(', ')}</span>${q.prize?`<p class="paid"><span><i>${tr`Won`}</i>${money(q.prize)}</span></p>`:''}</div></div></div>
    <div>${voice?`<p class="tell">${told.who?`<b>${listed(people[told.who].name)}</b>`:''}${voice}</p>`:''}<div class="full"><table><tbody>${three.map(([p,who,horse,m_,you])=>`<tr class="${you?'me':''}"><td>${p}</td><td>${who}</td><td>${horse}</td><td>${m_}</td></tr>`).join('')}</tbody></table></div></div>`,
    actions:primary('c-back',onto())+btn('c-sheet'+(y.visit!.next-1),tr`Full result`)})

@@ -92,6 +92,7 @@ export class Lesson{
  private away?:{at:number,tick:number,first:number,index:number,text:string,why:Reason}
  private turning=false
  private tries=new Map<number,number>();private helped?:{index:number,line:boolean,ask:boolean}
+ private beaten=0          // how often in a row the horse failed where he did it alone
  private gait=0;private fell=false;private from=0;private landing=-999;private progress=0;private moved=0;private own=false
  private bends:{at:number,to:number,way:-1|1}[];private far:number[]
  constructor(public run:Run,public course:Course,public number:number,private horse='Orion',private look:()=>string=()=>'',private lend:(ask:boolean,turning?:boolean)=>void=()=>{},public ease:Ease='some'){
@@ -167,7 +168,7 @@ export class Lesson{
   if(!bad&&!lack){
    if(this.ease==='all')this.run.quiet=0
    // Whoever leaves everything to the horse is not sent back for how it looked.
-   if(this.helped&&j.index>=this.helped.index)this.release()
+   if(this.helped&&j.index>=this.helped.index){this.beaten=0;this.release()}
    // What the horse did alone lets the lesson go on, and is not the rider's.
    if((this.number===0||(plan.counts?.(j.index)??true))&&!plan.check?.(j,this))this.met.add(j.index)
    return
@@ -177,7 +178,8 @@ export class Lesson{
   this.fail(j.index,j.fence,(lack?.why??j.why) as Reason,lack?.say??(round||wrong(j,j.why,j.fence,this.horse)),j.lift?.tick??j.tick,bad&&!j.lift?100:70)
  }
  private fail(index:number,fence:string,why:Reason,text:string,tick:number,wait:number){
-  const n=(this.tries.get(index)??0)+1;this.tries.set(index,n);this.release()
+  const n=(this.tries.get(index)??0)+1;this.tries.set(index,n)
+  this.beaten=this.helped?.line&&this.helped.ask?this.beaten+1:0;this.release()
   this.mistakes.push({tick:this.run.s[0],why,said:text})
   this.note={text,until:this.t+readable(text)+.6};this.words=text;this.since=this.t
   if(this.number===honest)return
@@ -211,7 +213,8 @@ export class Lesson{
   // Whoever has been taken back five times in one lesson has worked enough: from there on the
   // horse helps at once.
   const tried=this.tries.get(index)??1,n=tried+(this.back>4?2:0)
-  rideFrom(run,placeBefore(run,tick,first,(turned?8:5)+3*Math.max(0,n-2)))
+  // Where even the horse alone does not get out of it twice, the place is lost: it begins at the start.
+  const start=this.beaten>1;rideFrom(run,start?0:placeBefore(run,tick,first,(turned?8:5)+3*Math.max(0,n-2)))
   this.back++;this.count=0;this.whole=false;this.round=new Round();if(this.turning)this.lend(this.ease==='all',this.turning=false);this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
   // Whatever went wrong while the horse did it, he does it quieter this time, and not the same again.
   run.quiet=this.ease==='all'?.15*Math.min(4,tried):0

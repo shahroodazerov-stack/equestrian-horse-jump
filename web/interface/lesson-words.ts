@@ -138,7 +138,8 @@ export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:str
   case 'behind':return tr`Left behind in the air. Hold {up} at the take-off.`
   case 'ahead':return tr`On the neck too soon. Wait for the take-off.`
   case 'mouth':return tr`Your hand held in the air. Hold {up} there.`
-  case 'line':return side<0?tr`${wide} m left of the middle. Look at the middle while you turn.`:tr`${wide} m right of the middle. Look at the middle while you turn.`
+  // A hand's breadth is no side.
+  case 'line':return Math.abs(side)<.15?tr`Look at the middle while you turn.`:side<0?tr`${wide} m left of the middle. Look at the middle while you turn.`:tr`${wide} m right of the middle. Look at the middle while you turn.`
   case 'angle':return tr`Crooked. Go deeper into the turn.`
   case 'slow':case 'spread':return tr`Too slow. {jump} out of the turn, and {up}.`
   case 'fast':case 'heat':return tr`Too fast. Sit back with {down}.`
