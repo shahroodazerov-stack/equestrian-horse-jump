@@ -49,7 +49,7 @@ function netOf(horse:SkinnedMesh,mane:Object3D|undefined):Net{
  const out={at,bones,weights};known.set(g,out);return out
 }
 export type Spare=ReturnType<typeof spareRein>
-const PIECES=16,LONG=.38,THICK=.0035,TURNS=64,LAST=16,KEEP=.5,RUB=.2 // metres of leather between the two fists, and from the skin to the middle of the strap. How often it is let fall, the mean of how many of the last, how much of its way it goes on, and how it rubs
+const PIECES=16,LONG=.38,THICK=.0035,TURNS=64,LAST=16,KEEP=.5,RUB=.2 // metres of leather between the two fists when they are wide apart, a hand's breadth less when they are together, and from the skin to the middle of the strap. How often it is let fall, the mean of how many of the last, how much of its way it goes on, and how it rubs
 // hop: how far the middle of it is off the neck, metres. light: how little it weighs, 1 in the air. tilt: which way is down.
 export type Says={hop:number,light:number,aside:number}
 export function spareRein(horse:SkinnedMesh,mane?:Object3D){
@@ -96,7 +96,7 @@ export function spareRein(horse:SkinnedMesh,mane?:Object3D){
  }
  // a and b: where it leaves each fist. The points between them are written from one to the other.
  function lay(a:Vector3,b:Vector3,points:readonly Vector3[],from:number,until:number){
-  fit();span.subVectors(b,a);const d=span.length(),long=max(LONG,1.03*d),piece=long/PIECES
+  fit();span.subVectors(b,a);const d=span.length(),long=max(min(LONG,.195+.72*d),1.03*d),piece=long/PIECES
   // It begins as a way over the crest, from the side where the one hand is to that of the other and never through the neck,
   // and what is left of its length is a bow back towards him.
   const side=(q:Vector3,j:number)=>{cell[0]=floor(ALONG/2);cell[1]=j;over(q.x,q.y,q.z,0);return [where[0],where[1],hit[0]] as const},A=side(a,(ACROSS-1)/2-3),B=side(b,(ACROSS-1)/2+3)

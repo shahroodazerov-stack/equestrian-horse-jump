@@ -59,7 +59,7 @@ const say=process.env.SAY?console.log:()=>{}
   const eye=film.eye(),most=Math.max(reinSeen(0,see,eye,skin),reinSeen(1,see,eye,skin)),k=Math.floor(t/120);pictures++;if(most>.02)seen++;seconds[k]=Math.max(seconds[k]??0,most)
  }
  say('spare rein',(deep*1000).toFixed(1),'mm over the coat at',where,'its longest step',(leap*1000).toFixed(0),'mm at',when,'| a rein in',(100*seen/pictures).toFixed(0),'% of the pictures, in the worst second',(Math.min(...seconds)*100).toFixed(0),'cm')
- assert(deep>-.005,`the spare rein is ${(-deep*1000).toFixed(1)} mm in the neck at ${where}`);assert(leap<.06,`the spare rein leaps ${(leap*1000).toFixed(0)} mm at ${when}`)
+ assert(deep>-.005,`the spare rein is ${(-deep*1000).toFixed(1)} mm in the neck at ${where}`);assert(leap<.05,`the spare rein leaps ${(leap*1000).toFixed(0)} mm at ${when}`)
  assert(Math.min(...seconds)>.02,'for a second no rein leads from his hands to the bit: '+seconds.findIndex(v=>v<=.02));assert(seen>.6*pictures,`only ${seen} of ${pictures} pictures show a rein that leads to the bit`)
  // The coat and the plaits still have the lines that the shade under his hands is written into (web/people/ride-shade.ts).
  for(const f of ['hide','hair'])assert(readFileSync(`web/${f}.ts`,'utf8').includes(lamp),`web/${f}.ts lights its hair with other words than web/people/ride-shade.ts looks for`)
@@ -116,9 +116,9 @@ const takes=ride.flatMap((m,t)=>t>1&&m.s[19]>=0&&ride[t-1].s[19]<0?[t]:[]);asser
 {
  const film=lens(),off=takes[2],kept=lateAt(off),real=ride.slice(),lands=ride.findIndex((m,t)=>t>off&&m.s[19]<0),row:{t:number,at:number[][],open:number[]}[]=[]
  for(let t=off-60;t<off+260;t++){ride[t]={...real[t],look:lateLook(kept,t)};pose(t,1);const see=film(t,false);row.push({t,at:actor.limbs.map(l=>see(l.hand.position)),open:[...open_()]})}
- // Elena lets a rein run: both fists stay in the picture, one of them opens in the air and has closed when he sits again.
- const out=row.filter(r=>r.at.some(p=>Math.abs(p[0])>1||Math.abs(p[1])>1)),opens=row.find(r=>r.t>off&&r.open[7]<2.3&&r.open[8]<2.3)?.t??999,shut=row.filter(r=>r.t>lands+100&&r.open[8]<2.3)
- say('left behind',{opens:opens-off,lands:lands-off,out:out.length,shut:shut.length});assert(!out.length,'the hand that lets the rein run leaves the picture');assert(opens-off<60,'nobody lets the rein run');assert(!shut.length,'the hand stays open')
+ // Elena lets a rein run: both fists stay in the picture, the right one comes back to him within .35 s and is at the rein again soon after.
+ const out=row.filter(r=>r.at.some(p=>Math.abs(p[0])>1||Math.abs(p[1])>1)).length,apart=(r:typeof row[0])=>r.at[1][1]-r.at[0][1],usual=apart(row[50]),back=row.filter(r=>apart(r)-usual>.10).map(r=>r.t-off)
+ say('left behind',{out,lands:lands-off,back:[back[0],back.at(-1)]});assert(!out,'the hand that lets the rein run leaves the picture');assert(back.length>30&&back[0]<54&&back.at(-1)!<lands-off+110,`the rein runs through his hand from ${back[0]} to ${back.at(-1)}`)
  for(let t=off-60;t<off+260;t++)ride[t]=real[t]
 }
 

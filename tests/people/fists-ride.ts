@@ -7,6 +7,7 @@ import {schooling} from '../../content/courses'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
 import {St,packAssists,type RideEvent} from '../../content/ride-events'
+import {horseOf,riderOf} from '../../content/wardrobe'
 import {Run} from '../../web/run'
 import {coreFile} from '../../web/riding-core'
 import {cameraman} from '../../web/view/cameras'
@@ -22,7 +23,8 @@ export const c=visit(schooling,5,0,true),run=new Run(new WebAssembly.Module(read
 const man=new Rider(c,skills.good,'1');export const ride:any[]=[],events:RideEvent[]=[]
 while(!run.finished&&run.s[0]<120*c.limit*1.8){run.step(man.ride(run.s),(e:any)=>events.push({...e}));const s=run.s;ride[s[0]]={s:s.slice(),down:run.sinceTouchdown(s),prepared:run.prepared,turn:run.leanAt(s),look:structuredClone(run.lookAt(s)),shoes:run.shoesAt(s)}}
 ride[0]=ride[1]
-export const actor=pair(await mare(true),0,c.mode,true,c),way=actor.way as any;way.ride={events,c,version}
+// WHO=1: another of the six on the same horse.
+export const actor=pair(await mare(true),0,c.mode,true,c,false,process.env.WHO?{mount:0,horse:horseOf(undefined,0) as never,who:+process.env.WHO,rider:riderOf(undefined,+process.env.WHO) as never}:undefined),way=actor.way as any;way.ride={events,c,version}
 export const pose=(t:number,eyes:number)=>{const m=ride[t];actor.root.userData.eyes=eyes;actor.pose(m.s,t/120,0,m.down,false,m.prepared,m.turn,m.look,version,m.shoes);return m}
 // The skin itself, bent as it will be drawn: how deep a place lies in it, seen from the line inside the neck.
 export function skinOf(){
