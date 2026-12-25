@@ -1,6 +1,6 @@
 // What Auto begins with on cards that players have, and what a slow ride teaches it.
 import assert from 'node:assert/strict'
-import {FrameBudget} from '../../web/budget'
+import {FrameBudget,parts} from '../../web/budget'
 import {autoStep,guess,meet,simpler} from '../../web/view/auto'
 import {presetOf} from '../../web/view/presets'
 const cards:[string,0|1|2][]=[
@@ -38,7 +38,12 @@ kept.set('auto-quality','not json');meet(strong);assert.equal(autoStep(),0)
 assert.equal(presetOf(0,true).name,'performance')
 // Only a ride that stays slow at the lowest resolution counts, not a slow start.
 const b=new FrameBudget();let t=1;const ride=(ms:number,n:number)=>{while(n--)b.frame(t+=ms,false,false)}
-b.reset(1,false);ride(16.67,400);assert.equal(b.worn,0);ride(45,300);assert.ok(b.worn<10);ride(45,600);assert.equal(b.level,5);assert.ok(b.worn>=10)
+b.reset(1,false);ride(16.67,400);assert.equal(b.worn,0);ride(45,300);assert.ok(b.worn<10);ride(45,600);assert.equal(b.level,2);assert.ok(b.worn>=10)
 b.reset(1,false);assert.ok(b.worn>=10,'The next ride has to see it')
-b.reset(.67,false,.44);b.worn=0;ride(45,900);assert.ok(b.scale<.5&&b.scale>=.44)
+// Slow at every size of the scene: with the fewest points it is still 30 ms and more.
+b.worn=0;for(let i=0;i<900;i++)b.frame(t+=20+35*b.part**2,false,false)
+assert.equal(b.part,parts.at(-1));assert.ok(b.worn>=10)
+// A card that holds 45 pictures a second keeps its picture. A display that is asked for thirty says nothing.
+b.reset(1,false);b.worn=0;ride(22,900);assert.equal(b.worn,0)
+b.reset(1,false);for(let i=0;i<900;i++)b.frame(t+=45,true,false);assert.equal(b.worn,0)
 console.log('auto: ok')
