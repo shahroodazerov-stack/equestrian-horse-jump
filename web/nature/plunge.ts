@@ -27,8 +27,8 @@ import {relief} from '../wild-relief'
 export const slots=22,lasts=186
 // kind 0: a hoof comes down, 1: it tears itself out, 2: a wet horse drips on dry land.
 // u: speed that the water leaves with, carry: how much of his speed it takes along, m/s.
-// mass: 1 is a foreleg at a landing. side: 1 for a right leg. opens: seconds that a sheet is fed.
-export type Cast={tick:number,x:number,v:number,y:number,dir:number,speed:number,u:number,carry:number,mass:number,side:number,seed:number,kind:0|1|2,opens:number,life:number,landing:boolean}
+// lens: throws as far as the camera behind him. mass: 1 is a foreleg at a landing. side: 1 for a right leg. opens: seconds that a sheet is fed.
+export type Cast={tick:number,x:number,v:number,y:number,dir:number,speed:number,u:number,carry:number,mass:number,side:number,seed:number,kind:0|1|2,opens:number,life:number,landing:boolean,lens?:boolean}
 const smooth=(a:number,b:number,x:number)=>{const t=clip((x-a)/(b-a));return t*t*(3-2*t)}
 const depthAt=(c:Course,x:number,v:number)=>(waterAt(c,x,v)??-1e3)-groundAt(c,x,v)
 // Did this foot come down out of a jump? Then how long he was in the air, how hard he comes
@@ -59,10 +59,10 @@ export function castsOf(c:Course,all:readonly Impression[],tick:number):Cast[]{
    if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump;j--)jump=flightOf(c,all,j)
    if(jump){
     const u=8.7*(1-Math.exp(-1.2*Math.hypot(.5*jump.speed,jump.fall)/5.4))*(hind?.84:1)
-    put({y,u:u*(.6+.4*pool),carry:.60*jump.speed,mass:(hind?.72:1)*pool*clip(u/4.6),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true})
+    put({y,u:u*(.6+.4*pool),carry:.80*jump.speed*(hind?.8:1),mass:(hind?.72:1)*pool*clip(u/4.6),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true,lens:!hind})
    }else{
     const go=clip((S-.7)/8.3),u=.85+.37*S
-    put({y,u:u*(.55+.45*pool),carry:.50*S,mass:.44*go**1.15*pool*(hind?1:.86),opens:.07,life:.42+.17*u})
+    put({y,u:u*(.55+.45*pool),carry:.62*S,mass:.44*go**1.15*pool*(hind?1:.86),opens:.07,life:.42+.17*u})
    }
    // What the hoof pulls after it when it leaves, up and back.
    if(m.off!==undefined&&S>2.2){const u=.4+.36*S;put({tick:m.off,y,u:u*(.55+.45*pool),carry:.05*S,mass:.17*clip((S-1.5)/7)*pool*(hind?1:.6),kind:1,dir:m.releaseDir??m.dir,opens:.09,life:.42+.19*u,seed:(own*7.31)%1})}
@@ -87,10 +87,10 @@ export function listed(all:readonly Cast[],low:boolean){
 // Where water is that left at angle a (0 ahead, 1 behind him) and at part b of the time that
 // the sheet was fed, w=1 to the right. The same sum as `way` in the shader: along his way, to
 // the right and up, in metres from the hoof. n is the noise that makes the fingers.
-export const drag=1.7
+export const drag=1.4
 export function way(q:Cast,a:number,b:number,w:number,t:number,n=.85){
  const phi=q.kind===1?2.25+1.75*a:.12+2.38*a,s=Math.sin(phi),c=Math.cos(phi),lag=1-.56*b,g=(q.kind===1||w===q.side?1:.68)*n*lag
- const H=q.u*(q.kind===1?.55:.60+.42*s)*g,V=q.u*(q.kind===1?1.02:.60+.56*s)*g,age=Math.max(0,t-b*q.opens),e=(1-Math.exp(-drag*age))/drag
+ const H=q.u*(q.kind===1?.55:.84+.18*s)*g,V=q.u*(q.kind===1?1.02:.68+.48*s)*g,age=Math.max(0,t-b*q.opens),e=(1-Math.exp(-drag*age))/drag
  return {along:(c*H+q.carry*(1-.66*a)*lag)*e+q.carry*Math.min(t,b*q.opens),right:(q.kind===1?s:w*s)*H*e,up:V*e-9.81*(age-e)/drag}
 }
 
@@ -109,7 +109,7 @@ const common=`
   float phi=tail?2.25+1.75*a:.12+2.38*a,s=sin(phi),c=cos(phi),lag=1.-.56*b;
   // Broad tongues and narrow ones on them. Anything finer is the business of the picture on the sheet.
   float n=min(1.5,(.58+.60*n1(a*4.+3.,C.z*51.+w)+.42*n1(a*10.,C.z*83.+w*2.))*own);
-  float g=(tail||w*C.y>0.?1.:.68)*n*lag,H=B.w*(tail?.55:.60+.42*s)*g,V=B.w*(tail?1.02:.60+.56*s)*g;
+  float g=(tail||w*C.y>0.?1.:.68)*n*lag,H=B.w*(tail?.55:.84+.18*s)*g,V=B.w*(tail?1.02:.68+.48*s)*g;
   float fed=min(t,b*D.x),age=t-fed,l=exp(-k*age),e=(1.-l)/k;
   vec3 f=vec3(B.x,0.,B.y),r=vec3(-B.y,0.,B.x),v=f*(c*H+B.z*(1.-.66*a)*lag)+r*((tail?s:w*s)*H)+vec3(0.,V,0.)+stray*B.w;
   fly=v*l;fly.y-=9.81*e;
@@ -157,11 +157,15 @@ const sheetFragment=`${common}${tail}${heavens}
   q.x+=.035*(texture2D(laceMap,q*1.7).b-.5);
   float net=texture2D(laceMap,q).r,fine=texture2D(laceMap,q*vec2(2.7,2.1)+.37).r,cloud=texture2D(laceMap,q*.6+.21).b,grain=texture2D(laceMap,q*vec2(7.3,3.7)).r;
   float h=net*.62+fine*.34+cloud*.30+grain*.10;
+  // Close to the lens a sheet has more in it than the picture holds: grain, threads, beads.
+  float near=smoothstep(4.2,1.4,far);if(near>0.)h+=near*(.34*(texture2D(laceMap,q*vec2(17.,8.3)+.61).r-.35)+.20*(texture2D(laceMap,q*vec2(41.,19.)).r-.35));
   // It holds for a moment, then holes open from the rim down until only ropes are left.
   float torn=smoothstep(.03,.74,t),need=.04+.94*pow(torn,.66)+.22*(1.-b)*smoothstep(.03,.2,t)-.16*b*(1.-smoothstep(.1,.4,t));
   // Nor is its upper edge a line: it frays into the same pattern.
   float worn=texture2D(laceMap,vec2(ab_.x*.33+seed*1.9,b*.13+seed)).b;
   need+=.75*smoothstep(.16,.0,b)*smoothstep(.0,.08,t)+.85*smoothstep(.17,.0,ab_.z+.10*(worn-.5))+.85*(worn-.5)*smoothstep(.0,.12,t)+.42*smoothstep(.70,1.,b)*smoothstep(.18,.34,t);
+  // Where it curls over, its outline would be a drawn line. It is spray there.
+  float curl=abs(dot(normalize(n_),eye));need+=.62*smoothstep(.34,.04,curl)*smoothstep(.03,.12,t)*(.5+worn);
   float soft=max(.045,fwidth(h)*1.2),body=smoothstep(need-soft,need+soft,h);
   float edge=1.-smoothstep(need,need+.20,h);
   // White: at the foot, at the rim, in the thick seams, and more with every hole that opens.
@@ -170,24 +174,34 @@ const sheetFragment=`${common}${tail}${heavens}
   float c=max(.03,-dot(n,eye)),f=.02+.98*pow(1.-c,5.);vec3 r=reflect(eye,n);
   vec3 sky=r.y>0.?heavens(r):mix(air,tint*.10,smoothstep(0.,-.5,r.y));
   float on=ahead(eye);// Thick places keep the light for themselves: grey-blue in their own shade, bright where the sun is.
-  float thick=smoothstep(.35,1.05,h);vec3 lit=(key*open_*(.10+.46*max(0.,dot(n,sun))+.46*on*(1.-.5*thick)+.10*grain)+shade()*(.62+.38*n.y))*.3183;
-  vec3 foam=mix(vec3(.80,.82,.83),tint,.12)*lit*(.72+.42*fine);
+  float thick=smoothstep(.35,1.05,h);vec3 lit=(key*open_*(.12+.46*max(0.,dot(n,sun))+.36*max(0.,-dot(n,sun))*(1.-.35*thick)+.46*on*(1.-.5*thick)+.10*grain)+shade()*(.80+.20*n.y))*.3183;
+  vec3 foam=mix(vec3(.84,.85,.86),tint,.08)*lit*(.72+.42*fine);
   // Between the seams one sees through it, a little darker and in the colour of this water.
   float film=(1.-white)*(.07+.22*smoothstep(.3,.8,h))*(.4+.6*of_.z);
   float shine=pow(max(0.,dot(n,normalize(sun-eye))),90.)*6.;
   float cover=clamp(white*.90+film,0.,1.)*body;
-  vec3 col=(foam*white*.90+tint*lit*.40*film)*body+body*(sky*(f+.05)*(1.-.6*white)+key*open_*shine*.10*(1.-.6*white));
+  vec3 col=(foam*white*.90+tint*lit*.34*film)*body+body*(sky*(f+.05)*(1.-.6*white)+key*open_*shine*.10*(1.-.6*white));
   float fade=smoothstep(.45,1.5,far)*smoothstep(-.01,.05,of_.x)*smoothstep(-.02,.05,behind()-(gl_FragCoord.w>0.?1./gl_FragCoord.w:0.))*(1.-smoothstep(.66,1.02,t))*smoothstep(0.,.02,t);
   col*=fade;cover*=fade;if(cover+max(col.g,0.)<.004)discard;
   float veil=1.-exp(-pow(haze*far,2.));gl_FragColor=vec4(mix(col,air*cover,veil),cover);
  }`
 // ---- ropes and drops
 const dropVertex=`${common}
- uniform float upto[SLOTS];uniform vec2 frame;uniform vec3 pace,lens;
+ uniform float upto[SLOTS];uniform vec2 frame;uniform vec3 pace,lens;uniform vec4 pane;
  varying vec2 on_;varying vec4 tell_;varying float far_,open_,ahead_;varying vec2 up_;
  void main(){
   gl_Position=vec4(2.,2.,2.,1.);on_=vec2(0.);tell_=vec4(0.);far_=1.;open_=1.;ahead_=0.;up_=vec2(0.,1.);
   int i=0;float id=float(gl_InstanceID),from=0.;
+  #ifndef PLAIN
+  if(id>=upto[SLOTS-1]){
+   // The last few hit the lens that follows him. Only at the sides and low, the way ahead stays free.
+   float j=id-upto[SLOTS-1];vec4 r=h4(vec2(j+.5,pane.y*613.)),q=h4(vec2(j+31.7,pane.y*379.));float age=pane.z-.40-.24*r.w;if(age<0.||pane.x<=0.)return;
+   float R=(.015+.034*q.y*q.y)*min(1.,.4+age*14.),fall_=age*(.01+.20*q.x*q.x);
+   vec2 c=vec2((mod(j,2.)*2.-1.)*(.56+.40*r.x),-.90+1.25*r.y-fall_);
+   on_=vec2(position.x,position.y*2.-1.);gl_Position=vec4(c+on_*2.*R*vec2(frame.y/frame.x,1.+1.5*fall_),0.,1.);
+   tell_=vec4(pane.x*(1.-smoothstep(.95+.3*q.z,1.2+.3*q.z,pane.z)),R*frame.y,r.z,3.);far_=.01;open_=openAt(cameraPosition.xz);return;
+  }
+  #endif
   for(int k=0;k<SLOTS;k++){if(id<upto[k]){i=k;break;}from=upto[k];}
   float j=id-from;vec4 A=castA[i],B=castB[i],C=castC[i],D=castD[i];float t=A.w;if(t<0.||t>D.y)return;
   vec4 r=h4(vec2(j+.5,C.z*517.3)),q=h4(vec2(j+91.7,C.z*331.9+7.)),z=h4(vec2(j+13.1,C.z*733.7+3.));
@@ -235,10 +249,16 @@ const dropVertex=`${common}
 const dropFragment=`${common}${tail}
  uniform sampler2D laceMap;varying vec2 on_;varying vec4 tell_;varying float far_,open_,ahead_;varying vec2 up_;
  void main(){
+  if(tell_.w>2.5){
+   // Far out of focus and turned over: the sky stands at its foot, the water at its top.
+   float R=length(on_*vec2(1.+.10*sin(on_.y*3.+tell_.z*6.),1.)),a=tell_.x*smoothstep(1.,.72,R);if(a<.01)discard;
+   float up=on_.y+.25*on_.x*(tell_.z-.5);vec3 low_=tint*(key*open_*.05+shade()*.20)*.3183,col=mix(air*1.08,low_+air*.16,smoothstep(-.42,.38,up));
+   col=mix(col,low_,.55*smoothstep(.62,.95,R)*smoothstep(-.5,.4,up))+key*open_*.05*smoothstep(.34,.0,length(on_-vec2(.22,-.46)));a*=.50+.34*smoothstep(.35,.9,R);gl_FragColor=vec4(col*a,a);return;
+  }
   if(tell_.w>1.5){
    // A ring: the slope that looks to the sky is bright, the one behind it dark. First it is a small white crown.
-   float R=length(on_),ring=smoothstep(.42,.80,R)*smoothstep(1.,.86,R),side=on_.y/max(R,.01),young=smoothstep(.07,.0,tell_.z)*(1.-R);
-   float a=tell_.x*(ring*.42+young*.9)*smoothstep(-.10,.02,behind()-far_);if(a<.01)discard;
+   float R=length(on_),ring=smoothstep(.72,.88,R)*smoothstep(1.,.92,R)+.45*smoothstep(.34,.48,R)*smoothstep(.62,.52,R),side=on_.y/max(R,.01),young=smoothstep(.07,.0,tell_.z)*(1.-R);
+   float a=tell_.x*(ring*.30+young*.9)*smoothstep(-.10,.02,behind()-far_);if(a<.01)discard;
    vec3 col=mix(air*mix(.25,1.05,step(0.,side)*.6+.4*side*side),vec3(.8)*(key*open_*.6+shade())*.3183,max(young,.18));gl_FragColor=vec4(col*a,a);return;
   }
   float d=tell_.w>.5?on_.x*on_.x*mix(1.,2.6,abs(texture2D(laceMap,vec2(tell_.z*7.,on_.y*.05+tell_.z)).r))+pow(abs(on_.y),4.):dot(on_*vec2(1.,1.),on_)*.5+.5*on_.x*on_.x+.5*pow(abs(on_.y),5.);
@@ -287,7 +307,7 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
  const four=()=>Array.from({length:slots},()=>new T.Vector4(0,0,0,-1))
  const shared={castA:{value:four()},castB:{value:four()},castC:{value:four()},castD:{value:four()},upto:{value:new Float32Array(slots)},mists:{value:new Float32Array(slots)},
   sun:u.sun,key:{value:new T.Vector3()},air:u.air,fill:u.fill,haze:u.haze,box:u.box,chart:u.chart,laceMap:u.laceMap,plate:u.plate,azimuth:u.azimuth,bias:u.bias,gain:u.gain,gust:{value:new T.Vector2()},
-  tint:{value:new T.Vector3(tint.r,tint.g,tint.b)},shutter:{value:1/260},depthMap:{value:null as T.Texture|null},frame:{value:new T.Vector2(1,1)},clipZ:{value:new T.Vector4()},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)}}
+  tint:{value:new T.Vector3(tint.r,tint.g,tint.b)},shutter:{value:1/260},depthMap:{value:null as T.Texture|null},frame:{value:new T.Vector2(1,1)},clipZ:{value:new T.Vector4()},pane:{value:new T.Vector4()},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)}}
  const make=(name:string,vertexShader:string,fragmentShader:string)=>new T.ShaderMaterial({name,vertexShader,fragmentShader,uniforms:shared,defines:{...(river.defines?.SKY!==undefined?{SKY:''}:{}),...(low?{PLAIN:''}:{})},transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,
   // The alpha of the picture says where the pair is. Water leaves it alone.
   blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})
@@ -298,12 +318,14 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
  const card=(y0:number)=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,y0,0,1,y0,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2]);return g}
  const fogs=add(card(-1),make('Mist of a splash',mistVertex,mistFragment),1),wings=add(sheet,make('Sheets of water',sheetVertex,sheetFragment),2),drops=add(card(0),make('Drops of a splash',dropVertex,dropFragment),3)
  const all=[fogs,wings,drops],count=(o:T.Mesh,n:number)=>{(o.geometry as T.InstancedBufferGeometry).instanceCount=n;o.visible=n>0}
- let live=false,drawn=false,inner:Fall|undefined,wet=0
+ let live=false,drawn=false,inner:Fall|undefined
  const mine:Fall={
   taste:new T.Vector3(),glass:new T.Vector4(),
   // The first picture stands behind the loading screen and draws all of it, so that no shader is made during the ride.
   falling:()=>!drawn||live||!!inner?.falling(),
   draw(r,eye,to,depth,lens:Lens){
+   // Whoever wants a calm picture has no water on the lens.
+   if(lens.calm)shared.pane.value.x=0
    if(live||!drawn){
     const e=eye.projectionMatrix.elements
     if(!drawn)for(const o of all)count(o,1)
@@ -314,14 +336,12 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
     drawn=true
    }
    if(inner?.falling())inner.draw(r,eye,to,depth,lens)
-   // Whoever wants a calm picture has no water on the lens.
-   if(lens.calm&&!inner?.glass.x)mine.glass.x=0
   }
  }
  return {world,shared,update(s:Float32Array,cam:number,run?:object){
   if(scene.userData.fall!==mine){inner=scene.userData.fall as Fall|undefined;scene.userData.fall=mine}
   const found=castsOf(c,(run as Ride|undefined)?.contacts??[],s[0]),{on,drops:n,mist,sheets}=listed(found,low)
-  live=on.length>0;wet=0
+  live=on.length>0;let wet=0,since=0,own=0
   let a=0,b=0
   for(let i=0;i<slots;i++){
    const q=on[i],A=shared.castA.value[i];if(!q){A.w=-1;shared.upto.value[i]=a;shared.mists.value[i]=b;continue}
@@ -329,15 +349,14 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
    A.set(q.x,q.y,-q.v,age);shared.castB.value[i].set(Math.sin(q.dir),-Math.cos(q.dir),q.carry,q.u);shared.castC.value[i].set(q.mass,q.side,q.seed,q.kind);shared.castD.value[i].set(q.opens,q.life,Number(q.landing),q.speed)
    shared.upto.value[i]=a+=k.drops;shared.mists.value[i]=b+=k.mist
    // Behind him the lens rides into what the landing threw up, half a second later.
-   if(q.landing&&q.mass>.4)wet=Math.max(wet,smooth(.42,.62,age)*(1-smooth(.95,1.5,age))*Math.min(1,q.mass))
+   if(!low&&cam===0&&q.lens&&q.mass>.4&&age>since&&age>.4&&age<1.5){wet=q.mass;since=age;own=q.seed}
   }
-  count(drops,n);count(fogs,mist);count(wings,sheets)
+  shared.pane.value.set(Math.min(1,wet),own,since,0)
+  count(drops,n+(wet?3+Math.round(5*Math.min(1,wet)):0));count(fogs,mist);count(wings,sheets)
   shared.key.value.set(light.color.r,light.color.g,light.color.b).multiplyScalar(light.intensity)
   const v=cam===9?0:s[4];shared.pace.value.set(v*Math.sin(s[3]),0,-v*Math.cos(s[3]))
   const wind=u.breath?.value as T.Vector4|undefined;if(wind)shared.gust.value.set(wind.x,wind.y)
-  const rain=inner?.glass
-  if(rain&&rain.x>=wet*.5||low||cam!==0||!wet)mine.glass.copy(rain??new T.Vector4(0,0,0,cam))
-  // They run down fast and lean back with the wind of the ride.
-  else mine.glass.set(.62*wet,s[0]/120*5,2,cam+31)
+  // The drops of the rain on the glass stay the business of the rain.
+  if(inner)mine.glass.copy(inner.glass);else mine.glass.set(0,0,0,cam)
  },dispose(){for(const o of all){o.geometry.dispose();(o.material as T.Material).dispose()}if(scene.userData.fall===mine)delete scene.userData.fall}}
 }
