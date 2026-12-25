@@ -12,6 +12,9 @@ import {breath,setWind,windShader} from './nature/wind'
 import {waterSheets,waveShader} from './nature/waves'
 import {surfShader} from './nature/strand'
 import {breaker} from './nature/breaker'
+import {pondSheets,streams} from './nature/streams'
+import {pondGlass} from './nature/beaver'
+import {lowMist} from './nature/gneiss'
 import {mirrorShader,pairMirror} from './nature/mirror'
 import {liveFlow,liveLevel,liveShader} from './nature/living-water'
 import {cell,cells} from './physics/water'
@@ -38,6 +41,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
   }
  }
  const sands=l.strand?(l.strand+100).toFixed(1):'0.' // beyond this the bed is not surveyed and falls away evenly
+ if(!sea)pondSheets(r,p,along,index)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('along',new T.Float32BufferAttribute(along,2));g.setIndex(index)
  setWind(r.c.land);const sheets=waterSheets()
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,hills=(sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,fog=sc.fog as T.FogExp2|null,w=r.b.water
@@ -64,6 +68,8 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
    }
    void main(){
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 live_=liveOf(q);
+    // A pond beside the ride (nature/rooms.ts) is part of this sheet: nothing runs there and the wind hardly finds it.
+    float run_=min(1.,length(flow_)),rush_=rush*run_;
     #if !defined(PLAIN)&&!defined(SEA)
     // Around the horse a finer sheet of the river takes over.
     {vec2 d=abs(q-liveAt.xy);bool in_=liveAt.w>0.&&max(d.x,d.y)<${((cells/2-spared-.6)*cell).toFixed(2)};if(in_!=(patch_>.5))discard;}
@@ -105,9 +111,9 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      // The slope of the waves themselves, seawards. The sea lies in the direction of -z.
      float e=.12+.5*px,d=e*.045;s.y-=(surfAt(D+d,q,clock).x-swell.x)/e*smoothstep(1.6,.25,px);all_+=.004*smoothstep(.3,1.6,px);}
     #else
-    {vec3 v=sea(q,clock,(vec3(.026,.062,.085)*gust+vec3(.0022,.0028,.0015))*(.35+.65*smoothstep(.0,.6,depth)));s=v.xy;all_+=v.z;
+    {vec3 v=sea(q,clock,(vec3(.026,.062,.085)*gust*mix(.050,1.,run_)+vec3(.0022,.0028,.0015)*mix(.40,1.,run_))*(.35+.65*smoothstep(.0,.6,depth)));s=v.xy;all_+=v.z;
      // The current carries its own ripples. Two copies ride downstream and take turns.
-     float pull=.004+.062*rush*(1.+.7*smoothstep(.7,.25,depth))*(.3+.7*smoothstep(.02,.3,depth));if(rush>.02){float fast=.35+.9*rush,t0=fract(clock*.22),k=abs(2.*t0-1.);
+     float pull=.004+.062*rush_*(1.+.7*smoothstep(.7,.25,depth))*(.3+.7*smoothstep(.02,.3,depth));if(rush_>.02){float fast=.35+.9*rush_,t0=fract(clock*.22),k=abs(2.*t0-1.);
       for(int i=0;i<2;i++){float t=i==0?t0:fract(t0+.5),m=i==0?1.-k:k;vec2 z=q-flow_*fast*(t-.5)*4.5+float(i)*17.3;z+=.5*(texture2D(laceMap,z*.031).ba-.5)*vec2(1.,0.);
        #ifdef PLAIN
        vec4 a=texture2D(waveMap,z/4.1);vec2 g=(a.xy-.502)*6.667;s+=m*pull*g;all_+=m*pull*pull*.5*max(0.,a.z*11.11-dot(g,g));
@@ -168,14 +174,14 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      // Far out the wind tips a crest over here and there.
      foam=max(foam,.8*smoothstep(1.2,2.4,D)*smoothstep(.80,.96,texture2D(laceMap,vec2(q.x*.011,q.y*.027)+clock*vec2(.002,.012)).b+.35*(gust-.8))*smoothstep(.35,.8,net));}
     #else
-    {float fast=.6+1.4*rush,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth),t0=fract(clock*.21),net=0.,body=0.,grain=texture2D(laceMap,q*1.9).a;
+    {float fast=.6+1.4*rush_,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth),t0=fract(clock*.21),net=0.,body=0.,grain=texture2D(laceMap,q*1.9).a;
      // White water breaks over the shallows. What it leaves drifts on in rafts that
      // draw out along the stream and thin.
      for(int i=0;i<2;i++){float t=fract(t0+.5*float(i)),k=1.-abs(2.*t-1.);vec2 z=q-flow_*fast*(t-.5)*4.7+float(i)*11.7;vec2 along_=vec2(dot(z,flow_),dot(z,vec2(-flow_.y,flow_.x)));z+=.45*(texture2D(laceMap,z*.09).bb-.5);net+=k*texture2D(laceMap,z*.29).r;body+=k*texture2D(laceMap,along_*vec2(.021,.083)+.31).b;}
-     float raft=smoothstep(.60,.95,body),much=rush*(.10+.42*shoal)*(.25+1.1*body)+.42*rush*raft;
+     float raft=smoothstep(.60,.95,body),much=rush_*(.10+.42*shoal)*(.25+1.1*body)+.42*rush_*raft;
      foam=smoothstep(1.02-.92*much,1.22-.60*much,net+.10*(grain-.5))*.95;
      // A thin broken line where the water ends.
-     foam=max(foam,(.18+.30*rush)*smoothstep(.022,.004,depth)*smoothstep(.42,.85,texture2D(laceMap,q*.43).r+.3*gust));}
+     foam=max(foam,(.18+.30*rush_)*smoothstep(.022,.004,depth)*smoothstep(.42,.85,texture2D(laceMap,q*.43).r+.3*gust));}
     #endif
     {vec2 z=q+wake.xy*.06;float lace=1.-abs(noise(z*15.+.3*clock)*2.-1.),fine=1.-abs(noise(z*39.-.5*clock)*2.-1.);foam=max(foam,.8*smoothstep(1.02-.62*min(1.3,wake.z),1.30-.36*min(1.3,wake.z),lace*.62+fine*.38+.25*wake.z));}
     if(max(live_.y,mark_.a)>.004){
@@ -207,6 +213,9 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  }
  // Where the pair can be mirrored: over water, and on sand that the sea has wetted.
  m.userData.level=(x:number,z:number)=>{if(sea)return -z>l.strand!-34&&r.height(x,-z)<tide+1?Math.max(tide,r.height(x,-z)):undefined;const w=waterAt(r.c,x,-z);return w!==undefined&&r.height(x,-z)<w+.6?w:undefined}
+ streams(sc,root,r,{key,fill,sun,clock,low})
+ pondGlass(root,r,{key,fill,sun,clock,low})
+ lowMist(root,r,fog?.color??new T.Color(.6,.7,.8),sun,key,clock,low)
  void step
  return m
 }

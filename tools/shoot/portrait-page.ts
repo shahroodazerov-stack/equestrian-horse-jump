@@ -15,10 +15,12 @@ import {riderOf} from '../../content/wardrobe'
 import type {Course} from '../../content/courses'
 
 const rad=Math.PI/180
+// The turf of web/daylit.ts.
+const LAWN:[number,number,number]=[.094,.106,.062]
 // Sun: height above the horizon and bearing from the nose, positive to the
 // rider's right. `site` picks the photographed sky.
-const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],night?:boolean}>={
- low:{site:4,evening:true,sun:[16,62]},high:{site:0,sun:[52,38]},cloud:{site:3,sun:[44,60]},night:{site:0,night:true,sun:[21,49]},behind:{site:4,evening:true,sun:[13,142]}}
+const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],night?:boolean,lawn?:boolean}>={
+ low:{site:4,evening:true,sun:[16,62]},high:{site:0,sun:[52,38]},cloud:{site:3,sun:[44,60]},night:{site:0,night:true,sun:[21,49]},behind:{site:4,evening:true,sun:[13,142]},against:{site:4,evening:true,sun:[14,-62],lawn:true},lawn:{site:1,sun:[48,-70],lawn:true}}
 // From the middle of the eyes in metres: camera, aim, field of view, aperture.
 const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  front:{eye:[1.15,.0,.02],at:[0,-.035,0],fov:15.5,open:.006},
@@ -47,7 +49,7 @@ export async function open(W:number,H:number,which:number[]){
  let key='',world=new T.Scene(),person:ReturnType<typeof rider>|undefined
  const build=async(who:number,light:string,kit:Record<string,string>)=>{
   world=new T.Scene();const l=lights[light],el=l.sun[0]*rad,az=l.sun[1]*rad,axis=new T.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az))
-  const c={mode:0,g:[],night:!!l.night,circuit:{site:l.site,mount:0,sand:true,...(l.evening?{hour:'evening'}:{})}} as unknown as Course
+  const c={mode:0,g:[],night:!!l.night,circuit:{site:l.site,mount:0,sand:!l.lawn,...(l.evening?{hour:'evening'}:{})}} as unknown as Course
   if(!l.night)await loadPlate(plateFor(c))
   const lamp=(colour:T.ColorRepresentation,power:number,dir:T.Vector3,cast=false)=>{
    const d=new T.DirectionalLight(colour,power);d.position.copy(face).addScaledVector(dir,6);d.target.position.copy(face);world.add(d,d.target)
@@ -64,11 +66,11 @@ export async function open(W:number,H:number,which:number[]){
    for(const s of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,s[0]*s[1]>0&&s[0]>0?2.42:.9,new T.Vector3(50*s[0],19.3,57*s[1]).normalize(),s[0]>0&&s[1]>0)
    world.userData.exposure=1.7;world.userData.ambient=.3;world.background=new T.Color(.006,.008,.014)
   }else{
-   const rig=rigFor(c),p=plate(c,axis)!,total=rig.sun*axis.y+rig.sky,env=skyProbe(p,rig,axis,{ground:[.40,.325,.235],total,stands:()=>.10})
+   const rig=rigFor(c),p=plate(c,axis)!,total=rig.sun*axis.y+rig.sky,floor:[number,number,number]=l.lawn?LAWN:[.40,.325,.235],env=skyProbe(p,rig,axis,{ground:floor,total,stands:()=>.10})
    world.environment=env;world.add(diffuseProbe(env,1));lamp(new T.Color(...rig.tint),rig.sun,axis,true)
    world.userData.exposure=rig.exposure;world.userData.ambient=rig.sky/Math.PI
    const dome=new T.Mesh(new T.SphereGeometry(40,48,24),skyDome(p,axis,rig));dome.frustumCulled=false;world.add(dome)
-   const ground=new T.Mesh(new T.CircleGeometry(38,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:new T.Color(.40,.325,.235).multiplyScalar(total/Math.PI)}));ground.position.y=-1.4;world.add(ground)
+   const ground=new T.Mesh(new T.CircleGeometry(38,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:new T.Color(...floor).multiplyScalar(total/Math.PI)}));ground.position.y=-1.4;world.add(ground)
   }
   subject(person.root);world.add(person.root)
  }

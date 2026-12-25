@@ -27,9 +27,9 @@ export class Coach{
   if(m.gait===1&&!gait)return {aids:['forward'],text:tr`Walk on`}
   this.trots=m.gait===1&&gait===2?this.trots+1:0
   if(this.trots&&this.trots<150)return {aids:['back'],text:tr`Sit back, and let go as he walks`}
-  if(gait===1&&kind===1)return {aids:['legs','reins'],text:tr`Trot, hands closed`}
+  if(gait===1&&kind===1)return {aids:['legs','reins'],text:tr`Trot, and hold the reins`}
   if(gait<m.gait)return m.gait===3?{aids:['lead','legs'],text:tr`Canter`}:{aids:['legs'],text:m.gait===2?tr`Trot`:tr`Walk`}
-  if(gait>m.gait)return m.gait===2?{aids:['back','reins'],text:tr`Trot, legs quiet`}:{aids:['reins'],text:tr`Walk, legs quiet`}
+  if(gait>m.gait)return m.gait===2?{aids:['back','reins'],text:tr`Trot, legs still`}:{aids:['reins'],text:tr`Walk, legs still`}
   if(m.lead&&gait===3&&s[8]!==m.lead)return {aids:['lead'],text:tr`Change lead`}
   // Four changes, and he has done only those that he was asked for. The time counts from the letter anew.
   if(j.changes!==this.changes||this.index!==j.index){this.index=j.index;this.changes=j.changes;this.changed=s[0]}
@@ -41,15 +41,15 @@ export class Coach{
   // The piaffe lasts for six seconds. Whoever lets go because the words have gone has lost it.
   if(this.well>.62&&kind!==1)return
   // On the spot he needs both at once: the hand alone lets him die, and the moment it opens he goes.
-  if(kind===1)return speed>1.9?{aids:['back','reins'],text:tr`Hold him on the spot`}:speed<.3&&s[St.Lofty]<.3?{aids:['legs'],text:tr`Legs in the beat`}:{aids:['legs','reins'],text:tr`Legs in the beat, hands closed`}
-  if(kind===2)return speed<.6?{aids:['legs'],text:tr`Give, and legs`}:speed>2.2?{aids:['reins'],text:tr`Shorter`}:spring<.7||s[St.Lofty]<.3?{aids:['legs','reins'],text:tr`Up, not ahead`}:undefined
-  if(kind===3){const to=m.lead>0?'right':'left';return speed>3.2?{aids:['back','reins'],text:tr`Shorter first`}:{aids:['legs','reins',to],text:tr`Legs, hold and look round`}}
-  if(kind===4){const inn:Side=insideAt(s)>0?'R':'L';return {aids:[`leg${inn}`,`rein${other(inn)}`],text:tr`Inside leg, outside rein`}}
-  if(Math.abs(kind)===5){const to:Side=kind>0?'R':'L';return {aids:[`leg${other(to)}`,to==='R'?'right':'left'],text:tr`Outside leg, and look where you go`}}
+  if(kind===1)return speed>1.9?{aids:['back','reins'],text:tr`Hold him on the spot`}:speed<.3&&s[St.Lofty]<.3?{aids:['legs'],text:tr`Squeeze on the beat`}:{aids:['legs','reins'],text:tr`Squeeze on the beat, hold the reins`}
+  if(kind===2)return speed<.6?{aids:['legs'],text:tr`Loosen the reins, and squeeze`}:speed>2.2?{aids:['reins'],text:tr`Shorter`}:spring<.7||s[St.Lofty]<.3?{aids:['legs','reins'],text:tr`Higher steps, not faster`}:undefined
+  if(kind===3){const to=m.lead>0?'right':'left';return speed>3.2?{aids:['back','reins'],text:tr`Shorter first`}:{aids:['legs','reins',to],text:tr`Squeeze, hold and look round`}}
+  if(kind===4){const inn:Side=insideAt(s)>0?'R':'L';return {aids:[`leg${inn}`,`rein${other(inn)}`],text:inn==='R'?tr`Right leg, left rein`:tr`Left leg, right rein`}}
+  if(Math.abs(kind)===5){const to:Side=kind>0?'R':'L';return {aids:[`leg${other(to)}`,to==='R'?'right':'left'],text:to==='R'?tr`Left leg, and look where you go`:tr`Right leg, and look where you go`}}
   // In the walk a leg in every stride brings the trot. Forward and a long rein are enough there.
   if(kind===6&&gait===1&&j.j<=m.path.length-10)return {aids:['forward','reinR'],text:tr`Long rein, and let him stride out`}
-  if(kind===6)return j.j>m.path.length-10?{aids:['back','reins'],text:tr`Shorter again`}:{aids:['legs'],text:tr`Legs, and let the reins go`}
-  if(kind===7)return s[St.Length]>(gait===3?2.7:2.6)?{aids:['reins'],text:tr`Take, and give`}:spring<.45?{aids:['legs','reins'],text:tr`Legs into the hand`}:undefined
+  if(kind===6)return j.j>m.path.length-10?{aids:['back','reins'],text:tr`Shorter again`}:{aids:['legs'],text:tr`Squeeze, and let the reins go`}
+  if(kind===7)return s[St.Length]>(gait===3?2.7:2.6)?{aids:['reins'],text:tr`Pull, then let go`}:spring<.45?{aids:['legs','reins'],text:tr`Squeeze and hold the reins`}:undefined
  }
 }
 // The halt that is next. It has to be asked for while he still has the way to stop in and the rider a moment to read it, and once

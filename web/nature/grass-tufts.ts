@@ -35,7 +35,7 @@ type Growth={line:number,side:number,rough:number,share:number,clump:number,wide
 const autumn:Growth={line:.074,side:.155,rough:.34,share:.60,clump:.62,wide:.0062,stalks:.85,dead:.24,herbs:.55,fall:1,straw:[.40,.29,.135],head:[.36,.26,.14],hue:[1,1,1]}
 export const growths:Record<string,Growth>={
  autumn,
- bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.09,stalks:.55,herbs:.9,fall:0,wide:.0066,head:[.33,.27,.17]},
+ bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.015,stalks:.28,herbs:.9,fall:0,wide:.0066,straw:[.22,.27,.12],head:[.25,.25,.16],hue:[.95,1.02,.90]},
  lavender:{...autumn,line:.066,side:.18,rough:.42,share:.72,clump:.45,dead:.62,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.50,.37,.17],head:[.50,.38,.19]},
  heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.40,stalks:.95,herbs:.2,fall:0,wide:.0054,straw:[.37,.27,.13],head:[.31,.20,.13]},
  alps:{...autumn,line:.078,side:.21,rough:.40,share:.62,clump:.35,dead:.08,stalks:.6,herbs:.8,fall:0,wide:.0062,head:[.33,.27,.18]},
@@ -236,7 +236,7 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    leaf_=vec4(side,t,1.-.7*dead,mix(1.,clamp(up_,0.,1.),smoothstep(.02,.06,tall_)*.85+.15));${first&&!low?`
    // Its neighbours stand in its light.
    lit_=sunOn(at_,warp_,share_,max(0.,made.y-g_),vec2(tall_*.92+.012,tall_*1.25),toSun.xy,toSun.z);`:''}`}`}
-   lean_=slope_;air_=vec3(mix(mix(.74,.24,wilder_),1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.46,chart4.g),smoothstep(6.,24.,away));
+   lean_=slope_;air_=vec3(mix(mix(.74,.24,wilder_),1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.56,chart4.g),smoothstep(6.,24.,away));
   }
  }
 `
@@ -291,7 +291,8 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
      own_=normalize(vNormal);vec3 up_=normalize((viewMatrix*vec4(-lean_.x,1.,-lean_.y,0.)).xyz);
      // From afar the light falls on the field as a whole.
      vec3 normal=normalize(mix(own_,up_,mix(${leaf?'.25,.5':ring.kind==='thing'?'.06,.3':'.26,.80'},air_.z))),nonPerturbedNormal=normal;`)
-    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=air_.y*${ring.kind==='thing'?'mix(.40,.95,leaf_.w)':'mix(mix(.62,1.46,leaf_.w),1.,air_.z)'};`)
+    .replace('#include <aomap_fragment>',`// Under a roof of leaves the light of the sky has come through them: it is yellow-green there and no longer blue.
+reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.42,1.,.46),clamp((1.-air_.y)/.44,0.,1.))*air_.y*${ring.kind==='thing'?'mix(.40,.95,leaf_.w)':'mix(mix(.62,1.46,leaf_.w),1.,air_.z)'};`)
   }
   mat.customProgramCacheKey=()=>'standing-'+r.c.land+k+ring.kind+low
   const m=new T.Mesh(geo,mat);m.name=ring.name;m.frustumCulled=false;m.renderOrder=-4+k;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
