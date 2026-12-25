@@ -123,8 +123,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
  root.add(tack)
- // The hair under the bonnet goes, and the knit follows the living ear.
- const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit){horse.geometry=underBonnet(horse.geometry,knit.geometry);if(bonnet)sleeved(knit)}
+ // The cap lies on the ears of the horse, and they fill its sleeves.
+ const cap=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(cap){horse.geometry=underBonnet(horse.geometry,cap.geometry);if(bonnet)sleeved(cap)}
  const ears=[new T.Euler(),new T.Euler()],shells=earsOf(horse.skeleton);shells.set([fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])],8)
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze,lashOf(turnout.coat))
  const feet=[0,1,2,3].map(()=>group(root))

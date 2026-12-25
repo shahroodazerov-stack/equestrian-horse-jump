@@ -67,7 +67,7 @@ function link(g:Object3D,a:Vector3,b:Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
-export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number):void,along?(u:number,out:Vector3):Vector3}
+export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number,hum?:number,beat?:number):void,along?(u:number,out:Vector3):Vector3}
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
 // A place in the world that the eyes rest on, and how much: whoever films a scene puts it into root.userData.sees.
 export type Sees={at:Vector3,much:number}
@@ -433,8 +433,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
   const sockets=sx.map((side,i)=>clavicle(side,at(SX,SY,SZ*side).distanceTo(targets[i])/armLength,openArm,liftArm,catchUp,shrug))
+  // An arm above the head takes its shoulder with it, up to the ear, and the other one goes down for it.
+  const highs=[0,1].map(j=>act?act.hands[j].air*ramp(act.hands[j].to[1],.0,.52):0)
   limbs.forEach(({arm,sleeve,hand,wrist:joinHand},j)=>{
-   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
+   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0)+.038*highs[j]-.028*highs[1-j],(SZ-.020*highs[j])*side+joint.z),grip=targets[j]
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
@@ -511,9 +513,13 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // What hangs through is what the leather is longer than the way. Seen from the saddle it is hardly anything on contact,
     // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
-    const drops=does?.hangs[j]??0,given=long+.004+REIN.walk*loose+.03*r+.055*drops,easy=.010+.022*clip(3.2-(own_?.[j].fingers[4]??3.2))+.3*Math.max(loose,letGo,drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
-    const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
-    set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
+    // Who gives while the mouth goes forward goes with it, and the rein stays straight. Given against the beat it hangs. And between
+    // two beats a fist takes up what the neck brings back: what is left of that is a trembling in the leather.
+    const goes=own_?gait.canter*active*(1-flying)*.5*(1+Math.cos(phase-1.7)):0,drops=(does?.hangs[j]??0)*(1-.85*goes),given=long+.004+REIN.walk*loose+.03*r+.055*drops,opens=clip(3.2-(own_?.[j].fingers[4]??3.2))
+    const easy=.003+.012*opens*opens+.020*opens*flying+.3*Math.max(loose,letGo,drops*drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
+    const deep=(REIN.deepest+(own_?.045*sit.slack*flying:0))*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
+    const hums=active*(1-flying)*(.0050*gait.canter+.0025*gait.trot)*ramp(.045-sag,0,.02)*(1-loose)
+    set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed,hums,phase*(gait.trot>.5?2:1))
    })
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,goneFor),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
