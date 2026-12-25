@@ -170,9 +170,10 @@ export class Run{
  }
  // Whoever rode past his fence, or over another one, is shown the way back to it at
  // once, before the fence after it is the wrong one. He is moving, so he need not step back first.
+ // Across the country only the lent line turns back: who steers himself finds his own way.
  private rodePast(wrong=false){
   const s=this.s,at=Math.round(s[24]),g=this.course.g[at],country=this.course.mode===2
-  if(!this.guided||this.version<30||this.course.mode===1||!g?.k||s[25]<0||s[29])return
+  if(!this.guided||this.version<30||this.course.mode===1||country&&!this.follow||!g?.k||s[25]<0||s[29])return
   if(!wrong){
    const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy
    if(s[19]>=0||s[4]<2.5||past<5||past>(country?20:14)||Math.abs(x*dy-y*dx)>16||Math.sin(s[3])*dx+Math.cos(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
