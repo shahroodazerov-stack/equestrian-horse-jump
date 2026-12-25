@@ -134,16 +134,16 @@ const SEAT=.52,LEAN=.9
 // The core takes the balance away in one tick. A body needs a fifth of a second for it:
 // seat and lean as they would be without the last blow, handed over to what they are.
 export function balanceAt(events:readonly Told[],tick:number,s:Float32Array){
- let seat=s[St.Seat],lean=s[St.Lean]
+ let seat=s[St.Seat],lean=s[St.Lean],back=0,tilt=0
+ // A landing can take it twice in the same tick, and then both of them come little by little: with the last one alone he fell 3 cm in that tick.
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],t=(tick-e.tick)/120
   if(t<0||e.type!==H.Unseated)continue
   if(t>.3)break
   const much=(e.value??0)/1.7,left=1-smooth((t+1/120)/.26)
   // Undo what has come back since, then the blow.
-  const then=1-(1-s[St.Seat])*Math.exp(SEAT*t),was=s[St.Lean]*Math.exp(LEAN*t)
-  seat+=left*(Math.min(1,then+much)-then);lean+=left*(Math.max(-1,Math.min(1,was-(e.side||1)*much*1.7))-was)
-  break
+  const then=Math.min(1,1-(1-s[St.Seat])*Math.exp(SEAT*t)+back),was=clip(s[St.Lean]*Math.exp(LEAN*t)+tilt,-1,1),lost=Math.min(1,then+much)-then,went=clip(was-(e.side||1)*much*1.7,-1,1)-was
+  seat+=left*lost;lean+=left*went;back+=lost;tilt+=went
  }
  return {seat,lean}
 }
