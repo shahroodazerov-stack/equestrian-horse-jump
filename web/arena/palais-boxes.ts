@@ -97,7 +97,7 @@ function ringside(s:Side){
    b.slab(paint('render',0xf2ede0),cx+.1,y+.004,z+R*.62,.15,.006,.21,'b');if(t>.7)b.slab(paint('render',0xe6dcc4),cx+.8,Y+.014,z+.7,.21,.004,.15,'b')}
   for(let e=0;e<seats;e++){const q=-1.25+e*2.5/(seats-1)+.24*(r()-.5)+PI,D=R+.36+.30*r()*r(),px=cx+D*sin(q),pz=z+D*cos(q);if(px<a+.25||px>c-.25)continue
    // Pushed back and turned as people leave them.
-   const turn=.6*sin(-q)*.8+(r()-.5)*.55,there=r()<.72&&!(j===2&&e>1);stool(b,px,Y,pz,turn,low,t>.5?chair():paint('timber',0xd8d2c1),t>.5?0x7c2b33:0x39544b);if(there)k.person(px,Y+.03,pz,true,turn);else if(!low&&lot([e,i,8])<.4)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
+   const turn=.6*sin(-q)*.8+(r()-.5)*.55,there=r()<.72&&!(j===2&&e>1)||lot([e,i,6])<.7;stool(b,px,Y,pz,turn,low,t>.5?chair():paint('timber',0xd8d2c1),t>.5?0x7c2b33:0x39544b);if(there)k.person(px,Y+.03,pz,true,turn);else if(!low&&lot([e,i,8])<.4)thrown(b,px-.24*sin(turn),Y+.93,pz-.24*cos(turn),.42,[0x2d3a4c,0x8b7a58,0x3a3f3b,0x6e2c2e][floor(4*lot([e,i,9]))],lot([i,e,3]))}
   if(t>.72)k.person(cx+(t>.85?.8:-.8),Y+.02,z0-.45,false,(r()-.5)*.7)}
  behind(s,X0,Y,z1)
  // Behind the steps stands what the kitchen sent up and nobody has taken back: crates, linen in a cage, a tray of glasses.
@@ -203,7 +203,11 @@ function riders(s:Side){
   for(let v=0;v<=4;v++){const x=X0+.04+(w-.08)*v/4;b.pipe(tube(),[[x,.05,z-.1],[x,y-.1,z-.1]],.0242,low?4:5);if(!low)b.slab(batten(),x,.025,z-.1,.5,.05,.22,'b')}
   // Benches of plank that people have pulled about.
   if(i>0)for(const [u,l] of [[.21+.05*sin(i*2),3.1],[.62-.06*sin(i*3),2.4],[.90,1.5]] as const){if(lot([i,l,3])<.16)continue;const x=X0+w*u,t=.10*(lot([i,l,1])-.5),p=(q:number,h:number,o:number):P3=>[x+q*cos(t)+o*sin(t),y+h,z-.72-q*sin(t)+o*cos(t)];b.bar(plank(),p(-l/2,.43,0),p(l/2,.43,0),.30,.045);for(const q of [-1,1])b.bar(batten(),p(q*(l/2-.25),0,0),p(q*(l/2-.25),.41,0),.24,.05,false)
-   for(let e=0;e<l/.72;e++)if(r()<.42){const q=-l/2+.35+e*.72,c=p(q,0,0);k.person(c[0],c[1]+.02,c[2],true,.5+(r()-.5)*.5)}}
+   for(let e=0;e<l/.72;e++){const q=-l/2+.35+e*.72,c=p(q,0,0);if(r()<.74)k.person(c[0],c[1]+.02,c[2],true,.5+(r()-.5)*.5)
+    // For a Grand Prix nearly all of them come.
+    else if(lot([i,round(l*10),e])<.8)k.person(c[0],c[1]+.02,c[2],true,.5+(lot([i,round(l*10),e],2)-.5)*.5)}}
+  // And whoever finds no room on a bench sits on the edge of the step, with the feet on the next.
+  if(i>0)for(let e=0;e<9;e++){const x=X0+.7+e*1.12+.5*(lot([i,e,61])-.5);if(lot([i,e,62])<.78)k.person(x,y-.44,z-.12,true,.45+.6*(lot([i,e,63])-.5))}
  }
  rail(b,[X0+.05,Y(0),Z(0)+.02],[X1-.05,Y(0),Z(0)+.02],1.02,low,2.5);for(const x of [X0+.03,X1-.03]){const q=(i:number,v:number):P3=>[x,Y(i)+v,Z(i)-.1];for(const v of [.5,1.02])b.pipe(tube(),[q(0,v),q(steps-1,v),[x,Y(steps-1)+v,Z(steps)+.05]],.0242,low?4:6);for(let i=0;i<steps;i++)b.pipe(tube(),[q(i,-.1),q(i,1.02)],.0242,5)}rail(b,[X0+.05,Y(steps-1),Z(steps)+.05],[X1-.05,Y(steps-1),Z(steps)+.05],1.05,low)
  canvas(b,night,u=>[X0+.1+w*.38*u,.06,Z(0)+.10],u=>[X0+.1+w*.38*u,Y(0)-.02,Z(0)+.08],[0,0,1],w*.38,low);canvas(b,slate,u=>[X0+.2+w*.46*u,Y(4)+.05,Z(5)+.02],u=>[X0+.2+w*.46*u,Y(4)+1.0,Z(5)+.02],[0,0,1],w*.46,low,{drop:1})
