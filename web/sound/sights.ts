@@ -4,7 +4,8 @@
 // countryside says where it is and how much of it there is (web/nature/moments), and here
 // it gets a sound. Plain numbers like air.ts. nature.ts plays them from public/sound/sights.mp3.
 import {smooth} from './place'
-export type Sight={level:number,at:{x:number,y:number,z:number}}
+// `pulse` is how hard the burner of the balloon blows just now, from 0 to 1.
+export type Sight={level:number,at:{x:number,y:number,z:number},pulse?:number}
 export type Noise='flock'|'steam'|'gust'|'herd'
 // `db` is the loudness `near` metres away, and it falls with the distance. A hoof has −28.
 // `once` are sounds that come so many seconds after it has begun.
@@ -22,6 +23,9 @@ export const sights:Readonly<Record<string,Voice>>={
  jungle:{db:-34,near:40,once:[[.3,'macaw',-35],[2.4,'macaw',-37],[4.1,'macaw',-35],[6.6,'macaw',-39],[9.5,'macaw',-43]]},
  alps:{bed:'herd',db:-34,near:14,once:[[2.5,'snort',-40],[8,'snort',-42]]}
 }
+// Flame and sound are one: it begins with the flame and stops with it, however long the rider
+// takes. Between the two numbers it stays as it was.
+export const burns=(was:boolean,pulse:number)=>was?pulse>.3:pulse>.5
 // From where he sits: how far away it is, and on which side.
 export function place(m:Sight,s:ArrayLike<number>){
  const x=m.at.x-s[1],y=m.at.y-(s[33]+1.9),z=-m.at.z-s[2],flat=Math.hypot(x,z),far=Math.hypot(flat,y)
@@ -34,4 +38,5 @@ export function bedOf(land:string,m:Sight|undefined,s:ArrayLike<number>):{bed:No
  return {bed:v.bed,db:v.db-20*Math.log10(Math.max(1,far/v.near))+20*Math.log10(Math.max(.03,smooth(0,.8,m.level))),pan}
 }
 // What comes once, between two moments of it, in seconds since it began.
-export const onceOf=(land:string,from:number,to:number)=>(sights[land]?.once??[]).filter(([t])=>t>=from&&t<to)
+// Where the picture says when it burns, the fixed times of the burner are not needed.
+export const onceOf=(land:string,from:number,to:number,flame=false)=>(sights[land]?.once??[]).filter(([t,sound])=>t>=from&&t<to&&!(flame&&sound==='burner'))
