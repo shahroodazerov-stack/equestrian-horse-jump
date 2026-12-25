@@ -7,7 +7,7 @@ import {len,type Course,type P} from '../../content/courses'
 import {off} from '../../content/distances'
 import {raised} from '../../content/classes'
 import {masters,type Plan} from '../../content/masters'
-import {floors} from '../../content/small'
+import {planned as floors} from '../../content/small'
 import {skills} from '../riding/players'
 import {clear,round} from '../riding/round'
 const {PI,cos,sin,atan2,asin,hypot,abs,floor,min,max}=Math
