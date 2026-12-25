@@ -22,8 +22,8 @@ const help=named?helpOf(named):undefined
 const hands:Record<string,Partial<Skill>&{beat:number,fold:number}>={
  new:{react:.35,half:.35,see:.16,clock:.15,wander:.40,feel:.2,forget:.15,think:.6,beat:.075,fold:.12},
  hour:{react:.28,half:.26,see:.11,clock:.11,wander:.28,feel:.13,forget:.08,think:.45,beat:.05,fold:.08},
- sure:{react:.25,half:.15,see:.06,clock:.07,wander:.18,feel:.07,forget:.03,think:.35,beat:.03,fold:.05},
- best:{react:.2,half:.07,see:.03,clock:.03,wander:.09,feel:.03,forget:.01,think:.25,beat:.015,fold:.025}}
+ sure:{react:.25,knows:.07,half:.15,see:.06,clock:.07,wander:.18,feel:.07,forget:.03,think:.35,beat:.03,fold:.05},
+ best:{react:.2,knows:.07,half:.07,see:.03,clock:.03,wander:.09,feel:.03,forget:.01,think:.25,beat:.015,fold:.025}}
 import {thumb} from './thumbs'
 import {usual} from '../../web/ride/stick'
 for(const a of (process.env.H??'').split(',').filter(Boolean)){const [k,v]=a.split(':');if(k==='curve')usual.curve=+v;else if(k==='dead')usual.deadzone=+v;else (thumb as any)[k]=+v}

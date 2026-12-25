@@ -8,7 +8,7 @@ import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
-import {Happens,unpackAssists} from '../content/ride-events'
+import {Happens,packAssists,unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {builtOf,floorsOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
@@ -163,8 +163,8 @@ export class Run{
   // In the air over the wrong fence the way back has only begun.
   if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
   if(this.back<0){
-   // Across the country he comes back in a quiet canter: at a gallop the bend is too wide for him.
-   if(this.course.mode===2&&this.version>=30&&Math.abs(cmd[0])<.05&&this.j<this.round!.length-30&&s[4]>6){cmd[1]=Math.min(cmd[1],-.6);cmd[2]=0;cmd[3]=Math.max(cmd[3],.6);cmd[5]&=~1}
+   // Whoever has lent the line comes back in a quiet canter: at a gallop the bend is too wide for him.
+   if((this.course.mode===2||this.follow)&&this.version>=30&&Math.abs(cmd[0])<.05&&this.j<this.round!.length-30&&s[4]>6){cmd[1]=Math.min(cmd[1],-.6);cmd[2]=0;cmd[3]=Math.max(cmd[3],.6);cmd[5]&=~1}
    return
   }
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
@@ -172,6 +172,7 @@ export class Run{
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
   this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
  }
+ private tours:number[]=[] // ways back that the lent line has shown him, for each fence
  // Whoever rode past his fence, or over another one, is shown the way back to it at
  // once, before the fence after it is the wrong one. He is moving, so he need not step back first.
  // Across the country only the lent line turns back: who steers himself finds his own way.
@@ -191,7 +192,12 @@ export class Run{
    if(this.follow&&!this.path.some(([u,v])=>Math.hypot(u-g.p[0],v-g.p[1])<2))return
    if(s[19]>=0||s[4]<2.5||past<5||past>most||Math.abs(x*dy-y*dx)>aside||Math.sin(s[3])*dx+Math.cos(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
   }
-  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g);this.j=0
+  // Twice is enough: after that he rides on, instead of round one fence until the time is up.
+  if(!wrong&&this.follow){
+   this.tours[at]=(this.tours[at]??0)+1
+   if(this.tours[at]!>2)return
+  }
+  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,field?this.course.g:undefined,true,s[3],this.course.g,s[4]>5.8?11:8);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -230,6 +236,8 @@ export class Run{
    if(this.round)this.comeAgain(cmd);else this.rodePast()
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
+    // The line is ridden with the weight and the outer leg too: the reins alone turn him in a circle of thirty metres.
+    if(!judge&&this.version>=30){const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)}
    }
    else if(this.steadies&&this.version>=26&&this.course.mode!==1&&!this.round&&s[19]<0&&s[6]>=3&&this.path.length>1){
     const p=this.path[this.j]

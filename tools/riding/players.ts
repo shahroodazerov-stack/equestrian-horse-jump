@@ -27,6 +27,7 @@ export type Skill={
  pace?:number     // holds this much leg and does nothing else
  hold?:number     // and this much hand
  legs?:boolean    // gives a leg before a big fence when the page asks for it, with everything else ridden for him
+ knows?:number    // seconds that his own fingers take, and that he has learned to steer ahead by
  late?:number     // begins everything this many strides later
  dull?:boolean    // does not look for a distance at all
  think:number     // seconds between two decisions with leg and hand
@@ -115,12 +116,13 @@ export class Rider{
   const bend=2*Math.sin(angle(Math.atan2(x,y)-yaw))/Math.max(d,Math.hypot(x,y))
   return clip(bend*speed/Math.min(1.21,5.95/Math.max(1,speed)),-1,1)
  }
+ // A way of few points has none within the metre: then the next one says where it goes, not the north.
  // How fast he wants to turn on a horse with a body, who follows a third of a second late: the
  // bend of the way there, his nose against the way, and how far beside it he is.
  private round=0
  private lead(s:Float32Array,o:Float32Array,path:P[],j:number,off:number){
-  const v=Math.max(2,o[4]),late=(s[0]-o[0])/120+.28,yaw=o[3]+this.bends*late,go=v*late,u=o[1]+Math.sin(yaw)*go,w=o[2]+Math.cos(yaw)*go
-  const k=nearest(path,u,w,j,20),at=(d:number)=>{const p=ahead(path,k,d),q=ahead(path,k,d+1.2);return Math.atan2(q[0]-p[0],q[1]-p[1])}
+  const v=Math.max(2,o[4]),late=(s[0]-o[0])/120+.28+(this.skill.knows??0),yaw=o[3]+this.bends*late,go=v*late,u=o[1]+Math.sin(yaw)*go,w=o[2]+Math.cos(yaw)*go
+  const k=nearest(path,u,w,j,20),at=(d:number)=>{const p=ahead(path,k,d);let q=ahead(path,k,d+1.2);if(q===p)q=path[path.indexOf(p)+1]??p;return Math.atan2(q[0]-p[0],q[1]-p[1])}
   const here=at(0),bend=angle(at(v*.45)-here)/Math.max(.1,v*.45),p=path[k],beside=(u-p[0])*Math.cos(here)-(w-p[1])*Math.sin(here)-off
   // At a gallop he looks a second ahead and rides there, and what pulls him off his line all the
   // time he learns to lean against.
