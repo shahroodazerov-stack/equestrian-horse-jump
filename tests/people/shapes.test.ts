@@ -11,7 +11,7 @@ import {stands} from '../../web/view/follow'
 const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider'),{lookOf}=await import('../../web/wardrobe')
 const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5],wrong:string[]=[];await Promise.all(who_.map(loadRider))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(2)}, wanted ${lo} to ${hi}`)}
-const run=ridden({rider:'good'}),low=await mare(true),deg=180/Math.PI
+const run=ridden({rider:'good',version:32}),low=await mare(true),deg=180/Math.PI
 // Which moment a tick belongs to, by what the riding says and not by what he does.
 type When='room'|'turn'|'waits'|'flight'|'lands'
 const when:Record<When,number[]>={room:[],turn:[],waits:[],flight:[],lands:[]}

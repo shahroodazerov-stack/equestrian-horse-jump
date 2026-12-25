@@ -548,6 +548,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // Round the ear of a cup the thumb goes where the ear goes, and on his thigh it is on the inside.
    if(rule?.much){const x=forearm.clone().normalize(),y=V(rule.thumb[0],rule.thumb[1],side*rule.thumb[2]);y.addScaledVector(x,-y.dot(x)).normalize();hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,x.clone().cross(y))),rule.much)}
    person.wristOf(hand,j,joinHand)
+   // A hand that lies on the neck draws the shoulder after it before the arm is straight: a straight arm has no elbow, and the sleeve turns over.
+   if(own?.off){const whole=build.upper+build.fore,way=joinHand.clone().sub(shoulder),far=way.length()/whole-.97;shoulder.addScaledVector(way.normalize(),own.off*whole*.5*(far+Math.hypot(far,.02)))}
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
    // In his own picture: as ride-fists.ts has it, as far as the hand is at the rein. The upper arm is not seen there.
    const fist_=own_?.[j],on=fist_?1-Math.max(patting?.off??0,own?.off??0):0
