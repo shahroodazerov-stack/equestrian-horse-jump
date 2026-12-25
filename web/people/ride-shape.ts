@@ -41,18 +41,20 @@ export function shapeAt(s:Float32Array,since:number,leans:number):Shape{
  return {room,leans:room,waits,grows:waits,into:pace*clip(v*s[32]/9.81/.36,-1,1)}
 }
 // What he does by himself, written as aids: with room he goes up to here, and to wait he goes down to there. Whoever plays has
-// the last word: somebody who sits up in earnest is not taken forward, and nobody who stays forward is set down.
+// the last word: somebody who sits up in earnest is not taken forward, and nobody who stays forward is set down. Two hands that take
+// are a half-halt, and nobody rides one with his weight over the neck: it brings him up as well.
 export const goal={room:{hips:1.05,chest:.85},waits:{hips:-.72,chest:-.42}}
 // Who leans by nature (ride-light.ts) has less of the way to go: Marcus half, and Luana is nearly there already.
 export const goes=[1,.52,.86,.80,.42,.94]
 export function byHimself(a:Aids,who:number):Aids{
- const g=goes[who]??1,own=1-smooth((-a.hips-.35)/.40),asks=1-smooth((a.hips-.35)/.40)
+ const g=goes[who]??1,own=1-smooth((max(-a.hips,.62*clip(a.both))-.35)/.40),asks=1-smooth((a.hips-.35)/.40)
  const go=(k:'hips'|'chest',room:number,waits:number)=>{const x=a[k]+max(0,goal.room[k]*g-a[k])*room*own;return x+min(0,goal.waits[k]-x)*waits*asks}
  return {...a,hips:go('hips',a.room,a.waits),chest:go('chest',a.leans,a.grows)}
 }
 // Where he looks, for a lens that stands behind him. A glance of ten degrees turns nothing there. Half as much again and one sees
 // a cheek and the peak, a second before the horse is in the turn: he is the first to know where it goes.
-export const seen=<T extends {head:number,chest:number,hips:number}>(q:T):T=>({...q,head:tanh(1.75*q.head),chest:1.2*q.chest})
+// turns: the hand that steers. Nobody steers to where he does not look.
+export const seen=<T extends {head:number,chest:number,hips:number}>(q:T,turns:number):T=>({...q,head:tanh(1.75*q.head+.30*turns),chest:1.2*q.chest})
 // And the shoulders go after the eyes. Before the horse has begun to turn, and in the air already, he leans in by this much.
 export const tips=(into:number,head:number,much:number)=>into+.42*much*Math.sign(head)*smooth((abs(head)-.22)/.45)*(1-min(1,abs(into)))
 

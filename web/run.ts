@@ -328,7 +328,7 @@ export class Run{
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))
-  regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
+  regard(this.regard,this.course,s,suggested(this.course,!!rec.wide),cmd)
   this.previousTilt=this.tilt
   // The core keeps his last turn all the way over a fence. There is nothing up there to lean against: he comes upright in a third of
   // a second, lands so and goes into the next turn from there in a quarter of one. He came down with the lean of the turn before

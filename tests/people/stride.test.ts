@@ -24,7 +24,8 @@ assert(ticks.length>=100,`Only ${ticks.length} ticks of whole strides with room 
 const phases=ticks.map(t=>{run.seek(t);return 2*Math.PI*run.s[7]}),SECOND=.46/(2*Math.PI)*1000
 for(const who of who_){
  const actor=pair(low,0,0,true,run.course,false,{...lookOf(0),who}),seat=new Vector3(),rows=ticks.map(t=>{
-  poseOf(actor,run,t);const l=actor.limbs;return [seat.set(-.034,1.733,0).applyMatrix4(actor.bones[0].matrix).y*1000,actor.torso.position.y*1000,(l[0].arm.position.y+l[1].arm.position.y)*500,actor.face.position.y*1000,actor.face.rotation.z*deg]
+  // Without the half-halts: whoever rides here gives one in most strides and lets go again, that goes through him as well, and in another order (answer.test.ts).
+  poseOf(actor,run,t,undefined,{takes:0,both:0,yields:0});const l=actor.limbs;return [seat.set(-.034,1.733,0).applyMatrix4(actor.bones[0].matrix).y*1000,actor.torso.position.y*1000,(l[0].arm.position.y+l[1].arm.position.y)*500,actor.face.position.y*1000,actor.face.rotation.z*deg]
  })
  // Every few strides he takes his horse together and comes up for it. That is slower than a stride and is not looked at here:
  // each stride is measured from the straight line between where it began and where it ended.
