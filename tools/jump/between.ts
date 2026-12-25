@@ -1,7 +1,7 @@
 // What a screen shows between two ticks of a ride. The core counts 120 a second, and a picture nearly never falls on one of them: the
 // game draws what PoseBuffer makes of the two around it, at 60 pictures a second as well as in slow motion. Every other tool here looks
 // at whole ticks. This one rides twice, once on whole ticks and once as a screen does, and says how far the two are apart in millimetres
-// and where. On whole ticks everything can be smooth while the player sees a horse that jerks: for months the head
+// and where. On whole ticks everything can be smooth while the player sees a horse that jerks: the head
 // was 84 mm off on average, because the means in horse/gait-change.ts forgot everything between two ticks.
 //   npx tsx tools/jump/between.ts '{"rider":"near","horse":0,"site":5,"tall":150,"seed":1,"most":2500}'        60 pictures a second
 //   npx tsx tools/jump/between.ts '{"horse":2,"site":0,"tall":120,"seed":3,"most":2500,"step":0.25,"off":0}'  a quarter of the speed
