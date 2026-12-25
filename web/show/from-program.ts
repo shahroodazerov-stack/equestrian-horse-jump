@@ -7,6 +7,7 @@ import {ring,xc,type Course} from '../../content/courses'
 import {order,programs,ridingOf,rivalResult,type Session} from '../competition'
 import type {Line} from '../show'
 import {boardOf,mares,type You} from './from-single'
+import {outThere} from './from-trail'
 import type {Situation,Went} from './situation'
 
 const rounds=new Set([...ring,xc,...programs.flatMap(p=>p.stages)].filter(c=>c.mode!==1).map(c=>c.id))
@@ -23,7 +24,8 @@ function sums(s:Session):Situation['sum']{
  return {carry:mine,lie:1+other.filter(q=>q.total<me.total-.001).length,...(gap>=0?{cushion:gap}:{chase:-gap})}
 }
 export function fromProgram(c:Course,build:number,you:You,rows:readonly Line[],s?:Session):Situation|undefined{
- if(!inAthens(c))return
+ // The day across the country of a three-day event is ridden in one of the lands.
+ if(!inAthens(c)&&!(s&&c.land))return
  const wild=c.mode===2,k=mounts.findIndex(m=>m[0]===you.horse),mount=k<0?build:k
  const riders=s?.field.filter(q=>!q.out)??[],pos=riders.findIndex(q=>q.player)
  // The very results that the page will show behind the round.
@@ -33,7 +35,7 @@ export function fromProgram(c:Course,build:number,you:You,rows:readonly Line[],s
  const part=!s?undefined:s.id==='jump'&&s.stage>2?s.stage-2:s.id==='event'?s.stage-1:s.stage+1
  const kind=!s?wild?'country':'clock':wild?'country':s.id==='jump'&&s.stage<3?'qualifier':kinds[s.id]??'title'
  return {
-  show:{venue:'Athens',city:'Athens',country:nations.GRE?.country,nation:'GRE',indoor:false,sand:false,light:c.night?'night':'day'},
+  show:outThere(c)??{venue:'Athens',city:'Athens',country:nations.GRE?.country,nation:'GRE',indoor:false,sand:false,light:c.night?'night':'day'},
   class:{name:c.name,kind,tall:Math.round(Math.max(...c.g.map(g=>g.k===1||wild&&g.k?g.h:0))*100),...(s&&!wild?{stage:'second' as const,placed:false as const,part}:{stage:'only' as const})},
   start:{pos:went.length+1,of:s?riders.length:went.length+1},went,
   ...(s&&!wild&&part!>1||s?.id==='event'&&!wild?{sum:sums(s!)}:{}),

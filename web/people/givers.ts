@@ -16,7 +16,7 @@ import type {Mood,Way} from '../horse/reactions'
 import {load,packOf} from './cast-body'
 import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Turn} from './cast-rig'
 import {Joy,Warm,Worry,talks} from './cast-say'
-import {lapping,type Name} from '../show/honour/cuts'
+import {lapping,lifts,type Name} from '../show/honour/cuts'
 import {lasts,moment,shakes} from './ride-moments'
 import type {Sees} from './ride-pose'
 
@@ -173,9 +173,11 @@ export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.Skinne
  // All of them are glad, each by the place (`prize` in ride-moments.ts), until they canter off. This one gives his hand as well.
  let on=0;for(const c of o.cuts){if(lapping(c.shot))break;on+=c.long}
  const first=o.all?.find(p=>p.who.place===1),winner=first?.s.length?V(first.s[1],2.1,-first.s[2]):undefined,others=(o.all??[]).flatMap(p=>p.friend&&p.friend.actor.root!==o.actor.root?[{actor:p.friend.actor,place:p.who.place}]:[])
+ // The others turn to the winner when the name falls, and once more when the cup goes up, never both in the same moment.
+ const turns=(place:number)=>[from('salute')+(place===2?1.7:.9),from('lift')+lifts+(place===2?.4:.9)]
  const glad=(at:number)=>{
   if(at>=min(on,lasts.prize)){moment(o.actor);for(const p of others)moment(p.actor);return}
-  moment(o.actor,'prize',at,{to:g.reach.place,along:g.reach.along,at:winner,place:o.place,hand:g.score.hold});for(const [i,p] of others.entries())moment(p.actor,'prize',at,{at:winner,place:p.place,hand:-9+1.3*i})
+  moment(o.actor,'prize',at,{to:g.reach.place,along:g.reach.along,at:winner,place:o.place,hand:g.score.hold,sees:turns(o.place)});for(const [i,p] of others.entries())moment(p.actor,'prize',at,{at:winner,place:p.place,hand:-9+1.3*i,sees:turns(p.place)})
  }
  // What the rider has eyes for: the rosette on its way to the bridle, then the face of the man whose hand it is. From one to the
  // other they go in a blink, and when he steps back they are free again.

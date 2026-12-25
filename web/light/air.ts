@@ -28,6 +28,7 @@ let dark=false
 export const palaceHaze=4.0003,duskHaze=5.0003,spotHaze=6.0003
 // The middle of its ring and how far the sand reaches from there, in metres for the shader.
 const nave=(()=>{const e=sideOf(floorAt(5),1);return {stair:(floorAt(5).north+7).toFixed(1),z:(-e.mid).toFixed(2),x:(e.d-1.5).toFixed(2),l:(e.half-1.5).toFixed(2)}})()
+const final=(()=>{const e=sideOf(floorAt(8),1);return {z:(-e.mid).toFixed(2),x:(e.d-1).toFixed(2),l:(e.half-1).toFixed(2)}})()
 export function houseLights(){
  if(dark)return
  dark=true
@@ -39,13 +40,14 @@ export function houseLights(){
   if(fogDensity>.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
-   // Geneva, a final in the dark. The lamps of the bridges are aimed at the fences, and the pools
+   // Geneva, a final in the dark, in a ring of fifty by ninety metres. The lamps of the bridges are aimed at the fences, and the pools
    // there (nightfall.ts) run into each other. Between them the sand is half dark, a little lighter
    // under each bridge. A horse and a fence stand in the light of several lamps from the side, so
    // they lose little of it. The house lights are down: the first rows have what comes off the
    // sand, warm, and those behind them a cool rest.
    if(fogDensity<1.5){
-    float pool=.40+.14*cos(.31416*at.z)*cos(.2856*at.x);
+    vec2 q=vec2(at.x,at.z-${final.z});out_=length(max(abs(q)-vec2(${final.x},${final.l}),0.));
+    float pool=.40+.14*cos(.31416*q.y)*cos(.2856*q.x);
     pool=mix(pool,.86+.5*(pool-.40),smoothstep(.08,.45,at.y));
     vec3 house=mix(vec3(.085,.105,.155)+vec3(.62,.54,.44)*exp(-out_/3.6),vec3(.085,.10,.14),up);
     gl_FragColor.rgb*=mix(vec3(pool),house,max(smoothstep(0.,5.,out_),up*.9));

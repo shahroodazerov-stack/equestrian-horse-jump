@@ -13,7 +13,8 @@ import {Face,bracket,dial} from './joinery'
 import {ball,column,covered,gold,parapet,sash,shadeOf,statue,steed,type Shape} from './masonry'
 import {begin,fence,type Work} from './parts'
 import type {Setting} from './places'
-import {aired,ease,mound,turfed} from './sward'
+import {aired,ease,mound} from './sward'
+import {Plan,pasture,type Growth} from './pasture'
 import {paint,settle} from './surfaces'
 
 const {sin,cos,PI,abs,round,max,min,hypot}=Math
@@ -76,9 +77,26 @@ function club(k:Work,low:boolean){
 
 // ---------------------------------------------------------------- the bank
 const x0=6,x1=64,top=10.4
-const bankAt=(x:number,z:number)=>top*ease(x0,x0+15,x)*ease(x1,x1-15,x)*(z>-78?ease(-66.8,-77,z):ease(-101,-90,z))*(1-.06*sin(x*.31)*ease(-78,-86,z))
+const turf:Growth={high:[.135,.148,.054],grazed:[.092,.134,.040],cut:[.112,.156,.048],hay:[.2,.19,.1],bare:[.225,.180,.125],flowers:.25,flower:[.42,.41,.36]}
+// Tipped up by carts in 1920 and ridden ever since: a long way up on the left, short and steep on
+// the right, a ledge across the face where the best places are.
+const bankAt=(x:number,z:number)=>{
+ const l=.55*ease(x0,x0+22,x)+.45*ease(x0+3,x0+15,x),r=.80*ease(x1,x1-9.5,x)+.20*ease(x1-5,x1-23,x),t=(-66.8-1.1*sin(x*.17+.6)-z)/10,f=z>-79.5?ease(0,1,t)+.055*sin(ease(.1,.95,t)*2*PI):1,g=ease(-101,-90,z)
+ return top*l*r*Math.max(0,f)*g+(.16*sin(x*.52+z*.21)+.11*sin(x*1.13-z*.77+1)+.24*sin(x*.19+2.1)*ease(.3,.8,t))*ease(.4,2.5,top*l*r*f*g)*ease(30.5,33,abs(x-35)+(z>-79?33:28.6))
+}
+// Mown up and down with the machine on a rope, left long at both ends. Horses wear the ramps and
+// the top, people the ledge, and children the shortest way to the champion.
+function wear(low:boolean){
+ const p=new Plan({x0:x0-1,x1:x1+1,z0:-102,z1:-66.5,h:bankAt,low,seed:71}),r=p.r
+ p.field([[x0,-66],[x0+15,-66],[x0+11,-80],[x0+3,-90],[x0,-90]],.12);p.field([[x1-8,-66],[x1+1,-66],[x1+1,-100],[x1-5,-90]],.05)
+ p.field([[x0+16,-66.5],[x1-9,-66.5],[x1-12,-78.6],[x0+13,-78.6]],.62,{angle:88,gap:2.3});p.field([[x0+9,-79],[x1-13,-79],[x1-13,-88.4],[x0+9,-88.4]],.8)
+ for(let i=0;i<5;i++)p.tread([[x0-1,-83+1.1*i],[x0+13,-83.4+.7*i],[x0+22,-84+.5*i]],.55,.5+.3*r());p.tread([[x0+4,-83.6],[x0+20,-83.5],[31,-85.6],[44,-85],[x1-13,-83.4],[x1-3,-82.8]],1.7,.62)
+ p.tread([[x0+17,-67.2],[x0+20,-70],[x0+19,-73],[x0+23,-76],[33,-79.4]],.5,.9);p.tread([[x1-10,-67],[x1-14,-71.2],[x1-12.6,-75],[x1-17,-78.4],[37,-79.6]],.45,.7);p.tread([[x0+14,-72.2],[27,-72.6],[36,-72.1],[47,-72.8],[x1-10,-72.2]],.8,.42)
+ for(const [x,z,R,d] of [[35,-79.8,2.4,.8],[x0+20,-72.6,1.6,.7],[27.5,-72.4,1.3,.55],[45,-72.6,1.9,.7],[x1-13,-72,1.2,.6],[x0+18,-67.4,1.8,.8],[x1-10,-67.3,1.5,.75]])p.worn(x,z,R,d);for(let i=0;i<9;i++)p.worn(x0+16+32*r(),-70.8-2.6*r(),.6+.5*r(),.35+.3*r())
+ return p
+}
 function bank(k:Work,land:T.Group,low:boolean){
- const {b,r}=k,W=beam();mound(land,turfed('elbe',{wild:.12,mown:2.6}),{x0:x0-1,x1:x1+1,z0:-102,z1:-66.5,nx:low?34:80,nz:low?24:54,h:(x,z)=>bankAt(x,z)-.06,name:'The great bank'})
+ const {b,r}=k,W=beam();mound(land,pasture(wear(low),turf,[-60,54],1,1),{x0:x0-1,x1:x1+1,z0:-102,z1:-66.5,nx:low?34:80,nz:low?24:54,h:(x,z)=>bankAt(x,z)-.06,name:'The great bank'})
  // White rails along the crest and down both ramps.
  const rail=(pts:[number,number][],o=1.25)=>{for(let i=0;i<pts.length;i++){const [x,z]=pts[i],y=bankAt(x,z);b.slab(W,x,y+o/2-.2,z,.17,o+.4,.17,'b');if(!i)continue;const [X,Z]=pts[i-1],Y=bankAt(X,Z);for(const v of [.42,.8,o-.06])b.bar(W,[X,Y+v,Z],[x,y+v,z],.07,.16,false)}},line=(z:number,n:number):[number,number][]=>Array.from({length:n+1},(_,i)=>[x0+1+(x1-x0-2)*i/n,z]);rail(line(-78.2,low?14:26));rail(line(-89,low?14:26))
  // The champion in bronze on a block of granite, flowers at its foot.
@@ -104,7 +122,7 @@ function elbe(root:T.Object3D,low:boolean){
  for(let i=0;i<20;i++){const u=-L+8+i*14.4;if(i===5||i===6||i===15)continue;const t=5+round(2.6*sin(i*1.9)**2)+(i>7&&i<15?1:0);for(let j=0;j<t;j++)for(const o of low?[20]:[20,17])f.box(hue[(i*5+j*3+(o>18?0:2))%7],u,u+13.4,19.7+j*3.05,22.6+j*3.05,o-(o>18?2.6:36),o,'b')}
  f.box(W,-66,-52,19,58,-20,20,'b');for(let v=26;v<56;v+=4.4)f.box(glass(),-65,-53,v,v+1.8,20,20.4,'k');f.box(glass(),-65.5,-52.5,58,61,-19,19,'b');f.box(W,-68,-50,61,62.4,-24,24);b.pipe(W,[f.at(-59,62,0),f.at(-59,76,0)],.5,5);f.box(W,58,66,19,52,-16,16,'b');f.box(R,59,65,52,60,-7,7,'b')
  const t=paint('render',0xe9e4d6),c=paint('render',0xb83a2f),X=-66,Z=176;for(let i=0;i<5;i++){const r=(v:number)=>4-1.4*v/30;b.turn(i%2?t:c,X,Z,[[r(i*6),i*6],[r(i*6+6),i*6+6]],low?10:18)}b.turn(paint('steel',0x222a2c),X,Z,[[3.5,30],[3.5,30.6],[2,30.7]],12);b.turn(glass(),X,Z,[[1.9,30.7],[1.9,34]],10);b.turn(c,X,Z,[[2.6,34],[1.8,35.6],[.2,37.4],[0,38.6]],12)
- far(root,b,'Ship on the river',1.5,1.3);ridge(root,{name:'Far bank',h:26,z:660,low,wave:1.4,seed:91,cloth:['#6a7d42','#7a8a4c','#5b7038'],wood:['#35482a','#42552f','#2c3d25'],trees:6000})
+ far(root,b,'Ship on the river',1.5,1.3);ridge(root,{name:'Far bank',h:26,z:660,low,wave:1.4,seed:91,cloth:['#6a7d42','#7a8a4c','#5b7038']})
 }
 // The white house of a merchant on the right, four columns under a balcony.
 function villa(k:Work,low:boolean){

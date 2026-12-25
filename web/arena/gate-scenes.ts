@@ -19,6 +19,7 @@ import {gatePosts} from './gate-posts'
 import {hangs} from './rail-lane'
 import * as Q from './gate-things'
 import {identity} from './identity'
+import {palaisGate} from './palais-gate'
 import {Print} from './parts'
 import {planter,type G,type Size} from './planters'
 import {Leaves} from './planters-leaves'
@@ -46,8 +47,8 @@ const scenes:((s:Stage)=>void)[]=[
  s=>{wet(s,[[0x4a5238,1.02,false],[0x2c3a4c,.94,false],[0x5b4a34,1.05,false]],3.55,1.35);s.list('sheets',-3.30,-.30,.5);s.who(5.95,.75,PI-.2,8)},
  // Rome. A pine, its shade, and nothing else.
  s=>{s.set(Q.stem('pine'),4.75,1.9,.4);for(const z of [-1,1])s.set(cypresses([0,0,6.4],[z*1.3,.4,5.2]),z*7.6,3.7,0)},
- // Paris. The steward has brought his own seat.
- s=>{s.top('lantern');s.set(Q.crateSeat(),3.80,1.05,-.45);s.sit(3.80,0,1.05,PI-.35,0);s.rail(2.2,()=>jacket(s.k,s.q))},
+ // Paris. The steward has brought his own seat, the crew has not swept yet.
+ s=>{s.set(palaisGate,0,0);s.sit(3.80,0,1.05,PI-.35,0);s.rail(2.2,()=>jacket(s.k,s.q))},
  // Monaco. The press has its corner and its cases.
  s=>{s.left('pennon');s.who(3.62,.62,PI-.35,21);s.set(Q.camGear,4.35,1.05,.5);s.set(Q.crateSeat(0xd8cdb8),5.35,1.0,.6);s.sit(5.35,0,1.0,PI-.3,4)},
  // Doha. One sees half the ring through stars of stone, then all of it.
@@ -137,7 +138,7 @@ function starters(s:Stage,print:Print,look:Look,x:number,z:number,ry:number,lean
  print.quad(P(-w/2,y0,.013),P(w/2,y0,.013),P(w/2,y0+h,.013),P(-w/2,y0+h,.013),f)
 }
 // Which places have something in flower beside the posts, and where: some on one side only.
-export const potsAt=(site:number):[number,number][]=>[[],[[-3.95,2.5]],[[3.95,2.6]],[[-3.95,2.5]],[],[[-3.9,2.4],[4.15,2.6]],[],[],[],[[3.9,2.55]],[],[],[[-4.05,2.3]],[],[[-3.95,2.5],[3.75,2.6]],[],[],[[-4.1,2.2]],[],[[-3.95,2.5]],[[3.7,2.6]],[],[[-4.2,2.4]],[],[],[[4.1,2.3]],[],[],[[-3.95,2.5]],[],[],[[-3.95,2.4]]][site] as [number,number][]??[]
+export const potsAt=(site:number):[number,number][]=>[[],[[-3.95,2.5]],[[3.95,2.6]],[[-3.95,2.5]],[],[],[],[],[],[[3.9,2.55]],[],[],[[-4.05,2.3]],[],[[-3.95,2.5],[3.75,2.6]],[],[],[[-4.1,2.2]],[],[[-3.95,2.5]],[[3.7,2.6]],[],[[-4.2,2.4]],[],[],[[4.1,2.3]],[],[],[[-3.95,2.5]],[],[],[[-3.95,2.4]]][site] as [number,number][]??[]
 // Stone, setts or planks lie at the threshold where a paved way ends there. Elsewhere the
 // ground of the lane simply goes over into the ground of the ring.
 const paved=new Set([1,3,6,9,11,13,17,18,20,24,28,29])

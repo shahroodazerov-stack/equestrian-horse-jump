@@ -56,7 +56,7 @@ const level=(t:Tri,x:number,z:number)=>{const s=(a:T.Vector3,b:T.Vector3)=>(b.x-
 // Whether a line from one point to another, a metre above the ground, meets something.
 const meets=(list:Tri[],x0:number,z0:number,x1:number,z1:number)=>list.some(t=>{const cut:number[][]=[];for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3];if((a.y-1)*(b.y-1)<0){const k=(1-a.y)/(b.y-a.y);cut.push([a.x+(b.x-a.x)*k,a.z+(b.z-a.z)*k])}}if(cut.length<2)return false;const s=(p:number[])=>(x1-x0)*(p[1]-z0)-(z1-z0)*(p[0]-x0),[p,q]=cut,o=(a:number,b:number)=>(q[0]-p[0])*(b-p[1])-(q[1]-p[1])*(a-p[0]);return s(p)*s(q)<=0&&o(x0,z0)*o(x1,z1)<=0})
 const lane=2.96
-for(const site of [5,1,7,23]){
+for(const site of [5,1,7,8,23]){
  const f=floorAt(site),{out,things}=build(site),at=stops[site].name,rail=out['Ring rail'],boards=[...out['Tied perimeter panels'],...out['Clipped hedges']??[]],walk=out['Press walkway']
  for(let side=0;side<4;side++){
   const {from,to}=sideOf(f,side),gate=side===2?[[-f.gate-2.9,-f.gate+2.9]]:[],bare=gap(rail,f,side,.1,.45,gate,from,to)
@@ -92,4 +92,4 @@ for(const site of [5,1,7,23]){
   assert(max(...c,inside(f,x,z))<-lane+.25,`${at}: ${name} stands ${max(...c).toFixed(2)} m from the rail, at ${x.toFixed(1)}, ${z.toFixed(1)}`)
  }
 }
-console.log(`the courses of the halls keep ${near.toFixed(2)} m from the rail, four rings are closed all round`)
+console.log(`the courses of the halls keep ${near.toFixed(2)} m from the rail, five rings are closed all round`)

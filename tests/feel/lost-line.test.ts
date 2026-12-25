@@ -48,5 +48,7 @@ function home(line:'always'|'never'|'lost'){
 const [always,never,lost]=[home('always'),home('never'),home('lost')]
 console.log(`Home of ${n}: with the line ${always}, without it ${never}, with the line when he is lost ${lost}`)
 assert.ok(always>=n*.8,'Along the line he gets home')
-// Of 30 it is 25 against 4. With the line for one fence only it was ten more, not enough for this.
+// Of 48 it is 43 with the line and 42 with the one that comes back, and any twelve of them can hold three that
+// do not get home, so twice as many are ridden.
+// Of 30 it was 25 against 4. With the line for one fence only it was ten more, not enough for this.
 assert.ok(lost>=never+n*.4,'The line that comes back helps')

@@ -3,6 +3,8 @@
 // hands come down on the neck, and the same second is the same picture.
 //   npx tsx tests/people/moments.test.ts        WHO=3 looks at one alone, SHOW=1 prints the table
 import assert from 'node:assert/strict'
+import {fork} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {Vector3} from 'three'
 import {stage} from './jolt-kit'
 import {ridden} from '../../tools/shoot/scripted'
@@ -12,7 +14,9 @@ import {earned,lasts,moment,moments,wayOf,type Name} from '../../web/people/ride
 import {schooling} from '../../content/courses'
 import {Happens as H} from '../../content/ride-events'
 const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/rider'),{lookOf}=await import('../../web/wardrobe')
-const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5],wrong:string[]=[];await Promise.all(who_.map(loadRider))
+const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],part=process.send?+process.argv[2]:0,who_=process.env.WHO?[+process.env.WHO]:[2*part,2*part+1],wrong:string[]=[];await Promise.all(who_.map(loadRider))
+// The six do not depend on each other, so three processes look at two each. In one it took 235 s here and over 240 s on GitHub.
+const others=Promise.all(process.send||process.env.WHO?[]:[1,2].map(i=>new Promise<void>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),[String(i)],{execArgv:process.execArgv});c.once('error',no);c.once('exit',n=>n===0?yes():no(new Error(`${names[2*i]} or ${names[2*i+1]} failed`)))})))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(1)}, wanted ${lo} to ${hi}`)}
 const run=ridden({rider:'good'}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
 for(const who of who_){
@@ -58,4 +62,6 @@ for(const who of who_){
  assert.equal(of([],true,schooling),undefined,'Over small fences a hand on the neck will do');assert.equal(earned({events:[],c:big},900,{last:Infinity,clean:true}),undefined)
 }
 assert(!wrong.length,'\n'+wrong.join('\n'))
+if(process.send)process.exit(0)
+await others
 console.log('Nine moments of six riders, five of them for the stand: smooth, whole and back in the plain seat')

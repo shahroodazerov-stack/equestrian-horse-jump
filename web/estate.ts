@@ -13,6 +13,7 @@ import {picture as layered} from './view/textures'
 import {landmarks,beachClub,type Mark} from './landmarks'
 import {raise as raiseCity,type City} from './skyline/city'
 import {across} from './skyline/shade'
+import {loadVistas} from './arena/vista'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
 export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[],clear?:number[]}
@@ -26,7 +27,7 @@ export const loadWalls=()=>walling??=Promise.all(['places/walls','places/walls-n
 export async function loadPlace(name:string){
  if(places.has(name)||typeof Image==='undefined')return
  const base='./places/'+name
- const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls()])
+ const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls(),loadVistas(name)])
  // Two show grounds at a time are enough. The rest can be read again.
  while(places.size>1)places.delete(places.keys().next().value!)
  places.set(name,{data,cover,shade})
@@ -47,6 +48,8 @@ const veil=(murk:number)=>`float far_=vFogDepth*spread;vec3 through=exp(-far_*ve
 type Buffers={p:number[],n:number[],at:number[],kind:number[],tint:number[],trim:number[],far:number[],i:number[]}
 const linear=(hex:string|number)=>new T.Color(hex)
 const named:Record<string,string>={white:'#e8e6df',grey:'#8d8d8a',gray:'#8d8d8a',beige:'#d9c8a4',yellow:'#dcc07a',brown:'#7a5a44',red:'#96483a',brick:'#96503f',black:'#33333a',green:'#6f8468',blue:'#7f97ac',orange:'#c98b58',cream:'#e6dabb',silver:'#b4b8ba',pink:'#d9aba0'}
+const eyes=[-75,75].flatMap(x=>[0,60].flatMap(y=>[-85,85].map(z=>[x,y,z])))
+let spare=false
 function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
  const seed=r(),q=b.p.map(v=>v*scale),n=q.length/2,h=b.h*scale,low=b.b*scale,y=b.y*scale
  let area=0;for(let i=0;i<n;i++){const j=(i+1)%n;area+=q[2*i]*q[2*j+1]-q[2*j]*q[2*i+1]}
@@ -75,8 +78,11 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
  else if(b.r===4)rise=Math.min(4.4*scale,h*.34)
  else if(b.r===5)rise=Math.min(wide*.5,h*.5)
  else if(b.r===6)rise=Math.min(wide*.28,h*.45)
+ // Far out, a wall or a slope that turns its back on the ring is seen by nobody.
+ const away=scale===1&&Math.hypot(q[0],q[1])>(spare?160:240)
  const eave=h-rise,top=flat?h:eave,parapet=flat?Math.min(1.1*scale,.12*h)*style.parapet:0
  const quad=(P:number[][],N:number[],uv:number[][],L:number,H:number,style_:number,layer:number,col:T.Color,shade:number[])=>{
+  if(away&&!eyes.some(([x,e,z])=>N[0]*(x-P[0][0])+N[1]*(e-P[0][1])+N[2]*(z-P[0][2])>0))return
   const j=out.p.length/3
   P.forEach((v,k)=>{out.p.push(...v);out.n.push(...N);out.at.push(uv[k][0]*spread,uv[k][1]*spread,L*spread,H*spread);out.kind.push(style_,seed,storey*spread,shade[k]??0);out.tint.push(col.r,col.g,col.b,layer);out.trim.push(trim.r,trim.g,trim.b);out.far.push(spread)})
   for(let k=2;k<P.length;k++)out.i.push(j,j+k-1,j+k)
@@ -115,6 +121,8 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
   for(const [a,b_,c] of tri)out.i.push(j+a,j+c,j+b_)
  }
  const wallbox=(cx:number,cz:number,w:number,d:number,y0:number,y1:number,col:T.Color,layer:number,kind:number)=>{
+  // On Performance a chimney that far away is a few pixels wide and is left out.
+  if(spare&&away&&w<1.4&&Math.hypot(cx,cz)>250)return
   const c=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,e])=>[cx+a*ax-e*az,cz+a*az+e*ax])
   for(let i=0;i<4;i++){const [x0,z0]=c[i],[x1,z1]=c[(i+1)%4],l=Math.hypot(x1-x0,z1-z0);quad([[x1,y0,z1],[x0,y0,z0],[x0,y1,z0],[x1,y1,z1]],[(z1-z0)/l,0,-(x1-x0)/l],[[l,0],[0,0],[0,y1-y0],[l,y1-y0]],l,y1-y0,kind,layer,col,[])}
   const j=out.p.length/3;for(const [x,z] of c){out.p.push(x,y1,z);out.n.push(0,1,0);out.at.push(x*spread,z*spread,w,d);out.kind.push(-2,seed,storey*spread,0);out.tint.push(col.r*.8,col.g*.8,col.b*.8,9);out.trim.push(trim.r,trim.g,trim.b);out.far.push(spread)}
@@ -326,7 +334,7 @@ function channel(img:HTMLImageElement,half:number,k:number){
 function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return t}
 export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false,white=1){
  const found=places.get(name);if(!found||!sheets)return
- const {data:d}=found,root=new T.Group();root.name='Show ground';sc.add(root)
+ const {data:d}=found,root=new T.Group();root.name='Show ground';sc.add(root);spare=low
  const cover=plain(found.cover),shade=plain(found.shade),sheet=sheets,axis=sun.clone().normalize()
  {
   // One grid for the lie of the land, drawn out at its edge to meet the haze.

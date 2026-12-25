@@ -28,7 +28,10 @@ export function carry(sc:Scene,{course,gone,stuff}:Pick<Emptied,'course'|'gone'|
   const at=o.geometry.getAttribute('position') as BufferAttribute,sunk:number[]=[]
   for(let i=0;i<at.count;i++){p.fromBufferAttribute(at,i).applyMatrix4(o.matrixWorld);if(takes(p.x,-p.z)){at.setY(i,at.getY(i)-below);sunk.push(i)}}
   if(!sunk.length)return
-  at.needsUpdate=true;back.push(()=>{for(const i of sunk)at.setY(i,at.getY(i)+below);at.needsUpdate=true})
+  // All of it, said in so many words: a wing that still rocks from the last touch sends its own
+  // few corners in the same picture, and then the card would get those alone.
+  const send=()=>{at.clearUpdateRanges();at.addUpdateRange(0,at.array.length);at.needsUpdate=true}
+  send();back.push(()=>{for(const i of sunk)at.setY(i,at.getY(i)+below);send()})
  })
  // Their flags are cloth of its own, and each knows where its pole stands.
  const cloth=(sc.getObjectByName('Jump flags') as Mesh|undefined)?.geometry.getAttribute('pole') as BufferAttribute|undefined

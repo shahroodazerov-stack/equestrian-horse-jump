@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {visit,coursesAt} from '../content/circuit'
+import {groundsAt,visit} from '../content/circuit'
 import {empty} from '../web/sim'
 import {Run} from '../web/run'
 import {paceSections,Pace} from '../content/pace'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const c=visit(coursesAt(0)[3],0,0,false)
+// The long one that Athens had before its derby became one of 565 m: the ticks below belong to it.
+const c=visit(groundsAt(0).at(-2)![3],0,0,false)
 const live=new Run(wasm,c,0,0),zones=paceSections(c)
 const route=[0]
 let d=0
