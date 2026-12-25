@@ -33,12 +33,35 @@ const texels=2048,texel=.01,span=texels*texel,block=64,live=texels-128,brim=16
 export const window_={span,half:live*texel/2}
 
 // ---- the ring as a whole
+// What everybody who rode before has left, on a grid of a quarter metre: 0 raked .. 1 trodden
+// all over, along their lines and, by itself, where they took off and landed. It is counted
+// from the very prints that lie there, so that the dark ground and the holes agree.
+const cell=.25
+export function trodden(c:Course,bed:Bed){
+ const w=Math.round(bed.width/cell)+1,h=Math.round(bed.length/cell)+1
+ const gather=(from:(c:Course,press:Press)=>void,half:number,wide:number)=>{
+  let a=new Float32Array(w*h),b=new Float32Array(w*h)
+  from(c,(x,z,_fx,_fz,depth,shear)=>{
+   const u=(x+bed.width/2)/cell,v=(z-bed.mid+bed.length/2)/cell,i=Math.floor(u),j=Math.floor(v),p=u-i,q=v-j,much=depth*(.55+5*shear)
+   if(i<0||j<0||i>=w-1||j>=h-1)return
+   const k=j*w+i;a[k]+=much*(1-p)*(1-q);a[k+1]+=much*p*(1-q);a[k+w]+=much*(1-p)*q;a[k+w+1]+=much*p*q
+  })
+  // A hoof moves sand as far as two hands to each side.
+  for(let n=0;n<wide;n++)for(const by of [1,w]){
+   for(let k=0;k<a.length;k++)b[k]=.4*a[k]+.3*((a[k-by]??0)+(a[k+by]??0))
+   ;[a,b]=[b,a]
+  }
+  for(let k=0;k<a.length;k++)a[k]=1-Math.exp(-a[k]/half)
+  return a
+ }
+ return {w,h,lines:gather(rounds,.12,6),fences:gather(strides,.20,6)}
+}
 // Red: metres that the comb is pushed aside. Green: damp. Blue: how much it is
 // ridden on. Alpha: where take-off and landing churn it up.
 export function layout(c:Course,bed:Bed){
- const step=.5,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
- const site=c.circuit?.site??0,court=c.mode===1,seed=site*113+5077,field=noise(seed),rake=harrow(site)
- const used=court?courtTraffic():sandTraffic(c)
+ const court=c.mode===1,step=court?.5:cell,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
+ const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site)
+ const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed)
  const out=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat,gates=court?[]:c.g.filter(g=>g.k)
  for(let j=0,n=0;j<h;j++){
   const z=j*step-bed.length/2+bed.mid
@@ -51,9 +74,9 @@ export function layout(c:Course,bed:Bed){
     if(r2<5)aside-=.62*(dx*rake.x+dz*rake.z)*Math.exp(-r2)
    }
    const damp=.5+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
-   const wear=court?used.wear(x,z-bed.mid):used.wear(x,z)
-   const churn=Math.max(0,Math.min(1,(wear-.60)/.34))
-   out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn*churn*(3-2*churn))
+   let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
+   if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn)}
+   out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
   }
  }
  const map=new T.DataTexture(out,w,h,T.RGBAFormat,T.HalfFloatType)
@@ -84,14 +107,17 @@ function warmUp(c:Course,seed:number,press:Press){
 // As many prints as the bed has room for. The strides at the fences come last: with too little room they are the ones missing.
 export const most=32000
 export function earlier(c:Course,press:Press){
- const site=c.circuit?.site??0,seed=21337+211*site
  if(c.mode===1){previousTests((x,z,fx,fz,landing,depth,drag)=>press(x,z-30,fx,fz,depth*.9,drag,landing));return}
- const r=rand(seed+5)
+ rounds(c,press);strides(c,press)
+}
+const seedOf=(c:Course)=>21337+211*(c.circuit?.site??0)
+function rounds(c:Course,press:Press){
+ const seed=seedOf(c),r=rand(seed+5)
  canterTracks(c,seed+977,(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,depth*(.35+.35*r()),drag*.6,landing))
  canterTracks(c,seed,(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,depth*(.55+.5*r()),drag*.7,landing))
  warmUp(c,seed,press)
- priorStrides(c,seed,(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,.22+.78*depth,drag*.8,landing))
 }
+function strides(c:Course,press:Press){priorStrides(c,seedOf(c),(x,z,fx,fz,landing,depth,drag)=>press(x,z,fx,fz,.22+.78*depth,drag*.8,landing))}
 
 // ---- noise for all passes. Small whole numbers in, so that no card disagrees.
 const grain=`
@@ -119,7 +145,7 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
   lay=mix(lay,vec4(0.,.5,.42,0.),even);
   float n1=vn(p*.9),n2=vn(p*2.7+9.),n3=vn(p*7.3+3.),n4=vn(p*17.+5.),n5=vn(p*39.+11.);
   // Nobody drives the harrow for every horse: most of the ring has been crossed since.
-  float used=clamp(.34+lay.b*.95+.5*(n2-.5)*lay.b+.62*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
+  float used=clamp(.20+lay.b*1.05+.5*(n2-.5)*lay.b+.62*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
   vec2 way=vec2(${rake.x.toFixed(6)},${rake.z.toFixed(6)});float s=dot(p,way)+lay.r,along=way.y*p.x-way.x*p.y;
   ${court?'':`// The last two rounds go along the rail.
   vec2 k=abs(p)-vec2(${(bed.width/2-11).toFixed(1)},${(bed.length/2-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
@@ -142,7 +168,7 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
   // Clods, loose where horses go and along the banks.
   float loose=(.03+.10*n2*n1+.30*bank)*(1.-.8*busy);
   h+=clod(p*13.+3.,loose*.55-.03)*.050+clod(vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)*26.,loose)*.030+clod(vec2(.35*p.x+.94*p.y,.94*p.x-.35*p.y)*51.,loose+.1)*.0135;
-  h-=.022*lay.a;
+  h-=.034*lay.a;
   gl_FragColor=vec4(h,busy*old.g*.55+.3*lay.a*n4,0.,1.);
  }`
 
@@ -350,7 +376,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    vec2 q=groundAt;float reach=length(vViewPosition),px=sqrt(length(dFdx(q))*length(dFdy(q)));
    vec4 lay=texture2D(sandLay,vec2(q.x/${n(g.width,1)},(q.y-(${n(g.mid,1)}))/${n(g.length,1)})+.5);
    float patchy=groundNoise(q*.9)*.55+groundNoise(q*2.9+7.)*.45;
-   float worn=smoothstep(.06,.80,lay.b+.42*(patchy-.5)*(.25+lay.b));
+   float worn=smoothstep(.06,.86,lay.b+.42*(patchy-.5)*(.25+lay.b));
    ${near?`// Beside the lens the marks are real ones. Then the painted ones step back.
    vec2 off=abs(q-sandArea.xy);sandWin=sandArea.w*(1.-smoothstep(sandArea.z-2.,sandArea.z-.4,max(off.x,off.y)));
    vec3 ring=texture2D(map,vMapUv,1.1+2.4*sandWin).rgb;`:'vec3 ring=texture2D(map,vMapUv,1.1).rgb;'}
@@ -393,12 +419,14 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float mix_=smoothstep(1.-soft,1.,f)*.5-smoothstep(soft,0.,f)*.5,a0=groundHash(vec2(here,3.)),a1=groundHash(vec2(here+sign(mix_),3.)),lane=mix(a0,a1,abs(mix_));
     float dir=mix(mod(here,2.),1.-mod(here,2.),abs(mix_))*2.-1.,kept=1.-worn;
     vec3 eye=normalize(vec3(cameraPosition.xz-q,max(.2,cameraPosition.y))).xzy;
-    diffuseColor.rgb*=1.+kept*(.10*(lane-.5)+.060*dir*dot(eye.xz,vec2(way.y,-way.x)));
+    diffuseColor.rgb*=1.+kept*(.13*(lane-.5)+.085*dir*dot(eye.xz,vec2(way.y,-way.x)));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
     diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.80,.785,.765),wet*(.8+.2*lane));
-    // Used lines turn up the damp sand below.
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.885,.868,.845),worn*(.20+.95*patchy)+.55*lay.a);
+    // The lines everybody rode turn up the damp sand below, and in front of and behind
+    // the fences it lies open: dark, torn and with a ragged edge.
+    float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.64,.615),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.74,.72,.70),torn);
     // Prints and clods too small to resolve still speckle the sand, at any distance.
     float level=log2(max(px*2.6,.03)),whole=floor(level),part=level-whole;
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
