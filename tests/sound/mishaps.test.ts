@@ -137,7 +137,8 @@ let ends=0,doubles=0
 for(const [site,seed] of [[1,1],[8,2]] as const)for(const ride of klass(site,0,8,seed)){
  const run=again(ride as Ride),s=run.s,c=ride.c,fx=new Impacts(),said:typeof fx.answers.list=[]
  while(!run.finished&&s[0]<ride.ticks){run.step(empty(),e=>fx.event(e,c,s));fx.step(c,s,run.rails);said.push(...fx.answers.list.splice(0))}
- assert.ok(fx.hits.every(h=>!h.how||['snort','grunt','push','land'].includes(h.how)))
+ // A refusal is heard in every ride, however old it is.
+ assert.ok(fx.hits.every(h=>!h.how||['snort','grunt','push','land','plough','brace'].includes(h.how)))
  const cheers=said.filter(x=>x.kind==='cheer'),last=cheers.filter(x=>x.force===1)
  assert.ok(cheers.length-last.length<=1);doubles+=cheers.length-last.length
  if(ride.result.status===1){assert.equal(last.length,ride.result.score===0||!ride.events.some(e=>[5,7].includes(e.type)&&s[27]>0)?1:0);ends+=last.length;for(const x of last)assert.ok(x.tick<ride.ticks)}
