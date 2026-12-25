@@ -12,8 +12,8 @@ export type GloveKind='leather'|'winter'
 type Kind={thick:number,cuff:number,colour:readonly [number,number,number],thread:readonly [number,number,number],rough:number}
 // In metres. `cuff` is where the glove ends behind the wrist.
 export const kinds:Record<GloveKind,Kind>={
- leather:{thick:.0011,cuff:.0405,colour:[.0235,.0195,.0170],thread:[.120,.105,.088],rough:.50},
- winter:{thick:.0023,cuff:.0405,colour:[.0225,.0265,.0370],thread:[.060,.068,.086],rough:.92}
+ leather:{thick:.0011,cuff:.0405,colour:[.0105,.0082,.0068],thread:[.070,.060,.050],rough:.52},
+ winter:{thick:.0023,cuff:.0405,colour:[.0125,.0155,.0245],thread:[.040,.046,.060],rough:.92}
 }
 let map:T.Texture|undefined,pending:Promise<void>|undefined
 export const loadOwnGlove=()=>pending??=picture('stable/hand-own-glove',{near:true,anisotropy:8}).then(t=>{map=t})
@@ -67,11 +67,11 @@ export function ownGlove(name:GloveKind,colour?:readonly [number,number,number])
      normal=normalize(n_-t_*r_.x-b_*r_.y);roughnessFactor=clamp(roughnessFactor+.10*smoothstep(1.,5.,px),.2,1.);
     }`)
    .replace('#include <aomap_fragment>',`
-    {float a_=1.-.55*hollow_;reflectedLight.indirectDiffuse*=a_;reflectedLight.indirectSpecular*=a_*a_*${knit?'.35':'.95'};
+    {float a_=1.-.55*hollow_;reflectedLight.indirectDiffuse*=a_;reflectedLight.indirectSpecular*=a_*a_*${knit?'.08':'.42'};reflectedLight.directSpecular*=${knit?'.12':'.85'};
      // ${knit?'Fluff':'The finish'} that catches light along the outline.
-     float nv_=clamp(dot(normal,geometryViewDir),0.,1.);vec3 all_=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;reflectedLight.indirectDiffuse+=all_*pow(1.-nv_,${knit?'2.2':'4.'})*${knit?'1.9':'.5'};}`)
+     float nv_=clamp(dot(normal,geometryViewDir),0.,1.);vec3 all_=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;reflectedLight.indirectDiffuse+=all_*pow(1.-nv_,${knit?'2.6':'4.'})*${knit?'1.3':'.5'};}`)
  }
- m.customProgramCacheKey=()=>'own-glove-1-'+name
+ m.customProgramCacheKey=()=>'own-glove-3-'+name
  return {material:m as T.Material,thick:k.thick,
   state(bends:ArrayLike<number>,strength:number){flex.value.set(bends);grip.value=strength},
   dust(x:number){dust.value=x},

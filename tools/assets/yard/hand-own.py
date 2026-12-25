@@ -136,8 +136,8 @@ def webbed(p,wide):
     return np.max([np.exp(-(np.linalg.norm((p-(marks[a][0]+marks[b][0])/2)*[1,.75,1],axis=1)/wide)**4) for a,b in zip(FINGERS[1:],FINGERS[2:])],0)
 def soften(p,f):
     """The edge of the web as one even bow."""
-    A=ringof(len(p),f);g=webbed(p,.0062)[:,None]*.5
-    for _ in range(24 if len(p)>30000 else 6):p=p+g*(A@p-p)
+    A=ringof(len(p),f);g=webbed(p,.0080)[:,None]*.5
+    for _ in range(64 if len(p)>30000 else 16):p=p+g*(A@p-p)
     return p
 def smoothed(W,A,times,share=.5):
     for _ in range(times):W=(1-share)*W+share*(A@W)
@@ -417,7 +417,8 @@ def skin():
         out_=above*(1-inside);root=ramp(-A_,-aa*.55,aa*.35);H_-=.26*line(dist-.10,.30)*above*(.45+.55*root)*(1-free);H_+=.13*line(dist-1.0,.55)*above*root;H_+=(.085*noise1(B_*1.25+.05*A_,80+a)+.045*noise1(B_*2.4,85+a)+.060*noise1(A_*.45+.12*B_,90+a))*inside*(1-.5*free)
         blood+=out_*(.55*line(dist-1.2,1.3)+.2*line(dist-.3,.4));brown=np.where(inside>.01,brown*(1-inside)+inside*(-.42+.14*n2_-.20*moon),brown);blood=np.where(inside>.01,blood*(1-inside)+inside*(.80+.34*line(end-wide-.75,.60)+.16*n1+.12*noise1(B_*.8,95+a)-.70*moon),blood)
         # What the brush does not get out: a dark line under the rim and in the fold beside it.
-        filth=np.clip(.98+.62*noise1(B_*.62,30+a)+.25*n3_,.30,1.5);dirt+=above*(1.75*free*filth*ramp(end,-.12,.30)+1.25*line(dist-.24,.30)*(1-.30*root)*np.clip(.62+.55*n3_+.3*n2_,0,1.2)+.20*inside*np.clip(n2_+.2*n3_,0,1)+.75*(1-inside)*line(end+.35,.42)*(np.abs(B_)<bb*.9));oil=oil*(1-inside)+inside*(.60+.16*n2_+.12*n3_-.34*free-.18*ramp(-A_,aa*.4,aa));thin=np.maximum(thin,.5*inside)
+        filth=np.clip(1.10+.62*noise1(B_*.62,30+a)+.25*n3_,.30,1.5);dirt+=above*(1.75*free*filth*ramp(end,-.12,.30)+1.25*line(dist-.24,.30)*(1-.30*root)*np.clip(.62+.55*n3_+.3*n2_,0,1.2)+.20*inside*np.clip(n2_+.2*n3_,0,1)+.75*(1-inside)*line(end+.35,.42)*(np.abs(B_)<bb*.9));oil=oil*(1-inside)+inside*(.60+.16*n2_+.12*n3_-.34*free-.18*ramp(-A_,aa*.4,aa));thin=np.maximum(thin,.5*inside)
+    gap_=webbed(P/1e3,.007);blood+=.34*gap_;brown+=.10*gap_
     # Lines of the palm run where the sculptor bent it, sharpened here.
     def curve(Qs,wide,deep):
         nonlocal H_,brown,blood

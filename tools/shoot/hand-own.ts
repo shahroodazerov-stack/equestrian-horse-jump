@@ -3,7 +3,7 @@
 // before= the shape it had until t seconds ago.
 // az= el= dist= fov= where the lens stands: 0,0 looks straight at the back of the
 // hand, az goes round to the thumb with minus, el up over the finger tips.
-// thing=dandy|body|pick|bar|ball with r=, in the hand. elbow=x,y,z beside the hand,
+// thing=rein is the strap itself. thing=dandy|body|pick|bar|ball with r=, in the hand. elbow=x,y,z beside the hand,
 // x to the right of the fingers, y back along the arm, z off the ground.
 // In the barn: x= y= the place on the screen of the one who grooms, along= bent=, up=
 // how far the fingers are turned from straight up, in degrees.
@@ -51,6 +51,14 @@ function thingIn(f:F){
  else if(f.thing)g.add(thing(f.thing as 'dandy'))
  g.traverse(o=>{o.castShadow=o.receiveShadow=true});return g
 }
+// A strap of 16 by 3 millimetres along the way that the hand gives.
+function strap(h:OwnHand){
+ const {at,wide}=h.rein(),way=new T.CatmullRomCurve3(at,false,'centripetal'),v:number[]=[],i_:number[]=[],n=60,p=V(),w=V(),t=V(),u=V()
+ for(let i=0;i<=n;i++){const a=i/n*(at.length-1),k=Math.min(at.length-2,Math.floor(a));way.getPoint(i/n,p);way.getTangent(i/n,t);w.copy(wide[k]).lerp(wide[k+1],a-k);w.addScaledVector(t,-w.dot(t)).normalize();u.crossVectors(t,w)
+  for(const [x,y] of [[-8,-1.5],[8,-1.5],[8,1.5],[-8,1.5]]){const q=p.clone().addScaledVector(w,x/1e3).addScaledVector(u,y/1e3);v.push(q.x,q.y,q.z)}
+  if(i<n)for(let e=0;e<4;e++){const a0=i*4+e,b0=i*4+(e+1)%4;i_.push(a0,b0,a0+4,b0,b0+4,a0+4)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(i_);const flat=g.toNonIndexed();flat.computeVertexNormals();const m=new T.Mesh(flat,new T.MeshStandardMaterial({color:0x4a2a18,roughness:.55,side:T.DoubleSide}));m.castShadow=m.receiveShadow=true;return m
+}
 function look(f:F,camera:T.PerspectiveCamera,at:T.Vector3,right:T.Vector3,to:T.Vector3,out:T.Vector3){
  const az=num(f,'az',0)*Math.PI/180,el=num(f,'el',-20)*Math.PI/180,d=num(f,'dist',.45),eye=at.clone().addScaledVector(out,d*Math.cos(az)*Math.cos(el)).addScaledVector(right,d*Math.sin(az)*Math.cos(el)).addScaledVector(to,d*Math.sin(el))
  camera.up.copy(Math.abs(el)>1.2?right:to);camera.position.copy(eye);return eye
@@ -61,8 +69,8 @@ export async function bench(W:number,H:number){
  const world=new T.Scene(),camera=new T.PerspectiveCamera(30,W/H,.05,10),sun=new T.DirectionalLight(0xfff2e0,3),held=new T.Group();world.add(new T.HemisphereLight(0xcfdcec,0x7a6250,1.5),sun,sun.target,held)
  sun.position.set(-.8,1.4,1.5);sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);Object.assign(sun.shadow.camera,{left:-.25,right:.25,top:.25,bottom:-.25,near:.5,far:4});sun.shadow.normalBias=.0012;sun.shadow.radius=3
  return async(f:F,_frames:number)=>{
-  const right=V(1,0,0),to=V(0,1,0),out=V(0,0,1),at=V(0,0,0);put(world,f,at,right,to,out);held.clear()
-  if(f.thing){const g=thingIn(f),[x,y,z]=(f.hold??'0,0,0').split(',').map(Number);g.position.set(x,y,z);if(f.thing==='dandy'||f.thing==='body'||f.thing==='pick')g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)));if(f.thing==='bar')g.rotation.set(0,Math.PI/2,0);held.add(g)}
+  const right=V(1,0,0),to=V(0,1,0),out=V(0,0,1),at=V(0,0,0);const h=put(world,f,at,right,to,out);held.clear();sun.position.set(-.8,1.4,1.5);if(f.thing==='rein')held.add(strap(h));
+  if(f.thing&&f.thing!=='rein'){const g=thingIn(f),[x,y,z]=(f.hold??'0,0,0').split(',').map(Number);g.position.set(x,y,z);if(f.thing==='dandy'||f.thing==='body'||f.thing==='pick')g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)));if(f.thing==='bar')g.rotation.set(0,Math.PI/2,0);held.add(g)}
   const eye=look(f,camera,at,right,to,out);camera.fov=num(f,'fov',30);camera.lookAt(V(0,num(f,'cy',.015),0));camera.updateProjectionMatrix();if(f.from)sun.position.set(...f.from.split(',').map(Number) as [number,number,number])
   r.setRenderTarget(null);r.render(world,camera);return {shot:canvas.toDataURL('image/png').split(',')[1],eye:eye.toArray(),triangles:r.info.render.triangles}
  }

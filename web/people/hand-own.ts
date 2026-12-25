@@ -85,6 +85,8 @@ export function hand(side:-1|1,{glove,tone,colour}:{glove?:GloveKind,tone?:Tone,
    // It follows with a little weight, each finger in its own time.
    const dt=last===undefined?1:clamp(seconds-last,0,.1);const first=last===undefined||Math.abs(seconds-last)>.5;last=seconds
    for(let i=0;i<goal.length;i++)goal[i]/=sum
+   // In a glove a closed hand stays open by as much as the leather is thick.
+   if(thick){goal[0]-=1400*thick;for(let f=1;f<5;f++){goal[f*5]-=500*thick*clamp(goal[f*5]/60,0,1);goal[f*5+1]-=1400*thick*clamp(goal[f*5+1]/70,0,1)}}
    // Is it closing? A hand that closes begins with the first finger and the thumb comes last and lies on top. One that
    // opens lets the thumb go first. In a finger the knuckle leads when it closes and the tip when it opens.
    let way=0;for(let f=1;f<5;f++)for(let j=0;j<3;j++)way+=goal[f*5+j]-aim[f*5+j];if(Math.abs(way)>25)closing=clamp(.5+way/160,0,1);const shut_=closing
@@ -136,6 +138,21 @@ export function hand(side:-1|1,{glove,tone,colour}:{glove?:GloveKind,tone?:Tone,
    // What the flesh has to know: the bend of each joint, the grip and how far the hand is shut.
    let shut=0;for(let i=0;i<flexed;i++){const [k,j]=[fingers[Math.floor(i/3)],i%3+1],b=n(k+j)/90;bends[i]=clamp(b,-.3,1.25);if(i>2)shut+=b/12}
    cover?.state(bends,press);skin?.state(bends,clamp(1.15*shut*(.45+.55*press)+.25*press,0,1),clamp((shut-.22)/.38,0,1),root.parent?y.copy(out).transformDirection(root.parent.matrixWorld):y.copy(out).normalize(),now[slot.get('near')!])
+  },
+  // Where a rein runs through the hand in the shape `rein`, in the frame of the parent of root, after `lay`: from the
+  // mouth in between ring and little finger, up through the hand, over the first finger and down under the thumb.
+  // `wide` is the way the leather is broad at each point: it goes on edge between the fingers and lies flat in them.
+  rein(at=Array.from({length:8},()=>new T.Vector3()),wide=Array.from({length:8},()=>new T.Vector3())){
+   if(!mesh)return {at,wide}
+   root.updateMatrix();turned.updateMatrix();mesh.updateMatrix();const own=(name:string,o:T.Vector3)=>{let b:T.Object3D=bones[by.get(name)!];o.set(0,0,0);while(b!==root){b.updateMatrix();o.applyMatrix4(b.matrix);b=b.parent!}return o},thick=(cover?.thick??0)*1e3
+   // The line of the rein in the closed fingers, in millimetres from the middle of the palm: thumb at minus.
+   const skew=-n('skew')*rad,line=(o:T.Vector3,z:number,y=0)=>o.set(n('seatX')/1e3+Math.sin(skew)*-z/1e3,(n('seatY')-1.5-thick+y)/1e3,(n('seatZ')+z)/1e3*side)
+   own('ring2',at[1]).add(own('little2',e3)).multiplyScalar(.5);at[0].copy(at[1]).add(e3.set(.045,.004,0));at[1].x+=.004;line(at[2],20,-2);line(at[3],0);line(at[4],-19)
+   for(const [i,x,y,z] of [[5,91,-43,-28.5],[6,95.6,-55.5,-23],[7,104,-82,-11]])at[i].set(x/1e3,(y-thick)/1e3,z/1e3*side)
+   wide[5].set(.9,.15,-.4*side).normalize();wide[6].set(.854,.067,-.5*side).normalize();wide[7].copy(wide[6])
+   wide[0].set(0,1,0);wide[1].set(-.2,1,0).normalize();wide[2].set(.8,.6,0).normalize();wide[3].set(1,0,0);wide[4].set(1,0,0)
+   for(let i=0;i<8;i++){at[i].applyMatrix4(root.matrix);wide[i].applyQuaternion(root.quaternion)}
+   return {at,wide}
   },
   // Dust from the coat on it, 0 to 1.
   soil(x:number){skin?.dust(x);cover?.dust(x)},

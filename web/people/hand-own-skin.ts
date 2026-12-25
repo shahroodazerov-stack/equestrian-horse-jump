@@ -85,8 +85,8 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     // The palm is mottled by itself, the back of the hand needs its reds stronger to be seen in a barn.
     albedo_=tone_*exp(-1.3*brown_*min(brown,2.)-mix(1.55,.72,palm_)*blood_*blood);
     // A vein lies deep: red light comes back from above it, so it looks blue green and a little darker.
-    albedo_*=mix(vec3(1.),vec3(.80,.925,.955),v_.b*(.55+.35*strain_)*(1.-.5*deep_));
-    albedo_=mix(albedo_,tone_*vec3(1.06,1.10,1.20)*exp(-blood_*blood*.95-vec3(.34,.60,.86)*max(brown+.60,0.)),nail_*.95);
+    albedo_*=mix(vec3(1.),vec3(.70,.90,.965),v_.b*(.60+.35*strain_)*(1.-.5*deep_));
+    albedo_=mix(albedo_,tone_*vec3(.98,.98,1.04)*exp(-blood_*blood*.95-vec3(.34,.60,.86)*max(brown+.60,0.)),nail_*.95);
     // The free end lets through what is under it: air is white, and the yard is not.
     albedo_=mix(albedo_,mix(tone_,vec3(.40,.34,.25),.55)*exp(-vec3(.95,1.15,1.38)*max(brown+.30,0.)),rim_*.92);
     // Dust out of a coat: greyer, and it stays where the skin is not smooth.
@@ -120,7 +120,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-7'
+ m.customProgramCacheKey=()=>'own-hand-8'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
