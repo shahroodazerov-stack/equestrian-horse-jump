@@ -30,3 +30,67 @@ export function thinner(root:T.Object3D,share:(far:number)=>number){
   at.setFromMatrixPosition(o.matrixWorld);g.instanceCount=round(g.instanceCount*share(at.distanceTo(eye.setFromMatrixPosition(c.matrixWorld))*2.4/c.projectionMatrix.elements[5]))
  }
 }
+
+// --- Out in the field, where one stands five metres away and four horses are about ---
+// Metres to the eye, as if everybody looked through the lens of the game. A longer lens brings a horse nearer.
+const metres=(o:T.Object3D,c:T.Camera)=>at.setFromMatrixPosition(o.matrixWorld).distanceTo(eye.setFromMatrixPosition(c.matrixWorld))*2.4/c.projectionMatrix.elements[5]
+// The single hairs of tail and coat thin out with every metre and get wider by as much, so that a tail stays as dense
+// as it was. They only began to do it too late for a page with a whole herd. They are told that the eye is `more`
+// times as far away as it is.
+const lens={matrixWorld:new T.Matrix4(),projectionMatrix:new T.Matrix4()}
+export function sooner(root:T.Object3D,tail:(far:number)=>number,coat:(far:number)=>number){
+ for(const [name,more] of [['Tail strands',tail],['Short hair',coat]] as const){
+  const o=root.getObjectByName(name);if(!o)continue
+  const own=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...all){
+   lens.matrixWorld.copy(c.matrixWorld);lens.projectionMatrix.copy(c.projectionMatrix);lens.projectionMatrix.elements[5]/=more(metres(o,c));own.call(this,r,s,lens as unknown as T.Camera,...all)
+  }
+ }
+}
+// The short hairs that he has rubbed off on a fence are as pale as straw in the sun, and in the evening they stood on
+// his dock like a white feather. Out here they keep the colour that they have at the root.
+export function tidy(root:T.Object3D){
+ const o=root.getObjectByName('Tail strands') as T.Mesh|undefined;if(!o)return
+ const {shape,rootDye:a,tipDye:b}=o.geometry.attributes;for(let i=0;i<shape.count;i++){if(shape.getX(i)>.2)continue;for(let k=0;k<3;k++)b.setComponent(i,k,.75*a.getComponent(i,k)+.25*Math.min(b.getComponent(i,k),2*a.getComponent(i,k)));shape.setY(i,Math.max(-1.1,Math.min(1.1,shape.getY(i))))}
+}
+// The locks under the single hairs have a long and a short list. The long one is for whoever could count them, and the
+// tail took it up again as soon as the single hairs were gone. `far` says whether this one is that far away.
+export function plainTail(root:T.Object3D,far:()=>boolean){
+ const o=root.getObjectByName('Tail') as T.Mesh|undefined;if(!o)return
+ const g=o.geometry,long=g.drawRange.count,all=g.index!.count,own=o.onBeforeRender;if(long>=all)return
+ o.onBeforeRender=function(...a){own.apply(this,a);if(g.drawRange.start===0&&far())g.setDrawRange(long,all-long)}
+}
+// A whisker thinner than a third of a point is not painted at all (single() in web/hair.ts), so it need not be sent either.
+export function unseen(root:T.Object3D){
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh)||o.name!=='whiskers')return
+  const own=o.onBeforeRender,after=o.onAfterRender,g=o.geometry as T.BufferGeometry;let count=0
+  o.onBeforeRender=function(...all){own.apply(this,all);count=g.drawRange.count;const c=all[2];if(metres(o,c)/2.4/900>.0021)g.drawRange.count=0}
+  o.onAfterRender=function(...all){after.apply(this,all);g.drawRange.count=count}
+ })
+}
+// The shade of a horse on grass has no muscles. All points within a cube of the size of one point of the shade become
+// one, whichever way they face, and the list is the same for every horse, because all of them have the points of one body.
+const lists=new WeakMap<object,Map<number,T.BufferAttribute>>()
+function lumps(g:T.BufferGeometry,cell:number,skin:boolean){
+ const full=g.index!,lite=(g.userData.lite as T.BufferAttribute|undefined)??full,all=(lite===full?g.drawRange.count:g.userData.liteBase as number|undefined)??Infinity,had=lists.get(lite)??new Map<number,T.BufferAttribute>();lists.set(lite,had)
+ let list=had.get(cell);if(list)return list
+ // Where the coat is to be seen on it, only points become one that lie side by side in the picture of the coat too.
+ const p=(g.attributes.rest??g.attributes.position) as T.BufferAttribute,uv=g.attributes.uv as T.BufferAttribute,first=new Map<string,number>(),out:number[]=[],to=(i:number)=>{const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>round(x/cell)).join()+(skin?[uv.getX(i),uv.getY(i)].map(x=>','+round(x*40)).join(''):''),f=first.get(k);if(f!==undefined)return f;first.set(k,i);return i}
+ const own=new Map<number,number>(),at_=(k:number)=>{const i=lite.getX(k);let f=own.get(i);if(f===undefined)own.set(i,f=to(i));return f}
+ for(let k=0,n=Math.min(lite.count,all);k<n;k+=3){const a=at_(k),b=at_(k+1),c=at_(k+2);if(a!==b&&b!==c&&a!==c)out.push(a,b,c)}
+ list=new T.BufferAttribute(new Uint32Array(out),1);had.set(cell,list);return list
+}
+const bodyOf=(root:T.Object3D)=>root.getObjectByName('Thalia') as T.Mesh|undefined
+export function shadier(root:T.Object3D,cell=.026){
+ const o=bodyOf(root);if(!o)return
+ const g=o.geometry as T.BufferGeometry,full=g.index!,list=lumps(g,cell,false),before=o.onBeforeShadow,after=o.onAfterShadow;let count=0
+ o.onBeforeShadow=function(...a){before.apply(this,a);count=g.drawRange.count;g.index=list;g.drawRange.count=Infinity}
+ o.onAfterShadow=function(...a){g.index=full;g.drawRange.count=count;after.apply(this,a)}
+}
+// And one who stands at the other end of the field is as tall as a finger. Three points of the picture are two centimetres of him.
+export function small(root:T.Object3D,far:()=>boolean,cell=.018){
+ const o=bodyOf(root);if(!o)return
+ const g=o.geometry as T.BufferGeometry,full=g.index!,list=lumps(g,cell,true),before=o.onBeforeRender,after=o.onAfterRender;let count=0
+ o.onBeforeRender=function(...a){before.apply(this,a);if(o.geometry!==g||!far())return;count=count||g.drawRange.count;g.index=list;g.drawRange.count=Infinity}
+ o.onAfterRender=function(...a){after.apply(this,a);if(count){g.index=full;g.drawRange.count=count;count=0}}
+}

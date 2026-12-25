@@ -29,8 +29,9 @@ import type {Lawn} from '../lawn'
 // `side` the grass beside them, `rough` the tussocks where nobody mows and
 // `share` how much of the open ground they take. `stalks` with seed heads,
 // `dead` blades, `herbs` low in the grass and `fall`, the leaves of the trees,
-// run from 0 to 1. With `petals` the fall is blossom, a handful on each place instead of one leaf. `clump` is how far the tufts draw together, `wide` a blade.
-type Growth={line:number,side:number,rough:number,share:number,clump:number,wide:number,stalks:number,dead:number,herbs:number,fall:number,straw:readonly[number,number,number],head:readonly[number,number,number],hue:readonly[number,number,number],own?:boolean,petals?:boolean,finds?:string}
+// run from 0 to 1. With `petals` the fall is blossom, a handful on each place instead of one leaf. `sparse` lets the two inner rings
+// thin out that much earlier, for a page with a herd in it. `clump` is how far the tufts draw together, `wide` a blade.
+type Growth={line:number,side:number,rough:number,share:number,clump:number,wide:number,stalks:number,dead:number,herbs:number,fall:number,straw:readonly[number,number,number],head:readonly[number,number,number],hue:readonly[number,number,number],own?:boolean,petals?:boolean,finds?:string,sparse?:number}
 const autumn:Growth={line:.074,side:.155,rough:.34,share:.60,clump:.62,wide:.0062,stalks:.85,dead:.24,herbs:.55,fall:1,straw:[.40,.29,.135],head:[.36,.26,.14],hue:[1,1,1]}
 export const growths:Record<string,Growth>={
  autumn,
@@ -61,6 +62,7 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Standing blades',kind:'blade',reach:14.5,full:6,cell:1.45,tufts:122,blades:12,rows:[two,one,one,one,one,one],least:.84,wide:1.76},
   {name:'Distant blades',kind:'blade',reach:36,full:12,cell:3.5,tufts:17,blades:7,rows:[one],least:1.0,wide:1.9},
   {name:'Far tufts',kind:'blade',reach:150,full:32,cell:12,tufts:.85,blades:5,rows:[one],least:1.1,wide:2.5}]
+ if(g.sparse)for(const i of [0,1])l[i]={...l[i],full:l[i].full*g.sparse}
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [[1,1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
  if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.4:2.0,blades:low?3:4,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
