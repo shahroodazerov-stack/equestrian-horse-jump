@@ -71,7 +71,7 @@ function down(){
 function out(){const on=then;then=undefined;down();on?.()}
 let guarded=false
 function guard(){if(guarded)return;guarded=true;new MutationObserver(()=>{if(app.screen!==id&&document.body.classList.contains('in-nightyard')){then=undefined;seen='';down()}}).observe(ui,{childList:true})}
-function hint(on:boolean){const p=ui.querySelector<HTMLElement>('.nightyard .tells');if(!p)return;if(on&&!p.textContent){p.textContent=words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']();announce(p.textContent)}p.classList.toggle('on',on)}
+function hint(on:boolean){const p=ui.querySelector<HTMLElement>('.nightyard .tells');if(!p)return;if(on&&!p.textContent){p.textContent=words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand||hands?.by==='keys'?'keys':'mouse']();announce(p.textContent)}p.classList.toggle('on',on)}
 onScreen(id,{open:()=>{if(then)open()},frame(now,dt){
  if(!play||!set||!running)return
  const software=app.view.software;hands?.step(dt)
