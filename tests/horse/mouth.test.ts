@@ -33,6 +33,6 @@ for(let i=0;i<g.attributes.position.count;i+=7){let s=0;for(let k=0;k<4;k++)s+=g
 let up=0,down=0;const w=inside.geometry.attributes.skinWeight;for(let i=0;i<w.count;i++){if(w.getX(i)<.01)up++;if(w.getX(i)>.99)down++}
 assert.ok(up>300&&down>300);assert.equal(inside.geometry.attributes.skinIndex.getY(0),skull)
 // A second horse shares the same lips and is not cut twice.
-assert.equal(pair(model,0,0,false).horse.geometry.index!.count/3,before-cut)
+assert.equal(below(pair(model,0,0,false).horse.geometry),before-cut)
 assert.ok(!pair(await mare(true),0,0,true).mane.getObjectByName('Mouth'),'a mouth on low')
 console.log('mouth ok:',cut,'triangles out,',(1e3*worst).toFixed(2),'mm drawn at most')
