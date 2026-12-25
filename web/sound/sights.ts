@@ -21,7 +21,7 @@ export const sights:Readonly<Record<string,Voice>>={
  // One of the deer has seen him, and then forty of them run.
  autumn:{bed:'herd',db:-39,near:18,once:[[.1,'deer',-37],[3.2,'deer',-42]]},
  jungle:{db:-34,near:40,once:[[.3,'macaw',-35],[2.4,'macaw',-37],[4.1,'macaw',-35],[6.6,'macaw',-39],[9.5,'macaw',-43]]},
- alps:{bed:'herd',db:-34,near:14,once:[[2.5,'snort',-40],[8,'snort',-42]]}
+ alps:{bed:'herd',db:-29.5,near:14,once:[[2.5,'snort',-40],[8,'snort',-42]]}
 }
 // Flame and sound are one: it begins with the flame and stops with it, however long the rider
 // takes. Between the two numbers it stays as it was.

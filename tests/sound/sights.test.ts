@@ -21,5 +21,5 @@ for(const [id,v] of Object.entries(sights)){let n=0;for(let k=0,was=0;k<300;k++)
 {let was=false;const heard=[0,.4,.6,.4,.31,.29,.4,.6,0].map(p=>was=burns(was,p));assert.deepEqual(heard,[false,false,true,true,true,false,false,true,false])}
 assert.equal(onceOf('bluegrass',0,60,true).length,0);assert.equal(onceOf('jungle',0,60,true).length,5)
 // A band that runs beside him while balloons rise is heard as well, on its side, and not when it stands.
-{const l=band(at(3,1.2,-11),state(0,0))!;assert.ok(l.bed==='herd'&&l.db<-30&&l.db>-42,String(l.db));assert.ok(Math.sign(l.pan)===Math.sign(place(at(3,1.2,-11),state(0,0)).pan));assert.equal(band(at(3,1.2,-11,0),state(0,0)),undefined);assert.equal(blowsOf(0,30).length,2)}
+{const l=band(at(3,1.2,-11),state(0,0))!;assert.ok(l.bed==='herd'&&l.db<-28&&l.db>-40,String(l.db));assert.ok(Math.sign(l.pan)===Math.sign(place(at(3,1.2,-11),state(0,0)).pan));assert.equal(band(at(3,1.2,-11,0),state(0,0)),undefined);assert.equal(blowsOf(0,30).length,2)}
 console.log('sights ok,',Object.keys(sights).length,'moments')
