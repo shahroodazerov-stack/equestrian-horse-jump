@@ -17,7 +17,7 @@ const paris=visit(raised(coursesAt(5)[1],120),5,0,stops[5].sand),of=(name:string
 // ---- What he does when nobody rides him for a second and a half behind each fence -----------------
 const alone=(name:string,nature:0|1)=>{
  let sum=0,n=0
- for(let seed=1;seed<=10;seed++){
+ for(let seed=1;seed<=20;seed++){
   let at=0,from=0,flew=false
   round(paris,skills.near,{seed,traits:of(name),nature,help:presets.expert,act:(s,x)=>{
    if(flew&&s[19]<0){at=s[0];from=s[4]}
