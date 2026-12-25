@@ -272,7 +272,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // changed is the time since the canter last changed its lead, in seconds, earlier since the change before that one.
 // early is how many metres before the spot he left the ground for the jump that he is in.
 // opens is how far his rider opens the hand on one side over a fence, -1 to the left to 1. went is the last
-// tick at which he was seen going (life.ts).
+// tick at which he was seen going (life.ts). gasp is how many breaths he has taken since the finish (afterwards.ts).
 export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
 // back is how the place under the saddle moves with the stride, filled in by every pose: rise up,
 // push forward and across to the right in metres; roll (right side sinks), side (the back is bent
@@ -282,11 +282,13 @@ export type Back={rise:number,push:number,roll:number,side:number,turn:number,ac
 // The rider on foot beside the horse: his joints in the world, where the irons hang, where he
 // holds each rein, and what his face does. See web/career/last/afoot.ts.
 export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,went?:number,rose?:{tick:number,had:number},told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,went?:number,rose?:{tick:number,had:number},gasp?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 // How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
 export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
 // And how hard his flanks go, from 0 as ever to 1.
 export const heaveOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.heave??0
+// How many breaths he has taken since the finish, for whoever has them heard: the last number of breathing() in coat.ts.
+export const gaspOf=(actor?:{root:import('three').Object3D}):number|undefined=>(actor?.root.userData.way as Way|undefined)?.gasp
 // The rider's hand on his neck: metres between the palm and the skin, and 1 while it is somewhere else.
 export const palmOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.palm as number|undefined)??1
 const waiting:((way:Way,course?:Course)=>void)[]=[]

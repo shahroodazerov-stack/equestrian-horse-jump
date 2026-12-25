@@ -82,13 +82,13 @@ export function idles(t:number,seed:number,{ears:prick,look}:Pick<Style,'ears'|'
 // seconds since he touched down. free is nought over a fence. raw is the state of the core itself: which fence comes next is put off in
 // the other one (slowed in gait-change.ts), for the sake of his back, by up to a second.
 export type Said={fence:number,leg:number,pain:number,doubt:number}
-export function says(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:Steps,events:Rode['events'],clock:number,seed:number,manner:Readonly<Style>,free:number,felt:readonly number[],cross:number,land:number,raw?:Float32Array}):Said{
- const {c,version,steps,events,clock,seed,manner,free,felt,cross,land,raw=s}=o,none={fence:0,leg:0,pain:0,doubt:0}
+export function says(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:Steps,events:Rode['events'],clock:number,seed:number,manner:Readonly<Style>,free:number,felt:readonly number[],cross:number,land:number,raw?:Float32Array,weary?:number}):Said{
+ const {c,version,steps,events,clock,seed,manner,free,felt,cross,land,raw=s,weary=0}=o,none={fence:0,leg:0,pain:0,doubt:0}
  if(version<since||c.mode===1)return none
  const w=free*smooth((s[4]-.4)/1.2);if(!w)return none
  // The lens behind him looks past the rider on the right: there one sees the right ear and never the left one, so it is this one that has something to say.
- const own=1,to=idles(clock,seed,manner),over=(i:number,x:number,w:number)=>{to[i]+=w*(x-to[i])}
- const fence=locks(raw,c,clip(.5+.5*manner.ears)),legs=asks(steps,s[0],seed)
+ const own=1,to=idles(clock,seed,manner).map(x=>x-.26*weary*Math.max(0,x)) as Pair,over=(i:number,x:number,w:number)=>{to[i]+=w*(x-to[i])}
+ const fence=locks(raw,c,clip(.5+.5*manner.ears)-1.2*weary),legs=asks(steps,s[0],seed)
  // What stirs beside him, and the stand after a big fence that stayed up: it claps on the nearer side, while he is a stride or two away.
  const seen=sight(c,raw,clock,seed,manner.look);if(seen.on){
   // Ahead of him both go to it, beside him the one that is nearer.

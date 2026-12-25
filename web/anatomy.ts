@@ -55,6 +55,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
  }
  const euler=new T.Euler(),V3=(v:number[],side:number)=>V(v[0],v[1],Math.abs(v[2])*side)
  const ear=[-1,1].map(s=>V3(fit.ear,s)),eye=[-1,1].map(s=>V3(fit.eye,s)),hinge=V(...fit.jaw as [number,number,number])
+ const rib=[-1,1].map(s=>V(.10,1.2,.30*s))
  // The upper lid turns about the line between the corners of the eye.
  const corner=V(fit.lid[0],fit.lid[1],0).normalize(),lift=new T.Matrix4()
  return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0,crown=0){
@@ -100,7 +101,10 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
    lift.setPosition(q.copy(eye[i]).sub(p));s.lid.matrix.multiplyMatrices(face,lift);s.lid.matrixWorldNeedsUpdate=true
    scratch.makeTranslation(.0016*life.flare,.0022*life.flare,.0055*side*life.flare)
    s.nostril.matrix.multiplyMatrices(face,scratch);s.nostril.matrixWorldNeedsUpdate=true
-   scratch.makeTranslation(-.002*life.breath,-.003*life.breath,.0125*side*life.breath)
+   // The ribs swing out like a door: hinged behind the elbow, where the girth holds them, and widest behind the last one. Pushed out all
+   // alike they moved by two centimetres a stride, under his rider's leg, and the flank that everybody sees from behind stood still.
+   scratch.makeRotationY(side*.058*life.breath);p.copy(rib[i]).applyMatrix4(scratch)
+   scratch.setPosition(rib[i].x-p.x-.002*life.breath,rib[i].y-p.y-.003*life.breath,rib[i].z-p.z+.004*side*life.breath)
    s.ribs.matrix.multiplyMatrices(trunk,scratch);s.ribs.matrixWorldNeedsUpdate=true
   })
  }

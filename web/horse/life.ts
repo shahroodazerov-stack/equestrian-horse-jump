@@ -12,7 +12,7 @@
 // drawn at a fixed early moment stays as it is.
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
-import {afterwards} from './afterwards'
+import {afterwards,gasps} from './afterwards'
 import {answer,kept,neckAfter,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
@@ -29,6 +29,8 @@ import {count} from '../show/ring/box'
 import {earsAfter,earsOver,since as earsSince} from './ears-fence'
 import {says} from './ears-say'
 import {onTheRein,opens,ringForm} from './ring-form'
+import {thanks} from './thanks'
+import {since as wearySince,wearies,wearyOf} from './weary'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
 import {strideOf} from './style-table'
@@ -176,6 +178,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  }
  // Whose turn it is not has his eyes once it is near, and the right one lets go of them.
  const there=busyWith(s,version),other=there.s[24]===due?0:s[19]>=0?1:there.left*smooth((9-there.s[21])/4)
+ {const end=version>=26?ago(H.Finish):Infinity;way.gasp=end<600?gasps(end):undefined}
+ const weary=version>=wearySince&&c.mode!==1?wearyOf(events,s,c):0
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   // What a look or a fright has laid into them already, and later how cross he is: that comes before anything his ears have to say.
   const felt=[...m.ears];let cross=0
@@ -189,12 +193,14 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0)opens(m,s,version,land);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);const calm_=[...m.ears];offended(m,s,free,events,steps,version,way.seed??0,way.manner);cross=Math.max(0,Math.min(calm_[0]-m.ears[0],calm_[1]-m.ears[1]));if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  if(!riderless&&c.mode!==1&&weary)wearies(m,weary,free*smooth((s[4]-1)/2),readiness(s,version))
   if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
   // One thing at a time has his ears (ears-say.ts), and
-  let on=0;if(!riderless)on=says(m,s,{c,version,steps,events,clock,seed:way.seed??0,manner:way.manner,free,felt,cross,raw,land:flying?9:way.stood!==Infinity&&up?way.stood!:ago(H.Landing)+(way.touched??0)}).fence
+  let on=0;if(!riderless)on=says(m,s,{c,version,steps,events,clock,seed:way.seed??0,manner:way.manner,free,felt,cross,raw,weary,land:flying?9:way.stood!==Infinity&&up?way.stood!:ago(H.Landing)+(way.touched??0)}).fence
+  if(!riderless)thanks(m,raw,{c,version,steps,events,manner:way.manner,free,clock})
   // last of all, for over a fence nothing else moves them, what the jump does with them.
   if(version>=earsSince&&c.mode===0&&!riderless){
    const of=(k=0)=>({fence:k,seed:way.seed??0,high:c.g[k]?.h??1,pricks:way.manner.ears}),down=lastOf(events,H.Landing,s[0])
