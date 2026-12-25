@@ -250,7 +250,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   let rides=0
   if(does&&shape){
    const i=shape.into,l=Math.abs(i),inner=i>0?1:0
-   does.sway+=.150*i;does.across+=.030*i;does.turn+=.110*i;does.elbow[inner]+=.050*l;does.shoulders[1]-=.012*l
+   // A horse that leans takes him along. Of that he does not do the same again: his line goes on from the line of the horse.
+   const under=apply(V(SEAT[0],SEAT[1],0),spine),bends=Math.sign(i),twice=Math.max(0,bends*Math.atan2(under.z,under.y)-.66*Math.atan(.36*l)),less_=l>1e-4?Math.tanh(10*twice/l):0
+   does.sway+=(.150-.090*less_)*i;does.across+=(.030-.015*less_)*i;does.turn+=.110*i;does.elbow[inner]+=.050*l;does.shoulders[1]-=.012*l
    const g=goes[who]*shape.room,n=sunk(since)*(1-(air?ramp(arc,0,.2):0));does.lift+=.055*g
    for(const j of [0,1]){does.elbow[j]+=.044*g-.026*shape.waits+.030*n;does.hand[j][0]+=.05*n}
    does.pelvis+=.10*n;does.chest+=.31*n;does.head-=.34*n;does.shoulders[1]+=.018*n
@@ -523,7 +525,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(left_?.comes)grip.add(V(.10*left_.comes,-.11*left_.comes,0))
    if(left_?.slip[j])grip.addScaledVector(starts[j].clone().sub(shoulder).normalize(),-left_.slip[j]).add(V(0,.12*left_.slip[j],.10*side*left_.slip[j]))
    // The elbow keeps a bend, so that it can give.
-   {const far=left_?ramp(left_.long,0,.6):0;reach(shoulder,grip,(.560+.014*(own?.far??0)+.014*far)*armLength,.05+.11*ramp(aid?.behind??0,0,.25)*(1-far))}
+   // The place where he lets go of the rein and takes it again is one that he can reach, or the leather lies beside his fist.
+   {const far=left_?ramp(left_.long,0,.6):0;for(const to of [grip,held_,freed])if(to)reach(shoulder,to,(.560+.014*(to===grip?own?.far??0:0)+.014*far)*armLength,.05+.11*ramp(aid?.behind??0,0,.25)*(1-far))}
    // Elbows close to the body and in front of the hip.
    const guide=seat.clone().addScaledVector(lateral,(SZ+.030+.020*sit.give+behind.elbow[j]+wave_.elbow+.08*side*sight.chest+(does?.elbow[j]??0)+(bears?.elbow[j]??0))*side)
    // Since the hands are his own the elbow hangs from the shoulder and goes along with it, in a turn most of all.
