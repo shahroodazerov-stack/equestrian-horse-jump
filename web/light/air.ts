@@ -42,7 +42,11 @@ export function houseLights(){
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
    // Geneva: the lamps end at the rail. The first rows have what the sand gives back, the
    // steep ones above them little and the roof nothing. Doha: a warm edge from the shells.
-   if(fogDensity<1.5){vec2 q=vec2(at.x/${final.x},(at.z-${final.z})/${final.l});out_=length(max(abs(vec2(at.x,at.z-${final.z}))-vec2(${final.x},${final.l}),0.));float mid_=exp(-1.1*dot(q,q)*dot(q,q)),off_=smoothstep(.5,9.,out_);gl_FragColor.rgb*=mix(vec3(.74+.30*mid_),mix(vec3(.50,.52,.56),vec3(.20,.22,.27),smoothstep(3.,12.,at.y)),off_)*mix(1.,.40,smoothstep(12.,23.,at.y));}
+   if(fogDensity<1.5){vec2 q=vec2(at.x/${final.x},(at.z-${final.z})/${final.l});out_=length(max(abs(vec2(at.x,at.z-${final.z}))-vec2(${final.x},${final.l}),0.));float mid_=exp(-1.1*dot(q,q)*dot(q,q)),off_=smoothstep(.5,9.,out_);
+    // Every second lamp is drawn in to a spot: a rider comes out of one, is darker for a stride and rides into the next.
+    vec2 c_=vec2(at.x+(mod(floor((at.z+60.)/13.),2.)<.5?0.:6.5),at.z+60.),n_=vec2(floor(c_.x/13.+.5),floor(c_.y/13.)),e_=(vec2(c_.x-13.*n_.x,c_.y-13.*n_.y-6.5)-1.5*vec2(sin(n_.x*5.1+n_.y*2.3),cos(n_.x*3.7+n_.y*4.9)))/(4.5+.7*sin(n_.x*2.9+n_.y*7.));
+    float spot_=smoothstep(1.24,.52,length(e_))*(1.-smoothstep(5.,9.,at.y));vec3 tint_=mix(vec3(1.05,.99,.90),vec3(.94,1.,1.08),step(0.,sin(n_.x*8.+n_.y*3.)));
+    gl_FragColor.rgb*=mix(vec3(.40+.17*mid_)+.86*spot_*tint_,mix(vec3(.50,.52,.56),vec3(.20,.22,.27),smoothstep(3.,12.,at.y)),off_)*mix(1.,.40,smoothstep(12.,23.,at.y));}
    // Paris, the prize-giving. The beams are in web/sun-shadow.ts and stay as they are. What
    // is left of the house light lies on the seats, and one wide soft lamp on the stairs.
    else if(fogDensity>5.5){
