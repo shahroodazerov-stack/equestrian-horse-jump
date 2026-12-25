@@ -6,11 +6,14 @@
 // The great classes begin a few seconds earlier, in the lane behind the gate. Somebody with a
 // camera walks backwards in front of the two of them. Then it is seen from behind: the hall is
 // a light at the end and a hum behind a wall, it grows with every stride, and it opens round
-// them as they go through the gate. Then the lens inside sees them come. Whenever the same
-// course is ridden again it begins nearer to the gate.
+// them as they go through the gate. Then the long lens in the ring has them: he trots out of what
+// the place is known for, halts and greets the jury, see opening/greet.ts. In a jump-off he has
+// done that already, and the lens beside the gate sees them come. Whenever the same course is
+// ridden again it begins nearer to the gate.
 import {PerspectiveCamera} from 'three'
 import {app} from '../app/state'
 import {coreOf} from '../riding-core'
+import type {Run} from '../run'
 import {depart,flightFrame,flying,landed} from '../interface/before-scene'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
@@ -18,13 +21,18 @@ import {ticket} from '../career'
 import {twoRounds} from '../show'
 import {placeOf,smooth} from '../sound/place'
 import {stand} from './away'
+import {Greet} from './opening/greet'
+import {mark} from './opening/mark'
 import {RideIn,lasts,porch} from './ride-in'
+import {air} from './shot'
 const eye=new PerspectiveCamera(30,1,.04,1800)
-let way:RideIn|undefined,lens:At,carry=0
+let way:RideIn|undefined,greet:Greet|undefined,lens:At,carry=0
 // Whether this class deserves it, and the tick at which the picture went inside.
 const great=()=>{const c=app.course;return c.entry?['grandprix','jumpoff','final','championship','nations'].includes(app.disk.career?.state&&ticket(app.disk.career)?.cls.kind||''):!!app.round||!!app.grandPrix||twoRounds(c)}
 export const walksOut=()=>great()&&!!app.course.circuit&&(app.course.mode===0||app.course.mode===3)&&!placeOf(app.course).alone
-let lane=false,inside=0,greeted=false,far=0,seen=''
+// The second round of the same evening.
+const back=()=>!!app.grandPrix||!!app.course.entry&&!!app.disk.career?.state&&!!ticket(app.disk.career)?.stage
+let lane=false,hurry=false,inside=0,greeted=false,far=0,seen=''
 // Along the lane, metres of the ring: where he comes into the picture, where the hall is all
 // round the lens, and where the lens inside takes over.
 const from=-73.5,mouth=-61,cut=-58.2
@@ -33,7 +41,8 @@ const longer=14,faces=7.5
 // Somebody is called in with the first picture of it, see web/show/feature.ts. On the long way
 // the trainer has a word for him before that. `word` begins it and says how many seconds it
 // takes, and `waits` is true until he has been called.
-export const gate:{call?:()=>void,word?:()=>number|undefined,waits:boolean}={waits:false}
+// `bell` is rung when the reins are his, with the cut behind the horse.
+export const gate:{call?:()=>void,word?:()=>number|undefined,bell?:()=>void,waits:boolean}={waits:false}
 let calls=0
 const callIn=()=>{gate.waits=false;gate.call?.();gate.call=undefined}
 // How long the opening of this ride lasts, in milliseconds. A slow machine keeps the
@@ -43,17 +52,20 @@ export function welcome(){
  // called all the same.
  if(flying()){callIn();return depart()}
  const c=app.course,r=app.run.rec
- way=undefined;carry=0
+ way=undefined;greet=undefined;carry=0
  if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){callIn();return 3600}
- lane=walksOut();far=lane&&seen!==c.id?longer:0;seen=c.id
+ hurry=false;lane=walksOut();far=lane&&seen!==c.id?longer:0;seen=c.id
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=porch(c);inside=0;greeted=false
  const word=far?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8)*120:0;if(!word)callIn()
- return (lasts+(lane?1.3:0)+far/3.1)*1000
+ const spot=lane&&!back()?mark(c):undefined;if(spot)greet=new Greet(c,app.horse,r.version,spot,r.mount)
+ if(lane)air('alone')
+ return ((greet?4.6+greet.lasts:lasts+(lane?1.3:0))+far/3.1)*1000
 }
 // One picture of it. Nothing for a course on which nobody rides in.
-export function entrance(dt:number){
+export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|undefined{
  if(flying())return flightFrame(dt)
  if(!way)return
+ if(greet&&!lane)return bow(greet,dt)
  const w=way;carry+=Math.min(dt,.1)*120+trial.skip
  for(;carry>=1;carry--)w.tick(e=>{
   if(e.type!==1)return
@@ -65,14 +77,21 @@ export function entrance(dt:number){
  const s=w.sample(carry),open=smooth(from-far*.6,mouth,s[2])
  if(lane)app.audio.door(open)
  if(!greeted&&s[2]>mouth-1.5){greeted=true;app.audio.greet(app.course,stand.home,Math.round(app.course.limit*7)+app.horse)}
- if(lane&&s[2]<cut){if(far&&s[2]<from-far+faces)before(s);else behind(s,open);return {s,run:w.run}}
- if(lane){lane=false;inside=w.ticks;app.audio.door(1);app.view.reset()}
+ if(lane&&s[2]<cut&&!hurry){if(far&&s[2]<from-far+faces)before(s);else behind(s,open);return {s,run:w.run}}
+ if(lane){lane=false;inside=w.ticks;app.audio.door(1);app.view.reset();if(greet){if(gate.waits)callIn();return bow(greet,dt)}air('name')}
  const to:At=[s[1]+.35*Math.sin(s[3]),1.38,-s[2]-.35*Math.cos(s[3])],away=Math.hypot(to[0]-lens[0],to[1]-lens[1],to[2]-lens[2])
  // Wide while the gate opens, and never so near that the picture loses his head.
  const t=Math.min(1,(w.ticks-inside)/120/(inside?3.6:lasts)),half=2.35-.55*t*t*(3-2*t),slim=innerWidth<innerHeight?.8:1
  through(eye,{at:lens,to,fov:Math.min(40,2*Math.atan(half/slim/away)*180/Math.PI),open:.02},0)
  app.view.lend(eye,{focus:away,aperture:.02*Number(app.cfg.depth),travel:undefined})
  return {s,run:w.run}
+}
+// The take in the ring. His name comes once one has seen him.
+function bow(g:Greet,dt:number){
+ const s=g.frame(dt,(e,s)=>{app.view.land.step(e.u,e.v,s[3],app.run.s[0],e.limb,e.value,e.impression);app.audio.play({...e,tick:app.run.s[0]},app.course,s,app.horse)},trial.skip)
+ if(g.time>.6)air('name')
+ if(g.over)app.openUntil=1
+ return {s,run:g.run,salute:g.salute}
 }
 // Their two faces, the horse a little nearer, and the dark that they come from.
 function before(s:Float32Array){
@@ -88,12 +107,19 @@ function behind(s:Float32Array,open:number){
  through(eye,{at,to,fov:(44+8*open)*slim,open:.012},0)
  app.view.lend(eye,{focus:back,aperture:.012*(1-open)*Number(app.cfg.depth),travel:undefined})
 }
-// Whoever has seen it before goes on with the key that began it.
-const skip=()=>{if(way&&app.opening&&way.ticks>30)app.openUntil=1}
+// Whoever has seen it before goes on with the key that began it: out of the lane into the
+// ring, and out of the ring into the saddle.
+const skip=()=>{
+ if(!way||!app.opening||way.ticks<30)return
+ if(greet&&lane)hurry=true;else app.openUntil=1
+}
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))skip()})
 addEventListener('pointerdown',skip)
 export function entered(){
- app.audio.door(1);if(gate.waits)callIn();if(landed())return;if(way){way=undefined;app.view.lend()}}
+ app.audio.door(1);air('');if(gate.waits)callIn();if(app.screen==='riding')gate.bell?.();gate.bell=undefined
+ if(landed())return
+ if(way){way=greet=undefined;app.view.lend()}
+}
 // For the pictures of a test, on a machine without a graphics card.
 // `skip` ticks more go by from one picture to the next.
 export const trial={always:false,skip:0}

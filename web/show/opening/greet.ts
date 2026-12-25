@@ -4,6 +4,7 @@
 import {PerspectiveCamera} from 'three'
 import type {Course} from '../../../content/courses'
 import {app} from '../../app/state'
+import {ownBody} from '../../ride/core'
 import {carriage} from '../../view/tv'
 import {through} from '../replay/film'
 import type {RideEvent} from '../../sim'
@@ -21,12 +22,15 @@ export class Greet{
  private readonly eye=new PerspectiveCamera(16,1,.3,1800)
  private readonly pan=[carriage(),carriage()]
  private carry=0
- private time=0
+ // Seconds since the first picture.
+ time=0
  private since=-1
  constructor(course:Course,horse:number,version:number,readonly mark:Mark,mount?:Run['rec']['mount']){this.way=new Arrive(course,horse,version,mark,mount)}
  get run(){return this.way.run}
  get salute(){return this.way.salute}
  get over(){return this.way.greeted}
+ // About how long the take is, in seconds.
+ get lasts(){return this.run.version>=ownBody?7.7:6.3}
  // One picture. `heard` gets the hooves, and `skip` ticks more go by for a test.
  frame(dt:number,heard:(e:RideEvent,s:Float32Array)=>void,skip=0){
   const {way,mark:{lens}}=this,step=min(dt,.1);this.carry+=step*120+skip

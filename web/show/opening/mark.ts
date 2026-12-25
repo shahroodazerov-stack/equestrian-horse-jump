@@ -10,7 +10,7 @@ const {sin,cos,atan2,hypot,min,max,abs,PI}=Math
 // `at` and `yaw` are where he stands, `way` is how he gets there, `lens` where the camera is.
 export type Mark={at:P,yaw:number,way:P[],lens:At,room:number,cost:number}
 // Metres that he trots in the picture.
-export const run=13
+export const run=11
 const rad=PI/180,turn=(a:number)=>a-2*PI*Math.round(a/2/PI)
 const clear=(c:Course,from:At,to:At)=>min(over(c,from,to),open(c,from,to))
 // How far fences stand in the picture, before him or behind him. They hide nobody, but one
@@ -24,8 +24,8 @@ function clutter(c:Course,lens:At,p:P,far:number){
  }
  return sum
 }
-// `side` is the long side with the most people, 1 where x is above zero.
-export function mark(c:Course,side:1|-1):Mark|undefined{
+// Where nothing is known the stand on the long side is behind him. `side` 1 is where x is above zero.
+export function mark(c:Course,side:1|-1=1):Mark|undefined{
  const known=c.circuit&&sightOf(c.circuit.site),tall=known?.tall??8,want=tall/3.35
  let best:Mark|undefined,price=Infinity
  for(let u=-34;u<=34;u+=2)for(let v=-50;v<=50;v+=2){
