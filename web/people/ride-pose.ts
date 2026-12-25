@@ -57,8 +57,9 @@ const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
 // is left out of that picture (web/saddle-view.ts), and what the ride knows stays as it is.
 // Over a fence they give along the crest, `along` and `climb` metres in the frame of the neck, and
 // the arms reach them from behind and above, `arm`: folded over his hands he has his elbows out, and one
-// saw the open ends of the sleeves. `quiet` is how much less they go up and down in a stride.
-export const seen={ahead:.20,up:.075,out:.012,shoulder:.10,along:.22,climb:.09,arm:[.43,.22],quiet:.5}
+// saw the open ends of the sleeves. `quiet` is how much less they go up and down in a stride,
+// and `slack` how much of the leather that is free because they stand further forward still hangs.
+export const seen={ahead:.20,up:.075,out:.050,shoulder:.10,along:.22,climb:.09,arm:[.43,.22],quiet:.5,slack:.1}
 function ease(x:number){return x*x*(3-2*x)}
 // A joint of the back so high above the hip.
 const hinge=(m:Matrix4,q:Quaternion,h:number)=>m.makeRotationFromQuaternion(q).setPosition(V(0,h,0).sub(V(0,h,0).applyQuaternion(q)))
@@ -478,7 +479,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
     // What hangs through is what the leather is longer than the way. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
-    const drops=does?.hangs[j]??0,paid=long+.004+REIN.walk*loose+.03*r+.055*drops,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
+    const drops=does?.hangs[j]??0,paid=long+.004+REIN.walk*loose+.03*r+.055*drops,spareLength=Math.max(0,way*(paid-way)*.405*(eyes?seen.slack:1)+.0004)
     const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
     set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
    })
