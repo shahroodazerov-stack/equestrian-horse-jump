@@ -29,7 +29,7 @@ import {mannered,standing,standsFrom} from './ride-light'
 import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
-import {actOf,clasp,earned,nothing,type Asked} from './ride-moments'
+import {actOf,clasp,earned,nothing,smiles,type Asked} from './ride-moments'
 import {leftBehind} from './ride-left'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
@@ -180,7 +180,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
   // What his face does: ride-face.ts, or what a ceremony wants of it: web/faces/prize.ts.
-  const mien=root.userData.mien as ReturnType<typeof unmoved>|undefined??(told?faceAt(told,s[0],s,who,t):unmoved())
+  const given=root.userData.mien as ReturnType<typeof unmoved>|undefined,mien=given?{...given}:(told?faceAt(told,s[0],s,who,t):unmoved())
   // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left. From standsFrom on (ride-light.ts), and
   // whenever a film asks for it, there is more: ride-moments.ts.
   // Left behind over a fence: ride-left.ts.
@@ -469,7 +469,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const wristUp=.62*Math.atan2(forearm.y,flat)-.058-.05*sit.give,wristIn=.55*Math.atan2(-forearm.z,Math.max(.03,forearm.x))
    hand.rotation.set(roll*.4,j===1?mix(wristIn,-.073,drop):wristIn,j===1?mix(wristUp,-1.46,drop):wristUp)
    if(does){hand.rotation.x+=side*does.turned[j];hand.rotation.y-=side*.35*does.turned[j]}
-   person.spread(j,patting?.flat??own?.flat??0);if(look.rider?.aids||act)person.grip?.(j,own?mix(.62,own.shut,own.off):does&&!patting?does.grip[j]:.62)
+   person.spread(j,patting?.flat??own?.flat??0,own?own.off:patting?.flat??0);if(look.rider?.aids||act)person.grip?.(j,own?mix(.62,own.shut,own.off):does&&!patting?does.grip[j]:.62)
    // Flat on the neck, the fingers forward along it.
    if(patting)hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(neckM).multiply(new Quaternion().setFromEuler(new Euler(side*FLAT[0],side*FLAT[1],FLAT[2],'YXZ'))),patting.there)
    if(own){
@@ -518,6 +518,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
   // His face in that moment, unless the ride already gives it to him.
+  if(act?.hush)for(const n of smiles)mien[n]*=1-act.hush
   if(act)for(const n in act.face){const v=act.face[n as 'jaw'];if(typeof v==='number'&&(played||n!=='close'))mien[n as 'jaw']=Math.max(mien[n as 'jaw'],v)}
   let blink=k>.4||!mien.blinks?0:since_>0&&since_<.19?Math.sin(pi*since_/.19)**.7:0
   if(way)way.fallen=undefined

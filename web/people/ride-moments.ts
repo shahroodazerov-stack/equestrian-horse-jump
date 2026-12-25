@@ -82,7 +82,9 @@ export type Act={
  crawl:[number,number]                     // how far each hand has gone up the rein, metres
  shoulders:number,leg:number,breath:number
  hands:[Hand,Hand],face:Face
+ hush?:number                              // so much of the smile that is there already goes, 0 to 1
 }
+export const smiles=['smileL','smileR','grin'] as const
 export const still=():Hand=>({off:0,air:0,to:[0,0,0],neck:0,on:[0,0,0],held:0,flat:0,shut:.62})
 export const nothing=():Act=>({up:0,pelvis:0,chest:0,lift:0,lean:0,turn:0,nod:0,look:0,raise:0,gaze:0,long:0,short:0,crawl:[0,0],shoulders:0,leg:0,breath:0,hands:[still(),still()],face:blank()})
 
@@ -112,7 +114,8 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
   a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=.10*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
   a.look=.80*s*span(t,.55,.35,2.75,.5);a.gaze=.25*s*span(t,.45,.2,2.7,.4);a.nod=.10*arm;a.raise=.16*arm
   h.off=span(t,.02,.14,2.70,.34);h.air=arm;h.far=arm*(1-pump);h.to=[.05+.05*pump,.60+.012*over-.18*pump,.11+.03*pump];h.shut=mix(.62,g.shut?1:.05,arm);h.flat=g.shut?0:.8*arm
-  a.face.jaw=.50*span(t,.20,.16,1.9,.5);a.face.browDownL=a.face.browDownR=.25*arm
+  // A shout, long and from below.
+  const f=a.face;f.jaw=.50*span(t,.20,.16,1.9,.5);f.browDownL=.30*arm;f.browDownR=.24*arm;f.noseL=.22*span(t,.24,.16,1.5,.5);f.noseR=.17*span(t,.24,.16,1.5,.5)
  },
  // To the last row under the roof: the arm long, the hand open, and the whole arm goes from side to side.
  (a,t,g,s,h)=>{
@@ -120,13 +123,15 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
   a.up=.55*up;a.lift=.02*up;a.chest=-.10*arm;a.lean=(.12+.035*w)*s*arm;a.turn=.34*s*arm;a.shoulders=.030*arm
   a.look=1.0*s*span(t,.05,.40,2.9,.5);a.gaze=.20*s*arm;a.raise=.20*arm;a.nod=.06*arm
   h.off=span(t,.04,.18,2.85,.34);h.air=arm;h.far=arm;h.to=[.03,.57-.06*w*w,.19+.21*w];h.flat=.9*arm;h.shut=mix(.62,0,arm)
+  // He looks for the last row, finds it, and says thank you to it: two syllables.
+  const f=a.face,finds=span(t,.55,.25,1.7,.6);f.browOut=.62*finds;f.cheekL=f.cheekR=.62*span(t,.75,.3,2.6,.6);f.jaw=.30*hit(t,.98,.11,.15)+.20*hit(t,1.27,.10,.20)+.10*finds;f.press=.24*hit(t,.86,.07,.06)
  },
  // Both, wide, the head back. The mare knows the way.
  (a,t,g,s,h,o)=>{
   const up=span(t,.04,.34,2.35,.7),arm=span(t,.18,.30,2.30,.48),w=.5+.5*sin(2*PI*(t-.6)/.9)
   a.up=up;a.lift=.08*up;a.chest=-.26*arm+.10*hit(t,.14,.12,.18);a.pelvis=-.03*arm;a.shoulders=.034*arm;a.nod=.22*arm*(1-span(t,1.45,.4,3,.4));a.raise=.30*arm;a.look=.75*s*span(t,1.40,.45,2.7,.5)
   for(const [q,late] of [[h,0],[o,.07]] as const){const b=span(t,.12+late,.44,2.30-late,.50);q.off=span(t,.04+late,.16,2.55-late,.34);q.air=b;q.far=b;q.to=[-.02,.51+.05*w,.33-.05*w];q.flat=.85*b;q.shut=mix(.62,.04,b)}
-  a.face.jaw=.55*span(t,.22,.18,1.7,.6);a.face.close=.35*span(t,.35,.3,1.3,.4)
+  const f=a.face;f.jaw=.55*span(t,.22,.18,1.7,.6);f.close=.45*span(t,.35,.3,1.3,.4);f.browOut=.50*span(t,.18,.25,1.5,.7);f.browIn=.22*span(t,.4,.3,1.4,.5)
  },
  // First her: three claps on the side of the lens, that one hears up there. Then the reins change hands, he sits up and
  // shows them who it was.
@@ -136,6 +141,8 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
   a.look+=.95*s*span(t,1.50,.35,3.05,.45);a.gaze=.25*s*show;a.shoulders=.016*show
   o.off=span(t,.02,.16,1.52,.30);o.neck=span(t,.06,.28,1.46,.32);o.on=[.06,.05+.06*high,high];o.flat=span(t,.10,.2,1.5,.3);o.shut=.30
   h.off=span(t,1.58,.16,3.12,.32);h.air=show;h.far=show;h.to=[.24,.10+.12*show,.52];h.flat=show;h.shut=.30
+  // With her he is quiet, the lips closed and the lids low, and says a word that only she hears. Then loud, for all of them.
+  const f=a.face,says=span(t,1.80,.16,2.45,.4);a.hush=.62*down;f.close=.34*down;f.browIn=.26*down;f.press=.22*span(t,.10,.2,.55,.2);f.jaw=.12*hit(t,.72,.10,.13)+.16*hit(t,1.02,.10,.16)+.40*says;f.browOut=.58*show
  },
  // On the heart, twice, and then it is theirs.
  (a,t,g,s,h)=>{
@@ -144,6 +151,8 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
   a.look=.55*s*here+.95*s*give;a.gaze=.22*s*give
   h.off=span(t,.02,.18,2.98,.34);h.air=span(t,.08,.30,2.80,.50);const k=smooth((t-1.14)/.72),x=.05*(1-smooth(knock))*(1-k)
   h.to=[mix(.25+x,.16,k),mix(-.15,.44,k)+.05*sin(PI*k),mix(-.17,.34,k)];h.far=k*give;h.shut=mix(1,0,k);h.flat=.85*k*give
+  // It comes over him: lips together, brows up in the middle, eyes shut for a moment, a breath out. Then he can laugh.
+  const f=a.face,moved=span(t,.10,.32,1.30,.34);a.hush=.80*moved;f.press=.46*moved;f.down=.14*moved;f.browIn=.62*span(t,.12,.34,1.75,.6);f.close=.62*span(t,.34,.26,1.08,.26);f.blow=.55*hit(t,1.36,.16,.26);f.jaw=.10*hit(t,1.36,.16,.26)+.24*span(t,1.70,.3,2.4,.5);f.browOut=.30*give
  }
 ]
 
@@ -224,7 +233,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   const g=glad[who]??glad[0],s=asked?.side??1,j=s>0?1:0,here=span(t,.05,.5,3.0,.7),f=a.face
   // The glad face of the finish is under all of them, and what each does with his mouth and eyes comes on top.
   const p=joy(2.4,who);for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*here}
-  greetings[wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j])
+  greetings[wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j]);for(const n of smiles)f[n]*=1-(a.hush??0)
  },
  prize(a,t,who,asked){
   const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7
