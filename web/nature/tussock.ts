@@ -11,7 +11,7 @@ const kept:Record<string,number>={bluegrass:.40,alps:.55,blossom:.55,jungle:.50,
 export function living(hex:number,land?:string){
  const c=new T.Color(hex),l=c.r*.2126+c.g*.7152+c.b*.0722,k=kept[land??'']??.78
  // Hue of turf at arm's length, over its own luminance.
- const red=land==='autumn'?.84:land==='bluegrass'?.74:.93,blue=land==='heather'?.60:land==='bluegrass'?.54:.42
+ const red=land==='autumn'?.84:land==='bluegrass'?.86:.93,blue=land==='heather'?.60:land==='bluegrass'?.54:.42
  return new T.Color(l*red+(c.r-l*red)*k,l*1.07+(c.g-l*1.07)*k,l*blue+(c.b-l*blue)*k).multiplyScalar(land==='bluegrass'?.86:land==='heather'?1.16:.96)
 }
 // A sward is no floor: its leaves stand upright. A low sun meets them face on, a high one falls between them. So much of the

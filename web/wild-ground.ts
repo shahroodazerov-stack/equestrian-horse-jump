@@ -15,6 +15,7 @@ import {aprons,strewn} from './nature/apron'
 import {floorOf} from './nature/trunks'
 import {living,swardLight,tussockShader} from './nature/tussock'
 import {mireShader} from './nature/mire'
+import {ringKeep} from './nature/gneiss'
 import {heldShader,keepsAt,lieMap,trackShader,treads,weather} from './nature/track'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
@@ -64,6 +65,13 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
  const {b}=r,[pic,rel]=sheets??[],colour=(h:number)=>new T.Color(h)
  // Under bamboo and cedars no petals lie, but long straw-coloured leaves, and brown needles.
  const groves=r.c.land==='blossom'?'float grove_=0.;vec3 dropped_=vec3(.36,.27,.13);'+roomsOf(r.c).filter(o=>o.kind==='wood'&&!o.roof?.[0]?.[0].startsWith('cherry')).map(o=>{const way=wayOf(r),n=Math.ceil((o.to-o.from)/30),at=Array.from({length:n+1},(_,i)=>{const p:[number,number,number]=[0,0,0];way.point(o.from+(o.to-o.from)*i/n,0,p);return [p[0],-p[1]]});return at.slice(1).map((b,i)=>{const a=at[i],f=(v:number)=>v.toFixed(2);return `{vec2 e=vec2(${f(b[0]-a[0])},${f(b[1]-a[1])}),s_=q-vec2(${f(a[0])},${f(a[1])});float l_=length(s_-e*clamp(dot(s_,e)/dot(e,e),0.,1.)),w_=smoothstep(26.,15.,l_+5.*noise(q*.31));${o.culms?'':'dropped_=mix(dropped_,vec3(.19,.098,.045),step(.01,w_));'}grove_=max(grove_,w_);}`}).join('')}).join('\n')+'\n':''
+ // Two places with a ground of their own. Montana: two summers ago a wood burnt here, and between the black stems lies ash with
+ // the first green in it. The Highlands: inside the ring of stones sheep have kept the grass as short as moss.
+ const seg=(from:number,to:number)=>{const way=wayOf(r),n=Math.ceil((to-from)/28),p:[number,number,number]=[0,0,0],at=Array.from({length:n+1},(_,i)=>{way.point(from+(to-from)*i/n,0,p);return [p[0],-p[1]]});return at.slice(1).map((b,i)=>`{vec2 e=vec2(${(b[0]-at[i][0]).toFixed(2)},${(b[1]-at[i][1]).toFixed(2)}),s_=q-vec2(${at[i][0].toFixed(2)},${at[i][1].toFixed(2)});l_=min(l_,length(s_-e*clamp(dot(s_,e)/dot(e,e),0.,1.)));}`).join('')}
+ const burnt=r.c.land==='alps'?roomsOf(r.c).find(o=>o.place==='burnt'):undefined,ring=r.c.land==='heather'?ringKeep(r)[0]:undefined
+ const own_ground=burnt?`{float l_=99.;${seg(burnt.from+4,burnt.to-4)}if(l_<34.){float a_=noise(q*.23+7.)*.5+noise(q*.9+2.)*.3+n1*.2,ash_=smoothstep(3.6,6.5,l_+3.*(mid-.5))*smoothstep(31.,21.,l_+7.*(noise(q*.17)-.5))*(1.-shore)*(1.-rock)*(1.-worn);
+     vec3 burnt_=mix(vec3(.030,.026,.023),vec3(.115,.108,.100),smoothstep(.42,.66,a_))*(.55+.9*noise(q*7.3))*(1.-.35*smoothstep(.55,.8,noise(q*23.)));float back_=smoothstep(.56,.70,noise(q*.55+40.)*.6+noise(q*2.7+8.)*.4);col=mix(col,mix(burnt_,vec3(.070,.105,.030)*(.6+.8*n1),.62*back_),.90*ash_);g_*=1.-.75*ash_;cavity=mix(cavity,.9,.5*ash_);}}`
+  :ring?`{float l_=distance(q,vec2(${ring.x.toFixed(2)},${(-ring.v).toFixed(2)})),in_=smoothstep(${ring.r.toFixed(1)},${(ring.r*.72).toFixed(1)},l_+5.*(mid-.5))*g_;col=mix(col,vec3(.055,.075,.022)*(.55+.55*noise(q*3.1)+.5*noise(q*11.)),.78*in_);}`:''
  const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
   deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)},focus,clock,breath,pack_:{value:packed()},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
@@ -184,6 +192,10 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
     // Flower meadows colour a hillside long before single blooms show.
     ${b.bank!==layer.sand&&b.herbs.some(h=>['alpine','meadow','heather','poppy'].includes(h[0]))?`{float f=noise(q*.045+31.)*.55+noise(q*.16+4.)*.45,bloom=smoothstep(${b.herbs[0][0]==='heather'?'.36,.58':'.52,.70'},f)${b.herbs[0][0]==='heather'?'*smoothstep(9.,36.,d)':''}*g_*(1.-verge)*(1.-wood);float speck=mix(smoothstep(.62,.80,noise(q*6.3+9.)*.6+noise(q*14.)*.4),.5,away);
      col=mix(col,${b.herbs[0][0]==='heather'?'vec3(.225,.085,.165)':b.herbs[0][0]==='poppy'?'vec3(.52,.05,.022)':'mix(vec3(.62,.46,.05),vec3(.46,.48,.40),step(.5,noise(q*.09+60.)))'}*(.6+.6*mid),bloom*speck*${b.herbs[0][0]==='heather'?'.85':'.34'});}`:''}
+    ${r.c.land==='heather'?`// The moor lies in sheets that one tells apart from a mile away: ling in flower, bracken gone to rust, pale bent, and black
+    // peat where the wind has opened it. Near the lens the plants say it themselves.
+    {float f1=noise(q*.026+31.)*.58+noise(q*.095+4.)*.42,f2=noise(q*.030+77.)*.56+noise(q*.12+9.)*.44,k_=g_*(1.-wood)*(1.-mown)*smoothstep(5.,13.,route+4.*(mid-.5))*smoothstep(10.,34.,d),e_=.16*(n1-.5),ling_=smoothstep(.53,.58,f1+e_),rust_=smoothstep(.55,.60,f2+e_)*(1.-ling_),bent_=smoothstep(.46,.40,f1+e_)*(1.-rust_),peat_=smoothstep(.36,.32,f2+e_)*smoothstep(.40,.46,f1)*(1.-ling_),lit_=.55+.55*mid+.35*noise(q*1.7);
+     col=mix(col,vec3(.26,.22,.12)*lit_*.72,.62*bent_*k_);col=mix(col,vec3(.150,.075,.030)*lit_,.80*rust_*k_);col=mix(col,vec3(.135,.075,.108)*lit_,.86*ling_*k_);col=mix(col,vec3(.028,.020,.015)*(.7+.8*n1),.85*peat_*k_);}`:''}
     // Crowns of grass far away keep the light and shade of tussocks.
     {float t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4;${wild?`
      float rough=g_*mix(.25,1.,smoothstep(2.,7.5,route+2.*(n1-.5)))*${wild.rough.toFixed(2)},grown=smoothstep(1.,18.,d);
@@ -230,6 +242,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
      col=mix(col,grey_*vec3(.92,1.17,.62),.62*lane_);col=mix(col,dot(col,vec3(.3,.6,.1))*vec3(1.02,1.12,.50),.62*close_*g_);col=mix(col,vec3(.128,.086,.052)*(.55+.55*noise(q*19.)+.35*noise(q*47.)),earth_*lane_*.86);g_*=1.-earth_*lane_;
      // Blades that bow turn their waxed side to the sky.
      vec3 to_=normalize(at3-cameraPosition);float flat_=pow(1.-abs(to_.y),5.)*smoothstep(8.,40.,d)*g_*(1.-.8*wood);col+=vec3(.012,.026,.028)*flat_*(.35+1.3*smoothstep(.35,.68,noise(q*vec2(.09,.05)+13.)*.6+noise(q*.31+7.)*.4));}`:''}
+    ${own_ground}
     // What the trees have dropped: petals or leaves, one by one near the lens and as a tint further off.
     ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*(1.-.93*mown)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
 ${groves}${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*31.+float(i)*17.3;g+=2.4*(vec2(noise(q*7.+3.),noise(q*7.+31.))-.5);g.x+=7.*h2(vec2(floor(g.y),float(i)+.5));vec2 cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,mix(1.55,3.4,grove_));float k=step(h,f*mix(.62,.95,smoothstep(.12,.42,wood)))*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9)),dropped_*(.55+.9*h2(cell+1.9)),grove_)':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}`:''}

@@ -115,7 +115,9 @@ export const rooms:Record<string,readonly Room[]>={
  blossom:[
   {kind:'wood',name:'Bamboo grove',from:646,to:768,deep:28,near:9.5,step:11,roof:[['spruce6',26,.7],['spruce6',22,.3]],mid:[['bamboo0',10.5,.8],['spruce5',11,.2]],young:[['bamboo0',7.5,1]],brush:[['hazel1',1.5,.5],['azalea1',1.6,.5]],full:[4,30,12,12],culms:'moso',things:[['lantern',668,6.0],['lantern',740,-6.0]],way:2.8,beams:15},
   {kind:'wood',name:'Nine gates',from:1706,to:1792,deep:30,near:7.9,step:5.4,roof:[['spruce6',28,.8,.95],['spruce6',23,.2]],mid:[['spruce6',17,.6],['spruce5',12,.4]],young:[['spruce5',5.5,.5],['cherry2',6,.5]],brush:[['azalea1',1.5,.6],['hazel1',1.5,.4]],full:[16,28,10,26],roots:true,gates:[1713,1721.5,1729.5,1738,1746,1755,1763.5,1772,1781],things:[['lantern',1708,6.5],['lantern',1708,-6.5]],stones:6,way:3.0,beams:12},
-  {kind:'wood',name:'Cherries over the stream',from:2408,to:2541,deep:24,near:8.0,step:6.2,roof:[['cherry1',14.6,.6,.95],['cherry0',14,.4,.95]],mid:[['cherry1',11,.5],['cherry0',11.5,.5]],young:[['cherry2',6.5,1]],brush:[['azalea1',1.5,.7],['hazel1',1.4,.3]],full:[13,14,6,16],stones:12,way:3.2,beams:7}
+  {kind:'wood',name:'Cherries over the stream',from:2408,to:2541,deep:24,near:8.0,step:6.2,roof:[['cherry1',14.6,.6,.95],['cherry0',14,.4,.95]],mid:[['cherry1',11,.5],['cherry0',11.5,.5]],young:[['cherry2',6.5,1]],brush:[['azalea1',1.5,.7],['hazel1',1.4,.3]],full:[13,14,6,16],stones:12,way:3.2,beams:7},
+  // A trellis on his left, blue flags in the water on his right (wisteria.ts).
+  {kind:'open',name:'Wisteria walk',from:2866,to:2970,near:9,wild:15,creek:{side:1,off:7.9,wide:1.15,drop:.52,stones:14},things:[['lantern',2872,-6.4],['lantern',2961,6.2]],way:2.9}
  ],
  // The Alban hills: a grove that was old when the Romans came, cypresses in rank, a field one rides through instead of
  // past, and the white road that they cut into the tufa.

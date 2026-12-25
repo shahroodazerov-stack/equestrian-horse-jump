@@ -87,7 +87,7 @@ export function lavender(root:T.Object3D,r:Relief,fields:readonly (Field&{berth?
    float bloom=smoothstep(.34,.78,up+.35*(n1-.5))*mix(.10,.93,far_);flower=mix(flower,flower*vec3(1.16,.98,.86),smoothstep(.45,.7,slow));
    vec3 c=mix(leaf,flower${low?'*vec3(.80,.74,.84)':''},bloom)*mix(.30,1.06,smoothstep(.12,.95,up))*mix(.56,1.14,dome)*(1.+${low?'.12':'.24'}*(gust_-.75)*far_);
    // The field has no rim: grass comes in between the last stones.
-   if(across_.z+1.1*(n3-.5)+.8*(n1-.5)+.3*(n2-.5)>.46)discard;
+   if(across_.z+.7*(n3-.5)+.5*(n1-.5)+.2*(n2-.5)>.15)discard;
    // Near the lens the plants stand themselves. What lies under them is grey old wood, dead leaves and their shade.
    {float old_=smoothstep(.30,.62,.5*n1+.3*n3+.2*n2);c=mix(mix(soil*vec3(.62,.60,.58),vec3(.120,.112,.080)*(.35+1.2*n2),old_),c,smoothstep(.0,.55,far_));}
    diffuseColor.rgb=mix(soil*mix(.92,.70,far_),c,plant);

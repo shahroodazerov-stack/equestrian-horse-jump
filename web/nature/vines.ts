@@ -13,11 +13,18 @@ import {nearRows} from '../cells'
 import {breath,windShader} from './wind'
 import {wayOf} from './progress'
 import {limb,mix3} from './place-kit'
-import {clearOf,hides,sightsOf} from './rooms'
+import {clearOf,hides,sightsOf,type Room} from './rooms'
+import {dryWall} from './rooms-build'
+import {raiseThings} from './rooms-things'
 
 // From metre to metre, on which hand, how far the first row stands from the middle of the way, how many rows, metres between two.
 type Yard=readonly [from:number,to:number,side:-1|1,near:number,rows:number,gap:number]
 export const yards:Record<string,readonly Yard[]>={lavender:[[1210,1302,-1,6.4,6,2.3],[1206,1302,1,7.4,7,2.3],[1574,1674,-1,6.2,7,2.3],[1572,1640,1,6.8,6,2.3]]}
+// What else stands there: a piece of dry wall before the rows, and the stone roller where somebody unhitched it. Between metre
+// 1310 and 1570 there is nothing, so that the aqueduct and the town lie open.
+const beside:Record<string,readonly Room[]>={lavender:[
+ {kind:'open',name:'Wall of the lower vineyard',from:1232,to:1262,line:[['dry',-1,5.5]],things:[['roller',1305,6.6,.35]]},
+ {kind:'open',name:'Wall of the upper vineyard',from:1586,to:1622,line:[['dry',1,5.6]],things:[['roller',1650,6.8,-.4]]}]}
 type Spot={x:number,v:number,r:number,field?:boolean}
 const stock=1.15,span=5
 export type Vines={at:T.Matrix4[],tone:number[],posts:{at:P,end:boolean,out:readonly [number,number]}[][],heads:T.Matrix4[],bare:Field[]}
@@ -111,4 +118,5 @@ export function vines(root:T.Object3D,r:Relief,made:Vines|undefined,clock:T.IUni
  const soil=new T.MeshLambertMaterial({side:T.DoubleSide,name:'Hoed earth'});soil.onBeforeCompile=s=>{s.vertexShader='varying vec2 edge_;varying vec3 at3;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nedge_=uv;at3=position;');s.fragmentShader='varying vec2 edge_;varying vec3 at3;'+noiseShader+s.fragmentShader.replace('#include <color_fragment>',`{vec2 q=at3.xz;float n1=noise(q*3.1),n2=noise(q*13.),px=length(fwidth(q));if(max(abs(edge_.x),1.-edge_.y)+.62*(n1-.5)+.30*(n2-.5)>.72)discard;
    vec2 c=floor(q*9.);float s_=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);vec3 col=vec3(.36,.285,.19)*(.62+.40*n1+.34*n2);col=mix(col,vec3(.50,.455,.375)*(.7+.5*n1),step(.76,s_)*smoothstep(.44,.2,length(fract(q*9.)-.5))*(1.-smoothstep(.02,.08,px)));diffuseColor.rgb=col;}`)};soil.customProgramCacheKey=()=>'hoed earth'
  const m=new T.Mesh(b,soil);m.name='Earth under the vines';m.receiveShadow=true;m.userData.far=low?60:170;root.add(m)
+ const clear=clearOf(r);for(const [i,o] of (beside[r.c.land??'']??[]).entries()){raiseThings(root,r,o,90+i,clear,clock,low);for(const [,side,off] of o.line??[])dryWall(root,r,{...o,sides:[side as -1|1]},90+i,clear,low,off)}
 }

@@ -46,7 +46,7 @@ export const passages:Record<string,readonly Room[]>={
   near('Way to the gates',1512,1698,{lone:[[1532,-6.9,'cherry1',14,1],[1572,6.8,'cherry1',14,1],[1628,-7.0,'cherry1',13,1]],line:[['bamboo',1,5.6,1586,1636],['bamboo',-1,5.6,1642,1692],['hedge',-1,5.9,1550,1602]],brush:[['azalea1',1.4,1]],things:[['lantern',1548,6.2],['lantern',1640,6.2]],way:3.1}),
   near('Out of the cedars',1846,1994,{lone:[[1874,6.8,'cherry1',14,1],[1906,-6.9,'cherry1',13,1],[1958,7.0,'cherry1',14,1]],line:[['bamboo',-1,5.6,1864,1894],['hedge',1,5.9,1890,1938]],brush:[['azalea1',1.5,1]],way:3.2}),
   near('Lanterns again',2600,2806,{lone:[[2618,-6.8,'cherry1',14,1],[2684,6.9,'cherry1',14,1],[2738,-7.0,'cherry1',13.5,1],[2762,6.8,'cherry1',13,1],[2796,-6.8,'cherry1',13.5,1]],line:[['bamboo',1,5.6,2612,2664],['hedge',-1,5.9,2694,2726]],brush:[['azalea1',1.5,1]],way:3.1}),
-  near('Last blossom',2856,3074,{lone:[[2878,-6.9,'cherry1',14,1],[2858,6.8,'cherry1',14,1],[2904,6.8,'cherry1',14,1],[2966,-7.0,'cherry1',13.5,1],[3044,7,'cherry1',13,1]],line:[['bamboo',1,5.6,2920,2978],['bamboo',-1,5.6,3030,3070]],things:[['jizo',2990,5.9]],way:3.3})
+  near('Last blossom',2978,3074,{lone:[[3044,7,'cherry1',13,1]],line:[['bamboo',-1,5.6,3030,3070]],things:[['jizo',2990,5.9]],way:3.3})
  ],
  lavender:[
   near('Down from the pergola',212,300,{lone:[[228,-6.6,'olive2',9,.9],[258,7.0,'stone2',15,.95]],line:[['dry',1,5.9,232,276]],way:3.3}),
@@ -55,9 +55,6 @@ export const passages:Record<string,readonly Room[]>={
   near('Behind the ranks',806,896,{lone:[[822,-6.6,'olive2',8.8,.9]],line:[['dry',1,6.0,814,840]],way:3.6}),
   near('Wall with a stile',902,1034,{lone:[[920,-7.0,'stone2',16,.95],[958,6.8,'olive2',9,.9],[1004,-6.6,'olive2',8.6,.9]],line:[['dry',1,5.9,908,944],['dry',-1,6.0,934,990]],things:[['stile',948,6.0],['bales',1016,7.0]],way:3.1}),
   near('Above the well',1042,1160,{lone:[[1060,6.6,'olive2',9,.9],[1082,-6.5,'cypress2',15,.85],[1122,7.1,'stone2',15.5,.9]],line:[['dry',-1,5.9,1060,1078]],way:3.4}),
-  // Two vineyards (nature/vines.ts) with nothing between them but the view to the town.
-  near('Between the vines',1206,1312,{line:[['dry',-1,5.5,1232,1262]],things:[['roller',1306,6.4,.35]],way:3.4}),
-  near('Vines below the town',1566,1652,{line:[['dry',1,5.6,1586,1622]],things:[['roller',1647,6.6,-.5]],way:3.3}),
   near('The bee garden',1654,1850,{lone:[[1666,-7.0,'stone2',16,.95],[1744,6.6,'olive2',9,.9],[1786,-6.5,'olive2',8.6,.9],[1812,7.0,'stone2',15.5,.9]],line:[['dry',1,5.9,1672,1704],['dry',-1,5.9,1748,1782]],things:[['hives',1764,6.6],['bales',1826,-7.0,.3]],way:3.3}),
   near('Old terrace',1862,1980,{lone:[[1884,-6.6,'olive2',9,.9],[1932,6.9,'stone2',16,.95],[1958,-6.3,'cypress2',15,.85]],line:[['dry',1,5.9,1876,1922],['dry',-1,6.0,1904,1944]],way:3.0}),
   near('Under the stone pines',2026,2244,{lone:[[2044,6.9,'stone2',16.5,1],[2076,-7.4,'stone2',16.5,.9],[2118,6.6,'olive2',9,.9],[2166,-6.6,'olive2',8.8,.9],[2202,7.0,'stone2',16,.95]],line:[['dry',-1,5.9,2084,2150],['dry',1,6.0,2130,2184]],things:[['bales',2094,6.9]],way:3.2}),
