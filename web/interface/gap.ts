@@ -58,7 +58,7 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
   // A rail more than the leader has, and the time decides nothing.
-  if(his&&!run.s[27]){gap={by:Math.round((taken-his.at)*100)/100,until:now+3000};told={run,gate:e.index,by:gap.by}}
+  if(his&&!run.s[27])gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
   taken=-1
  }
 }
@@ -68,7 +68,10 @@ export function gapLine(now=performance.now()):Line|undefined{
  if(gap.clock)return {tone,text:tr`To the time`,value:sign+Math.abs(by)+' s'}
  return {tone,text:chase!.leader.own?tr`To your best round`:tr`To ${rider(chase!.leader.name)}`,value:sign+Math.abs(by).toFixed(2)}
 }
-// The same number for the commentary: behind the leader (+) or ahead (−) at this fence, if it
-// was compared there in this round.
-let told:{run:Run,gate:number,by:number}|undefined
-export const gapAt=(gate:number)=>told&&told.run===app.run&&told.gate===gate?told.by:undefined
+// The same number for the commentary, once, when he has landed behind a fence at which it was
+// compared: seconds behind the leader (+) or ahead (−).
+let told:typeof gap
+export function gapAt(gate:number):number|undefined{
+ if(!gap||gap.clock||gap===told||!chase?.at.includes(gate))return
+ told=gap;return gap.by
+}
