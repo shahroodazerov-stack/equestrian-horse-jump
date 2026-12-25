@@ -58,7 +58,7 @@ export const pairOf=(c:Course,g:Gate)=>(list[c.land??'']??'').split(' ')[g.num-1
 const red_:C=[.50,.035,.02]
 // The low things of a land, 1 to 4, and what runs away from a fence there.
 const quiet:Record<string,{low:readonly W.Wing[],run:W.Wing,trees:readonly (readonly [string,number])[]}>={
- autumn:{low:[Q.felled(),Q.barrow(),Q.trough(),Q.straws()],run:Q.hedgeRun([.40,.165,.045],{ball:[.030,.062,.018]}),trees:[['oak0',14.5],['maple1!',13],['beech0',15.5],['maple0',13.5]]},
+ autumn:{low:[Q.felled(),Q.barrow(),Q.trough(),Q.straws()],run:Q.hedgeRun([.33,.155,.058],{ball:[.030,.062,.018]}),trees:[['oak0',14.5],['maple1!',13],['beech0',15.5],['maple0',13.5]]},
  alps:{low:[Q.cordwood(),Q.boulders(),Q.felled([.20,.17,.135]),Q.trough([.24,.16,.10],L.boards)],run:Q.snake(),trees:[['spruce0',15],['birch1+',11.5],['spruce3',12.5],['pine1',16]]},
  jungle:{low:[Q.reeds([.075,.17,.035],[.52,.10,.05],[.045,.13,.028],2.0),Q.barrow([[.72,.30,.02],[.66,.20,.015],[.30,.36,.05]],[.50,.09,.03]),Q.upturned([.60,.34,.04])],run:Q.bamboo([.36,.27,.12],1.6),trees:[['palm3',12],['treefern0',5.5]]},
  shore:{low:[Q.upturned(),Q.felled([.36,.335,.295],[.30,.28,.24],4.6),Q.reeds([.40,.36,.20],[.52,.46,.32],[.20,.25,.12],1.25)],run:Q.groyne(),trees:[['pine2',9.5]]},

@@ -27,7 +27,8 @@ import {pick} from './brief'
 // It is led in with the first page. While the files of the game are still being read it
 // may not be there.
 let led:ReturnType<typeof barnFront>|undefined
-const barn=()=>led??=barnFront(),over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today','cities']
+export const barn=()=>led??=barnFront()
+const over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today','cities']
 new MutationObserver(()=>{if(!led?.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))led.page();else led.close()}).observe(ui,{childList:true})
 let warm=false,fetched=false
 export function goHome(){

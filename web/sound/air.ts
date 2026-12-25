@@ -5,7 +5,7 @@ import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {atHome} from '../../content/home'
 import {riverOf,landOf} from '../../content/country'
-import {biomes} from '../wild-lands'
+import {cascadeOf} from '../nature/cascade'
 import type {Weather} from '../light/conditions'
 import type {Around} from './world'
 import type {Noise} from './sights'
@@ -50,8 +50,9 @@ export function hear(c:Course,s:ArrayLike<number>):Shore{
  let water:number,waterPan:number
  if(l.strand){const d=Math.max(0,l.strand-6-v);water=1/(1+(d/34)**1.6);waterPan=side(0,1)*smooth(4,40,d)}
  else{const [a,b]=f.local(x,v),d=Math.max(0,Math.abs(b-r.centre(a))-r.wide(a)),p=f.at(a,r.centre(a));water=1/(1+(d/17)**1.8);waterPan=side(p[0]-x,p[1]-v)*smooth(2,20,d)}
- let falls=0,fallsPan=0;const drop=biomes[l.id].falls
- if(drop){const a=-f.half-drop.back,p=f.at(a,r.centre(a)),d=Math.hypot(p[0]-x,p[1]-v);falls=1/(1+(d/95)**1.5);fallsPan=side(p[0]-x,p[1]-v)}
+ let falls=0,fallsPan=0;const drop=cascadeOf(c)
+ // It stands beside the crossing: a murmur behind the trees first, and a roar at the water.
+ if(drop){const p=drop.at(0,3),d=Math.hypot(p[0]-x,p[1]-v);falls=1/(1+(d/52)**1.6);fallsPan=side(p[0]-x,p[1]-v)}
  return {water,waterPan,falls,fallsPan}
 }
 const share=(v:number)=>20*Math.log10(Math.max(1e-4,v))

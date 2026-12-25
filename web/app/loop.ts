@@ -1,6 +1,7 @@
 import {tr} from '../../content/text'
 import {saluteAt} from '../grip'
 import {lineInRing} from '../interface/first-class-page'
+import {lineFound} from '../interface/steer-cue'
 import {firstView} from '../present'
 import {entered,entrance,welcome} from '../show/entrance'
 import {flying} from '../interface/before-scene'
@@ -73,7 +74,7 @@ function picture(now:number){
    // A lesson always shows the line: the first course is learned along it.
    // Not while the horse looks at the player. At a show it stays until three
    // courses are clear, see interface/first-class.ts.
-   const guide=live&&app.hud&&(app.lessonAt>=0&&app.cam!==5||lineInRing()||app.cfg.cues&&app.cfg.help===0&&app.run.follow)&&(app.course.mode===0||app.course.mode===3)
+   const guide=live&&app.hud&&(app.lessonAt>=0&&app.cam!==5||lineInRing()||lineFound()||app.cfg.cues&&app.cfg.help===0&&app.run.follow)&&(app.course.mode===0||app.course.mode===3)
    app.view.land.guide?.(guide?app.run.path:undefined,app.run.j)
    const wide=app.opening&&live&&(flying()||s[5]===0&&s[25]<0)&&now<app.openUntil
    if(app.opening&&!wide&&app.openUntil){app.opening=false;entered();app.view.reset()}

@@ -43,8 +43,9 @@ export function flights(r:Relief,low:boolean):Flight[]{
   if(o.round)K.push([g,M,ipe.off,H],[g+1.05,M-2+slip*.2,-8.2,H-1.4],[g+1.85,M-5+slip*.6,-.4,6.3],[g+2.6,M-4+slip,6.8,5.0],[g+3.3,M+2+slip,10.6,4.2])
   else K.push([g,M,ipe.off,H],[g+1.0,M+3.2,-13,H-1.6],[g+1.9,M+10.5,-9.8,mix(H-2.6,h,.6)],[g+2.75,M+20.5,mix(-9,s,.5),h+.3])
   const last=K[K.length-1][0],t1=max(last+1,o.round?5.9:last+1.3);const mid=max(7.5,t1+.9),[a1,s1,h1]=o.over??[mix(a,a2,.6),mix(s,s2,.6),mix(h,h2,.6)];K.push([t1,at(t1)+a,s,h],[mid,at(mid)+a1,s1,h1],[9.1,at(9.1)+a2,s2,h2])
-  // Ahead of him, out over the river, one long sway after the other, and higher with each.
-  const b=(own.length/2-i)*2.1;K.push([10.5,at(10.5)+a2*.8+8,s2*1.12,5.2+.2*h2],[12,at(12)+.6*a2+19,s2*.95-3,6.8+.2*h2],[13.5,at(13.5)+.5*a2+29,-13+.6*s2,7.8+.25*h2],[15.2,at(15.2)+.5*a2+39,-4+.5*s2,9.4+.25*h2],[17,at(17)+.5*a2+49,7+.3*s2+.6*b,11+.3*h2+.25*(i%3)],[19,at(19)+.5*a2+59,-3+1.2*b,19+.3*h2],[21.4,at(21.4)+.5*a2+68,-25+1.5*b,33],[24.4,at(24.4)+a2*.4+78,-58+2*b,44],[28,at(28)+88,-98+2.8*b,47])
+  // Ahead of him, out over the river and past the falling water, whose rock stands on his left there (nature/cascade.ts),
+  // one long sway after the other, and higher with each.
+  const b=(own.length/2-i)*2.1;K.push([10.5,at(10.5)+a2*.8+8,s2*1.12,5.2+.2*h2],[12,at(12)+.6*a2+19,s2*.95-3,6.8+.2*h2],[13.5,at(13.5)+.5*a2+29,-2.6+.42*s2,7.8+.25*h2],[15.2,at(15.2)+.5*a2+39,-1+.45*s2,9.4+.25*h2],[17,at(17)+.5*a2+49,7+.3*s2+.6*b,11+.3*h2+.25*(i%3)],[19,at(19)+.5*a2+59,-3+1.2*b,19+.3*h2],[21.4,at(21.4)+.5*a2+68,-25+1.5*b,33],[24.4,at(24.4)+a2*.4+78,-58+2*b,44],[28,at(28)+88,-98+2.8*b,47])
   const path=(t:number)=>{if(t<=K[0][0])return K[0].slice(1);let j=0;while(j<K.length-2&&K[j+1][0]<=t)j++
    const z=K[max(0,j-1)],c=K[j],d=K[j+1],e=K[min(K.length-1,j+2)],w=d[0]-c[0],u=min(1,(t-c[0])/w),g2=u*u,g3=g2*u;return [1,2,3].map(n=>{const m0=j?(d[n]-z[n])/(d[0]-z[0])*w:0,m1=(e[n]-c[n])/((e[0]-c[0])||1)*w;return (2*g3-3*g2+1)*c[n]+(g3-2*g2+u)*m0+(3*g2-2*g3)*d[n]+(g3-g2)*m1})}
   for(const mate of [0,1]){

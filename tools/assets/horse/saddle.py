@@ -106,6 +106,8 @@ def seat():
     plan=mid[None]+(E[None][:,:,[0,2]]-mid[None])*r[:,None,None];drop=E[:,1]-MIDDLE(E[:,0]);Y=MIDDLE(plan[...,0])+drop[None]*r[:,None]**p[None]
     # Stuffed under the seat bones and drawn down along the middle, where two layers of foam meet.
     aZ=abs(plan[...,1]);back=ez(.09,-.05,plan[...,0])*ez(-.235,-.17,plan[...,0]);Y+=back*(.0045*np.exp(-((aZ-.062)/.030)**2)-.0030*np.exp(-(aZ/.012)**2))
+    # Behind, the leather goes round over a lip as thick as a finger before it meets the back. An edge without it is a blade.
+    lip=.0140*ez(-.045,-.150,E[:,0]);away_=np.linalg.norm(E[:,[0,2]]-mid,axis=1)[None]*(1-r[:,None]);Y-=lip[None]*(1-np.sqrt(1-np.clip(1-away_/.0210,0,1)**2));E=E-lip[:,None]*[0,1.,0]
     S=np.stack([plan[...,0],Y,plan[...,1]],-1);R=len(r);P=S.reshape(-1,3);i=np.arange(n);j=(i+1)%n;F=np.vstack([np.vstack([np.c_[i+k*n,j+k*n,j+(k+1)*n],np.c_[i+k*n,j+(k+1)*n,i+(k+1)*n]]) for k in range(R-1)]);F=turn(P,F,np.array([0,1.,0]))
     d=(np.linalg.norm(E[:,[0,2]]-mid,axis=1)[None]*(1-r[:,None])).ravel();s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))];put('leather',P,F,P[:,[0,2]],d,np.tile(np.where(E[:,0]>.235,0.,1.),R),.55,1.,'rigid',run=np.tile(s,R))
     nrm=outward(E[:,[0,2]]);out=np.stack([nrm[:,0],0*nrm[:,0],nrm[:,1]],1);tube(E+out*.0008-[0,.0010,0],.0023,'leather',True,8,RIGID[0],smooth_=False,shade=.42)
@@ -113,7 +115,7 @@ def seat():
 def cantle(E,out):
     """The back under the thin edge: hollow, sewn to the panels below. From behind it is a crescent, highest
     in the middle and drawn in below on both sides, not a box."""
-    k=np.where(E[:,0]<-.045)[0];E,out=E[k],out[k];arc=.5+.5*np.cos(np.pi*np.clip(abs(E[:,2])/.155,0,1));H=.020+.026*ez(-.050,-.160,E[:,0])+.026*arc*ez(-.10,-.20,E[:,0]);inn=.003+.010*ez(-.05,-.20,E[:,0])+.014*(1-arc)*ez(-.08,-.18,E[:,0]);t=np.linspace(0,1,13);V=[]
+    k=np.where(E[:,0]<-.045)[0];E,out=E[k],out[k];arc=.5+.5*np.cos(np.pi*np.clip(abs(E[:,2])/.155,0,1));H=.020+.012*ez(-.050,-.160,E[:,0])+.026*arc*ez(-.10,-.20,E[:,0]);inn=.003+.010*ez(-.05,-.20,E[:,0])+.014*(1-arc)*ez(-.08,-.18,E[:,0]);t=np.linspace(0,1,13);V=[]
     for u in t:V.append(E-out*(inn*u**1.5+.0040*np.sin(np.pi*u)*ez(-.08,-.18,E[:,0]))[:,None]-np.array([0,1.,0])*(H*u)[:,None])
     V.append(V[-1]-out*.020-[0,.004,0]);V=np.array(V);m,n=V.shape[:2];P=V.reshape(-1,3);F=turn(P,grid(m,n),np.tile(out,(m,1)));s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(E,axis=0),axis=1))];d=np.minimum(t,1)[:,None]*H[None];d=np.vstack([np.minimum(d,H[None]-d),0*d[:1]]);uv=np.stack([np.tile(s,m),(np.r_[t,1.3][:,None]*H[None]).ravel()],1)
     put('leather',P,F,uv,d.ravel(),1.,.50,1.,'rigid');tube(V[-2]+out*.0004,.0020,'leather',False,6,RIGID[0],smooth_=False,shade=.42)

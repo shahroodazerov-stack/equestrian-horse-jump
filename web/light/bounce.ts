@@ -85,6 +85,8 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  const standard=m instanceof T.MeshStandardMaterial
  if(standard){m.envMap=env}
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
+ // The copy of a coat that has it (web/view/ghost.ts) brings it along. Twice does not compile.
+ if(id.includes('-place'))return
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
  m.onBeforeCompile=(shader,r)=>{
   compile.call(m,shader,r);Object.assign(shader.uniforms,place,{bodyAt_:underAt})
