@@ -482,7 +482,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const see=sight(root),drawn=gatherPlaces(root)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);if(b.drift==='petals')petals(root,r,plan,sun,key,rig.sky,clock,low);else adrift(root,b,sun,key,rig.sky,clock,low)
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock,sun,low);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);if(b.drift==='petals')petals(root,r,plan,sun,key,rig.sky,clock,low);else adrift(root,b,sun,key,rig.sky,clock,low)
    // None of this throws a shadow. The empty picture that the large shadow map is filled with (sun-shadow.ts) can do without it.
    for(const o of root.children)if(/^(Far mountains|Steam of the crater|Waterfall|Water at the stones|Adrift|Mist|Sunbeams|Kicked up)$/.test(o.name))o.userData.horizon=true},
   // Under the crowns leaves and petals fly from the hooves. In the open there are none: thrown.ts throws soil and torn grass there.
