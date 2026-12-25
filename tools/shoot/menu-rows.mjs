@@ -20,26 +20,27 @@ const kinds=[
  dusk(high),later,dusk(place),dusk(over),dusk(place),higher,dusk(rise),dusk(place) // Shanghai, then as in content/circuit.ts
 ]
 // Two places have a course of their own, drawn for their ring, and are photographed on it. Paris
-// over the fence of the carousels, with the clock and the stairs behind him. New York over the
-// steps of a brownstone, with the towers on the left of him and the bridge on the right.
-const own={3:{...dusk(over),mount:2},5:{track:0,rider:'good:7',look:0,fence:4,off:-.02,back:7,fov:38,up:.75,foot:.16},21:{track:0,off:.02,back:7,up:1.5}}
+// over the fence of the carousels, with the clock and the stairs behind him. New York towards the
+// left, with the towers in the last sun before him and the masts of the ships behind.
+const own={3:{...dusk(over),mount:2},5:{track:0,rider:'good:7',look:0,fence:4,off:-.02,back:7,fov:38,up:.75,foot:.16},21:{track:0,fence:10,off:.02,back:7,up:1.2,evening:true,mount:1}}
 export const rows=kinds.map((kind,i)=>({name:String(i),site:at(i),mount:(i+Math.floor(i/3))%3,look:25,...own[i]??kind}))
 // The first look into the hall of Paris, before anybody has come in: web/interface/taken.ts.
 rows.push({name:'gate-5',site:5,track:0,rider:'good:7',look:0,fence:4,off:-.6,back:16,fov:44,up:2.3,foot:.2,bare:true})
 // Athens under its lamps, and in the last light for the page of the championships.
 rows.push({name:'night',site:0,look:25,...night(higher)},{name:'champions',site:0,look:25,mount:2,...dusk(sky)})
-// The eight landscapes, each where it can be told from the seven others: the mountain above the gate,
-// the cliff in the forest, the wet strand, the great house, the volcano with its smoke, the lavender,
-// the castle.
+// The eight landscapes, each where it can be told from the seven others: the lake below the falls, the
+// lake with the yellow house, the ribs of the wreck on the strand, the great house, the volcano with
+// its smoke, the lavender, the castle, and the mares that run along on the other side of the fence.
 const wide={back:8.4,fov:34,up:1.05,foot:.12,off:-.04}
 rows.push(
- {name:'land-alps',site:200,fence:35,beside:-36,mount:2,...wide},
- {name:'land-jungle',site:201,fence:12,beside:-42,...wide},
- {name:'land-shore',site:202,second:79.45,beside:38,mount:2,back:7,fov:34,up:.7,foot:.13},
+ {name:'land-alps',site:200,metre:884,beside:95,mount:2,back:9,fov:40,up:.9,foot:.12},
+ {name:'land-jungle',site:201,metre:893,beside:75,back:9,fov:40,up:.9,foot:.12},
+ {name:'land-shore',site:202,metre:456,beside:10,mount:2,back:7,fov:36,up:.8,foot:.12},
  {name:'land-autumn',site:203,fence:28,beside:26,mount:2,...wide},
- {name:'land-blossom',site:204,fence:17,beside:46,mount:2,...wide,back:6.4,up:.7,foot:.13,at:.6},
+ {name:'land-blossom',site:204,metre:1790,beside:-14,mount:2,back:7,fov:36,up:.8,foot:.12},
  {name:'land-lavender',site:205,second:117.5,beside:72,mount:2,back:7.5,fov:34,up:.8,foot:.12},
- {name:'land-heather',site:206,fence:37,beside:-43,...wide}
+ {name:'land-heather',site:206,fence:37,beside:-43,...wide},
+ {name:'land-bluegrass',site:207,metre:760,beside:-60,mount:1,back:7.5,fov:36,up:.9,foot:.12}
 )
 // The passage of a Grand Prix, ridden for it: site 300 on are the dressage tests in tools/riding/asking.ts.
 rows.push({name:'dressage',site:302,second:129.6,beside:-40,mount:2,back:7,fov:34,up:.8,foot:.13})

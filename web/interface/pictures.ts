@@ -6,7 +6,7 @@ import {conditionsOf,everFalls} from '../light/conditions'
 // left with the horse in the middle: --hx in web/style.css.
 const at=.7
 // These are still to be taken again. In them the pair stands wherever it stood, and they are half as wide.
-const old:Record<string,number>={2:.33,3:.33,4:.32,6:.33,7:.3,8:.28,10:.38,11:.36,12:.38,13:.64,14:.34,15:.36,16:.36,17:.68,18:.64,19:.62,20:.66,22:.64,23:.65,24:.36,25:.6,26:.62,27:.38,28:.66,29:.62,30:.62,31:.35,
+const old:Record<string,number>={2:.33,4:.32,6:.33,7:.3,8:.28,11:.36,12:.38,13:.64,14:.34,15:.36,16:.36,17:.68,18:.64,19:.62,20:.66,23:.65,24:.36,25:.6,26:.62,27:.38,28:.66,29:.62,30:.62,31:.35,
  night:.7,champions:.5,dressage:.5,'land-alps':.5,'land-autumn':.46,'land-blossom':.45,'land-bluegrass':.5,'land-heather':.5,'land-jungle':.42,'land-lavender':.46,'land-shore':.5}
 const others:Record<string,number>={...old,'../home-wide':.64}
 // Taken 2560 by 1080 with the pair in the right half. They need no closer look on the page that turns
@@ -33,7 +33,7 @@ const aside=.17
 // the evening or under floodlights shows the same one as it would have come out then. Doha was
 // taken at night, and Athens has a second one for it.
 // Half of the places were photographed in the last light already (tools/shoot/menu-rows.mjs).
-export const lateAlready:readonly number[]=[3,6,9,11,13,15,18,19,20,22,23,24,26,27,28,30,31]
+export const lateAlready:readonly number[]=[3,6,9,11,13,15,18,19,20,21,22,23,24,26,27,28,30,31]
 export function airOf(c:Course){
  const q=c.circuit;if(everFalls(conditionsOf(c)))return 'rainy'
  if(!q||!hours(q.site).includes('day'))return ''
