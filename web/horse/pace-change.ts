@@ -120,9 +120,11 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  // Out of the walk into the trot he springs: one round moment behind, and the withers come up.
  // Who is asked for more in the middle of it goes on into the canter with it, and it runs out there.
  const trots=version<26?Number(gait<3):gait<3?1:1-change.share[3]
- const asks=version<26?Number(goal>=2):ramp(steady(s,5),1.1,2)
- if(asks&&gait>=1&&trots&&since<2.5&&v>1.5&&v<3.3){
-  const spring=w*trots*asks*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
+ // It counts from there, and not from the last time that he was asked: a tired horse whom the leg woke up at the trot, after
+ // three seconds of it, threw his head up by ten centimetres in one tick.
+ const asks=version<26?Number(goal>=2):ramp(steady(s,5),1.1,2),lately=version<26?1-ramp(since,1.7,2.4):gait>=2?1-ramp(change.sprang??9,1.7,2.4):change.from<2?1:smooth(change.since/.3)
+ if(asks&&gait>=1&&trots&&lately&&v>1.5&&v<3.3){
+  const spring=w*trots*asks*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*lately;m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
  }
  // Down again. held is nought once he goes the pace that is asked for.
  if(halts||wish&&v-paceOf(to)>.05){

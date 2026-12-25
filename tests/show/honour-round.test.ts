@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {floorOf} from '../../content/small'
 import {free} from '../../web/show/ground'
-import {Reins,greets,hail,hailing,rests,rides} from '../../web/show/honour/lap'
+import {Reins,cheers,greets,hail,hailing,rests,rides} from '../../web/show/honour/lap'
 import {Marcher,bare,loose} from '../../web/show/honour/march'
 import {bedOf,fresh} from '../../web/show/honour/carry'
 import {also,cleared,emptied} from '../../web/show/honour/crew'
@@ -16,10 +16,10 @@ import {about,bendAt} from '../../web/show/honour/round'
 import {coreFile,newest} from '../../web/riding-core'
 import {plant} from './planted'
 import {lasts,wayOf} from '../../web/people/ride-moments'
-// One greeting is over before the next may begin, and two in a row are never the same, whoever rides.
-assert.ok(rests>lasts.stand)
+// One greeting is over before the next may begin, and two in a row are never the same, whoever rides. The lens before him
+// goes back over his shoulder while he is still at it.
+assert.ok(rests>cheers&&cheers>=lasts.stand&&cheers>greets)
 for(let who=0;who<6;who++){const five=[0,1,2,3,4].map(n=>wayOf(who,n));assert.equal(new Set(five).size,5);assert.equal(wayOf(who,5),five[0]);assert.notEqual(five[4],five[0])}
-assert.ok(rests>greets)
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 let asked=0,found=0,all=0,courses=0,laps=0,paris=0,halls=0,slowest=0,tight=99,bend=99,near=99,taken=0,raked=0,shaded=0,rode=0,sides=0,opened=0,most=0
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){

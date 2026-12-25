@@ -68,15 +68,26 @@ export function harrow(site:number,loose=false){
  const frequency=2*Math.PI/spacing,phase=site*1.931
  // Only the broad passes are painted, each a little lighter or darker than the
  // next, with a soft bank of loose sand between them.
- function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number){
-  const across=x*u+z*v,along=z*u-x*v
-  // Overlapping wheel paths wander together, disturbed locally by use.
-  const drift=.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
+ const toneOf=(k:number)=>Math.sin(k*2.399+phase),tones=Float64Array.from({length:512},(_,i)=>toneOf(i-256)),tone=(k:number)=>k>=-256&&k<256?tones[k+256]:toneOf(k)
+ // Overlapping wheel paths wander together, disturbed locally by use.
+ const wander=(across:number,along:number)=>.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
+ function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number,drift=wander(x*u+z*v,z*u-x*v)){
+  const across=x*u+z*v
   const pass=(across+drift+.13*patch+.09*clump+.05*grain)/width
-  const here=Math.floor(pass),f=pass-here,tone=(k:number)=>Math.sin(k*2.399+phase)
+  const here=Math.floor(pass),f=pass-here
   const t=clip((f-.84)/.16),blend=t*t*(3-2*t)
   const bank=Math.max(0,1-Math.abs(f-.92)*9)
   return (.080*(tone(here)*(1-blend)+tone(here+1)*blend)+.034*bank*bank*(1+.8*clump))*(1-.93*rail)
  }
- return {x,z,width,spacing,frequency,phase,damp,red,green,blue,tracks}
+ // The wandering of a whole row at once. A wave over the ring is a wave along the row
+ // and one across the rows, so that no point asks for a sine of its own.
+ function drift(u:Float64Array){
+  const n=u.length,p=.135*z,q=.38*z+.15*x,waves=[p,p,q,q].map((f,i)=>Float64Array.from(u,v=>i&1?Math.cos(f*v):Math.sin(f*v))),[a,b,c,d]=waves,out=new Float64Array(n)
+  return (v:number)=>{
+   const s=.135*-x*v+phase,t=(.15*z-.38*x)*v,A=.24*Math.cos(s),B=.24*Math.sin(s),C=.079*Math.cos(t),D=.079*Math.sin(t)
+   for(let k=0;k<n;k++)out[k]=a[k]*A+b[k]*B+c[k]*C+d[k]*D
+   return out
+  }
+ }
+ return {x,z,width,spacing,frequency,phase,damp,red,green,blue,tracks,drift}
 }

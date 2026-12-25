@@ -109,5 +109,6 @@ for(const comfort of [false,true]){
 }
 // The fleece ends under the head of the saddle and stays in his own picture. The single hairs of the net and the knot do
 // not: the lens is behind the head, and they hung before the neck of the horse like a grey glass.
-const fleece=actor.root.getObjectByName('Tack fleece')!,hairs=actor.rider.getObjectByName('Rider single hairs');headless(actor.rider,true);assert(fleece.visible);if(hairs)assert(!hairs.visible,'no hair hangs before his eyes');headless(actor.rider,false);assert(fleece.visible);if(hairs)assert(hairs.visible)
+const fleece=actor.root.getObjectByName('Tack fleece')!,hairs=actor.rider.getObjectByName('Rider single hairs') as T.Mesh|undefined,drawn=()=>!hairs||(hairs.material as T.Material).colorWrite
+headless(actor.rider,true);assert(fleece.visible);assert(!hairs||!drawn(),'no hair hangs before his eyes');headless(actor.rider,false);assert(fleece.visible&&drawn())
 console.log('seat: ok')

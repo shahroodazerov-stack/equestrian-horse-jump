@@ -22,6 +22,8 @@ export function arm(world:T.Object3D,side:1|-1,{cloth,few=false,tone}:{cloth?:Cl
  return {
   group,hand:own,side,elbow,wrist,shoulder,
   show(on:boolean){if(on&&!group.visible)fresh=true;group.visible=on},
+  // Something lies against the sleeve here and pushes the wool in, so many metres deep.
+  press:cover.press,
   lay(o:Place){
    const dt=clip(o.seconds-was,0,.1);was=o.seconds;if(!cut&&own.ready){cut=true;ends(own.root,-bones.fore*cover.bare-.018);flesh=around(own.root,-bones.fore*cover.bare)}
    to.copy(o.to).normalize();out.copy(o.out).addScaledVector(to,-o.out.dot(to)).normalize();side_.crossVectors(to,out);wrist.copy(o.at).addScaledVector(to,seat.x).addScaledVector(out,seat.y).addScaledVector(side_,seat.z)

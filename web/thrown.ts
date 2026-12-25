@@ -26,7 +26,7 @@ type Kind=keyof typeof cell
 const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
 
 export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number},loose=false,light:readonly number[]=[.7,.65,.56]){
- const capacity=low?1400:4200
+ const capacity=low?1400:5600
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
  g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))
@@ -62,6 +62,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     float angle=aims?atan(-way.x,way.y)+(kind>3.5&&kind<11.5?(luck-.5)*.9:0.):6.283*luck+(kind>11.5&&kind<14.5&&kind!=12.?(luck-.5)*34.*t:(luck-.5)*1.6*t);
     vec2 at=position.xy*vec2(s*(luck>.5?1.:-1.),kind<12.?s*(1.+.17*pace):kind==15.?s+pace*.0021:s);
     if(kind<4.)at.y+=s*.55;
+    // Dust spreads along the ground, each wisp in a shape of its own.
+    if(kind==12.){at*=vec2(1.25+.5*fract(luck*7.3),.62+.3*fract(luck*13.7));angle*=.12;}
     float C=cos(angle),S=sin(angle);
     vec2 o=vec2(at.x*C-at.y*S,at.x*S+at.y*C);
     if(c.y>home.y-fall-s*.8)transformed=c+R*o.x+U*o.y;
@@ -72,15 +74,18 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    }`)
   shader.fragmentShader='uniform sampler2D thrownMap;varying vec2 cut;varying vec4 dye_,age_,side_;varying vec2 roll_;float bead_,wet_,film_;\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`
-    vec3 pic=texture2D(thrownMap,cut).rgb;
-    float kind=floor(age_.y+.5),a=age_.x;wet_=kind<8.||kind==15.?1.:0.;
+    float kind=floor(age_.y+.5),a=age_.x;
+    // Grains stay grains from farther away: they are looked up a little sharper than the size asks for.
+    vec3 pic=texture2D(thrownMap,cut,kind>7.5&&kind<11.5?-1.3:0.).rgb;wet_=kind<8.||kind==15.?1.:0.;
     // The level of the cut rises with age.
     float level=kind<4.?mix(.10,.70,pow(a,.8)):kind<8.?mix(.16,.62,a):kind<12.?mix(.27,.80,a):.12;
     float soft=max(kind<4.?.16:.10,fwidth(pic.r));
     float body=smoothstep(level-soft*.5,level+soft,pic.r);
     // From far away the grains are smaller than a point of the picture. Then they count by how thick they lie.
-    if(wet_<.5)body=mix(body,clamp(pic.r*1.25-.04,0.,1.)*(1.-.8*a),smoothstep(2.4,7.,fwidth(cut.x)*1024.));
-    if(kind==12.)body=pic.r*smoothstep(0.,.12,a)*(1.-a)*(1.-a);
+    if(wet_<.5)body=mix(body,(kind<11.5?smoothstep(.10+.45*a,.62+.55*a,pic.r):clamp(pic.r*1.25-.04,0.,1.))*(1.-.8*a),smoothstep(2.4,7.,fwidth(cut.x)*1024.));
+    // A wisp is torn by the same grains that fly in it, more and more as it thins. Never a round disc.
+    if(kind==12.){vec2 q=fract((cut-vec2(0.,.0))*4.)*.92+.04;float torn=texture2D(thrownMap,(vec2(floor(fract(age_.z*5.)*4.),1.)+q)*.25).r*.62+texture2D(thrownMap,(vec2(floor(fract(age_.z*11.)*4.),1.)+fract(q*.71+age_.z))*.25).r*.38;
+     body=pic.r*smoothstep(.02,.62+.3*a,pic.r*1.15-.18+.95*torn-.55*a)*smoothstep(0.,.10,a)*(1.-a)*(1.-a);}
     if(kind>12.5)body*=1.-smoothstep(.86,1.,a);
     diffuseColor=vec4(dye_.rgb,dye_.a*body);
     // Thin films let the water behind show through. Beads are bright.
@@ -153,7 +158,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
  // a sheet after it. All comes from the record, so any order of pictures shows the same.
  let told=false,poured=0,before:Splash|undefined
  function crown(q:Splash){
-  const {y}=place(q.x,q.v),r=rand(Math.imul(q.tick*13+q.limb*7+Math.round(q.litres*50),2654435761)),l=Math.min(4.2,q.litres),pace=Math.hypot(q.vx,q.vv),f=pace>.05?q.vx/pace:0,b=pace>.05?q.vv/pace:1
+  const {y}=place(q.x,q.v),r=rand(Math.imul(q.tick*13+q.limb*7+Math.round(q.litres*50),2654435761)),l=q.litres<4.2?q.litres:4.2+.4*(Math.min(16,q.litres)-4.2),pace=Math.hypot(q.vx,q.vv),f=pace>.05?q.vx/pace:0,b=pace>.05?q.vv/pace:1
   const hit=l>.9,X=q.x,Z=-q.v,U=q.up,ahead=Math.min(pace,7.5)
   // on and out are metres a second along the push of the leg and across it.
   const fly=(kind:Kind,on:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05)=>{
@@ -162,7 +167,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   }
   const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
   if(hit){
-   const w=.55+.45*Math.sqrt(l/3.8),side=.9+.42*U
+   const w=.55+.45*Math.sqrt(q.litres/3.8),side=.9+.42*U
    // The wall of the crown, thin and torn at its rim, leaning the way the leg pushed.
    times(13*w*Math.sqrt(l),a=>{const g=.55+.6*r();fly('sheet',Math.cos(a)*side*g+ahead*(.25+.35*r()),Math.sin(a)*side*g,U*(.34+.42*r()),1.5,.07+.03*l,.20+.055*l+.10*r(),.34+.26*r(),foam,.92+.25*r(),.70,.10)})
    times(32*l,a=>{const g=.25+1.15*r();fly('drops',Math.cos(a)*side*g+ahead*(.15+.65*r()),Math.sin(a)*side*g,U*(.22+.72*r()**1.3),1.45,.045,.13+.22*r()**2,.95,foam,.72+.45*r(),.55+.40*r(),.09)})
@@ -189,9 +194,9 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   const r=rand(Math.imul(m.tick*13+m.limb+(kick?5903:1),2654435761)),f=Math.sin(dir),b=Math.cos(dir)
   const pace=clip((m.speed-.8)/6.4),X=m.x,Z=-m.v
   // ahead and out are metres a second along and across the direction of travel.
-  const fly=(kind:Kind,ahead:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05,lift=.01)=>{
+  const fly=(kind:Kind,ahead:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05,lift=.01,wait=1.6)=>{
    const l=Math.hypot(ahead,out)||1,a0=ahead/l*from,o0=out/l*from
-   put(kind,r,X+f*a0+b*o0,y+lift,Z-b*a0+f*o0,tick+1.6*r(),f*ahead+b*out,up,-b*ahead+f*out,drag,s0,s1,life,col,shade,alpha)
+   put(kind,r,X+f*a0+b*o0,y+lift,Z-b*a0+f*o0,tick+wait*r(),f*ahead+b*out,up,-b*ahead+f*out,drag,s0,s1,life,col,shade,alpha)
   }
   const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
   const wet=ground==='water'?0:wetness(tick)
@@ -236,14 +241,14 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     times((hind?3.2+9*h:.8)*e*clip((m.speed-4.2)/3),()=>fly('clod',-(.5+2.2*r()),(r()-.5)*1.7,2.7+2.1*r()**1.5,.2,.006+.010*r()**2,.005,1.2,clump,.8+.4*r(),1.,.05,.02))
     // The toe leaves last and flings a tongue of sand after itself. It opens as it flies.
     const tongue=(r()-.5)*.5
-    times(46*e*n,()=>{const g=r();fly('grains',-(.2+3.1*g)*e,(tongue+(r()-.5)*.9)*(.3+g)*e,(.4+1.7*g+1.*r())*e,1.3,.028,.08+.17*r()+.05*h,.8,grain,.70+.55*r(),.62+.38*r(),.05,.015)})
+    times(84*e*n,()=>{const g=r()**1.3;fly('grains',-(.35+3.1*g)*e,(tongue+(r()-.5)*(.5+.6*r()))*(.35+g)*e,(.30+1.9*g+1.3*r()**2)*e,1.2,.014+.012*r(),.07+.17*r()**2+.06*h,.5+.4*g,grain,.62+.62*r(),.46+.44*r(),.03+.08*r(),.01,9)})
     times(44*e*n,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.013*r()**2.4,.004,.9,clump,.8+.5*r(),1.,.05,.02))
-    times((4+9*h)*(1-damp)*e,()=>fly('mist',-(.3+.9*r())*e,(r()-.5)*.6*e,(.35+.5*r())*e,3.,.08,.30+.14*r()+.22*h*r(),.7+.7*h*r(),grain,1.04,.20,.05,.05))
+    times((11+16*h)*(1-damp)*e,()=>fly('mist',-(.2+1.5*r())*e,(r()-.5)*.9*e,(.20+.55*r())*e,2.6,.06,.20+.22*r()**2+.22*h*r(),.6+.8*h*r()+.3*r(),grain,.98,.085+.05*r(),.05,.05))
     return
    }
-   times(26*e*n,a=>{const q=(.35+1.5*r())*e;fly('grains',Math.cos(a)*q+.45*e,Math.sin(a)*q,(.40+1.4*r())*e,1.8,.028,.08+.12*r()+.06*h,.6,grain,.70+.55*r(),.60+.4*r(),.07)})
+   times(52*e*n,a=>{const q=(.5+1.7*r())*e;fly('grains',Math.cos(a)*q+.45*e,Math.sin(a)*q,(.28+1.5*r()**1.6)*e,1.7,.014+.010*r(),.06+.13*r()**2+.06*h,.6,grain,.62+.62*r(),.44+.42*r(),.06+.05*r(),.01,4)})
    times(26*e*n,a=>{const q=(.3+2.*r())*e;fly('clod',Math.cos(a)*q+.3*e,Math.sin(a)*q,(.5+1.7*r())*e,.6,.0025+.009*r()**2,.0035,.8,clump,.8+.5*r(),1.,.07)})
-   times((3+10*h)*(1-damp)*e,a=>{const q=(.3+.5*r()+.4*h)*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.25+.4*r())*e,3.,.07,.26+.12*r()+.24*h*r(),.6+.8*h*r(),grain,1.04,.16,.07,.05)})
+   times((9+18*h)*(1-damp)*e,a=>{const q=(.25+.9*r()+.4*h)*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.12+.42*r())*e,2.6,.06,.18+.20*r()**2+.24*h*r(),.5+.8*h*r()+.3*r(),grain,.98,.075+.04*r(),.07,.05)})
   }else{
    const e=kick?1.25*clip((m.speed-2.8)/4.2)*(hind?1+.7*(m.push??0):.42):(m.landing?1.15+.6*(m.hard??0):.06+.36*pace+.4*(m.hard??0))
    if(e<.05)return

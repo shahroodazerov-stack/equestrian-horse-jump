@@ -17,7 +17,7 @@ import {rand} from '../../web/mesh'
 import type {RideEvent} from '../../web/sim'
 import type {Person} from '../../web/crowd'
 
-const site=stops.findIndex(s=>s.scene==='glass'),course=visit(coursesAt(site)[0],site,0,true),small=visit(schooling,site,0,true)
+const site=stops.findIndex(s=>s.scene==='glass'),course=visit(coursesAt(site)[0],site,0,true),small=visit(schooling,1,0,false)
 const people:Person[]=[],r=rand(9)
 for(let b=0;b<7;b++)for(const {row,col} of reservation(14,15,196,b+3))people.push({x:49.1+row*.84,y:1.59+row*.386,z:(b-3)*10.5-4.6+col*.614,yaw:-Math.PI/2+(r()-.5)*.3,size:1,phase:r()*6.283,shade:1})
 const list=invite(people,course);crush(list)
@@ -30,7 +30,7 @@ type Look={claps:number,up:number,hands:number,cheer:number,dismay:number,w:Map<
 const see=(s:Float32Array,over=Infinity,ride?:Told,m=mood.read(s,over,ride)):Look[]=>all.map(n=>{
  act(n,s[0]/120,m,1,o);const w=new Map<string,number>();for(let i=0;i<o.count;i++)w.set(poses[o.pose[i]],(w.get(poses[o.pose[i]])??0)+o.weight[i])
  const of=(...names:string[])=>names.reduce((a,k)=>a+(w.get(k)??0),0)
- return {claps:of('clapA','clapB','sclapA','sclapB'),up:of('stand','sclapA','sclapB','raise_','pump','hug','sphone'),hands:of('clasp','mouth','knees','smouth','sfold'),cheer:o.cheer,dismay:o.dismay,w}
+ return {claps:of('clapA','clapB','sclapA','sclapB'),up:of('stand','sclapA','sclapB','raise_','pump','one','shout','highA','highB','hug','sphone'),hands:of('clasp','mouth','knees','smouth','sfold'),cheer:o.cheer,dismay:o.dismay,w}
 }),share=(l:Look[],f:(q:Look)=>boolean)=>+(l.filter(f).length/l.length).toFixed(3)
 const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scene=()=>scene;try{f()}finally{told.scene=was}}
 // The greeting. It is there when the round begins and gone before the first fence.
@@ -38,6 +38,8 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  const arrives=(age:number)=>{let v=0;during({what:'arrives',age},()=>{v=share(see(state(4+age,1)),q=>q.claps>.5)});return v}
  const row=[0,1,2,3,6].map(arrives),first=share(see(state(.05,1)),q=>q.claps>.5),later=share(see(state(greets+.1,1)),q=>q.claps>.01);console.log('Riding in:',row.join(' '),'then',first,'and',later)
  assert(row[0]===0&&row[4]>.6&&row.every((v,i)=>!i||v>=row[i-1]));assert(Math.abs(first-row[4])<.03,'The applause breaks off when the round begins');assert(later===0,'They clap while he rides to the first fence')
+ // In front of the jury the horse stands and the rider salutes. Nobody claps into that.
+ during({what:'arrives',age:7},()=>{const s=state(11,1);s[4]=0;const m=mood.read(s);assert(m.claps===0&&m.hush>.6);assert(share(see(s),q=>q.claps>.02)===0,'They clap while he salutes')})
  const home=feel({...small,home:true});assert.equal(home.read(state(.05,1)).claps,0,'Applause at home')
 }
 // Every clear fence makes it quieter and the hands more restless. A rail takes that away.
@@ -72,6 +74,24 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  const step=(at:(t:number)=>Look[],from:number,to:number)=>{let worst=0,when=0,what='',was=at(from);for(let t=from;t<to;t+=1/40){const now=at(t);now.forEach((q,i)=>{for(const k of ['claps','stand','rise','watch','clasp','knees','mouth','raise_']){const v=(q:Look)=>k==='claps'?q.claps:q.w.get(k)??0,d=Math.abs(v(q)-v(was[i]));if(d>worst){worst=d;when=t;what=k+' of '+i+' '+all[i].act}}});was=now}return [+worst.toFixed(2),+when.toFixed(2),what] as const}
  const finish=event(H.Finish,102*120),ride=step(t=>{const s=state(100+t,last);return see(s,t,undefined,mood.read(s,t,{events:[finish],version:26}))},.05,11),crowned=step(age=>{let l:Look[]=[];during({what:'prizes',age},()=>{l=see(state(200+age,last))});return l},.05,24)
  const cleared=step(t=>{const s=state(60+t,last-1,55-4*t),events=[event(H.Cleared,60*120,last-2),event(H.Landing,60.4*120,last-2)];return see(s,Infinity,undefined,mood.read(s,Infinity,{events:events.filter(e=>e.tick<=s[0]),version:26}))},.45,5);console.log('Largest step:',ride,crowned,cleared);assert(ride[0]<.45&&crowned[0]<.45&&cleared[0]<.45)
+}
+// A fence that counts stays up and they answer it: more hands late in a clear round than early, none between the
+// parts of a combination, none after a rail, and quiet again before the next fence.
+{
+ const efforts=course.g.flatMap((q,i)=>q.k&&!q.alt?[i]:[]),lone=efforts.filter(i=>!course.g[i].part),parts=efforts.filter(i=>course.g[i].part)
+ const answer=(fence:number,t:number,{metres=40,rails=[] as number[],stops=0}={})=>{const s=state(60+t,fence+1,metres),events=[event(H.Cleared,60*120,fence),event(H.Landing,60.35*120,fence)];for(const f of rails)s[64+f]=30*120;s[28]=stops;const m=mood.read(s,Infinity,{events:events.filter(e=>e.tick<=s[0]),version:26});return {m,claps:share(see(s,Infinity,undefined,m),q=>q.claps>.5),smiles:share(see(s,Infinity,undefined,m),q=>q.cheer>.2),hands:share(see(s,Infinity,undefined,m),q=>q.hands>.5)}}
+ const early=answer(lone[0],1.1),late=answer(lone.at(-2)!,1.1),before=answer(lone.at(-2)!,3.9,{metres:9}),spoilt=answer(lone.at(-2)!,1.1,{rails:[lone[1]]}),refused=answer(lone.at(-2)!,1.1,{stops:1})
+ console.log('Hands after a fence, early and late:',early.claps,late.claps,' smiles:',early.smiles,late.smiles,' folded hands then and before the next:',late.hands,before.hands)
+ assert(early.m.stir.power===0&&early.claps<.02);assert(late.claps>.12&&late.claps<.5&&late.smiles>.5,'Nobody answers a late fence of a clear round');assert(before.claps<.02&&before.hands>late.hands+.15,'They still clap in front of the next fence')
+ assert(spoilt.claps<.12&&refused.claps<.12,'They clap for a round that is spoilt')
+ const first=parts.filter(i=>course.g[i].num===course.g[parts[0]].num),end=answer(first.at(-1)!,1.1);assert.equal(answer(first[0],1.1).m.stir.power,0,'They clap between two parts');assert(end.claps>.2,'Nobody claps for the first combination')
+ assert.equal(answer(efforts.at(-1)!,1.1).m.stir.power,0,'The last fence has its own cheer')
+ const quiet=feel(small).read(state(61.1,3),Infinity,{events:[event(H.Cleared,60*120,2)],version:26}).stir;assert(quiet.power<late.m.stir.power*.7,'A schooling round is no Grand Prix')
+}
+// In the first row there is a cloth in front of the knees. No hand goes through it.
+{
+ const front=all.filter(n=>n.seated&&!n.behind),reach=new Set(['knees','elbows','point']);assert(front.length>20)
+ for(const next of [2,last-1,last])see(state(60,next,12)).forEach((q,i)=>{if(all[i].seated&&!all[i].behind)for(const [k,v] of q.w)assert(v<.01||!reach.has(k)&&!(k==='watch'&&all[i].act==='knees'),'Hands in the cloth: '+k)})
 }
 // The jump-off of the Grand Prix is ridden before a full house as well.
 assert.equal(attendance({...course,id:course.id+'j'}),attendance(course));assert.equal(attendance({...course,id:course.id+'h160xj'}),attendance(course));assert(attendance(small)<attendance(course));assert(stakeOf(course)>.7&&stakeOf(small)<.4)

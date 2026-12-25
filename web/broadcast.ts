@@ -408,6 +408,7 @@ export function motion(){
     if(laid){
      last=new T.BufferAttribute(points.array.slice(),3).setUsage(T.DynamicDrawUsage)
      shape=new T.BufferGeometry().setAttribute('position',points).setAttribute('before',last).setIndex(o.geometry.index)
+     shape.drawRange=o.geometry.drawRange // the same one, so that it follows when a tail draws fewer of its hairs
      if(o.geometry.attributes.core)shape.setAttribute('core',o.geometry.attributes.core)
     }
     const twin=new T.Mesh(shape,material(anchor,undefined,laid,laid&&!!o.geometry.attributes.core))
