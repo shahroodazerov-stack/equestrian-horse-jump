@@ -85,9 +85,11 @@ export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {typ
 }
 export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,earlier?:number,stopped?:number,stood?:number,ran?:number,version?:number}
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,earlier=9,stopped=9,stood=9,ran=0,version=25}:Seen={}){
+export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,earlier=9,stopped=9,stood:stands=9,ran=0,version=25}:Seen={}){
  if(study.off)return
  const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold,sent}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
+ // He may be at rest for a quarter of a second before the last hoof is down and the core calls it a halt: what follows a halt counts from there.
+ const stood=version>=26&&change.halt?Math.min(stands,change.halt.since):stands
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
  const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
