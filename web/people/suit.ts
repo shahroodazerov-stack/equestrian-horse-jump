@@ -12,7 +12,7 @@ export type Piece=typeof pieces[number]
 // What a lens in front of the face must not see, see web/saddle-view.ts.
 const head:readonly Piece[]=['wool','jersey','tails','collar','linen','stand','shell','hard','hair','badge','vest']
 export type Stuff={
- rough:number,shine?:number,sheen?:number,fibres?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
+ rough:number,shine?:number,graze?:number,sheen?:number,fibres?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
  uniforms:Record<string,{value:unknown}>,pars:string,colour:string,bumpy?:string,normal?:string,after?:string,done?:()=>void
  key?:string,bare?:boolean // bare: no baked shade in its colours
 }
@@ -96,7 +96,9 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
  // much of it ends in fibres that light goes through from behind (web/light/bounce.ts).
  const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0).setW(fibresOf(s))})
  // Light that is thrown back at once: the nap of wool swallows half of it, so dark cloth stays dark in the sun.
- const shines={value:Array.from({length:size},()=>1)};for(const q of all)shines.value[q.id]=q.s.shine??1
+ // Seen along its face everything smooth is a mirror, and three.js takes that for cloth as well: under a lamp behind him the shoulders
+ // of a green coat were white. Its fibres stand in the way of that light.
+ const shines={value:Array.from({length:size},()=>new T.Vector2(1,1))};for(const q of all)shines.value[q.id].set(q.s.shine??1,q.s.graze??(q.s.sheen&&!q.s.coat?.16:1))
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{weaves_:weaves,looks_:looks,sheens_:sheens,shines_:shines,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap,stood_:cloth.stood},...all.map(q=>q.uniforms))
   shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 jaw_;uniform float bare_;uniform vec2 empty_;\n'+handPars+shader.vertexShader
@@ -108,14 +110,14 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
    .replace('kind_=int(_rest.w*32.767+.5);','kind_=int(_rest.w*32.767+.5);if(bare_>.5&&kind_=='+pieces.indexOf('linen')+')trim.b=max(trim.b,.72);')
    // From the saddle the head is left out.
    .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)+(n==='linen'?'&&color.a<.5':'')).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
-  shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform float shines_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
+  shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform vec2 shines_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`// The chin strap, which is sewn with the gloves, is left out, too.
     if(bare_>.5&&kind_==${pieces.indexOf('hide')}&&trim.a>.5)discard;
     `+each(q=>q.colour))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=looks_[kind_].x;\n'+each(q=>q.bumpy))
    .replace('#include <normal_fragment_maps>',each(q=>q.normal))
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-    material.specularColor*=shines_[kind_];material.sheenColor=sheens_[kind_].rgb;material.sheenRoughness=clamp(looks_[kind_].y,.07,1.);
+    material.specularColor*=shines_[kind_].x;material.specularF90*=shines_[kind_].y;material.sheenColor=sheens_[kind_].rgb;material.sheenRoughness=clamp(looks_[kind_].y,.07,1.);
     material.clearcoat=looks_[kind_].z;material.clearcoatRoughness=min(max(looks_[kind_].w,.0525)+geometryRoughness,1.);`)
    .replace('#include <aomap_fragment>',`
     if(kind_!=${pieces.indexOf('badge')}){
@@ -178,8 +180,10 @@ function shadeList(suit:Suit,worn:Worn,key:string,stood:boolean,few:boolean):T.B
 // for a dozen draws the lamps have been changed, and the next one is the first.
 const firsts=new WeakMap<T.Object3D,{lamp:T.Camera,ago:number}>()
 export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,low:boolean,stood:()=>boolean=()=>false){
- const worn=wornBy(suit,names,low),g=worn.geometry,m=new T.SkinnedMesh(g,material),rest=g.index!,key=names.join()+low
- m.userData={ownLists:true,whole:worn.whole}
+ const worn=wornBy(suit,names,low),m=new T.SkinnedMesh(worn.geometry,material),rest=worn.geometry.index!,key=names.join()+low;let g=worn.geometry
+ // Riders who wear the same share one geometry. Whoever raises an arm gets one of his own, web/costume/raised.ts.
+ const apart=()=>{const old=m.geometry,own=new T.BufferGeometry();for(const [k,a] of Object.entries(old.attributes))own.setAttribute(k,a);own.setIndex(old===g?rest:old.index);own.boundingSphere=old.boundingSphere;own.boundingBox=old.boundingBox;own.userData=old.userData;if(old===g)g=own;m.geometry=own;return own}
+ m.userData={ownLists:true,whole:worn.whole,apart}
  m.onBeforeShadow=(_r,_o,_eye,lamp)=>{
   let top:T.Object3D=m;while(top.parent)top=top.parent
   let first=firsts.get(top);if(!first||first.ago>12)firsts.set(top,first={lamp,ago:0});first.ago=first.lamp===lamp?0:first.ago+1
