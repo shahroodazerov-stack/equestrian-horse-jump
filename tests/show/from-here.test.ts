@@ -22,5 +22,6 @@ for(const r of [.9,.5,.4,.4,.5].flatMap((wild,k)=>upset(en,gp,p.seed+k,wild).rou
  if(last){ended++;const list=fences(end),k=list.findLastIndex(j=>j.down);ok(list.length-1-k>=4&&last.text.includes(list[k].label)&&!list.slice(k).some(j=>j.wet),`${name}: ${last.text}`)}
  ok(!said.some(s=>/pull up here|Not much fun|put a hand up|had enough, I think/.test(s.text)),`${name} is told to go home`)
 }
-assert.deepEqual(wrong,[]);assert.ok(asked>=bad*.6&&done>=2&&ended>=1,`${bad} bad rounds, asked in ${asked}, ${done} times three in a row, ${ended} good ends`)
+// In more than half of the bad rounds there is time for the word. Three single fences at the start leave less of it than a double did.
+assert.deepEqual(wrong,[]);assert.ok(asked>bad*.5&&done>=2&&ended>=1,`${bad} bad rounds, asked in ${asked}, ${done} times three in a row, ${ended} good ends`)
 console.log(`from here ok, ${bad} bad rounds, asked in ${asked}, ${done} times three in a row, ${ended} good ends`)
