@@ -33,7 +33,8 @@ for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5]
  for(let i=0;i<120;i++){ok.deepEqual([...quick.s],[...whole.s]);quick.step(empty());whole.step(empty())}
  // Five seconds, seven with the turn before it, and slowest where the hoof is at the rail.
  const m=brisk(d),s=lasts(m,at,ends(d));ok.ok(s>4.4&&s<8,`${d.head} lasts ${s.toFixed(1)} s`)
- if(d.study.hoof)for(const t of [e.lift,e.down,at])ok.ok(speedAt(m,t)>speedAt(m,d.study.hoof.tick))
+ // A hind hoof can come down on the rail in the very tick of the landing.
+ if(d.study.hoof)for(const t of [e.lift,e.down,at].filter(t=>t!==d.study.hoof!.tick))ok.ok(speedAt(m,t)>speedAt(m,d.study.hoof.tick))
  // Every picture has its tripod.
  const list=analysis(live,d);ok.ok(list.filter((q,i)=>q.shot?.eye&&(list[i+1]?.from??1e9)>at+60)[0].from<e.lift)
  // Her words begin with the picture and end with it, before anybody talks about the board.
