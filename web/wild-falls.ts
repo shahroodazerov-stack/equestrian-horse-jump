@@ -98,7 +98,8 @@ export function waterfall(root:T.Object3D,r:Relief,key:T.Vector3,fill:number,clo
  const mat=new T.ShaderMaterial({name:'Waterfall',transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clock,key:{value:key},fill:{value:fill},tint:{value:new T.Color(b.water.shallow)}},vertexShader:'attribute vec4 hit;varying vec2 p_;varying vec4 h_;void main(){p_=uv;h_=hit;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec2 p_;varying vec4 h_;uniform float clock,fill;uniform vec3 key,tint;${noiseShader}
    void main(){
-    float s=p_.y,x=p_.x,v=h_.y,y=s*mix(1.,.62,v)-clock*mix(5.,8.,v);float wob=.48*noise(vec2(x*.45,s*.08-clock*.42))+.15*noise(vec2(x*1.6,s*.24-clock*1.5)),near_=smoothstep(.10,.025,fwidth(x));
+    // Told by the time that has passed since the lip: what falls faster is drawn out longer, and no hour of riding tears it.
+    float s=p_.y,x=p_.x,v=h_.y,y=8.*((s<0.?s/2.6:(sqrt(6.8+19.6*s)-2.6)/9.8)-clock);float wob=.48*noise(vec2(x*.45,s*.08-clock*.42))+.15*noise(vec2(x*1.6,s*.24-clock*1.5)),near_=smoothstep(.10,.025,fwidth(x));
     // Heavy tongues between thin veils, torn into beads farther down.
     float tongue=noise(vec2((x+wob)*.62+3.,s*.035-clock*.11))*.62+noise(vec2((x+wob)*1.7,s*.06+7.-clock*.23))*.38,strand=noise(vec2((x+wob)*3.3,y*.10))*.55+noise(vec2((x+wob)*9.3,y*.16+3.))*.45,bead=noise(vec2((x+wob*.6)*5.3,y*.85))*.55+noise(vec2(x*13.,y*1.9))*.45;bead=mix(bead,noise(vec2((x+wob)*27.,y*2.3)),.35*near_);
     // Bodies of water that hold together drop faster than the rest and draw a tail behind them.
