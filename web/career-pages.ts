@@ -11,7 +11,7 @@ import {calendar,closing,dateOf,dates,inWeek,levels,monthOf,opening,places,serie
 import {mounts} from '../content/circuit'
 import {pairs} from './competition'
 import * as K from './career'
-import {classes,courseOf,days,how,kinds,phaseEnd,pointsOf,prizeOf,stageName,standings,teams,type Class,type Row} from './contest'
+import {classes,courseOf,days,how,kinds,phaseEnd,pointsOf,prizeOf,stageName,standings,teams,type Class,type Row,toTheTime} from './contest'
 import {stamp} from './rivals'
 import {drawn} from './flags'
 import {money,thousands as metres} from './show'
@@ -470,12 +470,14 @@ export function careerPages(h:Host){
   // classes with faults over several rounds, and of the round before a jump-off.
   const n=Math.min(k.stages,upTo+1),phases=k.kind==='phases',combined=k.kind==='combined',brief=(i:number)=>!full&&(['final','championship','nations'].includes(k.kind)||i<n-1),total=['final','championship','combined','nations'].includes(k.kind),money2=!open&&k.kind!=='nations',pts=!open&&k.points>0
   const heads=combined?n>1?['>'+`${tr`Dressage`}`,'>'+`${tr`Cross-country`}`,'>'+`${tr`Time`}`]:['>'+`${tr`Dressage`}`]:k.kind==='bars'?Array.from({length:n},(_,i)=>'>'+m(Math.min(200,k.tall+i*10))):n>1?Array.from({length:n},(_,i)=>['>'+stageName(k,i),...brief(i)?[]:['>'+`${tr`Time`}`]]).flat():['>'+`${tr`Faults`}`,phases?'>'+`${tr`Second phase`}`:'>'+`${tr`Time`}`]
+  // Where a tie goes to the one nearer to the time allowed, the page shows by how much.
+  const near=(k.kind==='ride'||combined&&n>1)&&rows.some(toTheTime);if(near)heads.push('>'+tr`To the time`)
   const mark=(r:Row,i:number)=>{
-   const q=r.r[i],lone=k.kind==='bars'||combined&&!i||brief(i)
-   if(!q)return lone?'<td></td>':'<td></td><td></td>'
+   const q=r.r[i],own=near&&i===n-1,lone=k.kind==='bars'||combined&&!i||brief(i)
+   if(!q)return (lone?'<td></td>':'<td></td><td></td>')+(own?'<td></td>':'')
    const off=q[2]>1?tr`RT`:tr`EL`
-   if(q[2])return lone?`<td>${off}</td>`:`<td></td><td>${off}</td>`
-   return `<td>${k.kind==='bars'&&!q[0]?tr`Clear`:q[0]}</td>${(lone?'':`<td>${h.time(phases?q[3]??q[1]:q[1])}</td>`)}`}
+   if(q[2])return lone?`<td>${off}</td>`:`<td></td><td>${off}</td>${own?'<td></td>':''}`
+   return `<td>${k.kind==='bars'&&!q[0]?tr`Clear`:q[0]}</td>${(lone?'':`<td>${h.time(phases?q[3]??q[1]:q[1])}</td>`)}${own?`<td>${q[3]===undefined?'':q[3].toFixed(1)+' s'}</td>`:''}`}
   return table(['>',tr`Rider`,tr`Horse`,...heads,...total?['>'+tr`Total`]:[],...money2?['>'+tr`Prize`]:[],...pts?['>'+tr`Points`]:[]],shown.map(({q})=>`<tr class="${q.row.id?'':'me'}"><td>${q.place||''}</td><td>${fl(K.teamOf(y,q.row.id))}${listed(K.nameOf(y,q.row.id))}</td><td>${q.row.h}</td>${Array.from({length:n},(_,i)=>mark(q.row,i)).join('')}${total?`<td>${q.place?q.total:''}</td>`:''}${money2?`<td>${prizeOf(k,board,q.place)?money(prizeOf(k,board,q.place)):''}</td>`:''}${pts?`<td>${pointsOf(k,q.place)||''}</td>`:''}</tr>`),tr`Results`,'leaders'+(full?' tall':''))
  }
  function sides(k:Class,rows:Row[],upTo:number,full=true){

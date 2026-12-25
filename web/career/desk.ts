@@ -16,7 +16,7 @@ import {plant,stamp,takes,wants} from '../rivals'
 import type {Fact,Memory,Result,Round} from './facts'
 import * as N from './notice'
 import * as S from './showday'
-import {courseOf} from '../contest'
+import {courseOf,waited} from '../contest'
 import * as T from './training'
 import * as U from './sudden'
 import type {Much} from '../../content/season-weekend'
@@ -93,7 +93,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // the class is closed.
   ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>,heard?:(f:Round)=>void):Ridden|undefined{
    const t=K.ticket(c);if(!t)return
-   whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
+   whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...(waited(course,events)?{waited:true}:{}),...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
    const facts=note([round]);heard?.(round)
    if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}
    const out=N.resultFact({at:where.at,place:show.place,level:show.level,cls:t.cls},{...verdict,horse},m.ids)
