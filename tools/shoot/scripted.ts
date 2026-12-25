@@ -41,7 +41,7 @@ export function ridden({rider='good',seed='1',ring,land,before,most=1e9,version=
   // On a horse with a body that is no leg and both hands closed.
   if(version>=ownBody){k[2]=k[8]=k[9]=0;k[3]=.95}else{k[1]=-1;k[2]=0;k[3]=0;k[5]=r.s[21]<7&&r.s[5]>2?2:0}}
   // The gait comes out of the leg: he takes it away and closes his hands until the canter dies, and then rides on as ever.
-  if(drops&&r.s[19]<0&&r.s[0]>gave+120*drops){if(r.s[6]<3)gave=r.s[0];else if(lets||r.s[21]>14){lets=true;k[1]=-1;k[2]=k[5]=k[8]=k[9]=0;k[3]=0}}if(gave===r.s[0])lets=false
+  if(drops&&r.s[19]<0&&r.s[0]>gave+120*drops){if(r.s[6]<3)gave=r.s[0];else if(lets||r.s[21]>8){lets=true;k[1]=-1;k[2]=k[5]=k[8]=k[9]=0;k[3]=0}}if(gave===r.s[0])lets=false
   return k}
  while(!r.finished&&r.s[0]<Math.min(most,120*c.limit*1.8))r.step(hand())
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c
