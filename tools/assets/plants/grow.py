@@ -134,14 +134,14 @@ def birch_shoot(r):
 
 
 def pine_shoot(r):
-    """Pinus nigra: stiff candles in whorls, each a brush of needles that points forward and up."""
+    """Pinus nigra: stiff candles in whorls, each a brush of needles that points forward and up, with sky between the needles."""
     s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.62, .72), .010, .06, 6)
     def brush(a, b, n):
         d = unit(b - a)
-        for i in range(n): t = 1 - .62 * i / n; f = r.uniform(0, 2 * np.pi); u = np.array([np.cos(f), .3 * np.sin(f), .8 + .5 * np.sin(f)]); s.leaf(a + (b - a) * t, unit(d + r.normal(size=3) * .22), u, .170 * r.uniform(.70, 1.2))
+        for i in range(n): t = 1 - .62 * i / n; f = r.uniform(0, 2 * np.pi); u = np.array([np.cos(f), .3 * np.sin(f), .8 + .5 * np.sin(f)]); s.leaf(a + (b - a) * t, unit(d + r.normal(size=3) * .30), u, .200 * r.uniform(.70, 1.2))
     for i in (2, 3, 4, 5):
-        for q in (-1, 1): e = np.radians(r.uniform(38, 62)); k = s.twig(main[i], [q * np.sin(e), np.cos(e), r.uniform(-.4, .5)], (.36 - .045 * i) * r.uniform(.7, 1.2), .006, .08, 3); brush(k[0] + (k[-1] - k[0]) * .25, k[-1], 7)
-    brush(main[3], main[-1], 11); return s
+        for q in (-1, 1): e = np.radians(r.uniform(38, 62)); k = s.twig(main[i], [q * np.sin(e), np.cos(e), r.uniform(-.4, .5)], (.36 - .045 * i) * r.uniform(.7, 1.2), .006, .08, 3); brush(k[0] + (k[-1] - k[0]) * .25, k[-1], 5)
+    brush(main[3], main[-1], 8); return s
 
 
 def cherry_shoot(r):
@@ -578,7 +578,7 @@ def pine_leaves(season):
         pool = []
         for k in range(8):
             r = np.random.default_rng(900 + k); n = 512; im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-            for i in range(40): t = r.random() ** .8; a = r.normal() * (.62 + .35 * t) * .95; o = np.array([n / 2 + r.normal() * 4, n - 14 - t * n * .52]); l = n * r.uniform(.34, .46); e = o + l * np.array([np.sin(a), -np.cos(a)]) + [np.sin(a) * abs(np.sin(a)) * 20, 0]; f = r.random(); c = np.array(deep) * (1 - f) + np.array(tip) * f; c = [.16, .105, .035] if r.random() < .035 else c; m = (o + e) / 2 + [r.normal() * 7, 0]; d.line([tuple(o), tuple(m), tuple(e)], fill=tuple(im8(srgb(np.array(c)))) + (255,), width=8, joint='curve')
+            for i in range(27): t = r.random() ** .8; a = r.normal() * (.62 + .35 * t) * .95; o = np.array([n / 2 + r.normal() * 4, n - 14 - t * n * .52]); l = n * r.uniform(.34, .50); e = o + l * np.array([np.sin(a), -np.cos(a)]) + [np.sin(a) * abs(np.sin(a)) * 20, 0]; f = r.random(); c = np.array(deep) * (1 - f) + np.array(tip) * f; c = [.16, .105, .035] if r.random() < .035 else c; m = (o + e) / 2 + [r.normal() * 7, 0]; d.line([tuple(o), tuple(m), tuple(e)], fill=tuple(im8(srgb(np.array(c)))) + (255,), width=8, joint='curve')
             d.line([(n / 2, n), (n / 2, n * .52)], fill=(74, 56, 40, 255), width=11); a = np.asarray(im, 'f4') / 255; t = np.dstack([lin(a[..., :3]), a[..., 3]]); i = distance_transform_edt(t[..., 3] < .5, return_distances=False, return_indices=True); t[..., :3] = t[..., :3][i[0], i[1]]; pool.append((t.astype('f4'), .5))
         pools.append(pool)
     return pools
@@ -806,7 +806,7 @@ oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, 
 maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
 beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .094, .082), twig=(.075, .058, .046), tile=1.2, size=1.0, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.82, .42), light=.50, even=(.84, .92), crook=.060, way=.44, rise=52, firm=.62, flare=.50, belly=.38, skirt=-.80, square=2.5, taper=.14, ragged=.12, bough=1.9, clumps=9, clump=.86, twigs=8.0, holes=.05)
 birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .385, .350), twig=(.060, .042, .036), tile=.9, size=.95, sprays=2500, tilt=(.25, .75), light=.44, even=(.90, .95), crook=.075, way=.26, rise=58, firm=.55, flare=.22, belly=.36, skirt=-.62, square=2.1, taper=.42, ragged=.20, bough=1.05, clumps=6, clump=.62, twigs=6.5, holes=.20, weep=1.25, fine=(.030, .20))
-pine = dict(shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
+pine = dict(cell=384, shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
 cherry = dict(shoot=cherry_shoot, leaves=cherry_leaves, cell=384, bark='cherry', wood=(.058, .046, .042), twig=(.060, .038, .036), tile=.9, size=.86, sprays=3600, tilt=(.60, .55), light=.21, even=(1.10, 1.10), crook=.125, way=.34, rise=30, firm=.30, flare=.55, belly=.42, ragged=.10, clumps=3, clump=.62, twigs=5.4, holes=.10, gap=.92, fan=1.75, dip=.62, flat=.42, weep=.10, turn=.52)
 spruce = dict(shoot=spruce_shoot, leaves=spruce_leaves, bark='spruce', wood=(.066, .052, .042), twig=(.050, .034, .024), tile=1.1, size=1.0, sprays=3700, tilt=(.62, .52), light=.40, even=(.90, .90), crook=.030, way=.30, rise=-8, firm=.4, flare=.20, belly=.36, tiers='whorls', cone=.84, drop=.30, gap=.66, ragged=.22, clump=.28, twigs=2.7, holes=.03, flat=.40, weep=.95, outward=.65, turn=.50)
 olive = dict(shoot=olive_shoot, leaves=olive_leaves, cell=384, bark='olive', wood=(.112, .100, .084), twig=(.140, .130, .100), tile=.9, size=.66, sprays=3500, tilt=(.55, .60), light=.34, even=(.95, .95), crook=.20, way=.34, rise=40, firm=.30, flare=.60, foot='hollow', belly=.36, skirt=-.55, square=2.2, taper=.05, ragged=.34, bough=.95, clumps=9, clump=.42, twigs=7.0, holes=.20, weep=.30, turn=.55)
