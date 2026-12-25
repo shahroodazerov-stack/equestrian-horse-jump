@@ -6,6 +6,7 @@ import {lookOf,type Look} from './wardrobe'
 import {carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {crest} from './hair'
 import {rein} from './costume/rein'
+import {underBonnet} from './costume/bonnet'
 import {beside} from './costume/beside'
 import {receivingTick} from './back'
 import {ramp} from './grip'
@@ -117,6 +118,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
  root.add(tack)
+ const cap=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(cap)horse.geometry=underBonnet(horse.geometry,cap.geometry)
  const ears=[new T.Euler(),new T.Euler()]
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)
  const feet=[0,1,2,3].map(()=>group(root))
