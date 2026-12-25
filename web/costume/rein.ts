@@ -31,7 +31,7 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
    let need=0
    if(neck&&i&&i<n){
     // Riders carry their hands so that they see both reins down to where the cheek hides them.
-    const {x,y,z}=free(i/n,point),own=side*z,lies=neck.out(x,y,side,own-AIR)+AIR-own,far=ramp(i/n,.10,.36);need=lies
+    const {x,y,z}=free(i/n,point),own=side*z,lies=neck.out(x,y,side,own-AIR)+AIR-own,far=ramp(i/n,.22,.48);need=lies
     if(far)need+=far*Math.min(WIDE,Math.max(0,neck.seen(x,y,side,own-CLEAR)+CLEAR-own-lies))
    }
    off[i]=!neck||!i||i===n?0:.5*(need+Math.sqrt(need*need+.00002))
