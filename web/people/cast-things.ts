@@ -1,8 +1,10 @@
 // What the people of the lane carry, and what they wear when it rains (cast-passers.ts, cast-rail.ts).
 import * as T from 'three'
 import type {Rig} from './cast-rig'
+import {clip} from '../mesh'
+import {ramp} from '../grip'
 
-const {PI,sin,cos,max,min}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
+const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export type Thing={mesh:T.Mesh,drop:()=>void}
 type Part={at:readonly [number,number,number],size:readonly [number,number,number],tone:number,tilt?:number}
 // Boxes and bars in one piece, each in its colour.
@@ -56,7 +58,7 @@ export const bucket=(tone:number)=>turned([[.0,-.375,tone],[.105,-.375,tone],[.1
 // An umbrella, open: eight ribs, the cloth between them a little hollow, a crook below. Up is +X in the right hand.
 export function umbrella(tone:number):Thing{
  const n=8,P:number[]=[],C:number[]=[],I:number[]=[],c=new T.Color(tone),R=.56,top=.97,m=new T.Matrix4().makeRotationZ(-PI/2),v=V(),rows=6,round=n*4
- for(let k=0;k<=rows;k++)for(let i=0;i<=round;i++){const a=i/round*2*PI,q=k/rows,rib=Math.abs(cos(a*n/2)),r=R*q*(1-.055*q*(1-rib)),h=top-.215*q**2.1-.012*(1-rib)*q*(1-q)*4+.018*(1-rib)*q**4,w=(.90+.10*rib)*(k===rows?.82:1);v.set(r*cos(a),h,r*sin(a)).applyMatrix4(m);P.push(-v.x,v.y,v.z);C.push(c.r*w,c.g*w,c.b*w)}
+ for(let k=0;k<=rows;k++)for(let i=0;i<=round;i++){const a=i/round*2*PI,q=k/rows,rib=Math.abs(cos(a*n/2)),r=R*q*(1-.055*q*(1-rib)),h=top-.215*q**2.1-.012*(1-rib)*q*(1-q)*4+.018*(1-rib)*q**4,w=(.90+.10*rib)*(k===rows?.82:1);v.set(r*cos(a),h,r*sin(a)).applyMatrix4(m);P.push(v.x,v.y,v.z);C.push(c.r*w,c.g*w,c.b*w)}
  for(let k=0;k<rows;k++)for(let i=0;i<round;i++){const o=k*(round+1)+i;I.push(o,o+1,o+round+1,o+1,o+round+2,o+round+1)}
  const cloth=new T.BufferGeometry();cloth.setAttribute('position',new T.Float32BufferAttribute(P,3));cloth.setAttribute('color',new T.Float32BufferAttribute(C,3));cloth.setIndex(I);cloth.computeVertexNormals()
  const material=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.42,metalness:0,clearcoat:.5,clearcoatRoughness:.3}),mesh=new T.Mesh(cloth,material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
@@ -64,26 +66,54 @@ export function umbrella(tone:number):Thing{
  return {mesh,drop(){stick.drop();mesh.removeFromParent();cloth.dispose();material.dispose()}}
 }
 // ---- Against the rain ----------------------------------------------------------------------
-// A hood that is up, and what of the cape lies on the shoulders: it goes with the head above and with the back below.
-export function hood(tone:number){
- const rows=12,round=20,n=(rows+1)*(round+1),P=new Float32Array(n*3),C=new Float32Array(n*3),I:number[]=[],c=new T.Color(tone),g=new T.BufferGeometry(),q=V()
- for(let k=0;k<rows;k++)for(let i=0;i<round;i++){const o=k*(round+1)+i;I.push(o,o+1,o+round+1,o+1,o+round+2,o+round+1)}
- for(let k=0;k<=rows;k++)for(let i=0;i<=round;i++){const w=(i===0||i===round?1.25:1)*(.94+.06*sin(i*2.1+k*.9)),o=3*(k*(round+1)+i);C[o]=c.r*w;C[o+1]=c.g*w;C[o+2]=c.b*w}
+// The hood of what somebody wears, pulled up. It is sewn as hoods are: two sides that run from the edge round the face to a
+// seam over the crown and down the back. The edge is a hem, behind it one looks into the hood. Above it goes with the head,
+// below it belongs to the collar, and between them the cloth lies in folds.
+export function hood(tone:T.ColorRepresentation){
+ // Rows from inside, round the hem, to the seam behind; columns from the chin over the brow to the chin.
+ const inner=7,hem=3,outer=15,rows=inner+hem+outer,round=44,n=(rows+1)*(round+1),P=new Float32Array(n*3),C=new Float32Array(n*3),I:number[]=[],c=new T.Color(tone),g=new T.BufferGeometry(),q=V(),r=V()
+ for(let k=0;k<rows;k++)for(let i=0;i<round;i++){const o=k*(round+1)+i;I.push(o,o+round+1,o+1,o+1,o+round+1,o+round+2)}
+ // Where on it a row lies, 0 the edge and 1 the seam, and how far it is off the cloth to the inside.
+ const lies=Array.from({length:rows+1},(_,k)=>k<=inner?{at:.66*(1-k/inner),in:.010}:k<inner+hem?{at:[-.022,-.030][k-inner-1]??0,in:[.009,.003][k-inner-1]??0}:{at:(k-inner-hem)/outer,in:0})
+ const wave=(a:number,b:number)=>sin(a*3.1+b*1.7+1)*.5+sin(a*7.3-b*4.1)*.3+sin(a*13.7+b*9.2+2)*.2
+ // Rain comes from above: the crown is dark with it, and the edge of the wet runs in tongues.
+ for(let k=0;k<=rows;k++)for(let i=0;i<=round;i++){const a=i/round*2-1,{at}=lies[k],high=cos(a*2.4)*(1-.75*at*abs(a)),wet=clip((high+.35*wave(a*2,at*3)-.05)/.5),w=k<=inner?.30+.25*(1-lies[k].at):(1-.48*wet)*(k<=inner+hem?.86:1)*(k>=rows-1?.80:1),o=3*(k*(round+1)+i);C[o]=c.r*w;C[o+1]=c.g*w;C[o+2]=c.b*w}
  g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(I)
- const material=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.46,metalness:0,clearcoat:.35,clearcoatRoughness:.35}),mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.matrixAutoUpdate=false
+ const material=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88,metalness:0,sheen:.35,sheenRoughness:.6,sheenColor:c.clone().lerp(new T.Color(1,1,1),.4)}),mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.matrixAutoUpdate=false
+ // The cut of it, in metres from the joint of the head: it is the same at every moment.
+ const cut=new Float32Array(n*3)
+ for(let k=0;k<=rows;k++)for(let i=0;i<=round;i++){
+  const a=i/round*2-1,t=a*2.5,{at,in:deep}=lies[k],l=abs(a),e1=sin(max(at,-.05)*PI/2),e2=cos(at*PI/2)
+  // The edge: over the brow, beside the cheeks, together under the chin.
+  const ox=.100-.022*l*l-.034*ramp(l,.72,1),oy=cos(t)>0?.020+.114*cos(t):.020+.210*cos(t),oz=sin(t)*(.104-.018*ramp(l,.55,1))
+  // The seam: from over the brow over the crown, down behind the head and to the nape.
+  const b=(74+128*l)*PI/180,sx=-.010+.142*cos(b),sy=.034+.152*sin(b)-.105*ramp(l,.62,1),low=ramp(-oy*(1-at)-sy*at,-.02,.09)
+  const full=.012*sin(PI*max(0,at))*(1+.4*wave(a*2,at*2)),fold=.0055*low*sin(at*17+3*sin(a*3))+.0035*wave(a*4,at*5)*max(0,at)
+  const x=ox+(sx-ox)*e1+(at<0?-at*.5:0),y=oy+(sy-oy)*(.55*at+.45*e1)+full,z=oz*max(0,e2)**.78*(1+.20*sin(PI*max(0,at)))
+  q.set(x,y,z);r.set(x*.8,y-.02,z*1.2);const len=max(.02,r.length());q.addScaledVector(r,(full*.6+fold-deep)/len);cut.set([q.x,q.y,q.z],3*(k*(round+1)+i))
+ }
  return {mesh,
   // `h` is how tall he is beside a grown man, `F` where the lane lies in the world.
   put(me:Rig,h:number,F:T.Matrix4){
    const s=.55+.45*h
-   for(let k=0;k<=rows;k++)for(let i=0;i<=round;i++){
-    // Down from the brow over the crown, then round the neck, then over the shoulders.
-    const u=i/round*2-1,a=PI-u*(PI-(k<8?.93+.10*sin(k*.6):.55+.10*(k-8))),v=k/8,o=3*(k*(round+1)+i),fold=.004*sin(a*7+k*.8)*min(1,k/4)
-    if(k<=8){const t=.10+v*2.18,r=sin(min(t,2.0))*(t>2?1-.55*(t-2):1);q.copy(me.skull(s*(.004+(.128+fold)*r*cos(a)*(cos(a)<0?1.18:.98)),s*(.040+.142*cos(t)),s*(.113+fold)*r*sin(a)))
-     if(k>6){const w=(k-6)/3;q.lerp(me.chest(-.012+(.120+fold)*cos(a),1.462*h,(.128+fold)*sin(a)),w)}}
-    else{const w=(k-8)/4;q.copy(me.chest(-.012+(.118+.065*w+fold)*cos(a),(1.462-.045*w-.085*w*w)*h,(.128+.118*w**.8+fold)*sin(a)))}
-    P[o]=q.x;P[o+1]=q.y;P[o+2]=q.z}
+   for(let o=0;o<n*3;o+=3){
+    const x=s*cut[o],y=s*cut[o+1],z=s*cut[o+2],stays=ramp(-cut[o+1],-.02,.115);q.copy(me.skull(x,y,z));if(stays)q.lerp(me.nape(x,y,z),stays);P[o]=q.x;P[o+1]=q.y;P[o+2]=q.z
+   }
    g.attributes.position.needsUpdate=true;g.computeVertexNormals();mesh.matrix.copy(F);mesh.matrixWorldNeedsUpdate=true;mesh.visible=true
   },
   drop(){mesh.removeFromParent();g.dispose();material.dispose()}}
+}
+// A cap for somebody whose coat has no hood: six panels, a button, and a peak that is bent over the brow.
+export function cap(tone:number):ReturnType<typeof hood>{
+ const P:number[]=[],C:number[]=[],I:number[]=[],c=new T.Color(tone),g=new T.BufferGeometry(),round=48,rows=9,put=(x:number,y:number,z:number,w:number)=>{P.push(x,y,z);C.push(c.r*w,c.g*w,c.b*w);return P.length/3-1}
+ for(let k=0;k<=rows;k++)for(let i=0;i<=round;i++){
+  const a=i/round*2*PI,v=k/rows,e=sin(v*PI/2),seam=.0022*(1-min(1,abs(sin(a*3))/.10)),front=.5+.5*cos(a);put((.113+.013*front)*e**.76*cos(a)+seam*v*cos(a)-.008,.072+(.099+.013*front)*cos(v*PI/2)**.80-.014*(1-front)*v,(.098*e**.76+seam*v)*sin(a),(1-.42*(1-v))*(1-.18*min(1,seam/.0016)))}
+ for(let k=0;k<rows;k++)for(let i=0;i<round;i++){const o=k*(round+1)+i;I.push(o,o+1,o+round+1,o+1,o+round+2,o+round+1)}
+ // The peak, above and below.
+ const wide=16,deep=5;for(const under of [0,1]){const o=P.length/3;for(let k=0;k<=deep;k++)for(let i=0;i<=wide;i++){const a=(i/wide*2-1)*1.18,v=k/deep,out=.113+.013*(.5+.5*cos(a))+.066*v*cos(a*.95)**.55;put(out*cos(a)-.008,.075-.018*v-.030*sin(a)**2*(.25+.75*v)-under*.0032,(.098+.022*v*cos(a)**.5)*sin(a),under?.5:.72-.10*Number(k===deep))}
+  for(let k=0;k<deep;k++)for(let i=0;i<wide;i++){const q=o+k*(wide+1)+i;I.push(...(under?[q,q+1,q+wide+1,q+1,q+wide+2,q+wide+1]:[q,q+wide+1,q+1,q+1,q+wide+1,q+wide+2]))}}
+ g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals()
+ const material=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.80,metalness:0}),mesh=new T.Mesh(g,material),o=V(),x=V(),y=V();mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.matrixAutoUpdate=false
+ return {mesh,put(me,h,F){const s=.55+.45*h;o.copy(me.skull(0,0,0));x.copy(me.skullward(1,0,0));y.copy(me.skullward(0,1,0));mesh.matrix.makeBasis(x.clone().multiplyScalar(s),y.clone().multiplyScalar(s),x.clone().cross(y).multiplyScalar(s)).setPosition(o).premultiply(F);mesh.matrixWorldNeedsUpdate=true;mesh.visible=true},drop(){mesh.removeFromParent();g.dispose();material.dispose()}}
 }
 export type Hood=ReturnType<typeof hood>

@@ -202,6 +202,7 @@ X(helpGallop,   11.0f, "m/s",   "who has the leg ridden for him gallops faster b
 X(helpBend,     4.0f, "m/s2",  "the help rides him faster through a bend in the country") \
 X(tireGallop,   .37f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
+X(climbTires,   5.f,   "",      "a hill in the country takes more of his strength") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \
 X(tireFill,     .010f, "1/s",   "holding him together tires him") \
 X(tireJump,     .0085f,"",      "every fence tires him") \

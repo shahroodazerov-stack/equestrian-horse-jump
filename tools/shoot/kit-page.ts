@@ -82,13 +82,13 @@ export async function open(W:number,H:number,who:number,low:boolean){
   }
   subject(actor.root);world.add(actor.root)
  }
- return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number})=>{
+ return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number,moment?:[string,string]})=>{
   const next=JSON.stringify([light_,o.mode,o.mount,o.horse,o.rider]),t0=performance.now()
   if(next!==key){await build(light_,o.mode,o.mount,o.horse,o.rider);key=next}
   let ride=run,tick=o.tick;if(o.over!==undefined){jump??=await leap();ride=jump.run;tick=Math.round(jump.from+(jump.to-jump.from)*o.over)}
   ride.seek(tick);const s=ride.s.slice();s[1]=s[2]=0;s[33]=0;s[3]=Math.PI/2
   // A ninth number other than nought makes a view of your own one from the saddle.
-  const mine=typeof view==='string'?/^(eyes|fists|sleeve|glove|palm|middle|thumb)$/.test(view):!!view[8];actor!.root.userData.eyes=mine
+  const mine=typeof view==='string'?/^(eyes|fists|sleeve|glove|palm|middle|thumb)$/.test(view):!!view[8];actor!.root.userData.eyes=mine;actor!.root.userData.moment=o.moment?{name:o.moment[0],t:+o.moment[1]}:undefined
   actor!.pose(s,tick/120,0,Infinity,false,ride.prepared,0,{head:0,eye:0},ride.rec.version)
   actor!.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
   headless(actor!.person.root,mine)

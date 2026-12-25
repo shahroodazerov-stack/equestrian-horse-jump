@@ -22,7 +22,7 @@ import {checkedFlaw,checkedOffer,checkedTalks,dealt,flawed,mask,offers,shown,typ
 import {back,bill,checkedHurt,checkedOff,fallen,lent,shaken,strained,worked,wound,type Hurting,type Off} from './career/harm'
 import {closed} from '../content/season-setback'
 import type {Again} from '../content/season-market'
-import {galloped,older,versionOf} from './career/riding'
+import {byTheClock,older,versionOf} from './career/riding'
 import {chosen,lineUp,muches,qualifierOf,type Much} from './career/weekend'
 import {ahead,apart,brings,checkedFoe,choose,gone,met,week as weekOf,type Foe,type Guess} from './career/rival'
 import {lineIn,seats,starts,type Seat as Place} from './career/cut'
@@ -540,11 +540,11 @@ export const arenasOf=(all:Career[])=>new Set(all.flatMap(c=>[...Object.keys(c.p
 export function ridden(c:Career,ride:Ridden):Verdict|undefined{
  const t=ticket(c);if(!t)return
  // Times are taken to the hundredth, as those of the others are.
- const y=c.state!,v=y.visit!,l=v.live!,late=ride.waited&&ride.status===1&&t.course.mode===2&&(l.v??older)>=galloped
+ const y=c.state!,v=y.visit!,l=v.live!,late=ride.waited&&ride.status===1&&t.course.mode===2&&(l.v??older)>=byTheClock
  const q={...ride,time:whole(ride.time*100)/100,score:ride.score+(late?waiting:0)}
  const {cls,stage,horse,show,course}=t,out=q.status===1?0:q.status===6?2:1,flatwork=course.mode===1
  // Across the country the time counts by how near it is to the one allowed, see `off` in contest.ts.
- const part=course.mode===2&&(l.v??older)>=galloped?off(q.time,course.limit):q.part
+ const part=course.mode===2&&(l.v??older)>=byTheClock?off(q.time,course.limit):q.part
  l.me.push([flatwork?out?60:whole((100-q.score)*15)/10:q.score,q.time,out,...(part!==undefined?[part]:[])] as Sheet)
  horse.fresh=tenth(clamp(horse.fresh-effortOf(course,cls.tall,horse),0,100));l.carry=clamp((q.tired-t.fatigue)*.5,0,.2)
  horse.rides++

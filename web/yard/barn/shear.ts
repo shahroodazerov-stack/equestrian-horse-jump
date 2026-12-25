@@ -124,7 +124,9 @@ function dressed(material:Loose['material']):Taught{
     vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1),h_=0.;
     // The coat is as thick as it is long, less what lies down, and the locks stand up out of it.
     if(winter_.w>.5)h_+=winter_.x*(.20*wall_+.22*step_*lock_*(1.-smoothstep(.0014,.0045,px)));
-    if(twitch_.w>.001){float r_=length(restAt-twitch_.xyz);h_+=twitch_.w*.0042*sin(r_*190.-clock_*70.)*exp(-r_*r_*120.);}
+    // Where it tickles he pulls the skin together in upright folds, two fingers apart and no two alike, and lets go again.
+    // They stand where they are and tremble. A stone in water makes rings, and skin does not.
+    if(twitch_.w>.001){vec3 t_=restAt-twitch_.xyz-vec3(.03,.02,0.);float e_=exp(-dot(t_*vec3(1.,.78,.7),t_*vec3(1.,.78,.7))/.0105),q_=(restAt.x+.34*restAt.y+.075*(cloud3(restAt*vec3(17.,11.,17.))-.5)+.009*sin(clock_*44.)*twitch_.w)/.037,f_=.5+.5*sin(6.2832*q_+4.*cloud3(restAt*vec3(9.,23.,9.)+3.));h_+=twitch_.w*e_*.0030*f_*f_*(3.-2.*f_)*smoothstep(.22,.66,cloud3(restAt*vec3(23.,13.,23.)+7.));}
     normal=normalize(abs(det_)*normal-sign(det_)*clamp(1.,0.,1.)*(dFdx(h_)*r1+dFdy(h_)*r2));
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
@@ -157,8 +159,9 @@ export function fleece(l:Loose,style:number,long=.026){
     const x=i*fine+left-a.x,y=j*fine-a.y,u=x*ux+y*uy,v=x*-uy+y*ux,e=Math.abs(v)/broad;if(e>1.08)continue
     // The head has round shoulders, and it does not sink into the coat everywhere at once.
     const t=v/.0075+40,n=Math.floor(t),g=t-n,sink=(wave[n&255]*(1-g)+wave[n+1&255]*g),bow=.016*e**4;if(u<bow-.006-.007*sink||u>far+.012-bow)continue
-    // Along its two ends the comb leaves the hair a little longer: a line, until the next band takes it.
-    const edge=clip((1.03-e)*broad/.0045),k=4*(j*W+i)+side,want=Math.round(255*edge*(1-.20*smooth_(.80,.88,e)))
+    // Where the blade was set down and lifted it has not taken hold at once, or the band began in steps as high as a point
+    // of this picture. Along its two ends the comb leaves the hair a little longer: a line, until the next band takes it.
+    const edge=clip((1.03-e)*broad/.0045),k=4*(j*W+i)+side,ends=clip((u-bow+.006+.007*sink)/.0075)*clip((far+.012-bow-u)/.0060),want=Math.round(255*edge*ends*(1-.20*smooth_(.80,.88,e)))
     if(want>data[k]){fell+=(want-data[k])/255;data[k]=want}else if(e<.8)data[k+1]=Math.min(255,data[k+1]+(u>=0&&u<=far?90*fine/Math.max(fine,far)*3:0))
     // Over the back both sides are under the same blade.
     if(Math.abs(b.z)<.035){const o=k-side+(2-side);if(want>data[o])data[o]=want}

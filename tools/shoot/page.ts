@@ -18,7 +18,7 @@ import {faceComes,lent} from '../../web/faces/kin'
 import {relief} from '../../web/wild-relief'
 import {courseAt,coursesAt,visit,tracks,stops} from '../../content/circuit'
 import {floors} from '../../content/small'
-import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
+import {schooling as source,dressage,xc,terrain,groundAt,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {freeId,freeRide} from '../../content/home'
 import {homeCourse} from '../../content/exercises'
@@ -161,7 +161,7 @@ export async function open(canvas:HTMLCanvasElement){
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.
-  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1])}:undefined;told.of=()=>heard;told.scene=()=>scene
+  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99)})}:undefined;told.of=()=>heard;told.scene=()=>scene
   run.seek(tick)
   let s=run.s
   study.off=!!ask.before
@@ -181,7 +181,7 @@ export async function open(canvas:HTMLCanvasElement){
   // Stand the pair in stride this many metres before any jump of the field.
   if(at_){
    s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
-   s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
+   s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?groundAt(run.course,s[1],s[2]):0
   }
   // Pretend that the round ended clear this many seconds ago.
   // Something happens to horse and rider that this ride does not know: number of the event in
@@ -202,7 +202,7 @@ export async function open(canvas:HTMLCanvasElement){
    view.actor.way.ride={events,c:run.course,version:22};return w
   }
   if(ask.saved&&s[St.Down]>0){const now=s[0];run.seek(now-Math.round(s[St.Down]*120));from=run.s.slice();run.seek(now)}
-  const over=(v:Float32Array)=>{v=feel(v);if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
+  const over=(v:Float32Array)=>{v=feel(v);if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;if(!ask.saved)v.fill(0,64,64+run.course.g.length);return v};s=over(s)
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}

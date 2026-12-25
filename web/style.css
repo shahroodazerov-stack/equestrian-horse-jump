@@ -220,6 +220,7 @@ canvas#arena.away{opacity:0}
 .fitting .sheet{pointer-events:auto;gap:1.2vh;padding-right:2.6rem}
 .fitting header{display:flex;align-items:baseline;gap:.2em .8em;flex-wrap:wrap}
 .fitting .kicker{margin:0}
+.fitting .nature{margin:0;padding:.55rem 0 .1rem}
 .fitting .mounts{flex-wrap:nowrap}
 .fitting .mounts button{--pad-x:.52rem;padding-inline:.52rem}
 .mounts{display:flex;flex-wrap:wrap;margin-left:-.52rem}

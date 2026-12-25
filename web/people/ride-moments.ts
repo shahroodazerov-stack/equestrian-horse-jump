@@ -74,9 +74,9 @@ export function clasp({to,along,t,name,hand=0}:Asked,root:Object3D):{at:Vector3,
 // Where a hand goes that has left its rein. air: metres from its shoulder, forward, up and out. neck: on the side of the neck,
 // along it, up and off the skin, as in ride-pat.ts. thigh: hanging down behind it. held: the hand of somebody else.
 // far: how much of the last bend goes out of the elbow, 0 to 1.
-export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,far?:number,
+export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,
  // Where two hands have one thing between them: metres of each from the middle of him, and where its thumb and its elbow point, forward, up and out.
- apart?:number,thumb?:[number,number,number],elbow?:[number,number,number]}
+ apart?:number,thumb?:[number,number,number],elbow?:[number,number,number],far?:number}
 export type Act={
  up:number                                 // stands in the irons, 0 to 1
  pelvis:number,chest:number,lift:number    // on top of his seat
@@ -107,6 +107,8 @@ const glad:readonly Joy[]=[
 const short=[.55,.25,.55,0,1,.55]
 const peak=[false,false,false,true,false,true] // who touches the peak at the salute
 
+// The cup: how far its ears are from its middle, web/show/honour/cup.ts. It is up so many seconds after it left the saddle.
+export const ear=.183,raised=.55
 // ---- The winner and the stand --------------------------------------------------------------
 // Five ways to greet a full house, each to be read from thirty metres behind him. One hand has the reins, except in the third.
 const orders:readonly (readonly number[])[]=[[0,3,1,4,2],[0,2,3,1,4],[1,0,3,4,2],[1,3,4,0,2],[2,1,0,4,3],[0,1,3,2,4]]
@@ -115,7 +117,7 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  // Out of the irons, and the fist goes up as if it had been held down for the whole round. Two short ones after it.
  (a,t,g,s,h)=>{
   const up=span(t,.06,.30,2.55,.65),arm=span(t,.10,.36,2.45,.46),over=hit(t,.48,.12,.26);let pump=0;for(let i=0;i<max(2,g.pumps);i++)pump+=hit(t,1.02+.34*i,.14,.18)
-  a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=.10*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
+  a.up=up;a.lift=.075*up;a.chest=-.16*arm-.05*over+.10*hit(t,.12,.12,.16);a.lean=-.03*s*arm;a.turn=.20*s*arm;a.shoulders=.036*arm
   a.look=.80*s*span(t,.55,.35,2.75,.5);a.gaze=.25*s*span(t,.45,.2,2.7,.4);a.nod=.10*arm;a.raise=.16*arm
   h.off=span(t,.02,.14,2.70,.34);h.air=arm;h.far=arm*(1-pump);h.to=[.05+.05*pump,.60+.012*over-.18*pump,.11+.03*pump];h.shut=mix(.62,g.shut?1:.05,arm);h.flat=g.shut?0:.8*arm
   // A shout, long and from below.
@@ -124,7 +126,7 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  // To the last row under the roof: the arm long, the hand open, and the whole arm goes from side to side.
  (a,t,g,s,h)=>{
   const up=span(t,.10,.45,2.75,.6),arm=span(t,.12,.36,2.70,.46),w=sin(2*PI*(t-.50)/.66)*span(t,.42,.2,2.45,.4)
-  a.up=.55*up;a.lift=.02*up;a.chest=-.10*arm;a.lean=(.12+.035*w)*s*arm;a.turn=.34*s*arm;a.shoulders=.030*arm
+  a.up=.55*up;a.lift=.02*up;a.chest=-.10*arm;a.lean=(-.05+.035*w)*s*arm;a.turn=.34*s*arm;a.shoulders=.030*arm
   a.look=1.0*s*span(t,.05,.40,2.9,.5);a.gaze=.20*s*arm;a.raise=.20*arm;a.nod=.06*arm
   h.off=span(t,.04,.18,2.85,.34);h.air=arm;h.far=arm;h.to=[.03,.57-.06*w*w,.19+.21*w];h.flat=.9*arm;h.shut=mix(.62,0,arm)
   // He looks for the last row, finds it, and says thank you to it: two syllables.
@@ -160,8 +162,6 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  }
 ]
 
-// The cup: how far its ears are from its middle, web/show/honour/cup.ts. It is up so many seconds after it left the saddle.
-export const ear=.183,raised=.55
 const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  lane(a,t){
   const long=span(t,-1,.5,6.1,.8),breath=span(t,.7,.55,1.35,.9),up=span(t,2.1,.7,3.3,.6),stroke=span(t,3.2,.5,5.0,.5),go=smooth((t-3.75)/1.2),again=span(t,5.4,.6,6.4,.6)
@@ -220,7 +220,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   const f=a.face;f.browIn=.55*sink+.3*back_;f.cheekL=.22*back_;f.cheekR=.16*back_;f.press=.35*sink*(1-there);f.blow=.45*span(t,1.75,.2,2.1,.4);f.close=.22*sink+.5*span(t,1.35,.12,1.55,.2);f.smileL=.12*there;f.smileR=.08*there
  },
  beaten(a,t){
-  const long=span(t,.4,.8,4.4,.6),sink=span(t,.3,.9,4.1,.9),breath=span(t,1.6,.6,2.3,1.0),shake=span(t,2.9,.3,3.5,.4)
+  const long=span(t,.4,.9,4.4,.6),sink=span(t,.3,1.0,4.1,.9),breath=span(t,1.6,.6,2.3,1.0),shake=span(t,2.9,.3,3.5,.4)
   a.long=long;a.pelvis=-.17*sink;a.chest=.46*sink-.13*breath;a.shoulders=-.040*sink+.030*breath;a.breath=breath;a.nod=-.80*sink+.12*breath;a.raise=-.26*sink;a.look=.11*shake*sin(2*PI*(t-2.9)/.55);a.lift=-.012*sink
   const f=a.face;f.browIn=.40*sink;f.press=.45*sink*(1-breath);f.down=.20*sink;f.blow=.60*span(t,2.3,.25,2.8,.5);f.jaw=.09*f.blow;f.close=.30*sink+.55*span(t,1.3,.2,1.7,.3)
  },

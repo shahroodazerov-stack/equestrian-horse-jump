@@ -1,6 +1,6 @@
 // Three of the public at the rail of the lane, close enough to be spoken to: two who lean over it and clap when he rides in,
 // and a child on its toes who has seen the horse first and points. The bodies are figures of the public
-// (public/crowd/near.bin, crowd-pack.ts), and here they are lent the arms and the eyes of the people of the story.
+// (public/crowd/lane.bin, crowd-pack.ts), and here they are lent the arms and the eyes of the people of the story.
 import * as T from 'three'
 import type {Star} from './cast-pack'
 import {enter,packOf} from './cast-body'
@@ -36,7 +36,7 @@ export async function read(file:ArrayBuffer){
 }
 let coming:Promise<void>|undefined
 export const fetchThree=()=>coming??=(async()=>{
- const f=await fetch('./crowd/near.bin');if(!f.ok)return
+ const f=await fetch('./crowd/lane.bin');if(!f.ok)return
  const picture=async(b:Uint8Array)=>{const i=new Image();i.src=URL.createObjectURL(new Blob([b as BlobPart],{type:'image/webp'}));await i.decode();URL.revokeObjectURL(i.src);return i}
  for(const p of await read(await f.arrayBuffer()))enter(p.pack,await picture(p.colour),await picture(p.slope))
 })().catch(e=>console.warn('Nobody at the rail of the lane: '+(e as Error).message))
@@ -49,17 +49,19 @@ export const threeReady=()=>three.every(w=>packOf(w))
 // `own` is how far before them a barrier of their own stands, where the fence of the lane is too high for a child.
 export type Spot={x:number,z:number,tight?:boolean,own?:number}
 export function spectators(world:T.Object3D,low:boolean,dye?:readonly (readonly [number,number,number])[],wet=false){
- const hoods=wet?three.map((_,k)=>hood([0x2b3a30,0x33363d,0xb8902a][k])):[];for(const h of hoods){world.add(h.mesh);h.mesh.visible=false}
+ // In rain the child is all in yellow, with the hood up. The other two have a cap on their heads anyway, and a wet back.
+ const rain:readonly [number,number,number]=[.50,.27,.022],worn=(k:number)=>three[k]==='child'?rain:dye?.[k].map(v=>v*.62) as unknown as typeof rain|undefined
+ const hoods=wet?three.map(w=>w==='child'?hood(new T.Color(...rain)):undefined):[];for(const h of hoods)if(h){world.add(h.mesh);h.mesh.visible=false}
  let them:Record<Who,{me:Rig,shade:ReturnType<typeof tread>}>|undefined,plan:{key:string,ways:Record<Who,{way:Path,feet:Steps}>}|undefined
  let dyed=false,fence:Thing|undefined
- const rest=()=>{if(them)for(const w of three){them[w].me.show(false);them[w].shade.show(false)}for(const h of hoods)h.mesh.visible=false}
+ const rest=()=>{if(them)for(const w of three){them[w].me.show(false);them[w].shade.show(false)}for(const h of hoods)if(h)h.mesh.visible=false}
  return {
   rest,
   pose(t:number,by:number,spot:Spot,lane:Place,rider:T.Vector3,horse:T.Vector3,eye?:T.Vector3){
    if(!threeReady())return rest()
    them??=Object.fromEntries(three.map(w=>[w,{me:rig(world,people[w],low),shade:tread(world)}])) as NonNullable<typeof them>
    if(spot.own&&!fence){const s=spot.z<0?1:-1;fence=barrier();fence.mesh.applyMatrix4(new T.Matrix4().makeTranslation(spot.x,0,spot.z+spot.own*s).premultiply(new T.Matrix4().makeRotationY(lane.turn).setPosition(lane.x,0,lane.z)));world.add(fence.mesh)}
-   if(dye&&!dyed){dyed=true;three.forEach((w,k)=>them![w].me.dyes(dye[k]))}
+   if((dye||wet)&&!dyed){dyed=true;three.forEach((w,k)=>{const c=wet?worn(k):dye?.[k];if(c)them![w].me.dyes(c)})}
    const key=[by.toFixed(3),spot.x,spot.z].join(' '),s=spot.z<0?1:-1
    if(plan?.key!==key){
     const over=(x:number,z:number,a:number)=>({x:spot.x+x,z:spot.z+z,turn:toward(a,s)}),ways:Record<Who,Path>={
@@ -84,10 +86,10 @@ export function spectators(world:T.Object3D,low:boolean,dye?:readonly (readonly 
       face:f=>{f[Joy]=.15+.70*glad;f[Warm]=.3+.4*glad;if(!j)talks(f,t,by-.5,.9,3)}}
     }
     me.pose(t,d,lane,eye?hypot(eye.x-lane.x-cos(lane.turn)*spot.x-sin(lane.turn)*spot.z,eye.z-lane.z+sin(lane.turn)*spot.x-cos(lane.turn)*spot.z):4);me.show(true);shade.show(true);shade.set(me.feet,lane,people[who].ball)
-    if(hoods.length){const q=way(t);hoods[three.indexOf(who)].put(me,h,new T.Matrix4().makeRotationY(q.turn).setPosition(q.x,0,q.z).premultiply(new T.Matrix4().makeRotationY(lane.turn).setPosition(lane.x,0,lane.z)))}
+    if(hoods[three.indexOf(who)]){const q=way(t);hoods[three.indexOf(who)]!.put(me,h,new T.Matrix4().makeRotationY(q.turn).setPosition(q.x,0,q.z).premultiply(new T.Matrix4().makeRotationY(lane.turn).setPosition(lane.x,0,lane.z)))}
    }
   },
   get rigs(){return them},
-  dispose(){if(them)for(const w of three){them[w].me.drop();them[w].shade.drop()}for(const h of hoods)h.drop();fence?.drop();them=plan=undefined}
+  dispose(){if(them)for(const w of three){them[w].me.drop();them[w].shade.drop()}for(const h of hoods)h?.drop();fence?.drop();them=plan=undefined}
  }
 }

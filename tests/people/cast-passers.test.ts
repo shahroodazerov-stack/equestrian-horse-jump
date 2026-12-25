@@ -13,7 +13,7 @@ import {read,three} from '../../web/people/cast-rail'
 import {coursesAt,visit} from '../../content/circuit'
 import {entryOf} from '../../web/arena/entry'
 
-const near=()=>{const b=readFileSync('public/crowd/near.bin');return b.buffer.slice(b.byteOffset,b.byteOffset+b.length) as ArrayBuffer}
+const near=()=>{const b=readFileSync('public/crowd/lane.bin');return b.buffer.slice(b.byteOffset,b.byteOffset+b.length) as ArrayBuffer}
 const raw=readFileSync('public/crowd/givers.bin');for(const p of await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer))known(p)
 for(const p of await read(near()))known(p.pack)
 const {hypot,abs,min,max}=Math;let slide=0,room=9,first=9,stride=0
