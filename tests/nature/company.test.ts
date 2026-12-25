@@ -1,4 +1,4 @@
-// No ten seconds without something within three metres of his side. All eight courses are built as the game builds them;
+// No ten seconds without something within three metres of his side. The courses are built as the game builds them;
 // then every way that a horse can take is walked metre by metre and asked what comes close: a corner of a mesh at least as
 // high as his boot, within three metres beside him, or a bough, a garland, a lantern no higher than six and a half metres
 // over him (web/nature/felt.ts). At 34 km/h ninety metres are nine and a half seconds.
@@ -20,12 +20,14 @@ import {companyOf,gusts,pathsOf} from '../../web/nature/company'
 import {kinds,lands} from '../../web/nature/company-shapes'
 import {felt} from '../../web/nature/felt'
 
-const show=Number(process.env.GAPS??0),only=process.argv[2]?.split(','),low=!!process.env.LOW,sun=new T.Vector3(.5,.6,.5).normalize();console.warn=()=>{}
+// The other four courses are asked by company-more.test.ts at the same time, because all eight take longer than one test may.
+export const first=['alps','jungle','shore','autumn']
+const show=Number(process.env.GAPS??0),given=process.argv[2]?.split(','),only=given?.[0]==='more'?trails.map(c=>c.land!).filter(l=>!first.includes(l)):given??first,low=!!process.env.LOW,sun=new T.Vector3(.5,.6,.5).normalize();console.warn=()=>{}
 if(process.env.BARE)for(const id of Object.keys(gusts))delete (gusts as Record<string,unknown>)[id]
 // Ten seconds of a gallop at 34 km/h, and what he may ride alone.
 const alone=90
 for(const c of trails){
- if(only&&!only.includes(c.land!))continue
+ if(!only.includes(c.land!))continue
  const r=relief(c)!,root=new T.Group(),homes=settle(root,r,sun,low),before=homes.keep.length;for(const o of [planOf(c.land),...alsoOf(c.land)])o?.claim?.(r,homes.keep,homes.trees,low)
  const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as {field?:unknown}).field)],homes.keep,low),near=wayside(root,r,low)
  const plan=[...woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low),...grown.plants],clock={value:0}
