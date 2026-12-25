@@ -42,7 +42,7 @@ export const lamplight={
   {at:[-4,14.5,-35],to:[-11,-33],power:1},
   {at:[29,12.5,-9],to:[6,-3],power:1.05},
   {at:[-3,14.5,16],to:[-13,18],power:1},
-  {at:[-33,8.6,33],to:[-17,41],power:.42}
+  {at:[-33,6.2,33],to:[-15,40],power:.80}
  ] as {at:P3,to:[number,number],power:number}[],
  // Somebody sweeps the way between two stands until his lamp goes out. Without the horse he looks at his broom.
  sweeps:{at:[-25.4,0,35] as P3,faces:.35},
