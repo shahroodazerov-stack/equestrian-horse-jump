@@ -119,6 +119,8 @@ export class Input{
  heard=(_button:number)=>{} // A button came while the page of the controls waits for one.
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
+ // Where two ride at once each has a device of his own: a controller by its number, or -1 for keys.
+ only?:number
  // Somebody else sits beside the one who rides and has a controller or the keyboard too.
  shared=()=>false
  // A new ride: nobody has the reins yet.
@@ -206,12 +208,19 @@ export class Input{
   c[6]=this.cfg.help;c[7]=(spec===4||Math.abs(spec)===5)?spec:h('jump')&&spec>0&&spec<=3?spec:0
   return c
  }
+ // What is pressed on a controller now has been answered already, and says nothing on the next page.
+ answered(){for(const g of navigator.getGamepads?.()??[])if(g?.connected){const v=g.buttons.map(b=>b.pressed);this.others.set(g.index??0,v);if((g.index??0)===this.index)this.prev=v}}
  stick(x:number,y:number){return stick(x,y,this.cfg)}
  // Which controller counts. On the pages it is the one that was pressed last. In a ride it is
  // the rider's, and another one takes over once his has rested, as at the start, when it is
  // the other one's turn. The press that takes over counts as well.
  private holder(ride:boolean){
   const now=performance.now(),all=[...navigator.getGamepads?.()??[]].filter(g=>!!g?.connected) as Gamepad[],at=(g:Gamepad)=>g.index??0
+  if(this.only!==undefined){
+   const own=all.find(g=>at(g)===this.only)
+   if(own){this.pad=own.id;this.index=this.only}else if(this.pad){this.pad='';this.index=-1;this.prev=[];this.clear();this.action('lost')}
+   return own
+  }
   if(this.pad&&!all.some(g=>at(g)===this.index)){
    // It is gone. Whoever rides with the keys goes on as if nothing had happened.
    const his=this.device==='pad';this.pad='';this.index=-1;this.prev=[];this.pad25=noPad()

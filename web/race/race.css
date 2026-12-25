@@ -1,0 +1,53 @@
+/* A race for two: the picture is halved, and each half has the same things in the same places.
+   What both look for with the corner of the eye stands large and in the middle. */
+.race{display:grid;grid-template-columns:1fr 1fr;}
+.race .half{position:relative;overflow:hidden;--own:var(--mine)}
+.race .half[data-side="1"]{--own:var(--his)}
+.race .top{position:absolute;left:0;right:0;top:max(3vh,12px);display:flex;justify-content:center;align-items:stretch;height:3.1em;line-height:1}
+.race .top>*{display:grid;align-items:center;background:var(--plate);padding:0 .9em}
+.race .top .name{border-left:.6em solid var(--own);font-size:1.5em;height:2.067em;font-weight:800;font-stretch:112%;padding:0 .8em 0 .7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+.race .top .wins{display:flex;gap:.35em;padding:0 .9em 0 0}
+.race .wins i{width:.62em;height:1.1em;background:#ffffff38}
+.race .wins i.on{background:#fff}
+.race .top .clock{background:#fff;color:#0b0c0d;font-size:1.9em;height:1.632em;min-width:4em;justify-items:end;font-weight:760;font-stretch:84%;font-variant-numeric:tabular-nums}
+.race .top .owes{background:var(--red);font-size:1.5em;height:2.067em;font-weight:760}
+.race .top .owes:empty{display:none}
+.race .big{position:absolute;left:4%;right:4%;top:24vh;display:grid;justify-items:center;gap:.7rem;text-align:center;line-height:1}
+.race .big b{font-size:min(5.4rem,15vh);font-weight:850;font-stretch:118%;letter-spacing:-.03em;display:flex;align-items:center;gap:.25em}
+.race .won .big b{background:var(--own);padding:.12em .3em .16em;letter-spacing:-.045em}
+.race .big b kbd{font-size:.8em}
+.race .big b small{font-size:.32em;letter-spacing:0;font-weight:700}
+.race .big span{display:inline-flex;align-items:center;gap:.55em;background:var(--plate);padding:.45em .8em;font-size:1.5em;font-weight:680}
+.race .big .picks{display:flex;gap:.5em;padding:0;background:none;font-size:1em;margin-left:.6em}
+.race .big span:has(.picks){flex-wrap:wrap;justify-content:center}
+.race .picks em{font-style:normal;display:inline-flex;align-items:center;gap:.4em;padding:.2em .5em;outline:1px solid #ffffff40;outline-offset:-1px}
+.race .picks em.on{background:#fff;color:#0b0c0d}
+.race .word{position:absolute;left:0;right:0;top:17vh;display:flex;justify-content:center;opacity:0;transition:opacity .15s;line-height:1}
+.race .word.show{opacity:1}
+.race .word :is(b,em){background:var(--plate);padding:.5em .75em;font-size:1.5em;font-weight:760;font-style:normal}
+.race .word.good b{background:var(--lead)}.race .word em{background:var(--red)}
+.race .low{position:absolute;left:0;right:0;bottom:max(6vh,18px);display:grid;justify-items:center;gap:.5em;line-height:1}
+.race .cue{display:flex;align-items:center;gap:.5em;background:var(--plate);padding:.5em .85em;font-size:1.3em;font-weight:640}
+.race .cue:empty{display:none}
+.race .beat{display:flex;align-items:stretch;height:3em;font-size:1.1em}
+.race .beat[hidden]{display:none}
+.race .beat .key{display:grid;place-items:center;min-width:2.6em;background:#fff;color:#0b0c0d}
+.race .beat .key kbd{margin:0;border:0;padding:0;background:none;color:inherit;font-size:1.3em}
+.race .beat .run{position:relative;width:9em;background:var(--plate);overflow:hidden}
+.race .beat .run i{position:absolute;left:50%;top:.5em;bottom:.5em;width:.55em;background:#fff}
+.race .beat .run i:first-child{margin-left:-.55em}
+.race .beat .run:before,.race .beat .run:after{content:'';position:absolute;left:50%;width:1.1em;height:.22em;margin-left:-.55em;background:#fff}
+.race .beat .run:before{top:0}.race .beat .run:after{bottom:0}
+.race .beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-weight:760}
+.race .beat b:empty{display:none}
+.race .beat.met .run{background:var(--lead)}
+/* Between them: how far each of the two has come. */
+.race .middle{position:absolute;left:50%;top:0;bottom:0;width:.5em;margin-left:-.25em;background:#0b0c0d}
+.race .middle i{position:absolute;width:1.5em;height:.7em;margin-bottom:-.35em;background:var(--mine);right:50%}
+.race .middle i+i{background:var(--his);right:auto;left:50%}
+#race-pause{position:absolute;inset:0;display:grid;place-items:center;background:#0009;pointer-events:auto;z-index:5}
+#race-pause .held{width:min(34rem,84vw);padding:2.2rem 2.6rem;background:var(--plate)}
+#race-pause h1{margin:0;font-size:3.4rem;line-height:1}
+#race-pause p{margin:.8rem 0 0;font-size:1.2rem}
+#race-pause .actions{display:grid;justify-items:start;gap:.2rem;margin:1.6rem 0 0 -.4rem}
+@media (max-aspect-ratio:11/10){.race .top{font-size:.7em}.race .big b{font-size:2.6rem}.race .big span,.race .cue{font-size:1em}}
