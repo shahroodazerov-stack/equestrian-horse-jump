@@ -6,9 +6,9 @@
 /* What there is to do, and how often it is done, in the place and the size of the strap. */
 .task{position:absolute;left:var(--pad);bottom:var(--foot);display:flex;align-items:stretch;height:3.4em;background:var(--plate);line-height:1;white-space:nowrap}
 .task span{display:grid;align-items:center;padding:0 1.2em;font-size:1.26em;font-weight:620}
-.task strong{display:grid;place-items:center;min-width:3.2em;border-left:1px solid var(--line);font-size:1.7em;font-weight:720;font-stretch:80%}
-.task strong.enough{color:#0b0c0d;background:#fff}
-.task b{display:grid;place-items:center;min-width:2.6em;font-size:1.9em;font-weight:760;font-stretch:84%;background:#fff;color:#0b0c0d;border-right:.3em solid var(--red)}
+.task strong{display:grid;place-items:center;min-width:3.2em;border-left:1px solid var(--line);font-size:1.7em;font-weight:720;font-stretch:92%}
+.task strong.enough{color:#0a0c12;background:#fff}
+.task b{display:grid;place-items:center;min-width:2.6em;font-size:1.9em;font-weight:760;font-stretch:92%;background:#fff;color:#0a0c12}
 .task b.done{background:var(--lead);border-color:var(--lead);color:#fff}
 /* A blink of dark between now and a few seconds ago. */
 #dip{position:absolute;inset:0;z-index:-1;background:var(--plate);pointer-events:none;animation:dip .34s ease-out both}

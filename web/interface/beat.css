@@ -10,19 +10,19 @@
 /* Two bars. They meet where the leg belongs. */
 #beat{--run:10em;grid-area:2 / 1;display:flex;align-items:stretch;height:100%;line-height:1;white-space:nowrap}
 #beat[hidden]{display:none}
-#beat kbd{height:auto;align-self:stretch;display:grid;align-items:center;margin:0;border:0;border-radius:0;background:#fff;color:#0b0c0d;font-size:1.16em;padding:0 .8em}
+#beat kbd{height:auto;align-self:stretch;display:grid;align-items:center;margin:0;border:0;border-radius:0;background:#fff;color:#0a0c12;font-size:1.16em;padding:0 .8em}
 #beat .run{position:relative;width:var(--run);background:var(--plate);overflow:hidden}
 #beat .run i{position:absolute;left:50%;top:.62em;bottom:.62em;width:.66em;background:#fff}
 #beat .run i:first-child{margin-left:-.66em}
 /* Where they meet: two small ticks at the edges of the plate. */
 #beat .run:before,#beat .run:after{content:'';position:absolute;left:50%;width:1.32em;height:.26em;margin-left:-.66em;background:#fff}
 #beat .run:before{top:0}#beat .run:after{bottom:0}
-#beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-size:1.4em;font-weight:760;font-stretch:84%}
+#beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-size:1.4em;font-weight:760;font-stretch:92%}
 #beat b:empty{display:none}
 /* No bars and nothing red: he has done nothing wrong, it is the horse. */
-#beat.runs b{background:#fff;color:#0b0c0d}
+#beat.runs b{background:#fff;color:#0a0c12}
 #beat.met .run{background:var(--lead)}
-#beat.soon .run,#beat.late .run{background:#0b0c0d}
+#beat.soon .run,#beat.late .run{background:#0a0c12}
 /* An upright or a small window has no room in that row: the bars stand above the strap, at the right.
    By touch they stand above the thumb, which knows its button. */
 @media (max-width:940px),(max-aspect-ratio:10/11),(pointer:coarse){

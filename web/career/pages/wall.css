@@ -6,9 +6,9 @@
 .career .boardlist td:nth-child(2){color:var(--white,#fff);white-space:nowrap}
 .career .boardlist td:last-child{text-align:right;padding-right:.7em;white-space:nowrap}
 .career .boardlist tr.small td:first-child{font-size:.86em}
-.career .boardlist tr.you,.career .boardlist tr.you td{background:#fff;color:#0b0c0d}
-.career .boardlist tr.you td:last-child{border-right:.32em solid #c8102e}
-.career .boardlist tr.you td b{color:#0b0c0d}
+.career .boardlist tr.you,.career .boardlist tr.you td{background:#fff;color:#0a0c12}
+.career .boardlist tr.you td:last-child{}
+.career .boardlist tr.you td b{color:#0a0c12}
 /* On the evening the board is what the page is about. */
 .career .boardlist.fresh{display:table;width:100%;font-size:1.32em;margin-bottom:1.3rem}
 .career .boardlist.fresh td{padding-block:.26em}

@@ -8,20 +8,20 @@
 .plot path{fill:none;stroke:#fff;stroke-width:.19em;stroke-linejoin:round}
 .plot .edge{fill:none;stroke:#fff;stroke-opacity:.34;stroke-width:.07em}
 .plot .all{stroke-opacity:.62;stroke-width:.12em}
-.plot .under{stroke:#0b0c0d;stroke-opacity:.6;stroke-width:.34em}
+.plot .under{stroke:#0a0c12;stroke-opacity:.6;stroke-width:.34em}
 .plot .ahead{stroke-width:.3em}
 .plot .ahead.under{stroke-width:.56em}
 .plot .bar{stroke-width:.25em;stroke-opacity:.9}
 .plot .bar.under{stroke-width:.45em;stroke-opacity:.6}
 .plot .bar.gateway{stroke-width:.1em;stroke-opacity:.7}
 .plot .bar.on{stroke-width:.42em;stroke-opacity:1}
-.plot .arrow{fill:#fff;stroke:#0b0c0d;stroke-width:.16;paint-order:stroke}
+.plot .arrow{fill:#fff;stroke:#0a0c12;stroke-width:.16;paint-order:stroke}
 .plot .tight{stroke:var(--fast);stroke-width:.3em}
-.plot .tight.under{stroke:#0b0c0d;stroke-width:.5em}
-.plot text{fill:#fff;font-size:1em;font-weight:700;font-stretch:88%;text-anchor:middle;dominant-baseline:central;stroke:#0b0c0d;stroke-opacity:.7;stroke-width:.22em;paint-order:stroke;stroke-linejoin:round}
+.plot .tight.under{stroke:#0a0c12;stroke-width:.5em}
+.plot text{fill:#fff;font-size:1em;font-weight:700;font-stretch:100%;text-anchor:middle;dominant-baseline:central;stroke:#0a0c12;stroke-opacity:.7;stroke-width:.22em;paint-order:stroke;stroke-linejoin:round}
 .plot text.gateway{font-weight:560;font-size:.92em}
 .plot text.on{font-size:1.9em;font-weight:840;font-stretch:100%}
-.plot .you circle:first-child{fill:#0b0c0d}
+.plot .you circle:first-child{fill:#0a0c12}
 .plot .you circle{fill:#fff}
 .campaign.plotted .full{width:41rem;max-width:47vw;margin-top:3vh}
 .campaign.plotted .full tr{height:2.04rem}
@@ -33,7 +33,7 @@
 .campaign.plotted.test .full td:nth-child(2){font-weight:560;width:9rem}
 .campaign.plotted.test .full td:nth-child(3){font-weight:680;width:100%}
 .campaign.plotted.test .full td:last-child{text-align:right}
-.aid_{margin:0 0 calc(1.5*var(--big));font-size:calc(1.9*var(--big));font-weight:640;font-stretch:80%;line-height:1.15;color:var(--white);min-height:1.2em;max-width:44vw}
+.aid_{margin:0 0 calc(1.5*var(--big));font-size:calc(1.9*var(--big));font-weight:640;font-stretch:92%;line-height:1.15;color:var(--white);min-height:1.2em;max-width:44vw}
 .test .plot .all{stroke-opacity:.34}
 .test .plot .all.under{stroke-opacity:.3}
 .campaign.plotted .ruled p{padding:0 calc(1.2*var(--big));color:var(--white)}
@@ -41,13 +41,13 @@
 .campaign.turning .numbers{margin:4vh 0 2.4vh}
 .campaign.turning .clock dd{font-size:calc(6*var(--big));font-weight:820;letter-spacing:-.03em;line-height:.8;min-width:3.2em}
 .campaign.turning .numbers{align-items:flex-end}
-.campaign.turning .offer{font-size:1.32rem;font-weight:640;font-stretch:80%;width:calc(36*var(--big))}
+.campaign.turning .offer{font-size:1.32rem;font-weight:640;font-stretch:92%;width:calc(36*var(--big))}
 .campaign.turning .offer output{min-width:4.6rem;font-weight:760}
 .campaign.turning .full{width:30rem;margin-top:1vh}
 .campaign.turning .full tr{height:2.4rem}
 .campaign.turning .full td:first-child{width:9rem;font-weight:680;font-size:inherit}
 .campaign.turning .short td:nth-child(n+2){color:var(--fast)}
-.campaign.turning .short.here td{color:#0b0c0d}
+.campaign.turning .short.here td{color:#0a0c12}
 .turning .plot svg{cursor:grab}
 .turning .plot svg.held{cursor:grabbing}
 @media (max-width:760px),(max-aspect-ratio:10/11){

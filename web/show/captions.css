@@ -4,9 +4,9 @@
    does not hear them keeps them all the time. */
 #spoken{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 7.2em);width:max-content;max-width:min(29em,50vw - var(--pad) - 8.5em);display:grid;justify-items:start;color:#fff;background:rgb(var(--night)/.44);padding:.42em .8em .48em}
 .hud:not(.read,.ride-ui~.hud):is(.telling,:has(#cue:not(:empty))) #spoken{visibility:hidden}
-#spoken b{font-size:1.05em;font-weight:700;font-stretch:82%;line-height:1.2;color:var(--soft)}
+#spoken b{font-size:1.05em;font-weight:700;font-stretch:92%;line-height:1.2;color:var(--soft)}
 #spoken[data-voice=expert] b{color:var(--white)}
-#spoken p{max-width:none;font-size:max(1.14em,15px);font-weight:560;font-stretch:92%;line-height:1.28;margin-top:.1em;color:var(--white)}
+#spoken p{max-width:none;font-size:max(1.14em,15px);font-weight:560;font-stretch:100%;line-height:1.28;margin-top:.1em;color:var(--white)}
 body.hc #spoken{background:#000}
 /* The plate comes with its words. Without them it would stand there black and empty
    for as long as a slow machine takes for one picture. */

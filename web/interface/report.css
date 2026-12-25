@@ -7,7 +7,7 @@
 .report .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,33rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.6rem 3rem}
 .report .where{grid-column:1}
 .report .one{grid-column:1;grid-row:2;min-width:0}
-.report dl{margin:1.8rem 0 0;font-stretch:78%;font-size:1.35rem;line-height:1}
+.report dl{margin:1.8rem 0 0;font-stretch:92%;font-size:1.35rem;line-height:1}
 .report dl div{display:grid;grid-template-columns:7.4rem minmax(0,1fr);align-items:baseline;padding:.42rem 0;white-space:nowrap}
 .report dt{font-weight:500;color:var(--soft)}
 .report dd{margin:0;font-weight:690}
@@ -18,7 +18,7 @@
 .report .why{margin-top:1.7rem}
 .report .line{grid-column:2;grid-row:1/3;margin:0;min-height:0;display:flex;flex-direction:column;align-items:flex-end;gap:.7rem}
 .ridden{flex:1;min-height:0;width:100%;height:0}
-.report figcaption{display:flex;align-items:center;gap:1.6rem;font-size:.92rem;font-weight:560;font-stretch:88%;color:var(--soft)}
+.report figcaption{display:flex;align-items:center;gap:1.6rem;font-size:.92rem;font-weight:560;font-stretch:100%;color:var(--soft)}
 .report figcaption i{font-style:normal;color:var(--white)}
 .report figcaption i:before{content:'';display:inline-block;width:2rem;height:.3rem;margin:0 .55rem .22rem 0;background:currentColor}
 .report figcaption .slower:before{background:var(--slow)}.report figcaption .faster:before{background:var(--fast)}
@@ -34,12 +34,12 @@
 .ridden .no rect{fill:none}
 .ridden .no .edge{display:none}
 .ridden .lead{stroke-width:1.6;stroke:#fff}
-.ridden text{fill:#fff;font-family:'Archivo Variable',Arial,sans-serif;font-weight:700;font-stretch:84%;text-anchor:middle}
+.ridden text{fill:#fff;font-family:'Saira Variable',Arial,sans-serif;font-weight:700;font-stretch:92%;text-anchor:middle}
 .ridden .bad>path{stroke:var(--red)}
 .ridden .bad .no rect{fill:var(--red)}
 .ridden .gate{cursor:pointer}
 .ridden .at .no rect{fill:#fff}
-.ridden .at .no text{fill:#0b0c0d}
+.ridden .at .no text{fill:#0a0c12}
 .ridden .at .no .edge{display:block;stroke:var(--red);stroke-width:7}
 /* All fences in one row, and what each cost. */
 .fencerow{position:relative;display:flex;flex:none;margin:0 -.75rem;padding:0;list-style:none;overflow:auto hidden;scrollbar-width:none;border-top:1px solid var(--line)}
@@ -48,22 +48,22 @@
 .fencerow.many li{min-width:0}
 .fencerow.many .fence{padding-inline:.52rem}
 .fencerow b{font-size:1.36rem;font-weight:780;font-stretch:112%;line-height:1}
-.fencerow span{min-height:1em;font-size:.95rem;font-weight:600;font-stretch:78%;line-height:1;color:var(--soft)}
+.fencerow span{min-height:1em;font-size:.95rem;font-weight:600;font-stretch:92%;line-height:1;color:var(--soft)}
 .fencerow .at:not(.here):before{content:'';position:absolute;inset:-1px .75rem auto;height:.2rem;background:var(--white)}
 .fencerow .cost{justify-self:start;margin-left:-.3em;padding:.12em .3em;background:var(--red);color:#fff}
 .fencerow .behind{color:var(--white)}
 .fencerow .here .behind{color:var(--red)}
 .report .active:not(.here){text-decoration:underline;text-decoration-thickness:.16rem;text-underline-offset:.5em}
 /* The standings, the sectors and the marks: a table on the shade. */
-.report .full{grid-column:1/3;grid-row:3;width:100%;max-width:none;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-stretch:80%;font-size:1.2rem;font-weight:560}
+.report .full{grid-column:1/3;grid-row:3;width:100%;max-width:none;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-stretch:92%;font-size:1.2rem;font-weight:560}
 .report:not(.by-fences) .body{grid-template-rows:auto auto minmax(0,1fr);gap:.6rem 0;padding-bottom:1.6rem}
 .report:not(.by-fences) .large{grid-column:1/3;margin-bottom:1.4rem}
 .report .full table{width:auto;min-width:min(46rem,100%)}
 .report .full .scroll{max-height:none;overflow:visible}
 .report .full th{background:none}
 .report .full :is(td,th){border:0;padding:.36em 1.1em .36em 0}
-.report .full tr.me td{background:#fff;color:#0b0c0d}
-.report .full tr.me td:last-child{border-right:.42rem solid var(--red)}
+.report .full tr.me td{background:#fff;color:#0a0c12}
+.report .full tr.me td:last-child{}
 .report .full td:first-child{padding-left:.75rem}
 /* The small plan of a course, black on white, as other pages show it. */
 .courseplan :is(path,rect,circle){fill:none;stroke:var(--white);stroke-width:1.1;vector-effect:none}
@@ -78,7 +78,7 @@
 .courseplan .jump circle{stroke-width:.7}
 .courseplan .jump .white{fill:#fff}
 .courseplan .jump .red{fill:var(--red);stroke:var(--red)}
-.courseplan text{fill:var(--white);font:680 13.5px 'Archivo Variable',Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--page);stroke-width:3px;stroke-linejoin:round}
+.courseplan text{fill:var(--white);font:680 13.5px 'Saira Variable',Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--page);stroke-width:3px;stroke-linejoin:round}
 .courseplan :is(.gatename,.scale text){font-weight:480;font-size:13px}
 .courseplan :is(.down,.stop) g path{stroke:var(--red);stroke-width:4}
 .courseplan :is(.down,.stop) text{fill:var(--red);font-size:16px;font-weight:760}

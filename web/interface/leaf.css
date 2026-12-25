@@ -18,10 +18,10 @@
 .lined .told{display:block;margin:0 0 1.5rem;min-height:5.4rem}
 .lined .told:empty{display:none}
 .told .numbers{display:flex;gap:0 2.4rem;margin:0;white-space:nowrap}
-.told dt{font-size:1.05rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--white)}
-.told dd{margin:.4rem 0 0;font-size:2.1rem;font-weight:760;font-stretch:80%;line-height:1;color:var(--white)}
-.told p{margin-top:.9rem;font-size:1.3rem;font-weight:560;font-stretch:84%;line-height:1.2;color:var(--white);max-width:44rem}
-.lined .was{margin-left:1rem;font-size:1.1rem;font-weight:600;font-stretch:80%;align-self:center}
+.told dt{font-size:1.05rem;font-weight:560;font-stretch:92%;line-height:1;color:var(--white)}
+.told dd{margin:.4rem 0 0;font-size:2.1rem;font-weight:760;font-stretch:92%;line-height:1;color:var(--white)}
+.told p{margin-top:.9rem;font-size:1.3rem;font-weight:560;font-stretch:92%;line-height:1.2;color:var(--white);max-width:44rem}
+.lined .was{margin-left:1rem;font-size:1.1rem;font-weight:600;font-stretch:92%;align-self:center}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  /* The longest title in another language is on the page too, at every size of the text. */
  .lined h1{font-size:min(2.3rem,7.4vw)}

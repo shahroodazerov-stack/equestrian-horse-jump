@@ -37,7 +37,7 @@ export function album(h:Host){
   const q=now!,d=q.leaves[n],strip=d.k==='sum'||d.k==='count'?(await Promise.all(q.leaves.filter(l=>l!==d&&(l.print||l.k==='day')).map(pictureOf))).filter((p):p is Picture=>!!p):undefined,picture=d.k==='sum'?undefined:await pictureOf(d)
   return {key:d.key,i:n,n:q.leaves.length,words:wordsOf(d,q.book),foot:q.book.horse?tr`${q.book.horse} and ${q.book.name}`:[q.book.name,tr`season ${q.book.season}`].join(', '),...(picture?{picture}:{}),...(strip?{strip:d.k==='count'&&picture?[...strip,picture]:strip}:{})}
  }
- const fonts=()=>Promise.all(["800 90px 'Archivo Variable'","470 20px 'Archivo Variable'"].map(f=>document.fonts?.load(f).catch(()=>[]))).then(()=>{})
+ const fonts=()=>Promise.all(["800 90px 'Saira Variable'","470 20px 'Saira Variable'"].map(f=>document.fonts?.load(f).catch(()=>[]))).then(()=>{})
  async function draw(){
   const c=ui.querySelector<HTMLCanvasElement>('.leaf canvas:not(.under)'),n=i,q=now,mine=++turn;if(!c||!q)return
   await fonts();const p=await pageOf(n);if(now!==q||i!==n||mine!==turn||!c.isConnected)return

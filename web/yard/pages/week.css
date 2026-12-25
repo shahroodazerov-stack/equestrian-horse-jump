@@ -14,7 +14,7 @@
 .week .bar .weekday{position:relative;display:grid;grid-template-rows:auto 2.1em auto;justify-items:center;align-content:start;gap:.2rem;min-height:5.4rem;padding:.55rem calc(.3rem + var(--redge)) .4rem .3rem;font-size:1.06rem;text-align:center;white-space:normal}
 .week .weekday b{font-size:.86rem;font-weight:640;color:var(--soft)}
 .week .weekday strong{display:grid;align-content:center;font-size:1em;font-weight:760;line-height:1.05;hyphens:manual}
-.week .weekday small{font-size:.94rem;font-weight:700;font-stretch:80%;line-height:1;min-height:1em;color:var(--red)}
+.week .weekday small{font-size:.94rem;font-weight:700;font-stretch:92%;line-height:1;min-height:1em;color:var(--red)}
 .week .weekday small.ride{color:var(--white)}
 .week .weekday.here small.ride{color:inherit}
 .week .weekday.looked:not(.here):before{content:'';position:absolute;inset:auto 14% 1.35rem;height:.14rem;background:currentColor}
@@ -26,9 +26,9 @@
 .week .floor footer .secondary{position:relative;font-size:1.06rem;min-height:2.4rem;padding-inline:.6rem calc(.6rem + var(--redge))}
 .week .floor.picking footer .secondary{font-size:.86rem}
 .week footer [aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto calc(.6rem + var(--redge)) .3rem .6rem;height:.14rem;background:currentColor}
-.week footer em{font-style:normal;font-stretch:80%}
+.week footer em{font-style:normal;font-stretch:92%}
 /* The week that was: what changed, the most first. */
-.week .grew{width:min(20rem,60vw);margin:0 0 1.4rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.5}
+.week .grew{width:min(20rem,60vw);margin:0 0 1.4rem;font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.5}
 .week .grew div{display:grid;grid-template-columns:minmax(0,1fr) 3rem 4rem}
 .week .grew dd{margin:0;text-align:right;font-weight:720}
 .week .grew .down{color:var(--soft)}

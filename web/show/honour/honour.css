@@ -1,10 +1,10 @@
 /* The names of the prize-giving, as on every other picture of the broadcast: white on the
    black board at the left, and your own on the white one with the red edge. */
 .honour{position:absolute;inset:0;pointer-events:none;color:#fff}
-#plate{position:absolute;left:var(--pad,var(--edge));bottom:max(6vh,24px);width:max-content;max-width:min(46em,100vw - 2*var(--pad,var(--edge)) - 8em);font-stretch:80%;line-height:1}
+#plate{position:absolute;left:var(--pad,var(--edge));bottom:max(6vh,24px);width:max-content;max-width:min(46em,100vw - 2*var(--pad,var(--edge)) - 8em);font-stretch:92%;line-height:1}
 #plate small{display:block;width:max-content;background:var(--plate);font-size:max(1.2em,16px);font-weight:650;padding:.5em .8em}
 #plate i{font-weight:820;font-stretch:112%}
-#plate b{font-weight:780;font-stretch:78%;white-space:nowrap}
+#plate b{font-weight:780;font-stretch:92%;white-space:nowrap}
 #plate span{font-weight:500;color:var(--soft)}
 #plate .fl{width:1.8em;height:1.2em;margin:0;object-fit:cover}
 #plate .row{display:grid;grid-template-columns:3.1em auto auto minmax(0,1fr);gap:.7em;align-items:center;height:3.5em;padding:0 1.3em 0 1.1em;background:var(--plate)}
@@ -19,7 +19,7 @@
 #plate .one span{font-size:1.6em;align-self:start}
 /* Yours lies lower and never grows with a small window: the lady who pins the rosette stands behind it, and her face stays free. */
 @media (min-aspect-ratio:1/1){#plate.you{bottom:max(3vh,14px);font-size:min(1em,1.75vh)}}
-#plate .me{background:#fff;color:#111315;border-right:.5em solid #c8102e}
+#plate .me{background:#fff;color:#111315}
 #plate .me span{color:#54595f}
 #plate p{width:max-content;max-width:26em;background:var(--plate);font-size:max(1.7em,17px);font-weight:600;line-height:1.2;text-wrap:balance;padding:.6em .8em}
 #plate .one+p{max-width:none;border-top:1px solid var(--line);font-size:max(1.4em,16px)}
@@ -27,7 +27,7 @@
 #plate .called,#plate p{animation:named .18s both cubic-bezier(.2,.7,.2,1)}
 @keyframes named{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
 .honour .on{display:flex;position:absolute;right:var(--pad,var(--edge));bottom:max(4vh,16px);pointer-events:auto;opacity:0;animation:onward .18s 2s forwards}
-.honour .on :is(button,p){min-height:2.3rem;color:#fff;background:var(--plate);--face:#fff;--mark:#0b0c0d}
+.honour .on :is(button,p){min-height:2.3rem;color:#fff;background:var(--plate);--face:#fff;--mark:#0a0c12}
 /* While you ride the lap: what the leg does now. */
 .honour .on p{display:flex;gap:.6em;align-items:center;padding:0 1em;font-weight:620;border-right:1px solid var(--line)}
 @keyframes onward{to{opacity:1}}

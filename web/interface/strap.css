@@ -8,11 +8,11 @@
 .strap .who img{width:2em;height:1.34em;object-fit:cover}
 .strap .who b{font-size:1.84em;font-weight:800;font-stretch:125%;letter-spacing:-.012em}
 .strap .who b.long{font-size:1.5em;font-stretch:108%}
-.strap .who small{font-size:1.14em;font-weight:520;font-stretch:80%;color:var(--soft);max-width:11em;overflow:hidden;text-overflow:ellipsis;padding-block:.1em}
+.strap .who small{font-size:1.14em;font-weight:520;font-stretch:92%;color:var(--soft);max-width:11em;overflow:hidden;text-overflow:ellipsis;padding-block:.1em}
 .strap .pens{display:grid;place-items:center;min-width:3.95em;padding:0 .6em;border-left:1px solid var(--line)}
-.strap .pens b{font-size:2.15em;font-weight:720;font-stretch:80%}
-.strap .time{display:grid;align-items:center;justify-items:end;min-width:9.9em;padding:0 1.15em 0 .9em;background:#fff;color:#0b0c0d;border-right:.6em solid var(--red)}
-.strap .time b{font-size:2.5em;font-weight:760;font-stretch:84%;letter-spacing:-.01em}
+.strap .pens b{font-size:2.15em;font-weight:720;font-stretch:92%}
+.strap .time{display:grid;align-items:center;justify-items:end;min-width:9.9em;padding:0 1.15em 0 .9em;background:#fff;color:#0a0c12}
+.strap .time b{font-size:2.5em;font-weight:760;font-stretch:92%;letter-spacing:-.01em}
 .strap .time.late{background:var(--red);color:#fff}
 /* A dressage test: percent, and the letter it goes to. */
 .strap.test .time{min-width:4.6em;justify-items:center;padding:0 .6em}
@@ -20,7 +20,7 @@
 .strap .above,#cue,#word{display:flex;align-items:stretch;height:2.4em;background:var(--plate);font-weight:620}
 .strap .above[hidden],#cue:empty{display:none}
 .strap .above span{display:grid;align-items:center;font-size:1.16em;padding:0 .95em}
-.strap .above b{display:grid;align-items:center;font-size:1.4em;font-weight:760;font-stretch:82%;padding:0 .78em 0 0}
+.strap .above b{display:grid;align-items:center;font-size:1.4em;font-weight:760;font-stretch:92%;padding:0 .78em 0 0}
 .strap .above b:empty{display:none}
 .strap .above:is(.ahead,.behind) b{padding:0 .72em}
 .strap .ahead b{background:var(--lead)}
@@ -58,18 +58,18 @@
 #cue .said kbd{margin:0 .3em 0 .1em}
 #cue .said .close kbd{margin-right:.08em}
 #cue:not(:has(kbd)){padding-inline:.95em}
-#cue.ready{background:#fff;color:#0b0c0d}
+#cue.ready{background:#fff;color:#0a0c12}
 #cue kbd{font-size:.9em;margin:0 .6em 0 0}
 /* A word after a fence, on the same line. A fault stands on red. */
 #word{visibility:hidden;order:-1}
 #word.show{visibility:visible}
 #word b,#word span{display:grid;align-items:center;padding:0 .85em}
-#word b{font-size:1.3em;font-weight:760;font-stretch:84%}
+#word b{font-size:1.3em;font-weight:760;font-stretch:92%}
 #word span{font-size:1.16em;padding-left:0}
 #word.fault b{background:var(--red)}
 #word.fault span{padding-left:.95em}
 /* What to do the next time. */
-#word em{display:grid;align-items:center;font-style:normal;font-size:1.16em;padding:0 .95em;background:#fff;color:#0b0c0d}
+#word em{display:grid;align-items:center;font-style:normal;font-size:1.16em;padding:0 .95em;background:#fff;color:#0a0c12}
 #word em i{white-space:nowrap}#word em kbd{margin:0 .3em 0 .1em;color:inherit;border-color:currentColor}
 /* They take turns. */
 #word:not(.show),.telling #prompt,#prompt.hers,.telling .strap:not(.test) .above,.lower:has(#cue:not(:empty)) .strap:not(.test) .above{display:none}

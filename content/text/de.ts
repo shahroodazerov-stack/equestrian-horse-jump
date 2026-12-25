@@ -2686,7 +2686,7 @@ export default {
  "Towns, harbours and nights round the arenas, cut and looped: {0} by EvanBoyerman and {1} by kevp888, {2}. From CC0 recordings by {3}.":"Städte, Häfen und Nächte rund um die Arenen, geschnitten und als Schleife: {0} von EvanBoyerman und {1} von kevp888, {2}. Aus CC0-Aufnahmen von {3}.",
  "Music written for this game, played with recorded notes from {0} by Versilian Studios: Sam Gossner, Simon Dalzell and Elan Hickler (CC0).":"Die Musik ist für dieses Spiel geschrieben und mit aufgenommenen Tönen aus {0} von Versilian Studios gespielt: Sam Gossner, Simon Dalzell und Elan Hickler (CC0).",
  "Type and software":"Schrift und Software",
- "Archivo, Barlow Condensed and Besley (SIL Open Font License 1.1). Three.js (MIT).":"Archivo, Barlow Condensed und Besley (SIL Open Font License 1.1). Three.js (MIT).",
+ "Saira, Archivo, Barlow Condensed and Besley (SIL Open Font License 1.1). Three.js (MIT).":"Saira, Archivo, Barlow Condensed und Besley (SIL Open Font License 1.1). Three.js (MIT).",
  "Original courses and fictional competitors. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation.":"Eigene Parcours und erfundene Reiter. Die Arenen der Großen Preise sind freie Darstellungen echter Orte. Dieses unabhängige Spiel hat keine offizielle Verbindung zu ihnen.",
  // web/interface/decides.ts
  "Clear wins, or {0} under {1}.":"Fehlerfrei gewinnt, oder {0} unter {1}.",
