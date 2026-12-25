@@ -41,11 +41,7 @@ export const near:readonly (readonly [string,string])[]=[
  // side by side like the teeth of a comb is gone. Veins lie lower down and are left alone.
  ['vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),broad_=trunk_*max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),far_=mix(1.,max(1.,.034/max(px,.0002)),broad_);
     vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=mix(textureGrad(formMap,formAt,wideX,wideY).rgb,textureGrad(workMap,formAt,wideX,wideY).rgb,work_)*2.-1.;`],
- ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));'],
- // Summer hair is a centimetre long and fine as silk. Drawn as thick as for the show ring it was plush.
- ['size_=clamp(log2(px/.00042),0.,2.)','size_=clamp(log2(px/.00062),0.,1.6)'],
- ['long_=mix(.00100,.00062,','long_=mix(.00074,.00056,'],
- ['hideGlint=clamp(found_.y,-1.,1.2);','hideFine*=.66;hideGlint=clamp(found_.y,-1.,1.2);']
+ ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));']
 ]
 type Taught={coatMap:{value:T.Texture}}
 const taught=new WeakMap<T.Material,Taught>()
