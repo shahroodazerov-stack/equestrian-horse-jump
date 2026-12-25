@@ -38,7 +38,7 @@ export function quality(menu=false){
  const s=(app.cfg.quality===0&&!least?Math.min(1.25,devicePixelRatio,1740/innerWidth):sharpness(presetOf(app.cfg.quality,app.view.software),devicePixelRatio))*(menu?1:app.cfg.render)
  // 680 pixels are for a computer without a card. A small card can draw more, and
  // Performance has always promised two thirds.
- budget.reset(!menu&&soft&&(least||app.cfg.quality===3)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),soft,least?.44:.64)
+ budget.reset(!menu&&soft&&(least||app.cfg.quality===3)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),soft)
  app.view.resize(budget.scale)
  app.view.land?.load(0)
 }
