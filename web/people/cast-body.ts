@@ -10,8 +10,10 @@ import type {Star} from './cast'
 
 type Ready={pack:Packed,colour:HTMLImageElement,slope:HTMLImageElement}
 const ready=new Map<string,Ready>()
-export async function loadCast(){
- const file=await fetch('./crowd/cast.bin');if(!file.ok)return
+export const loadCast=()=>load('./crowd/cast.bin')
+// People in a file of their own come in the same way (givers.ts).
+export async function load(url:string){
+ const file=await fetch(url);if(!file.ok)return
  const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();URL.revokeObjectURL(i.src);return i}
  await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{const [colour,slope]=await Promise.all([picture(pack.colour),picture(pack.slope)]);ready.set(pack.who,{pack,colour,slope})}))
 }
@@ -19,11 +21,16 @@ export const packOf=(who:string)=>ready.get(who)?.pack
 export const packs=()=>[...ready.values()].map(r=>r.pack)
 // Beyond this many metres of a lens like the eye one does not see what the light level leaves out.
 export const fine=12
+// The light of the ring on people, from whoever was dressed last: the numbers of the crowd, which go on living.
+export const lit:{live?:Record<string,T.IUniform>}={}
 // How much brown the skin has, and the iris: its edge, its middle and how dark the ring is.
-const looks:Record<Star,{deep:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
+const looks:Record<string,{deep:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
  tomek:{deep:0,rim:[.046,.021,.008],heart:[.150,.070,.022],ring:.60},                       // light brown
  hanneke:{deep:0,rim:[.105,.125,.140],heart:[.240,.250,.235],ring:.72},                     // pale grey
- philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45}}              // dark brown
+ philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45},              // dark brown
+ madame:{deep:0,rim:[.050,.066,.040],heart:[.135,.120,.052],ring:.66},                      // green with some brown
+ president:{deep:0,rim:[.070,.110,.165],heart:[.200,.245,.290],ring:.60},                   // blue, washed out
+ steward:{deep:.30,rim:[.018,.0090,.0045],heart:[.060,.0270,.0100],ring:.50}}               // dark brown
 // Where the two balls lie in the resting head, and how large they are.
 function eyesOf(pack:Packed){
  const at=[new T.Vector3(),new T.Vector3()],lo=[new T.Vector3(9,9,9),new T.Vector3(9,9,9)],hi=[new T.Vector3(-9,-9,-9),new T.Vector3(-9,-9,-9)],v=new T.Vector3();let top=-9
@@ -77,7 +84,8 @@ const dressed=(s:T.WebGLProgramParametersWithUniforms,uniforms:Record<string,T.I
  Object.assign(s.uniforms,uniforms)
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vertex('stage',faces)).replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
 }
-export function body(who:Star,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
+export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
+ if(live.seatGlow&&live.ride)lit.live=live
  const {pack,colour,slope}=ready.get(who)!,g=new T.BufferGeometry()
  const s=new T.InterleavedBuffer(pack.skin,8),f=new T.InterleavedBuffer(pack.face,18)
  g.setAttribute('position',new T.BufferAttribute(pack.position,4));g.setAttribute('bend',new T.BufferAttribute(pack.normal,4,true));g.setAttribute('uv',new T.BufferAttribute(pack.uv,2,true))
