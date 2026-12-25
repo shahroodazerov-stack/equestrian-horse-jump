@@ -1,10 +1,10 @@
 // Photograph your own bare hand.
 //   flock /tmp/render.lock node tools/shoot/hand-own.mjs OUT.png COLS "key=value:key=value" ...
 // Keys stand in hand-own.ts. BARN=1 is the real stage with the real horse, without it a bare lamp in two seconds a picture.
-// W, H, FRAMES. Each picture is written as OUT-n.png as well.
+// STRIP=1 makes eight pictures of each view on the way from before= to shape=. W, H, FRAMES. Each picture is written as OUT-n.png as well.
 import {chromium} from 'playwright'
 import {writeFileSync} from 'node:fs'
-const [out,cols,...views]=process.argv.slice(2),W=Number(process.env.W||960),H=Number(process.env.H||540)
+const [out,cols,...asked]=process.argv.slice(2),strip=[0,.08,.15,.22,.30,.39,.50,.9],views=process.env.STRIP==='1'?asked.flatMap(v=>strip.map(t=>v+':t='+t)):asked,W=Number(process.env.W||960),H=Number(process.env.H||540)
 const browser=await chromium.launch({env:{...process.env,SWIFTSHADER_THREADS:'4'},executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{
  const p=await browser.newPage({viewport:{width:W,height:H}});p.setDefaultTimeout(600000)

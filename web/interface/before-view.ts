@@ -4,6 +4,7 @@
 // the pair and looks across the ring, so that the pair, the start and as many
 // fences as can be lie in the picture, clear of the letters. Knows no page.
 import type {Course} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {entryOf} from '../arena/entry'
 export type V3=[number,number,number]
 export type Stand={at:V3,to:V3,fov:number}
@@ -24,7 +25,7 @@ function arena(c:Course,aspect:number):Stand{
  const [x,v]=c.spawn,z=-v,tall=aspect<1,gate=entryOf(c),jumps=c.g.filter(g=>g.k&&!g.alt).map(g=>[g.p[0],g.h+1.2,-g.p[1]]),start=[c.g[0].p[0],.5,-c.g[0].p[1]]
  let best:Stand|undefined,least=Infinity
  for(const way of [-1,1])for(const side of [4,6.5,9,12,15,18])for(const turn of [.3,.42,.54,.66,.78,.9])for(const down of [.13,.158,.19,.225])for(const fov of tall?[56,62]:[44,48,52]){
-  const ax=x+way*side;if(abs(ax)>50)continue
+  const ax=x+way*side;if(abs(ax)>floorOf(c).half+6)continue
   const at:V3=[ax,usual.up,z+usual.back],far=60,to:V3=[ax-way*far*sin(turn),usual.up-far*tan(down),at[2]-far*cos(turn)]
   const stand={at,to,fov},see=lens(stand,aspect),head=see([x,2.5,z]),foot=see([x,0,z+1.4]),s=see(start)
   let cost=abs(side-usual.side)*.03+abs(turn-usual.turn)*.5+abs(down-usual.down)*3+(fov-(tall?56:usual.fov))*.05+max(0,7-abs(ax-gate))*.14

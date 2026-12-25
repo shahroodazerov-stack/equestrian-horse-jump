@@ -1,5 +1,6 @@
 import {say} from '../../../content/text'
 import {coat} from '../../../content/coats'
+import {opened} from '../../contest'
 import {careerPages} from '../../career-pages'
 import {arrival,known,signed} from '../../career/arrival/play'
 import {farewell} from '../../career/last/play'
@@ -17,6 +18,7 @@ import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
 import {app,assists} from '../state'
 import {goHome} from './home'
+opened.laid=()=>app.disk?.career?.state?.laid
 export const career=careerPages({
  disk:()=>app.disk,store:persist,page,home:goHome,toast,
  // Jumping rounds end before three minutes, a ride across country takes longer.

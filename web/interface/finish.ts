@@ -46,7 +46,7 @@ export function ownStanding(q:{body:string,actions:string}):Standing|undefined{
  const t=heads.lastIndexOf(tr`Time`),sum=heads.lastIndexOf(tr`Total`);if(sum<0&&t<4||lines.length<2)return
  const next=box.content.querySelector('[data-act="c-next"]'),rows=lines.map((l):Row=>{
   const c=[...l.children],text=(i:number)=>c[i]?.textContent?.trim()??'',img=c[1]?.querySelector('img,svg')
-  let f=sum<0?text(t-1):text(sum);const clock=sum<0?text(t):'',at=/^(?:(\d+):)?(\d+[.,]\d+)$/.exec(clock),more=t>4&&sum<0
+  let f=sum<0?text(t-1):text(sum);const clock=sum<0?text(t):'',at=/^(?:(\d+):(?=\d)|(?=\d+[.,]))(\d+(?:[.,]\d+)?)$/.exec(clock),more=t>4&&sum<0
   // Not in the jump-off: the first round stands.
   if(sum<0&&!f&&!clock)for(let i=t-2;i>2&&!f;i--)f=/^\d/.test(text(i))?text(i):''
   return {place:+text(0)||0,flag:img?img.outerHTML:'',name:text(1),horse:text(2),...(/^\d/.test(f)?{faults:+f}:{}),clock:at?clock:'',...(at?{time:60*+(at[1]??0)+ +at[2].replace(',','.')}:{}),off:more&&!!at,you:l.classList.contains('me')}

@@ -9,6 +9,8 @@ export type Run={
  k:Craft,row:Row,site:number,side:number,low:boolean,age:number
  // From where to where, and whether another post stands at that end already.
  a:number,b:number,shutA:boolean,shutB:boolean
+ // Which ends are corners of the ring. The others stand at the gate.
+ corner?:readonly [boolean,boolean]
  r:()=>number
  // Finer work where a rider comes within arm's length of it.
  at:(x:number)=>boolean
