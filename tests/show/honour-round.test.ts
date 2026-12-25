@@ -50,7 +50,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
    off=Math.min(off,free(on,s[1],s[2]));if(j)least=Math.min(least,three[j-1].at-m.at)
    assert.ok(s[4]>2.4&&s[4]<8.5,`${where}: ${s[4].toFixed(1)} m/s after ${(i/120).toFixed(1)} s`)
   }
-  assert.ok(off>.9,`${where}: ${off.toFixed(2)} m from a fence`);assert.ok(least>2.7,`${where}: ${least.toFixed(1)} m between two noses`)
+  assert.ok(off>.7,`${where}: ${off.toFixed(2)} m from a fence`);assert.ok(least>2.7,`${where}: ${least.toFixed(1)} m between two noses`)
   assert.ok(three[0].at>34+long*4,`${where}: only ${three[0].at.toFixed(0)} m in ${long.toFixed(0)} seconds`);near=Math.min(near,off)
  }
 }

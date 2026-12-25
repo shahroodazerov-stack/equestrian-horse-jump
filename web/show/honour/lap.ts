@@ -46,9 +46,10 @@ export class Reins{
   const off=Math.atan2(x,y)-yaw,k=cos(off)<0?Math.sign(sin(off)):2*sin(off)/max(d,Math.hypot(x,y))*v/min(1.21,5.95/v)
   return max(-1,min(1,k))
  }
- // The most pace for this tick. Before a bend he takes himself back, whatever the hands ask for.
+ // The most pace for this tick. Before a bend he takes himself back, whatever the hands ask for,
+ // and goes on again when he is out of it.
  most(at:number){
-  const from=along(this.lane.way,at+1).yaw,turn=max(...[6,10,14].map(d=>abs(sin(along(this.lane.way,at+d).yaw-from))))
+  const from=along(this.lane.way,at+1).yaw,turn=max(...[-5,6,10,14].map(d=>abs(sin(along(this.lane.way,max(0,at+d)).yaw-from))))
   return .5-2.1*turn
  }
 }

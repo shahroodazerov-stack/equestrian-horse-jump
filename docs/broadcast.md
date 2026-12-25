@@ -54,7 +54,7 @@ In the country he gallops through the line and comes back to a walk on the way t
 |---|---|---|
 | The camera he rode with goes along through the line | 0.85 | |
 | `countryLens` | 2.65 | He comes towards a long lens, and one sees what five minutes of it were like |
-| `countryCrane` | 5.7 | From the height of his boot nine metres up, until he walks small into the land |
+| `countryCrane` | 5.7 | From the height of his shoulder nine metres up, until he walks small into the land under the sky |
 
 The crane stands where one sees far, and best where one of the sights of `country.ts` lies behind him. Both stay on mown ground, so no tree stands before them. The page with the result comes after 8.8 seconds.
 

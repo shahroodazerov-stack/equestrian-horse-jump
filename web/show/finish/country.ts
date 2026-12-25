@@ -56,7 +56,7 @@ export type Crane={see:(t:number,x:number,v:number)=>{at:At,to:At,fov:number,awa
 // It begins at the height of his shoulder in front of him, above the bracken, lets him go by, and
 // goes up behind him.
 // What the land is known for lies in the picture if it can be seen from there, and otherwise
-// the way into it that is the longest.
+// the way into it that is the longest. The horizon stays in the upper third of the picture.
 export function countryCrane(c:Course,path:readonly P[],g:Ground):Crane|undefined{
  const from=along(path,gone(crane[0])),end=along(path,gone(crane[1])),mid=along(path,gone(4.6)),known=country[c.land??'']??[]
  const view=(at:At,a:number)=>{
@@ -68,11 +68,12 @@ export function countryCrane(c:Course,path:readonly P[],g:Ground):Crane|undefine
  for(const far of [8.5,10.5,13])for(let k=0;k<48;k++){
   const a=k*PI/24,p:P=[mid[0]+far*sin(a),mid[1]+far*cos(a)];if(g.near(p[0],p[1])>mown)continue
   if(min(...path.map(q=>hypot(q[0]-p[0],q[1]-p[1])))<5.2)continue
-  const at=spot(g,p,2.1);if([from,mid,end].some(q=>over(g,at,spot(g,q,1.3))<0))continue
-  const high=spot(g,p,9.5),to=atan2(end[0]-p[0],end[1]-p[1]),first=atan2(from[0]-p[0],from[1]-p[1]),pan=abs(atan2(sin(to-first),cos(to-first)))
+  const at=spot(g,p,2.1),rest=hypot(end[0]-p[0],end[1]-p[1]);if([from,mid,end].some(q=>over(g,at,spot(g,q,1.3))<0))continue
+  // As high as lets one see down on him, and still leaves the sky above the land.
+  const high:At=[p[0],max(at[1]+1.6,g.height(end[0],end[1])+1.45+.3*rest),-p[1]],to=atan2(end[0]-p[0],end[1]-p[1]),first=atan2(from[0]-p[0],from[1]-p[1]),pan=abs(atan2(sin(to-first),cos(to-first)))
   // One of the sights, in the outer third of the picture at the end.
   const sight=max(0,...known.map(q=>{const d=hypot(q.at[0]-high[0],q.at[2]-high[2]),off=atan2(q.at[0]-high[0],-(q.at[2]-high[2]))-to,b=abs(atan2(sin(off),cos(off)));return d<60||d>1500||b>.5||over(g,high,[q.at[0],q.at[1]+q.tall*.3,q.at[2]],-1)<0?0:min(1,q.tall/d*6)}))
-  const price=-1.6*sight-1.3*view(high,to)+.5*max(0,pan-1.5)+abs(far-10)*.05-.1*min(2,posts(c,at,spot(g,mid,1.4)))
+  const price=-1.6*sight-1.3*view(high,to)+.5*max(0,pan-1.5)+abs(far-10)*.05+.03*max(0,18-rest)-.1*min(2,posts(c,at,spot(g,mid,1.4)))
   if(price<cost){cost=price;best={at,up:high,turn:to}}
  }
  if(!best)return
@@ -81,7 +82,7 @@ export function countryCrane(c:Course,path:readonly P[],g:Ground):Crane|undefine
   const k=ease((t-crane[0]-.5)/(crane[1]-crane[0]+.6)),eye:At=[at[0],at[1]+(up[1]-at[1])*k,at[2]]
   // While it goes up he sinks into the lower third, and above him the land opens.
   const y=g.height(x,v)+1.45,d=hypot(x-eye[0],-v-eye[2]),out=[x+sin(turn)*60,-v-cos(turn)*60],m=.05*k
-  const to:At=[x+(out[0]-x)*m,y+k*d*.15,-v+(out[1]+v)*m]
-  return {at:eye,to,fov:34+14*k,away:hypot(d,y-eye[1])}
+  const to:At=[x+(out[0]-x)*m,y+k*d*.17,-v+(out[1]+v)*m]
+  return {at:eye,to,fov:34+8*k,away:hypot(d,y-eye[1])}
  }}
 }
