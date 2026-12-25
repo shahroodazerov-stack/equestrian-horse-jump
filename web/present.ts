@@ -17,8 +17,8 @@ export function firstView(renderer:Renderer){
    failed=status===gl.WAIT_FAILED||gl.isContextLost()
   }
   if(finished)return 'ready'
-  // The first ride after a new version makes every shader. A slow computer may take a minute for it.
-  if(failed||performance.now()-start>90000)return 'failed'
+  // The first ride after a new version makes every shader. On Windows that can take minutes.
+  if(failed||performance.now()-start>300000)return 'failed'
   return 'pending'
  }}
 }

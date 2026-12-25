@@ -52,7 +52,7 @@ function picture(now:number){
    startPulse()
   }
   if(app.startWait){budget.skip();motion.reset();app.tickTime=performance.now();app.carry=0}
-  const audible=live||app.play&&app.seekSpeed===1
+  const audible=live||app.play&&app.seekSpeed<=1
   advanceRide(live)
   if(app.screen!=='riding'&&app.screen!=='replay'){return}
   if(rep&&(s[0]>=app.run.rec.ticks||app.run.finished)&&app.play)actionStop()
@@ -113,6 +113,6 @@ function picture(now:number){
    }
   }
   // The ride can have paused or ended in this very frame. Sound begun now would go on behind the page.
-  if(audible&&app.screen===(live?'riding':'replay'))app.audio.loop(false,s,app.course.id==='music'&&s[25]>=0,app.course)
+  if(audible&&app.screen===(live?'riding':'replay'))app.audio.loop(false,s,app.course.id==='music'&&s[25]>=0&&(live||app.seekSpeed===1),app.course)
  }else screenOf(app.screen)?.frame?.(now,dt)
 }

@@ -24,13 +24,13 @@ export function bar(o:Shape,line:V[],r:number|((i:number)=>number),tone:number,c
  sheet(o,rows,sides,true)
 }
 // Hangs a shape on a part of the suit: every triangle faces the way its corners look, and stays with the bone of corner `like`,
-// or with the bones that `held` names for it: four and their shares.
-export function add(g:T.BufferGeometry,o:Shape,like:number,gone:Set<number>,held?:(i:number)=>{bones:number[],shares:number[]}){
+// or with the bones that `held` names for it: four and their shares. `sewn`: where it lies in the clothes as they were sewn, seen from the eyes.
+export function add(g:T.BufferGeometry,o:Shape,like:number,gone:Set<number>,held?:(i:number)=>{bones:number[],shares:number[]},sewn?:(i:number)=>V){
  const n=g.attributes.position.count,m=o.at.length,a=v(),b=v(),c=v()
  for(const [name,from] of Object.entries(g.attributes)){
   const z=from.itemSize,all=new Float32Array((n+m)*z)
   for(let i=0;i<n;i++)for(let k=0;k<z;k++)all[i*z+k]=from.getComponent(i,k)
-  for(let i=0;i<m;i++)all.set(name==='position'?o.at[i].toArray():name==='normal'?o.up[i].toArray():name==='uv'?o.uv[i]:name==='color'?o.tint[i]:held&&name==='skinIndex'?held(i).bones:held&&name==='skinWeight'?held(i).shares:held&&name==='_rest'?[0,0,0,from.itemSize>3?from.getComponent(like,3):0].slice(0,z):Array.from({length:z},(_,k)=>from.getComponent(like,k)),(n+i)*z)
+  for(let i=0;i<m;i++)all.set(name==='position'?o.at[i].toArray():name==='normal'?o.up[i].toArray():name==='uv'?o.uv[i]:name==='color'?o.tint[i]:held&&name==='skinIndex'?held(i).bones:held&&name==='skinWeight'?held(i).shares:sewn&&name==='_rest'?[...sewn(i).toArray().map(x=>x/2),0].slice(0,z):held&&name==='_rest'?[0,0,0,from.itemSize>3?from.getComponent(like,3):0].slice(0,z):Array.from({length:z},(_,k)=>from.getComponent(like,k)),(n+i)*z)
   g.setAttribute(name,new T.BufferAttribute(all,z))
  }
  const list=(old:T.BufferAttribute,more:number[])=>{

@@ -2,6 +2,22 @@ import * as T from 'three'
 import {box,canvasTexture,mesh,rod,V} from './mesh'
 
 const black=0x17191c,cast=0x2a2d31,steel=0xaab2b6,shell=0xf1efe8
+// Both posts of a line have the same board. They get one picture, until the ring goes.
+const standing=new Map<string,T.CanvasTexture>()
+function words(finish:boolean,ink:number){
+ const key=ink+(finish?' finish':' start'),had=standing.get(key);if(had)return had
+ const art=canvasTexture(1024,426,c=>{
+  c.fillStyle='#f4f2ec';c.fillRect(0,0,1024,426)
+  const base='#'+ink.toString(16).padStart(6,'0')
+  c.fillStyle=base;c.fillRect(0,0,1024,74);c.fillRect(0,404,1024,22)
+  c.textBaseline='middle';c.textAlign='center';c.letterSpacing='4px'
+  c.fillStyle='#15181d';c.font='800 226px "Helvetica Neue",Arial,sans-serif';c.fillText(finish?'FINISH':'START',514,250,930);c.letterSpacing='0px'
+  if(finish)for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(const at of [0,936]){c.fillStyle=(i+j)%2?'#15181d':'#f4f2ec';c.fillRect(at+j*44,102+i*70,44,70)}
+  // Rain leaves a little dust under the band and along the lower edge.
+  const dust=c.createLinearGradient(0,330,0,426);dust.addColorStop(0,'#8a775800');dust.addColorStop(1,'#8a775848');c.fillStyle=dust;c.fillRect(0,330,1024,96)
+ })
+ art.anisotropy=8;standing.set(key,art);art.addEventListener('dispose',()=>{if(standing.get(key)===art)standing.delete(key)});return art
+}
 // One of the pair of photocells that stop the clock, at the height of a
 // horse's chest. Where the place has no sign of its own for the line, see
 // web/arena/ring-line.ts, a board stands beside it on wire legs, clear of the
@@ -26,18 +42,7 @@ export function timePost(local:T.Group,p:T.Group,x:number,side:number,finish:boo
  const u=x+side*.62,W=.72,H=.30,y=.66
  for(const s of [-1,1])rod(p,steel,V(u+s*.24,-.02,0),V(u+s*.24,y+.10,0),.0075,.0075,10)
  box(p,shell,u,y,0,W,H,.016);box(p,cast,u,y,0,W+.012,H+.012,.010)
- const art=canvasTexture(1024,426,c=>{
-  c.fillStyle='#f4f2ec';c.fillRect(0,0,1024,426)
-  const base='#'+ink.toString(16).padStart(6,'0')
-  c.fillStyle=base;c.fillRect(0,0,1024,74);c.fillRect(0,404,1024,22)
-  c.textBaseline='middle';c.textAlign='center';c.letterSpacing='4px'
-  c.fillStyle='#15181d';c.font='800 226px "Helvetica Neue",Arial,sans-serif';c.fillText(finish?'FINISH':'START',514,250,930);c.letterSpacing='0px'
-  if(finish)for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(const at of [0,936]){c.fillStyle=(i+j)%2?'#15181d':'#f4f2ec';c.fillRect(at+j*44,102+i*70,44,70)}
-  // Rain leaves a little dust under the band and along the lower edge.
-  const dust=c.createLinearGradient(0,330,0,426);dust.addColorStop(0,'#8a775800');dust.addColorStop(1,'#8a775848');c.fillStyle=dust;c.fillRect(0,330,1024,96)
- })
- art.anisotropy=8
- const face=new T.MeshStandardMaterial({map:art,roughness:.46})
+ const face=new T.MeshStandardMaterial({map:words(finish,ink),roughness:.46})
  for(const sign of [1,-1]){
   const panel=mesh(local,new T.PlaneGeometry(W-.012,H-.012),face,u,y,.0086*sign)
   panel.rotation.y=sign>0?0:Math.PI

@@ -72,8 +72,8 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  // of the total bend. Keep the elbow on its natural side of the chord.
  // carry gives the knee more of it in the swing of a canter.
  let fold=bound(freedom*(fore?.854+.124*unfold-.11*carry:.695),fore?.92-.48*tuck+.22*unfold-.13*carry:.975,.21)
- // Under his weight the knee is straight: whatever the leg is too long by, the elbow takes.
- if(lock)fold+=lock*(bound(.985*freedom,1.31,.21)-fold)
+ // Under his weight the knee is straight: whatever the leg is too long by, the elbow takes, also at the bottom of a steep landing.
+ if(lock)fold+=lock*(bound(.985*freedom,1.42,.21)-fold)
  // As the fetlock streams behind the quarters, keep the stifle
  // forward. Otherwise the hock rises into the rump and the gaskin
  // disappears. Transfer some of the bend from the hock to the stifle.

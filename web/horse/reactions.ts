@@ -282,7 +282,11 @@ export type Back={rise:number,push:number,roll:number,side:number,turn:number,ac
 // The rider on foot beside the horse: his joints in the world, where the irons hang, where he
 // holds each rein, and what his face does. See web/career/last/afoot.ts.
 export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,went?:number,rose?:{tick:number,had:number},gasp?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+// What a horse in the row of a prize-giving has about him: how much more the day is than he can stand still through, the
+// seconds since the stand last went up, and something that comes up to him: how far to his left it is, in radians, and
+// how much he wants to see it, 0 to 1.
+export type Row={thrill:number,rung:number,to?:number,keen?:number}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,went?:number,rose?:{tick:number,had:number},gasp?:number,told?:Rode,row?:Row,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 // How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
 export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
 // And how hard his flanks go, from 0 as ever to 1.

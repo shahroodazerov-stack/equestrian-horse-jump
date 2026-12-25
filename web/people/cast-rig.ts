@@ -43,6 +43,8 @@ export function path(stops:readonly Stop[]):Path{
 }
 type Plant={x:number,z:number,turn:number,on:number,off:number}
 export type Steps=[Plant[],Plant[]]
+// No two steps are alike: this one a finger's breadth longer, that one a little further out, and each foot turned as it comes.
+const uneven=(n:number,j:number,go:number)=>{const k=clip((go-.12)/.3),h=(a:number)=>{const x=sin(n*12.99+j*37.7+a)*4375.85;return 2*(x-floor(x))-1};return [k*.020*h(1),k*.009*h(2),k*.045*h(3)]}
 // Feet for a path: left and right in turn, each set down where the hips will be over it in the middle of
 // its time on the ground. Where that is where it stands already, it stays.
 export function steps(way:Path,from:number,to:number,pace=.54,wide=.085,first=0):Steps{
@@ -50,7 +52,7 @@ export function steps(way:Path,from:number,to:number,pace=.54,wide=.085,first=0)
  for(const j of [0,1]){
   const side=j?1:-1;let last:Plant|undefined
   for(let on=from+(j^first?pace:0)-round;on<to;on+=round){
-   const p=way(on+stance*.5),v=hypot(way(on+stance).x-way(on).x,way(on+stance).z-way(on).z),apart=wide+(v<.12?.018:0),toe=p.turn-side*(v<.12?.19:.10),x=p.x+side*apart*sin(p.turn),z=p.z+side*apart*cos(p.turn)
+   const p=way(on+stance*.5),v=hypot(way(on+stance).x-way(on).x,way(on+stance).z-way(on).z),apart=wide+(v<.12?.018:0),[on_,out_,turn_]=uneven(Math.round((on-from)/pace),j,v),toe=p.turn-side*(v<.12?.19:.10)+turn_,c=cos(p.turn),s=sin(p.turn),x=p.x+side*(apart+out_)*s+on_*c,z=p.z+side*(apart+out_)*c-on_*s
    if(last&&hypot(last.x-x,last.z-z)<.055&&abs(near(toe-last.turn))<.16){last.off=on+stance;continue}
    if(last)last.off=min(last.off,on-round*.36)
    last={x,z,turn:last?last.turn+near(toe-last.turn):toe,on,off:on+stance};out[j].push(last)
@@ -64,32 +66,35 @@ export function steps(way:Path,from:number,to:number,pace=.54,wide=.085,first=0)
 export function strides(way:Path,from:number,to:number,pace:(t:number)=>number,share:(t:number)=>number,wide=.085,first=0):Steps{
  const out:Steps=[[],[]],at=[from];while(at.at(-1)!<to)at.push(at.at(-1)!+pace(at.at(-1)!))
  for(let k=0;k<at.length-2;k++){
-  const j=(k+first)%2,side=j?1:-1,on=at[k],stance=(at[k+2]-on)*share(on),p=way(on+stance*.46),v=hypot(way(on+stance).x-way(on).x,way(on+stance).z-way(on).z)/stance,apart=wide*(v>2.4?.55:1)+(v<.15?.018:0),toe=p.turn-side*(v<.15?.19:v>2.4?.03:.10),x=p.x+side*apart*sin(p.turn),z=p.z+side*apart*cos(p.turn),last=out[j].at(-1)
+  const j=(k+first)%2,side=j?1:-1,on=at[k],stance=(at[k+2]-on)*share(on),p=way(on+stance*.46),v=hypot(way(on+stance).x-way(on).x,way(on+stance).z-way(on).z)/stance,apart=wide*(v>2.4?.55:1)+(v<.15?.018:0),[on_,out_,turn_]=uneven(k,j,v*stance),toe=p.turn-side*(v<.15?.19:v>2.4?.03:.10)+turn_,c=cos(p.turn),s=sin(p.turn),x=p.x+side*(apart+out_)*s+on_*c,z=p.z+side*(apart+out_)*c-on_*s,last=out[j].at(-1)
   if(last&&hypot(last.x-x,last.z-z)<.055&&abs(near(toe-last.turn))<.16){last.off=on+stance;continue}
   out[j].push({x,z,turn:last?last.turn+near(toe-last.turn):toe,on,off:on+stance})
  }
  for(const l of out)if(l.length)l.at(-1)!.off=1e9
  return out
 }
-export type Foot={x:number,z:number,turn:number,up:number,roll:number,held:number}
-// One foot at a second. `roll` above 0 is the heel up, below 0 the toes. `held` is how much it carries.
+export type Foot={x:number,z:number,turn:number,up:number,roll:number,held:number,lands:number}
+// One foot at a second. `roll` above 0 is the heel up, below 0 the toes. `held` is how much it carries, `lands` how
+// much of his weight is just coming down on it.
 export function footAt(list:readonly Plant[],t:number):Foot{
  let i=list.length-1;while(i>0&&list[i].on>t)i--
  const a=list[i],b=list[i+1],size=(p?:Plant,q?:Plant)=>p&&q?clip(hypot(p.x-q.x,p.z-q.z)/.62):0,came=size(list[i-1],a),goes=size(a,b)
  if(!b||t<=a.off){
   // The heel comes first, the foot rolls down, and before it leaves the heel goes up.
+  // The weight comes over with it: all at once, the hips jumped two centimetres to the side at every step.
   const down=came*(1-ease((t-a.on)/.13)),up=b?ease((t-a.off+.24)/.24):0
-  return {x:a.x,z:a.z,turn:a.turn,up:0,roll:-.26*down+up*(.12+.50*goes),held:1-up*.8}
+  return {x:a.x,z:a.z,turn:a.turn,up:0,roll:-.26*down+up*(.12+.50*goes),held:(1-up)*(came?ease((t-a.on)/.13):1),lands:came*ease((t-a.on)/.10)*(1-ease((t-a.on-.10)/.24))}
  }
  const u=clip((t-a.off)/(b.on-a.off)),k=ease(u*.94+.03),high=sin(PI*u)
- return {x:mix(a.x,b.x,k),z:mix(a.z,b.z,k),turn:mix(a.turn,b.turn,k),up:(.028+.052*goes)*high**.8,roll:(.12+.50*goes)*(1-ease(u/.55))*(1+.3*high)-.26*goes*ease((u-.55)/.45),held:0}
+ return {x:mix(a.x,b.x,k),z:mix(a.z,b.z,k),turn:mix(a.turn,b.turn,k),up:(.028+.052*goes)*high**.8,roll:(.12+.50*goes)*(1-ease(u/.55))*(1+.3*high)-.26*goes*ease((u-.55)/.45),held:0,lands:0}
 }
 
 // ---- Hands ------------------------------------------------------------------------------
 // `at` is what the hand is at: a point `reach` metres from the wrist along the fingers and `off`
 // metres out of the palm. `to` is where the fingers point, `palm` where the palm looks, `curl` how far the
-// fingers close (1 is a fist), `thumb` how far the thumb comes over, `pinch` how far its tip lies in front of the fingers, to hold something flat, `out` where the elbow goes.
-export type Hold={at:T.Vector3,to:T.Vector3,palm:T.Vector3,reach?:number,off?:number,curl?:number,thumb?:number,pinch?:number,out?:T.Vector3}
+// fingers close (1 is a fist), `thumb` how far the thumb comes over, `pinch` how far its tip lies in front of the fingers, to hold something flat, `open` how far
+// the fingers of an open hand stand apart (1 is wide), `out` where the elbow goes.
+export type Hold={at:T.Vector3,to:T.Vector3,palm:T.Vector3,reach?:number,off?:number,curl?:number,thumb?:number,pinch?:number,open?:number,out?:T.Vector3}
 // A hold for a second. Several in turn, each with the second at which the hand sets out for it and how long it takes.
 export type Turn=readonly [at:number,long:number,hold:(t:number,me:Rig)=>Hold|undefined]
 export type Look=readonly [at:number,long:number,what:(t:number,me:Rig)=>T.Vector3]
@@ -99,7 +104,8 @@ export type Doing={
  // `toes`: how far the heels are off the ground, in radians, for whoever has to reach up.
  face?:(f:Float32Array)=>void,heed?:number,arms?:number // how far the arms swing at the walk
 }
-export type Person={who:string,heel?:number,ball:number,wide?:number,belly?:number,apart?:number,slack?:number,beat:number}
+// `tuck`: how far the seat goes under. The young man's body was made with a hollow back, and at the walk his jacket stood out behind.
+export type Person={who:string,heel?:number,ball:number,wide?:number,belly?:number,apart?:number,slack?:number,beat:number,tuck?:number}
 const basis=new T.Matrix4()
 const framed=(x:T.Vector3,z:T.Vector3)=>{const a=x.clone().normalize(),c=z.clone().addScaledVector(a,-a.dot(z)).normalize();return new T.Quaternion().setFromRotationMatrix(basis.makeBasis(a,V().crossVectors(c,a),c))}
 // Along a bow round the shoulder, never through it.
@@ -143,9 +149,10 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
   // The same place at rest, but it stays with the trunk: what lies round the neck does not turn with the head.
   nape(x:number,y:number,z:number){return V(x,y,z).add(J[5]).sub(J[3]).applyQuaternion(Q[3]).add(A[3])},
   skullward(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5])},
-  hang(j:number,swing=0):Hold{
+  // `hand` is where the hand is in its swing: it hangs from the wrist and comes after the arm.
+  hang(j:number,swing=0,hand=swing):Hold{
    const s=j?1:-1,a=arm[j],sh=A[a.u],k=.965*a.length,wideOut=(me.apart??.10)
-   return {at:sh.clone().add(V(.045+.36*swing*k,-k*cos(.30*swing)-.10+.05*max(0,swing),s*wideOut)),to:V(.16+.55*max(0,swing),-1,.02*s),palm:V(.10,.0,-s),reach:.10,curl:.34,thumb:.35,out:V(-1,-.05,s*.35)}
+   return {at:sh.clone().add(V(.045+.36*swing*k,-k*cos(.30*swing)-.10+.05*max(0,swing),s*wideOut)),to:V(.16+.55*max(0,swing)+.55*(hand-swing),-1,.02*s),palm:V(.10,.0,-s),reach:.10,curl:.34,thumb:.35,out:V(-1,-.05,s*.35)}
   },
   pose(t:number,d:Doing,place:{x:number,z:number,turn:number},far:number,shade=1,dark=0){
    const p=d.path(t),{beat}=me;self.root=p
@@ -153,15 +160,20 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
    // ---- The hips: over the feet, towards the one that carries, as high as the straighter leg allows.
    const mine=feet.map(f=>self.own(V(f.x,0,f.z))),c0=feet[0].held+.02,c1=feet[1].held+.02,over=(c1-c0)/(c0+c1),walking=clip(hypot(d.path(t+.15).x-d.path(t-.15).x,d.path(t+.15).z-d.path(t-.15).z)/.3)
    const slow=sin(t*.37+beat*5)+.5*sin(t*.61+beat*9),shift=mix((d.side??0)+.012*slow*(d.sway??1),.024*over,walking),mid=(mine[0].x+mine[1].x)/2,hip=V(mix(mid*.75,.012,walking),0,mix((mine[0].z+mine[1].z)/2+shift,shift,walking))
-   const swing=(feet[0].x-feet[1].x)*cos(p.turn)-(feet[0].z-feet[1].z)*sin(p.turn),stride=clip(swing/.62,-1,1),lean=d.lean??0,tip=-1.35*shift*(1-.4*walking)
+   const swing=(feet[0].x-feet[1].x)*cos(p.turn)-(feet[0].z-feet[1].z)*sin(p.turn),stride=clip(swing/.62,-1,1)
+   // A body has weight. Whoever sets off falls forward into the first step, whoever stops sits back, and in a bend one leans in.
+   const h_=.2,was_=d.path(t-h_),will=d.path(t+h_),ax=(was_.x+will.x-2*p.x)/h_/h_,az=(was_.z+will.z-2*p.z)/h_/h_,ct=cos(p.turn),st=sin(p.turn),gives=(a:number,most:number)=>most*Math.tanh(.75*a/9.81/most)
+   const lean=(d.lean??0)+gives(ct*ax-st*az,.12),tip=-1.35*shift*(1-.4*walking),bends=gives(st*ax+ct*az,.07)
+   // The hips go with the feet. The shoulders come a little after them, then the arms, and the hands last of all.
+   const later=(late:number)=>{const [l,r]=d.steps.map(q=>footAt(q,t-late));return {swing:clip(((l.x-r.x)*ct-(l.z-r.z)*st)/.62,-1,1),lands:l.lands+r.lands}},shoulders=later(.05),arms_=later(.08),hands_=later(.15)
    const breath=sin(t*(1.25+.3*sin(beat*7))+beat*7)
-   Q[0].setFromAxisAngle(Y,-.10*stride*walking).multiply(q.setFromAxisAngle(V(1,0,0),tip)).multiply(q.setFromAxisAngle(V(0,0,1),-.35*lean))
+   Q[0].setFromAxisAngle(Y,-.10*stride*walking).multiply(q.setFromAxisAngle(V(1,0,0),tip+.5*bends)).multiply(q.setFromAxisAngle(V(0,0,1),-.35*lean+(me.tuck??0)))
    const ankles=feet.map((f,j)=>{
     const roll=(lie&&f.roll<0?f.roll*.2:f.roll)+lie+(d.toes??0)*(1-clip(f.up*20)),a=near(f.turn-p.turn),c=ahead(a),ball=max(.05,me.ball),pivot=roll>=0?ball:-.045,sx=-pivot,sy=sole,r=roll
     // About the ball while the heel is up, about the heel while the toes are.
     const x=pivot+sx*cos(r)+sy*sin(r),y=-sx*sin(r)+sy*cos(r);return {at:V(mine[j].x+c.x*x,y+f.up,mine[j].z+c.z*x),turn:a,roll:r}
    }),hips=leg.map(l=>J[l.u].clone().applyQuaternion(Q[0]).add(hip))
-   const room=leg.map((l,j)=>{const g=ankles[j].at,w=(l.thigh+l.shin)*(1-.006-(me.slack??.004)-.010*(1-feet[j].held)-.012*walking);return g.y+sqrt(max(.04,w*w-(g.x-hips[j].x)**2-(g.z-hips[j].z)**2))-hips[j].y}),soft=.010
+   const room=leg.map((l,j)=>{const g=ankles[j].at,w=(l.thigh+l.shin)*(1-.006-(me.slack??.004)-.010*(1-feet[j].held)-.012*walking-.017*feet[j].lands);return g.y+sqrt(max(.04,w*w-(g.x-hips[j].x)**2-(g.z-hips[j].z)**2))-hips[j].y}),soft=.010
    hip.y=-soft*Math.log(exp(-room[0]/soft)+exp(-room[1]/soft))-(d.low??0);for(const h of hips)h.y+=hip.y
    A[0].copy(J[0]).applyQuaternion(Q[0]).add(hip)
    for(const [j,l] of leg.entries()){
@@ -169,12 +181,12 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     Q[l.u].copy(framed(joint.clone().sub(hips[j]),side)).multiply(l.Ru.clone().invert());Q[l.l].copy(framed(g.at.clone().sub(joint),side)).multiply(l.Rl.clone().invert());Q[l.f].setFromAxisAngle(Y,g.turn).multiply(q.setFromAxisAngle(V(0,0,1),-g.roll));A[l.u].copy(hips[j]);A[l.l].copy(joint);A[l.f].copy(g.at)
    }
    // ---- The trunk. The shoulders go against the hips, and a little after the head.
-   const goal=self.goal(t,d.looks,.0),slowly=self.goal(t-.10,d.looks,.55),/* What is straight behind turns nobody's head. */eye0=V(hip.x+.05,high+eyes.y-(d.low??0),hip.z),aim=(g:T.Vector3)=>{const v=self.own(g).sub(eye0);const y=Math.atan2(-v.z,v.x),behind=ease((PI-abs(y))/1.1);return [y*behind,Math.atan2(v.y,hypot(v.x,v.z))*behind]},[ya,pi]=aim(slowly),turned=.95*Math.tanh(ya/1.25),twist=(d.twist??0)+.30*turned+.16*stride*walking
+   const goal=self.goal(t,d.looks,.0),slowly=self.goal(t-.10,d.looks,.55),/* What is straight behind turns nobody's head. */eye0=V(hip.x+.05,high+eyes.y-(d.low??0),hip.z),aim=(g:T.Vector3)=>{const v=self.own(g).sub(eye0);const y=Math.atan2(-v.z,v.x),behind=ease((PI-abs(y))/1.1);return [y*behind,Math.atan2(v.y,hypot(v.x,v.z))*behind]},[ya,pi]=aim(slowly),turned=.95*Math.tanh(ya/1.25),twist=(d.twist??0)+.30*turned+.16*shoulders.swing*walking
    for(const b of [1,2,3]){
-    const u=carrier[b],k=[0,.30,.35,.35][b];Q[b].copy(Q[u]).multiply(q.setFromAxisAngle(Y,k*twist+(b===1?.10*stride*walking:0))).multiply(q.setFromAxisAngle(V(1,0,0),-[0,.5,.55,.5][b]*tip*.95)).multiply(q.setFromAxisAngle(V(0,0,1),-[0,.25,.40,.35][b]*lean+(b===3?.010*breath:0)));A[b].subVectors(J[b],J[u]).applyQuaternion(Q[u]).add(A[u])
+    const u=carrier[b],k=[0,.30,.35,.35][b];Q[b].copy(Q[u]).multiply(q.setFromAxisAngle(Y,k*twist+(b===1?.10*shoulders.swing*walking:0))).multiply(q.setFromAxisAngle(V(1,0,0),-[0,.5,.55,.5][b]*tip*.95+.25*bends)).multiply(q.setFromAxisAngle(V(0,0,1),-[0,.25,.40,.35][b]*lean-[0,.45,.45,.10][b]*(me.tuck??0)+(b===3?.010*breath:0)));A[b].subVectors(J[b],J[u]).applyQuaternion(Q[u]).add(A[u])
    }
    // ---- The head: a third in the neck.
-   const chest=Math.atan2(-V(1).applyQuaternion(Q[3]).z,V(1).applyQuaternion(Q[3]).x),yaw=chest+1.10*Math.tanh((near(ya)-chest)/1.15)+.020*sin(t*.9+beat*3)+.012*sin(t*2.1+beat),pitch=.62*Math.tanh(pi/.66)*.86+(d.chin??0)+(d.nod??0)+.010*sin(t*1.3+beat*4)
+   const chest=Math.atan2(-V(1).applyQuaternion(Q[3]).z,V(1).applyQuaternion(Q[3]).x),yaw=chest+1.10*Math.tanh((near(ya)-chest)/1.15)+.020*sin(t*.9+beat*3)+.012*sin(t*2.1+beat),pitch=.62*Math.tanh(pi/.66)*.86+(d.chin??0)+(d.nod??0)+.010*sin(t*1.3+beat*4)-.022*shoulders.lands
    const head=new T.Quaternion().setFromAxisAngle(Y,yaw).multiply(q.setFromAxisAngle(V(0,0,1),pitch)).multiply(q.setFromAxisAngle(V(1,0,0),(d.tilt??0)+.012*sin(t*.7+beat*2)))
    Q[4].copy(Q[3]).slerp(head,.42);A[4].subVectors(J[4],J[3]).applyQuaternion(Q[3]).add(A[3]);Q[5].copy(head);A[5].subVectors(J[5],J[4]).applyQuaternion(Q[4]).add(A[4])
    self.eye.copy(self.out(eyes.clone().sub(J[5]).applyQuaternion(Q[5]).add(A[5])))
@@ -184,12 +196,12 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     // The collar bone goes up and forward with a hand that reaches far.
     const base=(lift:number,push:number)=>{Q[a.c].copy(Q[3]).multiply(q.setFromAxisAngle(V(1,0,0),-s*lift)).multiply(q.setFromAxisAngle(Y,s*push));A[a.c].subVectors(J[a.c],J[3]).applyQuaternion(Q[3]).add(A[3]);A[a.u].subVectors(J[a.u],J[a.c]).applyQuaternion(Q[a.c]).add(A[a.c])}
     base(.012*breath,0)
-    const relaxed=()=>self.hang(j,(j?1:-1)*stride*walking*(d.arms??1)*.8+.03*breath)
-    const wristOf=(h:Hold)=>{const turn=framed(h.to,h.palm),R=turn.clone().multiply(a.Rh.clone().invert()),to=h.to.clone().normalize(),palm=h.palm.clone().addScaledVector(to,-to.dot(h.palm)).normalize();return {R,w:h.at.clone().addScaledVector(to,-(h.reach??.10)).addScaledVector(palm,-(h.off??.012)),curl:h.curl??.3,thumb:h.thumb??.3,pinch:h.pinch??0,out:(h.out??V(-.5,-1,s*.35)).clone().normalize()}}
+    const free=(j?1.05:-.95)*walking*(d.arms??1)*.8,relaxed=()=>self.hang(j,arms_.swing*free+.03*breath,hands_.swing*free+.03*breath)
+    const wristOf=(h:Hold)=>{const turn=framed(h.to,h.palm),R=turn.clone().multiply(a.Rh.clone().invert()),to=h.to.clone().normalize(),palm=h.palm.clone().addScaledVector(to,-to.dot(h.palm)).normalize();return {R,w:h.at.clone().addScaledVector(to,-(h.reach??.10)).addScaledVector(palm,-(h.off??.012)),curl:h.curl??.3,thumb:h.thumb??.3,pinch:h.pinch??0,open:h.open??.4,out:(h.out??V(-.5,-1,s*.35)).clone().normalize()}}
     const inside=(h?:Hold)=>h?wristOf(h):wristOf(relaxed())
     let i=list.length-1;while(i>=0&&list[i][0]>t)i--
     let now=inside(i>=0?list[i][2](t,self as Rig):undefined)
-    if(i>=0){const k=ease((t-list[i][0])/list[i][1]);if(k<1){const was=inside(i>0?list[i-1][2](t,self as Rig):undefined),sh=A[a.u];now={R:was.R.clone().slerp(now.R,k),w:bow(was.w.clone().sub(sh),now.w.clone().sub(sh),k,V(1,-.1,s*.2).normalize()).add(sh),curl:mix(was.curl,now.curl,k),thumb:mix(was.thumb,now.thumb,k),pinch:mix(was.pinch,now.pinch,k),out:was.out.clone().lerp(now.out,k).normalize()}}}
+    if(i>=0){const k=ease((t-list[i][0])/list[i][1]);if(k<1){const was=inside(i>0?list[i-1][2](t,self as Rig):undefined),sh=A[a.u];now={R:was.R.clone().slerp(now.R,k),w:bow(was.w.clone().sub(sh),now.w.clone().sub(sh),k,V(1,-.1,s*.2).normalize()).add(sh),curl:mix(was.curl,now.curl,k),thumb:mix(was.thumb,now.thumb,k),pinch:mix(was.pinch,now.pinch,k),open:mix(was.open,now.open,k),out:was.out.clone().lerp(now.out,k).normalize()}}}
     const v=now.w.clone().sub(A[a.u]),far_=v.length()/a.length;base(.012*breath+.30*clip((v.y/a.length+.15)/.9)*clip((far_-.55)/.4),.34*clip((v.x/a.length-.35)/.6)*clip((far_-.75)/.25))
     const end=now.w.clone(),{joint,out,n}=between(A[a.u],end,a.upper,a.fore,now.out);self.short[j]=end.distanceTo(now.w);const hinge=V().crossVectors(out,n)
     Q[a.u].copy(framed(joint.clone().sub(A[a.u]),hinge)).multiply(a.Ru.clone().invert());A[a.l].copy(joint);Q[a.l].copy(framed(end.clone().sub(joint),hinge)).multiply(a.Rl.clone().invert());A[a.h].copy(end)
@@ -199,7 +211,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     Q[a.f].copy(now.R).multiply(q.setFromAxisAngle(a.close,.95*now.curl));Q[a.t].copy(Q[a.f]).multiply(q.setFromAxisAngle(a.close,1.75*now.curl));Q[a.th].copy(now.R).multiply(q.setFromAxisAngle(a.along,(j?-1:1)*.75*now.thumb)).multiply(q.setFromAxisAngle(a.close,.30*now.thumb)).slerp(q.copy(now.R).multiply(a.over),now.pinch)
     for(const b of [a.f,a.th])A[b].subVectors(J[b],J[a.h]).applyQuaternion(Q[a.h]).add(A[a.h]);A[a.t].subVectors(J[a.t],J[a.f]).applyQuaternion(Q[a.f]).add(A[a.f])
     // No hand has four fingers in one line, unless it holds something flat.
-    him.hand(j,(1-.85*now.pinch)*(.55+.9*clip(now.curl)*(1-.55*clip(now.curl))),clip(.75-1.6*now.curl)*(1-now.pinch)*.9);self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
+    him.hand(j,(1-.85*now.pinch)*(.55+.9*clip(now.curl)*(1-.55*clip(now.curl))),clip(.75-1.6*now.curl)*(1-now.pinch)*.9*now.open);self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
    }
    // ---- What the shader reads.
    // One turn can be written in two ways. Where a bone is written the other way round than the one that carries it, the skin between

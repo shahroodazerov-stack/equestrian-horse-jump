@@ -10,14 +10,14 @@ const {sin,cos,PI,abs,sqrt,hypot}=Math,V=(x:number,y:number,z:number)=>new T.Vec
 type Piece={x:number,y:number,R:number,arc:number,turn:number}
 // Logs of many sizes that have come to rest against each other between two posts. They start anywhere and push each other
 // out of the way until nobody overlaps much, so there is no grid to be seen and the gaps are where they are in a real pile.
-function stack(r:()=>number,x0:number,x1:number,y0:number,y1:number){
+export function stack(r:()=>number,x0:number,x1:number,y0:number,y1:number,thin=.044,more=.052){
  const list:Piece[]=[];let left=(x1-x0)*(y1-y0)*.845
- while(left>0){const R=.044+.052*r()**1.4,q=r();left-=PI*R*R;list.push({x:x0+R+(x1-x0-2*R)*r(),y:y0+R+(y1-y0-2*R)*r(),R,arc:q<.42?2*PI:q<.62?PI*(.92+.12*r()):PI*(.42+.24*r()),turn:6.28*r()})}
+ while(left>0){const R=thin+more*r()**1.4,q=r();left-=PI*R*R;list.push({x:x0+R+(x1-x0-2*R)*r(),y:y0+R+(y1-y0-2*R)*r(),R,arc:q<.42?2*PI:q<.62?PI*(.92+.12*r()):PI*(.42+.24*r()),turn:6.28*r()})}
  for(let step=0;step<90;step++){
   list.sort((a,b)=>a.x-b.x)
   for(let i=0;i<list.length;i++){
    const a=list[i];if(step<50)a.y-=.0012
-   for(let j=i+1;j<list.length&&list[j].x-a.x<.2;j++){
+   for(let j=i+1;j<list.length&&list[j].x-a.x<2*(thin+more)+.01;j++){
     const b=list[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy)||1e-4,over=(a.R+b.R-d)*.48;if(over<=0)continue
     a.x-=dx/d*over;a.y-=dy/d*over;b.x+=dx/d*over;b.y+=dy/d*over}
    a.x=Math.min(x1-a.R,Math.max(x0+a.R,a.x));a.y=Math.min(y1-a.R,Math.max(y0+a.R,a.y))}}
