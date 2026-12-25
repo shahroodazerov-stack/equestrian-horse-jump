@@ -69,7 +69,7 @@ export function groomed(own:Groom,head:T.Bone,back:T.Bone,tones:{root:T.Color,ti
      sky+=besideLens()*.5*max(0.,dot(n,normalize(geometryViewDir)));reflectedLight.indirectDiffuse+=sky*.31831*dye_*open_;reflectedLight.indirectSpecular+=sky*.31831*shine*(.014+.05*wet_)*open_;}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'groom-2-'+K
+ m.customProgramCacheKey=()=>'groom-4-'+K
  const o=new T.Mesh(g,m),eye=new T.Vector3(),him=new T.Vector3(),place=new T.Matrix4();o.name='Rider single hairs';o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true
  o.onBeforeRender=(_r,_s,camera)=>{
   him.set(...mid).applyMatrix4(place.multiplyMatrices(o.matrixWorld,head.matrix));const near=eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(him),brief=economy(false);economy(brief)

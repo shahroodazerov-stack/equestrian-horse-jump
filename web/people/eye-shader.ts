@@ -77,6 +77,8 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
       vec3 sky=soft_(r)*.31831;
      #endif
      vec3 ground=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz)*.31831;
+     // A lawn before a low sun drew a green line round the iris. Most of it lies behind the horse, the lap and the lashes.
+     sky=mix(dot(sky,vec3(.30,.55,.15))*vec3(1.03,1.,.94),sky,.35);
      sky=mix(sky,ground*vec3(.10,.10,.12),under);
      return mix(sky,flesh_*ground*1.2,smoothstep(-.75,-1.15,el+.35*max(0.,-az)));
     }`)
@@ -104,7 +106,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     float out_=smoothstep(.50,1.05,abs(t_)),thin=exp(-pow((th-LIM-.03)/.10,2.));
     vec3 white=mix(vec3(.415,.365,.315),vec3(.30,.305,.310),.6*thin);white=mix(white,vec3(.47,.265,.215),.72*out_);
     float vein=smoothstep(.030,.0,abs(nn(b_*vec3(9.,31.,13.)+2.5*nn(b_*9.))-.5))*smoothstep(.48,.95,th)*exp(-length(fwidth(b_))*30.);
-    white=mix(white,vec3(.42,.09,.06),.62*vein);white*=(.94+.10*nn(b_*17.))*mix(vec3(1.),vec3(.62,.53,.43),clamp((.50-flesh_.r)*3.,0.,1.));
+    white=mix(white,vec3(.42,.09,.06),.62*vein);white*=(.94+.10*nn(b_*17.))*mix(vec3(1.),vec3(.80,.72,.61),clamp((.50-flesh_.r)*3.,0.,1.));
     // Water in the eyes: the white reddens first, from the corners and from below.
     float full_=min(abs(tears),1.);white=mix(white,vec3(.47,.215,.17),full_*(.16+.34*smoothstep(.35,.0,dd)+.24*out_+.35*vein));
     // The small pink mound in the inner corner.
@@ -132,7 +134,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2*stand_+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
-     vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
+     vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.45*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
      reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
      // from the lens, but it is kept where a photographer wants it, high at the edge of the iris and never in the pupil,
@@ -157,6 +159,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-9'
+ m.customProgramCacheKey=()=>'living-eye-13'
  return m
 }

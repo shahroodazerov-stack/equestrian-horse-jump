@@ -124,7 +124,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
  if(out.at>=cuts.end&&!again.coming()){stop();return}
  if(!canDraw())return
  discardDraw()
- const at=motion.sample(s,carry),room=beside()
+ const at=motion.sample(s,carry,run.rec.version),room=beside()
  // Behind the horse the picture moves over before the plate is read.
  moved=app.cfg.reduced?1:Math.min(1,moved+dt*3.5);app.view.optics.side=moved*(room.x-.5)
  const next=out.at>=cuts.face&&out.at<cuts.by&&long?'face':(shot||high)&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}
