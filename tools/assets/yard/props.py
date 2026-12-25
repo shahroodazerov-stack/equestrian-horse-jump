@@ -286,7 +286,7 @@ def flat_hand(g='palm'):
     add('glove',v,f,np.stack([v[:,0]/.35,v[:,2]/.35+.3*(v[:,1]>-.004)],1),np.tile([.5,.5,1,.5],(len(v),1)),n,group=g)
 flat_hand();shade(['palm'],.03,40,False)
 # ------------------------------------------- the hand, from the rider's own glove
-j,acc=read(HERE+'/public/rider/marta.glb')
+j,acc=read(HERE+'/public/rider/marta-suit.glb')
 for me,p in [(m_,q) for m_ in j['meshes'] for q in m_['primitives']]:
     if (p.get('extras') or me.get('extras') or {}).get('part')!='hide':continue
     b=p['attributes'];V=acc(b['POSITION']).astype(float);JI=acc(b['JOINTS_0']).astype(int);WW=acc(b['WEIGHTS_0']);T=acc(p['indices']).reshape(-1,3).astype(int);m=(WW*((JI==26)|(JI==25))).sum(1)>.5;T=T[m[T].all(1)];ids,inv=np.unique(T,return_inverse=True);T=inv.reshape(-1,3);V=V[ids];UV=acc(b['TEXCOORD_0']).astype(float)[ids];N_=acc(b['NORMAL']).astype(float)[ids][:,:3];C=acc(b['COLOR_0']).astype(float)[ids]

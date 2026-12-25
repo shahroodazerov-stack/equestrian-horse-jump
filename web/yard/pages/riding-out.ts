@@ -8,6 +8,7 @@ import './riding-out.css'
 import {tr} from '../../../content/text'
 import {nowAtHome,yard as home} from '../../home/light'
 import {on} from '../../app/actions'
+import {low} from '../../app/apply'
 import {page} from '../../app/flow'
 import {input} from '../../app/input'
 import {gaps} from '../../app/loop'
@@ -23,7 +24,7 @@ import {loadMorning} from '../barn/morning'
 import {film,rideOut,type RideOut} from '../barn/rideout'
 import {didOnce,isNew} from '../known'
 import {wornBy,type Kept} from '../record'
-import {bodyIn,lifeIn,moodOf,stalls,type Stall} from './stalls'
+import {bodyIn,front,lifeIn,moodOf,stalls,type Stall} from './stalls'
 import {frame as box,onceShown,peek} from './yard'
 
 // So long one waits for the first picture, in milliseconds. Then the ride begins without it.
@@ -34,6 +35,33 @@ const hour=()=>{const h=home.read?.()??nowAtHome();return {hour:{at:h.at,wet:h.w
 // The sky and the ground outside are fetched while one still stands at the box.
 export function saddleUp(){const h=hour();void loadMorning(outside(h.hour,h.week,h.seed)).catch(()=>{});void app.audio.packs.load().catch(()=>{})}
 onceShown.push(saddleUp)
+// And while he stands at the box longer than somebody who only passes, the film is built
+// as well, unseen, so that a press on RIDE is answered with a picture and not with a wait.
+// Once for each horse in front. If another horse steps up, or the barn goes, so does it.
+export const early={after:5000,on:(low:boolean,software:boolean)=>!low&&!software}
+type Ready={horse:Kept,made:object,key:string,ride?:RideOut,work:Promise<RideOut|undefined>,over:boolean}
+let ready:Ready|undefined,looking=0
+// The hour, and the coat as it is now: whoever has groomed since rides a clean horse.
+const keyOf=(horse:Kept|undefined)=>horse?JSON.stringify([hour(),wornBy(horse,front.at)]):''
+function letGo(){const r=ready;ready=undefined;if(!r)return;r.over=true;if(r.ride)try{r.ride.dispose()}catch(error){console.error(error)}}
+const make=(horse:Kept,made:NonNullable<ReturnType<typeof peek>['made']>,stall:Stall,at:number,saved:boolean)=>{
+ const h=hour(),mood=moodOf(lifeIn(stall,at),at),own=lookOf(horse.look),y=app.disk.career?.state,rider={...own.rider,team:y?.team??own.rider.team,number:0}
+ return rideOut(made.set,app.view.models()!,app.idle,{horse:{look:{...own,rider,who:y?.rider??own.who,horse:wornBy(horse,at)},body:bodyIn(stall,saved),seed:mood.seed,lively:mood.lively},...h})
+}
+function ahead(){
+ clearTimeout(looking);looking=window.setTimeout(ahead,1500)
+ const {made,showing,mode}=peek()
+ if(now)return
+ if(ready&&(ready.made!==made||!made.work&&(ready.horse!==front.horse||ready.key!==keyOf(front.horse))))letGo()
+ if(!made){clearTimeout(looking);return}
+ // Never while the hands work, and only for a horse that may go today.
+ if(ready||!showing||mode!=='box'||app.screen!=='yard'||made.work||!made.settled||document.hidden||app.cfg.reduced||!early.on(low(),app.view.software)||performance.now()-since<early.after||!document.querySelector('[data-act="yard-ride"],[data-act="monday-first"]'))return
+ const all=stalls(app.disk.career),horse=front.horse,stall=all.list.find(s=>s.horse===horse);if(!horse||!stall||stall.away)return
+ const r:Ready={horse,made,key:keyOf(horse),over:false,work:Promise.resolve(undefined)};ready=r
+ r.work=make(horse,made,stall,all.at,all.saved).then(async q=>{if(r.over||peek().made!==made){q.dispose();return undefined}r.ride=q;await made.set.ready().catch(()=>{});return q}).catch(error=>{console.error(error);if(ready===r)ready=undefined;return undefined})
+}
+let since=0
+onceShown.push(()=>{since=performance.now();clearTimeout(looking);looking=window.setTimeout(ahead,1500)})
 export const riding=()=>now
 export function goRiding(horse:Kept,then:()=>void){
  if(now){finish();return}
@@ -43,14 +71,13 @@ export function goRiding(horse:Kept,then:()=>void){
  const mine:On=now={then,horse,time:0,began:0,short:times>1,shown:false,ready:false,steps:[],heard:new Set(),acts:input.action,timer:window.setTimeout(()=>{if(now===mine&&!mine.shown)finish()},patience.ms)}
  page('yard-riding','riding-on');ui.innerHTML=`<div class="riding-out"><button data-act="riding-on" aria-label="${tr`Skip`}"></button></div>`;announce(tr`${horse.name} goes out`)
  input.action=()=>finish();addEventListener('keydown',press,true);sound('creak',.55,-.1)
- const h=hour(),l=lifeIn(stall,all.at),mood=moodOf(l,all.at)
+ const had=ready?.horse===horse&&ready.made===made&&ready.key===keyOf(horse)?ready:undefined;if(had)ready=undefined;else letGo()
  // One picture first, so that the press has its answer, then the work.
  requestAnimationFrame(()=>setTimeout(async()=>{
   if(now!==mine)return
   try{
    // Whoever rides for this career, in the colours of its nation, and no number at home.
-   const own=lookOf(horse.look),y=app.disk.career?.state,rider={...own.rider,team:y?.team??own.rider.team,number:0}
-   const ride=await rideOut(made.set,models,app.idle,{horse:{look:{...own,rider,who:y?.rider??own.who,horse:wornBy(horse,all.at)},body:bodyIn(stall,all.saved),seed:mood.seed,lively:mood.lively},...h})
+   const ride=await had?.work??await make(horse,made,stall,all.at,all.saved)
    if(now!==mine){if(peek().made===made)ride.dispose();return}
    mine.ride=ride;await made.set.ready().catch(()=>{});if(now!==mine)return
    mine.ready=true;for(const k of tries)if(isNew(k)){didOnce(k);break}

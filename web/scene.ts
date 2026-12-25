@@ -35,7 +35,7 @@ import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
-import {letGo,settled,warm} from './view/warm'
+import {early,letGo,settled,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -194,6 +194,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   land.selectSockets(camera,lines())
   sight?.arrange(guest?.eye??camera)
   trickle?.()
+  if(fresh&&!home&&!software)early(r,sc,camera,actor.root)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,guest?.eye??camera)
   land.distant?.render(r,rival.root?[actor.root,rival.root]:[actor.root],x,z)

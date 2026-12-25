@@ -4,7 +4,7 @@
 import {counted,say,tr} from '../../../content/text'
 import {places,placeAt} from '../../../content/season-plan'
 import type {Outcome} from '../../app/state'
-import {nameOf,teamOf,federation,visiting,type Career} from '../../career'
+import {nameOf,teamOf,federation,latest,visiting,type Career} from '../../career'
 import {between} from '../../career/notice'
 import {placed} from '../../interface/rosette-won'
 import {classes,standings,teams} from '../../contest'
@@ -60,8 +60,7 @@ export function fromCareer(c:Career|undefined):Honour|undefined{
  const y=c?.state,v=y?.visit,show=c&&v&&visiting(c);if(!y||!v||!show||v.live)return
  // The class that was ridden last. The career may have passed over some behind it already,
  // such as the consolation class, which nobody rides who was in the Grand Prix.
- let i=v.next-1;while(i>=0&&!v.done[i])i--
- const done=v.done[i],k=classes(show)[i];if(!done||!k)return
+ const i=latest(v),done=v.done[i],k=classes(show)[i];if(!done||!k)return
  const at=places[show.place],base={class:say(k.name),city:at.city,nation:at.flag}
  const worth=(prize:number,pts:number)=>prize&&pts?tr`Worth ${money(prize)} and ${counted(pts,'ranking point')}.`:prize?tr`Worth ${money(prize)}.`:pts?tr`Worth ${counted(pts,'ranking point')}.`:tr`${counted(done.rows.length,'pair')} started.`
  if(k.kind==='nations'){

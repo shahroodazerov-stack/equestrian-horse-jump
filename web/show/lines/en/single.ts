@@ -46,8 +46,8 @@ export const single=[
   on1:['{Time}. Into the lead.',{...o,leads:true,clean:true},'end'],
   on2:['Clear, and quicker than {leader}. {Time}.',{...o,leads:true,clean:true,leadClear:true},'end'],
   on3:['{Rider} wins it, by {leadBy:gap}.',{...o,leads:true,clean:true,leadClear:true,closer:true},'end'],
-  on4:['Clear in {time}. That’s {place:th}.',{...o,clean:true,place:[2,40]},'end'],
-  on5:['Clear. {Place:th}. {OffBy:gap} behind.',{...o,clean:true,place:[2,8],leadClear:true},'end'],
+  on4:['Clear in {time}. That’s {place:th}.',{...o,clean:true,place:[2,40]},'end rank'],
+  on5:['Clear. {Place:th}. {OffBy:gap} behind.',{...o,clean:true,place:[2,8],leadClear:true},'end rank'],
   on6:['Nothing down. {Time}.',{...o,clean:true},'end'],
   on7:['Four faults and {time}.',{...o,faults:4,rails:1},'end'],
   on8:['One down, so that won’t be enough. {Time}.',{...o,faults:4,rails:1,clears:[2,40]},'end'],
@@ -62,14 +62,14 @@ export const single=[
   on4:['Not far off it, one wide corner, probably.',{...o,clean:true,offBy:[.1,2.5],leadClear:true},'sum'],
   on5:['Bit too quick at that one, chasing the time.',{...o,rails:1,faults:4,tempo:'quick'},'sum'],
   on6:['Slow, and one down as well, so not ideal.',{...o,rails:1,faults:4,tempo:'slow'},'sum'],
-  on7:['Too many down.',{...o,rails:[3,20]},'sum'],
+  on7:['Not their day, that.',{...o,rails:[3,20]},'sum'],
   on8:['Turned too short for both of those.',{...o,rails:2,root:'turn'},'sum'],
   on9:['Fifth, and {he\'s} only young, so very nice.',{...o,clean:true,place:5,hage:[6,8]},'sum']
  }),
  ...caller('board',{
   on1:['And it holds. {Leader} wins.',{...o,closer:true,leads:false,leadClear:true},'top'],
   on2:['And that’s the class. {Rider} wins it. {Horse}.',{...o,closer:true,leads:true},'top'],
-  on3:['{Last} finishes. {Place:th}.',{...o,closer:true,place:[2,40]},'top'],
+  on3:['{Last} finishes. {Place:th}.',{...o,closer:true,place:[2,40]},'top rank'],
   on4:['{Clears} clear rounds. {Gone} starters.',{...o,gone:[10,60],clears:[2,60]},'tally'],
   on5:['Only one clear all afternoon.',{...o,gone:[10,60],clears:1,light:'day'},'tally']
  }),

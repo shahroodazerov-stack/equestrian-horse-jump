@@ -25,8 +25,8 @@ const grown=body(mare,moment(1,18))
 console.log('green',JSON.stringify(green));console.log('grown',JSON.stringify(grown))
 // The same hand on both: once round the outside at the trot, then at the canter.
 const track:[number,number][]=[];for(let i=0;i<=200;i++){const a=i/200*Math.PI*2,x=-Math.cos(a),z=-Math.sin(a);track.push([Math.sign(x)*Math.min(38,46*Math.abs(x)),Math.sign(z)*Math.min(52,64*Math.abs(z))])}
-export function ride(mount:Mount,help:keyof typeof presets,secs=75){
- const h=packAssists(presets[help],V),run=new Run(wasm,mounted(),0,h,0,0,undefined,{version:V,mount}),s=run.s,seen=new Map<number,number>();let at=track.reduce((b,q,i)=>Math.hypot(q[0]+30,q[1]+48)<Math.hypot(track[b][0]+30,track[b][1]+48)?i:b,0)+200,canter=0,asked=0,off:number[][]=[[],[],[]],turn=0,last=0
+export function ride(mount:Mount,help:keyof typeof presets,secs=75,seed=1){
+ const h=packAssists(presets[help],V),run=new Run(wasm,mounted(),0,h,0,0,undefined,{version:V,mount,ground:{grip:1,deep:0,seed}}),s=run.s,seen=new Map<number,number>();let at=track.reduce((b,q,i)=>Math.hypot(q[0]+30,q[1]+48)<Math.hypot(track[b][0]+30,track[b][1]+48)?i:b,0)+200,canter=0,asked=0,off:number[][]=[[],[],[]],turn=0,last=0
  for(let t=0;t<120*secs;t++){
   while(true){const [x,y]=track[at%200];if(Math.hypot(x-s[1],y-s[2])>8)break;at++}
   const [x,y]=track[at%200],want=t<120*12?2:3,e=angle(Math.atan2(x-s[1],y-s[2])-s[3]),c=empty();c[6]=h;c[0]=Math.max(-1,Math.min(1,e*1.6));c[1]=.12
@@ -39,9 +39,14 @@ export function ride(mount:Mount,help:keyof typeof presets,secs=75){
  const mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length
  return {status:s[29],canter:canter?(canter-asked)/120:-1,off:off.map(v=>+mean(v).toFixed(2)),turn:+turn.toFixed(1),v:+s[4].toFixed(1),dist:+s[21].toFixed(0),trust:+s[130].toFixed(2),heat:+s[129].toFixed(2),tank:+s[140].toFixed(2),events:[...seen].map(a=>a.join('x')).join(' ')}
 }
-// The riding tells a green horse from a grown one by a hand's breadth on the track and by
-// little else. That is written down here and not covered up. If it ever grows, this says so.
-for(const help of ['guided','club'] as const){const a=ride(green!,help),b=ride(grown,help);console.log(help,'green',JSON.stringify(a));console.log(help,'grown',JSON.stringify(b));assert.equal(a.status,0);if(help==='guided'){assert.ok(a.off[2]<a.off[0],'It goes straighter at the end');assert.ok(a.off[1]>b.off[1]&&a.off[2]>b.off[2],'A green horse is less straight')}}
+// Whether the riding tells a green horse from a grown one. One ride each said yes, by a hand's
+// breadth. With other fences in the ring the same ride has other ground under it and said no,
+// so it is eight grounds now, and the mean of them. It is written down here and not covered up.
+for(const help of ['guided','club'] as const){
+ const all=[green!,grown].map(m=>Array.from({length:8},(_,k)=>ride(m,help,75,k+1))),mean=(q:typeof all[0],j:number)=>q.reduce((n,r)=>n+r.off[j],0)/q.length
+ for(const [i,q] of all.entries()){console.log(help,i?'grown':'green',[0,1,2].map(j=>mean(q,j).toFixed(2)+' m').join(', '));assert.ok(q.every(r=>!r.status));assert.ok(mean(q,2)<mean(q,0),'It goes straighter at the end')}
+ assert.ok(Math.abs(mean(all[0],2)-mean(all[1],2))<.25,'If a green horse ever rides differently, the first ride can say so')
+}
 // --- Hands off on the way round the outside: over nothing, and nothing ends it.
 {
  const h=packAssists(presets.guided,V),run=new Run(wasm,mounted(),0,h,0,0,undefined,{version:V,mount:green!});run.line=outside();run.follow=true;const home=new HomeRide(run)

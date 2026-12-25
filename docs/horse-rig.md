@@ -10,7 +10,7 @@ Names, frames and fixed points for everybody who puts something on the horse: ri
 - **L is the horse's left** and lies at negative Z. R is right.
 - In the scene the horse is `actor.root`. Its position is (`s[1]`, `s[33]`, `−s[2]`) and it turns by `π/2 − s[3]` about Y.
 - The horse stands square in the bind pose, 1.63 m at the withers.
-- **Every joint rests at identity.** All 48, and the one that is added, are direct children of `Rig` and hold one matrix from the bind pose to the pose of this moment, in the frame of the horse. So a point of the bind pose goes to its place by `bone.matrix` alone, and to the world by `bone.matrixWorld`. "Parent" in the table is a parent in meaning only. A parent's matrix is already inside its child's.
+- **Every joint rests at identity.** All 48, and the five that are added, are direct children of `Rig` and hold one matrix from the bind pose to the pose of this moment, in the frame of the horse. So a point of the bind pose goes to its place by `bone.matrix` alone, and to the world by `bone.matrixWorld`. "Parent" in the table is a parent in meaning only. A parent's matrix is already inside its child's.
 - Never set a joint yourself. `articulate()` in `web/anatomy.ts` writes all of them on every frame. If you need another movement, ask the horse department for an input.
 
 ## Asking for a point
@@ -47,18 +47,22 @@ Do it after `actor.pose(...)`. The function brings the parents up to date itself
 | LFLower, RFLower | Upper | .490, .950, ∓.167 | Forearm | 71 bent to 33 open |
 | LFCarpus, RFCarpus | Lower | .620, .544, ∓.167 | Skin of the knee. Half way | half |
 | LFCannon, RFCannon | Lower | .620, .544, ∓.167 | Fore cannon, boot | 121 bent to 7 open |
-| LFFetlock, RFFetlock | Cannon | .620, .178, ∓.167 | Skin of the fetlock. Half way | half |
-| LFFoot, RFFoot | Cannon | .620, .178, ∓.167 | Pastern, hoof and shoe as one piece | 30 sunk under load, 75 folded |
+| LFFetlock, RFFetlock | Cannon | .620, .178, ∓.167 | Skin of the fetlock. Half way between Cannon and Pastern | half |
+| LFFoot, RFFoot | Cannon | .620, .178, ∓.167 | Hoof and shoe up to the coronet. The ground sets it, not the leg | up to 47 against the pastern under load |
 | LHHip, RHHip | Pelvis | −.735, 1.300, ∓.167 | Skin over the hip joint. Half way between Pelvis and Upper | half |
 | LHUpper, RHUpper | Pelvis | −.735, 1.300, ∓.167 | Thigh | 54 back to 34 forward |
 | LHStifle, RHStifle | Upper | −.510, .955, ∓.167 | Skin of the stifle. Half way | half |
 | LHLower, RHLower | Upper | −.510, .955, ∓.167 | Gaskin | 58 bent to 44 open |
 | LHHock, RHHock | Lower | −.845, .560, ∓.167 | Skin of the hock. Half way | half |
 | LHCannon, RHCannon | Lower | −.845, .560, ∓.167 | Hind cannon, boot | 53 bent to 26 open |
-| LHFetlock, RHFetlock | Cannon | −.784, .178, ∓.167 | Skin of the fetlock. Half way | half |
-| LHFoot, RHFoot | Cannon | −.784, .178, ∓.167 | Pastern, hoof and shoe as one piece | 36 sunk under load, 53 folded |
+| LHFetlock, RHFetlock | Cannon | −.784, .178, ∓.167 | Skin of the fetlock. Half way between Cannon and Pastern | half |
+| LHFoot, RHFoot | Cannon | −.784, .178, ∓.167 | Hoof and shoe up to the coronet. The ground sets it, not the leg | up to 44 against the pastern under load |
 
 The "half way" joints only fill the skin between two bones. Put rigid things (boots, bandages, a hand on the leg) on Upper, Lower, Cannon or Foot.
+
+**LFPastern, RFPastern, LHPastern, RHPastern, joints that are not in the file.** `limber()` adds them too, and `supple()` hands them the skin between the fetlock and the coronet, with soft borders above and below. A pastern hangs from the fetlock (centre of `Foot` in the table) and ends in the coffin joint inside the hoof, at (.680, .066) in front and (−.728, .066) behind. Against the cannon it turns up to 69° down under load in front and 52° behind (at a landing and at take-off), and folds 92° and 78° in the swing. How far it gives is in `web/horse/fetlock.ts`, the numbers are in [gaits.md](gaits.md) under "The fetlocks".
+
+What goes where: shoes, studs, hoof boots, mud and dust of the hoof on `Foot`. A pastern wrap, the bell of an over-reach boot above the coronet, or a hand round the pastern on `Pastern`. A sock, a scar or feathers that are part of the skin need nothing. Whoever measures from `Foot` up to the fetlock now measures from the hoof: ask `Pastern` or `Fetlock`. A horse without `limber()` has no `Pastern`, and `articulate()` then moves pastern and hoof in one piece as before.
 
 **Chest, a joint that is not in the file.** `limber()` in `web/horse/rig-bend.ts` adds it when the pair is made, and `supple()` hands it the skin in front of the saddle: from x = .24 on more and more, from x = .50 on nearly all of it. It turns about (.30, 1.32, 0), up to 5° down over a fence and ±3° to the side in the gaits. Shoulders, breast and root of the neck hang on it. Behind the saddle the loin takes over from x = −.12 to −.46 in the same way. What lies between, saddle and girth, stays on Spine. Skin, cloth, straps and mane go through the same function, so what was skinned together moves together. `pointAt()` knows that the breast goes with the Chest. If you read the table of points by hand, expect up to 5 cm there over a fence.
 

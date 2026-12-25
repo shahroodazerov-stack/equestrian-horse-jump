@@ -5,13 +5,28 @@
 // round a fence, a tent behind the camera. tools/cost-hitches.mjs lists what
 // still comes late.
 import * as T from 'three'
+const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
+// Drawing asks for one shader, waits until the driver has it, and then asks for
+// the next. A driver works on several at once if it knows them. So all shaders of
+// the place are named to it before the first picture needs any of them.
+// The pair waits until the light of the place has been measured (light/bounce.ts),
+// because that writes new lines into its materials.
+export function early(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D){
+ const name=(of:T.Object3D)=>{const was=r.getRenderTarget(),room=small();r.setRenderTarget(room);r.compile(of,camera,sc);r.setRenderTarget(was);room.dispose()}
+ const all=sc.children,before=sc.onBeforeRender;let depth=0
+ try{sc.children=all.filter(o=>o!==pair);name(sc)}finally{sc.children=all}
+ sc.onBeforeRender=(...about)=>{
+  depth++;try{before.apply(sc,about)}finally{depth--}
+  if(!depth&&about[2]===camera){sc.onBeforeRender=before;name(pair)}
+ }
+}
 // What it answers with is asked before each picture of the ride: a picture from a file that
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
 export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
  sc.traverse(o=>{if(o instanceof T.InstancedMesh&&!o.count&&!o.instanceColor&&(!o.name||o.name.startsWith('Loose')))o.setColorAt(0,new T.Color(1,1,1))})
- const was=r.getRenderTarget(),room=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
+ const was=r.getRenderTarget(),room=small()
  r.setRenderTarget(room);r.compile(sc,camera)
  // The sky to come, if the weather turns. three makes a set of blurred copies of
  // a sky when it first lights something.
@@ -33,6 +48,13 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
    show((m as T.MeshStandardMaterial).map)
   }
  })
+ // One picture of everything, four pixels wide, also of what stands behind the camera.
+ // It takes the shapes and the bones to the card. The first cut to another side of the
+ // ring would otherwise wait for them.
+ const held:T.Object3D[]=[],{autoUpdate,needsUpdate}=r.shadowMap
+ sc.traverse(o=>{if(o.frustumCulled){held.push(o);o.frustumCulled=false}})
+ r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false
+ try{r.render(sc,camera)}finally{for(const o of held)o.frustumCulled=true;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate}
  r.setRenderTarget(was);room.dispose()
  return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }

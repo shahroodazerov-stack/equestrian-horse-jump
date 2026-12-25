@@ -19,8 +19,7 @@
 // last tick at which he still went, and after a jump in time he simply stands. By eye, from photographs. For the lean see docs/gaits.md.
 import {clip} from '../mesh'
 import type {Mood} from './reactions'
-import {changeOf} from './gait-change'
-import {wished} from './gait-trunk'
+import {changeOf,heldTo} from './gait-change'
 
 // For pictures of before and after: true takes everything of this file away again.
 export const study={off:false}
@@ -42,7 +41,8 @@ export function legLean(speed:number,turn:number,trunk:number,ground:number){
 // The most that each gait does when it is asked for. Faster than this and he is being held back.
 const own=[0,1.58,3.48,7.4,9.9]
 // How hard he is being held back, 0 to 1. goal is the gait he has been asked for (s[5]).
-export const heldBack=(v:number,goal:number)=>smooth((v-own[Math.min(4,Math.max(0,Math.round(goal)))])/1.6)
+const paceOf=(goal:number)=>{const g=Math.min(4,Math.max(0,goal)),i=Math.floor(g);return own[i]+(g-i)*((own[i+1]??own[i])-own[i])}
+export const heldBack=(v:number,goal:number)=>smooth((v-paceOf(goal))/1.6)
 type Steps=readonly {tick:number,input:readonly number[]}[]
 // What the rider's hand asked for on the average of the last quarter of a second, how long
 // ago he asked for another gait, and for how much of the last half second he had him go
@@ -53,8 +53,9 @@ export function askedFor(steps:Steps|undefined,tick:number,bend:number){
  let steer=0,since=9,back=0,end=tick
  for(let k=i;k>=0;k--){
   const {tick:from,input}=steps[k],a=clip((tick-end)/30),b=k?clip((tick-from)/30):1
-  // Newer counts more: a triangle that is nought a quarter of a second ago.
-  steer+=input[0]*((1-(1-b)**2)-(1-(1-a)**2))
+  // A hill over the last quarter of a second: a neck that answered the hand from one tick to the next had the nose
+  // go off to the side at 2 m/s out of nothing.
+  steer+=input[0]*(smooth(b)-smooth(a))
   if(input[5]&64)back+=clip((tick-from)/60)-clip((tick-end)/60)
   end=from
   if(since===9&&input[5]&7)since=Math.max(0,(tick-from)/120)
@@ -104,15 +105,16 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   const spring=w*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
  }
  // Down again. held is nought once he goes the pace that is asked for.
- const above=v-own[goal]
- if(goal===0||above>.05&&wished(s,version)){
-  // He does not spring up again as the last hoof stops: he sits, and then he lets go.
-  const held=w*asked*heldBack(v,goal),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
+ const {goal:to,wish,halts}=heldTo(s,version,asked)
+ if(halts||wish&&v-paceOf(to)>.05){
+  // He does not spring up again as the last hoof stops: he sits, and then he lets go. Who has only just walked on (begins)
+  // is not stopping, though what he was held to still runs out.
+  const held=w*wish*heldBack(v,to),begins=version>=26&&change.from<gait?smooth((change.since-.5)/.5):1,settle=gait>0?begins:1-smooth((stood-.10)/.60),end=w*halts*settle*(1-ramp(v,.9,2.4)),sum=.75*(held+end),sit=version<26?Math.min(1,sum):sum<.7?sum:.7+.3*Math.tanh((sum-.7)/.3)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
   // A canter that has to stop at once: he sits down on it with both hocks under him and holds it with his back,
   // and at the halt the neck, which had come up, goes on down past its place, and he blows.
-  const hard=goal===0?w*asked*smooth((v-1.6)/2.6):0,down=goal===0&&v<=.05?w*asked*bump(stood-.35,.45,.15,1.0):0
-  m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(stood-.55,.10,.10,.40)*(goal===0&&v<=.05?w*asked:0);m.fetlock=Math.max(m.fetlock,.8*hard)
+  const hard=w*halts*smooth((v-1.6)/2.6),down=gait===0?w*halts*bump(stood-.35,.45,.15,1.0):0
+  m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(stood-.55,.10,.10,.40)*(gait===0?w*halts:0);m.fetlock=Math.max(m.fetlock,.8*hard)
   m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
  // The canter that fell apart without anybody asking for it, at any speed: for a moment he runs on into the trot

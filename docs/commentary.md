@@ -78,6 +78,8 @@ The table in `lines/en.ts` is for a class in a ring. What kind of round it is st
 
 A ride across the country has a table of its own, `en.woods`, from `lines/en/woods.ts`: long gaps, fences by their names, the clock in minutes, the longer way. `web/show/from-trail.ts` makes its situation. Before the ride there is one sentence, and then somebody with a watch counts you out of the start box (`web/show/ring/box.ts`). He stops at once when you set off, and he does not count again when you start over.
 
+When the deciding fence is shown again after the finish, one of them has a sentence for it, from `lines/en/again.ts`. The conditions there are what the fence is shown for (`look`) and the reason that the picture gives (`why`). They speak in the present tense and point at what can be seen, and nothing else is said while it runs.
+
 ## A second language
 
 A language is an object of the type `Tongue`: its lines, the names of its voices, how it says numbers and fences, its pronouns and the words per second. German gets its own lines with its own ids. The engine asks for nothing in English.

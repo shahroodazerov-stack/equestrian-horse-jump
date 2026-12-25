@@ -164,7 +164,7 @@ for(const [k,often] of wanted){
 // The trainer has whole sentences only. A first career hears nearly all of them.
 for(const {text,on,now} of trainer()){
  const kind=now?'now':/^[a-z-]+\d*$/.test(on)?'after':'ride';heard.trainer.set(text,kind==='after'?10:30)
- add('trainer','line',kind,`${people.trainer}_${kind}_${plain(text).split('-').slice(0,7).join('-')}`,text,text,undefined,undefined,rail[kind])
+ add('trainer','line',kind,`${people.trainer}_${kind}_${plain(text).split('-').slice(0,7).join('-')}`,text,text,undefined,undefined,rail[on.startsWith('lane ')?'lane':kind])
 }
 writeFileSync(out,JSON.stringify({rides,sentences,rows})+'\n')
 const some=(v:Voice,k:Row['kind'])=>rows.filter(r=>r.voice===v&&r.kind===k)

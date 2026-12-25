@@ -15,6 +15,9 @@
 //        every stride, and the horse pushes himself round it.
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
+import {holds,since as strides} from '../jump/landing'
+import {rears} from '../jump/takeoff'
+import {freed} from '../jump/together'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
@@ -39,7 +42,9 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const no=stopped<1&&left!==undefined
  if(!air&&!no&&!near?.last)return
  const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),w=free*there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
- const {need,sits}=effort(s,g.h,version),down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
+ const {need,sits}=effort(s,g.h,version)
+ if(version>=strides&&c.mode!==2)m.up+=w/free*need*rears(s[36],s[7],air?s[19]*s[43]:-1)
+ const down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
  if(!down)return
  // Phase nought is the first hind foot, the other follows a quarter of a stride later.
  const press=.5-.5*Math.cos(tau*clip((s[7]+.04)/.52)),bent=down*(.72+.45*press)
@@ -47,10 +52,14 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  // The neck shows it best: a hand higher in front of the rider, the nose in, both ears on the rail.
  m.neck+=.185*up;m.head-=.115*up;m.up+=.008*up;m.crest+=.012*up;m.ears[0]+=.6*up;m.ears[1]+=.6*up;m.nostril+=.25*down;m.flag+=.15*down;m.bounce-=.10*down
 }
-// t is counted from the first forefoot.
-export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number){
- if(study.off||version<22||!(t>=0&&t<1.3))return
- const {empty}=effort(s,h,version),big=(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3)),soft=1+.55*empty
+// t is counted from the first forefoot, below nought in the air. h is the fence he jumps or has just jumped,
+// propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country.
+export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true){
+ if(study.off||version<22||!(t>-.1&&t<1.3))return
+ if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
+ if(t<0)return
+ // A jump that came together goes on without a jolt.
+ const {empty}=effort(s,h,version),big=(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
  const give=big*soft*bell(t,.085,.015,.20*soft),hind=big*soft*bell(t-.27,.10,.03,.24*soft),toss=big*bell(t-.01,.11,.02,.17),fall=big*soft*bell(t-.20,.15,.03,.30*soft)
  m.up-=.032*give;m.pitch-=.018*give;m.chest-=.020*give
  m.neck+=.125*toss-.205*fall;m.head+=-.030*toss+.110*fall
@@ -68,6 +77,6 @@ export function digs(m:Mood,s:Float32Array,free:number,turn:number,version:numbe
  // When the outside hind foot is down: at the canter it is the first foot of the stride, if he
  // goes on the inside lead; at walk and trot the left one is phase nought.
  const from=s[6]>=3?(lead>0)===right?0:.235:right?0:.5,q=((p-from)%1+1)%1,load=q<.46?Math.sin(Math.PI*q/.46)**2:0,out=right?-1:1
- m.roll+=out*.070*hard*load;m.sink+=.030*hard*(.35+load);m.tuck+=.055*hard*(.35+load);m.bank-=out*.028*hard*(.4+load);m.neck+=.035*hard*(1-load);m.under+=.035*hard
+ m.roll+=out*(version<25?.070:.030)*hard*load;m.sink+=.030*hard*(.35+load);m.tuck+=.055*hard*(.35+load);m.bank-=out*.028*hard*(.4+load);m.neck+=.035*hard*(1-load);m.under+=.035*hard
  m.dig=hard*load*(right?-1:1)
 }

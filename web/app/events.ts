@@ -2,7 +2,7 @@ import {counted,tr} from '../../content/text'
 import {clip} from '../mesh'
 import {find,shown as optionText} from '../options'
 import {icon,panel,ui} from '../ui'
-import {checked} from '../vault'
+import {rescued} from '../vault'
 import {quality,settings} from './apply'
 import {action,confirmation,page,unlock} from './flow'
 import {primary,toast} from './format'
@@ -43,8 +43,12 @@ ui.addEventListener('change',async e=>{
  if(b.id==='regionpick'){app.region=+b.value;fieldSchool()}
  if(b.id==='file'&&b.files?.length){
   app.pending=undefined
-  try{app.pending=checked(JSON.parse(await b.files[0].text()));confirmation('import',tr`Replace the save?`,tr`${counted(app.pending.rides.length,'ride')} in the file. Everything saved here is replaced.`,'commit',tr`Replace`,'settings')}
-  catch{toast(tr`The file is damaged or from another version.`)}
+  try{
+   const {disk,lost}=rescued(JSON.parse(await b.files[0].text()))
+   if(lost&&!disk.career&&!disk.rides.length&&!Object.keys(disk.best).length)throw Error('Nothing in it')
+   app.pending=disk
+   confirmation('import',tr`Replace the save?`,tr`${counted(disk.rides.length,'ride')} in the file. Everything saved here is replaced.`+(lost?' '+tr`Part of the file cannot be read and is left out.`:''),'commit',tr`Replace`,'settings')
+  }catch{toast(tr`The file is damaged or from another version.`)}
  }
 })
 function keyDown(e:KeyboardEvent){
@@ -57,7 +61,7 @@ function keyDown(e:KeyboardEvent){
  }
  if(app.screen==='riding'){
   const k=input.find(e.code)
-  if(k){e.preventDefault();if(!e.repeat)input.press(k,true)}
+  if(k){e.preventDefault();if(!e.repeat)input.press(k,true,false,e.timeStamp)}
   return
  }
  const on=document.activeElement as HTMLElement|null
@@ -77,7 +81,7 @@ function keyDown(e:KeyboardEvent){
  if(e.code==='Enter'&&!on?.matches('button,a,summary')){e.preventDefault();action('enter')}
 }
 window.addEventListener('keydown',keyDown)
-window.addEventListener('keyup',e=>{const k=input.find(e.code);if(k)input.press(k,false)})
+window.addEventListener('keyup',e=>{const k=input.find(e.code);if(k)input.press(k,false,false,e.timeStamp)})
 let pointer=-1
 let drowsy=0
 // The pause button waits out of sight until the pointer moves.
@@ -89,8 +93,8 @@ window.addEventListener('pointermove',()=>{
 // legs, the wheel is the length of the reins, and the middle button looks around.
 const legged=()=>{const at=!app.photo&&input.saddle();return !!at&&!!at.own&&!at.help.takeOff}
 const sides:Record<number,string>={0:'latL',2:'latR'}
-canvas.onmousedown=e=>{const k=sides[e.button];if(k&&legged()){e.preventDefault();input.press(k,true)}}
-window.addEventListener('mouseup',e=>{const k=sides[e.button];if(k&&input.held.has(k))input.press(k,false)})
+canvas.onmousedown=e=>{const k=sides[e.button];if(k&&legged()){e.preventDefault();input.press(k,true,false,e.timeStamp)}}
+window.addEventListener('mouseup',e=>{const k=sides[e.button];if(k&&input.held.has(k))input.press(k,false,false,e.timeStamp)})
 canvas.oncontextmenu=e=>{if(app.screen==='riding')e.preventDefault()}
 let rolled=0
 canvas.addEventListener('wheel',e=>{

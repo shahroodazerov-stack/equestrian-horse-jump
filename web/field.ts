@@ -1,5 +1,6 @@
 import {Course,progressAt} from '../content/courses'
 import {segment,stationIndex} from '../content/field'
+import type {ArenaAudio} from './audio'
 import type {Ride,Disk} from './vault'
 import {Run} from './run'
 import {supported} from './riding-core'
@@ -61,7 +62,10 @@ export class Ghost{
   this.run=new Run(core,record.c,record.horse,record.help,record.fatigue,record.start,record)
   this.start=record.events.find(e=>e.type===2)!.value
  }
- at(elapsed:number){
+ leanAt(){return this.run.leanAt()}
+ // What is heard of it: nothing, for it is only a memory. See show/duel/visitor.ts.
+ flush(_audio:ArenaAudio,_you:ArrayLike<number>,_tick:number){}
+ at(elapsed:number):Float32Array|undefined{
   if(elapsed<0||elapsed>this.record.result.time)return
   const t=Math.min(this.record.ticks,Math.round(this.start+elapsed*120)),r=this.run
   if(r.s[0]>t)r.seek(t)
