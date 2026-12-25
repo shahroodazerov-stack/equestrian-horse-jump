@@ -144,7 +144,8 @@ function record(e:RideEvent){
  tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
-  play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
+  // The bell that has rung already is not felt a second time, and at home there is none.
+  if(e.type!==2&&e.type!==9||(e.type===9||!app.audio.rung)&&!atHome(app.course))play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
   if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if((e.type===9||e.type===2&&!app.audio.rung)&&!atHome(app.course))caption(e.type===2?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
