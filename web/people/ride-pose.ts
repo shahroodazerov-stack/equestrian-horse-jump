@@ -49,8 +49,8 @@ const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
-// For his own eyes further up, where he sees it.
-const SEEN=[.80,1.870,.095]
+// For his own eyes further up, where he sees it, and further still for the quiet lens in front of his face.
+const SEEN=[.84,1.897,.099],CALM=[.94,1.950,.126]
 // Where both hands lie on the crest: of somebody who lies on the neck, and of one who props himself.
 const CREST={up:[.88,1.850],low:[.57,1.855],wide:.056,round:.096}
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
@@ -374,7 +374,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Over a fence the hands go along the neck by themselves.
   const own_=root.userData.eyes&&!fall&&!stands&&!salute?fistsOf({who,tick:s[0],t,phase,canter:gait.canter,walk,active,speed,bend,air,arc,since:touchdown,far:s[21],ready:Math.min(s[36],prepared),horse,h:s[17],starts,face:face.position,
    aid,act,jolt:j_,later:j_&&joltAt(told!.events,s[0]-14,s,told!.version),events:told?.events,calm:root.userData.eyes===2,coat:coatOf(horse),gone:sx.map((_,j)=>Math.max(pat&&j===patHand?pat.off:0,act?.hands[j].off??0)),wrist:wristOwn,fore:build.fore}):undefined
-  const strokes=own_?SEEN:NECK
+  const strokes=!own_?NECK:root.userData.eyes===2?CALM:SEEN
   const targets=sx.map((side,i)=>{
    const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)

@@ -149,6 +149,9 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // And not further than an arm goes when the neck comes up to meet him.
   const meets=(y:number)=>{const want=row(y);let a=.42,b=1.08;for(let k=0;k<14;k++){const m=.5*(a+b);if(below(place(m))>want)a=m;else b=m}return .5*(a+b)},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
   {const near=meets(mix(calm?.84:.88+.03*take,calm?.80:.83,crest)),most=max(near+.02,meets(mix(.75,.69,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  // In a turn the neck stands far beside the middle of the picture, for his head leans with the horse and the lens does not.
+  // The hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
+  {const edge=Math.atan(.90*Math.tan(lens.half)*16/9),beside=()=>{const v=place(x);return soft_(Math.atan2(side*(v.z-lens.z),max(.1,v.x-lens.x))-edge-.02)};if(!calm)x+=.055*Math.tanh(beside()/.07);const v=place(x),d=max(.1,v.x-lens.x),lack=beside()*(d+(v.z-lens.z)**2/d),in_=.075*Math.tanh(lack/.075);out-=in_;up+=.10*in_}
   const at=place(x).clone();back.copy(neckM).invert()
   // The neck comes up under his hands and sinks away, 20 centimetres of it in a stride. They belong to his body as well: half
   // of that way they make, forward and down and back again.
@@ -166,7 +169,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // A wrist bends by thirty degrees and no more.
   {const lack=arm-.60-pitch;pitch+=.5*(lack+sqrt(lack*lack+.006))}
   let yaw=((h.in+1.5*stray(.97,3))*deg+.22*clip(along,-.3,.3))*(1-.35*crest)+.27*take-.10*inside*ground+.08*outside*ground+.10*grip.helps+.05*flex+.16*spare+.10*strokes-.03*waits
-  let roll=(h.roll+1.3*stray(1.31,1)+1.6*flex+5*crest+8*take+4*mane-2.5*waits-4*max(0,inside)*ground+3*shock+9*spare+10*strokes+5*grip.helps)*deg;roll=(27.5+7*Math.tanh((roll/deg-27.5)/7))*deg
+  let roll=(h.roll+1.3*stray(1.31,1)+1.6*flex+5*crest+8*take+4*mane-2.5*waits-4*max(0,inside)*ground+3*shock+9*spare+10*strokes+5*grip.helps)*deg;roll=(27.8+6.6*Math.tanh((roll/deg-27.8)/6.6))*deg
   // In the turn the whole of him leans with the horse, a part of it is seen in the fists.
   const bank=clip(Math.atan2(V(0,0,1).transformDirection(neckM).y,1),-.4,.4)
   const fw=V(cos(pitch)*cos(yaw),sin(pitch),-side*cos(pitch)*sin(yaw)),high=V(0,1,0).addScaledVector(fw,-fw.y).normalize(),turn=new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(fw,high,V().crossVectors(fw,high)))
@@ -175,7 +178,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // Over a fence and at the mane the knuckles lie on the neck, three millimetres in the hair.
   const lies=max(ramp(crest,.45,1),.9*mane,.9*strokes),onto=new Quaternion().setFromRotationMatrix(back).multiply(turn)
   at.applyMatrix4(back);let least=-1;for(const [a,b,c] of TOUCH){n.set(a,b,side*c).applyQuaternion(onto);const w=widthAt(q.coat.wide,at.x+n.x,at.y+n.y)-side*n.z;least=max(least,w)}
-  out=side*at.z;least-=mix(.003,.007,lies);const gap=out-least,press=.5*(gap+sqrt(gap*gap+.00006));out=least+mix(press,min(press,.0022),lies);at.z=side*out
+  out=side*at.z;least+=mix(.016*ramp(abs(bend),.15,.5)-.003,-.007,lies);const gap=out-least,press=.5*(gap+sqrt(gap*gap+.00006));out=least+mix(press,min(press,.0022),lies);at.z=side*out
   at.applyMatrix4(neckM)
   // ---- Wrist and elbow ---------------------------------------------------------------------
   const wrist=q.wrist[i].clone().applyQuaternion(turn).add(at)

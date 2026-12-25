@@ -24,11 +24,12 @@ import {loadCore} from '../../web/riding-core'
 import {Rider,skills} from '../riding/players'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {moment,type Name} from '../../web/people/ride-moments'
+import '../../web/horse/feature'
 import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDome} from '../../web/photo-sky'
 import {shareSun} from '../../web/sun-shadow'
 const rad=Math.PI/180
 type Tick={s:Float32Array,down:number,prepared:number,turn:number,look:any,shoes:any}
-export type Shot={tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],hide?:string}
+export type Shot={tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],hide?:string,fingers?:number[]}
 export async function open(W:number,H:number,who:number,low:boolean,version:number,ring:number,seed:string,skill_:string){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
@@ -62,6 +63,7 @@ export async function open(W:number,H:number,who:number,low:boolean,version:numb
   for(let t=Math.max(1,tick-(own?70:1));t<=tick;t++)f=go(ride[t],cam_,{...o})
   actor.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
   headless(actor.person.root,own)
+  if(o.fingers)actor.person.root.traverse(q=>{const v=q.userData.open?.value as number[]|undefined;v?.forEach((_,i)=>{v[i]=o.fingers![i%o.fingers!.length]})})
   const at=actor.root.position;stage.position.set(at.x,at.y,at.z);lamp.target.position.set(at.x,at.y+1.4,at.z);lamp.position.copy(lamp.target.position).addScaledVector(axis,8);world.updateMatrixWorld()
   let to=1
   if(own){cam.near=f.near;cam.fov=f.fov;cam.position.copy(f.pos);cam.lookAt(f.target);cam.rotateZ(f.lens.roll);to=.8}

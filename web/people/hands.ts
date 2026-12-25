@@ -24,13 +24,15 @@ export function readHands(data:ArrayBuffer):Hands{
  }
  for(let i=0;i<points;i++)[list[4*(n+i)],list[4*(n+i)+1]]=of(i)
  const table=new T.DataTexture(list,WIDE,high,T.RGBAFormat,T.FloatType);table.needsUpdate=true
- // state: of the whole hand, or five of them, thumb first. The same as in the shader below, without the swell.
+ // state: of the whole hand, or five of them, thumb first. The same as in the shader below.
  const place=(id:number,state:number|ArrayLike<number>,out:T.Vector3)=>{
   if(typeof state!=='number'){const [f,t]=of(id),k=Math.min(2,Math.floor(f));state=mix(mix(state[1+k],state[2+k],f-k),state[0],t)}
   const k=Math.min(states-2,Math.floor(state)),t=state-k,at=(q:number)=>4*(q*points+id),b=at(k),c=at(k+1),a=k?at(k-1):-1,d=k<states-2?at(k+2):-1
   const far=.5*Math.min(1,60*Math.hypot(list[c]-list[b],list[c+1]-list[b+1],list[c+2]-list[b+2]))
   const one=(i:number)=>{const p=list[b+i],q=list[c+i],m=far*(q-(a<0?2*p-q:list[a+i])),n=far*((d<0?2*q-p:list[d+i])-p);return (2*t**3-3*t*t+1)*p+(t**3-2*t*t+t)*m+(3*t*t-2*t**3)*q+(t**3-t*t)*n}
-  return out.set(one(0),one(1),one(2))
+  // A little fuller on the way: flesh that is squeezed goes outwards.
+  const wide=(o:number)=>{const w=list[o+3],x=Math.floor(w/4096)/4095*2-1,y=(w%4096)/4095*2-1,z=1-Math.abs(x)-Math.abs(y),n=z<0?[(1-Math.abs(y))*(x<0?-1:1),(1-Math.abs(x))*(y<0?-1:1),z]:[x,y,z],l=Math.hypot(...n);return n.map(v=>v/l)},p=wide(b),q=wide(c),way=p.map((v,i)=>mix(v,q[i],t)),swell=.0052*far*(t-t*t)/Math.hypot(...way)
+  return out.set(one(0)+way[0]*swell,one(1)+way[1]*swell,one(2)+way[2]*swell)
  }
  return {points,states,table,place,of}
 }
