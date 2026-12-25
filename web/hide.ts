@@ -683,7 +683,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
       vec3 L=-a*furLie+s*(cos(at_)*up_+sin(at_)*out_),W=inverseTransformDirection(L,viewMatrix);
       // What comes from below has passed under his own belly.
       float on_=smoothstep(-.12,.42,dot(L,N))*mix(.45,1.,smoothstep(-.45,.10,W.y));
-      if(on_>.01)sum_+=much_*on_*textureCubeUV(envMap,envMapRotation*W,max(rough,.58)).rgb;
+      if(on_>.01)sum_+=much_*on_*bilinearCubeUV(envMap,envMapRotation*W,1.); // the picture of the sky for a roughness of .53, without a second one mixed in: half the price
      }
      return sum_*envMapIntensity;
      #else
@@ -773,18 +773,18 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // edge between the two runs over him as he moves. Without this the whole horse was one pale haze.
      // Black is hair without a colour of its own. A dark or a wet bay is as dark and is not black: treated as one he looked powdered.
      float most_=max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))),black_=hideInk*smoothstep(.82,.52,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_);
-     float beside_=dot(radiance,vec3(.3,.6,.1))/max(1e-4,dot(irradiance+iblIrradiance,vec3(.3,.6,.1))*RECIPROCAL_PI),clear_=mix(mix(.14,.20,black_),1.45,smoothstep(.36,1.95,beside_))*mix(1.65,3.0,black_); // a black hair mirrors as much as a brown one, and next to it there is nothing else to see
+     float beside_=dot(radiance,vec3(.3,.6,.1))/max(1e-4,dot(irradiance+iblIrradiance,vec3(.3,.6,.1))*RECIPROCAL_PI),clear_=mix(mix(.07,.20,black_),1.45,smoothstep(mix(.50,.36,black_),1.95,beside_))*mix(2.9,3.0,black_); // a black hair mirrors as much as a brown one, and next to it there is nothing else to see
      // The roof is brightest over him and falls off to the stands: the band has a crest and two soft slopes.
-     float square_=dot(normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_),furLie);clear_*=mix(.40,.33,black_)+1.10*exp2(-mix(8.,10.,black_)*square_*square_);
+     float square_=dot(normalize(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*1.15+to_),furLie);clear_*=mix(.24,.33,black_)+1.10*exp2(-mix(12.,10.,black_)*square_*square_);
      // It lies on the hill of a muscle and breaks off at its edge.
      clear_*=mix(.45,1.30,smoothstep(-.40,.40,hideForm));
      float shine2_=clear_*(.080+.26*skim_*skim_)*furry*mix(.45,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp))
       *(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+.10*hideSweat+.4*rainOn)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.55,1.,smoothstep(.55,1.05,restAt.y))*(1.+.35*bloom_)*(1.-.40*face_);
      {float turn_=16.*dot(furLie,to_);shine2_*=max(.25,1.+.55*(hideGlint*cos(turn_)+.8*hideFine*sin(turn_)));}
-     vec3 through_=mix(vec3(1.),pow(hideDye/most_,vec3(.70)),mix(.90,.14,black_)); // the sky is blue, and the tone of the picture takes colour out of every light
+     vec3 through_=mix(vec3(1.),pow(hideDye/most_,vec3(.70)),mix(.80,.14,black_)); // the sky is blue, and the tone of the picture takes colour out of every light
      vec3 come_=radiance*through_*shine2_;float lit_=dot(come_,vec3(.3,.6,.1));
      // On pale hair nobody sees it as a light but as a paler place.
-     reflectedLight.indirectSpecular+=come_/(1.+max(dry_,.6*furry)*lit_/max(1e-4,flesh_*mix(4.5,14.,black_)));}
+     reflectedLight.indirectSpecular+=come_/(1.+max(dry_,.6*furry)*lit_/max(1e-4,flesh_*mix(5.5,14.,black_)));}
     // The down on the muzzle stands off the skin and catches light at its edge, like a peach.
     {float edge_=1.-saturate(dot(normal,normalize(vViewPosition)));reflectedLight.indirectDiffuse+=irradiance*RECIPROCAL_PI*vec3(.095,.088,.084)*edge_*edge_*hideVelvet*(1.-hideHorn)*smoothstep(1.30,1.40,restAt.x)*step(1.35,restAt.y);}
     vec3 hue=hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));
