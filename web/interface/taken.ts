@@ -37,7 +37,7 @@ const bare=['5']
 export const gateOf=(place:string)=>bare.includes(place)?`./venues/gate-${place}.webp`:undefined
 // What stands behind a page while the ring for it is being built: he with his own horse as
 // they were here last, then the ring without anybody, and only then the picture of the game,
-// in which somebody else rides: groundClass in pictures.ts sees to it that nobody knows him.
+// in which somebody else rides: ownGround in pictures.ts leaves him out of it.
 export const standIn=(place:string,horse:string,first:Kind)=>seenAt(first,place,horse)??seenAt(first==='pair'?'before':'pair',place,horse)??gateOf(place)??`./venues/${place}.webp`
 // A picture that was never drawn is black all over.
 const eye=typeof document==='undefined'?undefined:document.createElement('canvas')
