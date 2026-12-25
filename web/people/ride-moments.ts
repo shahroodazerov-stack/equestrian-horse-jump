@@ -251,14 +251,14 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  stand(a,t,who,asked){
   const g=glad[who]??glad[0],s=asked?.side??1,j=s>0?1:0,here=span(t,.05,.5,3.0,.7),f=a.face
   // The glad face of the finish is under all of them, and what each does with his mouth and eyes comes on top.
-  const p=joy(2.4,who);for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*here}
+  const p=joy(1.6+max(0,t),who);for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*here}
   greetings[asked?.way??wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j]);for(const n of smiles)f[n]*=1-(a.hush??0)
  },
  prize(a,t,who,asked){
   const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7
   scores.taken(a,t-meet,who,asked)
   // The winner beams, whoever is second is content, and whoever is third is glad to be there at all.
-  const here=span(t,0,.9,lasts.prize-1.2,1.1),free=here*(1-span(t,meet-.1,.4,meet+2.7,.5)),much=here*(place===1?1:place===2?.46:.95),p=joy(min(1.2+t*1.4,place===2?5.8:4.4),who),f=a.face,sway=.06*sin(.9*t+who),beam=(place===1?1.42:place===2?1:1.18)*(.95+.05*sin(.7*t+who))
+  const here=span(t,0,.9,lasts.prize-1.2,1.1),free=here*(1-span(t,meet-.1,.4,meet+2.7,.5)),much=here*(place===1?1:place===2?.46:.95),p=joy(min(1.2+t*1.4,2.1+t),who),f=a.face,sway=.06*sin(.9*t+who),beam=(place===1?1.24:place===2?1:1.12)*(.95+.05*sin(.7*t+who))
   for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=min(.94,max(f[n as 'jaw'],v*much*beam))}
   // Down to the mare, up to the stand, and a breath that has waited since the last fence.
   const breath=span(t,1.0,.6,1.9,.9),down=span(t,meet-2.6,.5,meet-1.3,.5)+span(t,meet+3.5,.5,meet+5.4,.6)
