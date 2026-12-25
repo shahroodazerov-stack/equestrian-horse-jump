@@ -222,3 +222,8 @@ STING = {
   'violas': 'r:2 @p D4:1.4 @pp r:.6',
  }, 'struck': [('brush', None, 2, 'pp')]}
 PIECES = {'menu': MENU, 'opening': OPEN, 'opening-small': SMALL, 'prize': PRIZE, 'hymn': HYMN, 'lap': LAP, 'arrival': ARRIVAL, 'sting': STING}
+# The longest one has a file of its own, and it is made of what stands above.
+import sys
+sys.modules.setdefault('score', sys.modules[__name__])
+from freestyle import FREESTYLE
+PIECES['freestyle'] = FREESTYLE

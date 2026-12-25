@@ -20,9 +20,11 @@ async function one(name:string){
  if(land.has(name)||!book?.[name])return
  try{land.set(name,[await picture(`./land/${name}.webp`),await picture(`./land/${name}-form.webp`),book[name]])}catch{/* keep the drawn hills */}
 }
-// Keep the last few horizons only.
+// Only the last few horizons are kept, so a place that one comes back to asks for its hills again.
+export const horizonReady=(name:string)=>typeof Image==='undefined'||land.has(name)||!!book&&!book[name]||lost.has(name)
+const lost=new Set<string>()
 export async function loadHorizon(name:string){
- await loadLand();await one(name)
+ await loadLand();await one(name);if(!land.has(name))lost.add(name)
  const newer=[...land.keys()].filter(k=>!places.includes(k));while(newer.length>2){const k=newer.shift()!;if(k!==name)land.delete(k)}
 }
 export function loadLand(){

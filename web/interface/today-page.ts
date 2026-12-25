@@ -19,7 +19,7 @@ import {chosen,strength} from './level-page'
 import {five} from './after'
 import type {Row,Standing} from './finish-words'
 import {allowed,seconds} from './names'
-import {groundOf} from './pictures'
+import {airOf,groundOf} from './pictures'
 import {lineOf,month,placeOf,taskOf,tomorrow} from './today'
 import './after.css'
 import './today.css'
@@ -92,7 +92,7 @@ export function showToday(){
  const m=month(d.n,app.disk.days),ridden=m.squares.filter(q=>q.ridden).length
  if(ridden)facts.push([months[+keyOf(d.n).split('-')[1]-1],counted(ridden,'day')])
  const how=q?tr`Practice only.`:d.off?tr`One round and a jump-off.`:tr`One round.`,city=placeOf(d)
- ui.innerHTML=`<div class="cover stage panel after day word arrive">${groundOf(String(d.site),.7)}<div class="body"><p class="where">${tr`Class of the day`}, ${titleOf(c)}</p>
+ ui.innerHTML=`<div class="cover stage panel after day word arrive ${airOf(c)}">${groundOf(String(d.site),.7)}<div class="body"><p class="where">${tr`Class of the day`}, ${titleOf(c)}</p>
  <div class="top"><h1 class="large" style="--len:${city.length}">${city}</h1></div><dl class="numbers">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
  ${five(at).replace('class="five"','class="five placed"')}<p class="why">${taskOf(d,name(d))} ${how}</p><p class="note">${tomorrow(then,name(then))}</p></div>
  <footer class="bar"><div class="actions">${btn('today-ride',q?tr`Practise`:tr`Ride`,'primary')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`

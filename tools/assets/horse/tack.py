@@ -60,12 +60,23 @@ def bridle():
     return b
 BROW=bridle()
 def bit():
-    w=weights(RING[None],HEAD)[0];ax=unit(RN*[.6,.2,1])
-    ring(RING,ax,.0355,.0033,w=w,n=48)
-    # the hollow mouthpiece passes the corner of the lips
-    a=RING+ax*.001;e=np.array([1.332,1.512,0.]);tube([a+[-.001,0,-.004],a+[.001,0,.006],a+[.006,0,.022],e+[0,0,-.02],e],.0068,'metal',False,12,w,step=.004)
-    tube([a+[-.001,0,-.0075],a+[0,0,.0075]],.0092,'metal',False,14,w,step=.003)
-    # cheek and rein billets folded round the ring
+    w=weights(RING[None],HEAD)[0];R,wire=.0355,.0033;th=np.linspace(0,2*np.pi,48,endpoint=False)[:,None]
+    # The ring hangs on cheek and lip: of all ways to lean it, the one that lies closest, is nowhere in the skin and
+    # goes through the place where the game fastens the rein (web/people/ride-pose.ts: starts).
+    rein=np.array(fit['bit'])+[-.024,-.026,0];rein[2]=-.083
+    best=None
+    for f in np.linspace(-.5,.5,21):
+        for h in np.linspace(-.5,.5,21):
+            ax=unit(RN+[f,h,0]);a=unit(np.cross([0,1,0],ax));b=np.cross(ax,a);x=RING+R*(a*np.cos(th)+b*np.sin(th));d=near(x)[2]
+            out=max(0,wire+.0006-d.min());far=d.mean()+out+4*max(0,out-.004)+2*np.linalg.norm(x+ax*out-rein,axis=1).min()
+            if best is None or far<best[0]:best=(far,ax,out)
+    _,ax,out=best;c=RING+ax*out;print('bit ring leans',ax.round(3),'out',round(out,4),'cost',round(best[0],4));ring(c,ax,R,wire,w=w,n=48)
+    # Loose ring: it runs through a hole in the end of the mouthpiece, and with the reins behind it the end comes
+    # out between the lips where the ring is in front. The end is a barrel with a rounded cap, thinner in the mouth.
+    front=np.array([.0300,-.0174,0]);front=c+R*unit(front-ax*(front@ax));e=np.array([1.332,1.512,0.])
+    cap=np.linspace(0,np.pi/2,6);x=[front+ax*(.0030+.0058*np.cos(q)) for q in cap];r=[max(.0004,.0088*np.sin(q)) for q in cap]
+    for u,k in ((-.004,.0091),(-.0085,.0088),(-.013,.0076),(-.018,.0064)):x.append(front+ax*u);r.append(k)
+    x=np.array(x);rest=spline([x[-1],x[-1]-ax*.012,e+[0,0,-.02],e],None,.005)[1:];tube(np.vstack([x,rest]),np.r_[r,np.full(len(rest),.0064)],'metal',False,16,w,smooth_=False)
 both(bit)
 # ---- breastplate, carried by the skin of the shoulder as it slides
 piece('breast',1)
@@ -147,8 +158,16 @@ both(lambda:shoe(True));both(lambda:shoe(False))
 def bonnet():
     ear=RR[:,J['LEar']];x,y,z=P.T
     # the lower edge crosses the forehead in a point and runs back below the ears
-    line=np.interp(abs(z),[0,.045,.085,.12,.16],[1.905,1.955,1.978,1.972,1.955]);sd=np.minimum(y-line,x-1.055);sd=np.where(ear>.3,.05,sd);keep=(sd>-.012)&(x>1.0)&(y>1.85);t=LEFT_F[keep[LEFT_F].all(1)];ids,inv=np.unique(t,return_inverse=True);g=inv.reshape(-1,3);v=P[ids]+N[ids]*(.0030+.001*(ear[ids]>.3))[:,None]
-    d_=sd[ids];col=np.stack([np.clip(d_/.04+.5,0,1),np.zeros(len(ids)),np.ones(len(ids)),np.full(len(ids),.5)],1);a=np.stack([v[:,2]+.4*(v[:,0]),v[:,1]+.4*v[:,0]],1);add('knit',v,g,a,col,RR[ids],n=N[ids])
+    line=np.interp(abs(z),[0,.045,.085,.12,.16],[1.905,1.955,1.978,1.972,1.955]);sd=np.minimum(y-line,x-1.055);sd=np.where(ear>.3,.05,sd);keep=(sd>-.035)&(x>1.0)&(y>1.85);t=LEFT_F[keep[LEFT_F].all(1)];ids,inv=np.unique(t,return_inverse=True);g=inv.reshape(-1,3);near_=[min(k) for k in cKDTree(P[ids]).query_ball_point(P[ids],.0004)]
+    # Where the skin has a seam in its picture, two points lie at one place and look a little apart. The yarn has one.
+    for _ in range(3):near_=[near_[k] for k in near_]
+    near_=np.array(near_);n_=np.zeros((len(ids),3));np.add.at(n_,near_,N[ids]);n_=unit(n_[near_]);v=(P[ids]+n_*(.0030+.001*(ear[ids]>.3))[:,None])[near_]
+    # The way to the edge in steps of .4 mm, up to 5 cm: the border follows it through triangles of any size (EDGE in web/costume/bonnet.ts).
+    d_=sd[ids];col=np.stack([np.clip(d_/.10+.5,0,1),np.zeros(len(ids)),np.ones(len(ids)),np.full(len(ids),.5)],1);a=np.stack([v[:,2]+.4*(v[:,0]),v[:,1]+.4*v[:,0]],1)
+    # The cap is knitted flat, the ears are tubes of their own: their rows run round them from the base to the tip.
+    tube_=(ear[ids]>.45)[g].all(1);add_=lambda f,uv,k:add('knit',v[k],f,uv,col[near_][k],RR[ids][near_][k],n=n_[k]);k,f=np.unique(g[~tube_],return_inverse=True);add_(f.reshape(-1,3),a[k],k)
+    e=g[tube_];k=np.unique(e);foot=v[k[v[k,1]<np.quantile(v[k,1],.12)]].mean(0);ax=unit(v[k[v[k,1].argmax()]]-foot);side=unit(np.cross(ax,[1.,0,0]));front=np.cross(side,ax);q=v-foot;th=np.arctan2(q@side,-(q@front))
+    over=np.ptp(th[e],axis=1)>np.pi;turn_=np.zeros(e.shape);turn_[over]=th[e][over]<0;corner=e*2+turn_.astype(int);c,f=np.unique(corner,return_inverse=True);k=c//2;add_(f.reshape(-1,3),np.stack([(th[k]+2*np.pi*(c%2))*.030,q[k]@ax],1),k)
 both(bonnet)
 # ---- pieces worn by choice
 def drop():

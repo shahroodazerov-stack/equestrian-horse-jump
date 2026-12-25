@@ -28,7 +28,7 @@ try{
   const dir=out+'/'+name;mkdirSync(dir,{recursive:true})
   let n=0
   for(let k=first;k<=last;k+=pace){
-   const x=(k-first)/(last-first),e=shot.end??shot.eye,w=x*x*(3-2*x),m=shot.eye.map((a,i)=>a+(e[i]-a)*(shot.even?x:w))
+   const x=(k-first)/(last-first||1),e=shot.end??shot.eye,w=x*x*(3-2*x),m=shot.eye.map((a,i)=>a+(e[i]-a)*(shot.even?x:w))
    const jpg=await p.evaluate(([a,b,c])=>window.roll(a,b,c),[k===first?0:pace,[...at(...m.slice(0,3)),...at(...m.slice(3,6)),m[6]],k===first?first:undefined])
    writeFileSync(`${dir}/${String(n++).padStart(4,'0')}.jpg`,Buffer.from(jpg,'base64'))
   }

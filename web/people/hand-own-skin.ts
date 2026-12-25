@@ -42,21 +42,22 @@ const pars=`
   // Inside a closed fist no lamp arrives, though the shadow picture is too coarse to know it.
   float in_=mix(1.,smoothstep(.15,.75,open_),.85)*(1.-.9*shut_);shadow*=in_;lit*=in_;
   N=normalize(mix(Ng_,N,mix(.35,1.,smoothstep(.02,.45,dot(Ng_,L)))));
-  vec3 soft=vec3(pow(shadow,.74),pow(shadow,.95),shadow);
+  vec3 soft=vec3(pow(shadow,.90),pow(shadow,.98),shadow);
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.72)),L),dot(normalize(mix(N,Ng_,.38)),L),dot(normalize(mix(N,Ng_,.18)),L));
   vec3 w=clamp(vec3(1.9,.80,.48)*curve_,vec3(.045,.018,.010),vec3(.22,.12,.085))*(1.-.45*deep_)*(1.-.6*nail_);
   sum.directDiffuse+=full*soft*terminator(c,w)*albedo_*.31831;
   // Light that has crossed the rim of a finger or the skin between thumb and hand.
-  float back=max(0.,-dot(Ng_,L));sum.directDiffuse+=full*thin_*thin_*(back*.8+.02)*(1.-shut_)*mix(.25,1.,shadow)*vec3(.030,.0068,.003)*(1.-.75*deep_);
+  float back=max(0.,-dot(Ng_,L));sum.directDiffuse+=full*thin_*thin_*(back*.8+.02)*(1.-shut_)*mix(.04,1.,shadow)*vec3(.030,.0068,.003)*(1.-.75*deep_);
   N=normalize(mix(Ng_,glint_,mix(.35,1.,smoothstep(.02,.45,dot(Ng_,L)))));float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f0=mix(.028,.040,nail_),f=f0+(1.-f0)*pow(1.-lh,5.),a=rough*rough;
   float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.10+.20*oil_*(1.-.5*nail_));
-  sum.directSpecular+=lit*nl*f*s*dull_;
+  // A nail is a small mirror. The open door is wide, and a horse's head in front of it does not cover all of it.
+  sum.directSpecular+=mix(lit,max(lit,full*.62*open_),nail_)*nl*f*s*dull_*(1.+.5*nail_);
   // Down catches light along the outline.
   sum.directDiffuse+=lit*pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L))*vec3(.034,.029,.025)*(1.-nail_)*(1.-.7*deep_);
  }`
 export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0}),deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
- const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.42,.24,.15)},strain={value:.6},dust={value:0},closed={value:0},wet={value:new T.Vector4(.062,.002,.05,0)},over={value:[new T.Vector4(0,-9,0,.01),new T.Vector4(0,-9,0,.01)]}
+ const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.37,.275,.215)},strain={value:.6},dust={value:0},closed={value:0},wet={value:new T.Vector4(.062,.002,.05,0)},over={value:[new T.Vector4(0,-9,0,.01),new T.Vector4(0,-9,0,.01)]}
  const {pigment,relief,veins,shade}=maps!
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,wet_:wet,over_:over,flex_:flex,closed_:closed})
@@ -125,12 +126,13 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','{vec3 s_=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);float f_=free_(normalize(mix(normal,Ng_,.6)),-1.15,.80);irradiance+=mix(dot(s_,vec3(.33))*beside_,s_,f_);}'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
-    {float a=clamp(open_*(1.-.80*shut_)*under_,.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
-     reflectedLight.indirectDiffuse*=many*vec3(1.05,.99,.965);
-     float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
+    {float a=clamp(open_*(1.-.52*shut_)*under_,.06,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.78);
+     // What reaches a hand in the shade is the sky over the yard, and that is cooler than the sun: skin goes to rose and grey there, not to brick.
+     reflectedLight.indirectDiffuse*=many*vec3(.96,1.045,1.10);
+     float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*(1.+1.1*nail_)*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_)*(1.-.7*deep_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-11'
+ m.customProgramCacheKey=()=>'own-hand-13'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.90,.74,.54)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{

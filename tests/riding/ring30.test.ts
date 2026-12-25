@@ -12,7 +12,7 @@ import {Happens,packAssists,presets,St} from '../../content/ride-events'
 import {asksLeg,Quiet} from '../../web/ride/cue'
 import {coreFile,newest} from '../../web/riding-core'
 import type {Controls} from '../../web/sim'
-assert.equal(newest(0),30);assert.equal(newest(2),30)
+assert.equal(newest(0),32);assert.equal(newest(2),32)
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(30))),paris=coursesAt(5).find(c=>c.id==='gp105m')!
 const at=(cm:number,help:number,seed=1)=>new Core(wasm,raised(paris,cm),{traits:{...neutral,...entitled(cm)},fatigue:0,start:3,ground:{grip:1,deep:0},seed})
 // ---- Who does more goes clear more often ------------------------------------------------

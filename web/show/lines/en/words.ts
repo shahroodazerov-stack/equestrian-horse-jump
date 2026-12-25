@@ -10,7 +10,8 @@ export const nth=(n:number)=>order[n]??(n<20?small[n]+'th':n===20?'twentieth':n+
 const exact=new Set(['time','leadT','firstT','leadBy','offBy','second','clock','firstIn']),figure=new Set(['num','nnum','tnum','water','treble','limit','speed','asked']),metre=new Set(['high','nhigh','wide','nwide','tall']),inWords=new Set(['age','hage'])
 // Less than a second is spoken in tenths. `:gap` brings its own unit.
 const short=(v:number)=>{const n=Math.round(v*10)/10;return Number.isInteger(n)&&n<=12?word(n):String(n)}
-const tenths=(v:number)=>{const n=Math.round(v*10);return n===5?'half a second':n===1?'a tenth':small[n]+' tenths'}
+const tenths=(v:number)=>{const n=Math.round(v*10);return !n?'a few hundredths':n===5?'half a second':n===1?'a tenth':small[n]+' tenths'}
+const gap=(v:number)=>v<1?tenths(v)+(v===.5?'':' of a second'):(Number.isInteger(v)&&v<13?word(v):v.toFixed(1))+' seconds'
 // The figure for a number that is written as a word, and 21st for twenty-first.
 const figures=new Map<string,string>(Array.from({length:100},(_,n)=>[[word(n),String(n)],[nth(n),n<21?n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'):nth(n)]] as [string,string][]).flat().filter(([w])=>w&&!/^\d/.test(w)))
 // No caption begins with the figure of a fence: "Five. Six strides after that." Times and 3A stay.
@@ -18,7 +19,7 @@ export const opens=(s:string)=>s.replace(/^\d\d?(?=[ .,?](?!\d))/,n=>{const w=wo
 export const number=(v:string)=>figures.get(v.toLowerCase())
 // These have only a few words each. A phrase with one of them is recorded whole.
 export const inside:ReadonlySet<string>=new Set(['hand','nhand','side','rein','sex','shape'])
-export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?v.split(' + ').join(', ').replace(/, ([^,]+)$/,v.includes(' + ')?' and $1':', $1'):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?(v<1?tenths(v)+(/tenth/.test(tenths(v))?' of a second':''):(Number.isInteger(v)&&v<13?word(v):v.toFixed(1))+' seconds'):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
+export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?v.split(' + ').join(', ').replace(/, ([^,]+)$/,v.includes(' + ')?' and $1':', $1'):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?gap(Math.round(v*10)/10):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
 
 // {she} {her} {hers} speak of the rider, {hers} stands before a noun, {s} and
 // {es} end a verb. {he} {him} {his} are the horse.

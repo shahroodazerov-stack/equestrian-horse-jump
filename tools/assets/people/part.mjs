@@ -1,10 +1,10 @@
 // node tools/assets/people/part.mjs public/rider/NAME.glb ...
 // Take a rider apart: NAME.glb keeps the person (skin, teeth, eyes, brows, lashes, hair), and
-// NAME-suit.glb gets everything that is worn. Two people can then work on one rider. No vertex
+// NAME-suit.glb gets everything that is worn. The locks have shown groom.py the way and stay out. Two people can then work on one rider. No vertex
 // changes its place in its list, because NAME-face.bin counts them. Run it after dress.py and
 // lite.mjs. SUIT=1 writes only the clothes, HEAD=1 only the person: what the other file holds stays.
 import {readFileSync,writeFileSync} from 'node:fs'
-const person=['skin','eye','strand','hair','locks'],heads=/^(globe|face|neck|skull|nod|brim|lids[LR]|eye_[LR])$/
+const person=['skin','eye','strand','hair'],gone=['locks'],heads=/^(globe|face|neck|skull|nod|brim|lids[LR]|eye_[LR])$/
 for(const file of process.argv.slice(2)){
  const data=readFileSync(file),n=data.readUInt32LE(12),doc=JSON.parse(data.toString('utf8',20,20+n)),bin=data.subarray(28+n)
  const all=doc.meshes.flatMap(m=>m.primitives),write=(name,own,mine)=>{
@@ -15,7 +15,7 @@ for(const file of process.argv.slice(2)){
    chunks.push(bin.subarray(v.byteOffset??0,(v.byteOffset??0)+v.byteLength));v.byteOffset=length;length+=v.byteLength
    a.bufferView=out.bufferViews.push(v)-1;const k=out.accessors.push(a)-1;seen.set(i,k);return k
   }
-  const list=all.filter(p=>person.includes(p.extras.part)===own).map(p=>({...p,attributes:Object.fromEntries(Object.entries(p.attributes).map(([k,i])=>[k,take(i)])),indices:take(p.indices),extras:{...p.extras}}))
+  const list=all.filter(p=>!gone.includes(p.extras.part)&&person.includes(p.extras.part)===own).map(p=>({...p,attributes:Object.fromEntries(Object.entries(p.attributes).map(([k,i])=>[k,take(i)])),indices:take(p.indices),extras:{...p.extras}}))
   // The short lists come last, so that lite.mjs can cut them off and begin again.
   while(length&3){chunks.push(Buffer.alloc(1));length++}
   const full={views:out.bufferViews.length,accessors:out.accessors.length,bytes:length}

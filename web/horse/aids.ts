@@ -25,11 +25,12 @@ import {clip} from '../mesh'
 import {liftOf} from './stride-behind'
 import {Happens,St} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
-import {changeOf,steady} from './gait-change'
+import {changeOf,readiness,steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
 import {galloping} from './field-form'
 import {gathered,taught} from './schooled'
+import {left as leftAfter} from '../jump/peck'
 
 // Where the core keeps them. St in content/ride-events.ts gets the same names with version 25.
 export const Aid={Flow:156,ReinL:157,ReinR:158,Leg:159,Weight:160,Frame:161,Forehand:162,Hang:163,Against:164,Beat:165} as const
@@ -44,7 +45,7 @@ const ears=(m:Mood,x:number)=>{m.ears[0]+=x;m.ears[1]+=x}
 // The core counts his rhythm at the end of the stride after a fence and all at once. He
 // feels it over the next one: this takes back what the last good fence gave and lets it come.
 // A rail that falls takes more than half of it away in one tick, and mane, tail and step went with it: that runs out over half a second (steady).
-type Counted={type:number,tick:number,jump?:{off?:number,fore?:number,hind?:number,landed?:number,fold?:number,mouth?:number}}
+type Counted={type:number,tick:number,limb?:number,value?:number,jump?:{off?:number,fore?:number,hind?:number,landed?:number,fold?:number,mouth?:number}}
 export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
  let i=events.length-1;while(i>=0&&(events[i].type!==Happens.Jumped||events[i].tick>s[0]))i--
  const now=s[Aid.Flow],e=events[i],t=e?(s[0]-e.tick)/120:9;if(!e?.jump||t>.7)return now
@@ -105,11 +106,15 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // A gallop is long and on the forehand by nature: the core calls .36 and .45 there what a good canter has at .50 and .10.
  // Measured from the canter every gallop looked strung out and lay on the hand.
  const goes=version<26?undefined:changeOf(s,version).share,low=goes?.45-.22*(goes[0]+goes[1])-.12*goes[2]:.45
- const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=steady(s,Aid.Against),round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
+ // Who has been on his nose gets up first (jump/peck.ts).
+ const lies=leftAfter(s[0],events)
+ const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=steady(s,Aid.Against),round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3))*lies.body,heavy=w*strong(ahead)*lies.body,hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.
- const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,high=clip((s[16]-liftOf(s,version,landed(s,events)))/.075,-1,1)
+ const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,rises=(s[16]-liftOf(s,version,landed(s,events)))/.075
+ // It comes to its end softly: into a fence he goes deeper than that, and where it was cut off the croup jumped by 16 mm in a tick.
+ const high=rises/Math.sqrt(Math.sqrt(1+rises**4))
  // Collected. He goes up more and on less: with every stride withers and rider are carried up in front of a croup that
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
@@ -128,6 +133,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // comes down in front of it throws it up once more against the rider's back, tail and all.
  const thud=leaps*knock(phase)+steps_*(.5-.5*Math.cos(2*phase-.4))
  add(m,heavy,{neck:-.330-.040*thud,head:.130,chest:-.050-.015*thud,up:-.130-.012*thud,pitch:-.140-.035*thud,tuck:-.050-.070*thud,sink:-.066+.026*high*leaps-.040*thud,step:-.30,under:-.030,bounce:-.42,crest:-.006,clamp:.45*(1-clip(thud)),flag:.30*clip(thud)})
+ const nods=lies.neck/lies.body-1;if(nods)m.neck-=nods*(.330*heavy+.240*long),m.head+=nods*(.130*heavy+.270*long)
  // Above nought to the right. His legs stay where they are under one side and the trunk tips over them like a table with a
  // short leg: the farther up, the farther over, so the rider hangs out most. That hip sinks, the back is bent and
  // hollow over it, and only the tail hangs plumb, because it knows nothing of all this. The whole pair moved over by a foot would
@@ -164,8 +170,9 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // Back and quarters swing through: the whole broad rump rolls and goes over from one side to the other, once in
  // every stride and as even as a bell, and the hind feet step on into the prints of the forefeet. The tail is
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
- const bell_=Math.sin(phase-.6),free_=1-.6*round
- add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
+ // Before a fence the croup belongs to the jump, as in quartersOf.
+ const bell_=Math.sin(phase-.6),free_=1-.6*round,dips=1-smooth((readiness(s,version)-.35)/.5)
+ add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round)*dips,flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
   swish:.56*Math.sin(phase+.4),roll:.010*bell_,yaw:-.012*Math.sin(phase-.2),aside:.014*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.
@@ -227,6 +234,7 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
  const h=heard(steps,s,version),far=1-.6*smooth(clip(s[36])/.6),own=seed%2?1:0,w=free
  // Of two aids in a row the stronger answer counts, so that a new one does not cut off the old one.
  const top=(list:number[],after:number,a:number,b:number,c:number)=>{let x=0;for(const t of list)x=Math.max(x,bell(t-after,a,b,c));return x}
+ if(version>=26)softly(m,s,h,w,far,own,top)
  if(h.leg.length){
   // The leg: skin first, then the ear, then the hind leg that is just coming forward.
   const leg=h.leg.map(q=>q.t),on=(...q:[number,number,number,number])=>top(leg,...q),hind=on(.02,.10,.14,.30),ear=w*far*on(.008,.036,.18,.32)
@@ -249,9 +257,18 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
  // The hand: the jaw lets go first and the poll a moment after it, to the side of that rein.
  for(const [list,side] of [[h.left,1],[h.right,-1]] as const)if(list.length){
   const poll=w*top(list,.022,.065,.09,.34)
-  m.jaw+=.26*w*top(list,.010,.035,.06,.24);m.head-=.030*poll;m.face+=side*.055*poll;m.tilt-=side*.020*poll
-  m.ears[side>0?0:1]-=.80*w*far*top(list,.010,.038,.16,.30)
+  m.head-=.030*poll;m.face+=side*.055*poll;m.tilt-=side*.020*poll
+  if(version<26){m.jaw+=.26*w*top(list,.010,.035,.06,.24);m.ears[side>0?0:1]-=.80*w*far*top(list,.010,.038,.16,.30)}
  }
+}
+// A half-halt touches both reins, and a good rider gives one in every other stride. He has one mouth for the two of them and chews with his lips
+// shut. One ear goes to the hand, that of the stronger rein, and the other stays on the next fence: both ears back and a mouth that stands open
+// are the horse who fights, and up to riding 25 the best ridden one looked like that in a quarter of his round, more often than under a beginner.
+function softly(m:Mood,s:Float32Array,h:Heard,w:number,far:number,own:number,top:(list:number[],after:number,a:number,b:number,c:number)=>number){
+ const reins=[h.left,h.right],hears=reins.map(l=>top(l,.010,.038,.16,.30)),leg=top(h.leg.map(q=>q.t),.008,.036,.18,.32),calm=w*far*(1-strong(steady(s,Aid.Against)))
+ m.jaw+=.10*w*Math.max(...reins.map(l=>top(l,.010,.035,.06,.24)))
+ const first=hears.map((x,i)=>x*(i===own?1.15:1)),goes=hears.map((x,i)=>x*smooth((first[i]/(first[0]+first[1]+1e-6)-.46)/.10)*(1-(i===own?.5:.85)*leg)),was=[...m.ears]
+ for(const i of [0,1]){const other=Math.max(goes[1-i],i===own?0:leg);m.ears[i]+=calm*other*(1-goes[i])*Math.max(0,.45-was[i])-.80*w*far*goes[i]}
 }
 // A bent neck, a raised one and one with the throat out can come together. What no vertebra can
 // do is held off by bounded() in reactions.ts; here only what this file has added of its own.

@@ -7,6 +7,8 @@ import {crowdLight,crowdLit} from './crowd-light'
 import {around,lamps} from './skin-shader'
 import {faceUnit,starUnit,unpackCast,type Star as Packed} from './cast-pack'
 import {elsewhere,type Star} from './cast'
+import {bones} from './crowd-pack'
+import {hems} from './cast-hem'
 
 type Ready={pack:Packed,colour:HTMLImageElement,slope:HTMLImageElement}
 const ready=new Map<string,Ready>()
@@ -45,19 +47,81 @@ function eyesOf(pack:Packed){
  const r=(hi[0].y-lo[0].y+hi[1].y-lo[1].y)/4;for(const k of [0,1])at[k].set(hi[k].x-r*1.04,(lo[k].y+hi[k].y)/2,(lo[k].z+hi[k].z)/2)
  return {at,r}
 }
+// Clothes that were cut (givers.py). `lift_` says for the left and the right arm how far it is raised, how far it is bent and how far it
+// goes across the chest; `pit_`, `bow_` and `cuff_` are the shoulder, the elbow and the wrist of the resting body. Cloth that is pulled from the
+// armpit to the elbow has ridges there, cloth that is pushed together over the shoulder stands off it, and below an arm it hangs.
+const sewn=`
+ uniform vec4 lift_[2];uniform vec2 hand_[2];uniform vec3 pit_[2],bow_[2],cuff_[2];uniform float cut_;
+ float wav_(float x){float a=abs(fract(x*.15915)*2.-1.);return a*a*(3.-2.*a);}
+ // How far the cloth stands out at a place of the resting body, in metres.
+ float crumple_(vec3 p,float fine_){
+  int j=p.z>0.?1:0;vec4 l=lift_[j];float up=l.x,bend_=l.y,over=l.z;vec3 A=pit_[j],E=bow_[j],W=cuff_[j],a=E-A,b=W-E;
+  float la=length(a),t=dot(p-A,a)/(la*la),lb=length(b),t2=dot(p-E,b)/(lb*lb);vec3 c=t2<0.?A+a*clamp(t,0.,1.):E+b*clamp(t2,0.,1.1),out_=p-c;float r=length(out_),on=smoothstep(.115,.085,r)*smoothstep(.02,.24,t);
+  float side=j==1?1.:-1.;vec3 ax=a/la;float s=t2<0.?t*la:la+t2*lb;
+  // Which way round the sleeve: below is where the armpit is.
+  vec3 low=normalize(vec3(0.,-.70,-side*.72));float under=dot(out_/max(r,.01),low),front=out_.x/max(r,.01),h=0.;
+  float w1=sin(p.y*31.+p.x*17.)+.6*sin(p.x*43.-p.z*29.+1.3),q=atan(front,under);
+  // From the armpit along the under side to the elbow: long ridges that turn a little round the arm.
+  h+=on*up*.0064*smoothstep(-.55,.35,under)*smoothstep(.36,.10,abs(s-.10)-.02)*(wav_(q*5.2+s*21.*(front>0.?1.:-1.)+w1*.7)-.45);
+  // Pressed together in the crook of the arm: rings, close on the inside, running out behind.
+  float k=s-la;h+=on*bend_*.0052*exp(-k*k*190.)*(wav_(k*175.+1.1*cos(q)*2.+w1*.8)-.4)*(.35+.65*smoothstep(-.5,.6,front));
+  h+=on*bend_*.0022*exp(-(k-.08)*(k-.08)*120.)*(wav_(k*95.+q*1.7+w1)-.45);
+  // On the trunk: a fan of ridges from the armpit over the ribs and across to the front edge or the back seam.
+  vec3 P=vec3(A.x,A.y-.075,A.z-side*.012),d=p-P;float far=length(d*vec3(.8,1.,1.)),body_=(1.-on)*smoothstep(.02,.055,far)*smoothstep(.27,.08,far)*step(-.12,p.y);
+  float an=atan(-d.y,-side*d.z+.6*abs(d.x));h+=body_*(up*.0090+over*.0058)*smoothstep(-.55,.15,an)*(wav_(an*9.5+w1*.55+far*8.)-.45);
+  // Above the raised arm the shoulder of the coat is pushed towards the collar: two short folds across it.
+  vec3 T_=vec3(A.x,A.y+.055,A.z-side*.045),e=p-T_;float top=exp(-dot(e,e)*150.)*smoothstep(-.03,.03,p.y-A.y);h+=up*top*.0082*(wav_(side*e.z*78.+e.x*9.+w1*.35+.8)-.35);
+  // What is always there: a sleeve breaks where the arm bends a little, a back has two soft drags from the blades.
+  h+=.0018*fine_*on*(wav_(s*70.+q*1.4+w1*1.2)-.45)*(.4+.6*smoothstep(.1,.25,s));
+  return h;
+ }`
+// Whose coat is cut and sewn, and lies on the shoulders with a thickness of its own.
+const tailored=new Set(['madame','president','steward'])
+const bone=(pack:Packed,n:string)=>new T.Vector3().fromArray(pack.frame.joints,3*bones.indexOf(n))
+const sleevesOf=(pack:Packed)=>({pit_:{value:[bone(pack,'upperarm_l'),bone(pack,'upperarm_r')]},bow_:{value:[bone(pack,'lowerarm_l'),bone(pack,'lowerarm_r')]},cuff_:{value:[bone(pack,'hand_l'),bone(pack,'hand_r')]}})
+// The middle of what stands out from each side of the head: how far out, and there how high and how far back.
+function earsOf(pack:Packed){
+ const head=bone(pack,'head'),out=[new T.Vector3(9,9,9),new T.Vector3(9,9,9)]
+ for(const j of [0,1]){
+  const s=j?1:-1,on:number[][]=[];let far=0
+  for(let i=0;i<pack.points;i++)if(pack.skin[i*8+3]===1){const x=pack.position[i*4]/starUnit,y=pack.position[i*4+1]/starUnit,z=pack.position[i*4+2]/starUnit*s;if(y>head.y-.03&&y<head.y+.12&&z<.13&&z>.05){on.push([x,y,z]);far=Math.max(far,z)}}
+  const tip=on.filter(p=>p[2]>far-.012);if(tip.length<4)continue;const m=[0,1,2].map(k=>tip.reduce((a,p)=>a+p[k],0)/tip.length);out[j].set(m[0],m[1],s*(far-.010))
+ }
+ return out
+}
+// What hangs over the legs has a mark (cast-hem.ts) and lies on a thigh that comes forward: it goes to where it would be if it were sewn to it.
+const thighs=['pelvis','thigh_l','thigh_r'].map(b=>bones.indexOf(b)*2)
 const vertex=(stage:string,faces:boolean)=>`
  #define SLOT(i) texelFetch(${stage},ivec2(i,row_),0)
  uniform highp sampler2D stage;uniform int row_;uniform float face_[6];
+ ${sewn}
  attribute vec4 limb,pull;attribute vec3 bend,face0,face1,face2,face3,face4,face5;
  varying vec3 at_,slant_;varying vec4 turn_;varying vec2 on_;varying vec4 around;flat varying float kind_;
  ${faces?'uniform vec3 eyes_[2];uniform float ball_;uniform vec4 watch_;varying vec3 rest_;flat varying vec3 look_,hole_;':''}
  vec3 posed(){
-  on_=uv;kind_=limb.w;vec3 p=position/${starUnit}.${faces?`+(face0*face_[0]+face1*face_[1]+face2*face_[2]+face3*face_[3]+face4*face_[4]+face5*face_[5])/${faceUnit}.`:''};
+  on_=uv;kind_=limb.w;vec3 p=position/${starUnit}.${faces?`;
+  // The fingers of a hand have their two movements where a face has its first: one after another at rest, and spread.
+  if(kind_>.5&&kind_<1.5&&abs(position.z)>${starUnit}.*(abs(cuff_[0].z)-.05)&&position.y<${starUnit}.*bow_[0].y)p+=(face0*hand_[position.z>0.?1:0].x+face1*hand_[position.z>0.?1:0].y)/${faceUnit}.;else p+=(face0*face_[0]+face1*face_[1]+face2*face_[2]+face3*face_[3]+face4*face_[4]+face5*face_[5])/${faceUnit}.`:''};
   ivec3 b=ivec3(limb.xyz+.5)*2;
   vec4 q=SLOT(b.x)*pull.x+SLOT(b.y)*pull.y+SLOT(b.z)*pull.z,d=SLOT(b.x+1)*pull.x+SLOT(b.y+1)*pull.y+SLOT(b.z+1)*pull.z;float l=1./length(q);q*=l;d*=l;
   ${faces?'rest_=p;':''}
+  bool tailored=cut_>.5&&kind_<.5&&p.y>-.19;float hangs=0.;
+  if(tailored){
+   int j=p.z>0.?1:0;vec3 A=pit_[j],a=bow_[j]-A,e=p-vec3(A.x,A.y+.045,A.z-(j==1?.02:-.02));float up=lift_[j].x,t=dot(p-A,a)/dot(a,a),r=length(p-A-a*clamp(t,0.,1.));
+   p+=bend*(.62*crumple_(p,0.)+.0105*up*exp(-dot(e,e)*130.)*smoothstep(-.05,.02,p.y-A.y));
+   // The weight of a sleeve: it hangs from the arm and lies on it above. The side of the coat goes up with the arm, and its hem.
+   hangs=up*smoothstep(.12,.095,r)*smoothstep(.05,.45,t);p.y+=(1.-hangs)*up*.022*smoothstep(.05,.13,abs(p.z))*smoothstep(-.22,.25,p.y)*step(t,.3)*smoothstep(.10,.16,length(p-A));
+  }
   p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);p+=2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
-  at_=p;turn_=q;slant_=bend+2.*cross(q.xyz,cross(q.xyz,bend)+q.w*bend);vec4 place=SLOT(52),set_=SLOT(54);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;
+  // A coat was sewn on a body with its arms half raised. When they hang, its shoulder slopes down to the sleeve and does not stand out like a ball.
+  if(cut_>.5&&kind_<.5){int i=position.z>0.?1:0;float side=i==1?1.:-1.;vec3 s_=(position/${starUnit}.-pit_[i]-vec3(0.,.045,side*.035))*vec3(.8,1.,1.);float ball=exp(-dot(s_,s_)*150.)*(1.-lift_[i].x);p+=vec3(0.,-.026,-side*.016)*ball;}
+  if(pull.w>0.){
+   vec4 h_=SLOT(${thighs[0]});vec3 r_=position/${starUnit}.,n_=normalize(vec3(r_.x,0.,r_.z*.8));n_+=2.*cross(h_.xyz,cross(h_.xyz,n_)+h_.w*n_);vec3 to_=vec3(0.);
+   for(int j=0;j<2;j++){vec4 u=SLOT(j==0?${thighs[1]}:${thighs[2]}),v=SLOT(j==0?${thighs[1]+1}:${thighs[2]+1});vec3 a=r_+2.*cross(u.xyz,cross(u.xyz,r_)+u.w*r_)+2.*(u.w*v.xyz-v.w*u.xyz+cross(u.xyz,v.xyz));
+    to_+=(a-p)*vec3(1.,1.,smoothstep(.05,.13,abs(r_.z)))*smoothstep(-.002,.010,dot(a-p,n_))*smoothstep(-.035,.035,j==0?-r_.z:r_.z);}
+   p+=(to_+n_*.008)*pull.w;
+  }
+  at_=p;turn_=q;slant_=bend+2.*cross(q.xyz,cross(q.xyz,bend)+q.w*bend);if(tailored){float under_=smoothstep(.1,-.9,slant_.y);p.y-=hangs*(.017*under_+.002);at_=p;}vec4 place=SLOT(52),set_=SLOT(54);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
   ${faces?`// Each eye by itself turns to what is watched, as far as an eye can turn. The head has done its share.
   look_=vec3(1.,0.,0.);hole_=vec3(9.);
@@ -74,15 +138,23 @@ const living=`
  void lamp_(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,vec3 tone,inout ReflectedLight sum){
   vec3 H=normalize(L+V);float nl=max(dot(N,L),0.),nv=clamp(dot(N,V),1e-3,1.),nh=max(dot(N,H),0.),lh=clamp(dot(L,H),0.,1.),f=.028+.972*pow(1.-lh,5.);
   if(kind_>.5&&kind_<1.5){
+   // What of a lamp a place on the face sees is a cone round its open side, as on the riders (skin-shader.ts).
+   {float rim=sqrt(max(0.,1.-open_)),free=mix(.10,1.,smoothstep(rim-.42,rim+.36,dot(calm_,L)))*mix(.35,1.,smoothstep(.15,.62,open_));lit*=mix(mix(.45,1.,smoothstep(.15,.70,open_)),free,HALL_);}
    // The edge of the light is as wide as light travels under the skin, and red travels farthest.
    N=normalize(mix(calm_,N,mix(.35,1.,smoothstep(.05,.50,dot(calm_,L)))));nl=max(dot(N,L),0.);nh=max(dot(N,H),0.);
-   vec3 c=vec3(dot(normalize(mix(N,calm_,.85)),L),dot(normalize(mix(N,calm_,.5)),L),dot(normalize(mix(N,calm_,.3)),L)),w=vec3(.34,.15,.09)*(1.-.5*deep);
-   sum.directDiffuse+=lit*edge_(c,w*(1.-.5*HALL_))*tone*.31831*(1.-.14*HALL_);float a=rough*rough;
+   vec3 c=vec3(dot(normalize(mix(N,calm_,.85)),L),dot(normalize(mix(N,calm_,.5)),L),dot(normalize(mix(N,calm_,.3)),L)),w=vec3(.19,.085,.055)*(1.-.5*deep);
+   sum.directDiffuse+=lit*edge_(c,w*(1.-.5*HALL_))*tone*.31831*mix(vec3(1.),vec3(.77,.69,.64),HALL_);float a=rough*rough;      // so many lamps from all sides bleach a face
    sum.directSpecular+=lit*nl*f*mix(lobe_(clamp(a*1.4,.05,1.),nh,nv,nl),lobe_(clamp(a*.60,.02,1.),nh,nv,nl),.20)*(.90-.30*deep);
+   // An ear is two millimetres of skin with blood in it: the light of the other side comes through, red.
+   if(ear_>0.){float back_=max(0.,-dot(calm_,L)*.75+.25*max(0.,-dot(V,L)));sum.directDiffuse+=lit*ear_*back_*vec3(.23,.040,.020)*(1.-.75*deep);}
    float rim=pow(1.-nv,3.5)*(.35+.65*nl)*smoothstep(-.35,.35,dot(N,L));sum.directDiffuse+=lit*rim*vec3(.042,.035,.030);
   }else if(kind_>1.5&&kind_<2.5){
    // Strands: light wraps round them, comes through at the tips and draws a soft band.
-   float w=dot(N,L)*.62+.38,thru=pow(max(0.,-dot(L,V)),4.);sum.directDiffuse+=lit*tone*.31831*(max(0.,w)+.9*thru);sum.directSpecular+=lit*(.020*pow(nh,34.)*vec3(1.)+tone*.10*pow(nh,11.))*smoothstep(-.1,.25,dot(N,L));
+   // A strand is a thin rod: it shines across its length. The first band is the lamp itself, the second has gone
+   // through the hair and wears its colour. No two strands lie quite alike, so the bands break up.
+   float w=dot(N,L)*.62+.38,thru=pow(max(0.,-dot(L,V)),4.),tl=dot(strand_,L),odd=(hh(vec3(floor(on_.x*1100.),7.,3.))-.5)*.07;
+   vec3 t1=normalize(strand_+N*(.10+odd)),t2=normalize(strand_-N*(.14-odd));float s1=sqrt(max(0.,1.-pow(dot(t1,H),2.))),s2=sqrt(max(0.,1.-pow(dot(t2,H),2.))),on2_=smoothstep(-.1,.30,dot(N,L));
+   sum.directDiffuse+=lit*tone*.31831*(max(0.,w)*mix(1.,sqrt(max(0.,1.-tl*tl)),.45)+.9*thru);sum.directSpecular+=lit*(.011*pow(s1,60.)*vec3(1.)+tone*.13*pow(s2,16.))*on2_*(1.-.5*HALL_);
   }else if(fuzz_>0.)sum.directDiffuse+=lit*(tone*.80+.035)*.31831*pow(1.-nv,2.4)*smoothstep(-.35,.45,dot(N,L))*fuzz_;
  }`
 const dressed=(s:T.WebGLProgramParametersWithUniforms,uniforms:Record<string,T.IUniform>,faces:boolean)=>{
@@ -95,6 +167,7 @@ const gives=(t:T.Texture)=>{for(const [k,p] of pictures)if(p.t===t&&!--p.of){pic
 export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
  if(live.seatGlow&&live.ride)lit.live=live
  const {pack,colour,slope}=ready.get(who)!,g=new T.BufferGeometry()
+ hems(pack)
  const s=new T.InterleavedBuffer(pack.skin,8),f=new T.InterleavedBuffer(pack.face,18)
  g.setAttribute('position',new T.BufferAttribute(pack.position,4));g.setAttribute('bend',new T.BufferAttribute(pack.normal,4,true));g.setAttribute('uv',new T.BufferAttribute(pack.uv,2,true))
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true))
@@ -106,14 +179,16 @@ export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<stri
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
   const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
  const eyes=eyesOf(pack),own=looks[who]??looks.steward
- const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)}}
- const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide})
+ const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring},dyed_:{value:new T.Vector4(...(pack.dye??[0,0,0]),pack.dye?1:0)},
+  cut_:{value:tailored.has(who)?1:0},swap_:{value:[0,1,2].map(()=>new T.Vector4(1,1,1,0))},into_:{value:[0,1,2].map(()=>new T.Vector4())},lift_:{value:[new T.Vector4(),new T.Vector4()]},hand_:{value:[new T.Vector2(),new T.Vector2()]},...sleevesOf(pack),ears_:{value:earsOf(pack)}}
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide,alphaToCoverage:!low})
  m.onBeforeCompile=q=>{
   dressed(q,uniforms,true)
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,row_),0)
- uniform highp sampler2D stage;uniform int row_;uniform sampler2D colour_,slope_;uniform vec4 dyed_;
- varying vec3 at_,slant_;varying vec4 turn_;varying vec2 on_;flat varying float kind_;vec3 lean_;float shut_,gloss_,free_,iris_,fuzz_;vec3 calm_;
+ uniform highp sampler2D stage;uniform int row_;uniform sampler2D colour_,slope_;uniform vec4 dyed_,swap_[3],into_[3];uniform vec3 ears_[2];
+ ${sewn}
+ varying vec3 at_,slant_;varying vec4 turn_;varying vec2 on_;flat varying float kind_;vec3 lean_;float shut_,gloss_,free_,iris_,fuzz_,fold_,ear_,open_;vec3 calm_,strand_;
  uniform vec3 rim_,heart_,eyes_[2];uniform float deep,ring_,ball_;varying vec3 rest_;flat varying vec3 look_,hole_;
 ${crowdLight}
  float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -140,17 +215,27 @@ ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+q.fragmentShader
    .replace('#include <map_fragment>',`
-  vec4 c_=texture2D(colour_,on_);
+  vec4 c_=texture2D(colour_,on_);open_=kind_>.5&&kind_<1.5?clamp((c_.a-.6)/.4,0.,1.):1.;
   // Far away the ends of the hair would melt into the air before the rest does.
-  vec2 du_=dFdx(on_)*2048.,dv_=dFdy(on_)*2048.;c_.a*=1.+.22*max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));if(kind_<3.5&&clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5||kind_>4.5&&c_.a<.5)discard;
-  vec4 s_=texture2D(slope_,on_),q_=normalize(turn_);gloss_=s_.a;
+  vec2 du_=dFdx(on_)*2048.,dv_=dFdy(on_)*2048.;c_.a*=1.+.22*max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));float cover_=1.;
+  if(kind_>1.5&&kind_<2.5){float wide_=max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));cover_=mix(clamp((c_.a-.5)/max(fwidth(c_.a),.02)+.5,0.,1.),clamp(c_.a*2.1-.10,0.,1.),smoothstep(.2,1.6,wide_));if(cover_<.04)discard;${low?'if(cover_<.5)discard;':''}}
+  else if(kind_<3.5&&clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5||kind_>4.5&&c_.a<.5)discard;
+  // Skin is read a little finer than the lens asks for, as on the riders: its pores are what makes it skin.
+  bool flesh_=kind_>.5&&kind_<1.5;vec4 s_=texture2D(slope_,on_,flesh_?-.7:0.),q_=normalize(turn_);if(flesh_)c_.rgb=texture2D(colour_,on_,-.6).rgb;gloss_=s_.a;fold_=0.;ear_=0.;
   // The figures of the public have their colour from outside and know nothing of gloss.
   if(dyed_.w>.5){c_.rgb*=mix(vec3(.88),dyed_.rgb,smoothstep(.62,.82,s_.a));gloss_=kind_<.5?.88:kind_<1.5?.56:kind_<2.5?.62:.50;}
+  if(kind_<.5)for(int i=0;i<3;i++)if(swap_[i].w>.5){const vec3 Y_=vec3(.2126,.7152,.0722);float l_=dot(c_.rgb,Y_),k_=l_/dot(swap_[i].rgb,Y_),far_=length(c_.rgb/max(1e-4,dot(c_.rgb,vec3(1.)))-swap_[i].rgb/dot(swap_[i].rgb,vec3(1.)));c_.rgb=mix(c_.rgb,into_[i].rgb*k_,smoothstep(.085,.045,far_)*smoothstep(3.2,2.4,k_));}
   // Locks, lashes, the towel and other small things have no slope in the picture.
-  vec3 n_=s_.xyz*2.-1.;if(dot(n_,n_)<.2)lean_=normalize(slant_);else{lean_=normalize(n_);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);}diffuseColor.rgb=c_.rgb;iris_=0.;fuzz_=kind_<.5?smoothstep(.93,.99,gloss_):0.;
+  vec3 n_=s_.xyz*2.-1.;if(dot(n_,n_)<.2)lean_=normalize(slant_);else{lean_=normalize(n_);
+   if(cut_>.5&&kind_<.5&&rest_.y>-.19){const float E=.0016;float h_=crumple_(rest_,1.);vec3 g_=vec3(crumple_(rest_+vec3(E,0.,0.),1.),crumple_(rest_+vec3(0.,E,0.),1.),crumple_(rest_+vec3(0.,0.,E),1.))-h_;g_/=E;g_-=lean_*dot(g_,lean_);g_*=min(1.,1.2/max(length(g_),1e-4));lean_=normalize(lean_-g_);fold_=h_;}
+   lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);}diffuseColor=vec4(c_.rgb,cover_);iris_=0.;fuzz_=kind_<.5?smoothstep(.93,.99,gloss_):0.;
   vec4 pl_=SLOT(52);float s0_=sin(pl_.w),c0_=cos(pl_.w);
   // The form without its pores, for light that goes under the skin.
-  calm_=lean_;if(kind_>.5&&kind_<1.5){vec3 m_=texture2D(slope_,on_,3.2).xyz*2.-1.;calm_=normalize(m_);calm_+=2.*cross(q_.xyz,cross(q_.xyz,calm_)+q_.w*calm_);calm_=normalize(calm_);}
+  calm_=lean_;if(kind_>.5&&kind_<1.5){// Where a small piece of the picture ends, what lies beside it is of another finger.
+   vec3 m_=texture2D(slope_,on_,3.2).xyz*2.-1.,o_=normalize(dot(n_,n_)<.2?slant_:n_);float l_=length(m_);calm_=normalize(mix(o_,m_/max(l_,1e-3),smoothstep(.35,.85,dot(m_,o_)/max(l_,1e-3))*step(.3,l_)));calm_+=2.*cross(q_.xyz,cross(q_.xyz,calm_)+q_.w*calm_);calm_=normalize(calm_);}
+  if(kind_>.5&&kind_<1.5){vec3 e_=(rest_-ears_[rest_.z>0.?1:0])*vec3(1.,.72,1.);ear_=smoothstep(.028,.012,length(e_.xy))*smoothstep(-.016,-.004,(rest_.z>0.?1.:-1.)*e_.z);}
+  // In the ground of a fold there is less light than on its ridge.
+  if(fold_!=0.)diffuseColor.rgb*=clamp(1.+fold_*75.,.70,1.12);
   bool eye_=hole_.x<8.;
   if(eye_){vec3 v_=(vec4(normalize(vViewPosition),0.)*viewMatrix).xyz;v_=vec3(v_.x*s0_+v_.z*c0_,v_.y,-v_.x*c0_+v_.z*s0_);v_+=2.*cross(-q_.xyz,cross(-q_.xyz,v_)+q_.w*v_);
    vec3 n1_;float shade_=clamp(s_.a*1.25,.10,1.);diffuseColor.rgb=eyeball(v_,n1_)*shade_*mix(1.,shade_,.4);lean_=n1_+2.*cross(q_.xyz,cross(q_.xyz,n1_)+q_.w*n1_);gloss_=.075+.25*(1.-shade_);}
@@ -162,8 +247,10 @@ ${crowdLight}
   float wet_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));if(kind_>.5&&kind_<1.5)wet_*=.35;diffuseColor.rgb*=1.-(kind_>1.5&&kind_<2.5?.55:.42)*wet_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(gloss_,min(gloss_,.5),wet_);')
    .replace('#include <normal_fragment_maps>',`
+  // Along the strand: the way in which the picture of a lock runs from root to tip.
+  {vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 a0=dFdx(on_),a1=dFdy(on_);strand_=normalize((q1*a0.x-q0*a1.x)*(a0.x*a1.y-a1.x*a0.y<0.?-1.:1.)+vec3(0.,1e-9,0.));}
   calm_=normalize((viewMatrix*vec4(vec3(sin(SLOT(52).w),0.,cos(SLOT(52).w))*calm_.x+vec3(0.,calm_.y,0.)+vec3(-cos(SLOT(52).w),0.,sin(SLOT(52).w))*calm_.z,0.)).xyz);
-  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);vec3 n=lean_;if(!gl_FrontFacing&&(kind_<1.5||kind_>2.5&&kind_<3.5))n=-n;
+  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);vec3 n=lean_;if(!gl_FrontFacing&&(kind_<1.5&&!(cut_>.5&&kind_<.5)||kind_>2.5&&kind_<3.5))n=-n;
    normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z,0.)).xyz);}
   // Where a fold of an ear lies on itself the slopes cancel out. One such dot spreads to a black square in the glow.
   if(!(dot(normal,normal)>.5))normal=vec3(0.,0.,1.);if(!(dot(calm_,calm_)>.5))calm_=normal;`)
@@ -187,13 +274,13 @@ ${crowdLight}
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;
   {float nv=clamp(dot(normal,geometryViewDir),0.,1.);
    // Skin throws light about in its hollows, wool holds it in its nap, tips of hair let it through.
-   if(kind_>.5&&kind_<1.5){vec3 k=diffuseColor.rgb;reflectedLight.indirectDiffuse*=mix(vec3(1.05,.985,.95),vec3(1.02,1.,.98),deep);reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*vec3(.026,.022,.019)*shut_;reflectedLight.indirectSpecular*=.75-.25*deep;}
+   if(kind_>.5&&kind_<1.5){vec3 k=diffuseColor.rgb;reflectedLight.indirectDiffuse*=mix(vec3(1.05,.985,.95),vec3(1.02,1.,.98),deep)*mix(.40,1.,smoothstep(.05,1.,open_));reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*vec3(.026,.022,.019)*shut_;reflectedLight.indirectSpecular*=.75-.25*deep;}
    if(fuzz_>0.)reflectedLight.indirectDiffuse+=soft_(normal)*.31831*pow(1.-nv,2.6)*(diffuseColor.rgb*.75+.03)*fuzz_*shut_;
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-2'
- const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow'
+ m.customProgramCacheKey=()=>'cast-body-9'+low
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-2'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.
  ;(mesh as unknown as {boundingSphere:T.Sphere}).boundingSphere=reach
@@ -205,6 +292,13 @@ ${crowdLight}
  return {who,mesh,cost,live,uniforms,face:uniforms.face_.value as Float32Array,
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.
   watch(x:number,y:number,z:number,heed:number){seen.set(x,y,z,heed)},
+  // How each arm is held: raised, bent, across the chest, each from 0 to 1.
+  sleeve(j:number,up:number,bent:number,over:number){(uniforms.lift_.value as T.Vector4[])[j].set(up,bent,over,0)},
+  // How far its fingers lie one after another and how far they are spread.
+  // Other clothes: up to three colours of the cloth, each with what is there instead, and for a figure of the public the one it has.
+  wears(l:readonly (readonly [number,number])[]){const c=new T.Color();for(const k of [0,1,2]){const a=(uniforms.swap_.value as T.Vector4[])[k],b=(uniforms.into_.value as T.Vector4[])[k];if(l[k]){c.set(l[k][0]);a.set(c.r,c.g,c.b,1);c.set(l[k][1]);b.set(c.r,c.g,c.b,0)}else a.w=0}},
+  dyes(c:readonly [number,number,number]){(uniforms.dyed_.value as T.Vector4).set(c[0],c[1],c[2],1)},
+  hand(j:number,rest:number,wide:number){(uniforms.hand_.value as T.Vector2[])[j].set(rest,wide)},
   // In which row the pose lies, and how far away the person is for this lens.
   at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=!elsewhere.has(who as Star)}}
 }

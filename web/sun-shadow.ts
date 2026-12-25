@@ -29,7 +29,7 @@ export function shareSun(){
    directLight.color*=followSpot(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
    #endif
    #elif UNROLLED_LOOP_INDEX == 2
-   directLight.color*=followSpot(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
+   directLight.color*=followSpot(vec3(directionalLightShadows[ 1 ].shadowBias,directionalLights[ 1 ].color.g,directionalLightShadows[ 1 ].shadowNormalBias),cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
    #elif UNROLLED_LOOP_INDEX == 1
    // The distant light carries the clouds and gives no light of its own.
    if(directionalLights[ 1 ].color.g<=0.)directLight.color=vec3(0.);
@@ -44,14 +44,18 @@ export function shareSun(){
 // and blue are the metres along x and z, green is minus ten less the half width of the beam.
 // Round it lies the ring of the second operator, who has the whole line in his: wider, much
 // weaker, with the same clean edge.
+// On the lap of honour each lamp goes with a horse of its own and has no ring round it. The
+// place of the second one travels in the two offsets of the distant shadow, which has nothing to
+// throw while the house lights are down.
 export const beams={high:1.25,wide:5.4,share:.30,edge:.045}
-export const spotAt=(light:T.DirectionalLight,x:number,z:number,half:number)=>{light.intensity=1;light.color.setRGB(x,-10-half,z)}
+export const spotAt=(light:T.DirectionalLight,x:number,z:number,half:number,other:readonly [number,number]=[x,z],lap=false)=>{light.intensity=1;light.color.setRGB(x,(lap?-20:-10)-half,z);light.shadow.bias=other[0];light.shadow.normalBias=other[1]}
 const followShader=`
  float followSpot(vec3 where,vec3 at,vec3 lamp){
   if(where.g>=-8.)return 1.;
   vec3 v=at-vec3(where.r,${beams.high},where.b);v-=lamp*dot(v,lamp);
-  float r=length(v),half_=-10.-where.g,in_=1.-smoothstep(half_*(1.-${beams.edge}),half_*(1.+${beams.edge}),r);
-  return max(in_*(1.-.22*r*r/(half_*half_)),${beams.share.toFixed(2)}*(1.-smoothstep(${(beams.wide*(1-beams.edge)).toFixed(3)},${(beams.wide*(1+beams.edge)).toFixed(3)},r)));
+  float r=length(v),half_=-10.-where.g,ring_=half_>9.?0.:${beams.share.toFixed(2)};if(half_>9.)half_-=10.;
+  float in_=1.-smoothstep(half_*(1.-${beams.edge}),half_*(1.+${beams.edge}),r);
+  return max(in_*(1.-.22*r*r/(half_*half_)),ring_*(1.-smoothstep(${(beams.wide*(1-beams.edge)).toFixed(3)},${(beams.wide*(1+beams.edge)).toFixed(3)},r)));
  }
 `
 
@@ -175,19 +179,25 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
    if(!light.shadow.needsUpdate)return
    const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
    const hidden:T.Object3D[]=[]
+   // This picture is for one map. The others would be drawn along with it, and once more a moment later.
+   const waiting:T.LightShadow[]=[]
    for(const o of moving)o.visible=false
    sc.traverse(o=>{
     if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
+    const other=o!==light&&(o as T.DirectionalLight).isLight&&o.castShadow?(o as T.DirectionalLight).shadow:undefined;if(other?.autoUpdate){other.autoUpdate=false;waiting.push(other)}
     if(o instanceof T.Mesh){const v=casts(o);if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
    })
    sc.updateMatrixWorld()
    // Shadow maps are filled during a frame. Aim at empty sky so that
-   // this one submits nothing else.
-   const back=r.getRenderTarget()
+   // this one submits nothing else. Whatever is never culled would be drawn all the same.
+   const back=r.getRenderTarget(),draw=r.renderBufferDirect
+   r.renderBufferDirect=(eye,...of)=>{if(eye!==away)draw.call(r,eye,...of)}
    try{r.setRenderTarget(blind);r.render(sc,away)}
    finally{
+    r.renderBufferDirect=draw
     r.setRenderTarget(back)
     for(const [o,v] of changed)o.castShadow=v
+    for(const q of waiting)q.autoUpdate=true
     for(const o of hidden)o.visible=true
     moving.forEach((o,i)=>o.visible=seen[i])
    }

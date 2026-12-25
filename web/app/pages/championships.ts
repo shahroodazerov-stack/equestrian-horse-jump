@@ -15,6 +15,8 @@ import {action,confirmation,page} from '../flow'
 import {entrant,entryName,ordinal,table,teamFlag,titleOf} from '../format'
 import {parts,rider} from '../../interface/names'
 import {onScreen} from '../screens'
+import {landOf} from '../../show/ring/announcer'
+import {honour} from '../../show/salute'
 import {app,endings} from '../state'
 import {pick} from './brief'
 import {resumable} from './home'
@@ -81,7 +83,7 @@ export function salute(){
  ui.innerHTML=`<div class="cover stage panel over after ${rank===Infinity?'word':'rank'} arrive"><div class="body"><p class="where">${say(program.name)}</p><div class="top"><h1 class="large">${big}${small?`<sup>${small}</sup>`:''}${rank<=3?ribbon(rank):''}</h1><div class="sum"><strong>${rider(p.name)}</strong><span>${entryName(app.course,q.horse)}</span></div></div></div><footer class="bar"><div class="actions">${btn('comp',tr`Championships`,'primary')}</div>${legendOf('back',tr`Standings`)}</footer></div>`
  announce(tr`${name}. ${p.name}, ${entryName(app.course,app.horse)}`)
  app.ceremonyStart=performance.now();app.lastView=0
- app.audio.closing(rank)
+ honour(rank,q.id==='team',{country:landOf(p.team),rider:p.name,horse:entryName(venue,q.horse)},()=>app.screen==='salute')
 }
 // What the buttons do.
 on('draw',()=>drawList())

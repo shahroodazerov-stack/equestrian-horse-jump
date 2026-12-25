@@ -8,21 +8,47 @@ import type {Loose} from '../loose'
 import type {Hit} from './touch'
 
 const many=14,long=18,half=many/2,{exp,min,max}=Math
-type Taught={a:T.Vector4[],b:T.Vector4[],all:T.Vector4,trail:T.Vector4[],way:T.Vector4[],dent:T.Vector4[],shiver:T.Vector4,clock:{value:number}}
+type Taught={a:T.Vector4[],b:T.Vector4[],all:T.Vector4,trail:T.Vector4[],way:T.Vector4[],dent:T.Vector4[],shiver:T.Vector4,since:{value:number}}
 const taught=new WeakMap<T.Material,Taught>()
+// A horse has a muscle in his skin, and with it he shakes off a fly. It pulls a patch of skin as
+// big as a hand forward and up, in upright folds two fingers apart that are never quite the same, and
+// lets it go again. That runs once over a hand's breadth, and then a second time. Nothing
+// spreads from the middle. x: how high the fold is, y: how far the skin is pulled, z: its shade.
+const lasts=1.55,shiver=`uniform vec4 jerkAt_;uniform float since_;
+ float sh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+ float sn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(sh_(i),sh_(i+vec3(1,0,0)),f.x),mix(sh_(i+vec3(0,1,0)),sh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(sh_(i+vec3(0,0,1)),sh_(i+vec3(1,0,1)),f.x),mix(sh_(i+vec3(0,1,1)),sh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ vec4 jerk_(vec3 p){
+  vec4 o=vec4(0.);
+  for(int k=0;k<2;k++){
+   float n=float(k),t=since_-.68*n;if(t<0.||t>.86)continue;
+   // It starts beside the hand and goes on from there, the second time a little higher.
+   float run=min(1.,t/.40),lives=smoothstep(0.,.045,t)*(1.-smoothstep(.30,.86,t));
+   vec3 c=jerkAt_.xyz+vec3(.045+.105*run-.05*n,.055+.055*run+.03*n,0.),d=p-c;d.z*=.7;
+   float r=length(d*vec3(1.,.80,1.))/.100,e=lives*exp(-r*r)*(k==0?1.:.78);if(e<.003)continue;
+   // The folds stand across the pull. They lean, they fork and they end, as folds do.
+   // No two are as far apart, and none is a line: it rises out of the skin and goes back into it.
+   float w=sn_(p*vec3(8.,5.,8.)+n*5.),q=(p.x+.30*p.y+.085*(w-.5)+.010*sin(t*44.)*(1.-t))/mix(.044,.062,sn_(p*vec3(5.,3.,5.)+11.+n)),f=.5+.5*sin(6.2832*q);
+   float b=smoothstep(.18,.80,sn_(p*vec3(15.,9.,15.)+7.+n*3.));
+   o.x+=jerkAt_.w*e*.0038*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.05*(1.-f)*b;
+  }
+  return o;
+ }
+`
 const four=(n:number)=>Array.from({length:n},()=>new T.Vector4())
 function teach(m:Loose['material']):Taught{
  const known=taught.get(m);if(known)return known
- const own:Taught={a:four(many),b:four(many),all:new T.Vector4(0,0,0,-1),trail:four(long),way:four(long),dent:four(2),shiver:new T.Vector4(),clock:{value:0}}
+ const own:Taught={a:four(many),b:four(many),all:new T.Vector4(0,0,0,-1),trail:four(long),way:four(long),dent:four(2),shiver:new T.Vector4(),since:{value:9}}
  const before=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
  m.onBeforeCompile=(s,r)=>{
-  before(s,r);Object.assign(s.uniforms,{nearA_:{value:own.a},nearB_:{value:own.b},nearAll_:{value:own.all},trail_:{value:own.trail},trailWay_:{value:own.way},dent_:{value:own.dent},shiver_:{value:own.shiver},feltClock_:own.clock})
-  s.vertexShader='uniform vec4 dent_[2];varying vec3 feltAt;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   feltAt=position;for(int i=0;i<2;i++)if(dent_[i].w>0.){vec3 d_=position-dent_[i].xyz;float q_=length(d_);transformed-=normal*dent_[i].w*(exp(-q_*q_/.0021)-.42*exp(-pow((q_-.078)/.030,2.)));}`)
-  s.fragmentShader=`uniform vec4 nearA_[${many}],nearB_[${many}],nearAll_,trail_[${long}],trailWay_[${long}],shiver_;uniform float feltClock_;varying vec3 feltAt;float laidOver_,against_;vec3 laidWay_;
+  before(s,r);Object.assign(s.uniforms,{nearA_:{value:own.a},nearB_:{value:own.b},nearAll_:{value:own.all},trail_:{value:own.trail},trailWay_:{value:own.way},dent_:{value:own.dent},jerkAt_:{value:own.shiver},since_:own.since})
+  s.vertexShader='uniform vec4 dent_[2];varying vec3 feltAt;\n'+shiver+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   feltAt=position;for(int i=0;i<2;i++)if(dent_[i].w>0.){vec3 d_=position-dent_[i].xyz;float q_=length(d_);transformed-=normal*dent_[i].w*(exp(-q_*q_/.0021)-.42*exp(-pow((q_-.078)/.030,2.)));}
+   if(jerkAt_.w>.001){vec4 j_=jerk_(position);transformed+=normal*j_.x*.8+vec3(j_.y,.4*abs(j_.y),0.);}`)
+  s.fragmentShader=`uniform vec4 nearA_[${many}],nearB_[${many}],nearAll_,trail_[${long}],trailWay_[${long}];varying vec3 feltAt;float laidOver_,against_;vec3 laidWay_;
    float fh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float fn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh_(i),fh_(i+vec3(1,0,0)),f.x),mix(fh_(i+vec3(0,1,0)),fh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh_(i+vec3(0,0,1)),fh_(i+vec3(1,0,1)),f.x),mix(fh_(i+vec3(0,1,1)),fh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
-  `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  `+shiver+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec4 jerked_=vec4(0.);if(jerkAt_.w>.001){jerked_=jerk_(feltAt);diffuseColor.rgb*=1.-jerked_.z;}
    laidOver_=0.;against_=0.;laidWay_=vec3(0.);
    for(int i=0;i<${long};i++)if(trail_[i].w>.01){
     vec3 d_=feltAt-trail_[i].xyz;float q_=dot(d_,d_);if(q_>.0100)continue;
@@ -39,8 +65,9 @@ function teach(m:Loose['material']):Taught{
     vec3 w_=normalize(laidWay_+1e-5),p_=feltAt-w_*dot(feltAt,w_)*.86;float a_=fn_(p_*250.)-.5,b_=fn_(p_*250.+7.)-.5,c_=fn_(p_*92.+3.)-.5;
     normal=normalize(normal+laidOver_*((.20+.5*against_)*(a_*normalize(cross(normal,vec3(0.,1.,.01)))+b_*vec3(0.,1.,0.))+.16*c_*vec3(0.,1.,0.)));
    }
-   if(shiver_.w>.001){
-    float r_=length(feltAt-shiver_.xyz),h_=shiver_.w*.0036*sin(r_*170.-feltClock_*62.)*exp(-r_*r_*95.);
+   if(jerkAt_.w>.001){
+    // Folds of the skin over the muscle, and not waves on water.
+    float h_=jerked_.x;
     vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1);normal=normalize(abs(det_)*normal-sign(det_)*(dFdx(h_)*r1+dFdy(h_)*r2));
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
@@ -96,9 +123,10 @@ export function contact(l:Loose){
     }else known[n]=false
    }
   },
-  shiver(p:T.Vector3,much=1){if(own.shiver.w<.12)own.shiver.set(p.x,p.y,p.z,much)},
+  // It never begins again before it is over.
+  shiver(p:T.Vector3,much=1){if(own.since.value<lasts)return;own.shiver.set(p.x,p.y,p.z,much);own.since.value=0},
   step(dt:number){
-   own.clock.value+=dt;own.shiver.w=max(0,own.shiver.w-dt*1.7);for(const t of own.trail)t.w*=exp(-dt/6.5)
+   own.since.value=min(9,own.since.value+dt);if(own.since.value>=lasts)own.shiver.w=0;for(const t of own.trail)t.w*=exp(-dt/6.5)
    had=!!(lies[0]||lies[1]);if(!had){own.all.w=-1;return}
    p.set(0,0,0);let n=0;for(let k=0;k<2;k++)if(lies[k]){p.add(q.set(own.a[k*half].x,own.a[k*half].y,own.a[k*half].z));n++}
    p.divideScalar(n);own.all.set(p.x,p.y,p.z,.55)

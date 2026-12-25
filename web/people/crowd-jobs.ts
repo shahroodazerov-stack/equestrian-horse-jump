@@ -17,12 +17,12 @@ import type {Guest} from './crowd-parties'
 import {staysHere} from '../venue/one-ring'
 import {feels,type Star} from './cast'
 import {atGate,ownersPlace} from './cast-gate'
-import {crewColour} from './crowd-lane'
+import {crewPosts,starsAt,uniform} from './crowd-lane'
 import type {Left} from './crowd-ways'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
-export type Job='trainer'|'groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|Star
+export type Job='trainer'|'groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|'lane'|Star
 type Disc={x:number,z:number,r:number}
 // Ground where somebody may stay during a ride: off the way of the horses, off the
 // take-off and the landing of every fence, clear of what stands in the ring.
@@ -58,18 +58,19 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
   const spots=[at(g,u*(g.w/2+far),-.75),at(g,u*(g.w/2+far),.75),at(g,u*(g.w/2+far+.9),0)],room=min(...spots.map(([x,z])=>free(x,z,.5)));if(room<3.4)continue
   const score=min(room,7)-.05*hypot(g.p[0]-gate,-g.p[1]-30)-.2*far;if(score>best){best=score;crew={g,u:u*(g.w/2+far),i}}
  }
- if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{cloth:crewColour(c.circuit?.site),size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
+ if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{...uniform(c.circuit?.site,k),size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
  // Two photographers at the corner of the fences every picture desk wants.
+ const site=c.circuit?.site,busy=site===undefined?[]:crewPosts(site,starsAt(c,things as Disc[]),floorOf(c),c),beside=(x:number,z:number,far:number)=>taken(x,z,far)||busy.some(p=>hypot(p.x-x,p.z+p.step/2-z)<min(far,5.5))
  const wanted=[...jumps].filter(q=>q.i!==crew?.i).sort((a,b)=>(b.i===c.g.length-2?9:b.g.l+b.g.h)-(a.i===c.g.length-2?9:a.g.l+a.g.h));let sent=0
  for(const {g} of wanted){
   if(sent>=2)break
   let top=-1,spot:number[]|undefined
-  for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||taken(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
+  for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||beside(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
   if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2}));sent++}
  }
  // The course builder where most of the course can be seen, on open ground.
  let view=-1,place:number[]|undefined
- for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||taken(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
+ for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||beside(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  return out
 }
@@ -95,7 +96,7 @@ export function trade(poses:string[]){
  const claps=(o:Bearing,n:Nature,now:number,w:number)=>{if(w<=.001)return;const f=now*(2.5+1.1*n.h[2])+n.guest.phase,x=f-floor(f),close=x<.30?1-ease((x+.32)/.40):ease((x-.30)/.22)*(1-ease((x-.68)/.40));over(o,N.sclapA,w);over(o,N.sclapB,w*close)}
  return (n:Nature,now:number,m:Mood,o:Bearing)=>{
   const g=n.guest,job=g.job as Job,h=n.h,far=(e:{x:number,z:number})=>hypot(e.x-g.x,e.z-g.z),late=.10+.25*h[0]
-  o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0
+  o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:job==='lane'&&g.figure?.startsWith('rail')?N.stand:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0
   o.sway=.010*sin(now*(.29+.2*h[1])+g.phase*5)
   const fell=m.fall.power>0?m.fall.age-late:-1,sits=m.fall.age-sitsUp-.2-.4*h[3],lies=fell>0?ease(fell/.35)*(1-ease(sits/1.2)):0,rail=m.groan.power>0?m.groan.age-late-.15:-1,over_=max(m.roar,m.polite)
   if(job==='press'||job==='kneels'){
@@ -125,6 +126,15 @@ export function trade(poses:string[]){
    over(o,N.ready,(job==='crew'?ease(up*2-1):1)*max(busy*.85,lies))
    if(rail>0)o.dismay=.25*swell(rail,1.6,.2,.8)
   }
+  else if(job==='lane'){
+   // Two who talk in the middle of the way, until they see who comes.
+   const w=1-(g.sees??0),mine=floor(now/3.1)%2===(h[2]<.5?0:1)?ease(sin(now/3.1%1*PI)*1.6):0
+   over(o,N.sfold,h[2]<.5?.0:w);over(o,N.stalk,w*mine*(.65+.30*sin(now*2.2+g.phase)));o.look=w;o.yaw=0;o.pitch=-.03+.03*sin(now*2.3+g.phase*9)*mine;o.cheer=w*(.15+.2*mine)+.35*(1-w)
+   o.lift=.6*swell(1-w,1.01,.5,.4)
+   // He is in, and they wish him well.
+   if(g.glad)claps(o,n,now,.9*g.glad)
+  }
+  if(g.bends)over(o,N.lift??N.ready,g.bends)
   // From her case the vet steps forward when she gets up.
   if(g.has==='case')o.forth=.36*lies
   if(lies>0||fell>0){
@@ -168,7 +178,8 @@ export function kit(jobs:Guest[],c:Course|undefined,left:Left[]=[]){
   else if(p.job==='vet'){box(0x1f4a3a,.10,.17,-.42,.26,.28,.44,.15);box(0x15332a,.10,.32,-.42,.20,.03,.40,.15);box(0xe8e6df,.236,.19,-.44,.012,.12,.12,.15);rod(0x14171a,[.10,.33,-.54],[.10,.40,-.50],.010,.010,5);rod(0x14171a,[.10,.40,-.50],[.10,.40,-.34],.010,.010,5);rod(0x14171a,[.10,.40,-.34],[.10,.33,-.30],.010,.010,5)}
   if(p.job==='groom'){
    // A bucket with a sponge and the box with the brushes.
-   rod(0x23415f,[.02,0,.46],[.02,.27,.46],.115,.145,14);rod(0xb8c4c9,[.02,.215,.46],[.02,.222,.46],.13,.13,12);box(0xd8a63a,.05,.235,.44,.10,.04,.07,.4);box(0x6f2a28,-.30,.10,.50,.20,.17,.34,.1);rod(0x23262a,[-.30,.19,.40],[-.30,.27,.44],.008,.008,4);rod(0x23262a,[-.30,.27,.44],[-.30,.27,.56],.008,.008,4);rod(0x23262a,[-.30,.27,.56],[-.30,.19,.60],.008,.008,4)
+   const pail=new T.LatheGeometry([[0,.004],[.112,.004],[.142,.262],[.150,.264],[.150,.274],[.136,.274],[.118,.150]].map(([r,y])=>new T.Vector2(r,y)),18);pail.translate(.46,0,.02);add(pail,0x23415f)
+   const water=new T.CircleGeometry(.127,16);water.rotateX(-PI/2);water.translate(.46,.196,.02);add(water,0x6f7f84);const bail=new T.TorusGeometry(.148,.0045,5,16,PI);bail.rotateX(.95);bail.translate(.46,.262,.02);add(bail,0x9aa0a4);box(0xd8a63a,.05,.205,.44,.10,.05,.07,.4);box(0x6f2a28,-.30,.10,.50,.20,.17,.34,.1);rod(0x23262a,[-.30,.19,.40],[-.30,.27,.44],.008,.008,4);rod(0x23262a,[-.30,.27,.44],[-.30,.27,.56],.008,.008,4);rod(0x23262a,[-.30,.27,.56],[-.30,.19,.60],.008,.008,4)
   }
   if(p.has==='cooler'){
    // Folded over the rail beside him: wool, with the cord along its edge.

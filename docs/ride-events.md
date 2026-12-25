@@ -50,4 +50,5 @@ The whole takes 0.65 s over 1.00 m and up to 0.90 s over 1.70 m. It used to be 0
 - **Crowd:** `Rattle`, `LongSpot`, `RunOut`, `Unseated` draw a gasp. `Rail`, `Refusal` and `RiderFall` a groan.
 - **Sound and show:** `jump.fore` and `jump.hind` tell a clean jump from a lucky one. `cause` and `call` choose the line. `St.Tank` and `St.Heat` give breath and snorting.
 - **Career:** traits in, `Jumped`, `Rail`, `Refusal`, `RiderFall` and the last value of `St.Trust` and `St.Tank` out. Trust of the next day starts from there.
+- **Character:** from revision 30 on a horse far from the middle shows it: `Nature` in `sim/ride30.cpp` is worked out from temper, care, courage and stride and is nought for the common horse. A new ride writes `nature: 1` into itself. A ride without it keeps the horse it was ridden on, so none of these numbers may change what happens when it is missing. `tests/riding/natures.test.ts` holds the six apart.
 - **Interface:** after each fence `jump.call` and `jump.cause`. During the approach `St.Left` and `St.Miss` for Club, `St.Impulsion` and `St.Heat` for everyone who wants them.

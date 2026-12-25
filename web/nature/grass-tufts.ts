@@ -29,8 +29,9 @@ import type {Lawn} from '../lawn'
 // `side` the grass beside them, `rough` the tussocks where nobody mows and
 // `share` how much of the open ground they take. `stalks` with seed heads,
 // `dead` blades, `herbs` low in the grass and `fall`, the leaves of the trees,
-// run from 0 to 1. With `petals` the fall is blossom, a handful on each place instead of one leaf. `clump` is how far the tufts draw together, `wide` a blade.
-type Growth={line:number,side:number,rough:number,share:number,clump:number,wide:number,stalks:number,dead:number,herbs:number,fall:number,straw:readonly[number,number,number],head:readonly[number,number,number],hue:readonly[number,number,number],own?:boolean,petals?:boolean,finds?:string}
+// run from 0 to 1. With `petals` the fall is blossom, a handful on each place instead of one leaf. `sparse` lets the two inner rings
+// thin out that much earlier, for a page with a herd in it. `clump` is how far the tufts draw together, `wide` a blade.
+type Growth={line:number,side:number,rough:number,share:number,clump:number,wide:number,stalks:number,dead:number,herbs:number,fall:number,straw:readonly[number,number,number],head:readonly[number,number,number],hue:readonly[number,number,number],own?:boolean,petals?:boolean,finds?:string,sparse?:number}
 const autumn:Growth={line:.074,side:.155,rough:.34,share:.60,clump:.62,wide:.0062,stalks:.85,dead:.24,herbs:.55,fall:1,straw:[.40,.29,.135],head:[.36,.26,.14],hue:[1,1,1]}
 export const growths:Record<string,Growth>={
  autumn,
@@ -61,6 +62,7 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Standing blades',kind:'blade',reach:14.5,full:6,cell:1.45,tufts:122,blades:12,rows:[two,one,one,one,one,one],least:.84,wide:1.76},
   {name:'Distant blades',kind:'blade',reach:36,full:12,cell:3.5,tufts:17,blades:7,rows:[one],least:1.0,wide:1.9},
   {name:'Far tufts',kind:'blade',reach:150,full:32,cell:12,tufts:.85,blades:5,rows:[one],least:1.1,wide:2.5}]
+ if(g.sparse)for(const i of [0,1])l[i]={...l[i],full:l[i].full*g.sparse}
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [[1,1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
  if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.4:2.0,blades:low?3:4,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
@@ -75,7 +77,8 @@ const mix_=(i:number,j:number)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265
 export function pattern(ring:Ring,seed:number){
  const side=ring.cell*across,n=Math.round(side*side*ring.tufts),q=rand(seed),cells=Array.from({length:across*across},()=>[] as number[])
  // A low discrepancy sequence spaces the roots evenly, and so does every first part of it.
- for(let i=0;i<n;i++){const x=(i*.7548776662+q()*.003)%1*across,z=(i*.5698402910+q()*.003)%1*across,a=Math.floor(x),b=Math.floor(z);cells[b*across+a].push((x-a)*ring.cell,(z-b)*ring.cell,i/n,q())}
+ // Left as it is, it is a lattice, and ten metres ahead the tufts stand in rows like a crop. So each root may stray most of the way to its neighbour.
+ for(let i=0;i<n;i++){const stray=.85/Math.sqrt(Math.max(i,n*.2)),x=(i*.7548776662+q()*stray)%1*across,z=(i*.5698402910+q()*stray)%1*across,a=Math.floor(x),b=Math.floor(z);cells[b*across+a].push((x-a)*ring.cell,(z-b)*ring.cell,i/n,q())}
  return cells.map(c=>Float32Array.from(c))
 }
 // Lists the roots of one ring that this lens sees. Returns their number.
@@ -178,8 +181,9 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
   if(${ring.kind==='thing'?'true':'a.y<there_'}){
    // In the rough the tufts draw together into tussocks, with dark lanes between them.
    float tuss=0.;vec2 from=vec2(0.);
-   {vec2 z=at/.62;ivec2 c=ivec2(floor(z));vec4 h=vec4(windHash(c),windHash(c+ivec2(911,37)),windHash(c+ivec2(71,503)),windHash(c+ivec2(337,1201)));vec2 mid_=(vec2(c)+.5+.6*(h.xy-.5))*.62;
-    tuss=rough_*step(h.z,${g.clump.toFixed(2)})*step(a.z,.84);from=at-mid_;float l=length(from);g_+=dot(slope_,(mid_-at)*.62*tuss);at=mix(at,mid_+from*.38,tuss);
+   // Every lane of tussocks is pushed along by a length of its own, every tussock stands anywhere in its cell, and they keep company.
+   {vec2 z=at/.62;float lane_=windHash(ivec2(int(floor(z.y)),77));z.x+=lane_*7.;ivec2 c=ivec2(floor(z));vec4 h=vec4(windHash(c),windHash(c+ivec2(911,37)),windHash(c+ivec2(71,503)),windHash(c+ivec2(337,1201)));vec2 mid_=(vec2(c)+.5+vec2(.8,1.)*(h.xy-.5)-vec2(lane_*7.,0.))*.62;
+    tuss=rough_*step(h.z,${g.clump.toFixed(2)}*(.35+1.3*smoothstep(.34,.66,noise(mid_*.37+13.))))*step(a.z,.84);from=at-mid_;float l=length(from);g_+=dot(slope_,(mid_-at)*.62*tuss);at=mix(at,mid_+from*.38,tuss);
         tall_*=mix(mix(1.,.58,rough_*${g.clump.toFixed(2)}),mix(.62,1.32,h.w)*(1.-.30*smoothstep(.08,.40,l)),tuss);from/=.34;}
    ${ring.kind==='thing'?thingVertex(g.finds!):`float b=position.z,t=position.y,side=position.x;vec4 h=four(vec2(b*3.171+seed*61.33,seed*23.91-b*1.37)),e=four(vec2(b*1.73-seed*17.9,seed*51.7+b*.71));
    float phi=2.399963*b+a.w*6.2832,ringed=sqrt((b+.5)/${ring.blades.toFixed(1)});vec2 o=vec2(cos(phi),sin(phi));
@@ -199,7 +203,7 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    // Oak lies under oak, beech under beech, maple under maple, and always a few guests among them.
    float grove=noise(at*.045+90.)*.8+.2*noise(at*.6)+.34*(e.w-.5),leaf=grove<.44?floor(e.z*6.):grove<.60?6.+floor(e.z*4.):10.+floor(e.z*5.9);if(leaf>14.5)leaf=mix(leaf,11.,step(.35,h.y));
    page_=green>.5?vec2(.875,.875)+(vec2(side,-t)*.5+.5)*.125:vec2(.5)+(vec2(mod(leaf,4.),floor(leaf*.25))+(vec2(side*(h.y>.5?1.:-1.),-t)*.47+.5))*.125;
-   leaf_=vec4(side,.75,green,mix(.45,1.,lift/max(tall_,.02)));tone=green>.5?mix(vec3(.92,.98,.52),tone_*vec3(5.5,5.,5.),.35)*(.70+.5*h.y):vec3(.80,.91,1.06)*mix(.42,1.08,fract(h.y*7.3));along=y_;${g.petals?`
+   leaf_=vec4(side,.75,green,mix(.45,1.,lift/max(tall_,.02)));tone=green>.5?mix(vec3(.92,.98,.52),tone_*vec3(5.5,5.,5.),.35)*(.70+.5*h.y):vec3(.92,.86,.78)*mix(.40,.86,fract(h.y*7.3));along=y_;${g.petals?`
    if(green<.5){page_=vec2(side,t);leaf_.y=h.y;tone=mix(vec3(.80,.60,.66),vec3(.90,.80,.82),fract(h.y*5.1))*(.82+.22*fract(h.y*17.7));}`:''}`:`
    vec2 from_=(at/.86+warp_*.5);from_=fract(from_)-.5;vec2 off=o*ringed*mix(${(.62/Math.sqrt(ring.tufts)).toFixed(4)},.05,tuss);${ring.kind==='stalk'?`born*=step(a.x,(rough_*1.15+.10*smoothstep(.09,.15,tall_))*${g.stalks.toFixed(2)})*step(h.w,.85);`:''}
    float dead=${ring.kind==='stalk'?'1.':`step(h.w,${g.dead.toFixed(3)}*(.55+.9*a.w)*(1.+.5*tuss)*mix(.45,1.,wilder_)+.22*worn_)`},rosette=${ring.kind==='stalk'?'0.':`(1.-rough_)*step(a.x,${(g.herbs*.085).toFixed(3)})`};
@@ -278,7 +282,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
       float hit=0.;for(int i=0;i<6;i++){vec4 r=fract(sin(vec4(1.,2.,3.,4.)*(leaf_.y*91.7+float(i)*7.31))*43758.5453);if(i>3&&r.w>.5)continue;vec2 d=page_-(r.xy*1.44-.72);float a=r.z*6.2832;d=vec2(d.x*cos(a)+d.y*sin(a),d.y*cos(a)-d.x*sin(a))/.25;
        float e=length(d*vec2(1.,1.35+.35*d.x))+.55*max(0.,d.x-.70)*(1.-smoothstep(.0,.22,abs(d.y)));if(e<1.){hit=1.;diffuseColor.rgb=tone*mix(vec3(1.02,.80,.86),vec3(1.),smoothstep(-.9,.1,d.x))*(.80+.28*r.w)*(1.-.18*smoothstep(.7,1.,e));}}
       if(hit<.5)discard;}`:leaf?`
-     vec2 px_=dFdx(page_),py_=dFdy(page_);vec4 c=leaf_.z>.5?textureGrad(clover,page_,px_,py_):textureGrad(fallen,page_,px_,py_);if(c.a<.45)discard;if(leaf_.z>.5)c.rgb=mix(dot(c.rgb,vec3(.3,.6,.1))*vec3(.98,1.10,.46),c.rgb,.25);diffuseColor.rgb=c.rgb*tone;`:ring.kind==='thing'?thingPaint:ring.kind==='stalk'?`
+     vec2 px_=dFdx(page_),py_=dFdy(page_);vec4 c=leaf_.z>.5?textureGrad(clover,page_,px_,py_):textureGrad(fallen,page_,px_,py_);if(c.a<.45)discard;if(leaf_.z>.5)c.rgb=mix(dot(c.rgb,vec3(.3,.6,.1))*vec3(.98,1.10,.46),c.rgb,.25);else c.rgb=max(vec3(.004),mix(vec3(dot(c.rgb,vec3(.3,.6,.1))),c.rgb,1.35));diffuseColor.rgb=c.rgb*tone;`:ring.kind==='thing'?thingPaint:ring.kind==='stalk'?`
      // Spikelets along the head: the outline is combed, never smooth.
      if(leaf_.y>.77){float k=fract(leaf_.y*46.+abs(leaf_.x)*.9);if(abs(leaf_.x)>.38+.62*k)discard;}
      diffuseColor.rgb=tone*(leaf_.y>.77?.72+.5*fract(leaf_.y*46.+abs(leaf_.x)*.9):1.);`:`

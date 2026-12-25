@@ -51,3 +51,8 @@ for(let f=0;f<240;f++){
 }
 assert(total/240<.45,'only a part is drawn: '+(total/240).toFixed(2))
 console.log('in sight: ok,',(100*total/240).toFixed(0)+'% of the plants drawn, sorted in',moved,'of 240 frames,',(1000*spent/240).toFixed(0),'microseconds a frame for',count+',',(shadows/240).toFixed(0),'shadows')
+// What is lower than a knee throws nothing into the distant map, but all of it into the near one.
+{const sc=new T.Scene();sc.add(key,key.target);key.target.position.set(0,0,0);key.position.set(20,31,12)
+ const of=(name:string)=>{const m=new T.InstancedMesh(shape,new T.MeshBasicMaterial(),count);m.name=name;m.castShadow=true;m.frustumCulled=false;for(let i=0;i<count;i++)m.setMatrixAt(i,new T.Matrix4().makeTranslation((i%60)-30,0,Math.floor(i/60)-25));sc.add(m);return m}
+ const names=['Undergrowth · fern','Wild grass · reed','Planting · bed1','Planting · brush','Planting · tall'],ms=names.map(of),seen=onlySeen(sc,key);camera.position.set(0,2.7,0);camera.lookAt(0,2.5,-9);camera.updateMatrixWorld();seen.arrange(camera)
+ names.forEach((n,i)=>{const o=sc.children.find(o=>o!==ms[i]&&o.name===n) as T.InstancedMesh;call(o,'onBeforeShadow',camera,other);assert.equal(o.count,i<3?0:count,n+' in the distant map');call(o,'onBeforeShadow',camera,key.shadow.camera);assert(o.count>0,n+' in the near map')})}

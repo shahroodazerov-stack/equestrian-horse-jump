@@ -9,17 +9,18 @@ import {airShader} from './land'
 import {wallOf} from './wild-falls'
 import type {Relief} from './wild-relief'
 import {noiseShader,wildSheets} from './wild-ground'
+import {rainCurtain,type Shower} from './nature/rain-curtain'
 
 // span: half the view in radians, near and far: the first ring and the last in metres, all three as in the tools.
 // from: the middle of the rings and a point in the direction of the mountain. haze: how thick the air is there.
-// stone: how rough bare ground looks. ends: where the survey, cut off at both sides, begins to sink into the plain (tools/assets/terrain/around.ts). breath: steam that leaves the summit, in metres.
-export type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,ends?:number,breath?:{wide:number,high:number},from:(r:Relief)=>[[number,number],[number,number]]|undefined}
+// stone: how rough bare ground looks. ends: where the survey, cut off at both sides, begins to sink into the plain (tools/assets/terrain/around.ts). breath: steam that leaves the summit, in metres. rain: a shower over one glen. snow: metres where the last snow of the winter begins and where it is whole.
+export type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,ends?:number,breath?:{wide:number,high:number},rain?:Shower,snow?:readonly [number,number],from:(r:Relief)=>[[number,number],[number,number]]|undefined}
 const middle=(r:Relief):[number,number]=>[r.box.x+r.box.z/2,-(r.box.y+r.box.w/2)],towards=(p:readonly number[],deg:number,far:number):[number,number]=>[p[0]+far*Math.sin(deg*Math.PI/180),p[1]+far*Math.cos(deg*Math.PI/180)]
 export const lands:Record<string,Range>={
  alps:{file:'glacier',span:1.42,near:560,far:3500,haze:6.2,stone:.8,ends:.72,from:r=>{const w=wallOf(r);return w&&[w.at(0,0) as [number,number],w.at(0,-10) as [number,number]]}},
  // Asama stands at the end of the first avenue, a hand's breadth to the right of the rider.
- blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,breath:{wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
- heather:{file:'atholl-near',span:1.15,near:940,far:4200,haze:3.0,stone:.30,from:r=>[middle(r),towards(middle(r),226,2700)]}
+ blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,snow:[330,500],breath:{wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
+ heather:{file:'atholl-near',span:1.15,near:940,far:4200,haze:3.0,stone:.30,rain:{at:324,half:27,far:1900,high:900},from:r=>[middle(r),towards(middle(r),226,2700)]}
 }
 export const ranged=(id?:string)=>!!id&&id in lands
 type Survey={cols:number,rows:number,h:Float32Array,seen:Uint8Array,look:T.Texture,form:T.Texture}
@@ -72,7 +73,8 @@ export function peaks(root:T.Object3D,r:Relief,p:Plate,rig:Rig,sun:T.Vector3,clo
    void main(){
     vec3 col=texture2D(look,at_).rgb,f=texture2D(form,at_).rgb;vec2 q=f.rg*2.-1.;float up=sqrt(max(.02,1.-dot(q,q))),d=length(spot-cameraPosition);
     vec3 N=vec3(valley.x*q.x-valley.y*q.y,up,-(valley.y*q.x+valley.x*q.y)),w=pow(abs(N),vec3(4.));w/=w.x+w.y+w.z;
-    // Leaves have more green than red, snow is as blue as it is red.
+    ${own.snow?`{float lie=spot.y+130.*(noise(spot.xz*.012)-.5)+90.*(noise(spot.xz*.047+9.)-.5);col=mix(col,vec3(.76,.79,.84),.94*smoothstep(${own.snow[0].toFixed(1)},${own.snow[1].toFixed(1)},lie)*smoothstep(.40,.68,up));}
+    `:''}// Leaves have more green than red, snow is as blue as it is red.
     float leaf=smoothstep(1.04,1.28,col.g/max(col.r,.002)),snow=smoothstep(.34,.46,col.b),stone=(1.-leaf)*(1.-snow);
     float grain=dot(side(w,.021),vec3(.33))*dot(side(w,.074),vec3(.33))/.17,crowns=noise(spot.xz*.41)*.55+noise(spot.zx*.93+7.)*.45;
     col*=mix(1.,clamp(.45+.62*grain,.5,1.5),stone*${own.stone.toFixed(2)})*mix(1.,.62+.76*crowns,leaf*smoothstep(3200.,900.,d));
@@ -92,6 +94,8 @@ export function peaks(root:T.Object3D,r:Relief,p:Plate,rig:Rig,sun:T.Vector3,clo
  m.userData.emitter=true;m.addEventListener('dispose',()=>{plate.dispose();shade.dispose()})
  const mesh=new T.Mesh(g,m);mesh.name='Far mountains';mesh.frustumCulled=false;mesh.renderOrder=-19;mesh.castShadow=mesh.receiveShadow=false;mesh.userData.noShadow=true;root.add(mesh)
  if(own.breath)root.add(breath(own.breath,summit(at,seen,cols,leap,nx,ny,cx,cv),m,ux,uv,sun,clock,low))
+ // When it rains here as well, nobody sees a single shower.
+ if(own.rain&&rig.sun>2)root.add(rainCurtain(own.rain,r.box.x+r.box.z/2,r.box.y+r.box.w/2,m,rig.filter??1,low))
  // Seen from the middle of the course, one value to each part of the circle.
  const n1=512,sky=new Uint8Array(n1),[ox,oz]=[r.box.x+r.box.z/2,r.box.y+r.box.w/2],wide=low?4:2
  for(let k=0;k<nx*ny;k++){const x=at[3*k]-ox,z=at[3*k+2]-oz,i=Math.floor((Math.atan2(z,x)/6.2831853+1)%1*n1),e=Math.round(Math.max(0,at[3*k+1])/Math.hypot(x,z)*510);for(let o=-wide;o<=wide;o++){const m=(i+o+n1)%n1;if(e>sky[m])sky[m]=Math.min(255,e)}}

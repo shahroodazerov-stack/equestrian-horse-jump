@@ -4,6 +4,7 @@ import {strap,measured} from './horse/rein-strap'
 import * as T from 'three'
 import {V,clip,mix,mesh} from './mesh'
 import {ramp} from './grip'
+import {beside} from './costume/beside'
 
 // Heights in millimetres over the pommel and the front of the pad, every
 // 50 mm forward from the withers and every 40 mm outward.
@@ -69,92 +70,106 @@ function support(horse:T.SkinnedMesh,braids:boolean){
   }
   return py
  }
- return {fit,floor}
+ // front: on the crest a hand's breadth before the saddle.
+ const front=grid[9][5].point,neck=horse.skeleton.bones.find(b=>b.name==='NeckRoot')
+ // How far to the side the crest stands at this length. In a turn horse and rider lean, and the neck stands half a metre
+ // beside the middle: all that lies on it goes over with it.
+ const beside=(x:number)=>{let i=1;while(i<grid.length-1&&grid[i][5].point.x<x)i++;const a=grid[i-1][5].point,b=grid[i][5].point;return mix(a.z,b.z,clip((x-a.x)/(b.x-a.x)))}
+ // And how much further for each metre up.
+ const lean=()=>{const e=neck?.matrix.elements;return e?e[6]/Math.max(.3,Math.hypot(e[4],e[5])):0}
+ return {fit,floor,front,beside,lean}
 }
 
+// The loose end. Between the fists it lies over the mane, falls down on the off side between the neck and the right
+// rein, and comes up again to the right hand: that is how it falls when a rider throws it over. From the saddle one sees a
+// short piece of it cross the crest. When it hung between the hands as a wide bow it said that nobody holds the horse.
+const LONG=.84        // metres from thumb to thumb
+const AIR=.012,MANE=.012 // how far the middle of the strap lies above coat, and above hair that is not plaited
+type Own={crest(a:T.Vector3,b:T.Vector3,out:T.Vector3):T.Vector3,drape(hands:readonly T.Vector3[],top:T.Vector3,drop:number,sway:number,raw:readonly T.Vector3[]):void}
 // ends: where the rein leaves each fist over the first finger, and which way, in the frame of the hand.
 export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean,kind='havana',ends:readonly {over:T.Vector3,way:T.Vector3}[]=[-1,1].map(k=>({over:V(.015,.050,-.034*k),way:V(.86,-.13,-.49*k)}))){
- const crest=support(horse,braids)
- const n=low?24:44
+ const crest=support(horse,braids),neck=beside(horse),hair=braids?0:MANE
+ const n=low?28:72
  const points=Array.from({length:n+1},()=>V())
  // The same strap as the reins. The rubber ends a hand's breadth behind the
  // glove, the ends are sewn together in the middle.
  const {geometry,lay,done,material}=strap(n,kind,'rubber'),strip=measured(mesh(parent,geometry,material))
  strip.name='Rein bight';strip.frustumCulled=false
- const tangents=points.map(()=>V()),wides=points.map(()=>V()),bend=low?4:8
- const wide=V(),thin=V(),a=V(),b=V(),u=V(),v=V()
- const hull=new Int32Array(n+1),gap=new Float64Array(n+1)
- function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number){
+ const tangents=points.map(()=>V()),wides=points.map(()=>V())
+ const wide=V(),thin=V(),u=V(),v=V(),knots=Array.from({length:9},()=>V()),held=[0,1,7,8].map(i=>knots[i])
+ const fine=2*n,raw=Array.from({length:fine+1},()=>V()),run=new Float64Array(fine+1)
+ const over=(a:number,b:number,soft:number)=>.5*(a+b+Math.sqrt((a-b)*(a-b)+soft))
+ // How wide the neck is there, half of it. Where nobody has measured it, below the shoulder, it gets wider evenly.
+ let top=0,over_=0,lean=0
+ const middle=(y:number)=>over_+lean*(y-top)
+ const side=(x:number,y:number)=>neck.out(x,y,1,middle(y)+.075+.40*clip((top-y)/.30)*.30,true)+AIR+hair
+ // On top the strap lies on the crest, further down beside the neck.
+ function rest(p:T.Vector3,t:number){
+  const down=ramp(top-p.y,.0,.09)*ramp(t,.15,.30),near=ramp(middle(p.y)-p.z,.12,.06)
+  if(down<1)p.y+=(over(p.y,crest.floor(p.x,p.z)+AIR,.00002)-p.y)*(1-down)*near
+  if(down)p.z+=(over(p.z,side(p.x,p.y),.00002)-p.z)*down
+ }
+ // Through all knots in one even curve, the first and the last three times: it begins and ends there.
+ function curve(own:Own|undefined,drop:number,sway:number){
+  if(own)own.drape(held,knots[3],drop,sway,raw);else{
+  const m=knots.length-1
+  for(let i=0;i<=fine;i++){
+   const at=i/fine*(m+2)-1,k=Math.floor(at),t=at-k,w0=(1-t)**3/6,w1=(3*t**3-6*t*t+4)/6,w2=(-3*t**3+3*t*t+3*t+1)/6,w3=t**3/6
+   const p=raw[i].setScalar(0),K=(j:number)=>knots[j<0?0:j>m?m:j]
+   p.addScaledVector(K(k-1),w0).addScaledVector(K(k),w1).addScaledVector(K(k+1),w2).addScaledVector(K(k+2),w3)
+   rest(p,i/fine)
+  }
+  raw[0].copy(knots[0]);raw[fine].copy(knots[m])
+  }
+  for(let i=1;i<=fine;i++)run[i]=run[i-1]+raw[i].distanceTo(raw[i-1])
+  return run[fine]
+ }
+ // own: under his own eyes it lies on the skin itself (web/people/ride-spare.ts).
+ // joined: how far the left end and the right one are held by the other hand, 0 to 1. There both come out of the same fist.
+ function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own,joined:readonly number[]=[0,0]){
   crest.fit()
-  const anchor=(q:T.Vector3,hand:T.Group,side:number,x:number,y:number,z:number)=>
-   q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
+  const [k0,k1,k2,k3,k4,k5,k6,k7,k8]=knots
   // The thumb presses it on the index finger, over which it falls to the front. The first
   // piece lies over the end of the rubber that the glove holds, so that it is one strap.
-  const from=(q:T.Vector3,hand:T.Group,j:number,on:number,down:number)=>{const {over,way}=ends[j];return anchor(q,hand,1,over.x+way.x*on,over.y+way.y*on-down,over.z+way.z*on)}
-  from(points[0],left,0,-.010,-.0006);from(points[n],right,1,-.010,-.0006)
-  from(a,left,0,.026,.003);from(b,right,1,.026,.003)
-  // Swing the hanging span back as the rider closes the hip angle.
-  // At the canter the horse can also raise its crest between the
-  // hands. Trade vertical drop for rearward swing at nearly fixed radius.
-  const turn=ramp(close,0,.24)*(1-ramp(close,.24,.81))
-  const space=(a.y+b.y)*.5-crest.floor((a.x+b.x)*.5-.062,(a.z+b.z)*.5)
-  const sweep=(1-ramp(space,.076,.23))*ramp(space,-.084,.01)
-  const drift=.048+.061*(1-(1-turn)*(1-sweep))+.006*Math.sin(clock*6.6)*swing
-  // The spare rein keeps its length when the hands go apart or come together.
-  const radius=Math.sqrt(Math.max(.004,.0204-.232*Math.min(.0625,a.distanceToSquared(b))))+.003*Math.sin(clock*11)*swing
-  const drop=Math.sqrt(Math.max(.0025,radius*radius-drift*drift))
-  let size=0
-  // Subtract the freely hanging parabola. The shortest lift that
-  // clears the neck is the upper concave envelope of the residuals.
-  // Solve with a monotone stack so a replay seek needs no history.
-  for(let i=1;i<n;i++){
-   const t=(i-1)/(n-2),bow=4*t*(1-t)
-   const p=points[i].lerpVectors(a,b,t)
-   p.x-=drift*bow
-   p.y-=drop*bow
-   // A soft transition into contact rounds the tension change
-   // over several ticks. The correction vanishes at each hand.
-   const clearance=crest.floor(p.x,p.z)+.009-p.y
-   gap[i]=i===1||i===n-1?0:.5*(clearance+Math.sqrt(clearance*clearance+.0004*bow))
-   while(size>=2){
-    const l=hull[size-2],j=hull[size-1]
-    if((gap[j]-gap[l])*(i-j)>(gap[i]-gap[j])*(j-l))break
-    size--
-   }
-   hull[size++]=i
+  const from=(q:T.Vector3,hand:T.Group,j:number,on:number,down:number)=>{const {over,way}=ends[j];return q.set(over.x+way.x*on,over.y+way.y*on-down,over.z+way.z*on).applyQuaternion(hand.quaternion).add(hand.position)}
+  from(k0,left,0,-.010,-.0006);from(k1,left,0,.030,.002);from(k8,right,1,-.010,-.0006);from(k7,right,1,.030,.002)
+  if(joined[1]){k8.lerp(u.copy(k0).add(v.set(.002,.0035,.003)),joined[1]);k7.lerp(u.copy(k1).add(v.set(.004,.003,.012)),joined[1])}
+  else if(joined[0]){k0.lerp(u.copy(k8).add(v.set(.002,.0035,-.003)),joined[0]);k1.lerp(u.copy(k7).add(v.set(.004,.003,-.012)),joined[0])}
+  const x=(k1.x+k7.x)*.5,back=.030*ramp(close,0,.5)+.007*Math.sin(clock*6.6)*swing,sway=.004*Math.sin(clock*11+1)*swing
+  // It falls in front of the saddle, however far back the hands are.
+  let ahead=over(x,crest.front.x+.02,.002);lean=crest.lean()
+  // Where a horse carries its neck steep, what stands above his hands is not what lies between them.
+  if(own){own.crest(k1,k7,k3);ahead=k3.x;over_=k3.z;top=k3.y}else{over_=crest.beside(ahead);top=crest.floor(ahead,over_)}
+  // Over the crest a little behind the thumbs, then down, and up again further ahead.
+  k2.set(mix(x,ahead,.35)+.004,mix(k1.y,top+.02,.6),mix(k1.z,over_,.55));if(!own)k3.set(ahead-.022,top+.012,over_+.030)
+  let drop=.26,was=0,lacked=0
+  for(let r=0;r<4;r++){
+   const y=top-drop
+   k4.set(ahead-.046-.5*back,mix(top,y,.55),0);k5.set(ahead-.004-back,y-.040,0);k6.set(ahead+.052-.6*back,mix(top,y,.55),0)
+   for(const k of [k4,k5,k6])k.z=side(k.x,k.y)+(k===k5?.006:.002)+sway
+   // The strap is as long as it is: it falls as far as that lets it.
+   const short=LONG-curve(own,drop,-back);if(r===3)break
+   const slope=r?clip((drop-was)/(lacked-short||1),.3,1.2):.6
+   was=drop;lacked=short;drop=clip(drop+short*slope,.05,.42)
   }
-  for(let k=1;k<size;k++){
-   const l=hull[k-1],h=hull[k]
-   for(let j=l;j<h;j++)points[j].y+=mix(gap[l],gap[h],(j-l)/(h-l))
-  }
-  // Leather that the neck has lifted does not get shorter: it bulges back over the withers.
-  let long=0
-  for(let i=2;i<n;i++)long+=points[i].distanceTo(points[i-1])
-  const spare=.300*.300-long*long,back=Math.sqrt(3/32*(spare+Math.sqrt(spare*spare+1e-5)))
-  for(let i=2;i<n-1;i++){const t=(i-1)/(n-2);points[i].x-=back*4*t*(1-t)}
-  // Over the first finger it bends in a round bow, never in a corner.
-  for(const [end,over,step] of [[0,a,1],[n,b,-1]] as const){
-   u.copy(points[end]);v.copy(points[end+step*bend])
-   for(let j=1;j<bend;j++){const t=j/bend;points[end+step*j].copy(u).multiplyScalar((1-t)*(1-t)).addScaledVector(over,2*t*(1-t)).addScaledVector(v,t*t)}
-  }
-  // The bulge and the bow have moved it, so where the crest has come close it is laid on once more.
-  // The grid of the crest lies up to a centimetre under the coat between its knots.
-  for(let i=2;i<n-1;i++){const p=points[i],c=crest.floor(p.x,p.z)+.016-p.y;p.y+=.5*(c+Math.sqrt(c*c+1e-5))*ramp(Math.min(i,n-i)/(.5*bend+1),0,1)}
+  // Even steps along it.
+  const all=run[fine];for(let i=0,j=0;i<=n;i++){const want=all*i/n;while(j<fine-1&&run[j+1]<want)j++;points[i].lerpVectors(raw[j],raw[j+1],clip((want-run[j])/(run[j+1]-run[j]||1)))}
   for(let i=0;i<=n;i++)tangents[i].subVectors(points[Math.min(i+1,n)],points[Math.max(i-1,0)]).normalize()
-  // It comes out flat under the thumb and hangs flat on the neck. The quarter turn between
-  // them spreads over the whole way, as in any strap that nobody twists.
-  const half=n>>1
-  for(const [end,hand,step] of [[0,left,1],[n,right,-1]] as const){
+  // It comes out flat under the thumb. At the lowest place it bends as every strap does, over its flat side, and
+  // stands on edge to the neck. The quarter turns between lie where it falls.
+  const half=n>>1,mid=tangents[half],turns=[0,0];u.set(0,0,1).addScaledVector(mid,-mid.z).normalize()
+  for(const [k,end,hand,step] of [[0,0,left,1],[1,n,right,-1]] as const){
    thin.set(0,1,0).applyQuaternion(hand.quaternion);wide.crossVectors(thin,tangents[end])
-   for(let j=0;j<=half;j++){const t=tangents[end+step*j];wides[end+step*j].copy(wide.addScaledVector(t,-wide.dot(t)).normalize())}
-   const t=tangents[half];u.set(1,0,0).addScaledVector(t,-t.x).normalize()
-   const twist=Math.atan2(v.crossVectors(wide,u).dot(t),wide.dot(u))
-   for(let j=0;j<=half;j++)wides[end+step*j].applyAxisAngle(tangents[end+step*j],twist*ramp(j/half,.10,1))
+   for(let j=0;j<=half;j++){const t=tangents[end+step*j];wide.addScaledVector(t,-wide.dot(t)).normalize();if(j<half||!k)wides[end+step*j].copy(wide)}
+   turns[k]=Math.atan2(v.crossVectors(wide,u).dot(mid),wide.dot(u))
   }
+  // Both halves meet with the same face to the front, the way round on which neither turns far.
+  const other=turns.map(q=>q>0?q-Math.PI:q+Math.PI);if(Math.max(...other.map(Math.abs))<Math.max(...turns.map(Math.abs)))turns.splice(0,2,...other)
+  for(const [k,end,step] of [[0,0,1],[1,n,-1]] as const)for(let j=0;j<=half-k;j++)wides[end+step*j].applyAxisAngle(tangents[end+step*j],turns[k]*ramp(j/half,.35,1))
   for(let i=0;i<=n;i++){
    thin.crossVectors(tangents[i],wides[i])
-   const t=i/n,hold=1-ramp(t,.13,.17)*(1-ramp(t,.83,.87))
-   lay(i,points[i],tangents[i],thin,{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(Math.abs(t-.5)<.06),grip:hold})
+   const t=i/n,hold=1-ramp(t,.10,.13)*(1-ramp(t,.87,.90))
+   lay(i,points[i],tangents[i],thin,{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(Math.abs(t-.5)<.04),grip:hold})
   }
   done()
  }

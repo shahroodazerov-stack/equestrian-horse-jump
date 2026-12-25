@@ -11,10 +11,12 @@ const faces:Record<Family,string[]>={
  sony:['cross','circle','square','triangle','L1','R1','L2','R2','Create','Options','L3','R3','↑','↓','←','→'],
  nintendo:['B','A','Y','X','L','R','ZL','ZR','−','+','LS','RS','↑','↓','←','→']
 }
+// A stick that is pressed down, and not leaned: an arrow on to a line.
+const pressed=' <svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M5 20h14"/></svg>'
 export function button(id:string,i:number){
  const name=faces[family(id)][i]
  if(!name)return ''
- return `<kbd class="pad${i<4?' face':''}">${shapes[name]?`<svg viewBox="0 0 24 24" aria-label="${name}"><path d="${shapes[name]}"/></svg>`:name}</kbd>`
+ return `<kbd class="pad${i<4?' face':''}">${shapes[name]?`<svg viewBox="0 0 24 24" aria-label="${name}"><path d="${shapes[name]}"/></svg>`:name}${i===10||i===11?pressed:''}</kbd>`
 }
 const touch:Record<string,string>={up:'+',down:'−',left:'◀',right:'▶'}
 // What to press for a riding aid. With the aids of a rider a controller has other

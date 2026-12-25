@@ -6,10 +6,12 @@ import {label} from '../../../content/courses'
 import {tr} from '../../../content/text'
 import {ways,type Way} from '../facts'
 import type {Jump} from '../moments'
-import type {Effort,Stock} from './stock'
+import type {At,Effort,Stock} from './stock'
 import {largest,study,type Said,type Study} from './why'
 export type Kind='out'|'rail'|'water'|'stop'|'touch'|'turn'|'bold'|'last'
-export type Decisive={gate:number,label:string,kind:Kind,from:number,to:number,study:Study,head:string,say:Said[]}
+export type Decisive={gate:number,label:string,kind:Kind,from:number,to:number,study:Study,head:string,say:Said[],bend?:Bend}
+// The turn before the fence: the ticks between which he goes round, and the tightest place of it.
+export type Bend={from:number,to:number,tight:number,at:At}
 type Round={course:Course,film:Stock,done:boolean,way:Map<number,Way>}
 const land=70,runIn=170 // ticks of the canter behind the fence and in front of it
 // How much shorter the turn before a fence was than the track, in metres of radius.
@@ -28,7 +30,8 @@ export const rules:Rule[]=[
  {kind:'touch',is:e=>!!e.touches.length,best:hard},
  // A clear round is won by a bolder distance or a shorter turn than the track asks for.
  {kind:'bold',is:e=>!!e.jump&&(omitted(e.jump)>0||far(e.jump)>0),best:e=>omitted(e.jump!)+far(e.jump!)},
- {kind:'turn',is:(e,r)=>!!e.jump&&e.jump.radius<16&&saved(r,e.jump)>.8,best:(e,r)=>saved(r,e.jump!)},
+ // The turn has to lead to the fence. After a gallop of six seconds nobody sees the two together.
+ {kind:'turn',is:(e,r)=>!!e.jump&&e.jump.radius<16&&saved(r,e.jump)>.8&&e.lift-bendOf(r.film,landing(r.film,e),e.lift-40).tight<500,best:(e,r)=>saved(r,e.jump!)},
  {kind:'last',is:()=>true,best:(e,r)=>r.film.efforts.indexOf(e)}
 ]
 const names:Record<Kind,()=>string>={out:()=>tr`Eliminated`,rail:()=>tr`Rail down`,water:()=>tr`Foot in the water`,stop:()=>tr`Refusal`,touch:()=>tr`Touched`,turn:()=>tr`Shortest turn`,bold:()=>tr`Stride left out`,last:()=>tr`Last fence`}
@@ -51,9 +54,29 @@ export function chosen(film:Stock,e:Effort):Decisive{
  return kind?d:{...d,head:tr`Fence ${d.label}`}
 }
 function about(film:Stock,e:Effort,kind:Kind,r:Round):Decisive{
- const s=study(film.course,film,e),name=label(film.course.g[e.gate]).replace(' • wide',''),before=film.efforts[film.efforts.indexOf(e)-1]
- // A turn is shown from the landing before it.
- const start=Math.max(0,kind==='turn'&&before?Math.max(before.down-10,e.lift-600):e.lift-runIn)
+ const s=study(film.course,film,e),name=label(film.course.g[e.gate]).replace(' • wide','')
+ // A turn is shown from the landing before it, or not much earlier than it begins.
+ const bend=kind==='turn'?bendOf(film,landing(film,e),e.lift-40):undefined
+ const start=Math.max(0,bend?Math.max(landing(film,e),Math.min(e.lift-600,bend.tight-200)):e.lift-runIn)
  const plus=e.jump?gained[kind]?.(e.jump,r):undefined
- return {gate:e.gate,label:name,kind,from:start,to:Math.min(film.ticks,e.down+(e.stop?110:land)),study:s,head:tr`Fence ${name}`+' · '+(kind==='touch'&&film.course.mode===2?tr`Touched`:names[kind]()),say:[...plus?[{when:'before' as const,text:plus}]:[],...s.say]}
+ return {gate:e.gate,label:name,kind,from:start,to:Math.min(film.ticks,e.down+(e.stop?110:land)),study:s,head:tr`Fence ${name}`+' · '+(kind==='touch'&&film.course.mode===2?tr`Touched`:names[kind]()),say:[...plus?[{when:'before' as const,text:plus}]:[],...s.say],...bend?{bend}:{}}
+}
+const landing=(film:Stock,e:Effort)=>Math.max(0,(film.efforts[film.efforts.indexOf(e)-1]?.down??0)-10)
+function bendOf(film:Stock,from:number,to:number):Bend{
+ const round=(t:number)=>{const w=film.yaw(t)-film.yaw(t-1);return Math.atan2(Math.sin(w),Math.cos(w))}
+ // The shortest radius, as the reader measures it.
+ let best=Infinity,tight=from
+ for(let t=from+1;t<to;t++){const a=film.body(t-1),b=film.body(t),d=Math.hypot(b[0]-a[0],b[2]-a[2]),r=d/Math.max(1e-6,Math.abs(round(t)));if(d>.02&&r<best){best=r;tight=t}}
+ // From there back and on, as long as he still goes round to the same side.
+ const way=Math.sign(round(tight)),all:number[]=[];let sum=0
+ for(let t=from+1;t<to;t++)all.push(sum+=round(t)*way)
+ const k=tight-from-1;let low=k,high=k
+ for(let i=k;i>=0;i--)if(all[i]<all[low])low=i
+ for(let i=k;i<all.length;i++)if(all[i]>all[high])high=i
+ // Without the first and the last hint of it.
+ const a=all[low],b=all[high],hint=.08*(b-a),p=film.body(tight)
+ while(low<k&&all[low]<a+hint)low++
+ while(high>k&&all[high-1]>b-hint)high--
+ // A wide curve can go on for a long time before and after the place that counts.
+ return {from:Math.max(from+1+low,tight-250),to:Math.min(from+1+high,tight+250),tight,at:[p[0],.1,p[2]]}
 }

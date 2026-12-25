@@ -285,16 +285,16 @@ What is not right yet: a foot that comes down late in a change of lead starts to
 | Mistral | cob: on the forehand, nose out, tail down, rolls | 195, 12, 4°, 37, 10 and 13 | 201, 7°, 7, 43, 18 and 23 |
 | Vesper | hot mare: jogs, nose in the wind, tail up | 219, 7, 14°, 71, 13 and 17 | 216, 14°, 11, 90, 23 and 32 |
 
-**In the canter, from behind.** Neck, nose and knee tell them apart from the rail. The camera of the game is behind them, where the rider hides all three, and there six horses cantered alike: how far the trunk rocks (7.6 to 8.4°) and how far the hips tip (14 to 15°) and roll was one and the same in five of them, because at the canter all of that hangs on the feet. From riding 26 on `rock`, `croup` and `crook` in `style-table.ts` and `ownHips` in `gait-rear.ts` give each his own. `tools/gait/six.ts` measures it on six rides straight ahead, each with his own traits, in degrees and centimetres:
+**In the canter, from behind.** Neck, nose and knee tell them apart from the rail. The camera of the game is behind them, where the rider hides all three, and there six horses cantered alike: how far the trunk rocks (7.6 to 8.4°) and how far the hips tip (14 to 15°) and roll was one and the same in five of them, because at the canter all of that hangs on the feet. From riding 26 on `rock`, `croup` and `crook` in `style-table.ts` and `ownHips` in `gait-rear.ts` give each his own. `tools/gait/six.ts` measures it on six rides straight ahead, each with his own traits, in degrees and centimetres, here on riding 32:
 
 | | Trunk rocks | Croup up and down | Hips tip | Croup tucked | Hips roll | Quarters to one side | How one knows him |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Thalia | 8.4 | 18 | 15 | 3 | 10 | 0 | by nothing: even and round, the measure for the others |
-| Orion | 4.4 | 11 | 11 | -3 | 9 | 1 left | lies flat, covers ground, the croup hardly moves |
-| Sienna | 6.8 | 20 | 13 | 4 | 8 | 4 left | quick and tight, throws the croup up |
-| Selene | 12.0 | 21 | 20 | 8 | 10 | 1 left | sits down in every stride and comes up in front |
-| Mistral | 7.2 | 11 | 14 | 5 | 14 | 0 | falls from one hip onto the other, low behind |
-| Vesper | 8.7 | 20 | 15 | 5 | 9 | 4 right | tail over the croup, bounces behind, never quite straight |
+| Thalia | 7.4 | 15 | 14 | -4 | 10 | 1 left | by nothing: even and round, the measure for the others |
+| Orion | 4.3 | 6 | 12 | -8 | 7 | 0 | lies flat, covers ground, the croup hardly moves |
+| Sienna | 5.8 | 19 | 12 | 2 | 8 | 4 left | quick and tight, throws the croup up |
+| Selene | 12.0 | 19 | 21 | 5 | 8 | 0 | sits down in every stride and comes up in front |
+| Mistral | 5.8 | 14 | 11 | -1 | 15 | 1 left | falls from one hip onto the other, low behind |
+| Vesper | 9.5 | 17 | 18 | 1 | 7 | 5 right | tail over the croup, rocks, and is never quite straight |
 
 `tests/gait/six.test.ts` fails when two of them come too close from behind. Real horses of one breed differ by less, these are types.
 
@@ -351,7 +351,7 @@ At the landing the dock is thrown up over the quarters between the first forefoo
 - **Hang at rest.** In the core of version 25 a crooked horse stands at .53 to .56 of `Hang` as long as nobody takes the reins up, and at .18 when somebody does, within a stride. So this sign comes in later than the others and grows with the speed, or every horse on a loose rein would go like a motorcycle.
 - **Not read by a stranger yet.** Strips of one stride out of the follow camera, the aids laid over a real ride, eight states under letters in random order. So far only the one who made the signs has read them, which proves little. What was mixed up at .5 was flow with collected (both carry the tail) and collected with heavy (both only moved the croup). In Rome (six of eight) collected was taken for one hard rein, because he was bent to the right to show his neck, heavy at first for collected, and half a hang for a slip of the camera. So since slice 10 each of them is a movement in the course of one stride and not a place where something stands, and the sheets show two whole strides (`motion10/blind/`). `tests/horse/stride-signs.test.ts` measures them on one stride of a real ride.
 
-**At once.** `answer()` reads the controls that every ride keeps, on all ridings from 22 on. Two to four ticks after a leg the skin of the flank twitches, an ear goes back and the hind leg comes a little quicker; after a hand the jaw gives, then the poll, and that ear turns. With `St.Beat` from version 25 a leg on the beat gets a soft snort and ears forward, one off the beat a swish of the tail. From behind the rider hides ears and jaw. There a good leg shows after eight ticks as a croup that sits down and a tail that comes up, a bad one after twelve as a tail that lashes. Where the game rides the leg for him nobody has kicked the horse, and he only listens.
+**At once.** `answer()` reads the controls that every ride keeps, on all ridings from 22 on. Two to four ticks after a leg the skin of the flank twitches, an ear goes back and the hind leg comes a little quicker; after a hand the jaw gives, then the poll, and that ear turns. With `St.Beat` from version 25 a leg on the beat gets a soft snort and ears forward, one off the beat a swish of the tail. From behind the rider hides ears and jaw. There a good leg shows after eight ticks as a croup that sits down and a tail that comes up, a bad one after twelve as a tail that lashes. Where the game rides the leg for him nobody has kicked the horse, and he only listens. From riding 26 on both reins together are one answer: the jaw chews with the lips shut (at most .10 of `jaw`, they part above .30), one ear goes to the stronger rein and the other stays on the next fence. A good rider gives a half-halt in every other stride, and each had laid both ears back and opened the mouth: 27 % of a good round in Paris with the mouth open and 13 % with both ears flat, now 0 and 1 % on the ground.
 
 **The neck is heavy.** The hand goes from nothing to all in a tenth of a second and the rein in the state with it. `neckAfter()` takes the controls of the last second instead, each as much as two springs in a row have taken it in by now: the neck starts late, is half way after 0.13 s and there after 0.35 s, the same forwards and backwards. Jaw, ears and skin answer at once. Before that the head jumped 6° a tick at the moment the rider let go. Where the game holds the reins the state has to do. From version 26 on the core bends the neck itself (`St.Bend`), and that bend is shown; written against its branch and not yet seen with it. The push in a turn goes by `Run.leanAt`, because the core's own rate of turn (`s[32]`) shakes with the hand.
 
@@ -424,7 +424,7 @@ Version 23 has the longer contact at canter, trot and gallop, the long walk, the
 4. **The strides to a fence** are counted anew by up to a whole stride in one tick (`St.Left`). The pose goes by metres because of that.
 
 5. **At the boards of the dressage court** `sim/ride29.cpp` holds his place (`s.u=clamp(s.u,-10,10)`) and lets the pace be: he trots on the spot at 2.6 m/s and all four feet slide, for up to three seconds in a corner that is ridden too deep. The pace should end where the way does, or the horse turn away from the boards by himself, as any horse does.
-6. **A slope counted twice.** Repaired in riding 30 (`groundFeet` in `sim/ride30.cpp`, `tests/physics/downhill.test.ts`). Ridings 26 to 29 keep the fault so that old rides replay as they were, and `twiceHill` in `web/horse/gait-limb.ts` takes it off the picture for them alone.
+6. **A slope counted twice.** Repaired in riding 30 (`groundFeet` in `sim/old/30/ride30.cpp`, `tests/physics/downhill.test.ts`). Ridings 26 to 29 keep the fault so that old rides replay as they were, and `twiceHill` in `web/horse/gait-limb.ts` takes it off the picture for them alone.
 7. **The pirouette** goes at the beat of a collected canter, .65 s to a stride. Real ones take .88 [HH].
 
 If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swingLift` in `web/horse/gait-limb.ts` adds 60 to 72 % to it for the eye and must then go.

@@ -1,7 +1,7 @@
 // The row along the lower edge after a round: what a press begins at once, and
 // the one ride that comes next, by its name. A class that is ridden once goes on
 // to its next step instead.
-import {coursesAt,hours,stops,visit} from '../../content/circuit'
+import {coursesAt,firstHour,stops,visit} from '../../content/circuit'
 import {harder,trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
@@ -20,6 +20,7 @@ import {isFirstClass,isFirstNight,jumpOffOf} from './first-class'
 import {walkHome,walkWaits} from './morning-page'
 import {placed} from './rosette-won'
 import {lessHelp,onward} from './ladder-page'
+import {useIt} from './use-it'
 export type Offer={text:string,act:string,go?:()=>void}
 let ready:Offer|undefined
 // One fence again, by the number of its jump in the round, see fence-again.ts.
@@ -34,11 +35,11 @@ function enter(c:Course,first?:typeof app.grandPrix,again=false){
  app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false
  begin(again)
 }
-const twin=(c:Course,site=c.circuit!.site,like=c)=>visit(c,site,like.circuit!.mount,site===like.circuit!.site?like.circuit!.sand:stops[site].sand,site===like.circuit!.site&&!!like.circuit!.floodlights,site===like.circuit!.site&&like.circuit!.hour==='evening')
+const twin=(c:Course,site=c.circuit!.site,like=c)=>visit(c,site,like.circuit!.mount,site===like.circuit!.site?like.circuit!.sand:stops[site].sand,site===like.circuit!.site&&!!like.circuit!.floodlights,(site===like.circuit!.site?like.circuit!.hour:firstHour(site))==='evening')
 // The same class one stop further. The pages of the shows go along.
 function travelOn(site:number,track:number,like:Course){
  const c=twin(coursesAt(site)[track],site,like)
- Object.assign(app,{site,wild:-1,track,sand:c.circuit!.sand,mount:c.circuit!.mount});app.hour=hours(site)[0]
+ Object.assign(app,{site,wild:-1,track,sand:c.circuit!.sand,mount:c.circuit!.mount});app.hour=firstHour(site)
  enter(c)
 }
 const further=(like:Course,track:number):Offer=>{
@@ -56,6 +57,8 @@ export function offer(s:State):Row{
   if(app.lessonAt>=0){
    const next=app.lessonAt+1
    if(s.clear&&!app.lessonAt&&nightWaits())return [{act:'first-night',text:tr`Paris, Grand Prix`},{act:'lesson1',text:tr`Lesson 2`},again]
+   const used=s.clear?useIt(app.disk,app.lessonAt,app.horse):undefined
+   if(used)return [used,{act:'lesson'+next,text:tr`Lesson ${next+1}`},again]
    return !s.clear?[again]:[next<lessons.length?{act:'lesson'+next,text:tr`Lesson ${next+1}`}:firstOffer()?{act:'first-class',text:tr`London, 1.10 m`}:{act:'circuit',text:tr`Grand Prix`},again]
   }
   if(q?.reason==='Championship complete')return [{act:'salute',text:tr`Closing salute`}]

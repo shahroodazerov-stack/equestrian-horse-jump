@@ -36,9 +36,9 @@ assert.equal(say([row(1,'Clara Heller',2,59),row(12,'You',6,61,true)],{cut:true,
 assert.equal(say([row(1,'Clara Heller',4,59),row(2,'You',4,60.02,true)],{points:true}),'Level with Clara Heller, 1.02 s slower.')
 assert.equal(meaning({score:0,time:61.5,limit:70}),'8.50 s inside the time allowed.')
 assert.equal(meaning({score:5,time:71.5,limit:70}),'1.50 s over the time allowed.')
-// Five around you. At both ends the list stands still.
-const all=Array.from({length:24},(_,i)=>row(i+1,'R'+(i+1),0,60+i)),at=(n:number)=>{const rows=all.map(r=>({...r,you:r.place===n})),b=boardOf(rows);return [b.shown[0].place,b.shown.length,b.mine]}
-assert.deepEqual([at(1),at(2),at(12),at(24)],[[1,5,0],[1,5,1],[10,5,2],[20,5,4]])
+// Five lines: the leader, and you between your neighbours. Among the first five the list stands still.
+const all=Array.from({length:24},(_,i)=>row(i+1,'R'+(i+1),0,60+i)),at=(n:number)=>{const rows=all.map(r=>({...r,you:r.place===n})),b=boardOf(rows);assert.ok(b.shown[b.mine].you);return b.shown.map(r=>r.place)}
+assert.deepEqual([1,4,5,6,12,24].map(at),[[1,2,3,4,5],[1,2,3,4,5],[1,2,3,4,5],[1,4,5,6,7],[1,10,11,12,13],[1,21,22,23,24]])
 assert.equal(boardOf(all.slice(0,3).map((r,i)=>({...r,you:i===2}))).shown.length,3)
 // Why it was not more: the turn that cost most and who led by how much. Whoever
 // leads never hears of a leader, and less than the gap is not called the reason.

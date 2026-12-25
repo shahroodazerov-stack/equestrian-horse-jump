@@ -36,9 +36,10 @@ import {carried} from '../../stride'
 import {arrived} from '../../travel'
 import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
+import {offered} from '../../interface/steer-cue'
 import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
-import {confirmation,page} from '../flow'
+import {action,confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
 import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,roaming,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
@@ -271,7 +272,7 @@ function honours(r:{status:number,score:number,time:number}){
  if(clear)earn('first')
  if(nextLesson()<0)earn('lesson')
  if(clear&&app.course.night)earn('night')
- if(clear&&app.course.circuit&&app.run.rec.help===helpAt(2,app.run.version))earn('expert')
+ if(clear&&app.course.circuit&&app.run.rec.help===helpAt(2,app.run.version)&&!app.run.rec.follow)earn('expert')
  if(clear&&(app.course.id==='xc'||app.course.land)&&r.time<=app.course.limit)earn('field')
  if(app.course.mode===1&&r.score>=70)earn('dressage')
  const lifts=app.run.rec.events.filter(e=>e.type===3)
@@ -339,6 +340,15 @@ on('leave',(_,a)=>{
 })
 on('retire',()=>confirmation('retire',tr`Retire?`,app.course.entry?tr`The round counts as retired.`:counting()||dueling()?tr`The round counts as retired.`:app.round?tr`This ends the championship.`:'','retired',tr`Retire`))
 on('retired',()=>endRide(true))
+// On a controller it is the stick, pressed down. Where the page offers it one press is enough,
+// anywhere else it takes two.
+let pressedAt=-1e9
+on('line-pad',()=>{
+ if(app.screen!=='riding'||app.run.judge)return
+ const now=performance.now()
+ if(offered()||now-pressedAt<2000){pressedAt=-1e9;action('line');return}
+ pressedAt=now;notify(app.run.follow?tr`Press again to take the reins`:tr`Press again to follow the line`,2)
+})
 on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();notify(app.run.follow?tr`Following the line`:tr`You have the reins`)})
 on('omit',()=>{resume();input.queue|=128})
 onScreen('riding',{open:resume})

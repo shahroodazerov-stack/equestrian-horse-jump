@@ -1,5 +1,5 @@
 // The shots of the prize-giving, in seconds, in the order in which they come.
-export type Name='line'|'you'|'winner'|'salute'|'honoured'|'hall'|'post'|'lead'|'shoulder'|'ride'
+export type Name='line'|'you'|'winner'|'salute'|'honoured'|'hall'|'lift'|'post'|'lead'|'shoulder'|'ride'
 export type Cut={shot:Name,long:number}
 // All in line, your own face, the salute. Then the lap: from a tripod inside the
 // ring, from low in front, and over the shoulder towards the stand.
@@ -10,6 +10,10 @@ export const brief:Cut[]=[{shot:'line',long:4.5},{shot:'you',long:4.5}],still:Cu
 // In a Grand Prix the hymn follows for whoever has won it, on the face first and then up
 // to the hall, until the last chord. It is as long as the music, see web/music/pieces.ts.
 export const hymn:Cut[]=[{shot:'honoured',long:5.6},{shot:'hall',long:6}]
+// Then it is quiet for a moment, and he lifts the cup: at this second of the picture it leaves the saddle.
+export const lift:Cut={shot:'lift',long:4.4},lifts=.7
+// The cup is in his hands in these.
+export const cupped=(n:Name)=>n==='honoured'||n==='hall'||n==='lift'
 // Television has the first pictures of the lap: all of them go by, and then you from the front
 // with the others behind you. After that the player has the reins and nobody is seen behind him.
 export const off:Cut={shot:'post',long:5.4},facing:Cut={shot:'lead',long:3.4}

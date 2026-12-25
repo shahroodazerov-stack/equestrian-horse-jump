@@ -259,7 +259,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // farther down: so the hanks come one after the other and the tail parts when it turns round.
   // Over a fence the air is thrown into it from below, and after the landing it comes down in pieces.
   const apart=(touch>-.3?.95*Math.exp(-(((touch-.16)/.17)**2)):0)*(1-.8*still)*(1-.8*wet)
-  const slow=(1-.75*still)*(1-.65*wet)*(1-.80*fly),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
+  // And there no hank stays long behind the core, or the last of them still stand up when he canters on.
+  const slow=(1-.75*still)*(1-.65*wet)*(1-Math.max(.80*fly,.75*(fence??0))),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
   // Water draws the hair of a hank together into one string that is pointed at its end. The strings hang closer to each other
   // than dry hair does, with air between them.
   const strings_=ease((wet-.15)/.6),narrow=1-.38*strings_

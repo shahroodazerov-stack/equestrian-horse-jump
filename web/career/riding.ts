@@ -18,7 +18,7 @@ export const older=21
 // way and a take-off anywhere won the class. From 27 on a tie goes to whoever was nearer to
 // the time allowed, and waiting in front of the finish costs: a class that was begun on an
 // older one keeps the rule of its day.
-export const galloped=30,byTheClock=27
+export const galloped=32,byTheClock=27
 export const versionFor=(mode:number)=>mode===1?older:mode===2?galloped:measured
 // The number that a class is started with: the newest that any of its rounds needs. Each round
 // takes its own, and never more than this, so dressage before the country stays where it is

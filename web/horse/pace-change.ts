@@ -120,9 +120,11 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  // Out of the walk into the trot he springs: one round moment behind, and the withers come up.
  // Who is asked for more in the middle of it goes on into the canter with it, and it runs out there.
  const trots=version<26?Number(gait<3):gait<3?1:1-change.share[3]
- const asks=version<26?Number(goal>=2):ramp(steady(s,5),1.1,2)
- if(asks&&gait>=1&&trots&&since<2.5&&v>1.5&&v<3.3){
-  const spring=w*trots*asks*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
+ // It counts from there, and not from the last time that he was asked: a tired horse whom the leg woke up at the trot, after
+ // three seconds of it, threw his head up by ten centimetres in one tick.
+ const asks=version<26?Number(goal>=2):ramp(steady(s,5),1.1,2),lately=version<26?1-ramp(since,1.7,2.4):gait>=2?1-ramp(change.sprang??9,1.7,2.4):change.from<2?1:smooth(change.since/.3)
+ if(asks&&gait>=1&&trots&&lately&&v>1.5&&v<3.3){
+  const spring=w*trots*asks*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*lately;m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
  }
  // Down again. held is nought once he goes the pace that is asked for.
  if(halts||wish&&v-paceOf(to)>.05){
@@ -161,7 +163,9 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,e
  }
  // The head goes to the inside before the body does. s[14] is how far the turn has come.
  // In the bend it stays there, so that from the saddle his inside eye can be seen.
- let eye=(.17*Math.tanh(1.3*(steer-s[14]))+.14*Math.tanh(1.9*s[14]))*smooth(v/1.2)
+ // From 26 on the core has it back and forth from tick to tick where the hand is not still, and his nose went with it.
+ const come=version<26?s[14]:steady(s,14)
+ let eye=(.17*Math.tanh(1.3*(steer-come))+.14*Math.tanh(1.9*come))*smooth(v/1.2)
  // The next fence draws his eyes from 25 m on, once it is not behind him.
  // It lets go of his eyes as slowly as he leaves the canter.
  const canters=version<23?Number(gait>=3):change.share[3]

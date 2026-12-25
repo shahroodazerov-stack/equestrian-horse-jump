@@ -195,7 +195,8 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   // The same foot in the sheet of fine relief. As a rule the physics draws its own
   // holes there, see `follow`. This only guesses depth and slide where it is missing.
   const front=m.limb%2===1,pace=clip(m.speed/7)
-  const bed=sandOf(mat);if(bed&&!bed.told)bed.press(m.x,-m.v,sin(m.dir),-cos(m.dir),(front?.60:.52)+.22*pace+(m.landing?.22:0),.012+.035*pace+(m.landing?.03:0),!!m.landing)
+  const bed=sandOf(mat);m.furrows?.forEach(q=>bed?.plough(q))
+  if(bed&&!bed.told)bed.press(m.x,-m.v,sin(m.dir),-cos(m.dir),(front?.60:.52)+.22*pace+(m.landing?.22:0),.012+.035*pace+(m.landing?.03:0),!!m.landing)
  }
 
  function update(x:number,v:number,tick=Infinity){

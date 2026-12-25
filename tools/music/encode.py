@@ -31,4 +31,13 @@ if __name__ == '__main__':
             m = int(MARGIN * r); src = os.path.join(listen, 'menu-circle.wav'); sf.write(src, np.concatenate([x[-m:], x, x[:m]]), r, 'PCM_24')
         dst = os.path.join(game, name + '.mp3'); code(src, dst, kb); total += os.path.getsize(dst); print(name, os.path.getsize(dst))
         if name == 'menu': os.remove(src)
+    src = os.path.join(out, 'freestyle.wav')
+    if os.path.exists(src):
+        # The parts, each with a little of its neighbours, for web/music/freestyle.ts.
+        x, r = sf.read(src, always_2d=True); check('freestyle', x, r); f = TIMES['freestyle']; m = int(f['margin'] * r); cut = [round(b * 4 * f['beat'] * r) for b in f['starts']] + [len(x)]
+        code(src, os.path.join(listen, 'freestyle.mp3'), 256, '-metadata', 'title=Showjumper: freestyle')
+        x = np.concatenate([np.zeros((m, x.shape[1])), x, np.zeros((m, x.shape[1]))]); folder = os.path.join(game, '../freestyle'); os.makedirs(folder, exist_ok=True); size = 0
+        for i, (a, b) in enumerate(zip(cut, cut[1:])):
+            part = os.path.join(listen, 'part.wav'); sf.write(part, x[a:b + 2 * m], r, 'PCM_24'); dst = os.path.join(folder, f'{i}.mp3'); code(part, dst, 112); size += os.path.getsize(dst); os.remove(part)
+        print('freestyle', size); total += size
     print('together', total)

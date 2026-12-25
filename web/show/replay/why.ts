@@ -39,6 +39,7 @@ export type Said={when:'before'|'lift'|'air'|'rail',text:string}
 export type Why=Part|'turn'|Exclude<Cause,'distance'|'aid'|'balance'|'line'|'slow'|'none'>|'stop'|'none'
 export const limbs=[()=>tr`Left hind`,()=>tr`Left fore`,()=>tr`Right hind`,()=>tr`Right fore`]
 const near=.1 // metres: a take-off this close to the ideal one was right
+const seenFar=.3 // and from here on everybody sees that it was not
 function causeOf(j:Jump,width:number,trouble:boolean):Why{
  const told=j.report?.cause
  if(told&&told!=='none')return told==='balance'&&j.radius<13&&Math.abs(j.turn)>60?'turn':told
@@ -72,10 +73,12 @@ export function study(c:Course,film:Stock,effort:Effort):Study{
  s.say=words(s,j);return s
 }
 // The same reason as the two at the microphone call it. A horse that slipped or did not
-// trust the fence has no word there.
+// trust the fence has no word there. But a take-off that stands in red in the picture is
+// said, or the voice would find nothing wrong with it.
 export function spokenWhy(s:Study):Reason|undefined{
+ const far=s.take&&Math.abs(s.take.off)>=seenFar&&s.take.call!=='right'?s.take.call:undefined
  if(s.why==='distance')return s.take?.call==='right'?undefined:s.take?.call
- return ({aid:'early',angle:'line',impulsion:'slow',heat:'fast',turn:'turn',balance:'balance',line:'line',slow:'slow',fast:'fast',tired:'tired',sight:'sight',rider:'rider'} as Partial<Record<Why,Reason>>)[s.why]
+ return ({aid:'early',angle:'line',impulsion:'slow',heat:'fast',turn:'turn',balance:'balance',line:'line',slow:'slow',fast:'fast',tired:'tired',sight:'sight',rider:'rider'} as Partial<Record<Why,Reason>>)[s.why]??far
 }
 const m=(n:number)=>Math.abs(n).toFixed(Math.abs(n)<.995?2:1),pc=(n:number)=>Math.round(100*n),cm=(n:number)=>Math.max(1,Math.round(Math.abs(n)*100))
 type Facts={s:Study,j:Jump}
@@ -108,7 +111,8 @@ export const causeWords:Partial<Record<Why,(f:Facts)=>string>>={
  trust:()=>tr`Did not trust the fence.`,
  rider:()=>tr`The rider was behind.`,
  heat:()=>tr`Pulled to the fence.`,
- touch:()=>tr`Ridden right. A leg trailed.`
+ // With a take-off that was not right the row above has said enough.
+ touch:f=>f.s.take&&f.s.take.call!=='right'?'':tr`Ridden right. A leg trailed.`
 }
 export const endWords:Row[]=[
  [f=>f.j.wet,()=>tr`Foot in the water.`],

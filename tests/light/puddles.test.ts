@@ -2,7 +2,7 @@
 // that is thrown back there would meet, and nothing of the scene is left hidden.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {puddles} from '../../web/light/puddles'
+import {puddles,shows} from '../../web/light/puddles'
 import {glassOf,soakWith} from '../../web/light/soak'
 const sc=new T.Scene(),floor=new T.Mesh(new T.PlaneGeometry(90,120),new T.MeshStandardMaterial()),rail=new T.Mesh(new T.BoxGeometry(3,.1,.1)),blades=new T.Mesh(new T.BoxGeometry(1,1,1))
 floor.name='Competition surface';blades.name='Standing blades';rail.position.set(1,1.3,-10);sc.add(floor,rail,blades);sc.updateMatrixWorld(true)
@@ -12,6 +12,9 @@ const r={shadowMap:{autoUpdate:true},autoClear:false,state:{buffers:{depth:{setM
  render(world:T.Scene,eye:T.PerspectiveCamera){drawn++;assert.equal(world,sc);assert.equal(floor.visible,false);assert.equal(blades.visible,false);assert.equal(rail.visible,true);seen=eye}} as unknown as T.WebGLRenderer
 const part=puddles(sc,floor),look=()=>floor.onBeforeRender(r,sc,lens,floor.geometry,floor.material,undefined as unknown as T.Group)
 soakWith({rain:0,wet:.1,cloud:0,mist:0,wind:0,heading:0,gust:0},0);look();assert.equal(drawn,0,'dry sand has no mirror')
+soakWith({rain:0,wet:.34,cloud:0,mist:0,wind:0,heading:0,gust:0},0);look();assert.equal(drawn,0,'damp sand neither, as in London')
+// The thickest film that the ground can have at that wetness is still too thin for the shader to look into the mirror.
+{const step=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};assert.ok(.90*step(.30,.95,shows)<=.05&&.90*step(.30,.95,shows+.01)>.05)}
 soakWith({rain:0,wet:.9,cloud:0,mist:0,wind:0,heading:0,gust:0},0);look();assert.equal(drawn,1)
 assert.ok(floor.visible&&blades.visible&&r.shadowMap.autoUpdate&&!r.autoClear)
 const glass=glassOf(null as unknown as T.Texture)

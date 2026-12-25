@@ -26,6 +26,7 @@ for(const l of every){
   // Somebody who is they takes are, were and have.
   const plural=p.replace(/\{([^}:]+)\}/g,(m,k:string)=>en.rider.they[k[0].toLowerCase()+k.slice(1)]??m)
   assert.ok(!/\bthey (is|was|has|does|\w+[^s]s)\b/i.test(plural)||/they (always|perhaps)/i.test(plural),`They: ${l.id}: ${plural}`)
+  assert.ok(!/\b(is|was|has|does) they\b/i.test(plural),`Asked of them: ${l.id}: ${plural}`)
   assert.ok(!/they(’|')re (got|gone|been|won|had|done|left|put|seen|taken|given|lost|made|jumped|come)\b/i.test(plural),`They have: ${l.id}: ${plural}`)
   assert.ok(!/\ban? \{(hage|age|rank|high|horse|rider|last|country)/i.test(p),`An article before a slot in ${l.id}`)
  }

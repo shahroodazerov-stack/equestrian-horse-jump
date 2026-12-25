@@ -7,7 +7,7 @@ import type {Ride} from './vault'
 import {open} from './show/ground'
 import type {Decisive} from './show/replay/decisive'
 import type {At,Effort,Stock} from './show/replay/stock'
-import {close,corner,head,low,on,over,riding,row,side,sight,wide,type Found,type Look,type Shot} from './show/replay/shots'
+import {bend,close,corner,head,low,on,over,riding,row,side,sight,wide,type Found,type Look,type Shot} from './show/replay/shots'
 import {stateSize} from '../content/ride-events'
 import {television,tv} from './view/tv'
 // `cam` is the camera of the game at that moment. A `shot` with an eye of its
@@ -185,17 +185,22 @@ export function cuts(film:Stock,against=false):Cut[]{
 const size=(c:Course,e:Effort)=>c.g[e.gate].h+.45*c.g[e.gate].l
 // The decisive fence: from behind on the way to it, from the side when the horse leaves
 // the ground, at the rail when the hoof is there, and from the side again.
-export function analysis(film:Stock,d:Decisive):Cut[]{
+export function analysis(film:Stock,d:Decisive,brief=false):Cut[]{
  const c=film.course,{effort:e,hoof}=d.study,list:Cut[]=[],put=(from:number,shot:Shot)=>{if(!list.length||from>list.at(-1)!.from)list.push({from:Math.max(from,d.from),cam:shot.cam,shot})}
  const see=[...wayOf(film,e).see,...hoof?[hoof.at]:[]],lift=d.study.take?.at??film.body(e.lift),land=e.stop?film.body(e.lift+40):film.hoof(e.down,1)
- if(d.kind==='turn')put(d.from,wide(c,Array.from({length:9},(_,k)=>film.body(d.from+(e.lift-near-d.from)*k/8)),15).shot)
+ if(d.bend){
+  // The lens inside the turn, as long as he turns. A longer way to the fence is seen from behind.
+  const a=Math.max(d.from,d.bend.from-20),b=Math.min(d.bend.to+60,e.lift-near),way=Array.from({length:12},(_,k)=>film.body(a+(b-a)*k/11)),q=bend(c,way);put(d.from,q.room>-.2?q.shot:wide(c,way,15).shot)
+  if(e.lift-58-b>170)put(b,riding.follow)
+ }
  else put(d.from,riding.follow)
  const way={lift,land:e.stop?on(c.g[e.gate],2,0,0):land,see},across=side(c,e.gate,way)
  put(e.lift-58,across.shot)
  // Where a rail comes down is hidden from the camera at the take-off.
  const g=c.g[e.gate],hold=over(g,across.shot.eye!(lift,16/9,.2).at)[1]>0?1:-1
  const after=d.kind==='rail'?side(c,e.gate,{...way,see:[...see,on(g,(hoof?.plane?g.l:0)+.7,0,.1)],hold}):across
- if(hoof){
+ // Shown briefly after the finish, a turn is about the turn.
+ if(hoof&&!(brief&&d.bend)){
   const at=close(c,e.gate,hoof.at,hoof.plane)
   if(at.room>0){put(hoof.tick-14,at.shot);put(hoof.tick+15,after.shot)}
  }

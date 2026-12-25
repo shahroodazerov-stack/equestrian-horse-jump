@@ -66,7 +66,7 @@ export const talk=[
   ta1:['Is it hard, going first? | It is. You haven’t seen anybody else do it.',{opener:true,stage:'first'},'plan'],
   ta2:['{Clears} clear so far. | Yeah, so you know you can do it.',{stage:'first',clears:[3,30]},'plan clears'],
   ta3:['Nobody clear yet. | No. It’s difficult, this.',{stage:'first',clears:0,gone:[4,40]},'plan clears'],
-  ta4:['What does {she} need to do here?',{stage:'first'},'plan'],
+  ta4:['What {does} {she} need to do here?',{stage:'first'},'plan'],
   ta5:['Last one in. | Long wait, that.',{stage:'first',closer:true},'plan'],
   tj1:['Can {she} beat it? {LeadT}.',{stage:'jumpoff',leadClear:true,quick:true},'plan beat'],
   tj2:['Go for it, or just go clear? | I’d go for it.',{stage:'jumpoff',leadClear:true},'plan'],

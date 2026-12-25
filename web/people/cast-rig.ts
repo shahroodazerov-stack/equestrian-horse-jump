@@ -126,7 +126,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  // Two bones from `a` towards `b`, bent to the side of `pole`. Gives the joint between and moves an end that is too far.
  const between=(a:T.Vector3,b:T.Vector3,u:number,l:number,pole:T.Vector3)=>{const d=b.clone().sub(a),far=min(d.length(),(u+l)*.992),n=d.normalize();b.copy(a).addScaledVector(n,far);const x=(u*u-l*l+far*far)/(2*far),h=sqrt(max(0,u*u-x*x)),out=pole.clone().addScaledVector(n,-pole.dot(n)).normalize();return {joint:a.clone().addScaledVector(n,x).addScaledVector(out,h),out,n}}
  const self={
-  who:me.who,mesh:him.mesh,face:him.face,high,person:me,
+  who:me.who,mesh:him.mesh,wears:him.wears,dyes:him.dyes,face:him.face,high,person:me,stage:data,
   // Of the last pose, in the frame of the world: where the hands, the eyes and a place on the trunk are.
   hands:[V(),V()],elbows:[V(),V()],wrists:[V(),V()],short:[0,0],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
   // From the frame of the person into the world and back.
@@ -140,6 +140,8 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
   chest(x:number,y:number,z:number){return V(x,y-high,z).sub(J[3]).applyQuaternion(Q[3]).add(A[3])},
   // The same with the head, from the joint that carries it, and a way that goes with it: for whatever is held to an ear.
   skull(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5]).add(A[5])},
+  // The same place at rest, but it stays with the trunk: what lies round the neck does not turn with the head.
+  nape(x:number,y:number,z:number){return V(x,y,z).add(J[5]).sub(J[3]).applyQuaternion(Q[3]).add(A[3])},
   skullward(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5])},
   hang(j:number,swing=0):Hold{
    const s=j?1:-1,a=arm[j],sh=A[a.u],k=.965*a.length,wideOut=(me.apart??.10)
@@ -196,13 +198,19 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     Q[a.h].copy(now.R)
     Q[a.f].copy(now.R).multiply(q.setFromAxisAngle(a.close,.95*now.curl));Q[a.t].copy(Q[a.f]).multiply(q.setFromAxisAngle(a.close,1.75*now.curl));Q[a.th].copy(now.R).multiply(q.setFromAxisAngle(a.along,(j?-1:1)*.75*now.thumb)).multiply(q.setFromAxisAngle(a.close,.30*now.thumb)).slerp(q.copy(now.R).multiply(a.over),now.pinch)
     for(const b of [a.f,a.th])A[b].subVectors(J[b],J[a.h]).applyQuaternion(Q[a.h]).add(A[a.h]);A[a.t].subVectors(J[a.t],J[a.f]).applyQuaternion(Q[a.f]).add(A[a.f])
-    self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
+    // No hand has four fingers in one line, unless it holds something flat.
+    him.hand(j,(1-.85*now.pinch)*(.55+.9*clip(now.curl)*(1-.55*clip(now.curl))),clip(.75-1.6*now.curl)*(1-now.pinch)*.9);self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
    }
    // ---- What the shader reads.
+   // One turn can be written in two ways. Where a bone is written the other way round than the one that carries it, the skin between
+   // them would turn through nothing: black and orange splinters at the finger tips.
+   for(let b=1;b<26;b++)if(Q[b].dot(Q[carrier[b]])<0){const o=Q[b];o.set(-o.x,-o.y,-o.z,-o.w)}
    const v=V();for(let b=0;b<26;b++){const t_=v.copy(J[b]).applyQuaternion(Q[b]).negate().add(A[b]),{x,y,z,w}=Q[b];put(2*b,x,y,z,w);put(2*b+1,.5*(t_.x*w+t_.y*z-t_.z*y),.5*(t_.y*w+t_.z*x-t_.x*z),.5*(t_.z*w+t_.x*y-t_.y*x),-.5*(t_.x*x+t_.y*y+t_.z*z))}
    const c=cos(place.turn),s=sin(place.turn),wx=place.x+c*p.x+s*p.z,wz=place.z-s*p.x+c*p.z
    put(52,wx,0,wz,PI/2+place.turn+p.turn);put(53,.62,.62,.62,1);put(54,dark,shade,.9,0);put(55,1,0,0,0);put(56,0,0,0,0);put(57,J[13].x,J[13].y,J[13].z,0)
    for(const [t_,b] of [[58,10],[59,12],[60,11],[61,13]])put(t_,A[b].x,A[b].y,A[b].z,0);put(62,A[5].x,A[5].y+.09,A[5].z,0);put(63,J[5].x,J[5].y,J[5].z,0)
+   // How the sleeves are pulled about (sewn in cast-body.ts): the arm against the breastbone, the forearm against the arm.
+   for(const [j,a] of arm.entries()){const up=V().subVectors(A[a.l],A[a.u]).normalize(),fore=V().subVectors(A[a.h],A[a.l]).normalize(),own=up.clone().applyQuaternion(q.copy(Q[3]).invert());him.sleeve(j,ease((Math.acos(clip(-own.y,-1,1))-.80)/1.15),ease((Math.acos(clip(up.dot(fore),-1,1))-.45)/1.35),ease((own.x*.8-(j?1:-1)*own.z*.6-.15)/.8))}
    stage.value.needsUpdate=true;him.at(0,far,wx,0,wz)
    const e=goal,ex=place.x+c*e.x+s*e.z,ez=place.z-s*e.x+c*e.z;him.watch(ex,e.y,ez,d.heed??1);him.mesh.visible=true
    // ---- The face. A blink with each turn of the eyes, and some between.

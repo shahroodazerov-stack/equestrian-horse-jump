@@ -1,6 +1,7 @@
 // The yard in three dimensions: one barn, one box, one horse at a time, and
 // what is done with it. The page beside this file knows the player and the
 // save. Here are only the horse, the hand and the camera.
+import {buckled} from '../barn/halter'
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {thrifty} from '../../lite'
@@ -13,6 +14,7 @@ import {cat,loadCat,type Cat} from '../barn/cat'
 import {chain} from '../barn/chain'
 import {haystacks} from '../barn/haystack'
 import {daylight,lantern,outside,type Hour} from '../barn/hour'
+import {workday,worklight} from '../barn/workday'
 import {row,type Neighbour} from '../barn/row'
 import {loadLeader,hasLeader} from '../barn/leader'
 import {sweeper,sweeps,type Sweeper} from '../barn/sweeper'
@@ -21,7 +23,7 @@ import {feed} from '../barn/feed'
 import {groom} from '../barn/groom'
 import {hang,type Hanging} from '../barn/hung'
 import type {Hand} from '../barn/input'
-import {faceLight} from '../barn/key'
+import {faceLight,metered} from '../barn/key'
 import {lead} from '../barn/lead'
 import {meeting,type Meeting} from '../barn/meet'
 import {helper,openHand} from '../barn/palm'
@@ -32,7 +34,7 @@ import {ribbons,type Ribbons} from '../barn/ribbons'
 import {wall,type Wall} from '../barn/wall'
 import type {Back,Rosette} from '../won'
 import {stage,type Lens,type Models} from '../barn/stage'
-import {loadThings,restThings,thing} from '../barn/things'
+import {loadThings,restThings} from '../barn/things'
 import {loadOwnHands} from '../../people/hand-own'
 import {wear} from '../barn/arm'
 import type {Mood} from './stalls'
@@ -67,7 +69,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // What has been heard already, so that nothing sounds twice.
  const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false}
  const shine=(h:Hour)=>{
-  sky=h;const d=daylight(h,guest?.week);set.shine(d,!!stall&&!work);lamp.burn(d.lamp);beams(d)
+  sky=h;const hour=daylight(h,guest?.week),brushed=work?.kind==='groom'||work?.kind==='feed',d=brushed?workday(hour,work?.kind==='groom'):hour;set.shine(d,!!stall&&!work);if(brushed)worklight(set,hour,work?.kind==='groom');lamp.burn(d.lamp);beams(d)
   // Who looks over the door stands in the light of the aisle. Work has its own.
   if(stall&&guest&&!work)face.on(stall,h,guest.week,guest.look.coat??'bright',horse);else face.off()
  }
@@ -197,11 +199,11 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(!horse||!guest)return
   void treats;hear?.still();set.shine(daylight(sky,guest.week));face.off();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar()){
    // Buckled for this head.
-   const c=thing('collar',leather());c.traverse(o=>{if(o instanceof T.Mesh)o.geometry=l.bent(o.geometry,true)});l.head.add(c)
+   buckled(l,leather())
   }
   const light=set.light??models.full
   if(kind==='groom'||kind==='feed'){set.world.add(hay.root);hay.show(true)}
-  if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
+  if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{open:metered(g.look.coat??'bright').lens,soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
   else{const scene=await lead(set,l,m,{field:1,say});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate);prizes=ribbons(scene.box,g.won??[],g.fresh??0,set.low);thrifty(prizes.root)}
   // Outside it is day, whatever the hour was. Away from the door the light comes from the window.

@@ -16,7 +16,7 @@ export function rideFrom(run:Run,k:number){
  // The way of a replay to this tick, only that the ride is live again after it.
  r.ticks=tick;run.seek(tick);r.ticks=0
  own.collected=tick;own.contacts=own.contacts.filter(m=>m.tick<=tick);own.planted=[]
- run.rails.back(tick);run.ground.back(tick)
+ run.rails.back(tick);run.ground.back(tick);run.brush.back(tick)
  run.attempt=r.events.at(-1)?.attempt??0
  // Where the pair is on its way: between the fence behind it and the one in
  // front. Whoever got lost can have been near any other part of the way.

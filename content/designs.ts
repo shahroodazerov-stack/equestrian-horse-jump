@@ -250,7 +250,14 @@ export const designs:Record<number,Design[]>={5:[
   [up(6,2),ox(6,1,0,{strides:5}),up(3,1,{strides:5})],
   [up(4,3)],[ox(5,1,5,{bend:6})],
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
-  [ox(3,1.04,4)]]}
+  [ox(3,1.04,4)]]},
+ // Down the avenue and home: one long line that wants to be ridden on, and then a corner at every fence.
+ {id:'dash121',question:'Ride the avenue from 2 to 3 in five strides. Then turn inside to 4. The bold way to the last saves most, and it is the last thing you do.',name:'Harbor dash',mode:3,home:12,lines:[
+  [ox(12,.95,1)],
+  [up(8,2),ox(7,1,5,{strides:5})],
+  [up(5,3)],
+  [up(3,4)],
+  [ox(4,1.04,0)]]}
 ],17:[
  // Two lines and nothing else to count: five strides up, five strides back.
  {id:'dash117',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[

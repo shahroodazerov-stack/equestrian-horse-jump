@@ -5,6 +5,7 @@
 SCANS holds one folder per Poly Haven texture (CC0), FOOTING is
 public/footing. ground.webp stores colour and height, ground-n.webp the
 slope and how open each point is to the sky.
+Run mud.py on OUT afterwards: the ninth layer, the soil of the paths, is its own.
 """
 import sys
 import numpy as np

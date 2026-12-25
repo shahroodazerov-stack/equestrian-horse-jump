@@ -60,6 +60,10 @@ assert.ok(near<=10&&low<=6)
 // A print is taken, and a new round starts without it.
 const sand=sandOf(rich)!
 sand.press(0,0,0,-1,.7,.03,false);sand.clear()
+// A hoof that slides ploughs on for as long as it does. The furrow lies in a place that was kept free
+// for it, under the prints of the ride, and more of them than there are places take the oldest.
+{const n=sand.count,q={x:3,v:4,dir:.4,tick:100,speed:3.6,rate:9,seconds:.4};for(let i=0;i<40;i++)sand.plough({...q,x:i*.1})
+ for(const t of [90,100,112,148,400,120,90])sand.slide(t);assert.equal(sand.count,n,'A furrow costs no print');sand.clear();sand.slide(500);assert.equal(sand.count,n)}
 rich.dispose()
 // The dressage court has its own prints and its own middle.
 {const d=dressage('test','Schooling test');let n=0,out=0;earlier(d,(x,z)=>{n++;if(Math.abs(x)>10||z>0.01||z< -60)out++});assert.ok(n>2000&&out===0,`${out} of ${n} beside the court`)}

@@ -7,6 +7,7 @@ import {floorOf,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
+import {stature} from './crowd-bodies'
 import {flagged,mirrored,others} from './crowd-rest'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
@@ -20,14 +21,20 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  behind?:boolean,
  // In the rain (crowd-rain.ts): what they wear or hold, how long they wait with it, its
  // colour, towards whom the umbrella leans, whether they stay dry, and under whose umbrella.
- gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
+ waves?:'linen'|'scarf'|'phone',gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
  // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
  job?:string,figure?:string,rail?:number,has?:'case'|'cooler'|'talk',
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
  walk?:(now:number,home?:number)=>void,step?:number,going?:number,
+ // How far one of the ring crew bends down for a rail (crowd-crew.ts).
+ bends?:number,
+ // How far somebody in the lane has seen who comes, and claps once he is by (crowd-way-in.ts).
+ sees?:number,glad?:number,
  // How they sit once they have settled (crowd-rest.ts): the first way, and the one they change to.
  rest?:[number,number],
+ // The pattern of what they wear and its second colour (crowd-cloth.ts).
+ weave?:number,alt?:number,
  // On the way to a seat (crowd-ways.ts): how far they sit already, how much they duck past knees, and who sits with the back to them.
  sits?:number,ducks?:number,leads?:boolean}
 // The seats that nobody has taken, for those who come late and for what lies on them.
@@ -87,11 +94,14 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  const club=(p:Person)=>clubs.find(c=>{const a=side(p)%2,du=(a?p.z-c.z:p.x-c.x)/c.wide,dv=(a?p.x-c.x:p.z-c.z)/c.deep;return du*du+dv*dv<1&&abs(p.y-c.y)<2.2})
  // Nobody sits near their double, in the same row or in the next few.
  const met=new Map<string,Person[]>(),block=(x:number,z:number)=>floor(x/3)+','+floor(z/3)
- const double=(who:number,p:Person,sheet:string)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of met.get(sheet+block(p.x+3*a,p.z+3*b))??[])if(q.who===who&&hypot(q.x-p.x,q.z-p.z)<2.9)return true;return false}
+ const apart=(who:number,p:Person,sheet:string)=>{let d=9;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of met.get(sheet+block(p.x+3*a,p.z+3*b))??[])if(q.who===who)d=min(d,hypot(q.x-p.x,q.z-p.z));return d}
+ const double=(who:number,p:Person,sheet:string)=>apart(who,p,sheet)<2.9
  const guest=(p:Person,sheet:'seated'|'standing'|'rail',r:()=>number,child=false):Guest=>{
   // A child whose double is already here stays at home and a grown-up comes.
   const start=r(),kids=child?young[sheet].filter(i=>!double(i,p,sheet)):[];let who=kids.length?kids[floor(start*kids.length)]:draw(lists[sheet],start)
   for(let i=0;i<9&&!kids.length&&double(who,p,sheet);i++)who=draw(lists[sheet],r())
+  // In a full stand there are more seats around than bodies. Then the one comes whose double sits furthest away.
+  if(!kids.length&&double(who,p,sheet)){const often=max(...lists[sheet])*.3;let far=apart(who,p,sheet);lists[sheet].forEach((w,i)=>{if(w<often)return;const d=apart(i,p,sheet);if(d>far){far=d;who=i}})}
   const kit=kits[sheet][who]??'',shy=r();let cloth=colourFor(dress,cool,shy,r());
   // Pale sleeves run into each other and into the hands. One of them is enough for a few seats.
   if(pale(cloth)){let next=false;for(let a=-1;a<=1&&!next;a++)for(let b=-1;b<=1&&!next;b++)for(const q of met.get('pale'+block(p.x+3*a,p.z+3*b))??[])if(hypot(q.x-p.x,q.z-p.z)<1.75){next=true;break}
@@ -99,7 +109,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
   if(kit.includes('G'))cloth=[0xf0ede6,0xe8e5dd,0xdedbd2,0xc4bda9][floor(4*r())]
-  return {...p,who,sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,size:(.945+.115*r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
+  return {...p,who,sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,size:stature(r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
  }
  groups.forEach((g,i)=>{
   if(!stay.has(i))return

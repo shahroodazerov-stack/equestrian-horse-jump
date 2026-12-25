@@ -4,6 +4,7 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {credit} from './credits.mjs'
+import {sets} from './assets/compress-sets.mjs'
 const load=name=>readFileSync('public/'+name)
 for(const name of ['ride25.wasm','ride22.wasm','ride.wasm','ride-v4.wasm']){
  const wasm=new WebAssembly.Module(load(name))
@@ -98,6 +99,7 @@ const rig=name=>{const {meta}=model(name);return meta.skins[0].joints.map(i=>met
 for(const part of ['body-lite','tack','hair'])assert.deepEqual(rig('horse/'+part+'.glb'),rig('horse/body.glb'),part+' has another skeleton')
 
 // Decoded size of each picture, and what all of them take with mipmaps.
+const layersOf=name=>{for(const [names,{layers}] of Object.entries(sets)){const at=names.lastIndexOf('/');if(layers&&name.slice(0,at+1)===names.slice(0,at+1)&&new RegExp('^('+names.slice(at+1)+')\\.webp$').test(name.slice(at+1)))return layers}return 0}
 let texels=0
 for(const name of files.filter(f=>f.endsWith('.webp'))){
  const b=load(name)
@@ -105,7 +107,10 @@ for(const name of files.filter(f=>f.endsWith('.webp'))){
  assert.equal(b.readUInt32LE(4)+8,b.length,name+' is cut short')
  const kind=b.toString('latin1',12,16)
  const [w,h]=kind==='VP8X'?[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)]:kind==='VP8L'?[1+(b.readUInt32LE(21)&16383),1+(b.readUInt32LE(21)>>>14&16383)]:[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]
- assert.ok(w>0&&h>0&&Math.max(w,h)<=8192,name+' '+[w,h])
+ // A sheet of squares, four side by side, never gets onto the card in one piece: web/view/textures.ts cuts it into
+ // the layers that tools/assets/compress-sets.mjs names, and each of these has to fit.
+ const layers=layersOf(name),tall=layers?h/Math.ceil(layers/4):h,wide=layers?w/4:w
+ assert.ok(w>0&&h>0&&Math.max(wide,tall)<=8192&&Number.isInteger(wide)&&Number.isInteger(tall),name+' '+[wide,tall])
  texels+=w*h
 }
 // Everything that came from elsewhere names its author and licence.

@@ -1,5 +1,5 @@
 import {tr} from '../../../content/text'
-import {coursesAt,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
+import {coursesAt,firstHour,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
 import {byEase,landOf,trails} from '../../../content/country'
 import {Course} from '../../../content/courses'
 import {challenge} from '../../../content/pace'
@@ -15,15 +15,17 @@ import {action,page,unlock} from '../flow'
 import {classes,ordinal,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
 import {bestLine,lastTrail,rankOn,toBeatLine} from '../../interface/wild-page'
-import {horseAt,isWide} from '../../interface/pictures'
+import {airOf,horseAt,isWide} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
 import {onScreen} from '../screens'
 import {app} from '../state'
 import {pick} from './brief'
 import '../../interface/stage.css'
 import '../../interface/place.css'
-// Day, evening or floodlights, as far as the place has them.
-const light=()=>hours(app.site).includes(app.hour)?app.hour:hours(app.site)[0]
+// Day, evening or floodlights, as far as the place has them. Each place opens in the light that
+// it is known for, until the player has turned the light himself. Then his holds everywhere.
+let turned=false
+const light=()=>hours(app.site).includes(app.hour)?app.hour:firstHour(app.site)
 const fair=()=>visit(coursesAt(app.site)[app.track],app.site,app.mount,app.sand,light()==='night'&&floodlit(app.site),light()==='evening')
 export const enter=()=>withWeather(fair())
 // A ride with water in it has a best of its own, see bestKey in web/vault.ts.
@@ -71,6 +73,7 @@ function lands(){
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)
 // Where the horse stands in the picture, and to which side it may step nearer.
 const stand=()=>{const x=horseAt(picture());return `--hx:${x};--ox:${x<.5?0:60}%${isWide(picture())?';--zoom:1':''}`}
+const air=()=>airOf(app.wild<0?enter():withWeather(trails[app.wild]))
 const next=(by:number)=>order[(order.indexOf(app.site)+by+order.length)%order.length]
 const inside=()=>app.wild>=0?lands():place()
 export function circuit(){
@@ -79,7 +82,7 @@ export function circuit(){
  page('circuit')
  app.grandPrix=undefined
  const title=app.wild<0?tr`Grand Prix`:tr`Cross-country`
- ui.innerHTML=`<div class="cover stage panel ${app.wild<0?'tourpage':'lined'} arrive"><img class="ground" alt="" style="${stand()}" src="./venues/${picture()}.webp"><header><h1>${title}</h1></header>${foot(inside())}</div>`
+ ui.innerHTML=`<div class="cover stage panel ${app.wild<0?'tourpage':'lined'} ${air()} arrive"><img class="ground" alt="" style="${stand()}" src="./venues/${picture()}.webp"><header><h1>${title}</h1></header>${foot(inside())}</div>`
  announce(title+(app.wild<0?', '+stops[app.site].city:''));ahead()
 }
 const foot=(html:string)=>html+`<div class="legend">${app.wild<0?`<span class="turner"><button data-act="other-1" aria-label="${tr`Previous place`}"><i>←</i></button><button data-act="other1" aria-label="${tr`Next place`}"><i>→</i></button>${tr`Place`}</span>`:`<span>${legend.more}</span>`}<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
@@ -92,12 +95,13 @@ function show(by=0){
  for(const e of [...root.children])if(e!==ground&&e.tagName!=='HEADER')e.remove()
  root.insertAdjacentHTML('beforeend',foot(inside()))
  ground.src=`./venues/${picture()}.webp`;ground.style.cssText=stand()
+ root.classList.remove('rainy','floodlit','late');const now=air();if(now)root.classList.add(now)
  root.style.setProperty('--from',String(by));root.classList.remove('turned');void root.offsetWidth;if(by)root.classList.add('turned')
  take(ui.querySelector<HTMLElement>(`[data-act="${at}"]`)??ui.querySelector<HTMLElement>('.events [aria-pressed=true]')??ui.querySelector<HTMLElement>('.primary'))
  announce(app.wild<0?stops[app.site].city:landOf(trails[app.wild])!.name);ahead()
 }
 function choose(act:string,id:number){
- if(act==='city'){app.site=id;app.sand=stops[id].sand}else app.wild=id
+ if(act==='city'){app.site=id;app.sand=stops[id].sand;if(!turned)app.hour=firstHour(id)}else app.wild=id
 }
 const go=(by:number)=>{choose('city',next(by));show(by)}
 on('other*',(id,a)=>go(a.endsWith('-1')?-1:1))
@@ -124,7 +128,7 @@ on('class* footing* lights* weather* mount*',(id,a)=>{
  if(a.startsWith('class'))app.track=id
  else if(a.startsWith('footing'))app.sand=!!id
  else if(a.startsWith('weather'))chosen.sky=id
- else if(a.startsWith('lights'))app.hour=hours(app.site)[id]
+ else if(a.startsWith('lights')){app.hour=hours(app.site)[id];turned=true}
  else app.mount=id
  // Horse, ground, light and weather stand under the same name with another value.
  show();const kind=a.replace(/\d+$/,'');take(ui.querySelector<HTMLElement>(kind==='class'?`[data-act="${a}"]`:`.actions [data-act^="${kind}"]`))

@@ -4,6 +4,7 @@
 // language. The same seed, situation, memory and moments always give the same
 // words, whether they come one by one during a ride or all at once.
 import {dice} from '../../content/people'
+import {ford} from '../../content/country'
 import {label,type Course} from '../../content/courses'
 import {takeOff} from '../stride'
 import {named,aheadFacts,family,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
@@ -156,7 +157,9 @@ export class Commentary{
  private topics=new Set<string>()
  private homed=new Set<number>()
  // He is riding beside his line: then nobody says how well it is going.
- lost=false
+ private lost=false
+ // It is said when it happens, whatever they had planned for later.
+ stray(lost:boolean,now:number){if(lost&&!this.lost)this.think=Math.min(this.think,now+12);this.lost=lost}
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
@@ -189,7 +192,7 @@ export class Commentary{
  private on:Said['on']='enter'
  private gate=-1
  constructor(readonly tongue:Tongue,readonly course:Course,readonly sit:Situation,readonly seed:number,readonly memory:Memory=fresh()){
-  this.all=ways(course);this.wild=!!course.land
+  this.all=ways(course);this.wild=course.mode===2
   this.by=new Map();for(const l of this.wild?tongue.woods??[]:tongue.lines)this.by.set(l.group,[...this.by.get(l.group)??[],l])
   this.base={...courseFacts(course,this.all),...boardFacts(sit,this.all,course.limit),...pairFacts(sit),...(this.wild?trailFacts(course):{})}
   this.say_={...tongue.rider[sit.rider.pronoun??pronounOf(sit.rider.name)],...tongue.horse(sit.horse.sex)}
@@ -202,12 +205,12 @@ export class Commentary{
  open(length:number){this.plan('open',length,step=>step?{place:3.4,course:4.2}:{place:6})}
  // The walk in. It ends at tick 0, when the ride begins, so its ticks are below 0.
  // Who it is comes first. In a jump-off, and for the first and the last to go,
- // what they have to do matters more than who they are. A ride that begins
+ // what they have to do matters more than who they are, and so it does in a championship. A ride that begins
  // without a walk in gives the tick at which the words may start, 0 for at once.
  // Whatever has not been said by the start line is not said any more. `called` is when
  // the loudspeakers have just said who it is.
  enter(length:number,from=-length*rate,called=false){
-  const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer
+  const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer||b.lie!==undefined||['qualifier','title','threeday'].includes(b.event??'')
   // Somebody new hears how it is won before anything about the pair.
   const how=this.sit.learner?{rule:9}:{}
   this.plan('enter',length,n=>{const step=n+Number(called);return step===0?{who:9}:step===1?{...how,...goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1}},from)
@@ -354,7 +357,7 @@ export class Commentary{
   this.hush(m.tick);this.owed.push(j);this.open_={jump:j,own:this.jumped(j)}
   this.cue=this.owed.length>1?'recap':'rail';this.think=m.tick+10
  }
- private pond(gate:number){const g=this.course.g[gate];return !!g?.k&&!!this.course.fords?.includes(g.num)}
+ private pond(gate:number){const g=this.course.g[gate];return !!g?.k&&ford(this.course,g)}
  private sore(){return this.rails.length>3}
  // Somebody could speak now. Is there time, is there something to say, and has
  // enough been said already?
@@ -401,14 +404,19 @@ export class Commentary{
   if(ago>.7&&this.homeward(room))return
   // Whoever is on the way to the water hears of it, however much has been said already.
   const wet=this.wild&&!this.halted&&!!f.nford&&left<13&&!this.topics.has('nwater')
-  if(!due&&!wet&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
+  // Out there nine minutes are long. Whoever talked a lot at the start may still say a word
+  // when it has been quiet for a while.
+  const dull=this.wild&&t-this.busy>(12+5*this.roll('dull',this.busy))*rate
+  if(!due&&!wet&&!dull&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
   // What it costs, while it can be seen. Three such sentences are enough for one round.
   if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:7.5
   if(this.kept<0)w.dare=due?7.5:9
   if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:wet?16:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
-  for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5)}
+  // A kind of sentence that has come up often steps back, but across the country none of them is
+  // ever used up: there are sixty sentences in nine minutes.
+  for(const k in w){const n=this.groups[k as Group]??0,all=w[k as Group]!,less=all-n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5);w[k as Group]=dull&&all>0?Math.max(.4,less):less}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
  }
@@ -428,6 +436,7 @@ export class Commentary{
   const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,phase:'ride',...(m?sinceFacts(m):{})};if(!m)return f
   if(this.airs.length>2){f.least=Math.min(...this.airs);f.spread=Math.max(...this.airs)-f.least}
   f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak;if(this.kept>=0)f.kept=this.kept
+  if(f.carry!==undefined&&this.over)f.total=Math.round((f.carry+f.faults)*100)/100
   const railed=this.rails.at(-1);if(railed){f.railAt=railed.label;f.dryfoot=this.splash<=(railed.land||0)}
   const halted=!!this.halted,from=halted?this.stood:j?j.gate+1:this.near,at=this.all.find(w=>w.i>=from)
   // After a stop inside a combination it is the first part again.

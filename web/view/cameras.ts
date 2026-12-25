@@ -13,6 +13,7 @@ import {chaseFrame,pursuit,Spring} from '../pursuit'
 import type {Rails} from '../rail-motion'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
+import {overFlags} from './above-flags'
 import {afterFall,type Fallen} from './fallen'
 import {besideHim,flank} from './flank'
 import {approach,aside,downFor,standing,weight} from './follow'
@@ -23,24 +24,27 @@ import {saddle,seat} from './saddle'
 import {carriage,television,tilting} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math,smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
-export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
+export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean,patient?:boolean}
 export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number},rails?:Rails}
 // More than nothing, and it begins without a corner: the lens feels a hillside before it would touch it.
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim()
- const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring()
+ const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim(),flags=overFlags()
+ const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring(),crag=new Spring(),land=new Spring()
  let lens:Lens=steadyLens
- let seen=-1,filming=-9,yaw=0,reset=true,offset=0,tilt=0,lift=0
+ let seen=-1,filming=-9,climbed=-1,yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,flown=-1,over:ReturnType<typeof overFences>|undefined
  function frame(course:Course,actor:ReturnType<typeof pair>,take:Take){
   const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look,rails}=take,optics=settings()
   // Whoever films him from outside goes over a bank or a drop on a slope. His own eyes and the lenses at his face and his feet don't.
   const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
-  let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0
+  let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0,hurry=0
   // What has happened in this ride so far. The knock of a rail comes from here, so a replay has it too.
   const knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
-  const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
+  // The riding knows the track and not the hills beside it. Whoever has left the track can stand up to thirty metres under
+  // the land that is drawn, and then no lens finds him by going up. All of them stand on the land that is drawn there.
+  const under=course.land?rises(heightOn(course,s[1],s[2])-take.s[33]-1.6,.5):0
+  const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33]+under,h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
   const follow=chase(s,reset,comfort,aspect),cut=reset
   const shot=chaseFrame(follow,dist,fov,aspect)
@@ -131,6 +135,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     const q=flanks(course,s,cut||cam!==was),on=cam===3?1:stand.ahead,up=pos.y-y
     pos=pt(on+q.lead+flank.away*cos(q.round),up+q.lift,flank.away*sin(q.round))
    }
+   if(course.mode===2&&(cam===3||cam===7))pos.y+=flags(course,s,pos,cut||cam!==was)
    if(cam===4){
     const roof=stops[course.circuit?.site??0].scene
     const indoor=roof==='hall'||roof==='glass'
@@ -142,7 +147,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     target=pt(boom.focus,portraitFocus(h))
     fov=portraitAngle(aspect,bottomInset)
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
-   }else if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
+   }else if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32;if(course.mode===2)pos.y+=flags(course,s,pos,cut||cam!==was)}
    if(cam===5&&bottomInset>0&&course.id==='school'){
     // A side view of both hands and the shoulder line at the vertical.
     const half=Math.max(1.04/(1-bottomInset),1.31/aspect)
@@ -183,7 +188,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      const dt=s[0]/120-flown,jump=cut||flown<0||dt<0||dt>.55?0:dt;flown=s[0]/120
      const rise=along.track(ring.follows*s[17],jump,ring.soft),more=Math.max(0,up),lifted=rise+up
      const apart=ring.lands[1]*more-ring.closer*flight.near-ring.water*flight.water
-     close=flight.near
+     close=flight.near;hurry=flight.gone
      pos.y+=lifted;target.y+=lifted;pos.x-=dx*apart;pos.z-=dz*apart;target.x-=dx*apart;target.z-=dz*apart
      const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z)
      // In the air the lens opens, so that he and what lies under him have room.
@@ -238,16 +243,29 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     pos.x-=dx*back-ox*lens.side;pos.z-=dz*back-oz*lens.side;target.x+=ox*lens.side;target.z+=oz*lens.side
     pos.y+=lens.up;target.y+=lens.up*(low?1:.4)+lens.tilt*long
     // He gathers himself before a high fence and loses pace over it, and the lens runs up on him. Never so near
-    // that his feet leave the picture just when he lands.
-    if(close){const lack=close*rises(ring.nearest-(x-pos.x)*dx-(z-pos.z)*dz,.12);for(const p of [pos,target]){p.x-=dx*lack;p.z-=dz*lack}}
+    // that his feet leave the picture just when he lands. Behind the fence he gallops off and the lens is slow to follow,
+    // while he still lies on the neck: it hurries after him, or he would be small just then.
+    if(close||hurry){
+     const back=(x-pos.x)*dx+(z-pos.z)*dz,lack=close*rises(ring.nearest-back,.12)-hurry*ring.runs*Math.tanh(rises(back-ring.farthest,.12)/ring.runs)
+     for(const p of [pos,target]){p.x-=dx*lack;p.z-=dz*lack}
+    }
     if(low)lens={...lens,roll:lens.roll+low.lean*strength(optics.shake)}
    }else lens=steadyLens
    pos.y=cam>9?pos.y:Math.max(.4+y,pos.y+tilt)
    // Open country can rise beside the horse. Lift the lens until it clears
    // the ground under it and on the way to the pair.
-   if(course.mode===2&&cam!==2&&cam!==8)for(const part of [1,.75,.5,.25]){
-    const at=target.y+(pos.y-target.y)*part,ground=rounded(course,target.x+(pos.x-target.x)*part,-target.z-(pos.z-target.z)*part)
-    pos.y+=rises(ground+(part===1?1.1:.6)-at)/part
+   if(course.mode===2&&cam!==2&&cam!==8){
+    const over=(p:T.Vector3,parts:readonly number[])=>{let up=0;for(const part of parts){
+     const at=target.y+(p.y+up-target.y)*part,ground=rounded(course,target.x+(p.x-target.x)*part,-target.z-(p.z-target.z)*part)
+     up+=rises(ground+(part===1?1.1:.6)-at)/part
+    }return up}
+    // Beside the track the land is steep. Where it would have to climb over a crag to see him it comes nearer to him instead.
+    // It has weight: it goes with the land and not with every fold in it, but it never dips into the ground.
+    const t=s[0]/120-climbed,dt=cut||climbed<0||t<0||t>.55?0:t;climbed=s[0]/120
+    const all=[1,.75,.5,.25],steep=crag.track(rises(over(pos,all)-3.5,1),dt,7),near=.55*Math.tanh(steep/5)
+    pos.x+=(target.x-pos.x)*near;pos.z+=(target.z-pos.z)*near
+    const own=over(pos,[1]),more=over({...pos,y:pos.y+own} as T.Vector3,[.75,.5,.25]),up=own+more+(3.5*Math.tanh(more/3.5)-more)*smooth(steep)
+    pos.y+=Math.max(own-.35,land.track(up,dt,9))
    }
   }
   // Looking on from far above, at a hoof or at a face is a choice of its own.

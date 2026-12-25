@@ -50,8 +50,8 @@ export function looksOf(who:Placed,taken:readonly string[]=[],player=-1){
 // These pairs are never seen as close as yours. Hairs, stitches and buttons stay away,
 // and everything else is drawn with a fraction of its triangles over the same vertices.
 // The list is worked out once for each part and kept.
-const unseen=/^(whiskers|thread|wisps|Rider (strand|locks|badge|hard)|Rein bight)$/
-const share:[RegExp,number][]=[[/Thalia/,.42],[/leather|metal|boot|plaits/,.2],[/Rider (hide|linen|skin)/,.3],[/^(Tack|Rider|Tail)/,.35]]
+const unseen=/^(whiskers|thread|wisps|Rider (locks|badge|hard)|Rein bight)$/
+const share:[RegExp,number][]=[[/Thalia/,.42],[/leather|metal|boot|plaits/,.2],[/Rider (hide|linen)/,.3],[/^(Tack|Rider|Tail)/,.35]]
 const lean=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
 function leaner(g:T.BufferGeometry,part:number){
  const known=lean.get(g);if(known)return known
@@ -65,12 +65,27 @@ function leaner(g:T.BufferGeometry,part:number){
  own.setIndex(new T.BufferAttribute(few,1));own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;own.userData={part:g.userData.part};lean.set(g,own)
  return own
 }
+// A face is what everybody looks at. Six millimetres off, an eye shuts and a smile tears. It has all its triangles while the head
+// is as high as a finger in the picture, the fifth part of them further off, and brows and lashes only as long as one can see them.
+const FINGER=.07,GONE=.02
+function facing(o:T.SkinnedMesh){
+ const g=o.geometry,{lite,liteBase,base}=g.userData as {lite?:T.BufferAttribute,liteBase?:number,base?:number},full=g.index,count=g.drawRange.count,head=o.skeleton.bones.find(b=>b.name==='Head'),hairs=o.name==='Rider strand'
+ if(!lite?.isBufferAttribute||!full||!head)return
+ o.userData.ownLists=true // see web/lite.ts
+ const him=new T.Vector3(),eye=new T.Vector3(),few=count===base?liteBase??lite.count:Math.min(count,lite.count),own=o.onBeforeRender,after=o.onAfterRender
+ o.onBeforeRender=function(...all){
+  own.apply(this,all);const camera=all[2] as T.PerspectiveCamera,high=.26*camera.projectionMatrix.elements[5]/(2*Math.max(.1,him.setFromMatrixPosition(head.matrixWorld).distanceTo(eye.setFromMatrixPosition(camera.matrixWorld))))
+  if(high<FINGER){g.index=lite;g.drawRange.count=hairs&&high<GONE?0:few}
+ }
+ o.onAfterRender=function(...all){after.apply(this,all);g.index=full;g.drawRange.count=count}
+}
 // Of somebody who is seen close up the whole person stays as it is.
 function short(root:T.Object3D,close=false){
  const gone:T.Object3D[]=[]
  root.traverse(o=>{
   if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider '))return
   if(unseen.test(o.name)){gone.push(o);return}
+  if(o instanceof T.SkinnedMesh&&/^Rider (skin|strand)$/.test(o.name)){facing(o);o.castShadow=false;return}
   const part=share.find(([r])=>r.test(o.name))?.[1];if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part)
   // The eyes are balls of four thousand triangles.
   else if(o.geometry instanceof T.SphereGeometry)o.geometry=leaner(o.geometry,.25)

@@ -42,9 +42,9 @@ static ground::Field field;static float land[18],patch[129*129];
 ABI void ground_clear(){ground::clear(field);}
 ABI void ground_back(int tick){ground::back(field,tick);}
 ABI float*ground_in(){return land;}
-// in: foot x v, ahead x v, soil soft rub shear steep loose, speed, turn, gain, rise
+// in: foot x v, ahead x v, soil soft rub shear steep loose, speed, turn, gain, rise, soil closes
 ABI int ground_press(int limb,int on,int tick){
- const float*i=land;return ground::press(field,limb,{{i[0],i[1]},{i[2],i[3]},{i[4],i[5],i[6],i[7],i[8]},i[9],i[10],i[11],i[12],on!=0},tick);
+ const float*i=land;return ground::press(field,limb,{{i[0],i[1]},{i[2],i[3]},{i[4],i[5],i[6],i[7],i[8],i[13]},i[9],i[10],i[11],i[12],on!=0},tick);
 }
 ABI int ground_count(){return field.count;}
 ABI ground::Print*ground_prints(){return field.print;}

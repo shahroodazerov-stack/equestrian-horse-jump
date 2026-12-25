@@ -29,7 +29,7 @@ export async function open(level=5,preset:keyof typeof presets='cinematic',look=
 }
 // One picture: where the lens is, what it looks at, how wide, and where the horse stands
 // (metres across and along the hall, and which way it faces in degrees, 0 is the right side).
-export async function picture(from:number[],to:number[],fov:number,at:number[]=[-34,33.2,90],wish:Record<string,unknown>={},frames=3,open=.02,t=6){
+export async function picture(from:number[],to:number[],fov:number,at:number[]=[-14,33.2,90],wish:Record<string,unknown>={},frames=3,open=.02,t=6){
  const T=await import('three'),{V}=await import('../../web/mesh'),w=window as any,h=w.h,canvas=w.view.r.domElement as HTMLCanvasElement
  w.view.resize(1);h.stand(V(at[0],0,at[1]),at[2]*Math.PI/180,t,{look:V(...from),heed:.5,...wish})
  for(let i=0;i<frames;i++)h.draw({from:V(...from),to:V(...to),fov,open},innerWidth,innerHeight,i===0)

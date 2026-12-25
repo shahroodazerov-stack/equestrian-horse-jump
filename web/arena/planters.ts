@@ -98,10 +98,13 @@ export const palm=({k,l,r}:G,x:number,y:number,z:number,h:number,s:number,n=13,l
  // Rings where the old leaves sat, a swollen foot, and a stem that has leaned with the wind.
  const X=x+h*lean,m=M('bark',0x867868,{wear:.05}),c=l.low?6:15;k.turn(m,Array.from({length:c},(_,i):P2=>{const t=i/(c-1);return [(.058+.05*(1-t)**1.6+.03*Math.exp(-t*14)+.012*max(0,t-.85)*6)*(i%2?1.10:.97),h*t]}),x,y,z,{n:9,rz:-lean})
  k.ball(M('bark',0x6d5a40,{wear:.05}),X,y+h-.04,z,[.11,.16,.11],7)
- // Young leaves stand, grown ones arch, and two or three old ones hang dry against the stem.
- for(let i=0;i<n+3;i++){const old=i>=n,t=old?1:i/n;l.frond('frond',X,y+h-.02-(old?.08:0),z,s*(old?.62:.80+.32*r()),s*(old?.24:.38),i*2.4+r()*.5,old?-.55-.4*r():1.32-1.28*t+.12*(r()-.5),old?.75:1.05+.9*t,{ao:old?.5:.60+.40*(1-t),dull:.24,tint:old?dry:t>.75?tired:undefined})}
+ fronds({l,r},X,y+h,z,s,n)
 }
 const dry=new T.Color(1.25,.78,.44),tired=new T.Color(.54,.60,.36)
+// Young leaves stand, grown ones arch, and two or three old ones hang dry against the stem.
+export const fronds=({l,r}:Pick<G,'l'|'r'>,x:number,y:number,z:number,s:number,n:number)=>{
+ for(let i=0;i<n+3;i++){const old=i>=n,t=old?1:i/n;l.frond('frond',x,y-.02-(old?.08:0),z,s*(old?.62:.80+.32*r()),s*(old?.24:.38),i*2.4+r()*.5,old?-.55-.4*r():1.32-1.28*t+.12*(r()-.5),old?.75:1.05+.9*t,{ao:old?.5:.60+.40*(1-t),dull:.24,tint:old?dry:t>.75?tired:undefined})}
+}
 export const tufts=({l,r}:G,name:Sprig,x:number,y:number,z:number,w:number,d:number,n:number,s:number,h:number,o:Parameters<Leaves['tuft']>[7]={},cards=3)=>{for(let i=0;i<n;i++){const u=((i+.5)*.618034)%1-.5,v=(i+.5)/n-.5;l.tuft(name,x+u*w,y,z+v*d,s*(.85+.3*r()),h*(.82+.32*r()),cards,o)}}
 
 // African lily: a round head of small bells on every stalk, over a fountain of

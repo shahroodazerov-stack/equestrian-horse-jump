@@ -23,7 +23,7 @@ import {testPlan} from '../../interface/test-plan'
 import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {letters} from '../../venue'
-import {phrase} from '../../score'
+import {partOf,parts} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
@@ -163,7 +163,7 @@ function letterAhead(){
 function above(limit:number):Line|undefined{
  const s=app.run.s,j=app.run.judge,live=!app.run.replaying,xc=app.course.mode===2
  if(j){
-  if(app.course.id==='music'&&s[25]>=0)return {text:phrase(Math.floor(s[26]/.625)).part.title,value:'96 BPM'}
+  if(app.course.id==='music'&&s[25]>=0)return {text:parts[partOf(j.index)].title,value:'96 BPM'}
   return {text:say((j.m?.name||tr`Salute`).replace(/^.* · /,'')),value:Math.min(j.index+1,j.moves.length)+'/'+j.moves.length}
  }
  // While he pulls up the strap says what the time is worth.
@@ -247,7 +247,7 @@ function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  if(steer&&!(aids()===0&&app.run.follow))parts.push(hint(steer)+tr`Straighten`)
  // A screen without keys has nothing to change the stride with.
  if(way&&!timed&&input.device!=='touch')parts.push(hint(way>0?'long':'short')+(way>0?tr`Lengthen`:tr`Shorten`))
- if(ask==='power')parts.push(hint('up')+hint('collect')+(fill<.99?tr`Build power`:tr`Hold it`))
+ if(ask==='power')parts.push(hint('up')+(app.run.gives&&app.run.version>=30?'':hint('collect'))+(fill<.99?tr`Build power`:tr`Hold it`))
  if(ask==='forward')parts.push(hint('up')+tr`Forward`)
  if(parts.length)return ['',parts.slice(0,2).join('&emsp;')]
  if(zone===Pace.Extend)return long?undefined:['long',tr`Lengthen`]

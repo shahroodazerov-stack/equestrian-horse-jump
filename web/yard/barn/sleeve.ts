@@ -90,11 +90,14 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
  const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',col);g.setIndex(idx)
  // Single hairs of the wool stand off it, thin and pale, and one sees them at the edge.
  const hairs=few||cloth!=='wool'?0:2600,fluff=new Float32Array(6*hairs),shine=new Float32Array(6*hairs),stand:number[][]=[],dice=rand(41),halo=hairs?new T.LineSegments(new T.BufferGeometry(),down()):undefined
- if(halo){for(let i=0;i<hairs;i++)stand.push([Math.floor(dice()*(cloths*.97-3)+hem)*(ring+1)+Math.floor(dice()*ring),(dice()-.5)*1.7,(dice()-.5)*1.7,(dice()-.5)*1.7,.0016+.0042*dice()**2]);halo.geometry.setAttribute('position',new T.BufferAttribute(fluff,3).setUsage(T.DynamicDrawUsage));halo.geometry.setAttribute('normal',new T.BufferAttribute(shine,3).setUsage(T.DynamicDrawUsage));halo.frustumCulled=false}
+ if(halo){for(let i=0;i<hairs;i++)stand.push([Math.floor(dice()*(cloths*.97-3)+hem)*(ring+1)+Math.floor(dice()*ring),(dice()-.5)*1.7,(dice()-.5)*1.7,(dice()-.5)*1.7,.0016+.0042*dice()**2]);halo.geometry.setAttribute('position',new T.BufferAttribute(fluff,3).setUsage(T.DynamicDrawUsage));halo.geometry.setAttribute('normal',new T.BufferAttribute(shine,3).setUsage(T.DynamicDrawUsage));halo.frustumCulled=false;halo.receiveShadow=true}
  const m=new T.Mesh(g,material(cloth));if(halo)m.add(halo);m.name='Sleeve';m.castShadow=m.receiveShadow=true;m.frustumCulled=false
  const N=V(),B=V(),o=V(),d=V(),f=V(),u=V(),tail=V(),first=V(),aside=V(),along=V(),mid=V()
+ // Where something is pushed into the wool: a place on the sleeve, how deep it is, and how deep it should be.
+ const poke={at:V(),on:false,i:-1,j:0,deep:0,want:0},core=V(),into=V(),flat_=V(),turned=V()
  return {
   mesh:m,bare,
+  press(p:T.Vector3|undefined,deep:number){poke.on=!!p&&deep>0;if(p)poke.at.copy(p);poke.want=p?deep:0},
   // Wrist, elbow, shoulder, and where the shoulder goes on to.
   reach(wrist:T.Vector3,elbowIn:T.Vector3,shoulder:T.Vector3,body:T.Vector3,thumb?:T.Vector3,flesh?:{mid:T.Vector3,wide:number}){
    folds??=laid[cloth];const now=folds??plain_();if(now!==old)rowsOf(now)
@@ -127,6 +130,20 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
      const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
      const v=3*(i*(ring+1)+j);P3[v]=o.x+d.x*x+N.x*y+B.x*z;P3[v+1]=o.y+d.y*x+N.y*y+B.y*z;P3[v+2]=o.z+d.z*x+N.z*y+B.z*z
      const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
+    }
+   }
+   // A dent with a soft rim, and creases that run towards it like the spokes of a wheel. It comes at
+   // once and goes back slowly, as wool does that was pressed.
+   if(poke.on||poke.deep>1e-4){
+    if(poke.on){let least=1e9,I=0,J=0;for(let i=hem;i<=hem+cloths;i+=2)for(let j=0;j<ring;j+=2){const k=3*(i*(ring+1)+j),q=(P3[k]-poke.at.x)**2+(P3[k+1]-poke.at.y)**2+(P3[k+2]-poke.at.z)**2;if(q<least){least=q;I=i;J=j}}
+     if(poke.i<0||poke.deep<.001){poke.i=I;poke.j=J}else{let d=J-poke.j;if(d>ring/2)d-=ring;if(d<-ring/2)d+=ring;poke.i+=(I-poke.i)*.2;poke.j=(poke.j+d*.2+ring)%ring}}
+    poke.deep+=(poke.want-poke.deep)*(poke.want>poke.deep?.22:.014)
+    const I=Math.round(poke.i),J=Math.round(poke.j)%ring,k0=3*(I*(ring+1)+J);core.set(0,0,0);for(let j=0;j<ring;j++){const k=3*(I*(ring+1)+j);core.x+=P3[k]/ring;core.y+=P3[k+1]/ring;core.z+=P3[k+2]/ring}
+    o.set(P3[k0],P3[k0+1],P3[k0+2]);into.subVectors(core,o).normalize();flat_.set(0,1,0).addScaledVector(into,-into.y);if(flat_.lengthSq()<.02)flat_.set(1,0,0).addScaledVector(into,-into.x);flat_.normalize();turned.crossVectors(into,flat_)
+    for(let i=max(hem,I-24/thin);i<=min(rows,I+24/thin);i++)for(let j=0;j<=ring;j++){
+     const v=3*(i*(ring+1)+j);d.set(P3[v]-o.x,P3[v+1]-o.y,P3[v+2]-o.z);const r=d.length(),low_=d.dot(into);if(r>.085||low_>.045)continue
+     const a=Math.atan2(d.dot(turned),d.dot(flat_)),ring_=exp(-(((r-.040)/.016)**2)),folds_=.5+.5*cos(a*5+.9*sin(a*2+1.3)+r*22),x=poke.deep*(exp(-((r/.027)**2))-ring_*(.62*folds_-.16));P3[v]+=into.x*x;P3[v+1]+=into.y*x;P3[v+2]+=into.z*x
+     C4[4*(i*(ring+1)+j)+2]*=1-min(.62,poke.deep*(34*exp(-((r/.030)**2))+30*ring_*(1-folds_)))
     }
    }
    for(let i=0;i<=rows;i++){

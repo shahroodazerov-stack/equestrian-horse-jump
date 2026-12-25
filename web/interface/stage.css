@@ -6,6 +6,11 @@
 :root{--night:7 9 12}
 .cover:is(.stage,.panel){isolation:isolate;background:none}
 :is(.panel,.home) .ground.ground{z-index:-2;left:0;width:100%;height:100%;object-position:calc(100%*var(--hx,.5)) 50%}
+/* The one photograph of a place, printed for the weather and the hour of the ride. */
+.panel .ground{transition:filter .3s}
+.rainy .ground{filter:saturate(.42) brightness(.74) contrast(.92)}
+.late .ground{filter:sepia(.42) hue-rotate(-14deg) saturate(1.45) brightness(.8) contrast(1.08)}
+.floodlit .ground{filter:saturate(.7) brightness(.46) contrast(1.22)}
 :is(.panel,.home):before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.62) 9vh,rgb(var(--night)/0) 24vh),
   linear-gradient(90deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.86) calc(var(--flap)*.4),rgb(var(--night)/.7) calc(var(--flap)*.7),rgb(var(--night)/.42) var(--flap),rgb(var(--night)/.16) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 20vw))}
@@ -56,6 +61,8 @@
 body.hc :is(.panel,.home):before{background:#000c}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  :is(.panel,.home):before{background:linear-gradient(180deg,rgb(var(--night)/.66) 0,rgb(var(--night)/0) 13vh),linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
+ /* In the stable it is dark only where the words are. The shade of the panels has a second one at the top, which would end in a hard line in the middle of him. */
+ .yard.yard:before{background:linear-gradient(0deg,rgb(var(--night)/.94) 0,rgb(var(--night)/.80) 15vh,rgb(var(--night)/.34) 27vh,rgb(var(--night)/0) 42vh)}
  .campaign.campaign:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
  .campaign.leaf.leaf:before{background:rgb(var(--night)/.8)}
  .campaign.town.panel:is(.sunday,.sunday:has(.weeksathome,.talk)):before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 42vh,rgb(var(--night)/.8) 52vh,rgb(var(--night)/.68) 64vh,rgb(var(--night)/0) 82vh)}

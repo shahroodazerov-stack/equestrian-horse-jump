@@ -71,24 +71,25 @@ export function galleryBounce(roots:T.Group[],light:Lighting,footing?:FootLight)
  // Project along the largest normal component. Test cell centres against
  // the triangle and interpolate the depth in its plane. Sub-cell trim
  // receives indirect light but does not seal the air between balusters.
- const va=new T.Vector3(),vb=va.clone(),vc=va.clone(),n=va.clone()
+ const n=new T.Vector3(),va=[0,0,0],vb=[0,0,0],vc=[0,0,0],norm=[0,0,0]
  const point=[0,0,0]
  for(const g of parts){
   const {position:p,color:c}=g.attributes,idx=g.index!.array
+  // The corners as plain numbers: most triangles are smaller than half a cell and go again at once.
+  const at=new Float64Array(3*p.count);for(let i=0;i<p.count;i++){at[3*i]=p.getX(i);at[3*i+1]=p.getY(i);at[3*i+2]=p.getZ(i)}
   for(let j=0;j<idx.length;j+=3){
    const i=idx[j],l=idx[j+1],m=idx[j+2]
-   va.fromBufferAttribute(p,i)
-   vb.fromBufferAttribute(p,l).sub(va)
-   vc.fromBufferAttribute(p,m).sub(va)
-   n.crossVectors(vb,vc)
-   const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z)
+   for(let q=0;q<3;q++){va[q]=at[3*i+q];vb[q]=at[3*l+q]-va[q];vc[q]=at[3*m+q]-va[q]}
+   norm[0]=vb[1]*vc[2]-vb[2]*vc[1];norm[1]=vb[2]*vc[0]-vb[0]*vc[2];norm[2]=vb[0]*vc[1]-vb[1]*vc[0]
+   const ax=Math.abs(norm[0]),ay=Math.abs(norm[1]),az=Math.abs(norm[2])
    const k=ax>ay?(ax>az?0:2):(ay>az?1:2)
-   const area=n.getComponent(k)
+   const area=norm[k]
    if(Math.abs(area)<.52)continue
+   n.set(norm[0],norm[1],norm[2])
    const u=(k+1)%3,v=(k+2)%3
-   const x=va.getComponent(u),y=va.getComponent(v),h=va.getComponent(k)
-   const bx=vb.getComponent(u),by=vb.getComponent(v),bh=vb.getComponent(k)
-   const cx=vc.getComponent(u),cy=vc.getComponent(v),ch=vc.getComponent(k)
+   const x=va[u],y=va[v],h=va[k]
+   const bx=vb[u],by=vb[v],bh=vb[k]
+   const cx=vc[u],cy=vc[v],ch=vc[k]
    const x0=Math.ceil(x+Math.min(0,bx,cx)-.5),x1=Math.floor(x+Math.max(0,bx,cx)-.5)
    const y0=Math.ceil(y+Math.min(0,by,cy)-.5),y1=Math.floor(y+Math.max(0,by,cy)-.5)
    const incidence=Math.max(0,n.normalize().dot(sun))

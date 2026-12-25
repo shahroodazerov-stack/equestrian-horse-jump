@@ -28,20 +28,22 @@ const width=(z:number)=>6.3-2.4*smooth(9,ahead,z)-1.8*smooth(-7,-behind,z)
 // A longer way that goes round is mown from end to end: pieces of a lane, one behind the other, that lie over each other.
 const piece=6,reach_=5.4
 const pieces=(c:Course)=>lanes(c).flatMap(l=>l.p.flatMap((p,i)=>i%piece===3?[{p,d:l.d[i]}]:[]))
-// Two small maps: which fence a square of four metres belongs to, and where that fence stands.
+// Two small maps: which fences a square of four metres belongs to, and where each fence stands. At a question of three
+// fences with a longer way beside it four of them meet. Whoever is left out ends along the edge of the square.
 export function aprons(c:Course,box:T.Vector4){
- const list=jumps(c),way=pieces(c),rows=list.length+way.length+1;if(rows>255)throw Error('more mown places than the map has numbers');const nx=Math.ceil(box.z/cell),nz=Math.ceil(box.w/cell),near=new Uint8Array(2*nx*nz),fits=new Float32Array(2*nx*nz).fill(9),at=new Float32Array(4*2*rows)
+ const list=jumps(c),way=pieces(c),rows=list.length+way.length+1;if(rows>255)throw Error('more mown places than the map has numbers');const nx=Math.ceil(box.z/cell),nz=Math.ceil(box.w/cell),near=new Uint8Array(4*nx*nz),fits=new Float32Array(4*nx*nz).fill(9),at=new Float32Array(4*2*rows)
+ const enter=(n:number,k:number,far:number)=>{for(let o=0;o<4;o++)if(far<fits[n+o]){for(let i=3;i>o;i--){near[n+i]=near[n+i-1];fits[n+i]=fits[n+i-1]}near[n+o]=k;fits[n+o]=far;return}}
  list.forEach((g,k)=>{
   at.set([g.p[0],-g.p[1],g.d[0],-g.d[1],g.w,c.steps?.some(q=>Math.hypot(q.p[0]-g.p[0],q.p[1]-g.p[1])<g.l+3)?4:c.fords?.includes(g.num)||inWater(c,g.p[0]+3*g.d[0],g.p[1]+3*g.d[1])?3:spread(c,g),g.l,g.num],8*(k+1))
   const R=Math.ceil((ahead+cell)/cell),ci=Math.floor((g.p[0]-box.x)/cell),cj=Math.floor((-g.p[1]-box.y)/cell)
-  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=nx||b>=nz)continue;const X=box.x+(a+.5)*cell-g.p[0],Z=box.y+(b+.5)*cell+g.p[1],z=-(X*g.d[0]-Z*g.d[1]),s=Math.abs(X*g.d[1]+Z*g.d[0]);// Where fences of one question lie close together, a square remembers the two that it lies best in front of.
-   const n=2*(b*nx+a),far=Math.max(s/6.3,z>0?z/ahead:-z/behind*1.6);if(z<ahead+cell&&z>-behind-cell&&s<6.3+cell+1&&far<fits[n+1]){const o=far<fits[n]?0:1;if(!o){near[n+1]=near[n];fits[n+1]=fits[n]}near[n+o]=k+1;fits[n+o]=far}}
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=nx||b>=nz)continue;const X=box.x+(a+.5)*cell-g.p[0],Z=box.y+(b+.5)*cell+g.p[1],z=-(X*g.d[0]-Z*g.d[1]),s=Math.abs(X*g.d[1]+Z*g.d[0]);
+   const n=4*(b*nx+a),far=Math.max(s/6.3,z>0?z/ahead:-z/behind*1.6);if(z<ahead+cell&&z>-behind-cell&&s<6.3+cell+1)enter(n,k+1,far)}
  })
  way.forEach((w,n_)=>{const k=list.length+n_;at.set([w.p[0],-w.p[1],w.d[0],-w.d[1],2*half,5,0,0],8*(k+1));const R=3,ci=Math.floor((w.p[0]-box.x)/cell),cj=Math.floor((-w.p[1]-box.y)/cell)
-  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=nx||b>=nz)continue;const X=box.x+(a+.5)*cell-w.p[0],Z=box.y+(b+.5)*cell+w.p[1],z=Math.abs(X*w.d[0]-Z*w.d[1]),s=Math.abs(X*w.d[1]+Z*w.d[0]),n=2*(b*nx+a);if(z>reach_+3||s>half+4)continue
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=nx||b>=nz)continue;const X=box.x+(a+.5)*cell-w.p[0],Z=box.y+(b+.5)*cell+w.p[1],z=Math.abs(X*w.d[0]-Z*w.d[1]),s=Math.abs(X*w.d[1]+Z*w.d[0]),n=4*(b*nx+a);if(z>reach_+3||s>half+4)continue
    // A fence that stands in the lane keeps its own ground.
-   const far=.45+.25*Math.max(s/half,z/reach_);if(far<fits[n+1]){const o=far<fits[n]?0:1;if(!o){near[n+1]=near[n];fits[n+1]=fits[n]}near[n+o]=k+1;fits[n+o]=far}}})
- const m=new T.DataTexture(near,nx,nz,T.RGFormat);m.minFilter=m.magFilter=T.NearestFilter;m.unpackAlignment=1;m.needsUpdate=true
+   const far=.45+.25*Math.max(s/half,z/reach_);enter(n,k+1,far)}})
+ const m=new T.DataTexture(near,nx,nz,T.RGBAFormat);m.minFilter=m.magFilter=T.NearestFilter;m.unpackAlignment=1;m.needsUpdate=true
  const p=new T.DataTexture(at,2*rows,1,T.RGBAFormat,T.FloatType);p.minFilter=p.magFilter=T.NearestFilter;p.needsUpdate=true
  return {uniforms:{apronMap:{value:m},apronList:{value:p}},shader:`
   uniform sampler2D apronMap,apronList;
@@ -69,10 +71,14 @@ export function aprons(c:Course,box:T.Vector4){
   }
   vec4 apron(vec2 q,float n1,float mid){
    ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);
-   vec2 k=texelFetch(apronMap,i,0).rg*255.+.5;if(k.x<1.)return vec4(0.);
-   vec4 a=apronOf(int(k.x),q,n1,mid);fresh_=step(${(list.length+1).toFixed(1)},k.x);if(k.y<1.)return a;vec4 b=apronOf(int(k.y),q,n1,mid),m=a.x>=b.x?a:b;if(b.x>a.x)fresh_=step(${(list.length+1).toFixed(1)},k.y);
-   // Both spread their chips. Where they overlap the ground is as well kept as the better of them.
-   m.z=abs(a.z)>abs(b.z)?a.z:b.z;m.w=max(a.w,b.w);return m;
+   vec4 k=texelFetch(apronMap,i,0)*255.+.5;if(k.x<1.)return vec4(0.);
+   vec4 m=apronOf(int(k.x),q,n1,mid);fresh_=step(${(list.length+1).toFixed(1)},k.x);
+   for(int j=1;j<4&&k[j]>=1.;j++){vec4 b=apronOf(int(k[j]),q,n1,mid);
+    // The mower that came last ends in a torn line, not where the other one's stripes begin.
+    float over=smoothstep(.15,.85,m.x+.5*(n1-.5));fresh_=mix(step(${(list.length+1).toFixed(1)},k[j]),fresh_,over);m.y=mix(b.y,m.y,over);
+    // All of them spread their chips. Where they overlap the ground is as well kept as the best of them.
+    m.x=max(m.x,b.x);m.z=abs(m.z)>abs(b.z)?m.z:b.z;m.w=max(m.w,b.w);}
+   return m;
   }
 `}
 }

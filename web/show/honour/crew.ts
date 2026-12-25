@@ -40,6 +40,12 @@ export function cleared(c:Course,e:Emptied,{at,yaw}:Stand):Emptied{
  const stuff=things(c).filter(t=>e.stuff.includes(t)||t.r<garden&&(on([t.x,-t.z],t.r)||spots.some(b=>hypot(t.x-b.x,t.z+b.v)<1.6)))
  return {...e,gone,stuff,course:without(c,gone,stuff)}
 }
+// And these as well: what stands before the lens on its tripod when the lap begins.
+export function also(c:Course,e:Emptied,more:readonly Gate[]):Emptied{
+ if(!more.length)return e
+ const gone=c.g.filter(g=>e.gone.includes(g)||more.includes(g)),spots=borderSpots(c).filter(b=>more.includes(b.g)),stuff=things(c).filter(t=>e.stuff.includes(t)||t.r<garden&&spots.some(b=>hypot(t.x-b.x,t.z+b.v)<1.6))
+ return {...e,gone,stuff,course:without(c,gone,stuff)}
+}
 // Asked for while the ring is loaded, and kept, as the way round between the fences is.
 export function emptied(c:Course,side:Side):Emptied|undefined{
  if(kept?.c!==c)kept={c,of:new Map()}

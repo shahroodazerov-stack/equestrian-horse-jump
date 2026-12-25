@@ -16,12 +16,12 @@ const length=bay-1.65,drawn:[number,number,number,number][]=[[1,-59.2,.05,.30],[
 export function sails(b:Body,low:boolean){
  // Daylight comes through the weave, so the cloth is bright by itself: most where it hangs
  // thin between two cords, least where it is gathered.
- const nu=low?10:20,nv=low?3:6,p:number[]=[],c:number[]=[],ix:number[]=[]
+ const nu=low?10:20,nv=low?3:6,p:number[]=[],c:number[]=[],uv:number[]=[],ix:number[]=[]
  for(const [s,z,t0,t1] of drawn){const z0=nave.z+z,w=length,P=(u:number,v:number):P3=>{const [x,y]=skin(t0+(t1-t0)*u),[a,q]=outward(x,y),d=1.32+.34*abs(sin(5*PI*u))*(.35+.65*sin(PI*v))+.10*sin(PI*v)+.06*sin(u*7+z*.12);return [s*(x-a*d),y-q*d,z0+w*v]},k=p.length/3
-  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv,way=cos(10*PI*u),f=.60+.13*abs(sin(5*PI*u))**.7-.07*way*sin(PI*v)*s+.03*sin(z*.35+u*4)+.04*sin(PI*v)-(j===0||j===nv?.08:0)+.06*u;p.push(...P(u,v));c.push(f,f*.985,f*.935);if(i&&j){const n=k+i*(nv+1)+j;ix.push(n-nv-2,n-1,n,n-nv-2,n,n-nv-1)}}
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv,way=cos(10*PI*u),f=.60+.13*abs(sin(5*PI*u))**.7-.07*way*sin(PI*v)*s+.03*sin(z*.35+u*4)+.04*sin(PI*v)-(j===0||j===nv?.08:0)+.06*u;p.push(...P(u,v));uv.push(u,v);c.push(f,f*.985,f*.935);if(i&&j){const n=k+i*(nv+1)+j;ix.push(n-nv-2,n-1,n,n-nv-2,n,n-nv-1)}}
   // Cords every couple of metres, tied off at the ribs beside it.
   if(!low)for(let i=0;i<=5;i++){const p=P(i/5,0),q=P(i/5,1);b.pipe(paint('fibre',0x8f8a7c),[[p[0],p[1]+.05,p[2]-.75],p,q,[q[0],q[1]+.05,q[2]+.75]],.022,3)}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);const o=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));o.name='White cloth';o.userData.noShadow=true;return o
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));/* For its shade, web/light/palace.ts. */g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);const o=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));o.name='White cloth';o.userData.noShadow=true;return o
 }
 // The same cloth as a shade for the sand.
 export function shadeCloth():T.Group{

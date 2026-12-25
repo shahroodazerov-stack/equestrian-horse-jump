@@ -4,11 +4,15 @@
 // posed only every second or third frame, each time for the tick of that frame. A figure is the person on the card: the same face, the same clothes in
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
-import {actor,bearing,natures,tie,toBoard,type Nature} from './crowd-acting'
+import {actor,bearing,natures,tie,toBoard,type Nature,notices} from './crowd-acting'
+import {girth,trousers,trousersGL} from './crowd-bodies'
+import {clothGL,creases} from './crowd-cloth'
+import {hairOf,headGL,sight,type Sight} from './crowd-heads'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
+import {picture} from '../view/textures'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
 import {handed} from './crowd-rest'
-import {carrier,farTile,unpack,type Couple,type Shape} from './crowd-pack'
+import {carrier,heads,unit,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
@@ -22,15 +26,16 @@ import type {Frame} from './cast-pack'
 
 // The switch. Off, everybody stays a card.
 export const nearFigures={on:true}
-type Member={shape:Shape,colour:HTMLImageElement,slope:HTMLImageElement,small:HTMLImageElement}
+type Member={shape:Shape,layer:number,eye:number[]}
 let poses:string[]=[],loading:Promise<void>|undefined
 const members=new Map<string,Member>();let couples=new Map<number,Couple>()
+// What they wear: colour, slope, and the small picture for those far away. Then the heads: colour and slope. One layer for everybody.
+let pictures:T.Texture[]=[]
 export function loadFigures(){
  return loading??=(async()=>{
-  const [file]=await Promise.all([fetch('./crowd/near.bin'),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
+  const [file,...sheets]=await Promise.all([fetch('./crowd/near.bin'),...['figures','figures-slope','figures-far','heads','heads-slope'].map(n=>picture('crowd/'+n,{srgb:!n.endsWith('-slope'),layers:heads,anisotropy:4,share:true})),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
   const pack=await unpack(await file.arrayBuffer());poses=joined(pack.poses);couples=pack.couples;tie(poses)
-  const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i}
-  await Promise.all([...pack.people.values()].map(async f=>{const [colour,slope,small]=await Promise.all([picture(f.colour),picture(f.slope),picture(f.small)]);members.set(f.key,{shape:f.shape,colour,slope,small})}))
+  pictures=sheets.slice(0,5) as T.Texture[];for(const f of pack.people.values())members.set(f.key,{shape:f.shape,layer:f.layer,eye:f.eye})
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
 }
 // The people of the story bring poses of their own, behind those that all others share.
@@ -39,15 +44,28 @@ function joined(all:string[]){
  for(const p of packs()){p.frame.poses=new Int16Array(all.length+packs().reduce((n,q)=>n+q.names.length,0)).fill(-1);p.names.forEach((n,i)=>{p.frame.poses[out.length]=i;out.push(p.who+' '+n)})}
  return out
 }
+// The light level has twenty corners for a hand, and between them the palm, the thumb and the fingers become one
+// lump, as large as a face when the arms are up. Around the line from the wrist to the finger tips it is made as
+// slim as the hand looks from afar.
+export function slim(l:{n:number,position:Int16Array,skin:Uint8Array},joints:ArrayLike<number>,to:Int16Array,at:number){
+ const lines=[0,1].map(side=>{const c=[0,1,2].map(e=>joints[(12+side)*3+e]*unit),f=[0,1,2].map(e=>joints[(16+side)*3+e]*unit-c[e]),n=hypot(f[0],f[1],f[2]);return {c,a:f.map(x=>x/n)}})
+ for(let i=0;i<l.n;i++){
+  let b=0;for(let e=1;e<3;e++)if(l.skin[i*8+4+e]>l.skin[i*8+4+b])b=e
+  const bone=l.skin[i*8+b];if(bone<12||bone>19)continue
+  const {c,a}=lines[bone&1],d=[0,1,2].map(e=>l.position[i*4+e]-c[e]),t=d[0]*a[0]+d[1]*a[1]+d[2]*a[2]
+  for(let e=0;e<3;e++)to[at+i*4+e]=c[e]+.94*t*a[e]+.60*(d[e]-t*a[e])
+ }
+}
 const keyOf=(g:Guest)=>g.figure??g.sheet+g.who
 const twoOf=(g:Guest)=>g.job?undefined:g.sheet==='rail'?couples.get(g.who??0):undefined
 export const hasFigure=(g:Guest)=>{if(isStar(g.job))return nearFigures.on&&!!packOf(g.job);const two=twoOf(g);return nearFigures.on&&(two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
-const wide=64,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
+const wide=68,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;
  attribute vec4 limb,pull,faceA,faceB;
- varying vec3 at_,rest_,slant_;varying vec4 turn_;varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_;
+ // Centroid: at an outline the middle of a pixel lies beyond the triangle, and its place on the picture on somebody else's sleeve.
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;what_=limb.w;bool light=what_>7.5;on_=light?uv/8192.:uv/1024.;
   rest_=position/6000.;vec3 p=light?rest_:rest_+(faceA.xyz*mood_.y+faceB.xyz*mood_.z)/2000.;
@@ -56,7 +74,7 @@ const bind=`
   vec4 q=SLOT(b.x)*pull.x+SLOT(b.y)*pull.y+SLOT(b.z)*pull.z,d=SLOT(b.x+1)*pull.x+SLOT(b.y+1)*pull.y+SLOT(b.z+1)*pull.z;float l=1./length(q);q*=l;d*=l;
   p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);p+=2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
   at_=p;turn_=q;slant_=light?faceA.xyz/127.+2.*cross(q.xyz,cross(q.xyz,faceA.xyz/127.)+q.w*faceA.xyz/127.):vec3(0.);
-  vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;
+  vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
   vec3 w=place.xyz+abs(size)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+size*vec3(-c,0.,s)*p.z;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
   return w;
@@ -78,7 +96,7 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[]){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
@@ -97,6 +115,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   position.set(q.position,v*4);uv.set(q.uv,v*2);skin.set(q.skin,v*8);face.set(q.face,v*8)
   const run=[k];for(const i of q.full)index[k++]=i+v;run.push(k-run[0],k);for(const i of q.lite)index[k++]=i+v;run.push(k-run[2]);v+=q.n
   const l=q.far;position.set(l.position,v*4);uv.set(l.uv,v*2);skin.set(l.skin,v*8)
+  slim(l,q.joints,position,v*4)
   // Where the others keep the movements of the face, the light level keeps its slope.
   for(let i=0;i<l.n;i++){const w=l.position[i*4+3]+32768,x=(w>>8)/127.5-1,z=(w&255)/127.5-1,y=1-abs(x)-abs(z),t=max(0,-y),X=x-(x>=0?t:-t),Z=z-(z>=0?t:-t),d=127/hypot(X,y,Z);face.set([X*d,y*d,Z*d],(v+i)*8)}
   run.push(k);for(const i of l.index)index[k++]=i+v;run.push(k-run[4]);runs.push(run);v+=l.n
@@ -106,21 +125,20 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true));g.setAttribute('faceA',new T.InterleavedBufferAttribute(f,4,0));g.setAttribute('faceB',new T.InterleavedBufferAttribute(f,4,4))
  g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const data=new Float32Array(wide*slots*4),stage={value:new T.DataTexture(data,wide,slots,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
- const layers=(size:number,srgb:boolean)=>{const t=new T.DataArrayTexture(null,size,size,team.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;if(srgb)t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.generateMipmaps=true;t.unpackAlignment=4;t.source.dataReady=false;t.needsUpdate=true;return t}
- const tiles=layers(512,true),slopes=layers(256,false),smalls=layers(farTile,true);let filled=false
+ const [tiles,slopes,smalls,faces,faceSlopes]=pictures;let filled=false;const crease=creases()
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});m.side=T.DoubleSide
  const dress=dressing(m,stage)
  m.onBeforeCompile=q=>{
-  dress(q);Object.assign(q.uniforms,live,{tiles:{value:tiles},slopes:{value:slopes},smalls:{value:smalls}})
+  dress(q);Object.assign(q.uniforms,live,{tiles:{value:tiles},slopes:{value:slopes},smalls:{value:smalls},heads:{value:faces},headSlopes:{value:faceSlopes},creased:{value:crease},hall_:{value:hall?1:0}})
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes,smalls;uniform float grain;
- varying vec3 at_,rest_,slant_;varying vec4 turn_;varying vec2 on_;flat varying int slot_;flat varying float layer_,what_;
- vec3 lean_;float shut_,kind_;vec4 how;
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;flat varying int slot_;flat varying float layer_,what_;
+ vec3 lean_;float shut_,kind_,shine_;vec4 how;
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
  float lock(float x){float i=floor(x),f=x-i;f*=f*(3.-2.*f);return mix(fract(sin(i*91.17)*437.5),fract(sin((i+1.)*91.17)*437.5),f);}
-${crowdLight}${crewShirt}
+${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  // An arm across the chest, a head above the shoulders: what they take of the sky.
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+q.fragmentShader
@@ -128,20 +146,49 @@ ${crowdLight}${crewShirt}
   how=SLOT(55);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
   // Between two levels both are drawn, and each pixel belongs to one of them.
   bool light=what_>7.5;kind_=light?what_-8.:what_;float third=SLOT(63).w;if(third>0.&&third<1.&&(grit(gl_FragCoord.yx+vec2(37.,113.))<third)!=light)discard;
+  shine_=.35;vec3 from_=rest_-SLOT(63).xyz;vec2 hu_=onHead(from_),hx_=dFdx(hu_),hy_=dFdy(hu_);float fine_=length(fwidth(rest_))/.0125,head_=(kind_>.5&&kind_<1.5)||(kind_>3.5&&kind_<4.5&&on_.y<.92)?ofHead(from_):0.;
+  // Two who share a face have not seen the same sun.
+  vec3 sunned=mix(vec3(.87,.825,.78),vec3(1.05,1.045,1.04),SLOT(65).z);
   if(light){
-   vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.34,.70,s_.a))*SLOT(54).y;
-   lean_=normalize(slant_);vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
+   vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(head_>0.)s_.rgb=mix(s_.rgb,textureGrad(heads,vec3(hu_,layer_),hx_,hy_).rgb,head_);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb)*sunned;
+   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w):from_.y>.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
+   diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
+   lean_=normalize(slant_);if(kind_>1.5&&kind_<2.5){vec3 r_=normalize(vec3(from_.x+.014,max(from_.y,0.)*.8,from_.z));vec4 q=normalize(turn_);r_+=2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_);lean_=normalize(mix(dot(lean_,r_)<0.?-lean_:lean_,r_,.62));}if(head_>0.){vec4 b_=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b_.a)*how.y*head_:0.;vec3 b=b_.xyz*2.-1.;b.y+=.8*fold;diffuseColor.rgb*=1.+.35*min(0.,fold);vec4 q=normalize(turn_);b+=2.*cross(q.xyz,cross(q.xyz,b)+q.w*b);lean_=normalize(mix(lean_,b,head_));}vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
-  vec4 c_=texture(tiles,vec3(on_,layer_));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
-  vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);if(SLOT(60).w>.5)c_.rgb=crewShirt(c_.rgb,dye.rgb);
-  diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.62,.82,s_.a))*SLOT(54).y;
-  vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);
+  // The picture of a head knows the hair ten times finer than that of the body does.
+  vec4 c_=texture(tiles,vec3(on_,layer_));if((kind_<1.5||kind_>2.5)&&clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
+  vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);
+  if(kind_>3.5&&kind_<4.5&&on_.y>.92&&on_.x<.08){c_.rgb=mouth_(vec2((on_.x*512.-20.)/17.,(on_.y*512.-474.)/36.),layer_);shine_=-1.;}
+  if(head_>0.){vec4 a=textureGrad(heads,vec3(hu_,layer_),hx_,hy_);c_.rgb=mix(c_.rgb,a.rgb,head_);shine_=mix(shine_,a.a,head_);vec4 b=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b.a)*how.y*head_:0.;s_.xyz=mix(s_.xyz,b.xyz,head_);s_.y+=.4*fold;c_.rgb*=1.+.35*min(0.,fold);
+   if(a.a>.90&&fine_<.9){
+    vec4 ey=SLOT(66);vec3 mid=vec3(ey.xy,ey.z*sign(from_.z)),e=normalize(from_-mid);float open_;
+    vec3 lid=textureGrad(heads,vec3(onHead(mid+vec3(.0085,.0112,0.)),layer_),hx_,hy_).rgb;
+    c_.rgb=mix(c_.rgb,eye_(e,SLOT(67),lid,layer_,fine_,(.026-abs(from_.z))/.006,how.y,open_),smoothstep(.90,.97,a.a)*(1.-smoothstep(.45,.9,fine_)));shine_=mix(.4,1.,open_);
+   }}if(SLOT(60).w>.5)c_.rgb=crewShirt(c_.rgb,dye.rgb);
+  // Nobody wears sunglasses in a hall: the frame stays and the dark glass goes.
+  if(kind_>4.5&&hall_>.5&&on_.y>.92&&on_.x>.086&&on_.x<.203&&dot(c_.rgb,vec3(1.))<.6&&length((on_-vec2(.1445,.957))/vec2(.052,.030))<1.)discard;
+  vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);float own_=smoothstep(.62,.82,s_.a),dark_=1.;
+  // White shoes and caps are the first thing one sees in the sun, and nobody should see them first.
+  if(rest_.y<-.80&&(kind_<.5||kind_>2.5))c_.rgb=shoes_(c_.rgb,SLOT(59).w);else if(kind_>2.5&&kind_<3.5)c_.rgb=min(c_.rgb,vec3(.58));else if(kind_>.5&&kind_<1.5)c_.rgb=skin_(c_.rgb)*sunned;
+  if(kind_<.5){
+   // Trousers go on under a shirt, and where it rides up they are not of another colour.
+   if(own_<.5)c_.rgb=rest_.y<-.04||s_.a<.40&&rest_.y<.20?trousers_(c_.rgb,SLOT(59).w):from_.y>.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
+   vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_)),bunch=0.;vec3 q=seam_(rest_,lean_,cut);
+   if(alt.w>.5&&own_>.1){float t=weave_(q,alt.w,cut.z,px);dye.rgb=mix(dye.rgb,alt.rgb,t);if(alt.w>8.5)lean_=normalize(lean_-vec3(0.,.55*sin(6.2831853*(q.y/.058+.5))*(1.-smoothstep(.01,.03,px)),0.)*step(q.z,.5));}
+   bunch=cut.w*bunch_(q,rest_,px);vec3 g=crease_(q,rest_,cut.z);bool torso=q.z<.5||rest_.y<-.04;
+   vec3 along=torso?vec3(0.,1.,0.):vec3(0.,.748,-.663*sign(rest_.z)),across_=abs(lean_.x)>.55?vec3(0.,0.,1.):vec3(1.,0.,0.);
+   lean_=normalize(lean_-bunch*1.6*(g.x*across_+g.y*along));dark_=(1.+1.05*bunch*min(0.,g.z+.06))*yarn_(q,px);
+  }
+  diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
   if(kind_>1.5&&kind_<2.5){
-   vec3 h_=rest_-SLOT(63).xyz;h_.x+=.014;float a_=atan(h_.z,h_.x)+layer_,x_=a_*10.+.55*sin(h_.y*34.+a_*3.),y_=a_*43.+1.6*sin(h_.y*21.+a_*7.),near_=1.-smoothstep(.35,1.1,fwidth(x_)),fine_=1.-smoothstep(.35,1.1,fwidth(y_));
+   vec3 h_=from_;h_.x+=.014;float ends=ends_(h_,layer_),dust=grit(gl_FragCoord.xy+vec2(71.,19.))-.5;
+   // Towards the skin the hair thins out into its ends. Without that a wig lies on the forehead like a lid.
+   if(textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).a<.5+.24*dust)discard;
    // A fringe ends at the brows, whatever the wig wants. Nobody hides from a camera that close.
-   if(h_.x>.040&&abs(h_.z)<.050+.018*lock(h_.y*70.+layer_)&&h_.y<.040+.026*lock(x_*1.7)+.05*h_.z*h_.z/.0025*.2)discard;
-   diffuseColor.rgb*=1.+near_*(.95*lock(x_)-.50)+fine_*(.70*lock(y_)-.35);
-   lean_=normalize(lean_+normalize(vec3(-h_.z,.02,h_.x))*(near_*.9*(lock(x_-.25)-lock(x_+.25))+fine_*.35*(lock(y_-.3)-lock(y_+.3))));
+   if(h_.x>.040&&abs(h_.z)<.054+.012*ends&&h_.y<.043+.036*ends+.004*dust+.004*h_.z*h_.z/.0025)discard;
+   // Hair is one soft body and not a heap of cards: each strand takes most of its light from the round of the head.
+   vec3 round_=normalize(vec3(h_.x,max(h_.y,0.)*.8,h_.z));lean_=normalize(mix(dot(lean_,round_)<0.?-lean_:lean_,round_,.62));
+   diffuseColor.rgb=hair_(h_,diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y,layer_,lean_);
   }
   vec3 smooth_=normalize(s_.xyz*2.-1.);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
   if(kind_>1.5&&kind_<2.5){
@@ -155,21 +202,22 @@ ${crowdLight}${crewShirt}
   // Air and distance take the colour out before they take the light, as on the cards.
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w));`)
    .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(how.w>.5)gl_FragColor.a=.96;')
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?.52:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?.22:.40;')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?shine_>.93?.12:.62-.26*shine_:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?shine_<0.?.45:.62-.50*shine_:.40;')
    .replace('#include <normal_fragment_maps>',`
-  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;if(gl_FrontFacing==(flip<0.))n=-n;
+  // Cloth has an inside. Skin has none: where it folds over itself, under a lip or in the crook of an arm, it is lit as if it did not.
+  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;if(gl_FrontFacing==(flip<0.)&&(kind_<.5||kind_>4.5||kind_>2.5&&kind_<3.5))n=-n;
    normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*flip,0.)).xyz);}`)
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   ${crowdLit}
   #if NUM_DIR_LIGHTS>0
   // Light goes under the skin and comes out red where the sun only grazes it.
-  if(kind_>.5&&kind_<1.5)reflectedLight.directDiffuse*=vec3(1.)+vec3(.60,.10,-.04)*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  if(kind_>.5&&kind_<1.5)reflectedLight.directDiffuse*=vec3(1.)+vec3(.38,.08,-.02)*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
  if(rain){
   // Wet hair and shoulders are darker and shine. SLOT(56).w says how wet.
-  const dry=m.onBeforeCompile;m.onBeforeCompile=(q,r)=>{dry(q,r);q.fragmentShader=q.fragmentShader.replace('float roughnessFactor=','float wet_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.))*smoothstep(.10,.95,at_.y+SLOT(54).z*0.);if(kind_>.5&&kind_<1.5)wet_*=.35;diffuseColor.rgb*=1.-(kind_>1.5&&kind_<2.5?.62:.50)*wet_;float roughnessFactor=mix(1.,.55,wet_)*(').replace('kind_<4.5?.22:.40;','kind_<4.5?.22:.40);')}
+  const dry=m.onBeforeCompile;m.onBeforeCompile=(q,r)=>{dry(q,r);q.fragmentShader=q.fragmentShader.replace('float roughnessFactor=','float wet_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.))*smoothstep(.10,.95,at_.y+SLOT(54).z*0.);if(kind_>.5&&kind_<1.5)wet_*=.35;diffuseColor.rgb*=1.-(kind_>1.5&&kind_<2.5?.62:.50)*wet_;float roughnessFactor=mix(1.,.55,wet_)*(').replace('kind_<4.5?shine_<0.?.45:.62-.50*shine_:.40;','kind_<4.5?shine_<0.?.45:.62-.50*shine_:.40);')}
  }
  m.customProgramCacheKey=()=>rain?'crowd-figure-rain':'crowd-figure'
  const mesh=new Company(g,m,slots*2);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
@@ -184,13 +232,13 @@ ${crowdLight}${crewShirt}
  for(const m of movers.splice(0))m.mesh.removeFromParent()
  movers.push({mesh:stir,clipNow,clipThen})
  const picked=mesh._indirectTexture,cast=order(slots*2),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
- mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,smalls,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
+ mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
  const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
- const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),goes_=goer(poses),part=play(poses)
+ const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye[4]??0,g.phase)),goes_=goer(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
- const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),stool=has('stool'),kneel=has('kneel')
+ const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),stool=has('stool'),kneel=has('kneel')
  const Q=new Float32Array(26*4),A=new Float32Array(26*3),W=new Float32Array(10),R=new Int32Array(10),S:Float32Array[]=[]
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // Turn what hangs on a bone by an angle about one axis of the body.
@@ -200,16 +248,21 @@ ${crowdLight}${crewShirt}
   else if(axis===1){Q[i]=c*x+s*z;Q[i+1]=c*y+s*w;Q[i+2]=c*z-s*x;Q[i+3]=c*w-s*y}
   else{Q[i]=c*x-s*y;Q[i+1]=c*y+s*x;Q[i+2]=c*z+s*w;Q[i+3]=c*w-s*z}
  }
+ // The same about the axis from side to side of the whole body: up and forwards, whichever way the bone lies.
+ const lift_=(b:number,angle:number)=>{const h=angle/2,s=sin(h),c=cos(h),i=b*4,x=Q[i],y=Q[i+1],z=Q[i+2],w=Q[i+3];Q[i]=c*x-s*y;Q[i+1]=c*y+s*x;Q[i+2]=c*z+s*w;Q[i+3]=c*w-s*z}
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  o.forth=0;const goes=p.walk?p.going??0:0,swings=goes>0&&n.a<.62&&p.sits===undefined
+  o.forth=0;const goes=p.walk?p.going??0:0,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
   if(p.sits!==undefined)goes_(n,now,m_,o);if(p.walk&&p.sits!==undefined)o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes
+  else if(p.walk&&(p.job==='hand'||p.job==='lane')){
+   // The ring crew does its job, and walks when it has to. So do those in the lane.
+   work(n,now,m_,o);if(goes>0){for(let j=0;j<o.count;j++)o.weight[j]*=1-goes;o.pose[o.count]=standing;o.weight[o.count++]=goes;o.look*=1-goes;o.lean=o.lean*(1-goes)-.05*goes;o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes}}
   else if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=0;const k=cos(p.step!);o.bounce=-.88*(1-cos(.42*k))*goes}
   else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
-  let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0
+  let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0,beats=0,reaches=0
   for(let j=0;j<o.count;j++){
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||!(a>=0))continue
-   const id=o.pose[j];W[count]=w;const own_=id===0?turnsOf[i]:undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
+   const id=o.pose[j];if(applause.has(id))beats+=w;else if(aloft.has(id))reaches+=w;W[count]=w;const own_=id===0?turnsOf[i]:undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
    const stands=!n.seated||upright.has(id);if(id===stool||id===kneel){ry+=w*(id===stool?.455:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
    if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read'||id===trays)paper+=w
   }
@@ -218,7 +271,7 @@ ${crowdLight}${crewShirt}
   // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
   const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,to_=(x:number,z:number)=>atan2(-x*c+z*s,x*s+z*c)
   let seen=to_(dx,dz)*flip;const reads=toBoard(m_,p);if(reads>0){const x=m_.board.x-p.x,z=m_.board.z-p.z,there=to_(x,z);if(abs(there)<1.9&&hypot(x,z)>6)seen+=(there*flip-seen)*reads}
-  const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away),aim=min(1.3,max(-1.3,seen))
+  const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away)*(p.job?1:notices(m_,p)),aim=min(1.3,max(-1.3,seen))
   const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
   const D=data,row=slot*wide*4;let lx=0,lz=0
@@ -237,6 +290,9 @@ ${crowdLight}${crewShirt}
    // Turning to the right means less than nothing about the axis upwards.
    if(b===0){twist(0,2,o.lean*.2);twist(0,0,o.sway*.6)}
    else if(b<4){const y_=-(turned+o.twist*flip)*(b===1?.3:.35);twist(b,1,y_);twist(b,2,o.lean*.27+(b===3?.010*breath+.030*lift:0))}
+   // One claps in front of the belt, the next before the face, and with arms in the air no two reach alike. The
+   // hands still meet: both arms go the same way.
+   else if((b===8||b===9)&&beats+reaches>.01){const v=(p.phase*7.31+(b===9?.37*reaches:0))%1;lift_(b,(beats*(.62*v-.24)+reaches*(.46*v-.30))/sum)}
    else if(b===6||b===7){const up=(.012*breath+.05*max(0,lift)-.045*max(0,-lift))*(b===6?1:-1);twist(b,0,up)}
    else if(b===5){
     // The head looks where the card looks, or at a friend, and now also down into the ring.
@@ -249,7 +305,7 @@ ${crowdLight}${crewShirt}
     twist(5,1,-lx);const g1=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),ca=cos(g1),sa=sin(g1),hh=lz/2,sh=sin(hh);{const X0=-sa*sh,Z0=ca*sh,C=cos(hh),x=Q[20],y=Q[21],z=Q[22],w=Q[23];Q[20]=C*x+X0*w-Z0*y;Q[21]=C*y+Z0*x-X0*z;Q[22]=C*z+Z0*w+X0*y;Q[23]=C*w-X0*x-Z0*z}
     write(4)
    }
-   if(goes>0&&(b>=20||b>=8&&b<12))stride(b,goes*(1-.35*(p.ducks??0)),p.step!,swings||p.sheet==='seated'&&p.sits!==undefined)
+   if(goes>0&&(b>=20||b>=8&&b<12))stride(b,goes*(p.job==='lane'?.82:1)*(1-.35*(p.ducks??0)),p.step!,swings||p.sheet==='seated'&&p.sits!==undefined)
    if(b!==4)write(b)
   }
   // Four steps of a walk: the heel comes down, the foot rolls, the toes push, the knee swings through.
@@ -265,19 +321,28 @@ ${crowdLight}${crewShirt}
   }
   const moves=!!stir.parent&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=toneOf(p.phase),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
-  // Whoever has a body of his own stands in the light of the ring: with him the first number is the roof over his head.
-  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);put(54,i<storied?own[i]:0,p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0)
-  const h3=(b:number,t:number,out=0,w=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],w),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58);h3(12,59);h3(11,60,0,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
+  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);put(54,team[own[i]]?.layer??0,p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0)
+  const h3=(b:number,t:number,out=0,w=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],w),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58,0,girth(p.phase));h3(12,59,0,p.job?0:trousers(p.phase));h3(11,60,0,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
+  tone.setHex(p.alt??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.weave??0);
+  // What the eyes do: the horse is in sight of the body, the head has turned some of the way, they do the rest.
+  {const m=team[own[i]]?.eye;if(m){
+   const up=1.45-p.y-A[16]*p.size,x=dx*s+dz*c,z=(dz*s-dx*c)*flip,qx=-Q[20],qy=-Q[21],qz=-Q[22],qw=Q[23],cx=2*(qy*z-qz*up),cy=2*(qz*x-qx*z),cz=2*(qx*up-qy*x),busy=min(1,max(paper,phone*(n.act==='phone'?0:.8)))
+   sight(eyes_,now,p.phase,x+qw*cx+qy*cz-qz*cy,up+qw*cy+qz*cx-qx*cz,z+qw*cz+qx*cy-qy*cx,(1-o.look)*(1-busy)*min(1,.25+2*reach),.36*busy);put(66,m[0],m[1],m[2],hair_[i]);put(67,eyes_.yaw,eyes_.pitch,m[3],eyes_.lid)
+  }}
+  put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1))
  }
  const fill=(r:T.WebGLRenderer)=>{
-  filled=true;const to=new T.Vector3(),last=team.length-1,back=r.getRenderTarget()
-  for(const [array,name] of [[tiles,'colour'],[slopes,'slope'],[smalls,'small']] as const)team.forEach((q,i)=>{const t=new T.Texture(q[name]);array.generateMipmaps=i===0||i===last;to.z=i;r.copyTextureToTexture(t,array,null,to);t.dispose()})
-  r.setRenderTarget(back)
+  filled=true;for(const t of pictures)r.initTexture(t)
  }
  const storied=crew.length-stars.length,none=[0,0,0,0,0,0],who=new Int32Array(slots),far_=new Float32Array(slots),there=new Float32Array(slots),lineOf=new Int32Array(crew.length).fill(-1),holder=new Int32Array(slots).fill(-1),seen=new Int32Array(slots),posedAt=new Float64Array(slots).fill(-1e9),freeAt=new Float32Array(slots),size_=new T.Vector2();let pass_=0,many=0
+ // The shader of a shadow is made when the first one falls, and somebody of the story often comes near only in the
+ // middle of a ride. So one of them throws a shadow in the first picture, from a line of the stage that is still
+ // empty: a body without a size, of which nothing can be seen.
+ const first=bodies[0]?.mesh,shade_=first?.onBeforeShadow;let primes=first?8:0
+ if(first)first.onBeforeShadow=(...a)=>{primes=0;first.onBeforeShadow=shade_!;shade_!.apply(first,a)}
  const before=sc.onBeforeRender
  sc.onBeforeRender=(...all)=>{
-  before.apply(sc,all);const [r,,eye]=all
+  before.apply(sc,all);const [r,,eye]=all;if(first)first.frustumCulled=true
   shown[0]=shown[1]=cost.moving=0;stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
   if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
   const e=eye.matrixWorld.elements;if(e[13]>400)return
@@ -326,7 +391,8 @@ ${crowdLight}${crewShirt}
    if(data[at+55*4+3]){(stirIds.image.data as unknown as Uint32Array)[stirred]=w;stir._multiDrawStarts[stirred]=run[2]*4;stir._multiDrawCounts[stirred]=run[3];cost.moving+=run[3]/3;stirred++}
   }
   stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred)thenStage.value.needsUpdate=stirIds.needsUpdate=true
-  rain?.seat(lines,w=>{const i=seen[w]===pass_?holder[w]:-1;return i<0?-1:i>=hired?list.length+jobs.indexOf(crew[i]):i===firstOf[guestOf[i]]?guestOf[i]:-1})
+  for(const o of worn)o.seat(lines,w=>{const i=seen[w]===pass_?holder[w]:-1;return i<0?-1:i>=hired?list.length+jobs.indexOf(crew[i]):i===firstOf[guestOf[i]]?guestOf[i]:-1})
+  const shades=(r as T.WebGLRenderer).shadowMap;if(primes>0&&shades.enabled&&(shades.autoUpdate||shades.needsUpdate)&&(first!.visible||n<slots)){primes--;if(!first!.visible)bodies[0].at(slots-1,1e3,0,0,0);first!.frustumCulled=false}
   shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=draws>0}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:n,posed,triangles:tri,edge:found.edge,light:found.light})
  }

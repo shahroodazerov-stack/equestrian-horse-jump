@@ -86,12 +86,12 @@ export function stones(root:T.Object3D,r:Relief,keep:readonly Spot[],sun:T.Vecto
  mat.customProgramCacheKey=()=>'nature-stone'+rock+c.land+low
  const e=low?1:0,small=[lists[0],lists[3]],big=[[...lists[1],...lists[2]],[...lists[4],...lists[5]]],rows=ranks.map((k,i)=>{
   const own=k.any?[...big[0],...big[1]]:(k.small?small:big)[k.round?0:1];if(!own.length)return
-  const o=new T.InstancedMesh(shape(k.round,k.round?1:4,k.fine[e]),mat,own.length);o.name='Stones '+i;o.castShadow=!k.small&&!k.any;o.receiveShadow=true;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);return {k,o,own}
+  const o=new T.InstancedMesh(shape(k.round,k.round?1:4,k.fine[e]),mat,own.length);o.name='Stones '+i;o.castShadow=!k.small&&!k.any;o.receiveShadow=true;o.boundingSphere=new T.Sphere();o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);return {k,o,own}
  }).filter(v=>!!v)
  let X=NaN,Z=NaN
  const choose=(x:number,z:number)=>{
   if(Math.hypot(x-X,z-Z)<5)return;X=x;Z=z
-  for(const {k,o,own} of rows){let n=0;const from=k.from?.[e]??-1,to=k.to[e];for(const m of own){const d=Math.hypot(m.elements[12]-x,m.elements[14]-z);if(d>=from&&d<to)o.setMatrixAt(n++,m)}o.count=n;o.instanceMatrix.needsUpdate=true}
+  for(const {k,o,own} of rows){let n=0,y0=1e9,y1=-1e9;const from=k.from?.[e]??-1,to=k.to[e];for(const m of own){const d=Math.hypot(m.elements[12]-x,m.elements[14]-z),y=m.elements[13];if(d>=from&&d<to){o.setMatrixAt(n++,m);y0=Math.min(y0,y);y1=Math.max(y1,y)}}o.count=n;o.boundingSphere!.set(new T.Vector3(x,n?(y0+y1)/2:0,z),to+3+(n?(y1-y0)/2:0));o.instanceMatrix.needsUpdate=true}
  }
  choose(c.spawn[0],-c.spawn[1]);walk.step=choose
  if(!rings.length)return

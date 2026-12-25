@@ -8,6 +8,7 @@ import * as T from 'three'
 import {clip} from '../mesh'
 import type {Mood} from './reactions'
 import {turned} from './creases'
+import {bodyOf,type Build} from './build'
 
 const smooth=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
 // x worry, y fights the hand, z how loose the lower lip hangs, w how far the skin of the
@@ -19,13 +20,18 @@ export function gape(k:T.Skeleton){
  let q=pairs.get(k);if(q===undefined){const a=k.bones.find(b=>b.name==='Poll'),b=k.bones.find(b=>b.name==='Jaw');q=a&&b?[a,b]:null;pairs.set(k,q)}
  return q?Math.max(0,-turned(q[0],q[1],t).x*Math.PI/180):0
 }
+// What stands in the face of this horse when it feels nothing: the corner over a worried eye, a lip that hangs.
+export const restingFace=(b:Readonly<Build>)=>[.62*b.worry,.22*Math.max(0,-b.lip)*b.worry,.85*b.slack,.45*Math.max(0,b.lid)] as const
 export function feel(o:T.Object3D|null,out:T.Vector4){
  let q=o;while(q&&!q.userData.way)q=q.parent
- const m=(q?.userData.way as {mood?:Readonly<Mood>}|undefined)?.mood;if(!m)return out.set(0,0,0,0)
+ const own=bodyOf((o as T.SkinnedMesh).skeleton),m=(q?.userData.way as {mood?:Readonly<Mood>}|undefined)?.mood,rest=own.worry||own.slack||own.lid?restingFace(own):undefined
+ if(!m)return rest?out.fromArray(rest):out.set(0,0,0,0)
  const flat=clip(-Math.min(m.ears[0],m.ears[1])),both=clip(-Math.max(m.ears[0],m.ears[1])),doze=smooth((m.lid-.12)/.26)*Math.max(m.rest[0],m.rest[1])
  const fight=clip(1.25*m.jaw*both+.6*m.jaw+.35*both*both-.3*m.puff)*(1-doze),yawn=m.jaw*m.lid
  const worry=smooth(1.15*m.white+.45*m.jaw+.35*flat+.25*m.clamp-.9*yawn)*(1-doze)
- return out.set(worry,smooth(fight-1.4*yawn),Math.max(doze,.35*clip(m.lid)*Math.max(m.rest[0],m.rest[1])),doze)
+ out.set(worry,smooth(fight-1.4*yawn),Math.max(doze,.35*clip(m.lid)*Math.max(m.rest[0],m.rest[1])),doze)
+ // Asleep nobody worries, and with the bit held hard no lip hangs.
+ return rest?out.set(Math.max(out.x,rest[0]*(1-.8*doze)),Math.max(out.y,rest[1]*(1-doze)),Math.max(out.z,rest[2]*(1-out.y)),Math.max(out.w,rest[3]*(1-out.x))):out
 }
 // Lips that work. A horse takes a thing from a flat hand with the upper lip alone, and that
 // lip is as good as a finger: it goes long, to one side and round the thing. What the lips
@@ -45,6 +51,23 @@ const eye=`vec2 eyed(vec3 R){vec2 d=R.xy-vec2(1.2594,1.8473);return vec2(dot(d,v
 export const facePars=`
  uniform vec4 faceNow,liveNow,lipNow,lipOn[4];uniform float gapeNow;${eye}
  float hill_(vec3 d){return exp(-dot(d,d));}
+ // An open mouth, 0 to 1. Along the line of the lips and down from it, in metres.
+ float agape(){return smoothstep(.012,.036,gapeNow*.455);}
+ vec2 lipAt(vec3 R){vec2 q=R.xy-vec2(1.300,1.522);return vec2(dot(q,vec2(.727,-.687)),-dot(q,vec2(.687,.727)));}
+ // With the jaw the lower lip comes away from the upper one and hangs before the teeth, a round soft cushion, and the upper
+ // one is drawn up from its own. lipLift is what the rim of the gums behind it does, below nought the rim of the lower lip.
+ // Its front piece, below -2.5, goes deep behind a lip that hangs from shut teeth too: the neck shone through under the gum.
+ vec3 lipLift(vec3 R,float up){
+  float o_=agape(),hung_=step(up,-.001)*smoothstep(.15,.75,faceNow.z);if(max(o_,hung_)<=0.)return vec3(0.);float s_=lipAt(R).x,back_=.0075*smoothstep(.116,.147,s_);
+  return (up>0.?o_*up*vec3(vec2(.687,.727)*.0085*smoothstep(.074,.132,s_)-vec2(.727,-.687)*back_,0.):vec3(o_*vec2(.687,.727)*.0036*min(1.,-up),max(o_,.2*hung_)*R.z*.066*(up<-2.5?1.9:-up)))
+   -step(up,-2.5)*(vec3(.687,.727,0.)*(.0068*max(smoothstep(.012,.020,gapeNow*.455),hung_)+.0045*smoothstep(.85,1.,faceNow.z)*(1.-o_)+.0100*o_)+vec3(.727,-.687,0.)*.0020*o_);}
+ vec3 lipOpen(vec3 R,float jaw){
+  float o_=agape();if(o_<=0.)return vec3(0.);vec2 q=lipAt(R);
+  vec3 in_=vec3(clamp(q.x,.040,.096),.0150-.0050*smoothstep(.010,.045,abs(R.z)),clamp(R.z,-.024,.024)),d_=vec3(q,R.z)-in_;float l_=length(d_);
+  d_*=max(0.,.0200-l_)/max(l_,.001)*jaw*smoothstep(-.0010,.0080,q.y)*smoothstep(.045,.085,q.x);
+  // The edge where the skin ends is tucked in under the rim that mouth.ts lays round it.
+  float tuck_=step(.5,jaw)*(1.-smoothstep(.0010,.0065,q.y))*smoothstep(.006,.022,q.x);d_+=tuck_*vec3(-.0045*smoothstep(.104,.120,q.x),.0010,-.075*R.z);
+  return o_*vec3(d_.x*vec2(.727,-.687)-d_.y*vec2(.687,.727),d_.z)+(1.-jaw)*smoothstep(-.045,-.002,q.y)*lipLift(R,1.);}
  // Both lips at work. ahead_ runs from the corner of the mouth to its front, off_ away from the
  // line between the lips.
  vec3 lipWork(vec3 R,float jaw){
@@ -65,8 +88,10 @@ export const facePars=`
  // The lower lip. It reaches up a finger's breadth to stay with the upper one.
  vec3 lipDrop(vec3 R,float jaw){
   float open_=gapeNow*length(R.xy-vec2(1.141,1.8475))*smoothstep(1.300,1.332,R.x)*jaw,under_=max(0.,1.522-.944*(R.x-1.300)-R.y)/.030;
-  vec3 shut=vec3(.687,.727,0.)*open_*(1.-.85*smoothstep(.009,.030,open_))*exp(-under_*under_)*step(1.29,R.x);
-  float u=smoothstep(1.342,1.390,R.x)*jaw;return shut+vec3(.002-.003*u,-.0105,0.)*faceNow.z*u*u;}
+  vec3 shut=vec3(.687,.727,0.)*open_*(1.-smoothstep(.009,.030,open_))*exp(-under_*under_)*step(1.29,R.x);
+  float u=smoothstep(1.342,1.390,R.x)*jaw;
+  // Open it falls away from the teeth and its edge rolls back.
+  vec2 q_=lipAt(R);shut-=agape()*jaw*exp(-max(0.,q_.y)*22.)*(vec3(.600,.790,0.)*.0085*smoothstep(.066,.115,q_.x)+vec3(.727,-.687,0.)*.0095*smoothstep(.098,.126,q_.x));return shut+vec3(.002-.003*u,-.0105,0.)*faceNow.z*u*u;}
  vec3 faced(vec3 R,vec3 N,float jaw){
   if(R.x<1.15||R.y<1.38)return vec3(0.);
   vec3 go=vec3(0.);float side=R.z<0.?-1.:1.;vec3 A=vec3(R.xy,abs(R.z));
@@ -83,7 +108,8 @@ export const facePars=`
    // The nostril opens as a comma does that turns into a drop: the thin wing behind goes back and out, the top is drawn
    // up, the cushion in front gives way.
    if(R.x>1.36&&A.z>.018){
-    float open_=liveNow.x-.25,wing_=hill_((A-vec3(1.3985,1.5070,.0560))/vec3(.0155,.0240,.0220));
+    // At rest the wing lies forward over the hole and leaves a comma, its upper end turned in; from the first strides on it is as built.
+    float open_=liveNow.x-.25-.36*(1.-smoothstep(.22,.62,liveNow.x)),wing_=hill_((A-vec3(1.3985,1.5070,.0560))/vec3(.0155,.0240,.0220));
     go+=open_*(wing_*vec3(-.0108,.0020,.0085*side)+hill_((A-vec3(1.4080,1.5350,.0540))/vec3(.020,.013,.020))*vec3(-.0028,.0082,.0030*side)
      +hill_((A-vec3(1.4120,1.4865,.0450))/vec3(.018,.010,.020))*vec3(.0004,-.0045,.0016*side)+hill_((A-vec3(1.4320,1.5170,.0540))/vec3(.013,.018,.016))*vec3(.0018,.0016,-.0022*side));
     go+=liveNow.y*wing_*vec3(.0010,.0006,.0042*side);
@@ -93,7 +119,7 @@ export const facePars=`
    // Against a hard hand the corner of the mouth is pulled back.
    go+=faceNow.y*hill_((A-vec3(1.306,1.502,.046))/vec3(.020,.016,.024))*vec3(-.0042,.0026,0.);
    vec3 n=(R-vec3(1.4300,1.5170,sign(R.z)*.0560))/vec3(.030,.030,.030);go+=vec3(-.0028,.0044,0.)*exp(-dot(n,n))*faceNow.y;
-   go+=lipDrop(R,jaw)+lipWork(R,jaw);if(lipOn[0].w>0.)go+=lipLies(R+go,vec3(1.375,1.470,0.),jaw);
+   go+=lipDrop(R,jaw)+lipOpen(R,jaw)+lipWork(R,jaw);if(lipOn[0].w>0.)go+=lipLies(R+go,vec3(1.375,1.470,0.),jaw);
   }
   return go;}
  // What lies behind the lips: how much of it goes with the lower one, or below nought with the
@@ -138,6 +164,11 @@ export const faceLines=`
     +over*line*.00060*sin(side*1.45+2.*wave)*smoothstep(3.,7.,side)*smoothstep(22.,11.,side)
     -(1.-over)*line*.00035*sin(side*1.9)*smoothstep(1.,3.,side)*smoothstep(11.,6.,side));
   }
+  // Behind the nostril a crease runs from the foot of the wing down to the edge of the upper lip, with the soft pad before it.
+  if(R.y<1.525&&R.y>1.455&&R.x>1.35&&px<.0036){
+   vec2 v_=R.xy+.0012*wave*vec2(1.,.4);float d_=min(seg_(v_,vec2(1.3930,1.5080),vec2(1.3815,1.4880)),seg_(v_,vec2(1.3815,1.4880),vec2(1.3835,1.4690)))*1000.,front_=smoothstep(-2.,5.,(R.x-1.3825)*1000.),far_=smoothstep(.0036,.0014,px)*smoothstep(.026,.038,abs(R.z))*smoothstep(1.458,1.472,R.y);
+   up+=far_*(-.0008*exp(-d_*d_/9.)+.0006*front_*exp(-(d_-6.)*(d_-6.)/14.));
+  }
   if(R.y<1.62&&faceNow.y>.01){
    // The corner of the mouth is drawn into three or four short upright folds.
    vec2 m_=(R.xy-vec2(1.300,1.503))*1000.;float back_=-dot(m_,vec2(.80,-.60)),along_=dot(m_,vec2(.60,.80));
@@ -158,7 +189,8 @@ export function withFace(m:T.Material,{face,gape,live,lips=resting}:{face:T.Vect
   old.call(m,shader,r);shader.uniforms.faceNow={value:face};shader.uniforms.gapeNow=gape;shader.uniforms.liveNow={value:live};shader.uniforms.lipNow={value:lips.now};shader.uniforms.lipOn={value:lips.lies}
   const at=rest?'rest':'position'
   shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`lipInside(${at},${only})`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
+  if(only)shader.vertexShader='attribute float lifts;\n'+shader.vertexShader.replace('#include <project_vertex>','{vec3 far_=lipLift('+at+',lifts);transformed+=far_;}\n vColor.rgb*=mix(.42,1.,agape());\n#include <project_vertex>')
  }
- m.customProgramCacheKey=()=>name+'-face4'+only+jaw+rest
+ m.customProgramCacheKey=()=>name+'-face5'+only+jaw+rest
  return m
 }

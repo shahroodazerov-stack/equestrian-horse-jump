@@ -3,10 +3,11 @@
 // shows the same as a fast one.
 //   npx vite --port 5183 &
 //   flock /tmp/render.lock node tools/shoot/yard-game.mjs OUT-PREFIX step step ...
-// Steps: in, wait=2.5, shot=name, point=x/y, press, release, key=Escape, act=yard-do-groom,
+// Steps: in, wait=2.5, shot=name, point=x/y, press, release, finger=x/y/x2/y2/times, pad=x/y/trigger/seconds, key=Escape, act=yard-do-groom,
 //   box=2, door=turns (sets the life of the horse and lets it greet you again), career, listen=3 (how loud it is), round=10 (leave and come back), cost=name (calls and triangles), done (ends the work), eval=...
 // W, H, Q (quality 0 to 3), REDUCED=1, HC=1, TOUCH=1.
 import {chromium} from 'playwright'
+const window_={}
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']})
 try{
@@ -23,6 +24,7 @@ try{
   EventTarget.prototype.removeEventListener=function(e,f,o){of(this,e).delete(f);return off.call(this,e,f,o)}
   window.listeners=()=>{let n=0;for(const [t,m] of heard)if(lasting(t))for(const q of m.values())n+=q.size;return n}
   // Pictures are asked for by hand once the game is up.
+  performance.setResourceTimingBufferSize(5000)
   const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[]
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
@@ -32,7 +34,7 @@ try{
  const t0=Date.now();await p.goto(base);await p.waitForSelector('.home');console.log('game open',Date.now()-t0)
  await p.evaluate(()=>window.hold());await p.waitForTimeout(150)
  // After a change vite gives a file a new address, and the page has to be the same one.
- await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.s=(await import(own('/web/app/state.ts'))).app;window.keepIt=(await import(own('/web/yard/pages/stalls.ts'))).store;window.n=await import(own('/web/yard/pages/night.ts'));window.shelf=await import(own('/web/yard/shelf.ts'))})
+ await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.hc=(await import(own('/web/yard/pages/homecoming.ts'))).peekHomecoming;window.s=(await import(own('/web/app/state.ts'))).app;window.keepIt=(await import(own('/web/yard/pages/stalls.ts'))).store;window.n=await import(own('/web/yard/pages/night.ts'));window.shelf=await import(own('/web/yard/shelf.ts'))})
  // The rest of the world goes on in real time: files, shaders, short waits.
  // Nobody looks while time passes, so nothing is drawn until a picture is asked for.
  const run=async sec=>{const n=Math.max(1,Math.round(sec*30));for(let i=0;i<n;i+=6)await p.evaluate(k=>{for(let i=0;i<k;i++){s.lastView=1e15;tick(1000/30)}s.lastView=0},Math.min(6,n-i))}
@@ -69,6 +71,10 @@ try{
   else if(k==='press')await p.mouse.down()
   else if(k==='release')await p.mouse.up()
   else if(k==='stroke'){const [x,y,x2,y2,n]=v.split('/').map(Number);for(let j=0;j<(n||1);j++){await p.mouse.move(x*W,(y+j*.05)*H);await run(.05);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move((x+(x2-x)*i/8)*W,(y+j*.05+(y2-y)*i/8)*H);await run(.09)}await p.mouse.up();await run(.12)}}
+  // The same with a finger: x/y/x2/y2/times, and the finger stays down with a sixth field.
+  else if(k==='finger'&&v.includes('/')){const [x,y,x2,y2,n,stays]=v.split('/').map(Number),wire=await c.newCDPSession(p),at=u=>[{x:(x+(x2-x)*u)*W,y:(y+(y2-y)*u)*H}];for(let j=0;j<(n||1);j++){await wire.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:at(0)});await run(.05);for(let i=1;i<=8;i++){await wire.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:at(i/8)});await run(.09)}if(!stays||j<(n||1)-1){await wire.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(.12)}}}
+  // A pad: left stick x/y, right trigger, seconds. pad=off puts it away.
+  else if(k==='pad'&&/\d|off/.test(v)){const [x,y,r,t]=v.split('/').map(Number);await p.evaluate(([off,x,y,r])=>{window.pad.connected=!off;window.pad.axes=[x||0,y||0,0,0];window.pad.buttons[7]={pressed:r>.5,value:r||0};window.pad.buttons[0]={pressed:false,value:0}},[v==='off',x,y,r]);await run(t||.1)}
   // Lets time pass at its own pace and prints how loud the yard is, every
   // quarter of a second in decibels below full scale, and what is sounding.
   else if(k==='listen')console.log('heard',JSON.stringify(await p.evaluate(async sec=>{
@@ -90,6 +96,11 @@ try{
   else if(k==='done'){await p.evaluate(()=>document.querySelector('[data-act=back]').click());for(let i=0;i<100&&await p.evaluate(()=>y.peek().mode!=='box');i++){await p.waitForTimeout(100);await p.evaluate(()=>{tick(16);if(y.peek().mode==='after')document.querySelector('.after [data-act=back]')?.click()})}await p.waitForTimeout(300);await up()}
   else if(k==='key')await p.keyboard.press(v)
   else if(k==='act')await act(v)
+  // A finger on the picture, and the big button of the pad: finger=press/release, pad=press/release.
+  else if(k==='finger'){const cdp=window_.cdp??=await c.newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:v==='press'?'touchStart':'touchEnd',touchPoints:v==='press'?[{x:W*.5,y:H*.55}]:[]})}
+  else if(k==='pad')await p.evaluate(on=>{const b=window.pad.buttons[0];window.pad.connected=true;b.pressed=on;b.value=Number(on)},v==='press')
+  // until=EXPRESSION/SECONDS lets time pass until it is true. hc is the way home (peekHomecoming).
+  else if(k==='until'){const cut=v.lastIndexOf('/'),what=v.slice(0,cut),long=+v.slice(cut+1);let went=0;for(;went<long&&!await p.evaluate(e=>!!eval(e),what);went+=.2){await run(.2);await p.waitForTimeout(30)}console.log('until',what,'after',went.toFixed(1),went>=long?'NEVER':'')}
   else if(k==='focus')await p.evaluate(a=>document.querySelector(`[data-act="${a}"]`).focus(),v)
   else if(k==='eval')console.log(JSON.stringify(await p.evaluate(v)))
   else if(k==='shot'){await drawn();await p.screenshot({path:out+v+'.png'})}

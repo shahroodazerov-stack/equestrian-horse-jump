@@ -25,6 +25,7 @@ import {loadRider} from '../../web/rider'
 import {lookOf} from '../../web/wardrobe'
 import {afoot} from '../../web/people/afoot'
 import {moment} from '../../web/people/ride-moments'
+import {cup} from '../../web/show/honour/cup'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
 if(o.who>2)await loadRider(o.who)
 async function film(){
@@ -38,17 +39,18 @@ async function film(){
  return {actor,show,behind}
 }
 // at and to are metres from the horse here, forward, up and to its right.
-const told=(on:T.Object3D)=>{on.updateMatrixWorld(true);const w=(p:number[])=>new T.Vector3(p[0],p[1],p[2]).applyMatrix4(on.matrixWorld);return {...scene.at?{at:w(scene.at)}:{},...scene.to?{to:w(scene.to)}:{}}}
+const told=(on:T.Object3D)=>{on.updateMatrixWorld(true);const w=(p:number[])=>new T.Vector3(p[0],p[1],p[2]).applyMatrix4(on.matrixWorld);return {...scene.at?{at:w(scene.at)}:{},...scene.to?{to:w(scene.to)}:{},nth:scene.nth,side:scene.side}}
 async function ground(){
  const {actor,show}=await stage(!o.high,o.who??0,o.mode??0,!!scene.moment)
  if(scene.moment)return {actor,behind:undefined,show:(_:unknown,t:number)=>{show({type:99,still:true},t);moment(actor,scene.moment,t,told(actor.root));return show({type:99,still:true},t)}}
  return {actor,behind:undefined,show:(_:unknown,t:number)=>{afoot(actor,scene.afoot,t,{says:scene.says});return show({type:99,still:true},t)}}
 }
 const {actor,show,behind}=scene.ride?await film():scene.afoot||scene.moment?await ground():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
+if(scene.moment==='cup')cup(actor)
 const times:number[]=o.times??[0,.08,.16,.24,.32,.42,.52,.64,.8,1,1.25,1.6],views:(string|number[])[]=o.views??['side','quarter']
 const W=o.W??300,H=o.H??300,cols=o.cols??6,deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3)
 const eyes:Record<string,number[]>={follow:[-6,2.7,.01,2.5,1.3,0,47],side:[0,1.6,7.5,0,1.45,0,24],other:[0,1.6,-7.5,0,1.45,0,24],quarter:[-4.2,2.5,4.2,.1,1.5,0,25],behind:[-6,2.3,.1,0,1.45,0,24],front:[6,2,.2,0,1.45,0,24],top:[0,9,.01,0,0,0,24]}
-const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],tails:[75,95,175],collar:[140,50,60],linen:[230,230,230],twill:[225,222,210],badge:[70,120,200],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
+const tones:Record<string,number[]>={cup:[205,205,215],skin:[225,170,140],wool:[60,75,140],tails:[75,95,175],collar:[140,50,60],linen:[230,230,230],twill:[225,222,210],badge:[70,120,200],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
 const v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 views.forEach((view,row)=>times.forEach((t,k)=>{
  show(scene,t)
@@ -97,7 +99,7 @@ views.forEach((view,row)=>times.forEach((t,k)=>{
   const suit=part==='suit',{open,hands}=m.userData,{color,_rest:rest}=g.attributes
   for(let i=0;i<p.count;i++){
    // As the shader of the suit does it: a hand between two of its states.
-   if(suit&&m instanceof T.SkinnedMesh&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5){hands.place(Math.round(rest.getX(i)*32767),open.value.getComponent(+(p.getZ(i)>0)),v);m.applyBoneTransform(i,v)}
+   if(suit&&m instanceof T.SkinnedMesh&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5){hands.place(Math.round(rest.getX(i)*32767),p.getZ(i)>0?open.value.slice(5):open.value.slice(0,5),v);m.applyBoneTransform(i,v)}
    else if(m instanceof T.SkinnedMesh)m.getVertexPosition(i,v);else v.fromBufferAttribute(p,i)
    v.applyMatrix4(m.matrixWorld).toArray(at,3*i)}
   if(suit){const by:number[][]=pieces.map(()=>[]),x=g.index!;for(let i=0;i<end;i+=3)by[Math.round(rest.getW(x.getX(i))*32.767)].push(x.getX(i),x.getX(i+1),x.getX(i+2));by.forEach((l,k)=>{if(l.length)list.push([at,l,l.length,tones[pieces[k]]??[190,190,190]])});return}

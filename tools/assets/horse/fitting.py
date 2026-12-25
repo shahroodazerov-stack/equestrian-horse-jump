@@ -8,6 +8,7 @@ from scipy.spatial import cKDTree,Delaunay
 from scipy.ndimage import gaussian_filter1d,gaussian_filter
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import body,export,bound
+from head import narrow
 from body import ease
 unit=export.unit;J=export.J;JOINTS=export.JOINTS;M=np.array([1,1,-1.])
 work,out=sys.argv[1:3];os.chdir(work)
@@ -19,7 +20,12 @@ if os.path.exists('body.npz'):
     m=trimesh.Trimesh(P,F,process=False)
     N=np.vstack([export.normals(q,f)]*2);N[len(q):]*=M;k=abs(P[:,2])<1e-6;N[k,2]=0;N=unit(N)
 else:
-    d=bound.load();assert d.joints==JOINTS;P,F,N,RR=d.p,d.f,unit(d.n),d.w/d.w.sum(1,keepdims=True);m=trimesh.Trimesh(P,F)
+    d=bound.load();assert d.joints==JOINTS;P,F,N,RR=d.p,d.f,unit(d.n),d.w/d.w.sum(1,keepdims=True)
+    # head.py has drawn the head in, and the game draws the bridle in by the same share (web/horse/head-form.ts).
+    # So the bridle is cut on the head as it was before. Cut on the narrow one it would lie inside the cheeks.
+    # Normals go along with the inverse of that map, so they stay whole where the texture has a seam.
+    e=1e-4;x,y,z=P.T;s=narrow(x,y);z=z/s;P=np.stack([x,y,z],1);m=trimesh.Trimesh(P,F)
+    N=unit(np.stack([N[:,0]+z*(narrow(x+e,y)-s)/e*N[:,2],N[:,1]+z*(narrow(x,y+e)-s)/e*N[:,2],s*N[:,2]],1))
 LEFT_F=F[(P[F][...,2]<1e-6).all(1)]
 P=np.asfortranarray(P);F=np.asfortranarray(F.astype(np.int64))
 BOX=igl.AABB();BOX.init(P,F)
@@ -98,6 +104,8 @@ def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,sti
         # let the edges follow the skin where it falls away a little
         fall=0*sd if sink else np.clip(sd-lift,0,.004)*np.abs(V)[None]**2*.8;pos=pos+nn[:,None]*(need-fall)[...,None]
     if sink:H[[0,-1]]=-sink;pos[:,[0,-1]]=x[:,None]+(pos[:,[0,-1]]-x[:,None])*(1-.0022/(np.mean(w)/2))
+    # Behind the ears the skin is so uneven that the edges of a broad piece would come out in steps, and the seams of a narrow one in waves.
+    if nu>12:pos=gaussian_filter1d(pos,2.6 if sink else 1.5,axis=0,mode='wrap' if closed else 'nearest')
     pos=pos+nn[:,None]*(H[None]+up[:,None]*swell[None])[...,None];nv=len(V);g=grid(nu,nv,closed)
     if ((np.cross(pos[1,3]-pos[0,3],pos[0,5]-pos[0,3]))*nn[0]).sum()<0:g=g[:,::-1]
     uv=np.stack([np.repeat(s[:,None],nv,1),V[None]*w[:,None]/2],-1).reshape(-1,2);col=np.stack([np.clip(w[:,None]/2*(1-abs(V))[None]/.1,0,1),np.full((nu,nv),stitch),np.ones((nu,nv)),np.full((nu,nv),shade)],-1).reshape(-1,4)
@@ -116,7 +124,7 @@ def tube(pts,r,mat='metal',closed=False,sides=8,w=None,only=None,step=.004,smoot
     for i in range(nu):
         v=v-t[i]*(v@t[i]);v=v/np.linalg.norm(v);a[i]=v
     b=np.cross(t,a);th=np.linspace(0,2*np.pi,sides+1);rr=np.broadcast_to(np.asarray(r,float),(nu,));pos=x[:,None]+rr[:,None,None]*(a[:,None]*np.cos(th)[None,:,None]+b[:,None]*np.sin(th)[None,:,None]);g=grid(nu,sides+1,closed)
-    nn=(pos-x[:,None]).reshape(-1,3);nn=unit(nn);fn=np.cross(pos[1,0]-pos[0,0],pos[0,1]-pos[0,0])
+    nn=pos-x[:,None];nn=unit((unit(nn)-t[:,None]*np.gradient(rr,np.maximum(1e-9,np.r_[0,np.cumsum(np.linalg.norm(np.diff(x,axis=0),axis=1))]+1e-9*np.arange(nu)))[:,None,None]).reshape(-1,3)) if np.ptp(rr)>1e-9 else unit(nn.reshape(-1,3));fn=np.cross(pos[1,0]-pos[0,0],pos[0,1]-pos[0,0])
     if fn@(pos[0,0]-x[0])<0:g=g[:,::-1]
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(x,axis=0),axis=1))];uv=np.stack([np.repeat(s[:,None],sides+1,1),np.repeat((th*rr.mean())[None],nu,0)],-1).reshape(-1,2)
     q_=pos.reshape(-1,3);add(mat,q_,g,uv,np.tile([.1,0,1,shade],(len(q_),1)),weights(np.repeat(x,sides+1,0),only) if w is None else np.repeat(w[None],len(q_),0),n=nn);return x

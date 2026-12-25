@@ -21,6 +21,8 @@ export class Programme{
  private going?:GainNode
  private place=0
  constructor(private a:AudioContext,bus:AudioNode,private base='./sound/music/'){this.gate=a.createGain();this.gate.connect(bus)}
+ // Whatever else belongs to the music goes through the same hand, which makes room for a voice.
+ get desk():AudioNode{return this.gate}
  get playing(){const p=this.on;return p&&this.a.currentTime<p.ends?p.name:undefined}
  // When the piece that sounds began, by the clock of the desk.
  get began(){return this.playing?this.on!.at:undefined}

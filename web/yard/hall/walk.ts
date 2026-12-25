@@ -2,6 +2,7 @@
 // fence that he will jump tomorrow he stops. With the rope slack he looks at it until he
 // has seen enough, takes the last steps by himself, touches it with his nose and blows.
 // With a tight rope he plants his feet and it takes longer.
+import {buckled} from '../barn/halter'
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {ease,type Wish} from '../loose'
@@ -12,6 +13,7 @@ import type {Lens} from '../barn/stage'
 import {lay} from '../barn/rope'
 import {settle} from '../barn/settle'
 import {chin,thing} from '../barn/things'
+import {ring as field} from '../../arena/palais-form'
 import type {Hall} from './hall'
 import {burning,ends,glowOf,outAt,rowOf,stubborn,type Look} from './rules'
 
@@ -25,8 +27,9 @@ const feel={
  nose:1.50,                         // his middle from the thing when he touches it
  rope:1.42,eyes:1.64
 }
-export const from={x:-31.5,z:47}
-const bounds={x:[-37.2,29.5],z:[-51,54]}
+// In at the gate end, on the left, between the rails of the ring as the hall has it (web/arena/palais-form.ts).
+export const from={x:-15.6,z:49}
+const bounds={x:[1.6-field.x,field.x-1.6],z:[field.far+1.6,field.near-1.6]}
 export type Said='stops'|'pulled'|'goes'|'touch'|'seen'|'out'|'end'|'step'
 export type Walk=ReturnType<typeof walking>
 export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:number,collar?:string,say?:(what:Said,at:T.Vector3,look?:Look,pulled?:number)=>void}){
@@ -61,7 +64,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
  }
  // --- Hands, rope and headcollar ---
  const world=h.sc,camera=new T.PerspectiveCamera(),hands=ropeHands(world,camera),hand=hands.frame,snap=thing('snap'),rope=lay(world);snap.matrixAutoUpdate=false;world.add(snap);hands.show(true)
- {const c=thing('collar',o.collar as never);c.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(c)}
+ buckled(l,o.collar)
  const ring=V(),palm=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),lens:Lens={from:V(),to:V(),fov:54,open:.012}
  let pose:ReturnType<typeof h.pose>|undefined
  const thing_=V(),nose=V(),noseAt=()=>nose.copy(l.lips).applyMatrix4(pose!.face).applyMatrix4(pose!.root)
@@ -99,7 +102,11 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
    const n=thing_,m=V(at.x+fx*1.25,1.42,at.z+fz*1.25).lerp(V(n.x,1.05,n.z),.36),far=mix(2.35,2.9,clip(hypot(n.x-m.x,n.z-m.z)/2.6))
    const f=V(m.x+lx*far+fx*.55*(1-s.close)-fx*.2*s.close,mix(1.56,1.36,s.close),m.z+lz*far+fz*.55*(1-s.close)-fz*.2*s.close);w.lerp(f,k);wt.lerp(m,k);fov=mix(58,46,k)
   }
-  lens.from.copy(w);lens.to.copy(wt);lens.fov=fov;lens.focus=mix(2.1,max(1.6,w.distanceTo(wt)),k);lens.open=mix(.0024,.014,k)
+  // Where his nose is at the thing you bend down to it with him: you see the whiskers move and the breath on the paint.
+  const c=k*ease(s.close*1.15);if(c>.001&&s.look){
+   const n=thing_,y=clip(n.y+.22,.55,1.35);wt.lerp(p.set(mix(n.x,at.x+fx*1.5,.30),y,mix(n.z,at.z+fz*1.5,.30)),.88*c);w.lerp(q.set(n.x+lx*1.12-fx*.34,y+.30,n.z+lz*1.12-fz*.34),.86*c);fov=mix(fov,48,c)
+  }
+  lens.from.copy(w);lens.to.copy(wt);lens.fov=fov;lens.focus=mix(2.1,mix(max(1.6,w.distanceTo(wt)),w.distanceTo(wt),c),k);lens.open=mix(.0024,.014,k)
  }
  function tick(dt:number,hd:Hand,still:boolean){
   s.t+=dt;s.since+=dt;s.blew+=dt;s.sincePast+=dt

@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict'
 import {combing,shortHair} from '../../web/horse/short-hair'
 
-const t=shortHair(),{data,width:N,height}=t.image as unknown as {data:Uint8Array,width:number,height:number},at=(x:number,y:number,k=0)=>data[4*(((y%N+N)%N)*N+(x%N+N)%N)+k]
+const t=shortHair(),{data,width:N,height}=t.image as unknown as {data:Uint8Array,width:number,height:number},at=(x:number,y:number,k=0)=>data[2*(((y%N+N)%N)*N+(x%N+N)%N)+k]
 assert.equal(N,height);assert.equal(shortHair(),t,'one picture for all horses')
-let sum=0,square=0;for(let i=0;i<N*N;i++){sum+=data[4*i];square+=data[4*i]**2}
+let sum=0,square=0;for(let i=0;i<N*N;i++){sum+=data[2*i];square+=data[2*i]**2}
 const mean=sum/N/N,spread=Math.sqrt(square/N/N-mean**2)
 assert.ok(Math.abs(mean-128)<2,`a coat gets neither lighter nor darker by its hairs: ${mean}`)
 assert.ok(spread>28&&spread<45,`light and dark hairs lie side by side: ${spread}`)

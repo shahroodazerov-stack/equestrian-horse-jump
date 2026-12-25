@@ -13,13 +13,24 @@ A canter is three beats and a silence, and so is the theme: three steps and a br
 | Hymn | `hymn.mp3` | 15.6 s | horns alone, then all, with timpani | For the winner, while the stand is quiet |
 | Arrival | `arrival.mp3` | 16.4 s | a harp and one held note, a horn far away, then everybody | The first time one opens a show. It opens at 6.8 s and lands at 12.2 s with the letters of the page |
 | Lap of honour | `lap.mp3` | 53 s, goes round from bar 28 to bar 4 | all | The lap that you ride yourself |
+| Freestyle | `../freestyle/0.mp3` to `11.mp3` | 391.5 s in twelve parts | all, a part of the test at a time | The dressage freestyle |
 | Sting | `sting.mp3` | 1.5 s | harp | The wipe before the decisive fence |
 
 The menu has 40 bars: four to begin, the theme in the clarinet, in the horn, the second thought in the cellos over plucked strings, the theme in the violins with richer harmony, and four bars back. The way in leaves its last chord open, and the bell is the answer. In the lap of honour the plucked and struck strings play the three beats and the silence of a canter.
 
 A great class begins in the lane behind the gate, and there it is still: hooves, the hum of the hall and the trainer's voice. The horns come as the hall opens round you. The sting also goes with the bars before the deciding fence is shown again after the finish.
 
-**There is no music during a round or in the warm-up ring.** The computed score of the dressage freestyle is part of the test and stays.
+**There is no music during a round or in the warm-up ring.** The dressage freestyle has its own piece, because there the music is part of the test.
+
+## The freestyle
+
+`tools/music/freestyle.py` writes it, at 96 beats a minute. It has twelve parts, one for each change of gait or figure in the test: a quiet entry, a long trot, the canter, passage, the changes, a collected trot, a walk with almost nobody playing, the centre line, the return with everybody, a free walk, the last trot and the salute. The parts have the length of a good ride, and `parts` in `web/score.ts` says with which movement each begins.
+
+No two rides are alike, so `web/music/freestyle.ts` cuts the music while he rides. A part goes round for as long as the horse is not through with its figure. The last bar of every part leads into the key of the next, and is kept until he is nearly there: `figures.ts` reckons how many seconds are left. Everything changes on a bar line of the test, because the judge listens for the beat too. In a test ridden with help and in a slow one ridden with the keys the right part plays 98 % of the time and is never more than two seconds away.
+
+At most three files are unpacked, since the whole piece would take 150 MB. On a slow machine the music goes up to 5 % slower, which nobody hears as another key. After a pause and in a replay it comes in where the horse is. Winding is silent. The last chord rings over the page with the marks. If the files are missing, the computed notes of `web/score.ts` play the same parts.
+
+To put a composed piece in: keep 96 beats a minute, write into `web/music/times.json` at which bar each part begins (`starts`) and to which of its bars it goes back (`back`, -1 for never), save it as `freestyle.wav` and run `encode.py`. It makes the twelve files.
 
 ## In the game
 
@@ -39,7 +50,7 @@ Everything lies in `web/music`.
 
 `arrivalMusic(marks)` in `feature.ts` goes with the first pictures of a show. The menu waits until its last chord has landed and begins under it. What it gives back stops it.
 
-Across the country there is no ring for a prize-giving. Whoever has won there hears the horns of it when the caller names the winner (`web/music/win.ts`), and the people at the finish cheer.
+Across the country there is no ring for a prize-giving. Whoever has won there hears the horns of it when the caller names the winner (`web/music/win.ts`), and the people at the finish cheer. The salute at the end of a championship (`web/show/salute.ts`) has the same horns for silver and bronze and the hymn for gold, after the loudspeakers have named the medal.
 
 `hymn()` and `lapMusic()` in `feature.ts` are for whoever films the prize-giving. The first gives back its length and keeps the stand quiet. The second goes round, the stand claps with it for the first minute, and what it gives back ends the lap: the closing bar comes with the next bar line, and its chord rings. The circle is cut where the same four bars stand on both sides, and the player lets them overlap for 0.07 s.
 

@@ -18,6 +18,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   optics:{blur:1,shake:.6,speed:1,depth:1,side:0},jolt:none,takeOff:(_c:unknown,_s:unknown,a?:{zone:number,left:number})=>{log.spot=a?{...a}:undefined},
   listener:()=>({u:0,v:0,rightX:1,rightV:0}),
   prepare:(c:Course,...rest:unknown[])=>{course=c;log.prepared.push(c.id+' '+rest.join(' '))},
+  prepareInParts:(c:Course,...rest:unknown[])=>view.prepare(c,...rest),
   prepareGhost:none,showGhost:none,syncInstances:none,
   draw:(s:Float32Array,_dt:number,_t:number,cam:number,_comfort=false,dist=6.1,fov=47)=>{
    log.draws++;log.cam=cam
@@ -29,6 +30,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   resize:(s=scale)=>{scale=s},get scale(){return scale},scene:{userData:{},add:none,remove:none,traverse:none,getObjectByName:()=>undefined},
   actor:{root,torso:{rotation:{z:0}},face:{position:new Vector3()}},
   land:{load:none,board:(clock:string)=>{board.dataset.clock=clock},guide:none,step:none,crossed:none,clear:none,footing:undefined},
+  // There is nothing to build, so every step is done.
+  steps:{open:false,done:true,next:none,shaders:none,linked:()=>true,lay:()=>false},
   rotate:none,reset:none,get course(){return course}
  }
  return view

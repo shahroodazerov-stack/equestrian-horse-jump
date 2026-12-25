@@ -7,7 +7,7 @@
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {articulate,landmarks} from '../anatomy'
-import {eyes} from '../eyes'
+import {eyes,lashOf} from '../eyes'
 import {crest} from '../hair'
 import {hide} from '../hide'
 import {placeLeg} from '../limb'
@@ -20,8 +20,10 @@ import {V,clip,group,mix} from '../mesh'
 import {bearingToe} from '../hoof'
 import {rasped} from './hoofs'
 import {fitOf,moved,shaped,standard,wear,type Build as Frame} from '../horse/build'
+import {carried,earsOf} from '../horse/ears'
 import {CHEST,limber as bendable} from '../horse/rig-bend'
 import type {Horse} from '../../content/wardrobe'
+import {coat} from '../../content/coats'
 
 const {PI:pi,sin,cos,floor,hypot,atan2,abs,max,min}=Math
 export const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
@@ -378,12 +380,15 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const first=old.bones.length,skeleton=new T.Skeleton([...old.bones,...extra],[...old.boneInverses,...extra.map(()=>new T.Matrix4())])
  const from=['NeckRoot','Neck'].map(n=>old.bones.findIndex(b=>b.name===n))
  horse.geometry=limber(bent(rasped(horse.geometry,horse.scale)),from,first,horse.scale)
- horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix);wear(skeleton,frame)
+ horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix);wear(skeleton,frame);carried(earsOf(skeleton),fit_.ear,frame)
  const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
- const sight=eyes(head,skeleton,fit_,low)
+ const sight=eyes(head,skeleton,fit_,low,undefined,lashOf(look.coat))
  const {mane,set:setMane}=crest(root,horse,look,false,false)
+ // A lamp or an open door is much nearer here than the sky over a ring. Black hair gave so much of it back that a bay had a silver mane.
+ const dyed=new T.Color(coat(look.coat).hair.mane),black=dyed.r*.3+dyed.g*.6+dyed.b*.1<.03
  mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
+  const shine=(o.material as T.Material).userData.shine;if(black&&shine)shine.value*=.22
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})
  const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0);const seat=rump.position.clone()

@@ -41,7 +41,7 @@ export const views:Record<string,number[]>={
  jacket:[1.55,2.15,1.3,.0,2.0,0,30,.004],chest:[1.35,2.05,.35,.0,2.02,0,26,.004],back:[-1.7,2.35,.6,-.1,1.98,0,32,.004],flank:[-.1,2.05,1.7,-.02,1.92,0,30,.004],
  thigh:[.5,1.75,1.15,.08,1.6,.25,30,.002],
  // From the saddle, as web/view/saddle.ts has it at a canter.
- eyes:[-.17,2.55,0,.83,2.213,0,76,.0005],fists:[-.17,2.55,0,.40,1.74,0,30,.0005],sleeve:[-.17,2.55,0,.22,1.80,.16,30,.0005],glove:[-.17,2.55,.02,.40,1.80,.10,11,.0005],palm:[1.0,1.95,-.35,.42,1.79,.09,11,.0005],middle:[.62,2.30,0,.40,1.76,0,24,.0005],thumb:[.30,2.35,-.45,.42,1.79,.09,12,.0005]}
+ eyes:[-.12,2.41,0,.88,2.142,0,60,.0005],fists:[-.17,2.55,0,.40,1.74,0,30,.0005],sleeve:[-.17,2.55,0,.22,1.80,.16,30,.0005],glove:[-.17,2.55,.02,.40,1.80,.10,11,.0005],palm:[1.0,1.95,-.35,.42,1.79,.09,11,.0005],middle:[.62,2.30,0,.40,1.76,0,24,.0005],thumb:[.30,2.35,-.45,.42,1.79,.09,12,.0005]}
 export async function open(W:number,H:number,who:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
@@ -82,14 +82,16 @@ export async function open(W:number,H:number,who:number,low:boolean){
   }
   subject(actor.root);world.add(actor.root)
  }
- return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number})=>{
+ return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number,moment?:[string,string]})=>{
   const next=JSON.stringify([light_,o.mode,o.mount,o.horse,o.rider]),t0=performance.now()
   if(next!==key){await build(light_,o.mode,o.mount,o.horse,o.rider);key=next}
   let ride=run,tick=o.tick;if(o.over!==undefined){jump??=await leap();ride=jump.run;tick=Math.round(jump.from+(jump.to-jump.from)*o.over)}
   ride.seek(tick);const s=ride.s.slice();s[1]=s[2]=0;s[33]=0;s[3]=Math.PI/2
+  // A ninth number other than nought makes a view of your own one from the saddle.
+  const mine=typeof view==='string'?/^(eyes|fists|sleeve|glove|palm|middle|thumb)$/.test(view):!!view[8];actor!.root.userData.eyes=mine;actor!.root.userData.moment=o.moment?{name:o.moment[0],t:+o.moment[1]}:undefined
   actor!.pose(s,tick/120,0,Infinity,false,ride.prepared,0,{head:0,eye:0},ride.rec.version)
   actor!.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
-  headless(actor!.person.root,typeof view==='string'&&/^(eyes|fists|sleeve|glove|palm|middle|thumb)$/.test(view))
+  headless(actor!.person.root,mine)
   world.updateMatrixWorld()
   const v=typeof view==='string'?views[view]:view,spine=actor!.bones[0],rise=spine.matrix.elements[13]
   void rise

@@ -26,7 +26,7 @@ export function settings(){
  try{localStorage.setItem('athens-04',JSON.stringify(app.cfg))}catch{}
 }
 export const budget=new FrameBudget()
-export function prepareRide(c:Course,h:number){
+export function prepareRide(c:Course,h:number,inParts=false){
  // Six seconds and more under 36 pictures a second at the lowest resolution:
  // fewer pixels do not help this card, so Auto builds a simpler picture.
  if(app.cfg.quality===0&&!app.view.software&&budget.worn>=10&&simpler())quality()
@@ -34,7 +34,7 @@ export function prepareRide(c:Course,h:number){
  // What a preset is made of stands in web/view/presets.ts. The frame budget
  // of Auto lowers the resolution if a machine cannot hold the full picture.
  const preset=presetOf(app.cfg.quality,app.view.software)
- company();app.view.prepare(c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
+ company();app.view[inParts?'prepareInParts':'prepare'](c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
 }
 export function low(){return presetOf(app.cfg.quality,app.view.software).low}
 export function quality(menu=false){
@@ -45,5 +45,5 @@ export function quality(menu=false){
  // Performance has always promised two thirds.
  budget.reset(!menu&&soft&&(least||app.cfg.quality===3)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),soft)
  app.view.resize(budget.scale)
- app.view.land?.load(0)
+ if(!app.view.steps.open)app.view.land?.load(0)
 }

@@ -33,7 +33,7 @@ import {lineWords,nightWords} from './first-class-page'
 import {levelOffer} from './level-page'
 import {learned} from './lesson-book'
 import {outOf,rider,seconds,timeOf} from './names'
-import {wildWords} from './wild-page'
+import {wildRule,wildWords} from './wild-page'
 import {offer,practised,type Offer} from './offer'
 import {beats,recordOf} from './records'
 import {ribbon} from './ribbon'
@@ -42,6 +42,9 @@ import {reason,sheetOf,table as lay,type Sheet} from './sheet'
 import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
 import {stays} from './ladder-page'
+import {useIt} from './use-it'
+import {fetchPlace} from './curtain'
+import {nextShow} from './morning'
 import {crowned,takeSoon} from './taken'
 import {clockWords} from './clock-page'
 import {twoWords} from './duel-page'
@@ -130,6 +133,8 @@ export function after(){
  // After the first course: how strong the others should be. From the last lesson
  // it is the way on.
  const first=own||two||trail||session||q.filed?undefined:levelOffer(a,ride,app.lessonAt);if(first?.act)row[0]={act:first.act,text:row[0].text}
+ // A lesson that is ridden at once where it counts. The picture of that place is fetched already.
+ const use=!q.filed&&a.clear&&app.lessonAt>=0?useIt(app.disk,app.lessonAt,app.horse):undefined;if(use)fetchPlace(nextShow)
  // Three right in a row at the fence that fell: now the whole round.
  const again=fenced(ride)
  // Beside the large word: the result, and what it gained.
@@ -138,9 +143,9 @@ export function after(){
  const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?r.score?timeOf(c,r.time)+' s':tr`${counted(new Set(c.g.filter(g=>g.k).map(g=>g.num)).size,'fence')}, no rail down`:record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
- const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:trail?trail.note:[stays(ride),again?.text,day?.next,q.filed?'':(own?'':nightWords())||betterOver(ride)||(own?'':lineWords(a.clear)),...notes].filter(Boolean)[0]??''
+ const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:trail?trail.note||(app.disk.rides.filter(k=>k.c.land&&k.result.status===1).length<4?wildRule(c):''):[stays(ride),again?.text,day?.next,q.filed?'':(own?'':nightWords())||betterOver(ride)||(own?'':lineWords(a.clear)),...notes].filter(Boolean)[0]??''
  // Two riders have the seconds in the row already. Against the clock it is the turn that cost most.
- const because=trail?trail.why:atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':app.lessonAt===0&&a.clear?'':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|(?:[^.]|\.(?=\d)){1,30}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
+ const because=trail?trail.why:atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??use?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':app.lessonAt===0&&a.clear?'':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|(?:[^.]|\.(?=\d)){1,30}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
  ui.innerHTML=`<div class="cover stage panel over after ${trail?'trail ':''}${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${!two&&!trail&&placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${two?.big?`<strong>${two.sum}</strong><span>${two.gain}</span>`:trail&&done?`<strong>${trail.sum}</strong><span>${trail.gain}</span>`:`${sum?`<strong>${sum}</strong>`:''}${gain&&!two&&!(opens&&done)?`<span>${gain}</span>`:''}`}${opens?`<p class="opens">${opens}</p>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>

@@ -35,7 +35,7 @@ for(const c of trails){
  assert.ok(reach(rows,20)!.faults>=20);assert.equal(reach(rows,0),rows[0]);assert.equal(reach(rows,900),undefined)
 }
 // Rides of the scripted riders. The way of a rival on the course is that of a real one.
-const flat=rideOn(course,'flat 6',1),good=rideOn(course,'good, clock',2),far=rideOn(course,'beginner',3),out=rideOn(course,'beginner',4),rows=board(course),place=(r:Ride)=>placeIn(course,rows,markOf(r)!)
+const flat=rideOn(course,'flat 6',2),good=rideOn(course,'good, clock',2),far=rideOn(course,'beginner',3),out=rideOn(course,'beginner',4),rows=board(course),place=(r:Ride)=>placeIn(course,rows,markOf(r)!)
 console.log('Burghley: flat out',place(flat)+', a good one',place(good)+', a beginner',place(far),'| board',rows.map(q=>q.out?'out':`${q.faults}/${(course.limit-q.time).toFixed(1)}`).join(' '))
 assert.ok(flat.result.status===1&&!flat.result.score&&flat.result.time<good.result.time-20,'The quicker one is home long before')
 assert.ok(place(flat)>10);assert.ok(place(good)>2&&place(good)<9);assert.ok(place(far)<19)

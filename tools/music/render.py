@@ -136,7 +136,7 @@ def perform(b, name, text, when, total, loop, rng, jitter):
     notes, marks, _ = read(text); loud = dynamics(marks); pad = int(1.5 * R); out = np.zeros((int(total * R) + pad * 6, 2), np.float32); told = []
     base = name if name != 'violins2' else 'violins'; struck = bank.SETS[base][2]; layers = sorted({r['layer'] for r in b.rows(name)})
     # A player is a little early or late for a while, not at random from note to note.
-    drift = np.interp(np.arange(0, 400), np.arange(0, 420, 7), rng.normal(0, .006 * jitter, 60)); mean = np.mean([k for n in notes for k in n['keys']] or [60])
+    far = max([60] + [int(n['at']) // 7 + 5 for n in notes]); drift = np.interp(np.arange(0, far * 7 - 20), np.arange(0, far * 7, 7), rng.normal(0, .006 * jitter, far)); mean = np.mean([k for n in notes for k in n['keys']] or [60])
     # A phrase is what is played on one breath.
     phrases, now = [], []
     for n in notes:
@@ -272,10 +272,10 @@ def hold(x, top, loop):
     # No tip goes over the edge: the gain is down before it comes.
     from scipy.ndimage import minimum_filter1d
     u = np.abs(resample_poly(x, 4, 1, axis=0)).max(1); u = u[:len(x) * 4].reshape(-1, 4).max(1); g = np.minimum(1, db(top) / (u + 1e-9)); w = int(.012 * R); mode = 'wrap' if loop else 'nearest'; g = uniform_filter1d(minimum_filter1d(g, w * 2 + 1, mode=mode), w, mode=mode); return x * g[:, None], 20 * np.log10(g.min())
-LOUD = {'menu': (-23, 2.0), 'opening': (-18, 2.0), 'opening-small': (-20, 2.0), 'prize': (-18, 2.0), 'hymn': (-19, 2.0), 'lap': (-18, 2.0), 'arrival': (-19, 2.0), 'sting': (-24, 1.5)}
-WET = {'menu': .95, 'opening': .68, 'opening-small': .7, 'prize': .7, 'hymn': .9, 'lap': .7, 'arrival': .9, 'sting': .7}
+LOUD = {'menu': (-23, 2.0), 'opening': (-18, 2.0), 'opening-small': (-20, 2.0), 'prize': (-18, 2.0), 'hymn': (-19, 2.0), 'lap': (-18, 2.0), 'arrival': (-19, 2.0), 'freestyle': (-19, 2.0), 'sting': (-24, 1.5)}
+WET = {'menu': .95, 'opening': .68, 'opening-small': .7, 'prize': .7, 'hymn': .9, 'lap': .7, 'arrival': .9, 'freestyle': .7, 'sting': .7}
 # The library was recorded warm. A little air, in decibels above 2 kHz.
-AIR = {'menu': 3.5, 'opening': 3, 'opening-small': 5, 'prize': 2.5, 'hymn': 2.5, 'lap': 2.5, 'arrival': 2.5, 'sting': 6}
+AIR = {'menu': 3.5, 'opening': 3, 'opening-small': 5, 'prize': 2.5, 'hymn': 2.5, 'lap': 2.5, 'arrival': 2.5, 'freestyle': 2.5, 'sting': 6}
 def render(b, name, out):
     piece = score.PIECES[name]; loop = piece.get('loop', False); when, long = clock(piece); # A circle is a whole number of samples long at 44.1 and at 48 kHz, so that the join is exact.
     total = round(long * 300) / 300 if loop else piece.get('ends', long + piece.get('lead', 0) + 2.6); rng = np.random.default_rng(sum(map(ord, name))); jitter = piece.get('jitter', 1)

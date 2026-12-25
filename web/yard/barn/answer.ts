@@ -51,10 +51,10 @@ export function answer(m:Manner,seed:number){
    const had=s.there>0?s.warm:0;s.bliss=go(s.bliss,had,2.1,s.ask>=0?2.4:.9)
    // It stops there. He waits, and then he comes round to see what is the matter.
    if(s.ask<0&&s.there<=0&&s.bliss>.36&&s.tries<asks+1){s.ask=0;s.tries++}
-   if(s.ask>=0){s.ask+=dt;if(rubs&&f.speed>.10&&s.warm>.1||s.sore>.3)s.ask=-1;else if(s.ask>1.5+.62*asks+1.1)s.ask=-1}
+   if(s.ask>=0){s.ask+=dt;if(rubs&&f.speed>.10&&s.warm>.1||s.sore>.3)s.ask=-1;else if(s.ask>1.5+.74*asks+1.1)s.ask=-1}
    if(s.there>0&&s.bliss>.5)s.tries=max(0,s.tries-dt*.4)
-   s.come=go(s.come,s.ask>=0&&s.ask<1.3+.62*asks+.5?1:0,4.6,2.6);s.nudge=0
-   if(s.ask>=0)for(let k=0;k<asks;k++)s.nudge+=bump(s.ask,.62+.62*k,.15,.07,.26)*(k%2?.75:1)
+   s.come=go(s.come,s.ask>=0&&s.ask<1.3+.74*asks+.5?1:0,4.6,2.6);s.nudge=0
+   if(s.ask>=0)for(let k=0;k<asks;k++)s.nudge+=bump(s.ask,.66+.74*k,.17,.20,.32)*(k%2?.8:1)
    // --- where it tickles
    const rough=rubs&&f.region===m.tickle&&(f.speed>feel.rough||f.lay<-.3)&&s.gone<.1
    if(rough){

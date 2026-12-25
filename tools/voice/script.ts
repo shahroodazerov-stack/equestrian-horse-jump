@@ -17,7 +17,9 @@ import {upset} from '../../tests/show/upset'
 import {fromTrail} from '../../web/show/from-trail'
 import type {Situation} from '../../web/show/situation'
 import {inWeek} from '../../content/season-plan'
-import {pairs} from '../../web/competition'
+import {create,pairs} from '../../web/competition'
+import {evening} from '../show/program'
+import {xc} from '../../content/courses'
 import {classes} from '../../web/contest'
 import {field,roster} from '../../web/show'
 import {nattergal} from '../../web/rivals'
@@ -58,6 +60,8 @@ for(let q=0;q<+times*3;q++){let memory:Memory|undefined;for(const [k,c] of trail
  const {reader}=trail(c.land!,(q+k)%4?'good':'beginner',!!(q%2),q*31+k,(q+k)%3?'bold':'plain'),you=pairs[(q+k)%3];memory=nextClass(memory)
  count(comment(tongue,c,fromTrail(c,k%3,{name:you.name,team:you.team,horse:you.horse},field(c,k%3,1))!,q*977+k,reader.moments,memory,5,10).said)
 }}
+// And the championships of the main menu.
+if(!before)for(const id of ['jump','team','short','event'])for(let q=0;q<2;q++)for(const t of evening(id,q%2?'near':'keyboard',q))count(t.said)
 const rows:Row[]=[],told=new Set<string>(),names=new Set<string>()
 const add=(voice:Voice,kind:Row['kind'],group:string,file:string,text:string,read=text,after?:string,say?:Row['say'],[when,how,energy]=moments[group]??['','',2])=>{
  if(told.has(voice+text))return
@@ -104,16 +108,16 @@ const lists:[title:string,kind:Row['kind'],values:string[]][]=[
  ['number','number',[...Array(101).keys(),200,300,400,500,600].map(String)],
  ['fence','number',[...Array(15).keys()].flatMap(i=>['A','B','C'].map(x=>i+1+x))],
  ['place','number',[...Array(40).keys()].map(i=>nth(i+1)).map(w=>number(w)??w)],
- ['part of a second','number',['A tenth','Two tenths','Three tenths','Four tenths','Half a second','Six tenths','Seven tenths','Eight tenths','Nine tenths']],
+ ['part of a second','number',['A few hundredths','A tenth','Two tenths','Three tenths','Four tenths','Half a second','Six tenths','Seven tenths','Eight tenths','Nine tenths']],
  ['hundredths','number',[...Array(100).keys()].map(i=>'.'+String(i).padStart(2,'0'))],
  ['tenths','number',[...Array(10).keys()].map(i=>`.${i} seconds`)],
- ['family name','name',unique([...known.flatMap(n=>words(n).slice(1)),...land.flatMap(n=>words(n.last))])],
+ ['family name','name',unique([...known.flatMap(n=>words(n).slice(1)),...create('event',0).field.map(q=>words(q.name)[1]),...land.flatMap(n=>words(n.last))])],
  ['first name','name',pairs.map(p=>words(p.name)[0])],
  ['horse','name',unique(stud.flatMap(words))],
  ['country','name',land.map(n=>n.country)],
  ['town','name',unique([...stops,...lands].map(s=>s.city))],
  ['venue','name',unique([...stops,...lands].map(s=>s.name))],
- ['fence in the country','name',unique(trails.flatMap(c=>c.g.flatMap(g=>g.k?['the '+jumpName(c,g).replace(/^The /,'')]:[])))],
+ ['fence in the country','name',unique([...trails,xc].flatMap(c=>c.g.flatMap(g=>g.k?['the '+jumpName(c,g).replace(/^The /,'')]:[])))],
  ['class','name',unique([...stops.flatMap((_,i)=>coursesAt(i).map(c=>c.name)),...career].flatMap(n=>classOf(n)??[]))],
  ['kind of fence','name',['vertical','oxer','double','treble','water','wall']]]
 const parts=['100 and …','200 and …','300 and …','400 and …','500 and …','600 and …','And …','0 …','… of a second,','… of a second.','… centimetres,','… centimetres.','… metres,','… metres.']
