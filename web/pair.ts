@@ -391,7 +391,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const crossing=ease(clip(Math.min(s[7],1-s[7])/.185))
   const leadWave=canters*Math.sin(phase-1.36)*(s[8]||1)*crossing
   // Quarters, ribs and shoulders each have their own way across (gait-rear.ts).
-  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride))
+  // The back swings as far in a walk of 1.2 m/s as in one of 1.7: it is the first step out of a halt that is small.
+  const swings=revision<25||!active?loadBlend:loadBlend*clip(speed*.82)/active
+  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
   for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=way.manner.back*(1+mood.lilt)
   // The barrel of a cob rolls over to each hind foot, and he tucks or trails his quarters.
   aft.sway*=1+own*(manner.roll-1);aft.roll*=1+own*(.6*manner.roll-.6);aft.tip+=own*manner.under
@@ -419,7 +421,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   base.premultiply(new T.Matrix4().makeTranslation(drift+mood.ahead,s[16]-sink,0))
   const level=base.clone().multiply(new T.Matrix4().makeTranslation(0,0,aft.ribs-.017*bend))
   // The place under the saddle swings in this trunk, and the rider is carried by it.
-  const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride))
+  const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
   for(const part of ['rise','side','roll','yaw','tilt'] as const)ribs[part]*=way.manner.back*(1+mood.lilt)*(part==='roll'?1+own*.35*(manner.roll-1):1)
   const spine=level.clone().multiply(swung(ribs,1)),carried=spine.clone().invert().multiply(level)
   // The same in numbers, for the rider: where the place under him goes and turns with the stride,
