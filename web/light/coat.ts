@@ -28,9 +28,9 @@ export const hair={
  // Straight on, and what is added where the eye skims along the coat: shares of the light that comes in.
  // Set so that a dark bay at speed lies where the brown horses in our photographs of shows begin, at a median
  // of 51 of 255 on shoulder and croup, and the brightest tenth above 110.
- straight:.150,skim:.37,
+ straight:.265,skim:.57,
  // Of both: the share on what faces the ground, and on what faces the roof.
- under:{straight:.54,skim:.15},over:{straight:1.02,skim:1.12},
+ under:{straight:.95,skim:.32},over:{straight:.88,skim:.90},
  // Under lamps, set by contact.ts for each place: how much of what a lamp throws straight at him comes back in the same way. A
  // hall or a ring at night has dozens of them in banks, each a little further round. The sun is one, and hide.ts has it.
  lamps:{value:0},share:.5,
