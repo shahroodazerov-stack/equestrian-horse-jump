@@ -67,7 +67,7 @@ function link(g:Object3D,a:Vector3,b:Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
-export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number):void,along?(u:number,out:Vector3):Vector3}
+export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number,hum?:number,beat?:number):void,along?(u:number,out:Vector3):Vector3}
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
 export type Moment={s:Float32Array,look:{head:number,eye:number,rider?:Looking},cushionXC:ReturnType<typeof fieldLoad>,spine:Matrix4,neckM:Matrix4,headM:Matrix4,air:boolean,kind:number|undefined,form:Readonly<Form>}&
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
@@ -500,9 +500,13 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // What hangs through is what the leather is longer than the way. Seen from the saddle it is hardly anything on contact,
     // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
-    const drops=does?.hangs[j]??0,given=long+.004+REIN.walk*loose+.03*r+.055*drops,easy=.010+.022*clip(3.2-(own_?.[j].fingers[4]??3.2))+.3*Math.max(loose,letGo,drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
-    const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
-    set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
+    // Who gives while the mouth goes forward goes with it, and the rein stays straight. Given against the beat it hangs. And between
+    // two beats a fist takes up what the neck brings back: what is left of that is a trembling in the leather.
+    const goes=own_?gait.canter*active*(1-flying)*.5*(1+Math.cos(phase-1.7)):0,drops=(does?.hangs[j]??0)*(1-.85*goes),given=long+.004+REIN.walk*loose+.03*r+.055*drops,opens=clip(3.2-(own_?.[j].fingers[4]??3.2))
+    const easy=.003+.012*opens*opens+.020*opens*flying+.3*Math.max(loose,letGo,drops*drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
+    const deep=(REIN.deepest+(own_?.045*sit.slack*flying:0))*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
+    const hums=active*(1-flying)*(.0050*gait.canter+.0025*gait.trot)*ramp(.045-sag,0,.02)*(1-loose)
+    set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed,hums,phase*(gait.trot>.5?2:1))
    })
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,goneFor),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
