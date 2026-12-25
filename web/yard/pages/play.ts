@@ -13,6 +13,7 @@ import {cat,loadCat,type Cat} from '../barn/cat'
 import {chain} from '../barn/chain'
 import {haystacks} from '../barn/haystack'
 import {daylight,lantern,outside,type Hour} from '../barn/hour'
+import {workday,worklight} from '../barn/workday'
 import {row,type Neighbour} from '../barn/row'
 import {loadLeader,hasLeader} from '../barn/leader'
 import {sweeper,sweeps,type Sweeper} from '../barn/sweeper'
@@ -67,7 +68,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // What has been heard already, so that nothing sounds twice.
  const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false}
  const shine=(h:Hour)=>{
-  sky=h;const d=daylight(h,guest?.week);set.shine(d,!!stall&&!work);lamp.burn(d.lamp);beams(d)
+  sky=h;const hour=daylight(h,guest?.week),brushed=work?.kind==='groom'||work?.kind==='feed',d=brushed?workday(hour,work?.kind==='groom'):hour;set.shine(d,!!stall&&!work);if(brushed)worklight(set,hour,work?.kind==='groom');lamp.burn(d.lamp);beams(d)
   // Who looks over the door stands in the light of the aisle. Work has its own.
   if(stall&&guest&&!work)face.on(stall,h,guest.week,guest.look.coat??'bright',horse);else face.off()
  }
