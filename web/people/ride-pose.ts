@@ -379,7 +379,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch+his.fist[0];fist.y=his.fist[1]+.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   // Over a fence the hands go along the neck by themselves.
-  const eyes=!!root.userData.eyes&&!fall&&!stands&&!salute&&!pat,mine=eyes?1-.75*sit.give:0,far=eyes?sit.give*(air?ramp(arc,.2,.6):1):0
+  const eyes=!!root.userData.eyes&&!fall&&!stands,mine=eyes?(1-.75*sit.give)*(1-gatherHands)*(1-(pat?.there??0)):0,far=eyes?sit.give*(air?ramp(arc,.2,.6):1):0
+  // When he greets or pats the neck the fists go back to where he has them, and don't jump.
   // His back goes up and down with every stride and the fists go along only a part of the way.
   const heave=eyes?seen.quiet*mine*(air?1-ramp(arc,0,.15):ramp(since,.05,.45))*(apply(V(fist.x,fist.y,0),spine).y-fist.y-s[17]):0
   const targets=sx.map((side,i)=>{

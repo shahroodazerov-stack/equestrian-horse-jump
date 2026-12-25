@@ -84,6 +84,15 @@ export type Stand={side:number,lift:number,lead:number,hidden:number}
 export const seenAt=[[.85,1.4],[1.95,2.05],[.12,2.2]] as const
 // And belly, quarters and knees, of which a wing always hides some for a moment.
 export const bodyAt=[[.1,1.1],[-.8,1.25],[.9,.75]] as const
+// The share of a jump, from the last stride to the landing, in which chest, head or rider cannot be seen from there.
+export function hiddenFrom(c:Course,g:Gate,from:readonly number[]){
+ planOf(c);const map=made.map;let n=0,out=0
+ for(const [u,h] of jumpOf(g))for(const [on,up] of seenAt){
+  const px=g.p[0]+g.d[0]*(u+on),pz=-(g.p[1]+g.d[1]*(u+on)),far=hypot(px-from[0],pz-from[2]),parts=far*fine;n++
+  for(let k=1;k<parts-4;k++){const t=k/parts,sx=from[0]+(px-from[0])*t,sz=from[2]+(pz-from[2])*t,i=Math.floor((sx+sheet.x)*fine),j=Math.floor((sz+sheet.z)*fine);if(i>=0&&j>=0&&i<W&&j<H&&map[j*W+i]>from[1]+(up+h-from[1])*t){out++;break}}
+ }
+ return out/n
+}
 // The way of a jump along its line: metres past the front rail, and how high he is there.
 export function jumpOf(g:Gate){
  const off=-1.9-.1*g.h,on=g.l+2.1+.2*g.h,out:number[][]=[],top=.35+.45*g.h
