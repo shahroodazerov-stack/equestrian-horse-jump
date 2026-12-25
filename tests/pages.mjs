@@ -70,6 +70,8 @@ async function found(p){
  }
  await hub(p)
 }
+// Writes a save into the store of the page, where the game finds it when it is opened next.
+const put=(p,disk)=>p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),disk)
 // A reload throws away what the browser is still writing. A question to the same store
 // is only answered once everything before it is on the disk.
 const stored=p=>p.evaluate(()=>new Promise((done,failed)=>{const q=indexedDB.open('stride_athens');q.onerror=failed;q.onsuccess=()=>{const t=q.result.transaction('progress').objectStore('progress').get('now');t.onsuccess=()=>{q.result.close();done()};t.onerror=failed}}))
@@ -129,6 +131,8 @@ async function apart(p,name){
    for(let i=1;i<all.length;i++)if(all[i][1].top<all[i-1][1].bottom-2)bad.push(all[i][0]+' on '+all[i-1][0])
    const no=document.querySelector('.after .five .no'),box=document.querySelector('.after>.body')
    if(no&&getComputedStyle(box).overflowX!=='visible'&&no.getBoundingClientRect().left<box.getBoundingClientRect().left)bad.push('places cut off')
+   // On its side the words are at the top left, and the shade has to be there too.
+   if(innerWidth>innerHeight&&!getComputedStyle(document.querySelector('.after'),'::before').backgroundImage.includes('90deg'))bad.push('no shade behind the words')
    return bad
   }),[],name+' at '+width+' by '+height)
  }
@@ -199,7 +203,7 @@ const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2']
 async function foaled(p,which='foaled'){
  const born=read_[which]??=saved(...saves[which])
  if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
-  await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),born)
+  await put(p,born)
   await p.reload();await p.waitForSelector('.home');await p.evaluate(which=>{window.founded=which},which)
  }
  await hub(p)
@@ -419,6 +423,14 @@ try{
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Take up the reins','The first minute again')
   await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
+  // and after it the second lesson comes.
+  const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()
+  const rode=async which=>{await put(p,evening[which]);await p.reload();await p.waitForSelector('.home')}
+  await rode('rail');assert.equal(await main().getAttribute('data-act'),'lesson','A rail in the first round, and the class is over')
+  await rode('after');assert.equal(await main().getAttribute('data-act'),'lesson','The jump-off is ridden once')
+  await rode('clear');assert.equal(await main().getAttribute('data-act'),'night-off');assert.match(await main().getAttribute('data-fact'),/jump-off/)
+  await main().click();await there(p);assert.match(await p.locator('.before').innerText(),/First night[^]*Best today/)
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){
