@@ -1543,12 +1543,14 @@ void helped(horse::Aids&a,float wanted){
   // Out of a halt it only shows him the way, or he would be held where he stands.
   const float goes=.2f+.8f*ease(.4f,2.4f,b.speed);
   // Light while he keeps the pace of a course, and firmer the more he runs through the turn.
-  const float runs=ease(tune.canter-.30f,tune.canter+.30f,b.speed),lays=mix(.031f,.085f,runs);
-  a.hand[out]=max(a.hand[out],goes*lays*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(lays*turn+mix(.041f,.075f,runs)*still));
+  // A gallop is no canter that runs away: across the country both stay as light as they were on 27, or
+  // whoever has this help comes home a tenth over the time.
+  const bool wide=s.mode==2;const float runs=ease(tune.canter-.30f,tune.canter+.30f,b.speed),lays=wide?.036f:mix(.031f,.085f,runs),turned=wide?.045f:mix(.041f,.075f,runs);
+  a.hand[out]=max(a.hand[out],goes*lays*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(lays*turn+turned*still));
   // The inner leg bends him and gives back what this rein takes. Where the rider has the leg himself it
   // gives a little more, or a press that comes late would cost him the time in every turn.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
-  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*(helps(0)?45.f:mix(75.f,30.f,runs))*r/.13f);
+  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*(helps(0)||wide?45.f:mix(75.f,30.f,runs))*r/.13f);
  }
 }
 // The word for the other lead: weight, and the outer leg behind the girth.
