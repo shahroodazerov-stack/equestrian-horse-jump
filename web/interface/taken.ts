@@ -38,7 +38,10 @@ export const gateOf=(place:string)=>bare.includes(place)?`./venues/gate-${place}
 // What stands behind a page while the ring for it is being built: he with his own horse as
 // they were here last, then the ring without anybody, and only then the picture of the game,
 // in which somebody else rides.
-export const standIn=(place:string,horse:string,first:Kind)=>seenAt(first,place,horse)??seenAt(first==='pair'?'before':'pair',place,horse)??gateOf(place)??`./venues/${place}.webp`
+export const standIn=(place:string,horse:string,first:Kind)=>ownAt(place,horse,first)??`./venues/${place}.webp`
+// The same without the last resort: whoever goes on before the picture after his finish is
+// taken still does not come to an evening with somebody else's horse.
+export const ownAt=(place:string,horse:string,first:Kind='pair')=>seenAt(first,place,horse)??seenAt(first==='pair'?'before':'pair',place,horse)??gateOf(place)
 // A picture that was never drawn is black all over.
 const eye=typeof document==='undefined'?undefined:document.createElement('canvas')
 function dark(b:ImageBitmap){
