@@ -35,13 +35,13 @@ FACE = dict(
     groom=dict(tone=(.580, .360, .285), deep=0., hair=(.072, .042, .024), brow=3, browlen=.0066, thin=.0033, hairs=620, lash=.0062,
                life=dict(threads=6, sore=3, lines=.55, brows=.95, pores=1.25, freckle=1.05, blood=1.35, moles=((-19, -61, .7), (40, -14, .6)), scars=((22, -84, 27, -81, .5),), patch=.85, beard=0., photo='young_caucasian_female/young' + F_, old='middleage_caucasian_female/middleage' + F_, seed=43)),
     # The trainer. Sixty summers beside an arena: brown spots, deep folds from the sun, thin pale lips.
-    hanneke=dict(tone=(.545, .322, .232), deep=0., marks=1., hair=(.215, .195, .165), brow=2, browlen=.0062, thin=.0028, hairs=520, lash=.0050,
-                 life=dict(threads=30, sore=0, lines=2.9, brows=.75, pores=1.35, freckle=.60, spot=1.4, dark=1.15, blood=1.05, lips=.50, moles=((27, -36, 1.), (-38, 8, .9), (-15, -84, .7)), scars=((-44, 22, -36, 27, .6),), patch=1.25, beard=0., photo='old_caucasian_female/old' + F_, old='old_caucasian_female/old' + F_, seed=53)),
+    hanneke=dict(tone=(.545, .322, .232), deep=0., marks=.85, hair=(.135, .115, .090), brow=2, browlen=.0070, thin=.0036, hairs=760, lash=.0050,
+                 life=dict(threads=30, sore=0, lines=2.3, brows=.95, pores=1.35, freckle=.60, spot=1.4, dark=1.15, blood=1.05, lips=.50, moles=((27, -36, 1.), (-38, 8, .9), (-15, -84, .7)), scars=((-44, 22, -36, 27, .6),), patch=1.25, beard=0., photo='old_caucasian_female/old' + F_, old='old_caucasian_female/old' + F_, seed=53)),
     # The groom of the yard: fair, up at five in every weather, and three days without a razor.
-    tomek=dict(tone=(.500, .278, .186), deep=0., marks=.45, hair=(.135, .092, .054), brow=9, browlen=.0076, thin=.0042, hairs=720, lash=.0046, stubble=(.260, .185, .115),
-               life=dict(threads=26, sore=3, lines=1.6, brows=.85, pores=1.6, freckle=.75, spot=1.3, blood=1.35, lips=1.05, moles=((-28, -44, .8), (33, 18, .7)), scars=((12, 40, 24, 43, .7), (-30, -70, -26, -78, .5)), patch=1., beard=0., photo='middleage_caucasian_male/middleage' + M_, old='old_caucasian_male/old' + M_, seed=59)),
+    tomek=dict(tone=(.500, .278, .186), deep=0., marks=.80, hair=(.078, .050, .028), brow=9, browlen=.0084, thin=.0050, hairs=1050, lash=.0050, stubble=(.150, .105, .066),
+               life=dict(threads=26, sore=3, lines=2.0, brows=1.0, pores=1.7, freckle=.75, spot=1.3, blood=1.08, lips=1.05, moles=((-28, -44, .8), (33, 18, .7)), scars=((12, 40, 24, 43, .7), (-30, -70, -26, -78, .5)), patch=1., beard=0., photo='middleage_caucasian_male/middleage' + M_, old='old_caucasian_male/old' + M_, seed=59)),
     # The owner: deep brown skin, even and cared for, darker round the eyes and the mouth.
-    philippa=dict(tone=(.079, .0325, .0190), deep=.90, hair=(.022, .018, .016), brow=1, browlen=.0064, thin=.0040, hairs=760, lash=.0064,
+    philippa=dict(tone=(.079, .0325, .0190), deep=.90, hair=(.022, .018, .016), brow=1, browlen=.0068, thin=.0050, hairs=1050, lash=.0064,
                   life=dict(threads=0, sore=1, lines=1.1, brows=.95, pores=1.2, freckle=.25, spot=1.8, dark=1.3, blood=.80, lips=1.05, moles=((-24, -8, 1.), (-30, -14, .8), (31, -10, .9), (36, -19, .7)), scars=(), patch=1.05, beard=0., photo='middleage_african_female/middleage_darkskinned_female_diffuse', old='old_african_female/old_darkskinned_female_diffuse', seed=61)))
 
 
