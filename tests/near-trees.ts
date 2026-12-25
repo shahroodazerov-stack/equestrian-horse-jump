@@ -15,8 +15,9 @@ for(const [name,m] of Object.entries(near)){
  for(let i=0;i<m.wood;i++){assert.ok(wood[4*i+3]<m.barks.length);foot=Math.min(foot,metre(wood[4*i+1]))}
  for(let i=0;i<m.sprays;i++){assert.ok(spray[4*i+3]<4*(m.rows??2));top=Math.max(top,metre(spray[4*i+1]));wide=Math.max(wide,Math.hypot(metre(spray[4*i]),metre(spray[4*i+2])))}
  assert.ok(foot<.15,name+' stands on the ground: '+foot);assert.ok(Math.abs(top-e.top)<.12*e.top+m.size,name+' is as high as its picture: '+top+' '+e.top);assert.ok(wide<e.metres[0]*.75,name+' is as wide as its picture')
- // The grown species carry more and smaller sprays: twigs with gaps between them instead of balls of leaves.
- assert.ok(m.sprays>250&&m.sprays<=(m.stem===undefined?2900:4200),name+' '+m.sprays);const n=m.faces+2*m.sprays;assert.ok(n<17000,name+' '+n);triangles=Math.max(triangles,n)
+ // The grown species carry more and smaller sprays: twigs with gaps between them instead of balls of leaves. Broad crowns
+ // have up to 5200 since their outline ends in short shoots. Thinner wood pays for them, the sum below has not moved.
+ assert.ok(m.sprays>250&&m.sprays<=(m.stem===undefined?2900:5200),name+' '+m.sprays);const n=m.faces+2*m.sprays;assert.ok(n<17000,name+' '+n);triangles=Math.max(triangles,n)
  // Each of their sprays grows in some direction, and none points nowhere.
  if(m.stem!==undefined){const axis=new Int8Array(raw,m.at[11],4*m.sprays);for(let i=0;i<m.sprays;i++){const l=Math.hypot(axis[4*i],axis[4*i+1],axis[4*i+2]);assert.ok(l>120&&l<134,name+' spray '+i+' '+l)}}
  for(const b of m.barks)assert.ok(existsSync(root+'near/'+b[0]+'.webp'));for(const s of ['','-n'])assert.ok(existsSync(root+'near/'+(m.sheet??name)+s+'.webp'))

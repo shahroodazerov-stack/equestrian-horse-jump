@@ -13,7 +13,7 @@ import {moodFor} from './moods'
 import {show} from './nightfall'
 import {dampOf,sandAt} from './places'
 import {puddles} from './puddles'
-import {palaceDay,palaceLamps} from './palace'
+import {palace} from './palace'
 import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
@@ -26,8 +26,8 @@ onVenue('mood',({scene,course})=>{
 })
 // The house lights go down in Geneva, and Doha switches its lamps on.
 onVenue('night',({scene,course,low})=>show(scene,course,low))
-// Paris by day, and on Saturday evening.
-onVenue('palace',({scene,course,sun,rich})=>{palaceDay(scene,course,sun);return palaceLamps(scene,course,sun,rich)})
+// Paris from three in the afternoon to the prize-giving at eight.
+onVenue('palace',({scene,course,sun,rich})=>palace(scene,course,sun,rich))
 // Shadows of clouds drift over the place, wherever a photographed sky lights it.
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)

@@ -19,6 +19,8 @@ for(const [name,spoil] of Object.entries<(d:any)=>void>({
 // A broken career costs the career, and the copy before it still has one.
 {const bad=spoiled(d=>d.career.state.horses=[]),q=rescued(bad);assert.equal(q.disk.career,undefined);assert.equal(q.disk.session?.id,'jump')
  assert.equal(mended(bad,good()).disk.career!.state!.name,'Ada');assert.equal(mended(undefined,good()).disk.career!.state!.name,'Ada')}
+// A horse for sale that can't be read costs that horse, not the career.
+for(const odd of [null,{},{id:'x'}]){const d=spoiled(d=>d.career.state.market[1]=odd),n=d.career!.state!.market.length,q=rescued(d).disk.career!.state!;assert.equal(q.name,'Ada');assert.equal(q.market.length,n-1);assert.ok(q.market.every(Boolean))}
 // What the player gave up himself does not come back out of the older copy.
 {const now=spoiled(d=>{delete d.session;d.rides.push(gone)});assert.equal(mended(now,good()).disk.session,undefined)}
 // A save of a later version is not taken apart, and nothing is not a save.

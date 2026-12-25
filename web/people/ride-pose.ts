@@ -51,6 +51,11 @@ const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
 // Where both hands lie on the crest: of somebody who lies on the neck, and of one who props himself.
 const CREST={up:[.88,1.850],low:[.57,1.855],wide:.056,round:.096}
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
+// What he sees himself of his arms. The real fists lie sixty-five degrees below his horizon, where
+// no lens shows them and an eye only knows of them. So for the lens in the saddle alone they stand
+// further along the neck and higher, metres, and the shoulders come forward with them. The trunk
+// is left out of that picture (web/saddle-view.ts), and what the ride knows stays as it is.
+export const seen={ahead:.20,up:.075,out:.012,shoulder:.10}
 function ease(x:number){return x*x*(3-2*x)}
 // A joint of the back so high above the hip.
 const hinge=(m:Matrix4,q:Quaternion,h:number)=>m.makeRotationFromQuaternion(q).setPosition(V(0,h,0).sub(V(0,h,0).applyQuaternion(q)))
@@ -365,6 +370,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // At the gallop across the country the hands stand on the neck.
   fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch+his.fist[0];fist.y=his.fist[1]+.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
+  // Over a fence the hands go along the neck by themselves.
+  const mine=root.userData.eyes&&!fall&&!stands&&!salute&&!pat?1-.75*sit.give:0
   const targets=sx.map((side,i)=>{
    const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
@@ -393,13 +400,14 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    grip.x+=.052*mouth+handOn+slide+.0011*catchUp
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+handUp+pad+.38*clearance
+   if(mine){grip.x+=seen.ahead*mine;grip.y+=seen.up*mine;grip.z+=seen.out*mine*side}
    return grip
   })
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
   const sockets=sx.map((side,i)=>clavicle(side,at(SX,SY,SZ*side).distanceTo(targets[i])/armLength,openArm,liftArm,catchUp,shrug))
   limbs.forEach(({arm,sleeve,hand,wrist:joinHand},j)=>{
-   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
+   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+seen.shoulder*mine+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)

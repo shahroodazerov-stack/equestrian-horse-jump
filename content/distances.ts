@@ -16,7 +16,7 @@ const step=.1,most=22 // tenths of a metre that one fence may move
 export function off(gap:number){
  if(gap>29.6)return 0
  let least=Infinity
- for(const [i,w] of whole.entries())least=Math.min(least,Math.abs(gap-w)-give[i])
+ for(let i=0;i<whole.length;i++)least=Math.min(least,Math.abs(gap-whole[i])-give[i])
  return Math.max(0,least)
 }
 // `row` are the front rails in metres along one line, `deep` how wide each fence
@@ -25,7 +25,13 @@ export function off(gap:number){
 // Whether the way passes this place only once, with room for a fence.
 export function once(route:readonly (readonly [number,number])[],[x,y]:readonly [number,number]){
  let near=false,passes=0
- for(const q of route){const here=Math.hypot(q[0]-x,q[1]-y)<6.05;if(here&&!near)passes++;near=here}
+ // Asked half a million times before the menu appears, so the exact distance is
+ // only taken right at the edge. The answer is the same.
+ for(let i=0;i<route.length;i++){
+  const q=route[i],a=q[0]-x,b=q[1]-y,far=a*a+b*b,here=far<36.602||far<36.603&&Math.hypot(a,b)<6.05
+  if(here&&!near)passes++
+  near=here
+ }
  return passes===1
 }
 export function rideable(row:readonly number[],deep:readonly number[],inside:readonly boolean[],free:(x:number)=>boolean=()=>true):number[]{
@@ -34,21 +40,23 @@ export function rideable(row:readonly number[],deep:readonly number[],inside:rea
  // Where the way comes by twice nothing may stand, except what stood there before.
  const open=(k:number,i:number)=>i!==most&&!free(at(k,i))
  let cost=Array.from({length:n},(_,i)=>at(0,i)<Math.min(10.8,row[0])||open(0,i)?Infinity:((i-most)*step)**2)
- const from:number[][]=[]
+ const from:number[][]=[],move=Array.from({length:n},(_,i)=>((i-most)*step)**2)
+ let last=move.map((_,j)=>at(0,j))
  for(let k=1;k<row.length;k++){
-  const next=Array(n).fill(Infinity),back=Array(n).fill(0)
+  const next=Array(n).fill(Infinity),back=Array(n).fill(0),here=move.map((_,i)=>at(k,i))
   for(let i=0;i<n;i++){
    if(open(k,i))continue
    for(let j=0;j<n;j++){
     if(cost[j]===Infinity)continue
-    const gap=at(k,i)-at(k-1,j)-deep[k-1]
+    const gap=here[i]-last[j]-deep[k-1]
     if(gap<7||inside[k]&&gap>11.5)continue
     // A distance that cannot be ridden costs more than any move.
-    const c=cost[j]+((i-most)*step)**2+400*off(gap)
+    const least=cost[j]+move[i];if(least>=next[i])continue
+    const c=least+400*off(gap)
     if(c<next[i]){next[i]=c;back[i]=j}
    }
   }
-  from.push(back);cost=next
+  from.push(back);cost=next;last=here
  }
  let i=cost.indexOf(Math.min(...cost));if(cost[i]===Infinity)return [...row]
  const out=[i];for(const back of from.reverse())out.unshift(i=back[i])

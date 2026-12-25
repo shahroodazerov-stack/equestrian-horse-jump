@@ -9,13 +9,14 @@ import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 import {follow} from './follow'
 export const seat={
- lens:76,          // degrees
- // Metres from the middle of the horse with the face at rest. It sits behind the
- // face, or the hands would be below the picture. Head and trunk are left out of
+ lens:60,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model
+ // Metres from the middle of the horse with the face at rest. It sits at the height of
+ // his eyes and a hand's breadth behind them. For this picture his hands come up into it
+ // (`seen` in web/people/ride-pose.ts). Head and trunk are left out of
  // the picture by name (web/saddle-view.ts), so nothing else has to be cut off.
- forward:-.17,up:2.55,near:.2,
+ forward:.02,up:2.41,near:.2,
  back:.2,ahead:.45,follow:1.15, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
- down:.325,        // radians it looks down, so that the hands are in the picture
+ down:.262,        // radians it looks down, so that the hands are in the picture
  lift:.035,        // and so much less over a fence, where he looks up and on
  land:.082,        // and more on the way down, where he sees his hands and the neck before the ground
  reach:.8,         // radians he looks further down for each metre that he is lifted over his hands, or they would leave the picture
@@ -24,7 +25,7 @@ export const seat={
  round:.26,        // radians he looks further into a turn that is ridden short, where the next fence lies beside him
  neck:.74,         // metres it keeps from the poll of the horse, whatever the horse does with his head
  steady:.12,       // how much of the nod of the horse the eyes let through
- calm:{forward:.26,up:2.29,near:.27,neck:.62,soft:22} // with reduced motion, where the lens keeps its old place in front of the face
+ calm:{forward:.26,up:2.29,near:.27,neck:.69,soft:22} // with reduced motion, where the lens keeps its old place in front of the face
 }
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
@@ -41,7 +42,7 @@ export const ride={
  knees:.105,bow:.012,  // the landing: down through the knees, and the head with it
  stop:.17,dive:.10,    // the horse brakes and his rider doesn't: forward over the neck, and the eyes go down with it, then he sits back
  knock:.011,jar:.010,  // a rail: metres and radians
- wide:6                // degrees the lens opens at a gallop
+ wide:3                // degrees the lens opens at a gallop
 }
 const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number,arc:number,shake:number,speed:number,comfort:boolean,cut:boolean,knocks?:readonly Blow[]}

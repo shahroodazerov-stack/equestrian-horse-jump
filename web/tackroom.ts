@@ -126,21 +126,32 @@ function foot(){
  const price=priceOf(trial.field.id,trial.value)
  return `<button class="primary" data-act="fit-buy" ${(host.disk().career?.cash??0)<price?'disabled':''}>${tr`Buy for ${money(price)}`}</button>${btn('fit-return',tr`Put back`,'secondary')}`
 }
+// Takes over what stands in the text field. A field that is taken off the page with a new
+// word in it reports the word only then, when another horse may be chosen already.
+let typed=()=>{}
 function render(){
- const focus=(document.activeElement as HTMLElement|null)?.dataset?.act,at=ui.querySelector('.fitting .body')?.scrollTop??0,{horse}=look()
+ typed();typed=()=>{}
+ const on=(document.activeElement as HTMLElement|null)?.dataset,focus=on?.act?`[data-act="${on.act}"]`:on?.mix?`[data-mix="${on.mix}"]`:'',at=ui.querySelector('.fitting .body')?.scrollTop??0,{horse}=look()
  ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet"><header><h2>${horse.name}</h2><div class="kicker">${say(coat(horse.coat).label)}</div><span class="purse">${tr`Prize money`} <b>${money(host.disk().career?.cash??0)}</b></span></header>
  <div class="mounts" role="group" aria-label="${tr`Horse`}">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${i===came&&host.born?host.born.name:horseOf(wardrobe(),i).name}</button>`).join('')}</div>
  <p id="build">${say(builds[mount])}</p>
  <div class="tabs" role="group" aria-label="${tr`Part`}">${[...sections.map(s=>s[0]),tr`Turnouts`].map((n,i)=>btn('fit-tab-'+i,n,'tab'+(i===tab?' active':''))).join('')}</div>
  <div class="body click">${body()}</div><footer class="bar"><div class="actions">${foot()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></section></div>`
  const box=ui.querySelector('.fitting .body')!;box.scrollTop=at
- if(focus)ui.querySelector<HTMLElement>(`[data-act="${focus}"]`)?.focus({preventScroll:true})
+ if(focus)ui.querySelector<HTMLElement>(focus)?.focus({preventScroll:true})
  const words=ui.querySelector<HTMLInputElement>('#fit-text'),q=current()
  if(words&&q){
-  words.onchange=()=>{
+  const take=()=>{
    const v=q.kind==='number'?String(Math.round(Math.min(highest,Math.max(1,Number(words.value)||0)))):plainName(words.value)
    if(v&&v!==valueOf(q)){put(q,v);dress()}
-   render()
+  }
+  typed=()=>{words.onchange=null;take()}
+  // The page stays as it is and only the word is written anew: the press of a button that
+  // ended the typing would find another button in its place and be lost.
+  words.onchange=()=>{
+   take();words.value=valueOf(q)
+   ui.querySelector('.fitting h2')!.textContent=look().horse.name
+   const own=ui.querySelector('.mounts [aria-pressed=true]'),row=ui.querySelector('.fit-row.on>button b');if(own)own.textContent=look().horse.name;if(row)row.textContent=plain(q,valueOf(q))
   }
   // Enter takes the word and goes back to its row. The page must not hear it
   // as well, or it would leave the stable.
@@ -171,6 +182,7 @@ export function dressing(h:Host,at:number,count:number){
 // The set arrives once the photograph is there and the shaders are ready.
 export function furnish(next:StableSet|undefined){set=next;worn='';if(set){dress();set.look(current()?.part??'pair',true)}}
 export function pressed(a:string){
+ typed();typed=()=>{}
  const horse_=a.match(/^(?:mount|horse)(\d)$/),turn=a==='padnext'?1:a==='padprev'?3:0
  const [,verb,...rest]=horse_?['','horse',horse_[1]]:turn?['','tab',String((tab+turn)%4)]:a.split('-'),arg=rest.join('-')
  if(verb==='horse'){drop();mount=+arg;host.picked(mount)}
@@ -197,6 +209,7 @@ export function pressed(a:string){
 }
 // Gives back the horse that was standing there.
 export function leave(){
+ typed();typed=()=>{}
  const shown=set?mount:undefined
  if(trial){drop();dress()}
  clearTimeout(wearing);set=undefined
