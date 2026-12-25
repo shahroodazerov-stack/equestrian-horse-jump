@@ -37,8 +37,8 @@ export function lyingCoat(l:Loose){
    // A lamp a man's height over him burnt a white patch into the shoulder of a black horse. The more a place mirrors, the less is added.
    // (Wet hair lies flat and mirrors the white sky as water does, so in the rain more of it is left.)
    .replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;',`vec3 totalSpecular=reflectedLight.directSpecular+reflectedLight.indirectSpecular;
-    // On black he burnt out where the lamp shines straight on the shoulder, and a patch with an edge lay there like chalk. What is
-    // added there is spread over the hairs, and at the most as much as three times the light on the neck beside it.
+    // On black he burnt out where the lamp shines straight on the shoulder, and a patch with an edge lay there like chalk: that
+    // was the whitish patch. What he mirrors is held down two and a half times as hard as before.
     totalSpecular/=1.+locksNow*mix(46.,1.5,smoothstep(.02,.25,dot(hideDye,vec3(.3,.6,.1))))*max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b));
     // The straw is the brightest thing in the box, and all that hangs over it has its light from below: the belly, the insides
     // of the legs, the fetlocks. Most of it comes from in front, where his own shade does not lie. Black hair and horn show their form by what they mirror of it at the edge.
