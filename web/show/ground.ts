@@ -45,6 +45,8 @@ export function free(c:Course,x:number,y:number){
  if(name(c)!==ground.of)ground={of:name(c),things:[],folk:[]}
  return (ground.free??=chart(c,ground.things))(x,y)
 }
+// The same, and nobody at work stands there either.
+export const alone=(c:Course,x:number,y:number)=>min(free(c,x,y),...folk(c).map(p=>hypot(p.x-x,p.z+y)-.6))
 // Metres by which a line of sight clears what is planted and who stands there. Below 0 it is
 // hidden.
 export function open(c:Course,from:readonly number[],to:readonly number[]){
