@@ -11,6 +11,7 @@ import {footAt} from '../../web/people/cast-rig'
 import {crew,passers,passersOf,railing} from '../../web/people/cast-passers'
 import {read,three} from '../../web/people/cast-rail'
 import {coursesAt,visit} from '../../content/circuit'
+import {entryOf} from '../../web/arena/entry'
 
 const near=()=>{const b=readFileSync('public/crowd/near.bin');return b.buffer.slice(b.byteOffset,b.byteOffset+b.length) as ArrayBuffer}
 const raw=readFileSync('public/crowd/givers.bin');for(const p of await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer))known(p)
@@ -42,6 +43,6 @@ for(const [from,far] of [[-27.5,14],[-13.5,0]] as const)for(const pace of [2.9,3
 assert(slide<1e-6,`a foot slides ${slide}`);assert(first>.7,`two of them at once, ${first}`)
 // The hands: at the chair, at the rope, at the ear.
 const paris=coursesAt(5).map(c=>visit(c,5,0,true)).find(c=>(c.mode===0||c.mode===3)&&!c.land)!,g=passers(new T.Group(),paris,false),s=new Float32Array(40);let short=0
-for(let k=0;k<9*30;k++){s[0]=k*4;s[1]=-30;s[2]=-87.5+3.3*k/30;s[3]=0;s[4]=3.3;g.update(s);for(const [who,f] of g.figures)if(f.me.mesh.visible)for(const j of [0,1])if(!(who==='steward'&&j))short=max(short,f.me.short[j]);for(const w of three)for(const j of [0,1])short=max(short,g.rail.rigs![w].me.short[j]);for(const w of three)for(const f of g.rail.rigs![w].me.feet)assert(abs(f.z)>3.45&&abs(f.x-railing.x)<1.6,`${w} has a foot on the wrong side of the rail, ${f.x.toFixed(2)} ${f.z.toFixed(2)}`)}
+for(let k=0;k<9*30;k++){s[0]=k*4;s[1]=entryOf(paris);s[2]=-87.5+3.3*k/30;s[3]=0;s[4]=3.3;g.update(s);for(const [who,f] of g.figures)if(f.me.mesh.visible)for(const j of [0,1])if(!(who==='steward'&&j))short=max(short,f.me.short[j]);for(const w of three)for(const j of [0,1])short=max(short,g.rail.rigs![w].me.short[j]);for(const w of three)for(const f of g.rail.rigs![w].me.feet)assert(abs(f.z)>3.45&&abs(f.x-railing.x)<1.6,`${w} has a foot on the wrong side of the rail, ${f.x.toFixed(2)} ${f.z.toFixed(2)}`)}
 assert.equal(g.figures.size,crew.length);assert(short<.05,`a hand is ${short.toFixed(3)} short of what it is at`);g.dispose()
 console.log(`they keep ${room.toFixed(2)} m from the middle when the horse is there, the longest step is ${stride.toFixed(2)} m, a hand is at most ${(1000*short).toFixed(0)} mm short`)

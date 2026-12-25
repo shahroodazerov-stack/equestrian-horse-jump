@@ -44,8 +44,8 @@ const pairs:readonly (readonly [Own,Own])[]=[
 // ---- Places --------------------------------------------------------------------------------
 // The crest at rest, metres ahead of the middle of the horse and its height there.
 const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
-const REST={ahead:.665,calm:.85,up:.040,out:.112} // where the rein enters the fist: along the neck, over the crest, beside it
-const FENCE={ahead:.120,up:-.050}               // how far it goes along the crest over a fence, and how much lower beside it
+const REST={ahead:.60,calm:.85,up:.040,out:.112} // where the rein enters the fist: along the neck, over the crest, beside it
+const FENCE={ahead:.170,up:-.050}               // how far it goes along the crest over a fence, and how much lower beside it
 // In the frame of a hand, thumb side up: which way the rein lies in the fist, and how far it leans in by itself.
 const LEAN=25.9
 // Points on the inside of the fist and at the wrist, for the right hand, metres from where the rein enters it.
@@ -122,7 +122,10 @@ export function fistsOf(q:Said):[Fist,Fist]{
  // ---- The picture ---------------------------------------------------------------------------
  // Where the lens is and how far it looks down, near enough (web/view/saddle.ts): the hands have to be in it, whatever
  // the neck does, and the elbows below it.
- const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),lens=calm?{x:.26,y:2.29+.85*q.h,z:0,down:.087,half:34*PI/180}:{x:q.face.x-.22,y:q.face.y-.025,z:.05*Math.tanh(q.face.z/.2),down:.255-.045*(air?1-ramp(arc,.4,.9):ramp(near,9.5,3))+.10*meet,half:PI/6}
+ const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3)
+ // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
+ const share=air?.84:.70,on=share*(q.face.x-.10),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-2.431)/.16)
+ const lens=calm?{x:-.12,y:2.43+.85*q.h+.12*comes,z:0,down:.262,half:PI/6}:{x:-.12+(on<0?.2*Math.tanh(on/.2):.32*Math.tanh(on/.32)),y:2.41+.97*q.h+to*mix(1,to<0?.35:1,aloft),z:.05*Math.tanh(q.face.z/.2),down:.262-.042*comes+.014*meet,half:PI/6}
  // So far below his horizon a thing lies that is at this height of the picture, from the top.
  const row=(y:number)=>lens.down+Math.atan((2*y-1)*Math.tan(lens.half)),below=(v:Vector3)=>Math.atan2(lens.y-v.y,max(.02,v.x-lens.x))
  return [0,1].map(i=>{
@@ -148,7 +151,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const place=(x:number)=>p.set(x,CREST(x)+up,side*out).applyMatrix4(neckAt(q.coat,q.horse,x,neckM))
   // And not further than an arm goes when the neck comes up to meet him.
   const meets=(y:number)=>{const want=row(y);let a=.42,b=1.08;for(let k=0;k<14;k++){const m=.5*(a+b);if(below(place(m))>want)a=m;else b=m}return .5*(a+b)},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
-  {const near=meets(mix(calm?.84:.88+.03*take,calm?.80:.83,crest)),most=max(near+.02,meets(mix(.75,.69,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const near=meets(mix(calm?.84:.90+.01*take,calm?.80:.86,crest)),most=max(near+.02,meets(mix(calm?.75:.86,calm?.69:.79,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // In a turn the neck stands far beside the middle of the picture, for his head leans with the horse and the lens does not.
   // The hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
   {const edge=Math.atan(.90*Math.tan(lens.half)*16/9),beside=()=>{const v=place(x);return soft_(Math.atan2(side*(v.z-lens.z),max(.1,v.x-lens.x))-edge-.02)};if(!calm)x+=.055*Math.tanh(beside()/.07);const v=place(x),d=max(.1,v.x-lens.x),lack=beside()*(d+(v.z-lens.z)**2/d),in_=.075*Math.tanh(lack/.075);out-=in_;up+=.10*in_}

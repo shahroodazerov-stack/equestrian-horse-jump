@@ -19,12 +19,12 @@ for(const who of who_){
  const still=await stage(true,who,0,true),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
  for(const name of moments){
   const rides=/clear|rail|beaten/.test(name),actor=rides?moving:still.actor,step=2/120
-  const show=(t:number,on=true)=>{if(rides){moment(actor,on?name:undefined,t);poseOf(actor,run,last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
+  const show=(t:number,on=true)=>{if(rides){moment(actor,name,on?t:-1);poseOf(actor,run,last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
   let other=new Vector3();if(!rides){show(0,false);other=new Vector3(.48,1.71,-.42).applyMatrix4(actor.root.matrixWorld)}
   const parts=()=>{const l=actor.limbs;return [actor.torso.position,actor.face.position,...l.flatMap(q=>[q.sleeve.position,q.wrist,q.shin.position,q.shoe.position])].map(v=>v.clone())}
   // The knees belong to the ride: a leg aid that ends moves them by 32 mm in two ticks with or without this.
   // A clap on the neck is a blow, so clear may be sharper than the rest.
-  // Beside the ride without it, so that only the moment counts.
+  // Beside the ride without it, so that only the moment counts: a second before it begins, when nothing else pats the neck either.
   const extra=(t:number)=>{show(t,false);const a=parts();show(t);return parts().map((v,i)=>v.sub(a[i]))}
   let was:Vector3[]|undefined,move:Vector3[]|undefined,jerk=0,part='',fast=0,at=0,high=-999,both=9,far=9
   const seconds=lasts[name]+.8
