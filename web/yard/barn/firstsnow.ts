@@ -154,7 +154,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
 function bare(root:T.Object3D){
  const seen=new Set<T.Material>()
  const all=()=>root.traverse(q=>{
-  if(!(q instanceof T.Mesh)||!/^(Trees|Leaves|Wood|Oak|Forest)/.test(q.name))return
+  if(!(q instanceof T.Mesh)||q.userData.species===undefined&&!q.name.startsWith('Leaves'))return
   for(const m of [q.material].flat() as T.Material[]){
    if(seen.has(m)||m instanceof T.ShaderMaterial)continue;seen.add(m)
    wrap(m,'-bare',s=>{const at=['#include <lights_lambert_fragment>','#include <lights_physical_fragment>','#include <lights_phong_fragment>'].find(k=>s.fragmentShader.includes(k));if(!at)return

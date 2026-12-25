@@ -35,7 +35,7 @@ const relight=()=>{const q=ui.querySelector('.firstsnow .actions');if(q)q.innerH
 // Yours in front. Those who stand beside him in the barn go out with him.
 function herd():Grazer[]{
  const c=app.disk!.career!,all=stalls(c),i=Math.max(0,all.list.findIndex(s=>s.horse===who!.horse)),m=moodOf(life!,at)
- return [{id:who!.horse.id,look:dressed(who!.horse,at),who:{seed:m.seed,lively:m.lively},body:bodyIn(who!,true),trust:life!.trust/100},
+ return [{id:who!.horse.id,look:dressed(who!.horse,at),who:{seed:m.seed,lively:m.lively},body:bodyIn(who!,true),trust:Math.max(life!.trust/100,life!.trust>=30?.5:0)}, // After a roll in the snow almost every horse is in the mood to come.
   ...besides(all,i,s=>dressed(s.horse,at)).map((b,k):Grazer=>({id:-1-k,look:b.look,who:{seed:b.mood.seed,lively:b.mood.lively},...(b.body?{body:b.body}:{}),trust:.6}))]
 }
 function open(){
