@@ -96,7 +96,7 @@ export function trade(poses:string[]){
  const claps=(o:Bearing,n:Nature,now:number,w:number)=>{if(w<=.001)return;const f=now*(2.5+1.1*n.h[2])+n.guest.phase,x=f-floor(f),close=x<.30?1-ease((x+.32)/.40):ease((x-.30)/.22)*(1-ease((x-.68)/.40));over(o,N.sclapA,w);over(o,N.sclapB,w*close)}
  return (n:Nature,now:number,m:Mood,o:Bearing)=>{
   const g=n.guest,job=g.job as Job,h=n.h,far=(e:{x:number,z:number})=>hypot(e.x-g.x,e.z-g.z),late=.10+.25*h[0]
-  o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0
+  o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:job==='lane'&&g.figure?.startsWith('rail')?N.stand:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0
   o.sway=.010*sin(now*(.29+.2*h[1])+g.phase*5)
   const fell=m.fall.power>0?m.fall.age-late:-1,sits=m.fall.age-sitsUp-.2-.4*h[3],lies=fell>0?ease(fell/.35)*(1-ease(sits/1.2)):0,rail=m.groan.power>0?m.groan.age-late-.15:-1,over_=max(m.roar,m.polite)
   if(job==='press'||job==='kneels'){

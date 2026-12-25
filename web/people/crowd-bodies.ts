@@ -21,8 +21,10 @@ export const trousersGL=`
   vec3 t=own<.50?vec3(.030,.040,.070):own<.63?vec3(.058,.060,.064):own<.73?vec3(.110,.105,.066):own<.84?vec3(.120,.078,.048):vec3(.075,.115,.190);
   return mix(c,t*(.35+1.5*l),smoothstep(.13,.27,l)*(1.-smoothstep(1.75,2.2,c.r/max(c.b,.01))));
  }
- // Pale skin in low sun burns out to a mask. It gets a little darker and warmer, dark skin stays.
- vec3 skin_(vec3 c){return c*mix(vec3(1.),vec3(.80,.69,.60),smoothstep(.16,.50,dot(c,vec3(.2126,.7152,.0722))));}
+ // Pale skin in low sun burns out to a mask, so it gets a little darker. The pictures of it were painted
+ // under white light, and in the sun of an afternoon some of them are orange: those go half the way to
+ // the colour that skin has. Dark skin stays.
+ vec3 skin_(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,l*vec3(1.42,.91,.70),.5*smoothstep(.07,.22,l));return c*mix(vec3(1.),vec3(.78,.71,.66),smoothstep(.16,.50,l));}
  // One in four has come in white shoes. The rest wear leather, black, brown or tan, or grey canvas.
  vec3 shoes_(vec3 c,float own){
   float k=fract(own*7.31);if(own<=0.||k<.26)return min(c,vec3(.62));

@@ -15,6 +15,9 @@ type Disc={x:number,z:number,r:number}
 // Metres down from the middle of the ring where they talk, how far each stands from the middle of the
 // way then, and how far when he comes through. A horse and a camera need two metres to either side.
 export const lane={at:70.9,talks:[.42,-.40],apart:[-.38,.40],aside:2.2}
+// No one of the public comes as near to a lens as these two, so they are those whose clothes stand it:
+// an official in a suit or in a field coat, and somebody in boots who rides later.
+const official=[{figure:'job1',who:2},{figure:'standing2',who:2}],rides=[{figure:'standing13',who:13},{figure:'rail0',who:7}]
 // Metres before the horse at which they look up, at which they go, and at which they stand at the side.
 const looks=[11.2,9.4],goes=[8.9,4.1],stepLong=1.15
 export function inTheWay(c:Course|undefined,round:Round,things:readonly Disc[]=[]):Guest[]{
@@ -24,7 +27,7 @@ export function inTheWay(c:Course|undefined,round:Round,things:readonly Disc[]=[
  return [0,1].map(e=>{
   const side=(e?-1:1)*odd,a={x:gate+odd*lane.talks[e],z:at+lane.apart[e]},b={x:gate+side*(lane.aside+.15*e),z:at+lane.apart[e]*1.6},far=hypot(b.x-a.x,b.z-a.z),to=atan2(b.x-a.x,b.z-a.z)
   const other={x:gate+odd*lane.talks[1-e],z:at+lane.apart[1-e]},talks=atan2(other.x-a.x,other.z-a.z)
-  const g:Guest={...a,y:0,yaw:talks,size:stature(.35+.4*e),phase:1.9+2.6*e+site*.73,shade:1,stand:true,who:e?7:24+site%3,follow:1.3,sheet:'standing',figure:'standing'+(e?7:24+site%3),cloth:e?[0x3a4a5c,0x5d3a35,0x44523f][site%3]:0xcfccc3,mirror:false,tilt:0,packed:.1,sky:1,job:'lane',going:0,step:0}
+  const g:Guest={...a,y:0,yaw:talks,size:stature(.35+.4*e),phase:1.9+2.6*e+site*.73,shade:1,stand:true,...(e?rides:official)[site%2],follow:1.3,sheet:'standing',cloth:e?[0x3a4a5c,0x5d3a35,0x44523f][site%3]:0x565a44,mirror:false,tilt:0,packed:.1,sky:1,job:'lane',going:0,step:0}
   g.walk=()=>{
    // Metres that he still has to come. In the ring they are fewer than none.
    const left=round.pair-at-.25*e,u=clip((goes[0]-.7*e-left)/(goes[0]-goes[1])),k=u*u*(3-2*u)*.5+u*.5

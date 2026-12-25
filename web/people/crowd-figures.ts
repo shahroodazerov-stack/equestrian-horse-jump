@@ -180,7 +180,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   ${crowdLit}
   #if NUM_DIR_LIGHTS>0
   // Light goes under the skin and comes out red where the sun only grazes it.
-  if(kind_>.5&&kind_<1.5)reflectedLight.directDiffuse*=vec3(1.)+vec3(.60,.10,-.04)*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  if(kind_>.5&&kind_<1.5)reflectedLight.directDiffuse*=vec3(1.)+vec3(.38,.08,-.02)*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
@@ -269,7 +269,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
     twist(5,1,-lx);const g1=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),ca=cos(g1),sa=sin(g1),hh=lz/2,sh=sin(hh);{const X0=-sa*sh,Z0=ca*sh,C=cos(hh),x=Q[20],y=Q[21],z=Q[22],w=Q[23];Q[20]=C*x+X0*w-Z0*y;Q[21]=C*y+Z0*x-X0*z;Q[22]=C*z+Z0*w+X0*y;Q[23]=C*w-X0*x-Z0*z}
     write(4)
    }
-   if(goes>0&&(b>=20||b>=8&&b<12))stride(b,goes*(1-.35*(p.ducks??0)),p.step!,swings||p.sheet==='seated'&&p.sits!==undefined)
+   if(goes>0&&(b>=20||b>=8&&b<12))stride(b,goes*(p.job==='lane'?.82:1)*(1-.35*(p.ducks??0)),p.step!,swings||p.sheet==='seated'&&p.sits!==undefined)
    if(b!==4)write(b)
   }
   // Four steps of a walk: the heel comes down, the foot rolls, the toes push, the knee swings through.
