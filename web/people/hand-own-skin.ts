@@ -22,9 +22,9 @@ export type Tone=readonly [number,number,number]
 const usual:Tone=[.250,.128,.080]
 export const flexed=15                                     // joints whose bend changes the shape of the flesh
 const pars=`
- uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;uniform vec4 away_;uniform vec3 beside_;
+ uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;uniform vec4 wet_,over_[2];uniform vec4 away_;uniform vec3 beside_;
  varying vec2 at_;varying float shut_,taut_,palm_;varying vec3 body_;
- vec3 albedo_,Ng_,glint_;float open_,thin_,oil_,curve_,dull_,nail_,rim_;
+ vec3 albedo_,Ng_,glint_;float open_,thin_,oil_,curve_,dull_,nail_,rim_,film_,under_;
  ${around}
  // What the hand lies on takes half the sky away and gives back a little of its own colour.
  float free_(vec3 d,float a,float b){return mix(1.,smoothstep(a,b,dot(inverseTransformDirection(d,viewMatrix),away_.xyz)),away_.w);}
@@ -56,10 +56,10 @@ const pars=`
  }`
 export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0}),deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
- const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.42,.24,.15)},strain={value:.6},dust={value:0},closed={value:0}
+ const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.42,.24,.15)},strain={value:.6},dust={value:0},closed={value:0},wet={value:new T.Vector4(.062,.002,.05,0)},over={value:[new T.Vector4(0,-9,0,.01),new T.Vector4(0,-9,0,.01)]}
  const {pigment,relief,veins,shade}=maps!
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,flex_:flex,closed_:closed})
+  Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,wet_:wet,over_:over,flex_:flex,closed_:closed})
   s.vertexShader=`#define FLEX ${flexed}
    #define BEND .008
    attribute vec4 _benda,_bendb;attribute vec3 _turna,_turnb;uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_,palm_;varying vec3 body_;
@@ -91,6 +91,11 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     albedo_=mix(albedo_,mix(tone_,vec3(.40,.34,.25),.55)*exp(-vec3(.95,1.15,1.38)*max(brown+.30,0.)),rim_*.92);
     // Dust out of a coat: greyer, and it stays where the skin is not smooth.
     {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;}
+    // What his lips have left: a film with a ragged edge, thick in the hollow of the palm, that runs together into drops and lines.
+    {vec2 w_=(body_.xz-wet_.xy)/wet_.z*vec2(.82,1.15);float r_=length(w_)+.55*(vx_(body_.xz*95.)-.5)+.30*(vx_(body_.xz*260.+9.)-.5);film_=wet_.w*smoothstep(.98,.72,r_+.6*(1.-wet_.w))*smoothstep(.2,.6,palm_)*smoothstep(.18,.42,vx_(body_.xz*150.+3.)+.35*wet_.w);
+     albedo_*=1.-vec3(.10,.16,.18)*film_;}
+    // Something close over the palm keeps the sky from it.
+    under_=1.;for(int k=0;k<2;k++){vec3 d_=over_[k].xyz-body_;float r_=over_[k].w;under_*=1.-.88*smoothstep(.1,.7,palm_)*clamp(r_*r_/max(dot(d_,d_),1e-6),0.,1.);}
     albedo_=clamp(albedo_,0.,.90);diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.80,.42,oil_),mix(.68,.36,oil_),nail_);')
    .replace('#include <normal_fragment_maps>',`
@@ -108,6 +113,9 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      normal=normalize(Ng_-t_*r_.x-b_*r_.y);glint_=normalize(Ng_-(t_*r_.x+b_*r_.y)*mix(1.65,1.2,nail_));
      float steep_=dot(r_,r_);roughnessFactor+=.30*smoothstep(.02,.25,steep_)*(1.-nail_);dull_=1.-.6*smoothstep(.02,.22,steep_)*(1.-nail_);
      roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
+     // Under the film the furrows are filled, and it has slow waves and small drops of its own.
+     if(film_>0.){vec2 f_=body_.xz*420.,g_=body_.xz*1300.;float n_=vx_(f_),o_=smoothstep(.70,.86,vx_(g_));vec2 v_=vec2(vx_(f_+vec2(.6,0.))-n_,vx_(f_+vec2(0.,.6))-n_)*.75+vec2(vx_(g_+vec2(.5,0.))-vx_(g_-vec2(.5,0.)),vx_(g_+vec2(0.,.5))-vx_(g_-vec2(0.,.5)))*.55*o_;
+      glint_=normalize(mix(glint_,normalize(Ng_-t_*v_.x-b_*v_.y),.85*film_));roughnessFactor=mix(roughnessFactor,.17,film_);dull_=mix(dull_,1.9,film_);}
      // How tightly the flesh is rounded here, one over millimetres.
      curve_=clamp(length(fwidth(Ng_))/max(length(fwidth(vViewPosition)),1e-6)*.001,.012,.16);
     }`)
@@ -115,12 +123,12 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','{vec3 s_=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);float f_=free_(normalize(mix(normal,Ng_,.6)),-1.15,.80);irradiance+=mix(dot(s_,vec3(.33))*beside_,s_,f_);}'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
-    {float a=clamp(open_*(1.-.80*shut_),.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
+    {float a=clamp(open_*(1.-.80*shut_)*under_,.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
      reflectedLight.indirectDiffuse*=many*vec3(1.05,.99,.965);
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_)*(1.-.7*deep_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-9'
+ m.customProgramCacheKey=()=>'own-hand-10'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
@@ -133,5 +141,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
   // `out` looks away from what the hand lies on, `near` says how close that is.
   state(bends:ArrayLike<number>,grip:number,shut:number,out:T.Vector3,near:number){away.value.set(out.x,out.y,out.z,near);flex.value.set(bends);strain.value=.55+.75*grip;closed.value=shut},
   dust(x:number){dust.value=x},
+  // How wet the palm is, and what is close over it: two balls in the frame of the hand, `w` is the radius.
+  wet(x:number){wet.value.w=x},over:over.value,
   drop(){m.dispose();fluff.dispose()}}
 }
