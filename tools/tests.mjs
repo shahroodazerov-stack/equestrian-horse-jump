@@ -13,7 +13,14 @@ const found=readdirSync('tests',{recursive:true}).map(f=>'tests/'+f.replaceAll('
 let all=[...new Set([...listed,...found])]
 const args=process.argv.slice(2),part=args.find(a=>/^\d+\/\d+$/.test(a)),words=args.filter(a=>a!==part)
 if(words.length)all=all.filter(c=>words.some(w=>c.includes(w)))
-if(part){const [k,n]=part.split('/').map(Number);all=all.filter((_,i)=>i%n===k-1)}
+// The longest first, each to the part that has the least to do so far. Seconds
+// of the long ones are in test-times.json, from the log of the checks on GitHub.
+const short=cmd=>cmd.replace('node_modules/.bin/','')
+if(part){
+ const [k,n]=part.split('/').map(Number),times=JSON.parse(readFileSync('tools/test-times.json','utf8')),load=Array(n).fill(0)
+ const seconds=c=>times[short(c)]??7
+ all=[...all].sort((a,b)=>seconds(b)-seconds(a)).filter(c=>{const i=load.indexOf(Math.min(...load));load[i]+=seconds(c);return i===k-1})
+}
 if(!all.length){console.error('No such test');process.exit(1)}
 const count=all.length,failed=[],slow=[],begun=Date.now(),limit=+(process.env.LIMIT||240)
 const one=cmd=>new Promise(done=>{
@@ -23,7 +30,7 @@ const one=cmd=>new Promise(done=>{
  const clock=setTimeout(()=>{late=true;try{process.kill(-child.pid,'SIGKILL')}catch{}},limit*1000)
  child.on('close',code=>{
   clearTimeout(clock)
-  const time=(Date.now()-start)/1000,name=cmd.replace('node_modules/.bin/','')
+  const time=(Date.now()-start)/1000,name=short(cmd)
   slow.push([time,name])
   if(code!==0){failed.push(name);console.log(`\nFAILED ${name}${late?` after ${limit} s`:''}\n${out.slice(-4000)}`)}
   else console.log('ok',time.toFixed(1).padStart(6),name)

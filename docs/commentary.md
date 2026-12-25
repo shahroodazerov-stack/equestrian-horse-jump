@@ -11,7 +11,7 @@ Every sentence is a row in a table. Nothing is made up during a ride: a sentence
 3. `web/show/facts.ts` works out about two hundred facts from the course, the situation and the moments. Examples: `why` (the reason of the last fault), `nusual` (the strides most of them rode there today), `left` (jumps to go).
 4. `web/show/commentary.ts` decides if there is time, and for what, and picks a line by weight, by the number of its conditions and by dice. The seed, the situation, the memory and the moments always give the same words, whether the moments arrive tick by tick or all at once.
 
-`talk.hear(moments, tick)` is all that a ride needs. `talk.enter(seconds)` is the walk in, `talk.after(seconds)` the pause after the finish, `talk.open(seconds)` the first words of a class. `talk.said` holds every sentence with its first and last tick.
+`talk.hear(moments, tick)` is all that a ride needs. `talk.enter(seconds, from, called)` is the walk in (`called` means that the loudspeakers have just given the names), `talk.after(seconds)` the pause after the finish, `talk.open(seconds)` the first words of a class. `talk.said` holds every sentence with its first and last tick.
 
 ## When nobody speaks
 
@@ -34,6 +34,7 @@ Two people who call live sport. They did not write it down first, so a line must
 
 - What happened, with a number or a name: "Four faults, 3." "Down at 11, so no jump-off for Lane." "Six up on the time."
 - Half sentences, and lengths that differ. One word is a line. So is a longer one that starts over: "Nice horse, this. Really nice."
+- Isolde finishes her sentences. She says "It’s the turn more than the fence, isn’t it" and not "It’s the turn. Not the fence." Two short sentences of which the second turns the first round are allowed in two lines of a hundred, and the test counts them. What Fergal calls is different: a name, a number or a result may stand alone.
 - Contractions, always: it’s, he’s, that’s, didn’t.
 - The expert says what she saw and one plain detail. "Bit too quick round the corner." She does not explain the sport.
 - They leave gaps. In a round somebody speaks for a little over a third of the time.
@@ -63,6 +64,18 @@ What a sentence should sound like: somebody who has ridden, talking to somebody 
 
 After that run the tests below. If the sentence makes a new kind of claim, write a rule for it in `tests/show/rules.ts`.
 
+## The other rounds
+
+The table in `lines/en.ts` is for a class in a ring. What kind of round it is stands in `class.stage`:
+
+| Stage | Classes | Lines |
+| --- | --- | --- |
+| `first`, `jumpoff` | Grand Prix, jump-off class | most of the table |
+| `only` | speed, against the clock, derby | `lines/en/single.ts`: a place for every clear round |
+| `second` | teams, two phases, six bars, finals, championship | `lines/en/rounds.ts`: placed later, so nobody speaks of a lead or a place |
+
+A ride across the country has a table of its own, `en.woods`, from `lines/en/woods.ts`: long gaps, fences by their names, the clock in minutes, the longer way. `web/show/from-trail.ts` makes its situation. Before the ride there is one sentence, and then somebody with a watch counts you out of the start box (`web/show/ring/box.ts`). He stops at once when you set off, and he does not count again when you start over.
+
 ## A second language
 
 A language is an object of the type `Tongue`: its lines, the names of its voices, how it says numbers and fences, its pronouns and the words per second. German gets its own lines with its own ids. The engine asks for nothing in English.
@@ -78,7 +91,7 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 | `web/show/commentary.ts` | the engine, the types of a line and of a language |
 | `web/show/facts.ts` | every fact, and `logOf`, which keeps of a round what later rounds are compared with |
 | `web/show/situation.ts` | what has to be known from outside |
-| `web/show/from-career.ts` | the situation of your own round in a career |
+| `web/show/from-career.ts`, `from-single.ts`, `from-trail.ts` | the situation of your own round in a career, in a single class and across the country |
 | `web/show/lines/en.ts`, `lines/en/` | English: words and numbers, and the lines by subject |
 | `web/show/pronouns.ts` | she, he or they for the first names of the world list |
 | `web/show/captions.ts`, `captions.css`, `reading.ts` | the caption and its timing |
@@ -87,6 +100,7 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 
 - `npx tsx tests/show/commentary.test.ts` rides three Grands Prix with forty riders and a jump-off and checks every sentence. `FULL=1` rides five, `SAY=1` prints how often each rule had something to check. Each class is judged a second time with other faults, because the riders in these tests always make the same ones.
 - `tests/show/rules.ts` holds about 230 rules. They read the finished English and look at the ride themselves, never at the conditions of the lines.
-- `npx tsx tests/show/career.test.ts` does the same with a career.
+- `npx tsx tests/show/career.test.ts` does the same with a career, in every kind of class.
+- `npx tsx tests/show/woods.test.ts` rides the eight courses across the country ten times each and checks the names, the clock and what is left. `box.test.ts` listens to the start box.
 - `node tests/show/captions.mjs` looks at the caption in a browser at eleven sizes and settings. It needs a dev server on port 5182.
 - `npx tsx tests/show/print-class.ts 1 11 out.txt 10` prints ten rounds as a script, with the site, the seed, the file and the number of rounds. `IDS=1` adds the ids.

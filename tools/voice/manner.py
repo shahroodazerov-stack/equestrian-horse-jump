@@ -40,8 +40,12 @@ EXPERT={
 # He speaks into a microphone that has to reach the last row: slow, even, every word.
 RING={'winner':(0.90,1.2,1.15,1.06,1.3,-1.4),'lead':(0.94,1.0,1.15,1.05,1.2,-1.0),'':(0.92,0.2,0.95,1.03,1.25,-1.2)}
 
+# The trainer stands at the rail and calls across a ring: awake and short in the saddle,
+# shorter still when it is about this stride, and unhurried when the round is over.
+TRAINER={'now':(1.08,1.0,1.18,1.06,0.7,-1.2),'after':(0.98,0.1,1.10,1.00,1.0,-1.0),'':(1.02,0.6,1.15,1.04,0.85,-0.8)}
+
 def manner(voice,group,id='',text=''):
-    m={'caller':CALLER,'expert':EXPERT,'ring':RING}[voice];r=m.get(group,m[''])
+    m={'caller':CALLER,'expert':EXPERT,'ring':RING,'trainer':TRAINER}[voice];r=m.get(group,m[''])
     if voice=='caller' and group=='end' and re.search(r'\b(clear|lead)\b',text,re.I) and not re.search(r'no clear|not clear|fault',text,re.I):
         r=LEAD if re.search(r'\b(lead|leads|first|fastest)\b',text,re.I) else CLEAR
     k=dict(zip(('rate','lift','span','force','gap','end'),r))
@@ -66,3 +70,5 @@ CASTS={
 # The announcer is the same in every cast: a third colour, so that nobody takes him
 # for one of the two.
 for c in CASTS.values():c['ring']=(_v('bm_daniel:.45 bm_lewis:.22 am_michael:.33'),_v('bm_daniel'),{'rate':1.0,'lift':-.6,'low':120.})
+# The trainer too, an alto that is neither Isolde nor any one voice of the model.
+for c in CASTS.values():c['trainer']=(_v('af_bella:.45 af_kore:.3 bf_emma:.25'),_v('af_bella:.7 af_heart:.3'),{'rate':.95,'lift':-2.2,'span':1.05,'low':105.})

@@ -28,8 +28,8 @@ export const moods={
  //          fill curve black calm cool leaf contrast colour open  sky  white
  midday: row(.36, .66, .048, .20, 0,   .22, 1.18,   1.0,   1.22, 1.12,true_),
  // Cloud with holes in it, and a closed sky without rain.
- broken: row(.30, .64, .046, .14, 0,   .20, 1.18,   1.0,   1.24, 1.35,true_),
- flat:   row(.18, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1.5, true_),
+ broken: row(.30, .64, .046, .14, 0,   .20, 1.18,   1.0,   1.24, 1.0, true_),
+ flat:   row(.18, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1.0, true_),
  late:   row(.18, .62, .042, .10, .02, .12, 1.12,   1.0,   1.14, 1,   [1.01,1,.985]),
  country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, 1.1, true_),
  grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.26, 1.25,true_),
@@ -38,7 +38,7 @@ export const moods={
  // The sun is back on wet ground.
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
- lamps:  row(.10, .50, .020, .06, 0,   .15, 1.12,   1.0,   1.26, 1,   true_),
+ lamps:  row(.10, .50, .020, .06, 0,   .15, 1.12,   1.0,   1.04, 1,   true_),
  final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_),
  // The barn at home. Its light is in web/yard/barn/hour.ts.
  barn:   row(.20, .30, .010, 0,   0,   0,   1.05,    .92,  1,    1,   true_)
@@ -58,6 +58,8 @@ export function moodOf(c:Course):MoodName|undefined{
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
  const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
+ // The clouds of a dry grey day are lighter than those of rain.
+ if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
  // sand of it again. Rain takes the colour out of what lies behind it.
  if(mood&&(rain||wet)){

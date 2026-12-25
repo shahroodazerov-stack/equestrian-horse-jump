@@ -19,7 +19,7 @@ assert.equal(number('Twelve'),'12');assert.equal(number('Twenty-one'),'21');asse
 // The table.
 const word=new Set(['she','her','he','him','his'])
 let slots=0
-for(const l of en.lines)for(const t of l.text.split(' | ')){
+for(const l of [...en.lines,...en.woods!])for(const t of l.text.split(' | ')){
  const say={...en.rider.they,...en.horse('mare')},text=en.before!(t,say).replace(/\{([^}:]+)\}/g,(m,k:string)=>say[k[0].toLowerCase()+k.slice(1)]??m)
  for(const p of text.split(/(?<=[.,?;:])\s+/)){
   const all=[...p.matchAll(/\{([^}:]+)[^}]*\}/g)].filter(m=>!word.has(m[1])&&!en.inside!.has(m[1][0].toLowerCase()+m[1].slice(1)));if(!all.length)continue

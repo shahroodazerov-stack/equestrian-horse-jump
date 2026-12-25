@@ -18,14 +18,15 @@ export const seedOf=(id:string)=>[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(
 export class Booth{
  readonly reader:Reader
  private readonly talk:Commentary
- constructor(course:Course,sit:Situation,private readonly id:string,seed=seedOf(id)){
+ constructor(course:Course,sit:Situation,private readonly id:string,seed=seedOf(id),called=false){
   // The first and the last round of one class share what has been said.
   const now=[sit.show.city,sit.class.name.replace(/jump-?off/i,''),sit.start.of].join('|')
   if(now!==class_){class_=now;memory=nextClass(memory)}
   this.reader=new Reader(course)
   this.talk=new Commentary(tongue,course,sit,seed,memory)
   // Nobody walks in yet, so the introduction runs into the first canter.
-  this.talk.enter(9,0)
+  // Across the country it is one sentence, and then the man at the start box counts.
+  this.talk.enter(course.land?4.4:9,0,called)
  }
  get said():readonly Said[]{return this.talk.said}
  event(e:RideEvent,s:Float32Array){this.reader.event(e,s)}

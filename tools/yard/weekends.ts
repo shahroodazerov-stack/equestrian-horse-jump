@@ -14,7 +14,7 @@ import {blank,type FenceKind} from '../../web/career/facts'
 import {afterWeek,nightFalls,tookPart} from '../../web/yard/calendar'
 import {judge} from '../../web/yard/care'
 import {energyOf} from '../../web/yard/effect'
-import {bestFor,cared,cares,evenings,findOf,habitOf,met,sensible,type Care,type Find} from '../../web/yard/evening'
+import {aheadOf,bestFor,cared,cares,evenings,findOf,habitOf,met,needOf,sensible,type Care,type Find} from '../../web/yard/evening'
 import {hooks} from '../../web/yard/hooks'
 import {moment} from '../../web/yard/life'
 import {agreed,firstThing,lineOf} from '../../web/yard/monday'
@@ -22,7 +22,7 @@ import {nextLine} from '../../web/yard/pages/next'
 import {keep,lifeOf} from '../../web/yard/record'
 import {fenceOf} from '../../web/yard/rounds'
 
-export type Night={horse:number,show:number,find:Find,right:Care,row:Record<Care,[number,number]>}
+export type Night={horse:number,show:number,find:Find,right:Care,need:string,row:Record<Care,[number,number]>}
 export type Told={nights:Night[],mondays:{horse:number,text:string}[],slates:{horse:number,text:string}[],ahead:{horse:number,text:string}[],lines:string[]}
 export function weekends(seed:number,shows=6):Told{
  const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:0,horse:'Paperboat',hard:1,seed},400000),y=c.state!,r=dice('weekends',seed),out:Told={nights:[],mondays:[],slates:[],ahead:[],lines:[]}
@@ -62,12 +62,12 @@ export function weekends(seed:number,shows=6):Told{
  function nights(n:number){
   for(const e of evenings(y)){
    const l=lifeOf(y,e.h,e.at);if(l.eve?.[0]===e.at&&l.eve[1]===e.day)continue
-   const [find,leg]=findOf(l,e.at,e.day,{rounds:e.rounds,down:e.down,energy:energyOf(l,e.at)}),who=y.horses.indexOf(e.h)
-   const row=Object.fromEntries(cares.map(k=>{const q=cared(l,e.at,e.day,find,leg,k,true,!met(l,k)),v=keep({seed:y.seed},{...e.h},q,e.at);return [k,[energyOf(q,e.at),v.record!.training.suppleness]]})) as Night['row']
-   const best=bestFor(l,find)
-   out.nights.push({horse:who,show:n,find,right:best,row})
-   out.lines.push(`  ${['MON','TUE','WED','THU','FRI','SAT','SUN'][e.day+2]??e.day} ${e.h.name} (${habitOf(l)}), ${e.rounds} rounds, ${e.down} down: ${words.found[find]()} ${cares.map(k=>`${words.care[k]()} ${row[k].join('/')}${k===best?' *':''}`).join('  ')}`)
-   keep(y,e.h,cared(l,e.at,e.day,find,leg,who?sensible(find):best,!who||r()<.3),e.at)
+   const [find,leg]=findOf(l,e.at,e.day,{rounds:e.rounds,down:e.down,energy:energyOf(l,e.at)},aheadOf(e)),who=y.horses.indexOf(e.h)
+   const row=Object.fromEntries(cares.map(k=>{const q=cared(l,e.at,e.day,find,leg,k,true,!met(l,k),aheadOf(e)),v=keep({seed:y.seed},{...e.h},q,e.at);return [k,[energyOf(q,e.at),v.record!.training.suppleness]]})) as Night['row']
+   const best=bestFor(l,find,aheadOf(e)),need=needOf(aheadOf(e))
+   out.nights.push({horse:who,show:n,find,right:best,need,row})
+   out.lines.push(`  ${['MON','TUE','WED','THU','FRI','SAT','SUN'][e.day+2]??e.day} ${e.h.name} (${habitOf(l)}), ${e.rounds} rounds, ${e.down} down, then ${need} (${e.to.kind} ${e.to.tall}, ${e.to.stages}): ${words.found[find]()} ${cares.map(k=>`${words.care[k]()} ${row[k].join('/')}${k===best?' *':''}`).join('  ')}`)
+   keep(y,e.h,cared(l,e.at,e.day,find,leg,who?sensible(find,aheadOf(e)):best,!who||r()<.3,false,aheadOf(e)),e.at)
   }
   nightFalls(y)
  }
@@ -88,5 +88,5 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const arg=(k:string,d:number)=>+(process.argv.find(a=>a.startsWith(k+'='))?.split('=')[1]??d),t=weekends(arg('seed',4),arg('shows',6));if(!arg('quiet',0))console.log(t.lines.join('\n'))
  const many=Array.from({length:20},(_,i)=>weekends(i+1,6)),all=many.map(again);console.log('\nIn a row, seed 4:',JSON.stringify(again(t)));
  for(const n of [0,1])for(const k of ['finds','right','first','slate'] as const)console.log(['well ridden','badly ridden'][n],k,'longest run over 20 careers:',all.map(q=>q[n][k]).join(' '))
- const count=(v:string[])=>JSON.stringify(Object.fromEntries([...new Set(v)].map(k=>[k,v.filter(q=>q===k).length])));for(const n of [0,1])console.log(['well','badly'][n],count(many.flatMap(t=>t.nights.filter(q=>q.horse===n).map(q=>q.find))),count(many.flatMap(t=>t.nights.filter(q=>q.horse===n).map(q=>q.right))),count(many.flatMap(t=>t.mondays.filter(q=>q.horse===n).map(q=>q.text))))
+ const count=(v:string[])=>JSON.stringify(Object.fromEntries([...new Set(v)].map(k=>[k,v.filter(q=>q===k).length])));for(const n of [0,1])console.log(['well','badly'][n],count(many.flatMap(t=>t.nights.filter(q=>q.horse===n).map(q=>q.find))),count(many.flatMap(t=>t.nights.filter(q=>q.horse===n).map(q=>q.right))),count(many.flatMap(t=>t.nights.filter(q=>q.horse===n).map(q=>q.need))),count(many.flatMap(t=>t.nights.filter(q=>q.horse===n).map(q=>q.need+'/'+q.find+'='+q.right))),count(many.flatMap(t=>t.mondays.filter(q=>q.horse===n).map(q=>q.text))))
 }

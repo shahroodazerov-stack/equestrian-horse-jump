@@ -18,6 +18,7 @@ export const seat={
  lift:.035,        // and so much less over a fence, where he looks up and on
  land:.082,        // and more on the way down, where he sees his hands and the neck before the ground
  reach:.8,         // radians he looks further down for each metre that he is lifted over his hands, or they would leave the picture
+ lids:12,          // how quickly his eyes go up to a fence and come back when there is none any more, as at a halt
  after:18,         // how quickly that follows, in parts of the rest a second
  steady:.12,       // how much of the nod of the horse the eyes let through
  calm:{forward:.26,up:2.29,near:.27} // with reduced motion, where the lens keeps its old place in front of the face
@@ -43,7 +44,7 @@ export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
  let last=-1
- const high_=new Spring(),far_=new Spring(),beat=strides(),rise=lateRise(),gaze_=smoothly(['over'] as const),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
+ const high_=new Spring(),far_=new Spring(),near_=new Spring(),beat=strides(),rise=lateRise(),gaze_=smoothly(['over'] as const),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o,h=s[17]
   if(comfort)return {forward:seat.calm.forward,side:0,up:seat.calm.up+.85*h,down:Math.atan(1.02/11.74+.25*h/11.74),look:0,near:seat.calm.near,roll:0,wide:0}
@@ -66,7 +67,7 @@ export function saddle(){
   // Not at once: on the way down his face stays up while the horse sinks away, and the
   // horizon fell by three quarters of a percent of the picture in a hundredth of a second.
   const high=gaze_(t,cut,{over:[body-.97*h-.05,seat.after]}).over,meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.4)
-  const down=seat.down+seat.reach*.5*(high+Math.hypot(high,.02))-seat.lift*o.near+seat.land*(.4+.6*much)*meet-seat.steady*much*s[18]*(.35+.65*g.ground)
+  const down=seat.down+seat.reach*.5*(high+Math.hypot(high,.02))-seat.lift*near_.track(o.near,dt,seat.lids)+seat.land*(.4+.6*much)*meet-seat.steady*much*s[18]*(.35+.65*g.ground)
    +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.jar*hit
   return {forward,up,down,near:seat.near,
    side:.05*Math.tanh(eye.z/.2)*own+hard*ride.sway*b.sway,

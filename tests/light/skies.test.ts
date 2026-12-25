@@ -20,6 +20,8 @@ for(const [site,s] of stops.entries())for(const evening of [false,true]){
  assert.equal(plateFor(rain),30);assert.equal(plateFor(grey),31);assert.equal(plateFor(passed),evening?21:frontOf(bare).plate)
  assert.ok(rigFor(rain).sun<.2&&rigFor(grey).sun<.6,'no sun through a closed sky')
  assert.ok(rigFor(passed).sun>3,'after the shower the sun is back')
+ // How far the clouds are drawn out belongs to one plate, and the rain brings another.
+ assert.ok(rigFor(rain).relief===undefined&&(rigFor(grey).relief??1)>1)
  // Rain takes away the view, but where haze is the mood of the place there is little left to take.
  assert.ok(rigFor(rain).haze>Math.max(.0012,Math.min(rig.haze*1.5,.0015))&&moodOf(rain)==='grey')
  // Light on the ground, as the camera sees it: rain is dimmer than sun but never night.

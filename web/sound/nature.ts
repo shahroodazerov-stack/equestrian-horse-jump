@@ -1,0 +1,70 @@
+// Plays the open air of web/sound/air.ts with the recordings of public/sound/nature.mp3.
+// Until they have arrived it is quiet out there.
+import type {Course} from '../../content/courses'
+import {conditionsOf,weather,weatherAt} from '../light/conditions'
+import {atHome} from '../../content/home'
+import {bedsOf,callOf,covered,voicesOf,type Bed} from './air'
+import type {Packs} from './pack'
+import {awake,release} from './sounding'
+import {beat,yardOf} from './yard'
+// A bird, or something that somebody does in the yard.
+type Call={at:number,sound:string,take:number,db:number,pan:number,near:number}
+type Loop={ears:AudioBufferSourceNode[],both:ChannelMergerNode,gain:GainNode,pan:StereoPannerNode,db:number}
+const db=(v:number)=>10**(v/20)
+export class Nature{
+ private loops=new Map<Bed,Loop>()
+ private calls=new Map<AudioBufferSourceNode,AudioNode[]>()
+ private course?:Course
+ private next=0
+ private work=0
+ private base=0
+ private readonly now=weather()
+ constructor(private a:AudioContext,private out:AudioNode,private packs:Packs,private told?:(c:Call,at:number)=>void){}
+ // As often as the picture is drawn, with the state of the ride.
+ ride(s:ArrayLike<number>,c:Course){
+  if(!this.packs.count('summer')||!awake(this.a))return
+  const now=this.a.currentTime,t=s[0]/120,v=voicesOf(c),home=atHome(c)
+  // Another ride or a jump in time: the birds begin again where the ride is.
+  if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat)}
+  const w=weatherAt(conditionsOf(c),t,this.now),on=new Set<Bed>()
+  for(const l of bedsOf(c,s,w)){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
+  for(const [bed,l] of this.loops)if(!on.has(bed)){this.loops.delete(bed);this.end(l,1.2)}
+  if(v)for(;;this.next++){
+   const b=callOf(c,v,this.next,w.rain);if(this.next*v.every>t+.4||b&&b.at>t+.4)break
+   if(b&&b.at>=t)this.call(b,now+b.at-t,!!c.land||home)
+  }
+  if(home)for(;;this.work++){
+   const b=yardOf(this.work,s,covered(s,w),w.rain);if(this.work*beat>t+.4||b&&b.at>t+.4)break
+   if(b&&b.at>=t)this.call(b,now+b.at-t,b.sound==='neigh'||b.sound==='hammer')
+  }
+ }
+ private hold(bed:Bed,to:number,pan:number,now:number){
+  let l=this.loops.get(bed)
+  if(!l){
+   const takes=[0,1].map(i=>this.packs.take(bed,i));if(!takes[0]||!takes[1])return
+   const both=this.a.createChannelMerger(2),gain=this.a.createGain(),side=this.a.createStereoPanner();gain.gain.value=0;side.pan.value=pan
+   // One stretch for each ear. They begin somewhere else in every ride.
+   const ears=takes.map((q,i)=>{const n=this.a.createBufferSource();n.buffer=q!.buffer;n.loop=true;n.connect(both,0,i);n.start(now,((now+this.base)*(1+i)*7.3)%q!.buffer.duration);return n})
+   both.connect(gain).connect(side).connect(this.out);this.loops.set(bed,l={ears,both,gain,pan:side,db:-Infinity})
+  }
+  if(Math.abs(l.db-to)>.2){l.gain.gain.setTargetAtTime(db(to-this.packs.take(bed,0)!.loud),now,l.db===-Infinity?.9:.35);l.db=to}
+  l.pan.pan.setTargetAtTime(pan,now,.25)
+ }
+ private call(b:Call,at:number,woods:boolean){
+  const n=this.packs.count(b.sound),q=n?this.packs.take(b.sound,b.take%n):undefined;if(!q)return
+  const a=this.a,node=a.createBufferSource(),air=a.createBiquadFilter(),gain=a.createGain(),pan=a.createStereoPanner(),more:AudioNode[]=[air,gain,pan]
+  node.buffer=q.buffer;air.type='lowpass';air.Q.value=.4;air.frequency.value=4200+9000*b.near;gain.gain.value=db(b.db-q.loud);pan.pan.value=b.pan
+  node.connect(air).connect(gain).connect(pan).connect(this.out)
+  // The woods answer a little later, the more the farther away it is.
+  if(woods){const echo=a.createDelay(1),dull=a.createBiquadFilter(),wet=a.createGain();echo.delayTime.value=.14+.2*(1-b.near);dull.type='lowpass';dull.frequency.value=2600;wet.gain.value=.34-.16*b.near;pan.connect(echo).connect(dull).connect(wet).connect(this.out);more.push(echo,dull,wet)}
+  this.calls.set(node,more);node.onended=()=>{this.calls.delete(node);release(a,[[node,more]],.5)}
+  node.start(at);this.told?.(b,at)
+ }
+ private end(l:Loop,seconds:number){l.gain.gain.cancelScheduledValues(this.a.currentTime);l.gain.gain.setTargetAtTime(0,this.a.currentTime,seconds/5);release(this.a,l.ears.map((n,i)=>[n,i?[]:[l.both,l.gain,l.pan]]),seconds)}
+ private hush(seconds:number){const list=[...this.calls];this.calls.clear();for(const [,[,gain]] of list)(gain as GainNode).gain.setTargetAtTime(0,this.a.currentTime,seconds/4);if(list.length)release(this.a,list,seconds)}
+ // Quiet, without a click.
+ clear(seconds=.6){
+  for(const l of this.loops.values())this.end(l,seconds)
+  this.loops.clear();this.hush(seconds);this.course=undefined
+ }
+}

@@ -1,8 +1,10 @@
 // Everything a line may lean on, worked out in one place from the course, the
 // situation and the moments. A fact that is not known is left out, and then no
 // line that asks for it or speaks it can be chosen.
-import {label,len,type Course} from '../../content/courses'
+import {label,len,terrain,type Course} from '../../content/courses'
+import {jumpName,narrow} from '../../content/country'
 import {fenceKind,walk,type Jump,type Moment} from './moments'
+import {classOf} from './ring/classes'
 import type {Situation,Weather,Went} from './situation'
 
 export type Shape='vertical'|'oxer'|'water'|'double'|'treble'
@@ -16,7 +18,7 @@ export type Facts={
  // or the pause after it.
  phase?:'open'|'enter'|'ride'|'after'
  venue?:string,city?:string,land?:string,indoor?:boolean,sand?:boolean,light?:'day'|'evening'|'night',sky?:Weather,level?:number
- cls?:string,tall?:number,metres?:string,stage?:'first'|'second'|'jumpoff'|'only',limit?:number,efforts?:number,fences?:number
+ cls?:string,event?:string,part?:number,tall?:number,metres?:string,stage?:'first'|'second'|'jumpoff'|'only',limit?:number,efforts?:number,fences?:number
  // The course: what stands first and last, the numbers of the water and of the
  // treble, how many doubles, left and right turns, efforts in the last line.
  opens?:Shape,closes?:Shape,closeLabel?:string,water?:number,treble?:number,trebles?:number,doubles?:number,lefts?:number,rights?:number,rein?:'left'|'right',homeline?:number
@@ -60,8 +62,20 @@ export type Facts={
  // Strides inside the next combination, and what follows on the same line after
  // the next fence: its shape, its number, the strides to it and how they ride.
  nin?:number,nin2?:number,tshape?:Shape,tnum?:number,twalk?:number,tdist?:'long'|'short'|'fair'
+ // In the country. Fences have names there. `direct` is the straight way where there is
+ // also a longer one, `nchoice` that the next fence has both. `tfence`, `tnarrow` and
+ // `tchoice` say the same of a fence that follows it within a few strides, where nobody has
+ // time to speak. `mins` is a full minute that has just gone, `rise` the metres uphill to
+ // the next, `lmin` and `lsec` the time allowed.
+ fence?:string,narrow?:boolean,ford?:boolean,longer?:boolean,direct?:boolean,table?:boolean,midway?:boolean,mins?:number
+ nfence?:string,nnarrow?:boolean,nford?:boolean,nchoice?:boolean,nditch?:boolean,rise?:number,tfence?:string,tnarrow?:boolean,tchoice?:boolean
+ fordA?:number,fordB?:number,lmin?:number,lsec?:number,tmin?:number,tsec?:number
  // Later kinds: how strong, which side, and the cause.
  force?:number,side?:'left'|'right',cause?:string,stopWhy?:string
+ // How often he has fallen out of canter, and that he jumped this one from a trot.
+ trots?:number,trot?:boolean
+ // Seconds between the landing and the pole on the ground, when it rolled off that late.
+ after?:number
  // The end of the round. `downAt` names every fence that fell, `root` is the
  // reason when all of them fell for the same one, `roots` how many reasons.
  downAt?:string,root?:Why,roots?:number,hinds?:boolean
@@ -115,7 +129,7 @@ export function boardFacts(s:Situation,all:Way[],limit:number):Facts{
   f.dry=dry;f.run=run
   const prev=went[done-1],[a,b]=ranking(went)
   f.prev=family(prev.name);f.prevHorse=prev.horse;f.prevOut=!!prev.out;if(!prev.out)f.prevF=prev.faults;f.prevClear=!prev.out&&!prev.faults
-  if(!a.out){f.leader=family(a.name);f.leadHorse=a.horse;f.leadF=a.faults;f.leadT=a.time;f.leadClear=!a.faults
+  if(!a.out&&s.class.placed!==false){f.leader=family(a.name);f.leadHorse=a.horse;f.leadF=a.faults;f.leadT=a.time;f.leadClear=!a.faults
    if(b&&!b.out&&b.faults===a.faults)f.second=Math.round((b.time-a.time)*100)/100}
   f.late=went.filter(q=>!q.out&&q.time>limit).length
  }
@@ -156,7 +170,7 @@ export function compareFacts(j:Jump,clock:number,went:readonly Went[]):Facts{
 // --- The show and the pair ----------------------------------------------
 export function pairFacts(s:Situation):Facts{
  const {show,rider,horse}=s,cls=s.class,f:Facts={venue:show.venue,city:show.city,land:show.country,indoor:show.indoor,sand:show.sand,light:show.light,sky:show.weather,level:show.level,
-  cls:cls.name,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:family(rider.name),horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
+  cls:classOf(cls.name),event:cls.kind,part:cls.part,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:family(rider.name),horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
  if(rider.nation&&show.nation)f.home=rider.nation===show.nation
  if(rider.champion!==undefined)f.champion=rider.champion
  if(rider.form!==undefined)f.form=rider.form>=5?'up':rider.form<=-5?'down':undefined
@@ -192,6 +206,8 @@ export function jumpFacts(j:Jump,before:number|undefined,judged:boolean,evenly:n
  f.tempo=j.speed>evenly*1.14?'quick':j.speed<evenly*.97?'slow':'even'
  const why=j.touched||j.wet||judged?reason(j,judged):undefined;if(why)f.why=why
  if(j.report?.call)f.call=j.report.call
+ if(j.trot)f.trot=true
+ if(j.fell&&j.land&&j.fell-j.land>12)f.after=(j.fell-j.land)/120
  if(judged&&j.report?.saved!==undefined)f.saved=j.report.saved
  return f
 }
@@ -209,3 +225,16 @@ const inside=(w:Way,all:Way[]):Facts=>{
  return f
 }
 export const sinceFacts=(m:Moment):Facts=>({faults:m.faults,clean:m.faults===0&&!m.stops,stops:m.stops,clock:m.clock,pace:m.pace,ahead:m.pace<0?Math.round(-m.pace):undefined,behind:m.pace>0?Math.ceil(m.pace):undefined})
+// --- Across the country ---------------------------------------------------------
+// The cider press, and never the The fox.
+const named=(c:Course,i:number)=>'the '+jumpName(c,c.g[i]).replace(/^The /,'')
+export const trailFacts=(c:Course):Facts=>({...(c.fords?.length===2?{fordA:c.fords[0],fordB:c.fords[1]}:{}),lmin:Math.floor(c.limit/60),...(c.limit%60>9?{lsec:c.limit%60}:{})})
+// Who takes the longer way jumps a fence of its own, which follows the straight one in the list.
+export const overFacts=(c:Course,j:Jump):Facts=>{
+ const g=c.g[j.gate],longer=!!g.alt
+ return {at:label({...g,alt:0}),fence:named(c,j.gate),narrow:narrow(g),ford:!!c.fords?.includes(g.num),longer,direct:!longer&&!!c.g[j.gate+1]?.alt,table:g.k===4&&g.l>=1}
+}
+export const aheadFacts=(c:Course,w:Way,all:readonly Way[],from:readonly number[]):Facts=>{
+ const g=c.g[w.i],t=all[all.indexOf(w)+1],then=t&&t.room<48?{tfence:named(c,t.i),tnarrow:narrow(c.g[t.i]),tchoice:!!c.g[t.i+1]?.alt}:{tchoice:false}
+ return {...then,nfence:named(c,w.i),nnarrow:narrow(g),nford:!!c.fords?.includes(g.num),nchoice:!!c.g[w.i+1]?.alt,nditch:c.g.some(q=>q.num===g.num&&q.k===6),rise:Math.round(terrain(g.p[0],g.p[1])-terrain(from[0],from[1]))}
+}
