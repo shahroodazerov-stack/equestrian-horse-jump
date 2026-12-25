@@ -36,7 +36,7 @@ import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
 import {confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
-import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,spoken,stat,titleOf} from '../format'
+import {backHint,canterHint,dueling,eventLabel,hint,primary,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -58,8 +58,6 @@ import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page
 import {afterwards} from '../../career/watch/page'
 import {guestIn} from '../../career/home/guest'
 import {groundEvent} from './replay'
-import {bestOf} from '../../interface/clock'
-import {aim,clockDone} from '../../interface/clock-page'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 export function begin(again=false){
@@ -69,7 +67,7 @@ export function begin(again=false){
  const day=dayOf(app.course),version=ridingOn(app.course,day);if(day)app.tiredFrom=day.fatigue
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  // Once more the same: the ride before, or the one that is still going on.
- const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
+ const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id):undefined
  // The jump-off again: the first round stands as it was.
  const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
  page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
@@ -85,11 +83,11 @@ export function begin(again=false){
  app.run=make();let rolling=mayRoll(app.run,last)
  if(rolling&&!rollIn(app.run,last!)){rolling=false;app.run=make()}
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
- app.target=clocked()?aim()?.time:app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals())?.time:undefined
+ app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals())?.time:undefined
  hudView()
- const mine=clocked()?bestOf(app.disk,app.course.id):undefined,best=mine??(app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined)
+ const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
   const guest=guestIn(app.course),his=guest?.ride
-  app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best,!!mine):undefined;app.ghostPose=undefined
+  app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
   if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
   again=app.again=once
  // In a landscape the seats of that shot can stand behind a dune.
@@ -212,7 +210,6 @@ export function endRide(retired=false){
   if(!retired&&rideAway())verdict();else results()
   return
  }
- if(clocked())clockDone(app.lastResult)
  if(app.lastResult.steps.length){
   app.disk.rides.unshift(app.lastResult);app.disk.rides.length=Math.min(8,app.disk.rides.length)
   if(r.status===1){
@@ -223,11 +220,6 @@ export function endRide(retired=false){
  }
  if(app.course.mode===2&&r.status===1)keepBest(app.disk,app.lastResult)
  app.earned=[]
- if(clocked()){
-  app.outcome=undefined;persist()
-  if(!retired&&rideAway())verdict();else results()
-  return
- }
  honours(r)
  if(app.round){advance(app.round,r,app.run.s[12]);app.disk.session=app.round}
  if(app.course.entry){career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)));company()}

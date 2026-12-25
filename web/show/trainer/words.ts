@@ -11,9 +11,6 @@ const rows=(list:Record<string,string|readonly string[]>,now?:true):Row[]=>Objec
 export const words:readonly Row[]=[
  // --- In the saddle ---------------------------------------------------------------
  ...rows({
-  '{jump} Both legs, and he walks on.':['Both legs, and he walks on.','Close your legs, and off he goes.'],
-  'Press {jump} once, and he walks on.':'Just close both legs once, then he walks on.',
-  '* is waiting for you. {jump} Both legs.':['Take your time. He’s waiting for you.','He’s waiting for your legs. Both of them, and off you go.'],
   '{up} Walk on.':['And walk on.','Off you go, walk on.'],
   'Drag with the mouse to look around.':'Have a look round while he walks.',
   'The right stick looks around.':'Have a look round while he walks.',
@@ -192,6 +189,7 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  lesson8:'Nothing fell. I think you can go to a show.',
  fallen:'A few came down, that’s fine. Do that one again when you like.',
  once:'That one again. We’ll go back, and you ride it once more.',
+ one:'That one cost you. Look at it once more before you go again.',
  'one-early':'You asked too early there. Wait for the last stride.',
  'near-early':'It stayed up, but you asked a stride too soon.',
  'many-early':'You keep asking too soon. Wait until he’s there, and then ask.',

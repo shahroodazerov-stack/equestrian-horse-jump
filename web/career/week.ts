@@ -9,6 +9,7 @@ import * as K from '../career'
 import {inTime} from './onward'
 import {due,type Passed,type Plan,type Stop} from './plan'
 import type {Fact,Memory} from './facts'
+import {planLine} from './last/page'
 import {people} from '../../content/story/people'
 
 const lang=():Lang=>language==='de'?'de':'en'
@@ -28,7 +29,7 @@ export function truly(c:K.Career,p:Plan,stop:Stop):Why[]{
  })
 }
 // `about` is what the page says elsewhere already: each fact stands there once.
-export const reasons=(c:K.Career,p:Plan|undefined,id:string,m?:Memory,about?:string)=>{const q=p?.stops.find(q=>q.show===id);return q?truly(c,p!,q).filter(w=>!about||aboutOf(w)!==about).map(w=>because(w,namesOf(c,m),lang())):[]}
+export const reasons=(c:K.Career,p:Plan|undefined,id:string,m?:Memory,about?:string)=>{const q=p?.stops.find(q=>q.show===id),last=planLine(c,id);return last?[last]:q?truly(c,p!,q).filter(w=>!about||aboutOf(w)!==about).map(w=>because(w,namesOf(c,m),lang())):[]}
 const aboutOf=(w:Why)=>w.k==='raise'?'height'+w.h:w.k==='licence'?'licence':w.k==='tour'||w.k==='last'||w.k==='hope'?w.tour:''
 export const level=(s:Show)=>s.level?tr`${levels[s.level]} show`:tr`National show`
 

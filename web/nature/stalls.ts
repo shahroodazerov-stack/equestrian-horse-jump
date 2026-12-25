@@ -19,10 +19,14 @@ import {flutter} from './banners'
 import {breath,windShader} from './wind'
 import {print} from './crest'
 import {noise} from '../wild-relief'
+import {placeProp} from './props'
 
 const {sin,cos,PI,max,min,abs,floor,hypot,sign}=Math,tau=2*PI
 type Who=readonly [x:number,z:number,turn:number]
 // It draws itself and says who stands where: behind the counter first, then those who wait. turn 0 looks at the counter.
+// Real things on and beside it (web/nature/props.ts): written down while it is built, put up when its place is known.
+const real:(readonly [name:string,x:number,y:number,z:number,turn:number,size:number])[]=[]
+const thing=(name:string,x:number,y:number,z:number,turn=0,size=1)=>{real.push([name,x,y,z,turn,size])}
 type Stall=(k:Kit,low:boolean,q:()=>number)=>readonly Who[]
 const cream:C=[.62,.585,.49]
 // —— Cloth ——
@@ -58,7 +62,7 @@ const marquee=(green:C=[.040,.110,.060]):Stall=>(k,low,q)=>{
   // Sponge, scones under a glass, a pie with a slice out of it.
   for(const [x,r,h,t] of [[.05,.17,.13,[.50,.28,.085]],[.55,.16,.07,[.42,.22,.075]],[1.05,.17,.10,[.30,.13,.05]]] as const){turned(k,x,-.42,[[.05,.93],[.03,1.02],[r*1.35,1.04],[r*1.35,1.055],[0,1.056]],14,L.plain,[.62,.61,.57]);turned(k,x,-.42,[[r,1.056],[r*1.02,1.056+h*.45],[r*.98,1.056+h*.5],[r*1.01,1.056+h],[0,1.058+h]],16,L.stucco,t)}
   for(let i=0;i<9;i++)round_(k,1.55+.10*(i%3),.985+.0*i,-.55+.12*floor(i/3),.050,.040,.050,L.stucco,[.46,.29,.12],7,5);for(let i=0;i<4;i++)jarOf(k,2.02+.13*i,.93,-.40,([[.32,.02,.02],[.42,.20,.02],[.10,.015,.05],[.36,.24,.03]] as C[])[i],.05,.13)
-  board(k,3.35,.35,-.35,q);crate(k,3.0,0,-1.0,.62,.34,.42,grey,[[.42,.035,.02],[.46,.10,.03]],q);for(let i=0;i<2;i++)turned(k,-3.25+.5*i,.25,[[.14,0],[.16,.36],[.10,.46],[.10,.56],[.13,.58]],12,L.plain,[.36,.37,.37])
+  board(k,3.35,.35,-.35,q);thing('crate-apples',3.0,0,-1.0,.1);thing('crate-apples',3.02,.272,-1.02,-.08);for(let i=0;i<2;i++)thing('churn',-3.25+.52*i,0,.25+.1*i,1+i*2);thing('rolls',.05,.94,-.72,.5);thing('jug',2.35,.94,-.62,1.2)
   // Bunting along the front.
   for(let i=0;i<22;i++){const u=i/21,x=-3.5+7*u,y=2.18-.20*sin(((u*3)%1)*PI),c=([[.36,.020,.022],cream,[.030,.070,.20],[.48,.33,.06]] as C[])[i%4];k.tri([x-.10,y,.66],[x+.10,y,.66],[x+.01,y-.23,.68],H.cloth,c)}}
  return [[-1.7,-1.05,PI],[1.0,-1.1,PI],[-1.2,.75,0],[-.75,1.55,.2],[-1.3,2.3,-.1],[1.3,.85,.1],[2.3,1.4,1.9]]}
@@ -72,7 +76,7 @@ const wagon:Stall=(k,low,q)=>{
  trestle(k,-1.7,1.5,undefined,low);for(let i=0;i<(low?0:9);i++)cup(k,-1.45+i*.13,.92,-.34+.06*(i%2),i%2?[.07,.16,.24]:[.50,.49,.45],1.1)
  if(!low){turned(k,.05,-.40,[[.13,.92],[.15,.95],[.105,1.24],[.11,1.26],[.03,1.32],[0,1.33]],14,L.plain,[.055,.10,.15]);k.beam([.16,1.0,-.40],[.30,1.20,-.40],.035,L.plain,[.055,.10,.15]);for(let i=0;i<3;i++)round_(k,.55+.30*i,.99,-.42,.135,.075,.105,L.stucco,[.42,.25,.10],10,7);k.box(1.28,.97,-.40,.26,.09,.34,L.boards,oak);round_(k,1.28,1.06,-.40,.09,.055,.12,L.plain,[.52,.36,.09],10,6)}
  for(let i=0;i<9;i++){const a=i/9*tau;round_(k,3.1+.42*cos(a),.05,.25+.42*sin(a),.13,.10,.11,L.stucco,[.22,.215,.20],7,5)}for(let i=0;i<6;i++){const a=i*1.05;log(k,[3.1+.36*cos(a),.05,.25+.36*sin(a)],[3.1-.02*cos(a),.30,.25-.02*sin(a)],.045,6,[.055,.045,.04])}for(let i=0;i<3;i++){const a=i/3*tau+.3;k.beam([3.1+.72*cos(a),0,.25+.72*sin(a)],[3.1,1.75,.25],.045,L.boards,oak)}k.beam([3.1,1.72,.25],[3.1,.95,.25],.014,L.plain,iron);turned(k,3.1,.25,[[.10,.52],[.20,.58],[.22,.80],[.19,.92],[.21,.94]],12,L.plain,[.028,.028,.028])
- crate(k,-2.35,0,-.45,.62,.36,.44,grey,undefined,q);cask(k,2.05,0,-.75,.26,.72,low?9:14);log(k,[-3.0,.20,1.6],[-1.2,.22,2.1],.20,low?7:12,[.17,.12,.08])
+ thing('chest',-2.35,0,-.45,.1);thing('cask',2.1,0,-.80,.7,.92);thing('pail',2.72,0,-.35,.4);log(k,[-3.0,.20,1.6],[-1.2,.22,2.1],.20,low?7:12,[.17,.12,.08])
  return [[-.6,-.72,PI],[.35,.70,0],[.95,1.35,.2],[-1.55,.95,-.2],[2.35,1.1,2.1]]}
 const hut:Stall=(k,low,q)=>{
  const cane:C=[.40,.31,.135],n=low?10:26,z=-1.2,R=2.45,post=(x:number,Z:number,h:number)=>{limb(k,[[x,-.3,Z],[x+.02,h*.5,Z],[x,h,Z]],.062,.052,low?6:9,cane,.03,H.wood);for(let i=1;i<5;i++)turned(k,x,Z,[[.066,h*i/5-.015],[.074,h*i/5],[.066,h*i/5+.015]],8,L.plain,tone(cane,.6))}
@@ -99,7 +103,7 @@ const van:Stall=(k,low,q)=>{
  // The side is open: a shelf, a stove with two kettles, boards that dry against the van.
  k.box(-.05,.99,-.02,1.95,.045,.42,L.boards,fresh);awning(k,-1.08,.98,2.12,-.10,1.05,[.56,.33,.045],cream,low);if(!low){for(let i=0;i<8;i++)cup(k,-.85+.115*(i%8),1.012,.03+.04*(i%2),i%3?[.58,.56,.50]:[.10,.24,.26]);urn(k,.62,-.10,.62);for(let i=0;i<5;i++)jarOf(k,.05+.12*i,1.25,-.62,([[.36,.20,.06],[.12,.05,.02],[.50,.40,.22]] as C[])[i%3],.045,.13);for(let i=0;i<12;i++)round_(k,-1.0+1.9*i/11,1.72-.05*sin(i/11*PI*3)**2,-.12,.022,.028,.022,L.paper,[.60,.48,.28],6,5)}
  const surf=(x:number,Z:number,h:number,lean:number,spin:number,t:C,s:C,flat=false)=>{form(k,low?8:18,low?6:20,(u,v)=>{const a=u*tau,w=.27*sin(PI*min(1,v*.94+.045))**.62*(1-.12*v),X=w*cos(a),Y=h*v,O=.035*sin(a)+.10*(2*v-1)**4*(v>.5?1:.3);return flat?[x+Y-h/2,2.20+O,Z+X]:[x+X*cos(spin)+O*sin(spin),.03+Y*cos(lean),Z-X*sin(spin)+O*cos(spin)-Y*sin(lean)]},H.paint,(u)=>abs(cos(u*tau))<.16?s:t)};surf(-.2,z-.34,2.7,0,0,[.56,.53,.44],[.40,.06,.03],true);surf(-.1,z+.30,2.5,0,0,[.52,.20,.035],[.58,.55,.46],true);surf(1.45,.28,2.35,.17,.25,[.55,.52,.43],[.06,.16,.22]);surf(2.02,.40,2.05,.20,-.1,[.10,.26,.27],[.58,.55,.46]);for(const x of [-1.0,.7])k.box(x,2.13,z,.05,.07,1.45,L.plain,[.40,.40,.38])
- crate(k,-1.9,0,.35,.62,.34,.42,[.30,.28,.23],[[.24,.10,.06],[.30,.15,.08]],q);board(k,-2.55,.55,.35,q);for(let i=0;i<2;i++){const x=2.9+i*.95;k.box(x,.40,1.35,.55,.04,.50,H.cloth,i?[.52,.30,.04]:[.09,.22,.24]);k.face([x-.27,.42,1.12],[x+.27,.42,1.12],[x+.27,.98,.92],[x-.27,.98,.92],H.cloth,i?[.52,.30,.04]:[.09,.22,.24]);for(const a of [-.27,.27]){k.beam([x+a,0,1.55],[x+a,.62,1.05],.03,L.boards,fresh);k.beam([x+a,0,1.05],[x+a,.42,1.58],.03,L.boards,fresh)}}
+ thing('crate',-1.9,0,.35,.1);thing('crate-lemons',-1.88,.272,.34,-.05);board(k,-2.55,.55,.35,q);for(let i=0;i<2;i++){const x=2.9+i*.95;k.box(x,.40,1.35,.55,.04,.50,H.cloth,i?[.52,.30,.04]:[.09,.22,.24]);k.face([x-.27,.42,1.12],[x+.27,.42,1.12],[x+.27,.98,.92],[x-.27,.98,.92],H.cloth,i?[.52,.30,.04]:[.09,.22,.24]);for(const a of [-.27,.27]){k.beam([x+a,0,1.55],[x+a,.62,1.05],.03,L.boards,fresh);k.beam([x+a,0,1.05],[x+a,.42,1.58],.03,L.boards,fresh)}}
  return [[.05,.95,0],[-.45,1.65,.2],[.35,2.35,-.1],[-1.6,1.4,.6],[2.4,2.3,2.6]]}
 const tea:Stall=(k,low,q)=>{
  const wood:C=[.155,.098,.058],indigo:C=[.026,.040,.105],red:C=[.36,.026,.018],z=-1.05
@@ -120,7 +124,7 @@ const bar:Stall=(k,low,q)=>{
  const P_:readonly [number,number][]=[[-2.7,.55],[2.7,.55],[-2.6,-2.6],[2.6,-2.6]];for(const [x,Z] of P_)limb(k,[[x,-.3,Z],[x+.05,1.2,Z],[x-.02,2.55,Z]],.10,.075,low?6:11,post,.18,H.wood);for(const Z of [.55,-2.6])limb(k,[[-3.2,2.56,Z],[0,2.62,Z+.03],[3.2,2.58,Z]],.085,.075,low?6:10,post,.14,H.wood,true);for(let i=0;i<(low?5:9);i++){const x=-2.8+5.6*i/(low?4:8);limb(k,[[x,2.70,-3.0],[x+.04*sin(i),2.72,-1],[x,2.70,1.0]],.045,.035,low?5:7,post,.16,H.wood,true)}
  limb(k,[[-2.95,-.2,.75],[-2.85,.8,.60],[-2.60,1.7,.70],[-2.55,2.6,.50],[-1.6,2.80,.1],[-.2,2.78,-.4]],.085,.030,low?6:10,[.16,.115,.075],.3,H.wood);for(let i=0;i<(low?16:70);i++){const x=-3+6*q()*(.55+.45*q()),Z=-2.9+3.8*q();if(low||noise(x*.9+4,Z*.9)>.38)k.tuft(x,2.80+.10*q(),Z,.26+.20*q(),mix3(leaf,[.24,.17,.03],q()*.35),i*1.7,.55)}for(let i=0;i<(low?0:13);i++){const x=-2.6+5.2*q(),Z=-2.4+3*q(),y=2.52-.05*q();for(let j=0;j<14;j++){const v=j/14;round_(k,x+.055*(1-v)*cos(j*2.4),y-.26*v,Z+.055*(1-v)*sin(j*2.4),.026,.028,.026,H.horn,[.075,.020,.070],6,4)}}
  if(!low){for(let i=0;i<7;i++)bottle(k,-1.75+.125*i,1.045,-.30+.05*(i%2),i%3===1?[.30,.17,.03]:[.020,.045,.016]);for(let i=0;i<8;i++){const x=-.55+.12*i,Z=-.12+.07*(i%2);turned(k,x,Z,[[.035,1.046],[.006,1.052],[.006,1.12],[.036,1.15],[.040,1.21],[.032,1.235]],9,H.glass,i%2?[.16,.012,.022]:[.50,.42,.20])}k.box(.85,1.075,-.22,.52,.05,.30,L.boards,oak);round_(k,.75,1.14,-.22,.12,.06,.09,L.stucco,[.52,.36,.17],10,7);turned(k,1.0,-.20,[[.10,1.10],[.105,1.16],[0,1.165]],14,L.plain,[.58,.48,.24]);jarOf(k,1.35,1.045,-.25,[.10,.11,.03],.075,.20);lying(k,-2.05,1.05,-1.05,.24,.62,16,oak,.0)}
- crate(k,2.35,0,.05,.70,.36,.46,grey,[[.66,.48,.045],[.62,.44,.03]],q);cask(k,1.75,0,1.55,.33,.92,low?10:18);if(!low){bottle(k,1.68,.90,1.50,[.020,.045,.016]);cup(k,1.86,.90,1.62,[.44,.18,.08])}for(let i=0;i<3;i++){const x=-1.35+.85*i,Z=.52;turned(k,x,Z,[[.17,.66],[.18,.70],[0,.705]],10,L.boards,post);for(let j=0;j<3;j++){const a=j/3*tau+i;k.beam([x+.20*cos(a),0,Z+.20*sin(a)],[x+.09*cos(a),.67,Z+.09*sin(a)],.04,L.boards,post)}}board(k,-3.35,.9,.3,q)
+ thing('crate-lemons',2.40,0,.05,.1);thing('crate',2.42,0,-.45,.04);thing('basket-lemons',3.05,0,.30,.6);cask(k,1.75,0,1.55,.33,.92,low?10:18);if(!low){bottle(k,1.68,.90,1.50,[.020,.045,.016]);cup(k,1.86,.90,1.62,[.44,.18,.08])}for(let i=0;i<3;i++){const x=-1.35+.85*i,Z=.52;turned(k,x,Z,[[.17,.66],[.18,.70],[0,.705]],10,L.boards,post);for(let j=0;j<3;j++){const a=j/3*tau+i;k.beam([x+.20*cos(a),0,Z+.20*sin(a)],[x+.09*cos(a),.67,Z+.09*sin(a)],.04,L.boards,post)}}board(k,-3.35,.9,.3,q)
  return [[-.6,-.95,PI],[.9,-1.0,PI],[.55,.62,0],[1.25,1.0,-.6],[2.2,1.95,-1.9],[-.2,1.45,.1]]}
 const dram:Stall=(k,low,q)=>{
  const cloth:C=[.29,.245,.155],copper:C=[.52,.215,.095],z=-1.7,n=low?14:30
@@ -130,7 +134,7 @@ const dram:Stall=(k,low,q)=>{
  // The still: a copper pot on a ring of stones, its neck bends into the worm tub.
  turned(k,-1.35,z-.15,[[.46,.52],[.70,.62],[.78,.86],[.70,1.14],[.40,1.36],[.25,1.52],[.18,1.78],[.13,2.05]],n,H.glass,copper);limb(k,[[-1.35,2.02,z-.15],[-1.32,2.24,z-.15],[-1.10,2.36,z-.15],[-.70,2.26,z-.15],[-.25,1.72,z-.15],[-.10,1.42,z-.15]],.125,.050,low?8:16,copper,.0,H.glass);for(const y of [1.36,.74])turned(k,-1.35,z-.15,y>1?[[.415,1.33],[.43,1.36],[.40,1.39]]:[[.775,.71],[.795,.74],[.785,.77]],n,H.glass,tone(copper,.72));for(let i=0;i<12;i++){const a=i/12*tau;round_(k,-1.35+.66*cos(a),.24,z-.15+.66*sin(a),.21,.27,.18,L.stucco,tone([.23,.225,.215],.8+.4*q()),7,5)}cask(k,.05,0,z-.15,.52,1.35,low?10:20)
  // Two casks and a plank are the counter.
- for(const x of [-.9,1.6])cask(k,x,0,-.28,.34,.88,low?10:18);for(let i=0;i<3;i++)k.box(.35,.92,-.10-.19*i,3.7,.055,.185,L.boards,[.27,.185,.11],0,.85+.12*i);lying(k,2.15,0,z-.6,.36,.95,low?10:18,oak,.2);lying(k,2.95,0,z-.5,.36,.95,low?10:18,tone(oak,.85),-.1);lying(k,2.55,.62,z-.55,.36,.95,low?10:18,tone(oak,1.1),.05)
+ for(const x of [-.9,1.6])thing('cask',x,0,-.28,x*2);for(let i=0;i<3;i++)k.box(.35,.92,-.10-.19*i,3.7,.055,.185,L.boards,[.27,.185,.11],0,.85+.12*i);lying(k,2.15,0,z-.6,.36,.95,low?10:18,oak,.2);lying(k,2.95,0,z-.5,.36,.95,low?10:18,tone(oak,.85),-.1);lying(k,2.55,.62,z-.55,.36,.95,low?10:18,tone(oak,1.1),.05)
  if(!low){for(let i=0;i<5;i++)bottle(k,-1.15+.15*i,.95,-.36,[.33,.145,.015],.30);for(let i=0;i<10;i++){const x=-.2+.115*i;turned(k,x,-.16+.06*(i%2),[[.026,.95],[.034,.96],[.038,1.02],[.030,1.055]],9,H.glass,[.40,.20,.03])}turned(k,1.45,-.25,[[.06,.95],[.085,1.0],[.075,1.10],[.055,1.15],[.065,1.17]],12,L.stucco,[.32,.27,.20]);for(let j=0;j<5;j++)for(let i=0;i<6-j;i++)k.box(-2.75+(i-(5-j)/2)*.21,.055+j*.10,-.35+.03*q(),.20,.09,.42,L.thatch,[.055,.037,.024],.08*(q()-.5),.8+.5*q());drop(k,[1.25,0,.02],[2.05,0,.02],.30,.95,(u,v)=>(floor(u*9)%3===0)!==(floor(v*7)%3===0)?[.030,.060,.045]:floor(u*18)%7===0||floor(v*14)%6===0?[.36,.045,.035]:[.035,.045,.095],low,3,.02)}
  return [[-.1,-.95,PI],[.25,.72,0],[.85,1.15,.2],[-.75,.9,-.3],[1.7,1.9,2.8]]}
 const trailer=(low_:C,high:C,stripe:C,tins:readonly C[]):Stall=>(k,low,q)=>{
@@ -159,10 +163,11 @@ export function stalls(root:T.Object3D,r:Relief,low:boolean){
  set.forEach((build,i)=>{const g=c.g.find(g=>g.num===waters[i]&&!g.alt&&g.part<2);if(!g)return
   // It wants dry ground under all of it, and nobody rides through a queue.
   const spot=[...places.slice(i),...places.slice(0,i)].flatMap(([s,z])=>[15.2,17.4,20].map(x=>[s,z,x] as const)).find(([s,z,x])=>[-4,0,4].every(a=>[-3,0,3].every(b=>{const [X,V]=at(g,s*(x+b),z+a);return dry(r,X,V,.8)&&lane.every(p=>hypot(p[0]-X,p[1]-V)>6.5)})));if(!spot)return
-  const [s,z,x]=spot,[X,V]=at(g,s*x,z),[ax,av]=at(g,0,z*.55),turn=Math.atan2(ax-X,-(av-V)),cs=cos(turn),sn=sin(turn),own=new Kit(),all=new Kit(),solid=solidOf(all);own.far=low;const who=build(own,low,q)
+  const [s,z,x]=spot,[X,V]=at(g,s*x,z),[ax,av]=at(g,0,z*.55),turn=Math.atan2(ax-X,-(av-V)),cs=cos(turn),sn=sin(turn),own=new Kit(),all=new Kit(),solid=solidOf(all);own.far=low;real.length=0;const who=build(own,low,q)
   // The ground is never level: what stands on it follows, what hangs keeps its height.
   const world=(a:number,b:number)=>[X+a*cs+b*sn,-V-a*sn+b*cs] as const,base=r.height(X,V),Y=(a:number,b:number)=>{const [u,w]=world(a,b);return r.height(u,-w)}
   for(let i=0;i<own.p.length;i+=3){const [a,y,b]=[own.p[i],own.p[i+1],own.p[i+2]],[u,w]=world(a,b),foot=max(0,1-max(0,y)/1.4);all.p.push(u,base+y+(foot>0?(Y(a,b)-base)*foot:0),w);solid.push(a,y,b);all.n.push(own.n[i]*cs+own.n[i+2]*sn,own.n[i+1],-own.n[i]*sn+own.n[i+2]*cs)}for(const v of own.m)all.m.push(v);for(const v of own.c)all.c.push(v)
+  for(const [name,a,y,b,spin,size] of real){const [u,w]=world(a,b);placeProp(root,name,u,y>0?base:Y(a,b),w,turn+spin,{up:y,size})}
   const geo=withSolid(all),o=new T.Mesh(geo,crafted(.35));o.name='Stall '+g.num;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?150:260;root.add(o)
   who.slice(0,low?3:9).forEach(([a,b,t],i)=>{const [u,w]=world(a,b),yaw=turn+PI+t;roster.push({x:u,y:r.height(u,-w),z:w,yaw,size:.95+.08*q(),phase:q()*6.28,shade:1,stand:true,who:cast.country[(g.num*3+i*5)%12],dyed:true})})
   for(const [a,b,h] of i?[[-4.6,.9,4.6]]:[[4.9,1.3,5.3],[-5.4,.2,4.7]]){const [u,w]=world(a,b);flags.push({x:u,y:r.height(u,-w),z:w,h,seed:q()})}

@@ -7,6 +7,8 @@ import {Matrix4,Vector3} from 'three'
 import {Run} from '../../web/run'
 import {follow} from '../../web/horse/life'
 import type {Actor} from './seat-kit'
+import {St} from '../../content/ride-events'
+import {aidsLength,aidsOf,trackAids} from '../../web/people/ride-aids'
 const deg=180/Math.PI,z=new Vector3()
 const lie=(m:Matrix4)=>{z.setFromMatrixColumn(m,2).normalize();return [Math.asin(-z.y)*deg,-Math.atan2(z.x,z.z)*deg]}
 export type Behind=ReturnType<typeof behind>
@@ -24,10 +26,17 @@ const cores:Record<string,WebAssembly.Module>={}
 export const core=(version:number)=>{const f=version<5?'ride-v4':version<22?'ride':'ride'+version;return cores[f]??=new WebAssembly.Module(readFileSync('public/'+f+'.wasm'))}
 // A ride as it lies in a save, or as quick.mjs takes it with ride=FILE.
 export function savedRide(file:string){const d=JSON.parse(readFileSync(file,'utf8'));return new Run(core(d.version),d.c,d.horse,d.help,d.fatigue,d.start,d)}
-// The same words to horse and rider as in the game. The events come with it.
-export function poseOf(actor:Actor,run:Run,tick:number){
+// The same words to horse and rider as in the game. The events come with it. laid is a state of the horse and of
+// the aids that is laid over the ride, {"Against":.8,"ReinL":1}, as if it had been so for two seconds.
+const calm={Flow:0,ReinL:.5,ReinR:.5,Leg:0,Weight:0,Frame:.47,Forehand:0,Hang:0,Against:0,Perch:0}
+export function poseOf(actor:Actor,run:Run,tick:number,laid?:Partial<Record<keyof typeof St,number>>){
  if(run.s[0]!==tick)run.seek(tick)
- const s=run.s;if(run.version>=22)follow(actor.way,run.rec,s)
- actor.pose(s,tick/120,0,run.sinceTouchdown(s),false,run.prepared,run.leanAt(s),run.lookAt(s),run.version,run.shoesAt(s))
+ let s=run.s,look=run.lookAt(s);if(run.version>=22)follow(actor.way,run.rec,s)
+ if(laid){
+  s=s.slice();for(const [k,v] of Object.entries({...calm,...laid}))s[St[k as keyof typeof St]]=v
+  const a:number[]=Array(aidsLength).fill(0);for(let i=0;i<240;i++)trackAids(a,s)
+  look={...look,rider:{...look.rider!,aids:aidsOf(a)}}
+ }
+ actor.pose(s,tick/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(run.s),look,run.version,run.shoesAt(run.s))
  return s
 }

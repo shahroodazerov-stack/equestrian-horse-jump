@@ -1,12 +1,12 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
 import {poolCamera} from '../web/water-mirror'
-import {formerly} from '../content/circuit'
+import {coursesAt} from '../content/circuit'
 
 const camera=new T.PerspectiveCamera()
 let checks=0,worst=0
 for(let site=0;site<10;site++){
- const course=formerly(site)[3]
+ const course=coursesAt(site)[3]
  const gates=course.g.filter(g=>g.k===2)
  assert(gates.length)
  for(const g of gates){

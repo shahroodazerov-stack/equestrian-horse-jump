@@ -96,7 +96,8 @@ export class Lines{
   if(apex){
    const late=apex.past>.12,early=apex.past<-.12
    line('top','fine dash',past&&!near&&tick>=apex.tick&&(late||early),()=>[apex.at,[apex.at[0],apex.at[1]-1.2,apex.at[2]]])
-   tip('top',late||early?'bad':'',past&&!near&&tick>=apex.tick&&(late||early||!high),apex.at,`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
+   // Straight above the place and over the head of the rider: this is the picture that everybody waits for.
+   tip('top',late||early?'bad':'',past&&!near&&tick>=apex.tick&&(late||early||!high),high?apex.at:[apex.at[0],apex.at[1]+overHead,apex.at[2]],`<b>${tr`Highest point`}</b><span>${late?tr`${apex.past.toFixed(2)} m behind`:early?tr`${(-apex.past).toFixed(2)} m too early`:tr`over the middle`}</span>`,0,-1)
   }
   // The hoof at the rail, and how far it was from going clear.
   if(hoof){
@@ -117,6 +118,8 @@ export class Lines{
   this.shown=text;this.text.textContent=text
  }
 }
+// Metres from the middle of the horse's body in the air to the top of the helmet.
+const overHead=1.75
 const path=(l:(Spot|undefined)[])=>{let s='',pen=false;for(const p of l){if(!p){pen=false;continue}s+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);pen=true}return s}
 const ground=(film:Stock,a:number,b:number,step:number)=>{const l:At[]=[];for(let t=a;t<b;t+=step)l.push(film.body(t));l.push(film.body(b));return l.map(p=>[p[0],.03,p[2]] as At)}
 // A ring that always faces the lens.

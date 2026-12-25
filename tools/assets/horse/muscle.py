@@ -1,6 +1,8 @@
 """python3 muscle.py [OUT] [size]
 The forms under the skin, painted from the finished body.
-form.webp: slope along the hair, slope across it, hollow to ridge.
+form.webp: the horse at rest. Slope along the hair, slope across it, hollow to ridge.
+work.webp: the same horse with every muscle as hard as it gets. The game goes from one to
+the other, each muscle for itself (web/horse/muscles.ts, tense_ in web/hide.ts).
 
 The sculpt has its muscles, but a real coat shows them more plainly than an
 evenly lit surface does. First its own forms are carried further, then what
@@ -20,41 +22,15 @@ RANGE=.45     # steepest slope the picture can hold; web/hide.ts multiplies by i
 # groove. lip raises the left bank of the line, as where one belly lies over
 # the next; a negative lip raises the right one.
 LINES=[
- # shoulder: groove in front of the blade, its spine, and the back of it
- ([(.44,1.625),(.52,1.545),(.61,1.46),(.70,1.375),(.775,1.29)],-3.2,20,-3.6,17,-.5),
- ([(.355,1.525),(.43,1.475),(.51,1.405),(.585,1.325),(.645,1.245)],3.8,19,1.2,17,0),
- ([(.415,1.555),(.50,1.495),(.585,1.42),(.66,1.335),(.715,1.255)],-.5,16,-1.7,15,0),
- ([(.435,1.40),(.51,1.335),(.575,1.265),(.62,1.205)],-.4,18,-2.0,16,0),
- # triceps: hind edge, long head from lateral head, and the deltoid over it
- ([(.330,1.44),(.335,1.33),(.352,1.22),(.385,1.115),(.425,1.045)],-1.6,26,-3.6,17,.7),
- ([(.655,1.215),(.60,1.165),(.545,1.135),(.49,1.10),(.445,1.05)],-2.4,18,-2.4,13,-.6),
- ([(.525,1.285),(.555,1.235),(.595,1.19),(.635,1.165)],-.8,14,-1.8,12,.4),
- ([(.70,1.235),(.665,1.17),(.635,1.105),(.625,1.045)],-2.2,17,-1.8,14,.5),
- ([(.785,1.235),(.75,1.17),(.705,1.11),(.665,1.05)],-1.0,16,-2.2,14,-.5),
- # neck: jugular groove, the brachiocephalic muscle, splenius and rhomboid
- ([(1.005,1.775),(.955,1.665),(.905,1.555),(.865,1.45),(.828,1.35)],-3.2,15,-4.0,16,.5),
- ([(1.01,1.945),(.955,1.825),(.90,1.70),(.845,1.58),(.80,1.47),(.765,1.37)],-2.0,20,-2.6,18,.4),
- ([(1.02,2.005),(.92,1.925),(.80,1.825),(.68,1.715),(.575,1.605)],-1.2,30,-1.8,26,.3),
- ([(.82,1.72),(.74,1.63),(.67,1.535),(.63,1.475)],-.5,26,-1.6,22,-.3),
- # croup and quarter
- ([(-.405,1.535),(-.45,1.49),(-.475,1.42)],1.2,24,.4,26,0),
- ([(-.455,1.455),(-.525,1.335),(-.575,1.215),(-.60,1.105),(-.595,1.02)],-2.4,26,-2.0,18,.4),
- ([(-.585,1.575),(-.655,1.485),(-.695,1.385)],-1.6,34,-.3,34,.4),
- ([(-.750,1.27),(-.730,1.17),(-.70,1.09)],-.3,26,-1.6,22,.4),
- ([(-.80,1.545),(-.862,1.435),(-.880,1.31),(-.858,1.185),(-.815,1.07),(-.772,.965),(-.755,.90)],-1.6,28,-2.6,21,.4),
- ([(-.945,1.24),(-.918,1.13),(-.862,1.01),(-.815,.92)],-.5,22,-.9,18,.3), # the form itself has it since quarters.py
+ # the spine of the shoulder blade, and the point of the hip with the hollow behind it
+ ([(.355,1.525),(.43,1.475),(.51,1.405),(.585,1.325),(.645,1.245)],1.6,16,.6,15,0),
+ ([(-.418,1.560),(-.428,1.515),(-.436,1.462),(-.448,1.415)],3.4,30,1.6,26,0),
+ # jugular groove
+ ([(1.005,1.775),(.955,1.665),(.905,1.555),(.865,1.45),(.828,1.35)],-1.0,17,-1.6,18,.3),
  # stifle: the ends of the thigh muscles over the knee-cap and its ligaments
  ([(-.545,1.105),(-.515,1.055),(-.492,1.00)],-2.0,12,-2.2,10,0),
  ([(-.515,1.00),(-.525,.95),(-.545,.90)],2.0,9,1.4,8,0),
  ([(-.545,1.00),(-.560,.945),(-.580,.895)],-1.8,9,-1.4,8,0),
- # gaskin
- ([(-.605,.905),(-.665,.815),(-.725,.725),(-.775,.635)],-2.4,12,-2.2,9,.5),
- ([(-.685,.895),(-.745,.80),(-.790,.715),(-.822,.63)],-2.8,12,-2.4,9,.5),
- ([(-.775,.87),(-.822,.785),(-.853,.70),(-.872,.625)],-3.4,14,-3.0,10,.3),
- # forearm
- ([(.605,1.005),(.603,.89),(.610,.78),(.622,.665),(.630,.61)],-2.2,14,-1.8,9,.5),
- ([(.548,.99),(.556,.88),(.572,.77),(.592,.66),(.600,.60)],-2.0,12,-1.6,8,.4),
- ([(.488,.965),(.508,.865),(.535,.765),(.560,.665),(.570,.605)],-1.8,12,-1.4,8,.4),
  # tendons behind the cannon bones
  ([(.612,.475),(.609,.39),(.606,.31),(.602,.235)],-2.2,6.5,-1.8,6,.3),
  ([(.590,.465),(.587,.38),(.584,.30),(.583,.235)],-1.5,5.5,-1.3,5,.3),
@@ -63,7 +39,7 @@ LINES=[
  # the edge of the ribs, the hollow of the flank and the fold to the stifle
  ([(.19,1.075),(.06,1.075),(-.08,1.105),(-.20,1.155),(-.295,1.225),(-.355,1.315)],1.0,26,2.4,20,0),
  ([(-.315,1.485),(-.375,1.43),(-.405,1.36),(-.418,1.285)],-2.6,34,-2.2,26,0),
- ([(-.405,1.215),(-.433,1.145),(-.452,1.08),(-.468,1.02)],2.6,13,2.2,11,0),
+ ([(-.405,1.215),(-.433,1.145),(-.452,1.08),(-.468,1.02)],1.3,18,1.6,14,0),
  ([(.35,1.13),(.37,1.075),(.40,1.035)],-1.8,12,-2.0,10,0),
 ]
 # The last ribs run back and down. Fainter towards the front, where the latissimus covers them.
@@ -101,7 +77,7 @@ VEINS=[
 HEAD=[
  ([(1.135,1.905),(1.180,1.862),(1.218,1.805),(1.250,1.745),(1.279,1.688)],2.2,12.5,2.0,9.5,0),
  ([(1.165,1.856),(1.204,1.794),(1.235,1.736),(1.264,1.680)],-1.1,12,-1.3,10,0),
- ([(1.222,1.868),(1.236,1.890),(1.262,1.901),(1.287,1.888),(1.302,1.862)],1.5,9,1.2,8,0),
+ ([(1.222,1.868),(1.236,1.890),(1.262,1.901),(1.287,1.888),(1.302,1.862)],.8,12,.6,11,0),
  ([(1.150,1.962),(1.185,1.937),(1.217,1.906)],1.5,14,1.2,11,0),
  ([(1.318,1.800),(1.345,1.730),(1.374,1.660),(1.400,1.600)],-1.7,13,-2.0,12,.5),
  ([(1.292,1.775),(1.318,1.705),(1.350,1.635),(1.388,1.575),(1.425,1.553)],1.5,11,1.2,5.5,0),
@@ -111,19 +87,61 @@ HEAD=[
  ([(1.228,1.625),(1.258,1.575),(1.290,1.530)],-1.0,11,-.8,8,0),
  ([(1.397,1.572),(1.386,1.535),(1.389,1.495)],1.2,8,1.0,7,0),
 ]
-LINES+=HEAD
-# Whole bellies that rise as the horse works: middle, half axes, turn, height in millimetres.
-BELLIES=[((.565,1.12),(.115,.062),24,2.6),((.545,1.335),(.13,.05),-43,2.2),((.665,1.375),(.13,.040),-46,2.2),((.405,1.22),(.045,.105),8,1.8),
- ((-.80,1.27),(.060,.17),-2,3.2),((-.665,1.17),(.062,.13),-12,2.2),((-.525,1.18),(.045,.12),-12,1.8),((-.56,1.52),(.12,.06),-14,2.0),((-.905,1.20),(.034,.15),6,2.4),
- ((-.70,.80),(.033,.085),32,2.2),((-.775,.775),(.024,.075),26,1.6),((.632,.87),(.022,.095),0,2.0),((.578,.86),(.018,.095),5,1.4),((.525,.87),(.02,.085),9,1.4),
- ((.80,1.185),(.05,.07),0,2.0),((.90,1.86),(.16,.045),44,1.2),
+# On a dry head every one of them shows, as a soft swelling and never as a cord.
+LINES+=[(l,1.35*a,1.15*w,1.35*b,1.15*v,q) for l,a,w,b,v,q in HEAD]
+# THE MUSCLES THEMSELVES, each as the line its belly follows with half a width at every point.
+# Every place on the skin belongs to the muscle whose line is nearest, measured in widths, and
+# between two of them lies a groove: bellies that fill the space and press against each other, as
+# on a flayed horse, instead of strokes drawn on an egg. Points are ahead and up on the side of the
+# standing horse; from "back" and "front" they are out from the middle and up.
+# name, seen from, line, half widths, height in mm at rest and when it works, fibres 0 to 1
+MUSCLES=[
+ ('gluteus medius','side',[(-.36,1.535),(-.47,1.525),(-.60,1.485),(-.70,1.41),(-.745,1.335)],[.050,.095,.120,.085,.045],2.4,5.6,1),
+ ('tensor fasciae latae','side',[(-.470,1.425),(-.500,1.32),(-.535,1.20),(-.560,1.09),(-.555,1.01)],[.036,.054,.058,.046,.026],2.4,6.0,.5),
+ ('biceps femoris, before','side',[(-.775,1.485),(-.800,1.38),(-.785,1.26),(-.725,1.14),(-.650,1.045),(-.585,.975)],[.040,.062,.074,.070,.056,.034],3.0,7.5,1),
+ ('biceps femoris, behind','side',[(-.850,1.40),(-.875,1.29),(-.862,1.17),(-.805,1.055),(-.735,.955),(-.680,.885)],[.030,.043,.048,.046,.038,.026],3.4,8.0,.9),
+ ('semitendinosus','back',[(-.115,1.485),(-.158,1.385),(-.178,1.26),(-.178,1.13),(-.160,1.01),(-.150,.90),(-.146,.80)],[.034,.046,.050,.046,.038,.028,.018],4.2,9.0,1),
+ ('semimembranosus','back',[(-.062,1.340),(-.082,1.24),(-.090,1.13),(-.092,1.03),(-.098,.94)],[.036,.044,.046,.042,.030],3.2,7.0,.6),
+ # gaskin
+ ('long extensor','side',[(-.585,.925),(-.640,.835),(-.705,.74),(-.765,.645)],[.026,.038,.030,.016],2.6,5.0,.4),
+ ('lateral extensor','side',[(-.655,.900),(-.705,.815),(-.760,.72),(-.800,.64)],[.018,.024,.019,.011],2.0,4.0,0),
+ ('deep flexor','side',[(-.715,.885),(-.765,.79),(-.808,.70),(-.835,.63)],[.018,.024,.019,.012],2.0,4.0,0),
+ ('gastrocnemius','side',[(-.775,.905),(-.815,.82),(-.850,.73),(-.880,.63)],[.026,.025,.017,.010],2.2,5.0,0),
+ # shoulder and arm
+ ('supraspinatus','side',[(.475,1.605),(.575,1.505),(.670,1.40),(.745,1.31),(.785,1.25)],[.026,.036,.040,.038,.026],2.0,4.8,.6),
+ ('infraspinatus','side',[(.405,1.545),(.500,1.455),(.590,1.355),(.665,1.265)],[.030,.046,.044,.028],2.0,4.6,.6),
+ ('deltoid','side',[(.470,1.370),(.545,1.295),(.615,1.215),(.650,1.155)],[.022,.032,.030,.020],1.8,4.4,.5),
+ ('triceps, long head','side',[(.375,1.400),(.405,1.300),(.430,1.200),(.450,1.110),(.450,1.055)],[.048,.072,.074,.056,.032],3.6,8.5,1),
+ ('triceps, outer head','side',[(.655,1.190),(.590,1.170),(.520,1.125),(.465,1.065)],[.024,.040,.040,.024],1.8,3.6,.6),
+ ('brachialis','side',[(.700,1.180),(.672,1.115),(.645,1.045)],[.018,.024,.020],.9,1.8,0),
+ ('biceps and brachiocephalic end','side',[(.795,1.260),(.770,1.170),(.725,1.090),(.680,1.030)],[.030,.042,.038,.024],1.8,4.0,.3),
+ ('latissimus','side',[(.10,1.36),(.22,1.27),(.31,1.18)],[.070,.075,.045],.8,2.0,.4),
+ # neck
+ ('brachiocephalic','side',[(1.030,1.880),(.965,1.745),(.900,1.590),(.845,1.440),(.805,1.310)],[.028,.042,.048,.046,.034],1.9,4.4,.4),
+ ('sternocephalic','front',[(-.075,1.700),(-.075,1.580),(-.070,1.460),(-.060,1.340)],[.024,.030,.032,.026],1.3,3.0,.3),
+ ('splenius','side',[(1.020,1.985),(.905,1.880),(.780,1.770),(.660,1.670),(.560,1.590)],[.038,.066,.078,.066,.038],1.7,4.6,.8),
+ ('rhomboid','side',[(.930,2.000),(.800,1.905),(.660,1.800),(.520,1.695)],[.028,.036,.036,.026],1.2,2.6,.3),
+ ('neck part of the serratus','side',[(.830,1.640),(.755,1.565),(.690,1.480)],[.034,.046,.034],1.4,3.4,.7),
+ # breast, from ahead
+ ('descending pectoral','front',[(-.050,1.300),(-.075,1.200),(-.100,1.090),(-.130,1.000)],[.040,.064,.062,.040],2.4,5.5,.4),
+ # forearm
+ ('radial extensor','side',[(.652,1.020),(.655,.900),(.650,.780),(.640,.660)],[.024,.029,.022,.012],2.4,4.4,.2),
+ ('common extensor','side',[(.612,1.010),(.614,.890),(.618,.770),(.620,.660)],[.014,.017,.013,.008],1.8,3.0,0),
+ ('outer ulnar','side',[(.568,.995),(.572,.880),(.582,.770),(.592,.660)],[.018,.021,.016,.009],1.8,3.2,0),
+ ('ulnar flexor','side',[(.515,.975),(.530,.870),(.550,.760),(.568,.660)],[.022,.022,.016,.009],1.8,3.2,0)]
+# Two bellies of one muscle under one sheet: the furrow between them is only guessed at. Deep, it was a black slot in the thigh.
+TWINS=[i for i,m in enumerate(MUSCLES) if m[0].startswith('biceps femoris')]
+# What rises or sinks as a whole: middle, half axes, turn, height in millimetres.
+BELLIES=[((-.372,1.425),(.040,.085),-12,-5.0),((-.700,1.335),(.045,.045),0,2.0),((-.905,1.375),(.040,.060),10,2.4),
+ ((.405,1.02),(.030,.035),0,1.6),((.785,1.265),(.030,.040),0,2.0),((.90,1.86),(.16,.045),44,.6),
  # the hollow over the eye, and the chewing muscle
- ((1.212,1.927),(.019,.031),-38,-4.6),((1.115,1.775),(.062,.105),-20,1.8)]
+ ((1.212,1.927),(.020,.033),-38,-7.0),((1.115,1.775),(.062,.105),-20,1.8)]
 def crinkle(X,N,T,B):
     """Small folds and lumps of the skin a finger's width apart, as slopes along
-    and across the hair. Most on the neck, in front of the flank, at elbow and stifle."""
+    and across the hair. Only behind the elbow and in the fold of the flank: all over the horse they were
+    clouds of light and shade a hand wide, as on suede."""
     x,y=X[:,0],X[:,1];at=lambda c,r:np.exp(-((x-c[0])/r[0])**2-((y-c[1])/r[1])**2)
-    much=.34+.55*at((.86,1.60),(.17,.26))+.8*at((.66,1.10),(.16,.16))+.9*at((.36,1.08),(.10,.12))+1.0*at((-.42,1.16),(.10,.17))+.6*at((-.62,.98),(.14,.12))+.5*at((-.86,1.12),(.10,.2))
+    much=.45*at((.37,1.06),(.06,.08))+.22*at((-.42,1.10),(.05,.09))
     much*=ease(.50,.80,y)*(1-ease(1.0,1.10,x+.2*(y-1.8))*(y>1.4));much*=.62+.55*wander(X,51,13.);sx=np.zeros(len(X));sy=np.zeros(len(X));r=np.random.default_rng(23)
     # Folds run mostly across the hair, bent by slower waves, with sharp floors and round backs.
     for wave,h,stretch,n in ((.030,.50,.55,7),(.017,.30,.65,8),(.0095,.13,.9,8)):
@@ -183,15 +201,52 @@ class Forms:
         for (cx,cy),(rx,ry),turn,h in BELLIES:
             a=np.radians(turn);x,y=X[:,0]-cx,X[:,1]-cy;p_,q_=(np.cos(a)*x+np.sin(a)*y)/rx,(-np.sin(a)*x+np.cos(a)*y)/ry;r2=p_*p_+q_*q_;o+=h*1e-3*np.exp(-r2*.9)*side
         return o+v,v
+    def bodies(s,X,N,work):
+        """Height of the muscles over the skin and how it changes from place to place, at rest or at work."""
+        best=np.full(len(X),-9.);next_=best.copy();g1=np.zeros_like(X);g2=g1.copy();H=np.zeros(len(X));side=np.zeros(len(X));reach=np.zeros_like(X);fibre=np.zeros(len(X));turn=np.zeros(len(X));whole=np.zeros(len(X));other=np.zeros(len(X));who=np.full(len(X),-1);whom=who.copy()
+        soft=.30 if work else .36;steep=.86 if work else 1.05;deep_=.62 if work else .78  # a groove is a wide soft valley between two rounds: as narrow as it was the shoulder wore plates
+        for i,(name,eye,line,wide,rest,hard,fan) in enumerate(MUSCLES):
+            l,u=curve(line,.003);w=np.interp(u,np.r_[0,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]/np.linalg.norm(np.diff(line,axis=0),axis=1).sum(),np.array(wide)*1.22)*np.minimum(1,.30+.70*np.minimum(ease(-.04,.20,u),ease(1.04,.82,u)))  # it ends in a sinew
+            # The line lies on the skin that this eye sees. The bellies wander a little, as they do in life.
+            l=l+.0025*np.stack([wander(l,200+i,25.),wander(l,260+i,25.)],1)
+            if eye=='side':P=np.c_[l,s.skin(l)]
+            else:
+                way=1. if eye=='back' else -1.;o=np.c_[np.full(len(l),-3.*way),l[:,1],l[:,0]];loc,ray,_=s.ray.intersects_location(o,np.tile([way,0,0],(len(l),1)),multiple_hits=False);x=np.full(len(l),np.nan);x[ray]=loc[:,0];k=np.isfinite(x);x=np.interp(np.arange(len(l)),np.where(k)[0],x[k]);P=np.c_[x,l[:,1],l[:,0]]
+            near=np.where((np.abs(X-P.mean(0))<np.ptp(P,0)/2+1.45*w.max()+.01).all(1))[0]
+            if not len(near):continue
+            d,j=cKDTree(P).query(X[near],workers=2);r=X[near]-P[j];w_=w[j];f=1-(d/w_)**2;grad=-2*r/(w_*w_)[:,None]
+            # A muscle on the outside does not reach through to the inside of the limb.
+            old=best[near];win=f>old;h=near[win];n_=near[~win]
+            end=(ease(-.02,.26,u)*ease(1.02,.74,u))[j];next_[h]=old[win];other[h]=whole[h];whom[h]=who[h];who[h]=i;whole[h]=end[win];g2[h]=g1[h];best[h]=f[win];g1[h]=grad[win];H[h]=((rest+.66*(hard-rest) if work else rest)*1e-3*ease(-.05,.22,u[j])*ease(1.05,.80,u[j]))[win]
+            t=unit(P[np.minimum(j+1,len(P)-1)]-P[np.maximum(j-1,0)]);across=unit(np.cross(N[near],t));side[h]=(r*across).sum(1)[win];reach[h]=across[win];fibre[h]=fan;turn[h]=(u[j]*7+i*3.1)[win]
+            low=f[~win];up=low>next_[n_];next_[n_[up]]=low[up];whom[n_[up]]=i;g2[n_[up]]=grad[~win][up];other[n_[up]]=end[~win][up]
+        next_=np.maximum(next_,-.25);on=best>0;g=best-next_;q=np.sqrt(g*g+soft*soft)-soft;dq=g/np.sqrt(g*g+soft*soft)
+        # Where one of the two runs out into its sinew there is no groove any more: it ended there like a cut.
+        mates=np.isin(who,TWINS)&np.isin(whom,TWINS);dip=deep_*np.minimum(whole,other)*np.where(mates,.42,1.);body=1-dip*np.exp(-q/steep);round_=np.sqrt(np.clip(best,1e-4,1)+.02);foot=ease(0,.80,best)
+        dbody=dip*np.exp(-q/steep)/steep*dq;t=np.clip(best/.80,0,1);dfoot=6*t*(1-t)/.80
+        open_=(next_>-.249)[:,None]
+        h=H*body*round_*foot*on;dh=(H*on)[:,None]*((dbody*round_*foot)[:,None]*(g1-g2*open_)+(body*foot*.5/round_)[:,None]*g1+(body*round_*dfoot)[:,None]*g1)
+        if work:
+            # Bundles of fibres under thin skin, a finger's breadth apart and never even.
+            a=2*np.pi/.021*side+2.1*wander(np.c_[turn,side*18],91,1.)+turn;b=2*np.pi/.034*side+1.9*wander(np.c_[turn,side*11],92,1.);deep=.00017*(1+.6*wander(np.c_[turn*.8,side*25],93,1.))*fibre*body*foot*on*ease(.05,.45,best)
+            dh+=reach*(deep*(np.cos(a)*2*np.pi/.021*.45+np.cos(b)*2*np.pi/.034*.9))[:,None];h=h+deep*(.45*np.sin(a)+.9*np.sin(b))
+        # Hollow or ridge, for the colour and the shade: deep only in the groove itself.
+        hollow=on*foot*(1.30*body-.80)*np.clip(H/(.0065 if work else .0028),0,1.15)
+        return h,dh,hollow
     def maps(s,at,X,N,T,B):
         """Slopes along and across the hair and the hollow or ridge at every point. at() carries a value of the vertices to X."""
         s.rows(X);outer=ease(.12,-.25,N[:,2]);d=at(s.dn);e=.0012;H=s.height(X)
         lift=lambda D:(s.height(X+D*e)[0]-s.height(X-D*e)[0])/(2*e)*outer
-        own=1-.62*np.exp(-((X[:,0]+.70)/.12)**2-((X[:,1]-1.02)/.11)**2);c=crinkle(X,N,T,B);sx,sy=own*(d*T).sum(1)-lift(T)-c[0],own*(d*B).sum(1)-lift(B)-c[1];cav=at(s.cavity)*2.2+outer*H[0]/.0042
-        return sx,sy,cav,H[1]*outer
+        c=crinkle(X,N,T,B);cav=at(s.cavity);out=[]
+        for work in (False,True):
+            h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80)
+            sx,sy=carry*(d*T).sum(1)-lift(T)-c[0],carry*(d*B).sum(1)-lift(B)-c[1]
+            out.append((sx-(dh*T).sum(1),sy-(dh*B).sum(1),.9*cav+.55*outer*H[0]/.0042+hollow))
+        return out
 if __name__=='__main__':
     from PIL import Image
     out=sys.argv[1] if len(sys.argv)>1 else os.path.join(bound.HERE,'../../../public/horse');S=int(sys.argv[2]) if len(sys.argv)>2 else 1536
-    b=bound.load();q=bound.Texels(b,S);F=Forms(b);sx,sy,cav,vein=F.maps(lambda a:(a[q.v]*(q.w if a.ndim>1 else q.w[...,0])).sum(1),q.X,q.N,q.T,q.B)
-    print('slope',np.percentile(np.hypot(sx,sy),[50,90,99,99.9]),'form',np.percentile(cav,[1,10,50,90,99]))
-    im=Image.fromarray((q.image(.5+.5*sx/RANGE,.5+.5*sy/RANGE,.5+.5*np.tanh(cav))*255+.5).astype('u1'));im.save(out+'/form.webp',quality=90,method=6);print('form',os.path.getsize(out+'/form.webp')//1024,'KB')
+    b=bound.load();q=bound.Texels(b,S);F=Forms(b);from scipy.ndimage import gaussian_filter
+    for name,(sx,sy,cav) in zip(('form','work'),F.maps(lambda a:(a[q.v]*(q.w if a.ndim>1 else q.w[...,0])).sum(1),q.X,q.N,q.T,q.B)):
+        print(name,'slope',np.percentile(np.hypot(sx,sy),[50,90,99,99.9]).round(3),'form',np.percentile(cav,[1,10,50,90,99]).round(2))
+        im=Image.fromarray((q.image(.5+.5*sx/RANGE,.5+.5*sy/RANGE,.5+.5*np.tanh(cav))*255+.5).astype('u1'));im.save(out+'/'+name+'.webp',quality=92,method=6);print(name,os.path.getsize(out+'/'+name+'.webp')//1024,'KB')

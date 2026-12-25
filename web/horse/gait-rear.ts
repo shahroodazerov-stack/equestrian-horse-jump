@@ -70,6 +70,13 @@ export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astr
   ribs:-(.28-.02*trot+.03*canter)*bend,load:canter
  }
 }
+// At the canter roll and tip of the hips hang on the hind feet (pelvis.ts), and there every horse was the same: from
+// behind six of them could not be told apart. This is what each one adds by his own way of going, roll and back of
+// style-table.ts: a cob falls from one hip onto the other, a dressage mare sits down in it, a thoroughbred stays level.
+export function ownHips(s:Float32Array,canter:number,{roll,back}:{roll:number,back:number}){
+ const height=Math.tanh(9*(s[57]-s[49])),split=Math.tanh(1.84*(s[56]-s[48])),gather=Math.tanh(1.83*(s[56]+s[48]+1.42))
+ return {roll:-canter*.85*(roll-1)*(.079*height+.012*split),tip:canter*.60*(back-1)*.068*gather}
+}
 // The place under the saddle, against the trunk as a whole. A back is no board: the ribs roll
 // over with every hind foot, first the pelvis and a moment later the saddle, and half of it
 // still arrives at the withers. The range grows from the withers to the hips (docs/gaits.md R):

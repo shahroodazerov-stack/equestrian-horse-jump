@@ -8,12 +8,9 @@ import {neutral} from '../../content/horse'
 import {ridden} from '../../tools/career/saddle'
 import {length,len} from '../../content/courses'
 import {raised} from '../../content/classes'
-import {isDrawn} from '../../content/drawn'
 import {cut,shortened} from '../../content/jumpoff'
 import {calendar,places} from '../../content/season-plan'
 import {classes,courseOf,turned} from '../../web/contest'
-import {skills} from '../../tools/riding/players'
-import {clear,round} from '../../tools/riding/round'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
 
@@ -26,10 +23,8 @@ for(const site of stops.keys())for(const c of [coursesAt(site)[0],coursesAt(site
  assert.ok(jumps.every(g=>c.g.includes(g)),'The same fences, the same numbers');assert.deepEqual([...jumps].sort((a,b)=>c.g.indexOf(a)-c.g.indexOf(b)),jumps)
  assert.ok(jumps.every((g,i)=>g.part<2||jumps[i-1].num===g.num),'Combinations stay whole')
  assert.ok(j.route.every((p,i)=>!i||len(p,j.route[i-1])<1.1),c.id+' has a hole in the track');assert.ok(Math.abs(length(j.route)-j.len)<1e-6)
- for(const g of j.g){let times=0,inside=false;for(const p of j.route){const near=len(p,g.p)<g.w/2+(isDrawn(c)?2.7:3.6);if(near&&!inside)times++;inside=near}assert.equal(times,1,c.id+' passes fence '+g.num+' once')}
+ for(const g of j.g){let times=0,inside=false;for(const p of j.route){const near=len(p,g.p)<g.w/2+3.6;if(near&&!inside)times++;inside=near}assert.equal(times,1,c.id+' passes fence '+g.num+' once')}
  for(const tall of [120,160])for(const x of [false,true]){const h=raised(j,tall,x);assert.equal(courseAt(site,h.id),h,'A stored ride finds it: '+h.id);visit(h,site,0,false)}
- // A course that is drawn for its ring was never ridden on the first riding, so today's has the word.
- if(isDrawn(c)){const r=[1,2,3,4].map(seed=>round(raised(j,110),skills.near,{seed}));assert.ok(r.every(q=>q.status===1&&!q.stops&&q.faults<=8)&&r.filter(clear).length>=2,c.id+': '+r.map(q=>q.faults));continue}
  for(const horse of [0,1,2]){
   const run=new Run(wasm,j,horse,0);for(let i=0;i<j.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;run.step(cmd)}
   const r=run.finish().result;assert.deepEqual([r.status,r.score],[1,0],c.id+' with horse '+horse);rode++

@@ -15,7 +15,7 @@ const {pair}=await import('../../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),horse=await mare(true),poll=new T.Vector3(),show=process.argv[2]
 for(const m of ['refuse','inside','halt','pole'] as const)for(const comfort of [false,true]){
  const {run,at}=act(wasm,m),actor=pair(horse,0,run.course.mode,true,run.course),eye=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(eye,()=>({blur:1,shake:.6,speed:1,depth:1,side:0}))
- ;(actor as any).way.ride=run.rec;run.seek(Math.max(0,at-300));let least=9,when=0,step=0,jump=0,bare=false,was:T.Vector3|undefined,before:T.Vector3|undefined
+ actor.root.userData.eyes=true;(actor as any).way.ride=run.rec;run.seek(Math.max(0,at-300));let least=9,when=0,step=0,jump=0,bare=false,was:T.Vector3|undefined,before:T.Vector3|undefined
  while(run.s[0]<Math.min(run.rec.ticks,at+420)){
   run.step(empty());const s=run.s,down=run.sinceTouchdown(),turn=run.leanAt(),look=run.lookAt()
   actor.pose(s,s[0]/120,0,down,false,run.prepared,turn,look,run.rec.version,run.shoesAt(s))

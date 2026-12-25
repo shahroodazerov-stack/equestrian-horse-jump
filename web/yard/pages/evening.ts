@@ -10,6 +10,8 @@ import {evening as words,legName} from '../../../content/yard/evening'
 import {stock,type Horse} from '../../../content/wardrobe'
 import {on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
+import {hallWords} from '../../../content/yard/hall'
+import {eveOfParis} from '../hall/rules'
 import {page} from '../../app/flow'
 import {input} from '../../app/input'
 import {gaps} from '../../app/loop'
@@ -84,7 +86,7 @@ function tomorrow(care:Care,guess=!met(l,care)){
  return {energy:energyOf(then,e!.at),supple:h.record!.training.suppleness}
 }
 type Two=ReturnType<typeof tomorrow>
-const two=(n:Two,was?:Two)=>`<span class="two">${([['energy',words.energy()],['supple',words.supple()]] as const).map(([k,name])=>`<span>${name} <i>${n[k]}</i>${was&&was[k]!==n[k]?` <em>${n[k]>was[k]?'+':'\u2212'}${Math.abs(n[k]-was[k])}</em>`:''}</span>`).join('')}</span>`
+export const two=(n:Two,was?:Two)=>`<span class="two">${([['energy',words.energy()],['supple',words.supple()]] as const).map(([k,name])=>`<span>${name} <i>${n[k]}</i>${was&&was[k]!==n[k]?` <em>${n[k]>was[k]?'+':'\u2212'}${Math.abs(n[k]-was[k])}</em>`:''}</span>`).join('')}</span>`
 const hint=()=>isNew('evening')?words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']():''
 const back=()=>`<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button>`
 function render(){
@@ -105,10 +107,24 @@ function follow(){
  if(!play||chosen)return
  for(let k=0;k<4;k++)if(felt[k]){const d=q(`[data-leg="${k}"]`),[x,y]=play.where(k);if(d)d.style.transform=`translate(${Math.max(0,Math.min(innerWidth-d.offsetWidth*1.6,(x+1)/2*innerWidth)).toFixed(1)}px,${((1-y)/2*innerHeight).toFixed(1)}px)`}
 }
+// On the last evening in Paris the walk leads through the empty hall (pages/hall.ts). A
+// machine that draws the least has the walk down the aisle, and so has one that could
+// not load the hall.
+let shut=false
+const hallNow=()=>{const c=app.disk?.career;return !shut&&!low()&&(!app.view?.software||app.cfg.quality===3)&&!!c&&!!e?eveOfParis(c,e):undefined}
+// What the page of the hall needs to know, and what it does here.
+export const tonight={
+ get now(){const h=hallNow();return e&&h&&known()&&!chosen?{e,l,find,...h,look:dressed(e.h,e.at),body:bodyIn({seed:app.disk.career!.state!.seed,horse:e.h} as Stall,true),mood:moodOf(l,e.at),from}:undefined},
+ leave:down,
+ // The walk is done, for tomorrow as any other walk.
+ walked(){const was=tomorrow('walk',true),then=tomorrow('walk',false),old=met(l,'walk');l=cared(l,e!.at,e!.day,find,leg,'walk',true,false,aheadOf(e!));keep(app.disk.career!.state!,e!.h,l,e!.at);persist();return {life:l,then,was:old?undefined:was}},
+ // It could not be loaded: the same evening once more, with the other walk.
+ without(){shut=true;app.screen='career';open()}
+}
 function offer(){
  if(chosen||q('[data-act^="eve-do-"]'))return
  didOnce('evening');note(words.found[find]());top_().classList.add('choosing')
- row(cares.map(k=>`<button class="primary pick" data-act="eve-do-${k}">${words.care[k]()}${two(tomorrow(k))}</button>`).join(''))
+ row(cares.map(k=>`<button class="primary pick" data-act="${k==='walk'&&hallNow()?'eve-hall':'eve-do-'+k}">${k==='walk'&&hallNow()?hallWords.way():words.care[k]()}${two(tomorrow(k))}</button>`).join(''))
 }
 // It is done, and one sees it. Any press goes on to the end of it.
 let plain:Two|undefined,then_:Two|undefined

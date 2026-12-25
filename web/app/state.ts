@@ -32,7 +32,6 @@ export type Outcome={rows:Line[],place:number,waiting:boolean,class:Course,first
 // Everything that more than one part of the flow reads or changes.
 export type State={
  duel:Duel|undefined
- clock:Course|undefined // the short course against the clock, web/interface/clock.ts
  region:number
  withGhost:boolean
  ghost:Ghost|undefined
@@ -46,6 +45,9 @@ export type State={
  horse:number
  disc:number
  rehearsal:boolean
+ // The lap of honour while the player rides it. The keys are the reins then, on the page of
+ // the prize-giving, and app.run stays the round that was scored.
+ lap:Run|undefined
  round:Session|undefined
  run:Run
  cam:number
@@ -143,6 +145,7 @@ export const app:State={
  horse:0,
  disc:0,
  rehearsal:false,
+ lap:undefined,
  round:undefined,
  run:undefined!,
  cam:0,
@@ -203,7 +206,7 @@ export const app:State={
  bowStart:0,
  earned:[],
  outcome:undefined,
- grandPrix:undefined,duel:undefined,clock:undefined,
+ grandPrix:undefined,duel:undefined,
  ceremony:undefined!,
  ceremonyStart:0,
  reel:undefined,
