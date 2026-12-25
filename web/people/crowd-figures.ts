@@ -196,9 +196,9 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    // Here too hair begins on the skin and the body of it further in. A wreath around a bald head was a grey box at the temple.
    if(kind_>.5&&kind_<2.5&&from_.x>-.05){
     float in_=textureGrad(headSlopes,vec3(hu_,layer_),vec2(.022,0.),vec2(0.,.022)).a,far_=length(fwidth(rest_));
-    if(kind_>1.5){if(from_.y<.10&&in_<.60+.30*(grit(gl_FragCoord.xy+vec2(71.,19.))-.5))discard;}
+    if(kind_>1.5){if(from_.y<.10&&in_<.68+.40*(grit(gl_FragCoord.xy+vec2(71.,19.))-.5))discard;}
     else{float bare_=max(smoothstep(.074,.082,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(.042,.028,from_.y),smoothstep(.026,.038,from_.x)*smoothstep(.066,.054,abs(from_.z))*smoothstep(.054,.043,from_.y));
-     diffuseColor.rgb=mix(diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y*.85,smoothstep(.40,.70,in_)*head_*(1.-bare_));}
+     diffuseColor.rgb=mix(diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y*.85,smoothstep(.40,.84,in_)*head_*(1.-bare_));}
    }
    lean_=normalize(slant_);if(kind_>1.5&&kind_<2.5){vec3 r_=normalize(vec3(from_.x+.014,max(from_.y,0.)*.8,from_.z));vec4 q=normalize(turn_);r_+=2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_);lean_=normalize(mix(dot(lean_,r_)<0.?-lean_:lean_,r_,.62));}if(head_>0.){vec4 b_=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b_.a)*how.y*head_:0.;vec3 b=b_.xyz*2.-1.;b.y+=.8*fold;diffuseColor.rgb*=1.+.35*min(0.,fold);vec4 q=normalize(turn_);b+=2.*cross(q.xyz,cross(q.xyz,b)+q.w*b);lean_=normalize(mix(lean_,b,head_));}vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
@@ -221,7 +221,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    // Hair begins on the skin, each strand at a place of its own. The body of it, a finger above, begins further in, where
    // everything beneath it is hair already: so nobody sees where one ends and the other starts.
    // The line of the picture has teeth as wide as its texels, so this asks a coarser level and lays its own strands over it.
-   if(kind_<1.5){float px=fine_*.0125,rim=textureGrad(headSlopes,vec3(hu_,layer_),vec2(.022,0.),vec2(0.,.022)).a,w=mix(.22,.42,smoothstep(.0004,.0016,px)),
+   if(kind_<1.5){float px=fine_*.0125,rim=textureGrad(headSlopes,vec3(hu_,layer_),vec2(.022,0.),vec2(0.,.022)).a,w=mix(.26,.52,smoothstep(.0004,.0016,px)),
     // An ear that stands out of the hair is bare. One beneath it is not, and neither is what lies above and behind it.
     bare_=smoothstep(.074,.082,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(.042,.028,from_.y)*smoothstep(.75,.45,textureLod(headSlopes,vec3(onHead(vec3(-.004,-.012,.086*sign(from_.z))),layer_),2.).a);
     // A fringe ends at the brows, as below.

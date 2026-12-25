@@ -24,7 +24,8 @@ from PIL import Image
 SIZE, STRIP = 512, 40                                    # a tile, and the strip for things held and worn
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLAINHAIR = {'culturalibre_hair_05', 'culturalibre_hair_17'}
-HAIR = PLAINHAIR | {'bob02', 'toigo_blunt_bob', 'toigo_curled_under_bob', 'toigo_inverted_bob', 'elvs_short_daisy_hair', 'elvs_adrienne_hair', 'elvs_lady_hippy_hair', 'elvs_lara_hair', 'short01', 'short02', 'short03', 'short04', 'bob01', 'long01', 'ponytail01', 'braid01'}
+HAIR = PLAINHAIR | {'bob02', 'toigo_blunt_bob', 'toigo_curled_under_bob', 'toigo_inverted_bob', 'elvs_short_daisy_hair', 'elvs_daisy_hair', 'elvs_hazel_hair', 'elvs_adrienne_hair', 'elvs_lady_hippy_hair', 'elvs_lara_hair', 'short01', 'short02', 'short03', 'short04', 'bob01', 'long01', 'ponytail01', 'braid01'}
+LOOSE = {'elvs_daisy_hair', 'elvs_hazel_hair'}
 HATS = {'toigo_maga_hat', 'fedora_cocked', 'elvs_male_flat_cap1', 'mindfront_knitted_hat_01', 'culturalibre_cl_don_quixote_hat', 'elvs_charity_veil1', 'culturalibre_cl_bowler_hat'}
 # What the surface is, for the light in the game.
 CLOTH, SKIN, HAIRY, LEATHER, EYE, THING = range(6)
@@ -108,7 +109,7 @@ JOBS = [
 LOGE = [
     ('m', 41, 'c', .5, 'short02/up', BROWN, 'navysuit', 'none', '', None, 'lap', .0, 'F', dict(card=14)),
     ('f', 46, 'c', .4, 'toigo_curled_under_bob', C.CHESTNUT, 'costume', 'black', '', None, 'lap', .0, 'F', dict(card=15)),
-    ('f', 31, 'c', .4, 'long01', C.FAIR, 'coat', 'black', '', None, 'lap', .0, 'F', dict(card=23)),
+    ('f', 31, 'c', .4, 'elvs_daisy_hair', C.FAIR, 'coat', 'black', '', None, 'lap', .0, 'F', dict(card=23)),
     ('m', 36, 'b', .5, 'short01', C.DARK, 'darksuit', 'none', '', 'clear', 'lap', .0, 'F', dict(card=6)),
     ('f', 33, 'b', .4, 'ponytail01/bun', C.DARK, 'trousersuit', 'none', '', None, 'lap', .0, 'F', dict(card=16)),
 ]
@@ -336,6 +337,18 @@ def under(hair, hat, middle):
     hair['v'] = middle + d * np.minimum(r, np.maximum(far - .007, .06))[:, None]; hair['n'] = normals(hair['v'], hair['f'])
 
 
+def over(hair, cloth, chin):
+    """Long hair lies on the coat. A wig is made for bare shoulders, so its locks ended inside a padded one."""
+    from scipy.spatial import cKDTree
+    low = np.nonzero(hair['v'][:, 1] < chin)[0]
+    if not len(low) or not cloth: return
+    V, N = np.vstack([q['v'] for q in cloth]), np.vstack([q['n'] for q in cloth]); v = hair['v'][low]; far, i = cKDTree(V).query(v, 6); n = N[i].mean(1); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
+    deep = ((v[:, None] - V[i]) * n[:, None]).sum(2).mean(1); lift = np.clip(.011 - deep, 0, .075) * np.clip((.10 - far[:, 0]) / .03, 0, 1) * np.clip((chin - v[:, 1]) / .03, 0, 1)
+    # A lock moves as one, and keeps its thickness.
+    j = cKDTree(v).query(v, min(24, len(v)))[1]; step = (n * lift[:, None])[j].mean(1); more = np.maximum(lift - (step * n).sum(1), 0)
+    hair['v'][low] = v + step + n * more[:, None]; hair['n'] = normals(hair['v'], hair['f'])
+
+
 def crest(hair, v, f, c, hat):
     """A wig dives under the skin where it ends, and two coarse meshes cross there in
     steps. So its rim lies on the skin, and crowd_heads.py draws where the hair begins."""
@@ -510,6 +523,7 @@ def dressed_up(kind, i, shop):
     if worn: bare['W'] = along(bare['W'], bare['v'], np.clip(far / .02 - np.char.startswith(limb.astype(str), 'lowerarm'), 0, 1) * inside * rises, np.vstack([q['v'] for q in worn]), np.vstack([q['W'] for q in worn]))
     cover = next((q for q in hi if q['name'] in HATS and 'veil' not in q['name']), None); thatch = next((q for q in hi if q['name'] in HAIR), None)
     if cover and thatch: under(thatch, cover, (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2 + [-.085, .02, 0])
+    if thatch and thatch['name'] in LOOSE: over(thatch, [q for q in hi if q['name'] in STAND or q['name'] == 'scarf'], (h.joint('joint-l-eye')[1] + h.joint('joint-r-eye')[1]) / 2 - .10)
     return p, s, names, hi, cover
 
 
@@ -808,7 +822,7 @@ def wisps(q, A, colour, eye, seed, hat):
     away from the eye and is a line everywhere else."""
     name = q['name']
     if name == 'short01': return
-    r = np.random.default_rng(900 + seed); long, tied = name in ('long01', 'bob01', 'bob02', 'elvs_short_daisy_hair', 'toigo_curled_under_bob'), name in ('ponytail01', 'braid01'); c = eye + [-.085, .02, 0]; v = q['v']; d = v - c; far = np.linalg.norm(d, axis=1); ray = tracer(v, q['f'])
+    r = np.random.default_rng(900 + seed); long, tied = name in ('long01', 'bob01', 'bob02', 'elvs_short_daisy_hair', 'elvs_daisy_hair', 'elvs_hazel_hair', 'toigo_curled_under_bob'), name in ('ponytail01', 'braid01'); c = eye + [-.085, .02, 0]; v = q['v']; d = v - c; far = np.linalg.norm(d, axis=1); ray = tracer(v, q['f'])
     out = d / far[:, None]; open_ = np.nonzero(~ray.intersects_any(v + out * .003, out))[0]; face = (v[:, 0] > eye[0] - .035) & (abs(v[:, 2]) < .058) & (v[:, 1] < eye[1] + .075); open_ = open_[~face[open_] & (v[open_, 1] > c[1] - (.24 if long else .10))]
     if hat: open_ = open_[v[open_, 1] < c[1] + .015]
     if long or tied: open_ = open_[v[open_, 1] < c[1] + .045]      # across a parting they lie like sticks
