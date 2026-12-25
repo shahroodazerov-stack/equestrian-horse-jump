@@ -411,7 +411,9 @@ He breathes once in every stride of the canter: in while he is off the ground an
 
 | | What the body does | Against the horse without it |
 | --- | --- | --- |
-| Turn | the line from the feet to the weight leans in by three quarters of atan(v²/(g r)), trunk and legs together. The head goes in before the body, and at the next fence from 25 m on | 15° in a circle of 12 m at 6.5 m/s, half of it was there before |
+| Turn | the line from the feet to the weight leans in by nearly all of atan(v²/(g r)) from riding 26 on, by three quarters of it before [JJ], trunk and legs together. The head goes in before the body, and at the next fence from 25 m on. On top of it the form of a turn, below | 15 to 16° where the turn asks for 18 to 20, it was 10 to 12 |
+| Long, from 6.05 m/s on, full at 7.05 (`ring-form.ts`) | neck down and out, withers down, hind feet left behind, tail up off the croup. Not in the country, where the gallop has a body of its own | neck 6 to 12° lower |
+| Short, from 5.7 m/s down, full at 4.7 | croup down and livelier, neck up, nose in | neck 3 to 5° higher, croup 3 cm lower |
 | Strike-off | croup down, neck and withers up, from 3.75 to 5.85 m/s | croup 8 cm lower, poll 12 cm higher |
 | Halt, down a gait | hind legs under, back round, neck up. After the last hoof has stopped he sits for another .7 s and lets go | croup 10 to 15 cm lower, poll 9 to 13 cm higher |
 | Rein-back | croup low, nose in, as long as it is asked for | croup 7 cm lower |
@@ -426,6 +428,19 @@ He breathes once in every stride of the canter: in while he is off the ground an
 | Ditch | looks down into it, then long and flat with the neck out | |
 
 Slope, drop, water and ditch are read from the course and its terrain, so nothing is asked of the core. The core has one clock less than needed: nothing tells how long a horse has stood. `way.went` keeps the last tick at which he was seen going, the only thing in this department that is remembered between two pictures.
+
+**The same back for ninety seconds** (`web/horse/ring-form.ts`, from riding 26 on). The game follows him from behind for nearly all of a round, and there the canter of 5 m/s and the one of 7 looked alike: croup, withers and neck stood at the same height to within 3 cm, and the neck stood even higher at speed than on a short stride. A turn was a horse going round like a car. Now every speed has a shape and so has a turn. Measured on a round of Selene (`tests/gait/behind.test.ts`):
+
+| What stands where | Before | Now |
+| --- | --- | --- |
+| Neck, a long stride against a short one | 3° higher | 9° lower |
+| Croup to the inside, left turn that asks for 20° and right turn that asks for 18° | 33 and 28 cm | 42 and 37 cm |
+| Poll to the inside | 51 and 59 cm | 68 and 74 cm |
+| Hips rolled over to the inside | 5 and 10° | 9 and 14° |
+
+- How long, how short and how hard the turn is go through lines of half a second (`LONG`, `SHORT` and the turn in `gait-change.ts`). The next fence comes into sight, goes a stride farther away and is gone again, each in one tick, and the neck went with it by 8° in the first draft.
+- In a turn his back swings by a sixth less than on a straight line, or the lean would beat by 8.7° in every stride, where a horse does 7.8 at most.
+- By eye, from photographs of show jumpers. Only the lean is measured on horses.
 
 **Which fence his body is busy with** (`busyWith`, `facing` and `slowed` in `web/horse/gait-change.ts`), from riding 26 on. The core has one number for the fence in front of him (20) and one for the fence whose turn it is (24), and both change within a tick. To the picture the next fence is the one that he goes to: somebody who has lost his way jumps another one, for eight faults or the bell, and his horse gathers himself for it as for any other. Up to then the whole of him was thrown up by 14 cm at such a take-off, and his eyes stayed on the fence that he did not go to. A fence that comes into sight all at once, or that he goes by with the next one already in sight, comes in or lets go over a third of a second, in the air too. On the way round a turn he may see three of them within that time, and what is left of the first goes on letting go (`sights`). Where he changes his lead in the tick of the take-off, because the fence came in the middle of a stride, the last stride runs out on the old lead. The same holds for what the ground had bent: the height of his croup (`levelled`), the fold behind a drop (`country` in `field-form.ts`) and the lead of the tail run out in the air or behind the landing and do not end in the tick in which the core lets go of them. Across country a croup fell by 10 cm there and a tail went over by 29. `tests/gait/afield.test.ts` holds six such places of two rides.
 
@@ -499,5 +514,6 @@ If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swin
 | GG | Clayton 1994, collected, working, medium and extended trot. *Equine Vet J* | **Abstract only.** 2.50, 2.73, 3.26 and 3.55 m |
 | HH | Burns and Clayton 1997, the collected canter and the canter pirouette. *Equine Vet J* | **Abstract only.** .629 s and .879 s |
 | II | Clayton 1995, collected, medium and extended walk. *Am J Vet Res* | **Abstract only.** 1.57 to 1.93 m, 1.159 to 1.064 s |
+| JJ | Greve and Dyson 2016, *Body lean angle in sound dressage horses in-hand, on the lunge and ridden*. *Vet J*, PubMed 27810211 | **Abstract only.** Thirteen sound horses with a sensor on the croup. Up to six years they lean more than speed and radius ask for, from seven on and when they go well under a rider less. No difference between trot and canter or between the reins |
 
 Not used: the recordings of the PFERD project. Their terms could not be read.

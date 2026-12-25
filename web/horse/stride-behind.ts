@@ -21,10 +21,14 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export const liftOf=(s:Float32Array,version:number,landing:number)=>(version===26||version>=30)&&s[19]<0&&landing>.2&&landing<.5?0:s[17]
 // How high the trunk stands in the stride just now, -1 to 1.
 export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
-export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){
+// How much of the canter's swing is in his quarters just now: nothing at a trot, and it goes as he gets ready for a fence.
+export function swingOf(s:Float32Array,free:number,version:number){
  // Who goes off without having got ready still carries his croup high out of the stride: he takes it along into the air.
- const air=s[19]>=0?s[19]*s[43]:-1;if(version<22||air>=0&&(version<strides||air>.12))return
- const on=free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?readiness(s,version):was(s[36],air))-.35)/.5)*(air<0?1:ebbs(s[36],air,.12)));if(!on||version<23&&s[6]<3)return
+ const air=s[19]>=0?s[19]*s[43]:-1;if(version<22||air>=0&&(version<strides||air>.12))return 0
+ return free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?readiness(s,version):was(s[36],air))-.35)/.5)*(air<0?1:ebbs(s[36],air,.12)))
+}
+export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){
+ const on=swingOf(s,free,version);if(!on||version<23&&s[6]<3)return
  m.sink-=on*(version<26?.018*highOf(s):.036*throws*Math.tanh((s[16]-s[17])/.15))
  m.roll-=(version<25?.026:.008)*on*Math.tanh(9*hindsOf(s,version))
 }

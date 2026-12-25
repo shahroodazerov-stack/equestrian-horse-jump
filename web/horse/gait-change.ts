@@ -45,7 +45,18 @@ const fenceOf=(s:Float32Array,faces=s[24]):Had=>({fence:s[20],next:faces,left:s[
 // A fright makes him hot in one tick, and he does not grow by a hand's breadth in it.
 // One more stride before a fence costs him a fifth of his balance (11) in one tick, and his hips swung out by two degrees with it.
 // While he stands the core keeps the bend of his neck, and it lets go of it in the tick in which he walks on: nine degrees.
-const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+// How long or how short he makes himself for his pace (ring-form.ts) has two lines as well, over half a second: the next fence takes
+// it from him, and that one comes into sight, goes a stride farther away and is gone again, each in one tick.
+// The core steers with every beat, and what bends him for a turn is the turn of a whole stride (32).
+export const GOES=-1,LONG=-2,SHORT=-3
+const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):s[place]
+// The canter of a ring goes from 4.7 to 7.5 metres a second. Long from 6.05 on and all of it at 7.05, short from 5.7 down and all of it at
+// 4.7. From two and a half strides away he belongs to the fence, but who comes short stays so until the last one.
+function paced(s:Float32Array,way:1|-1){
+ if(!(s[6]>=3)||s[19]>=0)return 0
+ const far=(from:number,to:number)=>s[St.Left]>=0?smooth((s[St.Left]-from)/(to-from)):1
+ return way>0?smooth((s[4]-6.05)/1)*far(.9,2.4):(1-smooth((s[4]-4.7)/1))*far(.3,1.1)
+}
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
