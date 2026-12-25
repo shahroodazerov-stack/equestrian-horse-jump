@@ -191,7 +191,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The same gait as the horse shows, or he posts to the trot of a horse that has struck off.
   const pace=way as Going|undefined,gait=revision<25?gaits(speed):gaitsOf(s,revision,pace?.asked,pace?.stop,pace?.ran)
   // How far he stands in the irons between the fences: ride-light.ts.
-  const half=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend):undefined
+  const half=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend,touchdown):undefined
   if(half&&act)half.up=Math.max(half.up*(1-.8*act.long),act.up)
   // Across the country he stands up and sits down when the player does it, from version 27 on.
   const light=xc&&revision>=27&&aid?clip(aid.perch):1,crouch=xc&&revision>=25?gait.gallop*light:0,sit=seatOf({half,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,light,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,

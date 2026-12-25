@@ -44,7 +44,8 @@ const six:readonly Manner[]=[
  {most:1.0,least:0,lean:.19,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004,elbow:-.004,shoulders:-.034,sway:0,crook:0,breath:.002,round:-.075,chin:.06,tilt:0,heel:.10,fists:[0,0,0]}
 ]
 export type Light={up:number}&Omit<Manner,'most'|'least'|'waits'>
-export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend:number):Light{
+// landed: seconds since the last landing, in the air as well.
+export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend:number,landed=a?.since??9):Light{
  const h=six[who]??six[0],v=s[4],d=s[19]>=0?0:s[21]
  // s[21]: metres to the fence. In the air he has just come to it.
  // Below the pace of a course he sits, and in the walk and the trot there is a seat of its own.
@@ -56,7 +57,8 @@ export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend
  const down=1-(1-.52*turn)*(1-.42*held)*(1-h.waits*near)*(1-.95*sits)*(1-.40*takes)*(1-.85*against)*(1-.5*back_)
  const full=max(0,h.most+.12*forward+.10*min(2,s[St.Perch]))
  // Out of a landing he opens first and looks up for the next fence, and then he goes forward again.
- const opens=!a?1:s[19]>=0?1-.45*smooth(s[19]):.55+.45*smooth((a.since-.40)/.55)
+ // In a combination the next jump comes before he has opened all the way, and he goes on from there.
+ const opens=!a?1:(s[19]>=0?1-.45*smooth(s[19]):1)*(.55+.45*smooth((landed-.40)/.55))
  return {up:pace*max(h.least*full*(1-.9*sits),full*(1-down)),lean:h.lean*opens,gap:h.gap,hinge:h.hinge,loin:h.loin,back:h.back,elbow:h.elbow,shoulders:h.shoulders,sway:h.sway,crook:h.crook,breath:h.breath,round:h.round,chin:h.chin,tilt:h.tilt,heel:h.heel,fists:h.fists}
 }
 // The same man from behind: it comes on top of what the horse does to him (ride-state.ts).

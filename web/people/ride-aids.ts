@@ -23,7 +23,7 @@ const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((
 // ---- Springs ---------------------------------------------------------------------
 // How quick each part of him is (radians a second) and how well damped. Below 1 it swings on.
 const springs={
- calf:[42,.62],heel:[30,.9],loin:[30,.85],        // the leg aid
+ calf:[41,.66],heel:[30,.9],loin:[30,.85],        // the leg aid
  hips:[34,.95],chest:[25,.80],                  // where he sits, -1 to 1
  fold:[17,.90],                                 // the same over a fence, where the way is long
  left:[34,.95],right:[34,.95],                  // what each hand holds
@@ -65,7 +65,9 @@ export function trackAids(a:number[],s:Float32Array){
  // A tap closes the calf for a tenth and a half of a second. Where the leg is ridden for him it
  // only breathes with the stride.
  a[TAP]=leg>a[WAS_LEG]+.05&&leg>.9?0:min(9,a[TAP]+dt);a[WAS_LEG]=leg
- const helped=a[TAP]>1&&leg>0?leg*(.22+.30*(.5+.5*cos(2*PI*(s[7]-.95)))):0,press=a[TAP]<.18?1:helped
+ // A leg has weight. It is there within four hundredths, and it lets go over more than a tenth: when it went all at once, the
+ // knee jumped forward by a finger's breadth from one picture to the next.
+ const helped=a[TAP]>1&&leg>0?leg*(.22+.30*(.5+.5*cos(2*PI*(s[7]-.95))))*ramp(a[TAP],1,1.2):0,press=max(helped,ramp(a[TAP],-.03,.012)*(1-ramp(a[TAP],.12,.29)))
  // Over a fence. The riding tells how the fold was when it is over, the body has to know now.
  if(air&&a[SINCE]>0){a[SINCE]=0;a[LATE]=0;a[SOON]=body?ramp(s[St.Weight],.30,.90):clip((w-.30)/.6)}
  if(!air)a[SINCE]=min(9,a[SINCE]+dt)
