@@ -8,7 +8,7 @@ import {schooling} from '../../content/courses'
 import {visit} from '../../content/circuit'
 import {invite,pairFrom} from '../../web/people/crowd-parties'
 import {actor,bearing,natures,railActs,seatedActs,standingActs} from '../../web/people/crowd-acting'
-import {near,neighbourhood,share,type Lens} from '../../web/people/crowd-near'
+import {eachPicture,near,neighbourhood,share,type Lens} from '../../web/people/crowd-near'
 import {railKit,seatedKit} from '../../web/people/crowd-wardrobe'
 import {others,poseOf,restAt,rests} from '../../web/people/crowd-rest'
 import {carrier,heads,unit,unpack} from '../../web/people/crowd-pack'
@@ -96,4 +96,19 @@ assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,41);assert.equa
  // Nobody may take a pose that their figure has not learned: nothing would be left of them.
  for(let t=0;t<9000;t+=333){s[0]=3000+t;s[66]=0;s[24]=3;const m_=mood.read(s);for(const n of all){const f=pack.people.get(n.guest.sheet+n.guest.who);if(!f)continue;act(n,s[0]/120,m_,1,o);let sum=0;for(let i=0;i<o.count;i++)if(f.shape.poses[o.pose[i]]>=0)sum+=o.weight[i];assert(sum>.5,n.guest.sheet+n.guest.who+' knows only '+sum.toFixed(2)+' of what they do')}}
  console.log('Waiting:',show(quiet));console.log('A rail:',show(fall));console.log('Clear:',show(clear))
+}
+
+// When the ground is wet the mirror in the puddles is drawn in the middle of the picture, from below. The crowd stays
+// with its choice until the picture is done, or the stands are empty in the rain.
+{
+ const place=new T.Scene(),high=new T.PerspectiveCamera(),under=new T.PerspectiveCamera(),asked:T.Camera[]=[],r=undefined as unknown as T.WebGLRenderer
+ high.position.y=2;under.position.y=-2;high.updateMatrixWorld();under.updateMatrixWorld()
+ let others=0;place.onBeforeRender=()=>{others++}
+ eachPicture(place,(_,eye)=>asked.push(eye))
+ const begin=(eye:T.Camera)=>place.onBeforeRender(r,place,eye,null as unknown as T.WebGLRenderTarget),end=(eye:T.Camera)=>place.onAfterRender(r,place,eye)
+ begin(high);begin(under);end(under);end(high);assert.deepEqual(asked,[high],'The mirror in a puddle chose the crowd anew')
+ begin(high);end(high);assert.equal(asked.length,2,'The next picture did not choose')
+ begin(under);end(under);assert.equal(asked.length,3,'In a valley below the ring nobody chose')
+ begin(high);begin(high);end(high);assert.equal(asked.length,5,'After a picture that broke off the crowd stood still')
+ assert.equal(others,6,'What others do before a picture was left out')
 }
