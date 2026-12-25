@@ -14,7 +14,7 @@ export const places=spots.length
 // How bright fair skin should be at least, before the film: there it stands at 78 to 90 of 255, as cheeks in the shade do
 // in photographs of riders. A dark skin may stay darker, but not by all that it reflects less.
 export const least=.27
-export const floorOf=(skin:readonly number[])=>least*Math.min(1,Math.pow((.2126*skin[0]+.7152*skin[1]+.0722*skin[2])/.42,.35))
+export const floorOf=(skin:readonly number[])=>least*Math.min(1,Math.pow((.2126*skin[0]+.7152*skin[1]+.0722*skin[2])/.42,.24))
 
 export function hasFace(bone:T.Object3D,face:readonly [number,number,number],skin:readonly number[]){
  bone.userData.meter={bone,face:new T.Vector3(...face),floor:floorOf(skin)} satisfies Head
