@@ -78,12 +78,15 @@ export const spots:Record<string,Spot>={
  // right in thin cloud: a cold silver light that comes towards the lens over wet sand, and
  // shallow water lies where the horses have trodden. The globes along the ring are still lit.
  london:{plate:22,turn:-80,sun:[28,26],rig:s(3.0,[1.0,1,1.0],1.35,1.44,.0008,{disc:false,relief:1.55}),clouds:[.38,.50],damp:.72,lamps:true,sand:[.57,.60,.66],row:'broken',mood:{open:.98,sky:.78,fill:.62}},
- // Big clouds, sun in between.
- hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken',mood:{leaf:.34}},
- // Early morning in May. The sun stands low over the canal, ahead on the right, and haze lies between the
- // rows of trees: the palace is pale gold, and his shadow comes towards the lens. The paint of its sand is
- // yellow (b 23 in the picture, every other ring lies at 14 to 17).
- versailles:{plate:34,turn:0,sun:[36,20],rig:s(5.0,[1.10,1,.85],1.20,1.40,.0022,{mist:.22,pale:.5,relief:.75}),clouds:false,low:[.0024,3.5],row:'late',damp:.12,sand:[.69,.71,.865],mood:{sky:.92,open:1.12}},
+ // Half past ten in the morning in July. Great clouds with dark feet travel over the Downs, and their shadows
+ // with them over the hill and the lawn. The sun comes from the left between them, low enough that a fence and
+ // a horse have a shadow as long as they are high.
+ hickstead:{plate:22,sun:[-104,38],rig:s(4.6,[1.05,1,.93],1.45,1.34,.0004,{disc:false,relief:1.3}),clouds:[.46,.72],row:'broken',mood:{leaf:.34,sky:.92}},
+ // Early morning in May. The sun is a pale disc ahead on the right, the haze between the rows of trees takes
+ // the colour out of the palace, and the sky is white low down and a thin blue high up. Only the gilding on
+ // the roofs and the fountain is gold. The sand is almost silver: its paint is yellow (b 23 in the picture,
+ // every other ring lies at 14 to 17), so the blue is multiplied most.
+ versailles:{plate:2,turn:0,sun:[36,20],rig:s(4.8,[1.06,1,.90],1.20,1.40,.0016,{mist:.18,pale:.45}),clouds:false,low:[.0018,3.5],row:'late',damp:.12,sand:[.675,.71,.88],mood:{sky:.84,open:1.10}},
  // Nine in the morning in July. The paint of its sand and that of Stockholm is pink.
  chantilly:{plate:1,sun:[-128,39],rig:s(5.4,[1.07,1,.89],1.15,1.34,.0003),clouds:[.28,.66],sand:[.67,.71,.69]},
  // Thin cloud high up, a soft edge on every shadow.
@@ -99,9 +102,10 @@ export const spots:Record<string,Spot>={
  // The sky of the old Dutch painters: a grey lid that ends over the horizon in a bright band, the mills
  // before it, and the sun in from the right on wet grass.
  rotterdam:{plate:39,turn:116,sun:[74,27],rig:s(5.0,[1.06,1,.90],1.20,1.40,.0007,{disc:false,relief:1.2}),clouds:[.40,.72],damp:.22,row:'broken',mood:{sky:.84}},
- // Half past eight in July: the sun is almost on the sea on the right, the sky over the lighthouse is pink
- // and mauve, and every hut is lit from the side.
- falsterbo:{plate:7,turn:-24,sun:[78,15],rig:s(5.3,[1.19,1,.77],1.25,1.50,.0006),clouds:false,row:'late',mood:{open:1.20,contrast:1.18}},
+ // Eight in the evening in July: the sun stands low over the sea on the right, the sky over the lighthouse is
+ // pink and mauve, and every hut is lit from the side. A pink sky over grass gives brown, so the camera is
+ // set a little to the green, or the lawn is a stubble field.
+ falsterbo:{plate:7,turn:-24,sun:[78,19],rig:s(5.0,[1.10,1,.86],1.35,1.50,.0006),clouds:false,row:'late',mood:{open:1.14,contrast:1.18,balance:[.975,1.03,.985]}},
  // Half past nine in the morning in March, without a cloud.
  wellington:{plate:16,sun:[128,36],rig:s(5.5,[1.07,1,.89],1.05,1.32,.0003),clouds:false},
  // Half an hour after sunrise. The first sun comes over the ocean from the right onto the pastel fronts,
