@@ -22,7 +22,7 @@
 // Every one of them can be seen from behind the rider at .8: where the quarters are, how high
 // the croup is, on which side the neck comes out beside him, what the tail does.
 import {clip} from '../mesh'
-import {liftOf} from './stride-behind'
+import {liftOf,readied} from './stride-behind'
 import {Happens} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
 import {changeOf,steady} from './gait-change'
@@ -109,7 +109,9 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.
- const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,high=clip((s[16]-liftOf(s,version,landed(s,events)))/.075,-1,1)
+ const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,rises=(s[16]-liftOf(s,version,landed(s,events)))/.075
+ // It comes to its end softly: into a fence he goes deeper than that, and where it was cut off the croup jumped by 16 mm in a tick.
+ const high=rises/Math.sqrt(Math.sqrt(1+rises**4))
  // Collected. He goes up more and on less: with every stride withers and rider are carried up in front of a croup that
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
@@ -164,8 +166,9 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // Back and quarters swing through: the whole broad rump rolls and goes over from one side to the other, once in
  // every stride and as even as a bell, and the hind feet step on into the prints of the forefeet. The tail is
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
- const bell_=Math.sin(phase-.6),free_=1-.6*round
- add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
+ // Before a fence the croup belongs to the jump, as in quartersOf.
+ const bell_=Math.sin(phase-.6),free_=1-.6*round,dips=1-smooth((readied(s,version)-.35)/.5)
+ add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round)*dips,flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
   swish:.56*Math.sin(phase+.4),roll:.010*bell_,yaw:-.012*Math.sin(phase-.2),aside:.014*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.

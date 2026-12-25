@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {Happens} from '../../content/ride-events'
 import {angle,skeleton,type Joints} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
-import {AFTER,holds,late,leads,props,reaches} from '../../web/jump/landing'
+import {AFTER,apart,holds,late,leads,props,reaches} from '../../web/jump/landing'
 // ---- By themselves --------------------------------------------------------------
 for(const speed of [3,6,9])for(const lead of [0,.5,1]){
  assert.equal(reaches(-.5,speed,lead),0);assert.equal(reaches(.7,speed,lead),0)
@@ -15,6 +15,10 @@ for(const speed of [3,6,9])for(const lead of [0,.5,1]){
 assert(reaches(0,6,0)<.001,'the first foot stands where the core put it');assert(reaches(-.10,6,0)>.2)
 assert.equal(leads(false,1,1,-.1),1);assert.equal(leads(false,1,-1,.1),0);assert.equal(leads(true,1,-1,.14),1);assert.equal(leads(true,1,1,0),.5)
 assert(props(.07,0,1)===1&&props(.07,.2,1)===0&&props(.35,0,1)===0);assert(holds(.045,1)>.1&&holds(-.1,1)===0&&holds(.3,1)===0)
+// Where the core itself puts the second forefoot far in front of the first one, the picture does not add its own twenty centimetres to that.
+for(const [far,most] of [[.21,.42],[.30,.51],[.445,.58],[.60,.64]]){const stands=apart(.699+far-7*.1,7,.1);assert(Math.abs(stands-far)<1e-9);assert(far+reaches(.1,7,1,0,stands)<most&&far+reaches(.1,7,1,0,stands)>.40,`${far} m in front of the first one it stands at ${(far+reaches(.1,7,1,0,stands)).toFixed(2)}`)}
+// The knee opens before the leading hoof is lifted, and that is later in a slow landing. It still was locked then, and flew forward by 11 cm.
+for(const [speed,lift] of [[5.5,.19],[7,.15]])assert(props(lift-.05,0,1,speed)>.95&&props(lift,0,1,speed)<.75&&props(lift+.05,0,1,speed)===0)
 // The second forefoot comes down later than in the core and never lower than there.
 for(const seconds of [.55,.70,.85]){assert(late(0,.10,seconds,1)>.01&&late(AFTER,0,seconds,1)===0&&late(0,.10,seconds,0)===0&&late(-.2,.5,seconds,1)===0);for(let t=-.2;t<.1;t+=.01)assert(late(t,.12,seconds,1)>=0)}
 // ---- On the horse ---------------------------------------------------------------

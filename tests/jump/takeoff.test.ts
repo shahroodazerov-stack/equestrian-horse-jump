@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {Happens} from '../../content/ride-events'
 import {angle,skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
-import {carries,rears,stretches} from '../../web/jump/takeoff'
+import {carries,rears,settles,stretches} from '../../web/jump/takeoff'
 assert.equal(rears(0,.99,-1),0);assert.equal(rears(1,.5,-1),0);assert.equal(rears(1,0,.19),0);assert(Math.abs(rears(1,1,-1)-rears(.96,0,0))<.001,'the lift jumps as he goes off')
 for(let t=0;t<.2;t+=.01)assert(rears(1,0,t)>=0&&Math.abs(rears(1,0,t+1/120)-rears(1,0,t))<.02)
 assert.equal(stretches(0,.99,-1),0);assert.equal(stretches(1,.45,-1),0);assert.equal(stretches(1,0,.2),0);assert(Math.abs(stretches(1,1,-1)-stretches(.96,0,0))<.001,'the neck jumps as he goes off')
