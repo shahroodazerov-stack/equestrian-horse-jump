@@ -102,9 +102,9 @@ export function carved(b:Bench,name:string,figures:Laid,ground:C=[.315,.215,.115
 
 // —— Who sleeps, swims and lies in wait there. All of them look to the left; `flip` turns them round. ——
 const ink:C=[.018,.014,.012],glint:C=[.86,.88,.90]
-// Spots as nature throws them: no two alike, none in a row. Below 0 inside of one, `fill` of the places have one.
+// Spots as nature throws them: no two alike, none in a row. Below 0 inside of one, `fill` of the places have one, `loose` is how far each strays from round.
 const hash=(i:number,j:number,k:number)=>{const v=sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)}
-const spots=(x:number,y:number,s:number,fill=.7,seed=1)=>{const X=x/s+.22*bump(seed,x/s*1.9,y/s*2.1),Y=y/s+.22*bump(seed+4,y/s*2.3,x/s*1.7),I=Math.floor(X),J=Math.floor(Y);let d=9
+const spots=(x:number,y:number,s:number,fill=.7,seed=1,loose=.22)=>{const X=x/s+loose*bump(seed,x/s*1.9,y/s*2.1),Y=y/s+loose*bump(seed+4,y/s*2.3,x/s*1.7),I=Math.floor(X),J=Math.floor(Y);let d=9
  for(let i=I-1;i<=I+1;i++)for(let j=J-1;j<=J+1;j++)if(hash(i,j,seed)<fill)d=min(d,hypot(X-i-.2-.6*hash(i,j,seed+1),Y-j-.2-.6*hash(i,j,seed+2))-(.16+.26*hash(i,j,seed+3)));return d}
 // Thin cuts of the knife, darkened: a lid, a mouth, the gap between two toes.
 const cutIn=(p:Limb['p'],on:number,c:C=ink):Limb=>({p,c,out:0,on})
@@ -142,7 +142,7 @@ const hound=(c:C,pale:C,step:number):Figure=>{const far=dim(pale,.74),rag=(x:num
   {p:[[-.40,.142,.076],[-.47,.142,.064],[-.53,.126,.048],[-.59,.104,.038],[-.655,.093,.033]],c:(t,q,x,y)=>t>.64+rag(x,y,4)||abs(y-.155-.32*(x+.45))<.012+rag(x,y,2)*.3?white(t,q,x,y):tan(t,q,x,y),out:.11,on:.07,join:'head'},
   {p:[[-.415,.182,.024],[-.380,.140,.040],[-.360,.085,.043],[-.362,.045,.022]],c:(t,q,x,y)=>dim(tan(t,q,x,y),.50),out:.05,on:.17},{p:[[-.684,.103,.017],[-.692,.094,.013]],c:ink,out:.04,on:.145},cutIn([[-.676,.074,.0025],[-.60,.068,.004],[-.545,.078,.003]],.135),
   {p:[[-.487,.152,.0125]],c:ink,out:.012,on:.184},{p:[[-.4905,.1555,.0032]],c:glint,out:.0,on:.200},cutIn([[-.465,.156,.002],[-.482,.169,.0032],[-.503,.160,.002]],.190)]}}
-const seal=(c:C,spot:C):Figure=>{const coat=(t:number,q:number,x:number,y:number):C=>{const base=mix(dim(c,.92+.2*bump(1.1,x*3,y*5)),[.46,.43,.37],ease(-.10,-.20,y)*.6);return mix(base,mix(spot,c,ease(-.02,-.16,y)*.5),ease(.055,-.015,min(spots(x,y,.115,.62,3),spots(x+.4,y,.055,.38,8)*.6)))}
+const seal=(c:C,spot:C):Figure=>{const coat=(t:number,q:number,x:number,y:number):C=>{const base=mix(dim(c,.92+.2*bump(1.1,x*3,y*5)),[.46,.43,.37],ease(-.10,-.20,y)*.6);return mix(base,mix(spot,c,ease(-.02,-.16,y)*.5),ease(.055,-.015,min(spots(x,y,.115,.62,3,.10),spots(x+.4,y,.055,.38,8,.07)*.6)))}
  return {wide:2.75,keen:-.86,limbs:[
   {p:[[1.06,-.075,.055],[.86,-.115,.085],[.45,-.090,.165],[-.05,-.040,.225],[-.50,-.030,.205],[-.80,.045,.150],[-.99,.105,.125]],c:coat,out:.22,join:'body'},
   {p:[[1.02,-.08,.040],[1.13,-.03,.062],[1.24,.045,.070],[1.33,.105,.036]],c:dim(c,.62),out:.05,on:.03,fin:true},{p:[[1.02,-.10,.036],[1.15,-.115,.060],[1.27,-.115,.064],[1.36,-.095,.030]],c:dim(c,.72),out:.05,on:.06,fin:true},
@@ -159,7 +159,8 @@ const koi=(red:C,white:C,edge:number):Figure=>{const coat=(t:number,q:number,x:n
   {p:[[-.48,-.085,.040],[-.38,-.150,.072],[-.24,-.225,.074],[-.10,-.285,.026]],c:fin,out:.05,on:.13,fin:true},{p:[[.14,-.105,.032],[.26,-.165,.055],[.38,-.220,.046],[.47,-.250,.016]],c:fin,out:.04,on:.05,fin:true},
   {p:[[-.785,.062,.025]],c:[.50,.33,.06],out:.018,on:.196},{p:[[-.785,.062,.015]],c:ink,out:.012,on:.212},{p:[[-.791,.068,.0045]],c:glint,out:.0,on:.232},gill(-.60,.0,1.05,.226),
   cutIn([[-.982,.000,.003],[-.950,-.018,.008],[-.905,-.036,.004]],.206),cutIn([[-.925,.044,.0055]],.206),{p:[[-.948,-.020,.008],[-.935,-.060,.006],[-.900,-.092,.003]],c:dim(red,.6),out:.012,on:.17}]}}
-const salmon=(back:C,belly:C,dots:C,side:C):Figure=>{const coat=(t:number,q:number,x:number,y:number):C=>{const e=y+.055*(1-x*x)*1.2-.05+.012*bump(4,x*17,y*9);return e>-.015&&spots(x,y,.052,.46,5)<.02?dots:mix(belly,mix(side,back,ease(-.01,.07,e)),ease(-.13,-.05,e))},fin=dim(back,.72)
+// The spots of a brown trout each lie in a pale ring, those of a salmon do not.
+const salmon=(back:C,belly:C,dots:C,side:C,ring=0):Figure=>{const coat=(t:number,q:number,x:number,y:number):C=>{const e=y+.055*(1-x*x)*1.2-.05+.012*bump(4,x*17,y*9);const d=e>-.015?spots(x,y,.056,.50,5,.06):9;return d<-.03?dots:mix(mix(belly,mix(side,back,ease(-.01,.07,e)),ease(-.13,-.05,e)),[.66,.60,.44],ring*ease(.17,.06,d))},fin=dim(back,.72)
  return {wide:2.05,keen:-.4,limbs:[
   {p:[[.55,-.03,.044],[.66,.040,.064],[.77,.115,.066],[.875,.205,.024]],c:fin,out:.055,fin:true},{p:[[.55,-.045,.044],[.67,-.080,.064],[.79,-.130,.066],[.90,-.200,.024]],c:fin,out:.055,on:.01,fin:true},
   {p:[[-.20,.170,.016],[-.12,.215,.042],[.02,.220,.040],[.14,.200,.010]],c:fin,out:.035,on:.02,fin:true},{p:[[.36,.075,.026],[.44,.095,.014]],c:fin,out:.02,on:.02},
@@ -189,4 +190,4 @@ export const beast=(kind:Kind,c:C,c2:C,ground?:C)=>(b:Bench)=>{
 }
 export const crocodile=(c:C,pale:C)=>(b:Bench)=>carved(b,'caiman',[{f:caiman(c,pale),x:0,flip:b.g.num%2?1:-1,size:b.slim?.4:1}],[.36,.23,.12])
 export const kois=(red:C,white:C)=>(b:Bench)=>carved(b,'koi',b.slim?[{f:koi(red,white,3),x:0,size:.72}]:[{f:koi(red,white,3),x:-1.18},{f:koi(red,white,7),x:1.20,flip:-1}],[.055,.085,.105])
-export const river=(name:'trout'|'salmon',back:C,belly:C,spots:C,side:C)=>(b:Bench)=>carved(b,name,b.slim?[{f:salmon(back,belly,spots,side),x:.0,size:.78,flip:b.g.num%4?1:-1}]:[-1.55,0,1.55].map(x=>({f:salmon(back,belly,spots,side),x,size:.86})),[.34,.25,.15])
+export const river=(name:'trout'|'salmon',back:C,belly:C,spots:C,side:C)=>(b:Bench)=>carved(b,name,b.slim?[{f:salmon(back,belly,spots,side,name==='trout'?.40:0),x:.0,size:.78,flip:b.g.num%4?1:-1}]:[-1.55,0,1.55].map(x=>({f:salmon(back,belly,spots,side,name==='trout'?.40:0),x,size:.86})),[.34,.25,.15])
