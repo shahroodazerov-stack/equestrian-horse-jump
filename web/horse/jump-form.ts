@@ -105,11 +105,11 @@ export function approachShape(strides:number,ready:number,over=1):Shape{
 }
 // In the air and over the landing. since and until are seconds from the start of the
 // push and to the first forefoot, below nought after it. ready is how well the horse
-// was prepared for the take-off.
-export function jumpShape(since:number,until:number,push:number,ready:number,form:Form=good,manner:Manner=plain):Shape{
+// was prepared for the take-off, sits how much of that his quarters show: up a step he is off again before he has them under him.
+export function jumpShape(since:number,until:number,push:number,ready:number,form:Form=good,manner:Manner=plain,sits=1):Shape{
  const whole=since+until,flight=clip((since-push)/Math.max(.2,whole-push)),{deep,long,tired,over}=form,free=Math.max(0,form.free),stiff=Math.max(0,-form.free)
  // Quarters down until the last part of the push, then everything opens.
- const sit=ramp(ready,.70,1)*(1-smooth((since-.18*push)/(.80*push))),open=smooth((since-.35*push)/(.65*push))*(1-smooth(flight/.30))
+ const sit=sits*ramp(ready,.70,1)*(1-smooth((since-.18*push)/(.80*push))),open=smooth((since-.35*push)/(.65*push))*(1-smooth(flight/.30))
  // Round over the rail. A flat, tired or late jump has less of it.
  const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)*(1+.60*free-.45*stiff)
  // The quarters open out behind while the forelegs already look for the ground.
