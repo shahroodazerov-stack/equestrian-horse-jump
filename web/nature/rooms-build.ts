@@ -56,7 +56,7 @@ function face(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
    if(i&&j){const e=start+i*rows+j;if(side<0)index.push(e,e-1,e-rows,e-1,e-rows-1,e-rows);else index.push(e,e-rows,e-1,e-1,e-rows,e-rows-1)}}
   // Grass leans over the edge, longer where the edge is old.
   for(let i=1;i<n;i++){if(tall[i]<.35)continue;const a=grid[i][8],b=grid[i][10],out=[a[0]-b[0],a[2]-b[2]],w=Math.hypot(out[0],out[1])||1,ox=out[0]/w,oz=out[1]/w,full=.3+1.3*noise(i*dm*.33+no,side*4+1)
-   for(let t=0,many=Math.round((low?3:11)*full);t<many;t++){const s=q(),c=grid[Math.min(n,i+1)][8],back=.30*q(),X=a[0]+(c[0]-a[0])*s-ox*back,Z=a[2]+(c[2]-a[2])*s-oz*back,Y=a[1]+(c[1]-a[1])*s+.02,h=(.20+.42*q()*q())*(.7+.6*full),turn=(q()-.5)*1.5,dx=ox*Math.cos(turn)-oz*Math.sin(turn),dz=ox*Math.sin(turn)+oz*Math.cos(turn),wide=.006+.006*q(),up=h*(.25+.55*q()),reach=h*(.55+.5*q()),drop=h*(.35+.95*q())*(1-back*2.2),shade=.6+.6*q(),dry=q()<.22?1.5:1
+   for(let t=0,many=Math.round((low?3:8)*full);t<many;t++){const s=q(),c=grid[Math.min(n,i+1)][8],back=.30*q(),X=a[0]+(c[0]-a[0])*s-ox*back,Z=a[2]+(c[2]-a[2])*s-oz*back,Y=a[1]+(c[1]-a[1])*s+.02,h=(.20+.42*q()*q())*(.7+.6*full),turn=(q()-.5)*1.5,dx=ox*Math.cos(turn)-oz*Math.sin(turn),dz=ox*Math.sin(turn)+oz*Math.cos(turn),wide=.006+.006*q(),up=h*(.25+.55*q()),reach=h*(.55+.5*q()),drop=h*(.35+.95*q())*(1-back*2.2),shade=.6+.6*q(),dry=q()<.22?1.5:1
     const P0:P=[X,Y,Z],P1:P=[X+dx*reach*.45,Y+up,Z+dz*reach*.45],P2:P=[X+dx*reach,Y+up-drop,Z+dz*reach],S=[-dz*wide,dx*wide]
     for(const [u,e,wa,wb] of [[P0,P1,1,.85],[P1,P2,.85,.05]] as const){const c4=[[u[0]-S[0]*wa,u[1],u[2]-S[1]*wa],[u[0]+S[0]*wa,u[1],u[2]+S[1]*wa],[e[0]+S[0]*wb,e[1],e[2]+S[1]*wb],[e[0]-S[0]*wb,e[1],e[2]-S[1]*wb]];for(const z of [0,1,2,0,2,3]){blades.push(...c4[z]);bladeN.push(dx*.3,.95,dz*.3);const f=shade*(u===P0&&z<2?.55:1);bladeC.push(tone.blade[0]*f*dry,tone.blade[1]*f,tone.blade[2]*f)}}}}
   // Roots of what stands above hang out of the face and go back into it.
@@ -68,7 +68,7 @@ function face(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
  const add=(geo:T.BufferGeometry,m:T.Material,name:string,cast:boolean)=>{geo.computeBoundingSphere();const e=new T.Mesh(geo,m);e.name=name;e.castShadow=cast;e.receiveShadow=true;e.userData.far=low?130:210;root.add(e);return e}
  const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new T.Float32BufferAttribute(nor,3));bg.setAttribute('lay',new T.Float32BufferAttribute(lay,4));bg.setIndex(index);add(bg,earth(r),'Bank '+no,!low)
  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(blades,3));gg.setAttribute('normal',new T.Float32BufferAttribute(bladeN,3));gg.setAttribute('color',new T.Float32BufferAttribute(bladeC,3));const gm=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Turf that hangs over'});add(gg,gm,'Turf over the bank '+no,false).userData.far=low?40:75
- if(k.p.length)add(k.geometry(),houseMaterial(0),'Roots in the bank '+no,!low).userData.far=low?60:120
+ if(k.p.length)add(k.geometry(),houseMaterial(0),'Roots in the bank '+no,false).userData.far=low?60:120
 }
 // The scans of the ground, laid along the face and up it. Beds of the soil, stones, moss where it stays wet.
 const soilOf=new WeakMap<Relief,T.Material>()
@@ -102,18 +102,18 @@ function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
  if(o.roots)for(const t of g.great){if(t.room!==o)continue
   const many=low?3:5+Math.floor(3*q()),R=.028*t.h;for(let i=0;i<many;i++){let a=i/many*6.283+.7*q(),x=t.x,v=t.v;const long=R*(3.5+5.5*q()),pts:P[]=[],steps=low?4:7;pts.push([x+R*.35*Math.cos(a),y(x,v)+R*(1.5+1.1*q()),-(v+R*.35*Math.sin(a))])
    for(let s=1;s<=steps;s++){const u=s/steps,d=long/steps;a+=(q()-.5)*.75;x+=d*Math.cos(a);v+=d*Math.sin(a);if(clear(x,v)<4.6)break;pts.push([x,y(x,v)+(.62*R*(1-u)**2.2+.02)-(s===steps?.16:0)+.05*(q()-.5),-v])}
-   if(pts.length>2)limb(k,pts,R*.42,R*.06,low?4:7,mix3(bark,pale,q()),.28,L.boards)}
+   if(pts.length>2)limb(k,pts,R*.42,R*.06,low?4:6,mix3(bark,pale,q()),.28,L.boards)}
  }
  if(o.lianas){const n=Math.round((o.to-o.from)*(low?.22:.62));for(let i=0;i<n;i++){
   const m=o.from+4+(o.to-o.from-8)*q(),side=q()<.5?-1:1,over=q()<.42,off=side*(over?3.6*q():4.9+3.4*q()*q());if(o.bank&&o.kind==='hollow'&&over)continue
   // In curtains: several from one bough.
   for(let j=0,c=1+Math.floor(q()*q()*(low?3:6));j<c;j++){way.point(m+.5*(q()-.5),off+side*.28*j+.2*(q()-.5),p);const [x,v]=p,far=clear(x,v),lowest=far<4.75?5.5+1.6*q():.2+3.6*q()*q(),top=9.5+4*q(),y0=y(x,v),sway=.5*(q()-.5),pts:P[]=[],steps=low?3:6;for(let s=0;s<=steps;s++){const u=s/steps;pts.push([x+sway*Math.sin(u*2.6)+.07*Math.sin(u*9+j),y0+top+(lowest-top)*u,-v+sway*Math.cos(u*2.1)-sway+.07*Math.cos(u*8+i)])}
-   limb(k,pts,.030+.022*q(),.010+.010*q(),low?3:4,mix3([.20,.155,.105],[.10,.085,.055],q()),.15,L.boards)
+   limb(k,pts,.030+.022*q(),.010+.010*q(),3,mix3([.20,.155,.105],[.10,.085,.055],q()),.15,L.boards)
    // A liana has leaves of its own here and there.
    if(!low)for(let s=1;s<steps;s++)if(q()<.6){const [X,Y,Z]=pts[s];for(let e=0;e<5;e++){const a=q()*6.283,l=.13+.12*q(),w=l*.36,dx=Math.cos(a),dz=Math.sin(a),h=Y+.25*(q()-.5);k.face([X,h,Z],[X+dx*l*.5-dz*w,h-.05,Z+dz*l*.5+dx*w],[X+dx*l,h-.14,Z+dz*l],[X+dx*l*.5+dz*w,h-.05,Z+dz*l*.5-dx*w],L.plain,[.050,.100,.022],.6+.9*q())}}}
  }}
  if(!k.p.length)return
- const geo=k.geometry();geo.computeBoundingSphere();const e=new T.Mesh(geo,houseMaterial(0));e.name='Roots and lianas '+no;e.castShadow=!low;e.receiveShadow=true;e.userData.far=low?120:190;root.add(e)
+ const geo=k.geometry();geo.computeBoundingSphere();const e=new T.Mesh(geo,houseMaterial(0));e.name='Roots and lianas '+no;e.receiveShadow=true;e.userData.far=low?120:190;root.add(e)
 }
 // Stones that lie where the plough or the ice left them, half sunk and with moss on their shoulders. The scans of props.ts.
 function boulders(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number){

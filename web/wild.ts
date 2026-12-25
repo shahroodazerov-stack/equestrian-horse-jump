@@ -355,6 +355,25 @@ function tread(r:Relief){
   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=r.cx||b>=r.cz)continue;const d=Math.hypot(r.x0+2*a-x,r.z0+2*b+v),n=4*(b*r.cx+a);r.chart[n]=Math.min(r.chart[n],(.55+d*1.75)*255/16)}
  }
 }
+// Of the built trees near the lens as many stand behind it as before it, and inside a wood that is a third of a picture's work.
+// They throw no shadow of their own, so those that lie wholly behind him or out to the side need not be drawn.
+function aheadOnly(root:T.Object3D){
+ root.traverse(o=>{
+  const close=o.userData.close as ((camera:T.Camera,limit:number,most:number)=>void)|undefined;if(!close)return
+  const kinds=new Map<T.InstancedBufferAttribute,T.Mesh[]>(),way=new T.Vector3();let known=0
+  o.userData.close=(camera:T.PerspectiveCamera,limit:number,most:number)=>{
+   close(camera,limit,most);if(!limit)return
+   if(known!==o.children.length){known=o.children.length;kinds.clear();for(const e of o.children as T.Mesh[])if(/^(Leaves|Wood) · /.test(e.name)){const at=e.geometry.attributes.place as T.InstancedBufferAttribute;kinds.set(at,[...kinds.get(at)??[],e])}}
+   way.set(0,0,-1).applyQuaternion(camera.quaternion);const long=Math.hypot(way.x,way.z);if(long<.5)return
+   const fx=way.x/long,fz=way.z/long,half=1/Math.max(.2,camera.projectionMatrix.elements[0])/long,slant=Math.hypot(1,half),{x,z}=camera.position
+   for(const [place,meshes] of kinds){
+    const g=meshes[0].geometry as T.InstancedBufferGeometry,P=place.array,Q=g.attributes.shape.array,D=g.attributes.dye0.array;let n=0
+    for(let i=0;i<g.instanceCount;i++){
+     const a=P[4*i]-x,b=P[4*i+2]-z,on=a*fx+b*fz,out=Math.abs(a*fz-b*fx),reach=2+.62*Math.max(Q[4*i+1],Q[4*i+3])+.15*Q[4*i];if(on<-reach||(out-on*half)/slant>reach)continue
+     if(n<i){for(let j=0;j<4;j++){P[4*n+j]=P[4*i+j];Q[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)D[3*n+j]=D[3*i+j]}n++}
+    for(const e of meshes){(e.geometry as T.InstancedBufferGeometry).instanceCount=n;e.visible=n>0}}
+  }})
+}
 // Plants around the rider in three levels of detail.
 // What does not grow in the shade of a room, and two whose smooth leaves are white mirrors where a spot of sun hits them there.
 const sunny=/^(heliconia|campo|lupin|thistle|heather|rush|dock|window|taro)$/,gloss=/^(window|taro)$/
@@ -405,7 +424,8 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    const at=camera.position;if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
    // On Performance a herb further off than this is a single dark pixel. It goes before it gets there.
-   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
+   // In a room they stand twice as thick and in the shade, so the finest forms end sooner.
+   const lens=(1+.35*inRoom(r,at.x,-at.z))/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
     const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
@@ -448,7 +468,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
- lavender(root,r,fields,clock,low)
+ lavender(root,r,fields,clock,low);aheadOnly(root)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
