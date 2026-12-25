@@ -134,7 +134,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    const open=ease(free/(low?.34:.46)),part=ease((h-.30)/.48)*(low?.86:.92)*(i?1:0)
    const {w,d}=shapeOf(h,full,low)
    const px=x+(clump.x+.12*(x-clump.x)-x)*part,pz=z+(clump.z+.12*(z-clump.z)-z)*part
-   const crimp=.012*curl*open*Math.sin(9*h+wave)
+   const crimp=(.012+.016*ease((h-.45)/.5)*(level?.4:1))*curl*open*Math.sin(9*h+wave)
    const turned_=Math.atan2(z*w,-x*d)+(twist+roll*f)*ease(free/.3)
    return {f,h,index,a:s-index,later,b:past-later,frame:Math.max(0,Math.min(fine,Math.round(s))),
     // Leaves the line of the dock and hangs from the place where it grows.
@@ -204,7 +204,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // One line for each bundle, and the last one for the middle of the tail.
  const stretch=3*(fine+1),middle=new Float64Array(stretch),spun=new Float64Array(stretch*Math.max(clumps.length,bundles.length)),laid=new Float32Array(3*(fine+1)),hung_=new Float32Array(3*points*clumps.length),whole=new Float32Array(3*points*hanks.length),asked={at:V(),along:V(),up:V()};let strungNow=false
  // How far the bundles stand from the core and how much a hank has gathered, at each of the twelve points.
- const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.48+.62*ease((h-.28)/.32)-.40*ease((h-.60)/.40))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
+ const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.52+.80*ease((h-.24)/.36)-.42*ease((h-.64)/.36))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
  // How each wisp differs from the others of its hank, and where it is over a fence, seen from the middle of the tail.
  const wilful=clumps.map((_,c)=>c?2*((c*.618+.37)%1)-1:0),away_=new Float32Array(3*points*clumps.length),rolls=new Float64Array(2*(fine+1))
  const ropedAt=Array.from({length:fine+1},(_,j)=>roped(j/fine)),cross_=new Float64Array(9*(fine+1))
