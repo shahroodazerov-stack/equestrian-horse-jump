@@ -1,6 +1,7 @@
 // Two riders on one computer, in turns over a jump-off. Whoever won the last round goes first,
 // so the other one knows what there is to beat and has the horse of the first beside him.
 // The rules are here, the page is duel-page.ts.
+import {plainName} from '../../content/wardrobe'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import type {Course} from '../../content/courses'
@@ -46,6 +47,6 @@ export function other(d:Duel,team:string,horse:string):Line|undefined{
 const usable=(x:unknown):x is Setup=>{const q=x as Setup;return !!q&&Array.isArray(q.sides)&&q.sides.length===2&&q.sides.every(s=>typeof s?.name==='string'&&s.name.length<27&&[0,1,2].includes(s.horse)&&['guided','novice','club','expert'].includes(s.help))&&!!stops[q.site]&&heights.includes(q.tall)}
 // What was chosen the last time. What cannot be read begins anew, in Paris.
 export const restored=(text:string|null,names:[string,string]):Setup=>{
- try{const q=JSON.parse(text??'');if(usable(q))return q}catch{}
+ try{const q=JSON.parse(text??'');if(usable(q))return {...q,sides:q.sides.map((s,i)=>({...s,name:plainName(s.name)||names[i]})) as Setup['sides']}}catch{}
  return {sides:[{name:names[0],horse:0,help:'novice'},{name:names[1],horse:1,help:'novice'}],site:5,tall:110}
 }

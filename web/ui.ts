@@ -14,7 +14,8 @@ const paths:Record<string,string>={
 export const icon=(k:string)=>'<svg viewBox="0 0 24 24" aria-hidden="true" class="'+k+'"><path d="'+paths[k]+'"/></svg>'
 export const ui=document.getElementById('ui')??document.createElement('div'),live=document.getElementById('live')!
 export const el=(q:string)=>document.getElementById(q)!
-export const announce=(txt:string)=>{live.textContent=txt}
+// It is read out, so the marks around the name of a key stay behind.
+export const announce=(txt:string)=>{live.textContent=txt.replace(/<[^>]*>/g,'')}
 export const btn=(id:string,txt:string,cl='secondary',ico='')=>`<button class="${cl}" data-act="${id}">${say(txt)}${ico?icon(ico):''}</button>`
 export const only=(id:string,k:string,desc:string)=>`<button class="iconbtn" data-act="${id}" title="${say(desc)}" aria-label="${say(desc)}">${icon(k)}</button>`
 export const choice=(id:string,title:string,desc:string,on=false,side='')=>btn(id,`<div><h3>${say(title)}</h3>${desc?`<small>${say(desc)}</small>`:''}</div>${side?`<em>${say(side)}</em>`:''}`,'choice'+(on?' selected':''))

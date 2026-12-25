@@ -59,11 +59,15 @@ export class Body{
   c[0]=steer
   if(help.takeOff)c[1]=fine(.75*weight)
   if(help.balance){
-   // His hands ride by themselves. One rein alone still asks for another stride.
-   c[2]=fine(clip(right-left+(help.takeOff?0:weight),-1,1));c[3]=fine(Math.min(left,right))
+   // His hands ride by themselves. One rein alone still asks for another stride. In a dressage
+   // test the two are always reins, so there the weight would pull at one of them.
+   c[2]=fine(clip(right-left+(help.takeOff||at.test?0:weight),-1,1));c[3]=fine(Math.min(left,right))
   }else{c[2]=fine(right-left);c[3]=fine((left+right)/2)}
-  c[4]=help.balance&&!at.air?0:fine(weight)
+  // In a dressage test there is no other word for a slower gait than to sit back.
+  c[4]=help.balance&&!at.air?at.test?fine(Math.min(0,weight)):0:fine(weight)
   if(at.own){
+   // A nudge that he does not hear, because the hand is still closing or opening, is asked again.
+   if(at.test&&!help.takeOff&&at.target<1&&weight>.5)c[5]|=1
    const legs=on('jump',squeezes),press=pad.legs??[0,0],leg=(k:string,i:number)=>help.takeOff?0:Math.max(legs,on(k,squeezes),Math.ceil(8*press[i])/8)
    c.push(leg('latL',0),leg('latR',1))
    return c

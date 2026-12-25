@@ -13,7 +13,7 @@ import {clippers,fallen} from './clippers'
 import {blade,fleece} from './shear'
 import {settle} from './settle'
 import {touch,type Hit} from './touch'
-import {eye,steady} from './eye'
+import {eye,nearness,steady} from './eye'
 import {ticking,type Hand} from './input'
 
 export const feel={
@@ -41,10 +41,11 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   from.lerp(V(-.55,1.42,side*3.25),e);to.lerp(V(.12,1.02,0),e)
   return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(44,43,e),open:mix(.010,.006,e),bright:feel.bright}
  }
+ const inside=V(),back=new T.Matrix4(),keep=(p:T.Vector3)=>{inside.copy(p).applyMatrix4(back.copy(root).invert());if(inside.z*side<.62&&inside.x>-1.2&&inside.x<.95){inside.z=side*.62;p.copy(inside).applyMatrix4(root)}}
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;stamp++;if(s.over)s.over+=dt;root.makeRotationY(heading).setPosition(place)
   if(s.goal){s.along+=(s.goal[0]-s.along)*Math.min(1,dt*2.4);s.bent+=(s.goal[1]-s.bent)*Math.min(1,dt*2.4);if(Math.abs(s.goal[0]-s.along)+Math.abs(s.goal[1]-s.bent)<.03)s.goal=undefined}
-  lens=head.see(dt,view(),{hand:s.near2>.05?spot:undefined,mind:s.near2,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
+  lens=head.see(dt,view(),{hand:s.near2>.05?spot:undefined,mind:s.near2,still});head.close(dt,lens,{hand:s.near2>.03?spot:undefined,by:s.over||s.fear>.1?0:s.near2*mix(.75,1,s.press),...nearness(.74,46,width/height),still,keep});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on&&!s.over?body.hit(ray.ray,stamp):undefined;s.region=now?.region??'';s.near2+=((now?1:0)-s.near2)*Math.min(1,dt*3)
   if(h.on&&!s.over){
    if(Math.abs(h.x)>.74){s.goal=undefined;s.along=clip(s.along+side*Math.sign(h.x)*dt*.95*(Math.abs(h.x)-.74)/.26,-.80,s.fear>0?1.1:.90)}
@@ -84,7 +85,7 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   }
   s.clock-=dt;if(s.clock<=0){s.clock=.25;s.done=share();if(s.done>feel.offer&&!s.over)tell('offer')}
   const shows=(!!now||s.press>.05)&&!s.over;tool.show(shows);if(shows)tool.lay(spot,normal,run,s.press,s.load*1.2,s.time,s.skate,dt,now);else tool.hand.rest(dt)
-  tool.hand.second(shows?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt})
+  tool.hand.second(shows?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt,carry:p=>body.carried(p).applyMatrix4(l.root.matrix)})
   pose=l.pose(s.time,calm(dt,wish(h)));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.set(1.40,1.50,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
   if(s.over){lens.focus=lens.from.distanceTo(world(.2,1.2,-.2))}else if(now)lens.focus=mix(lens.from.distanceTo(lens.to),lens.from.distanceTo(spot),.8)
  }

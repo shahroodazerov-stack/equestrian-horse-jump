@@ -40,3 +40,16 @@ test('The skeleton fits the table, every corner is held, and a pair stays within
  }
  const size=[file,...['','-relief','-veins','-shade'].map(k=>`public/stable/hand-own${k}.ktx2`)].reduce((s,f)=>s+statSync(f).size,0);assert.ok(size<2e6,`${size} bytes`)
 })
+test('On a rope and on a rein every finger is closed, and the hand turns the same way for both',()=>{
+ for(const k of ['rope','rein'] as const){
+  const p=shapes[k]();for(const f of fingers.slice(1)){assert.ok(p[at(f+'2')]>=80,`${k}: ${f} stands off`);assert.ok(p[at(f+'1')]+p[at(f+'2')]+p[at(f+'3')]>135,`${k}: ${f} is open`)}
+  assert.ok(Math.abs(p[at('skew')])<12&&p[at('seatY')]<-26,`${k} lies in the bend of the fingers and not in the palm`)
+ }
+ // The rein goes between ring and little finger, so there these two part.
+ const gap=(k:'rope'|'rein')=>{const p=shapes[k]();return p[at('ringOut')]-p[at('littleOut')]};assert.ok(gap('rein')>gap('rope')+5)
+})
+test('A glove is thin, ends behind the wrist, and its picture is small',()=>{
+ const text=readFileSync('web/people/hand-own-glove.ts','utf8')
+ for(const [,thick,cuff] of text.matchAll(/thick:(\.\d+),cuff:(\.\d+)/g)){assert.ok(+thick>=.0008&&+thick<=.003);assert.ok(+cuff>.034&&+cuff<.046)}
+ assert.ok(statSync('public/stable/hand-own-glove.ktx2').size<.6e6)
+})

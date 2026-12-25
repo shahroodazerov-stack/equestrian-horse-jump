@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {pane} from './glazing'
 import {V,mesh,group,box,rand} from './mesh'
-import {cross,nave,skin} from './arena/palais-form'
+import {cross,gallery,nave,skin} from './arena/palais-form'
 
 const {PI,cos,sin,abs}=Math
 // Mignonette green as the smiths mixed it, one tone with the ribs of
@@ -59,12 +59,12 @@ export function crown(i:number){
  return V(a[0],a[1]-nave.eave).lerp(V(b[0],b[1]-nave.eave),f-j)
 }
 function endFrame(root:T.Group,side:number){
- const g=group(root,0,nave.eave,82.72*side)
+ const g=group(root,0,nave.eave,nave.z+(nave.length/2-.28)*side)
  if(side>0)g.rotation.y=PI
  return g
 }
 // The great arch of the end wall, and the rings of glass inside it.
-const arch=22.4,rings=[0,3.09,3.8,8.2,9.4,14.6,15.5,20.9,arch]
+const rise=nave.spring+nave.rise-nave.eave,arch=.7*rise,rings=[0,3.09,3.8,8.2,9.4,14.6,15.5,20.9,22.4].map(r=>r*arch/22.4)
 export function lunette(root:T.Group,panes:T.Group,side:number){
  const g=endFrame(root,side),glass=endFrame(panes,side)
  const metal=foundry(),tiles=foundry(),{bar}=metal
@@ -91,9 +91,9 @@ export function lunette(root:T.Group,panes:T.Group,side:number){
   const u=1.55+4.62*j,low=u<arch?Math.sqrt(arch*arch-u*u):0,h=top(u);if(h-low<.5)continue
   bar(V(k*u,low),V(k*u,h),j%3===2?.36:.15,j%3===2?.5:.24,j%3===2?green:lead,.3)
  }
- for(const y of [6.2,12.4,18.6,23]){let i=0;while(i<divisions/2&&crown(i).y<y)i++;const w=crown(i).x+.5,q=y<arch?Math.sqrt(arch*arch-y*y):0;for(const k of [-1,1])if(w-q>.6)bar(V(k*q,y),V(k*w,y),.14,.2,lead,.26)}
- box(g,green,0,.05,.402,126,.62,.9)
- box(g,gold,0,.42,.812,125,.09,.12)
+ for(const y of [.194,.39,.58,.72].map(q=>q*rise)){let i=0;while(i<divisions/2&&crown(i).y<y)i++;const w=crown(i).x+.5,q=y<arch?Math.sqrt(arch*arch-y*y):0;for(const k of [-1,1])if(w-q>.6)bar(V(k*q,y),V(k*w,y),.14,.2,lead,.26)}
+ box(g,green,0,.05,.402,2*gallery.half[0],.62,.9)
+ box(g,gold,0,.42,.812,2*gallery.half[0]-1,.09,.12)
  mesh(g,metal.geometry(),green).name='Radial tracery'
  mesh(glass,tiles.geometry(true),porcelain).name='Fan glazing'
 }
@@ -139,11 +139,11 @@ function wallBay(w:ReturnType<typeof foundry>,u:number,pitch:number,y0:number,ys
   w.bar(V(x+s*.24-.33,ys-.02,0),V(x+s*.24+.33,ys-.02,0),.26,.5,limestone,z+.30);w.bar(V(x+s*.25,y0,0),V(x+s*.25,ys-.1,0),.42,.4,sill,z+.14)}
  w.bar(V(u,ys+r-.12,0),V(u,ys+r+.74,0),.52,.5,limestone,z+.36)
 }
-export const upper={floor:10.42,spring:13.55,radius:2.86,wall:-3.02}
-export function palaisArcade(st:T.Group,long:boolean){
+export const upper={floor:gallery.floor,spring:13.55,radius:2.86,wall:-3.02}
+export function palaisArcade(root:T.Object3D,side:number){
  // Meet the other arcade on the centre of the corner pier.
- const half=long?78:63,n=long?18:14,w=half*2,pitch=w/n
- const g=group(st,0,0,-18)
+ const long=side%2>0,half=gallery.half[side],n=gallery.bays[side],w=half*2,pitch=w/n,a=side*PI/2,d=gallery.d[side]
+ const g=group(root,-d*sin(a),0,-d*cos(a)+(long?gallery.mid:0));g.rotation.y=a
  g.name='Nave arcade'
  // At the crossing the upper storey makes way for the great window.
  const away=(j:number)=>long&&j>=cross.bays[0]&&j<=cross.bays[1],gone=(j:number)=>away(j)&&away(j-1)

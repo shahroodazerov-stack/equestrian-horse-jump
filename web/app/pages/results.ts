@@ -17,7 +17,8 @@ import {btn} from '../../ui'
 import {Ride} from '../../vault'
 import {ceremony} from '../../show/honour/stage'
 import {page} from '../flow'
-import {dueling,entrant,entryName,table,teamFlag} from '../format'
+import {clocked,dueling,entrant,entryName,table,teamFlag} from '../format'
+import {board} from '../../interface/clock'
 import {against} from '../../interface/duel-page'
 import {drawn,dueFrame} from '../loop'
 import {canDraw} from '../preview'
@@ -27,6 +28,7 @@ import {career} from './career'
 const season=()=>app.disk.career?.season??1
 export const rivals=()=>{
  if(dueling())return against()
+ if(clocked())return board(app.course).map(q=>({...q}))
  // The class of the day has a field of its own, drawn from its date.
  const day=todayField();if(day)return field(day.day.course,app.horse,day.day.n,day.day.off,day.level)
  if(isFirstClass(app.course))return starters(strength())

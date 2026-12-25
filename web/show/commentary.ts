@@ -28,6 +28,8 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'foe'
  // The last two fences of a round that is still clear.
  |'home'
+ // He rides beside his line.
+ |'lost'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -153,6 +155,8 @@ export class Commentary{
  private talk=0
  private topics=new Set<string>()
  private homed=new Set<number>()
+ // He is riding beside his line: then nobody says how well it is going.
+ lost=false
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
@@ -368,6 +372,7 @@ export class Commentary{
    // A horse that looks at a fence comes to it at his own speed.
    const room=left-(cue==='look'?1.1:.65)
    if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
+   if(cue==='neat'&&this.lost)return void(this.think=t+30)
    if(cue==='neat'&&this.homeward(room))return
    if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
    let done=cue==='split'?this.pick({split:9},room,{...f,leader:this.gap!.name}):this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
@@ -379,6 +384,8 @@ export class Commentary{
    if(!done&&room<2.2&&cue!=='stop')this.think=Infinity
    return
   }
+  // Beside the line there is one sentence about that, and otherwise nothing.
+  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')&&this.pick({lost:9},4,{...f,lost:true}))this.think=this.busy+rate;return}
   // The gap itself. Nothing may run into the last strides.
   const room=left-1.05;if(room<1.25)return
   // The rail of a moment ago has not been explained yet.

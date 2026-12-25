@@ -19,7 +19,7 @@ import {guestIn} from '../career/home/guest'
 import {twoRounds} from '../show'
 import {el} from '../ui'
 import {onRide} from '../app/ride/listen'
-import {entrant,entryName} from '../app/format'
+import {clocked,dueling,entrant,entryName} from '../app/format'
 import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
@@ -42,6 +42,7 @@ import {spokenWhy} from './replay/why'
 import {entry,result} from './ring/announcer'
 import {Starter} from './ring/box'
 import {against} from '../interface/gap'
+import {Beside} from './beside'
 import {Welcome,welcome} from './ring/welcome'
 import type {Situation} from './situation'
 import {wordInLane,type Past} from './trainer/lane'
@@ -69,7 +70,9 @@ function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
  const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
  if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
- const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined)
+ const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
+  // The first of two riders is not the last, and the short course stays open for the next try.
+  dueling()&&!app.duel!.turn||clocked()?1:0)
  // Two riders on one computer: the class is over when both of them have ridden.
  if(said&&app.duel){said.duo=app.duel.turn?2:1;said.start={pos:said.duo,of:2}}
  return said
@@ -82,7 +85,7 @@ function isNew(land:boolean){
 }
 // Home across the country. Nobody rides out there, so the people at the finish are told here
 // what they have seen, and whoever has won it hears the horns with the word of the winner.
-let known:Situation|undefined
+let known:Situation|undefined,beside=new Beside()
 // A dressage test has a judge instead of poles, and the two follow him (web/show/court).
 let test:CourtTalk|undefined
 const tested=(run:Run)=>!!run.judge&&app.cfg.commentary&&app.lessonAt<0&&!app.rehearsal&&!atHome(run.course)&&!skillOf(run.course)
@@ -171,11 +174,11 @@ onRide({
   }
   if(!wanted())return
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
-  booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
+  beside=new Beside();booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
  },
  event(e,run,live){if(live)booth?.event(e,run.s)},
  step(run,live){
-  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against);else if(!turning&&run!==shown)start()
+  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
   if(live&&run.course.land)starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!booth||words[0]?.until<=run.s[0]&&!speaker.speaking,el('hud'))
  },
  end(ride,run){

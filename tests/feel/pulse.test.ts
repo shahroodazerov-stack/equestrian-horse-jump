@@ -28,6 +28,10 @@ assert.equal(p.event({type:Happens.Rattle,limb:1,value:.02} as never,s,true)!.ki
  const q=new Pulse();q.clear(30);s[St.Left]=-1;const strides=()=>[0,1,0,1].flatMap((_,i)=>i%2?[]:[0,1,3]).map(l=>q.event(step(l),s,true)?.much??0)
  s[188]=0;const sound=strides();s[188]=.8;const dying=strides()
  assert.ok(sound.every(v=>v>=1)&&dying.every(v=>v<.8)&&dying.filter(v=>!v).length===1&&dying[2]!>dying[0]!,`${sound} ${dying}`);s[188]=s[189]=0}
+// Across the country a gallop that is lost in the open is told once, and not where he comes back for a fence.
+{const q=new Pulse();q.clear(30);const [gait,gap,tick]=[s[6],s[21],s[0]],slows=(at:number,to:number)=>{s[0]=at;s[21]=to;s[6]=4;q.step(s);s[6]=3;return q.step(s)?.kind}
+ assert.deepEqual([slows(100,80),slows(300,80),slows(1000,12),slows(1100,80)],['fade',undefined,undefined,'fade']);q.clear(26);assert.equal(slows(5000,80),undefined)
+ s[6]=gait!;s[21]=gap!;s[0]=tick!}
 // A motor gets the stronger of two at once, and never more than it can do.
 const sent:any[]=[];Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[{vibrationActuator:{effects:[],playEffect:(_:string,e:any)=>{sent.push(e);return Promise.resolve()}}}]},configurable:true})
 const {rumble}=await import('../../web/haptics')

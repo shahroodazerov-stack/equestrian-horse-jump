@@ -2,11 +2,12 @@
 // behind the first fence that one sees, and the second one has a picture of its own.
 // The measures were read out of the built scenes by those who built them. In Paris they are
 // those of the great ring, and they move with its far end where the ring is smaller.
+import {floorAt} from '../../../content/small'
 import type {Known} from './known'
 export const arenas:Record<string,readonly Known[]>={
  Paris:[
-  {what:'the golden staircase with the red carpet',at:[0,7,-70.7],tall:14,half:15},
-  {what:'the glass roof, and the clock below it',at:[0,15,-72],tall:26,half:22,move:'tilt'}],
+  {what:'the golden staircase with the red carpet',at:[0,7,-floorAt(5).north-11.7],tall:14,half:15},
+  {what:'the glass roof, and the clock below it',at:[0,15,-floorAt(5).north-13],tall:26,half:22,move:'tilt'}],
  Athens:[
   {what:'the temple on its hill',at:[40,30,-140],tall:36,half:60},
   {what:'the ring of standards',at:[60,10,0],tall:20,half:50}],

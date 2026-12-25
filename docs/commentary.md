@@ -141,3 +141,9 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 - `npx tsx tests/show/rolls.test.ts` rides nine rounds of the newest riding and checks that no pole is missed or called too early.
 - `npx tsx tools/show/read.ts keyboard 0 6` prints whole rounds of the newest riding with what happened in them. Read a few after every change of the riding, as a listener would. That is how the calls for a pole that fell too late were found.
 - `npx tsx tests/show/print-class.ts 1 11 out.txt 10` prints ten rounds as a script, with the site, the seed, the file and the number of rounds. `IDS=1` adds the ids.
+
+## The end of a clear round, and a horse beside its line
+
+`home` belongs to the last three fences of a clear jump-off (the last two elsewhere). When nobody has spoken for 3.2 seconds, one short sentence comes between two fences, each fence once. Many of them are two or three words long, because fences in a line leave no more room. `lag` is the last gap to the leader, as long as the faults have not changed. `tests/show/home.test.ts` measures the longest silence.
+
+`lost` comes when the horse rides beside its line (`web/show/beside.ts`): one kind sentence, and until he is back nothing about how well it goes. Rails, stops and everything that happens is still called.
