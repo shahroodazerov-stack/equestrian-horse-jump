@@ -13,7 +13,7 @@ import {smooth} from './sound/place'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
 import {Beats,Ear,against,between,going,leap,together,told} from './sound/ear'
-import {bridge,road} from './sound/surface'
+import {bridge,road,spread} from './sound/surface'
 
 // The course of a lesson does not say that it stands on the sand at home.
 const sandy=(c:Course)=>c.mode===1||!!c.circuit?.sand||atHome(c)
@@ -42,7 +42,7 @@ export type Timbre=typeof timbres[number]
 export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean,yielding?:number,
  // For the recorded takes in web/sound: how hard, whether the rail comes down,
  // which rail of the two, which bounce of the pole and what it lands on.
- force?:number,down?:boolean,back?:boolean,nth?:number,last?:boolean,on?:'grass'|'sand',met?:boolean,flat?:boolean,wet?:number,base?:'bridge'|'road',cut?:number,
+ force?:number,down?:boolean,back?:boolean,nth?:number,last?:boolean,on?:'grass'|'sand',met?:boolean,flat?:boolean,wet?:number,base?:'bridge'|'road',spread?:1|2,cut?:number,
  // A breath that is something else, how hard the horse is working, 0 to 1, and
  // tack that takes the weight of a landing.
  how?:How,work?:number,landed?:boolean,
@@ -61,7 +61,9 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // the rail where it is, and a tap on one that is already on its way down.
 // What the rider does: the saddle that comes up under him, his leg on the girth and
 // his hand on the rein. And the long breath of a horse who is pleased.
-export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'
+// Of a pole that really moves: the leg that hits it, each time it drops back into its cups,
+// the slip over their edge, and what it strikes on its way down.
+export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -142,6 +144,9 @@ export class Impacts{
  // The blow a rail had last, and when an empty iron swings against the girth.
  private struck={index:-1,plane:-1,tick:-Infinity}
  private swing:number[]=[]
+ // The poles of this ride, and the feet that have touched one a moment ago.
+ private poles?:Rails
+ private brushed:{tick:number,index:number,plane:number}[]=[]
  private listener?:Listener
  private ear=new Ear()
  // How good the jump was that he is in the air over.
@@ -158,7 +163,7 @@ export class Impacts{
  readonly beats=new Beats()
  private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
- clear(){this.open=0;this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.open=0;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -230,6 +235,7 @@ export class Impacts{
    if(kind!=='water'){
     if(this.wetness>0)foot.wet=clamp(this.wetness)
     if(bridge(c,e.u,e.v))foot.base='bridge';else if(road(c,e.u,e.v))foot.base='road'
+    else if(c.mode===2){const n=spread(c,e.u,e.v);if(n)foot.spread=n}
    }
    const softGround=kind==='earth'?mix:kind==='water'?0:1
    if(!landing&&softGround&&(s[6]===1||s[6]===2)){
@@ -339,6 +345,8 @@ export class Impacts{
    const f=strength.buck
    this.say('breath','grunt',s,f.grunt,e.value);this.say('leather','heave',s,f.heave,e.value)
    this.add('buckle',s,s[1],s[2],f.ring[0]+f.ring[1]*clamp(e.value))
+  }else if(e.type===5&&this.poles?.free){
+   if(!this.brushed.some(b=>b.index===e.index&&b.plane===e.plane))this.brushed.push({tick:e.tick,index:e.index,plane:e.plane})
   }else if(e.type===5){
    const g=c.g[e.index],d=e.plane?g.l:0,x=g.p[0]+g.d[0]*d,v=g.p[1]+g.d[1]*d
    // A rail comes down from 3 cm of overlap on. Above that most blows lie within
@@ -364,6 +372,26 @@ export class Impacts{
    this.add('wood',s,x,v,.09+.19*clamp(e.value/.065),-1,1,false,how)
    if(how.down)this.add('cup',s,x,v,.154,-1,1,false,how)
   }
+ }
+ // From riding 26 on the ride only says that a leg touched a pole. What that did to it, how
+ // often it drops back into its cups and whether it slips out of them is what one sees, and
+ // so it is what one hears. The stand draws its breath by how far the pole goes.
+ private hung(c:Course,s:Float32Array,rails:Rails){
+  const put=(kind:Timbre,fence:number,plane:number,across:number,level:number,more:Partial<Hit>)=>{
+   const g=c.g[fence],d=plane?g.l:0;this.add(kind,s,g.p[0]+g.d[0]*d+g.d[1]*across,g.p[1]+g.d[1]*d-g.d[0]*across,level,-1,1,false,{back:!!plane,...more})
+  }
+  for(const j of rails.jolts(s[0])){
+   const flat=j.flat?{flat:true}:{},at=j.side*1.6
+   if(j.by==='leg'){
+    const force=1-Math.exp(-j.speed/.45)
+    put('wood',j.fence,j.plane,at,.09+.19*force,{how:'hit',force,...flat})
+    if(this.brushed.some(b=>b.index===j.fence))this.answers.sway(force,c,s)
+    this.brushed=this.brushed.filter(b=>b.index!==j.fence)
+   }else if(j.by==='cup'){const force=1-Math.exp(-j.speed/.3);put('cup',j.fence,j.plane,at,.06+.17*force,{how:'seat',force,...flat})}
+   else put('wood',j.fence,j.plane,at,.07+.05*Math.min(3,j.speed),{how:'clack',force:Math.min(1,j.speed/3),...flat})
+  }
+  // It has hardly felt that one.
+  this.brushed=this.brushed.filter(b=>s[0]-b.tick<5||(put('wood',b.index,b.plane,0,.1,{how:'hit',force:.1}),false))
  }
  // A jump that came together is quiet: his breath once, the leather that stretches, and
  // nothing else until he is down.
@@ -427,6 +455,7 @@ export class Impacts{
  }
  step(c:Course,s:Float32Array,rails?:Rails){
   this.answers.step(c,s)
+  this.poles=rails;if(rails?.free)this.hung(c,s,rails)
   while(this.after.length&&s[0]>=this.after[0].tick){
    const {how}=this.after.shift()!;if(s[St.Down]>0)break
    if(how==='air')this.say('leather','air',s,strength.air,this.leap)
@@ -485,7 +514,8 @@ export class Impacts{
    const g=c.g[i],p=t>0?1:0,on=sandy(c)?'sand' as const:'grass' as const
    // Every second front rail of an oxer meets a pole on its way down, and one in
    // five of the others. The motion does not know of it: only the ear does.
-   const met=shuffle(Math.abs(t))%10<(!p&&g.l>.01?5:2)
+   const met=!rails?.free&&shuffle(Math.abs(t))%10<(!p&&g.l>.01?5:2)
+   if(rails?.free&&age===1)this.add('cup',s,g.p[0]+g.d[0]*(p?g.l:0),g.p[1]+g.d[1]*(p?g.l:0),.16,-1,1,false,{how:'over',force:.6,back:!!p})
    const motion=rails?.get(t)
    if(motion){
     const sand=sandy(c)
@@ -493,8 +523,10 @@ export class Impacts{
      const d=(p?g.l:0)+hit.advance
      const x=g.p[0]+g.d[0]*d+g.d[1]*hit.across
      const v=g.p[1]+g.d[1]*d-g.d[0]*hit.across
-     this.add('pole',s,x,v,.077*hit.speed*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1),false,
-      {nth:motion.sounds.indexOf(hit),last:!!hit.rolls,on,met,back:!!p,...((hit as {flat?:boolean}).flat?{flat:true}:{})})
+     // One end comes down first and throws the other one, and that is the harder blow.
+     const n=motion.sounds.indexOf(hit),hard=hit.speed<4?hit.speed:4+.35*(hit.speed-4)
+     this.add('pole',s,x,v,.077*hard*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1),false,
+      {nth:rails!.free&&hit.speed>3.5?0:n,last:!!hit.rolls,on,met,back:!!p,...((hit as {flat?:boolean}).flat?{flat:true}:{})})
     }
     continue
    }

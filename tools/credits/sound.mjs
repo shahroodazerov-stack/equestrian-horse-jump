@@ -1,6 +1,6 @@
 // The sound packs name their recordings, and tools/sound/sources.json says who made them.
 import {readFileSync} from 'node:fs'
-const packs=['rail','hooves','crowd','stand','horse','moments','menu','nature','world','sights'],takes=JSON.parse(readFileSync(new URL('../sound/sources.json',import.meta.url),'utf8')),cc0='CC0 1.0'
+const packs=['rail','hooves','crowd','stand','horse','moments','menu','nature','world','sights','flight'],takes=JSON.parse(readFileSync(new URL('../sound/sources.json',import.meta.url),'utf8')),cc0='CC0 1.0'
 export default id=>{
  const name=id.replace(/^sound\//,'').replace(/\.\w+$/,'')
  if(!id.startsWith('sound/')||!packs.includes(name))return
