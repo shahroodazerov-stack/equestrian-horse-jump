@@ -1,5 +1,5 @@
 """python3 flesh.py BODY.glb OUT.glb [LITE.glb LITE-OUT.glb]
-Muscles that lie over one another like tiles, bones that stand under the skin, and a forearm that is one no more.
+Muscles that lie over one another like tiles, bones that stand under the skin, and a forearm that is no club.
 
 The sculpt was a smooth shell and its muscles were painted on it as even, soft grooves. In life the edge of a
 muscle is firm on one side, where it ends, and runs out softly on the other, and no two are alike. EDGES says where
@@ -37,7 +37,7 @@ EDGES=[
  ('biceps femoris','side',[(-.852,1.415),(-.852,1.310),(-.842,1.210),(-.802,1.105),(-.742,1.005),(-.690,.920)],6.0,4.2,70,21,14,1),
  ('biceps femoris, two bellies','side',[(-.740,1.260),(-.715,1.165),(-.660,1.070),(-.602,.995)],2.4,1.4,54,22,16,1),
  ('front of the biceps','side',[(-.618,1.345),(-.600,1.235),(-.572,1.130),(-.548,1.050)],3.4,2.2,60,24,16,-1),
- ('front of the thigh','side',[(-.432,1.400),(-.442,1.315),(-.458,1.215),(-.476,1.120)],3.4,6.0,46,24,10,-1),
+ ('front of the thigh','side',[(-.432,1.400),(-.442,1.315),(-.458,1.215),(-.476,1.120)],7.0,6.0,50,26,13,-1),
  # gaskin
  ('long extensor','side',[(-.640,.905),(-.690,.810),(-.742,.715),(-.784,.640)],3.0,4.4,26,9,5,1),
  # the face: ONE crest, that comes out under the eye, is firm below and ends blunt over the corner of the mouth, and the front of the chewing muscle
@@ -49,6 +49,7 @@ EDGES=[
 RIDGES=[
  ('flank fold','side',[(-.486,1.040),(-.446,1.105),(-.402,1.165),(-.352,1.215)],7.0,4.0,19,14),
  ('hamstring','side',[(-.856,.790),(-.866,.710),(-.888,.650),(-.912,.600)],3.4,3.8,9,8),
+ ('vein of the forearm','front',[(-.128,1.030),(-.131,.950),(-.136,.870),(-.133,.790),(-.142,.710)],2.4,.8,4.5,5),
  ('knee-cap, outer','side',[(-.520,1.000),(-.545,.940),(-.572,.885)],2.4,1.6,9,8),
 ]
 # Middle ahead and up, seen from, half axes ahead, up and out, height in millimetres.
@@ -63,7 +64,7 @@ SWELLS=[
  # the knee is flat and broad, with a bone on either side and one that stands off behind
  ((.602,.606),'side',(.026,.022,.030),3.6),((.602,.606),'in',(.028,.022,.025),3.4),((.540,.545),'side',(.022,.026,.030),5.5),((.612,.545),'side',(.026,.020,.022),-1.6),((.672,.570),'side',(.022,.040,.045),-2.6),
  # hollow of the flank before the point of the hip, the hip itself, the knee-cap, the hollow under it
- ((-.378,1.418),'side',(.052,.070,.080),-10.0),((-.436,1.492),'side',(.034,.034,.060),5.0),((-.392,1.300),'side',(.040,.070,.080),-6.0),
+ ((-.376,1.405),'side',(.050,.085,.080),-14.0),((-.436,1.492),'side',(.034,.034,.060),5.0),((-.392,1.300),'side',(.040,.070,.080),-6.0),
  ((-.500,1.045),'side',(.034,.036,.050),6.0),((-.528,.955),'side',(.026,.026,.040),-4.0),((-.885,1.392),'side',(.034,.036,.060),5.5),
  # the hollow before the cord of the hock, and its sharp point
  ((-.838,.668),'side',(.026,.052,.040),-8.0),((-.846,.665),'in',(.026,.052,.036),-7.0),((-.926,.572),'side',(.018,.022,.040),6.5),((-.905,.690),'side',(.020,.060,.050),-3.5),((-.800,.560),'side',(.030,.030,.040),2.5),
