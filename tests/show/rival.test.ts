@@ -19,6 +19,15 @@ for(const front of [true,false])for(const [f,extra] of [[0,-.05],[0,-1.4],[0,.2]
  // A rail that takes the chance is not called one that leaves it open.
  if(said.some(q=>en.lines.find(l=>l.id===q.id)?.when.chance==='gone'))assert.ok(f>mine)
 }
+// A rail decides it, and he is left there: nobody names a time that he has not ridden yet, and the
+// winner is whoever has led.
+for(const wins of [undefined,'Louise Rochemont'])for(let seed=0;seed<40;seed++){
+ const said=wordsOver(en,{name:'Theo Kaenzig',horse:'Linen Anchor',from:1200,to:2100,jumps:[{tick:1400},{tick:1790,down:true}],before:0,ends:{faults:4,time:39.71},against:{faults:0,time:43.88,name:'Sample'},front:!wins,early:true,...(wins?{wins}:{})},seed),text=said.map(q=>q.text).join(' ')
+ if(process.env.SAY&&seed<4)console.log('early',wins??'you','\n  ',said.map(q=>`${(q.at/120).toFixed(1)} ${q.voice[0]} ${q.text}`).join('\n   '))
+ assert.ok(!/39|\{/.test(text),text);assert.ok(said.some(q=>q.at>2100),`${text}: no result`);assert.ok(said.some(q=>q.at>1790&&q.at<1960),`${text}: nobody sees the rail`)
+ for(const [i,q] of said.entries())if(i)assert.ok(q.at>=said[i-1].until,`${text}: two at once`)
+ assert.ok(!/Sample wins/.test(text)||!wins,text)
+}
 const own=en.lines.filter(l=>l.group==='rival').map(l=>l.id),never=own.filter(id=>!seen.has(id))
 assert.ok(!silent,`${silent} rounds without a word before the last fence`);assert.ok(never.length<4,`never said: ${never}`)
 console.log(`rival ok, ${n} rounds, ${seen.size} of ${own.length} lines`,never.join(' '))

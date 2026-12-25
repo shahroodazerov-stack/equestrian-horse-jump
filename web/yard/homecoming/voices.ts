@@ -1,7 +1,8 @@
 // The two voices of the night: he calls from the ramp, and somebody answers from inside the
 // barn, farther away and through the wood. Both are recorded, from the pack of the show stand.
 import {ears} from '../barn/sound'
-type Audio=Parameters<typeof ears>[0]
+import type {Lungs} from '../../sound/lungs'
+type Audio=Parameters<typeof ears>[0]&{whose?:()=>Lungs|undefined}
 export function voices(audio:Audio,share:()=>number){
  const near=ears(audio,share),on=new Set<AudioBufferSourceNode>();let foot=0
  const sound=(group:string,n:number,o:{level:number,pan?:number,rate?:number,dull?:number})=>{
@@ -28,7 +29,17 @@ export function voices(audio:Audio,share:()=>number){
    let low=0,deep=0;const joints=Array.from({length:7},(_,i)=>(.10+.13*i+.03*r())*long)
    for(let i=0;i<x.length;i++){const t=i/rate,u=t/long,runs=Math.min(1,u*5)*(1-.35*u)*Math.min(1,(1-u)*14);low+=(2*r()-1-low)*.055;deep+=(low-deep)*.012;let v=(low-deep)*1.5*(.75+.25*Math.sin(t*61)*Math.sin(t*23));for(const j of joints){const d=t-j;if(d>0&&d<.12)v+=.34*Math.sin(2*Math.PI*96*d)*Math.exp(-d*44)}x[i]=v*runs}
   }),
-  call:(pan=0)=>sound('neigh',0,{level:-24,pan}),
+  // The lorry has come a long way, and its engine gets cold: a tick of the metal, then a longer
+  // wait for the next.
+  cools:(long=16,pan=.55)=>made(long,.06,pan,(x,rate,r)=>{
+   for(let at=.3,gap=.34;at<long-.1;at+=gap*(.6+.9*r()),gap*=1.09){
+    const pitch=2100+1900*r(),k=(.35+.65*r())*(1-.5*at/long);for(let i=0,from=Math.round(at*rate);i<.05*rate&&from+i<x.length;i++){const t=i/rate;x[from+i]+=k*(.7*Math.sin(2*Math.PI*pitch*t)*Math.exp(-t*190)+.3*Math.sin(2*Math.PI*pitch*2.76*t)*Math.exp(-t*420))*Math.min(1,i/4)}
+   }
+  }),
+  // A dog of the next farm has heard him, far away.
+  dog:()=>sound('bark',1,{level:-43,pan:.7,rate:.94,dull:1300}),
+  // He calls in his own voice.
+  call:(pan=0)=>sound('neigh',0,{level:-24,pan,rate:audio.whose?.()?.rate??1}),
   // Lower, later in the breath, and without the edge that the wood keeps back.
   answer:(loud=1,pan=-.5)=>sound('neigh',1,{level:-34+4*(loud-1),pan,rate:.93,dull:1500}),
   // Iron on wet stones, and iron on boards with the hollow of the lorry under them.

@@ -34,12 +34,15 @@
 //                                        fist on the heart and then out to them. Which comes first is his own. Big enough for behind.
 //   moment(actor,'cup',t,{hand})         for as long as it takes. The cup stands before him on the saddle, web/show/honour/cup.ts, and
 //                                        at the second `hand` he lifts it over his head with both hands. The lens: low in front of him.
+//   moment(actor,'home',t,{how})         after all of these, for as long as the page with the result stands: long reins, and small
+//                                        scenes with a breath between them. how: 'glad', 'so' or 'low'. See ride-home.ts.
 //
-// After a round of the player the last three come by themselves, from the events of the ride (version 26 on).
+// After a round of the player clear, rail or beaten and then home come by themselves, from the events of the ride (version 26 on).
 // tools/shoot/rider-clay.ts draws them: '{"moment":"clear"}'.
 import {Matrix4,Quaternion,Vector3,type Object3D} from 'three'
 import {clip,mix} from '../mesh'
 import {blank,joy,type Face} from './ride-face'
+import {home,ranked,went,type Went} from './ride-home'
 import {Happens as H} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 const {sin,abs,max,min,PI}=Math
@@ -48,10 +51,10 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const span=(t:number,a:number,up:number,b=Infinity,down=.4)=>smooth((t-a)/up)*(1-smooth((t-b)/down))
 const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((t-at)/down))
 
-export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup'] as const
+export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','home'] as const
 export type Name=typeof moments[number]
-export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26,stand:3.7,cup:30}
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,side?:1|-1}
+export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:26,stand:3.7,cup:30,home:60}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,side?:1|-1,how?:Went}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -74,9 +77,11 @@ export function clasp({to,along,t,name,hand=0}:Asked,root:Object3D):{at:Vector3,
 // Where a hand goes that has left its rein. air: metres from its shoulder, forward, up and out. neck: on the side of the neck,
 // along it, up and off the skin, as in ride-pat.ts. thigh: hanging down behind it. held: the hand of somebody else.
 // far: how much of the last bend goes out of the elbow, 0 to 1.
-export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,
+export type Hand={off:number,air:number,to:[number,number,number],neck:number,on:[number,number,number],held:number,flat:number,shut:number,far?:number,
  // Where two hands have one thing between them: metres of each from the middle of him, and where its thumb and its elbow point, forward, up and out.
- apart?:number,thumb?:[number,number,number],elbow?:[number,number,number],far?:number}
+ apart?:number,thumb?:[number,number,number],elbow?:[number,number,number],
+ // On his own thigh, 0 to 1, and so many metres above it.
+ lap?:number,over?:number}
 export type Act={
  up:number                                 // stands in the irons, 0 to 1
  pelvis:number,chest:number,lift:number    // on top of his seat
@@ -267,15 +272,19 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   for(const h of a.hands){h.off=h.air=1;h.to=[mix(.27,.30,up)+.15*sin(PI*up)+.045*shake,mix(-.245,.455,up)-.020*dip+.015*over-.050*shake,0];h.apart=ear;h.thumb=[mix(0,-.45,up),mix(1,.25,up),mix(-.45,-1,up)];h.elbow=[-.05,-.30,mix(.13,.42,up)];h.shut=.95}
   for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*up}
   const shout=span(u,.22,.20,1.75,.6);f.jaw=.52*shout+.16*hit(u,2.3,.12,.2);f.browOut=max(f.browOut,.45*shout);f.browIn=max(f.browIn,.20*breath);f.press=.30*breath*(1-shout)
- }
+ },
+ home:(a,t,who,asked)=>home(a,t,who,asked?.how??'glad')
 }
 // Which of the three comes by itself after the last landing: none over the small fences, where a hand on the neck will do.
-export function earned({events,c}:{events:readonly {type:number,tick:number}[],c:Course},tick:number,{last,clean}:{last:number,clean:boolean}):Asked|undefined{
- if(!(last<9)||max(...c.g.map(g=>g.h??0))<1.3)return
- const wrong=events.filter(e=>e.tick<=tick&&(e.type===H.Rail||e.type===H.Refusal||e.type===H.Water)).length
- return {name:clean?'clear':wrong===1?'rail':'beaten',t:last-.15}
+// When it is over, and the clock has stopped, he is on his way home. A round that ended before the last fence has only that.
+export function earned({events,c}:{events:readonly {type:number,tick:number}[],c:Course},tick:number,{last,clean,done}:{last:number,clean:boolean,done:number}):Asked|undefined{
+ const high=max(...c.g.map(g=>g.h??0))>=1.3,wrong=events.filter(e=>e.tick<=tick&&(e.type===H.Rail||e.type===H.Refusal||e.type===H.Water)).length,name=clean?'clear':wrong===1?'rail':'beaten'
+ if(high&&last<lasts[name]+1.3)return {name,t:last-.15}
+ const over=min(high?last-lasts[name]-1.3:last-4.4,done-1.2),out=events.find(e=>e.tick<=tick&&(e.type===H.Eliminated||e.type===H.Retired))
+ if(out)return {name:'home',t:(tick-out.tick)/120-.8,how:'low'}
+ return over>0&&done<Infinity?{name:'home',t:over,how:went(clean,wrong,ranked.of?.())}:undefined
 }
 export function actOf(asked:Asked,who:number):Act|undefined{
- const {name,t}=asked;if(!(t>=0)||t>lasts[name]+.8)return
+ const {name,t}=asked;if(!(t>=0)||name!=='home'&&t>lasts[name]+1.2)return
  const a=nothing();scores[name](a,t,who,asked);return a
 }

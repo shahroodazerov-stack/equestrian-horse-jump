@@ -283,8 +283,10 @@ canvas#arena.away{opacity:0}
 #note b{margin-left:.6em}
 #note kbd{margin:0 .3em 0 .1em}
 :is(#note,#cue) .close kbd{margin:0 .08em 0 0}
-/* On a narrow screen the hint stands below the name of the course. */
-@media (max-width:1100px){#note{top:17vh}}
+/* In a small window it keeps clear of the next fences at the right. On an upright one it stands
+   below them. Lower than that it would lie on the head of the rider. */
+@media (max-width:1100px){#note{max-width:62vw}}
+@media (max-width:1100px) and (max-aspect-ratio:11/10){#note{top:17vh}}
 /* Replays, photographs and presentations: the picture, and the buttons on a
    black band along the lower edge. */
 .ride-ui,.ceremony,#lesson,.bow{background:var(--page);pointer-events:auto}
@@ -377,6 +379,7 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  [data-page=pause] .bar{margin-top:1rem}
  .fitting #build{display:none}
 }
+@media (max-width:760px) and (min-aspect-ratio:11/10){#note{top:9vh;max-width:62vw}}
 /* A phone on its side: a narrower page, so that the face stays free. */
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  :root{--flap:min(24rem,44vw)}

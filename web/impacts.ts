@@ -4,6 +4,7 @@ import {inWater} from '../content/country'
 import {carriageHeight} from './carriage'
 import {margin} from './verge'
 import {breathing} from './coat'
+import type {Lungs} from './sound/lungs'
 import type {Gate,Course} from '../content/courses'
 import {atHome} from '../content/home'
 import type {RideEvent} from './sim'
@@ -48,6 +49,8 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
  // How a canter goes, see sound/ear.ts: the push under a hind foot, the weight on
  // a forefoot, and the hurry in all four. `good` is how well an aid or a jump was.
  deep?:number,dull?:number,hard?:number,good?:number,
+ // Whose breath it is, see sound/lungs.ts. Without it, that of the horse you ride.
+ lungs?:Lungs,
  // Seconds after its tick: the ride ends before a thing has fallen, or a foot is drawn a little later.
  late?:number}
 // What one kind can be besides itself. Of the breath a snort, a grunt and a short

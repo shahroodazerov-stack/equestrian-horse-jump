@@ -20,10 +20,10 @@ import {verge} from '../verge'
 import {woodland} from '../woodland'
 import {ground} from './ground'
 import {heaven} from './heaven'
-export function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<typeof photographed>){
+export function* landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<typeof photographed>){
  const xc=c.mode===2,dress=c.mode===1,r=rand(111)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
- const surface=ground(sc,c,performanceMode,r),{court,open}=surface
+ const surface=yield* ground(sc,c,performanceMode,r),{court,open}=surface
  let {updateGround,wild}=surface
  const stop=stops[c.circuit?.site??0],surroundings=!xc&&!dress?stop.place:undefined
  if(!xc&&!surroundings){
@@ -56,8 +56,10 @@ export function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:Retu
    for(const {lane,box} of strips)lane.visible=box.max.x>=left&&box.min.x<=left+7*cellWidth&&box.max.z>=front&&box.min.z<=front+7*cellWidth
   }
  }
+ yield
  const {sky,light,night,axis}=heaven(sc,c,performanceMode,photo)
  if(xc)fieldAudience(audience(c))
+ yield
  const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],...settings[surroundings]?.land,fair:{trim:stop.trim,...fairs[surroundings],open:openSides(c.circuit?.site??0),clear:clearance(c.circuit?.site??0),...settings[surroundings]?.fair},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,stop.murk??1,night,performanceMode,!!sc.userData.dusk,photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
  const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
  return {sky,updateGround,grove,court,wild,open,crowns:show?.plan.filter(p=>Math.abs(p.x)<92&&Math.abs(p.z)<108)}

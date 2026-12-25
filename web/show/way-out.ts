@@ -71,6 +71,9 @@ const plan=[{from:0,pace:-.4,collect:.35,down:0},{from:2.1,pace:0,collect:.2,dow
 // Nobody sits on him with hands and legs of their own any more, so from here on he is
 // ridden for the rider. With what an expert has switched off he would trot on for ever.
 export const led=(version:number,help:number)=>version>=coreVersion?mostHelp(version):help
+// The sheet of a round is closed with the finish, and nothing more is written into it. But he changes the lead in the bend
+// behind it all the same, and horse and rider have to know since when, or they go over to the other side in one picture.
+export const told=(run:Run,e:RideEvent)=>{const {events}=run.rec;if(e.type!==1&&events.at(-1)!==e)events.push(e)}
 export class RideOut{
  readonly path:P[]
  readonly shot?:Tripod
@@ -95,6 +98,6 @@ export class RideOut{
   c[1]=this.tight?-1:now.pace;c[4]=now.collect;c[6]=led(run.version,run.rec.help)
   if(this.downs<now.down+ +(this.at>=this.halts)){c[5]=2;this.downs++}
   // The finish has stopped the clock of the simulation. It runs on for the legs.
-  s[29]=0;run.step(c,heard);s[29]=1;s[26]=this.time;s[27]=this.faults
+  s[29]=0;run.step(c,e=>{told(run,e);heard(e)});s[29]=1;s[26]=this.time;s[27]=this.faults
  }
 }

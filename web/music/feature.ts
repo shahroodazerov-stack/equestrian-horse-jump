@@ -36,10 +36,16 @@ onRide({
   if(run.course.id==='music')app.audio.free?.load(0)
   // Only his own legs, and never in a replay. Whoever has the beat hears an even canter.
   app.audio.impacts.teaches=()=>app.run===run&&!run.replaying&&run.version>=ownBody&&!run.judge&&!unpackAssists(helpNow(run)).takeOff
+  if(app.lessonAt>=0)void app.audio.songs?.load('opening-small')
   if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}
  },
  // Somebody of this class may be called back in for the prizes in a moment.
- end(){void app.audio.songs?.load('sting');if(inClass())void app.audio.songs?.load('prize')}
+ end(ride,run){
+  // Nobody claps in the ring at home. A lesson without a fault has the last bars of the clarinet, and
+  // they are over before the trainer speaks.
+  if(app.lessonAt>=0&&!run.replaying&&ride.result.status===1&&!run.s[27])void app.audio.songs?.play('opening-small',[opening(3,'opening-small')],Infinity,()=>app.lastResult===ride&&app.screen==='away')
+  void app.audio.songs?.load('sting');if(inClass())void app.audio.songs?.load('prize')
+ }
 })
 // The pictures of the ceremony begin when all three horses are there, and the music
 // with them. Whoever goes on early takes it along, but its last chord may ring.

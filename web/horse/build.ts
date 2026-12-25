@@ -78,15 +78,15 @@ export const builds:readonly Readonly<Build>[]=[
  // Thalia: the pattern. A noble, balanced head with a straight nose.
  standard,
  // Orion: long and lean. A long dry narrow head with a high bridge, every bone to be seen, big nostrils, long ears close together.
- from('thoroughbred',.95,{girth:.9,head:.75,coarse:-.80,brow:-.85,face:.42,dry:1,jowl:-.55,muzzle:-.10,nostril:1,lip:-.2,throat:-.9,poll:.35,eye:-.05,low:-.35,ear:.85,shell:-.55,apart:-.95,tips:.25,lid:-.1,lop:-.6,turned:-.3}),
- // Sienna: small and compact. A short head, broad between big dark eyes that sit low and stand out, dished, a muzzle to drink out of a teacup, small ears turned in.
- from('pony',.42,{neck:.10,crest:.35,belly:.1,tuck:.2,barrel:.25,reach:-.62,bone:-.15,feather:0,quarters:.55,head:-.80,coarse:-.30,brow:.70,face:-1.1,dry:-.15,jowl:.35,muzzle:-.95,nostril:.45,lip:-.35,throat:-.6,poll:-.2,eye:.80,low:.75,bulge:.35,ear:-.75,shell:-.05,apart:.1,tips:1,lid:-.25,lop:-.45,turned:-.2}),
+ from('thoroughbred',.95,{girth:.9,head:.75,coarse:-.80,brow:-.85,face:.42,dry:1,jowl:-.55,muzzle:0,nostril:.85,lip:-.2,throat:-.9,poll:.35,eye:-.05,low:-.35,ear:.85,shell:-.55,apart:-.95,tips:.25,lid:-.1,lop:-.6,turned:-.3}),
+ // Sienna: small and compact. A short head, broad between big dark eyes that sit low and stand out, dished, a small muzzle, small ears turned in.
+ from('pony',.42,{neck:.10,crest:.35,belly:.1,tuck:.2,barrel:.25,reach:-.585,bone:-.15,feather:0,quarters:.55,head:-.80,coarse:-.30,brow:.50,face:-1,dry:-.15,jowl:.35,muzzle:-.40,nostril:.60,lip:-.15,throat:-.6,poll:-.2,eye:.80,low:.75,bulge:.35,ear:-.75,shell:-.05,apart:.1,tips:1,lid:-.25,lop:-.45,turned:-.2}),
  // Selene: round, a schooled topline. Everything soft, a deep cheek, and a large calm eye with a heavy lid.
- of({neck:.40,crest:.95,reach:.2,topline:.8,quarters:.45,belly:.2,barrel:.2,face:.12,head:-.60,coarse:.55,brow:.65,dry:-.8,jowl:1.15,muzzle:.45,nostril:-.2,lip:.55,throat:1,poll:.8,eye:.80,low:.20,bulge:.35,ear:-.30,shell:.55,apart:.55,tips:.45,lid:1,slack:.12,lop:.45,turned:.35}),
+ of({neck:.40,crest:.95,reach:.2,topline:.8,quarters:.45,belly:.2,barrel:.2,face:.12,head:-.60,coarse:.55,brow:.65,dry:-.8,jowl:1.15,muzzle:.40,nostril:.40,lip:.55,throat:1,poll:.8,eye:.80,low:.20,bulge:.35,ear:-.30,shell:.55,apart:.55,tips:.45,lid:1,slack:.12,lop:.45,turned:.35}),
  // Mistral: heavy, big bone. A long deep head with a roman nose, a square muzzle with a big lip that hangs, a small deep eye, wide ears that hang out.
- from('pony',.62,{neck:.9,crest:.6,reach:-.15,belly:.9,bone:1,croup:-.6,feather:.35,head:.75,coarse:1,brow:.1,face:1.15,dry:-.1,jowl:.55,muzzle:1,nostril:-.1,lip:.95,throat:1,poll:-.4,eye:-.95,low:-.45,bulge:-1,ear:.25,shell:1,apart:.9,tips:-.2,lid:.45,slack:.75,lop:.9,turned:.5}),
- // Vesper: dry and tight, high behind. A wedge from the broad forehead to a small shut mouth, the worried eye, long ears that are never still.
- from('thoroughbred',.55,{withers:.8,topline:-.6,neck:-.35,crest:-.35,reach:.35,croup:.5,head:.1,coarse:-.30,brow:.60,face:-.30,dry:.60,jowl:-.60,muzzle:-.95,nostril:.35,lip:-.95,throat:-.8,poll:.1,eye:.30,low:-.55,bulge:.55,ear:1.1,shell:-.10,apart:-.45,tips:.45,lid:-.6,worry:1,lop:-.1,listens:.9})
+ from('pony',.62,{neck:.9,crest:.6,reach:-.15,belly:.9,bone:1,croup:-.6,feather:.35,head:.75,coarse:1,brow:.1,face:1.15,dry:-.1,jowl:.55,muzzle:1,nostril:.25,lip:.65,throat:1,poll:-.4,eye:-.95,low:-.45,bulge:-1,ear:.25,shell:.9,apart:.6,tips:-.2,lid:.45,slack:.60,lop:.9,turned:.5}),
+ // Vesper: dry and tight, high behind. A short wedge from the broad forehead to a small shut mouth, dished, the worried eye, ears wide apart that are never still.
+ from('thoroughbred',.55,{withers:.8,topline:-.6,neck:-.35,crest:-.35,reach:.35,croup:.5,head:-.10,coarse:-.02,brow:.12,face:-.45,dry:.60,jowl:-.25,muzzle:-.12,nostril:.45,lip:-.45,throat:-.8,poll:.1,eye:.12,low:-.35,bulge:.20,ear:.35,shell:.05,apart:.30,tips:.45,lid:-.6,worry:1,lop:-.1,listens:.9})
 ]
 builds.forEach((b,i)=>owned(b,known[i]))
 const own:readonly (readonly [keyof Build,number])[]=[['dry',.8],['jowl',.8],['muzzle',.9],['nostril',.8],['lip',.9],['throat',.5],['poll',.7],['eye',.9],['low',.8],['bulge',.7],['ear',1],['shell',.9],['apart',.9],['tips',.9],['lid',.7],['worry',.6],['slack',.4],['lop',.8],['turned',.8],['listens',.8]]
@@ -138,9 +138,10 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
  const across=.15*b.coarse*(k+.07)*down+b.face*roman-.010*(b.brow>0&&k<-.05?b.brow*G(t,.10,.13)*S(-k,.05,.20):0)+.16*b.muzzle*(k+.105)*mouth
  let dx=.64*along+.768*across,dy=-.768*along+.64*across,dz=z*(.13*b.coarse*down+.17*b.brow*G(t,.05,.17)+.19*b.muzzle*mouth+.14*b.jowl*G(t,.15,.10)*S(-k,-.01,.12))-w*.010*b.age*G(x,1.208,.026)*G(y,1.927,.030)*S(a,.03,.07)
  if(b.dry&&a>.018&&k>-.17){
-  // The crest under the eye, the flat between it and the bridge, the hollow under it and the one over the eye.
+  // The crest under the eye, and the hollow over it. The flat before the crest and the hollow under it are wide and shallow:
+  // as narrow as the crest they were three ridges side by side, and he looked as if he melted.
   const on=S(a,.018,.050),c=seg(x,y,1.186,1.850,1.250,1.745),d=seg(x,y,1.250,1.745,1.284,1.680),m=Math.min(c,d)
-  dz+=w*on*b.dry*(.0040*G(m,0,.0125)-.0050*G(seg(x,y,1.310,1.770,1.378,1.605),0,.017)-.0045*G(seg(x,y,1.240,1.650,1.330,1.632),0,.016)-.0070*G(x,1.206,.025)*G(y,1.924,.028))
+  dz+=w*on*b.dry*(.0032*G(m,0,.0150)-.0030*G(seg(x,y,1.310,1.770,1.378,1.605),0,.030)-.0024*G(seg(x,y,1.240,1.650,1.330,1.632),0,.026)-.0070*G(x,1.206,.025)*G(y,1.924,.028))
  }
  if(b.lip&&x>1.22&&y<1.62){
   // Along the line of the lips and down from it: the upper one keeps its edge.

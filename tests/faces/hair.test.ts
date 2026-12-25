@@ -29,6 +29,8 @@ test('further off fewer hairs are drawn, and none from where nobody sees them',(
  assert.equal(shareAt(1),1);assert.equal(shareAt(9),0)
  const own=readGroom(file('elena')),head=new T.Bone(),o=groomed(own,head,new T.Bone(),{root:new T.Color(),tip:new T.Color(),shine:1}),g=o.geometry as T.InstancedBufferGeometry,lens=new T.PerspectiveCamera(47,1.6,.1,100),see=(far:number)=>{lens.position.set(own.mid[0]+far,own.mid[1],own.mid[2]);lens.updateMatrixWorld(true);o.onBeforeRender({} as never,{} as never,lens,g,o.material as T.Material,{} as never);return g.instanceCount}
  assert.equal(see(.5),own.hairs);assert.ok(see(4)<own.hairs*.4);assert.equal(see(12),0)
+ // His own eye is .29 from it in the ring and .44 across the country, and draws none of the hair it sits in.
+ assert.equal(see(.29),0);assert.equal(see(.44),0)
  // A plait goes with the back at its end, a knot does not.
  const back=(name:string)=>{const q=readGroom(file(name));let n=0;for(let i=0;i<q.hairs;i++)if(Math.round(q.of.getW(i)*255)%16>7)n++;return n};assert.ok(back('luana')>300);assert.equal(back('elena'),0)
 })

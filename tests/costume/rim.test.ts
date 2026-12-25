@@ -23,3 +23,10 @@ assert.equal(fibresOf({rough:.4,...plain}),0)
 assert.equal(fibresOf({rough:.8,sheen:.2,...plain}),1)
 const glove=fibresOf(supple(new T.Color('#1b1b1d'),new T.Color('#1b1b1d'),new T.Texture()));assert.ok(glove>0&&glove<.5)
 console.log('edge of leather 0, of a glove',glove,'of cloth',edge('tack-sleeve-wool'))
+// The pair that rides beside him wears copies of coats, some of which have the light of the place already.
+{
+ const m=new T.MeshPhysicalMaterial();litByPlace(m,new T.Texture(),false)
+ const copy=m.clone();copy.onBeforeCompile=m.onBeforeCompile;copy.customProgramCacheKey=m.customProgramCacheKey;litByPlace(copy,new T.Texture(),false)
+ const shader={uniforms:{},vertexShader:'',fragmentShader:T.ShaderLib.physical.fragmentShader};copy.onBeforeCompile(shader as never,undefined as never)
+ assert.equal(shader.fragmentShader.split('vec3 roomRay(').length,2)
+}

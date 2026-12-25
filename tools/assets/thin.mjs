@@ -27,6 +27,15 @@ for(const file of process.argv.slice(2)){
   for(let i=0;i<list.length;i+=3)for(let k=0;k<3;k++){const a=list[i+k],b=list[i+(k+1)%3];if(dot(a,b)<.76)lock[a]=lock[b]=1}
   return lock
  }
+ // A strap is lined with stitches at a fixed way from its edge. That way grows up to the middle of the strap and falls
+ // again, so an edge that goes across the middle pulls the seam out of its line. Where one does, the points around it stay.
+ const across=(short,list,edge,uv,lock)=>{
+  const bad=[],way=i=>edge.out[i*edge.w]*.1,v=i=>uv[i*2+1]
+  for(let f=0;f<short.length;f+=3)for(let k=0;k<3;k++){const a=short[f+k],b=short[f+(k+1)%3];if(v(a)*v(b)<0&&edge.out[a*edge.w+1]>.5&&Math.abs(v(a)+v(b))/2-(Math.abs(v(a))+Math.abs(v(b)))/2<-.0004)bad.push([(uv[a*2]+uv[b*2])/2,Math.abs(uv[a*2]-uv[b*2])/2+.007])}
+  bad.sort((a,b)=>a[0]-b[0]);let more=0
+  for(const i of new Set(list))if(!lock[i]&&Math.abs(v(i))<1e-4&&edge.out[i*edge.w+1]>.5&&bad.some(([u,w])=>Math.abs(uv[i*2]-u)<w)){lock[i]=1;more++}
+  return more
+ }
  const views=[],accessors=[],chunks=[];let length=0,before=0,after=0
  const put=(a,list,stride)=>{while(length&3){chunks.push(Buffer.alloc(1));length++}const b=Buffer.from(list.buffer,list.byteOffset,list.byteLength),v=doc.bufferViews[a.bufferView];views.push({...v,byteOffset:length,byteLength:b.length,...(stride?{byteStride:stride}:{})});chunks.push(b);length+=b.length;const {byteOffset,...rest}=a;return accessors.push({...rest,bufferView:views.length-1})-1}
  for(const mesh of doc.meshes)for(const p of mesh.primitives){
@@ -36,8 +45,8 @@ for(const file of process.argv.slice(2)){
   if(keep?.test(part))lists=pieces.map(([,from,c])=>index.slice(from,from+c))
   else{
    const fields=[],weights=[],field=(name,weight)=>{if(p.attributes[name]!==undefined){const f=read(p.attributes[name]);fields.push(f);for(let c=0;c<f.w;c++)weights.push(weight[c]??weight)}}
-   field('NORMAL',.0035);field('TEXCOORD_0',.05);// The first colour of leather is the way to its edge, 1 for 10 cm. The stitches are drawn along it, so it has to be right.
-   field('COLOR_0',part==='leather'?[.20,.0030,.0030,.0030]:.0030);field('TEXCOORD_1',.02)
+   field('NORMAL',.0035);field('TEXCOORD_0',.05);// The first colour of leather is the way to its edge, 1 for 10 cm. The stitches are drawn along it, so it has to be right. The same with the hem of the bonnet.
+   field('COLOR_0',part==='leather'?[.20,.0030,.0030,.0030]:part==='knit'?[.20,.04,.0030,.0030]:.0030);field('TEXCOORD_1',.02)
    // The blocks of the body protector are drawn on its flat pattern: half a millimetre there counts as much as the shape.
    if(part==='vest')field('_REST',.8)
    if(p.attributes.JOINTS_0!==undefined){
@@ -49,7 +58,9 @@ for(const file of process.argv.slice(2)){
    const flat=p.attributes.TEXCOORD_0!==undefined?read(p.attributes.TEXCOORD_0).out:undefined
    lists=pieces.map(([name,from,c])=>{
     const list=index.slice(from,from+c);if(name==='wool'||c<300)return list
-    const short=MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,sharp(list,p),0,ERROR,['ErrorAbsolute'])[0],turned=process.env.EVEN==='1'?even(short,position.out,flat):0
+    const lock=sharp(list,p),less=()=>MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,lock,0,ERROR,['ErrorAbsolute'])[0]
+    let short=less();if(part==='leather'&&flat){const edge=read(p.attributes.COLOR_0);for(let k=0;k<4&&across(short,list,edge,flat,lock);k++)short=less()}
+    const turned=process.env.EVEN==='1'?even(short,position.out,flat):0
     if(turned&&process.env.SAY)console.log('  ',name||part,turned,'needles turned');return short
    })
   }

@@ -5,6 +5,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {canvasTexture} from './mesh'
 import {pick,withLite} from './lite'
+import {hanging} from './costume/cheek'
 import {weave} from './cloth'
 import {dress,sewn} from './costume/leather'
 import {bootColours,countryBoot,legBoot} from './costume/leg-boot'
@@ -128,15 +129,20 @@ function fleece(tone:T.Color){
  `,'',`normal=trim.g>.5?bend(normal,-vViewPosition,at,lock_*.9+(pm.xy*2.-1.)*.5):bend(normal,-vViewPosition,at,(pl.xy*2.-1.)*1.2+(pm.xy*2.-1.)*.9);`)
 }
 function crochet(tone:T.Color,trimTone:T.Color,jewelled:boolean){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,sheen:.5,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.35),side:T.DoubleSide})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.9,specularIntensity:.35,sheen:.14,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.12),side:T.DoubleSide})
  return dress(m,'knit',{knitTile:{value:weave('knit')},tone0:{value:tone},tone1:{value:trimTone},jewels:{value:Number(jewelled)}},'uniform sampler2D knitTile;uniform vec3 tone0,tone1;uniform float jewels;vec3 kn;vec4 stone_;',`
   float out_=(trim.r-.5)*${EDGE.toFixed(2)};if(out_<0.)discard;
-  kn=texture2D(knitTile,at*13.).rgb;float cord=smoothstep(.0055,.0045,out_);
+  // The cap is crocheted, the ears are a fine jersey that is sewn together along the inner rim (tools/assets/horse/earcap.py).
+  float ear_=step(.25,trim.g),seam_=ear_*exp(-pow((trim.g-.5)*.02/.0008,2.)),size_=mix(13.,37.,ear_);kn=texture2D(knitTile,at*size_).rgb;
+  // Where one looks along the yarn, and where its loops are smaller than the picture can show, it is plain.
+  {vec3 px_=dFdx(vViewPosition),py_=dFdy(vViewPosition);float facing_=abs(dot(normalize(cross(px_,py_)),normalize(vViewPosition))),fine_=max(length(dFdx(at)),length(dFdy(at)))*size_;
+   kn=mix(vec3(.5),kn,smoothstep(.05,.40,facing_)*smoothstep(.10,.03,fine_)*mix(1.,.55,ear_));}
+  float cord=smoothstep(.0055,.0045,out_)*(1.-smoothstep(.03,.08,trim.g));
   float tw=fract((at.x-at.y)/.009);
-  diffuseColor.rgb=mix(tone0*(.55+.9*kn.b),mix(tone1,tone1*.55,smoothstep(.35,.0,abs(tw-.5)-.15)),cord);
+  diffuseColor.rgb=mix(tone0*(.55+.9*kn.b)*(1.-.35*seam_),mix(tone1,tone1*.55,smoothstep(.35,.0,abs(tw-.5)-.15)),cord);
   // Cut stones sit side by side just inside the cord.
   stone_=vec4(0.);
-  if(jewels>.5){
+  if(jewels>.5&&trim.g<.05){
    vec2 ax=dFdx(at),ay=dFdy(at);float ox=dFdx(out_),oy=dFdy(out_),det=ax.x*ay.y-ax.y*ay.x;
    vec2 rise=vec2(ox*ay.y-oy*ax.y,oy*ax.x-ox*ay.x)/(abs(det)<1e-12?1e-12:det);
    vec2 g=at/.0056;g.x+=.5*mod(floor(g.y),2.);vec2 id=floor(g),off=(g-id-.5)*.0056;
@@ -200,13 +206,14 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   knit:()=>crochet(cap,new T.Color(o.edge),o.bonnet==='silver'),
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
- const worn=['','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[boots],o.browband]
+ const worn=['','cheek','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[boots],o.browband]
  // How well powder clings to each.
  const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
+  if(part==='leather'||part==='metal')g.userData.hangs=hanging(geometry)
   const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(skin),built):built?withRest(stuff):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true

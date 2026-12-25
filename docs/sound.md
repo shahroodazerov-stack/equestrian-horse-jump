@@ -74,3 +74,9 @@ above them, begins in front of the rider and runs out to both ends within a seco
 It lasts more than five minutes, and it used to keep the same loudness within 2 or 3 dB between one fence and the next. Now it breathes (`openness` in `web/impacts.ts`): from a second after a landing
 the hooves step back by up to 5 dB, the rider's legs with them, and the wind of his own pace comes forward. Four seconds before the next fence they
 return, so one hears that it is near before it can be read. Measured over 85 seconds of Montana: −15 to −17 dB at the fences, −22 to −23 dB far out, and a splash of −9 dB at the pond.
+
+## The balance of a whole round
+
+Measured over a minute of a round in Paris with `tools/sound/round.mjs`, whole and bus by bus, as the median of 400 ms in LUFS: hooves and ground −22, leather, bit and breath −27, the hall −32 between its reactions and −26 to −11 in them, the voices −15. Leg and rein lay nearly as high as the hooves in every stride, and a full hall 13 dB under them, which sounds empty. The whole stands at −17.
+
+To render a ride of today: `node tools/sound/round.mjs OUT.mp3 '{"file":"ride.json","site":5,"to":60,"voices":true}'`, with `"solo":"space"` for one bus. The ride is the `rec` of a run, for example from `tools/shoot/scripted.ts`.

@@ -142,7 +142,9 @@ assert.ok(faultless.length>1&&spoilt.length>3&&spoilt.every(x=>x>=0)&&spoilt.som
 assert.ok(Math.max(...sighs)<=4&&sighs.reduce((a,b)=>a+b)>=sighs.length/3)
 console.log({puffs,strides,'oohs in a round':sighs.join(' '),'clear rounds':faultless.length,'rails':spoilt.length})
 // Every hush is far below the hooves, and even the full murmur stays under them.
-for(const p of [arena,hall,small]){assert.ok(level(p,1)<=-38.9);assert.ok(level(p,.1)<level(p,1)-14&&level(p,.6)<level(p,1)-4)}
+// The loudest murmur stays 8 dB under a hoof (−28), and a hall lies above the open air.
+assert.ok(level(hall,1)>level(arena,1)+2)
+for(const p of [arena,hall,small]){assert.ok(level(p,1)<=(p.hall?-35.9:-37.9));assert.ok(level(p,.1)<level(p,1)-14&&level(p,.6)<level(p,1)-4)}
 
 // The applause.
 const total=(l:Clap[],from:number,to:number)=>10*Math.log10(l.reduce((n,c)=>n+10**(c.db/10)*Math.max(0,Math.min(to,c.at+c.long)-Math.max(from,c.at))/(to-from),1e-9))

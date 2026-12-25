@@ -9,7 +9,7 @@ export const country:Record<string,readonly Known[]>={
   {what:'the fire lookout',at:[581.2,12.9,-702],tall:23,half:8,from:[583.3,2,-776.9],move:'rise'}],
  // Atlantic forest
  jungle:[
-  {what:'the waterfall and the round house',at:[704.7,.4,-1706.2],tall:8,half:14,fov:38,from:[716.1,.7,-1637.3],move:'rise'},
+  {what:'the waterfall beside the water jump',at:[646.2,7,-1652.9],tall:24,half:15,fov:38,from:[698.7,-.2,-1625.1],move:'rise'},
   {what:'the sugar mill and its chimney',at:[201.1,9.2,-1301.6],tall:19,half:13,from:[163.3,1.5,-1365.7],move:'slide'},
   {what:'the white chapel',at:[306.2,10.8,-1538.7],tall:19,half:11,from:[295.8,.6,-1662.8],move:'rise'}],
  // Norfolk shore

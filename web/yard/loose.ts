@@ -22,6 +22,7 @@ import {rasped} from './hoofs'
 import {fitOf,moved,shaped,standard,wear,type Build as Frame} from '../horse/build'
 import {carried,earsOf} from '../horse/ears'
 import {CHEST,limber as bendable} from '../horse/rig-bend'
+import {bandOf,hangs,lands,shareOf} from './homecoming/withers'
 import type {Horse} from '../../content/wardrobe'
 import {coat} from '../../content/coats'
 
@@ -63,7 +64,7 @@ export const lips=V(1.405,1.455,0),pollAt=V(1.080,1.969,0)
 const spots=Array.from({length:85},(_,k)=>{
  const u=(k-14)/8,e=clip(u,0,links),p=run.getPointAt(e/links),d=run.getTangentAt(e/links);return {u,x:p.x+d.x*(u-e)*run.getLength()/links,y:p.y+d.y*(u-e)*run.getLength()/links}
 })
-function along(x:number,y:number){
+export function along(x:number,y:number){
  let near=1e9;for(const s of spots)near=min(near,(s.x-x)**2+(s.y-y)**2)
  let sum=0,all=0;for(const s of spots){const w=Math.exp(-((s.x-x)**2+(s.y-y)**2-near)/.0072);sum+=w;all+=w*s.u}
  // It ends softly at both ends.
@@ -71,6 +72,7 @@ function along(x:number,y:number){
  return links-soft(links-soft(u))
 }
 
+const joints={chest:-1},landing=(()=>{const u=along(...lands),k=min(links-1,floor(u));return [[k,1-u+k],[k+1,u-k]] as [number,number][]})()
 // Hand the weight of the neck to the seven links. Mane and coat share the rule,
 // so hair and skin stay together however far the head goes down.
 const supple=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
@@ -85,11 +87,16 @@ function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
    // up like a feather as soon as the head goes down.
    if(j===0&&at.getX(v)*scale.x>.90)continue;
    if(from.includes(j))neck+=w;else rest.push([j,w])}
+  // WITHERS (homecoming/withers.ts): the skin goes over from the back to the neck little by little, and the band above
+  // the withers has the joint NeckRoot, which carries nothing else here.
+  const x_=at.getX(v)*scale.x,y_=at.getY(v)*scale.y,back=rest.reduce((a,[j,w])=>a+(j===0||j===joints.chest?w:0),0),head=Math.max(0,1-neck-back),share=head<1&&(neck>0||back>.5)?shareOf(x_,y_,neck,head):neck,held=neck>0||back>.5?bandOf(x_,y_,head):0
+  if(share!==neck||held>0){for(const r of rest)if(r[0]===0||r[0]===joints.chest)r[1]*=back>0?(1-head-share)*(1-held)/back:0;neck=share*(1-held);if(back<=0&&1-head-share>0)rest.push([0,(1-head-share)*(1-held)]);if(held>.002)rest.push([from[0],held])}
   if(neck>0){
-   const u=along(at.getX(v)*scale.x,at.getY(v)*scale.y),k=min(links,max(0,Math.round(u))),d=clip(u-k,-.5,.5)
+   const u=along(x_,y_),k=min(links,max(0,Math.round(u))),d=clip(u-k,-.5,.5)
    // Three links share each hair, so that no crease runs across the neck
-   // where one bone ends and the next begins.
-   for(const [j,w] of [[k-1,.5*(.5-d)**2],[k,.75-d*d],[k+1,.5*(.5+d)**2]]){const own=first+min(links,max(0,j)),had=rest.find(r=>r[0]===own);if(had)had[1]+=neck*w;else rest.push([own,neck*w])}
+   // where one bone ends and the next begins. Where back and band have their part as well there is only room for two.
+   const two=clip(min(held,1-head-share)/.04)
+   for(const [j,w] of [[k-1,mix(.5*(.5-d)**2,max(0,-d),two)],[k,mix(.75-d*d,1-abs(d),two)],[k+1,mix(.5*(.5+d)**2,max(0,d),two)]]){const own=first+min(links,max(0,j)),had=rest.find(r=>r[0]===own);if(had)had[1]+=neck*w;else rest.push([own,neck*w])}
   }
   rest.sort((a,b)=>b[1]-a[1]);rest.length=min(4,rest.length)
   const sum=rest.reduce((a,b)=>a+b[1],0)||1
@@ -373,7 +380,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  // and writes that into the lists that all horses share. So the joint has to stand at the
  // same place here, before those of the neck. Without it withers, breast and belly behind
  // the elbow hung on the first link of the neck and went up as soon as the head went down.
- bendable(horse.skeleton)
+ bendable(horse.skeleton);joints.chest=horse.skeleton.bones.findIndex(b=>b.name===CHEST)
  // Seven more joints for the neck, on the same skeleton.
  const old=horse.skeleton,extra=names.map(name=>{const b=new T.Bone();b.name=name;b.matrixAutoUpdate=false;return b}),parent=old.bones[0].parent!
  for(const b of extra)parent.add(b)
@@ -384,7 +391,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
  const sight=eyes(head,skeleton,fit_,low,undefined,lashOf(look.coat))
- const {mane,set:setMane}=crest(root,horse,look,false,false)
+ const {mane,set:setMane}=crest(root,horse,look,false,false,low,look.mane==='long'?4000:5600)
  // A lamp or an open door is much nearer here than the sky over a ring. Black hair gave so much of it back that a bay had a silver mane.
  const dyed=new T.Color(coat(look.coat).hair.mane),black=dyed.r*.3+dyed.g*.6+dyed.b*.1<.03
  mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
@@ -429,6 +436,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   // The upper lip goes long and trembles.
   if(c.lip>0)nostrils.forEach((b,k)=>{b.matrix.multiply(m0.makeTranslation(.010*c.lip+.0022*c.lip*sin(31*t+k),-.016*c.lip+.0030*c.lip*sin(37*t+2*k),0))})
   reshape(c)
+  hangs(part.get('NeckRoot')!,part.get('Spine')!.matrix,landing.map(([k,w])=>[extra[k].matrix,w]))   // WITHERS
   state.set(c.life.breath,hot,0)
   inverse.copy(c.trunk).invert()
   for(const k of [0,2]){for(let j=0;j<3;j++)rear[j].copy(c.points[k][j+1]).applyMatrix4(inverse);rear[3].copy(c.points[k][4]).applyMatrix4(inverse);tail.leg(k/2,rear)}

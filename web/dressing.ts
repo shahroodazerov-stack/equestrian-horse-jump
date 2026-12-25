@@ -63,6 +63,8 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
  // A drift of flowers held by field stones at the foot of either flag.
  for(const side of [-1,1]){
   const x=side*(g.w/2+.72),z=-g.l*.51
+  // No gardener plants them in a pond.
+  if(c.land){const u=g.p[0]+x*g.d[1]-z*g.d[0],v=g.p[1]-x*g.d[0]-z*g.d[1];if(heightOn(c,u,v)<(waterAt(c,u,v)??-99)+.06)continue}
   if(g.k!==7)sow(local,'patch',V(x,at(x,z),z),1.7*g.num+side,.86+.1*Math.sin(g.num*3+side),drifts[(g.num+(side>0?2:0))%drifts.length])
  }
 }

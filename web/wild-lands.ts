@@ -21,7 +21,7 @@ export type Biome={
  blade:{tall:number,cover:number,base:readonly [number,number,number],ripe:readonly [number,number,number],above?:number}
  canvas:number
  drift?:'leaves'|'petals'|'pollen'|'mist'|'spray'
- mist:number,village?:string,style?:string,falls?:{back:number,rise:number,tall:number}
+ mist:number,village?:string,style?:string,falls?:{back:number,rise:number,tall:number} // a wall across the whole river. One beside the crossing is laid out in nature/cascade.ts
  rows?:{kind:Species,gap:number,off:number,share:number,size:number},fence?:'board'|'wall'|'rail',stones:number,span?:'stone'|'red'|'timber'
 }
 const none={palm:[],cypress:[],pine:[],olive:[],scrub:[]} as Record<Species,string[]>
@@ -33,7 +33,7 @@ export const biomes:Record<string,Biome>={
   dense:{near:.10,inside:.10,hills:.72,clear:16,shrubs:.06,size:15,mix:[.86,.08,.06]},
   herbs:[['lupin',.46,1.20,0],['meadow',.42,1.05,0],['green',.30,.95,0],['fern',.26,.8,.8],['wild',.14,.9,.55]],
   canvas:0x7c2420,
-  blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80},fence:'rail',stones:1.3,span:'timber'},
+  blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',fence:'rail',stones:1.3,span:'timber'},
  jungle:{...landLight('jungle'),horizon:'gericino',murk:1.5,view:[272,80,.24],
   hills:{rise:66,near:34,far:330,knoll:4.2,crag:.2},rich:0x7da52c,pale:0xb3b24a,litter:layer.litter,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:[1.22,.82,.58],bare:.7,
   water:{deep:0x17382a,shallow:0x5b7b4c,clear:.55,rush:.55},
@@ -41,7 +41,7 @@ export const biomes:Record<string,Biome>={
   dense:{near:.86,inside:.66,hills:.90,clear:8.5,shrubs:.42,size:21,mix:[.42,.33,.25]},
   herbs:[['fronds',.34,1.0,.5],['window',.24,.95,.6],['heliconia',.20,1.05,.2],['taro',.16,1.0,.4],['fern',.05,1.1,.6],['tall',.05,.9,0]],
   canvas:0x2c5a3c,
-  blade:{tall:1.3,cover:.75,base:[.120,.190,.026],ripe:[.225,.235,.050]},drift:'mist',mist:.85,village:'fazenda',falls:{back:105,rise:22,tall:.45},stones:1.1,rows:{kind:'palm',gap:13,off:11.5,share:.34,size:13}},
+  blade:{tall:1.3,cover:.75,base:[.120,.190,.026],ripe:[.225,.235,.050]},drift:'mist',mist:.85,village:'fazenda',stones:1.1,rows:{kind:'palm',gap:13,off:11.5,share:.34,size:13}},
  shore:{...landLight('shore'),
   hills:{rise:12,near:40,far:260,knoll:4.6,crag:0},rich:0x8d9250,pale:0xb9a670,litter:layer.dry,rock:layer.sand,bank:layer.sand,trail:layer.sand,trailTint:[2.02,1.76,1.40],bare:1,
   water:{deep:0x23474b,shallow:0x8d9c80,clear:.55,rush:0,surf:1},
@@ -84,11 +84,11 @@ export const biomes:Record<string,Biome>={
   blade:{tall:1,cover:.7,base:[.115,.125,.040],ripe:[.24,.185,.085]},drift:'pollen',mist:.6,village:'croft',style:'weald',stones:1.4,fence:'wall',span:'stone'},
  // The plate of Wellington has a radio mast in it that climbs thirty degrees into the sky. Low woods all round are right for the Bluegrass.
  bluegrass:{...landLight('bluegrass'),horizon:'chantilly',murk:2,
-  hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x4a8a46,pale:0x78a25a,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.80,.86,.72],bare:.2,
+  hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x5c9455,pale:0x7ca35f,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.66,.86,.70],bare:.06,
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.55,rush:.05},
   woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple3+'],scrub:['hazel0','hazel1','briar0+']},wood:[.026,.044,.014],
   dense:{near:.10,inside:.08,hills:.40,clear:15,shrubs:.03,size:17,mix:[.86,.10,.04]},
   herbs:[['meadow',.22,.95,0],['dock',.04,.95,.1],['thistle',.06,.95,0],['nettle',.12,1,.4],['fern',.16,.85,.7],['wild',.03,.9,.3]],
   canvas:0x1c3a63,
-  blade:{tall:.80,cover:.95,base:[.062,.150,.056],ripe:[.104,.166,.074]},drift:'pollen',mist:.4,village:'farm',style:'cumberland',stones:.12,fence:'board',rows:{kind:'olive',gap:14,off:13.5,share:.40,size:18}}
+  blade:{tall:.86,cover:1.0,base:[.044,.150,.064],ripe:[.066,.168,.074]},drift:'pollen',mist:.08,village:'farm',style:'cumberland',stones:.12,fence:'board',rows:{kind:'olive',gap:14,off:13.5,share:.40,size:18}}
 }

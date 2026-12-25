@@ -10,6 +10,7 @@ import {noiseShader} from '../wild-ground'
 import {riverOf} from '../../content/country'
 import {wayOf} from './progress'
 import type {Moment} from './moments/cue'
+import {lineAt} from './paddocks'
 
 type Told={points:number,near:number,far:number,at:number,poses:Record<string,number>,foal:number,stride:number,steps:number,bound:number,leap:number,leapFoal:number}
 let told:Told|undefined,near:T.BufferGeometry,far:T.BufferGeometry,table:T.DataTexture,going:Promise<void>|undefined
@@ -48,7 +49,9 @@ export type Path={long:number,at:(s:number,off:number,out:[number,number,number]
 // course and metres from it. lead: how far before the rider they run. rail: from where to where a fence runs between,
 // and how far from the ride. All of it was chosen by riding past, and holds for this one course.
 const runs:Partial<Record<string,{side:number,lead:number,way:readonly (readonly [number,number])[],rail:readonly [number,number,number]}>>={
- alps:{side:-1,lead:27,way:[[190,56],[250,15.2],[312,15.2],[446,98]],rail:[206,334,11.9]}
+ alps:{side:-1,lead:27,way:[[190,56],[250,15.2],[312,15.2],[446,98]],rail:[206,334,11.9]},
+ // Yearlings on the outside of the bend, where they stay before his eyes: along the boards for eight seconds, then up the hill.
+ bluegrass:{side:1,lead:18,way:[[668,30],[694,10.4],[757,10.4],[781,46]],rail:[640,792,6.6]}
 }
 function pathOf(r:Relief,side:number,way:readonly (readonly [number,number])[]):Path&{to:(m:number)=>number}{
  const w=wayOf(r),p:[number,number,number]=[0,0,0],X:number[]=[],Y:number[]=[],S=[0],M:number[]=[],[a,b,c,d]=way
@@ -102,11 +105,16 @@ export function laneKeep(r:Relief,lane:Lane){const way=wayOf(r),p:[number,number
  for(let m=-18;m<=lane.long+22;m+=5){way.point(lane.from+m,(lane.off+1.5)*lane.side,p);out.push({x:p[0],v:p[1],r:5.5})}for(let m=-34;m<=lane.long;m+=5){way.point(lane.from+m,7.5*lane.side,p);out.push({x:p[0],v:p[1],r:2.4})}return out}
 export const inLane=(lane:Lane|undefined,side:number,m:number)=>!!lane&&side===lane.side&&(lane.rail?m>lane.rail[0]&&m<lane.rail[1]:m>lane.from-34&&m<lane.from+lane.long+30)
 // Along the run the fence swings in towards the ride, and out again behind it. Metres from the middle of the ride.
-export const boards=(lane:Lane|undefined,side:number,m:number,far=fence)=>lane?.rail?side===lane.side?far-(far-lane.rail[2])*ease((m-lane.rail[0]+20)/26)*ease((lane.rail[1]+20-m)/26):far:lane&&side===lane.side?fence-(fence-close)*ease((m-lane.from+66)/42)*ease((lane.from+lane.long+62-m)/42):fence
+export const boards=(lane:Lane|undefined,side:number,m:number,far=fence)=>lane?.rail?.[2]===6.6?lineAt(side,m):lane?.rail?side===lane.side?far-(far-lane.rail[2])*ease((m-lane.rail[0]+20)/26)*ease((lane.rail[1]+20-m)/26):far:lane&&side===lane.side?fence-(fence-close)*ease((m-lane.from+66)/42)*ease((lane.from+lane.long+62-m)/42):fence
 // Where they stand: the band that will run first, then three quiet groups where a fence runs between them and the ride.
 export function paddocks(r:Relief,keep:{x:number,v:number,r:number}[]):Paddock[]{
  const {c}=r,{f,r:river,l}=riverOf(c)!,R=c.route,q=rand(51377),out:Paddock[]=[],lane=laneOf(r,keep),way=wayOf(r),p:[number,number,number]=[0,0,0]
- if(lane?.path){lane.path.at(0,0,p);if(!keep.some(o=>o.r===5.5))keep.push(...laneKeep(r,lane));return [{x:p[0],v:p[1],along:p[2],lane}]}
+ if(lane?.path){
+  lane.path.at(0,0,p);if(!keep.some(o=>o.r===5.5))keep.push(...laneKeep(r,lane));out.push({x:p[0],v:p[1],along:p[2],lane})
+  // In Kentucky the others stand in the paddocks all along the way, a few metres behind the boards.
+  if(c.land==='bluegrass')for(const [m,side,off] of grazing){way.point(m,off*side,p);if(r.near(p[0],p[1])>lineAt(side,m)+4){out.push({x:p[0],v:p[1],along:p[2]});keep.push({x:p[0],v:p[1],r:7})}}
+  return out
+ }
  if(lane){way.point(lane.from,lane.off*lane.side,p);out.push({x:p[0],v:p[1],along:p[2],lane});if(!keep.some(o=>o.r===5.5))keep.push(...laneKeep(r,lane))}
  for(let h=0;h<(lane?3:4);h++){
   let best:Paddock|undefined,score=1e9
@@ -122,6 +130,8 @@ export function paddocks(r:Relief,keep:{x:number,v:number,r:number}[]):Paddock[]
  }
  return out
 }
+// Quiet groups of Kentucky: metres of the course, side, metres from the ride.
+export const grazing:readonly (readonly [number,number,number])[]=[[166,-1,14.5],[428,-1,15],[962,1,17],[1096,-1,13],[1452,-1,17.5],[1512,1,14],[1654,1,14.5],[1872,-1,13.5],[2074,1,13.5],[2246,1,14.5],[2336,-1,13],[2712,1,13.5],[2964,-1,13.5]]
 // Bay, chestnut, grey and dark brown: coat, then mane and tail, then the legs.
 const coats=[[[.150,.056,.022],[.010,.008,.007],[.012,.010,.009]],[[.215,.078,.028],[.225,.092,.036],[.175,.062,.024]],[[.40,.39,.37],[.33,.32,.31],[.15,.147,.145]],[[.040,.022,.014],[.010,.008,.007],[.014,.010,.009]],[[.118,.040,.018],[.011,.009,.008],[.011,.009,.008]],
  // The colours of a ranch: sorrel with a flaxen mane, buckskin, palomino, grulla, a bay paint and a sorrel one.
@@ -150,6 +160,12 @@ const loose:typeof band=[
  [.4,3.0,-2.2,'graze',0,6,1.2,3.1,.8,1.5],[-3.4,1.0,.3,'watch',0,5,-.6,.7,1.3,2.2],[-5.0,-2.6,1.7,'graze',0,8,-2.6,-1.3,1.9,1.1],
  [-6.2,2.2,-.9,'graze',0,3,-3.5,2.4,1.6,1.7],[-8.6,-.4,2.9,'graze',0,10,-5.6,.4,2.6,.8],[-8.0,2.4,.6,'watch',1,6,-4.7,3.8,2.4,2.4],[-11.4,1.2,-1.6,'graze',0,1,-8.2,2.4,3.6,1.4]
 ]
+// Yearlings of Kentucky, bays and chestnuts, one grey. They are taken by surprise with their heads down, then two and two along the boards.
+const young:typeof band=[
+ [2.4,-1.6,1.1,'watch',0,1,6.2,-.7,.0,1.3],[3.8,2.2,-.7,'graze',0,0,5.3,1.5,.3,2.0],[-.8,-2.0,2.5,'graze',0,3,2.9,-1.0,.8,.8],
+ [.6,2.9,-2.1,'graze',0,4,1.9,1.1,.7,1.6],[-3.2,.8,.4,'watch',0,2,-.5,-.6,1.2,2.2],[-4.8,-2.4,1.6,'graze',0,0,-1.4,1.7,1.7,1.1],
+ [-6.4,2.0,-.8,'graze',0,1,-4.0,.3,2.0,1.8],[-8.4,-.2,2.8,'graze',0,4,-5.4,2.3,2.6,1.0]
+]
 const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)}
 // He is this many metres before them when they go. They need this much of his way to come to his pace and this
 // much to pull up. In between they run as fast as he rides, and that is what makes it a race.
@@ -159,20 +175,22 @@ const ran=(u:number,long:number):[number,number]=>{
  const {start:a,stop:b}=race,hold=long-(a+b)/2;if(u<=0)return [0,0];if(u<a)return [u*u/(2*a),u/a];if(u<a+hold)return [a/2+u-a,1]
  const w=u-a-hold;return w<b?[a/2+hold+w-w*w/(2*b),1-w/b]:[long,0]
 }
+// On which hand of the ride a place lies.
+const sideOf=(way:ReturnType<typeof wayOf>,x:number,v:number)=>{const p:[number,number,number]=[0,0,0];way.point(way.nearest(x,v),0,p);return (x-p[0])*Math.sin(p[2])-(v-p[1])*Math.cos(p[2])>0?1:-1}
 export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T.IUniform,low:boolean){
  if(!told||!places.length)return
  const m=told,row=m.poses,q=rand(61),all:One[]=[],Y=new T.Vector3(0,1,0),n_=new T.Vector3(),P=new T.Vector3(),S=new T.Vector3(),Q=new T.Quaternion(),Q2=new T.Quaternion(),M=new T.Matrix4(),way=wayOf(r),spot:[number,number,number]=[0,0,0]
  places.forEach((p,herd)=>{for(const [i,[a,o,turn,role,foal,coat]] of (p.lane?[]:cast[(herd-Number(!!places[0].lane))%cast.length]).entries()){
-  if(low&&herd>2)continue
+  if(low&&herd>2&&herd%3)continue
   // Away from the track, whichever side of the way that is.
   const cs=Math.cos(p.along),sn=Math.sin(p.along),out=r.near(p.x-sn*4,p.v+cs*4)>r.near(p.x+sn*4,p.v-cs*4)?1:-1,x=p.x+a*cs-out*o*sn,v=p.v+a*sn+out*o*cs
-  if(r.near(x,v)<fence+2.2)continue
+  if(r.near(x,v)<(r.c.land==='bluegrass'?boards(places[0].lane,sideOf(way,x,v),way.nearest(x,v))+1.8:fence+2.2))continue
   all.push({x,z:-v,turn:p.along+turn*out,foal:!!foal,role,coat,seed:q(),size:foal?.96+.08*q():.95+.07*q(),shy:role==='watch'?46+8*q():role==='lie'?24:15,herd})
  }
  // On Performance the first two mares and their foals run.
- const {lane}=p;if(lane)for(const [a,o,turn,role,foal,coat,m,off,late,last] of lane.path?loose.slice(0,low?5:10):band.slice(0,low?4:7)){
+ const {lane}=p;if(lane)for(const [a,o,turn,role,foal,coat,m,off,late,last] of lane.path?(r.c.land==='bluegrass'?young:loose).slice(0,low?5:10):band.slice(0,low?4:7)){
   if(lane.path)lane.path.at(a,o*lane.side,spot);else way.point(lane.from+a,(lane.off+o)*lane.side,spot)
-  all.push({x:spot[0],z:-spot[1],turn:spot[2]+turn,foal:!!foal,role,coat,seed:q(),size:foal?.96+.08*q():.95+.07*q(),shy:62+12*q(),herd,go:{m,off,from:a,away:o,late,last}})
+  all.push({x:spot[0],z:-spot[1],turn:spot[2]+turn,foal:!!foal,role,coat,seed:q(),size:foal?.96+.08*q():(r.c.land==='bluegrass'&&lane.path?.87:.95)+.07*q(),shy:62+12*q(),herd,go:{m,off,from:a,away:o,late,last}})
  }})
  if(!all.length)return
  const uniforms={clock,rows:{value:table}},posing=`attribute float pick;attribute vec4 lock;attribute vec2 hair;attribute vec4 row_,part_,coat_;uniform highp sampler2D rows;uniform float clock;
@@ -181,7 +199,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
  const at=`{float s_=coat_.y*40.;if(hair.x>6.5)transformed.z+=(1.-coat_.w)*hair.y*hair.y*.19*sin(clock*3.4+s_)*smoothstep(-.1,.6,sin(clock*.55+s_));
   // A lock hangs from its root, or streams with the wind of the gallop: lock is the way along it, its side, luck (one more for the tail) and its length.
   if(lock.w>0.){float u=lock.x,air=coat_.w*coat_.w,luck=fract(lock.z),tail_=step(1.,lock.z),L=lock.w*(1.-.60*coat_.z),beat=clock*(9.5+4.*luck)+luck*29.+s_;
-   vec3 hang=vec3(0.,-1.,(luck-.5)*.4*(1.-tail_)),fly=mix(normalize(vec3(-.84,.62-1.05*u,(luck-.5)*.5)),normalize(vec3(-.96,-.02-.34*u,(luck-.5)*.40)),tail_);
+   vec3 hang=vec3(0.,-1.,(luck-.5)*.4*(1.-tail_)),fly=mix(normalize(vec3(-.84,.62-1.05*u,(luck-.5)*.5)),normalize(vec3(-.94,.30-.74*u,(luck-.5)*.40)),tail_);
    transformed+=L*u*mix(hang*mix(.62,.35,tail_),fly,air)+air*u*L*vec3(.06*sin(beat*.7),.26*sin(beat-u*4.2),.24*cos(beat*.83-u*3.4));
    transformed+=lock.y*(1.-u*.85)*mix(.017,.026,tail_)*mix(vec3(1.,0.,0.),vec3(.42,.90,.2*(luck-.5)),air);}}`
  const mat=new T.MeshStandardMaterial({roughness:.58,side:T.DoubleSide});mat.onBeforeCompile=s=>{
@@ -217,7 +235,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
   const g=new T.BufferGeometry();g.setAttribute('position',from.attributes.position);g.setAttribute('hair',from.attributes.hair);g.setIndex(from.index)
   g.setAttribute('pick',from.attributes.pick);g.setAttribute('lock',from.attributes.lock);for(const n of ['row_','part_','coat_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a)}
   const o=new T.InstancedMesh(g,mat,all.length);o.name='Mares and foals';o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=shade;o.count=0;o.visible=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);void k;return o})
- const torn=low||!places[0].lane?undefined:turf(root,all.filter(o=>o.go).length,!!places[0].lane.path)
+ const torn=low||!places[0].lane?undefined:turf(root,all.filter(o=>o.go).length,!!places[0].lane.path&&r.c.land!=='bluegrass')
  const rider=new T.Vector3(1e9,0,0),row4=new T.Vector4(),part4=new T.Vector4()
  // Where along the course he passes each of them.
  const abreast=places.map(p=>p.lane?p.lane.from+(p.lane.path?40:0):way.nearest(p.x,p.v))
@@ -234,7 +252,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
     const kin=o.foal?'foal-':'mare-',sway=ease(.5+1.1*Math.sin(t*(.10+.06*o.seed)+o.seed*40)),past=way.at-abreast[o.herd]
     if(o.go&&places[o.herd].lane){
      const lane=places[o.herd].lane!,g=o.go,u=way.at-(lane.path?lane.from:lane.from-race.lead)-g.late,[run,share]=ran(u,lane.long+g.last*2-2),w=ease(u/34)
-     const burst=lane.path?28*ease((u-114)/100):0;gone=run+burst;pace=(share+(lane.path&&u>114&&u<214?.28:0))*way.speed
+     const burst=lane.path?(r.c.land==='bluegrass'?5:28)*ease((u-114)/100):0;gone=run+burst;pace=(share+(lane.path&&u>114&&u<214?.28:0))*way.speed
      // One gains a metre, another loses one. No two keep the same distance all the way.
      // In Montana they draw ahead of him towards the end, or he would lose them behind his shoulder when they swing away.
      const on=g.from+(g.m-g.from)*w+run+burst+(lane.path?1.7:1.1)*w*Math.sin(run*.043+o.seed*40),aside=g.away+(g.off-g.away)*w+.35*w*Math.sin(run*.031+o.seed*17)
@@ -244,7 +262,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
      // They pull up, swing round to the fence and look after him.
      const end=u-lane.long-(race.start+race.stop)/2-g.last*2+2,back=ease((end+3)/15);if(back>0)turn+=back*lane.side*(1.15+.9*o.seed)
     }
-    if(Math.hypot(x-eye.x,z-eye.z)>(low?170:places[o.herd].lane?.path?150:520))continue
+    if(Math.hypot(x-eye.x,z-eye.z)>(low?170:places[o.herd].lane?.path?150:places.length>8?300:520))continue
     const rx=rider.x-x,rz=rider.z-z,d=Math.hypot(rx,rz),cs=Math.cos(turn),sn=Math.sin(turn)
     // The head comes up as he comes near, and stays up for longer when he has gone by.
     lift=past>0?ease((o.shy*(o.go?2.3:1.35)-d)/(o.go?26:12)):ease((o.shy-d)/9)
@@ -263,7 +281,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
     if(o.go&&torn&&pace>2.5)torn.strike(o.seed,x,z,turn,gone,pace,o.foal?.45:1,(x,z)=>r.height(x,-z))
     const v=-z,y=r.height(x,v),k=o.size,dx=(r.height(x+.9,v)-r.height(x-.9,v))/1.8,dz=(r.height(x,v-.9)-r.height(x,v+.9))/1.8
     Q.setFromAxisAngle(Y,turn).premultiply(Q2.setFromUnitVectors(Y,n_.set(-dx*.85,1,-dz*.85).normalize()));M.compose(P.set(x,y-.015,z),Q,S.set(k,k,k))
-    const j=!low&&Math.hypot(x-eye.x,z-eye.z)>(o.go&&places[o.herd].lane?.path?39:42)?1:0,g=mesh[j].geometry,i=count[j]++;mesh[j].setMatrixAt(i,M)
+    const j=!low&&Math.hypot(x-eye.x,z-eye.z)>(o.go&&places[o.herd].lane?.path?(r.c.land==='bluegrass'?32:39):42)?1:0,g=mesh[j].geometry,i=count[j]++;mesh[j].setMatrixAt(i,M)
     ;(g.attributes.row_ as T.InstancedBufferAttribute).setXYZW(i,row4.x,row4.y,row4.z,row4.w);(g.attributes.part_ as T.InstancedBufferAttribute).setXYZW(i,part4.x,part4.y,part4.z,part4.w);(g.attributes.coat_ as T.InstancedBufferAttribute).setXYZW(i,o.coat,o.seed,Number(o.foal),Math.min(1,pace/4))
    }
    torn?.end();if(told_){told_.level=most;if(runs)told_.at.set(mx/runs,my/runs+.8,mz/runs)}

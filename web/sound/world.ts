@@ -86,13 +86,22 @@ export function greeting(c:Course):Sound|undefined{
  return {at:0,sound:w.greet,take:0,db:event?loudness[w.greet as Event]+4:-34,pan:w.events?.find(e=>e[0]===w.greet)?.[2]??.4,near:hall&&w.greet!=='wings'?-.28:.8,inside:hall&&w.greet==='wings'}
 }
 // The events from one second to another. The first belongs to the greeting.
-export function eventsOf(c:Course,from:number,to:number):Sound[]{
- const out:Sound[]=[],w=worldOf(c),{hall}=placeOf(c)
- for(const [n,[sound,every,pan]] of (w?.events??[]).entries())for(let k=Math.max(0,Math.floor(from/every)-1);k*every<to;k++){
-  const h=mix(k*7349+n*977+c.g.length*131),at=(k+.3+.6*((h>>>8)%256)/256)*every
-  if(at>=from&&at<to&&at>14)out.push({at,sound,take:h%12,db:loudness[sound]-5*((h>>>16)%64)/63,pan:Math.max(-.9,Math.min(.9,pan+.2*(((h>>>22)%64)/63-.5))),near:hall&&sound!=='wings'?-.28:.45,inside:hall&&sound==='wings'})
+// A round of six fences is over after forty seconds, and whoever rides it rides it again and
+// again. There the town speaks sooner, and at another moment in every `turn`.
+const brief=(c:Course)=>c.mode!==2&&c.g.filter(g=>g.k&&!g.alt&&(g.part??0)<2).length<=7
+export function eventsOf(c:Course,from:number,to:number,turn=0):Sound[]{
+ const out:Sound[]=[],w=worldOf(c),{hall}=placeOf(c),short=brief(c),soon=short?.4:1,quiet=short?7:14,since=short?0:from
+ for(const [n,[sound,often,pan]] of (w?.events??[]).entries()){
+  const every=often*soon
+  for(let k=Math.max(0,Math.floor(since/every)-1);k*every<to;k++){
+   const h=mix(k*7349+n*977+c.g.length*131+(short?turn*4211:0)),at=(k+.3+.6*((h>>>8)%256)/256)*every
+   if(at>=since&&at<to&&at>quiet)out.push({at,sound,take:h%12,db:loudness[sound]-5*((h>>>16)%64)/63,pan:Math.max(-.9,Math.min(.9,pan+.2*(((h>>>22)%64)/63-.5))),near:hall&&sound!=='wings'?-.28:.45,inside:hall&&sound==='wings'})
+  }
  }
- return out
+ if(!short)return out
+ // New York has so much going on that it would all come at once: one thing after the other.
+ let last=-Infinity
+ return out.sort((a,b)=>a.at-b.at).filter(q=>q.at-last>=6&&(last=q.at,true)).filter(q=>q.at>=from)
 }
 // When nobody dares to say a word, nothing else speaks either.
 export const holds=(s:Float32Array,c:Course)=>c.mode!==2&&c.mode!==1&&s[27]<=4&&s[24]>c.g.length*.6&&talk(s,c)<.12

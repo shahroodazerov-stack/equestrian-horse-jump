@@ -40,7 +40,7 @@ export async function open(W:number,H:number,low:boolean){
   if(k!==key){
    key=k;scene?.dispose();if(horse)set.remove(horse);const m=n('m',0),look=lookOf(m)
    horse=set.add({...look.horse,mane:'long',bonnet:'none',marks:'none',...(f.coat?{coat:f.coat}:{})} as never,{seed:3,lively:.4},undefined,0,builds[m])
-   scene=clipping(set,horse,light.scene,{itch:'belly',tickle:'croup',door:'comes',lively:.4,greed:.5,pull:.5,ease:.6,startles:[]},{style:n('style',2),afraid:f.afraid==='1',seed:3,coat:f.coat});await set.ready().catch(()=>{})
+   scene=clipping(set,horse,light.scene,{itch:'belly',tickle:'croup',door:'comes',lively:.4,greed:.5,pull:.5,ease:.6,startles:[]},{style:n('style',2),afraid:f.afraid==='1',seed:3,coat:f.coat??look.horse.coat});await set.ready().catch(()=>{})
   }
   const s=scene!,shots:string[]=[],hand={x:0,y:0,on:false,down:false},go=(sec:number)=>{for(let q=sec;q>1e-4;q-=1/60)s.step(1/60,hand,W,H)}
   go(.3);if(f.along||f.bent)s.stand(n('along',.3),n('bent',0))

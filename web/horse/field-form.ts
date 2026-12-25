@@ -62,11 +62,22 @@ export function wade(c:Course,x:number,v:number){
 // A fence with water behind it.
 const wetBehind=(c:Course,g:Gate)=>fordsOf(c).includes(g.num)&&(!c.land||waterAt(c,g.p[0]+g.d[0]*7,g.p[1]+g.d[1]*7)!==undefined)
 
-export type Ground={c:Course,landed?:number,version?:number}
-export function country(m:Mood,s:Float32Array,free:number,{c,landed=9,version=25}:Ground){
+// How far he comes down behind it, 0 to 1, over an edge alone and with water as well.
+function fallOf(c:Course,g:Gate){const edge=ramp(dropOf(c,g),.06,.42);return {edge,fall:Math.max(edge,wetBehind(c,g)?.55:0)}}
+// The first stride: from the neck held up behind him into the fold, and up again.
+function lands(m:Mood,fall:number,landed:number){
+ const hold=1-smooth(landed/.30),bow=smooth(landed/.34)*(1-ramp(landed,.36,.90))
+ m.neck+=fall*(.38*hold-.24*bow);m.head+=fall*(.10*hold-.06*bow);m.pitch-=fall*.035*hold;m.chest+=fall*(.020*hold-.03*bow);m.tuck+=fall*(.05*hold+.14*bow);m.sink+=fall*.03*bow
+}
+// runs: how much faster than in the core he still looks (jump/landing.ts).
+// In the air: flies is the number of the fence under him, left that of the one before and after the seconds that he was on the ground between them.
+export type Ground={c:Course,landed?:number,version?:number,flies?:number,left?:number,after?:number,runs?:number}
+export function country(m:Mood,s:Float32Array,free:number,{c,landed=9,version=25,flies,left,after=9,runs=0}:Ground){
  if(study.off||c.mode!==2)return
- const v=s[4],phase=s[7]*2*Math.PI,air=s[19]>=0
- const next=c.g[s[24]],last=c.g[s[46]],over=air?(last&&Math.hypot(last.p[0]-s[1],last.p[1]-s[2])<5?last:next):undefined
+ const v=s[4]+runs,phase=s[7]*2*Math.PI,air=s[19]>=0
+ const next=c.g[s[24]],last=c.g[s[46]],over=air?flies!==undefined?c.g[flies]:(last&&Math.hypot(last.p[0]-s[1],last.p[1]-s[2])<(version<25?5:s[19]*s[43]*v)?last:next):undefined
+ // In the air it is the one that he has jumped in this flight, however far behind him: down into water he flies more than five metres on,
+ // and there the head fell by 22 cm for the last three ticks.
  // The fence he is coming to. He keeps what he does about it as he takes off, and free takes
  // it away in the first quarter of the arc. Who runs past it forgets it.
  const goal=air?over:next,far=goal?.k?(goal.p[0]-s[1])*goal.d[0]+(goal.p[1]-s[2])*goal.d[1]:99,ahead=far<26&&(air||far>-2.5)?free*(air?1:ramp(far,-2.5,0)):0
@@ -106,6 +117,9 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9,version=25
   m.ears[0]-=.55*weary;m.ears[1]-=.55*weary;m.nostril+=.45*weary;m.jaw+=.12*weary;m.heave=Math.max(m.heave,weary);m.flag-=.35*weary;m.clamp+=.10*weary
  }
  // ---- Something in front of him ----
+ // For the take-off itself he gathers himself with the jump (weight.ts). With the check in front of water and the hill down to it on
+ // top of that he left the ground at nine metres a second with his croup at 1.11 m and his stifles shut, like a dog that sits.
+ const own=version<25?1:1-.8*(air?1:smooth(s[36])),had={tuck:m.tuck,sink:m.sink,pitch:m.pitch}
  if(ahead){
   const shy=s[St.Grip]>0?1.25-.75*clip(s[St.Trust]):.7,fall=ramp(dropOf(c,goal!),.10,.42),close=ramp(-far,-15,-6.5)*ahead
   if(come){
@@ -116,20 +130,20 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9,version=25
   // Down goes the nose, to see the bottom of a ditch or the ground behind the edge.
   const peer=Math.max(goal!.k===6?shy:0,.8*fall)*close
   if(peer){m.neck-=.24*peer;m.head-=.16*peer;m.tuck+=.07*peer;m.sink+=.02*peer;m.ears[0]+=1.0*peer;m.ears[1]+=1.0*peer}
+  for(const k of ['tuck','sink','pitch'] as const)m[k]=had[k]+(m[k]-had[k])*own
  }
  // ---- In the water: every foot has to come out of it, and the hind legs shove ----
  if(deep){m.step+=.55*deep;m.neck+=.30*deep;m.head-=.10*deep;m.tuck+=.11*deep;m.sink+=.030*deep;m.pitch+=.045*deep;m.up+=.024*deep*Math.cos(phase-1);m.flag+=.35*deep;m.ears[0]-=.2*deep;m.ears[1]+=.3*deep}
  // ---- In the air and after it ----
+ // Off again a stride after a drop, and he is still folded over the forelegs that caught him. That runs out in the air: it was over
+ // in one tick, and the whole neck came up by 10 cm.
+ if(air&&left!==undefined&&after<.9){const t=s[19]*s[43];if(t<.2)lands(m,fallOf(c,c.g[left]).fall*(1-smooth(t/.2)),after+t)}
  const g=air?over:landed<1?last:undefined
  if(!g?.k)return
- const edge=ramp(dropOf(c,g),.06,.42),fall=Math.max(edge,wetBehind(c,g)?.55:0)
+ const {edge,fall}=fallOf(c,g)
  if(air){
   const t=s[19],down=ramp(t,.42,.86)
   if(fall){m.neck+=.38*fall*down-.10*edge*smooth(t/.22)*(1-ramp(t,.3,.55));m.head+=.10*fall*down-.08*edge*smooth(t/.25)*(1-ramp(t,.3,.6));m.pitch-=.035*fall*down;m.chest+=.020*fall*down;m.tuck+=.05*fall*down}
   if(g.k===6){const flat=smooth(t/.25)*(1-ramp(t,.70,1));m.neck-=.17*flat;m.head+=.17*flat;m.tuck-=.10*flat;m.pitch-=.02*flat;m.flag+=.3*flat}
- }else if(fall){
-  // The first stride: from the neck held up behind him into the fold, and up again.
-  const hold=1-smooth(landed/.30),bow=smooth(landed/.34)*(1-ramp(landed,.36,.90))
-  m.neck+=fall*(.38*hold-.24*bow);m.head+=fall*(.10*hold-.06*bow);m.pitch-=fall*.035*hold;m.chest+=fall*(.020*hold-.03*bow);m.tuck+=fall*(.05*hold+.14*bow);m.sink+=fall*.03*bow
- }
+ }else if(fall)lands(m,fall,landed)
 }

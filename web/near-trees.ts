@@ -11,7 +11,9 @@ type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:n
  // Grown trees (tools/assets/plants/grow.py) know which way each spray grows. Their sheets serve a whole species.
  stem?:number,rows?:number,file?:string,sheet?:string,
  // The thickest boughs come first in the wood. Beyond a few steps only so many faces of it are drawn.
- base?:number}
+ base?:number,
+ // A tree with two barks sheds the lower one from about this height on.
+ over?:number}
 type Model={info:Info,wood:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,index:T.BufferAttribute,crown:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,quads:T.BufferAttribute,bark:T.DataArrayTexture,tints:T.Vector3[],spray:T.Texture,relief:T.Texture}
 const root='./trees/near/',models=new Map<string,Promise<Model|undefined>>(),done=new Map<string,Model|undefined>()
 let list:Promise<Record<string,Info>>|undefined
@@ -92,13 +94,28 @@ const foot=`
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.020,.034,.008),vec3(.062,.088,.018),clamp(.5+.28*a_+.24*c_-.3*deep,0.,1.)),m_*.88);
   float mud=1.-smoothstep(.02,.34+.09*a_+.05*c_,own_.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.022,.014,.007),mud*.80);
  }`
-function timber(m:Model,u:Record<string,T.IUniform>,moss:number){
+// Where one bark gives way to another it comes off in pieces, and no height is the border. A sycamore drops plates as
+// large as a hand: brown at its foot, then olive and tan where one fell last year, cream where it fell this summer, white
+// up in the crown. A Scots pine changes from thick grey tiles to thin fox-red paper.
+const sheds=(over:number,plane:boolean)=>`
+ vec3 b2_=texture(bark,vec3(bark_.xy,1.)).rgb*tints[1];float P1=.64*v3_(own_*${plane?'vec3(2.7,1.2,2.7)':'vec3(3.4,2.1,3.4)'}+3.)+.36*v3_(own_*${plane?'vec3(7.1,3.3,7.1)':'vec3(9.5,5.5,9.5)'}),P2=.60*v3_(own_*${plane?'vec3(3.6,1.6,3.6)':'vec3(11.,4.6,11.)'}+31.)+.40*v3_(own_*${plane?'vec3(9.3,4.1,9.3)':'vec3(27.,10.,27.)'}+9.);
+ float high_=clamp((own_.y-${(over*(plane?.10:.66)).toFixed(2)})/${(over*(plane?1.75:.62)).toFixed(2)},0.,1.),lip=P1-mix(.16,.90,high_),w_=max(.010,fwidth(P1)),old_=smoothstep(-w_,w_,lip),fine_=1.-smoothstep(12.,45.,length(vViewPosition));
+ ${plane?`float g_=P2-mix(.40,.70,high_),aged=smoothstep(-w_,w_,g_),tan_=smoothstep(-.02,.02,v3_(own_*vec3(4.3,2.,4.3)+77.)-.60);
+ b2_*=mix(mix(vec3(1.12,1.12,1.10),vec3(.80,.70,.55),tan_*.8),mix(vec3(.46,.49,.38),vec3(.60,.53,.42),tan_),aged)*(1.-.30*fine_*smoothstep(.030,.0,abs(g_)));`:
+ `float g_=abs(fract(P2*7.)-.5)*2.;b2_*=mix(vec3(.86,.78,.72),vec3(1.30,1.42,1.55),smoothstep(.30,.95,P2))*(.80+.34*smoothstep(.0,.35,g_));`}
+ // The plate that is still on lies over the new bark and shades it along its rim.
+ b2_*=1.-.55*smoothstep(-.050,-.004,lip)*(1.-old_)*mix(.6,1.,fine_);b_=mix(b2_,b_*tints[0]*mix(vec3(1.),vec3(1.28,1.24,1.18),smoothstep(.055,.0,lip)*.6),old_);layer_=old_>.5?0:1;`
+const pieces=`float h3_(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+ float v3_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3_(i),h3_(i+vec3(1,0,0)),f.x),mix(h3_(i+vec3(0,1,0)),h3_(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3_(i+vec3(0,0,1)),h3_(i+vec3(1,0,1)),f.x),mix(h3_(i+vec3(0,1,1)),h3_(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`
+function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
+ const over=m.info.over,shed=over?sheds(over,name.startsWith('maple')):''
  const mat=new T.MeshLambertMaterial({name:'Bark'})
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u,{bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
   s.vertexShader=stage+'varying vec3 bark_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 k_;vec3 spot_=stood(k_);common_();bark_=vec3(uv,kind);nrm=(viewMatrix*vec4(normalize(turned(normal/k_)),0.)).xyz;vec3 objectNormal=normal;').replace('#include <begin_vertex>','vec3 transformed=spot_;')
-  s.fragmentShader='uniform float moss;uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
-   .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));'+foot)
+  s.fragmentShader='uniform float moss;uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+(shed?pieces:'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
+   .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;'+(shed?'b_=texture(bark,vec3(bark_.xy,0.)).rgb;vec3 raw_=b_;'+shed+'diffuseColor.rgb=b_*dot(dye,vec3(.3,.6,.1));b_=raw_;':'diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));')+foot)
    // A dye is for the leaves. Bark only takes its brightness.
    // The dark of a crack is also its depth.
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(nrm);if(length(vViewPosition)<40.){
@@ -109,7 +126,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number){
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')))
  }
- mat.customProgramCacheKey=()=>'near wood '+m.tints.length;return mat
+ mat.customProgramCacheKey=()=>'near wood '+m.tints.length+(shed?name[0]+over:'');return mat
 }
 function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false){
  const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide})
@@ -150,13 +167,13 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
-   const o=new T.Mesh(g,leafy?leaves(m,u,s.through,/^olive[23]/.test(s.name)):timber(m,u,mossy(s.name)));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
+   const o=new T.Mesh(g,leafy?leaves(m,u,s.through,/^olive[23]/.test(s.name)):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
   }
   // The thinner boughs of a crown, for those who stand below it. They grow out of the thick ones over the last two metres.
   let limbs:Kind['limbs']
   if(m.info.base&&m.info.base<m.info.faces){
    const near={value:0},g=new T.InstancedBufferGeometry();for(const [k,a] of Object.entries(shapes[0].attributes))g.setAttribute(k,a);g.setIndex(m.index);shapes[0].setDrawRange(0,3*m.info.base);g.setDrawRange(3*m.info.base,3*(m.info.faces-m.info.base));g.instanceCount=0
-   const o=new T.Mesh(g,timber(m,{...u,reach:near},mossy(s.name)));o.name='Boughs · '+s.name;o.frustumCulled=false;o.visible=false;group.add(o);limbs={g,o,reach:near}
+   const o=new T.Mesh(g,timber(m,{...u,reach:near},mossy(s.name),s.name));o.name='Boughs · '+s.name;o.frustumCulled=false;o.visible=false;group.add(o);limbs={g,o,reach:near}
   }
   kinds.push({s,place,shape,dye,shapes,meshes,reach:own,limbs})
  }

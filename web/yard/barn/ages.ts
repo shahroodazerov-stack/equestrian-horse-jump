@@ -22,7 +22,7 @@ export function aged(h:Loose,look:Horse,genes:string,all:number){
  // The first coat goes in patches: round the eyes and down the legs first, the back last.
  const shedding=(s:{uniforms:Uniforms,fragmentShader:string})=>{
   Object.assign(s.uniforms,old);skins.push(s.uniforms)
-  s.fragmentShader=s.fragmentShader.replace('uniform vec3 hideMotion,coatTone,paleTone,darkTone,bed;','uniform vec3 hideMotion,coatNew,paleNew,darkNew,bed,coatOld,paleOld,darkOld;uniform float moulted;vec3 coatTone,paleTone,darkTone;')
+  s.fragmentShader=s.fragmentShader.replace('coatTone,paleTone,darkTone,bed;','coatNew,paleNew,darkNew,bed,coatOld,paleOld,darkOld;uniform float moulted;vec3 coatTone,paleTone,darkTone;')
    .replace(/void main\s*\(\s*\)\s*\{/,`void main(){
     {float late=.34+.34*smoothstep(.75,1.45,restAt.y)-.55*smoothstep(1.02,1.22,restAt.x)*step(1.4,restAt.y)-.22*smoothstep(.55,.95,restAt.x);
      late+=.40*(cloud3(restAt*7.)-.5)+.26*(cloud3(restAt*19.+3.)-.5)+.10*(h1(floor(restAt*420.))-.5);

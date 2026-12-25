@@ -87,8 +87,8 @@ export type Facts={
  // No foot in the water since the last pole fell.
  dryfoot?:boolean
  // Over the round of the one who rides after you: where in it, whether you are in front, whether
- // he can still catch the leader after a rail, and what becomes of it.
- scene?:'in'|'rail'|'near'|'end',front?:boolean,chance?:'gone'|'open',close?:boolean,fate?:'takes'|'holds'|'passes'|'behind'
+ // he can still catch the leader after a rail, what becomes of it, and that he has come home.
+ scene?:'in'|'rail'|'near'|'end',front?:boolean,chance?:'gone'|'open',close?:boolean,fate?:'takes'|'holds'|'passes'|'behind',across?:boolean
  // In the replay after the finish: what the deciding fence is shown for.
  look?:'rail'|'water'|'stop'|'touch'|'turn'|'bold'|'last'|'out'
  // How often he has fallen out of canter, and that he jumped this one from a trot.
@@ -98,6 +98,9 @@ export type Facts={
  // The end of the round. `downAt` names every fence that fell, `root` is the
  // reason when all of them fell for the same one, `roots` how many reasons.
  downAt?:string,root?:Why,roots?:number,hinds?:boolean
+ // Who rode beside him against the clock, and seconds in front of that one or behind. `cheap`:
+ // the seconds of the one rail were all that was missing.
+ mate?:string,mateUp?:number,mateDown?:number,tie?:boolean,cheap?:boolean
  time?:number,over?:number,under?:number,place?:number,leads?:boolean,leadBy?:number,offBy?:number,tied?:boolean,onlyLast?:boolean,onlyRail?:boolean,through?:boolean,retired?:boolean,allClear?:boolean
 }
 export type Key=keyof Facts

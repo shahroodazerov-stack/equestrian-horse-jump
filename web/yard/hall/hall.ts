@@ -42,7 +42,7 @@ export const lamplight={
   {at:[-4,14.5,-35],to:[-11,-33],power:1},
   {at:[29,12.5,-9],to:[6,-3],power:1.05},
   {at:[-3,14.5,16],to:[-13,18],power:1},
-  {at:[-33,8.6,33],to:[-17,41],power:.42}
+  {at:[-33,6.2,33],to:[-15,40],power:.80}
  ] as {at:P3,to:[number,number],power:number}[],
  // Somebody sweeps the way between two stands until his lamp goes out. Without the horse he looks at his broom.
  sweeps:{at:[-25.4,0,35] as P3,faces:.35},
@@ -190,6 +190,7 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
   // Puts the horse there and lets the sand know where its feet are.
   stand(place:T.Vector3,heading:number,t:number,w:Wish={}){return pose(t,{place,heading,...w})},
   draw(lens:Lens,width:number,height:number,cut=false,dt=0){
+   sand.keep()
    camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.lookAt(target.copy(lens.to));camera.updateProjectionMatrix();camera.updateMatrixWorld()
    land.beds.select(camera,view.r.domElement.height*o.preset.plants);land.selectSockets(camera,view.r.domElement.height)
    const was=economy(low);try{view.photograph(camera,{focus:lens.focus??lens.from.distanceTo(lens.to),aperture:rich?lens.open:0,exposure:lens.bright??1,pair:l.root,dt,...(cut?{cut:true}:{})})}finally{economy(was)}

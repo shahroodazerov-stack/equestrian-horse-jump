@@ -39,7 +39,7 @@ export const tone=(t:C,s:number):C=>[t[0]*s,t[1]*s,t[2]*s]
 export function put(k:Kit,x:number,y:number,z:number,turn:number,size:number,make:(k:Kit)=>void,tip=0){
  const o=new Kit(),c=cos(turn),s=sin(turn),tc=cos(tip),ts=sin(tip);o.far=k.far;make(o)
  for(let i=0;i<o.p.length;i+=3){const f=(a:number[],e:number,m:boolean)=>{const X=a[i]*e,Y0=a[i+1]*e,Z0=a[i+2]*e,Y=Y0*tc-Z0*ts,Z=Y0*ts+Z0*tc;return m?[x+X*c+Z*s,y+Y,z-X*s+Z*c]:[X*c+Z*s,Y,-X*s+Z*c]};k.p.push(...f(o.p,size,true));k.n.push(...f(o.n,1,false))}
- k.m.push(...o.m);k.c.push(...o.c)
+ for(const v of o.m)k.m.push(v);for(const v of o.c)k.c.push(v)
 }
 // A limb in space, thick at one end. It ends in a point or a broken stump.
 export function limb(k:Kit,p:readonly P[],r0:number,r1:number,n:number,t:C,rough=.12,l:number=L.boards,both=false){
@@ -65,7 +65,8 @@ export function arched(k:Kit,o:Arch){
  const {c,a,spring,rise,foot,top,z,d,l,t}=o,n=o.n??12,f=z+d/2,g=z-d/2,shade=o.shade??1,both=(x0:number,b0:number,x1:number,b1:number)=>{const s=shade*(.86+.28*noise(x0*.7,b0*.5+z));panel(k,[x0,b0,f],[x1,b1,f],[x1,top(x1),f],[x0,top(x0),f],l,t,s);panel(k,[x1,b1,g],[x0,b0,g],[x0,top(x0),g],[x1,top(x1),g],l,t,s);panel(k,[x0,top(x0),f],[x1,top(x1),f],[x1,top(x1),g],[x0,top(x0),g],l,t,1.05,true)}
  const run=(x0:number,x1:number)=>{const m=max(1,round((x1-x0)/1.6));for(let i=0;i<m;i++)both(x0+(x1-x0)*i/m,foot,x0+(x1-x0)*(i+1)/m,foot)};if(c-a>o.x0+.01)run(o.x0,c-a);if(o.x1>c+a+.01)run(c+a,o.x1)
  const p=(i:number,r=1):[number,number]=>{const u=i/n*PI;return [c-a*r*cos(u),spring+(rise+(r-1)*a)*sin(u)]};
- for(let i=0;i<n;i++){const [x0,b0]=p(i),[x1,b1]=p(i+1);both(x0,b0,x1,b1);panel(k,[x0,b0,g],[x1,b1,g],[x1,b1,f],[x0,b0,f],l,t,shade*.62,abs(x1-x0)>abs(b1-b0))
+ // Under the vault the courses run along it, stone after stone up to the crown.
+ for(let i=0;i<n;i++){const [x0,b0]=p(i),[x1,b1]=p(i+1);both(x0,b0,x1,b1);{const w=hypot(x1-x0,b1-b0),q=[[x0,b0,g],[x1,b1,g],[x1,b1,f],[x0,b0,f]] as P[],m=[[g,i*w],[g,i*w+w],[f,i*w+w],[f,i*w]];k.tri(q[0],q[1],q[2],l,t,m[0],m[1],m[2],shade*.62);k.tri(q[0],q[2],q[3],l,t,m[0],m[2],m[3],shade*.62)}
   if(o.ring)for(const e of [f+.05,g-.05]){const [x2,b2]=p(i,1+.48/a),[x3,b3]=p(i+1,1+.48/a),m=.015,q=(x:number,y:number,s:number):P=>[x+(s?-m:m)*(b1-b0?1:1),y,e];k.face(q(x0,b0,0),q(x1,b1,1),q(x3,b3,1),q(x2,b2,0),L.stucco,o.ring,.80+.34*noise(i*3.1,z+7))}}
  for(const e of [-1,1]){const x=c+e*a;panel(k,[x,foot,f],[x,foot,g],[x,spring,g],[x,spring,f],l,t,shade*.66)}
  if(o.ends)for(const x of [o.x0,o.x1])panel(k,[x,foot,f],[x,foot,g],[x,top(x),g],[x,top(x),f],l,t,shade*.9)

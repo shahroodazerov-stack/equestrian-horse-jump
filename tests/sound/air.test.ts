@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {trails,lands as country,riverOf} from '../../content/country'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {xc,ring,type Course} from '../../content/courses'
-import {biomes} from '../../web/wild-lands'
+import {cascadeOf} from '../../web/nature/cascade'
 import {weather,weatherAt,dry,type Weather} from '../../web/light/conditions'
 import {bedsOf,callOf,hear,lands,rings,voicesOf,type Layer} from '../../web/sound/air'
 
@@ -21,8 +21,8 @@ for(const l of country){
  for(const w of [far.water,far.falls])assert.ok(w>=0&&w<=1);assert.ok(Math.abs(far.waterPan)<=1&&Math.abs(far.fallsPan)<=1)
  const bank:[number,number]=l.strand?[l.a[0],l.strand]:f.at(0,river.centre(0)) as [number,number],water=l.strand?'surf':'stream';assert.ok(at(...bank).water>.9,l.id+' is silent at the water')
  const near=level(bedsOf(c,state(...bank),calm()),water),away=level(bedsOf(c,state(...c.spawn.slice(0,2) as [number,number]),calm()),water);assert.ok(near>away&&near<-20,`${l.id} ${near} ${away}`)
- const drop=biomes[l.id].falls
- if(drop){const s=-f.half-drop.back,p=f.at(s+12,river.centre(s));assert.ok(at(p[0],p[1]).falls>.9)}else assert.equal(far.falls,0)
+ const drop=cascadeOf(c)
+ if(drop){const p=drop.at(0,9);assert.ok(at(p[0],p[1]).falls>.9)}else assert.equal(far.falls,0)
  // Five minutes of birds: not too many, no two calls on top of each other, not always the same one.
  const all=[...Array(200).keys()].map(k=>callOf(c,v,k,0)).filter(b=>!!b&&b.at<300) as NonNullable<ReturnType<typeof callOf>>[]
  assert.ok(all.length>25&&all.length<90,l.id+' '+all.length);assert.ok(new Set(all.map(b=>b.sound)).size>1);for(const b of all)assert.ok(b.db<=v.near&&b.db>=v.far&&Math.abs(b.pan)<=.85)
