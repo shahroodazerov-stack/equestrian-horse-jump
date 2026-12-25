@@ -112,7 +112,8 @@ for(let seed=1;seed<=8;seed++){
    const then={...m,facts:m.facts.filter(f=>f.at<=at(s,w))},t=thread(then,s);if(!t)continue
    whole(then,s,`Seed ${seed} ${s}/${w} ${t.key}`);any=true;told++
    // One card belongs to one day. A gap grows, so what is compared is the day.
-   const id=t.title+t.stands+t.line,day=t.kind+t.at;ok.ok((lines.get(id)??day)===day,`Seed ${seed}: ${t.line} is told twice`);lines.set(id,day)
+   // A year later the same horse may stand at home after the same show again.
+   const id=s+t.title+t.stands+t.line,day=t.kind+t.at;ok.ok((lines.get(id)??day)===day,`Seed ${seed}: ${t.line} is told twice`);lines.set(id,day)
    if(w===28)ok.deepEqual(thread(checkedMemory(JSON.parse(JSON.stringify(then))),s),thread(then,s),'The thread is the same after a save')
   }
   if(any)with_++

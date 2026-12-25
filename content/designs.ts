@@ -5,7 +5,7 @@ const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({dro
 export const designs:Record<number,Design[]>={5:[
  {id:'masters105',question:'Four quiet strides to the double, six or five on the curve to 7. The treble comes last of the hard ones, when he is tired.',name:'Crystal Cup',lines:[
   // A kind start: an oxer that invites, then five even strides.
-  [ox(12,.95,1),up(6,4,{strides:5})],
+  [ox(20,.8,1),up(6,4,{strides:5})],
   // The widest fence stands alone after the first turn. Nobody helps with the canter to it.
   [ox(0,1.1,6)],
   // Four quiet strides to a double with the spread in front.
