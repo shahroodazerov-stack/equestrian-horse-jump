@@ -26,8 +26,10 @@ export function forelock(i:number,count:number,n:number,lock:readonly [number,nu
   const f=j/n,down=f*reach/.27
   side.push(root+(end-root)*ease(down*.95+.02)**.85+bow*Math.sin(3.1*f)+.0035*Math.sin(7*f+wave)*f)
   // It comes over the poll in an arch, lies thickest on the upper forehead and thin at the end.
-  high.push(tucked?.0014+.0016*Math.sin(3.1*f):(.0035+.0125*deep*(1-.45*ease((f-.35)/.6)))*ease(f*3.2+.15)+.0085*Math.sin(Math.PI*clip(down*1.5))*(.4+.6*deep)+(lone?.004*f:0))
+  // To the sides the fall gets thinner. With the same thickness everywhere it began like a brush, with a corner beside each ear.
+  const round=1-.72*clip(Math.abs(side[j])/.036)**2*(1-.6*ease((f-.3)/.4));
+  high.push(tucked?.0014+.0016*Math.sin(3.1*f):(.0035+.0125*deep*(1-.45*ease((f-.35)/.6)))*ease(f*3.2+.15)+.0085*Math.sin(Math.PI*clip(down*1.5))*(.4+.6*deep)+(lone?.004*f:0));if(!tucked)high[j]=Math.max(.0014,high[j]*round)
   half.push((lone?.0022:.0060+.0065*ease(f*2.2)-.0070*ease((f-.45)/.55))*(tucked?1.1:1))
  }
- return {wisp,long:reach,back:.004+.052*deep+.012*r(),side,high,half}
+ return {wisp,long:reach,back:(.004+.052*deep+.012*r())*(1-.5*(root/.019)**2)+.020*r(),side,high,half}
 }
