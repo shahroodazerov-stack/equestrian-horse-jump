@@ -57,3 +57,9 @@ for(let seed=1;seed<=5;seed++){
 ok.deepEqual([...seen].sort(),['horse','invited','open','rank'].filter(k=>seen.has(k)).sort());ok.ok(seen.has('rank')&&seen.has('open'))
 if(process.argv.includes('-v'))console.log(had.join('\n'))
 console.log(`${rounds} rounds to five licences, and every door opened when it was said to`)
+// The place in the world on Sunday evening is asked of a copy of the week: the same one that
+// stands there on Monday, and asking changes nothing.
+{
+ const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:9},60000,[],{}),y=c.state!;y.licence=3;y.week=12;for(let i=0;i<9;i++)y.p.push((K.now(c)-3)*10000+400)
+ for(let i=0;i<6;i++){const was=JSON.stringify(y),on=structuredClone(c);K.endWeek(on);const said=K.rankOf(on);ok.equal(JSON.stringify(y),was);K.endWeek(c);ok.equal(K.rankOf(c),said)}
+}

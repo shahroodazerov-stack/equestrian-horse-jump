@@ -223,7 +223,7 @@ export function careerPages(h:Host){
  // The rider who is nearest to you: where they stand, and how often each was in front.
  function foeNum():Num|undefined{
   const c=life(),q=rival(c);if(!q)return
-  const r=K.ranks(c).find(p=>p.id===q.id);return [r?.points?tr`Rival, ${ordinal(r.place)}`:tr`Rival`,person(q.team,q.name)+(q.back?`<small>${tr`back in week ${q.back}`}</small>`:q.you+q.they?`<small>${q.you} : ${q.they}</small>`:''),'whom']
+  const r=K.ranks(c).find(p=>p.id===q.id);return [r?.points?tr`Rival, ${ordinal(r.place)} in the world`:tr`Rival`,person(q.team,q.name)+(q.back?`<small>${tr`back in week ${q.back}`}</small>`:q.you+q.they?`<small>${q.you} : ${q.they}</small>`:''),'whom']
  }
  const freshNums=(ids:number[]):Num|undefined=>{const list=state().horses.filter(p=>ids.includes(p.id)).slice(0,2);return list.length?[list.map(q=>q.name).join(', '),tr`${list.map(q=>pct(q.fresh)).join(', ')}<small>fresh</small>`,list.some(q=>q.fresh<60)?'low':'']:undefined}
  // Somebody who asks something has the place over the choices. Whoever only says something
@@ -256,7 +256,7 @@ export function careerPages(h:Host){
   // The rule of the next door is said once, on the first page that has it.
   const key=way&&'met.way.'+way.k,rule=way&&key&&!busy&&!q.off&&!drilled&&!heardOf(key)?way.how:'';if(rule)mark_(key!)
   const first=q.big?prizeOf(q.big,[],1):0,spend=s?showCost(c,s,q.horses,q.cost):0
-  const facts=numbers([q.big&&[tr`Highest class`,m(q.big.tall)],q.big&&[first<spend?tr`First prize, ${money(spend)} in costs`:tr`First prize`,money(first)],n,foeNum(),freshNums(q.horses)])
+  const facts=numbers([q.big&&[tr`First prize at ${m(q.big.tall)}`,money(first)+(first<spend?`<small>${tr`of ${money(spend)} costs`}</small>`:'')],n,foeNum(),freshNums(q.horses)])
   const told=line_(q.off||(drilled?drilled.done?tr`${drilled.n} of ${tries}. ${drilled.gives??''}`:tr`${drilled.n} of ${tries}, ${drilled.need} were asked.`:''))||line_(rule)||quip(voice)||(home?'':line_(first<spend&&way?tr`Even a win leaves this trip ${money(spend-first)} short, the good rounds are what it is for.`:q.why))
   sheet({kind:'town',picture:photo(s?.place??showOf(c.season,y.past?.show??'')?.place??'dublin'),title:tr`Week ${y.week}`,tab:0,purse:[account(),...(n&&n[0].startsWith(named[0])?[]:[named])],back:wayBack(),
    body:`<div class="top_">${s&&at?town(at.city,`${fl(at.flag)}<b>${tr`Week ${s.week}, ${daysOf(s)}`}</b><span>${say(level(s))}</span>`):town(tr`Winter`,`<b>${tr`No further show is planned this season.`}</b>`)}</div><div>${busy?voice:home+facts+told}</div>`,
@@ -319,7 +319,7 @@ export function careerPages(h:Host){
  let tellClass:((i:number)=>string)|undefined
  const heightOf=(s:Show,k:Class)=>places[s.place].land?metres(courseOf(s,life().season,k,k.stages-1).len)+' m':m(k.tall)
  // How a class ended for you, in one word.
- const endOf=(d:K.Done)=>d.place?`<em>${ribbonOf(d.place)}${ordinal(d.place)}</em>`:`<em>${(d.rows.find(q=>!q.id)?.r.at(-1)?.[2]??1)>1?tr`RT`:tr`EL`}</em>`
+ const endOf=(d:K.Done)=>d.place?`<em>${ribbonOf(d.place)}${ordinal(d.place)}</em>`:`<em>${(d.rows.find(q=>!q.id)?.r.at(-1)?.[2]??1)>1?tr`Retired`:tr`Out`}</em>`
  // The weekend as a list: day, class, height, and how it went. The one that is next is large.
  function programme(s:Show,cs:Class[],next:number,done:(K.Done|undefined|null)[]=[],shut:(k:Class,i:number)=>boolean=()=>false){
   return `<div class="classrows" role="group" aria-label="${tr`Classes`}">${cs.map((k,i)=>{const d=done[i],name=say(k.name);return `<button data-act="${d?'c-sheet':'c-class'}${i}" class="${i===next?'now':d||i>next&&!shut(k,i)?'':'shut'}" style="--len:${Math.max(9,name.length)}"><i>${short[k.day]}</i><b>${name}</b><span>${heightOf(s,k)}</span>${d?endOf(d):''}</button>`}).join('')}</div>`
@@ -354,12 +354,12 @@ export function careerPages(h:Host){
    if(d){const r=d.rows.find(q=>!q.id)?.r.at(-1);return numbers([[tr`Place`,d.place?tr`${ordinal(d.place)} of ${d.rows.length}`:tr`Out`],r&&!r[2]?[tr`Faults and time`,`${r[0]} / ${h.time(r[1])}`]:undefined,d.prize?[tr`Prize money`,money(d.prize)]:undefined])}
    const now_=i===v!.next,facts=numbers([firstOf(k),lastNum(s,k)??toBeat(v!.line.riders),now_&&horse&&able.length<2?freshNums([horse.id]):undefined])
    if(no)return facts+line_(no+'.')
-   if(!now_)return facts+line_(rode(k.kind)?'':say(how[k.kind]))
+   if(!now_)return facts+line_(knows(k)?'':say(how[k.kind]))
    // What is asked for in the warm-up stands here once somebody means to go.
    if(ring&&warm)return wants(ring)
    const after=v!.next?W.learned(c)?.say:undefined
-   if(!rode(k.kind))ruled=k.kind
-   return facts+(line_(done?tr`Warmed up. ${done.n} of ${done.of} goals.`:'')||(rode(k.kind)?'':line_(say(how[k.kind])))||quip(voice,70)||line_(after&&after.length<=90?after:'')||brings(prospect(c,s,k,horse)))
+   if(!knows(k))ruled=k.kind
+   return facts+(line_(done?tr`Warmed up. ${done.n} of ${done.of} goals.`:'')||(knows(k)?'':line_(say(how[k.kind])))||quip(voice,70)||line_(after&&after.length<=90?after:'')||brings(prospect(c,s,k,horse)))
   }
   const fee=K.feeOf(c,s,k),other=able[(able.findIndex(q=>q.id===mount)+1)%Math.max(1,able.length)]
   sheet({kind:'classlist',picture:photo(s.place),title:at.city,tab:0,purse:[],reach:.74,back:wayBack(),under:placeLine(s),
@@ -462,6 +462,8 @@ export function careerPages(h:Host){
    word=ring&&warm?wants(ring):oddBox(happens('before'))||(rule?`<p class="says">${rule}</p>`:'')||foe||legs(t.course)||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course)||lastHere(c,s,k,fl))
    // Whoever came here past the page of the show still has the ring beside it.
    if(ring&&!asks(word)&&!green)word+=`<div class="inline">${btn('c-ring',warm?tr`Into the warm-up ring`:tr`Warm up`,'link')}</div>`
+   // The arena may stand there already. Then only what is said changes.
+   const box=ui.querySelector('.before .word');if(box)box.innerHTML=word
    h.preview(false);return
   }
   const list=K.order(y,k,l,stage),mine=list.findIndex(q=>!q.id),lead=K.chase(y,k,l,stage)
@@ -479,7 +481,9 @@ export function careerPages(h:Host){
  // How a class is won, before the first one of its kind, unless the page of the show has just
  // said it. Before the very first round it is the one rule that decides them all.
  let ruled=''
- const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Every rail knocked down is 4 faults. The fewest faults win, and the clock splits a tie.`
+ // One round and the clock is one rule, whatever the class is called.
+ const once_=(['speed','clock','derby'] as Class['kind'][]),knows=(k:Class)=>rode(k.kind)||once_.includes(k.kind)&&once_.some(rode)
+ const ruleOf=(k:Class)=>knows(k)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Every rail knocked down is 4 faults. The fewest faults win, and the clock splits a tie.`
  // Said on the way into the first class over 1.30 m, and never again once it was ridden. The
  // mark has the name of a person, because those are the ones that `heard` never drops.
  const legs=(c:Course)=>high(c)&&!h.help()&&!state().heard?.includes('met.leg')?`<p class="says">${(h.keyed??String)(tr`From 1.35 m on a horse jumps better from your own leg than from the leg help. {jump}, once a stride, with Leg off under Assists.`)}</p>`:''

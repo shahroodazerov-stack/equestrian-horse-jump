@@ -6,7 +6,7 @@
 //
 //   road(c,m,p,next?)   `next` is the show the lorry goes to
 import {counted,tr} from '../../content/text'
-import {calendar,closing,monthOf,places,type Show} from '../../content/season-plan'
+import {calendar,closing,monthOf,places,showOf,type Show} from '../../content/season-plan'
 import * as K from '../career'
 import {classes,pointsOf,type Class} from '../contest'
 import type {Memory} from './facts'
@@ -17,7 +17,7 @@ export type Way={k:'licence'|'invited'|'rank'|'horse'|'open',show:Show
  // The name of the arena and when, how far it is, and by which rule, in one sentence each.
  to:string,far:string,how:string}
 // Arenas that somebody has heard of who has never been to a show.
-const famous=new Set(['aachen','paris','rome','versailles','newyork','hickstead','dublin','calgary','london','geneva','monaco','stockholm','rotterdam','athens','doha'])
+export const famous=new Set(['aachen','paris','rome','versailles','newyork','hickstead','dublin','calgary','london','geneva','monaco','stockholm','rotterdam','athens','doha'])
 const ordinary=(s:Show)=>!s.legs.some(l=>l.endsWith('Final')||l==='championship'||l==='ride'||l==='combined'),plain=(s:Show)=>famous.has(s.place)&&ordinary(s)
 const nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 // Good rounds until a horse is ready for this height. Nothing if it never will be this year.
@@ -30,11 +30,13 @@ export function roundsTo(h:K.Horse,tall:number):number|undefined{
 const grand=(s:Show):Class|undefined=>classes(s).find(k=>k.kind==='grandprix')
 export function road(c:K.Career,m:Memory|undefined,p:Plan|undefined,next?:Show):Way|undefined{
  const y=c.state!,sound=y.horses.filter(h=>!h.lent),best=[...sound].sort((a,b)=>b.grade-a.grade||b.scope-a.scope)[0];if(!best||y.hurt)return
- const here=next?.week??y.week,dream=m?.dream==='aachen'
+ // A place where they have been or go anyway, if only for its small show, is nothing to look
+ // forward to.
+ const been=new Set([...y.log.map(r=>r.p),...next?[next.place]:[],...p?.stops.flatMap(q=>{const s=showOf(c.season,q.show);return s&&!s.level?[s.place]:[]})??[]]),here=next?.week??y.week,dream=m?.dream==='aachen'
  // The next one of these stars after a week, this year or the year after. For whoever said
  // so on the first day it is Aachen as soon as that is the next door.
  const coming=(level:number,after:number)=>{
-  const of=(season:number,from:number)=>calendar(season).filter(s=>s.level===level&&s.week>from&&plain(s)),pick=(l:Show[])=>dream&&l.find(s=>s.place==='aachen')||l[0],now=pick(of(c.season,after))
+  const of=(season:number,from:number)=>calendar(season).filter(s=>s.level===level&&s.week>from&&plain(s)&&(dream&&s.place==='aachen'||!been.has(s.place))),pick=(l:Show[])=>dream&&l.find(s=>s.place==='aachen')||l[0],now=pick(of(c.season,after))
   if(now&&(!dream||level<5||now.place==='aachen'))return {show:now,year:0}
   const then=pick(of(c.season+1,0));return then&&{show:then,year:1}
  }
