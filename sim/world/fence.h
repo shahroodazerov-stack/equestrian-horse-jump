@@ -30,6 +30,7 @@ struct Plan{int rails;float width;Rail rail[most_rails];float top;     // width:
  float depth;                                                          // of a spread, 0 for an upright
  float bounce,rub,roll;                                                // of the ground
  float bodyZ,bodyDeep,hard;                                            // what stands there as a hoof meets it, 0 high for a fence of an older ride
+ int whirls;                                                           // 1 from version 30 on: see whirl()
 };
 struct Knock{float x,z,speed,mass;int what,with;}; // what: a rail. with: a rail, 20 ground, 21 cup, 22 upright, 23 wall, 30+ a leg
 // A wing stands on its feet and is not fixed to the ground. What a pole or its cup gives it
@@ -174,6 +175,13 @@ inline void cups(Heap&k,Fence&f,int e){
   }
  }
 }
+// A pole that rolls out of its cups spins about its own length, and an end that drops then must
+// go on dropping: what stays the same in the air is its angular momentum, not its turning.
+// Rides before 30 kept the turning. Their poles swayed back and came down nearly level.
+inline void whirl(Body&b,float h){
+ const V w=back(b.q,b.w),m=turned(b.q,{w.x/b.ii.x,w.y/b.ii.y,w.z/b.ii.z});
+ move(b,h);b.w=spun(b,m);
+}
 inline void step(Fence&f){
  f.knocked=0;for(int e=0;e<=most_rails;e++)f.press[e]={0,0,0};
  for(int i=0;i<legs;i++)f.low[i]=0;
@@ -240,7 +248,7 @@ inline void step(Fence&f){
   }
   for(int i=0;i<heap.n;i++)ready(heap.c[i]);
   for(int j=0;j<8;j++)for(int i=0;i<heap.n;i++)solve(heap.c[j&1?heap.n-1-i:i],k,h,true); // from both ends in turn, or one side of a pole would be favoured
-  for(int e=0;e<f.plan.rails;e++)move(f.rail[e],h);
+  for(int e=0;e<f.plan.rails;e++){if(f.plan.whirls)whirl(f.rail[e],h);else move(f.rail[e],h);}
   for(int i=0;i<legs;i++)if(f.on[i])move(f.leg_[i],h);
   for(int j=0;j<4;j++)for(int i=0;i<heap.n;i++)solve(heap.c[j&1?heap.n-1-i:i],k,h,false);
   for(int j=0;j<4;j++)for(int i=0;i<heap.n;i++)rebound(heap.c[j&1?heap.n-1-i:i]);
