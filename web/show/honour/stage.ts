@@ -401,7 +401,7 @@ function ends(w:Show){
 function reins(w:Show,o:One,i:number){
  if(!w.round)return
  const m=o.run!,hands=o.hands??=new Reins(w.course,w.lane),c=o.who.you&&riding(w)?input.read(0):undefined;if(c&&(c[5]&8||w.again&&w.at-w.greeted>=rests))greet(w)
-  const left=start(w,w.cuts.length-1)-w.at,first=w.end?min(...w.end.who):0,k=cut(w).shot==='together'?w.end!.who.indexOf(i):-1,most=min(...w.ones.map(q=>hands.most(q.run!.at)))
+  const left=start(w,w.cuts.length-1)-w.at,first=w.end?min(...w.end.who):0,k=cut(w).shot==='together'?w.end!.who.indexOf(i):-1,most=min(...w.ones.filter((_,j)=>k<0||w.end!.who.includes(j)).map(q=>hands.most(q.run!.at)))
  if(k>=0)return {turn:hands.turn(m.at,m.run.s,0,1/120,-apart*k),...abreast(i===first,most,-apart*k)}
  // At the end of it whoever is before you sits down and waits.
  if(riding(w)&&w.end&&left<wait.seconds&&i<=w.honour.mine+1)return {turn:hands.turn(m.at,m.run.s,c?.[0]??0),most:min(most,i<max(1,w.honour.mine)&&w.honour.mine?wait.pace:1),gap:wait.gap}
