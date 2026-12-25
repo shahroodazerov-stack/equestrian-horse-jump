@@ -57,7 +57,7 @@ export const ring={...arc,
  expects:[-7,-.5,-.3,3.6], // from so many metres that the horse is past the first rail to so many, and back again
  closer:.17,     // metres that it comes nearer in the same way,
  closes:[-3.5,.5,7,13], // over this stretch: a man who folds and a horse who lands are a tenth lower than in the last stride, where he stands in the irons, and are not to look smaller
- nearest:3.98,   // metres that it keeps behind him over the same stretch, however much he slows down for a high fence
+ nearest:4.06,   // metres that it keeps behind him over the same stretch, however much he slows down for a high fence
  high:[.5,1.35],  // the height of the rail between which it does that
  lands:[.1,.05], // radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands
  opens:5         // degrees that the lens opens while he is in the air, for each metre of it
