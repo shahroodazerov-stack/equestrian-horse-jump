@@ -71,7 +71,7 @@ const make:(()=>Sets)[]=[
  ()=>{
   // Dublin: blue hydrangeas by the armful, stone laid dry, green iron.
   const blue=bank('broad','hydrangeas',1.6,.95),blue2=bank('broad','hydrangeas',1.6,.95,1),ash=crown('broad',2.6,1.35,{tint:0xc8e0a0}),holly=standard('holly',2.0,.5,'ground'),fern=drift('fern',2.4,.7,.6,10),bed=planted('bed'),wall=dryWall(3.6,1.05)
-  return {groups:[
+  return {part:.84,groups:[
    [[gardenGate(stone(0xb3ab9a),iron(0x1b5a3f),true),0,0],[dryWall(2.8,1.15),-3.3,-.1,.12],[dryWall(2.8,1.15,0x8f8b80),3.3,-.1,-.12],[blue,-2.8,.95],[blue2,2.8,.95],[ash,-3.2,-1.9]],
    ...store(holly),
    [[wagon(0x1b5a3f,0xd9b35a,'flowers','broad','hydrangeas'),0,0,.2],[holly,-2.7,-1.0],[bed,2.7,1.2,-.4],[casks(),2.8,-.8,.4]],

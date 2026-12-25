@@ -9,17 +9,18 @@ import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
 import {Body,type P3} from './body'
 import {Face,courses,hip,membrane} from './joinery'
-import {lived,shutters as leaves,stack,downpipe,wire,dish} from './lived'
+import {lived,lot,shutters as leaves,stack,downpipe,wire,dish} from './lived'
 import {arches,ball,dice,parapet,pool,sash,swag} from './masonry'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
-import {ease,massif,mound,ripple,strand,wilds} from './sward'
+import {cam,citadel,growth} from './tropez-hill'
+import {ease,mound,ripple,strand} from './sward'
 import {paint,settle,shelter} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,exp,hypot,max,min,round,floor}=Math
 type M=T.Material
 const white=()=>paint('timber',0xfaf8f0),reeds=()=>[0xc4a670,0xb7985f,0xcdb380,0xac8e58].map(c=>paint('fibre',c)),wood=()=>paint('timber',0xb08a5c),stone=()=>paint('stone',0xdccdae),clay=()=>[0xbb7450,0xc58260,0xac6746,0xc98c6a].map(c=>paint('brick',c)),glass=()=>paint('glass',0x34464e),linen=()=>paint('canvas',0xfcfaf2),iron=()=>paint('steel',0x3c5a58),teak=()=>paint('timber',0xa9713f)
-const cam=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
 const spot=(p:P3):[number,number]=>[p[0],p[2]]
 
 // ---------------------------------------------------------------- hats of reed
@@ -66,9 +67,10 @@ function maison(b:Body,x:number,z:number,yaw:number,w:number,floors:number,i:num
 }
 // The bell tower: yellow, with corners and frames the colour of burnt earth, an iron cage for its bell.
 function campanile(b:Body,x:number,z:number,s:number,low:boolean){
- const f=new Face(b,x,0,z,.1),Y=paint('render',0xe9b44e),E=paint('render',0xb9583a),C=paint('stone',0xf0dfb8),I=paint('steel',0x3f7a80),box=(m:M,w:number,v0:number,v1:number,sk='')=>f.box(m,-w*s,w*s,v0*s,v1*s,-w*s,w*s,sk);box(Y,3.7,-1,19,'b');box(C,4.2,19,19.5);box(E,4.0,19.5,20.1);box(Y,3.35,20.1,28.4,'b');box(C,3.8,28.4,28.9);box(E,3.6,28.9,29.4)
+ const f=new Face(b,x,0,z,.1),Y=paint('render',0xe9b44e),E=paint('render',0xb9583a),C=paint('stone',0xf0dfb8),I=paint('steel',0x3f7a80),box=(m:M,w:number,v0:number,v1:number,sk='')=>f.box(m,-w*s,w*s,v0*s,v1*s,-w*s,w*s,sk);box(Y,3.7,-1,19,'b');box(C,4.2,19,19.5);box(E,4.0,19.5,20.1);box(C,3.8,28.4,28.9);box(E,3.6,28.9,29.4)
  for(let i=0;i<4;i++){const g=new Face(b,f.x,0,f.z,f.yaw+i*PI/2);for(const q of [-1,1]){g.box(E,(q*3.35-.42)*s,(q*3.35+.42)*s,0,19*s,3.6*s,3.86*s,'kb');g.box(E,(q*3.0-.38)*s,(q*3.0+.38)*s,20.1*s,28.4*s,3.2*s,3.5*s,'kb')}for(const v of [6.4,12.6])g.box(E,-3.8*s,3.8*s,v*s,(v+.4)*s,3.6*s,3.9*s,'k');for(const v of [2.6,8.6])sash(g,0,v*s,1.1*s,2.3*s,3.7*s,E,glass(),low,2,3,.24*s);g.box(paint('render',0xf7f0dc),-1.7*s,1.7*s,14.0*s,17.6*s,3.7*s,3.86*s,'k');const p=(R:number,a:number,o:number)=>g.at(R*s*cos(a),15.8*s+R*s*sin(a),o*s),n=low?10:24;for(let j=0;j<n;j++){const a=2*PI*j/n,c=2*PI*(j+1)/n;b.quad(E,p(1.35,a,3.9),p(1.6,a,3.9),p(1.6,c,3.9),p(1.35,c,3.9))}for(let j=0;j<12;j++){const a=j*PI/6;b.bar(iron(),p(1.0,a,3.9),p(1.28,a,3.9),.12*s,.05)}b.bar(iron(),p(0,0,3.92),p(.95,2.0,3.92),.14*s,.05);b.bar(iron(),p(0,0,3.92),p(.7,.2,3.92),.18*s,.05)
-  arches(new Face(b,...g.at(0,20.1*s,3.36*s),g.yaw),Y,{u0:-2.6*s,u1:2.6*s,n:1,v0:0,v1:8.3*s,w:2.3*s,spring:4.6*s,deep:.5*s,trim:E,glass:paint('render',0x4a3b33),low});parapet(new Face(b,g.x,0,g.z,g.yaw),C,-3.6*s,3.6*s,29.4*s,3.35*s,1.1*s,low,3.4*s)}
+  arches(new Face(b,...g.at(0,20.1*s,3.36*s),g.yaw),Y,{u0:-3.36*s,u1:3.36*s,n:1,v0:0,v1:8.3*s,w:2.5*s,spring:4.6*s,deep:.5*s,trim:E,low});arches(new Face(b,...g.at(0,20.1*s,2.86*s),g.yaw+PI),paint('render',0x8d6a3c),{u0:-2.86*s,u1:2.86*s,n:1,v0:0,v1:8.3*s,w:2.5*s,spring:4.6*s,deep:.01,low});parapet(new Face(b,g.x,0,g.z,g.yaw),C,-3.6*s,3.6*s,29.4*s,3.35*s,1.1*s,low,3.4*s)}
+ b.turn(paint('zinc',0x6f6a42),x,z,[[.1*s,27.6*s],[.55*s,27.2*s],[.7*s,26.2*s],[1.05*s,25.1*s],[.98*s,25*s]],low?7:12);f.box(teak(),-2.9*s,2.9*s,27.5*s,27.9*s,-.2*s,.2*s)
  const n=8,ring=(r:number,v:number)=>Array.from({length:n},(_,i)=>{const a=(i+.5)*PI/4;return [x+r*s*sin(a),v*s,z+r*s*cos(a)] as P3});b.turn(Y,x,z,[[2.3*s,29.4*s],[2.3*s,33*s],[2.7*s,33.3*s],[2.7*s,33.8*s],[0,34*s]],8);const rows:[number,number][]=[[2.2,33.8],[2.2,36.6],[1.9,38.2],[1.2,39.6],[.3,40.6]];for(let i=0;i<n;i++)b.pipe(I,rows.map(([r,v])=>ring(r,v)[i]),.11*s,low?4:6);for(const [r,v] of rows)for(let i=0;i<n;i++)b.bar(I,ring(r,v)[i],ring(r,v)[(i+1)%n],.12*s,.12*s,false);b.turn(paint('zinc',0x8a7a4e),x,z,[[1.15*s,34.6*s],[1.0*s,35.1*s],[.7*s,36.2*s],[.3*s,36.8*s],[0,36.9*s]],low?8:14);b.pipe(I,[[x,36.8*s,z],[x,44*s,z]],.09*s,5);b.leaf(I,[x,42.6*s,z],[x+1.7*s,42.8*s,z],[x+1.7*s,43.5*s,z],[x,43.7*s,z])
 }
 // ---------------------------------------------------------------- boats
@@ -81,23 +83,19 @@ function pointu(b:Body,x:number,z:number,yaw:number,i:number,low:boolean){
 }
 // A gaff cutter or schooner of the golden age under full sail, leaning to the wind.
 function racer(b:Body,x:number,z:number,yaw:number,s:number,i:number,low:boolean){
- const F=new Face(b,x,-.4,z,yaw),lean=.13,f={at:(u:number,v:number,o=0)=>F.at(u*s,(v-abs(o)*lean*.1)*s,(o+v*lean)*s)},H=paint('steel',[0xfbf9f2,0x16283f,0x2f4d3f][i%3]),C=paint('canvas',[0xfdfaf0,0xf4ead0,0xfdfaf0][i%3]),C2=paint('canvas',[0xf3efe2,0xe8dcbd,0xf1ecdd][i%3]),n=low?3:8,two=i%2===0
+ const F=new Face(b,x,-.4,z,yaw),lean=.13,f={at:(u:number,v:number,o=0)=>F.at(u*s,(v-abs(o)*lean*.1)*s,(o+v*lean)*s)},H=paint('steel',[0xfbf9f2,0x16283f,0x2f4d3f][i%3]),C=paint('canvas',[0xfdfaf0,0xf4ead0,0xfdfaf0][i%3]),C2=paint('canvas',[0xf3efe2,0xe8dcbd,0xf1ecdd][i%3]),two=i%2===0
  {const g=new Face(b,x,-.4,z,yaw);hull(b,g,17*s,2.5*s,2.1*s,1.3*s,H,paint('zinc',0xd0a24a),teak(),low,.3);g.box(teak(),-6*s,3*s,2*s,2.9*s,-1*s,1*s,'b')}
- b.pipe(teak(),[f.at(15,3.2),f.at(23,4.6)],.16*s,5,.08*s);const mast=(u:number,h:number)=>b.pipe(teak(),[f.at(u,2),f.at(u-.6,h)],.22*s,6,.09*s),sail=(p:[number,number,number][],belly:number)=>{const at=(a:number,c:number)=>{const q=(k:number)=>(p[0][k]*(1-a)+p[1][k]*a)*(1-c)+(p[3][k]*(1-a)+p[2][k]*a)*c;return f.at(q(0),q(1),q(2)+belly*sin(PI*a)*sin(PI*(.15+.75*c)))};for(let a=0;a<n;a++)for(let c=0;c<n;c++)b.leaf(c%2?C2:C,at(a/n,c/n),at((a+1)/n,c/n),at((a+1)/n,(c+1)/n),at(a/n,(c+1)/n),[0,1,0])}
- const m1=two?-4:2,h1=31;mast(m1,h1);b.pipe(teak(),[f.at(m1-.2,4.2,.1),f.at(m1-14,4.6,.8)],.15*s,5);b.pipe(teak(),[f.at(m1-.4,19.6,.1),f.at(m1-9.6,26.4,1.0)],.12*s,5);sail([[m1-13.8,4.8,.8],[m1-.3,4.5,.1],[m1-.6,19.4,.1],[m1-9.4,26,1]],1.7);sail([[m1-9,26.3,1],[m1-.6,20.4,.1],[m1-.7,30.6,0],[m1-1.4,30,.1]],.6)
- if(two){mast(7,27);b.pipe(teak(),[f.at(6.8,4.2,.1),f.at(-2.6,4.6,.7)],.13*s,5);sail([[-2.4,4.8,.7],[6.7,4.5,.1],[6.5,18,.1],[.2,23.4,.9]],1.3)}
+ b.pipe(teak(),[f.at(15,3.2),f.at(23,4.6)],.16*s,5,.08*s);const mast=(u:number,h:number)=>b.pipe(teak(),[f.at(u,2),f.at(u-.6,h)],.22*s,6,.09*s),sail=(p:[number,number,number][],belly:number,reefs=0)=>{
+  // Cut from flax in cloths sewn side by side: a belly, a hollow leech, folds that run from the corners, reef points in rows.
+  const at=(a:number,c:number)=>{const q=(k:number)=>(p[0][k]*(1-a)+p[1][k]*a)*(1-c)+(p[3][k]*(1-a)+p[2][k]*a)*c,w=sin(PI*min(1,a*1.12))**.8*sin(PI*(.1+.8*c));return f.at(q(0),q(1)-.35*sin(PI*a)*(1-c)**3,q(2)+belly*1.5*w)},r=lot([x+i,z,p[0][0]]),nu=low?3:7,nv=low?4:15
+  membrane(b,(a,c)=>{const fold=(1-c)**2*.09*sin((a+c*.4)*34+r*9)+c**3*.07*sin(a*27+r),band=reefs&&c<.42&&abs(((c*nv)|0)%3)<1?-.055:0,edge=a<.08||a>.92?-.05:0,t=.965+.05*lot([(c*nv)|0,r,i])+fold+band+edge-.07*(1-c)**4;b.hue=[t,t*.992,t*.965-.02*(1-c)];return C},at,nu,nv,true,'u');b.hue=undefined
+  if(!low&&reefs)for(const c of [.2,.4])for(let j=1;j<13;j++){const q=at(j/13,c);b.hue=[.7,.66,.6];b.bar(C2,q,[q[0]+.05*s,q[1]-.55*s,q[2]+.09*s],.07*s,.07*s,false);b.hue=undefined}}
+ const m1=two?-4:2,h1=31;mast(m1,h1);b.pipe(teak(),[f.at(m1-.2,4.2,.1),f.at(m1-14,4.6,.8)],.15*s,5);b.pipe(teak(),[f.at(m1-.4,19.6,.1),f.at(m1-9.6,26.4,1.0)],.12*s,5);sail([[m1-13.8,4.8,.8],[m1-.3,4.5,.1],[m1-.6,19.4,.1],[m1-9.4,26,1]],1.7,2);sail([[m1-9,26.3,1],[m1-.6,20.4,.1],[m1-.7,30.6,0],[m1-1.4,30,.1]],.6)
+ if(two){mast(7,27);b.pipe(teak(),[f.at(6.8,4.2,.1),f.at(-2.6,4.6,.7)],.13*s,5);sail([[-2.4,4.8,.7],[6.7,4.5,.1],[6.5,18,.1],[.2,23.4,.9]],1.3,2)}
  const top=two?26:h1-3,u=two?6.6:1.6;for(const [a,c] of [[22.6,1],[18.6,.86],[14.4,.68]])sail([[u+1.4,5,1.2],[a,4.4-(22.6-a)*.12,0],[u+.2,top*c,0],[u+.1,top*c-.4,0]],1.2)
 }
 // ---------------------------------------------------------------- shore, citadel, vines
 const sands=(x:number,z:number)=>{const e=ease(46.8,52,x)*ease(-76,-68,z)*ease(118,96,z),n=ripple(x*.12,z*.12)-.5;return (.34*e+(.5*ease(52,62,x)*ease(78,68,x)+.3*n)*e)*ease(83,75,x)-.9*ease(74,86,x)-.12}
-const fort=cam(27.5,330)
-const hill=(x:number,z:number)=>{const n=ripple(x*.018+3,z*.018),q=ripple(x*.06,z*.06),g=(cx:number,cz:number,rx:number,rz:number,h:number,p=2.3)=>h*exp(-(hypot((x-cx)/rx,(z-cz)/rz)**p));return max(g(fort[0],fort[1],88,70,44,2.6),g(fort[0]-120,fort[1]-20,110,70,24),g(-90,-260,120,70,22),g(fort[0]+150,fort[1]-40,120,80,30))*(.85+.3*n)+4*(q-.5)-3.4}
-function citadel(root:T.Object3D,low:boolean){
- const b=new Body(),[x,z]=fort,y=hill(x,z)-5,S=paint('stone',0xcdb48c),D=paint('stone',0xb79c74),n=6,p=(i:number,r:number):[number,number]=>[x+r*sin((i+.5)*PI/3),z+r*cos((i+.5)*PI/3)];for(const [r,h,e] of [[34,7,2.6],[15,17,1.2]])for(let i=0;i<n;i++){const A=p(i,r+e),B=p(i+1,r+e),a=p(i,r),c=p(i+1,r);b.quad(S,[A[0],y-10,A[1]],[B[0],y-10,B[1]],[c[0],y+h,c[1]],[a[0],y+h,a[1]]);const N=round(hypot(c[0]-a[0],c[1]-a[1])/3);for(let j=0;j<N;j++){const t=(j+.5)/N,q=new Face(b,a[0]+(c[0]-a[0])*t,y+h,a[1]+(c[1]-a[1])*t,(i+1)*PI/3);q.box(S,-1,1,0,1.6,-1,0,'b');if(r<20&&j%2===0)q.box(glass(),-.5,.5,-7,-4.6,.5,.75,'k')}b.bar(D,[a[0],y+h-1.6,a[1]],[c[0],y+h-1.6,c[1]],.6,.5)}for(let i=0;i<6;i++){const [X,Z]=p(i,i%2?15:35),h=i%2?20:9,r=i%2?4.6:2.6;b.turn(S,X,Z,[[r*1.15,y-8],[r,y+h],[r*1.1,y+h+.3],[r*1.1,y+h+1.8],[r*.8,y+h+1.8],[0,y+h+1]],low?9:18)}b.turn(D,x,z,[[11,y+16.4],[0,y+18]],6);b.pipe(P.white(),[[x,y+17,z],[x,y+33,z]],.18,5);for(const [i,c] of [0x25408f,0xf7f5ee,0xc8323a].entries())b.leaf(paint('canvas',c),[x+i*2.2,y+28,z],[x+2.2+i*2.2,y+28,z],[x+2.2+i*2.2,y+32.6,z],[x+i*2.2,y+32.6,z])
- // Vines in rows on the slope below, and the white tomb-pale houses of the fishermen by the water.
- const V=[0x5d7a35,0x6f8a3c,0x4f6b30].map(c=>paint('canvas',c));for(let j=0;j<22;j++)for(let i=0;i<(low?8:22);i++){const X=x-150+i*(low?21:7.6),Z=z+62+j*4.2-(X-x)*.1,Y=hill(X,Z);if(Y<1||hypot(X-x,Z-z)<42)continue;b.slab(V[(i+j)%3],X,Y+.8,Z,low?20:7.3,1.7,1.5,'b')}
- far(root,b,'Citadel',1,1)
-}
 function beach(k:Work,low:boolean){
  const {b,r}=k,L=linen(),B=teak(),R=reeds();for(let i=0;i<13;i++)for(const [x,o] of [[58.5,0],[66.4,4]]){const X=x+.6*sin(i*3),Z=-56+i*8.6+o,h=3.1;b.pipe(B,[[X,0,Z],[X,h+.6,Z]],.07,5);for(let j=0;j<(low?3:6);j++){const t=j/(low?3:6),q=(j+1.15)/(low?3:6),w=1.9;b.turn(R[(i+j)%4],X,Z,[[w*(1-t)+.03,h-.75+1.5*t+.09],[w*(1-min(.98,q))+.03,h-.75+1.5*min(.98,q)+.03]],low?8:16);b.turn(R[(i+j+1)%4],X,Z,[[w*(1-t),h-.86+1.5*t],[w*(1-t)+.03,h-.75+1.5*t+.09]],low?8:16)}
   for(const s of [-1,1]){const f=new Face(b,X+s*.2,.36,Z+s*1.15,-PI/2+.1*sin(i+s));f.box(B,-.36,.36,.18,.26,-1.2,.8);f.box(i%3?L:paint('canvas',0x2f7fae),-.34,.34,.26,.36,-1.18,.78,'b');b.quad(i%3?L:paint('canvas',0x2f7fae),f.at(-.34,.3,-1.0),f.at(.34,.3,-1.0),f.at(.34,.95,-1.6),f.at(-.34,.95,-1.6));b.quad(B,f.at(.34,.3,-1.04),f.at(-.34,.3,-1.04),f.at(-.34,.95,-1.64),f.at(.34,.95,-1.64));for(const e of [-.3,.3])f.box(B,e-.03,e+.03,0,.2,.6,.7,'tb');if((i*5+s)%4===0)k.person(X+s*.2,.5,Z+s*1.15,true,-PI/2)}}
@@ -112,7 +110,7 @@ function bastide(root:T.Object3D,low:boolean){
  const b=new Body(),f=new Face(b,0,16,178,PI-.05),W=paint('render',0xeac391),S=stone(),R=clay(),B=paint('timber',0x7fa6ae);f.box(paint('stone',0xc9b48e),-54,54,-20,0,-26,12,'b');parapet(f,S,-54,54,0,11.6,1.1,low,6);for(const [u0,u1,h,o] of [[-19,19,16,0],[-37,-19,10.5,-2],[19,37,10.5,-2]]){f.box(W,u0,u1,0,h,-17,o,'b');f.box(S,u0-.3,u1+.3,h-.5,h+.1,-17.3,o+.5);hip(f,{u0:u0-.9,u1:u1+.9,o0:-17.9,o1:o+.9,v:h+.1,rise:(u1-u0)*.13+1.4,tiles:R,trim:S,step:low?1.4:.55});const n=round((u1-u0)/5);for(let i=0;i<n;i++)for(let e=0;e<(h>12?3:2);e++){const u=u0+(i+.5)*(u1-u0)/n,v=[1.2,6.2,11.4][e],t=[3,3,2][e];if(!e&&!o&&i===(n>>1))continue;sash(f,u,v,1.4,t,o,S,glass(),low,2,4,.18);leaves(f,u,v,1.7,t,B,o+.09,!low)}}arches(new Face(b,...f.at(2.6,0,.2),f.yaw),S,{u0:-2.2,u1:2.2,n:1,v0:0,v1:5,w:2.4,spring:3,deep:.4,glass:paint('timber',0x5f8a94),low})
  // An iron bell on the roof ridge and a dovecote at the end of the wall.
  const p=f.at(0,16,-8.5);for(const s of [-1,1])b.pipe(iron(),[[p[0]+s*1.1,p[1]+5,p[2]],[p[0]+s*1.1,p[1]+9,p[2]],[p[0],p[1]+11,p[2]]],.12,5);b.turn(paint('zinc',0x8a7a4e),p[0],p[2],[[.8,p[1]+6.8],[.5,p[1]+8.2],[.1,p[1]+8.8]],10);const q=f.at(-47,0,-4);b.turn(W,q[0],q[2],[[4.2,14],[4.2,29],[4.6,29.3],[4.6,29.9]],low?10:20);b.turn(R[0],q[0],q[2],[[5,29.8],[.2,34]],low?10:20)
- far(root,b,'Bastide',1,1.05);const vines=(low?0:1);void vines;hills(root,{name:'Hills of vines',h:88,z:430,k:4,murk:1.5,low,wave:2.2,seed:37,cloth:['#6d7f3c','#7f8f48','#5f7236','#a39a5c','#8c9a4a'],wood:['#2c4627','#385230','#253d20','#476034'],trees:7800})
+ far(root,b,'Bastide',1,1.05);const vines=(low?0:1);void vines;hills(root,{name:'Hills of vines',dry:true,h:88,z:430,k:4,murk:1.5,low,wave:2.2,seed:37,cloth:['#6d7f3c','#7f8f48','#5f7236','#a39a5c','#8c9a4a']})
 }
 const spread=(i:number)=>{const s=sin(i*127.1+15)*43758.5453;return s-floor(s)}
 function build(m:Making){
@@ -124,9 +122,9 @@ function build(m:Making){
  const h=new Body();let x=-79;const ws=[9.6,7.4,10.4,8,9.8,7.2,8.6,10.6,7.6,9.4,8.2,10.2,7.4];ws.forEach((w,i)=>{maison(h,x+w/2,-109-1.6*sin(i*1.9),.03*sin(i*2.7),w,[3,4,3,5,4,3,4,3,5,4,3,4,3][i],i,low);x+=w+.05});ws.slice(0,11).forEach((w,i)=>maison(h,-70+i*10.6,-128-4*sin(i),.04*sin(i),w,[5,4,5,4,6,5,4,5,4,5,4][i],i+5,low));campanile(h,1.5,-121,1.12,low);const e=group(land);h.into(e);settle(e);e.name='Harbour front and bell tower'
  const q=new Body();([[41,185,-.45,1.2,0],[33.6,225,-.75,1.05,1],[50,205,-.65,1.05,2],[29.8,300,-.3,1,2],[37,330,-.85,1,0],[56,280,-1.2,1,1]] as [number,number,number,number,number][]).forEach(([a,d,y,s,i])=>racer(q,...cam(a,d),y,s,i,low));for(let i=0;i<14;i++){const [X,Z]=cam(24+i*2.9,390+150*spread(i)),h=12+5*spread(i+4);q.bar(P.white(),[X-3.4,.2,Z],[X+3.8,.2,Z],1.7,1);q.leaf(linen(),[X+.5,1,Z],[X-3.7,1.1,Z+.9],[X-1.8,h*.62,Z+.6],[X+.8,h,Z]);q.leaf(linen(),[X+3.8,.6,Z],[X+.9,1,Z+.7],[X+1,h*.7,Z+.2],[X+.95,h*.76,Z])}far(land,q,'Old racers',.7,1)
  mound(land,strand({sand:0xf1e0b8,sand2:0xe6d0a0,grass:0x8c9452,grass2:0xb5a86c,cover:.04,rib:15}),{x0:46,x1:90,z0:-76,z1:118,nx:low?24:48,nz:low?50:110,h:sands,name:'Sand'})
- massif(land,wilds(1.1,1,{rock:0xc3a57c,rock2:0x937453,wood:0x2f4d28,wood2:0x6d8442,steep:.42,crown:2.6}),{x0:-250,x1:420,z0:-330,z1:-140,nx:low?80:190,nz:low?26:60,h:hill,name:'Hill of the citadel'});citadel(land,low)
+ citadel(land,k,low)
  // The Maures: old worn mountains, dark with cork oak and chestnut.
- massif(land,wilds(1.7,3,{rock:0x9a8468,wood:0x24401f,wood2:0x4d6a35,steep:.36,crown:5}),{x0:-900,x1:1500,z0:-1080,z1:-640,nx:low?100:250,nz:low?20:48,h:(x,z)=>{const n=ripple(x*.0042+2,z*.0042),q=ripple(x*.014,z*.014),t=(-660-z)/400;return (70+92*n+34*(q-.5)+50*exp(-(((x-40)/260)**2)))*max(0,1-abs(2*t-1)**2.2)-6},name:'The Maures'});bastide(land,low)
+ vista(land,'maquis',{name:'The Maures',low,murk:1.7,k:2.6,mist:1.6,damp:40,turn:12,rise:1.15,away:1.12,tint:[.82,.92,.86]});bastide(land,low)
  const root=end();root.name='Beach club';return root
 }
 const pine=(x:number,z:number,h:number,i:number,w=.74)=>({kind:'pine' as const,x,z,h,w:h*w,yaw:i*2.1,tint:.86+.24*spread(i)})
@@ -134,5 +132,5 @@ export const ramatuelle:Setting={
  roofs:{1:{build:stand,way:'white',open:shade,full:.86}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,90],halls:2,shops:2,rows:[],cameras:[[51.8,68.5,0]]},
  land:{keep:(x,z)=>!(z<-60&&z>-640&&x>-300&&x<640)&&!(x>46&&x<640&&z<150)&&!(z>90&&z<240&&abs(x)<76),mark:()=>undefined,
-  plants:[...[[-64,-72,14],[-76,-84,16],[-86,-104,17],[42,-106,15],[52,-112,17],[34,-128,18]].map(([x,z,h],i)=>pine(x,z,h,i)),...[-9,6,-46].map((x,i)=>({kind:'palm' as const,x,z:-104,h:13+2*i,w:5,yaw:i*2,tint:1})),...[-62,-48,48,60].map((x,i)=>pine(x,152+7*i,18,i+30)),...[-30,30].map((x,i)=>({kind:'cypress' as const,x,z:158,h:17,w:3.6,yaw:i,tint:.9}))]}
+  plants:[...growth,...[[-64,-72,14],[-76,-84,16],[-86,-104,17],[42,-106,15],[52,-112,17],[34,-128,18]].map(([x,z,h],i)=>pine(x,z,h,i)),...[-9,6,-46].map((x,i)=>({kind:'palm' as const,x,z:-104,h:13+2*i,w:5,yaw:i*2,tint:1})),...[-62,-48,48,60].map((x,i)=>pine(x,152+7*i,18,i+30)),...[-30,30].map((x,i)=>({kind:'cypress' as const,x,z:158,h:17,w:3.6,yaw:i,tint:.9}))]}
 }

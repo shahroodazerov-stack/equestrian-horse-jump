@@ -23,7 +23,7 @@ const surfaces={
  hedge:[.8,'i',.068,.150,.019],wear:[1,'i',1,1,1],stone:[1.6,'i',.5,.5,.5]
 } as const
 export type Surface=keyof typeof surfaces
-const names=Object.keys(surfaces) as Surface[],layers=names.length,WEAR=names.indexOf('wear'),HEDGE=names.indexOf('hedge'),ART=60
+const names=Object.keys(surfaces) as Surface[],layers=names.length,WEAR=names.indexOf('wear'),HEDGE=names.indexOf('hedge'),CLOTH=names.indexOf('canvas'),ART=60
 // Colour in the tin, roughness (-1 takes the photograph's), metal, light of its
 // own, marks of use. `turn` lays the grain or the courses the other way.
 export type Mat={s:Surface,c?:number,rough?:number,metal?:number,glow?:number,wear?:number,size?:number,turn?:boolean,art?:readonly [number,number,number,number]}
@@ -119,8 +119,10 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
     float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
-    // Soil runs off leaves, and what is left lies between them.
-    mud*=(1.-clean)*(layer==${HEDGE}.?.30:1.);
+    // Soil runs off leaves, and what is left lies between them. Nothing splashes a curtain over the head of a horse, and a carpet is swept.
+    // What came from the laundry this morning has none of it.
+    float washed=layer==${CLOTH}.?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=washed;
+    mud*=(1.-clean)*(layer==${HEDGE}.?.30:layer==${CLOTH}.?smoothstep(2.6,1.1,vAt.y)*(1.-.82*up):1.);
     if(coat&&clean<.5){
      float px=length(step_)*.6;
      // A pole that comes down takes a chip with it, longer than high, to the wood or to the coat before.
@@ -242,8 +244,8 @@ export class Craft{
   const base=this.pos.length/3,n=pos.length/3,{c,s}=this.paint(mat),flip=this.m.determinant()<0,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9]
   for(let i=0;i<3*n;i++){const a=i%3;if(pos[i]<lo[a])lo[a]=pos[i];if(pos[i]>hi[a])hi[a]=pos[i]}
   const e_=this.m.elements,big=hi.map((h,a)=>(h-lo[a])*hypot(e_[4*a],e_[4*a+1],e_[4*a+2])).sort((a,b)=>b-a),seen=big[0]>.14&&big[1]>.030
-  // On Performance a bolt is not worth its triangles.
-  if(this.low&&big[0]<.045)return
+  // On Performance a bolt is not worth its triangles, nor is a hinge or the head of a screw.
+  if(this.low&&(big[0]<.055||big[0]*big[1]<.0016&&big[0]<.16))return
   n3.getNormalMatrix(this.m)
   for(let i=0;i<n;i++){
    v.set(pos[3*i],pos[3*i+1],pos[3*i+2]+(this.bend?.(pos[3*i],pos[3*i+1])??0)).applyMatrix4(this.m);this.pos.push(v.x,v.y,v.z)
@@ -319,7 +321,8 @@ export class Craft{
  rod(mat:Mat,a:P3,b:P3,r:number,r2=r,n=10){
   const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),old=this.m.clone()
   this.m.multiply(new T.Matrix4().compose(new T.Vector3(...a),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()),new T.Vector3(1,1,1)))
-  this.turn(mat,[[0,0],[r,0],[r2,l],[0,l]],0,0,0,{n});this.m=old
+  // A thin rod is a few pixels wide there: four sides, and nobody sees its ends.
+  if(this.low&&max(r,r2)<.026)this.turn(mat,[[r,0],[r2,l]],0,0,0,{n:4});else this.turn(mat,[[0,0],[r,0],[r2,l],[0,l]],0,0,0,{n});this.m=old
  }
  ball(mat:Mat,x:number,y:number,z:number,r:number|P3,n=14){
   const m=max(4,round(n*.3*(1+this.fine))),pr:P2[]=[];for(let i=0;i<=m;i++){const t=-PI/2+PI*i/m;pr.push([i&&i<m?cos(t):0,sin(t)])}
@@ -328,6 +331,8 @@ export class Craft{
  // Cut from a sheet with a saw, edges eased. Outline in the plane of the jump.
  cut(mat:Mat,outline:readonly P2[],z:number,depth:number,{b=.004,holes=[]}:{b?:number,holes?:readonly (readonly P2[])[]}={}){
   const shape=new T.Shape(outline.map(p=>new T.Vector2(...p)));for(const h of holes)shape.holes.push(new T.Path(h.map(p=>new T.Vector2(...p))))
+  // A figure on a plate is flat there.
+  if(this.low&&depth<.0085){const g=new T.ShapeGeometry(shape,4);g.translate(0,0,z+depth/2);this.geo(mat,g);return}
   const e=this.low?0:min(b,depth*.3),g=new T.ExtrudeGeometry(shape,{depth:depth-2*e,bevelEnabled:e>0,bevelThickness:e,bevelSize:e,bevelOffset:-e,bevelSegments:1,steps:1})
   g.translate(0,0,z-depth/2+e);g.computeVertexNormals();this.geo(mat,g)
  }
@@ -341,7 +346,10 @@ export class Craft{
   let len=0
   const rows:{p:P2,t:P2,l:number}[]=[]
   for(let i=0;i<count;i++){const a=at(i-1),b=at(i+1),l=hypot(b[0]-a[0],b[1]-a[1])||1;if(i)len+=hypot(at(i)[0]-at(i-1)[0],at(i)[1]-at(i-1)[1]);rows.push({p:at(i),t:[(b[0]-a[0])/l,(b[1]-a[1])/l],l:len})}
+  // Flat iron is its two broad faces, and thin square stock what one sees of it from the front.
+  const slim=max(w,d)<.03,thin=this.low&&!!d&&(slim||min(w,d)<.6*max(w,d)&&min(w,d)<.03)
   for(let s=0;s<ring;s++){
+   if(thin&&s%2!==+(slim||w>=d))continue
    const base=pos.length/3
    for(const {p,t,l} of rows)for(const e of [0,1]){
     // Across the bar and into the depth.
@@ -352,7 +360,7 @@ export class Craft{
    }
    for(let i=0;i<count-1;i++){const p=base+2*i,f=[p,p+1,p+2,p+1,p+3,p+2];idx.push(...f);if(!d||s%2===+(w>=d))cast.push(...f)}
   }
-  if(!closed)for(const [i,s] of [[0,-1],[count-1,1]] as const){
+  if(!closed&&!(this.low&&max(w,d)<.05))for(const [i,s] of [[0,-1],[count-1,1]] as const){
    const {p,t}=rows[i],base=pos.length/3
    for(let j=0;j<ring;j++){const g=2*PI*(j+(d?.5:0))/ring,a=d?[1,1,-1,-1][j]*w/2:cos(g)*w/2,b=d?[-1,1,1,-1][j]*d/2:sin(g)*w/2;pos.push(p[0]-t[1]*a,p[1]+t[0]*a,z+b);nor.push(s*t[0],s*t[1],0);uv.push(a*k,b*k)}
    for(let j=1;j<ring-1;j++)s>0?idx.push(base,base+j,base+j+1):idx.push(base,base+j+1,base+j)
