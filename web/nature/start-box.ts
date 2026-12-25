@@ -156,7 +156,7 @@ export function startBox(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:b
   if(o.tub==='cask')placeProp(root,'cask',p[0],p[1]-.45*size,p[2],q()*6,{size});else placeProp(root,o.tub,p[0],p[1]-.01,p[2],o.tub==='crate'?-f.yaw+s*.3+.2*q():q()*6,{size:o.tub==='pot'?size*1.25:size})
   sow(root,`bed${(i+(s>0?1:0))%3}` as 'bed0',new T.Vector3(p[0],p[1]+top*size-.05,p[2]),q()*6.28,new T.Vector3(.46*size,.62*size,.46*size),o.flowers)}
  // ---- The ground: trodden soil, and on it what the groundsman has shaken out this morning.
- const many=low?260:o.litter==='sand'?420:o.litter==='bark'?2300:3000
+ const many=low?260:o.litter==='sand'?420:o.litter==='bark'?1900:2300
  for(let i=0;i<many;i++){
   const along=q()<.55,u=along?(q()<.5?-1:1)*(1-.42*q()*q()):q()*2-1,b=back+.2+(front+2.6-back)*q()**(.9),a=u*(half+.25)*(b>front?.75:1);if(b>front&&q()<.55)continue
   const at=f.at(a,.012+.022*q(),b),t=q()*tau,w=q()
@@ -171,7 +171,7 @@ export function startBox(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:b
  const who=(a:number,b:number,w:number,more:object={})=>{const p=f.at(a,0,b);roster.push({x:p[0],y:p[1],z:p[2],yaw:face(p,0,.8+2*q())+.24*(q()-.5),size:.95+.09*q(),phase:q()*6.28,shade:1,stand:true,who:w,dyed:true,...more})}
  // In twos and threes, a child in front of one of them; nobody opposite somebody else.
  const party=(s:number,b:number,m:number,kid=false)=>{for(let j=0;j<m;j++)who(s*(6.85+.30*j*(j%2)+.2*q()),b+.62*(j-(m-1)/2)+.12*q(),cast.country[Math.floor(q()*12)],kid&&j===0?{size:.70}:{})}
- party(-1,-1.9,2);party(-1,1.2,3,true);party(-1,5.0,2);if(!low){party(-1,3.3,1);party(1,-.4,2);party(1,3.4,3,q()<.5);party(1,6.3,1);who(4.9,7.4,cast.lens[c.land!.length%3],{dyed:false,size:.97})}
+ party(-1,-1.9,1);party(-1,1.2,3,true);party(-1,5.0,2);if(!low){party(1,-.4,2);party(1,3.4,3,q()<.5);party(1,6.3,1);who(4.9,7.4,cast.lens[c.land!.length%3],{dyed:false,size:.97})}
  // A dog beside the second party. It has not taken its eyes off the horse.
  {const p=f.at(-6.55,0,2.45),h=f.at(-6.9,.92,2.05);things.push({kind:c.land==='bluegrass'||c.land==='shore'?'terrier':'sits',x:p[0],y:p[1],z:p[2],yaw:face(p,0,1),colour:[0x2b2521,0x6e4a2a,0xb08a58,0x3a3632][c.land!.length%4],size:1,hand:[h[0],h[1],h[2]]})}
  const y=(x:number,z:number)=>r.height(x,-z);root.add(...fieldThings(things,y).children.slice())
@@ -199,12 +199,12 @@ function trodden(root:T.Object3D,f:Frame,o:Look,low:boolean){
    float straws(vec2 p){float a=0.;for(int i=0;i<4;i++){vec2 q=p*(7.+2.3*float(i))+float(i)*17.3,c=floor(q),o=fract(q)-.5;vec2 h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)))+float(i))*43758.5453);float t=h.x*6.283;o=mat2(cos(t),-sin(t),sin(t),cos(t))*(o+.3*(h.yx-.5));a=max(a,(1.-smoothstep(.022,.045,abs(o.y)))*(1.-smoothstep(.36,.46,abs(o.x)))*(.55+.45*h.y));}return a;}
    // Shoes of those who went before: an open ring pressed into the soil, most of them pointing out of the box.
    float prints(vec2 p){float a=0.;for(int i=0;i<2;i++){vec2 q=p*(i==0?2.6:3.3)+float(i)*vec2(5.3,9.1),c=floor(q),o=fract(q)-.5;vec2 h=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)))+float(i))*43758.5453);if(h.x<.60)continue;float t=(h.y-.5)*1.9;o=mat2(cos(t),-sin(t),sin(t),cos(t))*(o+.34*(h-.5))/(i==0?2.6:3.3);o.y*=.88;float d=abs(length(o)-.056);float worn=tn(p*31.+h.x*9.);a=max(a,(1.-smoothstep(.005,.021,d))*smoothstep(-.044,-.004,o.y)*smoothstep(.12,.62,worn)*(.30+.55*h.y)+.34*(1.-smoothstep(.026,.066,length(o))));}return a;}
-   float high_(vec2 p){return tn(p*3.1)*.55+tn(p*9.)*.27+tn(p*27.)*.18-.30*prints(p);}\n`+s.fragmentShader
+   float high_(vec2 p){return tn(p*3.1)*.55+tn(p*9.)*.27+tn(p*27.)*.18-.17*prints(p);}\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{vec2 p=on_;float n=tn(p*.9+3.)*.5+tn(p*2.7)*.3+tn(p*8.)*.2,far_=length(max(abs(p-vec2(0.,-.6))-vec2(1.9,3.1),0.));
      // Straight ahead the hooves have worn a lane out of the box.
      float lane=1.-smoothstep(.5,1.5,abs(p.x+.4*(tn(vec2(p.y*.4,1.))-.5)));far_=min(far_,mix(9.,max(0.,p.y-2.5)*.24,lane));
      float a=smoothstep(.98,.42,far_*.62+(n-.5)*1.25+.12);float fine=1.-smoothstep(.010,.050,length(fwidth(p)));
-     vec3 c=soil*(.58+.86*high_(p))*(1.+fine*(.42*(tn(p*47.)-.5)+.34*(tn(p*113.)-.5)))*(1.-.42*prints(p));c=mix(c,c*vec3(.62,.60,.60),smoothstep(.55,.80,tn(p*1.3+11.))*.6);
+     vec3 c=soil*(.58+.86*high_(p))*(1.+fine*(.42*(tn(p*47.)-.5)+.34*(tn(p*113.)-.5)))*(1.-.24*prints(p));c=mix(c,c*vec3(.62,.60,.60),smoothstep(.55,.80,tn(p*1.3+11.))*.6);
      // Where he has turned round and round it is dug up and damp; the straw is thickest along the rails.
      float bed=strewn.w*smoothstep(.30,.66,tn(p*1.15+5.)*.55+.45*smoothstep(.6,2.4,abs(p.x))+.10)*smoothstep(3.4,1.4,p.y)*smoothstep(1.4,.2,far_);
      float s_=straws(p)*bed*fine;c=mix(c,strewn.rgb*(.55+.75*tn(p*23.)),max(bed*.42,s_));
