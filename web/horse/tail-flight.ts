@@ -62,7 +62,8 @@ export function fanned(o:Over,hank:number,own:number,pitch:number,long:number,po
   // It leaves the others soon, and then its own weight bends it down like them: a fan of bows and not of rays.
   const parts=ease(u/.32)*(1-.62*u),g=mid+(o.at(f,.6*late+.02*own)-middle[j-1])*o.on+o.open*parts*(.46*up+.22*own*(.6+.8*u)+.09*Math.sin(4.3*u+7*own+beat*2))+wave
   x+=step*(Math.cos(mid)-Math.cos(g));y+=step*(Math.sin(g)-Math.sin(mid))
+  // Broader than the horse it hid from behind what his hind legs do over the fence. A hand's breadth to each side, and one sees both of them.
   const v=j/(points-1);to[at+3*j]=x;to[at+3*j+1]=y
-  to[at+3*j+2]=o.open*v**1.5*(.15*side+.07*own)+.018*o.on*v*Math.sin(11*o.t-3.6*v+beat*3+2*own)
+  to[at+3*j+2]=o.open*v**1.5*(.075*side+.035*own)+.018*o.on*v*Math.sin(11*o.t-3.6*v+beat*3+2*own)
  }
 }

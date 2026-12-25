@@ -311,7 +311,7 @@ const slim:Record<string,readonly string[]>={alps:['The chopping block','Hay kni
 export const narrow=(g:Gate)=>g.k>2&&g.w<=2.4
 // Attica is older than the eight: its fences have no names of their own, and its two pools lie at 11 and 26.
 export const ford=(c:Course,g:Gate)=>c.land?!!c.fords?.includes(g.num):c.mode===2&&!!g.k&&(g.num===11||g.num===26)
-const plain=(g:Gate)=>g.k===6?'The ditch':g.k===5?'The brush fence':g.k===4?'The bank':g.w<4?'The narrow log':g.num%2?'The log':'The timber rails'
+const plain=(g:Gate)=>g.k===6?'The ditch':g.k===5?'The brush fence':g.k===4?'The table':g.w<4?'The narrow log':g.num%2?'The log':'The timber rails'
 export const jumpName=(c:Course,g:Gate)=>ford(c,g)?'The water':!c.land?plain(g):g.k===7?g.h?'Step up':'Drop':g.corner?'The corner':narrow(g)?slim[c.land!][themeOf(c,g)]:g.k===6?'The ditch':g.k===3&&g.num%3===2?walls[c.land!][0]:g.k===4&&g.num%2?walls[c.land!][1]:themes[c.land!][themeOf(c,g)][g.k===5?2:g.k===4||g.num%3===1?0:1]
 // Ground of a strand that the surf runs over.
 export const tide=-.16
@@ -319,7 +319,10 @@ export const surf=(c:Course,x:number,v:number)=>{const l=landOf(c);return !!l?.s
 
 // The river: where its middle runs, how wide it is and how high it stands.
 // It lies flat enough to cross at the two hollows and wanders between them.
-export type River={centre:(s:number)=>number,wide:(s:number)=>number,level:(s:number)=>number,meander:number[]}
+// It stands as deep as rules allow at a jump into water, a third of a metre: a horse that lands in it goes in halfway to the knee. The riding was
+// made for half of that, and what it was told of the shore and of the ground under him must not change, or no old ride would be the same: told.
+export const risen=.16
+export type River={centre:(s:number)=>number,wide:(s:number)=>number,level:(s:number)=>number,told:(s:number)=>number,meander:number[]}
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 const lakes:Record<string,[number,number]>={autumn:[62,14],heather:[84,16],blossom:[34,11],bluegrass:[30,9],lavender:[13,9],jungle:[17,15],alps:[13,12]}
 export function river(l:Land):River{
@@ -328,7 +331,7 @@ export function river(l:Land):River{
  return {meander:[amp,p1,p2,h],
   centre:s=>amp*(Math.sin(s*.0117+p1)+.55*Math.sin(s*.0243+p2))*smooth(16,70,Math.abs(Math.abs(s)-h)),
   wide:s=>Math.max(wide+1.6*Math.sin(s*.031+p2)+(Math.abs(s)<h?(lake-wide)*smooth(24,95,h-Math.abs(s)):0),13*(1-smooth(10,34,Math.abs(Math.abs(s)-h)))),
-  level:s=>la+(lb-la)*(s+h)/(2*h)}
+  level:s=>la+risen+(lb-la)*(s+h)/(2*h),told:s=>la+(lb-la)*(s+h)/(2*h)}
 }
 const rivers=new Map<string,{f:ReturnType<typeof frame>,r:River,l:Land}>()
 export function riverOf(c:Course){
@@ -341,4 +344,4 @@ export function waterAt(c:Course,x:number,v:number){
  if(f.l.strand)return v>f.l.strand-40?tide:undefined
  const [s,t]=f.f.local(x,v);return Math.abs(t-f.r.centre(s))<f.r.wide(s)+14?f.r.level(s):undefined
 }
-export const inWater=(c:Course,x:number,v:number)=>{const y=waterAt(c,x,v);return y!==undefined&&groundAt(c,x,v)<y-.015}
+export const inWater=(c:Course,x:number,v:number)=>{const y=waterAt(c,x,v);return y!==undefined&&groundAt(c,x,v)<y-.015-(landOf(c)?.strand?0:risen)}

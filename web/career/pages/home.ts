@@ -1,7 +1,7 @@
 // The weeks between two shows on the page of the week: three or four entries beside each
 // other, and one of them is next. And what is read after a ride against a guest or over
 // the line of the next show. The rules are in ../home/weeks.ts.
-import {tr} from '../../../content/text'
+import {spelt,tr} from '../../../content/text'
 import {asks,names} from '../../../content/home-words'
 import {tries,type Skill} from '../../../content/exercises'
 import {lineTries,told} from '../../../content/home-line'
@@ -20,13 +20,13 @@ const clean=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
 const day=[tr`Sunday`,tr`Monday`,tr`Tuesday`,tr`Wednesday`,tr`Thursday`,tr`Friday`,tr`Saturday`],month=[tr`Jan`,tr`Feb`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`Aug`,tr`Sept`,tr`Oct`,tr`Nov`,tr`Dec`]
 // The days of an entry count from Sunday, those of the calendar from Monday.
 export const on=(e:Pick<Entry,'week'|'day'>)=>{const d=dateOf(e.week,e.day-1);return tr`${day[e.day]} ${d.day} ${month[d.month]}`}
-export type Strip={list:Entry[],next?:Entry,city:string,drill?:Session,k?:Skill,eases?:string,duel?:Duel,says?:string,line?:Waits}
+export type Strip={list:Entry[],next?:Entry,city:string,days?:string,drill?:Session,k?:Skill,eases?:string,duel?:Duel,says?:string,line?:Waits}
 export function strip(q:Strip):string{
  const cell=(e:Entry):[string,string,string]=>{
   if(e.k==='drill'){const f=e.done as FactOf<'drill'>|undefined;return [on(e),names[(f?.what??q.k) as Skill],f?tr`${f.n} of ${tries}`:'']}
   if(e.k==='guest'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.duel?clean(q.duel.who.n):tr`A guest`,f?gapOf(f):q.duel&&e===q.next?tr`with ${clean(q.duel.horse)}`:'']}
   if(e.k==='line'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.line?tr`${q.city}, fences ${told(q.line.there,q.line.line).name}`:tr`The line for ${q.city}`,f?tr`${f.n} of ${f.of} clear`:'']}
-  return [dates(e.week),q.city,'']
+  return [q.days??dates(e.week),spelt(q.city),'']
  }
  const item=(e:Entry)=>{const [when,what,more]=cell(e),html=`<span>${when}</span><b>${what}</b>${more?`<small>${more}</small>`:''}`;return e===q.next?`<li class="on"><button data-act="c-home">${html}</button></li>`:`<li${e.done?' class="did"':''}>${html}</li>`}
  return `<div class="weeksathome"><ol aria-label="${tr`Until the next show`}">${q.list.map(item).join('')}</ol>${about(q)}</div>`

@@ -4,8 +4,9 @@ import {ui} from './ui'
 export const usable='button:not(:disabled),summary,input:not([hidden]),select,a[href],[tabindex="0"]'
 const all=()=>Array.from(ui.querySelectorAll<HTMLElement>(usable)).filter(e=>e.offsetWidth&&e.offsetHeight&&!e.closest('[inert]')&&!e.matches('details:not([open])>:not(summary),details:not([open])>:not(summary) *'))
 export const current=()=>{const e=document.activeElement as HTMLElement;return e!==ui&&ui.contains(e)&&e.offsetWidth?e:undefined}
-// A slider counts as the whole line it stands on.
-const box=(e:HTMLElement)=>(e.closest('.opt')??e).getBoundingClientRect()
+// A slider counts as the whole line it stands on, and a link that runs over two lines as its first one:
+// the box around both is as wide as the text, and what stands beside it was never reached.
+const box=(e:HTMLElement)=>e.matches('a')&&e.getClientRects()[0]||(e.closest('.opt')??e).getBoundingClientRect()
 type Way='up'|'down'|'left'|'right'
 // Left and right change a slider, a list or a switch in place.
 function adjust(e:HTMLElement,way:Way){

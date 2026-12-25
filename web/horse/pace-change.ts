@@ -28,13 +28,15 @@ const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 const bump=(t:number,a:number,b:number,c:number)=>t<=0?0:smooth(t/a)*(1-smooth((t-a-b)/c))
 
 // The line from the feet to the weight, in radians to the inside, by a formula of physics:
-// atan(v²/(g r)), of which horses have been seen to use about three quarters. half is what
-// the trunk does already by turning over; this is what the legs still owe.
+// atan(v²/(g r)). Sound horses on a circle lean by about all of it, young ones by a little more
+// and the older and better ridden ones by a little less (docs/gaits.md, [JJ]). Up to riding 25 it was
+// three quarters (all = false), and he turned like a car. have is what the trunk does already by
+// turning over; this is what the legs still owe.
 const HIP=1.24
-export function legLean(speed:number,turn:number,trunk:number,ground:number){
+export function legLean(speed:number,turn:number,trunk:number,ground:number,all=false){
  if(study.off)return {side:0,down:0}
- const want=.74*Math.atan(speed*turn/9.81)*ground*ramp(speed,1.2,4.6),have=(HIP-.52)*Math.sin(trunk)
- const side=HIP*Math.sin(want)-have,in_=Math.sign(side)===Math.sign(want)?Math.tanh(Math.abs(side)/.30)*.30*Math.sign(side):0
+ const want=(all?.94:.74)*Math.atan(speed*turn/9.81)*ground*ramp(speed,1.2,4.6),have=(HIP-.52)*Math.sin(trunk)
+ const most=all?.46:.30,side=HIP*Math.sin(want)-have,in_=Math.sign(side)===Math.sign(want)?Math.tanh(Math.abs(side)/most)*most*Math.sign(side):0
  // The hip goes round the hoof, so the leg keeps its length.
  return {side:in_,down:HIP-Math.sqrt(HIP*HIP-in_*in_)}
 }

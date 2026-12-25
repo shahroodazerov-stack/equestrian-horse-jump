@@ -81,6 +81,10 @@ export const toBoard=(m:Mood,g:Guest)=>m.board.power>0?ease((m.board.power-.90*p
 export const getsUp=(m:Mood,b:number)=>b<m.stands?ease((m.rose+m.lead-(m.spread||gather)*Math.sqrt(b))/.8):0
 // With the name the arms go up, for a few seconds. Then the hands find each other.
 export const hurrah=(m:Mood,phase:number)=>{const u=m.stands>0&&m.claps>.01?m.rose-.15-.7*part(phase*2.93):-1;return u>0?ease(u/.35)*(1-ease((u-1.1-1.5*part(phase*7.13))/.6)):0}
+// Late in a clear round nobody beside the fence can sit still: when it stays up the block he rides past is on its feet,
+// arms up, for two seconds. It is down again before he looks at the next one. `answer` is what the ring makes of the fence.
+export const springs=(answer:number,metres:number,b:number)=>b<min(.7,2.2*answer*exp(-metres*metres/484)),sprung=(t:number,c:number)=>ease((t-.05-.30*c)/.50)*(1-ease((t-1.30-.80*c)/.75))
+export const answerOf=(m:Mood)=>m.stir.hands*(.55+m.stir.power*.8)
 // How far somebody has joined those who clap, when `share` of all do.
 export const joins=(share:number,own:number)=>ease((share-own)/.07)
 // Somebody comes in at the gate. Each notices it at a moment of their own, and those who are near before the others.
@@ -215,6 +219,8 @@ export function actor(poses:string[]){
     else{const k=e*(1-o.look);o.pitch-=.07*k*(.5-.5*cos(t*(6+2*c)))}
     const claps_=n.act==='rail'||n.act==='flag'?0:joins(m.stir.hands*(.55+w),a);if(claps_>0)claps(o,n,now,claps_*swell(t,1.2+1.3*b,.22,.35),!seated)
     else if(seated&&!n.child&&h[6]<.10*w)over(o,N.fist,.85*free*swell(t,.9+.4*b,.14,.4))
+    const up=seated&&!g.gear&&!g.under&&springs(answerOf(m),hypot(m.stir.x-g.x,m.stir.z-g.z),b)?sprung(t,c)*free:0
+    if(up>0){over(o,N.rise,min(1,3.8*up*(1-up)));over(o,N.stand,up*up*(3-2*up));over(o,h[0]<.34?N.raise_:h[0]<.62?N.one:N.pump,ease(1.8*up-.5));o.cheer=max(o.cheer,.85*up);o.look*=1-up}
    }
   }
   // In the country: the fence is behind him. The nearest start, and it runs out along the rope.

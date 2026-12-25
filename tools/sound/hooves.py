@@ -82,8 +82,10 @@ def water():
 
 
 def wood():
+    # Boards with air under them, a ramp or a bridge. Two real ones (craigsmith 479700 and
+    # 479789) have their weight from 150 to 900 Hz and fall away above it.
     for i, t in enumerate([5.7, 6.552, 6.976, 7.392, 8.196, 9.43, 12.108, 12.82, 13.292, 16.864, 17.292, 17.668, 19.046, 19.418, 20.716, 21.54]):
-        yield mix((hit(FLOOR, t, .4, low=85, high=9000, eq=[(3200, 7, .7)], hold=.14, tau=.13, speed=1 + .02 * (i % 4), edge=16), 0), (thump(i, 260, .9), -13))
+        yield mix((hit(FLOOR, t, .4, low=85, high=7000, eq=[(260, 7, .7), (620, 4, .8), (1900, -3, .9)], hold=.14, tau=.13, speed=1 + .02 * (i % 4), edge=16), 0), (thump(i, 260, .9), -8))
 
 
 def road():
