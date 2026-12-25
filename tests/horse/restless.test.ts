@@ -60,9 +60,10 @@ assert(feet[5]>feet[2]&&feet[2]>feet[1]&&feet[1]>feet[3],'by their character: '+
    }
    on=q.on>.6;last=q.to
   }
-  for(let t=0;t<1500;t+=.5){round(t);if(sight(c,s,t,h,styles[h].look).on>.6)times[h]+=100/3000}
+  // Twelve horses who look as often as this one, so that it is his habit and not luck.
+  for(let q=0;q<12;q++)for(let t=0;t<900;t+=1.1){round(t);if(sight(c,s,t,h+20*q,styles[h].look).on>.6)times[h]++}
  }
- looks=times.map(x=>x.toFixed(0)+'%').join(', ');assert(times[5]>times[2]&&times[2]>times[3]&&times[3]>times[4]&&times[5]>2*times[4],'who looks about him: '+looks)}
+ looks=times.map(x=>(100*x/12/819).toFixed(1)+'%').join(', ');assert(times[5]>times[2]&&times[2]>times[3]&&times[3]>times[4]&&times[5]>2*times[4],'who looks about him: '+looks)}
 
 // ---- It is over -------------------------------------------------------------------
 {const s=standing(),end=[{type:9,tick:1}],at=(sec:number,v:number)=>{const m=blank();s[0]=1+120*sec;s[4]=v;s[7]=.3;afterwards(m,end as never,s,1,0,0,.8);return m}
