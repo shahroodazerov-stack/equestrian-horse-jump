@@ -15,7 +15,7 @@ import {Run} from '../../web/run'
 import {approach} from '../../web/stride'
 import {checked,fresh,type Ride} from '../../web/vault'
 import {Beginner} from './beginner'
-const ring=coursesAt(1)[1],land=trails.find(c=>c.id==='track-shore')!
+const ring=coursesAt(1)[1],land=trails.find(c=>c.land==='shore')!
 for(const c of [ring,land])for(let k=1;k<=2;k++){
  const version=newest(c.mode),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),help=packAssists(nightAids,version)
  const run=new Run(wasm,c,0,help,0,0,undefined,{version,ground:groundOf(c)}),b=new Beginner(100+k,1,true),s=run.s;run.follow=run.rec.follow=true
