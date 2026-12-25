@@ -39,7 +39,7 @@ export const mouthful=7.2
 // After a hard weekend (`tired`, 0 to 1) all of it is slower and lower. `habit` is what his riders have made of him
 // (`../habits.ts`): whoever waits in the ring is late here as well.
 export function greeting(b:Box,m:Manner,you:T.Vector3,t:number,tired=0,habit?:Partial<Habits>,seed=0):Wish{
- const own=shownOf(habit),w=weary(greets(b,m,you,t*(1-.45*tired)*(1-.40*(own?.waits??0))),tired);return own?atDoor(w,own,{t,seed,you}):w
+ const own=shownOf(habit),w=weary(greets(b,m,you,t*(1-.45*tired)*(1-.40*(own?.waits??0))),tired);return own?atDoor(w,own,{t,seed,you,wall:b.at(3.2,.9,-.5)}):w
 }
 function weary(w:Wish,tired:number):Wish{
  if(!tired)return w

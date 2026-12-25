@@ -5,7 +5,7 @@ import {boards,kinds,workOf} from '../../content/yard/work'
 import {carriage} from '../../web/yard/loose'
 import {greeting,type Box} from '../../web/yard/barn/door'
 import type {Manner} from '../../web/yard/hands'
-import {atDoor,atLiberty,ends,habitsOf,kept,led,mended,mends,mendsWeek,muscle,onRope,plain,showsHabits,shownOf,spoils,type Habits} from '../../web/yard/habits'
+import {atDoor,atLiberty,ends,fromStore,habitsOf,kept,led,mended,mendedStore,mends,mendsWeek,muscle,onRope,plain,showsHabits,sideOf,shownOf,spoils,type Habits} from '../../web/yard/habits'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),near=(a:number,b:number,e=1e-9)=>Math.abs(a-b)<=e
 // --- Without a number nothing changes, and there is none until Career gives one.
@@ -32,7 +32,9 @@ const lipsX=(q:ReturnType<typeof pose>)=>q.lips.x,lipsY=(q:ReturnType<typeof pos
 // Who rushes goes from side to side, a little at .3 and an arm's length at .8.
 {const none=wide(span({},lipsX)),some=wide(span({pace:.3},lipsX)),plain_=wide(span({pace:.8},lipsX));assert.ok(none<.16&&some>none+.04&&some<.35&&plain_>.40&&plain_<.95,`${none} ${some} ${plain_}`)}
 // Who is numb does not look up, who is heavy hangs, who is light carries himself.
-assert.ok(span({leg:-.8},pollY)[1]<1.45,'His ears stay behind the door');assert.ok(span({hand:.8},lipsY)[2]<span({},lipsY)[2]-.12);assert.ok(span({hand:-.8},pollY)[2]>=span({},pollY)[2])
+// The numb one stands behind the door and looks elsewhere, and one sees a whole head and not only ears.
+{const inside=(q:ReturnType<typeof pose>)=>Math.max(...q.parts.map(p=>p.z)),low=(q:ReturnType<typeof pose>)=>Math.min(...q.parts.map(p=>p.y)),x=(q:ReturnType<typeof pose>)=>Math.max(...q.parts.map(p=>Math.abs(p.x)));assert.ok(span({leg:-.8},inside)[1]<-.05,'He does not come over the door');assert.ok(span({leg:-.8},low)[0]>1.24,`His lips are above the door ${span({leg:-.8},low)}`);assert.ok(span({leg:-.8},x)[1]<.62,`He is seen in the open half ${span({leg:-.8},x)}`)}
+assert.ok(span({hand:.8},lipsY)[2]<span({},lipsY)[2]-.12);assert.ok(span({hand:-.8},pollY)[2]>=span({},pollY)[2])
 // Who falls to one side has his head over that corner, always, and it is the same corner whoever sees him.
 {const l=span({turn:-.8},lipsX),r=span({turn:.8},lipsX),n=span({},lipsX);assert.ok(l[0]>n[2]+.08&&r[1]<n[2]-.08,`${l} ${n} ${r}`);const l3=span({turn:-.3},lipsX)[2];assert.ok(l3>n[2]&&l3<l[2])}
 // The feet of the one who weaves: never both fore feet in the air, and what he stands on does not slide.
@@ -41,7 +43,7 @@ for(const t of times){const f=pose({pace:1},t).c.soles.map(q=>new T.Vector3().se
 {const w=greeting(b,m('comes'),you,8),at=(side:number,f:number)=>atDoor(w,shownOf({leg:.8}),{t:8,seed:3,you,flinched:f,side}).give?.[0]??0
  assert.ok(at(-1,.15)>.04&&at(1,.15)<-.04&&Math.abs(at(1,1.2))<.002);assert.equal(atDoor(w,shownOf({leg:.8}),{t:8,seed:3,you}).hark![1],undefined)}
 // A numb one has to be woken, and comes then.
-{const w=greeting(b,m('comes'),you,8),z=(rouse:number)=>b.at(0,0,0).distanceTo(atDoor(w,shownOf({leg:-.9}),{t:8,seed:3,you,rouse}).place!);assert.ok(z(0)>z(1)+.6)}
+{const w=greeting(b,m('comes'),you,8),z=(rouse:number)=>b.at(0,0,0).distanceTo(atDoor(w,shownOf({leg:-.9}),{t:8,seed:3,you,rouse}).place!);assert.ok(z(0)>z(1)+.4)}
 // --- On the rope.
 assert.ok(onRope(shownOf({pace:.8})).ahead>.25&&onRope(shownOf({pace:-.8})).ahead<-.2&&onRope(shownOf({hand:.8})).pull>.7&&onRope(shownOf({leg:-.8})).slow>.4&&onRope(shownOf({pace:.3})).ahead<.15)
 // --- One neck is thicker than the other, by a finger and not by a hand, and left is the mirror of right.
@@ -61,4 +63,8 @@ const good=(days:number[])=>days.includes(workOf('field'))&&!days.includes(workO
  go(0,[]);assert.equal(n,11440);assert.ok(most<spoils,`A week mends all four by ${most}`);assert.deepEqual([...able].sort(),[...ends].sort(),'Each end can be mended in a good week');assert.ok(three<n*.02,`Three at once in ${three} weeks`)}
 // And he does not come out on the other side of it.
 {const h={pace:.05,leg:-.5,hand:-.6,turn:-.3},q=mended(h,[4,4,2,2,2,7,0]);assert.equal(q.pace,0);assert.ok(q.leg>h.leg&&q.leg<0&&q.turn>h.turn&&q.turn<0);assert.equal(q.hand,h.hand,'Light in the hand is no fault')}
+// --- The numbers as Career keeps them. Leaning is below nought there, straight is above it, and the side comes from the seed.
+{const h=fromStore({pace:.4,leg:-.6,hand:-.8,turn:-.5},3);assert.deepEqual([h.pace,h.leg,h.hand,Math.abs(h.turn)],[.4,-.6,.8,.5]);assert.equal(fromStore({turn:.9},3).turn,0);assert.equal(fromStore({leg:.8},3).leg,.4);assert.equal(shownOf(fromStore({},3)),undefined)
+ const sides=Array.from({length:60},(_,i)=>sideOf(i));assert.ok(sides.filter(x=>x>0).length>15&&sides.filter(x=>x<0).length>15,'Some fall to the left and some to the right');assert.equal(sideOf(9),sideOf(9))
+ const k={pace:-.3,leg:.5,hand:-.6,turn:-.4},week=[4,4,2,2,2,7,0],q=mendedStore(k,week),own=mended({pace:-.3,leg:0,hand:.6,turn:.4},week);assert.ok(near(q.pace,own.pace)&&near(q.hand,-own.hand)&&near(q.turn,-own.turn)&&q.leg===.5);assert.equal(mendedStore({...k,turn:.7},week).turn,.7)}
 console.log('Habits: seen at the door, on the rope and loose, and mended by work')

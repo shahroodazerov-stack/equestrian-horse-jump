@@ -19,6 +19,7 @@ import {papersOf} from '../foal'
 import {keep,lifeOf,type Kept} from '../record'
 import {buildOf,builds,type Build} from '../../horse/build'
 import {recordOf} from '../../../content/horse'
+import {habitsOf,type Habits} from '../habits'
 
 export type Stall={horse:Kept,seed:number,away?:string,own?:Register}
 export type Stalls={saved:boolean,at:Moment,list:Stall[]}
@@ -57,7 +58,7 @@ export function moodOf(l:Life,at:Moment):Mood{const manner=mannerOf(l,at);return
 export const firstLine=(all:Stalls,i:number,_worked=false):string=>all.list[i].away?'':noteOn(lifeIn(all.list[i],all.at),all.at)
 // Whoever else stands in the yard: your own horses first, the next boxes before
 // the far ones. If there are too few, the other doors belong to somebody else.
-export type Beside={look:Horse,mood:Mood,body?:Readonly<Build>}
+export type Beside={look:Horse,mood:Mood,body?:Readonly<Build>,habit?:Readonly<Habits>}
 // What it looks like without its coat. The horses of the single rides have the
 // body that they are ridden with, all others the one they were born with and what
 // food, work and years have made of it.
@@ -66,7 +67,7 @@ const strangers=six.map((q,look)=>({name:q.name,look}))
 const lodgers=new Map<number,Beside>()
 export function besides(all:Stalls,i:number,looks:(s:Stall)=>Horse,most=2):Beside[]{
  const n=all.list.length,out:Beside[]=[]
- for(let k=1;k<n&&out.length<most;k++){const s=all.list[(i+k)%n];if(!s.away)out.push({look:looks(s),mood:moodOf(lifeIn(s,all.at),all.at),body:bodyIn(s,all.saved)})}
+ for(let k=1;k<n&&out.length<most;k++){const s=all.list[(i+k)%n];if(!s.away)out.push({look:looks(s),mood:moodOf(lifeIn(s,all.at),all.at),body:bodyIn(s,all.saved),habit:all.saved?habitsOf(s.horse.id):undefined})}
  for(const q of strangers){
   if(out.length>=most)break
   if(all.list.some(s=>s.horse.look===q.look))continue

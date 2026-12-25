@@ -35,6 +35,7 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0,habit?
  const offer=V(),lip:[number,number,number,number]=[0,0,0,0]
  const past:{t:number,p:T.Vector3}[]=[],hand=V(),nose=V(),target=V(),look=V(),ears=V(),spare=V();let pose:ReturnType<Loose['pose']>|undefined
  const late=mix(feel.late[0],feel.late[1],lively),patience=mix(feel.patience[0],feel.patience[1],lively)
+ const wall=b.at(3.2,.9,-.5)
  // Where it looks when nobody gives it a reason to look at them.
  const about=[b.at(-3.4,1.3,2.2),b.at(3.6,1.2,2.6),b.at(.5,.2,1.7),b.at(-1.6,1.7,5),b.at(2.2,1.6,5.5)]
  const back=(sec:number)=>{for(let i=past.length-1;i>=0;i--)if(past[i].t<=s.t-sec)return past[i].p;return past[0].p}
@@ -89,7 +90,7 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0,habit?
   if(o.past){const k=ease(o.past);w.place=w.place!.clone().addScaledVector(b.out,-.46*k);w.near=(w.near??0)*(1-.86*k);w.level=mix(w.level??0,.02,k);w.lip=(w.lip??0)*(1-k)}
   // The head goes with it, down and up again.
   if(s.greeted===1&&s.blew>0){const n=Math.sin(Math.PI*(1-s.blew))*s.blew;w.bend=[-.10*n,0,0,-.16*n]}else if(s.greeted===1&&s.blew===0)s.greeted=2
-  pose=l.pose(s.t,calm(dt,own?atDoor(w,own,{t:s.t,seed:who.seed,you,hand:ease(s.near*1.2),rouse:s.rouse,flinched:s.flinched*(1+.5*s.tame),side:s.side}):w));hay?.step(clip(1-s.t/mouthful),pose,w.chew??0,s.t)
+  pose=l.pose(s.t,calm(dt,own?atDoor(w,own,{t:s.t,seed:who.seed,you,hand:ease(s.near*1.2),rouse:s.rouse,wall,flinched:s.flinched*(1+.5*s.tame),side:s.side}):w));hay?.step(clip(1-s.t/mouthful),pose,w.chew??0,s.t)
   // An empty hand is worth a look with the upper lip. It goes over the palm and to its edges, in case.
   s.plays=clip(s.plays+(s.contact&&s.stroke<.4&&s.had===0?dt/.7:-dt/.35));s.wet=clip(s.wet+(s.plays>.9?dt/3:-dt/25))
   const f=s.t+who.seed*1.7,q=ease(s.plays)*mix(.55,1,m.greed);lip[0]=q*(.62*Math.sin(4.4*f)+.34*Math.sin(7.7*f+1.1));lip[1]=q*(.50+.26*Math.sin(6.1*f+.7));lip[2]=q*(.16+.12*Math.sin(5.2*f+2));lip[3]=.28*q
