@@ -34,6 +34,8 @@ export const sets={
  'footing/.*-n':{up:1,repeat:1},
  'trees/.*-light':{up:1,how:'small'},
  'trees/.*':{srgb:1,up:1,how:'small'},
+ 'props/sheet':{srgb:1,layers:8,how:'small'},
+ 'props/sheet-n':{layers:8,loss:1},
  'land/glacier':{srgb:1,how:'small'}
 }
 // Whether the game needs the WebP of a compressed picture as well.

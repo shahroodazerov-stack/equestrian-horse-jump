@@ -1,5 +1,6 @@
 // What a round means, in one line, and which five lines of the standings are
 // shown. No page and no picture here, so the tests can read it.
+import {Ends} from '../../content/ride-events'
 import {counted,language,tr} from '../../content/text'
 import {order,placeOf,programs,type Rival,type Session} from '../competition'
 import {overTime} from '../judging'
@@ -19,6 +20,8 @@ const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st',
 export const ordinal=(n:number)=>n+suffix(n)
 // 2 and ND: the page sets them in two sizes.
 export const rankOf=(n:number):[string,string]=>[String(n),suffix(n)]
+// Why it ended early. Across the country it is the third stop that does it, in a ring the second.
+export const ended=(status:number,country:boolean)=>({[Ends.Disobedience]:country?tr`Eliminated, third stop`:tr`Eliminated, second stop`,[Ends.WrongFence]:tr`Eliminated, wrong fence`,[Ends.TimeLimit]:tr`Eliminated, time limit`,[Ends.Unsafe]:tr`Eliminated, fall`,[Ends.Fell]:tr`Eliminated, fall`} as Record<number,string>)[status]??''
 // Faults, time and place stand above it in large, so it only says what they do
 // not: the gap, and to whom. Nothing to add, no line.
 // `late` is what the judge took for the time. Without it the clock is counted as the judges count it.

@@ -4,10 +4,11 @@ import assert from 'node:assert/strict'
 import {Happens} from '../../content/ride-events'
 import {angle,skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
-import {rears,stretches} from '../../web/jump/takeoff'
+import {carries,rears,stretches} from '../../web/jump/takeoff'
 assert.equal(rears(0,.99,-1),0);assert.equal(rears(1,.5,-1),0);assert.equal(rears(1,0,.19),0);assert(Math.abs(rears(1,1,-1)-rears(.96,0,0))<.001,'the lift jumps as he goes off')
 for(let t=0;t<.2;t+=.01)assert(rears(1,0,t)>=0&&Math.abs(rears(1,0,t+1/120)-rears(1,0,t))<.02)
 assert.equal(stretches(0,.99,-1),0);assert.equal(stretches(1,.6,-1),0);assert.equal(stretches(1,0,.2),0);assert(Math.abs(stretches(1,1,-1)-stretches(.96,0,0))<.001,'the neck jumps as he goes off')
+assert.equal(carries(0,.9,false,Infinity),1);assert.equal(carries(1,1,false,9),0);assert.equal(carries(1,0,true,Infinity),0);assert.equal(carries(1,.3,false,.1),0);assert.equal(carries(1,.3,false,.7),1)
 const run=ridden({rider:'near',seed:1,site:5,tall:150,most:4600}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
 assert(offs.length>4)
 for(const e of offs.slice(0,5)){
