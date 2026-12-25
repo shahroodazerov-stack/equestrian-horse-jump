@@ -126,7 +126,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  // Two bones from `a` towards `b`, bent to the side of `pole`. Gives the joint between and moves an end that is too far.
  const between=(a:T.Vector3,b:T.Vector3,u:number,l:number,pole:T.Vector3)=>{const d=b.clone().sub(a),far=min(d.length(),(u+l)*.992),n=d.normalize();b.copy(a).addScaledVector(n,far);const x=(u*u-l*l+far*far)/(2*far),h=sqrt(max(0,u*u-x*x)),out=pole.clone().addScaledVector(n,-pole.dot(n)).normalize();return {joint:a.clone().addScaledVector(n,x).addScaledVector(out,h),out,n}}
  const self={
-  who:me.who,mesh:him.mesh,face:him.face,high,person:me,stage:data,
+  who:me.who,mesh:him.mesh,wears:him.wears,dyes:him.dyes,face:him.face,high,person:me,stage:data,
   // Of the last pose, in the frame of the world: where the hands, the eyes and a place on the trunk are.
   hands:[V(),V()],elbows:[V(),V()],wrists:[V(),V()],short:[0,0],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
   // From the frame of the person into the world and back.
@@ -196,9 +196,13 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     Q[a.h].copy(now.R)
     Q[a.f].copy(now.R).multiply(q.setFromAxisAngle(a.close,.95*now.curl));Q[a.t].copy(Q[a.f]).multiply(q.setFromAxisAngle(a.close,1.75*now.curl));Q[a.th].copy(now.R).multiply(q.setFromAxisAngle(a.along,(j?-1:1)*.75*now.thumb)).multiply(q.setFromAxisAngle(a.close,.30*now.thumb)).slerp(q.copy(now.R).multiply(a.over),now.pinch)
     for(const b of [a.f,a.th])A[b].subVectors(J[b],J[a.h]).applyQuaternion(Q[a.h]).add(A[a.h]);A[a.t].subVectors(J[a.t],J[a.f]).applyQuaternion(Q[a.f]).add(A[a.f])
-    self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
+    // No hand has four fingers in one line, unless it holds something flat.
+    him.hand(j,(1-.85*now.pinch)*(.55+.9*clip(now.curl)*(1-.55*clip(now.curl))),clip(.75-1.6*now.curl)*(1-now.pinch)*.9);self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
    }
    // ---- What the shader reads.
+   // One turn can be written in two ways. Where a bone is written the other way round than the one that carries it, the skin between
+   // them would turn through nothing: black and orange splinters at the finger tips.
+   for(let b=1;b<26;b++)if(Q[b].dot(Q[carrier[b]])<0){const o=Q[b];o.set(-o.x,-o.y,-o.z,-o.w)}
    const v=V();for(let b=0;b<26;b++){const t_=v.copy(J[b]).applyQuaternion(Q[b]).negate().add(A[b]),{x,y,z,w}=Q[b];put(2*b,x,y,z,w);put(2*b+1,.5*(t_.x*w+t_.y*z-t_.z*y),.5*(t_.y*w+t_.z*x-t_.x*z),.5*(t_.z*w+t_.x*y-t_.y*x),-.5*(t_.x*x+t_.y*y+t_.z*z))}
    const c=cos(place.turn),s=sin(place.turn),wx=place.x+c*p.x+s*p.z,wz=place.z-s*p.x+c*p.z
    put(52,wx,0,wz,PI/2+place.turn+p.turn);put(53,.62,.62,.62,1);put(54,dark,shade,.9,0);put(55,1,0,0,0);put(56,0,0,0,0);put(57,J[13].x,J[13].y,J[13].z,0)
