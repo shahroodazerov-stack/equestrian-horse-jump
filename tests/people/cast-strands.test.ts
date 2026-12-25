@@ -27,7 +27,7 @@ for(const f of ['givers','cast']){
   // The same twice, or the hair would jump when somebody is drawn at the gate and beside the horse.
   assert.deepEqual(new Uint8Array(grown(p,own).file),new Uint8Array(file))
   // Skin under the hair takes its colour, the face does not.
-  scalp(p,own.ground);let under=0,face=0
+  scalp(p,own);let under=0,face=0
   const top=Math.max(...list.flat().map(i=>p.position[i*4+1])),front=Math.max(...list.flat().map(i=>p.position[i*4]))
   for(let i=0;i<p.points;i++)if(p.skin[i*8+3]===1&&p.normal[i*4+3]>0){under++;if(p.position[i*4]>front&&p.position[i*4+1]<top-.09*starUnit)face++}
   assert(under>40&&face===0,`${p.who}: ${under} corners under hair, ${face} in the face`)

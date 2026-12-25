@@ -45,7 +45,7 @@ import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,type Cut,type Name} from './cuts'
-import {apartAll,coatOf,fetching,friend,ready,type Friend} from './company'
+import {apartAll,coatOf,fetching,fine,friend,ready,type Friend} from './company'
 import {Reins,greets,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,infront,lane,parade,post,stride,wide,type Lane,type Parade,type Post} from './place'
@@ -183,9 +183,9 @@ function join(w:Show,k:number){
  const {ones,honour:h,course:c}=w,view=app.view,rec=app.lastResult,o=ones[k]
  o.s=standing(coreOf(rec.version),bare(c),c.entry?0:app.horse,rec.version,w.ground.slots[k])
  if(!o.who.you){
-  const taken=[c.entry?lookOf(c.entry.mount).horse.coat:lookOf(mountOf(c,app.horse)).horse.coat],model=view.models()
+  const taken=[c.entry?lookOf(c.entry.mount).horse.coat:lookOf(mountOf(c,app.horse)).horse.coat],model=view.models(),near=fine(view.actor)
   for(const q of ones.slice(0,k))if(!q.who.you)taken.push(coatOf(q.who,taken))
-  o.friend=friend(view.scene,model.light??model.full,c,o.who,taken,view.land.indirect as Data3DTexture|undefined,/* The hymn is played to his face. */o.who.place===1&&w.cuts.some(q=>cupped(q.shot)||q.shot==='winner'))
+  o.friend=friend(view.scene,model.light??model.full,c,o.who,taken,view.land.indirect as Data3DTexture|undefined,near&&o.who.place===1&&w.cuts.some(q=>cupped(q.shot)),near)
   const from=view.scene.children.length;o.shade=contactShadows(view.scene,c,c.mode!==2,!!view.land.court)
   o.marks=view.scene.children.slice(from);w.loose.push(()=>{for(const m of o.marks as Mesh[]){view.scene.remove(m);m.geometry.dispose();(m.material as {dispose:()=>void}).dispose()}})
   seen(o,w===show)

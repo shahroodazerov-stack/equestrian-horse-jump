@@ -82,10 +82,10 @@ function facing(o:T.SkinnedMesh){
  o.onAfterRender=function(...all){after.apply(this,all);g.index=full;g.drawRange.count=count}
 }
 // Of somebody who is seen close up the whole person stays as it is.
-function short(root:T.Object3D,close=false){
+function short(root:T.Object3D,close:boolean,near:boolean){
  const gone:T.Object3D[]=[]
  root.traverse(o=>{
-  if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider '))return
+  if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider ')||near&&/^Rider (eye|hair)$/.test(o.name))return
   if(unseen.test(o.name)){gone.push(o);return}
   if(o instanceof T.SkinnedMesh&&/^Rider (skin|strand)$/.test(o.name)){facing(o);o.castShadow=false;return}
   const part=share.find(([r])=>r.test(o.name))?.[1];if(o instanceof T.SkinnedMesh&&o.name.startsWith('Tack '))o.geometry=farTack(o.geometry)
@@ -105,12 +105,15 @@ export function apartAll(all:readonly Placed[],player=-1):Placed[]{
 export const ready=()=>MeshoptSimplifier.ready
 // `drop` may be told what to do with the materials, for whoever still wants their shaders.
 export type Friend={actor:Actor,drop:(material?:(m:T.Material)=>void)=>void}
-export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false):Friend{
+// Is the player's own rider drawn with single hairs? Then nobody beside him does without.
+export const fine=(own:Actor)=>!!own.root.getObjectByName('Rider single hairs')
+// close: every triangle of the person. near: the head of a rider whom one looks in the face, with hairs, brows and lashes.
+export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false,near=close):Friend{
  const drawn=who.pair===undefined?looksOf(who,taken,course.entry?.rider):{...lookOf(who.pair),build:builds[who.pair]}
- const look=close?{...drawn,rider:{...drawn.rider,near:true}}:drawn
+ const look=near?{...drawn,rider:{...drawn.rider,near:true}}:drawn
  // Drawn over a course of nobody, or it would wear the coat of the player's career.
  const actor=withDetail(true,()=>pair(model,look.mount,course.mode,true,{...course,entry:undefined},false,look)),root=actor.root
- separate(root);short(root,close);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
+ separate(root);short(root,close,near);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
  root.name='Placed '+who.place;sc.add(root)
  return {actor,drop(let_=m=>m.dispose()){
   sc.remove(root);undo?.()

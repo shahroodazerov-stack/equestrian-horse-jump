@@ -7,13 +7,15 @@ import * as T from 'three'
 import {groomed,readGroom} from './groom'
 import {starUnit,type Star} from './cast-pack'
 
-type Mane={many:number,root:readonly [number,number,number],tip:readonly [number,number,number],shine:number,wide:number,loose:number,ground:number}
+// under: how much darker the strips are that lie below the hairs. White hair has no dark in it.
+// reach: from how far beyond the strips the hairs come, in metres. That closes a parting as wide as two fingers.
+type Mane={many:number,root:readonly [number,number,number],tip:readonly [number,number,number],shine:number,wide:number,loose:number,ground:number,under?:number,reach?:number}
 export const manes:Record<string,Mane>={
  madame:{many:20000,root:[.185,.132,.078],tip:[.365,.280,.180],shine:.75,wide:150,loose:.05,ground:.7},
- president:{many:15000,root:[.330,.322,.306],tip:[.560,.552,.535],shine:.70,wide:135,loose:.09,ground:.14},
+ president:{many:15000,root:[.330,.322,.306],tip:[.560,.552,.535],shine:.70,wide:135,loose:.09,ground:.14,under:.34},
  steward:{many:16000,root:[.014,.0100,.0074],tip:[.040,.029,.021],shine:.45,wide:165,loose:.05,ground:.85},
  groom:{many:20000,root:[.062,.033,.017],tip:[.150,.086,.047],shine:.80,wide:150,loose:.07,ground:.75},
- hanneke:{many:18000,root:[.330,.318,.292],tip:[.560,.545,.508],shine:.70,wide:145,loose:.07,ground:.3},
+ hanneke:{many:18000,root:[.330,.318,.292],tip:[.560,.545,.508],shine:.70,wide:145,loose:.07,ground:.66,under:.28,reach:.022},
  tomek:{many:15000,root:[.120,.086,.054],tip:[.230,.172,.112],shine:.55,wide:145,loose:.07,ground:.55}}
 const POINTS=6
 // The same head of hair every time.
@@ -28,14 +30,14 @@ export function strips(pack:Star){
 }
 // How much of the skin at each corner lies under hair, 0 to 127, in the fourth number of its slope. There the scalp has the
 // colour of the roots: at the hairline and in a parting light skin showed through as if the hair had come off in patches.
-export function scalp(pack:Star,ground:number){
+export function scalp(pack:Star,{ground,reach}:Pick<Mane,'ground'|'reach'>){
  const cell=.018,at=(i:number,k:number)=>pack.position[i*4+k]/starUnit,key=(x:number,y:number,z:number)=>x*73856093^y*19349663^z*83492791,near=new Map<number,number[][]>();let front=-9
  for(const l of strips(pack))for(let s=0;s<l.length;s+=2){const p=[0,1,2].map(k=>(at(l[s],k)+at(l[s+1],k))/2);front=Math.max(front,p[0]);const q=p.map(v=>Math.floor(v/cell)),n=key(q[0],q[1],q[2]),c=near.get(n);if(c)c.push(p);else near.set(n,[p])}
  for(let i=0;i<pack.points;i++)if(pack.skin[i*8+3]===1){
   const p=[0,1,2].map(k=>at(i,k)),q=p.map(v=>Math.floor(v/cell));let far=9,next=9
   for(const a of [-1,0,1])for(const b of [-1,0,1])for(const c of [-1,0,1])for(const o of near.get(key(q[0]+a,q[1]+b,q[2]+c))??[]){const d=Math.hypot(o[0]-p[0],o[1]-p[1],o[2]-p[2]);if(d<far){next=far;far=d}else next=Math.min(next,d)}
   // The edge of the hair has one strip beside it, the middle has many. Behind the ears it grows on down, thinner.
-  const behind=p[0]<front-.105&&Math.abs(p[2])<.070,t=Math.max(0,Math.min(1,((behind?.0250:.0095)-next)/(behind?.0080:.0050)));pack.normal[i*4+3]=Math.round(127*ground*t*t*(3-2*t))
+  const behind=p[0]<front-.105&&Math.abs(p[2])<.070,t=Math.max(0,Math.min(1,((behind?.0250:.0095+.30*(reach??0))-next)/(behind?.0080:.0050)));pack.normal[i*4+3]=Math.round(127*ground*t*t*(3-2*t))
  }
 }
 // In the form of a file of groom.py: `head` and `neck` are the numbers of the two joints that carry it.
@@ -51,14 +53,14 @@ export function grown(pack:Star,own:Mane){
   const n=l.length/2,c:number[][]=[],w:number[][]=[],up:number[][]=[]
   for(let s=0;s<n;s++){const a=l[2*s],b=l[2*s+1];c.push([0,1,2].map(k=>(P(a,k)+P(b,k))/2));w.push([0,1,2].map(k=>(P(b,k)-P(a,k))/2));const q=[0,1,2].map(k=>pack.normal[a*4+k]+pack.normal[b*4+k]),z=Math.hypot(...q)||1;up.push(q.map(v=>v/z))}
   const line=(row:number[][],t:number,k:number)=>{// smooth through all of them, and straight on beyond the last
-   const x=Math.max(-.6,t*(n-1)),i=Math.min(n-2,Math.max(0,Math.floor(x))),f=x-i,p1=row[i][k],p2=row[i+1][k],p0=i?row[i-1][k]:2*p1-p2,p3=i<n-2?row[i+2][k]:2*p2-p1
+   const x=Math.max(-1.4,t*(n-1)),i=Math.min(n-2,Math.max(0,Math.floor(x))),f=x-i,p1=row[i][k],p2=row[i+1][k],p0=i?row[i-1][k]:2*p1-p2,p3=i<n-2?row[i+2][k]:2*p2-p1
    return f>1?p2+(p2-p1)*(f-1):f<0?p1+(p2-p1)*f:p1+.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0)))}
   // The two sides of a strip end up as a point: its hairs come together, as wet combed ones do.
-  const count=Math.floor(each+r()),lean=r()-.5,shade=r()
+  const long=c.slice(1).reduce((q,v,i)=>q+Math.hypot(v[0]-c[i][0],v[1]-c[i][1],v[2]-c[i][2]),0),count=Math.floor(each+r()),lean=r()-.5,shade=r()
   for(let h=0;h<count;h++){
-   const loose=r()<own.loose,far=r()<.28,side=(r()+r()-1)*(far?4.2:1.7),from=r()<.5?-.20*r():.20*r()*r(),to=(loose?.75:.80)+(loose?.75:.42)*r(),deep=r(),high=(deep-.35)*.0022+(loose?.0016:0),close=.35+.45*r(),wave=.0006+.0011*r()*(loose?2:1),turn=6.3*r()
+   const loose=r()<own.loose,far=r()<.28,side=(r()+r()-1)*(far?4.2:1.7),back=(own.reach??0)*r(),from=back?-back/long:r()<.5?-.20*r():.20*r()*r(),to=(loose?.75:.80)+(loose?.75:.42)*r(),deep=r(),high=(deep-.35)*.0022+(loose?.0016:0),close=.35+.45*r(),wave=.0006+.0011*r()*(loose?2:1),turn=6.3*r()
    for(let p=0;p<POINTS;p++){
-    const t=from+(to-from)*p/(POINTS-1),s=p/(POINTS-1),wide=side*(1-close*s*s)+.35*lean*s,lift=high*Math.min(1,3*s+.10)+(loose?.0050*s*s*r():0)
+    const t=from+(to-from)*p/(POINTS-1),s=p/(POINTS-1),wide=side*(1-close*s*s)+.35*lean*s,past=Math.max(0,-t)*long,lift=high*Math.min(1,3*s+.10)-past*past/.19+(loose?.0050*s*s*r():0)
     for(let k=0;k<3;k++)at.push(Math.round(Math.max(-1,Math.min(1,(line(c,t,k)+line(w,Math.max(0,Math.min(1,t)),k)*wide+line(up,Math.max(0,Math.min(1,t)),k)*lift+wave*Math.sin(5*s+turn+2.1*k)*s-mid[k])/scale/32767))*32767))
     // What lies below the others sees less of the sky.
     at.push(Math.round(32767*(loose?1:(.34+.66*deep)*(.62+.38*Math.min(1,2.2*s)))))
