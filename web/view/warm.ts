@@ -49,6 +49,41 @@ export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Obje
   if(performance.now()-since>most){yield;since=performance.now()}
  }
 }
+// Which shader the shadow of a thing takes, as far as three tells them apart.
+export function shadowKind(o:T.Object3D){
+ const m=[(o as T.Mesh).material].flat()[0] as T.MeshStandardMaterial|undefined
+ if(o.customDepthMaterial)return 'own '+o.customDepthMaterial.customProgramCacheKey()+(o instanceof T.InstancedMesh)
+ return o instanceof T.Mesh&&o.castShadow?['plain',o instanceof T.InstancedMesh,o instanceof T.SkinnedMesh,o instanceof T.BatchedMesh,!!m?.map,!!m?.alphaMap,(m?.alphaTest??0)>0,!!o.geometry.morphAttributes.position].join():undefined
+}
+// three has one shader material for all plain shadows and only asks for another shader of it when
+// a single thing follows many of a kind or the other way round. Whether that one knows of
+// pictures hangs on who comes first. So here each kind follows the other, with what is there.
+function turns(sc:T.Scene){
+ const found=new Map<string,T.Mesh>(),row=new T.Group()
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh)||o instanceof T.SkinnedMesh||o instanceof T.BatchedMesh||!o.castShadow||o.customDepthMaterial||Array.isArray(o.material)||(o.material as T.Material).alphaTest>0||(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry)return
+  const kind=`${o instanceof T.InstancedMesh?'many':'one'} ${(o.material as T.MeshStandardMaterial).map?'map':''}`;if(!found.has(kind))found.set(kind,o)
+ })
+ for(const kind of ['many ','one map','many map','one ','many ']){
+  const o=found.get(kind);if(!o)continue
+  const q=o instanceof T.InstancedMesh?new T.InstancedMesh(o.geometry,o.material,1):new T.Mesh(o.geometry,o.material)
+  if(q instanceof T.InstancedMesh){q.setMatrixAt(0,new T.Matrix4());if((o as T.InstancedMesh).instanceColor)q.setColorAt(0,new T.Color(1,1,1))}
+  q.castShadow=true;q.receiveShadow=o.receiveShadow;q.frustumCulled=false;row.add(q)
+ }
+ return row
+}
+// The shadow on a face (faces/face-shadow.ts) is drawn when a lens is near enough to see it, and
+// the first one is that of the finish. Whoever draws something of his own before a face is asked
+// once for a lens at a metre.
+function close(r:T.WebGLRenderer,sc:T.Scene){
+ const lens=new T.PerspectiveCamera(20),at=new T.Vector3();let whose:T.Skeleton|undefined
+ sc.traverseVisible(o=>{
+  if(!(o instanceof T.SkinnedMesh)||!Object.hasOwn(o,'onBeforeRender')||whose&&whose!==o.skeleton)return
+  const head=o.skeleton.getBoneByName('Head');if(!head)return
+  whose=o.skeleton;lens.position.setFromMatrixPosition(head.matrixWorld).z+=1;lens.lookAt(at.setFromMatrixPosition(head.matrixWorld));lens.updateMatrixWorld()
+  o.onBeforeRender(r,sc,lens,o.geometry,o.material as T.Material,undefined as unknown as T.Group)
+ })
+}
 // What it answers with is asked before each picture of the ride: a picture from a file that
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
 // In parts: the shaders, the pictures, and the shapes.
@@ -90,9 +125,18 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
  // that throws one: far from the start stands much that the first shadow did not reach.
  yield
  const held:T.Object3D[]=[],hidden:T.Object3D[]=[],{autoUpdate}=r.shadowMap
- sc.traverse(o=>{if(o.frustumCulled){held.push(o);o.frustumCulled=false}if(!o.visible&&later.test(o.name)){hidden.push(o);o.visible=true}})
+ // Herds, flags and dead wood have a shadow of their own kind and only throw it when they are near,
+ // and the bark of a log is only there when he comes to it. One of each kind is shown.
+ const flat:T.Object3D[]=[],kinds=new Set<string>(),show_=(o:T.Object3D)=>{for(let q:T.Object3D|null=o;q;q=q.parent)if(!q.visible){hidden.push(q);q.visible=true}}
+ sc.traverse(o=>{
+  if(o.frustumCulled){held.push(o);o.frustumCulled=false}
+  if(later.test(o.name))show_(o)
+  const kind=shadowKind(o);if(kind&&!kinds.has(kind)){kinds.add(kind);show_(o);if(!o.castShadow){flat.push(o);o.castShadow=true}}
+ })
+ const row=turns(sc);sc.add(row)
  r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
- try{into(()=>r.render(sc,camera))}finally{for(const o of held)o.frustumCulled=true;for(const o of hidden)o.visible=false;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=true}
+ try{into(()=>r.render(sc,camera))}finally{sc.remove(row);for(const o of row.children)if(o instanceof T.InstancedMesh)o.dispose();for(const o of held)o.frustumCulled=true;for(const o of hidden)o.visible=false;for(const o of flat)o.castShadow=false;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=true}
+ close(r,sc)
  return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // A driver may still be at work on a shader long after it was asked for, and the

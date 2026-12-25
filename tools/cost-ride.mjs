@@ -4,7 +4,7 @@
 // their size, calls and triangles, the time of the script and what it leaves for the
 // collector. A count and not a speed: nothing here says how fast a card draws.
 //   node tools/cost-ride.mjs [site=5] [preset=3] [view=0] [who=good] [day=weather=…]
-//                            [setup="JS before the ride"] [out=/tmp/ride.json] [size=1280x720] [most=9000]
+//                            [setup="JS before the ride"] [out=/tmp/ride.json] [size=1280x720] [most=9000] [port=5397]
 //   node tools/cost-ride.mjs look=heap most=1800    which functions leave something for the collector
 //   node tools/cost-ride.mjs look=time most=1800    and which take the time of the script (keep=FILE.json: the profile)
 //   node tools/cost-ride.mjs draws=12               the heaviest picture on the way to each fence, and the 12 things
@@ -12,7 +12,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {root,serve,start} from './shoot/host.mjs'
 const word=Object.fromEntries(process.argv.slice(2).map(a=>{const i=a.indexOf('=');return [a.slice(0,i),a.slice(i+1)]})),site=+(word.site??5),preset=+(word.preset??3),fps=+(word.fps??60)
-const {vite,base}=await serve(t=>console.log(t),5397)
+const {vite,base}=await serve(t=>console.log(t),+(word.port??5397))
 const {chromium}=await import('playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-precise-memory-info','--js-flags=--expose-gc']})
 const t0=Date.now(),[width,height]=(word.size??'1280x720').split('x').map(Number)
@@ -58,6 +58,7 @@ try{
   // What the rider of the test bench thinks about is not the game's time.
   let thought=0
   const read=input.read;let run,rider;input.read=m=>{if(app.run!==run){run=app.run;rider=new Rider(app.course,skills[who],1)}const from=clock();try{return rider.ride(app.run.s)}finally{thought+=clock()-from}}
+  let looked=false
   // Who asks for the calls: by the name of the thing, or of the nearest group around it.
   const heavy=new Map();let tally
   if(draws){
@@ -65,12 +66,14 @@ try{
    const draw=r.renderBufferDirect.bind(r),shadow=r.shadowMap.render.bind(r.shadowMap),named=o=>{for(let q=o;q;q=q.parent)if(q.name)return q.name;return o.material?.name||o.type};let dark=false
    r.shadowMap.render=(...a)=>{dark=true;try{shadow(...a)}finally{dark=false}}
    r.renderBufferDirect=(camera,scene,geometry,material,object,group)=>{
-    const {calls,triangles}=r.info.render;draw(camera,scene,geometry,material,object,group);const c=r.info.render.calls-calls;if(!c||!tally)return
+    const {calls,triangles}=r.info.render,had=r.info.programs.length;draw(camera,scene,geometry,material,object,group);
+    if(looked&&r.info.programs.length>had)console.log('new shader in picture '+rows.length+' for '+named(object)+(dark?' (shadow)':'')+', '+origin(object).slice(0,3).join(' < ')+', '+material.type+' '+(material.name||'')+', count '+object.count+', target '+r.getRenderTarget()?.width);
+    const c=r.info.render.calls-calls;if(!c||!tally)return
     const k=named(object)+', '+(origin(object)[0]??'?')+(dark?' (shadow)':''),t=tally.get(k)??[0,0];t[0]+=c;t[1]+=r.info.render.triangles-triangles;tally.set(k,t)
    }
   }
   window.gc?.()
-  let after=0,looked=false,from=0
+  let after=0,from=0
   for(let n=0;n<most;n++){
    const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();thought=0;tally=draws?new Map():undefined;window.tick(1000/fps);const ms=clock()-t-thought
    const s=app.run?.s;rows.push({...line(n),ms,thought,heap:performance.memory.usedJSHeapSize-heap,tick:s?.[0],clock:s?.[26],fence:s?.[24],air:s?.[19],faults:s?.[9],screen:app.screen,opening:app.opening,wait:!!app.presentation})
