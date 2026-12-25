@@ -13,7 +13,7 @@ Eight packs of short recordings play every rub, knock, rattle and fall of a pole
 | `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 | `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
 | `sound/world.mp3` | Round a show. Without an end, two each: harbour, city, nave, masts, cowbells, crickets. Events, 1 to 4 each: ferry, ship, copter, siren, bells, train, plane, wings, buoy | 2.7 MB |
-| `sound/sights.mp3` | The big moment of a course across the country. Without an end, two each: flock, steam, gust, herd. Once: jets, whistle, temple, the burner of a balloon, macaws, a deer that barks (`deer`), and the splash of a horse that lands in a pond (`plunge`) | 1.2 MB |
+| `sound/sights.mp3` | The big moment of a course across the country. Without an end, two each: flock, steam, gust, herd. Once: jets, whistle, temple, the burner of a balloon (it follows `pulse` of the picture: on above .5, off below .3), macaws, a deer that barks (`deer`), and the splash of a horse that lands in a pond (`plunge`) | 1.2 MB |
 
 Decoded they take 181 MB, of which the open air has 71, the world round a show 37 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
 

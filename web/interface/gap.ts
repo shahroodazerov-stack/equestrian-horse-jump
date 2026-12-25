@@ -90,8 +90,9 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  if(e.type===Happens.TakeOff)taken=run.s[26]
  // Two rails of one fence are one change, so it is looked at when he has landed.
  if(e.type===Happens.Landing&&run.s[27]!==faults&&app.lessonAt<0){turnTo(run,e.index,now);taken=-1;return}
- if(!chase){
-  // To the time, at every third fence.
+ if(!chase||run.course.mode===2&&!chase.leader.own){
+  // Across country nobody is beaten by being quicker, there the time that is set counts. At every
+  // third fence one hears how far one is from it, as the commentary counts it.
   const g=run.course.g[e.index],all=run.s[31]
   if(run.course.mode===2&&all>0&&e.type===Happens.Landing&&g&&!(g.num%3)&&g.part<2)gap={by:Math.round(run.s[26]-progressAt(run.course,run.j)*all),until:now+3000,clock:true}
   return

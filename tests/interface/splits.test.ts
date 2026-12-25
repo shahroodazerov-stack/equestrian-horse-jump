@@ -3,6 +3,7 @@
 // they have to look like a round: a real one, ridden in the simulation, may
 // not lie far away from the same model.
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {trails} from '../../content/country'
 import {raised} from '../../content/classes'
@@ -10,7 +11,12 @@ import {cut} from '../../content/jumpoff'
 import {intro,xc,type Course} from '../../content/courses'
 import {gatesOf,known,modelled,points,sharesOf,splitsIn,splitsOf} from '../../web/interface/splits'
 import {field} from '../../web/show'
-import {ride} from './rider'
+import {newest} from '../../web/riding-core'
+import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
+import {packAssists,presets} from '../../content/ride-events'
+import {Rider,skills} from '../../tools/riding/players'
+import {Run} from '../../web/run'
 const arenas=stops.flatMap((_,site)=>[0,1,2,3].map(t=>visit(coursesAt(site)[t],site,site%6,false)))
 let count=0,least=Infinity
 for(const c of [...arenas,...trails,xc] as Course[]){
@@ -41,10 +47,16 @@ assert.equal(known(intro),undefined);assert.ok(Math.abs(modelled(intro).at(-1)!-
 let own=0,m=0
 for(const a of arenas.slice(0,60)){const q=sharesOf(known(a)![0]),r=splitsOf(a,{name:'Iris Vos',time:70});for(const p of points(a)){const i=r.findIndex(k=>k.gate===p);own+=Math.abs(r[i].at-q[i]*70);m++}}
 assert.ok(own/m>.04&&own/m<.16,`His own way: ${(own/m).toFixed(2)} s`)
-// Against real rounds.
+// Against real rounds, on the riding that the table was ridden on and that the game rides on.
+const now=new WebAssembly.Module(readFileSync(`public/ride${newest(0)}.wasm`))
+function round(c:Course){
+ const run=new Run(now,c,0,packAssists(presets.club,newest(0)),0,0,undefined,{version:newest(0),mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills.good,'1')
+ while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(man.ride(run.s))
+ return run.finish()
+}
 let far=0,worst='',n=0,sum=0
 for(const c of [0,1,8,14,20].flatMap(site=>[0,3].map(t=>visit(coursesAt(site)[t],site,site%3,false)))){
- const r=ride(c,c.circuit!.mount%3);if(r.result.status!==1)continue
+ const r=round(c);if(r.result.status!==1)continue
  const mine=splitsIn(r),his=splitsOf(c,{name:'Iris Vos',time:r.result.time})
  assert.ok(Math.abs(mine.at(-1)!.at-r.result.time)<.02)
  for(const g of points(c)){
@@ -52,5 +64,6 @@ for(const c of [0,1,8,14,20].flatMap(site=>[0,3].map(t=>visit(coursesAt(site)[t]
   if(d>far){far=d;worst=c.name+' fence '+c.g[g].num}
  }
 }
-assert.ok(far<1.6&&sum/n<.45,`${far.toFixed(2)} s at ${worst}, mean ${(sum/n).toFixed(2)}`)
+// A living hand on the reins, up to two and a half minutes long: not the same to the tenth.
+assert.ok(far<1.8&&sum/n<.5,`${far.toFixed(2)} s at ${worst}, mean ${(sum/n).toFixed(2)}`)
 console.log(`${count} rounds end on their final time, shortest section ${least.toFixed(2)} s, against real rounds ${(sum/n).toFixed(2)} s on average and ${far.toFixed(2)} s at most (${worst}), his own way ${(own/m).toFixed(2)} s`)

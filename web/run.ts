@@ -283,7 +283,10 @@ export class Run{
   trackSight(this.sight,aim(this.course,s))
   regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
   this.previousTilt=this.tilt
-  this.demand+=.38*(s[32]-this.demand)
+  // Where he runs past a fence or refuses it in a turn, the core turns the other way from one tick to the next. Half a ton leans over in
+  // a third of a second. In a good round the limit is met two or three times.
+  const more=.38*(s[32]-this.demand),most=this.rec.version<26?9:.045
+  this.demand+=Math.max(-most,Math.min(most,more))
   this.tilt+=.38*(this.demand-this.tilt)
   if(s[19]<0)this.prepared=Math.max(this.prepared-.08,Math.min(this.prepared+.08,s[36]))
   if(s[0]>this.collected){

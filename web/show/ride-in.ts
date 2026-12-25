@@ -6,6 +6,7 @@ import type {Course,P} from '../../content/courses'
 import {stateSize} from '../../content/ride-events'
 import {floorOf} from '../../content/small'
 import {entryOf} from '../arena/entry'
+import {shows} from '../nature/run-of'
 import {PoseBuffer} from '../pose'
 import {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
@@ -54,7 +55,7 @@ export class RideIn{
   const inward=this.inward=deep+further,[x,y0]=course.spawn,y=y0+inward,from:P=[entryOf(course),y-back-further]
   this.end=beside(course)?[x,y]:undefined
   const run=this.run=new Run(wasm,{...bare(course),spawn:from,yaw:0},horse,0,0,0,undefined,{version,mount}),s=run.s
-  run.follow=true;run.line=track(course,inward,from[1]-2)
+  run.follow=true;run.line=track(course,inward,from[1]-2);shows(run,this.shown)
   // He is trotting when he comes into the picture.
   for(let i=0;i<420;i++){this.ride(2,()=>{});s[1]=from[0];s[2]=from[1];s[3]=0}
   run.j=0;this.pose.previous.set(s)

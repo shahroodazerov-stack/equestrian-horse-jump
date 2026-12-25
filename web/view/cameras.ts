@@ -184,7 +184,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      // through the horizon, and it tilts up only so far that his helmet stays in the picture.
      const dt=s[0]/120-flown,jump=cut||flown<0||dt<0||dt>.55?0:dt;flown=s[0]/120
      const rise=along.track(ring.follows*s[17],jump,ring.soft),more=Math.max(0,up),lifted=rise+up
-     const apart=ring.lands[1]*more-ring.closer*flight.near
+     const apart=ring.lands[1]*more-ring.closer*flight.near-ring.water*flight.water
      close=flight.near
      pos.y+=lifted;target.y+=lifted;pos.x-=dx*apart;pos.z-=dz*apart;target.x-=dx*apart;target.z-=dz*apart
      const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z)

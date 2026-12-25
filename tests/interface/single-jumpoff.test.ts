@@ -18,6 +18,6 @@ stops.forEach((stop,site)=>{
 })
 // The rounds of a career keep their names: the small Grand Prix has two rounds too.
 const named=(id:string)=>twoRounds({id} as Course)
-assert.deepEqual(['masters5','masters105','masters5h160','masters5h160x','masters105s','masters5sh120','night105h120'].filter(id=>!named(id)),[])
-assert.deepEqual(['masters5jh140','masters105jh145','masters5sjh120','night105jh120','gp5s','gp5mjh120','challenge5'].filter(named),[])
+assert.deepEqual(['masters5','masters105','masters5h160','masters5h160x','masters105s','masters5sh120','night105h120','nights105h120'].filter(id=>!named(id)),[])
+assert.deepEqual(['masters5jh140','masters105jh145','masters5sjh120','night105jh120','nights105jh120','gp5s','gp5mjh120','challenge5'].filter(named),[])
 console.log('A single Grand Prix goes to a jump-off over its own fences')

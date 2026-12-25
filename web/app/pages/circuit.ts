@@ -1,6 +1,6 @@
 import {tr} from '../../../content/text'
 import {coursesAt,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
-import {landOf,trails} from '../../../content/country'
+import {byEase,landOf,trails} from '../../../content/country'
 import {Course} from '../../../content/courses'
 import {challenge} from '../../../content/pace'
 import {chosen,draw,skies,toRider,underSky,withWeather} from '../../light/choose'
@@ -14,7 +14,7 @@ import {on} from '../actions'
 import {action,page,unlock} from '../flow'
 import {classes,ordinal,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
-import {horseAt} from '../../interface/pictures'
+import {horseAt,isWide} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
 import {onScreen} from '../screens'
 import {app} from '../state'
@@ -34,7 +34,8 @@ function challengeBest(c:Course,mount:number,wet=''){
  const prefix=c.id+'m'+mount+wet+'-'
  return Math.min(...Object.entries(app.disk.best).filter(([k,v])=>k.startsWith(prefix)&&v>0&&v<10000).map(([,v])=>v))
 }
-const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt).length
+// As they are numbered on the course: a double is one fence.
+const fences=(c:Course)=>new Set(c.g.filter(g=>g.k&&!g.alt).map(g=>g.num)).size
 // The season in one line, by parts of the world. A place that counts twice stands once.
 const order=[...new Set(zones.flatMap(q=>q[1]))]
 const press=(act:string,on:boolean,kind='')=>`<button${kind?` class="${kind}"`:''} data-act="${act}" aria-pressed="${on}">`
@@ -63,13 +64,13 @@ function place(){
 // Open country: one list at the left, and the picture changes with the line.
 function lands(){
  const trail=trails[app.wild],land=landOf(trail)!,best=trailBest(trail)
- return `<div class="body lines">${trails.map((t,i)=>`${press('land'+i,i===app.wild)}${landOf(t)!.name}</button>`).join('')}</div>
+ return `<div class="body lines">${byEase.map(i=>`${press('land'+i,i===app.wild)}${landOf(trails[i])!.name}</button>`).join('')}</div>
  <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${land.city}</b><span>${land.region}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fences(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${isFinite(best)?`<p class="best">${tr`Your best`} <b>${best<10000?minutes(best):tr`${+(Math.floor(best/10000)).toFixed(1)} penalties`}</b></p>`:''}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
  <footer class="bar"><div class="actions"><button class="primary" data-act="enterLand">${tr`Ride`}</button>${underSky(trail)?turn('weather',chosen.sky,skies):''}</div>`
 }
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)
 // Where the horse stands in the picture, and to which side it may step nearer.
-const stand=()=>{const x=horseAt(picture());return `--hx:${x};--ox:${x<.5?0:60}%`}
+const stand=()=>{const x=horseAt(picture());return `--hx:${x};--ox:${x<.5?0:60}%${isWide(picture())?';--zoom:1':''}`}
 const next=(by:number)=>order[(order.indexOf(app.site)+by+order.length)%order.length]
 const inside=()=>app.wild>=0?lands():place()
 export function circuit(){
@@ -113,7 +114,7 @@ ui.addEventListener('laid',e=>{
 })
 // What the buttons do.
 on('circuit',()=>{if(app.screen==='home')app.wild=-1;circuit()})
-on('trails',()=>{app.wild=Math.max(0,app.wild);circuit()})
+on('trails',()=>{if(app.wild<0)app.wild=byEase[0];circuit()})
 on('city* land*',(id,a)=>{
  const was=order.indexOf(app.site);choose(a.slice(0,4),id)
  if(a.startsWith('city')){show(order.indexOf(id)<was?-1:1);take(ui.querySelector<HTMLElement>('.primary'))}

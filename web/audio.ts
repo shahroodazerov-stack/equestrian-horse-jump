@@ -484,7 +484,7 @@ export class ArenaAudio{
      pan=(du*Math.cos(s[3])-dv*Math.sin(s[3]))/Math.max(1,dist)
     }
    }
-   background=.0035+.00074*s[4]+.026*proximity*proximity
+   background=(.0035+.00074*s[4])*(1+1.3*this.impacts.open)+.026*proximity*proximity
    if(!crowd&&now>this.next&&proximity>.31){
     this.next=now+.48+Math.random()*.84
     this.note(1450+Math.random()*680,.029*proximity,.78,0,true,pan,false,'space')

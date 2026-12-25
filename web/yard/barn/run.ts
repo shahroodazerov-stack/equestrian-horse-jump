@@ -27,7 +27,7 @@ export type Runner=ReturnType<typeof runner>
 // `k` is how long its legs are beside those of a grown horse of standard size. With `turns`
 // it also steps when it turns round without getting anywhere, as in a box.
 export function runner(o:{x:number,z:number,heading:number,k:number,ground:(x:number,z:number)=>number,turns?:boolean,landed?:(foot:number,at:T.Vector3,speed:number,yaw:number)=>void}){
- const {k,ground}=o,s={x:o.x,z:o.z,heading:o.heading,speed:0,turning:0,phase:0,lead:-1 as -1|1,lean:0,rest:0,resting:-1,stood:9,going:0,graze:0,tilt:[0,0] as [number,number],y:ground(o.x,o.z)}
+ const {k,ground}=o,s={x:o.x,z:o.z,heading:o.heading,speed:0,turning:0,phase:0,lead:-1 as -1|1,lean:0,rest:0,resting:-1,stood:9,going:0,graze:0,neat:false,tilt:[0,0] as [number,number],y:ground(o.x,o.z)}
  const at=(i:number,x:number,z:number,h:number,ahead=0)=>{const fore=i%2===1,a=((fore?.699:-.710)+bearingToe+ahead)*k,b=(i<2?-1:1)*((fore?.112:.110)+.034*(1-min(1,s.speed/1.5)))*k;return V(x+a*cos(h)+b*sin(h),0,z-a*sin(h)+b*cos(h))}
  const feet=[0,1,2,3].map(i=>{const p=at(i,o.x,o.z,o.heading);p.y=ground(p.x,p.z);return {at:p,from:p.clone(),yaw:o.heading,turn:o.heading,u:1,took:.5,flying:false,late:0,lone:false,high:0} as Limb}) as [Limb,Limb,Limb,Limb]
  // Where the middle of the horse will be in so many seconds.
@@ -62,7 +62,7 @@ export function runner(o:{x:number,z:number,heading:number,k:number,ground:(x:nu
    })
    // Standing: whoever stands badly puts one foot after the other where it belongs.
    if(rate===0&&s.stood>.35&&!feet.some(f=>f.flying)){
-    let worst=-1,most=s.graze>.5?.30*k:.15*k
+    let worst=-1,most=s.neat?.012*k:s.graze>.5?.30*k:.15*k      // before it lies down it stands square
     feet.forEach((f,i)=>{if(i===s.resting)return;const p=at(i,s.x,s.z,s.heading,s.graze>.5&&i===1?.14:s.graze>.5&&i===3?-.12:0),d=hypot(p.x-f.at.x,p.z-f.at.z);if(d>most){most=d;worst=i}})
     if(worst>=0)lift(worst,.50,true)
    }

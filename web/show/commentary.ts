@@ -26,6 +26,10 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'split'
  // Who there is to beat after a pole.
  |'foe'
+ // The last two fences of a round that is still clear.
+ |'home'
+ // He rides beside his line.
+ |'lost'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -150,6 +154,9 @@ export class Commentary{
  private quiet=false
  private talk=0
  private topics=new Set<string>()
+ private homed=new Set<number>()
+ // He is riding beside his line: then nobody says how well it is going.
+ lost=false
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
@@ -158,7 +165,7 @@ export class Commentary{
  private landed=-1e9
  private last?:Moment
  private rails:Jump[]=[]
- private wets:number[]=[]
+ private wets:number[]=[];private splash=0
  private airs:number[]=[]
  private rubs=0
  private trots=0
@@ -309,7 +316,7 @@ export class Commentary{
   const t=m.tick;this.behind.add(j);this.prior=this.done_;this.done_=j;this.jump=j;this.landed=t;this.quiet=false;this.on=m.kind;this.gate=j.gate
   if(!j.related){this.line=[];this.owed=[]}this.line.push(j)
   const down=j.down&&(j.fell??0)<=t
-  if(down)this.rails.push(j);if(j.wet)this.wets.push(j.gate);if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!down)this.rubs++
+  if(down)this.rails.push(j);if(j.wet){this.wets.push(j.gate);this.splash=t}if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!down)this.rubs++
   this.streak=j.touched||j.wet?0:this.streak+1
   if(this.kept>=0)this.kept=down||j.wet?0:this.kept+1
   this.lift=t+Math.round(this.ahead(j.gate,m.speed??j.speed)*rate)
@@ -318,7 +325,7 @@ export class Commentary{
   if(down){this.now=t;this.open_={jump:j,own:this.jumped(j)}}
   this.owed=this.owed.filter(q=>t-q.land<7*rate)
   // While the pole still rocks nobody says that it stays.
-  this.think=t+(j.rocks&&!fell?58:8)+(fell||j.touched?0:Math.round(66*this.roll('wait',t)))
+  this.think=t+(j.rocks&&!fell?58:8)+(fell||j.touched?0:Math.round((this.sit.class.stage==='jumpoff'&&!this.rails.length&&this.all.filter(w=>w.i>j.gate).length<4?12:66)*this.roll('wait',t)))
   if(fell)this.cue=j.wet?'wet':this.owed.length>1?'recap':'rail'
   else if(this.owed.length)this.cue='recap'
   else if(j.touched)this.cue='rub'
@@ -327,13 +334,15 @@ export class Commentary{
   else if(j.report?.call==='long'&&(j.report.off??0)>.3)this.cue='long'
   // Out in the country a fence is worth two words, and then there is the gallop.
   else this.cue=this.wild?this.roll('neat',t)<.6?'neat':undefined:room<3.4||this.roll('neat',t)<.22?'neat':undefined
+  // In the country everybody waits for the pond: he lands, and the water stands up like a wall.
+  if(this.wild&&!fell&&!j.touched&&this.pond(j.gate))this.cue='neat'
   // Nobody calls the fifth rail like the first. From the fourth on every other
   // one falls without a word, and nobody finds a landing neat.
   if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.56)){this.cue=undefined;this.owed=[]}
   // Whoever is against the clock wants to hear it at once, while the number stands there.
   const to=m.against,name=to&&family(to.name)
   if(to?.turned)this.foe={name:name!,level:to.level,at:t}
-  if(to?.by!==undefined&&!fell&&(to.faults||this.sit.class.stage!=='first')){this.gap={gate:j.gate,by:to.by,name:name!,faults:to.faults,was:this.gap?.name===name?this.gap!.by:undefined};if(!j.touched&&this.cue!=='deep'&&this.cue!=='long')this.cue='split';this.think=Math.min(this.think,t+24)}
+  if(to?.by!==undefined&&!fell&&(to.faults||this.sit.class.stage!=='first')){this.gap={gate:j.gate,by:to.by,name:name!,faults:to.faults,was:this.gap?.name===name?this.gap!.by:undefined};if(!j.touched)this.cue='split';this.think=Math.min(this.think,t+24)}
   if(this.kept===3&&!fell&&!j.last&&!this.topics.has('dared'))this.cue='dared'
  }
  // The pole has rolled off after all, when he had landed already. Whoever was just saying that
@@ -345,6 +354,7 @@ export class Commentary{
   this.hush(m.tick);this.owed.push(j);this.open_={jump:j,own:this.jumped(j)}
   this.cue=this.owed.length>1?'recap':'rail';this.think=m.tick+10
  }
+ private pond(gate:number){const g=this.course.g[gate];return !!g?.k&&!!this.course.fords?.includes(g.num)}
  private sore(){return this.rails.length>3}
  // Somebody could speak now. Is there time, is there something to say, and has
  // enough been said already?
@@ -362,6 +372,8 @@ export class Commentary{
    // A horse that looks at a fence comes to it at his own speed.
    const room=left-(cue==='look'?1.1:.65)
    if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
+   if(cue==='neat'&&this.lost)return void(this.think=t+30)
+   if(cue==='neat'&&this.homeward(room))return
    if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
    let done=cue==='split'?this.pick({split:9},room,{...f,leader:this.gap!.name}):this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
@@ -372,6 +384,8 @@ export class Commentary{
    if(!done&&room<2.2&&cue!=='stop')this.think=Infinity
    return
   }
+  // Beside the line there is one sentence about that, and otherwise nothing.
+  if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')&&this.pick({lost:9},4,{...f,lost:true}))this.think=this.busy+rate;return}
   // The gap itself. Nothing may run into the last strides.
   const room=left-1.05;if(room<1.25)return
   // The rail of a moment ago has not been explained yet.
@@ -384,16 +398,26 @@ export class Commentary{
   else if(foe&&!this.halted&&this.pick({foe:9},room,{...f,leader:foe.name,same:foe.level})){this.foe=undefined;this.think=this.busy+Math.round((.6+.6*this.roll('then',t))*rate);return}
   const ago=(t-Math.max(this.landed,this.halted))/rate,spent=this.talk/Math.max(8,(t-this.began)/rate)
   const goal=this.wild?.27:this.hot()?.3:this.sore()?.36:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
-  if(!due&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
+  if(ago>.7&&this.homeward(room))return
+  // Whoever is on the way to the water hears of it, however much has been said already.
+  const wet=this.wild&&!this.halted&&!!f.nford&&left<13&&!this.topics.has('nwater')
+  if(!due&&!wet&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
   // What it costs, while it can be seen. Three such sentences are enough for one round.
   if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:7.5
   if(this.kept<0)w.dare=due?7.5:9
-  if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
+  if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:wet?16:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
   for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5)}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
+ }
+ // One breath before each of the last fences, if nobody has spoken for a while. It is the most
+ // exciting moment of the round, and seventeen seconds without a voice sound like a dead line.
+ private homeward(room:number){
+  const f=this.f,left=f.left??0,off=this.sit.class.stage==='jumpoff'
+  if(this.wild||this.halted||!f.clean||f.behind||f.trot||!left||left>(off?3:2)||this.homed.has(left)||this.now-this.busy<3.2*rate||!this.pick({home:9},Math.min(room,3.4)))return false
+  this.homed.add(left);this.think=this.busy+2*rate;return true
  }
  // The last line of a clear round. The picture speaks. A jump-off has eight fences and a
  // clock, so there it is only the last two.
@@ -404,7 +428,7 @@ export class Commentary{
   const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,phase:'ride',...(m?sinceFacts(m):{})};if(!m)return f
   if(this.airs.length>2){f.least=Math.min(...this.airs);f.spread=Math.max(...this.airs)-f.least}
   f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak;if(this.kept>=0)f.kept=this.kept
-  const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
+  const railed=this.rails.at(-1);if(railed){f.railAt=railed.label;f.dryfoot=this.splash<=(railed.land||0)}
   const halted=!!this.halted,from=halted?this.stood:j?j.gate+1:this.near,at=this.all.find(w=>w.i>=from)
   // After a stop inside a combination it is the first part again.
   const next=this.over?undefined:halted&&at&&at.part>1?this.all.find(w=>w.num===at.num):at
@@ -430,6 +454,7 @@ export class Commentary{
    if(!by)f.equal=true;else if(by<0)f.up=-by;else f.down=by
    if(was!==undefined){const d=tenth(was-by);if(d>0)f.gained=d;else if(d<0)f.shed=-d;f.turned=was*by<0}
   }
+  if(gap&&f.faults===gap.faults)f.lag=Math.round(gap.by*10)/10
   const why=m.why??(m.kind==='stop'?m.cause:undefined);if(why)f.stopWhy=why;if(this.trots)f.trots=this.trots;if(m.cause)f.cause=m.cause;if(m.side)f.side=m.side<0?'left':'right';if(later.has(m.kind))f.force=m.value
   if(this.over)Object.assign(f,this.result(m))
   return f
@@ -470,7 +495,8 @@ export class Commentary{
   f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wets.length
   f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
   if(this.sit.class.placed===false)return f
-  f.place=place;f.leads=place===1
+  // Nobody takes the lead with nobody behind him, unless he is clear.
+  f.place=place;f.leads=place===1&&(!m.faults||this.sit.went.length>0)
   if(lead&&!lead.out){
    if(place===1&&lead.faults===m.faults)f.leadBy=Math.round((lead.time-time)*100)/100
    // The same time to the hundredth: they share the place and nobody takes it.
