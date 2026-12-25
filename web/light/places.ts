@@ -64,8 +64,9 @@ export const spots:Record<string,Spot>={
  // The paint of the sand is a warm cream (red to blue 1.46 in light), and photographs of the
  // show have it pale grey with a trace of beige. So the blue is multiplied most.
  glass:{plate:5,sun:[50,46],row:'midday',sand:[.634,.591,.543],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.42,open:.97,toe:2.1}},
- // Two in the afternoon, beside the water.
- monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
+ // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
+ // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
+ monaco:{plate:2,turn:0,sun:[-78,34],rig:s(6.0,[1.05,1,.92],1.0,1.30,.0007,{polar:.6}),clouds:false,mood:{sky:.90,contrast:1.20,fill:.46}},
  // Half an hour after sunset: the sky is a deep blue, and the ring is the brightest thing under it
  // (mood.sky, so that the lamps have it and not the sky). web/light/nightfall.ts lights the ring. The paint of its sand was
  // mustard under white lamps, twice as yellow as that of any other ring.
@@ -86,7 +87,7 @@ export const spots:Record<string,Spot>={
  // the colour out of the palace, and the sky is white low down and a thin blue high up. Only the gilding on
  // the roofs and the fountain is gold. The sand is almost silver: its paint is yellow (b 23 in the picture,
  // every other ring lies at 14 to 17), so the blue is multiplied most.
- versailles:{plate:2,turn:0,sun:[36,20],rig:s(4.8,[1.06,1,.90],1.20,1.40,.0016,{mist:.18,pale:.45}),clouds:false,low:[.0018,3.5],row:'late',damp:.12,sand:[.675,.71,.88],mood:{sky:.84,open:1.10}},
+ versailles:{plate:2,turn:0,sun:[36,20],rig:s(4.8,[1.06,1,.90],1.16,1.40,.0016,{mist:.18,pale:.45}),clouds:false,low:[.0018,3.5],row:'late',damp:.12,sand:[.675,.71,.88],mood:{sky:.84,open:1.10}},
  // Five in the afternoon in July. A bank of cloud goes off behind the castle, blue comes in after it, and the
  // sun reaches everything from behind on the right: the stone is warm as bread and the people under the striped
  // roof sit in the light. The paint of its sand and that of Stockholm is pink.
