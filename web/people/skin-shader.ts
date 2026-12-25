@@ -158,7 +158,7 @@ const pars=`
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
   // Fair skin in the open sun is peach and not chalk: riders in photographs have about .55 parts of green and .37 of blue to
   // one of red there, and stay well below the white of their shirts. What the lamps of the evening do: below.
-  vec3 tan_=besideLens().g>0.?vec3(1.):mix(vec3(.82,.675,.565),vec3(1.),deep);
+  vec3 tan_=besideLens().g>0.?vec3(1.):mix(vec3(.745,.60,.495),vec3(1.),deep);
   sum.directDiffuse+=full*soft*wrap*albedo_*tan_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L))*mix(1.,.45,ear_);float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
@@ -392,6 +392,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-121'
+ m.customProgramCacheKey=()=>'living-skin-122'
  return m
 }
