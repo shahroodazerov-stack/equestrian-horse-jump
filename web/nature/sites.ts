@@ -56,7 +56,7 @@ const builders:Record<string,(g:Ground)=>void>={
   for(let i=0,n=low?90:230;i<n;i++){const side=q()<.5?-1:1;put(from-6+(to-from+12)*q(),side*(9+37*q()**.85),q()<.16?3+3*q():8+8*q())}
   // What has come down lies where it fell, and the short stumps between are black through and through.
   for(let i=0,n=low?14:46;i<n;i++){const side=q()<.5?-1:1,m=from+(to-from)*q(),off=side*(side>0?13+16*q():5.6+20*q()**1.4),e=g.at(m,off);if(e.free<(i%2?9.5:5.2)||inStream(g.r,e.x,e.v,.8)||!e.seen)continue
-   if(i%2)list.push({x:e.x,y:e.y+.16,z:-e.v,h:6.5+4*q(),kind:q()<.5?0:1,turn:q()*6.283,lean:1.50+.10*q(),burnt:.3+.6*q()});else list.push({x:e.x,y:e.y-.25,z:-e.v,h:1.5+1.6*q(),kind:2,turn:q()*6.283,lean:.1*(q()-.5),burnt:1})}
+   if(i%2)list.push({x:e.x,y:e.y+.16,z:-e.v,h:6.5+4*q(),kind:q()<.5?0:1,turn:q()*6.283,lean:1.50+.10*q(),burnt:.3+.6*q()});else list.push({x:e.x,y:e.y-.25,z:-e.v,h:2.7+1.7*q(),kind:2,turn:q()*6.283,lean:.1*(q()-.5),burnt:1})}
   raiseSnags(g.root,list,low)
   const drift=(m:number,off:number)=>{const n=noise(m*.052+3,off*.09)*.62+noise(m*.17,off*.21+5)*.38;return smooth(.36,.52,n)};
   strew(g,'fireweed',from-4,to+4,4.9,15,[-1],2.3,1.0,(m,off)=>drift(m,off)*(1-.25*smooth(9,15,-off)),'Fireweed by the way')

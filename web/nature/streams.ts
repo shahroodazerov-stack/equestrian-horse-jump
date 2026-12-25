@@ -34,8 +34,9 @@ export function inStream(r:Relief,x:number,v:number,room=1.6){
 // The stones and what grows on the bank. Built with the rest of a room; the water itself comes with the other water.
 export function bedOf(root:T.Object3D,r:Relief,o:Room,low:boolean){
  const way=wayOf(r),c=o.creek!,p:[number,number,number]=[0,0,0],q=rand(3100+Math.round(o.from)),clear=clearOf(r),brown=r.c.land==='heather'
- for(const s of stonesIn(r,o)){if(low&&s.s<.34)continue;const [mid]=creekAt(o,s.m);way.point(s.m,c.side*(mid+s.d),p);const top=creekTop(r.c,way,o,s.m+.6);if(clear(p[0],p[1])<4.5+s.s*.7)continue
-  placeProp(root,'boulder',p[0],Math.min(top-.10,r.height(p[0],p[1])+.25)-.30*s.s,-p[1],q()*6.283,{size:[s.s*(1+.35*q()),s.s*(.78+.36*q()),s.s*(1+.2*q())],dye:brown?[.36,.47,.56]:[.27,.55,.84]})}
+ const big:T.Matrix4[]=[],hues:T.Color[]=[];for(const s of stonesIn(r,o)){if(low&&s.s<.34)continue;const [mid]=creekAt(o,s.m);way.point(s.m,c.side*(mid+s.d),p);const top=creekTop(r.c,way,o,s.m+.6);if(clear(p[0],p[1])<4.5+s.s*.7)continue
+{const e_=new T.Euler((q()-.5)*.7,q()*6.283,(q()-.5)*.7),k=.62*s.s;big.push(new T.Matrix4().compose(new T.Vector3(p[0],Math.min(top-.04,r.height(p[0],p[1])+.30)+.10*k,-p[1]),new T.Quaternion().setFromEuler(e_),new T.Vector3(k*(1.05+.45*q()),k*(.72+.36*q()),k*(.95+.3*q()))));const t=.62+.50*q(),w_=q();hues.push(new T.Color().setRGB(t*(1+.10*w_),t,t*(1.05-.12*w_)))}}
+ if(big.length)nearRows(root,pebble(),big,'Boulders '+Math.round(o.from),low?[{g:crag(1),to:90}]:[{g:crag(6),to:16},{g:crag(3),from:16,to:55},{g:crag(1),from:55,to:200}],{g:crag(1),to:40,near:20},hues)
  // Shingle: stones from a fist to a head, wet and dark at the water, dry and pale above it.
  const at:T.Matrix4[]=[],tones:T.Color[]=[],turn=new T.Quaternion(),e=new T.Euler();for(let i=0,n=Math.round((o.to-o.from)*(low?5:17));i<n;i++){
   const m=o.from+4+(o.to-o.from-8)*q(),[mid,half]=creekAt(o,m),side=q()<.5?-1:1,d=q()<.42?(2*q()-1)*half:side*(half*.80+1.55*q()*q()+.1),s=.050+.15*q()**2.2;way.point(m,c.side*(mid+d),p);if(clear(p[0],p[1])<4.6)continue
@@ -45,6 +46,12 @@ export function bedOf(root:T.Object3D,r:Relief,o:Room,low:boolean){
 const cobble=(fine:number)=>{const g=new T.IcosahedronGeometry(1,fine),P=g.getAttribute('position');for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=.84+.34*noise(x*1.3+7,y*1.3+z*.9+3);P.setXYZ(i,x*k,y*k,z*k)}g.deleteAttribute('uv')
  // Round, not cut: every corner shares its light.
  const N=g.getAttribute('normal');for(let i=0;i<P.count;i++){const l=Math.hypot(P.getX(i),P.getY(i)*1.6,P.getZ(i))||1;N.setXYZ(i,P.getX(i)/l,P.getY(i)*1.6/l,P.getZ(i)/l)}return g}
+// A block that the ice has carried and the water has worn: a ball with its sides cut off, the edges rounded.
+const crag=(fine:number)=>{
+ const g=new T.IcosahedronGeometry(1,fine),P=g.getAttribute('position'),q=rand(771),cuts=Array.from({length:11},()=>{const a=q()*6.283,y=q()*1.7-.8,c=Math.sqrt(Math.max(0,1-y*y));return [c*Math.cos(a),y,c*Math.sin(a),.62+.26*q()] as const}),sum=new Map<string,T.Vector3>(),key=(i:number)=>[P.getX(i),P.getY(i),P.getZ(i)].map(e=>e.toFixed(3)).join()
+ for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);for(const [a,b,c,d] of cuts){const e=x*a+y*b+z*c-d;if(e>0){x-=a*e*.86;y-=b*e*.86;z-=c*e*.86}}const k=1+.10*(noise(x*2.7+4,y*2.7+z*1.9)-.5)+.05*(noise(x*7+1,z*7+y*5)-.5);P.setXYZ(i,x*k,y*k,z*k)}
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();for(let i=0;i<P.count;i+=3){a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,i+1).sub(a);c.fromBufferAttribute(P,i+2).sub(a);b.cross(c);for(let j=0;j<3;j++){const k=key(i+j),v=sum.get(k);if(v)v.add(b);else sum.set(k,b.clone())}}
+ const N=g.getAttribute('normal');for(let i=0;i<P.count;i++){const v=a.copy(sum.get(key(i))!).normalize();N.setXYZ(i,v.x,v.y,v.z)}g.deleteAttribute('uv');return g}
 let shingle:T.MeshStandardMaterial|undefined
 function pebble(){
  if(shingle)return shingle;const [sheet]=wildSheets()??[null],m=new T.MeshStandardMaterial({color:new T.Color(.205,.200,.190),roughness:.62,name:'Shingle'});shingle=m
