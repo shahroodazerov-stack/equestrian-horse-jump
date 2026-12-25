@@ -138,8 +138,9 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
    let kept=0;for(let c=0;c<4;c++){const b=J.getComponent(v,c),w=b===0&&p.x>.90||ears.includes(b)?0:W.getComponent(v,c);o.bones[4*k+c]=b;o.share[4*k+c]=w;kept+=w}
    for(let c=0;c<4;c++)o.share[4*k+c]=kept>.01?o.share[4*k+c]/kept:W.getComponent(v,c)
    o.room[k]=.0012+want*.45
+   // Each comes to a point in the skin, or on a chestnut the parting was a stair cut out of paper.
    // At the crest the locks stand side by side without a gap. Below they draw together.
-   o.half[k]=kind===3?.0088*(1+.15*f):(kind===2?.004:.0068*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*own_*ramp(f,0,.4))*(1-.62*f**2.2)
+   o.half[k]=kind===3?.0088*(1+.15*f):(kind===2?.004:.0068*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*own_*ramp(f,0,.4))*(1-.62*f**2.2)*(j||kind>1&&kind<4?1:.28)
    if(j)d.copy(p).sub(q.fromArray(o.at,3*k-3)).normalize()
   }
   // Its moment: the wind and the stride run along the crest from the poll to the withers, and no two locks go quite together.
@@ -167,6 +168,8 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   // A lock on the crest gets a full share, one of the forehead a little more, a stray a few.
   const weight:number[]=[];let sum=0
   for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?(o.step[i]*n<.15?.45:1.75)*own_.brow[1]**1.2:1;weight.push(sum)}
+  // On a chestnut the hair comes out of a coat of its own colour. With dark roots the parting was a row of scales.
+  const red=ribbon?clip((tones.reduce((q,[a])=>q+.3*a.r+.6*a.g+.1*a.b,0)/rows-.012)/.04):0
   for(let i=0;i<count;i++){
    let lock=ribbon&&few?crest+i:i
    if(!ribbon){const w=r()*sum;lock=0;while(weight[lock]<w)lock++}
@@ -179,7 +182,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    // Neighbouring locks lend each other their hair. Each in a colour of its own they looked painted.
    // Only the hairs that lie outside have rusted in the sun, and most at their ends.
    const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.36?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
-   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:brush?1:.72);tip[k]=(y+(c-y)*sun)*light}
+   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:brush?1:ribbon?.72+.62*red:.72);tip[k]=(y+(c-y)*sun)*light}
   }
   // From farther off a hair is thinner than a point of the picture, and what is drawn there is chance: one pale one among the dark, the next
   // beside it. The forelock was a net of dots. Hairs keep together in tresses, three or four to a lock, so there each takes the light of its

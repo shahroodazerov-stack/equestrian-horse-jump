@@ -259,7 +259,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // Where the mane is plaited its roots are combed over the crest (horse/crest-band.ts), and the skin between them is as dark as they are.
     // Its edges are torn hair by hair and lie just inside of theirs.
     float combed_=0.;
-    if(plaitedOf>.5&&R.y>1.40+.60*R.x&&R.x>.2){float rag_=.009*(dn(vec3(R.x*300.,R.y*300.,R.z*40.))-.5)+.006*(dn(vec3(R.x*70.,R.y*70.,R.z*30.))-.5),slim_=.25+.75*smoothstep(.44,.52,R.x);combed_=smoothstep(-.0275,-.0205,R.z/slim_+rag_)*smoothstep(.0175,.0115,R.z/slim_+rag_)*smoothstep(.44,.47,R.x+4.*rag_);mask.r=combed_;}
+    if(plaitedOf>.5&&R.y>1.40+.60*R.x&&R.x>.2){float rag_=.009*(dn(vec3(R.x*300.,R.y*300.,R.z*40.))-.5)+.006*(dn(vec3(R.x*70.,R.y*70.,R.z*30.))-.5),slim_=.25+.75*smoothstep(.44,.52,R.x);combed_=smoothstep(-.0275,-.0205,R.z/slim_+rag_)*smoothstep(.0175,.0115,R.z/slim_+rag_)*smoothstep(.44,.47,R.x+4.*rag_)*(1.-.55*smoothstep(.10,.30,coatTone.g));mask.r=combed_;} // under the hair of a grey the skin is half as dark, or its edge was a fern on white
     // Loose hair covers its own roots but for the outermost, and there the skin is no broader than they are.
     else if(R.y>1.40+.60*R.x&&R.x>.2&&R.x<1.08)mask.r*=smoothstep(-.0215,-.0125,R.z+.006*(dn(vec3(R.x*300.,R.y*300.,R.z*40.))-.5));
     float dark=clamp(mask.r*reachOf.x,0.,1.),apart_=mix(1.,.22,smoothstep(.0009,.0030,px));dark=clamp(dark+4.*dark*(1.-dark)*apart_*(.34*hideFine+.55*tuft_+.10*cloudC),0.,1.);
@@ -536,11 +536,11 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     #define SPOT(x,y,a,b) exp(-dot((R.xy-vec2(x,y))*vec2(a,b),(R.xy-vec2(x,y))*vec2(a,b)))
     if(max(heat,soak)>.02){
      float across_=abs(R.z),at_=max(max(SPOT(.80,1.58,2.7,3.2),.97*SPOT(.70,1.16,4.0,3.4)),max(.93*SPOT(.27,1.14,5.2,2.8),.96*SPOT(-.47,1.12,4.6,3.2)));
-     // The rein never lies twice in the same place, so it leaves a broad, thin smear.
-     float rein_=length(vec2((R.x-.84)*.32,R.y-1.60+.42*(R.x-.84))+.02*vec2(cloudA,cloudB));
+     // The rein never lies twice in the same place, so it leaves a broad, thin smear. His rider looks down on it and sees it first.
+     float rein_=length(vec2((R.x-.84)*.32,R.y-1.645+.40*(R.x-.84))+.02*vec2(cloudA,cloudB));
      float girth_=abs(R.x-.315)+smoothstep(1.16,1.22,R.y)+step(R.y,.80);
      // Under the reins, behind the ears, along the girth.
-     at_=max(at_,max(max(.86*smoothstep(.19,.02,rein_),.92*SPOT(1.045,1.985,12.,11.)),.97*smoothstep(.15,.03,girth_)));
+     at_=max(at_,max(max(.97*smoothstep(.22,.03,rein_),.92*SPOT(1.045,1.985,12.,11.)),.97*smoothstep(.15,.03,girth_)));
      // Between the hind legs, and from there up beside the tail and down the inside of the gaskin.
      at_=max(at_,max(.99*smoothstep(.17,.06,across_)*SPOT(-.80,.96,4.6,3.0),.82*smoothstep(-.72,-.95,R.x)*smoothstep(.33,.05,across_)*smoothstep(1.52,1.08,R.y)*smoothstep(.50,.95,R.y)));
      // Round the edge of the saddle cloth, then on barrel, quarters and cheeks, last on back and legs.

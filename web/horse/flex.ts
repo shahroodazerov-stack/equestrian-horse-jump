@@ -13,6 +13,8 @@ type Lobe=readonly [Group,number,number,number,number,number,number,number,numbe
 export const lobes:readonly Lobe[]=[
  // the blade with all that lies on it, and the long muscle from the jaw to the arm
  ['shoulder',.620,1.370,.205,.105,-46,9,.2,.05,1],
+ // the upper end of the blade, before the cloth: whoever looks down between his hands sees it come up on one side and then on the other
+ ['shoulder',.560,1.535,.115,.075,-52,10,.1,.45,1],
  ['shoulder',.850,1.535,.240,.074,60,7,.45,-.2,1],
  // from the back of the blade to the point of the elbow, and the front of the forearm
  ['triceps',.505,1.195,.175,.098,-68,12,0,0,1],
