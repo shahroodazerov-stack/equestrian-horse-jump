@@ -54,7 +54,7 @@ export const down=(since:number)=>since<=0||since>.54?0:since<.145?smooth(since/
 export const stays=(since:number)=>smooth((since-.20)/.20)*(1-smooth((since-.50)/.58))
 // That much he is folded then, in radians from the upright, and who is down there already does not go any deeper. The hips take
 // the smaller part. Added to what he does anyway it laid some of them on the neck after every fence.
-const FOLDS=.45
+const FOLDS=.43
 export const foldsBy=(pelvis:number,chest:number)=>{const x=FOLDS-.42*pelvis-.58*chest;return .5*(x+hypot(x,.10))}
 // His weight goes down into the heel as the horse comes down, and the lower leg stays in front of it. arc: over the fence.
 const down_=(since:number)=>(.55+.45*smooth(since/.12))*(1-smooth((since-.26)/.55))
@@ -66,14 +66,14 @@ export const heels=(since:number,arc?:number)=>arc===undefined?down_(since):down
 // and the head comes last and least. Whoever sits goes with the leather, and only loin, neck and chin are late.
 // Measured before: hips, shoulders and helmet all at the top within eight thousandths of a second. phase: the stride in
 // radians, and the saddle is highest at 5.08 (web/horse/gait-trunk.ts). stands: how far he is out of the saddle, 0 to 1.
-const supple=[1,.60,.55,.9,1.06,1]
+const supple=[1,.55,.55,.9,1.06,1]
 export function waveOf(phase:number,stands:number,room:number,waits:number,who:number){
  const top=cos(phase-5.08),late=sin(phase-5.08),k=supple[who]??1,u=stands*(1-waits),r=u*(.45+.55*room),w=waits
  return {
   lift:r*(.034*k*late-.009*top),
   // He folds as the back of the horse comes up, and so the shoulders stay where the hips do not. The hips fold first and the
   // chest a tenth of a second later: between them the back bends at the belt, and it is that what one sees from the side.
-  chest:r*.137*k*cos(phase-5.55)+w*.045*k*late,pelvis:w*.055*k*top,
+  chest:r*.137*k*(cos(phase-5.55)-.32)+w*.045*k*late,pelvis:w*.055*k*top,
   // The back gives a little and the neck too, and the helmet comes last. While the shoulders go forward the neck stays behind,
   // and the helmet goes to and fro by less than they do.
   fore:-r*.034*k*cos(phase-5.55),
