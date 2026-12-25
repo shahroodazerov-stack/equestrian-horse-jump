@@ -182,6 +182,8 @@ X(seatBack,     .52f,  "1/s",   "he finds his balance again sooner") \
 X(seatSpot,     .30f,  "share", "a bad distance throws him about more") \
 X(seatTrip,     .44f,  "share", "stumbles, slips, spooks and bucks unseat him more") \
 X(seatStop,     .55f,  "share", "a stop unseats him more") \
+X(seatOver,     5.0f,  "m/s",   "a stop from a slower pace than this throws nobody over the neck") \
+X(seatWakes,    .33f,  "s",     "he may take longer to sit up when the horse stops") \
 X(seatLand,     .16f,  "share", "hard landings unseat him more") \
 X(leatherOver,  .22f,  "share", "short leathers hold him better over a fence, long ones worse") \
 X(leatherFlat,  .28f,  "share", "short leathers let him be thrown more by a shy or a slip, long ones less") \

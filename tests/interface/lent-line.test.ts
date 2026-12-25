@@ -18,7 +18,7 @@ import {Beginner} from './beginner'
 const ring=coursesAt(1)[1],land=trails.find(c=>c.land==='shore')!
 for(const c of [ring,land])for(let k=1;k<=2;k++){
  const version=newest(c.mode),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),help=packAssists(nightAids,version)
- const run=new Run(wasm,c,0,help,0,0,undefined,{version,ground:groundOf(c)}),b=new Beginner(100+k,1,true),s=run.s;run.follow=run.rec.follow=true
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,ground:groundOf(c,version)}),b=new Beginner(100+k,1,true),s=run.s;run.follow=run.rec.follow=true
  b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5],air:s[19]>=0,country:c.mode===2,own:true})
  while(!run.finished&&s[0]<120*400){
   b.look(s[0]/120,{line:'',near:approach(c,s),target:s[25]<0?0:s[24],alone:true},c,s)

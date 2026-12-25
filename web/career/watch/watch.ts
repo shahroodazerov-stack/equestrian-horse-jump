@@ -37,7 +37,7 @@ export function roundOf(c:K.Career,t:K.Ticket,id:number):Round|undefined{
  const y=c.state!,l=y.visit!.live!,row=l.rows.find(q=>q.id===id),r=row?.r[t.stage],q=y.world.riders.find(q=>q.id===id)
  const {entry:_,...course}=K.rideOf(c,t);if(!row||!r||!q||course.mode===1||course.mode===2||t.cls.kind==='bars')return
  const phases=t.cls.kind==='phases',version=versionFor(course.mode)
- return {id,name:q.n,team:q.t,horse:row.h,job:{course,want:{faults:r[0],time:phases?r[3]??r[1]:r[1],status:r[2],...(phases?{from:phaseEnd(t.course)}:{})},mount:mountOf(q.h.find(h=>h[0]===row.h)??q.h[0]),look:undefined,seed:[y.seed,c.season,y.week,t.show.id,l.i,t.stage,id].join('/'),tries:budget,version,ground:groundOf(course)}}
+ return {id,name:q.n,team:q.t,horse:row.h,job:{course,want:{faults:r[0],time:phases?r[3]??r[1]:r[1],status:r[2],...(phases?{from:phaseEnd(t.course)}:{})},mount:mountOf(q.h.find(h=>h[0]===row.h)??q.h[0]),look:undefined,seed:[y.seed,c.season,y.week,t.show.id,l.i,t.stage,id].join('/'),tries:budget,version,ground:groundOf(course,version)}}
 }
 const keyOf=(c:K.Career,t:K.Ticket)=>{const y=c.state!,l=y.visit!.live!;return [y.seed,c.season,y.week,t.show.id,l.i,t.stage,l.horse].join('/')}
 
