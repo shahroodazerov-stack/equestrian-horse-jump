@@ -23,8 +23,9 @@ export function headless(rider:Object3D,on:boolean,armless?:boolean){
 // the cheeks, where a warmblood has 18 and 20. From outside nobody sees it. From the saddle it was a post: 120 pixels
 // wide from one end to the other. So for this one picture head and neck are drawn together from both sides, and the plaits, the bridle and
 // the ears with them, for they hang on the same joints. The root of the neck and the shoulder blades stay, and it opens towards the rider.
-// 1 leaves everything as it is. When the body itself has the right neck this can go.
-export const slim={neck:.88,head:.78}
+// It is one number, the width of the head; the neck below it takes a little more than half of that. 1 leaves everything as
+// it is. When the body itself has the right neck it goes to 1, and then this can go.
+export const slim={head:.78,get neck(){return 1-.55*(1-this.head)}}
 const slender=[['neck',['Neck']],['head',['Nape','Poll','Jaw','LEar','REar','LNostril','RNostril','LLid','RLid']]] as const
 // After the pose, which sets every joint anew for each picture. The matrices are those of the rig, so the third column is his width.
 export function draws(skeleton:Skeleton,head:Object3D){

@@ -129,10 +129,10 @@ export function fistsOf(q:Said):[Fist,Fist]{
  // ---- The picture ---------------------------------------------------------------------------
  // Where the lens is and how far it looks down, near enough (web/view/saddle.ts): the hands have to be in it, whatever
  // the neck does, and the elbows below it.
- const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3)
+ const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3),tall=air?comes:ramp(near,seat.tall[0],seat.tall[1])
  // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
  const share=air?.84:.70,on=share*(q.face.x-seat.rest[0]),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-seat.rest[1])/.16)
- const lens=calm?{x:seat.forward+seat.calm.goes*comes,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:q.face.z,down:seat.down,half:seat.lens*PI/360}:{x:seat.forward+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up+.97*q.h+to*mix(1,to<0?seat.sinks:1,aloft),z:q.face.z,down:seat.down-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
+ const lens=calm?{x:seat.forward+seat.calm.goes*comes,y:seat.calm.up+.85*q.h+seat.calm.stands*comes,z:q.face.z,down:seat.down,half:(seat.lens+seat.calm.wide)*PI/360}:{x:seat.forward-seat.sits*tall+(on<0?seat.back*Math.tanh(on/seat.back):seat.ahead*Math.tanh(on/seat.ahead)),y:seat.up+.97*q.h+seat.stands*tall+to*mix(seat.rides,to<0?seat.sinks:1,aloft),z:q.face.z,down:seat.down-seat.lift*comes+seat.land*meet,half:seat.lens*PI/360}
  // So far below his horizon a thing lies that is at this height of the picture, from the top. In a turn the picture tips
  // with him by a part of the lean, and the outer hand goes down in it.
  const tips=calm?0:.28
@@ -164,7 +164,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // the way is looked at, every two centimetres, and what lies below that line counts: no hand jumps from one place to the next.
   const lies_=Array.from({length:45},(_,k)=>below(place(.21+.02*k)))
   const meets=(y:number)=>{const want=row(y);let q=.20;for(let k=0;k<45;k++)q+=.02/(1+exp((want-lies_[k])/.022));return q},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
-  {const near=meets(.55*lets+mix((calm?.80:.83)+.01*take-.06*Math.tanh(max(0,-side*lens.z)/.3),.83,crest)),most=max(near+.02,meets(.75*lets+mix(.74,.734,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const near=meets(.55*lets+mix((calm?.78:.83)+.01*take-.06*Math.tanh(max(0,-side*lens.z)/.3),.83,crest)),most=max(near+.02,meets(.75*lets+mix(.74,.734,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // Where the neck still stands beside the middle of the picture, with reduced motion most of all, because that lens does
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
@@ -179,7 +179,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const body=n.set(x+q.face.x-.21,CREST(x)+up+q.face.y-2.445,at.z).sub(at).multiply(V(1,1,0)),far_=body.length(),own_=body.multiplyScalar(far_>1e-6?.17*Math.tanh(far_/.17)/far_*(1-crest)*(1-.8*mane):0).clone()
   at.addScaledVector(own_,.52);const settled=own_.multiplyScalar(.48*.6)
   // The elbow hangs below the picture, so the forearm rises out of its lower edge: how steep, in radians.
-  const inward=side*(h.bow+.05*inside-.02*outside*ground-.05*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
+  const inward=side*(h.bow+.24*(1-crest)+.05*inside-.02*outside*ground-.05*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
   // Lens, wrist and elbow are a triangle, and never more than nearly a right angle at the elbow: there it would tip over.
   const edge=row(1.10),rises=(w:Vector3)=>{const d=hypot(w.x-lens.x,w.y-lens.y),k=d*sin(max(0,edge-below(w)))/q.fore,m=Math.asin(.94*Math.tanh((k/.94)**3)**(1/3))-edge-.12;return .12+.5*(m+sqrt(m*m+.004))}
   // ---- How it is turned -------------------------------------------------------------------
@@ -205,7 +205,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // Every place of the hand that is in it has its say, the deeper one the more: with the deepest alone the fist leapt to the side
   // where another one became the deepest and its piece of the skin looked another way.
   if(q.skin){
-   const allowed=mix(.002,.004,lies);let sum=0,much=0;way_.set(0,0,0)
+   const allowed=mix(.0006,.0026,lies);let sum=0,much=0;way_.set(0,0,0)
    for(const [a,b,c] of TOUCH){const lack=-allowed-q.skin.off(p.set(a,b,side*c).applyQuaternion(turn).add(at),side,n),out_=.5*(lack+sqrt(lack*lack+4e-6)),w=out_**4;sum+=w;much+=w*out_;way_.addScaledVector(n,w)}
    if(sum>0)at.addScaledVector(way_.normalize(),much/sum)
   }
