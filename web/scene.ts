@@ -187,7 +187,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,...sweep(camera,home?-1:cam,s,!!course.night,cut,comfort?0:optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,...sweep(camera,home?-1:cam,s,!!course.night,cut,comfort?0:optics.blur*(1-rest)),pair:actor.root,second:rival.root,cut,dt:optics.still||guest?0:dt}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()

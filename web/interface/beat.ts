@@ -3,7 +3,7 @@
 // they are: apart is too soon, together is right, past each other is too late. With eight of
 // the last ten right the bars go, and with three of ten they come back. No page in here.
 import {St} from '../../content/ride-events'
-import {middle} from './legs'
+import {meets,middle} from './legs'
 export type Hit='met'|'soon'|'late'
 // What the page shows: how far the bars are apart, 1 at the most, below 0 past each other,
 // and what the last leg was. `still` while they stand for it: not for long, because the next
@@ -24,7 +24,7 @@ export class Beat{
   const d=this.to(s[7]%1),apart=d<0?d/past:Math.min(1,d/wide)
   if(leg>.9&&this.was<=.9&&canters){
    // More than half a stride before the next one is still the last one, and late.
-   const met=s[St.Beat]>.5,behind=d<0||d>.5,hit:Hit=met?'met':behind?'late':'soon'
+   const met=s[St.Beat]>=meets,behind=d<0||d>.5,hit:Hit=met?'met':behind?'late':'soon'
    this.stop={apart:met?0:d>.5?-1:apart,hit,from:t}
    this.last.push(met);if(this.last.length>of)this.last.shift()
    const n=this.last.filter(Boolean).length
