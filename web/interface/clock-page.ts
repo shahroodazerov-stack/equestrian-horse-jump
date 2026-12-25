@@ -76,5 +76,5 @@ export function clockWords():Two{
  const clean=extra&&placeIn(rows,t-extra),note=clean&&clean<place?tr`Rails cost ${extra} s. Without them you are ${ordinal(clean)}.`:next?tr`Next beside you: ${next.name}, ${(t-next.time).toFixed(2)} s ahead.`:tr`Nobody was ever quicker here.`
  const tight=holdsBack(aidsOf(app.cfg),{owed:extra,place,by:old===undefined?undefined:by})
  if(tight)row.splice(1,0,{act:'clock-turns',text:tr`Ride the turns yourself`})
- return {big:t.toFixed(2),sum:ordinal(place),gain,at:{waiting:false,open:false,rows:all},note:stays(r)||(tight?tr`The help for turns holds the horse back at speed. Without it you can be up to 2 s quicker.`:note),row}
+ return {big:t.toFixed(2),sum:ordinal(place),gain,at:{waiting:false,open:false,rows:all},note:stays(r)||(tight?tr`The help for turns holds the horse back at speed. Without it you can be about a second quicker.`:note),row}
 }
