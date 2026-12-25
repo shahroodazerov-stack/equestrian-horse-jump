@@ -10,7 +10,8 @@ import {checked,fresh} from '../../web/vault'
 const short=programs.find(p=>p.id==='short')!,event=programs.find(p=>p.id==='event')!
 // --- Which riding --------------------------------------------------------------------
 const s=create('short',0);ok.equal(ridingOf(s,short.stages[0]),rated);ok.equal(stagesOf(s),short.stages)
-ok.deepEqual(event.stages.map(c=>ridingOf(create('event',0),c)),[tested,older,rated,rated],'The dressage goes on the schooled horse, the country stays where it is')
+ok.deepEqual(event.stages.map(c=>ridingOf(create('event',0),c)),[tested,rated,rated,rated],'The dressage goes on the schooled horse, the country with the ring')
+{const begun={...create('event',0),v:25};ok.deepEqual(event.stages.map(c=>ridingOf(begun,c)),[tested,older,25,25],'What was begun on 25 ends on it')}
 s.fatigue=.14;ok.ok(tiredOf(s,short.stages[1])<.06&&tiredOf(s,short.stages[1])>.02,'A round in the legs is felt a little')
 // --- From a save ------------------------------------------------------------------------
 {

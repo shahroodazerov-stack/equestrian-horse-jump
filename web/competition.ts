@@ -57,9 +57,9 @@ export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Sessi
  for(let j=field.length-1;j>0;j--){let k=Math.floor(r()*(j+1));[field[j],field[k]]=[field[k],field[j]]}
  return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated,...(id==='dress'||id==='event'?{flat:tested}:{})}
 }
-// What this round is ridden on. The country stays where it is until Riding says that it may
-// move.
-export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode?undefined:s.v)??older
+// What this round is ridden on. The country moved with the ring when both got to 30: a
+// championship that was begun on 25 still gallops on the old one.
+export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode&&(s.v??0)<30?undefined:s.v)??older
 // How tired the horse starts, in the words of that riding.
 export const tiredOf=(s:Session,c:Course)=>ridingOf(s,c)===older?s.fatigue:strain(s.fatigue)
 export const convert=(score:number)=>Math.round((100-score)*15)/10
@@ -73,7 +73,10 @@ export const mean=(r:Result[])=>r.reduce((s,v)=>s+v.score,0)/r.length
 type Others={rail:number,better:number,steep:number,stop:number,shy:number,pace:number,swift:number,day:number}
 const others:Record<number,Others>={
  23:{rail:.12,better:.07,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.35,day:.5},
- 25:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4}
+ 25:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4},
+ // Ridden again on 30: a good rider wins the jumping in 14 of 100, a practised one in 30, whoever
+ // asks for no leg of his own in none. The numbers of 25 do that.
+ 30:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4}
 }
 export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  let r=rand(seed+q.bib*1234567),h=q.risk
