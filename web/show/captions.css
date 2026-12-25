@@ -14,11 +14,6 @@ body.hc #spoken{background:#000}
 /* The caption for sounds has this place. It moves above the voices. */
 .hud:has(>#spoken:not([hidden])) #caption{bottom:calc(var(--foot) + 10.1em + var(--spoken,0px))}
 .hud-off #spoken{display:none}
-/* One thing at a time. While words stand here nobody has to read that the take-off was good, nor the fence after
-   the next. And what a fence has cost comes before the words: they are there again when it has gone. */
-@media (prefers-reduced-motion:no-preference){.hud .nextup .row.p1{transition:transform .18s cubic-bezier(.2,.8,.3,1),opacity .25s}}
-.hud:has(>#spoken:not([hidden])) :is(#word:not(.fault),.nextup .row.p1){opacity:0}
-.hud:has(#word.show.fault)>#spoken{visibility:hidden}
 /* In a replay the strap is at the top and the bar for the time at the bottom. */
 .ride-ui~.hud #spoken{left:var(--edge);bottom:calc(var(--bar,30vh) + .6em)}
 /* On a touch screen the lower corners belong to the thumbs. The voices go to the
