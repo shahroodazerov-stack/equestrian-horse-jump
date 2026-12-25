@@ -18,6 +18,8 @@ import {settle} from './settle'
 import type {Lens,Stage} from './stage'
 import {doorway,indoors,thing} from './things'
 import {touch,type Hit} from './touch'
+import {lyingCoat} from '../homecoming/lying-coat'
+import {trodden} from '../homecoming/trodden'
 import {woolly} from '../homecoming/woolly-tail'
 
 export type NightSay='near'|'lies'|'tries'|'falls'|'again'|'allows'|'rubs'|'dry'|'nearly'|'stands'|'walks'|'wrong'|'finds'|'drinks'
@@ -54,12 +56,12 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  // Where it drinks, seen from where it was born.
  const goal:Goal=(()=>{const dx=mare.x+milk.x-bed.x,dz=mare.z+milk.z-bed.z,c=cos(bed.turn),s=sin(bed.turn);return {x:(dx*c-dz*s)/k,z:(dx*s+dz*c)/k,yaw:milk.turn-bed.turn}})()
  const straw=litter(few?600:2600);b.root.add(straw)
- // The straw of the barn is a stiff sheet a hand high. She stood in it to over the hooves, and the foal had no feet when it stood up at
- // last, which is what the night is about. Trodden, it is two fingers thick.
- const sheet=b.root.getObjectByName('room-straw');if(sheet){sheet.scale.y=.42;sheet.position.y=-.004}
+ // The foal had no feet when it stood up at last, which is what the night is about.
+ trodden(b.root)
  const hand=grip(set.world,set.camera,foal,{few}),head=eye(9),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
- woolly(foal,1)
+ // It had a tail like its mother's, and in the light of the lamp it was as orange as leather. Its first coat is mouse-brown wool.
+ woolly(foal,1,.40);const wool=lyingCoat(foal);wool.box(true,1)
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
  const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0,tall:0,aside:0}
  let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,damNose=V(),face=V(),h_=0
@@ -153,7 +155,8 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   }else last=undefined
   s.steps=clip(s.steps+(rubs?dt*5:-dt*3));goes.copy(b.at(mix(.02,.20,ease(clip(w/H-.6))),1.268+.002*sin(s.clock*1.5),-.010));const u=ease(s.steps),lift=.10*sin(PI*u)
   grips.copy(goes).lerp(yours,u).y+=lift;normal.copy(up).lerp(yourNormal,u).normalize()
-  const seen=(calm||s.came>3.4||!!o.still)&&!(s.mind>.05&&s.lean>.3&&u<.05&&false);hand.show(seen);hand.shape(u>.5?{brush:{by:1,round:.045}}:{wrap:{by:.7,round:.05},rest:.3},'fist');if(seen)hand.lay(grips,normal,1,{dt,hit:rubs?now:undefined});else hand.rest(dt)
+  // Once it is up there is nothing left to do for a hand, and the fist on the door was a grey lump at the edge of the picture, out of focus.
+  const seen=(calm||s.came>3.4||!!o.still)&&(s.t<moments.stands-2||u>.05)&&!(s.mind>.05&&s.lean>.3&&u<.05&&false);hand.show(seen);hand.shape(u>.5?{brush:{by:1,round:.045}}:{wrap:{by:.7,round:.05},rest:.3},'fist');if(seen)hand.lay(grips,normal,1,{dt,hit:rubs?now:undefined});else hand.rest(dt)
  }
  return {
   box:b,dam,foal,spot,get state(){return s},get lens(){return lens},get foalPose(){return foalPose},get damPose(){return damPose},get last(){return last},
@@ -166,7 +169,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   get kind(){return {quiet:s.allowed,dry:clip(s.rubbed/feel.rub)}},
   draw(w:number,h:number,cut=false){set.draw(lens,w,h,cut)},
   where(p:T.Vector3){const q=p.clone().project(set.camera);return [q.x,q.y] as const},
-  dispose(){hand.dispose();set.world.remove(spot,spot.target);spot.dispose();lamp.dispose();straw.geometry.dispose();(straw.material as T.Material).dispose();straw.dispose();set.remove(foal);set.remove(dam);b.dispose()}
+  dispose(){wool.dispose();hand.dispose();set.world.remove(spot,spot.target);spot.dispose();lamp.dispose();straw.geometry.dispose();(straw.material as T.Material).dispose();straw.dispose();set.remove(foal);set.remove(dam);b.dispose()}
  }
 }
 // Loose stalks over the bed, thick round the foal. They cross its legs, so that

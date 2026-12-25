@@ -178,8 +178,9 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  if(o.kind==='winter')air.multiplyScalar(.70)
  world.fog=new T.FogExp2(air,rig.haze);const bare=o.cold>.5,behind=backdrop(bare?winterWood(wood):wood,o,air,low,bare);if(!bare)closed(behind.material as T.ShaderMaterial);world.add(dome,behind)
  // Leaves and the wet: in June it is green to the ground, in January it is short and pale.
- // On a clear January morning there is hoar frost on every blade, thickest in the hollows and on what stands up.
- const pale=o.cold,rime=o.wet>.2?0:clip((pale-.55)/.35)*(o.kind==='winter'||o.kind==='dawn'?1:.7),b={rich:blend(blend(0x5f8733,0x7d7b45,pale*.85),0xa3aba4,rime*.55),pale:blend(blend(0x96a04e,0xa39562,pale*.9),0xccd2cf,rime*.62),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
+ // On a clear January morning there is hoar frost on every blade, thickest in the hollows and on what stands up. By noon the sun has
+ // taken it, and only a breath is left.
+ const pale=o.cold,rime=o.wet>.2?0:clip((pale-.55)/.35)*(o.kind==='winter'||o.kind==='dawn'?1:.7)*mix(.10,1,smooth(12,9.6,hour.at)),b={rich:blend(blend(0x5f8733,0x7d7b45,pale*.85),0xa3aba4,rime*.55),pale:blend(blend(0x96a04e,0xa39562,pale*.9),0xccd2cf,rime*.62),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[mix(.088,.215,rime),mix(.146,.232,rime),mix(.038,.205,rime)],ripe:[mix(.15,.46,rime),mix(.17,.48,rime),mix(.062,.47,rime)]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
  const relief=lie(b,field.trees,o.sun,plot),ground=(x:number,z:number)=>relief.height(x,-z)
  const root=new T.Group();root.name='Field';world.add(root)

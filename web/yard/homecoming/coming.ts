@@ -275,13 +275,14 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // The bed under him, and what goes up out of it: the faster he goes into it, the more.
  function straw(dt:number){
   into.copy(b.root.matrixWorld).invert();const d=s.doing,u=s.phase,rolling=d==='rolls',now=him.of(pose!,into,dt),glow=s.off<0?1:exp(-s.off*17);bed.step(dt,now)
-  chaff.lamp(b.at(...over_.at),way_.set(1,.84,.62),over_.dust*meter*glow)
+  chaff.lamp(b.at(...over_.at),way_.set(1,.74,.44),over_.dust*meter*glow)
+  // What goes up is chaff that one sees singly, and a haze so thin that he is seen through it. As thick as it was it was smoke.
   if(rolling)for(const {p:c,r:R,v} of now){
    const fast=v.length(),deep=bed.at(c.x,c.z)-(c.y-R);if(deep<-.03||fast<.25)continue
    // How much of him, how fast.
    const does=dt*R*min(fast,3)**1.5,out=way_.copy(v).setY(0)
    for(owes+=does*26;owes>1;owes-=1)bed.toss(V(c.x+(any()-.5)*2*R,bed.at(c.x,c.z)+.02,c.z+(any()-.5)*2.4*R),V(out.x*.8+(any()-.5)*1.6,.9+1.9*any()*min(1.4,fast),out.z*.8+(any()-.5)*1.6))
-   for(sheds+=does*44;sheds>1;sheds-=1){const at_=b.at(c.x+(any()-.5)*2.4*R,bed.at(c.x,c.z)+.05+.10*any(),c.z+(any()-.5)*2.6*R),push=V((any()-.5)*.7,.35+.75*any()*min(1.5,fast),(any()-.5)*.7);chaff.hang(at_,push,.20+.38*any(),3.4,.07+.06*any());chaff.glint(at_,push,4);chaff.glint(at_,push,3)}
+   for(sheds+=does*44;sheds>1;sheds-=1){const at_=b.at(c.x+(any()-.5)*2.4*R,bed.at(c.x,c.z)+.05+.10*any(),c.z+(any()-.5)*2.6*R),push=V((any()-.5)*.7,.35+.75*any()*min(1.5,fast),(any()-.5)*.7);chaff.hang(at_,push,.24+.46*any(),2.9,.022+.026*any(),.5);for(let i=0;i<4;i++)chaff.glint(at_,push,3+i*.4)}
   }
   // Out of the coat all over him at once. It stands round him as one cloud, thickest over the back, and hangs there
   // when he has long stopped.

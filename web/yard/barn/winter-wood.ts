@@ -47,7 +47,7 @@ export function winterWood(photo:HTMLImageElement):Canvas{
   for(let x=0;x<1024;x++){lift=lift*.86+(r()-.5)*.16;const tall=high(x/1024)/H*228,wood=clip((tall-16)/16);for(let y=0;y<228;y++){const up=(y0-y)/max(1,tall),keep=mix(1,1-clip((up-.10-lift)/.26)*.97,wood);img.data[4*(y*1024+x)+3]=255*keep}}
   k.putImageData(img,0,0);g.globalCompositeOperation='destination-in';g.drawImage(cut,0,0,W,H);g.globalCompositeOperation='source-over'}
  const kinds=['broad','slim','broad','birch','slim','broad','fir','slim','broad','bush','bush','bush'] as const,trees=kinds.map((k,i)=>tree(i+3,k)),r=rand(1207)
- for(const [step,size,colour,much] of [[25,.98,'#5d6268',.80],[34,.96,'#3f4145',.66],[52,.95,'#2a2624',.46],[88,.97,'#171311',.24]] as const){
+ for(const [step,size,colour,much] of [[50,.98,'#5d6268',.80],[74,.96,'#3f4145',.66],[104,.95,'#2a2624',.46],[150,1.02,'#171311',.24]] as const){
   const row=trees.map(t=>dyed(t,colour,much))
   for(let x=0;x<W;x+=step*mix(.55,1.5,r())){
    const tall=high(x/W);if(tall<70)continue
@@ -66,7 +66,10 @@ export function winterWood(photo:HTMLImageElement):Canvas{
 export function winterOaks(root:T.Object3D,plan:readonly {x:number,y:number,z:number,w:number,h:number,yaw:number}[],few:boolean,rime:number){
  const {group}=bareTrees(root,plan,few);group.name='Trees of the field'
  for(const o of group.children){
-  const g=(o as T.Mesh).geometry,c=g.attributes.color as T.BufferAttribute,p=g.attributes.position as T.BufferAttribute
+  const g=(o as T.Mesh).geometry,c=g.attributes.color as T.BufferAttribute,p=g.attributes.position as T.BufferAttribute,n=g.attributes.normal as T.BufferAttribute
+  // A twig is as thick as a pencil, and from the middle of the field that is a quarter of a point of the picture: the crown was
+  // a pollard. Drawn as thick as a thumb it is there, and as fine as it looks to the eye.
+  for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+.013*n.getX(i),p.getY(i)+.013*n.getY(i),p.getZ(i)+.013*n.getZ(i))
   for(let i=0;i<c.count;i++){
    const lies=clip((c.getX(i)-.12)/.68),x=p.getX(i),y=p.getY(i),z=p.getZ(i),thick=clip((1.1-Math.hypot(x,z))/.5)*clip((5-y)/3),rib=sin(Math.atan2(z,x)*23+1.7*sin(y*2.3)+.9*sin(y*7.1+x*5))
    const bark=mix(.052,.094,clip(.5+.5*rib*thick+.25*sin(i*12.9898)))*(1-.25*thick),frost=lies*rime*.26

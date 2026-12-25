@@ -10,7 +10,8 @@ export const woolOf=(weeks:number)=>1-clip((weeks-3)/17)
 // The weeks that belong to a body, by the share that its trunk has of the grown one in depth.
 export const woolIn=(deep:number)=>clip((.80-deep)/.26)
 const dock=V(-.917,1.506,0)
-export function woolly(l:Loose,young:number){
+// `short` is how much of its length is left to it.
+export function woolly(l:Loose,young:number,short=.66){
  if(young<=.02)return
  const root=l.root,long=root.getObjectByName('Tail') as T.Mesh|undefined,fine=root.getObjectByName('Tail strands') as T.Mesh|undefined,rump=(long??fine)?.parent,r=rand(4407+l.who.seed)
  if(!rump)return
@@ -26,6 +27,6 @@ export function woolly(l:Loose,young:number){
   const p=pose(t,w);if(!w.wag)return p
   // It hangs where it hung, and is shorter and as thick as before.
   const s=rump.scale.x;e.copy(rump.rotation);was.copy(dock).multiplyScalar(s).applyEuler(e)
-  rump.scale.set(s*mix(1,1.12,young),s*mix(1,.66,young),s*mix(1,1.42,young));by.copy(dock).multiply(rump.scale).applyEuler(e);rump.position.add(was).sub(by)
+  rump.scale.set(s*mix(1,1.12,young),s*mix(1,short,young),s*mix(1,1.42,young));by.copy(dock).multiply(rump.scale).applyEuler(e);rump.position.add(was).sub(by)
   return p}
 }
