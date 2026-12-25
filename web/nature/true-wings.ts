@@ -21,7 +21,7 @@ function blade(k:Kit,q:()=>number,x:number,z:number,a:number,h:number,l:number,w
 // The lobster claws themselves: bracts in two ranks along a zigzag stem, scarlet with a yellow edge, green at the tip.
 function claws(k:Kit,q:()=>number,x:number,z:number,h:number,a:number,ink:C,edge:C,hang:boolean,low:boolean){
  const ca=cos(a),sa=sin(a),n=low?4:hang?9:7,lean=.16*h,top:P=[x+lean*ca,h,z+lean*sa];k.beam([x,0,z],top,.034,L.plain,[.10,.17,.045])
- const step=hang?.105:.098;for(let i=0;i<n;i++){const e=i%2?1:-1,u=i/n,l=(hang?.17:.23)*(1-.55*u),y=hang?h-.10-step*i:h+step*i,cx=top[0]+(hang?.10+.05*sin(i):.012*e)*ca,cz=top[2]+(hang?.10+.05*sin(i):.012*e)*sa
+ const step=hang?.105:.098;for(let i=0;i<n;i++){const e=i%2?1:-1,u=i/n,l=(hang?.15:.18)*(1-.55*u),y=hang?h-.10-step*i:h+step*i,cx=top[0]+(hang?.10+.05*sin(i):.012*e)*ca,cz=top[2]+(hang?.10+.05*sin(i):.012*e)*sa
   // Each bract is a boat: two sides, open above, with the light through its rim.
   const out:P=[cx-sa*e*l,y+(hang?-.02:.11)*(1-.4*u),cz+ca*e*l],keel:P=[cx-sa*e*l*.40,y-.055,cz+ca*e*l*.40],rim=(f:number):P=>[cx-sa*e*l*.42+ca*f*.036,y+.060,cz+ca*e*l*.42+sa*f*.036],root:P=[cx,y-.02,cz],c=tone(ink,.85+.3*q())
   for(const f of [-1,1]){const r=rim(f);k.tri(root,keel,r,L.plain,c);k.tri(root,r,keel,L.plain,c);k.tri(keel,out,r,L.plain,mix3(c,edge,.35));k.tri(keel,r,out,L.plain,mix3(c,edge,.35));if(!low)k.beam(r,out,.010,L.plain,edge)}
@@ -34,7 +34,7 @@ export const heliconias=():Wing=>s=>{
   const n=n_(s,15,8);for(let i=0;i<n;i++){const a=i*2.39996+.5*q(),r=.10+.34*Math.sqrt(i/n),h=(1.55+1.05*q())*size;blade(k,q,r*cos(a),r*sin(a),a+.5*(q()-.5),h,(1.05+.45*q())*size,.155+.05*q(),.28+.42*q(),tone(greens[Math.floor(q()*4)],.85+.35*q()),low)}
   for(let i=0;i<n_(s,8,4);i++){const a=i*2.1+q(),r=.34+.26*q();claws(k,q,r*cos(a),r*sin(a),(red?.95+.75*q():1.55+.45*q())*size,a,red?[.62,.045,.022]:[.68,.33,.020],red?[.70,.40,.03]:[.42,.44,.06],!red,low)}
   // Last year's leaves hang dry about the foot.
-  for(let i=0;i<n_(s,7,3);i++){const a=q()*tau,r=.42+.2*q(),x=r*cos(a),z=r*sin(a),h=.5+.5*q();k.tri([x*.6,h,z*.6],[x*1.25-.07*sin(a),.03,z*1.25+.07*cos(a)],[x*1.25+.07*sin(a),.05,z*1.25-.07*cos(a)],L.plain,[.22,.155,.075]);k.tri([x*.6,h,z*.6],[x*1.25+.07*sin(a),.05,z*1.25-.07*cos(a)],[x*1.25-.07*sin(a),.03,z*1.25+.07*cos(a)],L.plain,[.20,.14,.07])}
+  for(let i=0;i<n_(s,5,2);i++){const a=q()*tau,r=.30+.2*q(),x=r*cos(a),z=r*sin(a),h=.5+.5*q();k.tri([x*.6,h,z*.6],[x*1.25-.07*sin(a),.03,z*1.25+.07*cos(a)],[x*1.25+.07*sin(a),.05,z*1.25-.07*cos(a)],L.plain,[.22,.155,.075]);k.tri([x*.6,h,z*.6],[x*1.25+.07*sin(a),.05,z*1.25-.07*cos(a)],[x*1.25-.07*sin(a),.03,z*1.25+.07*cos(a)],L.plain,[.20,.14,.07])}
  })
  clump(1.05,.05,1.12,true);clump(2.55,-.45,1.28,false);clump(3.55,.70,.92,true)
 }

@@ -27,16 +27,18 @@ export function dimness(r:Pick<Relief,'chart'|'cx'|'cz'|'x0'|'z0'>){
 // How far the lens opens in the deepest wood: times the light, stops for the shade alone, and how much higher the
 // darkest shade lies. `from` and `to` say how dim it is where that begins and where it is done.
 export const lids={from:.26,to:.62,open:.24,fill:.62,toe:.60,black:.46,ahead:7}
+// How much of that a land needs. Sand and the stony floor of an olive grove throw the light back up: there it is never dark.
+export const need:Record<string,number>={shore:.12,lavender:.25,blossom:.55,alps:.80,jungle:.90}
 export type Opened=Pick<Mood,'open'|'fill'|'toe'|'punch'>
 export const opened=(m:Opened,k:number):Opened=>({open:m.open*(1+lids.open*k),fill:m.fill+lids.fill*k,toe:(m.toe??1.7)-lids.toe*k,punch:[m.punch[0]*(1-.35*k),m.punch[1]*(1-lids.black*k)]})
 export function leafEye(sc:T.Object3D,r:Relief){
- const dim=dimness(r);let own:Opened|undefined,row:Mood|undefined,mine:Opened|undefined
+ const dim=dimness(r),share=need[r.c.land??'']??1;let own:Opened|undefined,row:Mood|undefined,mine:Opened|undefined
  return (camera:T.PerspectiveCamera)=>{
   const mood=sc.userData.mood as Mood|undefined;if(!mood)return
   // The mood belongs to the light. When it has put another one there, or turned this one, that is what we start from.
   if(mood!==row||!mine||mood.open!==mine.open||mood.fill!==mine.fill){row=mood;own={open:mood.open,fill:mood.fill,toe:mood.toe,punch:[...mood.punch]}}
   const m=camera.matrixWorld.elements,l=Math.hypot(m[8],m[10])||1
   // Where he looks, not where he stands: the picture is made of what lies before him.
-  mine=opened(own!,smooth(lids.from,lids.to,dim(camera.position.x-m[8]/l*lids.ahead,camera.position.z-m[10]/l*lids.ahead)));Object.assign(mood,mine)
+  mine=opened(own!,share*smooth(lids.from,lids.to,dim(camera.position.x-m[8]/l*lids.ahead,camera.position.z-m[10]/l*lids.ahead)));Object.assign(mood,mine)
  }
 }
