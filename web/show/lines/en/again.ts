@@ -89,7 +89,7 @@ export const again:Line[]=[
   a2:['Here’s {at}. | {She} ask{s} too early, look.',{...rail,why:'early'}],
   a3:['Back to {at}. | Just a hind leg. The rest of it’s fine.',{...rail,hind:true,is:none}],
   a4:['What’s wrong there, Isolde? | {He\'s} too flat, that’s all it is.',{...rail,why:['balance','turn']}],
-  a5:['There’s {at} again. | Yeah, that moved. That moved a lot.',{look:'touch',hard:true}],
+  a5:['Once more, {at}. | Yeah, that moved. That moved a lot.',{look:'touch',hard:true}],
   a6:['Lucky there? | Bit lucky, yeah.',{look:'touch'}],
   a7:['This is {at}. | Oh, that’s good. That’s really good.',{look:['turn','bold'],balanced:true}],
   a8:['Good jump, that. | It is. {He} makes it look small.',{look:['last','bold','turn'],daylight:true}]

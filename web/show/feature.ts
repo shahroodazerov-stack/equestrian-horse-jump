@@ -9,6 +9,9 @@ import {coreOf} from '../riding-core'
 import {onLoad} from '../view/load'
 import {Run} from '../run'
 import {ticket} from '../career'
+import {results,rounds} from '../career/memory'
+import {learned} from '../career/showday'
+import {trainer as hanneke} from '../interface/trainer'
 import {guestIn} from '../career/home/guest'
 import {twoRounds} from '../show'
 import {el} from '../ui'
@@ -27,7 +30,7 @@ import type {Said} from './commentary'
 import {fromCareer} from './from-career'
 import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
-import {gate} from './entrance'
+import {gate,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
 import {spokenWhy} from './replay/why'
@@ -35,12 +38,16 @@ import {entry,result} from './ring/announcer'
 import {Starter} from './ring/box'
 import {Welcome,welcome} from './ring/welcome'
 import type {Situation} from './situation'
+import {wordInLane,type Past} from './trainer/lane'
+import {hers} from './trainer/words'
 import {aloud,announcer,others,shelf,spotIn,trainer} from './voice/shared'
 import {lookAhead} from './way-out'
 import {Speaker} from './voice/speaker'
 
 let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,page='',stage='',turning=false
-const speaker=new Speaker(shelf,app.audio,()=>announcer.speaking||trainer.speaking),starter=new Starter(announcer,aloud),greeting=new Welcome(announcer,aloud)
+// What the trainer says in the lane, for the caption.
+let word:readonly Said[]=[]
+const speaker=new Speaker(shelf,app.audio,()=>announcer.speaking||trainer.speaking||gate.waits),starter=new Starter(announcer,aloud),greeting=new Welcome(announcer,aloud)
 // After the finish the two at the microphone have the first word, and all of it.
 others.talking=()=>speaker.speaking||over>0&&ended+(performance.now()-over)*.12<(words.at(-1)?.until??0)
 others.mare=()=>{const name=entryName(app.course,app.horse),own=app.disk.career?.state?.horses.find(h=>h.name===name);return app.course.entry&&own?own.sex===0:mares.includes(mounts.findIndex(m=>m[0]===name))}
@@ -58,6 +65,11 @@ function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
  return fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined)
 }
+// What Hanneke remembers of this horse, in a career.
+function past():Past|undefined{
+ const y=app.disk.career?.state,m=y?.memory,t=app.course.entry&&y&&ticket(app.disk.career!);if(!t||!m)return
+ const h=t.horse.id,one=t.stage?undefined:learned(app.disk.career!)?.then;return {rounds:rounds(m,{h}),results:results(m,{h}),fresh:t.horse.fresh,seen:one?.day===t.cls.day?one.fence:undefined}
+}
 // One picture of the caption after another, for as long as there are words.
 function turn(){
  if(!captions||!app.cfg.commentary){turning=false;captions?.clear();speaker.clear();return}
@@ -68,7 +80,8 @@ function turn(){
   // The pair waits while the deciding fence is shown again, and the words do not.
   const at=app.run.s[0]+(app.screen==='away'?extra():0)
   // While he is called in over the loudspeakers, the two at the microphone wait.
-  captions.step(app.opening&&announcer.speaking?[]:words,at)
+  const quiet=app.opening&&(announcer.speaking||gate.waits)
+  captions.step(quiet?gate.waits?word:[]:words,quiet?performance.now()*.12:at)
   // A replay speaks at its own pace only.
   if(app.screen!=='replay'||app.play&&app.seekSpeed===1)speaker.step(words,at);else speaker.stop()
   // He canters on after the finish, and what is left of the words goes with him to the page.
@@ -90,7 +103,7 @@ function unseen(all:readonly Said[],now:number):readonly Said[]{
  const rest=all.filter(s=>s.group!=='again'),next=rest[i];if(next){const by=next.at-Math.max(now,rest[i-1]?.until??0)-60;if(by>0)for(const s of rest.slice(i)){s.at-=by;s.until-=by}}
  return rest
 }
-const start=()=>{captions??=new Captions(en.voices);if(!turning){turning=true;requestAnimationFrame(turn)}}
+const start=()=>{captions??=new Captions({...en.voices,trainer:hanneke} as typeof en.voices);if(!turning){turning=true;requestAnimationFrame(turn)}}
 function replayed(r:Ride):readonly Said[]{
  if(!wanted())return []
  speak(aloud()?shelf.spoken:undefined);void shelf.warm()
@@ -102,7 +115,7 @@ onRide({
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
   if((course.mode===0||course.mode===3)&&!course.land&&!skillOf(course)&&!isLine(course))lookAhead(course)
   // Nobody announces a pair that is already on its way: that is practice.
-  announcer.stop();starter.stop();trainer.clear();gate.call=undefined;if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
+  announcer.stop();starter.stop();trainer.clear();gate.call=gate.word=undefined;gate.waits=false;word=[];if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
   if(!inClass()||run.s[0]>0)return
   const s=situation();if(!s)return
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
@@ -110,6 +123,14 @@ onRide({
   // The loudspeakers say who comes in, once: not when he tries again.
   const [call,told]=entry(s),called=app.opening&&aloud()&&announcer.long(call,told)!==undefined
   if(called)gate.call=()=>void announcer.say(call,told)
+  if(app.opening&&aloud()&&walksOut()){
+   void shelf.warm('trainer')
+   gate.word=()=>{
+    const text=wordInLane(s,course,past()),say=others.mare()?hers(text):text,long=trainer.tell(say),now=performance.now()*.12
+    if(long&&wanted()){word=[{id:'lane',voice:'trainer' as never,text:say,at:now,until:now+long*120+40,group:'who',on:'open',gate:0}];start()}
+    return long
+   }
+  }
   if(!wanted())return
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
   booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
