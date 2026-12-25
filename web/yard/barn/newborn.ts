@@ -9,6 +9,7 @@ import {bearingToe} from '../../hoof'
 import {V,clip,mix} from '../../mesh'
 import {ease,shaping,type Build,type Shape,type Pose} from '../loose'
 import {partOf} from '../growth'
+import {lay} from './lying'
 
 const {PI,sin,cos,acos,sqrt,abs,min,max,hypot,atan2,exp}=Math
 // A newborn beside its dam, as shares of a grown horse.
@@ -18,7 +19,7 @@ export const newborn:Build={trunk:[.46,.46,.42],neck:.50,head:.58,ear:.68,leg:.8
 // `down` 0 has the leg folded under the body, 1 has the foot on the ground, `x`
 // and `z` metres from where it would stand by itself, `up` off the ground.
 export type Leg={down:number,x:number,z:number,up:number}
-export type Stance={front:number,rear:number,roll:number,x:number,z:number,yaw:number,legs:[Leg,Leg,Leg,Leg]}
+export type Stance={front:number,rear:number,roll:number,x:number,z:number,yaw:number,legs:[Leg,Leg,Leg,Leg],rests?:1|-1}
 const chest=V(-.02,1.10,0),lie=.262,ahead=.30,behind=-.40
 const at=(p:T.Vector3,q:T.Quaternion,about:T.Vector3)=>new T.Matrix4().compose(p.clone().sub(about.clone().applyQuaternion(q)),q,V(1,1,1))
 // Holds back softly instead of stopping at a limit.
@@ -28,13 +29,14 @@ const limits=[{a:1.46,b:.33},{a:1.12,b:.20}]                    // how far stifl
 export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
  // What lies flat was measured on a foal. A grown horse has a longer and a deeper trunk over the same legs.
  const more=shape.trunk.elements[5]/(newborn.trunk[1]/newborn.leg),far_=shape.trunk.elements[0]/(newborn.trunk[0]/newborn.leg)
- const high=(k:number)=>mix(lie*more,chest.y,k),yF=high(s.front),yR=high(s.rear),pitch=atan2(yF-yR,ahead-behind),q=new T.Quaternion().setFromEuler(new T.Euler(s.roll,s.yaw,pitch,'YZX'))
+ // Older ones sink deeper into the grass: the trunk of a yearling would hang a hand's breadth over it. Measured on the skin.
+ const sinks=s.rests?.055+.38*(shape.trunk.elements[5]-.583):0,high=(k:number)=>mix(lie*more-sinks,chest.y,k),yF=high(s.front),yR=high(s.rear),pitch=atan2(yF-yR,ahead-behind),q=new T.Quaternion().setFromEuler(new T.Euler(s.roll,s.yaw,pitch,'YZX'))
  // On its side it lies a little flatter than on its chest.
  const y=mix(yR,yF,(chest.x-behind)/(ahead-behind))-.035*(1-ease(max(s.front,s.rear)*3))*ease(abs(s.roll)/.8)
  const trunk=at(V(chest.x+s.x,y,s.z),q,chest),side=clip(s.roll/.35,-1,1),low=1-ease(s.rear*1.6)
  const croup=V(-.495,1.387,0).applyMatrix4(shape.trunk),hips=trunk.clone().multiply(at(croup,new T.Quaternion().setFromEuler(new T.Euler(.30*side*low,0,.10*low)),croup))
  const limbs:T.Matrix4[][]=[],shoulders:T.Vector3[]=[],soles:T.Matrix4[]=[],points:T.Vector3[][]=[],turn=new T.Quaternion().setFromAxisAngle(V(0,1,0),s.yaw);let slip=0
- const deep=shape.trunk.elements[5]
+ const deep=shape.trunk.elements[5],side_=s.rests??1
  for(let i=0;i<4;i++){
   const fore=i%2===1,own=i<2?-1:1,[H,A,B,C,D]=landmarks(i),body=fore?trunk:hips,h=H.clone().applyMatrix4(shape.trunk),l=s.legs[i],on=ease(l.down),root=h.clone().add(V(0,0,own*(fore?.066:.022)*(1-on))).applyMatrix4(body)
   const a=H.distanceTo(A)*deep,b=A.distanceTo(B),c=B.distanceTo(C),lim=limits[+fore]
@@ -46,8 +48,10 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
   // both hind legs on the side that the belly shows.
   const outer=own*-side,fold=fore?V(.30+.03*own,.085,own*.165-.05*side):V(-.29+.06*outer,.075+.045*max(0,-outer),own*.14-.19*side)
   if(far_!==1||more!==1){fold.x*=far_;fold.z*=mix(1,more,.6)}
+  if(s.rests)fold.y+=.045
   fold.applyQuaternion(turn).add(V(s.x,0,s.z));if(fore)fold.y+=max(0,root.y-.42)*.9;else fold.y+=max(0,root.y-.46)*.8
-  const end=fold.lerp(rest,on);end.y+=.05*sin(PI*on)
+  // Under a trunk so low a foot goes round its elbow and not through it.
+  const end=fold.lerp(rest,on);if(s.rests)end.z+=own*.13*sin(PI*on);else end.y+=.05*sin(PI*on)
   const d=end.clone().sub(root);let far=d.length();const most=a+(b+c)*.992;d.divideScalar(far)
   const reach=soft(far,most,.03);if(far-reach>slip&&on>.98)slip=far-reach;far=reach;end.copy(root).addScaledVector(d,far)
   // The plane of the leg holds hip and foot and lies along the body.
@@ -57,10 +61,27 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
   const free=acos(clip((a*a+far*far-(fore?.783:.812)**2)/(2*a*far),-1,1)),need=(e:number)=>acos(clip((a*a+far*far-e*e)/(2*a*far),-1,1))
   const angle=clip(soft(free,mix(lim.a,fore?.95:1.30,on),.25),need(lim.b),need((b+c)*.996)),w=fore?-1:1
   const p1=put(a*cos(angle),w*a*sin(angle)),e=end.clone().sub(p1),g=min(e.length(),(b+c)*.9995);e.normalize();const k=acos(clip((b*b+g*g-c*c)/(2*b*g),-1,1)),v=n.clone().cross(e),p2=p1.clone().addScaledVector(e,b*cos(k)).addScaledVector(v,-w*b*sin(k))
-  const z=V(0,0,1),link=(from:T.Vector3,to:T.Vector3,p:T.Vector3,q:T.Vector3)=>{const m=basis(q.clone().sub(p).normalize(),n).multiply(basis(to.clone().sub(from).normalize(),z).transpose());return m.setPosition(q.clone().sub(to.clone().applyMatrix4(m)))}
-  const upper=link(H,A,root,p1),lower=link(A,B,p1,p2),cannon=link(B,C,p2,end)
+  // At rest it folds its legs as the grown ones do, bone after bone: elbow at the chest, knee out in front, and both
+  // hind feet out on the side that the belly shows. The nearer a foot is to the ground, the more it goes its own way.
+  const bent=s.rests?1-ease(on/(fore?.55:.9)):0,out=[n,n.clone(),n.clone()]
+  if(bent>0){
+   const own_=side_<0,f=lay.fold[own_?i:i^2],m=own_?1:-1,line=[p1,p2,end];let from=root
+   const was=[p1.clone().sub(root),p2.clone().sub(p1),end.clone().sub(p2)]
+   line.forEach((p,j)=>{
+    const long=[a,b,c][j],before=j?f.at[j-1]:fore?[.69,.4,-.17]:[-.75,.42,-.15],go=V(f.at[j][0]-before[0],0,(f.at[j][2]-before[2])*m).normalize(),y=clip((f.at[j][1]+(j?.012:.03)-from.y)/long,-.97,.97)
+    const d=go.multiplyScalar(sqrt(1-y*y)).setY(y).lerp(was[j].divideScalar(was[j].length()),1-bent).normalize();p.copy(from).addScaledVector(d,long);from=p
+    const w=V(f.out[j][0],f.out[j][1],f.out[j][2]*m).multiplyScalar(own).normalize();out[j]=n.clone().lerp(w,bent);out[j].addScaledVector(d,-out[j].dot(d)).normalize()})
+  }
+  const z=V(0,0,1),link=(from:T.Vector3,to:T.Vector3,p:T.Vector3,q:T.Vector3,n:T.Vector3)=>{const m=basis(q.clone().sub(p).normalize(),n).multiply(basis(to.clone().sub(from).normalize(),z).transpose());return m.setPosition(q.clone().sub(to.clone().applyMatrix4(m)))}
+  const upper=link(H,A,root,p1,out[0]),lower=link(A,B,p1,p2,out[1]),cannon=link(B,C,p2,end,out[2])
   // A foot in the air hangs from the fetlock, folded a little.
-  const loose_=new T.Quaternion().setFromRotationMatrix(cannon).multiply(new T.Quaternion().setFromAxisAngle(z,fore?-.75:-.55)),flat=new T.Quaternion().setFromRotationMatrix(planted),foot=at(end,loose_.slerp(flat,on),C)
+  const loose_=new T.Quaternion().setFromRotationMatrix(cannon).multiply(new T.Quaternion().setFromAxisAngle(z,fore?-.75:-.55)),flat=new T.Quaternion().setFromRotationMatrix(planted)
+  let turned_=loose_.slerp(flat,on)
+  if(s.rests){
+   const f=lay.fold[side_<0?i:i^2],m=side_<0?1:-1,way=D.clone().sub(C).normalize(),go=fore?ease((on-.50)/.50):on,d=V(f.at[3][0]-f.at[2][0],f.at[3][1]-f.at[2][1],(f.at[3][2]-f.at[2][2])*m).normalize().lerp(way.clone().applyQuaternion(flat),go).normalize()
+   const nn=V(f.out[3][0],f.out[3][1],f.out[3][2]*m).multiplyScalar(own).normalize().lerp(z.clone().applyQuaternion(flat),go);nn.addScaledVector(d,-nn.dot(d)).normalize();const zz=z.clone().addScaledVector(way,-way.dot(z)).normalize()
+   turned_=new T.Quaternion().setFromRotationMatrix(basis(d,nn).multiply(basis(way,zz).transpose()))}
+  const foot=at(end,turned_,C)
   limbs.push([upper,lower,cannon,foot]);points.push([root,p1,p2,end,D.clone().applyMatrix4(foot)]);shoulders.push(H.clone().applyMatrix4(body));soles.push(foot.clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))
  }
  return {trunk,hips,limbs,shoulders,soles,points,pitch,roll:s.roll,yaw:s.yaw,slip}
@@ -163,6 +184,15 @@ export function moment(t:number,goal:Goal={x:.4,z:.3,yaw:.4}):Moment_{
  return {front:g('front')+sway*.014*wave(t*1.3,3)+.004*w*sin(47*t),rear:g('rear')+sway*.012*wave(t*1.2,7)+.004*w*sin(43*t+1),roll:g('roll')+sway*.055*wave(t,1)+.05*beat*(1-walked*.6),
   x:b.x+start.x*left+sway*.022*wave(t*.8,5),z:b.z+start.z*left+sway*.030*wave(t*.9,2)+.022*beat,yaw:b.yaw+sway*.035*wave(t*.7,4),legs,level:g('level'),shake:g('shake'),limp:g('limp'),wobble:w,going:on&&walked<1?1:0}
 }
+// Half a year later it is one movement. It folds up beside its mother, `t` seconds since it began, and
+// gets up again after `long`, forelegs first, that one before the other which has less on it. What comes back is a stance and how far it is down.
+export function curls(t:number,long:number,side:1|-1):Stance&{press:number,pull:number}{
+ const e=(from:number,l:number)=>ease((t-from)/l),b=(from:number,l:number)=>ease((t-long-from)/l),heave=(from:number,l:number)=>{const u=clip((t-long-from)/l),x=(u-.10*(1-exp(-u/.10)))/(.90+.10*exp(-10));return 1-(1-x)**2.4}
+ const front=(1-ease(clip((t-.10)/1.05)**1.3))+.62*heave(.62,.55)+.38*b(1.15,.55),rear=(1-.35*e(.45,.55)-.65*clip((t-.95)/.42)**1.7)+heave(1.05,.62)
+ const leg=(i:number):Leg=>{const fore=i%2===1,k=i>>1,own=i<2?-1:1,folds=fore?e(.05+.12*k,.55):e(.92+.08*k,.42),out=fore?b(own===side?.38:.02,.64):b(own===side?.84:.74,.34),x=fore?.36*out*(1-b(1.0,.75)):.16*out*(1-b(1.15,.6));return {down:1-folds+out,x,z:own*(fore?.02:.03)*out*(1-b(1.2,.6)),up:0}}
+ return {front:clip(front),rear:clip(rear),roll:side*.30*e(.75,.75)*(1-b(.10,.80)),x:.10*b(.70,.6)*(1-b(1.35,.6)),z:0,yaw:0,legs:[leg(0),leg(1),leg(2),leg(3)],rests:side,press:1-max(clip(front),clip(rear)),pull:-.18*b(.15,.45)*(1-b(.62,.30))+.16*b(.62,.35)*(1-b(1.0,.35))-.24*b(.95,.35)*(1-b(1.40,.55))}
+}
+export const curled=2.2
 // The next moment at which it may wait, after `t`.
 export const nextRest=(t:number)=>rests.find(r=>r>t-1e-6)
 export {hypot,sqrt,shaping}

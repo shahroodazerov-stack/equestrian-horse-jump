@@ -33,5 +33,8 @@ export const watch=(t:number,country=false)=>country?minutes(t):seconds(t)
 export const ridden=(c:Course,i:number,wide:boolean)=>!!c.g[i].alt===(wide&&(!!c.g[i].alt||!!c.g[i+1]?.alt))
 // The gates of the fence that gate i belongs to: one, or 6A 6B 6C.
 export const partsOf=(c:Course,i:number,wide=false)=>c.g.map((_,k)=>k).filter(k=>c.g[k].k&&c.g[k].num===c.g[i].num&&ridden(c,k,wide))
+// A fence of rails as a sign: one row of rails, or one with a second behind it. Nobody has to
+// know the word "oxer" to see that this one is wide.
+export const signOf=(g:Gate)=>g.k!==1?'':`<svg class="sign" viewBox="0 0 ${g.l?31:22} 22" width="${g.l?31:22}" height="22" aria-hidden="true"><path d="M2 21V5M20 21V5M2 9H20M2 13.5H20M2 18H20${g.l?'M29 18.5V2.5M20 6.5H29M20 11H29':''}"/></svg>`
 // The one figure of a fence that is read at a canter: how high, or how wide the water.
 export const tallOf=(g:Gate)=>g.k===2||g.k===6?g.l.toFixed(2)+' m':g.h?g.h.toFixed(2):''

@@ -32,6 +32,8 @@ export function meant(q:{faults:number,time:number},mine?:{faults:number,time:nu
  if(q.faults!==mine.faults)return q.faults>mine.faults?tr`You lead by ${by(q.faults-mine.faults)}`:tr`${by(q.faults-mine.faults)} ahead of you`
  return q.time===mine.time?tr`The same time as you`:q.time>mine.time?tr`You lead by ${gap} s`:tr`${gap} s ahead of you`
 }
+// Whether he is in front of you with it.
+export const passes=(q:{faults:number,time:number},mine:{faults:number,time:number})=>q.faults===mine.faults?q.time<mine.time:q.faults<mine.faults
 // The canter strides between two fences, counted as at the gate: from the landing to the
 // next take-off, by the hind foot that begins each stride. What is kept is the last line
 // that somebody could ride again: not inside a combination and no longer than eight.

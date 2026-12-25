@@ -5,7 +5,7 @@
 // The dark line at the foot of it belongs to web/light/contact.ts.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
-import {groundAt} from '../../content/courses'
+import {standOn} from '../wild-relief'
 import {wet} from '../impacts'
 
 const {sin,cos,min,max}=Math
@@ -28,7 +28,7 @@ export function footIn(c:Course){
 export function treadAt(c:Course,s:Float32Array){
  const dx=sin(s[3]),dz=cos(s[3]),x=s[1],z=-s[2]
  soles.soleAt.value.forEach((o,i)=>{
-  const a=s[48+4*i],b=s[50+4*i],u=x+dx*a+dz*b,w=z-dz*a+dx*b,y=c.mode===2?groundAt(c,u,-w):0
+  const a=s[48+4*i],b=s[50+4*i],u=x+dx*a+dz*b,w=z-dz*a+dx*b,y=c.mode===2?standOn(c,u,-w):0
   if(wet(c,u,-w)){o.set(u,-99,w,0);return}
   o.set(u,y,w,1-ease(.004,.035,s[33]+s[49+4*i]-y))
  })

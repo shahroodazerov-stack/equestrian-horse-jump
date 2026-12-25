@@ -7,17 +7,17 @@ import {traitsOf} from '../../content/horses'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
 import {newest} from '../../web/riding-core'
-import {aids,module29} from '../riding/dressage'
+import {aids,module31} from '../riding/dressage'
 import {seen,strides,travel,type Line} from './body'
-export type Figure={name:string,kind:number,gait:number,from:number,to:number}
+export type Figure={name:string,kind:number,gait:number,from:number,to:number,ready:number} // ready: the last tick in another gait
 export const kinds:Record<string,string>={'2/1':'piaffe','2/2':'passage','2/7':'collected trot','2/0':'working trot','2/6':'extended trot','3/7':'collected canter','3/0':'working canter','3/6':'extended canter','3/3':'pirouette','1/0':'medium walk','1/6':'extended walk'}
 export function tested({id='special',horse=0,start=2,ride}:{id?:string,horse?:number,start?:number,ride?:object}={}){
- const wasm=module29(),c=dressage(id,id),make=(rec?:any)=>new Run(wasm,c,0,rec?.help??0,0,rec?.start??start,rec,{version:newest(1),mount:{...neutral,...traitsOf(horse)}})
- const r=make(),hand=aids(),figures:Figure[]=[];let from=0,at=0
+ const wasm=module31(),c=dressage(id,id),make=(rec?:any)=>new Run(wasm,c,0,rec?.help??0,0,rec?.start??start,rec,{version:newest(1),mount:{...neutral,...traitsOf(horse)}})
+ const r=make(),hand=aids(),figures:Figure[]=[];let from=0,at=0,ready=0
  while(!r.finished&&r.s[0]<120*700){
   const j=r.judge!,m=j.m;if(!m)break
-  const x=empty();hand(r.s,j,m,x,undefined as never);r.step(x)
-  if(j.index>at){figures.push({name:m.name,kind:m.special,gait:m.gait,from,to:r.s[0]});from=r.s[0];at=j.index}
+  const x=empty();hand(r.s,j,m,x,undefined as never);r.step(x);if(j.index===at&&r.s[6]!==m.gait)ready=r.s[0]
+  if(j.index>at){figures.push({name:m.name,kind:m.special,gait:m.gait,from,to:r.s[0],ready});from=ready=r.s[0];at=j.index}
  }
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c
  return {run:make(d),figures}
@@ -36,7 +36,8 @@ export async function measured(o:Parameters<typeof tested>[0]&{most?:number}={})
  const {run,figures}=tested(o),s=run.s,look=await seen(run,{style:0}),rows:Record<string,Row[]>={}
  for(const f of figures){
   const kind=kinds[f.gait+'/'+f.kind];if(!kind||(rows[kind]?.length??0)>=(o.most??8))continue
-  const from=f.from+Math.round(Math.min(240,(f.to-f.from)*.35)),l:Line[]=[],at=new Map<number,number[]>()
+  // Not the steps in which he comes out of another gait: those are the transition.
+  const from=Math.max(f.from+Math.round(Math.min(240,(f.to-f.from)*.35)),f.ready>f.from?f.ready+240:0),l:Line[]=[],at=new Map<number,number[]>()
   for(let t=from;t<Math.min(f.to-60,from+360);t+=2){l.push(look(t));at.set(t,[s[1],s[2]])}
   for(const c of strides(l)){
    const on=(g:(q:Line)=>number)=>travel(c,g),v=mean(c.map(q=>q.v)),seconds=c.length/60,a=at.get(c[0].tick)!,b=at.get(c.at(-1)!.tick)!

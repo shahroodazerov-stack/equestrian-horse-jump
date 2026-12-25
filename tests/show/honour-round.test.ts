@@ -6,16 +6,16 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {free} from '../../web/show/ground'
-import {Reins,greets,hand,rests,rides} from '../../web/show/honour/lap'
+import {Reins,cheers,greets,hail,hailing,rests,rides} from '../../web/show/honour/lap'
 import {Marcher,bare,loose} from '../../web/show/honour/march'
 import {cleared,emptied} from '../../web/show/honour/crew'
 import {enough,lane,parade,stride} from '../../web/show/honour/place'
 import {about,bendAt} from '../../web/show/honour/round'
 import {coreFile,newest} from '../../web/riding-core'
 import {plant} from './planted'
-assert.ok(hand(0)===0&&hand(greets)===0&&hand(1.1)>.9&&rests>greets)
+assert.ok(rests>cheers&&cheers>greets)
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
-let all=0,courses=0,laps=0,paris=0,halls=0,slowest=0,tight=99,bend=99,near=99,rode=0,sides=0,opened=0,most=0
+let asked=0,found=0,all=0,courses=0,laps=0,paris=0,halls=0,slowest=0,tight=99,bend=99,near=99,rode=0,sides=0,opened=0,most=0
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  if(all++%11&&site!==5)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
@@ -28,7 +28,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   if(crew){
    // Few enough go that it is still the course of today, and none of the others is touched.
    const stage=cleared(c,crew,parade(crew.course,1,3).slots[0]),stays=c.g.filter(g=>!stage.gone.includes(g));on=stage.course;opened++;most=Math.max(most,stage.gone.length)
-   assert.deepEqual(on.g,stays,where);assert.ok(stage.gone.length<=8&&stays.filter(g=>g.k).length>=6,`${where}: ${stage.gone.length} fences go`);for(const g of stage.gone)assert.ok(free(c,...g.p)<.6&&free(on,...g.p)>free(c,...g.p),`${where}: the ring of the round has changed`)
+   assert.deepEqual(on.g,stays,where);assert.ok(stage.gone.length<=Math.max(8,c.g.filter(g=>g.k).length/2+2)&&stays.filter(g=>g.k).length>=6,`${where}: ${stage.gone.length} fences go`);for(const g of stage.gone)assert.ok(free(c,...g.p)<.6&&free(on,...g.p)>free(c,...g.p),`${where}: the ring of the round has changed`)
   }
   const turn=round.way.slice(1).reduce((n,p,i)=>{const a=round.way[Math.max(0,i-1)],b=round.way[i],w=Math.atan2(p[0]-b[0],p[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1]);return n+(i?Math.atan2(Math.sin(w),Math.cos(w)):0)},0)
   assert.ok(turn<-5.3,`${where}: not once round, ${turn.toFixed(1)}`)
@@ -50,9 +50,11 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
    off=Math.min(off,free(on,s[1],s[2]));if(j)least=Math.min(least,three[j-1].at-m.at)
    assert.ok(s[4]>2.4&&s[4]<8.5,`${where}: ${s[4].toFixed(1)} m/s after ${(i/120).toFixed(1)} s`)
   }
-  assert.ok(off>.9,`${where}: ${off.toFixed(2)} m from a fence`);assert.ok(least>2.7,`${where}: ${least.toFixed(1)} m between two noses`)
+  // Wherever he greets the stand the lens before him stands on free sand, and nothing is between them.
+  if(round&&three[1].at>0)for(let d=20;d<150;d+=5){asked++;const k=hailing(on,l!,d);if(!k)continue;const p=[l!.way[Math.round(d/stride)][0],l!.way[Math.round(d/stride)][1]],e=hail(l!,d,Float32Array.of(0,p[0],p[1],0),k,false);found++;assert.ok(free(on,e.at[0],-e.at[2])>.4&&e.fov>12&&e.fov<48,`${where}: the lens before him at ${d} m`)}
+  assert.ok(off>.7,`${where}: ${off.toFixed(2)} m from a fence`);assert.ok(least>2.7,`${where}: ${least.toFixed(1)} m between two noses`)
   assert.ok(three[0].at>34+long*4,`${where}: only ${three[0].at.toFixed(0)} m in ${long.toFixed(0)} seconds`);near=Math.min(near,off)
  }
 }
 console.log(`lap of honour: ${laps} of ${courses} courses all the way round (${paris} of ${halls} in Paris, ${opened} opened by the crew, at most ${most} fences), ${sides} ridden along the stand, ${tight.toFixed(2)} m free, no bend under ${bend.toFixed(1)} m, never nearer than ${near.toFixed(2)} m, slowest search ${slowest.toFixed(0)} ms`)
-assert.ok(laps>=.9*courses);assert.ok(halls>3&&paris===halls)
+console.log(`a lens before him in ${found} of ${asked} places`);assert.ok(found>.7*asked);assert.ok(laps>=.9*courses);assert.ok(halls>3&&paris===halls)

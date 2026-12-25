@@ -1,64 +1,68 @@
-// Who has the reins and rides past a fence, or on into the country, has an arrow at the edge of
-// the picture and nothing that says which key brings him there. This sees that he is lost: the way
-// to go lies well to one side, and for a while his hand has not asked for that side. From then on
-// it leads him back until he looks along the line. No page in here.
-import type {Course,Gate,P} from '../../content/courses'
-import {ahead,angle} from '../sim'
-type Track=Pick<Course,'g'>
-export const astray={off:.9,wide:.5,home:.3,waits:1.8,line:6,room:14}
-// The smallest circle at this pace, by its radius in metres, as in followLine of web/sim.ts.
-const circle=(v:number)=>v/Math.min(1.21,5.95/Math.max(1,v))
-// Where the line goes over each fence. It may cross itself, so each one is looked for after the last.
-function crossings(course:Track,path:P[]):Map<Gate,number>{
- const out=new Map<Gate,number>();let from=0
- for(const g of course.g){
-  let at=-1,best=16
-  for(let i=from;i<path.length;i++){const q=path[i]!,d=(q[0]-g.p[0])**2+(q[1]-g.p[1])**2;if(d<best){best=d;at=i}else if(at>=0&&d>best+100)break}
-  if(at>=0){out.set(g,at);from=at}
- }
- return out
-}
+// Whether the horse has left his line, and which way back. Somebody new doesn't know that
+// he steers: the horse canters straight on into the flowers, and nothing on the page says
+// why. So after some seconds beside the line it names the key and the fence, and goes on
+// until he comes round. After a run-out it says that this fence is still to be jumped.
+// Pure geometry on the state of the ride, so that a test can ride it.
+import type {P} from '../../content/courses'
+import {ahead,angle,nearest} from '../sim'
+type Fence={readonly p:P,readonly d:P}
+export type Way=-1|1 // to the left, to the right
+export type Asks={turn:0|Way,back:boolean} // back: he ran past it, and 0 is straight on
+const {abs,hypot,atan2}=Math
+// How far beside the line counts, in the ring and in the country, and for how long. Whoever
+// steers for the first time, or has not touched the reins yet, is told sooner.
+const far=[4.5,10],patience=4.5,near=[2.5,4],soon=.8
+// The sand on which he can turn, from the middle, and the most and the least room before a fence.
+// How far beside its line he goes back, for half a circle on to it. A gallop needs more.
+const sand=[37,51],most=13,least=6,wide=[13,24]
 export class Astray{
- private since=-1;private side=0;private last=0;private loop=0
- private of?:P[];private over=new Map<Gate,number>()
- // The place to ride to. Along the line while the fence is still in front. Who has passed it, or
- // stands too close beside it, rides a loop first: back past it with room to the side, and in again.
- goal(s:ArrayLike<number>,course:Track,path:P[],j:number):P|undefined{
-  if(this.of!==path){this.of=path;this.over=crossings(course,path)}
-  const here=path[j],g=course.g[s[24]!];if(!here)return
-  const off=Math.hypot(here[0]-s[1]!,here[1]-s[2]!),v=s[4]!,r=circle(v),reach=Math.max(6,v*1.2,off*1.2)
-  if(!g)return ahead(path,j,reach)
-  const x=s[1]!-g.p[0],z=s[2]!-g.p[1],before=-(x*g.d[0]+z*g.d[1]),beside=x*g.d[1]-z*g.d[0],at=this.over.get(g)??-1
-  const near=Math.hypot(x,z)<60
-  if(near&&(at<0||j>=at||off>astray.line)){
-   const room=astray.room+Math.min(1.5*r,Math.abs(beside))
-   if(!this.loop&&before<room*.6&&Math.abs(beside)>Math.max(1,before*.45))this.loop=beside>0?1:-1
-   if(this.loop&&before>room)this.loop=0
-   const back=this.loop?-astray.room-2*r:-Math.max(5,before-Math.max(8,Math.abs(beside)*1.2)),out=this.loop*2*r
-   return [g.p[0]+g.d[0]*back+g.d[1]*out,g.p[1]+g.d[1]*back-g.d[0]*out]
+ steered=0 // seconds that he has steered with his own hand
+ off=0     // seconds beside the line
+ // `fresh`: he has never steered a whole round.
+ constructor(private readonly fresh=false){}
+ private lost=0;private tick=-1;private past:0|Way=0;private turn:Way=1;private told=false;private far=false
+ private of?:Fence;private at=0 // the fence that comes next, and where the line goes over it
+ // He got past the fence, on its left or on its right side seen from the saddle.
+ ranOut(side:number){this.far=false;this.past=side<0?-1:1;this.turn=side<0?1:-1}
+ jumped(){this.past=0}
+ // So much room there is before it, inside the boards.
+ private room(g:Fence){let r=most;while(r>least&&(abs(g.p[0]-(r+4)*g.d[0])>sand[0]||abs(g.p[1]-(r+4)*g.d[1])>sand[1]))r--;return r}
+ // With the goal behind him one way is as good as the other: he keeps the one he has, unless
+ // the boards are on that side.
+ private side(s:Float32Array,to:P,ring=false){
+  const e=angle(atan2(to[0]-s[1],to[1]-s[2])-s[3])
+  if(ring&&abs(e)>2&&(abs(s[1])>30||abs(s[2])>45))this.turn=angle(atan2(-s[1],-s[2])-s[3])<0?-1:1
+  else if(abs(e)<2.6)this.turn=e<0?-1:1
+  return abs(e)
+ }
+ // `hand` is his own steering, `path` the line and `j` the point of it that is next to him.
+ look(s:Float32Array,hand:number,path:readonly P[],j:number,g:Fence|undefined,country:boolean):Asks|undefined{
+  const dt=this.tick<0?0:Math.min(.2,Math.max(0,(s[0]-this.tick)/120));this.tick=s[0]
+  if(abs(hand)>.05)this.steered+=dt
+  if(!g||s[29]||s[19]>=0||path.length<2)return
+  const x=s[1]-g.p[0],y=s[2]-g.p[1],along=x*g.d[0]+y*g.d[1]
+  if(this.of!==g){this.of=g;this.past=0;this.at=nearest(path as P[],g.p[0],g.p[1],0,path.length)}
+  const across=x*g.d[1]-y*g.d[0]
+  // Beside it and gone, without a word from the judge.
+  if(!this.past&&s[25]>=0&&along>5&&along<14&&abs(across)<16&&j>this.at&&Math.cos(s[3])*g.d[1]+Math.sin(s[3])*g.d[0]>.5)this.ranOut(across)
+  if(this.past){
+   // First back to where there is room for some strides before it, beside its line, and then
+   // round to it. As soon as he looks at it from there it is a fence like any other.
+   const beside=(across<0?-1:1)*wide[+country],room=country?26:this.room(g)
+   if(along<-room)this.far=true
+   // Too close to it, and not before it: once more.
+   else if(along>-5)this.far=false
+   const e=this.side(s,this.far?[g.p[0]+along*.45*g.d[0],g.p[1]+along*.45*g.d[1]]:[g.p[0]-(room+4)*g.d[0]+beside*g.d[1],g.p[1]-(room+4)*g.d[1]-beside*g.d[0]],!country)
+   if(!this.far||e>.35||abs(across)>-along*.5)return {turn:e>.25?this.turn:0,back:true}
+   this.past=0
   }
-  this.loop=0
-  // The nearest place of the line can lie behind the fence already when he is far off.
-  return ahead(path,at>=0&&j>=at?Math.max(0,at-12):j,reach)
+  // A shorter way of his own is no mistake, as long as it leads to the fence.
+  const own=along<-6&&abs(angle(atan2(-x,-y)-s[3]))<.5&&abs(x*g.d[1]-y*g.d[0])<-along
+  const [u,v]=path[Math.min(j,path.length-1)],d=hypot(u-s[1],v-s[2]),e=this.side(s,ahead(path as P[],j,Math.max(8,s[4]*1.4)))
+  const early=this.fresh||this.steered<.3,astray=!own&&e>(this.told?.2:.35)&&d>(this.told?1.5:(early?near:far)[+country])
+  if(astray)this.off+=dt
+  this.lost=astray?this.lost+dt:Math.max(0,this.lost-(this.told?8:1.5)*dt)
+  this.told=this.lost>(this.told?.01:early?soon:patience)
+  return this.told?{turn:this.turn,back:false}:undefined
  }
- // By how much that lies to the right of the horse's nose, in radians.
- aside(s:ArrayLike<number>,course:Track,path:P[],j:number):number{const p=this.goal(s,course,path,j);return p?angle(Math.atan2(p[0]-s[1]!,p[1]-s[2]!)-s[3]!):0}
- // The side to turn to, or 0. `hand` is what his hands ask for, to the right above nothing.
- look(s:ArrayLike<number>,course:Track,path:P[],j:number,hand:number):-1|0|1{
-  const t=s[0]!/120
-  if(t<this.last){this.side=0;this.loop=0}
-  this.last=t
-  const a=this.aside(s,course,path,j),here=path[j]
-  if(!here||s[6]!<1||s[19]!>=0||s[29]){this.side=0;return 0}
-  // The further he has left the line, the sooner it is no choice of his any more.
-  const to=a>0?1:-1,told=!!this.side&&t-this.since>=astray.waits,far=Math.hypot(here[0]-s[1]!,here[1]-s[2]!)>astray.line
-  // Whoever turns by himself, to either side, needs no word. Once he has been told, it stays until he faces the way.
-  if(!told&&(hand*to>.08||hand*to<-.5)||Math.abs(a)<(this.side?astray.home:this.lost?.35:far?astray.wide:astray.off)){this.side=0;if(!far&&Math.abs(a)<astray.home)this.lost=false;return 0}
-  if(this.side!==to){this.side=to;this.since=this.lost?t-astray.waits:t}
-  if(t-this.since<astray.waits)return 0
-  this.lost=true
-  return to
- }
- // Between two turns of the same way back he is told at once.
- private lost=false
 }
