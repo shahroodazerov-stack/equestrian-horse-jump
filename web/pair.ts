@@ -538,6 +538,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // The toe stays where it is judged. With less curl the fetlock comes up over it, and
    // the forearm with it, to the horizontal.
    if(air&&fore)flex*=1-form.lift*(side*s[8]>0?1:.8)
+   // The leg that has touched a rail is snatched up and away from it (flinch).
+   if(landing_&&mood.curl[i]>0&&incoming<.2){const quick=mood.curl[i]*(air?1:1-ease(clip(landing/.2)))*ease(clip(toe.y/.35));toe.y+=.24*quick;toe.x-=.10*quick}
    // Clear of the last rail the hind legs open behind him: jump/flight.ts.
    if(!fore&&landing_&&field&&incoming>-.5&&incoming<.2){
     const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,way.manner)
