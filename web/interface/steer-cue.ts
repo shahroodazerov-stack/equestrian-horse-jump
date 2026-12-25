@@ -41,6 +41,9 @@ let watch=new Astray(),asks:Asks|undefined,fresh=false,began=0
 const beside=new WeakMap<Ride,number>()
 // Seconds that a round went beside the line, as far as this page has seen it.
 export const strayed=(ride:Ride)=>beside.get(ride)??0
+// Turns he has ridden himself while the horse knew the line, or nothing where he wasn't asked.
+const rode=new WeakMap<Ride,number>()
+export const turnsOf=(ride:Ride)=>rode.get(ride)
 // The marks on the page are the rider's wish to be told. Without them nobody is led either.
 const leads=(run:Run)=>!run.replaying&&!run.judge&&app.lessonAt<0&&aidsOf(app.cfg).marks>0
 // Whether the line lies on the sand for him, because he has lost it.
@@ -62,6 +65,7 @@ export function sees(run:Run){
  // Eight times a second is often enough.
  if(s[0]%15)return
  holds(run,15/120)
+ if(run.shares)rode.set(run.rec,run.shares.own)
  shorter.look(s[1],s[2],run.j,run.path,c.mode!==2&&!run.follow&&!run.round&&s[19]<0&&s[25]>=0)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
  if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:leads(run)&&(c.mode===2?aidsOf(app.cfg).takeOff:mayLead()),country:c.mode===2}))run.follow=true
