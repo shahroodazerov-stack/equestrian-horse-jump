@@ -167,6 +167,7 @@ In the arenas the picture goes three steps farther than the core. All of it is a
 - **How it came together**, from riding 30 on (`together.ts`): the state has a number for it, 0 to 1 (`St.Together`). Above .42 he bascules more, reaches down over the top, opens wider behind, lands softer and goes on with a long neck, ears and tail up. Below .32 he is flat and stiff in the neck. Nothing else says so.
 - **The touch** lies between two ticks. `slack` in `landing.ts` gives the clock of the ground what it lacks, or trunk and hooves hesitate for up to 8 ms.
 - **A rail** that a leg touches makes him snatch up that leg (`flinch`).
+- **The skin before the elbow** (`elbow.ts`), on every riding: on the disk the shares of the joints change from breast to forearm within two centimetres, and the skin tore open there when a foreleg reached. They are spread over the skin once at loading, a span round the fold and nowhere else. Leave out what hangs within 16 mm of the middle, the strap runs there.
 
 ## How a leg hangs on the body
 
