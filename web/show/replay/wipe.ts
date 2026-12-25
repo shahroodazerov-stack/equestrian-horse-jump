@@ -7,9 +7,9 @@ export const lasts=780,meets=390
 // it takes, and open again. The white one is on top and says what comes.
 export const shuts=360
 let shut=0
-export function close(canvas:HTMLElement,title:string){
+export function close(canvas:HTMLElement,title:string,over=''){
  document.getElementById('wipe')?.remove()
- const w=document.createElement('div');w.id='wipe';w.className='shut';w.setAttribute('aria-hidden','true');w.innerHTML='<i></i><i></i><b></b>';w.lastElementChild!.textContent=title
+ const w=document.createElement('div');w.id='wipe';w.className='shut';w.setAttribute('aria-hidden','true');w.innerHTML='<i></i><i></i><b><small></small><span></span></b>';w.querySelector('small')!.textContent=over;w.querySelector('span')!.textContent=title
  canvas.after(w);shut=performance.now()
 }
 export const closing=()=>!!document.querySelector('#wipe.shut'),closed=()=>closing()&&performance.now()-shut>=shuts
