@@ -4,6 +4,7 @@
 // and speed are true, and the ride that will be scored knows nothing of it.
 import type {Course,P} from '../../content/courses'
 import {stateSize} from '../../content/ride-events'
+import {floorOf} from '../../content/small'
 import {entryOf} from '../arena/entry'
 import {PoseBuffer} from '../pose'
 import {Run} from '../run'
@@ -71,7 +72,7 @@ export function porch(c:Course):At{
  let best:At=[gate+4,1.35,43],cost=1e9
  for(const up of [1.3,1.9,2.8])for(const far of [12,14,10.5,16.5,19])for(let k=-8;k<=8;k++){
   if(!k)continue
-  const a=k*.11,x=u+far*sin(a),v=w+far*cos(a);if(abs(x)>41||free(c,x,v)<.6)continue
+  const a=k*.11,x=u+far*sin(a),v=w+far*cos(a);if(abs(x)>floorOf(c).half-3||free(c,x,v)<.6)continue
   const at:At=[x,up,-v],room=min(...see.map(q=>min(sight(c,at,q),open(c,at,q))))
   // A little from the side, so that one sees the horse and not only his chest.
   const price=30*max(0,.3-room)+abs(abs(a)-.38)*2+abs(far-13)*.12+.5*(up-1.3)+(x*gate>gate*gate?.25:0)

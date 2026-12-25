@@ -11,6 +11,7 @@ import {PerspectiveCamera} from 'three'
 import type {Mesh,Object3D,InstancedBufferAttribute,DirectionalLight,Data3DTexture} from 'three'
 import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
+import {floorOf} from '../../../content/small'
 import {btn,el,ui} from '../../ui'
 import {coreOf} from '../../riding-core'
 import {lookOf} from '../../wardrobe'
@@ -120,7 +121,7 @@ on('onward',go)
 const after=100,begun=42
 function made(honour:Honour):Show{
  const {course}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
- const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array):1
+ const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array,floorOf(course)):1
  let way=lane(course,best);if(way.room<1.4){const other=lane(course,best===1?-1:1);if(other.room>way.room)way=other}
  // Once round the whole ring, wherever a horse gets through. Otherwise the long side has to
  // do. Without a free lane nobody canters, and without a free view the tripod stays at home.
