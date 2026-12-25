@@ -19,7 +19,7 @@ import {guestIn} from '../career/home/guest'
 import {twoRounds} from '../show'
 import {el} from '../ui'
 import {onRide} from '../app/ride/listen'
-import {clocked,dueling,entrant,entryName} from '../app/format'
+import {clocked,dueling,entrant,entryName,mountOf} from '../app/format'
 import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
@@ -38,6 +38,7 @@ import {fromTrail} from './from-trail'
 import {Happens} from '../../content/ride-events'
 import {Visitor} from './duel/visitor'
 import {aim} from '../interface/clock-page'
+import {lungsOf} from '../sound/lungs'
 import {Race} from '../sound/race'
 import {across,fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
@@ -85,6 +86,7 @@ function situation(first=app.grandPrix):Situation|undefined{
  return said
 }
 // The gap to whoever rides beside you is told once: to the two at the microphone and to the stand.
+app.audio.whose=()=>lungsOf(mountOf(app.course,app.horse),entryName(app.course,app.horse))
 const race=new Race(),towns=new Set<string>()
 function gap(gate:number){
  const to=against(gate),{run,course:c}=app

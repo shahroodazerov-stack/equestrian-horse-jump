@@ -3,6 +3,7 @@ import type {Hit} from '../impacts'
 import {hoofTake} from '../impacts'
 import {mix,type Takes} from './takes'
 import type {Answer} from './answers'
+import {his,nobody} from './lungs'
 // What a hit sounds like in recorded takes. `level` is the loudness in dB that a
 // hit of level 1 has in the mix, whatever the take was recorded at. Hooves stay
 // where the computed ones were. The rail stands well above them: a knock is
@@ -44,14 +45,15 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   return list
  }
  if(kind==='breath'){
+  const {rate:own,edge,own:who}=h.lungs??nobody,one=(group:string,count:number)=>takes.pick(group,at,count,0,h.lungs?his(who,at,count):undefined)
   // Long and slow, with loose nostrils.
-  if(h.how==='blow')return [{group:'blow',take:takes.pick('blow',at,6),level:-4,rate:.92+.1*near(at),after:.05}]
-  if(h.how==='huff')return [{group:'huff',take:takes.pick('huff',at,8),level:-4,rate:.95+.12*near(at),after:0}]
-  if(h.how==='snort')return [{group:'snort',take:takes.pick('snort',at,6),level:-4,rate,after:0}]
-  if(h.how==='grunt')return [{group:'grunt',take:takes.pick('grunt',at,6),level:-4,rate:.94+.12*near(at),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9,after:.07,cut:3e3}]
+  if(h.how==='blow')return [{group:'blow',take:one('blow',6),level:-4,rate:own*(.92+.1*near(at)),after:.05}]
+  if(h.how==='huff')return [{group:'huff',take:one('huff',8),level:-4,rate:own*(.95+.12*near(at)),after:0}]
+  if(h.how==='snort')return [{group:'snort',take:one('snort',6),level:-4,rate:own*rate,after:0}]
+  if(h.how==='grunt')return [{group:'grunt',take:one('grunt',6),level:-4,rate:own*(.94+.12*near(at)),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9*own,after:.07,cut:3e3*edge}]
   // Hard work opens the nostrils: brighter and longer. An easy canter is a soft huff.
   const work=h.work??.5
-  return [{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:1900+5200*work}]
+  return [{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:own*(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:edge*(1900+5200*work)}]
  }
  if(kind==='leather'){
   if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]

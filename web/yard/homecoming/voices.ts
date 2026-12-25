@@ -1,7 +1,8 @@
 // The two voices of the night: he calls from the ramp, and somebody answers from inside the
 // barn, farther away and through the wood. Both are recorded, from the pack of the show stand.
 import {ears} from '../barn/sound'
-type Audio=Parameters<typeof ears>[0]
+import type {Lungs} from '../../sound/lungs'
+type Audio=Parameters<typeof ears>[0]&{whose?:()=>Lungs|undefined}
 export function voices(audio:Audio,share:()=>number){
  const near=ears(audio,share),on=new Set<AudioBufferSourceNode>();let foot=0
  const sound=(group:string,n:number,o:{level:number,pan?:number,rate?:number,dull?:number})=>{
@@ -37,7 +38,8 @@ export function voices(audio:Audio,share:()=>number){
   }),
   // A dog of the next farm has heard him, far away.
   dog:()=>sound('bark',1,{level:-43,pan:.7,rate:.94,dull:1300}),
-  call:(pan=0)=>sound('neigh',0,{level:-24,pan}),
+  // He calls in his own voice.
+  call:(pan=0)=>sound('neigh',0,{level:-24,pan,rate:audio.whose?.()?.rate??1}),
   // Lower, later in the breath, and without the edge that the wood keeps back.
   answer:(loud=1,pan=-.5)=>sound('neigh',1,{level:-34+4*(loud-1),pan,rate:.93,dull:1500}),
   // Iron on wet stones, and iron on boards with the hollow of the lorry under them.
