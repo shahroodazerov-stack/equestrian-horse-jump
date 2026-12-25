@@ -9,7 +9,6 @@ import {atHome} from '../../content/home'
 import type {Course} from '../../content/courses'
 import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
-import {order,placeOf} from '../competition'
 import {ranked} from '../show'
 import {announce} from '../ui'
 import {entryName} from '../app/format'
@@ -17,7 +16,7 @@ import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
-import {type Row,type Standing} from './finish-words'
+import {roundRows,type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
 import {free} from './lens'
 
@@ -33,8 +32,7 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   return {waiting:out.waiting,open:false,rows:rows.map((r,i):Row=>({place:r.out?0:i+1,team:r.team,name:r.name,horse:r.horse,faults:r.out||last(r).faults===99?undefined:last(r).faults,time:r.out||last(r).faults===99?undefined:last(r).time,off:!!r.off,you:r.you}))}
  }
  if(q){
-  const all=order(q),name=entryName(app.course,app.horse)
-  return {open:!q.ended,points:true,rows:all.map((r):Row=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?name:'',...(r.out?{}:{faults:+r.total.toFixed(2),time:r.results.at(-1)?.time}),you:r.player}))}
+  return {open:!q.ended,points:true,rows:roundRows(q,entryName(app.course,app.horse))}
  }
  // The one who can still pass you is seen first: until then nobody names a place.
  if(app.course.entry)return held()?undefined:ownStanding(own??career.after())

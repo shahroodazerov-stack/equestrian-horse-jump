@@ -16,6 +16,7 @@ import type {Species} from './groves'
 import {park,clearings,parish} from './nature/park'
 import {boards,inLane,laneKeep,laneOf} from './nature/broodmares'
 import {wayOf} from './nature/progress'
+import {wallAway,walled} from './nature/walls'
 
 type Spot={x:number,v:number,r:number}
 export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
@@ -41,7 +42,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   const m=made[kind];if(!m||l.strand!==undefined&&v>l.strand-34||r.near(x,v)<Math.hypot(m.w,m.d)*size/2+9||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+Math.min(m.w,m.d)*size*.5))return false
   if(face===undefined){let best=1e9,p=R[0];for(let i=0;i<R.length;i+=6){const e=Math.hypot(R[i][0]-x,R[i][1]-v);if(e<best){best=e;p=R[i]}}face=Math.atan2(p[0]-x,p[1]-v)}
   const cs=Math.cos(face),sn=Math.sin(face),w=m.w*size,d=m.d*size,ys=[[-1,-1],[1,-1],[1,1],[-1,1],[0,1]].map(([i,j])=>r.height(x+i*w*.45*cs+j*d*.45*sn,v-i*w*.45*sn+j*d*.45*cs)),lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo>3.6)return false
-  stands.push({kind,x,y:Math.max(lo+.1,Math.min(lo+1.05*size,(lo+hi)/2)),z:-v,turn:Math.PI-face,size,tone:.86+.24*q(),far:r.near(x,v)>150})
+  stands.push({kind,x,y:Math.max(lo+.1,Math.min(lo+1.05*size,(lo+hi)/2)),z:-v,turn:Math.PI-face,size,tone:.86+.24*q(),far:r.near(x,v)>(low?38:115)})
   keep.push({x,v,r:Math.hypot(w,d)*.52+1.5});solid.push({x,z:-v,w:Math.max(w,d)*.55,h:m.h*.8});return true
  }
  // The landmark of a place stands where the rider looks at it for longest.
@@ -116,13 +117,13 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  for(const o of held)keep.splice(keep.indexOf(o),1)
  // Fences and walls keep an even distance from the track for long stretches.
  if(b.fence){
-  const posts:T.Matrix4[]=[],bars:T.Matrix4[]=[],R=c.route,away=b.fence==='board'?17.5:b.fence==='wall'?21:15.5,gap=b.fence==='board'?2.5:b.fence==='wall'?1.15:2.9,
+  const posts:T.Matrix4[]=[],bars:T.Matrix4[]=[],R=c.route,away=wallAway(r),gap=b.fence==='board'?2.5:b.fence==='wall'?1.15:2.9,
    // Where the mares run beside the rider the boards have no gap.
    way=stud&&wayOf(r)
   for(const side of [-1,1]){
    let run=0,last:T.Vector3|undefined
    for(let i=2;i<R.length-3;i++){
-    const off=way?boards(stud,side,way.metres[i]):away,dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv),x=R[i][0]+dv/n*off*side,v=R[i][1]-dx/n*off*side,lay=noise(i*.0042+side*9+l.seed,1.7)>.50||!!way&&inLane(stud,side,way.metres[i])
+    const off=way?boards(stud,side,way.metres[i]):away,dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv),x=R[i][0]+dv/n*off*side,v=R[i][1]-dx/n*off*side,lay=walled(r,side,i)||!!way&&inLane(stud,side,way.metres[i])
     if(!lay||r.near(x,v)<off-.7||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r)||r.height(x,v)<r.level[Math.round((-v-r.z0)/2.5)*r.nx+Math.round((x-r.x0)/2.5)]+.5){last=undefined;continue}
     const p=V(x,r.height(x,v),-v);if(last&&p.distanceTo(last)<gap)continue
     if(last&&p.distanceTo(last)<gap*1.6){

@@ -49,7 +49,17 @@ export function lieMap(r:Relief){
 // the line; over: metres beyond its ragged edge (negative inside).
 // Long stretches of the ride stay green: a field of horses only wears the turf
 // through where the ground is soft. The ground and the blades read the same answer.
-export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*.058+5.3)*.62+noise(q*.19+3.1)*.38);}`
+export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*.058+5.3)*.62+noise(q*.19+3.1)*.38);}
+ // A wide mower goes up and down along the line, and the leaves lie the way it went. The bands end where the lane ends.
+ float bandAt(vec2 q,float route,float d){float r=route+.35*(noise(q*.19+27.)-.5)+.12*(noise(q*1.3)-.5),l=r/2.15,s=smoothstep(.03,.03+.10+.004*d,abs(fract(l*.5+.27)-.5))*sign(fract(l*.5+.27)-.5);return s*.10*smoothstep(7.4,6.2,r)*(.55+.9*noise(q*.045+3.));}
+ // How far the sod is open at this place: below 0 turf, above 0 bare soil, and .3 is about a hand's breadth either way.
+ // It is a height, not a threshold: the ground lets the relief of turf and soil fight over the fringe, and the blades thin out over it.
+ float tornAt(vec2 q,float route,float mid,float fine_,float keeps){
+  float tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.48+noise(q*1.7+13.)*.52,edge=1.30+.75*noise(q*.17)+.95*(tear-.5)+.35*(mid-.5);
+  return min((edge-route)*1.3,(tear+.34*(mid-.5)+.30*smoothstep(edge,.25,route)-.46*heldAt(q)-keeps)*3.2)+fine_*((noise(q*23.+3.)-.5)*.34+(noise(q*51.)-.5)*.20);
+ }`
+// How much wear the turf of a landscape bears before it opens. `bare` stands in wild-lands.ts.
+export const keepsAt=(bare:number)=>(.76-.55*bare).toFixed(3)
 export const trackShader=(r:Relief,low:boolean)=>`
  uniform sampler2D treadMap,lieMap;uniform vec2 weather;
  ${goingShader(r.c)}
@@ -58,12 +68,12 @@ export const trackShader=(r:Relief,low:boolean)=>`
   vec4 lie=texture2D(lieMap,uv);vec3 go=goingAt(lie,weather.x,weather.y);float press=clamp(.42+.55*lie.w+1.1*go.y,0.,1.5)*ridden;
   vec4 a=texture2D(treadMap,q/3.1);${low?'float h=a.z;vec2 s=a.xy-.502;':'vec2 q2=vec2(q.x*.743+q.y*.669,q.y*.743-q.x*.669);vec4 b=texture2D(treadMap,q2/4.3+.37);float h=min(a.z,b.z+.06);vec2 s=(a.xy-.502)+(b.xy-.502)*mat2(.743,-.669,.669,.743)*.7;'}
   // Where many have gone lies loose crumb and dust, and here and there one shoe stands clear: never print beside print.
-  float clear_=.22+.78*smoothstep(.40,.66,noise(q*.47+33.)*.55+noise(q*1.9+8.)*.45);h=mix(.56+.16*(noise(q*2.7+3.)-.5),h,clear_);s*=clear_;
+  float clear_=.42+.58*smoothstep(.40,.66,noise(q*.47+33.)*.55+noise(q*1.9+8.)*.45);h=mix(.56+.16*(noise(q*2.7+3.)-.5),h,clear_);s*=clear_;
   Trod o;o.lean=s*vec2(-1.,1.)*4.2*press;o.bare_=smoothstep(.62,.34,h)*min(1.,press*1.1)*.75+(.30+.45*lie.w)*smoothstep(-.1,-.7,over)*smoothstep(.3,.62,n1+.2*lie.w);
   // The line itself is a shallow trough. Turf breaks off along its rim.
   float whole=smoothstep(.34,.62,noise(q*.57+21.)*.7+noise(q*2.3)*.3),lip=smoothstep(-.24,-.02,over)*smoothstep(.22,.03,over)*whole,foot=smoothstep(-.50,-.06,over)*smoothstep(.08,-.06,over)*whole;
-  o.lean-=out_*vec2(1.,-1.)*(.42*lip+.10*ridden*smoothstep(-1.4,-.2,over));
-  o.shut=mix(1.,.30+1.10*h,min(1.,press))*(1.-.20*foot);o.dark=mix(1.,.52+.74*h,min(1.,press));
+  o.lean-=out_*vec2(1.,-1.)*(.05*lip+.10*ridden*smoothstep(-1.4,-.2,over));
+  o.shut=mix(1.,.30+1.10*h,min(1.,press))*(1.-.04*foot);o.dark=mix(1.,.52+.74*h,min(1.,press));
   // Rain gathers in the prints first, then joins up in the hollows between.
   float hollow=noise(q*.31+12.)*.6+noise(q*.83+4.)*.4;o.soak=max(go.z,.0);
   o.pool=smoothstep(.0,.07,(o.soak-.45)*1.15-(h-.42)*.55-(hollow-.38)*.95)*step(.02,weather.x)*ridden*(1.-lie.y);

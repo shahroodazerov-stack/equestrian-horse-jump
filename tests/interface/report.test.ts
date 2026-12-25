@@ -134,4 +134,9 @@ for(const c of [...stops.flatMap((_,i)=>coursesAt(i)),...lessons,...trails,xc] a
  const at=stations(c);c.g.forEach((g,i)=>{if(i&&!g.alt&&!c.g[i-1].alt)assert.ok(at[i]>at[i-1],c.id+': the fences come in order')})
 }
 assert.equal(inkOf(4,5),'slower');assert.equal(inkOf(5.5,5),'steady');assert.equal(inkOf(7,5),'faster');assert.ok(askedOf(lessons[0],0)>5)
+// A detour is only blamed for what it cost: four metres are not the reason for being six seconds late.
+{
+ const q=rides.find(q=>q.c.limit&&q.result.status===1)!,a={...account(q,undefined,wasm),jumps:[],timeFaults:2.4,seconds:q.c.limit+6,sections:[]},say=(extra:number)=>speak({...a,extra},scene(q))!.text
+ assert.doesNotMatch(say(4),/too many/);assert.match(say(4),/2\.4 faults for the time/);assert.match(say(60),/You rode 60 m too many/)
+}
 console.log(`${old} old rides open, ${sentences.length} sentences, numbers clear of each other on ${plans} plans`)

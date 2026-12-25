@@ -39,12 +39,15 @@ const fades=5
 type Reason={k:Drill,z:number,of:T.Cause,o:Omit<T.Why,'city'>}
 // The last show of this horse. The worst thing first: not home, a stop, then whatever
 // had the most rails, then a jump-off that was lost by time.
-function reason(rounds:readonly Round[],results:readonly Result[]):Reason|undefined{
+// Out twice on one weekend: the last one counts, and one with a known fence before that,
+// as in what Hanneke says on Monday (content/story/scenes.ts).
+const placeOf=(q:Round)=>q.fell??(q.end===Ends.WrongFence||q.end===Ends.TimeLimit?undefined:q.stops?.at(-1))
+export function reason(rounds:readonly Round[],results:readonly Result[]):Reason|undefined{
  const list:Reason[]=[],rails=rounds.flatMap(q=>q.rails??[]),stops=rounds.flatMap(q=>q.stops??[]),add=(k:Drill,of:T.Cause,n:number,z:number)=>{if(n)list.push({k,z,of,o:{n}})}
- const out=rounds.find(q=>q.end!==Ends.Complete&&q.end!==Ends.Withdrawn),wet=stops.filter(q=>q.kind==='water').length
+ const outs=rounds.filter(q=>q.end!==Ends.Complete&&q.end!==Ends.Withdrawn),out=outs.filter(placeOf).at(-1)??outs.at(-1),wet=stops.filter(q=>q.kind==='water').length
  add('water','water',wet,9+wet)
  // A wrong fence and the time limit have no fence of their own: 0, and the words leave it out.
- if(out&&!wet)list.push({k:'calm',z:8,of:'out',o:{n:(out.fell??(out.end===Ends.WrongFence||out.end===Ends.TimeLimit?undefined:out.stops?.at(-1)))?.n??0}})
+ if(out&&!wet)list.push({k:'calm',z:8,of:'out',o:{n:placeOf(out)?.n??0}})
  else if(!wet&&stops.length)add('line','stop',stops.at(-1)!.n,6)
  // The way home is what lies behind the ninth fence, and the last one of all.
  const late=rails.filter(q=>q.last||q.n>9).length,early=rails.filter(q=>!q.last&&q.n<=9),of=(kind:string)=>early.filter(q=>q.kind===kind).length

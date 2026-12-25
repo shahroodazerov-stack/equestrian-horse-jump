@@ -16,7 +16,7 @@ export type Flying={saddle?:Matrix4,croup?:readonly number[],lift:readonly [numb
 
 // Height of seat, cantle and back of the horse behind it, metres in the frame of the saddle, from
 // 10 cm in front of the hip backwards. Behind the cantle cloth falls in only half way.
-const FROM=.10,STEP=.04,over=[1.660,1.654,1.652,1.654,1.662,1.673,1.688,1.705,1.717,1.721,1.695,1.665,1.645,1.635,1.631,1.629,1.626,1.621,1.614,1.603,1.591,1.579,1.563,1.543,1.512,1.465,1.41]
+const FROM=.10,STEP=.04,over=[1.659,1.654,1.654,1.655,1.661,1.669,1.679,1.690,1.706,1.722,1.692,1.665,1.645,1.635,1.631,1.629,1.626,1.621,1.614,1.603,1.591,1.579,1.563,1.543,1.512,1.465,1.41]
 export function under(x:number,croup:readonly number[]=[0,0]){
  const u=clip((FROM-x)/STEP,0,over.length-1.001),i=floor(u),t=u-i,a=over[max(0,i-1)],b=over[i],c=over[i+1],d=over[min(over.length-1,i+2)]
  // The croup goes up and down behind the saddle: croup says how much, 48 and 72 cm behind the hip.

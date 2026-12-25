@@ -25,6 +25,10 @@ export const against=(s:Float32Array)=>Math.max(s[St.Against]||0,smooth(.4,.85,s
 // and the balance. All three have to be there.
 export const leap=(j?:Partial<Jump>)=>j?.off===undefined?undefined:
  (1-smooth(.12,.6,Math.abs(j.off)))*smooth(.3,.75,j.impulsion??0)*smooth(.4,.75,j.balance??0)
+// From riding 30 on the ride says itself how well a jump came together, 0 to 1, from the
+// take-off until it has rung out two seconds after the landing. It is St.Together, and in
+// every ride before that it is nothing.
+export const together=(s:Float32Array)=>s[189]||0
 // The saddle comes up under the rider this long before the hind foot is down. That
 // is the moment for the leg, and one can ride by it.
 const early=.17
