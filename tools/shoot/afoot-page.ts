@@ -28,7 +28,7 @@ const rad=Math.PI/180
 const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],night?:boolean,share?:number,fill?:number}>={
  sun:{site:0,sun:[42,-86]},low:{site:4,evening:true,sun:[17,-100]},front:{site:0,sun:[38,-20]},back:{site:0,sun:[28,150]},side:{site:3,sun:[34,-120]},cloud:{site:3,sun:[44,-60],share:.12},hall:{site:0,night:true,sun:[21,49]},
  // For portraits: one large light from the side, as a photographer would wait for it.
- soft:{site:3,sun:[34,-60],share:.75,fill:.42},gold:{site:4,evening:true,sun:[17,-100],share:.9,fill:.55},roof:{site:0,night:true,sun:[38,-50],fill:.38}}
+ soft:{site:3,sun:[34,-60],share:.75,fill:.42},gold:{site:4,evening:true,sun:[17,-100],share:.9,fill:.55},roof:{site:0,night:true,sun:[38,-50],fill:.25}}
 export type Shot={who:number,look:Look,t:number,light?:string,mount?:number,coat?:string,
  eye?:number[],to?:number[],fov?:number, // in the frame of the horse; without it the good shot of the report
  head?:number[], // or a portrait: bearing from the way she is turned in degrees, height over the eyes, metres, field of view, and where the eyes are in the picture
@@ -52,7 +52,7 @@ export async function open(W:number,H:number){
   let glow=1
   if(l.night){
    const env=athensLight(true);world.environment=env;world.environmentIntensity=fill;world.add(diffuseProbe(env,fill));
-   if(l.fill){lamp(0xfff1e0,3.1,axis,true);for(const k of [1,-1])lamp(0xdfe9ff,.75,new T.Vector3(-Math.cos(az+k*.5)*.86,.5,-Math.sin(az+k*.5)*.86).normalize())}
+   if(l.fill){lamp(0xfff1e0,3.1,axis,true);for(const k of [1,-1])lamp(0xe4ebff,.42,new T.Vector3(-Math.cos(az+k*.5)*.86,.5,-Math.sin(az+k*.5)*.86).normalize())}
    else for(const k of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,k[0]*k[1]<0&&k[0]>0?2.42:.9,new T.Vector3(50*k[0],19.3,57*k[1]).normalize(),k[0]>0&&k[1]<0)
    world.userData.exposure=1.7;world.userData.ambient=.3*fill;world.background=new T.Color(.006,.008,.014)
   }else{

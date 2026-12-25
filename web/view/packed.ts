@@ -38,7 +38,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'places/walls':[512,512,16,0,0,'d4365ee75e0e72d8'],
  'places/walls-n':[512,512,16,0,0,'cbf6645581a6df63'],
  'rider/elena':[2048,1536,0,1,0,'575ea350447584a8'],
- 'rider/halvard':[2048,1536,0,1,0,'e14a7d12607be4ea'],
+ 'rider/halvard':[2048,1536,0,1,0,'2c7f600d254b1197'],
  'rider/luana':[2048,1536,0,1,0,'99c284f16c96a16e'],
  'rider/marcus':[2048,1536,0,1,0,'2e550d5319bf523e'],
  'rider/marta':[2048,1536,0,1,0,'5dafe8bd023e04ef'],

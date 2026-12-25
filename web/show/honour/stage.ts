@@ -31,7 +31,7 @@ import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,type Spoken} from './calls'
 import {brief,full,lapping,lasts,still,type Cut} from './cuts'
-import {coatOf,fetching,friend,ready,type Friend} from './company'
+import {apartAll,coatOf,fetching,friend,ready,type Friend} from './company'
 import {Marcher,bare,gap,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,lane,parade,post,wide,type Lane,type Parade,type Post} from './place'
 import {rosette} from './rosette'
@@ -74,7 +74,7 @@ export const ahead=()=>next?.honour.class??(waits(app.lastResult?.id)?due()?.cla
 // While the pair still canters away: the first of the others is made and stays unseen.
 export function prepare(){
  if(next||!able||!ahead())return
- next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who.name))join(next,k)
+ next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who,app.course.entry?.rider))join(next,k)
 }
 onRide({begin(){if(next)drop(next);next=undefined},leave(){queueMicrotask(()=>{if(next&&app.screen!=='honour'){drop(next);next=undefined}})}})
 const go=()=>{if(show&&show.at>.7)results()}
@@ -93,7 +93,7 @@ function made(honour:Honour):Show{
  // Without a free lane nobody canters, and without a free view the tripod stays at home.
  const place=post(course,way,26,56),heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined)
  const cuts=app.cfg.reduced?still:app.view.software&&!held?brief:shots(honour,said).filter(q=>!lapping(q.shot)||way.room>=enough&&(q.shot!=='post'||place.room>=-.15))
- return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.in.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best,honour.in.length),lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,toned:-1,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[]}
+ return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:apartAll(honour.in,course.entry?.rider).map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best,honour.in.length),lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,toned:-1,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[]}
 }
 function open(w:Show){
  const {honour,cuts}=w
@@ -115,8 +115,8 @@ function drop(w:Show){for(const f of w.loose)f();for(const o of w.ones){o.ribbon
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
- if(w.ones.some(q=>!q.who.you&&fetching(q.who.name)))return true
- const {ones,course:c}=w,k=w.built++,rec=app.lastResult
+ const {ones,course:c}=w;if(ones.some(q=>!q.who.you&&fetching(q.who,c.entry?.rider)))return true
+ const k=w.built++,rec=app.lastResult
  if(ones[k]){if(!ones[k].s.length&&(w.cuts!==still||ones[k].who.you))join(w,k);return true}
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+(ones.length-1-i)*gap,i*23)
  return false

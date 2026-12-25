@@ -47,6 +47,8 @@ export type Rider={
  name:string,team:string,number:number,skin:string,hair:string
  jacket:string,collar:string,piping:string,pipe:string,buttons:string,breeches:string,legwear:string,boot:string,gloves:string
  helmet:string,shell:string,panel:string,vest:string,silk:string
+ // Which face a rival without a name has on this body, see web/faces/kin.ts. Never one of the player's.
+ like?:number
 }
 export type Yard={horses:Partial<Horse>[],riders:Partial<Rider>[]}
 

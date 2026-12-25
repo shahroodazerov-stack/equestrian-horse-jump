@@ -6,13 +6,13 @@
 export const looks=['rest','warm','cold','worry','hurt','joy']
 const at=(bearing,up=.02,far=1.9,x=.05,y=-.12)=>[bearing,up,far,13.4,bearing>0?x:-x,y]
 export const portraits={
- halvard:{all:{who:3,light:'soft',expose:.80,alone:true,away:true,free:true},
+ halvard:{all:{who:3,light:'soft',expose:.60,alone:true,away:true,free:true},
   rest:{t:5,plate:{file:'halvard',x:.35},head:at(24)},warm:{t:4,plate:{file:'halvard',x:.62},head:at(-16)},cold:{t:9.5,plate:{file:'halvard',x:.24},head:at(40)},
   worry:{t:8.5,plate:{file:'halvard',x:.7},head:at(-34,.04)},hurt:{t:15.5,plate:{file:'halvard',x:.45},head:at(10,.05,1.85)},joy:{t:3,plate:{file:'halvard',x:.3},head:at(-25)}},
- luana:{all:{who:4,light:'gold',expose:.92,alone:true,away:true,free:true},
+ luana:{all:{who:4,light:'gold',expose:.84,alone:true,away:true,free:true},
   rest:{t:5,plate:{file:'luana',x:.4},head:at(-28)},warm:{t:4,plate:{file:'luana',x:.65},head:at(20)},cold:{t:9.5,plate:{file:'luana',x:.28},head:at(-44)},
   worry:{t:8.5,plate:{file:'luana',x:.55},head:at(12,.04)},hurt:{t:15.5,plate:{file:'luana',x:.72},head:at(-12,.05,1.85)},joy:{t:3,plate:{file:'luana',x:.35},head:at(30)}},
- valentin:{all:{who:5,light:'roof',expose:.62,alone:true,away:true,free:true},
+ valentin:{all:{who:5,light:'roof',expose:.46,alone:true,away:true,free:true},
   rest:{t:5,plate:{file:'valentin',x:.6},head:at(16)},warm:{t:4,plate:{file:'valentin',x:.35},head:at(-22)},cold:{t:9.5,plate:{file:'valentin',x:.72},head:at(36)},
   worry:{t:8.5,plate:{file:'valentin',x:.45},head:at(-8,.04)},hurt:{t:15.5,plate:{file:'valentin',x:.28},head:at(44,.05,1.85)},joy:{t:3,plate:{file:'valentin',x:.65},head:at(-32)}}}
 // The light comes from the side the lens does not see, low enough to get under the peak: the near half of the

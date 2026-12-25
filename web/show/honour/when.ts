@@ -10,7 +10,9 @@ import {placed} from '../../interface/rosette-won'
 import {classes,standings,teams} from '../../contest'
 import {money,ranked,twoRounds,type Line} from '../../show'
 
-export type Placed={place:number,name:string,team:string,horse:string,you?:true}
+export type Placed={place:number,name:string,team:string,horse:string,you?:true,
+ // Which face, if the one that goes with the name stands there already (company.ts).
+ like?:number}
 // `lines` are the announcer's: who won and by how much, then what it is worth.
 // `in` are the first three, and you behind them if you came in fourth to sixth.
 export type Honour={class:string,city:string,nation:string,in:Placed[],mine:number,lines:string[],

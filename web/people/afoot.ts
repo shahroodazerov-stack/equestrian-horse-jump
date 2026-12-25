@@ -186,7 +186,7 @@ export function standsAt(b:Frame,{look,t:at_,says,free}:Stands,h:Beside,who:numb
  const gaze=-clip(eyes[0]-yaw+no*.9,-.6,.6)+.012*round(t,11)*round(t,7),raise=clip(eyes[1]-pitch,-.42,.34)
  // A blink with each great turn of the eyes, and some between them.
  const blinkAt=[...score.eyes.map(e=>e[0]+.03),1.9,6.4,10.3,14.1,17.0,20.2],lid=often(blinkAt,t,a=>a<.20?sin(PI*a/.20)**.7:0)
- return Object.assign(body,{face_:f,gaze,raise,close:clip(Math.max(lid,f.close+.75*Math.max(0,-raise))),flat,closed,sway:.035*round(t,3)})
+ return Object.assign(body,{face_:f,gaze,raise,close:clip(Math.max(lid,f.close)),flat,closed,sway:.035*round(t,3)})
 }
 // What the face says. `seen` is how much it looks at us, `dear` how much at the horse.
 function mien(look:Look,t:number,seen:number,dear:number,sigh:number,who:number):Face{
