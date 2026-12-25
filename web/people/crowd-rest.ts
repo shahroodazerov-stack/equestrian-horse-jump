@@ -66,7 +66,15 @@ export const restGL=`
 // Two numbers in one, beside those that say whether a figure stands by and whether somebody sits in front.
 export const restCode=(p:Guest)=>p.rest&&p.sheet==='seated'&&!p.gear&&!p.under?4*p.rest[0]+16*p.rest[1]:0
 // The first picture of somebody who watches, claps, takes it badly or cheers, and of the three other ways.
-export const seatFirst=(rest:string)=>`(trait.x<27.5?(${rest}>.5&&pose_<.5?736.+(trait.x*3.+${rest}-1.)*5.:trait.x*25.+pose_*5.):trait.x<30.5?700.+(trait.x-28.)*5.:1156.+(trait.x-31.)*30.+(${rest}>1.5&&${rest}<2.5&&pose_<.5?25.:pose_*5.))`
+// `mine` is who that is, and has to be worked out before (`myLike`).
+export const myLike='float mine=hands_>.5&&pose_>3.5?likeOf(trait.x):trait.x;'
+export const seatFirst=(rest:string)=>`(mine<27.5?(${rest}>.5&&pose_<.5?736.+(mine*3.+${rest}-1.)*5.:mine*25.+pose_*5.):mine<30.5?700.+(mine-28.)*5.:1156.+(mine-31.)*30.+(${rest}>1.5&&${rest}<2.5&&pose_<.5?25.:pose_*5.))`
+// On their feet the pictures of every other one have the hands together, and those of the rest the arms in the
+// air. Nobody keeps them there for long: then the picture is that of the one who looks most like them, by build,
+// hair, skin and cloth, in the colours they wear themselves. Children, robes and the suit have nobody.
+export const alike:Record<number,number>={0:31,2:31,4:17,6:37,10:33,12:5,16:37,18:25,20:25,32:1,34:25,36:1,38:31,40:9}
+// Whether somebody has a picture on their feet with the hands together.
+export const applauds=(who:number)=>who%2===1||alike[who]!==undefined
 // Where a card becomes a figure each person goes at once, at a distance of their own. A pattern of dots
 // that lies over two metres of the stand is seen, one that lies over one head for a moment is not.
 export const own=(phase:number)=>.96*part(phase*6.17)

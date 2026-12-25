@@ -7,7 +7,8 @@ import {Kit,L,type C,type P} from './wild-houses'
 const {sin,cos,PI,min,max,abs,hypot,round,floor}=Math
 export type Form=0|1|2
 // Limestone laid in courses, and old glass. The part after the point carries how much rain has run down here.
-const ashlar=20,leaded=21
+// The same as L.ashlar and L.leaded, which are not there yet when this file is read (tests/nature/carved-wood.test.ts).
+const ashlar=36,leaded=37
 const stone:C=[.520,.418,.262],dressed:C=[.585,.485,.320],lead:C=[.150,.170,.178],gilt:C=[.50,.34,.085],oak:C=[.095,.062,.038],gravel:C=[.335,.285,.200],yew:C=[.034,.068,.022]
 // Floor over the lawn, the three storeys over the floor, the ledges between them.
 const F=.9,H=15.5+F,storeys=[[1.15,3.25],[6.0,3.85],[11.35,2.95]].map(([y,h])=>[y+F,h] as const),ledges=[5.05+F,10.5+F]

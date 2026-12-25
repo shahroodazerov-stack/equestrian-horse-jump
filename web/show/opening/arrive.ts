@@ -51,7 +51,7 @@ export class Arrive{
  // He has greeted them, and the bell may ring.
  get greeted(){return this.stood>=0&&this.ticks>=this.stood+settles+bows}
  get stands(){return this.stood>=0}
- sample(part:number){const s=this.out;s.set(this.pose.sample(this.run.s,part));return s}
+ sample(part:number){const s=this.out;s.set(this.pose.sample(this.run.s,part,this.run.rec.version));return s}
  private readonly out=new Float32Array(stateSize)
 }
 export const away=(a:readonly number[],b:readonly number[])=>hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])

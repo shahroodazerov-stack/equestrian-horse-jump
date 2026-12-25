@@ -10,8 +10,10 @@ import {owl} from './carvings'
 import {gourd} from './gourd'
 import {deer} from './stag'
 import {squirrel} from './squirrel'
+import {skep} from './skep'
 import {swan} from './swan'
 import {sheafload} from './sheaves'
+import {squares} from './hay'
 import {H,form} from './crafted'
 import {limb,tone} from './place-kit'
 import type {More} from './props'
@@ -153,27 +155,6 @@ const antler=(k:Kit,x:number,y:number,z:number,s_:number,e:number)=>{
  const beam_:P[]=[[0,0,0],[.16,.10,-.05],[.36,.30,-.10],[.50,.58,-.10],[.56,.90,-.04],[.50,1.20,.06],[.40,1.42,.14]],put=(p:P):P=>[x+s_*p[0]*e,y+p[1]*e,z+p[2]*e],bone:C=[.33,.235,.140],tip:C=[.62,.55,.43]
  limb(k,beam_.map(put),.040*e,.016*e,k.far?5:9,bone,.10,L.plain);for(const [i,p] of ([[0,[.02,.06,.34]],[1,[.20,.16,.40]],[2,[.60,.30,.26]],[3,[.86,.72,.10]],[4,[.86,1.16,.10]],[5,[.72,1.50,.16]]] as [number,P][])){const q=beam_[i],m:P=[q[0]+(p[0]-q[0])*.5,q[1]+(p[1]-q[1])*.5-.05,q[2]+(p[2]-q[2])*.5];limb(k,[q,m].map(put),.030*e,.021*e,k.far?4:7,bone,.08,L.plain);limb(k,[m,p].map(put),.021*e,.004*e,k.far?4:7,tip,.06,L.plain)}
 }
-// Hay as it was forked up: big soft heaps that hang over the rack, strands combed down by the wind, thousands of thin
-// ends that bend under their own weight, and here and there a lock that slipped. half: half its length, deep: half its width, from the lower edge to the top.
-const hayload=(k:Kit,half:number,deep:number,y0:number,y1:number,seed:number,t:C,many:number)=>{
- const o=seed*11.3,sg=(v:number,e:number)=>Math.sign(v)*abs(v)**e,at=(u:number,v:number):P=>{
-  const w=-u*tau,cx=sg(cos(w),.52),cz=sg(sin(w),.62),big_=noise(cos(w)*1.5+o,v*2.4+sin(w)*1.2+o)-.5,mid=noise(cos(w)*4.6+o,v*7+sin(w)*4.1)-.5,fine=noise(u*61+o,v*19)-.5,open=v>.999?0:(1-max(0,(v-.42)/.58)**2.5)**.62*(.88+.22*sin(min(1,v*2.1)*PI*.5)),swell=1+.34*big_+.16*mid+.05*fine
-  return [half*cx*open*swell,y0+(y1-y0)*(v+(v>.999?0:.10*big_*sin(v*PI)+.05*mid*sin(v*PI)))-(v<.05?.16*noise(u*33+o,3.1):0),deep*cz*open*(1+.44*big_+.22*mid+.05*fine)]}
- const from=k.m.length,girth=2*(half+deep)*1.5;form(k,k.far?16:58,k.far?6:24,at,L.hay,(u,v)=>{const w=u*tau,hol=noise(cos(w)*4.6+o,v*7-sin(w)*4.1),g=(.46+.80*hol)*(.86+.28*noise(u*39+o,v*3))*(.62+.38*min(1,v*3)),green=.5*max(0,noise(u*6+o,v*4+9)-.52);return [t[0]*g*(1-green),t[1]*g*(1-green*.25),t[2]*g*(1-green*.5)]})
- for(let i=from;i<k.m.length;i+=3){k.m[i]*=girth/3;k.m[i+1]*=(y1-y0)*1.25/3}
- if(k.far)many=round(many*.08)
- for(let i=0;i<many;i++){
-  const q=(j:number)=>chance(i+seed*31.7,j+1),u=q(1),v=.02+.93*q(2)**.85,p=at(u,v),lock=!k.far&&i%9===0,l=lock?.10+.16*q(3):.05+.20*q(3)*q(4)+(v<.1?.10*q(5):0)
-  const out:P=[p[0]/half,.25+.9*max(0,v-.55),p[2]/deep],dx=out[0]*.42+(q(7)-.5)*1.5,dy=v<.6?-.95+1.3*q(6):-.35+1.3*q(6),dz=out[2]*.42+(q(8)-.5)*1.5,w=hypot(dx,dy,dz)||1,g=.70+.85*q(10),c:C=[t[0]*g,t[1]*g*(.92+.2*q(12)),t[2]*g*(.8+.5*q(13))]
-  // A lock is a handful of stalks that hang together, all others stand alone.
-  for(let n=0,all=lock?6:1;n<all;n++){
-   const r=(j:number)=>chance(i*7.13+n*3.7+seed,j+20),s=n?.055:0,o:P=[p[0]+(r(1)-.5)*s,p[1]+(r(2)-.5)*s,p[2]+(r(3)-.5)*s],m=l*(.75+.5*r(4)),e=k.far?.005:.0016+.0020*q(9),a=r(5)*tau,S:P=[e*cos(a),e*.6*sin(a*1.7),e*sin(a)],D:P=[dx/w+(n?(r(6)-.5)*.5:0),dy/w,dz/w+(n?(r(7)-.5)*.5:0)]
-   const mid:P=[o[0]+D[0]*m*.55,o[1]+D[1]*m*.55,o[2]+D[2]*m*.55],tip:P=[o[0]+D[0]*m*.95,o[1]+D[1]*m-m*(.10+.30*r(8)),o[2]+D[2]*m*.95]
-   const at_=(b:P,f:number):P=>[b[0]+S[0]*f,b[1]+S[1]*f,b[2]+S[2]*f]
-   if(k.far)k.tri(at_(o,-1),at_(o,1),tip,L.plain,c);else{k.tri(at_(o,-1),at_(o,1),at_(mid,.8),L.plain,c);k.tri(at_(o,-1),at_(mid,.8),at_(mid,-.8),L.plain,c);k.tri(at_(mid,-.8),at_(mid,.8),tip,L.plain,c)}
-  }
- }
-}
 const hy_=(thick:number)=>thick/2+.004
 const wheel=(k:Kit,x:number,y:number,z:number,r:number,t:C,spokes=12,thick=.10)=>{
  // Round enough that no corner shows, a tyre that has rusted in patches and shines where it rolls, felloes with their
@@ -256,10 +237,10 @@ export const haywagon=(body:C=[.075,.155,.20],wheels:C=[.56,.135,.040],load:C=st
  s.put(1.92,-.15,s.side>0?.05:-.05,k=>{
   k.box(0,.86,0,3.0,.13,1.30,L.boards,dark);for(const e of [-1,1]){k.box(0,1.14,e*.68,3.05,.42,.06,L.boards,body);k.box(0,1.38,e*.71,3.15,.07,.09,L.boards,wheels);for(let i=0;i<5;i++)k.box(-1.3+i*.65,1.12,e*.725,.06,.5,.05,L.boards,wheels)}for(const e of [-1,1]){k.box(e*1.52,1.14,0,.06,.42,1.36,L.boards,body);for(const f of [-.5,-.17,.17,.5])k.beam([e*1.55,1.0,f],[e*1.95,2.55,f*1.15],.06,L.boards,fresh);for(const y of [1.6,2.1,2.5])k.beam([e*(1.55+.26*(y-1)),y,-.62],[e*(1.55+.26*(y-1)),y,.62],.05,L.boards,fresh)}
   for(const [x,r] of [[-1.05,.50],[1.0,.66]] as const)for(const e of [-1,1])wheel(k,x,r+.02,e*.84,r,wheels,10,.09);k.beam([-1.5,.6,0],[-2.05,.18,.1],.09,L.boards,dark)
-  // What is blue is lavender in sheaves, everything else loose hay.
-  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else hayload(k,1.86,1.10,1.14,3.30,s.side>0?3:8,load,s.low?300:3400)
-  // A pole along the top holds it down, tied to the rack with rope in front and behind.
-  if(load[2]<=load[1]){peeled(k,[-2.15,3.10,.04],[2.12,3.20,-.03],.055,s.side>0?4:6,[.33,.235,.140]);for(const e of [-1,1])limb(k,[[e*2.05,3.12,.02],[e*2.10,2.5,.05],[e*1.98,1.55,.02]],.016,.016,k.far?3:6,[.36,.27,.15],.05,L.plain)}
+  // What is blue is lavender in sheaves, everything else hay in bales.
+  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else squares(k,1.46,.90,.93,s.low?3:4,load,s.side>0?3:8)
+  // A rope over the top holds it down.
+  if(load[2]<=load[1])for(const x of [-.55,.62])limb(k,[[x,1.12,.78],[x+.02,2.0,.94],[x,2.50,.60],[x-.03,2.56,-.40],[x,2.0,-.94],[x,1.12,-.78]],.011,.011,k.far?3:5,[.36,.27,.15],.05,L.plain)
  })
 }
 // The apple store: a long roof carried right over the fence, sheds at both sides.
@@ -334,7 +315,7 @@ export const woodshed=(tile:C=[.24,.17,.11],wood:C=fresh):Wing=>s=>{
 export const owls=(barn=true,back?:C,breast?:C):Wing=>s=>{
  const d=s.low?1:2,o={barn,...back?{back}:{},...breast?{breast}:{}}
  // The old one watches the fence, the young one looks up at whoever is coming.
- s.put(1.25,0,.10,k=>owl(k,d,1,o));s.put(3.20,.42,-.20,k=>owl(k,1,.56,{...o,turn:.30,seed:3}));s.put(2.55,1.55,1.1,k=>limb(k,[[0,.20,-.80],[.03,.23,0],[0,.21,.75]],.26,.22,d>1?18:10,bark,.10,H.wood,true));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.55,.75)
+ s.put(1.25,0,.10,k=>owl(k,k.far&&d>1?1:d,1,o));s.put(3.20,.42,-.20,k=>owl(k,k.far&&d>1?0:1,.56,{...o,turn:.30,seed:3}));s.put(2.55,1.55,1.1,k=>limb(k,[[0,.20,-.80],[.03,.23,0],[0,.21,.75]],.26,.22,d>1?18:10,bark,.10,H.wood,true));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.55,.75)
 }
 const disc_=(k:Kit,y:number,r:number,n:number,t:C)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau;k.tri([0,y,0],[r*sin(a),y,r*cos(a)],[r*sin(b),y,r*cos(b)],L.cut,t,[0,0],[r*sin(a),r*cos(a)],[r*sin(b),r*cos(b)])}}
 // A red squirrel with its acorn, carved for a giant: the tail is what is seen from far away.
@@ -343,11 +324,14 @@ export const squirrels=(t:C=[.34,.105,.034],belly:C=[.68,.46,.205],tail:C=[.44,.
  s.put(1.62,0,.06,k=>one(k,2,0));s.put(4.05,-.35,-.10,k=>one(k,1,5),{size:.62});s.put(3.0,1.05,1.2,k=>limb(k,[[0,.27,-.85],[.03,.31,0],[0,.29,.8]],.31,.27,s.low?9:16,bark,.10,H.wood,true));for(let i=0;i<4;i++)s.bed(.6+i*.95,1.45,.80)
 }
 // Straw bee skeps the height of a rider.
-export const skeps=(t:C=[.64,.475,.205]):Wing=>s=>{
- const n=n_(s,22,13),skep=(k:Kit,r:number)=>{
-  const m=n_(s,15,9),h=1.75*r,from=k.p.length/3,rows:[number,number][]=[];for(let i=0;i<=m*2;i++){const v=i/(2*m),b=Math.sqrt(max(0,1-max(0,(v-.42)/.58)**2.2))*(.94+.06*sin(min(1,v*2.2)*PI/2));rows.push([max(.03,r*b-(i%2?0:.055*r)),.55+h*v])}lathe(k,0,0,rows,n,L.thatch,t);soft(k,from,.72);turned(k,0,0,[[.10*r,.50+h],[.14*r,.60+h],[.02,.80+h]],8,L.thatch,t)
-  k.box(0,.42,0,r*2.5,.16,r*2.3,L.boards,fresh);for(const a of [-1,1])for(const b of [-1,1])k.box(a*r*.95,.12,b*r*.8,.18,.6,.18,L.boards,grey);for(let i=0;i<8;i++){const a=i/8*PI,b=(i+1)/8*PI,q=(w:number):P=>[.24*r*cos(w),.55+.40*r*sin(w),r*1.005];k.tri([0,.55,r*1.01],q(a),q(b),L.plain,[.012,.009,.006])}
- };s.put(1.30,0,.15,k=>skep(k,1.18));s.put(3.05,-.35,-.1,k=>skep(k,.74));for(let i=0;i<5;i++)s.bed(.5+i*.72,1.45-.05*i,.95,0,1.35)
+export const skeps=(t:C=[.62,.445,.190]):Wing=>s=>{
+ const one=(k:Kit,r:number,seed:number)=>{
+  skep(k,r,.50,t,seed,k.far?0:s.low?1:2)
+  // Five planks that have shrunk apart, on legs that stand in the wet.
+  for(let i=0;i<5;i++)k.box(.02*r*(i%3-1),.42+.006*(i%2),r*2.3*((i+.5)/5-.5),r*2.5+.10*((i*7)%3-1),.15,r*2.3/5-.018,L.boards,tone(i%2?grey:fresh,.72+.09*((i*3)%4)))
+  for(const a of [-1,1]){for(const b of [-1,1])k.box(a*r*.95,.12,b*r*.8,.18,.6,.18,L.boards,grey);k.box(a*r*.95,.30,0,.10,.12,r*1.7,L.boards,tone(grey,.8))}
+ }
+ s.put(1.30,0,.15,k=>one(k,1.18,3));s.put(3.05,-.35,-.1,k=>one(k,.74,8));for(let i=0;i<5;i++)s.bed(.5+i*.72,1.45-.05*i,.95,0,1.35)
 }
 // Oak trunks piled three high. The fresh cuts look at the rider like a row of moons.
 export const trunks=(skin:C=bark,sawn:C=[.64,.475,.265],r=.50):Wing=>s=>{
@@ -360,7 +344,7 @@ export const trunks=(skin:C=bark,sawn:C=[.64,.475,.265],r=.50):Wing=>s=>{
 // A stag on one side and a hind on the other, looking at the fence: driftwood, see stag.ts.
 export const stags=(t:C=[.54,.415,.255],antlered=true):Wing=>s=>{
  s.put(1.95,0,.06,k=>{
-  deer(k,s.q,s.low,t,{antlered:antlered&&s.side>0})
+  deer(k,s.q,k.far,t,{antlered:antlered&&s.side>0})
  },{size:1.12});for(let i=0;i<4;i++)s.bed(.7+i*.8,.80,.8)
 }
 // The gate of a deer park: a stag on one pier and a hind on the other, high enough to stand against the sky.
@@ -368,7 +352,7 @@ export const stagPiers=(stone:C=lime,t:C=[.085,.066,.042]):Wing=>s=>{
  s.put(1.62,0,0,k=>{
   k.box(0,-.1,0,2.42,1.0,1.42,L.stucco,stone);k.box(0,.46,0,2.54,.14,1.54,L.stucco,stone,0,1.12);k.box(0,1.36,0,2.02,1.80,1.04,L.rubble,stone);for(const a of [-1,1])for(const b of [-1,1])for(let j=0;j<5;j++)k.box(a*.90,.70+.37*j,b*.41,j%2?.28:.42,.33,j%2?.40:.28,L.stucco,stone,0,1.10)
   k.box(0,1.42,.53,.98,.92,.05,L.stucco,stone,0,1.14);k.box(0,2.30,0,2.26,.14,1.26,L.stucco,stone,0,1.12);k.box(0,2.44,0,2.46,.13,1.46,L.stucco,stone,0,1.18);k.box(0,2.55,0,2.10,.12,.92,L.stucco,stone)
- });s.put(1.62,0,0,k=>deer(k,s.q,s.low,t,{cast:true}),{up:2.62,size:.92})
+ });s.put(1.62,0,0,k=>deer(k,s.q,k.far,t,{cast:true}),{up:2.62,size:.92})
  for(let i=0;i<6;i++)s.put(3.10+i*.62,-.06*i*i,.10*i,k=>{const h=1.75-.17*i;k.box(0,h/2-.3,0,.66,h+.6,.50,L.rubble,stone,0,.95);k.box(0,h+.07,0,.68,.14,.64,L.stucco,stone,0,1.12)})
  for(let i=0;i<4;i++)s.bed(.75+i*.85,1.05-i*i*.05,.95)
 }
@@ -414,7 +398,7 @@ export const anchors=(t:C=[.022,.024,.028],stock:C=[.40,.27,.14],buoys:readonly 
 }
 // Pumpkins for a giant's harvest supper.
 export const pumpkins=(c:readonly C[]=[[.70,.205,.018],[.74,.30,.030],[.66,.15,.012]]):Wing=>s=>{
- let id=0;const one=(k:Kit,r:number,t:C)=>gourd(k,r,t,++id*2.7,k.far?0:s.low?1:2)
+ const ids=new Map<number,number>(),one=(k:Kit,r:number,t:C)=>gourd(k,r,t,(ids.get(r)??(ids.set(r,ids.size+1),ids.size))*2.7,k.far?0:s.low?1:2)
  s.put(1.45,0,.3,k=>one(k,1.28,c[0]));s.put(1.35,-.05,1.2,k=>one(k,.80,c[1]),{up:1.57});s.put(3.15,-.25,.8,k=>one(k,.88,c[2%c.length]));s.put(2.75,1.15,1.9,k=>one(k,.46,c[1]));s.put(.55,1.25,0,k=>one(k,.36,c[2%c.length]));for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.55,.7)
 }
 // A white dovecote on its post, taller than anything near it.
@@ -457,8 +441,22 @@ export const jars=(t:C=[.50,.215,.105]):Wing=>s=>{const n=n_(s,36,14),m=n_(s,4,1
  for(let i=from;i<k.p.length/3;i++){const x=k.p[3*i],y=k.p[3*i+1]/H,z=k.p[3*i+2],a=Math.atan2(z,x)+w,flash=max(0,cos(a-.6+1.4*y))**2*(1-abs(y-.45)*1.1),soil=max(0,1-y/(.12+.05*sin(a*3)+.03*sin(a*7+w))),bloom=max(0,sin(a*2+y*5+w))*max(0,1-abs(y-.30)*3.2),ring=1+.035*sin(y*92+w)+.05*sin(a*2-y*6);const g=ring*(1-.34*flash)*(1-.42*soil);for(let c=0;c<3;c++)k.c[3*i+c]=k.c[3*i+c]*g*(1-.30*bloom)+[.50,.44,.36][c]*.30*bloom}};
  s.put(1.15,0,0,k=>j(k,1.18,0));s.put(2.65,-.2,0,k=>j(k,.86,2.1));s.put(2.15,1.0,0,k=>j(k,.52,4.4));s.lay(2.95,.9,0,p=>{p('pot',0,0,.3,{size:1.5});p('pot',.52,.12,2,{size:1.1});p('pail',-.62,.25,.5)});s.bed(1.15,0,1.0,2.68,1.5);s.bed(2.65,-.2,.8,1.95,1.4);for(let i=0;i<4;i++)s.bed(.6+i*.85,1.30,.8)}
 export const cones=(t:C=[.050,.085,.030],stone:C=lime):Wing=>s=>{for(const [x,z,e] of [[.95,0,1.12],[2.15,-.25,.86],[3.2,-.45,.66]] as const)s.put(x,z,0,k=>{turned(k,0,0,[[.30*e,.35],[.62*e,.62*e],[.60*e,1.2*e],[.40*e,2.8*e],[.05,4.1*e]],n_(s,18,11),L.hedge,t);k.box(0,.12,0,1.0*e,.62,1.0*e,L.stucco,stone)});for(let i=0;i<4;i++)s.bed(.6+i*.85,.98,.85)}
-export const still=(copper:C=[.60,.235,.105]):Wing=>s=>{const n=n_(s,24,14);s.put(1.35,0,.2,k=>{turned(k,0,0,[[1.02,.25],[1.14,.55],[1.16,1.0],[.92,1.40],[.42,1.72],[.30,1.95],[.36,2.25],[.26,2.6],[.17,3.1]],n,L.plain,copper,.3);for(let i=0;i<10;i++){const p=(j:number):P=>{const a=j/10*PI*.62;return [1.5*(1-cos(a))*.75,3.1+.55*sin(a*1.35),0]};k.beam(p(i),p(i+1),.28-.012*i,L.plain,copper)}lathe(k,0,0,[[1.17,.98],[1.20,1.0],[1.17,1.05]],n,L.plain,[.42,.30,.10]);k.box(0,.05,0,2.1,.6,2.1,L.rubble,grey);round_(k,0,1.12,1.10,.16,.16,.06,L.plain,[.50,.36,.12],12,6)});s.lay(3.0,-.05,.2,p=>{p('cask',0,0,.4,{size:1.35});p('cask',.95,-.15,2,{size:1.35});p('cask-lying',.10,1.15,1.35,{up:.375});p('tub',-.85,.95,.2);p('jug',0,0,1,{up:1.18});p('goblet',.25,.12,0,{up:1.18})});for(let i=0;i<3;i++)s.bed(.6+i*.95,1.45,.75)}
-export const horseshoes=(t:C=[.40,.345,.30],base:C=[.60,.58,.52]):Wing=>s=>{s.put(1.55,0,.06,k=>{const n=n_(s,46,14),q=(i:number,r:number,z:number):P=>{const a=(-.32+1.64*i/n)*PI;return [r*1.02*cos(a),2.0+r*1.12*sin(a),z]};for(let i=0;i<n;i++)for(const [z,f] of [[.13,1],[-.13,-1]] as const){const g:[P,P,P,P]=[q(i,1.02,z),q(i,1.44,z),q(i+1,1.44,z),q(i+1,1.02,z)];k.face(...(f>0?g:[g[1],g[0],g[3],g[2]]) as [P,P,P,P],L.plain,t);if(f>0){k.face(q(i,1.44,z),q(i,1.44,-z),q(i+1,1.44,-z),q(i+1,1.44,z),L.plain,t,.9);k.face(q(i,1.02,-z),q(i,1.02,z),q(i+1,1.02,z),q(i+1,1.02,-z),L.plain,t,.6);if(i%(s.low?3:6)===(s.low?1:3)&&i<n-1)k.beam(q(i+.5,1.24,.13),q(i+.5,1.24,.18),.11,L.plain,iron)}}for(const i of [0,n])for(const z of [0]){k.beam([...q(i,1.02,z)] as P,[...q(i,1.44,z)] as P,.26,L.plain,t)}k.box(0,.24,0,2.7,.9,.8,L.boards,base)});for(let i=0;i<5;i++)s.bed(.5+i*.7,.85,.95,0,1.2)}
+export const still=(copper:C=[.300,.142,.092]):Wing=>s=>{
+ // A pot still after eighty years of work: copper goes brown and dull, darkest where the plates were hammered over each
+ // other, and wherever a drop has run down from a rivet it has left verdigris.
+ const n=n_(s,28,14),ink:C=[.060,.034,.026],green:C=[.105,.205,.155],worn:C=[.40,.200,.128],at=(rows:readonly (readonly [number,number])[],y:number)=>{for(let i=1;i<rows.length;i++)if(y<=rows[i][1]){const [a,b]=[rows[i-1],rows[i]];return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]||1)}return rows[rows.length-1][0]}
+ s.put(1.35,0,.2,k=>{const body:readonly (readonly [number,number])[]=[[1.02,.25],[1.11,.42],[1.15,.62],[1.165,.82],[1.15,1.0],[1.07,1.18],[.92,1.36],[.72,1.52],[.52,1.65],[.39,1.76],[.315,1.88],[.30,1.98],[.335,2.10],[.355,2.24],[.33,2.40],[.27,2.58],[.21,2.80],[.17,3.1]]
+  // Plate by plate, each beaten on its own and so each of another brown.
+  for(let j=1;j<body.length;j++)for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,q=(r:number,y:number,w:number):P=>[r*sin(w),y,r*cos(w)],[r0,y0]=body[j-1],[r1,y1]=body[j],plate=Math.floor(i/n*(j<9?6:3)+(j%4<2?0:.5)),v=.80+.34*s.q()*.4+.24*Math.abs(sin(plate*2.3+Math.floor(j/4)*1.7)),run=j<8&&Math.abs(sin(i*7.7+plate))>.95?.20:0,low_=j<3?.72:1,t:C=[0,1,2].map(e=>((copper[e]*(1-.35*(v>1?1:0))+worn[e]*.35*(v>1?1:0))*v*low_)*(1-run)+green[e]*run) as unknown as C;k.face(q(r0,y0,a),q(r0,y0,b),q(r1,y1,b),q(r1,y1,a),L.stucco,t,1,[i*.6,y0*2])}
+  const last=k.p.length/3;void last
+  // Seams: a dark lap and beside it the row of rivets.
+  for(const y of [.62,1.18,1.76,2.40]){const r=at(body,y);lathe(k,0,0,[[r+.004,y-.030],[r+.022,y-.018],[r+.022,y+.014],[r+.004,y+.026]],n,L.plain,ink);if(!s.low)for(let i=0,m=Math.round(r*26);i<m;i++){const a=i/m*2*PI,x=(r+.022)*sin(a),z=(r+.022)*cos(a),g=s.q();round_(k,x,y-.052,z,.017,.017,.017,L.plain,g<.45?green:[.17,.085,.055],5,3);if(g<.22)k.box(x*1.002,y-.12-.05*s.q(),z*1.002,.020,.10+.10*s.q(),.012,L.plain,[.085,.150,.110],a)}}
+  if(!s.low)for(let e=0;e<6;e++){const a=e/6*2*PI+.2;for(let i=0;i<9;i++){const y=.30+i*.10,r=at(body,y)+.012,r1=at(body,y+.10)+.012;k.beam([r*sin(a),y,r*cos(a)],[r1*sin(a),y+.10,r1*cos(a)],.022,L.plain,ink);round_(k,(r+.004)*sin(a+.045),y+.05,(r+.004)*cos(a+.045),.015,.015,.015,L.plain,i%3?[.17,.085,.055]:green,5,3)}}
+  // The swan's neck, in lengths that were soldered together, and the lyne arm down to the worm.
+  const m=s.low?8:16,p=(j:number):P=>{const a=j/m*PI*.62;return [1.5*(1-cos(a))*.75,3.1+.55*sin(a*1.35),0]};for(let i=0;i<m;i++){const v=.85+.30*Math.abs(sin(Math.floor(i/4)*2.9)),w=.27-.115*i/m,A=p(i),B=p(i+1),d=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=-(B[1]-A[1])/d,ny=(B[0]-A[0])/d,c=s.low?6:11,ring=(o:P,r:number,g:number):P=>[o[0]+nx*r*cos(g),o[1]+ny*r*cos(g),r*sin(g)];for(let e=0;e<c;e++){const g=e/c*2*PI,h=(e+1)/c*2*PI,r0=w/2+.03,r1=r0-.115/m/2;k.face(ring(A,r0,h),ring(A,r0,g),ring(B,r1,g),ring(B,r1,h),L.stucco,[copper[0]*v,copper[1]*v,copper[2]*v],.75+.35*cos(g))}if(i%4===0)for(let e=0;e<c;e++){const g=e/c*2*PI,h=(e+1)/c*2*PI;k.beam(ring(A,w/2+.04,g),ring(A,w/2+.04,h),.030,L.plain,ink)}}
+  // The man door with its brass wheel, gone brown as well.
+  round_(k,0,1.02,1.13,.19,.19,.05,L.plain,[.155,.105,.045],14,6);round_(k,0,1.02,1.17,.055,.055,.05,L.plain,[.27,.19,.075],8,5);for(let i=0;i<6;i++){const a=i/6*2*PI;round_(k,.145*sin(a),1.02+.145*cos(a),1.175,.018,.018,.018,L.plain,green,5,3)}
+  k.box(0,.05,0,2.1,.6,2.1,L.rubble,grey)});s.lay(3.0,-.05,.2,p=>{p('cask',0,0,.4,{size:1.35});p('cask',.95,-.15,2,{size:1.35});p('cask-lying',.10,1.15,1.35,{up:.375});p('tub',-.85,.95,.2);p('jug',0,0,1,{up:1.18});p('goblet',.25,.12,0,{up:1.18})});for(let i=0;i<3;i++)s.bed(.6+i*.95,1.45,.75)}
 export const ranchOver=(t:C=[.30,.195,.115]):Wing=>s=>{
  // Poles of lodgepole pine as they grew, set in pairs and pinned with iron, and the antlers of an old elk over the way.
  if(s.side>0)s.put(-2.80,0,0,k=>{const w=3.35;for(const a of [-1,1]){for(const o of [-.20,.20])peeled(k,[a*w+o,-.4,0],[a*w+o*.9,5.86+o*.3,0],.185,a*3+o*9+7,t);peeled(k,[a*(w-.10),3.85,.02],[a*(w-1.25),5.02,.02],.095,a*5+11,t);for(const y of [1.1,2.5,3.9])k.box(a*w,y,.17,.10,.10,.03,L.plain,iron)
@@ -499,14 +497,6 @@ export const fruitBoat=(hull:C=[.035,.235,.330],band:C=[.66,.62,.50],fruit:reado
  })
  s.lay(3.45,1.05,.25,p=>{p('crate-lemons',0,0);p('crate-pomegranates',-.68,.08,.2);p('crate-lemons',-.32,.03,-.12,{up:.272});p('crate',.70,-.05,.3);p('bananas',.62,-.05,1,{up:.02,size:1.3});p('basket-pears',.35,.62,.6)})
  host(s,4.45,-.95,.34,3.9,-.16);for(let i=0;i<4;i++)s.bed(.45+i*.62,1.35+.1*(i%2),.78,0,1.05)
-}
-// Pineapples as tall as a horse and rider, carved from palm trunks and gilded.
-export const pineapples=(gold:C=[.62,.300,.030],leaf:C=[.050,.150,.085]):Wing=>s=>{
- const one=(k:Kit,r:number)=>{const n=s.low?24:r>.8?48:36,m=s.low?22:r>.8?40:30,h=r*2.7,from=k.p.length/3,v=(i:number,j:number):P=>{const a=i/n*tau,b=j/m,u=a/tau*6,w=b*5.5,d=abs(sin((u+w)*PI/1))*abs(sin((u-w)*PI/1)),e=r*Math.pow(max(0,sin(PI*(.07+.86*b))),.42)*(1+.13*Math.pow(d,.8));return [e*sin(a),.42*r+h*b,e*cos(a)]}
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const u=(i+.5)/n*6,w=(j+.5)/m*5.5,d=abs(sin((u+w)*PI))*abs(sin((u-w)*PI)),g=.30+1.05*Math.pow(d,.55),eye=d>.86?.55:1,green=(1-Math.pow(d,.5))*.8+max(0,.5-j/m)*.4;k.face(v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1),L.plain,[gold[0]*g*eye*(1-.55*green),gold[1]*g*eye*(1-.05*green),gold[2]*g*eye])}soft(k,from,.5)
-  const y=.42*r+h-.06*r;for(let i=0;i<n_(s,34,16);i++){const a=i*2.39996,f=i/n_(s,34,16),l=r*(1.05+.95*f),o=r*(1.05-.95*f),w=r*.13,p:P=[cos(a)*w,0,-sin(a)*w],q=(d:number,u:number,g:number):P=>[sin(a)*d+p[0]*g,y+u,cos(a)*d+p[2]*g],A=[q(r*.18*(1-f),0,-1),q(r*.18*(1-f),0,1),q(o*.55,l*.62,.8),q(o*.55,l*.62,-.8)] as [P,P,P,P],t=q(o*1.0,l*.98-.25*o,0),c:C=[leaf[0]*(.8+.5*f),leaf[1]*(.8+.5*f),leaf[2]*(.8+.3*f)];k.face(...A,L.plain,c,.8);k.face(A[1],A[0],A[3],A[2],L.plain,c,.65);k.tri(A[3],A[2],t,L.plain,c);k.tri(A[2],A[3],t,L.plain,c,[0,0],[0,0],[0,0],.75)}
-  turned(k,0,0,[[r*.98,-.2],[r*.98,r*.30],[r*.80,r*.42],[.01,r*.46]],n_(s,18,10),L.boards,[.20,.125,.070])}
- s.put(1.35,0,.2,k=>one(k,.92));s.put(3.05,-.25,.9,k=>one(k,.64));for(let i=0;i<5;i++)s.bed(.5+i*.80,1.15+.1*(i%2),.92,0,1.15)
 }
 export const canoes=(c:readonly C[]=[[.52,.06,.03],[.05,.24,.30],[.66,.42,.05]]):Wing=>s=>{for(const [i,x,z,e] of [[0,.85,0,1.05],[1,1.75,-.15,.94],[2,2.60,-.3,.84]] as const)s.put(x,z,(i-1)*.10,k=>{const n=10,m=6,q=(a:number,b:number,r:number):P=>{const v=a/n,w=.44*sin(PI*min(1,max(0,v)))**.62*r,u=b/m*PI;return [-w*cos(u),.1+4.1*v,.30-.34*sin(u)*(w/.44)*r]};const f=k.p.length/3;for(let a=0;a<n;a++)for(let b=0;b<m;b++){k.face(q(a,b,1),q(a,b+1,1),q(a+1,b+1,1),q(a+1,b,1),L.boards,c[i%c.length]);k.face(q(a,b+1,.9),q(a,b,.9),q(a+1,b,.9),q(a+1,b+1,.9),L.boards,fresh)}soft(k,f,.4);for(const v of [1.3,2.6])k.box(0,v,.30,.74,.05,.12,L.boards,fresh);for(const y of [1.0,1.9,2.9])board(k,[[-.30,y],[0,y+.32],[.30,y],[0,y-.32]],.02,L.plain,white,-.05)},{size:e,tip:-.10});s.put(3.35,-.2,.2,k=>{k.beam([-.1,0,.3],[.05,2.3,-.1],.07,L.boards,fresh);board(k,[[-.14,2.2],[.24,2.15],[.22,3.0],[.06,3.2],[-.12,3.0]],.05,L.boards,fresh)});s.put(1.9,-.75,0,k=>{k.beam([-1.6,2.1,0],[1.5,2.1,0],.12,L.boards,grey);for(const x of [-1.5,1.4])k.box(x,1.0,0,.13,2.4,.13,L.boards,grey)});for(let i=0;i<4;i++)s.bed(.6+i*.85,1.0,.95,0,1.3)}
 export const beachhuts=(c:readonly C[]=[[.06,.20,.34],[.62,.12,.05],[.66,.42,.05]]):Wing=>s=>{for(let i=0;i<2;i++)s.put(1.05+i*1.7,-.2,0,k=>{const w=1.45,h=2.15,t=c[(i+(s.side>0?0:1))%c.length];for(let j=0;j<8;j++)k.box(-w/2+w*(j+.5)/8,h/2+.1,.62,w/8,h,.06,L.boards,j%2?white:t);k.box(0,h/2+.1,-.1,w-.02,h,1.35,L.boards,white);const y=h+.15,p=.86;for(const f of [-1,1]){const g:P[]=[[f*(w/2+.16),y-.12,.86],[f*(w/2+.16),y-.12,-.95],[0,y+p,-.95],[0,y+p,.86]];k.face(...(f>0?[g[0],g[1],g[2],g[3]]:[g[1],g[0],g[3],g[2]]) as [P,P,P,P],L.shingle,[.16,.16,.16]);k.beam([f*(w/2+.18),y-.16,.88],[0,y+p+.02,.88],.05,L.plain,white,.17)}k.tri([-w/2,y,.65],[w/2,y,.65],[0,y+p-.08,.65],L.boards,t);k.box(0,.95,.68,.62,1.6,.05,L.boards,t);k.box(0,.05,.95,1.4,.2,.8,L.boards,grey)});s.put(1.9,1.2,.2,k=>{round_(k,0,.30,0,.29,.30,.29,L.plain,[.68,.20,.02],12,8)})}

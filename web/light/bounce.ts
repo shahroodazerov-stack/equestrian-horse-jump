@@ -52,7 +52,8 @@ const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.
 // Only cloth, velvet and a coat have fibres at the outline. Leather, steel, rubber, the thread round a plait,
 // the plait itself and a single hair don't, and most of their edges lie before the horse and not before the
 // sky: there it drew a light line of dots round every plait, strap and rein, seen from the saddle.
-const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^onBeforeCompile/
+// Nor has skin: read as wool, a face against a low sun had thin pale lines at lids, nostrils and chin.
+const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^living-|^own-ha|^onBeforeCompile/
 const fibres=(id:string)=>fuzz[plain.test(id)?'none':/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':'cloth']
 const pars=`
  uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;

@@ -15,6 +15,8 @@ import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
+import {Along,brush,closeOf,free,shelter,type Place} from './sound/rooms'
+import {Walls} from './sound/walls'
 import type {Sight} from './sound/sights'
 import {Sounding,awake} from './sound/sounding'
 import {ovation,burst,wave,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
@@ -95,6 +97,10 @@ export class ArenaAudio{
  figure:()=>Figure=()=>({part:0,left:Infinity})
 
  private nature?:Nature
+ // What stands beside the way across the country, see web/sound/rooms.ts.
+ places?:(c:Course)=>readonly Place[]|undefined
+ private walls?:Walls
+ private along=new Along()
  // Where the big moment of a course across the country is, from the picture of it.
  sight?:()=>Sight|undefined
  // Horses that run beside him besides.
@@ -139,7 +145,7 @@ export class ArenaAudio{
  private clock=new RideClock()
  private room?:Course
  private detach?:()=>void
- private closeRoom(){this.detach?.();this.detach=undefined;this.room=undefined}
+ private closeRoom(){this.walls?.close();this.walls=undefined;this.detach?.();this.detach=undefined;this.room=undefined}
  private correction=0
  // Keep the wind bed alive. Stop scheduled one-shots, including notes that
  // have not yet started. Never re-use the audio epoch across a seek.
@@ -488,7 +494,7 @@ export class ArenaAudio{
   // hush can be heard as one.
   const crowd=this.packs.count('open')>0
   let background=home?.021:course?.mode===1?.016:(course?.night?.052:.041)*(crowd?.2:1)
-  let proximity=0
+  let proximity=0,past=0
   if(s&&course?.mode===2){
    let pan=0
    for(const gate of course.g){
@@ -509,13 +515,17 @@ export class ArenaAudio{
   if(home)this.nature?.clear();else this.songs?.ride()
   if(!home&&course&&s){
    this.course=course
-   this.nature?.ride(s,course)
+   const beside=course.land?this.places?.(course):undefined,near=beside?closeOf(beside,this.along.at(course,s[1],s[2])):free
+   if(beside&&this.room===course)(this.walls??=new Walls(a,this.send!,this.fx!)).ride(near)
+   // Inside it is still, and whatever goes by close to him takes the wind with it for a moment.
+   if(beside){past=.011*brush(near,s[4]);background*=10**(shelter(near)/20)}
+   this.nature?.ride(s,course,near)
    // Across country people stand at the fences. Between them there is nobody, and none at home.
    if(!placeOf(course).alone&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1,this.quiet&&now<this.quiet?.05:undefined)
    else this.bed?.clear(.3)
   }
   if(!home&&s&&this.inSaddle)background+=.0009*s[4]**1.7
-  this.amb!.gain.setTargetAtTime(background,now,.28)
+  this.amb!.gain.setTargetAtTime(background+past,now,past?.07:.28)
   if(freestyle&&s){
    const music=s[26]/.625
    const latency=this.advance()

@@ -41,7 +41,7 @@ const trotted=420
 told.scene=s=>{
  if(!game)return
  const {app,motion}=game,{part,age,seen,greeted}=scene
- if(app.screen==='honour'){const at=honour?.trial.state?.at;return at===undefined?undefined:{what:'prizes',age:at,quiet:part==='hymn',lap:part==='lap'?age:undefined,greeted:part==='lap'?greeted:undefined}}
+ if(app.screen==='honour'){const now=honour?.trial.state;return now&&{what:'prizes',age:now.at,wins:now.wins,quiet:part==='hymn',lap:part==='lap'?age:-1,greeted:part==='lap'?greeted:undefined}}
  if(app.screen==='riding'&&app.opening&&app.run&&!app.run.s[0]&&app.run.s!==s&&motion.display!==s&&s[0]>=trotted){const since=Math.min(seen,(s[0]-trotted)/120);return {what:'arrives',age:since,sees:since,named:part==='named'?age:part==='enters'?0:undefined,bows:part==='bows'?age:undefined}}
 }
 // How many of the public the present setting wants as figures. It may change while a venue stands.

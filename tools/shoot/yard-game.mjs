@@ -12,7 +12,7 @@ const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Numbe
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']})
 try{
  const c=await browser.newContext({viewport:{width:W,height:H},...(process.env.TOUCH?{hasTouch:true,isMobile:true}:{})}),p=await c.newPage();p.setDefaultTimeout(900000)
- p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|vite|program not valid|parallel_shader/.test(m.text()))console.log(m.type(),m.text().slice(0,+(process.env.LONG||900)))})
+ p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|vite|parallel_shader/.test(m.text()))console.log(m.type(),m.text().slice(0,+(process.env.LONG||900)))})
  await p.routeWebSocket(/./,()=>{})
  const save=process.env.SAVE
  await p.addInitScript(([q,reduced,hc])=>{

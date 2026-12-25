@@ -16,7 +16,7 @@ import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
-import {roundRows,type Row,type Standing} from './finish-words'
+import {roundRows,teamRows,type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
 import {testField} from './test-words'
 import {seenAt,takeSoon} from './taken'
@@ -34,6 +34,8 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   return {waiting:out.waiting,open:false,rows:rows.map((r,i):Row=>({place:r.out?0:i+1,team:r.team,name:r.name,horse:r.horse,faults:r.out||last(r).faults===99?undefined:last(r).faults,time:r.out||last(r).faults===99?undefined:last(r).time,off:!!r.off,you:r.you}))}
  }
  if(q){
+  // Nations ride for this one, and the place above the list is theirs too.
+  if(q.id==='team'&&q.teams.length&&!q.field.find(r=>r.player)!.out)return {open:!q.ended,points:true,rows:teamRows(q)}
   return {open:!q.ended,points:true,...(q.id==='dress'?{high:true}:{}),rows:roundRows(q,entryName(app.course,app.horse))}
  }
  // The one who can still pass you is seen first: until then nobody names a place.

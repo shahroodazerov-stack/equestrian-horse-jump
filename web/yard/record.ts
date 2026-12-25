@@ -45,6 +45,9 @@ export function able(r:HorseRecord,l:Life,at:Moment):HorseRecord{
   health:{condition:whole(b.weight),soundness:whole(b.legs),feet:whole(100-Math.max(0,at-b.shod)*11),...(hurt?{hurts:[{what:hurt[0],where:String(hurt[2]),since:at,until:hurt[1]}]}:{})},
   life:l as unknown as Slot}
 }
-export function keep(y:{seed:number},h:Kept,l:Life,at:Moment){h.record=settled({...(h.record??recordOf(h,y.seed)),gait:h.record?.gait??buildOf(l)},l,at);return h}
+export function keep(y:{seed:number},h:Kept,l:Life,at:Moment){
+ // His age is the one in the list of the career, so that an old horse has an old body.
+ h.record=settled({...(h.record??recordOf(h,y.seed)),age:h.age,gait:h.record?.gait??buildOf(l)},l,at);return h
+}
 // Every horse of a career gets its life the first time the yard looks at it.
 export function settle(y:Home,season:number){const at=moment(season,y.week);for(const h of y.horses)if(!sound(h.record?.life))keep(y,h,lifeOf(y,h,at),at);return y}
