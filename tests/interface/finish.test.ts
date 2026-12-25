@@ -23,6 +23,10 @@ assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',1,60),row(3,'
 assert.equal(say([row(0,'Clara Heller',0,59),row(0,'Noah Delcourt',4,59),row(0,'You',0,61,true)],{waiting:true}),'Into the jump-off with 1 other.')
 assert.equal(say([row(1,'Clara Heller',2,59),row(2,'You',6,61,true)],{points:true,open:true}),'4 behind Clara Heller.')
 assert.equal(say([row(1,'You',2,59,true),row(2,'Clara Heller',6,61)],{points:true,open:true}),'4 ahead of Clara Heller.')
+// In dressage more is better, and the clock counts for nothing.
+assert.equal(say([row(1,'Clara Heller',85.77,328),row(3,'You',84.61,401,true)],{points:true,high:true,open:true}),'1.16 behind Clara Heller.')
+assert.equal(say([row(1,'You',85.77,401,true),row(2,'Clara Heller',84.61,328)],{points:true,high:true}),'1.16 ahead of Clara Heller.')
+assert.equal(say([row(1,'Clara Heller',84.61,328),row(1,'You',84.61,401,true)],{points:true,high:true}),'')
 // The page of the career shows seven riders, so nobody counts how many there were.
 const seven=[row(1,'Clara Heller',0,59),...Array.from({length:5},(_,i)=>row(i+2,'R'+i,0,60+i)),row(15,'You',4,61,true)]
 assert.equal(say(seven,{cut:true}),'')
