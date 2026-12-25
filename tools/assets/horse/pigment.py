@@ -50,8 +50,10 @@ sh=np.clip(pale-.9*sooty,-1,1)*(1-.0*dark)
 # Where a bay in soft light was photographed from the side, his colours lie on ours: plum over croup and shoulder, orange in
 # flank, elbow and at the back of the thigh, with borders no brush of ours has (photo.py). They are changes of the coat's own
 # colour, so every horse wears them in his. The third channel is the grain on it: dapples, creases, rubbed and dusty places.
-P=photo.Sheet(b);c_,d_,w_=photo.tone(P);k=photo.pick(P,w_,q.X)*photo.seen(P,q.X,q.N)*(1-head);k2=k*ease(.80,.98,y)
-sh=sh*(1-k2)+k2*np.clip(.92*photo.pick(P,c_,q.X)+.12*sh,-1,1);grain=(.5+(old[:,2]-.5)*(1-.45*(1-head)*ease(.80,.98,y)))*(1-k)+k*(.5+.20*photo.pick(P,d_,q.X))
+P=photo.Sheet(b);seen=photo.seen(P,q.X,q.N);grain=.5+(old[:,2]-.5)*(1-.45*(1-head)*ease(.80,.98,y));muzzle=ease(1.36,1.44,x+.12*(1.52-y))
+for name,at_ in (('bay-profile-b',1-head),('bay-head-close',head*(1-muzzle))):
+    c_,d_,far,near_=photo.tone(P,name);k=photo.pick(P,near_,q.X)*seen*at_;k2=photo.pick(P,far,q.X)*seen*at_*ease(.80,.98,y)
+    sh=sh*(1-k2)+k2*np.clip(.92*photo.pick(P,c_,q.X)+.12*sh,-1,1);grain=grain*(1-k)+k*(.5+.20*photo.pick(P,d_,q.X))
 im=q.image(np.clip(dark,0,1),.5+.5*sh,grain)
 Image.fromarray((im*255+.5).astype('u1')).save(path,quality=93,method=6);print('pigment',os.path.getsize(path)//1024,'KB')
 Image.fromarray((im*255+.5).astype('u1')).resize((900,900)).save('/tmp/pig.png')

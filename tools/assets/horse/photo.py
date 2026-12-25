@@ -65,13 +65,25 @@ PHOTOS={
   ((1467,677),(.880,1.440)),((1500,637),(.930,1.555)),((1537,607),(1.000,1.700)),
   ((1340,950),(.662,.880)),((1307,1050),(.661,.750)),((1293,1117),(.668,.650)),((1288,1197),(.680,.540)),((1283,1263),(.665,.450)),((1203,963),(.440,.850)),((1212,1030),(.480,.750)),((1218,1100),(.516,.660)),((1217,1150),(.535,.585)),((1215,1230),(.560,.480)),((1230,1317),(.572,.380))],
   keep=[(358,456),(400,434),(500,404),(600,399),(753,434),(880,478),(960,494),(1040,480),(1130,470),(1150,510),(1200,560),(1290,610),(1370,600),(1420,625),(1470,660),(1430,700),(1430,745),(1398,822),(1370,872),(1340,905),(1335,950),(1303,1050),(1289,1117),(1284,1197),(1279,1263),(1234,1310),(1219,1230),(1221,1150),(1222,1100),(1216,1030),(1207,963),(1180,925),(1100,934),(967,941),(880,934),(807,914),(747,881),(680,841),(645,793),(617,780),(592,802),(549,913),(539,980),(529,1060),(500,1180),(470,1100),(451,1050),(445,980),(434,913),(364,800),(311,693),(277,640),(272,587),(294,502)],
-  drop=[])}
+  drop=[]),
+ # The head of a bay in the shade of a tree, half turned to us. Halter, blaze, eye and nostril are left out.
+ 'bay-head-close':dict(light=(.25,1.),gain=.55,pairs=[
+  ((880,605),(1.240,1.853)),((913,595),(1.265,1.868)),((920,637),(1.270,1.826)),((970,645),(1.296,1.838)),
+  ((600,833),(1.020,1.738)),((637,875),(1.040,1.705)),((700,953),(1.090,1.642)),((767,990),(1.145,1.605)),((853,1055),(1.205,1.545)),((947,1085),(1.255,1.500)),((1060,1207),(1.283,1.462)),((1107,1258),(1.303,1.428)),((1187,1247),(1.360,1.420)),
+  ((1047,1120),(1.310,1.517)),((1173,1227),(1.378,1.443)),((1233,1207),(1.402,1.442)),
+  ((1300,1053),(1.466,1.540)),((1273,985),(1.452,1.592)),((1240,950),(1.428,1.632)),((1187,860),(1.390,1.690)),((1140,773),(1.352,1.760)),((1112,700),(1.330,1.820)),
+  ((1157,1060),(1.400,1.520)),((1195,1015),(1.430,1.556)),((1215,1130),(1.420,1.474)),((1223,1080),(1.438,1.510)),
+  ((840,280),(1.198,2.058)),((703,273),(1.094,2.070)),((747,316),(1.145,2.030)),((612,420),(1.010,1.965)),((605,620),(.998,1.860)),((1000,440),(1.285,1.950))],
+  keep=[(640,340),(700,318),(745,330),(850,300),(895,335),(905,420),(985,480),(1025,560),(1060,650),(1090,690),(1105,745),(1100,800),(1120,850),(1165,960),(1210,1010),(1235,1070),(1245,1120),(1238,1190),(1180,1215),(1100,1240),(1062,1190),(1020,1130),(950,1070),(860,1040),(770,975),(705,935),(650,870),(638,800),(632,600),(625,450)],
+  drop=[[(590,280),(735,300),(690,660),(590,660)],[(718,315),(756,315),(744,500),(728,625),(670,625),(680,500)],[(648,622),(744,622),(744,706),(648,706)],[(648,668),(710,680),(684,790),(676,945),(626,912),(622,800)],[(685,690),(735,666),(803,762),(916,868),(932,918),(882,926),(757,812)],[(870,850),(952,848),(1172,768),(1196,836),(1000,914),(990,964),(925,992),(868,964)],[(884,930),(943,965),(894,1100),(830,1110),(832,1036)],
+   [(1092,680),(1120,790),(1108,830),(1140,900),(1165,960),(1215,1010),(1225,1060),(1248,1130),(1330,1130),(1330,850),(1200,680)],[(862,592),(900,572),(950,585),(1000,650),(935,668),(878,640)],[(1140,1010),(1190,992),(1240,1035),(1240,1155),(1190,1150),(1145,1085)],[(900,330),(960,330),(1010,480),(960,470),(930,520),(912,450)],[(1000,1075),(1065,1085),(1200,1190),(1200,1270),(1050,1270)]])}
 # Which photograph speaks where for the form: middle, half axes, weight. Beside them each has a small share everywhere.
 def soft(x,y,q):return np.maximum.reduce([w*ease(1.25,.75,np.hypot((x-c[0])/r[0],(y-c[1])/r[1])) for c,r,w in q])
 FORM={
  'chestnut-body-close':[((-.60,1.10),(.62,.70),1.),((.10,1.25),(.80,.55),1.),((.60,.80),(.30,.55),1.)],
  'chestnut-stable':[((.88,1.72),(.42,.42),1.6),((.78,1.40),(.13,.26),1.4)],
- 'bay-profile-b':[((-.05,.93),(.40,.10),1.2)]}
+ 'bay-profile-b':[((-.05,.93),(.40,.10),1.2)],
+ 'bay-head-close':[((1.24,1.76),(.30,.42),1.5)]}
 class Sheet:
     """Our horse from the side on a sheet of one millimetre, and the photographs laid on him."""
     def __init__(s,b):
@@ -116,18 +128,21 @@ def slopes(I,light,beta):
     l=np.array(light,float);l/=np.hypot(*l);c=(fx*l[0]-fy*l[1])/f      # rows run down, the world runs up
     Z=F/(2*np.pi*f*(beta-1j*c));Z[0,0]=0;back=lambda q:np.fft.irfft2(q,I.shape)[P:P+h,P:P+w]
     return back(Z),back(2j*np.pi*fx*Z),-back(2j*np.pi*fy*Z)
+# Places where the same light means less of a slope: the croup, where most of it was the sky; the knots of vessels in the thigh,
+# which are pits from behind; the folds of a neck that turns to the camera. Middle, half axes, how much is taken off.
+QUIET=[((-.62,1.50),(.36,.17),.45),((-.72,.96),(.15,.16),.45),((.87,1.62),(.12,.22),.40)]
 def light(S,name,wide):
     """How much brighter a place is than what lies round it: the light on the hills, as a logarithm."""
     rgb,w,dark=S.lay(name);L=np.log(np.maximum(rgb@[.35,.5,.15],.004))
     # In the shade of a tree the skin is compared with other skin in that shade, and the edge between the two belongs to neither.
     edge=1-.93*(4*dark*(1-dark))**.5;lit=within(L,w*edge*(1-dark)+1e-6,wide*K);dim=within(L,w*edge*dark+1e-6,wide*K);return (L-lit*(1-dark)-dim*dark)*edge,w
-def form(S,wide=.075,beta=.6):
-    """Height in metres, slope ahead and up, the light itself, and trust, on the sheet."""
+def form(S,wide=.075,beta=.6,hard=False):
+    """Height in metres, slope ahead and up, the light itself, and trust, on the sheet. hard: a horse at work, whose vessels stand up."""
     G=0;T=0
     for name,places in FORM.items():
         q=PHOTOS[name];L,w=light(S,name,wide)
         # The grain of the hair and of the film is no form. A vein is five to nine millimetres wide and stays, what is a hand wide stays whole.
-        a,b,c=(gaussian_filter(L,r) for r in (1.6,4.,9.));L=c+.75*(b-c)+.42*(a-b);L=.60*np.tanh(L/.60)*w
+        small=.55 if name=='bay-head-close' else 1.;a,b,c=(gaussian_filter(L,r*small) for r in (1.6,4.,9.));L=c+(1. if hard else .8)*(b-c)+(.75 if hard else .5)*(a-b);L=.60*np.tanh(L/.60)*w*(1-soft(S.x,S.y,QUIET))
         z,gx,gy=slopes(L,q['light'],beta);v=(soft(S.x,S.y,places)+1e-4)*w;G=G+np.stack([z,gx,gy,L/q['gain']])*q['gain']*v;T=T+v
     return G/np.maximum(T,1e-3),np.clip(T,0,1)*ease(0,.25,T)
 def pick(S,v,X):return map_coordinates(v,[(Y1-X[:,1])*K-.5,(X[:,0]-X0)*K-.5],order=1,mode='nearest')
@@ -139,20 +154,23 @@ def on_skin(S,X,N,made):
     G,T=made;t=pick(S,T,X)*seen(S,X,N);z,gx,gy,l=(pick(S,q,X) for q in G);g=np.c_[gx,gy,0*gx];return g-N*(g*N).sum(1)[:,None],z,l,t
 def tone(S,name='bay-profile-b'):
     """The colour of the coat without the light: -1 plum and dark, 0 the plain coat, 1 orange and thin; the grain on it
-    (dapples, creases, dust); and trust."""
+    (dapples, creases, dust); and how far each of the two can be trusted."""
+    # On the head the shine of the sky is all over the nasal bone and round the eye, and the light has more to do with bone than with the way up.
     rgb,w,_=S.lay(name);L=np.log(np.maximum(rgb@[.35,.5,.15],.002));C=np.log(np.maximum(rgb[...,0],.002)/np.maximum(rgb[...,2],.002));fit=(w>.8)&(S.y>1.0)
     # The sky lights the back more than the belly. What of the brightness goes with the slope of our own body is light and goes away.
     n=S.n[...,1];A=np.stack([np.ones(fit.sum()),n[fit],n[fit]**2,C[fit],C[fit]**2],1);k=np.linalg.lstsq(A,L[fit],rcond=None)[0];L=L-np.clip(k[1]*n+k[2]*n*n,-.8,.8)
     big=[within(v,w+1e-6,8.) for v in (L,C)];mid=[np.median(v[fit]) for v in big];t=.85*(big[1]-mid[1])/np.std(big[1][fit])+.45*(big[0]-mid[0])/np.std(big[0][fit])
     # The dark belt under the triceps is shade and no colour.
-    t=np.tanh(.62*t);belt=soft(S.x,S.y,[((.55,1.03),(.17,.06),1.)]);t=t*(1-belt)+np.maximum(t,-.30)*belt;grain=gaussian_filter(L,.8)-within(L,w+1e-6,12.);return t,np.tanh(grain/.30),w
+    t=np.tanh(.62*t);belt=soft(S.x,S.y,[((.55,1.03),(.17,.06),1.)]);t=t*(1-belt)+np.maximum(t,-.30)*belt;grain=gaussian_filter(L,.8)-within(L,w+1e-6,12.)
+    # A patch goes on under a strap and under the end of a lock: what lies within two fingers of skin that was seen is guessed from it.
+    round_=ease(.12,.55,gaussian_filter(w,16.))*S.on;t=t*w+(1-w)*within(t,w+1e-6,20.);return t,np.tanh(grain/.30)*w,np.maximum(w,.9*round_*ease(.10,.40,-S.n[...,2])),w
 def shade(gx,gy,n=None,light=(.0,.8,.6)):
     N=np.stack([-gx,-gy,np.ones_like(gx)],-1) if n is None else n*[1,1,-1]+np.stack([-gx,-gy,0*gx],-1);l=unit(np.array(light));return np.clip(unit(N)@l,0,1)
 if __name__=='__main__':
     out=sys.argv[1];b=bound.load(sys.argv[2] if len(sys.argv)>2 else bound.BODY);S=Sheet(b);os.makedirs(out,exist_ok=True)
     save=lambda n,a:Image.fromarray((np.clip(a,0,1)*255).astype('u1')).resize((W*3//5,H*3//5),Image.LANCZOS).save(f'{out}/{n}.jpg',quality=88)
     clay=shade(0*S.x,0*S.x,S.n)
-    for n in PHOTOS:
+    for n in os.environ.get('ONLY','').split(',') if os.environ.get('ONLY') else PHOTOS:
         rgb,w,_=S.lay(n);save('laid-'+n,(rgb**(1/2.2))*(.35+.65*w[...,None])*S.on[...,None]+(~S.on[...,None])*clay[...,None]*0+(.35*(1-w)*S.on*clay)[...,None])
-    c,d,w=tone(S);save('tone',(.5+.5*c)*w);save('grain',(.5+.5*d)*w)
+    for n in ('bay-profile-b','bay-head-close'):c,d,_,w=tone(S,n);save('tone-'+n,(.5+.5*c)*w);save('grain-'+n,(.5+.5*d)*w)
     g,t=form(S);save('slope',.5+.9*(shade(g[1]*t,g[2]*t)-.8));save('clay-before',clay*S.on);save('clay-after',shade(g[1]*t,g[2]*t,S.n)*S.on);print('slope',np.percentile(np.hypot(g[1],g[2])[t>.5],[50,90,99,99.9]).round(3),'height mm',np.percentile(g[0][t>.5]*1e3,[1,10,50,90,99]).round(2))

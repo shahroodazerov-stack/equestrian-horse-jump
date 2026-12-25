@@ -238,14 +238,17 @@ class Forms:
         # What flesh.py has to say here, less what the mesh between its points shows of it already.
         R=flesh.Relief(s.b);h=s.b.half;_,g0,_=R(s.b.p[:h],s.b.n[:h],True);_,g1,k1=R(X,N,False);less=at(g0)
         # A photograph says light and dark of the skin itself, and no line of ours is laid over it.
-        P=photo.Sheet(s.b);live,_,light,k=photo.on_skin(P,X,N,photo.form(P));rest=None
+        P=photo.Sheet(s.b);rest=None
         for work in (False,True):
+            live,_,light,k=photo.on_skin(P,X,N,photo.form(P,hard=work))
             h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80);g=(1.12 if work else 1.)*g1-less
             old=np.stack([carry*(d*D).sum(1)-lift(D)-c[i]-((dh+g)*D).sum(1) for i,D in enumerate((T,B))]);deep=.9*cav+.55*outer*H[0]/.0042+hollow-.55*k1
             if not work:rest=dh,hollow
             # Hard, the same skin shows more of the same, and a little of the belly that swells under it.
-            more=.45*(dh-rest[0]);now=np.stack([.22*(d*D).sum(1)-(((1.30 if work else 1.)*live+more)*D).sum(1) for D in (T,B)])
-            out.append((*(old*(1-k)+now*k),deep*(1-k)+k*((1.15 if work else 1.)*LIGHT*light+.25*cav+.3*(hollow-rest[1]))))
+            more=.45*(dh-rest[0]);now=np.stack([.22*(d*D).sum(1)-(((1.20 if work else 1.)*live+more)*D).sum(1) for D in (T,B)])
+            # On the head our own bones stay, and the vessels and the light of the photograph come on top: a halter lay there, and its gaps would be seen.
+            face=ease(1.00,1.08,X[:,0])*ease(1.36,1.46,X[:,1]+.5*(X[:,0]-1.2));own=k*(1-face);top=k*face;lit=(1.15 if work else 1.)*LIGHT*light
+            out.append((*(old*(1-own)+now*own-top*np.stack([(live*D).sum(1) for D in (T,B)])),deep*(1-own)+own*(lit+.25*cav+.3*(hollow-rest[1]))+top*.8*lit))
         return out
 if __name__=='__main__':
     from PIL import Image
