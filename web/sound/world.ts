@@ -89,8 +89,9 @@ export function greeting(c:Course):Sound|undefined{
 // A round of six fences is over after forty seconds, and whoever rides it rides it again and
 // again. There the town speaks sooner, and at another moment in every `turn`.
 const brief=(c:Course)=>c.mode!==2&&c.g.filter(g=>g.k&&!g.alt&&(g.part??0)<2).length<=7
+// A short round hears its town as often as a long one, and one with five voices, New York, not seven of them in forty seconds.
 export function eventsOf(c:Course,from:number,to:number,turn=0):Sound[]{
- const out:Sound[]=[],w=worldOf(c),{hall}=placeOf(c),short=brief(c),soon=short?.4:1,quiet=short?7:14
+ const out:Sound[]=[],w=worldOf(c),{hall}=placeOf(c),short=brief(c),soon=short?Math.max(.4,.2*((w?.events?.length??0)-1)):1,quiet=short?7:14
  for(const [n,[sound,often,pan]] of (w?.events??[]).entries()){
   const every=often*soon
   for(let k=Math.max(0,Math.floor(from/every)-1);k*every<to;k++){
