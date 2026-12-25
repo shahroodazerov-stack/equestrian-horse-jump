@@ -17,7 +17,7 @@ export const seat={
  forward:-.12,up:2.41,near:.2,
  rest:[.10,2.431], // where his face is then, forward and up
  back:.2,ahead:.32,follow:1, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
- rides:.5,         // how much of the way of his face up and down a stride: the neck works, the eyes ride quietly above it
+ rides:1,          // how much of the way of his face up and down a stride. He stands in the irons and takes most of it up in hip and knee himself
  sinks:.35,        // and how much of it when he folds down onto the neck at the take-off
  down:.262,        // radians it looks down, so that the hands are in the picture
  lift:.042,        // and so much less over a fence, where he looks up and on
