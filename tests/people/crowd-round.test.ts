@@ -42,6 +42,18 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  during({what:'arrives',age:7},()=>{const s=state(11,1);s[4]=0;const m=mood.read(s);assert(m.claps===0&&m.hush>.6);assert(share(see(s),q=>q.claps>.02)===0,'They clap while he salutes')})
  const home=feel({...small,home:true});assert.equal(home.read(state(.05,1)).claps,0,'Applause at home')
 }
+// Whoever claps is glad: some laugh, most smile, couples look at each other, and a few hold up a telephone. After a
+// fall they clap as well, and nobody laughs. Before a fence some lips part.
+{
+ const rows=[2,3.1,4.2,5.3,6.4].map(age=>{let l:{n:typeof all[number],cheer:number,look:number,yaw:number,claps:number,phone:number}[]=[];during({what:'arrives',age},()=>{const s=state(4+age,1),m=mood.read(s);l=all.map(n=>{act(n,s[0]/120,m,1,o);let claps=0,phone=0;for(let i=0;i<o.count;i++){const k=poses[o.pose[i]];if(/clap/.test(k))claps+=o.weight[i];if(/^s?phone$/.test(k))phone+=o.weight[i]}return {n,cheer:o.cheer,look:o.look,yaw:o.yaw,claps,phone}})});return l})
+ const of=(f:(q:typeof rows[number][number])=>boolean,among=(q:typeof rows[number][number])=>q.claps>.8)=>rows.reduce((a,l)=>{const c=l.filter(among);return a+c.filter(f).length/c.length},0)/rows.length
+ const laughs=of(q=>q.cheer>.62),smiles=of(q=>q.cheer>.32),aside=of(q=>q.look>.6&&q.yaw*q.n.side>.5),films=of(q=>q.phone>.7,()=>true)
+ console.log('Applause: laugh',laughs.toFixed(2),'smile',smiles.toFixed(2),'look at each other',aside.toFixed(2),'film',films.toFixed(2))
+ assert(laughs>.25&&laughs<.5&&smiles>.75,'They clap with the face of a passport');assert(aside>.08&&aside<.3);assert(films>.02&&films<.12)
+ // Of two who look at each other, both do, or it is a look at somebody's ear.
+ const pairs=new Map<number,number[]>();rows[1].forEach((q,i)=>{if(q.n.side&&q.look>.6&&q.claps>.8){const l=pairs.get(q.n.pair);if(l)l.push(i);else pairs.set(q.n.pair,[i])}});assert([...pairs.values()].filter(l=>l.length===2).length>pairs.size*.3,'Everybody looks at somebody who looks away')
+ const parted=(next:number,metres:number)=>{const s=state(60,next,metres),m=mood.read(s);return all.filter(n=>{act(n,60,m,1,o);return o.parted>.1}).length/all.length},far=parted(3,60),close=parted(3,7);console.log('Lips part far from a fence and in front of it:',far.toFixed(2),close.toFixed(2));assert(far<.02&&close>.2&&close<.6)
+}
 // Every clear fence makes it quieter and the hands more restless. A rail takes that away.
 {
  const between=(next:number,rail=-1)=>{const s=state(60,next,60);if(rail>=0)s[64+rail]=30*120;return {m:mood.read(s,Infinity),l:see(s)}},row=[2,Math.round(last*.55),Math.round(last*.8),last].map(k=>between(k)),nerve=row.map(q=>+q.m.nerve.toFixed(2)),hands=row.map(q=>share(q.l,p=>p.hands>.5))
