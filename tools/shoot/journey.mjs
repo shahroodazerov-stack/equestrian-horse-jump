@@ -60,11 +60,12 @@ async function open(how){
    // near, near:7 with other dice, near:clear with the first dice that bring this very round home clear.
    window.pilot=async said=>{
     const {input}=window;input.own??=input.read;if(!said){input.read=input.own;return}
-    const [name,dice='1']=said.split(':'),{Rider,skills}=await import('/tools/riding/players.ts'),{coreOf}=await import(own('/web/riding-core.ts'));let run,rider
+    const [name,dice='1']=said.split(':'),{Rider,skills}=await import('/tools/riding/players.ts'),{coreOf}=await import(own('/web/riding-core.ts')),{helpNow}=await import(own('/web/interface/aids.ts'));let run,rider
     const clear=()=>{
+     const help=helpNow(run)
      for(let n=1;n<60;n++){
       const q=run.rec,r=new run.constructor(coreOf(run.version),app.course,app.horse,q.help,q.fatigue,q.start,undefined,{version:run.version,mount:q.mount,ground:q.ground,things:q.things,tack:q.tack,built:q.built}),who=new Rider(app.course,skills[name],n);r.quiet=run.quiet;r.follow=run.follow
-      while(!r.finished&&r.s[0]<36000&&!r.s[27]&&!r.s[28])r.step(who.ride(r.s))
+      while(!r.finished&&r.s[0]<36000&&!r.s[27]&&!r.s[28]){const c=who.ride(r.s);c[6]=help;while(c.length<10)c.push(0);r.step(c)}
       if(r.finished&&!r.rec.result.score){console.log('clear with dice '+n);return n}
      }
      console.log('nobody clear');return 1
