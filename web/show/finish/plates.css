@@ -17,6 +17,7 @@
 .ends .got p.behind{background:var(--red)}
 .ends .got small{font-weight:700;color:#fff}
 .ends .got strong{font-stretch:112%}
+.ends .got p>:only-child{font-size:calc(21*var(--u));font-weight:900;font-stretch:112%}
 /* The voices stand over them, and a replay has the picture to itself. */
 .hud:has(.ends) :is(.strap,.overhead){display:none}
 .hud:has(.ends) #spoken{right:5vw;bottom:calc(126*max(.92px,min(100vh/720,100vw/1000)))}
