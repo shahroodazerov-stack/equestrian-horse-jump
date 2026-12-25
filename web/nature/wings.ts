@@ -47,7 +47,7 @@ export function board(k:Kit,p:readonly (readonly [number,number])[],thick:number
 // out of the hedge, `many` how many shoots, `size` how long they are.
 const chance=(i:number,j:number)=>{const v=sin(i*12.9898+j*78.233)*43758.5453;return v-Math.floor(v)}
 export function shoots(k:Kit,many:number,at:(i:number,q:(j:number)=>number)=>[P,P],t:C,seed=0){
- const beech=t[1]<=t[0]*1.3,e=beech?.115:.075
+ const beech=t[1]<=t[0]*1.3,e=beech?.125:.100
  for(let i=0;i<many;i++){
   const q=(j:number)=>chance(i+seed*17.3,j+1),[p,n]=at(i,q),L=e*(.55+.75*q(11)),d=[n[0]+(q(12)-.5)*1.3,n[1]*.8+.45+.5*q(13),n[2]+(q(14)-.5)*1.3],w=hypot(d[0],d[1],d[2])||1,D=d.map(v=>v/w*L)
   // Across the shoot, turned about it by chance.
@@ -67,9 +67,10 @@ export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:numb
  side(nx,ny,(a,b)=>p(2*a-1,b,1),false);side(nx,ny,(a,b)=>p(2*a-1,b,-1),true);side(nz,ny,(a,b)=>p(1,b,1-2*a),false);side(nz,ny,(a,b)=>p(-1,b,1-2*a),true)
  side(nx,nz,(a,b)=>p(2*a-1,1,1-2*b),false,1.12);soft(k,from)
  if(low||k.far)return
- // Three in five along the upper edges, the rest over the faces.
- const rim=round((w+d)*34),wide=round((w+d)*h*13),out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
+ // Most of them along the upper edges and the four corners, where the outline stands against the light, the rest over the faces.
+ const post=round(h*30),rim=post+round((w+d)*44),wide=round((w+d)*h*13),out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
  shoots(k,rim+wide,(i,q)=>{const long_=q(0)*(w+d)<w,s=!long_&&bare?-bare:q(1)<.5?-1:1,u=(2*q(2)-1)*(bare?.84:1),edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
+  if(i<post){const sx=bare?-bare:q(1)<.5?-1:1,sz=q(2)<.5?-1:1;return out(sx,.05+.93*q(3),sz,[sx*.7,.12,sz*.7])}
   if(flat)return long_?out(u,1,s*(.55+.4*q(5)),[0,1,0]):out(s*(.55+.4*q(5)),1,u,[0,1,0])
   return long_?out(u,b,s,[0,up*.7,s*.8]):out(s,b,u,[s*.8,up*.7,0])},t,x*3+z*7+w)
 }
