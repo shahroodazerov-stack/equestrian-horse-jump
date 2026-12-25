@@ -33,7 +33,8 @@ export const sets={
  'footing/sand-groomed|sand-ridden':{up:1,repeat:1,how:'small'},
  'footing/.*-n':{up:1,repeat:1},
  'trees/.*-light':{up:1,how:'small'},
- 'trees/.*':{srgb:1,up:1,how:'small'}
+ 'trees/.*':{srgb:1,up:1,how:'small'},
+ 'land/glacier':{srgb:1,how:'small'}
 }
 // Whether the game needs the WebP of a compressed picture as well.
 export const alsoWebp=name=>Object.entries(sets).some(([names,how])=>{

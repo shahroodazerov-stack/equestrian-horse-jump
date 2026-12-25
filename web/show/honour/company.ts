@@ -25,14 +25,6 @@ const usual=['bright','bright','darkbay','darkbay','seal','chestnut','chestnut',
 // bays in a row are true to life, but nobody could tell them apart from the stand. A colour
 // in it, #rrggbb, is a jacket or a saddle cloth beside them, and theirs is another one.
 // Every mane is plaited, as it is for a day on which one may win.
-// The three riders whom everybody knows wear what is written about them in the notes of the
-// career: she a grey jacket bought second-hand, he a plain old navy one, he a black one
-// with thin silver piping.
-const own:Record<string,Partial<Rider>>={
- 'Luana Prates':{jacket:'#8b9097',collar:'#3f434a',buttons:'dark',skin:'4',hair:'black',silk:'#c39a3d',vest:'#3f434a'},
- 'Halvard Nesset':{jacket:'#101f3d',collar:'#101f3d',buttons:'dark',piping:'none',skin:'1',hair:'grey',silk:'#101f3d',vest:'#0f1a30'},
- 'Valentin Thorau':{jacket:'#151313',collar:'#151313',piping:'piped',pipe:'#8b9097',buttons:'silver',skin:'1',hair:'brown',gloves:'#f4f3ee',silk:'#151313',vest:'#151313'}
-}
 // Cloth that is really seen in a ring, and how far two colours are from each other.
 const cloth=['#1d3f86','#6e1019','#8b9097','#10382f','#a01c22','#1c4f5c','#101f3d','#4c1f3a']
 const parts=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),apart=(a:string,b:string)=>Math.hypot(...parts(a).map((v,i)=>v-parts(b)[i]))
@@ -42,16 +34,15 @@ export function looksOf(who:Placed,taken:readonly string[]=[]){
  const body=sex==='he'?1:sex==='she'?(r()<.5?0:2):Math.floor(r()*3)
  const white=['none','none','sock','pastern'],horse:Horse={...stock.horses[shape],...set.horse,name:who.horse,coat,face:pickOf(r,['none','star','stripe','star','snip']),legs:[0,1,2,3].map(()=>pickOf(r,white)) as Horse['legs'],mane:'plaited',bonnet:r()<.5?'plain':'none',boots:'open',breast:'plate',rider:body}
  // Halvard, Luana and Valentin come as themselves.
- const rival=riderOf(who.name);if(rival)return {mount:shape,horse,rider:rival.kit,who:rival.who,build:builds[shape]}
- const rider:Rider={...stock.riders[body],...set.rider,name:who.name,team:who.team,number:100+Math.floor(r()*250),hair:pickOf(r,['brown','dark','blonde','chestnut','black']),...own[who.name]}
+ const rival=riderOf(who.name),rider:Rider=rival?.kit??{...stock.riders[body],...set.rider,name:who.name,team:who.team,number:100+Math.floor(r()*250),hair:pickOf(r,['brown','dark','blonde','chestnut','black'])}
  // Side by side with somebody the two have to be told apart at a glance.
  const seen=taken.filter(c=>c[0]==='#'),clear=(c:string)=>seen.every(q=>apart(q,c)>72)
  if(seen.length){
   const free=cloth.filter(clear)
-  if(!own[who.name]&&!clear(rider.jacket)&&free.length){rider.jacket=pickOf(r,free);rider.collar=rider.vest='#151313';rider.silk=rider.jacket}
+  if(!rival&&!clear(rider.jacket)&&free.length){rider.jacket=pickOf(r,free);rider.collar=rider.vest='#151313';rider.silk=rider.jacket}
   if(!clear(horse.pad)){horse.pad=clear(rider.jacket)?rider.jacket:'#f4f3ee';horse.cap=horse.pad}
  }
- return {mount:shape,horse,rider,who:body,build:builds[shape]}
+ return {mount:shape,horse,rider,who:rival?.who??body,build:builds[shape]}
 }
 // These pairs are never seen as close as yours. Hairs, stitches and buttons stay away,
 // and everything else is drawn with a fraction of its triangles over the same vertices.

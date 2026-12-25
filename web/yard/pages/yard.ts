@@ -55,6 +55,8 @@ const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
 export function openYard(){
  page('yard','yard-out')
  const other=!!under?.guest;settle_();under=undefined
+ // Whoever is at a show is not looked for here: one stands before a horse that is at home.
+ if(stall().away){const here=all.list.find(q=>!q.away);if(here)settle_(here.horse)}
  // Back from a page that had the same horse behind it one only steps up again.
  if(!other&&made&&showing&&stood===stall().horse){mode='box';pointed=undefined;made.rank(undefined);made.frame('');fresh();render();return}
  render();raise(other&&made?'left':'in')

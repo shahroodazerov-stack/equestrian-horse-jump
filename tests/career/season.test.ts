@@ -1,6 +1,7 @@
 // The season without a screen: facts out of real rides, the three rivals in
 // the world, the plan of a year. Run: npx tsx tests/career/season.test.ts
 import {strict as ok} from 'node:assert'
+import {nations} from '../../content/people'
 import {calendar,places,showOf} from '../../content/season-plan'
 import type {Course} from '../../content/courses'
 import {trailOf} from '../../content/country'
@@ -174,6 +175,15 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  const d=P.due(c,p);ok.ok(p.stops[0].week>c.state!.week?!d:d!.show)
  while(!P.due(c,p)?.show)P.pass(c,m,p,undefined,5)
  const was=c.state!.week;ok.equal(was,p.stops[0].week);const quiet=P.pass(c,m,p);ok.ok(quiet.weeks>1&&quiet.for==='show'||['offer','invited'].includes(quiet.for),'The weeks pass until the next show');ok.ok(quiet.facts.length&&quiet.facts.every(f=>f.at>=stamp(1,was)))
+}
+// The first two shows of a career are at two places: the courses of one place are the same
+// a month later.
+{
+ const at=(id:string)=>showOf(1,id)!.place
+ for(const team of Object.keys(nations)){
+  const c=K.found({...setup(7),team}),m=blank(),y=c.state!,first=P.propose(c,m).stops[0];y.week=first.week+1;y.log.push({s:1,w:first.week,p:at(first.show)} as K.Rec)
+  const next=P.propose(c,m).stops[0];ok.notEqual(at(next.show),at(first.show),`${team} rides twice in ${at(first.show)}`)
+ }
 }
 // --- The desk, with one real ride, and what comes back out of a save -------------------------
 {

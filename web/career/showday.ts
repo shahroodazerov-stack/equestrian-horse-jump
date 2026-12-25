@@ -22,7 +22,8 @@ import * as K from '../career'
 import {courseOf,type Class} from '../contest'
 import type {Memory,Round} from './facts'
 import * as W from './weekend'
-import {led,measured,older,strain,versionFor} from './riding'
+import {led} from './leg'
+import {measured,older,strain,versionFor} from './riding'
 import {drilled} from './training'
 
 type Lang=T.Lang

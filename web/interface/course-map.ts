@@ -13,12 +13,16 @@ type Drawn={box:HTMLElement,route:P[],at:number[],px:(p:readonly number[])=>[num
 let now:Drawn|undefined
 const trace=(list:[number,number][])=>list.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join('')
 const {hypot,max,min}=Math
+// Where on the line each gate stands.
+export function stands(c:Course,route:P[]){
+ let from=0
+ return c.g.map(g=>{let best=Infinity,i=from;for(let j=from;j<route.length;j++){const d=hypot(route[j][0]-g.p[0],route[j][1]-g.p[1]);if(d<best-1e-6){best=d;i=j}else if(best<2&&d>best+12)break}if(best<6)from=i;return i})
+}
 function draw(box:HTMLElement,c:Course,route:P[],wide:boolean):Drawn{
  const ends=[...route,c.spawn as P],xs=ends.map(p=>p[0]),ys=ends.map(p=>p[1]),l=min(...xs),b=min(...ys),w=max(...xs)-l,h=max(...ys)-b
  // As large as its corner allows, in units of which 100 are 5 letters high.
  const xc=c.mode===2,k=min((xc?236:196)/w,(xc?250:236)/h),W=w*k+28,H=h*k+28,px=(p:readonly number[]):[number,number]=>[14+(p[0]-l)*k,H-14-(p[1]-b)*k]
- // Where on the line each gate stands.
- let from=0;const at=c.g.map(g=>{let best=Infinity,i=from;for(let j=from;j<route.length;j++){const d=hypot(route[j][0]-g.p[0],route[j][1]-g.p[1]);if(d<best-1e-6){best=d;i=j}else if(best<2&&d>best+12)break}if(best<6)from=i;return i})
+ const at=stands(c,route)
  const gates=c.g.map((g,i)=>({g,i})).filter(({g,i})=>g.k&&ridden(c,i,wide)),half=xc?6.5:8.5
  const bar=({g}:{g:Course['g'][number]})=>{const [x,y]=px([g.p[0]+g.d[0]*g.l/2,g.p[1]+g.d[1]*g.l/2]);return `M${(x-g.d[1]*half).toFixed(1)} ${(y-g.d[0]*half).toFixed(1)}L${(x+g.d[1]*half).toFixed(1)} ${(y+g.d[0]*half).toFixed(1)}`}
  const thin=route.filter((_,i)=>!(i%(xc?6:3))||i===route.length-1).map(px),bars=gates.map(q=>[q.i,bar(q)] as const),all=trace(thin)

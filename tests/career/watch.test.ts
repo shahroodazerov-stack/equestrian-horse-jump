@@ -1,6 +1,8 @@
 // The round of the others that can be watched: a real ride with the faults of the sheet
 // and its time, the same one every time, and nothing of it in the career.
 import assert from 'node:assert/strict'
+import {existsSync,readFileSync} from 'node:fs'
+import {dirname,join} from 'node:path'
 import {cases} from '../../tools/career/watch'
 import {coreAt} from '../../tools/career/saddle'
 import {measured,versionFor} from '../../web/career/riding'
@@ -10,6 +12,13 @@ import {clock,longest,opening,shortest,shown} from '../../web/career/watch/stret
 import {groundOf} from '../../web/ride/ground'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
+
+// The worker that looks for a round is packed as one script, and that can't wait for the table
+// of words. So nothing it reads may lead there: the build broke on it once.
+{const from=new Map([['web/career/watch/worker.ts','']]),words='content/text/index.ts'
+ for(const [file] of from)for(const [,path] of readFileSync(file,'utf8').matchAll(/^(?:import|export)\s+(?!type)(?:[^'"]*?from\s*)?['"](\.[^'"]+)['"]/gm)){const at=join(dirname(file),path),next=[at+'.ts',at+'/index.ts',at].find(p=>/\.\w+$/.test(p)&&existsSync(p));if(next?.endsWith('.ts')&&!from.has(next))from.set(next,file)}
+ const way:string[]=[];for(let f=from.has(words)?words:'';f;f=from.get(f)!)way.unshift(f)
+ assert.ok(from.size>5);assert.deepEqual(way,[],'The worker reads the words')}
 
 const core=coreAt(versionFor(0)),all=cases('fair',4,1),leads=all.filter(c=>c.who==='lead'),wanted=(c:typeof all[number]):Want=>({faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})})
 assert.ok(leads.length>8,'Somebody has set a time before you')
