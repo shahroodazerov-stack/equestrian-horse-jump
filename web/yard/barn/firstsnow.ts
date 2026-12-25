@@ -124,7 +124,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
   }
   goal.from.y=place.ground(goal.from.x,goal.from.z)+snowAt.eye;if(!cut)wide=mix(wide,1,0)
   const reach=s.called>=0&&mine&&['come','hand'].includes(mine.s.doing)?ease(s.called/1.2):0
-  if(reach>0){goal.from.copy(stand);goal.to.copy(mine.face).lerp(hold,.30).lerp(mine.here.add(V(0,1.15,0)),clip((mine.face.distanceTo(stand)-1.8)/3));goal.fov=mix(goal.fov,44,clip((6-mine.face.distanceTo(stand))/3))}
+  if(reach>0){goal.from.copy(stand);goal.to.copy(mine.face).lerp(hold,.52).lerp(mine.here.add(V(0,1.15,0)),clip((mine.face.distanceTo(stand)-1.8)/3));goal.fov=mix(goal.fov,44,clip((6-mine.face.distanceTo(stand))/3))}
   if(cut){lens.from.copy(goal.from);lens.to.copy(goal.to);lens.fov=goal.fov*(1+.12*up)}
   else{const k=1-exp(-dt*1.5),e=1-exp(-dt*2.6);lens.from.lerp(goal.from,k);lens.to.lerp(goal.to,e);lens.fov=mix(lens.fov,goal.fov*(1+.12*up),1-exp(-dt*1.7))}
   camera.position.copy(lens.from);if(!o.calm)camera.position.add(V(.006*sin(s.t*.71),.005*sin(s.t*1.13+1)+.014*sin(s.t*7)*clip(goal.from.distanceTo(lens.from)/2),.006*sin(s.t*.57+2)))

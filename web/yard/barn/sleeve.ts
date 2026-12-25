@@ -45,7 +45,7 @@ function quilt(){
  `,'roughnessFactor+=.16*(worn_-.5)-.10*trim.a;','normal=bend(normal,-vViewPosition,at,lean_);')
 }
 let downy:T.Material|undefined
-const down=()=>downy??=new T.MeshStandardMaterial({color:new T.Color(.14,.15,.16),roughness:1,transparent:true,opacity:.30,depthWrite:false})
+const down=()=>downy??=new T.MeshStandardMaterial({color:new T.Color(.085,.092,.100),roughness:1,transparent:true,opacity:.22,depthWrite:false})
 const material=(k:Cloth)=>{let m=kept.get(k);if(!m){m=k==='wool'?wool():quilt();kept.set(k,m)}return m}
 
 // One fold: how far from the hem, how high, how wide, how much it slants, where
@@ -58,9 +58,12 @@ const lift=(f:Fold,h:number,a:number)=>{
 // 0 is the crook of the elbow, PI the point of it.
 const pushed:readonly Fold[]=[
  [.047,.0105,.0100,.012,.6,1.9],[.056,.0095,.0100,-.010,3.5,1.5],[.069,.0130,.0115,.014,5.2,1.7],[.076,.0100,.0105,-.013,2.0,1.4],[.090,.0125,.0125,-.012,.2,1.5],[.095,.0080,.0120,.016,3.9,1.2],[.112,.0095,.0130,.015,1.3,1.2],[.118,.0085,.0130,-.016,5.4,1.1]
-],crook:readonly Fold[]=[[-.034,.0105,.0105,.012,.35,.85],[-.013,.0130,.0110,-.008,-.15,.75],[.010,.0125,.0115,.010,.25,.80],[.034,.0095,.0130,-.014,-.35,.80],[.058,.0060,.0150,.018,.45,.80]],
+],crook:readonly Fold[]=[[-.056,.0085,.0100,.020,.55,.75],[.084,.0100,.0140,.030,.40,.95],[.112,.0080,.0160,-.034,-.50,.95],[-.034,.0105,.0105,.012,.35,.85],[-.013,.0130,.0110,-.008,-.15,.75],[.010,.0125,.0115,.010,.25,.80],[.034,.0095,.0130,-.014,-.35,.80],[.058,.0060,.0150,.018,.45,.80]],
  // The cloth of the upper arm hangs in long slanting folds from the shoulder to the elbow.
- hung:readonly Fold[]=[[.070,.0085,.0150,.040,3.6,.80],[.098,.0100,.0170,.052,2.2,.85],[.128,.0080,.0160,-.046,4.3,.80],[.158,.0100,.0190,.060,1.1,.85],[.190,.0085,.0180,-.055,3.1,.80],[.222,.0095,.0200,.058,5.0,.90],[.262,.0080,.0210,-.050,2.0,.90]]
+ hung:readonly Fold[]=[[.052,.0100,.0110,.036,2.7,.95],[.070,.0135,.0130,.040,3.7,.85],[.098,.0155,.0140,.052,2.2,.90],[.117,.0090,.0100,-.030,5.4,.80],[.128,.0130,.0135,-.046,4.3,.85],[.158,.0155,.0160,.060,1.1,.90],[.176,.0100,.0120,-.040,5.0,.80],[.190,.0140,.0155,-.055,3.1,.85],[.222,.0140,.0170,.058,5.0,.95],[.262,.0120,.0180,-.050,2.0,.95]]
+// The hem is turned in: from inside the sleeve round the edge to the outside. How far
+// along the arm, how far from the outer side, and where the cloth looks there.
+const lip=[[.016,-.0078,Math.PI],[.0022,-.0066,2.55],[-.0014,-.0034,1.50],[.0006,-.0006,.55]] as const
 export const bones={upper:.295,fore:.245}
 export type Sleeve=ReturnType<typeof sleeve>
 export function sleeve(cloth:Cloth='wool',few=false){
@@ -83,9 +86,9 @@ export function sleeve(cloth:Cloth='wool',few=false){
   let c=0;for(const f of crook)c=max(c,lift(f,d,a));return [R,c-.006*exp(-((d/.04)**2))*exp(-((near(a,0)/.8)**2))]
  }
  for(let i=0;i<=rows;i++)for(let j=0;j<=ring;j++){
-  const a=j/ring*2*PI,k=i*(ring+1)+j,h=h_[i],[R,c]=full(h,a);size[k]=i===0?.026:R;folds[k]=c;hangs[k]=(cloth==='wool'?.0085:.0070)*soft((h-.045)/.06)
+  const a=j/ring*2*PI,k=i*(ring+1)+j,h=h_[i],[R,c]=full(h,a);size[k]=i<4?full(0,a)[0]+lip[i][1]:R;folds[k]=c;hangs[k]=(cloth==='wool'?.0085:.0070)*soft((h-.045)/.06)+(cloth==='wool'?.0060:.0040)*soft((h-lower-.03)/.05)
   const about=(full(h+.011,a)[0]+full(max(0,h-.011),a)[0]+full(h,a+.22)[0]+full(h,a-.22)[0])/4,crease=(full(h+.011,a)[1]+full(max(0,h-.011),a)[1])/2
-  uv.push(a/(2*PI)*(cloth==='wool'?52*.0060:.33),h);col.push(1,0,i<1?.06:clip(.62+(R-about)*95+(c-crease)*60,.10,1),exp(-(((h-elbow)/.05)**2))*exp(-((near(a,PI)/.9)**2)))
+  uv.push(a/(2*PI)*(cloth==='wool'?52*.0060:.33),h);col.push(1,0,i<3?[.04,.22,.75][i]:clip(.62+(R-about)*95+(c-crease)*60,.10,1),exp(-(((h-elbow)/.05)**2))*exp(-((near(a,PI)/.9)**2)))
   if(i&&j<ring)idx.push(k-ring-1,k+1,k,k+1,k-ring-1,k-ring)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx)
@@ -104,7 +107,7 @@ export function sleeve(cloth:Cloth='wool',few=false){
    const low=fore*(1-bare)-bend,up=shoulder.distanceTo(elbowAt)-bend-.07,r2=.07
    for(let i=0;i<=rows;i++){
     const p=part[i],k=u_[i],o=P[i],d=t[i]
-    if(p===0){o.copy(first).addScaledVector(f,low*k);d.copy(f)}
+    if(p===0){o.copy(first).addScaledVector(f,i<4?lip[i][0]:low*k);d.copy(f)}
     else if(p===1){const v=1-k;o.copy(elbowAt).addScaledVector(f,-bend*v*v).addScaledVector(u,bend*k*k);d.copy(f).multiplyScalar(v).addScaledVector(u,k).normalize()}
     else if(p===2){o.copy(elbowAt).addScaledVector(u,bend+up*k);d.copy(u)}
     else if(p===3){const v=1-k;o.copy(shoulder).addScaledVector(u,-r2*v*v).addScaledVector(tail,r2*k*k);d.copy(u).multiplyScalar(v).addScaledVector(tail,k).normalize()}
@@ -122,7 +125,7 @@ export function sleeve(cloth:Cloth='wool',few=false){
     for(let j=0;j<=ring;j++){
      const a=j/ring*2*PI,k=i*(ring+1)+j,c=cos(a),s=sin(a),slope=(r[hi*(ring+1)+j]-r[lo*(ring+1)+j])/far,round=(r[i*(ring+1)+(j+1)%ring]-r[i*(ring+1)+(j-1+ring)%ring])/(4*PI/ring*r[k])
      q.copy(nn[i]).multiplyScalar(c).addScaledVector(bb[i],s);pos.setXYZ(k,P[i].x+q.x*r[k],P[i].y+q.y*r[k],P[i].z+q.z*r[k])
-     q.addScaledVector(t[i],-slope).addScaledVector(nn[i],round*s).addScaledVector(bb[i],-round*c).normalize();nor.setXYZ(k,q.x,q.y,q.z)
+     if(i<4)q.multiplyScalar(cos(lip[i][2])).addScaledVector(t[i],-sin(lip[i][2]));else q.addScaledVector(t[i],-slope).addScaledVector(nn[i],round*s).addScaledVector(bb[i],-round*c).normalize();nor.setXYZ(k,q.x,q.y,q.z)
     }
    }
    pos.needsUpdate=nor.needsUpdate=true

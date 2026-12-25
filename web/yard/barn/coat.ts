@@ -48,12 +48,12 @@ function dressed(material:Loose['material']):Taught{
     float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.50,1.20,dust_+.30*(m_-.5));
     // A dusty coat stands up in tufts, a finger wide and longer with the hair.
     vec3 tuft_=vec3(.80*dustAt.x+.60*dustAt.y,.80*dustAt.y-.60*dustAt.x,dustAt.z);
-    float t_=dn_(tuft_*vec3(26.,96.,70.)+1.5*n_)*.6+dn_(tuft_*vec3(60.,230.,150.))*.4;tufts_=mix(1.,.84+.32*smoothstep(.15,.90,t_),(1.-smoothstep(.0035,.010,length(fwidth(dustAt))))*min(1.,dust_*1.6)*(1.-.5*max(0.,laid_)));
+    float t_=.52+.45*hideFine;tufts_=mix(1.,.84+.32*smoothstep(.15,.90,t_),(1.-smoothstep(.0035,.010,length(fwidth(dustAt))))*min(1.,dust_*1.6)*(1.-.5*max(0.,laid_)));
     // Dust takes the colour out of a coat and gives it none of its own: a bay goes
     // greyer and duller, a black one matt, and neither has more light than before.
     // Mud is browner and darker.
-    float shows_=dust_*mix(.80+.40*grit_,1.,far_*.6)*mix(1.,tufts_,.5),light_=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-    vec3 tone_=mix(vec3(1.10,1.,.84)*.84,vec3(1.22,.96,.66)*(.52+.16*n_),cake_)*max(light_,.0075);
+    float shows_=dust_*clamp(.86+.55*hideFine,.4,1.3)*mix(1.,tufts_,.5),light_=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+    vec3 tone_=mix(vec3(1.10,1.,.84)*.84,vec3(1.07,.98,.84)*(.56+.08*n_+.22*hideFine),cake_)*max(light_,.0075);tone_=mix(tone_,diffuseColor.rgb*vec3(.86,.88,.96),.62*smoothstep(.10,.24,light_));
     diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*1.4+cake_*.15,0.,.90));
     // Brushed the wrong way the roots show, and they are darker and duller.
     diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
@@ -64,7 +64,7 @@ function dressed(material:Loose['material']):Taught{
      hideDye=diffuseColor.rgb;
     #endif
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.18*max(0.,laid_)*(1.-dust_),.2,1.);
+   roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.04*max(0.,laid_)*(1.-dust_),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
    {
     // Ruffled hair stands in tufts. A twitch runs over the skin in rings.
@@ -77,7 +77,7 @@ function dressed(material:Loose['material']):Taught{
     }
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.85*max(0.,laid_))*(1.-.45*max(0.,-laid_));
+   material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.12*max(0.,laid_))*(1.-.45*max(0.,-laid_));
 #ifdef USE_SHEEN
     material.sheenColor*=1.-.85*dust_;
 #endif
