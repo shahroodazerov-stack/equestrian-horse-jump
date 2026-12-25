@@ -98,19 +98,22 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
  for(const g of c.g){
   // One landmark for a question. Its other elements and the longer way get a frame each, in the same mesh.
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1)||g.alt||g.part>1)continue
-  const [name,wing,over_,size=over_?1:grown,behind]=idea,pair=pairOf(c,g),great=greatOf(c,g),over=over_&&pair[0]==='O',S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,ledge=breadth(c,g),near=(o:Gate)=>!!o.alt&&Math.abs((o.p[0]-g.p[0])*g.d[1]-(o.p[1]-g.p[1])*g.d[0]-aside)<3,beside=!slim&&rest.some(o=>near(o)&&o.part===g.part)
+  const [name,wing,over_,size=over_?1:grown,behind]=idea,pair=pairOf(c,g),great=greatOf(c,g),over=over_&&pair[0]==='O',S=size,own_=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,ledge=breadth(c,g),near=(o:Gate)=>!!o.alt&&Math.abs((o.p[0]-g.p[0])*g.d[1]-(o.p[1]-g.p[1])*g.d[0]-aside)<3,beside=!slim&&rest.some(o=>near(o)&&o.part===g.part)
   // Beside a narrow fence the ground stays open, or it would look like a gap in a wall: the horse sees the way past, and so does the rider.
   // Where the longer way runs beside it and does not leave in a loop, the wing on that side stands beyond it and both ways lie between the wings.
   const lane=slim&&rest.some(near),from=(side:number,screen=false)=>!slim?side>0&&beside?aside+4.1:Math.max(edge,ledge&&ledge+.5):side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   // Things in the water stand on the water, not on its bed.
   const floor=(X:number,Z:number)=>Math.max(r.height(X,-Z),(waterAt(c,X,-Z)??-99)-.05)
-  let into=all
+  const into_=all;let into=all
+  // Whatever has a plain form of itself is built twice from the same throws of the dice: in full for the last eighty metres, plain for farther away.
+  const plain=new Kit();let said:number[]|undefined,again:number[]|undefined;const q=()=>{if(again?.length)return again.shift()!;const v=own_();said?.push(v);return v}
   const add=(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,{up=0,tip=0,size=1}={},edge_=edge)=>{
-   const o=new Kit(),all=into;o.far=low;build(o);const a=Math.cos(spin),b=Math.sin(spin),e=Math.cos(tip),f=Math.sin(tip)
+   const o=new Kit(),all=into;let asked=false;Object.defineProperty(o,'far',{get:()=>{asked=true;return low},set:()=>{}});said=[];build(o);const thrown=said;said=undefined;const a=Math.cos(spin),b=Math.sin(spin),e=Math.cos(tip),f=Math.sin(tip)
    // Whatever leans in over the flag is moved out until it stands clear. Only what spans the fence starts between the flags.
    if(x>0){let near=9;for(let i=0;i<o.p.length;i+=3)near=Math.min(near,(o.p[i]*a+(o.p[i+1]*f+o.p[i+2]*e)*b)*size);x+=Math.max(0,.05-near-x)}
    const [X0,Z0]=world(side*(edge_+x),z),y=floor(X0,Z0)+up
+   const set=(o:Kit,all:Kit)=>{
    const own=solidOf(all)
    for(let i=0;i<o.p.length;i+=3){own.push(o.p[i]*size,o.p[i+1]*size,o.p[i+2]*size)
     const turned=(px:number,py:number,pz:number):[number,number,number]=>{const Y=py*e-pz*f,Z=py*f+pz*e;return [side*(px*a+Z*b),Y,-px*b+Z*a]}
@@ -118,7 +121,10 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
     // A mirrored side turns its triangles round, so its normals point the other way as well.
     all.p.push(X0+u*cs+w*sn,y+v,Z0-u*sn+w*cs);all.n.push(side*(nu*cs+nw*sn),side*nv,side*(-nu*sn+nw*cs))
    }
-   for(const v of o.m)all.m.push(v);for(const v of o.c)all.c.push(v)
+   for(const v of o.m)all.m.push(v);for(const v of o.c)all.c.push(v)}
+   set(o,all);if(low||all!==into_)return
+   let l=o;if(asked){l=new Kit();l.far=true;again=thrown;build(l);again=undefined}
+   set(l,plain)
   }
   const parts:T.Mesh[]=[]
   for(const side of [-1,1] as const){
@@ -148,9 +154,11 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    // Rings between the yard and the cloth.
    banners.push({x:X+side*.05*cs,y:y+tall-.17,z:Z-side*.05*sn,turn:turn+(side<0?Math.PI:0),side,num:g.num,seed:q()})
   }
-  for(const o of rest)frame(all,r,o,low)
+  for(const o of rest){frame(all,r,o,low);if(!low)frame(plain,r,o,low)}
   people(r,g,low,q,world,add)
-  const geo=withSolid(all),o=new T.Mesh(geo,skin??=crafted(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o);for(const m of parts)root.add(m)
+  const geo=withSolid(all),o=new T.Mesh(geo,skin??=crafted(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
+  if(plain.p.length&&all.p.length-plain.p.length>27000){const geo=withSolid(plain),m=new T.Mesh(geo,skin);m.name=o.name+' · afar';m.castShadow=m.receiveShadow=true;geo.computeBoundingSphere();m.userData.far=300;m.userData.instead=o;o.userData.far=80;root.add(m)}
+  for(const m of parts)root.add(m)
  }
  hang(root,c.land!,banners,low)
 }

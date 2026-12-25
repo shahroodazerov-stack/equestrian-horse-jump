@@ -10,6 +10,7 @@ import {owl} from './carvings'
 import {gourd} from './gourd'
 import {deer} from './stag'
 import {squirrel} from './squirrel'
+import {skep} from './skep'
 import {swan} from './swan'
 import {sheafload} from './sheaves'
 import {squares} from './hay'
@@ -314,7 +315,7 @@ export const woodshed=(tile:C=[.24,.17,.11],wood:C=fresh):Wing=>s=>{
 export const owls=(barn=true,back?:C,breast?:C):Wing=>s=>{
  const d=s.low?1:2,o={barn,...back?{back}:{},...breast?{breast}:{}}
  // The old one watches the fence, the young one looks up at whoever is coming.
- s.put(1.25,0,.10,k=>owl(k,d,1,o));s.put(3.20,.42,-.20,k=>owl(k,1,.56,{...o,turn:.30,seed:3}));s.put(2.55,1.55,1.1,k=>limb(k,[[0,.20,-.80],[.03,.23,0],[0,.21,.75]],.26,.22,d>1?18:10,bark,.10,H.wood,true));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.55,.75)
+ s.put(1.25,0,.10,k=>owl(k,k.far&&d>1?1:d,1,o));s.put(3.20,.42,-.20,k=>owl(k,k.far&&d>1?0:1,.56,{...o,turn:.30,seed:3}));s.put(2.55,1.55,1.1,k=>limb(k,[[0,.20,-.80],[.03,.23,0],[0,.21,.75]],.26,.22,d>1?18:10,bark,.10,H.wood,true));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.55,.75)
 }
 const disc_=(k:Kit,y:number,r:number,n:number,t:C)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau;k.tri([0,y,0],[r*sin(a),y,r*cos(a)],[r*sin(b),y,r*cos(b)],L.cut,t,[0,0],[r*sin(a),r*cos(a)],[r*sin(b),r*cos(b)])}}
 // A red squirrel with its acorn, carved for a giant: the tail is what is seen from far away.
@@ -323,11 +324,14 @@ export const squirrels=(t:C=[.34,.105,.034],belly:C=[.68,.46,.205],tail:C=[.44,.
  s.put(1.62,0,.06,k=>one(k,2,0));s.put(4.05,-.35,-.10,k=>one(k,1,5),{size:.62});s.put(3.0,1.05,1.2,k=>limb(k,[[0,.27,-.85],[.03,.31,0],[0,.29,.8]],.31,.27,s.low?9:16,bark,.10,H.wood,true));for(let i=0;i<4;i++)s.bed(.6+i*.95,1.45,.80)
 }
 // Straw bee skeps the height of a rider.
-export const skeps=(t:C=[.64,.475,.205]):Wing=>s=>{
- const n=n_(s,22,13),skep=(k:Kit,r:number)=>{
-  const m=n_(s,15,9),h=1.75*r,from=k.p.length/3,rows:[number,number][]=[];for(let i=0;i<=m*2;i++){const v=i/(2*m),b=Math.sqrt(max(0,1-max(0,(v-.42)/.58)**2.2))*(.94+.06*sin(min(1,v*2.2)*PI/2));rows.push([max(.03,r*b-(i%2?0:.055*r)),.55+h*v])}lathe(k,0,0,rows,n,L.thatch,t);soft(k,from,.72);turned(k,0,0,[[.10*r,.50+h],[.14*r,.60+h],[.02,.80+h]],8,L.thatch,t)
-  k.box(0,.42,0,r*2.5,.16,r*2.3,L.boards,fresh);for(const a of [-1,1])for(const b of [-1,1])k.box(a*r*.95,.12,b*r*.8,.18,.6,.18,L.boards,grey);for(let i=0;i<8;i++){const a=i/8*PI,b=(i+1)/8*PI,q=(w:number):P=>[.24*r*cos(w),.55+.40*r*sin(w),r*1.005];k.tri([0,.55,r*1.01],q(a),q(b),L.plain,[.012,.009,.006])}
- };s.put(1.30,0,.15,k=>skep(k,1.18));s.put(3.05,-.35,-.1,k=>skep(k,.74));for(let i=0;i<5;i++)s.bed(.5+i*.72,1.45-.05*i,.95,0,1.35)
+export const skeps=(t:C=[.62,.445,.190]):Wing=>s=>{
+ const one=(k:Kit,r:number,seed:number)=>{
+  skep(k,r,.50,t,seed,k.far?0:s.low?1:2)
+  // Five planks that have shrunk apart, on legs that stand in the wet.
+  for(let i=0;i<5;i++)k.box(.02*r*(i%3-1),.42+.006*(i%2),r*2.3*((i+.5)/5-.5),r*2.5+.10*((i*7)%3-1),.15,r*2.3/5-.018,L.boards,tone(i%2?grey:fresh,.72+.09*((i*3)%4)))
+  for(const a of [-1,1]){for(const b of [-1,1])k.box(a*r*.95,.12,b*r*.8,.18,.6,.18,L.boards,grey);k.box(a*r*.95,.30,0,.10,.12,r*1.7,L.boards,tone(grey,.8))}
+ }
+ s.put(1.30,0,.15,k=>one(k,1.18,3));s.put(3.05,-.35,-.1,k=>one(k,.74,8));for(let i=0;i<5;i++)s.bed(.5+i*.72,1.45-.05*i,.95,0,1.35)
 }
 // Oak trunks piled three high. The fresh cuts look at the rider like a row of moons.
 export const trunks=(skin:C=bark,sawn:C=[.64,.475,.265],r=.50):Wing=>s=>{
@@ -340,7 +344,7 @@ export const trunks=(skin:C=bark,sawn:C=[.64,.475,.265],r=.50):Wing=>s=>{
 // A stag on one side and a hind on the other, looking at the fence: driftwood, see stag.ts.
 export const stags=(t:C=[.54,.415,.255],antlered=true):Wing=>s=>{
  s.put(1.95,0,.06,k=>{
-  deer(k,s.q,s.low,t,{antlered:antlered&&s.side>0})
+  deer(k,s.q,k.far,t,{antlered:antlered&&s.side>0})
  },{size:1.12});for(let i=0;i<4;i++)s.bed(.7+i*.8,.80,.8)
 }
 // The gate of a deer park: a stag on one pier and a hind on the other, high enough to stand against the sky.
@@ -348,7 +352,7 @@ export const stagPiers=(stone:C=lime,t:C=[.085,.066,.042]):Wing=>s=>{
  s.put(1.62,0,0,k=>{
   k.box(0,-.1,0,2.42,1.0,1.42,L.stucco,stone);k.box(0,.46,0,2.54,.14,1.54,L.stucco,stone,0,1.12);k.box(0,1.36,0,2.02,1.80,1.04,L.rubble,stone);for(const a of [-1,1])for(const b of [-1,1])for(let j=0;j<5;j++)k.box(a*.90,.70+.37*j,b*.41,j%2?.28:.42,.33,j%2?.40:.28,L.stucco,stone,0,1.10)
   k.box(0,1.42,.53,.98,.92,.05,L.stucco,stone,0,1.14);k.box(0,2.30,0,2.26,.14,1.26,L.stucco,stone,0,1.12);k.box(0,2.44,0,2.46,.13,1.46,L.stucco,stone,0,1.18);k.box(0,2.55,0,2.10,.12,.92,L.stucco,stone)
- });s.put(1.62,0,0,k=>deer(k,s.q,s.low,t,{cast:true}),{up:2.62,size:.92})
+ });s.put(1.62,0,0,k=>deer(k,s.q,k.far,t,{cast:true}),{up:2.62,size:.92})
  for(let i=0;i<6;i++)s.put(3.10+i*.62,-.06*i*i,.10*i,k=>{const h=1.75-.17*i;k.box(0,h/2-.3,0,.66,h+.6,.50,L.rubble,stone,0,.95);k.box(0,h+.07,0,.68,.14,.64,L.stucco,stone,0,1.12)})
  for(let i=0;i<4;i++)s.bed(.75+i*.85,1.05-i*i*.05,.95)
 }
@@ -394,7 +398,7 @@ export const anchors=(t:C=[.022,.024,.028],stock:C=[.40,.27,.14],buoys:readonly 
 }
 // Pumpkins for a giant's harvest supper.
 export const pumpkins=(c:readonly C[]=[[.70,.205,.018],[.74,.30,.030],[.66,.15,.012]]):Wing=>s=>{
- let id=0;const one=(k:Kit,r:number,t:C)=>gourd(k,r,t,++id*2.7,k.far?0:s.low?1:2)
+ const ids=new Map<number,number>(),one=(k:Kit,r:number,t:C)=>gourd(k,r,t,(ids.get(r)??(ids.set(r,ids.size+1),ids.size))*2.7,k.far?0:s.low?1:2)
  s.put(1.45,0,.3,k=>one(k,1.28,c[0]));s.put(1.35,-.05,1.2,k=>one(k,.80,c[1]),{up:1.57});s.put(3.15,-.25,.8,k=>one(k,.88,c[2%c.length]));s.put(2.75,1.15,1.9,k=>one(k,.46,c[1]));s.put(.55,1.25,0,k=>one(k,.36,c[2%c.length]));for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.55,.7)
 }
 // A white dovecote on its post, taller than anything near it.

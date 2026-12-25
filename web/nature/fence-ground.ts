@@ -94,7 +94,7 @@ export function ditch(bench:Bench,g:Gate){
  })
  for(let i=0;i<(low?14:34);i++){
   const q=r()*r()*.42*(r()<.5?-1:1),x=(r()-.5)*(g.w-.3),z=-l*(.5+q),a=.03+.075*r()*r()
-  stone(parts.slab,x,at(x,z)-.30,z,a,a*.62,a*.8,r()*6,.5+.25*r(),3)
+  stone(bench.slabs,x,at(x,z)-.30,z,a,a*.62,a*.8,r()*6,.5+.25*r(),3)
  }
  // Follow the slope in short lengths.
  const n=low?2:4

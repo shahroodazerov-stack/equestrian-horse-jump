@@ -372,22 +372,23 @@ function aheadOnly(root:T.Object3D){
   const kinds=new Map<T.InstancedBufferAttribute,T.Mesh[]>(),way=new T.Vector3();let known=0
   o.userData.close=(camera:T.PerspectiveCamera,limit:number,most:number)=>{
    close(camera,limit,most);if(!limit)return
-   if(known!==o.children.length){known=o.children.length;kinds.clear();for(const e of o.children as T.Mesh[])if(/^(Leaves|Wood) · /.test(e.name)){const at=e.geometry.attributes.place as T.InstancedBufferAttribute;kinds.set(at,[...kinds.get(at)??[],e])}}
+   if(known!==o.children.length){known=o.children.length;kinds.clear();for(const e of o.children as T.Mesh[])if(/^(Leaves|Wood|Boughs) · /.test(e.name)){const at=e.geometry.attributes.place as T.InstancedBufferAttribute;kinds.set(at,[...kinds.get(at)??[],e])}}
    way.set(0,0,-1).applyQuaternion(camera.quaternion);const long=Math.hypot(way.x,way.z);if(long<.5)return
    const fx=way.x/long,fz=way.z/long,half=1/Math.max(.2,camera.projectionMatrix.elements[0])/long,slant=Math.hypot(1,half),{x,z}=camera.position
    for(const [place,meshes] of kinds){
-    const g=meshes[0].geometry as T.InstancedBufferGeometry,P=place.array,Q=g.attributes.shape.array,D=g.attributes.dye0.array;let n=0
+    const g=meshes[0].geometry as T.InstancedBufferGeometry,P=place.array,Q=g.attributes.shape.array,D=g.attributes.dye0.array,few=meshes.find(e=>e.name.startsWith('Boughs'))?.geometry as T.InstancedBufferGeometry|undefined,inner=few?.instanceCount??0;let n=0,below=0
     for(let i=0;i<g.instanceCount;i++){
      const a=P[4*i]-x,b=P[4*i+2]-z,on=a*fx+b*fz,out=Math.abs(a*fz-b*fx),reach=2+.62*Math.max(Q[4*i+1],Q[4*i+3])+.15*Q[4*i];if(on<-reach||(out-on*half)/slant>reach)continue
-     if(n<i){for(let j=0;j<4;j++){P[4*n+j]=P[4*i+j];Q[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)D[3*n+j]=D[3*i+j]}n++}
-    for(const e of meshes){(e.geometry as T.InstancedBufferGeometry).instanceCount=n;e.visible=n>0}}
+     if(n<i){for(let j=0;j<4;j++){P[4*n+j]=P[4*i+j];Q[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)D[3*n+j]=D[3*i+j]}n++;if(i<inner)below++}
+     // The thin boughs are only for the first of the list, those who stand nearest.
+    for(const e of meshes){const many=e.geometry===few?below:n;(e.geometry as T.InstancedBufferGeometry).instanceCount=many;e.visible=many>0}}
   }})
 }
 // Plants around the rider in three levels of detail.
 // What does not grow in the shade of a room, and two whose smooth leaves are white mirrors where a spot of sun hits them there.
 const sunny=/^(heliconia|campo|lupin|thistle|heather|rush|dock|window|taro)$/,gloss=/^(window|taro)$/
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
- const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
+ const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,sown=c.land!=='blossom'&&c.land!=='jungle'&&b.herbs.some(h=>stand[h[0]]),range=low?sown?4:3:5,grid=2*range+1,amount=low?sown?84:52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity,low);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,rx=0,rv=0,away=false,oa=Infinity,ob=Infinity,stale=true
@@ -442,9 +443,9 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    const at=camera.position,gone=(at.x-rx)**2+(at.z+rv)**2>484;if(gone)round_(at.x,-at.z);else if(away){round_(rx,rv);stale=true}away=gone
    if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
-   // On Performance a herb further off than this is a single dark pixel. It goes before it gets there.
+   // On Performance single herbs go before they are a dark pixel each. Where they grow in stands, as bracken does, the stand is what one sees, and it stays.
    // In a room they stand twice as thick and in the shade, so the finest forms end sooner.
-   const lens=(1+.35*inRoom(r,at.x,-at.z))/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
+   const lens=(1+.35*inRoom(r,at.x,-at.z))/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low&&!sown?14:range*width-1.5)**2,start=(low&&!sown?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
     const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
@@ -494,7 +495,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  tiles.join()
  const see=sight(root),drawn=gatherPlaces(root),eye=leafEye(sc,r)
- return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
+ return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position,camera.projectionMatrix.elements[5]);eye(camera);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
   finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock,sun,low);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);if(b.drift==='petals')petals(root,r,plan,sun,key,rig.sky,clock,low);else adrift(root,b,sun,key,rig.sky,clock,low)
    // None of this throws a shadow. The empty picture that the large shadow map is filled with (sun-shadow.ts) can do without it.
