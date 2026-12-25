@@ -93,7 +93,7 @@ const tap=async(p,i)=>{
  // frames can lie farther apart than that. So the button is let go as soon as one frame has read it, however long that takes.
  await p.evaluate(async i=>{
   const frame=()=>new Promise(requestAnimationFrame);pad.connected=true
-  await new Promise(read=>{let once=false;pad.buttons[i]={get pressed(){if(!once){once=true;queueMicrotask(()=>{pad.buttons[i]={pressed:false,value:0};read()})}return true},value:1}})
+  await new Promise(read=>{let once=false;pad.buttons[i]={get pressed(){if(!once){once=true;setTimeout(()=>{pad.buttons[i]={pressed:false,value:0};read()})}return true},value:1}})
   await frame();await frame()
  },i)
  await p.waitForTimeout(60)
