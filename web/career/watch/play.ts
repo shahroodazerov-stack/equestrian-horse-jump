@@ -45,7 +45,7 @@ const stands=4.2
 // The clothes are those of the prize-giving, so everybody is known again by them. There the
 // horse is never of the same colour as yours, so it is not here either.
 function pairOf(r:Round):{course:Course,yard:unknown}{
- const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[]),horses:unknown[]=[],riders:unknown[]=[]
+ const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[],mine?.rider),horses:unknown[]=[],riders:unknown[]=[]
  horses[l.mount]={...l.horse,rider:l.who};riders[l.who]=l.rider
  for(const list of [horses,riders])for(let i=0;i<list.length;i++)list[i]??={}
  return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders}}

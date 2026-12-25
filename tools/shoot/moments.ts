@@ -10,6 +10,8 @@ import {neutral} from '../../content/horse'
 import {lessons} from '../../content/lessons'
 import {packAssists} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {raised} from '../../content/classes'
 export type Moment='halt'|'refuse'|'inside'|'short'|'pole'
 // Two fences 13 metres apart, jumped in opposite ways, with half a circle between them.
 function short():Course{
@@ -40,4 +42,13 @@ export function act(wasm:WebAssembly.Module,m:Moment,place=courseOf(m)):{run:Run
  }
  const d=structuredClone(r.finish(r.finished?0:6));d.c=place
  return {run:new Run(wasm,place,0,d.help,0,m==='pole'?0:3,d),at}
+}
+// A whole round of a class: the plan of a venue built to this height, under a good horse. The
+// same seed gives the same round, and with it the same fences that he touches.
+export function round(wasm:WebAssembly.Module,site:number,track:number,tall:number,seed=7):Run{
+ const c=visit(raised(coursesAt(site)[track],tall),site,0,stops[site].sand,false,false),skill=skills.near,help=packAssists(skill.help),set={version:newest(0),mount:{...neutral,power:90,scope:90,care:85}}
+ const r=new Run(wasm,c,0,help,0,3,undefined,set),man=new Rider(c,skill,seed)
+ while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(man.ride(r.s))
+ const d=structuredClone(r.finish(r.finished?0:6));d.c=c
+ return new Run(wasm,c,0,help,0,3,d)
 }
