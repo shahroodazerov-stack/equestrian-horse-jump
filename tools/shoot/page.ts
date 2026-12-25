@@ -39,7 +39,9 @@ import {tellOf} from '../../web/people/feature'
 const countryOf=(site:number)=>site>=300?stretches[site-300]:trails[site-200]
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+// What the last picture was taken without.
+const left:T.Object3D[]=[]
+export type Ask={scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,without?:string[],weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -161,6 +163,8 @@ export async function open(canvas:HTMLCanvasElement){
    if(!run.course.land){const above=new T.PerspectiveCamera(50,1);above.position.y=50;above.rotation.x=-Math.PI/2;view.land.beds.select(above,1e7)}
    view.scene.traverse((o:any)=>typeof o.userData.close==='function'&&o.userData.close(view.camera,.5,1))
   }
+  for(const o of left)o.visible=true;left.length=0
+  if(ask.without)view.scene.traverse((o:any)=>{if(o.visible&&ask.without!.includes(o.name)){o.visible=false;left.push(o)}})
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.

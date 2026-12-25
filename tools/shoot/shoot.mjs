@@ -43,6 +43,7 @@
 //   gate=n,ahead,up,side,fov              look at jump n
 //   round    the whole schooling round of 5768 ticks. Without it the ride ends six metres after jump 1
 //   calm     with reduced motion
+//   without=Mist,Sunbeams   leaves out what bears one of these names, to find where something in a picture comes from
 //   scene=arrives,SECONDS   what the public does while a pair rides in, 0 while it is still in the lane, or scene=prizes,SECONDS at
 //                    the prize-giving, and after another comma the seconds since the winner waved to the stand on the lap of honour
 //                    (99: not yet), then the seconds at which the winner is called and the name is out, then hymn or lap where it is that

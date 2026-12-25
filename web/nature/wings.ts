@@ -330,13 +330,13 @@ export const woodshed=(tile:C=[.24,.17,.11],wood:C=fresh):Wing=>s=>{
 export const owls=(barn=true,back?:C,breast?:C):Wing=>s=>{
  const d=s.low?1:2,o={barn,...back?{back}:{},...breast?{breast}:{}}
  // The old one watches the fence, the young one looks up at whoever is coming.
- s.put(1.25,0,.10,k=>owl(k,k.far&&d>1?1:d,1,o));s.put(3.20,.42,-.20,k=>owl(k,k.far&&d>1?0:1,.56,{...o,turn:.30,seed:3}));s.put(2.55,1.55,1.1,k=>limb(k,[[0,.20,-.80],[.03,.23,0],[0,.21,.75]],.26,.22,d>1?18:10,bark,.10,H.wood,true));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.55,.75)
+ s.put(1.25,0,.10,k=>owl(k,k.far&&d>1?1:d,1,o));s.put(3.20,.42,-.20,k=>owl(k,k.far&&d>1?0:1,.56,{...o,turn:.30,seed:3}));s.put(2.55,1.55,1.1,k=>logs_(k,[0,.21,-.82],[.02,.22,.78],.25,6,[.19,.145,.105],fresh,s.low?.45:.72));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.55,.75)
 }
 const disc_=(k:Kit,y:number,r:number,n:number,t:C)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau;k.tri([0,y,0],[r*sin(a),y,r*cos(a)],[r*sin(b),y,r*cos(b)],L.cut,t,[0,0],[r*sin(a),r*cos(a)],[r*sin(b),r*cos(b)])}}
 // A red squirrel with its acorn, carved for a giant: the tail is what is seen from far away.
 export const squirrels=(t:C=[.34,.105,.034],belly:C=[.68,.46,.205],tail:C=[.44,.165,.058]):Wing=>s=>{
  const one=(k:Kit,d:number,seed:number)=>squirrel(k,k.far||s.low?min(d,k.far&&s.low?0:1):d,{fur:t,belly,tail,bark,seed})
- s.put(1.62,0,.06,k=>one(k,2,0));s.put(4.05,-.35,-.10,k=>one(k,1,5),{size:.62});s.put(3.0,1.05,1.2,k=>limb(k,[[0,.27,-.85],[.03,.31,0],[0,.29,.8]],.31,.27,s.low?9:16,bark,.10,H.wood,true));for(let i=0;i<4;i++)s.bed(.6+i*.95,1.45,.80)
+ s.put(1.62,0,.06,k=>one(k,2,0));s.put(4.05,-.35,-.10,k=>one(k,1,5),{size:.62});s.put(3.0,1.05,1.2,k=>logs_(k,[0,.27,-.88],[.02,.28,.84],.31,11,[.19,.145,.105],fresh,s.low?.45:.78));for(let i=0;i<4;i++)s.bed(.6+i*.95,1.45,.80)
 }
 // Straw bee skeps the height of a rider.
 export const skeps=(t:C=[.62,.445,.190]):Wing=>s=>{
@@ -371,10 +371,24 @@ export const stagPiers=(stone:C=lime,t:C=[.085,.066,.042]):Wing=>s=>{
  for(let i=0;i<6;i++)s.put(3.10+i*.62,-.06*i*i,.10*i,k=>{const h=1.75-.17*i;k.box(0,h/2-.3,0,.66,h+.6,.50,L.rubble,stone,0,.95);k.box(0,h+.07,0,.68,.14,.64,L.stucco,stone,0,1.12)})
  for(let i=0;i<4;i++)s.bed(.75+i*.85,1.05-i*i*.05,.95)
 }
+// A loophole for a bowman: a slit a hand wide between dressed stones that lie long and short by turns, their inner edges
+// cut away so that he can look to both sides, and nothing but dark behind.
+const loop_=(k:Kit,turn:number,r:number,y:number,t:C)=>{
+ const c=cos(turn),s=sin(turn),p=(x:number,v:number,z:number):P=>[x*c+(r+z)*s,y+v,-x*s+(r+z)*c],night:C=[.010,.009,.008],h=.46
+ if(k.far){k.box(r*s,y,r*c,.13,.85,.10,L.plain,night,turn);return}
+ k.face(p(-.05,-h,.012),p(.05,-h,.012),p(.05,h,.012),p(-.05,h,.012),L.plain,night);k.face(p(-.13,-.10,.013),p(.13,-.10,.013),p(.13,.0,.013),p(-.13,.0,.013),L.plain,night)
+ for(const e of [-1,1]){
+  for(let i=0;i<4;i++){if(i===1)continue;const w=(i+(e>0?1:0))%2?.17:.25,y0=-h+i*2*h/4,mid=e*(.115+w/2),g=.92+.16*noise(i*3.1+e,turn);k.box(mid*c+(r-.041)*s,y+y0+h/4,-mid*s+(r-.041)*c,w,2*h/4-.012,.15,L.stucco,t,turn,g)
+   const q=[p(e*.045,y0,.013),p(e*.118,y0,.034),p(e*.118,y0+h/2-.012,.034),p(e*.045,y0+h/2-.012,.013)] as const;if(e>0)k.face(q[0],q[1],q[2],q[3],L.stucco,t,.62);else k.face(q[1],q[0],q[3],q[2],L.stucco,t,.62)}
+  // The bar of the cross, for the arm of the bow.
+  for(const [a,b] of [[-h/2,-.105],[.005,0]] as const)if(a<b)k.box(e*.24*c+(r-.041)*s,y+(a+b)/2,-e*.24*s+(r-.041)*c,.25,b-a-.008,.15,L.stucco,t,turn,.98);k.box(e*.25*c+(r-.041)*s,y-.05,-e*.25*s+(r-.041)*c,.22,.10,.15,L.stucco,t,turn,1.04)
+ }
+ k.box((r-.04)*s,y+h+.085,(r-.04)*c,.62,.17,.17,L.stucco,t,turn,1.06);k.box((r-.035)*s,y-h-.065,(r-.035)*c,.52,.12,.20,L.stucco,t,turn,1.04)
+}
 // Round towers with battlements, and the wall that is left between them.
 export const turrets=(stone:C=[.48,.405,.285],flag:C=[.05,.10,.28]):Wing=>s=>{
  const n=n_(s,20,12);s.put(1.15,0,0,k=>{
-  turned(k,0,0,[[1.12,-.4],[1.05,.35],[.94,2.75],[.94,2.85],[1.10,3.02],[1.10,3.22]],n,L.rubble,stone);lathe(k,0,0,[[1.12,2.98],[1.16,3.02],[1.16,3.12],[1.10,3.14]],n,L.stucco,lime);for(let i=0;i<8;i++){const a=(i+.5)/8*tau;k.box(.98*sin(a),3.48,.98*cos(a),.52,.56,.26,L.stucco,stone,a)}disc_(k,3.16,1.0,n,stone);for(const a of [0,2.1,-2.1]){k.box(.99*sin(a),1.75,.99*cos(a),.13,.85,.10,L.plain,[.012,.011,.010],a);k.box(1.0*sin(a),2.25,1.0*cos(a),.36,.10,.12,L.stucco,lime,a);k.box(1.0*sin(a),1.26,1.0*cos(a),.36,.10,.12,L.stucco,lime,a)}
+  turned(k,0,0,[[1.12,-.4],[1.05,.35],[.94,2.75],[.94,2.85],[1.10,3.02],[1.10,3.22]],n,L.rubble,stone);lathe(k,0,0,[[1.12,2.98],[1.16,3.02],[1.16,3.12],[1.10,3.14]],n,L.stucco,lime);for(let i=0;i<8;i++){const a=(i+.5)/8*tau;k.box(.98*sin(a),3.48,.98*cos(a),.52,.56,.26,L.stucco,stone,a)}disc_(k,3.16,1.0,n,stone);for(const a of [0,2.1,-2.1])loop_(k,a,1.0,1.75,[stone[0]*1.16,stone[1]*1.13,stone[2]*1.08])
   k.box(0,4.35,0,.06,2.5,.06,L.boards,fresh);board(k,[[.04,5.55],[1.05,5.28],[.04,4.98]],.02,L.plain,flag)
  });s.put(2.95,-.2,.10,k=>{for(const [x,h] of [[-.55,1.75],[.05,1.45],[.62,.95]] as const)k.box(x,h/2-.2,0,.64,h+.4,.62,L.rubble,stone);for(const x of [-.68,-.25])k.box(x,1.96,0,.24,.42,.60,L.stucco,stone);for(let i=0;i<5;i++)k.box(.9+.25*(s.q()-.5),.10,.5*(s.q()-.5)+.3,.35,.25,.3,L.rubble,stone,i)});for(let i=0;i<3;i++)s.bed(.6+i*1.15,1.30,.85)
 }
