@@ -22,7 +22,7 @@ export function lyingCoat(l:Loose){
      // darker along the way it grows. Without that he was smooth leather in the evening. On a foal it is still wool.
      if(woolNow>0.){vec3 lies2_=mix(vec3(R.x*8.+R.y*7.,R.y*58.-R.x*21.,R.z*58.),vec3(R.x*70.,R.y*9.,R.z*70.),leg_);float far_=smoothstep(.0008,.0022,px)*smoothstep(.012,.0045,px)*(1.-hideBare)*smoothstep(1.34,1.22,R.x),hanks_=(.60*cloud3(lies2_+cloudOwn*1.7)+.40*cloud3(lies2_*vec3(1.9,2.2,2.2)+cloudOwn*2.3)-.5)*far_*woolNow;dye*=1.+.50*hanks_;foldUp+=.0016*hanks_;
       // Finer than that the hair is seen only where it shines: each strand of it as wide as a point of the picture, a hand long.
-      strandNow_=(cloud3(lies2_*vec3(2.6,3.4,3.4)/(1.+160.*px)+cloudOwn)-.5)*2.*far_;
+      strandNow_=((.72*cloud3(lies2_*mix(vec3(5.2,8.,8.),vec3(5.2,3.,5.2),leg_)/(1.+260.*px)+cloudOwn)+.28*cloud3(lies2_*2.3/(1.+160.*px)+cloudOwn*2.))-.5)*2.4*far_;
       // Under an open sky brown hair keeps its brown. Its shade was milk with a drop of lilac in it.
       float most_=max(dye.r,max(dye.g,dye.b)),hue_=(most_-dye.b)/max(.004,most_);dye*=mix(vec3(1.),vec3(1.07,.92,.76),smoothstep(.22,.60,hue_)*smoothstep(.12,.035,dot(dye,vec3(.3,.6,.1)))*woolNow);}
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.
@@ -31,7 +31,7 @@ export function lyingCoat(l:Loose){
     // A hoof that has gone about in straw is dry and grey with the dust of it, and paler where the hair ends. It was as black
     // as the leg over it, and the leg ended like a post.
     if(strawNow.x>0.&&R.y<.24){float grain_=cloud3(vec3(R.x*330.,R.y*26.,R.z*330.))-.5,rings_=cloud3(vec3(R.x*9.,(R.y-.30*R.x)*170.,R.z*9.))-.5;
-     dye=mix(dye,vec3(.130,.108,.080)*(1.+.8*grain_+.7*rings_),.62*hideHorn);
+     dye=mix(dye,vec3(.190,.158,.118)*(1.+.8*grain_+.9*rings_),.70*hideHorn);
      dye+=vec3(.040,.031,.021)*(1.-hideHorn)*smoothstep(.235,.09,R.y)*(.35+.9*smoothstep(-.1,.5,cloudA+.6*grain_));}
     hideDye=dye;diffuseColor.rgb=dye;`)
    // A lamp a man's height over him burnt a white patch into the shoulder of a black horse. The more a place mirrors, the less is added.
@@ -56,7 +56,7 @@ export function lyingCoat(l:Loose){
      // And where the sun lies on him it is not one tone: strands of it glint, and between them one looks into the coat.
      float sees_=clamp(dot(reflectedLight.directDiffuse,vec3(1.))/max(1e-4,dot(hideDye*directionalLights[0].color,vec3(1.))*.22),0.,1.);
      vec3 half_=normalize(sun_+normalize(vViewPosition));float ridge_=pow(clamp(dot(normal,half_),0.,1.),9.);
-     totalDiffuse*=1.+.34*strandNow_*sees_*woolNow;totalSpecular+=woolNow*sees_*ridge_*smoothstep(-.05,.75,strandNow_)*directionalLights[0].color*sqrt(hideDye)*.055;}
+     totalDiffuse*=1.+.34*strandNow_*sees_*woolNow;totalSpecular+=woolNow*sees_*ridge_*smoothstep(-.05,.75,strandNow_)*directionalLights[0].color*sqrt(hideDye)*.078;}
     #endif`)
  }
  m.customProgramCacheKey=()=>key.call(m)+'-lying2';m.needsUpdate=true
@@ -64,7 +64,15 @@ export function lyingCoat(l:Loose){
  const gloss=m.specularIntensity
  // The lamp is nearer to his crest than to anything else on him, and a black mane was brown under it.
  const dark=new Map<T.MeshStandardMaterial,T.Color>(),shines=new Map<T.MeshStandardMaterial,number>(),tone=new T.Color(coat(l.look.coat).hair.mane)
- if(tone.r*.3+tone.g*.6+tone.b*.1<.03)l.mane.traverse(o=>{const q=(o as T.Mesh).material as T.MeshStandardMaterial|undefined;if(q?.userData?.shine){dark.set(q,q.color.clone());shines.set(q,q.userData.shine.value)}})
+ if(tone.r*.3+tone.g*.6+tone.b*.1<.03)l.mane.traverse(o=>{const q=(o as T.Mesh).material as T.MeshStandardMaterial|undefined;if(q?.userData?.shine){dark.set(q,q.color.clone());shines.set(q,q.userData.shine.value);lampless(q)}})
+ // When he throws his mane up it is a hand's breadth from the lamp, and black hair was as white as an old man's. Whatever it mirrors there
+ // is held down the more, the brighter it gets.
+ function lampless(q:T.MeshStandardMaterial){
+  const own=q.onBeforeCompile,name=q.customProgramCacheKey
+  q.onBeforeCompile=(s,r)=>{own.call(q,s,r);s.uniforms.boxNow=locks;s.uniforms.fieldNow=wool;s.fragmentShader='uniform float boxNow,fieldNow;\n'+s.fragmentShader.replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;',`vec3 totalSpecular=reflectedLight.directSpecular+reflectedLight.indirectSpecular;
+   totalSpecular/=1.+boxNow*step(fieldNow,0.)*70.*max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b));`)}
+  q.customProgramCacheKey=()=>name.call(q)+'-lampless';q.needsUpdate=true
+ }
  return {
   // Out in the yard one stands at his neck and sees single hairs. There the coat is as it always was.
   // `woolly` is how much of it one sees from a few metres, under the sky.
