@@ -65,13 +65,13 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  m.neck+=.185*lifts*up;m.head-=.115*lifts*up;m.up+=.008*up;m.crest+=.012*up;m.ears[0]+=.6*up;m.ears[1]+=.6*up;m.nostril+=.25*down;m.flag+=.15*down;m.bounce-=.10*down
 }
 // t is counted from the first forefoot, below nought in the air. h is the fence he jumps or has just jumped,
-// propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country.
-export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true){
+// propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country. lead: the one he landed on, he may have changed it since.
+export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true,lead=s[8]){
  if(study.off||version<22||!(t>-.1&&t<1.3))return
  if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
  if(t<0)return
  if(propped&&version>=strides){
-  const size=clip((h-.50)/.80),deep=loads(t,size),{ribs,hips,over}=sways(t,size),side=s[8]||1
+  const size=clip((h-.50)/.80),deep=loads(t,size),{ribs,hips,over}=sways(t,size),side=lead||1
   m.up-=.02*deep+low(t,size);m.pitch-=.07*deep;m.chest-=.05*deep
   m.bank+=side*ribs;m.roll+=side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
  }
