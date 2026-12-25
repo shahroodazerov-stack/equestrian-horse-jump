@@ -13,6 +13,8 @@ import {toast} from '../../app/format'
 import {input} from '../../app/input'
 import {onScreen,screenOf} from '../../app/screens'
 import {app} from '../../app/state'
+import {ears,type Ears} from '../barn/sound'
+import {dayAt} from './today'
 import {land,take} from '../../focus'
 import {sound} from '../../interface/sound'
 import {money} from '../../show'
@@ -71,8 +73,16 @@ const nudge=(by:number)=>{if(s.done||at?.hour==='sex'||at?.hour==='watch')return
 const along=(by:number)=>{if(s.done||!at||at.hour==='sex'||at.hour==='watch')return false;const list=[...ui.querySelectorAll<HTMLElement>('.expecting footer button')],i=list.indexOf(document.activeElement as HTMLElement);take(list[(i+by+list.length)%list.length]);return true}
 ui.addEventListener('keydown',e=>{if(app.screen!=='yard-wait'||(e.target as HTMLElement).matches('input'))return;if((e.key==='ArrowUp'||e.key==='ArrowDown')&&along(e.key==='ArrowDown'?1:-1)){e.preventDefault();e.stopPropagation();app.byHand=true;return}if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&at&&nudge(e.key==='ArrowRight'?.09:-.09)){e.preventDefault();e.stopPropagation();app.byHand=true}})
 const mine:typeof input.action=a=>{if(app.screen==='yard-wait'&&at&&((a==='go-left'||a==='go-right')&&nudge(a==='go-right'?.09:-.09)||(a==='go-up'||a==='go-down')&&along(a==='go-down'?1:-1)))return;passOn(a)}
+// The mare stands in the aisle for this, and the barn goes on round her. From a page with music the music stays.
+let hear:Ears|undefined,watched=false
+function around(){
+ if(app.audio.songs?.playing)return
+ if(!watched){watched=true;new MutationObserver(()=>{if(hear&&app.screen!=='yard-wait'){hear.dispose(.2);hear=undefined}}).observe(ui,{childList:true})}
+ hear??=ears(app.audio,()=>app.cfg.horseMix);hear.air('box',dayAt(at?.hour==='watch'?21.6:9.8),.4)
+}
 function frame(_t:number,dt:number){
  takes(mine)
+ around()
  if(!at||!picture)return
  s.t+=dt;s.since+=dt;const spots=picture.spots,goal=spots[s.found]
  // The hand of the vet is slow and sure. Yours may be quicker, the picture is not.

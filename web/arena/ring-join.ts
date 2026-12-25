@@ -7,7 +7,6 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {onVenue} from '../venue/parts'
 import {strips} from './glance'
-import {thrifty} from '../lite'
 type Solid=T.Mesh<T.BufferGeometry,T.Material>
 const v=new T.Vector3()
 // The parts stay where they are for whoever asks what a fence is made of: the
@@ -82,7 +81,9 @@ export function joinFences(sc:T.Object3D,all=true){
   // A pole is the only bone of its own wood.
   const o=new T.SkinnedMesh(g,set[0].material);stand(sc,o,set,'Loose poles');o.frustumCulled=false
   const s=new T.Skeleton(set as unknown as T.Bone[],set.map(()=>new T.Matrix4()));o.bind(s,new T.Matrix4());bones.push(s);made.push(o)
-  const lite=sticks(set);if(lite){g.userData={lite};thrifty(o)}
+  // For the shadow alone. A stick has corners only at its two ends, so in the picture every pole had the colour of its last field from end to end, and
+  // the stripes came and went with the distance of the camera.
+  const stick=sticks(set),whole=g.index;if(stick){o.onBeforeShadow=()=>{g.index=stick};o.onAfterShadow=()=>{g.index=whole}}
  }
  const dispose=()=>{for(const s of bones)s.dispose()}
  return {dispose,take(){dispose();for(const o of made){sc.remove(o);o.geometry.dispose()}}}

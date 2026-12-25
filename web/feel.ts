@@ -139,7 +139,8 @@ export function ridingLens(of:Life=life){
    const b=beat(s,cut,s[told.flow]??0,s[told.forehand]??0),pace=fast(v)
    // How far he runs ahead of it when he lengthens and comes back to it when he collects.
    const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],now:[clip(s[17]/1.2),45],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
-    pull:[s[19]<0?s[told.against]??0:0,5],doubt:[s[19]<0?clip(((s[told.wavers]??0)-.2)/.6):0,6],
+    // Who pulls takes the lens along as long as he goes: when he comes to a halt it is back at its place.
+    pull:[s[19]<0?(s[told.against]??0)*clip(s[4]/3):0,5],doubt:[s[19]<0?clip(((s[told.wavers]??0)-.2)/.6):0,6],
     drift:[of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),5]})
    // The country is rougher.
    // When he doubts the fence the strides lose their swing, and he sways from side to side before it.

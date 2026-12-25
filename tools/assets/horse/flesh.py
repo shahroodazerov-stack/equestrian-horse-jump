@@ -160,7 +160,9 @@ def shaped(b,R,p,n,f):
     """New places and normals for points of either half, on whatever mesh they lie."""
     key,of=np.unique(np.round(p,6),axis=0,return_inverse=True);of=of.ravel();q=smooth(p,f,n);n0=normals(p,f,of,len(key));lean=normals(q,f,of,len(key))-n0
     flip=np.where(p[:,2]>0,-1.,1.)[:,None]*[0,0,1]+[1,1,0];h,g,_=R(p*flip,n0*flip,True);h2,g2,_=mean.Mean(R)(p*flip,n0*flip,True);h,g=h+h2,g+g2;mid=np.abs(p[:,2])<1e-6
-    q=q+n0*h[:,None];q[mid,2]=0;m=n+lean-g*flip;m[mid,2]*=0;return q,unit(m)
+    q=q+n0*h[:,None];q[mid,2]=0
+    # Between the buttocks left and right lie a millimetre apart and hang on two legs. Neither comes over to the other.
+    keep=np.minimum(np.abs(p[:,2]),4e-4);q[:,2]=np.where(q[:,2]*np.sign(p[:,2])<keep,np.sign(p[:,2])*keep,q[:,2]);m=n+lean-g*flip;m[mid,2]*=0;return q,unit(m)
 def sewn(p,n,f):
     """The hind legs and the trunk of the sculpt meet a hand above the gaskin in two rims that lie on each other but lean
     up to sixteen degrees apart: a torn line across both legs in every light. Round it the skin leans as its triangles do."""
