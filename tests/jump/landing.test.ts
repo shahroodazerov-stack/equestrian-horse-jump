@@ -1,0 +1,37 @@
+// How he comes down behind a fence of 1.50 m in Paris (web/jump/landing.ts), measured at the joints of the drawn horse:
+// the forelegs reach out before they touch, the hooves are set down and do not slide, the first and
+// the second stand apart like an A, both knees are straight, and the trunk sinks only when he
+// stands. Nothing twitches, not even when he chooses the other lead in the air.
+import assert from 'node:assert/strict'
+import {Happens} from '../../content/ride-events'
+import {angle,skeleton,type Joints} from '../../tools/jump/joints'
+import {ridden} from '../../tools/shoot/scripted'
+import {holds,leads,props,reaches} from '../../web/jump/landing'
+// ---- By themselves --------------------------------------------------------------
+for(const speed of [3,6,9])for(const lead of [0,.5,1]){
+ assert.equal(reaches(-.5,speed,lead),0);assert.equal(reaches(.7,speed,lead),0)
+ let last=reaches(-.5,speed,lead);for(let t=-.5;t<.7;t+=1/120){const now=reaches(t,speed,lead);assert(now>=0&&Math.abs(now-last)<.075,'a jerk in the reach');last=now}
+}
+assert(reaches(0,6,0)<.001,'the first foot stands where the core put it');assert(reaches(-.10,6,0)>.2)
+assert.equal(leads(false,1,1,-.1),1);assert.equal(leads(false,1,-1,.1),0);assert.equal(leads(true,1,-1,.14),1);assert.equal(leads(true,1,1,0),.5)
+assert(props(.05,0,1)===1&&props(.05,.2,1)===0&&props(.35,0,1)===0);assert(holds(.045,1)>.1&&holds(-.1,1)===0&&holds(.3,1)===0)
+// ---- On the horse ---------------------------------------------------------------
+const run=ridden({rider:'near',seed:1,site:5,tall:150,most:7000}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing)
+const changes=lands.filter(e=>{run.seek(e.tick-1);const before=run.s[8];run.seek(e.tick);return run.s[8]!==before})
+console.log(lands.length+' landings, '+changes.length+' on another lead than he took off');assert(lands.length>4&&changes.length)
+for(const e of [lands[0],lands[1],changes[0]]){
+ const rows:{j:Joints,x:number}[]=[];let way=0
+ for(let i=-40;i<=40;i++){const x=run.s[1],y=run.s[2],j=bodies.at(e.tick+i,i/120);if(rows.length)way+=Math.hypot(run.s[1]-x,run.s[2]-y);rows.push({j,x:way})}
+ const feet=[1,3].map(i=>{
+  const down=rows.findIndex(r=>r.j.t>=0&&r.j.mask>>i&1),flat=rows.filter((r,q)=>q>=down&&q<down+25&&r.j.mask>>i&1&&r.j.legs[i][5].y<.005),on=flat.map(r=>r.j.legs[i][5].x+r.x)
+  const knees=flat.map(r=>angle(r.j.legs[i][1],r.j.legs[i][2],r.j.legs[i][3])),before=rows.slice(down-24,down).map(r=>r.j.legs[i][5].x+r.x)
+  // The last three pictures before it stands, in metres a second over the ground.
+  const drags=Math.max(...[1,2].map(k=>120*Math.abs(before[23-k+1]-before[23-k])))
+  return {t:rows[down].j.t,at:on[0],slides:Math.max(...on)-Math.min(...on),knee:Math.min(...knees),out:Math.max(...rows.slice(down-24,down).map(r=>r.j.legs[i][5].x-r.j.legs[i][1].x)),drags}
+ }).sort((a,b)=>a.t-b.t)
+ const apart=feet[1].at-feet[0].at,up=(t:number)=>rows.find(r=>r.j.t>=t-1e-6)!.j.withers.y
+ let jerk=0,what='';const names=['blade','elbow','knee','fetlock'];for(let q=2;q<rows.length;q++)for(const i of [1,3])for(let p=0;p<4;p++){const [a,b,c]=[2,1,0].map(k=>rows[q-k].j.legs[i][p]),d=120*Math.hypot(a.x-2*b.x+c.x,a.y-2*b.y+c.y);if(d>jerk){jerk=d;what=names[p]+' at '+rows[q].j.t.toFixed(2)}}
+ console.log(`apart ${(apart*100).toFixed(0)} cm, knees ${feet.map(f=>f.knee.toFixed(0)+'°').join(' ')}, slides ${feet.map(f=>(f.slides*1000).toFixed(0)).join(' ')} mm, ahead of the elbow ${feet.map(f=>(f.out*100).toFixed(0)).join(' ')} cm, over the ground ${feet.map(f=>f.drags.toFixed(1)).join(' ')} m/s, withers ${[0,.075,.2].map(t=>up(t).toFixed(2)).join(' ')} m, largest change ${jerk.toFixed(1)} m/s, ${what}`)
+ assert(apart>.34&&apart<.60,'he lands on both forefeet at once');assert(feet.every(f=>f.knee>163),'a knee gives way');assert(feet.every(f=>f.slides<.01),'a hoof slides')
+ assert(feet[1].out>.28,'the leading foreleg does not reach');assert(feet.every(f=>f.drags<3));assert(up(0)>1.74&&up(0)-up(.075)>.05&&up(0)-up(.075)<.18,'he drops through his forelegs');assert(jerk<13,'a joint twitches')
+}

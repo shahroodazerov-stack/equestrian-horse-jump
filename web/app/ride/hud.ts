@@ -14,7 +14,6 @@ import {courseMap,mapHtml} from '../../interface/course-map'
 import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
 import {Notches,drawSign} from '../../interface/notch'
-import {Rhythm} from '../../hands/rhythm'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
 import {helpNow} from '../../interface/aids'
@@ -34,6 +33,7 @@ import {on} from '../actions'
 import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
+import {Word} from '../../interface/legs'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {input} from '../input'
 import {app,canvas} from '../state'
@@ -181,9 +181,8 @@ function testCue():[string,string,boolean?]|undefined{
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.
-// Which side of the beat his leg comes on. Told after every step of the ride.
-export const rhythm=new Rhythm()
-let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown
+let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown,word=new Word()
+const better={soon:tr`Later`,late:tr`Sooner`,held:tr`Shorter`}
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const run=app.run
  if(quietOf!==run){
@@ -191,14 +190,12 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   // A horse with a body of his own is answered in another way, so what was learned before him counts for less.
   const mine=run.version>=ownBody,before=app.disk.rides.filter(r=>r.version>=(mine?ownBody:realAids)&&r.steps.length>200).length
   const country=app.disk.rides.filter(r=>r.version===run.version&&r.c.mode===2&&r.steps.length>200).length
-  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}})
+  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}});word=new Word()
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
- const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help,run.version>=30&&app.course.mode!==2)
- // The word on his timing stands behind everything that the way asks of him.
- const side=own&&(!ask||ask==='leg')?rhythm.word(run.s[0]):undefined
- if(side)return ['jump',side==='late'?tr`Leg a little sooner`:tr`Leg a little later`]
+ const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help,run.version>=30&&app.course.mode!==2),beside=own?word.look(run.s,run.rec.steps):undefined
+ if(beside&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
   case 'canter':return [input.device==='pad'||own?'jump':'up',tr`Canter`]

@@ -9,7 +9,7 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from human import Human, Library, normals, triangles
-from figure import RIDERS
+from figure import RIDERS, throat
 
 
 def clay(v, f, tone, eye, at, up=(0, 1, 0), size=420, wide=.27, key=(.55, .45, .7)):
@@ -36,7 +36,7 @@ def clay(v, f, tone, eye, at, up=(0, 1, 0), size=420, wide=.27, key=(.55, .45, .
 
 def head(lib, spec, data, plain=False):
     import trimesh
-    h = Human(lib, **spec['body'], more=() if plain else spec.get('face', ()))
+    h = Human(lib, **spec['body'], more=() if plain else spec.get('face', ())); h.v = h.v + throat(h, spec.get('apple', 0.))
     f = triangles(lib.faces[lib.group == 'body']); E = (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2
     f = f[(h.v[f, 1] > E[1] - .26).all(1)]; k, i = np.unique(f, return_inverse=True); v, f = h.v[k] - E, i.reshape(f.shape)
     v, f = trimesh.remesh.subdivide_loop(v, f, 1)

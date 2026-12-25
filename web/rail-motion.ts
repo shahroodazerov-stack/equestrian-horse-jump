@@ -23,6 +23,13 @@ type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,
 type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
+// Half as thick as a pole of ten centimetres. One that has rolled so far across the
+// ring has turned about its own length by as much.
+const radius=.05
+const rolled=(p:Float32Array,far:number)=>{
+ const h=far/radius/2,s=Math.sin(h),c=Math.cos(h),[x,y,z,i,j,k,w]=p
+ return [x,y,z+far,c*i+s*w,c*j-s*k,c*k+s*j,c*w-s*i]
+}
 export class Rails{
  private world?:World
  private plans=new Map<number,FencePlan>()
@@ -30,6 +37,7 @@ export class Rails{
  private told=new Map<number,Part[]>()
  private last=0
  private busy=new Set<number>()
+ private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
  constructor(private c:Course,private free=false,private built?:number[][],private floor?:number[][]){this.feet=new Feet(c)}
@@ -37,11 +45,6 @@ export class Rails{
  private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
  private build(world:World,i:number){if(this.free)world.build(i);else world.set(i,this.plan(i))}
- private nudge(world:World,i:number,rail:number,part?:Part){
-  const o=7*rail,a=part?.frames.at(-1),b=part?.frames.at(-2)
-  if(!a||!b||a[o+1]<this.plan(i).rails[rail].y-.06)return
-  if(hypot(a[o]-b[o],a[o+1]-b[o+1],a[o+2]-b[o+2])<.004){world.open(i,rail);world.push(i,rail,.05)}
- }
  step(s:Float32Array){
   const module=worldModule(),tick=s[0]
   if(!module||tick<=this.last||this.c.mode===1)return
@@ -53,8 +56,12 @@ export class Rails{
    const g=c.g[i];if(g.k!==1)continue
    const near=own?own.near(i):this.feet.near(i,s)
    const sign=s[64+i],was=this.called.get(i)??0,parts=this.told.get(i)
+   const comes=near&&!this.by.has(i);if(near)this.by.add(i);else this.by.delete(i)
    if(!near&&!this.busy.has(i)&&sign===was)continue
    const world=this.world??=this.begin(),plan=this.plan(i)
+   // He comes to it a second time. The ride has it built anew by then, so a pole that lay a
+   // millimetre beside its place after the first time lies in it again, there and here.
+   if(free&&comes&&parts?.length&&!sign&&!was&&!this.busy.has(i)){this.build(world,i);if(parts.at(-1)!.frames.length)parts.push({start:tick,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})}
    if(!parts||was&&!sign){
     // New, or put up again for another try.
     this.build(world,i);this.called.set(i,0)
@@ -74,12 +81,16 @@ export class Rails{
     const p=begin();p.down=sign;p.rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0))
    }
    // The ride's word holds for rides whose own rule decided: a rail that was called
-   // down and still sits in its cups after a quarter of a second loses them. One that has come
-   // to rest up there all the same, on the rim or on the wall under it, rolls off to the front.
+   // down and still sits in its cups after a quarter of a second loses them, and so does one that is caught on the rim.
    if(sign){
     const rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0)),age=tick-abs(sign)
-    if(age===30&&world.resting(i,rail)===2)world.open(i,rail)
-    if(!free&&age>18&&rail>=0)this.nudge(world,i,rail,part)
+    if(age===30&&world.resting(i,rail)===2||!free&&age===110&&world.pose(i,rail+1)[7*rail+1]>plan.rails[rail].y-.06)world.open(i,rail)
+   }
+   // Called down and yet it lies on the wall under it: the coping is round and lets
+   // nothing lie, so it rolls over the nearer edge.
+   if(sign&&!free&&plan.wall){
+    const rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0)),age=tick-abs(sign),o=7*rail,p=world.pose(i,rail+1).slice(o),z=p[2]-plan.wallZ
+    if(age>40&&hypot(z)<plan.wallDeep/2+.02&&abs(p[1]-plan.wall-radius)<.012&&abs(p[0])<plan.width/2)world.lay(i,rail,rolled(p,(z<0?-1:1)*min(.0045,(age-40)*.0001)))
    }
    const awake=world.step(i)
    if(!awake){if(part)part.still=true;this.busy.delete(i);continue}
@@ -136,6 +147,16 @@ export class Rails{
    if(kept.length)this.told.set(i,kept);else this.told.delete(i)
   }
  }
+ // Somebody has set fence i to another height while nothing of it moved. What came before
+ // stays as it was, and from here on it stands and falls at the new one.
+ renew(i:number){
+  this.plans.delete(i);const w=this.world;if(!w)return
+  if(this.free)w.gates(this.c)
+  const parts=this.told.get(i);if(!parts)return
+  this.build(w,i);this.called.set(i,0);this.busy.delete(i);parts.push({start:this.last,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})
+ }
+ // Whether a pole of it still moves.
+ moves(i:number){return this.busy.has(i)}
  // Everything that met something at this fence in one tick, for the ear and for the
  // riders of a class who find the ground as it is.
  knocks(i:number,tick:number){return (this.told.get(i)??[]).flatMap(p=>p.knocks.filter(k=>k.tick===tick).map(k=>k.k))}

@@ -20,6 +20,7 @@ import {V,clip,group,mix} from '../mesh'
 import {bearingToe} from '../hoof'
 import {rasped} from './hoofs'
 import {fitOf,moved,shaped,standard,wear,type Build as Frame} from '../horse/build'
+import {CHEST,limber as bendable} from '../horse/rig-bend'
 import type {Horse} from '../../content/wardrobe'
 
 const {PI:pi,sin,cos,floor,hypot,atan2,abs,max,min}=Math
@@ -111,7 +112,7 @@ export type Wish={
  hark?:[T.Vector3|undefined,T.Vector3|undefined]  // a sound for the left and the right ear
  harken?:[number,number]              // and how much each ear minds it, 1 if nothing is said
  lip?:number,chew?:number,open?:number            // long upper lip, chewing 0 to 1, mouth open
- doze?:number,flare?:number,blow?:number          // lids half shut, nostrils wide, breath faster
+ shut?:number,doze?:number,flare?:number,blow?:number          // lids half shut, nostrils wide, breath faster
  held?:[leg:number,amount:number]                 // a foot in the hand
  stamp?:[leg:number,amount:number]
  lean?:number                         // towards the hand on its side, -1 left to 1 right
@@ -336,7 +337,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
   const o=mix(wide,.10,pin),v=mix(1.18*open,1.55,pin),p=mix(back,1.12,pin)
   return new T.Euler(o*s,-s*clip(v,0,limits.ear),p)
  })
- const life={breath:clip(i.breath*(1+.4*(w.blow??0))+1.5*i.sigh,-1.4,2.4),jaw,flare:clip(.14+.12*i.breath+.55*i.let+(w.flare??0)*.9+.18*heed,0,1.3),blink:clip(max(i.blink*(1-.7*heed),.62*doze+.22*stretch),0,1),ears:heads}
+ const life={breath:clip(i.breath*(1+.4*(w.blow??0))+1.5*i.sigh,-1.4,2.4),jaw,flare:clip(.14+.12*i.breath+.55*i.let+(w.flare??0)*.9+.18*heed,0,1.3),blink:clip(max(i.blink*(1-.7*heed),.62*doze+.22*stretch,w.shut??0),0,1),ears:heads}
  return {root,trunk,hips,neck,face,limbs,shoulders,soles,points,life,bend,given:!!given,idle:i,chew:chew*grind,lip,...hung(trunk,neck[links],face,shape)}
 }
 // Where neck and head of a build have gone, for everything that hangs on them.
@@ -360,6 +361,11 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  // and the shine lie on top here, where the brush can reach them (barn/coat.ts).
  const own=marksFor(frame),kept={...careOf(frame),bloom:0,dust:0}
  const {material,state,film}=hide(look,low,fit_!==fit,own,kept)
+ // The ride gives the skin in front of the saddle to a joint of its own (`horse/rig-bend.ts`)
+ // and writes that into the lists that all horses share. So the joint has to stand at the
+ // same place here, before those of the neck. Without it withers, breast and belly behind
+ // the elbow hung on the first link of the neck and went up as soon as the head went down.
+ bendable(horse.skeleton)
  // Seven more joints for the neck, on the same skeleton.
  const old=horse.skeleton,extra=names.map(name=>{const b=new T.Bone();b.name=name;b.matrixAutoUpdate=false;return b}),parent=old.bones[0].parent!
  for(const b of extra)parent.add(b)
@@ -383,7 +389,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  // The bones have been set for a grown horse. Now each is drawn in.
  function reshape(c:Carriage){
   const {legs,trunk}=shape_,r=c.reform!;if(!r)return
-  for(const n of ['Spine','Loin','Pelvis','LRibs','RRibs'])part.get(n)!.matrix.multiply(trunk)
+  for(const n of ['Spine',CHEST,'Loin','Pelvis','LRibs','RRibs'])part.get(n)!.matrix.multiply(trunk)
   legs.forEach((l,i)=>l.all.forEach((m,k)=>{
    const b=leg[i][k].matrix.multiply(m);if(!c.given){if(k){b.elements[12]+=l.move.x;b.elements[14]+=l.move.z}return}
    // Its joints are where they belong already. Hip and blade end in the joint too.

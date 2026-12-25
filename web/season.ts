@@ -33,7 +33,8 @@ export function attendance(c?:Course){
  if(!c)return .8
  if(c.mode===2)return 1
  const site=c.circuit?.site??0,tall=Math.max(1,...c.g.filter(g=>g.k===1).map(g=>g.h)),place=placeOf(c)
- const final=c.id.startsWith('bars')||coursesAt(site)[0].id===c.id.replace(/h\d+x?$/,'')&&tall>1.35
+ // The jump-off of a Grand Prix (content/jumpoff.ts calls it j) is ridden before the same people.
+ const decides=/j$/.test(c.id),final=c.id.startsWith('bars')||coursesAt(site)[0].id===c.id.replace(/j$/,'').replace(/h\d+x?$/,'')&&(decides||tall>1.35)
  const kind=final?1:Math.min(1,.74+Math.max(0,tall-1)*.55),hour=c.circuit?.hour==='evening'||c.night?.07:0
  return Math.max(.22,Math.min(1,(kind+hour)*place.draw))
 }

@@ -136,9 +136,16 @@ const skyline=():Tier[]=>{
  for(const [a,d,r,h,g,w,k] of [[23.6,980,18,188,0x6a848c,0xc9c1b1,1],[29.8,1040,17,232,0x7d979d,0xd5cfc2,0],[33.6,1100,18,212,0x64808a,0xcbbfa9,3],[38.6,860,16,176,0x587480,0xd9d1bf,1],[40.2,1060,19,250,0x86a0a4,0xd9d6cc,0],[45,980,17,206,0x5e7983,0xc7bda9,2],[47.6,880,18,160,0x6b858c,0xd6cdba,1],[50.4,960,16,238,0x7b959b,0xdcd8ce,0],[53,900,19,170,0x5b747d,0xc9bfac,3],[56.6,940,17,214,0x79939a,0xd3ccbe,2],[60,900,18,180,0x65808a,0xd9d2c2,1],[-9.4,1040,18,214,0x74909a,0xd5cfc2,0],[-12.2,960,17,170,0x5f7a84,0xc9bfac,1],[-15.4,1020,16,236,0x86a0a6,0xdcd8ce,2],[-18.6,940,19,190,0x65808a,0xcfc6b4,3],[-22,1000,18,226,0x74909a,0xd9d6cc,0],[20.8,1080,15,206,0x74909a,0xcfc6b4,2]]){const [x,z]=at(a,d);list.push({p:plan(x,z,r,r*.82,4,a),b:0,h:h*.93,glass:g,wall:w,way:k as 0|1|2|3,storey:4.2,bay:2.4},{p:plan(x,z,r*.74,r*.6,4,a),b:h*.93,h,glass:g,wall:w,way:2,bay:3})}
  return list
 }
+// The river breathes: the feet of the towers stand in white air and their heads come out of it,
+// one bank of it thicker than the next.
+function riverAir(e:T.Mesh){
+ const m=e.material as T.MeshStandardMaterial,before=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('vec3 through=exp(-far_*','vec3 up_=cameraPosition-vViewPosition*mat3(viewMatrix);far_*=1.+(2.6+1.1*sin(up_.x*.011+up_.z*.004))*exp(-max(up_.y,0.)/74.);vec3 through=exp(-far_*')}
+ m.customProgramCacheKey=()=>key+'river'
+}
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1409),low=m.low,land=group(m.sc),list:Lamp[]=[];land.name='Garden of the pavilion'
- crown(land,low,m.night);garden(k,low);besideTheWall(k,land,low);hang(k.b,low,list);lanterns(land,k.b,list,m.night,low);towers(land,skyline(),{murk:3.4,k:9,lit:m.night?.5:0,name:'City in the haze'});pagoda(land,low)
+ crown(land,low,m.night);garden(k,low);besideTheWall(k,land,low);hang(k.b,low,list);lanterns(land,k.b,list,m.night,low);riverAir(towers(land,skyline(),{murk:m.night?3.4:6.4,k:9,lit:m.night?.5:0,name:'City in the haze'}));pagoda(land,low)
  const root=end();root.name='Dragon wall';return root
 }
 export const shanghai:Setting={

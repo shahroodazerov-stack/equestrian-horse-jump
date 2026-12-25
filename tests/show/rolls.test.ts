@@ -17,7 +17,7 @@ import {Rider,skills} from '../../tools/riding/players'
 
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 let fell=0,late=0,first=0,called=0,trots=0,stays=0
-for(let q=0;q<9;q++){
+for(let q=0;q<15;q++){ // enough rides that twenty poles come down, now that the keys ride finer
  const site=(q*3)%stops.length,c=visit(coursesAt(site)[q%coursesAt(site).length],site,0,stops[site].sand)
  const run=new Run(wasm,c,q%3,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed:q+1}}),rider=new Rider(c,skills.keyboard,q)
  const you={name:'Shahrad Test',team:'CAN',horse:'Thalia'},sit=fromSingle(c,q%3,you,field(c,q%3,1),'only')!

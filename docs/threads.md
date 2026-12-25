@@ -43,11 +43,16 @@ Two answers to one press, two pages of one name or two parts of one name stop th
 
 ## Handing in
 
-1. **Small and often.** One thing the player sees for each pull request. Two days of work in one is reviewed late and clashes with everybody.
-2. **A draft is not checked on GitHub.** Push unfinished work as often as you like to a draft. Mark it ready when it is done. Every push to a pull request that is ready starts six machines, and all threads share about eight.
-3. **Before you mark it ready:** take in `main`, run `npx tsc`, `npx vite build` and the tests of your part. A worker (`new Worker`) cannot load `content/text`, and only the build shows that.
-4. **Numbers of others are read, not copied.** The edge of a ring is `floorOf(course)`, the names of the joints are in the horse. A copied number is the clash of tomorrow.
-5. Red after a merge that was not yours? Write to the thread "Get pull requests merge-ready". It looks at every red check.
+GitHub gives this repository about eight machines at a time, and one pull request takes six. So they check the joins and not every piece.
+
+1. **A pull request is a draft and stays one, also when it is finished.** Push to it as often as you like. A draft takes no machines.
+2. **Its owner checks it:** take in `main`, run `npx tsc`, `npx vite build` and `node tools/tests.mjs <word>` for the parts that changed. A worker (`new Worker`) cannot load `content/text`, and only the build shows that.
+3. **Then write "Ready for the join" and the commit into the pull request** and go on with the next piece. Nobody waits for a merge.
+4. The thread "Get pull requests merge-ready" joins the finished ones every few hours, solves small clashes, runs everything and hands the join to the merge thread. If a clash needs to know what was meant, it asks the owner. It also looks at every red check.
+5. A repair that must go in alone is marked ready for review. Then the six checks run on it.
+6. **Small and often.** One thing the player sees for each pull request. Two days of work in one clashes with everybody.
+7. **Numbers of others are read, not copied.** The edge of a ring is `floorOf(course)`, the names of the joints are in the horse. A copied number is the clash of tomorrow.
+8. A test must not hang on one lucky ride. The test riders ride differently after every change of the riding, so ask for something that several rounds together must show.
 
 ## What is shared
 

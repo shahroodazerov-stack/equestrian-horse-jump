@@ -1,6 +1,8 @@
 // Which fence stands where, what hangs in it and how many poles it has. No drawing here, so that the
 // physics of the poles (web/physics) can ask the same question.
 import type {Course,Gate} from '../../content/courses'
+import {apart,palette} from './fence-colours'
+import {risingHere,risingPoles} from '../../content/home-fence'
 import {identities,identity} from './identity'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
@@ -12,9 +14,10 @@ export type Kind=typeof kinds[number]
 // trunk, p a pier, l a lattice, n nothing but the upright, h a hoop, w a hurdle, r rays,
 // 1 to 5 the old things of Paris.
 export type Wing='S'|'o'|'v'|'s'|'b'|'f'|'a'|'t'|'p'|'l'|'n'|'h'|'w'|'r'|'1'|'2'|'3'|'4'|'5'
+// `hue` is one of the four paints of the course (fence-colours.ts).
 // `num` tells a place that has more than three wings which one this fence wears, `part`
 // which of the two or three fences of a combination it is.
-export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number}
+export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number,hue?:number}
 // One row for each place, in the order of `stops`: how its first fence is put together, the
 // wings on the lorry in the order in which they come down, and the kinds that this designer
 // likes best. The first fence of a show wears the wing of the place and nothing else does,
@@ -123,7 +126,11 @@ const cousin:Partial<Record<Kind,Kind>>={sign:'poles',planks:'open',gate:'planks
 const able=(kind:Kind,l:number,level:number)=>kind==='water'||kind==='cross'?l>0&&level>.85:kind==='casks'?level>.88:kind==='gate'||kind==='planks'?level>.80:kind==='wall'||kind==='brush'?level>.78:true
 function unload(c:Course,site:number){
  const id=c.id.replace(/h\d+x?$/,''),[,wings,likes]=rows[site]??rows[0],list=['sign',...likes.split(' ')] as Kind[],off=[...id.replace(/\d+/,'')].reduce((a,q)=>(a*31+q.charCodeAt(0))%997,7)
- const out=new Map<number,{kind:Kind,wing:Wing,make:number}>(),used=new Map<string,number>(),count=(k:string)=>used.get(k)??0,last:string[]=[];let ends:Kind|undefined;const put=(num:number,kind:Kind,wing:Wing)=>{out.set(num,{kind,wing,make:out.size+off});for(const k of [kind,'w'+wing])used.set(k,count(k)+1);last.push(kind,wing)}
+ const out=new Map<number,{kind:Kind,wing:Wing,make:number,hue:number}>(),used=new Map<string,number>(),count=(k:string)=>used.get(k)??0,last:string[]=[];let ends:Kind|undefined;const paints=palette(site),worn=[0,0,0,0],shown:number[]=[],near=(a:number,b:number|undefined)=>b!==undefined&&apart(paints[a],paints[b])<80
+ const put=(num:number,kind:Kind,wing:Wing)=>{
+  // Never the paint of the fence before, nor of the show just before its own fence comes back.
+  let hue=0;if(wing!=='S'){let best=1e9;paints.forEach((_,i)=>{const c=worn[i]*10+(near(i,shown[0])?90:0)+(near(i,shown[1])?12:0)+(out.size%5===3&&near(i,0)?60:0)+(i+off+out.size)%paints.length;if(c<best){best=c;hue=i}})}worn[hue]++;shown.unshift(hue)
+  out.set(num,{kind,wing,make:out.size+off,hue});for(const k of [kind,'w'+wing])used.set(k,count(k)+1);last.push(kind,wing)}
  for(const g of c.g){
   if(g.k!==1||out.has(g.num))continue
   const parts=c.g.filter(q=>q.k===1&&q.num===g.num);if(!out.size){put(g.num,'sign','S');if(parts.length===2)ends=cousin.sign;continue}
@@ -167,10 +174,10 @@ function designToday(c:Course,g:Gate):Design|undefined{
  const site=c.circuit?.site??0
  if(!site&&g!==c.g.find(a=>a.k===1))return
  if(!site)return {site,v:0,name:identity(0).fence,num:g.num,part:g.part,kind:'sign',wing:'S',make:0,...shape(0,'sign',g.h,g.l,1)}
- const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0},level=g.h-(g.l?.11:0)
+ const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0,hue:0},level=g.h-(g.l?.11:0)
  let kind=own.kind;if(g.part===2&&!(g.num===first.num&&g.part===first.part)){const k=cousin[kind];if(k&&able(k,g.l,level))kind=k}
  if(!able(kind,g.l,level))kind='poles'
- return {site,v:kinds.indexOf(kind),name:nameOf(site,kind),num:g.num,part:g.part,wing:own.wing,make:own.make,kind,...shape(site,kind,g.h,g.l,g.num,g.part)}
+ return {site,v:kinds.indexOf(kind),name:nameOf(site,kind),num:g.num,part:g.part,wing:own.wing,make:own.make,hue:own.hue,kind,...shape(site,kind,g.h,g.l,g.num,g.part)}
 }
 export const space=(h:number,l:number,v:number)=>shape(0,kinds[v]??'sign',h,l)
 // Only Athens wears these: it was built first and has a design for almost every
@@ -212,6 +219,7 @@ export type Poles={front:number,back:number,room:number,hung?:Hung[]}
 // included. `room` is the height of what stands on the ground below them.
 export function polesAt(c:Course,g:Gate):Poles{
  const row=stood.get(g);if(row)return polesOf(row)
+ if(risingHere(c,g))return {...risingPoles(g.h),hung:[]}
  const own=design(c,g);if(own)return {front:own.rails,back:g.l?1:0,room:own.room,hung:own.hung}
  const style=wingStyle(c,g);if(style==='aqueduct')return {front:1,back:0,room:Math.max(0,g.h-.16)}
  const wave=(style==='athens'||style==='ionic')&&g.h-(g.l?.11:0)>.9
