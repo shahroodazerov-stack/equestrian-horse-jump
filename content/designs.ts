@@ -185,6 +185,62 @@ export const designs:Record<number,Design[]>={5:[
   [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
   [up(2,0)],
   [ox(4,1.04,4)]]}
+],0:[
+ // Markopoulo lies where the runners of the marathon come from. So these courses are ridden like one: the
+ // first half gives, the second half takes, and whoever has spent everything early has nothing left.
+ {id:'masters100',question:'A marathon. Up to 7 everything is kind, and it is tempting to hurry. The double, the wide one and the treble all wait after 8.',name:'Olive Crown',lines:[
+  // Kind: an oxer that invites, five even strides, one open curve.
+  [ox(18,.85,1)],
+  [up(8,4),ox(7,.95,5,{strides:5})],
+  [up(5,1)],[ox(5,1,2,{bend:6})],
+  [up(3,3),ox(4,1.04,0,{strides:6})],
+  // From here on it is paid for: planks after a turn, the double, and nobody helps to the widest.
+  [up(1,0)],
+  [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
+  [ox(0,1.1,6)],
+  [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2}),up(13,2,{strides:1,part:3,more:.35})],
+  // The last one is an upright: a tired horse hangs, and has to be waited for.
+  [up(0,4)]]},
+ {id:'gp100s',question:'Four strides, five, four: three lines to gallop. Each ends in a turn, and there the seconds lie.',name:'Laurel sprint',mode:3,lines:[
+  [ox(12,.95,1),up(8,3,{strides:4})],
+  [ox(6,1,5),up(4,0,{strides:5})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(3,4),ox(4,1.04,6,{strides:4})],
+  [up(1,1)]]},
+ {id:'gp100m',question:'Two oxers stand alone, 4 and the last. Nobody helps you to the canter for them, and everything between is even.',name:'Attica Cup',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:5})],
+  [ox(5,1,5)],
+  [up(4,3)],[ox(4,1.04,0,{bend:6})],
+  [up(9,6,{part:1}),ox(12,.95,6,{strides:1,part:2})],
+  [up(2,1),ox(2,1.04,3,{strides:6})],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:2,part:2})],
+  [ox(1,1.08,4)]]},
+ {id:'challenge100',question:'No water and no trick, only a long way: seventeen jumps, and the treble stands at 12, where the wall of a marathon is.',name:'Attica Marathon',lines:[
+  [ox(16,.9,1)],
+  [up(9,3),ox(6,1,5,{strides:6})],
+  [up(4,1)],[ox(5,1,4,{bend:6})],
+  [up(9,2,{part:1}),ox(10,1,2,{strides:2,part:2})],
+  [up(3,0),ox(4,1.04,0,{strides:5})],
+  [ox(1,1.08,6)],
+  [up(2,3)],[ox(3,1.04,1,{bend:5})],
+  [ox(9,.95,5,{part:1}),up(11,5,{strides:1,part:2,more:.35}),up(11,5,{strides:2,part:3})],
+  [ox(0,1.1,4)],
+  [up(1,2)]]},
+ // Sunday, and for many the first course abroad: one question at a time, and each with room.
+ {id:'masters100s',question:'Start slower than you want to. Only the double at 7 asks for anything, and by then you know your horse.',name:'Olive Medal',lines:[
+  [up(14,4)],
+  [ox(8,.9,1),up(6,2,{strides:5})],
+  [ox(6,1,0)],
+  [up(4,3)],[ox(5,1,5,{bend:6})],
+  [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [up(3,0),ox(3,1.04,4,{strides:5})]]},
+ {id:'dash100',question:'Four fences to gallop at, then two turns: inside to 5, inside to the last. All of it is won in the last fifteen seconds.',name:'Markopoulo dash',mode:3,lines:[
+  [ox(12,.95,1)],
+  [up(7,2)],
+  [ox(6,1,5),up(3,3,{strides:6})],
+  [up(3,4)],
+  [ox(4,1.04,0)]]}
 ],1:[
  // The meadow of the Soers: grass, room and open water. The only ring where a horse has to
  // gallop first, and the question is how quickly he comes back from it.
