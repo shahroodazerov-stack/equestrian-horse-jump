@@ -87,6 +87,7 @@ import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
 import {theWay} from './career/way/page'
+import {theWish} from './career/way/wish'
 import {ways} from './career/way/rules'
 import {listed as cameTrue} from './career/way/words'
 import {stop as noBarn} from './career/grown/develop'
@@ -169,6 +170,8 @@ export function careerPages(h:Host){
  // What somebody has ridden for has come true: the way there in their own pictures, on the
  // evening it happened, and later from the goals on the calendar.
  const film=theWay({life,memory,page:h.page,store:h.store})
+ // And the question it all began with has a page of its own.
+ const wish=theWish({life,memory,page:h.page,asked:()=>talk.asked(),answer:n=>talk.apart(n)})
  // A horse on the day he came and today, from his page, and by itself before the first
  // page of a week or in the winter: `turned` says that this press has ended one.
  const grew=growth({life,page:h.page,store:h.store,back:q=>{own=q.id;ownPage()}})
@@ -292,6 +295,7 @@ export function careerPages(h:Host){
   const stop=weekend(c)===undefined?End.word(c,m2):undefined,voice=stop?wordBox(stop,(who,...lines)=>talk.one(who,lines.join(' '))):once('week',()=>talk.week(),weekend(c)!==undefined),drilled=session?.out&&!session.seen?session.out:undefined,ride=home?undefined:drill()?.q,post=letters().length
   if(session?.out)session.seen=true
   const at=s&&places[s.place],way=road(c,m2,p,s),n:Num|undefined=way?[way.to,way.far]:goalNum(goal),named=standing(),busy=asks(voice)
+  if(busy&&!stop&&wish.asks(week))return
   // The rule of the next door is said once, on the first page that has it.
   const key=way&&'met.way.'+way.k,rule=way&&key&&!busy&&!q.off&&!drilled&&!heardOf(key)?way.how:'';if(rule)mark_(key!)
   const first=q.big?prizeOf(q.big,[],1):0,spend=s?showCost(c,s,q.horses,q.cost):0
@@ -387,6 +391,7 @@ export function careerPages(h:Host){
   // On arrival, in the evening after a class, before a big day.
   const at=places[s.place],q=happens('arrive'),k=cs[v!.next],shut=K.classOpen(c,s,k),able=K.eligible(y,k);if(!able.some(q=>q.id===mount))mount=[...able].sort((a,b)=>b.fresh-a.fresh)[0]?.id??0
   const voice=oddBox(q)||(!q&&!v!.next?once('show',()=>talk.at('arrive')):'')||(q?'':saying(cs,shut?0:mount)),busy=asks(voice)
+  if(busy&&!q&&wish.asks(show))return
   const horse=y.horses.find(q=>q.id===mount),ring=shut?undefined:now().warmUp(mount),less=greatDay(c,memory(),'eve',shut?undefined:k,mount),done=v!.warm?.find(q=>q.day===k.day&&q.h===mount),plan_=W.timetable(c)
   tellClass=i=>{
    const k=cs[i],d=v!.done[i],no=d?'':i<v!.next?K.classOpen(c,s,k)||tr`Not ridden`:K.classOpen(c,s,k)
@@ -965,7 +970,7 @@ export function careerPages(h:Host){
  function act(a:string):boolean{const before=a.startsWith('c-')&&h.disk().career?.state?.memory?books.stock():undefined,ok=press(a);if(ok&&h.disk().career?.state){if(before)books.left(before,()=>redraw());grew.think(state().review===1)}return ok}
  function press(a:string):boolean{
   turned=false
-  if(books.act(a)||film.act(a)||grew.act(a))return true
+  if(books.act(a)||wish.act(a)||film.act(a)||grew.act(a))return true
   if(a.startsWith('c-wayto-')){film.again(a.slice(8),calendarPage);return true}
   if(a==='career'){back='home';open();return true}
   if(!a.startsWith('c-'))return false

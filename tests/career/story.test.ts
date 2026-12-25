@@ -170,7 +170,7 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
 }
 { // The dream of Aachen is late and not broken.
  // Hanneke asks what it is for once you have ridden, not before, and not after months.
- const m=memory(),ask=(m:Memory,week:number)=>candidates(m,now({where:'morning',week})).some(t=>t.scene==='dream');ok.ok(!ask(m,1));round(m,{week:2,place:'cascais'})
+ const m=memory(),ask=(m:Memory,week:number)=>candidates(m,now({where:'morning',week})).some(t=>t.scene==='dream');ok.ok(!ask(m,1));round(m,{week:1,place:'paris'});ok.ok(!ask(m,2),'The first show is there to ride');round(m,{week:2,place:'cascais'})
  {const late=structuredClone(m);for(let w=3;w<15;w++)round(late,{week:w,place:'cascais'});ok.ok(!ask(late,16))}
  const t=scene(m,now({where:'morning',week:3}))!;ok.equal(t.scene,'dream')
  const r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;ok.equal(m.dream,'aachen');ok.equal(r.vows[0].until,stamp(3,27))

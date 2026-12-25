@@ -7,6 +7,8 @@ import {all,clear,firstWin,rounds,settled,vows} from '../../web/career/memory'
 import {checkedWays} from '../../web/career/way/keep'
 import {count,due,leaves,shown,wanted,ways} from '../../web/career/way/rules'
 import {heading,listed,promised,told,took} from '../../web/career/way/words'
+import {cards} from '../../web/career/way/cards'
+import {existsSync} from 'node:fs'
 import type {Print} from '../../web/career/photos/store'
 
 let dreamt=0,won=0,wrong=0
@@ -23,6 +25,9 @@ for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['weak',3]] as 
   const n=count(m,w);ok.equal(n.weeks,w.to-w.from);ok.ok(n.rounds>=n.shows&&n.shows>2);for(const t of [heading(m,w),listed(m,w),...took(m,w)])ok.ok(t&&!/undefined|NaN/.test(t),t)
   ok.ok(n.rounds<=rounds(m,{from:w.from,to:w.to}).length)
  }
+ // The question itself, for somebody who knows none of the three names.
+ for(const scene of ['dream','dreamnext']){const l=cards(run.career,m,scene);ok.equal(l.length,3);for(const q of l){ok.ok(!/undefined|NaN|\b0th/.test(q.tell)&&q.tell.length<125,q.tell);ok.ok(q.x>=0&&q.x<=100&&existsSync('public/'+q.src),q.src)}}
+ ok.ok(cards(run.career,m,'dream')[1].tell.startsWith(run.career.state!.horses[0].name)||run.career.state!.horses[0].owner)
  // Shown once, on the evening it happens, and never years later out of an old save.
  const y=structuredClone(run.career.state!),w=list.at(-1);if(!w)continue
  ok.equal(due(y,m,w.to)?.id,w.id);ok.equal(due(y,m,w.to+2),undefined,'An old save does not jump out');ok.equal(due(y,m,w.to-1),undefined)

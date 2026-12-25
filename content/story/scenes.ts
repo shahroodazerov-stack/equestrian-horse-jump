@@ -19,7 +19,8 @@ export const scenes:Scene[]=[
  {id:'dream',who:'hanneke',where:['morning','arrive'],often:'once',weight:100,
   // After the first rounds and not before them: first you ride, then somebody asks
   // what for. Whoever has ridden for weeks without an answer isn't asked any more.
-  find:(m,o)=>m.dream||!rounds(m).length||rounds(m).length>12?undefined:{facts:all(m,'trade').slice(0,1),h:first(m,o)},
+  // After the second show: by then one has seen the others ride and knows who Halvard is.
+  find:(m,o)=>{const shows=new Set(rounds(m).map(r=>r.at)).size;return m.dream||shows<2||shows>6?undefined:{facts:all(m,'trade').slice(0,1),h:first(m,o)}},
   effects:(m,o)=>{const s=seasonOf(o.at),to='hanneke' as const;return [
    [{k:'dream',dream:'aachen'},{k:'vow',to,what:'aachen',until:stamp(s+2,27),place:'aachen'}],
    [{k:'dream',dream:'own'},{k:'vow',to,what:'own',until:stamp(s+5,49)}],
