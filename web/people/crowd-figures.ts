@@ -7,7 +7,7 @@ import * as T from 'three'
 import {actor,bearing,natures,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {girth,trousers,trousersGL} from './crowd-bodies'
 import {buttons,clothGL,creases} from './crowd-cloth'
-import {hairOf,headGL,sight,type Sight} from './crowd-heads'
+import {hairOf,headGL,sight,type Sight,scarves} from './crowd-heads'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {picture} from '../view/textures'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
@@ -67,11 +67,11 @@ const bind=`
  attribute vec4 limb,pull,faceA,faceB;attribute float tilt;
  vec3 unfold(float n){vec2 o=vec2(floor((n+32768.)/256.),mod(n+32768.,256.))/127.5-1.;float y=1.-abs(o.x)-abs(o.y),t=max(0.,-y);return normalize(vec3(o.x-(o.x>=0.?t:-t),y,o.y-(o.y>=0.?t:-t)));}
  // Centroid: at an outline the middle of a pixel lies beyond the triangle, and its place on the picture on somebody else's sleeve.
- varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_;
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_,wear_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;what_=limb.w;bool light=what_>7.5;on_=light?uv/8192.:uv/1024.;
   rest_=position/6000.;vec3 p=light?rest_:rest_+(faceA.xyz*mood_.y+faceB.xyz*mood_.z)/2000.;
-  float thing=floor(pull.w*255.+.5);if(thing>.5){vec3 hand=SLOT(57).xyz;p=hand+(p-hand)*(thing<1.5?SLOT(56).x:thing<2.5?SLOT(56).y:SLOT(56).z);}
+  float thing=floor(pull.w*255.+.5);wear_=floor(thing/16.);thing-=16.*wear_;if(thing>.5){vec3 hand=SLOT(57).xyz;p=hand+(p-hand)*(thing<1.5?SLOT(56).x:thing<2.5?SLOT(56).y:SLOT(56).z);}
   // A nose and brows look through glasses that lie close.
   if(limb.w>4.5&&limb.w<5.5&&uv.y>944.&&uv.x>87.&&uv.x<229.)p.x+=.005;
   ivec3 b=ivec3(limb.xyz+.5)*2;
@@ -148,7 +148,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes,smalls;uniform float grain;
- varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;flat varying int slot_;flat varying float layer_,what_;
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;flat varying int slot_;flat varying float layer_,what_,wear_;
  vec3 lean_;float shut_,kind_,shine_;vec4 how;
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
@@ -166,7 +166,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   vec3 sunned=mix(vec3(.87,.825,.78),vec3(1.05,1.045,1.04),SLOT(65).z);
   if(light){
    vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(head_>0.)s_.rgb=mix(s_.rgb,textureGrad(heads,vec3(hu_,layer_),hx_,hy_).rgb,head_);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb)*sunned;
-   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w):from_.y>.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
+   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
    lean_=normalize(slant_);if(kind_>1.5&&kind_<2.5){vec3 r_=normalize(vec3(from_.x+.014,max(from_.y,0.)*.8,from_.z));vec4 q=normalize(turn_);r_+=2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_);lean_=normalize(mix(dot(lean_,r_)<0.?-lean_:lean_,r_,.62));}if(head_>0.){vec4 b_=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b_.a)*how.y*head_:0.;vec3 b=b_.xyz*2.-1.;b.y+=.8*fold;diffuseColor.rgb*=1.+.35*min(0.,fold);vec4 q=normalize(turn_);b+=2.*cross(q.xyz,cross(q.xyz,b)+q.w*b);lean_=normalize(mix(lean_,b,head_));}vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
@@ -189,12 +189,14 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     vec3 lid=textureGrad(heads,vec3(onHead(mid+vec3(.0085,.0112,0.)),layer_),hx_,hy_).rgb;
     c_.rgb=mix(c_.rgb,eye_(e,SLOT(67),lid,layer_,fine_,(.026-abs(from_.z))/.006,how.y,open_),smoothstep(.90,.97,a.a)*(1.-smoothstep(.45,.9,fine_)));shine_=mix(.4,1.,open_);
    }}if(SLOT(60).w>.5)c_.rgb=crewShirt(c_.rgb,dye.rgb);
-  vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);float own_=smoothstep(.62,.82,s_.a),dark_=1.;
+  vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);float own_=kind_<.5&&wear_<.5?1.:0.,dark_=1.;
+  // What takes a colour is grey on the picture, and so are some scarves. Compressing left a breath of green and pink on them.
+  if(kind_<.5&&wear_<1.5){float l=dot(c_.rgb,vec3(.2126,.7152,.0722)),most=max(c_.r,max(c_.g,c_.b));c_.rgb=mix(l*vec3(.97,1.,1.06),c_.rgb,wear_*smoothstep(.16,.42,1.-min(c_.r,min(c_.g,c_.b))/max(most,.001)));if(own_>.5)c_.rgb=vec3(l);}
   // White shoes and caps are the first thing one sees in the sun, and nobody should see them first.
   if(rest_.y<-.80&&(kind_<.5||kind_>2.5))c_.rgb=shoes_(c_.rgb,SLOT(59).w);else if(kind_>2.5&&kind_<3.5)c_.rgb=min(c_.rgb,vec3(.58));else if(kind_>.5&&kind_<1.5)c_.rgb=skin_(c_.rgb)*sunned;
   if(kind_<.5){
    // Trousers go on under a shirt, and where it rides up they are not of another colour.
-   if(own_<.5)c_.rgb=rest_.y<-.04||s_.a<.40&&rest_.y<.20?trousers_(c_.rgb,SLOT(59).w):from_.y>.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
+   if(own_<.5)c_.rgb=rest_.y<-.04||wear_>1.5&&rest_.y<.20?trousers_(c_.rgb,SLOT(59).w):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
    vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_)),bunch=0.;vec3 q=seam_(rest_,slant_,cut);
    if(alt.w>.5&&own_>.1){float t=weave_(q,alt.w,cut.z,px);dye.rgb=mix(dye.rgb,alt.rgb,t);if(alt.w>8.5)lean_=normalize(lean_-vec3(0.,.55*sin(6.2831853*(q.y/.058+.5))*(1.-smoothstep(.01,.03,px)),0.)*step(q.z,.5));}
    bunch=cut.w*bunch_(q,rest_,px);vec3 g=crease_(q,rest_,cut.z);bool torso=q.z<.5||rest_.y<-.04;
@@ -206,7 +208,9 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   if(kind_>1.5&&kind_<2.5){
    vec3 h_=from_;h_.x+=.014;float dust=grit(gl_FragCoord.xy+vec2(71.,19.)),ends=ends_(h_,layer_,dust);dust-=.5;
    // Towards the skin the hair thins out into its ends. Without that a wig lies on the forehead like a lid.
-   if(textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).a<.50+.42*ends+.06*dust)discard;
+   // A plait hangs far outside of the picture of the head. What is there is hair.
+   float thick_=max(textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).a,smoothstep(.142,.155,length(from_-vec3(.035,.015,0.))));
+   if(thick_<.50+.42*ends+.06*dust)discard;
    // A fringe ends at the brows, whatever the wig wants. Nobody hides from a camera that close.
    if(h_.x>.040&&abs(h_.z)<.054+.012*ends&&h_.y<.043+.036*ends+.004*dust+.004*h_.z*h_.z/.0025)discard;
    // Hair is one soft body and not a heap of cards: each strand takes most of its light from the round of the head.
@@ -265,7 +269,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
  const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
- const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye[4]??0,g.phase)),goes_=goer(poses),part=play(poses)
+ const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye[4]??0,g.phase)),goes_=goer(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
  const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),stool=has('stool'),kneel=has('kneel')
@@ -329,8 +333,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     const h=20,fx=1-2*(Q[h+1]*Q[h+1]+Q[h+2]*Q[h+2]),fy=2*(Q[h]*Q[h+1]+Q[h+3]*Q[h+2]),fz=2*(Q[h]*Q[h+2]-Q[h+3]*Q[h+1]),is=atan2(fz,fx),k_=min(1,reach),base=turned+min(1.02,max(-1.02,is-turned)*(1-k_)+(aim-turned)*k_)
     // What the eyes leave over the head takes on: nobody watches a horse out of the corner of an eye.
     const left=aim-base,most_=base+(left-max(-.28,min(.28,left)))*min(1,1.7*reach),want=max(-1.35,min(1.35,most_*(1-o.look)+(o.yaw*flip+turned)*o.look)),turn=max(-1.15,min(1.15,want-is))*(1-.88*tied),down=max(-.42,min(.12,atan2(1.55-(p.y+A[16]*p.size),gap)))*.85,nod=((down*(1-o.look)+o.pitch*o.look+o.pitch*(1-o.look))*free+.05*max(0,lift))*(1-.85*max(tied,min(1,paper)))
-    // A third of it in the neck.
-    lx=turn;lz=nod
+    // A third of it in the neck. Nobody gets the chin down through a thick scarf.
+    lx=turn;lz=wrapped[i]?max(-.13,nod):nod
     const n4=16,px=A[12],py=A[13],pz=A[14];twist(4,1,-lx*.4);twist(4,2,lz*.35)
     const vx=J[15]-J[12],vy=J[16]-J[13],vz=J[17]-J[14],ax=Q[n4],ay=Q[n4+1],az=Q[n4+2],aw=Q[n4+3],cx=2*(ay*vz-az*vy),cy=2*(az*vx-ax*vz),cz=2*(ax*vy-ay*vx);A[15]=px+vx+aw*cx+ay*cz-az*cy;A[16]=py+vy+aw*cy+az*cx-ax*cz;A[17]=pz+vz+aw*cz+ax*cy-ay*cx
     twist(5,1,-lx);const g1=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),ca=cos(g1),sa=sin(g1),hh=lz/2,sh=sin(hh);{const X0=-sa*sh,Z0=ca*sh,C=cos(hh),x=Q[20],y=Q[21],z=Q[22],w=Q[23];Q[20]=C*x+X0*w-Z0*y;Q[21]=C*y+Z0*x-X0*z;Q[22]=C*z+Z0*w+X0*y;Q[23]=C*w-X0*x-Z0*z}

@@ -520,6 +520,11 @@ def build(data, kind, i, shop, work):
             head = v[f, 1].min(1) > head_y; keep[head] &= seen(everything, v, f[head]) > .012
             lip = np.minimum(cKDTree(lipline(p)[0]).query(v)[0], cKDTree(lipline(p)[1]).query(v)[0]); keep |= (lip[f] < .0045).all(1); lips = np.abs(moves[0]).sum(1) > .002; near = np.zeros(len(v), bool); near[np.unique(f[keep])] = True; keep |= near[f].any(1) & lips[f].all(1)
             for _ in range(2): near = np.zeros(len(v), bool); near[np.unique(f[keep])] = True; keep |= near[f].any(1) & (abs(v[f, 1].mean(1) - head_y + .02) < .06)      # a wide collar shows more of a neck than one looks for
+            if 'scarf' in names:                                 # it stays where it is when a head turns, and one saw through the neck to its other side
+                near = (v[f, 1].mean(1) > head_y - .08) & (v[f, 1].mean(1) < head_y + .10) & ~keep; V, F, o = [], [], 0
+                for w in solid:
+                    if w['name'] != 'scarf' and w['name'] not in HAIR: V.append(w['v']); F.append(w['f'] + o); o += len(w['v'])
+                keep[near] = seen(tracer(np.vstack(V), np.vstack(F)), v, f[near]) > .012
             if hair is not None:                                 # the hairline is drawn a finger further in than the wig ends, and there has to be a forehead beneath it
                 top_ = (v[f, 1].min(1) > head_y + .06) & covered(v, q['n'], [hair], .05, .012)[0][f].any(1); live = np.unique(f[keep & (v[f, 1].min(1) > head_y)]); keep |= top_ & (cKDTree(v[live]).query(v[f].mean(1))[0] < .024)
         else:                                                    # with the next two rings of triangles, or a collar has teeth like a saw

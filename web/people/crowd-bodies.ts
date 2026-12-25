@@ -28,10 +28,11 @@ export const trousersGL=`
   // Some of the skins are painted orange, and in the light of a hall they look like a bad tan.
   c=mix(c,l*vec3(1.50,.90,.56),.75*smoothstep(3.1,4.8,c.r/max(c.b,.004))*smoothstep(.07,.15,l));return c*mix(vec3(1.),vec3(.78,.71,.66),smoothstep(.16,.50,l));}
  // All caps came out of one navy box. A third keep it, the others are black, olive, dark red, sand or grey.
+ // Where a cap ends on its picture, compressing has taken some of the blue: what is as dark as navy and not brown counts as well.
  vec3 cap_(vec3 c,float own){
-  float k=fract(own*5.77);if(own<=0.||k<.34||c.b<c.r*1.3)return c;
+  float k=fract(own*5.77),l=dot(c,vec3(.2126,.7152,.0722));if(own<=0.||k<.34||c.b<c.r*(l<.035?.8:1.3))return c;
   vec3 t=k<.50?vec3(.026,.026,.028):k<.61?vec3(.062,.064,.036):k<.72?vec3(.120,.022,.028):k<.86?vec3(.250,.200,.128):vec3(.130,.132,.138);
-  return t*clamp(dot(c,vec3(.2126,.7152,.0722))/.026,.35,1.7);
+  return t*clamp(l/.026,.35,1.7);
  }
  // One in four has come in white shoes. The rest wear leather, black, brown or tan, or grey canvas.
  vec3 shoes_(vec3 c,float own){

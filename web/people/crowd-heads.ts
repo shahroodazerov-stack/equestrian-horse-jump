@@ -24,6 +24,8 @@ export function sight(o:Sight,now:number,phase:number,ahead:number,up:number,sid
  // Every three to six seconds, and with the jump of an eye more often than not.
  const each=2.6+3.6*part(phase*3.1),t=part(now/each+phase*7.7)*each;o.lid=t<.17?1-abs(t-.075)/.095:0;if(o.lid<0)o.lid=0
 }
+// Who wears a scarf around the neck.
+export const scarves=new Set(['seated19','seated20','seated23','seated25','standing6','standing11','rail15','rail16'])
 // The same figure sits in many seats. Its hair is a little darker here and fairer there, and what is grey stays grey.
 export function hairOf(ink:number,phase:number){
  const c=[ink%256,floor(ink/256)%256,floor(ink/65536)],grey=max(...c)-min(...c)<20,t=part(phase*11.3),u=part(phase*5.9)-.5
@@ -35,8 +37,9 @@ export const headGL=`
  vec3 ink_(float n){vec3 c=vec3(mod(n,256.),mod(floor(n/256.),256.),floor(n/65536.))/255.;return c*c;}
  float lock_(float x){float i=floor(x),f=x-i;f*=f*(3.-2.*f);return mix(fract(sin(i*91.17)*437.5),fract(sin((i+1.)*91.17)*437.5),f);}
  vec2 onHead(vec3 h){vec3 d=normalize(h-vec3(.035,.015,0.));vec2 f=d.zy/sqrt(max(2.*(1.+d.x),1e-5));f*=1.7/(1.+.7*dot(f,f));return vec2(.5+.5*f.x,.5-.5*f.y);}
- // From the jaw down the neck belongs to the picture of the clothes again.
- float ofHead(vec3 h){return smoothstep(-.112,-.088,h.y);}
+ // From the jaw down the neck belongs to the picture of the clothes again. So does what lies behind it, beneath the
+ // ear: there the rim of the picture of the head comes to its end, and beyond stand brown streaks.
+ float ofHead(vec3 h){return smoothstep(-.112,-.088,h.y)*(1.-smoothstep(.455,.478,length(onHead(h)-.5))*smoothstep(-.030,-.045,h.y));}
  // What a laugh does to a cheek: 1 turns it up as far as it goes, -1 down into a fold.
  float laugh_(float a){return clamp(a/.18-1.,-1.,1.);}
  // An open mouth, drawn where the strip of the clothes has a grey one: gum, teeth that stand apart from each other,

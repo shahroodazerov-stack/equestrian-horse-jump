@@ -191,7 +191,7 @@ def main():
         for key, name in (('colour', 'heads'), ('slope', 'heads-slope')):
             whole = np.zeros((-(-len(table) // 4) * SIZE, 4 * SIZE, 4), 'u1')
             for i, r in enumerate(table): whole[i // 4 * SIZE:(i // 4 + 1) * SIZE, i % 4 * SIZE:(i % 4 + 1) * SIZE] = load(r['kind'], r['who'])[key]
-            Image.fromarray(whole, 'RGBA').save(f'{rest[0]}/{name}.webp', quality=92, method=6, exact=True, alpha_quality=90)
+            Image.fromarray(whole, 'RGBA').save(f'{rest[0]}/{name}.webp', method=6, exact=True, **(dict(lossless=True, quality=90) if key == 'slope' else dict(quality=92, alpha_quality=90)))      # a slope is no colour, see crowd_pack.py
         print(len(table), 'heads')
 
 
