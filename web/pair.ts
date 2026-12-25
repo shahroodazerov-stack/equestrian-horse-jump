@@ -26,6 +26,7 @@ import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {levelled,liftOf} from './horse/stride-behind'
+import {bounceOf} from './horse/ring-form'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {underBody,underHoof} from './horse/field-form'
@@ -519,7 +520,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   form.sink-=aft.lift
   const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter,aft,form,revision)
   // However much comes together, a canter is no levade (stride-behind.ts).
-  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
+  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1,field&&!xc&&!dress?bounceOf(s,revision):1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
   const hind=base.clone().multiply(pelvis.local)
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
