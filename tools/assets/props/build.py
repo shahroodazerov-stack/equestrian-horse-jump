@@ -21,7 +21,7 @@ def quarter(l,*n):
 def small(l,*n):
  for i,a in enumerate(n):cells[a]=(l,i%4*256,i//4*256,256)
 quarter(2,'table2','chest','basket','pannier');quarter(3,'churn','pail','tub','stump');quarter(4,'fallen','lantern','stool','ladder')
-quarter(5,'gingham','canvas','boards','plaid');quarter(6,'tea','can','boulder','paint')
+quarter(5,'gingham','canvas','boards','plaid');quarter(6,'tea','can','boulder','weave')
 small(7,'apple','lemon','pear','pomegranate','lime','croissant','jug','label1','label2','goblet','pot','axe','banana','vase','flat','cork')
 colour=np.zeros((LAYERS,S,S,4),np.float32);relief=np.zeros((LAYERS,S,S,4),np.float32);colour[...,:3]=.4;colour[...,3]=1;relief[...,:2]=.5;relief[...,2]=.8;relief[...,3]=1
 def fill(name,d,n=None,r=None,a=None,m=None,flip=True):
@@ -232,10 +232,15 @@ def cloths():
  def lines(t):
   t=(t*6)%1;o=np.zeros((n,n,3));o[:]=(.045,.13,.085);o[(t>.30)&(t<.62)]=(.030,.055,.14);o[(t>.44)&(t<.48)]=(.55,.05,.04);o[(t<.02)|(t>.98)]=(.66,.46,.09);o[(t>.14)&(t<.165)]=(.55,.05,.04);return o
  t=(((x*n+y*n)//4)%2)[...,None];c=np.where(t>0,lines(x*1.0),lines(y*.72+.1));c=c**(1/1.5)*(.82+.36*R.random((n,n,1)))*(.9+.2*cloud(7,2)[...,None]);fill('plaid',c,nor,.97,1.)
+def weave():
+ # Split willow, .60 metres a side: 36 rods over and under seven stakes, each with its own colour and its own bark.
+ n=1024;y,x=np.mgrid[0:n,0:n]/n;y=1-y;R=np.random.default_rng(12);rows=36;v=y*rows+.10*np.sin(x*31)+.06*np.sin(x*83+y*20);j=np.floor(v).astype(int)%rows;f=v-np.floor(v)-.5;stake=np.cos((x*7+(j%2))*math.pi);rod=np.sqrt(np.clip(1-(f*2.05)**2,0,1));h=rod*(.55+.45*stake);u=(x*7+.5)%1-.5;post=np.sqrt(np.clip(1-(u/.13)**2,0,1))*.55;H=np.maximum(h,post)
+ gy,gx=np.gradient(H);k=n/rows*.42;nx,ny=-gx*k,gy*k;L=np.sqrt(nx*nx+ny*ny+1);N=np.stack([nx/L*.5+.5,ny/L*.5+.5,1/L*.5+.5],2)
+ fibre=np.asarray(Image.fromarray(R.random((n,12)).astype(np.float32)).resize((n,n),Image.BICUBIC));own=R.uniform(.68,1.30,rows)[j]*(.9+.2*np.sin(x*9+j*2.4));base=np.array([.42,.335,.265])[None,None]*(own*(.74+.52*fibre))[...,None]**.6;base=np.where((H>h)[...,None],base*.8,base);ao=np.clip(.22+.95*H,0,1);fill('weave',np.clip(base*(.45+.55*ao[...,None]),0,1),N,.74,ao)
 def sheets():
  for a in(('table','wooden_picnic_table','top'),('table2','wooden_picnic_table','bottom'),('cask','wine_barrel_01'),('chest','wooden_crate_01'),('basket','wicker_basket_01'),('pannier','wicker_basket_02'),('churn','metal_jug'),('pail','wooden_bucket_01'),('tub','wooden_bucket_02'),('stump','tree_stump_01'),('fallen','dead_tree_trunk_02'),('lantern','wooden_lantern_01','lantern_01_'),('stool','folding_wooden_stool'),('ladder','wooden_ladder'),('tea','tea_set_01'),('can','watering_can_metal_01'),('boulder','boulder_01'),('apple','food_apple_01'),('lemon','lemon'),('pear','food_pears_asian_01'),('pomegranate','food_pomegranate_01'),('lime','food_lime_01'),('croissant','croissant'),('jug','jug_01'),('goblet','brass_goblets','01_'),('pot','planter_pot_clay'),('axe','wooden_axe'),('banana','bananas'),('vase','antique_ceramic_vase_01')):scanned(*a)
  scanned('label1','wine_bottles_01','ftero_vinea_02');scanned('label2','wine_bottles_01','clearwater');scanned('cork','wine_bottles_01')
- tiled('boards','wood_planks_grey',.62,1);tiled('paint','distressed_painted_planks');cloths()
+ tiled('boards','wood_planks_grey',.62,1);weave();cloths()
  # Plain ground for glass, iron and enamel: four roughnesses side by side.
  l,x,y,s=cells['flat'];colour[l,y:y+s,x:x+s]=[1,1,1,1];relief[l,y:y+s,x:x+s]=[.5,.5,.5,1]
  for i,(r,m) in enumerate(((.10,0),(.45,0),(.85,0),(.42,1))):relief[l,y:y+s,x+i*64:x+i*64+64,2]=r;colour[l,y:y+s,x+i*64:x+i*64+64,3]=1-.5*m
@@ -259,7 +264,7 @@ def leaves(n,half,z,seed,cell='lime'):
   a=R.uniform(0,tau);l=R.uniform(.045,.07);x,y=R.uniform(-half[0],half[0])*.85,R.uniform(-half[1],half[1])*.85;d=np.array([math.cos(a),math.sin(a),R.uniform(-.1,.45)]);s=np.array([-math.sin(a),math.cos(a),R.uniform(-.3,.3)])*.42;p=np.array([x,y,z+R.uniform(0,.035)])
   G=[[p,p,p],[p+l*(.5*d-s*.5),p+l*(.5*d)-[0,0,.007],p+l*(.5*d+s*.5)],[p+l*d]*3];c=(R.uniform(.05,.10),R.uniform(.16,.26),.035);o.add(skin(G,[[(0,0),(.5,0),(1,0)],[(.27,.5),(.30,.5),(.33,.5)],[(0,1),(.5,1),(1,1)]],'flat',tint=c))
  return o
-kinds={'apples':('food_apple_01','apple',.044,None),'lemons':('lemon','lemon',.036,None),'pears':('food_pears_asian_01','pear',.041,'_a|_b|_d'),'pomegranates':('food_pomegranate_01','pomegranate',.052,None)}
+kinds={'apples':('food_apple_01','apple',.044,None),'lemons':('lemon','lemon',.036,None),'pears':('food_pears_asian_01','pear',.041,'01_a|01_b|01_d'),'pomegranates':('food_pomegranate_01','pomegranate',.052,None)}
 tone={'apples':[(1,1,1),(1,1,1),(.92,1.25,.9),(1.05,1.5,1)],'lemons':[(1,1,1),(1,.96,.9)],'pears':[(1,1,1),(1.05,.95,.8)],'pomegranates':[(1,1,1),(.9,.9,.9)]}
 def fruits(name,far,tris=None):
  f,cell,r,only=kinds[name];t=tris or (14 if far else 76);k=fruit(f,t,cell,only.split('|')[0] if only else None);l=[k]
@@ -280,7 +285,7 @@ def shell(m,G):
    h=tree.find_nearest(Vector(p+np.array(d)));u=m.U[m.F[h[2]]].mean(0);l=int(m.L[m.F[h[2]][0]]);c.append(colour[l,min(S-1,int(u[1]*S)),min(S-1,int(u[0]*S)),:3]**2.2)
   o.C[i]=np.mean(c,0)*.85
  return o
-def basket(far,tris=2600):
+def basket(far,tris=2000):
  m=scan('wicker_basket_01',tris,'basket')
  if not far:return m
  x,y,z=m.P[:,0].max(),m.P[:,1].max(),m.P[:,2].max();ring=lambda f,h:[(sx*x*f,sy*y*f,h) for sx,sy in((-1,-1),(0,-1),(1,-1),(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1))]
@@ -293,7 +298,7 @@ def bottle(far,which='bordeaux',cell='label1',glass=(.022,.040,.018)):
   if 'seal' in m:return ('cork',dict(cell='cork'))
   if 'wine_red' in m or 'wine_clear' in m or 'wine_light' in m:return None
   return cell
- m=scan('wine_bottles_01',90 if far else 1500,pick,which);l,x,y,s=cells['flat'];w=(m.L==l)&(m.U[:,0]*S>=x)&(m.U[:,0]*S<x+s)&(m.U[:,1]*S>=y)&(m.U[:,1]*S<y+s);m.U[w]=[(x+32)/S,(y+100)/S];return m
+ m=scan('wine_bottles_01',90 if far else 760,pick,which);l,x,y,s=cells['flat'];w=(m.L==l)&(m.U[:,0]*S>=x)&(m.U[:,0]*S<x+s)&(m.U[:,1]*S>=y)&(m.U[:,1]*S<y+s);m.U[w]=[(x+32)/S,(y+100)/S];return m
 def tablecloth(far,L=2.30,W=1.85,edge=.625):
  # Linen over a table: flat on the boards with the folds it was ironed in, over the edge in one round, then hanging in
  # shallow waves that grow towards the hem. It has been pulled a little to one side.
@@ -344,9 +349,9 @@ def parasol(far,R_=1.75,n=8,rim=2.42,top=3.12):
  if not far:
   o.add(turned([(.030,1.28),(.033,1.30),(.033,1.52),(.030,1.54)],m,u=iron,v=(.2,.4),tint=(.62,.48,.22)));o.add(turned([(.03,rim-.36),(.055,rim-.34),(.055,rim-.27),(.03,rim-.25)],m,cell='boards',u=(.22,.38),v=(0,.1),tint=pale))
  o.add(turned([(.012,top+.05),(.035,top+.09),(.042,top+.12),(.026,top+.155),(.012,top+.19),(.002,top+.20)],m,cell='boards',u=(.42,.58),v=(0,.1),tint=pale));o.add(turned([(.30,0),(.31,.02),(.31,.055),(.28,.075),(.06,.085),(.055,.26),(.03,.27)],10 if far else 26,u=satin,v=(.2,.6),tint=(.075,.080,.075)));return o
-def plate(far,k='plate_large_circular_03',t=420):return scan('tea_set_01',40 if far else t,'tea',k)
+def plate(far,k='plate_large_circular_03',t=240):return scan('tea_set_01',40 if far else t,'tea',k)
 def rolls(far):
- p=plate(far).at(size=1.35);o=M().add(p);c=scan('croissant',40 if far else 520,'croissant')
+ p=plate(far).at(size=1.35);o=M().add(p);c=scan('croissant',40 if far else 300,'croissant')
  for x,y,z,a,tp in((-.04,-.035,.022,.3,0),(.045,-.02,.022,1.9,0),(.0,.055,.022,2.9,0),(.005,.0,.066,1.1,.15)):o.add(c.at(x,y,z,a,.92,tp))
  return o
 def woven(w,d,far):
@@ -354,41 +359,68 @@ def woven(w,d,far):
  brown=(.155,.100,.058);R=random.Random(9)
  if far:
   g=lambda n,a:np.linspace(-a/2,a/2,n);G=[[(x,y,0) for x in g(5,w)] for y in g(4,d)];o=skin(G,[[(.2,.2)]*5]*4,'boards',tint=tuple(c*1.1 for c in brown));return o.add(skin([[(x,y,-.02) for x in g(5,w)] for y in g(4,d)],[[(.2,.2)]*5]*4,'boards',tint=brown))
- o=M();n=int(d/.0165);st=7
+ o=M();n=int(d/.021);st=7
  for i in range(st+1):x=-w/2+w*i/st;o.add(tube([(x,-d/2,0),(x,0,.002),(x,d/2,0)],.0052,5,'boards',(.05,.1),(0,.6),tint=brown))
  for j in range(n):
-  y=-d/2+d*(j+.5)/n;v=R.uniform(.75,1.35);p=[(-w/2+w*i/(st*2),y+R.uniform(-.0012,.0012),.0105*math.cos(i*math.pi/2+(j%2)*math.pi)) for i in range(st*2+1)];o.add(tube(p,.0083,5,'boards',(.24+.02*(j%4),.30+.02*(j%4)),(0,.9),tint=tuple(c*v for c in brown)))
+  y=-d/2+d*(j+.5)/n;v=R.uniform(.75,1.35);p=[(-w/2+w*i/(st*2),y+R.uniform(-.0012,.0012),.0105*math.cos(i*math.pi/2+(j%2)*math.pi)) for i in range(st*2+1)];o.add(tube(p,0.0104,4,'boards',(.24+.02*(j%4),.30+.02*(j%4)),(0,.9),tint=tuple(c*v for c in brown)))
  for a,b in(((-1,-1),(1,-1)),((1,-1),(1,1)),((1,1),(-1,1)),((-1,1),(-1,-1))):
-  A=np.array([a[0]*w/2,a[1]*d/2,0]);B=np.array([b[0]*w/2,b[1]*d/2,0]);L=np.linalg.norm(B-A);m=int(L/.028);dn=(B-A)/L;s_=np.cross(dn,(0,0,1))
-  for q in range(3):o.add(tube([A+(B-A)*t/m+(s_*math.cos(t*1.25+q*2.094)+np.array([0,0,1])*math.sin(t*1.25+q*2.094))*.0105 for t in range(m+1)],.0085,5,'boards',(.62,.68),(0,.9),tint=tuple(c*(.85+.2*q) for c in brown)))
+  A=np.array([a[0]*w/2,a[1]*d/2,0]);B=np.array([b[0]*w/2,b[1]*d/2,0]);L=np.linalg.norm(B-A);m=int(L/.040);dn=(B-A)/L;s_=np.cross(dn,(0,0,1))
+  for q in range(3):o.add(tube([A+(B-A)*t/m+(s_*math.cos(t*1.45+q*2.094)+np.array([0,0,1])*math.sin(t*1.45+q*2.094))*.0105 for t in range(m+1)],.0088,4,'boards',(.62,.68),(0,.9),tint=tuple(c*(.85+.2*q) for c in brown)))
  return o
 def hamper(far):
  # A hamper with its lid thrown back: linen inside, two necks, rolls.
- b=basket(far,3000);h=1.72;o=b.at(scale=(1.55,1.45,h));q=o.P;x,y,z=q[:,0].max(),q[:,1].max(),q[:,2].max();lid=woven(2*x+.02,2*y+.02,far).at(y=y+.01).at(tip=1.86).at(y=y+.015,z=z+.005);o.add(lid)
+ b=basket(far,2300);h=1.72;o=b.at(scale=(1.55,1.45,h));q=o.P;x,y,z=q[:,0].max(),q[:,1].max(),q[:,2].max();lid=woven(2*x+.02,2*y+.02,far).at(y=y+.01).at(tip=1.86).at(y=y+.015,z=z+.005);o.add(lid)
  for e in(-1,1):o.add(bar([(e*x*.6,y-.03,z+.012),(e*x*.6,y+.02,z+.02),(e*x*.6,y-.03,z+.11)],.028,.005,(0,1,0),cell='flat',tint=(.16,.07,.03),c=.001))
  n=5 if far else 16;R=np.random.default_rng(3);gx=np.linspace(-1,1,n);G=[]
  for a in gx:
   r=[]
   for c in gx:e=max(abs(a),abs(c));r.append([c*(x-.02)*(1+.10*max(0,e-.86)/.14),a*(y-.02)*(1+.10*max(0,e-.86)/.14),z-.055+.075*max(0,(e-.55)/.45)**1.5-.09*max(0,(e-.93)/.07)+.018*math.sin(c*9+a*4)*(1-e*.6)+.012*math.sin(a*13-c*5)])
   G.append(r)
- o.add(skin(G,[[(.2+.12*c,.3+.16*a) for c in gx] for a in gx],'gingham',cloth=1));w=bottle(far).at(tip=1.25,turn=.6);o.add(w.at(-.17,-.02,z-.03));o.add(bottle(far,'alsace','label2',(.10,.12,.03)).at(tip=1.32,turn=.35).at(-.05,-.05,z-.03));c=scan('croissant',40 if far else 420,'croissant')
+ o.add(skin(G,[[(.2+.12*c,.3+.16*a) for c in gx] for a in gx],'gingham',cloth=1));w=bottle(far).at(tip=1.25,turn=.6);o.add(w.at(-.17,-.02,z-.03));o.add(bottle(far,'alsace','label2',(.10,.12,.03)).at(tip=1.32,turn=.35).at(-.05,-.05,z-.03));c=scan('croissant',40 if far else 300,'croissant')
  for i,(u,v,a) in enumerate(((.14,-.07,.4),(.17,.05,1.3),(.07,.07,2.6))):o.add(c.at(u,v,z-.04,a,.95))
- k,r=fruits('apples',far,60 if far else 260);[o.add(k[0].at(u,v,z-.015,a,tip=.4)) for u,v,a in((.02,.10,1),(.09,-.02,2),(-.12,.11,3))];return o
+ k,r=fruits('apples',far,60 if far else 180);[o.add(k[0].at(u,v,z-.015,a,tip=.4)) for u,v,a in((.02,.10,1),(.09,-.02,2),(-.12,.11,3))];return o
+def shut(far):
+ # The same hamper with its lid down, two straps with their buckles, a handle: goods for a stack, so its weave is a picture with relief.
+ o=M();x,y,h,e=.325,.235,.355,.030
+ def ring(f,z,c=.03):
+  a,b=x*f,y*f;return [(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c),(-a+c,-b)],z
+ # Each side for itself: the picture begins anew at every corner.
+ def sides(rows,v):
+  g=ring(1,0)[0]
+  for i in range(8):
+   n=2 if far or i%2 else 5;G=[];U=[]
+   for (f,z),w in zip(rows,v):
+    a,b=np.array(ring(f,z)[0][i]),np.array(ring(f,z)[0][i+1]);L=np.linalg.norm(b-a);G.append([[*(a+(b-a)*t),z+(.004*math.sin(t*9+i+z*30))] for t in np.linspace(0,1,n)]);U.append([(.02+.13*i%.3+t*L/.60*.98 if L<.4 else t*.98+.01,w) for t in np.linspace(0,1,n)])
+   o.add(fix2(skin(G,U,'weave')))
+ def fix2(m):
+  c=m.P.mean(0);d=(m.N*np.array([c[0],c[1],0])).sum()
+  if d<0:m.N=-m.N
+  return m
+ z=h*.70;sides([(.90,0),(.955,z*.5),(.985,z)],[.02,.22,.43]);sides([(1.02,z+.004),(1.03,h-e*.6),(1.0,h-.004)],[.50,.66,.72])
+ g=lambda n,a:np.linspace(-a,a,n);G=[[(a,b,h+.006-(.012*((a/x)**4+(b/y)**4))) for a in g(3 if far else 7,x*.995)] for b in g(3 if far else 5,y*.995)];m=skin(G,[[(.01+.98*(a/x*.5+.5),.10+.72*(b/y*.5+.5)) for a in g(len(G[0]),x)] for b in g(len(G),y)],'weave');m.N*=np.sign(m.N[:,2:3]);o.add(m)
+ if far:return o
+ brown=(.155,.100,.058)
+ for f,zz,q in((1.0,z-.002,.0095),(1.035,z+.012,.0085),(1.02,h-.003,.011),(.915,.008,.010)):
+  l=ring(f,zz,.035)[0];o.add(tube([(p[0],p[1],zz+.002*math.sin(i*3)) for i,p in enumerate(l)],q,5,'boards',(.62,.70),(0,.9),tint=brown))
+ for e_ in(-.55,.55):
+  o.add(bar([(e_*x,-y*.98-.006,h*.30),(e_*x,-y*1.02-.010,h*.66),(e_*x,-y*1.04-.012,h-.02),(e_*x,-y+.02,h+.012),(e_*x,-y+.17,h+.010)],.030,.006,(0,-.3,1),cell='flat',tint=(.17,.075,.030),c=.0015))
+  o.add(tube([(e_*x+.022*math.cos(t),-y*1.02-.016,h*.56+.018*math.sin(t)) for t in np.linspace(0,tau,8)],.0035,4,'flat',iron,(.2,.4),tint=(.66,.52,.25)))
+ o.add(tube([(.09*math.cos(t),-y-.004-.042*math.sin(t),h*.50-.03*math.sin(t)) for t in np.linspace(0,math.pi,8)],.008,5,'boards',(.62,.68),tint=brown));return o
 def stump_axe(far):
- s=scan('tree_stump_01',220 if far else 2600,'stump');a=scan('wooden_axe',60 if far else 700,'axe',keep_place=True);z=s.P[:,2].max();return s.at(size=.62)
+ s=scan('tree_stump_01',220 if far else 1900,'stump');return s.at(size=.62)
 def simple(name,near,far_,cell,only=None,**k):return lambda far:scan(name,far_ if far else near,cell,only).at(**k)
 def goods(far):return scan('wooden_lantern_01',180 if far else 1700,lambda m:('flat',dict(cell='flat',tint=(.05,.055,.055))) if 'glass' in m else 'lantern')
 things={
  'table':lambda far:scan('wooden_picnic_table',300 if far else 2600,lambda m:'table' if m.endswith('_table_table') else 'table2'),
- 'stool':simple('folding_wooden_stool',1100,150,'stool'),'cask':simple('wine_barrel_01',2600,260,'cask'),'cask-lying':lambda far:scan('wine_barrel_01',260 if far else 2600,'cask').at(z=-.4355).at(tip=math.pi/2,turn=math.pi/2),
+ 'stool':simple('folding_wooden_stool',850,150,'stool'),'cask':simple('wine_barrel_01',2000,260,'cask'),'cask-lying':lambda far:scan('wine_barrel_01',240 if far else 2000,'cask').at(z=-.4355).at(tip=math.pi/2,turn=math.pi/2),
  'churn':simple('metal_jug',1300,170,'churn',size=2.1),'pail':simple('wooden_bucket_01',1300,160,'pail'),'tub':simple('wooden_bucket_02',1500,170,'tub'),'chest':simple('wooden_crate_01',1300,140,'chest','_01_lid|_01_latch|wooden_crate_01'),
  'can':simple('watering_can_metal_01',1200,170,'can',size=1.5),'pannier':simple('wicker_basket_02',2200,200,'pannier',size=2.),'basket':lambda far:basket(far).at(scale=(1.25,1.25,1.75)),'lantern':goods,'steps':simple('wooden_ladder',1700,220,'ladder'),
- 'stump':stump_axe,'axe':simple('wooden_axe',900,80,'axe',size=1.25),'fallen':simple('dead_tree_trunk_02',3200,320,'fallen'),'boulder':simple('boulder_01',2600,220,'boulder'),'pot':simple('planter_pot_clay',700,120,'pot',size=1.6),'vase':simple('antique_ceramic_vase_01',1100,160,'vase'),
+ 'stump':stump_axe,'axe':simple('wooden_axe',900,80,'axe',size=1.25),'fallen':simple('dead_tree_trunk_02',2800,320,'fallen'),'boulder':simple('boulder_01',1900,220,'boulder'),'pot':simple('planter_pot_clay',700,120,'pot',size=1.6),'vase':simple('antique_ceramic_vase_01',1100,160,'vase'),
  'crate':lambda far:crate(.58,.38,.26,1,far),'crate-apples':lambda far:crated('apples',2,40,far),'crate-lemons':lambda far:crated('lemons',3,58,far),'crate-pears':lambda far:crated('pears',4,44,far),'crate-pomegranates':lambda far:crated('pomegranates',5,26,far),
  'basket-apples':lambda far:basketed('apples',6,24,far),'basket-lemons':lambda far:basketed('lemons',7,36,far),'basket-pears':lambda far:basketed('pears',8,26,far),'basket-pomegranates':lambda far:basketed('pomegranates',9,17,far),
- 'parasol':parasol,'cloth':tablecloth,'rug':rug,'hamper':hamper,'plate':lambda far:plate(far).at(size=1.35),'cup':lambda far:join(scan('tea_set_01',30 if far else 260,'tea','saucer_circular_04'),scan('tea_set_01',40 if far else 620,'tea','cup_small_01').at(z=.012)),'teapot':lambda far:scan('tea_set_01',90 if far else 1500,'tea','teapot'),'rolls':rolls,
- 'jug':simple('jug_01',1100,110,'jug',size=1.15),'bottle':bottle,'bottle-white':lambda far:bottle(far,'alsace','label2',(.13,.15,.035)),'goblet':simple('brass_goblets',700,70,'goblet','goblet_01',size=.72),
- 'apple':lambda far:scan('food_apple_01',30 if far else 420,'apple').at(size=.86),'lemon':lambda far:scan('lemon',30 if far else 340,'lemon').at(size=.95,roll=1.45).ground(),'bananas':lambda far:scan('bananas',60 if far else 1100,'banana','bunch').at(roll=1.4).ground()}
+ 'parasol':parasol,'cloth':tablecloth,'rug':rug,'hamper':hamper,'hamper-shut':shut,'plate':lambda far:plate(far).at(size=1.35),'cup':lambda far:join(scan('tea_set_01',30 if far else 150,'tea','saucer_circular_04'),scan('tea_set_01',40 if far else 400,'tea','cup_small_01').at(z=.012)),'teapot':lambda far:scan('tea_set_01',90 if far else 900,'tea','teapot'),'rolls':rolls,
+ 'jug':simple('jug_01',700,110,'jug',size=1.15),'bottle':bottle,'bottle-white':lambda far:bottle(far,'alsace','label2',(.13,.15,.035)),'goblet':simple('brass_goblets',420,70,'goblet','goblet_01',size=.72),
+ 'apple':lambda far:scan('food_apple_01',30 if far else 240,'apple').at(size=.86),'lemon':lambda far:scan('lemon',30 if far else 220,'lemon').at(size=.95,roll=1.45).ground(),'bananas':lambda far:scan('bananas',60 if far else 1100,'banana','bunch').at(roll=1.4).ground()}
 # —— Out ——
 def write():
  J={};B=[];I=[];nv=ni=0

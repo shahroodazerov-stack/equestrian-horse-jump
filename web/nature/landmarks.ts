@@ -125,7 +125,7 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    // Flowers where somebody had time to plant them: none at one fence in three, a few clumps or a long run at the others.
    let plants=over?3:great?0:full?[0,2,5][Math.floor(q()*3)]:0
    const site=(S:number,out=from(side)):W.Site=>{const cl=Math.cos(lean),sl=Math.sin(lean),spot=(x:number,z:number)=>[x*cl+z*sl,z*cl-x*sl+shift] as const;return {side,low,q,put:(x,z,spin,build,more={})=>{const [a,b]=spot(x,z);add(side,a*S,b*S-g.l*.5,spin+lean,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S},out)},
-     prop:(name,x,z,spin=0,more={})=>{const [a,b]=spot(x,z),[X,Z]=world(side*(out+Math.max(a*S,.08+breadthOf(name)*(more.size??1))),b*S-g.l*.5);placeProp(root,name,X,floor(X,Z),Z,turn+side*(spin+lean),more)},
+     prop:(name,x,z,spin=0,more={})=>{const [a,b]=spot(x,z),[X,Z]=world(side*(out+Math.max(a*S,.08+breadthOf(name)*(typeof more.size==='number'?more.size:1))),b*S-g.l*.5);placeProp(root,name,X,floor(X,Z),Z,turn+side*(spin+lean),more)},
      lay:(x,z,spin,build)=>{const [a,b]=spot(x,z),px=out+a*S,pz=b*S-g.l*.5,c=Math.cos(spin+lean),s_=Math.sin(spin+lean),[X0,Z0]=world(side*px,pz),base=floor(X0,Z0)
       // What stands in the grass finds its own ground, what stands on something keeps the height of that.
       build((name,dx,dz,own_=0,more={})=>{const [X,Z]=world(side*(px+dx*c+dz*s_),pz-dx*s_+dz*c);placeProp(root,name,X,more.up?base:floor(X,Z),Z,turn+side*(spin+lean+own_),more)})},

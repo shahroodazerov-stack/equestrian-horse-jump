@@ -10,17 +10,20 @@ import {noiseShader} from '../wild-ground'
 
 type Part=[corner:number,corners:number,index:number,indices:number]
 type Told={corners:number,things:Record<string,{size:number,box:[[number,number,number],[number,number,number]],near:Part,far:Part}>}
-export type More={up?:number,size?:number,dye?:readonly [number,number,number],tip?:number}
-type Piece={name:string,m:T.Matrix4,size:number,up:number,dye:readonly [number,number,number],r:number}
+type Size=number|readonly [number,number,number]
+export type More={up?:number,size?:Size,dye?:readonly [number,number,number],tip?:number}
+type Piece={name:string,m:T.Matrix4,size:number,up:number,dye:readonly [number,number,number]}
 let told:Told|undefined,blob:ArrayBuffer|undefined,sheets:[T.Texture,T.Texture]|undefined,going:Promise<void>|undefined
 export const loadProps=()=>going??=Promise.all([fetch('./props/shapes.json').then(r=>r.json() as Promise<Told>),fetch('./props/shapes.bin').then(r=>r.arrayBuffer()),picture('props/sheet',{srgb:true,layers:8}),picture('props/sheet-n',{layers:8})]).then(([a,b,c,d])=>{told=a;blob=b;sheets=[c,d]}).catch(e=>{going=undefined;throw e})
 // Half the width of a thing, for whoever wants to keep clear of it.
+// Length, height and depth of a thing, or nothing where the pictures are not there (in a test, for example).
+export const sizeOf=(name:string):readonly [number,number,number]|undefined=>{const b=told?.things[name]?.box;return b&&[b[1][0]-b[0][0],b[1][1]-b[0][1],b[1][2]-b[0][2]]}
 export const breadthOf=(name:string)=>{const b=told?.things[name]?.box;return b?Math.max(-b[0][0],b[1][0],-b[0][2],b[1][2]):.4}
 const books=new WeakMap<T.Object3D,Piece[]>(),up_=new T.Vector3(0,1,0),side_=new T.Vector3(1,0,0),q1=new T.Quaternion(),q2=new T.Quaternion()
 export function placeProp(root:T.Object3D,name:string,x:number,y:number,z:number,turn:number,{up=0,size=1,dye=[1,1,1],tip=0}:More={}){
  let l=books.get(root);if(!l)books.set(root,l=[])
  q1.setFromAxisAngle(up_,turn);if(tip)q1.multiply(q2.setFromAxisAngle(side_,tip))
- l.push({name,size,up,dye,r:0,m:new T.Matrix4().compose(new T.Vector3(x,y+up,z),q1,new T.Vector3(size,size,size))})
+ const [a,b,c]=typeof size==='number'?[size,size,size]:size;l.push({name,size:Math.max(a,b,c),up,dye,m:new T.Matrix4().compose(new T.Vector3(x,y+up,z),q1,new T.Vector3(a,b,c))})
 }
 export const propsOf=(root:T.Object3D):readonly Piece[]=>books.get(root)??[]
 
@@ -53,10 +56,11 @@ function skin(low:boolean){
  }
  m.customProgramCacheKey=()=>'props'+(low?1:0);return m
 }
-// Called once, when everything of the land has found its place.
-export function drawProps(root:T.Object3D,low:boolean){
+// Called once, when everything of the land has found its place. `held` is for things inside a body that is itself
+// shown from near by only: they always have their near form.
+export function drawProps(root:T.Object3D,low:boolean,held=false){
  const list=propsOf(root).filter(p=>told?.things[p.name]);if(!list.length||!told||!blob||!sheets)return
- const names=[...new Set(list.map(p=>p.name))],shapes=names.flatMap(n=>{const t=told!.things[n];return low?[t.far]:[t.near,t.far]}),sum=(i:number)=>shapes.reduce((s,p)=>s+p[i],0)
+ const names=[...new Set(list.map(p=>p.name))],shapes=names.flatMap(n=>{const t=told!.things[n];return low?[t.far]:held?[t.near]:[t.near,t.far]}),sum=(i:number)=>shapes.reduce((s,p)=>s+p[i],0)
  const o=new T.BatchedMesh(list.length,sum(1),sum(3),skin(low)),v=blob,first=told.corners*18
  const cut=([c,n,i,k]:Part)=>{
   const g=new T.BufferGeometry(),d=new DataView(v,c*18,n*18),P=new Int16Array(n*4),N=new Int8Array(n*4),U=new Uint16Array(n*2),C=new Uint8Array(n*4),K=new Uint8Array(n*4)
@@ -64,13 +68,14 @@ export function drawProps(root:T.Object3D,low:boolean){
   for(const [name,a,s] of [['position',P,4],['normal',N,4],['place',U,2],['tone',C,4],['mark',K,4]] as const)g.setAttribute(name,new T.BufferAttribute(a,s,true))
   g.setIndex(new T.BufferAttribute(new Uint16Array(v.slice(first+i*2,first+(i+k)*2)),1));const id=o.addGeometry(g);g.dispose();return id
  }
- const forms=new Map(names.map(n=>{const t=told!.things[n],far=cut(t.far);return [n,{near:low?far:cut(t.near),far,size:t.size,reach:Math.hypot(...[0,1,2].map(i=>t.box[1][i]-t.box[0][i]))/2}]})),m=new T.Matrix4(),tone=new T.Color()
+ const forms=new Map(names.map(n=>{const t=told!.things[n],far=cut(held&&!low?t.near:t.far);return [n,{near:low||held?far:cut(t.near),far,size:t.size,reach:Math.hypot(...[0,1,2].map(i=>t.box[1][i]-t.box[0][i]))/2}]})),m=new T.Matrix4(),tone=new T.Color()
  const pieces=list.map((p,i)=>{const f=forms.get(p.name)!,id=o.addInstance(f.far);o.setMatrixAt(id,m.copy(p.m).scale(new T.Vector3(f.size,f.size,f.size)));o.setColorAt(id,tone.setRGB(...p.dye as [number,number,number]));void i;return {id,f,x:p.m.elements[12],y:p.m.elements[13],z:p.m.elements[14],r:f.reach*p.size,on:true,near:false}})
  // The fourth number of a colour is free: how high above the grass the thing stands.
  const tints=(o as unknown as {_colorsTexture:T.DataTexture})._colorsTexture;list.forEach((p,i)=>{(tints.image.data as Float32Array)[pieces[i].id*4+3]=p.name==='rug'?.4:p.up});tints.needsUpdate=true
- o.name='Props';o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.sortObjects=false
+ o.name='Props';o.castShadow=o.receiveShadow=true;o.frustumCulled=held;o.sortObjects=false
+ if(held){o.computeBoundingSphere();root.add(o);return o}
  const last=new T.Vector3(1e9,0,0)
  // Near form where its edges can be told apart, nothing at all where it would be two pixels wide.
- o.userData.select=(from:T.Vector3)=>{if(last.distanceToSquared(from)<.16)return;last.copy(from);for(const p of pieces){const d=Math.hypot(p.x-from.x,p.y-from.y,p.z-from.z),on=d<Math.min(low?90:170,p.r*(low?170:300)*(p.on?1.05:1)),near=!low&&d<Math.min(24,4+p.r*22)*(p.near?1.08:1);if(on!==p.on)o.setVisibleAt(p.id,p.on=on);if(near!==p.near)o.setGeometryIdAt(p.id,(p.near=near)?p.f.near:p.f.far)}}
+ o.userData.select=(from:T.Vector3)=>{if(last.distanceToSquared(from)<.16)return;last.copy(from);for(const p of pieces){const d=Math.hypot(p.x-from.x,p.y-from.y,p.z-from.z),on=d<Math.min(low?90:170,p.r*(low?170:300)*(p.on?1.05:1)),near=!low&&d<Math.min(20,3+p.r*18)*(p.near?1.08:1);if(on!==p.on)o.setVisibleAt(p.id,p.on=on);if(near!==p.near)o.setGeometryIdAt(p.id,(p.near=near)?p.f.near:p.f.far)}}
  root.add(o);return o
 }
