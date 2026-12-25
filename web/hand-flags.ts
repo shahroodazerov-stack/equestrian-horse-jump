@@ -2,7 +2,8 @@ import {printFlag} from './home-colours'
 import {stops} from '../content/circuit'
 import * as T from 'three'
 import {response,type Bay} from './terrace'
-import {sitsUp} from './people/crowd-mood'
+import {feel,sitsUp,type Mood} from './people/crowd-mood'
+import {hails} from './people/crowd-acting'
 import {signs} from './people/crowd-signs'
 import {placeOf} from './people/crowd-wardrobe'
 import {St} from '../content/ride-events'
@@ -167,14 +168,14 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  flags.receiveShadow=true
  flags.userData.banners=banners.length
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
- const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity,still=0)=>{
+ const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity,still=0,mood?:Mood)=>{
   for(const {span,height,width,rows,start,grip,phase,s,c} of fans){
    // Wave in short, staggered bursts. Acceleration travels down the free edge.
    const t=seconds*(5.2+.39*phase)+phase
    const reaction=point?response(age,Math.hypot(grip.x-point[0],grip.z+point[1]),phase):0
    const burst=Math.pow(.5+.5*Math.sin(seconds*.94+phase*5),3)
    const nearby=1/(1+((xHorse-grip.x)**2+(zHorse-grip.z)**2)/625)
-   let amplitude=.09+.46*burst+nearby*(.116+.158*lift)+.24*reaction
+   let amplitude=.09+.46*burst+nearby*(.116+.158*lift)+.24*reaction+(mood?.62*hails(mood,{x:grip.x,z:grip.z,phase}):0)
    amplitude*=1-.93*still
    const swing=.16+.42*still+amplitude*Math.sin(t)+.069*Math.sin(.61*t+phase)
    const u=Math.cos(swing),v=Math.sin(swing)
@@ -276,6 +277,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const show=painted.length?signs(sc,painted.map(p=>({grip:p.grip!,yaw:p.yaw,phase:p.phase,shade:p.shade}))):undefined
  update(0,0)
  g.computeBoundingSphere();g.boundingSphere!.radius+=2
+ const soul=feel(course)
  return (s:Float32Array)=>{
   let age=Infinity,point
   if(course)for(let j=0;j<course.g.length;j++){
@@ -284,6 +286,6 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   }
   // While a rider lies on the ground nobody waves.
   const down=s.length>St.Down?s[St.Down]:0,still=down>0?smooth((down-.35)/.6)*(1-smooth((down-sitsUp-.7)/1.1)):0
-  update(s[0]/120,Math.min(1,s[17]),age,point,s[1],-s[2],still);show?.(s[0]/120,Math.min(1,s[17]),still)
+  const mood=soul.read(s);update(s[0]/120,Math.min(1,s[17]),age,point,s[1],-s[2],still,mood.waves.power>0?mood:undefined);show?.(s[0]/120,Math.min(1,s[17]),still)
  }
 }

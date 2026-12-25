@@ -27,7 +27,9 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
  claps:number,      // the share who clap because a pair comes in, or because prizes are given
  stands:number,rose:number,// the share who get up for that, and the seconds since the first did
  beat:number,time:number,// how far they clap as one, and the claps since they began to
- waves:Moment,      // on the lap of honour: where he rides, and how long ago he waved to the stand
+ ola:number,        // how often the wave has gone round the ring on the lap of honour, below 0 where there is none
+ waves:Moment&{dx:number,dz:number},// on the lap of honour: where he rides, which way, and how long ago he waved to the stand
+ sits:number,       // seconds since the stand sat down again for the lap of honour, below 0 while nobody does
  sees:number,       // seconds since the pair came out of the lane into the light. Before that nobody looks there
  share:number,      // how many clap for a round that was not clear
  board:Moment,      // the time stands on the board, and `power` is the share who look there
@@ -74,9 +76,15 @@ const few=.22
 // The prizes: they are called out to people in their seats, get up for the salute, and clap
 // in time through the lap of honour. The music of it (web/music/times.json) says when.
 export const prizes={salute:8.4,lap:13,beat:1.7375/4}
+// The wave goes round in twelve seconds, and each of them is on their feet for about one. crowd.ts has the same.
+export const olaPace=1/12
+export const inTheWave=(ola:number,g:{x:number,z:number,phase:number})=>{
+ if(ola<0)return 0
+ const at=ola-Math.atan2(g.z,g.x)/(2*Math.PI)+.016*((g.phase*2.93%1+1)%1-.5),d=at-Math.floor(at);return ease(d/.024)*(1-ease((d-.052)/.034))
+}
 export function feel(course:Course|undefined){
  const jumping=course&&(course.mode===0||course.mode===3),field=course?.mode===2,quiet=9
- const stake=stakeOf(course),welcomes=!!(jumping&&course.circuit&&!course.home),wall=course?.circuit&&!course.home?stops[course.circuit.site].screen:undefined,screen=typeof wall==='object'?wall:undefined
+ const rolls=!!placeOf(course).ola,farewell=!!placeOf(course).linen,stake=stakeOf(course),welcomes=!!(jumping&&course.circuit&&!course.home),wall=course?.circuit&&!course.home?stops[course.circuit.site].screen:undefined,screen=typeof wall==='object'?wall:undefined
  // Which fences they answer. The sound of it is in web/sound/answers.ts, and both must choose the same: the first
  // combination that stays up, the biggest fence and a treble, and from the middle of a clear round on every one of
  // them, each time a little more. A jump-off is short, and they are with him from the second fence on.
@@ -94,7 +102,7 @@ export function feel(course:Course|undefined){
  }
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),stir:{...none(),hands:0},early:0,fall:none(),irons:0,air:-1,landed:-1,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,waves:none(),sees:Infinity,share:.78,board:none()}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),stir:{...none(),hands:0},early:0,fall:none(),irons:0,air:-1,landed:-1,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,ola:-1,waves:{...none(),dx:0,dz:0},sits:-1,sees:Infinity,share:.78,board:none()}
    if(!course||!(jumping||field))return m
    const scene=told.scene(s)
    if(scene&&jumping){
@@ -112,7 +120,11 @@ export function feel(course:Course|undefined){
     const lap=scene.lap??t-prizes.lap
     m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
     m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55
-    m.waves={x:s[1],z:-s[2],age:scene.greeted??Infinity,power:m.beat};return m
+    // For the lap they sit down again, and get up where he comes past (hails in crowd-acting.ts). In Mexico
+    // and Rio a wave goes round as well. Only in Aachen all stay on their feet, to say goodbye.
+    if(!scene.quiet&&!farewell&&lap>0)m.sits=lap
+    if(rolls&&!scene.quiet&&lap>1.5)m.ola=(lap-1.5)*olaPace
+    m.waves={x:s[1],z:-s[2],dx:sin(s[3]),dz:-cos(s[3]),age:scene.greeted??Infinity,power:m.beat};return m
    }
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0

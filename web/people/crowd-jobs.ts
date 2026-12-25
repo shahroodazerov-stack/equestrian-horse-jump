@@ -178,7 +178,8 @@ export function kit(jobs:Guest[],c:Course|undefined,left:Left[]=[]){
   else if(p.job==='vet'){box(0x1f4a3a,.10,.17,-.42,.26,.28,.44,.15);box(0x15332a,.10,.32,-.42,.20,.03,.40,.15);box(0xe8e6df,.236,.19,-.44,.012,.12,.12,.15);rod(0x14171a,[.10,.33,-.54],[.10,.40,-.50],.010,.010,5);rod(0x14171a,[.10,.40,-.50],[.10,.40,-.34],.010,.010,5);rod(0x14171a,[.10,.40,-.34],[.10,.33,-.30],.010,.010,5)}
   if(p.job==='groom'){
    // A bucket with a sponge and the box with the brushes.
-   rod(0x23415f,[.02,0,.46],[.02,.27,.46],.115,.145,14);rod(0xb8c4c9,[.02,.215,.46],[.02,.222,.46],.13,.13,12);box(0xd8a63a,.05,.235,.44,.10,.04,.07,.4);box(0x6f2a28,-.30,.10,.50,.20,.17,.34,.1);rod(0x23262a,[-.30,.19,.40],[-.30,.27,.44],.008,.008,4);rod(0x23262a,[-.30,.27,.44],[-.30,.27,.56],.008,.008,4);rod(0x23262a,[-.30,.27,.56],[-.30,.19,.60],.008,.008,4)
+   const pail=new T.LatheGeometry([[0,.004],[.112,.004],[.142,.262],[.150,.264],[.150,.274],[.136,.274],[.118,.150]].map(([r,y])=>new T.Vector2(r,y)),18);pail.translate(.46,0,.02);add(pail,0x23415f)
+   const water=new T.CircleGeometry(.127,16);water.rotateX(-PI/2);water.translate(.46,.196,.02);add(water,0x6f7f84);const bail=new T.TorusGeometry(.148,.0045,5,16,PI);bail.rotateX(.95);bail.translate(.46,.262,.02);add(bail,0x9aa0a4);box(0xd8a63a,.05,.205,.44,.10,.05,.07,.4);box(0x6f2a28,-.30,.10,.50,.20,.17,.34,.1);rod(0x23262a,[-.30,.19,.40],[-.30,.27,.44],.008,.008,4);rod(0x23262a,[-.30,.27,.44],[-.30,.27,.56],.008,.008,4);rod(0x23262a,[-.30,.27,.56],[-.30,.19,.60],.008,.008,4)
   }
   if(p.has==='cooler'){
    // Folded over the rail beside him: wool, with the cord along its edge.

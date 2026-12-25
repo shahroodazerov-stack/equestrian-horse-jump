@@ -68,9 +68,9 @@ export function prams(list:Guest[],most=2){
  }
  return at.length?parked(at):undefined
 }
-// Prams at given places: x, y, z and the way they face.
-export function parked(at:readonly number[][]){
- const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.05,side:T.DoubleSide}),mesh=new T.InstancedMesh(pram(0x27364a,0xcfc3ab),m,at.length),o=new T.Object3D()
+// Prams at given places: x, y, z and the way they face. `like` has shape and paint to share.
+export function parked(at:readonly number[][],like?:T.InstancedMesh){
+ const m=like?.material??new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.05,side:T.DoubleSide}),mesh=new T.InstancedMesh(like?.geometry??pram(0x27364a,0xcfc3ab),m,at.length),o=new T.Object3D()
  at.forEach(([x,y,z,yaw],i)=>{o.position.set(x,y,z);o.rotation.y=yaw;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
  // Nobody counts spokes at thirty metres, and a shadow has none.
  const g=mesh.geometry,part=(all:boolean)=>g.setDrawRange(0,all?Infinity:g.userData.outline),eye=new T.Vector3()

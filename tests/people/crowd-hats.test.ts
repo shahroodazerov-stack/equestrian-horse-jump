@@ -8,7 +8,7 @@ import {floodlit,stops,visit} from '../../content/circuit'
 import {handFlags} from '../../web/hand-flags'
 import {at,bare,hatsOf,line,size} from '../../web/people/crowd-hats'
 import {linenOf} from '../../web/people/crowd-linen'
-import {stakeOf} from '../../web/people/crowd-mood'
+import {feel,inTheWave,olaPace,prizes,stakeOf,told} from '../../web/people/crowd-mood'
 import {unpack,unit,type Shape} from '../../web/people/crowd-pack'
 import {invite,pairFrom,type Guest} from '../../web/people/crowd-parties'
 import {placeOf} from '../../web/people/crowd-wardrobe'
@@ -62,8 +62,15 @@ const on=(site:number,night=false)=>visit(schooling,site,0,false,night),site=(ci
  }
 }
 {
- // Handkerchiefs.
- for(let i=0;i<stops.length;i++){const c=on(i),n=linenOf(guests(c),c).length;if(stops[i].city==='Aachen')assert(n>people.length*.4,'Few handkerchiefs: '+n);else assert.equal(n,0,stops[i].city)}
+ // Handkerchiefs in Aachen and only there. Elsewhere scarves go up in some places and a telephone in all, each of
+ // them with somebody who has a hand for it, and never so many that they are all one sees.
+ for(let i=0;i<stops.length;i++){
+  const c=on(i),all=guests(c),held=linenOf(all,c),n=(k:string)=>held.filter(o=>o.kind===k).length/people.length
+  if(stops[i].city==='Aachen'){assert(n('linen')>.4&&!n('scarf'),'Few handkerchiefs: '+n('linen'));continue}
+  assert.equal(n('linen'),0,stops[i].city);assert(n('scarf')<.14&&n('phone')>.01&&n('phone')<.08,stops[i].city+' '+n('scarf')+' '+n('phone'));assert(held.every(o=>o.guest.who!%2===(o.kind==='phone'?1:0)))
+  if(stops[i].city==='Paris')assert(n('scarf')>.04)
+ }
+ assert.equal(linenOf(guests(on(site('Paris'))),{...on(site('Paris')),home:true} as never).length,0)
 }
 {
  // In Rio nearly all flags are those of Brazil, and in Tokyo nobody is as loud.
@@ -71,4 +78,15 @@ const on=(site:number,night=false)=>visit(schooling,site,0,false,night),site=(ci
  const home=(city:string)=>{const b=bays();handFlags(new T.Scene(),b,on(site(city)));return b[0].people.filter(p=>p.team===5).length/60}
  assert(home('Rio de Janeiro')>.85);assert(home('New York')>.7);assert(home('Paris')<.45)
  const warm=(city:string)=>placeOf(on(site(city))).heart??1;assert(warm('New York')>1&&warm('Tokyo')<.8);assert(stakeOf(on(site('Tokyo')))<stakeOf(on(site('New York'))))
+}
+{
+ // The wave: it needs twelve seconds for one round, nobody is up for longer than two of them, and only where people do that.
+ const crowd=Array.from({length:720},(_,i)=>({x:50*Math.cos(i/720*2*Math.PI),z:60*Math.sin(i/720*2*Math.PI),phase:i*1.7})),up=(o:number)=>crowd.map(g=>inTheWave(o,g))
+ for(const o of [0,.3,2.71]){const n=up(o).filter(w=>w>.5).length/crowd.length;assert(n>.03&&n<.10,'Up at once: '+n);up(o).forEach((w,i)=>assert(Math.abs(w-inTheWave(o+1,crowd[i]))<1e-6))}
+ for(const g of crowd.slice(0,40)){let n=0;for(let t=0;t<12;t+=.05)if(inTheWave(t*olaPace,g)>.05)n++;assert(n*.05>.6&&n*.05<2)}
+ assert.equal(up(-1).some(w=>w>0),false)
+ const mood=(city:string,age:number)=>{const c=on(site(city)),s=new Float32Array(160),was=told.scene;told.scene=()=>({what:'prizes',age});try{return feel(c).read(s)}finally{told.scene=was}}
+ assert(mood('Mexico City',prizes.lap+6).ola>0);assert.equal(mood('Mexico City',prizes.lap-2).ola,-1);assert(mood('New York',prizes.lap+6).ola<0)
+ // For the lap they sit down again, except in Aachen, where they say goodbye.
+ for(const city of ['Mexico City','New York','Paris'])assert(mood(city,prizes.lap+6).sits>5&&mood(city,prizes.lap-2).sits<0,city);assert(mood('Aachen',prizes.lap+6).sits<0)
 }

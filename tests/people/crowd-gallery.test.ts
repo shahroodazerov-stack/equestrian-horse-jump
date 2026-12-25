@@ -28,9 +28,10 @@ for(const p of people){
 // On the stair: feet on a tread, the carpet left free for the winner, the iron of the rail too.
 const treads=Array.from({length:28},(_,i)=>step(i)),steps=stair.filter(p=>p.y<gallery.floor),above=stair.filter(p=>p.y===gallery.floor)
 for(const p of steps){
- const i=treads.findIndex(q=>q.y===p.y),t=treads[i],seat=treads[i+2],sits=p.sheet==='seated';assert(t,'Somebody floats over the stair')
+ // The steps bulge towards the ring, so each is measured where the person is.
+ const i=treads.findIndex(q=>q.y===p.y),t=step(i,p.x),seat=step(i+2,p.x),sits=p.sheet==='seated';assert(i>=0,'Somebody floats over the stair')
  // Whoever has sat down has the feet on one step and a seat two steps higher, as high as a chair.
- if(sits)assert(Math.abs(seat.y-t.y-.445)<.02&&seat.z-p.z>.05&&seat.z-p.z<.2&&p.z+.42<t.z+.05&&p.z+.42>treads[i+1].z,'Somebody sits on air');else assert(Math.abs(p.z-t.z)<.2,'Somebody floats over the stair')
+ if(sits)assert(Math.abs(seat.y-t.y-.445)<.02&&seat.z-p.z>.05&&seat.z-p.z<.2&&p.z+.42<t.z+.05&&p.z+.42>step(i+1,p.x).z,'Somebody sits on air');else assert(Math.abs(p.z-t.z)<.2,'Somebody floats over the stair')
  assert(Math.abs(p.x)>1.8&&Math.abs(p.x)<t.w-1.5,`Somebody stands on the carpet or in the rail at ${p.x.toFixed(2)}`)
 }
 for(const p of above)assert(p.z<lip(p.x)-.4,'Somebody stands over the edge of the balcony')

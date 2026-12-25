@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {entryOf} from '../../web/arena/entry'
 import type {Round} from '../../web/people/crowd-crew'
-import {hails,notices} from '../../web/people/crowd-acting'
+import {hails,notices,seatedAgain} from '../../web/people/crowd-acting'
 import {feel,told,type Scene} from '../../web/people/crowd-mood'
 import {inTheWay,lane} from '../../web/people/crowd-way-in'
 import {goes,scene} from '../../web/show/scene'
@@ -47,6 +47,20 @@ assert.equal(looking(0),0);const seen=[1,1.4,1.9].map(looking);assert(seen[0]>.0
  const start=(t:number,saluted:boolean)=>{const q=new Float32Array(stateSize);q[0]=t*120;q[19]=-1;q[24]=1;return soul.read(q,Infinity,{events:[],saluted}).claps};assert(Math.abs(start(0,true)-few)<.02&&start(1,true)<few&&start(2.2,true)===0);assert(start(0,false)>.6)}
 // The hymn: on their feet, and no hand moves. On the lap those near him wave back.
 {const m=mood({what:'prizes',age:20,quiet:true});assert(m.stands>.5&&m.claps<.01&&!m.beat&&stand.every(g=>!hails(m,g)))}
-{const near={x:-24,z:58,phase:1},far={x:28,z:-30,phase:1},calm=mood({what:'prizes',age:30,lap:9}),waved=mood({what:'prizes',age:30,lap:9,greeted:1.6}),side={x:-28,z:40,phase:1}
- assert(hails(calm,near)>.3&&hails(calm,far)<.01&&hails(waved,side)>hails(calm,side)+.2&&hails(waved,far)<.1);assert.equal(hails(mood({what:'prizes',age:30,lap:9,greeted:9}),side),hails(calm,side))}
+// The lap of honour. The rows get up just before he comes past and sit down behind him. When he greets
+// them it runs along the stand from him, everybody in sight is up with the arms in the air, and it is over
+// before he may greet again.
+{
+ const long=Array.from({length:3000},(_,i)=>({x:-26-(i%10)*1.1,z:60-(i/10|0)*.4,phase:i*2.399%6.283})),at=(v:number,greeted?:number)=>{s[1]=-17;s[2]=v;s[3]=0;const m=mood({what:'prizes',age:30,lap:9,greeted});s[1]=s[2]=0;return m}
+ // `z` metres in front of him, as a share of those between so and so.
+ const share=(m:ReturnType<typeof at>,v:number,from:number,to:number,of:(h:number)=>boolean)=>{const l=long.filter(g=>{const f=-g.z-v;return f>=from&&f<to});return l.filter(g=>of(hails(m,g))).length/l.length},up=(h:number)=>h>.25,arms=(h:number)=>h>.75
+ for(const v of [-30,-10,15]){const m=at(v);assert(share(m,v,-2,5,up)>.8);assert(share(m,v,20,60,up)===0&&share(m,v,-40,-12,up)===0,'It does not go along with him');assert(share(m,v,-60,60,arms)===0)}
+ // A person near the ring: on their feet once, for a few seconds, and never in one jump.
+ const g=long[1003];let was=hails(at(-45),g),n=0,turns=0;for(let v=-45;v<45;v+=5.7/60){const h=hails(at(v),g);assert(Math.abs(h-was)<.08);if(h>.25!==was>.25)turns++;if(h>.25)n+=1/60;was=h}assert(turns===2&&n>1.5&&n<4.5,'Up for '+n)
+ const wave=[.3,.8,1.4,2.4,3.9].map(t=>[0,15,30,45].map(f=>share(at(0,t),0,f,f+8,arms)));console.log('Arms up beside him and 15, 30 and 45 m ahead, after .3, .8, 1.4, 2.4 and 3.9 s:',wave.map(l=>l.map(x=>x.toFixed(2)).join(' ')).join(' | '))
+ assert(wave[1][0]>.9&&wave[0][2]===0&&wave[1][2]<.5&&wave[3][1]>.95&&wave[3][2]>.5&&wave[4].every(x=>x===0));assert(share(at(0,2.4),0,-60,-20,up)===0,'They are up behind him as well')
+ assert.equal(hails(at(0,9),long[1500]),hails(at(0),long[1500]));assert.equal(hails(at(0,2),{...long[1500],gear:2}),0,'With an umbrella')
+ // Before that they sit down again, one after the other. In Aachen nobody does.
+ const down=[0,1,3].map(lap=>{const m=mood({what:'prizes',age:20,lap});return long.filter(p=>seatedAgain(m,p.phase)>.5).length/long.length});assert(down[0]===1&&down[1]<1&&down[1]>down[2]&&down[2]<.15,down.join())
+}
 console.log('They look at the gate after 1, 1.4 and 1.9 s:',seen.map(x=>Math.round(100*x)+' %').join(', '))

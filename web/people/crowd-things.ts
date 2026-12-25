@@ -66,7 +66,9 @@ function chair(cloth:number){
 }
 export function fieldThings(list:readonly Thing[],ground:(x:number,z:number)=>number){
  const cells=new Map<string,T.BufferGeometry[]>(),m=new T.Matrix4(),root=new T.Group();root.name='What the public brought'
- const prams=list.filter(t=>t.kind==='pram');if(prams.length)root.add(parked(prams.map(t=>[t.x,t.y,t.z,t.yaw])))
+ // The prams of one neighbourhood in one draw, so that those behind the lens or far away cost nothing.
+ const prams=new Map<string,number[][]>();for(const t of list)if(t.kind==='pram'){const k=floor(t.x/180)+','+floor(t.z/180),l=prams.get(k)??[];l.push([t.x,t.y,t.z,t.yaw]);prams.set(k,l)}
+ let first:T.InstancedMesh|undefined;for(const l of prams.values()){const mesh=parked(l,first);first??=mesh;mesh.userData.far=160;root.add(mesh)}
  for(const t of list){
   if(t.kind==='pram')continue
   const k=floor(t.x/180)+','+floor(t.z/180),out=cells.get(k)??[];cells.set(k,out)

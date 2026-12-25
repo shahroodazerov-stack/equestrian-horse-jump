@@ -80,7 +80,7 @@ const shapes={
 const onFeet={cell:[64/2048,88/2048],columns:32,metres:[64/40.5,88/40.5],of:{standing:(who:string)=>`(${who}<15.5?${who}+32.:-1.)`,rail:(who:string)=>who}}
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},given:{value:new T.Vector4()},cares:{value:new T.Vector2(.2,.78)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector2(.2,.78)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -91,15 +91,26 @@ const common=(kind:Kind)=>`
 // What each person does now. One picture for each: watch, clap, clap, take it
 // badly, stand and cheer. Nobody starts on the same beat.
 const acting=`
- uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec2 cares;uniform float wide; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since when, and the claps since all clap as one; the board; what is at stake, and how many clap for a rail
+ uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec2 cares;uniform float wide,ola;uniform vec3 goes; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since when, and the claps since all clap as one; the board; what is at stake, and how many clap for a rail; which way he rides on the lap of honour, and since when they sit again
  float since(vec4 e,float slow){return e.z-.10-distance(e.xy,place.xz)*.005-slow*fract(trait.y*3.3);}
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
- // They notice one after the other who comes in, and get up for him on the lap of honour: see notices and hails in crowd-acting.ts.
+ // They notice one after the other who comes in, and answer him on the lap of honour: see notices, hails, raises and seatedAgain in crowd-acting.ts.
  float notices(){return smoothstep(0.,.55,ride.w-.15-1.1*fract(trait.y*6.91)-.006*distance(ride.xz,place.xz));}
- float hails(){float d=distance(waves.xy,place.xz),t=waves.z-.25-.6*fract(trait.y*2.93);return waves.w*max(.85*exp(-d*d/196.),exp(-d*d/676.)*smoothstep(0.,.35,t)*smoothstep(0.,1.2,3.6-t));}
+ float hails(){
+  vec2 way=place.xz-waves.xy;float far=length(way),ahead=dot(way,goes.xy),aside=abs(way.x*goes.y-way.y*goes.x),q=fract(trait.y*2.93),r=fract(trait.y*8.3),t=waves.z-.15-.35*q;
+  float passes=step(r,.88)*smoothstep(0.,4.,14.-5.*q-ahead)*smoothstep(0.,4.,ahead+6.+5.*q)*smoothstep(0.,8.,30.-8.*q-aside);
+  return waves.w*max(.5*passes,step(0.,t)*smoothstep(0.,7.,14.+32.*t-far)*smoothstep(0.,.9,4.-.5*q-waves.z)*smoothstep(0.,8.,84.-44.*r-far)*smoothstep(0.,5.,ahead+12.+6.*q));
+ }
+ float raises(float hail){return fract(trait.y*6.3)<.3?smoothstep(0.,.5,hail):smoothstep(.5,1.,hail);}
+ float seatedAgain(){return goes.z<0.||fract(trait.y*5.31)<.10?1.:1.-smoothstep(0.,.9,goes.z-.3-1.7*fract(trait.y*2.93));}
  float act(float front,out float up,out float rise){
-  float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,given.w>1.+2.*c?fract(given.w-.35+.09*(b-.5)):fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.;up=rise=0.;
-  if(given.x>a+.035){if(notices()>.5)pose=beat;if(mod(trait.x,2.)>.5){float hail=hails(),own=max(step(b,given.y)*smoothstep(.35,.8,given.z-${gather.toFixed(1)}*b),smoothstep(.28,.54,hail-.24*c));if(own>.01){pose=4.;up=own*(1.+.02*step(1.,given.w)*abs(sin(3.14159*given.w))+.05*step(.7*fract(trait.y*4.1)+.2,hail)*abs(sin(ride.y*(5.2+1.2*a)+trait.y)));}}}
+  float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,given.w>1.+2.*c?fract(given.w-.35+.09*(b-.5)):fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.,keeps=1.;up=rise=0.;
+  // One half of the pictures on their feet has the arms up and the other the hands together. Those with
+  // the arms up only show it when there is something to raise them for. 5 is 4 with the arms up.
+  if(given.x>a+.035){if(notices()>.5)pose=beat;float hail=waves.w>0.?hails()*keeps:0.,arms=raises(hail),own=mod(trait.x,2.)>.5?max(step(b,given.y)*smoothstep(0.,.8,given.z-${gather.toFixed(1)}*b)*seatedAgain(),smoothstep(0.,.5,hail)):arms;
+   if(own>.01){pose=arms>.3?5.:4.;up=own*(1.+.02*step(1.,given.w)*abs(sin(3.14159*given.w))+.07*arms*step(c,.5)*abs(sin(ride.y*(5.2+1.2*a)+trait.y)));}}
+  // The wave on the lap of honour: see inTheWave in crowd-mood.ts.
+  if(ola>=0.){float d=fract(ola-atan(place.z,place.x)*.15915494+.016*(c-.5)),w=smoothstep(0.,.024,d)*(1.-smoothstep(.052,.086,d));if(w>.02){if(mod(trait.x,2.)>.5){pose=4.;up=max(up,w);}else rise=w;}}
   float t=since(relief,.4);if(t>0.&&t<.7+.9*b&&a<.30*close_(relief,17.))pose=beat;
   if(stir.w>0.){t=since(stir,.35)-.15;if(t>.08&&t<1.0+1.3*b&&a+.035<stir.w)pose=beat;} // a fence that counts has stayed up, and w is how many clap for it
   t=clap.z-.30-distance(clap.xy,place.xz)*.022-.8*c;if(clap.z>0.&&t>0.&&t<1.5+2.2*b&&a<.86*min(1.,1.6*close_(clap,26.)))pose=beat;
@@ -117,7 +128,7 @@ const acting=`
   return pose;
  }`
 // In the rain. Those under a cape or an umbrella keep their seats, and one hand is not enough to clap.
-const actsWet=(what:string)=>acting.replace('c=fract(trait.y*2.93),',`c=fract(trait.y*2.93),dull_=0.,`).replace('pose=0.;up=rise=0.;',`pose=0.;up=rise=0.;if(${what}>.5){b=.9;if(${what}<1.5&&${what}>.9)a=c=.99;}`)
+const actsWet=(what:string)=>acting.replace('c=fract(trait.y*2.93),',`c=fract(trait.y*2.93),dull_=0.,`).replace('keeps=1.;up=rise=0.;',`keeps=1.;up=rise=0.;if(${what}>.5){b=.9;keeps=0.;if(${what}<1.5&&${what}>.9)a=c=.99;}`)
 const wetHead=`attribute vec4 gear;varying vec2 wet_;\n${rainGL}\n`
 const wetVertex=`
     float worn=gear.x<.9?0.:gear.x<1.5?opening(gear.y):gear.x<3.5?.8*donned(gear.y):gear.x<4.5?.45*donned(gear.y):0.,held=gear.w<0.?0.:opening(gear.w);
@@ -142,7 +153,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()},...seated?{}:{clapping:{value:sheets.get('upright')!.colour},clapping_:{value:sheets.get('upright')!.relief}}})
-  shader.vertexShader=common(kind)+acting+restGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_,claps_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
+  shader.vertexShader=common(kind)+acting+restGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_,claps_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_,arms_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
@@ -152,7 +163,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     // The time comes up on the board. Whoever has it in sight looks there, each at a moment of their own.
     if(board.w>0.){vec2 wall=board.xy-place.xz;float there=atan(dot(wall,right.xz),dot(wall,facing.xz));seen=mix(seen,there,smoothstep(0.,.10,board.w-.90*fract(trait.y*8.71))*step(abs(there),1.9)*step(6.,length(wall)));}
     float keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x);
-    float hand_=mod(cloth.w,4.),back_=step(1.5,hand_);pose_=act(${seated?`${frontRow.toFixed(2)}*(1.-back_)`:'0.'},up_,rise_);rise_*=back_;${seated?'if(trait.x>27.5&&trait.x<30.5)pose_=0.;float rest_k=cloth.w>3.5?restAt(cloth.w,trait.y):0.;':''}float first=${seated?seatFirst('rest_k'):'trait.x*8.'};
+    float hand_=mod(cloth.w,4.),back_=step(1.5,hand_);pose_=act(${seated?`${frontRow.toFixed(2)}*(1.-back_)`:'0.'},up_,rise_);rise_*=back_;arms_=step(4.5,pose_)*min(1.,up_);${seated?'pose_=min(pose_,4.);if(trait.x>27.5&&trait.x<30.5)pose_=0.;float rest_k=cloth.w>3.5?restAt(cloth.w,trait.y):0.;':''}float first=${seated?seatFirst('rest_k'):'trait.x*8.'};
     // The shoulders give way a little and the head does the rest. Where a hand or
     // a veil joins the two, the whole person turns.
     vec3 n0=neckOf(first);float whole=step(1.5,n0.y),reach=trait.w*keen*smoothstep(150.,35.,gap)${seated?'*(rest_k>2.5&&pose_<.5?.22:1.)':''},idle=.055*(1.-mood.x)*sin(ride.y*.7+trait.y*9.);reach*=notices();
@@ -167,7 +178,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     claps_=0.;${kind==='seated'?'':`
     // The arms go up for a few seconds, then the hands find each other. Whoever leans on the rail keeps
     // the elbows there for a welcome. There are no pictures of this from behind.
-    float who_=${onFeet.of[kind]('trait.x')},does_=pose_>3.5?max(mood.z,given.z)>1.6+2.4*fract(trait.y*4.1)?1.+step(.5,fract(ride.y*(2.7+1.3*fract(trait.y*5.31))+trait.y)):3.:pose_>2.5?0.:pose_;
+    float who_=${onFeet.of[kind]('trait.x')},does_=pose_>4.5?3.:pose_>3.5?max(mood.z,given.z)>1.6+2.4*fract(trait.y*4.1)?1.+step(.5,fract(ride.y*(2.7+1.3*fract(trait.y*5.31))+trait.y)):3.:pose_>2.5?0.:pose_;
     ${kind==='rail'?'if(given.x>0.&&given.z<=0.&&(trait.x<5.5||trait.x>27.5&&abs(trait.x-30.)>.5))does_=0.;':''}
     if(who_>=0.&&does_>.5&&abs(a)<1.75){
      claps_=1.;float turn_=clamp(a/.50615+2.,0.,4.);i0=min(3.,floor(turn_));i1=i0+1.;w=smoothstep(.22,.78,turn_-i0);swap.x=swap.w=w;
@@ -187,7 +198,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float upper=smoothstep(.42,1.,position.y),high_=position.y*metres.y-${shape.foot.toFixed(3)};
     float bad=step(2.5,pose_)*step(pose_,3.5),jolt=close_(gasp,30.*wide)*step(0.,since(gasp,.2))*smoothstep(1.6,.1,since(gasp,.2)),bow=.05*mood.x+.07*mood.y+.16*jolt+.05*bad;
     ${seated?'':'high_+=.05*abs(sin(ride.y*(5.+2.*fract(trait.y*2.3))+trait.y*5.))*step(fract(trait.y*4.7),.5)*step(.3,mood.z)*(1.-smoothstep(4.,6.,mood.z));'}
-    vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow)+right*(lit.w*max(0.,high_))+across*(position.x*metres.x*size*${girthGL('trait.y')}+upper*.006*breath)
+    vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow)+right*(lit.w*max(0.,high_))+across*(position.x*metres.x*size*${girthGL('trait.y')}+upper*(.006*breath+.05*arms_*sin(ride.y*4.+trait.y*9.)))
      +vec3(0.,high_*size+upper*(.004*breath-.035*bad+.02*mood.y)-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)${seated?`+${cardRise.toFixed(2)}*rise_`:''},0.);
     crew_=${kind==='standing'?`step(${cast.crew[0]-.5},trait.x)*step(trait.x,${cast.crew[1]+.5})`:'0.'};if(crew_<.5${kind==='standing'?`&&trait.x<${cast.lens[0]-.5}`:''})crew_=-${trousersOf('trait.y')};${seated?'claps_=stands;':''}around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
@@ -344,11 +355,11 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const soul=feel(course),worn:{seat(lines:number,who:(row:number)=>number):void}[]=wet?[wet]:[],close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course),worn)
  if(close)seen.stage=close.stage
  const hatted=low?undefined:hats(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(hatted)worn.push(hatted)
- const farewell=linen(sc,[...list,...jobs],course,low,live,seen);if(farewell)worn.push(farewell)
+ const farewell=linen(sc,[...list,...jobs],course,low,live,acting,seen);if(farewell)worn.push(farewell)
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
   const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];farewell?.wave(m.time);close?.feel(s,m);wet?.read(s)
-  round.pair=-s[2];live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],Math.min(99,m.sees));live.waves.value.set(m.waves.x,m.waves.z,Math.min(99,m.waves.age),m.waves.power);live.wide.value=m.gasp.reach
+  round.pair=-s[2];live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],Math.min(99,m.sees));live.waves.value.set(m.waves.x,m.waves.z,Math.min(99,m.waves.age),m.waves.power);live.wide.value=m.gasp.reach;live.ola.value=m.ola;live.goes.value.set(m.waves.dx,m.waves.dz,m.sits)
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite);live.given.value.set(m.claps,m.stands,m.rose,m.time);live.cares.value.set(m.stake,m.share);live.board.value.set(m.board.x,m.board.z,m.board.age,m.board.power)
   live.stir.value.set(m.stir.x,m.stir.z,m.stir.age,m.stir.hands*(.55+m.stir.power*.8))
   for(const k of ['gasp','groan','relief','clap','fall'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)

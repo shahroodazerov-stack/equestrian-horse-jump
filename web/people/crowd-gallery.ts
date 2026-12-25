@@ -89,15 +89,15 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
  const r=rand(7219),full=.35+.65*sold
  for(let x=-8.7+.4*r();x<8.8;x+=.56+.2*r())if(r()<(low?.3:.86)*full){const lean=r()<.72;put(x,gallery.floor,lip(x)-(lean?.46:.62+.2*r()),(r()-.5)*.36,lean?leans:upright,r)}else x+=.5*r()
  for(let i=1+floor(2*r());i<25;i+=1+floor(1.7*r()))for(const s of [-1,1]){
-  const {y,z,w}=step(i),wide=w-1.9-1.95;if(wide<.3||r()>(low?.24:1-.006*i)*full)continue
+  const {y,w}=step(i),wide=w-1.9-1.95;if(wide<.3||r()>(low?.24:1-.006*i)*full)continue
   const many=!low&&wide>1.7&&r()<.8?2:1
   for(let g=0;g<many;g++){
    const u=1.95+wide*(g+r())/many,n=1+floor(3.3*r()),turn=(r()-.5)*.5,sits=!low&&i<21&&r()<.36
    for(let k=0;k<n;k++){
     const x=u+(k-(n-1)/2)*(.56+.1*r());if(x<1.85||x>w-1.6)continue
     // Some have sat down on the steps: two of them are as high as a chair.
-    if(sits){put(s*x,y,step(i+2).z-.10,turn+(r()-.5)*.3,sitting,r,'seated',{stand:false,rest:r()<.6?[1,0]:[0,1],follow:.9});continue}
-    const down=k%2&&i>2&&r()<.5?step(i-1):{y,z};put(s*x,down.y,down.z-.13,turn+(n>1&&r()<.4?s*((n-1)/2-k)*.8:(r()-.5)*.4),upright,r,r()<.6?'rail':'standing',{follow:.8})
+    if(sits){put(s*x,y,step(i+2,x).z-.10,turn+(r()-.5)*.3,sitting,r,'seated',{stand:false,rest:r()<.6?[1,0]:[0,1],follow:.9});continue}
+    const down=k%2&&i>2&&r()<.5?step(i-1,x):step(i,x);put(s*x,down.y,down.z-.13,turn+(n>1&&r()<.4?s*((n-1)/2-k)*.8:(r()-.5)*.4),upright,r,r()<.6?'rail':'standing',{follow:.8})
    }
   }
  }

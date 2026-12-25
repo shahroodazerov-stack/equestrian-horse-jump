@@ -11,7 +11,8 @@ import {actor,bearing,natures,railActs,seatedActs,standingActs} from '../../web/
 import {near,neighbourhood,share,type Lens} from '../../web/people/crowd-near'
 import {railKit,seatedKit} from '../../web/people/crowd-wardrobe'
 import {others,poseOf,restAt,rests} from '../../web/people/crowd-rest'
-import {carrier,heads,unpack} from '../../web/people/crowd-pack'
+import {carrier,heads,unit,unpack} from '../../web/people/crowd-pack'
+import {slim} from '../../web/people/crowd-figures'
 import {packed} from '../../web/view/packed'
 import {feel} from '../../web/people/crowd-mood'
 import {reservation} from '../../web/seating'
@@ -57,6 +58,17 @@ for(const [kind,n] of [['seated',41],['standing',32],['rail',24]] as const)for(l
  const q=pack.people.get(kind+i);assert(q,'No figure for '+kind+' '+i);const {shape:s}=q
  assert(s.full.length/3<4200&&s.lite.length<s.full.length*.75,kind+i+' has '+s.full.length/3+' triangles');for(const k of s.full)assert(k<s.n);for(const k of s.lite)assert(k<s.n);assert(s.poses[0]===0)
  assert(s.far.index.length/3>=300&&s.far.index.length/3<=500&&s.far.n<800,kind+i+' has '+s.far.index.length/3+' triangles far away');for(const k of s.far.index)assert(k<s.far.n);for(let v=0;v<s.far.n;v++)assert(s.far.skin[v*8]<26&&s.far.skin[v*8+3]>=8)
+ // Far away a hand is no lump as large as a face. The rest of the figure stays where it was.
+ {
+  const to=new Int16Array(s.far.position);slim(s.far,s.joints,to,0);let wide=0,was=0,moved=0
+  for(let v=0;v<s.far.n;v++){
+   let b=0;for(let e=1;e<3;e++)if(s.far.skin[v*8+4+e]>s.far.skin[v*8+4+b])b=e
+   const bone=s.far.skin[v*8+b],hand=bone>=12&&bone<=19;if(!hand){for(let e=0;e<3;e++)if(to[v*4+e]!==s.far.position[v*4+e])moved++;continue}
+   const J=(k:number)=>[0,1,2].map(e=>s.joints[k*3+e]*unit),c=J(12+(bone&1)),f=J(16+(bone&1)).map((x,e)=>x-c[e]),l=Math.hypot(...f),off=(q:ArrayLike<number>)=>{const d=[0,1,2].map(e=>q[v*4+e]-c[e]),t=d.reduce((n,x,e)=>n+x*f[e]/l,0);return Math.hypot(...d.map((x,e)=>x-t*f[e]/l))/unit}
+   wide=Math.max(wide,off(to));was=Math.max(was,off(s.far.position))
+  }
+  assert(!moved&&wide<.09&&wide<was*.65,kind+i+': a hand of '+wide.toFixed(3)+' m')
+ }
  let tall=0;for(let v=0;v<s.n;v++)tall=Math.max(tall,s.position[v*4+1]/6000-s.floor);assert(tall>1.2&&tall<2.15,kind+i+' is '+tall+' m tall')
 }
 assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,41);assert.equal(standingActs.length,32);assert.equal(railActs.length,24);assert.equal(railKit.length,pairFrom+8);assert.equal(seatedKit.length,41);assert.equal(rests.length,41)

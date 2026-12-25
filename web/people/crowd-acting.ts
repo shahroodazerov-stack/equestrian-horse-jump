@@ -6,7 +6,7 @@
 // the same. Whatever a card would show is shown here too, only better.
 import type {Guest} from './crowd-parties'
 import {seatedKit} from './crowd-wardrobe'
-import {sitsUp,type Mood} from './crowd-mood'
+import {inTheWave,sitsUp,type Mood} from './crowd-mood'
 import {roomFor} from './crowd-ways'
 import {lay,poseOf,restCode,restMix} from './crowd-rest'
 
@@ -81,12 +81,21 @@ export const gather=2.2
 export const joins=(share:number,own:number)=>ease((share-own)/.07)
 // Somebody comes in at the gate. Each notices it at a moment of their own, and those who are near before the others.
 export const notices=(m:Mood,g:{x:number,z:number,phase:number})=>m.sees>9?1:ease((m.sees-.15-1.1*part(g.phase*6.91)-.006*hypot(m.eyes[0]-g.x,m.eyes[1]-g.z))/.55)
-// On the lap of honour: how much he rides for those who sit here. Within a dozen metres they get up for him,
-// and when he waves to them, within twice that.
-export const hails=(m:Mood,g:{x:number,z:number,phase:number})=>{
- if(!(m.waves.power>0))return 0
- const d=hypot(m.waves.x-g.x,m.waves.z-g.z),t=m.waves.age-.25-.6*part(g.phase*2.93);return m.waves.power*max(.85*exp(-((d/14)**2)),exp(-((d/26)**2))*swell(t,3.6,.35,1.2))
+// On the lap of honour the stand answers him, and the answer goes along with him. The rows get up just before
+// he comes past and sit down behind him: that is up to .5, on their feet. When he greets them it runs along
+// the stand from where he is, faster than any horse: everybody in sight of him is up, and up to 1 their arms
+// are as well. It is over when he may greet again. Whoever holds an umbrella stays where they are.
+export const hails=(m:Mood,g:{x:number,z:number,phase:number,gear?:number,under?:unknown})=>{
+ const w=m.waves;if(!(w.power>0)||g.gear||g.under)return 0
+ const x=g.x-w.x,z=g.z-w.z,far=hypot(x,z),ahead=x*w.dx+z*w.dz,aside=abs(x*w.dz-z*w.dx),q=part(g.phase*2.93),r=part(g.phase*8.3),t=w.age-.15-.35*q
+ const passes=r<.88?ease((14-5*q-ahead)/4)*ease((ahead+6+5*q)/4)*ease((30-8*q-aside)/8):0
+ const greeted=t>0?ease((14+32*t-far)/7)*ease((4-.5*q-w.age)/.9)*ease((84-44*r-far)/8)*ease((ahead+12+6*q)/5):0
+ return w.power*max(.5*passes,greeted)
 }
+// How far the arms go up for that. Three in ten do not wait to be greeted.
+export const raises=(hail:number,phase:number)=>part(phase*6.3)<.3?ease(2*hail):ease(2*hail-1)
+// Who got up for the salute sits down again for the lap, one after the other. A few stay as they are.
+export const seatedAgain=(m:Mood,phase:number)=>m.sits<0||part(phase*5.31)<.10?1:1-ease((m.sits-.3-1.7*part(phase*2.93))/.9)
 export type Names=Record<string,number>
 export function actor(poses:string[]){
  const N:Names={};poses.forEach((p,i)=>N[p]=i)
@@ -151,14 +160,23 @@ export function actor(poses:string[]){
   }
   // Somebody rides in, or the prizes are given. Each joins at a moment of their own.
   if(m.claps>0){
-   const w=n.act==='flag'?0:joins(m.claps,a)*notices(m,g),hail=hails(m,g),stays=seated&&b<m.stands?ease((m.rose-gather*b)/.8):0,up=seated?max(stays,ease((hail-.28-.24*c)/.26))*((g.who??0)%2?1:free):1
+   const w=n.act==='flag'?0:joins(m.claps,a)*notices(m,g),hail=hails(m,g),arms=raises(hail,g.phase),stays=seated&&b<m.stands?ease((m.rose-gather*b)/.8)*seatedAgain(m,g.phase):0,wave=n.act==='flag'?0:inTheWave(m.ola,g),up=seated?(g.who??0)%2?max(stays,wave,ease(2*hail)):max(max(stays,wave,ease(2*hail))*free,arms):1
    if(w>0||up>0){
     if(seated&&up>0){over(o,N.rise,min(1,3.2*up*(1-up)*1.2));over(o,N.stand,up*up*(3-2*up))}
     claps(o,n,now,w*(seated?1-up:n.act==='rail'?ease(m.rose/.8):1),!seated);if(seated)claps(o,n,now,w*up,true)
     o.cheer=max(o.cheer,(.30+.30*ease(m.rose)+.12*sin(now*1.3+g.phase*4))*w);o.look*=1-w
-    // He rides by, or waves to them: arms go up, and some hop.
-    if(hail>.1&&up>.5){const e=ease((hail-.12-.70*h[6])/.18);if(e>0&&!n.child){over(o,h[0]<.42?N.raise_:h[0]<.62?N.pump:h[2]<.2?N.sphone:N.raise_,e*(h[0]<.62?1:.45+.55*ease(1.5*sin(now*2.1+g.phase*4))));o.cheer=max(o.cheer,.85*e);if(c<.4)o.bounce=.05*e*abs(sin(now*(5.2+1.2*a)+g.phase))}}
-    if(g.linen&&m.time>0&&up>.5)over(o,N.raise_,ease((m.time-1-9*c)/2))
+    // He rides by, or greets them. Those with a scarf hold it up, a few film it, and arms go up. Every other
+    // one has hands together on the card and claps here, for as long as the card is near.
+    if(hail>0&&up>.3){
+     const e=ease(up*2-.6),odd=(g.who??0)%2===1
+     if(g.waves==='phone')over(o,N.sphone,e*ease(2*hail))
+     else if(g.waves==='scarf')over(o,N.raise_,e*arms)
+     else if(arms>0&&(!odd||free>.5&&h[0]<.45))over(o,h[0]<.24?N.pump:N.raise_,e*arms*(h[2]<.5?1:.62+.38*sin(now*3.1+g.phase*4)))
+     o.cheer=max(o.cheer,(.55+.35*arms)*e*ease(2*hail));if(c<.5)o.bounce=.06*arms*e*abs(sin(now*(5.2+1.2*a)+g.phase));o.sway+=.05*arms*e*sin(now*4+g.phase*9)
+    }
+    // Arms go up with the wave, and come down with it.
+    if(wave>0&&!n.child){over(o,N.raise_,wave*(seated?ease(up*1.4-.3):1));o.cheer=max(o.cheer,.8*wave)}
+    if(g.waves==='linen'&&m.time>0&&up>.5)over(o,N.raise_,ease((m.time-1-9*c)/2))
     if(m.beat>0&&up>.5)o.sway+=.022*m.beat*sin(PI*(m.time+.08*(b-.5)))
    }
   }

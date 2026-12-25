@@ -11,7 +11,7 @@ import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {picture} from '../view/textures'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
 import {handed} from './crowd-rest'
-import {carrier,heads,unpack,type Couple,type Shape} from './crowd-pack'
+import {carrier,heads,unit,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
@@ -42,6 +42,18 @@ function joined(all:string[]){
  const out=[...all]
  for(const p of packs()){p.frame.poses=new Int16Array(all.length+packs().reduce((n,q)=>n+q.names.length,0)).fill(-1);p.names.forEach((n,i)=>{p.frame.poses[out.length]=i;out.push(p.who+' '+n)})}
  return out
+}
+// The light level has twenty corners for a hand, and between them the palm, the thumb and the fingers become one
+// lump, as large as a face when the arms are up. Around the line from the wrist to the finger tips it is made as
+// slim as the hand looks from afar.
+export function slim(l:{n:number,position:Int16Array,skin:Uint8Array},joints:ArrayLike<number>,to:Int16Array,at:number){
+ const lines=[0,1].map(side=>{const c=[0,1,2].map(e=>joints[(12+side)*3+e]*unit),f=[0,1,2].map(e=>joints[(16+side)*3+e]*unit-c[e]),n=hypot(f[0],f[1],f[2]);return {c,a:f.map(x=>x/n)}})
+ for(let i=0;i<l.n;i++){
+  let b=0;for(let e=1;e<3;e++)if(l.skin[i*8+4+e]>l.skin[i*8+4+b])b=e
+  const bone=l.skin[i*8+b];if(bone<12||bone>19)continue
+  const {c,a}=lines[bone&1],d=[0,1,2].map(e=>l.position[i*4+e]-c[e]),t=d[0]*a[0]+d[1]*a[1]+d[2]*a[2]
+  for(let e=0;e<3;e++)to[at+i*4+e]=c[e]+.94*t*a[e]+.60*(d[e]-t*a[e])
+ }
 }
 const keyOf=(g:Guest)=>g.figure??g.sheet+g.who
 const twoOf=(g:Guest)=>g.job?undefined:g.sheet==='rail'?couples.get(g.who??0):undefined
@@ -101,6 +113,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   position.set(q.position,v*4);uv.set(q.uv,v*2);skin.set(q.skin,v*8);face.set(q.face,v*8)
   const run=[k];for(const i of q.full)index[k++]=i+v;run.push(k-run[0],k);for(const i of q.lite)index[k++]=i+v;run.push(k-run[2]);v+=q.n
   const l=q.far;position.set(l.position,v*4);uv.set(l.uv,v*2);skin.set(l.skin,v*8)
+  slim(l,q.joints,position,v*4)
   // Where the others keep the movements of the face, the light level keeps its slope.
   for(let i=0;i<l.n;i++){const w=l.position[i*4+3]+32768,x=(w>>8)/127.5-1,z=(w&255)/127.5-1,y=1-abs(x)-abs(z),t=max(0,-y),X=x-(x>=0?t:-t),Z=z-(z>=0?t:-t),d=127/hypot(X,y,Z);face.set([X*d,y*d,Z*d],(v+i)*8)}
   run.push(k);for(const i of l.index)index[k++]=i+v;run.push(k-run[4]);runs.push(run);v+=l.n
@@ -133,7 +146,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   bool light=what_>7.5;kind_=light?what_-8.:what_;float third=SLOT(63).w;if(third>0.&&third<1.&&(grit(gl_FragCoord.yx+vec2(37.,113.))<third)!=light)discard;
   if(light){
    vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb);
-   if(kind_<.5){if(rest_.y<-.04&&own_<.5)s_.rgb=trousers_(s_.rgb,SLOT(59).w);vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.9*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
+   if(kind_<.5){if(rest_.y<-.04&&own_<.5)s_.rgb=trousers_(s_.rgb,SLOT(59).w);vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
    lean_=normalize(slant_);vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
@@ -150,7 +163,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
    if(alt.w>.5&&own_>.1){float t=weave_(q,alt.w,cut.z,px);dye.rgb=mix(dye.rgb,alt.rgb,t);if(alt.w>8.5)lean_=normalize(lean_-vec3(0.,.55*sin(6.2831853*(q.y/.058+.5))*(1.-smoothstep(.01,.03,px)),0.)*step(q.z,.5));}
    bunch=cut.w*bunch_(q,rest_,px);vec3 g=crease_(q,rest_,cut.z);bool torso=q.z<.5||rest_.y<-.04;
    vec3 along=torso?vec3(0.,1.,0.):vec3(0.,.748,-.663*sign(rest_.z)),across_=abs(lean_.x)>.55?vec3(0.,0.,1.):vec3(1.,0.,0.);
-   lean_=normalize(lean_-bunch*3.8*(g.x*across_+g.y*along));dark_=1.+1.9*bunch*min(0.,g.z+.06);
+   lean_=normalize(lean_-bunch*2.2*(g.x*across_+g.y*along));dark_=1.+1.35*bunch*min(0.,g.z+.06);
   }
   diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
   if(kind_>1.5&&kind_<2.5){

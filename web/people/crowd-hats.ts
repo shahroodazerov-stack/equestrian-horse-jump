@@ -144,7 +144,7 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  uniform sampler2D neckTable;float pose_;
  vec3 neckOf(float k){int i=int(k+.5)+int(cell.x+.5);return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}`,`
   vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x),eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
-  float size=abs(trait.z),flip=sign(trait.z),seated=cell.w,up_,rise_,back_=step(1.5,mod(hold.w,4.));pose_=act(seated*${frontRow.toFixed(2)}*(1.-back_),up_,rise_);rise_*=back_*seated;
+  float size=abs(trait.z),flip=sign(trait.z),seated=cell.w,up_,rise_,back_=step(1.5,mod(hold.w,4.));pose_=act(seated*${frontRow.toFixed(2)}*(1.-back_),up_,rise_);rise_*=back_*seated;pose_=min(pose_,4.);
   float rest_k=seated>.5&&hold.w>3.5?restAt(hold.w,trait.y):0.,stands=seated*step(3.5,pose_),bad=step(2.5,pose_)*step(pose_,3.5),first=trait.x*8.;if(seated>.5)first=${seatFirst('rest_k')};
   vec3 n0=neckOf(first);
   // Hands at the face or arms in the air: these pictures have no neck of their own, so that of one who claps is taken.
