@@ -27,8 +27,8 @@ let n:Night|undefined,then:(()=>void)|undefined,seen='',set:Stage|undefined,play
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen===id)f()},ms))}
 // Shown where the barn is drawn at all: not on the smallest setting, and in software only for whoever has asked for everything.
 const can=()=>!shut&&!low()&&!!app.view&&(!app.view.software||app.cfg.quality===3)
-gate.open=on=>{
- const q=can()?nightOf(app.disk?.career):undefined;if(!q||q.key===seen||app.screen===id)return false
+gate.open=(on,night)=>{
+ const q=can()?night??nightOf(app.disk?.career):undefined;if(!q||q.key===seen||app.screen===id)return false
  n=q;then=on;seen=q.key;open();return true
 }
 function open(){
@@ -52,11 +52,11 @@ function says(k:Said,loud:number,pan:number){
 }
 async function build(mine:number){
  try{
-  const v=app.view,models=v?.models(),c=app.disk?.career;if(!models||!c)throw Error('No picture of the yard')
-  const all=stalls(c),i=all.list.findIndex(s=>s.horse.id===n!.horse.id),me=all.list[i] as Stall,mood=moodOf(lifeIn(me,n!.at),n!.at),look=dressed(me.horse,n!.at)
+  const v=app.view,models=v?.models(),c=app.disk?.career,g=n!.guest;if(!models||g===undefined&&!c)throw Error('No picture of the yard')
+  const all=stalls(g===undefined?c:undefined),i=g??all.list.findIndex(s=>s.horse.id===n!.horse.id),me=all.list[i] as Stall,mood=moodOf(lifeIn(me,n!.at),n!.at),look=dressed(me.horse,n!.at)
   const [s]=await Promise.all([stage(v.r,models,app.idle,{low:false,rich:app.cfg.quality===3||app.cfg.quality!==1&&!v.software,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
-  set=s;const p=await coming(s,{look,who:{seed:mood.seed,lively:mood.lively},body:bodyIn(me,true),others:besides(all,i,q=>dressed(q.horse,all.at)),leather:look.leather==='black'?'black':'oak',won:n!.won,few:v.software,still:app.cfg.reduced,say:(k,l,pan)=>{if(showing)says(k,l,pan)}})
+  set=s;const p=await coming(s,{look,who:{seed:mood.seed,lively:mood.lively},body:bodyIn(me,all.saved),others:besides(all,i,q=>dressed(q.horse,all.at)),leather:look.leather==='black'?'black':'oak',won:n!.won,few:v.software,still:app.cfg.reduced,say:(k,l,pan)=>{if(showing)says(k,l,pan)}})
   if(mine!==turn){p.dispose();return}
   play=p;await s.ready().catch(()=>{});if(mine===turn){running=true;app.lastView=0}
  // Without the picture the show is left as it always was.

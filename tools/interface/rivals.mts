@@ -18,8 +18,9 @@ const rows=places.map((p,at)=>{
   if(r.result.status===1&&!r.events.some(e=>e.type===7||e.type===8))pool.push({round:[k,horse,seed,fast,total(r)],rails:owed(r.events)/4})
  }})
  let last=0
- const list=goals[at].map(goal=>{
-  const free=pool.filter(q=>q.round[4]>last+.04),cost=(q:typeof pool[number])=>Math.abs(q.round[4]-goal)+(q.rails?q.rails*.4:0)+(q.round[0]?0:.05),best=free.sort((a,b)=>cost(a)-cost(b))[0]
+ // Whoever is in the first half has all rails up.
+ const list=goals[at].map((goal,i)=>{
+  const free=pool.filter(q=>q.round[4]>last+.04&&(i>many/2||!q.rails)),cost=(q:typeof pool[number])=>Math.abs(q.round[4]-goal)+(q.rails?q.rails*.4:0)+(q.round[0]?0:.05),best=free.sort((a,b)=>cost(a)-cost(b))[0]
   last=best.round[4];return best
  })
  console.log(p.site,pool.length,'rounds.',list.map((q,i)=>`${goals[at][i].toFixed(1)} ${q.round[4]}${'*'.repeat(q.rails)}`).join(', '))

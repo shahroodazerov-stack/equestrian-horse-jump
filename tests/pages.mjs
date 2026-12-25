@@ -45,7 +45,7 @@ const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
 // the test hangs up the lines that come later.
 async function hub(p){
- if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
+ if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
@@ -193,10 +193,12 @@ Object.assign(routes,{'The grey picture':['scanned','stable','yard-wait','wait-s
  'The morning after':['scanned','stable','yard-morning'],'A letter':['scanned','stable','yard-letters']})
 // Three years old, and nobody has sat on it yet.
 Object.assign(routes,{'Before the first rider':['raised','stable','yard-field-page'],'The years of a horse':['raised','stable','yard-field-page','yard-years2'],'The last round at night':['raised','stable','yard-round']})
+// The morning after the first evening. The button to it stands on the page after the jump-off.
+routes['The morning after Paris']=['evening','night-home']
 // Other saves: a mare has foaled this week and there is a light in her box, or
 // she is two, ten or forty-six weeks in foal.
 const saved=(file,...more)=>JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/'+file,...more],{encoding:'utf8',maxBuffer:1e8}).stdout)
-const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46']},read_={}
+const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46'],evening:['../interface/evening.ts']},read_={}
 async function foaled(p,which='foaled'){
  const born=read_[which]??=saved(...saves[which])
  if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
@@ -239,7 +241,7 @@ try{
   // Which texts did not come through content/text? Names belong here, sentences do not.
   const p=await open();await p.goto(base+(base.includes('?')?'&':'?')+'language=xx');await p.waitForSelector('.home')
   const found=new Map()
-  for(const [name,path] of Object.entries({...routes,Career:['career']})){
+  for(const [name,path] of Object.entries({...routes,Career:['else','career']})){
    await visit(p,path)
    for(const line of await p.evaluate(()=>{
     let html=document.querySelector('#ui').innerHTML,before
@@ -473,7 +475,19 @@ try{
     assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
-    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/);await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
+    // Whoever gives up is taken home as well: the way at night, and out of it the morning with the next lesson.
+    await act(p,'retire');await act(p,'retired');await p.waitForSelector('.after');const home=p.locator('.after [data-act=night-home]');assert.match(await home.innerText(),/^Take \w+ home$/i);assert.equal(await at(p),'start');await home.click()
+    for(let i=0;i<40&&!await p.locator('.morning').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(250)}
+    assert.match(await p.locator('.morning').innerText(),/Paris is still open/);assert.equal(await at(p),'lesson')
+    // From here to Rome, and once more: until lesson 2 the horse keeps to the line in each of these rides.
+    await act(p,'morning-show')
+    for(const again of [true,false]){
+     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/,again?'The first ride against the clock':'And the second')
+     await act(p,again?'retry':'leave')
+    }
+    if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+    assert.equal(await p.locator('[data-act=night-home]').count(),0,'Once')
     await act(p,'settings');await act(p,'tab0');assert.match(await helps(),/Club/,'What was lent for Paris is back')
    }else if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
