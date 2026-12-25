@@ -16,7 +16,9 @@ export const seat={
  // half of the saddle was in the picture and the fists were at the edge. For this picture his hands come up into it
  // (web/people/ride-fists.ts, which reads its place here, as web/costume/beside.ts does). Head and trunk are left out of
  // the picture by name (web/saddle-view.ts), so nothing else has to be cut off.
- forward:-.26,up:2.45,near:.2,
+ // In motion the withers rock: at -.26 the white fleece under the saddle came up over the edge for a third of all pictures and
+ // went again, a flash in each stride. Here it is half of that, and the cloth still stands in the picture nearly all the time.
+ forward:-.225,up:2.45,near:.2,
  rest:[.10,2.431], // where his face is then, forward and up
  back:.2,ahead:.32,follow:1, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  rides:1,          // how much of the way of his face up and down a stride. He stands in the irons and takes most of it up in hip and knee himself
