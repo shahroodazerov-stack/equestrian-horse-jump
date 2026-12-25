@@ -89,6 +89,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'props/sheet':[1024,1024,8,0,1,'201db2c2f816bf89'],
  'props/sheet-n':[512,512,8,0,0,'07644d95e1ec2953'],
  'rider/elena':[2048,1536,0,1,0,'ec1646f2d1245ec7'],
+ 'rider/glove':[1024,2048,0,1,0,'7a094cdd87d30fb7'],
  'rider/halvard':[2048,1536,0,1,0,'d33a2d08cceb7420'],
  'rider/luana':[2048,1536,0,1,0,'cddc60c6dfcf45e9'],
  'rider/marcus':[2048,1536,0,1,0,'38608a24f2655b62'],
