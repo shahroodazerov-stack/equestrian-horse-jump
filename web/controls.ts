@@ -93,6 +93,8 @@ export class Input{
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
  use(d:Device){if(d!==this.device){this.device=d;this.changed()}}
+ // The player steers at this moment, with whatever he has in hand.
+ get steering(){return this.held.has('left')||this.held.has('right')||Math.abs(this.pad25.x)>.2}
  clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.lean=0}
  find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)??spare[key]}
  press(k:string,on:boolean,force=false){
