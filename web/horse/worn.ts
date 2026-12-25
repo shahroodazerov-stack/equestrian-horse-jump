@@ -12,7 +12,7 @@ import * as T from 'three'
 // Where a buckle sits on the left side (tools/assets/horse/tack.py), and the way of its strap.
 const buckles:readonly [number,number,number,number,number][]=[
  // ahead, up, way ahead, way up, how strong its bend is
- [1.227,1.805,-.36,.93,1],[1.044,1.885,.29,.96,.8],[1.178,1.900,-.36,.93,.7],[.271,1.236,.0,1,1.2],[.316,1.237,.0,1,1.2],[1.322,1.585,.50,.86,.7],[.418,1.546,-.86,.52,.9]
+ [1.227,1.805,-.36,.93,1],[1.044,1.885,.29,.96,.8],[1.178,1.900,-.36,.93,.7],[1.322,1.585,.50,.86,.7],[.418,1.546,-.86,.52,.9]
 ]
 const f=(n:number)=>{const s=n.toFixed(4);return s==='-0.0000'?'0.0000':s}
 export const wornPars=`
@@ -47,11 +47,9 @@ export const wornLeather=`
    // Knee, calf and seat. The right leg lies a little farther back than the left one.
    float rub_=max(max(NEAR_(.33-.02*side_,1.47,7.5,6.5),.95*NEAR_(.20-.03*side_,1.25+.02*side_,8.,4.6)),smoothstep(1.62,1.70,R.y)*smoothstep(.17,.07,abs(R.z))*exp(-pow((R.x-.02)*4.6,2.)));
    rub_*=clamp(.86+.9*cl,0.,1.);shine_=rub_;tone_*=mix(vec3(1.),vec3(.60,.55,.52),.75*rub_);
-   // Long soft creases where the flap bends round the ribs, and what the girth buckles press through.
+   // Long soft creases where the flap bends round the ribs, softly.
    float c_=1.-abs(2.*dn(vec3(R.x*9.+own_,R.y*52.+R.x*16.,own_))-1.);c_=c_*c_*c_*c_*NEAR_(.27,1.17,5.5,9.);
-   float d_=1.-abs(2.*dn(vec3(R.x*44.-R.y*9.,R.y*7.,own_+3.))-1.);d_=d_*d_*d_*d_*NEAR_(.12,1.50,8.,9.);
-   h_-=.0008*(c_+d_);tone_*=1.-.32*(c_+d_);
-   float press_=NEAR_(.271,1.236,42.,30.)+NEAR_(.316,1.237,42.,30.);h_+=.0010*press_;shine_=max(shine_,.7*press_);tone_*=1.-.14*press_;
+   h_-=.0002*c_;tone_*=1.-.05*c_;
    // Scratches of a zip and of twigs, finer than a millimetre, most of them old.
    if(px<.0024){vec2 q=mat2(.86,.5,-.5,.86)*R.xy;float s0=abs(dn(vec3(q.x*340.,q.y*11.,own_+7.))-.5),s1=abs(dn(vec3(q.y*300.,q.x*13.,own_+9.))-.5);
     float s_=smoothstep(.016,.0,s0)*smoothstep(.55,.75,dn(vec3(q*21.,own_)))+smoothstep(.013,.0,s1)*smoothstep(.62,.80,dn(vec3(q*17.,own_+4.)));s_*=1.-smoothstep(.0008,.0024,px);tone_=mix(tone_,tone_*1.7+.012,.55*min(1.,s_));h_-=.00012*s_;}
@@ -65,7 +63,7 @@ ${buckles.map(([x,y,a,b,s])=>`   wornBuckle(R,at,vec2(${f(x)},${f(y)}),normalize
    // Sweat dries on the girth and breast plate with a pale edge.
    float low_=smoothstep(1.24,1.14,R.y)*step(R.x,.46)+.45*smoothstep(.50,.60,R.x)*step(R.y,1.52)*step(R.x,.90);
    if(low_>0.){float line_=edge_-.0045-.0055*(cl+.5)-.006*fi;float salt_=smoothstep(.0022+px,.0004,abs(line_))*clamp(.4+1.4*cl+1.2*fi,0.,1.)+.30*smoothstep(.0,-.003,line_);
-    tone_=mix(tone_,tone_*.6+vec3(.115,.105,.090),low_*salt_*(.34+.4*wornWork.y));shine_*=1.-.7*low_*salt_;}
+    tone_=mix(tone_,tone_*.6+vec3(.115,.105,.090),low_*salt_*(.10+.45*wornWork.y));shine_*=1.-.7*low_*salt_;}
   }
   // The dye has gone from the edge, most where hands and mouth reach it.
   float bare_=smoothstep(.0020,.0004,edge_)*step(.0001,trim.r)*smoothstep(-.10,.28,cl+.7*fi)*(1.-smoothstep(.0010,.0030,px));

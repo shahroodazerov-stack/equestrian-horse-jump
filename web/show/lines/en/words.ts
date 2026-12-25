@@ -13,6 +13,8 @@ const short=(v:number)=>{const n=Math.round(v*10)/10;return Number.isInteger(n)&
 const tenths=(v:number)=>{const n=Math.round(v*10);return n===5?'half a second':n===1?'a tenth':small[n]+' tenths'}
 // The figure for a number that is written as a word, and 21st for twenty-first.
 const figures=new Map<string,string>(Array.from({length:100},(_,n)=>[[word(n),String(n)],[nth(n),n<21?n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'):nth(n)]] as [string,string][]).flat().filter(([w])=>w&&!/^\d/.test(w)))
+// No caption begins with the figure of a fence: "Five. Six strides after that." Times and 3A stay.
+export const opens=(s:string)=>s.replace(/^\d\d?(?=[ .,?](?!\d))/,n=>{const w=word(+n);return w[0].toUpperCase()+w.slice(1)})
 export const number=(v:string)=>figures.get(v.toLowerCase())
 // These have only a few words each. A phrase with one of them is recorded whole.
 export const inside:ReadonlySet<string>=new Set(['hand','nhand','side','rein','sex','shape'])

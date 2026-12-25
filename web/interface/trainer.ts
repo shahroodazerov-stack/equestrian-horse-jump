@@ -205,7 +205,9 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  }
  // What the clock took. It only leads when nothing fell.
  const clock=()=>{
-  const longer=a.extra>=4?{extra:a.extra.toFixed(0)}:{},pace=s.pace??a.asked,q=costliest(a,pace,'extra' in longer?'ridden':'seconds')
+  // Metres are only blamed if they cost a good part of what is missing: four of them are
+  // half a second and not the reason for being six seconds late across the country.
+  const pace=s.pace??a.asked,late=a.timeFaults?a.seconds-s.course.limit:s.gap??0,longer=a.extra>=4&&a.extra/pace>=late/3?{extra:a.extra.toFixed(0)}:{},q=costliest(a,pace,'extra' in longer?'ridden':'seconds')
   const slow=q&&q.seconds>q.planned/pace+.1?between(q,pace):{before:q&&spot(q.from),after:q&&spot(q.to)}
   if(a.timeFaults)plain([],{over:counted(+a.timeFaults.toFixed(1),'fault'),asked:perMinute(a.asked),...longer,...slow},['overtime',''])
   else if(s.gap&&s.gap>0)plain([],{gap:s.gap.toFixed(2),...(tight&&room(tight)>.15?{fence:tight.fence,spare:cm(room(tight))}:{}),...longer,...slow,...lost()},['behind',''])

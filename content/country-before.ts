@@ -10,9 +10,9 @@ function track(l:Land):Course{
  // Close the loop but leave a gap between the finish and the start.
  const spline=(i:number):P=>{const k=Math.floor(i),t=i-k;return [0,1].map(j=>{const [a,b,c,d]=[-1,0,1,2].map(q=>pts[(k+n+q)%n][j]);return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-a-3*c+d)))}) as P}
  let route:P[]=[],last=spline(0);route.push(last)
- for(let i=1;i<=24000;i++){const q=spline(i/24000*(n-.36));if(len(q,last)>=.55){route.push(q);last=q}}
- const total=length(route),station=(d:number)=>{
-  let i=0;while(i<route.length-2&&d>len(route[i],route[i+1])){d-=len(route[i],route[i+1]);i++}
+ for(let i=1;i<=24000;i++){const q=spline(i/24000*(n-.36)),a=q[0]-last[0],b=q[1]-last[1];if(a*a+b*b>.3&&len(q,last)>=.55){route.push(q);last=q}}
+ const total=length(route),pace=route.slice(1).map((q,i)=>len(route[i],q)),station=(d:number)=>{
+  let i=0;while(i<route.length-2&&d>pace[i])d-=pace[i++]
   const a=route[i],b=route[i+1],w=len(a,b),f:P=[(b[0]-a[0])/w,(b[1]-a[1])/w];return {p:[a[0]+d*f[0],a[1]+d*f[1]] as P,f}
  }
  // How far the heading turns over forty metres either side.

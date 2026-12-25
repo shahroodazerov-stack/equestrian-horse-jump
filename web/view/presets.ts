@@ -2,6 +2,7 @@
 // picture costs stands here once. low and rich are the two questions that the
 // builders of a venue ask since the first version. A department that wants a
 // finer step adds a column and reads it from presetOf.
+import {autoStep} from './auto'
 // How often the passes of the lens look at the picture.
 export type Passes={
  samples:number, // for each pixel along an edge. With 2 the grass before the lens turns harder
@@ -31,9 +32,12 @@ export const presets={performance,balanced,cinematic}
 // Without a graphics card Balanced has never had the effects of the lens.
 const plain:Preset={...balanced,rich:false}
 // In the order of the setting: Auto, Performance, Balanced, Cinematic. Auto
-// gives a graphics card the full picture and then lowers the resolution, and
-// without a card it draws the least.
-export const presetOf=(quality:number,software:boolean):Preset=>quality===1||quality===0&&software?performance:quality===2?software?plain:balanced:cinematic
+// begins with what auto.ts expects of the card and then lowers the resolution,
+// and without a card it draws the least.
+export const presetOf=(quality:number,software:boolean):Preset=>{
+ if(quality===0)return software?performance:[cinematic,balanced,performance][autoStep()]
+ return quality===1?performance:quality===2?software?plain:balanced:cinematic
+}
 // For callers that only know the two questions.
 export const presetFor=(low:boolean)=>low?performance:cinematic
 export const sharpness=(p:Preset,ratio:number)=>Math.min(p.scale[1],Math.max(p.scale[0],ratio))

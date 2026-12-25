@@ -1,11 +1,12 @@
 // What the pages of the career say about days, places and fences has to be so.
 import {strict as ok} from 'node:assert'
 import {reason} from '../../web/career/level'
-import {session} from '../../web/career/training'
+import {reason as why,session} from '../../web/career/training'
+import {Ends} from '../../content/ride-events'
 import {found} from '../../web/career'
 import {stamp} from '../../web/rivals'
 import {tip} from '../../content/strength'
-import type {Memory} from '../../web/career/facts'
+import type {Memory,Round} from '../../web/career/facts'
 import type {Entry} from '../../web/career/home/weeks'
 ;(globalThis as {document?:unknown}).document??={getElementById:()=>({addEventListener(){}}),addEventListener(){},querySelector:()=>null}
 const {on}=await import('../../web/career/pages/home')
@@ -26,4 +27,10 @@ const after=(more:object)=>session(c,{v:1,facts:[{k:'round',at:stamp(1,y.week)-1
 const spot=(n:number)=>[{n,kind:'upright'}]
 ok.equal(after({end:3}),'Out in Athens');ok.equal(after({end:3,rails:spot(4)}),'Out in Athens');ok.equal(after({end:4,stops:spot(5)}),'Out in Athens')
 ok.equal(after({end:2,stops:spot(5)}),'Out in Athens at fence 5');ok.equal(after({end:8,fell:spot(7)[0]}),'Out in Athens at fence 7')
+// Out twice on one weekend: the day at home speaks of the last one with a known fence.
+const out=(o:Partial<Round>)=>({k:'round',end:Ends.Refusals,...o}) as Round,named=(...q:Round[])=>why(q,[])?.o.n
+ok.equal(named(out({stops:[{n:3} as never]}),out({stops:[{n:8} as never]})),8)
+ok.equal(named(out({fell:{n:6} as never}),out({end:Ends.WrongFence})),6)
+ok.equal(named(out({end:Ends.WrongFence}),out({stops:[{n:4} as never]})),4)
+ok.equal(named(out({end:Ends.WrongFence})),0)
 console.log('Days, places and fences are what the calendar and the round say')
