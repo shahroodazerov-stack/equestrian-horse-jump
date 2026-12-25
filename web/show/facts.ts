@@ -82,6 +82,8 @@ export type Facts={
  halted?:boolean
  // Fences in a row that have stayed up since she asked for three.
  kept?:number
+ // No foot in the water since the last pole fell.
+ dryfoot?:boolean
  // Over the round of the one who rides after you: where in it, whether you are in front, whether
  // he can still catch the leader after a rail, and what becomes of it.
  scene?:'in'|'rail'|'near'|'end',front?:boolean,chance?:'gone'|'open',close?:boolean,fate?:'takes'|'holds'|'passes'|'behind'

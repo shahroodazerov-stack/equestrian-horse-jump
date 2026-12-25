@@ -8,7 +8,7 @@ import {upset} from './upset'
 
 const p={site:3,seed:5,count:24},gp=grandPrix(en,p),wrong:string[]=[],ok=(good:boolean,what:string)=>{if(!good)wrong.push(what)}
 let bad=0,asked=0,done=0,ended=0
-for(const r of [.9,.5,.4].flatMap((wild,k)=>upset(en,gp,p.seed+k,wild).rounds)){
+for(const r of [.9,.5,.4,.4,.5].flatMap((wild,k)=>upset(en,gp,p.seed+k,wild).rounds)){
  const said=comment(en,r.course,{...r.sit,rider:{...r.sit.rider,you:true}},r.seed,r.reader.moments,fresh(),14,rest(r.sit)).said,end=r.reader.moments.at(-1)!.tick
  // Standing or down, in the order of the landings, up to a tick.
  const fences=(to:number)=>r.reader.jumps.filter(j=>j.land&&j.land<=to),lost=(j:{down:boolean,wet:boolean})=>j.down||j.wet
