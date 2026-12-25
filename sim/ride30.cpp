@@ -79,7 +79,10 @@ struct State{
  // Seconds since he changed the gait and out of which one, and how near the canter is to dying
  // under a rider who does not carry it, 0 to 1. A leg brings it back.
  float changed,before,fades; //186
- float spare[3]; //189
+ // How well this jump came together, 0 to 1: distance, balance, power, and a rider who goes with him
+ // and gives. It stands from the take-off on, and rings out after the landing.
+ float together; //189
+ float spare[2]; //190
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -647,6 +650,7 @@ void launch(int i,float off,float align,float will,int why){
  }
  w.spareCare=max(0.f,w.spareCare-extra*3.2f);
  s.can=can;s.need=need;s.under=under;s.push=a.push;s.off=off;s.will=will;
+ s.together=s.gait<3?0:ease(.62f,.14f,fabsf(off))*ease(.58f,.86f,s.balance)*ease(helps(0)?.35f:.50f,.82f,s.imp)*ease(.30f,0,w.ahead);
 
  Report&r=w.report[w.slot];r={};
  r.index=i;r.off=off;r.call=off<-.35f?0:off>.45f?2:1;
@@ -1204,6 +1208,7 @@ void fold(){
  const bool with=own&&w.behind<.12f&&w.ahead<.12f&&took<.12f;
  w.heavyHind=follow(w.heavyHind,with?-tune.foldRight:tune.foldLate*w.behind+.13f*soon,1.1f);
  w.heavyFore=follow(w.heavyFore,with?-tune.foldRight:.12f*took+.05f*w.behind+.05f*w.ahead,1.1f);
+ s.together=min(s.together,ease(.55f,.12f,max(own?w.behind:0.f,mouth)));
  r.mouth=max(r.mouth,mouth);r.fold=w.ahead>w.behind?w.ahead:-w.behind;
 }
 struct Bob{float height,pitch;};
@@ -2249,6 +2254,7 @@ s.reach=s.air<0?0:wave(s.air);
   else if(t>=0)emit(EarlyFinish,n-1);
   if(s.elapsed>2*s.limit&&!s.status)end(4,s.tick);
  }
+ if(s.air<0)s.together=max(0.f,s.together-dt*(s.rails[w.active>=0?w.active:0]?2.f:.4f));
  // The gallop is a fast canter: nothing changes there. A ride begins with a gait he has had for long.
  if(min(3.f,s.gait)!=min(3.f,had)){s.before=min(3.f,had);s.changed=0;}else s.changed+=dt;
  return count;

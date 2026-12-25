@@ -4,6 +4,7 @@ import {backlot} from '../rig-canvas'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
+import {raised} from '../../content/classes'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {packAssists,presets} from '../../content/ride-events'
 import {Rider,skills} from '../../tools/riding/players'
@@ -20,7 +21,7 @@ setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 const help=packAssists(presets.club,30),wasm=new WebAssembly.Module(readFileSync('public/ride30.wasm')),version=30
 let fell=0,other=0
 for(const [k,site] of [1,4,7,12,18,23].entries()){
- const c=visit(coursesAt(site)[k%3],site,0,stops[site].sand)
+ const c=visit(raised(coursesAt(site)[k%3],160),site,0,stops[site].sand)
  // Another year: three poles where there are boards today, boards where there is a filling.
  const then=builtOf(c).map((row,i)=>{
   const g=c.g[i];if(g.k!==1)return []

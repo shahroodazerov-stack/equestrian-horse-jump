@@ -13,7 +13,7 @@ import {asksLeg,Quiet} from '../../web/ride/cue'
 import {coreFile,newest} from '../../web/riding-core'
 import type {Controls} from '../../web/sim'
 assert.equal(newest(0),30);assert.equal(newest(2),30)
-const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(30))),paris=coursesAt(5).find(c=>c.id==='gp5m')!
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(30))),paris=coursesAt(5).find(c=>c.id==='gp105m')!
 const at=(cm:number,help:number,seed=1)=>new Core(wasm,raised(paris,cm),{traits:{...neutral,...entitled(cm)},fatigue:0,start:3,ground:{grip:1,deep:0},seed})
 // ---- Who does more goes clear more often ------------------------------------------------
 const rides=(who:keyof typeof skills,cm:number,n=12)=>{let ok=0,rails=0;for(let i=0;i<n;i++){const r=round(raised(paris,cm),skills[who],{seed:i+1,traits:who==='near'?topHorse:entitled(cm)});ok+=+clear(r);rails+=r.rails}return {ok:ok/n,rails:rails/n}}
@@ -41,7 +41,7 @@ assert.equal(page.ask(big,state({}),1,presets.guided,true),'leg');assert.equal(n
 // ---- A wrong fence ------------------------------------------------------------------------------
 // The first fence stands somewhere else than he thinks, so the first one he jumps is the second.
 {
- const course=raised(paris,100),far=course.g.map((g,i)=>i===1?{...g,p:[g.p[0]>0?-30:30,50] as typeof g.p}:g)
+ const course=raised(paris,100),far=course.g.map((g,i)=>i===1?{...g,p:[g.p[0]>0?-18:18,36] as typeof g.p}:g)
  const wrong=(help:number)=>{
   const c=new Core(wasm,{...course,g:far},{traits:{...neutral,...entitled(100)},fatigue:0,start:3,ground:{grip:1,deep:0},seed:1}),s=c.state,r=new Rider(course,skills.pace,'1');let cost=0
   while(!s[29]&&!cost&&s[0]<120*40){const m=r.ride(s);m[6]=help as never;c.step(m,e=>{if(e.type===Happens.WrongWay)cost=s[27]||99})}
