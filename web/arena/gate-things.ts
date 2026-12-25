@@ -4,8 +4,8 @@
 import * as T from 'three'
 import {arc,Craft,gilt,iron,lamp,M,painted,pantiles,type Mat,type P2,type P3} from './fences-craft'
 import {spareWings,stripes} from './fences'
-import {grow,limb} from './planters-trees'
-import {pot,type G} from './planters'
+import {grow,limb,stonePine} from './planters-trees'
+import {fronds,pot,type G} from './planters'
 const {PI,sin,cos,min,max,round,abs,hypot,floor}=Math
 export const cloth=(c:number,glow=.03)=>M('canvas',c,{rough:.88,wear:.12,glow}),timber=(c=0x9a7650,wear=.75)=>M('oak',c,{rough:.75,wear}),steel=M('zinc',0xaab2b5,{rough:.42,metal:.65,wear:.5}),black=iron(0x1d2124),rubber=M('rust',0x1d1c1b,{rough:.95,wear:.1}),hide=(c=0x4a2516)=>M('glaze',c,{rough:.42,wear:.15})
 const rope=M('reed',0xd9cba6,{rough:1,wear:.1})
@@ -190,13 +190,14 @@ export const limeWall=(g:G)=>{
 export type Stem='olive'|'pine'|'palm'|'gum'
 export const stem=(kind:Stem)=>(g:G)=>{
  const {k,l,r}=g
- if(kind==='palm'){const m=M('bark',0x9a7a56,{wear:.1}),n=15;for(let i=0;i<n;i++){const y=i*.38,x=.10*(y/5)**2;k.turn(m,[[.24,0],[.30,.06],[.265,.30],[.22,.40]],x,y,0,{n:14,ry:i*.7});for(let j=0;j<7;j++){const a=j*.9+i*.45;k.box(m,x+.27*cos(a),y+.17,.27*sin(a),.10,.17,.05,{ry:-a+PI/2,rx:-.35,b:.01})}}return}
+ if(kind==='palm'){const m=M('bark',0x9a7a56,{wear:.1}),n=15;for(let i=0;i<n;i++){const y=i*.38,x=.10*(y/5)**2;k.turn(m,[[.24,0],[.30,.06],[.265,.30],[.22,.40]],x,y,0,{n:14,ry:i*.7});for(let j=0;j<7;j++){const a=j*.9+i*.45;k.box(m,x+.27*cos(a),y+.17,.27*sin(a),.10,.17,.05,{ry:-a+PI/2,rx:-.35,b:.01})}}fronds(g,.12,n*.38+.05,0,2.3,17);return}
  // An old olive is three stems that grew into one, with holes between them.
  if(kind==='olive'){const m=M('bark',0xa59a86,{wear:.2});for(let i=0;i<4;i++){const a=i*1.65,o=(t:number,q:number,y:number):P3=>[q*cos(a+t)-.10*y,y,q*sin(a+t)];limb(k,m,[o(0,.30,0),o(.5,.20,.42),o(1.1,.17,.95),o(1.6,.22,1.45),o(1.9,.36,2.05)],.20,.09,9,{roots:.55,dark:.2})}for(const [y,a] of [[.55,1.0],[1.15,2.6]] as const)k.ball(M('bark',0x4a4036,{wear:0}),.22*cos(a)-.1*y,y,.22*sin(a),[.07,.13,.07],8);grow(g,[-.16,1.2,0],2.35,1.75,{kind:'olive',stems:3,flat:.62,size:.9});return}
  const m=M('bark',{pine:0x86634e,gum:0xc9bda8}[kind],{wear:.05}),R={pine:.30,gum:.34}[kind]
  const p:P3[]=kind==='pine'?[[0,0,0],[-.05,1.2,0],[-.16,2.6,.02],[-.34,4.0,.04],[-.6,5.6,.05]]:[[0,0,0],[.04,1.0,0],[-.05,2.2,.03],[-.32,3.5,.0],[-.62,4.9,-.05]]
  limb(k,m,p,R,R*.42,14,{roots:.5,dark:.25})
- if(kind==='pine'){for(const [y,a] of [[2.9,2.6],[3.6,3.5]] as const)k.rod(m,[-.2,y,0],[-.2+.5*cos(a),y+.12,.4*sin(a)],.05,.02,6)}
+ // Its roof is above the picture for whoever stands beside it, and in the sky for whoever comes up the lane.
+ if(kind==='pine'){for(const [y,a] of [[2.9,2.6],[3.6,3.5]] as const)k.rod(m,[-.2,y,0],[-.2+.5*cos(a),y+.12,.4*sin(a)],.05,.02,6);stonePine(g,4.3,2.9,[-.6,5.5,.05])}
  // Long strips of old bark hang where the new one has pushed them off, and lie at the foot.
  if(kind==='gum'){const b=M('bark',0x8f7256,{wear:0});for(let i=0;i<9;i++){const a=.4+i*2.4,y=1.5+.32*(i%6),n=.6+.12*(i%4),q=R*(1-.11*y);limb(k,b,[[q*cos(a)-.02*y,y,q*sin(a)],[(q+.03)*cos(a+.05)-.02*y,y-n*.5,(q+.03)*sin(a+.05)],[(q+.10)*cos(a+.02),y-n,(q+.10)*sin(a+.02)]],.022,.006,4)}for(let i=0;i<7;i++){const a=i*2.4,q=.55+.12*(i%4);limb(k,b,[[q*cos(a),.02,q*sin(a)],[q*cos(a+.35),.035,q*sin(a+.35)],[q*1.15*cos(a+.7),.018,q*1.15*sin(a+.7)]],.020,.008,4)}for(let i=0;i<34;i++){const t=(i*.618)%1,a=i*2.4,q=.25+.7*r();l.twig('oliveT',-1.0-1.5*t+q*cos(a)*.5,4.95+.35*t-.15*r(),q*sin(a),[cos(a)*.3,-1,sin(a)*.3],1.2+.5*r(),i,{sag:.1})}k.rod(m,[-.42,3.9,0],[-2.3,4.75,-.1],.10,.03,8)}
 }
