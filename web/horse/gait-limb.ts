@@ -18,9 +18,14 @@ export const curl=(gaits:Gaits,fore:boolean,long=false)=>1-(long?fore?.68:.34:fo
 export const folding=(x:number)=>1-.72*smooth((x-.72)/.42)
 // The heel comes up while the toe still bears, as soon as the leg behind him gets too short:
 // the hoof rolls over its toe and leaves the ground standing almost upright. x is where the
-// foot is, high its height over the ground. From there on the curl of the core takes over.
-export const rollOver=(fore:boolean,x:number,high:number,flex:number)=>
- .88*smooth(((fore?.46:-1.02)-x)/(fore?.50:.54))*(1-smooth((high-.01)/.15))*(1-smooth(flex/1.1))
+// foot is, high its height over the ground. He keeps the heel down for three quarters of the
+// stance: while the fetlock is down (fetlock.ts) the leg is long enough for it. From there on the curl of the core takes over.
+// At a gallop he begins sooner, or it would be a snap, and so does a leg that is too short for
+// where its hoof stands (short in fetlock.ts).
+export const rollOver=(fore:boolean,x:number,high:number,flex:number,speed=0,short=0)=>{
+ const fast=Math.max(smooth((speed-6.3)/3),short)
+ return .88*smooth(((fore?.39+.07*fast:-1.13+.11*fast)-x)/((fore?.47:.45)+(fore?.04:.09)*fast))*(1-smooth((high-.01)/.15))*(1-smooth(flex/1.1))
+}
 // The second forefoot of a landing comes down 25 cm farther on than the first, and from version
 // 23 on the core brings it there within two ticks of the touch. In the picture it has set out for
 // that place in the last tenth of a second of the flight. time is nought at the touch.
