@@ -396,10 +396,16 @@ export const anchors=(t:C=[.022,.024,.028],stock:C=[.40,.27,.14],buoys:readonly 
  s.put(2.4,1.15,0,k=>{for(let i=0;i<(s.low?7:15);i++){const x=-1.7+3.4*i/(s.low?7:15),z=.34*sin(x*2.1);k.box(x,.10,z,.30,i%2?.07:.17,i%2?.17:.07,L.plain,t,-.5*cos(x*2.1))}});for(const [x,z,r,i] of [[.75,1.0,.30,0],[2.95,.75,.36,1],[4.9,.6,.32,0]] as const)s.put(x,z,0,k=>{round_(k,0,r*.86,0,r,r,r,L.plain,buoys[i],n_(s,14,8),n_(s,9,6));turned(k,0,0,[[.05,r*1.8],[.05,r*2.1],[.01,r*2.12]],6,L.plain,t)})
  for(let i=0;i<3;i++)s.bed(1.0+i*1.2,1.55,.75)
 }
-// Pumpkins for a giant's harvest supper.
+// The weighing of the pumpkins: one that took the prize, as wide as a cart wheel, the others round it as they came off
+// the wagon, orange, slate and cream, on straw. (They were two and a half metres wide once: beach balls.)
 export const pumpkins=(c:readonly C[]=[[.70,.205,.018],[.74,.30,.030],[.66,.15,.012]]):Wing=>s=>{
  const ids=new Map<number,number>(),one=(k:Kit,r:number,t:C)=>gourd(k,r,t,(ids.get(r)??(ids.set(r,ids.size+1),ids.size))*2.7,k.far?0:s.low?1:2)
- s.put(1.45,0,.3,k=>one(k,1.28,c[0]));s.put(1.35,-.05,1.2,k=>one(k,.80,c[1]),{up:1.57});s.put(3.15,-.25,.8,k=>one(k,.88,c[2%c.length]));s.put(2.75,1.15,1.9,k=>one(k,.46,c[1]));s.put(.55,1.25,0,k=>one(k,.36,c[2%c.length]));for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.55,.7)
+ const slate:C=[.235,.285,.235],cream:C=[.58,.47,.285],straw_:C=[.50,.385,.175]
+ // Straw shaken out under them, and two bales for a stand.
+ s.put(1.9,.1,0,k=>{for(let i=0;i<(s.low?40:260);i++){const x=(s.q()+s.q()-1)*2.1,z=(s.q()+s.q()-1)*1.25,a=s.q()*tau,l=.16+.22*s.q(),y=.02+.07*s.q();k.beam([x-l*cos(a),y,z-l*sin(a)],[x+l*cos(a),y+.05*s.q(),z+l*sin(a)],.012,L.plain,tone(straw_,.7+.6*s.q()))}})
+ s.put(2.55,-.45,.12,k=>{k.box(-.1,.19,.0,.94,.38,.50,L.hay,straw_,.05);k.box(.86,.19,.06,.94,.38,.50,L.hay,tone(straw_,.88),-.12)})
+ for(const [x,z,r,t,turn,up,tip] of [[1.45,.10,.86,c[0],.3,0,0],[2.62,-.42,.42,c[1],1.2,.36,0],[3.44,-.36,.38,slate,.8,.36,0],[2.42,.62,.44,c[2%c.length],2.0,0,.35],[3.08,.62,.33,cream,.4,0,0],[.62,.86,.29,slate,1.7,0,0],[1.72,1.18,.31,c[1],2.6,0,1.2],[2.95,1.14,.22,c[0],.9,0,0],[1.10,1.30,.20,cream,.2,0,0],[2.22,1.36,.19,c[2%c.length],1.1,0,.6],[.52,.36,.21,c[1],2.2,0,0],[3.66,.42,.25,c[1],1.4,0,0],[3.52,1.06,.17,slate,.5,0,0]] as const)s.put(x,z,turn,k=>one(k,r,t),{...(up?{up}:{}),...(tip?{tip}:{})})
+ for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.75,.6)
 }
 // A white dovecote on its post, taller than anything near it.
 export const dovecotes=(t:C=[.72,.70,.64],cap:C=[.115,.105,.10]):Wing=>s=>{
@@ -419,11 +425,12 @@ export const archOver=(leaf:C=[.070,.125,.026],blooms:readonly C[]=[[.70,.68,.62
   const skin=(u:number,j:number):[P,P]=>{const p=e(u),w=u*PI,v=j/m*tau,h=u*14,f=(.335+.10*(noise(h*1.3,v>PI?5:9)-.5)+.075*(noise(h*2.9+3*cos(v),7+3*sin(v))-.5)),o:P=[-cos(w)*cos(v),sin(w)*cos(v),sin(v)*1.12];return [[p[0]+o[0]*f,p[1]+o[1]*f,o[2]*f],o]}
   for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.face(skin(i/n,j+1)[0],skin(i/n,j)[0],skin((i+1)/n,j)[0],skin((i+1)/n,j+1)[0],L.hedge,leaf,.62);soft(k,from,.1)
   if(!k.far)shoots(k,s.low?420:2100,(_,q)=>skin(q(0),q(1)*m),leaf,3)
-  for(let i=0;i<n_(s,64,30);i++){const p=e((i+.5)/n_(s,64,30)),w=s.q()*tau,c=blooms[Math.floor(i/n_(s,64,30)*9)%blooms.length],r=.38;k.tuft(p[0]*(1+.03*cos(w)),p[1]+r*sin(w)*.7,(i%4?1:-1)*(.30+.12*s.q()),.155,c,i*1.7,1)}
+  // The flowers sit on the leaves in threes, one open and two smaller beside it, all the way round.
+  const heads=n_(s,111,60),bunches=Math.ceil(heads/3);for(let i=0;i<heads;i++){const g=Math.floor(i/3),o=i%3,u=(g+.5+.5*(s.q()-.5))/bunches+(o===1?.010:o===2?-.008:0),[p]=skin(max(.005,min(.995,u)),((g*2.4+(o-1)*.42)/tau*m+m*4)%m);k.tuft(p[0],p[1],p[2],[.150,.105,.080][o]*(.82+.36*s.q()),blooms[Math.floor(u*9)%blooms.length],i*1.7,.85,true)}
   round_(k,0,y0+b+.62,0,.26,.26,.26,L.plain,[.56,.40,.11],14,9);k.box(0,y0+b+.32,0,.14,.3,.14,L.plain,[.56,.40,.11])
  })
- s.put(.52,0,0,k=>{k.box(0,1.3,.42,.12,3.0,.12,L.boards,timber);k.box(0,1.3,-.42,.12,3.0,.12,L.boards,timber);for(let i=0;i<6;i++)k.box(0,.3+i*.46,0,.07,.07,.84,L.boards,timber);k.tuft(0,2.5,0,.42,leaf,3);for(let i=0;i<8;i++)k.tuft(.12*(s.q()-.5),.3+i*.30,.5*(s.q()-.5),.24,i%3?leaf:blooms[i%2],i*2.3)})
- for(const [x,z,e] of [[1.75,.0,1],[3.1,-.3,.72]] as const)s.put(x,z,.0,k=>{k.box(0,.35*e,0,1.05*e,.80*e,1.05*e,L.boards,timber);for(const a of [-1,1])for(const b of [-1,1])k.beam([a*.42*e,.7*e,b*.42*e],[a*.05*e,3.55*e,b*.05*e],.075*e,L.boards,timber);for(let j=1;j<6;j++){const w=.42*e*(1-j/6.6),y=(.7+2.85*j/6.6)*e;for(const f of [-1,1]){k.box(0,y,f*w,2*w,.05*e,.045*e,L.boards,timber);k.box(f*w,y,0,.045*e,.05*e,2*w,L.boards,timber)}}round_(k,0,3.72*e,0,.17*e,.17*e,.17*e,L.plain,[.56,.40,.11],12,8);for(let i=0;i<7;i++)k.tuft(.22*e*cos(i*2.4),(.85+i*.28)*e,.22*e*sin(i*2.4),.27*e,i%3===1?blooms[i%blooms.length]:leaf,i*1.9+x)})
+ s.put(.52,0,0,k=>{k.box(0,1.3,.42,.12,3.0,.12,L.boards,timber);k.box(0,1.3,-.42,.12,3.0,.12,L.boards,timber);for(let i=0;i<6;i++)k.box(0,.3+i*.46,0,.07,.07,.84,L.boards,timber);k.tuft(0,2.5,0,.42,leaf,3,1,true);for(let i=0;i<8;i++)k.tuft(.12*(s.q()-.5),.3+i*.30,.5*(s.q()-.5),.24,i%3?leaf:blooms[i%2],i*2.3,1,true)})
+ for(const [x,z,e] of [[1.75,.0,1],[3.1,-.3,.72]] as const)s.put(x,z,.0,k=>{k.box(0,.35*e,0,1.05*e,.80*e,1.05*e,L.boards,timber);for(const a of [-1,1])for(const b of [-1,1])k.beam([a*.42*e,.7*e,b*.42*e],[a*.05*e,3.55*e,b*.05*e],.075*e,L.boards,timber);for(let j=1;j<6;j++){const w=.42*e*(1-j/6.6),y=(.7+2.85*j/6.6)*e;for(const f of [-1,1]){k.box(0,y,f*w,2*w,.05*e,.045*e,L.boards,timber);k.box(f*w,y,0,.045*e,.05*e,2*w,L.boards,timber)}}round_(k,0,3.72*e,0,.17*e,.17*e,.17*e,L.plain,[.56,.40,.11],12,8);for(let i=0;i<7;i++)k.tuft(.22*e*cos(i*2.4),(.85+i*.28)*e,.22*e*sin(i*2.4),.27*e,i%3===1?blooms[i%blooms.length]:leaf,i*1.9+x,1,true)})
  for(let i=0;i<5;i++)s.bed(.6+i*.72,.95,1.0,0,1.25)
 }
 // —— For the other landscapes ——

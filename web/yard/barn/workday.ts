@@ -36,6 +36,6 @@ export const stands=-256*Math.PI/180
 export const worklamp=(set:Stage,side=-1)=>set.hangLamp(new T.Vector3(feel.at[0],feel.at[1],-side*feel.at[2]).applyAxisAngle(up,stands))
 // After the barn has been given its light.
 export function worklight(set:Stage,d:Daylight,brushed=true){
- if(brushed)worklamp(set)
+ if(brushed){worklamp(set);set.hush(dayIn(d))}
  if(dayIn(d)>0)set.world.userData.mood=mood
 }

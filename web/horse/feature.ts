@@ -43,6 +43,9 @@ function find(e:Entry){
 const recordIn=(e:Entry)=>{const f=find(e);return f&&recordFor(f.y,f.h)}
 // Somebody else's horse has no record. Its name stands for one, always the same.
 const strangerOf=(e:Entry)=>recordOf({id:[...e.horse].reduce((n,a)=>n*31+a.charCodeAt(0)|0,7)%9973,name:e.horse,look:e.mount,sex:0,age:8})
+// A horse that is only a name on a list, as in the row of a prize-giving, stands there as himself too: without this
+// all of them were one horse, and swished one tail.
+export function named(way:Way,horse:string,look:number){const r=strangerOf({horse,mount:look} as Entry);way.seed=r.id;way.manner=styleOf(mountOf(r),r.id)}
 function mannerOf(way:Way,c:Ride['c'],mount?:Ride['mount'],horse=0){
  const e=c.entry
  if(!e){const n=c.circuit?.mount??horse;way.seed=n;way.manner=styles[n]??plain;return}

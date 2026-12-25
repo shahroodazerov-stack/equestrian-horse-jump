@@ -18,7 +18,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,2,1,1,2,3])
  const list=['place','how','real','pull','tilt'].map(name=>{const a=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);g.setAttribute(name,a);return a}),[place,how,real,pull,tilt]=list
  g.instanceCount=0
- const mat=new T.MeshStandardMaterial({name:'Holes',roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide}),clock={value:0},sunAt={value:new T.Vector3(0,1,0)},open=c.mode===2,tone=c.land?biomes[c.land].trailTint:[1,.95,.85],late=c.land==='autumn',earth={value:new T.Vector3(tone[0]*(late?.165:.21),tone[1]*(late?.143:.160),tone[2]*(late?.105:.110))}
+ const mat=new T.MeshStandardMaterial({name:'Holes',roughness:1,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide,forceSinglePass:true}),clock={value:0},sunAt={value:new T.Vector3(0,1,0)},open=c.mode===2,tone=c.land?biomes[c.land].trailTint:[1,.95,.85],late=c.land==='autumn',earth={value:new T.Vector3(tone[0]*(late?.165:.21),tone[1]*(late?.143:.160),tone[2]*(late?.105:.110))}
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{sunAt,weather,earth,clock})
   s.vertexShader=`attribute vec4 place,how,real,pull,tilt;varying vec2 at;varying vec3 eye_;flat varying vec4 own,real_,pull_;flat varying vec4 lie;uniform float clock;\n`+s.vertexShader

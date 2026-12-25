@@ -45,7 +45,7 @@ const pairs:readonly (readonly [Own,Own])[]=[
 ]
 // ---- Places --------------------------------------------------------------------------------
 // The crest at rest, metres ahead of the middle of the horse and its height there.
-const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
+export const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
 // Where the rein enters the fist: along the neck, over the crest, beside it. Both fists stand just before the withers with a
 // hand's width between them, as every trainer tells him.
 const REST={ahead:.40,up:.062,out:.092,wide:.030} // wide: so much more on the flat. The rein goes straight past the neck then and need not go round it
@@ -78,7 +78,7 @@ export function coatOf(horse:SkinnedMesh):Coat{
  const out={wide,bones,weights};known.set(g,out);return out
 }
 // The neck at that length as it stands now: a turn and a place, made of the bones that carry it there.
-function neckAt({bones,weights}:Coat,horse:SkinnedMesh,x:number,out:Matrix4){
+export function neckAt({bones,weights}:Coat,horse:SkinnedMesh,x:number,out:Matrix4){
  const u=clip((x-X0)/CELL,0,NX-1.001),i=Math.floor(u),t=u-i,e=out.elements;e.fill(0)
  for(const [k,f] of [[i,1-t],[i+1,t]])bones[k].forEach((b,n)=>{const m=horse.skeleton.bones[b].matrix.elements,w=f*weights[k][n];for(let c=0;c<16;c++)e[c]+=w*m[c]})
  return out
@@ -205,7 +205,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // Every place of the hand that is in it has its say, the deeper one the more: with the deepest alone the fist leapt to the side
   // where another one became the deepest and its piece of the skin looked another way.
   if(q.skin){
-   const allowed=mix(.002,.004,lies);let sum=0,much=0;way_.set(0,0,0)
+   const allowed=mix(.002,.003,lies);let sum=0,much=0;way_.set(0,0,0)
    for(const [a,b,c] of TOUCH){const lack=-allowed-q.skin.off(p.set(a,b,side*c).applyQuaternion(turn).add(at),side,n),out_=.5*(lack+sqrt(lack*lack+4e-6)),w=out_**4;sum+=w;much+=w*out_;way_.addScaledVector(n,w)}
    if(sum>0)at.addScaledVector(way_.normalize(),much/sum)
   }

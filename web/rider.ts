@@ -24,6 +24,7 @@ import {strandMaterial} from './people/face-strands'
 import {faceShadow,noShade} from './faces/face-shadow'
 import {faceOf,headsOf,lent} from './faces/kin'
 import {boneAll} from './faces/bone'
+import {pressCheeks} from './faces/press'
 import {hasFace} from './faces/meter'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {groomed,shareIn,readGroom,type Groom} from './people/groom'
@@ -69,7 +70,7 @@ export function loadRider(which:number){
  return waiting[which]??=Promise.all([
   // The person in one file, what he wears in the other: tools/assets/people/part.mjs.
   ...['','-suit'].map(n=>new GLTFLoader().loadAsync(`./rider/${people[which]}${n}.glb`).then(withLite)) as [Promise<GLTF>,Promise<GLTF>],photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true),
-  fetch(`./rider/${people[which]}-face.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hands.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hair.bin`).then(r=>r.arrayBuffer()),pattern??=picture('./rider/glove.webp'),pleats??=fetch('./rider/sleeve.bin').then(r=>r.arrayBuffer()).then(readFolds)
+  fetch(`./rider/${people[which]}-face.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hands.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hair.bin`).then(r=>r.arrayBuffer()),pattern??=photo('rider/glove',{near:true}),pleats??=fetch('./rider/sleeve.bin').then(r=>r.arrayBuffer()).then(readFolds)
  ]).then(([body,worn,pigment,relief,shade,sun,face,hands,hair,sheet,folds])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   for(const {scene} of [body,worn])scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
@@ -82,8 +83,10 @@ export function loadRider(which:number){
   if(hard)unhook(hard,fit,model.length)
   capped([...new Set([...parts.values()].map(q=>q.geometry))].filter(g=>g.attributes.skinIndex),bones,fit)
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);const beside=lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry,which);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0,beside)
-  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut};shared(assets[which]!.suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(assets[which]!.suit)
- })
+  pressCheeks(parts.get('skin')!.geometry,parts.get('strand')?.geometry,parts.get('hide')!.geometry,parts.get('hard')?.geometry,fit.face)
+  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
+  shared(assets[which]!.suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(assets[which]!.suit)
+ }).catch(e=>{delete waiting[which];throw e})
 }
 export const riderReady=(which:number)=>!!assets[which]
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})

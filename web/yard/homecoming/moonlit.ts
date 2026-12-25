@@ -9,7 +9,7 @@ import {wrap} from '../barn/seasons'
 export function moonlit(l:Loose){
  // How bright it is. Nought is a horse as he always was.
  const on={value:0},calm={value:0}
- wrap(l.material,'-moonlit',s=>{
+ wrap(l.material,'-moonlit2',s=>{
   s.uniforms.on_ml=on;s.uniforms.calm_ml=calm
   s.fragmentShader='uniform float on_ml,calm_ml;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    // The lamp of the aisle hangs an arm's length over his back, and lay on black hair as white patches with an edge. The more
@@ -25,6 +25,12 @@ export function moonlit(l:Loose){
     // Hair shines across the way it lies: the brightest place is where it stands square between the eye and the sky.
     vec3 H_ml=normalize(S_ml+V_ml);float along_ml=dot(H_ml,normalize(strandT-normal*.12)),band_ml=exp(-6.5*along_ml*along_ml)*smoothstep(-.10,.75,dot(skin_ml,S_ml));
     float furry_ml=(1.-hideHorn)*(1.-.6*hideBare);
+    // A bay was a black horse with blue grains in him as soon as he was past the lamp. The whole front of the barn is lit and gives warm
+    // light back, and in that he is brown. What he has of the sky is less than on a black, and has no grain.
+    float brown_ml=smoothstep(.35,.70,(hideDye.r-hideDye.b)/max(.003,hideDye.r))*dark_ml;vec3 wall_ml=normalize((viewMatrix*vec4(-.35,.12,-.93,0.)).xyz);
+    lock_ml=mix(lock_ml,.75,.75*brown_ml);band_ml*=1.-.55*brown_ml;
+    outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.3,.6,.1)))*vec3(1.25,.93,.74),.70*on_ml*brown_ml*furry_ml*smoothstep(.0,.35,(outgoingLight.b-outgoingLight.r)/max(.0008,outgoingLight.b)));
+    outgoingLight+=on_ml*furry_ml*brown_ml*hideDye*vec3(1.,.80,.56)*(.30+.70*hideAO)*(.10+.34*clamp(.5+.5*dot(skin_ml,wall_ml),0.,1.));
     outgoingLight+=on_ml*furry_ml*(vec3(.62,.75,1.)*edge_ml*lock_ml*mix(.035,.62,dark_ml)+vec3(.84,.91,1.)*band_ml*lock_ml*mix(.0,.030,dark_ml)*(.3+.7*hideAO)+.0020*dark_ml*hideAO*max(0.,.5+.5*dot(skin_ml,S_ml)));
    }
    #include <opaque_fragment>`)

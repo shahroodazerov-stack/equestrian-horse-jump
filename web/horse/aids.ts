@@ -25,7 +25,7 @@ import {clip} from '../mesh'
 import {liftOf} from './stride-behind'
 import {Happens,St} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
-import {changeOf,readiness,steady} from './gait-change'
+import {AWAY,LONG,changeOf,readiness,steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
 import {galloping} from './field-form'
@@ -123,7 +123,10 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
  const flexed=(1-smooth((-s[4]*s[32]/9.81-.02)/.12))*(1-strong(against)),up_=leaps*bound(phase)
- add(m,round,{neck:.315-.11*strong(against)-.045*up_,head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105,sink:.084+.045*high*level,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
+ // At speed he stays round and carries it lower and farther out, up to riding 25 the best ridden horse went fastest with the highest neck.
+ // And at the canter between two fences neck and head do two thirds of it from 26 on: the mouth came 21 cm nearer to the hand, and no rein does that.
+ const ring=version<26||taught(s,version)?0:1,flat=ring*steady(s,LONG)*(1-run),two=1-.3*ring*leaps*(1-run)*steady(s,AWAY)
+ add(m,round,{neck:(.315*two-.11*strong(against)-.045*up_)*(1-.65*flat),head:-.42*two*(1-.5*flat),chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105*(1-.5*flat),sink:(.084+.045*high*level)*(1-.6*flat),arch:.014,step:.60*(1-.5*flat),under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
  ears(m,-.18*round)
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, the hind feet are left behind and drag out from under the tail, which is a dead rope between the quarters.
@@ -241,7 +244,7 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
  if(version>=26)softly(m,s,h,w,far,own,top)
  if(h.leg.length){
   // The leg: skin first, then the ear, then the hind leg that is just coming forward.
-  const leg=h.leg.map(q=>q.t),on=(...q:[number,number,number,number])=>top(leg,...q),hind=on(.02,.10,.14,.30),ear=w*far*on(.008,.036,.18,.32)
+  const leg=h.leg.map(q=>q.t),on=(...q:[number,number,number,number])=>top(leg,...q),hind=on(.02,.10,.14,.30),ear=w*far*on(.008,version<26?.036:.09,.18,.32)
   m.twitch+=on(.008,.030,.030,.13)-.45*on(.11,.05,.02,.12);m.under+=w*.030*hind;m.step+=w*.10*hind;m.tuck+=w*.045*hind;m.up+=w*.005*hind;m.flag+=w*.16*on(.020,.06,.05,.30)
   m.ears[own]-=.95*ear;m.ears[1-own]-=.20*ear
   // On the beat it was easy for him: he blows softly and looks ahead. Off the beat it was a
@@ -250,7 +253,7 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
   for(const {t,beat} of h.leg)if(beat!==undefined){
    const good=w*smooth((beat-.55)/.35),bad=w*smooth((.42-beat)/.34),at=(after:number,a:number,b:number,c:number)=>bell(t-after,a,b,c),blow=at(.13,.06,.09,.28),looks=at(.30,.14,.30,.40)
    push=Math.max(push,good*at(.02,.09,.10,.30));puff=Math.max(puff,good*blow);open=Math.max(open,good*(blow+.5*looks));ahead=Math.max(ahead,good*looks)
-   lash+=bad*(at(.05,.13,.02,.22)-.55*at(.27,.16,.02,.30));shut=Math.max(shut,bad*at(0,.06,.10,.25));flat=Math.max(flat,bad*at(.02,.05,.22,.35));back=Math.max(back,bad*at(.03,.05,.20,.35))
+   lash+=bad*(at(.05,.13,.02,.22)-.55*at(.27,.16,.02,.30));shut=Math.max(shut,bad*at(0,.06,.10,.25));flat=Math.max(flat,bad*at(.02,version<26?.05:.09,.22,.35));back=Math.max(back,bad*at(.03,version<26?.05:.09,.20,.35))
   }
   // From behind his ears are hidden by the rider. There it is the croup that sits under the
   // leg and pushes, and the root of the tail that comes up with it.
@@ -269,9 +272,14 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
 // shut. One ear goes to the hand, that of the stronger rein, and the other stays on the next fence: both ears back and a mouth that stands open
 // are the horse who fights, and up to riding 25 the best ridden one looked like that in a quarter of his round, more often than under a beginner.
 function softly(m:Mood,s:Float32Array,h:Heard,w:number,far:number,own:number,top:(list:number[],after:number,a:number,b:number,c:number)=>number){
- const reins=[h.left,h.right],hears=reins.map(l=>top(l,.010,.038,.16,.30)),leg=top(h.leg.map(q=>q.t),.008,.036,.18,.32),calm=w*far*(1-strong(steady(s,Aid.Against)))
+ const reins=[h.left,h.right],legs=h.leg.map(q=>q.t),calm=w*far*(1-strong(steady(s,Aid.Against)))
  m.jaw+=.10*w*Math.max(...reins.map(l=>top(l,.010,.035,.06,.24)))
- const first=hears.map((x,i)=>x*(i===own?1.15:1)),goes=hears.map((x,i)=>x*smooth((first[i]/(first[0]+first[1]+1e-6)-.46)/.10)*(1-(i===own?.5:.85)*leg)),was=[...m.ears]
+ // Which of the two he turns to changes in one tick when a second rein comes, and no ear is that quick: it is the mean of the last ten ticks.
+ const goes=[0,0],was=[...m.ears];let leg=0
+ for(let k=0;k<10;k++){
+  const late=k/120,hears=reins.map(l=>top(l,.010+late,.038,.16,.30)),kick=top(legs,.008+late,.036,.18,.32),first=hears.map((x,i)=>x*(i===own?1.15:1));leg+=kick/10
+  for(const i of [0,1])goes[i]+=hears[i]*smooth((first[i]/(first[0]+first[1]+1e-6)-.46)/.10)*(1-(i===own?.5:.85)*kick)/10
+ }
  for(const i of [0,1]){const other=Math.max(goes[1-i],i===own?0:leg);m.ears[i]+=calm*other*(1-goes[i])*Math.max(0,.45-was[i])-.80*w*far*goes[i]}
 }
 // A bent neck, a raised one and one with the throat out can come together. What no vertebra can

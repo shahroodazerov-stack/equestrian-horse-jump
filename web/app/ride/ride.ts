@@ -7,7 +7,7 @@ import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
 import {label,type Course} from '../../../content/courses'
-import {puffOf} from '../../horse/reactions'
+import {heaveOf,palmOf,puffOf} from '../../horse/reactions'
 import {won} from '../../ride/brave'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
@@ -24,7 +24,8 @@ import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
-import {helpNow,helpOn,steer} from '../../interface/aids'
+import {first} from '../../interface/first'
+import {canterKey,helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
 import {forRide} from '../../interface/tack'
@@ -41,7 +42,7 @@ import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
 import {action,confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
-import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,roaming,spoken,stat,titleOf} from '../format'
+import {backHint,clocked,dueling,eventLabel,hint,primary,roaming,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -187,7 +188,7 @@ function record(e:RideEvent){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    if(e.type===6&&s[27]===e.value)offerAgain()
    if(e.type!==Happens.WrongWay)caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
-   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
+   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${hint(canterKey(app.run,input.device==='pad'))} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
    const name=segment(app.course.g[e.index].num).name
@@ -201,7 +202,7 @@ function record(e:RideEvent){
   if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
   else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
  }
- if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
+ if(!app.run.replaying||app.seekSpeed<=1)app.audio.play(e,app.course,s,app.horse)
 }
 // What the horse gives back to hands and seat: web/hands/pulse.ts.
 const pulse=new Pulse()
@@ -285,13 +286,15 @@ export function advanceRide(live:boolean){
   const rep=!live
   const s=app.run.s
   const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
-  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
+  // A slow computer stands still for so long while it builds the barn of the very first minute.
+  // Nobody rides yet, and nobody should meet a pause before anything else.
+  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){if(first.waiting){app.lastDisplay=now;return}pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   // A controller is read as often as the ride goes on, and not only once a picture.
   if(live&&!app.photo){input.poll(true,0);if(app.screen!=='riding')return}
-  const audible=live||app.play&&app.seekSpeed===1
-  if(audible){app.audio.impacts.listen(app.view.listener());app.audio.saddle(app.cam===2)}
+  const audible=live||app.play&&app.seekSpeed<=1,pace=live?1:app.seekSpeed
+  if(audible){app.audio.impacts.listen(app.view.listener());app.audio.from(app.cam===2?'saddle':live?'mounted':'stand')}
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
@@ -302,7 +305,7 @@ export function advanceRide(live:boolean){
    app.carry--
   }
   if(live&&app.run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
-  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
+  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course,pace);if(pace===1)app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined
 export function stopPulse(){

@@ -41,13 +41,13 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,
    .replace('#include <map_fragment>',`
     float g_=grain(gl_FragCoord.xy);
     ${low?'if(cover_*1.05<g_)discard;':'diffuseColor.a=clamp(cover_+(fract(g_+tone_*7.3+kind_*.37)-.5)*.55*(1.-abs(2.*cover_-1.)),0.,1.);if(diffuseColor.a<.03)discard;'}
-    dye_=mix(mix(hair0,tip0,t_*.55+.35*(tone_-.5))*(.9+.7*tone_),mix(vec3(.007,.005,.004),hair0*.30,.35)*(.7+.6*t_),step(.75,kind_));/* A beard is as light as the hair of the head, loose hairs are drawn darker. A brow keeps some of the light of its owner's hair. */if(kind_>.27&&kind_<.4)dye_*=1.9;if(kind_<.25)dye_*=1.35;if(kind_>.55&&kind_<.7)dye_*=1.7;diffuseColor.rgb=dye_;`)
+    dye_=mix(mix(hair0,tip0,t_*.55+.35*(tone_-.5))*(.9+.7*tone_),mix(vec3(.007,.005,.004),hair0*.30,.35)*(.7+.6*t_),step(.75,kind_));if(kind_>.55&&kind_<.7)dye_=mix(dye_,vec3(dot(dye_,vec3(.36,.46,.18))),.42);/* A beard is as light as the hair of the head, loose hairs are drawn darker. A brow keeps some of the light of its owner's hair. */if(kind_>.27&&kind_<.4)dye_*=1.9;if(kind_<.25)dye_*=1.35;if(kind_>.55&&kind_<.7)dye_*=1.7;diffuseColor.rgb=dye_;`)
    .replace('#include <normal_fragment_maps>','normal=normalize(vViewPosition);')
    .replace('#include <lights_fragment_begin>',lamps('stands(UNROLLED_LOOP_INDEX,directionalLight.color,directLight.color);strand(UNROLLED_LOOP_INDEX,directLight.direction,directLight.color,geometryViewDir,reflectedLight);').replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
    .replace('#include <lights_fragment_maps>','')
    .replace('#include <lights_fragment_end>',`{vec3 a=normalize(along_),n=normalize(geometryViewDir-a*dot(a,geometryViewDir));reflectedLight.indirectDiffuse+=.5*(stand_*(soft_(n)+soft_((viewMatrix*vec4(0.,.3,0.,0.)).xyz))+besideLens())*.31831*dye_*mix(.35,1.,open_);}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'strands-14'+low
+ m.customProgramCacheKey=()=>'strands-15'+low
  return m
 }

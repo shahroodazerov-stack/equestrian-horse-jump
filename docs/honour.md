@@ -16,6 +16,7 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `you` | 4.0 | Head, rosette and rider, whichever place you took |
 | `winner` | 2.4 | The same picture of the winner, when that is somebody else and the names leave time for it |
 | `salute` | 4.6 | The first salutes with the right hand |
+| `given` | 9.8 | Only before a hymn: the president takes the cup off its table, carries it across and hands it up to the winner |
 | `honoured` | 5.6 | The hymn: a long lens goes from the ribbon up to the winner's face |
 | `hall` | 6.0 | Back and up over the three, until the whole place stands round them |
 | `lift` | 4.4 | The last chord has rung, and the winner lifts the cup over his head. The lens falls back with it, and the stand answers |
@@ -28,6 +29,10 @@ After a class in which you won a rosette, the horses come back in. The order aft
 These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the lap is 13 seconds where the lap has no music of its own, because the piece goes over then. Before a hymn or a lap that you ride, your own picture gets 5.2 seconds (`slowly`), so that the rosette and the hand of the president have their time, and the last shot waits until the stand has cheered for the winner. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
 
 The hymn comes only where `Honour.grand` says so (`when.ts`). Its two shots are as long as the music: everybody comes in at 5.6 seconds, and that is the cut, and the last chord stands at 11.6. `web/music/feature.ts` puts the hymn and the music of the lap into `pieces` of `stage.ts`.
+
+The cup is handed over in `given` (`web/people/handing.ts`). The three who pinned the rosette stand at a table with a cloth to the ground. He bends, takes it by the bowl, lifts it with one hand under the foot, turns and carries it three metres to the winner's knee. It hangs still while he walks. He raises it, the winner leans down, and for seven tenths of a second four hands are on it. The seconds are `given` in `web/people/ride-moments.ts`, and the hands of the rider follow the two ears of the cup wherever it is. They clap when she has it, and hands are down again before the first note of the hymn. If the three could not be fetched, the winner simply has the cup. `tests/people/handing.test.ts` walks through all of it.
+
+The horses in the row are horses of their own (`named` in `web/horse/feature.ts`): the name decides who fidgets. `Way.row` tells each how much more the day is than an ordinary one, when the stand last went up, and for the winner's horse where the cup is, so that it turns its head to it.
 
 The cup (`cup.ts`, 15,000 triangles in three draws) stands before the winner on the saddle from the first note of the hymn, with an ear in each hand, and he is the only one who has it: you, if you have won, and otherwise the one who has beaten you. Nothing says where it is. It lies between the two hands of the actor and is worked out after them, inside the picture that is drawn, so it is never late. What the arms do is the moment `cup` in `web/people/ride-moments.ts`: seven tenths of a second into `lift` he breathes in, it sinks a little and goes up, first he looks up at it and then along the stand. When it is over his head the stand gets its applause for a winner (`upAt`). `tests/show/honour-cup.test.ts` has all six riders lift it: the hands stay on the ears, and it does not touch the helmet or the saddle.
 
