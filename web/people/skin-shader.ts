@@ -149,7 +149,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
     if(under_<-.5){open2_=clamp(round_,.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.64,.31,.285),vec3(.32,.135,.11),deep),vec3(.64,.585,.49),-1.-under_);}
     albedo_=clamp(albedo_,0.,.92);
     // Lids are thin and pale brown. In the shade of the peak their colour would add up to orange.
-    albedo_=mix(albedo_,vec3(dot(albedo_,vec3(.35,.50,.15)))*vec3(1.16,.98,.84),.42*lid_*(1.-deep));
+    albedo_=mix(albedo_,vec3(dot(albedo_,vec3(.35,.50,.15)))*vec3(1.21,.955,.86),.46*lid_*(1.-deep));
     diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.70,.345,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;')
    .replace('#include <normal_fragment_maps>',`
@@ -170,7 +170,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
     }`)
    .replace('#include <lights_fragment_begin>',lamps('flesh(UNROLLED_LOOP_INDEX,directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.
-     'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));{vec3 g_=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);float l_=dot(irradiance,vec3(.30,.55,.15)),s_=dot(g_,vec3(.30,.55,.15));/* Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. */irradiance=mix(irradiance,l_*mix(vec3(1.055,1.,.89),g_/max(s_,1e-4),.30),mix(.72,.38,smoothstep(.45,1.,open2_))*(1.-.55*lid_));}'))
+     'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));{vec3 g_=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);float l_=dot(irradiance,vec3(.30,.55,.15)),s_=dot(g_,vec3(.30,.55,.15));/* Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. In the hollow of the eye it has met skin on its way, or a green lawn makes the lids olive. */irradiance=mix(irradiance,l_*mix(mix(vec3(1.055,1.,.89),vec3(1.04,.99,.95),lid_),g_/max(s_,1e-4),.30-.24*lid_),mix(mix(.72,.38,smoothstep(.45,1.,open2_)),.78,lid_));}'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*.8,0.,1.);k=mix(k,vec3(dot(k,vec3(.3,.55,.15))),.80*lid_);vec3 many=a/(1.-k*(1.-a)*.85);
@@ -182,6 +182,6 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-19'
+ m.customProgramCacheKey=()=>'living-skin-21'
  return m
 }

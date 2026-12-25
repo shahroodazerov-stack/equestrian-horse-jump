@@ -8,7 +8,7 @@ import {ease,grown,type Loose,type Temper} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
 import type {Build} from '../../horse/build'
 import type {Lens,Stage} from '../barn/stage'
-import {eye} from '../barn/eye'
+import {eye,nearness} from '../barn/eye'
 import {grip} from '../barn/grip'
 import {ticking,type Hand} from '../barn/input'
 import {settle} from '../barn/settle'
@@ -49,8 +49,10 @@ export function flank(set:Stage,light:T.Object3D,o:{mare:{look:Horse,who:Temper,
   lens.from.copy(world(mix(.40,.16,tall),1.40,-1.52-.42*tall)).lerp(world(mix(-.30,-.10,tall),1.62,mix(-2.55,-3.1,tall)),u);lens.to.copy(world(mix(-.24,-.27,tall),1.05,-.24)).lerp(world(mix(.52,.40,tall),1.30,-.10),u);lens.fov=mix(mix(36,48,tall),mix(44,60,tall),u)
   if(!still){lens.from.y+=jolt}
  }
+ const beside=new T.Ray(),aim=V()
  function tick(dt:number,h:Hand,w:number,H:number,still:boolean){
   s.t+=dt;s.since+=dt;s.turned+=dt;stamp++;view(w,H,still);head.see(dt,lens,{...(now?{hand:spot}:{}),mind:s.press*.8,still})
+  head.close(dt,lens,{hand:now&&s.laid>0?spot:undefined,by:s.press*(1-ease(s.ends)),...nearness(.78,40,w/H),still})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   // Two kicks, and then she wants her hay.
   if(s.kicks>=2&&s.since>2.6)s.ends+=dt
@@ -78,6 +80,8 @@ export function flank(set:Stage,light:T.Object3D,o:{mare:{look:Horse,who:Temper,
    const at=spare.copy(spot).addScaledVector(normal,s.out*.95*s.press)
    hand.lay(at,normal,s.press,{tilt:-.04*hits,dt,hit:now})
   }else hand.rest(dt)
+  // The other one lies on her as well, and feels nothing yet.
+  hand.second(seen&&s.press>.5?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt,aside:.32,low:-.06,carry:p=>body.carried(p).applyMatrix4(l.root.matrix)})
   // One ear is with you all the time. After the second kick the head comes round.
   const you=lens.from,round=ease((s.since-.5)/1.3)*(s.kicks>1?1:s.kicks?.35*exp(-max(0,s.since-2)):0)
   pose=l.pose(s.t,calm(dt,{place:V(),heading,look:you,heed:.12+.80*round,eye:you.clone(),watch:.4+.6*round,hark:[you,s.since<3?you:undefined],level:mix(-.30,.12,round)+.25*hits,doze:.28*(1-round)*(1-clip(hits)),chew:s.kicks>1?0:.55*(1-round),flare:.4*exp(-s.since),still:1}));void cos;void hypot

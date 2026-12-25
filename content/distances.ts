@@ -8,7 +8,7 @@
 // smaller the shorter the line is, because there are fewer strides to change.
 // Measured with tools/riding/unfair.ts on version 23.
 import type {Course,Gate} from './courses'
-const whole=[7.6,10.95,14.55,17.95,21.5,25.1,28.6]
+export const whole=[7.6,10.95,14.55,17.95,21.5,25.1,28.6]
 const give=[.2,.3,.45,.7,.9,1.2,1.5]
 const step=.1,most=22 // tenths of a metre that one fence may move
 // How far a gap is beyond what can be ridden, in metres. Lines longer than that

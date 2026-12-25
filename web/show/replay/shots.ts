@@ -4,6 +4,7 @@
 // with the horse are the ones of the game (web/view/cameras.ts, by number); the
 // ones on a tripod are made here and lent to the view for a frame.
 import type {Course,Gate} from '../../../content/courses'
+import {floorOf} from '../../../content/small'
 import {free,open} from '../ground'
 import type {At} from './stock'
 export type Eye={at:At,to:At,fov:number,open:number}
@@ -54,8 +55,8 @@ export function sight(c:Course,from:At,to:At,own=-1){
 // The part of the ring that is free: what the track and the fences take, with a
 // margin, and never behind the boards.
 export function ring(c:Course){
- const all=[...c.route,...c.g.map(g=>g.p)],x=all.map(p=>p[0]),v=all.map(p=>p[1]),m=4.5
- return {left:max(-43,min(...x)-m),right:min(43,max(...x)+m),low:max(-57.5,min(...v)-m),high:min(57.5,max(...v)+m)}
+ const all=[...c.route,...c.g.map(g=>g.p)],x=all.map(p=>p[0]),v=all.map(p=>p[1]),m=4.5,f=floorOf(c)
+ return {left:max(1-f.half,min(...x)-m),right:min(f.half-1,max(...x)+m),low:max(1.5-f.south,min(...v)-m),high:min(f.north-1.5,max(...v)+m)}
 }
 const inside=(r:ReturnType<typeof ring>,p:At)=>p[0]>r.left&&p[0]<r.right&&-p[2]>r.low&&-p[2]<r.high
 // Nobody stands on the track or in a fence.
