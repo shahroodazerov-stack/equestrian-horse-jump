@@ -76,7 +76,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const won=o.won&&ribbon(o.won,few);if(won){won.mesh.position.set(...pinned);won.mesh.rotation.set(.06,PI,0);l.head.add(won.mesh)}
  const last=farewell(set,b,few);lamp.map=last.gap
  // Chaff and dust out of the straw, golden in the light of the one lamp and gone again before the hand goes up to it.
- const chaff=powder(set.world,new T.Color(.27,.20,.122).multiplyScalar(meter),V(0,-1,0),V(.060,.041,.022).multiplyScalar(meter),()=>.10,few);let owes=0;const any=rand(63)
+ const chaff=powder(set.world,new T.Color(.27,.20,.122).multiplyScalar(meter),V(0,-1,0),V(.060,.041,.022).multiplyScalar(meter),()=>.10,few,false);let owes=0;const any=rand(63)
  const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few,'quilt'),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  // --- The two ways: from the lorry to the door, and from the gate to the straw ---
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
