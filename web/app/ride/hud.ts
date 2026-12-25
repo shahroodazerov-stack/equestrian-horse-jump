@@ -9,7 +9,7 @@ import {rumble} from '../../haptics'
 import {hideMark,mark} from '../../marker'
 import {watch} from '../../interface/ahead'
 import {card,cardHtml,freshCard} from '../../interface/card'
-import {gapLine,hearGap,leader,openGap} from '../../interface/gap'
+import {gapLine,homeLine,hearGap,leader,openGap} from '../../interface/gap'
 import {courseMap,mapHtml} from '../../interface/course-map'
 import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
@@ -166,6 +166,8 @@ function above(limit:number):Line|undefined{
   if(app.course.id==='music'&&s[25]>=0)return {text:phrase(Math.floor(s[26]/.625)).part.title,value:'96 BPM'}
   return {text:say((j.m?.name||tr`Salute`).replace(/^.* · /,'')),value:Math.min(j.index+1,j.moves.length)+'/'+j.moves.length}
  }
+ // While he pulls up the strap says what the time is worth.
+ if(live&&s[29]===1)return shows('gap',app.cfg)&&homeLine(app.run)||(limit&&xc?{text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}:undefined)
  const gap=live&&shows('gap',app.cfg)?gapLine():undefined
  if(gap)return gap
  if(limit&&limit-s[26]<10&&s[26]<limit+3&&!s[29])return {text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}

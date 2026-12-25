@@ -19,3 +19,13 @@ export function pullUp(c:Course,u:number,v:number,yaw:number,g:Ground):P[]{
  }
  return path
 }
+// A place beside that way, between two of its steps too.
+export function beside(way:readonly P[],at:number,side:number,out:number):P{
+ const i=min(way.length-4,Math.floor(at)),q=at-i,on=(a:0|1,o:number)=>way[i+o][a]*(1-q)+way[i+o+1][a]*q,x=on(0,0),v=on(1,0),dx=on(0,2)-x,dv=on(1,2)-v,l=hypot(dx,dv)||1
+ return [x+side*dv/l*out,v-side*dx/l*out]
+}
+// Two of his own come in to him there: metres behind the line at which they wait and how far
+// they go along, and how far from his way the first of them stands before and after. On which
+// side they are the crowd decides. No lens is set up behind either place.
+export const friends={from:44,to:57,out:6.8,near:2.3}
+export const waiting=(way:readonly P[])=>[1,-1].flatMap(s=>[0,1].map(j=>beside(way,friends.from/step-2*j,s,friends.out+.5*j)))
