@@ -65,7 +65,7 @@ def form(level):
 def bones(p):
     """The heads of the two bones of the arm stand out at the wrist, the outer one like half a marble. In the frame of the hand."""
     p=np.array(p);o=p.copy();c=np.array([-.040,0,0]);out=unit((p-c)*[0,1,1])
-    for at,size,high in (((-.017,.014,.0185),(.0090,.0080,.0075),.0030),((-.009,.004,-.025),(.0095,.0090,.008),.0013),((-.004,.013,-.012),(.010,.006,.0055),.0007)):
+    for at,size,high in (((-.020,.0165,.0150),(.0100,.0075,.0080),.0026),((-.009,.004,-.025),(.0095,.0090,.008),.0013),((-.004,.013,-.012),(.010,.006,.0055),.0007)):
         o+=out*(high*np.exp(-(((p-np.array(at))/np.array(size))**2).sum(1)))[:,None]
     # Behind them it is narrower.
     return o-out*(.0012*np.exp(-((p[:,0]+.036)/.012)**2)*ramp(np.abs(p[:,2]),.004,.022))[:,None]
@@ -118,6 +118,8 @@ vv=own(v);far=vv[:,0].min();elbow=np.array([far,0,0]);e=np.unique(q[fs==12]);ec=
 UP=np.array([0,1.,0]);arm=basis(-elbow,UP)
 fore=bone('forearm',-1,elbow,arm,elbow*.66);t1=bone('twist1',fore,elbow*.62,arm,elbow*.32);t2=bone('twist2',t1,elbow*.28,arm,[0,0,0])
 hand=bone('hand',t2,[0,0,0],np.eye(3),[.06,0,0]);root={}
+# The eight small bones of the wrist go half the way between hand and arm, so that it bends in a curve and not in a corner.
+bone('carpus',hand,[0,0,0],np.eye(3),[.02,0,0])
 for k in FINGERS[1:]:
     p=J[k];b=hand
     if k in('ring','little'):b=bone('palm-'+k,hand,[.022,p[0][1]*.4,p[0][2]*.55],basis(p[0]-np.array([.022,p[0][1]*.4,p[0][2]*.55]),UP),p[0])
@@ -129,6 +131,14 @@ p=J['thumb'];b=hand
 for j in range(3):b=bone(f'thumb{j+1}',b,p[j],basis(p[j+1]-p[j],nail['thumb'] if j else unit(nail['thumb']+np.array([0,.35,-.1]))),p[j+1])
 names=[b['name'] for b in Bones]
 
+def webbed(p,wide):
+    """How near a corner lies to the skin between two fingers, the thumb left out."""
+    return np.max([np.exp(-(np.linalg.norm((p-(marks[a][0]+marks[b][0])/2)*[1,.75,1],axis=1)/wide)**4) for a,b in zip(FINGERS[1:],FINGERS[2:])],0)
+def soften(p,f):
+    """The edge of the web as one even bow."""
+    A=ringof(len(p),f);g=webbed(p,.0062)[:,None]*.5
+    for _ in range(24 if len(p)>30000 else 6):p=p+g*(A@p-p)
+    return p
 def smoothed(W,A,times,share=.5):
     for _ in range(times):W=(1-share)*W+share*(A@W)
     return W
@@ -156,10 +166,14 @@ def weights(p,q,fs,f):
     for k,l in (('ring',.9),('little',1.)):
         g=ramp(p[:,2],J['middle'][0][2]*.5+J['ring'][0][2]*.5-.004,J['little'][0][2]) if k=='little' else np.exp(-((p[:,2]-J['ring'][0][2])/.010)**2)*.8
         g=g*ramp(x,.012,.055)*l;W[:,I('palm-'+k)]=rest*g;rest=rest*(1-g)
-    wr=ramp(x,-.027,.024);a=x/elbow[0]
-    W[:,I('hand')]+=rest*wr;back=rest*(1-wr);w1,w2=1-ramp(a,.28,.62),1-ramp(a,.0,.40)
+    # On the side of the little finger the bend is longer, because there the edge of the hand runs straight into the arm.
+    ulna=ramp(p[:,2],.002,.022);on_=ramp(x,-.008-.004*ulna,.034+.010*ulna);off=ramp(x,-.034-.012*ulna,.014+.004*ulna);a=x/elbow[0]
+    W[:,I('hand')]+=rest*on_;W[:,I('carpus')]+=rest*(1-on_)*off;back=rest*(1-on_)*(1-off);w1,w2=1-ramp(a,.28,.62),1-ramp(a,.0,.40)
     W[:,I('twist2')]+=back*w2;W[:,I('twist1')]+=back*(1-w2)*w1;W[:,I('forearm')]+=back*(1-w2)*(1-w1)
-    W=np.clip(smoothed(W,A,8 if n>30000 else 4),0,None);return W/W.sum(1,keepdims=True)
+    W=smoothed(W,A,8 if n>30000 else 4);g=webbed(p,.0085)[:,None]*.6
+    # The skin between two fingers belongs to both alike, or it folds up when they move.
+    for _ in range(120 if n>30000 else 30):W=W+g*(A@W-W)
+    W=np.clip(W,0,None);return W/W.sum(1,keepdims=True)
 
 def mat(b):M_=np.eye(4);M_[:3,:3],M_[:3,3]=Bones[b]['axes'],Bones[b]['head'];return M_
 Rest=[mat(i) for i in range(len(Bones))];Back=[np.linalg.inv(m) for m in Rest]
@@ -283,7 +297,7 @@ def thrift(p,n,q,fs):
     block=np.array([0,5,4,15,1,6,7,8,3,9,10,11,2,12,13,14]);take=(np.arange(len(q)//16)[:,None]*16+block).ravel()
     m=len(q)//4;Q=q[take].reshape(m,4,4);c=p[Q].mean((1,2));nn=n[Q].mean((1,2));s=fs[take].reshape(m,4)[:,0];tips=np.isin(s,[k for v in SETS.values() for k in v[2:]])
     knuckle=(c[:,0]>.066)&(nn[:,1]>-.15);bone=(nn[:,1]>.1)&(abs(c[:,0]+.012)<.016)&(c[:,2]>.004);inner=np.isin(s,[k for v in SETS.values() for k in v[:2]])&(nn[:,1]<-.35)&(s!=80)&(s!=81)
-    fine=tips|np.isin(s,[k for v in SETS.values() for k in v[:2]])&~inner|(s==9)&(knuckle|(c[:,2]<-.026)&(c[:,0]>.030))|bone
+    fine=tips|(webbed(c,.0075)>.4)|np.isin(s,[k for v in SETS.values() for k in v[:2]])&~inner|(s==9)&(knuckle|(c[:,2]<-.026)&(c[:,0]>.030))|bone
     from collections import defaultdict
     owner=defaultdict(set);rings=[]
     for i in range(m):
@@ -311,7 +325,7 @@ def thrift(p,n,q,fs):
             k=next((j for j in range(len(r)) if rings and full[j] in {v for v,_,mid_ in rings[i] if mid_}),0);r=r[k:]+r[:k];F+=[(r[0],r[j],r[j+1]) for j in range(1,len(r)-1)]
     print('fine',int(fine.sum()),'of',m);return np.array(F)
 def build():
-    p,q=form(2);p=bones(own(p));fs=S['fs2'];uv=place(S['uv2']);f=tri(q)
+    p,q=form(2);p=soften(bones(own(p)),tri(q));fs=S['fs2'];uv=place(S['uv2']);f=tri(q)
     if flip:f=f[:,::-1]
     n=normals(p,f);print(len(p),'corners',len(f),'triangles','outward',(n*(p-p.mean(0))).sum(1).mean()>0)
     W=weights(p,q,fs,f);top=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,top,1);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1)
@@ -332,7 +346,7 @@ def cast(level,N):
     """For each texel of the sheet the triangle of the hand that lies there."""
     import trimesh
     from trimesh.ray.ray_pyembree import RayMeshIntersector
-    p,q=form(level);p=bones(own(p));uv=place(S['uv%d'%level]);n=normals(p,tri(q)[:,::-1] if flip else tri(q))
+    p,q=form(level);p=soften(bones(own(p)),tri(q));uv=place(S['uv%d'%level]);n=normals(p,tri(q)[:,::-1] if flip else tri(q))
     Q=np.r_[q[:,[0,1,2]],q[:,[0,2,3]]];T=np.r_[uv[:,[0,1,2]],uv[:,[0,2,3]]];flat=np.c_[T.reshape(-1,2)*N,np.zeros(3*len(Q))]
     r=RayMeshIntersector(trimesh.Trimesh(flat,np.arange(len(flat)).reshape(-1,3),process=False),scale_to_box=False);X,Y=np.meshgrid(np.arange(N)+.5,np.arange(N)+.5);o=np.c_[X.ravel(),Y.ravel(),np.full(N*N,9.)]
     loc,i,t=r.intersects_location(o,np.tile([0,0,-1.],(len(o),1)),multiple_hits=False);a,b,c=(T[t,k]*N for k in range(3));w=loc[:,:2];cr=lambda u,v:u[:,0]*v[:,1]-u[:,1]*v[:,0];A=cr(b-a,c-a);B=np.stack([cr(b-w,c-w),cr(c-w,a-w),cr(a-w,b-w)],1)/A[:,None]

@@ -37,6 +37,10 @@ export function loadOwnHands(){
 }
 const slot=new Map(joints.map((k,i)=>[k,i])),rad=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0)
 const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x))
+// How far something is past what a joint can do. It begins a little before the end, so that nothing stops with a knock.
+const past=(x:number,most:number)=>{const k=x-most+.12;return k<=0?0:k>=.24?x-most:k*k/.48}
+const wrap=(x:number)=>x-Math.round(x/(2*Math.PI))*2*Math.PI
+const soft=(x:number,a:number,b:number)=>past(x,b)-past(-x,-a)
 export type OwnHand=ReturnType<typeof hand>
 export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
  // The left hand is the right one in a mirror.
@@ -52,7 +56,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
   if(made.hair){const h=new T.SkinnedMesh(made.hair,skin.fluff);h.frustumCulled=false;h.renderOrder=1;h.receiveShadow=true;h.bind(mesh.skeleton,mesh.bindMatrix);turned.add(h)}
  }
  build();if(!mesh)void loadOwnHands().then(build)
- const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler();let last:number|undefined;const bends=new Float32Array(flexed)
+ const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler(),e3=new T.Vector3();let last:number|undefined,roll=0;const bends=new Float32Array(flexed)
  const n=(k:string)=>now[slot.get(k)!]
  const set=(name:string,ax:number,ay:number,az:number)=>{const i=by.get(name);if(i===undefined)return;bones[i].quaternion.copy(rest[i]).multiply(q2.setFromEuler(e.set(ax*rad,ay*rad,az*rad,'YZX')))}
  return {
@@ -74,21 +78,33 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
    root.position.copy(at).sub(p.set(n('seatX')/1e3,n('seatY')/1e3,n('seatZ')/1e3*side).applyQuaternion(root.quaternion))
    // The elbow in the frame of the hand, and the wrist between the two.
    p.copy(elbow).sub(root.position).applyQuaternion(q.copy(root.quaternion).invert()).normalize()
-   forearm.quaternion.setFromUnitVectors(X,p)
+   // A wrist goes some 32 degrees to the little finger, 20 to the thumb and 65 up or down. Beyond that the whole hand gives way.
+   p.z*=side;const aside=Math.atan2(p.z,-p.x),lift=Math.asin(clamp(p.y,-1,1)),over=Math.cos(lift)*soft(aside,-.35,.56),high=soft(lift,-1.1,1.15)
+   if(over||high){
+    q.setFromAxisAngle(Y,over*side).multiply(q2.setFromAxisAngle(z.set(0,0,1),-high));root.quaternion.multiply(q)
+    root.position.copy(at).sub(e3.set(n('seatX')/1e3,n('seatY')/1e3,n('seatZ')/1e3*side).applyQuaternion(root.quaternion))
+    p.copy(elbow).sub(root.position).applyQuaternion(q.copy(root.quaternion).invert()).normalize();p.z*=side
+   }
+   p.z*=side;forearm.quaternion.setFromUnitVectors(X,p)
    if(!mesh||!made)return
    p.z*=side
    // The hand is where it was asked to be, so the arm is laid out from the wrist back.
    // Bend of the wrist up and down, then sideways. The rest is the turn between the two bones of the arm.
-   const back=new T.Quaternion().setFromUnitVectors(new T.Vector3(-1,0,0),p),far=made.elbow
-   const iF=by.get('forearm')!,i1=by.get('twist1')!,i2=by.get('twist2')!,iH=by.get('hand')!
-   // Turn of the arm about its own length, as far as the wrist does not follow.
-   const roll=n('roll')*rad
+   // It bends round the head of the middle bone of the wrist, a little in front of the crease.
+   const joint=.004,back=new T.Quaternion().setFromUnitVectors(new T.Vector3(-1,0,0),p),far=made.elbow
+   const iF=by.get('forearm')!,i1=by.get('twist1')!,i2=by.get('twist2')!,iH=by.get('hand')!,iC=by.get('carpus')!
+   // The hand turns by the two bones of the arm crossing each other: all of the turn is at the wrist, half on the way
+   // and none at the elbow, whose hinge hangs down. How far it is turned one sees by where down lies round the arm.
+   y.set(0,-1,0);if(root.parent)y.applyQuaternion(root.parent.getWorldQuaternion(q2).invert());y.applyQuaternion(q2.copy(root.quaternion).invert());y.z*=side;y.applyQuaternion(q.copy(back).invert())
+   const level=Math.hypot(y.y,y.z),ask=-level*clamp(wrap(Math.atan2(y.y,y.z)+.75)*.5,-.6,.6);roll=first?ask:roll+(ask-roll)*(1-Math.exp(-dt*6))
    q.setFromAxisAngle(X,roll).premultiply(back)
-   const f=bones[iF];f.quaternion.copy(q).multiply(rest[iF]);f.position.copy(p).multiplyScalar(far)
+   const f=bones[iF];f.quaternion.copy(q).multiply(rest[iF]);f.position.copy(p).multiplyScalar(far+joint);f.position.x+=joint
    bones[i1].quaternion.copy(rest[i1]).multiply(q2.setFromAxisAngle(X,-roll*.34));bones[i2].quaternion.copy(rest[i2]).multiply(q2.setFromAxisAngle(X,-roll*.33))
    // The hand itself stands still in the frame of the root.
    const chain=new T.Matrix4().compose(f.position,f.quaternion,new T.Vector3(1,1,1));for(const i of [i1,i2])chain.multiply(new T.Matrix4().compose(bones[i].position,bones[i].quaternion,new T.Vector3(1,1,1)))
    const h=chain.invert();bones[iH].position.set(0,0,0).applyMatrix4(h);bones[iH].quaternion.setFromRotationMatrix(h)
+   // Half of the bend for the bones between.
+   if(iC!==undefined){q.copy(f.quaternion).multiply(bones[i1].quaternion).multiply(bones[i2].quaternion).multiply(q2.copy(rest[iF]).multiply(rest[i1]).multiply(rest[i2]).invert());bones[iC].quaternion.identity().slerp(q,.5);bones[iC].position.set(joint,0,0).sub(e3.set(joint,0,0).applyQuaternion(bones[iC].quaternion))}
    for(const [i,k] of fingers.entries()){
     for(let j=1;j<4;j++){const name=k+j,bend=n(name)+(j===1?.5:1)*life(i)*(1-.8*press)*(k==='thumb'?.4:1);set(name,j===1?n(k+'Roll'):0,j===1?n(k+'Out')-(made.splay[k]??0):0,-(bend-made.bent[name]*(k==='thumb'?0:1)))}
    }
