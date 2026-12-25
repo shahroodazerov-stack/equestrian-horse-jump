@@ -3,7 +3,7 @@ import * as T from 'three'
 import {rand} from './mesh'
 import {riverOf} from '../content/country'
 import {noiseShader} from './wild-ground'
-import {plainShade,ranked,shadowReach} from './cells'
+import {plainShade,ranked,shadowReach,shadeFirst} from './cells'
 import type {Relief} from './wild-relief'
 import {wayOf} from './nature/progress'
 import {wallAway,wallBeside} from './nature/walls'
@@ -192,7 +192,7 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly Meadow[],key:
    const g=new T.BufferGeometry();for(const [n,a] of Object.entries(from.attributes))g.setAttribute(n,a);g.setIndex(from.index)
    for(const n of ['row_','mix_','who_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a)}
    const o=new T.InstancedMesh(g,mat,all.length);o.name='Herd';o.castShadow=!low;o.receiveShadow=true;o.customDepthMaterial=shade;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;o.visible=false;root.add(o)
-   const rows=ranked(o,['row_','mix_','who_'].map(n=>g.getAttribute(n) as T.InstancedBufferAttribute),2.5*kind.size);if(!low&&(palmed||!j))plainShade(o,(palmed&&j?body.form.fallow3:forms[1]).index!);return {o,rows}})
+   const rows=ranked(o,['row_','mix_','who_'].map(n=>g.getAttribute(n) as T.InstancedBufferAttribute),2.5*kind.size);if(!low&&(palmed||!j))plainShade(o,(palmed&&j?body.form.fallow3:forms[1]).index!);shadeFirst(o);return {o,rows}})
   levels.push({kind:kind.kind,body,mesh,all,still:all.map(a=>pose(a.x,a.z,a.turn,a.size,new T.Matrix4()))})
  }
  birds(root,r,key,fill,clock,low)

@@ -1,6 +1,7 @@
 // Birds at rest beside the track: gulls on the wet sand, ducks on the
 // water, geese and grouse in the grass. They leave when the horse comes.
 import * as T from 'three'
+import {shadeFirst} from './cells'
 import {rand} from './mesh'
 import {riverOf} from '../content/country'
 import type {Relief} from './wild-relief'
@@ -118,7 +119,7 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
    const g=new T.InstancedBufferGeometry();for(const [k,a] of Object.entries(body.attributes))g.setAttribute(k,a);g.setIndex(body.index)
    g.setAttribute('spot',new T.InstancedBufferAttribute(new Float32Array(spot.slice(4*m.first,4*(m.first+m.n))),4));const go=new T.InstancedBufferAttribute(new Float32Array(fly.slice(4*m.first,4*(m.first+m.n))),4);go.setUsage(T.DynamicDrawUsage);g.setAttribute('go',go);g.instanceCount=m.n
    g.boundingSphere=new T.Sphere(new T.Vector3(m.x,spot[4*m.first+1]+.5,-m.v),rest);m.pace=b.speed
-   const o=new T.Mesh(g,mat);o.name='Resting '+kind;o.castShadow=o.receiveShadow=true;o.customDepthMaterial=shade;o.userData.far=90+190*b.span;root.add(o);m.mesh=o
+   const o=new T.Mesh(g,mat);o.name='Resting '+kind;o.castShadow=o.receiveShadow=true;o.customDepthMaterial=shade;o.userData.far=90+190*b.span;root.add(o);shadeFirst(o);m.mesh=o
   }
   flocks.push(...mine)
  }

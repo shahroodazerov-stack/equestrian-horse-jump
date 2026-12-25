@@ -27,7 +27,14 @@ export function ranked(m:T.InstancedMesh,lists:readonly T.InstancedBufferAttribu
    middle.set(x,y,z);lo.min(middle);hi.max(middle);if(!near||front===n){if(near)front++;return n++}
    for(const l of all){const a=l.array,k=l.itemSize;for(let j=0;j<k;j++)a[n*k+j]=a[front*k+j]}n++;return front++
   },
-  end(){m.count=n;m.visible=n>0;if(n){ball.center.addVectors(lo,hi).multiplyScalar(.5);ball.radius=lo.distanceTo(hi)/2+room}for(const l of all)if(n){l.clearUpdateRanges();l.addUpdateRange(0,n*l.itemSize);l.needsUpdate=true}}}
+  end(){m.count=n;m.visible=n>0||!!m.userData.fresh;if(n){ball.center.addVectors(lo,hi).multiplyScalar(.5);ball.radius=lo.distanceTo(hi)/2+room}for(const l of all)if(n){l.clearUpdateRanges();l.addUpdateRange(0,n*l.itemSize);l.needsUpdate=true}}}
+}
+// Whatever has a shader of its own for its shadow is drawn into the first map wherever it is. That one is filled behind
+// the loading screen. Later the shader would be compiled in the middle of the ride, when the first of them comes near.
+export function shadeFirst(m:T.Mesh){
+ if(!m.castShadow)return
+ const was=m.onBeforeShadow;m.frustumCulled=false;m.visible=m.userData.fresh=true
+ m.onBeforeShadow=(...q)=>{m.frustumCulled=true;m.userData.fresh=false;m.onBeforeShadow=was;was.apply(m,q)}
 }
 // The shadow of a body is drawn from a plainer one with the same corners.
 export function plainShade(m:T.InstancedMesh,plain:T.BufferAttribute){
@@ -66,5 +73,5 @@ export function nearRows(root:T.Object3D,mat:T.Material,at:readonly T.Matrix4[],
 // `instead` names a finer mesh of the same thing, added before this one: only one of the two is drawn.
 export function sight(root:T.Object3D){
  const list:T.Mesh[]=[],own:((from:T.Vector3)=>void)[]=[];root.traverse(o=>{if(o.userData.far)list.push(o as T.Mesh);if(o.userData.select)own.push(o.userData.select)})
- return (from:T.Vector3)=>{for(const f of own)f(from);for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=middle.copy(b.center).distanceTo(from)-b.radius<o.userData.far*(o.visible?1.04:1)&&!(o.userData.instead as T.Object3D|undefined)?.visible}}
+ return (from:T.Vector3)=>{for(const f of own)f(from);for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=!!o.userData.fresh||middle.copy(b.center).distanceTo(from)-b.radius<o.userData.far*(o.visible?1.04:1)&&!(o.userData.instead as T.Object3D|undefined)?.visible}}
 }
