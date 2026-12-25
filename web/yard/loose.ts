@@ -7,7 +7,7 @@
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {articulate,landmarks} from '../anatomy'
-import {eyes} from '../eyes'
+import {eyes,lashOf} from '../eyes'
 import {crest} from '../hair'
 import {hide} from '../hide'
 import {placeLeg} from '../limb'
@@ -381,8 +381,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix);wear(skeleton,frame)
  const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
- const sight=eyes(head,skeleton,fit_,low)
- const {mane,set:setMane}=crest(root,horse,look,false,false)
+ const sight=eyes(head,skeleton,fit_,low,undefined,lashOf(look.coat))
+ const {mane,set:setMane}=crest(root,horse,look,false,false,low)
  mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})

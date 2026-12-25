@@ -32,7 +32,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'footing/turf':[2048,2048,0,1,1,'a5479a6a320f7431'],
  'footing/turf-n':[1024,1024,0,1,0,'b50b6945fa949cce'],
  'horse/form':[1536,1536,0,1,0,'8cfee752315479d5'],
- 'horse/pigment':[2048,2048,0,1,0,'94825cd0b2f13f15'],
+ 'horse/pigment':[2048,2048,0,1,0,'e41edd6949bba26f'],
  'horse/relief':[2048,2048,0,1,0,'ef89bbb8d50d4273'],
  'horse/work':[1536,1536,0,1,0,'1e44b49b293e2969'],
  'land/glacier':[4096,1024,0,0,1,'84e12bf1d7ba88a0'],

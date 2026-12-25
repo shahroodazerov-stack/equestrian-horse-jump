@@ -636,9 +636,19 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   neck_.eyes=!!root.userData.eyes;neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
+ firstTime(root,pose)
  return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
 }
 function ease(x:number){return x*x*(3-2*x)}
+// Whatever runs for the first time is slow, and the first pose of a ride stood still for a tenth of a second in full view. So the
+// first pair of a page stands once here, behind the loading screen, at a moment no ride ever has, and is put back as it was.
+let stood=false
+function firstTime(root:T.Object3D,pose:(s:Float32Array,clock:number)=>void){
+ if(stood)return;stood=true
+ const was:[T.Object3D,T.Matrix4,T.Vector3,T.Quaternion,T.Vector3,boolean][]=[];root.traverse(o=>was.push([o,o.matrix.clone(),o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible]))
+ const s=new Float32Array(64);s[19]=-1;for(const clock of [-999,-990])pose(s,clock)
+ for(const [o,m,p,q,k,v] of was){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(k);o.matrix.copy(m);o.visible=v}
+}
 // The wind of this place at a moment of the ride, over the course, and a breath of its own when it is still.
 function breeze(c:Course){
  const now=weather(),w=conditionsOf(c)
