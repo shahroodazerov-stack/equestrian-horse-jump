@@ -23,8 +23,8 @@ const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(
 // where a strand has its joints, in links of its lock: close up, and from two horses' lengths on.
 // air: how much of the wind it takes. hangs: how gladly it follows its weight and not its root, at the root and at the end.
 const styles={
- pulled:{n:7,crest:104,brow:52,stray:34,long:[.118,.182],front:[.205,.330],wisps:23,most:7600,joints:[[0,1,2,3,4,5,6,7],[0,1.4,3.2,5.2,7]],scale:.42,air:.0052,hangs:[.35,1.5],broad:1.15},
- long:{n:11,crest:112,brow:56,stray:30,long:[.24,.42],front:[.27,.40],wisps:15,most:7600,joints:[[0,1,2,3.5,5,6.5,8,9.5,11],[0,1.5,3.6,6,8.5,11]],scale:.80,air:.0095,hangs:[.45,2.2],broad:1.6},
+ pulled:{n:7,crest:104,brow:66,stray:34,long:[.118,.182],front:[.205,.330],wisps:23,most:7600,joints:[[0,1,2,3,4,5,6,7],[0,1.4,3.2,5.2,7]],scale:.42,air:.0052,hangs:[.35,1.5],broad:1.15},
+ long:{n:11,crest:112,brow:70,stray:30,long:[.24,.42],front:[.27,.40],wisps:15,most:7600,joints:[[0,1,2,3.5,5,6.5,8,9.5,11],[0,1.5,3.6,6,8.5,11]],scale:.80,air:.0095,hangs:[.45,2.2],broad:1.6},
  // Shaved to a brush: short bristles in three uneven rows that stand up along the crest.
  hogged:{n:3,crest:230,brow:0,stray:0,long:[.024,.031],front:[.02,.03],wisps:0,most:9500,joints:[[0,1,2,3],[0,1.4,3]],scale:.62,air:.0004,hangs:[0,0],broad:1}
 } as const
@@ -37,6 +37,7 @@ type Rest={
  half:Float32Array,room:Float32Array                      // half the width, and the air under it
  own:Float32Array                                         // 4 for each lock: how soft, how much air it takes, moment, kind
  wisp:Uint8Array                                          // which strings it joins when it is wet
+ tone:Float32Array,                                       // how light a lock of the forelock is against the others
  pace:number                                              // locks for each metre of the crest
 }
 const rests=new WeakMap<T.BufferGeometry,Map<string,Rest>>()
@@ -65,7 +66,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   return best
  }
  const rows=crest+(front?brow:0)+stray,knots=rows*(n+1),r=rand(4711)
- const o:Rest={rows,crest,n,step:new Float32Array(rows),at:new Float32Array(3*knots),skin:new Float32Array(3*knots),out:new Float32Array(3*knots),bones:new Uint16Array(4*knots),share:new Float32Array(4*knots),half:new Float32Array(knots),room:new Float32Array(knots),own:new Float32Array(4*rows),wisp:new Uint8Array(rows),pace:0}
+ const o:Rest={rows,crest,n,step:new Float32Array(rows),at:new Float32Array(3*knots),skin:new Float32Array(3*knots),out:new Float32Array(3*knots),bones:new Uint16Array(4*knots),share:new Float32Array(4*knots),half:new Float32Array(knots),room:new Float32Array(knots),own:new Float32Array(4*rows),wisp:new Uint8Array(rows),tone:new Float32Array(rows).fill(1),pace:0}
  // From the front of the pad to a hand behind the headpiece of the bridle.
  const line=fit.crest,a0=.435+(line[3][0]-standing.crest[3][0]),a1=1.050+(line[13][0]-standing.crest[13][0])
  const top=(x:number)=>{let i=1;while(i<line.length-1&&line[i][0]<x)i++;const [u,v]=[line[i-1],line[i]],k=clip((x-u[0])/(v[0]-u[0]));return u[1]+(v[1]-u[1])*k}
@@ -80,7 +81,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   if(kind===1){
    const f=forelock(i-crest,brow,n,lock,fringe,style==='long',r),x0=1.126+(line[14][0]-standing.crest[14][0])
    o.wisp[i]=100+f.wisp;o.step[i]=f.long/n;{const heavy=Math.max(1,lock[1])**-3;o.own.set([(.60+.9*r())*heavy,(.65+.8*r())*heavy,r()*.9+f.wisp*.8,kind],4*i)} // a long one is heavy and swings no farther
-   p.set(x0-f.back,line[14][1]+.03,f.side[0]);d.set(.80,.62,0).normalize()
+   p.set(x0-f.back,line[14][1]+.03,f.side[0]);d.set(...f.aim).normalize();o.tone[i]=f.tone
    for(let j=0;j<=n;j++){
     const k=i*(n+1)+j,h=o.step[i],dz=j?clip(f.side[j]-p.z,-.72*h,.72*h):0
     if(j){d.multiplyScalar(j<3?.55:.35).add(down.set(.30,-1,0).multiplyScalar(j<3?.34:.65));d.z=0;d.normalize().multiplyScalar(Math.sqrt(h*h-dz*dz));d.z=dz;p.add(d)}
@@ -164,16 +165,16 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const place=new Float32Array(4*count),shape=new Float32Array(4*count),root=new Float32Array(3*count),tip=new Float32Array(3*count)
   // A lock on the crest gets a full share, one of the forehead a little more, a stray a few.
   const weight:number[]=[];let sum=0
-  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?1.75*own_.brow[1]**1.2:1;weight.push(sum)}
+  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?(o.step[i]*n<.15?.45:1.75)*own_.brow[1]**1.2:1;weight.push(sum)}
   for(let i=0;i<count;i++){
    let lock=ribbon&&few?crest+i:i
    if(!ribbon){const w=r()*sum;lock=0;while(weight[lock]<w)lock++}
    const wild=!ribbon&&r()<(o.own[4*lock+3]===1?.17:.13)?1:0,deep=2*r()-1,brush=style==='hogged'
    place.set([lock,ribbon?0:2*r()-1,ribbon?-.6:deep,r()],4*i)
    // The ends are thin because every hair ends at its own place.
-   shape.set([ribbon?brush?1:.86:wild?.5+.6*r():brush?.72+.32*r()**.7:o.own[4*lock+3]===1?.58+.46*r()**.8:.46+.60*r()**.62,wild*(.4+.8*r()),ribbon?1:.7+.7*r()**2,r()],4*i)
+   shape.set([ribbon?brush?1:.86:wild?.5+.6*r():brush?.72+.32*r()**.7:o.own[4*lock+3]===1?.36+.68*r()**1.1:.46+.60*r()**.62,wild*(.4+.8*r()),ribbon?1:.7+.7*r()**2,r()],4*i)
    // What lies deep in the lock is in the shade of what lies over it.
-   const light=ribbon?o.own[4*lock+3]===1?.44:.56:(.70+.62*r()**1.5)*(.80+.20*deep),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=.62
+   const light=o.tone[lock]*(ribbon?o.own[4*lock+3]===1?.44:.56:(.70+.62*r()**1.5)*(.80+.20*deep)),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=o.own[4*lock+3]===1?.22:.62
    // Neighbouring locks lend each other their hair. Each in a colour of its own they looked painted.
    // Only the hairs that lie outside have rusted in the sun, and most at their ends.
    const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.36?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
