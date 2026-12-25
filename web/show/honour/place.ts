@@ -4,7 +4,7 @@
 // in the world, where z is −v.
 import type {Course,P} from '../../../content/courses'
 import {floorAt,floorOf} from '../../../content/small'
-import {free,open} from '../ground'
+import {alone,free,open} from '../ground'
 import {beside as far,sightOf} from '../opening/sights'
 import {lane as track,step,type Lane,type Side} from '../plan'
 import {sight as over} from '../replay/shots'
@@ -56,7 +56,7 @@ const places=[[0,0],[2.5,2.9],[2.9,-2.9],[5.4,5.8]]
 const by=(p:P,yaw:number,ahead:number,left:number):P=>[p[0]+sin(yaw)*ahead-cos(yaw)*left,p[1]+cos(yaw)*ahead+sin(yaw)*left]
 export const eyeAt=(q:Stand,ahead:number,left:number,up:number):At=>{const p=by(q.at,q.yaw,ahead,left);return [p[0],up,-p[1]]}
 export function parade(c:Course,side:Side,n=3):Parade{
- const f=floorOf(c),slots=places.slice(0,n),room=(p:P)=>free(c,p[0],p[1]),known=sightOf(c),line=(at:P,yaw:number)=>slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
+ const f=floorOf(c),slots=places.slice(0,n),room=(p:P)=>alone(c,p[0],p[1]),known=sightOf(c),line=(at:P,yaw:number)=>slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
  let best:Parade|undefined,price=Infinity
  const one=(at:P,yaw:number,own:number)=>{
   if(own>=price)return
