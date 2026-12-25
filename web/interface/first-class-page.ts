@@ -43,7 +43,7 @@ let had=0
 onRide({begin(run){
  had=clears(app.disk)
  if(isFirstClass(run.course)&&!run.from&&!app.again&&neverAtShow(app.disk))notify(tr`The line on the ground stays until three clear courses.`,4)
- if(isFirstNight(run.course)&&!run.from){took=-Infinity;if(!app.again)notify(spoken(app.grandPrix?tr`{jump} once in each stride is fast. Leave one out to wait.`:tr`{jump} once in each stride. ${entryName(run.course,app.horse)} keeps to the line.`),6)}
+ if(isFirstNight(run.course)&&!run.from){took=-Infinity;if(!app.again)notify(spoken(app.grandPrix?tr`{jump} Squeeze once in each stride to go fast. Leave one out to wait.`:tr`{jump} Squeeze once in each stride. ${entryName(run.course,app.horse)} keeps to the line.`),6)}
 }})
 // After the first night: what the horse did, and where one learns it.
 // And before it goes on: what a jump-off is, for whoever has never seen one.

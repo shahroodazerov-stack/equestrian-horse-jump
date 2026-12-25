@@ -22,7 +22,7 @@ else:
             if os.path.getsize(f'{out}/{n}.webp') < 350_000:
                 break
         # The lists show the part with horse and rider, or the whole place.
-        part = {'canter': (320, 140, 960, 380), 'wide': (0, 45, 960, 405)}.get(kinds.get(n), (480, 100, 960, 280))
+        part = {'canter': (320, 140, 960, 380), 'wide': (0, 45, 960, 405)}.get(kinds.get(n), (320, 40, 960, 280))
         b = a.resize((960, 405), Image.LANCZOS).crop(part).resize((480, 180), Image.LANCZOS)
         b.save(f'{out}/{n}-small.webp', quality=80, method=6)
         os.remove(f'{out}/{n}.png')

@@ -21,6 +21,10 @@ Until December 2026 four sounds of the game were generated with Suno: a menu son
 
 The great classes begin in the lane behind the gate (`web/show/entrance.ts`). There the ring is a hum: everything that belongs to the space goes through a low pass at 380 Hz and at half the loudness (`door` in `web/audio.ts`), while the hooves and the trainer's voice stay near. As he goes through the gate it opens, and the stand claps (`greet`), more for a rider of the country.
 
+## Across country
+
+Inside a wood the wind falls by 7 dB, the leaves rise by 7 dB and the hooves come back from both hands. A sunken lane shuts out the water too. A single tree or a stone wall answers on its own side as he goes by, with a breath of wind. The numbers are in `web/sound/rooms.ts`, the places come from `web/nature/rooms.ts`, and `web/sound/walls.ts` plays the echo. `node tools/sound/round.mjs` with `"open":true` renders the same ride without them.
+
 ## A jump that came together
 
 From riding 30 on the ride says how well a jump came together (`St.Together`, 0 to 1). The better it was, the less one hears:

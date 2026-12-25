@@ -11,12 +11,19 @@ export type Row={place:number,team?:string,flag?:string,name:string,horse:string
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
 // riders out, so nobody counts in it. `high`: percent, where more is better.
-export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean}
+// `beside`: whoever this round is held against, where that is not the leader.
+export type Standing={rows:Row[],open:boolean,beside?:string,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean}
 // The list of a championship. Whoever came home and is not among those who ride on keeps
 // the result, without a place. How long a dressage test took says nothing about it.
 export function roundRows(q:Session,horse:string):Row[]{
  const all=order(q),rounds=programs.find(p=>p.id===q.id)!.stages,timed=(r:Rival)=>rounds[r.results.length-1]?.mode===1?undefined:r.results.at(-1)?.time
  return all.map(r=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?horse:'',...(r.out&&r.results.at(-1)?.status!==1?{}:{faults:+r.total.toFixed(2),time:timed(r)}),you:r.player}))
+}
+// The team championship is won by nations: the place of each, and whose rounds counted. Nobody
+// has a place in a team that did not get three riders round.
+export function teamRows(q:Session):Row[]{
+ const own=q.field.find(r=>r.player)?.team,first=(t:number)=>1+q.teams.findIndex(a=>Math.abs(a.total-t)<.001)
+ return q.teams.map(t=>({place:t.total>=99999?0:first(t.total),team:t.team,name:t.team,horse:t.names.map(n=>parts(n).family).join(', '),...(t.total>=99999?{}:{faults:+t.total.toFixed(2)}),you:t.team===own}))
 }
 const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'
 export const ordinal=(n:number)=>n+suffix(n)

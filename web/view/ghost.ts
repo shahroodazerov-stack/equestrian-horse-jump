@@ -55,22 +55,36 @@ export function ghost(){
   const ax=eye.x,ay=-eye.z,dx=p[1]-ax,dy=p[2]-ay,l=Math.max(.1,Math.hypot(dx,dy)),u=s[1]-ax,v=s[2]-ay,along=(u*dx+v*dy)/l,off=Math.abs(u*dy-v*dx)/l
   return along>l-1.5||along>3.2&&off>1.15||along<-2
  }
+ const keyOf=(guest?:Placed)=>guest?guest.name+'/'+guest.horse:''
+ function guestIn(sc:T.Scene,model:T.Object3D,course:Course,guest:Placed,taken:string[]=[],light?:T.Data3DTexture){
+  const who=friend(sc,model,course,guest,taken,light),own=new Map<T.Material,T.Material>(),{root}=who.actor
+  // Materials of its own, because this pair fades and yours must not. The dots of the
+  // hash close up entirely as soon as it is all there. A copy forgets the switches of the
+  // shader, and without them a coat is not drawn at all.
+  root.traverse(o=>{
+   if(!(o instanceof T.Mesh)||Array.isArray(o.material))return
+   const from=o.material as T.Material;let m=own.get(from)
+   if(!m){m=copy(from);m.alphaHash=true;own.set(from,m)}
+   o.material=m
+  })
+  subject(root);root.visible=false
+  return {name:keyOf(guest),who,own}
+ }
+ // Whoever rides beside you next time is made while you read how it went. They wait hidden, and
+ // `prepare` finds them there.
+ let next:ReturnType<typeof guestIn>|undefined
+ function ahead(sc:T.Scene,model:T.Object3D,course:Course,guest:Placed,taken?:string[],light?:T.Data3DTexture):T.Object3D|undefined{
+  const key=keyOf(guest);if(key===name&&comparison||next?.name===key)return
+  if(next)leave(next)
+  next=guestIn(sc,model,course,guest,taken,light);return next.who.actor.root
+ }
  function prepare(sc:T.Scene,model:T.Object3D,course:Course,guest?:Placed,taken:string[]=[],light?:T.Data3DTexture){
-  const key=guest?guest.name+'/'+guest.horse:''
+  const key=keyOf(guest)
   if(comparison&&key===name)return
   gone(true);name=key
   if(guest){
-   who=friend(sc,model,course,guest,taken,light);comparison=who.actor
-   // Materials of its own, because this pair fades and yours must not. The dots of the
-   // hash close up entirely as soon as it is all there. A copy forgets the switches of the
-   // shader, and without them a coat is not drawn at all.
-   comparison.root.traverse(o=>{
-    if(!(o instanceof T.Mesh)||Array.isArray(o.material))return
-    const from=o.material as T.Material;let m=own.get(from)
-    if(!m){m=copy(from);m.alphaHash=true;own.set(from,m)}
-    o.material=m
-   })
-   subject(comparison.root);comparison.root.visible=false;return
+   const made=next?.name===key?next:guestIn(sc,model,course,guest,taken,light);if(made===next)next=undefined
+   who=made.who;own=made.own;comparison=who.actor;return
   }
   comparison=withDetail(true,()=>pair(model,0,2,true,course))
   comparison.root.visible=false
@@ -86,13 +100,22 @@ export function ghost(){
   thrifty(comparison.root)
   sc.add(comparison.root)
  }
+ // The next one who rides beside you wears the same kinds of cloth, but the shaders of a kind go with the
+ // last material that has them. So the materials stay for as long as the ring does.
+ let left:T.Material[]=[]
  // `clear` where the ring stays and only the pair goes. Otherwise the ring has taken all of
  // it down already.
+ function leave({who,own}:{who:Friend,own:Map<T.Material,T.Material>}){
+  const back=new Map([...own].map(([a,b])=>[b,a]))
+  who.actor.root.traverse(o=>{if(o instanceof T.Mesh)o.material=back.get(o.material as T.Material)??o.material})
+  who.drop(m=>left.push(m));left.push(...own.values())
+ }
  function gone(clear=false){
-  if(clear&&who){const back=new Map([...own].map(([a,b])=>[b,a]));comparison!.root.traverse(o=>{if(o instanceof T.Mesh)o.material=back.get(o.material as T.Material)??o.material});who.drop()}
+  if(clear&&who)leave({who,own})
   else if(clear)comparison?.root.removeFromParent()
-  for(const m of [...own.values(),...depths.values()])m.dispose()
+  if(!who||!clear)for(const m of [...own.values(),...depths.values()])m.dispose()
+  if(!clear){for(const m of [...left,...next?.own.values()??[]])m.dispose();left=[];next=undefined}
   own=new Map();depths=new Map();comparison=who=undefined;name='';seen=then=0;abreast=beside()
  }
- return {show,prepare,get root(){return comparison?.root},hide(){if(comparison)comparison.root.visible=false;seen=0},gone}
+ return {show,prepare,ahead,get root(){return comparison?.root},hide(){if(comparison)comparison.root.visible=false;seen=0},gone}
 }

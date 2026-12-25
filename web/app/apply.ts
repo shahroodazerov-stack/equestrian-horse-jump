@@ -8,7 +8,7 @@ import {toast} from './format'
 import {input} from './input'
 import {app} from './state'
 import {presetOf,sharpness} from '../view/presets'
-import {simpler} from '../view/auto'
+import {mayRebuild,simpler} from '../view/auto'
 import {windows} from './windows'
 export const other=windows(typeof window==='undefined'||!('BroadcastChannel' in window)?undefined:new BroadcastChannel('showjumper'))
 export function persist(){
@@ -29,7 +29,7 @@ export const budget=new FrameBudget()
 export function prepareRide(c:Course,h:number,inParts=false){
  // Six seconds and more under 36 pictures a second at the lowest resolution:
  // fewer pixels do not help this card, so Auto builds a simpler picture.
- if(app.cfg.quality===0&&!app.view.software&&budget.worn>=10&&simpler())quality()
+ if(app.cfg.quality===0&&!app.view.software&&mayRebuild(budget.worn>=10,!inParts&&app.view.stands(c,h))&&simpler())quality()
  budget.worn=0
  // What a preset is made of stands in web/view/presets.ts. The frame budget
  // of Auto lowers the resolution if a machine cannot hold the full picture.

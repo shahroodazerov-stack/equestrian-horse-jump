@@ -25,3 +25,10 @@ test('Every piece of the coat that the yard exchanges is in it',()=>{
  for(const f of [...more,'web/yard/barn/ages.ts'])for(const [,piece] of bare(f).matchAll(/\.replace\('((?:[^'\\]|\\.)+)',/g)){pieces++;assert.ok(coat.includes(piece),`${f} looks for "${piece}"`)}
  assert.ok(pieces>12,`only ${pieces} pieces found`)
 })
+// The ring at home borrows the wood behind the field and writes more on it. A name that both use for
+// something of their own is a sky without a wood, on the first page of the game.
+test('The yard at home and the field do not name two things alike on the wood',()=>{
+ const said=(s:string)=>new Set([...s.matchAll(/\b(?:float|vec[234]) (\w+)=/g)].map(m=>m[1]))
+ const home=bare('web/home/land.ts'),from=home.indexOf('behind.fragmentShader.replace('),added=home.slice(from,home.indexOf('`)',from)),field=said(bare('web/yard/barn/meadow-set.ts')),both=[...said(added)].filter(n=>field.has(n))
+ assert.ok(from>0&&said(added).size>1,'nothing is added any more');assert.deepEqual(both,[])
+})

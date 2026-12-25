@@ -255,7 +255,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
  // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
  // stand beside him on the same sand. Without this the ground gave them no light at all.
- const guests=new Map<T.Object3D,T.Material[]>();let many=-1
+ const guests=new Map<T.Object3D,T.Material[]>();let many=-1,youngest:T.Object3D|undefined
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
   before.apply(scene,all);const [r,,lens]=all
@@ -271,8 +271,9 @@ onVenue('bounce',({scene,course,low,sun})=>{
    place.groundLight.value=ground!.texture;place.groundBox.value.set(box.x,box.z,box.w,box.l);place.roomEye.value.copy(eye);place.roomHalf.value.set(dress?25:50,40,dress?46:64)
    if(!coat.length)lit(pair,coat)
   }
-  if(scene.children.length!==many){
-   many=scene.children.length
+  // One may go and another come in the same moment, and then there are as many as before.
+  if(scene.children.length!==many||scene.children[many-1]!==youngest){
+   many=scene.children.length;youngest=scene.children[many-1]
    for(const [o,own] of guests)if(o.parent!==scene){guests.delete(o);coat=coat.filter(m=>!own.includes(m))}
    for(const o of scene.children)if(o.name.startsWith('Placed ')&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }
