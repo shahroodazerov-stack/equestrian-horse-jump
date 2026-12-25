@@ -42,7 +42,7 @@ assert.ok(at(cob,-.72,1.2,.3)[2]-at(light,-.72,1.2,.3)[2]>.05,'width of the quar
 assert.deepEqual(blend(standard,cob,1),{...cob})
 // Six coats on six heads: whoever knows them tells any two apart by at least two of these, without the colour.
 const [ex,ey,ez]=fit.eye as [number,number,number],lidAt=[ex+.0065,ey+.0149,ez-.0215] as const // on the edge of the upper lid
-const tip=(b:Readonly<Build>)=>far(at(b,1.262,2.147,.131),fitOf(b).ear)
+const tip=(b:Readonly<Build>)=>far(at(b,1.262,2.147,-.131),fitOf(b).ear)
 const traits=(b:Readonly<Build>)=>{const f=fitOf(b);return {
  nose:far(f.nostril,f.eye)/.340,ears:tip(b)/.148,eye:f.globe/fit.globe,forehead:Math.abs(f.eye[2])/Math.abs(ez),muzzle:at(b,1.41,1.50,.05)[2]/.05,
  cheek:far(at(b,1.10,1.665),at(b,1.30,1.86))/.279,bridge:1+4*(at(b,1.355,1.735)[0]-(at(b,1.27,1.93)[0]+at(b,1.445,1.56)[0])/2)-4*(1.355-(1.27+1.445)/2),set:Math.abs(f.ear[2])/Math.abs(fit.ear[2])}}

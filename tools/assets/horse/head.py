@@ -11,8 +11,8 @@ normals and the lay of the hair change, weights and everything else stay, so it 
 after haunch_in.py. It runs once: the file carries a mark. The one before it is
 `git show ea839c17:public/horse/body.glb`. No triangle more or less.
 
-A body that has its head gets the second part, soft(): the lower lip, a round cushion with the
-groove of the chin behind it, and a nostril whose outer wing is thin. That one starts from
+A body that has its head gets the second part, soft(): the lower lip, a round cushion that
+runs on into the chin, and a nostril whose outer wing is thin. That one starts from
 `git show c82205b1:public/horse/body.glb`."""
 import json,os,struct,sys,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -75,12 +75,12 @@ def soft(p,n,jaw):
     from scipy.spatial import cKDTree
     x,y,z=p.T;a=abs(z);s=(x-1.300)*.727-(y-1.522)*.687;q=-(x-1.300)*.687-(y-1.522)*.727;o=np.zeros_like(p)
     bow,u=curve([(.1030,0),(.1010,.016),(.0930,.030),(.0790,.039),(.0600,.043)]);bow=np.vstack([bow*[1,-1],bow]);u=np.r_[u,u]
-    d,j=cKDTree(bow).query(np.c_[s,z]);v=u[j];R=.0190-.0045*v;axis=np.c_[bow[j],.0150-.0015*v]
+    d,j=cKDTree(bow).query(np.c_[s,z]);v=u[j];R=.0200-.0050*v;axis=np.c_[bow[j],.0150-.0015*v]
     e=np.c_[s,z,q]-axis;l=np.linalg.norm(e,axis=1);more=R-l;more=np.maximum(more,0)+.0012*np.exp(-abs(more)/.0012)
     on=ease(.45,.55,jaw)*ease(-.0004,.0060,q)*(1-ease(.55,1,v))*ease(-.004,.012,s-axis[:,0]+.55*np.maximum(0,a-abs(axis[:,1]))+.8*np.maximum(0,q-axis[:,2]));e*=(on*more/np.maximum(l,1e-4))[:,None]
     o+=np.c_[e[:,0]*.727-e[:,2]*.687,-e[:,0]*.687-e[:,2]*.727,e[:,1]]
-    # The groove between lip and chin.
-    o-=n*(.0040*jaw*np.exp(-((s-.0885)/.0085)**2-((q-.0400)/.0110)**2-(z/.026)**2))[:,None]
+    # Lip and chin are one soft mass with a shallow dip between them. The groove for the curb chain lies behind it.
+    at=lambda c,r:jaw*np.exp(-(((np.c_[s,q,z]-np.array(c))/np.array(r))**2).sum(1));o+=n*(.0066*at((.0875,.0410,0),(.0105,.0130,.030))-.0060*at((.0560,.0670,0),(.0120,.0120,.030))-.0030*at((.0300,.0520,0),(.0120,.0120,.030)))[:,None]
     # The wing: behind its rim the skin falls in, and the wall of the hole goes back. What is left is a thin edge that rolls out.
     outside=ease(.15,.55,n[:,2]*np.sign(z))*ease(.046,.052,a);within=ease(.10,.55,n[:,0])*ease(.028,.040,a)*(1-ease(.0555,.0600,a))*ease(1.486,1.508,y)*(1-ease(1.522,1.540,y))*ease(1.384,1.390,x)*(1-ease(1.402,1.406,x))
     o+=n*(outside*line(p[:,:2],[(1.4030,1.5440),(1.3920,1.5290),(1.3885,1.5100),(1.3905,1.4950),(1.3990,1.4830)],(-2.4,-2.4),(6.0,6.0),(.25,.30)))[:,None]
