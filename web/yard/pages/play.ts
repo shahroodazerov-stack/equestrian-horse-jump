@@ -24,7 +24,7 @@ import {faceLight} from '../barn/key'
 import {lead} from '../barn/lead'
 import {meeting,type Meeting} from '../barn/meet'
 import {helper,openHand} from '../barn/palm'
-import {lipsOn,parted} from '../barn/lips'
+import {lipsOn,parted,under} from '../barn/lips'
 import {boots} from '../barn/boots'
 import {ice,wrapped} from '../barn/ice'
 import {ribbons,type Ribbons} from '../barn/ribbons'
@@ -263,7 +263,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(meet&&horse){
    for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(minded?{thing:minded}:{}),...(tries>.01?{tries}:{}),...(pinned?{past:steps}:{})}))
    const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));{const out=Math.min(shown,arrived());if(out>.02&&!set.low)parted(horse)
-    palm.hold(meet.offer,out,c,{press:meet.press,wet:meet.state.wet,near:.024});if(meet.pose)lipsOn(horse,meet.pose,meet.lip,out>.6&&meet.state.off<.9?palm.flat:undefined)}
+    palm.hold(meet.offer,out,c,{press:meet.press,wet:meet.state.wet,near:meet.pose?under(horse,meet.pose,palm.flat.up)-.003:.024});if(meet.pose)lipsOn(horse,meet.pose,meet.lip,out>.6&&meet.state.off<.9?palm.flat:undefined)}
    if(meet.state.shy>.9){others.startle();puss?.flee()}else if(meet.state.blew>.9)puss?.flee()
   }
   if(!called&&!narrow&&walked>1.2)call()

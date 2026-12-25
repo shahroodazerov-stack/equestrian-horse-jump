@@ -11,7 +11,7 @@ import {arm as armOf,chestAt,shoulderAt} from './arm'
 import {eye,steady} from './eye'
 import {motes} from './motes'
 import {settle} from './settle'
-import {lipsOff,lipsOn,parted} from './lips'
+import {lipsOff,lipsOn,parted,under} from './lips'
 import {licked,thing,type Thing} from './things'
 import {act,beats,sizes,type Act,type Sweet} from './treat'
 
@@ -106,7 +106,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   s.over+=((s.phase==='fill'?0:1)-s.over)*min(1,dt*1.3)
   // From a flat hand he takes a treat, with the lips alone (treat.ts).
   if(busy()){
-   s.idle=0;const b=beats(sweet,m.greed),spot=q.copy(hand).addScaledVector(P.up,act(0,sweet,m.greed).near),nose=pose?n1.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root):trough
+   s.idle=0;const b=beats(sweet,m.greed),spot=q.copy(hand).addScaledVector(P.up,act(0,sweet,m.greed).near+rests),nose=pose?n1.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root):trough
    // Something to eat is worth coming for. The hand has to be out there first.
    if(s.show>.6||s.bite>0)s.treat=clip(s.treat+dt/mix(1.7,1.25,m.greed))
    if(s.bite>0||(s.treat>.985&&nose.distanceTo(spot)<.03))s.bite+=dt
@@ -138,13 +138,13 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  function drop(){const p=drops[next++%many];p.p.copy(hand).add(V((r()-.5)*.05,.0+.02*r(),(r()-.5)*.05)).addScaledVector(q.subVectors(trough,hand).setY(0).normalize(),.10);p.v.set((r()-.5)*.35,-.1,(r()-.5)*.35);p.land=place.floor+.06+.03*shown[1]}
  // Down for some mouthfuls, up again to chew and to see who is about.
  function meal(){const [low,up]=feel.bite,all=low+up,t=s.eat-1.6,n=Math.floor(t/all),u=t-n*all;return t<0?{down:1,chew:0,smell:1,up:0}:{down:1-ease((u-low)/.95)*(1-ease((u-all+.95)/.95)),chew:u<low?ease(u/.5):1,smell:0,up:clip((u-low)/up)}}
- let wants=act(0,'carrot')
+ let wants=act(0,'carrot'),rests=0
  function wish():Wish{
   const t=s.time,here=world(place.manger[0]-.05+.035*sin(t*.83),place.floor+.15+.045*shown[0]+.012*sin(t*2.1),.10*sin(t*.47)+.05*sin(t*1.13)),eye=lens.from
   const base:Wish={place:at,heading,look:s.phase==='fill'?hand.clone():eye,hark:[eye,undefined]}
   if(busy()||s.treat>0){
    if(busy()){
-    const a=tells??act(0,sweet,m.greed,seed);held.copy(P.at).addScaledVector(P.up,a.near).addScaledVector(P.f,a.over[0]).addScaledVector(P.z,a.over[1])
+    const a=tells??act(0,sweet,m.greed,seed);if(pose)rests+=(max(0,under(l,pose,P.up)-.025)-rests)*.08;held.copy(P.at).addScaledVector(P.up,a.near+rests).addScaledVector(P.f,a.over[0]).addScaledVector(P.z,a.over[1])
     // Up again to chew, and he looks at who has given it to him.
     held.lerp(world(place.palm[0]-.10,place.palm[1]+.20,place.palm[2]+.10),a.up);wants=a
    }
