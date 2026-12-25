@@ -1,0 +1,94 @@
+// Single hairs for the people who wear no helmet. Their hair was made as bundles, small flat strips with a picture of
+// fifteen hairs on each (tools/assets/people/cast_hair.py). At the prize-giving the camera looks past the heads of two of
+// them, and there strips look like feathers. So each strip is taken for what it stands for: a dozen hairs that run along
+// it, spread over its width and a little beyond, no two alike in length, height and tone. They are drawn as the hairs of
+// the riders are (groom.ts). The strips stay below as the thick of the hair, flatter and darker, and for whoever is far away.
+import * as T from 'three'
+import {groomed,readGroom} from './groom'
+import {starUnit,type Star} from './cast-pack'
+
+type Mane={many:number,root:readonly [number,number,number],tip:readonly [number,number,number],shine:number,wide:number,loose:number,ground:number}
+export const manes:Record<string,Mane>={
+ madame:{many:20000,root:[.185,.132,.078],tip:[.365,.280,.180],shine:.75,wide:150,loose:.05,ground:.7},
+ president:{many:15000,root:[.330,.322,.306],tip:[.560,.552,.535],shine:.70,wide:135,loose:.09,ground:.14},
+ steward:{many:16000,root:[.014,.0100,.0074],tip:[.040,.029,.021],shine:.45,wide:165,loose:.05,ground:.85},
+ groom:{many:20000,root:[.062,.033,.017],tip:[.150,.086,.047],shine:.80,wide:150,loose:.07,ground:.75},
+ hanneke:{many:18000,root:[.330,.318,.292],tip:[.560,.545,.508],shine:.70,wide:145,loose:.07,ground:.3},
+ tomek:{many:15000,root:[.120,.086,.054],tip:[.230,.172,.112],shine:.55,wide:145,loose:.07,ground:.55}}
+const POINTS=6
+// The same head of hair every time.
+const dice=(n:number)=>{let a=n;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+// Every strip of hair as pairs of corners from the root to the tip.
+export function strips(pack:Star){
+ const up=Int32Array.from({length:pack.points},(_,i)=>i),find=(i:number)=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},hair=(i:number)=>pack.skin[i*8+3]===2
+ for(let i=0;i<pack.full.length;i+=3)if(hair(pack.full[i])){const a=find(pack.full[i]);up[find(pack.full[i+1])]=a;up[find(pack.full[i+2])]=a}
+ const all=new Map<number,number[]>();for(let i=0;i<pack.points;i++)if(hair(i)){const r=find(i),l=all.get(r);if(l)l.push(i);else all.set(r,[i])}
+ const out:number[][]=[];for(const l of all.values())if(l.length>=4&&l.length<=10&&l.length%2===0)out.push(l.sort((a,b)=>pack.uv[a*2+1]-pack.uv[b*2+1]||pack.uv[a*2]-pack.uv[b*2]))
+ return out
+}
+// How much of the skin at each corner lies under hair, 0 to 127, in the fourth number of its slope. There the scalp has the
+// colour of the roots: at the hairline and in a parting light skin showed through as if the hair had come off in patches.
+export function scalp(pack:Star,ground:number){
+ const cell=.018,at=(i:number,k:number)=>pack.position[i*4+k]/starUnit,key=(x:number,y:number,z:number)=>x*73856093^y*19349663^z*83492791,near=new Map<number,number[][]>();let front=-9
+ for(const l of strips(pack))for(let s=0;s<l.length;s+=2){const p=[0,1,2].map(k=>(at(l[s],k)+at(l[s+1],k))/2);front=Math.max(front,p[0]);const q=p.map(v=>Math.floor(v/cell)),n=key(q[0],q[1],q[2]),c=near.get(n);if(c)c.push(p);else near.set(n,[p])}
+ for(let i=0;i<pack.points;i++)if(pack.skin[i*8+3]===1){
+  const p=[0,1,2].map(k=>at(i,k)),q=p.map(v=>Math.floor(v/cell));let far=9,next=9
+  for(const a of [-1,0,1])for(const b of [-1,0,1])for(const c of [-1,0,1])for(const o of near.get(key(q[0]+a,q[1]+b,q[2]+c))??[]){const d=Math.hypot(o[0]-p[0],o[1]-p[1],o[2]-p[2]);if(d<far){next=far;far=d}else next=Math.min(next,d)}
+  // The edge of the hair has one strip beside it, the middle has many. Behind the ears it grows on down, thinner.
+  const behind=p[0]<front-.105&&Math.abs(p[2])<.070,t=Math.max(0,Math.min(1,((behind?.0250:.0095)-next)/(behind?.0080:.0050)));pack.normal[i*4+3]=Math.round(127*ground*t*t*(3-2*t))
+ }
+}
+// In the form of a file of groom.py: `head` and `neck` are the numbers of the two joints that carry it.
+export function grown(pack:Star,own:Mane){
+ const list=strips(pack),r=dice(list.length),each=own.many/list.length,at:number[]=[],of:number[]=[],votes=new Map<number,number>()
+ const P=(i:number,k:number)=>pack.position[i*4+k]/starUnit
+ for(const l of list)for(const i of l)for(const k of [0,1,2])votes.set(pack.skin[i*8+k],(votes.get(pack.skin[i*8+k])??0)+pack.skin[i*8+4+k])
+ const [head,neck]=[...votes].sort((a,b)=>b[1]-a[1]).map(v=>v[0]),share=(i:number)=>{let h=0,n=0;for(const k of [0,1,2]){if(pack.skin[i*8+k]===head)h+=pack.skin[i*8+4+k];if(pack.skin[i*8+k]===neck)n+=pack.skin[i*8+4+k]}return n/Math.max(1,h+n)}
+ const lo=[9,9,9],hi=[-9,-9,-9];for(const l of list)for(const i of l)for(const k of [0,1,2]){lo[k]=Math.min(lo[k],P(i,k));hi[k]=Math.max(hi[k],P(i,k))}
+ const mid=lo.map((v,k)=>(v+hi[k])/2),scale=(Math.max(...hi.map((v,k)=>v-lo[k]))/2+.02)/32767
+ let hairs=0
+ for(const l of list){
+  const n=l.length/2,c:number[][]=[],w:number[][]=[],up:number[][]=[]
+  for(let s=0;s<n;s++){const a=l[2*s],b=l[2*s+1];c.push([0,1,2].map(k=>(P(a,k)+P(b,k))/2));w.push([0,1,2].map(k=>(P(b,k)-P(a,k))/2));const q=[0,1,2].map(k=>pack.normal[a*4+k]+pack.normal[b*4+k]),z=Math.hypot(...q)||1;up.push(q.map(v=>v/z))}
+  const line=(row:number[][],t:number,k:number)=>{// smooth through all of them, and straight on beyond the last
+   const x=Math.max(-.6,t*(n-1)),i=Math.min(n-2,Math.max(0,Math.floor(x))),f=x-i,p1=row[i][k],p2=row[i+1][k],p0=i?row[i-1][k]:2*p1-p2,p3=i<n-2?row[i+2][k]:2*p2-p1
+   return f>1?p2+(p2-p1)*(f-1):f<0?p1+(p2-p1)*f:p1+.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0)))}
+  // The two sides of a strip end up as a point: its hairs come together, as wet combed ones do.
+  const count=Math.floor(each+r()),lean=r()-.5,shade=r()
+  for(let h=0;h<count;h++){
+   const loose=r()<own.loose,far=r()<.28,side=(r()+r()-1)*(far?4.2:1.7),from=r()<.5?-.20*r():.20*r()*r(),to=(loose?.75:.80)+(loose?.75:.42)*r(),deep=r(),high=(deep-.35)*.0022+(loose?.0016:0),close=.35+.45*r(),wave=.0006+.0011*r()*(loose?2:1),turn=6.3*r()
+   for(let p=0;p<POINTS;p++){
+    const t=from+(to-from)*p/(POINTS-1),s=p/(POINTS-1),wide=side*(1-close*s*s)+.35*lean*s,lift=high*Math.min(1,3*s+.10)+(loose?.0050*s*s*r():0)
+    for(let k=0;k<3;k++)at.push(Math.round(Math.max(-1,Math.min(1,(line(c,t,k)+line(w,Math.max(0,Math.min(1,t)),k)*wide+line(up,Math.max(0,Math.min(1,t)),k)*lift+wave*Math.sin(5*s+turn+2.1*k)*s-mid[k])/scale/32767))*32767))
+    // What lies below the others sees less of the sky.
+    at.push(Math.round(32767*(loose?1:(.34+.66*deep)*(.62+.38*Math.min(1,2.2*s)))))
+   }
+   const nape=Math.round(15*share(l[0])),end=Math.round(15*share(l[2*n-1]))
+   of.push(Math.round(255*(.22+.30*shade+.40*r())),Math.min(255,Math.round(loose?70:own.wide*(.72+.5*r()))),loose?255:0,16*nape+end);hairs++
+  }
+ }
+ // So that the first thousand are already a whole head: further off fewer of them are drawn.
+ const order=Array.from({length:hairs},(_,i)=>i);for(let i=hairs-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ let text=JSON.stringify({hairs,points:POINTS,mid,scale});text+=' '.repeat((8-(text.length+4)%8)%8)
+ const from=4+text.length,file=new ArrayBuffer(from+hairs*(8*POINTS+4)),rows=new Int16Array(file,from,4*POINTS*hairs),more=new Uint8Array(file,from+8*POINTS*hairs)
+ new Uint32Array(file,0,1)[0]=text.length;new Uint8Array(file,4,text.length).set(new TextEncoder().encode(text))
+ order.forEach((o,i)=>{for(let k=0;k<4*POINTS;k++)rows[i*4*POINTS+k]=at[o*4*POINTS+k];for(let k=0;k<4;k++)more[i*4+k]=of[o*4+k]})
+ return {file,head,neck}
+}
+// Where a joint has carried what hangs on it, out of the row of the stage in which the pose lies: the same as in cast-body.ts.
+export function jointAt(out:T.Matrix4,data:ArrayLike<number>,wide:number,row:number,joint:number){
+ const v=(slot:number,k:number)=>data[4*(row*wide+slot)+k],b=2*joint,[x,y,z,w]=[0,1,2,3].map(k=>v(b,k)),[a,c,d,e]=[0,1,2,3].map(k=>v(b+1,k)),s=Math.sin(v(52,3)),q=Math.cos(v(52,3)),size=v(53,3)
+ const t=new T.Vector3(2*(w*a-e*x+y*d-z*c),2*(w*c-e*y+z*a-x*d),2*(w*d-e*z+x*c-y*a))
+ out.compose(t,new T.Quaternion(x,y,z,w),new T.Vector3(1,1,1))
+ return out.premultiply(new T.Matrix4().set(size*s,0,-size*q,v(52,0),0,size,0,v(52,1),size*q,0,size*s,v(52,2),0,0,0,1))
+}
+// Somebody who is drawn at the gate and again beside the horse has one head of hair.
+const heads=new Map<string,ReturnType<typeof grown>>()
+export function mane(who:string,pack:Star,stage:T.IUniform<T.DataTexture>,row:T.IUniform<number>){
+ const own=manes[who];if(!own)return
+ if(!heads.has(who))heads.set(who,grown(pack,own))
+ const {file,head,neck}=heads.get(who)!,a=new T.Bone(),b=new T.Bone(),tone=(c:readonly [number,number,number])=>new T.Color(...c),o=groomed(readGroom(file),a,b,{root:tone(own.root),tip:tone(own.tip),shine:own.shine}),was=o.onBeforeRender
+ o.name='Single hairs of '+who;o.matrixAutoUpdate=false
+ o.onBeforeRender=(...all)=>{const {data,width}=stage.value.image as unknown as {data:Float32Array,width:number};jointAt(a.matrix,data,width,row.value,head);jointAt(b.matrix,data,width,row.value,neck);was.apply(o,all)}
+ return o
+}

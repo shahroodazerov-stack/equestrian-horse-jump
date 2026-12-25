@@ -199,8 +199,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
    .replace('#include <map_fragment>',`
     vec3 p_=texture2D(pigment,at_,-.7).rgb,s_=texture2D(shade,at_).rgb;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=max(0.,p_.b-.16)/.756;pit_=p_.b/.13*smoothstep(.19,.135,p_.b);
-    // The strap presses into the cheek: beside it the skin falls away into a thin soft shade, or it lies there like a drawn band.
-    float z0_=abs(body.z),y0_=body.y,groove_=(1.-step(.5,meat_))*smoothstep(.01,.13,.90-.5*(texture2D(shade,at_,2.5).r+texture2D(shade,at_,3.7).r))*smoothstep(.70,.90,s_.r)*max(smoothstep(.030,.010,y0_)*smoothstep(.040,.048,z0_)*smoothstep(-.060,-.045,body.x),smoothstep(-.074,-.082,y0_)*smoothstep(.004,.012,z0_)*smoothstep(-.050,-.030,body.x));
+    // The strap presses into the cheek: beside it the skin falls away into a thin soft shade, or it lies there like a drawn band. In a wide smile it has moved on, and so has the shade.
+    float z0_=abs(body.z),y0_=body.y,groove_=(1.-step(.5,meat_))*smoothstep(.01,.13,.90-.5*(texture2D(shade,at_,2.5).r+texture2D(shade,at_,3.7).r))*smoothstep(.70,.90,s_.r)*max(smoothstep(.030,.010,y0_)*smoothstep(.040,.048,z0_)*smoothstep(-.060,-.045,body.x),smoothstep(-.074,-.082,y0_)*smoothstep(.004,.012,z0_)*smoothstep(-.050,-.030,body.x))*(1.-slid_);
     {float s0=smoothstep(.86,.60,s_.r)*slid_;s_.r=mix(s_.r,.84,s0);covered_=s0;}
     open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
@@ -210,7 +210,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     if(meat_<.5&&under_>-.5&&under_<.5){
      float face_=step(-.055,body.x),cheek_=exp(-pow((z0_-.044)/.020,2.)-pow((y0_+.034)/.019,2.))*face_,tip_=smoothstep(.018,.007,z0_)*smoothstep(-.020,-.034,y0_)*smoothstep(-.054,-.045,y0_),brow_=smoothstep(.018,.034,y0_)*face_,jaw_=smoothstep(-.056,-.074,y0_)*smoothstep(-.112,-.100,y0_)*smoothstep(-.060,-.035,body.x);
      float orbit_=exp(-pow((z0_-.031)/.0185,2.)-pow((y0_-.0015)/.0135,2.))*face_,ear0_=smoothstep(.050,.060,z0_)*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,y0_)*smoothstep(.040,.030,y0_),neck_=smoothstep(-.095,-.115,y0_-.35*min(0.,body.x+.05));
-     blood+=(.42*cheek_+.55*tip_+.55*ear0_+.30*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=1.-.24*orbit_;
+     blood+=((.40*cheek_+.48*tip_)*(1.-.75*heat)+.55*ear0_+.30*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=1.-.24*orbit_;
     }
     // After a round forehead, nose and upper lip are damp. The cheeks stay matt and burn from within.
     damp_=0.;
@@ -344,6 +344,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-73'
+ m.customProgramCacheKey=()=>'living-skin-75'
  return m
 }
