@@ -14,14 +14,14 @@ export type State={high:number,back:number,wide:number,sky:number}
 // What each of them adds to the canter: metres higher and further back, degrees wider, and shares
 // of the height of the picture by which the horizon goes down in it.
 export const states={
- gallop:{high:-.52,back:-.6,wide:6,sky:.01} as State,
+ gallop:{high:-.52,back:-.65,wide:4,sky:.01} as State,
  // Across country nothing holds his helmet in the picture (over-fences.ts), and a lens so near to the grass would go up and down with every fold in it.
  open:{high:.03,back:-.45,wide:3,sky:.04} as State,
  turn:{high:0,back:.1,wide:4,sky:0} as State,
  hold:{high:-.78,back:-.35,wide:2,sky:.14} as State,
  fly:{high:0,back:.45,wide:3.2,sky:0} as State,
  land:{high:0,back:.5,wide:3,sky:0} as State,
- walk:{high:.42,back:.45,wide:-7.7,sky:.008} as State
+ walk:{high:.42,back:.45,wide:-7.7,sky:-.02} as State
 }
 export type Mood=keyof typeof states
 export const moods={
