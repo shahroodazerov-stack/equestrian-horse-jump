@@ -128,6 +128,58 @@ export const designs:Record<number,Design[]>={5:[
   [up(6,3)],
   [ox(4,1.04,6)]]}
 ],4:[
+ // Piazza di Siena is an oval between two slopes of pines, a place for races before there were
+ // fences. So here the way bends: from fence to fence on a curve, right after left, and the
+ // strides on it are the rider's to choose.
+ {id:'masters104',question:'The curves decide. From 4 to 6 the way bends one way and back again, six strides and five. Whoever cuts the first bend has no room in the second.',name:'Pincio Trophy',lines:[
+  // A small oxer to get going, then one curve alone, wide enough for everybody.
+  [ox(20,.85,1)],
+  [up(7,4)],[ox(5,1,5,{bend:6})],
+  // The serpentine: three fences, two curves.
+  [up(3,1)],[ox(4,1.04,2,{bend:6})],[up(2,3,{bend:5})],
+  [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
+  // The widest one alone, with the whole bank of people behind it.
+  [ox(0,1.1,6)],
+  [up(8,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  // A straight line at last, and it wants to be ridden forward.
+  [up(1,0),ox(3,1.04,4,{strides:5,more:.35})],
+  [up(0,5)]]},
+ {id:'gp104s',question:'Hurry to 5 and there is a way inside at every corner. Then comes the curve from 6 to 7: six strides are safe, five win.',name:'Borghese sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(5,1,5,{strides:4})],
+  [up(3,4)],
+  [ox(9,.95,6,{part:1}),up(12,6,{strides:1,part:2,more:.35})],
+  [up(4,0)],[ox(4,1.04,1,{bend:6})],
+  [up(1,2)]]},
+ {id:'gp104m',question:'One long curve over three fences, from 3 to 5. Find a canter for it and do not touch it again.',name:'Pine Terrace',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,5,{strides:5})],
+  // Twice six on the curve, both on the same hand where the plan has room for it.
+  [up(5,3)],[ox(5,1.04,4,{bend:6})],[up(3,0,{bend:6})],
+  [up(8,6,{part:1}),ox(11,.95,6,{strides:2,part:2})],
+  [ox(1,1.08,6)],
+  [up(8,2,{part:1}),up(11,2,{strides:1,part:2})],
+  [up(3,1),ox(4,1.04,3,{strides:4})],
+  [up(1,4)]]},
+ // Seven hills, seven questions, each by itself.
+ {id:'challenge104',question:'Seven questions, one for each hill: two curves, two doubles, a treble, a long gallop, and a tall upright to end on.',name:'Seven Hills',lines:[
+  [ox(16,.9,1)],
+  [up(6,3)],[ox(5,1,0,{bend:6})],
+  [up(8,5,{part:1}),ox(10,1,5,{strides:2,part:2})],
+  [up(3,2),ox(4,1.04,4,{strides:7})],
+  [up(3,1)],[ox(3,1.04,6,{bend:5})],
+  [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
+  [ox(0,1.1,5)],
+  [ox(9,.95,2,{part:1}),up(11,2,{strides:2,part:2}),up(11,2,{strides:1,part:3})],
+  [up(2,3),ox(2,1.04,0,{strides:4})],
+  [up(0,0)]]},
+ {id:'masters104s',question:'Curves with room in them. Look at the next fence while you are over this one, and he bends by himself.',name:'Pincio Medal',lines:[
+  [up(14,4)],
+  [ox(8,.9,1)],[up(6,2,{bend:6})],
+  [ox(6,1,0),up(3,1,{strides:5})],
+  [up(4,3)],[ox(5,1,5,{bend:6})],
+  [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
+  [ox(3,1.04,4)]]},
  {id:'dash104',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
   [up(10,1),ox(8,.95,3,{strides:6})],
   [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],

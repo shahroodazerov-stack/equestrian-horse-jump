@@ -25,8 +25,10 @@ static bool between(double x0,double y0,double a0,double x1,double y1,double a1,
  first=turnIn(s*(a-a0));last=turnIn(e*(a1-a));return first<=1.75*pi&&last<=1.75*pi;}
 static void straight(Way&w,double x,double y,double a,double m){int n=max(1,(int)ceil(m/every));for(int i=1;i<=n;i++)w.p[w.n++]={x+cos(a)*m*i/n,y+sin(a)*m*i/n};w.metres+=m;}
 static void bow(Way&w,double x,double y,double a,double r,int s,double sweep){int n=(int)ceil(sweep*r/every);for(int i=1;i<=n;i++){double b=a+s*sweep*i/n;w.p[w.n++]={x+r*s*(sin(b)-sin(a)),y-r*s*(cos(b)-cos(a))};}w.metres+=sweep*r;(s>0?w.left:w.right)+=sweep;}
+// Asked for by hand, SNAKE=5: the curve to the sixth line bends the other way than the one before it.
+static const int snake=getenv("SNAKE")?atoi(getenv("SNAKE")):-1;
 // A line that a curve joins to the one before has its place from there.
-static void settle(vector<Line>&l,int i){const Row&q=rows[i];if(!q.bend)return;const Line&b=l[i-1];const Row&o=rows[i-1];double m=o.along[o.n-1]+o.deep[o.n-1]+4.5,x=b.x+cos(b.a)*m,y=b.y+sin(b.a)*m;Line&t=l[i];int s=t.h;t.a=b.a+s*q.arc/t.r;x+=t.r*s*(sin(t.a)-sin(b.a));y-=t.r*s*(cos(t.a)-cos(b.a));t.x=x+6*cos(t.a);t.y=y+6*sin(t.a);}
+static void settle(vector<Line>&l,int i){const Row&q=rows[i];if(!q.bend)return;const Line&b=l[i-1];const Row&o=rows[i-1];double m=o.along[o.n-1]+o.deep[o.n-1]+4.5,x=b.x+cos(b.a)*m,y=b.y+sin(b.a)*m;Line&t=l[i];if(i==snake)t.h=-b.h;int s=t.h;t.a=b.a+s*q.arc/t.r;x+=t.r*s*(sin(t.a)-sin(b.a));y-=t.r*s*(cos(t.a)-cos(b.a));t.x=x+6*cos(t.a);t.y=y+6*sin(t.a);}
 static bool extend(Way&w,const vector<Line>&l,int i){
  const Row&q=rows[i];const Line&t=l[i];double before=w.metres;
  if(!i){w.n=0;w.m=0;w.metres=w.left=w.right=0;w.p[w.n++]={t.x,-47};straight(w,t.x,-47,pi/2,t.y+47);}
