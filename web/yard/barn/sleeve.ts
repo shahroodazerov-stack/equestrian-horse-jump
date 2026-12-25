@@ -1,14 +1,15 @@
 // The sleeve on your own arm: wool pushed up to below the elbow, or a quilted
 // jacket down to the wrist when it is cold. It lies round two bones. The folds
-// are laid one by one, as cloth has them: steep on the side it is pushed from,
-// flat on the other, and none of them goes all the way round.
+// are those of a cloth that was laid on such an arm and came to rest there.
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
 import {dress} from '../../tack'
 import {weave} from '../../cloth'
 
 export type Cloth='wool'|'quilt'
-const {PI,sin,cos,exp,max,min,sqrt,abs}=Math
+const {PI,sin,cos,exp,max,min}=Math
+// How far one angle is from another, the short way round.
+const near=(a:number,b:number)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d}
 const soft=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 const kept=new Map<Cloth,T.Material>()
 const hash=`float hk_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -48,92 +49,95 @@ let downy:T.Material|undefined
 const down=()=>downy??=new T.MeshStandardMaterial({color:new T.Color(.085,.092,.100),roughness:1,transparent:true,opacity:.22,depthWrite:false})
 const material=(k:Cloth)=>{let m=kept.get(k);if(!m){m=k==='wool'?wool():quilt();kept.set(k,m)}return m}
 
-// One fold: how far from the hem, how high, how wide, how much it slants, where
-// round the arm it is highest and how far it reaches from there.
-type Fold=readonly [at:number,high:number,wide:number,slant:number,round:number,spread:number]
-const near=(a:number,b:number)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d}
-const lift=(f:Fold,h:number,a:number)=>{
- const d=near(a,f[4]),w=exp(-((d/f[5])**2)),u=(h-f[0]-f[3]*sin(d*.9)-.0035*sin(3*a+f[4]*7))/f[2];return f[1]*w*(u<0?exp(-(u*u)*2.1):exp(-(u*u)*.62))
-}
-// 0 is the crook of the elbow, PI the point of it.
-const pushed:readonly Fold[]=[
- [.047,.0105,.0100,.012,.6,1.9],[.056,.0095,.0100,-.010,3.5,1.5],[.069,.0130,.0115,.014,5.2,1.7],[.076,.0100,.0105,-.013,2.0,1.4],[.090,.0125,.0125,-.012,.2,1.5],[.095,.0080,.0120,.016,3.9,1.2],[.112,.0095,.0130,.015,1.3,1.2],[.118,.0085,.0130,-.016,5.4,1.1]
-],crook:readonly Fold[]=[[-.056,.0085,.0100,.020,.55,.75],[.084,.0100,.0140,.030,.40,.95],[.112,.0080,.0160,-.034,-.50,.95],[-.034,.0105,.0105,.012,.35,.85],[-.013,.0130,.0110,-.008,-.15,.75],[.010,.0125,.0115,.010,.25,.80],[.034,.0095,.0130,-.014,-.35,.80],[.058,.0060,.0150,.018,.45,.80]],
- // The cloth of the upper arm hangs in long slanting folds from the shoulder to the elbow.
- hung:readonly Fold[]=[[.052,.0100,.0110,.036,2.7,.95],[.070,.0135,.0130,.040,3.7,.85],[.098,.0155,.0140,.052,2.2,.90],[.117,.0090,.0100,-.030,5.4,.80],[.128,.0130,.0135,-.046,4.3,.85],[.158,.0155,.0160,.060,1.1,.90],[.176,.0100,.0120,-.040,5.0,.80],[.190,.0140,.0155,-.055,3.1,.85],[.222,.0140,.0170,.058,5.0,.95],[.262,.0120,.0180,-.050,2.0,.95]]
 // The hem is turned in: from inside the sleeve round the edge to the outside. How far
-// along the arm, how far from the outer side, and where the cloth looks there.
-const lip=[[.016,-.0078,Math.PI],[.0022,-.0066,2.55],[-.0014,-.0034,1.50],[.0006,-.0006,.55]] as const
+// along the arm and how far from the outer side.
+const lip=[[.016,-.0078],[.0022,-.0066],[-.0014,-.0034]] as const
 export const bones={upper:.295,fore:.245}
+// How the cloth lies. tools/assets/yard/sleeve-folds.mjs has put a tube of cloth on an arm and bent
+// the elbow: for four bends it says of every point how far along, towards the crook of the elbow
+// and to the side of the middle line it lies, and how much light gets there. In between one goes over
+// into the other, so the folds move as the arm does.
+const net={rows:128,ring:64,bends:[0,40,80,112]},long={wool:.534,quilt:.588},bareOf={wool:.44,quilt:.035}
+type Laid={mean:Float32Array,at:Float32Array[]}
+let laid:Partial<Record<Cloth,Laid>>={},asked:Promise<void>|undefined
+export function readFolds(b:ArrayBuffer){
+ const all=new Int16Array(b),n=4*(net.rows+1)*net.ring,one=net.rows+1+n*net.bends.length;if(all.length!==2*one)throw Error('Not the folds of a sleeve')
+ const read=(from:number):Laid=>({mean:Float32Array.from(all.subarray(from,from+net.rows+1),x=>x/1e4),at:net.bends.map((_,e)=>Float32Array.from(all.subarray(from+net.rows+1+e*n,from+net.rows+1+(e+1)*n),(x,i)=>i%4<3?x/1e5:x/255))})
+ laid={wool:read(0),quilt:read(one)}
+}
+export const loadFolds=()=>asked??=fetch('./stable/sleeve.bin').then(r=>{if(!r.ok)throw Error('No folds');return r.arrayBuffer()}).then(readFolds).catch(()=>{asked=undefined})
+if(typeof document!=='undefined')void loadFolds()
+// Until the folds are there the cloth is a plain tube.
+const plain=(cloth:Cloth):Laid=>{
+ const all=bones.fore*(1-bareOf[cloth])+bones.upper,mean=Float32Array.from({length:net.rows+1},(_,i)=>all*i/net.rows),f=new Float32Array(4*(net.rows+1)*net.ring)
+ for(let i=0;i<=net.rows;i++)for(let j=0;j<net.ring;j++){const a=j/net.ring*2*PI,k=4*(i*net.ring+j),r=mix(.043,.058,soft((mean[i]-.03)/.06));f[k+1]=r*cos(a);f[k+2]=r*sin(a);f[k+3]=.9}
+ return {mean,at:net.bends.map(()=>f)}
+}
 export type Sleeve=ReturnType<typeof sleeve>
-export function sleeve(cloth:Cloth='wool',few=false){
+export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
  // Bare from the wrist to here, as a part of the forearm.
- const bare=cloth==='wool'?.44:.035,lower=bones.fore*(1-bare),bend=.040,ring=few?28:56
- // Where the rows lie: the lower arm, round the elbow, the upper arm, over the shoulder, and on.
- const plan=[[few?22:cloth==='wool'?50:70,lower-bend],[few?10:22,2*bend*.93],[few?12:30,bones.upper-bend-.07],[few?5:10,.12],[few?2:4,.30]] as const,rows=plan.reduce((n,[k])=>n+k,0)
- const n=(rows+1)*(ring+1),pos=new T.BufferAttribute(new Float32Array(3*n),3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(new Float32Array(3*n),3).setUsage(T.DynamicDrawUsage)
- const h_=new Float32Array(rows+1),part=new Uint8Array(rows+1),u_=new Float32Array(rows+1),size=new Float32Array(n),folds=new Float32Array(n),hangs=new Float32Array(n),uv:number[]=[],col:number[]=[],idx:number[]=[],r=new Float32Array(n)
- {let i=0,h=0;plan.forEach(([k,long],p)=>{for(let j=p?1:0;j<=k;j++){const u=p===0?(j/k)**1.12:j/k;h_[i]=h+long*u;part[i]=p;u_[i]=u;i++}h+=long})}
- const elbow=lower,plain=(h:number)=>{const d=h-elbow;return cloth==='wool'?mix(.0475,.0530,soft(h/.12))+.0065*soft((d-.02)/.16)+.004*soft((h-.02)/.03):mix(.0400,.0540,soft(h/.20))+.0080*soft((d-.02)/.18)}
- const puff=(h:number,a:number)=>{const x=a/(2*PI)*.33,p=(x+h)/.066,q=(x-h)/.066,f=.5-max(abs(p-Math.floor(p)-.5),abs(q-Math.floor(q)-.5));return .0062*sqrt(clip(f*2.6))-.004}
- const full=(h:number,a:number)=>{
-  const d=h-elbow,point=.0060*exp(-((d/.030)**2))*exp(-((near(a,PI)/.55)**2));let R=plain(h)+point
-  if(cloth==='wool'){
-   if(h<.038)return [mix(.0445,.0462,h/.038)+.0011*sin(52*a)+.0016*exp(-((h/.006)**2)),0]
-   let q=0;for(const f of pushed)q=max(q,lift(f,h,a))+.18*min(q,lift(f,h,a));R+=q*soft((h-.036)/.012)
-  }else{R+=puff(h,a)*soft((h-.028)/.012)-.0035*exp(-(((h-.034)/.007)**2))*1;for(const f of pushed)R+=.30*lift([f[0]+.05,f[1],f[2]*1.5,f[3]*1.4,f[4],f[5]],h,a)}
-  for(const f of hung)R+=lift(f,d,a)
-  let c=0;for(const f of crook)c=max(c,lift(f,d,a));return [R,c-.006*exp(-((d/.04)**2))*exp(-((near(a,0)/.8)**2))]
- }
+ const bare=bareOf[cloth],lower=bones.fore*(1-bare),bend=.040,thin=few?2:1,ring=net.ring/thin,cloths=net.rows/thin,hem=3,over=few?6:12,rows=hem+cloths+over,whole=lower+bones.upper
+ const n=(rows+1)*(ring+1),P3=new Float32Array(3*n),N3=new Float32Array(3*n),C4=new Float32Array(4*n),pos=new T.BufferAttribute(P3,3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(N3,3).setUsage(T.DynamicDrawUsage),col=new T.BufferAttribute(C4,4).setUsage(T.DynamicDrawUsage),uv=new Float32Array(2*n),idx:number[]=[],h_=new Float32Array(rows+1)
+ let folds=laid[cloth],old:Laid|undefined
+ // Which row of the net this row is. The hem is turned in before the first, the last goes on over the shoulder.
+ const of=(i:number)=>Math.min(net.rows,Math.max(0,i-hem)*thin),wear=(h:number,a:number)=>exp(-(((h-lower)/.05)**2))*exp(-((near(a,PI)/.9)**2))
+ function rowsOf(f:Laid){old=f;for(let i=0;i<=rows;i++)h_[i]=i<hem?0:i<=hem+cloths?f.mean[of(i)]:whole+.36*(i-hem-cloths)/over}
  for(let i=0;i<=rows;i++)for(let j=0;j<=ring;j++){
-  const a=j/ring*2*PI,k=i*(ring+1)+j,h=h_[i],[R,c]=full(h,a);size[k]=i<4?full(0,a)[0]+lip[i][1]:R;folds[k]=c;hangs[k]=(cloth==='wool'?.0085:.0070)*soft((h-.045)/.06)+(cloth==='wool'?.0060:.0040)*soft((h-lower-.03)/.05)
-  const about=(full(h+.011,a)[0]+full(max(0,h-.011),a)[0]+full(h,a+.22)[0]+full(h,a-.22)[0])/4,crease=(full(h+.011,a)[1]+full(max(0,h-.011),a)[1])/2
-  uv.push(a/(2*PI)*(cloth==='wool'?52*.0060:.33),h);col.push(1,0,i<3?[.04,.22,.75][i]:clip(.62+(R-about)*95+(c-crease)*60,.10,1),exp(-(((h-elbow)/.05)**2))*exp(-((near(a,PI)/.9)**2)))
+  const k=i*(ring+1)+j,a=j/ring*2*PI;uv[2*k]=a/(2*PI)*(cloth==='wool'?52*.0060:.33);uv[2*k+1]=of(i)/net.rows*long[cloth]+Math.max(0,i-hem-cloths)*.36/over;C4[4*k]=1
   if(i&&j<ring)idx.push(k-ring-1,k+1,k,k+1,k-ring-1,k-ring)
  }
- const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx)
+ const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',col);g.setIndex(idx)
  // Single hairs of the wool stand off it, thin and pale, and one sees them at the edge.
- const hairs=few||cloth!=='wool'?0:1500,fluff=new Float32Array(6*hairs),shine=new Float32Array(6*hairs),stand:number[][]=[],dice=rand(41),halo=hairs?new T.LineSegments(new T.BufferGeometry(),down()):undefined
- if(halo){for(let i=0;i<hairs;i++)stand.push([Math.floor(dice()*(rows*.93-3)+3)*(ring+1)+Math.floor(dice()*ring),(dice()-.5)*1.7,(dice()-.5)*1.7,(dice()-.5)*1.7,.0016+.0042*dice()**2]);halo.geometry.setAttribute('position',new T.BufferAttribute(fluff,3).setUsage(T.DynamicDrawUsage));halo.geometry.setAttribute('normal',new T.BufferAttribute(shine,3).setUsage(T.DynamicDrawUsage));halo.frustumCulled=false}
+ const hairs=few||cloth!=='wool'?0:2600,fluff=new Float32Array(6*hairs),shine=new Float32Array(6*hairs),stand:number[][]=[],dice=rand(41),halo=hairs?new T.LineSegments(new T.BufferGeometry(),down()):undefined
+ if(halo){for(let i=0;i<hairs;i++)stand.push([Math.floor(dice()*(cloths*.97-3)+hem)*(ring+1)+Math.floor(dice()*ring),(dice()-.5)*1.7,(dice()-.5)*1.7,(dice()-.5)*1.7,.0016+.0042*dice()**2]);halo.geometry.setAttribute('position',new T.BufferAttribute(fluff,3).setUsage(T.DynamicDrawUsage));halo.geometry.setAttribute('normal',new T.BufferAttribute(shine,3).setUsage(T.DynamicDrawUsage));halo.frustumCulled=false}
  const m=new T.Mesh(g,material(cloth));if(halo)m.add(halo);m.name='Sleeve';m.castShadow=m.receiveShadow=true;m.frustumCulled=false
- const P=Array.from({length:rows+1},V),t=Array.from({length:rows+1},V),N=V(),B=V(),q=V(),f=V(),u=V(),tail=V(),plane=V(),first=V(),along=V(),mid=V(),nn=Array.from({length:rows+1},V),bb=Array.from({length:rows+1},V)
+ const N=V(),B=V(),o=V(),d=V(),f=V(),u=V(),tail=V(),first=V(),along=V(),mid=V()
  return {
   mesh:m,bare,
   // Wrist, elbow, shoulder, and where the shoulder goes on to.
   reach(wrist:T.Vector3,elbowIn:T.Vector3,shoulder:T.Vector3,body:T.Vector3,thumb?:T.Vector3){
+   folds??=laid[cloth];const now=folds??plain_();if(now!==old)rowsOf(now)
    // The flesh of the forearm lies to the side of the thumb of the line between the joints.
    const elbowAt=mid.copy(elbowIn);if(thumb)elbowAt.addScaledVector(thumb,.015)
    f.subVectors(elbowAt,wrist);const fore=f.length();f.divideScalar(fore);u.subVectors(shoulder,elbowAt).normalize();tail.subVectors(body,shoulder).normalize();first.copy(wrist).addScaledVector(f,fore*bare);if(thumb)first.addScaledVector(thumb,.003)
-   const low=fore*(1-bare)-bend,up=shoulder.distanceTo(elbowAt)-bend-.07,r2=.07
-   for(let i=0;i<=rows;i++){
-    const p=part[i],k=u_[i],o=P[i],d=t[i]
-    if(p===0){o.copy(first).addScaledVector(f,i<4?lip[i][0]:low*k);d.copy(f)}
-    else if(p===1){const v=1-k;o.copy(elbowAt).addScaledVector(f,-bend*v*v).addScaledVector(u,bend*k*k);d.copy(f).multiplyScalar(v).addScaledVector(u,k).normalize()}
-    else if(p===2){o.copy(elbowAt).addScaledVector(u,bend+up*k);d.copy(u)}
-    else if(p===3){const v=1-k;o.copy(shoulder).addScaledVector(u,-r2*v*v).addScaledVector(tail,r2*k*k);d.copy(u).multiplyScalar(v).addScaledVector(tail,k).normalize()}
-    else{o.copy(shoulder).addScaledVector(tail,r2+min(.9,max(.30,shoulder.distanceTo(body)))*k);d.copy(tail)}
-   }
+   const low=fore*(1-bare)-bend,r2=.07,up=shoulder.distanceTo(elbowAt)-bend-r2,a0=lower-bend,a1=lower+bend,a2=whole-r2
+   // Which two of the four bends it lies between.
+   const phi=Math.acos(clip(f.dot(u),-1,1))*180/PI;let e=0;while(e<net.bends.length-2&&phi>net.bends[e+1])e++;const w=clip((phi-net.bends[e])/(net.bends[e+1]-net.bends[e])),A=now.at[e],Z=now.at[e+1]
    // The crook of the elbow is where the two bones come together.
-   along.copy(f).negate().add(u);if(along.lengthSq()<1e-5)along.set(0,1,0);N.copy(along).addScaledVector(f,-along.dot(f)).normalize();plane.crossVectors(f,N)
-   const bent=clip((1-f.dot(u))/1.05)
+   along.copy(u).sub(f);if(along.lengthSq()<1e-5)along.set(0,1,0);N.copy(along).addScaledVector(f,-along.dot(f)).normalize()
    for(let i=0;i<=rows;i++){
-    if(i)N.addScaledVector(t[i],-N.dot(t[i])).normalize();B.crossVectors(t[i],N);nn[i].copy(N);bb[i].copy(B)
-    for(let j=0;j<=ring;j++){const a=j/ring*2*PI,k=i*(ring+1)+j,down=max(0,-(N.y*cos(a)+B.y*sin(a)));r[k]=size[k]+folds[k]*bent+hangs[k]*down*down}
-   }
-   for(let i=0;i<=rows;i++){
-    const lo=max(0,i-1),hi=min(rows,i+1),far=max(1e-4,h_[hi]-h_[lo])
+    const h=h_[i]
+    if(h<=a0){o.copy(first).addScaledVector(f,low*h/a0);d.copy(f)}
+    else if(h<a1){const k=(h-a0)/(2*bend),v=1-k;o.copy(elbowAt).addScaledVector(f,-bend*v*v).addScaledVector(u,bend*k*k);d.copy(f).multiplyScalar(v).addScaledVector(u,k).normalize()}
+    else if(h<a2){o.copy(elbowAt).addScaledVector(u,bend+up*(h-a1)/(a2-a1));d.copy(u)}
+    else if(h<a2+.12){const k=(h-a2)/.12,v=1-k;o.copy(shoulder).addScaledVector(u,-r2*v*v).addScaledVector(tail,r2*k*k);d.copy(u).multiplyScalar(v).addScaledVector(tail,k).normalize()}
+    else{o.copy(shoulder).addScaledVector(tail,r2+(h-a2-.12)/.31*min(.9,max(.30,shoulder.distanceTo(body))));d.copy(tail)}
+    N.addScaledVector(d,-N.dot(d)).normalize();B.crossVectors(d,N)
+    const s=of(i)*net.ring,sag=.0045*soft((h-.05)/.06),fall=i>hem+cloths?1-.5*(i-hem-cloths)/over:1
     for(let j=0;j<=ring;j++){
-     const a=j/ring*2*PI,k=i*(ring+1)+j,c=cos(a),s=sin(a),slope=(r[hi*(ring+1)+j]-r[lo*(ring+1)+j])/far,round=(r[i*(ring+1)+(j+1)%ring]-r[i*(ring+1)+(j-1+ring)%ring])/(4*PI/ring*r[k])
-     q.copy(nn[i]).multiplyScalar(c).addScaledVector(bb[i],s);pos.setXYZ(k,P[i].x+q.x*r[k],P[i].y+q.y*r[k],P[i].z+q.z*r[k])
-     if(i<4)q.multiplyScalar(cos(lip[i][2])).addScaledVector(t[i],-sin(lip[i][2]));else q.addScaledVector(t[i],-slope).addScaledVector(nn[i],round*s).addScaledVector(bb[i],-round*c).normalize();nor.setXYZ(k,q.x,q.y,q.z)
+     // The left sleeve is the right one in a mirror.
+     const c=4*(s+(side>0?j*thin:net.ring*2-j*thin)%net.ring);let x=mix(A[c],Z[c],w),y=mix(A[c+1],Z[c+1],w),z=side*mix(A[c+2],Z[c+2],w)
+     if(i<hem){const q=lip[i];x+=q[0];const l=1+q[1]/Math.hypot(y,z);y*=l;z*=l}else if(fall<1)x*=fall
+     // Whatever looks down hangs a little lower.
+     const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
+     const v=3*(i*(ring+1)+j);P3[v]=o.x+d.x*x+N.x*y+B.x*z;P3[v+1]=o.y+d.y*x+N.y*y+B.y*z;P3[v+2]=o.z+d.z*x+N.z*y+B.z*z
+     const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.04,.22,.70][i]:mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
     }
    }
-   pos.needsUpdate=nor.needsUpdate=true
+   for(let i=0;i<=rows;i++){
+    const lo=max(0,i-1)*(ring+1),hi=min(rows,i+1)*(ring+1),at=i*(ring+1)
+    for(let j=0;j<=ring;j++){
+     const a=3*(lo+j),b=3*(hi+j),c=3*(at+(j===0?ring-1:j-1)),e=3*(at+(j===ring?1:j+1)),ux=P3[b]-P3[a],uy=P3[b+1]-P3[a+1],uz=P3[b+2]-P3[a+2],vx=P3[e]-P3[c],vy=P3[e+1]-P3[c+1],vz=P3[e+2]-P3[c+2],x=vy*uz-vz*uy,y=vz*ux-vx*uz,z=vx*uy-vy*ux,l=1/(Math.hypot(x,y,z)+1e-12),k=3*(at+j);N3[k]=x*l;N3[k+1]=y*l;N3[k+2]=z*l
+    }
+   }
+   pos.needsUpdate=nor.needsUpdate=col.needsUpdate=true
    if(halo){
-    const a=pos.array,b=nor.array;for(let i=0;i<hairs;i++){const [k,x,y,z,l]=stand[i],o=3*k,j=6*i;for(let c=0;c<3;c++){fluff[j+c]=a[o+c];fluff[j+3+c]=a[o+c]+(b[o+c]*.75+(c?c>1?z:y:x)*.6)*l;shine[j+c]=shine[j+3+c]=b[o+c]}}
+    for(let i=0;i<hairs;i++){const [k,x,y,z,l]=stand[i],o=3*k,j=6*i;for(let c=0;c<3;c++){fluff[j+c]=P3[o+c];fluff[j+3+c]=P3[o+c]+(N3[o+c]*.75+(c?c>1?z:y:x)*.6)*l;shine[j+c]=shine[j+3+c]=N3[o+c]}}
     halo.geometry.attributes.position.needsUpdate=halo.geometry.attributes.normal.needsUpdate=true
    }
   },
   dispose(){g.dispose();halo?.geometry.dispose()}
  }
+ function plain_(){return blank[cloth]??=plain(cloth)}
 }
+const blank:Partial<Record<Cloth,Laid>>={}
