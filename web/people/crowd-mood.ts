@@ -32,14 +32,15 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
 
 // The ride that a state belongs to. feature.ts answers for the game, a study or a
 // test may answer for itself. `at` is where the horse was at the tick of an event.
-export type Told={events:readonly RideEvent[],version?:number,at?:(e:RideEvent)=>readonly [number,number]|undefined}
+// `saluted` means that he has greeted the jury just before the ride began.
+export type Told={events:readonly RideEvent[],version?:number,saluted?:boolean,at?:(e:RideEvent)=>readonly [number,number]|undefined}
 // `scene` is what goes on around the ride, for a state that belongs to none: the pair comes
 // in through the gate, or the prizes are given. `age` counts the seconds of it. `sees` is how
 // long ago he came into the light, 0 while he is still in the lane, and `named` how long ago one
-// has heard who it is, 0 if that is still to come. `lap` is how long the lap of honour goes on
+// has heard who it is, 0 if that is still to come. `bows` is how long he has stood before the jury. `lap` is how long the lap of honour goes on
 // already, `greeted` how long ago he waved to the stand on it, and `quiet` is the hymn: whoever
 // stands stays on their feet, and no hand moves.
-export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,quiet?:boolean,lap?:number,greeted?:number}
+export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,bows?:number,quiet?:boolean,lap?:number,greeted?:number}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
@@ -64,6 +65,8 @@ const none=():Moment=>({x:0,z:0,age:-1,power:0})
 export const stakeOf=(c:Course|undefined)=>!c?.circuit||c.home?.2:clip(.30+.70*clip((max(1,...c.g.filter(g=>g.k===1).map(g=>g.h))-1.1)/.45))
 // The stand claps while the pair rides in, and so many seconds of the round that begins then.
 export const greets=3
+// The share who clap once he has saluted. The rest wait for the bell.
+const few=.22
 // The prizes: they are called out to people in their seats, get up for the salute, and clap
 // in time through the lap of honour. The music of it (web/music/times.json) says when.
 export const prizes={salute:8.4,lap:13,beat:1.7375/4}
@@ -82,7 +85,10 @@ export function feel(course:Course|undefined){
      // have seen him begin to clap, and more do as soon as everybody knows who it is. They clap while
      // the horse moves. When it stands and the rider salutes, the stand is still, until the bell.
      const moves=ease((s[4]-.4)/1.9),known=scene.named===undefined?1:ease(scene.named/1.2),lane=scene.sees===0
-     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-.3)/1.5)*moves:0;m.hush=lane?.08:.35+.35*(1-moves);return m
+     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-.3)/1.5)*moves:0;m.hush=lane?.08:.35+.35*(1-moves)
+     // As he takes up the reins there are a few hands, and the sound of them (bow in web/audio.ts).
+     if(welcomes&&scene.bows!==undefined)m.claps=max(m.claps,few*ease((scene.bows-1.6)/.4))
+     return m
     }
     const lap=scene.lap??t-prizes.lap
     m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
@@ -155,7 +161,7 @@ export function feel(course:Course|undefined){
     m.nerve=down_?left+(whole-left)*(m.groan.age<0?0:1-ease(m.groan.age/1.2)):whole
    }
    // Whoever rides in is greeted. It ebbs away before the first fence.
-   if(welcomes&&now<greets&&!air&&m.landed<0)m.claps=(.50+.30*stake)*(1-ease((now-.3)/(greets-.3)))
+   if(welcomes&&now<greets&&!air&&m.landed<0)m.claps=ride?.saluted?few*(1-ease((now-.5)/1.6)):(.50+.30*stake)*(1-ease((now-.3)/(greets-.3)))
    m.hush=riding*(next.k===1?.30+.70*ease((46-d)/32):.45);m.breath=riding*.6*ease((9-d)/7);if(air){m.hush=max(m.hush,ease(s[19]/.2));m.breath=max(m.breath,ease(s[19]/.12))}
    // Behind the fence the breath goes out slowly. Nothing in a stand happens from one moment to the next.
    else if(m.landed>=0&&m.landed<1.8){m.hush=1+(m.hush-1)*ease((m.landed-.2)/1.6);m.breath=max(m.breath,1-ease(m.landed/.4))}

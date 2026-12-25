@@ -137,10 +137,10 @@ export function actor(poses:string[]){
    }
   }
   // The approach: forward on the seat, hands together, phones up. Over the fence nobody moves.
-  const tense=ease((m.hush-.45-.35*h[4])/.22),film=h[3]<(n.glass?.6:.13)&&n.act!=='rail'&&!n.child
+  const tense=ease((m.hush-.45-.35*h[4])/.22),film=h[3]<(n.glass?.22:.04)&&n.act!=='rail'&&!n.child
   o.lean-=(seated?.085:.035)*m.hush*(.5+h[5])+.03*m.breath*free+.05*m.nerve*h[1];o.lift+=.5*m.breath*free;o.cheer*=calm_
   if(film)over(o,seated?N.phone:N.sphone,free*tense)
-  else if(seated)over(o,h[5]<.05?N.clasp:h[5]<.24?N.knees:h[5]<.31?N.mouth:h[5]<.37?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
+  else if(seated)over(o,h[5]<.06?N.clasp:h[5]<.28?N.knees:h[5]<.32?N.mouth:h[5]<.355?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
   else if(n.act!=='rail'&&h[5]<.25)over(o,h[5]<.10?N.smouth:N.sfold,free*tense)
   // Late in a clear round it can be seen in the hands: they are folded, or lie on the mouth.
   if(m.nerve>0&&!film&&h[5]>=.37&&n.act!=='rail'&&!n.child){const w=joins(.62*m.nerve,h[6])*free*(.35+.65*tense);if(w>0)over(o,seated?h[7]<.38?N.clasp:h[7]<.74?N.knees:N.mouth:h[7]<.5?N.sfold:N.smouth,w)}

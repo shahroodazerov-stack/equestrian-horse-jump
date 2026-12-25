@@ -33,7 +33,7 @@ for(let site=0;site<stops.length;site++){
  const crowded=inTheWay(c,round,[{x:gate+2.3,z:lane.at,r:.5}]);round.pair=60;assert(crowded.every(g=>{g.walk!(0);return Math.hypot(g.x-gate-2.3,g.z-lane.at)>.8}),name)
 }
 // The clock of the show: he is seen from the moment he leaves the lane, whatever comes then.
-goes(undefined);assert.equal(scene.seen,Infinity);goes('lane',1);goes('lane',6);assert.equal(scene.seen,0);goes('enters',7);goes('named',8.5);assert.equal(scene.seen,2.5);assert.equal(scene.age,0);goes('bows',10);assert.equal(scene.seen,4);goes('lane',.5);assert.equal(scene.seen,0);goes(undefined);goes('named',3);goes('named',4);assert.equal(scene.seen,1);goes(undefined)
+goes(undefined);assert.equal(scene.seen,Infinity);goes('lane',1);goes('lane',6);assert.equal(scene.seen,0);goes('enters',7);goes('named',8.5);assert.equal(scene.seen,2.5);assert.equal(scene.age,0);goes('bows',10);assert.equal(scene.seen,4);assert(scene.saluted);goes('lane',.5);assert.equal(scene.seen,0);goes(undefined);assert(!scene.saluted);goes('bows',2);goes(undefined);assert(scene.saluted,'He has saluted, and rides');goes('named',3);assert(!scene.saluted);goes('named',4);assert.equal(scene.seen,1);goes(undefined)
 
 const site=stops.findIndex(s=>s.scene==='glass'),paris=visit(coursesAt(site).at(-1)!,site,0,true),soul=feel(paris),s=new Float32Array(stateSize).fill(0);s[1]=-13;s[2]=-58;s[4]=3;s[19]=-1
 const mood=(q:Scene)=>{const was=told.scene;told.scene=()=>q;try{return soul.read(s)}finally{told.scene=was}}
@@ -42,7 +42,9 @@ const stand=Array.from({length:400},(_,i)=>({x:i%2?28:-28,z:55-i*.2,phase:i*2.39
 assert.equal(looking(0),0);const seen=[1,1.4,1.9].map(looking);assert(seen[0]>.05&&seen[0]<.5&&seen[1]>seen[0]&&seen[2]>seen[1]&&looking(3)===1,seen.join())
 {const m=mood({what:'arrives',age:0,sees:0});assert(!m.claps&&m.hush<.2,'They talk while they wait')}
 {const first=mood({what:'arrives',age:2,sees:2,named:0}).claps,known=mood({what:'arrives',age:4,sees:4,named:2}).claps;assert(first>.2&&known>first+.2,'His name brings more applause')
- s[4]=0;assert(!mood({what:'arrives',age:6,sees:6}).claps,'Quiet at the salute');s[4]=3}
+ s[4]=0;assert(!mood({what:'arrives',age:6,sees:6,bows:1.2}).claps,'Quiet at the salute');const few=mood({what:'arrives',age:7,sees:7,bows:2}).claps;s[4]=3;assert(few>.1&&few<first,'A few hands as he takes up the reins')
+ // The ride begins where that ended, and it is quiet before the first fence.
+ const start=(t:number,saluted:boolean)=>{const q=new Float32Array(stateSize);q[0]=t*120;q[19]=-1;q[24]=1;return soul.read(q,Infinity,{events:[],saluted}).claps};assert(Math.abs(start(0,true)-few)<.02&&start(1,true)<few&&start(2.2,true)===0);assert(start(0,false)>.6)}
 // The hymn: on their feet, and no hand moves. On the lap those near him wave back.
 {const m=mood({what:'prizes',age:20,quiet:true});assert(m.stands>.5&&m.claps<.01&&!m.beat&&stand.every(g=>!hails(m,g)))}
 {const near={x:-24,z:58,phase:1},far={x:28,z:-30,phase:1},calm=mood({what:'prizes',age:30,lap:9}),waved=mood({what:'prizes',age:30,lap:9,greeted:1.6}),side={x:-28,z:40,phase:1}
