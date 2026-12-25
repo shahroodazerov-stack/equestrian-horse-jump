@@ -623,7 +623,8 @@ export const designs:Record<number,Design[]>={5:[
   [ox(16,.85,1)],
   [ox(5,1.04,5),up(4,4,{strides:4})],
   [ox(9,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
-  [up(2,0)],
+  // The water stands alone in the middle: he has to stretch, and the next oxer wants him round again.
+  [water()],
   [ox(1,1.1,6),up(1,1,{strides:4})],
   [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
   [up(1,3)],
@@ -855,7 +856,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(8,3),ox(7,1,5,{strides:3})],
   [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
   [ox(4,1.04,4),up(3,1,{strides:3})],
-  [ox(3,1.04,0)],
+  [water()],
   [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
   [up(3,3),ox(3,1.04,5,{strides:3})],
   [up(2,4)],
