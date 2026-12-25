@@ -47,14 +47,16 @@ export const spots:Record<string,Spot>={
  // foot dark. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
  aachen:{plate:39,turn:60,sun:[98,31],rig:s(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.4}),clouds:[.30,.62],mood:{fill:.46,sky:.66}},
- // Half past four in September, big clouds off the mountains.
- calgary:{plate:14,turn:40,sun:[112,38],rig:s(5.3,[1.08,1,.88],1.05,1.38,.0002),clouds:[.36,.72]},
+ // Half past six in September: gold from the left, low enough that the shadows of the spruces lie over the
+ // grass, and the mountains stand cold and blue behind it.
+ calgary:{plate:26,turn:0,sun:[-62,21],rig:s(5.6,[1.17,1,.78],1.0,1.48,.0005,{polar:.6,pale:-1}),clouds:false,row:'late',mood:{open:1.14,sky:.74}},
  // A shower has just gone over: black cloud stands above the town, and from behind on the right the sun
  // comes in under it, on the wet grass, on the gables and on the people under the long roof. From the left
  // that roof laid its shade over half of the ring.
  dublin:{plate:30,turn:-18,sun:[108,31],rig:s(5.4,[1.10,1,.84],1.10,1.40,.0005,{disc:false,relief:1.6}),clouds:[.26,.66],damp:.35,row:'broken',mood:{contrast:1.20}},
- // Five in the afternoon in May, a few white clouds. The warm low sun is for its evening.
- rome:{plate:1,turn:-20,sun:[140,34],rig:s(5.3,[1.09,1,.86],1.05,1.42,.0004),clouds:[.30,.70]},
+ // Six in the evening in May. The light comes through the pines on the left like honey, their shade lies
+ // over half of the ring, and the public opposite sits in the sun.
+ rome:{plate:23,turn:0,sun:[-104,21],rig:s(5.2,[1.17,1,.77],1.0,1.50,.0008),clouds:false,row:'late',lamps:true,mood:{open:1.14}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark.
@@ -81,7 +83,7 @@ export const spots:Record<string,Spot>={
  // Early morning in May. The sun stands low over the canal, ahead on the right, and haze lies between the
  // rows of trees: the palace is pale gold, and his shadow comes towards the lens. The paint of its sand is
  // yellow (b 23 in the picture, every other ring lies at 14 to 17).
- versailles:{plate:34,turn:0,sun:[36,20],rig:s(5.0,[1.10,1,.85],1.20,1.40,.0022,{mist:.22,pale:.5,relief:.75}),clouds:false,low:[.0024,3.5],row:'late',damp:.12,sand:[.69,.71,.865],mood:{sky:.72}},
+ versailles:{plate:34,turn:0,sun:[36,20],rig:s(5.0,[1.10,1,.85],1.20,1.40,.0022,{mist:.22,pale:.5,relief:.75}),clouds:false,low:[.0024,3.5],row:'late',damp:.12,sand:[.69,.71,.865],mood:{sky:.92,open:1.12}},
  // Nine in the morning in July. The paint of its sand and that of Stockholm is pink.
  chantilly:{plate:1,sun:[-128,39],rig:s(5.4,[1.07,1,.89],1.15,1.34,.0003),clouds:[.28,.66],sand:[.67,.71,.69]},
  // Thin cloud high up, a soft edge on every shadow.
