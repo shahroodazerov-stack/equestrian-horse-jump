@@ -16,6 +16,7 @@ import {stamp} from './rivals'
 import {drawn} from './flags'
 import {money,thousands as metres} from './show'
 import {announce,btn,ui} from './ui'
+import {layAhead} from './career/ahead'
 import {blank} from './career/facts'
 import {desk,join} from './career/desk'
 import {add,crew,drop,pass,price,propose,renew,type Plan} from './career/plan'
@@ -179,6 +180,7 @@ export function careerPages(h:Host){
  const newcomer=()=>K.newHorse(1,draft.look,1,{name:draft.horse,sex:Math.floor(dice(draft.seed,'sex')()*2),age:8,grade:120,scope:150})
  function founding(from='home'){
   back=from;h.page('found',more?'c-less':from);redraw=()=>founding(from)
+  layAhead(()=>!!document.querySelector('[data-act=c-found]'))
   if(!draft.seed){draft.seed=Math.floor(Math.random()*4e9)+1;draft.horse=horseNames[draft.seed%horseNames.length]}
   const q=newcomer(),old=h.disk().career,earned=old?.state?0:K.carried(old?.cash),go_=primary('c-found',tr`Start`)
   if(more){

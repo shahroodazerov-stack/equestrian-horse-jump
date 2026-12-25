@@ -20,7 +20,9 @@ import {app,motion} from './state'
 export const gaps=[0,1000/60,25,1000/30]
 export const dueFrame=(now:number)=>now-app.lastView>=gaps[app.cfg.fps]-1.5
 export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastView-g;app.lastView=late<1.5||late>g?now:now-late}
-export function loop(now:number){
+// One picture that fails must not be the last one: the next is asked for whatever happens.
+export function loop(now:number){try{picture(now)}finally{requestAnimationFrame(loop)}}
+function picture(now:number){
  let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now
  input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
  if(app.photo){
@@ -29,17 +31,17 @@ export function loop(now:number){
    const [x,y]=input.stick(pad.axes[2]||0,pad.axes[3]||0),near=(pad.buttons[6]?.value||0)-(pad.buttons[7]?.value||0)
    if(x||y)app.photo.turn(x*dt*1.7,y*dt);if(near)app.photo.zoom(near*dt*1.2)
   }
-  app.photo.frame();requestAnimationFrame(loop);return
+  app.photo.frame();return
  }
  if(live||rep){
   const s=app.run.s
   if(app.presentation){
    const status=app.presentation.poll()
-   if(status==='pending'){requestAnimationFrame(loop);return}
+   if(status==='pending'){return}
    finishPresentation()
    if(status==='failed'){
     pause(tr`The picture could not be drawn. Lower the graphics in Settings, then continue.`)
-    requestAnimationFrame(loop);return
+    return
    }
    // Preserve buffered aids, ignore all wall time spent preparing the view.
    app.lastDisplay=app.tickTime=performance.now();app.carry=0
@@ -49,9 +51,9 @@ export function loop(now:number){
   if(app.startWait){budget.skip();motion.reset();app.tickTime=performance.now();app.carry=0}
   const audible=live||app.play&&app.seekSpeed===1
   advanceRide(live)
-  if(app.screen!=='riding'&&app.screen!=='replay'){requestAnimationFrame(loop);return}
+  if(app.screen!=='riding'&&app.screen!=='replay'){return}
   if(rep&&(s[0]>=app.run.rec.ticks||app.run.finished)&&app.play)actionStop()
-  if(live&&app.run.finished){updateHud();app.view.draw(s,dt,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails);endRide();requestAnimationFrame(loop);return}
+  if(live&&app.run.finished){updateHud();app.view.draw(s,dt,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails);endRide();return}
   if(app.startWait||!app.lastView||((!rep||app.play)&&dueFrame(now)&&canDraw())){
    discardDraw()
    if(live&&app.ghost){
@@ -109,5 +111,4 @@ export function loop(now:number){
   // The ride can have paused or ended in this very frame. Sound begun now would go on behind the page.
   if(audible&&app.screen===(live?'riding':'replay'))app.audio.loop(false,s,app.course.id==='music'&&s[25]>=0,app.course)
  }else screenOf(app.screen)?.frame?.(now,dt)
- requestAnimationFrame(loop)
 }
