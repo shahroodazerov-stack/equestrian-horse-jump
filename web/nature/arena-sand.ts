@@ -188,7 +188,7 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>
   h+=clod(p*17.+3.,loose*.40-.05)*.036+clod(vec2(.8*p.x-.6*p.y,.6*p.x+.8*p.y)*31.,loose)*.025+clod(vec2(.35*p.x+.94*p.y,.94*p.x-.35*p.y)*57.,loose+.12)*.0145+clod(vec2(.94*p.x-.35*p.y,.35*p.x+.94*p.y)*103.,loose+.25)*.0070;
   h-=.014*lay.a;
   // What stands above the rest has been thrown up, and is damp from below.
-  gl_FragColor=vec4(h,busy*smoothstep(.002,.013,trod)*.40+.3*lay.a*n4,0.,1.);
+  gl_FragColor=vec4(h,busy*smoothstep(.002,.013,trod)*.40+.14*lay.a*n4,0.,1.);
  }`
 
 // One print over whatever lay there. Its shape is one of sixteen on the sheet, four each
@@ -237,7 +237,7 @@ const printFragment=`
    vec3 o=mix(sole,gone,left);h=own.x+o.x;cut=o.y;wet=o.z*(.35+.65*left);
   }else{
    float depth=own.x,row=own.z>.5?3.:depth>.60?2.:depth>.30?1.:0.;
-   vec3 o=shape(at,row);h=o.x*(row<.5?.45+2.*depth:row<1.5?.45+1.1*depth:row<2.5?.35+.85*depth:.45+.8*depth);cut=o.y*.88;wet=o.z*(.2+.8*depth);
+   vec3 o=shape(at,row);h=o.x*(row<.5?.45+2.*depth:row<1.5?.45+1.1*depth:row<2.5?.34+.64*depth:.42+.62*depth);cut=o.y*.88;wet=o.z*(.2+.8*depth);
   }
   if(cut+abs(h)*400.+wet<.02)discard;
   gl_FragColor=vec4(h,wet,0.,cut);
@@ -509,7 +509,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // rings the ground is one calm colour from board to board: what has been ridden on shows by its prints,
    // hardly by its shade. Only what is really dark stays, the shadow under a fence and along the boards.
    {float much=dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1)),less=1.-much;
-    ring=mix(ring/max(much,.02),sandBase,.75)*(1.-less*mix(.30,1.,smoothstep(.38,.72,less)));}
+    ring=mix(ring/max(much,.02),sandBase,.75)*(1.-less*mix(.24,1.,smoothstep(.56,.84,less)));}
    diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.14*close)*mix(1.,cloud_,.18);
    {
     // Each pass of the harrow lies a little differently and was driven the other way.
@@ -530,7 +530,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
     // Beside it lies what they threw out of it, dry and pale.
     float rim=smoothstep(.03,.16,lay.b)*smoothstep(.52,.22,lay.b)*smoothstep(.30,.62,patchy);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.905,.89,.862),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.915,.90,.872),torn)*(1.+.06*rim);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.905,.89,.862),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.95,.94,.922),torn)*(1.+.06*rim);
     // Prints and clods too small to resolve still speckle the sand, at any distance.
     float level=log2(max(px*2.6,.03)),whole=floor(level),part=level-whole;
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
