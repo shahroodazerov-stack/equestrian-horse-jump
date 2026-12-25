@@ -1,0 +1,144 @@
+// The Grand Palais on the evening before the Grand Prix. The place and the fences are
+// those of tomorrow's ride, built by the same hands. What is different is the light:
+// the lamps of the show are off, nobody sits on the seats, and only a few work lights
+// burn over the long side. The night of the city stands in the glass.
+import * as T from 'three'
+import type {Course} from '../../../content/courses'
+import {dry} from '../../light/conditions'
+import {diffuseProbe,equirect} from '../../photo-sky'
+import {highFrom} from '../../sun-shadow'
+import {thrifty,economy} from '../../lite'
+import {withDetail} from '../../mesh'
+import {subject} from '../../broadcast'
+import {travel} from '../../travel'
+import type {gameView} from '../../scene'
+import type {Preset} from '../../view/presets'
+import {stateSize} from '../../../content/ride-events'
+import {loose,type Temper,type Wish} from '../loose'
+import type {Horse} from '../../../content/wardrobe'
+import type {Build} from '../../horse/build'
+import type {Lens} from '../barn/stage'
+
+export type View=Awaited<ReturnType<typeof gameView>>
+export type Who={look:Horse,who:Temper,body?:Readonly<Build>}
+type P3=[number,number,number]
+const {PI,cos,sin,max,min,hypot,exp}=Math
+// All colours are linear, and all strengths in the units of the ride.
+export const lamplight={
+ warm:[1,.63,.30] as P3,cold:[.36,.56,1] as P3,
+ moon:.36,                          // the city and the sky, from the left
+ sky:[.010,.025,.066] as P3,        // the glass overhead
+ lamp:620,wide:1.12,                // one work light, and half the angle of its cone
+ rows:[-42,-15,11,35] as number[],  // where they hang along the hall, from the far end to the gate
+ at:[-7,14.5] as [number,number],   // on a cable from the truss: metres across and up
+ aim:-17,                           // metres across the ring where the middle of a pool lies
+ open:2.2,wet:.45
+}
+// Nobody is here tonight, and nothing glows that belongs to the show.
+const nobody=/^(Seated public|Standing public|Public at the rail|Public shadows|Public footing|Ring crew|Near public|Near public in motion|What they work with|What the public brought|Prams|Painted signs|Scoring desk)/
+const dark=/^(Show lamps|Lamp faces|Lamp housings|Light in the salons|Lamps of the stands|Ringside lamps|Broadcast windows|Results feed)$/
+
+// What the horse and the wet sand see around them: blue glass above, black stands,
+// and the pools of the work lights low on the right.
+function around(){
+ const w=256,h=128,out=new Float32Array(4*w*h),k=lamplight
+ for(let j=0;j<h;j++){const el=((j+.5)/h-.5)*PI,y=sin(el),r=cos(el);for(let i=0;i<w;i++){
+  const a=((i+.5)/w-.5)*2*PI,x=r*cos(a),z=r*sin(a),n=4*(j*w+i),t=min(63/max(1e-4,Math.abs(x)),78/max(1e-4,Math.abs(z))),up=1.6+t*y
+  const glass=up>18?1-.45*y:0,floor=y<0?1:0,wall=!glass&&!floor?1:0,pool=max(0,x)*exp(-(((up-10)/6)**2))
+  for(let c=0;c<3;c++)out[n+c]=glass*k.sky[c]*2.4+floor*(.012*k.cold[c]+.034*k.warm[c])+wall*(.010*k.cold[c]+.05*pool*k.warm[c]);out[n+3]=1
+ }}
+ return equirect(out,w,h,'The hall without lamps')
+}
+// The panes from inside at night. The sky over a big city is never black: blue at the
+// crown and the colour of its street lamps low down. Dirt and thin bars take some of it.
+function panes(){
+ const m=new T.ShaderMaterial({name:'Glass at night',side:T.DoubleSide,uniforms:{sky_:{value:new T.Vector3(...lamplight.sky)}},
+  vertexShader:'varying vec2 sheet_;varying vec3 there_;void main(){sheet_=uv;there_=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(there_,1.);}',
+  fragmentShader:`varying vec2 sheet_;varying vec3 there_;uniform vec3 sky_;
+   float hg(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float ng(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hg(i),hg(i+vec2(1,0)),f.x),mix(hg(i+vec2(0,1)),hg(i+vec2(1,1)),f.x),f.y);}
+   float line_(float x,float w){float d=abs(fract(x)-.5),p=fwidth(x);return (1.-smoothstep(w,w+p,.5-d))*2.*w/(2.*w+p);}
+   void main(){
+    vec3 d=normalize(there_-cameraPosition);vec2 q=vec2(sheet_.x/2.184,sheet_.y/.70),cell=floor(q);
+    float low=1.-smoothstep(.12,.75,d.y),cloud=ng(d.xz/(.35+d.y)*2.1+3.)*.6+ng(d.xz/(.35+d.y)*5.3)*.4;
+    vec3 c=sky_*(1.1+1.1*cloud)*(.72+.5*hg(cell+1.3));
+    // Paris lies outside, and its clouds give back what the streets throw up.
+    c+=vec3(.030,.017,.009)*low*(.35+.9*cloud);
+    float bars=max(.9*line_(q.x,.016),.85*line_(q.y,.050));
+    gl_FragColor=vec4(mix(c,vec3(.0015,.002,.003),bars),1.);
+   }`})
+ m.userData.emitter=true;return m
+}
+// Light one can see, because there is always dust over sand: a cone below each lamp.
+function shafts(at:T.Vector3,to:T.Vector3,half:number,long:number){
+ const g=new T.ConeGeometry(Math.tan(half)*long,long,48,1,true).translate(0,-long/2,0),u={from_:{value:at.clone()},way:{value:to.clone().sub(at).normalize()},cosine:{value:cos(half)},much:{value:new T.Vector3(...lamplight.warm)},time:{value:0}}
+ const m=new T.ShaderMaterial({name:'Dust in the light',transparent:true,depthWrite:false,depthTest:false,side:T.BackSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,uniforms:u,
+  vertexShader:'varying vec3 at_;void main(){vec4 p=modelMatrix*vec4(position,1.);at_=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec3 at_;uniform vec3 from_,way,much;uniform float cosine,time;
+   float h_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+   float n_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h_(i),h_(i+vec3(1,0,0)),f.x),mix(h_(i+vec3(0,1,0)),h_(i+vec3(1,1,0)),f.x),f.y),mix(mix(h_(i+vec3(0,0,1)),h_(i+vec3(1,0,1)),f.x),mix(h_(i+vec3(0,1,1)),h_(i+vec3(1,1,1)),f.x),f.y),f.z);}
+   void main(){
+    vec3 d=at_-cameraPosition;float far=length(d);d/=far;if(d.y<0.)far=min(far,cameraPosition.y/-d.y);
+    float sum=0.,ds=far/20.,turn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    for(int i=0;i<20;i++){vec3 p=cameraPosition+d*(float(i)+turn)*ds,l=p-from_;float r=length(l),c=dot(l/r,way);
+     sum+=smoothstep(cosine,mix(cosine,1.,.30),c)/(1.+.05*r*r)*ds*(.35+1.1*n_(p*.22+vec3(time*.03,-time*.02,0.)));}
+    gl_FragColor=vec4(much*sum,0.);
+   }`})
+ const o=new T.Mesh(g,m);o.position.copy(at);o.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),u.way.value);o.renderOrder=30;o.name='Shaft of a work light';o.userData.noShadow=true;return {o,u}
+}
+export type Hall=Awaited<ReturnType<typeof hall>>
+export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}){
+ const k=lamplight,low=o.preset.low,rich=o.preset.rich,course:Course={...tomorrow,conditions:{...dry,...tomorrow.conditions,hour:22,rain:0,wet:k.wet,change:undefined}}
+ await travel(course);view.prepare(course,0,low,rich,rich&&view.software,o.preset)
+ const sc=view.scene,land=view.land,mine:T.Object3D[]=[],bin:{dispose():void}[]=[],models=view.models()
+ view.actor.root.visible=false
+ // --- What is switched off ---
+ const glass=panes();bin.push(glass)
+ sc.traverse(q=>{if(nobody.test(q.name))q.visible=false})
+ const put=(name:string)=>sc.getObjectByName(name)?.traverse(q=>{if(q instanceof T.Mesh)q.material=glass})
+ put('Vault glazing');sc.traverse(q=>{if(q.name==='Fan glazing'&&q instanceof T.Mesh)q.material=glass})
+ sc.traverse(q=>{if(dark.test(q.name)&&q instanceof T.Mesh){const m=q.material as T.MeshBasicMaterial;m.color?.multiplyScalar(.004);if(q.name==='Lamp faces')q.visible=false}})
+ const second=sc.getObjectByName('Lamps on the left');if(second)sc.remove(second)
+ const env=around(),probe=sc.getObjectByName('Diffuse surround') as T.LightProbe|undefined;if(probe){probe.sh.copy(diffuseProbe(env,1).sh);probe.intensity=1}
+ sc.environment=env;sc.userData.hall=env;sc.environmentIntensity=1;sc.userData.ambient=.02;sc.userData.exposure=k.open;sc.userData.studio=true
+ sc.background=new T.Color(.002,.003,.006);sc.fog=new T.FogExp2(0x03060c,.0045)
+ // --- What is left: the night from the left, and the work lights ---
+ const moon=land.key,far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
+ for(const l of [moon,far])if(l){l.color.setRGB(...k.cold);l.intensity=l===moon||l.intensity?k.moon:0}
+ if(far)far.shadow.radius=highFrom+9
+ const rows=k.rows.map((z,i)=>{
+  const at=new T.Vector3(k.at[0],k.at[1],z),to=new T.Vector3(k.aim,0,z+2),light=new T.SpotLight(new T.Color(...k.warm),k.lamp,95,k.wide,.55,1.8)
+  light.position.copy(at);light.target.position.copy(to);light.castShadow=!low&&i>0;light.shadow.mapSize.setScalar(1024);light.shadow.camera.near=6;light.shadow.camera.far=70;light.shadow.bias=-.0006;light.shadow.normalBias=.03;light.shadow.radius=2.5
+  const {o:cone,u}=shafts(at,to,k.wide,30),bulb=new T.Mesh(new T.SphereGeometry(.16,12,8),new T.MeshBasicMaterial({color:new T.Color(...k.warm).multiplyScalar(60)}));bulb.position.copy(at);bulb.userData.noShadow=true;bulb.material.userData.emitter=true
+  sc.add(light,light.target,cone,bulb);mine.push(light,light.target,cone,bulb);bin.push(cone.geometry,cone.material as T.Material,bulb.geometry,bulb.material)
+  return {light,cone,u,bulb,on:1}
+ })
+ // --- The horse ---
+ const l=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look:horse.look,who:horse.who,low,body:horse.body}));thrifty(l.root);subject(l.root);sc.add(l.root)
+ const camera=new T.PerspectiveCamera(46,1,.05,900),target=new T.Vector3(),s=new Float32Array(stateSize)
+ // The hall follows a ride by its record: the window of the shadow, the shade under the
+ // shoes and the body, the sand. So the walk is told in the same words.
+ function pose(t:number,w:Wish){
+  const c=l.pose(t,w),e=c.root.elements,h=Math.atan2(-e[2],e[0]),C=cos(h),S=sin(h),x=e[12],z=e[14]
+  s.fill(0);s[0]=t*120;s[1]=x;s[2]=-z;s[3]=PI/2-h;s[5]=s[6]=1;s[8]=1;s[19]=s[20]=-1
+  l.feet.forEach((f,i)=>{const m=f.matrix.elements,dx=m[12]-x,dz=m[14]-z,q=48+4*i;s[q]=dx*C-dz*S;s[q+1]=max(0,m[13]);s[q+2]=dx*S+dz*C;s[q+3]=0})
+  land.update(s,0);return c
+ }
+ const burn=(i:number,v:number)=>{const r=rows[i];r.on=v;r.light.intensity=k.lamp*v;r.light.color.setRGB(k.warm[0],k.warm[1]*(.55+.45*v),k.warm[2]*v);r.u.much.value.set(...k.warm).multiplyScalar(.0022*v);r.cone.visible=v>.003;(r.bulb.material as T.MeshBasicMaterial).color.setRGB(...k.warm).multiplyScalar(.4+60*v)}
+ rows.forEach((_,i)=>burn(i,1))
+ return {
+  view,sc,land,course,horse:l,rows,camera,low,rich,
+  // How far each row still burns, from 0 to 1. A halogen lamp dies in half a second and glows on.
+  burn,
+  step(time:number){for(const r of rows)r.u.time.value=time},
+  // Puts the horse there and lets the sand know where its feet are.
+  stand(place:T.Vector3,heading:number,t:number,w:Wish={}){return pose(t,{place,heading,...w})},
+  draw(lens:Lens,width:number,height:number,cut=false,dt=0){
+   camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.lookAt(target.copy(lens.to));camera.updateProjectionMatrix();camera.updateMatrixWorld()
+   land.beds.select(camera,view.r.domElement.height*o.preset.plants);land.selectSockets(camera,view.r.domElement.height)
+   const was=economy(low);try{view.photograph(camera,{focus:lens.focus??lens.from.distanceTo(lens.to),aperture:rich?lens.open:0,exposure:lens.bright??1,pair:l.root,dt,...(cut?{cut:true}:{})})}finally{economy(was)}
+  },
+  dispose(){sc.remove(l.root);l.dispose();for(const q of mine)sc.remove(q);for(const q of bin)q.dispose();for(const r of rows)r.light.dispose();view.actor.root.visible=true}
+ }
+}
+void hypot
