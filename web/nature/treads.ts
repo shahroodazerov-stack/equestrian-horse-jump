@@ -24,8 +24,8 @@ function walk(c:Course){
   for(const g of c.g)if(g.k){const u=s.x-g.p[0],t=s.z+g.p[1],along=u*g.d[0]-t*g.d[1],side=abs(u*g.d[1]+t*g.d[0]);if(side<3)s.gate=min(s.gate,along<0?-along:max(0,along-g.l))}})
  return at
 }
-// R how often, G and B which way, A how hard the ground was cut up.
-export function treads(c:Course,seed:number,horses=40){
+// How often, which way, and how hard the ground was cut up, four places to a metre.
+function ridden(c:Course,seed:number,horses:number){
  const r=rand(seed^70921),often=new Float32Array(w*h),dx=new Float32Array(w*h),dz=new Float32Array(w*h),hard=new Float32Array(w*h),line=walk(c)
  const stamp=(x:number,z:number,a:number,b:number,R:number,power:number,cut:number)=>{
   const u=(x+W/2)*res-.5,v=(z+L/2)*res-.5,q=R*res
@@ -36,15 +36,15 @@ export function treads(c:Course,seed:number,horses=40){
  }
  for(let n=0;n<horses;n++){
   // Some keep to the line, some drift, a few cut the corner or go wide to meet the next fence straight.
-  const own=(r()+r()-1)*1.35,p1=r()*6.283,p2=r()*6.283,wide=(r()+r()-1)*2.6
+  const own=(r()+r()-1)*1.6,p1=r()*6.283,p2=r()*6.283,wide=(r()+r()-1)*2.6,late=r()*.5
   line.forEach((s,i)=>{
-   if(i%2)return
+   if((i+n)%2)return
    const near=max(0,1-s.gate/9),turn=min(1,abs(s.bend)*7),d=i*.25
    const off=own*(1-.45*near)+(.42*sin(d*.093+p1)+.20*sin(d*.31+p2))*(1-.6*near)+wide*turn*Math.sign(s.bend)*(1-near)
-   const x=s.x-s.b*off,z=s.z+s.a*off
+   const x=s.x-s.b*off+s.a*late,z=s.z+s.a*off+s.b*late
    // Over the rails nobody touches the ground.
    if(s.gate<1.05)return
-   stamp(x,z,s.a,s.b,.44,.34,.02+.11*turn*turn)
+   stamp(x,z,s.a,s.b,.50,.36,.02+.11*turn*turn)
   })
  }
  // Here they push off with both hind feet, and there the whole weight comes down on one.
@@ -55,12 +55,22 @@ export function treads(c:Course,seed:number,horses=40){
  // The course of the day before: raked over, rolled and nearly grown, but not quite.
  for(let n=0;n<horses/3;n++){
   const own=(r()+r()-1)*1.2,p1=r()*6.283
-  line.forEach((s,i)=>{if(i%3||s.gate<1)return;const off=own+.4*sin(i*.02+p1);stamp(-(s.x-s.b*off)*.93+2.1,-(s.z+s.a*off)*.95,-s.a,-s.b,.55,.115,0)})
+  line.forEach((s,i)=>{if((i+n)%3||s.gate<1)return;const off=own+.4*sin(i*.02+p1);stamp(-(s.x-s.b*off)*.93+2.1,-(s.z+s.a*off)*.95,-s.a,-s.b,.62,.10,0)})
  }
- const data=new Uint8Array(w*h*4)
+ return {often,dx,dz,hard}
+}
+const share=(n:number)=>1-exp(-n/3.4)
+// The same for sand, from 0 raked to 1 trodden all over, at a corner of its own grid of a quarter metre.
+export function lanes(c:Course,seed:number,horses=40){
+ const {often}=ridden(c,seed,horses)
+ return (i:number,j:number)=>{const a=max(0,i-1),b=min(w-1,i),e=max(0,j-1)*w,f=min(h-1,j)*w;return share((often[e+a]+often[e+b]+often[f+a]+often[f+b])/4)}
+}
+// R how often, G and B which way, A how hard.
+export function treads(c:Course,seed:number,horses=40){
+ const {often,dx,dz,hard}=ridden(c,seed,horses),data=new Uint8Array(w*h*4)
  for(let k=0;k<w*h;k++){
   const n=often[k],m=n?1/max(n,1e-4):0
-  data[4*k]=round(255*(1-exp(-n/3.4)));data[4*k+1]=round(127.5+127*dx[k]*m);data[4*k+2]=round(127.5+127*dz[k]*m);data[4*k+3]=round(255*(1-exp(-hard[k]/2.6)))
+  data[4*k]=round(255*share(n));data[4*k+1]=round(127.5+127*dx[k]*m);data[4*k+2]=round(127.5+127*dz[k]*m);data[4*k+3]=round(255*(1-exp(-hard[k]/2.6)))
  }
  const map=new T.DataTexture(data,w,h);map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
  return map

@@ -17,6 +17,7 @@ import {courtTraffic,previousTests} from '../court-bed'
 import type {Course,Gate} from '../../content/courses'
 import type {Ground} from '../physics/ground'
 import {readHole,trail} from './holes'
+import {lanes} from './treads'
 import {railBox,type RailBox} from './rail-box'
 import {lateUnderGlass} from '../light/places'
 
@@ -63,7 +64,7 @@ export function trodden(c:Course,bed:Bed){
 export function layout(c:Course,bed:Bed){
  const court=c.mode===1,step=court?.5:cell,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
  const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site),box=railBox(c)
- const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed)
+ const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed),gone=court?undefined:lanes(c,seed)
  const out=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat,gates=court?[]:c.g.filter(g=>g.k)
  for(let j=0,n=0;j<h;j++){
   const z=j*step-bed.length/2+bed.mid
@@ -78,9 +79,9 @@ export function layout(c:Course,bed:Bed){
    // The water cart has gone around along the rail last. Before an evening under lamps it
    // waters the whole ring, and only the ridden lines have begun to dry.
    const rail=court?9:Math.min(box.half-Math.abs(x),box.long-Math.abs(z-box.mid))+.7*field(x*.13+70,z*.13),lane=Math.max(0,Math.min(1,(rail-.5)/1.1,(5.6-rail)/1.6))
-   const damp=.44*lane+.5+(bed.lamps?.30:0)+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
+   const damp=.44*lane+.5+(bed.lamps?.30:0)+(rake.damp-.42)*.5+.66*field(x*.10+31,z*.10)+.42*field(x*.31,z*.31+17)+.20*field(x*.9+5,z*.9)
    let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
-   if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn)}
+   if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn,.92*gone!(i,j))}
    out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
   }
  }
@@ -486,14 +487,16 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float mix_=smoothstep(1.-soft,1.,f)*.5-smoothstep(soft,0.,f)*.5,a0=groundHash(vec2(here,3.)),a1=groundHash(vec2(here+sign(mix_),3.)),lane=mix(a0,a1,abs(mix_));
     float dir=mix(mod(here,2.),1.-mod(here,2.),abs(mix_))*2.-1.,kept=1.-worn;
     vec3 eye=normalize(vec3(cameraPosition.xz-q,max(.2,cameraPosition.y))).xzy;
-    diffuseColor.rgb*=1.+kept*(.13*(lane-.5)+.085*dir*dot(eye.xz,vec2(way.y,-way.x)));
+    diffuseColor.rgb*=1.+kept*(.055+.17*(lane-.5)+.15*dir*dot(eye.xz,vec2(way.y,-way.x)));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
     diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.76,.718,.655),wet*(.8+.2*lane));
     // The lines everybody rode turn up the damp sand below, and in front of and behind
     // the fences it lies open: dark, torn and with a ragged edge.
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.618,.555),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.74,.695,.63),torn);
+    // Beside it lies what they threw out of it, dry and pale.
+    float rim=smoothstep(.03,.16,lay.b)*smoothstep(.52,.22,lay.b)*smoothstep(.30,.62,patchy);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.61,.567,.50),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.76,.715,.65),torn)*(1.+.10*rim);
     // Prints and clods too small to resolve still speckle the sand, at any distance.
     float level=log2(max(px*2.6,.03)),whole=floor(level),part=level-whole;
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
@@ -505,7 +508,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    }
    ${near?`diffuseColor.rgb*=mix(1.,.10+1.80*grainy,1.25);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.515,.50)*(.7+.6*grainy),felt*.72);`:''}
-   diffuseColor.rgb*=mix(vec3(.80,.772,.725),vec3(1.03,1.02,1.),smoothstep(.15,.80,groundCavity));
+   diffuseColor.rgb*=mix(vec3(.72,.688,.635),vec3(1.04,1.03,1.01),smoothstep(.15,.80,groundCavity));
   `).replace('#include <normal_fragment_maps>',`
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);
