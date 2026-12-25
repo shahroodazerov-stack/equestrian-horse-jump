@@ -1,13 +1,9 @@
-// The spare rein as he sees it himself: a strap thirty centimetres long that hangs from both fists and lies on the neck.
-// web/bight.ts lays a parabola over the crest, which is right from outside and near enough. Under his own eyes it went
-// into the neck in a tight turn and stood up the crest between two plaits. Here it is a chain of sixteen pieces that
-// keeps its length, falls, slides down the slope of the neck and is held up by the skin itself and by the plaits.
-// Every tick begins anew from the same bow between the two fists, so the same tick is always the same rein.
-import {Vector3} from 'three'
-import type {BufferAttribute,Mesh,Object3D,SkinnedMesh} from 'three'
-import {V,clip} from '../mesh'
-const {sin,cos,exp,max,min,abs,hypot,sqrt,atan2,round,floor,PI}=Math
-const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// The neck as the loose end of the rein feels it under his own eyes. web/bight.ts lays the strap over the crest and down the
+// off side, near enough for everybody who looks from outside. From the saddle a centimetre in the coat is a piece of
+// leather that is not there, in a tight turn half of it. Here is the skin itself with the plaits on it, and the strap lies on that.
+import type {BufferAttribute,Mesh,Object3D,SkinnedMesh,Vector3} from 'three'
+import {V,clip,mix} from '../mesh'
+const {sin,cos,max,min,hypot,sqrt,atan2,round,floor,PI}=Math
 // ---- The neck as it lies under the rein ----------------------------------------------------
 // A net over the crest, every 25 mm along it and every 14 degrees round a line ten centimetres under it. Each knot is a
 // place on the skin, plus what a plait stands over it there, and it is carried by the bones of that place.
@@ -49,13 +45,25 @@ function netOf(horse:SkinnedMesh,mane:Object3D|undefined):Net{
  }
  const out={at,bones,weights};kept.set(g,out);return out
 }
-export type Spare=ReturnType<typeof spareRein>
-const PIECES=16,LONG=.38,THICK=.0035,TURNS=64,LAST=16,KEEP=.5,RUB=.2 // metres of leather between the two fists when they are wide apart, a hand's breadth less when they are together, and from the skin to the middle of the strap. How often it is let fall, the mean of how many of the last, how much of its way it goes on, and how it rubs
-// hop: how far the middle of it is off the neck, metres. light: how little it weighs, 1 in the air. tilt: which way is down.
-export type Says={hop:number,light:number,aside:number}
-export function spareRein(horse:SkinnedMesh,mane?:Object3D){
- const net=netOf(horse,mane),N=ALONG*ACROSS,skin=new Float32Array(3*N),face=new Float32Array(3*N),p=new Float64Array(3*(PIECES+1)),old=new Float64Array(3*(PIECES+1)),mean=new Float64Array(3*(PIECES+1)),cell=new Int16Array(2*(PIECES+1)),hit=new Float64Array(4)
- const say:Says={hop:0,light:0,aside:0},normals=Array.from({length:65},()=>V())
+// The skin of the off side from the withers down to the shoulder: a point of it every two and a half centimetres, which way
+// it looks, and what carries it.
+type Guards={at:Float32Array,out:Float32Array,bones:Uint16Array,weights:Float32Array}
+const guards=new WeakMap<object,Guards>()
+function guardsOf({geometry:g}:SkinnedMesh):Guards{
+ const had=guards.get(g);if(had)return had
+ const {position:p,normal:n,skinIndex:sk,skinWeight:sw}=g.attributes,best=new Map<string,[number,number]>()
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(x<.18||x>.72||y<1.34||y>1.9||z<.03||n.getZ(i)<.05)continue
+  const c=[x,y,z].map(v=>round(v/.025)),d=hypot(x-c[0]*.025,y-c[1]*.025,z-c[2]*.025),key=c.join();if(d<(best.get(key)?.[1]??9))best.set(key,[i,d])
+ }
+ const all=[...best.values()].map(v=>v[0]),four=(f:(i:number,c:number)=>number,w:number)=>all.flatMap(i=>Array.from({length:w},(_,c)=>f(i,c)))
+ const got={at:new Float32Array(four((i,c)=>p.getComponent(i,c),3)),out:new Float32Array(four((i,c)=>n.getComponent(i,c),3)),bones:new Uint16Array(four((i,c)=>sk.getComponent(i,c),4)),weights:new Float32Array(four((i,c)=>sw.getComponent(i,c),4))}
+ guards.set(g,got);return got
+}
+export type Coated=ReturnType<typeof coated>
+const LEATHER=.0055 // from the skin to the middle of the strap
+export function coated(horse:SkinnedMesh,mane?:Object3D){
+ const net=netOf(horse,mane),N=ALONG*ACROSS,skin=new Float32Array(3*N),face=new Float32Array(3*N),cell=[0,0],where=[0,0],hit=new Float64Array(4),shoulder=guardsOf(horse),guard=new Float32Array(shoulder.at.length*2)
  // The skin as it stands now.
  function fit(){
   const {at,bones,weights}=net,all=horse.skeleton.bones
@@ -64,20 +72,25 @@ export function spareRein(horse:SkinnedMesh,mane?:Object3D){
    for(let n=0;n<4;n++){const w=weights[4*k+n];if(!w)continue;const e=all[bones[4*k+n]].matrix.elements;a+=w*(e[0]*x+e[4]*y+e[8]*z+e[12]);b+=w*(e[1]*x+e[5]*y+e[9]*z+e[13]);c+=w*(e[2]*x+e[6]*y+e[10]*z+e[14])}
    skin[3*k]=a;skin[3*k+1]=b;skin[3*k+2]=c
   }
+  for(let k=0,o=0,m=0;k<shoulder.at.length;k+=3,o+=6,m+=4){
+   const [x,y,z]=[shoulder.at[k],shoulder.at[k+1],shoulder.at[k+2]],[a,b,c]=[shoulder.out[k],shoulder.out[k+1],shoulder.out[k+2]];for(let e=0;e<6;e++)guard[o+e]=0
+   for(let n=0;n<4;n++){const w=shoulder.weights[m+n];if(!w)continue;const e=all[shoulder.bones[m+n]].matrix.elements;for(let r=0;r<3;r++){guard[o+r]+=w*(e[r]*x+e[4+r]*y+e[8+r]*z+e[12+r]);guard[o+3+r]+=w*(e[r]*a+e[4+r]*b+e[8+r]*c)}}
+   const l=1/(hypot(guard[o+3],guard[o+4],guard[o+5])||1);guard[o+3]*=l;guard[o+4]*=l;guard[o+5]*=l
+  }
   for(let i=0;i<ALONG;i++)for(let j=0;j<ACROSS;j++){
    const k=3*(i*ACROSS+j),a=3*(min(ALONG-1,i+1)*ACROSS+j),b=3*(max(0,i-1)*ACROSS+j),c=3*(i*ACROSS+min(ACROSS-1,j+1)),d=3*(i*ACROSS+max(0,j-1))
    const ux=skin[a]-skin[b],uy=skin[a+1]-skin[b+1],uz=skin[a+2]-skin[b+2],vx=skin[c]-skin[d],vy=skin[c+1]-skin[d+1],vz=skin[c+2]-skin[d+2]
    const nx=vy*uz-vz*uy,ny=vz*ux-vx*uz,nz=vx*uy-vy*ux,s=1/(hypot(nx,ny,nz)||1);face[k]=nx*s;face[k+1]=ny*s;face[k+2]=nz*s
   }
  }
- // How far a place is over the skin, and which way out of it leads. m: whose knot is looked for from where it was last.
- function over(x:number,y:number,z:number,m:number){
-  let i=cell[2*m],j=cell[2*m+1],best=1e9
+ // How far a place is over the skin, and which way out of it leads. It looks from where it was last.
+ function over(x:number,y:number,z:number,from=0,until=ACROSS-1){
+  let i=cell[0],j=cell[1],best=1e9
   for(let go=0;go<40;go++){
-   let I=i,J=j;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const e=i+a,f=j+b;if(e<0||f<0||e>=ALONG||f>=ACROSS)continue;const k=3*(e*ACROSS+f),d=(x-skin[k])**2+(y-skin[k+1])**2+(z-skin[k+2])**2;if(d<best){best=d;I=e;J=f}}
+   let I=i,J=j;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const e=i+a,f=j+b;if(e<0||f<from||e>=ALONG||f>until)continue;const k=3*(e*ACROSS+f),d=(x-skin[k])**2+(y-skin[k+1])**2+(z-skin[k+2])**2;if(d<best){best=d;I=e;J=f}}
    if(I===i&&J===j)break;i=I;j=J
   }
-  cell[2*m]=i;cell[2*m+1]=j
+  cell[0]=i;cell[1]=j
   // Between the knots the skin goes on evenly: the place and the way out from the four round it.
   const k=3*(i*ACROSS+j),dx=x-skin[k],dy=y-skin[k+1],dz=z-skin[k+2],step=(e:number,f:number)=>{const q=3*(e*ACROSS+f),ax=skin[q]-skin[k],ay=skin[q+1]-skin[k+1],az=skin[q+2]-skin[k+2];return (dx*ax+dy*ay+dz*az)/(ax*ax+ay*ay+az*az||1)}
   let I=i<ALONG-1?i+1:i-1,J=j<ACROSS-1?j+1:j-1,s=step(I,j),t=step(i,J)
@@ -88,67 +101,42 @@ export function spareRein(horse:SkinnedMesh,mane?:Object3D){
   let nx=mixed(face,0),ny=mixed(face,1),nz=mixed(face,2);const l=1/(hypot(nx,ny,nz)||1);nx*=l;ny*=l;nz*=l
   where[0]=i+(I-i)*s;where[1]=j+(J-j)*t;hit[0]=(x-mixed(skin,0))*nx+(y-mixed(skin,1))*ny+(z-mixed(skin,2))*nz;hit[1]=nx;hit[2]=ny;hit[3]=nz
  }
- // A place on the net, h metres over the skin, written into p.
- const where=[0,0],span=V()
- function on(u:number,v:number,h:number,to:number,m:number){
-  u=clip(u,0,ALONG-1.001);v=clip(v,0,ACROSS-1.001);const i=floor(u),j=floor(v),s=u-i,t=v-j,k=3*(i*ACROSS+j),b=k+3*ACROSS
-  for(let c=0;c<3;c++){const f=(q:Float32Array)=>(1-t)*((1-s)*q[k+c]+s*q[b+c])+t*((1-s)*q[k+3+c]+s*q[b+3+c]);p[to+c]=f(skin)+h*f(face)}
-  cell[2*m]=round(u);cell[2*m+1]=round(v)
+ // Where a place is on the net: along it, round it, and how far off the skin. j: on which side of the crest it is looked for.
+ // A fist that stands over the crest still belongs to its own side.
+ const at=(q:Vector3,j:number)=>{cell[0]=floor(ALONG/2);cell[1]=(ACROSS-1)/2+j;over(q.x,q.y,q.z,j>0?(ACROSS-1)/2+1:0,j<0?(ACROSS-1)/2-1:ACROSS-1);return [where[0],where[1],hit[0]] as [number,number,number]}
+ function on(u:number,v:number,h:number,out:Vector3){
+  u=clip(u,0,ALONG-1.001);v=clip(v,0,ACROSS-1.001);const i=floor(u),j=floor(v),s=u-i,w=v-j,k=3*(i*ACROSS+j),d=k+3*ACROSS
+  const f=(q:Float32Array,c:number)=>(1-w)*((1-s)*q[k+c]+s*q[d+c])+w*((1-s)*q[k+3+c]+s*q[d+3+c]);return out.set(f(skin,0)+h*f(face,0),f(skin,1)+h*f(face,1),f(skin,2)+h*f(face,2))
  }
- // a and b: where it leaves each fist. The points between them are written from one to the other.
- function lay(a:Vector3,b:Vector3,points:readonly Vector3[],from:number,until:number){
-  fit();span.subVectors(b,a);const d=span.length(),long=max(min(LONG,.195+.72*d),1.03*d),piece=long/PIECES
-  // It begins as a way over the crest, from the side where the one hand is to that of the other and never through the neck,
-  // and what is left of its length is a bow back towards him.
-  const side=(q:Vector3,j:number)=>{cell[0]=floor(ALONG/2);cell[1]=j;over(q.x,q.y,q.z,0);return [where[0],where[1],hit[0]] as const},A=side(a,(ACROSS-1)/2-3),B=side(b,(ACROSS-1)/2+3)
-  const draw=(back:number)=>{
-   let l=0;for(let m=0;m<=PIECES;m++){const t=m/PIECES,w=4*t*(1-t),k=3*m;on(A[0]+(B[0]-A[0])*t-w*back/STEP,A[1]+(B[1]-A[1])*t,max(.012*min(1,3*w),A[2]+(B[2]-A[2])*t),k,m);if(m)l+=hypot(p[k]-p[k-3],p[k+1]-p[k-2],p[k+2]-p[k-1])}
-   return l
-  }
-  const way=draw(0);draw(sqrt(3/8*max(0,long*long-way*way))*.9)
-  p[0]=a.x;p[1]=a.y;p[2]=a.z;p[3*PIECES]=b.x;p[3*PIECES+1]=b.y;p[3*PIECES+2]=b.z;old.set(p)
-  mean.fill(0);const fall=.0011*(1-.55*say.light)
-  for(let r=0;r<TURNS;r++){
-   const g=fall*(1-.75*r/TURNS)
-   for(let k=3;k<3*PIECES;k+=3){for(let c=0;c<3;c++){const v=p[k+c]-old[k+c];old[k+c]=p[k+c];p[k+c]+=KEEP*v}p[k+1]-=g;p[k+2]+=g*say.aside}
-   for(let e=0;e<4;e++){
-    // It keeps its length, and it does not fold sharper than leather does.
-    const back=e&1;for(let q=0;q<PIECES;q++){const m=back?PIECES-1-q:q,i=3*m,j=i+3,x=p[j]-p[i],y=p[j+1]-p[i+1],z=p[j+2]-p[i+2],l=hypot(x,y,z)||1e-9,wa=m?1:0,wb=m<PIECES-1?1:0,s=(l-piece)/l/(wa+wb);p[i]+=wa*s*x;p[i+1]+=wa*s*y;p[i+2]+=wa*s*z;p[j]-=wb*s*x;p[j+1]-=wb*s*y;p[j+2]-=wb*s*z}
-    for(let m=1;m<PIECES;m++){const i=3*m-3,k=3*m,j=3*m+3,x=p[j]-p[i],y=p[j+1]-p[i+1],z=p[j+2]-p[i+2],l=hypot(x,y,z)||1e-9,lack=1.915*piece-l;if(lack>0){const s=.25*lack/l,wa=m>1?1:0,wb=m<PIECES-1?1:0;p[i]-=wa*s*x;p[i+1]-=wa*s*y;p[i+2]-=wa*s*z;p[j]+=wb*s*x;p[j+1]+=wb*s*y;p[j+2]+=wb*s*z}}
-   }
-   for(let m=1;m<PIECES;m++){
-    const k=3*m;over(p[k],p[k+1],p[k+2],m);const lack=THICK-hit[0]
-    // On the coat it does not slip as if on ice: less than so much of what presses it down moves nothing.
-    if(lack>0){
-     p[k]+=lack*hit[1];p[k+1]+=lack*hit[2];p[k+2]+=lack*hit[3];const x=p[k]-old[k],y=p[k+1]-old[k+1],z=p[k+2]-old[k+2],n=x*hit[1]+y*hit[2]+z*hit[3],a=x-n*hit[1],b=y-n*hit[2],c=z-n*hit[3],l=hypot(a,b,c)||1e-9,f=RUB*lack/l,s=f<1?f:1
-     p[k]-=s*a;p[k+1]-=s*b;p[k+2]-=s*c
-    }
-   }
-   if(r>=TURNS-LAST)for(let k=0;k<3*PIECES+3;k++)mean[k]+=p[k]/LAST
-  }
-  p.set(mean)
-  // As many points as the leather is drawn with, on a round line through the pieces.
-  const n=until-from
-  for(let i=1;i<n;i++){
-   const u=i/n*PIECES,m=min(PIECES-1,floor(u)),t=u-m,q=points[from+i],k0=3*max(0,m-1),k1=3*m,k2=3*m+3,k3=3*min(PIECES,m+2),A=t*t,B=A*t
-   const c=(e:number)=>.5*(2*p[k1+e]+(p[k2+e]-p[k0+e])*t+(2*p[k0+e]-5*p[k1+e]+4*p[k2+e]-p[k3+e])*A+(3*p[k1+e]-p[k0+e]-3*p[k2+e]+p[k3+e])*B)
-   q.set(c(0),c(1),c(2))
+ // Where the way between his two fists goes over the crest.
+ function crest(a:Vector3,b:Vector3,out:Vector3){const A=at(a,-3),B=at(b,3),t=clip(((ACROSS-1)/2+.4-A[1])/max(.5,B[1]-A[1]),.15,.85);return on(mix(A[0],B[0],t),(ACROSS-1)/2+.4,.012,out)}
+ // Before the shoulder the skin lies in a fold when the neck stands steep, and the net knows only one side of it. The points of
+ // the skin itself know both: a place has to be in front of every one round it, the more the nearer that one is.
+ function clear(q:Vector3){
+  for(let k=0;k<guard.length;k+=6){
+   const x=q.x-guard[k],y=q.y-guard[k+1],z=q.z-guard[k+2],d=1-(x*x+y*y+z*z)/.0016;if(d<=0)continue
+   const lack=LEATHER+.004-x*guard[k+3]-y*guard[k+4]-z*guard[k+5];if(lack<=0)continue
+   const w=lack*min(1,2*d);q.x+=w*guard[k+3];q.y+=w*guard[k+4];q.z+=w*guard[k+5]
   }
  }
- // The last word: never in the skin. And in the first stride after a fence it is thrown up once and falls back.
- function rest(points:readonly Vector3[],from:number,until:number){
-  for(let i=from;i<until;i++){
-   const t=(i-from+1)/(until-from+1),q=points[i],m=min(PIECES,round(t*PIECES));over(q.x,q.y,q.z,m)
-   const lack=THICK-hit[0],soft=.5*(lack+sqrt(lack*lack+4e-7)),w=4*t*(1-t)
-   q.x+=soft*hit[1];q.y+=soft*hit[2]+say.hop*w;q.z+=soft*hit[3];normals[i].set(hit[1],hit[2],hit[3])
+ // An even curve from the left hand over the crest, `drop` metres down the off side and up again to the right hand. In the
+ // net it is a line, so it never leads through the horse. top is where it goes over the crest.
+ const ends=[V(),V()],apart=(a:number,b:number)=>hypot(skin[3*a]-skin[3*b],skin[3*a+1]-skin[3*b+1],skin[3*a+2]-skin[3*b+2])
+ function drape(hands:readonly Vector3[],top:Vector3,drop:number,sway:number,raw:readonly Vector3[]){
+  const n=raw.length-1,[a0,a1,b1,b0]=hands,A0=at(a0,-3),A1=at(a1,-3),C=at(top,0),B1=at(b1,3),B0=at(b0,3),mid=(ACROSS-1)/2
+  // Leather falls straight down: on a steep neck that is back along it, on a level one round it.
+  const i=clip(round(C[0]),3,ALONG-4),p=3*((i+3)*ACROSS+mid),q=3*((i-3)*ACROSS+mid),steep=atan2(skin[p+1]-skin[q+1],hypot(skin[p]-skin[q],skin[p+2]-skin[q+2])),back=max(0,sin(steep)),round_=cos(steep)
+  const step=(j:number)=>apart(i*ACROSS+j,i*ACROSS+j+1),down=(d:number,on:number)=>{const u=C[0]+(on-back*d)/STEP;let v=C[1],left=round_*d;while(v<ACROSS-2&&left>0){const s=step(floor(v));v+=min(1,left/s);left-=s}return [max(1,u),v,.009] as [number,number,number]}
+  const P=[A0,A1,[C[0],C[1],.010],down(.55*drop,-.046),down(drop+.04,sway),down(.55*drop,.052),B1,B0],m=P.length-1,K=(j:number)=>P[clip(j,0,m)]
+  for(let i=0;i<=n;i++){
+   const a=i/n*(m+2)-1,k=floor(a),t=a-k,w=[(1-t)**3/6,(3*t**3-6*t*t+4)/6,(-3*t**3+3*t*t+3*t+1)/6,t**3/6],c=(e:number)=>w[0]*K(k-1)[e]+w[1]*K(k)[e]+w[2]*K(k+1)[e]+w[3]*K(k+2)[e]
+   const h=c(2)-LEATHER,u=c(0),v=c(1);on(u,v,LEATHER+.5*(h+sqrt(h*h+1e-6)),raw[i]);if(h<.02&&a>1.5&&a<6.5)clear(raw[i])
   }
-  return normals
+  // The net knows the place of a hand above the neck only nearly. What is missing goes into the piece next to the hand.
+  ends[0].copy(a0).sub(raw[0]);ends[1].copy(b0).sub(raw[n])
+  for(let i=0;i<=n;i++){const a=i/n,l=clip(1-a/.22),r=clip(1-(1-a)/.22);if(l)raw[i].addScaledVector(ends[0],l*l*(3-2*l));if(r)raw[i].addScaledVector(ends[1],r*r*(3-2*r))}
  }
- return {lay,rest,say,over:(q:Vector3)=>{cell[0]=floor(ALONG/2);cell[1]=(ACROSS-1)/2;over(q.x,q.y,q.z,0);return hit[0]}}
-}
-// What the ride does to it. In the air it weighs nothing and comes off the neck a little, at the landing it is thrown up
-// once and falls back, and in every stride of the canter it lifts by the width of a pencil in the moment without a foot on the ground.
-export function looseIn(air:boolean,arc:number,since:number,phase:number,canter:number):Says{
- const aloft=air?smooth(arc/.25):0,after=since-.07,bounce=!air&&after>0&&after<.34?sin(PI*(after/.34)**.8):0
- return {hop:.012*aloft*(1-.4*arc)+.026*bounce+(air?0:.004*canter*(.5+.5*cos(phase-5.2)))+(air?0:.0072*exp(-max(0,since)/.03)),light:aloft,aside:0}
+ // How far a place is over the coat and what is braided on it, and the way out of it. side: -1 the near side, 1 the off side.
+ function off(q:Vector3,side:number,out:Vector3){cell[0]=floor(ALONG/2);cell[1]=(ACROSS-1)/2+3*side;over(q.x,q.y,q.z);out.set(hit[1],hit[2],hit[3]);return hit[0]}
+ return {fit,crest,drape,off}
 }

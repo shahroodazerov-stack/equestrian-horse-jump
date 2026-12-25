@@ -4,6 +4,7 @@
 // this horse, and here a body is made of it. Everything is a function of that one
 // moment, so a replay or a step back shows the same rider.
 import type {Group,Material,Mesh,Object3D,SkinnedMesh} from 'three'
+import {coated,type Coated} from './ride-spare'
 import {Euler,Matrix4,Quaternion,Vector3} from 'three'
 import {landingFlex,landingPad,riderBack,wristTravel} from '../back'
 import {bight} from '../bight'
@@ -78,6 +79,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const person=dressed(who,mode,low,kit) as ReturnType<typeof dressed>&{grip?:(side:number,closed:number)=>void},build=person.fit,{room}=person
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
+ let lies_:Coated|undefined
  const spare=dress?undefined:bight(root,horse,low,plaited,leather,person.thumbs)
  // The coat and the plaits know where his hands are, in his own picture: ride-shade.ts.
  const under=dress||Array.isArray(horse.material)?undefined:shade(root),p_=V(),q_=V()
@@ -385,7 +387,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch+his.fist[0];fist.y=his.fist[1]+.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   // Over a fence the hands go along the neck by themselves.
-  const own_=root.userData.eyes&&!fall&&!stands&&!salute?fistsOf({who,tick:s[0],t,phase,canter:gait.canter,walk,active,speed,bend,air,arc,since:touchdown,far:s[21],ready:Math.min(s[36],prepared),horse,h:s[17],starts,face:face.position,
+  const mine=root.userData.eyes&&!fall&&!stands&&!salute
+  if(mine){lies_??=coated(horse,root.getObjectByName('Mane'));lies_.fit()}
+  const own_=mine?fistsOf({skin:lies_,who,tick:s[0],t,phase,canter:gait.canter,walk,active,speed,bend,air,arc,since:touchdown,far:s[21],ready:Math.min(s[36],prepared),horse,h:s[17],starts,face:face.position,
    aid,act,jolt:j_,later:j_&&joltAt(told!.events,s[0]-14,s,told!.version),events:told?.events,slips:left_?.slip,calm:root.userData.eyes===2,coat:coatOf(horse),gone:sx.map((_,j)=>Math.max(pat&&j===patHand?pat.off:0,act?.hands[j].off??0)),wrist:wristOwn,fore:build.fore}):undefined
   const strokes=!own_?NECK:root.userData.eyes===2?CALM:SEEN
   const targets=sx.map((side,i)=>{
@@ -501,7 +505,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,goneFor),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
   const [holdL,holdR]=letGo?idleHands:limbs.map((l,j)=>pat&&j===patHand||act&&act.hands[j].off>0?idleHands[j]:l.hand);
-  spare?.pose(holdL,holdR,t,close,active)
+  spare?.pose(holdL,holdR,t,close,active,own_?lies_:undefined)
   if(under){
    under.amount=own_?1:0
    if(own_)limbs.forEach(({hand,wrist,sleeve},j)=>{

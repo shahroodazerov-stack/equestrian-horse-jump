@@ -23,7 +23,8 @@ const pars=`
    float faces_=clamp(.55+.45*dot(-d_,up_)/l_,0.,1.),near_=r_/l_;
    open_*=1.-shadeB[i].w*faces_*near_*(1.-smoothstep(.25*${LONG},${LONG},away_));
   }
-  return open_;
+  // Eighteen bars side by side are no roof: what the coat, the gloves and the sand give one another stays.
+  return .36+.64*open_;
  }
  // How much of a lamp in that direction comes past them.
  float pastHands(vec3 p,vec3 l){
@@ -35,7 +36,7 @@ const pars=`
    // A lamp wider than the bar is never quite behind it.
    lit_*=1.-min(1.,2.4*shadeA[i].w/w_)*(1.-smoothstep(shadeA[i].w-w_,shadeA[i].w+w_,d_));
   }
-  return lit_;
+  return .08+.92*lit_;
  }
 `
 export const lamp='#define RE_Direct(L,P,N,V,C,M,R) ',sum='vec3 totalDiffuse =',start='vec4 diffuseColor ='
@@ -70,7 +71,7 @@ export function shade(root:T.Object3D):Shade{
     .replace(sum,`if(shadeOn>0.){float shade_=mix(1.,underHands(-vViewPosition,normalize(vNormal)),shadeNow.x);reflectedLight.indirectDiffuse*=shade_;reflectedLight.indirectSpecular*=shade_*shade_;reflectedLight.directSpecular*=.35+.65*shade_;}
      ${sum}`)
   }
-  m.customProgramCacheKey=()=>key.call(m)+'-hands-2'
+  m.customProgramCacheKey=()=>key.call(m)+'-hands-3'
   m.onBeforeRender=function(r,s,c,...rest){before.call(this,r,s,c,...rest);place(s,c)}
  }
  return out

@@ -29,13 +29,14 @@ export const pose=(t:number,eyes:number)=>{const m=ride[t];actor.root.userData.e
 // The skin itself, bent as it will be drawn: how deep a place lies in it, seen from the line inside the neck.
 export function skinOf(){
  const horse=actor.horse as T.SkinnedMesh,hp=horse.geometry.attributes.position,ix=horse.geometry.index!.array,tri:number[]=[]
- for(let i=0;i<ix.length;i+=3){const x=hp.getX(ix[i]);if(x>.30&&x<1.25&&hp.getY(ix[i])>1.35)tri.push(ix[i],ix[i+1],ix[i+2])}
+ for(let i=0;i<ix.length;i+=3){const x=hp.getX(ix[i]);if(x>.10&&x<1.25&&hp.getY(ix[i])>1.15)tri.push(ix[i],ix[i+1],ix[i+2])}
  const at=new Map<number,T.Vector3>(),box=new T.Box3(),ray=new T.Ray(),hit=new T.Vector3(),q=new T.Vector3(),n=new T.Vector3(),e=new T.Vector3()
  const take=()=>{const m=horse.skeleton.bones;for(const i of tri){let p=at.get(i);if(!p)at.set(i,p=new T.Vector3());else if((p as any).tick===now)continue;(p as any).tick=now;e.fromBufferAttribute(hp,i);p.set(0,0,0);for(let k=0;k<4;k++){const w=horse.geometry.attributes.skinWeight.getComponent(i,k);if(w)p.addScaledVector(q.copy(e).applyMatrix4(m[horse.geometry.attributes.skinIndex.getComponent(i,k)].matrix),w)}}}
  let now=0
  return {take(){now++;take()},
   // Metres to the nearest skin, above nought outside of it. Only what is nearer than 6 cm counts.
-  off(p:T.Vector3){let best=.06,sign=1;const t=new T.Triangle();for(let i=0;i<tri.length;i+=3){const a=at.get(tri[i])!;if(Math.abs(a.x-p.x)>.1||Math.abs(a.y-p.y)>.1||Math.abs(a.z-p.z)>.1)continue;t.set(a,at.get(tri[i+1])!,at.get(tri[i+2])!);t.closestPointToPoint(p,hit);const d=hit.distanceTo(p);if(d<best){best=d;t.getNormal(n);sign=q.copy(p).sub(hit).dot(n)<0?-1:1}}return best*sign},
+  // Over a corner or an edge several faces are as near. The one that looks at the place the straightest knows the side.
+  off(p:T.Vector3){let best=.06,sign=1,most=0;const t=new T.Triangle();for(let i=0;i<tri.length;i+=3){const a=at.get(tri[i])!,b=at.get(tri[i+1])!,c=at.get(tri[i+2])!,away=(u:number,v:number,w:number,x:number)=>Math.min(u,v,w)-x>best||x-Math.max(u,v,w)>best;if(away(a.x,b.x,c.x,p.x)||away(a.y,b.y,c.y,p.y)||away(a.z,b.z,c.z,p.z))continue;t.set(a,b,c);t.closestPointToPoint(p,hit);const d=hit.distanceTo(p);if(d<best+1e-6){t.getNormal(n);const over=q.copy(p).sub(hit).dot(n);if(d<best-1e-6||Math.abs(over)>Math.abs(most)){most=over;sign=over<0?-1:1}best=Math.min(best,d)}}return best*sign},
   // Whether the neck stands between the two.
   between(a:T.Vector3,b:T.Vector3){const d=b.clone().sub(a),far=d.length()-.006;ray.set(a,d.normalize());box.makeEmpty().expandByPoint(a).expandByPoint(b).expandByScalar(.03);for(let i=0;i<tri.length;i+=3){const p=at.get(tri[i])!;if(!box.containsPoint(p))continue;if(ray.intersectTriangle(p,at.get(tri[i+1])!,at.get(tri[i+2])!,false,hit)&&hit.distanceTo(a)<far)return true}return false}}
 }

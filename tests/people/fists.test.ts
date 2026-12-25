@@ -54,7 +54,8 @@ const say=process.env.SAY?console.log:()=>{}
   pose(t,1);const see=film(t,false);mid.copy(actor.limbs[0].hand.position).lerp(actor.limbs[1].hand.position,.5)
   spare.forEach((p,i)=>{q.copy(p).sub(mid);if(t>1){const d=q.distanceTo(last[i]);if(d>leap){leap=d;when=t}}last[i].copy(q)})
   if(t%12)continue
-  skin.take();for(const p of spare){const d=skin.off(p);if(d<deep){deep=d;where=t}}
+  skin.take();for(const p of spare.slice(1,-1)){ // its two ends lie in the gloves, which are measured below
+   const d=skin.off(p);if(d<deep){deep=d;where=t}}
   if(t%24)continue
   const eye=film.eye(),most=Math.max(reinSeen(0,see,eye,skin),reinSeen(1,see,eye,skin)),k=Math.floor(t/120);pictures++;if(most>.02)seen++;seconds[k]=Math.max(seconds[k]??0,most)
  }
