@@ -170,7 +170,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    }
    shove.lerp(most,1-Math.exp(-dt*(most.lengthSq()>shove.lengthSq()?26:7)))
   }
-  s.lacks=on&&s.nose<1?clip(s.lacks+clip(s.nose-.006,-.06,.12)*dt*5.5*he.state.come,0,.21):s.lacks*Math.exp(-dt*3)
+  s.lacks=on&&s.nose<1?clip(s.lacks+clip(s.nose-.006,-.06,.12)*dt*4*he.state.come,0,.21):s.lacks*Math.exp(-dt*3)
  }
  function scrape(far:number){
   const k=s.holding;feet[k]=Math.min(1,feet[k]+far/feel.pick);if(r()<.5)air.puff(spot,V(0,-1,0),V(0,-.6,0),1.1)
@@ -181,7 +181,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // The farther back the place is, the farther he comes round to it. So his face is in the picture.
   const round=-flank*(.26+.75*ease((.30-(a.x>5?.5:a.x))/.85)),goes=(1-s.lifted)*(1-ease(s.lifted))
   // The nose goes to the hand, or to the arm behind it, and pushes.
-  const by=forearm(),nose=tip.copy(by?by.a.wrist:spot).lerp(by?by.a.elbow:hand.right.elbow,by?.62:.52).addScaledVector(by?.shove??held.set(0,0,0),-.55).applyMatrix4(lift_.copy(root).invert()).add(by?held.set(feel.nose*.80,feel.nose*.62,0):held.set(.17-.11*a.nudge,.02+.03*a.nudge,0));nose.x=clip(nose.x,by?.62:.30,1.0);nose.y=Math.max(by?1.24:1.36,nose.y);nose.z=flank*Math.max(.46,Math.min(by?.74:.62,nose.z*flank));nose.applyMatrix4(root).addScaledVector(toArm,by?s.lacks+.022*a.nudge:0)
+  const by=forearm(),nose=tip.copy(by?by.a.wrist:spot).lerp(by?by.a.elbow:hand.right.elbow,by?.62:.52).addScaledVector(by?.shove??held.set(0,0,0),-.55).applyMatrix4(lift_.copy(root).invert()).add(by?held.set(feel.nose*.80,feel.nose*.62,0):held.set(.17-.11*a.nudge,.02+.03*a.nudge,0));// Farther back than this his neck would have to fold up.
+  if(by)nose.addScaledVector(held.copy(toArm).transformDirection(lift_),s.lacks+.022*a.nudge);nose.x=clip(nose.x,by?.65:.30,1.0);nose.y=Math.max(by?1.24:1.36,nose.y);nose.z=flank*Math.max(.46,Math.min(by?.74:.62,nose.z*flank));nose.applyMatrix4(root)
   const lids=Math.max(.46*bliss,.40*a.low*(1-tight),.72*soft,.5*a.sigh);mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,a.low,soft)*(1-tight);mood.rest[0]=Math.max(a.low,soft)*(1-tight)*(1-bliss)
   const swish=a.swish<0?0:Math.min(1,a.swish*5,(1.1-a.swish)*3)*(a.swish<1.1?1:0)
   return {place:stood,heading,
