@@ -43,12 +43,11 @@ function calm(all:Shot[],name:string){
  }
  console.log(name.padEnd(7),'largest change of a step',(1000*jerk).toFixed(1),'mm at',when,'up and down at most',force.toFixed(1),'m/s2 at',then);return {jerk,force}
 }
-// He halts out of the canter: the lens runs on, comes back, and stands. He is still on the rein at the end of the film, and a pull takes the
-// lens along (web/feel.ts): .18 of a metre are left.
+// He halts out of the canter: the lens runs on, comes back, and stands.
 {
  const shots=film('halt'),from=shots.find(q=>q.t===0)!,after=shots.filter(q=>q.t>0),near=after.reduce((a,q)=>q.back<a.back?q:a),end=after.at(-1)!
  console.log('halt: from',from.back.toFixed(2),'m to',near.back.toFixed(2),'after',(near.t/120).toFixed(1),'s, at last',end.back.toFixed(2))
- assert(from.back-near.back>.5&&from.back-near.back<1.1,'the lens runs on');assert(end.back>from.back-.2,'and comes back')
+ assert(from.back-near.back>.5&&from.back-near.back<1.1,'the lens runs on');assert(end.back>from.back-.1,'and comes back')
  assert(after.every(q=>q.helmet[1]>.06&&q.hoofs[1]<.93&&q.sky>.28),'the pair stays in the picture');calm(shots,'halt')
 }
 // He refuses. A second and a fifth after he stands the lens is down again, and shows him, the fence and the rail.
