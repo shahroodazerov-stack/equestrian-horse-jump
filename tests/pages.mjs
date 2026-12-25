@@ -98,7 +98,8 @@ const tap=async(p,i)=>{
  await p.waitForTimeout(60)
 }
 // A page of leather needs a moment to come in, longer on a busy machine, and so do the letters before a ride.
-const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.target?.matches?.('.sheet,.before>.bar')).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
+// Whatever slides in has to have arrived: sheets, bars, and rows of the controls, of which a slow machine catches some on their way.
+const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime<1500).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
 // Nothing runs off the page or under the footer, and every control in sight
 // can be reached with the arrows.
 async function sound(p,name){

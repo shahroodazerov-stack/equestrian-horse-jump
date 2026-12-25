@@ -44,7 +44,7 @@ function open(){
  const mine=++turn;document.body.classList.add('in-shearing','shearing-dark');canvas.classList.add('away')
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);motor=buzz(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,true);steer??=input.steerCam;acts??=input.action
  // The stick is the hand, the big button presses, and the shoulders change the cut.
- input.steerCam=()=>{};input.action=a=>{if(a==='confirm'&&input.device==='pad'){if(over)back();return}if(a==='tab-prev'||a==='tab-next'){if(!cutting)choose((style+(a==='tab-next'?0:1))%3+1);return}if(a==='pad-y'){rest();return}acts!(a)}
+ input.steerCam=()=>{};input.action=a=>{if(a==='enter'&&input.device==='pad'){if(over)back();return}if(a==='tab-prev'||a==='tab-next'){if(!cutting)choose((style+(a==='tab-next'?0:1))%3+1);return}if(a==='pad-y'){rest();return}acts!(a)}
  ui.innerHTML=`<div class="shearing panel stage"><header><h1>${q.s.horse.name}</h1><p class="tells" role="status"></p></header><footer><div class="bar"><div class="actions">${row()}</div></div></footer></div>`
  announce(q.s.horse.name);if(app.byHand)land(id)
  later(60,()=>void build(mine))

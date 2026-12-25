@@ -127,7 +127,7 @@ const act:typeof input.action=a=>{
   if(a==='tab-prev'||a==='tab-next'){leap(a==='tab-next'?1:-1);return}
   if(a==='go-left'||a==='go-right'){app.byHand=true;slide(aim+(a==='go-right'?.03:-.03));return}
   if(a==='go-up'||a==='go-down'){app.byHand=true;leap(a==='go-up'?1:-1);return}
-  if(a==='confirm'){if(run>=0)run=-1;else if(u>=1){aim=u=0;run=.6}else run=1.1;return}
+  if(a==='enter'){if(run>=0)run=-1;else if(u>=1){aim=u=0;run=.6}else run=1.1;return}
  }
  passOn(a)
 }

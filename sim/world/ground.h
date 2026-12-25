@@ -24,8 +24,11 @@ constexpr float wide=.064f,deep=.070f,sole=3.1416f*wide*deep;
 // What the ground is like in one place. `soft`: metres that a firmly loaded hoof (600
 // kPa) sinks into it. `rub`: the most it holds, as a share of the weight on it. `shear`:
 // metres of slip at which half of that is reached. `steep`: how steep a cut edge
-// stands. `loose`: how much of what the hoof tears off flies away.
-struct Soil{float soft,rub,shear,steep,loose;};
+// stands. `loose`: how much of what the hoof tears off flies away. `closes`: how much of a
+// hole the soil fills again by itself, 0 to 1, as mud does that runs back behind the hoof.
+struct Soil{float soft,rub,shear,steep,loose,closes;};
+// Seconds after which half of that has run back.
+constexpr float runs=1.6f;
 
 // One hole. All of it is known when the hoof has left. While it stands there, `now`
 // says how far the hole has come.
@@ -41,6 +44,7 @@ struct Print{
  float litres,tx,tv,ty;// what flew off, and how fast it went, m/s
  float edge;           // the width of the wall of the hole
  int limb,from,most,to;// the hoof, and when it landed, stood heaviest and left
+ float closes;         // the share of the hole that fills up again
 };
 constexpr int most_prints=6144,cells=8192,links=most_prints*4;
 constexpr float cell=.8f,far=.36f;
@@ -82,6 +86,7 @@ inline float shaped(const Print&p,float x,float v,float h,float now){
  const P d{x-p.x,v-p.v};
  if(dot(d,d)>far*far)return h;
  const float in=p.most>p.from?ease((now-p.from+1)/(p.most-p.from+1)):1,left=p.to?ease((now-p.to)/5+.2f):0;
+ const float gone=p.to&&now>p.to?(now-p.to)/120:0,open=1-p.closes*gone/(gone+runs);
  // Along the slide the hoof ploughs a furrow that ends in the hole. The push at the
  // end scrapes the other way, behind the toe.
  const P s{p.sx,p.sv},a{p.ax,p.av};
@@ -91,7 +96,7 @@ inline float shaped(const Print&p,float x,float v,float h,float now){
  const float ahead=dot(o,a),side=o.x*a.v-o.v*a.x,scraped=p.dig*left;
  const float along=ahead<0?least(0,ahead+scraped):ahead;
  const float r=root(side*side/(wide*wide)+along*along/(deep*deep));
- const float wall=p.edge/wide,floor=p.level-p.sink*in*(1-.72f*trail)-p.toe*left*within(.35f+ahead/deep,0,1.1f)*(1-trail);
+ const float wall=p.edge/wide,floor=p.level-(p.sink*in*(1-.72f*trail)+p.toe*left*within(.35f+ahead/deep,0,1.1f)*(1-trail))*open;
  if(r<1+wall){
   const float cut=r<1?1:1-ease((r-1)/wall);
   if(floor<h)h+=(floor-h)*cut;
@@ -100,7 +105,7 @@ inline float shaped(const Print&p,float x,float v,float h,float now){
  const float q=(r-(1.05f+wall*.8f))/.42f;
  if(q>-1&&q<1){
   const float b=1-q*q,l=root(dot(o,o))+1e-4f,to=(dot(o,s)*most(0,p.slide*18)-ahead*p.dig*22*left)/l;
-  h+=p.rim*in*b*b*most(.25f,1+to)*(1-.6f*trail);
+  h+=p.rim*open*in*b*b*most(.25f,1+to)*(1-.6f*trail);
  }
  return h;
 }
@@ -140,7 +145,7 @@ inline int press(Field&f,int limb,const Step&s,int tick){
  if(l.print<0){
   if(f.count>=most_prints)return -1;
   Print&p=f.print[f.count];p=Print{};
-  p.x=s.foot.x;p.v=s.foot.v;p.ax=s.ahead.x;p.av=s.ahead.v;p.sx=s.ahead.x;p.sv=s.ahead.v;p.limb=limb;p.from=p.most=tick;
+  p.x=s.foot.x;p.v=s.foot.v;p.ax=s.ahead.x;p.av=s.ahead.v;p.sx=s.ahead.x;p.sv=s.ahead.v;p.limb=limb;p.from=p.most=tick;p.closes=s.soil.closes;
   // It comes to stand on the high places under the sole first.
   const P a=s.ahead,r{a.v,-a.x};float sum=0,top=-1;
   for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){const P q=s.foot+a*(i*.6f*deep)+r*(j*.6f*wide);const float h=height(f,q.x,q.v,tick);sum+=h;top=most(top,h);}

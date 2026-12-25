@@ -306,7 +306,10 @@ export const trailOf=(id:string)=>level.get(id)
 // Names of the narrow ones, as the people beside them say it.
 const slim:Record<string,readonly string[]>={alps:['The chopping block','Hay knife','Otter log','Tomahawk'],jungle:['The toucan','Coffee scoop','The paddle','Orchid blade'],shore:['The mussel','Crab claw','The rudder','The cormorant'],autumn:['The fox','Beech wedge','Cider wedge','The windfall'],blossom:['The folded crane','Fan hedge','Tea scoop','The arrow'],lavender:['The amphora','Lemon wedge','Cork wedge','The olive'],heather:['The stag','Peat spade','The capercaillie','The thistle'],bluegrass:['The arrowhead','Hay fork','The rosette','The stirrup']}
 export const narrow=(g:Gate)=>g.k>2&&g.w<=2.4
-export const jumpName=(c:Course,g:Gate)=>c.fords?.includes(g.num)?'The water':g.k===7?g.h?'Step up':'Drop':g.corner?'The corner':narrow(g)?slim[c.land!][themeOf(c,g)]:g.k===6?'The ditch':g.k===3&&g.num%3===2?walls[c.land!][0]:g.k===4&&g.num%2?walls[c.land!][1]:themes[c.land!][themeOf(c,g)][g.k===5?2:g.k===4||g.num%3===1?0:1]
+// Attica is older than the eight: its fences have no names of their own, and its two pools lie at 11 and 26.
+export const ford=(c:Course,g:Gate)=>c.land?!!c.fords?.includes(g.num):c.mode===2&&!!g.k&&(g.num===11||g.num===26)
+const plain=(g:Gate)=>g.k===6?'The ditch':g.k===5?'The brush fence':g.k===4?'The bank':g.w<4?'The narrow log':g.num%2?'The log':'The timber rails'
+export const jumpName=(c:Course,g:Gate)=>ford(c,g)?'The water':!c.land?plain(g):g.k===7?g.h?'Step up':'Drop':g.corner?'The corner':narrow(g)?slim[c.land!][themeOf(c,g)]:g.k===6?'The ditch':g.k===3&&g.num%3===2?walls[c.land!][0]:g.k===4&&g.num%2?walls[c.land!][1]:themes[c.land!][themeOf(c,g)][g.k===5?2:g.k===4||g.num%3===1?0:1]
 // Ground of a strand that the surf runs over.
 export const tide=-.16
 export const surf=(c:Course,x:number,v:number)=>{const l=landOf(c);return !!l?.strand&&v>l.strand-30&&terrain(x,v)<tide}

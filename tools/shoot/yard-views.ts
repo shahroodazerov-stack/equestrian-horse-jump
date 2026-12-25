@@ -69,6 +69,8 @@ export async function fixed(set:Stage){
     if(f.log)console.log(JSON.stringify([{...hand},g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
     l.root.visible=f.alone!=='1'
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
+    // zoom=left goes near the left hand, turn= so many degrees round it.
+    if(f.zoom==='left'){const o=g.hand.other,at=o.held.clone(),out=g.lens.from.clone().sub(at).normalize().applyAxisAngle(V(0,1,0),Number(f.turn??0)*Math.PI/180);return {from:at.clone().addScaledVector(out,Number(f.far??.55)),to:at,fov:34,open:.002,bright:1.3}}
     // zoom=lips goes near his mouth, on the line on which one sees it.
     if(f.zoom){const at=g.lips(),out=g.lens.from.clone().sub(at).normalize();return {from:at.clone().addScaledVector(out,Number(f.far??.75)),to:at,fov:30,open:.002,bright:1.3}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}

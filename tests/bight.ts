@@ -49,7 +49,7 @@ for(const m of (process.env.MOUNTS||(field?'0':'0,1')).split(',').map(Number)){
  const actor=pair(scene,m%3,c.mode,low,c)
  const {points,strip}=actor.spare!,p=strip.geometry.attributes.position
  const objects=[target(actor.horse),target(actor.mane.children[0] as T.SkinnedMesh)]
- const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),q=down.clone(),centre=q.clone()
+ const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0),aside=new T.Vector3(0,0,-1),q=down.clone(),centre=q.clone()
  const samples=points.map(()=>new T.Vector3())
  let max=0,min=1,checks=0,step=0,change=0,previous=0
  const clearance=[Infinity,Infinity]
@@ -79,7 +79,9 @@ for(const m of (process.env.MOUNTS||(field?'0':'0,1')).split(',').map(Number)){
   for(const [j,update] of objects.entries()){
    const surface=update()
    for(let i=0;i<p.count;i+=p.count/(points.length*2)){
-    ray.set(q.fromBufferAttribute(p,i).addScaledVector(down,-1),down)
+    // On top of the crest from above, where it hangs beside the neck from the side.
+    const way=p.getZ(i)>.07?aside:down
+    ray.set(q.fromBufferAttribute(p,i).addScaledVector(way,-1),way)
     const hit=ray.intersectObject(surface)[0]
     if(hit)clearance[j]=Math.min(clearance[j],hit.distance-1)
     checks++
@@ -93,8 +95,9 @@ for(const m of (process.env.MOUNTS||(field?'0':'0,1')).split(',').map(Number)){
   assert.deepEqual(p.array,expected)
  }
  console.log({m,low,min,max,change,step,clearance,checks,revisits:saved.size})
- // The fists are a hand's breadth apart, not 42 cm, so less leather hangs between them.
- assert(min>.34&&max<.41&&change<.009&&step<.029)
+ // It is one strap of 84 cm from thumb to thumb and does not get longer when the hands go forward.
+ // In the recorded ride across country the fists themselves are thrown about by two centimetres in a tick.
+ assert(min>.79&&max<.87&&change<(field?.018:.006)&&step<.032)
  // The plaits stand clear of the hands, so only the neck lies below.
  assert(clearance[0]>0&&clearance[0]<.1&&clearance[1]>0)
 }
