@@ -11,6 +11,7 @@ import {horseOf,riderOf} from '../../content/wardrobe'
 import {Run} from '../../web/run'
 import {coreFile} from '../../web/riding-core'
 import {cameraman} from '../../web/view/cameras'
+import {seat} from '../../web/view/saddle'
 import {newRegard} from '../../web/people/ride-look'
 import {aidsOf,trackAids} from '../../web/people/ride-aids'
 import {Rider,skills} from '../../tools/riding/players'
@@ -52,11 +53,14 @@ export function lens(){
 export const why={out:0,fist:0,sleeve:0,neck:0}
 // How much of a rein he sees, metres of it between .8 and 1.2 m in front of the lens: in the picture, not behind the neck
 // and not behind his own fist or sleeve. see and skin as they stand at that tick.
+// The first two spans of rein before his hands count. They were .8 to 1.2 metres from an eye that sat .26 metres behind the
+// middle of the horse, and hands and rein go back with the eye.
+const BACK=-.26-seat.forward
 export function reinSeen(j:number,see:(p:T.Vector3)=>number[],eye:T.Vector3,skin:ReturnType<typeof skinOf>){
  const rein=actor.reins[j][0] as any,p=new T.Vector3(),last=new T.Vector3(),q=new T.Vector3(),ray=new T.Line3(),bars=actor.limbs.flatMap((l,i)=>[[l.hand.position.clone().add(new T.Vector3(.012,.02,i?-.018:.018).applyQuaternion(l.hand.quaternion)),l.wrist,.034],[l.wrist,l.sleeve.position,.04]] as [T.Vector3,T.Vector3,number][]);let all=0
  rein.along(1,last)
  for(let i=1;i<=40;i++){
-  rein.along(1-i/50,p);const piece=p.distanceTo(last),d=p.distanceTo(eye);last.copy(p);if(d<.8||d>1.2)continue
+  rein.along(1-i/50,p);const piece=p.distanceTo(last),d=p.distanceTo(eye);last.copy(p);if(d<.8+BACK||d>1.2+BACK)continue
   const [x,y]=see(p);if(Math.abs(x)>1||Math.abs(y)>1){why.out+=piece;continue}
   let free=true;for(let u=.5;u<.985&&free;u+=.02){q.lerpVectors(eye,p,u);for(const [a,b,r] of bars){ray.set(a,b);const t=ray.closestPointToPoint(q,true,new T.Vector3());if(t.distanceTo(q)<r){free=false;why[r<.04?'fist':'sleeve']+=piece;break}}}
   if(free&&skin.between(eye,p)){free=false;why.neck+=piece}
