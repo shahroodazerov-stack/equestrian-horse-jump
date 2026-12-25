@@ -136,6 +136,10 @@ An ooh follows the biggest fence of a course when it was clear, a treble without
 - **A hall** has the town behind its glass. In Paris a pigeon flies up under the roof now and then, and that one the hall answers.
 - **The echo of a hall** is a convolver with a room worked out in `web/reflections.ts`: 4.2 s in Paris, 2.3 s in Geneva, longer for low notes and far shorter for high ones. The rings outside keep their four echoes.
 
+## The third beat
+
+A leg is worth most as the leading foreleg lands. The saddle creaks at that moment (`lift` in `ear.ts`; before version 26 it was a sixth of a second before the hind foot). Whoever gives his own legs and has not found the beat yet hears that step 7 dB over the other two, with weight in it. Once eight of his last ten legs have met it (`Beats`) the canter is even again. Replays, the help with the leg and dressage have none of it.
+
 ## How a clear round grows
 
 From the middle of a clear round on, each fence is answered (`stir` in `ovation.ts`): a murmur that swells for a second at first, voices from all sides and a few hands near the end, 9 dB more from the first to the last. After each of them the stand is quieter than before (`talk` in `place.ts`), until nobody speaks before the last fence. A fault ends it.

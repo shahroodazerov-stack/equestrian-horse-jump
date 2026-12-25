@@ -1,8 +1,11 @@
-// Where music is heard: the menus (asked for by audio.ts), the way into the ring, the
+// Where music is heard, and in which rides the third beat stands out. Music: the menus (asked for by audio.ts), the way into the ring, the
 // prize-giving and the change to the decisive fence. During a round there is none.
+import {unpackAssists} from '../../content/ride-events'
 import {onRide} from '../app/ride/listen'
 import {app,canvas} from '../app/state'
 import {showing} from '../show/again'
+import {helpNow} from '../interface/aids'
+import {ownBody} from '../ride/core'
 import {setAnthem,trial} from '../show/honour/stage'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
@@ -26,7 +29,11 @@ function watch(){
  requestAnimationFrame(watch)
 }
 onRide({
- begin(){if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}},
+ begin(run){
+  // Only his own legs, and never in a replay. Whoever has the beat hears an even canter.
+  app.audio.impacts.teaches=()=>app.run===run&&!run.replaying&&run.version>=ownBody&&!run.judge&&!unpackAssists(helpNow(run)).takeOff
+  if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}
+ },
  // Somebody of this class may be called back in for the prizes in a moment.
  end(){void app.audio.songs?.load('sting');if(inClass())void app.audio.songs?.load('prize')}
 })
