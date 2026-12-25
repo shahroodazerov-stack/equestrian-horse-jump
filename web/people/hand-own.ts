@@ -156,6 +156,10 @@ export function hand(side:-1|1,{glove,tone,colour}:{glove?:GloveKind,tone?:Tone,
   },
   // Dust from the coat on it, 0 to 1.
   soil(x:number){skin?.dust(x);cover?.dust(x)},
+  // What a horse has left on the palm, 0 to 1.
+  wet(x:number){skin?.wet(x)},
+  // Something close over the palm takes the light from it: up to two balls, in the frame of the parent of root, after `lay`.
+  under(k:0|1,at?:T.Vector3,round=.04){const o=skin?.over[k];if(!o)return;if(!at){o.set(0,-9,0,.01);return}root.updateMatrix();p.copy(at).applyMatrix4(m.copy(root.matrix).invert());o.set(p.x,p.y,p.z*side,round)},
   drop(){gone=true;root.removeFromParent();skin?.drop();cover?.drop();mesh?.skeleton.dispose()}
  }
 }
