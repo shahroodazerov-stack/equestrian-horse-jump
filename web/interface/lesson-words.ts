@@ -64,7 +64,7 @@ export const lines:((v:View)=>Line)[]=[
   v.turn?v.turn>0?tr`Turn {right}.`:tr`Turn {left}.`:v.strides<14?tr`Look at the middle of the fence.`:tr`Straight on. Look for ${v.next}.`,
  // Leg in the beat
  v=>!v.canter?canter(v):v.next>v.last?tr`Through the flags.`:v.missed?between_():
-  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One push a stride.`:v.power<.5||v.idle>2?tr`{jump} Squeeze on every third beat.`:tr`Good canter. Keep it.`,
+  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One squeeze a stride.`:v.power<.5||v.idle>2?tr`{jump} Squeeze on every third beat.`:tr`Good canter. Keep it.`,
  // Round the leg
  v=>{
   if(!v.canter)return canter(v)

@@ -22,7 +22,7 @@
 #card.decides .main span{font-size:1.1em}
 #card.lesson .main{grid-template-columns:1fr}
 #card.lesson .main span{grid-column:1}
-.carded :is(.lower,.nextup,#radar){opacity:0}
+.carded :is(.lower,#radar){opacity:0}
 /* The voices often begin while it stands. Then they have the other corner. */
 .carded #spoken{left:auto;right:var(--pad);top:auto;bottom:var(--foot)}
 @media (max-width:900px),(pointer:coarse){.carded #spoken{right:auto;left:var(--pad);max-width:calc(100vw - 2*var(--pad))}}

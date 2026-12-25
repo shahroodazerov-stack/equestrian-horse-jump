@@ -6,8 +6,7 @@ export const tomek:Texts={
   {lines:['{Horse} is {nick} in my stable. It means {meaning}. Look at {him}, you’ll see it.']}],
  monday:[
   {lines:['{Horse}’s box is empty and {othercall} hasn’t touched {ohis} hay this morning.']},
-  {lines:['I’ve cleaned out {horse}’s box. Next time tell me before the lorry’s in the yard.']},
-  {lines:['I still have {horse}’s hay netted for the whole week. Who gets that now?']}],
+  {lines:['I’ve cleaned out {horse}’s box. Next time tell me before the lorry’s in the yard.']}],
  week:[
   {lines:['{Call} did {count} shows in {span} weeks, now {he} needs a week in the field.'],answers:[
    {say:'Okay, we skip {next}.',reply:['Good. I’ll get the field rug out.']},

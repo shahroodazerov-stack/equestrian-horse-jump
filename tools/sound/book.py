@@ -53,7 +53,8 @@ SOUNDS = {
   'skidsand': ('A', 'The same on sand.', 'As above.', 'A hand through sand.'),
   'scrape': ('B', 'He jumps aside from something: two hooves scrape on grass.', 'Two quick, hard steps to the side.', 'As above.'),
   'scrapesand': ('B', 'The same on sand.', 'As above.', 'As above.'),
-  'huff': ('B', 'A short breath through the nose: he has seen something.', 'Short and close.', 'Good.'),
+  'draw': ('A', 'One breath in at a canter, between two of the breaths out. It is quiet, and one hears it from the saddle.', 'The same recorder. Take it from the same stride as the breath out, so that the two fit.', 'His breath out, cut and shaped into one going in. A real one is worth a lot here.'),
+   'huff': ('B', 'A short breath through the nose: he has seen something.', 'Short and close.', 'Good.'),
   'fallen': ('B', 'The rider falls on grass. One dull blow and a softer one.', 'A stunt mat on grass. No voice, no cry.', 'Judo and a gym mat.'),
   'fallensand': ('B', 'The same on sand.', 'As above.', 'As above.')}),
  'stand': ('The stand. Real rooms, real numbers of people, nobody who can be understood', {

@@ -21,6 +21,18 @@ export function going(s:Float32Array):Going{
 // How strong he is against the hand, 0 to 1. Revision 25 says it, before that it is
 // what a hot horse and a full hand make together.
 export const against=(s:Float32Array)=>Math.max(s[St.Against]||0,smooth(.4,.85,s[St.Heat]||0)*smooth(.6,.9,s[St.Hand]||0))
+// What hangs on the reins at this moment, 0 as long as the hand is soft, to 1 for all he has, and on
+// which side more of it. From riding 33 on the ride says what each rein pulls, before that how firm
+// the contact is.
+export function strain(s:Float32Array):{all:number,side:number}{
+ if(!told(s))return {all:0,side:0}
+ const [l,r]=[s[190]||s[St.ReinL]||0,s[191]||s[St.ReinR]||0],most=Math.max(l,r)
+ return {all:Math.max(smooth(.62,1,most),smooth(.1,.8,s[St.Against]||0)),side:Math.max(-1,Math.min(1,(r-l)*2.5))}
+}
+// He is about to say no, or to go his own way: 0 to 1, strides before he does it.
+export const tense=(s:Float32Array)=>told(s)?Math.max(smooth(.1,.5,s[St.Wavers]||0),smooth(.15,.8,s[St.Against]||0)):0
+// The canter is dying under him, 0 to 1. A leg now, and he goes on.
+export const fading=(s:Float32Array)=>told(s)&&s[6]===3?Math.min(1,s[St.Fades]||0):0
 // How good a take-off was, from the first half of its report: the spot, the push
 // and the balance. All three have to be there.
 export const leap=(j?:Partial<Jump>)=>j?.off===undefined?undefined:
@@ -48,16 +60,17 @@ export const between=(j?:Partial<Jump>)=>({mouth:smooth(.12,.8,j?.mouth??0),seat
 // What the rider and the horse say to each other, found in the numbers of one tick
 // after another. `at` is how strong, `side` −1 left and 1 right, `good` how well
 // it was timed.
-export type Aid={kind:'lift'|'leg'|'rein'|'ease'|'lost',at:number,side?:number,good?:number}
+export type Aid={kind:'lift'|'leg'|'rein'|'ease'|'lost'|'doubt',at:number,side?:number,good?:number}
 export class Ear{
  private up=true
  private leg=0
  private low=[1,1]
+ private sure=true
  private flow=0
  private top=0
  // An aid that met the stride makes the next hind foot push.
  private asked=0
- clear(){this.up=true;this.leg=this.flow=this.top=this.asked=0;this.low=[1,1]}
+ clear(){this.up=true;this.leg=this.flow=this.top=this.asked=0;this.low=[1,1];this.sure=true}
  // The strength of the last aid, once.
  answer(){const a=this.asked;this.asked=0;return a}
  step(s:Float32Array):Aid[]{
@@ -73,6 +86,10 @@ export class Ear{
   const leg=s[St.Leg]||0
   if(leg>this.leg+.08){const good=s[St.Beat]||0;list.push({kind:'leg',at:leg,good});this.asked=leg*good}
   this.leg=leg
+  // He is not sure of that fence. There is less than a second left for it, so he says it at once and
+  // not with the next stride.
+  const doubt=s[St.Wavers]||0
+  if(this.sure&&doubt>.12&&s[19]<0){this.sure=false;list.push({kind:'doubt',at:1})}else if(doubt<.03)this.sure=true
   // The reins: the hand closes. One rein each from revision 25, both together before.
   const each=s[St.ReinL]||s[St.ReinR]?[s[St.ReinL],s[St.ReinR]]:[s[St.Hand]]
   // On a horse with a body of his own they tighten and give within every stride, and that is no aid.

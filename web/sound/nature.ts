@@ -9,6 +9,7 @@ import type {Packs} from './pack'
 import {awake,release} from './sounding'
 import {beat,yardOf} from './yard'
 import {band,bedOf,blowsOf,burns,onceOf,place,sights,type Sight} from './sights'
+import {rising,type Flock} from './flight'
 import {aroundOf,eventsOf,greeting,holds} from './world'
 // A bird, or something that somebody does in the yard.
 type Call={at:number,sound:string,take:number,db:number,pan:number,near:number,inside?:boolean}
@@ -33,6 +34,9 @@ export class Nature{
  // The big moment of a course across the country, while it lasts, and since when.
  sight?:()=>Sight|undefined
  band?:()=>Sight|undefined
+ // The birds that rest beside the way, and when each flock of them was last heard to leave.
+ flocks?:()=>readonly Flock[]|undefined
+ private gone=new WeakMap<Flock,number>()
  private began?:number
  private ran?:number
  private blew=0
@@ -54,6 +58,10 @@ export class Nature{
   const w=weatherAt(conditionsOf(c),tick/120,this.now),on=new Set<Bed>()
   for(const l of [...bedsOf(c,s,w,near),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
   const big=c.land&&this.sight?.();if(big)this.look(c.land!,big,s,t,now,on);else{this.began=undefined;if(this.flame)this.burn(c.land??'',{level:0,at:{x:0,y:0,z:0}},s,now)}
+  if(c.land)this.flocks?.()?.forEach((f,k)=>{
+   const age=(tick-f.left)/120;if(!(age>=0&&age<.3)||this.gone.get(f)===f.left)return
+   this.gone.set(f,f.left);for(const b of rising(f,k,s))this.call(b,now+Math.max(0,b.at-age),false)
+  })
   const run=c.land?this.band?.():undefined;if(run)this.race(run,s,t,now,on);else this.ran=undefined
   for(const [bed,l] of this.loops)if(!on.has(bed)){this.loops.delete(bed);this.end(l,1.2)}
   if(t+.4>this.given){for(const b of eventsOf(c,this.given,t+.4,this.turn))if(!holds(s,c))this.call(b,now+Math.max(0,b.at-t),false);this.given=t+.4}
