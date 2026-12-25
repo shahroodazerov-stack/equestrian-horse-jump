@@ -9,7 +9,7 @@ import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import {filmOf,patchwork,patchesOf} from './hide'
 import {fur} from './horse/coat-fur'
-import {bodyOf,plainBody} from './horse/build'
+import {bodyOf} from './horse/build'
 import {withFace} from './horse/face-skin'
 import {marksFor} from './horse/marks'
 import {maneStrands} from './horse/mane-strands'
@@ -363,7 +363,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   return m
  }
  // Who plaits for a show takes the scissors to the feelers as well. At home they are as long as they grow.
- const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,plaited?Math.min(.5,own.feelers):own.feelers));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),!plainBody(bodyOf(horse.skeleton)))}
+ const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,plaited?Math.min(.5,own.feelers):own.feelers));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),true)}
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   // Half a millimetre thick, it has no shadow of its own that anybody could see.

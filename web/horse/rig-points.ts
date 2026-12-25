@@ -3,7 +3,7 @@
 // on another body, but it keeps its name and its joint.
 import * as T from 'three'
 import {fit} from '../fit'
-import {bodyOf,moved,plainBody} from './build'
+import {bodyOf,moved} from './build'
 
 export type Body='warmblood'|'thoroughbred'|'pony'
 export type PointName='withers'|'back'|'croup'|'dock'|'girth'|'breast'|'crest'|'poll'|'forehead'|'nose'|'chin'
@@ -69,7 +69,7 @@ export function ironHeight(leg:number,hip:number,mode:number,body:Body='warmbloo
 const fixed=/^(seat|saddle|pommel|cantle|stirrupBar|iron|grip|shoulder|hip|foreHoof|hindHoof)/
 export function pointAt(skeleton:T.Skeleton,name:PointName,out=new T.Vector3(),body:Body='warmblood'){
  // The breast goes with the front of the back, once the horse has that joint (rig-bend.ts).
- const {joint,at:first}=rigPoints(body)[name],own=bodyOf(skeleton),at=plainBody(own)||fixed.test(name)?first:moved(own,first),bone=(name==='breast'?skeleton.getBoneByName('Chest'):undefined)??skeleton.getBoneByName(joint)
+ const {joint,at:first}=rigPoints(body)[name],own=bodyOf(skeleton),at=fixed.test(name)?first:moved(own,first),bone=(name==='breast'?skeleton.getBoneByName('Chest'):undefined)??skeleton.getBoneByName(joint)
  if(!bone)throw Error('Missing horse joint '+joint)
  bone.updateWorldMatrix(true,false)
  return out.set(at[0],at[1],at[2]).applyMatrix4(bone.matrixWorld)

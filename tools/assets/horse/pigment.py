@@ -54,6 +54,8 @@ P=photo.Sheet(b);seen=photo.seen(P,q.X,q.N);grain=.5+(old[:,2]-.5)*(1-.45*(1-hea
 for name,at_ in (('bay-profile-b',1-head),('bay-head-close',head*(1-muzzle))):
     c_,d_,far,near_=photo.tone(P,name);k=photo.pick(P,near_,q.X)*seen*at_;k2=photo.pick(P,far,q.X)*seen*at_*ease(.80,.98,y)
     sh=sh*(1-k2)+k2*np.clip(.92*photo.pick(P,c_,q.X)+.12*sh,-1,1);grain=grain*(1-k)+k*(.5+.20*photo.pick(P,d_,q.X))
+# The face from ahead and three quarters: hair, creases and vessels of photo-head.py.
+face=__import__('photo-head').Face(b)(q.X,q.N);grain=grain*(1-face[3])+face[3]*(.5+.30*face[2])
 im=q.image(np.clip(dark,0,1),.5+.5*sh,grain)
 Image.fromarray((im*255+.5).astype('u1')).save(path,quality=93,method=6);print('pigment',os.path.getsize(path)//1024,'KB')
 Image.fromarray((im*255+.5).astype('u1')).resize((900,900)).save('/tmp/pig.png')

@@ -239,8 +239,10 @@ class Forms:
         R=flesh.Relief(s.b);h=s.b.half;_,g0,_=R(s.b.p[:h],s.b.n[:h],True);_,g1,k1=R(X,N,False);less=at(g0)
         # A photograph says light and dark of the skin itself, and no line of ours is laid over it.
         P=photo.Sheet(s.b);rest=None
+        # Of the face four photographs speak, from ahead, from the side and between (photo-head.py).
+        seen_=__import__('photo-head').Face(s.b)(X,N)
         for work in (False,True):
-            live,_,light,k=photo.on_skin(P,X,N,photo.form(P,hard=work))
+            live,_,light,k=photo.on_skin(P,X,N,photo.form(P,hard=work));live=live*(1-seen_[3])[:,None]+seen_[0]*seen_[3][:,None];light=light*(1-seen_[3])+seen_[1]*seen_[3];k=np.maximum(k,seen_[3])
             h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80);g=(1.12 if work else 1.)*g1-less
             old=np.stack([carry*(d*D).sum(1)-lift(D)-c[i]-((dh+g)*D).sum(1) for i,D in enumerate((T,B))]);deep=.9*cav+.55*outer*H[0]/.0042+hollow-.55*k1
             if not work:rest=dh,hollow
