@@ -40,8 +40,8 @@ export const looks:Record<string,Look>={
 // A round pole through these points. It knows where each of its corners lies in the trunk (crafted.ts), so the paint comes
 // off its ridges, the foot of a post stays wet, and one that lies has no foot. `own` turns the pattern.
 function pole(k:Kit,p:readonly P[],r0:number,r1:number,n:number,l:number,t:C|((u:number)=>C),own:number,foot:boolean,dome=.4){
- // Under paint the round is turned and planed: the dishes of the gouge are drawn out until no eye finds them.
- const smooth_=l===H.paint,ey=!smooth_?1:foot?.5:.2,ex=smooth_?.32:1,solid=solidOf(k),rows:{q:P,n:P,s:P}[][]=[],m=p.length;let run=foot?smooth_?.17:0:1.6+own*17,side:P=[1,0,0]
+ // A rail is a round that was peeled and planed: the dishes of the gouge are drawn out until no eye finds them.
+ const smooth_=l===H.paint||l===H.wood,ey=!smooth_?1:foot?.5:.42,ex=l===H.paint?.32:l===H.wood?.40:1,solid=solidOf(k),rows:{q:P,n:P,s:P}[][]=[],m=p.length;let run=foot?smooth_?.17:0:1.6+own*17,side:P=[1,0,0]
  for(let i=0;i<m;i++){
   const a=p[max(0,i-1)],b=p[min(m-1,i+1)],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=hypot(...d)||1,x=d.map(v=>v/w) as P;if(!i&&abs(x[0])>.7)side=[0,0,1]
   const e=side[0]*x[0]+side[1]*x[1]+side[2]*x[2],o=[side[0]-e*x[0],side[1]-e*x[1],side[2]-e*x[2]],s_=hypot(...o)||1,s=o.map(v=>v/s_) as P,u:P=[x[1]*s[2]-x[2]*s[1],x[2]*s[0]-x[0]*s[2],x[0]*s[1]-x[1]*s[0]];side=s
