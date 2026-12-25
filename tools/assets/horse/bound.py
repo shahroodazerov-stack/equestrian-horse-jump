@@ -7,7 +7,7 @@ Both halves are stored, the left one (z<0) first. They share one half of
 texture coordinates, so maps are painted on the left half."""
 import json,os,struct,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__))
-BODY=os.path.join(HERE,'../../../public/horse/body.glb')
+BODY=os.environ.get('BODY') or os.path.join(HERE,'../../../public/horse/body.glb')
 KIND={5120:('i1',127.),5121:('u1',255.),5122:('<i2',32767.),5123:('<u2',65535.),5125:('<u4',1.),5126:('<f4',1.)}
 WIDE=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4)
 class Bound:

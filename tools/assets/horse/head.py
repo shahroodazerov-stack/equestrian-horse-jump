@@ -9,7 +9,11 @@ puts the bridle through it). On top come real bones: crest, edges of the nasal b
 flat between them, the hollow over the eye, a rounder and smaller chin. Only places,
 normals and the lay of the hair change, weights and everything else stay, so it can run
 after haunch_in.py. It runs once: the file carries a mark. The one before it is
-`git show ea839c17:public/horse/body.glb`. No triangle more or less."""
+`git show ea839c17:public/horse/body.glb`. No triangle more or less.
+
+A body that has its head gets the second part, soft(): the lower lip, a round cushion that
+runs on into the chin, and a nostril whose outer wing is thin. That one starts from
+`git show c82205b1:public/horse/body.glb`."""
 import json,os,struct,sys,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from bound import unit
@@ -64,13 +68,32 @@ def padded(new,p,F,of,n):
     for _ in range(26):
         for l in (.55,-.57):q=q+(l*m)[:,None]*(W@q-q)
     return q[of]
+def soft(p,n,jaw):
+    """The lower lip was a wedge that ran straight from its edge to the chin. In a photograph of a shut mouth it is a cushion as
+    thick as a thumb, which ends one to three centimetres behind the edge of the upper lip. Its edge stays, for mouth.ts parts
+    the skin there. s runs along the line of the lips, q down from it, as lipAt in web/horse/face-skin.ts."""
+    from scipy.spatial import cKDTree
+    x,y,z=p.T;a=abs(z);s=(x-1.300)*.727-(y-1.522)*.687;q=-(x-1.300)*.687-(y-1.522)*.727;o=np.zeros_like(p)
+    bow,u=curve([(.1030,0),(.1010,.016),(.0930,.030),(.0790,.039),(.0600,.043)]);bow=np.vstack([bow*[1,-1],bow]);u=np.r_[u,u]
+    d,j=cKDTree(bow).query(np.c_[s,z]);v=u[j];R=.0200-.0050*v;axis=np.c_[bow[j],.0150-.0015*v]
+    e=np.c_[s,z,q]-axis;l=np.linalg.norm(e,axis=1);more=R-l;more=np.maximum(more,0)+.0012*np.exp(-abs(more)/.0012)
+    on=ease(.45,.55,jaw)*ease(-.0004,.0060,q)*(1-ease(.55,1,v))*ease(-.004,.012,s-axis[:,0]+.55*np.maximum(0,a-abs(axis[:,1]))+.8*np.maximum(0,q-axis[:,2]));e*=(on*more/np.maximum(l,1e-4))[:,None]
+    o+=np.c_[e[:,0]*.727-e[:,2]*.687,-e[:,0]*.687-e[:,2]*.727,e[:,1]]
+    # Lip and chin are one soft mass with a shallow dip between them. The groove for the curb chain lies behind it.
+    at=lambda c,r:jaw*np.exp(-(((np.c_[s,q,z]-np.array(c))/np.array(r))**2).sum(1));o+=n*(.0066*at((.0875,.0410,0),(.0105,.0130,.030))-.0060*at((.0560,.0670,0),(.0120,.0120,.030))-.0030*at((.0300,.0520,0),(.0120,.0120,.030)))[:,None]
+    # The wing: behind its rim the skin falls in, and the wall of the hole goes back. What is left is a thin edge that rolls out.
+    outside=ease(.15,.55,n[:,2]*np.sign(z))*ease(.046,.052,a);within=ease(.10,.55,n[:,0])*ease(.028,.040,a)*(1-ease(.0555,.0600,a))*ease(1.486,1.508,y)*(1-ease(1.522,1.540,y))*ease(1.384,1.390,x)*(1-ease(1.402,1.406,x))
+    o+=n*(outside*line(p[:,:2],[(1.4030,1.5440),(1.3920,1.5290),(1.3885,1.5100),(1.3905,1.4950),(1.3990,1.4830)],(-2.4,-2.4),(6.0,6.0),(.25,.30)))[:,None]
+    o[:,0]-=.0036*within
+    return o
 def normals(q,f,of,n):
     a,b,c=(q[f[:,k]] for k in range(3));w=np.cross(b-a,c-a);o=np.zeros((n,3))
     for k in range(3):np.add.at(o,of[f[:,k]],w)
     return unit(o)[of]
 def main(src,out):
     raw=bytearray(open(src,'rb').read());size=struct.unpack('<I',raw[12:16])[0];doc=json.loads(raw[20:20+size]);data=bytearray(raw[28+size:])
-    if doc.get('extras',{}).get('head'):raise SystemExit('This body has its head already. Take the one before it out of git.')
+    done=doc.get('extras',{}).get('head',0)
+    if done>1:raise SystemExit('This body has its head already. Take the one before it out of git.')
     q=doc['meshes'][0]['primitives'][0];at=q['attributes']
     def view(i,kind,c):
         a=doc['accessors'][i];v=doc['bufferViews'][a['bufferView']];assert not v.get('byteStride') or v['byteStride']==c*np.dtype(kind).itemsize;return a,np.ndarray((a['count'],c),kind,data,v.get('byteOffset',0)+a.get('byteOffset',0))
@@ -78,13 +101,18 @@ def main(src,out):
     na,N=view(at['NORMAL'],{5126:'<f4',5122:'<i2'}[doc['accessors'][at['NORMAL']]['componentType']],3);ta,T=view(at['TANGENT'],{5126:'<f4',5122:'<i2'}[doc['accessors'][at['TANGENT']]['componentType']],4)
     ia=doc['accessors'][q['indices']];_,I=view(q['indices'],{5125:'<u4',5123:'<u2'}[ia['componentType']],1);F=I.astype(np.int64).reshape(-1,3)
     p=P.astype(float);key,of=np.unique(np.round(p*[1,1,1],6),axis=0,return_inverse=True);of=of.ravel()
-    n0=normals(p,F,of,len(key));n=N.astype(float);n=unit(n);d=bones(p);new=p+n0*d[:,None];mid=abs(p[:,2])<1e-6;new[mid,2]=0;new[:,2]*=narrow(p[:,0],p[:,1])
-    new=padded(new,p,F,of,len(key));n1=normals(new,F,of,len(key));touched=np.linalg.norm(new-p,axis=1)>1e-7
+    n0=normals(p,F,of,len(key));n=N.astype(float);n=unit(n);mid=abs(p[:,2])<1e-6
+    if done:
+        names=[doc['nodes'][i]['name'] for i in doc['skins'][0]['joints']];ja,j_=view(at['JOINTS_0'],'u1',4);wa,w_=view(at['WEIGHTS_0'],{5126:'<f4',5123:'<u2',5121:'u1'}[doc['accessors'][at['WEIGHTS_0']]['componentType']],4)
+        w_=w_.astype(float);d=np.zeros(len(p));new=p+soft(p,n0,np.where(j_==names.index('Jaw'),w_,0).sum(1)/w_.sum(1));new[mid,2]=0
+    else:
+        d=bones(p);new=p+n0*d[:,None];new[mid,2]=0;new[:,2]*=narrow(p[:,0],p[:,1]);new=padded(new,p,F,of,len(key))
+    n1=normals(new,F,of,len(key));touched=np.linalg.norm(new-p,axis=1)>1e-7
     # The points beside those that moved lean as well.
     ring=touched.copy();ring[F[touched[F].any(1)].ravel()]=True
     M=unit(n+(n1-n0));tan=unit(T[:,:3].astype(float));tan=unit(tan-M*(tan*M).sum(1)[:,None])
     P[ring]=new[ring];N[ring]=np.round(M[ring]*32767) if N.dtype.kind=='i' else M[ring];T[ring,:3]=np.round(tan[ring]*32767) if T.dtype.kind=='i' else tan[ring]
-    pa['min'],pa['max']=P.min(0).tolist(),P.max(0).tolist();doc.setdefault('extras',{})['head']=1
+    pa['min'],pa['max']=P.min(0).tolist(),P.max(0).tolist();doc.setdefault('extras',{})['head']=done+1
     print(os.path.basename(out),'points moved',int(touched.sum()),'at most',round(1e3*np.linalg.norm(new-p,axis=1).max(),1),'mm, bones',round(1e3*d.min(),1),'to',round(1e3*d.max(),1))
     j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*(-len(j)%4)
     open(out,'wb').write(struct.pack('<III',0x46546C67,2,28+len(j)+len(data))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(data),0x4E4942)+bytes(data))

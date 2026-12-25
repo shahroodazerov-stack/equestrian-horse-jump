@@ -20,6 +20,7 @@ import {V,clip,group,mix} from '../mesh'
 import {bearingToe} from '../hoof'
 import {rasped} from './hoofs'
 import {fitOf,moved,shaped,standard,wear,type Build as Frame} from '../horse/build'
+import {carried,earsOf} from '../horse/ears'
 import {CHEST,limber as bendable} from '../horse/rig-bend'
 import {bandOf,hangs,lands,shareOf} from './homecoming/withers'
 import type {Horse} from '../../content/wardrobe'
@@ -386,7 +387,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const first=old.bones.length,skeleton=new T.Skeleton([...old.bones,...extra],[...old.boneInverses,...extra.map(()=>new T.Matrix4())])
  const from=['NeckRoot','Neck'].map(n=>old.bones.findIndex(b=>b.name===n))
  horse.geometry=limber(bent(rasped(horse.geometry,horse.scale)),from,first,horse.scale)
- horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix);wear(skeleton,frame)
+ horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix);wear(skeleton,frame);carried(earsOf(skeleton),fit_.ear,frame)
  const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
  const sight=eyes(head,skeleton,fit_,low,undefined,lashOf(look.coat))

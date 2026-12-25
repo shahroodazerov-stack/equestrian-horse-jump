@@ -18,7 +18,7 @@ const run=ridden({rider:'good'}),low=await mare(true),last=run.rec.events.filter
 for(const who of who_){
  const still=await stage(true,who,0,true),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
  // The cup is in his hands before it begins and after it ends: tests/show/honour-cup.test.ts.
- for(const [name,nth] of (process.env.ONLY?moments.filter(n=>n===process.env.ONLY):moments.filter(n=>n!=='cup')).flatMap((n):[Name,number][]=>n==='stand'?[0,1,2,3,4].map(k=>[n,k]):[[n,0]])){
+ for(const [name,nth] of moments.filter(n=>process.env.ONLY?n===process.env.ONLY:n!=='cup').flatMap((n):[Name,number][]=>n==='stand'?[0,1,2,3,4].map(k=>[n,k]):[[n,0]])){
   const rides=/clear|rail|beaten/.test(name),actor=rides?moving:still.actor,step=2/120
   const show=(t:number,on=true)=>{if(rides){moment(actor,name,on?t:-1);poseOf(actor,run,t>lasts[name]+.8?last-90:last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other,nth,side:(who+nth)%2?-1:1});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
   let other=new Vector3();if(!rides){show(0,false);other=new Vector3(.48,1.71,-.42).applyMatrix4(actor.root.matrixWorld)}

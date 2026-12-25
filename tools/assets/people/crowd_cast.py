@@ -15,7 +15,7 @@ paints (`worn_...`) and a list of poses. All of them are invented.
 import json, os, struct, sys, zlib
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import crowd as C, crowd_near as N, cast_cloth, cast_hair, cast_hand
+import crowd as C, crowd_near as N, cast_cloth, cast_face, cast_hair, cast_hand
 from crowd import Closet, Library, Person, hexa, linear, noise, srgb, unit
 from human import Human, about, axis, normals, skin, triangles
 from scipy.spatial import cKDTree
@@ -296,7 +296,9 @@ def scalp(z, p, hi, who, eye, hue):
     """Where hair grows the skin has its shade, in short strokes that thin out towards the edge."""
     m = np.nonzero(z.name == 'skin')[0]; m = m[z.at[m][:, 1] > eye[1] - .10]; at = z.at[m]; t = p.scalp.thick(at, dict(tomek=.022, philippa=.036, steward=.024).get(who, .016)); a = np.arctan2(at[:, 2], at[:, 0] - eye[0] + .085); st = noise(np.stack([np.cos(a) * 120, np.sin(a) * 120, at[:, 1] * 40], 1), 21) + .6 * noise(at * 900, 22) if who != 'philippa' else noise(at * 1400, 21) + .7 * noise(at * 700, 22)
     if who == 'philippa': d = at - eye; bare_ = np.median(z.rgb[m][(abs(d[:, 2]) < .03) & (d[:, 1] > .035) & (d[:, 1] < .052) & (d[:, 0] > -.03)], 0); toward(z, m, bare_ * .82, .92 * ramp(p.scalp.line(at), -.030, -.004) * ramp(d[:, 0], -.02, -.04))      # the photograph has black hair there
-    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < dict(tomek=.011).get(who, .004); k = np.clip(t * (dict(tomek=.95, steward=.97).get(who, .72) + dict(tomek=.22, steward=.12).get(who, .5) * st) * dict(tomek=1., hanneke=1.1, philippa=.46).get(who, 1.), 0, .97) * ~ear; toward(z, m, hue * dict(tomek=.40, hanneke=.55, philippa=.52).get(who, .45), k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
+    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < dict(tomek=.011).get(who, .004); k = np.clip(t * (dict(tomek=.95).get(who, .72) + dict(tomek=.22).get(who, .5) * st) * dict(tomek=1., hanneke=1.1, philippa=.46).get(who, 1.), 0, .97) * ~ear
+    if who in cast_face.FACE: k = cast_face.roots(p.scalp, at, z.rgb[m] @ C.LUM, hue) * ~ear; hue = hue * .85 + .22 * (z.rgb[m] @ C.LUM).mean() * np.array([1.08, 1., .92]); hue = np.minimum(hue, np.median(z.rgb[m], 0)) if cast_face.FACE[who]['deep'] > .5 else hue  # grey hair does not make a dark scalp grey
+    toward(z, m, hue * dict(tomek=.40, hanneke=.55, philippa=.52).get(who, .45), k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
 
 
 def dirt(z, m, amount, colour, seed): toward(z, m, hexa(colour), np.clip(amount * (.55 + .6 * noise(z.at[m] * 38, seed) + .4 * noise(z.at[m] * 130, seed + 1)), 0, .9))
@@ -588,7 +590,10 @@ def build(who, shop, work):
             for _ in range(2): nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= nr[f].sum(1) >= 2
             if name in SEWN and name != 'camel coat':        # the lining stays only where one looks into the garment. Thinned out, it came through in dark shards.
                 c_, n_ = v[f].mean(1), unit_(q['n'][f].sum(1)); L_, r_, j_ = everything.intersects_location(c_ + n_ * .0008, n_, multiple_hits=False); whose = np.concatenate([np.full(len(o['f']), i) for i, o in enumerate(hi) if not o['alpha']]); lining = np.zeros(len(f), bool); lining[r_] = (whose[j_] != k) & (np.linalg.norm(L_ - c_[r_], axis=1) < .08); hid = np.zeros(len(f), bool); hid[lining] = N.seen(everything, v, f[lining], 48) < .05; keep &= ~hid
+        stands = ramp(v[:, 1] - (rest['neck_01'][1] + .020 - .62 * (v[:, 0] - rest['neck_01'][0])), 0, .010) if name == 'white shirt' else None
+        if stands is not None: keep |= (stands[f] > .5).any(1)      # a collar is looked at from in front, from above and past the neck: it is whole, or its edge is torn
         f = f[keep]; bone = np.array(lib.bones)[q['W'].argmax(1)]; fields = [q['n']]; weights = [.012 if name == 'skin' else .010] * 3
+        if stands is not None: fields += [v * (4. * stands)[:, None]]; weights += [1.] * 3
         if name == 'skin':
             d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + (3.0 if who in HANDS else 1.4) * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 4400 if who not in HANDS else 4600
         else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3200, 'tshirt': 900, 'wax jacket': 6650, 'shirt': 1100, 'camel coat': 6900, 'jumper': 900, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800, **WANT}.get(name, 1500)
@@ -599,19 +604,21 @@ def build(who, shop, work):
     for k, f in zip(which, short):
         q = hi[k]; u, inv = np.unique(f, return_inverse=True); f = inv.reshape(f.shape); name = q['name']; P.append(q['v'][u]); Nn.append(q['n'][u]); W.append(q['W'][u] @ lower.T); Fl.append(f + o); part += [k] * len(f); o += len(u); kind += [SKIN if name == 'skin' else EYE if name == 'eyes' else HAIRY if name in N.HAIR else LEATHER if 'boots' in name or 'shoe' in name else CLOTH] * len(u); M.append(moves[:, u].transpose(1, 0, 2) if name == 'skin' else np.zeros((len(u), 6, 3)))
     P, Nn, W, Fl, part, kind, M = np.vstack(P), np.vstack(Nn), np.vstack(W), np.vstack(Fl), np.array(part), np.array(kind), np.vstack(M); tick('shapes')
-    is_skin = kind == SKIN; d = np.linalg.norm((P - (eye + [0, -.03, 0])) * [.5, 1, 1], axis=1); grow = np.ones(len(P)); grow[is_skin] = 1.5 + 1.75 * np.clip(2. - d / .062, 0, 1)[is_skin]; grow[kind == EYE] = 3.4; grow[kind == HAIRY] = 1.35; grow[P[:, 1] < p.floor * .5] *= .8; grow = np.where(is_skin & (np.min([np.linalg.norm(P - (rest['hand_' + b] * .45 + rest['middle_01_' + b] * .55), axis=1) for b in 'lr'], 0) < .135), HANDS[who][1], grow) if who in HANDS else grow; grow[(kind == CLOTH) & (P[:, 1] < -.18)] *= .70 if who in HANDS else 1.; g3 = ((P - eye) * grow[:, None]).astype('f4')
+    is_skin = kind == SKIN; d = np.linalg.norm((P - (eye + [0, -.03, 0])) * [.5, 1, 1], axis=1); grow = np.ones(len(P)); grow[is_skin] = 1.5 + (2.7 if who in cast_face.FACE else 1.75) * np.clip(2. - d / .062, 0, 1)[is_skin]; grow[kind == EYE] = 3.4; grow[kind == HAIRY] = 1.35; grow[P[:, 1] < p.floor * .5] *= .8; grow = np.where(is_skin & (np.min([np.linalg.norm(P - (rest['hand_' + b] * .45 + rest['middle_01_' + b] * .55), axis=1) for b in 'lr'], 0) < .135), HANDS[who][1], grow) if who in HANDS else grow; grow[(kind == CLOTH) & (P[:, 1] < -.18)] *= .70 if who in HANDS else 1.; g3 = ((P - eye) * grow[:, None]).astype('f4')
     atlas = xatlas.Atlas(); atlas.add_mesh(g3, Fl.astype('u4')); co = xatlas.ChartOptions(); co.max_cost = 9; co.normal_deviation_weight = 1.; co.max_iterations = 3; co.roundness_weight = .01; co.straightness_weight = 6; po = xatlas.PackOptions(); po.padding = 5; po.bruteForce = False; po.create_image = False; lo, up, best = 480. if who not in HANDS else 330., 1150., None
     for _ in range(7):
         t = (lo + up) / 2; po.texels_per_unit = t; po.resolution = 0; atlas.generate(co, po)
         if atlas.atlas_count == 1 and max(atlas.width, atlas.height) <= SIZE and min(atlas.width, atlas.height) <= SIZE - STRIP: lo = t; vm, idx, uv = atlas[0]; uv = uv * [atlas.width, atlas.height]; best = (t, vm.astype(int), idx.astype(int), uv if atlas.height <= SIZE - STRIP else uv[:, ::-1].copy(), atlas.chart_count)
         else: up = t
     t, vm, idx, uv, charts = best; P, Nn, W, kind, M = P[vm], Nn[vm], W[vm], kind[vm], M[vm]; tick(f'unwrapped, {t:.0f} texels a metre, {charts} pieces')
-    z = Sheet(hi, P, Nn, idx, part, uv, kind, closet, lib); tick('sampled'); hue = np.array(hexa(s['hair'])); flesh(z, p, hi, who, eye); hands_(z, p, who); scalp(z, p, hi, who, eye, hue); globals()['worn_' + who](z, p, hi, names); e_ = z.name == 'eyes'; z.relief()      # the game paints the eyes itself; only the shade of the lids comes from here
-    tick('painted'); ao = z.sky(everything); ao = np.where(np.isin(z.name, list(N.HAIR)), .66 + .34 * ao, np.where(z.name == 'skin', .30 + .70 * ao, .20 + .80 * ao)); z.rough[e_] = np.clip(ao[e_], .05, 1); tick('sky')
-    q = np.dstack([z.grid(z.rgb * ao[:, None]), z.grid(np.clip((z.a - .10) / .55, 0, 1)), z.grid(z.nor), z.grid(np.clip(z.rough, .04, 1))]); empty = z.grid(np.ones(len(z.a))) < .5
+    z = Sheet(hi, P, Nn, idx, part, uv, kind, closet, lib); tick('sampled'); hue = np.array(hexa(s['hair'])); flesh(z, p, hi, who, eye); drawn = cast_face.skin(z, p, hi, who, eye, os.path.dirname(lib.assets)) if who in cast_face.FACE else None; hands_(z, p, who); scalp(z, p, hi, who, eye, hue); globals()['worn_' + who](z, p, hi, names); e_ = z.name == 'eyes'; z.relief()      # the game paints the eyes itself; only the shade of the lids comes from here
+    tick('painted'); ao = bare = z.sky(everything); ao = np.where(np.isin(z.name, list(N.HAIR)), .66 + .34 * ao, np.where(z.name == 'skin', .30 + .70 * ao if who not in cast_face.FACE else .62 + .38 * ao, .20 + .80 * ao)); z.rough[e_] = np.clip(ao[e_], .05, 1); tick('sky'); a_ = np.clip((z.a - .10) / .55, 0, 1); a_ = np.where(z.name == 'skin', .6 + .4 * np.clip(bare, 0, 1), a_) if who in cast_face.FACE else a_      # how much of the sky a place on the skin sees goes along, so that a lamp cannot shine into an eye socket (cast-body.ts)
+    q = np.dstack([z.grid(z.rgb * ao[:, None]), z.grid(a_), z.grid(z.nor), z.grid(np.clip(z.rough, .04, 1))]); empty = z.grid(np.ones(len(z.a))) < .5
     from scipy.ndimage import distance_transform_edt as edt
     i1 = edt(empty | (q[..., 3] < .3), return_distances=False, return_indices=True); i2 = edt(empty, return_distances=False, return_indices=True); r_ = q[i2[0], i2[1]]; colour = np.dstack([srgb(q[i1[0], i1[1], :3]), r_[..., 3]]); slope = np.dstack([r_[..., 4:7] * .5 + .5, r_[..., 7]]); used = ~empty; used[SIZE - STRIP:] = True
-    A = dict(P=[P], N=[Nn], W=[W], uv=[uv], kind=[kind], M=[M], F=[idx], thing=[np.zeros(len(P), int)]); x = Extra(A, colour, slope, SIZE - STRIP); x.body = h.v; mouth(x, p, who, body_moves); lashes(x, hi, body_moves, own, lower, *dict(hanneke=(hexa(0x6a645a), .75), tomek=(hexa(0x6b4d30), .62)).get(who, (hexa(0x1c130d), 1.)))
+    A = dict(P=[P], N=[Nn], W=[W], uv=[uv], kind=[kind], M=[M], F=[idx], thing=[np.zeros(len(P), int)]); x = Extra(A, colour, slope, SIZE - STRIP); x.body = h.v; mouth(x, p, who, body_moves)
+    if drawn: tree = cKDTree(x.body); cast_face.lashes(x, drawn[0], body_moves, tree, HAIRY, who)
+    else: lashes(x, hi, body_moves, own, lower, *dict(hanneke=(hexa(0x6a645a), .75), tomek=(hexa(0x6b4d30), .62)).get(who, (hexa(0x1c130d), 1.)))
     HAIRDO[who](x, p, eye, hue, lower)
     if who in EXTRAS: EXTRAS[who](x, p, worn, hi, lower)
     elif who == 'tomek': towel(x, p, worn, hi, lower); strings(x, p, hi, lower); pick(x, p, worn)
@@ -641,14 +648,16 @@ def bent(z, pose, add=None):
     P = z['P'] + (z['M'][:, MOODS.index(add)] if add in MOODS else 0); return skin(P, z['W'], M), M
 
 
+QUALITY = 90, 90                                           # of the pictures of colour and of slope
 # Whose pictures are kept at half their size: nobody comes nearer to them than three metres.
 HALF = set()
 # Triangles that go before the packing, by person: a function of the finished body.
 TRIM = {}
 
 
-def pack(work, out, whos, quality=(90, 90)):
+def pack(work, out, whos):
     """4 bytes: length of the table; the table; then numbers and pictures. web/people/cast-pack.ts reads it."""
+    quality = QUALITY
     import io
     from PIL import Image
     from crowd_pack import calm, small3, squeeze

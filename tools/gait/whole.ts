@@ -12,7 +12,7 @@ import {empty} from '../../web/sim'
 import {ridden} from '../shoot/scripted'
 const {pair}=await import('../../web/pair'),deg=180/Math.PI
 // What one tick may add to a movement or take from it: centimetres and degrees. A blow is more than that, a mistake too.
-export const most={croup:1.0,withers:1.0,poll:1.6,neck:.8,nose:1.0,trunk:.6,tips:.8,rolls:.8} as const
+export const most={croup:1.0,withers:1.0,poll:1.6,neck:.8,nose:1.0,trunk:.6,tips:.8,rolls:.8,tail:3} as const
 export type What=keyof typeof most
 export const names=Object.keys(most) as What[]
 export type Step={tick:number,gait:number,air:number,landed:number,by:Partial<Record<What,number>>,events:number[],changed:string[]}
@@ -24,6 +24,8 @@ export async function whole(run:Run,{style=0,from=60,to=1e9,ground}:{style?:numb
  const actor=pair(await mare(true),0,run.course.mode,true,run.course),s=run.s,bone=(n:string)=>actor.horse.skeleton.getBoneByName(n)!.matrixWorld.elements,steps:Step[]=[],stances:Stance[]=[]
  actor.way.manner=styles[style];actor.way.seed=style
  const p=(n:PointName)=>pointAt(actor.horse.skeleton,n,new Vector3()),last:Record<What,number>[]=[],on:({first:number,core:[number,number],seen:Vector3,l:{tick:number,core:number,seen:number,high:number}[]}|undefined)[]=[]
+ // Where the ends of his tail are, all of them together: they may swing to a side and not leap there.
+ const hair=()=>actor.tail.ends.reduce((a,q)=>a.add(q),new Vector3()).divideScalar(actor.tail.ends.length).applyMatrix4(actor.tail.mesh.matrixWorld)
  run.seek(Math.max(0,from-120));let was=s.slice()
  for(let t=s[0]+1;t<Math.min(to,run.rec.ticks);t++){
   run.step(empty())
@@ -31,7 +33,7 @@ export async function whole(run:Run,{style=0,from=60,to=1e9,ground}:{style?:numb
   actor.pose(s,t/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());actor.root.updateMatrixWorld(true)
   const e=actor.root.matrixWorld.elements,local=(v:Vector3)=>{const x=v.x-e[12],z=v.z-e[14],k=Math.hypot(e[0],e[2]);return {x:(x*e[0]+z*e[2])/k,y:v.y-e[13],z:(-x*e[2]+z*e[0])/k}}
   const [w,c,q,f,n]=(['withers','croup','poll','forehead','nose'] as const).map(k=>local(p(k))),spine=bone('Spine'),pelvis=bone('Pelvis'),tip=(m:number[])=>Math.atan2(m[1],Math.hypot(m[0],m[2]))*deg
-  const now:Record<What,number>={croup:100*c.y,withers:100*w.y,poll:100*q.y,neck:Math.atan2(q.y-w.y,Math.hypot(q.x-w.x,q.z-w.z))*deg,nose:Math.atan2(n.x-f.x,f.y-n.y)*deg,trunk:tip(spine as never),tips:tip(pelvis as never),rolls:Math.asin(Math.max(-1,Math.min(1,pelvis[9]/Math.hypot(pelvis[8],pelvis[9],pelvis[10]))))*deg}
+  const now:Record<What,number>={croup:100*c.y,withers:100*w.y,poll:100*q.y,neck:Math.atan2(q.y-w.y,Math.hypot(q.x-w.x,q.z-w.z))*deg,nose:Math.atan2(n.x-f.x,f.y-n.y)*deg,trunk:tip(spine as never),tips:tip(pelvis as never),rolls:Math.asin(Math.max(-1,Math.min(1,pelvis[9]/Math.hypot(pelvis[8],pelvis[9],pelvis[10]))))*deg,tail:100*local(hair()).z}
   last.push(now);if(last.length>3)last.shift()
   if(last.length===3&&t>from){
    const by:Step['by']={};for(const k of names){const d=Math.abs(last[2][k]-2*last[1][k]+last[0][k]);if(d>most[k])by[k]=d}
