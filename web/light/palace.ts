@@ -58,10 +58,10 @@ export const looks:Record<Look,Row>={
   pane:{sun:1,sky:[1.30,1.52,1.86],zenith:[.23,.40,.80],horizon:[.62,.74,.92],west:none,see:.62,lamps:0,sand:0}},
  grey:{lamps:0,unlit:{'White cloth':1,'Show lamps':1,'Light in the salons':.5,'Dial of the great clock':1},
   pane:{sun:.35,sky:[2.0,2.12,2.24],zenith:[.52,.58,.66],horizon:[.80,.84,.88],west:none,see:.5,lamps:0,sand:0}},
- dusk:{air:duskHaze,key:3.4,second:.80,lamps:1,lampsShade:.92,throws:1.6,over:.5,gleam:2.5,hall:{roof:[.036,.054,.092],crowd:1.1,sand:.9,salon:1,lamps:.9},
+ dusk:{air:duskHaze,key:3.4,second:.80,lamps:1,lampsShade:.92,throws:1.6,over:.5,gleam:5,hall:{roof:[.036,.054,.092],crowd:1.1,sand:.9,salon:1,lamps:.9},
   unlit:{'White cloth':.10,'Show lamps':3.2,'Light in the salons':.85,'Dial of the great clock':.75},
   pane:{sun:0,sky:[.045,.080,.170],zenith:[.024,.062,.205],horizon:[.080,.150,.320],west:[.58,.62,.68],see:.84,lamps:.32,sand:.5}},
- night:{air:palaceHaze,key:2.9,second:.90,lamps:1,lampsShade:.80,throws:1.6,over:.5,gleam:2.5,hall:{roof:[.022,.024,.025],crowd:1,sand:1,salon:1,lamps:1},
+ night:{air:palaceHaze,key:2.9,second:.90,lamps:1,lampsShade:.80,throws:1.6,over:.5,gleam:5,hall:{roof:[.022,.024,.025],crowd:1,sand:1,salon:1,lamps:1},
   unlit:{'White cloth':.06,'Show lamps':3.2,'Light in the salons':.8,'Dial of the great clock':.75},
   pane:{sun:0,sky:none,zenith:none,horizon:none,west:none,see:0,lamps:1,sand:1}},
  honour:{air:spotHaze,key:2.6,second:2.3,lamps:.10,lampsShade:1,hall:{roof:[.02,.022,.028],crowd:1.2,sand:.8,salon:1.2,lamps:.25},white:.30,
@@ -157,16 +157,16 @@ const lidded=()=>{
  m.customProgramCacheKey=()=>'palace-lid'
  return m
 }
-// Linen under the glass. Two fifths of the sun come through the weave, and more at the border,
-// where it hangs in folds and the light comes round it: the shade begins over a metre and a half
-// and never as a line. Points are left out of the map in an even pattern that the wide filter of
+// Linen under the glass. With what `ribs` leaves of any shade up there, two fifths of the sun
+// come through the weave, and more at the border, where it hangs in folds and the light comes
+// round it: the shade begins over a metre and a half and never as a line. Points are left out of the map in an even pattern that the wide filter of
 // the distant map takes in at one look. `uv` runs along the length and across it, 0 to 1.
 const linen=()=>{
  const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});m.name='Shade of the linen'
  m.onBeforeCompile=s=>{
   s.vertexShader='varying vec2 weave_;\n'+s.vertexShader.replace('#include <project_vertex>','weave_=uv;\n#include <project_vertex>')
   s.fragmentShader='varying vec2 weave_;\n'+s.fragmentShader.replace('#include <map_fragment>',`{
-   vec2 in_=min(weave_,1.-weave_)*vec2(22.,7.);float shut=.60*smoothstep(.0,1.6,min(in_.x,in_.y));
+   vec2 in_=min(weave_,1.-weave_)*vec2(22.,7.);float shut=.88*smoothstep(.0,1.6,min(in_.x,in_.y));
    vec2 g=mod(floor(gl_FragCoord.xy),4.),h=mod(g,2.),k=floor(g*.5);
    if((4.*mod(2.*h.x+3.*h.y,4.)+mod(2.*k.x+3.*k.y,4.)+.5)/16.>shut)discard;
   }\n#include <map_fragment>`)
