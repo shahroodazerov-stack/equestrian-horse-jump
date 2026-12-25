@@ -20,6 +20,7 @@ import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
+import {court} from './ride/court'
 import {supported} from './riding-core'
 import type {Tack,Things} from './ride/core'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][]}
@@ -38,7 +39,7 @@ function assert(valid:unknown,why:string):asserts valid {if(!valid)throw Error(w
 function validSession(q:Session){
  const p=programs.find(row=>row.id===q.id)
  assert(p&&int(q.stage,0,p.stages.length)&&int(q.horse,0,2)&&int(q.seed,0,0xffffffff)&&
-    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1)&&(q.v===undefined||supported(q.v)),'Incompatible championship')
+    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1)&&(q.v===undefined||supported(q.v))&&(q.flat===undefined||supported(q.flat)&&q.flat>=court),'Incompatible championship')
  const e=q.entrant
  assert(e===undefined||e&&plainName(e.name)===e.name&&e.name&&flags.includes(e.team)&&int(e.bib,1,highest),'Incompatible entrant')
  const draw=create(q.id,q.horse,q.seed,e)

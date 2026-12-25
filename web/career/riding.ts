@@ -10,6 +10,8 @@ export const measured=26
 // The championships of the main menu. Their field is measured against this one, see `others`
 // in web/competition.ts, and stays on it until tools/career/medals.ts has been ridden again.
 export const rated=25
+// The dressage of the championships, on the schooled horse of version 29.
+export const tested=29
 // Dressage and the country, and every class that was started before.
 export const older=21
 export const versionFor=(mode:number)=>mode===1||mode===2?older:measured

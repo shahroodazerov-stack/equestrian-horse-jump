@@ -1,0 +1,44 @@
+// The dressage championship of the main menu on the schooled horse of version 29: his own aids
+// win it, keys pressed in time come near, and whoever asks late or forgets half of the figures
+// does not. One that was begun before is finished as it was begun.
+// Run: npx tsx tests/career/dressage.test.ts
+import {strict as ok} from 'node:assert'
+import {advance,create,mean,order,placeOf,programs,ridingOf,rivalResult} from '../../web/competition'
+import {older,tested} from '../../web/career/riding'
+import {checked,fresh} from '../../web/vault'
+import {aids,asks,keyed,module29,rideTest,type Hand} from '../../tools/riding/dressage'
+
+const plan=programs.find(p=>p.id==='dress')!,wasm=module29(),n=300
+const again=(s:object)=>checked(JSON.parse(JSON.stringify({...fresh(),session:s}))).session!
+// Asks for a figure so many seconds after it begins, and forgets some.
+const late=(delay:number,forgets=0):Hand=>{
+ const own=asks();let at=-1,from=0,r=9,gone=false
+ return (s,j,m,x,core)=>{
+  own(s,j,m,x,core)
+  if(j.index!==at){at=j.index;from=s[0];r=r*16807%2147483647;gone=r/2147483647<forgets}
+  if(s[0]-from<delay*120||gone&&m.special){x[2]=x[4]=x[7]=0;if(m.gait)x[3]=0}
+ }
+}
+const ride=(hand:()=>Hand)=>plan.stages.map(c=>{const r=rideTest(wasm,c.id,hand());ok.ok(r.done,'Rides '+c.id+' to its end');return r.score})
+const places=(scores:number[])=>Array.from({length:n},(_,k)=>{
+ const s=create('dress',k%3,700+k*13)
+ for(const score of scores)if(!s.ended)advance(s,{status:1,score,time:400},0)
+ return placeOf(s,order(s),s.field.find(q=>q.player)!)
+}).sort((a,b)=>a-b)
+const riders:Record<string,()=>Hand>={aids:()=>aids(),asks,keys:()=>keyed(),late:()=>late(1),lost:()=>late(2,.5)},at:Record<string,number>={},won:Record<string,number>={}
+for(const [who,hand] of Object.entries(riders)){
+ const scores=ride(hand),all=places(scores);at[who]=all[n/2];won[who]=all.filter(p=>p===1).length/n
+ console.log(`${who}: ${mean(scores.map(score=>({status:1,score,time:0}))).toFixed(1)} %, middle place ${at[who]} of 72, wins ${Math.round(100*won[who])} %, a medal ${Math.round(100*all.filter(p=>p<=3).length/n)} %`)
+}
+ok.ok(at.aids<=8&&won.aids>.02&&won.aids<.5,'Clean aids can win and do not always')
+ok.ok(won.asks<.6,'Nor does a guided ride without a fault')
+ok.ok(at.keys>at.aids&&at.keys<36,'Clean aids on keys are in the better half')
+ok.ok(won.late===0&&at.late<45,'Whoever asks a second late is in the middle and does not win')
+ok.ok(at.lost>55,'Whoever forgets half of the figures is among the last')
+// --- What was begun before -----------------------------------------------------------------
+const now=create('dress',0);ok.equal(ridingOf(now,plan.stages[0]),tested);ok.equal(again(now).flat,tested)
+ok.throws(()=>again({...now,flat:21}),'A test is judged only on a schooled horse')
+const was=create('dress',0);delete was.flat
+const old=again(was),q=old.field.find(q=>!q.player)!;ok.equal(ridingOf(old,plan.stages[0]),older)
+ok.deepEqual(rivalResult(q,plan.stages[0],old.seed,ridingOf(old,plan.stages[0])),rivalResult(q,plan.stages[0],old.seed))
+advance(old,{status:1,score:90,time:340},0);ok.deepEqual(old.field.find(p=>p.bib===q.bib)!.results[0],rivalResult(q,plan.stages[0],old.seed))

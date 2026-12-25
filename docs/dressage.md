@@ -1,6 +1,6 @@
 # Dressage
 
-A new dressage test is ridden on revision 29: `sim/ride29.cpp`, built by `bash tools/compile-ride29.sh` (clang only). It shares the body of the horse with the jumping, `sim/world/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The career and the championships ride revision 21, on which their rivals were measured.
+A new dressage test is ridden on revision 29: `sim/ride29.cpp`, built by `bash tools/compile-ride29.sh` (clang only). It shares the body of the horse with the jumping, `sim/world/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The championships of the main menu ride it too, and their field is set beside the riders of `tools/riding/dressage.ts`: `tests/career/dressage.test.ts`. The career, and a championship begun before, ride revision 21, on which their rivals were measured.
 
 ## What a figure is made of
 

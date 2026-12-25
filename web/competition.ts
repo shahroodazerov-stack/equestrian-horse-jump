@@ -3,7 +3,7 @@ import {raised} from '../content/classes'
 import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
 import {railAt} from './show'
-import {older,rated,strain} from './career/riding'
+import {older,rated,strain,tested} from './career/riding'
 // The first riding that had rivals of its own in a championship. Those of 24 and later
 // ride like the best of a show.
 const begun=23
@@ -37,7 +37,9 @@ export type Entrant={name:string,team:string,bib:number}
 export type Session={id:string,horse:number,entrant?:Entrant,stage:number,seed:number,field:Rival[],teams:Standing[],ended:boolean,reason:string,fatigue:number,
  // The riding that its jumping rounds are ridden on, and its rivals measured
  // against. Not there in a championship from before: that one is finished on `older`.
- v?:number}
+ v?:number,
+ // The riding of its dressage tests, with rivals to match. Not there in one from before.
+ flat?:number}
 const first=['Clara','Noah','Julia','Iris','Jo','Lina','Max','Fiona','Kara','Hugo','Ivo','Nina','Dani','Maya','Ana','Alix','Theo','Lucas','Nora','Luis','Dario']
 const teams=['GRE','ITA','GBR','GER','USA','CAN','NZL','AUT','BRA','FRA','ESP','BEL','SWE','DEN','AUS','SUI','NED','IRL']
 const last=['Asteri','Fiore','Vale','Heller','Castro','Page','Winter','Hart','Freire','Legrand','Rosa','Delcourt','Sund','Holm','Lane','Berger','Vos','Quill']
@@ -53,11 +55,11 @@ export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Sessi
   }
  })
  for(let j=field.length-1;j>0;j--){let k=Math.floor(r()*(j+1));[field[j],field[k]]=[field[k],field[j]]}
- return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated}
+ return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated,...(id==='dress'||id==='event'?{flat:tested}:{})}
 }
-// What this round is ridden on. Dressage and the country stay where they are until
-// Riding says that they may move.
-export const ridingOf=(s:Session,c:Course)=>c.mode?older:s.v??older
+// What this round is ridden on. The country stays where it is until Riding says that it may
+// move.
+export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode?undefined:s.v)??older
 // How tired the horse starts, in the words of that riding.
 export const tiredOf=(s:Session,c:Course)=>ridingOf(s,c)===older?s.fatigue:strain(s.fatigue)
 export const convert=(score:number)=>Math.round((100-score)*15)/10
@@ -77,7 +79,10 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  let r=rand(seed+q.bib*1234567),h=q.risk
  if(c.mode===1){
   const duration=c.id==='gp'?340:c.id==='special'?420:c.id==='music'?342:c.id==='event'?106:135
-  return {status:1,score:52+h*21+r()*10,time:duration*(.94+r()*.14)}
+  // Set beside the riders of tools/riding/dressage.ts. Over the three tests of a championship
+  // clean aids are worth 83 %, clean aids on keys 77 %, a guided ride that asks for every
+  // figure a second late 75 %, and one that forgets half of them 69 %.
+  return {status:1,score:riding===older?52+h*21+r()*10:60+h*17+r()*9,time:duration*(.94+r()*.14)}
  }
  const field=c.mode?undefined:others[riding]
  let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
