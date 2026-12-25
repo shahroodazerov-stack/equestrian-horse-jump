@@ -21,7 +21,7 @@ export const going=[
   gl2:['{LastF} faults last time, in {lastCity}, and much better today.',{lastF:[8,30],clean:true,done:[7,18]},'last'],
   gl3:['Last time, in {lastCity}, {lastF}. And there’s a rail down here as well.',{lastF:[4,30],rails:[1,9]},'last'],
   gl4:['They were clear in {lastCity}, but not today.',{lastClear:true,rails:[1,9]},'last'],
-  gg2:['The rider’s {age}, the horse is {hage}.',{age:[18,30],hage:[11,20]},'age hage'],
+  gg2:['The rider is {age}, the horse is {hage}.',{age:[18,30],hage:[11,20]},'age hage'],
   gh1:['Home rider, this, so they’re all watching.',{home:true,clean:true,done:[6,18]},'home'],
   gw1:['{Last} won this last year, and it’s clear so far.',{champion:true,clean:true,done:[4,18]},'wins']
  }),
