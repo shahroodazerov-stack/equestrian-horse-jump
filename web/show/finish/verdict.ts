@@ -12,6 +12,7 @@ import {coreOf} from '../../riding-core'
 import {bare,standing} from '../honour/march'
 import {postOf} from '../opening/post'
 import {through} from '../replay/film'
+import {Soft} from '../soft'
 import type {At} from '../replay/stock'
 const {sin,cos,hypot,atan,max,PI}=Math
 // Seconds, and how many of them pass until it has arrived.
@@ -42,11 +43,14 @@ export function verdictFace(t:number,won:boolean,name:string):Face{
 // Metres from the eyes to the lens, how far round it stands from the nose, and half the height
 // of the picture where the face is: a little wider than the face of the rival, and it comes closer.
 const away=1.62,round=-30*PI/180,half=.27
+// The lamp stands on the other side of his nose and above it, so that the face keeps its shape.
+const lamp={much:3.2,round:.2,high:.45}
 export class Verdict{
  time=0
  private readonly s:Float32Array
  private readonly eye=new PerspectiveCamera(16,1,.05,1800)
  private readonly face=new Vector3()
+ private readonly soft=new Soft(app.view.scene)
  constructor(c:Course,private readonly won:boolean,private readonly name:string,private readonly version:number){this.s=standing(coreOf(version),bare(c),0,version,{at:postOf(c)??[0,-50],yaw:PI});app.view.reset()}
  // Draws the picture. False when it is over.
  draw(dt:number):boolean{
@@ -55,10 +59,11 @@ export class Verdict{
   // The first picture is drawn before he sits there.
   if(this.time===dt||hypot(f.x-s[1],f.z+s[2])>3)f.set(s[1],2.55,-s[2])
   const k=smooth(t/stays),a=s[3]-round,d=away-.2*k,slim=innerWidth<innerHeight?1.5:1,at:At=[f.x+sin(a)*d,f.y-.04,f.z-cos(a)*d],to:At=[f.x-cos(a)*.07,f.y-.03,f.z-sin(a)*.07]
+  const b=s[3]-lamp.round,n=hypot(1,lamp.high);this.soft.from(sin(b)/n,lamp.high/n,-cos(b)/n,lamp.much)
   through(eye,{at,to,fov:2*atan(half*slim/d)*180/PI,open:.02},0)
   app.view.lend(eye,{focus:hypot(at[0]-f.x,at[1]-f.y,at[2]-f.z)-.06,aperture:.02*Number(app.cfg.depth),travel:undefined})
   app.view.draw(s,dt,s[0]/120,5,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,1,0,{head:board,eye:board},this.version)
   return t<stays
  }
- drop(){delete app.view.actor.root.userData.mien}
+ drop(){this.soft.drop();delete app.view.actor.root.userData.mien}
 }

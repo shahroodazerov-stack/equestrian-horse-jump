@@ -40,7 +40,7 @@ import {reason,sheetOf,table as lay,type Sheet} from './sheet'
 import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
 import {stays} from './ladder-page'
-import {takeSoon} from './taken'
+import {crowned,takeSoon} from './taken'
 import {twoWords} from './duel-page'
 import './stage.css'
 import './after.css'
@@ -149,7 +149,7 @@ export function after(){
 export function behind(q:Sheet){
  if(!q.filed&&walkOn()){
   // One picture of the two in this ring, for the evening of the show.
-  const c=app.course,run=app.run;if(!ownRing(c)&&app.lessonAt<0)takeSoon('pair',scenery(c),entryName(c,app.horse),900,()=>app.screen==='results'&&app.run===run)
+  const c=app.course,run=app.run;if(!ownRing(c)&&app.lessonAt<0&&!crowned.has(run))takeSoon('pair',scenery(c),entryName(c,app.horse),900,()=>app.screen==='results'&&app.run===run)
   return
  }
  const {ride,account:a}=q

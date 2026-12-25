@@ -16,7 +16,7 @@ import {coreOf} from '../../riding-core'
 import {lookOf} from '../../wardrobe'
 import {on} from '../../app/actions'
 import {page} from '../../app/flow'
-import {mountOf,ordinal,teamFlag} from '../../app/format'
+import {entryName,mountOf,ordinal,scenery,teamFlag} from '../../app/format'
 import {results} from '../../app/pages/results'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onRide} from '../../app/ride/listen'
@@ -37,11 +37,13 @@ import {onVenue} from '../../venue/parts'
 import {contactShadows} from '../../venue/shade'
 import {panning} from '../pan'
 import {through} from '../replay/film'
+import {Soft} from '../soft'
+import {crowned,takeSoon} from '../../interface/taken'
 import {close as shut,closed,closing,open as lift} from '../replay/wipe'
 import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
-import {brief,hymn,facing,lapping,lasts,off,still,type Cut} from './cuts'
+import {brief,hymn,facing,lapping,lasts,off,still,type Cut,type Name} from './cuts'
 import {coatOf,fetching,friend,ready,type Friend} from './company'
 import {Reins,cheers,greets,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
@@ -63,7 +65,7 @@ export const setAnthem=(play:typeof anthem)=>{anthem=play}
 export const pieces={hymn:():unknown=>0,lap:():(()=>void)=>()=>{}}
 
 type One={who:Honour['in'][number],s:Float32Array,run?:Marcher,friend?:Friend,ribbon?:ReturnType<typeof rosette>,rug?:ReturnType<typeof rug>,shade?:(s:Float32Array,shoes?:number[])=>void,marks?:Object3D[],seed:number,hands?:Reins}
-type Show={honour:Honour,course:Course,cuts:Cut[],at:number,cut:number,built:number,painted:number,ticks:number,carry:number,ones:One[],people?:ReturnType<typeof attend>,asked?:number,ground:Parade,lane:Lane,post:Post,eye:PerspectiveCamera,loose:(()=>void)[],drawn:boolean,said:Spoken[],called:number,clapped:number,
+type Show={soft:Soft,honour:Honour,course:Course,cuts:Cut[],at:number,cut:number,built:number,painted:number,ticks:number,carry:number,ones:One[],people?:ReturnType<typeof attend>,asked?:number,ground:Parade,lane:Lane,post:Post,eye:PerspectiveCamera,loose:(()=>void)[],drawn:boolean,said:Spoken[],called:number,clapped:number,
  // The names that are not on the screen yet, with the second of this shot at which they come.
  waiting:{el:HTMLElement,at:number}[],
  // And who is called in the picture of all of them, and when.
@@ -136,7 +138,7 @@ function made(honour:Honour):Show{
  const ground=parade(track?.course??ring,best,honour.in.length),crew=whole&&cleared(ring,track??{course:ring,lane:whole,gone:[],stuff:[]},ground.slots[0]),course=crew?.course??ring
  const place=post(course,way,26,56),heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),ride=!slow&&way.room>=enough
  const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride,all=shots(honour,said),names=own?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?brief:[...names,...honour.grand?hymn:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
- return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.in.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],names:[],round:ride,cam:app.cam,lens:shoulder(),known:course.circuit&&sightOf(course.circuit.site),crew,greeted:-9,times:0}
+ return {soft:new Soft(app.view.scene),honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.in.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],names:[],round:ride,cam:app.cam,lens:shoulder(),known:course.circuit&&sightOf(course.circuit.site),crew,greeted:-9,times:0}
 }
 function open(w:Show){
  const {honour,cuts}=w
@@ -154,7 +156,7 @@ function close(){
  drop(w);lift();announcer.stop();delete app.view.actor.root.userData.mien;moment(app.view.actor)
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
-function drop(w:Show){w.people?.drop();if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
+function drop(w:Show){w.soft.drop();w.people?.drop();if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
@@ -206,6 +208,9 @@ function plate(w:Show){
  w.names=name==='line'&&!plain?h.in.flatMap((_,who)=>soon(who)?[{who,at:due(who)}]:[]).sort((a,b)=>a.at-b.at):[]
 }
 const runs=panning()
+// How strong the soft lamp beside the lens is in each picture, see soft.ts. The spot comes from high up, and
+// under a helmet it leaves the eyes in the dark.
+const lamps:Partial<Record<Name,number>>={line:2.6,you:3,winner:3,honoured:3.2,hall:1.6,salute:2.6,post:1.4,lead:2.6}
 // Seconds that lens takes from one of them to the next.
 const goes_=1.05
 const heading=(s:Float32Array)=>[sin(s[3]),-cos(s[3])]
@@ -296,6 +301,8 @@ function advance(w:Show,step:number){
 function turned(w:Show){
  const {shot}=cut(w)
  if(shot==='you'&&(!app.view.software||held))hosts(w)
+ // With the rosette on, and before the next cut: that is the picture of this evening.
+ if(shot==='you'&&app.run){const now=w.cut;crowned.add(app.run);takeSoon('pair',scenery(app.course),entryName(app.course,app.horse),max(0,cut(w).long-.9)*1000,()=>show===w&&w.cut===now)}
  if(shot==='honoured'){w.music=undefined;pieces.hymn()}
  if(lapping(shot)&&w.cuts.at(-1)!.shot==='ride'&&!w.lap){w.lap=true;w.music=pieces.lap()}
  if(shot!=='ride')return
@@ -340,9 +347,10 @@ function draw(w:Show,now:number,dt:number){
  w.waiting=w.waiting.filter(q=>t<q.at)
  const s=mine.s,r=moving?mine.run!.run:undefined,kept=[s[0],s[24]];s[0]=w.ticks;s[24]=last
  // On the lap it is this lens until he asks for the cameras of the ride.
- if(ride&&app.cam!==w.cam)app.view.lend()
+ if(ride&&app.cam!==w.cam){app.view.lend();w.soft.from(0,1,0,0)}
  else{
   const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
+  const a=Math.atan2(e.at[0]-e.to[0],e.at[2]-e.to[2])+.4;w.soft.from(sin(a)*.91,.41,cos(a)*.91,front?2.6:lamps[name]??0)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }
  // They stand beside him until he canters off, and then they have left the ring.
