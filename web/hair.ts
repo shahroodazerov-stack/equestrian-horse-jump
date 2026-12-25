@@ -333,12 +333,14 @@ export function single(color:T.ColorRepresentation,kept=1){
 }
 // From five metres on (three through the wide lens he is ridden with) nothing of such a hair is left, and still every bundle of them was
 // a call to the graphics card: lashes, feelers and what stands off the plaits are four of the fifty that horse and rider may take. A bundle
-// that is farther away than that is not sent. at: where it is, in its own space. reach: how far from there one of its hairs can be.
+// that is farther away than that is not sent. at: where it is on the standing horse. by: the joint that carries it from there. reach: how far
+// from there one of its hairs can be.
 const from_=new T.Vector3(),eye_=new T.Vector3()
-export function unsent(m:T.Mesh,at:readonly [number,number,number],reach:number){
+export function unsent(m:T.Mesh,at:readonly [number,number,number],reach:number,by?:T.Object3D){
  const count=m.geometry.drawRange.count
  m.onBeforeRender=(_gl,_scene,camera)=>{
-  const off=from_.set(...at).applyMatrix4(m.matrixWorld).distanceTo(eye_.setFromMatrixPosition(camera.matrixWorld))-reach
+  from_.set(...at);if(by)from_.applyMatrix4(by.matrix)
+  const off=from_.applyMatrix4(m.matrixWorld).distanceTo(eye_.setFromMatrixPosition(camera.matrixWorld))-reach
   if(off>.0016*900*camera.projectionMatrix.elements[5])m.geometry.drawRange.count=-1
  }
  // The shape belongs to every horse there is.
@@ -361,12 +363,12 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   return m
  }
  // Who plaits for a show takes the scissors to the feelers as well. At home they are as long as they grow.
- const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,plaited?Math.min(.5,own.feelers):own.feelers));if(fine){fine.castShadow=false;unsent(fine,[1.15,1.70,0],1.9);const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),!plainBody(bodyOf(horse.skeleton)))}
+ const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,plaited?Math.min(.5,own.feelers):own.feelers));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),!plainBody(bodyOf(horse.skeleton)))}
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   // Half a millimetre thick, it has no shadow of its own that anybody could see.
   const thread=add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet);if(thread)thread.castShadow=false
-  const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray){stray.castShadow=false;unsent(stray,[.95,1.80,0],1.5)}
+  const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray){stray.castShadow=false;unsent(stray,[.85,1.88,0],.6,horse.skeleton.getBoneByName('Neck'))}
   return {mane,plaited,set:(_t:number,_speed:number,_sweep:number,_touch:number,_ride?:Stride)=>{}}
  }
  // Where every detail is drawn, a loose mane hangs hair by hair. On a small machine the forelock does: as cards it was a row of spikes.

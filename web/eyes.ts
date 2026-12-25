@@ -196,7 +196,7 @@ function lashes({bend}:Eye,side:number){
  g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index)
  return g
 }
-const moved=V()
+const moved=V(),aside=V()
 // lash: the colour of the lashes. They are dark on most horses and slate on a grey (lashOf): white ones stood before the dark ball like a comb.
 export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0x4e4842:0x1e1713
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x33281f){
@@ -225,10 +225,13 @@ export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaz
    return out.set(most.across*Math.tanh(1.15*Math.atan2(at.x,z)),most.up*Math.tanh(1.1*Math.atan2(at.y,z))+up)
   }
   ball.onBeforeRender=(_r,scene,camera)=>{
+   // Who stands behind him sees no eye, it lies in its socket and looks forward to the side. For the whole ride those were two calls for nothing.
+   moved.setFromMatrixPosition(ball.matrixWorld);aside.setFromMatrixPosition(camera.matrixWorld).sub(moved).normalize();if(aside.dot(moved.setFromMatrixColumn(ball.matrixWorld,2).normalize())<-.3){own.drawRange.count=-1;return}
    wide.value=opened(scene);doorOf(scene,camera,ball,door);if(!gaze?.on)return
    inverse.copy(ball.parent!.matrixWorld).invert();seek(gaze.was,camera,before);seek(gaze.now,camera,turned).lerp(before,1-gaze.gone)
    q.setFromEuler(e.set(-turned.y,turned.x,0));ball.quaternion.copy(rest).multiply(q);ball.updateMatrix();ball.matrixWorld.multiplyMatrices(ball.parent!.matrixWorld,ball.matrix)
   }
+  ball.onAfterRender=()=>{own.drawRange.count=Infinity}
   if(!low){
    const lash=new T.Mesh(lashes(fit,side),hair);lash.matrixAutoUpdate=false;lash.castShadow=false;unsent(lash,[fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side],.1)
    const lid=skeleton.getBoneByName(name)!
