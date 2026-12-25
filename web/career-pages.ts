@@ -79,6 +79,7 @@ import {ratingName} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
 import {atHome} from './career/home/home'
+import {rematchButton} from './career/pages/home'
 import {atHomeWith} from './career/home/weeks'
 import {people} from '../content/story/people'
 import type {Rider as Three,Who} from './career/facts'
@@ -414,7 +415,7 @@ export function careerPages(h:Host){
    body:`<div><div class="top"><p class="large">${top?`${big}<sup>${small}</sup>${placed(top.d.place,top.d.rows.length)?ribbonOf(top.d.place):''}`:done.length?tr`Unplaced`:tr`Not ridden`}</p>${top?`<div class="sum"><strong>${say(top.k.name)}</strong><span>${[heightOf(s,top.k),horse].filter(Boolean).join(', ')}</span>${won&&!quiet.less('sums')?`<p class="paid"><span><i>${tr`Won`}</i>${money(won)}</span>${spent_?`<span><i>${tr`Costs`}</i>${money(spent_)}</span>`:''}</p>`:''}</div>`:''}</div>
    ${list?`<div class="classrows rest">${list}</div>`:''}</div>
    <div>${busy?voice:quip(voice)}${n&&at&&!busy?numbers([[tr`Week ${n.week}, ${daysOf(showOf(c.season,n.show)!)}`,fl(at.flag)+at.city],n.cls&&n.tall?[say(kinds[n.cls]),m(n.tall)]:undefined,n.rival&&gap?[gap>0?tr`Rival, ${gap.toFixed(2)} s behind you`:tr`Rival, ${(-gap).toFixed(2)} s ahead of you`,person(n.rival.team,n.rival.name),'whom']:undefined]):''}${led&&y.last?.some(q=>q.done&&q.h===led!.h.id)?eveningLine(led.h,led.sum):''}</div>`,
-   actions:y.week>=closing||!n||!at?primary('c-leave',y.week>=closing?tr`Finish the season`:tr`Home`):primary('c-on',`${tr`To ${at.city}`}${cost?`<small>${money(cost)}</small>`:''}`)+btn('c-leave',tr`Home`)})
+   actions:(y.week>=closing||!n||!at?primary('c-leave',y.week>=closing?tr`Finish the season`:tr`Home`):primary('c-on',`${tr`To ${at.city}`}${cost?`<small>${money(cost)}</small>`:''}`)+btn('c-leave',tr`Home`))+(done.length?besideOne(done.at(-1)!.i):'')})
  }
  const wants=(w:W.Warm)=>`<div class="wanted"><h3>${tr`In the warm-up`}</h3>${w.say.map(q=>`<p>${q.goal}</p>`).join('')}</div>`
  // Nobody has to be told what cannot be felt.
@@ -515,7 +516,7 @@ export function careerPages(h:Host){
  function after(){
   if(trying?.out)return {title:tr`A first look`,wide:false,facts:'',body:'',voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4>${trying.out.say.map(l=>`<p class="says">${l}</p>`).join('')}</div></div>`,actions:primary('c-tried',tr`Back to ${state().market[trying.i]?.name??tr`the market`}`)}
   if(session?.out&&!session.seen)return {title:session.q.why,wide:false,facts:'',body:'',voice:sessionEnd(session.out),actions:primary('c-tab0',tr`Back to the week`)}
-  const home=hosts.after();if(home)return home
+  const home=hosts.after(hosts.again?onto():'');if(home)return home
   if(warming?.out){
    const o=warming.out,w=warming.w
    return {title:tr`${o.n} of ${o.of} goals`,wide:false,facts:'',body:'',
@@ -531,8 +532,10 @@ export function careerPages(h:Host){
   return {wide:!!side,place:q.again?0:q.place,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize&&!quiet.less('prize')?stat(tr`Prize money`,money(q.prize)):'')+(q.points&&!quiet.less('points')?stat(tr`Ranking points`,String(q.points)):''),
    voice,
    body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${result(q.cls,q.rows,upTo,q.again,false)}</section><section>${side}</section></div>`:result(q.cls,q.rows,upTo,q.again,false)}</div>`,
-   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())}
+   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())+(q.again?'':besideOne(v.next-1))}
  }
+ // The class once more beside the one in front of you. Whoever has not ridden it has no such button.
+ const besideOne=(i:number)=>rematchButton(hosts.rematch(i),i,h.time)
  // The first three of a class stand in the ring once more.
  function prizeGiving(){
   const q=verdict,y=state(),c=life(),s=K.visiting(c);if(!q||!s||q.again||stand(q)<1||stand(q)>3){show();return}
@@ -544,7 +547,7 @@ export function careerPages(h:Host){
   sheet({kind:'sunday after rank podium_',picture:photo(s.place),title:tr`${at.city}, prize-giving`,purse:[],reach:.74,back:tr`Back`,
    body:`<div><div class="top"><p class="large">${big}<sup>${small}</sup></p>${ribbonOf(n)}<div class="sum"><strong>${say(k.name)}</strong><span>${[heightOf(s,k),mine.row.h].filter(Boolean).join(', ')}</span>${q.prize?`<p class="paid"><span><i>${tr`Won`}</i>${money(q.prize)}</span></p>`:''}</div></div></div>
    <div>${voice?`<p class="tell">${told.who?`<b>${listed(people[told.who].name)}</b>`:''}${voice}</p>`:''}<div class="full"><table><tbody>${three.map(([p,who,horse,m_,you])=>`<tr class="${you?'me':''}"><td>${p}</td><td>${who}</td><td>${horse}</td><td>${m_}</td></tr>`).join('')}</tbody></table></div></div>`,
-   actions:primary('c-back',onto())+btn('c-sheet'+(y.visit!.next-1),tr`Full result`)})
+   actions:primary('c-back',onto())+besideOne(y.visit!.next-1)+btn('c-sheet'+(y.visit!.next-1),tr`Full result`)})
   // Everything the speaker reads off the sheet stands here already. Whoever hears the page hears it.
   announce(told.call)
  }
@@ -899,6 +902,7 @@ export function careerPages(h:Host){
    else if(x==='post')desk_()
    else if(is('class'))ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})
    else if(x==='homeagain')hosts.begin(true)
+   else if(x.startsWith('beside'))hosts.beside(Number(x.slice(6)))
    else if(x==='home')toNext()
    else if(is('odd')){const q=odd&&now().sudden(odd),t=q&&now().decide(q.id,n).text;odd=undefined;go(redraw);if(t)h.toast(t)}
    else if(is('session')){const d=drill(n),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
@@ -940,10 +944,10 @@ export function careerPages(h:Host){
    else if(x==='skip'){K.skip(c);go(show)}
    else if(x==='scratch'){if(wasSure==='scratch'){const v=y.visit!;v.live=undefined;delete v.live;K.skip(c);go(show)}else{sure='scratch';starting();const b=ui.querySelector<HTMLElement>('[data-act=c-scratch]');if(b){b.textContent=tr`Withdraw? The fee is lost`;b.focus({preventScroll:true})}}}
    else if(x==='leave'){spoken(c,memory());session=undefined;const t=weekEnds();taking=[];picked='';go(week);if(t)h.toast(t)}
-   else if(x==='ride'||x==='warm'){warming=session=undefined;trying=undefined;const t=K.ticket(c);if(!t){show();return true}h.store();h.ride(K.rideOf(c,t),t.fatigue,x==='warm'?1:0)}
+   else if(x==='ride'||x==='warm'){hosts.leave();warming=session=undefined;trying=undefined;const t=K.ticket(c);if(!t){show();return true}h.store();h.ride(K.rideOf(c,t),t.fatigue,x==='warm'?1:0)}
    else if(x==='next'){whole=false;starting()}
    else if(x==='prize')prizeGiving()
-   else if(x==='back'){const rode=!warming;warming=undefined;picked=y.visit?.show??picked;if(rode)straight();else show()}
+   else if(x==='back'){hosts.leave();const rode=!warming;warming=undefined;picked=y.visit?.show??picked;if(rode)straight();else show()}
    else if(is('sheet'))classSheet(n)
    else if(x==='again'){if(wasSure===x){now().giveBack();go(week)}else{sure=x;again2(week)}}
    else if(x==='keep'){delete y.again;go(week)}

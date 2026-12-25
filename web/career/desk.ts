@@ -23,6 +23,7 @@ import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
 import {treat} from './setback'
 import * as H from './home/weeks'
+import * as A from './home/rematch'
 import type {Plan} from './plan'
 import {lead} from './last/when'
 
@@ -72,6 +73,9 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   weeks(p:Plan,drill:boolean){const f=H.asked(c,m,p);if(f)note([f]);return H.weeksOf(c,m,p,drill)},
   duel(p:Plan,again=false){return H.duelOf(c,m,p,again)},
   dueled(d:H.Duel,theirs:{faults:number,time:number},result:{status:number,score:number,time:number}){const {out,fact}=H.dueled(c,d,theirs,result);return {...out,facts:note([fact])}},
+  // The last round of a class once more beside one who was in front of you, see home/rematch.ts.
+  rematch(i:number){return A.again(c,m,i)},
+  rematched(r:A.Rematch,result:{status:number,score:number,time:number}){const {went,fact}=A.ended(c,m,r,result);note([fact]);return went},
   line(p:Plan){return H.lineOf(c,p)},
   ahead(p:Plan){return H.aheadOf(c,p)},
   lined(w:H.Waits,events:readonly RideEvent[]){const {list,fact}=H.lined(c,w,events);return {list,facts:note([fact])}},

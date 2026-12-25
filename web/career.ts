@@ -483,7 +483,7 @@ export function rideOf(c:Career,t:Ticket):Course{
  const y=c.state!,at=places[t.show.place],entry={mount:t.horse.look,rider:y.rider,name:y.name,team:y.team,horse:t.horse.name}
  // The strap and the results page name the class, not the track.
  const round=stageName(t.cls,t.stage),name=[at.city,t.cls.name+(round?', '+round.toLowerCase():'')].join(' · ')
- const course=at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix'),conditions=skyOf(c,t.show,course)??(at.site===5?underGlass(t.cls.day):undefined)
+ const course=at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix'),conditions=skyOf(c,t.show,course)??(at.site===5?underGlass(t.cls.day,t.stage):undefined)
  return {...course,...(conditions?{conditions}:{}),entry,name}
 }
 // The weather of a show: one draw for all its classes, from the climate of the

@@ -8,7 +8,7 @@ export type Row={place:number,team?:string,flag?:string,name:string,horse:string
 // riders out, so nobody counts in it.
 export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,cut?:boolean}
 const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'
-const ordinal=(n:number)=>n+suffix(n)
+export const ordinal=(n:number)=>n+suffix(n)
 // 2 and ND: the page sets them in two sizes.
 export const rankOf=(n:number):[string,string]=>[String(n),suffix(n)]
 // Faults, time and place stand above it in large, so it only says what they do

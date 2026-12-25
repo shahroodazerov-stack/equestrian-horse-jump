@@ -100,7 +100,7 @@ export type Rang=When&{k:'call',who:string,did:'took'|'let'|'kept'|'lost'|'sold'
 // 0 for the guest and 2 for neither, `sum` what the loser paid. `line`: the line of the
 // next show, ridden at home, `n` of `of` times clear; `course` is the id of that course and
 // `from`, `to` the gates of the line on it.
-export type Ring=When&{k:'ring',what:'asked'|'guest'|'line',h?:number,who?:number,horse?:string,plan?:string,
+export type Ring=When&{k:'ring',what:'asked'|'guest'|'line'|'rematch',h?:number,who?:number,horse?:string,plan?:string,
  mine?:[number,number],theirs?:[number,number],won?:0|1|2,stake?:string,sum?:number,tries?:number,
  place?:string,course?:string,from?:number,to?:number,n?:number,of?:number}
 export type Fact=Ring|Rang|Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
