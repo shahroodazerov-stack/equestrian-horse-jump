@@ -39,7 +39,10 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/interface/setup.css','text-transform:uppercase','The groups of the settings are chosen like the lines of a menu'],
  ['web/interface/aids-page.css','text-transform:uppercase','The switches and the sets of the assists are chosen here'],
  ['web/interface/duel-page.css','text-transform:uppercase','Two riders: their names as on the scoreboard, their horses and helps are chosen here'],
- ['web/interface/strap.css','text-transform:uppercase','The word for reins and seat stands where the family name stood, in the same capitals'],
+ ['web/interface/strap.css','text-transform:uppercase','The word for reins and seat, a title like the kind of the next fence'],
+ ['web/interface/next-up.css','text-transform:uppercase','What the next fence is: the title of its plate'],
+ ['web/interface/at-fence.css','text-transform:uppercase','The title of the standings at a fence'],
+ ['web/interface/card.css','text-transform:uppercase','The name of a lesson on its card'],
  ['web/interface/look.css','text-transform:uppercase','The mark, which the loading page and the main menu share'],
  ['web/show/replay/replay.css','skewX(','The two bars that close over the picture before a replay and a prize-giving'],
  ['web/interface/look.css','border-radius:.3em','The caps of the keys, as they lie on the desk'],
@@ -50,7 +53,7 @@ const open:Record<string,number>={}
 // Colours: the dark of the page, white and grey, red for a fault or the slower time, green
 // for clear or the faster one, the colour of the rider, and what the sport has: the line
 // that was ridden, slow and fast.
-const table=new Set(['111315','0a0c12','090b12','ffffff','000000','b9bdc2','54595f','d61f2c','0a874a','2f6bff','2f7fb8','1f6396','d96a14','b04f05'])
+const table=new Set(['0a0c12','090b12','8b92a0','ffffff','000000','b9bdc2','54595f','d61f2c','0a874a','2f6bff','2f7fb8','1f6396','d96a14','b04f05'])
 const own:Record<string,[colours:string[],why:string]>={
  'web/speed/speed.css':[['0b1118'],'The plate of the measuring tool, not part of the game'],
  'web/yard/pages/field.css':[['57683c'],'The grass behind the photograph of the field, until it is there'],

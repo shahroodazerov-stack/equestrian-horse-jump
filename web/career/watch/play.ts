@@ -137,7 +137,7 @@ function last(){
  if(q.leaves!==undefined)voices.decided()
  if(q.leaves===undefined&&!first)return
  const life=app.disk.career?.state,who=first??{name:life?nameOf(life,0):'',team:life?teamOf(life,0):'',horse:entryName(app.course,app.horse),faults:mine.faults,time:mine.time}
- el('lower').outerHTML=strapHtml(colours(who.team),who.team,who.name,who.horse,false);restart()
+ document.querySelector('.strap')!.outerHTML=strapHtml(colours(who.team),who.team,who.name,who.horse,false);restart()
  strap({seconds:who.time,running:false,minutes:false,fault:String(who.faults),points:who.faults,score:false,late:false,line:{text:mine.ends&&(first||mine.front)?tr`Winner`:first?tr`In front`:meant({faults:want.faults+mine.his,time:want.time},mine)}})
  announce(`${who.name}, ${timeOf(app.course,who.time)}`)
 }

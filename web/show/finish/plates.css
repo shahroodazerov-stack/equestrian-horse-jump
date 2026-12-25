@@ -18,7 +18,7 @@
 .ends .got small{font-weight:700;color:#fff}
 .ends .got strong{font-stretch:112%}
 /* The voices stand over them, and a replay has the picture to itself. */
-.hud:has(.ends) .lower{display:none}
-.hud:has(.ends) #spoken{left:5vw;bottom:calc(126*max(.92px,min(100vh/720,100vw/1000)))}
+.hud:has(.ends) :is(.strap,.overhead){display:none}
+.hud:has(.ends) #spoken{right:5vw;bottom:calc(126*max(.92px,min(100vh/720,100vw/1000)))}
 .hud:has(#lines) .ends{display:none}
 @media (max-width:760px) and (max-aspect-ratio:11/10){.hud:has(.ends) #spoken{bottom:auto}}

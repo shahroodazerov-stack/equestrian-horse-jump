@@ -1,22 +1,15 @@
-/* The board at the next fence, on its stick. x and y are the top of the stick.
-   The red edge is on the side of the red flag. */
+/* The number at the next fence, on its stick, in the colour of the rider as on the plate at the
+   top. x and y are the top of the stick. */
 #mark{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 #mark .stem{position:absolute;left:-1px;top:0;width:2px;height:var(--stem,0);background:#fff}
 #mark>div{position:absolute;left:-1px;top:0;display:flex;align-items:stretch;white-space:nowrap;line-height:1}
 #mark.left>div{left:auto;right:-1px;flex-direction:row-reverse}
-#mark b{background:#fff;color:#0a0c12;font-size:1.5em;font-weight:760;font-stretch:92%;padding:.18em .4em .17em;min-width:1.55em;text-align:center}
-#mark.ready b{background:#0a0c12;color:#fff;outline:.12em solid #fff}
-/* What stands there comes out from behind the number and goes back. */
-#mark span{display:flex;align-items:center;gap:.45em;background:var(--plate);font-size:1.16em;font-weight:620;padding:0 .8em;clip-path:inset(0 100% 0 0);transition:clip-path .24s cubic-bezier(.3,0,.2,1)}
-#mark.left span{clip-path:inset(0 0 0 100%)}
-#mark.open span{clip-path:inset(0)}
-#mark .sign{flex:none;height:1.06em;width:auto;fill:none;stroke:currentColor;stroke-width:2.2}
+#mark b{background:var(--team);color:var(--onteam);font-size:1.5em;font-weight:800;font-stretch:125%;padding:.24em .4em .22em;min-width:1.7em;text-align:center}
+#mark.ready b{background:#fff;color:#0a0c12}
 /* Out of sight: which way. */
 #mark[data-edge] .stem{display:none}
 #mark[data-edge]>div{transform:translate(-50%,0);left:0;right:auto;flex-direction:column}
 #mark[data-edge]:after{content:'';position:absolute;top:.62em;border:solid transparent;border-width:.55em .7em}
 #mark[data-edge=left]:after{left:-2.9em;border-right-color:#fff}
 #mark[data-edge=right]:after{left:1.5em;border-left-color:#fff}
-#mark[data-edge] span{display:none}
-body.hc #mark.open span{background:#000;outline:.12em solid #fff}
-@media (prefers-reduced-motion:reduce){#mark span{transition:none}}
+
