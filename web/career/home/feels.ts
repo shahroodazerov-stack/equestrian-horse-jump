@@ -78,6 +78,8 @@ export function at(f:Pick<Feels,'cuts'>,t:number):{i:number,cut:Cut,loop:number}
  let i=0;for(;i<f.cuts.length-1&&t>=f.cuts[i].to-f.cuts[i].from;i++)t-=f.cuts[i].to-f.cuts[i].from
  const cut=f.cuts[i];return {i,cut,loop:min(cut.to,cut.from+t)}
 }
+// Whether it is shown at all. It costs a second horse and a second rider, and it moves by itself.
+export const able=(m:{reduced:boolean,software:boolean,low:boolean,scene:boolean})=>m.scene&&!m.reduced&&!m.software&&!m.low
 // Laid down when the ride has ended and taken up by the page after it, see turn.ts.
 export type Stays={f:Feels,who:Placed,taken:string[],o:Outcome,d:Duel}
 export const stays:{now?:Stays}={}

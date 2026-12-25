@@ -54,10 +54,13 @@ try{
   await draw();await p.screenshot({path:`${out}${String(i).padStart(2,'0')}.png`});lap('picture '+i+' at '+await p.evaluate(`(s.run.s[0]/120).toFixed(1)+' s, clock '+s.run.s[26].toFixed(2)`)+', '+String(await p.evaluate(`document.querySelector('#ui').innerText.replace(/\\s+/g,' ').trim()`)).slice(0,160));await pass(every)
  }
  for(let i=0;i<300&&!['results','guest'].includes(String(await p.evaluate('s.screen')));i++){await p.waitForTimeout(50);await pass(200)}
+ const card=()=>p.evaluate('JSON.stringify({...s.view.r.info.memory,programs:s.view.r.info.programs?.length})')
  if(o.off&&await p.evaluate('s.screen')==='guest'){
+  lap('on the card before '+await card())
   for(let i=0;i<600&&!await p.evaluate('off.state?.seen');i++){await p.waitForTimeout(50);await p.evaluate('s.pendingDraw=undefined;tick(1)')}
-  for(const t of o.off.split(',')){await p.evaluate(`(async()=>{off.to(${+t});const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose()})()`);await p.waitForTimeout(400);await p.screenshot({path:`${out}off${t}.png`});lap('off '+t+' '+JSON.stringify(await p.evaluate('off.state')).slice(0,300))}
+  for(const t of o.off.split(',')){await p.evaluate(`(async()=>{s.view.resize(1);off.to(${+t});const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose()})()`);await p.waitForTimeout(400);await p.screenshot({path:`${out}off${t}.png`});lap('off '+t+' '+JSON.stringify(await p.evaluate('off.state')).slice(0,300))}
   await p.evaluate(`s.lastView=0;tick(600);document.querySelector('[data-act=stays-on]').click()`);await p.waitForTimeout(200);for(let i=0;i<6;i++){await p.evaluate('s.pendingDraw=undefined;tick(16)');await p.waitForTimeout(300)}
+  lap('on the card after '+await card())
  }
  await p.waitForTimeout(500);await p.screenshot({path:out+'then.png'});lap('then: '+String(await p.evaluate(`document.querySelector('#ui').innerText.replace(/\\s+/g,' ').trim()`)).slice(0,400))
 }finally{await b.close()}

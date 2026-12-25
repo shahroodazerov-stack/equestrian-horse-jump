@@ -19,13 +19,15 @@ const sets:Record<Lens,Set>={
  off:{eye:[5.1,5.3,1.42],to:[.42,.12,1.30],tall:1.36,slim:1.36,open:.012},
  // Over there is the board, and one sees them look up at it from the side.
  board:{eye:[.05,3.75,1.56],to:[.95,.50,1.53],tall:.52,slim:.50,open:.024},
- near:{eye:[4.05,3.35,1.55],to:[.95,.50,1.49],tall:.55,slim:.50,open:.022},
- front:{eye:[4.70,2.20,1.58],to:[.95,.47,1.50],tall:.55,slim:.50,open:.022},
- side:{eye:[2.35,4.30,1.50],to:[.92,.50,1.47],tall:.58,slim:.50,open:.022}
+ near:{eye:[4.05,3.35,1.55],to:[.95,.50,1.49],tall:.55,slim:.62,open:.022},
+ front:{eye:[4.70,2.20,1.58],to:[.95,.47,1.50],tall:.55,slim:.62,open:.022},
+ side:{eye:[2.35,4.30,1.50],to:[.92,.50,1.47],tall:.58,slim:.62,open:.022}
 }
 const bearing=(l:Lens)=>{const {eye,to}=sets[l];return atan2(eye[1]-to[1],eye[0]-to[0])}
 // How far the sun stands beside the lens, seen from the person: to the one side, or past the nose of the horse.
 const angles:Record<Light,number[]>={side:[60,50,72,-38,-48],rim:[116,106,128],front:[24,14,-14,34]}
+// Without a sun these are degrees from the far end, so that a second grey day has another side of the yard behind it.
+const grey:Record<Light,number[]>={side:[60,90,30,120],rim:[175,150,-160,130],front:[-65,-40,-95,-120]}
 const rad=PI/180,face:[number,number,number]=[.90,.62,1.58],nose:[number,number,number]=[1.42,.05,1.6],belt:[number,number,number]=[.86,.62,1.0],croup:[number,number,number]=[-1.1,0,1.3]
 // What lies behind the person, from the lens: 0 for the open field, up to 1 for the barn, a little for the wood.
 function behind(from:P,to:P){
@@ -42,7 +44,7 @@ export type Spot=Stand&{room:number,light:number}
 // `sun` points at it. On a grey day it counts for nothing.
 export function spotOf(c:Course,lenses:readonly Lens[],light:Light,sun?:{x:number,z:number}):Spot{
  const f=floorOf(c),main=lenses[lenses.length-1],turn=bearing(main),from=sun?atan2(sun.x,-sun.z):0
- const list=sun?angles[light].map((a,i)=>({a,cost:.5*i})):[60,20,-20,100,140,-60,-100,180].map(a=>({a,cost:0}))
+ const list=(sun?angles:grey)[light].map((a,i)=>({a,cost:.5*i}))
  let best:Spot={at:[0,0],yaw:from+turn+list[0].a*rad,room:-9,light:list[0].a},least=Infinity
  for(const {a,cost} of list){
   // The lens stands on his left, so many degrees beside the sun.
@@ -68,6 +70,6 @@ export function lensOf(q:Stand,l:Lens,aspect:number,tight:boolean,u=0):Eye&{x:nu
  const s=sets[l],at=eyeAt(q,...s.eye),to=eyeAt(q,...s.to),away=hypot(at[0]-to[0],at[1]-to[1],at[2]-to[2]),near=tight&&l!=='off'?.86:1,tall=aspect<1.1
  // A slow step towards them.
  const k=.11*u,eye:At=[at[0]+(to[0]-at[0])*k,at[1]+(to[1]-at[1])*k*.4,at[2]+(to[2]-at[2])*k]
- return {at:eye,to,fov:2*atan(max(s.tall,tall?s.slim/aspect:0)*near/away)*180/PI,open:s.open,x:tall?.5:l==='off'?.7:.66,y:tall?.46:.5}
+ return {at:eye,to,fov:2*atan(max(s.tall,tall?s.slim/aspect:0)*near/away)*180/PI,open:s.open,x:tall?l==='off'||l==='board'?.5:.57:l==='off'?.7:.66,y:tall?.46:.5}
 }
 export const faceOf=(q:Stand):At=>eyeAt(q,...face)

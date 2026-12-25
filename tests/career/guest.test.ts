@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {duelRide,duels} from '../../content/home-duel'
 import {goes} from '../../content/story/en/guest'
 import {blank,type Fact,type Memory,type Ring} from '../../web/career/facts'
-import {at,feels,lasts,turns,type Feels,type Lens} from '../../web/career/home/feels'
+import {able,at,feels,lasts,turns,type Feels,type Lens} from '../../web/career/home/feels'
 import {spotOf,lensOf} from '../../web/career/home/spot'
 import {parting} from '../../web/career/home/voice'
 import type {Duel,Outcome} from '../../web/career/home/weeks'
@@ -112,4 +112,8 @@ test('there is room for it in every ring at home, at any hour, with nothing befo
 })
 test('which cut is on after so many seconds',()=>{
  const f=last('luana',ahead);assert.equal(at(f,0).i,0);assert.equal(at(f,0).loop,f.cuts[0].from);assert.equal(at(f,lasts(f)-.01).i,f.cuts.length-1);assert.ok(Math.abs(at(f,99).loop-f.cuts.at(-1)!.to)<1e-9)
+})
+test('with less motion, on a weak machine and with nothing drawn the page comes as before',()=>{
+ const good={reduced:false,software:false,low:false,scene:true}
+ assert.ok(able(good));for(const bad of [{reduced:true},{software:true},{low:true},{scene:false}])assert.equal(able({...good,...bad}),false,JSON.stringify(bad))
 })

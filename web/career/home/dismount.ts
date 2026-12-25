@@ -21,15 +21,15 @@ import {at,lasts,type Feels,type Stays} from './feels'
 import {faceOf,lensOf,spotOf,type Spot} from './spot'
 type View=Awaited<ReturnType<typeof gameView>>
 const {hypot,min}=Math
-// How much of the soft lamp a face gets, by how the sun stands to it.
+// How much of the soft lamp a face gets, by how the sun stands to it. A fair one needs less than half of it.
 const lamps={side:.9,rim:3.8,front:.5,none:.7}
 // The pairs of a prize-giving are made with a fifth of their buckles and no whiskers
 // (web/show/honour/company.ts). This one is seen from three metres, so it is as whole as your own.
-function whole(view:View,course:Course,{who,taken}:Pick<Stays,'who'|'taken'>):Friend{
+function whole(view:View,course:Course,{who,taken}:Pick<Stays,'who'|'taken'>):Friend&{fair:number}{
  const look=looksOf(who,taken,course.entry?.rider),actor=withDetail(false,()=>pair(view.models().full,look.mount,course.mode,false,{...course,entry:undefined},false,look)),{root}=actor,{scene}=view
  separate(root);thrifty(root);subject(root);soakPair(root)
  const light=view.land.indirect as Data3DTexture|undefined,undo=light&&receiveLight(root,light);root.name='Guest on foot';scene.add(root)
- return {actor,drop(){
+ return {actor,fair:.4+.6*min(1,Number(look.rider.skin)/3.5),drop(){
   scene.remove(root);undo?.()
   // Fitted parts share their vertices with your own pair, and stay.
   const mats=new Set<Material>();root.traverse(o=>{if(!(o instanceof Mesh))return;for(const m of [o.material].flat() as Material[])mats.add(m);if(o instanceof SkinnedMesh)o.skeleton.dispose();else if(!o.geometry.userData.part)o.geometry.dispose()})
@@ -41,7 +41,7 @@ export class Dismount{
  readonly seconds:number
  readonly spot:Spot
  readonly f:Feels
- private readonly friend:Friend
+ private readonly friend:ReturnType<typeof whole>
  private readonly s:Float32Array
  private readonly soft:Soft
  private readonly lit:keyof typeof lamps
@@ -71,7 +71,7 @@ export class Dismount{
   // The letters have their part of the picture, and the two of them the other one.
   eye.setViewOffset(1000*aspect,1000,(.5-e.x)*1000*aspect,(.5-e.y)*1000,1000*aspect,1000);eye.updateProjectionMatrix();eye.updateMatrixWorld()
   afoot(this.friend.actor,f.look,loop+late,{you:eye.position,down:f.first,says:{from:f.says.from+late,seconds:f.says.seconds}})
-  this.pose(dt);this.soft.beside(e.at,face,lamps[this.lit],this.lit==='rim'?.55:-.5)
+  this.pose(dt);this.soft.beside(e.at,face,lamps[this.lit]*this.friend.fair,this.lit==='rim'?.55:-.5)
   const s=this.s,own=view.actor.root
   own.visible=false;view.lend(eye,{focus:hypot(e.at[0]-face[0],e.at[1]-face[1],e.at[2]-face[2])-.06,aperture:e.open*depth,travel:undefined,pair:this.root})
   view.draw(s,dt,s[0]/120,3,false,6.1,47,0,0,Infinity,false,false,1,0,{head:0,eye:0},this.version)
