@@ -151,7 +151,8 @@ export function hairMaterial(o:Options){
    ${o.own||o.solid||o.fine?'st.rb=mix(st.rb,vec2(.5),merge*.75);':`{
     st.rb=mix(st.rb,wide.rb,merge*.85);
    }`}
-   vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
+   // The colour of the material is a filter over it, white unless a scene asks for another (yard/barn/key.ts).
+   vec3 dye=diffuse*mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
    ${o.pied?'dye=mix(dye,vec3(.50,.465,.41)*(.62+.8*st.r)*(.86+.28*lockOf.r),smoothstep(-.02,.03,bare_+.05*(st.r-.5)));':''}
    // At the edge of a thin strand the colour is carried on past its end and falls below nought.
    // A power of that is no number, and the picture had black squares there.
