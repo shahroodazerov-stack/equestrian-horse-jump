@@ -1010,8 +1010,12 @@ void groundFeet(float dx,float dz){
    if(stance&&planted&&gait&&(oldX<base-.74f||fabsf(oldZ-side*wide)>(i==w.slipFoot?.60f:.39f)))w.early|=bit;
    if(w.early&bit)stance=false;
    // The hind foot on which the gait changes is just coming down. It stays.
-   const bool lands=w.smooth&&stance&&!planted&&q<.1f&&fabsf(oldX-x)<.12f&&oldY<.05f;
-   if((change&&(!planted||!stance)&&!lands)||(planted&&!stance)){
+   const bool lands=change&&w.smooth&&w.bridge[i]==0&&stance&&!planted&&q<.1f&&fabsf(oldX-x)<.12f&&oldY<.05f;
+   // It stands where it comes down, not where the plan of the new gait has it.
+   if(lands){x=oldX;z=oldZ;}
+   // Out of the air each foot has its own way down. He may land in another gait than he left in.
+   const bool comes=w.leg[i]==2&&fabsf(oldX-x)<.10f&&fabsf(oldY-y)<.12f;
+   if((change&&!comes&&(!planted||!stance)&&!lands)||(planted&&!stance)){
     // The farther it has to go, the longer it takes.
     w.span[i]=w.bridge[i]=clamp(6+17*fabsf(oldX-x),change?16:12,28);
     // It was moving, too: both ways of going are carried on from a tick ago, and
@@ -1029,8 +1033,9 @@ void groundFeet(float dx,float dz){
     if(k){stance=false;y=max(y,.064f*wave(h));flex=max(flex,.30f*wave(h));}
    }
    if(run&&!fore&&!planted&&w.wasGait>=3&&s.speed>6.8f&&w.leg[i]!=2)x=f.x+clamp(x-f.x,-.095f,.095f);
-   // However much comes together, no leg is quicker than this.
-   if(!planted)x=f.x+clamp(x-f.x,-.18f,.18f);
+   // However much comes together, no leg is quicker than this, and in a walk that ends at a
+   // fence they do not fly to where they stand.
+   if(!planted){const float most=run?.18f:.03f+.032f*s.speed;x=f.x+clamp(x-f.x,-most,most);}
    // Out of the air it stands where it comes down, not where it would have come later.
    if(arrives)x=f.x-s.speed*dt;
   }
