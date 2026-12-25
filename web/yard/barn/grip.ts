@@ -26,6 +26,27 @@ const soft=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 // How thick the leg is where the hand meets it. Above the knee it is too thick to
 // be held, and there the hand lies flat.
 export const roundLeg=(h:Hit|undefined,press:number)=>{if(!h||press<.02||h.region!=='legs'||h.rest.y>.62)return 0;const y=h.rest.y;return y<.12?.045:y<.24?.040:y<.46?.034:.050}
+// What a flat thing needs under it. It asks the horse where its two ends and its two sides
+// would be. Where one of them would stick out over the edge of him, the whole thing goes in a
+// little, and it lies as those four places lie, not as the one point under the pointer does.
+const right_=V(),up_=V(),ask=V(),flat_=V(),ends_=[V(),V(),V(),V()]
+export function bed(h:Hit,cast:(p:T.Vector3)=>Hit|undefined,camera:T.PerspectiveCamera,long=.096,wide=.042):Hit{
+ const e=camera.matrixWorld.elements;right_.set(e[0],e[1],e[2]);up_.set(e[4],e[5],e[6]);let mid=h
+ const ways=[[long,.018],[-long,-.018],[-.010,wide],[.010,-wide]] as const,look=(a:number,b:number)=>{const q=cast(ask.copy(mid.at).addScaledVector(right_,a).addScaledVector(up_,b));return q&&Math.abs(ask.subVectors(q.at,mid.at).dot(mid.normal))<.075&&q.normal.dot(mid.normal)>.25?q:undefined}
+ for(let n=0;n<3;n++){
+  let a=0,b=0;for(const [x,y] of ways)if(!look(x,y)){a-=x*.45;b-=y*.45}
+  if(!a&&!b)break
+  const q=cast(ask.copy(mid.at).addScaledVector(right_,a).addScaledVector(up_,b));if(!q||q.at.distanceTo(mid.at)>.14)break;mid=q
+ }
+ const own=ways.map(([x,y],i)=>{const q=look(x,y);ends_[i].copy(q?q.at:mid.at);return q});flat_.copy(mid.normal)
+ for(const q of own)if(q)flat_.add(q.normal)
+ flat_.normalize();const across=ask.subVectors(ends_[0],ends_[1]).cross(up_.subVectors(ends_[2],ends_[3]));if(own.every(q=>q)&&across.lengthSq()>1e-8){across.normalize();if(across.dot(flat_)>.5)flat_.lerp(across,.6).normalize()}
+ // Nobody holds it so that he looks at the bristles from the side: it stays turned to the eye.
+ const eye=ask.subVectors(camera.position,mid.at).normalize(),faces=eye.dot(flat_);if(faces<.74)flat_.addScaledVector(eye,(.74-faces)*1.15).normalize()
+ // The ends lie on him and the middle gives way, or the middle does and the ends stand off a little.
+ let high=0;for(const p of ends_)high+=up_.subVectors(p,mid.at).dot(flat_)/4
+ return {...mid,at:mid.at.clone().addScaledVector(flat_,Math.max(-.012,Math.min(.012,high*.6))),normal:flat_.clone()}
+}
 const cheek=(h:Hit)=>h.rest.x<1.22&&h.rest.y>1.58&&h.rest.y<1.74
 export type Grip=ReturnType<typeof grip>
 export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false,cloth}:{few?:boolean,cloth?:Cloth}={}){
@@ -57,7 +78,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    if(fresh){was.copy(p);drag.set(0,0,0)}drag.lerp(at.subVectors(p,was).divideScalar(Math.max(dt,1e-3)).clampLength(0,1.2),Math.min(1,dt*7));was.copy(p)
    if(run)z.copy(run);else z.subVectors(p,shoulder).addScaledVector(V(0,1,0),.34);z.addScaledVector(drag,-.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    if(tilt){q.setFromAxisAngle(x,tilt);y.applyQuaternion(q);z.applyQuaternion(q)}
-   m.makeBasis(x,y,z).setPosition(at.copy(p).addScaledVector(normal,h.lift+.016*(1-press)-.003*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
+   m.makeBasis(x,y,z).setPosition(at.copy(p).addScaledVector(normal,h.lift+.016*(1-press)-(tool==='dandy'?.013:.003)*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
    if(around){
     // Round a leg: the palm at the side of it, the fingers behind the tendon and
     // the thumb in front.

@@ -9,7 +9,7 @@ import type {Groomed,Manner,Region} from '../hands'
 import type {Lens,Stage} from './stage'
 import {dusty} from './coat'
 import {eye,nearness,steady} from './eye'
-import {grip,roundLeg,type Tool} from './grip'
+import {bed,grip,roundLeg,type Tool} from './grip'
 import {motes} from './motes'
 import {settle} from './settle'
 import {touch,type Hit} from './touch'
@@ -57,6 +57,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   head.close(dt,lens,{hand:s.turn>.03?spot:undefined,by:s.holding>=0?0:s.turn*mix(.80,1,s.press),...nearness(mix(feel.near.eye,feel.near.leg,s.low),feel.near.fov,width/height),turns:mix(.20,.62,s.low*ease(s.bent)),still,keep})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on?body.hit(ray.ray,stamp):undefined
+  if(now&&(tool==='dandy'||tool==='body'||tool==='hand')&&now.region!=='legs')now=bed(now,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),c,...(tool==='hand'?[.040,.055] as const:[]))
   // The edge of the picture leads along the horse.
   if(h.on&&Math.abs(h.x)>.78&&s.holding<0)s.along=clip(s.along+flank*Math.sign(h.x)*dt*.9*(Math.abs(h.x)-.78)/.22,-.75,.86)
   // Down at the lower edge one bends the knees, at the upper edge one stands up.

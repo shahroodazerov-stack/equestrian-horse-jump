@@ -76,14 +76,15 @@ const plain=(cloth:Cloth):Laid=>{
 export type Sleeve=ReturnType<typeof sleeve>
 export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
  // Bare from the wrist to here, as a part of the forearm.
- const bare=bareOf[cloth],lower=bones.fore*(1-bare),bend=.040,thin=few?2:1,ring=net.ring/thin,cloths=net.rows/thin,hem=3,over=few?6:12,rows=hem+cloths+over,whole=lower+bones.upper
+ const bare=bareOf[cloth],lower=bones.fore*(1-bare),bend=.040,thin=few?2:1,ring=net.ring/thin,cloths=net.rows/thin,hem=3,over=few?14:42,rows=hem+cloths+over,whole=lower+bones.upper
  const n=(rows+1)*(ring+1),P3=new Float32Array(3*n),N3=new Float32Array(3*n),C4=new Float32Array(4*n),pos=new T.BufferAttribute(P3,3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(N3,3).setUsage(T.DynamicDrawUsage),col=new T.BufferAttribute(C4,4).setUsage(T.DynamicDrawUsage),uv=new Float32Array(2*n),idx:number[]=[],h_=new Float32Array(rows+1)
  let folds=laid[cloth],old:Laid|undefined
  // Which row of the net this row is. The hem is turned in before the first, the last goes on over the shoulder.
- const of=(i:number)=>Math.min(net.rows,Math.max(0,i-hem)*thin),wear=(h:number,a:number)=>exp(-(((h-lower)/.05)**2))*exp(-((near(a,PI)/.9)**2))
+ // There the same folds and seams go on as in a mirror, so that no smooth end is ever seen.
+ const of=(i:number)=>i<=hem+cloths?Math.max(0,i-hem)*thin:net.rows-Math.round((i-hem-cloths)*(few?5:2)),wear=(h:number,a:number)=>exp(-(((h-lower)/.05)**2))*exp(-((near(a,PI)/.9)**2))
  function rowsOf(f:Laid){old=f;for(let i=0;i<=rows;i++)h_[i]=i<hem?0:i<=hem+cloths?f.mean[of(i)]:whole+.36*(i-hem-cloths)/over}
  for(let i=0;i<=rows;i++)for(let j=0;j<=ring;j++){
-  const k=i*(ring+1)+j,a=j/ring*2*PI;uv[2*k]=a/(2*PI)*(cloth==='wool'?52*.0060:.33);uv[2*k+1]=of(i)/net.rows*long[cloth]+Math.max(0,i-hem-cloths)*.36/over;C4[4*k]=1
+  const k=i*(ring+1)+j,a=j/ring*2*PI;uv[2*k]=a/(2*PI)*(cloth==='wool'?52*.0060:.33);uv[2*k+1]=of(i)/net.rows*long[cloth];C4[4*k]=1
   if(i&&j<ring)idx.push(k-ring-1,k+1,k,k+1,k-ring-1,k-ring)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',col);g.setIndex(idx)
@@ -117,7 +118,7 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
     for(let j=0;j<=ring;j++){
      // The left sleeve is the right one in a mirror.
      const c=4*(s+(side>0?j*thin:net.ring*2-j*thin)%net.ring);let x=mix(A[c],Z[c],w),y=mix(A[c+1],Z[c+1],w),z=side*mix(A[c+2],Z[c+2],w)
-     if(i<hem){const q=lip[i];x+=q[0];const l=1+q[1]/Math.hypot(y,z);y*=l;z*=l}else if(fall<1)x*=fall
+     if(i<hem){const q=lip[i];x+=q[0];const l=1+q[1]/Math.hypot(y,z);y*=l;z*=l}else if(fall<1)x*=-fall
      // Whatever looks down hangs a little lower.
      const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
      const v=3*(i*(ring+1)+j);P3[v]=o.x+d.x*x+N.x*y+B.x*z;P3[v+1]=o.y+d.y*x+N.y*y+B.y*z;P3[v+2]=o.z+d.z*x+N.z*y+B.z*z
