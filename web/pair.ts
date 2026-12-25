@@ -189,7 +189,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   wave.height+=going.height
   const bob=s[16]-lift+wave.height
   const lacks=way.touched??0 // jump/landing.ts
-  let pitch=rearing(s,revision)+wave.pitch+going.pitch+(lacks&&!air?tips(lacks,landing,speed):0)
+  let pitch=rearing(s,revision)+wave.pitch+going.pitch+(air?fly>1?tips((fly-1)*s[43],0,speed):0:lacks?tips(lacks,landing,speed):0)
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?standOn(field,u,v):terrain(u,v)}
   const under=(x:number,z:number)=>field&&revision>=26?underBody(d=>localHeight(x+d,z)):localHeight(x,z)
@@ -605,7 +605,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
     if(landing_)toe.y+=spares(gap,toe.y-ground(toe.x),fore)
     if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*jumps.tight));toe.x+=own.ahead;flex*=1+own.curl}
-   }
+   // The forefeet stand and the hind ones are still over the back rail: they fell by two centimetres in the tick of the touch.
+   }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-ground(toe.x),fore)
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
    const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0
