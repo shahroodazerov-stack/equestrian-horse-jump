@@ -82,7 +82,9 @@ test('before the jump-off the look comes up at 1.9 seconds and holds',()=>{
 test('during the hymn the eyes are on the flags, and the smile comes late',()=>{
  for(const n of ['Saoirse Keaveney','Hugo Legrand']){
   for(let t=0;t<=5.6;t+=.1){const f=hymnFace(t,n);assert.ok(f.raise>.15);for(const k of shapes)assert.ok(f[k]>-.05&&f[k]<1,k)}
-  assert.ok(hymnFace(2.8,n).smileL<.02&&Math.max(hymnFace(5.4,n).smileL,hymnFace(5.4,n).smileR)>.25)
+  const now=hymnFace(2.8,n),end=hymnFace(5.4,n),most=(f:typeof now)=>Math.max(f.smileL,f.smileR)
+  assert.ok(most(now)>.10&&most(now)<.2&&most(end)>.4,'The corners of the mouth rest a little lifted, and the smile comes late')
+  assert.ok(now.browOut>now.browDownL+.1&&now.browOut>now.browDownR+.1,'Nobody frowns who has won')
  }
 })
 test('a mesh with a shorter list keeps the work it does before it is drawn, such as the shadow of a face',()=>{

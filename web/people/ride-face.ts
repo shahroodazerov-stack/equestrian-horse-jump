@@ -63,7 +63,7 @@ export function looking(tau:number):Part{
 // everybody sulked, and with one of them up and nothing against it they were amused.
 export function effort(t:number,fly:number,open=0,side=1):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4),r=side>0?1:.26,l=side>0?.26:1,pull=.20+.03*open
- return {browDownL:(.44+.10*l)*brow,browDownR:(.44+.10*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.14*eyes,press:.44*(1-open)*mouth,down:(.10+.34*open)*mouth,jaw:.17*open*mouth,grin:.27*open*mouth,
+ return {browDownL:(.44+.10*l)*brow,browDownR:(.44+.10*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.14*eyes,press:.44*(1-open)*mouth,down:(.10+.34*open)*mouth,jaw:.145*open*mouth,grin:.29*open*mouth,
   smileL:pull*l*mouth,smileR:pull*r*mouth,noseL:(.12+.26*l)*mouth,noseR:(.12+.26*r)*mouth}
 }
 // Which of the two it is over this fence, and which corner. The same in every replay.

@@ -34,17 +34,20 @@ export function closeUp(t:number,name:string):Face{
 // The winner during the hymn: eyes on the flags, a swallow, and near the end a small smile that he
 // can't help. long: how many seconds the picture stands.
 export function hymnFace(t:number,name:string,long=5.6):Face{
- const f=blank(),n=natureOf(name),lead=n.left?1:.70,other=n.left?.70:1;alive(f,t,n.beat)
+ const f=blank(),n=natureOf(name),lead=n.left?1:.84,other=n.left?.84:1;alive(f,t,n.beat)
+ // Proud and soft from the first note: brows that are up and not down, lips that rest, the corners a little lifted.
+ // With the brows of a round and closed lips the winner looked as if somebody else had won.
+ f.browDownL*=.2;f.browDownR*=.2;f.press*=.25;f.browOut+=.16;f.browIn+=.14;f.cheekL+=.10;f.cheekR+=.10;f.smileL+=.15*lead;f.smileR+=.15*other
  const gulp=bell(t-.34*long,.16,.10,.34),late=smooth((t-.60*long)/(.24*long)),wet=smooth((t-.42*long)/(.3*long)),spill=n.much>1.08?smooth((t-.72*long)/(.42*long)):0
  // The head goes up to the flags and the eyes go only the rest of the way. With the eyes alone it was all white below them.
  f.raise+=.165+.010*sin(.9*t+n.beat);f.nod+=.10+.008*sin(.7*t+n.beat);f.gaze+=.03*sin(.45*t+n.beat)
  // Swallowing: the lips close, the chin comes up a little and sinks again.
- f.press+=.34*gulp;f.jaw+=.02*gulp;f.down+=.10*gulp;f.nod+=.022*gulp
+ f.press+=.20*gulp;f.jaw+=.02*gulp;f.down+=.10*gulp;f.nod+=.022*gulp
  f.browIn+=.16*n.much*wet;f.browOut+=.05*wet
  // The eyes fill while the anthem plays. Who shows more than others lets one drop run, on the right
  // cheek, where the lens is (stage.ts). The lip gives a little.
  f.tears=(wet*(.75+.25*n.much)+spill);f.press+=.05*wet*sin(9.3*t)*sin(2.1*t+n.beat);f.cheekL+=.10*wet;f.cheekR+=.10*wet
- f.cheekL+=.46*n.much*lead*late;f.cheekR+=.46*n.much*other*late;f.smileL+=.40*n.much*lead*late;f.smileR+=.40*n.much*other*late;f.press+=.10*late
- f.close=max(f.close,blink(t,.14*long),blink(t,.34*long+.30),blink(t,.78*long));f.blinks=false
+ f.cheekL+=.46*n.much*lead*late;f.cheekR+=.46*n.much*other*late;f.smileL+=.40*n.much*lead*late;f.smileR+=.40*n.much*other*late;f.grin+=.14*n.much*late
+ f.close=max(f.close,blink(t,.14*long),blink(t,.34*long+.30),blink(t,.63*long));f.blinks=false
  return f
 }
