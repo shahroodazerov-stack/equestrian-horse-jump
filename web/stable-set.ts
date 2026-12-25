@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {broadcast,subject,type Shot} from './broadcast'
 import {pair} from './pair'
+import {loadRiders} from './rider'
 import {thrifty,economy} from './lite'
 import {clip,separate,withDetail} from './mesh'
 import {windowShade,shareSun,paneRadius} from './sun-shadow'
@@ -110,6 +111,8 @@ export type Daylight={tone:Three,pane:Three,around:Three,sun:Three,from:[turned:
 const overDoor=[-.28,1.45,-1.25] as const
 export type Set=Awaited<ReturnType<typeof stableSet>>
 export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?:T.Object3D},still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
+ // The menu opens before the riders are there, and somebody always belongs to the horse.
+ await loadRiders()
  const {low,rich,software}=quality
  const map=await photograph(Math.min(r.capabilities.maxTextureSize,low?4096:6144))
  let unpane=windowShade(low);shareDiffuse();shareSun()

@@ -75,7 +75,7 @@ export function loadRider(which:number){
   capped([...new Set([...parts.values()].map(q=>q.geometry))].filter(g=>g.attributes.skinIndex),bones,fit)
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry);plainPeak(parts.get('shell')!.geometry)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
- })
+ }).catch(e=>{delete waiting[which];throw e})
 }
 export const riderReady=(which:number)=>!!assets[which]
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})

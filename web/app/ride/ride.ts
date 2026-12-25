@@ -24,6 +24,7 @@ import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
+import {first} from '../../interface/first'
 import {helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
@@ -285,7 +286,9 @@ export function advanceRide(live:boolean){
   const rep=!live
   const s=app.run.s
   const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
-  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
+  // A slow computer stands still for so long while it builds the barn of the very first minute.
+  // Nobody rides yet, and nobody should meet a pause before anything else.
+  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){if(first.waiting){app.lastDisplay=now;return}pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   // A controller is read as often as the ride goes on, and not only once a picture.
