@@ -82,7 +82,9 @@ struct State{
  // How well this jump came together, 0 to 1: distance, balance, power, and a rider who goes with him
  // and gives. It stands from the take-off on, and rings out after the landing.
  float together; //189
- float spare[2]; //190
+ // The same two reins as they are at this moment. His head goes forward and back once in every stride, and a hand that stays
+ // where it is feels it come and go. What the picture shows is the contact over a whole stride, reinL and reinR.
+ float pullL,pullR; //190
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -1512,6 +1514,7 @@ void gives(){
  for(int i=0;i<2;i++)w.hand[i]=follow(w.hand[i],to[i],to[i]>w.hand[i]?12.f:15.f);
  w.took=.5f*(w.hand[0]+w.hand[1]);w.apart=w.hand[1]-w.hand[0];
  s.reinL=follow(s.reinL,clamp(.12f+w.hand[0]),6);s.reinR=follow(s.reinR,clamp(.12f+w.hand[1]),6);
+ s.pullL=follow(s.pullL,s.reinL,9);s.pullR=follow(s.pullR,s.reinR,9);
 }
 // ---- The rider on the horse -----------------------------------------------
 // Hands, legs and weight do not say what happens. They push on the body of world/horse.h,
@@ -1743,6 +1746,7 @@ void carry(float wanted){
  const float push_=held?tune.against*(w.both-.12f)*ease(.40f,.95f,w.holding)*(1+.45f*settings[32])*(1.35f-.7f*w.t.trust+.4f*pull):-1.25f;
  s.against=clamp(s.against+dt*(helps(1)?-1.25f:push_));
  // Within a stride the reins tighten and give. What the hands hold over the whole of it is the contact.
+ s.pullL=1-expf(-b.pull[0]/95);s.pullR=1-expf(-b.pull[1]/95);
  s.reinL=follow(s.reinL,clamp(b.pull[0]/95),1.1f);s.reinR=follow(s.reinR,clamp(b.pull[1]/95),1.1f);
  // What his hind legs could give now: how much weight they carry, how far they are under him.
  const float under=.5f*(b.under[0]+b.under[1]),quarters=(1.6f*b.rear+1.05f*b.spring-.02f)*(.17f+.30f*under)*(1-.35f*b.wild)*(b.gait<3?.6f:1);
