@@ -2,6 +2,8 @@
 // Rides in class get them, lessons and practice do not.
 import {mounts} from '../../content/circuit'
 import {atHome} from '../../content/home'
+import {tr} from '../../content/text'
+import {caption} from '../app/ride/hud'
 import {isLine} from '../../content/home-line'
 import {skillOf} from '../../content/exercises'
 import {empty} from '../sim'
@@ -115,8 +117,9 @@ onRide({
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
   if((course.mode===0||course.mode===3)&&!course.land&&!skillOf(course)&&!isLine(course))lookAhead(course)
   // Nobody announces a pair that is already on its way: that is practice.
-  announcer.stop();starter.stop();trainer.clear();gate.call=gate.word=undefined;gate.waits=false;word=[];if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
+  announcer.stop();starter.stop();trainer.clear();gate.call=gate.word=gate.bell=undefined;app.audio.rung=false;gate.waits=false;word=[];if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
   if(!inClass()||run.s[0]>0)return
+  gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
   const s=situation();if(!s)return
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
   if(course.land&&!app.again)starter.begin()

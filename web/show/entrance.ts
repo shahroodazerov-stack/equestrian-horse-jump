@@ -32,7 +32,7 @@ const great=()=>{const c=app.course;return c.entry?['grandprix','jumpoff','final
 export const walksOut=()=>great()&&!!app.course.circuit&&(app.course.mode===0||app.course.mode===3)&&!placeOf(app.course).alone
 // The second round of the same evening.
 const back=()=>!!app.grandPrix||!!app.course.entry&&!!app.disk.career?.state&&!!ticket(app.disk.career)?.stage
-let lane=false,hurry=false,inside=0,greeted=false,far=0,seen=''
+let lane=false,hurry=false,still=false,inside=0,greeted=false,far=0,seen=''
 // Along the lane, metres of the ring: where he comes into the picture, where the hall is all
 // round the lens, and where the lens inside takes over.
 const from=-73.5,mouth=-61,cut=-58.2
@@ -41,8 +41,9 @@ const longer=14,faces=7.5
 // Somebody is called in with the first picture of it, see web/show/feature.ts. On the long way
 // the trainer has a word for him before that. `word` begins it and says how many seconds it
 // takes, and `waits` is true until he has been called.
-// `bell` is rung when the reins are his, with the cut behind the horse.
-export const gate:{call?:()=>void,word?:()=>number|undefined,bell?:()=>void,waits:boolean}={waits:false}
+// `bell` rings when he has saluted, for a picture that shows it. Without it the bell comes
+// with the start line.
+export const gate:{call?:()=>void,bell?:()=>void,word?:()=>number|undefined,waits:boolean}={waits:false}
 let calls=0
 const callIn=()=>{gate.waits=false;gate.call?.();gate.call=undefined}
 // How long the opening of this ride lasts, in milliseconds. A slow machine keeps the
@@ -54,7 +55,7 @@ export function welcome(){
  const c=app.course,r=app.run.rec
  way=undefined;greet=undefined;carry=0
  if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){callIn();return 3600}
- hurry=false;lane=walksOut();far=lane&&seen!==c.id?longer:0;seen=c.id
+ hurry=still=false;lane=walksOut();far=lane&&seen!==c.id?longer:0;seen=c.id
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=porch(c);inside=0;greeted=false
  const word=far?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8)*120:0;if(!word)callIn()
  const spot=lane&&!back()?mark(c):undefined;if(spot)greet=new Greet(c,app.horse,r.version,spot,r.mount)
@@ -90,6 +91,7 @@ export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|unde
 function bow(g:Greet,dt:number){
  const s=g.frame(dt,(e,s)=>{app.view.land.step(e.u,e.v,s[3],app.run.s[0],e.limb,e.value,e.impression);app.audio.play({...e,tick:app.run.s[0]},app.course,s,app.horse)},trial.skip)
  if(g.time>.6)air('name')
+ if(g.stands&&!still){still=true;app.audio.bow(Math.round(app.course.limit*7)+app.horse+1)}
  if(g.over)app.openUntil=1
  return {s,run:g.run,salute:g.salute}
 }
@@ -116,7 +118,9 @@ const skip=()=>{
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))skip()})
 addEventListener('pointerdown',skip)
 export function entered(){
- app.audio.door(1);air('');if(gate.waits)callIn();if(app.screen==='riding')gate.bell?.();gate.bell=undefined
+ app.audio.door(1);air('');if(gate.waits)callIn()
+ // Not when somebody leaves for another page: then it comes with the start line.
+ if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return
  if(way){way=greet=undefined;app.view.lend()}
 }

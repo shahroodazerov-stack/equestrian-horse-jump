@@ -28,6 +28,7 @@ export class Greet{
  constructor(course:Course,horse:number,version:number,readonly mark:Mark,mount?:Run['rec']['mount']){this.way=new Arrive(course,horse,version,mark,mount)}
  get run(){return this.way.run}
  get salute(){return this.way.salute}
+ get stands(){return this.way.stands}
  get over(){return this.way.greeted}
  // About how long the take is, in seconds.
  get lasts(){return this.run.version>=ownBody?7.7:6.3}
