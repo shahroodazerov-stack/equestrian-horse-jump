@@ -9,6 +9,7 @@ import {dice} from '../../content/people'
 import {places,type Show} from '../../content/season-plan'
 import {cityName} from '../../content/season-wishes'
 import {evening,gate,type Temper} from '../../content/story/en/foe'
+import {again} from '../../content/season-again'
 import * as K from '../career'
 import {pointsOf} from '../contest'
 import {stamp,worth} from '../rivals'
@@ -54,6 +55,12 @@ function worthTo(c:K.Career,t:K.Ticket,f:Rival):string{
  if(mine<theirs&&mine+win>theirs)return 'hold'
  if(f.form.length>=long&&!f.form.includes(1))return 'long'
  return t.show.level>=3?'first':''
+}
+// The first class of all, on the page of its result: the one who was beside you in Paris has ridden it as well.
+export function parisAgain(c:K.Career,list:readonly {row:{id:number},place:number}[]):Said|undefined{
+ const y=c.state!,e=y.paris,q=e?.id?y.world.riders.find(q=>q.id===e.id):undefined,of=(id:number)=>list.find(b=>b.row.id===id)?.place,they=q&&of(q.id),you=of(0);if(!q||!e?.rival||q.cast||y.log.length!==1||!they)return
+ // In Paris the one behind the winner is his neighbour, and everybody else looks up at whoever was in front.
+ const lines=again[`${e.place===1?'you':'they'}.${you&&you<they?'you':'they'}`];return {id:q.id,name:q.n,text:lines[Math.floor(dice('paris again',y.seed)()*lines.length)]}
 }
 export function atNight(c:K.Career,s:Show):Said|undefined{
  const y=c.state!,f=rival(c,'en'),l=y.foe?.last;if(!f?.last||!l||l.p!==s.place||l.w!==s.week||y.world.riders.find(q=>q.id===f.id)?.cast)return
