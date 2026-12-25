@@ -31,8 +31,8 @@ import {task} from './ladder-page'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {ask,walksOut} from '../show/entrance'
 import {arriving,expect} from '../show/arrival/play'
-import {air,dark} from '../show/shot'
-import {alive,fly,hold,relay,standsBuilt} from './before-scene'
+import {air} from '../show/shot'
+import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
 import {beforeLine} from '../career/last/page'
 import './stage.css'
 import './before.css'
@@ -113,13 +113,13 @@ function ride(walkIn:number){
   // The great classes begin in the lane behind the gate, see web/show/entrance.ts, and there
   // the card says who comes in. In all others the page before the ride has said it.
   const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
-  if(!up.still||lane)dark()
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
-  // The lane has the picture to itself, from the first moment on.
-  if(lane){air('alone');up.line?.dispose()}else{fly(up);document.getElementById('hud')?.classList.add('coming')}
-  // The letters leave the picture while the camera sets off.
-  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
+  // Until the lane has been drawn the crane keeps the picture, and nothing stands on it.
+  if(lane){up.line?.dispose();stay(up);air('alone')}else{fly(up);document.getElementById('hud')?.classList.add('coming')}
+  // The letters leave the picture while the camera sets off. A page that still stood on its
+  // photograph leaves that behind, see curtain.ts.
+  if(cover){cover.classList.add('leaving');cover.querySelectorAll('.ground').forEach(e=>e.remove());cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })
 }
 export const fresh=()=>{more=false}

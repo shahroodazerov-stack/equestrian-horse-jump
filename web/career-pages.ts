@@ -70,6 +70,7 @@ import {onRide} from './app/ride/listen'
 import {held} from './show/honour/when'
 import {because} from './yard/effect'
 import {eveningDue} from './yard/evening'
+import {gate as homeAtNight} from './yard/homecoming/rules'
 import {evening as evenings} from '../content/yard/evening'
 import {keep} from './career/memory'
 import {lastHere,mark,named,ringNames,ringsLine} from './career/pages/wall'
@@ -78,6 +79,7 @@ import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
 import * as D from './career/photos/desk'
+import {forget} from './career/photos/store'
 import {ratingName} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
@@ -958,7 +960,8 @@ export function careerPages(h:Host){
    else if(x==='enter'){whole=warm=false;const why=now().enter(mount);if(why){h.toast(why);show()}else go(starting)}
    else if(x==='skip'){K.skip(c);go(show)}
    else if(x==='scratch'){if(wasSure==='scratch'){const v=y.visit!;v.live=undefined;delete v.live;K.skip(c);go(show)}else{sure='scratch';starting();const b=ui.querySelector<HTMLElement>('[data-act=c-scratch]');if(b){b.textContent=tr`Withdraw? The fee is lost`;b.focus({preventScroll:true})}}}
-   else if(x==='leave'){spoken(c,memory());session=undefined;const t=weekEnds();taking=[];picked='';go(week);if(t)h.toast(t)}
+   // After a big class one sees him come home first, and this press is done afterwards.
+   else if(x==='leave'){if(homeAtNight.open?.(()=>{act(a)}))return true;spoken(c,memory());session=undefined;const t=weekEnds();taking=[];picked='';go(week);if(t)h.toast(t)}
    else if(x==='ride'||x==='warm'){hosts.leave();warming=session=undefined;trying=undefined;const t=K.ticket(c);if(!t){show();return true}h.store();h.ride(K.rideOf(c,t),t.fatigue,x==='warm'?1:0)}
    else if(x==='next'){whole=false;starting()}
    else if(x==='prize')prizeGiving()
@@ -988,7 +991,7 @@ export function careerPages(h:Host){
    else if(x==='new')founding('career')
    // Bought tack and the places of the single rides belong to the player, whichever career is ridden.
    else if(is('switch')){const d=h.disk(),q=d.parked![n];d.parked=[c,...d.parked!.filter(p=>p!==q)];d.career={...q,places:c.places,...(c.owned?{owned:c.owned}:{})};tab=0;picked='';rider=-1;taking=[];go(open)}
-   else if(is('drop')){if(wasSure===x){const d=h.disk();d.parked=d.parked!.filter((_,i)=>i!==n);if(!d.parked.length)delete d.parked;go(record)}else{sure=x;record()}}
+   else if(is('drop')){if(wasSure===x){const d=h.disk();forget(d.parked![n]);d.parked=d.parked!.filter((_,i)=>i!==n);if(!d.parked.length)delete d.parked;go(record)}else{sure=x;record()}}
   }
   if(had)ui.querySelector<HTMLElement>(`[data-act="${a}"]`)?.focus({preventScroll:true})
   return true
