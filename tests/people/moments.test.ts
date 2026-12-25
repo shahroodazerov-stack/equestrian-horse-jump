@@ -16,7 +16,7 @@ const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(1)}, wanted ${lo} to ${hi}`)}
 const run=ridden({rider:'good'}),low=await mare(true),last=run.rec.events.filter(e=>e.type===H.Landing).at(-1)!.tick
 for(const who of who_){
- const still=await stage(true,who),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
+ const still=await stage(true,who,0,true),moving=pair(low,0,0,true,run.course,false,{...lookOf(0),who})
  for(const name of moments){
   const rides=/clear|rail|beaten/.test(name),actor=rides?moving:still.actor,step=2/120
   const show=(t:number,on=true)=>{if(rides){moment(actor,on?name:undefined,t);poseOf(actor,run,last+30+Math.round(t*120))}else{if(on)moment(actor,name,t,{to:other,at:other});else moment(actor);still.show({type:99,still:true},t)}actor.root.updateMatrixWorld(true)}
