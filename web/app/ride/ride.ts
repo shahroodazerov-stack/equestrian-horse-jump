@@ -88,8 +88,8 @@ export function begin(again=false){
 }
 // The aids of this tick. Below Expert an aid that comes too soon is kept for
 // the spot, where it earns a weak push instead of a refusal.
-function aidsNow(){
- const c=input.read(app.run.judge?.m?.special||0)
+function aidsNow(at:number){
+ const c=input.read(app.run.judge?.m?.special||0,at)
  c[6]=helpNow(app.run)
  if(app.run.version>=ownBody)while(c.length<10)c.push(0)
  if(c[5]&8){app.asked=app.run.s[0]}
@@ -118,7 +118,7 @@ export function pause(reason=''){
  const d=app.run.judge,own=atLiberty(app.run),fence=own??fenceRow()
  panel(tr`Paused`,titleOf(app.course),`${own?'':`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>`}
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${fence?row(fence.act,typeof fence.name==='string'?fence.name:fence.name(),''):''}${own||app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${own?'':row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('controls',tr`Controls`,'',layoutName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()&&!own?row('retire',tr`Retire`,''):''}${own||app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
+ <div class="list">${fence?row(fence.act,typeof fence.name==='string'?fence.name:fence.name(),''):''}${(own?.more?.()??[]).map(q=>row(q[0],q[1],'')).join('')}${own||app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${own?'':row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('controls',tr`Controls`,'',layoutName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()&&!own?row('retire',tr`Retire`,''):''}${own||app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
@@ -254,12 +254,14 @@ export function advanceRide(live:boolean){
   if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
+  // A controller is read as often as the ride goes on, and not only once a picture.
+  if(live&&!app.photo){input.poll(true,0);if(app.screen!=='riding')return}
   const audible=live||app.play&&app.seekSpeed===1
   if(audible){app.audio.impacts.listen(app.view.listener());app.audio.saddle(app.cam===2)}
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
-   app.run.step(rep?empty():aidsNow(),record);if(!rep)legFelt()
+   app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep)legFelt()
    tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}

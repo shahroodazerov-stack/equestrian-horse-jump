@@ -27,7 +27,8 @@ export function advice(c:Career,l:Lang=language==='de'?'de':'en'):Advice|undefin
 // "Leave it as it is": nothing more is said about it for ten weeks.
 export const later=(c:Career)=>{c.state!.mute=stamp(c.season,c.state!.week)+10}
 const en=['none','one','two','three','four','five','six','seven','eight','nine','ten'],de=['keine','eine','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn'],nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
-function reason(t:Tip,l:Lang):string{
+export function reason(t:Tip,l:Lang):string{
+ if(!t.easy&&!t.best)return l==='de'?`Von den letzten ${de[t.classes]} Prüfungen hast du keine beendet.`:`You finished none of the last ${en[t.classes]} classes.`
  if(l==='de')return t.easy?`Von den letzten ${de[t.classes]} Prüfungen hast du ${de[t.wins]} gewonnen.`:`In den letzten ${de[t.classes]} Prüfungen war Platz ${t.best} dein bester.`
  return t.easy?`You won ${en[t.wins]} of the last ${en[t.classes]} classes.`:`Your best place in the last ${en[t.classes]} classes was ${nth(t.best)}.`
 }

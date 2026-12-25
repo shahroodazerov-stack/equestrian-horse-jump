@@ -77,7 +77,7 @@ export function loop(now:number){
    if(app.opening&&!wide&&app.openUntil){app.opening=false;entered();app.view.reset()}
    if(rep)aim(pose)
    const came=wide?entrance(dt):undefined
-   if(came)app.view.draw(came.s,dt,s[0]/120,0,false,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,1,came.run.leanAt(came.s),came.run.lookAt(came.s),app.run.rec.version,came.run.travelAt(came.s),came.run.shoesAt(came.s),app.run.rails)
+   if(came)app.view.draw(came.s,dt,s[0]/120,0,false,app.cfg.dist,app.cfg.fov,came.salute??0,0,Infinity,false,false,1,came.run.leanAt(came.s),came.run.lookAt(came.s),app.run.rec.version,came.run.travelAt(came.s),came.run.shoesAt(came.s),app.run.rails)
    else app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookAt(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesAt(pose),app.run.rails)
    if(live)drawMarks(dt);else mark()
    if(rep&&(app.run.rec.id==='rise'||app.run.rec.id==='rise-old')){

@@ -154,6 +154,8 @@ export class Impacts{
   const {gain,pan}=space(point,x,v,limb>=0)
   this.hits.push({kind,tick,limb,pan,sample,light,turf,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255),...more})
  }
+ // Somebody lays an end of a pole into its cup, `x` and `v` on the course.
+ cupped(s:Float32Array,x:number,v:number){this.add('cup',s,x,v,.11,-1,.94,false,{force:.25})}
  // Something of revision 22, `side` of the horse. A stumble, a lost iron and a
  // rider thrown about often share a tick and an iron: it rings once, for the
  // hardest of them.

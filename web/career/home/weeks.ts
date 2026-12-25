@@ -56,7 +56,7 @@ export function span(c:K.Career,p:Plan):Span|undefined{
 function mountFor(c:K.Career,s:Span,week=c.state!.week):K.Horse|undefined{
  const y=c.state!,able=y.horses.filter(h=>!h.hurt&&!h.lent&&h.fresh>=(week>y.week?tired-20:tired));return able.find(h=>s.stop.h.includes(h.id))??able.sort((a,b)=>b.fresh-a.fresh)[0]
 }
-// 3 is the day in the week as content/season-plan.ts counts it: 0 is Sunday.
+// 3 is the day in the week, and 0 is Sunday. content/season-plan.ts counts from Monday.
 export type Entry={k:'drill'|'guest'|'line'|'show',week:number,day:number,done?:Ring|FactOf<'drill'>}
 // `drill` says whether the trainer has something to ride this week.
 export function weeksOf(c:K.Career,m:Memory,p:Plan,drill:boolean):{list:Entry[],next?:Entry}|undefined{

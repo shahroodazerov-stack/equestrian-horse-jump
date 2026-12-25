@@ -25,7 +25,7 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,
     float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
     void strand(vec3 L,vec3 lit,vec3 V,inout ReflectedLight sum){
      vec3 a=normalize(along_),H=normalize(L+V);float s=sqrt(max(0.,1.-pow(dot(a,L),2.))),h=sqrt(max(0.,1.-pow(dot(a,H),2.)));
-     sum.directDiffuse+=lit*dye_*.31831*s*.8;sum.directSpecular+=lit*(vec3(.010)*pow(h,70.)+dye_*.10*pow(h,16.))*s;}`)
+     sum.directDiffuse+=lit*dye_*.31831*s*.8;sum.directSpecular+=lit*(vec3(.010)*(kind_>.55&&kind_<.7?.35:1.)*pow(h,70.)+dye_*.10*pow(h,16.))*s;}`)
    .replace('#include <map_fragment>',`
     float g_=grain(gl_FragCoord.xy);
     ${low?'if(cover_*1.05<g_)discard;':'diffuseColor.a=clamp(cover_+(fract(g_+tone_*7.3+kind_*.37)-.5)*.55*(1.-abs(2.*cover_-1.)),0.,1.);if(diffuseColor.a<.03)discard;'}

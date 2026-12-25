@@ -8,7 +8,8 @@ import {loadCore,newest} from '../../web/riding-core'
 import {travel} from '../../web/travel'
 import {open as shutters} from '../../web/lens'
 import {nearSettled} from '../../web/near-trees'
-import {visit,tracks,stops} from '../../content/circuit'
+import {coursesAt,visit,tracks,stops} from '../../content/circuit'
+import {raised} from '../../content/classes'
 import {schooling as source,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {neutral} from '../../content/horse'
@@ -22,7 +23,10 @@ import {presets} from '../../web/view/presets'
 // open: the shutter behind the horse and in the saddle, 200 for 1/200 s.
 // act: one of the moments in moments.ts, and from counts from its tick.
 // rider: who rides, a name from tools/riding/players.ts.
-export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,act?:Moment}
+// tall: the Grand Prix of this arena with its highest fence that many centimetres high, in place of the
+// schooling round. off=[n, seconds] begins so long before or after the n-th take-off of the ride.
+// side=[ahead,up,side,ahead,up,side,opening] is a lens that goes along beside the horse, from and to.
+export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills,act?:Moment,tall?:number,off?:number[],side?:number[]}
 export async function open(canvas:HTMLCanvasElement){
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
  const ride=async(c:Course,mount:number,who:keyof typeof skills)=>{
@@ -41,10 +45,10 @@ export async function open(canvas:HTMLCanvasElement){
  const usual=shutters.ride
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
-  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:schooling
-  const run=played?.run??(runs[(country?site+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low].join()+run.rec.version
+  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
+  const run=played?.run??(runs[(country||o.tall?site+':'+(o.tall??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall].join()+run.rec.version
   if(next!==key){
-   let place:Course=country?course:visit(schooling,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=country?course:visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)
@@ -54,11 +58,19 @@ export async function open(canvas:HTMLCanvasElement){
   }
   view.resize(1);view.optics.still=false;shutters.ride=o.open?1/o.open:usual;view.optics.shake=o.shake??.6
   let from=(played?.at??0)+(o.from??0)
+  if(o.off)from=Math.round(run.rec.events.filter(e=>e.type===3)[o.off[0]].tick+120*o.off[1])
   if(o.near){const g=run.course.g[o.near[0]];run.seek(0);while((g.p[0]-run.s[1])**2+(g.p[1]-run.s[2])**2>o.near[1]**2&&run.s[0]<run.rec.ticks-20)run.seek(run.s[0]+4);from=run.s[0]}
   view.reset();view.land.clear();run.seek(Math.max(0,from-before*step));run.restoreFooting(view.land.footing!.stepAt)
   const s=run.s
   const gl=view.r.getContext() as WebGL2RenderingContext,dot=new Uint8Array(4)
-  const frame=(dt=step/120)=>view.draw(s,dt,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)
+  const lens=o.side&&new T.PerspectiveCamera(o.side[6]??30,innerWidth/innerHeight,.03,1800)
+  const along=()=>{
+   if(!lens)return
+   const e=o.side!,fx=Math.sin(s[3]),fz=-Math.cos(s[3]),at=(d:number,u:number,l:number)=>new T.Vector3(s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l)
+   lens.position.copy(at(e[0],e[1],e[2]));const to=at(e[3],e[4],e[5]);lens.lookAt(to);view.lend(lens,{focus:to.distanceTo(lens.position),aperture:.02})
+  }
+  if(!lens)view.lend()
+  const frame=(dt=step/120)=>{along();return view.draw(s,dt,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)}
   const track:{t:number,pos:number[],at:number[],fov:number,aspect:number,m:number[],s:number[],ground:number,roll:number}[]=[]
   const look=()=>{const c=view.camera;c.updateMatrixWorld();track.push({t:s[0],pos:c.position.toArray(),at:c.getWorldDirection(new T.Vector3()).toArray(),fov:c.fov,aspect:c.aspect,m:new T.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).toArray(),s:[...s.slice(0,48)],ground:s[33],roll:Math.asin(c.matrixWorld.elements[1])})}
   view.syncInstances(s[0]);frame();await nearSettled()

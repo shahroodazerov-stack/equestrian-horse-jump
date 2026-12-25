@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {V} from './mesh'
-import {CHEST,limber} from './horse/rig-bend'
+import {CHEST,PASTERN,limber} from './horse/rig-bend'
 
 // Joint centres of the fitted body, in metres. +X to the nose, +Y up and
 // +Z to the horse's right. tools/assets/horse/body.py shares this table.
@@ -40,7 +40,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
   return found
  }
  const [spine,loin,pelvis,root,neck,nape,head,front]=['Spine','Loin','Pelvis','NeckRoot','Neck','Nape','Poll',CHEST].map(bone)
- const legs=chain.map((l,i)=>names(i).map(k=>bone(l+k)))
+ const legs=chain.map((l,i)=>names(i).map(k=>bone(l+k))),pasterns=chain.map(l=>bone(l+PASTERN))
  const jaw=bone('Jaw'),sides=['L','R'].map(s=>({ear:bone(s+'Ear'),nostril:bone(s+'Nostril'),lid:bone(s+'Lid'),ribs:bone(s+'Ribs')}))
  const inverse=new T.Matrix4(),turn=new T.Quaternion(),from=V(),to=V(),pivot=V()
  const place=(o:T.Bone,m:T.Matrix4)=>{o.matrix.copy(m);o.matrixWorldNeedsUpdate=true}
@@ -66,6 +66,8 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
   limbs.forEach((m,i)=>{
    const [H,A,B,C]=binding[i],l=legs[i]
    place(l[1],m[0]);place(l[3],m[1]);place(l[5],m[2]);place(l[7],m[3])
+   // Whoever gives no fifth matrix has pastern and hoof in one piece.
+   const pastern=m[4]??m[3];place(pasterns[i],pastern)
    if(i%2){
     // The blade swings about its upper border as the shoulder travels.
     pivot.copy(border).setZ(H.z*.62)
@@ -83,7 +85,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
     scratch.setPosition(-.70*.05*full,-1.38*.03*full+.010*full,-side*.12*.30*full)
     l[0].matrix.multiply(scratch)
    }
-   between(l[2].matrix,m[0],m[1],A);between(l[4].matrix,m[1],m[2],B);between(l[6].matrix,m[2],m[3],C)
+   between(l[2].matrix,m[0],m[1],A);between(l[4].matrix,m[1],m[2],B);between(l[6].matrix,m[2],pastern,C)
    for(const o of l)o.matrixWorldNeedsUpdate=true
   })
   about(jaw,face,hinge,euler.set(0,0,-life.jaw))

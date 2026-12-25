@@ -36,7 +36,6 @@ const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 // replay can reconstruct the same normals in any frame order.
 export function surface(geometry:T.PlaneGeometry,g:Gate){
  const {position:p,normal:n,color:c}=geometry.attributes
- const foamy=c as T.BufferAttribute
  const base=new Float32Array(p.count),taper=new Float32Array(p.count)
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),z=p.getZ(i)
@@ -45,6 +44,7 @@ export function surface(geometry:T.PlaneGeometry,g:Gate){
   taper[i]=clamp((g.l*.5-Math.abs(z))/.23)*clamp((g.w*.5-Math.abs(x))/.19)
  }
  for(const a of [p,n,c])(a as T.BufferAttribute).setUsage(T.DynamicDrawUsage)
+ const P=p.array as Float32Array,N=n.array as Float32Array,C=c.array as Float32Array
  let hits:Contact[]=[],last=NaN
  function clear(){hits=[];last=NaN}
  function add(x:number,v:number,tick:number){
@@ -62,7 +62,7 @@ export function surface(geometry:T.PlaneGeometry,g:Gate){
   last=tick
   const time=tick/120
   for(let i=0;i<p.count;i++){
-   const x=p.getX(i),z=p.getZ(i),s=taper[i]
+   const x=P[3*i],z=P[3*i+2],s=taper[i]
    // Crosswind over longer capillary bands. Use the analytic slope
    // for lighting so the highlights move between adjacent vertices.
    const a=4.7*x+11*z-5.1*time,b=8.6*x-6*z+3.7*time,d=3.4*x-17*z-6.2*time
@@ -83,10 +83,10 @@ export function surface(geometry:T.PlaneGeometry,g:Gate){
     y+=lift;dx+=u*slope;dz+=v*slope
     foam+=Math.max(0,lift*14)
    }
-   p.setY(i,base[i]+s*Math.max(-.041,Math.min(.066,y)))
+   P[3*i+1]=base[i]+s*Math.max(-.041,Math.min(.066,y))
    const inv=1/Math.sqrt(1+(dx*dx+dz*dz)*s*s)
-   n.setXYZ(i,-dx*s*inv,inv,-dz*s*inv)
-   foamy.setW(i,Math.min(1,foam*s*1.4))
+   N[3*i]=-dx*s*inv;N[3*i+1]=inv;N[3*i+2]=-dz*s*inv
+   C[4*i+3]=Math.min(1,foam*s*1.4)
   }
   p.needsUpdate=n.needsUpdate=c.needsUpdate=true
  }
