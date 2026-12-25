@@ -116,6 +116,7 @@ export class Rider{
  }
  // How fast he wants to turn on a horse with a body, who follows a third of a second late: the
  // bend of the way there, his nose against the way, and how far beside it he is.
+ private round=0
  private lead(s:Float32Array,o:Float32Array,path:P[],j:number,off:number){
   const v=Math.max(2,o[4]),late=(s[0]-o[0])/120+.28,yaw=o[3]+this.bends*late,go=v*late,u=o[1]+Math.sin(yaw)*go,w=o[2]+Math.cos(yaw)*go
   const k=nearest(path,u,w,j,20),at=(d:number)=>{const p=ahead(path,k,d),q=ahead(path,k,d+1.2);return Math.atan2(q[0]-p[0],q[1]-p[1])}
@@ -128,7 +129,9 @@ export class Rider{
    const d=Math.max(5,((this.idea.gather>.3?.75:1.05)+3*Math.max(0,this.skill.react-.12))*v),p=ahead(path,k,d),q=ahead(path,k,d+1),dir=Math.atan2(q[0]-p[0],q[1]-p[1]),x=p[0]+off*Math.cos(dir)-u,y=p[1]-off*Math.sin(dir)-w
    return clip(2*Math.sin(clip(angle(Math.atan2(x,y)-yaw),-1.5,1.5))/Math.max(d,Math.hypot(x,y))*v+this.leans,-1.1,1.1)
   }
-  return clip(v*bend+1.5*angle(here-yaw)-.30*v/5*clip(beside,-1.6,1.6),-1.1,1.1)
+  // Turned right round, left and right are equally far: he goes on the way he has begun.
+  let wrong=angle(here-yaw);if(Math.abs(wrong)>2.2)wrong=Math.abs(wrong)*(this.round||=wrong<0?-1:1);else this.round=0
+  return clip(v*bend+1.5*wrong-.30*v/5*clip(beside,-1.6,1.6),-1.1,1.1)
  }
  ride(s:Float32Array):Controls{
   const {skill,walk:w,c}=this,m=empty(),tick=s[0]
@@ -160,14 +163,14 @@ export class Rider{
    this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5),j:0}
   }
   // Across the country nobody rings a bell: who sees that he went past it turns round by himself.
-  if(!this.way&&c.mode===2&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5),j:0}
+  if(!this.way&&c.mode===2&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5,s[3]),j:0}
   const free=!this.way
   this.j=nearest(w.path,s[1],s[2],this.j,free?54:0)
   if(this.way){
    this.way.j=nearest(this.way.path,s[1],s[2],this.way.j,14)
    const at=this.way.path[this.way.j]
    // He lost his way back altogether, so he takes a new one from where he is.
-   if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true),j:0}
+   if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true,s[3]),j:0}
    if(this.air||this.way.j>=this.way.path.length-3){this.way=undefined;this.j=nearest(w.path,s[1],s[2],q.j,60)}
   }
   if((s[5]<3||c.mode===2&&skill.help.takeOff&&s[5]<4)&&tick%8===0&&(this.stopped===0||s[4]<4))m[5]=1
