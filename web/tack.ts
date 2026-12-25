@@ -62,7 +62,7 @@ function quilt(map:T.Texture,trim:T.Color,pattern:string,worn:readonly [number:b
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.88,specularIntensity:.3,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.5,.5,.52)})
  m.addEventListener('dispose',()=>map.dispose())
  return dress(m,'quilt',{sewnAs:{value:stitched[pattern]??0},twill:{value:weave('twill')},art:{value:map},binding:{value:trim},worn:{value:new T.Vector2(+worn[0],+worn[1])}},`
-  uniform sampler2D twill,art;uniform vec3 binding;uniform vec2 worn;uniform float sewnAs;vec3 tw;
+  uniform sampler2D twill,art;uniform vec3 binding;uniform vec2 worn;uniform float sewnAs;vec3 tw;float close_=1.; // 0 from where a crease is thinner than a dot of the picture
   // How far a place lies from the nearest seam: 0 on it, .5 in the middle between two.
   float puff(vec2 p){
    if(sewnAs>1.5)return 1.;
@@ -74,14 +74,32 @@ function quilt(map:T.Texture,trim:T.Color,pattern:string,worn:readonly [number:b
   float patched(vec2 p){
    vec2 a=abs(vec2(p.x+.222,abs(p.y)-.440))-vec2(.0535,.0315),b=abs(vec2(p.x+.222,abs(p.y)-.344))-vec2(.0295,.0195);
    return min(worn.x>.5?length(max(a,0.))+min(max(a.x,a.y),0.)-.0085:1.,worn.y>.5?length(max(b,0.))+min(max(b.x,b.y),0.)-.0005:1.);}
+  // One field between the seams is a small pillow, round from every side and highest in its middle: 0 at the seam, 1 there.
+  float pillow(vec2 p){
+   if(sewnAs>1.5)return 1.;
+   if(sewnAs>.5)return sqrt(max(0.,sin(3.14159*fract((p.x+.16*abs(p.y))/.041))));
+   vec2 f=sin(3.14159*fract(vec2(p.x+p.y,p.x-p.y)/.052));return pow(max(0.,f.x*f.y),.62);}
+  // The thread draws the cloth in: short creases that leave the nearest seam at a right angle and die away toward the middle.
+  float drawn(vec2 p){
+   if(sewnAs>1.5)return 0.;
+   if(sewnAs>.5)return (qn(vec2(floor((p.x+.16*abs(p.y))/.041+.5)*7.,p.y*210.))-.5)*exp(-puff(p)*5.);
+   vec2 q=vec2(p.x+p.y,p.x-p.y)/.052,f=abs(fract(q)-.5);
+   float a=(qn(vec2(floor(q.x+.5)*7.,q.y*9.5))-.5)*exp(-(.5-f.x)*6.),b=(qn(vec2(floor(q.y+.5)*7.+40.,q.x*9.5))-.5)*exp(-(.5-f.y)*6.);return a+b;}
+  // It hangs from the saddle over ribs that breathe, and a leg works on it all day. Long soft folds run down and back from the
+  // place under the flap, deeper toward the free corner behind, and not the same on both sides.
+  float slack(vec2 p){
+   float side=step(p.y,0.)*3.7,down=abs(p.y);vec2 r=vec2(p.x*.86-down*.51,p.x*.51+down*.86);
+   float free=smoothstep(.10,-.22,p.x)*smoothstep(.16,.42,down);
+   return (qn(vec2(r.x*17.+side,r.y*4.6+side))-.5)*(.004+.010*free)+(qn(vec2(r.x*34.-side,r.y*9.))-.5)*.0032;}
   // Height in metres. The filling stands up between the seams, and the thread gathers the cloth into small
   // creases beside each of them. Along the rim it is pressed flat and bound with a round tape.
   float stuffed(vec2 p,float edge){
-   float q=puff(p),up=1.-exp(-q*6.5),near_=exp(-q*11.),in_=smoothstep(.0145,.030,edge),r=clamp(edge/.0145,0.,1.)*2.-1.,off_=patched(p),on_=smoothstep(.0006,-.0006,off_);
+   float up=pillow(p),in_=smoothstep(.0145,.030,edge),r=clamp(edge/.0145,0.,1.)*2.-1.,off_=patched(p),on_=smoothstep(.0006,-.0006,off_);
    // A patch lies over the seams, and only a little of the filling shows through it.
-   return on_*(.0052+.0009*up-.0006*smoothstep(.0012,.0,abs(off_+.0030)))+(1.-on_)*in_*(.0046*up*(.85+.3*qn(p*31.))+.0011*near_*(qn(vec2(p.x+p.y,p.x-p.y)*330.)-.5)+.0011*(qn(p*58.+7.)-.5))+(1.-smoothstep(.0135,.0147,edge))*.0024*sqrt(max(0.,1.-r*r));}
+   float rim_=smoothstep(.0,-.0011,off_)*smoothstep(-.0042,-.0030,off_); // the border of a patch is worked over with thread and stands up
+   return slack(p)+on_*(.0052+.0021*up*smoothstep(-.001,-.008,off_)+.0011*rim_)+(1.-on_)*in_*(.0068*up*(.82+.36*qn(p*31.))+(close_>0.?close_*(.0021*drawn(p)+.0008*(qn(p*58.+7.)-.5)):0.))+(1.-smoothstep(.0135,.0147,edge))*.0032*sqrt(max(0.,1.-r*r));}
  `,`
-  tw=texture2D(twill,at*vec2(11.)).rgb;float edge=trim.r*.1,px_=max(length(fwidth(at)),1e-5);
+  tw=texture2D(twill,at*vec2(11.)).rgb;float edge=trim.r*.1,px_=max(length(fwidth(at)),1e-5);close_=1.-smoothstep(.0015,.0045,px_);
   // The upper half of the sheet is the off side, the lower half the near side.
   float along=(at.x+.40)/1.0,down=clamp(abs(at.y)/.7,.03,.97);
   vec3 paint=mix(texture2D(art,vec2(1.-along,.5-.5*down)).rgb,texture2D(art,vec2(along,1.-.5*down)).rgb,step(at.y,0.));
@@ -93,9 +111,18 @@ function quilt(map:T.Texture,trim:T.Color,pattern:string,worn:readonly [number:b
   float tape_=smoothstep(.0006+px_,.0001,abs(edge-.0122))*min(1.,.0009/px_);
   diffuseColor.rgb=mix(paint,binding,bind_)*(1.+.34*(tw.b-.5))*(1.-.42*line_*line_)*(1.-.35*row_*(1.-mix(dash_,.5,far_)));diffuseColor.rgb*=1.-.28*tape_;
   diffuseColor.rgb*=1.-.45*smoothstep(.0026+px_,.0,off_)*(1.-on_)-.30*on_*smoothstep(.0007+px_,.0002,abs(off_+.0030))*min(1.,.0010/px_);
+  // The flag is embroidered: rows of thread that lie side by side across each colour, each row in a light of its own, and a
+  // border worked over the edge. The number is printed on oilcloth that has been in and out of the washing machine.
+  float flag_=on_*step(abs(at.y),.392),plate_=on_-flag_,hem_=on_*smoothstep(-.0036-px_,-.0030,off_);
+  float row2_=floor(at.x/.0042),lay_=qh(vec2(row2_,3.)),thread_=mix(.5+.5*sin(at.y*7400.+lay_*6.),.5,smoothstep(.00025,.0007,px_));
+  diffuseColor.rgb*=mix(1.,(.80+.13*lay_)*(.78+.32*thread_),flag_)*mix(1.,.93-.10*qn(at*34.)-.05*qn(at*160.),plate_);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.80,hem_*.7);
+  // The tape is woven in ribs from edge to edge. White tape is never white for long, least of all where it hangs beside the belly.
+  float rib_=mix(.5+.5*sin((at.x+at.y*.7)*5200.),.5,smoothstep(.0003,.0008,px_)),grey_=qn(at*vec2(26.,19.)+9.)*.55+qn(at*vec2(120.,90.))*.45;
+  diffuseColor.rgb*=mix(1.,(.90+.12*rib_)*(1.-.24*grey_*smoothstep(.12,.52,abs(at.y)))*.93,bind_);
   // A cloth that has been under a saddle: the lower rim holds a little dust.
   float dust_=smoothstep(.40,.60,abs(at.y))*qn(at*90.)*qn(at*14.+3.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.28,.215),.16*dust_);
- `,'roughnessFactor-=.16*bind_;',`
+ `,'roughnessFactor-=.16*bind_+.22*flag_+.20*plate_;',`
   float e_=trim.r*.1,g_=max(.0008,.7*length(fwidth(at)));vec2 ge_=vec2(dFdx(e_),dFdy(e_)),ax_=dFdx(at),ay_=dFdy(at);float det_=ax_.x*ay_.y-ax_.y*ay_.x;
   vec2 rise_=abs(det_)>1e-14?vec2(ay_.y*ge_.x-ax_.y*ge_.y,ax_.x*ge_.y-ay_.x*ge_.x)/det_:vec2(0.);rise_/=max(1.,length(rise_));
   vec2 slope_=vec2(stuffed(at+vec2(g_,0.),e_+rise_.x*g_)-stuffed(at-vec2(g_,0.),e_-rise_.x*g_),stuffed(at+vec2(0.,g_),e_+rise_.y*g_)-stuffed(at-vec2(0.,g_),e_-rise_.y*g_))/(2.*g_);
@@ -181,8 +208,8 @@ function padArt(k:Kit,cloth:T.Color){
   for(const [x,y] of [[178,440],[822,1140]]){
    c.save();c.translate(x,y)
    if(k.number>0){
-    c.fillStyle='#f7f7f4';c.beginPath();c.roundRect(-62,-40,124,80,9);c.fill();c.lineWidth=2.5;c.strokeStyle='rgba(20,24,34,.85)';c.stroke()
-    c.fillStyle='#14171f';c.font='bold 62px "Helvetica Neue",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(k.number),0,4)
+    c.fillStyle='#e6e4dc';c.beginPath();c.roundRect(-62,-40,124,80,9);c.fill();c.lineWidth=2.5;c.strokeStyle='rgba(20,24,34,.85)';c.stroke()
+    c.fillStyle='#14171f';c.font='bold 58px "Helvetica Neue",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(k.number),0,4,98)
    }
    if(k.team){c.translate(-30,-116);flag(c,k.team)}
    c.restore()
