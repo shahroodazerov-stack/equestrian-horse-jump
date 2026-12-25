@@ -151,9 +151,9 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   const e=events.filter(e=>e.type===H.Refusal&&e.tick<=s[0]).at(-1)!,[v=0,,far=9]=e.approach??[]
   // Metres to the best spot over the length of a stride at a slow canter.
   // He may have found his canter again a second later: then its swing comes back as it went. Who was asked for a canter and
-  // came at a walk did not run.
-  feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));feet.ran=wanted(ride,e.tick)>=3&&(version<26||v>2);feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=feet.ran?v:0
-  if(version>=strides&&c.mode!==2&&!e.side&&feet.ran)feet.held=halt(refused,v,far)
+  // came at a walk did not run. Once he stands and is sent on, the walk comes in by itself, not all of it in the tick in which this ends.
+  feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));const ran=wanted(ride,e.tick)>=3&&(version<26||v>2);feet.ran=ran&&(version<26||refused<1.1);feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=ran?v:0
+  if(version>=strides&&c.mode!==2&&!e.side&&ran)feet.held=halt(refused,v,far)
  }
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood,ran:fast,version})
