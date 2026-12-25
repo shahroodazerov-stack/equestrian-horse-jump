@@ -40,10 +40,10 @@ export const habits:readonly Habit[]=[
 // No two strides are alike. From the clock of the ride, so a replay has the same ones.
 export const alive=(t:number,who:number,k=0)=>1+.10*sin(5.93*t+1.9*who+2.1*k)+.07*sin(3.41*t+.7+who-1.3*k)
 // Which lead he sits on, -1 to 1. A change goes through the body in one stride: the hips
-// change over first, and nothing leaps when the number does.
-export const leadOf=(lead:number,changed:number|undefined,late=0)=>{const l=lead<0?-1:1,t=(changed??9)-late;return t>=.46?l:l*(2*smooth(t/.46)-1)}
+// change over first, and nothing leaps when the number does, also not when he changes again (earlier) before they have.
+export const leadOf=(lead:number,changed=9,late=0,earlier=9)=>(lead<0?-1:1)*(1+2*smooth((changed-late)/.46)-2*smooth((earlier-late)/.46))
 
-export type Riding={t:number,who:number,phase:number,gaits:Gaits,active:number,loaded:number,carriage:number,lead:number,changed?:number,field:boolean,own?:boolean}
+export type Riding={t:number,who:number,phase:number,gaits:Gaits,active:number,loaded:number,carriage:number,lead:number,changed?:number,earlier?:number,field:boolean,own?:boolean}
 export type Behind={
  roll:number,turn:number,across:number           // the pelvis on top of what the saddle does
  chestRoll:number,chestTurn:number               // against the way
@@ -54,10 +54,10 @@ export type Behind={
  flutter:number                                  // where the skirts are in their own beat
 }
 const WIDE=2*PI
-export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,changed,field,own:his}:Riding):Behind{
+export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,changed,earlier,field,own:his}:Riding):Behind{
  const h=habits[who]??habits[0];phase+=h.lead
  const {walk,trot,canter,gallop}=gaits,a=alive(t,who),b=alive(t,who,1)
- const hop=carriage*canter,light=gallop*(field?.72:.42),L=leadOf(lead,changed),late=leadOf(lead,changed,.12)
+ const hop=carriage*canter,light=gallop*(field?.72:.42),L=leadOf(lead,changed,0,earlier),late=leadOf(lead,changed,.12,earlier)
  const uneven=(l:number)=>l<0?h.left:1
  // Canter. The leading forefoot carries at .60 of the stride: that hip is lowest there, and
  // most in front a little sooner. The second wave makes the flat figure of eight.

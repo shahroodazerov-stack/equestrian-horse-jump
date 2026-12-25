@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
 import {sandOf} from './nature/arena-sand'
-import {floorAt,inside,sheet} from '../content/small'
 import type {Furrow} from './jump/stop'
+import {floorAt,inside,sheet} from '../content/small'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
