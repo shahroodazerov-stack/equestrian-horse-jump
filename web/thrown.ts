@@ -43,10 +43,10 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,depthWrite:false})
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{now,thrownMap:{value:sheet??null}})
-  shader.vertexShader=`attribute vec4 home,push,trait,tone;attribute float fall;uniform float now;varying vec2 cut;varying vec4 dye_;varying vec4 age_;varying vec2 roll_;\n`+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.vertexShader=`attribute vec4 home,push,trait,tone;attribute float fall;uniform float now;varying vec2 cut;varying vec4 dye_;varying vec4 age_,side_;varying vec2 roll_;\n`+shader.vertexShader.replace('#include <begin_vertex>',`
    float t=(now-home.w)/120.,kind=floor(trait.w),luck=fract(trait.w),a=t/trait.z;
    vec3 transformed=vec3(0.,-900.,0.);
-   cut=vec2(0.);dye_=vec4(0.);age_=vec4(0.);roll_=vec2(1.,0.);
+   cut=vec2(0.);dye_=vec4(0.);age_=vec4(0.);side_=vec4(0.);roll_=vec2(1.,0.);
    if(t>0.&&a<1.){
     float k=push.w,e=(1.-exp(-k*t))/k,weight=kind==12.?.35:9.81;
     vec3 c=home.xyz+push.xyz*e;c.y-=weight*(t-e)/k;
@@ -66,8 +66,10 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     if(c.y>home.y-fall-s*.8)transformed=c+R*o.x+U*o.y;
     cut=(vec2(mod(kind,4.),3.-floor(kind/4.))+position.xy*.496+.5)*.25;
     dye_=tone;age_=vec4(a,kind,luck,t);roll_=vec2(C,S)*vec2(1.,luck>.5?1.:-1.);
+    // Where in the cloud it flies: on which side, and how much of the cloud is still around it.
+    vec3 gone=c-home.xyz;side_=vec4(mat3(viewMatrix)*normalize(push.xyz*vec3(1.,.55,1.)+vec3(0.,1e-3,0.)),exp(-dot(gone,gone)*7.));
    }`)
-  shader.fragmentShader='uniform sampler2D thrownMap;varying vec2 cut;varying vec4 dye_,age_;varying vec2 roll_;float bead_,wet_;\n'+shader.fragmentShader
+  shader.fragmentShader='uniform sampler2D thrownMap;varying vec2 cut;varying vec4 dye_,age_,side_;varying vec2 roll_;float bead_,wet_,film_;\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`
     vec3 pic=texture2D(thrownMap,cut).rgb;
     float kind=floor(age_.y+.5),a=age_.x;wet_=kind<8.||kind==15.?1.:0.;
@@ -81,7 +83,9 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     if(kind>12.5)body*=1.-smoothstep(.86,1.,a);
     diffuseColor=vec4(dye_.rgb,dye_.a*body);
     // Thin films let the water behind show through. Beads are bright.
-    if(wet_>.5)diffuseColor.a*=kind<8.?mix(.13,1.,smoothstep(level+.05,level+.50,pic.r)):mix(.34,1.,smoothstep(level,level+.42,pic.r));
+    // A sheet is glass with bright ribs: between them it is as dark as what it mirrors.
+    film_=kind<4.?smoothstep(level+.06,level+.46,pic.r):kind<8.?smoothstep(level-.02,level+.36,pic.r):1.;
+    if(wet_>.5){diffuseColor.a*=kind<4.?mix(.16,.92,film_):kind<8.?mix(.20,1.,film_):mix(.34,1.,smoothstep(level,level+.42,pic.r));diffuseColor.rgb*=mix(vec3(.34,.38,.40),vec3(1.),film_);}
     if(diffuseColor.a<.012)discard;
     bead_=pic.r;`)
    .replace('#include <color_fragment>','')
@@ -93,10 +97,12 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     // splash against the sun shines. Sand and soil are lit as small solids.
     void RE_Thrown(const in IncidentLight light,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 K,const in PhysicalMaterial m,inout ReflectedLight sum){
      float d=dot(N,light.direction),on=max(0.,dot(-V,light.direction));
-     float solid=.16+.56*clamp(d*.7+.3,0.,1.),drop=.42+.38*clamp(d*.6+.4,0.,1.)+1.9*on*on*on*on;
+     float solid=.16+.56*clamp(d*.7+.3,0.,1.),drop=.07+.76*smoothstep(-.45,.85,d)+1.9*on*on*on*on;
+     // The side of the cloud that looks away from the sun lies in its own shade.
+     drop*=mix(1.,mix(.26,1.08,smoothstep(-.75,.55,dot(side_.xyz,light.direction))),.35+.65*side_.w);
      sum.directDiffuse+=light.color*m.diffuseColor*.31831*mix(solid,drop,wet_);
      float glint=pow(max(0.,dot(N,normalize(light.direction+V))),70.);
-     sum.directSpecular+=light.color*wet_*glint*.30*bead_;
+     sum.directSpecular+=light.color*wet_*glint*mix(.55,.30,film_)*bead_;
     }`)
    .replace('#include <lights_fragment_begin>',`
     #undef RE_Direct
@@ -104,7 +110,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     #include <lights_fragment_begin>
     #undef RE_Direct
     #define RE_Direct RE_Direct_Physical`)
-   .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=0.;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=wet_*(1.-film_)*.6;reflectedLight.indirectDiffuse*=mix(1.,mix(.80,.42,side_.w)*mix(.30,1.18,smoothstep(-.50,.62,normal.y)),wet_);')
  }
  mat.customProgramCacheKey=()=>'thrown'
  const mesh=new T.Mesh(g,mat)
@@ -126,7 +132,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   tone.setXYZW(i,col.r*shade,col.g*shade,col.b*shade,alpha)
   since=Math.min(since,tick);until=Math.max(until,tick+life*120)
  }
- const foam=linear(206,212,208),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(74,61,49),leaf=linear(92,116,48)
+ const foam=linear(200,210,213),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(74,61,49),leaf=linear(92,116,48)
  const {red,green,blue,damp}=harrow(site,loose),// Sand in the air is as dyed as the floor and shades itself.
   grain=linear(red,green,blue).multiply(new T.Color(...light as [number,number,number])).multiplyScalar(.98),clump=grain.clone().multiplyScalar(.74-.16*damp)
  const share=low?.45:1
@@ -158,9 +164,9 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    const w=.55+.45*Math.sqrt(l/3.8),side=.9+.42*U
    // The wall of the crown, thin and torn at its rim, leaning the way the leg pushed.
    times(13*w*Math.sqrt(l),a=>{const g=.55+.6*r();fly('sheet',Math.cos(a)*side*g+ahead*(.25+.35*r()),Math.sin(a)*side*g,U*(.34+.42*r()),1.5,.07+.03*l,.20+.055*l+.10*r(),.34+.26*r(),foam,.92+.25*r(),.70,.10)})
-   times(44*l,a=>{const g=.25+1.15*r();fly('drops',Math.cos(a)*side*g+ahead*(.15+.65*r()),Math.sin(a)*side*g,U*(.22+.72*r()**1.3),1.45,.045,.11+.18*r()**2,.95,foam,.72+.45*r(),.5+.36*r(),.09)})
-   times(76*l,a=>{const g=.2+1.7*r()**1.2;fly('drop',Math.cos(a)*side*g+ahead*(.1+.9*r()),Math.sin(a)*side*g,U*(.18+.95*r()**1.4),.7,.0026+.0074*r()**3,.0022,1.5,foam,1.,.92,.09)})
-   times(3.2*l,a=>{const g=.3+.7*r();fly('mist',Math.cos(a)*side*g+ahead*.3,Math.sin(a)*side*g,U*(.18+.25*r()),2.4,.12,.42+.28*r(),.6+.4*r(),foam,1.,.30,.08)})
+   times(32*l,a=>{const g=.25+1.15*r();fly('drops',Math.cos(a)*side*g+ahead*(.15+.65*r()),Math.sin(a)*side*g,U*(.22+.72*r()**1.3),1.45,.045,.13+.22*r()**2,.95,foam,.72+.45*r(),.55+.40*r(),.09)})
+   times(120*l,a=>{const g=.2+1.7*r()**1.2;fly('drop',Math.cos(a)*side*g+ahead*(.1+.9*r()),Math.sin(a)*side*g,U*(.18+.95*r()**1.4),.7,.0026+.0092*r()**2.4,.0024,1.5,foam,1.,.95,.09)})
+   times(2.4*l,a=>{const g=.3+.7*r();fly('mist',Math.cos(a)*side*g+ahead*.3,Math.sin(a)*side*g,U*(.18+.25*r()),2.4,.12,.42+.28*r(),.6+.4*r(),foam,1.,.13,.08)})
    return
   }
   // The bow wave of a leg that goes through: a low fan to both sides and ahead.
