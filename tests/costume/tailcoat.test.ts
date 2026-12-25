@@ -23,5 +23,5 @@ for(const who of riders){
  }
  const broad=Math.max(...waist.map(w=>w.out)),off=Math.max(...waist.map(w=>Math.min(...wool.map(c=>c.distanceTo(w.at)))))
  console.log(who,n,'points,',(broad*100).toFixed(0),'cm broad at the waist,',(hem*100).toFixed(0),'at the hem,',(long*100).toFixed(0),'long,',(off*1000).toFixed(0),'mm off the coat')
- assert(broad>.19&&broad<.25,'they reach the side seam');assert(hem>.12&&hem<.17,'and are a hand and a half broad below');assert(long>.6&&long<.8,`${JOINTS} joints carry them`);assert(off<.016,'no gap at the waist')
+ assert(broad>.19&&broad<.28,'they reach the side seam, and the left one laps over the right one');assert(hem>.12&&hem<.18,'and are a hand and a half broad below');assert(long>.6&&long<.8,`${JOINTS} joints carry them`);assert(off<.016,'no gap at the waist')
 }

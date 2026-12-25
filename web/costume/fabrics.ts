@@ -65,7 +65,7 @@ export const crook=`// Round the crook of the elbow the sleeve lies in rings: cl
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
 export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color,tailed=false){
- const look={rough:plain?.60:.82,sheen:plain?.24:.11,fibres:.4,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
+ const look={rough:plain?.60:.82,shine:plain?1:.5,sheen:plain?.24:.11,fibres:.4,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
@@ -132,13 +132,13 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
 }
 // The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
 export function tailcloth(tone:T.Color){
- return stuff({rough:.80,sheen:.11,fibres:.4,sheenRough:.55,sheenTone:pale(tone,.30)},{tone0:{value:tone}},'uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
-  tl=woven(${layer('wool')},at*23.).rgb;float edge=trim.r*.1,far_=body.y,over_=body.x;inside_=gl_FrontFacing?0.:1.;
+ return stuff({rough:.82,shine:.5,sheen:.11,fibres:.4,sheenRough:.55,sheenTone:pale(tone,.30)},{tone0:{value:tone}},'uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
+  tl=woven(${layer('wool')},at*23.).rgb;float far_=body.y,over_=body.x,edge=min(min(over_,.692-far_),over_/max(abs(body.z),.02)-over_);inside_=gl_FrontFacing?0.:1.;
   float p_=max(fwidth(edge),1e-5),hem_=smoothstep(.0007+p_,.0,abs(edge-.0080))*min(1.,.0011/p_)*step(.012,far_),seam_=smoothstep(.0016+fwidth(far_),.0,far_)+smoothstep(.0012+fwidth(far_),.0,abs(far_-.004))*.5;
   // The cloth falls in two or three soft folds that begin at the waist and open towards the hem.
   float un=nn(vec3(over_*21.,far_*5.,body.z*9.)),f_=folds(over_/.066+.8*un+far_*.6),down_=smoothstep(.02,.16,far_)*(1.-.45*smoothstep(.38,.60,far_))*(.55+.9*flap_.z);
-  float lead_=smoothstep(.0105,.0090,length(vec2(over_-.021,far_-.668)));
-  relief_=(.0024*f_*down_-.0005*hem_+.0010*lead_-.0010*seam_)*(1.-2.*inside_);
+  float lead_=smoothstep(.0130,.0050,length(vec2(over_-.021,far_-.668)));
+  relief_=(.0024*f_*down_-.0005*hem_+.0004*lead_-.0010*seam_)*(1.-2.*inside_);
   diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),(tone0*1.5+vec3(.010,.010,.012))*(1.+.10*(tl.b-.5)),inside_)*(1.-.16*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
  `,'roughnessFactor+=.10*(tl.b-.5)-.24*inside_;','normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.7*inside_)*exp(-length(fwidth(at))*560.));')
 }
