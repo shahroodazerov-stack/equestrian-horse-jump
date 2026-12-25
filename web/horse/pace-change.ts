@@ -129,7 +129,8 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   // and at the halt the neck, which had come up, goes on down past its place, and he blows.
   const hard=w*halts*smooth((v-1.6)/2.6),down=gait===0?w*halts*bump(stood-.35,.45,.15,1.0):0
   m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(stood-.55,.10,.10,.40)*(gait===0?w*halts:0);m.fetlock=Math.max(m.fetlock,.8*hard)
-  m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
+  // The noseband is closed: he gives in the jaw and does not gape. From .3 on the lips part.
+  m.jaw+=.09*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
  // The canter that fell apart without anybody asking for it, at any speed: for a moment he runs on into the trot
  // with his weight in front of him, the croup comes up and the neck goes down and out, and then he catches himself.

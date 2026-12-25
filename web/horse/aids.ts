@@ -155,10 +155,10 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // The lens of the game stands half a metre to the right of him, so what he does to the left has the
  // rider in front of it: there the neck goes farther round, and the quarters fall out more.
  const left=smooth(one*3);add(m,free*one,{bend:.62+.14*left,face:.42+.08*left,tilt:-.14-.05*left,swing:.105+.050*left,yaw:.050+.015*left,roll:-.030})
- add(m,free*Math.abs(one),{head:-.020,jaw:.30,neck:-.115,up:-.036})
+ add(m,free*Math.abs(one),{head:-.020,jaw:.22,neck:-.115,up:-.036})
  // The other fault of the hand: see Pull. The quarters go the other way than under one hard rein.
  const fell=w*loose,near=smooth(-loose*3);add(m,fell,{bend:-.50-.10*near,face:-.30-.06*near,tilt:.10,swing:.135,yaw:.060,aside:-.13,roll:.02});add(m,Math.abs(fell),{neck:-.050,jaw:.14,up:-.012})
- add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
+ add(m,free*both,{neck:.065,head:-.135,jaw:.13,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*(leaps*Math.cos(phase+.6)+steps_*Math.cos(2*phase+.6))
  // Back and quarters swing through: the whole broad rump rolls and goes over from one side to the other, once in

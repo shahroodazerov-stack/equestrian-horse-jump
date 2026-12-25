@@ -9,6 +9,7 @@ import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
 import {bare} from '../../show/honour/march'
+import {led} from '../../show/way-out'
 const {sin,cos}=Math
 // The simulation knows no ground outside the boards of a ring. He walks where it has
 // some, and is seen where he belongs.
@@ -37,7 +38,7 @@ export class Walk{
   run.j=0;this.pose.previous.set(s)
  }
  private ride(gait:number,heard:(e:RideEvent)=>void){
-  const {run}=this,s=run.s,c=empty();c[6]=run.rec.help
+  const {run}=this,s=run.s,c=empty();c[6]=led(run.version,run.rec.help)
   if(s[0]%12===0&&s[5]!==gait)c[5]=s[5]<gait?1:gait?2:4
   this.pose.previous.set(s);run.step(c,heard)
  }
