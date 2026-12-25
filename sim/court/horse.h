@@ -13,7 +13,7 @@
 // struct without pointers. Metres, kilograms, seconds, newtons, radians. Right is
 // positive. One step is 1/120 s.
 #pragma once
-#include "../world/solid.h"
+#include "../old/29/world/solid.h"
 namespace horse{
 using solid::least;using solid::most;using solid::within;using solid::root;using solid::positive;
 constexpr float dt=1.f/120,g=9.81f,mass=590,man=72,whole=mass+man;
