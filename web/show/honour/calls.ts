@@ -5,7 +5,7 @@
 import {landOf,type Told} from '../ring/announcer'
 import {classOf} from '../ring/classes'
 import type {Call} from '../ring/lines'
-import {full,lapping,type Cut} from './cuts'
+import {full,lapping,lasts,type Cut} from './cuts'
 import type {Honour} from './when'
 export const walk=13,first=.35
 // When the winner is called, if he calls only two.
@@ -25,6 +25,17 @@ export function calls(h:Honour,long:(call:Call,told:Told)=>number|undefined):Spo
  for(let i=h.in.length-1;i>=0;i--)add(i,h.in[i].place===1?shared?'shared':'winner':h.in[i].place===2?'second':'third')
  return out
 }
+// The rosette goes on, and then comes a hand up to the rider: five seconds. They are there where
+// the music waits for the picture and the lap has a piece of its own. The stand cheers for the
+// winner, and the hymn does not begin into it: from the name to the end so many seconds.
+export const given=5.2,roars=2.6
+export function slowly(h:Honour,cuts:readonly Cut[],said:readonly Spoken[]):Cut[]{
+ // Whoever has won sees the name of the second in the picture of all of them.
+ const names=h.in[h.mine].place===1&&said.length>2?1.2:0
+ const out=cuts.filter(q=>!lapping(q.shot)).map(q=>q.shot==='you'&&q.long<given?{...q,long:given}:q.shot==='line'?{...q,long:q.long+names}:{...q}),short=Math.max(0,...said.map(q=>q.until+roars))-lasts(out)
+ if(short>0)out.at(-1)!.long+=short
+ return out
+}
 // The shots before the lap for these calls. Whoever has won waits in a picture of their
 // own while the second is called. The others have it with their own name.
 export function shots(h:Honour,said:readonly Spoken[]):Cut[]{
@@ -35,7 +46,9 @@ export function shots(h:Honour,said:readonly Spoken[]):Cut[]{
  const [,second,winner]=said.map(q=>q.at-.25),rest=full.filter(q=>lapping(q.shot)),mine=h.in[h.mine].place===1?1:h.mine+1
  // The arm needs four seconds and a half.
  const bow=Math.min(winner+(mine===1?1:0),walk-4.6)
- const cuts:Cut[]=mine===1?[{shot:'line',long:second+1.5},{shot:'you',long:bow-second-1.5},{shot:'salute',long:walk-bow}]:
-  mine===2?[{shot:'line',long:second},{shot:'you',long:bow-second},{shot:'salute',long:walk-bow}]:[{shot:'you',long:second},{shot:'line',long:bow-second},{shot:'salute',long:walk-bow}]
+ if(mine===1)return [{shot:'line',long:second+1.5},{shot:'you',long:bow-second-1.5},{shot:'salute',long:walk-bow},...rest]
+ // Where there is time for it one sees the winner as close as you were, and then the salute.
+ const face=walk-7-second>=2.4?walk-7:bow,two=mine===2?['line','you'] as const:['you','line'] as const
+ const cuts:Cut[]=[{shot:two[0],long:second},{shot:two[1],long:face-second},...face<bow?[{shot:'winner',long:2.4}] as const:[],{shot:'salute',long:face<bow?4.6:walk-bow}]
  return [...cuts,...rest]
 }

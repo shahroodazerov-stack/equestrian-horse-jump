@@ -1,6 +1,7 @@
 // The bench of the builder who makes the jumps of open country: logs in their bark, sawn beams, stones, and the
 // turned, woven and sewn things that a course designer adds. Each is laid out here once and used by every body in
 // web/nature/fence-bodies.ts. All of it stays inside the height, spread and width that the judges measure.
+import {sizeOf} from './props'
 import * as T from 'three'
 import type {Gate} from '../../content/courses'
 import {rand,clip} from '../mesh'
@@ -164,5 +165,9 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
   // The top edge is rubbed pale where most horses go over, and there it carries scrapes.
   const rub=smooth(h-.11,h-.03,p[1])*smooth(w*.85,w*.25,abs(p[0]))*(brush?0:1)*clip(.5+bump(1.9,p[0]*5.3,p[2]*4));return [c[0]*(1+.30*rub),c[1]*(1+.22*rub),c[2]*(1+.10*rub)]
  }
- return {node,g,h,l,w,r,low,at,parts,k,brush,slim,deep,top,low0,log,beam,skew,stained,tri,patch,turned,disc,cask,carve,lid,sill,inside,aged,stone:(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6)=>rock(at,r,low,s,x,y,z,a,b,c,yaw,light,sharp)}
+ // A real thing in the body (web/nature/props.ts), drawn out to the length, height and depth it has to fill: c is the
+ // middle of its foot. False where only the far form is built or the scans are not there; then the bench builds it.
+ const things:{name:string,at:P,turn:number,size:readonly [number,number,number]}[]=[]
+ const real=(name:string,at:P,fill:readonly [number,number,number],turn=0)=>{const own=low?undefined:sizeOf(name);if(!own)return false;things.push({name,at,turn,size:[fill[0]/own[0],fill[1]/own[1],fill[2]/own[2]]});return true}
+ return {things,real,node,g,h,l,w,r,low,at,parts,k,brush,slim,deep,top,low0,log,beam,skew,stained,tri,patch,turned,disc,cask,carve,lid,sill,inside,aged,stone:(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6)=>rock(at,r,low,s,x,y,z,a,b,c,yaw,light,sharp)}
 }

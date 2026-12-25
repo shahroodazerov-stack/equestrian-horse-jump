@@ -3,6 +3,7 @@
 // is, and the strap waits for the cut behind the horse.
 import './shot.css'
 import {el} from '../ui'
+import {app,canvas} from '../app/state'
 export type Phase='alone'|'name'|''
 let phase:Phase=''
 export function air(next:Phase){
@@ -13,3 +14,11 @@ export function air(next:Phase){
 }
 // True from the first to the last picture that wants no graphics. The name card waits for it.
 export const onAir=()=>phase==='alone'
+// Somebody presses RIDE before the arena stands. What was drawn last is another place, so the
+// screen is dark until the first picture of this ride has been drawn.
+export function dark(){
+ if(document.getElementById('dark'))return
+ const d=document.createElement('div');d.id='dark';d.setAttribute('aria-hidden','true');canvas.after(d)
+ const look=()=>{if(app.screen==='riding'&&(app.startWait||app.presentation))requestAnimationFrame(look);else d.remove()}
+ requestAnimationFrame(look)
+}

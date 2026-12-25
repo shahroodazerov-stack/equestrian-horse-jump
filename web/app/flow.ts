@@ -70,6 +70,11 @@ function perform(a:string){
   if(['back','sheet','enter','padstart','pause'].includes(a))goOn()
   return
  }
+ // On the lap of honour the buttons of a controller are the reins, and one of them goes on.
+ if(app.lap&&a!=='cam'){
+  if(['back','enter','padstart','pause','onward'].includes(a))answer('onward')
+  return
+ }
  if(career.act(a))return
  if(app.screen==='stable'&&/^(fit-|mount\d|horse\d|pad(prev|next))/.test(a)){pressed(a);app.lastView=0;return}
  answer(a)

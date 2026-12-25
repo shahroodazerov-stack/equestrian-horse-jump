@@ -39,9 +39,6 @@ const gold=[
  [139,130,148],[146,137,155],[144,135,153],[152,143,162],[136,128,144],
  ...world.map(v=>v.gold)
 ]
-// Of the derbies that were drawn for their ring, by the number in their id.
-const drawn:Record<number,number[]>={105:[91,85,95]}
 export function goldTime(c:Course,horse:number){
- const n=Number(c.id.slice('challenge'.length))
- return (drawn[n]??gold[n])[horse]
+ return gold[Number(c.id.slice('challenge'.length))][horse]
 }

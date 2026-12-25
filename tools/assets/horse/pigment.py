@@ -31,18 +31,19 @@ top=np.where(fore,.735+.060*front-.035*out,.745+.075*np.abs(front)-.050*out)
 leg=ease(.185,-.175,y-top+.085*long_+.045*mid)*(y<1.06)
 dock=ease(.17,.03,np.hypot(x+.80,y-1.57))*ease(.09,.03,abs(z));crest=ease(.035,.008,abs(z)+.010*mid)*ease(.30,.44,x)*(ny>.25)*(x<1.13)
 dark=np.maximum.reduce([leg,.85*dock,.9*crest,old[:,0]*head])
+# The shade changes slowly. With clouds of a hand's breadth in it a clipped horse was suede.
 # Pale and thin-haired: flank, elbow, groin, inside of the limbs, under the belly.
-under=ease(.15,-.75,ny+.25*mid)*ease(.80,.93,y)*ease(.95,.70,x)
+under=ease(.15,-.75,ny+.04*mid)*ease(.80,.93,y)*ease(.95,.70,x)
 fold=.85*near((-.425,1.13),(.075,.16))+.55*near((-.40,1.36),(.12,.12));elbow=.8*near((.375,1.05),(.055,.10));groin=ease(-.05,.6,nz)*ease(.72,.92,y)*ease(1.28,1.05,y);breast=.45*near((.80,1.02),(.06,.10))
 seat=.55*near((-.955,1.22),(.05,.24))*ease(-.1,-.6,nx);gaskin=.35*near((-.62,.93),(.09,.10));throat=.45*near((1.0,1.70),(.07,.12))
-pale=np.clip(np.maximum.reduce([.62*under,fold,elbow,.9*groin,breast,seat,gaskin,throat])*(.86+.55*big+.20*mid),0,1)
+pale=np.clip(np.maximum.reduce([.62*under,fold,elbow,.9*groin,breast,seat,gaskin,throat])*(.95+.10*big),0,1)
 pale=pale*(1-head)+np.maximum(shade,0)*head
 # The back is darker, most along the spine and over the withers, less on the loins and the barrel.
 m=(abs(b.p[:,2])<.012)&(b.n[:,1]>.2)&(b.p[:,0]<1.2);bins=np.linspace(-.98,1.16,60);line=np.array([b.p[m&(abs(b.p[:,0]-c)<.03),1].max(initial=0) for c in bins]);line=np.interp(bins,bins[line>0],line[line>0])
 height=y-np.interp(x,bins,line)
-topline=ease(-.36,.0,height+.10*big+.03*mid)*(.5+.5*ease(.10,.80,ny))
+topline=ease(-.36,.0,height+.03*big)*(.5+.5*ease(.10,.80,ny))
 rump=.35*near((-.68,1.44),(.20,.13));neck=.35*near((.70,1.62),(.22,.14));blade=.22*near((.60,1.34),(.17,.13))
-sooty=np.clip(np.maximum(topline,np.maximum(rump,np.maximum(neck,blade))*(.8+.9*big)),0,1)*(1-pale)*np.where(x>1.0,.75*ease(1.26,1.02,x+.4*(1.95-y)),1)
+sooty=np.clip(np.maximum(topline,np.maximum(rump,np.maximum(neck,blade))*(.9+.12*big)),0,1)*(1-pale)*np.where(x>1.0,.75*ease(1.26,1.02,x+.4*(1.95-y)),1)
 sh=np.clip(pale-.9*sooty,-1,1)*(1-.0*dark)
 im=q.image(np.clip(dark,0,1),.5+.5*sh,old[:,2])
 Image.fromarray((im*255+.5).astype('u1')).save(path,quality=93,method=6);print('pigment',os.path.getsize(path)//1024,'KB')

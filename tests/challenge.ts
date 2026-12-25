@@ -1,22 +1,20 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {visit,mounts,stops,formerly} from '../content/circuit'
+import {visit,mounts,stops,coursesAt} from '../content/circuit'
 import {len} from '../content/courses'
 import {off} from '../content/distances'
 import {Run} from '../web/run'
 import {paceSections,Pace,goldTime} from '../content/pace'
 import {empty,nearest,followLine} from '../web/sim'
 import {checked,fresh} from '../web/vault'
-// The derbies of the first riding. One that was drawn for its ring since has a
-// test of its own, tests/riding/drawn.test.ts; the one before it stays for old rides.
-const challenges=stops.map((_,i)=>formerly(i)[3])
+const challenges=stops.map((_,i)=>coursesAt(i)[3])
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 assert.equal(challenges.length,stops.length)
 const routes=new Set<string>()
 // 1/2 and 2/2 ride half of the places and half of the delays each.
 const [part,parts]=(process.argv[2]??'1/1').split('/').map(Number),mine=(i:number)=>i%parts===part-1
 for(const [i,c] of challenges.entries()){
- assert.equal(formerly(i)[3],c)
+ assert.equal(coursesAt(i)[3],c)
  assert(c.len>=830&&c.g.length>=23&&c.g.some(g=>g.k===2))
  assert(c.g.some(g=>g.part===3))
  const zones=paceSections(c)

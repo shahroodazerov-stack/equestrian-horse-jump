@@ -11,6 +11,7 @@ A canter is three beats and a silence, and so is the theme: three steps and a br
 | Way in, small show | `opening-small.mp3` | 7.6 s | clarinet, plucked strings, harp | The same at a show with small stands |
 | Prize-giving | `prize.mp3` | 29 s, the lap from 13.0 | all, with timpani | The ceremony |
 | Hymn | `hymn.mp3` | 15.6 s | horns alone, then all, with timpani | For the winner, while the stand is quiet |
+| Arrival | `arrival.mp3` | 16.4 s | a harp and one held note, a horn far away, then everybody | The first time one opens a show. It opens at 6.8 s and lands at 12.2 s with the letters of the page |
 | Lap of honour | `lap.mp3` | 53 s, goes round from bar 28 to bar 4 | all | The lap that you ride yourself |
 | Sting | `sting.mp3` | 1.5 s | harp | The wipe before the decisive fence |
 
@@ -35,6 +36,8 @@ Everything lies in `web/music`.
 | `songs.under(seconds)` | A voice speaks: 8 dB softer for so long, then back |
 | `songs.end(seconds)` | Fades out and lets go |
 | `songs.playing` | The name of what sounds, or nothing |
+
+`arrivalMusic(marks)` in `feature.ts` goes with the first pictures of a show. The menu waits until its last chord has landed and begins under it. What it gives back stops it.
 
 `hymn()` and `lapMusic()` in `feature.ts` are for whoever films the prize-giving. The first gives back its length and keeps the stand quiet. The second goes round, the stand claps with it for the first minute, and what it gives back ends the lap: the closing bar comes with the next bar line, and its chord rings. The circle is cut where the same four bars stand on both sides, and the player lets them overlap for 0.07 s.
 

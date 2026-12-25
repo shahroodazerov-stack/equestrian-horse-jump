@@ -51,6 +51,11 @@ export const swell=`
   vec2 d=R.xy-c,q=vec2(dot(d,ax.xy),dot(d,ax.zw));float e=dot(q,q);if(e>6.||work<=0.)return;
   float on=work*smoothstep(-.25,.60,faces),g=exp(-1.15*e);
   flexUp+=high*on*g;flexSlope-=high*on*2.3*g*(q.x*ax.xy+q.y*ax.zw);flexAt+=on*exp(-.6*e);}
+ // Slack flesh does not only go up and down as a whole: a shiver runs over it, with crests a hand apart.
+ // A muscle that is hard at that moment lets none through.
+ void shiver_(vec3 R,vec2 c,vec2 r,float shake,vec2 way){
+  vec2 d=R.xy-c,q=d/r;float e=dot(q,q);if(e>5.||shake==0.)return;
+  float g=.62*shake*exp(-e)*(1.-.75*min(1.,flexAt)),a=dot(d,way);flexUp+=g*sin(a);flexSlope+=g*cos(a)*way;}
  float loose_(vec3 R,vec2 c,vec2 r){vec2 q=(R.xy-c)/r;return exp(-dot(q,q));}
  void swell(vec3 R,vec3 N){
   flexUp=flexAt=0.;flexSlope=vec2(0.);flexMove=vec3(0.);flexN=N;
@@ -61,6 +66,8 @@ export const swell=`
   if(R.x>.38){
 ${lobes.filter(l=>l[1]>0).map(lobe).join('')}  }else if(R.x<-.3){
 ${lobes.filter(l=>l[1]<0).map(lobe).join('')}  }
+  if(R.x<-.5)shiver_(R,vec2(-.80,1.20),vec2(.19,.24),mix(muscleWork[${shakeAt('quartersLeft')}],muscleWork[${shakeAt('quartersRight')}],right),vec2(26.,68.));
+  else if(R.x>.38&&R.x<.9)shiver_(R,vec2(.56,1.19),vec2(.16,.17),mix(muscleWork[${shakeAt('armLeft')}],muscleWork[${shakeAt('armRight')}],right),vec2(-30.,66.));
   // The groove along the middle of the breast stays.
   float mid=R.x>.38?smoothstep(.004,.045,abs(R.z)):1.;flexUp*=free*mid;flexSlope*=free*mid;flexAt=min(1.,flexAt*free);
   flexMove=N*flexUp;

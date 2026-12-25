@@ -52,12 +52,13 @@ def both(fn):
                 o=J['R'+j[1:]] if j[0]=='L' and 'R'+j[1:] in J else J['L'+j[1:]] if j[0]=='R' and j[1:] in LEFT else i;w[:,o]+=a['w'][:,i]
             parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,run=a['run'],g=a['g'],s=a['s']))
 LEFT={k[1:] for k in J if k[0]=='L' and 'R'+k[1:] in J}
-def spline(pts,n=None,step=.006,closed=False):
+def spline(pts,n=None,step=.006,closed=False,once=False):
+    """once: a closed line that ends where it began, and does not run on over its first stretch."""
     pts=np.asarray(pts,float)
     if closed:pts=np.vstack([pts[-2:],pts,pts[:3]])
     else:pts=np.vstack([2*pts[0]-pts[1],pts,2*pts[-1]-pts[-2]])
     o=[]
-    for i in range(1,len(pts)-2-(1 if closed else 0) if not closed else len(pts)-3):
+    for i in range(1,len(pts)-(4 if once else 3 if closed else 2)):
         a,b,c,e=pts[i-1:i+3];t=np.linspace(0,1,24,endpoint=False)[:,None];o.append(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-e)*t*t+(-a+3*b-3*c+e)*t**3))
     o=np.vstack(o+([] if closed else [pts[-2][None]]));s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.vstack([o,o[:1]]) if closed else o,axis=0),axis=1))];L=s[-1];n=n or max(4,int(round(L/step)));u=np.linspace(0,L,n,endpoint=not closed);oo=np.vstack([o,o[:1]]) if closed else o
     return np.stack([np.interp(u,s,oo[:,k]) for k in range(3)],1)
@@ -79,22 +80,25 @@ def smooth(a,s,closed=False):
 def grid(nu,nv,closed=False):
     a=np.arange(nu*nv).reshape(nu,nv);i=np.arange(nu if closed else nu-1);j=(i+1)%nu;A,B,C,D=a[i][:,:-1],a[j][:,:-1],a[j][:,1:],a[i][:,1:]
     return np.vstack([np.c_[A.ravel(),B.ravel(),C.ravel()],np.c_[A.ravel(),C.ravel(),D.ravel()]])
-def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.,held=None):
+def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.,held=None,sink=None):
     """A band with bevelled edges. pad raises the middle like a stuffed noseband.
-    held gives the weights of a ring at one end and which end that is."""
+    held gives the weights of a ring at one end and which end that is. sink: the sides are stuffed, too,
+    and go down so far. pad may change along the way: a function of 0 to 1."""
     x,nn=settled if settled else settle(spline(pts,n,step,closed),lift,closed,taut);nu=len(x)
     t=unit(np.roll(x,-1,0)-np.roll(x,1,0)) if closed else unit(np.gradient(x,axis=0));nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=np.cross(t,nn)
+    if sink:nn=unit(gaussian_filter1d(nn,7,axis=0,mode='wrap' if closed else 'nearest'));nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=np.cross(t,nn)
     w=np.broadcast_to(np.asarray(width,float),(nu,)).copy()
     if taper is not None:w=w*taper(np.linspace(0,1,nu))
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(x,axis=0),axis=1))]+u0
     # columns: under edge, side, top..., side, under edge
-    top=np.linspace(-1,1,9 if fold else 5);bev=min(.0012,thick*.4);V=np.r_[-1,-1,top*(1-bev/(np.mean(w)/2)),1,1];H=np.r_[-.0006,thick-bev,np.full(len(top),thick)+pad*(1-top**2)**.7,thick-bev,-.0006]
+    top=np.linspace(-1,1,9 if fold else 5);bev=min(.0012,thick*.4);V=np.r_[-1,-1,top*(1-bev/(np.mean(w)/2)),1,1];up=(pad(np.linspace(0,1,nu)) if callable(pad) else np.full(nu,float(pad)));swell=np.r_[0,0,(1-top**2)**.7,0,0];H=np.r_[-.0006,thick-bev,np.full(len(top),thick),thick-bev,-.0006]
     pos=x[:,None]+b[:,None]*(V[None,:,None]*w[:,None,None]/2)
     if fold:
-        c,cn,sd=near(pos.reshape(-1,3));sd=sd.reshape(nu,-1);need=np.clip(lift*.8-sd,0,.03);need=gaussian_filter(need,(2,.8),mode=('wrap' if closed else 'nearest','nearest'));cn=cn.reshape(nu,-1,3)
+        c,cn,sd=near(pos.reshape(-1,3));sd=sd.reshape(nu,-1);need=np.clip(lift*.8-sd,0,.03);need=gaussian_filter(need,(9,2.5) if sink else (2,.8),mode=('wrap' if closed else 'nearest','nearest'));cn=cn.reshape(nu,-1,3)
         # let the edges follow the skin where it falls away a little
-        fall=np.clip(sd-lift,0,.004)*np.abs(V)[None]**2*.8;pos=pos+nn[:,None]*(need-fall)[...,None]
-    pos=pos+nn[:,None]*H[None,:,None];nv=len(V);g=grid(nu,nv,closed)
+        fall=0*sd if sink else np.clip(sd-lift,0,.004)*np.abs(V)[None]**2*.8;pos=pos+nn[:,None]*(need-fall)[...,None]
+    if sink:H[[0,-1]]=-sink;pos[:,[0,-1]]=x[:,None]+(pos[:,[0,-1]]-x[:,None])*(1-.0022/(np.mean(w)/2))
+    pos=pos+nn[:,None]*(H[None]+up[:,None]*swell[None])[...,None];nv=len(V);g=grid(nu,nv,closed)
     if ((np.cross(pos[1,3]-pos[0,3],pos[0,5]-pos[0,3]))*nn[0]).sum()<0:g=g[:,::-1]
     uv=np.stack([np.repeat(s[:,None],nv,1),V[None]*w[:,None]/2],-1).reshape(-1,2);col=np.stack([np.clip(w[:,None]/2*(1-abs(V))[None]/.1,0,1),np.full((nu,nv),stitch),np.ones((nu,nv)),np.full((nu,nv),shade)],-1).reshape(-1,4)
     ww=weights(x-nn*lift,only)

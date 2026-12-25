@@ -12,11 +12,11 @@ import {noiseShader,wildSheets} from './wild-ground'
 
 // span: half the view in radians, near and far: the first ring and the last in metres, all three as in the tools.
 // from: the middle of the rings and a point in the direction of the mountain. haze: how thick the air is there.
-// stone: how rough bare ground looks. breath: steam that leaves the summit, in metres.
-type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,breath?:{wide:number,high:number},from:(r:Relief)=>[[number,number],[number,number]]|undefined}
+// stone: how rough bare ground looks. ends: where the survey, cut off at both sides, begins to sink into the plain (tools/assets/terrain/around.ts). breath: steam that leaves the summit, in metres.
+export type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,ends?:number,breath?:{wide:number,high:number},from:(r:Relief)=>[[number,number],[number,number]]|undefined}
 const middle=(r:Relief):[number,number]=>[r.box.x+r.box.z/2,-(r.box.y+r.box.w/2)],towards=(p:readonly number[],deg:number,far:number):[number,number]=>[p[0]+far*Math.sin(deg*Math.PI/180),p[1]+far*Math.cos(deg*Math.PI/180)]
-const lands:Record<string,Range>={
- alps:{file:'glacier',span:1.42,near:560,far:3500,haze:6.2,stone:.8,from:r=>{const w=wallOf(r);return w&&[w.at(0,0) as [number,number],w.at(0,-10) as [number,number]]}},
+export const lands:Record<string,Range>={
+ alps:{file:'glacier',span:1.42,near:560,far:3500,haze:6.2,stone:.8,ends:.72,from:r=>{const w=wallOf(r);return w&&[w.at(0,0) as [number,number],w.at(0,-10) as [number,number]]}},
  // Asama stands at the end of the first avenue, a hand's breadth to the right of the rider.
  blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,breath:{wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
  heather:{file:'atholl-near',span:1.15,near:940,far:4200,haze:3.0,stone:.30,from:r=>[middle(r),towards(middle(r),226,2700)]}

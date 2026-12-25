@@ -1,9 +1,11 @@
 // Photograph saddlery and clothes on the pair in canter, without a venue.
 //   node tools/shoot/kit.mjs OUT.jpg COLS "light:view[:field=value]..." ...
 // light low high cloud night. Views stand in kit-page.ts: whole follow saddle cantle pommel seat girth iron
-// bridle bit poll face breast hands legs hind jacket chest back flank thigh eyes, or x,y,z,x,y,z,fov (ahead, up, off side).
+// bridle bit poll face breast hands legs hind jacket chest back flank thigh, from the saddle eyes fists sleeve, or x,y,z,x,y,z,fov (ahead, up, off side).
 // Fields belong to the horse, with r. in front to the rider: leather=black, r.jacket=101f3d. Also tick=, mode=, mount=,
-// hide=REGEX for meshes that are left out. WHO=0 to 5, LOW=1, W=, H=, FRAMES=, EACH=dir keeps single pictures.
+// hide=REGEX for meshes that are left out. WHO=0 to 5, LOW=1, W=, H=, FRAMES=, EACH=dir keeps single pictures,
+// BONES=FILE writes the matrices of the rider's joints in each picture.
+// over=.5 shows the pair in the air, from take-off (0) to landing (1); the lens rises with the rider's seat.
 // It serves itself and keeps the page: `node tools/shoot/kit.mjs --stop` ends that.
 import {chromium} from 'playwright'
 import {createServer as listen,connect} from 'node:net'
@@ -46,11 +48,12 @@ if(args[0]==='--serve'){
  const [out,cols,...asked]=args,W=Number(process.env.W||760),H=Number(process.env.H||570),frames=Number(process.env.FRAMES||4),who=Number(process.env.WHO||0),low=process.env.LOW==='1'
  const shots=asked.map(s=>{
   const [light,view,...rest]=s.split(':'),o={tick:500,frames,mode:0,mount:0,horse:{},rider:{}}
-  for(const q of rest){const i=q.indexOf('='),k=q.slice(0,i),v=q.slice(i+1),value=/^[0-9a-f]{6}$/.test(v)?'#'+v:v;if(k==='tick'||k==='mode'||k==='mount')o[k]=+v;else if(k==='hide')o.hide=v;else if(k.startsWith('r.'))o.rider[k.slice(2)]=k==='r.number'?+v:value;else o.horse[k]=value}
+  for(const q of rest){const i=q.indexOf('='),k=q.slice(0,i),v=q.slice(i+1),value=/^[0-9a-f]{6}$/.test(v)?'#'+v:v;if(k==='tick'||k==='mode'||k==='mount')o[k]=+v;else if(k==='hide')o.hide=v;else if(k==='over')o.over=+v;else if(k.startsWith('r.'))o.rider[k.slice(2)]=k==='r.number'?+v:value;else o.horse[k]=value}
   return [light,/^-?[\d.]+,/.test(view)?view.split(',').map(Number):view,o]
  })
  const t0=Date.now();c.write(JSON.stringify({W,H,who,low,shots})+'\n');let text='';for await(const d of c)text+=d
  const got=JSON.parse(text);for(const l of got.log??[])console.log(l);if(got.error){console.log('FAILED',got.error);process.exit(1)}
+ if(process.env.BONES)writeFileSync(process.env.BONES,JSON.stringify(got.shots.map(q=>q.bones)))
  if(process.env.EACH){mkdirSync(process.env.EACH,{recursive:true});got.shots.forEach((q,i)=>writeFileSync(`${process.env.EACH}/${asked[i].split(':').slice(0,2).join('-').replaceAll(',','_')}.jpg`,Buffer.from(q.png,'base64')))}
  // Put the sheet together without a second browser.
  writeFileSync('/tmp/kit-sheet.json',JSON.stringify({out:resolve(out),cols:Math.min(+cols,shots.length),W,H,shots:got.shots.map(q=>q.png)}))

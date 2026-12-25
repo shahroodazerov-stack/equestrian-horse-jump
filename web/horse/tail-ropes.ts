@@ -4,7 +4,8 @@
 //
 // A pendulum remembers. So that a replay may still run backwards and be looked at slowly:
 // - the ropes go on in whole ticks, and between two of them the picture is drawn between two;
-// - the last seconds are kept, and one step back is taken out of them;
+// - the last seconds are kept, and one step back is taken out of them. The outer hair is laid along the
+//   ropes as they were up to a fifth of a second ago, so it comes after the core and the tail parts;
 // - after a leap in time they start from what is known of this tick alone: they are hung up a
 //   while ago and he takes the strides, or the jump, up to here once more, roughly. So the first
 //   picture shows a tail in motion, and the same one every time.
@@ -46,12 +47,14 @@ export function horseOf(dock:T.Object3D):{root:T.Object3D,body:T.SkinnedMesh}|un
 }
 
 // Everything the ropes are told, as one row of numbers, so that it can be taken between two pictures.
+// How far back the outer hair may lag behind the core: so many ticks, and a line of all ropes for every second one.
+export const LATE=24,STEP=2,lates=LATE/STEP+1
 const AT=0,ALONG=3,UP=6,PLACE=9,SWING=14,ROUND=16,rounds=flesh.length+1,size=ROUND+7*rounds,knots=3*ropes*points
 type Kept={tick:number,clock:number,row:Float64Array,line:Float32Array,mood:Float64Array,hair:ReturnType<Tail['save']>}
 export type Breeze=(seconds:number)=>readonly [x:number,v:number]
 // What came before this tick, as far as this tick tells: how much higher the dock was so many seconds ago.
 export type Before=(ago:number)=>number
-export type Asked={at:T.Vector3,along:T.Vector3,up:T.Vector3,speed:number,turn:number,long:number,swing:number,wet:number,fence:number,before:Before}
+export type Asked={at:T.Vector3,along:T.Vector3,up:T.Vector3,speed:number,turn:number,long:number,swing:number,wet:number,fence:number|undefined,before:Before}
 
 export function hangingRopes(dock:T.Object3D,air?:Breeze){
  const horse=horseOf(dock),module=worldModule();if(!horse||!module)return
@@ -61,7 +64,7 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
  const pelvis=bone('Pelvis'),croup=ballOn(skin)
  const frame=new T.Matrix4(),local=new T.Matrix4(),back=new T.Matrix4(),place=new T.Matrix4(),p=new T.Vector3(),q=new T.Vector3()
  const past:Kept[]=[];let now=NaN,row:Float64Array=new Float64Array(size),mood:Float64Array=new Float64Array(6),fresh=true,scale=1
- const line=new Float32Array(knots)
+ const lines=Array.from({length:lates},()=>new Float32Array(knots))
  // From one picture to the next in the same row of numbers.
  const between=(a:Float64Array,b:Float64Array,f:number)=>abs(a[PLACE+3]-b[PLACE+3])>2?b:b.map((x,i)=>a[i]+(x-a[i])*f)
  const pull=(r:Float64Array,long:number,wind:readonly number[],speed:number)=>{
@@ -77,7 +80,8 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
    fresh=!last||!(abs(tick-last.tick)<=30)
    if(!fresh&&tick<last!.tick){
     while(past.length&&past.at(-1)!.tick>tick)past.pop()
-    const e=past.at(-1);if(e){tail.restore(e.hair);row=e.row.slice();mood=e.mood.slice();now=e.clock}else fresh=true
+    // With too little left of what came before, nobody knows how far the outer hair hangs behind.
+    const e=past.at(-1);if(e&&tick-past[0].tick>=LATE){tail.restore(e.hair);row=e.row.slice();mood=e.mood.slice();now=e.clock}else fresh=true
    }
    if(fresh){past.length=0;mood.fill(0);feels.forEach((x,i)=>mood[2*i]=x);now=clock}
    const dt=max(0,clock-now)
@@ -110,23 +114,30 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
      r[AT+1]+=a.before(ago);r[PLACE]-=a.speed*ago*sin(m);r[PLACE+2]-=a.speed*ago*cos(m);r[PLACE+3]=y;r[SWING]*=.4;return r
     }
     // Long ago he stood in the wind of his own speed, and from there he comes here.
-    for(let i=N;i>=0;i--)tail.to(tick-EACH*i,pull(i?then(EACH*i/120):to,long,wind(clock-EACH*i/120),a.speed))
-    row=to;now=clock;keep(tick,clock)
+    for(let i=N;i>=0;i--){
+     row=i?then(EACH*i/120):to;tail.to(tick-EACH*i,pull(row,long,wind(clock-EACH*i/120),a.speed))
+     if(EACH*i<=LATE+2*EACH)keep(tick-EACH*i,clock-EACH*i/120)
+    }
+    now=clock
    }else if(tick>past.at(-1)!.tick){
     const f=clip((tick/120-now)/max(1e-6,clock-now)),r=between(row,to,f)
     tail.to(tick,pull(r,long,wind(clock),a.speed));row=to;now=clock
     const kept=row;row=r;keep(tick,clock);row=kept
    }else{row=to;now=clock}
-   // One tick late, so that slow motion runs evenly.
-   const b=past.at(-1)!,o=past.at(-2)??b,f=b===o?1:clip((clock*120-1-o.tick)/(b.tick-o.tick))
-   for(let i=0;i<knots;i++)line[i]=o.line[i]+(b.line[i]-o.line[i])*f
-   // The root has gone on since then: the hair near it goes along.
-   const dx=to[0]-(o.row[0]+(b.row[0]-o.row[0])*f),dy=to[1]-(o.row[1]+(b.row[1]-o.row[1])*f),dz=to[2]-(o.row[2]+(b.row[2]-o.row[2])*f)
+   // One tick late, so that slow motion runs evenly. And then as it was a little earlier, step by step:
+   // the hair on the outside comes after the core.
    back.copy(local).invert()
-   for(let r=0;r<ropes;r++)for(let j=0;j<points;j++){const i=3*(points*r+j),w=(1-j/(points-1))**2;line[i]+=dx*w;line[i+1]+=dy*w;line[i+2]+=dz*w}
-   calm(line,ropes,points,a.speed/scale,a.fence)
-   for(let i=0;i<knots;i+=3)q.fromArray(line,i).applyMatrix4(back).toArray(line,i)
-   return line
+   let at=past.length-1
+   for(let k=0;k<lates;k++){
+    const when=clock*120-1-STEP*k,line=lines[k];while(at>1&&past[at-1].tick>when)at--
+    const b=past[at],o=past[at-1]??b,f=b===o?1:clip((when-o.tick)/(b.tick-o.tick))
+    // The root has gone on since then: the hair near it goes along.
+    const dx=to[0]-(o.row[0]+(b.row[0]-o.row[0])*f),dy=to[1]-(o.row[1]+(b.row[1]-o.row[1])*f),dz=to[2]-(o.row[2]+(b.row[2]-o.row[2])*f)
+    for(let r=0;r<ropes;r++)for(let j=0;j<points;j++){const i=3*(points*r+j),w=(1-j/(points-1))**2;q.set(o.line[i]+(b.line[i]-o.line[i])*f+dx*w,o.line[i+1]+(b.line[i+1]-o.line[i+1])*f+dy*w,o.line[i+2]+(b.line[i+2]-o.line[i+2])*f+dz*w).toArray(line,i)}
+    if(a.fence!==undefined)calm(line,ropes,points,a.speed/scale,a.fence)
+    for(let i=0;i<knots;i+=3)q.fromArray(line,i).applyMatrix4(back).toArray(line,i)
+   }
+   return lines
   }
  }
 }

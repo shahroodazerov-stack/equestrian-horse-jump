@@ -155,7 +155,7 @@ export function stop(t:number,a:number):Part{
  const sit=bell(t,.20,.32,.50),high=bell(t,.17,.55,.70),shut=bell(t-.10,.18,.45,.60)
  return {
   tuck:.27*a*sit,sink:.085*a*sit,arch:-.008*a*high,chest:.060*a*high,pitch:.085*a*sit,up:-.020*a*sit,
-  neck:.30*a*high,head:.10*a*high,ears:both(a*(-.75*bell(t,.10,.16,.30)+1.2*bell(t-.45,.25,.6,.6))),
+  neck:.285*a*high,head:.10*a*high,ears:both(a*(-.75*bell(t,.10,.16,.30)+1.2*bell(t-.45,.25,.6,.6))),
   jaw:.65*a*bell(t-.05,.13,.30,.45),white:.8*a*sit,lid:-.6*a*sit,nostril:.9*a*high,puff:a*bell(t-.95,.05,.12,.35),clamp:a*shut
  }
 }
@@ -259,7 +259,10 @@ export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly
 // under him, hollow on the right), turn (nose to the left) and tilt (nose up) in radians. All of it
 // is in the matrix that carries the saddle already; hips and loin of a rider need it in numbers.
 export type Back={rise:number,push:number,roll:number,side:number,turn:number,across:number,tilt:number}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,touched?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
+// The rider on foot beside the horse: his joints in the world, where the irons hang, where he
+// holds each rein, and what his face does. See web/career/last/afoot.ts.
+export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,touched?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

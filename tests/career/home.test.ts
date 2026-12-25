@@ -29,6 +29,7 @@ import {things} from '../../web/home/gear'
 import {standsAt} from '../../web/home/people'
 import {beside} from '../../web/view/beside'
 import {bestKey,checked,fresh,type Ride} from '../../web/vault'
+import {stamp} from '../../web/rivals'
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const close=(a:number,b:number,by:number,what:string)=>ok.ok(Math.abs(a-b)<by,`${what}: ${a} and ${b}`)
 
@@ -119,6 +120,11 @@ console.log({gaps,guests,lines,later,rides,wide});ok.ok(gaps>50&&lines>gaps*.7&&
  ok.deepEqual(atHomeWith(won.m,won.d.who.id),[1,0]);ok.deepEqual(atHomeWith(lost.m,won.d.who.id),[0,1]);ok.deepEqual(atHomeWith(tie.m,won.d.who.id),[0,0])
  // They remember it, and by the spring they are over it.
  const before=start(),now=K.now(before.c),mood=(m:Memory,at=now)=>warmth(m,'luana',at).n;ok.ok(mood(won.m)<mood(before.m)&&mood(lost.m)>mood(before.m));close(mood(won.m,now+30),mood(before.m,now+30),.11,'after half a year')
+ // The second go is on the horse of the first, and that is a little tired by then.
+ {const {c,m,p,d}=go(end(0,32.3)),h=c.state!.horses.find(h=>h.id===d.h.id)!;h.fresh=42;ok.equal(duelOf(c,m,p,true)?.h.id,h.id,'The button for one more leads to a ride')}
+ // Whoever is lame today and back next week has somebody to wait for all the same.
+ {const {c,m,p}=start(),y=c.state!,stop=p.stops.find(q=>q.week>=y.week)!,week=(until:number)=>{for(const h of y.horses){h.hurt={k:'rest',until:stamp(c.season,until)};h.fresh=90}return weeksOf(c,m,p,false)?.list.find(e=>e.k==='guest')?.week}
+  ok.ok(stop.week-y.week>1);ok.equal(week(y.week+1),y.week+1);ok.equal(week(stop.week),undefined,'And nobody comes to a horse that is lame until the show')}
  // One more: it is for the same again, so whoever lost has it back. Both goes are kept, and
  // they stand on the page as one Thursday.
  const {c,m,p}=near,cash=c.cash,d=duelOf(c,m,p,true)!;ok.equal(d.course.id,near.d.course.id);ok.notEqual(d.seed,near.d.seed)

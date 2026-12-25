@@ -111,5 +111,3 @@ The study replays compare two or three rides at the same instant, among them the
 ## Sound, sight and comfort
 
 Captions name the bell, a fallen rail, a refusal and the applause, and mark each stride. High contrast puts solid plates behind all text. The colours for pace are safe for the common kinds of colour blindness and always come with a word or a sign. Reduced motion keeps the camera steady. The size of the graphics while riding and of the text in the menus can be set in **Settings → Display**.
-
-The help for turns brings a quiet hand (`web/ride/steady.ts`). While the player steers roughly along the line it takes away half of what they are beside it. It never turns a horse the player does not turn, it lets go after half a second of steering plainly elsewhere, and with the switch off it is gone. What is written down in a ride is the steering that came out, so replays need nothing new.
