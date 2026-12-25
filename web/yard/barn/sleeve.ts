@@ -63,9 +63,51 @@ let laid:Partial<Record<Cloth,Laid>>={},asked:Promise<void>|undefined
 export function readFolds(b:ArrayBuffer){
  const all=new Int16Array(b),n=4*(net.rows+1)*net.ring,one=net.rows+1+n*net.bends.length;if(all.length!==2*one)throw Error('Not the folds of a sleeve')
  const read=(from:number):Laid=>({mean:Float32Array.from(all.subarray(from,from+net.rows+1),x=>x/1e4),at:net.bends.map((_,e)=>Float32Array.from(all.subarray(from+net.rows+1+e*n,from+net.rows+1+(e+1)*n),(x,i)=>i%4<3?x/1e5:x/255))})
- laid={wool:read(0),quilt:read(one)}
+ laid={wool:worn_(read(0)),quilt:read(one)};return laid as Record<Cloth,Laid>
 }
-export const loadFolds=()=>asked??=fetch('./stable/sleeve.bin').then(r=>{if(!r.ok)throw Error('No folds');return r.arrayBuffer()}).then(readFolds).catch(()=>{asked=undefined})
+// The cloth that was laid on the arm knows nothing of what a jumper has been through. Its folds ran round
+// him in rings from one side to the other, side by side, and the upper arm was as smooth as a ball. Wool that
+// is worn every day breaks: a fold is high in one place and lost a hand's breadth farther on, and over the
+// arm there are short ones, bent like a sickle, that lean this way and that, and some that fork.
+const grain=(()=>{const d=rand(613),t=Float32Array.from({length:4096},d),at=(x:number,y:number,z:number)=>t[(x*73+y*179+z*283)&4095];return (x:number,y:number,z:number)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),f=soft(x-i),g=soft(y-j),h=soft(z-k),l=(a:number,b:number)=>mix(at(i,j+a,k+b),at(i+1,j+a,k+b),f);return mix(mix(l(0,0),l(1,0),g),mix(l(0,1),l(1,1),g),h)}})()
+type Sickle={h:number,a:number,lean:number,long:number,wide:number,high:number,bow:number}
+const sickles=(()=>{
+ const d=rand(2207),out:Sickle[]=[]
+ // From a hand's breadth under the elbow to the shoulder. No two that lie near each other lean alike.
+ for(let i=0;i<34;i++){
+  const h=.085+.36*((i+.15+.7*d())/34),a=(i*2.399+.5*(d()-.5))%(2*PI),lean=(i%2?1:-1)*(.25+.65*d())+(i%5===0?.5:0),one={h,a,lean,long:.032+.040*d(),wide:.0074+.0064*d(),high:.0036+.0050*d(),bow:(d()-.5)*16}
+  out.push(one);if(i%3===0)out.push({...one,h:h+.010,a:a+.24,lean:lean+(d()<.5?-.8:.8),long:one.long*.6,wide:one.wide*.85,high:one.high*.75})
+ }
+ // Over the point of the elbow the wool is drawn when the arm is bent, and from there it goes up round the upper
+ // arm in long folds that lean away to both sides. That is the piece of the sleeve one has next to one's own eye.
+ for(const [h,a,lean,long,high] of [[.186,.18,.95,.060,.0062],[.202,-.62,-.80,.056,.0068],[.222,.88,.62,.050,.0058],[.236,-.10,1.15,.046,.0050],[.254,.42,-.70,.060,.0066],[.272,-.80,.52,.054,.0060],[.292,.05,.85,.058,.0056],[.314,.78,-.60,.052,.0062],[.334,-.38,-.95,.060,.0060]])out.push({h,a:PI+a,lean,long,wide:.0088,high,bow:lean>0?7:-7})
+ return out
+})()
+function worn_(q:Laid):Laid{
+ const {rows,ring}=net,near_=9
+ return {mean:q.mean,at:q.at.map((f,e)=>{
+  const out=f.slice(),far=new Float32Array((rows+1)*ring),much=[.75,.9,1,1.1][e]
+  for(let i=0;i<=rows;i++)for(let j=0;j<ring;j++){const k=4*(i*ring+j);far[i*ring+j]=Math.hypot(f[k+1],f[k+2])}
+  for(let i=0;i<=rows;i++){
+   const h=q.mean[i],on=soft((h-.045)/.035);if(on<=0)continue
+   const close=sickles.filter(s=>Math.abs(h-s.h)<s.long+5*s.wide)
+   for(let j=0;j<ring;j++){
+    const a=j/ring*2*PI,k=4*(i*ring+j);let r=0,o=0,n=0;for(let b=-near_;b<=near_;b++){const u=Math.min(rows,max(0,i+b)),w=1-Math.abs(b)/(near_+1);r+=far[u*ring+j]*w;o+=f[4*(u*ring+j)+3]*w;n+=w}
+    r/=n;o/=n;const own=far[i*ring+j],keeps=mix(1,mix(.06,1.14,soft((grain(h/.060+3,2.1*cos(a)+5,2.1*sin(a)+5)-.33)/.32)),on)
+    let x=0;for(const s of close){
+     const u=h-s.h,v=near(a,s.a)*.054,c=cos(s.lean),t=sin(s.lean),along=v*c-u*t,l=along/s.long;if(l*l>=1)continue
+     const across=u*c+v*t-s.bow*along*along,p=across/s.wide;if(p<-4||p>5)continue
+     // Steep on the side to which it hangs, and a hollow under it.
+     x+=s.high*(1-l*l)**1.5*(exp(-p*p*(p>0?1.6:.7))-.42*exp(-((p-1.9)**2)))}
+    // The point of the elbow draws the wool tight when it is bent.
+    const crumbs=.0042*(grain(h/.021+11,3.1*cos(a)+9,3.1*sin(a)+4)-.5)*soft((h-.15)/.05),tight=1-.62*[0,.35,.8,1][e]*exp(-(((h-.137)/.028)**2))*exp(-((near(a,PI)/.8)**2)),rises=(x*much+crumbs)*on*tight,to=r+(own-r)*keeps+rises,g=to/max(1e-5,own)
+    out[k+1]*=g;out[k+2]*=g;out[k+3]=clip(mix(f[k+3],o+(f[k+3]-o)*keeps,on)-max(0,r-to)*on*48)
+   }
+  }
+  return out
+ })}
+}
+export const loadFolds=()=>asked??=fetch('./stable/sleeve.bin').then(r=>{if(!r.ok)throw Error('No folds');return r.arrayBuffer()}).then(b=>{readFolds(b)}).catch(()=>{asked=undefined})
 if(typeof document!=='undefined')void loadFolds()
 // Until the folds are there the cloth is a plain tube.
 const plain=(cloth:Cloth):Laid=>{

@@ -29,5 +29,6 @@ const soft=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
 export function sweated(s:ArrayLike<number>,c:Course|null|undefined,out:{set(x:number,y:number,z:number):unknown}){
  // A round of 70 seconds counts 1. The country runs slower on the same number and lasts longer.
  const load=s[12]/(c?.mode===2?.15:.25)*warmth(c),wet=1-Math.exp(-1.25*Math.pow(Math.max(0,load-.10),1.2))
- out.set(wet,soft((load-.48)/1.05),soft((load-.12)/.9))
+ // Nobody rides in cold: from the practice ring he brings the first damp hairs.
+ out.set(Math.max(wet,.10*Math.min(1.2,warmth(c))),soft((load-.48)/1.05),soft((load-.12)/.9))
 }
