@@ -12,7 +12,7 @@ export const sections=Object.keys(titles)
 export const lines:Record<string,Line[]>={
  Riding:[
   {key:'sensitivity',name:tr`Steering`,note:tr`How far the horse turns for the same key or stick.`,range:[.55,1.5,.05],show:percent},
-  {key:'hold',name:tr`Tap instead of hold`,note:tr`One press holds a rein or a leg, the next lets go.`},
+  {key:'hold',name:tr`Tap instead of hold`,note:tr`One press holds a rein, the next lets go. A tap is a whole leg.`},
   {key:'beeps',name:tr`Take-off tone`,note:''},
   {key:'dist',name:tr`Camera distance`,note:'',range:[4.8,8,.1],show:v=>v.toFixed(1)+' m'},
   {key:'fov',name:tr`Field of view`,note:'',range:[39,61,1],show:v=>v+'°'}],

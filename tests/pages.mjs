@@ -45,7 +45,7 @@ const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
 // the test hangs up the lines that come later.
 async function hub(p){
- if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
+ if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
@@ -351,6 +351,10 @@ try{
   // A championship given up before the first round, by somebody who has not ridden today.
   const given=await open();await visit(given,['else','comp','disc0','program0','before-more','draw','withdraw','withdrawn'])
   assert.equal(await heading(given),'Out');assert.match(await given.locator('.five .mine').innerText(),/WD/);assert.deepEqual(errors,[]);await given.context().close()
+  // Two riders, and both give up: whoever rode first is out as well, and stands there as one who is.
+  const two=await open(),away=async()=>{await two.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'));await two.keyboard.press('Escape');await act(two,'retire');await act(two,'retired');await two.waitForSelector('.after')}
+  await visit(two,['else','duel','duel-ride']);await away();await act(two,'duel-next');await away()
+  const board=await two.locator('.five li').allInnerTexts();assert.equal(board.length,2);assert.ok(board.every(t=>/RT/.test(t)&&!/undefined|false/.test(t)),board.join(' | '));assert.deepEqual(errors,[]);await two.context().close()
  }
  if(!only||only==='pad'){
   // The same with a controller, through the first round.
@@ -462,6 +466,14 @@ try{
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
   await apart(p,'The first result')
+  // As many buttons as after a jump-off, and a line under the advice.
+  await p.evaluate(()=>{
+   const row=document.querySelector('.after .actions'),one=row.querySelector('.secondary'),was=[...row.children],body=document.querySelector('.after>.body'),offer=body.querySelector('.levelled'),note=document.createElement('p')
+   note.className='note';note.textContent='2 more clear courses, then you ride without the line on the ground.';offer.replaceWith(note)
+   const more=['Jump-off again','Both rounds','Monaco, 1.40 m','Report','Replay'].map(text=>{const b=one.cloneNode();b.textContent=text;return b}),first=was[0].cloneNode();first.textContent='Prize-giving'
+   row.replaceChildren(first,...more);window.back=()=>{row.replaceChildren(...was);note.replaceWith(offer)}
+  })
+  await apart(p,'The result of a jump-off');await p.evaluate(()=>window.back())
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
   await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')

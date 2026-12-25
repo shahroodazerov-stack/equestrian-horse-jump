@@ -18,7 +18,10 @@ export const put=(g:G,p:Prop,x:number,z:number,ry=0,s=1,y=0)=>{
  const l=new Leaves(g.l.low,17+g.l.pos.length%97,g.l.fine);g.k.in(x,y,z,()=>p({...g,l}),{ry,s})
  g.l.take(l,new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,y,z))
 }
-export const planted=(size:Size):Prop=>piece(g=>vessel(g.site,size,g.k,g.l))
+// A gardener fills no two boxes alike: of each planted thing there are three, and the ring takes
+// them in turn.
+export const others=new WeakMap<Prop,Prop[]>()
+export const planted=(size:Size):Prop=>{const p=[0,1,3].map(n=>piece(g=>vessel(g.site,size,g.k,g.l,g.site+n)));others.set(p[0],p);return p[0]}
 
 // ---- green ----
 // Cut mass with its last growth on it, for what is seen from across the ring.
@@ -119,7 +122,7 @@ export const cloudPine=(h:number)=>piece(g=>{
 export const bamboo=(h:number,w:number,n:number)=>piece(g=>canes(g,h,w,n))
 export const bank=(leaf:Sprig,flower:Sprig,rx:number,h:number,dye=0,tint?:number)=>piece(g=>{const n=round(rx/.42);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*rx*1.7/n,e=h*(.72+.28*cos(i*2.1)),z=.18*sin(i*2.7);g.k.ball(deep,x,0,z,[rx/n*.85,e*.8,.42],7);bush(g,[x,e*.12,z],[rx/n*1.15,e*.86,.56],leaf,flower,g.d[(dye+(i%3===2?1:0))%g.d.length],round(62*h/.8),.30,.27,1.25,tint===undefined?undefined:C(tint))}})
 // Grass that the wind combs, with flowers in it.
-export const drift=(grass:Sprig,w:number,d:number,h:number,n:number,flower?:Sprig,dye?:number)=>piece(g=>{tufts(g,grass,0,0,0,w,d,n,h*.8,h,{tint:grass==='grass'?C(0xc6d8a0):undefined},3);if(flower)tufts(g,flower,0,0,.06,w*.9,d,round(n*.7),h*.6,h*.9,{bloom:true,tint:dye===undefined?g.d[0][0]:C(dye)},2)})
+export const drift=(grass:Sprig,w:number,d:number,h:number,n:number,flower?:Sprig,dye?:number)=>piece(g=>{tufts(g,grass,0,0,0,w,d,n,h*.8,h,{tint:grass==='grass'?C(0xc6d8a0):grass==='feathergrass'?new T.Color(1.22,1.18,1.06):undefined,dull:grass==='feathergrass'?.13:0},3);if(flower)tufts(g,flower,0,0,.06,w*.9,d,round(n*.7),h*.6,h*.9,{bloom:true,tint:dye===undefined?g.d[0][0]:C(dye)},2)})
 export const agaves=(n:number,s:number,m?:Mat)=>piece(g=>{for(let i=0;i<n;i++)agave(g,(i-(n-1)/2)*s*1.05,0,.2*sin(i*2),s*(.8+.25*((i*.6)%1)),m,18)})
 
 // ---- stone and wall ----

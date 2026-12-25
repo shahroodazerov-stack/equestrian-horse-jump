@@ -76,8 +76,11 @@ function keyDown(e:KeyboardEvent){
  if(!e.repeat&&e.code==='KeyP'&&app.screen==='pause'){action('photo');return}
  if(!e.repeat&&e.code==='KeyR'&&app.screen==='controls'){action('controls-reset');return}
  if(!e.repeat&&e.code==='KeyT'&&['aids','controls'].includes(app.screen)){action('try-it');return}
- if(!e.repeat&&(e.code==='KeyQ'||e.code==='KeyE')){action(e.code==='KeyQ'?'tab-prev':'tab-next');return}
- if(e.key.startsWith('Arrow')){e.preventDefault();action('go-'+e.key.slice(5).toLowerCase());return}
+ // The hand that rides stays where it is: the keys for the weight and the sides go through a page
+ // as the arrows do, and those of the two reins turn it.
+ const hand=e.key.startsWith('Arrow')?e.key.slice(5).toLowerCase():input.find(e.code),turn=e.code==='KeyQ'||hand==='short'?'tab-prev':e.code==='KeyE'||hand==='long'?'tab-next':''
+ if(!e.repeat&&turn){action(turn);return}
+ if(hand==='up'||hand==='down'||hand==='left'||hand==='right'){e.preventDefault();action('go-'+hand);return}
  if(e.code==='Enter'&&!on?.matches('button,a,summary')){e.preventDefault();action('enter')}
 }
 window.addEventListener('keydown',keyDown)

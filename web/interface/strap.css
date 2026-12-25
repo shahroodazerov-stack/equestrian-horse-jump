@@ -62,6 +62,8 @@
 #word span{font-size:1.16em;padding-left:0}
 #word.fault b{background:var(--red)}
 #word.fault span{padding-left:.95em}
+/* What to do the next time. */
+#word em{display:grid;align-items:center;font-style:normal;font-size:1.16em;padding:0 .95em;background:#fff;color:#0b0c0d}
 /* They take turns. */
 #word:not(.show),.telling #prompt,#prompt.hers{display:none}
 .hud-off #word{display:none}

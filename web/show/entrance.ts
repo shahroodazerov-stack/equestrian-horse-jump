@@ -31,6 +31,7 @@ import {lookOf} from '../wardrobe'
 import {mountOf} from '../app/format'
 import {moment} from '../people/ride-moments'
 import {word as hers} from '../people/cast-lane'
+import {fetchGivers} from '../people/givers'
 import {goes} from './scene'
 import {gathers} from './opening/ready'
 import {air} from './shot'
@@ -59,7 +60,8 @@ export const gate:{call?:()=>void,bell?:()=>void,word?:()=>number|undefined,wait
 let calls=0,foe:RivalShot|undefined
 // Whoever leads the jump-off is asked for as soon as the page before the ride is there, and
 // made while the ring is loaded. If the body has not come by then, the lane is as always.
-export const ask=()=>{if(!app.view.software&&walksOut()&&back()&&waits(app.course))invite(leader())}
+// The people of the prize-giving are fetched here as well, a round before anybody needs them.
+export const ask=()=>{if(walksOut()&&(!app.view.software||trial.always))void fetchGivers();if(!app.view.software&&walksOut()&&back()&&waits(app.course))invite(leader())}
 export function muster(){
  leave();const c=app.course,q=app.opening&&(!app.view.software||trial.always)&&!flying()&&walksOut()&&back()&&seen!==c.id&&waits(c)?leader():undefined
  if(q&&!invite(q))foe=new RivalShot(c,q,lookOf(c.entry?c.entry.mount:mountOf(c,app.horse)).horse.coat,app.run.rec.version)
@@ -155,8 +157,8 @@ export function entered(){
  if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return
  // Also when it never came to that: then the page before the ride has lent its own view.
- const came=!!way;way=greet=undefined;app.view.lend()
- if(came){moment(app.view.actor);if(!app.opening)gathers()}
+ const rode=!!way;way=greet=undefined;app.view.lend()
+ if(rode){moment(app.view.actor);if(!app.opening)gathers()}
 }
 // For the pictures of a test, on a machine without a graphics card.
 // `skip` ticks more go by from one picture to the next.

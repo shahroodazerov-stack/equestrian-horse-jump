@@ -12,13 +12,13 @@ import {len,length,type Course,type P} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {draw,stations,type Design,type Drawn} from '../../content/drawn'
 import {designs} from '../../content/designs'
-import {floors} from '../../content/small'
+import {planned} from '../../content/small'
 
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
 // course stands together in a large ring as well. 99 is the ring at home.
-const box:Record<number,{half:number,north:number}>={...floors,4:{half:34,north:40},99:{half:32,north:40}}
-const doors:Record<number,number>={4:-20,5:-12,8:-15,99:-14}
+const box:Record<number,{half:number,north:number}>={...planned,...Object.fromEntries([1,3,4,17,31].map(n=>[n,{half:34,north:40}])),99:{half:32,north:40}}
+const doors:Record<number,number>={1:-20,3:-20,4:-20,17:-20,31:-20,5:-12,8:-15,99:-14}
 const wing=3.1 // half a fence with its uprights
 export const ringOf=(site:number)=>box[site]
 export type Look={cost:number,why:Record<string,number>}
@@ -57,7 +57,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
  if(begun)return {cost:Object.values(why).reduce((a,b)=>a+b,0),why}
  const {right,left}=hands(c);add('hand',5*max(0,abs(right-left)-2*PI));add('loops',3*max(0,right+left-d.lines.length*2.3))
  add('length',.8*max(0,abs(c.len-target)-6))
- const [x,y]=c.g.at(-1)!.p,[u,v]=c.g.at(-1)!.d;add('pull up',30*(max(0,abs(x+9*u)-half+2)+max(0,y+9*v-north+2)+max(0,-57-y-9*v)))
+ const [x,y]=c.g.at(-1)!.p,[u,v]=c.g.at(-1)!.d;add('pull up',30*(max(0,abs(x+14*u)-half+2)+max(0,y+14*v-north+2)+max(0,-57-y-14*v)))
  // The whole ring is used: three fences at least in each of its six parts would be too much, so an even spread.
  for(const g of f)add('stair',8*max(0,min(11-abs(g.p[0]),g.p[1]-(north-10))))
  const cells=Array(6).fill(0);for(const g of f)cells[(g.p[0]>0?3:0)+min(2,max(0,Math.floor((g.p[1]+54)/(north+54)*3)))]++

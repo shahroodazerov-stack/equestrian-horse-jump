@@ -12,7 +12,7 @@ type What='halter'|'hose'|'hay'|'shoe'|'towel'|'tape'|'pail'|'glove'
 type Left=[what:What,side:number,x:number]
 const left:readonly Left[][]=[
  [['hose',3,-22]],[['halter',2,37.4],['shoe',1,14]],[['halter',2,26.0],['hay',1,-57]],[['towel',2,38.2]],[['pail',2,40.8],['hay',0,-41]],
- [['glove',2,36.1]],[['hose',2,8]],[],[['tape',2,37.9],['shoe',0,12]],[['halter',3,44]],
+ [['glove',2,19.1]],[['hose',2,8]],[],[['tape',2,37.9],['shoe',0,12]],[['halter',3,44]],
  [['tape',2,36.5],['halter',2,24.9],['hay',2,43.2],['shoe',3,31]],[],[['hose',1,-31]],[['towel',2,39.6]],[['hay',0,42],['pail',2,24.6]],
  [['shoe',0,-9]],[['halter',2,38.9]],[['tape',2,25.4],['hose',2,12]],[['halter',2,36.0]],[['hose',2,39]],
  [],[['halter',2,41.6]],[['hay',2,43.1],['shoe',1,8]],[['towel',2,24.0]],[],

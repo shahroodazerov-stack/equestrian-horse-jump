@@ -26,7 +26,7 @@ function read(l:Leaf,o:Book,of:string){
  assert.ok(w.lines.length<4&&w.lines.every(s=>s.length<64)&&w.big.length<27,of+': '+t.join(' | '));if(l.k==='day')assert.ok(w.big&&w.where&&w.when,of+' '+l.key+': '+t.join(' | '))
  assert.ok(aloud(w).length<420)
 }
-for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4]] as [Level,number][])play({level,seed,seasons:3,on:{
+for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4],['strong',4]] as [Level,number][])play({level,seed,seasons:3,on:{
  leave(at,show){
   // As in the game: a few pictures of each round, taken before the lorry drives home.
   const c=at.career,m=at.memory,w=c.season*52+show.week,rode=rounds(m,{from:w,to:w}).filter(r=>r.h>0);if(!rode.length)return;shows++
@@ -67,6 +67,8 @@ assert.ok(parted>0,'No horse left');assert.ok(kinds.size>9,[...kinds.keys()].joi
 {
  const p=(id:number,more:Partial<Print>)=>({id:String(id),at:id,made:id,...more}) as Print,bought=Array.from({length:most},(_,i)=>p(i,{kept:30})),kept=Array.from({length:aside+3},(_,i)=>p(100+i,{held:1}))
  assert.deepEqual(thrown([...bought,...kept]).map(q=>q.id),['100','101','102'])
+ // Two careers side by side: the second one is in its first weeks and keeps everything, bought and laid aside.
+ const young=[...bought.slice(0,5),...kept.slice(0,5)].map((q,i)=>({...q,id:'y'+i,of:2,at:i}));assert.deepEqual(thrown([...bought.map(q=>({...q,of:1,at:q.at+200})),...kept.map(q=>({...q,of:1,at:q.at+200})),...young]).map(q=>q.id),['100','101','102'])
  assert.deepEqual(thrown([...kept.slice(0,aside),p(105,{held:1,h:2,made:300})]).map(q=>q.id),['105'],'A show with two gives one up first')
 }
 // The guest. Twelve words at most, whatever is filled in, and each sentence can be said.

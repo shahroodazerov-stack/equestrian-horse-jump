@@ -22,8 +22,8 @@ import {testField} from './test-words'
 import {free} from './lens'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
-// back to you first, and the trainer says who has won.
-export const comes=(c:Course)=>guestIn(c)&&!clocked()?6.6:atHome(c)?2.5:5.8
+// back to you first, and the trainer says who has won. After the country a crane goes up.
+export const comes=(c:Course)=>guestIn(c)&&!clocked()?6.6:atHome(c)?2.5:c.land?8.8:5.8
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{

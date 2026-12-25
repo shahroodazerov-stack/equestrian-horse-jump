@@ -11,7 +11,7 @@ export const looseHint:Record<'mouse'|'touch'|'keys'|'pad',()=>string>={
 export const looseWords={
  off:()=>tr`Too fast`,
  side:()=>tr`Come from the side`,
- got:()=>tr`Got him`,
+ got:()=>tr`Caught`,
  inside:()=>tr`Chain on the bolt from today`,
  trust:(now:number,by:number)=>tr`Trust ${now}, +${by.toFixed(1)}`,
  back:()=>tr`Back`,

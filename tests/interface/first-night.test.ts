@@ -10,6 +10,7 @@ import {raised} from '../../content/classes'
 import {twoRounds} from '../../web/show'
 import {firstClass,firstNight,isFirstClass,isFirstNight,jumpOffOf,neverAtShow,nightAids,others} from '../../web/interface/first-class'
 import {placed} from '../../web/interface/rosette-won'
+import {twoRounds} from '../../web/show'
 import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {groundOf} from '../../web/ride/ground'
@@ -20,7 +21,7 @@ import {Beginner} from './beginner'
 import {wasm} from './school'
 const c=firstNight(),off=jumpOffOf(c)
 assert.ok(isFirstNight(c)&&isFirstNight(off)&&!isFirstNight(visit(coursesAt(5)[0],5,0,true)));assert.ok(c.g.every(g=>g.h<=1.2)&&off.g.every(g=>g.h<=1.2))
-assert.equal(jumpOffOf(visit(coursesAt(5)[0],5,0,true)).id,coursesAt(5)[1].id,'A full Grand Prix keeps its jump-off')
+assert.ok(twoRounds(c)&&!twoRounds(off),'After the jump-off of the first night the class is over')
 // Whoever wins the jump-off has won. It was taken for a first round once, and led into the jump-off again.
 for(const round of [c,firstClass(),visit(coursesAt(5)[0],5,0,true),visit(raised(coursesAt(4)[0],140),4,0,true)]){const next=jumpOffOf(round);assert.ok(isFirstClass(round)||twoRounds(round),round.id);assert.ok(!twoRounds(next),next.id+' is the last round')}
 assert.ok(neverAtShow({rides:[],best:{[c.id+'-0-0']:62}}),'London still waits after the lessons')

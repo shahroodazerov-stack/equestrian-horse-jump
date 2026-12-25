@@ -75,10 +75,14 @@ function usual(c:Course,floor:Place['floor']):Known{
 }
 // What the place is known for, for itself, through a free line.
 export function knownTake(c:Course,p:Place,q:Known|undefined=c.mode===2?p.known[0]:p.known[1]??p.known[0]):Take|undefined{
- const {floor}=p,k:Known=q??usual(c,floor),move:Move=k.move??(k.tall>15?'tilt':'push')
+ const {floor}=p,k:Known=q??usual(c,floor)
  // How much of the picture it takes: six tenths of its height or nine of its width.
- const own=k.from&&2*atan(max(k.tall/.62/2,k.half/.9/p.aspect)/hypot(k.at[0]-k.from[0],k.at[2]-k.from[2]))/rad
- const fov=slim(k.fov??(move==='tilt'?50:own?max(22,min(40,own)):34),p.aspect),half=tan(fov*rad/2),low=k.at[1]-k.tall/2,top=low+k.tall
+ const fills=(away:number)=>2*atan(max(k.tall/.62/2,k.half/.9/p.aspect)/away)/rad
+ // From the near end of a ring. What lies far behind the stands comes close in a long lens, and
+ // the rows in front of it go past.
+ const near=k.from?hypot(k.at[0]-k.from[0],k.at[2]-k.from[2]):max(20,hypot(k.at[0],k.at[2])-45),whole=fills(near)
+ const move:Move=k.move??(c.mode!==2&&near>110&&whole<36?k.half>k.tall?'slide':'rise':k.tall>15&&(k.from||whole>30)?'tilt':'push')
+ const wide=slim(k.fov??(move==='tilt'?50:k.from||c.mode!==2?max(k.from?22:18,min(40,whole)):34),p.aspect),half=tan(wide*rad/2),low=k.at[1]-k.tall/2,top=low+k.tall
  const dolly=(e:At,go:number,by:number,up=0):At=>{const a=dir(e,k.at);return [e[0]+sin(a)*go-cos(a)*by,e[1]+up,e[2]+cos(a)*go+sin(a)*by]}
  const want=max(k.tall/(move==='tilt'?1.1:.62)/2/half,k.half*2/.9/2/half/p.aspect)
  let at=k.from,price=1e9
@@ -98,6 +102,8 @@ export function knownTake(c:Course,p:Place,q:Known|undefined=c.mode===2?p.known[
  }
  if(!at)return
  const from=at,a=dir(from,k.at),away=hypot(k.at[0]-from[0],k.at[2]-from[2])
+ // From where the lens has found room it may be longer than was thought.
+ const fov=k.from||k.fov||c.mode===2?wide:min(wide,max(18,fills(away)))
  return {name:'known',long:3.2,see(t){
   const u=smooth(t),go=move==='push'?goes*(u-.5):move==='tilt'?.8*u:0,by=move==='slide'?goes*(u-.5):0,up=move==='rise'?2.6*u:0
   const eye=dolly(from,go,by,up)

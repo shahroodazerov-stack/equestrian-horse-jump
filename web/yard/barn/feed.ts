@@ -7,7 +7,8 @@ import {ease,type Loose,type Wish} from '../loose'
 import type {Fed,Manner} from '../hands'
 import type {Lens,Stage} from './stage'
 import {ticking,type Hand} from './input'
-import {cuffAt,cuffTo,sleeve} from './grip'
+import {arm as armOf,chestAt,shoulderAt} from './arm'
+import {eye,steady} from './eye'
 import {motes} from './motes'
 import {settle} from './settle'
 import {thing,type Thing} from './things'
@@ -40,10 +41,10 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  put('hay',place.hay,place.turn,[.42,.95,.72]);put('hay',[1.80,0,1.25],.4,1.1)
  // What lies in the trough. It rises with every scoop and sinks as it is eaten.
  const bed=put('hay',[place.manger[0],place.floor,0],PI/2,[1.02,.2,.96]),spread=[put('oats',[place.manger[0],place.floor,-.06],.6,[1.1,1,2.4]),put('pellets',[place.manger[0],place.floor,.10],.2,[1.3,1,2.0])]
- const fist=new T.Group(),grips={round:thing('hand'),over:thing('over')},scoop=thing('scoop'),palm=thing('palm'),lock=thing('hay'),full=thing('oats'),dose=thing('pellets'),sweets={carrot:thing('carrot'),apple:thing('apple'),peppermint:thing('peppermint')},arm=sleeve()
- fist.add(grips.round,grips.over);for(const g of [fist,scoop,palm])g.matrixAutoUpdate=false
+ const fist=new T.Object3D(),scoop=thing('scoop'),palm=new T.Group(),lock=thing('hay'),full=thing('oats'),dose=thing('pellets'),sweets={carrot:thing('carrot'),apple:thing('apple'),peppermint:thing('peppermint')},arm=armOf(set.world,1,{few:set.low}),head=eye(seed)
+ for(const g of [fist,scoop,palm])g.matrixAutoUpdate=false
  lock.scale.set(.42,.62,.60);lock.position.set(.02,-.03,0);full.scale.set(.52,.8,.34);full.position.set(.095,-.030,0);dose.scale.set(.74,.8,.46);dose.position.set(.095,-.028,0);scoop.add(full,dose)
- set.world.add(fist,scoop,palm,lock,arm.mesh);for(const g of Object.values(sweets)){g.position.set(.022,.010,0);palm.add(g)}
+ set.world.add(scoop,palm,lock);for(const g of Object.values(sweets)){g.position.set(.022,.010,0);palm.add(g)}
  // Hay between the lips while it looks up. It gets shorter from chew to chew.
  const wisp=thing('wisp'),mouth=new T.Group();mouth.position.set(1.372,1.462,0);mouth.add(wisp);l.head.add(mouth)
  // Falling oats.
@@ -60,9 +61,9 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const v=ease(s.close),from=V(to.x+far*cos(a)*cos(rise),to.y+far*sin(rise),to.z-far*sin(a)*cos(rise)).lerp(V(...place.beside),v);to.lerp(V(...place.face),v)
   return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),50,v),open:mix(.008,.014,max(u,v)),bright:1.18}
  }
- function tick(dt:number,h:Hand,width:number,height:number){
-  s.time+=dt;s.since=s.carry==='treat'?0:s.since+dt;s.close=clip(s.close+(s.carry==='treat'||s.treat>0||s.since<1.6?dt/1.3:-dt/1.6));lens=view()
-  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+ function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
+  s.time+=dt;s.since=s.carry==='treat'?0:s.since+dt;s.close=clip(s.close+(s.carry==='treat'||s.treat>0||s.since<1.6?dt/1.3:-dt/1.6));lens=head.see(dt,view(),{...(s.phase==='fill'||s.carry?{hand}:{}),mind:.6*(1-s.over),still})
+  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c)
   // The hand runs over the things, a little above whatever is there.
   const o=ray.ray.origin,d=ray.ray.direction;let y=.80;for(let k=0;k<4;k++){aim.copy(o).addScaledVector(d,(y-o.y)/min(-.05,d.y));y=s.carry?1.0:.90;for(const [k_,p] of Object.entries(spots)){const e=exp(-(((aim.x-p.x)**2+(aim.z-p.z)**2)/.045));y=mix(y,p.y+(k_==='hay'?.12:.02),e)}y=mix(y,1.03,exp(-(((aim.x-trough.x)**2+(aim.z-trough.z)**2)/.09)))}
@@ -112,14 +113,13 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  }
  // Hand, scoop and what is in it, as the pointer has them now.
  function hold(){
-  const c=set.camera,cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion),open=s.carry==='treat'||s.treat>0,on=s.phase==='fill'||open||s.pour>0
-  fist.visible=on&&!open;palm.visible=open;for(const [k,g] of Object.entries(sweets))g.visible=s.carry==='treat'&&s.treat<.985&&k===treat;arm.mesh.visible=on;scoop.visible=on&&(s.carry==='oats'||s.carry==='balancer');full.visible=s.carry==='oats'&&s.pour<.8;dose.visible=s.carry==='balancer'&&s.pour<.8;lock.visible=s.carry==='hay'&&s.pour<.55
+  const c=set.camera,cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion),open=s.carry==='treat'||s.treat>0,on=open||!!s.carry||s.pour>0   // an empty hand stays with the player and does not hang over the trough
+  palm.visible=open;for(const [k,g] of Object.entries(sweets))g.visible=s.carry==='treat'&&s.treat<.985&&k===treat;arm.show(on);scoop.visible=on&&(s.carry==='oats'||s.carry==='balancer');full.visible=s.carry==='oats'&&s.pour<.8;dose.visible=s.carry==='balancer'&&s.pour<.8;lock.visible=s.carry==='hay'&&s.pour<.55
   if(on){
-   grips.round.visible=s.carry==='oats'||s.carry==='balancer';grips.over.visible=!grips.round.visible
    const m=open?palm.matrix:fist.matrix
    // The arm comes in from the right and the hand lies across the picture, so
    // that it covers neither the horse nor itself.
-   if(open){const f=cam(-.93,0,-.36).setY(.10).normalize(),up=V(0,1,0).addScaledVector(cam(0,0,1),.80);up.addScaledVector(f,-up.dot(f)).normalize();basis.makeBasis(f,up,Z.crossVectors(f,up));m.copy(basis).setPosition(hand.clone().addScaledVector(f,-.05))}
+   if(open){const f=cam(-.86,0,-.50).setY(.10).normalize(),up=V(0,1,0).addScaledVector(cam(0,0,1),.46);up.addScaledVector(f,-up.dot(f)).normalize();basis.makeBasis(f,up,Z.crossVectors(f,up));m.copy(basis).setPosition(hand.clone().addScaledVector(f,-.05))}
    else{
     const scoops=s.carry==='oats'||s.carry==='balancer',tip=ease((s.pour-.08)/.35)*(1-ease((s.pour-.8)/.2)),let_=s.carry==='hay'?ease(s.pour/.4):0
     if(scoops){
@@ -136,9 +136,11 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
     }
     lock.position.copy(hand).add(V(0,-.115-.35*ease(s.pour/.55),0)).addScaledVector(cam(-1,0,-.6),.055);lock.rotation.y=heading+.5
    }
-   m.elements[15]=1;(open?palm:fist).matrixWorldNeedsUpdate=true
-   const cuff=open?V(-.097,-.004,0):V(...cuffAt),to=open?V(-1,-.04,0):V(...cuffTo),shoulder=lens.from.clone().add(open?cam(.46,-.52,-.34):cam(.68,-.56,-.44)),w=cuff.applyMatrix4(m)
-   arm.reach(w,w.clone().lerp(shoulder,.50).add(V(0,open?-.03:.01,0)),shoulder,to.transformDirection(m))
+   m.elements[15]=1;if(open)palm.matrixWorldNeedsUpdate=true
+   // The same hand does three things: it lies open, it closes round the handle, it grips a flake of hay.
+   const f=V().setFromMatrixColumn(m,0),y=V().setFromMatrixColumn(m,1),z=V().setFromMatrixColumn(m,2),scoops=s.carry==='oats'||s.carry==='balancer',let_=s.carry==='hay'?ease(s.pour/.4):0
+   const p=(open?V(-.010,.003,0):scoops?V(.007,-.015,-.027):V(-.035,0,-.006)).applyMatrix4(m)
+   arm.lay({at:p,to:f,out:open?y.negate():z,shoulder:shoulderAt(c,1,p),body:chestAt(c,1),shapes:open?{offer:1}:scoops?{wrap:{by:1,round:.0125}}:s.carry==='hay'?{wrap:{by:1-let_,round:.045},rest:let_}:{rest:1},press:scoops?.7:s.carry==='hay'?.6*(1-let_):0,seconds:s.time})
   }
   // The trough.
   bed.visible=shown[0]>.04;bed.scale.set(1.02,.16+.21*sqrt(max(0,shown[0])),.96)
@@ -155,11 +157,11 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   // Where a point of the barn is in the picture now.
   screen(p:T.Vector3){const v=p.clone().project(set.camera);return [v.x,v.y] as const},
   nose:()=>pose?l.lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough.clone(),
-  step(dt:number,h:Hand,width:number,height:number){ticks(dt,h,(d,at)=>tick(d,at,width,height));hold();if(pose)set.ground(l,pose)},
+  step(dt:number,h:Hand,width:number,height:number,still?:boolean){ticks(dt,h,(d,at)=>tick(d,at,width,height,still??steady()));hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
   get begun(){return ration.some(n=>n>0)||!!s.given},
   deed():Fed{return {did:'feed',ration:[...ration],...(s.given?{treat:s.given}:{}),waited:s.waited,seconds:Math.round(s.time)}},
-  dispose(){set.world.remove(group,fist,scoop,palm,lock,arm.mesh,grain);l.head.remove(mouth);air.dispose();arm.mesh.geometry.dispose();grain.geometry.dispose();(grain.material as T.Material).dispose()}
+  dispose(){set.world.remove(group,scoop,palm,lock,grain);l.head.remove(mouth);air.dispose();arm.dispose();grain.geometry.dispose();(grain.material as T.Material).dispose()}
  }
 }

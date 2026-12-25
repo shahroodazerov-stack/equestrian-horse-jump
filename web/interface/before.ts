@@ -32,7 +32,7 @@ import {isFirstNight,neverAtShow} from './first-class'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {ask,walksOut} from '../show/entrance'
 import {arriving,expect} from '../show/arrival/play'
-import {air,dark} from '../show/shot'
+import {air} from '../show/shot'
 import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
 import {beforeLine} from '../career/last/page'
 import './stage.css'
@@ -116,7 +116,6 @@ function ride(walkIn:number){
   // The great classes begin in the lane behind the gate, see web/show/entrance.ts, and there
   // the card says who comes in. In all others the page before the ride has said it.
   const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
-  if(!up.still)dark()
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
   // Until the lane has been drawn the crane keeps the picture, and nothing stands on it.
