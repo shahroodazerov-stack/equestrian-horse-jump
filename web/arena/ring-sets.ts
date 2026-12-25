@@ -2,11 +2,14 @@
 // middle: [piece, x, z, turn, size], +z faces the gate. The most telling group
 // comes first, because it gets the best ground. `fill` takes what is left: tall
 // and light. `flank` stands beside the fences, `edge` along the rail.
+import {bougainvillea,bower,pittosporum} from './isles-c-bloom'
 import {gilt,iron,M,painted} from './fences-craft'
 import {pic} from './fences-paint'
 import {manned} from './ring-life'
 import {extra} from './clutter'
+import {broms,cocos,thicket} from './forest'
 import {golfCart,ladder,quad,wetWing} from './gate-things'
+import {silkPole} from './isles-d-shanghai'
 import * as P from './ring-props'
 import type {Prop} from './ring-props'
 export type Item=[Prop,number,number,number?,number?]
@@ -290,7 +293,7 @@ const make:(()=>Sets)[]=[
  },
  ()=>{
   // Rio: the forest comes down to the sand. Leaves as long as a man.
-  const pm=palms([-1.2,0,3.2],[.2,-.6,4.3],[1.3,.2,2.7]),one=palms([0,0,3.5]),jun=drift('jungle',2.4,.9,1.5,10,'heliconia',0xe2482c),low=drift('jungle',2.2,.8,.9,10),bro=agaves(4,.6,M('glaze',0xc4302a,{rough:.4,wear:0})),rk=rocks(0x5f625e,[-.5,0,.75,.75,.6],[.6,.2,.5,.4,.5]),bed=planted('bed')
+  const pm=cocos([-1.2,0,3.2],[.2,-.6,4.3],[1.3,.2,2.7]),one=cocos([0,0,3.5]),jun=thicket(2.4,.9,1.35,5,1),low=thicket(2.2,.8,.80,4,4),bro=broms(4,.52,2),rk=rocks(0x5f625e,[-.5,0,.75,.75,.6],[.6,.2,.5,.4,.5]),bed=planted('bed')
   return {groups:[
    [[rk,0,0],[pm,-.3,-1.7],[jun,-1.9,-.2,.4],[jun,2.0,-.4,-.4],[bro,.2,1.2]],
    [[wagon(0x1b7a50,0xe9b642,'fruit','jungle'),0,0,.25],[one,-2.7,-1.0],[parasol(0x1b7a50,0xf6d23c,1),3.4,.3],[bed,-2.2,1.5,.3]],
@@ -298,18 +301,18 @@ const make:(()=>Sets)[]=[
    [[planted('corner'),0,.6],[jun,0,-1.3],[one,-2.6,-.7],[one,2.6,-.7]],
    [[P.surfboards(0xfaf8f0,0x14171a,0x1b7a50),0,0],[pm,-.2,-1.8],[bed,2.3,.7,-.4],[bro,-2.0,.8]],
    [[pond(2.4,1.5,0x5f625e,'jungle'),0,.2],[jun,-2.4,-1.1,.5],[pm,.4,-2.7]]
-  ],fill:[[[pm,0,0],[jun,.2,1.0]],[[jun,-.9,-.2,.3],[low,1.1,.1],[bro,0,.9]],[[rk,0,0],[low,-.2,.9],[one,.5,-1.0]]],flank:[one,drift('jungle',1.4,.9,1.8,7,'heliconia',0xe2482c)],edge:[low,bro,bed,jun]}
+  ],fill:[[[pm,0,0],[jun,.2,1.0]],[[jun,-.9,-.2,.3],[low,1.1,.1],[bro,0,.9]],[[rk,0,0],[low,-.2,.9],[one,.5,-1.0]]],flank:[one,thicket(1.4,.9,1.5,3,7)],edge:[low,bro,bed,jun]}
  },
  ()=>{
   // Shanghai: a scholar's garden. A round door, bamboo, one good stone.
-  const bam=P.bamboo(3.3,2.6,24),slim=P.bamboo(2.7,1.3,12),lan=P.lanternPole(3.1),tai=rocks(0x8f928e,[-.2,0,.5,1.5,.36],[.45,.15,.42,.95,.34],[-.7,.2,.4,.6,.35]),bed=planted('bed'),low=hedge(3.4,.7,'plain','bamboo')
+  const bam=P.bamboo(3.3,2.6,24),slim=P.bamboo(2.7,1.3,12),lan=silkPole(3.1),tai=rocks(0x8f928e,[-.2,0,.5,1.5,.36],[.45,.15,.42,.95,.34],[-.7,.2,.4,.6,.35]),bed=planted('bed'),low=hedge(3.4,.7,'plain','bamboo')
   return {groups:[
    [[P.moonGate(),0,0],[bam,-2.9,-.7],[bam,2.9,-.8,.3],[tai,-2.4,1.0],[bed,1.9,1.4,-.2]],
    [[lan,-1.8,0],[lan,0,-.4],[lan,1.8,0],[planted('corner'),0,1.6],[bam,0,-1.8]],
    ...store(slim),
    [[pond(2.5,1.6,0x7f827e),0,.3],[tai,-1.0,-1.7],[bam,1.4,-2.2],[P.stoneLantern(1.7),2.8,.6]],
    [[tai,0,0,0,1.2],[bam,-1.7,-1.0],[slim,1.6,-.8],[bed,0,1.5]]
-  ],fill:[[[bam,0,-.2],[tai,1.2,.8,.4,.8]],[[lan,-.8,0],[P.lanternPole(2.7,1),.7,.2],[slim,0,-1.0]],[[slim,-.9,0],[slim,.9,-.3],[bed,0,.9]]],flank:[P.lanternPole(2.9),slim],edge:[low,bed,low,P.stoneLantern(1.2)]}
+  ],fill:[[[bam,0,-.2],[tai,1.2,.8,.4,.8]],[[lan,-.8,0],[silkPole(2.7,1),.7,.2],[slim,0,-1.0]],[[slim,-.9,0],[slim,.9,-.3],[bed,0,.9]]],flank:[silkPole(2.9),slim],edge:[low,bed,low,P.stoneLantern(1.2)]}
  },
  ()=>{
   // Tokyo: four things, each in its place, and room to look at them.
@@ -345,10 +348,10 @@ const make:(()=>Sets)[]=[
  },
  ()=>{
   // Saint-Tropez: lunch under the reeds. Lavender, oil jars, a pointed boat.
-  const olive=crown('olive',2.2,1.2,{size:.42}),young=crown('olive',1.8,.85,{size:.36}),lav=drift('lavender',3.0,.7,.6,16,'lavenders',0xb09ae0),boug=bank('vine','bracts',1.5,.95),jar=standard('vine',2.0,.5,'jar',{flower:'bracts'}),bed=planted('bed'),reed=M('oak',0xc9b592,{rough:.8,wear:.4})
+  const olive=crown('olive',2.2,1.2,{size:.42}),young=crown('olive',1.8,.85,{size:.36}),lav=drift('lavender',3.0,.7,.6,16,'lavenders',0xb09ae0),boug=bougainvillea(1.5,.95),jar=pittosporum,bed=planted('bed')
   return {groups:[
    [[boat(0xfaf6ec,0x1f74a8,{sail:[0xfaf6ec,0xe98a3a],L:3.8}),0,0,.4],[bed,-2.4,1.5,.3],[boug,2.5,1.3,-.3],[olive,-2.8,-1.4],[lav,2.9,-.8,.9]],
-   [[arbour(reed,'vine','bracts',0,2.6),0,0],[parasol(0xf0e4c8,0xe98a3a,2),3.3,-.2],[lav,-2.6,.6,.15],[jar,-2.1,-1.0],[bed,1.0,1.9]],
+   [[bower(2.0),0,0],[parasol(0xf0e4c8,0xe98a3a,2),3.3,-.2],[lav,-2.6,.6,.15],[jar,-2.1,-1.0],[bed,1.0,1.9]],
    ...store(young),
    [[wagon(0xc9b592,0x1f74a8,'casks','grape'),0,0,.3],[olive,-2.8,-1.2],[lav,2.5,1.3,-.2],[casks(0xb99868),2.9,-.7,.3]],
    [[planted('corner'),0,.4],[olive,2.6,-1.0],[lav,-2.8,.4,.6]]

@@ -9,12 +9,12 @@ import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
 import {Body,type P3} from './body'
 import {Face,courses,hip,membrane} from './joinery'
-import {lived,lot,shutters as leaves,stack,downpipe,wire,dish} from './lived'
-import {arches,ball,dice,parapet,pool,sash,swag} from './masonry'
+import {lived,lot,shutters as leaves,stack,downpipe,washed,wire,dish} from './lived'
+import {arches,dice,parapet,pool,sash,swag,swell,type Lift} from './masonry'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
 import {cam,citadel,growth} from './tropez-hill'
-import {ease,mound,ripple,strand} from './sward'
+import {aired,ease,mound,ripple,strand} from './sward'
 import {paint,settle,shelter} from './surfaces'
 import {vista} from './vista'
 
@@ -22,6 +22,10 @@ const {sin,cos,PI,abs,exp,hypot,max,min,round,floor}=Math
 type M=T.Material
 const white=()=>paint('timber',0xfaf8f0),reeds=()=>[0xc4a670,0xb7985f,0xcdb380,0xac8e58].map(c=>paint('fibre',c)),wood=()=>paint('timber',0xb08a5c),stone=()=>paint('stone',0xdccdae),clay=()=>[0xbb7450,0xc58260,0xac6746,0xc98c6a].map(c=>paint('brick',c)),glass=()=>paint('glass',0x34464e),linen=()=>paint('canvas',0xfcfaf2),iron=()=>paint('steel',0x3c5a58),teak=()=>paint('timber',0xa9713f)
 const spot=(p:P3):[number,number]=>[p[0],p[2]]
+// Bougainvillea: canes that go up, lean over and hang, small leaves on the wood, paper flowers at the ends.
+function canes(b:Body,x:number,y:number,z:number,s:number,n:number,i:number,low:boolean,out=0){
+ const G=paint('canvas',0x5d7a3f),D=[0xc02a72,0xd2437f,0xa92263].map(c=>paint('canvas',c)),m=low?4:9;for(let j=0;j<n;j++){const a=out?(lot([i,j,1])-.5)*2.6:j*2.4+i,L=s*(.6+.6*lot([i,j,2])),up=.35+.6*lot([i,j,3]),fall=.3+.9*lot([i,j,4]);for(let e=0;e<m;e++){const t=(e+lot([i,j,e]))/m,q=L*t,g=.05+.05*lot([j,e,i]),w=t*9+j,X=x+q*sin(a)+.05*sin(w*3),Y=y+s*(up*(1.7*t-1.2*t*t)-fall*t**2.4),Z=z+(out||1)*q*cos(a)+.05*cos(w*5),k=g*s**.4*(low?1.7:1.15),c=cos(w*4),d=sin(w*4);b.hue=[.75+.5*lot([e,j,7]),.75+.5*lot([e,j,7]),.75+.5*lot([e,j,7])];b.leaf(t<.42||e%4===3?G:D[(j+e)%3],[X-k*c,Y-k*.5,Z-k*d],[X+k*d,Y-k*.3,Z-k*c],[X+k*c,Y+k*.6,Z+k*d],[X-k*d,Y+k*.4,Z+k*c],[0,1,0])}}b.hue=undefined
+}
 
 // ---------------------------------------------------------------- hats of reed
 // Rings of reed laid one over the other from the eave up, each with a loose fringe.
@@ -48,7 +52,7 @@ function stand(m:Making){
   if(i<14)swag(b,L,paint('canvas',0x2f7fae),[x,eaves-.2,z+.08],[min(half-.2,x+bay/2),eaves-.2,z+.08],.55,.5,low)}
  b.slab(W,0,eaves-.12,-2.3,2*half,.22,.16,'',[1,0,0]);b.slab(P.concrete(),0,6.83,-16.75,2*half,.26,2.9,'',[1,0,0])
  // A wall of ochre lime behind the last row, blue shutters, bougainvillea over the top.
- const f=new Face(b,0,0,-18.05),o=new Face(b,0,0,-18.45,PI),O=paint('render',0xe6bd84),S=paint('timber',0x5f9ab0);f.sheet(O,-half,6.96,half,eaves+.4);o.sheet(O,-half,0,half,eaves+.4);for(let i=0;i<24;i++){const u=-half+(i+.5)*half/12;o.box(S,u-.75,u+.75,1.2,3.4,0,.1,'k');if(i%2)f.box(S,u-.9,u+.9,7.2,8.5,0,.08,'k')}for(let i=0,n=low?30:190;i<n;i++){const u=-half+2*half*k.r(),c=.5+.5*sin(u*.6);if(k.r()>c)continue;ball(b,paint('canvas',[0xc42f7a,0xd9489a,0xb32a6b,0x4f7a3f][i%4]),u,eaves-.9*k.r()+.3,-17.95+.25*k.r(),.16+.2*k.r(),low?4:6)}
+ const f=new Face(b,0,0,-18.05),o=new Face(b,0,0,-18.45,PI),O=paint('render',0xe6bd84),S=paint('timber',0x5f9ab0);f.sheet(O,-half,6.96,half,eaves+.4);o.sheet(O,-half,0,half,eaves+.4);for(let i=0;i<24;i++){const u=-half+(i+.5)*half/12;o.box(S,u-.75,u+.75,1.2,3.4,0,.1,'k');if(i%2)f.box(S,u-.9,u+.9,7.2,8.5,0,.08,'k')}for(let i=0,n=low?30:190;i<n;i++){const u=-half+2*half*k.r(),c=.5+.5*sin(u*.6);if(k.r()>c)continue;const y=eaves-.9*k.r()+.45;k.r();canes(b,u,y,-17.98,.62+.3*k.r(),low?1:3,i,low,1)}
  for(const s of [-1,1])flank(b,s*half,s,[[-3.25,2],[-3.7,2],[-15.4,7.5],[-15.41,6.96]],-18.4,W);for(let i=0,c=low?14:56;i<c;i++)k.person((k.r()-.5)*2*(half-2),6.96,-15.8-1.4*k.r(),false)
  return end()
 }
@@ -83,8 +87,8 @@ function pointu(b:Body,x:number,z:number,yaw:number,i:number,low:boolean){
 }
 // A gaff cutter or schooner of the golden age under full sail, leaning to the wind.
 function racer(b:Body,x:number,z:number,yaw:number,s:number,i:number,low:boolean){
- const F=new Face(b,x,-.4,z,yaw),lean=.13,f={at:(u:number,v:number,o=0)=>F.at(u*s,(v-abs(o)*lean*.1)*s,(o+v*lean)*s)},H=paint('steel',[0xfbf9f2,0x16283f,0x2f4d3f][i%3]),C=paint('canvas',[0xfdfaf0,0xf4ead0,0xfdfaf0][i%3]),C2=paint('canvas',[0xf3efe2,0xe8dcbd,0xf1ecdd][i%3]),two=i%2===0
- {const g=new Face(b,x,-.4,z,yaw);hull(b,g,17*s,2.5*s,2.1*s,1.3*s,H,paint('zinc',0xd0a24a),teak(),low,.3);g.box(teak(),-6*s,3*s,2*s,2.9*s,-1*s,1*s,'b')}
+ const F=new Face(b,x,swellAt(x,z)-.4,z,yaw),lean=.13,f={at:(u:number,v:number,o=0)=>F.at(u*s,(v-abs(o)*lean*.1)*s,(o+v*lean)*s)},H=paint('steel',[0xfbf9f2,0x16283f,0x2f4d3f][i%3]),C=paint('canvas',[0xfdfaf0,0xf4ead0,0xfdfaf0][i%3]),C2=paint('canvas',[0xf3efe2,0xe8dcbd,0xf1ecdd][i%3]),two=i%2===0
+ {const g=new Face(b,x,swellAt(x,z)-.4,z,yaw);hull(b,g,17*s,2.5*s,2.1*s,1.3*s,H,paint('zinc',0xd0a24a),teak(),low,.3);g.box(teak(),-6*s,3*s,2*s,2.9*s,-1*s,1*s,'b')}
  b.pipe(teak(),[f.at(15,3.2),f.at(23,4.6)],.16*s,5,.08*s);const mast=(u:number,h:number)=>b.pipe(teak(),[f.at(u,2),f.at(u-.6,h)],.22*s,6,.09*s),sail=(p:[number,number,number][],belly:number,reefs=0)=>{
   // Cut from flax in cloths sewn side by side: a belly, a hollow leech, folds that run from the corners, reef points in rows.
   const at=(a:number,c:number)=>{const q=(k:number)=>(p[0][k]*(1-a)+p[1][k]*a)*(1-c)+(p[3][k]*(1-a)+p[2][k]*a)*c,w=sin(PI*min(1,a*1.12))**.8*sin(PI*(.1+.8*c));return f.at(q(0),q(1)-.35*sin(PI*a)*(1-c)**3,q(2)+belly*1.5*w)},r=lot([x+i,z,p[0][0]]),nu=low?3:7,nv=low?4:15
@@ -96,13 +100,15 @@ function racer(b:Body,x:number,z:number,yaw:number,s:number,i:number,low:boolean
 }
 // ---------------------------------------------------------------- shore, citadel, vines
 const sands=(x:number,z:number)=>{const e=ease(46.8,52,x)*ease(-76,-68,z)*ease(118,96,z),n=ripple(x*.12,z*.12)-.5;return (.34*e+(.5*ease(52,62,x)*ease(78,68,x)+.3*n)*e)*ease(83,75,x)-.9*ease(74,86,x)-.12}
+// Three windows are left between the parasols, so that from the ring one sees the bay and who sails there.
+const gaps=[3,4,7,10]
 function beach(k:Work,low:boolean){
- const {b,r}=k,L=linen(),B=teak(),R=reeds();for(let i=0;i<13;i++)for(const [x,o] of [[58.5,0],[66.4,4]]){const X=x+.6*sin(i*3),Z=-56+i*8.6+o,h=3.1;b.pipe(B,[[X,0,Z],[X,h+.6,Z]],.07,5);for(let j=0;j<(low?3:6);j++){const t=j/(low?3:6),q=(j+1.15)/(low?3:6),w=1.9;b.turn(R[(i+j)%4],X,Z,[[w*(1-t)+.03,h-.75+1.5*t+.09],[w*(1-min(.98,q))+.03,h-.75+1.5*min(.98,q)+.03]],low?8:16);b.turn(R[(i+j+1)%4],X,Z,[[w*(1-t),h-.86+1.5*t],[w*(1-t)+.03,h-.75+1.5*t+.09]],low?8:16)}
+ const {b,r}=k,L=linen(),B=teak(),R=reeds();for(let i=0;i<13;i++)for(const [x,o] of [[58.5,0],[66.4,4]]){if(gaps.includes(i)||o&&i===11)continue;const X=x+1.5*sin(i*3+o),Z=-56+i*8.6+o*.8+1.5*sin(i*5.3+o),h=2.85+.35*sin(i*2.3+o);b.pipe(B,[[X,0,Z],[X,h+.6,Z]],.07,5);for(let j=0;j<(low?3:6);j++){const t=j/(low?3:6),q=(j+1.15)/(low?3:6),w=1.9;b.turn(R[(i+j)%4],X,Z,[[w*(1-t)+.03,h-.75+1.5*t+.09],[w*(1-min(.98,q))+.03,h-.75+1.5*min(.98,q)+.03]],low?8:16);b.turn(R[(i+j+1)%4],X,Z,[[w*(1-t),h-.86+1.5*t],[w*(1-t)+.03,h-.75+1.5*t+.09]],low?8:16)}
   for(const s of [-1,1]){const f=new Face(b,X+s*.2,.36,Z+s*1.15,-PI/2+.1*sin(i+s));f.box(B,-.36,.36,.18,.26,-1.2,.8);f.box(i%3?L:paint('canvas',0x2f7fae),-.34,.34,.26,.36,-1.18,.78,'b');b.quad(i%3?L:paint('canvas',0x2f7fae),f.at(-.34,.3,-1.0),f.at(.34,.3,-1.0),f.at(.34,.95,-1.6),f.at(-.34,.95,-1.6));b.quad(B,f.at(.34,.3,-1.04),f.at(-.34,.3,-1.04),f.at(-.34,.95,-1.64),f.at(.34,.95,-1.64));for(const e of [-.3,.3])f.box(B,e-.03,e+.03,0,.2,.6,.7,'tb');if((i*5+s)%4===0)k.person(X+s*.2,.5,Z+s*1.15,true,-PI/2)}}
  // The bathing jetty: planks on posts, a ladder, a rail of rope.
  for(let i=0,n=low?24:84;i<n;i++)b.slab(paint('timber',0xc6a87c),70+i*46/n,.95,-22,46/n-.05,.09,3.4,'b',[0,0,1]);for(let i=0;i<10;i++)for(const s of [-1,1]){const x=71+i*4.9;b.turn(paint('timber',0x9c8262),x,-22+s*1.6,[[.13,-1],[.13,1.9],[.02,2]],low?5:8);if(i<9)b.pipe(paint('fibre',0xe5d6b0),[[x,1.75,-22+s*1.6],[x+2.4,1.5,-22+s*1.6],[x+4.9,1.75,-22+s*1.6]],.03,4)}hat(b,117,-22,4.2,4.2,3.6,2.6,low,911);for(const s of [-1,1])for(const e of [-1,1])b.turn(white(),117+s*3.6,-22+e*3.6,[[.1,0],[.1,3.7]],6);b.slab(paint('timber',0xc6a87c),117,.95,-22,8.6,.1,8.6)
  // Hedges of cane along the rail, white jars with bougainvillea.
- for(let i=0;i<10;i++){const z=-54+i*11.6,x=50.6;b.turn(paint('render',0xf6f1e4),x,z,[[.3,0],[.52,.5],[.56,.8],[.4,1.1],[.48,1.2],[.4,1.2],[0,1.1]],low?8:14);for(let j=0;j<(low?6:22);j++){const a=j*2.4,q=.12+.5*r();ball(b,paint('canvas',[0xc42f7a,0xd9489a,0x4f7a3f,0xb32a6b][j%4]),x+q*cos(a),1.3+.8*r(),z+q*sin(a),.13+.12*r(),low?4:6)}}
+ for(let i=0;i<10;i++){const z=-54+i*11.6,x=50.6;b.turn(paint('render',0xf6f1e4),x,z,[[.3,0],[.52,.5],[.56,.8],[.4,1.1],[.48,1.2],[.4,1.2],[0,1.1]],low?8:14);for(let j=0;j<(low?6:22);j++){r();r();r()}canes(b,x,1.15,z,.95+.2*sin(i*3),low?5:12,i,low)}
  for(let i=0,c=low?16:70;i<c;i++)k.person(52+13*r(),.36,-56+112*r(),false,-PI/2+(r()-.5)*2.4)
 }
 // Behind the gate the bastide of a vineyard, umbrella pines, rows of vines up the hill.
@@ -113,16 +119,19 @@ function bastide(root:T.Object3D,low:boolean){
  far(root,b,'Bastide',1,1.05);const vines=(low?0:1);void vines;hills(root,{name:'Hills of vines',dry:true,h:88,z:430,k:4,murk:1.5,low,wave:2.2,seed:37,cloth:['#6d7f3c','#7f8f48','#5f7236','#a39a5c','#8c9a4a']})
 }
 const spread=(i:number)=>{const s=sin(i*127.1+15)*43758.5453;return s-floor(s)}
+const bay_:Lift=[165,1000,46],swellAt=swell(bay_)
 function build(m:Making){
  const {k,end}=begin(m,()=>1,2811),{b}=k,low=m.low,land=group(m.sc);land.name='Saint-Tropez'
  // The basin, its quay of pale stone, the boats that go out at night.
- pool(land,{x0:-84,x1:400,z0:-101,z1:-74,y:.12,colour:0x1c6480,name:'Harbour'});pool(land,{x0:76,x1:620,z0:-420,z1:150,y:.1,colour:0x17607f,name:'Bay'}).position.y=0;const S=stone();b.slab(S,-6,.2,-73.6,152,.8,1,'b',[1,0,0]);b.slab(S,-18,.2,-101.4,136,.9,1.2,'b',[1,0,0]);b.slab(paint('stone',0xcfc2a4),-18,.3,-106,136,.5,9,'b',[1,0,0])
+ pool(land,{x0:-84,x1:400,z0:-101,z1:-74,y:.12,colour:0x1c6480,name:'Harbour'});const gulf=group(land);for(const [i,[z0,z1]] of [[-1300,-74],[-74,460]].entries())pool(gulf,{x0:76,x1:1500,z0,z1,y:.1,colour:0x17607f,name:'Bay '+i,lift:bay_});aired(gulf,4,1);const S=stone();b.slab(S,-6,.2,-73.6,152,.8,1,'b',[1,0,0]);b.slab(S,-18,.2,-101.4,136,.9,1.2,'b',[1,0,0]);b.slab(paint('stone',0xcfc2a4),-18,.3,-106,136,.5,9,'b',[1,0,0])
  for(let i=0;i<13;i++)pointu(b,-72+i*8.7+1.2*sin(i*3),-79.5-9*(i%2),PI/2+.25*sin(i*2)-(i%2?.2:0),i,low);for(let i=0;i<18;i++)b.turn(paint('steel',0x2c3f49),-70+i*7,-73.6,[[.2,.6],[.16,.95],[.26,1.05],[.05,1.15]],low?5:8)
  for(let i=0,c=low?12:60;i<c;i++)k.person(-70+108*k.r(),.55,-104-2*k.r(),false,(k.r()-.5)*2);beach(k,low)
  const h=new Body();let x=-79;const ws=[9.6,7.4,10.4,8,9.8,7.2,8.6,10.6,7.6,9.4,8.2,10.2,7.4];ws.forEach((w,i)=>{maison(h,x+w/2,-109-1.6*sin(i*1.9),.03*sin(i*2.7),w,[3,4,3,5,4,3,4,3,5,4,3,4,3][i],i,low);x+=w+.05});ws.slice(0,11).forEach((w,i)=>maison(h,-70+i*10.6,-128-4*sin(i),.04*sin(i),w,[5,4,5,4,6,5,4,5,4,5,4][i],i+5,low));campanile(h,1.5,-121,1.12,low);const e=group(land);h.into(e);settle(e);e.name='Harbour front and bell tower'
- const q=new Body();([[41,185,-.45,1.2,0],[33.6,225,-.75,1.05,1],[50,205,-.65,1.05,2],[29.8,300,-.3,1,2],[37,330,-.85,1,0],[56,280,-1.2,1,1]] as [number,number,number,number,number][]).forEach(([a,d,y,s,i])=>racer(q,...cam(a,d),y,s,i,low));for(let i=0;i<14;i++){const [X,Z]=cam(24+i*2.9,390+150*spread(i)),h=12+5*spread(i+4);q.bar(P.white(),[X-3.4,.2,Z],[X+3.8,.2,Z],1.7,1);q.leaf(linen(),[X+.5,1,Z],[X-3.7,1.1,Z+.9],[X-1.8,h*.62,Z+.6],[X+.8,h,Z]);q.leaf(linen(),[X+3.8,.6,Z],[X+.9,1,Z+.7],[X+1,h*.7,Z+.2],[X+.95,h*.76,Z])}far(land,q,'Old racers',.7,1)
+ const q=new Body();([[42,212,-.45,1.05,0],[50.5,262,-.75,1,1],[59,330,-.65,1.05,2],[66,238,-.3,.92,2],[76,350,-.85,1,0],[91,290,-1.2,1,1],[104,400,-.5,1,0]] as [number,number,number,number,number][]).forEach(([a,d,y,s,i])=>racer(q,...cam(a,d),y,s,i,low));for(let i=0;i<22;i++){const [X,Z]=cam(46+i*3.1+2*spread(i+9),300+520*spread(i)**1.3),h=12+5*spread(i+4),y0=swellAt(X,Z);q.bar(P.white(),[X-3.4,y0+.2,Z],[X+3.8,y0+.2,Z],1.7,1);q.leaf(linen(),[X+.5,y0+1,Z],[X-3.7,y0+1.1,Z+.9],[X-1.8,y0+h*.62,Z+.6],[X+.8,y0+h,Z]);q.leaf(linen(),[X+3.8,y0+.6,Z],[X+.9,y0+1,Z+.7],[X+1,y0+h*.7,Z+.2],[X+.95,y0+h*.76,Z])}far(land,q,'Old racers',.7,1)
  mound(land,strand({sand:0xf1e0b8,sand2:0xe6d0a0,grass:0x8c9452,grass2:0xb5a86c,cover:.04,rib:15}),{x0:46,x1:90,z0:-76,z1:118,nx:low?24:48,nz:low?50:110,h:sands,name:'Sand'})
  citadel(land,k,low)
+ // The mole: blocks that were tipped from a cart, bigger ones where the sea comes in, and the green light at its head.
+ {const w=new Body(),K=[0xc9b896,0xb3a282,0xd6c7a8,0xa39374].map(c=>paint('stone',c)),n=low?60:210;for(let i=0;i<n;i++){const t=i/n,o=spread(i+3)-.5,x=78+5*o+3*sin(t*3),z=-72-86*t,g=1.1+1.5*spread(i+40),y=swellAt(x,z)-.8+2.1*(1-(2*abs(o))**2)*(.7+.5*spread(i+9)),a=spread(i+70)*3;washed(w,[.8+.35*spread(i+5),.8+.35*spread(i+5),.78+.35*spread(i+5)],()=>w.turn(K[i%4],x,z,[[g*.9,y-1.6],[g*(.95+.1*sin(a)),y-.2],[g*.62,y+.35],[0,y+.42+.2*sin(a*3)]],5+i%2))}const x=79,z=-160,y=swellAt(x,z);w.turn(paint('render',0xf2ede0),x,z,[[1.9,y],[1.7,y+1.6],[.95,y+1.8],[.8,y+6.6],[1.3,y+6.8],[1.3,y+7]],low?8:16);w.turn(paint('steel',0x2f7f5c),x,z,[[.7,y+7],[.7,y+8.3],[.85,y+8.4],[0,y+9.1]],low?8:14);const e=group(land);w.into(e);settle(e);e.name='Mole'}
  // The Maures: old worn mountains, dark with cork oak and chestnut.
  vista(land,'maquis',{name:'The Maures',low,murk:1.7,k:2.6,mist:1.6,damp:40,turn:12,rise:1.15,away:1.12,tint:[.82,.92,.86]});bastide(land,low)
  const root=end();root.name='Beach club';return root
@@ -132,5 +141,5 @@ export const ramatuelle:Setting={
  roofs:{1:{build:stand,way:'white',open:shade,full:.86}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,90],halls:2,shops:2,rows:[],cameras:[[51.8,68.5,0]]},
  land:{keep:(x,z)=>!(z<-60&&z>-640&&x>-300&&x<640)&&!(x>46&&x<640&&z<150)&&!(z>90&&z<240&&abs(x)<76),mark:()=>undefined,
-  plants:[...growth,...[[-64,-72,14],[-76,-84,16],[-86,-104,17],[42,-106,15],[52,-112,17],[34,-128,18]].map(([x,z,h],i)=>pine(x,z,h,i)),...[-9,6,-46].map((x,i)=>({kind:'palm' as const,x,z:-104,h:13+2*i,w:5,yaw:i*2,tint:1})),...[-62,-48,48,60].map((x,i)=>pine(x,152+7*i,18,i+30)),...[-30,30].map((x,i)=>({kind:'cypress' as const,x,z:158,h:17,w:3.6,yaw:i,tint:.9}))]}
+  plants:[...growth.filter(p=>p.up>swellAt(p.x,p.z)+1.4),...[[-64,-72,14],[-76,-84,16],[-86,-104,17],[42,-106,15],[52,-112,17],[34,-128,18]].map(([x,z,h],i)=>pine(x,z,h,i)),...[-9,6,-46].map((x,i)=>({kind:'palm' as const,x,z:-104,h:13+2*i,w:5,yaw:i*2,tint:1})),...[-62,-48,48,60].map((x,i)=>pine(x,152+7*i,18,i+30)),...[-30,30].map((x,i)=>({kind:'cypress' as const,x,z:158,h:17,w:3.6,yaw:i,tint:.9}))]}
 }

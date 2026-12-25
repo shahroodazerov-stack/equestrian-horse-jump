@@ -1,6 +1,7 @@
 // What a brush or a kiln has to do and a saw cannot: painted tiles, mosaic,
 // signs. One sheet of 1024 pixels for a ring, laid out in eighths, y upwards.
 import {canvasTexture,rand} from '../mesh'
+import {azulejo} from './azulejo'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
 const {PI,sin,cos,floor,min}=Math
@@ -108,7 +109,8 @@ const sheets:Record<number,Record<string,Cell>>={
    for(let i=0;i<54;i++){c.globalAlpha=.06*r();c.fillStyle=r()<.5?'#203050':'#fff';c.fillRect((i%6)/6,floor(i/6)*H/9,1/6,H/9)}c.globalAlpha=1}],
   tile:[4,0,2,2,(c,r)=>{c.fillStyle='#f3f1e7';c.fillRect(0,0,1,1);const b='#1d4a9a',l='#7ea0d6'
    four(c,()=>{ring(c,b,.03,-.5,.5,.30);ring(c,l,.05,-.5,.5,.22);disc(c,b,-.5,.5,.12);disc(c,'#e5b444',-.5,.5,.05);disc(c,b,0,.20,.055,.15);disc(c,'#f3f1e7',0,.20,.02,.09);disc(c,l,-.13,.13,.03,.10,.78)});disc(c,'#e5b444',.5,.5,.06);ring(c,b,.018,.5,.5,.075);fired(c,r)}],
-  rope:[4,2,2,1,(c)=>{c.fillStyle='#1d4a9a';c.fillRect(0,0,1,1);for(let i=-1;i<8;i++)fill(c,i%2?'#f3f1e7':'#e5b444',[[i/8+.03,.2],[i/8+.10,.2],[i/8+.15,.8],[i/8+.08,.8]])}]},
+  rope:[4,2,2,1,(c)=>{c.fillStyle='#1d4a9a';c.fillRect(0,0,1,1);for(let i=-1;i<8;i++)fill(c,i%2?'#f3f1e7':'#e5b444',[[i/8+.03,.2],[i/8+.10,.2],[i/8+.15,.8],[i/8+.08,.8]])}],
+  bayL:[4,3,4,2.5,azulejo(0)],bayR:[4,5.5,4,2.5,azulejo(1)]},
  31:{
   shards:[0,0,4,4,(c,r)=>{const k=['#1f7fa8','#36a6a0','#f0b63c','#d9502f','#f4ecd9','#2a559c','#7fb56a','#ffffff','#e8902f'];shards(c,r,17,(x,y)=>{const h=.5+.5*sin(x*7+y*5+1.4*sin(y*9));return k[min(8,floor(h*6)+(r()<.3?floor(r()*3):0))]})}],
   blue:[4,0,2,2,(c,r)=>shards(c,r,11,()=>['#174f86','#1f6a9c','#123c6e','#2a7fae','#1a5a8f'][floor(r()*5)],'#c9c0ac')],
