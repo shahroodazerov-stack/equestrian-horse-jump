@@ -15,13 +15,19 @@ test('every rider has a head of single hairs that lies on the shell',()=>{
  for(const name of names){
   const g=readGroom(file(name)),[x,y,z]=g.mid,cells=new Map<string,number[][]>(),key=(p:number[])=>p.map(v=>Math.round(v/.008)).join(),lone=[0,0]
   for(const p of shell(name)){const k=key(p);const l=cells.get(k);if(l)l.push(p);else cells.set(k,[p])}
-  assert.ok(g.hairs>7000&&g.hairs<9000,name+' '+g.hairs)
-  for(let i=0;i<g.hairs;i+=7)for(let k=0;k<g.points;k++){
+  // Of three kinds: what is combed, short ones past the hairline, and locks that have come loose, which stand first in the file.
+  const kind=(i:number)=>Math.round(g.of.getZ(i)*255),free=g.first!,short=Array.from({length:g.hairs-free},(_,i)=>i+free).filter(i=>kind(i)===250).length,combed=g.hairs-free-short
+  assert.ok(combed>7000&&combed<9000,name+' '+combed);assert.ok(free>500&&free<1200&&short>1200&&short<2200,name+' '+free+' '+short)
+  for(let i=free;i<g.hairs;i+=7)if(kind(i)!==250)for(let k=0;k<g.points;k++){
    const at=[0,1,2].map((c)=>g.at[k].getComponent(i,c)*g.scale*32767+[x,y,z][c]),sky=g.at[k].getW(i);let near=9
    for(const a of [-1,0,1])for(const b of [-1,0,1])for(const c of [-1,0,1])for(const q of cells.get(key([at[0]+.008*a,at[1]+.008*b,at[2]+.008*c]))??[])near=Math.min(near,Math.hypot(...q.map((v,n)=>v-at[n])))
    assert.ok(sky>=0&&sky<=1,name);lone[near>.0075?1:0]++
   }
   assert.ok(lone[1]/(lone[0]+lone[1])<.01,name+': '+lone[1]+' of '+(lone[0]+lone[1])+' points hang in the air')
+  // A loose one is as long as a lock and no longer, it begins at the hair and falls. None ends in the shirt or in the air a hand away.
+  let falls=0;for(let i=0;i<free;i++){const p=(k:number)=>[0,1,2].map(c=>g.at[k].getComponent(i,c)*g.scale*32767);let long=0;for(let k=1;k<g.points;k++)long+=Math.hypot(...p(k).map((v,c)=>v-p(k-1)[c]))
+   assert.ok(long>.003&&long<.09,name+' '+long);falls+=+(p(g.points-1)[1]<p(0)[1])}
+  assert.ok(falls>.95*free,name+': '+falls+' of '+free+' fall')
  }
 })
 test('further off fewer hairs are drawn, and none from where nobody sees them',()=>{

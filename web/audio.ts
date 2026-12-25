@@ -8,6 +8,7 @@ import {RideEvent} from './sim'
 import {fieldAudio} from './fieldAudio'
 import {Impacts,RideClock,Hit} from './impacts'
 import {voice,rate} from './voices'
+import {SlowClock,slowed} from './sound/slow'
 import type {Settings} from './controls'
 import {Packs} from './sound/pack'
 import {Takes,mix} from './sound/takes'
@@ -25,6 +26,7 @@ import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
 import type {Lungs} from './sound/lungs'
+import {plain,treads,type Tread} from './sound/tread'
 import {St} from '../content/ride-events'
 export type {Farewell}
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
@@ -65,7 +67,18 @@ function fallback(h:Hit){
 // How much the ring is raised before the compressor. The clicks of the menu and
 // the calls to the rider get half of it.
 const lifted=3.5
-const seated:Record<Bus,number>={ground:1.42,horse:1.6,space:.58,bell:.8,cue:1}
+// Who sits on him hears him before anybody else: his feet, his breath and the leather lie above the two at the
+// microphone, and the hall is around him and not on top of him. That is so behind him and more so from the saddle.
+// Somebody who only watches a round hears it as it is broadcast.
+export type Ear='stand'|'mounted'|'saddle'
+export const heardFrom:Record<Ear,Record<Bus|'voice',number>>={
+ stand:{ground:1,horse:1,space:1,bell:1,cue:1,voice:1},
+ mounted:{ground:1.22,horse:1.6,space:.8,bell:.9,cue:1,voice:.6},
+ saddle:{ground:1.36,horse:1.95,space:.55,bell:.8,cue:1,voice:.55}}
+// Half a ton under the seat: what the ground gives back below 160 Hz, in dB more.
+export const weight:Record<Ear,number>={stand:0,mounted:3.5,saddle:5}
+// Where the consonants are he leaves room while somebody speaks, and keeps his whole weight. In dB.
+const clearing=-7
 // The last thing before the loudspeaker. Below .7 nothing changes. Above it the
 // tips of a falling pole are rounded, so that none ever reaches the edge.
 const rounding=Float32Array.from({length:4097},(_,i)=>{const x=i/2048-1,a=Math.abs(x);return a<.7?x:Math.sign(x)*(.7+.23*Math.tanh((a-.7)/.23))})
@@ -81,6 +94,8 @@ export class ArenaAudio{
  impacts=new Impacts()
  // The voice of the horse that is ridden now, for every breath that does not say whose it is.
  whose:()=>Lungs|undefined=()=>undefined
+ // And his feet.
+ tread:()=>Tread|undefined=()=>undefined
  private bank?:ReturnType<typeof fieldAudio>
  async loadField(url='./sound/stride.wav'){
   const response=await fetch(url)
@@ -114,7 +129,9 @@ export class ArenaAudio{
  // In the saddle the horse is under you and the ground right below. The stand is
  // far away, and the wind of your own pace is in your ears.
  private settings?:Settings
- private inSaddle=false
+ private ear:Ear='stand'
+ private deep?:BiquadFilterNode
+ private gap?:BiquadFilterNode
  // The commentators. They are mixed already and pass the ring by.
  voice?:GainNode
  // The loudspeakers of the ground (web/show/ring): four horns around the ring, each
@@ -128,10 +145,12 @@ export class ArenaAudio{
  under(seconds:number,db:number){
   const g=this.aside?.gain,now=this.a?.currentTime??0;if(!g)return
   g.cancelScheduledValues(now);g.setTargetAtTime(10**(-db/20),now,.07);g.setTargetAtTime(1,now+Math.max(.1,seconds-.1),.35);this.songs?.under(seconds)
+  if(this.ear!=='stand')this.yields(clearing,.05);const f=this.gap?.gain;f?.setTargetAtTime(0,now+Math.max(.1,seconds-.05),.12)
  }
  // And stops in the middle of it.
- over(){const g=this.aside?.gain,now=this.a?.currentTime??0;if(g){g.cancelScheduledValues(now);g.setTargetAtTime(1,now,.3)}}
- saddle(on:boolean,slow=.12){if(on===this.inSaddle)return;this.inSaddle=on;if(this.settings)this.mix(this.settings,slow)}
+ over(){const g=this.aside?.gain,now=this.a?.currentTime??0;if(g){g.cancelScheduledValues(now);g.setTargetAtTime(1,now,.3)}this.yields(0,.12)}
+ private yields(db:number,slow:number){const f=this.gap?.gain,now=this.a?.currentTime??0;if(f){f.cancelScheduledValues(now);f.setTargetAtTime(db,now,slow)}}
+ from(ear:Ear,slow=.12){if(ear===this.ear)return;this.ear=ear;if(this.settings)this.mix(this.settings,slow)}
  private compressor?:DynamicsCompressorNode
  private edge?:WaveShaperNode
  private send?:GainNode
@@ -146,6 +165,7 @@ export class ArenaAudio{
  private course?:Course
  private parting?:{at:number,seed:number,o:Farewell}
  private clock=new RideClock(true)
+ private slow=new SlowClock();private was=1
  private room?:Course
  private detach?:()=>void
  private closeRoom(){this.walls?.close();this.walls=undefined;this.detach?.();this.detach=undefined;this.room=undefined}
@@ -154,7 +174,7 @@ export class ArenaAudio{
  // have not yet started. Never re-use the audio epoch across a seek.
  // The stand goes on: the applause plays to its end, and the room it rings in stays.
  // Behind the finish the ring opens up again round a rider in the saddle.
- endRide(){this.saddle(false,.5);if(!this.applauding)this.closeRoom();this.nature?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
+ endRide(){this.from('stand',.5);if(!this.applauding)this.closeRoom();this.nature?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  // The page of a result lies over a ring that is still full: the people go on talking behind it.
  linger(s:Float32Array,c:Course){
   if(this.a?.state!=='running'||atHome(c))return
@@ -192,9 +212,9 @@ export class ArenaAudio{
   // The ring is mixed with room for the loudest fall of a pole. The lift brings
   // a round to the level of a broadcast, and the compressor holds the falls.
   const lift=a.createGain();lift.gain.value=lifted;this.fx.connect(lift).connect(out)
-  this.music.connect(out);for(const key of ['ground','horse','bell','cue'] as const){
-   const bus=this.channels[key]=a.createGain();bus.connect(this.fx)
-  }
+  this.music.connect(out);for(const key of ['ground','horse','bell','cue'] as const)this.channels[key]=a.createGain()
+  const deep=this.deep=a.createBiquadFilter(),gap=this.gap=a.createBiquadFilter();deep.type='lowshelf';deep.frequency.value=160;deep.gain.value=0;gap.type='peaking';gap.frequency.value=2300;gap.Q.value=.6;gap.gain.value=0
+  this.channels.ground.connect(deep).connect(gap).connect(this.fx);this.channels.horse.connect(gap);this.channels.bell.connect(this.fx);this.channels.cue.connect(this.fx)
   // The stand makes room for the two at the microphone, and the horse does not: one
   // rides by what he says.
   this.aside=a.createGain();this.channels.space=a.createGain();const hold=a.createGain();this.channels.space.connect(hold).connect(this.aside).connect(this.fx)
@@ -237,8 +257,9 @@ export class ArenaAudio{
  private mix(c:Settings,slow=.018){
   if(!this.a)return
   for(const key of Object.keys(this.channels) as Bus[])
-   this.channels[key].gain.setTargetAtTime(c[`${key}Mix`]*(key==='cue'?.58:1)*(this.inSaddle?seated[key]:1),this.a.currentTime,slow)
-  this.voice?.gain.setTargetAtTime(c.mute?0:c.master*c.voiceMix*(this.inSaddle?.72:1),this.a.currentTime,slow)
+   this.channels[key].gain.setTargetAtTime(c[`${key}Mix`]*(key==='cue'?.58:1)*heardFrom[this.ear][key],this.a.currentTime,slow)
+  this.deep?.gain.setTargetAtTime(weight[this.ear],this.a.currentTime,slow)
+  this.voice?.gain.setTargetAtTime(c.mute?0:c.master*c.voiceMix*heardFrom[this.ear].voice,this.a.currentTime,slow)
   this.horns?.gain.setTargetAtTime(c.mute?0:c.master*c.voiceMix*1.2,this.a.currentTime,slow)
  }
  buffer(a:BaseAudioContext,h:Hit){
@@ -278,7 +299,7 @@ export class ArenaAudio{
  }
  // A hit in recorded takes if they are there, otherwise as it is computed.
  private parts(a:BaseAudioContext,h:Hit):Part[]{
-  const found=layers(h.kind==='breath'&&!h.lungs?{...h,lungs:this.whose()}:h,this.takes).flatMap(l=>this.part(h,l)),late=h.limb<0?0:h.late??0
+  const found=layers(h.kind==='breath'&&!h.lungs?{...h,lungs:this.whose()}:h,this.takes).flatMap(l=>this.part(h,treads(h,l,h.tread??this.tread()??plain))),late=h.limb<0?0:h.late??0
   return found.length?late?found.map(p=>({...p,after:p.after+late})):found:[{h,buffer:this.buffer(a,h),after:late,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
  }
  private sound(a:BaseAudioContext,parts:Part[],at:number,dest:AudioNode,bus:Bus){
@@ -290,12 +311,14 @@ export class ArenaAudio{
  // Every hit of a list at its own time. The buffers come first: computing one can
  // take long enough for the clock to move on. The game asks its clock for the
  // times, the renderer of whole rounds knows them beforehand.
- schedule(list:Hit[],when:()=>number[]){
-  const a=this.a!,all=list.map(h=>this.parts(a,h)),times=when()
+ // `pace` is below 1 in slow motion.
+ schedule(list:Hit[],when:()=>number[],pace=1){
+  const a=this.a!,all=list.map(h=>this.tape(this.parts(a,h),pace)),times=when()
   list.forEach((h,i)=>{const bus=busOf(h.kind);this.sound(a,all[i],times[i],this.channels[bus],bus)})
  }
- respond(list:Answer[],when:()=>number[]){
-  const all=list.map(x=>chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l))),times=when()
+ private tape(list:Part[],pace:number):Part[]{return pace<1?list.map(p=>({...p,h:slowed(p.h,pace),after:p.after/pace})):list}
+ respond(list:Answer[],when:()=>number[],pace=1){
+  const all=list.map(x=>this.tape(chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l)),pace)),times=when()
   all.forEach((parts,i)=>this.sound(this.a!,parts,times[i],this.stand!,'space'))
   for(const [i,x] of list.entries())if((x.kind==='cheer'||x.kind==='stir')&&this.course){
    const o=new Ovation(this.a!,this.stand!,this.packs)
@@ -315,13 +338,14 @@ export class ArenaAudio{
   if(this.fx)this.detach=reflections(this.a!,this.send!,this.fx,c)
   this.send!.gain.setTargetAtTime(1,this.a!.currentTime,.04)
  }
- flush(tick:number,c:Course){
+ flush(tick:number,c:Course,pace=1){
   // Taken out first: should a sound card refuse one of them, the next frame does not try it again.
   const a=this.a,list=this.impacts.hits.splice(0),crowd=this.impacts.answers.list.splice(0)
   if(!a||a.state!=='running')return
   this.enter(c)
-  if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
-  if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
+  if(pace!==this.was){if(pace===1)this.clock.reset();else if(this.was===1)this.slow.reset();this.was=pace}
+  if(list.length)this.schedule(list,()=>pace<1?this.slow.times(list,tick,a.currentTime,pace):this.clock.times(list,tick,a.currentTime),pace)
+  if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120/pace)),pace)
  }
  // The clock of the sound card while it runs.
  get now(){return this.a?.state==='running'?this.a.currentTime:undefined}
@@ -540,7 +564,7 @@ export class ArenaAudio{
    if(!placeOf(course).alone&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1,this.quiet&&now<this.quiet?.05:undefined)
    else this.bed?.clear(.3)
   }
-  if(!home&&s&&this.inSaddle)background+=.0009*s[4]**1.7
+  if(!home&&s&&this.ear==='saddle')background+=.0009*s[4]**1.7
   this.amb!.gain.setTargetAtTime(background+past,now,past?.07:.28)
   if(freestyle&&s){
    const music=s[26]/.625

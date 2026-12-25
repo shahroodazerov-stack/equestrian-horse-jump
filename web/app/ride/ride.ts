@@ -24,6 +24,7 @@ import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
+import {first} from '../../interface/first'
 import {canterKey,helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
@@ -201,7 +202,7 @@ function record(e:RideEvent){
   if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
   else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
  }
- if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
+ if(!app.run.replaying||app.seekSpeed<=1)app.audio.play(e,app.course,s,app.horse)
 }
 // What the horse gives back to hands and seat: web/hands/pulse.ts.
 const pulse=new Pulse()
@@ -285,13 +286,15 @@ export function advanceRide(live:boolean){
   const rep=!live
   const s=app.run.s
   const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
-  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
+  // A slow computer stands still for so long while it builds the barn of the very first minute.
+  // Nobody rides yet, and nobody should meet a pause before anything else.
+  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){if(first.waiting){app.lastDisplay=now;return}pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   // A controller is read as often as the ride goes on, and not only once a picture.
   if(live&&!app.photo){input.poll(true,0);if(app.screen!=='riding')return}
-  const audible=live||app.play&&app.seekSpeed===1
-  if(audible){app.audio.impacts.listen(app.view.listener());app.audio.saddle(app.cam===2)}
+  const audible=live||app.play&&app.seekSpeed<=1,pace=live?1:app.seekSpeed
+  if(audible){app.audio.impacts.listen(app.view.listener());app.audio.from(app.cam===2?'saddle':live?'mounted':'stand')}
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
@@ -303,7 +306,7 @@ export function advanceRide(live:boolean){
   }
   if(live&&app.run.version>=realAids){pulse.heave=heaveOf(app.view.actor);play(pulse.palm(palmOf(app.view.actor)))}
   if(live&&app.run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
-  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
+  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course,pace);if(pace===1)app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined
 export function stopPulse(){

@@ -193,12 +193,17 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   const tick=kick?m.off!:m.tick+120*(m.late??0),dir=kick?m.releaseDir??m.dir:m.dir
   const r=rand(Math.imul(m.tick*13+m.limb+(kick?5903:1),2654435761)),f=Math.sin(dir),b=Math.cos(dir)
   const pace=clip((m.speed-.8)/6.4),X=m.x,Z=-m.v
+  // What the physics saw this hoof tear loose. Then lumps and sods fly as real ones (web/clods/), and grains and
+  // dust are as many as the litres of this print ask for: more out of a deep hole, next to none off firm ground.
+  const lost=kick&&ground!=='water'?(mesh.userData.lost as ((m:Impression)=>number|undefined)|undefined)?.(m):undefined
+  const plenty=lost===undefined?1:Math.min(1.9,Math.max(.25,Math.sqrt(lost/(ground==='sand'?.030:.024))))
   // ahead and out are metres a second along and across the direction of travel.
   const fly=(kind:Kind,ahead:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05,lift=.01,wait=1.6)=>{
+   if(lost!==undefined&&(kind==='clod'||kind==='torn'))return
    const l=Math.hypot(ahead,out)||1,a0=ahead/l*from,o0=out/l*from
    put(kind,r,X+f*a0+b*o0,y+lift,Z-b*a0+f*o0,tick+wait*r(),f*ahead+b*out,up,-b*ahead+f*out,drag,s0,s1,life,col,shade,alpha)
   }
-  const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
+  const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share*plenty+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
   const wet=ground==='water'?0:wetness(tick)
   // Wet ground gives off no dust. It comes away in dark clods that hold together,
   // and out of a puddle the foot drives a flat fan of dirty water.

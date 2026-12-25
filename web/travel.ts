@@ -11,6 +11,7 @@ import {loadPonies} from './ponies'
 import {horizonReady,loadHorizon} from './land'
 import {afterTurn} from './light/turn'
 import {loadPlate,plateFor,plateReady} from './photo-sky'
+import {loadRing,ringHere} from './view/ring-files'
 import {landReady,loadLandscape} from './wild'
 
 // The dressage court and the open country have scenery of their own.
@@ -20,12 +21,14 @@ const platesFor=(c:Course)=>{const after=afterTurn(c);return [...new Set([plateF
 const loadPlates=(c:Course)=>Promise.all(platesFor(c).map(loadPlate))
 const key=(c:Course)=>placeFor(c)+' '+platesFor(c)
 const there=new Set<string>(),under=new Map<string,Promise<void>>()
-export const arrived=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))}
-export function travel(c:Course){
+export const arrived=(c:Course)=>ringHere()&&surveyed(c)
+const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))}
+export const travel=(c:Course)=>Promise.all([loadRing(),survey(c)]).then(()=>{})
+function survey(c:Course){
  if(atHome(c))return loadHome(c)
  if(c.land)return Promise.all([loadLandscape(c.land),loadPlates(c)]).then(()=>{})
  const place=placeFor(c)
- if(arrived(c))return Promise.resolve()
+ if(surveyed(c))return Promise.resolve()
  const k=key(c);let going=under.get(k)
  // The halls came with the game, all but the horses that wait behind the scenes.
  if(!place)return loadPonies().then(()=>{there.add(k)})

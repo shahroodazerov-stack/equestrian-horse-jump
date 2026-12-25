@@ -36,6 +36,10 @@
 //                                        Or `way`, one of the five for certain: 0 fist, 1 wave, 2 both arms, 3 the mare, 4 the heart.
 //   moment(actor,'cup',t,{hand})         for as long as it takes. The cup stands before him on the saddle, web/show/honour/cup.ts, and
 //                                        at the second `hand` he lifts it over his head with both hands. The lens: low in front of him.
+//   moment(actor,'given',t,{ears})       0 to 9 s, standing, before the hymn. He has not understood it yet: a hand on her neck, a
+//                                        breath, then he sees it come. Both hands go down to the ears of the cup (ears, metres in the
+//                                        world, web/people/handing.ts), it is heavy, and he draws it up before him on the saddle.
+//                                        `given` has the seconds. The lens: in front of him on his left, eye=[3.5,1.6,-1.9].
 //   moment(actor,'home',t,{how})         after all of these, for as long as the page with the result stands: long reins, and small
 //                                        scenes with a breath between them. how: 'glad', 'so' or 'low'. See ride-home.ts.
 //
@@ -53,12 +57,12 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const span=(t:number,a:number,up:number,b=Infinity,down=.4)=>smooth((t-a)/up)*(1-smooth((t-b)/down))
 const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((t-at)/down))
 
-export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','home','pat'] as const
+export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','given','home','pat'] as const
 export type Name=typeof moments[number]
-export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,home:60,pat:1.6}
+export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,given:14,home:60,pat:1.6}
 // When the palm of 'pat' meets the neck, in seconds.
 export const claps=[.34,.70] as const
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -118,6 +122,8 @@ const peak=[false,false,false,true,false,true] // who touches the peak at the sa
 
 // The cup: how far its ears are from its middle, web/show/honour/cup.ts. It is up so many seconds after it left the saddle.
 export const ear=.183,raised=.55
+// How it comes to him, in seconds: off the table, up, four hands on it, the other two let go, and it stands on the saddle.
+export const given={lift:.45,raise:3.95,meet:5.15,let:5.85,sits:7.45} as const
 // ---- The winner and the stand --------------------------------------------------------------
 // Five ways to greet a full house, each to be read from thirty metres behind him. One hand has the reins, except in the third.
 const orders:readonly (readonly number[])[]=[[0,3,1,4,2],[0,2,3,1,4],[1,0,3,4,2],[1,3,4,0,2],[2,1,0,4,3],[0,1,3,2,4]]
@@ -276,6 +282,27 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   for(const h of a.hands){h.off=h.air=1;h.to=[mix(.27,.30,up)+.15*sin(PI*up)+.045*shake,mix(-.245,.455,up)-.020*dip+.015*over-.050*shake,0];h.apart=ear;h.thumb=[mix(0,-.45,up),mix(1,.25,up),mix(-.45,-1,up)];h.elbow=[-.05,-.30,mix(.13,.42,up)];h.shut=.95}
   for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*up}
   const shout=span(u,.22,.20,1.75,.6);f.jaw=.52*shout+.16*hit(u,2.3,.12,.2);f.browOut=max(f.browOut,.45*shout);f.browIn=max(f.browIn,.20*breath);f.press=.30*breath*(1-shout)
+ },
+ given(a,t,who){
+  const q=given,g=glad[who]??glad[0],p=joy(max(0,t-q.let-.5),who),f=a.face
+  // Down to her, a hand on the neck, twice. He looks up as if somebody had called a name that is like his.
+  const pat=span(t,.10,.40,1.75,.45),wakes=span(t,1.75,.35,2.7,.5),breath=span(t,1.95,.55,2.7,.8),sees=span(t,2.35,.45,q.let-.1,.5),down=span(t,q.raise-.35,.95,q.let+.15,1.25),take=span(t,q.raise-.25,.95,99),home_=smooth((t-q.let-.10)/(q.sits-q.let-.10)),heavy=span(t,q.let-.12,.22,q.let+.45,.8),looks=span(t,q.sits-.45,.5,q.sits+.95,.5),up=span(t,q.sits+.85,.5,99)
+  const far=short[who]??.5
+  a.lean=-(.40+.10*far)*down;a.turn=-(.50+.12*far)*down;a.pelvis=.10*pat+(.22+.05*far)*down;a.chest=.34*pat+(.48+.10*far)*down-.10*breath*(1-down)+.10*heavy+.05*home_
+  a.shoulders=.014*breath-.030*heavy-.012*home_;a.breath=breath
+  a.nod=-.42*pat+.06*wakes-.16*down-.40*looks+.06*up;a.raise=-.20*pat+.08*wakes-.10*sees-.24*looks+.06*up
+  a.look=.10*pat-.72*sees-.20*down+.16*sin(.8*(t-q.sits))*up;a.gaze=-.26*sees*(1-down)+.10*sin(1.1*t)*up
+  for(const [j,h] of a.hands.entries()){
+   const one=j?pat:0
+   h.off=max(one,take);h.neck=one*(1-take);h.on=[.06-.05*sin(2*PI*(t-.3)/.9),.02,.03*abs(sin(PI*(t-.3)/.45))];h.flat=one*(1-take)
+   h.air=take;h.held=take*(1-home_);h.to=[.27+.03*sin(PI*home_),-.245-.018*heavy*home_,0];h.apart=ear;h.thumb=[0,1,-.45];h.elbow=[-.05,-.30,.13]
+   // The fingers are open until the ear lies in them.
+   h.shut=mix(mix(.62,.20,take),.95,smooth((t-q.meet+.12)/.22))
+  }
+  // Nothing in the face, the lips open. The brows understand it first, then he breathes out, and then it is there.
+  const not=(1-smooth((t-2.6)/.7)),smile=smooth((t-q.raise+.1)/1.2),much=.42*smile+.58*smooth((t-q.let-.6)/1.0)
+  for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*much}
+  f.browIn=max(f.browIn,.46*wakes*not+.30*span(t,q.sits-.2,.5,q.sits+1.0,.6));f.browOut=max(f.browOut,.34*wakes*not);f.jaw=.16*wakes*not+.14*hit(t,q.let+.75,.12,.22);f.blow=.55*span(t,2.45,.2,2.75,.4);f.press=.34*heavy+.20*looks*(1-g.shut*.3);f.close=.35*pat+.5*span(t,1.62,.10,1.74,.16)
  },
  home:(a,t,who,asked)=>home(a,t,who,asked?.how??'glad'),
  // The player's own hand on the neck, asked for with a button: it is there at once, and claps twice.

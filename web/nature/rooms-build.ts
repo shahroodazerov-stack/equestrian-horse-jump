@@ -10,6 +10,7 @@ import {limb,mix3} from './place-kit'
 import {placeProp} from './props'
 import {breath,windShader} from './wind'
 import {nearRows,plainShade} from '../cells'
+import {raiseCompany} from './company'
 import {wayOf} from './progress'
 import {roots} from './roots'
 import {raiseThings} from './rooms-things'
@@ -41,7 +42,7 @@ export function* roomsInParts(root:T.Object3D,r:Relief,clock:T.IUniform<number>,
  }
  if(g.culms.length)bamboo(root,g.culms,clock,low)
  raiseSites(root,r,clock,low);yield
- banks.raise(root,low);yield;raiseYard(root,r);raiseErratics(root,r,clock)
+ banks.raise(root,low);yield;raiseYard(root,r);raiseErratics(root,r,clock);yield;raiseCompany(root,r,clock,low)
 }
 // The feet of the great trees (roots.ts), and lianas, in curtains beside the way and in short ends above it, where no rider and no lens can reach them.
 function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){

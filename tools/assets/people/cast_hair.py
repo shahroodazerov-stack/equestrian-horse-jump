@@ -14,9 +14,9 @@ from human import normals
 ramp = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 unit_ = lambda a: a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-9)
 # Bearing in degrees from the nose, height of the hairline over the eyes in metres.
-LINE = dict(tomek=[(0, .064), (14, .063), (28, .071), (38, .069), (46, .050), (56, .030), (66, .008), (76, -.016), (84, -.012), (90, .014), (104, .010), (112, -.018), (128, -.044), (150, -.058), (180, -.062)],
+LINE = dict(tomek=[(0, .059), (14, .060), (28, .066), (38, .062), (46, .049), (56, .031), (66, .008), (76, -.016), (84, -.012), (90, .014), (104, .010), (112, -.018), (128, -.044), (150, -.058), (180, -.062)],
             hanneke=[(0, .066), (20, .066), (34, .062), (44, .046), (54, .026), (66, .000), (76, -.022), (84, -.016), (90, .012), (104, .008), (112, -.022), (128, -.050), (150, -.066), (180, -.070)],
-            philippa=[(0, .068), (18, .069), (32, .072), (42, .064), (50, .046), (60, .026), (70, .006), (78, -.012), (85, -.006), (91, .016), (104, .010), (112, -.016), (128, -.042), (150, -.056), (180, -.060)])
+            philippa=[(0, .058), (18, .058), (32, .060), (42, .053), (50, .040), (60, .024), (70, .006), (78, -.012), (85, -.006), (91, .016), (104, .010), (112, -.016), (128, -.042), (150, -.056), (180, -.060)])
 
 
 class Scalp:
@@ -28,7 +28,8 @@ class Scalp:
         k = ~z.ear; z.tree = cKDTree(z.v[k]); z.P, z.N = z.v[k], z.n[k]
 
     def line(z, q):
-        r = q - z.eye; a = np.degrees(np.arctan2(abs(q[:, 2]), q[:, 0] - z.c[0])); return r[:, 1] - np.interp(a, *zip(*LINE[z.who]))
+        r = q - z.eye; a = np.degrees(np.arctan2(abs(q[:, 2]), q[:, 0] - z.c[0])); # Nobody's hairline is the same on the left and on the right.
+        return r[:, 1] - np.interp(a, *zip(*LINE[z.who])) - (.0045 * np.sin(q[:, 2] * 52 + 1.1) + .0022 * np.sin(q[:, 2] * 171)) * ramp(a, 62, 30) * (z.who in ('tomek', 'philippa'))
 
     def thick(z, q, wide=.012): return ramp(z.line(q) + .0035 * noise(q * 150, 91) + .003 * noise(q * 60, 92), -.002, wide)
 
