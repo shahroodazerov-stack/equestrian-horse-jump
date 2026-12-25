@@ -2,6 +2,8 @@
 // the wind in the boards. All of it is recorded, quiet and close. There is no
 // music here. If the file is missing or the sound is off, nothing happens.
 import {clip} from '../../mesh'
+import type {Day,Where} from '../../sound/barn'
+import {Yard} from '../../sound/barn-play'
 
 export type Cue='bolt1'|'bolt2'|'blow'|'sniff1'|'sniff2'|'sniff3'|'sniff4'
 export type Bed='dandy'|'body'|'chew'|'wind'|'rain'
@@ -38,7 +40,7 @@ export type Ears=ReturnType<typeof ears>
 type Takes={count(g:string):number,take(g:string,n:number):{buffer:AudioBuffer,loud:number}|undefined}
 export function ears(audio:{a?:AudioContext,fx?:GainNode,packs?:Takes},share:()=>number){
  type Running={node:AudioBufferSourceNode,gain:GainNode,level:number,rate:number}
- const beds=new Map<Bed,Running>(),once=new Set<AudioBufferSourceNode>(),played:string[]=[],when=new Map<Cue,number>();let out:GainNode|undefined,over=false,nth=0
+ const beds=new Map<Bed,Running>(),once=new Set<AudioBufferSourceNode>(),played:string[]=[],when=new Map<Cue,number>();let out:GainNode|undefined,over=false,nth=0,life:Yard|undefined
  const ready=()=>!over&&!!data&&audio.a?.state==='running'&&!!audio.fx
  const door=()=>{const a=audio.a!;if(!out){out=a.createGain();out.connect(audio.fx!)}out.gain.value=share();return out}
  void load()
@@ -112,12 +114,22 @@ export function ears(audio:{a?:AudioContext,fx?:GainNode,packs?:Takes},share:()=
    if(Math.abs(b.level-level)>.003){b.gain.gain.setTargetAtTime(level*loud[name],now,swell[name][level>b.level?0:1]);b.level=level}
    if(Math.abs(b.rate-rate)>.01){b.node.playbackRate.setTargetAtTime(rate,now,.05);b.rate=rate}
   },
+  // Everything else that lives here, and the wind: ask every picture. `wind` is how much
+  // of it comes in, as with bed().
+  air(where:Where,day:Day,wind:number){
+   if(!ready())return
+   // With so much else to hear the wind may step back.
+   this.bed('wind',(where==='field'?.42:.55)*wind);this.bed('rain',where==='field'||where==='yard'?0:.5*day.wet)
+   if(!audio.packs)return
+   const [from,long]=lies.chew;life??=new Yard(audio.a!,door(),audio.packs,{hay:()=>data&&{buffer:data,from:from+.1,long},stamp:(level,pan)=>{this.thud(level,pan)},told(s){played.push(s);if(played.length>20)played.shift()}})
+   life.be(where,day)
+  },
   // The hands go down. Only the wind and the rain stay.
   still(){for(const k of beds.keys())if(k!=='wind'&&k!=='rain')this.bed(k,0)},
   get running(){return {beds:[...beds].map(([k,b])=>[k,b.level]),once:once.size,played:[...played],ready:ready()}},
   // `fade` is how slowly the lasting ones go, in seconds.
   dispose(fade=.12){
-   over=true;const now=audio.a?.currentTime??0
+   over=true;const now=audio.a?.currentTime??0;life?.clear(.3+fade*3);life=undefined
    for(const b of beds.values()){b.gain.gain.setTargetAtTime(0,now,fade);b.node.onended=()=>{b.node.disconnect();b.gain.disconnect()};b.node.stop(now+.8+fade*3)}
    beds.clear();const o=out;out=undefined;if(o)setTimeout(()=>o.disconnect(),2500+fade*3000)
   }
