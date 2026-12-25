@@ -79,7 +79,9 @@ function softly(chunk:string){
   if(shadowRadius>=${softFrom}.&&shadowRadius<${softFrom+3}.){
    vec3 in_=shadowCoord.xyz/shadowCoord.w;in_.z+=shadowBias;
    if(any(lessThan(in_.xy,vec2(0.)))||any(greaterThan(in_,vec3(1.))))return 1.;
-   return mix(1.,softShade(shadowMap,shadowMapSize,shadowRadius-${softFrom}.,in_),shadowIntensity);
+   // Where the map ends, the shadow of a fence has faded.
+   vec2 rim_=abs(in_.xy-.5);
+   return mix(1.,softShade(shadowMap,shadowMapSize,shadowRadius-${softFrom}.,in_),shadowIntensity*(1.-smoothstep(.40,.495,max(rim_.x,rim_.y))));
   }
  `+chunk.slice(at+filterHead.length)
 }

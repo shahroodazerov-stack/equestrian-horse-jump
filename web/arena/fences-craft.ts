@@ -57,6 +57,8 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     vec3 tile=texture(craftA,vec3(vCraft,drawn?0.:layer)).rgb,fine=texture(craftB,vec3(drawn?wuv:vCraft,drawn?0.:layer)).rgb;
     ${art?'vec3 pic=texture2D(art,vCraft).rgb;if(drawn)tile=pic;':''}
     craftBump=fine.xy*2.-1.;craftRough=vSurf.y<0.?fine.z:clamp(vSurf.y+(fine.z-.5)*.35,.04,1.);
+    // Water and glass: no soil sticks to them and nothing dulls them.
+    float clean=step(0.,vSurf.y)*step(vSurf.y,.032);craftRough=mix(craftRough,.05,clean);
     diffuseColor.rgb=tile;`)
    .replace('#include <color_fragment>',`#include <color_fragment>
    ${low?'':`{
@@ -68,17 +70,18 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     float chip=min(1.,smoothstep(.62-.34*knock,.86-.34*knock,w.g+.22*(wide.g+w.b-.5))*used*1.7);
     bool coat=layer<.5||drawn;
     vec3 bare=coat?mix(vec3(.50,.48,.43),vec3(.30,.215,.135),smoothstep(.55,.95,w.g)):layer==12.?vec3(.17,.062,.022):diffuseColor.rgb*1.32+.02;
-    diffuseColor.rgb=mix(diffuseColor.rgb,bare,chip*.72);
+    chip*=1.-clean;diffuseColor.rgb=mix(diffuseColor.rgb,bare,chip*.72);
     // The sun takes the colour from whatever looks up at it.
     float lum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),up=clamp(vAtN.y,0.,1.);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lum)*1.12+.012,used*(.05+.17*up));
     // Rain draws the dust down in streaks. Sand and soil splash up at the foot.
     float run=texture(craftB,vec3(wuv*vec2(1.7,.11)+.6,${WEAR}.)).b,dust=smoothstep(.40,.80,wide.b*.6+w.b*.4)*(.25+.75*used);
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
-    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
     float mud=smoothstep(.50,.88,w.b*.45+w.g*.35+exp(-max(vAt.y,0.)*mix(7.6,3.9,used))*.74);
+    mud*=1.-clean;
     diffuseColor.rgb=mix(diffuseColor.rgb,soil,mud*.66);
-    craftRough=clamp(craftRough+.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip,.04,1.);
+    craftRough=clamp(craftRough+(.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip)*(1.-clean),.04,1.);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=craftRough;')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.z;')
@@ -285,6 +288,8 @@ export class Craft{
   fenceDepth(g);this.col=Array.from(c)
   return this.stood=fenceFeet.get(g)!
  }
+ // Another piece of the same frame, before either is shaded.
+ append(o:Craft){const base=this.pos.length/3;for(const n of ['pos','nor','col','uv','surf'] as const){const to=this[n];for(const v of o[n])to.push(v)}for(const i of o.idx)this.idx.push(base+i)}
  // Take in a finished piece at its place in the ring.
  feet:number[]=[]
  take(o:Craft,at:T.Matrix4){

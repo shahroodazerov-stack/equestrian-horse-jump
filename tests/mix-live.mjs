@@ -22,7 +22,7 @@ try{
  const click=id=>p.locator('[data-act="'+id+'"]').first().click({force:true})
  await p.goto(process.env.BASE||'http://localhost:4199/game/')
  await p.waitForSelector('.home')
- await click('settings');await click('tab4')
+ await click('settings');await click('tab2')
  const pref=k=>p.locator('[data-pref="'+k+'"]')
  await p.locator('[data-step=quiet]').click()
  await pref('offsetMs').press('ArrowRight')
