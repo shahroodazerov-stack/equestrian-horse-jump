@@ -110,7 +110,10 @@ export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
 export function press(){
  if(!out||out.at<.35)return
  if(patted!==undefined||left||app.run.version<realAids){goOn();return}
- patted=app.run.s[0]
+ patted=app.run.s[0];onward()
+}
+// From here on the button leads to the page: after the hand on his neck, and in a replay, where there is nobody to pat.
+function onward(){
  const on=ui.querySelector('.away .on'),b=on?.querySelector('button');on?.classList.remove('asks');if(b)b.textContent=tr`Continue`
 }
 
@@ -122,7 +125,7 @@ function goingBy(q:Tripod,x:number,v:number,yaw:number,ground:number,span:number
 // Where in the picture the pair stays clear of the plates on the whole way that this lens sees: from fifteen metres
 // behind the line to twenty-six. It is decided with the cut and holds as long as the picture does.
 function heldFor(q:Tripod,path:readonly P[],ground:number,span:number){
- const plates=['.hud .strap','#clocktag','.ends .who','.ends .got','#spoken'].flatMap(n=>{const b=document.querySelector(n)?.getBoundingClientRect();return b?.width?[{l:b.left/innerWidth,t:b.top/innerHeight,r:b.right/innerWidth,b:b.bottom/innerHeight} satisfies Box]:[]})
+ const plates=['.hud .strap','#clocktag','.ends .who','.ends .got','.away .on button','#spoken'].flatMap(n=>{const b=document.querySelector(n)?.getBoundingClientRect();return b?.width?[{l:b.left/innerWidth,t:b.top/innerHeight,r:b.right/innerWidth,b:b.bottom/innerHeight} satisfies Box]:[]})
  const dots=[15,17,19,21,22.6,24,26].flatMap(m=>{
   const i=Math.min(path.length-2,Math.round(m/step)),[x,v]=path[i],yaw=Math.atan2(path[i+1][0]-x,path[i+1][1]-v);through(eye,goingBy(q,x,v,yaw,ground,span).e,0)
   return outline.flatMap(([on,up])=>{const d=seen([x+on*Math.sin(yaw),ground+up,-v-on*Math.cos(yaw)],eye);return d?[[d[0]/innerWidth,d[1]/innerHeight] as const]:[]})})
@@ -131,7 +134,7 @@ function heldFor(q:Tripod,path:readonly P[],ground:number,span:number){
 // The time for the page has come. In a class the fence that decided the round comes first.
 export function arrive(){
  if(!out||left)return
- left=true
+ left=true;onward()
  if(again.coming())again.enter(()=>!!out);else stop()
 }
 onScreen('away',{open:()=>goOn(),frame(now,dt){
