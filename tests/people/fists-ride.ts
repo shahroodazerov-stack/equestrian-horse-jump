@@ -39,7 +39,7 @@ export function skinOf(){
   // Over a corner or an edge several faces are as near. The one that looks at the place the straightest knows the side.
   off(p:T.Vector3){let best=.06,sign=1,most=0;const t=new T.Triangle();for(let i=0;i<tri.length;i+=3){const a=at.get(tri[i])!,b=at.get(tri[i+1])!,c=at.get(tri[i+2])!,away=(u:number,v:number,w:number,x:number)=>Math.min(u,v,w)-x>best||x-Math.max(u,v,w)>best;if(away(a.x,b.x,c.x,p.x)||away(a.y,b.y,c.y,p.y)||away(a.z,b.z,c.z,p.z))continue;t.set(a,b,c);t.closestPointToPoint(p,hit);const d=hit.distanceTo(p);if(d<best+1e-6){t.getNormal(n);const over=q.copy(p).sub(hit).dot(n);if(d<best-1e-6||Math.abs(over)>Math.abs(most)){most=over;sign=over<0?-1:1}best=Math.min(best,d)}}return best*sign},
   // Whether the neck stands between the two.
-  between(a:T.Vector3,b:T.Vector3){const d=b.clone().sub(a),far=d.length()-.006;ray.set(a,d.normalize());box.makeEmpty().expandByPoint(a).expandByPoint(b).expandByScalar(.03);for(let i=0;i<tri.length;i+=3){const p=at.get(tri[i])!;if(!box.containsPoint(p))continue;if(ray.intersectTriangle(p,at.get(tri[i+1])!,at.get(tri[i+2])!,false,hit)&&hit.distanceTo(a)<far)return true}return false}}
+  between(a:T.Vector3,b:T.Vector3){const d=b.clone().sub(a),far=d.length()-.006;ray.set(a,d.normalize());box.makeEmpty().expandByPoint(a).expandByPoint(b).expandByScalar(.12);for(let i=0;i<tri.length;i+=3){const p=at.get(tri[i])!;if(!box.containsPoint(p))continue;if(ray.intersectTriangle(p,at.get(tri[i+1])!,at.get(tri[i+2])!,false,hit)&&hit.distanceTo(a)<far)return true}return false}}
 }
 // The lens in the saddle as the game has it. From the middle of the picture: right and down, 1 is the edge.
 export function lens(){

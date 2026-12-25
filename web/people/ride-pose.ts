@@ -99,6 +99,14 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  // The coat and the plaits know where his hands are, in his own picture: ride-shade.ts.
  const under=dress||Array.isArray(horse.material)?undefined:shade(root),p_=V(),q_=V()
  if(under){under.cover(horse.material as Material);root.getObjectByName('Mane')?.traverse(o=>{const m=(o as Mesh).material as Material|undefined;if(m?.customProgramCacheKey?.().startsWith('hair-'))under.cover(m)})}
+ // Where the rein is buckled to the ring, at rest. The ring is bent to the body of this horse like all of his tack, and stands up to
+ // two and a half centimetres further in or out than on the horse it was drawn for: there the rein ended in the air.
+ type Ring=readonly [number,number,number];const drawn:Ring[]=[[BIT[0]-.024,BIT[1]-.026,.083],[BIT[0]-.008,BIT[1]-.052,.083]];let bent:Ring[]|undefined
+ const ringAt=(x:number,y:number):Ring=>{
+  const p=(root.getObjectByName('Tack metal') as Mesh|undefined)?.geometry.attributes.position;let best=.026,at:Ring=[x,y,.083];if(!p)return at
+  for(let i=0;i<p.count;i++){const z=p.getZ(i),off=Math.hypot(p.getX(i)-x,p.getY(i)-y);if(z>.04&&off<.016&&off+.25*Math.abs(z-.083)<best){best=off+.25*Math.abs(z-.083);at=[p.getX(i),p.getY(i),z]}}
+  return Math.hypot(at[0]-x,at[1]-y,at[2]-.083)>.0025?at:[x,y,.083]
+ }
  const armLength=(build.upper+build.fore+.080)/.588,wristOwn=[0,1].map(j=>person.wristOf({position:V(),quaternion:new Quaternion()} as unknown as Object3D,j,V()))
  const iron=ironOf(room,build,mode,dress?-.010:IRON[0],[SEAT[0],SEAT[1]])
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
@@ -396,7 +404,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // On a long rein in the walk, on the bit in the other gaits. Over a fence the hands go
   // along the neck and take the rein back in the first stride.
   const loose=Math.max(act?.long??0,dress?0:walk*ramp(speed,.17,1.18)*(1-clip(k)))
-  const starts=sx.map(side=>apply(V(BIT[0]-.024,BIT[1]-.026,.083*side),headM))
+  const rings=revision<standsFrom?drawn:bent??=[ringAt(BIT[0]-.024,BIT[1]-.026),ringAt(BIT[0]-.008,BIT[1]-.052)]
+  const starts=sx.map(side=>apply(V(rings[0][0],rings[0][1],rings[0][2]*side),headM))
   // The mouth goes round with every stride. Take that out, and there is the place to which
   // the rein leads on the whole. Upper arm nearly hanging, forearm and rein in one line:
   // this is where the fist belongs, for every rider on every horse.
@@ -488,6 +497,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The bit pulls the arms of one who was left behind out until they are straight.
    if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch*(1-(own?.off??0)))
    // The hand that lets the rein run comes back to him, and a little up and out.
+   // Drawn after the horse he puts them down before him on the neck, and not before his chest.
+   if(left_?.comes)grip.add(V(.10*left_.comes,-.11*left_.comes,0))
    if(left_?.slip[j])grip.addScaledVector(starts[j].clone().sub(shoulder).normalize(),-left_.slip[j]).add(V(0,.12*left_.slip[j],.10*side*left_.slip[j]))
    // The elbow keeps a bend, so that it can give.
    {const far=left_?ramp(left_.long,0,.6):0;reach(shoulder,grip,(.560+.014*(own?.far??0)+.014*far)*armLength,.05+.11*ramp(aid?.behind??0,0,.25)*(1-far))}
@@ -537,7 +548,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(patting){holding.copy(freed!).lerp(grip,1-patting.off).lerp(targets[1-j].clone().add(V(.004,.012,side*.012)),patting.off);idleHands[j].position.copy(hand.position).lerp(holding,patting.off);idleHands[j].quaternion.copy(hand.quaternion)}
    if(own){const other=act!.hands[1-j].off;holding.copy(held_!).lerp(targets[1-j].clone().add(V(.004,.012,side*.012)),own.off*(1-other)).lerp(restOf(j,neckM,phase,99),own.off*other);idleHands[j].position.copy(holding);idleHands[j].quaternion.copy(hand.quaternion)}
    reins[j].forEach(({set},r)=>{
-    const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
+    const start=r?apply(V(rings[1][0],rings[1][1],rings[1][2]*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
     // What hangs through is what the leather is longer than the way. Seen from the saddle it is hardly anything on contact,
     // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
