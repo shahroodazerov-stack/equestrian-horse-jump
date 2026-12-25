@@ -1,9 +1,12 @@
 /* The horse comes home at night, on the stage (stage.css): the name and the hour at the top
    left, how to walk once, and the way out. Layout and sizes only. */
-body.in-nightyard{background:#0b0c0d}
+body.in-nightyard{background:#000}
 body.in-nightyard #behind{visibility:hidden}
 body.in-nightyard canvas#arena{transition:opacity 1.3s}
 body.nightyard-dark canvas#arena{opacity:0}
+/* The big door is shut. Nothing fades: it is dark, and the next page comes out of it. */
+body.nightyard-black canvas#arena{visibility:hidden}
+body.nightyard-black .nightyard{visibility:hidden}
 .nightyard.nightyard{--flap:10vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff;transition:opacity .8s}
 /* The night is dark enough for white letters, so the lamp keeps most of its light. */
 .nightyard.panel:before{opacity:.55}
