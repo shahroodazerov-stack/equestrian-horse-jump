@@ -146,9 +146,12 @@
  .after:is(.word,.time) .large{font-size:3rem}
  .after .bar,.after .bar .actions:not(:has(:nth-child(5))){flex-wrap:nowrap;white-space:nowrap}
  .after .bar .actions{gap:.3rem}
+ /* After a jump-off there are six or seven. R only says again what one of them does. */
+ .after .bar:has(.actions>:nth-child(6)) .legend>:not(.crumb:last-child){display:none}
  .after .bar .primary{font-size:1.15rem;padding-inline:.8rem 1.1rem}
  .after .bar .secondary{font-size:.95rem;padding-inline:.6rem}
+ .after .bar .actions>:nth-child(1):nth-last-child(n+6)~.secondary{font-size:.85rem;padding-inline:.45rem}
 }
-@media (max-height:340px) and (min-aspect-ratio:11/10){.after .levelled,.after .legend kbd{display:none}.after .bar .secondary{padding-inline:.4rem}}
+@media (max-height:340px) and (min-aspect-ratio:11/10){.after{padding-block:.25rem}.after :is(.levelled,.note),.after .legend kbd{display:none}.after .bar .secondary{padding-inline:.4rem}}
 @media (prefers-reduced-motion:reduce){.five li{transition:none}.after .top{animation:none!important}}
 body.hc .five .mine{outline:.13rem solid #fff}
