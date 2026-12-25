@@ -11,13 +11,16 @@ import {rework} from './living-shaders'
 // begun to wear off the ridges. fold: waxed paper, its corners told by their
 // place in the triangle. print: the same with waves printed on it. glass: an eye.
 // cloth: canvas that hangs, lit through by the sun. fruit: a square that turns to the lens, with a round fruit drawn on it
-// (nature/fence-fruit.ts); there `solid` is its size, a number of its own and its kind.
-export const H={wood:20,paint:21,fold:22,print:23,glass:24,horn:25,cloth:26,fruit:27} as const
+// (nature/fence-fruit.ts); there `solid` is its size, a number of its own and its kind. plume: a hen (nature/fence-hen.ts), `solid`
+// is the place on her in metres: across, up, and out along her beak. rope: laid from three strands; there `solid` is how far round it, and how far along.
+export const H={wood:20,paint:21,fold:22,print:23,glass:24,horn:25,cloth:26,fruit:27,plume:28,rope:29} as const
 const head=`varying vec3 solid_;float craft_=0.;vec3 thin_=vec3(0.),ball_=vec3(0.);
  vec3 c33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
  float c31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
  float grain3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(c31(i),c31(i+vec3(1,0,0)),f.x),mix(c31(i+vec3(0,1,0)),c31(i+vec3(1,1,0)),f.x),f.y),mix(mix(c31(i+vec3(0,0,1)),c31(i+vec3(1,0,1)),f.x),mix(c31(i+vec3(0,1,1)),c31(i+vec3(1,1,1)),f.x),f.y),f.z);}
  // Dishes that a gouge leaves side by side, with a ridge where two of them meet. 0 in the middle of a dish.
+ // Feathers lie like shingles, each row over the one below. x: how far from its tip, y: how far under the row above, z: a number of its own, w: across it.
+ vec4 plumes(vec2 g){float r=floor(g.y),y=g.y-r,c=g.x+.5*mod(r,2.),x=fract(c)-.5,t=.9*(.5-sqrt(max(0.,.25-x*x)));if(y<t){r-=1.;y+=1.;c=g.x+.5*mod(r,2.);x=fract(c)-.5;t=.9*(.5-sqrt(max(0.,.25-x*x)));}return vec4(y-t,y,c31(vec3(floor(c),r,4.)),x);}
  float gouge(vec3 p){vec3 b=floor(p-.5);float a=2.;for(int i=0;i<8;i++){vec3 c=b+vec3(float(i&1),float((i>>1)&1),float(i>>2)),r=c+.5+.62*(c33(c)-.5)-p;a=min(a,dot(r,r));}return min(a,1.);}
  // Height of the worked surface in metres.
  float cutAt(vec3 p){return craft_>25.5?.060*abs(grain3(p*vec3(2.3,.8,2.3))-.5)+.010*abs(grain3(p*vec3(9.,3.,9.))-.5):craft_>21.5?.050*abs(grain3(p*1.35)-.5)+.012*abs(grain3(p*4.7+9.)-.5):.021*gouge(p*vec3(8.6,4.3,8.6))+.004*grain3(p*vec3(34.,3.,34.));}
@@ -92,15 +95,31 @@ export function crafted(warm:number){
      }
      // Its lower half looks at its neighbours and not at the sky.
      float sky_=smoothstep(-1.05,.30,n_.y);col*=mix(.42,1.,smoothstep(-.95,.05,n_.y));crev_*=mix(.30,1.,sky_);diffuseColor.rgb=col;
+    }else if(l==28){
+     // Round scales on the breast, long narrow hackles on the neck, bare red skin about the eye.
+     float long_=smoothstep(.135,.170,p.y+.012*(grain3(p*90.)-.5)),seen=1.-smoothstep(.003,.011,reach);vec2 away_=vec2(grain3(p*38.+3.),grain3(p*38.+31.))-.5;bool wing_=abs(p.x)>.078+.012*away_.x&&p.y<.135;vec4 q=long_>.5?plumes(vec2(mat_.x*15.+away_.x*.9,p.y*27.+away_.y*1.1)):wing_?plumes(vec2(p.z*30.+away_.x*.7+p.y*9.,p.y*34.+away_.y*.8)):plumes(vec2(mat_.x*8.+away_.x*1.1,p.y*50.+away_.y*1.3));
+     float barb=sin((abs(q.w)*1.6+q.x)*46.)*(1.-smoothstep(.0006,.0022,reach)),deep=smoothstep(.35,1.35,q.y),rim=1.-smoothstep(.02,.22,q.x),shaft=1.-smoothstep(.015,.05,abs(q.w));
+     vec3 col=tint*mix(1.,(.74+.52*q.z)*(1.10-.46*deep)*(1.+.10*barb)*(1.+.16*shaft*(1.-deep)),seen)*(.90+.2*grain3(p*34.));
+     float light_=dot(tint,vec3(.3,.5,.2));col*=1.-seen*rim*(light_>.35?.22*long_+.05:.20)*(.4+.9*away_.y+.3);
+     // A pale hen wears a black pencil stroke in every hackle, a black one shines green like a beetle.
+     if(light_>.35)col=mix(col,vec3(.045,.040,.036),.86*long_*(1.-smoothstep(.255,.272,p.y))*smoothstep(.36,.20,abs(q.w))*smoothstep(.02,.12,q.x)*seen*smoothstep(.150,.19,p.y));
+     else if(light_<.05)col+=vec3(.001,.011,.008)*(.3+q.z)*(1.-deep);
+     else col=mix(col,vec3(.330,.145,.032)*(.75+.5*q.z)*(1.1-.5*deep),.62*long_);
+     float skin_=smoothstep(.0045,-.0025,length((p-vec3(0.,.281,.024)).yz*vec2(1.10,.80))-.0155+.003*(grain3(p*260.)-.5));col=mix(col,vec3(.40,.030,.022)*(.72+.56*grain3(p*420.)),skin_);
+     diffuseColor.rgb=col;gloss_=mix(.66-.14*step(light_,.05),.50,skin_);crev_=mix(1.-.34*deep*seen,1.,skin_);
+    }else if(l==29){
+     // Three strands of hemp laid round each other, each of them of yarns that run the other way, whiskers where it has chafed.
+     float along=p.x*3.+p.y*p.z,s_=fract(along),near3=1.-smoothstep(.16,.55,fwidth(along)*(s_>.1&&s_<.9?1.:.0)+reach*9.),lay=abs(s_-.5)*2.,yarn=sin((p.x*3.-p.y*p.z*1.6+s_*1.4)*16.)*(1.-smoothstep(.0008,.003,reach)),damp_=grain3(vec3(p.x*2.,p.y*3.1,p.z));
+     diffuseColor.rgb=tint*mix(.86,1.18-.74*pow(lay,2.6),near3)*(1.+.13*yarn)*(.74+.42*damp_)*(.90+.2*grain3(vec3(p.x*30.,p.y*260.,3.)));gloss_=.92;crev_=mix(.78,1.-.62*smoothstep(.45,1.,lay),near3);
     }else if(l==25){diffuseColor.rgb=tint*(.70+.45*grain3(p*vec3(9.,30.,9.)))*(.9+.2*grain3(p*60.));gloss_=.52;}
     else{diffuseColor.rgb=tint;gloss_=.10;}
    }else{diffuseColor.rgb=tint*(.86`],
-  ['totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;',`{float reach=length(fwidth(solid_));float amount=(1.-smoothstep(.045,.12,reach))*(craft_>19.5&&craft_<23.5||craft_>25.5&&craft_<26.5?1.:0.);if(craft_>26.5)normal=normalize(ball_);
+  ['totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;',`{float reach=length(fwidth(solid_));float amount=(1.-smoothstep(.045,.12,reach))*(craft_>19.5&&craft_<23.5||craft_>25.5&&craft_<26.5?1.:0.);if(craft_>26.5&&craft_<27.5)normal=normalize(ball_);
    if(amount>0.){float h0=cutAt(solid_);vec2 dh=vec2(cutAt(solid_+dFdx(solid_)),cutAt(solid_+dFdy(solid_)))-h0;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);normal=normalize(abs(det)*normal-amount*sign(det)*(dh.x*r1+dh.y*r2));}}
   totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;`],
   // Under the roof of a stall a fruit mirrors its neighbours, not the sky.
-  ['#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(craft_>26.5){material.specularColor*=.42;material.specularF90=.16;}'],
-  ['reflectedLight.indirectDiffuse*=crev_;','if(craft_>26.5)reflectedLight.indirectSpecular*=.30;reflectedLight.indirectDiffuse*=crev_;'],
+  ['#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(craft_>26.5&&craft_<27.5){material.specularColor*=.42;material.specularF90=.16;}'],
+  ['reflectedLight.indirectDiffuse*=crev_;','if(craft_>26.5&&craft_<27.5)reflectedLight.indirectSpecular*=.30;reflectedLight.indirectDiffuse*=crev_;'],
   ['#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS>0
    if(craft_>21.5&&craft_<23.5||craft_>25.5&&craft_<26.5){float back=max(0.,-dot(normal,directionalLights[0].direction));reflectedLight.directDiffuse+=pow(max(thin_,vec3(1e-4)),vec3(.85))*directionalLights[0].color*RECIPROCAL_PI*back*.36;}

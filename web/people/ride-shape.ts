@@ -16,7 +16,7 @@
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
 import type {Aids} from './ride-aids'
-const {abs,cos,max,min,sin}=Math
+const {abs,cos,hypot,max,min,sin}=Math
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export type Shape={room:number,leans:number,waits:number,grows:number,into:number}
 // Metres to the fence between which he comes down, and in which he lets go of waiting because the horse is about to leave
@@ -48,19 +48,36 @@ export function byHimself(a:Aids,who:number):Aids{
 // How far the landing has him down, 0 to 1. since: seconds from the first forefoot.
 export const down=(since:number)=>since<=0||since>.54?0:since<.145?smooth(since/.145):1-smooth((since-.145)/.395)
 
+// He does not sit up at once. The fold of the landing goes out of him over two or three strides, a bit less with each: the
+// hands stay on the crest, the elbows bent, and he comes up from the hips. Measured before, he stood at twelve degrees half a
+// second after the hooves had come down, straighter than ever between two fences, with his arms out before him.
+export const stays=(since:number)=>smooth((since-.20)/.20)*(1-smooth((since-.50)/.58))
+// That much he is folded then, in radians from the upright, and who is down there already does not go any deeper. The hips take
+// the smaller part. Added to what he does anyway it laid some of them on the neck after every fence.
+const FOLDS=.43
+export const foldsBy=(pelvis:number,chest:number)=>{const x=FOLDS-.42*pelvis-.58*chest;return .5*(x+hypot(x,.10))}
+// His weight goes down into the heel as the horse comes down, and the lower leg stays in front of it. arc: over the fence.
+const down_=(since:number)=>(.55+.45*smooth(since/.12))*(1-smooth((since-.26)/.55))
+export const heels=(since:number,arc?:number)=>arc===undefined?down_(since):down_(since)*(1-smooth(arc/.3))+.55*smooth((arc-.72)/.28)
+
 // ---- What the stride does to him -----------------------------------------------------
 // A body is not a stick on a saddle. The saddle pushes the hips, the hips push the back and the back pushes the head, and each
 // of them is late: out of the saddle the hips are at the top a tenth of a stride after the leather, the shoulders after them,
 // and the head comes last and least. Whoever sits goes with the leather, and only loin, neck and chin are late.
 // Measured before: hips, shoulders and helmet all at the top within eight thousandths of a second. phase: the stride in
 // radians, and the saddle is highest at 5.08 (web/horse/gait-trunk.ts). stands: how far he is out of the saddle, 0 to 1.
-const supple=[1,.60,.55,.9,1.15,1]
+const supple=[1,.55,.55,.9,1.06,1]
 export function waveOf(phase:number,stands:number,room:number,waits:number,who:number){
  const top=cos(phase-5.08),late=sin(phase-5.08),k=supple[who]??1,u=stands*(1-waits),r=u*(.45+.55*room),w=waits
  return {
   lift:r*(.034*k*late-.009*top),
-  // He folds as the back of the horse comes up, and so the shoulders stay where the hips do not.
-  chest:r*.070*k*top+w*.022*k*late,pelvis:w*.045*k*top,
+  // He folds as the back of the horse comes up, and so the shoulders stay where the hips do not. The hips fold first and the
+  // chest a tenth of a second later: between them the back bends at the belt, and it is that what one sees from the side.
+  chest:r*.137*k*(cos(phase-5.55)-.32)+w*.045*k*late,pelvis:w*.055*k*top,
+  // The back gives a little and the neck too, and the helmet comes last. While the shoulders go forward the neck stays behind,
+  // and the helmet goes to and fro by less than they do.
+  fore:-r*.034*k*cos(phase-5.55),
+  back:r*.014*k*late,neck:r*.005*(.4+.6*k)*late,
   // The chin goes on when the shoulders have stopped.
   head:-(.020*r+.034*w)*k*cos(phase-6.2)
  }
