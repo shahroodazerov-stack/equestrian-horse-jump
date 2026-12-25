@@ -188,11 +188,14 @@ export function stretch(dye:T.Color,mended?:Build){
   tl=woven(${layer('twill')},at*13.).rgb;vec3 q=body;float side=sign(q.z),leg=abs(q.z)-.093;
   float in_=atan(leg,q.x),px_=max(length(fwidth(at)),1e-5);  // -90 degrees faces the saddle
   float edge_=abs(in_+1.45)-1.02-.35*smoothstep(-.30,-.42,q.y);
-  grip_=smoothstep(.03,-.03,edge_)*smoothstep(.02,-.04,q.y);
+  // Between the legs in front there is neither grip nor inset, but the fly: one seam down the middle, and the stitches that hold its flap on the left.
+  float fly_=smoothstep(.0,.03,q.x)*smoothstep(.075,.045,abs(q.z))*smoothstep(-.12,-.09,q.y);
+  grip_=smoothstep(.03,-.03,edge_)*smoothstep(.02,-.04,q.y)*(1.-fly_);
   // Seams: down the outside with two rows of stitches, round the inset that grips, and a pocket on the hip.
-  float outer=(in_-1.45)*.075,inset=edge_*.070+step(.0,q.y),pocket=max(abs((q.y-.030)+.55*(q.x-.035)),step(.050,abs(q.x-.035))+step(leg,.0));
-  float seam=min(min(abs(outer),abs(inset)),pocket),line_=smoothstep(.0011+px_,.0002,seam)*min(1.,.0015/px_);
-  float sew_=min(abs(abs(outer)-.0032),min(abs(inset-.0030),abs(pocket-.0036))),way_=abs(inset-.0030)<sew_+1e-5?at.x+at.y:q.y,on_=smoothstep(.00042+px_*.6,.00008,sew_)*min(1.,.0010/px_),stitch_=on_*mix(smoothstep(.40,.28,abs(fract(way_/.0030)-.5)),.6,smoothstep(.0005,.0013,px_));
+  float outer=(in_-1.45)*.075,inset=edge_*.070+step(.0,q.y)+fly_,pocket=max(abs((q.y-.030)+.55*(q.x-.035)),step(.050,abs(q.x-.035))+step(leg,.0));
+  float middle_=abs(q.z)+step(q.x,.02),flap_=abs(length(vec2(q.z+.030-.030*smoothstep(-.03,-.075,q.y),0.)))+step(q.x,.02)+step(q.y,-.074);
+  float seam=min(min(abs(outer),abs(inset)),min(pocket,middle_)),line_=smoothstep(.0011+px_,.0002,seam)*min(1.,.0015/px_);
+  float sew_=min(abs(abs(outer)-.0032),min(min(abs(inset-.0030),abs(pocket-.0036)),min(flap_,abs(middle_-.0030)))),way_=abs(inset-.0030)<sew_+1e-5?at.x+at.y:q.y,on_=smoothstep(.00042+px_*.6,.00008,sew_)*min(1.,.0010/px_),stitch_=on_*mix(smoothstep(.40,.28,abs(fract(way_/.0030)-.5)),.6,smoothstep(.0005,.0013,px_));
   // The grip is printed in small rounds of silicone.
   vec2 g_=vec2(at.x+at.y,at.x-at.y)*95.;float dots=smoothstep(.32,.20,length(fract(g_)-.5))*exp(-length(fwidth(at))*260.);
   diffuseColor.rgb=tone0*(1.+.22*(tl.b-.5))*(1.-.09*grip_-.13*grip_*dots)*(1.-.30*line_)*(1.-.22*on_*(1.-stitch_))*(.97+.06*nn(q*21.));
@@ -200,11 +203,13 @@ export function stretch(dye:T.Color,mended?:Build){
   // Worn all day. The lap breaks where the hip closes, long pulls run from there down the thigh, the hollow
   // of the knee lies in deep rings, and above the boot the cloth is pushed together.
   float un=nn(q*vec3(17.,9.,17.)),front_=smoothstep(-.02,.04,q.x),behind_=smoothstep(.03,-.03,q.x),wide_=abs(leg);
-  float hip_=front_*exp(-sq_((q.y+.030+.32*leg)/.046)),thigh_=exp(-sq_((q.y+.20)/.12))*smoothstep(-.10,-.05,-abs(q.y+.20)+.10),bow_=(.25+.75*behind_)*exp(-sq_((q.y+.425)/.050)),boot_=exp(-sq_((q.y+.505)/.036)),seat_=behind_*exp(-sq_((q.y+.075-.30*wide_)/.040));
+  // Sitting, the cloth is drawn from the fork up to both hips: a fan of soft pulls, the same way on both sides, none over the fly.
+  vec2 fork_=vec2(abs(q.z),q.y+.125);float fan_=atan(fork_.y,fork_.x),out_=length(fork_);
+  float hip_=front_*smoothstep(.028,.075,out_)*smoothstep(.215,.12,out_)*smoothstep(1.42,1.02,fan_)*smoothstep(-.30,.10,fan_),thigh_=exp(-sq_((q.y+.20)/.12))*smoothstep(-.10,-.05,-abs(q.y+.20)+.10),bow_=(.25+.75*behind_)*exp(-sq_((q.y+.425)/.050)),boot_=exp(-sq_((q.y+.505)/.036)),seat_=behind_*exp(-sq_((q.y+.075-.30*wide_)/.040));
   float turn_=in_*.075;
-  float f1=ridge(vec3(turn_*9.,(q.y+.32*leg)*44.,3.+sign(q.z)),1.6),f2=ridge(vec3((turn_+.20*q.y)*34.,q.y*7.,11.+sign(q.z)),1.5),f3=ridge(vec3(turn_*13.,(q.y+.12*q.x)*58.,17.+sign(q.z)),1.4),f4=ridge(vec3(turn_*17.,q.y*80.,23.+sign(q.z)),1.4),f5=ridge(vec3(turn_*10.,(q.y-.55*wide_)*40.,29.),1.6);
-  float cut_=hip_*(1.-f1)*.9+thigh_*(1.-f2)*.34+bow_*(1.-f3)+boot_*(1.-f4)*.7+seat_*(1.-f5)*.8;
-  relief_+=.0120*hip_*f1+.0070*thigh_*f2+.0120*bow_*f3+.0070*boot_*f4+.0085*seat_*f5;diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
+  float f1=ridge(vec3(fan_*4.6+.6*out_,out_*6.5,3.+sign(q.z)),1.35),f2=ridge(vec3((turn_+.20*q.y)*34.,q.y*7.,11.+sign(q.z)),1.5),f3=ridge(vec3(turn_*13.,(q.y+.12*q.x)*58.,17.+sign(q.z)),1.4),f4=ridge(vec3(turn_*17.,q.y*80.,23.+sign(q.z)),1.4),f5=ridge(vec3(turn_*10.,(q.y-.55*wide_)*40.,29.),1.6);
+  float cut_=hip_*(1.-f1)*.8+thigh_*(1.-f2)*.34+bow_*(1.-f3)+boot_*(1.-f4)*.7+seat_*(1.-f5)*.8;
+  relief_+=.0130*hip_*f1+.0070*thigh_*f2+.0120*bow_*f3+.0070*boot_*f4+.0085*seat_*f5;diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
   // Whoever has groomed and ridden carries it on the leg: short hairs of the horse, and dust where the thigh meets the flap.
   float lies_=.62*smoothstep(.05,-.10,q.y)*smoothstep(1.9,.2,edge_+1.)+.10,coat_=0.;
   HAIRS(at,58.) HAIRS(at+.31,83.)
@@ -280,14 +285,18 @@ export function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
   reflectedLight.indirectSpecular*=1.-.7*sewn_.b;reflectedLight.indirectDiffuse*=1.-.35*sewn_.b;`)
 }
 export function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,which:number){
- const shiny=finish==='gloss',nap=finish==='velvet'
- return stuff({rough:cover?.5:shiny?.26:nap?.92:.50,coat:cover?0:shiny?.9:nap?.001:.16,coatRough:shiny?.09:.34,sheen:cover?.5:nap?.9:.12,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.12:1},steel_:{value:new T.Vector3(...([[.30,.29,.28],[.075,.076,.080],[.42,.36,.27],[.050,.044,.036],[.13,.13,.135],[.42,.42,.43]] as P3[])[which])}},'uniform vec3 tone0,tone1,steel_;uniform float gems,grainy;float relief_,gem_,worn_,nick_,metal_,strip_,floor_,mark_,dusty_,wire_;vec2 cut_;',`
+ // Beside a good ring nearly every shell is covered in suede with a nap so short that it takes the light in: black with one soft
+ // turn of grey, and nowhere the pale patch that a sky leaves on plastic. Only its peak is a little smoother.
+ const shiny=finish==='gloss',nap=finish==='velvet',suede=!cover&&!shiny&&!nap
+ return stuff({rough:cover?.5:shiny?.26:nap?.92:.86,shine:nap?.4:suede?.42:1,graze:shiny?1:nap?.1:suede?.22:undefined,coat:shiny&&!cover?.9:0,coatRough:.09,fibres:cover?undefined:nap?.3:suede?.25:0,sheen:cover?.5:nap?.22:suede?.10:.12,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},suede_:{value:suede||nap?1:0},full_:{value:nap?2.5:suede?2.38:1},grainy:{value:shiny?.12:1},steel_:{value:new T.Vector3(...([[.30,.29,.28],[.075,.076,.080],[.42,.36,.27],[.050,.044,.036],[.13,.13,.135],[.42,.42,.43]] as P3[])[which])}},'uniform vec3 tone0,tone1,steel_;uniform float gems,grainy,suede_,full_;float relief_,peak_,gem_,worn_,nick_,metal_,strip_,floor_,mark_,dusty_,wire_;vec2 cut_;',`
   // What the piece is made of (dress.py): shell, strip of suede, floor of an intake, metal, our mark.
   float made_=trim.a<.5?trim.g:-1.;strip_=${cover?'0.':'step(.1,made_)*step(made_,.3)'};floor_=${cover?'0.':'step(.3,made_)*step(made_,.5)'};metal_=${cover?'0.':'step(.5,made_)*step(made_,.7)'};mark_=${cover?'0.':'step(.7,made_)'};
   float fine=nn(body*2600.),far_px=length(fwidth(body)),bear_=atan(at.y,at.x);
   // The strip is suede: a short nap that lies one way here and another way there, and is pale at a flat angle.
   float lie_=nn(body*vec3(70.,50.,110.)+5.)*.35+nn(body.zxy*vec3(260.,200.,320.))*.30+nn(body.yzx*900.)*.35,flat_=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
-  diffuseColor.rgb=mix(tone0*(1.+grainy*(.22*fine-.11)),(tone1*1.15+.0045)*(.62+.76*lie_)*(1.+1.6*flat_*flat_*flat_),strip_);
+  peak_=step(.5,trim.a);float brushed_=nn(body*vec3(26.,19.,34.)+11.)*.6+nn(body.zxy*vec3(61.,47.,55.))*.4;
+  vec3 skin_=mix(tone0*(1.+grainy*(.22*fine-.11)),(tone0*1.05+.0022)*(.66+.68*mix(lie_,.5,.45*peak_))*(.86+.28*brushed_),suede_);
+  diffuseColor.rgb=mix(skin_,(tone1*1.15+.0045)*(.62+.76*lie_)*(1.+1.6*flat_*flat_*flat_),strip_);
   // Small cut stones set close together in the strip.
   gem_=0.;cut_=vec2(0.);
   if(gems>.5&&strip_>.5){vec2 g_=vec2(body.z,bear_*.11)/.0050;g_.x+=.5*mod(floor(g_.y),2.);vec2 f_=fract(g_)-.5;float r_=length(f_),fade_=exp(-length(fwidth(g_))*1.6);gem_=smoothstep(.46,.38,r_);float h_=hh(vec3(floor(g_),3.)),a_=floor((atan(f_.y,f_.x)+h_*6.)*1.2732)/1.2732;cut_=(vec2(cos(a_),sin(a_))*.75*step(.2,r_)+(vec2(h_,fract(h_*17.))-.5)*.35)*gem_*fade_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.37,.40)*(.35+.9*h_),gem_);}
@@ -304,14 +313,14 @@ export function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,whi
   // Months in the tack room: thumb marks, hairlines where it was put down, the dust of the last ring in the lee of the strip and on the back.
   worn_=smoothstep(.30,.85,.5*nn(body*vec3(23.,31.,27.)+7.)+.3*nn(body.yzx*61.)+.2*nn(body.zxy*170.));nick_=0.;
   for(int k_=0;k_<2;k_++){vec2 c_=(k_==0?vec2(body.z,body.y+.4*body.x):vec2(body.x,body.y-.3*body.z)+.37)*(k_==0?31.:47.),i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,3.+float(k_))),a_=.7*(h_*9.7-floor(h_*9.7))+(k_==0?.4:2.2),l_=dot(f_,vec2(cos(a_),sin(a_))),t_=dot(f_,vec2(-sin(a_),cos(a_)))+.25*l_*l_;nick_=max(nick_,smoothstep(.008+fwidth(c_.x),.0,abs(t_))*step(.80,h_)*smoothstep(.46,.15,abs(l_))*min(1.,.012/max(fwidth(c_.x),1e-4)));}
-  nick_*=1.-max(max(strip_,floor_),max(metal_,mark_));
+  nick_*=(1.-max(max(strip_,floor_),max(metal_,mark_)))*(1.-suede_*(1.-.5*peak_));
   dusty_=${cover?'0.':'1.'}*(1.-floor_)*(1.-gem_)*(.35+.4*nn(body*vec3(31.,24.,37.)+3.)+.45*nn(body.zxy*310.))*(.30+.70*smoothstep(.02,-.10,body.x));
   diffuseColor.rgb*=(1.-.45*bound_)*(1.+.06*(worn_-.4));diffuseColor.rgb+=.020*nick_+vec3(.050,.049,.047)*stitch_+vec3(.030,.026,.020)*dusty_*(strip_>.5?.34:.24);
-  relief_=-.0006*bound_+.0003*stitch_-.00005*nick_+.000022*grainy*fine*exp(-far_px*1600.)+.0009*wire_*floor_*exp(-far_px*700.)+.00022*lie_*strip_*exp(-far_px*500.);
- `,'roughnessFactor=mix(roughnessFactor,.94,strip_*(1.-gem_));roughnessFactor=mix(roughnessFactor,.40+.5*(1.-wire_),floor_);roughnessFactor=mix(roughnessFactor,.30,metal_);roughnessFactor+=(.10*(.5-worn_)-.10*nick_+.18*dusty_)*(1.-gems)*(1.-strip_)*(1.-metal_);roughnessFactor=mix(roughnessFactor,.08,gem_);',`metalnessFactor=metal_;normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));`,`
+  relief_=-.0006*bound_+.0003*stitch_-.00005*nick_+.000022*grainy*fine*exp(-far_px*1600.)+.0009*wire_*floor_*exp(-far_px*700.)+.00022*lie_*max(strip_,.5*suede_*(1.-peak_))*exp(-far_px*500.);
+ `,'roughnessFactor=mix(roughnessFactor,.94,strip_*(1.-gem_));roughnessFactor=mix(roughnessFactor,.40+.5*(1.-wire_),floor_);roughnessFactor=mix(roughnessFactor,.30,metal_);roughnessFactor-=.20*suede_*peak_;roughnessFactor+=(.10*(.5-worn_)-.10*nick_+.18*dusty_)*(1.-gems)*(1.-strip_)*(1.-metal_);roughnessFactor=mix(roughnessFactor,.08,gem_);',`metalnessFactor=metal_;normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));`,`
   // Only the shell is lacquered. Suede, wire and hollow swallow the light.
   clearcoatSpecularDirect*=1.-max(strip_*(1.-gem_),max(floor_,metal_));clearcoatSpecularIndirect*=1.-max(strip_*(1.-gem_),max(floor_,metal_));
-  {float dull_=max(.9*strip_*(1.-gem_),.7*floor_*(1.-wire_));reflectedLight.directSpecular*=1.-dull_;reflectedLight.indirectSpecular*=1.-dull_;reflectedLight.indirectDiffuse*=1.-.6*floor_;reflectedLight.directDiffuse*=1.-.5*floor_;}`)
+  {float dull_=max(.9*strip_*(1.-gem_),.7*floor_*(1.-wire_)),bright_=mix(1.,full_,max(metal_,gem_));reflectedLight.directSpecular*=bright_;reflectedLight.indirectSpecular*=bright_;reflectedLight.directSpecular*=1.-dull_;reflectedLight.indirectSpecular*=1.-dull_;reflectedLight.indirectDiffuse*=1.-.6*floor_;reflectedLight.directDiffuse*=1.-.5*floor_;}`)
 }
 const pal:[number,number,number,number,number][]=[
  [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0],[.80,.43,.018,.62,0]]

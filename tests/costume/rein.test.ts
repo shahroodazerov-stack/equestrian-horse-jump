@@ -1,13 +1,14 @@
 // The rein lies on the outside of the neck in every gait and over a fence, on both sides, and
 // it does not jump from one tick to the next. Before this it ran through the neck as soon as
-// the hands went forward, and from the saddle no rein could be seen.
+// the hands went forward, and from the saddle no rein could be seen. In a turn his eyes are up to nine centimetres
+// beside the middle of the neck, and the rein on the other side has to be seen from there as well.
 //   npx tsx tests/costume/rein.test.ts     WHO=1 for one rider
 import assert from 'node:assert/strict'
 import {Vector3,type SkinnedMesh} from 'three'
 import {gaits,ride} from '../people/seat-kit'
 const {seat}=await import('../../web/view/saddle')
 const {loadRider}=await import('../../web/rider');await Promise.all([0,1,2].map(loadRider))
-const wrong:string[]=[]
+const wrong:string[]=[],LEAST=30
 console.log('horse gait      in the neck   seen from the saddle   step')
 for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of gaits){
  if(gait==='small')continue
@@ -16,7 +17,10 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of ga
  let deep=-9,step=0,n=0,shown=99;const was=[new Float64Array(3*21),new Float64Array(3*21)],q=new Vector3(),v=new Vector3(),t=new Vector3(),m=new Vector3()
  // In that view his hands come up into the picture.
  a.root.userData.eyes=true
+ for(const beside of gait==='canter'?[0,.09]:[0]){
+ const eye=new Vector3(),start=n
  r.each((_,s)=>{
+  eye.set(seat.forward,seat.up+.85*Math.max(0,s[17]),beside);a.root.userData.lens=eye
   const full=n%12===0;let field:Map<string,[number,number]>|undefined
   if(full){
    // The widest skin in every square of 15 mm, on both sides.
@@ -33,18 +37,18 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of ga
     const way=Math.hypot(q.x-was[j][i*3],q.y-was[j][i*3+1],q.z-was[j][i*3+2])*1000;if(i%20)most=Math.max(most,way);else ends=Math.max(ends,way);was[j].set([q.x,q.y,q.z],i*3)
    }
    // Leather goes no faster than the mouth and the fist that hold it, and a little of its own.
-   if(n)step=Math.max(step,most-ends)
+   if(n>start+1)step=Math.max(step,most-ends)
    if(field){
     // From the eyes of the rider: how many centimetres of rein, counted from the fist, stand beside the neck before it goes behind it. What lies under the fist itself doesn't count.
-    const eye=new Vector3(seat.forward,seat.up+.85*Math.max(0,s[17]),0)
-    rein.along(.98,v);for(let i=97;i>0;i--){rein.along(i/100,q);let free=true;for(let u=.35;u<.99&&free;u+=.02){m.lerpVectors(eye,q,u);const w=field.get(Math.round(m.x/.015)+','+Math.round(m.y/.015))?.[j]??0;if(w>Math.abs(m.z)+.004)free=false}if(!free){if(seen||i<82)break;v.copy(q);continue}seen+=q.distanceTo(v)*100;v.copy(q)}
+    rein.along(.98,v);for(let i=97;i>0;i--){rein.along(i/100,q);let free=true;for(let u=.35;u<.99&&free;u+=.02){m.lerpVectors(eye,q,u);const w=field.get(Math.round(m.x/.015)+','+Math.round(m.y/.015));if(w&&m.z<w[1]-.004&&m.z>.004-w[0])free=false}if(!free){if(seen||i<82)break;v.copy(q);continue}seen+=q.distanceTo(v)*100;v.copy(q)}
     shown=Math.min(shown,seen)
    }
   });n++
  })
+ }
  console.log(`${who} ${gait}`.padEnd(14),deep.toFixed(1).padStart(8),shown.toFixed(0).padStart(16)+' cm',step.toFixed(1).padStart(14))
  if(deep>4)wrong.push(`${who} ${gait}: the rein is ${deep.toFixed(1)} mm in the neck`)
- if(shown<10)wrong.push(`${who} ${gait}: from the saddle only ${shown.toFixed(0)} cm of the rein can be seen before the neck hides it`)
+ if(shown<LEAST)wrong.push(`${who} ${gait}: from the saddle only ${shown.toFixed(0)} cm of the rein can be seen before the neck hides it`)
  if(gait!=='halt'&&step>8)wrong.push(`${who} ${gait}: the rein runs ${step.toFixed(1)} mm in a tick ahead of mouth and hand`)
 }
 assert(!wrong.length,'\n'+wrong.join('\n'))

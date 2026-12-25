@@ -12,8 +12,7 @@ const AIR=.0125 // metres between the middle of the strap and the coat
 // In the picture from the saddle the rider sees both reins down to `far` of the way, counted from the bit, and there
 // each stands `clear` metres beside the outline of the neck. Between that place and the fist it is straight, as
 // leather is that somebody holds. `most` is how far it may stand off the coat for it. From outside it lies on the neck.
-const SEEN={far:.52,clear:.016,most:.11}
-const LIFT=.04 // In that picture the straight way to the mouth lies behind the fist. The strap stands so much higher in the middle of it, and one sees where it goes
+const SEEN={far:.20,clear:.020,most:.12}
 export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,neck?:Beside){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
  const {geometry,lay,done,material}=strap(n,leather,grip)
@@ -23,7 +22,7 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
  const off=new Float64Array(n+1),soft=new Float64Array(n+1),top=new Int32Array(n+1)
  const free=(u:number,out:T.Vector3)=>{
   const {sag,bow,time,speed}=hang,arc=sin(u*pi);out.lerpVectors(first,last,u)
-  out.y-=arc*(neck?.eyes?-LIFT:sag)+reinWave(u,time,sag,speed);out.z+=arc*bow;return out
+  out.y-=arc*sag+reinWave(u,time,sag,speed);out.z+=arc*bow;return out
  }
  // Every stride the mouth takes the rein at its furthest, and the straight strap answers like a string: four swings that die away
  // before the next one, and half of that when the leading foot comes down. It is still where the neck holds it and in the fist.
