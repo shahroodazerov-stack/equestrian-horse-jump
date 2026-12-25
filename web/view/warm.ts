@@ -52,10 +52,12 @@ export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Obje
 // What it answers with is asked before each picture of the ride: a picture from a file that
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
 // In parts: the shaders, the pictures, and the shapes.
+// They are not there until something is touched.
+const later=/^(Brushed off|Dust of a knock)$/
 export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>void>{
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
- sc.traverse(o=>{if(o instanceof T.InstancedMesh&&!o.count&&!o.instanceColor&&(!o.name||o.name.startsWith('Loose')))o.setColorAt(0,new T.Color(1,1,1))})
+ sc.traverse(o=>{if(o instanceof T.InstancedMesh&&!o.instanceColor&&(!o.count&&(!o.name||o.name.startsWith('Loose'))||later.test(o.name)))o.setColorAt(0,new T.Color(1,1,1))})
  const into=(f:()=>void)=>{const was=r.getRenderTarget(),room=small();r.setRenderTarget(room);try{f()}finally{r.setRenderTarget(was);room.dispose()}}
  into(()=>r.compile(sc,camera))
  // The sky to come, if the weather turns. three makes a set of blurred copies of
@@ -84,12 +86,13 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
  })
  // One picture of everything, four pixels wide, also of what stands behind the camera.
  // It takes the shapes and the bones to the card. The first cut to another side of the
- // ring would otherwise wait for them.
+ // ring would otherwise wait for them. The shadows are drawn along with it, once for everything
+ // that throws one: far from the start stands much that the first shadow did not reach.
  yield
- const held:T.Object3D[]=[],{autoUpdate,needsUpdate}=r.shadowMap
- sc.traverse(o=>{if(o.frustumCulled){held.push(o);o.frustumCulled=false}})
- r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false
- try{into(()=>r.render(sc,camera))}finally{for(const o of held)o.frustumCulled=true;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate}
+ const held:T.Object3D[]=[],hidden:T.Object3D[]=[],{autoUpdate}=r.shadowMap
+ sc.traverse(o=>{if(o.frustumCulled){held.push(o);o.frustumCulled=false}if(!o.visible&&later.test(o.name)){hidden.push(o);o.visible=true}})
+ r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
+ try{into(()=>r.render(sc,camera))}finally{for(const o of held)o.frustumCulled=true;for(const o of hidden)o.visible=false;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=true}
  return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // A driver may still be at work on a shader long after it was asked for, and the

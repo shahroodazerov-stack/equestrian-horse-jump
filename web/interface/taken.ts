@@ -33,6 +33,10 @@ export const seenAt=(kind:Kind,place:string,horse:string)=>{const k=known.get(ke
 // somewhere, when there is no picture of his own yet. tools/shoot/journey.mjs makes them.
 const bare=['5']
 export const gateOf=(place:string)=>bare.includes(place)?`./venues/gate-${place}.webp`:undefined
+// What stands behind a page while the ring for it is being built: he with his own horse as
+// they were here last, then the ring without anybody, and only then the picture of the game,
+// in which somebody else rides.
+export const standIn=(place:string,horse:string,first:Kind)=>seenAt(first,place,horse)??seenAt(first==='pair'?'before':'pair',place,horse)??gateOf(place)??`./venues/${place}.webp`
 // A picture that was never drawn is black all over.
 const eye=typeof document==='undefined'?undefined:document.createElement('canvas')
 function dark(b:ImageBitmap){

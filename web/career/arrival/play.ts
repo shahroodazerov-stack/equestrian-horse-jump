@@ -24,6 +24,7 @@ import {scenery} from '../../app/format'
 import {input} from '../../app/input'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
+import {standIn} from '../../interface/taken'
 import {app} from '../../app/state'
 import {today} from '../showday'
 import type {Career} from '../../career'
@@ -59,7 +60,7 @@ function play(career:Career|undefined,ask:(c:Career)=>Arrival|undefined,done:()=
  page('arrival','arrival')
  now_={a,career,done,own:!!a.scene.board?.yours,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,puff:0,pad:padDown(),cut:-1}
  // The photograph of the place stays until the ring has been drawn behind it.
- ui.innerHTML=`<div class="arrival"${w_own(a)}><img class="ground" alt="" src="./venues/${scenery(a.course)}.webp">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
+ ui.innerHTML=`<div class="arrival"${w_own(a)}><img class="ground" alt="" src="${standIn(scenery(a.course),career.state!.horses.find(q=>q.id===a.horse)?.name??'',a.scene.board?.yours?'pair':'before')}">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce([a.city,a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
  const w=now_

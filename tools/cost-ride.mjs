@@ -6,7 +6,7 @@
 //   node tools/cost-ride.mjs [site=5] [preset=3] [view=0] [who=good] [day=weather=…]
 //                            [setup="JS before the ride"] [out=/tmp/ride.json] [size=1280x720] [most=9000]
 //   node tools/cost-ride.mjs look=heap most=1800    which functions leave something for the collector
-//   node tools/cost-ride.mjs look=time most=1800    and which take the time of the script
+//   node tools/cost-ride.mjs look=time most=1800    and which take the time of the script (keep=FILE.json: the profile)
 import {readFileSync,writeFileSync} from 'node:fs'
 import {root,serve,start} from './shoot/host.mjs'
 const word=Object.fromEntries(process.argv.slice(2).map(a=>{const i=a.indexOf('=');return [a.slice(0,i),a.slice(i+1)]})),site=+(word.site??5),preset=+(word.preset??3),fps=+(word.fps??60)
@@ -38,22 +38,30 @@ try{
   window.app=app
   const rest=ms=>new Promise(r=>setTimeout(r,ms))
   let course=visit(coursesAt(site)[3],site,0,true);if(setup)course=await(0,eval)('('+setup+')')(course,own)??course
+  // The files of a far place come first, or the ride would wait for them and nothing would be counted.
+  await (await import(own('/web/travel.ts'))).travel(course)
   pick(course,'circuit');await rest(300)
   for(let i=0;i<600&&document.getElementById('preparing');i++)await rest(100)
-  await rest(500);window.hold();for(let i=0;i<6;i++){window.tick(1000/fps);await rest(5)}
+  // As for a player who looks at the course first: the ring stands and the clothes have come.
+  for(let i=0;i<900&&!document.querySelector('.before.alive');i++)await rest(100)
+  await rest(3000);window.hold();for(let i=0;i<6;i++){window.tick(1000/fps);await rest(5)}
   console.log('standing');const rows=[],r=app.view.r,seen=new Set(r.info.programs)
   const who_=p=>{const who=new Set();app.view.scene.traverse(o=>{for(const m of [o.material,o.customDepthMaterial,o.customDistanceMaterial].flat())if(m&&[...(r.properties.get(m).programs?.values()??[])].includes(p))who.add(o.name||o.parent?.name||m.name||m.type)});return (p.name||'')+' '+(who.size?[...who].slice(0,3).join(', '):'(a pass or gone) '+Object.keys(p.getUniforms().map).slice(0,8).join(' '))}
   // In what a late shader differs from the one that is most like it and was there before.
   const odd=p=>{const a=p.cacheKey.split(',');let best=1e9,said='';for(const q of seen){const b=q.cacheKey?.split(',');if(!b||b.length!==a.length)continue;const d=a.map((v,i)=>v===b[i]?'':i+': '+b[i].slice(0,60)+' > '+v.slice(0,60)).filter(Boolean);if(d.length&&d.length<best){best=d.length;said=d.join('; ')}}return '['+(best>12?'like no other':said)+']'}
   const line=at=>{const names=[];for(const q of r.info.programs)if(!seen.has(q)){names.push(who_(q)+(names.length<2?' '+odd(q):''))}for(const q of r.info.programs)seen.add(q);return {at,...window.book.close(),names}}
   window.book.close();let t=clock();action('start');rows.push({...line('start'),ms:clock()-t})
-  const read=input.read;let run,rider;input.read=m=>{if(app.run!==run){run=app.run;rider=new Rider(app.course,skills[who],1)}return rider.ride(app.run.s)}
+  // What the rider of the test bench thinks about is not the game's time.
+  let thought=0
+  const read=input.read;let run,rider;input.read=m=>{if(app.run!==run){run=app.run;rider=new Rider(app.course,skills[who],1)}const from=clock();try{return rider.ride(app.run.s)}finally{thought+=clock()-from}}
   window.gc?.()
   let after=0,looked=false,from=0
   for(let n=0;n<most;n++){
-   const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();window.tick(1000/fps);const ms=clock()-t
-   const s=app.run?.s;rows.push({...line(n),ms,heap:performance.memory.usedJSHeapSize-heap,tick:s?.[0],clock:s?.[26],fence:s?.[24],air:s?.[19],faults:s?.[9],screen:app.screen,opening:app.opening,wait:!!app.presentation})
-   if(n%10===9)await rest(0)
+   const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();thought=0;window.tick(1000/fps);const ms=clock()-t-thought
+   const s=app.run?.s;rows.push({...line(n),ms,thought,heap:performance.memory.usedJSHeapSize-heap,tick:s?.[0],clock:s?.[26],fence:s?.[24],air:s?.[19],faults:s?.[9],screen:app.screen,opening:app.opening,wait:!!app.presentation})
+   // Pictures come here faster than any display would ask for them. The process that talks to
+   // the driver falls behind, and then a hand-over waits for seconds, which is no stop of the game.
+   if(n%10===9){const gl=r.getContext(),mark=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();do await rest(0);while(gl.getSyncParameter(mark,gl.SYNC_STATUS)!==gl.SIGNALED);gl.deleteSync(mark)}
    if(app.run?.s[0]>30&&!looked){looked=true;await startLook();from=n}
    if(n%600===0)console.log('picture '+n+' tick '+s?.[0]+' '+app.screen)
    if(app.presentation)await rest(5)
@@ -67,7 +75,8 @@ try{
   const add=(f,by,n)=>{const k=(by&&by!==f?of(by)+'  >  ':'')+of(f);sum.set(k,(sum.get(k)??0)+n)}
   if(look==='heap'){const {profile}=await eye.send('HeapProfiler.stopSampling');const walk=(q,by)=>{const mine=ours(q.callFrame)?q.callFrame:by;add(q.callFrame,mine,q.selfSize/1024);for(const c of q.children)walk(c,mine)};walk(profile.head)}
   else{
-   const {profile}=await eye.send('Profiler.stop'),by=new Map(profile.nodes.map(q=>[q.id,q])),up=new Map();for(const q of profile.nodes)for(const c of q.children??[])up.set(c,q)
+   const {profile}=await eye.send('Profiler.stop');if(word.keep)writeFileSync(word.keep,JSON.stringify(profile))
+   const by=new Map(profile.nodes.map(q=>[q.id,q])),up=new Map();for(const q of profile.nodes)for(const c of q.children??[])up.set(c,q)
    profile.samples.forEach((id,i)=>{let q=by.get(id);const f=q.callFrame;while(q&&!ours(q.callFrame))q=up.get(q.id);add(f,q?.callFrame,profile.timeDeltas[i]/1000)})
   }
   console.log('\nfor each picture, in '+(look==='heap'?'kB':'ms'));for(const [k,v] of [...sum].sort((a,b)=>b[1]-a[1]).slice(0,45))console.log((v/(got.length-from)).toFixed(3).padStart(9),k)
