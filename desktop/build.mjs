@@ -2,13 +2,15 @@
 //   npm run build                     this system
 //   npm run build -- win32 linux      the ones named: win32, linux, darwin
 //   STEAM_APP=480 npm run build       with the achievements of that Steam app
+//   SPLIT=1 npm run build -- win32   in two parts, for places that take no file of the whole size
 //   GAME=/path/to/build npm run build with a build from somewhere else
 import {createHash} from 'node:crypto'
+import {inSecond,secondName} from './files.mjs'
 import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-const here=dirname(fileURLToPath(import.meta.url)),game=process.env.GAME??join(here,'../dist'),stage=join(here,'stage'),out=join(here,'out')
+const here=dirname(fileURLToPath(import.meta.url)),game=process.env.GAME??join(here,'../dist'),stage=join(here,'stage'),out=join(here,'out'),split=!!process.env.SPLIT
 const own=JSON.parse(await readFile(join(here,'package.json'),'utf8')),web=JSON.parse(await readFile(join(here,'../package.json'),'utf8'))
 if(own.version!==web.version)throw Error('desktop/package.json says '+own.version+', the game says '+web.version)
 // The package must hold exactly the files the web build signed off.
@@ -17,8 +19,9 @@ for(const f of files){
  const hash=createHash('sha256').update(await readFile(join(game,f.id))).digest('hex')
  if(hash!==f.sha256)throw Error(f.id+' differs from the manifest. Build the game again.')
 }
-await rm(stage,{recursive:true,force:true});await mkdir(join(stage,'game'),{recursive:true})
-for(const f of files){await mkdir(dirname(join(stage,'game',f.id)),{recursive:true});await cp(join(game,f.id),join(stage,'game',f.id))}
+await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true})
+const put=async(f,to)=>{await mkdir(dirname(join(to,f.id)),{recursive:true});await cp(join(game,f.id),join(to,f.id))},late=f=>inSecond.includes(f.id.split('/')[0])
+if(!split)for(const f of files)await put(f,join(stage,'game'))
 for(const f of ['main.mjs','files.mjs','saves.mjs','window.mjs','achievements.mjs','preload.cjs','icon.png'])await cp(join(here,f),join(stage,f))
 await cp(join(here,'../licenses'),join(stage,'licenses'),{recursive:true})
 const app=Number(process.env.STEAM_APP),steam=Number.isInteger(app)&&app>0
@@ -44,5 +47,11 @@ for(const platform of asked.length?asked:[process.platform]){
  // Close the ways in that a game has no use for.
  const program=platform==='darwin'?join(folder,own.productName+'.app'):join(folder,platform==='win32'?own.productName+'.exe':'showjumper')
  await flipFuses(program,{version:FuseVersion.V1,resetAdHocDarwinSignature:platform==='darwin',[FuseV1Options.RunAsNode]:false,[FuseV1Options.EnableNodeOptionsEnvironmentVariable]:false,[FuseV1Options.EnableNodeCliInspectArguments]:false,[FuseV1Options.OnlyLoadAppFromAsar]:true})
+ if(split){
+  const other=join(out,secondName,'game');await rm(join(out,secondName),{recursive:true,force:true})
+  const one=join(folder,'resources/game'),mark=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,12)
+  for(const f of files)await put(f,late(f)?other:one)
+  for(const at of [one,other])await writeFile(join(at,'part.txt'),mark)
+ }
  console.log(folder)
 }
