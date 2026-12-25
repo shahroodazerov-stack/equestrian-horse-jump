@@ -34,7 +34,7 @@ export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{
  }
 }
 // Where few tufts lie on it, the mass itself has the colour of leaves.
-const thin=(l:Leaves)=>l.low||l.fine<.6
+const thin=(l:Leaves)=>l.low
 export const heart=(l:Leaves)=>thin(l)?leafy:deep
 export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
  const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
