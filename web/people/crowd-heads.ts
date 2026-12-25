@@ -71,7 +71,7 @@ export const headGL=`
  vec3 hair_(vec3 h,vec3 c,vec3 own,float who,inout vec3 slope){
   float side=h.z/(abs(h.z)+.015),back=9.*max(0.,fract(who*.377)-.25)*smoothstep(-.03,.03,h.y)*side,a=atan(h.z,h.x)+who+back*(h.y+.03),w0=a*11.+.55*sin(h.y*34.+a*3.),w1=a*47.+1.6*sin(h.y*21.+a*7.),w2=a*170.+2.4*sin(h.y*27.+a*9.),k0=1.-smoothstep(.35,1.1,fwidth(w0)),k1=1.-smoothstep(.35,1.1,fwidth(w1)),k2=1.-smoothstep(.35,1.1,fwidth(w2));
   // The light and dark of the picture, but one colour: squeezed small, brown hair had green and red in it.
-  const vec3 eye=vec3(.2126,.7152,.0722);float l=mix(1.,clamp(dot(c,eye)/max(dot(own,eye),.004),.25,1.9),.75);
+  const vec3 eye=vec3(.2126,.7152,.0722);float l=mix(1.,clamp(dot(c,eye)/max(dot(own,eye),.004),.25,1.9),.5);
   float s0=lock_(w0)-.5,s1=lock_(w1)-.5,s2=lock_(w2)-.5,r=max(length(h.xz),.01);vec3 round_=vec3(-h.z,0.,h.x)/r;
   comb_=vec3(h.x,0.,h.z)/r*max(0.,slope.y)-vec3(0.,1.-.8*max(0.,slope.y),0.)+round_*(back*r+.35*s0*k0);comb_=normalize(comb_-slope*dot(comb_,slope)+slope*(.22*s1*k1+.20*s2*k2));
   slope=normalize(slope+(round_+vec3(0.,.02,0.))*(k0*.40*(lock_(w0-.25)-lock_(w0+.25))+k1*.42*(lock_(w1-.3)-lock_(w1+.3))+k2*.30*(lock_(w2-.3)-lock_(w2+.3))));

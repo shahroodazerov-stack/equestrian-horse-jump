@@ -214,7 +214,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    // A fringe ends at the brows, whatever the wig wants. Nobody hides from a camera that close.
    if(h_.x>.040&&abs(h_.z)<.054+.012*ends&&h_.y<.043+.036*ends+.004*dust+.004*h_.z*h_.z/.0025)discard;
    // Hair is one soft body and not a heap of cards: each strand takes most of its light from the round of the head.
-   vec3 round_=normalize(vec3(h_.x,max(h_.y,0.)*.8,h_.z));lean_=normalize(mix(dot(lean_,round_)<0.?-lean_:lean_,round_,.62));
+   vec3 round_=normalize(vec3(h_.x,max(h_.y,0.)*.8,h_.z));lean_=normalize(mix(dot(lean_,round_)<0.?-lean_:lean_,round_,.84));
    diffuseColor.rgb=hair_(h_,diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y,layer_,lean_);
   }
   vec3 smooth_=normalize(s_.xyz*2.-1.);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);

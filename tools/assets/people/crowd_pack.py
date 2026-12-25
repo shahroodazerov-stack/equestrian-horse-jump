@@ -132,6 +132,25 @@ def wisps(z):
     q = z['P'][f[hair]]; area = np.linalg.norm(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]), axis=1) / 2; many, size = np.bincount(part), np.bincount(part, area); keep = np.ones(len(f), bool); keep[hair] = (many[part] > 2) | (size[part] > .0008); return f[keep]
 
 
+def flecks(z, f):
+    """A white shirt came through a dark jacket here and there when the picture was taken. A small bright place with dark cloth
+    all around it takes the colour of that cloth."""
+    from crowd_near import paint
+    from scipy.ndimage import binary_dilation, find_objects, label
+    c = z['colour'].copy(); T, _ = paint(z['uv'], f, 512, 512); cloth = np.zeros(T.shape, bool); on = T >= 0; cloth[on] = z['kind'][f[T[on], 0]] == 0; cloth[471:] = False
+    light = c[..., :3] @ np.array([.2126, .7152, .0722]); names, n = label((light > 95) & cloth & (z['slope'][..., 3] < 190))
+    for i, at in enumerate(find_objects(names), 1):
+        at = tuple(slice(max(0, q.start - 3), q.stop + 3) for q in at); spot = names[at] == i
+        if spot.sum() > 170: continue
+        spot = binary_dilation(spot, iterations=1); ring = binary_dilation(spot, iterations=2) & ~spot; dark = ring & cloth[at] & (light[at] < 70)
+        if dark.sum() > .72 * ring.sum(): c[at][spot, :3] = np.median(c[at][dark, :3], 0)
+    # In a closed suit white has its place at the collar, in the opening above the first button, and at the wrists.
+    if ((z['slope'][..., 3] > 190) & cloth).sum() < 50 and np.median(light[cloth]) < 45 and ((light > 150) & cloth).sum() > 2000:
+        T, B = paint(z['uv'], f, 512, 512); y, x = np.nonzero(cloth & (light > 60)); g = f[T[y, x]]; b1, b2 = B[y, x].T.astype(float)[..., None]; at = z['P'][g[:, 0]] * (1 - b1 - b2) + z['P'][g[:, 1]] * b1 + z['P'][g[:, 2]] * b2 - z['joints'].reshape(-1, 3)[5]
+        out = (at[:, 1] < -.15) & (abs(at[:, 2]) < .25) & (abs(at[:, 2]) > np.where(at[:, 1] > -.36, .064 - .15 * (-.15 - at[:, 1]), 0)); c[y[out], x[out], :3] = np.median(c[cloth & (light < 60), :3], 0)
+    return c
+
+
 def worn(z, *lists):
     """What each triangle of cloth belongs to: 0 the shirt, which takes a colour, 1 what keeps its own, 2 trousers. The
     bodies carry it in the fourth channel of their slope, where compressing smeared one into the other. Here it goes
@@ -162,7 +181,7 @@ def one(a):
     body = b''.join(squeeze(s) for s in streams) + behind(own) + behind(full) + squeeze(lite.ravel()[:, None].astype('i2')) + np.round(z['joints'] * UNIT).astype('<i2').tobytes() + small3(z['turns']).astype('<u4').tobytes()
     from crowd_near import paint
     from scipy.ndimage import binary_dilation
-    used = paint(z['uv'], whole, 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
+    used = paint(z['uv'], whole, 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; tint = flecks(z, whole); colour = calm(tint, used); colour[..., 3] = np.where(used, tint[..., 3], 255)
     # Hair, eyes, teeth, glasses and the skin of the head take their slope from the sheet of the heads or from none.
     lean = np.zeros((len(z['P']), 3)); lean[order] = leaning(raw[at, :3], own, full); point = np.zeros(len(z['P']), int); point[order] = own; kind_ = z['kind'][whole[:, 0]]; high = z['P'][whole].mean(1)[:, 1] - z['joints'].reshape(-1, 3)[5, 1]
     slope = (relief(z['slope'], z['uv'], whole, lean, point, ~np.isin(kind_, (2, 4, 5)) & ~((kind_ == 1) & (high > 0))) * 127.5 + 128).clip(0, 255).astype('u1')
