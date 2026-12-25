@@ -29,7 +29,7 @@ export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolea
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
  const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim()
- const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring(),crag=new Spring(),land=new Spring()
+ const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),bends=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring(),crag=new Spring(),land=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,climbed=-1,yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,flown=-1,over:ReturnType<typeof overFences>|undefined
@@ -76,6 +76,11 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // Where the horse sinks away under him his hands would drop out of the picture. The lens stays behind them.
     const {at,from,most,rate}=seat.hands,edge=e.down+Math.atan(at*half),late=hands.length?rises(Math.max(...hands.map(p=>(e.up-p.y)/Math.tan(edge)-p.x))+e.forward,from):0
     e.forward-=hold.track(most*Math.tanh(late/most),gone,comfort?14:rate)
+    // Where he bends far over the neck, as when he claps it after the last fence, the lens goes along with his shoulders, and
+    // where he sits up, at the halt, it stays before his belt. From behind them one would see that a sleeve ends, or into his clothes.
+    const {below,soft,far:reach,rate:quick,belt}=seat.own,low=Math.tan(e.down+Math.atan(below*half)),at_=(x:number,y:number)=>x-(e.up-y)/low
+    const edge_=(actor.limbs??[]).flatMap(({arm,thigh})=>[...arm?[at_(arm.position.x,arm.position.y)]:[],...thigh?[at_(thigh.position.x+belt[0],thigh.position.y+belt[1])]:[]])
+    e.forward+=bends.track(edge_.length?reach*Math.tanh(rises(Math.max(...edge_)-e.forward,soft)/reach):0,gone,comfort?5:quick)
     // When he refuses the neck comes up into the face of the rider, who goes past it. A lens in
     // his place would look through the horse from inside. So it stops an arm's length before the poll.
     if(actor.head){

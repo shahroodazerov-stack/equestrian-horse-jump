@@ -32,6 +32,9 @@ export const seat={
  // them, `most` metres at the most. `at` is their place, 0 the middle and 1 the lower edge, and
  // `from` the metres before that in which it begins.
  hands:{at:.86,from:.08,most:.46,rate:30},
+ // And neither his shoulders nor his belt, `belt` metres ahead of the hip and above it, ever come into it: `below` is their place,
+ // 1 the lower edge, `soft` the metres before that in which it begins, `far` the metres that the lens goes forward for it at the most.
+ own:{below:1.08,soft:.04,far:.8,rate:28,belt:[.09,.16]},
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},
@@ -57,7 +60,7 @@ export const ride={
  bank:.27,             // how much of the lean of the horse the horizon takes. A third is the most
  heave:.016,           // seconds more that the eyes come up late at the take-off: together a hand's breadth
  spine:60,             // his spine gives: a third of a tenth of a second passes from the saddle to the eyes. Higher is stiffer
- knees:.105,bow:.012,tips:.035, // the landing: down through the knees, the head with it, and all of him a little forward
+ knees:.105,bow:.012,  // the landing: down through the knees, and the head with it
  stop:.17,dive:.10,    // the horse brakes and his rider doesn't: forward over the neck, and the eyes go down with it, then he sits back
  knock:.011,jar:.010,  // a rail: metres and radians
  wide:5                // degrees the lens opens at a gallop
@@ -91,7 +94,7 @@ export function saddle(){
   const land=k*landing(o.down)*clip(s[4]/5)*clip(.45+beat.top()),hit=k*knock(o.knocks,s[0])
   const thrown=much*g.ground*brakes(t,s[4],cut)
   const tug=g.pull*(ride.arms+(1-ride.arms)*b.pull),before=Math.max(0,g.weight),behind=Math.max(0,-g.weight),flat=.5+.5*g.ground
-  const forward=seat.forward+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug)+ride.stop*thrown+ride.tips*land
+  const forward=seat.forward+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug)+ride.stop*thrown
   const up=seat.up+body-much*rise(t,body,ride.heave,cut)+much*flat*(-ride.drop*before+.3*ride.drop*behind)-ride.knees*land+hard*(ride.hang*b.hang-ride.seat*b.sit-ride.back*b.pair-ride.fore*b.fore)-ride.knock*hit
   const meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.6)
   const down=seat.down+near_.track(seat.land*(.4+.6*much)*meet-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground),dt,seat.lids)

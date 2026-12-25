@@ -42,7 +42,7 @@ function film(o:{shake?:number,knocks?:readonly Blow[],comfort?:boolean,with?:Re
  return ride.map(m=>{
   const s=m.s.slice();for(const k in o.with)s[k]=o.with[k]
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=Math.PI/2-s[3];root.updateMatrixWorld()
-  const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},limbs:m.hands.map(position=>({hand:{position}})),root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
+  const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},limbs:m.hands.map((position,i)=>({hand:{position},arm:{position:m.arms[i]}})),root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
   const e=camera.clone();e.position.copy(pos);e.lookAt(target);e.rotateZ(lens.roll);e.fov=fov;e.updateProjectionMatrix();e.updateMatrixWorld()
   const ends=Math.max(0,...m.arms.map(a=>{const q=a.clone().applyMatrix4(root.matrixWorld),ahead=q.clone().applyMatrix4(e.matrixWorldInverse).z<0;q.project(e);return ahead&&Math.abs(q.x)<1?50+50*q.y:0}))
   const y=(p:T.Vector3)=>50-50*p.applyMatrix4(root.matrixWorld).project(e).y
