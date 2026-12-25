@@ -115,10 +115,13 @@ async function sound(p,name){
    const edge=body.getBoundingClientRect().right+1,over=[...body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>edge).slice(0,3)
    list.push('body scrolls sideways: '+(over.map(e=>e.tagName.toLowerCase()+'.'+(e.getAttribute('class')||'')+' '+e.textContent.trim().slice(0,40)).join(', ')||body.scrollWidth-body.clientWidth))
   }
-  for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
+  for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small,dt,dd)')){
    const r=e.getBoundingClientRect()
    if(!r.width||e.closest('.scroll,.towns,.fencerow,.zones,.boxes,.tabs[data-main],.sr'))continue
    if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
+   // The box of a title or a number ends at the edge, its letters may not.
+   const q=document.createRange();q.selectNodeContents(e);const l=q.getBoundingClientRect()
+   if(l.right>innerWidth+1&&e.matches('h1,h2,h3,dt,dd'))list.push('letters cut off: '+e.textContent.slice(0,30))
    if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
   }
   if(document.querySelector('#ui')?.innerText.match(/undefined|NaN|\[object/))list.push('broken text')
