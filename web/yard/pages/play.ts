@@ -64,7 +64,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun.map(v=>v*.9),(d.aisle?.[2]??0)*(.28+.65*clip(1.05-d.from[1])))
  const palm=openHand(set.world),aid=helper(set.world),was:{x:number,y:number,aim?:Aim}={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3,coat_=''
  // What has been heard already, so that nothing sounds twice.
- const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false}
+ const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false}
  const shine=(h:Hour)=>{
   sky=h;const d=daylight(h,guest?.week);set.shine(d,!!stall&&!work);lamp.burn(d.lamp);beams(d)
   // Who looks over the door stands in the light of the aisle. Work has its own.
@@ -187,7 +187,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   hear?.still();clear();{const c=cold_(g.week)?'quilt':'wool';if(c!==coat_){coat_=c;wear(c);palm.dress();aid.dress()}}const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   if(horse)horse.sweat(g.hot??0);unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
-  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
+  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1,g.back?.tired)
   set.ready().catch(()=>{});view(0,false)
@@ -216,7 +216,11 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
    if(work.kind==='groom'){
     const s=(work.scene as ReturnType<typeof groom>).state,v=clip(s.speed/1.1),busy=s.press*Math.sqrt(v)*(s.region?1:0)
     hear.bed('dandy',s.tool==='dandy'?busy:0,mix(.86,1.14,v));hear.bed('body',s.tool==='body'?busy:0,mix(.90,1.10,v))
-    if(s.itched&&!heard.itched){heard.itched=true;hear.play('blow',.75,-.3,.94)}
+    // What he answers has a sound where it has one with a real one: the breath he lets go, the
+    // nose that comes to see why you have stopped, the foot that he puts down again.
+    const a=s.answer,at=side((work.scene as ReturnType<typeof groom>).lips());if(a.blows>heard.blows&&a.blow>.75){heard.blows=a.blows;hear.play('blow',.8,at,.86)}
+    if(a.come>.55&&!heard.asked){heard.asked=true;hear.sniff(.8,at)}else if(a.come<.1)heard.asked=false
+    if(a.foot>.3)heard.foot=true;else if(heard.foot){heard.foot=false;hear.thud(.34,.2)}
    }else if(work.kind==='feed'){
     const s=(work.scene as ReturnType<typeof feed>).state;if(s.given&&s.given!==heard.given){heard.given=s.given;heard.munch=3.2}
     heard.munch=Math.max(0,heard.munch-dt);hear.bed('chew',Math.max(.85*s.chew,heard.munch>0&&heard.munch<2.7?.7:0))

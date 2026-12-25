@@ -301,7 +301,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  }
  if(stretch>0){
   // Neck long, poll over, nose out: nothing else in the world matters.
-  const b:Bend={pitch:-.46-.26*max(0,abs(w.round??0)-.3),yaw:w.round===undefined?-.34*(aside||1):w.round,roll:.24*(aside||1),nod:.70,twist:-.12*(aside||1),tilt:.36*(aside||1)+.03*sin(9*t),long:.045}
+  const b:Bend={pitch:-.46-.26*max(0,abs(w.round??0)-.3),yaw:w.round===undefined?-.34*(aside||1):w.round,roll:.24*(aside||1),nod:.62,twist:-.12*(aside||1),tilt:.36*(aside||1)+.03*sin(9*t),long:.045}
   bend=lerpBend(bend,b,stretch)
  }
  if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target,shape),near)
