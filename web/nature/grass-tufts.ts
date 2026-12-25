@@ -58,9 +58,9 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Standing blades',kind:'blade',reach:8,full:4.2,cell:1.6,tufts:62,blades:7,rows:[two,two,one],least:1.15,wide:1.6},
   {name:'Distant blades',kind:'blade',reach:30,full:7,cell:5,tufts:8.5,blades:6,rows:[two,one],least:1.2,wide:1.8},
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:1,blades:4,rows:[one],least:1.3,wide:2.4}]:[
-  {name:'Standing blades',kind:'blade',reach:11.5,full:5.2,cell:1.3,tufts:159,blades:12,rows:[two,one,one,one],least:.84,wide:1.52},
-  {name:'Distant blades',kind:'blade',reach:40,full:10,cell:3.5,tufts:16,blades:7,rows:[two,one,one,one],least:1.0,wide:1.7},
-  {name:'Far tufts',kind:'blade',reach:170,full:36,cell:12,tufts:1.0,blades:5,rows:[one],least:1.1,wide:2.5}]
+  {name:'Standing blades',kind:'blade',reach:14.5,full:6,cell:1.45,tufts:140,blades:12,rows:[two,one,one,one,one,one],least:.84,wide:1.62},
+  {name:'Distant blades',kind:'blade',reach:36,full:12,cell:3.5,tufts:17,blades:7,rows:[one],least:1.0,wide:1.9},
+  {name:'Far tufts',kind:'blade',reach:150,full:32,cell:12,tufts:.85,blades:5,rows:[one],least:1.1,wide:2.5}]
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [[1,1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
  if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.4:2.2,blades:low?3:4,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
@@ -79,7 +79,7 @@ export function pattern(ring:Ring,seed:number){
  return cells.map(c=>Float32Array.from(c))
 }
 // Lists the roots of one ring that this lens sees. Returns their number.
-const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>150?26:18)
+const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>120?28:18)
 export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array){
  const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true;frustum.setFromProjectionMatrix(lens);list.length=0
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
@@ -163,7 +163,7 @@ ${tussockShader(r.c.land,'chart_','box_')}
   there_*=dry_*smoothstep(.36,.60,noise(q*.10+4.)*.55+noise(q*.42)*.45+.22*clamp(crest_,-.8,.8));rough_=max(rough_,.8);there_*=1.-mown;`}
   ${g.own?`tone_=mix(${v3(b.blade.base)},${v3(b.blade.ripe)},smoothstep(.35,.7,mid)*.5);`:`
   float dry=clamp(.5+1.5*(big-.5)+.5*(mid-.5)+tilt*.8,0.,1.),t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4,verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));
-  tone_=mix(rich_,pale_,dry);tone_=mix(vec3(dot(tone_,vec3(.3,.6,.1))),tone_,.92)*(.72+.5*mid)*vec3(.62,.63,.66)*mix(vec3(1.),mix(vec3(.74,.96,.70),vec3(1.34,1.10,.86),smoothstep(.36,.64,t2)),.8*(1.-verge));
+  tone_=mix(rich_,pale_,dry);tone_=mix(vec3(dot(tone_,vec3(.3,.6,.1))),tone_,.92)*(.72+.5*mid)*vec3(.62,.63,.66)*mix(vec3(1.),mix(vec3(.80,.95,.76),vec3(1.24,1.08,.88),smoothstep(.36,.64,t2)),.8*(1.-verge))*(1.+bandAt(q,route,0.)*(1.-mown));
   vec3 cut=mix(rich_,pale_,.42)*vec3(1.02,1.06,.94)*(1.+.17*kept.y)*(.86+.28*mid)*(.80+.40*n1);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
   tone_*=mix(vec3(1.),mix(vec3(1.26,1.12,.90),mix(vec3(.70,.86,.76),vec3(.86,.96,.86),mown),smoothstep(.25,.95,bunch.y)),.62*(1.-rough_))*(1.+.22*mown);tone_=mix(tone_,vec3(dot(tone_,vec3(.3,.6,.1)))*vec3(1.42,1.02,.52),.60*bare);tone_=turfTone(q,tone_,coarse_);`}
  }`}
@@ -232,7 +232,7 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    leaf_=vec4(side,t,1.-.7*dead,mix(1.,clamp(up_,0.,1.),smoothstep(.02,.06,tall_)*.85+.15));${first&&!low?`
    // Its neighbours stand in its light.
    lit_=sunOn(at_,warp_,share_,max(0.,made.y-g_),vec2(tall_*.92+.012,tall_*1.25),toSun.xy,toSun.z);`:''}`}`}
-   lean_=slope_;air_=vec3(mix(mix(.74,.24,wilder_),1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.46,chart4.g),smoothstep(5.,42.,away));
+   lean_=slope_;air_=vec3(mix(mix(.74,.24,wilder_),1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.46,chart4.g),smoothstep(6.,24.,away));
   }
  }
 `
@@ -245,7 +245,7 @@ const light=`
   reflectedLight.directDiffuse+=key*ink*front*mix(mix(.46,1.18,reach),1.05,air_.z);
   // Seen against the sun a blade is a small green window, a dead one only a rim.
   float against=max(0.,-dot(geometryViewDir,L));
-  reflectedLight.directDiffuse+=key*ink*vec3(1.42,1.36,.50)*reach*leaf_.z*(.42*max(0.,-dot(own_,L))+1.25*pow(against,5.))*(1.-.55*air_.z);
+  reflectedLight.directDiffuse+=key*ink*vec3(1.36,1.33,.66)*reach*leaf_.z*(.42*max(0.,-dot(own_,L))+1.25*pow(against,5.))*(1.-.55*air_.z);
   // The skin of a blade shines along its length.
   vec3 H=normalize(L+geometryViewDir);float th=dot(normalize(along),H),f=pow(1.-max(0.,dot(geometryViewDir,H)),5.);
   reflectedLight.directDiffuse+=key*pow(max(0.,1.-th*th),48.)*(.010+.16*f)*reach*(.4+.6*leaf_.z);

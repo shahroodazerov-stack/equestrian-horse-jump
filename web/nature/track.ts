@@ -50,6 +50,8 @@ export function lieMap(r:Relief){
 // Long stretches of the ride stay green: a field of horses only wears the turf
 // through where the ground is soft. The ground and the blades read the same answer.
 export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*.058+5.3)*.62+noise(q*.19+3.1)*.38);}
+ // A wide mower goes up and down along the line, and the leaves lie the way it went. The bands end where the lane ends.
+ float bandAt(vec2 q,float route,float d){float r=route+.35*(noise(q*.19+27.)-.5)+.12*(noise(q*1.3)-.5),l=r/2.15,s=smoothstep(.03,.03+.10+.004*d,abs(fract(l*.5+.27)-.5))*sign(fract(l*.5+.27)-.5);return s*.115*smoothstep(7.4,6.2,r)*(.55+.9*noise(q*.045+3.));}
  // How far the sod is open at this place: below 0 turf, above 0 bare soil, and .3 is about a hand's breadth either way.
  // It is a height, not a threshold: the ground lets the relief of turf and soil fight over the fringe, and the blades thin out over it.
  float tornAt(vec2 q,float route,float mid,float fine_,float keeps){
