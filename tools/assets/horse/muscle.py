@@ -201,7 +201,7 @@ class Forms:
         return o+v,v
     def bodies(s,X,N,work):
         """Height of the muscles over the skin and how it changes from place to place, at rest or at work."""
-        best=np.full(len(X),-9.);next_=best.copy();g1=np.zeros_like(X);g2=g1.copy();H=np.zeros(len(X));side=np.zeros(len(X));reach=np.zeros_like(X);fibre=np.zeros(len(X));turn=np.zeros(len(X))
+        best=np.full(len(X),-9.);next_=best.copy();g1=np.zeros_like(X);g2=g1.copy();H=np.zeros(len(X));side=np.zeros(len(X));reach=np.zeros_like(X);fibre=np.zeros(len(X));turn=np.zeros(len(X));whole=np.zeros(len(X));other=np.zeros(len(X))
         soft=.105 if work else .15;steep=.34 if work else .55
         for i,(name,eye,line,wide,rest,hard,fan) in enumerate(MUSCLES):
             l,u=curve(line,.003);w=np.interp(u,np.r_[0,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]/np.linalg.norm(np.diff(line,axis=0),axis=1).sum(),np.array(wide)*1.22)*np.minimum(1,.30+.70*np.minimum(ease(-.04,.20,u),ease(1.04,.82,u)))  # it ends in a sinew
@@ -215,12 +215,13 @@ class Forms:
             d,j=cKDTree(P).query(X[near],workers=2);r=X[near]-P[j];w_=w[j];f=1-(d/w_)**2;grad=-2*r/(w_*w_)[:,None]
             # A muscle on the outside does not reach through to the inside of the limb.
             old=best[near];win=f>old;h=near[win];n_=near[~win]
-            next_[h]=old[win];g2[h]=g1[h];best[h]=f[win];g1[h]=grad[win];H[h]=((hard if work else rest)*1e-3*ease(-.05,.22,u[j])*ease(1.05,.80,u[j]))[win]
+            end=(ease(-.02,.26,u)*ease(1.02,.74,u))[j];next_[h]=old[win];other[h]=whole[h];whole[h]=end[win];g2[h]=g1[h];best[h]=f[win];g1[h]=grad[win];H[h]=((hard if work else rest)*1e-3*ease(-.05,.22,u[j])*ease(1.05,.80,u[j]))[win]
             t=unit(P[np.minimum(j+1,len(P)-1)]-P[np.maximum(j-1,0)]);across=unit(np.cross(N[near],t));side[h]=(r*across).sum(1)[win];reach[h]=across[win];fibre[h]=fan;turn[h]=(u[j]*7+i*3.1)[win]
-            low=f[~win];up=low>next_[n_];next_[n_[up]]=low[up];g2[n_[up]]=grad[~win][up]
+            low=f[~win];up=low>next_[n_];next_[n_[up]]=low[up];g2[n_[up]]=grad[~win][up];other[n_[up]]=end[~win][up]
         next_=np.maximum(next_,-.25);on=best>0;g=best-next_;q=np.sqrt(g*g+soft*soft)-soft;dq=g/np.sqrt(g*g+soft*soft)
-        body=1-np.exp(-q/steep);round_=np.sqrt(np.clip(best,1e-4,1)+.02);foot=ease(0,.80,best)
-        dbody=np.exp(-q/steep)/steep*dq;t=np.clip(best/.80,0,1);dfoot=6*t*(1-t)/.80
+        # Where one of the two runs out into its sinew there is no groove any more: it ended there like a cut.
+        dip=np.minimum(whole,other);body=1-dip*np.exp(-q/steep);round_=np.sqrt(np.clip(best,1e-4,1)+.02);foot=ease(0,.80,best)
+        dbody=dip*np.exp(-q/steep)/steep*dq;t=np.clip(best/.80,0,1);dfoot=6*t*(1-t)/.80
         open_=(next_>-.249)[:,None]
         h=H*body*round_*foot*on;dh=(H*on)[:,None]*((dbody*round_*foot)[:,None]*(g1-g2*open_)+(body*foot*.5/round_)[:,None]*g1+(body*round_*dfoot)[:,None]*g1)
         if work:
