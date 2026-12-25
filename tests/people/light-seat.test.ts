@@ -39,8 +39,7 @@ for(const who of who_){
  seen[who]=q.shape[0].map((_,k)=>mean(q.shape.map(r=>r[k])))
  if(process.env.SHOW)console.log('from behind '+seen[who].map(v=>v.toFixed(1)).join('  '))
  if(process.env.SHOW)console.log(names[who].padEnd(9),`trunk ${Math.min(...q.trunk).toFixed(0)}..${Math.max(...q.trunk).toFixed(0)}  gap ${Math.min(...q.gap).toFixed(0)}..${Math.max(...q.gap).toFixed(0)}  back moves ${span(q.back).toFixed(0)}, hips ${span(q.hip).toFixed(0)}, helmet ${span(q.head).toFixed(0)} up and ${span(q.fore).toFixed(0)} on  knee ${Math.min(...q.knee).toFixed(0)}..${Math.max(...q.knee).toFixed(0)}`)
- // Marcus, who leans forward most of the six, comes to 40.1 on the horse of round 20.
- hold(on+'the trunk at its most upright',Math.min(...q.trunk),15,34);hold(on+'the trunk folded',Math.max(...q.trunk),20,41)
+ hold(on+'the trunk at its most upright',Math.min(...q.trunk),15,34);hold(on+'the trunk folded',Math.max(...q.trunk),20,40)
  hold(on+'seat and leather at their nearest',Math.min(...q.gap),-12,45);hold(on+'and furthest apart',Math.max(...q.gap),70,135)
  hold(on+'hips against the back of the horse',span(q.hip)/span(q.back),0,.62);hold(on+'the helmet up and down',span(q.head),0,70);hold(on+'the helmet to and fro',span(q.fore),0,70);hold(on+'the knee',Math.max(...q.knee),125,154)
  // A reason to sit down: he does, and nobody stays up there.
