@@ -57,7 +57,7 @@ export function ringOnly(sc:T.Scene){
 // shadows turn on the sand. Never steeper than sixty degrees: from overhead a helmet puts
 // the face in the dark.
 type Group={tone:[number,number,number],strength:number,side:number,lead:number}
-export const fireLight:[number,number,number]=[1.9,.85,.22]
+export const fireLight:[number,number,number]=[1.0,.45,.12]
 export const finalLight={right:{tone:[1.04,1,.94],strength:4.8,side:1,lead:3} as Group,left:{tone:[.93,1,1.06],strength:3.0,side:-1,lead:-14} as Group,high:18.6,near:11,far:17,wide:.05}
 export function bridgeAxis(g:Group,x:number,z:number,out:T.Vector3){
  // The nearer a bridge, the more of its light, and no step where one gives way to the next.
