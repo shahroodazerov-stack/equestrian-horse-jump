@@ -57,7 +57,7 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
  if(begun)return {cost:Object.values(why).reduce((a,b)=>a+b,0),why}
  const {right,left}=hands(c);add('hand',5*max(0,abs(right-left)-2*PI));add('loops',3*max(0,right+left-d.lines.length*2.3))
  add('length',.8*max(0,abs(c.len-target)-6))
- const [x,y]=c.g.at(-1)!.p,[u,v]=c.g.at(-1)!.d;add('pull up',30*(max(0,abs(x+15*u)-half+2)+max(0,y+15*v-north+2)+max(0,-57-y-15*v)))
+ const [x,y]=c.g.at(-1)!.p,[u,v]=c.g.at(-1)!.d;add('pull up',30*(max(0,abs(x+14*u)-half+2)+max(0,y+14*v-north+2)+max(0,-57-y-14*v)))
  // The whole ring is used: three fences at least in each of its six parts would be too much, so an even spread.
  for(const g of f)add('stair',8*max(0,min(11-abs(g.p[0]),g.p[1]-(north-10))))
  const cells=Array(6).fill(0);for(const g of f)cells[(g.p[0]>0?3:0)+min(2,max(0,Math.floor((g.p[1]+54)/(north+54)*3)))]++
