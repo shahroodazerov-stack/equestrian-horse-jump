@@ -7,6 +7,7 @@ import {Happens,packAssists} from '../../content/ride-events'
 import {coursesAt} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
 import {Rider,skills} from '../riding/players'
 
 const ways=(['keyboard','near'] as const).flatMap(who=>[3,2,5,6].flatMap(fence=>[[9,1],[10,.5],[9,-1],[10,-.5],[7,1],[7,-1],[12,0]].map(([far,steer])=>({who,fence,far,steer}))))
@@ -29,4 +30,16 @@ function ridden(wasm:WebAssembly.Module,version:number,least:number,out:boolean)
   return {run:new Run(wasm,c,0,d.help,0,3,d),at:e.tick}
  }
  throw Error('He goes over everything')
+}
+// Rounds of a rider with the help of the keyboard over 1.60 m in Paris, until a rail comes down: the which-th of those that fall.
+export function knock(wasm:WebAssembly.Module,which=0,version=newest(0)):{run:Run,at:number}{
+ let left=which
+ for(let seed=1;seed<9;seed++){
+  const c=raised(coursesAt(5)[0],160),skill=skills.keyboard,help=packAssists(skill.help),r=new Run(wasm,c,0,help,0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skill,String(seed))
+  while(!r.finished&&r.s[0]<14000)r.step(man.ride(r.s))
+  const fell=r.rec.events.filter(e=>e.type===Happens.Rail);if(left>=fell.length){left-=fell.length;continue}
+  const d=structuredClone(r.finish(r.finished?0:6));d.c=c
+  return {run:new Run(wasm,c,0,d.help,0,3,d),at:fell[left].tick}
+ }
+ throw Error('Nothing falls')
 }
