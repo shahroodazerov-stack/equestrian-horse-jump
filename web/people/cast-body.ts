@@ -285,6 +285,10 @@ ${crowdLight}
    // The blue is measured in photographs, as on the riders. A neck was the yellowest of all.
    c_.b*=1.06+.18*(1.-head_*smoothstep(-.145,-.095,y_));c_.rgb*=mix(vec3(1.),vec3(.94,1.15,1.38),deep);
   }
+  // Teeth hang in the shade of the lip and grow darker towards the corners, as on the riders. In the picture of the skin they are one white bar.
+  if(kind_<1.5){vec3 r_=rest_-vec3(eyes_[0].x+.012,eyes_[0].y,0.);float most_=max(c_.r,max(c_.g,c_.b)),least_=min(c_.r,min(c_.g,c_.b));
+   float white_=smoothstep(.50,.66,least_/max(most_,1e-3))*smoothstep(.18,.34,most_)*step(abs(r_.z),.036)*step(-.105,r_.y)*step(r_.y,-.040)*step(-.075,r_.x);
+   c_.rgb*=mix(vec3(1.),vec3(.76,.71,.63)*mix(1.,.55,smoothstep(.011,.027,abs(r_.z))),white_);}
   // In the ground of a fold there is less light than on its ridge.
   diffuseColor=vec4(c_.rgb,cover_);
   if(fold_!=0.)diffuseColor.rgb*=clamp(1.+fold_*75.,.70,1.12);
@@ -334,7 +338,7 @@ ${crowdLight}
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-20'+low
+ m.customProgramCacheKey=()=>'cast-body-21'+low
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-3'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.

@@ -13,7 +13,7 @@ export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T
  // Where the lids meet on the outside, from the middle between the eyes: forward, up, out. How deep the skin folds, 1 at thirty.
  corner?:readonly [number,number,number],years?:number,
  // The curves of the lids at rest as in eye-shader.ts, left and right, the middle of the right eye from the face, and how big it is.
- rims?:{lids:readonly number[],eye:readonly [number,number,number],globe:number},
+ rims?:{lids:readonly number[],eye:readonly [number,number,number],globe:number,shut:{value:number}},
  // How hot the ride has made him, 0 to 1.
  heat?:{value:number},
  // Water in the eyes, see ride-face.ts.
@@ -76,7 +76,7 @@ const pars=`
  #else
   #define HALL 0.
  #endif
- uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt,mane_;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat,tears;uniform vec3 corner;uniform vec4 faceNow[4],fold,ball;uniform float rims[20];
+ uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt,mane_;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat,tears;uniform vec3 corner;uniform vec4 faceNow[4],fold,ball;uniform float rims[20],lidsNow;
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_,slid_;
  float wet_back_,rose_,dent_,mott_,ear_,pit_,flood_,run_,scalp_,damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_,nape_;vec3 Ng_,Nb_,albedo_;vec2 tilt_;
  ${around}
@@ -186,7 +186,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},mane_:{value:hair},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0},corner:{value:new T.Vector3(...corner)},rims:{value:rims?[...rims.lids]:Array(20).fill(0)},ball:{value:new T.Vector4(...(rims?.eye??[0,0,0]),rims?.globe??0)},fold:{value:new T.Vector4(...moves.fold)},years:{value:years},heat,tears},uniformsOf(moves,felt),shadeUniforms(shade))
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},mane_:{value:hair},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0},corner:{value:new T.Vector3(...corner)},rims:{value:rims?[...rims.lids]:Array(20).fill(0)},ball:{value:new T.Vector4(...(rims?.eye??[0,0,0]),rims?.globe??0)},lidsNow:rims?.shut??{value:0},fold:{value:new T.Vector4(...moves.fold)},years:{value:years},heat,tears},uniformsOf(moves,felt),shadeUniforms(shade))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_,slid_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
@@ -332,7 +332,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     if(ball.w>0.&&meat_<.5&&under_>-.5&&under_<.5&&body.x>-.03){
      float side_=body.z>0.?1.:-1.;int k_=side_>0.?10:0;vec3 b_=body-ball.xyz*vec3(1.,1.,side_);float az_=atan(b_.z*side_,b_.x),el_=asin(clamp(b_.y/length(b_),-1.,1.)),t_=(az_-rims[k_])/rims[k_+1],w_=sqrt(max(0.,1.-t_*t_)),line_=mix(rims[k_+2],rims[k_+3],t_*.5+.5);
      float up_=(el_-line_-w_*(rims[k_+4]+rims[k_+5]*t_+rims[k_+6]*t_*t_))*ball.w,low_=(line_+w_*(rims[k_+7]+rims[k_+8]*t_+rims[k_+9]*t_*t_)-el_)*ball.w,px_=length(fwidth(body)),in_=smoothstep(1.12,.92,abs(t_))*smoothstep(1.38,1.22,length(b_)/ball.w);
-     float a_=max(.0010,1.35*px_),c_=max(.0005,.8*px_),lash_=in_*max((beard>0.||grown.a>.5?.62:.93)*smoothstep(-.0012,.0,up_)*exp(-max(up_,0.)*max(up_,0.)/(a_*a_)),.46*smoothstep(-.0010,.0,low_)*exp(-max(low_,0.)*max(low_,0.)/(c_*c_))*smoothstep(-.75,.25,t_));
+     // Shut, the upper edge goes in behind the lower one, and the lashes of both lie on that.
+     float shuts_=smoothstep(.30,.62,lidsNow),a_=max(.0010,1.35*px_),c_=max(mix(.0005,.0011,shuts_),mix(.8,1.4,shuts_)*px_),lash_=in_*max((beard>0.||grown.a>.5?.62:.93)*smoothstep(-.0012,.0,up_)*exp(-max(up_,0.)*max(up_,0.)/(a_*a_)),mix(.46,.90,shuts_)*smoothstep(-.0010,.0,low_)*exp(-max(low_,0.)*max(low_,0.)/(c_*c_))*mix(smoothstep(-.75,.25,t_),1.,shuts_));
      albedo_*=mix(vec3(1.),vec3(.13,.095,.085),lash_);dull_*=1.-.8*lash_;}
     diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.70,.345,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;roughnessFactor=mix(roughnessFactor,.21,.9*damp_);')
@@ -419,6 +420,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-134'
+ m.customProgramCacheKey=()=>'living-skin-135'
  return m
 }
