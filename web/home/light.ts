@@ -20,10 +20,22 @@ const morning:Now={at:8.0,wet:0,week:19,seed:4,horses:[]}
 let held=morning
 export const lookOut=()=>held=yard.read?.()??morning
 export const nowAtHome=()=>held
+// The table of the field was set for a lens that looks at a horse against the wood. In the
+// ring half of the picture is sand. On a wet grey day that sand lay as light as asphalt in
+// the sun, with the blue of the paint that cools dry sand under a low sun; wet quartz is
+// brown and dark. And after sunset a camera is balanced for the shade: nobody films an
+// evening with the white of noon. `pale` takes that colour out of the light, not out of the sky.
+const seen:Partial<Record<Outside['kind'],{rig:Partial<Rig>,mood?:Spot['mood'],sand?:[number,number,number]}>>={
+ grey:{rig:{haze:.0034},mood:{open:.86,sky:.8},sand:[.55,.53,.45]},
+ dusk:{rig:{pale:.86},mood:{cool:0}},
+ evening:{rig:{pale:.5},mood:{cool:0}},
+ dawn:{rig:{pale:.4}},
+ winter:{rig:{pale:.5},mood:{cool:0}}
+}
 let last:{key:string,o:Outside}|undefined
 export function daylightAtHome():Outside{
  const {at,wet,week,seed}=nowAtHome(),key=[at,wet,week,seed].join()
- if(last?.key!==key)last={key,o:outside({at,wet},week,seed)}
+ if(last?.key!==key){const o=outside({at,wet},week,seed);last={key,o:{...o,sky:{...o.sky,rig:{...o.sky.rig,...seen[o.kind]?.rig}}}}}
  return last!.o
 }
 // Another hour, or another horse out of its box, and the ring is built again.
@@ -32,7 +44,7 @@ export const asItWas=()=>{const {at,wet,week,seed,horses,out}=held;return [at.to
 hook.spot=(_:Course):Spot=>{
  const o=daylightAtHome(),{rig,plate,mood}=o.sky,{x,y,z}=o.sun,grey=o.kind==='grey',dawn=o.kind==='dawn'
  return {plate,sun:[Math.atan2(x,-z)*180/Math.PI,Math.asin(y)*180/Math.PI],rig,clouds:false,row:mood in moods?mood:'late',
-  damp:grey?.42:dawn?.34:o.kind==='evening'?.10:.16,sand:[.75,.90,1.17],...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
+  damp:grey?.42:dawn?.34:o.kind==='evening'?.10:.16,sand:seen[o.kind]?.sand??[.83,.915,1.06],...(seen[o.kind]?.mood?{mood:seen[o.kind]!.mood}:{}),...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
 }
 // The colour of the air between here and the hills.
 export function airAt(plate:Plate,rig:Rig,o:Outside){

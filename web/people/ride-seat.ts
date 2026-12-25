@@ -59,12 +59,13 @@ export type Riding={
  ready:number,size:number                      // prepared for the take-off, and how big the jump is, 0 to 1
  deep:number,long:number                       // how it went, see jump-form.ts
  race?:number                                  // from version 25 on: how much he crouches at the gallop across the country
+ light?:number                                 // from version 27 on, across the country: 1 stands in the stirrups, 0 sits down in the saddle
  fold?:number                                  // from version 25 on: how far the rider himself folds, 1 is all the way
 }
 export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,catch:number,low:number,slack:number,heel:number,base:number,above:number,shin:number}
 export function seatOf(r:Riding):Seat{
- const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size,race=0}=r
- const dress=mode===1,{walk,trot,canter,gallop}=gaits,level=mode===2?.35*canter+.65*gallop:0
+ const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size,race=0,light=1}=r
+ const dress=mode===1,{walk,trot,canter,gallop}=gaits,level=mode===2?(.35*canter+.65*gallop)*light:0,out=gallop*(.3+.7*light)
  // The saddle rocks once in a canter stride and twice in the walk, see gait-trunk.ts.
  const rock=(lag:number)=>carriage*(.070+.045*gallop)*cos(phase-.754+.45*gallop-lag)
  const step=(lag:number)=>loaded*walk*.062*cos(2*phase-.82-lag)
@@ -81,10 +82,10 @@ export function seatOf(r:Riding):Seat{
  let pelvis=base-ROUND-.03*post-1.05*rock(LAG.pelvis)-.6*step(.3),chest=base+ROUND-.03*post-.1*rock(LAG.chest)-.15*step(.8)
  let head=.07*rock(LAG.head)
  // Close to the leather, never through it.
- const off=.045*trot*loaded+.045*post+.016*carriage+.074*gallop+.004*level+.020*race-.4*bob
+ const off=.045*trot*loaded+.045*post+.016*carriage+.074*out+.004*level+.020*race-.4*bob
  let high=.5*(off+Math.sqrt(off*off+.000144))-.006
  // Without the waves of the stride: where the hands find their place.
- const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level+CROUCH*race,above=.045*trot+.016*canter+.074*gallop+.004*level
+ const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level+CROUCH*race,above=.045*trot+.016*canter+.074*out+.004*level
  let ahead=.030*(post+trot*loaded)-.030*carriage*(1+.6*gallop)*cos(phase-3.6)-.012*gallop-.004*level-.045*race,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
  const go=(q:number,w:number)=>{
   if(w<=0)return

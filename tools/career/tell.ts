@@ -34,7 +34,8 @@ const ways:Record<Level,Record<string,number>>={
  strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1,howhigh:1,saywhich:2,doweask:0}}
 export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
 export type Goal={at:number,aims:Aims,memory:Memory,now:Now}
-export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,forget?:boolean,winter?:(m:Memory,now:number)=>void,on?:(s:Spoken)=>void}
+// `field` is how strong the others are, see content/strength.ts.
+export type Telling={seed:number,level:Level,seasons:number,field?:number,team?:string,horse?:string,forget?:boolean,winter?:(m:Memory,now:number)=>void,on?:(s:Spoken)=>void}
 export function telling(o:Telling){
  const said:Spoken[]=[],goals:Goal[]=[],resting=new Map<number,number>(),sales:{h:number,price:number,to:Who}[]=[]
  let plan:Plan|undefined,year=1,dawn=false,scratched=false,moments=0
@@ -92,7 +93,7 @@ export function telling(o:Telling){
  }
  const open=(at:At)=>{if(!dawn){dawn=true;const {show,...rest}=at;ask(rest,'morning')}}
  const inClass=(k:Class,stage:number)=>({cls:k.kind,tall:k.tall,stage})
- const run=play({rash:{weak:.3,fair:.12,strong:.2}[o.level],seed:o.seed,level:o.level,seasons:o.seasons,...(o.team?{team:o.team}:{}),...(o.horse?{horse:o.horse}:{}),on:{
+ const run=play({rash:{weak:.3,fair:.12,strong:.2}[o.level],seed:o.seed,level:o.level,seasons:o.seasons,...(o.team?{team:o.team}:{}),...(o.horse?{horse:o.horse}:{}),...(o.field===undefined?{}:{field:o.field}),on:{
   // The fair one means it when the last show of a horse has a name.
   home:h=>(resting.get(h.id)??0)>0&&resting.get(h.id)!>=nowOf()||o.level==='fair'&&!!memory&&vows(memory,'tomek','last').some(v=>v.h===h.id&&v.until<nowOf()),
   theirs:h=>!!memory?.horses[h.id]?.owner,

@@ -32,6 +32,9 @@ export type Line={id:string,voice:Voice,group:Group,text:string,when:When,topic?
 export type Row=readonly [text:string,when?:When,topic?:string,weight?:number]
 const table=(voice:Voice)=>(group:Group,rows:Record<string,Row>):Line[]=>Object.entries(rows).map(([key,[text,when={},topic,weight=0]])=>({id:group+'.'+voice[0]+key,voice,group,text,when,weight,...(topic?{topic}:{})}))
 export const caller=table('caller'),expert=table('expert')
+// The weight of a line that is only a name and a number. It may come again and again, and
+// only when there is nothing else.
+export const plain=-20
 
 // What was said before in this class. Keep it with a stored ride, and the ride
 // is spoken the same way again. `clock` runs in seconds from the first word.
@@ -312,7 +315,9 @@ export class Commentary{
   if(this.cue&&later.has(this.cue as Kind)&&t-this.cued>1.6*rate)this.cue=undefined
   const cue=this.cue,f=this.f=this.facts();this.cue=undefined
   if((!cue||cue==='neat')&&!this.wild&&!this.over&&!this.halted&&f.final)return
-  if(this.over){if(cue)this.pick({[cue]:9},8);return}
+  // On a hard day ten horses are eliminated, and then every sentence for it has been
+  // used. The result is said all the same, in the words that lie furthest back.
+  if(this.over){if(cue)this.pick({[cue]:9},8)||cue==='out'&&this.pick({[cue]:9},8,f,true);return}
   const left=(this.lift-t)/rate
   if(cue){
    // A horse that looks at a fence comes to it at his own speed.
@@ -424,7 +429,7 @@ export class Commentary{
  // --- Choosing --------------------------------------------------------------
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
  private long(voice:Voice,text:string,made?:readonly string[]){return made&&this.tongue.spoken?.(voice,made)||seconds(text,this.tongue.pace)}
- private pick(w:Weights,room:number,f=this.f):boolean{
+ private pick(w:Weights,room:number,f=this.f,any=false):boolean{
   const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),old=new Set(mem.old),quiet=this.now-this.busy>8*rate,clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
   let best:{l:Line,parts:string[],made?:string[][]}|undefined,top=-Infinity
@@ -435,15 +440,15 @@ export class Commentary{
     // Said long ago in this class, and nothing new fits. Better than half a minute
     // in which nobody speaks.
     const again=used.has(l.id)
-    if(again&&!(quiet&&far.has(l.id))||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
+    if(!any&&again&&l.weight>plain&&!(quiet&&far.has(l.id))||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
     const parts:string[]=[],made:string[][]|undefined=tongue.spoken&&[];let ok=true
     for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue,!!made);if(!s){ok=false;break}parts.push(bare(s));made?.push(pieces(s,tongue.number))}
     const mute=!!made?.some((p,i)=>!tongue.spoken!(voiceOf(l,i),p))
     if(!ok||mute&&!must.has(l.group))continue
     if(parts.reduce((n,s,i)=>n+this.long(voiceOf(l,i),s,made?.[i])+.25,-.25)>room)continue
     // What has to be said, such as who has won, is said in any case.
-    if(l.weight<5&&parts.some(s=>heard.has(opening(s))))continue
-    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)-(again?12:0)-(mute?4:0)
+    if(!any&&l.weight<5&&l.weight>plain&&parts.some(s=>heard.has(opening(s))))continue
+    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)-(again&&l.weight>plain?12:0)-(mute?4:0)-(any?4*mem.used.indexOf(l.id):0)
     if(score>top){top=score;best={l,parts,...(made?{made}:{})}}
    }
   }
