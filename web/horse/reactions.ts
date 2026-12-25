@@ -237,7 +237,8 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   any=true
  }
  // Over a fence every neck does the same: what stays is taken off and comes back.
- const free=s[19]>=0?1-smooth(s[19]/.23):smooth(landed/.42)
+ // Up a bank he goes off again before all of it is back.
+ const free=s[19]>=0?(1-smooth(s[19]/.23))*(revision>=strides?smooth((landed-s[19]*s[43])/.42):1):smooth(landed/.42)
  if(now){
   const how=s[St.LookHow]
   if(how>0&&free>0){add(m,look(looked?(tick-looked.tick)/120:9,how,looked?.value??how),free);any=true}
@@ -267,7 +268,7 @@ export type Back={rise:number,push:number,roll:number,side:number,turn:number,ac
 // The rider on foot beside the horse: his joints in the world, where the irons hang, where he
 // holds each rein, and what his face does. See web/career/last/afoot.ts.
 export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,stood?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

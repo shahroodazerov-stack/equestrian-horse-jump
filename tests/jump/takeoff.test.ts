@@ -5,6 +5,10 @@ import {Happens} from '../../content/ride-events'
 import {angle,skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
 import {carries,crouches,keeps,leans,rears,settles,stretches,ups} from '../../web/jump/takeoff'
+import {moodAt} from '../../web/horse/reactions'
+// Up a bank he goes off again a fifth of a second after a landing. What has come back of his own way of going by then goes on from there, and not all of it in one tick.
+{const events=[{type:Happens.Landing,tick:100},{type:Happens.TakeOff,tick:123}] as any,free=(tick:number,flight:number)=>{let got=0;const s=new Float32Array(400);s[19]=flight;s[43]=.6;s[9]=1;moodAt(events,tick,s,30,tick/120,(_,f)=>{got=f});return got}
+ const ground=free(122,-1),air=[0,1,2,3].map(i=>free(123+i,i/72));assert(ground>.3&&ground<.6&&Math.abs(air[0]-ground)<.05&&air[3]<air[0],'all of it is back in the tick of the take-off: '+[ground,...air].map(x=>x.toFixed(2)))}
 // One quick stride more is a shallow one, and that is over before he goes off. A stride like any other is as deep as it was.
 assert(crouches(-.13,.3,4.3)>.025&&crouches(-.13,.3,4.3)<.05);for(const none of [crouches(-.13,.3,2.2),crouches(-.13,.95,4.3),crouches(.05,.3,4.3)])assert.equal(none,0)
 // The steeper he goes off the more is kept under his croup, and nothing of it is left over the fence. The neck has taken back most of its reach as he goes off.
