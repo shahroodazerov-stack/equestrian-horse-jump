@@ -119,6 +119,8 @@ export class Input{
  heard=(_button:number)=>{} // A button came while the page of the controls waits for one.
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
+ // Where two ride at once each has a device of his own: a controller by its number, or -1 for keys.
+ only?:number
  // Somebody else sits beside the one who rides and has a controller or the keyboard too.
  shared=()=>false
  // A new ride: nobody has the reins yet.
@@ -212,6 +214,11 @@ export class Input{
  // the other one's turn. The press that takes over counts as well.
  private holder(ride:boolean){
   const now=performance.now(),all=[...navigator.getGamepads?.()??[]].filter(g=>!!g?.connected) as Gamepad[],at=(g:Gamepad)=>g.index??0
+  if(this.only!==undefined){
+   const own=all.find(g=>at(g)===this.only)
+   if(own){this.pad=own.id;this.index=this.only}else if(this.pad){this.pad='';this.index=-1;this.prev=[];this.clear();this.action('lost')}
+   return own
+  }
   if(this.pad&&!all.some(g=>at(g)===this.index)){
    // It is gone. Whoever rides with the keys goes on as if nothing had happened.
    const his=this.device==='pad';this.pad='';this.index=-1;this.prev=[];this.pad25=noPad()
