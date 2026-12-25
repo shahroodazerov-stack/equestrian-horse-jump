@@ -170,14 +170,15 @@ def one(a):
     work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); whole = wisps(z); less = lighter(z); was, wear, lists = worn(z, whole, less[np.isin(less, whole).all(1)]); full, lite = walk(lists)
     # Vertices in the order in which the triangles ask for them.
     u, first = np.unique(full.ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(was), -1); new[order] = np.arange(len(order)); full, lite = new[full], new[lite]; assert lite.min() >= 0; wear, order = wear[order], was[order]
-    P, uv, W, M0, M1, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'thing'))
-    M0, M1 = (np.where(np.linalg.norm(m, axis=1, keepdims=True) < .0007, 0, m) for m in (M0, M1))      # what moves by less than a millimetre stays where it is
+    P, uv, W, M0, M1, M2, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'M2', 'thing'))
+    M0, M1, M2 = (np.where(np.linalg.norm(m, axis=1, keepdims=True) < .0007, 0, m) for m in (M0, M1, M2))      # what moves by less than a millimetre stays where it is
+    M2 = M2[:, :2]                                           # a jaw turns about a line from ear to ear: a shout goes down and back, and hardly to the side
     # On a broad face with small lips a laugh hardly shows. Theirs goes a little further.
     c = P - z['joints'].reshape(-1, 3)[5]; corner = (c[:, 0] > .04) & (c[:, 1] < -.012) & (c[:, 1] > -.05) & (abs(c[:, 2]) > .018) & (abs(c[:, 2]) < .034); M0 = M0 * np.clip(.0046 / M0[corner, 1].mean(), 1, 1.3)
     # A seam of the picture splits a point of the surface. Its place and its bones are written once.
-    raw = np.hstack([np.round(P * UNIT), np.round(M0 * SHIFT), np.round(M1 * SHIFT), K[:, None], z['kind'][order][:, None]]).astype('i8'); _, at, own = np.unique(raw, axis=0, return_index=True, return_inverse=True); own = own.ravel(); turn = np.argsort(at); back = np.empty_like(turn); back[turn] = np.arange(len(turn)); at, own = at[turn], back[own]
-    top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0); face = np.abs(raw[:, 3:9]).sum(1) > 0; f = at[face[at]]
-    streams = [raw[at, :3].astype('i2'), np.hstack([top, w5[:, 1:], z['kind'][order][:, None] + 16 * K[:, None] + 8 * face[:, None]])[at].astype('u1').astype('i1'), np.clip(raw[f, 3:9], -127, 127).astype('i1'), np.round(np.clip(uv, 0, 511.4) * 2).astype('i2') + 1024 * np.stack([wear, 0 * wear], 1).astype('i2')]
+    raw = np.hstack([np.round(P * UNIT), np.round(M0 * SHIFT), np.round(M1 * SHIFT), np.round(M2 * SHIFT), K[:, None], z['kind'][order][:, None]]).astype('i8'); _, at, own = np.unique(raw, axis=0, return_index=True, return_inverse=True); own = own.ravel(); turn = np.argsort(at); back = np.empty_like(turn); back[turn] = np.arange(len(turn)); at, own = at[turn], back[own]
+    top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0); face = np.abs(raw[:, 3:11]).sum(1) > 0; f = at[face[at]]
+    streams = [raw[at, :3].astype('i2'), np.hstack([top, w5[:, 1:], z['kind'][order][:, None] + 16 * K[:, None] + 8 * face[:, None]])[at].astype('u1').astype('i1'), np.clip(raw[f, 3:11], -127, 127).astype('i1'), np.round(np.clip(uv, 0, 511.4) * 2).astype('i2') + 1024 * np.stack([wear, 0 * wear], 1).astype('i2')]
     body = b''.join(squeeze(s) for s in streams) + behind(own) + behind(full) + squeeze(lite.ravel()[:, None].astype('i2')) + np.round(z['joints'] * UNIT).astype('<i2').tobytes() + small3(z['turns']).astype('<u4').tobytes()
     from crowd_near import paint
     from scipy.ndimage import binary_dilation
@@ -187,7 +188,7 @@ def one(a):
     slope = (relief(z['slope'], z['uv'], whole, lean, point, ~np.isin(kind_, (2, 4, 5)) & ~((kind_ == 1) & (high > 0))) * 127.5 + 128).clip(0, 255).astype('u1')
     parts = [deflate(squeeze(s)) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
     more, blobs, small = distant(z)
-    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [deflate(body)] + blobs, (colour, slope, small)
+    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), moves=8, full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [deflate(body)] + blobs, (colour, slope, small)
 
 
 def pack(work, out, people):

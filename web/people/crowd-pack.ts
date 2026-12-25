@@ -8,11 +8,13 @@ export const carrier=bones.map(b=>{
  const s=b.slice(-2),up:Record<string,string>={spine_01:'pelvis',spine_02:'spine_01',spine_03:'spine_02',neck_01:'spine_03',head:'neck_01',clavicle:'spine_03',upperarm:'clavicle'+s,lowerarm:'upperarm'+s,hand:'lowerarm'+s,fingers:'hand'+s,tips:'fingers'+s,thumb:'hand'+s,thigh:'pelvis',calf:'thigh'+s,foot:'calf'+s}
  return b==='pelvis'?-1:at(up[b]??up[b.slice(0,-2)])
 })
-type Row={kind:'seated'|'standing'|'rail'|'job',who:number,n:number,points:number,faces:number,full:number,lite:number,floor:number,poses:number[],far:[points:number,faces:number],at:[number,number][],eye:number[]}
+type Row={kind:'seated'|'standing'|'rail'|'job',who:number,n:number,points:number,faces:number,moves?:number,full:number,lite:number,floor:number,poses:number[],far:[points:number,faces:number],at:[number,number][],eye:number[]}
 export type Shape={n:number,
  point:Uint16Array,// the place of the surface each corner is at: where the picture has a seam, two share one
  position:Int16Array,uv:Int16Array,
  skin:Uint8Array,// three bones, the matter, three weights, and what is held plus sixteen times what is worn: 0 a shirt, 1 what keeps its colour, 2 trousers
+ // A laugh in the first three numbers of eight, a fright in the three from the fifth, and of a shout how far forward in
+ // the fourth and how far up in the last: a jaw does not go to the side.
  face:Int8Array,full:Uint16Array,lite:Uint16Array,
  joints:Float32Array,// 26 places at rest, in metres from the hips
  turns:Float32Array,// a quaternion for each bone in each pose, against its carrier
@@ -69,7 +71,7 @@ export function shapeOf(row:Row,data:Uint8Array,names:number,far:Far):Shape{
  }
  // Each number as the distance to the highest one so far.
  const behind=(n:number)=>{const out=new Uint16Array(n);let top=0;for(let i=0;i<n;i++){const k=top-(data[from+i]+(data[from+n+i]<<8));out[i]=k;if(k===top)top++}from+=n*2;return out}
- const P=read(row.points,3,2),S=read(row.points,6,1),M=read(row.faces,6,1),U=read(row.n,2,2),own=behind(row.n),full=behind(row.full*3),lite=read(row.lite*3,1,2) as Uint16Array
+ const wide=row.moves??6,P=read(row.points,3,2),S=read(row.points,6,1),M=read(row.faces,wide,1),U=read(row.n,2,2),own=behind(row.n),full=behind(row.full*3),lite=read(row.lite*3,1,2) as Uint16Array
  const position=new Int16Array(row.n*4),uv=new Int16Array(row.n*2),skin=new Uint8Array(row.n*8),face=new Int8Array(row.n*8),place=new Int32Array(row.points).fill(-1)
  for(let i=0,k=0;i<row.points;i++)if(S[i*6+5]&8)place[i]=k++
  for(let i=0;i<row.n;i++){
@@ -77,7 +79,7 @@ export function shapeOf(row:Row,data:Uint8Array,names:number,far:Far):Shape{
   for(let k=0;k<3;k++)position[i*4+k]=P[p*3+k]<<16>>16
   uv[i*2]=U[i*2]&1023;uv[i*2+1]=U[i*2+1]
   skin.set([S[s],S[s+1],S[s+2],what&7,Math.round(a*255/63),Math.round(b*255/63),Math.round(c*255/63),(what>>4)+16*(U[i*2]>>10)],i*8)
-  if(place[p]>=0)for(let k=0;k<3;k++){face[i*8+k]=M[place[p]*6+k];face[i*8+4+k]=M[place[p]*6+3+k]}
+  if(place[p]>=0){const m=place[p]*wide;for(let k=0;k<3;k++){face[i*8+k]=M[m+k];face[i*8+4+k]=M[m+3+k]}if(wide>6){face[i*8+3]=M[m+6];face[i*8+7]=M[m+7]}}
  }
  const view=new DataView(data.buffer,data.byteOffset),joints=new Float32Array(78);for(let i=0;i<78;i++,from+=2)joints[i]=view.getInt16(from,true)/unit
  const turns=turnsOf(view,from,row.poses.length*26)
