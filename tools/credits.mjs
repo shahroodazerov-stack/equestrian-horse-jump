@@ -46,7 +46,6 @@ const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
  thrown:[ours,'tools/assets/thrown.py','Water, sand and soil in flight, drawn from random numbers'],
- 'sand-ridden':[ours,'tools/assets/footing.py','Overlapping hoofprints, generated'],
  turf:['ambientCG',acg('Grass005'),'Colour levelled and tiled'],
  meadow:['ambientCG',acg('Grass004'),'Colour levelled and tiled'],
  dry:['Charlotte Baglioni',haven('withered_grass'),'Colour levelled and tiled'],
@@ -57,7 +56,7 @@ const country={bark:['Dimitrios Savva',haven('pine_bark')],stone:['Amal Kumar',h
  slab:['Rob Tuytel',haven('sandstone_cracks')],timber:['Rob Tuytel',haven('rough_wood')],ends:[ours,'tools/assets/country.py']}
 const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle van Heerden'
 const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_sapling_small','island_tree_01','island_tree_02','fern_02','pachira_aquatica_01']
-const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
+const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
 // Trees grown by tools/assets/plants/grow.py: leaves from ambientCG, bark from Poly Haven.
 const leafsets={oak:['LeafSet016','LeafSet012'],maple:['LeafSet010','LeafSet021','LeafSet027','LeafSet028']},barks={tree_bark_03:'Rob Tuytel',japanese_camphor_bark:'Charlotte Baglioni'}
@@ -98,8 +97,8 @@ export function credit(id){
  }
  if(folder==='flora'&&name==='wilds')return {author:plants,source:haven('fern_02','anthurium_botany_01','nettle_plant','weed_plant_02','celandine_01','grass_medium_01'),rights:cc0,modification:'Scans cut and packed with painted flowers by tools/assets/plants/wilds.py'}
  if(folder==='flora')return name.startsWith('palm')?{author:'Charlotte Baglioni (bark), Showjumper (fronds)',source:haven('palm_bark'),rights:cc0,modification:'Date palms built by tools/assets/plants/palm.py'}:
-  {author:plants,source:haven('flower_gazania','fir_sapling','fern_02','potted_plant_01','potted_plant_02','calathea_orbifolia_01','dandelion_01','grass_medium_01','grass_medium_02','rock_moss_set_01'),rights:cc0,modification:'Cut, thinned and packed by tools/assets/plants/beds.py'}
- if(folder==='arena'&&name==='greens')return {author:'ambientCG, Rob Tuytel, Rico Cilliers and Showjumper (petals, palm fronds, clipped box, fruit)',source:acg('LeafSet005','LeafSet009','LeafSet010','LeafSet023','LeafSet024','Foliage001','Foliage002','Foliage008')+' '+haven('fern_02'),rights:cc0,modification:'Leaves, clipped hedges and flowers of the planters on one sheet by tools/assets/greens.py'}
+  {author:plants,source:haven('flower_gazania','fern_02','potted_plant_01','potted_plant_02','calathea_orbifolia_01','dandelion_01','grass_medium_01','grass_medium_02','rock_moss_set_01'),rights:cc0,modification:'Cut, thinned and packed by tools/assets/plants/beds.py. The sprays of the brush fences (fir, cypress, birch) are our own, tools/assets/plants/brush.py'}
+ if(folder==='arena'&&name==='greens')return {author:ours,source:'tools/assets/blooms.py',rights:'Original work',modification:'Leaves, flowers and twigs of the arenas, modelled leaf by leaf and rendered with Blender'}
  if(folder==='arena'&&name.startsWith('craft'))return {author:'Rob Tuytel, Jenelle van Heerden, Dimitrios Savva, Amal Kumar, Rico Cilliers, colormass, Dario Barresi, Charlotte Baglioni, ambientCG and Showjumper (paint, glaze, leaf patterns)',source:haven('rough_wood','red_brick','sandstone_cracks','coral_mud_01','white_plaster_02','blue_metal_plate','reed_roof_03','oak_veneer_01','pine_bark','clay_plaster','farm_soil','ganges_river_pebbles','rust_coarse_01','rough_linen','concrete_wall_008','plywood')+' '+acg('Travertine003','Marble012','Granite002B','Metal051A','Metal048C','Wicker008A','WoodSiding013','Moss002','LeafSet009','Scratches005','SurfaceImperfections008','SurfaceImperfections013'),rights:cc0,modification:'27 finishes of fences, planters and numbers in two sheets by tools/assets/craft.py'}
  if(folder==='wear')return {author:'Rob Tuytel and ambientCG',source:haven('plywood')+' '+acg('SurfaceImperfections013','Scratches005','SurfaceImperfections008'),rights:cc0,modification:'Grain, chips and grime packed by tools/assets/wear.py'}
  if(folder==='cloth')return {author:'ambientCG',source:acg('Fabric019','Fabric036','Fabric061','Fabric062','Fabric063','Leather026','Leather030'),rights:cc0,modification:'Slope and height packed by tools/assets/detail.py'}

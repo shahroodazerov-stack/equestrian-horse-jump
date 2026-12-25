@@ -38,7 +38,7 @@ for(const [version,light] of [[25,false],[26,false],[26,true]] as const){
  {const {tick}=lands[0];let last:Vector3[]=[];for(let t=tick-30;t<tick+145;t++){
   run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps},s);a.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,run.shoesAt())
   a.tail.ends.forEach((x,i)=>{if(last[i])leap=Math.max(leap,last[i].distanceTo(x))});last=a.tail.ends.map(x=>x.clone())
- }}assert(leap<.13,`the tail leaps by ${(100*leap).toFixed(0)} cm in a tick`)
+ }}assert(leap<.10,`the tail leaps by ${(100*leap).toFixed(0)} cm in a tick`)
  console.log(`riding ${version}${light?', light':''}: the ends at most ${(100*high).toFixed(0)} cm over the croup, ${(100*wide).toFixed(0)} cm to the side, and ${(100*late).toFixed(0)} cm from .35 s on. ${(100*leap).toFixed(0)} cm in the fastest tick`)
  assert(high<(light?.32:.24),'the tail stands up after a landing');assert(wide<(light?.40:.25),'it flies to the side');assert(late<-.10,'it does not come down with him')
 }

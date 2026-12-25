@@ -16,7 +16,7 @@ const looks=stops.map((s,site)=>{
  const c=ride(site),spot=spotFor(c)!
  assert.ok(spot&&spot===spotOf(site),s.city+' has a row');assert.equal(plateFor(c),spot.plate)
  if(s.scene!=='hall')assert.ok(existsSync('public/sky/'+spot.plate+'.webp'),s.city+' has its sky')
- // Three evenings have a row, the others the plain one of six o'clock. The dressage court stays as it was.
+ // Four evenings have a row, the others the plain one of six o'clock. The dressage court stays as it was.
  if(hours(site).includes('evening')){const e=spotFor(ride(site,true))!;assert.equal(e,evenings[s.place!]??eveningSpot(site));assert.ok(Math.abs(e.sun![0])<151,s.city);if(!evenings[s.place!])assert.ok(e.sun![1]>=26)}
  assert.equal(spotFor({...c,mode:1}),undefined)
  const rig=rigFor(c),mood=moodFor(c)!,sun=illumination(c).sun.clone().normalize(),side=Math.atan2(sun.x,-sun.z)*180/Math.PI,high=Math.asin(sun.y)*180/Math.PI
@@ -43,7 +43,7 @@ assert.ok(pairs.size>60)
 {
  const days=stops.map((_,i)=>i).filter(i=>!ride(i).night&&stops[i].scene!=='glass'),of=(f:(r:ReturnType<typeof rigFor>,high:number)=>boolean)=>days.filter(i=>f(rigFor(ride(i)),Math.asin(illumination(ride(i)).sun.clone().normalize().y)*180/Math.PI)).length
  const warm=of((r,h)=>r.sun>2&&(h<25||r.tint[0]/r.tint[2]>1.35)),plain=of((r,h)=>r.sun>4.5&&h>40&&r.tint[0]/r.tint[2]<1.2),grey=of(r=>r.sun<4&&r.sky>1.6)
- assert.ok(warm<=4,'warm '+warm);assert.ok(plain>=8,'plain '+plain);assert.ok(grey>=6,'grey '+grey);assert.ok(Object.keys(evenings).length<=3)
+ assert.ok(warm<=4,'warm '+warm);assert.ok(plain>=8,'plain '+plain);assert.ok(grey>=6,'grey '+grey);assert.ok(Object.keys(evenings).length<=4)
  for(const m of Object.values(moods))assert.ok(Math.max(...m.balance)/Math.min(...m.balance)<1.03,'the camera is balanced')
  console.log(`By day ${warm} warm, ${plain} plain, ${grey} grey`)
 }

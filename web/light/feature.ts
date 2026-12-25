@@ -56,7 +56,7 @@ onVenue('wet',({scene,course,low,sun})=>{
  const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&puddles(scene,floor)
  return {dispose:()=>mirror?.dispose(),update:s=>{
   const seconds=s[0]/120
-  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet(course.night?.18:(sun.intensity-1)/4);trodden.value.x=now.wet
+  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet(course.night?.18:(sun.intensity-1)/4);trodden.value.x=now.wet;trodden.value.z=now.rain
  }}
 })
 onVenue('rain',({scene,course,low,sun})=>rainfall(scene,course,low,sun))
