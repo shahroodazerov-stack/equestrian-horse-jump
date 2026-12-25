@@ -8,8 +8,8 @@ import {Booth} from '../../web/show/booth'
 import {fromSingle} from '../../web/show/from-single'
 import {again,klass} from './rides'
 
-let heard=0,rides=0
-for(const site of [0,8])for(const r of klass(site,0,2,site+3)){
+let heard=0,rides=0,found=0
+for(const site of [0,8])for(const r of klass(site,1,2,site+3)){
  rides++
  const sit=fromSingle(r.c,0,{name:'Elena Vardis',team:'GRE',horse:'Thalia'},field(r.c,0,1),'first')!
  const run=again(r),booth=new Booth(r.c,sit,`beside${site}${rides}`),beside=new Beside(),away=new Beside(),s=run.s
@@ -25,7 +25,15 @@ for(const site of [0,8])for(const r of klass(site,0,2,site+3)){
  }
  assert.equal(own,0,'on his line');assert.ok(far>200,'and beside it')
  const said=booth.said.filter(q=>q.at>from+30&&q.at<to&&q.on!=='after')
- assert.ok(from&&to>from,'two fences');heard+=said.filter(q=>q.group==='lost').length
- assert.ok(booth.said.filter(q=>q.group==='lost').length<=1);assert.ok(said.every(q=>['lost','rail','rub','recap','later','wet','foot','deep','long','look','slip','stumble','spook','cost','rule'].includes(q.group)),said.map(q=>q.group+' '+q.text).join(' / '))
+ assert.ok(from&&to>from,'two fences');heard+=booth.said.filter(q=>q.group==='lost'&&q.at>from&&q.at<to).length
+ assert.ok(booth.said.filter(q=>q.group==='lost').length<=1);assert.ok(said.every(q=>['lost','still','rail','rub','recap','later','wet','foot','deep','long','look','slip','stumble','spook','cost','rule'].includes(q.group)),said.map(q=>q.group+' '+q.text).join(' / '))
+ // Whoever is lost for half a minute hears from them again, after ten seconds at the earliest, and nothing twice.
+ {const booth=new Booth(r.c,sit,`gone${site}${rides}`),run=again(r),s=run.s;let since=0,alone=0
+  while(!run.finished&&s[0]<r.ticks&&(!since||s[0]<since)){run.step(empty(),e=>{booth.event(e,s);if(e.type===4&&++alone===2)since=s[0]+60});booth.step(s)}
+  const at=s.slice();for(;at[0]<since+36*120;at[0]++)booth.step(at,undefined,at[0]>since)
+  const said=booth.said.filter(q=>q.at>since),still=said.filter(q=>q.group==='still');found+=+(still.length>0)
+  assert.equal(new Set(said.map(q=>q.text)).size,said.length);for(const q of still)assert.ok(q.at-since>10*120,`${q.text} after ${(q.at-since)/120} s`)
+  if(process.env.SAY)console.log(said.map(q=>`${((q.at-since)/120).toFixed(0)} s ${q.text}`).join(' | '))}
 }
+assert.equal(found,rides,`${found} of ${rides} are not left alone`)
 assert.ok(heard===rides,`${heard} of ${rides}`);console.log(`beside ok, ${heard} of ${rides} rides beside the line heard of it`)

@@ -15,7 +15,7 @@ export const fairs:Record<string,Partial<Fair>>={
  athens:{cloth:0xf6f3ea,second:0x4d93c6,timber:0x9a7a52,sand:0xcdb184,cars:46,cameras:gate},
  aachen:{second:0xefe6c4,timber:0x7d5f42,halls:6,shops:5,cameras:gate},
  calgary:{second:0xe9e0cc,timber:0xa06c3f,halls:4,shops:4,cars:70,cameras:front},
- dublin:{second:0xf3efe4,timber:0x80624a,halls:5,shops:4,lorries:8,cars:36,cameras:front},
+ dublin:{second:0xf3efe4,timber:0x80624a,halls:4,shops:2,lorries:3,boxes:0,cars:14,cameras:front},
  rome:{cloth:0xf8f4ea,second:0xd9b27a,timber:0xa27c54,sand:0xcbb088,halls:4,shops:2,lorries:3,boxes:1,cars:12,cameras:gate,rows:[{kind:'pine',h:23,gap:13,off:34,sides:[0,1,3]},{kind:'pine',h:27,gap:17,off:50,sides:[0,1,3]},{kind:'pine',h:22,gap:14,off:38,sides:[2]}],under:.62},
  monaco:{second:0xfaf6ee,timber:0xa9845c,halls:3,shops:1,lorries:3,boxes:1,cars:18,cameras:front},
  doha:{cloth:0xf0e4cb,second:0xd9af64,timber:0x9b7750,sand:0xd3ba8e,halls:4,shops:2,lorries:6,boxes:1,cars:40,cameras:gate},

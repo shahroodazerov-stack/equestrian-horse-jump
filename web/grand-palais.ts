@@ -14,7 +14,8 @@ const divisions=96
 
 // An indexed batch of rectangular iron sections. Use separate vertices
 // at the corners so the flanges cast and receive light on their own planes.
-function foundry(){
+// On Performance a bar is its face and, where it is deep, its two flanks.
+function foundry(low=false){
  const points:number[]=[],rgb:number[]=[],ix:number[]=[],tint=new T.Color()
  function plate(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3,col:number,light=1){
   tint.set(col).multiplyScalar(light)
@@ -35,7 +36,9 @@ function foundry(){
   const E=A.clone().setZ(z-depth),F=B.clone().setZ(z-depth)
   const G=C.clone().setZ(z-depth),H=D.clone().setZ(z-depth)
   plate(A,B,C,D,col)
+  if(low&&depth<.25)return
   plate(E,F,B,A,col,.78);plate(D,C,G,H,col,.78)
+  if(low)return
   plate(E,A,D,H,col,.69);plate(B,F,G,C,col,.69)
   plate(H,G,F,E,col,.7)
  }
@@ -65,9 +68,9 @@ function endFrame(root:T.Group,side:number){
 }
 // The great arch of the end wall, and the rings of glass inside it.
 const rise=nave.spring+nave.rise-nave.eave,arch=.7*rise,rings=[0,3.09,3.8,8.2,9.4,14.6,15.5,20.9,22.4].map(r=>r*arch/22.4)
-export function lunette(root:T.Group,panes:T.Group,side:number){
+export function lunette(root:T.Group,panes:T.Group,side:number,low=false){
  const g=endFrame(root,side),glass=endFrame(panes,side)
- const metal=foundry(),tiles=foundry(),{bar}=metal
+ const metal=foundry(low),tiles=foundry(),{bar}=metal,q=low?2:1
  const r=rand(360+side),rows=rings.length+2
  const point=(j:number,i:number):T.Vector3=>{
   if(j<rings.length){const a=PI*i/divisions;return V(rings[j]*cos(a),rings[j]*sin(a))}
@@ -75,16 +78,16 @@ export function lunette(root:T.Group,panes:T.Group,side:number){
   return j===rows-1?e:q.lerp(e,.5)
  }
  // Old rose and sea green near the hub, nearly clear glass around it.
- for(let j=1;j<rows;j++)for(let i=0;i<divisions;i++){
+ for(let j=1;j<rows;j++)for(let i=0;i<divisions;i+=q){
   const even=Math.floor(i/8)%2===0
   const col=j===1?amber:j===2?(i%4?ocean:porcelain):j===3?(even?porcelain:0xc9ded3):j===4?(i%4<2?mint:amber):j===6?(i%4?0xd9e6dc:mint):j===8?0xcfe0d6:
    [0xe3ebe6,0xd4e2e0,0xe9ece2,0xdae4e0][Math.floor(4*r())]
-  tiles.plate(point(j-1,i),point(j,i),point(j,i+1),point(j-1,i+1),col,.87+.11*r())
-  if(j<rings.length){const heavy=j>=rings.length-2||j===3||j===4;bar(point(j,i),point(j,i+1),heavy?.26:.13,heavy?.42:.2,heavy?green:lead,heavy?.34:.2)}
+  tiles.plate(point(j-1,i),point(j,i),point(j,i+q),point(j-1,i+q),col,.87+.11*r())
+  if(j<rings.length){const heavy=j>=rings.length-2||j===3||j===4;bar(point(j,i),point(j,i+q),heavy?.26:.13,heavy?.42:.2,heavy?green:lead,heavy?.34:.2)}
   if(j<rings.length&&i%4===0&&(j>2||i%8===0))bar(point(j-1,i),point(j,i),i%16===0?.30:.12,i%16===0?.40:.17,i%16===0?green:lead,i%16===0?.36:.2)
  }
  // Between the last two rings the arch is laced like a girder.
- for(let i=0;i<divisions;i+=2){bar(point(rings.length-2,i),point(rings.length-1,i+2),.09,.12,patina,.40);bar(point(rings.length-1,i),point(rings.length-2,i+2),.09,.12,patina,.38)}
+ for(let i=0;i<divisions;i+=low?4:2){bar(point(rings.length-2,i),point(rings.length-1,i+(low?4:2)),.09,.12,patina,.40);bar(point(rings.length-1,i),point(rings.length-2,i+(low?4:2)),.09,.12,patina,.38)}
  // Outside it stand tall mullions with a rail or two, up to the roof.
  const top=(x:number)=>{for(let i=0;i<divisions/2;i++){const a=crown(i),b=crown(i+1);if(x<=a.x&&x>=b.x)return a.y+(b.y-a.y)*(a.x-x)/(a.x-b.x)}return crown(divisions/2).y}
  for(const k of [-1,1])for(let j=0;j<13;j++){
@@ -101,7 +104,7 @@ export function lunette(root:T.Group,panes:T.Group,side:number){
 // A rolled section with two outer flanges. Follow the spring line
 // continuously so adjacent chords meet flush along the underside.
 function section(trace:ReturnType<typeof foundry>,radius:number,height:number,y:number,
- width:number,depth:number,count:number,circle=false){
+ width:number,depth:number,count:number,circle=false,low=false){
  const point=(i:number,d:number,z:number)=>{
   const a=(circle?2:1)*i*PI/count
   return V((radius+d)*cos(a),y+(height+d)*sin(a),z)
@@ -110,8 +113,8 @@ function section(trace:ReturnType<typeof foundry>,radius:number,height:number,y:
  for(let i=0;i<count;i++){
   const a=point(i,-half,0),b=point(i,half,0),c=point(i+1,half,0),d=point(i+1,-half,0)
   const e=point(i,-half,-depth),f=point(i,half,-depth),g=point(i+1,half,-depth),h=point(i+1,-half,-depth)
-  trace.plate(a,b,c,d,green);trace.plate(h,g,f,e,green)
-  trace.plate(e,a,d,h,patina,.86)
+  trace.plate(a,b,c,d,green);trace.plate(e,a,d,h,patina,.86);if(low)continue
+  trace.plate(h,g,f,e,green)
   trace.plate(b,f,g,c,green,.81)
   const t=half*.75
   trace.plate(point(i,-t,.032),point(i,t,.032),point(i+1,t,.032),point(i+1,-t,.032),circle?bronze:patina)
@@ -122,8 +125,8 @@ function section(trace:ReturnType<typeof foundry>,radius:number,height:number,y:
 const cream=0xf4ecda,limestone=0xe6dabb,shade=0x39433d,stone=0xb9ae90,sill=0xcbbf9f
 // Pale plaster behind the iron: a round headed opening in every bay, its stone
 // arch and keystone, the reveal, and deep shade in front of the glass.
-function wallBay(w:ReturnType<typeof foundry>,u:number,pitch:number,y0:number,ys:number,top:number,r:number,z:number,deep:number,col:number){
- const n=16,at=(i:number,q:number,e:number)=>V(u-q*cos(PI*i/n),ys+q*sin(PI*i/n),z+e),L=u-pitch/2,R=u+pitch/2
+function wallBay(w:ReturnType<typeof foundry>,u:number,pitch:number,y0:number,ys:number,top:number,r:number,z:number,deep:number,col:number,low=false){
+ const n=low?10:16,at=(i:number,q:number,e:number)=>V(u-q*cos(PI*i/n),ys+q*sin(PI*i/n),z+e),L=u-pitch/2,R=u+pitch/2
  w.plate(V(L,y0,z),V(u-r,y0,z),V(u-r,ys,z),V(L,ys,z),col);w.plate(V(u+r,y0,z),V(R,y0,z),V(R,ys,z),V(u+r,ys,z),col)
  // Out from the arch to the edge of the bay, then up to the frieze.
  const rim=(i:number)=>{const a=PI*i/n,q=Math.min(pitch/2/Math.max(1e-3,abs(cos(a))),(top-ys)/Math.max(1e-3,sin(a)));return V(u-q*cos(a),ys+q*sin(a),z)}
@@ -131,7 +134,7 @@ function wallBay(w:ReturnType<typeof foundry>,u:number,pitch:number,y0:number,ys
   if(abs(a.x-b.x)>1e-6&&abs(a.y-b.y)>1e-6){const c=V(i<n/2?L:R,top,z);w.plate(...(i<n/2?[a,b,c,a]:[a,b,c,a]) as [T.Vector3,T.Vector3,T.Vector3,T.Vector3],col)}
   // Archivolt in two steps, and the soffit.
   for(const [q0,q1,e,k] of [[r-.02,r+.34,.16,1],[r+.34,r+.52,.07,.92]])w.plate(at(i,q0,e),at(i+1,q0,e),at(i+1,q1,e),at(i,q1,e),limestone,k*(i%2?.96:1.02))
-  w.plate(at(i,r+.52,.07),at(i+1,r+.52,.07),at(i+1,r+.52,0),at(i,r+.52,0),limestone,.9)
+  if(!low)w.plate(at(i,r+.52,.07),at(i+1,r+.52,.07),at(i+1,r+.52,0),at(i,r+.52,0),limestone,.9)
   w.plate(at(i+1,r-.02,-deep),at(i+1,r-.02,.16),at(i,r-.02,.16),at(i,r-.02,-deep),limestone,.66)
  }
  for(const s of [-1,1]){const x=u+s*r,q=[V(x,y0,z-deep),V(x,y0,z+.1),V(x,ys,z+.1),V(x,ys,z-deep)];w.plate(...(s>0?[q[1],q[0],q[3],q[2]]:q) as [T.Vector3,T.Vector3,T.Vector3,T.Vector3],limestone,.66)
@@ -140,7 +143,7 @@ function wallBay(w:ReturnType<typeof foundry>,u:number,pitch:number,y0:number,ys
  w.bar(V(u,ys+r-.12,0),V(u,ys+r+.74,0),.52,.5,limestone,z+.36)
 }
 export const upper={floor:gallery.floor,spring:13.55,radius:2.86,wall:-3.02}
-export function palaisArcade(root:T.Object3D,side:number){
+export function palaisArcade(root:T.Object3D,side:number,low=false){
  // Meet the other arcade on the centre of the corner pier.
  const long=side%2>0,half=gallery.half[side],n=gallery.bays[side],w=half*2,pitch=w/n,a=side*PI/2,d=gallery.d[side]
  const g=group(root,-d*sin(a),0,-d*cos(a)+(long?gallery.mid:0));g.rotation.y=a
@@ -164,8 +167,8 @@ export function palaisArcade(root:T.Object3D,side:number){
  box(g,green,0,10.52,1.04,w,.07,.11);box(g,green,0,11.40,1.04,w,.085,.15)
 
  const details=foundry()
- section(details,pitch/2,4.658,12.746,.537,1.062,14)
- const arch=details.geometry(),wall=foundry(),iron=foundry()
+ section(details,pitch/2,4.658,12.746,.537,1.062,low?10:14,false,low)
+ const arch=details.geometry(),wall=foundry(low),iron=foundry(low)
  for(let j=0;j<=n;j++){
   const x=-half+j*pitch
   if((!long||j>0&&j<n)&&!gone(j)){
@@ -180,15 +183,16 @@ export function palaisArcade(root:T.Object3D,side:number){
   if(j===n)break
   const u=x+pitch/2
   // On the ground the same wall stands behind the hired stands: a taller arch in every bay, down to the floor.
-  wallBay(wall,u,pitch,0,5.35,9.32,2.95,-3.35,.5,(j*5)%7===2?0xe6dac0:cream)
+  wallBay(wall,u,pitch,0,5.35,9.32,2.95,-3.35,.5,(j*5)%7===2?0xe6dac0:cream,low)
   if(!away(j)){
    mesh(g,arch,green,u,0,.531).name='Arcaded girder'
-   wallBay(wall,u,pitch,upper.floor,upper.spring,17.7,upper.radius,upper.wall,.55,(j*7)%5===1?0xebe0c8:cream)
+   wallBay(wall,u,pitch,upper.floor,upper.spring,17.7,upper.radius,upper.wall,.55,(j*7)%5===1?0xebe0c8:cream,low)
    for(let k=1;k<12;k++){const t=x+pitch*k/12;iron.plate(V(t-.05,17.95,-.33),V(t+.05,17.95,-.33),V(t+.05,19.7,-.33),V(t-.05,19.7,-.33),k%4?lead:green,.9)}
   }
   const open=pitch-1.631
+  // What one sees through the lower ones is painted: web/arena/palais-rooms.ts.
   for(const [y,h,z] of away(j)?[[6.1,6.941,-3.78]]:[[6.1,6.941,-3.78],[13.6,5.9,-3.72]]){
-   pane(g,0x253b40,u,y,z+.223,open,h,.131)
+   if(y>9)pane(g,0x253b40,u,y,z+.223,open,h,.131)
    for(const k of [-1,0,1])iron.bar(V(u+open*k/4,y-h/2,0),V(u+open*k/4,y+h/2,0),.12,.1,k?limestone:green,z+.40)
    iron.bar(V(u-open/2,y+.22*h,0),V(u+open/2,y+.22*h,0),.09,.1,green,z+.42)
   }

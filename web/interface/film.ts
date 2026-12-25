@@ -6,13 +6,13 @@ import {app} from '../app/state'
 import {low} from '../app/apply'
 import {ui} from '../ui'
 import './film.css'
-// Each film opens in the place that its line names. The first shots of both have a still.
-const shots:Record<string,string[]>={rome:['sun','clock','land','head'],paris:['clock','sun','land','head']}
+// Each film opens in the place that its line names. Both shots have a still.
+const shots:Record<string,string[]>={rome:['sun','clock'],paris:['clock','sun']}
 // The film of a venue. Every other venue has its photograph.
 export const filmOf=(site?:number)=>site===undefined||site===4?'rome':site===5?'paris':undefined
-// The still is the picture at this second of the first shot, so the film goes on
-// from it and does not jump.
-const begins=1.2
+// The still is the picture at this second of the shot, so the film goes on from it and does
+// not jump. In both the rider can be seen beside the horse's neck.
+const begins:Record<string,number>={clock:1.2,sun:26/30}
 const layer=document.createElement('div');layer.id='film';layer.hidden=true;ui.before(layer)
 const still=new Image();still.alt='';layer.append(still)
 const reels=[0,1].map(()=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');layer.append(v);return v})
@@ -42,6 +42,6 @@ export function film(want?:string){
  list=shots[name];at=0
  still.src=`./film/${list[0]}.webp`
  if(calm())return
- load(reels[on],list[0]);reels[on].currentTime=begins;cut()
+ load(reels[on],list[0]);reels[on].currentTime=begins[list[0]];cut()
 }
 document.addEventListener('visibilitychange',()=>{if(name&&!calm())document.hidden?reels[on].pause():void reels[on].play().catch(()=>{})})

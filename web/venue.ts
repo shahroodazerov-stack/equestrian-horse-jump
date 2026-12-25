@@ -121,8 +121,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  let impacts:{x:number,y:number,z:number,t:number,vx:number,vy:number,vz:number}[]=[]
  const habitats=sc.children.filter((m):m is T.InstancedMesh=>m.userData.cell===true&&m instanceof T.InstancedMesh)
  const shade=contactShadows(sc,c,!!(border||court),!!court)
- const guide=c.mode===0||c.mode===3?lane(sc):undefined
- const turfLayer=guide&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
+ const jumping=c.mode===0||c.mode===3,guide=lane(sc,c.mode===2?(x,v)=>field(c,x,-v):undefined)
+ const turfLayer=jumping&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
  const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode,c.home,sandAt(c)):undefined
  const mow=turfLayer?clippings(grass):undefined
@@ -169,7 +169,9 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   const focal=.5*height*camera.projectionMatrix.elements[5]
   // In the country the sky and the far hills stand round the lens, not round the horse: seen from far off, their ring would cut through the park.
   if(c.land)sky.position.set(camera.position.x,0,camera.position.z)
-  for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
+  // The country hides the fences far from the horse. A lens that stands somewhere else needs those round it all the same:
+  // the flags of the whole course are one piece, and would hang there without poles.
+  for(const o of obs){const d=camera.position.distanceTo(o.local.position);if(c.mode===2&&d<235)o.local.visible=true;o.range?.(d,focal)}
   gathered?.(camera.position)
  }
  const added=parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})

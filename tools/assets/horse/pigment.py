@@ -9,7 +9,7 @@ picture that is there already (maps.py cut them from the sculpt)."""
 import os,sys,numpy as np
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bound
+import bound,photo
 ease=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1))
 path=(sys.argv[1] if len(sys.argv)>1 else os.path.join(bound.HERE,'../../../public/horse'))+'/pigment.webp'
 old=np.asarray(Image.open(path).convert('RGB')).astype(float)/255;S=len(old);b=bound.load();q=bound.Texels(b,S);old=old[::-1][q.on]
@@ -47,6 +47,13 @@ sooty=np.clip(np.maximum(topline,np.maximum(rump,np.maximum(neck,blade))*(.9+.12
 # On the head it runs out. It begins to do so in the middle of the neck: with a step at x 1.0 there was a line across it behind the ears.
 on_=ease(.76,1.08,x);sooty*=(1-.25*on_)*(1-on_+on_*ease(1.30,1.02,x+.4*(1.95-y)))
 sh=np.clip(pale-.9*sooty,-1,1)*(1-.0*dark)
-im=q.image(np.clip(dark,0,1),.5+.5*sh,old[:,2])
+# Where a bay in soft light was photographed from the side, his colours lie on ours: plum over croup and shoulder, orange in
+# flank, elbow and at the back of the thigh, with borders no brush of ours has (photo.py). They are changes of the coat's own
+# colour, so every horse wears them in his. The third channel is the grain on it: dapples, creases, rubbed and dusty places.
+P=photo.Sheet(b);seen=photo.seen(P,q.X,q.N);grain=.5+(old[:,2]-.5)*(1-.45*(1-head)*ease(.80,.98,y));muzzle=ease(1.36,1.44,x+.12*(1.52-y))
+for name,at_ in (('bay-profile-b',1-head),('bay-head-close',head*(1-muzzle))):
+    c_,d_,far,near_=photo.tone(P,name);k=photo.pick(P,near_,q.X)*seen*at_;k2=photo.pick(P,far,q.X)*seen*at_*ease(.80,.98,y)
+    sh=sh*(1-k2)+k2*np.clip(.92*photo.pick(P,c_,q.X)+.12*sh,-1,1);grain=grain*(1-k)+k*(.5+.20*photo.pick(P,d_,q.X))
+im=q.image(np.clip(dark,0,1),.5+.5*sh,grain)
 Image.fromarray((im*255+.5).astype('u1')).save(path,quality=93,method=6);print('pigment',os.path.getsize(path)//1024,'KB')
 Image.fromarray((im*255+.5).astype('u1')).resize((900,900)).save('/tmp/pig.png')

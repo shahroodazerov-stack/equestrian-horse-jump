@@ -15,6 +15,7 @@ import {pair} from '../../pair'
 import {receiveLight} from '../../riding-light'
 import {riderOf} from '../../people/ride-rivals'
 import {loadRider,riderReady} from '../../rider'
+import {farTack} from '../../costume/far-tack'
 import {castFor,whoOf} from '../../faces/rival'
 import {faceComes} from '../../faces/kin'
 import type {Course} from '../../../content/courses'
@@ -51,16 +52,17 @@ export function looksOf(who:Placed,taken:readonly string[]=[],player=-1){
 // and everything else is drawn with a fraction of its triangles over the same vertices.
 // The list is worked out once for each part and kept.
 const unseen=/^(whiskers|thread|wisps|Rider (locks|badge|hard)|Rein bight)$/
-const share:[RegExp,number][]=[[/Thalia/,.42],[/leather|metal|boot|plaits/,.2],[/Rider (hide|linen)/,.3],[/^(Tack|Rider|Tail)/,.35]]
+const share:[RegExp,number][]=[[/Thalia/,.42],[/boot|plaits/,.2],[/Rider (hide|linen)/,.3],[/^(Rider|Tail)/,.35]]
 const lean=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
-function leaner(g:T.BufferGeometry,part:number){
+function leaner(g:T.BufferGeometry,part:number,off=.006){
  const known=lean.get(g);if(known)return known
- const p=g.getAttribute('position'),{lite,liteBase=0,base=0}=g.userData as {lite?:T.BufferAttribute,liteBase?:number,base?:number},from=lite?.isBufferAttribute?lite:g.index!
- const count=g.drawRange.count,n=Math.min(from.count,from===lite&&count===base&&base<g.index!.count?liteBase:count),list=new Uint32Array(n),at=new Float32Array(3*p.count)
+ const p=g.getAttribute('position'),{lite}=g.userData as {lite?:T.BufferAttribute},from=g.index!
+ // What is worn is the first part of the full list. The short list is only the measure of how few it may be: a plait of the forelock came out of the ear bonnet by it.
+ const n=Math.min(from.count,g.drawRange.count),few_=lite?.isBufferAttribute?Math.min(1,lite.count/from.count):1,list=new Uint32Array(n),at=new Float32Array(3*p.count)
  for(let i=0;i<n;i++)list[i]=from.getX(i)
  for(let i=0;i<p.count;i++){at[3*i]=p.getX(i);at[3*i+1]=p.getY(i);at[3*i+2]=p.getZ(i)}
  // No surface moves by more than about six millimetres.
- const [few]=MeshoptSimplifier.simplify(list,at,3,3*Math.floor(n*part/3),.006/MeshoptSimplifier.getScale(at,3))
+ const [few]=MeshoptSimplifier.simplify(list,at,3,3*Math.floor(n*few_*part/3),.006/MeshoptSimplifier.getScale(at,3))
  const own=new T.BufferGeometry();for(const [k,a] of Object.entries(g.attributes))own.setAttribute(k,a)
  own.setIndex(new T.BufferAttribute(few,1));own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;own.userData={part:g.userData.part};lean.set(g,own)
  return own
@@ -80,13 +82,14 @@ function facing(o:T.SkinnedMesh){
  o.onAfterRender=function(...all){after.apply(this,all);g.index=full;g.drawRange.count=count}
 }
 // Of somebody who is seen close up the whole person stays as it is.
-function short(root:T.Object3D,close=false){
+function short(root:T.Object3D,close:boolean,near:boolean){
  const gone:T.Object3D[]=[]
  root.traverse(o=>{
-  if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider '))return
+  if(!(o instanceof T.Mesh)||close&&o.name.startsWith('Rider ')||near&&/^Rider (eye|hair)$/.test(o.name))return
   if(unseen.test(o.name)){gone.push(o);return}
   if(o instanceof T.SkinnedMesh&&/^Rider (skin|strand)$/.test(o.name)){facing(o);o.castShadow=false;return}
-  const part=share.find(([r])=>r.test(o.name))?.[1];if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part)
+  const part=share.find(([r])=>r.test(o.name))?.[1];if(o instanceof T.SkinnedMesh&&o.name.startsWith('Tack '))o.geometry=farTack(o.geometry)
+  else if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part)
   // The eyes are balls of four thousand triangles.
   else if(o.geometry instanceof T.SphereGeometry)o.geometry=leaner(o.geometry,.25)
   // The shadow on the ground is made by what is large.
@@ -100,14 +103,19 @@ export function apartAll(all:readonly Placed[],player=-1):Placed[]{
  return all.map(q=>{if(q.you||q.pair!==undefined||riderOf(q.name))return q;const c=castFor(q.name,player,q.team,seen);seen.push(whoOf(c));return {...q,like:c.kit.like}})
 }
 export const ready=()=>MeshoptSimplifier.ready
-export type Friend={actor:Actor,drop:()=>void}
-export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false):Friend{
- const look=who.pair===undefined?looksOf(who,taken,course.entry?.rider):{...lookOf(who.pair),build:builds[who.pair]}
+// `drop` may be told what to do with the materials, for whoever still wants their shaders.
+export type Friend={actor:Actor,drop:(material?:(m:T.Material)=>void)=>void}
+// Is the player's own rider drawn with single hairs? Then nobody beside him does without.
+export const fine=(own:Actor)=>!!own.root.getObjectByName('Rider single hairs')
+// close: every triangle of the person. near: the head of a rider whom one looks in the face, with hairs, brows and lashes.
+export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false,near=close):Friend{
+ const drawn=who.pair===undefined?looksOf(who,taken,course.entry?.rider):{...lookOf(who.pair),build:builds[who.pair]}
+ const look=near?{...drawn,rider:{...drawn.rider,near:true}}:drawn
  // Drawn over a course of nobody, or it would wear the coat of the player's career.
  const actor=withDetail(true,()=>pair(model,look.mount,course.mode,true,{...course,entry:undefined},false,look)),root=actor.root
- separate(root);short(root,close);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
+ separate(root);short(root,close,near);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)
  root.name='Placed '+who.place;sc.add(root)
- return {actor,drop(){
+ return {actor,drop(let_=m=>m.dispose()){
   sc.remove(root);undo?.()
   // Fitted parts share their vertices with your own pair and stay on the card. What
   // was made for this one goes.
@@ -115,7 +123,7 @@ export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,take
    if(!(o instanceof T.Mesh))return
    mats.add(o.material as T.Material);if(o instanceof T.SkinnedMesh)o.skeleton.dispose();else if(!o.geometry.userData.part)o.geometry.dispose()
   })
-  mats.forEach(m=>{if(!m.userData.kept)m.dispose()})
+  mats.forEach(m=>{if(!m.userData.kept)let_(m)})
  }}
 }
 // The bodies of Halvard, Luana and Valentin are not there from the start. True as long as the one

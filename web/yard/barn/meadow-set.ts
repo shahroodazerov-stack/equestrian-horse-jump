@@ -26,6 +26,7 @@ import {sets,type Hour} from './hour'
 import {coldOf,kindOf,type Kind} from './outdoors'
 import {herbs} from './meadow-herbs'
 import {mist} from './meadow-mist'
+import {meadowRain} from './meadow-rain'
 import {furniture} from './meadow-fence'
 import {field} from './meadow-plan'
 export {field}
@@ -39,9 +40,9 @@ const skies:Record<Kind,Sky>={
  dawn:{plate:23,source:13.2,rig:{sun:4.2,tint:[1.22,1,.66],sky:1.05,exposure:1.62,haze:.0046,disc:true,mist:.42},mood:'late'},
  day:{plate:26,source:28.3,rig:{sun:4.9,tint:[1.12,1,.79],sky:1.05,exposure:1.44,haze:.0016,disc:true},mood:'country'},
  fair:{plate:14,source:47.9,rig:{sun:4.9,tint:[1.10,1,.82],sky:1.12,exposure:1.38,haze:.0016,disc:true},mood:'country'},
- evening:{plate:29,source:7.7,rig:{sun:5.0,tint:[1.30,1,.53],sky:1.02,exposure:1.66,haze:.0024,disc:true},mood:'late'},
+ evening:{plate:29,source:7.7,rig:{sun:5.0,tint:[1.24,1,.62],sky:1.12,exposure:1.60,haze:.0024,disc:true},mood:'late'},
  dusk:{plate:32,source:4.2,rig:{sun:.30,tint:[1.15,.92,.86],sky:.62,exposure:1.92,haze:.0044,disc:false},mood:'late'},
- grey:{plate:31,source:61.5,rig:{sun:.42,tint:[1,1,.98],sky:2.5,exposure:1.50,haze:.0052,disc:false},mood:'grey'},
+ grey:{plate:31,source:61.5,rig:{sun:.42,tint:[1,1,.98],sky:2.5,exposure:1.50,haze:.0036,disc:false},mood:'grey'},
  winter:{plate:2,source:28.3,rig:{sun:4.2,tint:[1.20,1,.68],sky:1.25,exposure:1.58,haze:.0015,disc:true},mood:'late'}
 }
 export type Outside=ReturnType<typeof outside>
@@ -52,7 +53,7 @@ export function outside({at,wet}:Hour,week:number,seed=0){
  const elevation=kind==='grey'?46:kind==='dusk'?4.5:clip(up,kind==='evening'?6.2:kind==='dawn'?9.5:12,kind==='evening'?17:kind==='dawn'?21:36)
  // From the end of the wood on the left to the foot of the hill on the right.
  const bearing=mix(.655,.812,u)*2*PI,sun=V(cos(bearing)*cos(elevation*rad),sin(elevation*rad),sin(bearing)*cos(elevation*rad))
- return {kind,sky:skies[kind],sun,cold,wet,mist:kind==='dawn'?.95-.5*clip((at-rise)/3.4):kind==='grey'?.30:kind==='dusk'?.45:kind==='winter'?.16:kind==='evening'?.12:0,low:elevation<18}
+ return {kind,sky:skies[kind],sun,cold,wet,mist:kind==='dawn'?.95-.5*clip((at-rise)/3.4):kind==='grey'?.20:kind==='dusk'?.40:kind==='winter'?.10:kind==='evening'?.05:0,low:elevation<18}
 }
 
 // --- The land ---------------------------------------------------------------------------
@@ -72,22 +73,32 @@ export function backdrop(img:HTMLImageElement|undefined,o:Outside,air:T.Color,lo
   uniforms:{map:{value:map},sun:{value:o.sun},key:{value:V(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},air:{value:air},haze:{value:rig.haze},cold:{value:o.cold},total:{value:total}},
   vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*viewMatrix*vec4(cameraPosition+position*200.,1.);gl_Position=p.xyww;gl_Position.z*=.9999;}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map;uniform vec3 sun,key,air;uniform float fill,haze,cold,total;${far}
+   float bh_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+   float bn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh_(i),bh_(i+vec2(1,0)),f.x),mix(bh_(i+vec2(0,1)),bh_(i+vec2(1,1)),f.x),f.y);}
    void main(){
     vec3 d=normalize(ray);float el=asin(clamp(d.y,-1.,1.))*57.29578,u=atan(d.z,d.x)*.15915494;vec2 uv=vec2(u,(el+4.)/40.);
     float a=fract(uv.x),b=fract(uv.x+.5)-.5;vec2 dx=vec2(dFdx(a),dFdx(uv.y)),dy=vec2(dFdy(a),dFdy(uv.y));float ex=dFdx(b),ey=dFdy(b);if(abs(ex)<abs(dx.x))dx.x=ex;if(abs(ey)<abs(dy.x))dy.x=ey;
     vec4 s=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx,dy);if(uv.y>.998||s.a<.02)discard;
     vec3 c=pow(s.rgb,vec3(2.2));c=c/max(vec3(.012),1.-c);float l=dot(c,vec3(.2126,.7152,.0722));
+    // What is dark among the leaves is farther in than what is bright. Beside its surroundings, which are the same
+    // photograph seen without sharpness, a trunk stands out and the gap next to it goes back.
+    vec4 about_=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0016,0.),dy*22.+vec2(0.,.014));vec3 r3_=pow(about_.rgb,vec3(2.2));float beside_=dot(r3_/max(vec3(.012),1.-r3_),vec3(.2126,.7152,.0722)),stands_=clamp(l/max(.004,beside_),.25,3.);
+    float wood_=smoothstep(.6,1.6,el)*smoothstep(.55,.95,s.a)*smoothstep(.55,.95,about_.a);c*=mix(1.,pow(stands_,.55),wood_);l=dot(c,vec3(.2126,.7152,.0722));float deep_=smoothstep(1.05,.45,stands_)*wood_;
     // The photograph was taken with the sun over the end of the wood. What it
     // shows is taken as the colour of the leaves, and lit again: from the front
     // where the sun shines on it, only by the sky where it stands behind.
     float facing=-dot(normalize(d.xz),normalize(sun.xz)),front=smoothstep(-.35,.9,facing),was=mix(1.,1.9,smoothstep(-.5,.9,-dot(normalize(d.xz),vec2(-.5878,-.8090))));
-    c/=was;vec3 light=(key*(.16+.95*front)*(.55+.45*sun.y)+vec3(.90,.98,1.12)*fill)/1.75;
+    c/=was;vec3 light=(key*(.16+.95*front)*(.55+.45*sun.y)*mix(1.,.40,deep_)*mix(1.,1.35,smoothstep(1.,1.8,stands_)*wood_)+vec3(.88,.98,1.16)*fill)/1.75;
     // Leaves are gone in winter, and what is green is dull.
-    c=mix(c,vec3(l/was)*vec3(1.16,1.0,.84),.62*cold);c*=light*1.05;
+    // What is bright there was a leaf, and where it hung one sees twigs now and the dark behind them.
+    c=mix(c,vec3(l/was)*vec3(1.14,1.0,.86),.80*cold);c*=1.-cold*wood_*smoothstep(.55,1.25,stands_)*(.42+.40*bn_(vec2(uv.x*2300.,el*11.)));c*=light*1.05;
     // Edges against a low sun burn through.
     float rim=pow(max(0.,dot(d,sun)),9.);c+=key*rim*(.020+.10*(1.-s.a));
-    float w=1.-exp(-pow(haze*farOf(a,el)*1.15,1.2)-.10*smoothstep(150.,430.,farOf(a,el)));w=max(w,(1.-exp(-haze*150.))*smoothstep(3.6,-.6,el));
-    c=mix(c,air*(1.+.9*rim),w);
+    float w=1.-exp(-pow(haze*farOf(a,el)*1.15,1.2)-.10*smoothstep(150.,430.,farOf(a,el)));// Over the grass it lies thicker. Not to one height, as if somebody had drawn a line: it stands up in places and goes in between the trunks.
+    float lies_=el+2.2*(bn_(vec2(uv.x*46.,el*.35))-.5)+1.1*(bn_(vec2(uv.x*171.,el*.9+7.))-.5);w=max(w,(1.-exp(-haze*130.))*(.55+.45*deep_)*smoothstep(3.0,-.8,lies_));
+    // Air has the colour of the light that falls through it: gold towards the sun, and blue and thinner away from it.
+    float to_=.5+.5*dot(normalize(d.xz),normalize(sun.xz));vec3 here_=mix(dot(air,vec3(.3,.6,.1))*vec3(.80,.97,1.26),air,mix(.35,1.,smoothstep(.35,1.,to_)));
+    c=mix(c,here_*(1.+.9*rim)*mix(.86,1.,to_),w*mix(.80,1.,to_));
     gl_FragColor=vec4(c,smoothstep(.05,.85,s.a)*smoothstep(-4.,-3.2,el));
    }`})
  m.addEventListener('dispose',()=>map.dispose());m.userData.emitter=true
@@ -140,10 +151,11 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  shareDiffuse();shareSun()
  const world=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.08,tall.far),view=broadcast(r,rich,low,!(software&&low)),clock={value:0},focus={value:V()}
  // A graduated filter in front of the lens, as for every photograph into a white sky: the
- // upper edge gets a quarter of the light, a third of the way down gets all of it.
+ // upper edge gets two thirds of the light, a third of the way down gets all of it. With a quarter the wood stood
+ // behind him as a dark curtain that somebody had pulled up from a white strip.
  const filter=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false,
   vertexShader:'varying float up;void main(){up=uv.y;gl_Position=vec4(position.xy,-1.,1.);}',
-  fragmentShader:'varying float up;void main(){float k=clamp((up-.66)/.24,0.,1.);gl_FragColor=vec4(.0,.0,.0,.76*k*k*(3.-2.*k));}'}))
+  fragmentShader:'varying float up;void main(){float k=clamp((up-.70)/.30,0.,1.);gl_FragColor=vec4(.0,.0,.0,.36*k*k*(3.-2.*k));}'}))
  filter.frustumCulled=false;filter.renderOrder=1e4;filter.castShadow=filter.receiveShadow=false;world.add(filter)
  // A closed sky has no bright part to turn to the sun.
  const a=asin(o.sun.y)/(PI/2),e=o.sky.source/90,plate:Plate={id:o.sky.plate,image:sky,azimuth:atan2(o.sun.z,o.sun.x),bias:o.kind==='grey'?0:(a/e-1)/(1-a)}
@@ -160,12 +172,12 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  const turf=groundMaterial(relief,o.sun,focus,clock,low);turf.customProgramCacheKey=()=>'yard-field-'+low+(pale>.6)+(o.wet>.3);breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
  const tiles=groundTiles(root,relief,turf,low);tiles(0,0)
  // Horses bite the good places to the root and leave the rest to grow.
- growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,.3,pale),fall:0,wide:.0060,sparse:.60,straw:[.47,.38,.20],head:[.36,.29,.17]}
+ growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,0,clip(pale*1.6)),fall:0,wide:.0060,sparse:.60,straw:[.47,.38,.20],head:[.36,.29,.17]}
  const hoofs:Impression[]=[],blades=standing(root,relief,hoofs,low,o.sun)
  for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'yard-'+key+(pale>.6)+pale.toFixed(2)}
  const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})      // oaks keep their brown leaves until spring
 
- const built=furniture(root,ground,skins(),low),plants=herbs(root,ground,(x,z)=>plot&&outOf(plot,x,z)<1?0:relief.near(x,-z),o,low,seed),fogs=o.mist>.05?mist(root,ground,air,o,clock,low):undefined
+ const built=furniture(root,ground,skins(),low),plants=herbs(root,ground,(x,z)=>plot&&outOf(plot,x,z)<1?0:relief.near(x,-z),o,low,seed),fogs=o.mist>.05?mist(root,ground,air,o,clock,low):undefined;if(o.wet>.3&&o.cold<.8)meadowRain(root,air,o.wet,clock,low)
  // --- light
  const surround=skyProbe(plate,rig,o.sun,{ground:[.085,.105,.045],total:rig.sun*o.sun.y+rig.sky,stands:(x,z)=>{const u=(atan2(z,x)/(2*PI)+1)%1;return (u<.5?20:u<.62?20-(u-.5)*125:u>.96?12:4)*rad},crowd:[.045,.060,.030]})
  world.environment=surround;world.environmentIntensity=1;const probe=diffuseProbe(surround,1);world.add(probe)

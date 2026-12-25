@@ -121,7 +121,7 @@ function palace(root:T.Object3D,low:boolean){
 function stables(root:T.Object3D,low:boolean){
  const b=new Body(),S=lime(),W=pale();for(let i=-3;i<=3;i++){const a=PI+i*.2,R=150,x=-R*sin(a)*1.02,z=R*-cos(a)+14,f=new Face(b,x+(i?0:0),0,z,PI+i*.2),h=15.4;if(!i)continue;arches(f,S,{u0:-15,u1:15,n:7,v0:.4,v1:9.4,w:2.9,spring:5.8,deep:.6,glass:glass(),bars:W,trim:W,low});for(let j=0;j<7;j++)sash(f,-15+(j+.5)*30/7,10.6,1.6,2.2,0,W,glass(),true);f.sheet(S,-15,9.4,15,14);f.box(W,-15.2,15.2,9.3,9.9,0,.6,'k');f.box(W,-15.3,15.3,13.6,14.3,-.4,.9,'k');mansard(f,{u0:-15.4,u1:15.4,o0:-14,o1:.4,v:14.2,up:4.6,set:2.4,rise:2,tiles:slates(),trim:lead(),step:1.2});void h}
  const f=new Face(b,0,0,158,PI);arches(f,S,{u0:-9,u1:9,n:1,v0:0,v1:17,w:9,spring:8.4,deep:3,glass:paint('timber',0x2d4c3d),trim:W,low});for(const u of [-7.6,-5.6,5.6,7.6]){const p=f.at(u,0,.9);column(b,W,p[0],0,p[2],16.6,.8,low)}f.box(W,-9.6,9.6,16.6,18.2,-2,1.8);pediment(f,S,-9.4,9.4,18.4,5,1.4,14,slates()[0]);for(const [u,t] of [[-2.4,.5],[0,0],[2.4,-.5]]){const p=f.at(u,11.6,.9);steed(b,W,p[0],p[1],p[2],PI+t,1.7,low,{deep:true})}
- far(root,b,'Great stables of the town',1.1,1.4);ridge(root,{name:'Wooded heights',h:66,low,wave:.7,seed:29,cloth:['#5d7038','#6d7f42','#54692f','#9a9656'],wood:['#33452a','#3d5130','#2b3b24','#4a5c33'],trees:6200})
+ far(root,b,'Great stables of the town',1.1,1.4);ridge(root,{name:'Wooded heights',h:66,low,wave:.7,seed:29,cloth:['#5d7038','#6d7f42','#54692f','#9a9656']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,811),land=group(m.sc);land.name='Gardens of the palace';gardens(m,k,land);palace(land,m.low);stables(land,m.low);const root=end();root.name='Garden works';return root

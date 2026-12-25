@@ -13,7 +13,7 @@ import {chart,type Free} from './plan'
 const {hypot,max,min,ceil}=Math
 type Man={x:number,z:number}
 const name=(c:Course)=>{const q=asHome(c);return q.id+' '+(q.circuit?.site??'')}
-let ground:{of:string,things:Disc[],folk:readonly Man[],free?:Free}={of:'',things:[],folk:[]}
+let ground:{of:string,things:Disc[],folk:readonly Man[],gate?:readonly Man[],free?:Free}={of:'',things:[],folk:[]}
 export const things=(c:Course):Disc[]=>emptier.get(c)?.things??(name(c)===ground.of?ground.things:[])
 // Who works in the ring during the ride: the crew beside a fence, two photographers on one knee,
 // the course builder. They keep off the way of the horse, but not out of a picture.
@@ -29,7 +29,7 @@ export function survey(c:Course,scene:Object3D){
   const [a,b]=o.userData.half as [number,number],n=ceil(a/b),r=b*1.15
   list.push(...turned(Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*2*(a-b)/max(1,n-1),z:0,r,h:.95})),o.position.x,o.position.z,o.rotation.y))
  }
- ground={of:name(c),things:list,folk:scene.userData.onGrass??[]}
+ ground={of:name(c),things:list,folk:scene.userData.onGrass??[],gate:scene.userData.atGate??[]}
 }
 onVenue('ground',({scene,course})=>{survey(course,scene);return undefined})
 // The same ring when some of its fences and flowers have been carried away. It is a
@@ -66,4 +66,15 @@ export function open(c:Course,from:readonly number[],to:readonly number[]){
   best=min(best,max(side,from[1]+(to[1]-from[1])*u-1.95-(u<.35?.5:0)))
  }
  return best
+}
+// How many of those who stand round the way in would be in a picture there, before the one it is of: a
+// lens at `from`, the middle of its picture at `to`, and so many metres to each side of that. `not` is a
+// place where whoever stands belongs to the picture.
+export function between(c:Course,from:readonly number[],to:readonly number[],half:number,not?:readonly number[]){
+ const dx=to[0]-from[0],dz=to[2]-from[2],long=hypot(dx,dz)||1;if(name(c)!==ground.of)return 0
+ return (ground.gate??[]).filter(p=>{
+  if(not&&hypot(p.x-not[0],p.z-not[2])<.7)return false
+  const x=p.x-from[0],z=p.z-from[2],on=(x*dx+z*dz)/long,off=Math.abs(x*dz-z*dx)/long
+  return on>-.3&&on<long-.2&&off<max(.6,half*on/long+.35)
+ }).length
 }
