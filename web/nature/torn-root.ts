@@ -24,7 +24,7 @@ export function tornRoot(b:Bench,x:number,y:number,z:number,R:number,top:number)
  parts.earth.grid(nv,na,(i,j)=>{
   const v=i/nv,a=-j/na*2*PI,q=reach(a),w=v*PI*.94,s=v<.45?.52+.48*sin(smooth(0,.45,v)*PI/2):max(.05,cos((v-.45)/.55*PI/2))**.72,clod=low||j===na&&false?0:.045*bump(seed,cos(a)*2.2+v*2.6,sin(a)*2.2)+.022*bump(seed+5,cos(a)*7+v*8,sin(a)*7-v*3)
   const X=x+.17-.40*v-.05*sin(w)+clod*.9,k=q*s*(1+clod*.55),Y=min(top,max(low0-.02,y+k*cos(a))),Z=z+k*sin(a)*1.10
-  return [X,Y,Z,.5+(Z-z)*.9+X*.4,.5+(Y-y)*.9,(.62+.30*smooth(.2,.9,v)+1.7*clod)*(.8+.2*smooth(-.4,.3,cos(a))),1.06]
+  return [X,Y,Z,.5+(Z-z)*.9+X*.4,.5+(Y-y)*.9,(.50+.27*smooth(.2,.9,v)+1.7*clod)*(.8+.2*smooth(-.4,.3,cos(a))),.98]
  })
  // The flare: ribs of wood that run out of the trunk and become the great roots.
  const n=low?6:11

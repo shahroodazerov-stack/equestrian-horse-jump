@@ -192,7 +192,10 @@ const n_=(s:Site,rich:number,plain:number)=>s.low?plain:rich
 // Gate piers with stone balls, and a park wall that swings away from them.
 export const piers=(stone:C=lime,top:'ball'|'urn'='ball'):Wing=>s=>{
  const n=n_(s,18,10);s.put(.62,0,0,k=>{
-  k.box(0,-.1,0,1.02,.8,1.02,L.stucco,stone);k.box(0,.36,0,1.10,.12,1.10,L.stucco,stone);k.box(0,1.6,0,.80,2.5,.80,L.rubble,stone);for(const a of [-1,1])for(const b of [-1,1])for(let j=0;j<6;j++)k.box(a*.33,.55+.41*j,b*.33,j%2?.26:.36,.37,j%2?.36:.26,L.stucco,stone,0,1.08)
+  k.box(0,-.1,0,1.02,.8,1.02,L.stucco,stone);k.box(0,.36,0,1.10,.12,1.10,L.stucco,stone);k.box(0,1.6,0,.80,2.5,.80,L.rubble,stone);
+  // Dressed corner stones, long and short in turn round the shaft, a thumb proud of the rubble and with a joint of mortar between them.
+  // No two are of one height or one colour.
+  for(const a of [-1,1])for(const b of [-1,1]){const n=6;let y=.42;for(let j=0;j<n;j++){const h=(j<n-1?.4+.055*sin(j*4.7+a+2*b):2.835-y),long=(j+(a*b>0?1:0))%2>0,w=long?.36:.215,d=long?.215:.36,e=.428+.004*sin(j*7+a*3+b),g=.93+.17*noise(j*3.1+a*2,b*5+7);k.box(a*(e-w/2),y+h/2,b*(e-d/2),w,h-.014,d,L.stucco,stone,0,g);y+=h}}
   k.box(0,2.90,0,.98,.13,.98,L.stucco,stone,0,1.1);k.box(0,3.02,0,1.14,.12,1.14,L.stucco,stone,0,1.15);k.box(0,3.12,0,.70,.10,.70,L.stucco,stone)
   if(top==='ball'){turned(k,0,0,[[.30,3.17],[.17,3.22],[.14,3.34]],n,L.stucco,stone);round_(k,0,3.68,0,.37,.37,.37,L.stucco,stone,n,10)}
  });if(top==='urn')urnOn(s,.62,0,3.17,.8,stone)
