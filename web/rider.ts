@@ -11,6 +11,8 @@ import {hooped,jersey,protector} from './costume/country'
 import {homeJacket} from './costume/home-jacket'
 import {endNeck} from './costume/neck'
 import {lowRim,plainPeak} from './costume/helmet'
+import {harness} from './costume/strap'
+import {neckwear} from './costume/neckwear'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {around,stopwatch} from './costume/watch'
 import {dyed} from './costume/dye'
@@ -74,7 +76,7 @@ export function loadRider(which:number){
   const bones=[...model,'IronL','IronR',...(cut?['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1))):[]),'CapL','CapR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
   capped([...new Set([...parts.values()].map(q=>q.geometry))].filter(g=>g.attributes.skinIndex),bones,fit)
-  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry);plainPeak(parts.get('shell')!.geometry)
+  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry);plainPeak(parts.get('shell')!.geometry);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
  })
 }
@@ -189,7 +191,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>home?homeJacket(home.cut,'wool',coat,ink(home.side),fit,fit.front):xc?jersey('wool',silk,hoop,fit,true):worsted(coat,fit,fit.front,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(xc?[['jersey',()=>jersey('jersey',silk,hoop,fit,true)]]:[]) as [Piece,()=>Stuff][],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],...(home?[['stand',()=>homeJacket(home.cut,'stand',coat,ink(home.side),fit,fit.front)]]:[['linen',()=>xc?jersey('linen',silk,hoop,fit,true):linen(shirt)]]) as [Piece,()=>Stuff][],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
+  ['wool',()=>home?homeJacket(home.cut,'wool',coat,ink(home.side),fit,fit.front):xc?jersey('wool',silk,hoop,fit,true):worsted(coat,fit,fit.front,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(xc?[['jersey',()=>jersey('jersey',silk,hoop,fit,true)]]:[]) as [Piece,()=>Stuff][],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],...(home?[['stand',()=>homeJacket(home.cut,'stand',coat,ink(home.side),fit,fit.front)]]:[['linen',()=>xc?jersey('linen',silk,hoop,fit,true):linen(shirt,dressage?undefined:collar.clone().multiplyScalar(1.3))]]) as [Piece,()=>Stuff][],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
   ...(home?[]:xc?[['vest',()=>protector(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],

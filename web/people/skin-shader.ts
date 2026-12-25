@@ -192,6 +192,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     vec3 p_=texture2D(pigment,at_,-.7).rgb,s_=texture2D(shade,at_).rgb;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=max(0.,p_.b-.16)/.756;pit_=p_.b/.13*smoothstep(.19,.135,p_.b);
     {float s0=smoothstep(.86,.60,s_.r)*slid_;s_.r=mix(s_.r,.84,s0);covered_=s0;}
+    // The shade that is drawn at the collar ends in teeth. The way down behind it is smooth (web/costume/neckwear.ts).
+    if(meat_<.5&&under_>0.)s_.r=max(s_.r,1.-1.5*under_);
     open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
