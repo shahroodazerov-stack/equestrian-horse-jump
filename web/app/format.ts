@@ -1,3 +1,4 @@
+import {saddle} from '../interface/duel'
 import {language,say,tr} from '../../content/text'
 import {coursesAt,stops} from '../../content/circuit'
 import {landOf} from '../../content/country'
@@ -60,10 +61,13 @@ export function colours(team:string){
 export const boardLine=()=>{const p=entrant();return p.team+'   '+p.bib+'   '+p.name+'   '+entryName(app.course,app.horse)}
 export const mountOf=(c:Course,h:number)=>c.entry?c.entry.mount:c.circuit?c.circuit.mount:h
 export const entryName=(c:Course,h:number)=>c.entry?.horse??lookOf(mountOf(c,h)).horse.name
+// Two riders on one computer: this ride belongs to one of them and to nobody's career.
+export const dueling=()=>!!app.duel&&app.course===app.duel.course
 // A ride of the career names its own rider and horse.
 // Rider, nation and number as entered. A championship keeps the names it began with.
 export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.horse))=>{
  const {rider}=lookOf(m)
+ if(dueling())return {name:app.duel!.setup.sides[saddle(app.duel!)].name,team:rider.team,bib:rider.number}
  if(app.course.entry)return {name:app.course.entry.name,team:app.course.entry.team,bib:rider.number}
  return q?.entrant??{name:rider.name,team:rider.team,bib:rider.number}
 }
@@ -79,7 +83,7 @@ const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
 const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
 // The second round of a Grand Prix is its jump-off, and not the class that is ridden over the same course.
 const ofGrandPrix=(c:Course,first=app.grandPrix?.course)=>first&&c!==first&&!c.entry&&c.circuit?.site===first.circuit?.site?plainName(first):undefined
-export const titleOf=(c:Course,first?:Course)=>(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
+export const titleOf=(c:Course,first?:Course)=>app.duel&&c===app.duel.course?tr`Jump-off ${tall(c)} m`:(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
 export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 // The picture of a place under public/venues. At home it is the horse in its box.
 export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)

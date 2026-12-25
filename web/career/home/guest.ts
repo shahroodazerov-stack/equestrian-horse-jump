@@ -20,8 +20,8 @@ import type {Duel} from './weeks'
 export type Guest={course:Course,time:number,faults:number,
  // Family name in capitals, as on the scoreboard, and the whole of it for the clothes.
  short:string,who:Placed,taken:string[],
- // What the two ride for.
- stake:Duel['stake'],
+ // What the two ride for in a career.
+ stake?:Duel['stake'],
  // Missing where nobody could ride it that way. Then there is a time and no horse.
  ride?:Ride}
 type Work={key:string,guest:Guest,done:boolean,then?:(g:Guest)=>void,stop?:()=>void}
@@ -48,5 +48,8 @@ export function comes(d:Duel,then:(g:Guest)=>void):void{
  const w=prepare(d),go=(g:Guest)=>{riding=g;then(g)}
  if(w.done)go(w.guest);else w.then=go
 }
-export const guestIn=(c:Course)=>riding&&c.entry&&riding.course.id===c.id?riding:undefined
+// Somebody else can bring a guest too: two riders on one computer, web/interface/duel-page.ts.
+let brought:((c:Course)=>Guest|undefined)|undefined
+export const bring=(f:typeof brought)=>{brought=f}
+export const guestIn=(c:Course)=>brought?.(c)??(riding&&c.entry&&riding.course.id===c.id?riding:undefined)
 export const goes=()=>{riding=undefined}
