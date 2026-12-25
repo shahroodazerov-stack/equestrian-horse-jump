@@ -9,7 +9,7 @@ import {breath} from '../wind'
 import {wayOf} from '../progress'
 import {cue,type Moment,type Plan,type Stage} from './cue'
 
-const {sin,cos,PI,min,max,abs,hypot,floor,sqrt}=Math,tau=2*PI,mix=(a:number,b:number,u:number)=>a+(b-a)*u,ease=(x:number)=>{const u=min(1,max(0,x));return u*u*(3-2*u)}
+const {sin,cos,PI,min,max,hypot,sqrt}=Math,tau=2*PI,mix=(a:number,b:number,u:number)=>a+(b-a)*u,ease=(x:number)=>{const u=min(1,max(0,x));return u*u*(3-2*u)}
 const begun=1690,pace=10,seen=[1700,2420] as const
 // The meadow where the first one stands: metres of the course and to the left of it. When it is upright, when it leaves.
 const pad={at:1902,off:-28},upright=1784,leaves=1808
@@ -34,7 +34,7 @@ export function heroAt(r:Relief,m:number):Hung{
  const p:[number,number,number]=[0,0,0];wayOf(r).point(pad.at,pad.off,p);const [wx,wv]=wind(),t=(m-leaves)/pace,rise=t<=0?0:t<3?.40*t*t:3.6+2.4*(t-3)+.035*(t-3)*(t-3),far=t<=0?0:.34*t*t/(1+.12*t)
  const up=ease((m-1712)/(upright-1712)),x=p[0]+wx*far,v=p[1]+wv*far
  // It is blown hard while it stands up and before it leaves, and then in short breaths.
- const beat=(t*.21+.1)%1,burn=m<leaves+22?mix(.55,1,ease((m-1716)/14))*ease((m-1706)/8):ease((beat-.55)/.04)*ease((.93-beat)/.05)
+ const beat=(t*.21+.1)%1,burn=m<leaves+46?mix(.55,1,ease((m-1716)/14))*ease((m-1706)/8):ease((beat-.55)/.04)*ease((.93-beat)/.05)
  return {x,v,y:r.height(p[0],p[1])-.05+rise+(t>0?.25*sin(t*.7)*min(1,t/5):0),burn,tilt:1.16*(1-up)+.022*sin(m*.21)*up,full:mix(.62,1,ease((m-1712)/62)),high:rise}
 }
 const places=new WeakMap<Relief,{x:number,y:number,v:number}[]>()
@@ -59,8 +59,13 @@ function body(sub:number,rings:number,fine:boolean){
  box(.78,.03,1.10,.60,2,1.05);box(.86,1.08,1.20,.67,3);box(.82,0,.13,.64,3)
  if(fine){for(const [a,b] of [[1,1],[-1,1],[-1,-1],[1,-1]]){quad([a*.76,1.2,b*.58-.025],[a*.76,1.2,b*.58+.025],[a*.55,2.35,b*.42+.025],[a*.55,2.35,b*.42-.025],3);quad([a*.76-.025,1.2,b*.58],[a*.76+.025,1.2,b*.58],[a*.55+.025,2.35,b*.42],[a*.55-.025,2.35,b*.42],3)}
   box(.60,2.33,2.40,.05,4);box(.05,2.33,2.40,.46,4);for(const s of [-1,1]){const at=g.p.length/3;box(.12,2.36,2.80,.12,4);for(let k=at;k<g.p.length/3;k++)g.p[3*k]+=s*.24}
-  // Two people stand in it: shoulders and heads over the rim.
-  for(const [x,z,h,c] of [[-.34,.12,.10,5],[.36,-.16,0,6]] as const){const at=g.p.length/3;box(.20,1.0,1.52+h,.13,c,.86);box(.10,1.54+h,1.79+h,.10,7,.92);for(let k=at;k<g.p.length/3;k++){g.p[3*k]+=x;g.p[3*k+2]+=z}}
+  // Two people stand in it: the pilot with a hand at the burner, the guest waves. A line for those on the ground hangs down.
+  const blob=(x:number,y:number,z:number,a:number,b:number,c:number,part:number)=>{const at=g.p.length/3;for(let j=0;j<=6;j++)for(let k=0;k<=9;k++){const q=j/6*PI,w=k/9*tau,n=[sin(q)*cos(w),cos(q),sin(q)*sin(w)],l=hypot(n[0]/a,n[1]/b,n[2]/c)||1;g.p.push(x+a*n[0],y+b*n[1],z+c*n[2]);g.n.push(n[0]/a/l,n[1]/b/l,n[2]/c/l);g.f.push(0,0,part,0);if(j&&k){const i=at+j*10+k;g.i.push(i-11,i-10,i,i-11,i,i-1)}}}
+  const limb=(a:readonly number[],b:readonly number[],ra:number,rb:number,part:number)=>{const at=g.p.length/3,d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),e=new T.Vector3(1,.01,.2).cross(d).normalize(),f=new T.Vector3().crossVectors(d,e);for(let k=0;k<=5;k++){const w=k/5*tau,n=e.clone().multiplyScalar(cos(w)).addScaledVector(f,sin(w));for(const [p,r] of [[a,ra],[b,rb]] as const){g.p.push(p[0]+n.x*r,p[1]+n.y*r,p[2]+n.z*r);g.n.push(n.x,n.y,n.z);g.f.push(0,0,part,0)}if(k){const i=at+2*k;g.i.push(i-2,i,i+1,i-2,i+1,i-1)}}}
+  for(const [x,z,h,c] of [[-.32,.10,.05,5],[.38,-.18,0,6]] as const){blob(x,1.28+h,z,.19,.36,.13,c);blob(x,1.79+h,z,.088,.135,.105,7);limb([x,1.50+h,z],[x,1.72+h,z],.055,.045,7)}
+  limb([-.42,1.50,.06],[-.36,1.86,.0],.055,.045,5);limb([-.36,1.86,0],[-.12,2.30,0],.045,.03,7);limb([-.24,1.50,.14],[-.18,1.22,.36],.055,.04,5)
+  limb([.52,1.44,-.2],[.74,1.60,-.30],.052,.044,6);limb([.74,1.60,-.30],[.78,1.92,-.34],.042,.034,7);limb([.25,1.44,-.2],[.20,1.18,-.44],.052,.04,6)
+  limb([.80,1.02,.45],[.90,-1.6,.55],.011,.011,4);limb([.90,-1.6,.55],[1.05,-5.2,.35],.011,.011,4)
   for(let k=0;k<12;k++){const a=(k+.5)/12*tau,x=1.76*cos(a),z=1.76*sin(a),s=.016,[u,w]=[cos(a)>0?.55:-.55,sin(a)>0?.42:-.42];quad([u-s,2.38,w],[u+s,2.38,w],[x+s,4.34,z],[x-s,4.34,z],4);quad([u,2.38,w-s],[u,2.38,w+s],[x,4.34,z+s],[x,4.34,z-s],4)}}
  const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(g.p,3));o.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));o.setAttribute('face',new T.Float32BufferAttribute(g.f,4));o.setIndex(g.i);return o
 }
@@ -91,9 +96,12 @@ function cloth(clock:T.IUniform<number>){
      // No panel was in the sun as long as its neighbour. Dust and grass at the mouth, and tapes and seams of double cloth.
      c*=.90+.17*fract(sin(gi*12.9+rows*78.2+fold_.w*9.)*4375.5);c=mix(c,vec3(dot(c,vec3(.3,.55,.15))),.08+.10*t);c*=mix(.80,1.,smoothstep(0.,.10,t));
      tape_=max(line_(g,.018),.55*line_(t*20.,.022));c*=1.-.34*tape_;}
-    else if(part<1.5){cloth_=1.;c=mix(dye1_.rgb*.5,vec3(.05,.045,.04),.5);}
-    else if(part<2.5){vec2 q=vec2((abs(body_.x)>abs(body_.z)*1.28?body_.z:body_.x)*15.,body_.y*24.);float w=.5+.5*sin(q.x*3.1416+3.1416*floor(q.y)),f=smoothstep(.9,.25,fwidth(q.y));c=vec3(.235,.130,.055)*mix(.75,.42+.75*w*sin(3.1416*fract(q.y)),f);}
-    else if(part<3.5)c=vec3(.052,.026,.014);else if(part<4.5)c=vec3(.16,.165,.17);else if(part<5.5)c=vec3(.028,.045,.09);else if(part<6.5)c=vec3(.33,.05,.035);else c=body_.y>1.70?vec3(.05,.032,.02):vec3(.36,.21,.145);
+    else if(part<1.5){cloth_=1.;float q=atan(body_.z,body_.x)*1.9099,y=(body_.y-3.)/1.32;c=mix(dye1_.rgb*.62,vec3(.035,.032,.03),.42)*(.78+.34*noise(vec2(q*4.,y*2.6)));tape_=max(line_(q,.022),smoothstep(.93,.97,y));c*=1.-.4*tape_;}
+    else if(part<2.5){vec2 q=vec2((abs(body_.x)>abs(body_.z)*1.28?body_.z:body_.x)*15.,body_.y*24.);float w=.5+.5*sin(q.x*3.1416+3.1416*floor(q.y)),f=smoothstep(.9,.25,fwidth(q.y));c=vec3(.300,.172,.076)*mix(.75,.42+.75*w*sin(3.1416*fract(q.y)),f)*(.82+.3*noise(q*.35));
+     // Corners bound in suede, two broad weaves round it, and it is darker where hands and grass were.
+     float edge_=max(smoothstep(.49,.52,abs(body_.z))*step(.755,abs(body_.x)),smoothstep(.665,.695,abs(body_.x))*step(.595,abs(body_.z)));c=mix(c,vec3(.060,.030,.015),edge_);
+     float weave=max(smoothstep(.05,.03,abs(body_.y-.42)),smoothstep(.05,.03,abs(body_.y-.80)));c=mix(c,vec3(.13,.066,.026),weave*(1.-edge_));c*=mix(.62,1.,smoothstep(.12,.45,body_.y));}
+    else if(part<3.5)c=vec3(.052,.026,.014);else if(part<4.5)c=vec3(.16,.165,.17);else if(part<5.5)c=vec3(.028,.045,.09);else if(part<6.5)c=vec3(.33,.05,.035);else c=body_.y>1.83?vec3(.05,.032,.02):vec3(.36,.21,.145);
     diffuseColor.rgb=c;}`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     if(cloth_>.5&&face_.z<.5){float w=2.*fract(face_.x)-1.,side_=gl_FrontFacing?1.:-1.,t=face_.y,sl=1.-fold_.y,e=length(vViewPosition),fine=smoothstep(260.,60.,e);
@@ -108,7 +116,11 @@ function cloth(clock:T.IUniform<number>){
      {float through=max(0.,-dot(normal,directionalLights[0].direction));vec3 dye=diffuseColor.rgb;reflectedLight.directDiffuse+=directionalLights[0].color*(.30*through+.035)*pow(dye,vec3(1.12))*(1.-.55*tape_)*(face_.z<.5?1.:.4);}
      #endif
      // And the flame from within: brightest over the mouth.
-     float up_=max(0.,body_.y-5.5);reflectedLight.directDiffuse+=fold_.z*vec3(4.6,2.2,.70)*(diffuseColor.rgb*.8+.010)*exp(-up_*up_*.024)*(1.-.5*tape_)*(.93+.07*sin(clock_*31.+fold_.w*9.));}`)
+     float up_=max(0.,body_.y-5.5);// Each panel stands a little fuller in its middle, and the cloth lets the light through unevenly.
+     float w_=2.*fract(face_.x)-1.,h_=2.*fract(face_.y*20.)-1.,puff=face_.z<.5?(1.-.26*w_*w_*w_*w_-.12*w_*w_)*(1.-.10*h_*h_)*(.86+.28*noise(vec2(face_.x*2.3,face_.y*47.)))*(gl_FrontFacing?1.:1.7):gl_FrontFacing?.30:1.1;
+     reflectedLight.directDiffuse+=puff*fold_.z*vec3(4.6,2.2,.70)*(diffuseColor.rgb*.8+.010)*exp(-up_*up_*.024)*(1.-.5*tape_)*(.93+.07*sin(clock_*31.+fold_.w*9.));}
+    // It lights those who stand under it, the frame and the rim.
+    else reflectedLight.directDiffuse+=fold_.z*vec3(3.4,1.5,.42)*diffuseColor.rgb*smoothstep(-.2,2.6,body_.y)*(.35+.65*max(0.,normalize(vec3(0.,2.9,0.)-body_).y));`)
    .replace('void main() {','uniform float clock;\n#define clock_ clock\nvoid main() {')}
  m.customProgramCacheKey=()=>'balloon-cloth'
  const shade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});shade.onBeforeCompile=s=>{s.uniforms.clock=clock;s.vertexShader=shape+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=swollen(position);')};shade.customProgramCacheKey=()=>'balloon-shade'
@@ -152,7 +164,7 @@ function raise({root,r,way,clock,low}:Stage):Moment{
    first.visible=warm>0||hypot(h.x-eye.x,h.v+eye.z)<420
    fire.end();for(const o of [first,rest]){o.instanceMatrix.needsUpdate=true;o.geometry.attributes.fold.needsUpdate=true}
   }}
- void floor;void abs;group.visible=false;return moment
+ group.visible=false;return moment
 }
 export const balloons:Plan={
  claim(r,keep){

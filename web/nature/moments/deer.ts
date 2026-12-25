@@ -138,7 +138,7 @@ const fur=`{float k_=fract(seed*7.77);bool white=seed>.955,black=!white&&k_>.80,
 const rim=`
  #if NUM_DIR_LIGHTS>0
  {vec3 v_=normalize(vViewPosition),l_=directionalLights[0].direction;float e_=1.-clamp(dot(normal,v_),0.,1.),b_=smoothstep(-.10,-.95,dot(v_,l_)),up_=.5+.5*dot(normal,l_);
- reflectedLight.directDiffuse+=directionalLights[0].color*b_*(pow(e_,2.6)*up_*(diffuseColor.rgb*.85+vec3(.085,.062,.034))+smoothstep(.2,.9,e_)*step(5.5,part_)*step(part_,6.5)*vec3(.20,.07,.03));}
+ reflectedLight.directDiffuse+=directionalLights[0].color*b_*(pow(e_,2.6)*up_*(step(3.5,part_)*step(part_,4.5)>.5?.10:1.)*(diffuseColor.rgb*.85+vec3(.085,.062,.034))+smoothstep(.2,.9,e_)*step(5.5,part_)*step(part_,6.5)*vec3(.20,.07,.03));}
  #endif
 `
 // Dew struck out of the grass, the sod itself, and breath in the cold morning. One card each, all in one call.
@@ -163,7 +163,7 @@ function thrown(most:number,sun:T.Vector3,key:T.Vector3,sky:number){
     if(look_.x<.5){if(d>.45+.5*n)discard;a=1.;c=mix(vec3(.050,.034,.020),vec3(.070,.088,.022),step(.55,fract(look_.z*13.)))*.3183*(key*(.35+.6*n)+fill);}
     else{a=smoothstep(1.,.05,d+.9*(n-.5))*look_.y*(1.-look_.w);
      // Drops: grains of light in a veil. Breath: only the veil.
-     if(look_.x<1.5){float s=0.;for(int k=0;k<2;k++){vec2 q=p_*(k<1?6.5:11.)+look_.z*(k<1?71.:133.),i=floor(q),h=fract(sin(vec2(dot(i,vec2(12.9,78.2)),dot(i,vec2(39.3,11.1))))*43758.5);s+=step(.45,fract(h.x*7.+h.y*3.))*smoothstep(.16+.10*h.y,.02,length(fract(q)-.5-.5*(h-.5)));}a*=.40+3.2*s;}
+     if(look_.x<1.5){float s=0.;for(int k=0;k<2;k++){vec2 q=p_*(k<1?6.5:11.)+look_.z*(k<1?71.:133.),i=floor(q),h=fract(sin(vec2(dot(i,vec2(12.9,78.2)),dot(i,vec2(39.3,11.1))))*43758.5);s+=step(.66,fract(h.x*7.+h.y*3.))*smoothstep(.11+.09*h.y,.02,length(fract(q)-.5-.5*(h-.5)));}a*=.62+1.9*s*(1.-look_.w);}
      c=vec3(.86,.89,.92)*.3183*(key*(.16+.22*ahead_*ahead_+.55*pow(ahead_,8.))+fill*.9);if(a<.004)discard;a=min(a,.92);}
     gl_FragColor=vec4(c,1.);
     #include <fog_fragment>
@@ -220,7 +220,7 @@ function raise({root,r,way,sun,key,sky,clock,low}:Stage):Moment|undefined{
     const ground=(x:number,z:number)=>r.height(x,-z),pace_=Math.max(1,a.pace)
     if(a.pace>4)for(let i=o.strikes.length-1,done=0;i>=0&&done<(low?1:3);i--){const past=a.s-o.strikes[i];if(past<0)continue;const t=past/pace_;if(t>.62)break;done++
      const own=o.seed*77+i*3.7,w=along(o,o.strikes[i],[0,0,0]),hx=w[0],hz=-w[1],fx=Math.cos(w[2]),fz=-Math.sin(w[2])
-     for(let b=0;b<(low?1:2);b++){const l=own+b*5.1,g=.6+2.2*luck(l),X=hx+fx*g*t*.9+fz*(luck(l+1)-.5)*1.5*t,Z=hz+fz*g*t*.9-fx*(luck(l+1)-.5)*1.5*t;air.put(X,ground(X,Z)+.10+(1.5+luck(l+2))*t-2.6*t*t,Z,.12+.70*Math.sqrt(t)*(.7+.6*luck(l+3)),1,.20,luck(l+4),t/.62)}
+     for(let b=0;b<(low?1:2);b++){const l=own+b*5.1,g=.6+2.2*luck(l),X=hx+fx*g*t*.9+fz*(luck(l+1)-.5)*1.5*t,Z=hz+fz*g*t*.9-fx*(luck(l+1)-.5)*1.5*t;air.put(X,ground(X,Z)+.10+(1.5+luck(l+2))*t-2.6*t*t,Z,.12+.70*Math.sqrt(t)*(.7+.6*luck(l+3)),1,.165,luck(l+4),t/.62)}
      if(!low&&far<60)for(let b=0;b<4;b++){const l=own+b*3.3+40,v=1.6+2.4*luck(l),h=.04+v*t-4.905*t*t;if(h<0)continue;const g=.5+2.4*luck(l+1),e=(luck(l+2)-.5)*2,X=hx-fx*g*t+fz*e*t,Z=hz-fz*g*t-fx*e*t;air.put(X,ground(X,Z)+h,Z,.018+.040*luck(l+3)**2,0,1,luck(l+4),t)}}
     // Breath: with every stride when it runs, now and then when it stands. It stays where it was breathed out.
     const nose=k*1.08,beat=1.5+.5*seed;for(let b=0;b<2;b++){const q=now/beat+seed*9,t=(q-Math.floor(q)+b)*beat,life=1.9;if(t>life)continue;const behind=Math.min(a.s,a.pace*t),w=a.pace>.5?along(o,a.s-behind,[0,0,0]):[a.x,a.v,0],X=w[0]+cs*(nose+.28*Math.min(1,t*2))+breath.value.x*t*.35,Z=-w[1]-sn*(nose+.28*Math.min(1,t*2))+breath.value.y*t*.35
