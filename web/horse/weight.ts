@@ -16,7 +16,7 @@
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
 import {holds,since as strides} from '../jump/landing'
-import {rears,stretches} from '../jump/takeoff'
+import {keeps,rears,stretches} from '../jump/takeoff'
 import {freed} from '../jump/together'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
@@ -44,7 +44,7 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),here=there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6)),w=free*here
  const {need,sits}=effort(s,g.h,version)
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
- if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;m.up+=here*need*rears(s[36],s[7],t);m.neck-=here*need*stretches(s[36],s[7],t)}
+ if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;m.up+=here*need*(rears(s[36],s[7],t)+keeps(s[18],t));m.neck-=here*need*stretches(s[36],s[7],t)}
  if(free<=0)return
  const down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
  if(!down)return

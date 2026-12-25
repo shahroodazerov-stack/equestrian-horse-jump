@@ -41,3 +41,18 @@ export const overshoot=(x:number,high:number)=>x<=1.31?0:.88*(x-1.31)*smooth((x-
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6,trotting=0){
  return air?0:(usual*gaits.canter+trotting*gaits.trot+share*(.85*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
 }
+// When each foot comes down on the right lead, as beat() in the riding core, and how long it stands.
+const beats=[[],[0,.25,.5,.75],[0,.5,.5,0],[0,.235,.235,.48],[0,.38,.19,.575]]
+// Downhill the ground behind him is higher than the ground under him. As a foot leaves it there, the
+// core counts that height twice and takes a tenth of a second to forget it: at the gallop a hind foot
+// was 12 cm higher from one tick to the next and the stifle shut by 38 degrees. Here are the metres
+// too many. hill is the height of the ground x metres ahead over the ground under him, high the
+// height of the foot over its own ground, stands the share of the stride that this foot stands.
+export function twiceHill(s:Float32Array,i:number,stands:number,high:number,hill:(x:number)=>number){
+ const gait=s[6];if(gait<1||s[19]>=0||s[4]<.5||s[15]>>i&1||high<=0)return 0
+ const k=gait<3||s[8]>0?i:(i+2)%4,open=smooth((s[4]-7.1)/.76),from=gait<3?beats[gait][k]:beats[3][k]+(beats[4][k]-beats[3][k])*open
+ const past=s[7]-from-stands-Math.floor(s[7]-from),ticks=Math.max(1,Math.ceil(120*past/s[10]-.01));if(ticks>=12)return 0
+ // A foot that comes up before its time is on its way already.
+ const more=hill((i%2?.699:-.805)-.5*Math.min(1.40,s[4]/s[10]*stands))
+ return more<=0?0:Math.min(.85*high,more*smooth(1-ticks/12))
+}

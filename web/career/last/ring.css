@@ -11,7 +11,7 @@
 .lastring .fact span{display:block;margin-top:.35em;font-size:1.15em;font-weight:480;line-height:1.25;color:#b9bdc2;text-wrap:balance}
 .lastring.still .fact{position:static;padding:.45em 1.1em .5em}
 .lastring .list{position:absolute;left:var(--pad);bottom:max(7vh,20px);pointer-events:none}
-@keyframes fact{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes fact{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
 body.hc .lastring .fact{background:#000}
 @media (prefers-reduced-motion:reduce){.lastring .fact{animation:none!important}}
 @media (max-height:480px){.lastring{font-size:13px}.lastring .fact{bottom:12px}.lastring .fact b{font-size:2em}}

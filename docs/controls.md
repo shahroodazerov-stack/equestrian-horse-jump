@@ -26,7 +26,11 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | R | View | Start the round again. A championship round asks first. |
 | Esc | Menu | Pause. |
 
-Every key and every button can be changed in **Settings → Riding → Controls**, on the page before a ride (More → Controls) and in the pause. The page has seven groups: reins, legs, seat, gaits, camera, game and sticks. Press a line, then the new key or the new button. One that was in use changes places with the old one, and the page shows both lines. The sticks have three layouts (reins on the triggers, legs on the triggers, left-handed); a layout puts all buttons where it has them. There, too: which stick steers, its response and dead zone, and the strength of the vibration. R, or X on a controller, pressed twice puts everything back. Esc always stops the clock, whatever Pause is set to. In a dressage test the buttons of the layout count, and of the player's own only camera, restart and pause.
+Every key and every button can be changed in **Settings → Riding → Controls**, on the page before a ride (More → Controls) and in the pause. The page has seven groups: reins, legs, seat, gaits, camera, game and sticks. Press a line, then the new key or the new button. One that was in use changes places with the old one, and the page shows both lines. The sticks have five layouts (reins on the triggers, legs on the triggers, left-handed, left hand only, right hand only); a layout puts all buttons where it has them. There, too: which stick steers, its response and dead zone, and the strength of the vibration. R, or X on a controller, pressed twice puts everything back. Esc always stops the clock, whatever Pause is set to. In a dressage test the buttons of the layout count, and of the player's own only camera, restart and pause.
+
+**With one hand.** The keys a ride needs lie under the left hand. Settings → Riding → Controls → Sticks → Keys puts them under the right one: I and K for the weight, J and L to look, U, O and ; for the reins, M and , for one leg, space for both. On a controller the layouts *Left hand only* and *Right hand only* keep everything on one half: the stick, the trigger for both reins, the button above it for both legs. With the left half LT says yes on the pages and LB goes back. One rein alone is not there, so the help for the turn should stay on. A scripted rider with an hour behind him was clear in 12 of 48 rounds of 1.10 m that way with Club help, and in 16 with both hands; with Novice help it made no difference.
+
+**Tap instead of hold** (Settings → Riding): a press holds a rein until the next one, and every press on a leg is a whole leg, however short or long it was.
 
 T, or Y on a controller, is **Try it**: from the assists and the controls straight to the schooling round, to feel the change. In its pause Assists and Controls stand in the list, and Continue goes on with the new keys.
 
@@ -93,6 +97,8 @@ After a refusal wait for the halt, hold S to step back a few metres, and canter 
 ## The other disciplines
 
 **Dressage.** Enter at A in trot. The next movement stands at the foot of the picture and the letters are on the ground. Hold Space in passage, piaffe and pirouettes. Halt just before X, stand for three seconds, then salute with Space. Dressage training includes a 20 m circle. Freestyle adds music at 96 beats a minute, and movements that end near a beat earn better phrasing marks.
+
+With his own legs (Novice and less help) a rider is told the next aid while the horse does not do the figure yet: Space for the trot, W for the walk from a halt, S to come back from the trot to the walk, X for each of the four flying changes. Who has halted away from X is sent on. While the horse stands, the help for the hands rests, because a horse does not walk on while a rein is held. `tools/riding/follows.ts` is a beginner who does what the screen says and nothing else.
 
 **Cross-country.** Gallop takes one more step up than canter. The time against the ideal pace stands beside the clock. Choose Direct or Wide before the ride. At a split either flagged way counts once. In practice your best round can ride with you as a ghost.
 
