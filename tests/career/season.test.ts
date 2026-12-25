@@ -1,6 +1,7 @@
 // The season without a screen: facts out of real rides, the three rivals in
 // the world, the plan of a year. Run: npx tsx tests/career/season.test.ts
 import {strict as ok} from 'node:assert'
+import {nations} from '../../content/people'
 import {calendar,places,showOf} from '../../content/season-plan'
 import type {Course} from '../../content/courses'
 import {trailOf} from '../../content/country'
@@ -175,6 +176,15 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  while(!P.due(c,p)?.show)P.pass(c,m,p,undefined,5)
  const was=c.state!.week;ok.equal(was,p.stops[0].week);const quiet=P.pass(c,m,p);ok.ok(quiet.weeks>1&&quiet.for==='show'||['offer','invited'].includes(quiet.for),'The weeks pass until the next show');ok.ok(quiet.facts.length&&quiet.facts.every(f=>f.at>=stamp(1,was)))
 }
+// The first two shows of a career are at two places: the courses of one place are the same
+// a month later.
+{
+ const at=(id:string)=>showOf(1,id)!.place
+ for(const team of Object.keys(nations)){
+  const c=K.found({...setup(7),team}),m=blank(),y=c.state!,first=P.propose(c,m).stops[0];y.week=first.week+1;y.log.push({s:1,w:first.week,p:at(first.show)} as K.Rec)
+  const next=P.propose(c,m).stops[0];ok.notEqual(at(next.show),at(first.show),`${team} rides twice in ${at(first.show)}`)
+ }
+}
 // --- The desk, with one real ride, and what comes back out of a save -------------------------
 {
  const c=K.found(setup(7)),m=blank();c.state!.world.riders=c.state!.world.riders.filter(q=>!q.cast);join(c,m);const n=c.state!.world.riders.length,ids=copy(m.ids);join(c,m);ok.equal(c.state!.world.riders.length,n);same(m.ids,ids,'Joined once')
@@ -201,7 +211,7 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  // The weak one struggles and lives, the strong one goes on wishing. Against the
  // field these sums were made with, which was called True to life and is 99 now.
  // One of them has luck now and then, so they are taken together.
- {const all=[2,5].map(seed=>ride('weak',seed,5,false,99)),cash=all.flatMap(r=>r.cash).sort((a,b)=>a-b),sum=(k:'red'|'dealer')=>all.reduce((n,r)=>n+r[k],0);ok.ok(all.every(r=>r.low>=M.limit&&r.horses.every(h=>h)),'Never beyond the bank');ok.ok(cash[4]<8000&&cash[9]<20000,'And never rich: '+cash);ok.ok(all.every(r=>r.red<80)&&sum('red')>5&&sum('dealer')>5,sum('red')+' weeks in the red, '+sum('dealer')+' at the dealer')}
+ {const all=[2,5,3].map(seed=>ride('weak',seed,5,false,99)),cash=all.flatMap(r=>r.cash).sort((a,b)=>a-b),sum=(k:'red'|'dealer')=>all.reduce((n,r)=>n+r[k],0);ok.ok(all.every(r=>r.low>=M.limit&&r.horses.every(h=>h)),'Never beyond the bank');ok.ok(cash[7]<8000&&cash[14]<20000,'And never rich: '+cash);ok.ok(all.every(r=>r.red<80)&&sum('red')>5&&sum('dealer')>5,sum('red')+' weeks in the red, '+sum('dealer')+' at the dealer')}
  {const r=ride('strong',3,7,false,99);ok.ok(r.cash[0]<30000,'The first year makes nobody rich');ok.ok(r.next.every(n=>Number.isFinite(n))&&r.left.every((n,i)=>n>r.cash[i]*2),'There is always more to want than money')}
  // From the end of the overdraft back above nothing within a year, with one horse that is never lost.
  for(const seed of [1,4]){let up=0,n=0;const r=play({seed,level:'weak',seasons:1,extra:-17900,on:{week(_,at){n++;if(!up&&at.career.cash>0)up=n}}});ok.ok(up&&r.bank.halves===1&&r.career.state!.horses.some(h=>h.id===1),'Half of the horse is sold and the horse stays')}
@@ -212,7 +222,8 @@ said('The three ride in the world, once, and nobody else rides otherwise')
   let stay=1;for(const f of r.memory.facts)if(f.k==='trade')stay+=f.what==='bought'?1:['sold','retired','returned'].includes(f.what)?-1:0
   const t=r.memory.facts.filter(f=>f.k==='trade'&&(f.what==='sold'||f.what==='bought'))
   for(const f of t)if(f.k==='trade'){if(f.what==='sold')sold+=f.price!;else if(!f.from)sold-=f.price!}   // one on loan costs nothing
-  ok.ok(r.bank.swaps>0);ok.equal(sold,r.bank.years.reduce((n,y)=>n+(y.horses??0),0),'The facts and the account say the same');ok.equal(r.career.state!.horses.length,stay,'Every horse that came or went is a fact')}
+  ok.ok(r.bank.swaps>0);ok.equal(sold,r.bank.years.reduce((n,y)=>n+(y.horses??0),0),'The facts and the account say the same');// One that an owner sent on trial has a fact of its own and may be here at the end.
+  ok.equal(r.career.state!.horses.filter(h=>!h.call).length,stay,'Every horse that came or went is a fact')}
  // The table is the only one now, so there is nothing left to try out beside it.
  said('A weak rider lives on the new table and a strong one goes on wishing')
 }

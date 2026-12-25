@@ -1,11 +1,15 @@
 # Runs on every pull request and every merge. Everything goes side by side, so
 # the answer is there in a few minutes. docs/threads.md says how to run the same
-# checks on your own machine.
+# checks on your own machine. A draft is not checked: mark it ready when it is.
 name: Checks
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  # Once a night every test runs, whatever has or has not changed.
+  schedule: [{cron: '30 9 * * *'}]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -16,8 +20,9 @@ env:
 jobs:
   tests:
     name: Tests ${{ matrix.part }}
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -27,9 +32,32 @@ jobs:
       - uses: actions/setup-node@v5
         with: {node-version: 24, cache: npm}
       - run: npm ci --no-audit --no-fund
+      # A test is left out if nothing it reads has changed since it passed on
+      # this pull request or on main, see tools/passed.mjs.
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'pull_request'
+        with:
+          path: .passed
+          key: passed-pr${{ github.event.number }}-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: passed-pr${{ github.event.number }}-${{ strategy.job-index }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .passed
+          key: passed-main-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: passed-main-${{ strategy.job-index }}-
       - run: node tools/tests.mjs ${{ matrix.part }}
+        env:
+          PASSED: .passed
+          PASSED_AS: ${{ github.event_name == 'pull_request' && 'pr' || 'main' }}
+          ALL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .passed
+          key: passed-${{ github.event_name == 'pull_request' && format('pr{0}', github.event.number) || 'main' }}-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
   pages:
     name: Every page
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,6 +68,7 @@ jobs:
       - run: node tools/pages.mjs
   game:
     name: Packed game opens and a round begins
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

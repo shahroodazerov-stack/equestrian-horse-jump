@@ -18,7 +18,8 @@ import {cardRise,frontRow,standsUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
 import {picture} from './view/textures'
-import {atWork,inTheFirstRow,kit,promoted} from './people/crowd-jobs'
+import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
+import {crewColour,crewShirt,inLane,passing,starsAt} from './people/crowd-lane'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
@@ -123,7 +124,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()}})
-  shader.vertexShader=common(kind)+acting+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
+  shader.vertexShader=common(kind)+acting+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_,rise_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
@@ -156,12 +157,12 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     ${seated?'':'high_+=.05*abs(sin(ride.y*(5.+2.*fract(trait.y*2.3))+trait.y*5.))*step(fract(trait.y*4.7),.5)*step(.3,mood.z)*(1.-smoothstep(4.,6.,mood.z));'}
     vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow)+right*(lit.w*max(0.,high_))+across*(position.x*metres.x*size+upper*.006*breath)
      +vec3(0.,high_*size+upper*(.004*breath-.035*bad+.02*mood.y)-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)${seated?`+${cardRise.toFixed(2)}*rise_`:''},0.);
-    around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
+    crew_=${kind==='standing'?`step(${cast.crew[0]-.5},trait.x)*step(trait.x,${cast.crew[1]+.5})`:'0.'};around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
    .replace('#include <project_vertex>','#include <project_vertex>\nif(gone>=1.)gl_Position=vec4(2.,2.,2.,1.);')
   shader.fragmentShader=`#define CELL vec2(${shape.cell})
-uniform sampler2D people,relief_;uniform float grain;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone;vec3 form;
-${crowdLight}
+uniform sampler2D people,relief_;uniform float grain;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone,crew_;vec3 form;
+${crowdLight}${crewShirt}
 `+shader.fragmentShader
    .replace('#include <map_fragment>',`
     if(gone>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy+grain,vec2(.06711056,.00583715))))<gone)discard;
@@ -175,7 +176,8 @@ ${crowdLight}
     float t0=(1.-w_)*(c0.a+1e-3),t1=w_*(c1.a+1e-3);float share=t1/(t0+t1);
     vec3 r_=mix(textureGrad(relief_,u0,dx,dy).rga,textureGrad(relief_,u1,dx,dy).rga,share);r_.z=smoothstep(.54,.80,r_.z);
     form=vec3(r_.xy*2.-1.,0.);form.z=sqrt(max(.05,1.-dot(form.xy,form.xy)));form.x*=swap.y;
-    vec3 body=mix(c0.rgb,c1.rgb,share)*mix(vec3(.88),wash,r_.z)*swap.z*mix(.66,1.,smoothstep(.5,.97,solid));
+    vec3 both=mix(c0.rgb,c1.rgb,share);${kind==='standing'?'if(crew_>.5)both=crewShirt(both,wash);':''}
+    vec3 body=both*mix(vec3(.88),wash,r_.z)*swap.z*mix(.66,1.,smoothstep(.5,.97,solid));
     // Air and distance take the colour out before they take the light.
     diffuseColor.rgb=mix(body,vec3(dot(body,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w));`)
    .replace('#include <normal_fragment_maps>',`
@@ -243,8 +245,8 @@ function footing(list:Guest[]){
  return mesh
 }
 // A few people who leave their place. Write to `place` and mark it for upload.
-export function walkers(sc:T.Object3D,list:Person[],low:boolean){
- const mesh=cards('standing',list.map(p=>({...p,sheet:'standing' as const,cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})),calm(),low,false)
+export function walkers(sc:T.Object3D,list:Person[],low:boolean,cloth?:number){
+ const mesh=cards('standing',list.map(p=>({...p,sheet:'standing' as const,cloth:cloth??0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})),calm(),low,false)
  mesh.name='Ring crew';mesh.frustumCulled=false;sc.add(mesh)
  return mesh.geometry.getAttribute('place') as T.InstancedBufferAttribute
 }
@@ -263,18 +265,24 @@ export function applaud(course:Course){
 export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boolean,sun?:T.Vector3,strength=.62){
  // Whoever works on the grass is a figure at any distance and has no card.
  const jobs:Guest[]=[]
- if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
+ if(course){
+  // Nobody else stands where somebody of the story has a place at the rail.
+  const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p,floorOf(course))||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
+  jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
+ }
+ // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
+ if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
  const tools=kit(jobs,course);if(tools)sc.add(tools)
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
  const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid)
- const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
+ const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course);let list=[...invite(people,course,shower?shower.during?.45:.95:0),...passing(course,shower?.during?.3:1)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
  sc.userData.onGrass=[...jobs,...list].filter(p=>p.y<.4&&inside(floorOf(course),p.x,p.z)>-1).map(({x,z})=>({x,z}))
  // Nobody stands about in front of those who have to see the ring. Whoever an arena has put
  // there by name belongs to its picture and stays.
  for(const j of jobs)if(j.job==='groom'||j.job==='vet'||isStar(j.job)){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||placed.has(p.x+','+p.z)||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}
- const seated=hasFigure({job:'philippa'} as Guest)?inTheFirstRow(course,list):undefined;if(seated){jobs.push(seated.her);list=seated.list}
+ const owner=hasFigure({job:'philippa'} as Guest)?atTheOwnersRail(course,list,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things):undefined;if(owner){jobs.push(owner.her);list=owner.list}
  // The people of the story have no card: they come as themselves or not at all.
  const stars=jobs.filter(j=>isStar(j.job)&&hasFigure(j)),others=jobs.splice(0).filter(j=>!isStar(j.job));if(low||others.length&&!hasFigure(others[0]))list.push(...others);else jobs.push(...others)
  jobs.push(...stars)

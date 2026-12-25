@@ -7,7 +7,7 @@ import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
-import {unpackAssists} from '../content/ride-events'
+import {Happens,unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {builtOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,type Tack,type Things} from './ride/core'
@@ -50,6 +50,7 @@ function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
  run.rec.follow=run.follow=ride.follow;run.from=run.s[0]
  return run
 }
+const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(last.type===Happens.Finish||last.type===Happens.Eliminated)}
 export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;quiet=0 // how much less pace than the rider asks for
@@ -148,7 +149,7 @@ export class Run{
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
-  this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode!==2);this.j=0
+  this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -213,7 +214,7 @@ export class Run{
    if(judge&&e.type===13)judge.onChange(e.value)
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode!==2);this.j=0}
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode===2?this.course.g:undefined);this.j=0}
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){
@@ -227,7 +228,9 @@ export class Run{
     if(e.type===4&&this.course.mode===2)e.workload=s[12]
     // Where the horse was when the rider left it: place, heading, speed, height, stride, lead.
     if(e.type===30)e.approach=[s[1],s[2],s[3],s[4],s[33],s[7],s[8]]
-    rec.events.push(e)
+    // He can slip or lose a stirrup in the very step in which the judge ends the round. That is
+    // seen and heard, but the sheet is closed by then.
+    if(!closed(rec.events))rec.events.push(e)
    }
    onEvent?.(e)
   })

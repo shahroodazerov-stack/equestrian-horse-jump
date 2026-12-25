@@ -12,8 +12,9 @@ import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
 import {trade} from './crowd-jobs'
+import {crewShirt,crewWho} from './crowd-lane'
 import {Gear,type Rain} from './crowd-rain'
-import {isStar,play,type Star} from './cast'
+import {arrive,isStar,moodIn,play,type Star} from './cast'
 import {body,loadCast,packOf,packs,type Body} from './cast-body'
 import type {Frame} from './cast-pack'
 
@@ -117,7 +118,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
  float lock(float x){float i=floor(x),f=x-i;f*=f*(3.-2.*f);return mix(fract(sin(i*91.17)*437.5),fract(sin((i+1.)*91.17)*437.5),f);}
-${crowdLight}
+${crowdLight}${crewShirt}
  // An arm across the chest, a head above the shoulders: what they take of the sky.
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+q.fragmentShader
@@ -126,11 +127,11 @@ ${crowdLight}
   // Between two levels both are drawn, and each pixel belongs to one of them.
   bool light=what_>7.5;kind_=light?what_-8.:what_;float third=SLOT(63).w;if(third>0.&&third<1.&&(grit(gl_FragCoord.yx+vec2(37.,113.))<third)!=light)discard;
   if(light){
-   vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.34,.70,s_.a))*SLOT(54).y;
+   vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.34,.70,s_.a))*SLOT(54).y;
    lean_=normalize(slant_);vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
   vec4 c_=texture(tiles,vec3(on_,layer_));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
-  vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);
+  vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);if(SLOT(60).w>.5)c_.rgb=crewShirt(c_.rgb,dye.rgb);
   diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.62,.82,s_.a))*SLOT(54).y;
   vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);
   if(kind_>1.5&&kind_<2.5){
@@ -260,7 +261,7 @@ ${crowdLight}
   const moves=!!stir.parent&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=toneOf(p.phase),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
   tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);put(54,own[i],p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0)
-  const h3=(b:number,t:number,out=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],0),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58);h3(12,59);h3(11,60);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
+  const h3=(b:number,t:number,out=0,w=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],w),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58);h3(12,59);h3(11,60,0,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
  }
  const fill=(r:T.WebGLRenderer)=>{
   filled=true;const to=new T.Vector3(),last=team.length-1,back=r.getRenderTarget()
@@ -307,7 +308,7 @@ ${crowdLight}
    if(age!==0?star||turn===1||age<0||age>.24||still>1||crew[i].walk||(i+pass_)%turn===0:abs(free-freeAt[w])>.02){
     const known=age>0&&age<.1&&level===0;if(known)then_.set(data.subarray(at,at+wide*4),at)
     pose(w,i,d,there[j],edge,band);if(level===0&&!known)then_.set(data.subarray(at,at+wide*4),at)
-    posedAt[w]=state.now;freeAt[w]=free;posed++;star?.face.set(o.face)
+    posedAt[w]=state.now;freeAt[w]=free;posed++;if(star){star.face.set(o.face);star.watch(state.x,crew[i].y+1.75,state.z,1-o.look)}
    }
    if(star){star.at(w,d,crew[i].x,crew[i].y,crew[i].z);data[at+55*4]=1;data[at+63*4+3]=0;if(w>=lines)lines=w+1;continue}
    data[at+55*4]=there[j];data[at+63*4+3]=third;if(level)data[at+55*4+3]=0
@@ -330,6 +331,16 @@ ${crowdLight}
   for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
+ // Where the people of the story are, for a camera that wants to cut to them.
+ const q_=bearing(),gone=stars.map((g,k)=>{
+  const i=storied+k,f=frames[own[i]] as Frame,J=f.joints
+  return arrive(g.job as Star,()=>{
+   if(!state.mood)return
+   part(nature[i],state.now,state.mood,q_);let rise=0,sum=0;for(let j=0;j<q_.count;j++){const a=f.poses[q_.pose[j]];if(a>=0){rise+=q_.weight[j]*(nature[i].seated?.53:f.rises[a]-f.floor);sum+=q_.weight[j]}}
+   const p=crew[i],s=sin(p.yaw),c=cos(p.yaw),ahead=J[15]+.075+q_.forth+(nature[i].seated?.10:0),to=atan2(state.x-p.x,state.z-p.z),off=atan2(sin(to-p.yaw),cos(to-p.yaw)),[mood,strong]=moodIn(q_.face)
+   return {x:p.x+p.size*s*ahead,y:p.y+p.size*(J[16]+.04+rise/(sum||1)+q_.bounce),z:p.z+p.size*c*ahead,yaw:p.yaw+min(1.2,max(-1.2,off))*(1-q_.look),mood,strong,seated:nature[i].seated}
+  })
+ });g.addEventListener('dispose',()=>{for(const f of gone)f()})
  sc.add(mesh);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  return {mesh,cost,own,stage,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=m.eyes[0];state.z=m.eyes[1];state.mood=m}}
 }

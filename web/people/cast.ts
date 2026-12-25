@@ -13,7 +13,7 @@ export const isStar=(who?:string):who is Star=>who==='tomek'||who==='hanneke'||w
 // Who has come today, and how they feel about the rider. The career says it before the
 // ring is built: present({tomek:'worry',hanneke:'rest'}). Whoever is not named has stayed
 // at home. How somebody feels may change during the ride. Without a career Tomek and Hanneke
-// are there, at rest. Philippa sits in the first row and comes only when she is named.
+// are there, at rest. Philippa stands at the rail, where the owners stand, and comes only when she is named.
 let today:Partial<Record<Star,Feel>>={tomek:'rest',hanneke:'rest'}
 // The career's own list does as well: {tomek:{look:'worry'},luana:{look:'joy',horse:'Koenji'}}. The
 // rivals in it ride and are not for this file.
@@ -22,6 +22,15 @@ export function present(ids?:Readonly<Record<string,Feel|{look:string}>>){
  today={};for(const [who,how] of Object.entries(ids))if(isStar(who))today[who]=(typeof how==='string'?how:how.look) as Feel
 }
 export const feels=(who:Star):Feel|undefined=>today[who]
+// For whoever has a camera: where somebody is at this moment of the ride. `x y z` lies between the
+// eyes, `yaw` is where the face points (sin along x, cos along z), `mood` what is in it, and `strong`
+// how much. Undefined when they have not come. The place holds before the first picture of them.
+export type Seen={x:number,y:number,z:number,yaw:number,mood:Feel,strong:number,seated:boolean}
+const here=new Map<Star,()=>Seen|undefined>()
+export const castAt=(who:Star)=>here.get(who)?.()
+export function arrive(who:Star,where:()=>Seen|undefined){here.set(who,where);return ()=>{if(here.get(who)===where)here.delete(who)}}
+// What a face says most.
+export function moodIn(face:ArrayLike<number>):[Feel,number]{let best:Feel='rest',most=.22;moodsOfFace.forEach((k,i)=>{if(k!=='blink'&&face[i]>most){most=face[i];best=k}});return [best,best==='rest'?0:Math.min(1,most)]}
 
 const {abs,floor,max,min,sin}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall),part=(x:number)=>x-floor(x),chance=(x:number)=>part(sin(x*12.9898)*43758.5453)
@@ -33,7 +42,7 @@ export function play(names:string[]){
  const over=(o:Bearing,pose:string,w:number)=>{const id=N[pose];if(w<=.001||id===undefined||o.count>=10)return;for(let i=0;i<o.count;i++)o.weight[i]*=1-w;o.pose[o.count]=id;o.weight[o.count++]=min(1,w)}
  const claps=(o:Bearing,p:string,now:number,rate:number,w:number)=>{const b=part(now*rate);over(o,p+'clapA',w);over(o,p+'clapB',w*(b<.32?1-ease((b+.32)/.42):ease((b-.32)/.22)*(1-ease((b-.68)/.40))))}
  return (n:Nature,now:number,m:Mood,o:Bearing)=>{
-  if(n.guest.job==='philippa')return sits(n,now,m,o)
+  if(n.guest.job==='philippa')return owner(n,now,m,o)
   const who=n.guest.job as Star,his=who==='tomek',p=who+' ',f=o.face,mood=feels(who)??'rest',ph=n.guest.phase
   o.count=1;o.pose[0]=N[p+'watch']??0;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0;f.fill(0)
   const still=ease((m.hush-.5)/.32),fell=m.fall.power>0?m.fall.age-(his?.10:.16):-1,rail=m.groan.power>0?m.groan.age-.22:-1,start=m.gasp.age<0?-1:m.gasp.age-(his?.10:.16)
@@ -83,8 +92,8 @@ export function play(names:string[]){
   return o
  }
 
- // Philippa sits apart. When something moves her she looks down at the list, so that nobody sees it.
- function sits(n:Nature,now:number,m:Mood,o:Bearing){
+ // Philippa stands apart. When something moves her she looks down at the list, so that nobody sees it.
+ function owner(n:Nature,now:number,m:Mood,o:Bearing){
   const p='philippa ',f=o.face,mood=feels('philippa')??'rest',ph=n.guest.phase,still=ease((m.hush-.5)/.32),span=15,u=now/span+ph,k=floor(u),t=(u-k)*span
   const what=(q:number)=>{const r=chance(q+ph*3.7);return r<.34?'list':r<.58?'other':r<.68?'scarf':'watch'},read=(w:number)=>{over(o,p+'list',w);o.look=max(o.look,.92*w);o.pitch-=.42*w}
   o.count=1;o.pose[0]=N[p+'watch']??0;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0;f.fill(0);o.sway=.003*sin(now*.29+ph*5)

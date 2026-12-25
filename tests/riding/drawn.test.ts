@@ -1,0 +1,58 @@
+// The courses that are drawn for the ring of a venue: they fit into it, every
+// distance is the one that was meant, no way leads through a fence, and what was
+// ridden there before is still found and still ends the same.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {courseAt,coursesAt,formerly,visit} from '../../content/circuit'
+import {raised,sixbars} from '../../content/classes'
+import {len,length} from '../../content/courses'
+import {whole} from '../../content/distances'
+import {designs} from '../../content/designs'
+import {dash,stations} from '../../content/drawn'
+import {cut,shortened,shortWays} from '../../content/jumpoff'
+import {floors} from '../../content/small'
+import {sunday} from '../../content/sunday'
+import {goldTime} from '../../content/pace'
+import {Run} from '../../web/run'
+import {empty,hash} from '../../web/sim'
+import {checked,fresh} from '../../web/vault'
+
+for(const site of Object.keys(designs).map(Number)){
+ const four=coursesAt(site),{half,north}=floors[site];assert.equal(four.length,4)
+ for(const c of [...four,sunday(four[0])]){
+  const d=designs[site].find(q=>q.id===c.id)!,jumps=c.g.slice(1,-1);assert.equal(jumps.length,d.lines.flat().length)
+  // No long stretch of bare sand.
+  let at=0,was=0
+  for(const g of c.g){let b=at,m=Infinity;for(let i=at;i<c.route.length;i++){const q=len(c.route[i],g.p);if(q<m-1e-9){m=q;b=i}if(m<.3&&q>3)break}at=b;const go=length(c.route.slice(0,at+1));assert.ok(m<.3,c.id+' misses fence '+g.num);assert.ok(go-was<70,c.id+' has '+Math.round(go-was)+' m of sand before '+g.num);was=go}
+  let k=0
+  for(const row of d.lines){const s=stations(row);row.forEach((f,i)=>{if(i)assert.ok(Math.abs(len(jumps[k+i].p,jumps[k].p)-s[i])<1e-6&&Math.abs(s[i]-s[i-1]-(row[i-1].l??0)-(f.more??0)-whole[f.strides!-1])<1e-9)});k+=row.length}
+  for(const q of [c,...shortened(c)?[cut(c)]:[]]){
+   assert.ok(q.route.every(([x,y])=>Math.abs(x)<half-3&&y<north-3&&y>-56),q.id+' leaves the ring')
+   assert.ok(q.route.every((p,i)=>!i||len(p,q.route[i-1])<1.1),q.id+' has a hole in the track');assert.ok(q.question)
+   for(const g of q.g)if(g.k){let n=0,inside=false;for(const p of q.route){const near=len(p,g.p)<4.4;if(near&&!inside)n++;inside=near}assert.equal(n,1,q.id+' passes fence '+g.num+' once')}
+   for(const x of [false,true]){const h=raised(q,130,x);assert.equal(courseAt(site,h.id),h,h.id)}
+  }
+  // Whoever wants to win the jump-off has a turn to dare.
+  if(shortened(c))assert.ok(shortWays(c,cut(c)).some(q=>q.metres>3),c.id+' offers no choice')
+ }
+ assert.ok(goldTime(four[3],0)>60)
+ const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),rides=[]
+ for(const id of ['masters'+site,'gp'+site+'mh130','masters'+site+'sjh120','a']){
+  const c=visit(courseAt(site,id)!,site,1,true),run=new Run(wasm,c,1,0);while(!run.finished&&run.s[0]<c.limit*132){const m=empty();m[6]=0;if(run.s[0]<3)m[5]=1;run.step(m)}
+  rides.push(run.finish())
+ }
+ // The short course: under fifty seconds, found again by its name, two turns to dare.
+ const quick=dash(site)
+ if(quick){assert.equal(courseAt(site,quick.id),quick);assert.equal(courseAt(site,quick.id+'h120x'),raised(quick,120,true));assert.ok(quick.len<250&&!four.includes(quick));assert.ok(shortWays(quick,quick).filter(q=>q.metres>3).length>1)
+  assert.ok(quick.route.every(([x,y])=>Math.abs(x)<half-3&&y<north-3&&y>-56))}
+ assert.ok(!four.some(c=>formerly(site).some(q=>q.id===c.id)))
+ const save=checked({...fresh(),rides});save.rides.forEach((r,i)=>{assert.equal(hash(r.c),rides[i].hash);const shown=new Run(wasm,r.c,r.horse,0,0,0,r);shown.seek(r.ticks);assert.equal(shown.s[27],rides[i].result.score)})
+}
+// The six bars stand inside a small ring too, with room to pull up behind the last.
+for(const north of [undefined,...new Set(Object.values(floors).map(q=>q.north))]){
+ const c=sixbars(165,north),last=c.g.at(-2)!.p[1]
+ assert.equal(courseAt(5,c.id),c)
+ if(north!==undefined)assert.ok(last<=north-14&&c.route.at(-1)![1]<=north-7&&c.spawn[1]>-59,c.id)
+}
+assert.equal(courseAt(5,'bars165n77'),undefined);assert.equal(sixbars(165).route[0][1],-47)
+console.log('ok drawn courses')
