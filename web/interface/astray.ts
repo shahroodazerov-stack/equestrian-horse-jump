@@ -11,7 +11,7 @@ export type Asks={turn:0|Way,back:boolean} // back: he ran past it, and 0 is str
 const {abs,hypot,atan2}=Math
 // How far beside the line counts, in the ring and in the country, and for how long. Whoever
 // steers for the first time, or has not touched the reins yet, is told sooner.
-const far=[4.5,10],patience=4.5,near=[2.5,6],soon=.8
+const far=[4.5,10],patience=4.5,near=[2.5,4],soon=.8
 // The sand on which he can turn, from the middle, and the most and the least room before a fence.
 // How far beside its line he goes back, for half a circle on to it. A gallop needs more.
 const sand=[37,51],most=13,least=6,wide=[13,24]

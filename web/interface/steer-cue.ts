@@ -1,5 +1,5 @@
 // The words for a horse that has left his line, web/interface/astray.ts, and for the first
-// round that somebody steers himself. They stand over the strap, in the place of the next aid.
+// round that somebody steers himself. They stand where the trainer speaks in the lessons.
 import {label,type Course} from '../../content/courses'
 import {Happens} from '../../content/ride-events'
 import {tr} from '../../content/text'
@@ -25,18 +25,19 @@ export function sees(run:Run){
  // Eight times a second is often enough.
  if(s[0]%15)return
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
- if(!began&&s[5]>=3)began=s[0]
+ if(!began&&s[4]>1.5)began=s[0]
  if(watch.off)beside.set(run.rec,watch.off)
 }
 export function past(e:RideEvent,run:Run){
  if(e.type===Happens.Refusal&&e.side&&e.index===run.s[24])watch.ranOut(e.side)
  else if(e.type===Happens.TakeOff||e.type===Happens.Landing)watch.jumped()
 }
-const way=(turn:-1|1,to:string)=>turn<0?hint('left')+tr`Turn left to ${to}`:hint('right')+tr`Turn right to ${to}`
-export function steerCue(c:Course,g:Course['g'][number]):[string,string]|undefined{
+const way=(turn:-1|1,g:Course['g'][number])=>!g.k?turn<0?hint('left')+tr`Turn left, to the flags`:hint('right')+tr`Turn right, to the flags`:turn<0?hint('left')+tr`Turn left to fence ${label(g)}`:hint('right')+tr`Turn right to fence ${label(g)}`
+export function steerCue(c:Course,g:Course['g'][number]):string{
  const run=app.run,s=run.s,take=run.follow?'':hint('line')
- if(asks?.back)return ['',(asks.turn?hint(asks.turn<0?'left':'right'):'')+tr`Past ${label(g)}. Ride back and jump it`]
- if(asks?.turn&&!run.follow)return ['',way(asks.turn,label(g))+(take?'&emsp;'+take+tr`Follow the line`:'')]
+ if(asks?.back)return (asks.turn?hint(asks.turn<0?'left':'right'):'')+tr`Past fence ${label(g)}. Ride back and jump it.`
+ if(asks?.turn&&!run.follow)return way(asks.turn,g)+(take?'&emsp;'+take+tr`Follow the line`:'')
  // The first time that the reins are his own.
- if(fresh&&!run.follow&&began&&s[0]-began<720&&watch.steered<.5&&c.mode!==1)return ['',hint('left')+hint('right')+tr`You steer`]
+ if(fresh&&!run.follow&&began&&s[0]-began<720&&watch.steered<.5&&c.mode!==1)return hint('left')+hint('right')+tr`You steer now.`
+ return ''
 }

@@ -5,17 +5,17 @@ import './test-plan.css'
 import type {P} from '../../content/courses'
 import type {Judge} from '../dressage'
 import {letters} from '../venue/kit'
-const k=3.3,edge=17,W=20*k+2*edge,H=60*k+2*edge
+const k=3.3,edge=20,em=12.5,W=20*k+2*edge,H=60*k+2*edge
 const px=([x,y]:readonly number[]):[number,number]=>[edge+(x+10)*k,H-edge-y*k]
 const trace=(way:readonly P[])=>way.map(p=>px(p).map(v=>v.toFixed(1)).join(' ')).map((p,i)=>(i?'L':'M')+p).join('')
 // Beside the boards: the letters stand outside, those of the centre line on it.
-const named=letters.map(([t,x,y])=>{const side=Math.abs(x)>8,[a,b]=px([side?Math.sign(x)*10:x,Math.min(60,Math.max(0,y))]);return {t,a:side?a+Math.sign(x)*9:a,b:side?b:y>58?b-9:y<2?b+9:b,mid:!side&&y>2&&y<58}})
+const named=letters.map(([t,x,y])=>{const side=Math.abs(x)>8,[a,b]=px([side?Math.sign(x)*10:x,Math.min(60,Math.max(0,y))]);return {t,a:side?a+Math.sign(x)*11:a,b:side?b:y>58?b-11:y<2?b+11:b,mid:!side&&y>2&&y<58}})
 let of:unknown,at=-1
 export function testPlan(j:Judge,s:Float32Array,goal:string){
  const box=document.getElementById('radar');if(!box)return
  if(of!==box||!box.firstChild||!box.querySelector('.court')){
   of=box;at=-1
-  box.innerHTML=`<svg class="court" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="width:${(W/20).toFixed(2)}em;height:${(H/20).toFixed(2)}em"><rect x="${edge}" y="${edge}" width="${20*k}" height="${60*k}"/>${named.filter(q=>!q.mid).map(q=>`<text data-letter="${q.t}" x="${q.a.toFixed(1)}" y="${(q.b+3.6).toFixed(1)}">${q.t}</text>`).join('')}<path class="then under"/><path class="then"/><path class="ahead under"/><path class="ahead"/><g class="dot"><circle r="8"/><circle r="5.4"/></g></svg>`
+  box.innerHTML=`<svg class="court" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="width:${(W/em).toFixed(2)}em;height:${(H/em).toFixed(2)}em"><rect x="${edge}" y="${edge}" width="${20*k}" height="${60*k}"/>${named.filter(q=>!q.mid).map(q=>`<text data-letter="${q.t}" x="${q.a.toFixed(1)}" y="${(q.b+4.6).toFixed(1)}">${q.t}</text>`).join('')}<path class="then under"/><path class="then"/><path class="ahead under"/><path class="ahead"/><g class="dot"><circle r="8"/><circle r="5.4"/></g></svg>`
  }
  if(at!==j.index){
   at=j.index

@@ -117,6 +117,8 @@ export function updateHud(){
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
  if(live&&app.lessonAt>=0)trainer.hear(call)
+ // Where the trainer speaks in the lessons stands which way to go when he has left the line.
+ const lost=marks&&g&&!j&&app.lessonAt<0?steerCue(app.course,g):''
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
  const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?cue[0]?hint(cue[0])+cue[1]:`<span class="said">${cue[1]}</span>`:''
@@ -124,8 +126,8 @@ export function updateHud(){
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
- const note=performance.now()<app.noticeUntil?app.modeHint:ofHorse(spoken(call))
- if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!call&&performance.now()>=app.noticeUntil)}
+ const note=performance.now()<app.noticeUntil?app.modeHint:lost||ofHorse(spoken(call))
+ if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!(call||lost)&&performance.now()>=app.noticeUntil)}
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
  const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan
@@ -181,7 +183,7 @@ function testCue():[string,string,boolean?]|undefined{
  let cue:[string,string]=['',spoken(j.m.aid)]
  // Too far from the letter nobody counts, so he is told to go back to it.
  const past=j.still&&figureFree(j.m.special)?(s[1]-j.m.path[0][0])*Math.sin(s[3])+(s[2]-j.m.path[0][1])*Math.cos(s[3]):0
- if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:past>(j.revision<4?1.7:4.8)?[input.device==='pad'?'back':'down',tr`Hold to step back to X`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
+ if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:past>9?['',tr`Past X. Ride round and halt there`]:past>(j.revision<4?1.7:4.8)?[input.device==='pad'?'back':'down',tr`Hold to step back to X`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
  const own=input.saddle()?.test,figure=j.m.special
  if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold · Piaffe ${n} s`]}
  if(own&&(!j.still||figure===1&&s[45]!==1)){
@@ -222,7 +224,7 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
 }
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=app.run.s,xc=app.course.mode===2,timed=challenge(app.course)
- if(app.run.version>=realAids)return (app.lessonAt<0?steerCue(app.course,g):undefined)??aidCue(g)
+ if(app.run.version>=realAids)return aidCue(g)
  if(!(s[2]>-61||xc))return
  const long=input.held.has('long')||input.triggers>.5,held=long?1:input.held.has('short')?-1:0
  if(eyeOf!==app.run){eyeOf=app.run;eyes=new Eye()}
