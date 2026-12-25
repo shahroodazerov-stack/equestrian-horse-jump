@@ -45,8 +45,9 @@ export const seat={
  steady:.10,       // how much of the nod of the horse the eyes let through
  // With reduced motion it is the same picture, but nothing of the stride is in it. Before a fence he
  // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything, and
- // goes forward by `goes`, as he folds: from behind his shoulders one saw both sleeves end.
- calm:{up:2.47,soft:22,stands:.12,goes:.22,slow:5}
+ // goes forward by `goes`, as he folds: from behind his shoulders one saw both sleeves end. With .22 they still did for a
+ // tenth of a second over each fence, 4% high, and with .30 the cloth is gone for more than a tenth of the round.
+ calm:{up:2.47,soft:22,stands:.12,goes:.27,slow:5}
 }
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
