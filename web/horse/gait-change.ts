@@ -3,16 +3,15 @@
 // 5 m/s as well as at 3. A back of half a ton does neither. The waves of the old gait run out in the first
 // steps of the new one, each on its own clock, while the new ones come in, and both are nought where they begin.
 //
-// For that the picture has to know when the change was and out of which gait. From version 30 on the core of the ring says so
+// For that the picture has to know when the change was and out of which gait. From version 30 on the core says so
 // (St.Changed and St.Before). Before that it is counted: whoever draws a ride tick by tick sees the change itself, and what
 // has been seen once is kept with the ride, so that a replay, slow motion and a step back show the same horse. After a
 // leap into the middle of a stride nobody knows, and until the next one begins the slow beat of the first stride has to say it (gait-trunk.ts).
 import {clip} from '../mesh'
-import {St} from '../../content/ride-events'
+import {St,tells} from '../../content/ride-events'
 import {Dev} from '../ride/core'
 import type {Gaits} from './gait-trunk'
-// The core of the dressage has numbers of its own: 31 is what 29 was, and does not say it.
-export const told=30,tells=(version:number)=>version>=told&&version!==31
+export const told=30 // the first that does, see tells
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Seconds until the old gait has run out of his back: about half a stride.
 const lasts=.32

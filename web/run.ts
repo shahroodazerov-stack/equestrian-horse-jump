@@ -269,7 +269,7 @@ export class Run{
    }
    this.collected=s[0]
   }
-  if(judge)judge.update(s,!!(cmd[5]&8),!!(cmd[5]&128))
+  if(judge)judge.update(s,!!(cmd[5]&8),!!(cmd[5]&128),cmd[6])
   if(s[0]%240===0)this.checkpoint()
  }
  // Fence i at another height from this tick on, for the horse, for the poles and for the

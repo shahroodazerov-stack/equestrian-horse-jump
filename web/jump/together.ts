@@ -5,13 +5,13 @@
 // top, folds tight, lands without a jolt and goes on with a long neck and both ears in front. When nothing
 // fitted he is flat and stiff in the neck. Between the two nothing changes.
 import {clip} from '../mesh'
-import {St} from '../../content/ride-events'
+import {St,tells} from '../../content/ride-events'
 import type {Mood} from '../horse/reactions'
 
-export const since=30,TOGETHER=189,WEIGHT=St.Weight // of the state
+export const TOGETHER=189,WEIGHT=St.Weight // of the state
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // 1 is a jump one remembers, 0 one like any other, -1 one where nothing fitted. Rides before that know nothing of it.
-export const freed=(s:ArrayLike<number>,version:number)=>version<since?0:smooth((s[TOGETHER]-.42)/.40)-smooth((.32-s[TOGETHER])/.30)
+export const freed=(s:ArrayLike<number>,version:number)=>!tells(version)?0:smooth((s[TOGETHER]-.42)/.40)-smooth((.32-s[TOGETHER])/.30)
 // Half a second behind a fence stands the next one, and there the blow of the landing becomes the spring of the take-off: what
 // is left of it runs out as he gets ready. It was cut off in one tick, and his head flew up by 11 cm. ready: 0 to 1.
 export const goesInto=(ready:number,t:number)=>t<.1?1:1-smooth((ready-.05)/.80)

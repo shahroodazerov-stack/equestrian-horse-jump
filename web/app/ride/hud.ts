@@ -27,7 +27,7 @@ import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
-import {Coach,type Aid} from '../../interface/court-cue'
+import {Coach,Halting,type Aid} from '../../interface/court-cue'
 import {Linger} from '../../interface/linger'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
@@ -176,12 +176,12 @@ function above(limit:number):Line|undefined{
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 // The keys of the aids that the coach of a dressage test names, web/interface/court-cue.ts.
 const presses:Record<Aid,string>={legs:'jump',reins:'collect',back:'down',forward:'up',lead:'lead',left:'left',right:'right',legL:'latL',legR:'latR',reinL:'short',reinR:'long'}
-let coachOf=new Coach(),coached:unknown,halting=-1
+let coachOf=new Coach(),halting=new Halting(),coached:unknown
 const figureFree=(special:number)=>special!==1
 function testCue():[string,string,boolean?]|undefined{
  const s=app.run.s,j=app.run.judge!
  if(j.done)return
- if(coached!==app.run){coached=app.run;coachOf=new Coach();halting=-1}
+ if(coached!==app.run){coached=app.run;coachOf=new Coach();halting=new Halting()}
  let cue:[string,string]=['',spoken(j.m.aid)]
  // Too far from the letter nobody counts, so he is told to go back to it.
  const past=j.still&&figureFree(j.m.special)?(s[1]-j.m.path[0][0])*Math.sin(s[3])+(s[2]-j.m.path[0][1])*Math.cos(s[3]):0
@@ -194,8 +194,7 @@ function testCue():[string,string,boolean?]|undefined{
   const told=coachOf.ask(s,j)
   cue=['',told?told.aids.map(k=>hint(presses[k])).join('')+told.text:figure?'':cue[1]]
  }else if(s[6]!==j.m.gait&&!j.still)cue=[s[6]<j.m.gait?'up':'down',gait[j.m.gait]]
- // Once he has been asked to halt it stays, or the page would send him on again while he slows down.
- if(!j.still&&j.moves[j.index+1]?.gait===0&&(halting===j.index||j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))){halting=j.index;cue=['halt',tr`Halt at X`]}
+ if(halting.shows(s,j))cue=['halt',tr`Halt at X`]
  return [cue[0],cue[1],j.still&&figure!==1&&j.hold>=j.holdGoal]
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
