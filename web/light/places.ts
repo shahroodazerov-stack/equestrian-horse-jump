@@ -120,13 +120,13 @@ export const spots:Record<string,Spot>={
  // Eight in the evening in July: the sun stands low over the sea on the right, the sky over the lighthouse is
  // pink and mauve, and so is what comes down from it: the light on grass, sand and horse has the rose of the sky, and the
  // shade its mauve. The camera leaves it. It took the pink out before, and the ring lay under that sky on a grey afternoon.
- falsterbo:{plate:7,turn:-24,sun:[78,17],rig:day(5.4,[1.16,.95,.93],1.20,1.50,.0006,{pale:-1}),clouds:false,row:'late',mood:{open:1.03,contrast:1.18,leaf:.06,balance:[1.005,1,1]}},
+ falsterbo:{plate:7,turn:-24,sun:[78,17],rig:day(5.4,[1.09,.99,.92],1.20,1.50,.0006,{pale:-1}),clouds:false,row:'late',mood:{open:1.03,contrast:1.18,leaf:.40,balance:[.97,1.01,1.02]}},
  // Half past eight in the morning in February, without a cloud: a washed blue that is deep high up, white walls and
  // red roofs in hard clean light from the right, and every palm lays its whole length over the sand.
  wellington:{plate:16,turn:0,sun:[98,26],rig:day(5.8,[1.09,1,.86],.95,1.36,.0006,{polar:.5}),clouds:false,mood:{fill:.42,contrast:1.20}},
  // Half an hour after sunrise. The first sun comes over the ocean from the right onto the pastel fronts,
  // the sky is peach on its side and turquoise above them, and the neon is still lit.
- miami:{plate:29,turn:8,sand:[.69,.69,.695],sun:[66,18],rig:day(5.0,[1.17,1,.80],1.25,1.44,.0006,{pale:-1,relief:.85}),clouds:false,row:'late',lamps:true,mood:{open:1.16,sky:.80}},
+ miami:{plate:29,turn:8,sand:[.69,.69,.695],sun:[66,18],rig:day(5.0,[1.10,1,.88],1.25,1.44,.0006,{pale:-1,relief:.85}),clouds:false,row:'late',lamps:true,mood:{open:1.16,sky:.80,balance:[.97,1,1.04]}},
  // Nine in the morning in September, the north wind of a clear fall day: small white cumulus sails behind the
  // towers, the sun comes from behind on the right, and each of them has a bright front and a dark side. The paint
  // of its sand is a little yellow, seen best from the saddle.
@@ -137,9 +137,9 @@ export const spots:Record<string,Spot>={
  // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
  // at their feet, and the sun has broken through on the left and lies on the whole ring: gold on sand that is nearly dry.
  rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.66,.65,.64],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
- // Six in the evening in October. The sun goes down on the left behind him, amber in the haze of the river, the lanterns
- // are lit, and one colour rules: the red of pavilion, roofs and lanterns on gold. The jacket and the sky between the towers answer.
- shanghai:{plate:28,turn:0,sun:[-104,13],rig:day(4.9,[1.17,.99,.78],1.05,1.50,.0014,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.70,.71,.82],mood:{contrast:1.16,sky:.78,cool:.05}},
+ // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
+ // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
+ shanghai:{plate:28,turn:0,sun:[-104,24],rig:day(5.4,[1.09,1,.88],1.20,1.44,.0009,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.80,.85,1.02],mood:{contrast:1.16,sky:.78,balance:[.97,1,1.04]}},
  // Clear winter noon.
  tokyo:{plate:2,sun:[104,30],rig:day(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
  // Dry heat at five in October, a brassy sun on the left behind him. The shells of the opera have a side in the light and
@@ -157,7 +157,7 @@ export const spots:Record<string,Spot>={
  cascais:{veil:.05,plate:35,turn:-187,sun:[112,31],rig:day(5.2,[1.05,1,.92],1.35,1.36,.0014,{mist:.20}),clouds:false,low:[.0020,6],row:'broken',mood:{sky:.74,contrast:1.20}},
  // Two hours before sunset in March, the wind off the strait. Streaks of cloud on slate stand behind the hill,
  // and the white village before them is the brightest thing far and wide. It throws the sun back into the ring.
- vejer:{plate:35,turn:172,sun:[84,25],rig:day(5.8,[1.13,1,.81],1.0,1.38,.0010,{pale:-1}),clouds:false,round:[.34,.29,.22],mood:{fill:.44,contrast:1.18,sky:.94}},
+ vejer:{plate:35,turn:172,sun:[84,25],rig:day(5.8,[1.07,1,.90],1.0,1.38,.0010,{pale:-1}),clouds:false,round:[.34,.29,.22],sand:[.77,.79,.86],mood:{fill:.44,contrast:1.18,sky:.94}},
  // The evening of the final in September: the sun comes from the right behind him, where no stand is, so the start and the first line
  // lie in it, and the brick arches on the left burn. The iron lamps are lit.
  // The camera is set a little to the green and the blue: a lawn in the last sun is gold and green, not khaki.
@@ -195,7 +195,7 @@ export const evenings:Record<string,Spot>={
  sydney:{plate:29,sun:[-72,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.86}},
  // Half past nine in June. The sun is almost behind him and has gone from half of the sand: both towers burn
  // brick red against a sky of rose and mauve, and his shadow runs ahead of him into the shade.
- stockholm:{plate:37,sun:[-147,13],rig:s(5.2,[1.29,.97,.60],1.0,1.54,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[.675,.71,.705],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
+ stockholm:{plate:37,sun:[-147,13],rig:s(5.2,[1.19,.99,.76],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[.675,.71,.705],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
  // The sun goes down in the strait. Rose clouds stand over the windmills and the white village turns the colour of
  // cream; the long house on the right already lays its shade over a part of the ring.
  vejer:{plate:42,sun:[108,15],rig:s(4.8,[1.26,.98,.66],1.05,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,round:[.34,.27,.18],mood:{open:1.08,cool:.05,sky:.88}},
@@ -271,7 +271,7 @@ export function veilOf(c:Course){
 }
 // The sand of a place stays the same on a grey day and in the evening.
 // Under white lamps it is the same sand without the yellow of the sun.
-const underLamps:Three=[.97,1,1.12]
+const underLamps:Three=[1.09,1.17,1.5]
 export const sandAt=(c:Course):Three=>{
  const sand=spotFor(c)?.sand??(c.mode===1||c.mode===2?undefined:spotOf(c.circuit?.site??0)?.sand)??sandTone
  return c.circuit?.floodlights?sand.map((v,i)=>v*underLamps[i]) as Three:sand

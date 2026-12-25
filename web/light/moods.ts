@@ -43,7 +43,7 @@ export const moods={
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
  // The dark behind the ring opens the meter as far as it goes, and sand was as light as at noon.
- lamps:  row(.36, .50, .020, .06, 0,   .18, 1.14,   1.0,   .69,  1,   true_),
+ lamps:  row(.36, .50, .020, .06, 0,   .18, 1.14,   1.0,   .82,  1,   true_),
  // The iris makes the sand of a hall as light as that of noon, whatever its paint. Stopped down,
  // the ring is white under its lamps and the public sits in the dark.
  final:  row(.30, .50, .020, .06, 0,   0,   1.12,   1.02,  .80,  1,   true_),
