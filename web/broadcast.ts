@@ -324,11 +324,22 @@ const focusShader=`
 // and a rein took the movement of the neck behind it and faded away.
 // Loose hair has none of its own and takes that of the skin it grows on.
 const carried=/^(Short hair|whiskers|wisps|Tail strands|Rider (strand|locks))$/
+// Only where the corners are and which bones hold them.
+function jointly(list:T.BufferGeometry[]){
+ const g=new T.BufferGeometry(),count=list.reduce((n,q)=>n+q.attributes.position.count,0),at=new Float32Array(count*3),bone=new Uint16Array(count*4),hold=new Float32Array(count*4),index:number[]=[];let from=0
+ for(const q of list){
+  const {position:p,skinIndex:b,skinWeight:w}=q.attributes
+  for(let i=0;i<p.count;i++){const k=from+i;at[k*3]=p.getX(i);at[k*3+1]=p.getY(i);at[k*3+2]=p.getZ(i);for(let j=0;j<4;j++){bone[k*4+j]=b.getComponent(i,j);hold[k*4+j]=w.getComponent(i,j)}}
+  const {start,count:n}=q.drawRange,all=q.index?q.index.count:p.count;for(let i=start;i<Math.min(all,start+n);i++)index.push(from+(q.index?q.index.getX(i):i))
+  from+=p.count
+ }
+ return g.setAttribute('position',new T.BufferAttribute(at,3)).setAttribute('skinIndex',new T.BufferAttribute(bone,4)).setAttribute('skinWeight',new T.BufferAttribute(hold,4)).setIndex(count>65535?new T.Uint32BufferAttribute(index,1):new T.Uint16BufferAttribute(index,1))
+}
 export function motion(){
  const field=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,colorSpace:T.LinearSRGBColorSpace}),scene=new T.Scene()
  scene.matrixWorldAutoUpdate=false
  const clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()}
- type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture,last?:T.BufferAttribute}
+ type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture,last?:T.BufferAttribute,joined?:T.BufferGeometry}
  let parts:Part[]=[],of:T.Object3D|undefined,and:T.Object3D|undefined
  const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false,suit?:Sleeve)=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(suit?{SUIT:''}:{}),...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{})},
   uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null},...suit},
@@ -389,7 +400,7 @@ export function motion(){
  const shown=(o:T.Object3D)=>{for(let q=o.parent;q&&q!==of;q=q.parent)if(!q.visible)return false;return true}
  const release=()=>{
   for(const p of parts){
-   (p.twin.material as T.Material).dispose();p.bones?.dispose();scene.remove(p.twin)
+   (p.twin.material as T.Material).dispose();p.bones?.dispose();p.joined?.dispose();scene.remove(p.twin)
    // Its points belong to the strap. Only the last ones are ours.
    if(p.last){p.twin.geometry.deleteAttribute('position');p.twin.geometry.deleteAttribute('core');p.twin.geometry.setIndex(null);p.twin.geometry.dispose()}
   }
@@ -399,6 +410,9 @@ export function motion(){
  const follow=(root:T.Object3D,second?:T.Object3D)=>{
   if(of===root&&and===second)return false
   release();of=root;and=second
+  // The saddlery hangs on the same bones and shows no colours here: its seven parts are one thing, drawn once.
+  const sets=new Map<T.Skeleton,T.SkinnedMesh[]>()
+  for(const r of [root,second])r?.traverse(o=>{if(o instanceof T.SkinnedMesh&&/^Tack /.test(o.name)&&!o.userData.sleeve&&!o.userData.whole&&![o.material].flat()[0].transparent){const at=sets.get(o.skeleton);if(at)at.push(o);else sets.set(o.skeleton,[o])}})
   for(const r of [root,second])r?.traverse(o=>{
    if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||carried.test(o.name)||[o.material].flat()[0].transparent&&!o.userData.through)return
    const anchor=new T.Matrix4()
@@ -412,16 +426,18 @@ export function motion(){
     }
     const twin=new T.Mesh(shape,material(anchor,undefined,laid,laid&&!!o.geometry.attributes.core))
     twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
-    scene.add(twin);parts.push({own:o,twin,anchor,last});return
+    twin.name='Movement of '+o.name;scene.add(twin);parts.push({own:o,twin,anchor,last});return
    }
+   const set=sets.get(o.skeleton),joined=set&&set.length>1&&set.includes(o)?o===set[0]?jointly(set.map(q=>q.geometry)):null:undefined
+   if(joined===null)return
    const source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
    const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
-   const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones,false,false,o.userData.sleeve))
+   const twin=new T.SkinnedMesh(joined??o.userData.whole??o.geometry,material(anchor,bones,false,false,o.userData.sleeve))
    // three only sorts by it, and would bend every corner by its bones for that in the first picture of the ride.
    if(!twin.geometry.boundingSphere)twin.geometry.computeBoundingSphere();twin.boundingSphere=twin.geometry.boundingSphere!.clone()
    twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
-   scene.add(twin);parts.push({own:o,twin,anchor,bones})
+   twin.name='Movement of '+o.name;scene.add(twin);parts.push({own:o,twin,anchor,bones,joined})
   })
   thrifty(scene)
   return true

@@ -17,6 +17,7 @@ import {living,swardLight,tussockShader} from './nature/tussock'
 import {mireShader} from './nature/mire'
 import {ringKeep} from './nature/gneiss'
 import {churnShader,heldShader,keepsAt,lieMap,trackShader,treads,weather} from './nature/track'
+import {laidMap,laidShader} from './nature/treads'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
 // Colour and slopes of twelve scans.
@@ -37,6 +38,8 @@ const needles:Record<string,readonly [number,number,number,number]>={alps:[.134,
 // Dew: how much of the night is still on the grass. It lies longest where the land is hollow, and the horses of this morning have
 // drawn a dark line through it.
 const dews:Record<string,number>={alps:.55,bluegrass:.80,blossom:.60,jungle:.50,autumn:.60,heather:.35}
+// Soil that has a colour of its own, in linear light: the red laterite of Rio, and the pale dust of tufa in the Alban hills.
+const soils:Record<string,readonly [number,number,number]|undefined>={jungle:[.212,.057,.0205],lavender:[.205,.163,.108]}
 const N=64,LOD=[1,2,4,8]
 // A graphics card reads sixteen pictures in one shader, shadow maps and all, and the ground had come to eighteen: on
 // a real card it would not have started. Four small sheets that tile and are of one size lie in one picture now:
@@ -72,15 +75,16 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
  const own_ground=burnt?`{float l_=99.;${seg(burnt.from+4,burnt.to-4)}if(l_<34.){float a_=noise(q*.23+7.)*.5+noise(q*.9+2.)*.3+n1*.2,ash_=smoothstep(2.9,4.9,l_+3.2*(mid-.5))*smoothstep(31.,21.,l_+7.*(noise(q*.17)-.5))*(1.-shore)*(1.-rock)*(1.-worn);
      vec3 burnt_=mix(vec3(.030,.026,.023),vec3(.115,.108,.100),smoothstep(.42,.66,a_))*(.55+.9*noise(q*7.3))*(1.-.35*smoothstep(.55,.8,noise(q*23.)));float back_=smoothstep(.56,.70,noise(q*.55+40.)*.6+noise(q*2.7+8.)*.4);col=mix(col,mix(burnt_,vec3(.070,.105,.030)*(.6+.8*n1),.62*back_),.90*ash_);g_*=1.-.75*ash_;cavity=mix(cavity,.9,.5*ash_);}}`
   :ring?`{float l_=distance(q,vec2(${ring.x.toFixed(2)},${(-ring.v).toFixed(2)})),in_=smoothstep(${ring.r.toFixed(1)},${(ring.r*.72).toFixed(1)},l_+5.*(mid-.5))*g_;col=mix(col,vec3(.055,.075,.022)*(.55+.55*noise(q*3.1)+.5*noise(q*11.)),.78*in_);}`:''
- const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
+ const own_soil=soils[r.c.land!],m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=own_soil?own_soil.map(v=>v.toFixed(3)).join():(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
-  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)*(r.c.land==='alps'?.84:1)},focus,clock,breath,pack_:{value:packed()},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
+  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)*(r.c.land==='alps'?.84:1)},focus,clock,breath,pack_:{value:packed()},laidMap:{value:laidMap(r)},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
-  s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
-  s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock,sheen_;
+  // The tiles of a batch stand where they stand. Without a place for each of them the shader reads two pictures fewer.
+  s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <batching_pars_vertex>','').replace('#include <batching_vertex>','#ifdef USE_BATCHING\n mat4 batchingMatrix=mat4(1.);\n#endif').replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
+  s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_,laidMap;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock,sheen_;
    ${low?'#define PLAIN':''}
-   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${heldShader}${churnShader(wild?r.c.land:undefined)}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}
+   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${heldShader}${laidShader}${churnShader(wild?r.c.land:undefined)}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity,still_,sward_=0.,lean_=1.,high_=.5,mire_=0.,leaves_=0.;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
@@ -117,17 +121,25 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     // No mower drives along the side of a bank.
     {float side=1.-smoothstep(.06,.19,tilt+.13*(noise(q*.83+3.)-.5)+.07*(n1-.5));mown*=side;kept.w*=side;}
     sumC=vec3(0.);sumN=vec2(0.);sumW=sumA=1e-4;${wild?.hang?'float hang_=0.,sageK=0.,sageS=0.;vec3 sage_=vec3(0.);':''}
+    // How the ground lies here against that around it: metres above it, on a crest more than nothing.
+    ${sandy||r.c.land==='lavender'?`float rise_;{vec2 e_=${sandy?'8.':'17.'}/(box.zw*cells/(cells-1.)),u_=(uv*(cells-1.)+.5)/cells;rise_=hl.r-.25*(texture2D(relief_,u_+vec2(e_.x,0.)).r+texture2D(relief_,u_-vec2(e_.x,0.)).r+texture2D(relief_,u_+vec2(0.,e_.y)).r+texture2D(relief_,u_-vec2(0.,e_.y)).r);}`:''}${r.c.land==='lavender'?'dip_=clamp(-rise_*2.2,-1.,1.);':''}
     // One meadow, one green (nature/tussock.ts). What is smaller than ten metres is grass and not colour.
-    vec3 grass=meadowAt(q,rich,pale,tilt),green_=grass;float churn_=churnAt(q,${wild?'texture2D(lieMap,uv).a':'1.'},wood),fine2_=noise(q*9.7)*.55+noise(q*23.)*.45,ribbon_=ribbonAt(q,route)*(1.-.8*mown);
+    vec3 grass=meadowAt(q,rich,pale,tilt),green_=grass;vec4 laid_=laidAt(texture2D(laidMap,uv),q,route);laid_.x*=1.-.35*mown;
+    // How far from the middle of the forty, in metres. Where nobody rode it is as far as the way.
+    float churn_=churnAt(q,laid_.y*(1.-mown),wood),fine2_=noise(q*9.7)*.55+noise(q*23.)*.45,ribbon_=laid_.x,off_way=${sandy?'route':'mix(route,abs(laneU_)*1.22,step(abs(laneU_),2.9)*step(route,5.))'};
     // Beside the lens it is the blades themselves that lie flat; what one sees between them stays dark.
     grass=bruised(grass,ribbon_*smoothstep(3.,14.,d));
+    // Laid grass has two sides. Looked at the way they galloped it turns its broad back to the lens and is light, against it one
+    // looks between the leaves and it is dark; and with a low sun behind them it shines.
+    float along_=dot(normalize(q-cameraPosition.xz),laid_.zw),sunward_=dot(laid_.zw,normalize(sunAt.xz));
+    grass*=1.+ribbon_*smoothstep(2.,12.,d)*(.17*along_+.08*along_*sunward_);
     float rock=smoothstep(${(.40-.16*b.hills.crag).toFixed(3)},${(.52-.16*b.hills.crag).toFixed(3)},tilt+.16*(n1-.5)+.05*(big-.5));
     float shore=smoothstep(-.62,-.10,depth+.34*(n1-.5)),worn=0.,verge=0.,over=9.,fine=0.,torn=-1.;
     // The track: bare in the middle, with grass creeping back in.
-    {float fine_=1.-smoothstep(18.,60.,d),tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.62+noise(q*1.7+13.)*.38,edge=.60+.80*churn_+.60*noise(q*.17)+(.45+.55*churn_)*(tear-.5)+.20*(mid-.5);over=route-edge-.08;fine=fine_;
+    {float fine_=1.-smoothstep(18.,60.,d),tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.62+noise(q*1.7+13.)*.38,edge=edgeAt(q,churn_)+(.45+.55*churn_)*(tear-.5)+.20*(mid-.5);over=off_way-edge-.08;fine=fine_;
      // Bare where most of them galloped. Turf holds on in islands. The fringe is wide here, and the relief of both layers cuts it.
-     torn=tornAt(q,route,mid,fine_,${keepsAt(b.bare)},churn_);worn=smoothstep(mix(-.40,-.20,fine_),mix(.58,.30,fine_),torn)*.97;
-     worn=mix(worn,max(kept.w*(.55+.6*n1),worn*.45),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
+     torn=tornAt(q,off_way,mid,fine_,${keepsAt(b.bare)},churn_);worn=smoothstep(mix(-.40,-.20,fine_),mix(.58,.30,fine_),torn)*.97;
+     worn=mix(worn,max(kept.w*(.55+.6*n1),worn*${r.c.land==='jungle'?'.96':'.45'}),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
     vec2 out_=vec2(0.,1.);vec4 root_=vec4(0.);if(wood>.03&&d<70.){root_=rootAt(q)*(1.-smoothstep(45.,70.,d));}
     float leafy=${needle?['bluegrass','alps','heather','autumn'].includes(r.c.land!)?'max(littered(q,wood,n1),.75*root_.x)':'max(littered(q,wood,n1),.75*root_.x)':'smoothstep(.22,.62,wood+.30*(n1-.5))'}*(1.-${b.litter===layer.leaves?'.55':'.80'}*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
     // It has no edge: where it grows thin one sees single leaves and needles between the grass.
@@ -172,16 +184,28 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(1.14)'}*(.86+.28*mid),1.);
     float own_=${b.trail===layer.trail?'worn*(1.-shore)':'0.'};
     ${b.trail===layer.trail?`mire(own_,q,uv,px,py,depth,d,at3,sunAt,vec3(${soil})/means[${layer.trail}]*(1.02+.36*mid));`:`${b.trail===layer.turf?`float open_earth=smoothstep(.06,.50,torn)*smoothstep(.15,.6,churn_);lay(worn*open_earth*(1.-shore),${layer.trail},q,px,py,vec3(.132,.088,.052)/means[${layer.trail}]*(.94+.24*mid),1.);`:''}lay(worn*(1.-shore)${b.trail===layer.turf?'*(1.-open_earth)':''},${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.350,.316,.264)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);`}
-    vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);${wild?.hang?'\n    col=mix(col*(1.-sageS),sage_,sageK);cavity*=1.-.25*sageK;':''}
+    vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);${sandy?'':'slope_+=laid_.zw*vec2(-1.,1.)*.20*ribbon_*g_;'}cavity=mix(sumA/sumW,1.,.6*away);${wild?.hang?'\n    col=mix(col*(1.-sageS),sage_,sageK);cavity*=1.-.25*sageK;':''}
     // Roots come out of the soil beside the trunk. Bark is grey where feet and rain have polished it.
     {float k=root_.y*(1.-worn)*(1.-mown);col=mix(col*(1.-.45*root_.x*(1.-root_.y)),vec3(.118,.098,.076)*(.55+.8*noise(q*vec2(19.,23.))),k*.85);slope_+=vec2(root_.z,-root_.w)*k*1.3;cavity*=1.-.40*root_.x*(1.-root_.y);}
+    ${r.c.land==='lavender'?`// Poppies stand in drifts as large as a room. Near him they are plants (wild.ts); beyond them the ground carries the red, head by
+    // head as long as a head is a point of the picture, and then as a breath of it over the straw.
+    {float drift_=smoothstep(.53,.65,noise(q*.034+19.)*.66+noise(q*.12+2.)*.34)*g_*(1.-mown)*(1.-.8*wood)*smoothstep(3.4,6.5,route)*smoothstep(15.,32.,d);
+     if(drift_>.01){float px_=max(length(dx3),length(dy3)),head_=smoothstep(.60,.70,noise(q*5.7+3.)*.5+noise(q*13.7)*.5);col=mix(col,vec3(.43,.036,.014)*(.8+.4*n1),drift_*mix(head_*.80,.15,smoothstep(.07,.45,px_)));}}`:''}
     ${b.bank===layer.sand?`{// Marram, where grass-tufts.ts lets it stand. Beside him the blades are there themselves; further off than they reach the
-     // ground carries their colour, in tufts with sand between them, or every dune beyond forty metres is a heap of sand.
-     float dune=smoothstep(.7,1.9,-depth)*smoothstep(12.,34.,d)*smoothstep(.35,.57,noise(q*.10+4.)*.55+noise(q*.42)*.45+.12*(big-.4))*(1.-worn)*smoothstep(5.5,10.5,route+2.*(n1-.5)),tuft_=noise(q*.9+21.)*.34+noise(q*2.3+5.)*.36+noise(q*6.7+2.)*.30;
-     // A tuft stands or it does not: where the stand grows thin there are fewer of them, and clean sand between, never sand with a breath of green.
-     float crop_=smoothstep(-.035,.035,tuft_-mix(.76,.36,dune)),far_=smoothstep(60.,190.,d);dune*=mix(crop_,.25+.75*crop_,far_);col=mix(col,mix(vec3(.205,.222,.122),vec3(.33,.290,.165),.65*mid)*(.62+.62*fine2_),dune*mix(.55,.86,smoothstep(12.,40.,d)));g_*=dune*.3;
-     // Wind ripples on dry sand.
-     float rip=sin(dot(q,vec2(1.1,.45))*19.+7.*noise(q*.55)+3.*noise(q*1.9));float ribs_=smoothstep(.15,.6,-depth)*smoothstep(.34,.56,noise(q*.16+3.))*(1.-smoothstep(9.,30.,d))*(1.-worn)*(1.-dune);slope_+=vec2(.20,.09)*rip*ribs_;col*=1.+.055*rip*ribs_;}`:''}
+     // ground carries them, tussock by tussock: a dark foot, a grey green crown with a light and a dark side, its shade on the sand,
+     // and clean sand between them. Only where a tussock is smaller than a point of the picture the stand melts into one tone.
+     vec2 L=normalize(sunAt.xz),W_=normalize(breath.xy);float lee_=dot(N.xz,W_),stand_=marramAt(q,rise_,lee_)*smoothstep(.7,1.9,-depth)*(1.-worn)*smoothstep(5.5,10.5,route+2.*(n1-.5)),foot_=max(length(dx3),length(dy3)),melt_=smoothstep(.28,.95,foot_),dune=stand_*smoothstep(10.,30.,d);
+     if(dune>.01){float tuss_=0.,dark_=0.,lit_=1.,hue_=.5;for(int i=0;i<3;i++){float size=i==0?1.45:i==1?.92:.60;vec2 z=(i==0?q:i==1?vec2(q.x*.8-q.y*.6,q.y*.8+q.x*.6):vec2(q.x*.28+q.y*.96,q.y*.28-q.x*.96)),l_=i==0?L:i==1?vec2(L.x*.8-L.y*.6,L.y*.8+L.x*.6):vec2(L.x*.28+L.y*.96,L.y*.28-L.x*.96);z=z/size+float(i)*7.3;vec2 c_=floor(z);float h=h2(c_+float(i)*3.7);if(h>stand_*(i==0?.80:.92))continue;
+       vec2 o=(fract(z)-.5-.34*(vec2(h2(c_+3.1),h2(c_+5.3))-.5))*size;float R=size*(.20+.13*h2(c_+8.)),rag_=.55*(noise(q*6.1)-.5)+.35*(noise(q*17.)-.5),l=length(o)/R+rag_,k=smoothstep(1.06,.70,l);
+       dark_=max(dark_,smoothstep(1.35,.55,length(o+l_*R*.95)/R+rag_*.6)*(1.-k));if(k>tuss_){tuss_=k;lit_=.74+.42*dot(o/R,l_)+.34*smoothstep(1.,.2,l);hue_=h2(c_+1.9);}}
+      vec3 crown_=mix(vec3(.150,.172,.088),vec3(.262,.236,.132),hue_*.8)*(.72+.56*fine2_),whole_=vec3(.176,.182,.098);
+      float share_=mix(tuss_,stand_*.74,melt_);col*=1.-.34*mix(dark_,stand_*.30,melt_)*dune/max(stand_,.01);col=mix(col,mix(crown_*lit_,whole_,melt_),share_*dune/max(stand_,.01)*.94);g_*=0.;slope_*=1.-share_;}
+     // The wind has combed the bare sand: ridges a hand apart across its way, long and gentle on its side and steep in the lee, that
+     // run into each other and end; and where the sand is coarse a second, wider swell under them.
+     {float bare_=smoothstep(.15,.6,-depth)*(1.-stand_*smoothstep(.0,.3,stand_))*(1.-worn)*smoothstep(2.4,5.2,route+1.6*(n1-.5)),wide_=(1.-smoothstep(22.,80.,d))*(1.-smoothstep(.16,.42,foot_)),fine3_=(1.-smoothstep(10.,30.,d))*(1.-smoothstep(.030,.075,foot_));
+      float a_=dot(q,W_),b_=dot(q,vec2(-W_.y,W_.x)),bow_=1.5*noise(vec2(b_*.42,a_*.23))+.55*noise(vec2(b_*1.3,a_*.7)+9.)+.16*noise(q*5.1),p1_=fract(a_*6.6+bow_*2.6),p2_=fract(a_*1.05+bow_*.9+.3);
+      float s1_=smoothstep(0.,.72,p1_)*smoothstep(1.,.80,p1_),s2_=smoothstep(0.,.70,p2_)*smoothstep(1.,.78,p2_),d1_=p1_<.72?-.55:1.5,d2_=p2_<.70?-.55:1.4,here_=bare_*mix(.45,1.,smoothstep(.30,.55,noise(q*.13+3.)));
+      vec2 up_=W_*(d1_*.34*fine3_+d2_*.15*wide_)*here_;slope_+=up_*vec2(1.,-1.);col*=1.+here_*(.17*(s1_-.55)*fine3_+.12*(s2_-.55)*wide_);}}`:''}
     ${wild?`Trod trod;trod.pool=trod.soak=0.;float line_=smoothstep(.10,-.12,over)*(1.-shore)*(1.-rock);
     if(route<4.&&d<140.){vec2 e=1.7/box.zw,o=vec2(texture2D(chart,uv+vec2(e.x,0.)).r-texture2D(chart,uv-vec2(e.x,0.)).r,texture2D(chart,uv+vec2(0.,e.y)).r-texture2D(chart,uv-vec2(0.,e.y)).r);o/=max(length(o),.02);out_=o;
      trod=trodden(q,uv,line_*mix(.10,1.,worn),o,mix(9.,over,(1.-shore)*(1.-rock)),n1,d);trod.lean*=1.-own_;trod.dark=mix(trod.dark,1.,own_);trod.shut=mix(trod.shut,1.,own_);trod.pool=mix(trod.pool,pond_,own_);trod.soak=max(trod.soak,soaked_*own_);slope_=slope_*mix(1.,.6,line_*(1.-own_))+trod.lean;col=mix(col,vec3(${soil})*(.7+.6*n1),line_*clamp(trod.bare_*1.1,0.,.8)*mix(.04,1.,worn)*(1.-own_));col*=trod.dark;cavity*=trod.shut;
@@ -192,11 +216,11 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
      col=mix(col,mix(col,grey_*vec3(1.10,1.24,1.16),.6)*1.12,.50*dew_*(1.-gone_));col*=1.-.20*dew_*gone_;}`:''}
     // Beside the line the grass is trodden flat and pale, and single shoes have cut through it: a dark crescent, a clod thrown out behind.
     {float side_=smoothstep(4.6,1.4,route+1.3*(mid-.5))${sandy?'*.6':''}*(1.-worn)*(1.-shore)*(1.-rock)*(1.-.35*mown)*step(depth,-.02);
-     ${sandy?'':`vec3 cut_=cutAt(q,ribbon_*(${r.c.land==='jungle'?'.26':'.10'}+.34*churn_)*smoothstep(.28,.66,noise(q*.43+61.)))*(1.-worn)*(1.-shore)*(1.-rock)*(1.-leafy)*step(depth,-.02)*(1.-smoothstep(16.,36.,d));if(cut_.x+abs(cut_.y)>.01){float sunny_=dot(cut_.yz,normalize(sunAt.xz));col=mix(col,vec3(${soil})*(.62+.70*fine2_),.86*cut_.x);cavity*=1.-.30*cut_.x;open_*=1.-.45*max(0.,sunny_)*cut_.x;slope_+=cut_.yz*vec2(-1.,1.)*.9+(vec2(noise(q*29.),noise(q*29.+9.))-.5)*1.1*cut_.x;}`}
+     ${sandy?'':`vec3 cut_=cutAt(q,min(1.,ribbon_*(${r.c.land==='jungle'?'.30':'.15'}+.40*churn_)*(.45+.75*smoothstep(.28,.66,noise(q*.43+61.)))),laid_.zw)*(1.-worn)*(1.-shore)*(1.-rock)*(1.-leafy)*step(depth,-.02)*(1.-smoothstep(16.,36.,d));if(cut_.x+abs(cut_.y)>.01){float sunny_=dot(cut_.yz,normalize(sunAt.xz));col=mix(col,vec3(${soil})*(.62+.70*fine2_),.86*cut_.x);cavity*=1.-.30*cut_.x;open_*=1.-.45*max(0.,sunny_)*cut_.x;slope_+=cut_.yz*vec2(-1.,1.)*.9+(vec2(noise(q*29.),noise(q*29.+9.))-.5)*1.1*cut_.x;}`}
      // The marks of shoes point along the line, lie thickest where every horse goes and over each other: the toe digs in, the soil
      // rises in front of it, and the wall towards the sun throws its shade on the floor.
-     float reach=max(side_*(.25+.75*churn_)*mix(.06,.62,smoothstep(2.8,.4,route+.8*(n1-.5))),max((worn-own_)*mix(.45,1.,smoothstep(1.5,.2,route)),max(kept.w*mown,grit_*grit_*mix(.22,.92,smoothstep(.36,.62,noise(q*.71+3.)*.65+noise(q*1.9+8.)*.35)))))*(1.-smoothstep(16.,34.,d))*(1.-smoothstep(.035,.10,max(length(dx3),length(dy3))));
-     if(reach>.02){vec2 sun_=normalize(sunAt.xz);float soft_=mix(.45,1.,max(max(worn,kept.w*mown),grit_*.8)),goes=atan(out_.x,-out_.y);for(int i=0;i<2;i++){vec2 z=(i==0?q:vec2(q.x*.8-q.y*.6,q.y*.8+q.x*.6)+3.7)/.36,cell=floor(z);float h=h2(cell+float(i)*19.);if(h>reach*.86)continue;
+     float reach=max(max(laid_.x*${sandy?'.62':'.40'},side_*(.25+.75*churn_)*mix(.04,.42,smoothstep(2.8,.4,off_way+.8*(n1-.5)))),max((worn-own_)*mix(.45,1.,smoothstep(1.5,.2,route)),max(kept.w*mown,grit_*grit_*mix(.22,.92,smoothstep(.36,.62,noise(q*.71+3.)*.65+noise(q*1.9+8.)*.35)))))*(1.-smoothstep(16.,34.,d))*(1.-smoothstep(.035,.10,max(length(dx3),length(dy3))));
+     if(reach>.02){vec2 sun_=normalize(sunAt.xz);float soft_=mix(.45,1.,max(max(worn,kept.w*mown),grit_*.8)),goes=mix(atan(out_.x,-out_.y),atan(laid_.w,laid_.z),step(.01,laid_.x));for(int i=0;i<2;i++){vec2 z=(i==0?q:vec2(q.x*.8-q.y*.6,q.y*.8+q.x*.6)+3.7)/.36,cell=floor(z);float h=h2(cell+float(i)*19.);if(h>reach*.86)continue;
       vec2 o=(fract(z)-.5-.30*(vec2(h2(cell+3.1),h2(cell+5.3))-.5))*.36,L=sun_;if(i==1){o=vec2(o.x*.8+o.y*.6,o.y*.8-o.x*.6);}float a=goes+1.1*(h2(cell+4.4)-.5)*(.4+h2(cell+6.1)),ca=cos(a),sa=sin(a);o=vec2(o.x*ca+o.y*sa,o.y*ca-o.x*sa);L=vec2(L.x*ca+L.y*sa,L.y*ca-L.x*sa);
       // Pressed by a shod foot: the iron cuts a horseshoe, open at the heel, the sole between it stays higher, the edge breaks as
       // the hoof tears out of it, and the next one has trodden half of it shut again.
@@ -255,7 +279,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
       ${low?'':`if(d<26.&&crown.y>.001)cavity*=1.-.25*crown.y*turf_*(1.-smoothstep(14.,26.,d));`}
      }}
     // The sod breaks off a hand high: roots and dark soil under its rim, its shade on the earth, crumbs that fell off it.
-    if(torn>-.5&&d<46.&&mown<.5){float show=(1.-smoothstep(26.,46.,d))*(1.-shore)*(1.-rock);vec2 L=normalize(sunAt.xz);float t2_=tornAt(q+L*.075,texture2D(chart,uv+L*.075/box.zw).r*16.,mid,fine,${keepsAt(b.bare)},churn_);
+    if(${sandy?'false':'torn>-.5&&d<46.&&mown<.5'}){float show=(1.-smoothstep(26.,46.,d))*(1.-shore)*(1.-rock);vec2 L=normalize(sunAt.xz);float t2_=tornAt(q+L*.075,off_way+dot(L,out_)*.075,mid,fine,${keepsAt(b.bare)},churn_);
      float cut=smoothstep(.02,.12,torn)*smoothstep(.34,.14,torn)*smoothstep(.30,.62,noise(q*2.9+11.)),shade_=smoothstep(.02,.22,torn)*smoothstep(.16,-.10,t2_)*step(.0001,torn-t2_);
      col=mix(col,vec3(.052,.036,.022)*(.6+.9*noise(q*vec2(57.,61.))),cut*.50*show);open_*=1.-.58*shade_*show;
      float crumb=noise(q*41.)*.6+noise(q*83.+7.)*.4,lie_=smoothstep(.61,.70,crumb)*smoothstep(.02,.12,torn)*smoothstep(.95,.25,torn)*(1.-smoothstep(9.,20.,d));col=mix(col,vec3(.092,.062,.040)*(.7+.9*noise(q*57.+3.)),lie_*.8*show);cavity*=1.-.3*cut*show;}`}
@@ -324,7 +348,7 @@ export function groundTiles(sc:T.Object3D,r:Relief,material:T.Material,low:boole
   for(let i=0;i<rim.length;i+=k){const j=(i+k)%rim.length;a.push(rim[i],rim[j],base+i,rim[j],base+j,base+i)}
   return new T.BufferAttribute(new Uint16Array(a),1)
  })
- const tiles:{m:T.Mesh,x:number,z:number,l:number,a:number,b:number}[]=[],{h,nx,nz,x0,z0}=r,w=N*step
+ const tiles:{m:T.Mesh,x:number,z:number,l:number,least:number,id:number,forms:number[]}[]=[],{h,nx,nz,x0,z0}=r,w=N*step
  for(let b=0;b<(nz-1)/N;b++)for(let a=0;a<(nx-1)/N;a++){
   const p=new Float32Array((base+rim.length)*3),n=new Int8Array((base+rim.length)*3)
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
@@ -333,40 +357,38 @@ export function groundTiles(sc:T.Object3D,r:Relief,material:T.Material,low:boole
   }
   rim.forEach((v,i)=>{const o=3*(base+i);p[o]=p[3*v];p[o+1]=p[3*v+1]-5;p[o+2]=p[3*v+2];n[o]=n[3*v];n[o+1]=n[3*v+1];n[o+2]=n[3*v+2]})
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3,true));g.setIndex(index[3]);g.computeBoundingSphere()
-  const m=new T.Mesh(g,material);m.name='Countryside';m.receiveShadow=true;m.castShadow=false;m.userData.groundGrid=true;sc.add(m);tiles.push({m,x:x0+(a+.5)*w,z:z0+(b+.5)*w,l:0,a,b})
+  const m=new T.Mesh(g,material);m.name='Countryside';m.receiveShadow=true;m.castShadow=false;m.userData.groundGrid=true;sc.add(m);tiles.push({m,x:x0+(a+.5)*w,z:z0+(b+.5)*w,l:3,least:0,id:-1,forms:[]})
  }
  const steps=low?[20,90,560]:[150,330,560]
- // Further off, tiles of one level lie together: two by two, and four by four on the horizon. One draw for each instead of
- // four or sixteen, with the same points; only the skirts between them are left out.
- type Block={m:T.Mesh[],of:typeof tiles,inner?:Block[]}
- let blocks:Block[]|undefined
- const joined=(of:typeof tiles,l:number)=>{
-  const k=LOD[l],a0=Math.min(...of.map(t=>t.a)),a1=Math.max(...of.map(t=>t.a)),b0=Math.min(...of.map(t=>t.b)),b1=Math.max(...of.map(t=>t.b)),P:number[]=[],Q:number[]=[],I:number[]=[]
-  for(const t of of){
-   const p=t.m.geometry.getAttribute('position').array,n=t.m.geometry.getAttribute('normal').array,seen=new Map<number,number>()
-   const v=(i:number)=>{let j=seen.get(i);if(j===undefined){seen.set(i,j=P.length/3);P.push(p[3*i],p[3*i+1],p[3*i+2]);Q.push(n[3*i],n[3*i+1],n[3*i+2])}return j},own=index[l].array,inside=6*(N/k)**2
-   for(let i=0;i<inside;i++)I.push(v(own[i]))
-   for(let i=0;i<rim.length;i+=k){const side=Math.floor(i/N);if([t.b===b0,t.a===a1,t.b===b1,t.a===a0][side])for(let j=0;j<6;j++)I.push(v(own[inside+6*i/k+j]))}
-  }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(Q),3,true));g.setIndex(new T.BufferAttribute(new Uint16Array(I),1));g.computeBoundingSphere()
-  const m=new T.Mesh(g,material);m.name='Ground afar';m.receiveShadow=true;m.castShadow=false;m.visible=false;m.userData.groundGrid=true;sc.add(m);return m
- }
- const put=(list:readonly Block[],size:number)=>{for(const q of list){
-  let least=3,most=0;for(const t of q.of){least=Math.min(least,t.l);most=Math.max(most,t.l)}
-  // Whoever lies in one piece is drawn at the finest level that one of its tiles asks for.
-  const on=size>2?least-3:least-1;q.m.forEach((m,i)=>{m.visible=i===on})
-  if(on>=0){for(const t of q.of)t.m.visible=false;if(q.inner)for(const c of q.inner)for(const m of c.m)m.visible=false}
-  else if(q.inner)put(q.inner,2)
-  else for(const t of q.of)t.m.visible=true
- }}
+ let whole:T.BatchedMesh|undefined
  const choose=(x:number,z:number)=>{
-  for(const t of tiles){const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7);t.l=d<steps[0]?0:d<steps[1]?1:d<steps[2]?2:3}
-  if(blocks)put(blocks,4)
-  for(const t of tiles)if(t.m.visible)t.m.geometry.setIndex(index[t.l])
+  for(const t of tiles){
+   const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7),l=Math.max(t.least,d<steps[0]?0:d<steps[1]?1:d<steps[2]?2:3);if(l===t.l)continue
+   t.l=l;if(whole)whole.setGeometryIdAt(t.id,t.forms[l]);else t.m.geometry.setIndex(index[l])
+  }
  }
- // Called when whoever cuts into the ground (nature/ground-steps.ts) is done with it.
+ // Called when whoever cuts into the ground (nature/ground-steps.ts) is done with it. Until then every tile is a mesh of its own.
+ // From then on one batch holds them all, each in its four forms: one call for the whole land, every tile culled by itself and
+ // the nearest first, so that this dear shader runs once for a point of the picture and not again for the hill behind.
+ // A tile that no lens of the ride comes near to is not kept as fine as one under his feet.
  return Object.assign(choose,{join(){
-  const groups=(of:typeof tiles,size:number)=>{const m=new Map<number,typeof tiles>();for(const t of of){const k=Math.floor(t.a/size)*999+Math.floor(t.b/size),l=m.get(k);if(l)l.push(t);else m.set(k,[t])}return [...m.values()]}
-  blocks=groups(tiles,4).map(of=>({of,m:[joined(of,3)],inner:groups(of,2).map(of=>({of,m:[1,2,3].map(l=>joined(of,l))}))}))
+  const own_=new Set<T.Object3D>(tiles.map(t=>t.m)),built=sc.children.filter(o=>o instanceof T.Mesh&&o.material===material&&!own_.has(o)) as T.Mesh[],route=r.c.route.filter((_,i)=>i%5===0),pieces:T.BufferGeometry[]=[]
+  for(const t of tiles){
+   const near=Math.max(0,Math.sqrt(route.reduce((m,p)=>Math.min(m,(p[0]-t.x)**2+(p[1]+t.z)**2),1e12))-w*.7-70);t.least=near<steps[0]?0:near<steps[1]?1:near<steps[2]?2:3
+   const p=t.m.geometry.getAttribute('position') as T.BufferAttribute,n=t.m.geometry.getAttribute('normal') as T.BufferAttribute
+   for(let l=t.least;l<4;l++){
+    const own=index[l].array,seen=new Int32Array(p.count).fill(-1),from:number[]=[],I=new Uint32Array(own.length)
+    for(let i=0;i<own.length;i++){const v=own[i];if(seen[v]<0){seen[v]=from.length;from.push(v)}I[i]=seen[v]}
+    const P=new Float32Array(3*from.length),Q=new Int8Array(3*from.length);from.forEach((v,i)=>{for(let j=0;j<3;j++){P[3*i+j]=p.array[3*v+j];Q[3*i+j]=n.array[3*v+j]}})
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Q,3,true));g.setIndex(new T.BufferAttribute(I,1));t.forms[l]=pieces.push(g)-1
+   }
+  }
+  // The banks that were cut exactly along their edges and those of the railway have the same skin, and lie in the same call.
+  const cuts=built.map(o=>{const p=o.geometry.getAttribute('position'),n=o.geometry.getAttribute('normal'),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(Float32Array.from(p.array),3));g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(n.array,v=>Math.round(127*v)),3,true));g.setIndex(new T.BufferAttribute(o.geometry.index?Uint32Array.from(o.geometry.index.array):Uint32Array.from({length:p.count},(_,i)=>i),1));return pieces.push(g)-1})
+  const all=pieces.concat(),o=new T.BatchedMesh(tiles.length+cuts.length,all.reduce((k,g)=>k+g.getAttribute('position').count,0),all.reduce((k,g)=>k+g.index!.count,0),material)
+  o.sortObjects=true;const ids=all.map(g=>{const id=o.addGeometry(g);g.dispose();return id})
+  for(const t of tiles){t.l=Math.max(t.least,t.l);t.forms=t.forms.map(k=>ids[k]);t.id=o.addInstance(t.forms[t.l]);t.m.removeFromParent();t.m.geometry.dispose()}
+  for(const [i,k] of cuts.entries()){o.addInstance(ids[k]);built[i].removeFromParent();built[i].geometry.dispose()}
+  o.name='Countryside';o.receiveShadow=true;o.castShadow=false;o.userData.groundGrid=true;o.computeBoundingSphere();sc.add(o);whole=o
  }})
 }

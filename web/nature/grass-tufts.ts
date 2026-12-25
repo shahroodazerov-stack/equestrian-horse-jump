@@ -14,7 +14,8 @@ import {noiseShader} from '../wild-ground'
 import {wake,wakeShader} from '../wake'
 import {aprons} from './apron'
 import {breath,windShader} from './wind'
-import {churnShader,heldShader,keepsAt,lieMap} from './track'
+import {churnShader,heldShader,keepsAt} from './track'
+import {laidMap,laidShader} from './treads'
 import {grazed} from './moor'
 import {wildSheets} from '../flora'
 import {riverOf} from '../../content/country'
@@ -37,11 +38,11 @@ const autumn:Growth={line:.074,side:.155,rough:.34,share:.60,clump:.62,wide:.006
 export const growths:Record<string,Growth>={
  autumn,
  bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.015,stalks:.28,herbs:.9,fall:0,wide:.0066,straw:[.22,.27,.12],head:[.25,.25,.16],hue:[.95,1.02,.90]},
- lavender:{...autumn,line:.066,side:.18,rough:.42,share:.72,clump:.45,dead:.62,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.50,.37,.17],head:[.50,.38,.19]},
+ lavender:{...autumn,line:.066,side:.18,rough:.42,share:.72,clump:.45,dead:.42,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.47,.385,.225],head:[.48,.39,.235]},
  heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.26,stalks:.95,herbs:.2,fall:0,wide:.0054,straw:[.37,.27,.13],head:[.31,.20,.13]},
  alps:{...autumn,line:.078,side:.21,rough:.40,share:.62,clump:.35,dead:.07,stalks:.6,herbs:.8,fall:0,wide:.0062,straw:[.31,.27,.12],head:[.33,.28,.17]},
  blossom:{...autumn,line:.070,side:.14,rough:.26,share:.45,clump:.40,dead:.06,stalks:.45,herbs:.8,fall:1,petals:true,straw:[.27,.27,.11],head:[.29,.27,.14]},
- jungle:{...autumn,line:.070,side:.16,rough:.40,share:.42,clump:.62,dead:.07,stalks:.20,herbs:.8,fall:0,wide:.0095,straw:[.23,.25,.085],head:[.23,.22,.10]},
+ jungle:{...autumn,line:.070,side:.16,rough:.40,share:.42,clump:.62,dead:.07,stalks:.20,herbs:.8,fall:0,wide:.0072,straw:[.23,.25,.085],head:[.23,.22,.10]},
  // Marram: long rolled leaves in round clumps, last year's grey ones between them.
  shore:{...autumn,line:.0,side:.42,rough:.72,share:.85,clump:.92,dead:.34,stalks:.40,herbs:0,fall:0,wide:.0052,straw:[.42,.34,.20],head:[.42,.34,.20],own:true}
 }
@@ -136,42 +137,41 @@ ${tussockShader(r.c.land,'chart_','box_')}
   float route=chart4.r*16.,wood=chart4.g,tilt=1.-inversesqrt(1.+dot(slope_,slope_));
   float n1=noise(q*.93)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2,big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mid=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45,slow=noise(q*.036+61.)*.6+noise(q*.13+17.)*.4;
   // Around a fence it is mown short, in lanes that lean to and fro.
-  vec4 kept=apron(q,n1,mid);float mown=kept.x;wood*=1.-mown;float churn_=churnAt(q,${grazed[r.c.land!]?'textureLod(lieMap,(q-box_.xy)/box_.zw,0.).a':'1.'},wood);
+  vec4 kept=apron(q,n1,mid);float mown=kept.x;wood*=1.-mown;vec4 laid_=laidAt(textureLod(laidMap,(q-box_.xy)/box_.zw,0.),q,route);laid_.x*=1.-.35*mown;float churn_=churnAt(q,laid_.y*(1.-mown),wood),off_way=${g.own?'route':'mix(route,abs(laneU_)*1.22,step(abs(laneU_),2.9)*step(route,5.))'};
   // No mower drives along the side of a bank: long grass hangs there, and none grows on a wall of logs.
   steep_=hand_*smoothstep(.06,.19,tilt+.13*(noise(q*.83+3.)-.5)+.07*(n1-.5));mown*=1.-steep_;kept.w*=1.-steep_;mown_=mown;nap_=vec2(0.);
   if(mown>.01){int k=int(texelFetch(apronMap,ivec2(floor((q-box_.xy)/4.)),0).r*255.+.5);nap_=texelFetch(apronList,ivec2(2*k,0),0).zw*kept.y*mown;}
   // Everywhere the plants draw together in small bunches. Each bunch has its own height and
   // its own right to stand: some hold out in the track, elsewhere the wear bites into the turf.
   warp_=bent(q);bunch=bunchIn(q/.29+warp_,0);share_=coarseShare(slow,mown)*smoothstep(2.6,6.,route+2.*(n1-.5));vec2 crown=crownAt(q,warp_,share_);coarse_=crown.y;
-  float over=route-(1.35+.55*noise(q*.21)+.5*(n1-.5))-.08;over+=(bunch.z*bunch.z-.36)*1.9*smoothstep(1.9,.2,abs(over))*smoothstep(-1.15,-.45,over);over+=1.7*heldAt(q);
+  float over=off_way-(1.35+.55*noise(q*.21)+.5*(n1-.5))-.08;over+=(bunch.z*bunch.z-.36)*1.9*smoothstep(1.9,.2,abs(over))*smoothstep(-1.15,-.45,over);over+=1.7*heldAt(q);
   // Nobody mows away from the rides. Under a crown the grass is thin and low.
   float under=smoothstep(.22,.70,wood);
   rough_=smoothstep(5.4,9.5,route+4.*(slow-.5)+1.4*(n1-.5))*smoothstep(${(.80-.62*g.share).toFixed(3)},${(.94-.62*g.share).toFixed(3)},slow+.22*(mid-.5))*(1.-.9*under);
   // At the edge of a wood nobody mows and nothing grazes: long grass runs out of it in tongues.
   rough_=max(rough_,steep_*smoothstep(.22,.66,noise(q*.71+37.)*.6+noise(q*2.3)*.4)*(.55+.55*mid));rough_=max(rough_,(1.-mown)*smoothstep(.05,.20,wood)*smoothstep(.74,.42,wood)*smoothstep(4.4,8.,route+3.*(mid-.5))*smoothstep(.40,.58,mid+.6*(slow-.5)));
   // The lane is mown, a wide machine to each side of the line. Only beyond it the grass grows as it likes.
-  float torn_=tornAt(q,route,mid,1.,${keepsAt(b.bare)},churn_);wilder_=smoothstep(3.4,7.6,route+2.2*(mid-.5))*(1.-mown);tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},wilder_);tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.84+.32*mid)*mix(1.,.62,under);
+  float torn_=tornAt(q,off_way,mid,1.,${keepsAt(b.bare)},churn_);wilder_=smoothstep(3.4,7.6,route+2.2*(mid-.5))*(1.-mown);tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},wilder_);tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.84+.32*mid)*mix(1.,.62,under);
   // Sappy and long where the ground is damp.
   float bank_=ground_-hl.g;tall_*=1.+.8*smoothstep(1.5,.35,bank_);
   worn_=smoothstep(-.50,.20,torn_);there_=smoothstep(.52,-.34,torn_)*mix(1.,.34,under)*(wood>.03?(1.-.74*littered(q,wood,n1))*(1.-.95*smoothstep(.25,.8,rootAt(q).x)):1.)*smoothstep(.0,${shoreline},bank_)*mix(smoothstep(.34,.24,tilt),1.-face_,hand_);tall_*=mix(1.,.55,worn_);
   // Bunches of unequal height, and a few places where cattle, feet or drought have thinned them.
   float bare=smoothstep(.70,.84,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_)*.40,tuft=mix(mix(.84,1.24,bunch.y),mix(.55,1.70,bunch.y*bunch.y)*(1.18-.55*smoothstep(.10,.62,bunch.w)),wilder_*.75);bare*=mix(.35,1.,wilder_);
   tall_*=mix(tuft,1.,rough_);
-  tall_=mix(tall_,(${mown.low}+${mown.more}*mid)*clamp(tuft,${mown.bunch[0]},${mown.bunch[1]}),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-smoothstep(.30,.85,abs(kept.z)))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
+  tall_=mix(tall_,(${mown.low}+${mown.more}*mid)*clamp(tuft,${mown.bunch[0]},${mown.bunch[1]}),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-smoothstep(.30,.85,abs(kept.z)))*(1.-.8*kept.w)${r.c.land==='jungle'?'*min(1.,there_*1.25)':''},mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
   // A tussock of coarse grass stands out of the rest, on the mown ground only just.
-  float ribbon_=ribbonAt(q,route)*(1.-.8*mown);${g.own?'':`there_*=1.-.94*cutAt(q,ribbon_*(${r.c.land==='jungle'?'.26':'.10'}+.34*churn_)*smoothstep(.28,.66,noise(q*.43+61.))).x;`}
+  float ribbon_=laid_.x;${g.own?'':`there_*=1.-.94*cutAt(q,min(1.,ribbon_*(${r.c.land==='jungle'?'.30':'.15'}+.40*churn_)*(.45+.75*smoothstep(.28,.66,noise(q*.43+61.)))),laid_.zw).x;`}
   coarse_*=(1.-rough_)*there_;tall_=mix(tall_,max(tall_*1.5,mix(.135,min(tall_*1.1,.10),mown)),coarse_);
-  // Where they ride, the grass lies flat in the way they went.
-  trod_=.55*smoothstep(2.3,.5,route+.9*(mid-.5))*(1.-.45*mown);tall_*=1.-.24*trod_;
-  {vec2 e=vec2(textureLod(chart_,(q+vec2(1.5,0.)-box_.xy)/box_.zw,0.).r,textureLod(chart_,(q+vec2(0.,1.5)-box_.xy)/box_.zw,0.).r)-chart4.r;line_=vec2(-e.y,e.x)/max(length(e),.004);line_*=dot(line_,vec2(sin(horse.w),-cos(horse.w)))<0.?-1.:1.;}
+  // Where forty horses went the grass lies flat, and the way they went (treads.ts).
+  trod_=max(.92*laid_.x,.22*smoothstep(3.2,1.2,route+.9*(mid-.5))*(1.-.45*mown));tall_*=1.-.30*trod_;line_=laid_.zw;
   ${tilled?'// The hoe keeps a field of lavender clean.\n  there_*=1.-smoothstep(.40,.60,textureLod(tilled,(q-box_.xy)/box_.zw,0.).r);':''}
   ${above===undefined?'':`// Marram holds the crests and the lee of the dunes, from where the highest tide has never been. Bare sand lies between.
   float dry_=max(smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_),smoothstep(15.,38.,${(riverOf(r.c)!.l.strand??1e4).toFixed(1)}+q.y+9.*(big-.5)));
-  float crest_=ground_-.25*(land_(q+vec2(9.,0.)).r+land_(q-vec2(9.,0.)).r+land_(q+vec2(0.,9.)).r+land_(q-vec2(0.,9.)).r);
-  there_*=dry_*smoothstep(.36,.60,noise(q*.10+4.)*.55+noise(q*.42)*.45+.22*clamp(crest_,-.8,.8));rough_=max(rough_,.8);there_*=1.-mown;`}
+  float crest_=ground_-.25*(land_(q+vec2(8.,0.)).r+land_(q-vec2(8.,0.)).r+land_(q+vec2(0.,8.)).r+land_(q-vec2(0.,8.)).r);
+  there_*=dry_*marramAt(q,crest_,-dot(slope_,normalize(breath.xy))*inversesqrt(1.+dot(slope_,slope_)));rough_=max(rough_,.8);there_*=1.-mown;`}
   ${g.own?`tone_=mix(${v3(b.blade.base)}*vec3(1.72,1.76,2.15),${v3(b.blade.ripe)},smoothstep(.40,.75,mid)*.42);`:`
   // The same green as the ground below it (tussock.ts). A bunch is lighter or deeper than its neighbour and hardly of another hue.
-  vec3 green_=meadowAt(q,rich_,pale_,tilt);tone_=bruised(green_,ribbon_)*(1.+bandAt(q,route,0.)*(1.-mown));
+  ${r.c.land==='lavender'?'dip_=clamp(-2.2*(ground_-.25*(land_(q+vec2(17.,0.)).r+land_(q-vec2(17.,0.)).r+land_(q+vec2(0.,17.)).r+land_(q-vec2(0.,17.)).r)),-1.,1.);':''}vec3 green_=meadowAt(q,rich_,pale_,tilt);tone_=bruised(green_,ribbon_)*(1.+ribbon_*.15*dot(normalize(q-cameraPosition.xz),laid_.zw))*(1.+bandAt(q,route,0.)*(1.-mown));
   vec3 cut=green_*vec3(1.61,1.67,1.62)*(1.+.17*kept.y);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
   tone_*=mix(vec3(1.),mix(vec3(1.12,1.07,.98),mix(vec3(.82,.91,.85),vec3(.90,.97,.91),mown),smoothstep(.25,.95,bunch.y)),.70*(1.-rough_))*(1.+.22*mown)*mix(vec3(1.),vec3(1.12,1.07,.94),rough_);tone_=turfTone(q,tone_,coarse_)${r.c.land==='alps'?'*1.12':''};`}
  }`}
@@ -245,7 +245,7 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
   }
  }
 `
-const light=(sheen:number)=>`
+const light=(sheen:number,glow:readonly number[]=[1.36,1.33,.66])=>`
  varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;vec3 own_;
  void RE_Blade(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 L=directLight.direction,key=directLight.color*air_.x;vec3 ink=BRDF_Lambert(material.diffuseColor);
@@ -254,7 +254,7 @@ const light=(sheen:number)=>`
   reflectedLight.directDiffuse+=key*ink*front*mix(mix(.46,1.18,reach),${sheen.toFixed(3)},air_.z);
   // Seen against the sun a blade is a small green window, a dead one only a rim.
   float against=max(0.,-dot(geometryViewDir,L));
-  reflectedLight.directDiffuse+=key*ink*vec3(1.36,1.33,.66)*reach*leaf_.z*(.42*max(0.,-dot(own_,L))+1.25*pow(against,5.))*(1.-.55*air_.z);
+  reflectedLight.directDiffuse+=key*ink*${v3(glow)}*reach*leaf_.z*(.42*max(0.,-dot(own_,L))+1.25*pow(against,5.))*(1.-.55*air_.z);
   // The skin of a blade shines along its length.
   vec3 H=normalize(L+geometryViewDir);float th=dot(normalize(along),H),f=pow(1.-max(0.,dot(geometryViewDir,H)),5.);
   reflectedLight.directDiffuse+=key*pow(max(0.,1.-th*th),48.)*(.010+.16*f)*reach*(.4+.6*leaf_.z);
@@ -266,7 +266,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
  if(typeof document==='undefined')return
  const g=growths[r.c.land!]??autumn,{b}=r,steps=Array.from({length:prints},()=>new T.Vector4()),horse={value:new T.Vector4()},clock={value:0},meshes:T.Mesh[]=[]
  const flat=Math.max(.05,Math.hypot(sun.x,sun.z)),way=new T.Vector3(sun.x/flat,sun.z/flat,Math.max(.12,sun.y/flat))
- const built=builtMaps(r,low),shared={chart_:{value:r.map!},relief_:{value:r.ground},box_:{value:r.box},cells_:{value:new T.Vector2(r.nx,r.nz)},rich_:{value:living(b.rich,r.c.land)},pale_:{value:living(b.pale,r.c.land)},toSun:{value:way},breath,wake,horse,clock,...built.uniforms,steps:{value:steps},...(tilled?{tilled:{value:tilled}}:{}),...(grazed[r.c.land!]?{lieMap:{value:lieMap(r)}}:{})}
+ const built=builtMaps(r,low),shared={chart_:{value:r.map!},relief_:{value:r.ground},box_:{value:r.box},cells_:{value:new T.Vector2(r.nx,r.nz)},laidMap:{value:laidMap(r)},rich_:{value:living(b.rich,r.c.land)},pale_:{value:living(b.pale,r.c.land)},toSun:{value:way},breath,wake,horse,clock,...built.uniforms,steps:{value:steps},...(tilled?{tilled:{value:tilled}}:{})}
  const far=low?46:92,sheets=wildSheets(),lawn=aprons(r.c,r.box),under=floorOf(r)
  rings(low,g).forEach((ring,k)=>{
   if(ring.kind==='leaf'&&!sheets)return
@@ -278,9 +278,9 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
    Object.assign(s.uniforms,shared,lawn.uniforms,under.uniforms,{roots:{value:roots},pix},leaf?{clover:{value:sheets![0]},fallen:{value:sheets![1]}}:{})
    s.vertexShader=`uniform sampler2D chart_,relief_;uniform highp sampler2D built_;uniform vec4 box_,horse,builtBox;uniform vec2 cells_;uniform vec3 rich_,pale_;uniform vec3 toSun;uniform float pix,clock;${ring.kind==='thing'?'attribute float part;':''}uniform vec4 steps[${prints}];uniform highp sampler2D roots;
     varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;const vec2 SHADE=vec2(${(far*.72).toFixed(1)},${far.toFixed(1)});
-    ${noiseShader}${heldShader}${churnShader(grazed[r.c.land!]?r.c.land:undefined)}${grazed[r.c.land!]?'uniform sampler2D lieMap;':''}${windShader}${wakeShader}${tilled?'uniform sampler2D tilled;':''}${place(r,g,lawn.shader,!!tilled)}
+    ${noiseShader}${heldShader}uniform sampler2D laidMap;${laidShader}${churnShader(grazed[r.c.land!]?r.c.land:undefined)}${windShader}${wakeShader}${tilled?'uniform sampler2D tilled;':''}${place(r,g,lawn.shader,!!tilled)}
    `+s.vertexShader.replace('#include <beginnormal_vertex>',vertex(ring,g,k===0,low)).replace('#include <begin_vertex>','vec3 transformed=made;along=(viewMatrix*vec4(along,0.)).xyz;')
-   s.fragmentShader=(leaf?'uniform sampler2D clover,fallen;\n':'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(swardLight(sun)))
+   s.fragmentShader=(leaf?'uniform sampler2D clover,fallen;\n':'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(swardLight(sun),r.c.land==='jungle'?[.80,.94,.40]:undefined))
     .replace('#include <map_fragment>',leaf&&g.petals?`
      if(leaf_.z>.5){vec4 c=texture2D(clover,page_);if(c.a<.45)discard;diffuseColor.rgb=c.rgb*tone;}else{
       // Five or six petals, each with its notch and a rosy foot.
