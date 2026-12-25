@@ -14,6 +14,7 @@ import {field,meadow} from './meadow-set'
 import type {Models} from './stage'
 import {openHand} from './palm'
 import {loadThings} from './things'
+import {powder} from './powder'
 
 // `build` is the shape of its age, `body` the shape it was born to have. A foal
 // under seven months stays with its mother, `dam` is her id.
@@ -43,7 +44,9 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  const herd:Sheep[]=[],palm=still?undefined:await loadThings().then(()=>openHand(world)),box={x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1}
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position);return {far:d.length(),side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hears=(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>{if(!wish.hears)return;const {far,side}=pan(at),l=loud/(1+(far/(k==='tear'?2.6:7))**2);if(l>.012)wish.hears(k,l,side)}
- const around={ground:place.ground,near:place.near,box,trough:place.trough,wind:PI-1.35+PI,gate:field.gate,still,wet:o.wet,cold:o.cold,others:()=>herd,say:(k:OutSay,id:number)=>wish.say?.(k,id),hears,
+ // Earth in summer is brown, and against the sun it is gold. After rain nothing flies.
+ const rig=o.sky.rig,air=(world.fog as T.FogExp2).color.clone().multiply(new T.Color(.66,.56,.42)),haze=o.wet>.25||o.cold>.6?undefined:powder(world,air,o.sun,V(...rig.tint).multiply(V(.19,.150,.100)).multiplyScalar(rig.sun),place.ground,low,false)
+ const around={...(haze?{dust:haze.throw}:{}),ground:place.ground,near:place.near,box,trough:place.trough,wind:PI-1.35+PI,gate:field.gate,still,wet:o.wet,cold:o.cold,others:()=>herd,say:(k:OutSay,id:number)=>wish.say?.(k,id),hears,
   // Under the feet of the one you look at the grass goes down.
   print:(at:T.Vector3,yaw:number,speed:number,limb:number)=>{place.hoofs.push({x:at.x,v:-at.z,dir:yaw,tick:clock*120,limb,speed});if(place.hoofs.length>160)place.hoofs.splice(0,80)}}
  let clock=0
@@ -95,7 +98,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   shine=1+.65*reach*clip((3.2-(at?.face.distanceTo(stand)??9))/1.8);c.fov=lens.fov+13*reach;c.aspect=w/h;c.lookAt(lens.to);c.updateMatrixWorld();palm?.hold(hold,asked<0?0:clip((asked-.1)/.7)*(answer&&at?1-ease((at.s.doing==='hand'?at.s.t-at.s.long+.8:0)/.8):1-ease((asked-2.6)/.7)),c)
   lens.focus=at?mix(camera.position.distanceTo(at.face),camera.position.distanceTo(at.here.setY(1.2)),.35):8
  }
- const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt)}}
+ const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt)}haze?.step(dt)}
  // Nobody begins with the first bite. A few seconds have passed already.
  for(let i=0;i<(wish.free!==undefined?2:40);i++)step(1/15)
  // Now and then one of them is lying down when you come, a foal more often than not.
@@ -117,7 +120,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
    void w;void h;place.draw({focus:lens.focus,exposure:shine,aperture:low?0:.012+.010*clip((8-lens.focus)/4),...(at?{pair:at.horse.root}:{}),...(cut?{cut:true}:{})});cut=false
   },
   ready:()=>place.ready(),
-  dispose(){palm?.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()},
+  dispose(){haze?.dispose();palm?.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()},
   // For the camera of the picture tool.
   ...({probe:{herd,place,lens,camera,get clock(){return clock}}} as object)
  }

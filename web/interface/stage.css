@@ -45,6 +45,8 @@
 body.hc :is(.panel,.home):before{background:#000c}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  :is(.panel,.home):before{background:linear-gradient(180deg,rgb(var(--night)/.66) 0,rgb(var(--night)/0) 13vh),linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
+ /* In the stable it is dark only where the words are. The shade of the panels has a second one at the top, which would end in a hard line in the middle of him. */
+ .yard.yard:before{background:linear-gradient(0deg,rgb(var(--night)/.94) 0,rgb(var(--night)/.80) 15vh,rgb(var(--night)/.34) 27vh,rgb(var(--night)/0) 42vh)}
  .campaign.campaign:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
  .campaign.leaf.leaf:before{background:rgb(var(--night)/.8)}
  .campaign.town.year.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 32vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 46vh,rgb(var(--night)/0) 58vh)}
