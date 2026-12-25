@@ -104,6 +104,7 @@ body.hc .yard header>div{background:#000;padding:.4rem .8rem;margin:-.4rem -.8re
  .yard .floor{bottom:2.4vh}
  .yard .bar .actions{flex:1 1 100%;flex-wrap:wrap;margin-left:-1.2rem;gap:.1rem .2rem}
  .yard .bar .primary{margin-right:60%;white-space:nowrap}
+ .yard .bar .primary.long{margin-right:0;max-width:calc(100vw - 2*var(--edge) + 1.8rem);white-space:normal;text-align:left;line-height:1.1}
  .yard .bar .primary+.secondary{margin-left:.5rem}
  .yard .bar .less{margin-left:.6rem;flex-basis:100%}
  .yard .bar .less .secondary{min-height:40px}

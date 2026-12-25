@@ -9,6 +9,8 @@ import * as T from 'three'
 import {movesPars,uniformsOf,type Felt,type Moves} from '../people/face-shapes'
 import {pieces,type Suit} from '../people/suit'
 
+// The sun is .0093 wide. Haze, and the glass over a hall, make it wider, and a peak then draws a line that has some give.
+const VEIL=.024
 const HALF=.20,DEEP=.36,SIZE=1024
 // way: from the view to the lamp's own frame, in metres, the middle of the head at nought. wide: how much
 // the edge of a shadow grows for each metre between the thing and the skin.
@@ -23,7 +25,9 @@ export const shadePars=`
   vec3 p=(faceLamp*vec4(at,1.)).xyz,m=mat3(faceLamp)*n;
   if(max(max(abs(p.x),abs(p.y)),abs(p.z)*${(HALF/DEEP).toFixed(4)})>${(HALF-.004).toFixed(4)})return vec3(1.);
   // The surface itself rises towards the lamp on one side. Near its own edge of light it must not take itself for a roof.
-  vec2 slope=-m.xy/max(m.z,.22);slope*=min(1.,3./max(length(slope),1e-3));float own=.0006+.0030*smoothstep(.42,.0,m.z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  // Nor may it be let off too much: then a cheek close behind the wing of the nose, or below the bridge, was lit right
+  // through the nose, in small bright spots.
+  vec2 slope=-m.xy/max(m.z,.22);slope*=min(1.,1.6/max(length(slope),1e-3));float own=.0005+.0008*smoothstep(.42,.0,m.z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   float reach=clamp(.16*faceWide,.0014,.034),over=0.,hits=0.;
   for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.)*reach,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
    float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*texture2D(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5).r,up=z-p.z-dot(slope,d);if(up>own+.3*r){over+=up;hits++;}}
@@ -60,9 +64,11 @@ const NEAR=.075
 export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Vector3,moves:Moves,felt:Felt,shade:FaceShade}){
  const {skin,shade,head}=o,eye=new T.OrthographicCamera(-HALF,HALF,HALF,-HALF,0,2*DEEP),mid=new T.Vector3(),dir=new T.Vector3(),lens=new T.Vector3(),view=new T.Matrix4(),last=new Float32Array(64).fill(NaN),now=new Float32Array(64)
  const plain=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}),moving=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide})
- // The skin goes where the face goes. What lies inside the mouth and the sockets throws nothing.
- moving.onBeforeCompile=s=>{Object.assign(s.uniforms,uniformsOf(o.moves,o.felt));s.vertexShader='attribute vec4 color;\n'+movesPars+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n feel();transformed+=faceWay;').replace('#include <project_vertex>','#include <project_vertex>\n if(color.a<.5)gl_Position=vec4(2.,2.,2.,1.);')}
- moving.customProgramCacheKey=()=>'face-shadow'
+ // The skin goes where the face goes. What lies inside the mouth, the sockets and the nostrils is drawn seven
+ // millimetres deeper: it throws nothing on the lips and lids round it, and yet no light goes in at one nostril
+ // or eye and comes out on the other side of the nose.
+ moving.onBeforeCompile=s=>{Object.assign(s.uniforms,uniformsOf(o.moves,o.felt));s.vertexShader='attribute vec4 color;\n'+movesPars+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n feel();transformed+=faceWay;').replace('#include <project_vertex>',`#include <project_vertex>\n if(color.a<.5)gl_Position.z+=${(.007/DEEP).toFixed(5)};`)}
+ moving.customProgramCacheKey=()=>'face-shadow-2'
  const worn=new T.SkinnedMesh(above(o.suit,o.face),plain),bare=new T.SkinnedMesh(skin.geometry,moving)
  const stage=new T.Scene();stage.matrixAutoUpdate=stage.matrixWorldAutoUpdate=false
  for(const m of [worn,bare]){m.bind(skin.skeleton,skin.bindMatrix);m.matrixAutoUpdate=m.matrixWorldAutoUpdate=m.frustumCulled=false;stage.add(m)}
@@ -91,7 +97,7 @@ export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Ve
   }
   // The lamp's frame has its nought in the middle of the head and its z towards the lamp.
   view.makeTranslation(0,0,DEEP).multiply(eye.matrixWorldInverse);shade.way.value.multiplyMatrices(view,camera.matrixWorld)
-  const s=sun.shadow,c=s.camera as T.OrthographicCamera;shade.wide.value=s.radius>=32&&s.radius<35?Math.max(.0093,(s.radius-32)*(c.right-c.left)/(c.far-c.near)):.0093;shade.on.value=1
+  const s=sun.shadow,c=s.camera as T.OrthographicCamera;shade.wide.value=s.radius>=32&&s.radius<35?Math.max(VEIL,(s.radius-32)*(c.right-c.left)/(c.far-c.near)):VEIL;shade.on.value=1
  }
  return {draw,dispose(){map?.dispose();map=undefined;plain.dispose();moving.dispose()}}
 }

@@ -100,11 +100,16 @@ def bake(lib, which, out, data):
         for _ in range(14): s = .35 * s + .65 * (near_ @ s) / many_[:, None]
         return d + (s - d) * far_
     P, N = [], []; clear = round_the_eye(h, data)
+    # The strap stays where it is when the cheek swells. Beside it the skin may slide and sink but not come out, or it swallows the strap.
+    hide = g.get('hide'); tight = np.zeros(len(at)); outward = skin['NORMAL'] / np.maximum(np.linalg.norm(skin['NORMAL'], axis=1, keepdims=True), 1e-9)
+    if hide:
+        tight = np.clip((.030 - cKDTree(hide['POSITION']).query(skin['POSITION'])[0]) / .022, 0, 1); tight = tight * tight * (3 - 2 * tight); tight[inside] = 0
     for title, mix in SHAPES:
         if h.worn: d = h.worn.way(mix)
         else: d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
         V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); V2 = arch(V1, V2) if title[:3] in ('smi', 'gri', 'nos', 'pre', 'dow') else V2; p = (V2 - V1)[own] @ M.T; n = (soft_(normals(V2, F1) - n0) * (.8 if title[:3] in ('smi', 'che', 'nos') else 1.))[own] @ M.T
         h.raw = raw + (0 if h.worn else sum(lib.target('faceunits/' + t) * a for t, a in mix.items())); p[inside] = (teeth(h, data, E, mix)[0] - still)[tooth] @ M.T; n[inside] = 0; h.raw = raw
+        if title not in ('jaw', 'press', 'blow'): p = p - outward * (np.maximum((p * outward).sum(1), 0) * tight)[:, None]
         # The skin follows only as far as it hangs on the head.
         P.append(np.vstack([p, (p[near] * w[..., None]).sum(1)])); N.append(np.vstack([n, np.zeros((nh, 3))]))
         if title == 'jaw':

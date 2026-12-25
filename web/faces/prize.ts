@@ -13,7 +13,7 @@ import {blank,type Face} from '../people/ride-face'
 import {natureOf} from './close-up'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{sin,max}=Math
 // Smile, teeth, eyes and brows while the eyes of the ring are on somebody, and how much of it stays before and after.
-const kinds=[[.62,.82,.80,.20,.72],[.50,.48,.60,.24,.55],[.58,.70,.72,.20,.62],[.36,.06,.40,.12,.70]] as const
+const kinds=[[.58,.86,.62,.20,.72],[.44,.46,.44,.24,.55],[.50,.72,.52,.20,.62],[.32,.05,.30,.12,.70]] as const
 export function prizeFace(t:number,own:number,place:number,name:string):Face{
  const f=blank(),n=natureOf(name),[smile,teeth,eyes,brow,rest]=kinds[Math.min(4,Math.max(1,place))-1]
  // It rises when the name falls: eyes first, the mouth two tenths later, and it sinks back slowly.
