@@ -146,6 +146,19 @@ for(const [name,c] of [['school',schooling],['contact',schooling],['c',ring[2]],
  }
 }
 
+// At sixty pictures a second a hoof waits half as long on the horse as in a recorded sheet, and no beat of the
+// stride moves by more than two thousandths of a second.
+{
+ const hit=(tick:number):Hit=>({tick,kind:'sand',limb:1,level:1,rate:1,sample:0,pan:0}),feet:number[]=[];for(let t=20;t<3600;t+=67)feet.push(t,t+17,t+33)
+ const run=(quick:boolean)=>{
+  const clock=new RideClock(quick),late:number[]=[];let k=0
+  for(let tick=2;tick<3600;tick+=2){const batch:Hit[]=[];while(feet[k]<=tick)batch.push(hit(feet[k++]));if(batch.length)clock.times(batch,tick,Math.floor(tick/120*375)/375).forEach((t,i)=>late.push(t-batch[i].tick/120))}
+  return late.slice(60)
+ }
+ const old=run(false),now=run(true),mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length
+ console.log('A hoof waits',(1000*mean(old)).toFixed(1),'ms on a sheet and',(1000*mean(now)).toFixed(1),'ms on the horse');assert.ok(mean(now)<.017&&mean(old)>.019);assert.ok(Math.max(...now)-Math.min(...now)<.004)
+}
+
 // Same limb, tick and patch under a left and right aid. Treat the
 // steering adjustment as a mixing cue, never a second contact.
 {

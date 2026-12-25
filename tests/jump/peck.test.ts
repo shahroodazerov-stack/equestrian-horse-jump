@@ -11,7 +11,7 @@ assert.deepEqual(left(500,[]),{body:1,neck:1});assert.equal(getsUp(0,1),0);asser
 assert.equal(left(400,[{type:Happens.Stumble,tick:300,limb:2,value:1}]).body,1);assert.equal(left(200,[{type:Happens.Stumble,tick:300,limb:1,value:1}]).body,1)
 for(const size of [.2,.6,1])for(let t=0;t<4;t+=1/120)for(const f of [getsUp,liftsHead])assert(Math.abs(f(t+1/120,size)-f(t,size))<.05&&f(t,size)>=liftsHead(t,size)-1e-9)
 
-const run=ridden({rider:'near',seed:1,site:5,tall:150,most:3600}),bodies=await skeleton(run),e=run.rec.events.find(e=>e.type===Happens.Stumble&&e.value!>.4)!
+const run=ridden({rider:'near',seed:8,site:5,tall:150}),bodies=await skeleton(run),e=run.rec.events.find(e=>e.type===Happens.Stumble&&e.value!>.4)!
 assert(e,'nobody stumbles in this round any more: look for another one')
 const rows:ReturnType<typeof bodies.at>[]=[],feels:{ears:readonly number[],white:number}[]=[];for(let i=-90;i<300;i++){const j=bodies.at(e.tick+i,i/120);if(i>=0){rows.push(j);feels.push({ears:[...bodies.actor.way.mood.ears],white:bodies.actor.way.mood.white})}}
 const nose=Math.min(...rows.map(r=>r.nose.y)),low=Math.min(...rows.map(r=>r.withers.y)),later=rows.filter(r=>r.t>.75&&!r.air),up=Math.min(...later.map(r=>r.withers.y))

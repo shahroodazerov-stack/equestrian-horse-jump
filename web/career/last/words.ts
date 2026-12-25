@@ -1,7 +1,7 @@
 // The words around the last show of a horse: what somebody at home says about it, what
 // the pages say, and what is read out in the ring. Numbers, names and places. The facts
 // come from when.ts.
-import {say,tr} from '../../../content/text'
+import {ordinal,say,tr} from '../../../content/text'
 import {levels,places} from '../../../content/season-plan'
 import {kinds} from '../../contest'
 import * as K from '../../career'
@@ -9,7 +9,6 @@ import type {Best,Deeds,Seen,Stage,Word} from './when'
 
 type Sexed={sex:number,name:string}
 const she=(h:Sexed)=>h.sex?tr`he`:tr`she`,She=(h:Sexed)=>h.sex?tr`He`:tr`She`,her=(h:Sexed)=>h.sex?tr`him`:tr`her`
-const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 const times=(n:number,one:string,more:string)=>n===1?one:more
 
 // --- At home --------------------------------------------------------------------------

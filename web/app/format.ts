@@ -1,5 +1,5 @@
 import {saddle} from '../interface/duel'
-import {language,say,tr} from '../../content/text'
+import {language,say,spelt,tr} from '../../content/text'
 import {coursesAt,stops} from '../../content/circuit'
 import {landOf,trails} from '../../content/country'
 import {atHome} from '../../content/home'
@@ -80,7 +80,10 @@ export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.hor
 // At a venue the city is shown on its own, so leave it out of the title.
 // What is ridden in the ring at home has no town. Without a ring of its own a course
 // would be in Athens, the first of the stops.
-export const townOf=(c:Course)=>atHome(c)?tr`At home`:landOf(c)?.city??stops[c.circuit?.site??0].city
+const cityOf=(c:Course)=>landOf(c)?.city??stops[c.circuit?.site??0].city
+export const townOf=(c:Course)=>atHome(c)?tr`At home`:spelt(cityOf(c))
+// The data name a course in English and with its city before it.
+const alone=(c:Course)=>!atHome(c)&&c.name.startsWith(cityOf(c)+' · ')?c.name.slice(cityOf(c).length+3):c.name
 // A class is called what it is: Grand Prix 1.40 m. Shows give their classes
 // names of sponsors, and this game has none. The career writes its own.
 export const tall=(c:Course)=>(Math.round(Math.max(...c.g.filter(g=>g.k).map(g=>g.h))*20)/20).toFixed(2)
@@ -89,7 +92,7 @@ const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
 const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
 // The second round of a Grand Prix is its jump-off, and not the class that is ridden over the same course.
 const ofGrandPrix=(c:Course,first=app.grandPrix?.course)=>first&&c!==first&&!c.entry&&c.circuit?.site===first.circuit?.site?plainName(first):undefined
-export const titleOf=(c:Course,first?:Course)=>app.duel&&c===app.duel.course?tr`Jump-off ${tall(c)} m`:app.clock&&c===app.clock?tr`Against the clock`:(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
+export const titleOf=(c:Course,first?:Course)=>app.duel&&c===app.duel.course?tr`Jump-off ${tall(c)} m`:app.clock&&c===app.clock?tr`Against the clock`:(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||say(alone(c))
 export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 // The picture of a place under public/venues. At home it is the horse in its box.
 export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
@@ -102,4 +105,4 @@ export const teamFlag=(team:string)=>!hasFlag(team)?'':`<img class="fl" alt="" s
 export function table(headers:string[],rows:string[],name=tr`Results`){
  return `<div class="scroll" tabindex="0" role="region" aria-label="${name}"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 }
-export const ordinal=(n:number)=>language!=='en'?n+'.':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
+export {ordinal} from '../../content/text'
