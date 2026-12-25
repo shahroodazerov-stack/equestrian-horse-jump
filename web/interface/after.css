@@ -89,6 +89,8 @@
 .after .levelled small{color:var(--soft)}
 .after .levelled p{margin:0 0 0 auto;gap:1.4rem;font-size:1rem}
 .after .levelled .link{color:var(--white);font-weight:700}
+/* One line above the buttons: the reason gives way, what can be pressed does not. */
+@media (min-aspect-ratio:11/10){.after .levelled{width:min(100%,54rem)}.after .levelled>div{flex-wrap:nowrap;white-space:nowrap;min-width:0}.after .levelled small{min-width:0;overflow:hidden;text-overflow:ellipsis}.after .levelled p{flex:none}}
 /* Or says it in one line. */
 .after .tell{margin-top:.9rem;font-size:1.2rem;font-weight:540;font-stretch:92%;line-height:1.24;color:var(--white);max-width:40rem}
 .after .tell b{font-weight:720;margin-right:.5em}
@@ -168,7 +170,6 @@
  .after .top.me{top:3.4vh;bottom:auto;margin:0}
  .after :is(.why,.tell){max-width:none}
  .after .levelled{width:auto;margin-top:.5rem}
- .after .levelled>div{flex-wrap:nowrap;white-space:nowrap;min-width:0}
  /* The reason gives way, the two buttons do not. */
  .after .levelled small{min-width:0;overflow:hidden;text-overflow:ellipsis}.after .levelled p{flex:none}
  .after:is(.word,.time) .large{font-size:3rem}
