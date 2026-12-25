@@ -26,7 +26,7 @@ export function dimness(r:Pick<Relief,'chart'|'cx'|'cz'|'x0'|'z0'>){
 }
 // How far the lens opens in the deepest wood: times the light, stops for the shade alone, and how much higher the
 // darkest shade lies. `from` and `to` say how dim it is where that begins and where it is done.
-export const lids={from:.26,to:.62,open:.24,fill:.62,toe:.60,black:.55,ahead:7}
+export const lids={from:.26,to:.62,open:.24,fill:.62,toe:.60,black:.46,ahead:7}
 export type Opened=Pick<Mood,'open'|'fill'|'toe'|'punch'>
 export const opened=(m:Opened,k:number):Opened=>({open:m.open*(1+lids.open*k),fill:m.fill+lids.fill*k,toe:(m.toe??1.7)-lids.toe*k,punch:[m.punch[0]*(1-.35*k),m.punch[1]*(1-lids.black*k)]})
 export function leafEye(sc:T.Object3D,r:Relief){

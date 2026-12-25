@@ -12,6 +12,7 @@ import {deer} from './stag'
 import {squirrel} from './squirrel'
 import {swan} from './swan'
 import {sheafload} from './sheaves'
+import {squares} from './hay'
 import {H,form} from './crafted'
 import {limb,tone} from './place-kit'
 import type {More} from './props'
@@ -153,27 +154,6 @@ const antler=(k:Kit,x:number,y:number,z:number,s_:number,e:number)=>{
  const beam_:P[]=[[0,0,0],[.16,.10,-.05],[.36,.30,-.10],[.50,.58,-.10],[.56,.90,-.04],[.50,1.20,.06],[.40,1.42,.14]],put=(p:P):P=>[x+s_*p[0]*e,y+p[1]*e,z+p[2]*e],bone:C=[.33,.235,.140],tip:C=[.62,.55,.43]
  limb(k,beam_.map(put),.040*e,.016*e,k.far?5:9,bone,.10,L.plain);for(const [i,p] of ([[0,[.02,.06,.34]],[1,[.20,.16,.40]],[2,[.60,.30,.26]],[3,[.86,.72,.10]],[4,[.86,1.16,.10]],[5,[.72,1.50,.16]]] as [number,P][])){const q=beam_[i],m:P=[q[0]+(p[0]-q[0])*.5,q[1]+(p[1]-q[1])*.5-.05,q[2]+(p[2]-q[2])*.5];limb(k,[q,m].map(put),.030*e,.021*e,k.far?4:7,bone,.08,L.plain);limb(k,[m,p].map(put),.021*e,.004*e,k.far?4:7,tip,.06,L.plain)}
 }
-// Hay as it was forked up: big soft heaps that hang over the rack, strands combed down by the wind, thousands of thin
-// ends that bend under their own weight, and here and there a lock that slipped. half: half its length, deep: half its width, from the lower edge to the top.
-const hayload=(k:Kit,half:number,deep:number,y0:number,y1:number,seed:number,t:C,many:number)=>{
- const o=seed*11.3,sg=(v:number,e:number)=>Math.sign(v)*abs(v)**e,at=(u:number,v:number):P=>{
-  const w=-u*tau,cx=sg(cos(w),.52),cz=sg(sin(w),.62),big_=noise(cos(w)*1.5+o,v*2.4+sin(w)*1.2+o)-.5,mid=noise(cos(w)*4.6+o,v*7+sin(w)*4.1)-.5,fine=noise(u*61+o,v*19)-.5,open=v>.999?0:(1-max(0,(v-.42)/.58)**2.5)**.62*(.88+.22*sin(min(1,v*2.1)*PI*.5)),swell=1+.34*big_+.16*mid+.05*fine
-  return [half*cx*open*swell,y0+(y1-y0)*(v+(v>.999?0:.10*big_*sin(v*PI)+.05*mid*sin(v*PI)))-(v<.05?.16*noise(u*33+o,3.1):0),deep*cz*open*(1+.44*big_+.22*mid+.05*fine)]}
- const from=k.m.length,girth=2*(half+deep)*1.5;form(k,k.far?16:58,k.far?6:24,at,L.hay,(u,v)=>{const w=u*tau,hol=noise(cos(w)*4.6+o,v*7-sin(w)*4.1),g=(.46+.80*hol)*(.86+.28*noise(u*39+o,v*3))*(.62+.38*min(1,v*3)),green=.5*max(0,noise(u*6+o,v*4+9)-.52);return [t[0]*g*(1-green),t[1]*g*(1-green*.25),t[2]*g*(1-green*.5)]})
- for(let i=from;i<k.m.length;i+=3){k.m[i]*=girth/3;k.m[i+1]*=(y1-y0)*1.25/3}
- if(k.far)many=round(many*.08)
- for(let i=0;i<many;i++){
-  const q=(j:number)=>chance(i+seed*31.7,j+1),u=q(1),v=.02+.93*q(2)**.85,p=at(u,v),lock=!k.far&&i%9===0,l=lock?.10+.16*q(3):.05+.20*q(3)*q(4)+(v<.1?.10*q(5):0)
-  const out:P=[p[0]/half,.25+.9*max(0,v-.55),p[2]/deep],dx=out[0]*.42+(q(7)-.5)*1.5,dy=v<.6?-.95+1.3*q(6):-.35+1.3*q(6),dz=out[2]*.42+(q(8)-.5)*1.5,w=hypot(dx,dy,dz)||1,g=.70+.85*q(10),c:C=[t[0]*g,t[1]*g*(.92+.2*q(12)),t[2]*g*(.8+.5*q(13))]
-  // A lock is a handful of stalks that hang together, all others stand alone.
-  for(let n=0,all=lock?6:1;n<all;n++){
-   const r=(j:number)=>chance(i*7.13+n*3.7+seed,j+20),s=n?.055:0,o:P=[p[0]+(r(1)-.5)*s,p[1]+(r(2)-.5)*s,p[2]+(r(3)-.5)*s],m=l*(.75+.5*r(4)),e=k.far?.005:.0016+.0020*q(9),a=r(5)*tau,S:P=[e*cos(a),e*.6*sin(a*1.7),e*sin(a)],D:P=[dx/w+(n?(r(6)-.5)*.5:0),dy/w,dz/w+(n?(r(7)-.5)*.5:0)]
-   const mid:P=[o[0]+D[0]*m*.55,o[1]+D[1]*m*.55,o[2]+D[2]*m*.55],tip:P=[o[0]+D[0]*m*.95,o[1]+D[1]*m-m*(.10+.30*r(8)),o[2]+D[2]*m*.95]
-   const at_=(b:P,f:number):P=>[b[0]+S[0]*f,b[1]+S[1]*f,b[2]+S[2]*f]
-   if(k.far)k.tri(at_(o,-1),at_(o,1),tip,L.plain,c);else{k.tri(at_(o,-1),at_(o,1),at_(mid,.8),L.plain,c);k.tri(at_(o,-1),at_(mid,.8),at_(mid,-.8),L.plain,c);k.tri(at_(mid,-.8),at_(mid,.8),tip,L.plain,c)}
-  }
- }
-}
 const hy_=(thick:number)=>thick/2+.004
 const wheel=(k:Kit,x:number,y:number,z:number,r:number,t:C,spokes=12,thick=.10)=>{
  // Round enough that no corner shows, a tyre that has rusted in patches and shines where it rolls, felloes with their
@@ -256,10 +236,10 @@ export const haywagon=(body:C=[.075,.155,.20],wheels:C=[.56,.135,.040],load:C=st
  s.put(1.92,-.15,s.side>0?.05:-.05,k=>{
   k.box(0,.86,0,3.0,.13,1.30,L.boards,dark);for(const e of [-1,1]){k.box(0,1.14,e*.68,3.05,.42,.06,L.boards,body);k.box(0,1.38,e*.71,3.15,.07,.09,L.boards,wheels);for(let i=0;i<5;i++)k.box(-1.3+i*.65,1.12,e*.725,.06,.5,.05,L.boards,wheels)}for(const e of [-1,1]){k.box(e*1.52,1.14,0,.06,.42,1.36,L.boards,body);for(const f of [-.5,-.17,.17,.5])k.beam([e*1.55,1.0,f],[e*1.95,2.55,f*1.15],.06,L.boards,fresh);for(const y of [1.6,2.1,2.5])k.beam([e*(1.55+.26*(y-1)),y,-.62],[e*(1.55+.26*(y-1)),y,.62],.05,L.boards,fresh)}
   for(const [x,r] of [[-1.05,.50],[1.0,.66]] as const)for(const e of [-1,1])wheel(k,x,r+.02,e*.84,r,wheels,10,.09);k.beam([-1.5,.6,0],[-2.05,.18,.1],.09,L.boards,dark)
-  // What is blue is lavender in sheaves, everything else loose hay.
-  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else hayload(k,1.86,1.10,1.14,3.30,s.side>0?3:8,load,s.low?300:3400)
-  // A pole along the top holds it down, tied to the rack with rope in front and behind.
-  if(load[2]<=load[1]){peeled(k,[-2.15,3.10,.04],[2.12,3.20,-.03],.055,s.side>0?4:6,[.33,.235,.140]);for(const e of [-1,1])limb(k,[[e*2.05,3.12,.02],[e*2.10,2.5,.05],[e*1.98,1.55,.02]],.016,.016,k.far?3:6,[.36,.27,.15],.05,L.plain)}
+  // What is blue is lavender in sheaves, everything else hay in bales.
+  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else squares(k,1.46,.90,.93,s.low?3:4,load,s.side>0?3:8)
+  // A rope over the top holds it down.
+  if(load[2]<=load[1])for(const x of [-.55,.62])limb(k,[[x,1.12,.78],[x+.02,2.0,.94],[x,2.50,.60],[x-.03,2.56,-.40],[x,2.0,-.94],[x,1.12,-.78]],.011,.011,k.far?3:5,[.36,.27,.15],.05,L.plain)
  })
 }
 // The apple store: a long roof carried right over the fence, sheds at both sides.

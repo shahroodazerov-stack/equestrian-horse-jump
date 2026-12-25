@@ -33,7 +33,7 @@ export const noiseShader=`
 const mean=[[.131,.231,.025],[.118,.152,.030],[.413,.295,.192],[.169,.096,.030],[.059,.037,.014],[.151,.146,.095],[.213,.178,.141],[.222,.170,.106],[.245,.149,.084],[.282,.242,.110],[.524,.364,.246],[.190,.150,.104]]
 const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,3.2,2.6,8.5,3]
 // What lies under the crowns: the colour of dead needles or leaves in linear light, and the share of moss.
-const needles:Record<string,readonly [number,number,number,number]>={alps:[.122,.092,.056,.52],blossom:[.148,.098,.056,.40],heather:[.128,.090,.054,.56],bluegrass:[.138,.092,.046,.52],lavender:[.190,.140,.086,0],autumn:[.132,.086,.045,.24]}
+const needles:Record<string,readonly [number,number,number,number]>={alps:[.134,.091,.047,.52],blossom:[.148,.098,.056,.40],heather:[.134,.090,.048,.56],bluegrass:[.138,.092,.046,.52],lavender:[.190,.140,.086,0],autumn:[.132,.086,.045,.24]}
 // Dew: how much of the night is still on the grass. It lies longest where the land is hollow, and the horses of this morning have
 // drawn a dark line through it.
 const dews:Record<string,number>={alps:.55,bluegrass:.80,blossom:.60,jungle:.50,autumn:.60,heather:.35}
@@ -128,7 +128,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      torn=tornAt(q,route,mid,fine_,${keepsAt(b.bare)});worn=smoothstep(-.40,.58,torn)*.97;
      worn=mix(worn,max(kept.w*(.55+.6*n1),worn*.45),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
     vec2 out_=vec2(0.,1.);vec4 root_=vec4(0.);if(wood>.03&&d<70.){root_=rootAt(q)*(1.-smoothstep(45.,70.,d));}
-    float leafy=${needle?r.c.land==='bluegrass'?'max(max(littered(q,wood,n1),.62*smoothstep(.06,.30,wood)*smoothstep(.52,.66,noise(q*.71+3.)*.5+n1*.5)),.75*root_.x)':'max(littered(q,wood,n1),.75*root_.x)':'smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))'}*(1.-${r.c.land==='bluegrass'?'.40':'.75'}*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
+    float leafy=${needle?['bluegrass','alps','heather','autumn'].includes(r.c.land!)?'max(max(littered(q,wood,n1),.62*smoothstep(.06,.30,wood)*smoothstep(.52,.66,noise(q*.71+3.)*.5+n1*.5)),.75*root_.x)':'max(littered(q,wood,n1),.75*root_.x)':'smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))'}*(1.-${['bluegrass','alps','heather','autumn'].includes(r.c.land!)?'.40':'.70'}*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
     ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`turf(g_,q,px,py,grass,d);sward_=g_*(1.-.35*away);{vec2 to_=q-cameraPosition.xz;lean_=1.+.16*dot(to_,normalize(sunAt.xz))/max(length(to_),.1)*smoothstep(4.,16.,d);}`}
     ${needle?`// Needles, bark and twigs, with cushions of moss where the ground stays damp.
@@ -194,8 +194,9 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
      col=mix(col,${b.herbs[0][0]==='heather'?'vec3(.225,.085,.165)':b.herbs[0][0]==='poppy'?'vec3(.52,.05,.022)':'mix(vec3(.62,.46,.05),vec3(.46,.48,.40),step(.5,noise(q*.09+60.)))'}*(.6+.6*mid),bloom*speck*${b.herbs[0][0]==='heather'?'.85':'.34'});}`:''}
     ${r.c.land==='heather'?`// The moor lies in sheets that one tells apart from a mile away: ling in flower, bracken gone to rust, pale bent, and black
     // peat where the wind has opened it. Near the lens the plants say it themselves.
-    {float f1=noise(q*.026+31.)*.58+noise(q*.095+4.)*.42,f2=noise(q*.030+77.)*.56+noise(q*.12+9.)*.44,k_=g_*(1.-wood)*(1.-mown)*smoothstep(5.,13.,route+4.*(mid-.5))*smoothstep(10.,34.,d),e_=.16*(n1-.5),ling_=smoothstep(.53,.58,f1+e_),rust_=smoothstep(.55,.60,f2+e_)*(1.-ling_),bent_=smoothstep(.46,.40,f1+e_)*(1.-rust_),peat_=smoothstep(.36,.32,f2+e_)*smoothstep(.40,.46,f1)*(1.-ling_),lit_=.55+.55*mid+.35*noise(q*1.7);
-     col=mix(col,vec3(.26,.22,.12)*lit_*.72,.62*bent_*k_);col=mix(col,vec3(.150,.075,.030)*lit_,.80*rust_*k_);col=mix(col,vec3(.135,.075,.108)*lit_,.86*ling_*k_);col=mix(col,vec3(.028,.020,.015)*(.7+.8*n1),.85*peat_*k_);}`:''}
+    {float f1=noise(q*.026+31.)*.56+noise(q*.095+4.)*.34+n1*.10,f2=noise(q*.030+77.)*.54+noise(q*.12+9.)*.36+n1*.10,k_=g_*(1.-wood)*(1.-mown)*smoothstep(6.,17.,route+5.*(mid-.5))*smoothstep(24.,75.,d),ling_=smoothstep(.50,.62,f1),rust_=smoothstep(.52,.63,f2)*(1.-ling_),bent_=smoothstep(.48,.36,f1)*(1.-rust_),peat_=smoothstep(.35,.29,f2)*(1.-ling_),tuft_=mix(noise(q*1.9+3.)*.55+noise(q*.71+8.)*.45,.5,smoothstep(120.,420.,d)*.6),lit_=.45+.62*mid+.40*(tuft_-.5);
+     // Between the flowers one sees stems and old wood, so a sheet is never of one colour.
+     col=mix(col,vec3(.235,.200,.112)*lit_*.80,.50*bent_*k_);col=mix(col,vec3(.142,.078,.034)*lit_,.62*rust_*k_*smoothstep(.22,.50,tuft_));col=mix(col,mix(vec3(.088,.074,.050),vec3(.150,.088,.112),smoothstep(.34,.62,tuft_))*lit_,.70*ling_*k_);col=mix(col,vec3(.034,.026,.019)*(.7+.8*n1),.50*peat_*k_);}`:''}
     // Crowns of grass far away keep the light and shade of tussocks.
     {float t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4;${wild?`
      float rough=g_*mix(.25,1.,smoothstep(2.,7.5,route+2.*(n1-.5)))*${wild.rough.toFixed(2)},grown=smoothstep(1.,18.,d);
