@@ -582,7 +582,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    }else if(hocks||carriedOn||mood.curl[i]||mood.trail){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     toe.y+=(hocks+.7*Math.min(0,mood.curl[i]))*high;flex*=1+.4*hocks
-    toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/.12))-mood.trail*(air?strides_:stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
+    // How far he reaches under himself is let go on the way down. Over the last twelve centimetres alone the hoof was snatched back by fifteen before it stood.
+    toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/(landing_?.24:.12)))-mood.trail*(air?strides_:stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
    }
    // He says no at speed: both hocks under him, and not where they stood by chance (jump/stop.ts).
    // A hoof that was all but down goes up again there for three ticks, and it may not curl for that.
