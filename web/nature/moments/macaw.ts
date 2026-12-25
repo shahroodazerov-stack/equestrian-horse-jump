@@ -95,8 +95,8 @@ export function plumage(){
    // Small feathers lie like tiles: a paler rim, dark where one goes under the next.
    float tiles(vec2 q){q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-vec2(.5,0.);float d=length(f*vec2(1.,.8));return mix(1.,.80+.27*smoothstep(.08,.62,d),smoothstep(1.1,.35,max(fwidth(q.x),fwidth(q.y))));}\n`+s.fragmentShader.replace('#include <color_fragment>',`{
    float k=floor(rig_.x+.5),u=rig_.z,v=rig_.w;bool red=who_.x<.5;vec3 c,p=rest_;
-   // Seen along its edge a wing is neither its top nor its underside.
-   float top=mix(.60,gl_FrontFacing?1.:0.,smoothstep(.04,.30,abs(dot(normalize(vNormal),normalize(vViewPosition)))));
+   // Seen along its edge a wing has one colour, that of its top: no glint of the undersides between the quills.
+   float top=mix(1.,gl_FrontFacing?1.:0.,smoothstep(.04,.30,abs(dot(normalize(vNormal),normalize(vViewPosition)))));
    if(k<.5){
     float y=p.y-(p.x>.12?.022:.0),t=mix(1.,tiles(vec2(rig_.w*(p.x>.15?5.2:7.),p.x*(p.x>.15?150.:88.))),.34)*(.80+.24*noise(vec2(rig_.w*7.,p.x*26.))+.16*noise(vec2(rig_.w*46.,p.x*70.)));float n=noise(p.xz*90.);
     if(red){c=scarlet;c=mix(c,pale,smoothstep(-.035,-.062,p.x+.012*(n-.5))*smoothstep(-.012,.012,p.y));c=mix(c,vec3(.36,.012,.012),.5*smoothstep(.0,-.05,y));}
