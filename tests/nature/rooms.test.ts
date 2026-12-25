@@ -1,12 +1,13 @@
 // The rooms along the ride (web/nature/rooms.ts): closed woods, sunken lanes, bamboo. They come nearer to the horse than
 // anything else on a course, so everything that must stay free is counted here, tree by tree, along both ways.
+import * as T from 'three'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
 import {trails} from '../../content/country'
 import {groundAt,suggested} from '../../content/courses'
 import {liftOn,relief} from '../../web/wild-relief'
 import {wayOf} from '../../web/nature/progress'
 import {ahead,behind,clearOf,culmAt,growRooms,hangs,head,hides,inWindow,roomsOf,sightsOf} from '../../web/nature/rooms'
+import {buildRooms} from '../../web/nature/rooms-build'
 import {skirts} from '../../web/nature/skirts'
 import {skirt} from '../../tools/assets/skirts.mjs'
 
@@ -43,6 +44,10 @@ for(const c of trails){
  const low=growRooms(r,[],[],true);assert.ok(low.culms.length<=g.culms.length*.6+1)
  // What it costs: a tree is two triangles from afar, twenty-six at most are built near the lens.
  assert.ok(g.plants.length<1500,`${c.name}: ${g.plants.length} plants in the rooms`);assert.ok(g.culms.length<1000)
+ // The shaders of the banks and the bamboo: a word for the compiler that does not begin its line stops the whole mesh, and then a tunnel is missing.
+ const root=new T.Group(),seen=new Set<T.Material>();growRooms(r,[],[],false);buildRooms(root,r,{value:0},false)
+ root.traverse(e=>{const m=(e as T.Mesh).material as T.Material|undefined;if(!m||seen.has(m))return;seen.add(m);const own=T.ShaderLib[m instanceof T.MeshStandardMaterial?'standard':'lambert'],s={uniforms:{},vertexShader:own.vertexShader,fragmentShader:own.fragmentShader};m.onBeforeCompile(s as never,null as never);for(const text of [s.vertexShader,s.fragmentShader])for(const line of text.split('\n'))assert.ok(!/\S\s*#\s*(if|define|endif|include|else)/.test(line.replace(/\/\/.*/,'')),`${m.name}: ${line.slice(0,120)}`)})
+ if(g.culms.length)assert.ok(root.children.some(e=>e.name.startsWith('Bamboo')),`${c.name}: no bamboo`)
 }
-assert.ok(built>=1);void readFileSync
+assert.ok(built>=1)
 console.log(`Rooms along the ride: ${built} courses`)

@@ -51,7 +51,7 @@ export const rooms:Record<string,readonly Room[]>={
  // stand of the pines that were always there, count for more than a forest would.
  heather:[
   {kind:'wood',name:'Birch glen',from:662,to:783,deep:32,near:5.7,step:3.6,roof:[['birch1',15.5,.62,.95],['pine3',18,.16],['birch1+',15,.22,.95]],front:[['birch1',16.5,.5,.9]],mid:[['birch1',12.5,.45],['birch2',10.5,.35],['birch1+',12,.2]],young:[['birch2',5.6,.7],['birch1',6,.3]],brush:[['hazel1',1.7,.36],['briar0',1.2,.40],['bush1',1.1,.24]],full:[15,22,16,22],bank:[.95,.6],dead:7,stones:16,way:3.1,beams:12},
-  {kind:'open',name:'Two pines',from:1828,to:1926,near:7.4,step:50,roof:[['pine3',18,.6,1.2],['pine4',15,.4,1.25]],stones:8,way:4.4},
+  {kind:'open',name:'Two pines',from:1828,to:1926,near:7.6,step:34,roof:[['pine3',18,.6],['pine4',15,.4]],stones:8,way:4.4},
   {kind:'hollow',name:'Drove road',from:2050,to:2145,deep:22,near:8.6,roof:[['birch2',9.5,1]],mid:[['birch2',8,1]],young:[['birch2',4.5,1]],brush:[['hazel1',1.9,.5],['briar0',1.3,.5]],full:[2,2,2,16],bank:[1.55,1.35],top:'wall',stones:10,way:3.1},
   {kind:'wood',name:'Old pines',from:2650,to:2772,deep:36,near:6.0,step:6.5,roof:[['pine3',18.5,.62],['pine4',15,.38]],mid:[['pine4',12.5,.5],['pine3',13.5,.35],['birch2',8.5,.15]],young:[['pine4',5.5,.6],['birch2',4.5,.4]],brush:[['briar0',1.0,.4],['bush1',1.0,.35],['hazel1',1.4,.25]],full:[11,9,7,14],bank:[.7,1.0],roots:true,dead:7,stones:12,way:3.3,beams:9}
  ],
@@ -167,7 +167,7 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
   const [a,b,e,d]=(o.full??[10,16,14,36]).map(n=>Math.round(n*long/100)),wood=o.kind!=='open'
   for(const t of o.lone??[])stand([t[2],t[3],1,t[4]],t[0],t[1],1,3,4.9,true)
   // In the open one great tree and then another, now on this hand and now on that, whose boughs come into the picture.
-  if(!wood&&o.roof){let side=q()<.5?-1:1;for(let m=o.from;m<o.to;m+=(o.step??40)*(.7+.6*q())){for(let i=0;i<40;i++)if(stand(pick(o.roof),m+7*(q()-.5),side*(near+2.2*q()),.92+.2*q(),4,5.4)){for(let j=0;j<(o.brush?3:0);j++)stand(pick(o.brush!),m+6*(q()-.5),side*(near+1+3*q()),.5+.5*q(),.5,5.6,true);break}side=q()<.72?-side:side}}
+  if(!wood&&o.roof){let side=q()<.5?-1:1;for(let m=o.from;m<o.to;m+=(o.step??40)*(.7+.6*q())){for(let i=0;i<60;i++){if(i===36)side=-side;if(stand(pick(o.roof),m+(i%36<18?7:20)*(q()-.5),side*(near+(i%36<18?2.2:4)*q()),.92+.2*q(),4,5.4)){for(let j=0;j<(o.brush?3:0);j++)stand(pick(o.brush!),m+6*(q()-.5),side*(near+1+3*q()),.5+.5*q(),.5,5.6,true);break}}side=q()<.72?-side:side}}
   if(wood)for(const side of sides){
    // The mouth: two great ones on each hand, like posts, and none beside them that is as tall.
    if(o.roof)for(const [m,s] of [[o.from+1.5,1],[o.to-2,-1]] as const)for(let i=0,made=0;i<26&&made<1;i++)if(stand(pick(o.roof),m+s*(i*.5)+1.5*q(),side*(near+.3+.12*i+1.2*q()),.94+.16*q(),3.6,Math.max(5.2,near-.6)))made++
