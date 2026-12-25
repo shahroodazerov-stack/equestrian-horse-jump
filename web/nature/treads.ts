@@ -50,7 +50,7 @@ function ridden(c:Course,seed:number,horses:number){
  // Here they push off with both hind feet, and there the whole weight comes down on one.
  for(const g of c.g)if(g.k)for(let n=0;n<horses*1.6;n++){
   const land=r()<.5,s=land?g.l+1.75+.75*(r()+r()-1)+(r()<.4?1.3:0):-(1.75+.65*(r()+r()-1)+(r()<.3?.9:0)),t=(r()+r()+r()-1.5)*min(1.15,g.w*.36)
-  stamp(g.p[0]+g.d[0]*s+g.d[1]*t,-g.p[1]-g.d[1]*s+g.d[0]*t,g.d[0],-g.d[1],.46,.26,.36)
+  stamp(g.p[0]+g.d[0]*s+g.d[1]*t,-g.p[1]-g.d[1]*s+g.d[0]*t,g.d[0],-g.d[1],.50,.26,.44)
  }
  // The course of the day before: raked over, rolled and nearly grown, but not quite.
  for(let n=0;n<horses/3;n++){
