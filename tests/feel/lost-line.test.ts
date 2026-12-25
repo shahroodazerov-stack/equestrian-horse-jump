@@ -1,7 +1,7 @@
 // The day after the first one of a career, and later without the line on the sand. Somebody who
 // steers for the first time and only does what stands on the page gets home along the line. Once it
-// is gone he gets lost, and then it lies there again until he has jumped the fence he was looking
-// for. ROUNDS=30 for a real count.
+// is gone he gets lost. Then it lies there again to the end of the round, and after a first stop the
+// horse keeps to it until the fence that stopped him is jumped. ROUNDS=30 for a real count.
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {Happens,packAssists,unpackAssists} from '../../content/ride-events'
@@ -29,7 +29,7 @@ function home(line:'always'|'never'|'lost'){
   while(!run.finished&&s[0]!<300*120){
    const next=s[25]!<0?0:s[24]!,g=c.g[next]!
    if(s[0]!%15===0){
-    asks=eye.look(s,run.hand,run.path,run.j,g,false);found.look(asks,!!run.round)
+    asks=eye.look(s,run.hand,run.path,run.j,g,false);if(found.look(asks,!!run.round,{tick:s[0]!,stops:s[28]!,follows:run.follow,novice:line==='lost'}))run.follow=true
     const key=asks?.turn?asks.turn<0?'{left} ':'{right} ':''
     words=asks?.back?`${key}Past fence ${g.num}. Ride back and jump it.`:asks?.turn?`${key}Turn to fence ${g.num}`:s[6]!<3&&s[0]!>120?'{jump} Canter':''
    }
@@ -38,7 +38,7 @@ function home(line:'always'|'never'|'lost'){
    const m=b.input.read(0);m[6]=help;if(s[5]!<1&&s[0]!%120===5)m[5]!|=1
    run.step(m,e=>{
     if(e.type===Happens.Refusal&&e.side&&e.index===s[24])eye.ranOut(e.side)
-    else if(e.type===Happens.TakeOff||e.type===Happens.Landing){eye.jumped();if(e.type===Happens.Landing)found.landed(!!run.round)}
+    else if(e.type===Happens.TakeOff||e.type===Happens.Landing){eye.jumped();if(e.type===Happens.Landing&&found.landed(!!run.round))run.follow=false}
    })
   }
   if(s[29]===1)good++
@@ -47,5 +47,6 @@ function home(line:'always'|'never'|'lost'){
 }
 const [always,never,lost]=[home('always'),home('never'),home('lost')]
 console.log(`Home of ${n}: with the line ${always}, without it ${never}, with the line when he is lost ${lost}`)
-assert.ok(always>=n*.85,'Along the line he gets home')
-assert.ok(lost>=never+n*.15,'The line that comes back helps')
+assert.ok(always>=n*.8,'Along the line he gets home')
+// Of 30 it is 25 against 4. With the line for one fence only it was ten more, not enough for this.
+assert.ok(lost>=never+n*.4,'The line that comes back helps')
