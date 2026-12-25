@@ -300,7 +300,9 @@ export const eased=(x:number)=>x<=top.from?Math.max(-.14,x):top.from+(top.most-t
 // everybody at every height: a bad distance, a horse that looks elsewhere. `tired`
 // is what every round before it adds in a class where the faults of all of them
 // count. Your horse is tired in the second round, and so are theirs.
-export const rough={height:.0282,over:.126,always:.0285,haste:.65,tired:.6}
+// `height` was .0282 until the courses began more kindly and some became shorter: over 1.50 m
+// a field was clear in 38 of 100 rounds then, and it is 25 in real results.
+export const rough={height:.0299,over:.126,always:.0285,haste:.65,tired:.6}
 // Against the clock, as shares of a quiet pace, set against the scripted riders of
 // tools/career/balance.ts on the riding of today: where a class starts, what the
 // quickest have over the slowest, what the height takes, and how much a rider decides on
