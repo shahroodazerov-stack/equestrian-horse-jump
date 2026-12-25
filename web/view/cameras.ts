@@ -21,7 +21,7 @@ import {level,rounded} from './level'
 import {lingers,type Told} from './linger'
 import {arc,crane as raise,overFences,ring} from './over-fences'
 import {passing,roomBeside} from './passing'
-import {saddle,seat} from './saddle'
+import {beside,saddle,seat} from './saddle'
 import {feels} from './states'
 import {carriage,television,tilting} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
@@ -74,11 +74,16 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(cam===2){
     // How near the next fence is: he looks up and the rail stands between the ears.
     // On the way down he lowers his eyes again, all of it before he lands.
-    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(actor.face.position,{s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),rises:s[19]>=0?1-smooth((s[19]-.4)/.6):s[20]>=0?smooth((seat.tall[0]-s[21])/(seat.tall[0]-seat.tall[1])):0,down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks,aids:(look as {rider?:{aids?:{room:number,waits:number}}}).rider?.aids})
+    const neck_=actor.limbs?.length?actor.limbs.reduce((a,l)=>a+l.hand.position.z,0)/actor.limbs.length:actor.face.position.z,face=V(actor.face.position.x,actor.face.position.y,beside(actor.face.position.z,neck_))
+    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(face,{time,s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),rises:s[19]>=0?1-smooth((s[19]-.4)/.6):s[20]>=0?smooth((seat.tall[0]-s[21])/(seat.tall[0]-seat.tall[1])):0,down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks,aids:(look as {rider?:{aids?:{room:number,waits:number}}}).rider?.aids})
+    // He goes over to the new side within a tenth of a second, and in between the neck stays in the middle of what he sees.
+    e.side=beside(e.side,neck_,.17)
     const gone=cut||step<0||step>.55?0:step,half=Math.tan((seat.lens+e.wide)*PI/360),hands=actor.limbs?.map(({hand:{position:p}})=>p)??[]
     // Where the horse sinks away under him his hands would drop out of the picture. The lens stays behind them.
-    const {at,calm,from,most,rate}=seat.hands,edge=e.down+Math.atan((comfort?calm:at)*half),late=hands.length?rises(Math.max(...hands.map(p=>(e.up-p.y)/Math.tan(edge)-p.x))+e.forward,from):0
-    e.forward-=hold.track(most*Math.tanh(late/most),gone,comfort?14:rate)
+    const {at,calm,from,most,rate,room}=seat.hands,edge=e.down+Math.atan((comfort?calm:at)*half),late=hands.length?rises(Math.max(...hands.map(p=>(e.up-p.y)/Math.tan(edge)-p.x))+e.forward,from):0
+    // And no glove comes so near that one looks into its cuff.
+    const close_=hands.length?rises(e.forward-Math.min(...hands.map(p=>p.x-Math.sqrt(Math.max(0,room**2-(e.up-p.y)**2-(e.side-p.z)**2)))),.05):0
+    e.forward-=hold.track(most*Math.tanh(Math.max(late,close_)/most),gone,comfort?14:rate)
     // Where he bends far over the neck, as when he claps it after the last fence, the lens goes along with his shoulders, and
     // where he sits up, at the halt, it stays before his belt. From behind them one would see that a sleeve ends, or into his clothes.
     const {below,soft,far:reach,rate:quick,belt}=seat.own,low=Math.tan(e.down+Math.atan(below*half)),at_=(x:number,y:number)=>x-(e.up-y)/low
@@ -249,7 +254,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(own)lens=own
    else if(cam===0){
     // Behind the horse the lens opens and drops back with the pace.
-    lens=comfort?steadyLens:feel.sample(s,touchdown,optics.shake,cut,course.mode===2,knocks)
+    lens=comfort?steadyLens:feel.sample(s,touchdown,optics.shake,cut,course.mode===2,knocks,time)
     const wide=lens.wide*optics.speed,back=lens.back*optics.speed,long=Math.hypot(target.x-pos.x,target.z-pos.z)
     // The horizon keeps its height in the picture while the lens opens.
     if(low&&wide)target.y+=long*(Math.tan(downFor(low.sky,fov))-Math.tan(downFor(low.sky,fov+wide)))
