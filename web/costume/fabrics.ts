@@ -10,10 +10,12 @@ import type {Build} from '../rider'
 type P3=[number,number,number]
 // Shared by all pieces: relief from a height, noise, and what the back of a coat does.
 export const bumpOf=weavesPars+`
- vec3 relief(vec3 N,vec3 P,float h){
+ // more: what the height does from this pixel to the next one across and up, for whoever has worked that out himself.
+ vec3 relief(vec3 N,vec3 P,float h,vec2 more){
   vec3 q0=dFdx(P),q1=dFdy(P),r1=cross(q1,N),r2=cross(N,q0);float det=dot(q0,r1)*(gl_FrontFacing?1.:-1.);
-  vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);vec3 v=abs(det)*N-g;return dot(v,v)>1e-26?normalize(v):N;
+  vec3 g=sign(det)*((dFdx(h)+more.x)*r1+(dFdy(h)+more.y)*r2);vec3 v=abs(det)*N-g;return dot(v,v)>1e-26?normalize(v):N;
  }
+ vec3 relief(vec3 N,vec3 P,float h){return relief(N,P,h,vec2(0.));}
  // Creases: narrow crests that begin and end somewhere, as in cloth that has been worn.
  float ridge(vec3 p,float keen);
  float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -72,7 +74,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
-  uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_;
+  uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_;vec2 slope_;
  `,`
   tl=woven(${layer('wool')},at*23.).rgb;rub_=0.;float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;
   // The line of the armhole on the flat pattern, and not the triangles, says where the trunk ends.
@@ -107,6 +109,10 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   float broad=nn(q*vec3(26.,17.,26.))-.5;
   // Cloth sinks towards a seam on both sides. That is what one sees of it from ten metres.
   vec2 fold=trunk?creased(q,1.):vec2(0.);float sunk=exp(-seam*seam/.000050);
+  // From eight metres a fold is four pixels wide. The card knows how a height changes only for four pixels together, and the
+  // folds broke up into dots. So each pixel asks for itself, and where a fold is narrower than three it fades.
+  vec3 across_=dFdx(q),upward_=dFdy(q);float gone_=exp(-sq_(max(length(across_),length(upward_))/.016)),back_=fold.x;
+  slope_=vec2(0.);if(trunk&&q.x<.02)slope_=gone_*(vec2(creased(q+across_,1.).x,creased(q+upward_,1.).x)-back_);
   if(!trunk){
    ${crook}
   }else if(trim.a<.25){
@@ -117,18 +123,18 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
    rub_=smoothstep(.095,.14,az)*smoothstep(.10,.18,q.y)*(1.-smoothstep(.30,.38,q.y));
   }
   // Trunk and sleeve have folds of their own. Each runs out before the seam between them.
-  fold*=smoothstep(.0,.030,abs(set_));
+  float own_=smoothstep(.0,.030,abs(set_));fold*=own_;slope_*=own_;
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.60,.43,.13)*(1.+.3*(tl.b-.5))*(.45+.55*smoothstep(.0,-.008,cut_))*(1.-.35*smoothstep(.0012,.0,abs(cut_+(.011+.030*max(0.,1.-abs(az-.040)/.036))-.0035))),vest_);':''}
-  relief_=lap*.0007-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
+  relief_=lap*.0007-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-own_*back_-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
   if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
   diffuseColor.rgb=mix(diffuseColor.rgb,pipe*(1.+.3*(tl.b-.5)),cord_);relief_+=.0009*cord_;
  `,'roughnessFactor+=.10*(tl.b-.5)-.15*rub_+.10*sand_;',`
-  normal=relief(normal,-vViewPosition,relief_);
+  normal=relief(normal,-vViewPosition,relief_,slope_);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
  `)
 }

@@ -47,7 +47,7 @@ const pairs:readonly (readonly [Own,Own])[]=[
 const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
 // Where the rein enters the fist: along the neck, over the crest, beside it. Both fists stand just before the withers with a
 // hand's width between them, as every trainer tells him.
-const REST={ahead:.46,up:.060,out:.118}
+const REST={ahead:.46,up:.060,out:.090,wide:.028} // wide: so much more on the flat. The rein goes straight past the neck then and need not go round it
 const FENCE={ahead:.230,up:-.050}               // how far it goes along the crest over a fence, and how much lower beside it
 // In the frame of a hand, thumb side up: which way the rein lies in the fist, and how far it leans in by itself.
 const LEAN=25.9
@@ -140,7 +140,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const side=i?1:-1,h=own[i],go=goes(i),grip=grips[i]
   const lets=q.slips?.[i]??0,takes=aid?clip(((i?aid.right:aid.left)-.36)/.60):0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
   const inside=bend*side>0?smooth(abs(bend)/.55)*(calm?-1.2:1):0,outside=bend*side<0?smooth(abs(bend)/.55):0
-  const holds=clip(max(jolt&&q.later?(i===(lot(wrong,9)<.5?0:1)?jolt:q.later).hold[i]:0,rail*(i===(lot(railAt,10)<.5?0:1)?.9:.35)))
+  // One hand is at the mane first, the other a tenth of a second after it. The first does not wait for the second.
+  const holds=clip(max((i===(lot(wrong,9)<.5?0:1)?jolt:q.later)?.hold[i]??0,rail*(i===(lot(railAt,10)<.5?0:1)?.9:.35)))
   const much=.010*h.much*gait*(1-.55*waits)*live,wave=nod(h.late),soft=clip(.5+.5*nod(h.late-.03))
   const settle=busy*(i===who_?1:0),spare=what<.40?settle:0,strokes=what>=.40&&what<.75?settle:0,opens=what>=.75?settle:0,rub=strokes*sin(TURN*1.15*(into-1.8))
   // No hand is ever quite still. One does not know of the other.
@@ -198,7 +199,13 @@ export function fistsOf(q:Said):[Fist,Fist]{
   out=side*at.z;least+=mix(.016*ramp(abs(bend),.15,.5)-.003,-.007,lies);const gap=out-least,press=.5*(gap+sqrt(gap*gap+.00006));out=least+mix(press,min(press,.0022),lies);at.z=side*out
   at.applyMatrix4(neckM)
   // That was the neck at rest, carried along. Where it folds before the withers the coat itself has the last word.
-  if(q.skin){const allowed=mix(.002,.004,lies);let most=0;for(const [a,b,c] of TOUCH){const lack=-allowed-q.skin.off(p.set(a,b,side*c).applyQuaternion(turn).add(at),side,n),out_=.5*(lack+sqrt(lack*lack+4e-6));if(out_>most){most=out_;way_.copy(n)}}at.addScaledVector(way_,most)}
+  // Every place of the hand that is in it has its say, the deeper one the more: with the deepest alone the fist leapt to the side
+  // where another one became the deepest and its piece of the skin looked another way.
+  if(q.skin){
+   const allowed=mix(.002,.004,lies);let sum=0,much=0;way_.set(0,0,0)
+   for(const [a,b,c] of TOUCH){const lack=-allowed-q.skin.off(p.set(a,b,side*c).applyQuaternion(turn).add(at),side,n),out_=.5*(lack+sqrt(lack*lack+4e-6)),w=out_**4;sum+=w;much+=w*out_;way_.addScaledVector(n,w)}
+   if(sum>0)at.addScaledVector(way_.normalize(),much/sum)
+  }
   // ---- Wrist and elbow ---------------------------------------------------------------------
   const wrist=q.wrist[i].clone().applyQuaternion(turn).add(at)
   // The elbow hangs at the ribs and stays there while the hand goes: it swings about it, and only slides after it.
