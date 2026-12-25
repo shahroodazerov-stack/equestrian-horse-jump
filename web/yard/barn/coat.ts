@@ -132,8 +132,8 @@ function dressed(material:Loose['material']):Taught{
     // What lies on him everywhere is no other brown but a grey veil: his own colour is seen through it, and what one brushes free differs
     // from it by its shine and by how the hair lies, more than by its colour. Only where he lay in the wet it covers him.
     {float own_l=dot(earth_,vec3(.2126,.7152,.0722))/max(light_,.004);earth_=mix(earth_,diffuseColor.rgb*own_l,.52*smoothstep(.022,.055,light_)*smoothstep(.27,.13,light_));} // A chestnut is one under it as well.
-    earth_=mix(mix(vec3(dot(earth_,vec3(.2126,.7152,.0722))),earth_,.74)*vec3(1.02,1.,.95)*1.06,earth_,max(cake_,smoothstep(.13,.27,light_)));
-    diffuseColor.rgb=mix(diffuseColor.rgb,earth_,clamp(shows_*mix(.68,.92,cake_)+cake_*.15,0.,.86));
+    earth_=mix(mix(vec3(dot(earth_,vec3(.2126,.7152,.0722))),earth_,.74)*vec3(1.02,1.,.95)*1.22,earth_,max(cake_,smoothstep(.13,.27,light_)));
+    diffuseColor.rgb=mix(diffuseColor.rgb,earth_,clamp(shows_*mix(.80,.92,cake_)+cake_*.15,0.,.86));
     // Scales of the skin, light and very small, where the brush has brought them up.
     diffuseColor.rgb+=vec3(.20,.165,.125)*smoothstep(.83,.96,dn_(dustAt*vec3(610.,560.,610.)))*(1.-far_)*smoothstep(.06,.30,dust_)*(1.-cake_)*.30;
     // Brushed the wrong way the roots show, and they are darker and duller.
@@ -142,7 +142,7 @@ function dressed(material:Loose['material']):Taught{
     diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.03))*vec3(1.03,1.,.95),max(0.,lies0_)*(1.-dust_));
     // A dark bay is a warm brown and no black with a red breath on it: under a cool sky one sees that only if the hair gives back its own colour.
     // The clouds in his coat that are darker still get as much of it, or what one has brushed is spotted like a bruise.
-    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.42,1.90,1.72),vec3(1.03,1.36,1.20),smoothstep(.007,.017,light_)),(1.-dust_)*smoothstep(.0045,.0075,light_)*smoothstep(.060,.028,light_)*smoothstep(1.35,1.9,diffuseColor.r/max(.001,diffuseColor.g)));
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.44,1.68,1.38),vec3(1.05,1.22,1.02),smoothstep(.007,.017,light_)),(1.-dust_)*smoothstep(.0045,.0075,light_)*smoothstep(.060,.028,light_)*smoothstep(1.35,1.9,diffuseColor.r/max(.001,diffuseColor.g)));
     diffuseColor.rgb*=min(1.,mix(1.,tufts_,.6));
     // Brown hair that is clean is deeper than it was painted: the light goes in, and what comes back is the shine on it.
     diffuseColor.rgb*=1.-.26*(1.-dust_)*smoothstep(.012,.035,light_)*smoothstep(.30,.12,light_);
@@ -204,9 +204,9 @@ function dressed(material:Loose['material']):Taught{
       shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*(1.-.8*glass0_)*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));
       #if HIDE_RICH==1
        vec3 door_=directionalLights[0].direction,up_1=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,over_1=normalize(up_1*1.15+door_*.55),low_1=normalize(door_-up_1*.80*dot(door_,up_1));
-       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0125*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.20,.60)+(mix(.011,.026,smoothstep(.12,.42,restAt.x))+.013*smoothstep(.52,.68,restAt.x))*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),mix(.25,.40,smoothstep(.50,.70,restAt.x)),.80);sky0_*=.62+9.*sky0_;sky0_/=1.+7.*sky0_; // Where two of them lie on one another it is still hair and no frost.
+       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0125*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.20,.60)+(mix(.011,.026,smoothstep(.12,.42,restAt.x))+.013*smoothstep(.52,.68,restAt.x))*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),mix(.25,.40,smoothstep(.50,.70,restAt.x)),.80);sky0_*=.62+9.*sky0_;sky0_/=1.+15.*sky0_; // Where two of them lie on one another it is still hair and no frost.
        // Dust is warm and dull. On a dark coat the light is cool beside it, or one would take the one for the other.
-       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(mix(vec3(1.,1.,1.),vec3(1.03,1.,.94),smoothstep(.04,.11,hideDye.r)),hue0_,mix(.36,.50,smoothstep(.04,.11,hideDye.r)))*mix(1.,.62,hideInk)*(.45+.55*hideAO)*mix(.82,1.,smoothstep(.02,.10,hideDye.r));
+       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(mix(vec3(1.,1.,1.),vec3(1.03,1.,.94),smoothstep(.04,.11,hideDye.r)),hue0_,mix(.66,.66,smoothstep(.04,.11,hideDye.r)))*mix(1.,.62,hideInk)*(.45+.55*hideAO)*mix(.82,1.,smoothstep(.02,.10,hideDye.r));
       #endif
      }
      #endif
