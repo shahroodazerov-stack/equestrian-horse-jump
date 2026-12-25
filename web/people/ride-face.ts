@@ -218,7 +218,8 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  }
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
-  add(f,struck(landed,.55+.45*clip(((s[43]||.6)-.5)/.4),openOver(off,who)))
+  // Who came over with his lips apart lands with his teeth between them.
+  add(f,struck(landed,.55+.45*clip(((s[43]||.6)-.5)/.4),['set','grit','calm'].includes(wayOver(off,who))?0:1))
  }
  // One blink as the horse comes down.
  const lid=landed-.10;if(lid>0&&lid<.20)f.close=max(f.close,sin(Math.PI*lid/.20)**.7)
