@@ -68,8 +68,8 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
 // Beside the usual one of 1.40 m: how deep he goes, from how long he was in the air and how fast he goes on.
 export const steeply=(s:Float32Array)=>{const x=4.905*s[43]/Math.max(3.5,s[4]);return Math.tanh(6*(Math.max(0,x-.72)-Math.max(0,.64-x)))}
 // t is counted from the first forefoot, below nought in the air. h is the fence he jumps or has just jumped,
-// propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country. lead: the one he landed on, he may have changed it since.
-export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true,lead=s[8]){
+// propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country. lead: the one he landed on, he may have changed it since. steady: 1, and less for who pecks (jump/peck.ts), he is down in front already.
+export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true,lead=s[8],steady=1){
  if(study.off||version<22||!(t>-.1&&t<1.3))return
  if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
  if(t<0)return
@@ -78,8 +78,11 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
   m.up-=(.02+.06*Math.max(0,steep))*deep+low(t,size);m.pitch-=.07*deep;m.chest-=.05*deep
   // The heaviest moment has to be seen: the croup stays up while the forehand sinks, and only then the hind legs swing through under him. Against
   // the fall of his forehand he throws up his neck. That began when he was at the bottom already, two tenths of a second late.
-  m.sink-=.085*size*bell(t-.02,.11,.02,.14);m.neck+=.20*size*bell(t,.09,.03,.16)
-  m.bank+=side*ribs;m.roll+=side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
+  m.sink-=.085*steady*size*bell(t-.02,.11,.02,.14);m.neck+=.20*steady*size*bell(t,.09,.03,.16)
+  // The player sits behind him and sees none of that. After a landing the croup sank exactly as low as in every plain stride, to 1.45 m. The hind feet
+  // take over what is left of the fall: the quarters sit down on them, up to seven centimetres lower, come up again, and the hips give way to one side and the other.
+  const sits=steady*size*bell(t-.24,.11,.03,.18);m.sink+=.13*sits;m.tuck+=.14*sits
+  m.bank+=side*ribs;m.roll+=1.7*side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
  }
  // A jump that came together goes on without a jolt.
  const {empty}=effort(s,h,version),on=version<strides||!propped?1:goesInto(readiness(s,version),t),big=on*(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
