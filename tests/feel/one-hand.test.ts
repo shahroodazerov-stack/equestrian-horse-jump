@@ -35,4 +35,7 @@ const cfg={...defaults,bindings:defaultKeys()};assert.equal(keySetOf(cfg),0);cfg
  assert.deepEqual(strength(20),strength(700));assert.equal(strength(20)[1],1)
  const i=hands({hold:true});i.device='keys';held(i,50);i.press('collect',true,false,now);i.press('collect',false,false,now+20);assert.ok(held(i,600)[3]!>.8);i.press('collect',true,false,now);assert.ok(held(i,300)[3]!<.05)
 }
+{// The stick pressed down offers to follow the line, and does not do it by itself: it goes down by mistake too. The key does.
+ const i=hands();poll(i);down(10);poll(i);assert.deepEqual(told,['line-pad']);down(10,false);poll(i);told.length=0;i.device='keys';i.press('line',true);assert.deepEqual(told,['line'])
+}
 console.log('One hand is enough, and so is a tap')

@@ -10,6 +10,8 @@ import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
 import {Astray,type Asks} from './astray'
+// The line stands there and offers to follow the line.
+export const offered=()=>!!asks?.turn&&!asks.back&&!app.run.follow
 let watch=new Astray(),asks:Asks|undefined,fresh=false,began=0
 const beside=new WeakMap<Ride,number>()
 // Seconds that a round went beside the line, as far as this page has seen it.
