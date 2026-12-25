@@ -33,6 +33,8 @@ export const place={
  around:{value:Array.from({length:9},()=>new T.Vector3())} // light from the sides and above, as nine harmonics
 }
 const texel=.1875
+// Share of the light behind him that the fibres at his outline hand on.
+const fuzz={cloth:'.60',hair:'.24'}
 const pars=`
  uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;
  // How much of a soft round patch of the ground lies in his own shadow.
@@ -74,6 +76,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
+     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:fuzz.cloth};
      float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
@@ -85,6 +88,13 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
       iblIrradiance=vec3(0.);
       // What a boot or a hoof mirrors from the ground lies partly in his shadow.
       vec3 r_=reflect(-normalize(cameraPosition-p_),n_);if(r_.y<-.05){vec2 hit_=p_.xz+r_.xz*high_/-r_.y;radiance*=1.-.72*ownShadow(hit_,.25+high_*.5);}
+      #ifdef USE_ENVMAP
+      // Wool, velvet and short hair end in fibres that stand off the outline, and light from
+      // behind goes through them. At the edge the mirror looks past him at what lies there, so
+      // against a bright evening sky the edge is light and before a dark stand there is none.
+      float edge_=1.-abs(dot(geometryNormal,geometryViewDir));edge_=pow(edge_,2.3);
+      reflectedLight.indirectDiffuse+=radiance*edge_*smoothstep(.45,.80,material.roughness)*fuzz_*(1.-.75*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+      #endif
      #endif
     }
    `)

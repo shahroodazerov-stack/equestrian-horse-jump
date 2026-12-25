@@ -36,11 +36,12 @@ export const moods={
  country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, 1.1, true_),
  grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.26, 1.25,true_),
  // A grey day under a glass roof. The iron stands black against it.
- vault:  row(.08, .66, .050, .05, 0,   .15, 1.22,   1.0,   1.04, 1.3, true_),
+ vault:  row(.18, .66, .050, .05, 0,   .15, 1.22,   1.0,   .95,  1.3, true_),
  // The sun is back on wet ground.
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
- lamps:  row(.24, .50, .020, .06, 0,   .18, 1.14,   1.0,   .85,  1,   true_),
+ // The dark behind the ring opens the meter as far as it goes, and sand was as light as at noon.
+ lamps:  row(.36, .50, .020, .06, 0,   .18, 1.14,   1.0,   .69,  1,   true_),
  final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_),
  // The barn at home. Its light is in web/yard/barn/hour.ts.
  barn:   row(.20, .30, .010, 0,   0,   0,   1.05,    .92,  1,    1,   true_)

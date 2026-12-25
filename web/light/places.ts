@@ -131,9 +131,9 @@ export const evenings:Record<string,Spot>={
 export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen.
-const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.59,.59,.60],mood:{fill:.28,open:.88,toe:2.5,sky:.03}}
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.60,.59,.58],mood:{fill:.30,open:.79,toe:2.5,sky:.03}}
 // Half past six, the jump-off: the same lamps, and the sky behind the iron is still blue.
-const palaceBlue:Spot={...palace,mood:{fill:.42,open:.98,toe:2.4,sky:.03}}
+const palaceBlue:Spot={...palace,mood:{fill:.46,open:.86,toe:2.4,sky:.03}}
 export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=blueFrom
 // The lamps are lit from here on, and from here on the glass is black.
@@ -185,7 +185,12 @@ export function veilOf(c:Course){
  return spot?.row==='flat'?.32:spot?.rig?.disc===false&&spot.rig.sun?.06:0
 }
 // The sand of a place stays the same on a grey day and in the evening.
-export const sandAt=(c:Course):Three=>spotFor(c)?.sand??(c.mode===1||c.mode===2?undefined:spotOf(c.circuit?.site??0)?.sand)??sandTone
+// Under white lamps it is the same sand without the yellow of the sun.
+const underLamps:Three=[.97,1,1.12]
+export const sandAt=(c:Course):Three=>{
+ const sand=spotFor(c)?.sand??(c.mode===1||c.mode===2?undefined:spotOf(c.circuit?.site??0)?.sand)??sandTone
+ return c.circuit?.floodlights?sand.map((v,i)=>v*underLamps[i]) as Three:sand
+}
 // Turf in the sun: the ground behind the standing blades was lighter than they are, and
 // yellower, so a dark ring went with the pair.
 export const turfTone:Three=[.90,.92,.94]
