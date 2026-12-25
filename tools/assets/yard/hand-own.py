@@ -198,7 +198,7 @@ def glb(path,at,index,extras):
         acc.append(d);att[name]=len(acc)-1
     acc.append(dict(bufferView=put(index.astype('<u2').reshape(-1),34963),componentType=5123,count=index.size,type='SCALAR'));blob+=b'\0'*(-len(blob)%4)
     j=dict(asset=dict(version='2.0',generator='tools/assets/yard/hand-own.py'),scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name='own-hand')],extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],
-     meshes=[dict(primitives=[dict(attributes=att,indices=len(acc)-1)],extras=extras)],accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(blob))])
+     meshes=[dict(primitives=[dict(attributes=att,indices=len(acc)-1,extras=extras)])],accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(blob))])
     js=json.dumps(j,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
     with open(path,'wb') as h:h.write(struct.pack('<III',0x46546C67,2,28+len(js)+len(blob))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(blob),0x004E4942)+blob)
     print(path,round((28+len(js)+len(blob))/1e3),'KB')
