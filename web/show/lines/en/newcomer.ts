@@ -59,5 +59,5 @@ export const newcomerOut:readonly Line[]=[...caller('cost',{
  u6:['Water next. {He} can’t tell how deep it is, so {he} has to trust the rider.',{...ride,nford:true},'nford!!'],
  u7:['It’s a long way round, so you keep some of the horse for the end.',{...ride,done:[3,10],left:[4,40]},'nsave!!'],
  u8:['No stops and home in time, and nobody can do better than that.',{...after,clean:true},'nclear!!'],
- u9:['Every fence jumped, but late home, and that’s where the faults are from.',{...after,timeOnly:true},'nclear!!']
+ u9:['All of it jumped, but late home, and that’s where the faults are from.',{...after,timeOnly:true},'nclear!!']
 })]
