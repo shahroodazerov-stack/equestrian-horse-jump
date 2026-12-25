@@ -20,8 +20,9 @@ export const firstClass=():Course=>visit(raised(coursesAt(site)[2],tall),site,0,
 // the others were picked so that a clear round is in the jump-off and one rail is fourth.
 const hall=5,low=120
 export const firstNight=():Course=>visit(raised(nightAt(hall)!,low),hall,0,stops[hall].sand)
-// The last two are what the first night rode before it had a course of its own.
-const nights=[raised(nightAt(hall)!,low).id,raised(cut(nightAt(hall)!),low).id,'masters5h120','gp5sh120']
+// The last ones are what it was called before: first without a course of its own, then with the first drawing of it.
+// Whoever has ridden one of them has had this evening. A new name of the course has to leave the old one here.
+const nights=[raised(nightAt(hall)!,low).id,raised(cut(nightAt(hall)!),low).id,'masters5h120','gp5sh120','night105h120','night105jh120']
 // The leg is the rider's, as in the first lesson. Everything else is still helped.
 export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:true,turn:true,marks:2}
 // Its round and its jump-off.
@@ -45,7 +46,7 @@ export const atShow=(c:Course)=>!c.home&&!!(c.circuit||c.entry)&&(c.mode===0||c.
 // Clear rounds at a show, each course once. A best result keeps ten thousand for
 // each fault, and its name begins with that of the course.
 const shows=/^(masters|gp|bars)\d/
-const ofNight=(k:string)=>nights.some(n=>k.startsWith(n+'-'))
+export const ofNight=(k:string)=>nights.some(n=>k.startsWith(n+'-'))
 export const clears=(disk:Pick<Disk,'best'>)=>new Set(Object.entries(disk.best).filter(([k,v])=>shows.test(k)&&!ofNight(k)&&v>=0&&v<10000).map(([k])=>k.slice(0,k.indexOf('-')))).size
 export const enough=3
 export const neverAtShow=(disk:Pick<Disk,'rides'|'best'>)=>!disk.rides.some(r=>atShow(r.c)&&!isFirstNight(r.c))&&!Object.keys(disk.best).some(k=>shows.test(k)&&!ofNight(k))
