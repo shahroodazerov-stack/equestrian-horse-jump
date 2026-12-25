@@ -203,8 +203,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Let the scapula clear the sternum before the withers turn down.
   // The load moves onto the leading pair as the first foreleg uncurls.
   const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163))*(1-.65*small):0
-  pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
-  let sink=(.077+.038*effort)*push+.084*brace-.067*opening-wave.height
+  // Up to 24 that let the croup down by 10 cm more, and stifle and thigh vanished in the flank. The body of a real horse rises from the
+  // tick in which his hind feet stand: by 27 cm until they leave the ground, over a fence of 1.15 m (Bobbert and Santamaria 2005).
+  const crouch=revision<strides||xc?push:.35*push
+  pitch+=(.098+.034*effort)*crouch-.102*brace+.182*opening
+  let sink=(.077+.038*effort)*crouch+.084*brace-.067*opening-wave.height
   // While both forelegs are folded over the rail and the hind legs have let go, the trunk is
   // carried a hand higher over them, or no elbow could close that far.
   if(air&&revision>=22&&!xc)sink-=.055*ease(clip((arc-.34)/.18))*(1-ease(clip((arc-.62)/.24)))
