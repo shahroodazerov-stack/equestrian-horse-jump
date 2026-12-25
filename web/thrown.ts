@@ -175,7 +175,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
  }
  function burst(m:Impression,kick:boolean){
   const {ground,y}=place(m.x,m.v),hind=m.limb%2===0
-  const tick=kick?m.off!:m.tick,dir=kick?m.releaseDir??m.dir:m.dir
+  const tick=kick?m.off!:m.tick+120*(m.late??0),dir=kick?m.releaseDir??m.dir:m.dir
   const r=rand(Math.imul(m.tick*13+m.limb+(kick?5903:1),2654435761)),f=Math.sin(dir),b=Math.cos(dir)
   const pace=clip((m.speed-.8)/6.4),X=m.x,Z=-m.v
   // ahead and out are metres a second along and across the direction of travel.
@@ -269,7 +269,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   draw(tick:number){
    told=!!mesh.userData.records?.()
    for(const c of contacts){
-    if(!c.struck&&tick>=c.m.tick){c.struck=true;if(tick-c.m.tick<150)burst(c.m,false)}
+    if(!c.struck&&tick>=c.m.tick+120*(c.m.late??0)){c.struck=true;if(tick-c.m.tick<150)burst(c.m,false)}
     if(!c.left&&c.m.off!==undefined&&tick>=c.m.off){c.left=true;if(tick-c.m.off<150)burst(c.m,true)}
    }
    while(contacts.length&&contacts[0].struck&&(contacts[0].left||tick-contacts[0].m.tick>240))contacts.shift()

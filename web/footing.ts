@@ -7,7 +7,7 @@ import {sandOf} from './nature/arena-sand'
 // and sample both sides of a shared edge at the same grid coordinate.
 // hard: how hard half a ton comes down on it behind a fence. push: how hard it went off over one.
 // Both 0 to 1, a metre is .4 and 1.60 m nearly all.
-export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number}
+export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number} // late: seconds that the picture sets this foot down after its tick
 const size=.4,extent=.19
 function dimensions(jumping:boolean){
  const [w,l,offset]=jumping?[90,120,0]:[40,80,30]
@@ -63,7 +63,7 @@ export function sandGrid(jumping=false){
     if(!jumping)break
     if(off===undefined||off<=from)continue
    }
-   const {weight,travel}=pressure(tick-m.tick,!!m.landing,clip((m.speed-1)/5))
+   const {weight,travel}=pressure(tick-m.tick-120*(m.contact.late??0),!!m.landing,clip((m.speed-1)/5))
    const kick=jumping&&off!==undefined?smooth((tick-off)/9)*clip((m.speed-1.05)/6.6):0
    const scuff=kick*(m.limb%2?.52:1)
    const turn=scuff?clip(sin((releaseDir??m.dir)-m.dir)*1.7,-.45,.45):0
