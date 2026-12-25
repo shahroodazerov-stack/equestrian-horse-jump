@@ -50,12 +50,14 @@ export const gusts:Record<string,readonly Gust[]>={
   {name:'Wet leaves',in:'wood',of:[['window',1],['treefern',.9],['heliconia',.4]]},
   {name:'Lianas in the hall',in:'wood',of:[['treefern',1],['lady',.8]],over:[['fig',2]],long:[20,30]}],
  shore:[
-  {name:'Marram',in:'open',of:[['marram',1.5],['rush',.25]],share:1.1},
+  {name:'Marram',in:'open',of:[['marram',1.4],['limonium',.5]],share:1.0},
+  {name:'Sea lavender',in:'open',of:[['limonium',1.6],['marram',.5]],share:1.0},
   {name:'Sea buckthorn',in:'open',of:[['marram',.7],['buckthorn',1.1]],share:1.3},
-  {name:'Reeds of the creek',in:'open',of:[['rush',.6],['reeds',1.3]],share:1.1},
+  {name:'Reeds of the creek',in:'open',of:[['marram',.8],['rush',.5],['reeds',1.5]],share:.45},
   {name:'Bunting between masts',in:'open',of:[['marram',1.1],['buckthorn',.35]],over:[['bunting',3]],long:[24,34],share:.9},
+  {name:'Nets hung up to dry',in:'open',of:[['marram',1.2],['rush',.2]],over:[['floats',3]],long:[24,34],share:.9},
   {name:'Pines that lean from the sea',in:'open',of:[['marram',1],['buckthorn',.5]],over:[['pinebow',2]],long:[22,32],share:.7},
-  {name:'Marram at the wash',in:'view',of:[['marram',1.2]]},
+  {name:'Marram and sea lavender at the wash',in:'view',of:[['limonium',1],['marram',1]]},
   {name:'Under the pines',in:'wood',of:[['marram',1],['buckthorn',.5]],over:[['pinebow',2]]}],
  autumn:[
   {name:'Bracken gone to gold',in:'open',of:[['bracken',1.5],['nettle',.2]],share:1.2},
@@ -111,12 +113,13 @@ const made=new WeakMap<Relief,Friend[][]>()
 export function companyOf(r:Relief,low:boolean):readonly Friend[]{
  const had=made.get(r)?.[+low];if(had)return had
  const {c}=r,id=c.land??'',list=gusts[id],out:Friend[]=[];if(!list)return out
- const clear=clearOf(r),sights=sightsOf(c),grown=grownOf(r),firm=(grown?.firm??[]).filter(k=>k.r<60),swung=riddenSpots(r),trees=(grown?.plants??[]).filter(p=>p.h>4),rooms=roomsOf(c),strand=c.land==='shore',p:[number,number,number]=[0,0,0]
+ const clear=clearOf(r),sights=sightsOf(c),grown=grownOf(r),firm=(grown?.firm??[]).filter(k=>k.r<60),swung=riddenSpots(r),trees=(grown?.plants??[]).filter(p=>p.h>4),rooms=roomsOf(c),strand=c.land==='shore',p:[number,number,number]=[0,0,0],o1:[number,number,number]=[0,0,0]
  const cell=(x:number,v:number)=>Math.floor(x/12)*4096+Math.floor(v/12),near_=new Map<number,{x:number,v:number,r:number}[]>(),put=(x:number,v:number,R:number)=>{const n=Math.ceil((R+3)/12);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const k=cell(x+12*i,v+12*j);(near_.get(k)??near_.set(k,[]).get(k)!).push({x,v,r:R})}}
  for(const k of firm)put(k.x,k.v,k.r);for(const t of trees)put(t.x,-t.z,.35)
  // Where he rides nobody has built: what others have claimed there is a view or the stage of a moment, and grass may stand in it.
  const free=(x:number,v:number,w:number)=>(near_.get(cell(x,v))??[]).every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
- const drowned=(x:number,v:number)=>{const y=r.height(x,v),a=above(r,x,v);return a!==undefined&&a<.05||r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/2.5)*r.nx+Math.round((x-r.x0)/2.5)))]>y-.04||inStream(r,x,v,.25)}
+ // On the strand the last wave runs up as far as the hair of the marram; nothing with wood stands below the spring tide.
+ const drowned=(x:number,v:number,dry_=.42)=>{const y=r.height(x,v),a=above(r,x,v);return a!==undefined&&a<(strand?dry_:.05)||r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/2.5)*r.nx+Math.round((x-r.x0)/2.5)))]>y-.04||inStream(r,x,v,.25)}
  const seen=(x:number,v:number,w:number)=>sights.every(s=>Math.abs(s.gx-x)>62||Math.abs(s.gv-v)>62||!hides(s,x,v,w)),swings=(x:number,v:number,w:number)=>swung.some(o=>Math.abs(o.x-x)<4&&Math.hypot(o.x-x,o.v-v)<o.r+w)
  for(const [no,path] of pathsOf(r).entries()){
   const q=rand(20260+no*977+c.land!.length*131),jumps=path.main?c.g.filter(g=>g.k).map(g=>{let b=1e9,at=0;for(let m=0;m<path.whole;m+=2){path.point(m,0,p);const d=Math.hypot(p[0]-g.p[0],p[1]-g.p[1]);if(d<b){b=d;at=m}}return b<9?at:-99}).filter(m=>m>=0):[]
@@ -124,18 +127,19 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
   const wooded=(m:number)=>path.main&&rooms.some(o=>(o.kind==='wood'||o.kind==='hollow'&&o.bank)&&m>o.from+3&&m<o.to-3),grand=(m:number)=>path.main&&(views[id]??[]).some(([a,b])=>m>a-4&&m<b+4),fence=(m:number)=>jumps.reduce((b,j)=>Math.min(b,m<j?(j-m):(m-j)),999)
   // One soft thing. It leans a little towards the light over the way.
   const soft=(kind:string,m:number,hand:number,off:number,size:number)=>{
-   const k=kinds[kind],least=k.min;path.point(m,hand*off,p);const [x,v,t]=p,d=clear(x,v),tall=k.tall*size;if(d<least-.12||drowned(x,v)||swings(x,v,.5)||d>4.4&&!free(x,v,.35)||fence(m)<9||tall>.5&&!seen(x,v,.12))return false
+   const k=kinds[kind],least=Math.max(k.min,1.36+k.wide*size*1.5*Number(k.wide>.9));path.point(m,hand*off,p);const [x,v,t]=p,d=clear(x,v),tall=k.tall*size;if(d<least-.12||drowned(x,v,k.tall>1.2?1.1:.42)||swings(x,v,.5)||d>4.4&&!free(x,v,.35)||fence(m)<9||tall>.5&&!seen(x,v,.12))return false
    const lean=(.02+.13*q())*smooth(5.2,2.8,d)*Number(k.tall>.9),yaw=q()*6.283;out.push({kind,no:Math.floor(q()*3),m,x,v,y:r.height(x,v)-.03,yaw,s:size,lean:lean*hand,tall,over:false,tone:.86+.28*q()});void t;if(d<arm-.05&&tall>.52)mark(m,.6);return true}
   const over=(kind:string,m:number,hand:number)=>{const k=kinds[kind];if(fence(m)<17)return false
-   path.point(m,0,p);const [cx,cv,t]=p,flat=r.height(cx,cv);let y=flat,off=0;for(const e of [-3.6,-1.8,1.8,3.6])for(const a of [-2.4,0,2.4]){path.point(m+a,e,p);y=Math.max(y,r.height(p[0],p[1]))}path.point(m,0,p)
-   if(k.min){for(let e=k.min;e<k.min+1.2;e+=.2){path.point(m,hand*e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])>=k.min-.05&&free(p[0],p[1],.5)&&seen(p[0],p[1],.4)&&!drowned(p[0],p[1])&&h<1.5&&h>-1.05&&!swings(p[0],p[1],1.6)){off=e;break}}if(!off)return false;const [x,v]=p;out.push({kind,no:Math.floor(q()*2),m,x,v,y,yaw:Math.atan2(cv-v,cx-x),s:1,lean:0,tall:k.tall,over:true,tone:.92+.16*q()})}
-   else{for(const e of [-5.3,5.3]){path.point(m,e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])<4.7||!free(p[0],p[1],.3)||!seen(p[0],p[1],.2)||h>1.4||h<-1.25||swings(p[0],p[1],2)||!strand&&drowned(p[0],p[1]))return false}
+   path.point(m,0,p);const [cx,cv,t]=p,flat=r.height(cx,cv);let y=flat,off=0;for(const e of [-4.2,-3.4,-2.4,-1.2,1.2,2.4,3.4,4.2])for(const a of [-3,-2,-1,0,1,2,3]){path.point(m+a,e,p);y=Math.max(y,r.height(p[0],p[1]))}path.point(m,0,p)
+   if(k.min){for(let e=k.min;e<k.min+1.2;e+=.2){path.point(m,hand*e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])>=k.min-.05&&free(p[0],p[1],.5)&&seen(p[0],p[1],.4)&&!drowned(p[0],p[1])&&h<1.5&&h>-1.05&&!swings(p[0],p[1],1.6)){path.point(m,hand*(e-1),o1);if(clear(o1[0],o1[1])<3.68||[[1.25,0],[.6,1.2],[.6,-1.2],[0,1.3],[0,-1.3]].some(([a,b])=>{path.point(m+b,hand*(e+a),o1);return clear(o1[0],o1[1])<4.55}))continue;off=e;break}}if(!off)return false;const [x,v]=p;out.push({kind,no:Math.floor(q()*2),m,x,v,y,yaw:Math.atan2(cv-v,cx-x),s:1,lean:0,tall:k.tall,over:true,tone:.92+.16*q()})}
+   else{if([-6.6,6.6].some(e=>[-1.2,1.2].some(a=>{path.point(m+a,e,o1);return clear(o1[0],o1[1])<4.75})))return false
+    for(const e of [-5.3,5.3]){path.point(m,e,p);const h=r.height(p[0],p[1])-y;if(clear(p[0],p[1])<4.7||!free(p[0],p[1],.3)||!seen(p[0],p[1],.2)||h>1.4||h<-1.25||swings(p[0],p[1],2)||!strand&&drowned(p[0],p[1]))return false}
     path.point(m,0,p);out.push({kind,no:Math.floor(q()*2),m,x:cx,v:cv,y,yaw:t+Math.PI/2,s:1,lean:0,tall:k.tall,over:true,tone:.94+.12*q()})}
    mark(m,k.min?2.2:.8);return true}
   const pick=(g:Gust,row:number,m:number)=>{// What is low stands in front, and one kind leads for a few metres before the next takes over.
    const w=g.of.map(([k,s],i)=>s*(.25+1.9*smooth(.38,.68,noise(m*.19+i*17.3+no*5,row*1.7+i*3)))*(kinds[k].tall>1.25?[.35,1,1.5][row]:[1.4,1,.65][row]));let u=q()*w.reduce((a,b)=>a+b,0);for(const [i,k] of g.of.entries())if((u-=w[i])<=0)return k[0];return g.of[0][0]}
   const gust=(g:Gust,a:number,b:number,hands:readonly number[])=>{
-   let some=0;const step=low?1.05:.62
+   let some=0;const step=low?.95:.50
    for(const hand of hands){const own=q()*90,power=hands.length>1&&hand!==hands[0]?.72:1
     for(let m=a;m<b;m+=step*(.7+.6*q())){const u=(m-a)/(b-a),e=Math.sin(Math.PI*Math.min(1,Math.max(0,u*1.06-.03)))**.75*(.62+.62*noise(m*.13+own,hand*3+1))*power,edge=2.42+.85*noise(m*.085+own,9.1)+1.5*(1-e)**2
      for(let row=0;row<3;row++){if(q()>e*[.78,.95,.85][row]*(low&&row===2?.5:1))continue
@@ -146,12 +150,12 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
   let last='',before='',hand=q()<.5?-1:1,m=path.from+4+6*q();const end=path.to
   while(m<end-6){
    // Behind a landing first a few strides of open ground.
-   const f=jumps.find(j=>m>j-13&&m<j+19);if(f!==undefined){m=f+19+3*q();continue}
+   const f=jumps.find(j=>m>j-11&&m<j+11);if(f!==undefined){m=f+11+4*q();continue}
    const where=grand(m+8)?'view':wooded(m+8)?'wood':'open',may=list.filter(g=>g.in===where&&(where!=='open'||g.name!==last&&g.name!==before)),set=may.length?may:list.filter(g=>g.in===where);let u=q()*set.reduce((n,g)=>n+(g.share??1),0),g=set[0];for(const e of set)if((u-=e.share??1)<=0){g=e;break}
-   const [l0,l1]=g.long??[13,36];let to=Math.min(end,m+l0+(l1-l0)*q());const next=jumps.find(j=>j>m);if(next!==undefined)to=Math.min(to,next-12)
+   const [l0,l1]=g.long??[13,36];let to=Math.min(end,m+l0+(l1-l0)*q());const next=jumps.find(j=>j>m);if(next!==undefined)to=Math.min(to,next-9.5)
    if(to-m>7){const both=q()<(g.both??(g.over?.7:where==='wood'?.6:.42));gust(g,m,to,both?[hand,-hand]:[hand]);before=last;last=g.name;if(q()<.68)hand=-hand}
    // Then the gap: most are short, one in five opens the land.
-   m=Math.max(to,m+3)+(q()<.2?30+18*q():7+17*q())
+   m=Math.max(to,m+3)+(q()<.2?28+16*q():5+13*q())
   }
   // What is still empty, the longest first.
   const tried=new Set<string>();for(let n=0;n<60;n++){
@@ -199,7 +203,7 @@ function skin(r:Relief,clock:T.IUniform<number>){
     #if NUM_DIR_LIGHTS>0
     reflectedLight.directDiffuse+=thin_*pow(max(diffuseColor.rgb,vec3(1e-4)),vec3(.88))*vec3(1.06,1.10,.72)*directionalLights[0].color*RECIPROCAL_PI*.40*max(0.,-dot(normal,directionalLights[0].direction));
     #endif
-    if(skin_<.5&&thin_<.05)reflectedLight.indirectDiffuse*=vec3(1.45,1.26,1.02);
+    if(skin_<.5&&thin_<.05)reflectedLight.indirectDiffuse*=vec3(1.45,1.26,1.02);else reflectedLight.indirectDiffuse*=vec3(1.14,1.03,.90);
     {float o_=clamp(open_,.25,1.1);reflectedLight.indirectDiffuse*=o_*mix(.50,1.,deep_);reflectedLight.directDiffuse*=mix(.35,1.,smoothstep(.30,.85,o_))*mix(.42,1.05,deep_);}`)}
  m.customProgramCacheKey=()=>'company';return m
 }
@@ -224,7 +228,7 @@ export function raiseCompany(root:T.Object3D,r:Relief,clock:T.IUniform<number>,l
  const mat=skin(r,clock),pieces=new Pieces('Company',mat),ids=new Map<string,number>(),way=wayOf(r),p:[number,number,number]=[0,0,0],c=new T.Color()
  const form=(f:Friend,fine:0|1|2,to:number):Form=>{const g=shape(f.kind,r.c.land!,fine,f.no);if(f.over){const a=g.getAttribute('leaf');for(let i=0;i<a.count;i++)a.setW(i,a.getW(i)+2)}return {g,to}}
  for(const f of list){
-  const key=f.kind+f.no;let id=ids.get(key);if(id===undefined)ids.set(key,id=pieces.shape(low?f.over?[form(f,1,11),form(f,0,130)]:[form(f,1,5.5),form(f,0,64)]:f.over?[form(f,2,13),form(f,1,40),form(f,0,210)]:[form(f,2,7.5),form(f,1,21),form(f,0,112)]))
+  const key=f.kind+f.no;let id=ids.get(key);if(id===undefined)ids.set(key,id=pieces.shape(low?f.over?[form(f,1,15),form(f,0,130)]:[form(f,1,8),form(f,0,68)]:f.over?[form(f,2,22),form(f,1,64),form(f,0,230)]:[form(f,2,11.5),form(f,1,32),form(f,0,112)]))
   const m=matrixOf(f);if(f.lean){way.point(way.nearest(f.x,f.v),0,p);axis.set(p[1]-f.v===0?.001:-(p[1]-f.v),0,-(p[0]-f.x)).normalize();tip.setFromAxisAngle(axis,Math.abs(f.lean));const e=new T.Matrix4().makeRotationFromQuaternion(tip);m.setPosition(0,0,0).premultiply(e).setPosition(f.x,f.y,-f.v)}
   pieces.put(id,m,c.clone().setRGB(f.tone*1.0,f.tone,f.tone*.98))}
  const o=pieces.raise(root,low);if(o)dissolve(o,mat)

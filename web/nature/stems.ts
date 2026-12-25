@@ -9,7 +9,7 @@ import {breath,windShader} from './wind'
 
 type V3=readonly [number,number,number]
 type C=readonly [number,number,number]
-export type Stem='fireweed'|'cotton'|'nettle'|'reed'|'sedge'|'heath'|'lip'|'fern'|'marram'|'foxglove'|'parsnip'|'beargrass'|'goldenrod'|'ironweed'|'barley'|'poppy'|'phragmites'|'sasa'|'broom'|'seedgrass'
+export type Stem='fireweed'|'cotton'|'nettle'|'reed'|'sedge'|'heath'|'lip'|'fern'|'marram'|'foxglove'|'parsnip'|'beargrass'|'goldenrod'|'ironweed'|'barley'|'poppy'|'phragmites'|'sasa'|'broom'|'seedgrass'|'limonium'
 // x and z of the world, height of the ground, size, a tone of its own.
 export type Spot={x:number,y:number,z:number,s:number,tone?:number,hue?:readonly [number,number,number],turn?:number}
 class Cut{
@@ -118,6 +118,10 @@ const builds:Record<Stem,(o:Cut,q:()=>number,fine:number)=>void>={
  // Spanish broom: green rods without leaves, and yellow all along their upper half.
  broom:(o,q,fine)=>{const many=fine>1?40:fine?20:11,g:C=[.062,.112,.032],gold:C=[.70,.450,.018];for(let i=0;i<many;i++){const a=q()*6.283,d=.10*Math.sqrt(q()),out=.18+.42*q(),h=.85+.55*q(),x=d*cos(a),z=d*sin(a),at=(u:number):V3=>[x+out*u*u*cos(a),h*(u-.10*u*u*out),z+out*u*u*sin(a)],w=fine>1?.0032:fine?.006:.012,s:V3=[-sin(a)*w,0,cos(a)*w];for(let j=0,n=fine>1?3:2;j<n;j++){const A=at(j/n),B=at((j+1)/n);o.quad([A[0]-s[0],A[1],A[2]-s[2]],[A[0]+s[0],A[1],A[2]+s[2]],[B[0]+s[0]*.7,B[1],B[2]+s[2]*.7],[B[0]-s[0]*.7,B[1],B[2]-s[2]*.7],mul(g,.7+.6*q()),.7,.6)}
    for(let j=0,n=fine>1?9:fine?4:2;j<n;j++){const u=.42+.56*(j+q()*.6)/n,p=at(u),e=q()*6.283,r=(fine>1?.018:fine?.030:.052)*(1.1-.4*u),c:V3=[p[0]+.012*cos(e),p[1],p[2]+.012*sin(e)],t=mul(gold,.66+.5*q()),sx=-sin(e)*r,sz=cos(e)*r;o.quad(c,[c[0]+sx+cos(e)*r*.5,c[1]+r*.5,c[2]+sz+sin(e)*r*.5],[c[0]+cos(e)*r*.3,c[1]+r*1.5,c[2]+sin(e)*r*.3],[c[0]-sx+cos(e)*r*.5,c[1]+r*.5,c[2]-sz+sin(e)*r*.5],t,.9,.55)}}},
+ // Sea lavender of the salt marsh: a rosette flat on the sand, wiry stems that fork again and again, and a haze of lilac paper on top.
+ limonium:(o,q,fine)=>{const many=fine>1?11:fine?8:6,g:C=[.105,.135,.070],stem:C=[.125,.125,.070],lilac:C=[.330,.215,.470],pale:C=[.50,.42,.56];for(let i=0;i<many;i++){const a=i/many*6.283+q(),d=.05+.24*Math.sqrt(q()),x=d*cos(a),z=d*sin(a),h=.36+.24*q(),k=.10+.12*q(),at=(u:number):V3=>[x+k*u*u*cos(a),h*u,z+k*u*u*sin(a)];if(fine)o.stalk([x,-.03,z],at(.8),.0028,.0016,stem,3);
+   for(let b=0,n=fine>1?8:fine?5:3;b<n;b++){const u=.46+.44*b/n,p=at(u),w=a+b*2.4+.6*q(),l=(.17-.07*b/n)*(.8+.5*q()),pt=(e:number):V3=>[p[0]+l*e*cos(w),p[1]+l*(.95*e-.35*e*e),p[2]+l*e*sin(w)];if(fine>1)o.stalk(p,pt(1),.0014,.0009,stem,3);for(let j=0,m=fine>1?10:fine?4:2;j<m;j++){const c=pt(.30+.72*j/m),s=(fine>1?.0105:fine?.021:.042)*(.8+.5*q()),e=q()*6.283,t=mul(mix(lilac,pale,.7*q()*q()),.72+.55*q());o.quad([c[0]-s*cos(e),c[1],c[2]-s*sin(e)],[c[0]+s*.4*sin(e),c[1]-s*.5,c[2]-s*.4*cos(e)],[c[0]+s*cos(e),c[1]+s*.35,c[2]+s*sin(e)],[c[0]-s*.2*sin(e),c[1]+s*1.2,c[2]+s*.2*cos(e)],t,.9,.8)}}}
+  for(let i=0,n=fine>1?16:fine?9:5;i<n;i++){const a=i*2.4+q(),l=.12+.09*q();o.leaf([.05*cos(a),.0,.05*sin(a)],a,l,l*(fine?.20:.27),.55-.3*q(),.35,mul(g,.7+.6*q()),fine>1?2:1)}},
  // Bluegrass and orchard grass that nobody mows along the boards: seed heads like smoke at the height of his knee.
  seedgrass:(o,q,fine)=>{const many=fine>1?24:fine?12:6,g:C=[.062,.128,.050],ripe:C=[.27,.205,.125],mauve:C=[.215,.140,.150];for(let i=0;i<many;i++){const a=q()*6.283,d=.34*Math.sqrt(q()),x=d*cos(a),z=d*sin(a),h=.72+.42*q(),b=q()*6.283,k=.05+.16*q(),at=(u:number):V3=>[x+k*u*u*cos(b),h*u,z+k*u*u*sin(b)],hue=mix(ripe,mauve,q());if(fine)o.stalk([x,-.03,z],at(.98),fine>1?.0019:.0034,.0012,mix(g,ripe,.4),3);
    for(let j=0,n=fine>1?17:fine?7:3;j<n;j++){const v=j/n,u=.70+.31*v,p=at(u),w=j*2.4+q(),r=(.052*sin(PI*min_(1,.25+.72*v))+.004)*(.6+.6*q()),c:V3=[p[0]+r*cos(w),p[1]+r*.45,p[2]+r*sin(w)],s=fine>1?.0085:fine?.017:.036;o.tri([p[0]-.0012,p[1],p[2]],[p[0]+.0012,p[1],p[2]],c,mul(hue,.7),.8,.6);o.quad([c[0]-s*.45*sin(w),c[1]-s*.4,c[2]+s*.45*cos(w)],[c[0]+s*.45*sin(w),c[1]-s*.4,c[2]-s*.45*cos(w)],[c[0]+s*.5*cos(w)+s*.2*sin(w),c[1]+s*1.1,c[2]+s*.5*sin(w)],[c[0]+s*.4*cos(w),c[1]+s*.9,c[2]+s*.4*sin(w)],mul(hue,.75+.7*q()),1,.6)}}
@@ -125,8 +129,8 @@ const builds:Record<Stem,(o:Cut,q:()=>number,fine:number)=>void>={
 }
 // One form of a plant for whoever sets it himself (company.ts): corners, light through it, and its own chance.
 export function stemForm(kind:Stem,fine:0|1|2,seed:number){const o=new Cut();builds[kind](o,rand(seed),fine);return o.geometry()}
-const high:Record<Stem,number>={fireweed:1.3,cotton:.45,nettle:.9,reed:1.6,sedge:.5,heath:.6,lip:.5,fern:.7,marram:1,foxglove:1.3,parsnip:1.6,beargrass:1.3,goldenrod:1.2,ironweed:1.5,barley:.95,poppy:.7,phragmites:2,sasa:1,broom:1.2,seedgrass:1}
-const reach:Record<Stem,readonly [number,number,number]>={fireweed:[8.5,27,190],cotton:[9,24,95],nettle:[9,24,110],reed:[12,34,170],sedge:[10,26,110],heath:[8,24,130],lip:[8,24,90],fern:[8,24,95],marram:[9,28,150],foxglove:[9,24,110],parsnip:[9,26,120],beargrass:[9,26,120],goldenrod:[9,26,120],ironweed:[9,26,120],barley:[9,24,120],poppy:[9,24,110],phragmites:[10,28,150],sasa:[9,26,110],broom:[9,28,140],seedgrass:[9,24,110]}
+const high:Record<Stem,number>={fireweed:1.3,cotton:.45,nettle:.9,reed:1.6,sedge:.5,heath:.6,lip:.5,fern:.7,marram:1,foxglove:1.3,parsnip:1.6,beargrass:1.3,goldenrod:1.2,ironweed:1.5,barley:.95,poppy:.7,phragmites:2,sasa:1,broom:1.2,seedgrass:1,limonium:.6}
+const reach:Record<Stem,readonly [number,number,number]>={fireweed:[8.5,27,190],cotton:[9,24,95],nettle:[9,24,110],reed:[12,34,170],sedge:[10,26,110],heath:[8,24,130],lip:[8,24,90],fern:[8,24,95],marram:[9,28,150],foxglove:[9,24,110],parsnip:[9,26,120],beargrass:[9,26,120],goldenrod:[9,26,120],ironweed:[9,26,120],barley:[9,24,120],poppy:[9,24,110],phragmites:[10,28,150],sasa:[9,26,110],broom:[9,28,140],seedgrass:[9,24,110],limonium:[8,22,95]}
 let skin:T.MeshLambertMaterial|undefined,tick:T.IUniform<number>|undefined
 function leafy(clock:T.IUniform<number>){
  tick??={value:0};if(skin)return Object.assign(skin,{userData:{...skin.userData,clock}})
