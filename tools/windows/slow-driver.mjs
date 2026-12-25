@@ -2,6 +2,7 @@
 // nobody sees it there; on Windows such a picture stops the screen until the driver is done. Here
 // each shader pretends to need some seconds, and everything that draws with one before is named.
 //   node tools/windows/slow-driver.mjs GAME [stop...]     stops: ride lesson yard (all of them)
+// The two halves of the packed game are one with a comma: 'Showjumper/resources/game,Showjumper 2/game'.
 //   SECONDS=4 ...                                         how long a shader takes
 // A short shader, such as that of a blur, is only counted: Windows has it in a few hundredths of a second.
 // Nothing is really drawn. The game takes the computer for one with a real card.
@@ -14,7 +15,7 @@ if(!game)throw Error('node tools/windows/slow-driver.mjs GAME')
 const kinds={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'}
 const server=createServer(async(q,r)=>{
  const name=decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html')
- try{if(name.includes('..'))throw 0;const body=await readFile(join(game,name));r.writeHead(200,{'content-type':kinds[extname(name)]??'application/octet-stream'}).end(body)}catch{r.writeHead(404).end()}
+ try{if(name.includes('..'))throw 0;let body;for(const part of game.split(','))body??=await readFile(join(part,name)).catch(()=>undefined);if(!body)throw 0;r.writeHead(200,{'content-type':kinds[extname(name)]??'application/octet-stream'}).end(body)}catch{r.writeHead(404).end()}
 })
 await new Promise(go=>server.listen(0,'127.0.0.1',go))
 function driver(slow){
