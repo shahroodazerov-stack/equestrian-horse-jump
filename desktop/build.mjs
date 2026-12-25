@@ -47,6 +47,9 @@ for(const platform of asked.length?asked:[process.platform]){
  // Close the ways in that a game has no use for.
  const program=platform==='darwin'?join(folder,own.productName+'.app'):join(folder,platform==='win32'?own.productName+'.exe':'showjumper')
  await flipFuses(program,{version:FuseVersion.V1,resetAdHocDarwinSignature:platform==='darwin',[FuseV1Options.RunAsNode]:false,[FuseV1Options.EnableNodeOptionsEnvironmentVariable]:false,[FuseV1Options.EnableNodeCliInspectArguments]:false,[FuseV1Options.OnlyLoadAppFromAsar]:true})
+ // Windows draws through Direct3D, whose compiler can take minutes on some machines. This starts the
+ // same game with the OpenGL of the card.
+ if(platform==='win32')await writeFile(join(folder,'Showjumper with OpenGL.bat'),'@echo off\r\nstart "" "%~dp0Showjumper.exe" --use-angle=gl\r\n')
  if(split){
   const other=join(out,secondName,'game');await rm(join(out,secondName),{recursive:true,force:true})
   const one=join(folder,'resources/game'),mark=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,12)

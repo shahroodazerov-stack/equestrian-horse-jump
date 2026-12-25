@@ -285,6 +285,8 @@ export function advanceRide(live:boolean){
   const rep=!live
   const s=app.run.s
   const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
+  // A long first picture before the clock runs takes nothing from anybody: he just goes on.
+  if(live&&!app.startWait&&s[25]<0&&(delta>3||now-app.lastDisplay>3000)){app.lastDisplay=now;app.carry=0;return}
   if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)

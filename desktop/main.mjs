@@ -35,6 +35,9 @@ async function start(){
  app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required')
  // On a laptop with two graphics cards, take the fast one.
  app.commandLine.appendSwitch('force_high_performance_gpu')
+ // The very first start builds every shader. A slow driver takes longer for that than the watchdog waits,
+ // and then the graphics would be taken away in the middle of it.
+ app.commandLine.appendSwitch('disable-gpu-watchdog')
  const store=saves(join(data,'saves'))
  let window,leaving=false,awake=-1,crashes=0
  app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.focus()}})

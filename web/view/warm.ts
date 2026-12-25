@@ -150,6 +150,8 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
 // answer comes only when it is done.
 // Whether they are, asked without waiting for them.
 export const linked=(r:T.WebGLRenderer)=>(r.info.programs??[]).every(p=>(p as unknown as {isReady():boolean}).isReady())
+// How many of them are, from 0 to 1.
+export const share=(r:T.WebGLRenderer)=>{const all=r.info.programs??[];return all.filter(p=>(p as unknown as {isReady():boolean}).isReady()).length/Math.max(1,all.length)}
 export function settled(r:T.WebGLRenderer){for(const p of r.info.programs??[])(p as unknown as {getUniforms():unknown}).getUniforms()}
 // The place that goes takes its shaders along, and the next one asks for nearly the same
 // again: between two rounds in one ring that is almost every one of them. So the shaders of
