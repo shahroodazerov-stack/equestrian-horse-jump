@@ -14,7 +14,7 @@ let cut:[T.Texture,T.Texture]|undefined
 export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
 // 20 to 29 belong to the carver's materials, see H in nature/crafted.ts.
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33,ivy:34,gourd:35}
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33,ivy:34,gourd:35,ashlar:36,leaded:37}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -393,7 +393,7 @@ export function houseMaterial(warm:number){
     float e=length(u),a=atan(u.y,u.x),wob=.012*sin(a*3.+own*9.)+.02*(noise(u*4.)-.5),ring=.5+.5*sin((e+wob)*260.),slow=noise(vec2((e+wob)*21.,3.3)),fine=1.-smoothstep(5.,20.,d);
     float crack=smoothstep(.10,.0,abs(fract(a*.955+.17*noise(vec2(e*9.,1.)))-.5)*e*5.)*smoothstep(.05,.2,e)*step(.55,noise(vec2(floor(a*.955)*3.7,2.)));
     diffuseColor.rgb=tint*(.80+.34*slow)*mix(1.,.86+.24*ring,fine)*(1.-.55*crack)*(.86+.2*noise(u*11.));gloss_=.8;
-   }else if(l==20){
+   }else if(l==36){
     // Limestone cut square and laid in courses, no two blocks from the same bed. Black runs where the rain comes down.
     float wear=clamp((mat_.z-20.)*2.5,0.,1.),row=floor(u.y/.34),long_=.62+.34*h2(vec2(row,3.1)),x=u.x/long_+h2(vec2(row,8.7))*7.;vec2 id=vec2(floor(x),row),in_=vec2(fract(x)*long_,fract(u.y/.34)*.34);
     float px=max(fwidth(u.x),fwidth(u.y)),e=min(min(in_.x,long_-in_.x),min(in_.y,.34-in_.y)),joint=smoothstep(.006+px*.8,.0,e)*min(1.,.012/max(px,.004)),r1=h2(id+.5),r2=h2(id+17.3),fine=smoothstep(.10,.02,px);
@@ -402,7 +402,7 @@ export function houseMaterial(warm:number){
     float run=noise(vec2(u.x*2.7,u.y*.17+3.))*.6+noise(vec2(u.x*9.1,u.y*.45))*.4,wet_=smoothstep(.62-.42*wear,.86-.30*wear,run)*(.18+.82*wear);diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.43,.41),wet_*.85);
     float lichen=smoothstep(.66,.80,noise(u*3.3+9.)*.6+noise(u*11.)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.36,.20),lichen*.22*fine);
     bump_=vec3((n.xy*2.-1.)*.7+fine*.5*(vec2(r1,r2)-.5)*.10,1.);crev_=mix(1.,n.z,.6)*(1.-.5*joint);gloss_=.93;
-   }else if(l==21){
+   }else if(l==37){
     // Small panes in lead, each set a little askew, so that one shows the sky and the next one the park. Behind them is
     // a room with walls, a ceiling and a far end, half of them with a blind partly down, and a few with a lamp.
     vec2 wide_=tint.rg*10.;float id=tint.b,bars=step(20.7+.5,mat_.z),k1=fract(id*7.31),k2=fract(id*13.7),k3=fract(id*29.3);
@@ -428,7 +428,7 @@ export function houseMaterial(warm:number){
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')
    .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen. What one sees of a hedge looks at\n// the lens, so that also settles which way is out where the whole thing has been mirrored.\nif(int(mat_.z+.5)==19||int(mat_.z+.5)==20){normal*=faceDirection;normal*=dot(normal,vViewPosition)<0.?-1.:1.;}\n#endif\n}')
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;')
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;if(gloss_>.95)material.specularF90=.12;if(gloss_<=.5&&int(mat_.z+.5)==21){vec3 r_=(vec4(reflect(normalize(-vViewPosition),normal),0.)*viewMatrix).xyz;material.specularColor=vec3(.125)*mix(.16,1.,smoothstep(.015,.075,r_.y-.13*noise(vec2(atan(r_.z,r_.x)*23.,own*7.))));}')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;else if(int(mat_.z+.5)==37){vec3 r_=(vec4(reflect(normalize(-vViewPosition),normal),0.)*viewMatrix).xyz;material.specularColor=vec3(.125)*mix(.16,1.,smoothstep(.015,.075,r_.y-.13*noise(vec2(atan(r_.z,r_.x)*23.,own*7.))));}if(gloss_>.95)material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev_;reflectedLight.indirectSpecular*=crev_;')
  }
  m.customProgramCacheKey=()=>'wild-houses'+warm;return m

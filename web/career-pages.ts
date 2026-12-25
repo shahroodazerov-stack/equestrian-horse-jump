@@ -511,7 +511,7 @@ export function careerPages(h:Host){
   const line=(q:Row,i:number)=>{const r=i<mine?q.r[stage]:undefined;return `<tr class="${q.id?i>mine?'wait':'':'me'}"><td>${i+1}</td><td>${person(K.teamOf(y,q.id),K.nameOf(y,q.id))}</td><td>${q.h}</td>${carry?`<td>${carry.get(q.id)}</td>`:''}${r?r[2]?`<td>${r[2]>1?tr`RT`:tr`EL`}</td>${timed?'<td></td>':''}`:`<td>${r[0]}</td>${timed?`<td>${took(r)}</td>`:''}`:'<td></td>'.repeat(cols)}<td>${r&&board.get(q.id)?ordinal(board.get(q.id)!):''}</td></tr>`}
   const clear=list.slice(0,mine).filter(q=>q.r[stage]&&!q.r[stage][0]&&!q.r[stage][2]).length
   sheet({kind:'leaf listed',picture:photo(s.place),title:tr`Start list`,purse:[],reach:.76,back:tr`Back`,under:`<p class="under">${[at.city,say(k.name),stage?say(stageName(k,stage)):'',tr`you start ${ordinal(mine+1)} of ${list.length}`].filter(Boolean).join(', ')}</p>`,
-   body:`${mine?numbers([lead?[tr`Leads`,person(K.teamOf(y,lead.id),K.nameOf(y,lead.id)),'whom']:undefined,lead&&timed?[tr`To beat`,`0 / ${h.time(lead.time)}`]:undefined,[tr`Clear so far`,tr`${clear} of ${mine}`]]):''}<div class="full">${table(['>',tr`Rider`,tr`Horse`,...carry?[`>${k.kind==='combined'?tr`Dressage`:k.kind==='championship'?tr`So far`:tr`First`}`]:[],flat?'>'+tr`Penalties`:'>'+tr`Faults`,...timed?['>'+tr`Time`]:[],'>'+tr`Place`],list.map(line),tr`Start list`,'order')}</div>`,
+   body:`${mine?numbers([lead?[tr`Leads`,person(K.teamOf(y,lead.id),K.nameOf(y,lead.id)),'whom']:undefined,lead&&timed?[tr`To beat`,`0 / ${h.time(lead.time)}`]:undefined,[tr`No faults so far`,tr`${clear} of ${mine}`]]):''}<div class="full">${table(['>',tr`Rider`,tr`Horse`,...carry?[`>${k.kind==='combined'?tr`Dressage`:k.kind==='championship'?tr`So far`:tr`First`}`]:[],flat?'>'+tr`Penalties`:'>'+tr`Faults`,...timed?['>'+tr`Time`]:[],'>'+tr`Place`],list.map(line),tr`Start list`,'order')}</div>`,
    actions:primary('c-ride',tr`Ride`)+(stage?'':btn('c-scratch',tr`Withdraw`))})
   whole_(ui.querySelector('.campaign .full'),ui.querySelector('.order .me'))
   h.preview(true)
@@ -519,7 +519,7 @@ export function careerPages(h:Host){
  // How a class is won, before the first one of its kind, unless the page of the show has just
  // said it. Before the very first round it is the one rule that decides them all.
  let ruled=''
- const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Fewest faults win, then time.`
+ const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`A rail down is four faults. The fewest faults win, then the clock.`
  // On the first day of a career the horse keeps to the line, and on the next one the reins are
  // handed over with the keys for it, once. Whoever knows it hears neither.
  const kept=()=>dayOne(life())&&!!h.led?.()

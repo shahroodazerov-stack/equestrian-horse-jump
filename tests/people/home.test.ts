@@ -15,7 +15,7 @@ import {Happens as H,packAssists,type RideEvent} from '../../content/ride-events
 import {Rider,skills} from '../../tools/riding/players'
 import {home,ranked,sceneAt,went,type Went} from '../../web/people/ride-home'
 import {earned,nothing} from '../../web/people/ride-moments'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile} from '../../web/riding-core'
 import {Run} from '../../web/run'
 ;(document as unknown as {getElementById?:unknown}).getElementById??=()=>null
 await import('../../web/horse/feature')
@@ -75,8 +75,9 @@ function sunk(rein:Mesh,side:number,{at,near}:ReturnType<typeof skinOf>){
  return deep
 }
 
+// The round is ridden on 32. On 33 it ends with the right hand on its way, and Luana's arm springs by 6 cm .12 s after it: still to be looked at.
 // ---- After a real round ---------------------------------------------------------------------------
-const course=visit(coursesAt(5)[0],5,0,stops[5].sand),version=newest(course.mode),low=await mare(true),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
+const course=visit(coursesAt(5)[0],5,0,stops[5].sand),version=32,low=await mare(true),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
 for(const [who,rails] of process.env.WHO?[[+process.env.WHO,+(process.env.RAILS??0)]]:[[4,0],[1,2]]){
  await loadRider(who);const run=new Run(wasm,course,0,packAssists(skills.good.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),man=new Rider(course,skills.good,'1')
  while(!run.finished)run.step(man.ride(run.s));

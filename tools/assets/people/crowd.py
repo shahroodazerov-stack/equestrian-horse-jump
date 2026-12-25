@@ -330,6 +330,8 @@ class Person:
                 w = eye + np.array([.015, .105, k * .115]); F, O = np.array([-.35, .55, -k * .75]), np.array([-.3, .7, k * .5]); pole = np.array([.18, S + .05, k * .75]); curl = 14
             elif kind == 'mouth':
                 w = eye + np.array([.085, -.165, k * .035]); F, O = np.array([-.25, 1, -k * .35]), np.array([1, .2, k * .3]); pole = np.array([.25, S - .6, k * .35]); curl = 22
+            elif kind == 'applaud':                           # hands together before the chest, everybody at a height of their own
+                w = np.array([.30, S - .25 + .13 * getattr(self, 'high', .5), k * .034]); F, O = np.array([.62, .82, -k * .10]), np.array([-.7, .6, 0]); pole = np.array([.02, S - .90, k * .30]); curl = 10
             elif kind == 'clapup':
                 w = np.array([.27, S + .035, k * .045]); F, O = np.array([.45, .9, -k * .05]), np.array([-.8, .5, 0]); curl = 10
             elif kind == 'cup':
@@ -847,7 +849,8 @@ def seated(p, i, s, rays=40, az=AZ):
     for k in () if RESTS and 'sit' not in s else (watch, dict(arms='clapA', **clap), dict(arms='clapB', **clap), bad):
         q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]
     if not RESTS or 'sit' in s:
-        q = p.pose(arms='clapup' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
+        p.high = i * .618 % 1 * (.1 if i in (35, 37) else 1)  # broad shoulders rise with the elbows
+        q = p.pose(arms='applaud' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
         out += [picture(q, a, .06, UP['w'], UP['h'], UP['scale'], -p.floor + .02) for a in az]
     for k in [settled(i, s, 1)] if 'sit' in s else [sits(i, s)[n] for n in rests(i)]:
         q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]
