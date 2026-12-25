@@ -40,7 +40,7 @@ export const whys:Record<Why,[string,string]>={
  height:['High for this horse','Ride it the same again.'],
  sight:['Looking at it','Squeeze when the ears go forward.'],
  trust:['Did not trust it','Jump an easy one first.'],
- leg:['No squeeze in the last stride','Keep squeezing until he takes off.'],
+ leg:['A lower jump without your leg','Keep squeezing until he takes off.'],
  behind:['Leaned forward too late','Lean forward as he takes off.'],
  ahead:['Leaned forward too soon','Wait until the horse leaves the ground.'],
  mouth:['Pulled the reins in the air','Loosen both reins over the fence.'],

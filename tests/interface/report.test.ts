@@ -159,7 +159,7 @@ assert.equal(inkOf(4,5),'slower');assert.equal(inkOf(5.5,5),'steady');assert.equ
  const evening=say([stood(0),fell(1,'landing'),stood(2),fell(3,'deep',{off:-.87}),fell(4,'landing'),stood(5)])
  assert.equal(evening,`Still flat from the fence before at ${n[1]} and ${n[4]}. Sit back as soon as you land. Also down: ${n[3]} (87\u00a0cm too close).`)
  assert.match(say([stood(0),fell(1,'landing',{since:1.2,before:n[0]}),stood(2),stood(3)]),new RegExp(`^Rail at ${n[1]}\\. The canter was still flat`),'One that fell is no pattern, however many shook')
- assert.match(say([fell(0,'leg'),{...fell(1,'deep',{off:-.4}),word:'stop',faults:20}]),new RegExp(`^Stop at ${n[1]}\\..*Also down|^Stop at ${n[1]}\\..*Down: ${n[0]} \\(no squeeze in the last stride\\)`))
+ assert.match(say([fell(0,'leg'),{...fell(1,'deep',{off:-.4}),word:'stop',faults:20}]),new RegExp(`^Stop at ${n[1]}\\..*Also down|^Stop at ${n[1]}\\..*Down: ${n[0]} \\(a lower jump without your leg\\)`))
  assert.doesNotMatch(say([fell(1,'deep',{off:-.4}),stood(4)]),/Also/)
 }
 {
