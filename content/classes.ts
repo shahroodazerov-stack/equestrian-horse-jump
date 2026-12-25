@@ -2,7 +2,6 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
-import {floors} from './small'
 import {respaced} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
 import {hasSunday,sunday,sundayBefore} from './sunday'
@@ -12,8 +11,6 @@ import {hasSunday,sunday,sundayBefore} from './sunday'
 export const pace=(h:number)=>Math.round(322+Math.max(0,Math.min(50,h-110))*.56)
 // Spreads stop rising at 1.45 m. A short stride could not reach over more.
 const spread=145
-// On a first evening nobody loses to the clock who only rides carefully.
-const ease=1.15
 // The championship courses were laid out before the horse had a real stride. The
 // round itself stays as it is for the rides that know it.
 const old=new Set(['school','a','b','c','d','e','off'])
@@ -34,21 +31,18 @@ function lift(c:Course,id:string,tall:number,turned:boolean):Course{
   const h=Math.max(80,Math.round(tall-(top-q.h)*100))
   return {...q,p,d,h:Math.min(h,q.l?spread:200)/100,l:q.l?Math.round(q.l/1.04*wide*100)/100:0}
  })
- return {...c,id,g,route:turned?c.route.map(flip):c.route,spawn:turned?flip(c.spawn):c.spawn,yaw:turned?-c.yaw:c.yaw,limit:Math.ceil(c.len/pace(tall)*60*(c.id.startsWith('night')?ease:1))}
+ return {...c,id,g,route:turned?c.route.map(flip):c.route,spawn:turned?flip(c.spawn):c.spawn,yaw:turned?-c.yaw:c.yaw,limit:Math.ceil(c.len/pace(tall)*60)}
 }
 // Six uprights on one line, two strides apart, each higher than the last.
 export const bars=(tall:number)=>Array.from({length:6},(_,i)=>Math.round((tall-(5-i)*(tall>=170?8:7)))/100)
-// `north` is where the far rail of a small ring stands, see small.ts: there the
-// line begins at the gate, so that the last bar leaves room to pull up.
-export function sixbars(tall:number,north?:number):Course{
- const id='bars'+tall+(north===undefined?'':'n'+north),found=built.get(id)
+export function sixbars(tall:number):Course{
+ const id='bars'+tall,found=built.get(id)
  if(found)return found
- const last=north===undefined?33:north-16,far=last+(north===undefined?17:8)
- const start:P=[0,north===undefined?-47:-53],route:P[]=[start],g=[gate(start,[0,1])]
- bars(tall).forEach((h,i)=>g.push(gate([0,last-55+i*11],[0,1],i+1,h,0,i,0)))
- line(route,[0,far]);g.push(gate(route.at(-1)!,[0,1],7))
+ const start:P=[0,-47],route:P[]=[start],g=[gate(start,[0,1])]
+ bars(tall).forEach((h,i)=>g.push(gate([0,-22+i*11],[0,1],i+1,h,0,i,0)))
+ line(route,[0,50]);g.push(gate(route.at(-1)!,[0,1],7))
  const len=length(route)
- const made:Course={id,name:'Six bars',mode:0,night:false,question:'',g,route,spawn:[0,north===undefined?-54:-57],yaw:0,len,limit:Math.ceil(len/4.4)}
+ const made:Course={id,name:'Six bars',mode:0,night:false,question:'',g,route,spawn:[0,-54],yaw:0,len,limit:Math.ceil(len/4.4)}
  built.set(id,made)
  return made
 }
@@ -64,8 +58,8 @@ export function trial(tall:number):Course{
 // Find the course of a stored ride again from its name.
 // `before`: of the courses with their fences as they were drawn, see before.ts.
 export function variant(id:string,tracks:readonly Course[],before=false):Course|undefined{
- const six=/^bars(\d{3})(?:n(\d\d))?$/.exec(id)
- if(six){const h=+six[1],north=six[2]?+six[2]:undefined;return h>=130&&h<=200&&h%5===0&&(north===undefined||Object.values(floors).some(q=>q.north===north))?sixbars(h,north):undefined}
+ const six=/^bars(\d{3})$/.exec(id)
+ if(six){const h=+six[1];return h>=130&&h<=200&&h%5===0?sixbars(h):undefined}
  const three=/^trial(\d{3})$/.exec(id);if(three){const h=+three[1];return h>=90&&h<=150&&h%5===0?trial(h):undefined}
  // gp5mjh120x: the jump-off of gp5m, at 1.20 m, mirrored.
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)

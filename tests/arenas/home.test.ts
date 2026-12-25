@@ -8,7 +8,7 @@ import {backlot} from '../rig-canvas'
 import {coursesAt,visit} from '../../content/circuit'
 import {dressage,schooling,xc,type Course} from '../../content/courses'
 import {homeRide,skills} from '../../content/exercises'
-import {formerly,lessons,walkBefore} from '../../content/lessons'
+import {formerly,lessons} from '../../content/lessons'
 import {duelRide,duels} from '../../content/home-duel'
 import {hardest,lineRide} from '../../content/home-line'
 import {asHome,atHome,freeId,freeRide,standing} from '../../content/home'
@@ -26,7 +26,7 @@ const {venue}=await import('../../web/venue'),{things}=await import('../../web/h
 const duel=Array.from({length:duels},(_,i)=>[false,true].map(turned=>duelRide(i,turned,120))).flat()
 const ways=[0,1,5].flatMap(site=>{const c=visit(coursesAt(site)[0],site,0,false),q=hardest(c),r=q&&lineRide(site,coursesAt(site)[0].id,q,120);return r?[r]:[]})
 assert.ok(ways.length>1)
-const training=[...lessons,...formerly,walkBefore,...skills.map(k=>homeRide(k,110)),...duel,...ways,freeRide()]
+const training=[...lessons,...formerly,...skills.map(k=>homeRide(k,110)),...duel,...ways,freeRide()]
 for(const c of training)assert.ok(atHome(c),c.id+' is ridden for training')
 for(const c of [visit(coursesAt(0)[0],0,0,false),visit(schooling,3,0,true),dressage('test','Halt at X'),xc,...coursesAt(0).filter(c=>c.id!==schooling.id),{...schooling,night:true} as Course])assert.ok(!atHome(c),c.id+' has a place of its own')
 // The course of the ride is never touched, and the copy has the same line and the same fences.

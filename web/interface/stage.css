@@ -10,11 +10,6 @@
  background:linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.62) 9vh,rgb(var(--night)/0) 24vh),
   linear-gradient(90deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.86) calc(var(--flap)*.4),rgb(var(--night)/.7) calc(var(--flap)*.7),rgb(var(--night)/.42) var(--flap),rgb(var(--night)/.16) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 20vw))}
 .cover .sheet.sheet{background:none}
-/* The names of two riders stand across a hall with a glass roof. */
-.duelpage.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.5) 34%,rgb(var(--night)/.3) 60%),linear-gradient(90deg,rgb(var(--night)/.62) 0,rgb(var(--night)/0) 78%)}
-/* The prize-giving is the picture of the arena itself: a shade only in the corner of the words. */
-.honour{isolation:isolate}
-.honour:has(>#plate:not(.dark,[hidden])):before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(24deg,rgb(var(--night)/.74) 0,rgb(var(--night)/.5) 18%,rgb(var(--night)/0) 46%)}
 /* In the career letters stand along the upper edge as well: on a page about a place there
    and at the foot, and nowhere else, so that the horse jumps free between them. */
 .campaign.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.78) 0,rgb(var(--night)/.4) 13vh,rgb(var(--night)/0) 30vh),

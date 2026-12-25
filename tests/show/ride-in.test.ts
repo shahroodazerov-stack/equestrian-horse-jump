@@ -2,8 +2,7 @@
 // stops where the ride begins or turns towards it along the boards, and the camera inside the ring sees both all the time.
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
-import {isDrawn} from '../../content/drawn'
-import {coursesAt,formerly,stops,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
 import {neutral} from '../../content/horse'
 import {coreFile,newest} from '../../web/riding-core'
 import {entryOf} from '../../web/arena/entry'
@@ -13,9 +12,8 @@ import {sight} from '../../web/show/replay/shots'
 import {plant} from './planted'
 const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),last=newest(0),riding=[21,23,last],cores=[core('ride.wasm'),core('ride23.wasm'),core(coreFile(last))]
 let n=0,courses=0,hidden=0,off=0,stopped=0
-// Every eighth course, and each one that was drawn for its own ring.
-for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...coursesAt(site).filter(isDrawn)].entries()){
- if(!isDrawn(plain)&&n++%8)continue
+for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
+ if(n++%8)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
  const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),which=courses%3,far=which===2?14:0,r=new RideIn(cores[which],c,site%3,riding[which],which===2?neutral:undefined,far),at=porch(c),heard:number[]=[]

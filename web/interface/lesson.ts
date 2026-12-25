@@ -24,7 +24,7 @@ export const enough={power:.5,balance:.66,fold:.42,mouth:.45,beats:3}
 // Without a leg he still jumps what a beginner jumps, but he brings nothing with him.
 const empty=(j:Judged,at:number[])=>at.includes(j.index)&&(j.impulsion??1)<enough.power*.92?{say:powerless(),why:'impulsion' as const}:undefined
 const plans:Plan[]=[
- {of:7,line:true},
+ {of:6,line:true},
  {of:3,check:j=>Math.abs(j.side??0)>.8?{say:offMiddle(j),why:'line'}:undefined},
  {of:4,counts:i=>i>1,check:j=>j.index>1&&(j.impulsion??1)<enough.power?{say:powerless(),why:'impulsion'}:undefined},
  {of:3,counts:i=>i>1,check:(j,l)=>{const say=j.index>1?l.round.fault(j.index>2):'';return say?{say,why:'turn'}:Math.abs(j.side??0)>1.1?{say:offMiddle(j),why:'line'}:undefined}},

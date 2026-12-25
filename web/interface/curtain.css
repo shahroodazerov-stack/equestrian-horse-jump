@@ -1,3 +1,0 @@
-/* The photograph of the last page while the first picture of the ride is on its way. */
-.cover.curtain{z-index:4;pointer-events:none}
-.cover.curtain:before,.cover.curtain:after{opacity:0;transition:opacity .24s linear}

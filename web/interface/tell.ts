@@ -8,7 +8,7 @@ import type {RideEvent} from '../sim'
 import {aidsOf} from './aids'
 import {lessonFrame} from './lesson-page'
 import {fenceFrame} from './fence-again-page'
-import {falls,instead,judge,liftOf,phrase,words,type Judged} from './verdict'
+import {falls,judge,liftOf,phrase,words,type Judged} from './verdict'
 import {say,tr} from '../../content/text'
 let shown:Judged|undefined,left=0
 export function hush(){shown=undefined;left=0;const w=document.getElementById('word');if(w)w.className='';document.getElementById('hud')?.classList.remove('telling')}
@@ -19,13 +19,9 @@ function put(j:Judged){
  if(j.good&&app.lessonAt<0&&app.disk.rides.length>4)return
  let w=document.getElementById('word')
  if(!w){w=document.createElement('div');w.id='word';w.setAttribute('aria-hidden','true');line.prepend(w)}
- // One thing at a time. A good spot with something else wrong is not called good, and only a
- // fence that was hit has its cause behind it.
- const bad=!!j.fault,off=j.why==='none'?'':phrase(j.why),hit=bad||j.word==='lucky',one=!hit&&off||say(words[j.word]),why=hit&&off!==one?off:''
- // Whoever rides with the marks also reads what to do the next time, a little longer.
- const next=bad&&aidsOf(app.cfg).marks&&app.lessonAt<0?instead(j.why):''
- w.innerHTML=`<b>${one}</b>${why?`<span>${why}</span>`:''}${next?`<em>${next}</em>`:''}`
- if(!again)left=next?3.2:bad?1.8:1.4
+ const bad=!!j.fault,why=j.why==='none'?'':phrase(j.why)
+ w.innerHTML=`<b>${say(words[j.word])}</b>${why?`<span>${why}</span>`:''}`
+ if(!again)left=bad?1.8:1.4
  w.className='show'+(bad?' fault':'');shown=j
  document.getElementById('hud')?.classList.add('telling')
 }
@@ -56,7 +52,5 @@ export function stand(dt:number){
  if(left>0){left-=Math.min(dt,.1);if(left<=0)hush()}
  // In a lesson she says what to do. Over the strap only the word to jump.
  const cue=document.getElementById('cue')?.innerHTML??''
- // What the next fence needs comes before the last one.
- if(cue&&left>0&&left<1.4&&shown?.fault)hush()
  document.getElementById('prompt')?.classList.toggle('hers',app.lessonAt>=0&&!!cue&&!cue.includes(tr`Jump`))
 }

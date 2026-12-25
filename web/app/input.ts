@@ -15,8 +15,6 @@ const ridden=()=>app.screen==='riding'?app.run:app.lap
 input.ups=()=>{const run=ridden();return !run||app.course.mode===1?1:Math.max(1,3-run.s[5])}
 input.halted=()=>{const run=ridden();return !!run&&run.s[4]<.3}
 input.reverses=()=>app.course.mode!==1
-// Two riders on one computer: from the start line on the one who waits cannot reach in.
-input.shared=()=>app.screen==='riding'&&!!app.duel&&app.course===app.duel.course&&app.run.s[25]>=0
 // From version 25 on the keys are the aids of a rider. In a dressage test that begins with 28,
 // and whoever rides guided asks for the figures there with the keys of the older tests.
 input.saddle=()=>{

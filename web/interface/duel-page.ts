@@ -12,8 +12,6 @@ import {bring,type Guest} from '../career/home/guest'
 import {ranked,type Line} from '../show'
 import {announce,btn,legend,ui} from '../ui'
 import type {Ride} from '../vault'
-import {plainName} from '../../content/wardrobe'
-import {headOf} from '../portraits'
 import {lookOf} from '../wardrobe'
 import {presetAids,sets,type Preset} from './aids'
 import {begin,heights,next,other,put,restored,saddle,winner,type Setup,type Who} from './duel'
@@ -33,7 +31,7 @@ const keep=()=>{try{localStorage.setItem(shelf,JSON.stringify(chosen()))}catch{}
 const horse=(i:number)=>lookOf(i).horse.name
 const tall=(cm:number)=>tr`${(cm/100).toFixed(2)} m`
 // Each line one rider: his name, his horse, and how much help he gets. A stronger rider takes less.
-const line=(i:Who)=>{const q=chosen().sides[i];return `<div class="side"><span class="face">${headOf(q.horse)}</span><input id="two${i}" aria-label="${tr`Rider ${i+1}`}" maxlength="14" autocomplete="off" spellcheck="false" value="${q.name.replaceAll('"','&quot;')}">${btn('duel-horse'+i,horse(q.horse),'secondary')}${btn('duel-help'+i,names()[q.help],'secondary')}</div>`}
+const line=(i:Who)=>{const q=chosen().sides[i];return `<div class="side"><input id="two${i}" aria-label="${tr`Rider ${i+1}`}" maxlength="14" autocomplete="off" spellcheck="false" value="${q.name.replaceAll('"','&quot;')}">${btn('duel-horse'+i,horse(q.horse),'secondary')}${btn('duel-help'+i,names()[q.help],'secondary')}</div>`}
 const chips=()=>{const q=chosen();return primary('duel-ride',tr`Ride`)+btn('duel-place',stops[q.site].city,'secondary')+btn('duel-tall',tall(q.tall),'secondary')}
 const ground=(site:number)=>groundOf(String(site),0,gateOf(String(site)))
 export function duelPage(){
@@ -41,14 +39,14 @@ export function duelPage(){
  ui.innerHTML=`<div class="cover stage panel duelpage">${ground(q.site)}<header><h1>${tr`Two riders`}</h1><p>${tr`In turns over one jump-off. The horse of the first rides beside the second.`}</p></header>
  <div class="sides">${line(0)}${line(1)}</div>
  <footer class="bar"><div class="actions">${chips()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
- ui.querySelectorAll<HTMLInputElement>('.sides input').forEach((e,i)=>e.addEventListener('input',()=>{const n=plainName(e.value);chosen().sides[i as Who].name=n||tr`Rider ${i+1}`;keep()}))
+ ui.querySelectorAll<HTMLInputElement>('.sides input').forEach((e,i)=>e.addEventListener('input',()=>{const n=e.value.trim();chosen().sides[i as Who].name=n||tr`Rider ${i+1}`;keep()}))
  announce(tr`Two riders`)
 }
 // Another value behind the same button, without a new page.
 const turned=(act:string,text:string)=>{keep();const b=ui.querySelector<HTMLElement>(`[data-act="${act}"]`);if(b)b.textContent=text;announce(text)}
 const after_=<T,>(list:readonly T[],at:T)=>list[(list.indexOf(at)+1)%list.length]
 on('duel',()=>duelPage())
-on('duel-horse*',i=>{const q=chosen().sides[i as Who];q.horse=(q.horse+1)%3;turned('duel-horse'+i,horse(q.horse));const f=ui.querySelectorAll('.side .face')[i];if(f)f.innerHTML=headOf(q.horse)})
+on('duel-horse*',i=>{const q=chosen().sides[i as Who];q.horse=(q.horse+1)%3;turned('duel-horse'+i,horse(q.horse))})
 on('duel-help*',i=>{const q=chosen().sides[i as Who];q.help=after_(sets,q.help);turned('duel-help'+i,names()[q.help])})
 on('duel-place',()=>{const q=chosen();q.site=(q.site+1)%stops.length;turned('duel-place',stops[q.site].city);const g=ui.querySelector('.duelpage>.ground');if(g){ui.querySelectorAll('.duelpage>.ground').forEach(e=>e!==g&&e.remove());g.outerHTML=ground(q.site)}})
 on('duel-tall',()=>{const q=chosen();q.tall=after_(heights,q.tall);turned('duel-tall',tall(q.tall))})

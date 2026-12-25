@@ -15,7 +15,7 @@
 .career .boardlist.fresh tr.you td:nth-child(2) b{font-weight:760}
 /* On the evening of a win the new name is put up: the slat comes from the side. */
 @media (prefers-reduced-motion:no-preference){.career .boardlist.fresh tr.you:first-child td{animation:slat .18s ease-out .35s both}}
-@keyframes slat{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
+@keyframes slat{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .career .wonhere{color:var(--white,#fff);font-weight:600;font-size:.86em;margin-left:.7em;white-space:nowrap}
 .career tr.me .wonhere{color:inherit}
 @media (max-width:760px){.career .boardlist td:nth-child(3){white-space:normal}.career .boardlist.fresh{font-size:1.06em}.career .boardlist.fresh td{padding-right:.45em}.career .boardlist.fresh td:nth-child(3){white-space:nowrap}.career .wonhere{display:block;margin-left:0}}

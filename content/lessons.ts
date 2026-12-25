@@ -32,13 +32,14 @@ function sides(x:[number,number,number],top:number,bottom:number,end:number){
  return line(route,[x[2],end])
 }
 const up:P=[0,1],down:P=[0,-1]
-// 1. From standing still to a jump. The first fence stands straight ahead from the first
-// second, 56 m away: far enough for a walk, a trot and a dozen canter strides, whoever rides.
+// 1. From standing still to a jump. The start line lies behind the first turn,
+// so nobody can be late for anything. A pole on the ground, then a low fence.
 function walk(){
- const route=sides([-30,0,30],20,-22,32)
+ const route=sides([-30,0,30],20,-22,30)
  route.unshift(...line([[-30,-54]],[-30,-47.6]))
- return {...round('walkon',tr`Walk and canter`,tr`From a walk to the first jump.`,[
-  gate([-30,-47],up),gate([-30,2],up,1,.3,0,1),gate([0,-4],down,2,.4,0,2),gate([30,8],up,3,.5,0,3),gate([30,32],up,4)],route,0,240),spawn:[-30,-54] as P}
+ const from=route.findIndex(([x,y])=>x===0&&y<=12)
+ return {...round('walk',tr`Walk and canter`,tr`From a walk to the first jump.`,[
+  gate([0,12],down),gate([0,-9],down,1,.2,0,1),gate([30,6],up,2,.5,0,2),gate([30,30],up,3)],route,0,120),spawn:[-30,-54] as P,len:length(route.slice(from))}
 }
 // 2. Wide turns, and a fence at the end of each.
 const steering=()=>round('steer',tr`Straight and turn`,tr`Jump the middle of each fence.`,[
@@ -76,13 +77,4 @@ const doubles=()=>round('double',tr`A combination`,tr`Two strides, then one.`,[
 const course=()=>round('course',tr`A first course`,tr`Seven jumps.`,[
  gate([-30,-47],up),gate([-30,-20],up,1,.8,0,2),gate([-30,12],up,2,.85,.6,3),gate([0,8],down,3,.9,0,1),gate([0,-13.8],down,4,.9,0,5),
  gate([30,-10],up,5,.9,0,4,1),gate([30,1],up,5,.9,0,4,2),gate([30,27],up,6,1,.7,0),gate([30,43],up,7)],sides([-30,0,30],26,-26,43),4.2)
-// The first lesson until Christmas 2026: a pole on the ground after half a minute, then a low fence.
-function pole(){
- const route=sides([-30,0,30],20,-22,30)
- route.unshift(...line([[-30,-54]],[-30,-47.6]))
- const from=route.findIndex(([x,y])=>x===0&&y<=12)
- return {...round('walk',tr`Walk and canter`,tr`From a walk to the first jump.`,[
-  gate([0,12],down),gate([0,-9],down,1,.2,0,1),gate([30,6],up,2,.5,0,2),gate([30,30],up,3)],route,0,120),spawn:[-30,-54] as P,len:length(route.slice(from))}
-}
-export const walkBefore=pole()
 export const lessons=[walk(),steering(),rhythm(),bending(),distance(),strides(),related(),doubles(),course()]

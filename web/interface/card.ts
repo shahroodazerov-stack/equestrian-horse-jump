@@ -7,7 +7,7 @@ import {counted,language,say,tr} from '../../content/text'
 import {coat} from '../../content/coats'
 import * as K from '../career'
 import {lookOf} from '../wardrobe'
-import {clocked,colours,entrant,entryName,mountOf,ordinal,titleOf,townOf} from '../app/format'
+import {colours,entrant,entryName,mountOf,ordinal,titleOf,townOf} from '../app/format'
 import {app} from '../app/state'
 import {lessonTitle} from '../coach'
 import {order,stagesOf} from '../competition'
@@ -49,13 +49,6 @@ export function decisive():Moment|undefined{
  if(app.grandPrix&&first&&!first.own)return {fact:first.faults?tr`Clear wins, or ${counted(first.faults,'fault')} under ${watch(first.time)}.`:tr`Clear under ${watch(first.time)} wins.`,also:tr`${first.name} leads. Last to go.`}
 }
 const beaten=(q:Leader)=>(q.faults?q.faults+' / ':'')+watch(q.time,app.course.mode===2)
-// What the sport is about, for whoever has not ridden three rounds at a show yet. On the short
-// course a rail is seconds.
-const rounds=()=>app.disk.rides.filter(r=>(r.c.circuit||r.c.entry)&&r.c.mode===0).length
-export function rule(){
- const c=app.course;if(c.mode&&c.mode!==3||c.home||rounds()>2)return ''
- return clocked()?app.ghost?'':tr`A rail down costs four seconds.`:tr`A rail down is four faults. Fewest wins, then the clock.`
-}
 export function needs(){
  const c=app.course,first=leader()
  if(first)return first.own?tr`Your best: ${watch(first.time,c.mode===2)}.`:tr`To beat: ${first.name}, ${beaten(first)}.`
@@ -80,7 +73,7 @@ export function card(){
   // What they need is known once the ride has begun.
   const facts=e.querySelector<HTMLElement>('.facts')
   const big=app.lessonAt<0?decisive():undefined;e.classList.toggle('decides',!!big)
-  if(facts){facts.innerHTML=(big?[big.fact,big.also]:[rule()||facts.dataset.done,needs()]).filter(Boolean).map(t=>`<span>${t}</span>`).join('');facts.hidden=!facts.innerHTML}
+  if(facts){facts.innerHTML=(big?[big.fact,big.also]:[facts.dataset.done,needs()]).filter(Boolean).map(t=>`<span>${t}</span>`).join('');facts.hidden=!facts.innerHTML}
   hud.classList.add('carded')
   if(app.startWait||app.presentation||onAir())return
   since=performance.now()

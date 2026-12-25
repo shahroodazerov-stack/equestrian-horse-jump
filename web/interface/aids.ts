@@ -67,10 +67,7 @@ export function most(a:number,b:number,version:number){
 // The line is the page's own help: it steers where the rider does not.
 export function steer(run:Run,cfg:Held){
  if(run.judge||run.replaying)return
- const mine=aidsOf(cfg),line=skillOf(run.course)==='line'
- run.follow=mine.line&&!line
- // With the help for the turn a quiet hand takes half of his weaving away (web/ride/steady.ts).
- run.steadies=!!mine.turn&&!mine.line&&!line
+ run.follow=aidsOf(cfg).line&&skillOf(run.course)!=='line'
  if(run.follow||!run.s[0])run.rec.follow=run.follow
 }
 export function change(run:Run,cfg:Held){

@@ -20,8 +20,6 @@ export function parts(name:string):{first:string,family:string}{
  const words=name.trim().split(/\s+/)
  if(words.length<2)return {first:'',family:words[0]}
  let at=words.length-1
- // Rider 2, Anna B: a number or a letter alone is nobody's name. The whole of it stays.
- if(/^[\p{L}\d]\.?$|^\d+$/u.test(words[at]))return {first:'',family:words.join(' ')}
  // A second or a third of the name is not a family name.
  if(at>1&&/^(jr|sr|ii|iii|iv)\.?$/i.test(words[at]))at--
  while(at>1&&before.has(words[at-1].toLowerCase()))at--

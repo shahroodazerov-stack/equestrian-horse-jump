@@ -4,7 +4,7 @@
 // where a course stands: route, fences and ids stay, so that saved rides still play.
 import {arc,gate,length,line,type Course,type Gate,type P} from './courses'
 import {freeId,rising} from './home-fence'
-import {formerly,lessons,walkBefore} from './lessons'
+import {formerly,lessons} from './lessons'
 import {tr} from './text'
 export {freeId,holeStep,rising,risingHere,risingPoles} from './home-fence'
 
@@ -36,8 +36,8 @@ export function freeRide(high=.85):Course{
 }
 
 // --- who stands here ----------------------------------------------------------------------
-const taught=new Set([...lessons,...formerly,walkBefore].map(c=>c.id))
-const exercise=(id:string)=>/^(home-[a-z]+-\d+(-body)?|way-.+|duel-\d.*|dash-home-\d+)$/.test(id)
+const taught=new Set([...lessons,...formerly].map(c=>c.id))
+const exercise=(id:string)=>/^(home-[a-z]+-\d+(-body)?|way-.+|duel-\d.*)$/.test(id)
 // Training on the flat ground of a ring. A show, a dressage test, a night class
 // and the open country have places of their own.
 export const atHome=(c:Course)=>!!c.home||c.mode===0&&!c.circuit&&!c.land&&!c.night&&(taught.has(c.id)||exercise(c.id)||c.id===freeId)

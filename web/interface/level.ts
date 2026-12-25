@@ -29,7 +29,7 @@ export function others(n:number){
 
 // What a round showed. Only what can be counted, because she says it aloud.
 export type Matter='turn'|'distance'|'ask'|'line'|'pace'
-const matter:Partial<Record<Why,Matter>>={turn:'turn',balance:'turn',landing:'turn',impulsion:'pace',slow:'pace',spread:'pace',fast:'pace',deep:'distance',wide:'distance',inside:'distance',long:'distance',distance:'distance',stride:'ask',early:'ask',late:'ask',unasked:'ask',aid:'ask',line:'line',narrow:'line',angle:'line'}
+const matter:Partial<Record<Why,Matter>>={turn:'turn',balance:'turn',landing:'turn',impulsion:'pace',slow:'pace',spread:'pace',fast:'pace',deep:'distance',long:'distance',distance:'distance',stride:'ask',early:'ask',late:'ask',unasked:'ask',aid:'ask',line:'line',angle:'line'}
 export type Seen={fences:number,jumped:number,met:number,down:number,stops:number,done:boolean,swift:number,pace:number,cost:[Matter,number][]}
 // `par` is a good clear time over this course, from web/show.ts.
 export function seen(a:Account,ride:Pick<Ride,'result'>,fences:number,len:number,par:number):Seen{

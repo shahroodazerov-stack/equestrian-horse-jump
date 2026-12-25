@@ -93,8 +93,7 @@ const result=(faults:number,time=62)=>({status:1,score:faults,time})
   }else ok.equal(S.startOf(c),undefined)
   const v=d.ridden(t.course,[],result(i===q?0:4,i===q?t.course.len/6.3:62),{tired:.1})!
   if(v.verdict.again)d.ridden(K.ticket(c)!.course,[],result(4,40),{tired:.1})
-  // The big class is named when it asks the same, and only then.
-  if(i===0){const l=S.learned(c,'en')!,again=l.asks!=='plain'&&asks(courseOf(s,c.season,list[big],0)).some(q=>reasonOf(q)===l.asks);clean(l.say);clean(S.learned(c,'de')!.say);ok.ok(l.down>1);ok.equal(!!l.then,again);const f=y.visit!.done[0]!.falls[0];ok.equal(Math.max(...Object.values(f)),l.down)}
+  if(i===0){const l=S.learned(c,'en')!;clean(l.say);clean(S.learned(c,'de')!.say);ok.ok(l.down>1&&(l.then||l.asks==='plain'));const f=y.visit!.done[0]!.falls[0];ok.equal(Math.max(...Object.values(f)),l.down)}
  }
  ok.ok(S.mountFor(c,1).courage>before.courage,'It has seen the ring')
  const told=m.facts.filter(f=>f.k==='result');ok.equal(m.facts.filter(f=>f.k==='warm').length,1);ok.ok(told[0].seen&&told[0].seen.down>1&&!told[1].seen);ok.ok(told.at(-1)!.q!>0&&told.at(-1)!.start!>1&&told[0].start===undefined)

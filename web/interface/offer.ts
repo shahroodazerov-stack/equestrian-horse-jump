@@ -61,8 +61,8 @@ export function offer(s:State):Row{
   if(q&&!q.ended)return [{act:'offer',text:tr`Next round`,go:()=>{action('resume');begin()}}]
   if(q)return [{act:'comp',text:tr`Championships`}]
   if(out?.waiting)return [{act:'offer',text:tr`To the jump-off`,go:()=>{if(!todayJumpOff())enter(jumpOffOf(c),app.grandPrix)}}]
-  // The first night is over: a short course for one more go, or the lessons, which hand over what was helped.
-  if(out&&isFirstNight(c)){const on:Row=[{act:'clock',text:tr`Against the clock`},{act:'lesson1',text:tr`Lesson 2`}];return whole&&s.place===1?on:[again,...on]}
+  // The first night is over: the lessons hand over what was helped.
+  if(out&&isFirstNight(c))return [again,{act:'lesson1',text:tr`Lesson 2`},...(whole?[whole]:[])]
   // The class of the day has been ridden: to its page.
   const on_=onward(app.lastResult);if(on_)return on_
   if(todayWords()?.counted)return [again,{act:'today',text:tr`Class of the day`}]

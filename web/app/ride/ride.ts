@@ -16,7 +16,6 @@ import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
 import {Pulse,type Felt} from '../../hands/pulse'
-import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
@@ -36,7 +35,7 @@ import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
 import {confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
-import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,spoken,stat,titleOf} from '../format'
+import {backHint,canterHint,dueling,eventLabel,hint,primary,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -58,22 +57,19 @@ import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page
 import {afterwards} from '../../career/watch/page'
 import {guestIn} from '../../career/home/guest'
 import {groundEvent} from './replay'
-import {bestOf} from '../../interface/clock'
-import {aim,clockDone} from '../../interface/clock-page'
-import {curtain} from '../../interface/curtain'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 export function begin(again=false){
  app.grace=breath=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
- const from=app.screen;input.fresh()
+ const from=app.screen
  const day=dayOf(app.course),version=ridingOn(app.course,day);if(day)app.tiredFrom=day.fatigue
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  // Once more the same: the ride before, or the one that is still going on.
- const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
+ const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id):undefined
  // The jump-off again: the first round stands as it was.
  const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
- const still=curtain();page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
  const make=()=>{
   const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
   if(app.lessonAt<0)steer(run,app.cfg)
@@ -86,11 +82,11 @@ export function begin(again=false){
  app.run=make();let rolling=mayRoll(app.run,last)
  if(rolling&&!rollIn(app.run,last!)){rolling=false;app.run=make()}
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
- app.target=clocked()?aim()?.time:app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals())?.time:undefined
+ app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals())?.time:undefined
  hudView()
- const mine=clocked()?bestOf(app.disk,app.course.id):undefined,best=mine??(app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined)
+ const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
   const guest=guestIn(app.course),his=guest?.ride
-  app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best,!!mine):undefined;app.ghostPose=undefined
+  app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
   if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
   again=app.again=once
  // In a landscape the seats of that shot can stand behind a dune.
@@ -98,7 +94,7 @@ export function begin(again=false){
  pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
- app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;still()
+ app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
  if(rolling)breathe(450)
 }
 // The aids of this tick. Below Expert an aid that comes too soon is kept for
@@ -106,7 +102,6 @@ export function begin(again=false){
 function aidsNow(at:number){
  const c=input.read(app.run.judge?.m?.special||0,at)
  c[6]=helpNow(app.run)
- if(app.run.judge&&app.run.version>=court)c[6]=helpInTest(c[6],app.run.s)
  if(app.run.version>=ownBody)while(c.length<10)c.push(0)
  if(c[5]&8){app.asked=app.run.s[0]}
  if(app.run.version<coreVersion&&c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
@@ -192,7 +187,7 @@ function record(e:RideEvent){
 }
 // What the horse gives back to hands and seat: web/hands/pulse.ts.
 const pulse=new Pulse()
-const play=(f:Felt|undefined)=>{if(f)rumble(input.motor,f.kind,app.cfg.rumble,f.hands,f.much)}
+const play=(f:Felt|undefined)=>{if(f)rumble(input.index,f.kind,app.cfg.rumble,f.hands,f.much)}
 // A blink beside the strap for every stride, for riders who cannot hear them.
 function beat(){
  if(!app.cfg.captions)return
@@ -213,7 +208,6 @@ export function endRide(retired=false){
   if(!retired&&rideAway())verdict();else results()
   return
  }
- if(clocked())clockDone(app.lastResult)
  if(app.lastResult.steps.length){
   app.disk.rides.unshift(app.lastResult);app.disk.rides.length=Math.min(8,app.disk.rides.length)
   if(r.status===1){
@@ -224,11 +218,6 @@ export function endRide(retired=false){
  }
  if(app.course.mode===2&&r.status===1)keepBest(app.disk,app.lastResult)
  app.earned=[]
- if(clocked()){
-  app.outcome=undefined;persist()
-  if(!retired&&rideAway())verdict();else results()
-  return
- }
  honours(r)
  if(app.round){advance(app.round,r,app.run.s[12]);app.disk.session=app.round}
  if(app.course.entry){career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)));company()}

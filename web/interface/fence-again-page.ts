@@ -4,7 +4,7 @@
 import {tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
-import {clocked,dueling,entryName,hint} from '../app/format'
+import {dueling,entryName,hint} from '../app/format'
 import {input} from '../app/input'
 import {results} from '../app/pages/results'
 import {onRide} from '../app/ride/listen'
@@ -31,7 +31,7 @@ export const quick=()=>fencing()?breath:0
 export const fencing=()=>!!loop&&app.run===loop.run
 // Lessons send him back by themselves, and what counts against others is not
 // practised in the middle of it. Afterwards it may be, except in the career.
-const allowed=(c=app.course)=>app.lessonAt<0&&!app.round&&!c.entry&&c.mode!==1&&!counting()&&!dueling()&&!clocked()
+const allowed=(c=app.course)=>app.lessonAt<0&&!app.round&&!c.entry&&c.mode!==1&&!counting()&&!dueling()
 export const mayFence=(ride:Ride)=>allowed(ride.c)&&ride.steps.length>0
 export function rideFence(ride:Ride,n:number,live=false){
  if(!mayFence(ride)||!round(ride)[n])return

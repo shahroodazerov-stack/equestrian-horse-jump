@@ -10,7 +10,7 @@ import {page} from '../app/flow'
 import {input} from '../app/input'
 import {onScreen} from '../app/screens'
 import {app} from '../app/state'
-import {buttonFor,defaultKeys,keySetOf,keySets,defaults,keyname,keys,layouts,legButtons,moveKey,movePad,padActions,padOf,sticks,tested} from '../controls'
+import {buttonFor,defaultKeys,defaults,keyname,keys,layouts,legButtons,moveKey,movePad,padActions,padOf,sticks,tested} from '../controls'
 import {button} from '../glyph'
 import {rumble} from '../haptics'
 import {take} from '../focus'
@@ -62,7 +62,6 @@ const groups=():Group[]=>[
   {k:'retry',name:tr`Restart`,says:tr`From the start line. A championship round asks first.`},
   {k:'pause',name:tr`Pause`,says:tr`The clock stops. A count of three before it goes on.`}]},
  {id:'sticks',name:tr`Sticks`,pic:'turn',lines:[
-  {k:'keyset',name:tr`Keys`,says:tr`Everything for a ride under one hand. A new set puts all keys back.`},
   {k:'layout',name:tr`Layout`,says:''},
   {k:'swap',name:tr`Steering stick`,says:tr`The other one looks around.`},
   {k:'curve',name:tr`Response`,says:tr`Higher turns finer near the centre.`},
@@ -73,7 +72,7 @@ const groups=():Group[]=>[
 // What the same keys do in a guided dressage test. Reins and seat have no notches there.
 const inTest=():Group[]=>groups().map(g=>({...g,lines:g.lines.filter(l=>!['reinIn','reinOut','seatUp','seatIn','map','line'].includes(l.k)&&!(g.id==='seat'&&['up','down'].includes(l.k))).map(l=>({...l,name:({short:tr`Shorten`,long:tr`Lengthen`,left:tr`Turn left`,right:tr`Turn right`} as Record<string,string>)[l.k]??tested[l.k]??l.name,says:['sticks','game','camera'].includes(g.id)?l.says:''}))}))
 let from='settings',at=0,line='',said='',until=0,sure=0
-const values=new Set(['keyset','layout','swap','curve','deadzone','rumble','invert'])
+const values=new Set(['layout','swap','curve','deadzone','rumble','invert'])
 // Whoever keeps his own legs rides a test with the keys of the jumping saddle, see web/app/input.ts.
 const test=()=>{
  const f=from==='settings'?app.settingFrom:from
@@ -100,7 +99,7 @@ const moved=()=>{const p=padOf({layout:cfg().layout}),q=padOf(cfg());return padA
 export const layoutName=()=>moved()?tr`Your own`:layouts[cfg().layout]?.name??layouts[0].name
 const touched=()=>moved()||!!cfg().layout||!!cfg().swap||(['curve','deadzone','rumble','invert'] as const).some(k=>cfg()[k]!==defaults[k])||Object.entries(defaultKeys()).some(([k,v])=>cfg().bindings[k]!==v)
 function value(k:string){
- return k==='keyset'?keySets[keySetOf(cfg())]?.name??tr`Your own`:k==='layout'?layoutName():k==='swap'?sticks(cfg()).steer?tr`Right`:tr`Left`:optionValue(cfg(),find(k as 'curve'))
+ return k==='layout'?layoutName():k==='swap'?sticks(cfg()).steer?tr`Right`:tr`Left`:optionValue(cfg(),find(k as 'curve'))
 }
 const label=(l:Line)=>`${l.name}: `+(values.has(l.k)?value(l.k):hasKey(l.k)?keyname(cfg().bindings[l.k]):tr`Controller`)
 const cells=(l:Line)=>values.has(l.k)?`<output><i class="less"></i>${value(l.k)}<i class="more"></i></output>`:`<output class="key">${keyCap(l.k)}</output><output class="but">${padCap(l.k)}</output>`
@@ -114,7 +113,7 @@ function told(){
  if(input.capture)return `<p class="now"><span>${padKey(input.capture)?hasKey(input.capture)?tr`Press a key or a button.`:tr`Press a button.`:tr`Press a key.`}</span></p><p><span>${input.capture==='pause'?tr`It stays as it is in ${left()} s.`:tr`${'<kbd>'+tr`Esc`+'</kbd>'}It stays as it is in ${left()} s.`}</span></p>`
  if(said)return said
  const l=lineOf();if(!l)return ''
- if(l.k==='layout')return `<p class="now"><span>${moved()?tr`Buttons moved by hand. A layout puts them back.`:cfg().layout===1?tr`Left leg LT, right leg RT, reins LB and RB.`:cfg().layout===2?tr`Steer with the right stick, look with the left.`:cfg().layout===3?tr`Left stick, both reins LT, legs LB, one leg ← and →, change lead ↓.`:cfg().layout===4?tr`Right stick, both reins RT, legs RB. One leg on the left and the right button, change lead on the lower one.`:tr`Left rein LT, right rein RT, legs LB and RB.`}</span></p>`
+ if(l.k==='layout')return `<p class="now"><span>${moved()?tr`Buttons moved by hand. A layout puts them back.`:cfg().layout===1?tr`Left leg LT, right leg RT, reins LB and RB.`:cfg().layout===2?tr`Steer with the right stick, look with the left.`:tr`Left rein LT, right rein RT, legs LB and RB.`}</span></p>`
  return l.says?`<p class="now"><span>${l.says}</span></p>${l.k==='curve'||l.k==='deadzone'?`<p><span id="stick">${stick()}</span></p>`:''}`:''
 }
 const left=()=>Math.max(1,Math.ceil((until-performance.now())/1000))
@@ -197,8 +196,7 @@ const heardButton=(i:number)=>{
 }
 function turn(k:string,by:number){
  const c=cfg()
- if(k==='keyset')c.bindings=keySets[(keySetOf(c)+(keySetOf(c)<0&&by<0?0:by)+keySets.length)%keySets.length].keys()
- else if(k==='layout'){const own=moved();delete c.pad;c.layout=own?by>0?0:layouts.length-1:(c.layout+by+layouts.length)%layouts.length}
+ if(k==='layout'){const own=moved();delete c.pad;c.layout=own?by>0?0:layouts.length-1:(c.layout+by+layouts.length)%layouts.length}
  else if(k==='swap')c.swap=!c.swap
  else if(k==='invert')c.invert=!c.invert
  else{const [min,max,step]=find(k as 'curve').range!,n=Number(c[k as 'curve'])+by*step;Object.assign(c,{[k]:+Math.max(min,Math.min(max,n)).toFixed(3)})}

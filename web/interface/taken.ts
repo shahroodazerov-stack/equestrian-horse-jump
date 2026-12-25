@@ -29,8 +29,6 @@ function forget(key:string){const k=known.get(key);if(k)URL.revokeObjectURL(k.ur
 const keyOf=(kind:Kind,place:string)=>kind+' '+place
 // Only with the horse it is about: another one would be the mistake this file is here for.
 export const seenAt=(kind:Kind,place:string,horse:string)=>{const k=known.get(keyOf(kind,place));return k&&k.horse===horse?k.url:undefined}
-// The newest one after a finish with one of these horses: what he came home from.
-export const lastSeen=(horses:readonly string[])=>[...known.values()].filter(k=>k.key.startsWith('pair ')&&horses.includes(k.horse)).sort((a,b)=>b.made-a.made)[0]?.url
 // The ring from the crane without anybody in it, as it comes with the game: for the first time
 // somewhere, when there is no picture of his own yet. tools/shoot/journey.mjs makes them.
 const bare=['5']
