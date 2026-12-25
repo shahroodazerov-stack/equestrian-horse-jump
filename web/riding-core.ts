@@ -10,14 +10,15 @@ const cores:{last:number,file:string}[]=[
  {last:24,file:'ride24.wasm'},
  {last:25,file:'ride25.wasm'},
  {last:26,file:'ride26.wasm'},
+ {last:27,file:'ride27.wasm'},
  {last:28,file:'ride28.wasm'},
  {last:29,file:'ride29.wasm'},
  {last:30,file:'ride30.wasm'}
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own line with a
-// schooled horse, sim/old/29, and the country stays on 25 until the horse with a body of
-// his own has learned to gallop over it.
-export const newest=(mode:number)=>mode===1?29:mode===2?25:30
+// schooled horse, sim/old/29. In the country he gallops on 27, and in the ring he is
+// ridden on 30, sim/ride30.cpp: with every help on the canter is ridden for him, the big fence is not.
+export const newest=(mode:number)=>mode===1?29:30
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.
 export const ratedVersion=21
@@ -25,7 +26,7 @@ export const ratedVersion=21
 // them by itself.
 export const schoolVersion=26
 // Versions from 5 on that a save may hold.
-export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1))
+export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1),newest(2))
 export const coreFile=(version:number)=>{
  const core=cores.find(c=>version<=c.last)
  if(!core)throw Error('No riding for version '+version)

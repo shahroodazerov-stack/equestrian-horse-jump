@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict'
 import {Aid,pulls,ridden,since} from '../../web/horse/aids'
 import {begun,gaitsOf} from '../../web/horse/gait-trunk'
-import {Place,told,watch} from '../../web/horse/gait-change'
+import {St} from '../../content/ride-events'
+import {told,watch} from '../../web/horse/gait-change'
 import {blank,type Mood} from '../../web/horse/reactions'
 const state=(said:Record<number,number>={})=>{const s=new Float32Array(200);s[4]=5.8;s[5]=s[6]=3;s[7]=.4;s[10]=1.6;s[13]=.6;s[19]=-1;s[Aid.ReinL]=s[Aid.ReinR]=.5;s[Aid.Frame]=.47;for(const k in said)s[k]=said[k];return s}
 const mood=(said:Record<number,number>)=>{const m=blank(),s=state(said);ridden(m,s,since,1,3,[],pulls(s));return m}
@@ -35,7 +36,7 @@ let step=0
 for(const version of [24,since,26,told])for(const v of [2.4,3.9,4.6,5.2])for(const [from,to,then] of [[3,2,1],[2,3,2],[2,1,2],[1,2,3]]){
  const ride={},eye={},seen:number[][]=[],line=(t:number)=>{
   const gait=t<100?from:t<118?to:t<200?then:3,since_=(t-(t<100?-900:t<118?100:t<200?118:then===3?118:200))/120,s=state({0:t,4:v,5:version<26?3:gait,6:gait,7:(t*.0125+(t>=100?.5:0))%1,8:t<100?1:-1,10:1.5})
-  if(version>=told){s[Place.Since]=since_;s[Place.From]=t<118?from:t<200?to:then}
+  if(version>=told){s[St.Changed]=since_;s[St.Before]=t<118?from:t<200?to:then}
   watch(eye,ride,s,version);const g=gaitsOf(s,version);return [g.walk,g.trot,g.canter,begun(s,version)]
  }
  for(let t=0;t<300;t++)seen.push(line(t))

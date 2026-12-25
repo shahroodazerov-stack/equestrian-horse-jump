@@ -28,6 +28,7 @@ const springs={
  fold:[17,.90],                                 // the same over a fence, where the way is long
  left:[34,.95],right:[34,.95],                  // what each hand holds
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
+ perch:[7.5,.9],                                // up in the stirrups or down in the saddle, a third for each notch
  early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8] // what goes wrong at a fence
 } as const
 type Part=keyof typeof springs
@@ -45,7 +46,7 @@ const over=(s:Float32Array,x:number)=>{const w=s[St.Weight];return s[St.Aids]>1?
 export function trackAids(a:number[],s:Float32Array){
  if(!s[St.Aids])return
  const l=s[St.ReinL],r=s[St.ReinR],leg=s[St.Leg],x=s[19],air=x>=0,before=!a[ON],w=air?over(s,x):s[St.Weight]
- if(before){a[ON]=1;a[WAS_W]=w;a[WAS_L]=l;a[WAS_R]=r;a[WAS_LEG]=leg;a[TAP]=a[SINCE]=9;for(const k of parts)a[SPRINGS+2*parts.indexOf(k)]=k==='left'?l:k==='right'?r:0}
+ if(before){a[ON]=1;a[WAS_W]=w;a[WAS_L]=l;a[WAS_R]=r;a[WAS_LEG]=leg;a[TAP]=a[SINCE]=9;for(const k of parts)a[SPRINGS+2*parts.indexOf(k)]=k==='left'?l:k==='right'?r:k==='perch'?s[St.Perch]/3:0}
  // In the air the number has another meaning, and nobody moves because of that.
  if(air===a[SINCE]>0&&s[St.Aids]>1)a[WAS_W]=w
  // A muscle knows where it is going before the weight has got there: that is why one sees the
@@ -64,7 +65,7 @@ export function trackAids(a:number[],s:Float32Array){
  const near=!air&&s[6]>=3&&s[21]>0&&a[SINCE]>.5?1-ramp(s[21],4.5,8.5):0
  const to:Record<Part,number>={
   calf:press,heel:press,loin:press,hips:weight,chest:weight,fold:air||a[SINCE]<.5?w:max(0,w),left:hand[0],right:hand[1],
-  pull:s[St.Against],loose:0,
+  pull:s[St.Against],loose:0,perch:s[St.Perch]/3,
   early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
   // The push goes through him before the riding has counted it as a mistake. But whoever answers it
   // a sixth of a second later is right, and so he is let off as soon as his weight begins to go.

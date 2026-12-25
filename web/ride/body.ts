@@ -1,10 +1,11 @@
 // The player's hands on keys or a controller, as the aids of a rider: from
 // version 25 on. Leg, left rein, right rein, weight. What the game rides for him
 // (content/ride-events.ts, Assists) is asked for more simply, with the same keys.
-// From version 26 on each leg is on its own, and as strong as its press is long.
+// From version 26 on each leg is on its own, and as strong as its press is long. From version 30 on
+// (`power`) the rider keeps his leg in the ring when the canter is ridden for him: a big fence needs it.
 import type {Assists} from '../../content/ride-events'
 import {empty,type Controls} from '../sim'
-export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean,test?:boolean}
+export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean,test?:boolean,power?:boolean}
 // What a controller gives beside its buttons: the sticks from -1 to 1 and how far
 // both triggers are pulled.
 export type Pad={x:number,y:number,left:number,right:number,legs?:[number,number]}
@@ -42,7 +43,7 @@ export class Body{
   }else{c[2]=fine(right-left);c[3]=fine((left+right)/2)}
   c[4]=help.balance&&!at.air?0:fine(weight)
   if(at.own){
-   const legs=on('jump',squeezes),press=pad.legs??[0,0],leg=(k:string,i:number)=>help.takeOff?0:Math.max(legs,on(k,squeezes),Math.ceil(8*press[i])/8)
+   const legs=on('jump',squeezes),press=pad.legs??[0,0],leg=(k:string,i:number)=>help.takeOff&&!at.power?0:Math.max(legs,on(k,squeezes),Math.ceil(8*press[i])/8)
    c.push(leg('latL',0),leg('latR',1))
    return c
   }
@@ -59,5 +60,7 @@ export function goes(k:'leg'|'up'|'down',at:Saddle,ups:number,forward:boolean):n
  // On a horse that his legs push on nobody asks for a gait. A nudge makes him walk on.
  if(at.own&&!at.help.takeOff)return k==='up'&&at.target<1?[1]:[]
  if(at.target<3)return Array(ups).fill(1)
+ // With the help of the leg a second push forward in the country is enough: the horse with a body gallops where there is room.
+ if(at.own&&at.country&&at.target===3)return k==='up'?[1]:[]
  return k==='leg'&&at.country&&at.target===3&&forward?[1]:[]
 }

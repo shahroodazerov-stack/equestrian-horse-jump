@@ -84,7 +84,7 @@ X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
 X(thrustDeep,   .10f,  "share", "deep ground costs more height") \
 X(thrustBend,   .16f,  "share", "taking off out of a turn costs more height") \
-X(vault,        .20f,  "",      "a fast horse gets more height out of his speed") \
+X(vault,        .28f,  "",      "a fast horse gets more height out of his speed") \
 X(sweepEnd,     1.25f, "m",     "the hind feet push for longer") \
 X(underReach,   .20f,  "m",     "a well-timed aid is worth more height") \
 X(underSelf,    .42f,  "share", "he jumps better when you forget the aid") \
@@ -122,6 +122,7 @@ X(lookTurns,    .70f,  "share", "he follows the look of the rider more by himsel
 X(seatTurns,    .055f, "m",     "and the weight in the saddle") \
 X(spotLow,      .18f,  "m",     "the best spot for a low fence is farther away from it") \
 X(ideas,        .11f,  "share", "he has ideas of his own more often: he runs on or sucks back for two strides") \
+X(eyeGallop,    .055f, "share", "a horse in balance finds more of the distance to a fence in the country by himself") \
 X(eyeSoon,      2.5f,   "1/s",   "he changes his stride for the distance sooner") \
 X(legKeeps,     .10f,  "share", "with the help for turns the horse goes through them with more pace") \
 X(eyeWithin,    .05f,  "share", "the horse finds the second part of a double by himself") \
@@ -163,6 +164,8 @@ X(lookBack,     .14f,  "share", "he slows down more when he looks") \
 X(calmLeg,      .75f,  "1/s",   "the leg answers a look sooner") \
 X(shyOften,     .06f,  "share", "he jumps aside more often") \
 X(buckOften,    .38f,  "share", "he bucks more often") \
+X(locks,       1.00f,  "",      "he holds the line to a fence in the country better by himself") \
+X(closes,       .24f,  "",      "the rein and the leg that shut the way past a fence hold him to it better") \
 X(halfHeart,    .22f,  "share", "a horse in doubt jumps lower") \
 /* Heat: a hot horse gets stronger in the hand */ \
 X(heatHold,     .012f, "1/s",   "holding him with leg and hand heats him sooner") \
@@ -189,7 +192,12 @@ X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
 X(fieldEye,     .06f,  "share", "at a gallop the horse helps more with the distance by himself") \
 X(fieldThrust,  1.08f, "",      "horses jump higher across country than in the ring") \
-X(tireGallop,   .54f,  "share", "a whole country course at a gallop takes more of his strength") \
+X(helpFill,      .50f, "share", "who has the leg ridden for him jumps higher without a leg of his own") \
+X(helpTakes,     3.2f, "1/s",   "his own leg fills the horse faster there") \
+X(helpFades,     .45f, "1/s",   "and is gone sooner when he lets go") \
+X(helpGallop,   11.0f, "m/s",   "who has the leg ridden for him gallops faster between the fences") \
+X(helpBend,     4.0f, "m/s2",  "the help rides him faster through a bend in the country") \
+X(tireGallop,   .37f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \
 X(tireFill,     .010f, "1/s",   "holding him together tires him") \

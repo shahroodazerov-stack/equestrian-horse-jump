@@ -5,6 +5,7 @@ import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {bed} from '../../content/going'
+import {floorOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import {neutral,type Traits,type Training} from '../../content/horse'
@@ -105,6 +106,11 @@ export class Core{
   }
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   if(this.version>=26){const k=o.tack??plainTack;settings.set([k.bit,k.leathers,k.spurs,k.studs],32)}
+  // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
+  // in an older one the fences would stand outside.
+  if(this.version>=30&&c.mode===0){
+   const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,f.north],30)
+  }
   const things=this.version>=24?o.things??[]:[]
   if(things.length){
    const room=this.a.sim_things_room();if(things.length>room)throw Error('Too much stands in the ring')

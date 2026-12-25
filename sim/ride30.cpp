@@ -1,4 +1,4 @@
-// The ride of version 30 (22 to 29 lie finished in sim/old): arena, jump-off and country. One horse, one
+// The ride of version 30 (22 to 27 lie finished in sim/old): arena, jump-off and country. One horse, one
 // rider, 120 steps a second. The result follows from the course, the settings
 // and the inputs alone. web/ride/core.ts is the only caller.
 //
@@ -71,7 +71,15 @@ struct State{
  // what the horse steps aside, and how far he bends round the inner leg, all to the right.
  float rein,perch; //167
  float legL,legR,bend,drift,length,mood; //169
- float spare[17]; //175
+ // What there was to feel before he stopped or ran past: strides since his first doubt (-1 without
+ // one) and how far from the fence that was, whether he wavers under the rider now, 0 to 1, and
+ // what he doubts, order of Cause.
+ float dressage[7]; //175, empty here: version 28 has its states there
+ float since,from,wavers,doubts; //182
+ // Seconds since he changed the gait and out of which one, and how near the canter is to dying
+ // under a rider who does not carry it, 0 to 1. A leg brings it back.
+ float changed,before,fades; //186
+ float spare[3]; //189
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -80,6 +88,7 @@ struct Arc{
  float worth;                          // seconds of full thrust that the push is worth
  float nose,tail,swing;                // trunk at take-off, at landing, and how fast it turns
  float foldF,foldH,timeF,timeH,receive;// legs, and height of the body when the first forefoot lands
+ float lost;                           // metres that a solid fence took off his way
 };
 struct Traits{float power,scope,care,courage,temper,stamina,stride,trust;};
 struct Bump{float height,pitch,roll,at,span;};
@@ -130,6 +139,8 @@ struct World{
  float spring;                 // his flow as his back shows it: it never stops from one moment to the next
  float shun,slow;              // how he turns to get round a thing by himself, and the pace at which he still can
  horse::Horse body;            // what the aids push on and what carries them both, see world/horse.h
+ float gives,holdsOn;           // with the leg ridden for him: how much of it is still the rider's own, 0 to 1, and for how long he has held it
+ float sets;                    // seconds left in which he sets off, after a leg out of a halt
  int carried,rounded;          // the body goes by itself now, and has begun a stride in this tick
  float pulse;                  // his short and his quick strides, as a share of those of the body
  float hand[2],press[2],rein,high; // the hands, how long each leg has pressed, the length of the reins and the seat, on their way
@@ -138,6 +149,10 @@ struct World{
  float mood,aside,idea,ideaPace,ideaSide;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
  float word;                   // the rider asks for the other lead with everything he has, seconds left
+ float unsure,leansTo;          // how much he doubts this fence in this stride, and to which side he would run past it
+ float used;                   // how much of what the ground can hold his feet ask of it
+ float swung;                  // how he turns, without the swing of each stride
+ int struck;float thrown,turns; // legs that a solid fence has caught in this flight, 1 fore and 2 hind, and what that did to rider and horse
  rider::Rider man;             // the body of the rider, see world/rider.h
  float heave,went,drops;       // how the saddle moved in the last tick, up and ahead, and how hard he fell into it over this fence
  over::Way way;                // the poles that he has touched and those that lie on the ground
@@ -238,6 +253,7 @@ void builds(int i){s.rails[i]=0;w.strewn&=~(1ull<<i);over::mend(w.way,i);}
 void lead(int i){ // back to the first part of a combination
  if(gates[i].part>=2){
   while(s.next>1&&gates[int(s.next)].part>=2)s.next--;
+  while(s.next>1&&gates[int(s.next)].alt)s.next--; // not to the first fence of the way round
   for(int j=s.next;j<=i;j++)builds(j);
  }
 }
@@ -269,9 +285,9 @@ bool room(const Gate&g,float align){
 }
 void balk(int i,float align,int cause){
  const Gate&g=gates[i];
- const float drift=sinf(s.yaw)*g.dv-cosf(s.yaw)*g.dx; // to which side he already goes
+ const float drift=w.leansTo!=0?w.leansTo:sinf(s.yaw)*g.dv-cosf(s.yaw)*g.dx; // to which side he already goes
  if(room(g,align)){
-  w.duck=fabsf(s.offset)>.12f*g.width?sign(s.offset):sign(drift);
+  w.duck=fabsf(s.offset)>(w.leansTo!=0?.3f:.12f)*g.width?sign(s.offset):sign(drift);
   w.duckAt=0;w.ducked=i;w.duckWhy=cause?cause:int(Line);w.asked=-1;
   emit(RunOut,i,0,-1,-1,0,0,cause,w.duck);
   shake(tune.seatStop*.4f,cause,-w.duck);
@@ -309,7 +325,7 @@ int railsOf(const Gate&g){return g.kind==Edge?g.h>0:g.depth>.01f?2:1;}
 
 // Metres the body has moved since the hind feet came under.
 float travel(const Arc&a,float t){
- if(t>=a.push)return a.push*.5f*(a.in+a.out)+a.out*(t-a.push);
+ if(t>=a.push)return a.push*.5f*(a.in+a.out)+a.out*(t-a.push)+a.lost;
  float u=t/a.push;return a.in*t+(a.out-a.in)*a.push*(u*u*u-.5f*u*u*u*u);
 }
 // The push grows and fades like one swing, so that neither the height nor its
@@ -518,9 +534,12 @@ float fright(int i){
 struct Doubt{float sum;int cause;};
 // Over a pole on the ground he goes at any pace and from any distance.
 Doubt doubts(const Gate&g,float high,float off,float align){
+ // Far away the rider still has time to bring him to the middle. What counts is where he goes, and
+ // where he is: a nose that points past the flag for a moment is no way past it yet.
+ const float beside=w.carried?fabsf(.55f*s.offset+.45f*across(g,s.u,s.v))*(1-.75f*ease(5.f,17.f,s.dist)):fabsf(s.offset);
  const float skinny=ease(4.2f,2.4f,g.width);
  const float part[]={tune.doubtHigh*ease(.86f,1.35f,high),tune.doubtSpot*ease(.55f,1.8f,fabsf(off)),
-  tune.doubtLine*(ease(.96f,.62f,align)+(.6f+.5f*skinny+.4f*ease(2.4f,1.6f,g.width))*ease(g.width*.24f,g.width*.5f,fabsf(s.offset))),
+  tune.doubtLine*(ease(.96f,.62f,align)+(.6f+.5f*skinny+.4f*ease(2.4f,1.6f,g.width))*ease(g.width*.24f,g.width*.5f,beside)),
   tune.doubtSlow*ease(4.7f,3.4f,s.speed),tune.doubtLook*s.lookHow,
   tune.doubtFast*puzzle[&g-gates]*ease(6.9f,9.3f,s.speed)};
  static const int names[]={Height,Distance,Line,Slow,Sight,Fast};
@@ -546,7 +565,7 @@ Ahead ahead(float way,const Gate&g){
  const float one=1-lastPart(g)+(landed?1-w.first:0); // so much shorter are the strides to come, in strides
  float more=one+1-longPart(g);
  int k=max(2,(int)roundf(x/st+more));
- if(s.mode==2&&s.target>3){
+ if(s.mode==2&&s.target>3&&!w.carried){
   // The strides to come are shorter than this one. A good eye counts that in.
   const float here=check(k+now/st);
   for(int j=0;j<min(k,6);j++)more+=max(0.f,check(j+.5f)-here);
@@ -559,7 +578,7 @@ Ahead ahead(float way,const Gate&g){
  return best;
 }
 float boldness(float asked){
- return tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*s.imp+.10f*s.flow+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
+ return tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*(helps(0)?max(.9f,s.imp):s.imp)+.10f*s.flow+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
 }
 
 // ---- Take-off ------------------------------------------------------------
@@ -611,7 +630,7 @@ void launch(int i,float off,float align,float will,int why){
   // He knows the usual jump well and judges the unusual one only in part.
   const float plain=needs(a,i,s.dist-off,align,air),real=needs(a,i,s.dist,align,air);
   // Far below his limit he has the time and the power to improvise.
-  const float read=mix(tune.readLow,tune.readHigh,w.t.scope),spare=ease(.95f,.55f,plain/max(.1f,can));
+  const float read=mix(tune.readLow,tune.readHigh,w.t.scope),spare=ease(1.f,.74f,plain/max(.1f,can));
   need=max(least,plain+(read+(1-read)*tune.readSpare*spare)*(real-plain));
   a.up=softmin(need,can,.3f);
   // A careful horse finds a little more when the rider got it wrong. Not twice.
@@ -668,7 +687,7 @@ void launch(int i,float off,float align,float will,int why){
  w.time=0;w.travelled=0;w.landLead=s.lead;
  for(int k=0;k<2;k++){w.bobVel[k]=w.moving[k]-(k?rearing:0);w.bobFrom[k]=w.plain[k]-(k?rear:0)+w.moving[k]*dt;}
  w.bobAt=-dt;w.bobSpan=.17f;
- w.active=i;w.hit=w.planes=w.signal=0;w.knock=w.taken=w.drops=0;w.cut=gates[i].depth;
+ w.active=i;w.hit=w.planes=w.signal=0;w.knock=w.taken=w.drops=w.thrown=w.turns=0;w.struck=0;w.cut=gates[i].depth;
  r.takeOff=along(g,s.u,s.v)*-1-align*(right?s.foot[0].x:s.foot[2].x);
  s.request=0;w.asked=-1;w.size=1;
  emit(TakeOff,i,s.dist,-1,-1,0,0,0,0,w.slot);
@@ -678,12 +697,31 @@ void launch(int i,float off,float align,float will,int why){
  shake(tune.seatSpot*(ease(.35f,1.5f,off)*(1.35f-under)+.7f*ease(.35f,1.2f,-off))+(aid<0?.05f:0),off>0&&aid<0?Aid:Distance,0,true);
  w.backed=0;
 }
+// In a gallop everything has more room: the arc is long and flat, and a metre is a sixth of a stride.
+float roomy(){return w.carried?max(1.f,s.speed/6.4f):1;}
 // From this far off, does he go, or put in a short one first, down to half a
 // stride? The length of that stride, or 0. An aid makes him go.
 float extra(float off,float st,float most,float deep,float asked,bool water){
  const float shorter=clamp(off+.86f*deep,tune.chipShort*st,most),after=off-shorter,brave=1.3f-.6f*w.t.courage;
- const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked,add=sq(after/deep)+.25f+.4f*(1-shorter/st);
+ const float go=(off<0?sq(off/deep):brave*sq(off/(tune.tooLong*roomy())))-tune.askPull*asked,add=sq(after/deep)+.25f+.4f*(1-shorter/st);
  return add<go&&s.spot+after>(water?.6f:1.1f)?shorter:0; // the edge of the water may be close
+}
+// The way past a fence is shut by the rein and the leg of that side: how far they do it, 0 to 1.
+float closes(const Gate&g){
+ if(!w.carried)return 0;
+ if(helps(1))return .5f;
+ const int to=w.leansTo>0?1:0;
+ return clamp(1.8f*(w.hand[1-to]-.6f*w.hand[to]))*.6f+.4f*clamp(1.3f*(to?s.legR:s.legL)+.5f*max(0.f,s.pace));
+}
+// He says before he does it. In the strides in which he doubts he sucks back behind the leg and
+// falls to the side where he would run past. Who feels it and answers can still talk him over.
+void wavers(int i,float will,int cause){
+ const Gate&g=gates[i];
+ w.unsure=ease(.22f,-.12f,will)*ease(26.f,20.f,s.dist);
+ if(w.unsure>.05f){
+  if(s.since<0){s.since=0;s.from=s.dist;s.doubts=cause;}else s.since+=1;
+  if(w.leansTo==0)w.leansTo=fabsf(s.offset)>.10f*g.width?sign(s.offset):chance(i,46)<.5f?-1:1;
+ }else if(s.since>=0)s.since+=1;
 }
 // Once in every stride both hind feet come under. Only then can he leave the
 // ground: now, one stride later, or after a short one.
@@ -714,15 +752,15 @@ void moment(int i,float align){
  const Arc a=idea(g,s.speed,1);const float above=hump(g);
  const float plain=needs(a,i,s.spot,align,above),real=min(plain+1,needs(a,i,s.spot+then,align,above));
  const float high=max(usual(g),mix(plain,real,.4f))/max(.1f,thrust()*a.worth+vault(s.speed));
- const Doubt d=doubts(g,high,then,align);
- const float will=boldness(asked)-d.sum-(helps(2)?0:.12f*clamp((w.sat-.30f)/.6f));
- s.will=will;s.doubt=d.sum;
+ const Doubt d=doubts(g,high,then/roomy(),align);
+ const float will=boldness(asked)-d.sum-(helps(2)?0:.12f*clamp((w.sat-.30f)/.6f))+tune.closes*closes(g);
+ s.will=will;s.doubt=d.sum;wavers(i,will,d.cause);
  if(wait){
   // One more whole stride. An aid now makes a hot horse rush and leaves a cold one unmoved.
   if(asked>0){w.rush=asked*w.t.temper*(helps(0)?1:.25f);w.asked+=.35f*(1-w.t.temper);}
   if(!trot)w.size=last?w.size*ends:longer;
   // To get past it he has to begin early. For a stop he can wait.
-  if(will<-.05f&&(last||room(g,align))){
+  if(will<-.05f&&(last||(!w.carried&&room(g,align))||will<-.55f)){
    // He has a stride left. In it he comes back to himself, and sits down at the end.
    const float left=(s.dist-restAt-.75f)/st;
    if(s.gait>=3&&!room(g,align)&&left>.42f){w.sour=i;w.sourWhy=d.cause;w.size=min(1.f,left);}
@@ -1056,6 +1094,40 @@ void feet(){
  w.wasGait=s.gait;w.wasLead=s.lead;w.wasBacking=w.backing;
  w.oldU=s.u;w.oldV=s.v;w.oldGround=s.ground;w.oldYaw=s.yaw;
 }
+// A leg against a fence that does not give way. It is stopped, and the horse goes on above it: a
+// hoof only rubs, a forearm turns him, and with his breast against it he hangs there. How that
+// ends is worked out in world/horse.h. Brush lets a leg through down to the frame inside it.
+void strikes(int i,float gap,int leg){
+ const Gate&g=gates[i];const float low=-gap-(g.kind==Brush?.28f:0);
+ if(low<.03f||s.air<0||s.status)return;
+ const int bit=leg%2?1:2;if(w.struck&bit)return;w.struck|=bit;
+ const horse::Solid l={s.speed,s.rise,low,s.ground+s.height+horse::tall-terrain(g.u,g.v)-g.h,g.kind==Timber?.8f:g.kind==Brush?.6f:.15f,0,fallAt[i],w.man.ahead,leg%2==0};
+ const horse::Met o=horse::meets(w.body,l);
+ // What it took from him he does not have for the rest of the flight.
+ const float took=min(s.speed-.4f,s.speed-o.speed);
+ if(took>0&&w.time>w.a.push){w.a.lost+=took*(w.time-w.a.push)+.5f*w.a.push*took;w.a.out-=took;}
+ w.thrown=max(w.thrown,o.throws);w.turns=max(w.turns,o.turns);
+ if(o.how==horse::Over){emit(HorseFall,i);end(5,s.tick);}
+}
+// A table is solid all the way across. Who comes too short over its front edge does not fall into
+// it: he puts his feet down on the top and pushes himself off again. That costs pace, and a rider
+// who is not with him feels it.
+void banks(int i,float dx,float dz){
+ const Gate&g=gates[i];if(g.kind!=Bank||g.depth<.4f||w.time<w.a.push)return;
+ const float top=g.h+terrain(g.u,g.v)-s.ground;
+ for(int j=0;j<4;j++){
+  Foot&f=s.foot[j];const float u=s.u+f.x*dx+f.z*dz,v=s.v+f.x*dz-f.z*dx,a=along(g,u,v),low=top-f.y;
+  if(low<=0||a<.05f||a>g.depth||fabsf(across(g,u,v))>g.width*.5f)continue;
+  f.y=top;
+  const int bit=1<<(4+j);
+  if(w.planes&bit)continue;
+  w.planes|=bit;emit(Rub,i,low,j,1);
+  if(low<.06f)continue;
+  const float hard=ease(.05f,.45f,low)*(j%2?1.f:.6f),took=min(s.speed-2.5f,.9f*hard);
+  if(took>0){w.a.lost+=took*(w.time-w.a.push)+.5f*w.a.push*took;w.a.out-=took;}
+  w.thrown=max(w.thrown,.55f*hard);w.turns=max(w.turns,.30f*hard);w.hit=1;
+ }
+}
 // The hoof that the player sees, between the last tick and this one.
 void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,float below,float dx,float dz){
  const float u0=pu+old.x*dx+old.z*dz,v0=pv+old.x*dz-old.z*dx,u1=s.u+f.x*dx+f.z*dz,v1=s.v+f.x*dz-f.z*dx;
@@ -1085,10 +1157,8 @@ void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,floa
   if(w.planes&bit)continue;
   w.planes|=bit;emit(Rub,i,-gap,leg,j);
   if(gap>-tune.cup*(1-tune.cupFlat*ease(1.35f,1.60f,g.h)))continue;
-  // A solid fence does not give way. The hind legs only drag over it, but a
-  // forearm against it turns him over.
-  if(leg%2&&gap<(g.kind==Brush?-.60f:-tune.turnsOver)&&!s.status){emit(HorseFall,i);end(5,s.tick);}
   w.hit=1;
+  if(s.mode==2)strikes(i,gap,leg);
  }
 }
 
@@ -1209,12 +1279,12 @@ ABI int sim_load_course(int len,int version){
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
- s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];
+ s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.before=min(3.f,s.gait);s.changed=9;s.mode=settings[4];s.limit=settings[5];
  if(settings[3]==1&&s.mode!=2){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.gait)];
  s.air=s.focus=-1;s.lead=1;s.next=1;s.start=-1;s.dist=999;s.ground=bearing(s.u,s.v);s.rate=s.gait?cadence(int(s.gait),s.speed):tune.cadence;
  s.aids=2;s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
- s.seat=s.will=1;s.lookAt=s.left=s.surface=s.slider=-1;w.slipFoot=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
+ s.since=-1;s.seat=s.will=1;s.lookAt=s.left=s.surface=s.slider=-1;w.slipFoot=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
  if(placed){tread(s.u,s.v,1);w.grip=w.toGrip;w.deep=w.toDeep;}
  s.grip=w.grip;
  {const float x=7.13f*w.t.power+5.37f*w.t.care+3.71f*w.t.temper+2.93f*w.t.scope,part=x-floorf(x);w.crooked=tune.crooked*(part<.5f?-1:1)*(.35f+1.3f*fabsf(part-.5f));}
@@ -1351,6 +1421,13 @@ void weight(){
  q.grip=helps(2)?1:(s.irons==3?.1f:s.irons>0?.55f:1)*ease(.05f,.4f,s.seat);
  if(!(w.man.mass>0))rider::set(w.man);
  if(s.down>0)rider::set(w.man);else rider::step(w.man,q,m);
+ // Who was thrown on to the neck pushes himself up again with both hands, and who hangs beside
+ // the saddle steps into the outer stirrup and pulls himself back by the mane.
+ if(s.air<0&&s.down<=0){
+  const float side=w.man.side,out=max(0.f,fabsf(side)-.17f);
+  if(w.sinceSeat>.6f)w.man.vx-=max(0.f,w.man.ahead-.12f)*45*dt;
+  w.man.vy-=(side<0?-1.f:1.f)*min(14.f,90*out)*dt;if(out>0)w.man.vy*=1-3*dt;
+ }
  w.sat=w.man.ahead>0?w.man.ahead/.17f:w.man.ahead/.13f;
  s.weight=follow(s.weight,clamp(w.sat,-1,1),12);
  w.sinceSeat=s.air>=0?0:w.sinceSeat+dt;
@@ -1386,11 +1463,14 @@ bool carries(){return s.air<0&&s.down<=0&&w.duck==0&&!w.sour&&!w.backing&&s.gait
 float gone(int i){const horse::Horse&b=w.body;float x=b.phase-horse::lands(b,2*i)-horse::stays(b);x-=floorf(x);return x>.6f?x-1:x;}
 float opens(int i){return w.body.gait<3?.8f:1-ease(.105f,.255f,fabsf(gone(i)-.095f));}
 // What a stride costs at this speed, in the measure of `work`.
-float costs(float v){return (.0166f+.010f*w.deep)*v*v+.075f*v;}
+float costs(float v){return horse::costs(w.body,{s.grip,0,w.deep,0},v);}
+constexpr float ford=.45f; // metres of water over the ground of a hollow and of a ditch behind a fence
 // The leg. How long it presses is how strong it is. One that stays on goes dead, and one that
 // comes while the hind foot stands only bothers him: he stops listening.
 void pressing(horse::Aids&a){
- const float strong=300*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
+ // Beside the leg that the help gives, his own is only a word more: what it adds is power (carry()).
+ const bool aided=helps(0)&&s.mode!=2;
+ const float strong=(aided?60.f:300.f)*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
  for(int i=0;i<2;i++){
   const float l=clamp(input.leg[i]);
   if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=w.said=0;
@@ -1399,7 +1479,7 @@ void pressing(horse::Aids&a){
   a.leg[i]=n;
   if(l>0){
    w.given+=one;w.met+=one*open;s.beat=w.met/max(.001f,w.given);
-   w.dull=clamp(w.dull+one*(.03f+.34f*(1-open))*(1+.5f*settings[34]));
+   if(!aided)w.dull=clamp(w.dull+one*(.03f+.34f*(1-open))*(1+.5f*settings[34]));
    s.heat=clamp(s.heat+one*tune.spurHeat*settings[34]*w.t.temper);
   }
  }
@@ -1410,6 +1490,22 @@ void pressing(horse::Aids&a){
  else if(w.given>0&&(on<=0||on>=.15f)){w.said=dt;s.leg=1;}
  if(w.said>.6f){w.met=w.given=s.beat=0;w.said=on>0?dt:0.f;if(on>0)s.leg=1;}
 }
+// How the help rides across the country: he runs where there is room, and comes back in time for
+// what lies in front of him, more for a narrow fence, a corner, a step or a drop. W and S say
+// how bold that is.
+struct Going{float speed,room;};
+Going across(){
+ const int i=int(s.next);const Gate&g=gates[i];const float pace=helps(0)?clamp(input.pace,-1,1):0;
+ const float u=g.u-s.u,v=g.v-s.v,far=max(0.f,sqrtf(u*u+v*v)-1);const bool home=i>=n-1;
+ const float hard=(g.width<2.4f?1.f:0.f)+(corners[i]?.8f:0.f)+(g.kind==Edge?1.3f:0.f)+(g.kind==Bank?.4f:0.f)+(g.part>0?.9f:0.f);
+ const float most=tune.helpGallop*(1+.06f*pace),comes=max(6.4f,8.9f-1.1f*hard)*(1+.08f*pace);
+ // The way to it is an arc: as fast as that lets him.
+ auto apart=[](float x){return cosf(x)<0?1.f:fabsf(sinf(x));};
+ const float way=atan2f(u,v),bent=max(.05f,max(apart(way-s.yaw),apart(atan2f(g.dx,g.dv)-way)));
+ const float bend=home?99.f:max(6.4f,sqrtf(tune.helpBend*max(14.f,far)/(2*bent)));
+ const float turn=clamp(fabsf(s.turn));
+ return {min(bend,min(most-3.6f*ease(.25f,.9f,turn),home?most:sqrtf(comes*comes+2*1.3f*max(0.f,far-32)))),home?99.f:far};
+}
 // A turn, half-halts and the leg as the help gives them.
 void helped(horse::Aids&a,float wanted){
  const horse::Horse&b=w.body;const float r=max(.6f,b.rate),turn=fabsf(wanted);const int in=wanted>0?1:0,out=1-in;
@@ -1417,14 +1513,14 @@ void helped(horse::Aids&a,float wanted){
   // Pace: W and S say how much.
   static const float usual[]={0,1.5f,3.4f,0,0};
   const float pace=clamp(input.pace,-1,1);
-  const float want=s.target>=4?tune.gallop*(1+.12f*pace):s.target>=3?tune.canter*(1.03f+.20f*pace):usual[int(s.target)];
+  const float want=s.target>=4?across().speed:s.target>=3?tune.canter*(1.03f+.20f*pace):usual[int(s.target)];
   const bool up=b.gait<min(3.f,s.target);
   const float need=up?.9f:costs(want)*(1+.25f*w.took)-b.work+.05f+.12f*(want-b.speed),x=clamp(need/.19f,0,1.15f),u=x/(1-.5f*x);
   for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f&&b.speed<want+.5f)a.leg[i]=max(a.leg[i],firm()*u*45*r/.13f);}
  }
  if(helps(1)){
   static const float usual[]={0,1.5f,3.4f,0,0};
-  const float pace=helps(0)?clamp(input.pace,-1,1):0,want=s.target>=4?tune.gallop:s.target>=3?tune.canter*(1.06f+.2f*pace):usual[int(s.target)];
+  const float pace=helps(0)?clamp(input.pace,-1,1):0,want=s.target>=4?across().speed+.1f:s.target>=3?tune.canter*(1.06f+.2f*pace):usual[int(s.target)];
   const float beat=b.phase>.08f&&b.phase<.55f?1.f:0.f;
   float hand=.10f+.62f*w.took;
   if(b.speed>want+.25f&&!(helps(0)&&b.gait<s.target))hand+=beat*clamp((b.speed-want)*.55f,.2f,.7f);
@@ -1435,7 +1531,9 @@ void helped(horse::Aids&a,float wanted){
  if(turns()&&turn>.03f){
   // The inner rein opens the turn, and the outer one takes over as he comes round.
   const float still=clamp(1.2f*turn-(wanted>0?b.turn:-b.turn)/.65f,0,1);
-  a.hand[out]=max(a.hand[out],.036f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],.036f*turn+.045f*still);
+  // Out of a halt it only shows him the way, or he would be held where he stands.
+  const float goes=.2f+.8f*ease(.4f,2.4f,b.speed);
+  a.hand[out]=max(a.hand[out],goes*.036f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(.036f*turn+.045f*still));
   // The inner leg bends him and gives back what the turn takes, and little more: the pace stays with the rider.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
   if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
@@ -1445,7 +1543,9 @@ void helped(horse::Aids&a,float wanted){
 void changing(horse::Aids&a){
  const horse::Horse&b=w.body;
  if(s.change){w.word=1.3f;s.change=0;}
- if((turns()||helps(0))&&w.word<=0&&b.gait>=3&&s.lead*s.turn<-.28f)w.word=.8f;
+ // Not for the swing that a bend leaves in him, and not in the last strides, where he looks at the fence.
+ w.swung=follow(w.swung,s.turn,1.6f);
+ if((turns()||helps(0))&&w.word<=0&&b.gait>=3&&s.lead*w.swung<-.26f&&s.lead*s.turn<-.20f&&!(s.left>=0&&s.left<2.5f))w.word=.8f;
  if(w.word<=0)return;
  w.word=max(0.f,w.word-dt);
  const int out=s.lead>0?1:0;a.side-=.05f*s.lead;a.behind[out]=1;a.behind[1-out]=0;
@@ -1464,11 +1564,18 @@ void minds(){
  w.mood=mix(w.mood,own?1.7f*w.ideaPace:wild*(2*chance(k,40)-1),own?.8f:.55f);
  w.aside=mix(w.aside,own?1.6f*w.ideaSide:wild*(2*chance(k,41)-1),own?.7f:.45f);
 }
+// An honest horse locks on to the fence that he is shown, and holds the line by himself for the
+// last strides: the more, the more he trusts this rider, and not while he doubts it.
+float locks(){
+ if(s.mode!=2||s.air>=0||s.focus<0||s.focus!=s.next||s.dist<1.2f||w.duck!=0)return 0;
+ const Gate&g=gates[int(s.focus)];
+ return -clamp(s.offset/(.4f*min(3.f,g.width)),-1,1)*(helps(0)?ease(34.f,20.f,s.dist)*(1-.5f*clamp(2.5f*s.wavers)):ease(20.f,13.f,s.dist)*clamp(.15f+.85f*s.trust)*(1-clamp(2.5f*s.wavers)))*(1-.7f*s.against);
+}
 void carry(float wanted){
  horse::Horse&b=w.body;
  if(!w.carried){
   const horse::Horse old=b;
-  horse::set(b,s.speed,s.lead);b.gait=min(3,int(s.gait));b.phase=s.phase;b.turn=s.turn;b.rate=max(.5f,s.rate);
+  horse::set(b,s.speed,s.lead);b.gait=int(s.gait);b.run=b.gait>3?1:0;b.phase=s.phase;b.turn=s.turn;b.rate=max(.5f,s.rate);
   b.spring=.12f+.5f*s.imp;b.work=max(horse::ease_[b.gait],costs(s.speed));
   if(old.neck>0){b.neck=old.neck;b.pull[0]=old.pull[0];b.pull[1]=old.pull[1];b.hold=old.hold;}
   w.carried=1;w.pulse=1;w.pace=s.speed;
@@ -1485,21 +1592,25 @@ void carry(float wanted){
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
  s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
+ s.wavers=follow(s.wavers,w.unsure,2.5f);
  // The look and the seat tell him where to. Reins and legs are what turns him.
- a.look=tune.lookTurns*s.steer;a.side=tune.seatTurns*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
+ const float line=(s.mode==2&&helps(0)?1.7f:1.f)*tune.locks*locks();if(helps(1)||turns())s.steer=clamp(s.steer+dt*4*line,-1,1);
+ a.look=tune.lookTurns*s.steer+line;a.side=tune.seatTurns*s.steer+.06f*line;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
  // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.
  if(fabsf(s.steer)>.35f&&(turns()||fabsf(input.leg[0]-input.leg[1])>.12f))a.behind[s.steer>0?0:1]=1;
  pressing(a);helped(a,s.steer);changing(a);
+ // One leg is enough for a horse that stands: he walks on by himself, in his own beat, until a hand says no.
+ if(w.sets>0&&b.gait<2&&b.speed<1.4f&&w.hand[0]+w.hand[1]<.4f)for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f)a.leg[i]=max(a.leg[i],firm()*45*max(.6f,b.rate)/.13f);}
  if(w.stands||(helps(0)&&s.target==0)){a.leg[0]=a.leg[1]=0;for(float&h:a.hand)h=max(h,.055f);a.ahead=min(a.ahead,-.06f);}
  // The horse as he is today, and in this stride.
  const float straight=turns()||helps(1)?.25f:1,home=s.mode==2?0:clamp((s.v+gateEnd)/90,0,1),x=-s.u,z=-gateEnd-s.v,far=sqrtf(x*x+z*z)+.1f;
  const float to=(x*sinf(s.yaw)+z*cosf(s.yaw))/far,over=(x*cosf(s.yaw)-z*sinf(s.yaw))/far; // to the gate, and on which side it lies
- horse::Traits t;
+ horse::Traits t{};
  t.power=.90f+.20f*w.t.power;t.stride=.93f+.14f*w.t.stride;t.supple=(.75f+.5f*w.t.scope)*(1-.45f*s.against);
  t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.60f*w.mood+.25f*home*to*w.t.temper
-  -1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
- t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+.5f*home*over*(1-.5f*s.trust));
- const horse::Ground e={s.grip,hill,min(1.f,w.deep+.8f*water)};
+  -1.1f*s.wavers-1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
+ t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+1.5f*s.wavers*w.leansTo+.5f*home*over*(1-.5f*s.trust));
+ const horse::Ground e={s.grip,hill,w.deep,ford*water};
  const int was=b.gait,lead=b.lead;const float phase=b.phase,work=b.work;
  // Short and quick strides, before a fence and after it, are strides of the same body.
  const float own=b.rate,now=own*w.pulse,part=2.5f*dt/(1+2.5f*dt);
@@ -1517,8 +1628,10 @@ void carry(float wanted){
  if(w.rounded)minds();
  if(b.gait!=was)w.smooth=b.gait>was;
  if(b.lead!=lead&&b.gait>=3){s.lead=b.lead;if(was>=3)emit(LeadChange);w.word=0;}
- s.gait=b.gait>=3&&b.speed>7.7f*(s.gait>3?.965f:1)?4:b.gait;s.phase=b.phase;
- if(!helps(0))s.target=max(1.f,min(3.f,s.gait)); // nobody asks for a gait: it comes out of the leg
+ const float dies=b.gait==3&&s.changed>.8f&&!(s.left>=0&&s.left<1.5f)?ease(.94f,.76f,b.work)*ease(5.8f,5.2f,b.speed):0;
+ s.fades=follow(s.fades,dies,dies>s.fades?5.f:2.5f);
+ s.gait=b.gait;s.phase=b.phase;
+ if(!helps(0))s.target=max(1.f,s.gait); // nobody asks for a gait: it comes out of the leg
  s.speed=b.speed;s.turn=b.turn;s.lat=b.drift;
  // What the rest of the ride and the page read of him.
  const float leg=clamp(max(a.leg[0],a.leg[1])/220);
@@ -1538,7 +1651,16 @@ void carry(float wanted){
  s.reinL=follow(s.reinL,clamp(b.pull[0]/95),1.1f);s.reinR=follow(s.reinR,clamp(b.pull[1]/95),1.1f);
  // What his hind legs could give now: how much weight they carry, how far they are under him.
  const float under=.5f*(b.under[0]+b.under[1]),quarters=(1.6f*b.rear+1.05f*b.spring-.02f)*(.17f+.30f*under)*(1-.35f*b.wild)*(b.gait<3?.6f:1);
- s.imp=follow(s.imp,clamp((quarters-tune.quartersLow)/(tune.quartersHigh-tune.quartersLow)),1.6f);
+ // The help keeps him cantering. What a big fence takes beyond that comes from the rider's own
+ // leg in the last strides, or in part from W. A leg that never lets go gives nothing more.
+ float full=1;
+ if(helps(0)&&s.mode!=2){
+  const float own=max(clamp(max(input.leg[0],input.leg[1])),.6f*clamp(1.4f*input.pace));
+  w.holdsOn=own>.2f?w.holdsOn+dt:max(0.f,w.holdsOn-1.4f*dt);
+  w.gives=follow(w.gives,own*ease(4.2f,2.4f,w.holdsOn),own>.2f?tune.helpTakes:tune.helpFades);
+  full=mix(tune.helpFill,1.f,w.gives);
+ }
+ s.imp=follow(s.imp,full*clamp((quarters-tune.quartersLow)/(tune.quartersHigh-tune.quartersLow)),full<1?3.2f:1.6f);
  // Going downhill the weight falls forward.
  const float poise=clamp(tune.poise+tune.poiseCarried+3.2f*(b.rear-.40f)-.50f*(1-b.poise)-.45f*b.wild-tune.poiseFast*max(0.f,s.speed-6.6f)*(s.mode==2?.4f:1.f)-.12f*(1-s.tank)-tune.poiseHill*max(0.f,-hill)-.14f*water-.12f*pull-.12f*before-.20f*s.against);
  s.balance=clamp(s.balance+dt*(tune.regain+tune.regainHand*s.collect)*(1-.35f*pull)*(1+tune.flowPoise*s.flow)*(poise-s.balance),.12f,1);
@@ -1675,20 +1797,26 @@ void ride(){
   carry(clamp(input.steer,-1,1));aside();
   leg=max(0.f,s.pace);hand=s.collect;both=min(1.f,1.2f*leg)*min(1.f,1.7f*hand);
  }else alone(leg,hand,both,falls);
- const float pull=s.heat*w.t.temper,water=wade(),hill=slope(),before=max(0.f,w.sat),side=fabsf(s.turn*s.speed);const bool moving=s.gait>=3;
+ const float pull=s.heat*w.t.temper,water=wade(),hill=slope(),before=max(0.f,w.sat),side=fabsf((w.carried?w.swung:s.turn)*s.speed);const bool moving=s.gait>=3;
  // Heat rises with every fence and when he is held with leg and hand for long.
  s.heat=clamp(s.heat+dt*(w.t.temper*(tune.heatHold*both+.002f)-tune.heatCool*(1-w.t.temper*.7f)*(1-.6f*both)*s.heat));
  // Strength goes with pace, with holding him together, uphill and in deep ground.
  const float lasts=1+tune.staminaTrait*(.5f-w.t.stamina)*2;
- const float work=xc?tune.tireGallop/max(60.f,s.limit)*sq(sq(s.speed/9.5f)):tune.tireCanter*sq(s.speed/6);
- s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+tune.studTires*w.bites-tune.leatherLight*settings[33]+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*(hands?.8f*min(1.f,leg*1.35f)*hand:both)*(xc?.1f:1):s.speed<3?-.004f:0));
+ // On the new body it goes with what he really does: a hill, water and every new start after a
+ // hard check cost him more than an even gallop.
+ const float even=s.air<0?w.body.work/costs(9.5f):s.speed/9.5f;
+ const float work=!xc?tune.tireCanter*sq(s.speed/6):tune.tireGallop/max(60.f,s.limit)*(w.carried?sq(even):sq(sq(s.speed/9.5f)));
+ s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+tune.studTires*w.bites-tune.leatherLight*settings[33]+.6f*w.deep+(xc&&w.carried?0:1.4f*water+tune.tireHill*max(0.f,hill)))+tune.tireFill*(hands?.8f*min(1.f,leg*1.35f)*hand:both)*(xc?.1f:1):s.speed<3?-.004f:0));
  s.fatigue=1-s.tank;
  if(s.tank<.22f&&!w.emptied){w.emptied=1;emit(Empty,-1,s.tank);}
 
  // A foot slides when the turn asks for more hold than the ground gives.
  const float held=tune.turnGrip*(.30f+.86f*s.grip)*(.84f+.18f*s.balance);
  // Near the limit now and then a little, far beyond it at once.
- const float over=side/held-tune.slipFrom;
+ // Across the country the feet of the body say it themselves: how much of their hold they use.
+ float used=0;for(const horse::Foot&f:w.body.foot)used=max(used,f.down?f.used:0.f);
+ w.used=w.carried?mix(w.used,used,5*dt):0;
+ const float over=xc&&w.carried?1.4f*(w.used-.88f):side/held-tune.slipFrom;
  w.slide=w.slide<0?min(0.f,w.slide+dt*(.5f+1.5f*max(0.f,over))):max(0.f,w.slide+dt*over*4);
  if(w.slide>.5f&&moving&&w.slipHow<=0){
   w.slide=-2;w.slipDue=clamp(.12f+1.1f*over); // for some seconds he takes care where he steps
@@ -1742,7 +1870,8 @@ void canter(const Gate*g,float runway,float align){
   // Between two parts of one fence nobody has time to say much. There he looks for himself.
   const float within=g->part>=2&&w.jumped+w.strides<4?tune.eyeWithin*(.7f+.6f*w.t.scope):0;
   // A horse in balance, who is not held and trusts the hand, looks for his own stride. One who is run off his feet does not.
-  const float own=max(within,w.carried&&s.mode!=2?tune.eyeOwn*ease(.60f,.88f,s.balance)*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
+  // At a gallop he has longer strides to play with, and if his head is left alone he plays with them.
+  const float own=max(within,w.carried?(s.mode==2?tune.eyeGallop*ease(.38f,.68f,s.balance):tune.eyeOwn*ease(.60f,.88f,s.balance))*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-max(most,own),max(most,own));
@@ -1787,10 +1916,15 @@ void land(){
  w.spareCare=min(1.f,w.spareCare+.05f);
  s.will=1; // he has not thought about the next one yet
  w.jumped=1;w.sinceLanding=0;w.strides=0;w.first=firstPart(g);
+ horse::Landed down{};
  if(w.body.rate>0){
   const horse::Horse was=w.body;const float keeps=tune.landKeeps*with*(1-.6f*touched);
   s.speed=max(1.5f,s.speed+w.taken);
-  horse::landed(w.body,s.speed,s.lead,fell>0?sqrtf(a.up*a.up+2*g0*fell):a.up,helps(2)?0:w.sat);
+  if(s.mode==2){
+   // Off a drop, onto a bank, into water and on a slope he comes down as the ground lets him.
+   const horse::Landing l={s.speed,a.up+w.slope*s.speed,w.base-s.ground,ford*wade(),slope(),helps(2)?(fell>.3f?-.07f:0):w.man.ahead,touched,int(s.lead)};
+   down=horse::comes(w.body,l);s.speed=max(1.5f,down.speed);
+  }else horse::landed(w.body,s.speed,s.lead,fell>0?sqrtf(a.up*a.up+2*g0*fell):a.up,helps(2)?0:w.sat);
   w.body.spring=mix(w.body.spring,was.spring,keeps);w.body.work=mix(w.body.work,was.work,keeps);w.body.wild=0;w.body.ask[0]=w.body.ask[1]=0;
   w.body.phase=s.phase;w.body.rate=max(1.2f,w.body.rate);w.body.x=w.body.v=0;w.carried=1;w.pulse=1.75f;w.pace=s.speed;
  }
@@ -1801,11 +1935,11 @@ void land(){
  const float dice=chance(at,9),luck=(.32f+.88f*dice*dice*dice)*(1-.5f*w.wary);w.wary*=.5f;
  // A solid fence gives nothing back. Whoever hangs a leg on it lands on his nose:
  // pace, strength and the seat of the rider go with it.
- const float knock=s.mode==2&&(g.kind==Timber||g.kind==Bank||g.kind==Edge)?max(-r.fore,-.7f*r.hind):0;
- const float trip=tune.trip*luck*(ease(.48f,.12f,s.balance)+.35f*touched+.25f*w.deep+.30f*fell*ease(6.8f,9.2f,a.out)+.2f*(1-s.tank))-.46f;
+ const float knock=s.mode==2?max(w.turns*1.3f,down.dive-.30f):0;
+ const float trip=s.mode==2?0:tune.trip*luck*(ease(.48f,.12f,s.balance)+.35f*touched+.25f*w.deep+.30f*fell*ease(6.8f,9.2f,a.out)+.2f*(1-s.tank))-.46f;
  if(knock>tune.knock&&s.down<=0){
-  const float how=.4f+.6f*ease(tune.knock,tune.knock+.2f,knock);
-  w.wary=1;s.tank=clamp(s.tank-.04f*how);stumble(how,first,Touch);
+  const float how=clamp(.25f+1.2f*knock);
+  w.wary=1;s.tank=clamp(s.tank-.04f*how);stumble(how,first,w.turns>.1f?Touch:fell>.3f?Rider:Balance);
  }else if(trip>.1f&&s.down<=0)w.wary=1,stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
  else shake(tune.seatLand*(1.1f-s.balance)*(.4f+.6f*hard)*(1.3f-s.seat),Balance,0);
  // Long studs in firm ground: the foot cannot give, and the leg takes the whole blow.
@@ -1813,11 +1947,12 @@ void land(){
  // Still folded as the forefeet land, he falls onto the neck. And the horse remembers a hand
  // that caught him in the mouth.
  const float over=helps(2)?0:max(0.f,w.sat-.32f);
- if(over>0){shake(tune.seatFold*over,Rider,0);s.balance=max(.12f,s.balance-.16f*over);}
+ if(over>0){if(s.mode!=2)shake(tune.seatFold*over,Rider,0);s.balance=max(.12f,s.balance-.16f*over);}
  if(r.mouth>.22f){s.trust=max(0.f,s.trust-.035f*r.mouth);s.against=max(s.against,.7f*r.mouth);upset(1-.45f*r.mouth);}
  if(w.behind>.5f)shake(tune.seatFold*.5f*w.behind,Rider,0);
  // Down a step the rider has to sit back. Who holds him together does.
- if(fell>.3f)shake(tune.seatDrop*fell*(1.15f-.8f*s.collect),Rider,0);
+ if(s.mode==2)shake(.75f*max(0.f,max(down.throws-.16f,w.thrown-.05f)),w.thrown>down.throws?Touch:Rider,0);
+ else if(fell>.3f)shake(tune.seatDrop*fell*(1.15f-.8f*s.collect),Rider,0);
  if(wade()>.1f||(s.mode==2&&(pools[0].gate==at||pools[1].gate==at))){
   // The water takes the speed off his legs and the rider goes on.
   s.balance=max(.12f,s.balance-.10f);shake(tune.seatTrip*.5f*ease(5.5f,10.f,a.out),Ground,0);
@@ -1848,7 +1983,7 @@ ABI int sim_step(){
  count=0;
  if(s.status||n==0)return 0;
  if(input.tick!=s.tick+1||input.assist>47||input.actions>4095||!std::isfinite(input.steer+input.pace+input.stride+input.collection+input.lateral+input.specialty+input.leg[0]+input.leg[1]))return -1;
- s.tick++;
+ s.tick++;const float had=s.gait;
  const unsigned buttons=input.actions;const bool xc=s.mode==2;
  if(s.down<=0&&buttons&1){s.target=min(xc?4.f:3.f,s.target+1);w.backing=0;}
  if(buttons&2)s.target=max(0.f,s.target-1);
@@ -1858,9 +1993,12 @@ ABI int sim_step(){
  // Reins and seat are set while riding, a notch at a time, and the hands take a moment for it.
  if(buttons&256)s.rein=min(2.f,s.rein+1);if(buttons&512)s.rein=max(-2.f,s.rein-1);
  if(buttons&1024)s.perch=min(3.f,s.perch+1);if(buttons&2048)s.perch=max(0.f,s.perch-1);
+ // Who has the leg ridden for him is taken up into the stirrups and down again as well.
+ if(s.mode==2&&helps(0)&&s.air<0){const bool runs=s.target>=4&&across().room>(s.perch>2?50:62);s.perch=runs?3:1;s.rein=runs?-1:0;}
  w.rein=follow(w.rein,reach[int(s.rein)+2],.07f);w.high=follow(w.high,perch[int(s.perch)],.30f);
  const bool pressed=(input.leg[0]>0&&w.press[0]<=0)||(input.leg[1]>0&&w.press[1]<=0);
  if(pressed&&!helps(0))w.asked=w.prompted=0;
+ if(pressed&&s.speed<1.2f)w.sets=1.8f;else w.sets=max(0.f,w.sets-dt);
  w.rounded=0;
  if(pressed&&!helps(0)&&!w.carried&&s.air<0&&!w.backing)s.target=min(3.f,s.target+1);
  if(pressed||s.gait==0)w.stands=0;
@@ -1931,7 +2069,10 @@ ABI int sim_step(){
    if(fabsf(near)>best)continue;
    const float toward=dx*g.dx+dz*g.dv;
    if(toward<-.28f&&near>=g.depth&&near<g.depth+.3f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.28f&&s.speed>.7f){
-    emit(WrongFence,i);if(s.start>=0)end(3,s.tick);else refuse(i);break;
+    emit(WrongFence,i);
+    // Who has the leg ridden for him is stopped there and shown the way. It costs the four faults of a stop and does not count as one.
+    if(s.start>=0&&!helps(0))end(3,s.tick);else{if(!xc)s.refusals--;refuse(i);}
+    break;
    }
    if(toward<.42f||near>.05f||(g.kind==Edge&&w.jumped&&w.signal&&i==w.active))continue; // with his forefeet up a step he has done it
    const float d=-near/toward,off=across(g,s.u+dx*d,s.v+dz*d);
@@ -1949,6 +2090,7 @@ ABI int sim_step(){
   }
  }
  if((s.focus<0||s.focus!=w.sour)&&s.air<0)w.sour=0;
+ if((s.focus<0&&w.wait<=0&&w.duck==0)||s.air>=0){s.since=-1;w.unsure=w.leansTo=0;}
  if(w.again&&sq(gates[w.again].u-s.u)+sq(gates[w.again].v-s.v)>36)w.again=0;
  if(s.focus<0&&s.air<0)w.backed=0; // he turned away before the short stride was over
  bool under=false;
@@ -2071,6 +2213,7 @@ s.reach=s.air<0?0:wave(s.air);
  // until the hind feet have passed it too.
  if((s.air>=0||w.jumped)&&!s.status){
   const int i=w.active;const Gate&g=gates[i];
+  if(s.air>=0&&s.mode==2)banks(i,dx,dz);
   for(int j=0;j<4;j++)judgeFoot(i,g,old[j],s.foot[j],j,u,v,below,dx,dz);
  }
  if(s.mode!=1)poles();
@@ -2080,7 +2223,10 @@ s.reach=s.air<0?0:wave(s.air);
   const bool on=s.air>=1&&g.kind==Edge&&along(g,s.u+.62f*dx,s.v+.62f*dz)>0;
   if(!w.signal&&(on||cross(g,u,v,s.u,s.v)>=0)){
    w.signal=1;s.efforts++;s.effort=i;
-   if(g.number!=gates[int(s.next)].number||g.part!=gates[int(s.next)].part){emit(WrongFence,i);end(3,s.tick);}
+   if(g.number!=gates[int(s.next)].number||g.part!=gates[int(s.next)].part){
+    // Who still has the leg ridden for him pays for it and may go on.
+    if(helps(0))fault(i,WrongFence,s.mode==2?20:8);else{emit(WrongFence,i);end(3,s.tick);}
+   }
    else{
     s.alt=g.alt;emit(Over,i,g.alt);s.next++;
     while(s.next<n-1&&gates[int(s.next)].alt)s.next++;
@@ -2095,5 +2241,7 @@ s.reach=s.air<0?0:wave(s.air);
   else if(t>=0)emit(EarlyFinish,n-1);
   if(s.elapsed>2*s.limit&&!s.status)end(4,s.tick);
  }
+ // The gallop is a fast canter: nothing changes there. A ride begins with a gait he has had for long.
+ if(min(3.f,s.gait)!=min(3.f,had)){s.before=min(3.f,had);s.changed=0;}else s.changed+=dt;
  return count;
 }

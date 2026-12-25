@@ -19,10 +19,10 @@ export const arc={
  late:.5,        // metres past the front rail where it stands highest, and before the back rail where it begins to sink
  line:26,        // fences no further apart than this and nearly on one line share an arc
  hold:13.5,sag:13, // between two of them it stays up as far as the first number, and comes all the way down when they stand so much further apart. Any lower would be a jerk
- country:3.05,   // in open country the horse is faster, so the arc is longer by this
+ country:3.80,   // in open country the horse is faster, so the arc is longer by this
  beside:1.7,     // room for the wings on both sides
  out:10,         // metres beside that where the arc fades
- force:2.9,      // metres per second squared, the most that the lens is pushed up or down
+ force:3.0,      // metres per second squared, the most that the lens is pushed up or down
  leave:1.9,      // seconds in which it forgets the fence that he has left beside him
  slow:[.7,2.6],  // metres a second below which he no longer comes to a fence or leaves one, and above which he does
  sinks:7,        // how quickly the lens comes down when he has stopped. The force above says how fast it can
@@ -175,7 +175,8 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
   }
   goalWas=want
   // Over a pole in the ring there is nothing to look down on, so it does not fall back either.
-  return {lift:Math.max(0,lift),share:apart.track(sum>0?(1-open)*(course.mode===2?1:clip(high/sum/1.1)):0,dt<0||dt>.55?0:dt,24),middle}
+  // Coming down fast it goes a few centimetres too far and back up, for a lens that stops at once is a jerk.
+  return {lift:Math.max(-.35,lift),share:apart.track(sum>0?(1-open)*(course.mode===2?1:clip(high/sum/1.1)):0,dt<0||dt>.55?0:dt,24),middle}
  }
 }
 // Lift the lens by so much and keep the pair as large, and nearly where it was in the frame.
