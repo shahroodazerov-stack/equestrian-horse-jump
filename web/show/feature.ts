@@ -225,7 +225,7 @@ onRide({
    // The stand waits for the salute, and in a test to music for the last chord.
    if(done&&!run.replaying)setTimeout(()=>{if(app.lastResult===ride)app.audio.farewell(hands(marks))},run.judge!.id==='music'?2600:700)
    test.end(marks,run.s[0],done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
-  const again=prepare(ride),from=comes(run.course)+(again?.from??0),all=known;known=undefined
+  const again=prepare(ride,!!known&&known.start.pos===known.start.of),from=comes(run.course)+(again?.from??0),all=known;known=undefined
   // With nobody at the microphone the loudspeakers give the result.
   if(!booth){
    if(!app.cfg.commentary&&!run.replaying&&!run.from&&!across(run.course)&&inClass()&&aloud())setTimeout(()=>{const r=ride.result,q=result(r,run.course.limit,stage,stage!=='second'&&leads(r.score,r.time));if(q&&app.lastResult===ride)void announcer.say(...q)},1100)
