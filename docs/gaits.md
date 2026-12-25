@@ -73,6 +73,54 @@ The table above is a horse by himself on a straight line. In a round the wave of
 | Each foot stands, 9.6 m/s | 22 % | 27 %, was 22 | 26 to 27 % at 10 m/s [E] | right |
 | Stride, 9.5 m/s | 0.54 s | 0.54 s | 0.50 s at 10 m/s [E] | a little slow: simulation |
 
+### The gallop of a whole ride across country
+
+25 December 2026, riding 27, a good rider over the hills of the Highlands (land 206). The middle one of eight strides each, ten to eleven metres a second, away from the fences. `npx tsx tools/gait/gallop.ts` measures it, `tests/gait/gallop.test.ts` watches it.
+
+| In one stride | Before | Flat | Uphill | Downhill | Tired | Real |
+| --- | --- | --- | --- | --- | --- | --- |
+| Poll up and down | 48 cm | 25.5 | 25.1 | 22.5 | 31.7 | 18.5 cm at 16 m/s [AA], 18 to 28 at the canter [A] |
+| Nose up and down | 55 cm | 38 | 37 | 34 | 43 | 28 cm at 16 m/s [AA] |
+| Neck above level, withers to poll | 3° | 25° | 14° | 28° | 12° | 20 to 24° [AA] |
+| Face ahead of the plumb line | 9° | 35° | 27° | 45° | 25° | about 54° in a race [AA] |
+| Hips tip | 31 to 35° | 25° | 26° | 25° | 26° | the loin alone moves by 7.2° at 8 m/s and .55° more for each metre a second [BB], so about 9 here, on top of the 13° of the trunk |
+| Croup up and down | 16 cm | 17.5 | 18.8 | 11.4 | 20.0 | 14.5 cm [AA] |
+| Trunk tilts | 13° | 13° | 13° | 13° | 13° | about 14° [I] |
+
+- **The head dived by half a metre in every stride.** Crest and back became one line, by eye, and two signs of the arena lay on top of it all the time: a gallop is long and on the forehand by nature, and measured from a good canter every gallop looked strung out and heavy in the hand (`ridden` in `web/horse/aids.ts`). Now neck and head pump together in the wave of the trunk (`trunkWave`), lowest over the forelegs.
+- **Uphill, downhill and tired looked the same**, because the neck was as low as it goes on the flat already. On a slope of a tenth a real trunk moves hardly differently; the legs reach less far and step a little quicker, and the hind legs stand longer [CC]. That is the business of the riding core. What the pose shows is where he carries neck and head.
+- **Tired** began in the last seconds of a ride. Now it grows from the time when he has six tenths of his strength left. Tired horses take fewer strides and stretch less [DD], and the trunk goes up and down by 3 cm more: here by 3.5.
+- **Downhill a hind foot was 12 cm higher from one tick to the next** as it left the ground, and the stifle shut by 38° in a sixtieth of a second. The core counts the height of the ground behind him twice there and forgets it within a tenth of a second. `twiceHill` in `web/horse/gait-limb.ts` takes it off again.
+- A stride lasts .53 to .55 s, real ones .48 to .50 at this pace [CC E]: simulation.
+
+### The figures of the dressage horse
+
+25 December 2026, riding 29, a Grand Prix Special that is ridden with reins, legs and weight alone (`aids` in `tools/riding/dressage.ts`), the middle stride of each figure. `npx tsx tools/gait/court.ts` measures it, `tests/gait/court.test.ts` watches it. "Trunk" is the mean of withers and croup.
+
+| | Before | Now | Real | Verdict |
+| --- | --- | --- | --- | --- |
+| **Piaffe**, trunk up and down | 13.8 cm | 7.0 cm | 6.9 ± 2.1 cm [EE] | right |
+| **how far he sits**, croup below that of a standing horse | 4 cm, he stood | 15 cm | no height found. The hind legs give by 7.8 % of their length, more than in passage and trot, the forelegs by 1.5 % [EE] | right by the order: piaffe, passage, trot |
+| he goes uphill, croup to withers | 3° | 13° | – | by eye |
+| neck above level | 36° | 52° | – | by eye. The poll is the highest point |
+| hips roll | .2° | 3.5° | – | by eye. The back swings |
+| forefoot, hind foot come up | 37, 27 cm | 39, 28 cm | the middle of the other cannon, about 36, and just above the fetlock [FF] | right |
+| **Passage**, trunk up and down | 9.3 cm | 9.6 cm | 11.1 ± 1.7 cm [EE] | right, a little low |
+| goes on | 1.18 m/s | same | 1.2 to 1.9 m/s [FF] | slow: simulation |
+| **Collected trot**, trunk up and down | 7.4 cm | 7.6 cm | 7.7 ± 1.5 cm [EE] | right |
+| in the air | 2 % of a stride | same | 9.1 %, in the passage 4.8 % [FF] | none to speak of: simulation |
+| **Extended trot**, stride | 3.48 m | same | 3.55 m [GG] | right |
+| **Collected canter**, stride | .62 s | same | .63 s, in the air for .01 s of it [HH] | right |
+| croup up and down | 6.6 cm | 10.4 cm | no figure found. 16 to 24 cm at 5.8 m/s [A] | by eye, it hung on a rail |
+| **Pirouette**, stride | .65 s | same | .88 s, four beats and no moment in the air [HH] | too quick: simulation |
+| **Extended canter**, nose ahead of the plumb line | -1.3° | 9.7° | in front of it, by the rules of the sport | right |
+| **Extended walk**, stride | 2.07 m in 1.12 s | same | 1.93 m in 1.06 s [II] | right |
+| Working trot and medium walk, neck above level | 28°, 17° | 33°, 25° | – | by eye. He hung it |
+
+- **He stood in the piaffe.** What gathers a horse hung on his pace, so that nobody stands in a halt like one in the passage, and in the piaffe the pace is nought. Now it hangs on whether he is gathered in trot or canter (`gathered` in `web/horse/schooled.ts`), and the neck no longer falls by 14° on the way out of the piaffe into the passage.
+- **No horse is strung out at .32.** The core of riding 29 calls that the frame of one whom nobody gathers. Measured by the numbers of the arena he was half come apart at every walk and every working trot.
+- **The croup** has a wave of its own at the canter and in the passage, as a jumper has it (`web/horse/stride-behind.ts`), only smaller.
+
 ### Trot at 3.3 m/s
 
 | | Before | Now | Real | Verdict |
@@ -338,9 +386,10 @@ He breathes once in every stride of the canter: in while he is off the ground an
 | Halt, down a gait | hind legs under, back round, neck up. After the last hoof has stopped he sits for another .7 s and lets go | croup 10 to 15 cm lower, poll 9 to 13 cm higher |
 | Rein-back | croup low, nose in, as long as it is asked for | croup 7 cm lower |
 | Change of lead | one higher moment, the hips go over, the tail swings | |
-| Gallop | from 7.0 m/s on, full at 9.4: neck out, nose ahead of it, the loin folds and opens with the stride, tail streams | neck 10° lower and through 22° in a stride instead of 16°, pelvis against trunk 18° instead of 7° |
-| Uphill, 9 % | weight forward, neck low, the loin pushes | neck 19° lower |
-| Downhill, 8 % | croup down, hocks under, neck up | croup 14 cm lower, neck 16° higher than on the level |
+| Gallop | from 7.0 m/s on, full at 9.4: neck out, nose well ahead of it, both pump once in a stride, the loin folds and opens with it, tail streams | neck 11° lower than at the canter, face 20° farther ahead, hips through 25° in a stride instead of 17° |
+| Uphill, 9 % | weight forward, neck low, the loin pushes | neck 11° lower |
+| Downhill, 8 % | croup down, hocks under, neck up | croup lower, neck 3 to 5° higher and nose 9° farther ahead than on the level |
+| Tired, from .64 of his strength down | the neck sinks, swings and goes out, he comes up more heavily, feet skim the ground, ears to the sides, tail down | neck 13° lower, withers 3.5 cm more up and down |
 | In front of water | comes back and up, ears on it, from 24 m on | neck 15 to 25° higher |
 | In the water | high knees and hocks, neck up, one ear back | |
 | Lands lower than he took off | looks down, comes down with the neck up, folds in the first stride. Full at .42 m | neck 18° higher at the landing |
@@ -363,6 +412,10 @@ Version 23 has the longer contact at canter, trot and gallop, the long walk, the
 2. **Take-off from both hind feet.** Real horses put both down almost together and push for 0.2 to 0.3 s [J].
 3. **The swing of a forefoot** goes up to 1.49 m ahead and comes back to 1.34 m. No leg is so long. 1.36 would do, and `overshoot` could go.
 4. **The strides to a fence** are counted anew by up to a whole stride in one tick (`St.Left`). The pose goes by metres because of that.
+
+5. **At the boards of the dressage court** `sim/ride29.cpp` holds his place (`s.u=clamp(s.u,-10,10)`) and lets the pace be: he trots on the spot at 2.6 m/s and all four feet slide, for up to three seconds in a corner that is ridden too deep. The pace should end where the way does, or the horse turn away from the boards by himself, as any horse does.
+6. **A slope counted twice.** `groundFeet` in `sim/ride27.cpp` takes `f.y` with the height of the ground in it for the way a foot goes on by itself (`w.splice`), and adds that height again at the end. `twiceHill` in `web/horse/gait-limb.ts` takes it off and must go when that is repaired.
+7. **The pirouette** goes at the beat of a collected canter, .65 s to a stride. Real ones take .88 [HH].
 
 If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swingLift` in `web/horse/gait-limb.ts` adds 60 to 72 % to it for the eye and must then go.
 
@@ -405,5 +458,14 @@ If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swin
 | X | A study of 2023 on four horses over an oxer of 1.1 m, doi 10.1055/s-0043-1775617 | **Abstract only.** Fetlock and coffin joint open more in the trailing limb, and more at the landing |
 | Y | Meershoek and others 2001, moments in the joints of the forelimbs at the landing. *Equine Vet J* | **Abstract only** |
 | Z | Crevier-Denoix and others 2013, forces under the forelimbs at the landing | **Abstract only.** The leading one has the larger impulse |
+| AA | Eadweard Muybridge, 1878, *The Horse in Motion*, "Sallie Gardner" at a 1:40 gait, about 16 m/s, and a second plate of a racehorse at the gallop. Wikimedia Commons, public domain | Measured on the lines behind the horse, 27 inches apart: 1.3 cm to a pixel, so each number is good to about 2 cm |
+| BB | Johnson and Moore-Colyer 2009, the back at the canter and gallop on a treadmill, 6 to 8 m/s | **Abstract only.** The loin moves by 6.1, 6.3, 6.6 and 7.2° at 6, 6.5, 7 and 8 m/s |
+| CC | Parsons, Pfau and Wilson 2008, galloping up a slope. *J Exp Biol* 211, 935 and 945 | **Parts of the text.** 8 to 12 %: 2.01 to 2.08 strides a second at 9.5 m/s, 2.10 to 2.17 at 12.5 |
+| DD | A study of racehorses near the end of a race, PubMed 33993952, and a pilot study on a treadmill | **Abstracts only.** 2.34 to 2.21 strides a second; the trunk 3 cm more up and down |
+| EE | Hobbs and Clayton 2019, *Collisional mechanics of the diagonal gaits of horses over a range of speeds*. *PeerJ* 7, e7689. PMC6753918 | Table 1. Three highly trained horses in piaffe, passage and slow trot |
+| FF | Clayton and Hobbs 2019, *A Review of Biomechanical Gait Classification with Reference to Collected Trot, Passage and Piaffe in Dressage Horses*. *Animals* 9, 763. PMC6826507 | Full text, without its figures |
+| GG | Clayton 1994, collected, working, medium and extended trot. *Equine Vet J* | **Abstract only.** 2.50, 2.73, 3.26 and 3.55 m |
+| HH | Burns and Clayton 1997, the collected canter and the canter pirouette. *Equine Vet J* | **Abstract only.** .629 s and .879 s |
+| II | Clayton 1995, collected, medium and extended walk. *Am J Vet Res* | **Abstract only.** 1.57 to 1.93 m, 1.159 to 1.064 s |
 
 Not used: the recordings of the PFERD project. Their terms could not be read.
