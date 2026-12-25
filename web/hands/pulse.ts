@@ -3,7 +3,8 @@
 //
 // The rider can ride by it with closed eyes. Three thuds make the canter, and the third, where
 // the leg belongs, is the clearest. Over the last strides before a fence it grows and counts
-// him in. The answer to the leg is crisp when it met the stride and dull when it did not.
+// him in. The answer to the leg is a round push when it met the stride, for then
+// he goes on with it, and a dry knock on his ribs when it did not.
 // A jump that came together is one deep push, nothing in the air, and a soft landing. One that
 // did not lands hard and in two. A canter that is dying grows weak and uneven, and so the hands
 // also hear when a gallop is lost in the open.

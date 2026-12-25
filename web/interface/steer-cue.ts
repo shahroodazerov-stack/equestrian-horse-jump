@@ -26,7 +26,7 @@ const turns=new OwnTurn;let inside=0
 const shorter=new InsideLine;let won:{by:number,until:number}|undefined
 // After a fence that stayed up: what the turn before it has won against the marked line.
 export const ownTurn=():Line|undefined=>won&&app.run.s[0]<won.until&&!app.run.replaying?{tone:'ahead',text:tr`Inside the line`,value:'−'+won.by.toFixed(2)}:undefined
-export const wide=new BeforeWide;let back=false,fallen=0,doubts=false
+export const wide=new BeforeWide;let back=false,fallen=0,doubts=0
 // A Novice on his own legs who chooses the distance with his horse.
 export const holdsBack=(run:Run)=>app.lessonAt<0&&leads(run)&&!run.follow&&run.course.mode!==2&&run.version>=ownBody&&presetOf(aidsOf(app.cfg))==='novice'
 const told=(run:Run)=>run.follow&&(idle.led&&run.s[0]-idle.since<720||found.lent&&run.s[0]-found.since<720)
@@ -43,7 +43,7 @@ export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg
 // Only a Novice, and whoever has the line lent to him anyway. Nobody takes the reins from a Club rider.
 const mayLead=()=>{const mine=aidsOf(app.cfg);return mine.line||presetOf(mine)==='novice'}
 export function sets(run:Run){
- found.begin();turns.begin();doubts=false;wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
+ found.begin();turns.begin();doubts=0;wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
@@ -62,7 +62,9 @@ export function sees(run:Run){
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
  // He doubts the fence. Of 17 scripted beginners who rode on as before 6 got over it, of 16 who gave a
  // leg in every stride from then on 13. The hands alone changed nothing.
- doubts=leads(run)&&run.version>=33&&s[19]<0&&s[6]>=3&&s[St.Wavers]>(doubts?.15:.35)
+ // It stands for a second at least, so that it can be read, and goes when he has jumped.
+ if(leads(run)&&run.version>=33&&s[6]>=3&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
+ if(s[19]>=0||s[0]>doubts)doubts=0
  back=holdsBack(run)&&wide.look(c,s,app.disk.rides.length<=4)
  // On the ground, in a canter, on the sand, with the turn in his own hands.
  const legs=run.rec.steps.at(-1)?.input
