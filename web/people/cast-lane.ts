@@ -81,21 +81,24 @@ export function wayOf({way,side,from,much=1}:Goes){
  const on=(d:number):Place=>{let i=1;while(i<way.length-1&&long[i]<d)i++;const a=way[i-1],b=way[i],k=(d-long[i-1])/((long[i]-long[i-1])||1),q=way[min(way.length-1,i+1)],p=way[max(0,i-2)];return {x:mix(a[0],b[0],k),z:-mix(a[1],b[1],k),turn:toward(q[0]-p[0],-(q[1]-p[1]))}}
  const walks=5.2,off=(p:Place,x:number,z:number):Place=>({x:p.x+cos(p.turn)*x+sin(p.turn)*z,z:p.z-sin(p.turn)*x+cos(p.turn)*z,turn:p.turn}),planned=(t:number)=>on(goneBy(t,much))
  // Where it will be at second `t`, seen from second `now` at which it is `here`.
+ let spin=0
  const horse=(t:number,now:number,here:Place):Place=>{
   let p=here
-  // It is never quite on its path and never looks quite along it. It comes back to it, and who comes from ahead must not
-  // follow every step it makes to the side.
+  // It is never quite on its path and never looks quite along it. For the next step it goes where it looks, and after that it
+  // comes back to the path. So who comes from ahead does not follow every step it makes to the side.
   if(t>now){
-   const a=planned(min(now,walks)),b=planned(min(t,walks)),less=Math.exp((now-t)/1.5),x=here.x-a.x,z=here.z-a.z
-   p={...off(b,x*cos(a.turn)-z*sin(a.turn),less*(x*sin(a.turn)+z*cos(a.turn))),turn:b.turn+near(here.turn-a.turn)*Math.exp((now-t)/.6)}}
+   const a=planned(min(now,walks)),b=planned(min(t,walks)),less=Math.exp((now-t)/1.5),x=here.x-a.x,z=here.z-a.z,turn=b.turn+near(here.turn-a.turn)*Math.exp((now-t)/.6)
+   const far=off(b,x*cos(a.turn)-z*sin(a.turn),less*(x*sin(a.turn)+z*cos(a.turn))),d=goneBy(min(t,walks),much)-goneBy(min(now,walks),much),soon=here.turn+spin*min(t-now,.9),there=off({...here,turn:(here.turn+soon)/2},d,0),w=ease((t-now-.25)/1.2)
+   p={x:mix(there.x,far.x,w),z:mix(there.z,far.z,w),turn:soon+near(turn-soon)*w}}
   const d=goneBy(max(t,walks),much)-goneBy(max(now,walks),much);return off(p,t<now?goneBy(t,much)-goneBy(now,much):d,0)}
  // He comes from ahead and from the side, and turns in beside it.
  const tomek=(now:number,here:Place):Path=>{
   const m=horse(meets,now,here),there=off(m,.76,side*.80),a=(now<meets?m.turn:here.turn)-side*from,start=(t:number)=>({x:there.x+cos(a)*1.55*(meets-t),z:there.z-sin(a)*1.55*(meets-t)})
   return t=>{const w=ease((t-meets+.95)/2.6),p=start(min(t,meets+.3)),q=off(horse(max(t,meets-1.2),now,here),.76,side*.80);return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w),turn:q.turn+near(a+PI-q.turn)*(1-ease((t-meets+.55)/1.0))}}}
  // A foot is set down where he will be over it. While it is in the air it still goes after the horse, and then it stays.
- const feet:Steps=[[],[]],pace=.42,first=1.6,over={x:0,z:0};let k=0,last_=0
+ const feet:Steps=[[],[]],pace=.42,first=1.6,over={x:0,z:0};let k=0,last_=0,was_:Place|undefined
  const walk_=(now:number,here:Place)=>{
+  if(was_&&now>last_)spin+=(clip(near(here.turn-was_.turn)/(now-last_),-.6,.6)-spin)*(1-Math.exp((last_-now)/.25));was_=here
   const p=tomek(now,here),lands=(j:number,on:number,last?:Steps[0][0])=>{const q=p(on+pace*.62),s=j?1:-1,toe=q.turn-s*.09,wide=people.tomek.wide!;return {x:q.x+s*wide*sin(q.turn),z:q.z+s*wide*cos(q.turn),turn:last?last.turn+near(toe-last.turn):toe}}
   for(;;k++){const j=k%2,on=first+k*pace,last=feet[j].at(-1);if(on-2*pace*.38>now)break
    if(last)last.off=on-2*pace*.38;feet[j].push({...lands(j,on,last),on,off:1e9})}
@@ -103,7 +106,9 @@ export function wayOf({way,side,from,much=1}:Goes){
   // The horse is a bit slower or quicker than he thought when he set them down. He stays over his feet and not over the plan,
   // but he does not jerk with every step.
   const [a,b]=feet.map(f=>footAt(f,now)),me=p(now),much=1-Math.exp(-clip(now-last_,0,.2)/.35);last_=now
-  over.x+=much*((a.x+b.x)/2-me.x-over.x);over.z+=much*((a.z+b.z)/2-me.z-over.z);const {x,z}=over
+  over.x+=much*((a.x+b.x)/2-me.x-over.x);over.z+=much*((a.z+b.z)/2-me.z-over.z)
+  // Beside the horse, and not half under its neck.
+  const u=me.x+over.x-here.x,v=me.z+over.z-here.z,c=cos(here.turn),d=sin(here.turn),ahead=u*c-v*d,right=(u*d+v*c)*side,out=max(0,.70-right)*side*ease((ahead+1.8)/.5)*ease((2.4-ahead)/.5),x=over.x+out*d,z=over.z+out*c
   return (t:number)=>{const q=p(t);return {x:q.x+x,z:q.z+z,turn:q.turn}}}
  return {horse,tomek,feet,planned,go:walk_}
 }
