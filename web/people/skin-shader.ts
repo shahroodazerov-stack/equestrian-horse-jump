@@ -144,7 +144,10 @@ const pars=`
   vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.42,.25,.17))*(1.-.45*deep);
   // Skin that a strap or a helmet covers sees little of the lamp's halo either.
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
-  sum.directDiffuse+=full*soft*wrap*albedo_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
+  // Fair skin in the open sun is peach and not chalk: riders in photographs have about .55 parts of green and .37 of blue to
+  // one of red there, and stay well below the white of their shirts.
+  vec3 tan_=HALL<.5?mix(vec3(.89,.74,.60),vec3(1.),deep):vec3(1.);
+  sum.directDiffuse+=full*soft*wrap*albedo_*tan_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L));float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
   // Behind a lid lies the eye and not the sky: nothing comes through there.
@@ -324,6 +327,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-65'
+ m.customProgramCacheKey=()=>'living-skin-66'
  return m
 }

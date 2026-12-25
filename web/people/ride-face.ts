@@ -148,6 +148,12 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   const g=blank();add(g,fallen(fell?(tick-fell.tick)/120:down,.62,2.86));g.blinks=down>3.2
   return done(g)
  }
+ // In the open and by day nobody rides with round eyes: the lower lids come up and the brows down. Every rider in the
+ // photographs has it. Over a fence there is less of it, because then the eyes have to be seen.
+ if(!c.night&&!c.circuit?.floodlights&&c.circuit?.hour!=='evening'){
+  const glare=(1-.55*(air?smooth(jumped/.35):1-smooth(landed/.5)))*(.92+.08*stir(.37,.61))*(1-.8*shock),{lids}=tempers[who]??tempers[0]
+  f.cheekL+=.30*lids*glare;f.cheekR+=.26*lids*glare;f.browDownL+=.17*glare;f.browDownR+=.20*glare;f.down+=.07*glare
+ }
  const next=c.g[min(c.g.length-1,max(0,s[24]))],end=endOf(scene,tick,s)
  // ---- The next fence. Once the last one lies behind him, there is none.
  if(!air&&next?.k&&end.last===Infinity){
