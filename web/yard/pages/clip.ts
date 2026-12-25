@@ -14,6 +14,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {land} from '../../focus'
 import {firstView} from '../../present'
 import {announce,ui} from '../../ui'
@@ -92,7 +93,7 @@ onScreen(id,{open,frame(t,dt){
  if(!play||!set||!running)return
  const software=app.view.software,none={x:0,y:0,on:false,down:false};hands?.step(dt)
  if(showing){
-  play.step(dt,hands?.hand??none,innerWidth,innerHeight);clock+=dt;const s=play.live;motor?.step(!over,s.fear>.5?0:s.press,s.load,s.skate);hear?.bed('wind',.35)
+  play.step(dt,hands?.hand??none,innerWidth,innerHeight);clock+=dt;const s=play.live;motor?.step(!over,s.fear>.5?0:s.press,s.load,s.skate);hear?.air('box',dayAt(9.6),.35)
   if(!cutting&&play.begun){cutting=true;relight()}
   if(clock>.9&&clock-dt<=.9&&s.fear<=0&&isNew('clip'))speak(clipHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6500)
   if(clock>.9&&clock-dt<=.9&&s.fear>0)speak(words.afraid(),6500)

@@ -147,7 +147,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     under:.013*(1-ease(h*11))*(i?.6:1),
     q:(i?-.021:0)*Math.cos(sit)*(1-open)-d*px*open+crimp*Math.cos(wave*3)+away*Math.cos(winds),w:.024*Math.sin(sit)*(1-open)+w*pz*open+crimp*Math.sin(wave*3)+away*Math.sin(winds),
     outer:Math.hypot(px,pz)*open,open,near:1-ease(free/.11),roped:roped(h),
-    r:.5*width*(.24+.76*ease(free/.22))*(1-.30*ease((f-.45)/.4))*(level?1:low?1-.62*ease((f-.80)/.22):1-.62*ease((f-.62)/.40)),
+    r:.5*width*(.24+.76*ease(free/.22))*(1-.30*ease((f-.45)/.4))*(level?1:low?1-.93*ease((f-.52)/.44):1-.62*ease((f-.62)/.40)),
     // Everything about this place that no moment changes, so that a picture costs additions and no sines.
     co:Math.cos(turned_),si:Math.sin(turned_),sway:ease((h-.3)/.7),nq:0,nw:0,waves:[clump.wave-3.6*h,wave-13*h,clump.wave*1.7-3.1*h,wave*2-12*h,wave-9*h,clump.wave-15*h].flatMap(p=>[Math.sin(p),Math.cos(p)])}
   })

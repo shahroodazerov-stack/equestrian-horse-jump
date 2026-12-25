@@ -92,16 +92,20 @@ const skies:Record<number,[number,number]>={
 const torn:[number,number]=[.42,.74]
 const fair:[number,number]=[.36,.70]
 const hung=new Map<string,[number,number]>()
+const chance=(c:Course)=>{const w=conditionsOf(c),id=c.circuit?.site??0;return (k:number)=>{const v=sin((w.seed%9973+17*id+(c.land?.length??0)*3.7+1)*k)*4373.13;return v-floor(v)}}
+// Up there it blows harder than in the ring, and never not at all. Metres a second along x and z.
+export function windAloft(c:Course):[number,number]{
+ const w=conditionsOf(c),speed=(spotFor(c)?.blow??3.4)+1.1*w.wind[0],heading=w.wind[0]?w.wind[1]:6.2832*chance(c)(12.98)
+ return [speed*sin(heading),-speed*cos(heading)]
+}
 export function cloudsOf(c:Course):Clouds|undefined{
  const kind=skyKind(c)
  if(c.night||c.circuit?.hour==='evening'||c.mode===1||closed(kind))return
  const w=conditionsOf(c),id=c.circuit?.site??0,spot=spotFor(c),own=spot?.clouds
  if(own===false&&w.cloud<.25)return
  const [some,depth]=kind?torn:own||(skies[plateFor(c)]??fair),cover=max(some,.1+.7*w.cloud)
- const r=(k:number)=>{const v=sin((w.seed%9973+17*id+(c.land?.length??0)*3.7+1)*k)*4373.13;return v-floor(v)}
- // Up there it blows harder than in the ring, and never not at all.
- const speed=(spot?.blow??3.4)+1.1*w.wind[0],heading=w.wind[0]?w.wind[1]:6.2832*r(12.98)
- const k:Clouds={cover,depth,size:c.mode===2?62:34,drift:[speed*sin(heading),-speed*cos(heading)],from:[8192+700*r(78.23),8192+700*r(37.72)]}
+ const r=chance(c)
+ const k:Clouds={cover,depth,size:c.mode===2?62:34,drift:windAloft(c),from:[8192+700*r(78.23),8192+700*r(37.72)]}
  // A landscape is too wide to choose, the lens sees another part of it every minute.
  if(c.mode===2)return k
  const key=[id,c.id,w.seed,cover,depth,...k.drift].join()

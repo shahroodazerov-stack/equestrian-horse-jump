@@ -29,7 +29,7 @@ assert.ok(cheek<.66*eyes,`from ahead the lower face is ${(100*cheek/eyes).toFixe
 // The bridle goes in with the face and lies on it, on neither side in it. What does not reach the face is left alone.
 const box=new T.BoxGeometry(.1,.1,.1);assert.equal(drawnIn(box),box)
 const {root,horse}=pair(model,0,0,false,schooling),p=horse.geometry.attributes.position,face:T.Vector3[]=[]
-assert.ok(!horse.geometry.attributes.rest,'the first horse is no copy')
+assert.ok(horse.geometry.attributes.rest,'the first horse has the head of living horses')
 for(let i=0;i<p.count;i++)if(p.getX(i)>1.12&&p.getY(i)>1.38&&p.getY(i)<1.95)face.push(new T.Vector3().fromBufferAttribute(p,i))
 let sunk=0,all=0
 root.traverse(o=>{

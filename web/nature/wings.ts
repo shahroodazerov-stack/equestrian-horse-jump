@@ -425,10 +425,16 @@ export const anchors=(t:C=[.022,.024,.028],stock:C=[.40,.27,.14],buoys:readonly 
  s.put(2.4,1.15,0,k=>{for(let i=0;i<(s.low?7:15);i++){const x=-1.7+3.4*i/(s.low?7:15),z=.34*sin(x*2.1);k.box(x,.10,z,.30,i%2?.07:.17,i%2?.17:.07,L.plain,t,-.5*cos(x*2.1))}});for(const [x,z,r,i] of [[.75,1.0,.30,0],[2.95,.75,.36,1],[4.9,.6,.32,0]] as const)s.put(x,z,0,k=>{round_(k,0,r*.86,0,r,r,r,L.plain,buoys[i],n_(s,14,8),n_(s,9,6));turned(k,0,0,[[.05,r*1.8],[.05,r*2.1],[.01,r*2.12]],6,L.plain,t)})
  for(let i=0;i<3;i++)s.bed(1.0+i*1.2,1.55,.75)
 }
-// Pumpkins for a giant's harvest supper.
+// The weighing of the pumpkins: one that took the prize, as wide as a cart wheel, the others round it as they came off
+// the wagon, orange, slate and cream, on straw. (They were two and a half metres wide once: beach balls.)
 export const pumpkins=(c:readonly C[]=[[.70,.205,.018],[.74,.30,.030],[.66,.15,.012]]):Wing=>s=>{
  const ids=new Map<number,number>(),one=(k:Kit,r:number,t:C)=>gourd(k,r,t,(ids.get(r)??(ids.set(r,ids.size+1),ids.size))*2.7,k.far?0:s.low?1:2)
- s.put(1.45,0,.3,k=>one(k,1.28,c[0]));s.put(1.35,-.05,1.2,k=>one(k,.80,c[1]),{up:1.57});s.put(3.15,-.25,.8,k=>one(k,.88,c[2%c.length]));s.put(2.75,1.15,1.9,k=>one(k,.46,c[1]));s.put(.55,1.25,0,k=>one(k,.36,c[2%c.length]));for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.55,.7)
+ const slate:C=[.235,.285,.235],cream:C=[.58,.47,.285],straw_:C=[.50,.385,.175]
+ // Straw shaken out under them, and two bales for a stand.
+ s.put(1.9,.1,0,k=>{for(let i=0;i<(s.low?40:260);i++){const x=(s.q()+s.q()-1)*2.1,z=(s.q()+s.q()-1)*1.25,a=s.q()*tau,l=.16+.22*s.q(),y=.02+.07*s.q();k.beam([x-l*cos(a),y,z-l*sin(a)],[x+l*cos(a),y+.05*s.q(),z+l*sin(a)],.012,L.plain,tone(straw_,.7+.6*s.q()))}})
+ s.put(2.55,-.45,.12,k=>{k.box(-.1,.19,.0,.94,.38,.50,L.hay,straw_,.05);k.box(.86,.19,.06,.94,.38,.50,L.hay,tone(straw_,.88),-.12)})
+ for(const [x,z,r,t,turn,up,tip] of [[1.45,.10,.86,c[0],.3,0,0],[2.62,-.42,.42,c[1],1.2,.36,0],[3.44,-.36,.38,slate,.8,.36,0],[2.42,.62,.44,c[2%c.length],2.0,0,.35],[3.08,.62,.33,cream,.4,0,0],[.62,.86,.29,slate,1.7,0,0],[1.72,1.18,.31,c[1],2.6,0,1.2],[2.95,1.14,.22,c[0],.9,0,0],[1.10,1.30,.20,cream,.2,0,0],[2.22,1.36,.19,c[2%c.length],1.1,0,.6],[.52,.36,.21,c[1],2.2,0,0],[3.66,.42,.25,c[1],1.4,0,0],[3.52,1.06,.17,slate,.5,0,0]] as const)s.put(x,z,turn,k=>one(k,r,t),{...(up?{up}:{}),...(tip?{tip}:{})})
+ for(let i=0;i<3;i++)s.bed(1.15+i*.8,1.75,.6)
 }
 // A white dovecote on its post, taller than anything near it.
 export const dovecotes=(t:C=[.72,.70,.64],cap:C=[.115,.105,.10]):Wing=>s=>{
