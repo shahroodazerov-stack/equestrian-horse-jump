@@ -6,10 +6,10 @@ import {V} from '../../mesh'
 import type {Loose} from '../loose'
 import {thing} from './things'
 
-// Where one takes hold, on the head of the standing horse, a hand's breadth over the lower
-// ring, and the way the strap runs up from there.
-const where=[1.241,1.733,.103] as const,runs=[-.275,.924,.265] as const
-const feel={stands:.0115,wide:.046,far:.13} // metres it stands off him, how far that goes along it, and beyond which nothing moves
+// Where one takes hold, on the head of the standing horse, a good hand's breadth over the lower
+// ring, so that the fist leaves ring and noseband free, and the way the strap runs up from there.
+const where=[1.236,1.751,.108] as const,runs=[-.275,.924,.265] as const
+const feel={stands:.0200,wide:.056,far:.135} // metres it stands off him, how far that goes along it, and beyond which nothing moves
 // The headcollar goes with the bone of the head, and the skin behind his jaw with the neck. When he
 // turns, a finger's breadth of skin comes over the strap there and it ended in the middle of his
 // cheek. So it is drawn as if it lay that much nearer, except where a hand goes round it.
