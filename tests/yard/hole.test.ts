@@ -2,6 +2,7 @@
 // else changes when it does, the horse jumps the new height, and the pole falls from it.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {build} from 'esbuild'
 import {rising} from '../../content/home'
 import {neutral,type Mount} from '../../content/horse'
 import {Happens,St,packAssists,presets,type Jump} from '../../content/ride-events'
@@ -25,6 +26,12 @@ function out(mount:Mount={...neutral}){
  const home=new HomeRide(run),jumps:{i:number,h:number,j:Partial<Jump>}[]=[],falls:{tick:number,i:number,h:number}[]=[]
  const tick=()=>{const c=empty(),s=run.s;c[6]=h;c[1]=.25;if(s[5]<3&&s[0]%60===4)c[5]=1;run.step(c as Controls,e=>{home.event(e);if(e.type===Happens.Jumped&&e.jump)jumps.push({i:e.index,h:run.course.g[e.index].h,j:e.jump});if(e.type===Happens.Rail)falls.push({tick:e.tick,i:e.index,h:run.course.g[e.index].h})});home.step()}
  return {run,s:run.s,tick,jumps,falls}
+}
+// --- The search for a round runs on a thread of its own and rides over the same fences. The
+// tables of the languages wait for a file while they load, which no such thread can do.
+{
+ const r=await build({entryPoints:['web/career/watch/worker.ts'],bundle:true,write:false,format:'esm',metafile:true,logLevel:'error',external:['node:*']})
+ assert.deepEqual(Object.keys(r.metafile.inputs).filter(f=>f.startsWith('content/text')),[],'No text in the search for a round')
 }
 // --- Building the same course again every two seconds changes no bit of the ride.
 {

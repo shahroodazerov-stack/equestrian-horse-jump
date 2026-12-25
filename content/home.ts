@@ -3,8 +3,10 @@
 // This file is the one place that says which courses those are. It changes only
 // where a course stands: route, fences and ids stay, so that saved rides still play.
 import {arc,gate,length,line,type Course,type Gate,type P} from './courses'
+import {freeId,rising} from './home-fence'
 import {formerly,lessons} from './lessons'
 import {tr} from './text'
+export {freeId,holeStep,rising,risingHere,risingPoles} from './home-fence'
 
 // --- the free ride --------------------------------------------------------------------
 // The ride compares the number of a jump with the number that comes next. All jumps
@@ -12,17 +14,10 @@ import {tr} from './text'
 // just inside the gate, because no horse jumps before he has crossed it. The finish
 // lies far outside. `spare` are jumps that nobody can reach. Each stands for one more
 // leap before the ride has counted all of them, see the note for Riding in the report.
-export const freeId='yard-free'
 const spare=44,up:P=[0,1],down:P=[0,-1]
 const far=(g:Gate)=>Math.abs(g.p[0])>60||Math.abs(g.p[1])>90
 // The fences of a course that really stand in the ring.
 export const standing=(c:Course)=>c.g.map((g,i)=>({g,i})).filter(q=>!far(q.g))
-// The first fence from the gate is the one that somebody puts up a hole whenever it was
-// jumped clear, see web/yard/hole.ts. It is an upright with two poles over old planks, a
-// third pole goes in under them from 1.15 m on and a fourth from 1.45 m, as anybody would.
-export const rising=1,holeStep=.05
-export const risingHere=(c:Course,g:Gate)=>c.id===freeId&&c.g[rising]===g
-export const risingPoles=(h:number)=>({front:2+ +(h>1.145)+ +(h>1.445),back:0,room:.36})
 export function freeRide(high=.85):Course{
  const jump=(p:P,d:P,h:number,l=0,style=0)=>gate(p,d,1,h,l,style)
  const fences=[

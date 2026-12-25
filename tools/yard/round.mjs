@@ -2,7 +2,7 @@
 //   flock /tmp/render.lock node tools/yard/round.mjs OUT-PREFIX   (BASE, W, H, Q quality 1 to 3, TRUST, HOW=near|scare|off, BY=mouse|keys|touch, LOOK 0 to 5)
 import {chromium} from 'playwright'
 const out=process.argv[2],base=process.env.BASE||'http://127.0.0.1:5182/',W=Number(process.env.W||1280),H=Number(process.env.H||720),by=process.env.BY||'mouse',how=process.env.HOW||'near'
-const browser=await chromium.launch({env:{...process.env,SWIFTSHADER_THREADS:'4'},executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
+const browser=await chromium.launch({env:{...process.env,SWIFTSHADER_THREADS:process.env.THREADS||'4'},executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{
  const p=await (await browser.newContext({viewport:{width:W,height:H},hasTouch:by==='touch',isMobile:by==='touch'})).newPage();p.setDefaultTimeout(400000)
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(m.type()==='error')console.log('ERR',m.text().slice(0,900))})
@@ -24,7 +24,7 @@ try{
  else{
   // A few steps, then wait until the ears are quiet, and again.
   for(let i=0;i<12;i++){if(await p.evaluate(()=>peek().play.state.came>=1))break;await down();await p.waitForFunction(()=>peek().play.state.came>=1||peek().play.state.run>1.2,undefined,{timeout:200000});await up();await state(()=>peek().play.state.nerve<.05)}
-  await shot('near');await down();await state(()=>peek().play.state.laid>1.2);await shot('hand');await up()
+  await shot('near');if(await p.evaluate(()=>peek().found==='lies')){await down();await state(()=>peek().play.state.laid>1.2);await shot('hand');await up()}
  }
  if(how!=='off')await act('back');await p.waitForTimeout(700);await shot('dark');await p.waitForSelector('.yard.box');console.log('row after',await p.evaluate(()=>[...document.querySelectorAll('.bar .actions button')].map(b=>b.textContent).join(' | ')));console.log(await p.evaluate(()=>JSON.stringify([s.disk.career.state.horses[0].record.life.trust,s.disk.career.state.horses[0].record.life.did,s.disk.career.state.horses[0].record.life.diary.at(-1)])))
 }finally{await browser.close()}

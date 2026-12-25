@@ -1,7 +1,7 @@
 // Which fence stands where, and how many poles it has. No drawing here, so that the
 // physics of the poles (web/physics) can ask the same question.
 import type {Course,Gate} from '../../content/courses'
-import {risingHere,risingPoles} from '../../content/home'
+import {risingHere,risingPoles} from '../../content/home-fence'
 import {identities,identity} from './identity'
 
 // `num` tells a place that has more than three wings which one this fence wears.

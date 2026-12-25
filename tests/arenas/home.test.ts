@@ -53,13 +53,14 @@ for(const [low,rich] of [[true,false],[false,true]] as const){
  assert.ok(triangles<(low?420000:1.1e6),'The ring at home has '+Math.round(triangles)+' triangles')
  for(const name of ['Grandstand frame','Show village','Scoreboard','Flower border'])assert.ok(!sc.getObjectByName(name),name+' has nothing to do at home')
  for(const name of ['Rail of the ring','Gear at the ring','Barn and yard','Gate at home','Competition surface','Puddle at the gate'])assert.ok(sc.getObjectByName(name),name+' is missing')
- // The poles are as many and as high as the physics thinks.
+ // The poles are as many and as high as the physics thinks. The fence that goes up at home has
+ // two more under the sand, and cups that move with them.
  for(const c of training){
   if(c.g.some(g=>g.k===2))continue
   assert.ok(land.change(c),c.id+' builds a new ring')
   const fences=sc.children.filter(o=>o.userData.fence),real=c.g.filter(g=>g.k===1)
   for(const {g} of standing(c).filter(q=>q.g.k===1)){
-   const o=fences.find(f=>Math.abs(f.position.x-g.p[0])<1e-3&&Math.abs(f.position.z+g.p[1])<1e-3)!,rails=o.children.filter(p=>p.userData.jumpingPole),want=polesAt(c,g),levels=rails.map(p=>+p.userData.level.toFixed(3)),front=g.h-(g.l?.11:0)
+   const o=fences.find(f=>Math.abs(f.position.x-g.p[0])<1e-3&&Math.abs(f.position.z+g.p[1])<1e-3)!,rails=o.children.filter(p=>p.userData.level>0),want=polesAt(c,g),levels=rails.map(p=>+p.userData.level.toFixed(3)),front=g.h-(g.l?.11:0)
    const fits=(top:number,n:number)=>Array.from({length:n},(_,b)=>+(top-b*.305).toFixed(3)).filter(y=>y>=.06)
    assert.deepEqual(levels,[...fits(front,want.front),...(g.l?fits(g.h,want.back):[])],c.id+' fence '+g.num)
   }
