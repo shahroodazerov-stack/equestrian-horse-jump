@@ -21,7 +21,7 @@ export function sandSpray(site:number,low:boolean,home=false,light:readonly numb
  function draw(mesh:T.InstancedMesh,tick:number,first:number){
   let n=first
   function plume(m:Impression,kick:boolean){
-   const age=(tick-(kick?(m.off??Infinity):m.tick))/120
+   const age=(tick-(kick?(m.off??Infinity):m.tick))/120-(kick?0:m.late??0)
    if(age<0||age>.57)return
    const fore=m.limb%2===1,pace=clip((m.speed-1.05)/6.6)
    const energy=kick?pace*(fore?.52:1)*(1+.6*(m.push??0)):m.landing?1+.6*(m.hard??0):.079+.69*pace
