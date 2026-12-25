@@ -325,7 +325,6 @@ export function motion(){
    #endif
    #ifdef SUIT
    attribute vec4 color,_rest;varying vec4 trim;flat varying int kind_;
-   ${sleeve.pars}
    #endif
    #ifdef USE_SKINNING
    mat4 boneBefore(float i){
@@ -338,11 +337,7 @@ export function motion(){
     #ifdef USE_SKINNING
      mat4 now0=getBoneMatrix(skinIndex.x),now1=getBoneMatrix(skinIndex.y),now2=getBoneMatrix(skinIndex.z),now3=getBoneMatrix(skinIndex.w),was0=boneBefore(skinIndex.x),was1=boneBefore(skinIndex.y),was2=boneBefore(skinIndex.z),was3=boneBefore(skinIndex.w);
      #ifdef SUIT
-      int side_=position.z>0.?1:0;float upper=upper_(color,_rest),fore=side_==0?fore_.x:fore_.y;trim=color;kind_=int(_rest.w*32.767+.5);
-      if(upper>0.){
-       p.xyz=laid_(position,upper,side_);mat4 f=getBoneMatrix(fore)*upper,e=boneBefore(fore)*upper;float r=1.-upper;
-       now0=now0*r+f;now1=now1*r+f;now2=now2*r+f;now3=now3*r+f;was0=was0*r+e;was1=was1*r+e;was2=was2*r+e;was3=was3*r+e;
-      }
+      trim=color;kind_=int(_rest.w*32.767+.5);
      #endif
      vec4 b=bindMatrix*p;
      world=modelMatrix*bindMatrixInverse*(now0*b*skinWeight.x+now1*b*skinWeight.y+now2*b*skinWeight.z+now3*b*skinWeight.w);

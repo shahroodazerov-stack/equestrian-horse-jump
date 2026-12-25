@@ -5,7 +5,8 @@ import * as T from 'three'
 import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
 import {hairMaterial,hairFromAfar} from './hair'
-import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,supple,tailcloth,worsted} from './costume/fabrics'
+import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {picture as photo} from './view/textures'
@@ -29,12 +30,12 @@ export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dar
  fallow:[0x574c3d,0x94887a]}
 
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3,front:[number,number],palmL:number[],palmR:number[]}&Record<`${'gap'|'under'|'over'|'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
-type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture,cut?:Cut}
+type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture,folds:Folds,cut?:Cut}
 // The first three belong to the player and are always there, the others see web/people/ride-rivals.ts.
 const people=['elena','marcus','marta','halvard','luana','valentin'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
-// One pattern of a glove for all hands.
-let pattern:Promise<T.Texture>|undefined
+// One pattern of a glove for all hands, and one pair of sleeves for the lens in the saddle.
+let pattern:Promise<T.Texture>|undefined,pleats:Promise<Folds>|undefined
 async function picture(url:string,one=false,tiles=false){
  const img=new Image();img.src=url;await img.decode()
  const t=new T.Texture(img);t.anisotropy=8;t.colorSpace=T.NoColorSpace
@@ -49,8 +50,8 @@ export function loadRider(which:number){
  return waiting[which]??=Promise.all([
   // The person in one file, what he wears in the other: tools/assets/people/part.mjs.
   ...['','-suit'].map(n=>new GLTFLoader().loadAsync(`./rider/${people[which]}${n}.glb`).then(withLite)) as [Promise<GLTF>,Promise<GLTF>],photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true),
-  fetch(`./rider/${people[which]}-face.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hands.bin`).then(r=>r.arrayBuffer()),pattern??=picture('./rider/glove.webp')
- ]).then(([body,worn,pigment,relief,shade,sun,face,hands,sheet])=>{
+  fetch(`./rider/${people[which]}-face.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hands.bin`).then(r=>r.arrayBuffer()),pattern??=picture('./rider/glove.webp'),pleats??=fetch('./rider/sleeve.bin').then(r=>r.arrayBuffer()).then(readFolds)
+ ]).then(([body,worn,pigment,relief,shade,sun,face,hands,sheet,folds])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   for(const {scene} of [body,worn])scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
   const [head,{fit:cloth_,bones:model,tails:cut}]=[body,worn].map(g=>(g.parser.json as {extras:{fit:Build,bones:string[],tails?:Cut}}).extras),fit={...cloth_,...head.fit}
@@ -59,7 +60,7 @@ export function loadRider(which:number){
   const bones=[...model,'IronL','IronR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit)
-  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,cut}
+  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,cut}
  })
 }
 export const riderReady=(which:number)=>!!assets[which]
@@ -87,7 +88,7 @@ const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shave
 export function rider(asked:number,mode:number,low:boolean,given:Rider){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
  const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
- const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
+ const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,folds,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
@@ -114,8 +115,9 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
   ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc,kit.buttons)]]
- const bare={value:0},sleeve={bare_:bare,arm_:{value:[fit.elbowL,fit.elbowR,fit.shoulderL,fit.shoulderR,fit.wristL,fit.wristR].map(V)},fore_:{value:new T.Vector2(names.indexOf('ForeL'),names.indexOf('ForeR'))}},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
+ const bare={value:0},sleeve={bare_:bare},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
+ const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc?'silk':'wool',pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
   if(single&&low)continue
@@ -204,7 +206,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
    half(at['Elbow'+S].matrix,at['Arm'+S].matrix,at['Fore'+S].matrix,a.el,el);at['Elbow'+S].matrixWorldNeedsUpdate=true
    l.hand.updateMatrix();A.multiplyMatrices(l.hand.matrix,a.hand);set(at['Hand'+S],A)
    n.copy(a.turn).transformDirection(at['Hand'+S].matrix);basis(el,u.copy(wr).sub(el),n,B).multiply(a.fore)
-   set(at['Twist'+S],B)
+   set(at['Twist'+S],B);fromSaddle.lay(i,wr,el,sh,l.hand.quaternion)
    const hp=l.thigh.position,kn=l.shin.position,an=l.shoe.position
    n.crossVectors(n2.copy(kn).sub(hp),u.copy(an).sub(hp));if((loose?n.dot(z.setFromMatrixColumn(pelvis,2)):n.z)<0)n.negate()
    basis(hp,n2,n,B).multiply(a.thigh);set(at['Thigh'+S],B)
@@ -218,5 +220,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
   if(dressage&&tailed)layTails(tailed,bones,own.length,life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)
  }
- return {root,fit,room,drive,iron,look,feel,spread,grip,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
+ // Where the rein comes out of each fist over the first finger, and which way it goes on.
+ const thumbs=arms.map(({S,hand})=>{const at=(n:string)=>V((fit as unknown as Record<string,P3>)[n+S]).applyMatrix4(hand),over=at('over');return {over,way:over.clone().sub(at('under')).normalize()}})
+ return {root,fit,room,thumbs,drive,iron,look,feel,spread,grip,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
 }
