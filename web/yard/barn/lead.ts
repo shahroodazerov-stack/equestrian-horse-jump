@@ -10,6 +10,7 @@ import {ticking,type Hand} from './input'
 import {startling} from './fright'
 import {box,doorLens,greeting} from './door'
 import {gate} from './gate'
+import {eye as eyeOf,steady} from './eye'
 import {ropeHands} from './rope-hands'
 import {halt,track,trot,walk} from './gait'
 import {lay} from './rope'
@@ -44,7 +45,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  for(const f of frights)if(f.thing){f.thing.root.position.copy(f.look).setY(0);f.thing.root.rotation.y=2.2-f.at*.6;f.look=f.look.clone().setY(.25);f.thing.step(0,0);set.world.add(f.thing.root)}
  const own=mix(feel.own[0],feel.own[1],.55*m.lively+.45*m.pull),ahead=(m.pull-.5)*.42
  const s={time:0,phase:'box' as 'box'|'walk'|'door'|'free'|'gone',open:0,horse:0,pace:0,me:0,mine:0,going:0,stood:9,square:1,tight:0,loose:0,way:0,held:0,free:0,trot:0,head:0,sway:0}
- const hands=ropeHands(set.world,set.camera,set.low),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
+ const head=eyeOf(4),hands=ropeHands(set.world,set.camera,set.low),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  let lens:Lens=doorLens(b),fright:(typeof frights)[number]|undefined,stop=-1,pose:ReturnType<Loose['pose']>|undefined
  const eye=V(),target=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),told=new Set<string>(),tell=(k:LeadSay,at?:string)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  const calm=settle(),ticks=ticking(),ring=V(),palm=V(),lag=V(),swing=V()
@@ -62,7 +63,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   const f=ease(s.free/2.2);if(f>0){mine.lerp(from(-1.05,-.75).setY(1.62),f);aim.lerp(V(.2,1.30,0).applyMatrix4(pose!.root),f);fov=mix(fov,40,f)}
   const o=ease(s.open*1.0),d=doorLens(b);return {from:d.from.lerp(mine,o),to:d.to.lerp(aim,o),fov:mix(d.fov,fov,o),open:mix(d.open,.007,o)}
  }
- function tick(dt:number,h:Hand){
+ function tick(dt:number,h:Hand,still:boolean){
   s.time+=dt
   const press=h.down
   if(s.phase==='box'){if(s.time>.4)tell('undo');s.open=clip(s.open+(press||s.open>.35?dt/feel.undo:0));if(s.open===1)s.phase='walk'}
@@ -93,7 +94,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   }
   s.sway+=s.mine*dt*2*PI/1.45
   pose=l.pose(s.time,calm(dt,wish()));ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
-  lens=view();g.light(p.setFromMatrixPosition(pose.root));g.eye(lens.from);b.open(ease(s.open)*1.5);air.step(dt,s.time)
+  lens=head.see(dt,view(),{still,much:.7});g.light(p.setFromMatrixPosition(pose.root));g.eye(lens.from);b.open(ease(s.open)*1.5);air.step(dt,s.time)
   for(const f of frights)f.thing?.step(s.time,clip(1.2-Math.hypot(pose.root.elements[12]-f.look.x,pose.root.elements[14]-f.look.z)/5))
  }
  // The horse stops only where all its feet are on the ground.
@@ -129,7 +130,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   hands.show(shown);rope.mesh.visible=snap.visible=shown;if(!shown)return
   c.position.copy(lens.from);c.fov=lens.fov;c.lookAt(lens.to);c.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion)
-  palm.copy(lens.from).add(cam(.150,-.262-.30*(1-o)-.35*gone+.006*sin(s.sway*2),-.60))
+  palm.copy(lens.from).add(cam(.150,-.212-.30*(1-o)-.35*gone+.006*sin(s.sway*2),-.60))
   // A pull goes through the arm.
   const far=ring.distanceTo(palm);if(far>feel.rope&&gone===0)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-feel.rope))
   const toRing=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(toRing,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
@@ -145,7 +146,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  }
  return {
   way,door,frights,gate:g,box:b,hand,get state(){return {...s,fright:fright?.id}},
-  step(dt:number,h:Hand){ticks(dt,h,tick);hold();if(pose)set.ground(l,pose)},
+  step(dt:number,h:Hand,_w=0,_h=0,still?:boolean){ticks(dt,h,(d,q)=>tick(d,q,still??steady()));hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
   get begun(){return s.way>.5},

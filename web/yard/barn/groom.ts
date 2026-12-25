@@ -33,9 +33,9 @@ export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
 export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=-256*Math.PI/180,place=V(),side=-1,say=()=>{}}:{soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:set.low}),head=eye(seed),air=motes(set.world,set.sun),unshoe=shod(l.feet),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>()
- const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,press:0,speed:0}
+ const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0}
  const calm=settle(9),ticks=ticking();let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
- const ray=new T.Raycaster(),beside=new T.Ray(),aim=V(),normal=V(0,0,-1),spot=V(),way=V(),lift=V(),up=V(0,.8,0),root=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
+ const ray=new T.Raycaster(),beside=new T.Ray(),aim=V(),face=V(),normal=V(0,0,-1),spot=V(),way=V(),lift=V(),up=V(0,.8,0),root=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root)
  function view(){
   // At arm's length, a little behind the shoulder, so that its face is in sight.
@@ -44,13 +44,13 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    const fore=s.holding%2===1,z=(s.holding<2?-1:1),u=ease(s.lifted),far=V(fore?.02:-1.32,1.02,z*.62),at=V(fore?.33:-.93,.47,z*.16),home=V(a-.24,1.60,flank*(.24+feel.arm)),to=V(a+.05,1.42,flank*.12)
    return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(feel.wide,44,u),open:.010,bright:feel.bright}
   }
-  const b=ease(s.bent)
-  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.12,b),flank*(.24+feel.arm+.12*b)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.56,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
+  const b=ease(s.bent),w=b*s.low
+  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.16*s.low,b),flank*(.24+feel.arm+.12*b-.10*w)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.52-.17*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
  }
  // Everything that happens in one sixtieth of a second.
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;stamp++
-  root.makeRotationY(heading).setPosition(place);lens=head.see(dt,view(),{hand:s.turn>.05?spot:undefined,mind:s.turn*(s.holding>=0?.6:1),still})
+  root.makeRotationY(heading).setPosition(place);lens=head.see(dt,view(),{hand:s.turn>.05?spot:undefined,mind:s.turn*(s.holding>=0?.6:1),still,...(pose?{face:face.set(1.18,1.84,0).applyMatrix4(pose.face).applyMatrix4(pose.root),turns:clip(s.sore+.7*s.cross+.6*s.itch)*(1-ease(s.bent))}:{})})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on?body.hit(ray.ray,stamp):undefined
   // The edge of the picture leads along the horse.
@@ -58,6 +58,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // Down at the lower edge one bends the knees, at the upper edge one stands up.
   if(h.on&&Math.abs(h.y)>.74&&s.holding<0)s.bent=clip(s.bent-Math.sign(h.y)*dt*1.3*(Math.abs(h.y)-.74)/.26)
   if(s.goal>=0){s.bent+=Math.sign(s.goal-s.bent)*Math.min(Math.abs(s.goal-s.bent),dt*1.3);if(s.bent===s.goal)s.goal=-1}
+  // The eyes go down the leg with the hand.
+  s.low+=((now?.region==='legs'?clip((.70-now.rest.y)/.5):0)-s.low)*Math.min(1,dt*1.8)
   s.press+=((h.down&&now?1:0)-s.press)*Math.min(1,dt*14)
   let itching=false,ticklish=false
   if(now){
@@ -100,7 +102,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   }else hand.rest(dt)
   pose=l.pose(s.time,calm(dt,wish()))
   // The other hand carries the foot.
-  if(s.holding>=0&&s.lifted>.25){sole.multiplyMatrices(root,pose.soles[s.holding]);hand.hold(sole,s.holding<2?1:-1)}
+  if(s.holding>=0&&s.lifted>.25){sole.multiplyMatrices(root,pose.soles[s.holding]);hand.hold(sole)}
   else{hand.hold();hand.second(seen&&s.holding<0?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt})}
  }
  function scrape(far:number){

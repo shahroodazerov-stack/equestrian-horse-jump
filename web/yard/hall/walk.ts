@@ -153,7 +153,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
  function hold(){
   camera.position.copy(lens.from);camera.fov=lens.fov;camera.lookAt(lens.to);camera.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(camera.quaternion),k=ease(s.film)
-  palm.copy(lens.from).add(cam(mix(.16,.06,k),mix(-.27,-.36,k)+.006*sin(s.sway*2),mix(-.60,-.62,k)))
+  palm.copy(lens.from).add(cam(mix(.16,.06,k),mix(-.215,-.30,k)+.006*sin(s.sway*2),mix(-.60,-.62,k)))
   const far=ring.distanceTo(palm),long=mix(feel.rope,2.1,k);if(far>long)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-long))
   const to=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(to,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
   basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.t,s.tight,0,s.sway)

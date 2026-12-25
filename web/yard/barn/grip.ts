@@ -14,7 +14,7 @@ type Held={palm:readonly [number,number,number],turn:number,pitch?:number,lift:n
 // high the thing stands over the coat, and what the fingers do.
 const held:Record<Tool,Held>={
  dandy:{palm:[-.012,.030,-.006],turn:.20,lift:.046,shapes:{brush:{by:1,round:.030}},what:'brush'},
- body:{palm:[-.004,.024,-.008],turn:.14,lift:.020,shapes:{brush:{by:1,round:.045}},what:'body'},
+ body:{palm:[.004,.0235,-.030],turn:0,lift:.020,shapes:{flat:.72,brush:{by:.28,round:.05}},what:'body'},
  pick:{palm:[.124,.026,0],turn:.10,lift:.004,shapes:{pick:{by:1,round:.012}},what:'fist'},
  hand:{palm:[0,.001,0],turn:0,lift:0,shapes:{flat:1},what:'flat'},
  clip:{palm:[0,.066,-.122],turn:0,pitch:.19,lift:0,shapes:{clip:{by:1,round:.026}},what:'fist'}
@@ -26,7 +26,8 @@ export const roundLeg=(h:Hit|undefined,press:number)=>{if(!h||press<.02||h.regio
 export type Grip=ReturnType<typeof grip>
 export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false}:{few?:boolean}={}){
  const root=new T.Group(),right=arm(world,1,{few}),left=arm(world,-1,{few}),felt=l&&contact(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
- for(const t of ['dandy','body','pick'] as const){const g=thing(t as Thing);g.visible=false;root.add(g);tools.set(t,g)}
+ for(const t of ['dandy','body','pick'] as const){const g=thing(t as Thing);g.visible=false;if(t==='body')g.rotation.y=Math.PI/2+.08 // the hand goes in under the strap from the end
+  root.add(g);tools.set(t,g)}
  let tool:Tool='dandy',clock=0,shapes:Shapes|undefined,what:Lies['what']|undefined
  const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V();let fresh=true
  const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),side:1e9,hoof:0}
@@ -90,11 +91,12 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    const press=(1-up)*(1-away)*.55;left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.35),shapes:{flat:1-.6*up,rest:.6*up},press,seconds:clock})
    felt?.lay(1,{at,to,out,elbow:left.elbow,side:-1,press:press*1.7,what:'flat',hit:up<.1&&away<.1?lies:undefined})
   },
-  // The left hand round the front of a hoof, from below. `inner` is the way to
-  // the middle of the horse.
-  hold(hoof?:T.Matrix4,inner=1){
+  // The left hand round the front of a hoof, from below.
+  hold(hoof?:T.Matrix4){
    if(!hoof){if(other.hoof){other.hoof=0;left.show(false);other.on=0}return}
-   other.hoof=1;at.set(.078,.016,-.004*inner).applyMatrix4(hoof);to.set(0,.10,inner).normalize().transformDirection(hoof);out.set(1,.05,0).normalize().transformDirection(hoof)
+   other.hoof=1;// It comes from the left, whichever foot it is, and the fingers go round the toe to the right.
+   const e=camera.matrixWorld.elements,way=(e[0]*hoof.elements[8]+e[1]*hoof.elements[9]+e[2]*hoof.elements[10])<0?-1:1
+   at.set(.070,.014,-.022*way).applyMatrix4(hoof);to.set(.18,.06,way).normalize().transformDirection(hoof);out.set(1,.05,-.18*way).normalize().transformDirection(hoof)
    left.show(true);left.lay({at,to,out,shoulder:shoulderAt(camera,-1,at,shoulder),body:chestAt(camera,-1,body),shapes:{under:{by:1,round:.055}},press:.8,seconds:clock});felt?.lay(1)
   },
   dispose(){world.remove(root);right.dispose();left.dispose();felt?.dispose()}

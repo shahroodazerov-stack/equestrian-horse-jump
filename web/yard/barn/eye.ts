@@ -22,7 +22,7 @@ export function eye(seed=1){
   get state(){return s},
   // The lens of the scene comes in, and goes out as a head carries it. `hand` is
   // what the hand touches, `mind` how much one looks at it, `still` rests it all.
-  see(dt:number,lens:Lens,o:{hand?:T.Vector3,mind?:number,still?:boolean,much?:number}={}):Lens{
+  see(dt:number,lens:Lens,o:{hand?:T.Vector3,mind?:number,still?:boolean,much?:number,face?:T.Vector3,turns?:number}={}):Lens{
    const {hand,mind=1}=o;ahead.subVectors(lens.to,lens.from);const far=ahead.length();ahead.divideScalar(far);right.set(-ahead.z,0,ahead.x).normalize()
    // Sharp is what the hand touches. The eye needs a moment to get there.
    const want=hand&&mind>.01?mix(far,hand.distanceTo(lens.from),mind):lens.focus??far;s.focus=fresh?want:s.focus+(want-s.focus)*(1-exp(-dt*5));lens.focus=s.focus
@@ -42,6 +42,8 @@ export function eye(seed=1){
    lens.roll=much*clip(feel.roll*.62*settle+.0016*s.going*sin(step),-feel.roll,feel.roll)
    // The head goes where the hand is going, before the body does.
    away.set(0,0,0);if(hand)away.subVectors(hand,lens.to).multiplyScalar(mind).clampLength(0,.55)
+   // Up to his face when he has something to say.
+   if(o.face&&o.turns)away.lerp(was.subVectors(o.face,lens.to).clampLength(0,.8),clip(o.turns)*.75)
    look.lerp(away,fresh?1:1-exp(-dt*1.9));lens.to.addScaledVector(look,feel.leads*much*far/max(.4,far));lens.from.addScaledVector(right,feel.lean*much*look.dot(right));lens.from.y+=feel.lean*much*min(.25,look.y);void sign
    fresh=false;return lens
   }

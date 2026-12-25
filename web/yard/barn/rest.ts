@@ -13,6 +13,7 @@ import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import {breath} from './breath'
 import {box,type Box} from './door'
+import {eye as eyeOf} from './eye'
 import {grip} from './grip'
 import type {Hand} from './input'
 import {asleep,down,flat as prone,lie,square,wakes,type Rise} from './lying'
@@ -53,7 +54,7 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
  for(const q of b.root.children)q.traverse(m=>{m.castShadow=false})
  l.material.specularIntensity*=.6;dull(l.mane,.10)
  const bed=bedding(o.finds,few);b.root.add(bed.root)
- const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few}),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
+ const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few}),head=eyeOf(7),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
  const open_=1.35*metered(o.look)
  const s={t:0,came:0,pace:0,run:0,nerve:0,rise:-1,stood:lies?0:1,hand:0,laid:0,glare:0,breath:.4,shook:9,off:0,out:1,gone:false,chews:0,told:false,woke:sleeps?0:1}
  const said=new Set<RestSay>(),tell=(k:RestSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
@@ -65,14 +66,14 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   if(pose&&u>0){spare.copy(face).lerp(lies?b.at(.0,.62,-1.55):b.at(.0,1.30,-1.6),mix(lies?.42:.34,.16,tall));lens.to.lerp(spare,u*.8);if(lies)lens.to.y+=.05*u}
   if(s.stood>0&&lies)lens.to.y+=.80*ease(s.stood)
   lens.fov=mix(mix(43,64,tall),mix(lies?49:46,66,tall),u)+(lies?11*ease(s.stood):5)
-  if(!still){lens.from.add(spare.set(.006*sin(n*.71),.005*sin(n*1.13+1),.006*sin(n*.57+2)));lens.from.y+=.012*sin(s.off*7.4)*clip(s.pace*2)}
+  void n
   lens.focus=pose?lens.from.distanceTo(face)+.10:undefined;lens.bright=open_
  }
  function tick(dt:number,h:Hand,w:number,H:number,still:boolean){
   s.t+=dt;s.shook+=dt;stamp++;s.out=clip(s.out+(s.gone?-dt/.14:dt/.3));aisle.intensity=moon*(1+.9*(1-s.out))
   // Whoever goes on without a stop goes faster and faster.
   const goes=h.down&&s.out>.5&&s.came<1;s.run=goes?s.run+dt:max(0,s.run-dt*2.5);const want=goes?mix(feel.hurry[0],feel.hurry[1],ease(s.run/3)):0;s.pace+=(want-s.pace)*min(1,dt*5);s.off+=s.pace*dt;s.came=clip(s.came+s.pace*dt/feel.far*1.4)
-  view(w,H,still);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  view(w,H,still);head.see(dt,lens,{...(s.hand>.02?{hand:neck}:{}),mind:s.hand*.35,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   // The torch goes where the hand points, and a hand is never quite still.
   const at_=h.on?h:{x:.1,y:lies?-.55:-.30};now.x+=(clip(at_.x,-.95,.95)-now.x)*min(1,dt*7);now.y+=(clip(at_.y,-.95,.95)-now.y)*min(1,dt*7)
   ray.setFromCamera(new T.Vector2(now.x+(still?0:.010*sin(s.t*1.3)),now.y+(still?0:.012*sin(s.t*1.7+1))),c);const d=ray.ray.direction,floor=d.y<-.02?(.12-lens.from.y)/d.y:9,far=min(floor,2.6);aim.copy(lens.from).addScaledVector(d,far)

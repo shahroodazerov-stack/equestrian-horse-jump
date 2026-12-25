@@ -224,7 +224,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(work){
    // When it is over the hand goes down and one looks at the horse.
    prizes?.step(dt);const end=work.over>0;if(end)work.over+=dt
-   work.scene.step(dt,end?{x:.98,y:-.98,down:false,on:false}:h,w,H);listen(dt);return
+   work.scene.step(dt,end?{x:.98,y:-.98,down:false,on:false}:h,w,H,calm);listen(dt);return
   }
   if(!stall)return
   view(dt,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()

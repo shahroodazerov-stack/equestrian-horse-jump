@@ -18,7 +18,7 @@ export function ropeHands(world:T.Object3D,camera:T.PerspectiveCamera,few=false)
    to.setFromMatrixColumn(frame.matrix,0);thumb.setFromMatrixColumn(frame.matrix,1);out.crossVectors(to,thumb);at.set(-.013,0,.007).applyMatrix4(frame.matrix)
    right.lay({at,to,out,shoulder:shoulderAt(camera,1,at,shoulder),body:chestAt(camera,1,body),shapes:{rope:{by:1,round:.0085}},press:mix(.35,1,tight),seconds:time})
    // The left one swings against the step and follows a little late.
-   cam(-.20+.006*sin(sway),-.335-.34*gone+.010*sin(sway+1.2),-.50,want).add(camera.position);if(fresh||lag.distanceTo(want)>.5)lag.copy(want);lag.lerp(want,.30);fresh=false
+   cam(-.155+.006*sin(sway),-.225-.34*gone+.008*sin(sway+1.2),-.52,want).add(camera.position);if(fresh||lag.distanceTo(want)>.5)lag.copy(want);lag.lerp(want,.30);fresh=false
    cam(.62,.16,-.76,to).normalize();cam(-.16,.90,.30,thumb);thumb.addScaledVector(to,-thumb.dot(to)).normalize();out.crossVectors(thumb,to)
    left.lay({at:lag,to,out,shoulder:shoulderAt(camera,-1,lag,shoulder),body:chestAt(camera,-1,body),shapes:{rope:{by:1,round:.010}},press:.35,seconds:time})
    a.copy(lag).addScaledVector(to,.017).addScaledVector(out,-.013);b.copy(a).addScaledVector(thumb,-.034);a.addScaledVector(thumb,.044)
