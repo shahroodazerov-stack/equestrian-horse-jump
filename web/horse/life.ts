@@ -137,7 +137,9 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  const ago=(type:number,nth=0)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]||nth-->0))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
  way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
  // What the clock of the ground lacks after a landing: jump/landing.ts.
- way.touched=0
+ // In the air: the seconds between the landing before and this take-off.
+ way.touched=0;way.stood=Infinity
+ if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l)way.stood=(off.tick-l.tick)/120}
  if(version>=strides&&c.mode!==2&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off)way.touched=slack(off.tick,l.tick,s[43])}
  // How long he has stood. The core does not tell, so the last picture of him going does,
  // and one from another moment of the ride says nothing.
