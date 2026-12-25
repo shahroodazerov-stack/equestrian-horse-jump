@@ -57,7 +57,9 @@ body.hc :is(.panel,.home):before{background:#000c}
  :is(.panel,.home):before{background:linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
  .campaign.campaign:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
  .campaign.leaf.leaf:before{background:rgb(var(--night)/.8)}
- .campaign.town.year.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 32vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 46vh,rgb(var(--night)/0) 58vh)}
+ .campaign.panel.atdoor:before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.62) 18vh,rgb(var(--night)/0) 30vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
+ .campaign.town.panel:is(.sunday,:has(.weeksathome,.talk)):before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 40vh,rgb(var(--night)/.78) 48vh,rgb(var(--night)/.5) 56vh,rgb(var(--night)/0) 66vh)}
+ .campaign.town.year.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.7) 14vh,rgb(var(--night)/.62) 31vh,rgb(var(--night)/0) 43vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 46vh,rgb(var(--night)/0) 58vh)}
  .campaign.honours.panel:before{background:rgb(var(--night)/.62)}
  .campaign.atdoor.atdoor:before{background:linear-gradient(180deg,rgb(var(--night)/.7) 0,rgb(var(--night)/.3) 14vh,rgb(var(--night)/0) 24vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 41vh,rgb(var(--night)/.7) 50vh,rgb(var(--night)/0) 64vh)}
  .stage h1,.cover .sheet>header h2{font-size:1.9rem}

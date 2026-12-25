@@ -111,7 +111,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
  .campaign.sunday>.body{justify-content:flex-end}
  .campaign.sunday .rest{margin-bottom:calc(.7*var(--big))}
  .campaign.sunday .rest .best{font-size:1.05rem}.campaign.sunday .rest .best b{font-size:1.24rem}
- .campaign .opens{font-size:1.6rem}
+ .campaign .opens{font-size:1.6rem;margin-top:calc(1*var(--big))}.campaign.podium_ .tell.tell{margin-top:calc(1*var(--big))}
  .campaign .team button{font-size:1.1rem}
  .campaign .team{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--edge))}
  .campaign .bar .actions{max-width:100%;overflow-x:auto;scrollbar-width:none}
