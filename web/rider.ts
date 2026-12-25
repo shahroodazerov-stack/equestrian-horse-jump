@@ -5,12 +5,15 @@ import * as T from 'three'
 import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
 import {hairMaterial,hairFromAfar} from './hair'
-import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {workRider,type Dressed} from './costume/everyday'
+import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,softshell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {endNeck} from './costume/neck'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
+import {faceShadow,noShade} from './faces/face-shadow'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
@@ -23,7 +26,7 @@ type P3=[number,number,number]
 
 // Skin from fair to deep, and with a fraction in between, as in 3.5. The faces carry only what differs from place to
 // place, so each of them can wear each tone.
-const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
+const flesh:P3[]=[[.705,.472,.405],[.63,.402,.338],[.545,.330,.262],[.425,.242,.172],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
 const fleshOf=(skin:string):P3=>{const n=Number(skin),i=Math.floor(n),a=flesh[i]??flesh[2],b=flesh[i+1];return n===i||!b?a:a.map((v,k)=>v*(b[k]/v)**(n-i)) as P3}
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca],
  // Blond that has gone grey, as Halvard has it. The player is not offered it.
@@ -59,7 +62,7 @@ export function loadRider(which:number){
   // that one can be lost. They are the second tone of the hardware, see hardware().
   const bones=[...model,'IronL','IronR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
-  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit)
+  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,cut}
  })
 }
@@ -85,45 +88,51 @@ const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
 const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
-export function rider(asked:number,mode:number,low:boolean,given:Rider){
+export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
- const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
+ const own_=kitOf(asked),show=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
  const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,folds,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
- const xc=mode===2,dressage=mode===1
+ // At home he works in a light jacket. The body protector goes on for every fence in the open.
+ const xc=mode===2,home=!!given.work&&!xc?workRider(show):undefined,kit=home??show,dressage=mode===1&&!home
  const rgb=(h:number)=>new T.Color(h)
  const [hairTone,tip]=(hairs[kit.hair]??hairs.brown).map(rgb),ink=(h:string)=>new T.Color(h)
  // A tailcoat is dark whatever the colours of the yard.
  const coat=ink(kit.jacket)
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
- const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
- const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still()
+ const shirt=xc?silk.clone().multiplyScalar(1.15):home?ink(home.shirt):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
+ const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),shade=noShade()
+ // The sun that has crossed a hair comes out redder than it went in. Even a red head is not as red as that.
+ const brunette=(c:T.Color)=>{const v=.3*c.r+.6*c.g+.1*c.b;return c.clone().lerp(new T.Color(v*1.08,v,v*.90),kit.hair==='auburn'?.28:.45)}
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
-  strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir),
-  hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
-  locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss})
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade}),
+  strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir,shade),
+  hair:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),solid:true,scalp:true,gloss}),
+  locks:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),fine:!low,gloss})
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
+  ['wool',()=>home?softshell(coat,ink(home.side),fit,fit.front):worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
-  ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
+  ...(home?[]:xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
-  ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc,kit.buttons)]]
+  ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc||!!home,kit.buttons)]]
  const bare={value:0},sleeve={bare_:bare},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
- const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc?'silk':'wool',pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
+ const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc||home?'silk':'wool',pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
+ let dark:ReturnType<typeof faceShadow>|undefined
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
   if(single&&low)continue
   const m=new T.SkinnedMesh(parts.get(name)!.geometry,make());m.name='Rider '+name;m.bind(skeleton,new T.Matrix4());m.frustumCulled=false
   // The suit throws the shadow of the whole rider.
   m.castShadow=false;m.receiveShadow=true;if(single)nearOnly(m);root.add(m)
+  // Whichever of the two is drawn first draws the shadow on the face for both.
+  if(!low&&!single)m.onBeforeRender=(r,scene,camera)=>{(dark??=faceShadow({skin:m,suit,head:at.Head,face:V(fit.face),moves,felt,shade})).draw(r,scene,camera)}
  }
  // Frames of the pose in which the clothes were made.
  const q=new T.Quaternion(),e=new T.Euler(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),t=new T.Vector3()

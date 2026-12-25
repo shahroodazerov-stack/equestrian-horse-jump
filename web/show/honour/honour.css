@@ -1,33 +1,39 @@
-/* The words of the prize-giving stand on the picture itself, at the left, and the horses
-   have the rest of it. The place is the largest thing, the names are narrow as on a
-   start list, and only your own row lies on a white board with the red edge. */
+/* The names of the prize-giving, as on every other picture of the broadcast: white on the
+   black board at the left, and your own on the white one with the red edge. */
 .honour{position:absolute;inset:0;pointer-events:none;color:#fff}
-#plate{position:absolute;left:var(--pad,var(--edge));bottom:max(7vh,24px);width:max-content;max-width:min(46em,100vw - 2*var(--pad,var(--edge)) - 8em);font-stretch:80%}
-#plate.dark{color:#111315}
-#plate small{display:block;font-size:max(1.2em,16px);font-weight:650;margin-bottom:.3em}
+#plate{position:absolute;left:var(--pad,var(--edge));bottom:max(6vh,24px);width:max-content;max-width:min(46em,100vw - 2*var(--pad,var(--edge)) - 8em);font-stretch:80%;line-height:1}
+#plate small{display:block;width:max-content;background:var(--plate);font-size:max(1.2em,16px);font-weight:650;padding:.5em .8em}
 #plate i{font-weight:820;font-stretch:112%}
-#plate b{font-size:1.9em;font-weight:700;line-height:1.1}
-#plate span{font-size:1.5em;font-weight:560}
-#plate .fl{width:1.5em;height:1em;margin:0}
-#plate .row{display:grid;grid-template-columns:4em auto minmax(0,auto) 1fr;gap:.7em;align-items:center;padding:.28em .7em .28em 0}
-#plate .row i{font-size:1.5em;grid-column:1}
-#plate .row.me{background:#fff;color:#111315;border-right:.5em solid #c8102e;margin-left:-.8em;padding-left:.8em;width:max-content;max-width:100%}
-#plate .big{display:block;font-size:clamp(5em,12vw,13em);font-stretch:125%;line-height:.86;letter-spacing:-.02em;margin:0 0 .1em -.05em}
-#plate .big+b{display:block;font-size:3em}
-#plate .big+b+span{display:flex;gap:.45em;align-items:center;font-size:2em}
-#plate p{max-width:24em;font-size:max(1.9em,18px);font-weight:650;line-height:1.16;text-wrap:balance;color:inherit}
-#plate p+p,#plate .one+p{margin-top:.35em}
+#plate b{font-weight:780;font-stretch:78%;white-space:nowrap}
+#plate span{font-weight:500;color:var(--soft)}
+#plate .fl{width:1.8em;height:1.2em;margin:0;object-fit:cover}
+#plate .row{display:grid;grid-template-columns:3.1em auto auto minmax(0,1fr);gap:.7em;align-items:center;height:3.5em;padding:0 1.3em 0 1.1em;background:var(--plate)}
+#plate .row+.row{border-top:1px solid var(--line)}
+#plate .row i{font-size:1.4em}
+#plate .row b{font-size:2em}
+#plate .row span{font-size:1.4em}
+#plate .one{display:grid;grid-template-columns:auto auto 1fr;gap:.3em 1.1em;align-items:center;width:max-content;background:var(--plate);padding:.95em 1.6em .95em 1.2em}
+#plate .big{grid-row:1/3;font-size:4.6em;font-stretch:125%;letter-spacing:-.02em;margin-right:.1em}
+#plate .one .fl{grid-row:1/3;width:3.3em;height:2.2em}
+#plate .one b{font-size:2.8em;align-self:end}
+#plate .one span{font-size:1.6em;align-self:start}
+#plate .me{background:#fff;color:#111315;border-right:.5em solid #c8102e}
+#plate .me span{color:#54595f}
+#plate p{width:max-content;max-width:26em;background:var(--plate);font-size:max(1.7em,17px);font-weight:600;line-height:1.2;text-wrap:balance;padding:.6em .8em}
+#plate .one+p{max-width:none;border-top:1px solid var(--line);font-size:max(1.4em,16px)}
 #plate :is(.row,.one):not(.called){visibility:hidden}
 #plate .called,#plate p{animation:named .18s both cubic-bezier(.2,.7,.2,1)}
-@keyframes named{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
-.honour .on{position:absolute;right:var(--pad,var(--edge));bottom:max(4vh,16px);pointer-events:auto;opacity:0;animation:onward .18s 2s forwards}
+@keyframes named{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.honour .on{display:flex;position:absolute;right:var(--pad,var(--edge));bottom:max(4vh,16px);pointer-events:auto;opacity:0;animation:onward .18s 2s forwards}
+.honour .on :is(button,p){min-height:2.3rem;color:#fff;background:var(--plate);--face:#fff;--mark:#0b0c0d}
+/* While you ride the lap: what the leg does now. */
+.honour .on p{display:flex;gap:.6em;align-items:center;padding:0 1em;font-weight:620;border-right:1px solid var(--line)}
 @keyframes onward{to{opacity:1}}
 /* Nobody else talks. */
-#ui[data-page=honour] .here{background:none;color:inherit}
+#ui[data-page=honour] .here{background:var(--plate);color:#fff}
 #ui[data-page=honour] .here:after{display:none}
 #ui[data-page=honour]~.beside,body:has(.honour) .beside{display:none}
-body.hc #plate{background:#000;color:#fff;padding:.6em 1em}
 @media (prefers-reduced-motion:reduce){#plate :is(.called,p){animation:none!important}}
-@media (max-aspect-ratio:1/1){#plate{bottom:calc(max(4vh,16px) + 4.6em);max-width:calc(100vw - 2*var(--pad,var(--edge)))}#plate .row{grid-template-columns:4em auto 1fr}#plate .row span{display:none}#plate b{font-size:1.5em}#plate .big+b{font-size:2.2em}}
+@media (max-aspect-ratio:1/1){#plate{bottom:calc(max(4vh,16px) + 4.6em);max-width:calc(100vw - 2*var(--pad,var(--edge)))}#plate .row{grid-template-columns:3.1em auto 1fr}#plate .row span{display:none}#plate .row b{font-size:1.6em}#plate .big{font-size:3.4em}#plate .one b{font-size:2em}#plate .one span{font-size:1.3em}}
 /* A phone held sideways: the words stay below the horse's head. */
-@media (max-height:480px){#plate{bottom:14px}#plate p{font-size:15px}#plate b{font-size:1.4em}#plate span{font-size:1.1em}#plate .row{padding-top:.12em;padding-bottom:.12em}#plate .row i{font-size:1.1em}#plate .big{font-size:4.6em}#plate .big+b{font-size:1.9em}#plate .big+b+span{font-size:1.4em}}
+@media (max-height:480px){#plate{bottom:14px}#plate p{font-size:15px}#plate .row{height:2.5em}#plate .row b{font-size:1.4em}#plate .row :is(i,span){font-size:1.1em}#plate .one{padding-block:.5em}#plate .big{font-size:3em}#plate .one b{font-size:1.8em}#plate .one span{font-size:1.2em}}

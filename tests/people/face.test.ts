@@ -37,7 +37,8 @@ for(const [name,list] of Object.entries(cases))for(const who of [0,1,2]){
  // Asked in any order, the answer is the same.
  const a=faceAt(scene,700,state(700),who);faceAt(scene,1500,state(1500),who);assert.deepEqual(faceAt(scene,700,state(700),who),a)
 }
-// Up to a fence and over it: lips parted on the way, closed as the ground is left.
+// Up to a fence and over it: the lips stay closed on the way, or teeth show between them from
+// below, and press as the ground is left.
 {
  const [x,y]=schooling.g[first].p,off=2000;let before:Face|undefined,open=0
  for(let n=1500;n<off+240;n++){
@@ -45,7 +46,7 @@ for(const [name,list] of Object.entries(cases))for(const who of [0,1,2]){
   const f=faceAt({events:told as Scene['events'],c:schooling,version:22},n,s,1);if(before)for(const k of keys){const d=Math.abs((f[k] as number)-(before[k] as number));if(k==='close')assert(d<.32);else if(d>most){most=d;where='a fence '+k+' at '+(n-off)}}
   open=Math.max(open,n<off?f.jaw:0);if(n===off+20)assert(f.press>.35&&f.jaw<.05,'no effort in the air');if(n>off-210&&n<off)assert(!f.blinks,'a blink before the fence at '+(n-off));before=f
  }
- assert(open>.03&&open<.12,'lips on the way '+open)
+ assert(open<.01,'lips on the way '+open)
 }
 assert(most<.16,`${where} leaps by ${most.toFixed(2)} in one tick`)
 // Joy: the eyes come well before the mouth, the mouth is not even, and both stay a while.

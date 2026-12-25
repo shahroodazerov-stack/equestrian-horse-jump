@@ -9,6 +9,9 @@ import {look as grade} from '../../web/broadcast'
 import {travel} from '../../web/travel'
 import {hang} from '../../web/wardrobe'
 import {nearSettled} from '../../web/near-trees'
+import {prizeFace} from '../../web/faces/prize'
+import {loadRider} from '../../web/rider'
+import {kitOf} from '../../web/people/ride-rivals'
 import {relief} from '../../web/wild-relief'
 import {courseAt,visit,tracks,stops} from '../../content/circuit'
 import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
@@ -29,7 +32,7 @@ import {told} from '../../web/people/crowd-mood'
 import {tellOf} from '../../web/people/feature'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={scene?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={scene?:string[],prize?:number[],who?:number,course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -112,7 +115,7 @@ export async function open(canvas:HTMLCanvasElement){
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
   const hour=ask.hour;yard.read=hour?()=>({at:hour[0],wet:hour[1]??0,week:hour[2]??19,seed:4,horses:[]}):undefined
-  const next=[ask.course,hour,site,night,evening,mount,ring,low,rich,ask.weather,ask.turn,ask.rider,ask.saved?.id,round,way.preset].join()
+  const next=[ask.course,hour,site,night,evening,mount,ring,low,rich,ask.weather,ask.turn,ask.rider,ask.saved?.id,round,way.preset,ask.who].join()
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
@@ -127,6 +130,8 @@ export async function open(canvas:HTMLCanvasElement){
     const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4,hour=14]=ask.weather??[],[from,to,then=0,clouds=then?1:.4]=ask.turn??[]
     place={...place,conditions:{seed:7,hour,cloud,rain,wet,mist,wind:[wind,.6],...(ask.turn?{change:{from,to,rain:then,cloud:clouds}}:{})}}
    }
+   // Somebody else in the saddle. The three rivals are not loaded with the game.
+   if(ask.who!==undefined){await loadRider(ask.who);place={...place,entry:{mount,rider:ask.who,name:kitOf(ask.who)?.name??'',team:kitOf(ask.who)?.team??'NED',horse:''}}}
    await travel(place)
    lap('load the venue')
    view.prepare(place,mount%3,low,rich&&!low,false,preset)
@@ -192,6 +197,8 @@ export async function open(canvas:HTMLCanvasElement){
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
   const own=(view.actor as any).way;if(own&&!ask.feel)own.ride=run.rec
+  // The face of the prize-giving: place, and seconds since the name fell.
+  if(ask.prize)view.actor.root.userData.mien=prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??'');else delete view.actor.root.userData.mien
   // A still, however few frames it gathers.
   view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)

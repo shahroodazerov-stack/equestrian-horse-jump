@@ -33,7 +33,8 @@ export function thrifty(root:T.Object3D){
    g.index=on?lite:full;g.drawRange.count=on?short:count
   }
   o.onBeforeShadow=()=>use(true)
-  o.onBeforeRender=()=>use(brief)
+  // A mesh may have work of its own before it is drawn: the skin of a face draws its shadow then.
+  const own=o.onBeforeRender;o.onBeforeRender=function(...all){own.apply(this,all);use(brief)}
   o.onAfterShadow=o.onAfterRender=()=>use(false)
  })
 }

@@ -17,17 +17,18 @@ import {coreOf,newest} from '../riding-core'
 import {Run} from '../run'
 import {empty} from '../sim'
 import {canter} from '../stride'
+import * as arrival from '../show/arrival/play'
 import {welcome} from '../show/ring/welcome'
 import {ui} from '../ui'
 import {heightOn} from '../wild-relief'
 import {boards,courseLine,place,raise,type Board} from './before-line'
 import {down,drift,lasts,standOf,type Stand,type V3} from './before-view'
 import {deciders} from './gate'
-type Place={c:Course,horse:number,run:Run,stand:Stand,win:{w:number,h:number},line?:ReturnType<typeof courseLine>,list:Board[],lifts:number[],at:number,carry:number,shown:number,drawn:number,ready?:ReturnType<typeof firstView>,on:boolean}
+type Place={c:Course,horse:number,run:Run,rest:Float32Array,stand:Stand,win:{w:number,h:number},line?:ReturnType<typeof courseLine>,list:Board[],lifts:number[],at:number,carry:number,shown:number,drawn:number,ready?:ReturnType<typeof firstView>,on:boolean}
 let now:Place|undefined
 // The arena that is built and has been seen, so that a page that comes back does
 // not begin with the still again.
-let built:{c:Course,horse:number}|undefined
+let built:{c:Course,horse:number,scene:unknown}|undefined
 const eye=new PerspectiveCamera(44,1,.3,1800)
 const floorOf=(c:Course)=>c.mode===2?(x:number,v:number)=>heightOn(c,x,v):()=>0
 const calm=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -35,7 +36,8 @@ const calm=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').ma
 export const trial={skip:0}
 const draws=2.5 // seconds for the line from start to finish
 export const alive=()=>!!now?.on
-export const standsBuilt=()=>built?.c===app.course&&built.horse===app.horse
+// Another page may have had its own place built since.
+export const standsBuilt=()=>built?.c===app.course&&built.horse===app.horse&&built.scene===app.view.scene
 // The way that is shown: what was planned, or the suggested one. A dressage test
 // goes over itself all the time, so there only its first figures.
 function wayOf(c:Course){
@@ -62,8 +64,8 @@ export function raiseCrane(){
  app.view.land.board('0.00','0',boardLine(),tr`NEXT   1`)
  const version=newest(c.mode),win={w:innerWidth,h:innerHeight}
  const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c),things:app.view.things})
- now={c,horse,run,win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
- built={c,horse}
+ now={c,horse,run,rest:run.s.slice(),win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
+ built={c,horse,scene:app.view.scene}
  lay(now)
 }
 function look(e:Stand,near=.3){
@@ -90,26 +92,30 @@ function put(p:Place,e:Stand){
 export function frame(time:number,dt:number){
  const p=now;if(!p||document.hidden)return
  // The first picture is on its way to the screen. Until then the still stands.
- if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on){p.on=true;app.audio.clear();label();ui.querySelector('.before')?.classList.add('alive')}}
+ if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on){p.on=true;app.audio.clear();arrival.begin({stand:p.stand,aspect:p.win.w/p.win.h,floor:floorOf(p.c)});label();ui.querySelector('.before')?.classList.add('alive')}}
  const gap=app.cfg.fps?[0,1000/60,25,1000/30][app.cfg.fps]-1.5:0
  if(time-p.drawn<gap)return
  if(innerWidth!==p.win.w||innerHeight!==p.win.h){quality();p.win={w:innerWidth,h:innerHeight};p.stand=standOf(p.c,innerWidth/innerHeight,floorOf(p.c));const s=p.shown;lay(p);p.shown=s;label()}
  const step=Math.min(dt,.05)+trial.skip
  p.carry+=step*120;for(;p.carry>=1;p.carry--)p.run.step(empty(),()=>{})
- if(p.on){p.at+=step;p.shown=Math.min(1,p.shown+step/draws)}
- const e=calm()?p.stand:drift(p.stand,p.at),k=p.shown
+ // Whoever is here for the first time sees the place before the letters come.
+ const first=p.on?arrival.picture(step):undefined
+ if(p.on&&!first){p.at+=step;p.shown=Math.min(1,p.shown+step/draws)}
+ const e=first??(calm()?p.stand:drift(p.stand,p.at)),k=p.shown
  p.line?.draw(k*k*(3-2*k))
- look(e);show(p,step);p.drawn=p.on?time:p.drawn+1
- if(p.on)put(p,e);else p.ready=firstView(app.view.r)
- if(p.on){app.audio.loop(false,p.run.s,false,p.c);welcome.step?.(p.at)}
+ if(p.line)p.line.mesh.visible=!first
+ look(e,first?.06:.3);show(p,step,first);p.drawn=p.on?time:p.drawn+1
+ if(p.on){if(!first)put(p,e)}else p.ready=firstView(app.view.r)
+ if(p.on){app.audio.loop(false,p.run.s,false,p.c);welcome.step?.(arrival.gone()+p.at)}
 }
-const show=(p:Place,dt:number)=>{
- const s=p.run.s,r=p.run
- app.view.lend(eye,{focus:Math.hypot(eye.position.x-s[1],eye.position.y,eye.position.z+s[2]),aperture:0,travel:undefined})
+const show=(p:Place,dt:number,first?:{focus:number,open:number})=>{
+ const s=first?arrival.behind(p.run.s,p.rest,floorOf(p.c)):p.run.s,r=p.run
+ app.view.lend(eye,{focus:first?.focus??Math.hypot(eye.position.x-s[1],eye.position.y,eye.position.z+s[2]),aperture:(first?.open??0)*Number(app.cfg.depth),travel:undefined})
  app.view.draw(s,dt,s[0]/120,0,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,r.prepared,r.leanAt(s),r.lookAt(s),r.rec.version,r.travelAt(s),r.shoesAt(s),r.rails)
 }
 // Another page, or the ride.
 export function strike(){
+ arrival.finish()
  if(!now)return
  if(now.on)app.audio.clear()
  now.ready?.dispose();now.line?.dispose();now=undefined;marks=[];app.view.lend()
@@ -120,6 +126,7 @@ type Flight={from:Stand,line?:Place['line'],still?:Place,t:number,begun:boolean,
 let flight:Flight|undefined
 // Called before the page of the ride is made: what is up there now goes along.
 export function hold():Flight{
+ arrival.finish()
  const p=now,c=app.course,aspect=innerWidth/innerHeight,f:Flight={from:p?.on&&!calm()?drift(p.stand,p.at):standOf(c,aspect,floorOf(c)),t:0,begun:false,held:true}
  if(p?.on){f.line=p.line;f.still=p;p.line=undefined;now=undefined;marks=[];app.view.lend()}
  return f

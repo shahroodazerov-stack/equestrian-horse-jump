@@ -46,6 +46,9 @@ export type State={
  horse:number
  disc:number
  rehearsal:boolean
+ // The lap of honour while the player rides it. The keys are the reins then, on the page of
+ // the prize-giving, and app.run stays the round that was scored.
+ lap:Run|undefined
  round:Session|undefined
  run:Run
  cam:number
@@ -143,6 +146,7 @@ export const app:State={
  horse:0,
  disc:0,
  rehearsal:false,
+ lap:undefined,
  round:undefined,
  run:undefined!,
  cam:0,

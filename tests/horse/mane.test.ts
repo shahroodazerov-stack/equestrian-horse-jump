@@ -52,7 +52,8 @@ for(const mount of [2,4]){
   const first=Float32Array.from(m.points);pose(3);m.set(700,3,0);pose(0);m.set(600,14,0)
   assert.ok(first.every((v,i)=>v===m.points[i]),'the mane remembers across a seek');assert.ok(first.every(Number.isFinite))
   assert.ok(fly<lie-.02*crest,'it does not stream')
-  assert.ok((m.hairs.geometry as T.InstancedBufferGeometry).instanceCount*m.hairs.geometry.index!.count/3<=125000)
+  // The index holds the strands twice, with all joints and with fewer for farther away. The range says which are drawn.
+  assert.ok((m.hairs.geometry as T.InstancedBufferGeometry).instanceCount*m.hairs.geometry.drawRange.count/3<=125000)
   console.log(mount,style,rows,'locks, in the neck',still.map(v=>+v.toFixed(4)),worst.map(v=>+v.toFixed(4)),'ends move, mm in 1/60 s',+(1e3*dart).toFixed(1),'folded',+fold.toFixed(4),'ends behind the roots',(lie/crest).toFixed(3),(fly/crest).toFixed(3))
  }
 }

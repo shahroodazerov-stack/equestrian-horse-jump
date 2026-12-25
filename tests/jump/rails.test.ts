@@ -10,5 +10,5 @@ for(const seed of [1,2,3]){const run=ridden({rider:'near',seed,site:5,tall:150,m
 const clean=all.filter(b=>!b.said),hit=all.filter(b=>b.said)
 console.log(`${clean.length} jumps without a touch, the nearest leg ${(100*Math.min(...clean.map(b=>b.gap))).toFixed(1)} cm from the rail. ${hit.length} with one, the lightest ${(100*Math.max(...hit.map(b=>b.gap))).toFixed(1)} cm into it`)
 assert(clean.length>5&&hit.length>2)
-for(const b of clean)assert(b.gap>-.065,`fence ${b.fence} is clear, but the ${b.where} is cut`)
+for(const b of clean)assert(b.gap>-.045,`fence ${b.fence} is clear, but the ${b.where} is cut`)
 for(const b of hit)assert(b.gap<0,`fence ${b.fence} was touched, but no leg reaches it`)

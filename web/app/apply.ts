@@ -9,7 +9,12 @@ import {input} from './input'
 import {app} from './state'
 import {presetOf,sharpness} from '../view/presets'
 import {simpler} from '../view/auto'
-export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast(tr`Not saved. Export the save in Settings before you close the page.`)})}
+import {windows} from './windows'
+export const other=windows(typeof window==='undefined'||!('BroadcastChannel' in window)?undefined:new BroadcastChannel('showjumper'))
+export function persist(){
+ if(other.behind()){toast(tr`Not saved. The game has gone on in another window. Reload this one to go on from there.`);return}
+ mirror('progress',app.disk);save(app.disk).then(other.saved,()=>{app.storeOK=false;toast(tr`Not saved. Export the save in Settings before you close the page.`)})
+}
 export function settings(){
  input.cfg=app.cfg;app.audio.set(app.cfg)
  if(app.view)Object.assign(app.view.optics,{blur:app.cfg.blur,shake:app.cfg.shake,depth:Number(app.cfg.depth)})
