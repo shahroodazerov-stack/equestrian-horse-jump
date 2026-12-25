@@ -15,7 +15,10 @@ export type Duel={setup:Setup,order:[Who,Who],turn:Who,done:[Ride?,Ride?],wins:[
 export const heights=[100,110,120,130,140,150]
 // About fifty seconds: long enough for a mistake, short enough for the one who waits.
 const courseFor=(q:Setup,who:Who)=>visit(raised(coursesAt(q.site)[1],q.tall),q.site,q.sides[who].horse,stops[q.site].sand)
-export const begin=(setup:Setup):Duel=>({setup,order:[0,1],turn:0,done:[],wins:[0,0],round:1,course:courseFor(setup,0)})
+export const begin=(setup:Setup,first:Who=0):Duel=>({setup,order:[first,first?0:1],turn:0,done:[],wins:[0,0],round:1,course:courseFor(setup,first)})
+// A match goes to the first with three rounds: about a quarter of an hour, and the one behind can still come back.
+export const enough=3
+export const champion=(d:Duel):Who|undefined=>d.wins[0]>=enough?0:d.wins[1]>=enough?1:undefined
 export const saddle=(d:Duel):Who=>d.order[d.turn]
 const cents=(t:number)=>Math.round(t*100)
 // Below 0 when `a` was better: home before not home, then the faults, then the time as it stands on the board.

@@ -16,7 +16,7 @@ import {plainName} from '../../content/wardrobe'
 import {headOf} from '../portraits'
 import {lookOf} from '../wardrobe'
 import {presetAids,sets,type Preset} from './aids'
-import {begin,heights,next,other,put,restored,saddle,winner,type Setup,type Who} from './duel'
+import {begin,champion,enough,heights,next,other,put,restored,saddle,winner,type Setup,type Who} from './duel'
 import type {Row,Standing} from './finish-words'
 import {lend} from './ladder-page'
 import {rider} from './names'
@@ -38,7 +38,7 @@ const chips=()=>{const q=chosen();return primary('duel-ride',tr`Ride`)+btn('duel
 const ground=(site:number)=>groundOf(String(site),0,gateOf(String(site)))
 export function duelPage(){
  page('duel');const q=chosen()
- ui.innerHTML=`<div class="cover stage panel duelpage">${ground(q.site)}<header><h1>${tr`Two riders`}</h1><p>${tr`In turns over one jump-off. The horse of the first rides beside the second.`}</p></header>
+ ui.innerHTML=`<div class="cover stage panel duelpage">${ground(q.site)}<header><h1>${tr`Two riders`}</h1><p>${tr`In turns over one jump-off, first to three rounds. The horse of the first rides beside the second.`}</p></header>
  <div class="sides">${line(0)}${line(1)}</div>
  <footer class="bar"><div class="actions">${chips()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
  ui.querySelectorAll<HTMLInputElement>('.sides input').forEach((e,i)=>e.addEventListener('input',()=>{const n=plainName(e.value);chosen().sides[i as Who].name=n||tr`Rider ${i+1}`;keep()}))
@@ -61,6 +61,8 @@ function ride(first:boolean){
  const card=document.getElementById('card');if(card)card.hidden=false
 }
 on('duel-ride',()=>{app.duel=begin(structuredClone(chosen()));ride(true)})
+// Who has won the match goes first in the next one too.
+on('duel-again',()=>{if(app.duel){app.duel=begin(app.duel.setup,champion(app.duel));ride(true)}})
 on('duel-next',()=>{if(app.duel){next(app.duel);ride(false)}})
 // The one who has ridden comes as a guest of the one who rides: his horse, his time, the gap at each fence.
 bring((c:Course):Guest|undefined=>{
@@ -76,12 +78,15 @@ export function ridden(r:Ride){put(app.duel!,r)}
 // What the page after the ride says in place of a class.
 export type Two={big?:string,sum:string,gain:string,at?:Standing,note:string,row:[Offer,...Offer[]]}
 export function twoWords():Two{
- const d=app.duel!,[a,b]=d.setup.sides.map(q=>q.name),me=saddle(d),won=winner(d),score=tr`${a} ${d.wins[0]}, ${b} ${d.wins[1]}`
- if(won===undefined)return {sum:'',gain:'',note:d.round>1?score:'',row:[{act:'duel-next',text:tr`${d.setup.sides[me?0:1].name} rides`}]}
+ const d=app.duel!,[a,b]=d.setup.sides.map(q=>q.name),me=saddle(d),won=winner(d),[most,least]=[Math.max(...d.wins),Math.min(...d.wins)]
+ // How the match stands. Before the second round there is nothing to tell but the rule.
+ const score=!most?tr`First to three rounds wins the match.`:least===enough-1?tr`Level at ${most}. The next round decides.`:most===least?tr`Level at ${most}. First to three.`:tr`${d.wins[0]>d.wins[1]?a:b} leads ${most} to ${least}. First to three.`,all=champion(d)
+ if(won===undefined)return {sum:'',gain:'',note:score,row:[{act:'duel-next',text:tr`${d.setup.sides[me?0:1].name} rides`}]}
  const [x,y]=won===1?[d.done[1]!,d.done[0]!]:[d.done[0]!,d.done[1]!],r=x.result,s=y.result
  const by=won<0?'':s.status!==1?tr`the only one home`:s.score!==r.score?tr`by ${+(s.score-r.score).toFixed(2)} faults`:tr`by ${(s.time-r.time).toFixed(2)} s`
  const best=won<0?'':d.setup.sides[won as Who].name,l=his()!,look=lookOf(app.horse),own:Line={name:d.setup.sides[me].name,team:look.rider.team,horse:look.horse.name,faults:app.lastResult.result.score,time:app.lastResult.result.time,you:true,...(app.lastResult.result.status===1?{}:{out:true})}
  const rows=ranked([l,own]).map((q,i):Row=>({place:q.out?0:won<0?1:i+1,team:q.team,name:q.name,horse:q.horse,faults:q.out?undefined:q.faults,time:q.out?undefined:q.time,off:false,you:q.you,...(q.out&&!q.you?{status:d.done[me?0:1]!.result.status}:{})}))
+ if(all!==undefined)return {big:best,sum:tr`wins ${most} to ${least}`,gain:by,at:{waiting:false,open:false,rows},note:tr`${best} goes first in the next match.`,row:[{act:'duel-again',text:tr`New match`},{act:'duel',text:tr`Change riders`}]}
  return {big:best||tr`Level`,sum:by,gain:score,at:{waiting:false,open:false,rows},note:best&&tr`${best} goes first in the next round.`,row:[{act:'duel-next',text:tr`Next round`},{act:'duel',text:tr`Change riders`}]}
 }
 onScreen('duel',{open:duelPage,frame:(t,dt)=>screenOf('home')?.frame?.(t,dt)})
