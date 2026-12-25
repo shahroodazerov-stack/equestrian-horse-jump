@@ -26,7 +26,7 @@ export function dimness(r:Pick<Relief,'chart'|'cx'|'cz'|'x0'|'z0'>){
 }
 // How far the lens opens in the deepest wood: times the light, stops for the shade alone, and how much higher the
 // darkest shade lies. `from` and `to` say how dim it is where that begins and where it is done.
-export const lids={from:.26,to:.62,open:.24,fill:.62,toe:.60,black:.46,ahead:7}
+export const lids={from:.26,to:.62,open:.20,fill:.50,toe:.48,black:.22,ahead:7}
 // How much of that a land needs. Sand and the stony floor of an olive grove throw the light back up: there it is never dark.
 export const need:Record<string,number>={shore:.12,lavender:.25,blossom:.55,alps:.80,jungle:.90}
 export type Opened=Pick<Mood,'open'|'fill'|'toe'|'punch'>
