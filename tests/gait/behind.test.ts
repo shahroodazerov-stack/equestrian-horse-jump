@@ -6,8 +6,8 @@ import {seen,strides,type Line} from '../../tools/gait/body'
 import {ridden} from '../../tools/shoot/scripted'
 
 const mean=(l:readonly number[])=>l.reduce((a,b)=>a+b,0)/l.length,deg=180/Math.PI
-// Of seven courses on riding 33 this is one with long and short strides, see `ridden`.
-const run=ridden({rider:'good',site:12,seed:3,horse:3,tall:140}),at=await seen(run,{style:3}),all:Line[]=[]
+// Of seven courses on riding 33 this, as it was before its own was drawn, is one with long and short strides, see `ridden`.
+const run=ridden({rider:'good',site:12,seed:3,horse:3,tall:140,before:true}),at=await seen(run,{style:3}),all:Line[]=[]
 for(let t=700;t<run.rec.ticks;t+=3)all.push(at(t))
 const flat=strides(all).filter(l=>l[0].gait===3&&l.every(q=>q.air<0&&(q.left<0||q.left>1.2)))
 const of=(l:Line[],f:(q:Line)=>number)=>mean(l.map(f)),v=(l:Line[])=>of(l,q=>q.v),turn=(l:Line[])=>of(l,q=>q.turn)

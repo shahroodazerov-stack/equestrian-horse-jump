@@ -12,7 +12,7 @@ import {existsSync} from 'node:fs'
 import type {Print} from '../../web/career/photos/store'
 
 let spoken=0,dreamt=0,won=0,wrong=0
-for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['weak',3]] as const){
+for(const [level,seed] of [['fair',3],['strong',2],['strong',7],['weak',2]] as const){
  const run=telling({level,seed,seasons:5}),m=run.memory,list=ways(m)
  for(const [i,w] of list.entries()){
   ok.ok(!i||list[i-1].to<=w.to,'In the order in which they came')

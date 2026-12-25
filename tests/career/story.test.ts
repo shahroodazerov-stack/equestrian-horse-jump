@@ -333,6 +333,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   brings('cametrue',m,now({...o,where:'after'}),[true_]);ok.ok(!candidates(m,now({...o,where:'gate'})).some(t=>t.scene==='theday'),'And not again')
  }
 }
+{ // What was said about you and Halvard has come true.
+ const m=memory();m.dream='best';round(m,{week:8,place:'rome'});m.facts.push({k:'vow',at:stamp(1,14),id:1,to:'hanneke',what:'best',until:stamp(3,49)},{k:'kept',at:stamp(1,27),vow:1});m.next=2
+ brings('cametrue',m,now({where:'after',week:27,show:{place:'rome',level:2},cls:{cls:'grandprix',tall:140,stage:0}}),[2])
+}
 { // A winter with a year behind it.
  const oxer={n:3,kind:'oxer' as const},two=(a:number,b:number)=>{const m=memory();for(const [s,down] of [[1,a],[2,b]] as const)for(let i=0;i<9;i++)result(m,round(m,{season:s,week:4+i*4,place:'rome',...(i<down?{faults:4,rails:[oxer]}:{})}),{pos:5});return m}
  for(const [a,b,take] of [[8,3,0],[3,8,1],[5,5,2]] as const)brings('poles',two(a,b),now({season:2,where:'winter',week:50}),[take])
