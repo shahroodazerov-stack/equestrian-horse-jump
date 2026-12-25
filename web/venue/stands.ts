@@ -38,9 +38,12 @@ import {coldDish,daylightBank} from '../reflector'
 import {bookings} from '../season'
 import {lowerTier,reservation,tierSeat,visitors} from '../seating'
 import {Bay,Patron,terraces} from '../terrace'
+import type {Parts} from '../view/parts'
 import {cabinet,scoreOffset,timingEnd} from '../timing'
 import {illumination} from './illumination'
 import {cells,cos,gold,instances,metal,navy,pi,plane,sin,stone,stripe,white} from './kit'
+// A large building gives way between its pieces (view/parts.ts).
+const inPieces=(work:unknown):work is Parts<unknown>=>typeof (work as Parts<unknown>|undefined)?.next==='function'
 export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
  const dress=c.mode===1,ring=floorOf(c),z0=dress?-30:0,W=dress?20:ring.half+1,L=dress?40:ring.south+1,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
@@ -55,7 +58,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs,bays)
  yield
  // The buildings that stand in this place alone.
- if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,evening:c.circuit?.hour==='evening',trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
+ if(!dress){const work=settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,evening:c.circuit?.hour==='evening',trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays});if(inPieces(work))yield* work}
  yield
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,edge=sideOf(ring,side),w=dress?long?L:W:edge.half,d=dress?long?W:L:edge.d

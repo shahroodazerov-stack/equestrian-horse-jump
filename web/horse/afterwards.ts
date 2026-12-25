@@ -27,7 +27,7 @@ export function rejoice(m:Mood,t:number,joy:Joy,speed:number,w=1,carries=.6,beat
  if(kind==='spent'){
   // The reins go long, and he takes all of it as soon as he need not canter any more.
   const low=w*size*smooth((t-1.4)/2)*(.45+.55*slow)
-  m.neck-=.30*low;m.head+=.10*low;m.heave=Math.max(m.heave,low);m.nostril+=.8*low;m.ears[0]-=.35*low;m.ears[1]-=.35*low;m.clamp+=.2*low
+  m.neck-=.30*low;m.head+=.10*low;m.heave=Math.max(m.heave,low*(.25+.75*winded(t)));m.nostril+=.8*low;m.ears[0]-=.35*low;m.ears[1]-=.35*low;m.clamp+=.2*low
   const blow=low*bell(t-5.3,.09,.45,.5);m.puff+=blow;m.jaw+=.12*blow
   return
  }
@@ -45,11 +45,14 @@ export function rejoice(m:Mood,t:number,joy:Joy,speed:number,w=1,carries=.6,beat
  m.neck+=.13*w*size*bell(after,.14,.05,.35)-.05*shake;m.head+=.12*w*size*bell(after,.12,.04,.30)
  m.tilt+=.13*shake*wag;m.face+=.09*shake*Math.sin(17*after-.9);m.lid+=.4*shake
 }
+// He has jumped twelve fences and more: his flanks go once a second when he comes back to a walk, and it takes him
+// two minutes until one no longer sees it.
+export const winded=(t:number)=>Math.exp(-Math.max(0,t-14)/50)
 // It is over, and the rein goes long. He takes it out of the hand bit by bit, nose forward and down, blows out all the air
 // he has, long, and shakes the bit about once. Walking, and not before he has come back to it.
 function blows(m:Mood,t:number,w:number,size:number,side:number){
  const long=w*smooth((t-4.4)/1.8),out=w*bell(t-5.9,.12,.95,.60),bites=w*bell(t-7.0,.25,.8,.4)
- m.neck-=.26*long+.05*out;m.head+=.13*long;m.crest+=.012*long;m.heave=Math.max(m.heave,.5*long);m.nostril+=.35*long+.6*bell(t-5.5,.3,1.1,.5)*w
+ m.neck-=.26*long+.05*out;m.head+=.13*long;m.crest+=.012*long;m.heave=Math.max(m.heave,.8*long*winded(t));m.nostril+=.35*long+.6*bell(t-5.5,.3,1.1,.5)*w
  m.puff+=(.55+.3*size)*out*(.86+.14*Math.sin(75*t));m.lid+=.30*out;m.jaw+=.05*long+.20*bites*(.5-.5*Math.cos(13*(t-7)));m.tilt+=side*.06*bites*Math.sin(11*(t-7))
  for(const i of [0,1])m.ears[i]=m.ears[i]*(1-.6*long)-(i?.30:.16)*long
 }

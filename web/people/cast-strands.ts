@@ -6,6 +6,7 @@
 import * as T from 'three'
 import {groomed,readGroom} from './groom'
 import {starUnit,type Star} from './cast-pack'
+import {aside} from '../view/second'
 
 // under: how much darker the strips are that lie below the hairs. White hair has no dark in it.
 // reach: from how far beyond the strips the hairs come, in metres. That closes a parting as wide as two fingers.
@@ -18,10 +19,12 @@ export const manes:Record<string,Mane>={
  hanneke:{many:18000,root:[.330,.318,.292],tip:[.560,.545,.508],shine:.70,wide:145,loose:.07,ground:.66,under:.28,reach:.022},
  tomek:{many:15000,root:[.120,.086,.054],tip:[.230,.172,.112],shine:.55,wide:145,loose:.07,ground:.55}}
 const POINTS=6
+// What the hair of somebody is worked out from.
+export type Head=Pick<Star,'who'|'points'|'position'|'normal'|'uv'|'skin'|'full'>
 // The same head of hair every time.
 const dice=(n:number)=>{let a=n;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 // Every strip of hair as pairs of corners from the root to the tip.
-export function strips(pack:Star){
+export function strips(pack:Head){
  const up=Int32Array.from({length:pack.points},(_,i)=>i),find=(i:number)=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},hair=(i:number)=>pack.skin[i*8+3]===2
  for(let i=0;i<pack.full.length;i+=3)if(hair(pack.full[i])){const a=find(pack.full[i]);up[find(pack.full[i+1])]=a;up[find(pack.full[i+2])]=a}
  const all=new Map<number,number[]>();for(let i=0;i<pack.points;i++)if(hair(i)){const r=find(i),l=all.get(r);if(l)l.push(i);else all.set(r,[i])}
@@ -30,7 +33,7 @@ export function strips(pack:Star){
 }
 // How much of the skin at each corner lies under hair, 0 to 127, in the fourth number of its slope. There the scalp has the
 // colour of the roots: at the hairline and in a parting light skin showed through as if the hair had come off in patches.
-export function scalp(pack:Star,{ground,reach}:Pick<Mane,'ground'|'reach'>){
+export function scalp(pack:Head,{ground,reach}:Pick<Mane,'ground'|'reach'>){
  const cell=.018,at=(i:number,k:number)=>pack.position[i*4+k]/starUnit,key=(x:number,y:number,z:number)=>x*73856093^y*19349663^z*83492791,near=new Map<number,number[][]>();let front=-9
  for(const l of strips(pack))for(let s=0;s<l.length;s+=2){const p=[0,1,2].map(k=>(at(l[s],k)+at(l[s+1],k))/2);front=Math.max(front,p[0]);const q=p.map(v=>Math.floor(v/cell)),n=key(q[0],q[1],q[2]),c=near.get(n);if(c)c.push(p);else near.set(n,[p])}
  for(let i=0;i<pack.points;i++)if(pack.skin[i*8+3]===1){
@@ -41,7 +44,7 @@ export function scalp(pack:Star,{ground,reach}:Pick<Mane,'ground'|'reach'>){
  }
 }
 // In the form of a file of groom.py: `head` and `neck` are the numbers of the two joints that carry it.
-export function grown(pack:Star,own:Mane){
+export function grown(pack:Head,own:Mane){
  const list=strips(pack),r=dice(list.length),each=own.many/list.length,at:number[]=[],of:number[]=[],votes=new Map<number,number>()
  const P=(i:number,k:number)=>pack.position[i*4+k]/starUnit
  for(const l of list)for(const i of l)for(const k of [0,1,2])votes.set(pack.skin[i*8+k],(votes.get(pack.skin[i*8+k])??0)+pack.skin[i*8+4+k])
@@ -86,6 +89,22 @@ export function jointAt(out:T.Matrix4,data:ArrayLike<number>,wide:number,row:num
 }
 // Somebody who is drawn at the gate and again beside the horse has one head of hair.
 const heads=new Map<string,ReturnType<typeof grown>>()
+// Both takes a sixth of a second for each of them, and they come into the picture while somebody is riding. So the
+// second core does it as soon as they are loaded (view/second.ts). Whoever is wanted before that is combed on the spot.
+const roots=new Map<string,Int8Array>()
+export function combed(pack:Head){
+ const own=manes[pack.who],hair=grown(pack,own);scalp(pack,own)
+ return {...hair,under:Int8Array.from({length:pack.points},(_,i)=>pack.normal[i*4+3])}
+}
+export function combAhead({who,points,position,normal,uv,skin,full}:Star){
+ if(manes[who]&&!heads.has(who))aside('hair',{who,points,position,normal,uv,skin,full},({under,...hair})=>{if(!heads.has(who)){heads.set(who,hair);roots.set(who,under)}})
+}
+// The colour of the roots on the skin, from the second core or worked out here.
+export function rooted(pack:Star){
+ const own=manes[pack.who],under=roots.get(pack.who);if(!own)return
+ if(!under)return scalp(pack,own)
+ for(let i=0;i<pack.points;i++)if(pack.skin[i*8+3]===1)pack.normal[i*4+3]=under[i]
+}
 export function mane(who:string,pack:Star,stage:T.IUniform<T.DataTexture>,row:T.IUniform<number>){
  const own=manes[who];if(!own)return
  if(!heads.has(who))heads.set(who,grown(pack,own))
