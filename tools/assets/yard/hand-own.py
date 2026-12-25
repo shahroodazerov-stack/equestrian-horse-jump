@@ -268,7 +268,7 @@ def hairs(p,f,W,rng=np.random.default_rng(3)):
     """Short fine hairs on the arm, a few on the back of the hand and on the first bone of the fingers. Flat ribbons, four corners and a tip."""
     n=normals(p,f);a=p[f];c=a.mean(1);nf=unit(n[f].mean(1));area=np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1);x,z=c[:,0],c[:,2]
     first=sum(W[f[:,0],names.index(k+'1')] for k in FINGERS[1:]);d=ramp(nf[:,1]*.8+.35*np.sign(z)*nf[:,2],-.05,.5)*(.95*ramp(-x,-.004,.05)+.16*ramp(x,.010,.02)*ramp(z,-.012,.022)*(1-ramp(x,.066,.075))+.20*(first>.8)*(abs(x-.105)<.012)*ramp(nf[:,1],.5,.8))
-    N=360;t=rng.choice(len(f),N,p=area*d/(area*d).sum());b=rng.dirichlet([1,1,1],N);P=(a[t]*b[...,None]).sum(1);nn=nf[t];w=(W[f[t]]*b[...,None]).sum(1);arm=ramp(-P[:,0],-.004,.03)
+    N=290;t=rng.choice(len(f),N,p=area*d/(area*d).sum());b=rng.dirichlet([1,1,1],N);P=(a[t]*b[...,None]).sum(1);nn=nf[t];w=(W[f[t]]*b[...,None]).sum(1);arm=ramp(-P[:,0],-.004,.03)
     way=np.stack([np.where(P[:,0]<.01,.75,.6)+0*P[:,0],-.1+0*P[:,0],np.where(P[:,0]<.01,.75,.8)+0*P[:,0]],1)+rng.normal(size=(N,3))*.16;way=unit(way-nn*(way*nn).sum(1)[:,None]);side=np.cross(nn,way);L=(.0032+.0062*arm)*rng.uniform(.5,1.25,N);thick=.00007*rng.uniform(.75,1.2,N);bend=rng.normal(size=N)*.22
     V=[];F=[];U=[];Wh=[]
     for k,(u,up,wide) in enumerate(((0,-.0002,1.),(.45,.26,.9),(.78,.36,.6),(1.,.38,.12))):
@@ -390,7 +390,7 @@ def skin():
         if k!='thumb':
             w_=marks[k][0]*1e3;d=unit(j[1]-j[0]);t=(P-w_)@d+.4*n2_;c_=line(t+1.5,.5)*palm*own_;H_-=.36*c_;blood+=.35*c_
             # Over the knuckle the skin is thin and red.
-            r=P-j[0]-np.array([2.,0,0]);kn=np.exp(-(r[:,0]/9.)**2-(r[:,2]/7.5)**2)*back;blood+=.72*kn;oil+=.10*kn;brown+=.08*kn
+            r=P-j[0]-np.array([2.,0,0]);kn=np.exp(-(r[:,0]/9.)**2-(r[:,2]/7.5)**2)*back;blood+=(.52+.16*n2_)*kn;oil+=.10*kn;brown+=.08*kn
             for o in (-4.2,-2.4,-.8,1.1,2.9,4.8):H_-=.085*line(r[:,0]-o-.9*n2_+.03*r[:,2]**2*np.sign(o),.34)*np.exp(-(r[:,2]/6.5)**2)*back
         # Tips.
         e=j[3];u=nail[k];d=unit(j[3]-j[2]);r=P-e;tip=np.exp(-(np.linalg.norm(r+d*2-0*u,axis=1)/11.)**4)*own_;pad_=tip*ramp(-(r@u),-2,4);blood+=.62*tip+.32*pad_;thin=np.maximum(thin,.75*tip)
@@ -406,14 +406,14 @@ def skin():
     # Lines of the palm run where the sculptor bent it, sharpened here.
     def curve(Qs,wide,deep):
         nonlocal H_,brown,blood
-        Qs=np.array(Qs,float);t=CubicSpline(np.arange(len(Qs)),Qs)(np.linspace(0,len(Qs)-1,240));dd,ii=cKDTree(t).query(np.stack([x+.9*n1+.35*n2_,z+.9*n4+.35*n3_],1),workers=2);g=line(dd,wide)*palm*np.sin(np.pi*np.clip(ii/239*.94+.03,0,1))**.5;H_-=deep*g;blood+=.55*deep/.5*g;brown+=.45*deep/.5*g
-    curve([(66,37),(71,22),(76,6),(86,-8),(93,-13)],.55,.50);curve([(72,-24),(66,-8),(58,10),(46,28)],.55,.46);curve([(73,-24),(64,-12),(46,-3),(26,-3),(10,-6)],.6,.55);curve([(20,6),(40,5),(60,4)],.45,.18)
+        Qs=np.array(Qs,float);t=CubicSpline(np.arange(len(Qs)),Qs)(np.linspace(0,len(Qs)-1,240));dd,ii=cKDTree(t).query(np.stack([x+.9*n1+.35*n2_,z+.9*n4+.35*n3_],1),workers=2);g=line(dd,wide)*palm*np.sin(np.pi*np.clip(ii/239*.94+.03,0,1))**.5;g=g*(.62+.38*n2_);H_-=.72*deep*g;blood+=.34*deep/.5*g;brown+=.16*deep/.5*g
+    curve([(66,37),(71,22),(76,6),(86,-8),(93,-13)],.85,.50);curve([(72,-24),(66,-8),(58,10),(46,28)],.85,.46);curve([(73,-24),(64,-12),(46,-3),(26,-3),(10,-6)],.95,.55);curve([(20,6),(40,5),(60,4)],.45,.18)
     rng=np.random.default_rng(4)
     for _ in range(26):
         a0=np.array([rng.uniform(18,82),rng.uniform(-24,34)]);w=rng.uniform(0,np.pi);L=rng.uniform(6,16);dd=np.array([np.cos(w),np.sin(w)]);curve([a0-dd*L/2,a0+rng.normal(size=2)*1.2,a0+dd*L/2],.30,rng.uniform(.06,.16))
     # Bracelets at the wrist.
-    for o,deep in ((1.,.34),(-6.5,.24)):
-        c_=line(x-o-.05*(z/3)**2-.8*n1,.55)*palm*np.exp(-(z/22)**4);H_-=deep*c_;blood+=.3*c_
+    for o,deep in ((1.,.20),(-6.5,.13)):
+        c_=line(x-o-.05*(z/3)**2-.8*n1,.8)*palm*np.exp(-(z/22)**4);H_-=deep*c_*(.6+.4*n2_);blood+=.12*c_
     # The net of fine lines: diamonds on the back, drawn out across the hand, and small on the arm.
     big=cells(np.stack([x*1.02+.25*n2_,y*.62,z*.62],1),7);small=cells(np.stack([x*1.75,y*1.45,z*1.45],1),9);net=1-ramp(big[:,1]-big[:,0],0,.16);fine=1-ramp(small[:,1]-small[:,0],0,.22);dors=np.clip(1-palm*1.15,0,1)*(1-nailed);H_-=(.062*net+.026*fine)*dors*(.75+.35*n1);H_-=.018*fine*palm
     H_+=.030*n3_*dors+.05*n2_*dors*.5
