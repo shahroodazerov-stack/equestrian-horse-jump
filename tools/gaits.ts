@@ -23,21 +23,24 @@ const actors=[pair(await mare(true),0,0,true),pair(await mare(true),0,2,true,xc)
 const binds=[0,1,2,3].map(landmarks)
 type Actor=typeof actors[0]
 // Skinned vertices under each hoof: toe, heel, inside and outside edge.
-const soles=new Map(actors.map(a=>{
+const under=(a:Actor)=>{
  const {position:p,skinIndex:j,skinWeight:w}=a.horse.geometry.attributes
- return [a,LEGS.map((leg,i)=>{
+ return LEGS.map((leg,i)=>{
   const id=a.horse.skeleton.bones.findIndex(b=>b.name===leg+'Foot'),all:number[]=[]
   for(let k=0;k<p.count;k++)if(j.getX(k)===id&&w.getX(k)>.98&&p.getY(k)<.02)all.push(k)
   const z=binds[i][0].z,pick=(f:(k:number)=>number)=>all.reduce((a,b)=>f(b)>f(a)?b:a)
   return [pick(k=>p.getX(k)),pick(k=>-p.getX(k)),pick(k=>p.getZ(k)-z),pick(k=>z-p.getZ(k))]
- })]
-}))
+ })
+}
 // Skin on the middle line of the back where the studies glue their markers.
 const TOPLINE=[.30,-.05,-.33,-.42,-.56,-.78]
-const spots=new Map(actors.map(a=>{
+const over=(a:Actor)=>{
  const {position:p}=a.horse.geometry.attributes
- return [a,TOPLINE.map(x=>{let best=0,d=9;for(let k=0;k<p.count;k++){if(p.getY(k)<1.45)continue;const e=Math.hypot(p.getX(k)-x,2*p.getZ(k));if(e<d){d=e;best=k}}return best})]
-}))
+ return TOPLINE.map(x=>{let best=0,d=9;for(let k=0;k<p.count;k++){if(p.getY(k)<1.45)continue;const e=Math.hypot(p.getX(k)-x,2*p.getZ(k));if(e<d){d=e;best=k}}return best})
+}
+const soles=new Map(actors.map(a=>[a,under(a)])),spots=new Map(actors.map(a=>[a,over(a)]))
+// Another pair for the laboratory, for whoever rides it himself (tools/gait/round.ts).
+export const known=(a:Actor)=>{soles.set(a,under(a));spots.set(a,over(a));return a}
 // Level ground inside the cross-country field: a point where the hill has no slope.
 const level=[60,70];for(let i=0;i<4000;i++){const [u,v]=level,h=.05;level[0]+=40*(terrain(u+h,v)-terrain(u-h,v));level[1]+=40*(terrain(u,v+h)-terrain(u,v-h))}
 

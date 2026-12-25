@@ -1,7 +1,7 @@
 // What the rider chooses at the lorry: bit, stirrups, spurs, studs. Three steps each. It
 // stays with the horse, in the save, and goes into a ride on riding 26 and later.
 import {plainTack,ownBody,type Tack} from '../ride/core'
-import {newest} from '../riding-core'
+import {ridingOn} from '../app/ride/riding'
 import {conditionsOf,wetAt} from '../light/conditions'
 import type {Course} from '../../content/courses'
 import {tr} from '../../content/text'
@@ -10,17 +10,23 @@ import {app} from '../app/state'
 export type Part=keyof Tack
 export const parts:Part[]=['bit','leathers','spurs','studs']
 export const least:Tack={bit:-1,leathers:-1,spurs:0,studs:0}
-// The horse of this ride: a show can bring one of its own.
-const horse=(c:Course)=>String(c.circuit?.mount??app.horse)
-export const tackOf=(c:Course):Tack=>({...plainTack,...app.disk.tack?.[horse(c)]})
+// The horse of this ride: a show can bring one of its own, and in a career it is one of his,
+// known by the career and its number there. A horse he only tries has none.
+function horse(c:Course){
+ if(!c.entry)return String(c.circuit?.mount??app.horse)
+ const y=app.disk.career?.state,own=y?.horses.find(h=>h.name===c.entry!.horse)
+ return y&&own?`${y.seed}-${own.id}`:undefined
+}
+export const tackOf=(c:Course):Tack=>({...plainTack,...app.disk.tack?.[horse(c)??'']})
 export const isPlain=(t:Tack)=>parts.every(k=>t[k]===plainTack[k])
 export function setTack(c:Course,t:Tack){
- const all={...app.disk.tack};if(isPlain(t))delete all[horse(c)];else all[horse(c)]={...t}
+ const key=horse(c),all={...app.disk.tack};if(!key)return
+ if(isPlain(t))delete all[key];else all[key]={...t}
  if(Object.keys(all).length)app.disk.tack=all;else delete app.disk.tack
  persist()
 }
-// A championship, the career and the lessons bring their own tack.
-export const chooses=(c:Course)=>!c.entry&&!app.round&&app.lessonAt<0&&newest(c.mode)>=ownBody
+// A championship and the lessons bring their own tack.
+export const chooses=(c:Course)=>!!horse(c)&&!app.round&&app.lessonAt<0&&ridingOn(c)>=ownBody
 export const forRide=(c:Course,version:number)=>version>=ownBody&&chooses(c)?tackOf(c):undefined
 // The ground of today in two words. It decides the studs.
 export function groundWords(c:Course){

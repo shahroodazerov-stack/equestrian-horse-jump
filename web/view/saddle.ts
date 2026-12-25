@@ -25,7 +25,7 @@ export const seat={
  round:.26,        // radians he looks further into a turn that is ridden short, where the next fence lies beside him
  neck:.74,         // metres it keeps from the poll of the horse, whatever the horse does with his head
  steady:.12,       // how much of the nod of the horse the eyes let through
- calm:{forward:.26,up:2.29,near:.27,neck:.69,soft:22} // with reduced motion, where the lens keeps its old place in front of the face
+ calm:{forward:.26,up:2.29,near:.27,neck:.74,soft:22} // with reduced motion, where the lens keeps its old place in front of the face
 }
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={

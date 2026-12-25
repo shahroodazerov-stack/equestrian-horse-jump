@@ -98,19 +98,24 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),head:world(face.position),
    shoulders:limbs.map(l=>world(l.arm.position)),elbows:limbs.map(l=>world(l.sleeve.position)),wrists:limbs.map(l=>world(l.wrist)),hands:limbs.map(l=>turned(l.hand.quaternion)),
    knees:limbs.map(l=>world(l.shin.position)),ankles:limbs.map(l=>world(l.shoe.position)),feet:limbs.map(l=>turned(l.shoe.quaternion))}
-  const b:Body=fallenAt(frame,known.plan,t,from,world(V(.6,1.5,0)),xc?(x,z)=>terrain(x,-z):()=>place.y),{lumbar,thoracic}=spineOf(b.chest)
+  const b:Body=fallenAt(frame,known.plan,t,from,world(V(.6,1.5,0)),xc?(x,z)=>terrain(x,-z):()=>place.y)
+  // The irons stay with the horse.
+  settle(b,irons.map(hung=>hung&&home.clone().multiply(hung)))
+  way.fallen={at:b.hip.clone().lerp(b.head,.45),since:t}
+  // Where the horse is, as his head sees it.
+  return world(V(.8,1.7,0)).sub(b.head).applyQuaternion(b.face.clone().invert())
+ }
+ // Every joint where the body has it in the world. `home` is the place of the horse.
+ function settle(b:Body,hung:readonly (Matrix4|undefined)[]){
+  const {lumbar,thoracic}=spineOf(b.chest)
   torso.position.copy(b.hip);torso.quaternion.copy(b.turn);back.lumbar.copy(lumbar);back.thoracic.copy(thoracic);face.position.copy(b.head);face.quaternion.copy(b.face)
   limbs.forEach((l,j)=>{
    link(l.arm,b.shoulders[j],b.elbows[j]);link(l.sleeve,b.elbows[j],b.wrists[j]);l.wrist.copy(b.wrists[j]);l.hand.quaternion.copy(b.hands[j]);l.hand.position.set(0,0,0)
    person.wristOf(l.hand,j,l.hand.position);l.hand.position.negate().add(b.wrists[j])
    link(l.thigh,b.hips[j],b.knees[j]);link(l.shin,b.knees[j],b.ankles[j]);l.shoe.position.copy(b.ankles[j]);l.shoe.quaternion.copy(b.feet[j])
-   // The irons stay with the horse.
-   const hung=irons[j];if(hung)person.iron(j,home.clone().multiply(hung))
+   const iron=hung[j];if(iron)person.iron(j,iron)
   })
   rider.matrixAutoUpdate=false;rider.matrix.copy(home).invert();rider.matrixWorldNeedsUpdate=true
-  way.fallen={at:b.hip.clone().lerp(b.head,.45),since:t}
-  // Where the horse is, as his head sees it.
-  return world(V(.8,1.7,0)).sub(b.head).applyQuaternion(b.face.clone().invert())
  }
  const irons:(Matrix4|undefined)[]=[undefined,undefined]
 // ---- On foot beside the horse: afoot.ts ---------------------------------------------
@@ -496,8 +501,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const to=comeOff(fall,way!),seek=ramp(fall.t,2.3,2.9)
    gaze=seek*clip(Math.atan2(to.z,Math.max(.1,to.x)),-.55,.55);up=mix(.05,clip(Math.atan2(to.y,Math.hypot(to.x,to.z)),-.35,.25),seek)
   }
-  else if(stands){afoot=getDown(stands,spine,neckM,headM);gaze=afoot.gaze;up=afoot.raise}
-  if(!fall&&!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
+  // On his own feet beside the horse: whoever leads it says where every joint is.
+  else if(way?.afoot){
+   home.compose(root.position,root.quaternion,unit);const on=way.afoot(frame,t),near=home.clone().invert()
+   settle(on.body,on.irons);gaze=on.gaze??0;up=on.raise??.02;Object.assign(mien,on.face)
+   on.reins.forEach((hold,j)=>{const a=starts[j],b=hold.clone().applyMatrix4(near);reins[j].forEach(({set})=>set(a,b,on.sag??.06,sx[j]*.02))})
+   on.flat?.forEach((flat,j)=>{person.spread(j,flat);person.grip?.(j,.8)})
+  }
+   else if(stands){afoot=getDown(stands,spine,neckM,headM);gaze=afoot.gaze;up=afoot.raise}
+  if(!fall&&!way?.afoot&&!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
   // The upper lid goes down with the eye.
   const openUp=air?.75*sin(pi*arc)**1.5:0
   // Out of the saddle the coat runs up over the seat and hangs free of the cantle: more as he folds, and on the side
@@ -510,13 +522,13 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,
    swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
    rise:hem,
-   vents:afoot?[.12,.10,.05,stands!.t]:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp)+slit[0],clip(behind.vents[1]+.5*wave_.hem+.85*openUp)+slit[1],clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
+   vents:way?.afoot?[.12,.12,.05,t]:afoot?[.12,.10,.05,stands!.t]:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp)+slit[0],clip(behind.vents[1]+.5*wave_.hem+.85*openUp)+slit[1],clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
    // Loose hair at the temples and the nape: the wind of the ride, and a hop late in every stride.
-   stir:afoot?[.10+.12*sin(.7*t),.16,.05*sin(1.1*t),2.1*t]:fall?[-.4,.5,0,6*fall.t]:[-1.9*clip(speed/9),.55*clip(speed/9)+1.5*clip(.7*behind.hem+wave_.hem+openUp),-14*behind.roll,1.15*behind.flutter],
+   stir:way?.afoot?[0,.1,0,t]:afoot?[.10+.12*sin(.7*t),.16,.05*sin(1.1*t),2.1*t]:fall?[-.4,.5,0,6*fall.t]:[-1.9*clip(speed/9),.55*clip(speed/9)+1.5*clip(.7*behind.hem+wave_.hem+openUp),-14*behind.roll,1.15*behind.flutter],
    // The tails of the coat: up while he goes with the stride, down on the horse when it lands. In the trot
    // twice and half as high. Over a fence they fly, and the landing throws them once more.
-   tails:dress?{saddle:fall||afoot?undefined:spine,croup:croupOf(inverse),lift:sx.map((_,i)=>clip(carriage*gait.canter*active*.62*flap(phase-.9-.22*i)+active*gait.trot*loadBlend*.24*flap(2*phase-.6-.4*i)+active*walk*.05*flap(phase+pi*i)+.80*openUp+2.2*wave_.hem)) as [number,number],
-    wind:clip(speed/11)*.55+.35*openUp,swing:clip(-2.6*behind.roll-.9*bend*clip(speed/6),-1,1),beat:behind.flutter}:undefined},!!fall||!!afoot)
+   tails:dress?{saddle:fall||afoot||way?.afoot?undefined:spine,croup:croupOf(inverse),lift:sx.map((_,i)=>clip(carriage*gait.canter*active*.62*flap(phase-.9-.22*i)+active*gait.trot*loadBlend*.24*flap(2*phase-.6-.4*i)+active*walk*.05*flap(phase+pi*i)+.80*openUp+2.2*wave_.hem)) as [number,number],
+    wind:clip(speed/11)*.55+.35*openUp,swing:clip(-2.6*behind.roll-.9*bend*clip(speed/6),-1,1),beat:behind.flutter}:undefined},!!fall||!!afoot||!!way?.afoot)
  }
  return {person,rider,torso,back,face,limbs,spare,ride}
 }
