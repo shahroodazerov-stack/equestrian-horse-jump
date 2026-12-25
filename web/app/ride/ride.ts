@@ -120,7 +120,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
  quality();prepareRide(app.course,app.horse);app.run=typeof ridden==='function'?ridden():ridden
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=undefined;app.ghost=app.ghostPose=undefined;app.opening=false
- hudView();pulse.clear();tell.begin(app.run,app.course);el('card').hidden=true
+ hudView();pulse.clear(app.run.version);tell.begin(app.run,app.course);el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;breath=0;app.grace=1500
 }
 export function pause(reason=''){
