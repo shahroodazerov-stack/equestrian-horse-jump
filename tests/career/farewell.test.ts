@@ -34,9 +34,8 @@ ok.deepEqual(checkedLast([{h:2,told:17,show:'23aachen',s:4,done:1},{h:3,show:'<i
 // --- Careers -------------------------------------------------------------------------------
 let led=0,asked=0,first=0
 // In the last career somebody sees it before the player says a word. With other courses another one does.
-// In the first one a rider bids for the horse on the very day of its last show, and must not get it. Fifteen, which
-// stood here, exchanges the old horse for a younger one before that day on riding 33.
-for(const [seed,stops] of [[8,17],[4,17],[1,0]]){
+// In the fortieth the plan has a show that nothing speaks for, and it must not break over that.
+for(const [seed,stops] of [[40,17],[4,17],[1,0]]){
  const heard=new Map<string,number>()
  const r=play({seed,level:'fair',seasons:4,horse:'Thalia',stops,on:{
   season(at,s){if(s===1)for(const h of at.career.state!.horses)if(h.name==='Thalia'){h.age=16;ok.equal(W.word(at.career,at.memory),undefined,'Nobody says a word in the review')}},
