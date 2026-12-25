@@ -13,9 +13,10 @@ import {animal,type Sheep} from './herd'
 import type {Hand} from './input'
 import {field,meadow} from './meadow-set'
 import type {Grazer} from './out'
+import {bareTrees} from './bare-trees'
 import {openHand} from './palm'
 import {powder} from './powder'
-import {seasons,wrap} from './seasons'
+import {seasons} from './seasons'
 import {fleece,type Fleece} from './shear'
 import {snowed} from './snowed'
 import {snowGround} from './snow-ground'
@@ -34,10 +35,10 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  year.set({cold:1,green:0,gold:1,snow:1},.10);world.userData.exposure*=.95
  const root=world.children.find(c=>c.name==='Field')!
  // The turf and its blades lie under it. What is tall enough still looks out.
- for(const c of root.children)if(!['Trees of the field','Post and rail','Gate','Trough','Water'].includes(c.name)&&(c.name==='Ground'||c instanceof T.Mesh&&(c.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-')))c.visible=false
+ for(const c of root.children)if(!['Post and rail','Gate','Trough','Water'].includes(c.name)&&(c.name==='Ground'||c.name==='Trees of the field'||c instanceof T.Mesh&&(c.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-')))c.visible=false
  for(const m of place.blades?.meshes??[])m.visible=false
  root.traverse(q=>{if(q instanceof T.Mesh&&(q.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-'))q.visible=false})
- const winter=bare(root)
+ const oaks=bareTrees(root,field.trees.map(t=>({...t,y:place.ground(t.x,t.z)-.05})),low)
  // Over snow the air is blue, and the mist in front of the wood takes its colour.
  const chill=(c:T.Color)=>{const v=c.r*.3+c.g*.6+c.b*.1;c.lerp(new T.Color(v*.90,v*1.0,v*1.20),.62)};chill((world.fog as T.FogExp2).color)
  world.traverse(q=>{const a=q instanceof T.Mesh&&q.material instanceof T.ShaderMaterial&&/^(Mist on the field|Land behind the field)$/.test(q.name)?q.material.uniforms.air:undefined;if(a){a.value=(world.fog as T.FogExp2).color}})
@@ -78,7 +79,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  }
  const due:[number,()=>void][]=[],setTimeout_=(sec:number,f:()=>void)=>{due.push([sec,f])}
  function step(dt:number,h:Hand){
-  s.t+=dt;if(Math.floor(s.t*2)!==Math.floor((s.t-dt)*2))winter()
+  s.t+=dt
   // Hold, and it opens. Let go, and it stays where it is.
   if(s.phase==='gate'){
    const was=s.open;if(h.down)s.open=min(1,s.open+dt/snowAt.opens);if(was===0&&s.open>0){hear('latch',1,V(gx+1.7,1,gz));for(let i=0;i<9;i++)dust.throw(V(gx-1.6+3.2*i/8,snow.high(gx,gz)+1.08,gz),V(0,0,-.4),.35,.05)}
@@ -146,26 +147,6 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
   step(dt:number,h:Hand,w:number,H:number){for(let left=min(dt,.25);left>1e-5;left-=1/60)step(min(left,1/60),h);aim(min(dt,.25),w,H);place.step(s.t,mine&&s.since>9?mine.here.lerp(V(gx-3,0,gz-4),.35):V(gx-2,0,gz-1),0)},
   draw(){snow.send();place.draw({focus:lens.focus,exposure:s.shine,aperture:low?0:.010+.012*clip((8-lens.focus)/4),...(mine?{pair:mine.horse.root}:{}),...(cut?{cut:true}:{})});cut=false},
   ready:()=>place.ready(),
-  dispose(){wool?.dispose();palm.dispose();dust.dispose();snow.dispose();year.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()}
+  dispose(){wool?.dispose();palm.dispose();oaks.dispose();dust.dispose();snow.dispose();year.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()}
  }
-}
-// An oak in January: most of the leaves are down. What still hangs is brown and in tatters,
-// and one sees the sky through the crown.
-// The trees near the lens are built a while later, so the returned function is asked again and again.
-function bare(root:T.Object3D){
- const seen=new Set<T.Material>()
- const all=()=>root.traverse(q=>{
-  if(!(q instanceof T.Mesh)||q.userData.species===undefined&&!q.name.startsWith('Leaves'))return
-  for(const m of [q.material].flat() as T.Material[]){
-   if(seen.has(m)||m instanceof T.ShaderMaterial)continue;seen.add(m)
-   wrap(m,'-bare',s=>{const at=['#include <lights_lambert_fragment>','#include <lights_physical_fragment>','#include <lights_phong_fragment>'].find(k=>s.fragmentShader.includes(k));if(!at)return
-    s.fragmentShader=`float bareH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-     float bareN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bareH(i),bareH(i+vec3(1,0,0)),f.x),mix(bareH(i+vec3(0,1,0)),bareH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bareH(i+vec3(0,0,1)),bareH(i+vec3(1,0,1)),f.x),mix(bareH(i+vec3(0,1,1)),bareH(i+1.),f.x),f.y),f.z);}
-    `+s.fragmentShader.replace(at,`{vec3 w_=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz,c_=diffuseColor.rgb;float l_=dot(c_,vec3(.3,.6,.1)),leaf_=smoothstep(-.02,.10,(c_.g-c_.b)/max(c_.g,1e-4)-.10),n_=bareN(w_*.75)*.40+bareN(w_*2.6)*.34+bareN(w_*9.)*.26;
-     if(leaf_>.3&&n_>.30)discard;diffuseColor.rgb=mix(c_,l_*vec3(1.55,.95,.55)+vec3(.012,.007,.004),leaf_);}\n`+at)
-    // Near by each spray is a card of its own, and four of five have fallen.
-    s.vertexShader=s.vertexShader.replace('wide*=smoothstep(0.,1.,(shown','wide*=step(.80,fract(own*1.37+.13));wide*=smoothstep(0.,1.,(shown')})
-  }
- })
- all();return all
 }
