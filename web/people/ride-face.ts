@@ -9,7 +9,7 @@
 //  calm       between fences. Lips closed, a small private softness when it goes well.
 //  looking    from six strides out: the eyes on the top rail, brows a little down, the lids
 //             narrow. The lips stay closed, and in the last stride they set.
-//  effort     lips pressed and brows down from just before the ground is left. The eyes stay open
+//  effort     lips pressed, or apart over set teeth, and brows down from just before the ground is left. The eyes stay open
 //             and on the next fence: from five metres a narrow lid is a shut one.
 //  relief     a breath out through the mouth after a clean landing, brows free.
 //  wince      at a rail: one eye narrower than the other, then teeth and brows, angry with himself.
@@ -57,11 +57,14 @@ export function looking(tau:number):Part{
  const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
  return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,down:.10*brow,noseL:.02*brow,noseR:.02*brow}
 }
-// t: seconds since the ground was left. fly: seconds in the air, as far as they are known.
-export function effort(t:number,fly:number):Part{
+// t: seconds since the ground was left. fly: seconds in the air, as far as they are known. open: 0 with the lips pressed, 1 with
+// the teeth set and the lips apart. In photographs taken over a fence it is one or the other, about as often.
+export function effort(t:number,fly:number,open=0):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
- return {browDownL:.42*brow,browDownR:.34*brow,cheekL:.13*eyes,cheekR:.11*eyes,wide:.28*eyes,press:.46*mouth,down:.22*mouth,noseL:.18*mouth,noseR:.14*mouth}
+ return {browDownL:.42*brow,browDownR:.34*brow,cheekL:.13*eyes,cheekR:.11*eyes,wide:.28*eyes,press:.46*(1-open)*mouth,down:(.22+.10*open)*mouth,jaw:.17*open*mouth,grin:.20*open*mouth,noseL:(.18+.10*open)*mouth,noseR:(.14+.12*open)*mouth}
 }
+// Which of the two it is over this fence. The same in every replay.
+export const openOver=(fence:number,who:number)=>lag(fence+7*who+2)>.52?1:0
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
  return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.115*much*mouth,blow:.20*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
@@ -127,12 +130,12 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  f.browDownL+=.035+.035*stir(.83,1.31);f.browDownR+=.035+.035*stir(.71,1.13);f.press+=.06+.05*stir(.59,.97);f.cheekL+=.03*stir(.47,.9);f.cheekR+=.03*stir(.53,.8)
  if(!c)return done(f)
  const air=s[19]>=0,down=scene.version>=22?s[St.Down]:0
- let fell:Told|undefined,jumped=Infinity,landed=Infinity,over=-1,touched=false,shock=0
+ let fell:Told|undefined,jumped=Infinity,off=0,landed=Infinity,over=-1,touched=false,shock=0
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],a=(tick-e.tick)/120;if(a<0)continue
   if(a>14)break
   if(e.type===H.RiderFall)fell??=e
-  if(e.type===H.TakeOff&&jumped===Infinity)jumped=a
+  if(e.type===H.TakeOff&&jumped===Infinity){jumped=a;off=e.index??0}
   if(e.type===H.Landing&&landed===Infinity){landed=a;over=e.index??-1}
   const v=e.value??0,side=e.side||(e.tick%2?1:-1)
   // At one's own rail one looks harder than at a touch.
@@ -178,7 +181,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  }
  if(air)f.blinks=false
  if(jumped<.5)add(f,looking(-jumped))
- if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6),.9)
+ if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6,openOver(off,who)*(1-min(1,1.25*shock))),.9)
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
  }
