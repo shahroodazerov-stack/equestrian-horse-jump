@@ -41,9 +41,10 @@ export const near:readonly (readonly [string,string])[]=[
  // An old scar has white hairs among the others. From two arm's lengths away it was a stroke of chalk.
  // The folds before the blade and the ribs were made for a horse that is seen across the ring. There he
  // is looked up in the picture of his muscles as if from farther away: what is large stays, what lies
- // side by side like the teeth of a comb is gone. Veins lie lower down and are left alone.
- ['vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),blade_=length((R.xy-vec2(.57,1.255))*vec2(8.,8.5)),broad_=trunk_*max(max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),.9*exp(-blade_*blade_)),far_=mix(1.,max(1.,.034/max(px,.0002)),broad_);
-    vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=mix(textureGrad(formMap,formAt,wideX,wideY).rgb,textureGrad(workMap,formAt,wideX,wideY).rgb,work_)*2.-1.;`],
+ // side by side like the teeth of a comb is gone. Veins lie lower down and are left alone. (The third channel of the second
+ // picture holds colours now, not depth.)
+ ['vec3 form=textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb*2.-1.;form.b*=1.+.12*work_;form.xy=mix(form.xy,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rg*2.-1.,work_);',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),blade_=length((R.xy-vec2(.57,1.255))*vec2(8.,8.5)),large_=trunk_*max(max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),.9*exp(-blade_*blade_)),far_=mix(1.,max(1.,.034/max(px,.0002)),large_);
+    vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=textureGrad(formMap,formAt,wideX,wideY).rgb*2.-1.;form.b*=1.+.12*work_;form.xy=mix(form.xy,textureGrad(workMap,formAt,wideX,wideY).rg*2.-1.,work_);`],
  ['scarHere*clamp(.46+.5*hideFine+.7*tone,.12,.78)','scarHere*clamp(.04+.4*hideFine+.3*tone,.0,.15)'],
  ['foldUp+=scarHigh;','foldUp+=.22*scarHigh;'],
  ['saddled(R,hideFine*smoothstep(.0045,.0010,px),2.*cloudC+tone)*.80)','saddled(R,hideFine*smoothstep(.0045,.0010,px),2.*cloudC+tone)*.34)'],
