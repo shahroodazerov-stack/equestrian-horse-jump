@@ -26,12 +26,13 @@ import {loadCore} from '../../web/riding-core'
 import {Rider,skills} from '../riding/players'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {moment,type Name} from '../../web/people/ride-moments'
+import {prizeFace} from '../../web/faces/prize'
 import '../../web/horse/feature'
 import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDome} from '../../web/photo-sky'
 import {shareSun} from '../../web/sun-shadow'
 const rad=Math.PI/180
 type Tick={s:Float32Array,down:number,prepared:number,turn:number,look:any,shoes:any}
-export type Shot={tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[]}
+export type Shot={tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,nth?:number,side?:number,place?:number,face?:number[],eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[]}
 export async function open(W:number,H:number,who:number,low:boolean,version:number,ring:number,seed:string,skill_:string){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
@@ -62,8 +63,10 @@ export async function open(W:number,H:number,who:number,low:boolean,version:numb
  return async(o:Shot,frames:number)=>{
   const late=o.late?behindAt(takeOff(o.fence??0),o.late):undefined,t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):0)+(o.off??0)+(o.tick??0)))
   const way=actor.way as any;way.ride=o.feel?{events:[...events,{type:o.feel[0],value:o.feel[1],side:o.feel[2],limb:1,tick:tick-Math.round(o.feel[3]*120)}].sort((a,b)=>a.tick-b.tick),c:place,version}:rec
-  if(o.moment)moment(actor,o.moment as Name,o.at??0);else moment(actor)
-  const own=!o.eye,cam_=own?2:0;let f:any
+  if(o.moment)moment(actor,o.moment as Name,o.at??0,{nth:o.nth,side:o.side as 1|-1|undefined});else moment(actor)
+  // The face of the prize-giving, `place`, eight seconds after the name fell.
+  if(o.place)actor.root.userData.mien=prizeFace(11+(o.at??0),8+(o.at??0),o.place,'');else delete actor.root.userData.mien
+  const own=!o.eye&&!o.face,cam_=own?2:0;let f:any
   for(let t=Math.max(1,tick-(own?70:1));t<=tick;t++){const m=ride[t],aids=late?.get(t);f=go(aids?{...m,look:{...m.look,rider:{...m.look.rider,aids}}}:m,cam_,{...o})}
   actor.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
   headless(actor.person.root,own)
@@ -71,7 +74,8 @@ export async function open(W:number,H:number,who:number,low:boolean,version:numb
   const at=actor.root.position;stage.position.set(at.x,at.y,at.z);lamp.target.position.set(at.x,at.y+1.4,at.z);lamp.position.copy(lamp.target.position).addScaledVector(axis,8);world.updateMatrixWorld()
   let to=1
   if(own){cam.near=f.near;cam.fov=f.fov;cam.position.copy(f.pos);cam.lookAt(f.target);cam.rotateZ(f.lens.roll);to=.8}
-  else{const e=o.eye!,w=(i:number)=>actor.root.localToWorld(new T.Vector3(e[i],e[i+1],e[i+2]));cam.near=.02;cam.fov=e[6];cam.position.copy(w(0));const t=w(3);cam.lookAt(t);to=cam.position.distanceTo(t)}
+  // face: metres ahead of him, above and to the right, and the angle of the lens. It looks between his eyes and stays with them.
+  else{if(o.face){const h=actor.root.worldToLocal(actor.face.getWorldPosition(new T.Vector3()));o.eye=[h.x+o.face[0],h.y+o.face[1],h.z+o.face[2],h.x+.05,h.y+.03,h.z,o.face[3]]}const e=o.eye!,w=(i:number)=>actor.root.localToWorld(new T.Vector3(e[i],e[i+1],e[i+2]));cam.near=.02;cam.fov=e[6];cam.position.copy(w(0));const t=w(3);cam.lookAt(t);to=cam.position.distanceTo(t)}
   cam.updateProjectionMatrix();cam.updateMatrixWorld()
   for(let k=0;k<frames;k++)picture(world,cam,{focus:to,aperture:.0005,pair:actor.root,cut:k===0} as never)
   return {png:canvas.toDataURL('image/jpeg',.95).split(',')[1],ms:Math.round(performance.now()-t0),tick,air:ride[tick].s[19],far:ride[tick].s[21]}

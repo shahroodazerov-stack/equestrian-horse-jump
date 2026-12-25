@@ -21,6 +21,6 @@ export const hankOf=(turn:number)=>{let h=hanks.length-1;for(let i=1;i<hanks.len
 // over the dock, widest beside the gaskin, and thin again where most of the hair has ended.
 export function shapeOf(h:number,full:number,low:boolean){
  if(low)return {w:full*(.074+.016*ease((h-.2)/.4)),d:full*(.064+.012*ease((h-.2)/.4))}
- const wide=ease((h-.18)/.40),thin=ease((h-.60)/.40)
- return {w:full*(.027+.050*wide-.026*thin),d:full*(.038+.040*wide-.022*thin)}
+ const wide=ease((h-.11)/.40),thin=ease((h-.60)/.40)
+ return {w:full*(.031+.050*wide-.026*thin),d:full*(.038+.040*wide-.022*thin)}
 }

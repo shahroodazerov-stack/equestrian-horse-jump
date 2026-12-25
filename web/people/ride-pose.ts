@@ -29,7 +29,7 @@ import {mannered,standing,standsFrom} from './ride-light'
 import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
-import {actOf,clasp,earned,nothing,type Asked} from './ride-moments'
+import {actOf,clasp,earned,nothing,smiles,type Asked} from './ride-moments'
 import {leftBehind} from './ride-left'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
@@ -67,7 +67,7 @@ function link(g:Object3D,a:Vector3,b:Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
-export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number):void,along?(u:number,out:Vector3):Vector3}
+export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number,hum?:number,beat?:number):void,along?(u:number,out:Vector3):Vector3}
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
 export type Moment={s:Float32Array,look:{head:number,eye:number,rider?:Looking},cushionXC:ReturnType<typeof fieldLoad>,spine:Matrix4,neckM:Matrix4,headM:Matrix4,air:boolean,kind:number|undefined,form:Readonly<Form>}&
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
@@ -180,7 +180,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
   // What his face does: ride-face.ts, or what a ceremony wants of it: web/faces/prize.ts.
-  const mien=root.userData.mien as ReturnType<typeof unmoved>|undefined??(told?faceAt(told,s[0],s,who,t):unmoved())
+  const given=root.userData.mien as ReturnType<typeof unmoved>|undefined,mien=given?{...given}:(told?faceAt(told,s[0],s,who,t):unmoved())
   // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left. From standsFrom on (ride-light.ts), and
   // whenever a film asks for it, there is more: ride-moments.ts.
   // Left behind over a fence: ride-left.ts.
@@ -425,8 +425,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Each shoulder goes a little with its own hand. Ribs, head and seat don't.
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0,openArm=mix(.45,1,sit.give)
   const sockets=sx.map((side,i)=>clavicle(side,at(SX,SY,SZ*side).distanceTo(targets[i])/armLength,openArm,liftArm,catchUp,shrug))
+  // An arm above the head takes its shoulder with it, up to the ear, and the other one goes down for it.
+  const highs=[0,1].map(j=>act?act.hands[j].air*ramp(act.hands[j].to[1],.0,.52):0)
   limbs.forEach(({arm,sleeve,hand,wrist:joinHand},j)=>{
-   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0),SZ*side+joint.z),grip=targets[j]
+   const side=sx[j],joint=sockets[j],shoulder=at(SX+joint.x+(does?.shoulders[0]??0)+(bears?.shoulders[0]??0),SY+joint.y+(does?.shoulders[1]??0)+(bears?.shoulders[1]??0)+(act?.shoulders??0)+.038*highs[j]-.028*highs[1-j],(SZ-.020*highs[j])*side+joint.z),grip=targets[j]
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
@@ -469,7 +471,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const wristUp=.62*Math.atan2(forearm.y,flat)-.058-.05*sit.give,wristIn=.55*Math.atan2(-forearm.z,Math.max(.03,forearm.x))
    hand.rotation.set(roll*.4,j===1?mix(wristIn,-.073,drop):wristIn,j===1?mix(wristUp,-1.46,drop):wristUp)
    if(does){hand.rotation.x+=side*does.turned[j];hand.rotation.y-=side*.35*does.turned[j]}
-   person.spread(j,patting?.flat??own?.flat??0);if(look.rider?.aids||act)person.grip?.(j,own?mix(.62,own.shut,own.off):does&&!patting?does.grip[j]:.62)
+   person.spread(j,patting?.flat??own?.flat??0,own?own.off:patting?.flat??0);if(look.rider?.aids||act)person.grip?.(j,own?mix(.62,own.shut,own.off):does&&!patting?does.grip[j]:.62)
    // Flat on the neck, the fingers forward along it.
    if(patting)hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(neckM).multiply(new Quaternion().setFromEuler(new Euler(side*FLAT[0],side*FLAT[1],FLAT[2],'YXZ'))),patting.there)
    if(own){
@@ -498,12 +500,13 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // What hangs through is what the leather is longer than the way. Seen from the saddle it is hardly anything on contact,
     // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
-    const drops=does?.hangs[j]??0,given=long+.004+REIN.walk*loose+.03*r+.055*drops,easy=.010+.022*clip(3.2-(own_?.[j].fingers[4]??3.2))+.3*Math.max(loose,letGo,drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
-    // Held, it is as straight as its own weight lets it be, w g L^2 / 8 T, for 120 grams a metre: 15 newtons on a soft contact,
-    // 60 when he takes, and in the canter a third more as the leading foreleg stands.
-    const pull=60*clip(aid?j?aid.right:aid.left:.36)**2*(1+.3*gait.canter*Math.cos(phase-.56*2*pi)),least=own_?.004+.018*Math.tanh(.178*(way/1.1)**2/Math.max(1,pull)/.018):REIN.least
-    const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
-    set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
+    // Who gives while the mouth goes forward goes with it, and the rein stays straight. Given against the beat it hangs. And between
+    // two beats a fist takes up what the neck brings back: what is left of that is a trembling in the leather.
+    const goes=own_?gait.canter*active*(1-flying)*.5*(1+Math.cos(phase-1.7)):0,drops=(does?.hangs[j]??0)*(1-.85*goes),given=long+.004+REIN.walk*loose+.03*r+.055*drops,opens=clip(3.2-(own_?.[j].fingers[4]??3.2))
+    const easy=.003+.012*opens*opens+.020*opens*flying+.3*Math.max(loose,letGo,drops*drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
+    const deep=(REIN.deepest+(own_?.045*sit.slack*flying:0))*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
+    const hums=active*(1-flying)*(.0050*gait.canter+.0025*gait.trot)*ramp(.045-sag,0,.02)*(1-loose)
+    set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed,hums,phase*(gait.trot>.5?2:1))
    })
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,goneFor),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
@@ -521,6 +524,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
   // His face in that moment, unless the ride already gives it to him.
+  if(act?.hush)for(const n of smiles)mien[n]*=1-act.hush
   if(act)for(const n in act.face){const v=act.face[n as 'jaw'];if(typeof v==='number'&&(played||n!=='close'))mien[n as 'jaw']=Math.max(mien[n as 'jaw'],v)}
   let blink=k>.4||!mien.blinks?0:since_>0&&since_<.19?Math.sin(pi*since_/.19)**.7:0
   if(way)way.fallen=undefined

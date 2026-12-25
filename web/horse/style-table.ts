@@ -30,6 +30,7 @@ export type Style=Manner&{
  crook:number   // radians that he goes with the quarters to one side, always the same one, above 0 the right
  jig:number     // at the walk he would rather trot: a quick bounce on each of the four feet, 0 to 1
  look:number    // how often he looks about him, 0 to 1
+ fret:number    // how hard it is for him to stand still, 0 to 1 (restless.ts)
  // How he takes a mistake of his rider (temper.ts), each from 0 to 1.
  pins:number    // ears flat, a look at the leg that did it, and on
  toss:number    // throws up his head
@@ -39,7 +40,7 @@ export type Style=Manner&{
  mild:number    // forgives, and takes away from all the others
  glad:number    // and how he carries his tail when it went well: .3 lets it swing low, 1.2 over his back
 }
-export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6})
+export const plain:Readonly<Style>=Object.freeze({...steady,knee:0,hock:0,reach:0,neck:0,poll:0,nod:1,back:1,ears:0,rein:0,tail:0,tilt:0,under:0,step:0,bounce:1,roll:1,rock:1,croup:1,crook:0,jig:0,look:.2,fret:.15,pins:0,toss:0,rush:0,sulk:0,lash:.35,mild:.8,glad:.6})
 const of=(s:Partial<Style>):Readonly<Style>=>Object.freeze({...plain,...s})
 
 // The six everybody knows, in the order of mounts. The differences are as large as those between
@@ -50,23 +51,23 @@ export const styles:readonly Readonly<Style>[]=[
  // Orion, a thoroughbred: long and low, daisy-cutting, throws his forelegs out, flat in the back, jumps off power
  of({knee:-.35,hock:-.20,reach:.09,step:.06,neck:-.165,rein:-.150,poll:.09,nod:1.5,tail:.06,ears:.2,look:.15,
   back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.05,rock:.60,croup:.3,round:.80,tight:.1,fling:1.25,
-  rush:1,pins:.2,lash:0,mild:0,glad:.75}),   // a wrong word and he is off, short and tight
+  fret:.5,rush:1,pins:.2,lash:0,mild:0,glad:.75}),   // a wrong word and he is off, short and tight
  // Sienna, a pony: upright, quick, knees to the chin, tail up, sees everything
  of({knee:.90,hock:.25,reach:-.02,step:-.03,neck:.235,rein:.060,poll:-.06,nod:.55,tail:.26,ears:.9,look:.7,
   back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.90,croup:2.6,crook:-.030,jig:.15,round:1.15,tight:.9,fling:.95,
-  lash:1,pins:.25,mild:0,glad:1.0}),         // says it with the tail, at once and twice
+  fret:.7,lash:1,pins:.25,mild:0,glad:1.0}),         // says it with the tail, at once and twice
  // Selene, a dressage-bred mare: soft in the poll, sits and swings, a basket over the rail
  of({knee:.35,hock:.30,reach:.03,step:.05,neck:.105,rein:-.030,poll:-.25,nod:1.15,tail:.10,ears:.45,look:.2,
   back:1.40,bounce:1.25,roll:1.1,tilt:.016,under:.11,rock:1.45,croup:1.2,round:1.40,tight:.6,fling:1.1,
-  pins:1,lash:.15,mild:0,glad:.9}),          // lays back her ears, looks at your boot, and does it all the same
+  fret:.3,pins:1,lash:.15,mild:0,glad:.9}),          // lays back her ears, looks at your boot, and does it all the same
  // Mistral, a cob: heavy and honest, nose first, rolls like a ship, tail down, ears on the rider
  of({knee:-.10,hock:.15,step:-.04,neck:-.090,rein:-.110,poll:.17,nod:1.35,tail:-.40,ears:-.6,look:.05,
   back:.60,bounce:.70,roll:2,tilt:-.022,under:.02,rock:.75,croup:.4,round:.55,tight:-.25,fling:.70,
-  sulk:1,lash:0,mild:.1,glad:.3}),           // gets slow and heavy until you ask him nicely
+  fret:0,sulk:1,lash:0,mild:.1,glad:.3}),           // gets slow and heavy until you ask him nicely
  // Vesper, a hot mare: jogs instead of walking, nose in the wind, tail like a flag, twists the quarters over
  of({knee:.12,hock:.60,reach:.08,step:.03,neck:.150,rein:.110,poll:.20,nod:.55,tail:.62,ears:-.2,look:1,
   back:1.10,bounce:1.10,roll:.8,tilt:.010,under:.06,rock:1.10,croup:2.0,crook:.060,jig:1,round:1.10,tight:.5,twist:1,fling:1.4,
-  toss:1,rush:.25,lash:.2,mild:0,glad:1.2})  // her head goes up before you know what you did
+  fret:1,toss:1,rush:.25,lash:.2,mild:0,glad:1.2})  // her head goes up before you know what you did
 ]
 
 // A style for any other horse, from what it is and what it has learned. The seed
@@ -118,6 +119,7 @@ function going(m:Mount,seed:number){
   // Drawn last, so that everything above stays as it was. A strong one comes up in front, one with a long stride lies flat.
   rock:within(1+dice(.30)+.15*at('power')-.25*at('stride'),.6,1.45),
   croup:within(1.1+dice(.8)+.8*hot-.4*at('stride'),.3,2.6),
-  crook:within(dice(.07)*(1.2-.5*at('rideability')),-.06,.06)
+  crook:within(dice(.07)*(1.2-.5*at('rideability')),-.06,.06),
+  fret:clip(.28+dice(.3)+.55*hot-.20*at('trust'))
  }
 }

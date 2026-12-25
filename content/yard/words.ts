@@ -13,7 +13,8 @@ const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
 // While the hands are at work: only what to do differently. The scenes report
 // more than this, and what is not listed here stays unsaid.
 export const live:Record<'groom'|'feed'|'lead',Record<string,Line>>={
- groom:{tickle:()=>tr`Lighter here`,against:()=>tr`Brush with the hair`,leg:()=>tr`Feel for heat`,foot:()=>tr`Pick from heel to toe`},
+ // Where it tickles he says so himself.
+ groom:{against:()=>tr`Brush with the hair`,leg:()=>tr`Feel for heat`,foot:()=>tr`Pick from heel to toe`},
  feed:{push:()=>tr`Wait until it steps back`,treat:()=>tr`Open hand, thumb in`},
  lead:{undo:()=>tr`Bolt first, then the rope`,fright:()=>tr`Stand still, loose rope`,tight:()=>tr`Give with the rope`}
 }

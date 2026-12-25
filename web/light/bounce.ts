@@ -42,6 +42,10 @@ export const place={
  // pale line runs round the face, and nothing under the peak, which hides the lamps from the brow.
  faceGleam:{value:1}
 }
+// A soft lamp beside a lens that is close to the pair, see web/show/soft.ts: the way to it, and
+// what falls on a surface that looks into it. It is for the pair alone, so nothing behind it turns pale.
+export const lamp={to:new T.Vector3(0,1,0),much:0}
+const warm=new T.Vector3(1.04,1,.94)
 const texel=.1875
 // Share of the light behind him that the fibres at his outline hand on.
 const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.36'}
@@ -287,6 +291,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   place.faceGleam.value=scene.userData.gleam as number??1
   const {x:ax,y:ay,z:az}=sun.position,{x:bx,y:by,z:bz}=sun.target.position,above=lum(up)*now,ahead=lum(beam)*max(0,ay-by)/(Math.hypot(ax-bx,ay-by,az-bz)||1)
   place.evenSky.value=smooth(.27,.50,above/(above+ahead+1e-4))*smooth(.6,1.4,above)
+  if(lamp.much){const {x,y,z}=lamp.to,c=place.around.value,lean=lamp.much/4.093;[lamp.much/3.545,lean*y,lean*z,lean*x].forEach((k,i)=>c[i].addScaledVector(warm,k))}
   for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
  }
  return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null}}

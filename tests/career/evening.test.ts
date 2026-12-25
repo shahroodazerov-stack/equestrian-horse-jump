@@ -16,7 +16,8 @@ import {play} from '../../tools/career/play'
 
 // --- After every show ---------------------------------------------------------------------
 let evenings=0,plain=0,silent=0,ribbons=0,last=0
-for(const [seed,level] of [[3,'fair'],[6,'strong']] as const){
+// Careers that are at the last show of a year. The first two before were not, since the rivals of riding 30.
+for(const [seed,level] of [[2,'fair'],[2,'strong']] as const){
  let before=''
  play({seed,level,seasons:2,on:{leave({career:c,memory:m},show){
   const y=c.state!,copy=JSON.stringify(c),e=homecoming(c,m);evenings++

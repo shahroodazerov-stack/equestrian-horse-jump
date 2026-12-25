@@ -5,7 +5,7 @@
 // slope for them, and what that takes from the ground is given to his height above it. It
 // follows from the place alone, so a replay may seek anywhere.
 import {stepsAt,terrain,type Course} from '../../content/courses'
-import {heightOn} from '../wild-relief'
+import {heightOn,liftOn} from '../wild-relief'
 export const slope={
  long:23,    // metres that the lens takes for an edge: he gallops at ten a second from riding 27 on
  calm:52,    // the same with reduced motion, long enough for a horse who gallops at ten metres a second
@@ -25,7 +25,7 @@ export function level(c:Course,s:Float32Array,calm=false):{s:Float32Array,look:n
  const near=c.steps.some(q=>{const a=(x-q.p[0])*q.d[0]+(v-q.p[1])*q.d[1],b=Math.abs((x-q.p[0])*q.d[1]-(v-q.p[1])*q.d[0]);return a>-reach&&a<q.l+q.flat+q.back+reach&&b<q.w/2+1.5*Math.abs(q.h)+.3+reach})
  if(!near)return {s,look:0}
  const wide=(long:number,behind:number)=>{let sum=0;for(let i=0;i<parts;i++){const m=((i+.5)/parts-.5)*long-behind;sum+=share[i]*stepsAt(c,x+dx*m,v+dv*m,1.6*long/parts)}return sum}
- const ground=wide(long,behind),off=terrain(x,v)+ground-s[33],out=s.slice()
+ const ground=wide(long,behind),off=terrain(x,v)+liftOn(c,x,v)+ground-s[33],out=s.slice()
  out[33]+=off;out[17]-=off
  return {s:out,look:calm?0:after(wide(slope.eye,0)-ground)}
 }
