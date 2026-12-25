@@ -141,7 +141,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const side=i?1:-1,h=own[i],go=goes(i),grip=grips[i]
   const lets=q.slips?.[i]??0,// What he is asked for he does now. The riding tightens the rein over half a second, and until then nothing in the picture had told
   // whether the key was down: a hand that steers came one centimetre in the first tenth, and a half-halt did not come at all. In the last two strides before a fence nobody pulls.
-  asks=aid?clip(max(clip(aid.takes),.9*max(0,side*aid.turns)))*ground*(1-.92*ramp(near,10.5,6.5))*(calm?.6:1):0,lends=aid?clip(-side*aid.turns)*ground:0,
+  asks=aid?clip(max(clip(aid.takes),.9*max(0,side*aid.turns)))*ground*(1-ramp(near,11.5,7.5))*(calm?.6:1):0,lends=aid?clip(-side*aid.turns)*ground:0,
   takes=aid?1-(1-clip(((i?aid.right:aid.left)-.36)/.60))*(1-.7*asks):0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
   const inside=bend*side>0?smooth(abs(bend)/.55)*(calm?-1.2:1):0,outside=bend*side<0?smooth(abs(bend)/.55):0
   // One hand is at the mane first, the other a tenth of a second after it. The first does not wait for the second.

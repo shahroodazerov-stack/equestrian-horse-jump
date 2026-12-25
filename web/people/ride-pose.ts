@@ -255,9 +255,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    does.sway+=.030*clip(aid.side,-1,1)*clip(aid.calf)*lies
    // The player rides with two hands and a seat, and in the picture from behind nothing of it was to be seen: a half-halt moved him by
    // four pixels of 1080 and a hand that gives by two. Both hands take: he grows out of his waist, the shoulders come up and back and he
-   // sits into the horse. Both give: the hands go up the neck, the elbows leave the ribs and the shoulders follow. Weight forward: he
+   // sits into the horse, and through his own eyes by half of that. Both give: the hands go up the neck, the elbows leave the ribs and the shoulders follow. Weight forward: he
    // stands up out of the knee, and one sees the light under him.
-   const takes=clip(aid.takes)*lies,both=clip(aid.both)*lies,gives=clip(aid.yields)*(1-clip(aid.behind))*ramp(since,.6,1.1)*lies
+   const takes=clip(aid.takes)*lies,both=clip(aid.both)*lies*(root.userData.eyes?.55:1),gives=clip(aid.yields)*(1-clip(aid.behind))*ramp(since,.6,1.1)*lies
    stands_=clip(asks!.hips)*lies
    does.chest+=-.15*both+.14*gives;does.pelvis+=-.07*both+.02*gives;does.shoulders[1]+=.010*both-.012*gives;does.lift+=-.018*both+.05*stands_
    for(const j of [0,1]){does.elbow[j]+=.034*gives+.012*stands_;does.hand[j][0]+=-.024*takes+.045*gives}
