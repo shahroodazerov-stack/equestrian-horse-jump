@@ -133,6 +133,8 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     // looks between the leaves and it is dark; and with a low sun behind them it shines.
     float along_=dot(normalize(q-cameraPosition.xz),laid_.zw),sunward_=dot(laid_.zw,normalize(sunAt.xz));
     grass*=1.+ribbon_*smoothstep(2.,12.,d)*(.17*along_+.08*along_*sunward_);
+    ${low&&!sandy?`// Few blades stand here, and the drawn ground alone was greyer than a sward that is made of leaves: as deep as that one, then.
+    grass*=mix(${r.c.land==='bluegrass'?'vec3(.68,.88,.84)':'vec3(1.,1.02,.80)'},vec3(1.),smoothstep(20.,70.,d));`:''}
     float rock=smoothstep(${(.40-.16*b.hills.crag).toFixed(3)},${(.52-.16*b.hills.crag).toFixed(3)},tilt+.16*(n1-.5)+.05*(big-.5));
     float shore=smoothstep(-.62,-.10,depth+.34*(n1-.5)),worn=0.,verge=0.,over=9.,fine=0.,torn=-1.;
     // The track: bare in the middle, with grass creeping back in.
@@ -194,7 +196,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     ${b.bank===layer.sand?`{// Marram, where grass-tufts.ts lets it stand. Beside him the blades are there themselves; further off than they reach the
      // ground carries them, tussock by tussock: a dark foot, a grey green crown with a light and a dark side, its shade on the sand,
      // and clean sand between them. Only where a tussock is smaller than a point of the picture the stand melts into one tone.
-     vec2 L=normalize(sunAt.xz),W_=normalize(breath.xy);float lee_=dot(N.xz,W_),stand_=marramAt(q,rise_,lee_)*smoothstep(.7,1.9,-depth)*(1.-worn)*smoothstep(5.5,10.5,route+2.*(n1-.5)),foot_=max(length(dx3),length(dy3)),melt_=smoothstep(.28,.95,foot_),dune=stand_*smoothstep(10.,30.,d);
+     vec2 L=normalize(sunAt.xz),W_=normalize(breath.xy);float lee_=dot(N.xz,W_),stand_=marramAt(q,rise_,lee_)*smoothstep(.7,1.9,-depth)*(1.-worn)*smoothstep(5.5,10.5,route+2.*(n1-.5)),foot_=max(length(dx3),length(dy3)),melt_=smoothstep(.28,.95,foot_),dune=stand_*smoothstep(${low?'4.,13.':'10.,30.'},d);
      if(dune>.01){float tuss_=0.,dark_=0.,lit_=1.,hue_=.5;for(int i=0;i<3;i++){float size=i==0?1.45:i==1?.92:.60;vec2 z=(i==0?q:i==1?vec2(q.x*.8-q.y*.6,q.y*.8+q.x*.6):vec2(q.x*.28+q.y*.96,q.y*.28-q.x*.96)),l_=i==0?L:i==1?vec2(L.x*.8-L.y*.6,L.y*.8+L.x*.6):vec2(L.x*.28+L.y*.96,L.y*.28-L.x*.96);z=z/size+float(i)*7.3;vec2 c_=floor(z);float h=h2(c_+float(i)*3.7);if(h>stand_*(i==0?.80:.92))continue;
        vec2 o=(fract(z)-.5-.34*(vec2(h2(c_+3.1),h2(c_+5.3))-.5))*size;float R=size*(.20+.13*h2(c_+8.)),rag_=.55*(noise(q*6.1)-.5)+.35*(noise(q*17.)-.5),l=length(o)/R+rag_,k=smoothstep(1.06,.70,l);
        dark_=max(dark_,smoothstep(1.35,.55,length(o+l_*R*.95)/R+rag_*.6)*(1.-k));if(k>tuss_){tuss_=k;lit_=.74+.42*dot(o/R,l_)+.34*smoothstep(1.,.2,l);hue_=h2(c_+1.9);}}
