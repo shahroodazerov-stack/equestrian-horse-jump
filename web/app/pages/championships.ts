@@ -5,7 +5,7 @@ import {clip} from '../../mesh'
 import {Run} from '../../run'
 import {announce,btn,legend,tabs,ui} from '../../ui'
 import {five} from '../../interface/after'
-import {rankOf,type Row,type Standing} from '../../interface/finish-words'
+import {rankOf,teamRows,type Row,type Standing} from '../../interface/finish-words'
 import {listPage,pictureOf,stands,type Line} from '../../interface/leaf'
 import {groundOf} from '../../interface/pictures'
 import {ribbon} from '../../interface/ribbon'
@@ -47,11 +47,11 @@ function toMine(){
 }
 let whole=false
 export function classification(){
- const q=app.disk.session!,program=programs.find(p=>p.id===q.id)!,done=q.reason==='Championship complete',place=done?finalRank(q):0,all=order(q),me=all.find(r=>r.player)!,own=entrant(q,q.horse).team
+ const q=app.disk.session!,program=programs.find(p=>p.id===q.id)!,done=q.reason==='Championship complete',place=done?finalRank(q):0,all=order(q),me=all.find(r=>r.player)!
  page('standings','comp')
  const [big,small]=place&&place<Infinity?rankOf(place):[me.out?tr`Out`:tr`Withdrawn`,''],mark=(v:number)=>v.toFixed(2)+(q.id==='dress'?'%':'')
  // The team championship is won by nations, everything else by riders.
- const at:Standing=q.id==='team'?{open:false,points:true,rows:q.teams.map((t):Row=>({place:t.total>=99999?0:1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001),team:t.team,name:t.team,horse:t.names.map(n=>parts(n).family).join(', '),...(t.total>=99999?{}:{clock:mark(t.total),faults:+t.total.toFixed(2)}),you:t.team===own}))}
+ const at:Standing=q.id==='team'?{open:false,points:true,rows:teamRows(q).map(r=>r.faults===undefined?r:{...r,clock:mark(r.faults)})}
   :{open:false,points:true,rows:all.map((r):Row=>({place:r.out?0:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?entryName(app.course,q.horse):'',...(r.out?{status:r.results.at(-1)?.status}:{faults:+r.total.toFixed(2)}),you:r.player}))}
  const stages=me.results.map((v,i)=>`<div><dt>${say(stagesOf(q)[i].name)}</dt><dd>${v.status===1?mark(v.score):say(endings[v.status])}</dd></div>`).join('')
  ui.innerHTML=`<div class="cover stage panel after ${place&&place<Infinity?'rank':'word'} final arrive">${groundOf(stands[programs.indexOf(program)]??'0',.7)}<div class="body"><p class="where">${say(program.name)}</p>${whole?`<div class="top"><h1 class="large">${tr`Standings`}</h1></div><div class="full">${standings(q)}</div>`:`<div class="top"><h1 class="large">${big}${small?`<sup>${small}</sup>`:''}${place<4&&place>0?ribbon(place):''}</h1><div class="sum">${me.out?'':`<strong>${mark(me.total)}</strong>`}<span>${done?tr`After ${counted(me.results.length,'round')}`:say(q.reason)}</span></div></div>
@@ -80,7 +80,7 @@ export function salute(){
  quality();prepareRide(venue,q.horse);app.view.reset()
  app.view.land.board('FINAL',rank===Infinity?'–':String(rank),p.team+'   '+p.name,tr`CHAMPIONSHIP`)
  const [big,small]=rank===Infinity?[name,'']:rankOf(rank)
- ui.innerHTML=`<div class="cover stage panel over after ${rank===Infinity?'word':'rank'} arrive"><div class="body"><p class="where">${say(program.name)}</p><div class="top"><h1 class="large">${big}${small?`<sup>${small}</sup>`:''}${rank<=3?ribbon(rank):''}</h1><div class="sum"><strong>${rider(p.name)}</strong><span>${entryName(app.course,q.horse)}</span></div></div></div><footer class="bar"><div class="actions">${btn('comp',tr`Championships`,'primary')}</div>${legendOf('back',tr`Standings`)}</footer></div>`
+ ui.innerHTML=`<div class="cover stage panel over after ${rank===Infinity?'word':'rank'} arrive"><div class="body"><p class="where">${say(program.name)}</p><div class="top"><h1 class="large">${big}${small?`<sup>${small}</sup>`:''}${rank<=3?ribbon(rank):''}</h1><div class="sum">${q.id==='team'?`<strong>${landOf(p.team)??p.team}</strong><span>${q.teams.find(t=>t.team===p.team)?.names.map(n=>parts(n).family).join(', ')??''}</span>`:`<strong>${rider(p.name)}</strong><span>${entryName(app.course,q.horse)}</span>`}</div></div></div><footer class="bar"><div class="actions">${btn('comp',tr`Championships`,'primary')}</div>${legendOf('back',tr`Standings`)}</footer></div>`
  announce(tr`${name}. ${p.name}, ${entryName(app.course,app.horse)}`)
  app.ceremonyStart=performance.now();app.lastView=0
  honour(rank,q.id==='team',{country:landOf(p.team),rider:p.name,horse:entryName(venue,q.horse)},()=>app.screen==='salute')

@@ -1,6 +1,7 @@
 // What a round means in one line, and which five lines stand on the board.
 import assert from 'node:assert/strict'
-import {boardOf,gained,lostWords,meaning,rankOf,type Row} from '../../web/interface/finish-words'
+import {boardOf,gained,lostWords,meaning,rankOf,teamRows,type Row} from '../../web/interface/finish-words'
+import {advance,create,type Result} from '../../web/competition'
 const row=(place:number,name:string,faults:number|undefined,time:number,you=false):Row=>({place,name,horse:'',...(faults===undefined?{}:{faults}),time,...(you?{you}:{})})
 const say=(rows:Row[],more={},late=0)=>{const me=rows.find(r=>r.you)!;return meaning({score:me.faults??0,time:me.time!,limit:70,late,standing:{rows,open:false,...more}})}
 // In front, and by how much.
@@ -57,4 +58,12 @@ assert.deepEqual([1,2,3,11,22].map(n=>rankOf(n).join('')),['1st','2nd','3rd','11
 // A rail in the jump-off costs places in it. Whoever is in it does not get into it.
 {const of=(name:string,faults:number,time:number,place:number,you=false,off=true):Row=>({place,name,horse:'',faults,time,off,you}),rows=(off:boolean)=>[of('A',0,39.14,1),of('B',0,40.48,2),of('You',4,35.89,3,true,off),of('C',4,51.2,4,false,false)]
 assert.equal(say(rows(true)),'With one rail less 1st.');assert.equal(say(rows(false)),'With one rail less you are in the jump-off.')}
+// The team championship is won by nations: the page shows them, with the place that stands above
+// the list. A rider from a country that is none of the eighteen has a team as well.
+for(const nation of ['GRE','NOR']){
+ const own=create('team',0,7,{name:'Elena Vardis',team:nation,bib:124});for(let i=0;i<2;i++)advance(own,{status:1,score:4,time:67} as Result,0)
+ const rows=teamRows(own),me=rows.filter(r=>r.you)
+ assert.equal(own.reason,'Championship complete');assert.equal(rows.length,18);assert.equal(me.length,1);assert.equal(me[0].name,nation);assert.ok(me[0].place>0)
+ assert.ok(me[0].horse.split(', ').length===3);assert.ok(rows.every((r,i)=>!i||!r.place||r.place>=rows[i-1].place),'In order')
+}
 console.log('The line after a round and the five lines of the board')
