@@ -11,6 +11,7 @@ import {conditionsOf,weather,weatherAt} from '../light/conditions'
 import {natures} from './crowd-acting'
 import {ringLight} from './crowd-light'
 import {neckAt} from './crowd-necks'
+import {flagged,others} from './crowd-rest'
 import {drift,pairFrom,type Guest} from './crowd-parties'
 import {dressOf,pale} from './crowd-wardrobe'
 
@@ -44,7 +45,7 @@ export const rainGL=openingGL
 // Who wears or holds what. Leaves out those who have gone under a roof.
 export function rainOn(list:Guest[],w:Shower,over:(p:Guest)=>boolean):Guest[]{
  const k=w.power,own=(g:Guest,n:number)=>part(sin(g.phase*(31.7+n*7.1)+g.x*3.1+g.z*5.3+n)*43758.5453)
- const taking=(g:Guest)=>g.who!==undefined&&(g.sheet==='seated'?g.who>=28:g.sheet==='standing'&&g.who>=16),gone=w.during?0:.06+.36*sqrt(k)
+ const taking=(g:Guest)=>g.who!==undefined&&(g.sheet==='seated'?g.who>=flagged&&g.who<others:g.sheet==='standing'&&g.who>=16),gone=w.during?0:.06+.36*sqrt(k)
  const out=list.filter(g=>{g.dry=over(g);return g.dry||taking(g)||drift(g.x+9,g.z*1.3-g.y*2,4.4)+.14*(own(g,1)-.5)>gone})
  // As shares of all who sit in the open.
  const umbrella=min(.80,clip((k-.1)*1.22)*(k>.6?1.1:1)*.92),cape=.04+.40*clip(k-.1),hood=.42-.12*k,paper=k>.3?.05:.02

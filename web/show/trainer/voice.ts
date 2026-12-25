@@ -31,6 +31,12 @@ export class Trainer{
  }
  // After a round. Whoever else is talking may finish first.
  after(id:string){const w=closing(id);if(w){this.want(w,14);this.wait()}}
+ // One sentence that somebody else has chosen. How many seconds it takes, or nothing if
+ // she is not to be heard with it.
+ tell(text:string):number|undefined{
+  const clip=this.on()?this.shelf.find('trainer',[text])?.[0]?.clip:undefined;if(!clip)return
+  this.wanted={key:text,say:[text],now:true,until:this.clock()+patient};this.step();return clip.seconds
+ }
  private wait(){this.step();if(this.wanted)setTimeout(()=>this.wait(),200)}
  private want(w:{key:string,say:string[],now:boolean},patience:number){
   const t=this.clock(),was=this.last.get(w.key)

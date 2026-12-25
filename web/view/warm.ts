@@ -32,6 +32,10 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
  })
  r.setRenderTarget(was);room.dispose()
 }
+// A driver may still be at work on a shader long after it was asked for, and the
+// first picture that needs it waits. Ask each for its list of values here: that
+// answer comes only when it is done.
+export function settled(r:T.WebGLRenderer){for(const p of r.info.programs??[])(p as unknown as {getUniforms():unknown}).getUniforms()}
 // What a venue read from files for itself alone, its map from above, hills and
 // sky, leaves the card with it. Shared pictures carry a name and stay.
 export function letGo(r:T.WebGLRenderer,m:T.Material){

@@ -16,5 +16,6 @@ export const others={talking:()=>false,mare:()=>false}
 // Where she stands is looked for once in every course.
 const stood=new WeakMap<Course,{x:number,z:number}>()
 export function spotIn(c:Course){let p=stood.get(c);if(!p)stood.set(c,p=standsAt(c));return p}
-const fromHere=()=>{const {run,course:c}=app;if(app.screen!=='riding'||!run||!atHome(c))return;const {x,z}=spotIn(c);return calls(run.s,x,z)}
+// In the lane behind the gate she walks beside his left knee.
+const fromHere=()=>{const {run,course:c}=app;if(app.opening&&!atHome(c))return {pan:-.35,db:0,cut:16000};if(app.screen!=='riding'||!run||!atHome(c))return;const {x,z}=spotIn(c);return calls(run.s,x,z)}
 export const trainer=new Trainer(shelf,app.audio,aloud,()=>announcer.speaking||others.talking(),()=>others.mare(),undefined,fromHere)

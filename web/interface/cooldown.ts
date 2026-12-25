@@ -10,11 +10,13 @@ import {onRide} from '../app/ride/listen'
 import {app,motion} from '../app/state'
 import {firstView} from '../present'
 import type {Run} from '../run'
+import {besides,gone,shownBeside} from '../show/duel/play'
 import {free,open} from '../show/ground'
 import {ways} from '../show/plan'
 import {through} from '../show/replay/film'
 import {sight} from '../show/replay/shots'
 import type {At} from '../show/replay/stock'
+import {led} from '../show/way-out'
 import {empty} from '../sim'
 import {ui} from '../ui'
 const {sin,cos,hypot,atan,exp,PI}=Math
@@ -44,7 +46,7 @@ export function walkOn():boolean{
 }
 export function stop(){
  if(!w)return
- w=undefined;app.view.lend()
+ w=undefined;app.view.lend();gone()
 }
 // The next few metres are looked for before the last ones are ridden.
 function further(q:Walk){
@@ -57,13 +59,13 @@ function further(q:Walk){
 function tick(q:Walk){
  const {run}=q,s=run.s,c=empty(),t=q.at
  if((run.line!.length-run.j)<14&&!q.looking){q.looking=true;if(run.line!.length)setTimeout(()=>further(q));else further(q)}
- c[6]=run.rec.help
+ c[6]=led(run.version,run.rec.help)
  // Down through the gaits, one aid at a time, or off at a walk from the halt.
  if(s[5]>1&&t>=q.down){c[5]=2;q.down=t+2.6}
  else if(!s[5]&&t>2.6&&Math.floor(s[0])%60===0)c[5]=1
  const time=s[26],faults=s[27]
  s[29]=0;run.step(c,e=>{if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
- s[29]=1;s[26]=time;s[27]=faults
+ s[29]=1;s[26]=time;s[27]=faults;besides(run)
 }
 const right=(yaw:number,[ahead,up,side]:Seat,s:Float32Array):At=>[s[1]+sin(yaw)*ahead+cos(yaw)*side,s[33]+up,-s[2]-cos(yaw)*ahead+sin(yaw)*side]
 // Whether the camera has room there and sees both of them.
@@ -92,6 +94,7 @@ export function walkFrame(now:number,dt:number){
  through(eye,{at:from,to,fov:2*atan(room.span/2/away)*180/PI,open:.03},0)
  eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
  app.view.lend(eye,{focus:away,aperture:.03*Number(app.cfg.depth),travel:undefined})
+ shownBeside(at)
  app.view.draw(at,dt,at[0]/120,3,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  q.drawn++;app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)

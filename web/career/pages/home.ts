@@ -16,7 +16,8 @@ import {btn} from '../../ui'
 
 const clean=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
 const day=[tr`Sunday`,tr`Monday`,tr`Tuesday`,tr`Wednesday`,tr`Thursday`,tr`Friday`,tr`Saturday`],month=[tr`Jan`,tr`Feb`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`Aug`,tr`Sept`,tr`Oct`,tr`Nov`,tr`Dec`]
-const on=(e:Entry)=>{const d=dateOf(e.week,e.day);return tr`${day[e.day]} ${d.day} ${month[d.month]}`}
+// The days of an entry count from Sunday, those of the calendar from Monday.
+export const on=(e:Pick<Entry,'week'|'day'>)=>{const d=dateOf(e.week,e.day-1);return tr`${day[e.day]} ${d.day} ${month[d.month]}`}
 export type Strip={list:Entry[],next?:Entry,city:string,drill?:Session,k?:Skill,eases?:string,duel?:Duel,says?:string,line?:Waits}
 export function strip(q:Strip):string{
  const cell=(e:Entry):[string,string,string]=>{

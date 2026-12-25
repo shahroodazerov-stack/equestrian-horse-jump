@@ -3,7 +3,8 @@
 // report behind it read the same sheet.
 import {entryName} from '../app/format'
 import {app} from '../app/state'
-import {Happens} from '../../content/ride-events'
+import {Happens,unpackAssists} from '../../content/ride-events'
+import {ownBody} from '../ride/core'
 import type {Ride} from '../vault'
 import {account,type Account} from './account'
 import {lostWords,meaning,type Lost,type Row,type Standing} from './finish-words'
@@ -38,7 +39,7 @@ function lost(q:Sheet,time:number,name:string):Lost|undefined{
 export function sentence(q:Sheet,at?:Standing):Said|undefined{
  if(q.said)return q.said
  const {ride,account:a}=q,r=ride.result,c=app.course,v=rival(at),place=at?.rows.find(r=>r.you)?.place
- return q.said=speak(a,{course:c,horse:entryName(c,app.horse),status:r.status,time:r.time,limit:c.limit,lesson:app.lessonAt,place,...(v?{gap:v.me.time!-v.other.time!,...(v.me.faults?{}:{pace:c.len/v.other.time!})}:{}),waiting:at?.waiting,early:ride.events.some(e=>e.type===Happens.EarlyFinish)})
+ return q.said=speak(a,{course:c,horse:entryName(c,app.horse),status:r.status,time:r.time,limit:c.limit,lesson:app.lessonAt,place,...(v?{gap:v.me.time!-v.other.time!,...(v.me.faults?{}:{pace:c.len/v.other.time!})}:{}),waiting:at?.waiting,early:ride.events.some(e=>e.type===Happens.EarlyFinish),alone:ride.version>=ownBody&&unpackAssists(ride.help).eye===2})
 }
 // One line why, with the one number that counts. After a fault it is the
 // trainer's, and what a rail less was worth. Clear, it is the clock.
