@@ -31,7 +31,7 @@ export function cast(c:K.Career,m:Memory):Cast{
   const id=ids[who];if(id===undefined||!v.line.riders.includes(id)&&!l?.rows.some(q=>q.id===id))continue
   const at=list?list.findIndex(q=>q.id===id):-1,rode=at>=0&&at<mine
   // Ahead of the others when it is your turn, or first when the class before was over.
-  const lead=live&&l&&K.chase(y,live.cls,l,live.stage)?.id===id,before=v.next?v.done[v.next-1]:undefined,first=!!before&&standings(classes(K.visiting(c)!)[v.next-1],before.rows)[0]?.row.id===id
+  const lead=live&&l&&K.chase(y,live.cls,l,live.stage)?.id===id,was=v.done.reduce((n,d,i)=>d&&i<v.next?i:n,-1),before=v.done[was],first=!!before&&standings(classes(K.visiting(c)!)[was],before.rows)[0]?.row.id===id
   out[who]={look:lead||!live&&first?'joy':calm(m,who,now),...(at>=0?{horse:list![at].h,rode}:{})}
  }
  return out

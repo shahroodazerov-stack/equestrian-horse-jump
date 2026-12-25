@@ -66,7 +66,8 @@ function fearful(m:Memory,h:number,kind:FenceKind):Run|undefined{
  // At how many shows it stopped, of how many it went to.
  const seen=(at:number)=>shows(rs.filter(r=>r.at<=at)).length
  put(from,a.place===b.place?'begin.same':'begin',9,[a,b],{spot:spotOf(b),then:b,places:{first:a.place,second:b.place},num:{stops:i+1,shows:seen(from),n:spotOf(b).n}},b)
- let stops=i+1,clean:Round[]=[],last=b,without=0,ever=0,won=false
+ // `last` is the last stop, `met` the last fence of that kind, however it went.
+ let stops=i+1,clean:Round[]=[],last=b,met=b,without=0,ever=0,won=false
  for(const at of shows(rs).filter(at=>at>from&&at<=until)){
   const l=of(at),bad=l.find(r=>stopsAt(r,kind)),over=l.find(r=>passage(r,kind)==='clean'),touched=l.find(r=>passage(r,kind)==='touched'),then={at,place:l[0].place},num=()=>({stops,shows:seen(at),count:without})
   if(bad){
@@ -81,7 +82,8 @@ function fearful(m:Memory,h:number,kind:FenceKind):Run|undefined{
    if(clean.length>=enough&&at-last.at>5)put(at,won?'end.won':'end.over',9,[last,...clean.slice(-3)],f,over)
    else if(clean.length===1)put(at,ever>1?'onceagain':'once',6,[last,over],f,over)
    else if(clean.length===2)put(at,'twice',6,clean,f,over)
-  }else if(kind==='water'){without++;if(without===3)put(at,'around',3,[last,l[0]],{then:last,num:num()},l[0])}
+  }else if(kind==='water'){without++;if(without===3)put(at,'around',3,[met,l[0]],{then:met,num:num()},l[0])}
+  met=bad??touched??over??met
  }
  gaps(m,rs,from,until,(at,since)=>put(at,'home',2,[since],{then:since,num:{gap:at-since.at}}))
  // What you answered when Hanneke asked, and what became of the promise.

@@ -3,7 +3,10 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course,Gate,label} from '../../content/courses'
 import {ochre} from '../anthemion'
-import {apart,design as designOfPlace,poleColour} from '../arena/fences'
+import {hungBoard} from '../arena/fence-boards'
+import {rockWings} from '../arena/fence-rock'
+import {makeOf} from '../arena/fence-style'
+import {apart,design as designOfPlace,dress,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
 import {flagPost,lineSign} from '../arena/ring-line'
@@ -28,7 +31,7 @@ import {colour as meanderColour} from '../meander'
 import {bake,box,clip,group,mesh,rod,V} from '../mesh'
 import {poolside,surface} from '../open-water'
 import {walnut} from '../pergola'
-import {cup,pole} from '../poles'
+import {cup,flatCup,pole} from '../poles'
 import {pondWater,poolWater} from '../pond'
 import {railFinish} from '../rail-finish'
 import type {Rails} from '../rail-motion'
@@ -44,6 +47,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  const design=wingStyle(c,g),own=designOfPlace(c,g),site=c.circuit?.site??0
  const fan=design==='anthemion'
  const trim=own?identity(site).paint[0]:fan?ochre:design==='pergola'?walnut:design==='island'?lagoon:design==='caique'?gunwale:design==='courtyard'?ultramarine:design==='pegasus'?0x183747:design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
+ const make=own?makeOf(own):undefined,rows=own?.rails??3
  const parts:T.Group[]=[]
  // Every pole lies in its cups by itself. `order` is that of the physics: from the top
  // down, first the front plane and then the back one.
@@ -91,7 +95,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   }
   const X=x+.365*side
   const foot=design==='span'?0x467624:design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
-  if(design)decorateWing(local,p,c,g,side,y,low)
+  // The fences of a show get their wings from `dress` below, all at once.
+  if(design){if(!own)decorateWing(local,p,c,g,side,y,low)}
   else if(style===3||style===5)huntGate(p,side,w,y,ink,low)
   else{
    wingBoard(p,'post',white,X+.307*side,y*.432,0,.104,y*.86,.106)
@@ -108,12 +113,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    const span=design==='span',top=j&&span?level+.14:y
-   const paint=own?0xf6f3ea:fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
-   standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low)
+   // The braced beam of an old set has been painted over in the colour of the day.
+   const paint=own?own.make%4===3?identity(site).paint[1]:0xf6f3ea:fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
+   standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low,!!make&&make!=='b')
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style)
-  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),X+.36+(own?.12:0),own?.62:1.05,low)
+  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+1.42+.11*(g.num%3):X+.36+(own?.12:0),site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
   else if(side===1){
    const z=design?.968:.85
    plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)
@@ -125,6 +131,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   }
  }
  if(k===1&&!home){
+  if(own)dress(local,own,g,Math.max(1.55,h+.44),low)
   if(design==='aqueduct'){
    // Offset the imitation stonework towards the takeoff side. The
    // coping must slip off the cups and fall behind the entire panel.
@@ -133,27 +140,34 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    coping(rail,g.w+.162)
    bake(rail,true);parts.push(rail);order.push({rail,j:0,b:0,level:h})
   }else{
-   filler(p,g,design,low)
+   if(!own)filler(p,g,design,low)
    const cream=design==='lattice',wave=(design==='athens'||design==='ionic')&&h-(g.l?.11:0)>.9
    for(let j=0;j<(g.l?2:1);j++){
     let z=-j*g.l,level=h-(g.l&&!j?.11:0)
-    for(let b=0;b<3;b++){
-     if(b&&own&&(j||b>=own.rails))continue
+    for(let b=0;b<rows;b++){
+     if(b&&own&&j)continue
      if(b&&(fan&&(j||b===2)||design==='courtyard'||design==='caique'))continue
      if(!own&&!j&&b===2&&(wave||cream||design==='meander'))continue
      const rail=group(local,0,level-b*.305,z+.045*b)
      const height=level-b*.305,depth=z+.045*b
      for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
-     const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
+     // Every set of poles has its own fields. Those of one plane belong together.
+     const layout=design==='meander'||(style===0&&c.night)?-1:own?own.make*2+site+(own.wing==='S'?0:j):style+(c.circuit?.site??0)
      // The loose pole is already a single coloured mesh. Keep its UVs
      // outside the static wing batch so the wear follows the fall.
      const finish=enamel??railFinish(c.circuit?.site)
-     pole(rail,g.w+.162,0,0,layout,low,a=>own?poleColour(site,a):
+     pole(rail,g.w+.162,0,0,layout,low,a=>own?poleTone(own,a):
       fan?(a%2?0xffdb86:ochre):design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim,finish,(.381966*i+.5437*j+.2741*b)%1)
      if(b===0)parts.push(rail)
      order.push({rail,j,b,level:height})
     }
    }
+   // Planks and gates come after all poles, in the front plane and a little nearer.
+   own?.hung.forEach((d,n)=>{
+    const b=own.rails+n,rail=group(local,0,d.y,.045*b),wood=hungBoard(own,d,n,g.w,tonesOf(own),low,enamel??railFinish(site))
+    for(const side of [-1,1])flatCup(p,side,w,d.y,.045*b,low)
+    wood.castShadow=wood.receiveShadow=true;rail.add(wood);order.push({rail,j:0,b,level:d.y})
+   })
   }
   // The rear edge of the sill clears the lowest fixed rail.
   if(!design&&(style===4||style===3))groundLine(p,g.w,ink,low)
@@ -205,12 +219,12 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   if(sockets)range=socketRange(o.geometry,sockets)
  }
  for(const {rail,level} of order){rail.userData.jumpingPole=true;rail.userData.level=level;rail.rotation.order='YZX'}
- const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(1.55,g.h+.44)):undefined
+ const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(1.55,g.h+.44)):undefined,lean=k===1&&!low?rockWings(local,i,g.l):undefined
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0])
-  rock?.(rails,s[0])
+  rock?.(rails,s[0]);lean?.(rails,s[0])
   const tick=s[64+i]
   order.forEach(({rail,j,b,level},k)=>{
    // How it lies follows from its weight and from what hit it. The page draws z the other way round.

@@ -9,6 +9,7 @@ import {glazing} from '../glazing'
 import {lamp} from '../bulbs'
 import type {Making} from '../tribunes'
 import {Body,along,type P3} from './body'
+import {loft,marquee_ as tent,masts} from './far-end'
 import {paint,settle,shelter,type Open} from './surfaces'
 import {P,Print,arch,bank,begin,bend,clear,commentary,dice,fence,flank,flight,heads,hues,lounge,roof,screen,speakers,words,type Work} from './parts'
 import {strip} from './sponsors'
@@ -128,10 +129,19 @@ export function horseshoe(m:Making){
   const x=x0+i*w,z=rear-2.2;b.pipe(white,[[x,deck-.2,z],[x,spring+.1,z]],.13,low?6:12);b.slab(white,x,deck-.2,z,.5,.04,.5,'b')
   b.bar(white,[x,spring+.1,vault.rear-.1],[x,spring+.28,front-.1],.14,.26);b.pipe(white,[[x,deck+1.3,z],[x,spring+.12,rear+3.4]],.07,low?5:8)
  }
+ // Behind it all: the masts of the nations in the wind over the vaults, the house for the
+ // owners on its legs at one shoulder and at the other the white peaks of the riders' tents.
+ masts(b,Array.from({length:low?9:17},(_,i)=>[-50+i*(low?13:6.5)+1.1*sin(i*2.7),0,rear-13.5-1.8*sin(i*1.3)] as P3),26.5,i=>nations[(i*5)%nations.length],low,7)
+ loft(k,{x:-65,y:0,z:-23,yaw:.34,w:21,d:8,h:4.6,floor:paint('timber',0xa58a68),post:white,front:[0xf1f0ea,0xe3e6e6],shade:{c1:0xf6f4ec,c2:0xf6f4ec,rise:1.2,wave:.3},seed:19,full:.82})
+ loft(k,{x:66.5,y:0,z:-24,yaw:-.3,w:14.6,d:7,h:3.7,floor:paint('timber',0xa58a68),post:P.zinc(),front:[0xe2c33a,0xf1f0ea],shade:{c1:0xf1f0ea,c2:0xe2c33a,rise:.7},seed:23,full:.7})
+ for(const [x,z,s] of [[57,-37,1],[66.5,-39.5,1.12],[75.5,-36,.94],[-60,-40,1.05],[-71,-41,.9]])tent(b,x,0,z,7.4*s,3,5.4*s,0xf7f5ee,low)
  // The video board stands on two piers at the corner, beside the tall lamp.
  for(const s of [-1,1])b.slab(P.concrete(),board.x+s*5.4,board.y/2+1.4,board.z-.5,1.1,board.y+2.8,.9,'b')
  return end()
 }
+const nations=[[0x1c1c1e,0xc02a2a,0xe8bf3a],[0x24407e,0xf2efe6,0xb92f36],[0xb92f36,0xf2efe6,0xb92f36],[0xe07a2a,0xf2efe6,0x2c6b45],[0x2c6b45,0xf2efe6,0xb92f36],[0x2f5f9a,0xe8c23c,0x2f5f9a],[0xf2efe6,0xb92f36],[0xb8262e,0xf2efe6,0x24407e],[0x1f1f22,0xe8c23c,0xb8262e]]
+// Poplars and limes of the Soers park. Their heads look over the vaults.
+export const aachen={land:{plants:[[-88,-98,24],[-80,-107,28],[-73.5,-112,31],[-66,-109,27],[-52,-116,29],[-45,-121,33],[-37,-118,30],[-9,-124,32],[-1,-120,35],[7.5,-126,31],[34,-119,33],[41,-123,29],[56,-114,30],[63,-117,34],[71,-111,28],[82,-106,31],[90,-98,25]].map(([x,z,h],i)=>({kind:(i%5===3?'olive':'cypress') as 'olive'|'cypress',x,z,h,w:h*(i%5===3?.62:.2),yaw:i*2.3,tint:.86+.2*abs(sin(i*4.1))}))}}
 // Where the big screen belongs, relative to the end of the ring at z=-60. In content/circuit.ts it is z-60.
 export const board={x:-43,y:5.6,z:-24}
 
