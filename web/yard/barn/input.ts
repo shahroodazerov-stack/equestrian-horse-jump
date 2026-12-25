@@ -3,7 +3,7 @@ import {clip} from '../../mesh'
 
 export type Hand={x:number,y:number,down:boolean,on:boolean}      // -1 to 1 across and up
 // `by` is what moved it last.
-export type Input={hand:Hand,by:'mouse'|'touch'|'keys'|'pad',step:(dt:number)=>void,dispose:()=>void}
+export type Input={readonly steering:boolean,hand:Hand,by:'mouse'|'touch'|'keys'|'pad',step:(dt:number)=>void,dispose:()=>void}
 const arrows:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,1],KeyS:[0,-1]}
 // With `keys` the arrows move the hand and the space bar presses, and nothing
 // else on the page hears of it. As a question, the arrows are the hand's only
@@ -29,7 +29,7 @@ export function input(canvas:HTMLElement,keys:boolean|(()=>boolean)=false):Input
   }
   addEventListener('keydown',key,{...o,capture:true});addEventListener('keyup',key,{...o,capture:true});addEventListener('blur',()=>{held.clear();hand.down=false},o)
  }
- const self:Input={hand,by:'mouse',
+ const self:Input={hand,by:'mouse',get steering(){return held.size>0},
   // The left stick moves the hand over the horse, the right trigger presses.
   step(dt){
    if(held.size){
