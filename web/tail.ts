@@ -239,7 +239,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // A tail that he presses on is held by its muscles and lies between his thighs: there it goes by the
   // line that was worked out, or his hocks kick it about like a rag. The ropes go on all the same.
   for(let j=from;j<=fine;j++){
-   const m=3*j,firm=Math.max(still,held),dx=firm*(guide[j].x+x-laid[m]),dy=firm*(guide[j].y+y-laid[m+1]),dz=still*(guide[j].z+z-laid[m+2])
+   const m=3*j,firm=Math.max(still,held),dx=firm*(guide[j].x+x-laid[m]),dy=firm*(guide[j].y+y-laid[m+1]),dz=Math.max(still,.85*held*clip(1-1.2*open))*(guide[j].z+z-laid[m+2])
    guide[j].set(laid[m]+dx-x,laid[m+1]+dy-y,laid[m+2]+dz-z)
   }
   // Every bundle hangs between its two ropes, where they were a moment ago, and the longer ago the
@@ -377,7 +377,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const carries=strings?ease(clip(1.4*Math.max(gait.canter,k))):.7*bound*ease(clip((touch-.55)/.35))*(1-ease(clip(prepare*1.6))),croup=backPitch+(carries?leans():0)
   const aloft=air?.36*ease((air-.30)/.45)-.16*ease(air/.10)*(1-ease((air-.10)/.35)):0,down_=touch>0&&touch<1?(.36+.12*effort)*(1-ease((touch-.06)/.36)):0
   const borne=(f:number,delay:number)=>{
-   const x=felt(f,delay),mine=x>0?.68*room*Math.tanh(x/room):x,loose_=ease((f-.10)/.30)
+   const x=felt(f,delay),mine=x>0?.95*room*Math.tanh(x/room):x,loose_=ease((f-.10)/.30)
    return -(.45+.20*(1-carriage))-.62*ease(f/.27)-.16*ease((f-.20)/.5)+(aloft+down_)*(1-.7*loose_)+backPitch-.38*(1-loose_)*croup+(.01+.13*loose_)*bound*waveAt(4.6+3.6*f+.5*delay)+mine+(turn?turn*.5:0)
   }
   for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
