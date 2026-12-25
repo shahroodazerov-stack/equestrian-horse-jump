@@ -89,14 +89,17 @@ function drifts(r:Relief,way:ReturnType<typeof wayOf>,a:number,b:number,i:number
   s.fragmentShader=`varying vec2 off_;varying vec3 at3;${noiseShader}\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec2 q=at3.xz;float d=length(vViewPosition),o=abs(off_.x),foot=max(length(dFdx(q)),length(dFdy(q)));
    // Wind has swept them together in tongues.
    float heap=noise(q*.31)*.5+noise(q*.93+4.)*.3+noise(q*2.7)*.2,thick=(.06+.86*smoothstep(.42,.74,heap))*mix(.30,1.,smoothstep(1.8,5.6,o))+.55*smoothstep(1.5,.2,abs(o-6.9+.6*(heap-.5)))+.30*smoothstep(3.4,.4,abs(o-10.));
-   thick*=(1.-smoothstep(11.,14.4,o+2.*(heap-.5)))*smoothstep(0.,.9,off_.y+.4*(heap-.5));float seen=0.;vec3 tint=vec3(.80,.62,.67);
-   float near_=1.-smoothstep(.006,.017,foot);
+   thick*=(1.-smoothstep(11.,14.4,o+2.*(heap-.5)))*smoothstep(0.,.9,off_.y+.4*(heap-.5));float seen=0.,top_=0.;vec3 tint=vec3(.80,.62,.67);
+   float near_=1.-smoothstep(.0045,.0105,foot);
    if(near_>.01){
     // No row and no column: the net they are sorted by is bent, and every line of it is shifted.
-    vec2 bent_=q+.07*(vec2(noise(q*8.+3.),noise(q*8.+31.))-.5);for(int i=0;i<4;i++){float a=float(i)*1.9+.4,size=.052-.006*float(i);vec2 z=mat2(cos(a),sin(a),-sin(a),cos(a))*bent_/size+float(i)*7.3;z.x+=7.*h2(vec2(floor(z.y),float(i)*3.+.5));vec2 c=floor(z);float h=h2(c+2.5);if(h>min(thick*.80,.56))continue;vec2 k=fract(z)-.5-.56*(vec2(h2(c+3.1),h2(c+5.3))-.5);float t=h2(c+9.)*6.2832;k=vec2(k.x*cos(t)+k.y*sin(t),k.y*cos(t)-k.x*sin(t));
+    vec2 bent_=q+.07*(vec2(noise(q*8.+3.),noise(q*8.+31.))-.5);for(int i=0;i<4;i++){float a=float(i)*1.9+.4,size=.052-.006*float(i);vec2 z=mat2(cos(a),sin(a),-sin(a),cos(a))*bent_/size+float(i)*7.3;z.x+=7.*h2(vec2(floor(z.y),float(i)*3.+.5));vec2 c=floor(z);float h=h2(c+2.5);if(h>min(thick*.62,.42))continue;vec2 k=fract(z)-.5-.56*(vec2(h2(c+3.1),h2(c+5.3))-.5);float t=h2(c+9.)*6.2832;k=vec2(k.x*cos(t)+k.y*sin(t),k.y*cos(t)-k.x*sin(t));
      // A petal is a drop with a notch in its broad end.
-     float w=.25*sqrt(clamp(k.x+.36,0.,.72)/.72)*(1.-.35*smoothstep(.2,.36,k.x)),e=smoothstep(w,w-.09,abs(k.y))*step(k.x,.36-.12*smoothstep(.07,0.,abs(k.y)));if(e>seen){seen=e;tint=mix(vec3(.84,.60,.66),vec3(.92,.82,.84),h2(c+7.7))*(.72+.5*(k.x+.36))*(.82+.36*h2(c+1.3));}}}
-   float far_=smoothstep(.34,.86,thick*.72+(noise(q*3.7)*.45+noise(q*9.1+5.)*.35+noise(q*21.)*.2-.5)*1.35+.05)*.60;float cover=mix(far_,seen,near_);diffuseColor.rgb=mix(vec3(.70,.52,.57)*(.72+.5*noise(q*6.3)),tint,near_);diffuseColor.a=cover*(1.-smoothstep(90.,150.,d));if(diffuseColor.a<.02)discard;}`)}
+     float w=.25*sqrt(clamp(k.x+.36,0.,.72)/.72)*(1.-.35*smoothstep(.2,.36,k.x)),e=smoothstep(w,w-.09,abs(k.y))*step(k.x,.36-.12*smoothstep(.07,0.,abs(k.y)));float up_=e*(.3+h2(c+11.3));if(up_>top_){top_=up_;seen=max(seen,e);tint=mix(vec3(.84,.60,.66),vec3(.92,.82,.84),h2(c+7.7))*(.72+.5*(k.x+.36))*(.82+.36*h2(c+1.3));}}}
+   float far_=smoothstep(.34,.86,thick*.72+(noise(q*3.7)*.45+noise(q*9.1+5.)*.35+noise(q*21.)*.2-.5)*1.35+.05)*.60;
+   // In a deep drift there are more petals below the petals, not earth.
+   vec3 deep_=vec3(.70,.52,.57)*(.60+.36*noise(q*6.3)+.36*noise(q*47.));float bed_=smoothstep(.42,.95,thick+.5*(noise(q*17.)-.5))*.72;
+   float cover=mix(far_,max(seen,bed_),near_);diffuseColor.rgb=mix(deep_,mix(deep_,tint,seen),near_);diffuseColor.a=cover*(1.-smoothstep(90.,150.,d));if(diffuseColor.a<.02)discard;}`)}
  m.customProgramCacheKey=()=>'petal-drifts';void sun;const o=new T.Mesh(g,m);o.name='Drifts of petals '+i;o.receiveShadow=true;o.renderOrder=2;o.userData.far=low?60:170;return o
 }
 function storm(r:Relief,way:ReturnType<typeof wayOf>,sun:T.Vector3,key:T.Vector3,sky:number,clock:T.IUniform<number>,low:boolean){
