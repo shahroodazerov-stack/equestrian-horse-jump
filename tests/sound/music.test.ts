@@ -3,7 +3,7 @@
 // chord, and never do two pieces sound, or one that nobody has asked for.
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync,statSync} from 'node:fs'
-import {circle,close,closes,closing,hymn,lap,level,opening,prize,round,rounds,start,whole,type Name} from '../../web/music/pieces'
+import {arrival,circle,close,closes,closing,hymn,lap,level,opening,prize,round,rounds,hands,lands,start,whole,type Name} from '../../web/music/pieces'
 import {Programme} from '../../web/music/programme'
 import {brief,full,lapping,lasts,still} from '../../web/show/honour/cuts'
 import {lasts as rideIn} from '../../web/show/ride-in'
@@ -18,14 +18,14 @@ const seconds=(b:Buffer)=>{
  return n*1152/hz
 }
 assert.deepEqual(readdirSync(at).sort(),names.map(n=>n+'.mp3').sort())
-const long={menu:circle.long+2*circle.margin,opening:7.6,'opening-small':7.6,prize:whole,hymn:hymn[0].long,lap:round.long,sting:1.5} as Record<Name,number>
+const long={menu:circle.long+2*circle.margin,opening:7.6,'opening-small':7.6,prize:whole,hymn:hymn[0].long,lap:round.long,arrival:arrival()[0].long,sting:1.5} as Record<Name,number>
 let bytes=0
 for(const n of names){
  bytes+=statSync(at+n+'.mp3').size;const s=seconds(readFileSync(at+n+'.mp3'))
  // The coder adds up to three frames of its own.
  assert.ok(s>=long[n]-.001&&s<long[n]+.11,`${n} is ${s.toFixed(3)} s and not ${long[n]}`)
 }
-assert.ok(bytes<5e6,`${bytes} bytes of music`)
+assert.ok(bytes<5.5e6,`${bytes} bytes of music`)
 for(const hz of [44100,48000])for(const t of [circle.long,circle.margin])assert.ok(Math.abs(t*hz-Math.round(t*hz))<1e-6,'The circle does not close on a sample')
 assert.ok(circle.long>=100&&circle.long<=140&&circle.starts.every((t,i,a)=>t<circle.long&&(!i||t>a[i-1]+10)))
 
@@ -91,6 +91,12 @@ const settle=()=>new Promise(r=>setImmediate(r)),to=(t:number)=>{clock=t;for(con
   to(t+153);assert.equal([...sounding].filter(n=>n!==last).length,0,'The rounds that are not ridden stay on the desk')
   to(t+150+closing(0).long+4);assert.equal(m.playing,undefined);for(const s of [...sounding])s.onended?.()
  }
+ // One arrives at a show: the page asks for its music all the while, and gets it after the last chord.
+ {
+  for(const s of [...sounding])s.onended?.();const t=clock+1;to(t);const p=m.play('arrival',arrival());assert.ok(m.menu());await p;m.menu();assert.equal(m.playing,'arrival')
+  const [one]=[...sounding];void m.load('menu');await settle();to(t+lands);m.menu();assert.equal(m.playing,'arrival');to(t+hands+.2);m.menu();assert.equal(m.playing,'menu');assert.ok(sounding.has(one),'The last chord is cut');assert.equal(sounding.size,2)
+  one.onended?.();m.end(.2);to(clock+2);const [short]=arrival(9);assert.ok(Math.abs(short.from+9-lands)<1e-9)
+ }
  // The sting is not cut by the change that it belongs to.
  await m.play('sting',[{at:0,from:0,long:1.5}],0);m.clear();assert.equal(m.playing,'sting');for(const s of [...sounding])s.onended?.()
  to(60);m.menu();await settle();m.menu();assert.equal(m.playing,'menu');m.ride();assert.equal(m.playing,undefined);to(62);assert.equal(sounding.size,0)
@@ -98,4 +104,6 @@ const settle=()=>new Promise(r=>setImmediate(r)),to=(t:number)=>{clock=t;for(con
  const none=new Programme(desk,node(),'none/');assert.ok(none.menu());await settle();await settle();assert.equal(none.menu(),false,'Without a file the computed chords play')
 }
 globalThis.setTimeout=wall
+// The game is not packed while a piece has nobody in the credits.
+{const {default:credit}=await import('../../tools/music/credits.mjs' as string);for(const f of readdirSync(at))if(!credit('sound/music/'+f))throw Error('Nobody stands in tools/music/credits.mjs for '+f)}
 console.log(`Music: ${names.length} pieces, ${(bytes/1e6).toFixed(2)} MB, ${full.length} pictures of the ceremony end on their chord.`)

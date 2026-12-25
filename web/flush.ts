@@ -16,11 +16,12 @@ const kinds={
  grouse:{span:.62,neck:.12,leg:.05,plump:1.62,bill:.045,beat:46,speed:15,coat:[[.115,.042,.022],[.095,.040,.024],[.105,.036,.020],[.04,.035,.03],[.050,.030,.022],[.110,.040,.022]]},
  rook:{span:.94,neck:.12,leg:.11,plump:1.0,bill:.12,beat:18,speed:9,coat:[[.012,.012,.017],[.012,.012,.015],[.012,.012,.018],[.16,.15,.14],[.010,.010,.013],[.012,.012,.016]]},
  parakeet:{span:.50,neck:.10,leg:.05,plump:1.0,bill:.055,beat:34,speed:13,coat:[[.035,.240,.035],[.110,.330,.055],[.060,.300,.050],[.42,.36,.25],[.020,.080,.190],[.300,.330,.040]]},
- starling:{span:.40,neck:.09,leg:.09,plump:1.14,bill:.095,beat:42,speed:13,coat:[[.030,.028,.032],[.028,.025,.027],[.024,.024,.032],[.36,.27,.06],[.040,.032,.026],[.028,.028,.036]]}
+ starling:{span:.40,neck:.09,leg:.09,plump:1.14,bill:.095,beat:42,speed:13,coat:[[.030,.028,.032],[.028,.025,.027],[.024,.024,.032],[.36,.27,.06],[.040,.032,.026],[.028,.028,.036]]},
+ hawk:{span:1.28,neck:.055,leg:.05,plump:1.10,bill:.030,beat:13,speed:8.5,coat:[[.125,.072,.040],[.44,.36,.26],[.115,.068,.040],[.42,.31,.05],[.060,.040,.028],[.34,.25,.16]]}
 } satisfies Record<string,Bird>
-type Rest={kind:keyof typeof kinds,n:number,groups:number,on:'water'|'grass'|'strand',alarm:number}
+type Rest={kind:keyof typeof kinds,n:number,groups:number,on:'water'|'grass'|'strand'|'perch',alarm:number}
 const rests:Partial<Record<string,Rest[]>>={
- alps:[{kind:'goose',n:9,groups:3,on:'grass',alarm:27},{kind:'mallard',n:8,groups:2,on:'water',alarm:30},{kind:'starling',n:16,groups:4,on:'grass',alarm:19}],
+ alps:[{kind:'goose',n:9,groups:3,on:'grass',alarm:27},{kind:'mallard',n:8,groups:2,on:'water',alarm:30},{kind:'starling',n:16,groups:4,on:'grass',alarm:19},{kind:'hawk',n:1,groups:9,on:'perch',alarm:21}],
  jungle:[{kind:'egret',n:5,groups:2,on:'water',alarm:30},{kind:'parakeet',n:14,groups:6,on:'grass',alarm:22}],
  shore:[{kind:'gull',n:17,groups:6,on:'strand',alarm:25}],
  autumn:[{kind:'mallard',n:9,groups:2,on:'water',alarm:30},{kind:'rook',n:11,groups:5,on:'grass',alarm:26}],
@@ -54,12 +55,12 @@ function shape(b:Bird){
  }
  const g=new T.InstancedBufferGeometry();const set=(k:string,a:number[],n:number)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));set('position',at,3);set('normal',nor,3);set('fold',fold,3);set('folded',folded,3);set('kind',kind,1);set('wing',wing,1);g.setIndex(idx);return g
 }
-export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,keep:readonly {x:number,v:number,r:number}[]){
+export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,keep:readonly {x:number,v:number,r:number}[],perches:readonly {x:number,v:number,y:number}[]=[]){
  const {c}=r,own=rests[c.land!]??[],{f,r:river,l}=riverOf(c)!,q=rand(60013),R=c.route,flocks:{x:number,v:number,alarm:number,left:number,mesh:T.Mesh,first:number,n:number,away:number}[]=[]
  for(const kind of new Set(own.map(o=>o.kind))){
   const b:Bird=kinds[kind],spot:number[]=[],fly:number[]=[],groups=own.filter(o=>o.kind===kind),mine:typeof flocks=[]
   for(const o of groups)for(let g=0;g<o.groups;g++){
-   let place:[number,number]|undefined
+   let place:[number,number]|undefined;const perch=o.on==='perch'?perches[g]:undefined;if(o.on==='perch'){if(!perch)break;place=[perch.x,perch.v]}
    if(o.on==='water'){if(l.strand!==undefined)continue;const s0=(g%2?1:-1)*frameHalf(l),side=q()<.5?-1:1;const s=s0+side*(10+5*q());place=f.at(s,river.centre(s)+(q()-.5)*river.wide(s)*.9)}
    else for(let i=0;i<200&&!place;i++){
     const k=Math.floor(R.length*((g+.12+.76*q())/o.groups)),[hx,hv]=[R[Math.min(R.length-1,k+2)][0]-R[Math.max(0,k-2)][0],R[Math.min(R.length-1,k+2)][1]-R[Math.max(0,k-2)][1]],h=Math.hypot(hx,hv),e=o.on==='strand'?(q()-.5)*7:(q()<.5?-1:1)*(6.5+9*q()),x=R[k][0]+hv/h*e,v=R[k][1]-hx/h*e
@@ -71,8 +72,8 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
    let k=0,d=1e9;for(let i=0;i<R.length;i+=2){const e=Math.hypot(R[i][0]-X,R[i][1]-V);if(e<d){d=e;k=i}}const a=R[Math.max(0,k-3)],z=R[Math.min(R.length-1,k+3)],away=Math.atan2(z[0]-a[0],z[1]-a[1])+((X-R[k][0])*(z[1]-a[1])-(V-R[k][1])*(z[0]-a[0])>0?1:-1)*.62;void at
    const face=q()*6.283,wide=o.on==='strand'?6.5:o.kind==='goose'?3.6:o.on==='water'?3.2:2.6
    for(let i=0;i<n;i++){
-    let x=X,v=V;for(let j=0;j<20;j++){const w=q()*6.283,e=wide*Math.sqrt(q());x=X+e*Math.cos(w);v=V+e*Math.sin(w);let free=true;for(let m=first;m<spot.length/4;m++)if(Math.hypot(spot[4*m]-x,spot[4*m+2]+v)<b.span*.42)free=false;if(free)break}
-    const y=o.on==='water'?river.level(f.local(x,v)[0])-.015*b.span:Math.max(r.height(x,v),o.on==='strand'?-.16:-9)+(b.leg+.055)*b.span
+    let x=X,v=V;if(!perch)for(let j=0;j<20;j++){const w=q()*6.283,e=wide*Math.sqrt(q());x=X+e*Math.cos(w);v=V+e*Math.sin(w);let free=true;for(let m=first;m<spot.length/4;m++)if(Math.hypot(spot[4*m]-x,spot[4*m+2]+v)<b.span*.42)free=false;if(free)break}
+    const y=perch?perch.y+(b.leg+.055)*b.span:o.on==='water'?river.level(f.local(x,v)[0])-.015*b.span:Math.max(r.height(x,v),o.on==='strand'?-.16:-9)+(b.leg+.055)*b.span
     spot.push(x,y,-v,face+(q()-.5)*2.6);fly.push(away+(q()-.5)*.5,q(),b.span*(.92+.16*q()),1e9)
    }
    mine.push({x:X,v:V,alarm:o.alarm,left:Infinity,mesh:undefined as unknown as T.Mesh,first,n,away})

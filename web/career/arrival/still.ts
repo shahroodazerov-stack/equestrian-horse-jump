@@ -3,4 +3,4 @@
 import type {Scene} from './stage'
 // The second of the walk that is seen, and for how long.
 export const freeze=3.1,looked=5
-export const photograph=(s:Scene):Scene=>({...s,cuts:[{kind:'ring',seconds:4.2}]})
+export const photograph=(s:Scene):Scene=>({...s,cuts:[{kind:s.board?'wall':'ring',seconds:4.2}]})

@@ -25,5 +25,5 @@ export const tired=(from:number|string,cause:string)=>tr`Tired from fence ${from
 export type Stiff='box'|'iced'|'leg'|'in'
 const stiffFrom:Record<Stiff,()=>string>={box:()=>tr`Stiff, stood all night.`,iced:()=>tr`Stiff, iced last night and not walked.`,leg:()=>tr`Stiff, warm leg not iced last night.`,in:()=>tr`Stiff, in the box all week.`}
 export const behind=([a,b]:(number|string)[],cause:Stiff)=>tr`Hit ${a} and ${b} behind. ${stiffFrom[cause]()}`
-export const helped=(at:number|string,trust:number)=>tr`Trust ${trust} got you over fence ${at}.`
+export const helped=(at:number|string)=>tr`Wrong distance at ${at}. The horse trusted you and jumped.`
 export const quiet=(last:number|string)=>tr`Quiet in the hand to fence ${last} after a day in the field.`

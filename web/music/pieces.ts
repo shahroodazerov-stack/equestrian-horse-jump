@@ -1,13 +1,13 @@
 // The pieces that the game has and where one can cut them. They are written in
 // tools/music/score.py, played by tools/music/render.py and coded by encode.py. The
 // numbers here are those of the score, and tests/sound/music.test.ts compares them.
-export type Name='menu'|'opening'|'opening-small'|'prize'|'hymn'|'lap'|'sting'
+export type Name='menu'|'opening'|'opening-small'|'prize'|'hymn'|'lap'|'arrival'|'sting'
 // A stretch of a recording: when it is heard, where it begins, how long, how loud.
 export type Part={at:number,from:number,long:number,gain?:number}
 // All numbers lie in times.json. Whoever brings other music brings other numbers, and
 // tools/music/encode.py holds the files against them.
 import times from './times.json'
-export const level:Record<Name,number>={menu:times.menu.level,opening:times.opening.level,'opening-small':times['opening-small'].level,prize:times.prize.level,hymn:times.hymn.level,lap:times.lap.level,sting:times.sting.level}
+export const level:Record<Name,number>={menu:times.menu.level,opening:times.opening.level,'opening-small':times['opening-small'].level,prize:times.prize.level,hymn:times.hymn.level,lap:times.lap.level,arrival:times.arrival.level,sting:times.sting.level}
 // The menu goes round. The file has a little more of the circle at both ends, so that
 // the join lies inside the coded sound and no player can put a gap there. All of it is a
 // whole number of samples at 44.1 and at 48 kHz, or the join would be heard. `starts` are
@@ -39,6 +39,10 @@ export function prize(seconds:number):{parts:Part[],last:number}{
 }
 // The hymn for the winner, from its first note until it has rung.
 export const hymn:Part[]=[{at:0,from:0,long:times.hymn.long}]
+// One arrives at a show. The last chord lands with the whole ring in the picture, after
+// `seconds`. If the pictures are shorter, it begins later in the piece.
+export const {lands,hands}=times.arrival
+export const arrival=(seconds=lands):Part[]=>{const from=Math.max(0,lands-seconds);return [{at:Math.max(0,seconds-lands),from,long:times.arrival.long-from}]}
 // The lap that somebody rides goes round: from bar `out` back to bar `back`, for both
 // follow the same four bars. The closing bar and its chord stand behind `out`.
 export const round=times.lap

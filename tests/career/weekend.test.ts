@@ -116,6 +116,7 @@ const result=(faults:number,time=62)=>({status:1,score:faults,time})
   again+=+!!S.learned(a.c)?.then;a.y.visit!.next=big;a.d.enter(1);late+=S.startOf(a.c)!.at;const b=at('grand',seed);K.onward(b.c);b.d.enter(1);early+=S.startOf(b.c)!.at}
  ok.ok(late>early*1.6,`${late} against ${early}`);ok.ok(again>4,'Mostly the big course asks the same somewhere: '+again)
 }
+ok.equal(T.lessonText({fence:3,part:1,down:3,of:23,asks:'plain'},'en'),'Fence 3A came down three times in 23 rounds. It is the way into the combination.')
 for(const l of langs){clean(T.targetText({gone:0,clear:0},l));clean(T.targetText({gone:4,clear:1,time:41.2},l));clean(T.targetText({gone:4,clear:1},l));for(const r of ['last','line','combination','spread','turn','plain'] as const)clean(T.lessonText({fence:9,part:2,down:3,of:30,asks:r,strides:4,then:{fence:4,day:4}},l))}
 ok.ok(reasonOf(asks(courseOf(shows[0],2,classes(shows[0])[0],0)).at(-1)!)==='last')
 console.log('A warm-up settles, the opening class shows the fence, the qualifier decides who starts last')
