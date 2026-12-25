@@ -7,7 +7,7 @@
 // at a canter that is .15 s. tests/feel/motor.test.ts rides a canter on such a motor.
 type Beat=[ms:number,strong:number,weak:number]
 export const beats={hind:[52,.62,.12],leg:[90,.52,.25],dull:[34,0,.75],hoof:[42,.22,.46],lead:[56,.40,.62],tug:[90,.72,.30],spot:[40,0,.6],takeoff:[100,.6,.4],land:[150,.8,.3],water:[140,.45,.6],rail:[190,.95,1],stop:[260,1,.4],bell:[60,0,.5],
- lift:[170,.7,0],touch:[50,.1,.8],knock:[80,.8,.3],slip:[110,.5,.35],pull:[180,.7,.1],fade:[170,.1,.4],doubt:[140,.5,.2]} satisfies Record<string,Beat>
+ lift:[170,.7,0],touch:[50,.1,.8],knock:[80,.8,.3],slip:[110,.5,.35],pull:[180,.7,.1],fade:[170,.1,.4],doubt:[140,.5,.2],pat:[80,.45,.7],breath:[260,.2,.55]} satisfies Record<string,Beat>
 export type Feel=keyof typeof beats
 type Motor=GamepadHapticActuator&{effects?:string[]}
 type Pull=readonly [number,number]

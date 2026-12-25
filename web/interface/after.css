@@ -101,7 +101,7 @@
 /* The seconds before it: a press anywhere brings the page. */
 #verdict.goon{position:absolute;inset:0}
 #verdict.goon button{position:absolute;inset:0;width:100%;height:100%;outline:0;pointer-events:auto}
-.away:has(.goon) .on{display:none}
+.away:has(.goon) .on:not(.asks){display:none}
 /* An upright window has the pair above, with the rank behind it, and the lines below. A small phone
    on its side is narrow as well, but what it lacks is height: it has the rules after these. */
 @media (max-width:760px) and (min-height:591px),(max-width:760px) and (max-aspect-ratio:11/10),(max-aspect-ratio:10/11){

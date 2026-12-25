@@ -5,7 +5,7 @@
 // function of the ride at one tick, so a replay finds the same people doing
 // the same. Whatever a card would show is shown here too, only better.
 import type {Guest} from './crowd-parties'
-import {seatedKit} from './crowd-wardrobe'
+import {railKit,seatedKit} from './crowd-wardrobe'
 import {gather,inTheWave,sitsUp,type Mood} from './crowd-mood'
 import {roomFor} from './crowd-ways'
 import {applauds,lay,poseOf,restCode,restMix} from './crowd-rest'
@@ -91,11 +91,15 @@ export const headsHeld=.10,headsNear=.32,frontRow=.30,standsUp=.62,cardRise=.17
 // schooling round half of them, at a Grand Prix nearly all and for as long as the pair is there.
 export const risen=(stake:number)=>.52+.36*stake,staysUp=(stake:number)=>4.2+3.6*stake,lastsFor=(stake:number)=>8.6+3.4*stake
 // A crowd is made of single people. One in eight gets up when the others have long been on their feet, so many seconds
-// later, and after a great round one in ten is still standing when they sit down again. Those two talk about it. crowd.ts has the same.
-export const lateBy=(phase:number)=>part(phase*8.3)<.13?1.3+2.6*part(phase*6.37):0,lingers=(phase:number,stake:number)=>part(phase*4.57)<.02+.09*stake?4.5+3.5*part(phase*9.73):0
-// Of those who have no picture with the hands together on their feet nobody keeps the arms in the air for ten seconds: they sit
-// down sooner and clap there.
-const standsFor=(stake:number,g:Guest)=>applauds(g.who??0)?staysUp(stake)+3*part(g.phase*2.93):2.2+2.4*part(g.phase*4.1)
+// later, and after a great round one in seven is still standing when they sit down again. Those two talk about it. crowd.ts has the same.
+export const lateBy=(phase:number)=>part(phase*8.3)<.13?1.3+2.6*part(phase*6.37):0,lingers=(phase:number,stake:number)=>part(phase*4.57)<.02+.14*stake?4.5+5.5*part(phase*9.73):0
+// An ovation dies from the rim: the top rows and the ends of a stand sit down first, those who had the pair in front of
+// them last, and nobody at the same moment as the one beside. From 0 at the ring to 1.
+export const rim=(g:{x:number,y:number,z:number})=>clip(.5*(g.y-1)/7+.5*(hypot(g.x,g.z)-26)/42)
+export const sitsBy=(stake:number,own:number,far:number)=>staysUp(stake)+5.2*own-3.4*far
+// Of those who have no picture with the hands together on their feet no card keeps the arms in the air for ten seconds: it sits
+// down sooner and claps there. A figure can do both.
+const standsFor=(stake:number,g:Guest)=>g.near||g.figure||applauds(g.who??0)?sitsBy(stake,part(g.phase*2.93),rim(g)):2.2+2.4*part(g.phase*4.1)
 // How far somebody has turned to the board, where the time is shown. crowd.ts has the same for the cards.
 export const toBoard=(m:Mood,g:Guest)=>{const q=part(g.phase*8.71);return m.board.power>0&&q<.80?ease((m.board.age-.45-1.06*q)/.5)*(1-ease((m.board.age-2.8-1.1*part(g.phase*5.77))/.6)):0}
 // The hands for a pair that rides in. Each begins and stops at about the moment at which the card does, and takes a third
@@ -271,6 +275,22 @@ export function actor(poses:string[]){
   }
   // In the country: the fence is behind him. The nearest start, and it runs out along the rope.
   if(m.clap.age>0){const d=hypot(m.clap.x-g.x,m.clap.z-g.z);t=m.clap.age-.30-d*.022-.8*c;if(t>0){const r=near(m.clap,26,g),w=a<.86*min(1,1.6*r)?swell(t,1.5+2.2*b,.3,.5):0;claps(o,n,now,w*(n.act==='rail'?0:1),!seated);o.cheer=max(o.cheer,clip(r*1.5)*.55*swell(t,3.2,.35,1.2))}}
+  // And where there is no fence he comes past them. From three seconds before, talk stops and all look; a few have it on the
+  // telephone, whoever has a child with them points, the child waves, and then hands: they begin as he is level and run along
+  // the rope behind him. `t` are the seconds since he was level with this one, by the way he goes now.
+  if(m.by&&m.by.v>3&&free>0&&!n.fixed){
+   const b_=m.by,small=n.child||g.sheet==='rail'&&(railKit[g.who??0]??'').includes('K'),x=g.x-b_.x,z=g.z-b_.z,ahead=x*b_.dx+z*b_.dz,aside=abs(x*b_.dz-z*b_.dx),here=ease((19-aside)/7)*ease((b_.v-3)/3)*free;t=-ahead/b_.v
+   if(here>0&&t>-6&&t<6){
+    const heeds=here*swell(t+3.6+1.5*c,6.2+b,.8,1.2);o.look*=1-.92*heeds;o.lean-=.035*heeds*(.4+h[5]);o.lift+=.35*here*swell(t+1.1,1.8,.5,.7);o.cheer=max(o.cheer,.42*here*swell(t+1.5+.5*c,3.6+b,.7,1.2)*(.5+h[1]))
+    if(n.act!=='rail'){
+     if(n.shows)over(o,small?N.wave:N.spoint,.92*here*swell(t+2.9+.6*c,2.7+.6*b,.45,.6))
+     else if(small)over(o,h[2]<.6?N.wave:N.raise_,.85*here*swell(t+1.6+.7*c,2.6+b,.35,.6))
+     else if(h[3]<(n.glass?.40:.15))over(o,N.sphone,here*swell(t+4.4+1.2*c,5.6+1.6*b,.8,.9))
+     else if(a<.46)claps(o,n,now,here*swell(t+.9*(1-c)-.1,2.1+2.3*b,.3,.6),!seated)
+     else if(a>.95)over(o,h[0]<.5?N.one:N.pump,.9*here*swell(t+.4*c,1.2+.8*b,.25,.5))
+    }
+   }
+  }
   if(n.hasty&&m.early>0)claps(o,n,now,ease((m.early-.12)/.42)*(1-ease((m.early-2.8)/.8)),!seated)
   // The rail falls.
   t=since(m.groan,.26,n)

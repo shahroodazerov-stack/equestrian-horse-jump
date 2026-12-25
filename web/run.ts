@@ -14,6 +14,7 @@ import {builtOf,floorsOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
+import {SharedTurn} from './ride/shared-turn'
 import {Steady,steady} from './ride/steady'
 import {roomToTurn,roundAgain,skirt,wheelAway} from './ride/round-again'
 import {ratedVersion} from './riding-core'
@@ -61,6 +62,8 @@ const apart=.20
 export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;hand=0;gives=false;starts=false;private wished=-1e4;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
+ // The turns are asked of him while the line is lent to him.
+ shares?:SharedTurn
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
@@ -248,7 +251,11 @@ export class Run{
    this.hand=cmd[0] // what the rider steers himself, before any help adds to it
    if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
    if(this.round)this.comeAgain(cmd);else this.rodePast()
-   if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
+   if(this.follow&&this.shares&&!judge&&!this.round&&this.path.length>1&&(s[19]<0||Math.abs(cmd[0])<.05)){
+    cmd[0]=Math.round((s[19]<0?this.shares.hand(cmd[0],followLine(s,this.path,this.j),this.j):followLine(s,this.path,this.j))*1000)/1000
+    const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)
+   }
+   else if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
     // The line is ridden with the weight and the outer leg too: the reins alone turn him in a circle of thirty metres.
     if(!judge&&this.version>=30){const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)}
@@ -334,7 +341,7 @@ export class Run{
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))
-  regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
+  regard(this.regard,this.course,s,suggested(this.course,!!rec.wide),cmd)
   this.previousTilt=this.tilt
   // The core keeps his last turn all the way over a fence. There is nothing up there to lean against: he comes upright in a third of
   // a second, lands so and goes into the next turn from there in a quarter of one. He came down with the lean of the turn before

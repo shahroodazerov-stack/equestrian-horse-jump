@@ -15,6 +15,7 @@
 // goes light: he is no longer going there with you. A leg can still save it. A stop is the whole horse against his forelegs, and then the rider.
 import {Happens,St,tells} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
+import {breathing} from '../coat'
 import type {Feel} from '../haptics'
 export type Felt={kind:Feel,much:number,hands?:[number,number]}
 // From version 30 on: how near the canter is to dying under a rider who does not carry it, and
@@ -31,14 +32,22 @@ const good=.6,split=.12,apart=17
 const neck=22,gather=42,falter=9
 // How much he doubts, felt from a fifth on and whole at four.
 const doubtOf=(s:Float32Array)=>clip((s[St.Wavers]!-.2)/.6)
+// How much of him lies on his forelegs: at the end of a long day, and when he has lost his balance. The hind
+// foot no longer pushes, the forefeet come down heavy, and that is what one feels before he stumbles.
+const frontOf=(s:Float32Array)=>Math.max(.8*clip((.6-s[St.Tank]!)/.45),clip((.55-s[11]!)/.3))
+// A horse that stands is breathing between the knees of the rider. The blow comes with the falling ribs, where
+// the picture (web/pair.ts) and the ear (web/impacts.ts) have it too. A tired one does it with his whole trunk.
+const out=.35
 // Metres before the next fence within which he comes back out of the gallop on purpose, and how
 // many ticks pass before the hands hear of a lost one again.
 const open=30,again=600
 export class Pulse{
  private top=0;private leg=0;private pulls=false;private fades=false;private doubts=false
- private late=0;private then:Felt|undefined;private odd=false;private speaks=false;private ran=0;private told=-999
+ private late=0;private then:Felt|undefined;private odd=false;private speaks=false;private ran=0;private told=-999;private ribs=-1
+ // How hard his flanks go, 0 as ever to 1, as the picture has it.
+ heave=0
  // At the beginning of a ride, with the version of its riding.
- clear(version:number){this.top=this.leg=this.late=this.ran=0;this.then=undefined;this.told=-999;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=tells(version)}
+ clear(version:number){this.top=this.leg=this.late=this.ran=this.heave=this.high=0;this.ribs=-1;this.then=undefined;this.told=-999;this.pulls=this.fades=this.doubts=this.odd=false;this.speaks=tells(version)}
  // `aids`: he rides with the aids of a rider, from version 25 on, and not before a judge.
  event(e:RideEvent,s:Float32Array,aids:boolean,water=false):Felt|undefined{
   switch(e.type){
@@ -78,15 +87,22 @@ export class Pulse{
   // As the canter dies the beats grow weak, and every other time one of them is missing. The third
   // stays the clearest, for that is where the leg can still save it.
   const dies=this.speaks&&canter?clip(s[FADES]!):0
-  const doubt=canter?doubtOf(s):0
+  const doubt=doubtOf(s),front=this.speaks?frontOf(s):0
   if(!leads){
    if(!hind){this.odd=!this.odd;if(dies>.4&&this.odd)return}
    if(hind&&doubt>.25&&!this.late)this.after(falter,{kind:'hoof',much:.7+.6*doubt})
-   return {kind:hind?'hind':'hoof',much:(1-.45*doubt)*(1-.65*dies)*(1+.4*clip((s[4]!-6)/4))}
+   return {kind:hind?'hind':'hoof',much:(1-.45*doubt)*(1-.65*dies)*(1+.4*clip((s[4]!-6)/4))*(hind?1-.5*front:1+.5*front)}
   }
   const left=s[St.Left],near=left>=0&&left<counts.from?1-left/counts.from:0,weigh=(at:number)=>Math.max(0,s[at]-.34)*1.3
   if(this.pulls)return {kind:'tug',much:.7+.6*clip(s[St.Against]!),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
-  return {kind:'lead',much:(1+counts.more*near*(1-doubt))*(1-.3*dies)*(1-.45*doubt),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
+  return {kind:'lead',much:(1+.35*front)*(1+counts.more*near*(1-doubt))*(1-.3*dies)*(1-.45*doubt),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
+ }
+ // The rider's palm on his neck, in metres above the skin, once in a picture: each clap that one sees and hears.
+ private high=0
+ palm(at:number):Felt|undefined{
+  if(at>.02){this.high=Math.min(.1,Math.max(this.high,at));return}
+  if(at>.012||!this.high)return
+  const much=.6+4*this.high;this.high=0;return {kind:'pat',much}
  }
  // What the fingers feel between the footfalls, left and right. Older riding does not know it.
  reins(s:Float32Array):[number,number]|undefined{return s[6]!>0&&s[PULL[0]]!+s[PULL[1]]!>.02?[s[PULL[0]]!*(1-.5*doubtOf(s)),s[PULL[1]]!*(1-.5*doubtOf(s))]:undefined}
@@ -97,6 +113,8 @@ export class Pulse{
   // Across the country, with nothing in front of him, the gallop is falling back into a canter.
   const ran=this.ran;this.ran=s[6]
   if(this.speaks&&ran===4&&s[6]===3&&s[21]>open&&s[0]-this.told>again){this.told=s[0];return {kind:'fade',much:1}}
+  const ribs=this.ribs;this.ribs=s[6]===0&&s[4]!<.3?breathing(s[0]!/120,s[7]!,s[4]!,this.heave):-1
+  if(this.speaks&&ribs>=out&&this.ribs<out&&this.ribs>-1&&!this.late)return {kind:'breath',much:clip(.7+.5*Math.max(this.heave,clip((.6-s[St.Tank]!)/.45)),0,1.2)}
   if(this.late&&!--this.late){const f=this.then;this.then=undefined;return f}
   if(leg>.95&&was<=.95){const met=s[St.Beat];return met>.55?{kind:'leg',much:.55+.45*clip((met-.55)/.4)}:{kind:'dull',much:1}}
   // Each of these is told once, when it begins, and again only after it was over.

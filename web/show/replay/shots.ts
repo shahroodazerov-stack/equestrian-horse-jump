@@ -119,7 +119,9 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  const above=()=>[3,4,5.2,6.6].flatMap(up=>(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>[12,14.5,10,17.5].flatMap(away=>[2.6,-2.6,.4,4.6,-4.6].map(along=>on(g,mid+along,s*away,up)))))
  let legs=c.land?undefined:place(c,list,ground,i)
  if(legs&&legs.room<=.12)legs=place(c,above(),ground,i)
- const {at,room}=legs&&legs.room>.12?legs:place(c,list,w.see,i)
+ const low=legs&&legs.room>.12?legs:place(c,list,w.see,i)
+ // Where the crew stands together in every line of sight, the lens goes over their heads.
+ const {at,room}=low.room<0?place(c,list.map(([x,,z]):At=>[x,3.4,z]),w.see,i):low
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
   // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
