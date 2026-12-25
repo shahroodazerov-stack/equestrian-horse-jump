@@ -6,6 +6,7 @@ import {between} from '../../content/lessons'
 import type {Judged,Why} from './verdict'
 // What she can see from the middle of the ring.
 export type View={
+ back?:number   // how often the ride went back
  horse:string,look:string    // the name, and how one looks around with this device
  legs:boolean                // the rider's own legs bring the horse into a trot and a canter
  fell:boolean                // he was in canter and is not any more
@@ -36,6 +37,8 @@ const between_=()=>tr`Off the beat. Wait for the third one.`
 // One leg changes nothing that can be seen, so she says that it was right and not yet enough.
 const again=(v:View):Line|undefined=>v.legs&&v.asked&&v.idle<1.3?{now:tr`He felt that. {jump} And again.`}:undefined
 const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?tr`${v.horse} waits for your legs. {jump} Canter.`:tr`{jump} Both legs, once in each stride, until he canters.`
+// Two lessons are about stride and seat. There the horse keeps the line whenever nobody steers.
+const alone_=(v:View)=>tr`${v.horse} takes the line this time.`
 // A half-halt: the hand closes, and what counts is that it opens again.
 const halt=(v:View,ask:boolean):Line|undefined=>v.against>.3?{now:tr`Let go. ${v.horse} leans on you.`}:v.took>.3?{now:tr`And let go.`}:v.took?{now:tr`Hold {collect}.`}:v.gave<1.8?{now:tr`Light. Hands still.`}:ask?tr`Hold {collect} for one stride.`:undefined
 export const lines:((v:View)=>Line)[]=[
@@ -93,6 +96,7 @@ export const lines:((v:View)=>Line)[]=[
  v=>{
   if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
+  if(!v.started&&!v.back)return alone_(v)
   const pair=Math.ceil(v.next/2),inside=v.next%2===0
   if(pair===1)return inside?tr`Six strides.`:tr`Two poles, ${between} m. Count the strides.`
   if(!v.legs&&(inside||v.strides<7))return {stay:pair===2?tr`Hold {down}. {collect}, and let go.`:tr`Hold {up}.`}
@@ -105,6 +109,7 @@ export const lines:((v:View)=>Line)[]=[
  v=>{
   if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
+  if(!v.started&&!v.back)return alone_(v)
   if(v.strides<.9)return {stay:tr`Hold {up} in the air.`}
   if(v.landed<1.2)return tr`Sit up.`
   return v.strides<8?tr`Hold {up} as ${v.horse} takes off.`:''
