@@ -24,6 +24,7 @@ import {faceLight} from '../barn/key'
 import {lead} from '../barn/lead'
 import {meeting,type Meeting} from '../barn/meet'
 import {helper,openHand} from '../barn/palm'
+import {lipsOn,parted} from '../barn/lips'
 import {boots} from '../barn/boots'
 import {ice,wrapped} from '../barn/ice'
 import {ribbons,type Ribbons} from '../barn/ribbons'
@@ -125,16 +126,16 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // An arm is as long as an arm. Whoever holds out a hand, or puts something up on
  // the post, takes a step up to it, and what he looks at stays where it was in the
  // picture, so that nothing runs away from under the pointer.
- const probe=new T.PerspectiveCamera(),goal_=V(),seen_=V(),err=V(),arms=1.02;const up=V(0,1,0);let steps=0,rests=false,pinned=false
+ const probe=new T.PerspectiveCamera(),goal_=V(),seen_=V(),err=V(),arms=1.02;const up=V(0,1,0);let steps=0,rests=false,pinned=false,under_=0
  // The hand comes up when the step is almost done.
  const arrived=()=>clip((steps-.42)/.38)
  function nearer(at:Lens,dt:number,calm:boolean){
   const pins=helps>.02&&prizes?.middle,wants=pins||shown>.05;if(wants)goal_.lerp(pins?prizes!.middle!:meet?.nose??goal_,steps<.02?1:Math.min(1,dt*2.5));steps=calm?+!!wants:clip(steps+(pins?dt/.8:wants?dt/1.1:-dt/1.5));if(steps<=0)pinned=false;if(steps<=0||close>0)return
   // His nose is at the ribbon at once, so for that you stand on the side away from him.
-  const q=ease(steps),far=at.from.distanceTo(goal_);if(far<arms+.05)return
+  const q=ease(steps),far=at.from.distanceTo(goal_);under_+=((meet?.state.under??0)*(pins?0:1)-under_)*Math.min(1,dt*1.8);if(far<(pins||pinned?arms+.05:.79))return
   const [w,h]=size(),half=Math.tan(at.fov*PI/360),aims=()=>{probe.position.copy(at.from);probe.fov=at.fov;probe.aspect=w/h;probe.lookAt(at.to);probe.updateProjectionMatrix();probe.updateMatrixWorld();return seen_.copy(goal_).project(probe)}
-  const was_=aims().clone();tip.subVectors(at.from,goal_);if(pins||pinned){pinned=true;tip.addScaledVector(err.subVectors(at.to,at.from).cross(up).normalize(),.95)}tip.setLength(arms).add(goal_);tip.y=Math.max(tip.y,1.50);at.from.lerp(tip,q);const now_=at.from.distanceTo(goal_)
-  at.fov=Math.min(Math.max(at.fov,58),2*Math.atan(half*far/(now_*mix(1,1.26,q)))*180/PI)
+  const was_=aims().clone();tip.subVectors(at.from,goal_);if(pins||pinned){pinned=true;tip.addScaledVector(err.subVectors(at.to,at.from).cross(up).normalize(),.95)}tip.setLength(pins||pinned?arms:mix(arms,.74,ease(under_))).add(goal_);tip.y=Math.max(tip.y,1.50);at.from.lerp(tip,q);const now_=at.from.distanceTo(goal_)
+  at.fov=mix(Math.min(Math.max(at.fov,58),2*Math.atan(half*far/(now_*mix(1,1.26,q)))*180/PI),w<h?50:34,ease(under_)*q)
   for(let i=0;i<3;i++){const n=aims(),t=Math.tan(at.fov*PI/360),D=at.from.distanceTo(at.to);err.set(-(was_.x-n.x)*t*w/h*D,-(was_.y-n.y)*t*D,0).applyQuaternion(probe.quaternion);at.to.add(err)}
   // An eye that is near to two things sees both, so the lens closes.
   at.focus=mix(at.focus??far,now_,q);at.open=mix(at.open,pins||pinned?.0042:.0085,q)
@@ -261,7 +262,8 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const minded=tries>.01&&prizes?.middle?{at:prizes.middle,kind:'won'}:pointed==='won'||moving?prizes?.middle&&{at:prizes.middle,kind:'won'}:pointed&&things?{at:things.middle(pointed),kind:pointed}:reading&&things?{at:things.slate(),kind:'slate'}:undefined
   if(meet&&horse){
    for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(minded?{thing:minded}:{}),...(tries>.01?{tries}:{}),...(pinned?{past:steps}:{})}))
-   const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,Math.min(shown,arrived()),c)
+   const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));{const out=Math.min(shown,arrived());if(out>.02&&!set.low)parted(horse)
+    palm.hold(meet.offer,out,c,{press:meet.press,wet:meet.state.wet,near:.024});if(meet.pose)lipsOn(horse,meet.pose,meet.lip,out>.6&&meet.state.off<.9?palm.flat:undefined)}
    if(meet.state.shy>.9){others.startle();puss?.flee()}else if(meet.state.blew>.9)puss?.flee()
   }
   if(!called&&!narrow&&walked>1.2)call()

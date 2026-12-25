@@ -11,10 +11,9 @@ import {arm as armOf,chestAt,shoulderAt} from './arm'
 import {eye,steady} from './eye'
 import {motes} from './motes'
 import {settle} from './settle'
-import {feelers} from './feelers'
+import {lipsOff,lipsOn,parted} from './lips'
 import {licked,thing,type Thing} from './things'
 import {act,beats,sizes,type Act,type Sweet} from './treat'
-import {mouth as lipsOf} from '../../horse/mouth'
 
 const {PI,sin,cos,min,max,exp,sqrt}=Math
 export type Load='hay'|'oats'|'balancer'
@@ -35,14 +34,6 @@ const feel={
 }
 export type FeedSay='pour'|'push'|'wait'|'eat'|'treat'|'done'
 export type Feed=ReturnType<typeof feed>
-// His lips come apart, with teeth and tongue behind them, once for each horse. The lists that
-// say which bone moves which point are shared with others, so he gets one of his own.
-function parted(l:Loose){
- if(l.horse.userData.parted)return
- l.horse.userData.parted=true;const old=l.horse.geometry,g=new T.BufferGeometry();for(const [k,a] of Object.entries(old.attributes))g.setAttribute(k,k==='skinWeight'?a.clone() as T.BufferAttribute:a)
- g.setIndex(old.index);g.boundingSphere=old.boundingSphere;g.boundingBox=old.boundingBox;g.userData={...old.userData};l.horse.geometry=g;const m=lipsOf(l.horse,!!g.attributes.rest);if(m)l.horse.parent!.add(m)
- const hairs=feelers(l.horse,/grey|cream|palomino/.test(l.look.coat));if(hairs)l.horse.parent!.add(hairs)
-}
 // Where the front of the mouth is on the standing head, and which way it looks.
 const front={at:V(1.399,1.429,0),out:V(.727,-.687,0)}
 export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed=1,say=()=>{}}:{heading?:number,at?:T.Vector3,seed?:number,say?:(what:FeedSay)=>void}={}){
@@ -69,6 +60,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  const calm=settle(),ticks=ticking(),held=V();let tells:Act|undefined,lens:Lens={from:V(),to:V(),fov:36,open:.012},pose:ReturnType<Loose['pose']>|undefined,treat='',sweet:Sweet='carrot'
  // The palm gives way under his lips and comes back, a little late, like a hand on a tired arm.
  const give={at:V(),v:V(),goal:V()},station=V(...place.palm).applyMatrix4(root),P={f:V(1,0,0),up:V(0,1,0),z:V(0,0,1),at:V()},n1=V(),n2=V(),qa=new T.Quaternion(),qb=new T.Quaternion(),qc=new T.Quaternion(),q2=V(),one=V(1,1,1)
+ const looks={up:0,near:0}
  const busy=()=>s.carry==='treat'||s.bite>0
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root),hand=V(),aim=V(),ray=new T.Raycaster(),q=V(),basis=new T.Matrix4(),turn=new T.Quaternion(),Z=V(0,0,1)
  const trough=world(place.manger[0],.98,0),spots:Record<Load,T.Vector3>={oats:world(place.oats[0],.79,place.oats[2]),balancer:world(place.pellets[0],.74,place.pellets[2]),hay:world(place.hay[0],.72,place.hay[2])}
@@ -78,11 +70,12 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   // With a treat one steps up to its head, and stays a moment while it chews.
   const v=ease(s.close),from=V(to.x+far*cos(a)*cos(rise),to.y+far*sin(rise),to.z-far*sin(a)*cos(rise)).lerp(V(...place.beside),v);to.lerp(V(...place.face),v)
   // When he has it his head goes up, and one looks up with it.
-  if(tells){to.y+=.150*tells.up;to.x-=.05*tells.up;from.y+=.045*tells.up}
-  return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),mix(38,31,ease(s.bite/2.2)*(1-(tells?.up??0))),v),open:mix(mix(.008,.014,u),.0085,v),bright:mix(1.18,1.22,v)}
+  to.y+=.150*looks.up*v;to.x-=.05*looks.up*v;from.y+=.045*looks.up*v
+  return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),mix(38,31,looks.near),v),open:mix(mix(.008,.014,u),.0085,v),bright:mix(1.18,1.22,v)}
  }
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
-  s.time+=dt;s.since=busy()?0:s.since+dt;s.close=clip(s.close+(busy()||s.since<.3?dt/1.3:-dt/1.6));lens=head.see(dt,view(),{...(s.phase==='fill'||s.carry||busy()?{hand}:{}),mind:busy()?.95:.6*(1-s.over),still})
+  s.time+=dt;s.since=busy()?0:s.since+dt;s.close=clip(s.close+(busy()||s.since<.3?dt/1.3:-dt/1.6));{const k=1-exp(-dt*2.6);looks.up+=((tells?.up??0)-looks.up)*k;looks.near+=((tells?ease(s.bite/2.2)*(1-tells.up):0)-looks.near)*k}
+  lens=head.see(dt,view(),{...(s.phase==='fill'||s.carry||busy()?{hand}:{}),mind:busy()?.95:.6*(1-s.over),still})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c)
   // The hand runs over the things, a little above whatever is there.
@@ -129,21 +122,18 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   air.step(dt,s.time);open_(c)
   // The hand comes in from below and goes out there again, and it takes hold only once it is there.
   if(s.carry)s.last=s.carry;const up=busy()?!tells||tells.hand>0:!!s.carry||s.pour>0;s.show=clip(s.show+(up?dt/(busy()?.75:.30):-dt/.42));if(s.show===0)s.last=undefined
-  pose=l.pose(s.time,calm(dt,wish()));lipsOn()
+  pose=l.pose(s.time,calm(dt,wish()));lies()
  }
  // The frame of the open palm: the fingers across under his mouth, the flat of it a little to the eye.
  function open_(c:T.PerspectiveCamera){
   const cam=(x:number,y:number,z:number)=>n1.set(x,y,z).applyQuaternion(c.quaternion);P.f.copy(cam(-.88,0,-.46)).setY(.05-.10*(tells?.press??0)*.4).normalize();P.up.set(0,1,0).addScaledVector(cam(0,0,1),.30);P.up.addScaledVector(P.f,-P.up.dot(P.f)).normalize();P.z.crossVectors(P.f,P.up)
   P.at.copy(hand).addScaledVector(P.f,give.at.x).addScaledVector(P.up,give.at.y).addScaledVector(P.z,give.at.z)
  }
- // What his lips do, and the palm that they lie on, for the skin of his face (horse/face-skin.ts).
- function lipsOn(){
-  const o=l.film?.lips;if(!o||!pose)return
-  const k=s.treat>0?1:0,a=tells;o.now.set(...(a?.lip??[0,0,0,-.8*(s.phase==='eat'?meal().chew*(1-meal().down*.6):0)]));for(const j of [0,2])o.lies[j].w=0
-  if(!k||(a&&a.hand<.98))return
-  // Another build has his lips elsewhere, and the shader knows only the standing one.
-  const jaw=l.skeleton.getBoneByName('Jaw')!,by=n2.set(1.405,1.455,0).sub(l.lips)
-  for(const [j,b] of [[0,pose.face],[2,jaw.matrix]] as const){const m=basis.multiplyMatrices(pose.root,b).invert(),n=n1.copy(P.up).transformDirection(m);o.lies[j].set(n.x,n.y,n.z,1);n1.copy(P.at).addScaledVector(P.f,-.012).applyMatrix4(m).add(by);o.lies[j+1].set(n1.x,n1.y,n1.z,j?.060:.080)}
+ // What his lips do, and the palm that they lie on. Eating from the manger he keeps them together.
+ function lies(){
+  if(!pose)return
+  const a=tells,e=s.phase==='eat'?meal():undefined
+  lipsOn(l,pose,a?.lip??[0,0,0,e?-.8*e.chew*(1-.6*e.down):0],s.treat>0&&(!a||a.hand>=.98)?{at:n2.copy(P.at).addScaledVector(P.f,-.012),up:P.up}:undefined)
  }
  function drop(){const p=drops[next++%many];p.p.copy(hand).add(V((r()-.5)*.05,.0+.02*r(),(r()-.5)*.05)).addScaledVector(q.subVectors(trough,hand).setY(0).normalize(),.10);p.v.set((r()-.5)*.35,-.1,(r()-.5)*.35);p.land=place.floor+.06+.03*shown[1]}
  // Down for some mouthfuls, up again to chew and to see who is about.
@@ -236,6 +226,6 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   get lens(){return lens},
   get begun(){return ration.some(n=>n>0)||!!s.given},
   deed():Fed{return {did:'feed',ration:[...ration],...(s.given?{treat:s.given}:{}),waited:s.waited,seconds:Math.round(s.time)}},
-  dispose(){for(const j of [0,2])if(l.film?.lips)l.film.lips.lies[j].w=0;l.film?.lips?.now.set(0,0,0,0);set.world.remove(group,scoop,lock,grain,...Object.values(sweets));l.head.remove(mouth);air.dispose();arm.dispose();grain.geometry.dispose();(grain.material as T.Material).dispose()}
+  dispose(){lipsOff(l);set.world.remove(group,scoop,lock,grain,...Object.values(sweets));l.head.remove(mouth);air.dispose();arm.dispose();grain.geometry.dispose();(grain.material as T.Material).dispose()}
  }
 }
