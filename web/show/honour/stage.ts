@@ -169,7 +169,7 @@ function build(w:Show){
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+ones.slice(i+1).reduce((n,_,k)=>n+(w.round?loose(!!ones[i+k].who.you):gap),0),i*23)
  return false
 }
-function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts})}
+function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts,all:w.ones})}
 function join(w:Show,k:number){
  const {ones,honour:h,course:c}=w,view=app.view,rec=app.lastResult,o=ones[k]
  o.s=standing(coreOf(rec.version),bare(c),c.entry?0:app.horse,rec.version,w.ground.slots[k])

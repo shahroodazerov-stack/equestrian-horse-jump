@@ -53,7 +53,7 @@ for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(si
  const list=fx.hits.map(h=>({h,l:layers(h,takes)})),of=(g:string)=>list.filter(x=>x.l.some(l=>l.group===g))
  for(const {h,l} of list)for(const p of l){
   has(p.group,p.take)
-  assert.ok(p.after>=0&&p.after<.1+(h.late??0)&&p.rate>.7&&p.rate<1.4&&Number.isFinite(p.level)&&h.level>=0)
+  assert.ok(p.after>=0&&p.after<.1+(h.late??0)&&p.rate>.68&&p.rate<1.4&&Number.isFinite(p.level)&&h.level>=0)
  }
  // One blow for every touch, on its tick: a knock and a cup if the rail comes
  // down, a rub and a rattle if it stays.

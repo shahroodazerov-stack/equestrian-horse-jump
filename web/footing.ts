@@ -8,8 +8,8 @@ import type {Furrow} from './jump/stop'
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
 // hard: how hard half a ton comes down on it behind a fence. push: how hard it went off over one.
-// Both 0 to 1, a metre is .4 and 1.60 m nearly all.
 // furrows: hooves that slide while he stops in front of a fence, told with the next foot that comes down.
+// hard and push are 0 to 1, a metre is .4 and 1.60 m nearly all.
 export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number,furrows?:Furrow[]} // late: seconds that the picture sets this foot down after its tick
 const size=.4,extent=.19
 function dimensions(jumping:boolean,ring=floorAt()){

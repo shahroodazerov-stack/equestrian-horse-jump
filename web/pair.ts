@@ -192,10 +192,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // of it and gives it up over the first forefoot.
   const brace=revision<22?air?ease(clip((arc-.63)/.257))*ease(clip((1-arc)/.098)):0:
    .15*(air?ease(clip((arc-.63)/.30)):1-ease(clip(landing/.17)))
+  // A low fence, by its flight: one of a metre takes .7 s, one of 1.50 m .85 s. Everything that is told in shares of the flight goes faster there, and he has less to do.
+  const small=revision<strides||xc?0:1-ease(clip((s[43]-.62)/.20))
   const effort=clip((speed-5)/4)
   // Let the scapula clear the sternum before the withers turn down.
   // The load moves onto the leading pair as the first foreleg uncurls.
-  const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163)):0
+  const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163))*(1-.65*small):0
   pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
   let sink=(.077+.038*effort)*push+.084*brace-.067*opening-wave.height
   // While both forelegs are folded over the rail and the hind legs have let go, the trunk is
@@ -285,6 +287,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const receive=ease(clip((incoming+.032)/.030))
   let transfer=!xc&&incoming>-.23&&incoming<.2?
    .273*ease(carry)*ease(clip((incoming+.23)/.175))*(tuck+(1-tuck)*receive)*ease(clip((.20-incoming)/.04)):0
+  transfer*=1-.6*small
   let releaseSeat=0,slideBack=0,soften=0,raise=0,yieldSeat=0,releasePoll=0
   // On a rail the hocks unfold before the hind pair take weight. Stop
   // following toe height through that interval or the croup will dip,
@@ -319,7 +322,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // A high rail carries the quarters over the receiving foreleg
    // while the neck starts to come back. Keep water jumps level.
    const rise=drive*ramp(time,-.165,-.018)*(1-ramp(time,.012,.218))
-   const target=mix(flat,rail,drive)+(.032+.041*size)*rise
+   const target=mix(flat,rail,drive)+(.032+.041*size)*rise-.13*small*Math.exp(-time/.15)
    sink+=.011*clip(1-Math.abs(time-1/5.15)/.032)**2
    // One Newton step on the height of (-.735,1.61,0) in the spine
    // frame. Vary pitch and height together around the shoulder.
