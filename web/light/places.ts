@@ -47,9 +47,10 @@ export const spots:Record<string,Spot>={
  // foot dark. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
  aachen:{plate:39,turn:60,sun:[98,31],rig:s(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.4}),clouds:[.30,.62],mood:{fill:.46,sky:.66}},
- // Half past six in September: gold from the left, low enough that the shadows of the spruces lie over the
- // grass, and the mountains stand cold and blue behind it.
- calgary:{plate:26,turn:0,sun:[-62,21],rig:s(5.6,[1.17,1,.78],1.0,1.48,.0005,{polar:.6,pale:-1}),clouds:false,row:'late',mood:{open:1.14,sky:.74}},
+ // Six in September: gold over his left shoulder. It lights the faces of the mountains and the red roofs ahead,
+ // his own shadow runs before him over the grass, and the shade of the stand crosses the first line. From the
+ // left before him, as it was, the whole start lay in that shade, and he rode off over a black lawn.
+ calgary:{plate:26,turn:0,sun:[-104,24],rig:s(5.6,[1.17,1,.78],1.12,1.48,.0005,{polar:.6,pale:-1}),clouds:false,row:'late',mood:{open:1.08,sky:.70}},
  // A shower has just gone over: black cloud stands above the town, and from behind on the right the sun
  // comes in under it, on the wet grass, on the gables and on the people under the long roof. From the left
  // that roof laid its shade over half of the ring.
