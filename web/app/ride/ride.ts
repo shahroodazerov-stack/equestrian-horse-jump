@@ -1,3 +1,4 @@
+import {atHome} from '../../../content/home'
 import {say,tr} from '../../../content/text'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
@@ -33,7 +34,7 @@ import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
 import {confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
-import {backHint,canterHint,eventLabel,primary,spoken,stat,titleOf} from '../format'
+import {backHint,canterHint,eventLabel,hint,primary,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -149,6 +150,11 @@ function countIn(ms:number){
 // A fence met well enough that nobody has to say anything.
 const wellMet=(e:RideEvent)=>e.jump?Math.abs(e.jump.off??0)<.36:judgeJump(e.approach,app.course.g[e.index].w).grade>=2
 const jolts:number[]=[Happens.Stumble,Happens.Unseated,Happens.Spook,Happens.Buck]
+// The first rail of a round, where a round may be given up: the key that puts him back is
+// named until he has used it twice.
+let pressed=0
+const mayGiveUp=()=>!app.course.entry&&!app.round&&!app.run.judge&&!app.run.from&&app.lessonAt<0&&!counting()&&!fencing()&&!atLiberty(app.run)
+function offerAgain(){if(pressed<2&&mayGiveUp())notify(tr`${hint('retry')} Ride again`,3.4)}
 function record(e:RideEvent){
  const s=app.run.s
  groundEvent(e)
@@ -157,7 +163,7 @@ function record(e:RideEvent){
  if(!app.run.replaying){
   if(e.type===1&&app.run.version>=realAids&&!app.run.judge)footfall(e)
   else if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
-  if(e.type===2||e.type===9){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
+  if(e.type===2||e.type===9){if(!atHome(app.course))caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
   if(e.type===3&&app.course.mode!==1){
    app.streak=wellMet(e)?app.streak+1:0
    rumble(input.index,'takeoff',app.cfg.rumble)
@@ -165,6 +171,7 @@ function record(e:RideEvent){
   if(e.type===12)rumble(input.index,app.course.g[e.index]?.k===2?'water':'land',app.cfg.rumble)
   if([6,7,8].includes(e.type)){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
+   if(e.type===6&&s[27]===e.value)offerAgain()
    caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    rumble(input.index,e.type===6?'rail':'stop',app.cfg.rumble)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
@@ -303,6 +310,7 @@ on('retry',(_,a)=>{
  const own=atLiberty(app.run);if(own){if(app.screen==='riding')own.over();return}
  if(app.course.entry){notify(tr`One start per class.`);return}
  if(counting()){notify(tr`One start in the class of the day. Practice after it.`,3);return}
+ pressed++
  // Only a championship round is worth a question.
  if(app.screen==='results'){if(!app.round&&!app.outcome?.waiting)begin(true)}
  else if(app.rehearsal||!app.round)begin(true)

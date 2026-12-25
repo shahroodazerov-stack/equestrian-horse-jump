@@ -13,6 +13,8 @@ export const lastOver=(id:string)=>kept.get(id)
 const lead=420        // ticks before the start line where the reins are handed over
 const late=60         // this close to it is no use to anybody
 const longest=5400    // whoever took longer to come to the start begins from the gate
+const canters=4       // metres a second: he is in his canter, and does not only begin with it
+const soon=200       // but so many ticks before the line at the latest
 // The tick at which that ride crossed the start line.
 const startOf=(r:Ride)=>r.events.find(e=>e.type===2)?.tick??0
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
@@ -30,7 +32,7 @@ export function rollIn(run:Run,last:Ride):boolean{
   if(last.steps[k]?.tick===s[0]+1)input=last.steps[k++].input
   if(!input)return false
   run.step([...input] as Controls)
-  if(s[0]>=start-lead&&s[5]>=3&&s[19]<0){run.follow=own;run.rec.follow=said;return true}
+  if(s[0]>=start-lead&&s[5]>=3&&s[19]<0&&(s[4]>canters||s[0]>=start-soon)){run.follow=own;run.rec.follow=said;return true}
  }
  return false
 }
