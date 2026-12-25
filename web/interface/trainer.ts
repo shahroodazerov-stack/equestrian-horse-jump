@@ -241,8 +241,10 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
   if(lucky.length>1){const m=top.find(q=>q.jumps.some(j=>lucky.includes(j))),why=m?.jumps.find(j=>lucky.includes(j))??lucky[0];plain(lucky,{why:instead(why.why)},['lucks',''])}
   else if(lucky.length)plain(lucky,{},['luck',''])
  }
+ // Rails that stayed cost nothing, seconds over the time did.
+ const paid=a.timeFaults>0&&!fault.length&&s.lesson<0;if(paid)clock()
  if(lucky.length>1||s.waiting)luck()
- if(!fault.length&&s.lesson<0)clock()
+ if(!paid&&!fault.length&&s.lesson<0)clock()
  if(!out.length)luck()
  for(const q of top.filter(q=>!fault.includes(q))){const n=pattern(q);if(n>2||!s.waiting&&s.place!==1)plain(n>1?q.jumps:[q.jumps[0]],{},...(n>1?[['many',on(q.matter)]] as [Kind,Matter][]:[]),['near',on(q.matter)])}
  // With a hand to spare everywhere there is nothing to say about it.
