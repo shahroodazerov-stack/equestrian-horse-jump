@@ -230,8 +230,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   }
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
   shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
-  // Hands that clap and arms on a rail are in front of everybody, where the light of the ring reaches them from all sides.
-  ahead_=smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);
+  // Hands that clap and arms on a rail are in front of everybody, where the light of the ring reaches them from all sides. Knees stay in the shade of the row in front.
+  ahead_=kind_<.5&&rest_.y<.10?0.:smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);
   // Air and distance take the colour out before they take the light, as on the cards.
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w));`)
    .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(how.w>.5)gl_FragColor.a=.96;')
