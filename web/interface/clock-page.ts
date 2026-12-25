@@ -4,7 +4,9 @@ import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {tr} from '../../content/text'
 import {on} from '../app/actions'
+import {settings} from '../app/apply'
 import {clocked,entrant,entryName,ordinal} from '../app/format'
+import {nextLesson} from '../app/pages/home'
 import {begin} from '../app/ride/ride'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
@@ -15,9 +17,11 @@ import type {Two} from './duel-page'
 import type {Row} from './finish-words'
 import {fetchPlace} from './curtain'
 import {nightAids} from './first-class'
+import {asNovice} from './first-friday'
 import {giveBack,lend} from './ladder-page'
-import {led} from './lesson-book'
+import {learned,led} from './lesson-book'
 import {nextShow} from './morning'
+import {pausing} from './use-it'
 const course=(site=app.clock?.circuit?.site??lastPlace(app.disk))=>clockCourse(app.horse,site)
 const best=(c=course())=>bestOf(app.disk,c.id)
 const cityOf=(site:number)=>stops[site].city
@@ -35,7 +39,10 @@ const ride=(c:Course)=>{
  Object.assign(app,{lessonAt:-1,round:undefined,grandPrix:undefined,duel:undefined,rehearsal:false,course:c,rideStart:0,wide:false,planned:undefined,withGhost:false,briefFrom:'home',outcome:undefined})
  // Whoever has only had the first lesson keeps the helps of the first night in here, in every ride.
  // What was lent for that night goes back first, or it would count as his own.
- giveBack();if(led(app.disk)&&!aidsOf(app.cfg).line)lend(nightAids,clocked)
+ giveBack()
+ if(led(app.disk)){if(!aidsOf(app.cfg).line)lend(nightAids,clocked)}
+ // After lesson 2 the reins are his, and the rest is still helped.
+ else if(asNovice(app.disk,app.cfg,!app.disk.career?.state&&learned(app.disk.best,1)))settings()
  invite(c,aim())
  begin(!!had)
 }
@@ -48,7 +55,7 @@ let before:Ride|undefined
 export function clockDone(r:Ride){before=best();if(r.result.status===1)keep(app.disk,r);invite(app.course,aim())}
 export function clockWords():Two{
  fetchPlace(nextPlace(app.course.circuit!.site))
- const r=app.lastResult,c=app.course,row:Two['row']=[{act:'start',text:tr`Ride again`},{act:'clock-next',text:tr`Ride in ${cityOf(nextPlace(c.circuit!.site))}`}]
+ const r=app.lastResult,c=app.course,lesson=nextLesson(),row:Two['row']=[{act:'start',text:tr`Ride again`},...(lesson>0&&pausing(app.disk)?[{act:'lesson',text:tr`Lesson ${lesson+1}`}]:[]),{act:'clock-next',text:tr`Ride in ${cityOf(nextPlace(c.circuit!.site))}`}]
  if(r.result.status!==1)return {sum:'',gain:'',note:'',row}
  const rows=board(c),t=total(r),extra=owed(r.events),place=placeIn(rows,t),old=before&&total(before),next=nextTo(rows,t),p=entrant()
  const mine={name:p.name,team:p.team,horse:entryName(c,app.horse),time:t}

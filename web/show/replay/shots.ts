@@ -101,7 +101,9 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  const g=c.g[i],[a]=over(g,w.lift),[b]=over(g,w.land),mid=(a+b)/2,half=max(5.3,(b-a)/2+2.2)+wide
  const before=[[11.5,-2.6],[13.5,-3.2],[10,-2.4],[8.6,-2.1],[16,-3.6]],behind=[[11.5,2.8],[13.5,3.3],[10,2.6],[8.6,2.4],[16,3.8]]
  const list=(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>(w.hold?[...behind,...before]:[...before,...behind]).map(([away,along])=>on(g,mid+along,s*away,2.1)))
- const {at,room}=place(c,list,w.see,i)
+ // Where he leaves the ground and where he lands no tree and no man stands before his legs, if
+ // there is such a place.
+ const legs=c.land?undefined:place(c,list,[...w.see,...[w.lift,w.land].map(([x,,z]):At=>[x,.35,z])],i),{at,room}=legs&&legs.room>.12?legs:place(c,list,w.see,i)
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
   // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
@@ -159,6 +161,20 @@ export function corner(c:Course,way:readonly At[],not:readonly (Look|undefined)[
  list.sort((a,b)=>cost(a)-cost(b))
  const {at,room}=place(c,list,way as At[],-1)
  return {room,shot:{name:'corner',cam:3,look:facing(at,way),eye:(horse,aspect,inset)=>{const to:At=[horse[0],1.5,horse[2]];return {at,to,fov:min(42,max(7,angle(2.15,2.7,gap(at,to),aspect,inset))),open:.035}}}}
+}
+// From inside a short turn, over the head of a man on foot: he goes round the lens with the
+// line of his turn on the sand before him, and the stands go past behind him.
+export function bend(c:Course,way:readonly At[]):Found{
+ const f=floorOf(c),mid=way[way.length>>1],list:{at:At,cost:number}[]=[]
+ for(const up of [3.4,4.4,2.6,5.6])for(const far of [12,14,10,16.5,19])for(let k=0;k<32;k++){
+  const at:At=[mid[0]+far*Math.sin(k*PI/16),up,mid[2]+far*Math.cos(k*PI/16)];if(abs(at[0])>f.half-1.4||-at[2]<1.6-f.south||-at[2]>f.north-1.6)continue
+  // The same distance all the time is the inside. Whoever is outside has him from behind at one end.
+  const all=way.map(p=>hypot(p[0]-at[0],p[2]-at[2])),near=min(...all);if(near<6.5)continue
+  list.push({at,cost:(max(...all)-near)*.5+abs(far-13)*.15+abs(up-3.4)*.5+(facing(at,way)==='behind'?6:0)+(way.some(p=>posted(c,at,p[0],p[2]))?4:0)})
+ }
+ list.sort((a,b)=>a.cost-b.cost)
+ const {at,room}=place(c,list.map(q=>q.at),way as At[],-1)
+ return {room,shot:{name:'bend',cam:3,look:'high',eye:(horse,aspect,inset)=>{const to:At=[horse[0],1.15,horse[2]];return {at,to,fov:min(46,max(9,angle(2.75,4,gap(at,to),aspect,inset))),open:.02}}}}
 }
 // The ring from above, with the horse small in it. It closes in as the horse comes on.
 export function wide(c:Course,way:readonly At[],high=8.5,near=4.2):Found{

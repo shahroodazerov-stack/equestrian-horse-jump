@@ -10,6 +10,7 @@ import {travel} from '../../web/travel'
 import {hang} from '../../web/wardrobe'
 import {nearSettled} from '../../web/near-trees'
 import {prizeFace} from '../../web/faces/prize'
+import {hymnFace} from '../../web/faces/close-up'
 import {loadRider} from '../../web/rider'
 import {kitOf} from '../../web/people/ride-rivals'
 import {castFor} from '../../web/faces/rival'
@@ -210,8 +211,8 @@ export async function open(canvas:HTMLCanvasElement){
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
   const own=(view.actor as any).way;if(own&&!ask.feel)own.ride=run.rec
-  // The face of the prize-giving: place, and seconds since the name fell.
-  if(ask.prize)view.actor.root.userData.mien=prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??'');else delete view.actor.root.userData.mien
+  // The face of the prize-giving: place, and seconds since the name fell. Place 0 is the winner in the hymn.
+  if(ask.prize)view.actor.root.userData.mien=ask.prize[0]?prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??''):hymnFace(ask.prize[1],run.course.entry?.name??'');else delete view.actor.root.userData.mien
   // A still, however few frames it gathers.
   view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)

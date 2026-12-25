@@ -2,6 +2,7 @@
 // makes one side of one idea, three metres wide and as tall as a rider or
 // taller, so that a fence has an outline of its own long before its rails can
 // be made out. x runs outwards from the flag, z towards the rider who is coming.
+import type {Kind} from '../flora'
 import * as T from 'three'
 import {Kit,L,lathe,roof,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
@@ -18,7 +19,9 @@ export type Site={side:1|-1,low:boolean,q:()=>number,
  // A group round one middle: places in metres, x along it and z towards the rider, y through `up`.
  lay:(x:number,z:number,turn:number,build:(p:(name:string,dx:number,dz:number,turn?:number,more?:More)=>void)=>void)=>void
  // A bed of flowers from the shared plants: light enough to stand in numbers.
- bed:(x:number,z:number,size:number,up?:number,tall?:number)=>void}
+ bed:(x:number,z:number,size:number,up?:number,tall?:number)=>void
+ // One plant of the open country in its own colours.
+ grow:(kind:Kind,x:number,z:number,size:number)=>void}
 export type Wing=(s:Site)=>void
 const {sin,cos,PI,abs,hypot,min,max,round}=Math,tau=2*PI
 

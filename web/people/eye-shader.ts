@@ -23,12 +23,12 @@ const shape=`
  // The ball has a radius of one. The rim of the cornea lies at .375 rad.
  const float LIM=.375;uniform float dome,far_;
  float ballR(float th){float c=cos(th),s=sin(th);float o=far_*c+sqrt(max(dome*dome-far_*far_*s*s,0.));return th<LIM+.02?max(1.,o):1.;}`
-export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:readonly number[],skin:readonly [number,number,number],state:EyeState,shade:FaceShade}){
+export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:readonly number[],skin:readonly [number,number,number],state:EyeState,shade:FaceShade,tears?:{value:number}}){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.08,metalness:0})
  const R=.0086/o.globe,x0=Math.cos(.375)-Math.sqrt(R*R-Math.sin(.375)**2)
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{outer:{value:new T.Vector3(...o.iris.outer)},inner:{value:new T.Vector3(...o.iris.inner)},ring:{value:o.iris.ring},lids:{value:[...o.lids[0],...o.lids[1]]},turn:o.state.turn,shut:o.state.shut,
-   dome:{value:R},far_:{value:x0},brim:{value:new T.Vector3(...o.brim)},flesh_:{value:new T.Vector3(...o.skin)},ball_:{value:o.globe}},shadeUniforms(o.shade))
+   dome:{value:R},far_:{value:x0},brim:{value:new T.Vector3(...o.brim)},flesh_:{value:new T.Vector3(...o.skin)},ball_:{value:o.globe},tears:o.tears??{value:0}},shadeUniforms(o.shade))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 ball,ve,bent_;varying float side_,open_;varying mat3 frame_;uniform float shut,ball_;'+shape+'\n'+shader.vertexShader
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
     {vec3 keep=objectNormal;objectNormal=_bent;
@@ -44,7 +44,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     #endif`)
   shader.fragmentShader='varying vec3 ball,ve,bent_;varying float side_,open_;varying mat3 frame_;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
-    uniform vec3 outer,inner,brim,flesh_;uniform float ring,shut;uniform float lids[20];uniform mat3 turn;
+    uniform vec3 outer,inner,brim,flesh_;uniform float ring,shut,tears;uniform float lids[20];uniform mat3 turn;
     ${shape}
     ${around}
     float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -104,6 +104,8 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     vec3 white=mix(vec3(.415,.365,.315),vec3(.30,.305,.310),.6*thin);white=mix(white,vec3(.47,.265,.215),.72*out_);
     float vein=smoothstep(.030,.0,abs(nn(b_*vec3(9.,31.,13.)+2.5*nn(b_*9.))-.5))*smoothstep(.48,.95,th)*exp(-length(fwidth(b_))*30.);
     white=mix(white,vec3(.42,.09,.06),.62*vein);white*=(.94+.10*nn(b_*17.))*mix(vec3(1.),vec3(.62,.53,.43),clamp((.50-flesh_.r)*3.,0.,1.));
+    // Water in the eyes: the white reddens first, from the corners and from below.
+    float full_=min(abs(tears),1.);white=mix(white,vec3(.47,.215,.17),full_*(.16+.34*smoothstep(.35,.0,dd)+.24*out_+.35*vein));
     // The small pink mound in the inner corner.
     float mound=smoothstep(-.80,-.93,t_+.05*(nn(b_*40.)-.5));white=mix(white,vec3(.52,.20,.155),mound);
     iris_=smoothstep(1.06,.94,th/LIM+.05*(nn(b_*23.)-.5));tone_=mix(white,iris,iris_);
@@ -111,9 +113,14 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     // Shade of the upper lid and its lashes, and a little from the lower one.
     lid_=mix(.05,1.,smoothstep(-.02,.46,du)*.8+.2*smoothstep(.0,.16,du))*mix(.36,1.,smoothstep(-.02,.15,dd));
     // The lashes draw a comb of shade below the edge of the lid.
-    lid_*=1.-.34*smoothstep(.34,.06,du)*smoothstep(.35,.75,nn(vec3(az*34.+3.*el,2.,side_*5.)))*exp(-fwidth(az)*26.);lid_*=1.*mix(1.,.62,smoothstep(.72,1.,abs(t_)));
+    lid_*=1.-.34*smoothstep(.34,.06,du)*smoothstep(.35,.75,nn(vec3(az*34.+3.*el,2.,side_*5.)))*exp(-fwidth(az)*26.);lid_*=mix(1.,.62,smoothstep(.72,1.,abs(t_)));
+    // The inner corner is wet flesh and lies open. In the shade of the lids it was a black wedge.
+    lid_=max(lid_,.46*smoothstep(-.66,-.90,t_));
     wet_=smoothstep(.0,.045,du)*mix(.4,1.,smoothstep(.0,.02,dd));
-    tear_=smoothstep(.052,.022,dd)*smoothstep(-.014,.006,dd)*w_*(.75+.5*nn(vec3(az*9.,1.,side_)));
+    // Then it stands on the lower lid, higher in the middle, bends what lies behind it and ends in a fine dark line.
+    float hi_=.052+full_*(.105+.030*w_+.012*sin(az*7.+side_));
+    tear_=smoothstep(hi_,hi_-.030-.030*full_,dd)*smoothstep(-.014,.006,dd)*w_*(.75+.5*nn(vec3(az*9.,1.,side_)));
+    tone_*=1.-.42*full_*exp(-pow((dd-hi_)/.016,2.))*w_;tone_*=1.+.30*full_*tear_;
     diffuseColor.rgb=tone_;`)
    .replace('#include <normal_fragment_maps>','normal=clear_;')
    .replace('#include <lights_fragment_begin>',lamps('lamp(UNROLLED_LOOP_INDEX,directLight.direction,directLight.color,geometryViewDir,reflectedLight);')
@@ -121,7 +128,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
    .replace('#include <lights_fragment_maps>','')
    .replace('#include <lights_fragment_end>',`
     {float open2=clamp(open_*1.15,.16,1.);vec3 Nb=normalize(bent_+.35*normalize(vNormal));
-     vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2;
+     vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
@@ -136,13 +143,19 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
       vec3 ahead_=turn*vec3(1.,0.,0.);float t0=clamp((atan(ahead_.z*side_,ahead_.x)-lids[k_])/lids[k_+1],-1.,1.),roof_=mix(lids[k_+2],lids[k_+3],t0*.5+.5)+sqrt(1.-t0*t0)*(lids[k_+4]+lids[k_+5]*t0+lids[k_+6]*t0*t0)-shut*.72-asin(ahead_.y);
       vec2 at_=half_.yz/.52;at_.x=clamp(at_.x,.34,.62);at_*=clamp(length(at_),.52,.70)/max(length(at_),1e-3);at_.x=min(at_.x,roof_/LIM-.26);
       vec2 off_=normalize(transpose(frame_)*clear_).yz/.52-at_;float soft2=length(fwidth(off_)),wide_=max(.155,.55*soft2);
-      reflectedLight.indirectSpecular+=smoothstep(wide_*1.18,wide_*.72,length(off_*vec2(1.,.82)))*pow(.155/wide_,1.7)*soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.30*wet_*step(.0,b_.x)*(1.-shut);
+      reflectedLight.indirectSpecular+=smoothstep(wide_*1.18,wide_*.72,length(off_*vec2(1.,.82)))*pow(.155/wide_,1.7)*(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)+1.4*besideLens())*.30*wet_*step(.0,b_.x)*(1.-shut);
      #endif
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
-     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95;}`)
+     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95*(1.-.55*full_*smoothstep(.45,.85,abs(t_)));
+     // Full to the brim it has small lights of its own, one below the light in the eye and one towards the corner.
+     #if NUM_DIR_LIGHTS>0
+     if(full_>0.){float s2=sign((turn*(transpose(frame_)*directionalLights[0].direction)).z),w2=max(.020,1.2*fwidth(dd));vec2 a2_=vec2((az-lids[k_])-.16*s2,(dd-hi_*.62)*2.4),b2_=vec2((az-lids[k_])+.40*s2*side_*side_,(dd-hi_*.55)*2.6);
+      reflectedLight.indirectSpecular+=full_*(smoothstep(w2*2.6,w2,length(a2_*vec2(.55,1.)))+.6*smoothstep(w2*1.8,w2*.6,length(b2_*vec2(.7,1.))))*(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)+1.4*besideLens())*.26*(1.-shut);}
+     #endif
+     }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-4'
+ m.customProgramCacheKey=()=>'living-eye-8'
  return m
 }
