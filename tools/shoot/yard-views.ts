@@ -46,13 +46,23 @@ export async function fixed(set:Stage){
   const own=lanes[where]??lanes.neck,beat=.80,n=Math.floor(t/beat),u=t/beat-n,[x0,y0,x1,y1]=own[Math.floor(n/2)%own.length],on=u<.68,k=on?u/.68:1-(u-.68)/.32,e=k*k*(3-2*k)
   return {p:V(x0+(x1-x0)*e,y0+(y1-y0)*e,-.22),down:on}
  }
+ // What he answers to. act=itch scratches the place he likes from from_ to stop, waits with the
+ // hand on him and goes on at again. act=tickle rubs hard where it tickles until stop. act=long
+ // are quiet strokes down the neck. act=face strokes his cheek, act=touch only lays the hand on.
+ const acts=(g:Groom,f:Fields,t:number)=>{
+  const {itchAt:i,tickleAt:k}=g.state,a=Number(f.from_??1),b=Number(f.stop??99),c=Number(f.again??99),works=t>a&&(t<b||t>c),z=-.22
+  if(f.act==='itch'){const s=works?Math.sin((t-a)*2*Math.PI*1.9):0;return {p:V(i[0]-.055*s,i[1]-.014*s,z),down:t>a}}
+  if(f.act==='tickle'){const s=works?Math.sin((t-a)*2*Math.PI*1.7):0;return {p:V(k[0]-.10*s,k[1]-.02*s,z),down:works}}
+  if(f.act==='touch'){const at=(f.at??'.70,1.55').split(',').map(Number);return {p:V(at[0],at[1],z),down:works}}
+  const lane=f.act==='face'?[1.20,1.82,1.25,1.64]:[.98,1.82,.42,1.38],every=f.act==='face'?1.5:1.75,u=((t-a)/every)%1,on=u<.72,q=on?u/.72:1-(u-.72)/.28,e=q*q*(3-2*q);return {p:V(lane[0]+(lane[2]-lane[0])*e,lane[1]+(lane[3]-lane[1])*e,z),down:works&&on}
+ }
  return {
   async groom(look:Horse,f:Fields):Promise<Show>{
    wear((f.wear??'wool') as never)
    const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
    let clock=0
    return t=>{
-    while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0){if(f.side==='right')g.cross();g.step(1/60,hand,wide(),9)}if(f.side==='right')q.p.z=-q.p.z;const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);if(f.pad){const far=Math.hypot(x-hand.x,y-hand.y),go=Math.min(1,.0217/Math.max(far,1e-6));hand.x=clamp11(hand.x+(x-hand.x)*go);hand.y=clamp11(hand.y+(y-hand.y)*go)}else{hand.x=clamp11(x);hand.y=clamp11(y)}hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
+    while(clock<t-1e-4){const q=f.act&&clock>0?acts(g,f,clock):strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0){if(f.side==='right')g.cross();g.step(1/60,hand,wide(),9)}if(f.side==='right')q.p.z=-q.p.z;const rests=f.act&&(clock>Number(f.stop??99)&&clock<Number(f.again??99)),[x,y]=rests?[hand.x,hand.y]:g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);if(f.pad){const far=Math.hypot(x-hand.x,y-hand.y),go=Math.min(1,.0217/Math.max(far,1e-6));hand.x=clamp11(hand.x+(x-hand.x)*go);hand.y=clamp11(hand.y+(y-hand.y)*go)}else{hand.x=clamp11(x);hand.y=clamp11(y)}hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
     if(f.log)console.log(JSON.stringify([hand,g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}

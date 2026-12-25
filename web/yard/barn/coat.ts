@@ -76,7 +76,9 @@ function dressed(material:Loose['material']):Taught{
     vec2 d_=vec2(dn_(dustAt*vec3(150.,55.,150.))-.5,dn_(dustAt*vec3(150.,55.,150.)+9.)-.5);
     float rough_=max(0.,-laid_)*.75+cake_*.55;normal=normalize(normal+rough_*(d_.x*normalize(cross(normal,vec3(0.,1.,.01)))+d_.y*vec3(0.,1.,0.)));
     if(twitch_.w>.001){
-     float r_=length(dustAt-twitch_.xyz),h_=twitch_.w*.0042*sin(r_*190.-clock_*70.)*exp(-r_*r_*120.);
+     // The muscle under the skin runs along him, so it goes in short ridges that stand upright,
+     // and it is seen round the hand and not under it.
+     vec3 t_=dustAt-twitch_.xyz;float r_=length(t_*vec3(1.,.62,.8)),h_=twitch_.w*.0034*sin((t_.x+.22*t_.y)*145.+2.2*dn_(dustAt*17.)-clock_*48.)*(.35+.65*smoothstep(.03,.09,r_))*exp(-r_*r_*34.)*(.55+.45*sin(clock_*39.));
      vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1);
      normal=normalize(abs(det_)*normal-sign(det_)*(dFdx(h_)*r1+dFdy(h_)*r2));
     }
