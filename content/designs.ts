@@ -109,13 +109,52 @@ export const designs:Record<number,Design[]>={5:[
   [up(5,5)],[ox(5,1,1,{bend:6})],
   [up(12,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
   [up(3,0),up(4,0,{strides:5})],
-  [ox(4,1,6)]]}
+  [ox(4,1,6)]]},
+ // A long gallop to the first turn, for a hall that is otherwise all corners.
+ {id:'dash108',question:'Up the hall, back, and up again. Turn short to 5, and shorter still to the last.',name:'Palexpo dash',mode:3,lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:5})],
+  [up(3,5)],
+  [up(6,3)],
+  [ox(4,1.04,6)]]}
 ],4:[
  {id:'dash104',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
   [up(10,1),ox(8,.95,3,{strides:6})],
   [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
   [up(2,0)],
   [ox(4,1.04,4)]]}
+],1:[
+ // Grass and room: the only one with a gallop, six strides on a line, before it asks for a turn.
+ {id:'dash101',question:'Gallop the long line, then sit up. There is a way inside to 5 and one to the last.',name:'Soers dash',mode:3,lines:[
+  [ox(12,.95,1)],
+  [up(6,2),ox(5,1,5,{strides:6})],
+  [up(3,4)],
+  [up(6,0)],
+  [ox(3,1.04,3)]]}
+],3:[
+ // The double stands in the middle of the round, so the short way to it is the bold one.
+ {id:'dash103',question:'The double decides. Turn short to it and short again to 4, or go round and see it early.',name:'Ballsbridge dash',mode:3,lines:[
+  [up(12,3)],
+  [ox(8,.95,1)],
+  [up(6,5,{part:1}),up(7,5,{strides:1,part:2})],
+  [ox(5,1,2),up(2,4,{strides:4})],
+  [ox(4,1.04,6)]]}
+],17:[
+ // Two lines and nothing else to count: five strides up, five strides back.
+ {id:'dash117',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[
+  [ox(12,.95,4)],
+  [up(6,1),ox(6,1,1,{strides:5})],
+  [up(4,3),up(3,5,{strides:5})],
+  [ox(4,1.04,2)]]}
+],31:[
+ // No line at all. Every fence has its own turn, right and left in changing order.
+ {id:'dash131',question:'Six fences and no line between them. From 2 to 3 and from 4 to 5 there is a way inside.',name:'Pedralbes dash',mode:3,lines:[
+  [up(12,5)],
+  [ox(8,.95,2)],
+  [up(5,1)],
+  [ox(6,1,4)],
+  [up(2,6)],
+  [ox(4,1.04,3)]]}
 ],99:[
  {id:'dash199',question:'From 1 to 2 and to the last there is a way inside. Learn it here, and use it at a show.',name:'Home dash',mode:3,lines:[
   [up(12,2)],
