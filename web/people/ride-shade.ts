@@ -8,7 +8,7 @@
 import * as T from 'three'
 import {softFrom} from '../sun-shadow'
 import {V} from '../mesh'
-const BARS=18,LONG=.155 // how far the shade of a hand on the sky reaches, metres
+const BARS=18,LONG=.17 // how far the shade of a hand on the sky reaches, metres
 export type Shade={bars:number[],amount:number,root:T.Object3D,cover(m:T.Material):void}
 const pars=`
  uniform vec4 shadeA[${BARS}],shadeB[${BARS}];uniform vec3 shadeNow,shadeBox;
@@ -21,7 +21,7 @@ const pars=`
    vec3 d_=pa_-ba_*clamp(dot(pa_,ba_)/max(dot(ba_,ba_),1e-7),0.,1.);float l_=max(length(d_),r_*.8);
    float away_=l_-r_;if(away_>${LONG})continue;
    float faces_=clamp(.42+.58*dot(-d_,up_)/l_,0.,1.),near_=r_/l_;
-   open_*=1.-shadeB[i].w*faces_*near_*sqrt(near_)*(1.-smoothstep(.25*${LONG},${LONG},away_));
+   open_*=1.-shadeB[i].w*faces_*pow(near_,1.2)*(1.-smoothstep(.25*${LONG},${LONG},away_));
   }
   return open_;
  }
