@@ -12,7 +12,7 @@ const spots:readonly (readonly [number,number,number,number,number])[]=[
  [.004,-.046,.036,.55,.83],[.004,-.046,-.036,.55,-.83],[.016,-.066,.014,.95,.3],[.016,-.066,-.014,.95,-.3],[.010,-.100,0,1,0]]
 export const places=spots.length
 // How bright fair skin should be at least, before the film. A dark skin may stay darker, but not by all that it reflects less.
-export const least=.125
+export const least=.18
 export const floorOf=(skin:readonly number[])=>least*Math.min(1,Math.pow((.2126*skin[0]+.7152*skin[1]+.0722*skin[2])/.42,.35))
 
 export function hasFace(bone:T.Object3D,face:readonly [number,number,number],skin:readonly number[]){
