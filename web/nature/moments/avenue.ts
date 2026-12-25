@@ -38,7 +38,7 @@ export function stems(r:Relief):Stem[]{
 const paper:C=[.70,.64,.52],rose:C=[.60,.20,.19],ink:C=[.035,.028,.024],cord:C=[.10,.085,.065],rock:C=[.36,.345,.305],moss:C=[.15,.185,.065]
 // A lantern of paper over rings of bamboo, black at both ends, hanging from a cord.
 function lantern(k:Kit,p:P,s:number,low:boolean,red:boolean,turn:number){
- const [x,y,z]=p,n=low?5:8,body=red?rose:paper,from=k.p.length/3,rows:[number,number][]=[];const cut=low?4:6;for(let i=0;i<=cut;i++){const u=i/cut;rows.push([s*(.125+.135*Math.sin(Math.PI*Math.min(1,Math.max(0,u)))**.62),y-s*(.12+.56*(1-u))])}
+ const [x,y,z]=p,n=low?5:7,body=red?rose:paper,from=k.p.length/3,rows:[number,number][]=[];const cut=low?4:5;for(let i=0;i<=cut;i++){const u=i/cut;rows.push([s*(.125+.135*Math.sin(Math.PI*Math.min(1,Math.max(0,u)))**.62),y-s*(.12+.56*(1-u))])}
  turned(k,x,z,rows,n,L.plain,body,.8);turned(k,x,z,[[s*.12,y-s*.735],[s*.135,y-s*.73],[s*.135,y-s*.67]],n,L.plain,ink,.8);turned(k,x,z,[[s*.135,y-s*.13],[s*.135,y-s*.07],[s*.05,y-s*.055]],n,L.plain,ink,.8);k.beam([x,y-s*.06,z],[x,y+.02,z],.012,L.plain,cord)
  // The ribs show as fine shade, and the hand of the painter as one broad stroke.
  for(let i=from;i<k.p.length/3;i++){const h=(k.p[3*i+1]-y)/s,f=.94+.10*Math.sin(h*70)+.05*Math.sin(turn*3);for(let c=0;c<3;c++)k.c[3*i+c]*=f}
@@ -81,7 +81,7 @@ export const avenue:Plan={
 }
 // What has already fallen lies in drifts: thin where he rides, thick along the stones and under the trunks.
 function drifts(r:Relief,way:ReturnType<typeof wayOf>,a:number,b:number,i:number,sun:T.Vector3,low:boolean){
- const pos:number[]=[],n_:number[]=[],off_:number[]=[],index:number[]=[],p:[number,number,number]=[0,0,0],cols=low?8:14,wide=14.5,rowsN=Math.ceil((b-a+26)/(low?3:1.8))
+ const pos:number[]=[],n_:number[]=[],off_:number[]=[],index:number[]=[],p:[number,number,number]=[0,0,0],cols=low?8:12,wide=14.5,rowsN=Math.ceil((b-a+26)/(low?3:2.2))
  for(let j=0;j<=rowsN;j++)for(let c=0;c<=cols;c++){const m=a-13+(b-a+26)*j/rowsN,o=(c/cols*2-1)*wide;way.point(m,o,p);const x=p[0],v=p[1],y=r.height(x,v);pos.push(x,y+.022,-v);const dx=(r.height(x+.8,v)-r.height(x-.8,v))/1.6,dz=(r.height(x,v-.8)-r.height(x,v+.8))/1.6,l=Math.hypot(dx,1,dz);n_.push(-dx/l,1/l,-dz/l);off_.push(o,Math.min(1,Math.max(0,Math.min(m-(a-13),b+13-m)/13)));if(j&&c){const d=j*(cols+1)+c;index.push(d,d-1,d-cols-1,d-1,d-cols-2,d-cols-1)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(n_,3));g.setAttribute('off',new T.Float32BufferAttribute(off_,2));g.setIndex(index);g.computeBoundingSphere()
  const m=new T.MeshStandardMaterial({roughness:.8,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})
@@ -103,10 +103,10 @@ function drifts(r:Relief,way:ReturnType<typeof wayOf>,a:number,b:number,i:number
  m.customProgramCacheKey=()=>'petal-drifts';void sun;const o=new T.Mesh(g,m);o.name='Drifts of petals '+i;o.receiveShadow=true;o.renderOrder=2;o.userData.far=low?60:170;return o
 }
 function storm(r:Relief,way:ReturnType<typeof wayOf>,sun:T.Vector3,key:T.Vector3,sky:number,clock:T.IUniform<number>,low:boolean){
- // One petal: a drop with a notch, hollow like a spoon. Six triangles.
+ // One petal: a drop with a notch, hollow like a spoon. Four triangles, from the foot outwards.
  const shape:readonly (readonly [number,number])[]=[[0,-1],[.62,-.18],[.50,.80],[0,.56],[-.50,.80],[-.62,-.18]]
- const pos:number[]=[0,.05,-.20],index:number[]=[];shape.forEach(([x,y],i)=>{pos.push(x,y,.34*(x*x*1.1+(y-.05)**2*.55)-.20);index.push(0,i+1,(i+1)%shape.length+1)})
- const g=new T.InstancedBufferGeometry(),n=low?900:8300,q=rand(5150),seed=new Float32Array(4*n);for(let i=0;i<4*n;i++)seed[i]=q();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.setAttribute('seed',new T.InstancedBufferAttribute(seed,4));g.instanceCount=n
+ const pos:number[]=[],index:number[]=[];shape.forEach(([x,y],i)=>{pos.push(x,y,.34*(x*x*1.1+(y-.05)**2*.55)-.20);if(i>1)index.push(0,i-1,i)})
+ const g=new T.InstancedBufferGeometry(),n=low?900:7000,q=rand(5150),seed=new Float32Array(4*n);for(let i=0;i<4*n;i++)seed[i]=q();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.setAttribute('seed',new T.InstancedBufferAttribute(seed,4));g.instanceCount=n
  // The way as the shader reads it: a point every six metres and the direction there.
  const s0=stretch.from-36,step=6,N=Math.ceil((stretch.to-s0+60)/step)+1,path=Array.from({length:N},(_,i)=>{const p:[number,number,number]=[0,0,0];way.point(s0+i*step,0,p);return new T.Vector4(p[0],-p[1],Math.cos(p[2]),-Math.sin(p[2]))})
  const u={clock,breath,path:{value:path},sun:{value:sun},key:{value:key},fill:{value:sky},at:{value:-1e4},gust:{value:0},since:{value:-1},horse:{value:new T.Vector4(0,0,0,0)},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)}}
