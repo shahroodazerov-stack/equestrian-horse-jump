@@ -62,7 +62,8 @@ export type Name=typeof moments[number]
 export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,given:14,home:60,pat:1.6}
 // When the palm of 'pat' meets the neck, in seconds.
 export const claps=[.34,.70] as const
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}export type Asked=Told&{name:Name,t:number}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
+export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
 }
