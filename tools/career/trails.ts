@@ -3,6 +3,7 @@
 //
 //   npx tsx tools/career/trails.ts ride [part/of] [n=3] [who=flat 8+good]   rides, kept in /tmp/trails
 //   npx tsx tools/career/trails.ts                                          reads them against the board
+import {pathToFileURL} from 'node:url'
 import {mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {trails} from '../../content/country'
 import {neutral} from '../../content/horse'
@@ -29,8 +30,8 @@ export function rideOn(c:Course,who:Who,seed:number):Ride{
  return who==='beginner, long'?ridden(longer(c),day,'beginner',{seed}):ridden(c,day,who as 'good',{seed})
 }
 export type Kept={land:string,who:Who,seed:number,status:number,faults:number,time:number,stops:number,fence:number}
-const dir=process.env.KEEP??'/tmp/trails',args=process.argv.slice(2)
-if(args[0]==='ride'){
+const dir=process.env.KEEP??'/tmp/trails',args=process.argv.slice(2),here=!!process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href
+if(here&&args[0]==='ride'){
  const [part,of]=(args.find(a=>/^\d+\/\d+$/.test(a))??'1/1').split('/').map(Number),n=+(args.find(a=>a.startsWith('n='))?.slice(2)??3),only=args.find(a=>a.startsWith('who='))?.slice(4).split('+')
  const jobs=Array.from({length:n},(_,i)=>i+1).flatMap(seed=>trails.flatMap(c=>riders.filter(w=>!only||only.includes(w)).map(who=>({c,who,seed})))).filter((_,i)=>i%of===part-1),out:Kept[]=[]
  mkdirSync(dir,{recursive:true})
@@ -40,7 +41,7 @@ if(args[0]==='ride'){
   writeFileSync(`${dir}/${only?.join('+')??'all'}-${part}.json`,JSON.stringify(out))
  }
  console.log(jobs.length,'rides')
-}else{
+}else if(here){
  const all=readdirSync(dir).flatMap(f=>JSON.parse(readFileSync(dir+'/'+f,'utf8')) as Kept[])
  for(const c of trails){
   const rows=board(c)

@@ -4,8 +4,7 @@
 import {trails,landOf} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {Ends,Happens} from '../../content/ride-events'
-import {tr} from '../../content/text'
-import {counted} from '../../content/text'
+import {counted,tr} from '../../content/text'
 import {entrant,entryName,ordinal,roaming,table,teamFlag} from '../app/format'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
@@ -65,14 +64,14 @@ export function wildWords(q:Sheet):Words{
  const gap=next&&behind(c,m,[next.faults,next.time]),lead=!next&&after&&!after.out?behind(c,[after.faults,after.time],m):undefined
  const sum=gap?gap.seconds?tr`${near(gap.by)} s behind ${surname(next!.name)}`:tr`${faults(gap.by)} penalties behind ${surname(next!.name)}`:lead?lead.seconds?tr`${near(lead.by)} s ahead of ${surname(after.name)}`:tr`${faults(lead.by)} penalties ahead of ${surname(after.name)}`:''
  // What it would have taken. Too early is what nobody expects, so it is said with the number.
- const stops=r.events.filter(e=>e.type===Happens.Refusal||e.type===Happens.Water).reduce((n,e)=>n+e.value,0)+(slow(r)?20:0),more=gap&&gap.seconds?near(Math.max(.1,Math.ceil(gap.by*10+1e-6)/10)):''
+ const stops=r.events.filter(e=>e.type===Happens.Refusal||e.type===Happens.Water).reduce((n,e)=>n+e.value,0)+(slow(r)?20:0),more=gap&&gap.seconds?Math.max(.1,Math.ceil(gap.by*10+1e-6)/10).toFixed(1):''
  const without=stops?placeIn(c,rows,[Math.max(0,Math.round(10*(m[0]-stops))/10),m[1]]):place
  const why=slow(r)?tr`Walking in after the last fence cost 20.`+' '+tr`Without it ${ordinal(without)}.`
   :stops?[sentence(q)?.text,without<place?tr`Without the ${faults(stops)} penalties ${ordinal(without)}.`:''].filter(Boolean).join(' ')
   :!clear?tr`${near(off)} s over the time allowed. Each second costs 0.4.`
   :!next?tr`Nobody has come home closer to ${allowed(c)}.`
   :off>15?tr`${near(off)} s too early. Full gallop is not needed here.`
-  :tr`Home ${more} s later you were ${ordinal(place-1)}.`
+  :tr`${more} s slower was ${ordinal(place-1)}.`
  const old=before&&order(c,before,m),note=!before?'':old!>0?tr`Your best ride here. The one before was ${ordinal(placeIn(c,rows,before))}.`:old!<0?tr`Your best here: ${ordinal(placeIn(c,rows,before))}, ${kept(before)}.`:''
  return {sum,gain:`${faults(m[0])} / ${tenths(m[1])}, ${early(c,m[1])}`,why,note,at}
 }
