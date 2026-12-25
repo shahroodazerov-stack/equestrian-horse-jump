@@ -2,11 +2,13 @@
 // thick as a wrist, a cable that hangs down behind. The hair comes off in locks, tumbles
 // down the side of the horse and stays where it lands, on the floor of the aisle.
 import * as T from 'three'
-import {V,clip,rand} from '../../mesh'
+import {V,clip,mix,rand} from '../../mesh'
 import {grip} from './grip'
 import {blade} from './shear'
 
 const {PI,sin,cos}=Math
+// Off the horse it is the colour of the winter coat: dull, and lighter than the horse looks if it is a dark one.
+export const shorn=(tone:T.Color)=>{const v=tone.r*.3+tone.g*.6+tone.b*.1,up=mix(1.75,1.35,clip(v/.32));return new T.Color(mix(tone.r,v*1.16,.26)*up+.009,mix(tone.g,v,.26)*up+.0065,mix(tone.b,v*.86,.26)*up+.0045)}
 export type Clippers=ReturnType<typeof clippers>
 export function clippers(world:T.Object3D,hair:T.Color){
  const hand=grip(world),tool=new T.Group(),steel=new T.MeshStandardMaterial({color:0xb9bcbe,roughness:.30,metalness:1}),dark=new T.MeshStandardMaterial({color:0x24272b,roughness:.46}),rubber=new T.MeshStandardMaterial({color:0x0d0e10,roughness:.72})
@@ -23,13 +25,13 @@ export function clippers(world:T.Object3D,hair:T.Color){
  const teeth=(n:number,y:number,long:number)=>{const g=new T.CylinderGeometry(.0009,.0017,long,5).rotateX(PI/2),o=new T.InstancedMesh(g,steel,n),m=new T.Matrix4();for(let i=0;i<n;i++)o.setMatrixAt(i,m.makeTranslation((i/(n-1)-.5)*2*(blade-.003),y,-.010+long/2));o.castShadow=true;tool.add(o);return o}
  teeth(27,.0035,.024);const upper=teeth(14,.0080,.016)
  // What has just come off rides on the head until it slides down.
- const lock=locks(rand(77)),heap=new T.Group(),fluff=new T.MeshStandardMaterial({color:hair,roughness:.95,vertexColors:true,side:T.DoubleSide}),q=rand(5);for(let i=0;i<9;i++){const o=new T.Mesh(lock,fluff);o.position.set((q()-.5)*blade*1.5,.016+.006*q(),-.004-.018*q());o.rotation.set(.4*q(),PI*2*q(),.5*(q()-.5));heap.add(o)}tool.add(heap)
+ const lock=locks(rand(77)),heap=new T.Group(),fluff=new T.MeshStandardMaterial({color:shorn(hair),roughness:.95,vertexColors:true,side:T.DoubleSide}),q=rand(5);for(let i=0;i<9;i++){const o=new T.Mesh(lock,fluff);o.position.set((q()-.5)*blade*1.5,.016+.006*q(),-.004-.018*q());o.rotation.set(.4*q(),PI*2*q(),.5*(q()-.5));heap.add(o)}tool.add(heap)
  // Held over the top of the body, the thumb on one side. The head points the way it goes.
  hand.root.add(tool);const palm=hand.root.children[0];palm.position.add(V(0,.012,-.128));tool.rotation.x=.19
  // The cable swings out of the picture below.
  const line=new T.BufferGeometry(),n=26,ring=7,at=new Float32Array(3*(n+1)*(ring+1)),nor=new Float32Array(at.length),idx:number[]=[];for(let i=0;i<n;i++)for(let j=0;j<ring;j++){const a=i*(ring+1)+j;idx.push(a,a+ring+1,a+1,a+1,a+ring+1,a+ring+2)}
  line.setAttribute('position',new T.BufferAttribute(at,3).setUsage(T.DynamicDrawUsage));line.setAttribute('normal',new T.BufferAttribute(nor,3).setUsage(T.DynamicDrawUsage));line.setIndex(idx);const cable=new T.Mesh(line,rubber);cable.castShadow=true;cable.frustumCulled=false;world.add(cable)
- const a=V(),b=V(),c=V(),d=V(),p=V(),t=V(),u=V(),v=V(),end=V();let still=true
+ const a=V(),b=V(),c=V(),d=V(),p=V(),t=V(),u=V(),v=V(),end=V(),ride=V();let still=true
  function hang(){
   a.set(0,.021,-.230).applyEuler(tool.rotation).applyMatrix4(hand.root.matrix);b.set(0,.0,-.40).applyEuler(tool.rotation).applyMatrix4(hand.root.matrix);d.set(a.x*.6+b.x*.4,Math.max(-.1,a.y-1.15),a.z*.6+b.z*.4);if(still)end.copy(d);end.lerp(d,.06);still=false;c.copy(end).setY(end.y+.55)
   for(let i=0;i<=n;i++){const s=i/n,r=1-s;p.copy(a).multiplyScalar(r*r*r).addScaledVector(b,3*r*r*s).addScaledVector(c,3*r*s*s).addScaledVector(end,s*s*s);t.copy(b).sub(a).multiplyScalar(r*r).addScaledVector(u.copy(c).sub(b),2*r*s).addScaledVector(v.copy(end).sub(c),s*s).normalize();u.set(-t.y,t.x,.001).normalize();v.crossVectors(t,u)
@@ -38,26 +40,28 @@ export function clippers(world:T.Object3D,hair:T.Color){
  }
  return {
   hand,tool,
-  lay(spot:T.Vector3,normal:T.Vector3,elbow:T.Vector3,shoulder:T.Vector3,press:number,load:number,time:number){
-   hand.lay(spot,normal,elbow,shoulder,press);upper.position.x=.0018*sin(time*310);tool.position.set(.0003*sin(time*290),-.044+.004*(1-press),.0003*sin(time*331));const full=clip(load);heap.visible=full>.05;heap.scale.set(.5+.5*full,.25+.9*full,.5+.6*full);hang()
+  lay(spot:T.Vector3,normal:T.Vector3,elbow:T.Vector3,shoulder:T.Vector3,press:number,load:number,time:number,skate=0){
+   // With the hair the teeth find nothing: the head rides up on the coat, tips back and chatters.
+   if(skate>.01)spot=ride.copy(spot).addScaledVector(normal,skate*(.013+.004*Math.abs(sin(time*27))));
+   hand.lay(spot,normal,elbow,shoulder,press);tool.rotation.x=.19-skate*(.26+.05*sin(time*41));tool.rotation.z=.05*skate*sin(time*33+1);upper.position.x=.0018*sin(time*310);tool.position.set(.0003*sin(time*290),-.044+.004*(1-press),.0003*sin(time*331));const full=clip(load);heap.visible=full>.05;heap.scale.set(.5+.5*full,.25+.9*full,.5+.6*full);hang()
   },
   show(on:boolean){hand.show(on);cable.visible=on},
   dispose(){world.remove(cable);line.dispose();tool.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});for(const m of [steel,dark,rubber,fluff])m.dispose();hand.dispose()}
  }
 }
-// One lock: some forty hairs that were cut together and still lie together, thick at the
-// cut, thin at the tips, with a bend in them.
-function locks(r:()=>number,hairs=44){
- const p:number[]=[],n:number[]=[],c:number[]=[],f:number[]=[]
+// One lock: some sixty hairs that were cut together and still lie together, all bent the
+// same way, thick at the cut and thin at the tips. A few have come loose from it.
+function locks(r:()=>number,hairs=58){
+ const p:number[]=[],n:number[]=[],c:number[]=[],f:number[]=[],common=(r()-.5)*.5
  for(let i=0;i<hairs;i++){
-  const x=(r()-.5)*.024,y=.006*r(),long=.022+.018*r(),turn=(r()-.5)*1.7,curl=.004+.012*r()*r(),w=.00036+.0003*r(),base=p.length/3,tone=.65+.6*r()
-  for(let k=0;k<=3;k++){const u=k/3,z=u*long,q=w*(1-u*.85),sx=x*(1-.55*u)+sin(turn)*z,sy=y+curl*u*u+.002*sin(u*5+i);p.push(sx-q,sy,z,sx+q,sy,z);n.push(-.5,.86,0,.5,.86,0);const v=tone*(1.25+1.25*u);c.push(v,v*(.97+.03*u),v*(.94+.02*u),v,v,v*.95);if(k<3){const e=base+2*k;f.push(e,e+2,e+1,e+1,e+2,e+3)}}
+  const off=i%9===8,x=(r()+r()-1)*.0125,y=.007*r()*r(),long=.030+.022*r(),from=.018*r(),turn=common+(r()-.5)*(off?1.5:.34),curl=.003+.010*r()*r(),w=.00045+.00035*r(),base=p.length/3,tone=.82+.36*r()
+  for(let k=0;k<=4;k++){const u=k/4,z=from+u*long,q=w*(1-u*.8),sx=x*(.45+.55*sin(PI*(.18+.70*u)))+sin(turn)*z+.012*u*u,sy=y*(1-.4*u)+curl*u*u+.0015*sin(u*5+i);p.push(sx-q,sy,z,sx+q,sy,z);n.push(-.35,.93,0,.35,.93,0);const v=tone*(.80+.42*u);c.push(v,v*(.98+.02*u),v*(.95+.02*u),v,v,v*.96);if(k<4){const e=base+2*k;f.push(e,e+2,e+1,e+1,e+2,e+3)}}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(f);return g
 }
 export type Fallen=ReturnType<typeof fallen>
 export function fallen(world:T.Object3D,hair:T.Color,most=1000){
- const r=rand(1213),g=locks(r),m=new T.MeshStandardMaterial({color:hair,roughness:.95,vertexColors:true,side:T.DoubleSide}),o=new T.InstancedMesh(g,m,most),at=Array.from({length:most},()=>({p:V(),v:V(),turn:V(),spin:V(),size:1,state:0})),piles=new Map<string,number>(),mat=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),s=V()
+ const r=rand(1213),g=locks(r),m=new T.MeshStandardMaterial({color:shorn(hair),roughness:.95,vertexColors:true,side:T.DoubleSide}),o=new T.InstancedMesh(g,m,most),at=Array.from({length:most},()=>({p:V(),v:V(),turn:V(),spin:V(),size:1,state:0})),piles=new Map<string,number>(),mat=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),s=V()
  o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.name='Hair on the floor';o.count=0;world.add(o);let next=0,owed=0,live=0
  const write=(i:number)=>{const h=at[i];o.setMatrixAt(i,mat.compose(h.p,q.setFromEuler(e.set(h.turn.x,h.turn.y,h.turn.z)),s.setScalar(h.size)))}
  return {
