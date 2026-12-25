@@ -87,8 +87,10 @@ export const spots:Record<string,Spot>={
  // the roofs and the fountain is gold. The sand is almost silver: its paint is yellow (b 23 in the picture,
  // every other ring lies at 14 to 17), so the blue is multiplied most.
  versailles:{plate:2,turn:0,sun:[36,20],rig:s(4.8,[1.06,1,.90],1.20,1.40,.0016,{mist:.18,pale:.45}),clouds:false,low:[.0018,3.5],row:'late',damp:.12,sand:[.675,.71,.88],mood:{sky:.84,open:1.10}},
- // Nine in the morning in July. The paint of its sand and that of Stockholm is pink.
- chantilly:{plate:1,sun:[-128,39],rig:s(5.4,[1.07,1,.89],1.15,1.34,.0003),clouds:[.28,.66],sand:[.67,.71,.69]},
+ // Five in the afternoon in July. A bank of cloud goes off behind the castle, blue comes in after it, and the
+ // sun reaches everything from behind on the right: the stone is warm as bread and the people under the striped
+ // roof sit in the light. The paint of its sand and that of Stockholm is pink.
+ chantilly:{plate:4,turn:96,sun:[116,28],rig:s(5.6,[1.13,1,.80],1.05,1.36,.0006,{relief:1.25}),clouds:[.24,.70],sand:[.67,.71,.69],mood:{fill:.46,sky:.84}},
  // Thin cloud high up, a soft edge on every shadow.
  labaule:{veil:.12,plate:6,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
  // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
@@ -120,9 +122,10 @@ export const spots:Record<string,Spot>={
  // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
  // at their feet, the sand is still damp and the sun breaks through from the left.
  rio:{veil:.04,plate:32,turn:-158,sun:[-72,27],rig:s(5.8,[1.10,1,.85],1.15,1.40,.0008),clouds:[.34,.74],damp:.38,low:[.0012,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
- // Morning haze, thick enough that each row of towers is paler than the one before it, and the sun comes
- // through it low from the left: long soft shadows, and the lanterns are still lit.
- shanghai:{veil:.08,plate:34,turn:-18,sun:[-50,22],rig:s(3.8,[1.04,1,.94],1.65,1.42,.0030,{disc:false,mist:.28,pale:.75,relief:.75}),clouds:false,row:'broken',lamps:true,damp:.10,sand:[.67,.70,.75],mood:{contrast:1.18,sky:.72,balance:[.99,1,1.015]}},
+ // Morning haze, thick enough that each row of towers is paler than the one before it: a sky of pearl, white
+ // near the sun and a cool grey opposite. The sun comes through it low from the left: long soft shadows, and
+ // the lanterns are still lit, the only colour there is.
+ shanghai:{veil:.08,plate:6,turn:0,sun:[-50,22],rig:s(3.8,[1.03,1,.955],1.50,1.42,.0030,{disc:false,mist:.30,pale:.84,relief:.75}),clouds:false,row:'broken',lamps:true,damp:.10,sand:[.67,.70,.76],mood:{contrast:1.18,sky:.76,balance:[.995,1,1.005]}},
  // Clear winter noon.
  tokyo:{plate:2,sun:[104,30],rig:s(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
  // Dry and clear, four in the afternoon in October.
@@ -140,7 +143,8 @@ export const spots:Record<string,Spot>={
  vejer:{plate:2,sun:[84,44],rig:s(5.4,[1.06,1,.91],1.2,1.32,.0004),clouds:false},
  // The evening of the final in September: the sun goes down ahead on the left behind the town, the flags hang
  // against it, and the brick arches opposite burn in it. The iron lamps are lit.
- barcelona:{plate:28,turn:0,sun:[-54,15],rig:s(5.0,[1.22,1,.70],1.1,1.54,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.16}},
+ // The camera is set a little to the green and the blue: a lawn in the last sun is gold and green, not khaki.
+ barcelona:{plate:28,turn:0,sun:[-54,15],rig:s(5.0,[1.20,1,.74],1.1,1.54,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.16,leaf:.10,balance:[.95,1.02,1.03]}},
 }
 // An evening class starts at five or six. In summer the sun is then still thirty
 // degrees high, and only the shadows are longer. That is the row for everybody
