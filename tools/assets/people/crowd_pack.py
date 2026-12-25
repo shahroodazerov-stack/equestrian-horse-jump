@@ -86,6 +86,23 @@ def distant(z):
     tile = calm(q['tile'], q['used']); return dict(far=[len(P), len(F)]), [deflate(b''.join(squeeze(s) for s in streams) + F.astype('<u2').tobytes())], tile
 
 
+def leaning(points, own, full):
+    """The slope of the bare triangles at each vertex, as the function of the same name in web/people/crowd-smooth.ts works it out."""
+    q = points[own[full]].astype('i8'); c = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]).astype(float); n = np.zeros((len(points), 3))
+    for k in range(3): np.add.at(n, own[full[:, k]], c)
+    l = np.linalg.norm(n, axis=1, keepdims=True); return np.where(l > 0, n / np.maximum(l, 1e-9), [0., 1, 0])[own]
+
+
+def relief(slope, uv, f, lean):
+    """The sheet keeps only what a slope is more than that of the triangles. Written down as a whole it broke at every
+    seam, because two halves of an arm lie on it a dozen squares wide and an edge is half a square off."""
+    from crowd_near import paint
+    from scipy.ndimage import distance_transform_edt as edt
+    T, B = paint(uv, f, 512, 512); y, x = np.nonzero(T >= 0); g = f[T[y, x]]; b1, b2 = B[y, x].T.astype(float)[..., None]; m = lean[g[:, 0]] * (1 - b1 - b2) + lean[g[:, 1]] * b1 + lean[g[:, 2]] * b2; m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9
+    n = slope[y, x, :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-6; d = n - m; d *= np.minimum(1, 1 / np.maximum(abs(d).max(1, keepdims=True), 1e-6)); whole = np.zeros((512, 512, 4)); whole[y, x] = np.hstack([d, np.ones((len(d), 1))])
+    q = whole.reshape(256, 2, 256, 2, 4).sum((1, 3)); idx = edt(q[..., 3] == 0, return_distances=False, return_indices=True); q = q[idx[0], idx[1]]; return q[..., :3] / q[..., 3:]
+
+
 def one(a):
     from crowd_near import lighter
     work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); full, lite = walk([z['full'], lighter(z)])
@@ -101,7 +118,7 @@ def one(a):
     from crowd_near import paint
     from scipy.ndimage import binary_dilation
     used = paint(z['uv'], z['full'], 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
-    slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, np.where(slope[..., 3] < 100, 76, 128))]).clip(0, 255).astype('u1')
+    slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; lean = np.zeros((len(z['P']), 3)); lean[order] = leaning(raw[at, :3], own, full); n = relief(z['slope'], z['uv'], z['full'], lean); slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, np.where(slope[..., 3] < 100, 76, 128))]).clip(0, 255).astype('u1')
     parts = [deflate(squeeze(s)) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
     more, blobs, small = distant(z)
     return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [deflate(body)] + blobs, (colour, slope, small)

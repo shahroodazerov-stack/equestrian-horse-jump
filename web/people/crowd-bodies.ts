@@ -24,7 +24,9 @@ export const trousersGL=`
  // Pale skin in low sun burns out to a mask, so it gets a little darker. The pictures of it were painted
  // under white light, and in the sun of an afternoon some of them are orange: those go half the way to
  // the colour that skin has. Dark skin was painted as red as brick there, and gets its brown back.
- vec3 skin_(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,l*vec3(1.72,.86,.58),.6-.6*smoothstep(.04,.12,l));c=mix(c,l*vec3(1.42,.91,.70),.5*smoothstep(.07,.22,l));return c*mix(vec3(1.),vec3(.78,.71,.66),smoothstep(.16,.50,l));}
+ vec3 skin_(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,l*vec3(1.72,.86,.58),.6-.6*smoothstep(.04,.12,l));c=mix(c,l*vec3(1.42,.91,.70),.5*smoothstep(.07,.22,l));
+  // Some of the skins are painted orange, and in the light of a hall they look like a bad tan.
+  c=mix(c,l*vec3(1.50,.90,.56),.75*smoothstep(3.1,4.8,c.r/max(c.b,.004))*smoothstep(.07,.15,l));return c*mix(vec3(1.),vec3(.78,.71,.66),smoothstep(.16,.50,l));}
  // All caps came out of one navy box. A third keep it, the others are black, olive, dark red, sand or grey.
  vec3 cap_(vec3 c,float own){
   float k=fract(own*5.77);if(own<=0.||k<.34||c.b<c.r*1.3)return c;
