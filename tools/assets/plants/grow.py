@@ -512,7 +512,9 @@ def tube(P, w, sides, tile, flare=None):
             for i in range(5): a0 = (i + .5 * r.random()) / 5 * 2 * np.pi; up = r.uniform(4.6, 7.2); out_ = r.uniform(3.0, 5.0); da = (th - a0 - .10 * np.sin(y * 1.1 + i) + np.pi) % (2 * np.pi) - np.pi; fall = np.clip(1 - np.maximum(y, 0) / up, 0, 1); R = R + w[0] * out_ * fall ** 3.1 * np.exp(-(da / (.10 + .12 * (1 - fall))) ** 2)
         R *= 1 + .12 * np.exp(-((y - r.uniform(1.2, 2.2)) / .22) ** 2) * np.maximum(0, np.cos(th - r.random() * 6)) ** 4
     n = A[:, None] * np.cos(th)[None, :, None] + B[:, None] * np.sin(th)[None, :, None]; v = P[:, None] + n * R[..., None]; wide = max(1, round(2 * np.pi * w[0] / tile)); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-    uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None], run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); k = np.arange((len(P) - 1) * (sides + 1)).reshape(-1, sides + 1)[:, :-1].ravel(); q = sides + 1; f = np.r_[np.c_[k, k + 1, k + q], np.c_[k + 1, k + q + 1, k + q]]
+    # On a plank the bark runs out along its face and back again on the other side, so that it is not drawn out into stripes.
+    out_ = (R - w[:, None]) * wide / (2 * np.pi * w[0]) if flare is not None and len(flare) > 2 and flare[2] == 'buttress' else 0
+    uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None] + out_, run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); k = np.arange((len(P) - 1) * (sides + 1)).reshape(-1, sides + 1)[:, :-1].ravel(); q = sides + 1; f = np.r_[np.c_[k, k + 1, k + q], np.c_[k + 1, k + q + 1, k + q]]
     v = v.reshape(-1, 3); m = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(m, f[:, i], c) for i in range(3)]; m = m.reshape(len(P), q, 3); m[:, 0] = m[:, -1] = m[:, 0] + m[:, -1]; m = unit(m.reshape(-1, 3)); m *= np.sign((m * n.reshape(-1, 3)).sum(1, keepdims=True)) + 1e-9
     return v.astype('f4'), unit(m).astype('f4'), uv.reshape(-1, 2).astype('f4'), f.astype('i4')
 
