@@ -10,9 +10,10 @@ import {Reins,greets,hand,rests,rides} from '../../web/show/honour/lap'
 import {Marcher,bare,loose} from '../../web/show/honour/march'
 import {enough,lane,stride} from '../../web/show/honour/place'
 import {about,bendAt} from '../../web/show/honour/round'
+import {coreFile,newest} from '../../web/riding-core'
 import {plant} from './planted'
 assert.ok(hand(0)===0&&hand(greets)===0&&hand(1.1)>.9&&rests>greets)
-const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride26.wasm',import.meta.url))),version=26
+const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 let all=0,courses=0,laps=0,paris=0,slowest=0,tight=99,bend=99,near=99,rode=0,sides=0
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  if(all++%11&&site!==5)continue
