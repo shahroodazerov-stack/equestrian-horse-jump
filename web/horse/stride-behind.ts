@@ -21,7 +21,7 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export const liftOf=(s:Float32Array,version:number,landing:number)=>(version===26||version>=30)&&s[19]<0&&landing>.2&&landing<.5?0:s[17]
 // How far he has got ready for the fence. When he puts in one more short stride after all, the core lets go of it and takes it up again
 // from one tick to the next, and the croup stopped dead there: going down it is the mean of the last eighth of a second.
-const readied=(s:Float32Array,version:number)=>version<strides?s[36]:Math.max(s[36],steady(s,36))
+export const readied=(s:Float32Array,version:number)=>version<strides?s[36]:Math.max(s[36],steady(s,36))
 // How high the trunk stands in the stride just now, -1 to 1.
 export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
 export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){
@@ -41,7 +41,9 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,thro
 // From 26 on he keeps closer to it: one stride in ten went up and down by 25 cm and more, and the tail and the rider with it.
 const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*Math.tanh((x-free)/most):0
 export function levelled(croup:number,s:Float32Array,landing:number,version:number){
- const on=version<22?0:begun(s,version)*(1-smooth(clip(readied(s,version)-.35)/.5))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
+ // In a hurried last stride it let go of him at the moment when the wave of the canter threw the croup up anyway, and that was one jerk: it begins earlier.
+ const gone=version<strides?clip(readied(s,version)-.35)/.5:clip(readied(s,version)-.10)/.6
+ const on=version<22?0:begun(s,version)*(1-smooth(gone))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  const down=bent(stands-croup,.055,.105),up=bent(croup-stands,.045,.070);if(version<26)return on*(down-up)
  return on*(down+bent(stands-croup-down,.110,.035)-up-bent(croup-stands-up,.060,.025))
 }

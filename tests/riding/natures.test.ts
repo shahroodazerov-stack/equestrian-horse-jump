@@ -61,7 +61,7 @@ for(const [name,traits] of [['common',{}],['Thalia',of('Thalia')],['of a class o
 ok.notEqual(state(of('Sienna'),1),state(of('Sienna'),0))
 // ---- In the save ------------------------------------------------------------------------------------------
 {
- const help=packAssists(presets.expert,30),module=new WebAssembly.Module(readFileSync('public/ride30.wasm')),c=visit(raised(coursesAt(5)[1],120),5,2,stops[5].sand),run=new Run(module,c,2,help,0,3,undefined,{version:30,mount:{...neutral,...of('Sienna')}}),who=new Rider(paris,skills.near,5)
+ const help=packAssists(presets.expert,32),module=new WebAssembly.Module(readFileSync('public/ride32.wasm')),c=visit(raised(coursesAt(5)[1],120),5,2,stops[5].sand),run=new Run(module,c,2,help,0,3,undefined,{version:32,mount:{...neutral,...of('Sienna')}}),who=new Rider(paris,skills.near,5)
  while(!run.finished&&run.s[0]<120*150){const x=who.ride(run.s);x[6]=help;run.step(x)}
  run.finish();ok.equal(run.rec.nature,1)
  const back=checked(JSON.parse(JSON.stringify({...fresh(),rides:[run.rec]}))).rides[0],again=new Run(module,back.c,back.horse,back.help,back.fatigue,back.start,back);again.seek(back.ticks)

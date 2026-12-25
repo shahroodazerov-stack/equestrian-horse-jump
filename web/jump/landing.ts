@@ -37,15 +37,21 @@ const stands=(speed:number)=>TOLD+.92/Math.max(3.5,speed)
 // says so when he has landed. But the legs know earlier: up to a fifth of a second before the touch
 // they come down side by side, and then the core lets the leading one fall behind less.
 export const leads=(air:boolean,lead:number,side:number,ahead:number)=>air?smooth(.5+ahead/.10):Number(side*lead>0)
+// How far this forefoot is in front of the print of the first one, landing seconds after that touched. The core puts the first one down there.
+export const apart=(x:number,speed:number,landing:number)=>x+speed*landing-.699
 // Metres forward for this forefoot. time counts from the touch of the first one, speed in metres a second,
 // leading as above. foot is the height of the leading one in the core once the first one stands. In one landing out of four
 // the core sets it down two ticks later and nine centimetres farther on, and says so only then: it goes on evenly to that place.
-export function reaches(time:number,speed:number,leading:number,foot=0){
+// ahead: metres that the core has this foot in front of the print of the first one (apart). Once in two hundred landings, at full speed on another
+// lead than he took off, it puts it down 45 cm farther on by itself: then the picture adds less, or he would stand with his forelegs spread.
+export function reaches(time:number,speed:number,leading:number,foot=0,ahead=0){
  if(time<=-OPENS-TOLD||time>.6)return 0
  const left=leading*TOLD-time
  // Where the core has it down already it only sinks. As fast back as he goes forward, so that the hoof is put down and not pushed along.
- const far=OPENS/6.75*Math.min(6.4,Math.max(3.5,speed))*.92
- const stays=leading*APART*ramp(time,-.24,-.02)*(1-ramp(time,stands(speed),stands(speed)+.13))
+ const far=OPENS/6.75*Math.min(6.9,Math.max(3.5,speed))*.92
+ // Lifted again it goes forward, three centimetres for each one up.
+ const wide=Math.max(0,ahead-3*foot*ramp(time,.06,.10)-.35),spared=wide*wide/(wide+.03)
+ const stays=leading*Math.max(0,APART*ramp(time,-.24,-.02)-spared)*(1-ramp(time,stands(speed),stands(speed)+.13))
  const still=time>=0&&time<.06?.65*leading*Math.min(foot,.15):0
  return Math.max(far*swing(left/OPENS),still)+stays
 }
@@ -55,11 +61,13 @@ export function late(time:number,foot:number,seconds:number,leading:number){
  if(!leading||time<=-.16||time>=AFTER)return 0
  return leading*ramp(time,-.16,-.015)*Math.max(0,3.9*seconds*(AFTER-time)-foot)
 }
-// How far the knee is locked, 0 to 1. high is the height of the hoof.
-export function props(time:number,high:number,leading:number){
- if(time<-.12||time>.30)return 0
+// How far the knee is locked, 0 to 1. high is the height of the hoof. It opens before the hoof is lifted, which comes later in a slow
+// landing and sooner for the first foot than for the leading one: still locked, it was thrown forward by 11 cm in the tick of the lift.
+export function props(time:number,high:number,leading:number,speed=5){
+ const until=stands(speed)-(1-leading)*.22/Math.max(3.5,speed)
+ if(time<-.12||time>until+.04)return 0
  const left=leading*AFTER-time
- return (left>0?1-ramp(left,.01,.10):1-ramp(high,.004,.07))*(1-ramp(time,.18,.30))
+ return (left>0?1-ramp(left,.01,.10):1-ramp(high,.004,.07))*(1-ramp(time,until-.03,until+.04))
 }
 // Metres by which the trunk is still higher than the core has it: it leans on two straight legs.
 // size is how big the jump was, 0 to 1.
