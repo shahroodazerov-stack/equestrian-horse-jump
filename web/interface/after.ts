@@ -9,7 +9,7 @@ import {lessons} from '../../content/lessons'
 import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
-import {dueling,entryName,hint,scenery,teamFlag,titleOf,townOf} from '../app/format'
+import {clocked,dueling,entryName,hint,scenery,teamFlag,titleOf,townOf} from '../app/format'
 import {rollReel} from '../app/pages/results'
 import {career} from '../app/pages/career'
 import {finalRank} from '../app/pages/championships'
@@ -42,6 +42,7 @@ import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
 import {stays} from './ladder-page'
 import {takeSoon} from './taken'
+import {clockWords} from './clock-page'
 import {twoWords} from './duel-page'
 import './stage.css'
 import './after.css'
@@ -104,7 +105,7 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
  // The first three may ride in for the prize-giving. It waits until it is asked for,
  // and the next ride stands in its place once it has been.
  // Whoever is among the first three goes there first.
- const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&given!==ride&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
+ const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&given!==ride&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
  if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:tr`Prize-giving`});else list.splice(own?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
  if(q.account.jumps.length||ride.marks.length||at)list.push({act:'whole',text:tr`Report`})
  if(ride.steps.length)list.push({act:'last',text:tr`Replay`})
@@ -116,7 +117,7 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
 const anew=(list:Offer[])=>{const o=list.find(q=>['start','again'].includes(q.act));return o&&o!==list[0]?`<button data-act="${o.act}" tabindex="-1"><i>${hint('retry')}</i>${o.text}</button>`:''}
 let last:object|undefined
 export function after(){
- const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=dueling()&&!q.filed?twoWords():undefined,at=two?two.at:standing(own)
+ const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:dueling()?twoWords():clocked()?clockWords():undefined,at=two?two.at:standing(own)
  const final=session?.reason==='Championship complete'?finalRank(session):0,mine=at?.rows.find(k=>k.you),place=at?.waiting||own?.title?0:final&&final<Infinity?final:mine?.place??0
  // Five tries at home with the trainer: how many were right, and what went wrong most.
  const home=tried(ride),atHome=home&&triesOf(c,home,ride.version>=ownBody)

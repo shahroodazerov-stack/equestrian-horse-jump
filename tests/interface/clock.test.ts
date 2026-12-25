@@ -1,0 +1,35 @@
+// Against the clock: one number for time and rails, nineteen names that stay, and the best
+// round in the save.
+import assert from 'node:assert/strict'
+import {board,bestOf,clockCourse,fencesOf,keep,nextTo,owed,placeIn,total} from '../../web/interface/clock'
+import {newest} from '../../web/riding-core'
+import {Run} from '../../web/run'
+import {packAssists,presets} from '../../content/ride-events'
+import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
+import {Rider,skills} from '../../tools/riding/players'
+import {checked,fresh,type Ride} from '../../web/vault'
+import {coreFile} from '../../web/riding-core'
+import {readFileSync} from 'node:fs'
+const c=clockCourse(0);assert.equal(clockCourse(0),c,'The same course for every round, so that it is known again');assert.equal(fencesOf(c),6)
+assert.equal(clockCourse(1).id,c.id,'One board for all horses')
+const rows=board(c);assert.equal(rows.length,19);assert.equal(new Set(rows.map(q=>q.name)).size,19)
+assert.ok(rows.every((q,i)=>!i||q.time>rows[i-1].time),'In order, and nobody level')
+assert.ok(rows.slice(1,9).every((q,i)=>q.time-rows[i].time<1.5),'Close together at the top');assert.equal(nextTo(rows)!.time,rows[18].time);assert.equal(nextTo(rows,rows[4].time)!.time,rows[3].time)
+assert.equal(nextTo(rows,1),undefined);assert.equal(placeIn(rows,1),1);assert.equal(placeIn(rows,99),20)
+// Rounds of the scripted riders: whoever only gives the legs is on the board, and there is room above a good one.
+const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
+function ride(who:keyof typeof skills,seed:number,fast=0):Ride{
+ const k=skills[who],run=new Run(wasm,c,0,packAssists(k.help),0,0,undefined,{version,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,k,String(seed),fast);if(k.line)run.follow=true
+ while(!run.finished&&run.s[0]<120*150)run.step(man.ride(run.s))
+ return run.finish(run.finished?0:6)
+}
+const rides=[ride('beginner',1),ride('beginner',2),ride('good',1),ride('near',1,1)],[slow,,good,quick]=rides
+for(const r of rides){assert.equal(r.result.status,1);assert.equal(owed(r.events),4*r.events.filter(e=>e.type===6).length+4*r.events.filter(e=>e.type===7).length);assert.ok(total(r)>=r.result.time)}
+console.log('Against the clock:',rides.map(r=>`${total(r).toFixed(2)} (${owed(r.events)} s) ${placeIn(rows,total(r))}`).join(' | '),'| board',rows.map(q=>q.time.toFixed(1)).join(' '))
+assert.ok(placeIn(rows,total(slow))>9&&placeIn(rows,total(slow))<20);assert.ok(placeIn(rows,total(good))>3);assert.ok(placeIn(rows,total(quick))<=3)
+// The best one stays, whatever comes after it, and the save takes it back.
+const d=fresh();for(const r of [slow,quick,good])keep(d,r)
+assert.equal(bestOf(d,c.id),quick);assert.equal(d.pacers!.length,1)
+const back=checked(JSON.parse(JSON.stringify(d)));assert.equal(total(bestOf(back,c.id)!),total(quick))
+keep(d,{...slow,result:{...slow.result,status:5}});assert.equal(bestOf(d,c.id),quick,'A round that did not get home is no best one')

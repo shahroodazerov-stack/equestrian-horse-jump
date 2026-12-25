@@ -32,9 +32,10 @@ import {trainer} from '../../show/voice/shared'
 import {on} from '../actions'
 import {settings} from '../apply'
 import {onRide} from './listen'
-import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
+import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
+import {owed} from '../../interface/clock'
 import {input} from '../input'
 import {app,canvas} from '../state'
 const replaySize=new ResizeObserver(([entry])=>{
@@ -95,14 +96,17 @@ export function updateHud(){
  const screenHud=el('hud')
  screenHud.hidden=!app.hud||live&&app.cfg.hud===2
  screenHud.dataset.pace=s[4].toFixed(1)
- let fault=j?j.marks.length?app.run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),clock=timeOf(app.course,courseTime)
+ let fault=j?j.marks.length?app.run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),extra=0
+ // Against the clock a rail is four seconds, on the watch and beside it.
+ if(clocked()){extra=owed(app.run.rec.events.filter(e=>e.tick<=s[0]));fault=extra?'+'+extra:'0'}
+ const clock=timeOf(app.course,courseTime+extra)
  app.view.land.board(clock,fault,boardLine(),j?tr`MOVEMENT  ${Math.min(j.index+1,j.moves.length)}`:s[29]===1?tr`FINISH`:tr`NEXT   ${(g?label(g):tr`FINISH`)}`)
  if(app.screen==='replay')replayMoment()
  near=j?undefined:approach(app.course,s)
  if(screenHud.hidden)return
  screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
- const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
- strap({seconds:courseTime,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
+ const limit=!j&&s[31]>0&&!clocked()?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
+ strap({seconds:courseTime+extra,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:clocked()?extra:s[27],score:!!j,
   late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
  notches()
  nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])

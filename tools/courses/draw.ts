@@ -1,0 +1,80 @@
+// Finds where the lines of a drawn course lie in its ring. What the course asks is
+// written in content/designs.ts and is never changed here. This moves the
+// lines about until every distance is right, every turn has its room, nothing
+// stands in the way and the bare sand is spread evenly. Same seed, same course.
+//   npx tsx tools/courses/draw.ts masters105 490 [seeds] > plan.json
+import {execFileSync} from 'node:child_process'
+import {rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {len,length,type Course,type P} from '../../content/courses'
+import {whole} from '../../content/distances'
+import {draw,stations,type Design,type Drawn} from '../../content/drawn'
+import {designs} from '../../content/designs'
+import {floors} from '../../content/small'
+
+const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
+const door=-12 // where the riders come in
+const wing=3.1 // half a fence with its uprights
+export const ringOf=(site:number)=>floors[site]
+export type Look={cost:number,why:Record<string,number>}
+const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=near(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
+// How the way turns: radians to the right and to the left.
+export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;i++){const [a,b,d]=[c.route[i-2],c.route[i-1],c.route[i]],t=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),m=t/max(1e-9,len(a,b)*len(b,d));if(m>0)left+=m;else right-=m}return {right,left}}
+export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
+ const {half,north}=floors[site],why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
+ const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
+ for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=max(0,abs(x)-(half-3.4))+max(0,y-(north-3.4))+max(0,-55-y)}
+ add('rail',60*every*rail)
+ const at=indexOf(c),f=c.g.slice(1,-1)
+ f.forEach((g,i)=>{
+  for(const s of [-1,1]){const x=g.p[0]+s*wing*g.d[1],y=g.p[1]-s*wing*g.d[0];add('wing',200*(max(0,abs(x)-(half-.8))+max(0,y-(north-.8))+max(0,-56-y)))}
+  for(let j=i+1;j<f.length;j++)if(!f[j].part||f[j].part===1||f[j].num!==g.num)add('close',60*max(0,7.6-near(g.p,f[j].p)))
+  // Everybody passes a fence once. Otherwise the way stays clear of its uprights.
+  const own=at[i+1],reach=6/every+g.l*2,[px,py]=g.p,[dx,dy]=g.d
+  let n=0,inside=false,blocked=0
+  for(let k=0;k<count;k++){
+   const x=X[k]-px,y=Y[k]-py,h=x*x+y*y
+   if(h>49){inside=false;continue}
+   if(h<4.7*4.7){if(!inside)n++;inside=true}else inside=false
+   if(abs(k-own)<reach)continue
+   const u=max(0,abs(x*dy-y*dx)-wing),v=x*dx+y*dy;blocked+=max(0,1.9-sqrt(u*u+v*v))
+  }
+  add('blocked',30*every*blocked);add('twice',220*(n-1))
+ })
+ // Between two lines: a curve has its strides, everything else is a turn that is no longer than it must be.
+ let e=0
+ d.lines.forEach((row,i)=>{
+  const from=e;e+=row.length;const metres=length(c.route.slice(at[from],at[from+1]+1))-(i?c.g[from].l:0),[r]=p.turns[i],bend=row[0].bend
+  if(bend){add('sharp',9*max(0,13-r));add('straight',60*max(0,.5-(whole[bend-1]-10.5)/r))}
+  else if(i){add('bare',1.2*max(0,metres-43)+4*max(0,metres-56));add('hurry',20*max(0,27-metres));add('tight',10*max(0,11-r))}
+  else {add('door',10*max(0,abs(p.at[0][0]-door)-5));add('first',5*max(0,17-metres)+3*max(0,metres-26))}
+ })
+ if(begun)return {cost:Object.values(why).reduce((a,b)=>a+b,0),why}
+ const {right,left}=hands(c);add('hand',5*max(0,abs(right-left)-2*PI));add('loops',3*max(0,right+left-d.lines.length*2.3))
+ add('length',.8*max(0,abs(c.len-target)-6))
+ const [x,y]=c.g.at(-1)!.p,[u,v]=c.g.at(-1)!.d;add('pull up',30*(max(0,abs(x+9*u)-half+2)+max(0,y+9*v-north+2)+max(0,-57-y-9*v)))
+ // The whole ring is used: three fences at least in each of its six parts would be too much, so an even spread.
+ for(const g of f)add('stair',8*max(0,min(11-abs(g.p[0]),g.p[1]-(north-10))))
+ const cells=Array(6).fill(0);for(const g of f)cells[(g.p[0]>0?3:0)+min(2,max(0,Math.floor((g.p[1]+54)/(north+54)*3)))]++
+ for(const n of cells)add('empty',7*max(0,1.5-n)+2*max(0,n-5))
+ return {cost:Object.values(why).reduce((a,b)=>a+b,0),why}
+}
+// The lines as numbers for draw.cpp, and what it found as plans, best first.
+export function search(d:Design,site:number,target:number,seed:number,width=1500,tries=60000):{plan:Drawn,cost:number,why:Record<string,number>}[]{
+ const {half,north}=floors[site];let num=0
+ const text=[[half,north,target,door,d.lines.length],...d.lines.map(row=>{const at=stations(row),b=row[0].bend;return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
+ const out=execFileSync(tool(),[seed,width,tries].map(String),{input:text,encoding:'utf8'}),f=(x:number,m=100)=>Math.round(x*m)/m
+ return out.trim().split('\n').map(l=>{
+  const v=l.split(' ').map(Number).slice(1),plan:Drawn={at:[],turns:[]}
+  for(let i=0;i<v.length;i+=6){plan.at.push([f(v[i]),f(v[i+1]),f(((v[i+2]%360)+360)%360,1000)]);plan.turns.push([f(v[i+3]),v[i+4] as 1|-1,v[i+5] as 1|-1])}
+  plan.at[0][2]=0;const c=draw(d,plan);return {plan,...c?judge(c,d,plan,site,target):{cost:1e9,why:{}}}
+ }).sort((a,b)=>a.cost-b.cost)
+}
+let built=''
+function tool(){if(!built){built=join(tmpdir(),'draw-courses-'+process.pid);execFileSync('g++',['-O3','-march=native','-ffast-math','-o',built,fileURLToPath(new URL('./draw.cpp',import.meta.url))]);process.on('exit',()=>rmSync(built,{force:true}))}return built}
+if(process.argv[1]?.endsWith('draw.ts')){
+ const [,,id,metres,seeds='1',width,tries]=process.argv,site=Number(/\d+/.exec(id)![0])%100,d=designs[site].find(q=>q.id===id)!
+ for(const x of seeds.split(',')){const t=Date.now();for(const q of search(d,site,+metres,+x,width?+width:undefined,tries?+tries:undefined)){const c=draw(d,q.plan);console.log(JSON.stringify({id,seed:+x,cost:q.cost,len:c?.len,why:q.why,plan:q.plan}));console.error(id,x,q.cost.toFixed(1),c?.len.toFixed(0),(Date.now()-t)/1000+' s',JSON.stringify(q.why,(k,v)=>typeof v==='number'?+v.toFixed(1):v))}}
+}
