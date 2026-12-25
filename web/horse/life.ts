@@ -139,7 +139,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  if(s[4]>.05)way.went=s[0];else if(way.went!==undefined&&s[0]<way.went)way.went=undefined
  const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
  // The last step before a halt runs out of him (gait-change.ts).
- s=slowed(s,version)
+ const refusal=lastOf(events,H.Refusal,s[0]);s=slowed(s,version,version>=26&&refusal?{since:(s[0]-refusal.tick)/120,was:refusal.approach?.[0]??0}:undefined)
  // Up to 22 the speed alone says which gait it is.
  const feet=way as Going
  const refused=ago(H.Refusal);let fast=0
@@ -147,8 +147,9 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  if(version>=23&&refused<1.7){
   const e=events.filter(e=>e.type===H.Refusal&&e.tick<=s[0]).at(-1)!,[v=0,,far=9]=e.approach??[]
   // Metres to the best spot over the length of a stride at a slow canter.
-  // He may have found his canter again a second later: then its swing comes back as it went.
-  feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));feet.ran=wanted(ride,e.tick)>=3;feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=feet.ran?v:0
+  // He may have found his canter again a second later: then its swing comes back as it went. Who was asked for a canter and
+  // came at a walk did not run.
+  feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));feet.ran=wanted(ride,e.tick)>=3&&(version<26||v>2);feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=feet.ran?v:0
  }
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood,ran:fast,version})

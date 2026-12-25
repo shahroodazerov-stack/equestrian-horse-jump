@@ -116,8 +116,9 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  // Out of the walk into the trot he springs: one round moment behind, and the withers come up.
  // Who is asked for more in the middle of it goes on into the canter with it, and it runs out there.
  const trots=version<26?Number(gait<3):gait<3?1:1-change.share[3]
- if(goal>=2&&gait>=1&&trots&&since<2.5&&v>1.5&&v<3.3){
-  const spring=w*trots*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
+ const asks=version<26?Number(goal>=2):ramp(steady(s,5),1.1,2)
+ if(asks&&gait>=1&&trots&&since<2.5&&v>1.5&&v<3.3){
+  const spring=w*trots*asks*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
  }
  // Down again. held is nought once he goes the pace that is asked for.
  if(halts||wish&&v-paceOf(to)>.05){
@@ -140,9 +141,11 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  }
  // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup
  // stays down for all of it and gives a little with every pair that comes off the ground.
- if(gait===0){
+ // Who is let go forwards out of it comes up again over his first step and not in the tick in which he goes.
+ const backs=gait===0?1:version<26?0:change.share[0]
+ if(backs){
   let lift=0;for(let i=0;i<4;i++)lift=Math.max(lift,s[49+4*i])
-  const back=w*(hold===undefined?(s[10]>.5?smooth(lift/.012):0):smooth(hold)*(1-smooth(v/.4)))*(.8+.2*smooth(lift/.08))
+  const back=w*backs*(hold===undefined?(s[10]>.5?smooth(lift/.012):0):smooth(hold)*(1-smooth(v/.4)))*(.8+.2*smooth(lift/.08))
   if(back){m.tuck+=.19*back;m.sink+=.056*back;m.pitch+=.030*back;m.neck-=.05*back;m.head-=.19*back;m.arch+=.008*back;m.jaw+=.12*back;m.ears[0]-=.45*back;m.ears[1]-=.45*back}
  }
  // A change of lead happens in the air, so that is higher once, and the hips change sides.
