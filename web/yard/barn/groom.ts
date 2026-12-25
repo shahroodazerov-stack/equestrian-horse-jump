@@ -166,7 +166,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   for(const [n,shove] of shoves.entries()){
    const most=held.set(0,0,0);if(pose&&on?.n===n){
     tip.copy(l.lips).add(way.set(-.035,.045,0)).applyMatrix4(pose.face).applyMatrix4(pose.root)
-    const arm_=way.copy(on.a.elbow).addScaledVector(shove,-.72).sub(on.a.wrist),k=clip(skin.subVectors(tip,on.a.wrist).dot(arm_)/Math.max(1e-5,arm_.lengthSq()),.2,1.1);skin.copy(on.a.wrist).addScaledVector(arm_,k).sub(tip);const far=skin.length(),in_=feel.nose-far;s.nose=-in_;toArm.copy(skin).divideScalar(Math.max(far,1e-3));if(far>1e-3)most.copy(toArm).multiplyScalar(clip(in_,-.095*ease(he.state.come*1.4-.4),.075))
+    const arm_=way.copy(on.a.elbow).addScaledVector(shove,-.72).sub(on.a.wrist),k=clip(skin.subVectors(tip,on.a.wrist).dot(arm_)/Math.max(1e-5,arm_.lengthSq()),.2,1.1);skin.copy(on.a.wrist).addScaledVector(arm_,k).sub(tip);const far=skin.length(),in_=feel.nose-far;s.nose=-in_;toArm.copy(skin).divideScalar(Math.max(far,1e-3));if(far>1e-3)most.copy(toArm).multiplyScalar(clip(in_,-.095*ease(he.state.come*1.4-.4),.075)+.050*he.state.nudge)
    }
    shove.lerp(most,1-Math.exp(-dt*(most.lengthSq()>shove.lengthSq()?26:7)))
   }
@@ -181,7 +181,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // The farther back the place is, the farther he comes round to it. So his face is in the picture.
   const round=-flank*(.26+.75*ease((.30-(a.x>5?.5:a.x))/.85)),goes=(1-s.lifted)*(1-ease(s.lifted))
   // The nose goes to the hand, or to the arm behind it, and pushes.
-  const by=forearm(),nose=tip.copy(by?by.a.wrist:spot).lerp(by?by.a.elbow:hand.right.elbow,by?.62:.52).addScaledVector(by?.shove??held.set(0,0,0),-.55).applyMatrix4(lift_.copy(root).invert()).add(by?held.set(feel.nose*.80,feel.nose*.62,0):held.set(.17-.11*a.nudge,.02+.03*a.nudge,0));nose.x=clip(nose.x,by?.62:.30,1.0);nose.y=Math.max(by?1.24:1.36,nose.y);nose.z=flank*Math.max(.46,Math.min(by?.74:.62,nose.z*flank));nose.applyMatrix4(root).addScaledVector(toArm,by?s.lacks+.075*a.nudge:0)
+  const by=forearm(),nose=tip.copy(by?by.a.wrist:spot).lerp(by?by.a.elbow:hand.right.elbow,by?.62:.52).addScaledVector(by?.shove??held.set(0,0,0),-.55).applyMatrix4(lift_.copy(root).invert()).add(by?held.set(feel.nose*.80,feel.nose*.62,0):held.set(.17-.11*a.nudge,.02+.03*a.nudge,0));nose.x=clip(nose.x,by?.62:.30,1.0);nose.y=Math.max(by?1.24:1.36,nose.y);nose.z=flank*Math.max(.46,Math.min(by?.74:.62,nose.z*flank));nose.applyMatrix4(root).addScaledVector(toArm,by?s.lacks+.022*a.nudge:0)
   const lids=Math.max(.46*bliss,.40*a.low*(1-tight),.72*soft,.5*a.sigh);mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,a.low,soft)*(1-tight);mood.rest[0]=Math.max(a.low,soft)*(1-tight)*(1-bliss)
   const swish=a.swish<0?0:Math.min(1,a.swish*5,(1.1-a.swish)*3)*(a.swish<1.1?1:0)
   return {place:stood,heading,
@@ -193,7 +193,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    reach:nose.clone(),near:clip(by?.88*ease(a.come)+.12*Math.min(1,a.nudge*1.6):.66*ease(a.come)+.20*a.nudge)*(.25+.75*ease(((a.x>5?.4:a.x)+.15)/.4)),
    give:[goes*(flank*(feel.leans*bliss+.012*s.press*(1-tight)+.030*a.nudge)-flank*(.030*tight+.020*a.flinch)*(1-gone))+flank*0,goes*flank*(feel.rolls*bliss-.030*tight*(1-gone)),goes*(.010*s.rock+.012*a.nudge)],
    step:a.gone>0?[0,1,2,3].map(k=>{const f=he.foot(k,flank);return [-flank*he.far*(f.at-gone),.055*f.up,.50*f.up] as const}):undefined,
-   bend:[-.05*a.sigh+.03*bliss*Math.sin(s.time*6.9),-flank*.10*soft+flank*.16*tight*(1-gone),-flank*(.12*soft-.03*bliss*Math.sin(s.time*8.3)),.10*tight-.10*a.sigh],
+   bend:[-.05*a.sigh+.03*bliss*Math.sin(s.time*6.9),-flank*.10*soft+flank*.16*tight*(1-gone),-flank*(.12*soft-.03*bliss*Math.sin(s.time*8.3)),.10*tight-.10*a.sigh+.10*a.nudge],
    ...(swish?{wag:[.62*swish*Math.sin(a.swish*8.8)*-flank,.16*swish] as [number,number]}:{}),
    stamp:[hind,s.stamp>0?1.6*ease(Math.min((1-s.stamp)*4,s.stamp*2.6)):0],held:s.holding>=0?[s.holding,ease(s.lifted)]:undefined
   }
