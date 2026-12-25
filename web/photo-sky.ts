@@ -6,6 +6,7 @@
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
+import {floorOf} from '../content/small'
 import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
 import skies from '../content/skies.json'
@@ -306,11 +307,11 @@ export function diffuseProbe(tex:T.DataTexture,intensity:number,turn=0){
 // Height of the stands above the eye, as an elevation, around the ring.
 export function standLine(c:Course){
  if(c.mode===2)return undefined
- const dress=c.mode===1,scene=stops[c.circuit?.site??0].scene
+ const dress=c.mode===1,scene=stops[c.circuit?.site??0].scene,f=floorOf(c),wide=dress?24:f.half+7
  const roof=['cable','athens','crescent'].includes(scene)
  return (x:number,z:number)=>{
-  const long=Math.abs(x)*(dress?46:66)>Math.abs(z)*(dress?24:51)
-  const distance=long?(dress?24:51)/Math.abs(x):(dress?46:66)/Math.abs(z)
+  const deep=dress?46:(z<0?f.north:f.south)+7,long=Math.abs(x)*deep>Math.abs(z)*wide
+  const distance=long?wide/Math.abs(x):deep/Math.abs(z)
   const height=dress?4.6:long?(x<0&&roof?14:9.5):4.4
   return atan2(height,distance)
  }

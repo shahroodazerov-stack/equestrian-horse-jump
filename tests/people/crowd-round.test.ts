@@ -17,7 +17,7 @@ import {rand} from '../../web/mesh'
 import type {RideEvent} from '../../web/sim'
 import type {Person} from '../../web/crowd'
 
-const site=stops.findIndex(s=>s.scene==='glass'),course=visit(coursesAt(site)[0],site,0,true),small=visit(schooling,site,0,true)
+const site=stops.findIndex(s=>s.scene==='glass'),course=visit(coursesAt(site)[0],site,0,true),small=visit(schooling,1,0,false)
 const people:Person[]=[],r=rand(9)
 for(let b=0;b<7;b++)for(const {row,col} of reservation(14,15,196,b+3))people.push({x:49.1+row*.84,y:1.59+row*.386,z:(b-3)*10.5-4.6+col*.614,yaw:-Math.PI/2+(r()-.5)*.3,size:1,phase:r()*6.283,shade:1})
 const list=invite(people,course);crush(list)

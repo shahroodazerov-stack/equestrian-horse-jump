@@ -6,6 +6,7 @@
 // alone, so a replay finds the same ones.
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
+import {cross,gallery,onSide as place} from '../arena/palais-form'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
@@ -13,22 +14,18 @@ import {drift,pairFrom,type Guest} from './crowd-parties'
 import {childrenOf,colourFor,coolness,dressOf,guestList,pale,railKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {abs,cos,floor,hypot,max,min,sin,sqrt,PI}=Math
-// The slab and its rail as palais-wall.ts builds them: `half` how far a side reaches,
-// `bays` how many arches it has, `d` how far the wall is from the middle of the ring.
-export const gallery={floor:10.42,rail:1.05,half:[63,78,63,78],bays:[14,18,14,18],d:[78,63,78,63]}
 export type Spot={side:number,u:number,o:number}
-// Metres along a side and from its wall towards the ring, as a place in the arena.
-export const onSide=(side:number,u:number,o:number):[number,number]=>{const a=side*PI/2,q=gallery.d[side]-o;return [-q*sin(a)+u*cos(a),-q*cos(a)-u*sin(a)]}
-// Where a rib of the roof comes down through the gallery, and where the great stair arrives.
-const ribs=[0,2,4].map(k=>26+k*156/18)
+// Metres along a side and from its wall towards the ring, as a place in the arena. The hall
+// itself (arena/palais-form.ts) says how large it is and what stands on the slab.
+export const onSide=(side:number,u:number,o:number):[number,number]=>{const [x,,z]=place(side,u,0,o);return [x,z]}
 // Whether somebody has room here: beside the piers, the ribs, the stair and the back of the screen.
 export function room({side,u,o}:Spot,r=.3){
  const half=gallery.half[side],pitch=2*half/gallery.bays[side],v=((u+half)%pitch+pitch)%pitch
  if(abs(u)>half-1.2||o>gallery.rail-.2||o<-2.9)return false
  // In the wide window of the crossing there are no arches, only the slab and its rail.
- if(!(side%2&&abs(u)<25)&&min(v,pitch-v)<(o>.1?.42:.62)+r*.6)return false
- if(side%2&&ribs.some(z=>abs(abs(u)-z)<1.75+r*.5))return false
- if(!side&&(abs(u)<10||abs(u+27)<6.2))return false
+ if(!(side%2&&abs(u)<cross.pier-1)&&min(v,pitch-v)<(o>.1?.42:.62)+r*.6)return false
+ if(side%2){const z=onSide(side,u,o)[1];if(gallery.ribs.some(q=>abs(z-q)<gallery.ribWide/2+.15+r*.5))return false}
+ if(!side&&(abs(u)<gallery.stair||abs(u-gallery.screen.x)<gallery.screen.half))return false
  return true
 }
 const leans=[0,1,2,3,4,5],leaningPairs=[28,29,31],pairs=[24,25,26,27,30],upright=[6,7,8,9,10,11,12,13,14,15,16,17,18,20,21]
@@ -56,7 +53,7 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
   for(let bay=0;bay<n;bay++){
    const u0=-half+bay*pitch,mid=u0+pitch/2,r=rand(6151+side*977+bay*131),[mx,mz]=onSide(side,mid,1)
    // The middle of a long side sees every fence, the corners see little. Above the way in one sees who comes next.
-   const best=side===2?1-.35*abs(mid)/half:side?1-.55*(abs(mid)/half)**1.7:.92-.4*max(0,abs(mid)-20)/43
+   const best=side===2?1-.35*abs(mid)/half:side?1-.55*(abs(mid)/half)**1.7:.92-.4*max(0,abs(mid)-20)/(half-20)
    const want=min(1,max(.05,best*(.48+.78*drift(mx+7,mz-11,11))+.16*(r()-.5)))*(.30+.70*sold)*(low?.42:1)
    // The first row: a company, a gap, the next company.
    for(let u=u0+.5+.5*r();u<u0+pitch-.4;){

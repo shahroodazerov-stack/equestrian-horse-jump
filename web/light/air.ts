@@ -4,6 +4,7 @@
 // a hundred metres and then grows no more, so the hills behind keep their own
 // haze. It lifts the dark stands behind a dark horse.
 import * as T from 'three'
+import {floorAt,sideOf} from '../../content/small'
 
 const veil={share:215,most:.022,reach:75}
 // A scene asks for it with a density below zero. The haze itself squares it, so
@@ -24,6 +25,8 @@ export function nearAir(){
 let dark=false
 // The number of the hall in Paris on Saturday evening.
 export const palaceHaze=4.0003
+// The middle of its ring and how far the sand reaches from there, in metres for the shader.
+const nave=(()=>{const e=sideOf(floorAt(5),1);return {z:(-e.mid).toFixed(2),x:(e.d-1.5).toFixed(2),l:(e.half-1.5).toFixed(2)}})()
 export function houseLights(){
  if(dark)return
  dark=true
@@ -42,9 +45,10 @@ export function houseLights(){
    // ones, less between them and at the rail. Lamps at the foot of the ribs shine up
    // the iron, and the light is gone before it reaches the crown.
    else if(fogDensity>3.5){
-    vec2 q=vec2((abs(at.x)-20.)/11.,(mod(abs(at.z)-9.,16.)-8.)/6.8),k=vec2(at.x/10.,(abs(at.z)-38.)/8.);
-    float pool=.42+.66*exp(-dot(q,q))+.42*exp(-dot(k,k)),wall=smoothstep(47.,60.,max(abs(at.x),abs(at.z)-15.))*smoothstep(9.,12.,at.y);
-    pool*=1.-.46*smoothstep(-14.,1.,max(abs(at.x)-43.5,abs(at.z)-58.5));
+    vec2 p=abs(vec2(at.x,at.z-${nave.z}));out_=length(max(p-vec2(${nave.x},${nave.l}),0.));
+    vec2 q=vec2((p.x-11.)/8.,(mod(p.y-7.,14.)-7.)/6.),k=vec2(at.x/10.,(p.y-35.)/8.);
+    float pool=.42+.66*exp(-dot(q,q))+.42*exp(-dot(k,k)),wall=smoothstep(25.,38.,max(p.x,p.y-28.))*smoothstep(9.,12.,at.y);
+    pool*=1.-.46*smoothstep(-14.,1.,max(p.x-${nave.x},p.y-${nave.l}));
     // The sand lights the vault from below.
     float high=mix(mix(.30,.17,smoothstep(3.,12.,at.y)),.46,smoothstep(15.,26.,at.y));
     gl_FragColor.rgb*=mix(vec3(pool),vec3(high)+vec3(1.10,.93,.70)*wall*1.25*exp(-max(0.,at.y-11.)/8.),max(smoothstep(0.,5.,out_),up));

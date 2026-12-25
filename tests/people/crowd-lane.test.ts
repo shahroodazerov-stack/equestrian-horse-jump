@@ -2,7 +2,7 @@
 // paved strip, and the people of the story keep their own place.
 import assert from 'node:assert/strict'
 import {schooling} from '../../content/courses'
-import {stops,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
 import {cast,roster} from '../../web/crowd'
 import {photographers} from '../../web/press'
 import {present} from '../../web/people/cast'
@@ -14,7 +14,7 @@ const near=(a:{x:number,z:number},b:{x:number,z:number})=>Math.hypot(a.x-b.x,a.z
 present({tomek:'rest',hanneke:'rest',philippa:'rest'})
 let bare=0,spots=new Map<string,number>()
 for(let site=0;site<stops.length;site++){
- const c=visit(schooling,site,0,stops[site].sand),stars=starsAt(c),crew=crewPosts(site,stars).flatMap(p=>[{x:p.x,z:p.z},{x:p.x,z:p.z+p.step}]),before=roster.length;photographers(undefined,site)
+ const c=visit(coursesAt(site).includes(schooling)?schooling:coursesAt(site)[0],site,0,stops[site].sand),stars=starsAt(c),crew=crewPosts(site,stars).flatMap(p=>[{x:p.x,z:p.z},{x:p.x,z:p.z+p.step}]),before=roster.length;photographers(undefined,site)
  const press=roster.splice(before),guests=passing(c),name=stops[site].name
  assert(crew.length>=4&&crew.length<=8&&press.length,name);if([-1,1].some(s=>!press.some(p=>p.x*s>0)))bare++
  const half=floorAt(site).half,north=floorAt(site).north;for(const p of [...press,...guests])assert(Math.abs(p.x)>half+1.5&&Math.abs(p.x)<half+3.4&&p.z<55&&p.z>4-north,`${name}: somebody at ${p.x.toFixed(2)} ${p.z.toFixed(2)}`)

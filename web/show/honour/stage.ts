@@ -9,6 +9,7 @@ import {PerspectiveCamera} from 'three'
 import type {Mesh,Object3D,InstancedBufferAttribute,DirectionalLight,Data3DTexture} from 'three'
 import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
+import {floorOf} from '../../../content/small'
 import {btn,el,ui} from '../../ui'
 import {coreOf} from '../../riding-core'
 import {lookOf} from '../../wardrobe'
@@ -87,7 +88,7 @@ on('onward',go)
 
 function made(honour:Honour):Show{
  const {course}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
- const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array):1
+ const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array,floorOf(course)):1
  let way=lane(course,best);if(way.room<1.4){const other=lane(course,best===1?-1:1);if(other.room>way.room)way=other}
  // Without a free lane nobody canters, and without a free view the tripod stays at home.
  const place=post(course,way,26,56),heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined)

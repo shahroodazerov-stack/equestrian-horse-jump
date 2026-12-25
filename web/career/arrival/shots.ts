@@ -3,6 +3,7 @@
 // the horse is, so tests/career/arrival.test.ts can judge all places without a picture.
 import {stops} from '../../../content/circuit'
 import type {Course,P} from '../../../content/courses'
+import {floorOf,inside} from '../../../content/small'
 import {entryOf} from '../../arena/entry'
 import {crane} from '../../crane'
 import {heightOn} from '../../wild-relief'
@@ -47,7 +48,7 @@ const views:Record<string,View[]>={
  // The great stair and its clock, from the sand: they say at once which hall this is. Then
  // the roof, from low down as whoever stands there sees it, and once from the gallery,
  // with the shadow of its ribs on the sand.
- paris:[[[20.5,1.9,-55.5],[3,8.5,-70],62],[[-14,3.4,55],[2,26,-30],64],[[-36,15,54],[8,5,-24],56]]
+ paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]]
 }
 const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
 export function viewsOf(c:Course):View[]{
@@ -102,7 +103,7 @@ function best(c:Course,list:[At,number][],see:At[]):Found{
 export function ringEye(c:Course,way:Way,side:number,goes:number):Found{
  const see=[0,.35,.7,1].map(k=>ahead(way,k*goes,1.5,c)),list:[At,number][]=[],turn:P=[way.from[0]+3.5*sin(way.yaw),way.from[1]+3.5*cos(way.yaw)]
  for(const s of [side,-side])for(const up of [1.65,2.1,2.9])for(const far of wild(c)?[12.2,11]:[16,18,14,20.5])for(const a of [.3,.4,.22,.5,.6])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.4)+(wild(c)?12.2-far:abs(far-16))*.15+abs(a-.3)*2+(up-1.65)*1.5])
- return best(c,list.filter(([p])=>wild(c)||abs(p[0])<42.5&&abs(p[2])<57),see)
+ return best(c,list.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),see)
 }
 export function ringLens(c:Course,way:Way,side:number,goes:number):Lens{
  const {at}=ringEye(c,way,side,goes),mid=ahead(way,.55*goes,2.5,c)
@@ -124,7 +125,7 @@ export function headEye(c:Course,way:Way,side:number,from:number,to:number,fence
  }
  const turn:P=[a1[0],-a1[2]]
  for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3])for(const up of [1.75,2.2])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
- return best(c,list.filter(([p])=>wild(c)||abs(p[0])<42.5&&abs(p[2])<57),[a0,a1])
+ return best(c,list.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),[a0,a1])
 }
 // `head` is where the lens has the head, and the horse is where its body is.
 export const headOf=(horse:At,yaw:number):At=>[horse[0]+nose*sin(yaw),horse[1]+poll,horse[2]-nose*cos(yaw)]

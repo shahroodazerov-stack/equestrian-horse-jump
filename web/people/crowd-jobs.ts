@@ -7,6 +7,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
+import {floorAt,floorOf,inside} from '../../content/small'
 import {cast,type Person} from '../crowd'
 import {peopleAtHome} from '../home/people'
 import {entryOf} from '../arena/entry'
@@ -27,8 +28,9 @@ type Disc={x:number,z:number,r:number}
 // take-off and the landing of every fence, clear of what stands in the ring.
 export function freeGround(c:Course,things:readonly Disc[]=[]){
  const line=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=-b[1]+a[1],t=clip(((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
+ const f=floorOf(c)
  return (x:number,z:number,room=.45)=>{
-  if(abs(x)>43.6||abs(z)>58.4)return -1
+  if(abs(x)>f.half-.4||z>f.south-.6||z<.6-f.north)return -1
   let way=99;for(let i=1;i<c.route.length;i++)way=min(way,line(x,z,c.route[i-1],c.route[i]))
   for(const g of c.g){
    const dx=x-g.p[0],dv=-z-g.p[1],along=dx*g.d[0]+dv*g.d[1],across=abs(dx*g.d[1]-dv*g.d[0])
@@ -42,7 +44,7 @@ const worker=(x:number,z:number,yaw:number,job:Job,figure:string,who:number,phas
 export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  if(c?.home)return peopleAtHome(c)
  if(!c||c.mode!==0&&c.mode!==3||!c.g.length||!c.route.length)return []
- const out:Guest[]=[],free=freeGround(c,things),gate=entryOf(c),taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
+ const out:Guest[]=[],free=freeGround(c,things),f=floorOf(c),gate=entryOf(c),taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
  // At the gate: a groom, the vet, and whoever of the story has come along.
  for(const p of atGate(c,things)){
   if(p.job==='groom')out.push(worker(p.x,p.z,p.yaw,'groom','job0',cast.crew[0],2.4,{follow:1.3,has:p.has}))
@@ -67,7 +69,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  }
  // The course builder where most of the course can be seen, on open ground.
  let view=-1,place:number[]|undefined
- for(let x=-36;x<=36;x+=3)for(let z=-46;z<=46;z+=3){const room=free(x,z,.9);if(room<4.6||taken(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
+ for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||taken(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  return out
 }
@@ -79,8 +81,8 @@ export function atTheOwnersRail(c:Course|undefined,list:Guest[],things:readonly 
  return {her:worker(at.x,at.z,at.yaw,'philippa','philippa',0,.83,{follow:1.1}),list:list.filter(q=>q.y>1||hypot(q.x-at.x,q.z-at.z)>1.5)}
 }
 // Whoever already works on the grass, set there by the venue: they get bones too.
-export function promoted(p:Person):Partial<Guest>|undefined{
- const who=p.who??-1;if(!p.stand||p.y>.4||abs(p.x)>44||abs(p.z)>59)return
+export function promoted(p:Person,f=floorAt()):Partial<Guest>|undefined{
+ const who=p.who??-1;if(!p.stand||p.y>.4||inside(f,p.x,p.z)<1)return
  if(cast.lens.includes(who))return {job:floor(p.phase*7+p.x)%3===0?'press':'kneels',figure:'standing'+who,follow:1.2}
  if(cast.crew.includes(who))return {job:'hand',figure:'standing'+who,follow:1}
  return

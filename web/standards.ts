@@ -1,6 +1,7 @@
 // Geneva. Each two-point cantilever carries a banner rod below
 // the lighting bridges. All dimensions are in the stand frame.
 import * as T from 'three'
+import {floorAt,sideOf} from '../content/small'
 import {V,box,rod,group,rand,canvasTexture,clip} from './mesh'
 
 const {sin,cos,PI,sqrt}=Math
@@ -71,13 +72,13 @@ function bunting(low:boolean){
 // Integrate each fold across the cloth instead of offsetting a flat
 // sheet. Enforce the cut lengths across and down the panel. The
 // projected width narrows as the folds get deeper.
-export function fabricGrid(low:boolean){
+export function fabricGrid(low:boolean,floor=floorAt(8)){
  const columns=low?14:24,rows=low?17:29
  const dx=width/columns,dy=height/rows
  const across=new Float64Array(columns+1),wave=new Float64Array(columns+1)
  const pieces=Array.from({length:4},(_,side)=>stations(side).map((x,i)=>{
   const a=side*PI/2,c=cos(a),s=sin(a),phase=1.63*i+3.27*side
-  const z=-depth-(side%2?45:60)
+  const z=-depth-sideOf(floor,side).d
   const fold=Array.from({length:columns+1},(_,k)=>{
    const u=k/columns,main=5.3*PI*u+phase
    return [.096*sin(main)+.024*sin(13.41*PI*u+1.79*phase),.052*cos(main),.052*sin(8.78*u+phase)]

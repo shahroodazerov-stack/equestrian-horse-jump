@@ -2,13 +2,12 @@
 // before, reach the fences that are down without walking through another, and are always
 // where the ride says, forwards and backwards.
 import assert from 'node:assert/strict'
-import {schooling} from '../../content/courses'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {floorAt} from '../../content/small'
 import {ringCrew,type Round} from '../../web/people/crowd-crew'
 
 let furthest=0,through=0
-for(let site=0;site<stops.length;site++)for(const base of [schooling,coursesAt(site)[0]??schooling]){
+for(let site=0;site<stops.length;site++)for(const base of new Set([coursesAt(site)[0],coursesAt(site).at(-1)!])){
  const c=visit(base,site,0,stops[site].sand),fences=c.g.flatMap((g,i)=>g.k?[i]:[]),round:Round={over:-1,down:i=>i===fences[1]||i===fences.at(-1)},crew=ringCrew(c,round),name=stops[site].name
  assert(crew.length>=4,name)
  const at=(t:number)=>{round.over=t;return crew.map(g=>{g.walk!(0);return {x:g.x,z:g.z,yaw:g.yaw,going:g.going!,bends:g.bends!}})},home=at(-1)

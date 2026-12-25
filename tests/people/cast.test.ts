@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {schooling} from '../../content/courses'
-import {stops,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {floorAt} from '../../content/small'
 import {calendar} from '../../content/season-plan'
 import {Happens,St,stateSize} from '../../content/ride-events'
 import {atTheOwnersRail,atWork} from '../../web/people/crowd-jobs'
@@ -28,9 +29,9 @@ for(const p of packs){
 // and nearer still she left the picture within two seconds.
 assert.equal(wayOf.length,stops.length);let beside=0
 for(let s=0;s<stops.length;s++){
- const c=visit(schooling,s,0,stops[s].sand),l=atWork(c).filter(g=>isStar(g.job)||g.job==='groom'||g.job==='vet'),gate=entryOf(c)
+ const c=visit(coursesAt(s).includes(schooling)?schooling:coursesAt(s)[0],s,0,stops[s].sand),l=atWork(c).filter(g=>isStar(g.job)||g.job==='groom'||g.job==='vet'),gate=entryOf(c)
  for(const who of ['tomek','hanneke'])assert(l.some(g=>g.job===who),`${stops[s].name}: ${who} has not come`)
- for(const g of l){const down=g.job==='hanneke'&&Math.abs(g.x)>45.6;assert(down?Math.abs(g.x)<46.2&&-c.spawn[1]-g.z>=22&&-c.spawn[1]-g.z<=31&&Math.sign(g.x)===Math.sign(c.spawn[0]):Math.abs(g.x-gate)>=2.28&&g.z>60.4,`${stops[s].name}: ${g.job} is in the way`);if(down)beside++;for(const o of l)assert(o===g||Math.hypot(o.x-g.x,o.z-g.z)>.8,`${stops[s].name}: ${o.job} stands in ${g.job}`)}
+ for(const g of l){const rail=floorAt(s).half+1,down=g.job==='hanneke'&&Math.abs(g.x)>rail+.6;assert(down?Math.abs(g.x)<rail+1.2&&-c.spawn[1]-g.z>=22&&-c.spawn[1]-g.z<=31&&Math.sign(g.x)===Math.sign(c.spawn[0]):Math.abs(g.x-gate)>=2.28&&g.z>60.4,`${stops[s].name}: ${g.job} is in the way`);if(down)beside++;for(const o of l)assert(o===g||Math.hypot(o.x-g.x,o.z-g.z)>.8,`${stops[s].name}: ${o.job} stands in ${g.job}`)}
  assert(s===0||wayOf[s]!==wayOf[s-1],'Two stops that follow each other look the same')
 }
 assert.equal(new Set(wayOf).size,ways.length);assert(ways.filter(w=>w.some(p=>p.job==='hanneke'&&p.rail)).length>=3&&ways.every(w=>w.some(p=>p.job==='tomek'&&!p.rail)),'Hanneke is seen at the start in three of five, Tomek is at the gate')

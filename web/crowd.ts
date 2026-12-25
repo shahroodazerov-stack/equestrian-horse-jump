@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
+import {floorOf,inside} from '../content/small'
 import {prams} from './people/crowd-pram'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
@@ -291,7 +292,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(course){
   // Nobody else stands where somebody of the story has a place at the rail.
   const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p,course.circuit?.site)||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
-  jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
+  jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
  }
  // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
  const round:Round={over:-1,down:()=>false};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest))jobs.push(...ringCrew(course,round,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things))
@@ -306,7 +307,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const tools=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(tools)sc.add(tools)
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
- sc.userData.onGrass=[...jobs,...list].filter(p=>p.y<.4&&Math.abs(p.x)<46&&Math.abs(p.z)<61).map(({x,z})=>({x,z}))
+ sc.userData.onGrass=[...jobs,...list].filter(p=>p.y<.4&&inside(floorOf(course),p.x,p.z)>-1).map(({x,z})=>({x,z}))
  // Nobody stands about in front of those who have to see the ring. Whoever an arena has put
  // there by name belongs to its picture and stays.
  for(const j of jobs)if(j.job==='groom'||j.job==='vet'||isStar(j.job)){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||placed.has(p.x+','+p.z)||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}

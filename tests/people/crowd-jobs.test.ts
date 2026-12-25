@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {schooling} from '../../content/courses'
-import {stops,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
 import {St,stateSize} from '../../content/ride-events'
 import {atWork,freeGround,trade} from '../../web/people/crowd-jobs'
 import {isStar} from '../../web/people/cast'
@@ -13,7 +13,7 @@ import {feel,sitsUp} from '../../web/people/crowd-mood'
 import {unpack} from '../../web/people/crowd-pack'
 
 for(let s=0;s<stops.length;s++){
- const c=visit(schooling,s,0,stops[s].sand),l=atWork(c),free=freeGround(c);assert.deepEqual(atWork(c),l)
+ const c=visit(coursesAt(s).includes(schooling)?schooling:coursesAt(s)[0],s,0,stops[s].sand),l=atWork(c),free=freeGround(c);assert.deepEqual(atWork(c),l)
  // Who of the two is at the gate depends on the arena (cast-gate.ts), and one of them always is.
  assert(l.some(g=>g.job==='groom'||g.job==='vet'),`${stops[s].name}: nobody at the gate`)
  for(const job of ['crew','kneels','builder'])assert(l.some(g=>g.job===job),`${stops[s].name}: no ${job}`)

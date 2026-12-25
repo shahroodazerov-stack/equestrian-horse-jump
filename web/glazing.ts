@@ -63,7 +63,8 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
      vec3 o=p+d*(zp/d.z);vec2 v=vec2((o.x-pane.z*(.12+.76*h1(f+11.)))/.977+.5,(o.y+floor_)/1.954+.02);
      if(v.x<.02||v.x>.98||v.y<.02||v.y>.98||o.y>roof)continue;
      float who=floor(h1(f+12.)*16.)*8.+step(.5,h1(f+13.))*(h1(f+14.)>.5?1.:7.);
-     vec4 s=texture2D(people,(vec2(mod(who,16.),floor(who/16.))+vec2(v.x,1.-v.y))*vec2(.0625));
+     // The sheet lies the right way up, its first row at the top, as in web/crowd.ts.
+     vec2 at_=(vec2(mod(who,16.),floor(who/16.))+vec2(v.x,1.-v.y))*vec2(.0625);vec4 s=texture2D(people,vec2(at_.x,1.-at_.y));
      float l=inside*.8+exp(-zp*.55)*outside*.2;room=mix(room,s.rgb*l*vec3(1.,.94,.84)*.3183,smoothstep(.35,.65,s.a));
     }
     #endif

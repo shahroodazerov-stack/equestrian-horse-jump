@@ -2,7 +2,7 @@
 // Saturday hang under the glass, and one day leaves nothing behind for the next.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {stops,tracks,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
 import {height} from '../../web/arena/palais-form'
 import {exposed} from '../../web/daylit'
 import {underGlass} from '../../web/light/conditions'
@@ -13,7 +13,7 @@ import {atStart,diffuseProbe,plateFor} from '../../web/photo-sky'
 
 // Nobody travels to a hall, so nobody fetches a sky for it. With one that is missing
 // the place falls back to the light it had before there were photographs.
-const paris=stops.findIndex(s=>s.scene==='glass'),day=(n:number)=>visit(tracks[0],paris,0,stops[paris].sand,false,false,underGlass(n))
+const paris=stops.findIndex(s=>s.scene==='glass'),day=(n:number)=>visit(coursesAt(paris)[0],paris,0,stops[paris].sand,false,false,underGlass(n))
 for(const n of [1,2,3,4])assert.ok(atStart(plateFor(day(n))),'the sky of day '+n)
 assert.equal(moodOf(day(2)),'vault');assert.equal(moodOf(day(3)),'lamps');assert.equal(moodOf(day(4)),'midday')
 assert.ok(spotFor(day(3))!==spotFor(day(4)))

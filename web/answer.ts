@@ -4,6 +4,7 @@
 // reads the ride. Nothing is written back.
 import * as T from 'three'
 import type {Course} from '../content/courses'
+import {floorOf} from '../content/small'
 import {stops} from '../content/circuit'
 import {gardens} from './corners'
 import {applaud,cast,standees,walkers} from './crowd'
