@@ -95,7 +95,7 @@ export function showToday(){
  ui.innerHTML=`<div class="cover stage panel after day word arrive ${airOf(c)}">${groundOf(String(d.site),.7)}<div class="body"><p class="where">${tr`Class of the day`}, ${titleOf(c)}</p>
  <div class="top"><h1 class="large" style="--len:${city.length}">${city}</h1></div><dl class="numbers">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
  ${five(at).replace('class="five"','class="five placed"')}<p class="why">${taskOf(d,name(d))} ${how}</p><p class="note">${tomorrow(then,name(then))}</p></div>
- <footer class="bar"><div class="actions">${btn('today-ride',q?tr`Practise`:tr`Ride`,'primary')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
+ <footer class="bar"><div class="actions">${btn('today-ride',q?tr`Practise`:tr`Ride`,'primary')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
  announce([tr`Class of the day`,city,titleOf(c)].join(', '))
 }
 on('today',()=>showToday())

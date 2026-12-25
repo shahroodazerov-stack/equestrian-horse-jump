@@ -71,7 +71,7 @@ body:not(.pad) .before i.p,body.pad .before i.k{display:none}
    in just before he has the reins, the fences and the course with them. */
 .hud.coming>*{visibility:hidden!important}
 .hud.came .strap{animation:before-strap .34s cubic-bezier(.16,.84,.3,1)}
-.hud.came :is(.nextup,#radar){animation:before-side .34s cubic-bezier(.16,.84,.3,1)}
+.hud.came #radar{animation:before-side .34s cubic-bezier(.16,.84,.3,1)}
 @keyframes before-strap{from{transform:translateX(-46rem)}}
 @keyframes before-side{from{transform:translateX(24rem)}}
-@media (prefers-reduced-motion:reduce){.hud.came :is(.strap,.nextup,#radar){animation:none}}
+@media (prefers-reduced-motion:reduce){.hud.came :is(.strap,#radar){animation:none}}

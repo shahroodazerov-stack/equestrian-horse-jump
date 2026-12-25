@@ -27,7 +27,7 @@ export type Why=
 // One aim for each chapter. The words of the career's own goals stay what they are.
 export type Aim={chapter:ChapterId}&({k:'raise',h:number,tall:number}|{k:'licence'}|{k:'door',level:number}|{k:'rank',n:number}|{k:'qualify',tour:Tour}|{k:'clear',place:string}|{k:'top',level:number}|{k:'water',h:number}|{k:'rest',h:number,before:string}|{k:'final',tour:Tour})
 export type Names={horse:(id:number)=>string,place:(id:string)=>string}
-const high=(cm:number,l:Lang)=>(cm/100).toFixed(2).replace('.',l==='de'?',':'.')+'\u00a0m',tours:Record<Tour,string>={bronze:'Bronze Tour',silver:'Silver Tour',gold:'Gold Tour'}
+const high=(cm:number,l:Lang)=>(cm/100).toFixed(2)+'\u00a0m',tours:Record<Tour,string>={bronze:'Bronze Tour',silver:'Silver Tour',gold:'Gold Tour'}
 const count=(n:number,l:Lang)=>(l==='de'?['kein','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf']:['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'])[n]??String(n)
 const up=(s:string)=>s[0].toUpperCase()+s.slice(1),nth=(n:number)=>['','first','second','third'][n]??n+'th',some=(n:number)=>n===1?'eins':count(n,'de')
 export function because(w:Why,q:Names,l:Lang):string{

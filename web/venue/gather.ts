@@ -97,6 +97,15 @@ function bunting(sc:T.Object3D,flags:readonly T.Mesh[]){
  for(const f of flags)drop(f)
  return ()=>{let moved=false;for(const q of into)if(q.new){q.new=false;moved=true}if(moved)pos.needsUpdate=nor.needsUpdate=true}
 }
+// The piece that a batch was fed with reads its corners in the batch from then on, and its own copy goes: everything
+// stood twice in memory. The corners lie there in the same order, so whoever looks for a wall finds it where it was.
+function share(o:T.BatchedMesh,id:number,g:T.BufferGeometry){
+ const {vertexStart:from,vertexCount:n}=o.getGeometryRangeAt(id)!
+ for(const [name,a] of Object.entries(g.attributes)){
+  const all=o.geometry.getAttribute(name) as T.BufferAttribute;if(!(a instanceof T.BufferAttribute)||a.array.constructor!==all.array.constructor||a.count!==n)continue
+  const k=a.itemSize;a.array=(all.array as Float32Array).subarray(from*k,(from+n)*k)
+ }
+}
 // Landmarks, stalls and the buildings of the park are cut from two or three materials that are alike. Each piece keeps its
 // own mesh, which is still shown and hidden by its distance and read by whoever wants to know where a wall stands, but
 // it is on no layer that a lens sees. One batch to a material draws whatever is shown at the moment.
@@ -111,7 +120,7 @@ export function gatherPlaces(root:T.Object3D){
  for(const list of sets.values()){
   if(list.length<2)continue
   const o=batch(list.map(q=>q.geometry),list[0].material as T.Material)
-  for(const q of list){q.updateMatrix();const id=o.addInstance(o.addGeometry(q.geometry));o.setMatrixAt(id,q.matrix);o.setVisibleAt(id,q.visible);q.layers.mask=0;rows.push({o:q,on:q.visible,batch:o,id})}
+  for(const q of list){q.updateMatrix();const g=o.addGeometry(q.geometry),id=o.addInstance(g);share(o,g,q.geometry);o.setMatrixAt(id,q.matrix);o.setVisibleAt(id,q.visible);q.layers.mask=0;rows.push({o:q,on:q.visible,batch:o,id})}
   o.name='Places';o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();root.add(o)
  }
  return ()=>{for(const r of rows)if(r.o.visible!==r.on)r.batch.setVisibleAt(r.id,r.on=r.o.visible)}

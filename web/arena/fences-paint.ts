@@ -1,5 +1,6 @@
 // What a brush or a kiln has to do and a saw cannot: painted tiles, mosaic,
 // signs. One sheet of 1024 pixels for a ring, laid out in eighths, y upwards.
+import type * as T from 'three'
 import {canvasTexture,rand} from '../mesh'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
@@ -118,7 +119,10 @@ const sheets:Record<number,Record<string,Cell>>={
 }
 const S=1024
 export const hasArt=(site:number)=>!!sheets[site]
+// The fences, the gate and the lane behind it ask one after the other. They get one sheet, until the ring goes.
+const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
+ const key=site+(low?' low':''),had=standing.get(key);if(had)return had
  const px=low?512:site===5?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
@@ -127,7 +131,7 @@ export function artwork(site:number,low=false){
    paint(c,rand(site*97+i*13+3),w,h);c.restore()
   }
  })
- t.anisotropy=8;return t
+ t.anisotropy=8;standing.set(key,t);t.addEventListener('dispose',()=>{if(standing.get(key)===t)standing.delete(key)});return t
 }
 // Where a picture lies on the sheet, half a pixel inside its edge.
 export function pic(site:number,name:string,part:readonly [number,number,number,number]=[0,0,1,1]):[number,number,number,number]{

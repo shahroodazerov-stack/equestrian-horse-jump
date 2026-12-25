@@ -42,6 +42,18 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  during({what:'arrives',age:7},()=>{const s=state(11,1);s[4]=0;const m=mood.read(s);assert(m.claps===0&&m.hush>.6);assert(share(see(s),q=>q.claps>.02)===0,'They clap while he salutes')})
  const home=feel({...small,home:true});assert.equal(home.read(state(.05,1)).claps,0,'Applause at home')
 }
+// Whoever claps is glad: some laugh, most smile, couples look at each other, and a few hold up a telephone. After a
+// fall they clap as well, and nobody laughs. Before a fence some lips part.
+{
+ const rows=[2,3.1,4.2,5.3,6.4].map(age=>{let l:{n:typeof all[number],cheer:number,look:number,yaw:number,claps:number,phone:number}[]=[];during({what:'arrives',age},()=>{const s=state(4+age,1),m=mood.read(s);l=all.map(n=>{act(n,s[0]/120,m,1,o);let claps=0,phone=0;for(let i=0;i<o.count;i++){const k=poses[o.pose[i]];if(/clap/.test(k))claps+=o.weight[i];if(/^s?phone$/.test(k))phone+=o.weight[i]}return {n,cheer:o.cheer,look:o.look,yaw:o.yaw,claps,phone}})});return l})
+ const of=(f:(q:typeof rows[number][number])=>boolean,among=(q:typeof rows[number][number])=>q.claps>.8)=>rows.reduce((a,l)=>{const c=l.filter(among);return a+c.filter(f).length/c.length},0)/rows.length
+ const laughs=of(q=>q.cheer>.62),smiles=of(q=>q.cheer>.32),aside=of(q=>q.look>.6&&q.yaw*q.n.side>.5),films=of(q=>q.phone>.7,()=>true)
+ console.log('Applause: laugh',laughs.toFixed(2),'smile',smiles.toFixed(2),'look at each other',aside.toFixed(2),'film',films.toFixed(2))
+ assert(laughs>.25&&laughs<.5&&smiles>.75,'They clap with the face of a passport');assert(aside>.08&&aside<.3);assert(films>.02&&films<.12)
+ // Of two who look at each other, both do, or it is a look at somebody's ear.
+ const pairs=new Map<number,number[]>();rows[1].forEach((q,i)=>{if(q.n.side&&q.look>.6&&q.claps>.8){const l=pairs.get(q.n.pair);if(l)l.push(i);else pairs.set(q.n.pair,[i])}});assert([...pairs.values()].filter(l=>l.length===2).length>pairs.size*.3,'Everybody looks at somebody who looks away')
+ const parted=(next:number,metres:number)=>{const s=state(60,next,metres),m=mood.read(s);return all.filter(n=>{act(n,60,m,1,o);return o.parted>.1}).length/all.length},far=parted(3,60),close=parted(3,7);console.log('Lips part far from a fence and in front of it:',far.toFixed(2),close.toFixed(2));assert(far<.02&&close>.2&&close<.6)
+}
 // Every clear fence makes it quieter and the hands more restless. A rail takes that away.
 {
  const between=(next:number,rail=-1)=>{const s=state(60,next,60);if(rail>=0)s[64+rail]=30*120;return {m:mood.read(s,Infinity),l:see(s)}},row=[2,Math.round(last*.55),Math.round(last*.8),last].map(k=>between(k)),nerve=row.map(q=>+q.m.nerve.toFixed(2)),hands=row.map(q=>share(q.l,p=>p.hands>.5))
@@ -68,6 +80,10 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  console.log('Prizes:',share(names,q=>q.claps>.5),share(names,q=>q.up>.5),share(salute,q=>q.claps>.5),share(salute,q=>q.up>.5));assert(share(names,q=>q.up>.5)<.15&&share(salute,q=>q.up>.5)>.6&&share(salute,q=>q.claps>.5)>.85)
  // On the lap most hands are together at once and apart at once. Before it they never are.
  const swing=(from:number)=>{const v=Array.from({length:24},(_,i)=>one(from+i*prizes.beat/12));return Math.max(...v)-Math.min(...v)},lap=swing(prizes.lap+4),before=swing(4);console.log('As one:',lap.toFixed(2),'before:',before.toFixed(2));assert(lap>.6&&before<.2)
+ // Whoever hears them sees the hands meet on the clap and part between two, whatever the clock of the picture says, and
+ // before the first clap there is no beat yet.
+ const near=(claps:number,age=17.3)=>{let l:Look[]=[];during({what:'prizes',age,lap:4.3,claps},()=>{l=see(state(200+age,last))});const v=l.filter(q=>q.claps>.5).map(q=>((q.w.get('clapB')??0)+(q.w.get('sclapB')??0))/q.claps);return v.reduce((a,b)=>a+b,0)/v.length}
+ const meet=near(12),part=near(12.5),later=near(12,19.1),none=Math.abs(near(-3)-near(-2.5));console.log('On the clap:',meet.toFixed(2),'between:',part.toFixed(2));assert(meet>.8&&part<.35&&Math.abs(meet-later)<.05&&none<.05)
 }
 // Nobody jumps. A fortieth of a second moves no weight by much, from the last fence to the board and through the prizes.
 {
@@ -86,6 +102,15 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  assert(spoilt.claps<.12&&refused.claps<.12,'They clap for a round that is spoilt')
  const first=parts.filter(i=>course.g[i].num===course.g[parts[0]].num),end=answer(first.at(-1)!,1.1);assert.equal(answer(first[0],1.1).m.stir.power,0,'They clap between two parts');assert(end.claps>.2,'Nobody claps for the first combination')
  assert.equal(answer(efforts.at(-1)!,1.1).m.stir.power,0,'The last fence has its own cheer')
+ // Whoever sits closest to a fence twenty metres from the first row springs to their feet. The other end of the stand does not, and before the next
+ // fence all of them sit again. Early in the round nobody gets up.
+ const beside=(fence:number,t:number)=>{
+  const s=state(60+t,fence+1),events=[event(H.Cleared,60*120,fence),event(H.Landing,60.35*120,fence)],m=mood.read(s,Infinity,{events:events.filter(e=>e.tick<=s[0]),version:26});m.stir.x=30;m.stir.z=0
+  const l=see(s,Infinity,undefined,m)
+  const up=(from:number,to:number)=>{const some=l.filter((_,i)=>{const d=Math.hypot(list[i].x-30,list[i].z);return d>=from&&d<to});return +(some.filter(q=>(q.w.get('stand')??0)+q.up>.5).length/some.length).toFixed(3)};return [up(0,24),up(44,99)]
+ }
+ const [near_,far_]=beside(lone.at(-2)!,1.2),[again]=beside(lone.at(-2)!,3.95),[soon]=beside(lone[0],1.2);console.log('On their feet beside a late fence:',near_,' far from it:',far_,' before the next:',again,' early:',soon)
+ assert(near_>.2&&near_<.75&&far_<.03,'Nobody springs up beside the fence, or everybody everywhere');assert(again<.02,'They still stand in front of the next fence');assert(soon<.03)
  const quiet=feel(small).read(state(61.1,3),Infinity,{events:[event(H.Cleared,60*120,2)],version:26}).stir;assert(quiet.power<late.m.stir.power*.7,'A schooling round is no Grand Prix')
 }
 // In the first row there is a cloth in front of the knees. No hand goes through it.

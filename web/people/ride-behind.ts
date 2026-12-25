@@ -88,13 +88,14 @@ export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,change
 // One wave from the feet up: ankle, knee, hip, chest, shoulders, elbows, head. since counts from
 // the first forefoot, size is 0 to 1. lean is where the horse goes on landing, -1 to 1.
 export type Wave={drop:number,pelvis:number,chest:number,shoulders:number,elbow:number,nod:number,roll:number,chestRoll:number,heel:number,hem:number}
-export function landingWave(since:number,size:number,lean:number,who:number):Wave{
+// `light` is how far he stands in the irons: then he swings back by half as much and stays in front of the upright.
+export function landingWave(since:number,size:number,lean:number,who:number,light=0):Wave{
  const none={drop:0,pelvis:0,chest:0,shoulders:0,elbow:0,nod:0,roll:0,chestRoll:0,heel:0,hem:0}
  if(!(since>=0)||since>1.3)return none
  const h=habits[who]??habits[0],w=.55+.75*size,side=tanh(1.6*lean),crook=h.crooked>0?1:-1
  const down=bell(since-.02,.15,.26),body=bell(since-.07,.17,.30),arms=bell(since-.05,.16,.34),head=bell(since-.13,.15,.25)
  // It rings once more, weaker, in the first stride away.
- const again=bell(since-.52,.16,.30)*.32,back=bell(since-.36,.20,.36)
+ const again=bell(since-.52,.16,.30)*.32,back=bell(since-.36,.20,.36)*(1-.5*clip(light))
  const sway=exp(-since/.34)*sin(2*PI*since/.62)*smooth(since/.06)
  return {
   drop:-w*(.020*down+.010*again),pelvis:w*(.05*down-.07*back),chest:w*(.150*body-.055*back+.05*again),

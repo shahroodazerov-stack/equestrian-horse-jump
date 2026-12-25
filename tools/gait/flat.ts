@@ -23,7 +23,9 @@ export const sharp=[
 ] as const
 // The canter for ten seconds straight ahead, to see how he goes when nothing is asked of him.
 export const straight=[{name:'halt',at:0,bend:0,ask:0},{name:'walk',at:.5,bend:0,ask:1},{name:'trot',at:1.5,bend:0,ask:1},{name:'canter',at:3,bend:0,ask:1},{name:'end',at:14,bend:0,ask:0}] as const
-const plans={parts,sharp,straight}
+// Walk and trot for as long as it takes to see how he goes when he has settled into them.
+export const slow=[{name:'halt',at:0,bend:0,ask:0},{name:'walk',at:.5,bend:0,ask:1},{name:'trot',at:16,bend:0,ask:1},{name:'end',at:28,bend:0,ask:0}] as const
+const plans={parts,sharp,straight,slow}
 export function ridden({version=newest(0),horse=0,to=35,plan='parts'}:{version?:number,horse?:number,to?:number,plan?:keyof typeof plans}={}){
  const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),c=place(),help=packAssists(presets.guided,version)
  const r=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)}})

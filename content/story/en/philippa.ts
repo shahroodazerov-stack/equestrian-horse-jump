@@ -8,7 +8,6 @@ const when:Answer[]=[
 export const philippa:Texts={
  note:[
   {lines:['Philippa Adeyemi. You put your hand up {inplace} and saved somebody a vet’s bill.','I own a mare, {mare}, she’s seven. I want a clear round in Dublin. When?'],answers:when},
-  {lines:['Philippa Adeyemi, I’m on the motorway. You had a clean one {inplace}, I’ve seen the list.','I’ve got a mare, {mare}, seven years old. My husband bred her for Dublin. When?'],answers:when},
   {lines:['I’m told you had a nought {inplace} at {tall}, and that nought is what we want.','I’ve got {mare}, she’s seven, and I want to know when she can have one in Dublin.'],answers:when}],
  heard:[
   {lines:['There’s an {letter} behind {horse} {inplace}. What is that? Why does nobody ring me?']},

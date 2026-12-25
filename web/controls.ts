@@ -9,7 +9,7 @@ export const keys={
  up:['KeyW',tr`Canter, weight forward`],down:['KeyS',tr`Slower gait, weight back`],left:['KeyA',tr`Turn left`],right:['KeyD',tr`Turn right`],jump:['Space',tr`Leg`],collect:['ShiftLeft',tr`Both reins`],short:['KeyQ',tr`Left rein`],long:['KeyE',tr`Right rein`],lead:['KeyX',tr`Change lead`],halt:['KeyH',tr`Halt`],back:['KeyB',tr`Step back from a halt`],latL:['KeyZ',tr`Left leg`],latR:['KeyV',tr`Right leg`],reinIn:['Digit1',tr`Shorter reins`],reinOut:['Digit2',tr`Longer reins`],seatUp:['Digit3',tr`Lighter seat`],seatIn:['Digit4',tr`Deeper seat`],cam:['KeyC',tr`Change camera`],retry:['KeyR',tr`Restart`],pause:['Escape',tr`Pause`],hud:['KeyU',tr`Hide graphics`],line:['KeyL',tr`Follow the line for me`],map:['KeyM',tr`Course guide`]
 }
 export const tested:Record<string,string>={up:tr`More pace`,down:tr`Less pace`,jump:tr`Salute`,collect:tr`Collect`,short:tr`Shorten the stride`,long:tr`Lengthen the stride`,latL:tr`Leg-yield left`,latR:tr`Leg-yield right`}
-export type Settings={bindings:Record<string,string>,help:number,quality:number,render:number,fps:number,blur:number,depth:boolean,shake:number,hud:number,hudSize:number,captions:boolean,commentary:boolean,contrast:boolean,text:number,reduced:boolean,hold:boolean,master:number,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,voiceMix:number,quiet:boolean,rumble:number,layout:number,curve:number,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,showStrap:boolean,showNext:boolean,showGap:boolean,showNumber:boolean,showMap:number,showWord:boolean,showBeat:number,hasBeat:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean,aids?:import('./interface/aids').Aids,pad?:Record<string,number>,swap?:boolean,signs?:{rein?:number,seat?:number}}
+export type Settings={bindings:Record<string,string>,help:number,quality:number,render:number,fps:number,blur:number,depth:boolean,shake:number,hud:number,hudSize:number,captions:boolean,commentary:boolean,written:boolean,contrast:boolean,text:number,reduced:boolean,hold:boolean,master:number,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,voiceMix:number,quiet:boolean,rumble:number,layout:number,curve:number,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,showStrap:boolean,showNext:boolean,showGap:boolean,showNumber:boolean,showMap:number,showWord:boolean,showBeat:number,hasBeat:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean,aids?:import('./interface/aids').Aids,pad?:Record<string,number>,swap?:boolean,signs?:{rein?:number,seat?:number}}
 export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])=>[a,v[0]]))
 // The keys lie under the left hand. The other set has all of a ride under the right one, for who
 // has only that, or rides better with it: I, J, K and L in place of W, A, S and D. Esc and the
@@ -18,9 +18,13 @@ const rightHand:Record<string,string>={up:'KeyI',down:'KeyK',left:'KeyJ',right:'
 export const keySets=[{name:tr`Left hand`,keys:defaultKeys},{name:tr`Right hand`,keys:()=>({...defaultKeys(),...rightHand})}]
 // Which of the two it is, or -1 for keys of his own.
 export const keySetOf=(cfg:Pick<Settings,'bindings'>)=>keySets.findIndex(q=>Object.entries(q.keys()).every(([k,v])=>cfg.bindings[k]===v))
-export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:usual.curve,showBeat:1,hasBeat:false,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:usual.deadzone,invert:false}
-const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
-export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
+export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,written:false,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:usual.curve,showBeat:1,hasBeat:false,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:usual.deadzone,invert:false}
+const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Space:tr`Space`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
+// What is printed on a key of the player's own keyboard: on a German one Z and Y have changed
+// places, on a French one A and Q. Numbers stay numbers, though some print them above.
+const printed=new Map<string,string>()
+if(typeof navigator!=='undefined')void (navigator as {keyboard?:{getLayoutMap?():Promise<Map<string,string>>}}).keyboard?.getLayoutMap?.().then(m=>m.forEach((sign,code)=>{if(!code.startsWith('Digit')&&/^\S$/u.test(sign))printed.set(code,sign.toUpperCase())})).catch(()=>{})
+export const keyname=(code:string)=>printed.get(code)??named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
 // The arrow keys always steer and Esc always stops the clock, whatever the letters are set to.
 const spare:Record<string,string>={Escape:'pause',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}
 
@@ -103,7 +107,7 @@ const legs=165
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
- private thumb=new Heading();private repeat=0;private heading='';private pulled=false;private backing=false
+ private thumb=new Heading();private repeat=0;private turned=0;private heading='';private pulled=false;private backing=false
  private body=new Body();private pad25=noPad();private lean=0
  // The buttons of the other controllers. When the one in charge was last used, whether anybody
  // has given an aid in this ride, and for how many pictures each has ridden, the keys as -1.
@@ -119,6 +123,8 @@ export class Input{
  heard=(_button:number)=>{} // A button came while the page of the controls waits for one.
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
+ // Where two ride at once each has a device of his own: a controller by its number, or -1 for keys.
+ only?:number
  // Somebody else sits beside the one who rides and has a controller or the keyboard too.
  shared=()=>false
  // A new ride: nobody has the reins yet.
@@ -206,12 +212,19 @@ export class Input{
   c[6]=this.cfg.help;c[7]=(spec===4||Math.abs(spec)===5)?spec:h('jump')&&spec>0&&spec<=3?spec:0
   return c
  }
+ // What is pressed on a controller now has been answered already, and says nothing on the next page.
+ answered(){for(const g of navigator.getGamepads?.()??[])if(g?.connected){const v=g.buttons.map(b=>b.pressed);this.others.set(g.index??0,v);if((g.index??0)===this.index)this.prev=v}}
  stick(x:number,y:number){return stick(x,y,this.cfg)}
  // Which controller counts. On the pages it is the one that was pressed last. In a ride it is
  // the rider's, and another one takes over once his has rested, as at the start, when it is
  // the other one's turn. The press that takes over counts as well.
  private holder(ride:boolean){
   const now=performance.now(),all=[...navigator.getGamepads?.()??[]].filter(g=>!!g?.connected) as Gamepad[],at=(g:Gamepad)=>g.index??0
+  if(this.only!==undefined){
+   const own=all.find(g=>at(g)===this.only)
+   if(own){this.pad=own.id;this.index=this.only}else if(this.pad){this.pad='';this.index=-1;this.prev=[];this.clear();this.action('lost')}
+   return own
+  }
   if(this.pad&&!all.some(g=>at(g)===this.index)){
    // It is gone. Whoever rides with the keys goes on as if nothing had happened.
    const his=this.device==='pad';this.pad='';this.index=-1;this.prev=[];this.pad25=noPad()
@@ -288,9 +301,11 @@ export class Input{
    // One hand on the right half has only that stick.
    const at=only?.own?sticks(this.cfg).steer:0,sx=pad.axes[at]||0,sy=pad.axes[at+1]||0
    const way=directions.find(([i,sign,k])=>v[i]||(k==='go-up'||k==='go-down'?Math.abs(sy)>=Math.abs(sx)&&sy*sign>.55:Math.abs(sx)>Math.abs(sy)&&sx*sign>.55))?.[2]??''
-   const now=performance.now()
-   if(way!==this.heading){this.heading=way;this.repeat=now+380;if(way)this.action(way)}
-   else if(way&&now>this.repeat){this.repeat=now+95;this.action(way)}
+   // The time it has been held is counted in pictures, 50 ms for each at the most: when the page
+   // hangs while it is down, one short press is still one line.
+   const now=performance.now();this.repeat-=Math.min(50,now-this.turned);this.turned=now
+   if(way!==this.heading){this.heading=way;this.repeat=380;if(way)this.action(way)}
+   else if(way&&this.repeat<0){this.repeat=95;this.action(way)}
   }
   this.prev=v
  }
