@@ -53,7 +53,9 @@ onVenue('wet',({scene,course,low,sun})=>{
  // Hooves throw up what the weather made of the ground. Dew is not enough for that.
  wetBy(everWet(own)?tick=>wetAt(own,tick/120):undefined)
  if(!wet)return
- const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&puddles(scene,floor)
+ // Only rain draws the place a second time for its puddles. Where the ground is damp from the
+ // night they show the sky and the stands, which every material has already.
+ const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&everWet(own)?puddles(scene,floor):undefined
  return {dispose:()=>mirror?.dispose(),update:s=>{
   const seconds=s[0]/120
   weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet(course.night?.18:(sun.intensity-1)/4);trodden.value.x=now.wet;trodden.value.z=now.rain

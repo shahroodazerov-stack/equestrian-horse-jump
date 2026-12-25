@@ -66,8 +66,10 @@ export const spots:Record<string,Spot>={
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
  hall:{plate:5,row:'final',sand:[.60,.715,.955]},
- // Overcast. The sand is still damp.
- london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006,{relief:1.7}),clouds:false,damp:.34,row:'flat'},
+ // The rain has just gone and the cloud tears open behind the dome. The sun stands ahead on the
+ // right in thin cloud: a cold silver light that comes towards the lens over wet sand, and
+ // shallow water lies where the horses have trodden. The globes along the ring are still lit.
+ london:{plate:22,turn:-80,sun:[28,26],rig:s(3.0,[1.0,1,1.0],1.2,1.44,.0008,{disc:false,relief:1.55}),clouds:[.42,.62],damp:.72,lamps:true,sand:[.57,.60,.66],row:'broken',mood:{open:.98,sky:.82,fill:.54}},
  // Big clouds, sun in between.
  hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken',mood:{leaf:.34}},
  // Eleven in the morning in May, white clouds. The paint of its sand is yellow (b 23 in the picture,
