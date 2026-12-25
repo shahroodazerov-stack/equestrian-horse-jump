@@ -28,6 +28,7 @@ import {quarters} from './pelvis'
 import {levelled,liftOf} from './horse/stride-behind'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
+import {underBody,underHoof} from './horse/field-form'
 import {changeOf,notYet,parts,readiness,rearing,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift,twiceHill} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
@@ -48,7 +49,7 @@ import {workHorse,type Dressed} from './costume/everyday'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,spares,uneven} from './jump/flight'
 import {apart,tips,late,leads,props,reaches,since as strides} from './jump/landing'
-import {bows,carries,coasts} from './jump/takeoff'
+import {bows,carries,coasts,ups} from './jump/takeoff'
 import {tucks} from './jump/stop'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
@@ -159,7 +160,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   // Who comes down in the middle of a fence has cleared none, and the core names none. He lands over a rail all the same: the croup went
   // up by 18 cm in the last four ticks before his feet were on the ground.
-  const kind=revision>=strides&&!xc&&!s[46]&&(air?s[19]>.7:landing<.6)?1:field?.g[s[46]]?.k
+  const kind=revision>=strides&&!xc&&!s[46]&&(air||landing<.6)?field?.g[s[24]]?.k??1:field?.g[s[46]]?.k
   // In a fast combination the next launch can arrive before the
   // neck and rider have finished recovering. Gather both with the
   // actual aid, and the wave of the stride with them. The limbs and
@@ -186,7 +187,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   let pitch=rearing(s,revision)+wave.pitch+going.pitch+(lacks&&!air?tips(lacks,landing,speed):0)
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?standOn(field,u,v):terrain(u,v)}
-  const grade=xc?Math.atan2(localHeight(.72,0)-localHeight(-.72,0),1.44):0
+  const under=(x:number,z:number)=>field&&revision>=26?underBody(d=>localHeight(x+d,z)):localHeight(x,z)
+  const grade=xc?Math.atan2(under(.72,0)-under(-.72,0),1.44):0
   pitch+=grade*(1-k*.75)
   // The pelvis follows the pushing hind pair. At the opposite end of
   // flight the ribcage yields to the first carrying forelimb. Preserve
@@ -299,7 +301,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // following toe height through that interval or the croup will dip,
   // then rise again as the canter resumes. Leave older replays before
   // the introduction of the hind tuck (revision 8) alone.
-  if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>-.185&&incoming<.25){
+  if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>(revision>=strides?-.33:-.185)&&incoming<.33){
    const duration=s[43]*120
    const over=Math.ceil(duration)-duration
    // From 25 on the clock of the ground is right, and nothing has to be shared out.
@@ -316,7 +318,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     raise=hip+.51*soften
    }
    const drive=kind===1?ease(clip((.275-s[44])/.253)):0
-   const blend=ramp(time,-.18,-.086)*(1-ramp(time,.157,.245))
+   // From 25 on it takes the croup and lets go of it over a quarter of a second, and not in ten ticks. Over a wide fence the croup hung in
+   // the air, dropped by 5 cm a tick and stopped again, and between the two parts of a double it did the same on the ground.
+   const blend=revision>=strides?ramp(time,-.32,-.06)*(1-ramp(time,.10,.33)):ramp(time,-.18,-.086)*(1-ramp(time,.157,.245))
    const size=clip((s[43]-.79)/.16)
    // A longer flight carries more height and downward speed. Round
    // the end of the weight-bearing beat (5.15/s in the riding core).
@@ -375,7 +379,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // What it feels goes on top of that, through the same joints (reactions.ts).
   for(const k in form)form[k as keyof typeof form]+=mood[k as keyof typeof form]
   pitch+=form.pitch;sink-=mood.up
-  const crossfall=xc?Math.atan2(localHeight(0,-.48)-localHeight(0,.48),.96):0
+  const crossfall=xc?Math.atan2(under(0,-.48)-under(0,.48),.96):0
   // Carry the rib cage over the supporting diagonal. The gait mix
   // changes continuously, with a short handover to the jump pose.
   const walk=1-ease(clip((speed-1.55)/1.29))
@@ -409,7 +413,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
-  const loosely=(1-k)*ease(clip((.80-s[11])/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing+(revision<26?0:own*stride.canter*manner.crook)
+  const loosely=(1-k)*ease(clip((.80-(revision<26?s[11]:steady(s,11)))/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing+(revision<26?0:own*stride.canter*manner.crook)
   const veer=new T.Matrix4().makeRotationY(turned)
   veer.setPosition(.15*(1-cos(turned)),0,.15*sin(turned))
   // base carries shoulders, neck and pelvis. The ribs between them, with saddle and
@@ -442,7 +446,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
   // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
   const up_=dress||revision<25?0:.06*(1-gallop)*(xc?1:carries(ebbing,s[7],air,landing,fly*s[43]))
-  const baseAngle=mix(baseNod,-.016+up_-.091*gallop,carriage)+wave.neck
+  const long=dress||xc||revision<25?1:1-.8*ups(ebbing,s[7],air,fly*s[43])
+  const baseAngle=mix(baseNod,-.016+up_-.091*gallop*long,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
   const {poll:nose}=manner,swinging=manner.nod+mood.nod,proud=manner.neck+manner.rein*stride.walk
   const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)+going.neck
@@ -582,8 +587,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
    const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0
-   const slope=groundWeight?Math.atan2(localHeight(toe.x+.084,toe.z)-localHeight(toe.x-.084,toe.z),.168)*groundWeight:0
-   const bank=groundWeight?Math.atan2(localHeight(toe.x,toe.z-.07)-localHeight(toe.x,toe.z+.07),.14)*groundWeight:0
+   const tilt=revision<26?Math.atan:underHoof,slope=groundWeight?tilt((localHeight(toe.x+.084,toe.z)-localHeight(toe.x-.084,toe.z))/.168)*groundWeight:0
+   const bank=groundWeight?tilt((localHeight(toe.x,toe.z-.07)-localHeight(toe.x,toe.z+.07))/.14)*groundWeight:0
    // Turn about the terrain normal, then flex in the shoe frame.
    // The entire distal chain follows this transform, including IK.
    const yaw=shoes?.[i]??0
