@@ -17,8 +17,8 @@ import {planned} from '../../content/small'
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
 // course stands together in a large ring as well. 99 is the ring at home.
-const box:Record<number,{half:number,north:number}>={...planned,...Object.fromEntries([1,3,4,17,31].map(n=>[n,{half:34,north:40}])),1:{half:40,north:52},99:{half:32,north:40}}
-const doors:Record<number,number>={1:-20,3:-20,4:-20,17:-20,31:-20,5:-12,8:-15,99:-14}
+const box:Record<number,{half:number,north:number}>={...planned,...Object.fromEntries([1,3,4,17,31].map(n=>[n,{half:34,north:40}])),1:{half:40,north:52},21:{half:36,north:48},99:{half:32,north:40}}
+const doors:Record<number,number>={1:-20,3:-20,4:-20,17:-20,21:-20,31:-20,5:-12,8:-15,99:-14}
 const wing=3.1 // half a fence with its uprights
 export const ringOf=(site:number)=>box[site]
 export type Look={cost:number,why:Record<string,number>}
