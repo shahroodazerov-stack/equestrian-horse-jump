@@ -102,6 +102,15 @@ function past():Past|undefined{
  const y=app.disk.career?.state,m=y?.memory,t=app.course.entry&&y&&ticket(app.disk.career!);if(!t||!m)return
  const h=t.horse.id,one=t.stage?undefined:learned(app.disk.career!)?.then;return {rounds:rounds(m,{h}),results:results(m,{h}),fresh:t.horse.fresh,seen:one?.day===t.cls.day?one.fence:undefined}
 }
+// How many ways on there are at the lower right differs from page to page. The words stand above
+// all of them, for a button under a plate cannot be pressed.
+let stood=''
+function standClear(){
+ const now=aside.textContent??'';if(now===stood)return
+ stood=now;let top=innerHeight
+ for(const b of document.querySelectorAll('#ui button,#ui a')){const r=b.getBoundingClientRect();if(r.width&&r.right>innerWidth*.6&&r.top>innerHeight*.5)top=Math.min(top,r.top)}
+ aside.style.setProperty('--ways',`${Math.round(innerHeight-top+12)}px`)
+}
 // One picture of the caption after another, for as long as there are words.
 function turn(){
  if(!captions||!app.cfg.commentary){turning=false;captions?.clear();speaker.clear();return}
@@ -123,7 +132,7 @@ function turn(){
   over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside);words=unseen(words,ended)}
-  const at=ended+(performance.now()-over)*.12;captions.step(words,at);speaker.step(words,at)
+  const at=ended+(performance.now()-over)*.12;captions.step(words,at);speaker.step(words,at);standClear()
  }else speaker.stop()
  if(!riding&&!(over&&app.screen===page&&performance.now()-over<9000)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
  requestAnimationFrame(turn)
