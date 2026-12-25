@@ -9,9 +9,10 @@ const {sin,cos,max,min,hypot,PI}=Math
 // 4 bare wall, 5 louvres, 6 floors without walls.
 export type Form=0|1|2|3|4|5|6
 // away: metres of air added, for what is drawn nearer than it stands.
+// over: the height of the roof that this wall stands on, for the shade in the corner.
 // Who is in the building at night: 0 offices, 1 flats, 2 a store or a workshop, 3 nobody.
 export type Skin={form:Form,wall:number,trim?:number,glass?:number,shine?:number,storey:number,bay:number,wide:number,tall:number,sill?:number,reveal?:number,
- foot?:number,seed?:number,use?:0|1|2|3,lit?:number,warm?:number,power?:number,flood?:[from:number,span:number,strength:number,warm:number],blinds?:number,aged?:number,plant?:number,away?:number}
+ foot?:number,seed?:number,use?:0|1|2|3,lit?:number,warm?:number,power?:number,flood?:[from:number,span:number,strength:number,warm:number],blinds?:number,aged?:number,plant?:number,away?:number,over?:number}
 export const part={face:0,plain:1,lamp:2,leaf:3,pane:4} as const
 export type Solid={c:P3[],y0:number,y1:number,skin:number,name:string}
 const eyes:P3[]=[];for(const x of [-75,75])for(const y of [0,45])for(const z of [-85,85])eyes.push([x,y,z])
@@ -19,17 +20,25 @@ export const luck=(...n:number[])=>{let h=2166136261;for(const v of n){h=Math.im
 
 export class Kit{
  p:number[]=[];n:number[]=[];at:number[]=[];tint:number[]=[];kind:number[]=[];i:number[]=[]
+ // What moves: the place it was built at, its share of the way, the way, and the seconds for there and back.
+ // A negative time means it only goes one way. own is the one that is being built, counted from 1.
+ movers:number[][]=[];own=0
+ steam:number[][]=[]
+ // The bearing of the sun for the half behind the gate, by day and in the evening. See aside in city.ts.
+ back?:[day:number,evening:number]
+ // A town on dry land that is only a part of the view: the hills and the sky of the place stay as they are.
+ plain=false
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){
   const c=(h:number)=>{const k=new T.Color(h);return [k.r,k.g,k.b]},f=s.flood??[0,1,0,3]
   this.rows.push([...c(s.wall),s.aged??.5,...c(s.trim??s.wall),s.form,...c(s.glass??0x20282c),s.shine??.06,s.storey,s.bay,s.wide,s.tall,
-   s.sill??.9,s.reveal??.25,s.foot??0,s.seed??this.rows.length*.6180339%1,s.use??0,s.lit??.2,s.warm??3.8,s.power??1,...f,s.blinds??.3,s.plant??0,s.away??0,0])
+   s.sill??.9,s.reveal??.25,s.foot??0,s.seed??this.rows.length*.6180339%1,s.use??0,s.lit??.2,s.warm??3.8,s.power??1,...f,s.blinds??.3,s.plant??0,s.away??0,s.over??0])
   return this.rows.length-1
  }
  private put(q:P3[],n:P3,at:number[][],skin:number,kind:number,tint:number,glow:number){
   const j=this.p.length/3,c=new T.Color(tint)
-  q.forEach((v,k)=>{this.p.push(...v);this.n.push(n[0]*127,n[1]*127,n[2]*127,0);this.at.push(...at[k]);this.tint.push(Math.sqrt(c.r)*255,Math.sqrt(c.g)*255,Math.sqrt(c.b)*255,min(255,glow*51));this.kind.push(skin,kind)})
+  q.forEach((v,k)=>{this.p.push(...v);this.n.push(n[0]*127,n[1]*127,n[2]*127,0);this.at.push(...at[k]);this.tint.push(Math.sqrt(c.r)*255,Math.sqrt(c.g)*255,Math.sqrt(c.b)*255,min(255,glow*51));this.kind.push(skin,kind+16*this.own)})
   for(let k=2;k<q.length;k++)this.i.push(j,j+k-1,j+k)
  }
  // Corners run round as seen from outside, first along the foot, where u is measured. over: along the top.
@@ -37,7 +46,7 @@ export class Kit{
   const [a,b]=q,d=q[q.length-1],e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],g=[d[0]-a[0],d[1]-a[1],d[2]-a[2]]
   const n:P3=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]],l=hypot(...n)*(over?-1:1);if(Math.abs(l)<1e-6)return
   n[0]/=l;n[1]/=l;n[2]/=l
-  if(!eyes.some(o=>n[0]*(o[0]-a[0])+n[1]*(o[1]-a[1])+n[2]*(o[2]-a[2])>0))return
+  if(!this.own&&!eyes.some(o=>n[0]*(o[0]-a[0])+n[1]*(o[1]-a[1])+n[2]*(o[2]-a[2])>0))return
   const w=hypot(e[0],e[2])||1,top=max(...q.map(v=>v[1]))
   this.put(q,n,q.map(v=>[u0+((v[0]-a[0])*e[0]+(v[2]-a[2])*e[2])/w,v[1],L??w,top]),skin,kind,tint,glow)
  }
@@ -56,7 +65,7 @@ export class Site{
  // u0 u1, w0 w1, y0 y1. big: throws a shadow on its neighbours and is seen in the water.
  box(u0:number,u1:number,w0:number,w1:number,y0:number,y1:number,skin:number,kind:number=part.face,tint=0xffffff,glow=0){
   const q:[number,number][]=[[u0,w1],[u1,w1],[u1,w0],[u0,w0]];this.tube(q,q,y0,y1,skin,kind,tint,glow)
-  if(kind===part.face&&u1-u0>5&&w1-w0>5)this.solid(q,y0,y1,skin)
+  if(kind===part.face&&!this.k.own&&u1-u0>5&&w1-w0>5)this.solid(q,y0,y1,skin)
   if(y1<44)this.k.wall([this.at(u0,y1,w1),this.at(u1,y1,w1),this.at(u1,y1,w0),this.at(u0,y1,w0)],skin,part.plain,kind===part.face?0x6d6a64:tint,kind===part.lamp?glow:0)
   else if(y0>20&&kind!==part.face)this.k.wall([this.at(u0,y0,w0),this.at(u1,y0,w0),this.at(u1,y0,w1),this.at(u0,y0,w1)],skin,kind,tint,glow)
  }
@@ -71,6 +80,6 @@ export class Site{
   const w=[o(p,-1),o(p,1),o(q,1),o(q,-1)];this.k.wall(w,skin,part.plain,tint);this.k.wall(w.reverse(),skin,part.plain,tint)
  }
  // A lamp: colour, brightness, how it lives: 0 steady, 1 breathes red, 2 blinks.
- lamp(u:number,y:number,w:number,c:number,power:number,life=0,size=1){const p=this.at(u,y,w),k=new T.Color(c);this.k.lamps.push([...p,...p,k.r*power,k.g*power,k.b*power,luck(p[0],p[1]),0,life,size])}
+ lamp(u:number,y:number,w:number,c:number,power:number,life=0,size=1){const p=this.at(u,y,w),k=new T.Color(c);this.k.lamps.push([...p,...p,k.r*power,k.g*power,k.b*power,luck(p[0],p[1]),-this.k.own,life,size])}
 }
 export const inside=(q:[number,number][],x:number,z:number)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if(q[i][1]>z!==q[j][1]>z&&x<(q[j][0]-q[i][0])*(z-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;return c}

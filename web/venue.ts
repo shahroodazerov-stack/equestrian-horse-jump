@@ -1,3 +1,4 @@
+import {wholeOf} from '../content/stretch'
 import * as T from 'three'
 import {stops} from '../content/circuit'
 import {waterAt} from '../content/country'
@@ -72,7 +73,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  // What belongs to the ring itself is planted first and stays.
  if(moves&&!home){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
  const steady=moves?flora(sc,performanceMode,!roofed):undefined
- let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[],gathered:ReturnType<typeof gather>|undefined
+ let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],others:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[],gathered:ReturnType<typeof gather>|undefined
  function* build():Parts<void>{
   const before=new Set(sc.children)
   border=!home&&(c.mode===0||c.mode===3)?borders(sc,c,performanceMode):undefined
@@ -84,6 +85,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   }
   obs=made
   if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
+  // Around a part of a course stand all the other fences of it. Nobody jumps them, so they stay as they are.
+  const whole=wholeOf(c);others=whole===c?[]:whole.g.flatMap((g,i)=>g.k&&!c.g.includes(g)?[obstacle(sc,whole,g,i,performanceMode,skin,enamel)]:[])
   yield
   if(!home){
    if(!moves)corners(sc,c,performanceMode)
@@ -223,6 +226,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   }
   sky.position.set(x,0,z);const dx=sin(s[3]),dz=cos(s[3])
   sun(x+dx*5,s[33],z-dz*5)
+  for(const o of others)o.local.visible=Math.hypot(x-o.local.position.x,z-o.local.position.z)<235
   obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s,cam,rails)})
   shade(s,shoes)
   for(const p of added)p.update?.(s,cam,rails)

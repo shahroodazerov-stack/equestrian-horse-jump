@@ -1,4 +1,5 @@
-import {Course,progressAt} from '../content/courses'
+import {Course,progressAt,type Gate} from '../content/courses'
+import {jumpName} from '../content/country'
 import {segment,stationIndex} from '../content/field'
 import type {ArenaAudio} from './audio'
 import type {Ride,Disk} from './vault'
@@ -7,6 +8,9 @@ import {supported} from './riding-core'
 import {empty} from './sim'
 import {timed} from './judging'
 
+// Where a ride is timed on the way: in Attica at the end of its ten sectors, on every other
+// course at each fourth fence and at the waters, by the name of the fence that stands there.
+const mark=(c:Course,g:Gate)=>{if(!c.land)return segment(g.num).b===g.num?segment(g.num).name:undefined;return g.num%4===0||c.fords?.includes(g.num)?jumpName(c,c.g.find(q=>q.num===g.num&&!q.alt)!):undefined}
 export function splitSheet(r:Ride){
  const c=r.c
  const rows:{name:string,first:number,last:number,tick:number,elapsed:number,duration:number,pace:number,metres:number,load?:number,wide:number[],stops:number[],penalty:number}[]=[]
@@ -23,14 +27,16 @@ export function splitSheet(r:Ride){
   if(e.type!==4)continue
   if(!first)first=g.num
   if(g.alt)wide.push(g.num)
-  const section=segment(g.num)
-  if(g.num!==section.b&&g.num!==final)continue
+  // A question of two or three parts is over with its last one.
+  if(c.g.some((q,i)=>i>e.index&&q.num===g.num&&q.part>g.part))continue
+  const name=mark(c,g)
+  if(name===undefined&&g.num!==final)continue
   const finish=g.num===final&&r.result.status===1
   const position=finish?c.len:progressAt(c,stationIndex(c,g))*c.len
   const elapsed=finish?r.result.time:(e.tick-start)/120
   const duration=elapsed-lastTime,metres=position-lastPosition
   if(duration<=0||metres<=0)continue
-  rows.push({name:section.name,first,last:g.num,tick:e.tick,elapsed,duration,pace:60*metres/duration,metres,load:e.workload,wide,stops,penalty})
+  rows.push({name:name??(c.land?jumpName(c,g):segment(g.num).name),first,last:g.num,tick:e.tick,elapsed,duration,pace:60*metres/duration,metres,load:e.workload,wide,stops,penalty})
   lastTime=elapsed;lastPosition=position;wide=[];stops=[];first=0;penalty=0
  }
  return rows

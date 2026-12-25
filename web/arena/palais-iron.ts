@@ -35,8 +35,12 @@ export class Iron{
  }
 }
 
+// The iron of the roof shows its back to the sky, that of the great stair to the street. A face is
+// left out if there is no place in the hall, up to fourteen metres over the sand and eight behind
+// the far rail, from which an eye could look at it.
+const away=(o:Bar,q:P3,e:number)=>{const n=[e*q[0],e*q[1],e*q[2]],one=(p:P3)=>abs(n[0])*37+max(0,n[1]*14)+(n[2]>0?80*n[2]:-50*n[2])-n[0]*p[0]-n[1]*p[1]-n[2]*p[2]<max(o.w,o.h)*-.5;return one(o.a)&&one(o.b)}
 // Corner points of a bar for the display and the shadow alike.
-export function forge(list:Bar[],low=false):T.BufferGeometry{
+export function forge(list:Bar[],low=false,hidden=false):T.BufferGeometry{
  const n=list.length,P=new Float32Array(48*n),N=new Int8Array(64*n),U=new Float32Array(64*n),I=new Uint8Array(64*n),X=new Uint32Array(24*n);let v=0,x=0
  for(const o of list){
   const [d,s,u]=frame(o),len=hypot(o.b[0]-o.a[0],o.b[1]-o.a[1],o.b[2]-o.a[2]),seed=round(255*((o.tone*7.13+len*.317)%1))
@@ -45,6 +49,7 @@ export function forge(list:Bar[],low=false):T.BufferGeometry{
   // On Performance a flat bar is its two broad faces.
   const flat=low&&min(o.w,o.h)<.13&&min(o.w,o.h)<.55*max(o.w,o.h),faces=[[s,u,1,o.w,o.h],[s,u,-1,o.w,o.h],[u,s,1,o.h,o.w],[u,s,-1,o.h,o.w]] as [P3,P3,number,number,number][]
   for(const [m,q,e,w,h] of flat?faces.filter(f=>(f[3]>f[4])):faces){
+   if(hidden&&away(o,q,e))continue
    const k=v
    for(let c=0;c<4;c++){
     const i=c===1||c===2,j=c<2?-1:1,from=i?o.b:o.a
@@ -75,7 +80,7 @@ export function ironwork(){
   s.fragmentShader=`varying vec4 vAt,vInk;varying vec3 vIn,vUp;
    float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}
-   vec2 bump_;float dust_,bare_,air_,stage_;\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 bump_;float dust_,bare_,air_,stage_,gild_;\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {
     vec2 p=vec2(vAt.x+vInk.a*37.,vAt.y);float edge=vAt.z-abs(vAt.y),px=max(fwidth(vAt.x)+fwidth(vAt.y),1e-4),near=1.-smoothstep(.010,.034,px);
     diffuseColor.rgb*=vInk.rgb;
@@ -108,7 +113,16 @@ export function ironwork(){
     // Bronze paint of the stair: greener where hands never come, darker where the brush did not reach.
     float hand_=ns(p*vec2(.8,3.3)+vInk.a*53.)*.55+ns(vIn.xy*1.7+vIn.z)*.45;
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.50,.64,.62)+vec3(.0,.006,.003),.62*stage_*smoothstep(.46,.78,hand_));
-   }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.46,.60,vInk.a),.94,max(dust_,bare_));')
+    // Leaf on red bole. Sleeves and dusters have rubbed the edges through, here to the bole, there to
+    // the iron; beside that the edge is burnished, and in the hollows the smoke of the lamps stays.
+    gild_=stage_*step(vInk.g*1.12,vInk.r);
+    if(gild_>.01){
+     float lip_=1.-smoothstep(.0,.026,edge),rub_=ns(p*vec2(1.3,4.7)+3.)*.58+ns(p*vec2(8.7,21.)+vInk.a*19.)*.42,gone_=gild_*smoothstep(.70,.86,rub_*.70+lip_*.34),deep_=gild_*smoothstep(.88,1.0,rub_*.72+lip_*.36);
+     diffuseColor.rgb*=1.+gild_*(.42*lip_-.10);diffuseColor.rgb*=mix(1.,.50,gild_*smoothstep(.15,-.75,n_.y));diffuseColor.rgb*=mix(1.,.72,gild_*smoothstep(.40,.75,ns(vIn.xy*.9+vIn.z*.7+5.)));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.135,.044,.022),gone_*.82);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.060,.052),deep_);
+     bare_=max(bare_,gone_);gild_*=1.-gone_;
+    }
+   }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(.46,.60,vInk.a),.34,gild_),.94,max(dust_,bare_));').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness+.60*gild_*(1.-.7*dust_);')
    .replace('#include <normal_fragment_maps>',`if(dot(bump_,bump_)>0.){vec3 a=normalize(dFdx(vViewPosition)*dFdy(vAt.y)-dFdy(vViewPosition)*dFdx(vAt.y)),b=normalize(cross(normal,a));float g=sign(dFdx(vAt.x)*dFdy(vAt.y)-dFdy(vAt.x)*dFdx(vAt.y));vec3 tx=-a*g;vec3 ty=cross(normal,tx);if(dot(-dFdx(vViewPosition),ty)*dFdx(vAt.y)+dot(-dFdy(vViewPosition),ty)*dFdy(vAt.y)<0.)ty=-ty;normal=normalize(normal+tx*bump_.x+ty*bump_.y);}`)
    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=air_;reflectedLight.indirectSpecular*=air_;
    // Two floods on the rig are turned to it all week, warm, from the left of the ring.
@@ -119,7 +133,7 @@ export function ironwork(){
    #include <fog_fragment>
    gl_FragColor.rgb=mix(gl_FragColor.rgb,near_,.75*stage_);`)
  }
- m.customProgramCacheKey=()=>'palais-iron-6'
+ m.customProgramCacheKey=()=>'palais-iron-7'
  return m
 }
 
@@ -208,5 +222,5 @@ export function roofIron(low=false):Bar[]{
 // Two or three meshes along the nave, so that what lies behind the camera is not drawn.
 export function hang(root:T.Object3D,bars:Bar[],name:string,cuts=[nave.z-cross.pier,nave.z+cross.pier],low=false){
  const lots:Bar[][]=Array.from({length:cuts.length+1},()=>[]);for(const o of bars){const z=(o.a[2]+o.b[2])/2;let i=0;while(i<cuts.length&&z>cuts[i])i++;lots[i].push(o)}
- for(const l of lots)if(l.length){const g=forge(l,low),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
+ for(const l of lots)if(l.length){const g=forge(l,low,name==='Vault iron'||name==='Stair iron'),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
 }

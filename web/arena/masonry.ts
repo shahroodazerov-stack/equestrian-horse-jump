@@ -19,18 +19,23 @@ export function column(b:Body,m:M,x:number,y:number,z:number,h:number,r:number,l
 }
 export function ball(b:Body,m:M,x:number,y:number,z:number,r:number,n=8){const k=max(3,n>>1);b.turn(m,x,z,Array.from({length:k+1},(_,i)=>[r*sin(PI*i/k),y-r*cos(PI*i/k)]),n)}
 // A wall of round arches with real depth. glass closes them at the back.
-export function arches(f:Face,m:M,o:{u0:number,u1:number,n:number,v0:number,v1:number,w:number,spring:number,rise?:number,deep?:number,trim?:M,glass?:M,bars?:M,low:boolean,skip?:(i:number)=>boolean}){
- const {b}=f,W=(o.u1-o.u0)/o.n,r=o.w/2,R=(o.rise??1)*r,N=o.low?5:9,d=o.deep??.6,l=f.way(1,0)
+export function arches(f:Face,m:M,o:{u0:number,u1:number,n:number,v0:number,v1:number,w:number,spring:number,rise?:number,deep?:number,trim?:M,glass?:M,bars?:M,low:boolean,skip?:(i:number)=>boolean,tone?:(u:number,v:number)=>P3}){
+ const {b}=f,W=(o.u1-o.u0)/o.n,r=o.w/2,R=(o.rise??1)*r,N=o.low?5:9,d=o.deep??.6,l=f.way(1,0),rim=b.rim
+ b.rim=false
+ // With a tone the wall is no single colour: every corner asks how it has aged.
+ const tone=o.tone,z=f.way(0,0,1),four=(...p:[number,number][])=>{const [A,B,C,D]=p.map(([u,v])=>f.at(u,v)),[x,y,t,q]=p.map(([u,v])=>tone!(u,v));b.tri(m,A,B,C,l,z,z,z,[x,y,t]);b.tri(m,A,C,D,l,z,z,z,[x,t,q])}
+ const pier=(u0:number,u1:number)=>{if(!tone){f.sheet(m,u0,o.v0,u1,o.v1);return}const V=(o.low?[o.v0,o.v0+1,o.v1]:[o.v0,o.v0+.45,o.v0+1.3,o.spring,(o.spring+R+o.v1)/2,o.v1-.35,o.v1]).filter((v,i,a)=>!i||v>a[i-1]+.05&&v<=o.v1);for(let j=1;j<V.length;j++)four([u0,V[j-1]],[u1,V[j-1]],[u1,V[j]],[u0,V[j]])}
  for(let i=0;i<o.n;i++){
   const c=o.u0+(i+.5)*W,Q=(t:number,q=1,z=0)=>f.at(c-r*q*cos(PI*t),o.spring+R*q*sin(PI*t),z)
-  if(o.skip?.(i)){f.sheet(m,c-W/2,o.v0,c+W/2,o.v1);continue}
-  f.sheet(m,c-W/2,o.v0,c-r,o.v1);f.sheet(m,c+r,o.v0,c+W/2,o.v1)
+  if(o.skip?.(i)){pier(c-W/2,c+W/2);continue}
+  pier(c-W/2,c-r);pier(c+r,c+W/2)
   for(const [s,z0,z1] of [[-1,0,-d],[1,-d,0]])b.quad(m,f.at(c+s*r,o.v0,z0),f.at(c+s*r,o.v0,z1),f.at(c+s*r,o.spring,z1),f.at(c+s*r,o.spring,z0),[0,1,0])
-  for(let j=0;j<N;j++){const a=j/N,e=(j+1)/N;b.quad(m,Q(a),Q(e),f.at(c-r*cos(PI*e),o.v1),f.at(c-r*cos(PI*a),o.v1),l);b.quad(m,Q(a),Q(a,1,-d),Q(e,1,-d),Q(e));if(o.glass)b.tri(o.glass,f.at(c,o.spring,-d),Q(e,1,-d),Q(a,1,-d),l)
+  for(let j=0;j<N;j++){const a=j/N,e=(j+1)/N,x=c-r*cos(PI*a),X=c-r*cos(PI*e);if(tone)four([x,o.spring+R*sin(PI*a)],[X,o.spring+R*sin(PI*e)],[X,o.v1],[x,o.v1]);else b.quad(m,Q(a),Q(e),f.at(X,o.v1),f.at(x,o.v1),l);b.quad(m,Q(a),Q(a,1,-d),Q(e,1,-d),Q(e));if(o.glass)b.tri(o.glass,f.at(c,o.spring,-d),Q(e,1,-d),Q(a,1,-d),l)
    if(o.trim){const k=1+.34/r;b.quad(o.trim,Q(a,1,.09),Q(e,1,.09),Q(e,k,.09),Q(a,k,.09),l);b.quad(o.trim,Q(a,k,.09),Q(e,k,.09),Q(e,k,0),Q(a,k,0),l)}}
   if(o.trim)f.box(o.trim,c-.24,c+.24,o.spring+R-.06,o.spring+R+.62,0,.2,'k')
   if(o.glass){f.sheet(o.glass,c-r,o.v0,c+r,o.spring,-d);if(o.bars){for(const u of o.low?[0]:[-r/3,r/3])f.box(o.bars,c+u-.05,c+u+.05,o.v0,o.spring+R*.9,-d,-d+.08,'ktb');for(let v=o.v0+(o.spring-o.v0)/(o.low?2:4);v<=o.spring+.01;v+=(o.spring-o.v0)/(o.low?2:4))f.box(o.bars,c-r,c+r,v-.05,v+.05,-d,-d+.09,'klr')}}
  }
+ if(rim&&o.v1-o.spring-R>.6){b.rim='head';b.wall(m,f.yaw,f.at(o.u0,o.v0),f.at(o.u1,o.v0),f.y+o.spring+R-1,f.y+o.v1,l)}b.rim=rim
 }
 // A window in a stone surround, for walls that are never touched.
 export function sash(f:Face,u:number,v:number,w:number,h:number,o:number,trim:M,glass:M,low:boolean,nx=2,ny=3,edge=.2){
