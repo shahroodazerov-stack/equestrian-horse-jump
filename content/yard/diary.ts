@@ -84,7 +84,11 @@ const lines:Record<string,Told>={
  covered:(_,k,who)=>tr`Covered by ${who||k}.`,
  foaled:(_,k,sex)=>Number(sex)===0?tr`Foaled: filly.`:tr`Foaled: colt.`,
  retired:()=>tr`Shoes off, retired to the field.`,
- friend:()=>tr`Shares a field now.`
+ friend:()=>tr`Shares a field now.`,
+ // --- What a week at home brought, web/yard/happens.ts
+ clip:(_,k)=>Number(k)===2?tr`Clipped out, legs and saddle left on.`:Number(k)===3?tr`Trace clip.`:tr`Blanket clip.`,
+ loose:()=>tr`Opened the bolt at five. Found at the hay.`,
+ snow:()=>tr`First snow. Rolled in it with the rug on.`
 }
 const dreaded=new Set(['bag','umbrella','water','farrier','clippers','lorry'])
 const single=(k:string|number)=>say(({water:'water',ditch:'ditch',bank:'bank',brush:'brush',timber:'timber',line:'combination',spread:'oxer',upright:'upright'} as Record<string,string>)[k]??'fence')
