@@ -15,7 +15,7 @@ import {cityName} from '../../content/season-wishes'
 import {tongue,type Lang} from '../../content/season-weekend'
 import {short,words as W} from '../../content/season-horizons'
 import * as K from '../career'
-import {standings,teams,type Row,type Standing} from '../contest'
+import {standings,teams,toTheTime,type Row,type Standing} from '../contest'
 import {stamp,worth} from '../rivals'
 import {words as G} from '../../content/season-walls'
 import {next,run} from './four'
@@ -47,6 +47,8 @@ function before(c:K.Career,m:Memory,l:Lang):Goal|undefined{
  }
  if(!gone.length)return {text:W.first({limit:Math.round(t.course.limit),of},l),need:Math.round(t.course.limit),unit:'s'}
  if((k.kind==='grandprix'||k.kind==='jumpoff'||k.kind==='bars')&&(!stage||k.kind==='bars')){const clear=gone.filter(q=>!q.r[stage][0]&&!q.r[stage][2]).length;return {text:W.clear({clear,gone:gone.length},l),have:clear,need:gone.length}}
+ // Across the country nobody has a time to beat, only the one allowed.
+ if(t.course.mode===2&&line.some(toTheTime))return {text:W.first({limit:Math.round(t.course.limit),of},l),need:Math.round(t.course.limit),unit:'s'}
  // Those before you as they stand now. Of the first eight the best that you can reach:
  // the rival if they are within a tenth of your pace, or whoever is within three
  // hundredths, or the eighth. Nobody rides for twelfth place.
@@ -62,6 +64,7 @@ function after(c:K.Career,l:Lang):Goal|undefined{
  // Whoever is in front with one round more was in the jump-off. In a final both had a first round that counts.
  if(next.row.r.length>mine.row.r.length)return ['jumpoff','grandprix'].includes(k.kind)&&mine.row.r[0][0]?{text:W.out({f:mine.row.r[0][0]},l),need:mine.row.r[0][0],unit:'faults'}:undefined
  const last=(b:Standing)=>{const q=b.row.r.at(-1)!;return k.kind==='phases'?q[3]??q[1]:q[1]},same=next.row.r.length===mine.row.r.length&&next.total===mine.total,gap=same?{s:Math.round(Math.abs(last(next)-last(mine))*100)/100}:next.row.r.length===mine.row.r.length?{f:Math.round(Math.abs(next.total-mine.total)*10)/10}:{f:Math.max(4,mine.row.r[0][0],next.row.r[0][0])}
+ if(same&&toTheTime(mine.row))return
  // The seconds between the first two stand on the page after the round already.
  if(gap.s!==undefined&&(mine.place===1||next.place===1))return
  // Nor is a rail told twice: "With one rail less" is the sentence of that page.

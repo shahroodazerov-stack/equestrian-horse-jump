@@ -33,7 +33,7 @@ export const how:Record<Kind,string>={
  bars:'Six uprights in a line. Clear rounds come back over higher bars.',
  nations:'Four riders a team, two rounds. The best three scores of each round count.',
  final:'Two rounds. The best ten come back with their faults, and the time of the second round decides.',
- ride:'Refusals cost 20, then 40. Each second over the time allowed costs 0.4.',
+ ride:'Refusals cost 20, then 40. Each second over the time allowed costs 0.4. Of two with the same score the one nearer to the time allowed is in front.',
  combined:'Dressage penalties carry over to the cross-country the next day.',
  championship:'Speed round, team round and final. Each second behind the leader of the first costs half a fault.'}
 // Height of the speed class, the middle class and the Grand Prix, then points of
@@ -157,6 +157,13 @@ export function along(c:Course,i:number){
  const v=near?at/d:0;m.set(i,v);return v
 }
 
+// The rule of eventing for a tie: of two with the same score the one whose time was nearer to
+// the optimum is in front (USEF EV106, the rules of the FEI and of the British riding clubs say
+// the same). So a gallop flat out gains nothing over somebody who rode to the clock. The
+// seconds are the fourth number of a round across the country. One from before has none, and
+// a class of those still goes to the faster one.
+export const off=(time:number,limit:number)=>Math.round(Math.abs(time-limit)*100)/100
+export const toTheTime=(q:Row)=>q.r.some(r=>r[3]!==undefined)
 // The order of a class after the given number of stages. Each entry carries
 // the numbers that decide it: smaller is better, in turn.
 export type Standing={row:Row,place:number,key:number[],total:number}
@@ -166,12 +173,13 @@ export function standings(c:Class,rows:readonly Row[],stage=c.stages-1):Standing
   const [a,b,d]=row.r.slice(0,stage+1),[gone,fell,lost]=[a,b,d].map(q=>q?.[2]?1:0)
   let key:number[],total=a?.[0]??0
   switch(c.kind){
-   case 'speed':case 'clock':case 'derby':case 'ride':key=[gone,a[0],a[1]];break
+   case 'ride':key=[gone,a[0],a[3]??a[1]];break
+   case 'speed':case 'clock':case 'derby':key=[gone,a[0],a[1]];break
    case 'phases':key=[gone,a[0],a[3]??a[1]];break
    case 'grandprix':case 'jumpoff':key=b?[gone,0,0,fell,fell?0:b[0],fell?0:b[1]]:[gone,a[0],1,0,0,a[1]];if(b)total=b[0];break
    case 'final':total=a[0]+(b?.[0]??0);key=b?[gone,fell,0,total,b[1]]:[gone,0,1,a[0],a[1]];break
    case 'bars':{const r=row.r.slice(0,stage+1),n=r.filter(q=>!q[0]&&!q[2]).length;total=n;key=[gone&&!n?1:0,-n,r[n]?.[0]??0];break}
-   case 'combined':total=Math.round((a[0]+(b?.[0]??0))*10)/10;key=[gone||fell,total,b?.[1]??a[0]];break
+   case 'combined':total=Math.round((a[0]+(b?.[0]??0))*10)/10;key=[gone||fell,total,b?.[3]??b?.[1]??a[0]];break
    case 'nations':total=a[0]+(b?.[0]??0);key=[gone||fell,stage&&!b?1:0,total,a[1]+(b?.[1]??0)];break
    case 'championship':{
     const first=gone?20:Math.round(((a[1]-lead)*.5+a[0])*100)/100

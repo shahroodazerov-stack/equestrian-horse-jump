@@ -125,16 +125,17 @@ export function ahead(rows:readonly Row[],at:number,foe:number|undefined,lot:num
 }
 
 // --- What comes of it ------------------------------------------------------------------
-// After a class of yours. Everybody you met is counted a little, the rival by numbers.
-export function met(y:K.State,board:readonly Standing[],w:{p:string,w:number,s:number}):void{
+// After a class of yours. Everybody you met is counted a little, the rival by numbers. `faster` is
+// false where the seconds between two do not say who was quicker.
+export function met(y:K.State,board:readonly Standing[],w:{p:string,w:number,s:number},faster=true):void{
  const mine=board.find(b=>!b.row.id)!,near=y.near??={},front=(b:Standing)=>mine.place===b.place?.5:!b.place||mine.place&&mine.place<b.place?1:0
  for(const b of board)if(b.row.id){const v=near[b.row.id]??[0,0],x=front(b);near[b.row.id]=[v[0]*.85+x,v[1]*.85+1-x].map(n=>Math.round(n*100)/100) as [number,number]}
  const f=y.foe,b=f&&board.find(b=>b.row.id===f.id);if(!f||!b)return
  const x=front(b);if(x===.5)return
  if(f.p!==undefined){const g=y.guess??[0,0,0];y.guess=[g[0]+f.p,g[1]+x,g[2]+1].map(n=>Math.round(n*970)/1000) as Guess}
- const a=mine.row.r,r=b.row.r,same=mine.place&&b.place&&a.length===r.length&&mine.total===b.total,s=(q:Row['r'])=>q.at(-1)![3]??q.at(-1)![1],gap=same?Math.round((s(r)-s(a))*100)/100:undefined
+ const a=mine.row.r,r=b.row.r,level=mine.place&&b.place&&a.length===r.length&&mine.total===b.total,same=level&&faster,s=(q:Row['r'])=>q.at(-1)![3]??q.at(-1)![1],gap=same?Math.round((s(r)-s(a))*100)/100:undefined
  if(f.last&&(f.last.w!==w.w||f.last.s!==w.s))f.before=f.last
- f.lot=[...f.lot,x].slice(-looks);f.last={...w,won:x>0,...(gap?{gap}:!same&&mine.place&&b.place&&a.length===r.length?{faults:[mine.total,b.total] as [number,number]}:{})}
+ f.lot=[...f.lot,x].slice(-looks);f.last={...w,won:x>0,...(gap?{gap}:!level&&mine.place&&b.place&&a.length===r.length?{faults:[mine.total,b.total] as [number,number]}:{})}
 }
 // The end of a week: their places, their luck, and whether they are still the one.
 export function week(c:K.Career,placed:readonly number[],there:boolean|undefined):void{

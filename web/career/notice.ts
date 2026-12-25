@@ -6,7 +6,7 @@ import {fordsOf,type Course,type Gate} from '../../content/courses'
 import {calendar,inWeek,series,type Show} from '../../content/season-plan'
 import {real} from '../../content/strength'
 import {big} from '../../content/money'
-import {classes,settle,sheets,standings,through,type Class,type Row,type Standing} from '../contest'
+import {classes,settle,sheets,standings,through,type Class,type Row,type Standing,toTheTime} from '../contest'
 import {lineups,ranking,stamp} from '../rivals'
 import * as K from '../career'
 import {apart} from './rival'
@@ -94,6 +94,8 @@ export function between(k:Class,me:Standing,you:Standing):{s?:number,f?:number}{
  if(!me.place||!you.place)return {}
  const n=me.key.findIndex((v,i)=>Math.abs(v-(you.key[i]??0))>1e-9),d=cents((you.key[n]??0)-me.key[n]),a=me.row.r[0],b=you.row.r[0]
  if(n<0)return {s:0}
+ // Nearer to the time is not faster, and everybody who tells of seconds means faster.
+ if(n>1&&(k.kind==='ride'||k.kind==='combined')&&[me,you].some(q=>toTheTime(q.row)))return {}
  switch(k.kind){
   case 'speed':case 'clock':case 'phases':case 'derby':case 'ride':return n===1?{f:d}:{s:d}
   case 'combined':return n===1?{f:d}:{s:d}

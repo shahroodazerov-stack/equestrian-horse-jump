@@ -304,25 +304,29 @@ const rough={height:.0282,over:.126,always:.0285,haste:.65,tired:.6}
 // jumps clear goes a sixth of a metre a second slower on 26, it was a third on 25), and how
 // much a rider decides on the day. Who dares more has more rails, too.
 export const clock={speed:.006,off:.03,swift:.066,high:.065,day:.026,dares:.3}
+// Across the country the strength of a field is how often a horse stops and how far from the
+// time allowed its rider comes home, before it or after it. Both follow the rails of the ring
+// from a distance: at 100 they are as they were, at 0 there are 1.8 times the stops.
+export const afield={stops:.6,miss:.45}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
  const force=forceOf(t.level??real),z=natureOf(h),own=(k:keyof Nature)=>(z[k]-h[2])/100,rail=railOf(a,t.tall,push,own('power'),own('care'))*force.rails*(1+rough.tired*(t.wear??0))
  // A horse that looks stops more often, a rider who has seen much less often. One
  // without stamina has its rails down on the way home.
  const stop=.055*Math.max(.15,1-own('courage')*5)*(1.5-seenOf(q)/100),home=1-own('stamina')*2.5,late=c.g.length*.6
- const load=field?undefined:loads(c)
+ const wild={stops:force.rails**afield.stops,miss:force.rails**afield.miss},load=field?undefined:loads(c)
  const luck=push?bell(r):0,dare=luck+(push?t.keen??0:0),risk=Math.exp(clock.dares*(luck+(push?t.keen??0:0)*planned))
  let faults=0,stops=0,out=0
  for(let i=1;i<c.g.length-1;i++){
   const g=c.g[i];if(g.alt||!g.k)continue
-  if(field){if(r()<.011*(1.5-a)*(c.fords?.includes(g.num)?2.4:1)){stops++;faults+=stops===1?20:40}if(stops>2){out=1;break}continue}
+  if(field){if(r()<.011*(1.5-a)*wild.stops*(c.fords?.includes(g.num)?2.4:1)){stops++;faults+=stops===1?20:40}if(stops>2){out=1;break}continue}
   const p=rail*risk*(load!.get(i)??1)*(i>late?home:1)
   if(r()<p){faults+=4;if(falls)falls[i]=(falls[i]??0)+1}
   if(r()<rail*stop){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
  }
  const swift=swiftOf(a,q)+own('rideability')*.5,v=stride[t.build]*force.pace
  let time:number
- if(field)time=c.limit*(1.075-.12*swift+bell(r)*.028)+stops*11
+ if(field)time=c.limit*(1+(.075-.12*swift+bell(r)*.028)*wild.miss)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
  else{
   time=c.len/(v*(1+brisk(Math.max(-.06,gainOf(push,t.tall)+clock.swift*swift+clock.day*dare))))
@@ -333,7 +337,7 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  time=Math.max(c.len/(v*1.103)*Number(!field),time);time=whole(time*100)/100
  const over=Math.max(0,time-c.limit)
  faults+=field?whole(4*Math.ceil(over))/10:Math.ceil(over/(c.mode===3?1:4))
- return [whole(faults*10)/10,time,out,...(t.split?[whole(time*t.split*100)/100]:[])] as Sheet
+ return [whole(faults*10)/10,time,out,...(field?[whole(Math.abs(time-c.limit)*100)/100]:t.split?[whole(time*t.split*100)/100]:[])] as Sheet
 }
 // A dressage test in penalties: the better the pair works at home, the fewer.
 export const flat=(q:Rival,h:Mount,r:Dice):Sheet=>[whole(clamp(46-.12*q.s-.06*h[2]+bell(r)*3.4,22,62)*10)/10,106,0]
