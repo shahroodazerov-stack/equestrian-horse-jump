@@ -118,6 +118,8 @@ const pars=`
   return much*smoothstep(-.16,.12,t)*smoothstep(1.42,.80,t)*exp(-d*d/(w*w));
  }
  float dice(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ // The skin between an eye and its brow, out to the temple.
+ float lidded(){return smoothstep(.009,.014,abs(body.z))*smoothstep(.066,.056,abs(body.z))*smoothstep(.003,.008,body.y)*smoothstep(.027,.018,body.y)*smoothstep(-.05,-.03,body.x)*(1.-step(.5,meat_));}
  // The shade of peak, nose, chin and strap, drawn for this head alone. The
  // shadow picture of the ring is far too coarse for a face.
  float reach(vec3 L){
@@ -143,7 +145,7 @@ const pars=`
   vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_)*smoothstep(.15,.50,dot(Ng_,L));
   vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));
   // The fold over a lid is thin skin that lets light through. In a low sun it drew a dark bow from the nose to the temple.
-  float fold_=smoothstep(.009,.014,abs(body.z))*smoothstep(.066,.056,abs(body.z))*smoothstep(.003,.008,body.y)*smoothstep(.027,.018,body.y)*smoothstep(-.05,-.03,body.x)*(1.-step(.5,meat_));own=mix(own,vec3(1.),.42*fold_*smoothstep(.25,.75,own.g));lit*=own.g;
+  float fold_=lidded();own=mix(own,vec3(1.),.60*fold_*smoothstep(.25,.75,own.g));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
   vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.)*own;
@@ -213,7 +215,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     open2_=s_.r*(1.-.34*groove_);thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=rose_=dent_=mott_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
     // From five metres the fold over a lid is a soft shade. As deep as it was scanned it looked like a line drawn round the eye.
-    open2_=mix(open2_,max(open2_,.80),.62*lid_*smoothstep(.0,.004,body.y+.002));
+    open2_=mix(open2_,max(open2_,.84),.80*max(lid_*smoothstep(.0,.004,body.y+.002),lidded()));
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
     // No face has one hue. Cheek, nose and ear are red, the brow has little blood under it and looks yellow, the hollow of the eye
     // is brown, chin and jaw are paler, the neck is flushed in patches.
@@ -387,6 +389,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-115'
+ m.customProgramCacheKey=()=>'living-skin-116'
  return m
 }
