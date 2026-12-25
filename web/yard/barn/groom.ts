@@ -75,7 +75,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  // So low a light runs along him, and with the shade of the ring there were rows of dots in it.
  // The door is as wide as a wagon: behind his head some of it still reaches your hands and his shoulder, from
  // the same side. So what lies in the shade has a form.
- const shade=set.sun.shadow,was={normal:shade.normalBias,bias:shade.bias,takes:shade.intensity};shade.normalBias=.017;shade.bias=-.0007;shade.intensity=.80
+ const shade=set.sun.shadow,was={normal:shade.normalBias,bias:shade.bias,takes:shade.intensity};shade.normalBias=.021;shade.bias=-.0007;shade.intensity=.80
  function daylight(dt:number){
   const to=flank<0?0:1;if(s.round===to)return
   door??=set.sun.position.clone();s.round=to>s.round?Math.min(to,s.round+dt/1.7):Math.max(to,s.round-dt/1.7);const u=1-2*ease(s.round)

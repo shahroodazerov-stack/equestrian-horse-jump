@@ -53,7 +53,7 @@ export const near:readonly (readonly [string,string])[]=[
  // Each lock lies a few degrees higher or lower than the one beside it. So the light on him has no soft edge as from
  // an airbrush: it breaks off from lock to lock.
  ['float returnWeight=(1.-.5*hideVelvet)*furry*','strandT=normalize(strandT+normal*(.15*turn2_+.07*lock2_));furLie=normalize(furLie+normal*(.055*turn2_+.03*lock2_));\n    float returnWeight=(1.-.5*hideVelvet)*furry*'],
- ['{float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;','reflectedLight.directSpecular*=mix(1.,clamp(1.+(.95*turn2_+.95*lock2_)*(1.-.35*hideInk),.06,2.6)*(1.-.66*hideInk),furry);\n    {float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;']
+ ['{float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;','reflectedLight.directSpecular*=mix(1.,clamp(1.+(.95*turn2_+.95*lock2_)*(1.-.35*hideInk),.06,2.6)*(1.-.79*hideInk),furry);\n    {float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;']
 ]
 type Taught={coatMap:{value:T.Texture},ahead:{value:T.Vector3}}
 const taught=new WeakMap<T.Material,Taught>()
@@ -175,7 +175,7 @@ function dressed(material:Loose['material']):Taught{
      // The brightest place is still hair and not paint.
      shine0_/=1.+.85*dot(shine0_,vec3(.3,.6,.1));
      // Black hair swallows what is wide and keeps what is narrow.
-     reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.34,hideInk);
+     reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.26,hideInk);
     }
    }
    // Under him stands his own shade: belly and the inside of the legs see the floor and not the sky.
