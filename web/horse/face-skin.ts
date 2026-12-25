@@ -30,7 +30,8 @@ export function feel(o:T.Object3D|null,out:T.Vector4){
 // Lips that work. A horse takes a thing from a flat hand with the upper lip alone, and that
 // lip is as good as a finger: it goes long, to one side and round the thing. What the lips
 // lie on presses them flat, and the feelers bend on it and spread.
-//   now     x to which side, y how long, z how far round the thing, w how far the lower lip comes
+//   now     x to which side, y how long, z how far round the thing, w how far the lower lip
+//           comes, and below nought how far it is drawn up to the other while he chews
 //   lies    two planes in the frame of the standing head, the first for what hangs on the
 //           skull, the second for what goes with the lower jaw: a normal and how much it
 //           counts, then a point and how far from it the thing reaches
@@ -52,7 +53,7 @@ export const facePars=`
   float tip=u*u;vec3 go=vec3(0.);
   go.xy+=vec2(.727,-.687)*(.0185*lipNow.y*tip*(1.-.35*smoothstep(.0,.045,abs(R.z)))+.006*abs(lipNow.x)*tip)+vec2(-.687,-.727)*(.0165*lipNow.z*tip*smoothstep(.115,.150,ahead_+.25*off_));
   go.z+=(.0270*lipNow.x-R.z*(.07*lipNow.y+.13*lipNow.z))*tip+.007*lipNow.x*u;
-  go.xy+=vec2(.727,-.687)*.0125*lipNow.w*v+vec2(-.687,-.727)*.0045*lipNow.w*v;go.z+=(-.0070*lipNow.x-R.z*.12*lipNow.w)*v;
+  go.xy+=vec2(.727,-.687)*.0125*max(0.,lipNow.w)*v+vec2(-.687,-.727)*(lipNow.w>0.?.0045:.0125)*lipNow.w*v;go.z+=(-.0070*lipNow.x-R.z*.12*max(0.,lipNow.w))*v;
   return go;}
  // What lies under them does not give way as much as they do.
  vec3 lipLies(vec3 p,vec3 root,float jaw){

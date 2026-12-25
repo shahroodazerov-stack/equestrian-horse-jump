@@ -139,7 +139,7 @@ function garden(kind:'carrot'|'apple'){
   float ring_=0.;for(int k=0;k<2;k++){float n_=k==0?330.:610.,x_=on_.x*n_+1.6*nn_(vec3(c_*1.3,on_.x*60.)+float(k)*7.),i_=floor(x_),g_=fract(x_)-.5,has_=smoothstep(.52,.70,nn_(vec3(c_*2.1,i_*3.7+float(k)*31.)));ring_+=has_*exp(-g_*g_*(k==0?70.:40.))*(k==0?1.:.55);}
   ring_=min(ring_,1.2);float core_=smoothstep(.0455,.0565,on_.x)*smoothstep(.0125,.0070,length(on_.yz)),end_=smoothstep(-.0555,-.0578,on_.x);
   vec3 skin_=mix(vec3(.66,.170,.014),vec3(.74,.265,.040),smoothstep(.25,.8,e_))*(.80+.28*f_);skin_=mix(skin_,vec3(.44,.105,.012),ring_*.42);
-  float soil_=smoothstep(.66,.86,.62*e_+.38*f_+.06*ring_+.26*smoothstep(.035,.058,on_.x))*(1.-.5*licked);skin_=mix(skin_,vec3(.105,.066,.036),soil_*.75);
+  float soil_=smoothstep(.66,.86,.80*e_+.20*f_+.26*smoothstep(.035,.058,on_.x))*(1.-.5*licked);skin_=mix(skin_,vec3(.105,.066,.036),soil_*.40);
   skin_=mix(skin_,mix(vec3(.155,.150,.040),vec3(.10,.062,.030),e_),core_*.85);skin_=mix(skin_,vec3(.78,.42,.12)*(.8+.3*f_),end_);
   vec3 leaf_=mix(vec3(.150,.215,.045),vec3(.30,.27,.10),f_)*(.55+.45*smoothstep(.057,.062,on_.x));
   diffuseColor.rgb=mix(skin_,leaf_,step(.5,trim.g))*mix(1.,.80,licked);
@@ -147,13 +147,13 @@ function garden(kind:'carrot'|'apple'){
  `:`
   float a_=atan(on_.z,on_.y),e_=nn_(on_*42.),f_=nn_(on_*520.);vec2 c_=vec2(cos(a_),sin(a_));
   // Red where the sun was, in fine strokes from stalk to flower, green gold in the shade, and pale dots all over.
-  float sun_=smoothstep(-.7,.8,c_.x+.55*(e_-.5)*2.),lines_=nn_(vec3(c_*15.,on_.x*22.)),fine_=nn_(vec3(c_*46.,on_.x*30.)),red_=clamp(sun_*1.15+.55*(lines_-.5)+.35*(fine_-.5),0.,1.);
-  vec3 skin_=mix(vec3(.50,.43,.085),vec3(.36,.022,.016),smoothstep(.12,.72,red_))*(.82+.24*lines_);
-  vec3 g_=on_*310.;vec3 i_=floor(g_),o_=vec3(hh_(i_),hh_(i_+7.1),hh_(i_+13.7))-.5;float dot_=smoothstep(.26,.10,length(fract(g_)-.5-o_*.5))*step(.62,hh_(i_+3.3));skin_=mix(skin_,vec3(.60,.50,.26),dot_*.55);
+  float sun_=smoothstep(-1.1,.5,c_.x+.9*(e_-.5)*2.),lines_=nn_(vec3(c_*15.,on_.x*22.)),fine_=nn_(vec3(c_*46.,on_.x*30.)),red_=clamp(sun_*.95+.12+.75*(lines_-.5)+.60*(fine_-.5),0.,1.);
+  vec3 skin_=mix(vec3(.33,.265,.085),vec3(.185,.024,.018),smoothstep(.10,.62,red_))*(.70+.42*lines_)*(.86+.28*fine_);
+  vec3 g_=on_*400.;vec3 i_=floor(g_),o_=vec3(hh_(i_),hh_(i_+7.1),hh_(i_+13.7))-.5;float dot_=smoothstep(.20,.06,length(fract(g_)-.5-o_*.5))*step(.62,hh_(i_+3.3));skin_=mix(skin_,vec3(.40,.30,.17),dot_*.42);
   float rust_=smoothstep(.0085,.0035,length(on_.yz))*step(0.,on_.x);skin_=mix(skin_,mix(vec3(.34,.30,.07),vec3(.20,.12,.045),f_),rust_*.8);
   float eye_=smoothstep(.0050,.0020,length(on_.yz))*step(on_.x,0.);skin_=mix(skin_,vec3(.060,.040,.022),eye_);
   diffuseColor.rgb=mix(skin_,vec3(.115,.070,.032)*(.6+.8*f_),step(.5,trim.g));
-  film_=licked*smoothstep(.30,.60,nn_(on_*90.)+.25*licked);rise_=.00003*lines_+.00002*dot_;rough_=mix(.40+.35*max(rust_,step(.5,trim.g)),.16,film_);
+  film_=licked*smoothstep(.30,.60,nn_(on_*90.)+.25*licked);rise_=.00012*lines_+.00005*fine_+.00002*dot_;rough_=mix(.42+.14*e_+.35*max(rust_,step(.5,trim.g)),.16,film_);
  `,'roughnessFactor=rough_;','normal=raised_(normal,-vViewPosition,rise_);'),kind)
 }
 // Pressed sugar: chalky, a little light goes into it, dust on the rim.

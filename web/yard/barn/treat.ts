@@ -34,7 +34,7 @@ export function act(t:number,kind:Sweet,greed=.5,seed=1):Act{
  const sweep=(t-b.lick)/(b.chew-b.lick),back=sin(2*PI*1.05*sweep),smells=during(t,-.2,b.feel+.2,.3),sniff=.5+.5*sin(2*PI*2.1*t)
  const sorted=soft((t-b.feel-.15)/(b.take-b.feel-.25)),grind=sin(2*PI*1.35*t)
  return {
-  lip:[feels*side*(1-.8*takes)+licks*.75*sin(2*PI*1.45*sweep*(b.chew-b.lick)*.62+.5)+.20*chews*(1-licks)*grind,feels*long*(1-takes)+.55*takes+licks*(.62+.2*back)+.10*smells*sniff+.14*chews*(1-licks)*(.5+.5*grind),feels*(.16+.14*sin(2*PI*.83*f+2))*(1-takes)+.95*takes+.12*licks,.30*feels+.85*takes+.35*licks+.18*chews*(1-licks)*(.5-.5*grind)],
+  lip:[feels*side*(1-.8*takes)+licks*.75*sin(2*PI*1.45*sweep*(b.chew-b.lick)*.62+.5)+.20*chews*(1-licks)*grind,feels*long*(1-takes)+.55*takes+licks*(.62+.2*back)+.10*smells*sniff+.14*chews*(1-licks)*(.5+.5*grind),feels*(.16+.14*sin(2*PI*.83*f+2))*(1-takes)+.95*takes+.12*licks,.30*feels+.85*takes+.35*licks-.85*chews*(1-licks)*(.55+.45*grind)],
   open:.62*during(t,b.take+.06,b.had-.05,.24)*(kind==='peppermint'?.35:kind==='apple'?1.25:.8)+.10*licks*(.5+.5*back),
   flare:clip(.85*smells*(.45+.55*sniff)+.25*feels+.3*licks),blow:.75*smells+.35*licks,chew:chews*(1-.85*licks),
   // Down to the thing, down beside it, and flat on the palm when nothing is left.

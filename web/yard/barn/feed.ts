@@ -77,6 +77,8 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const u=ease(s.over),to=V(1.50,.96,.20).lerp(V(1.18,1.02,0),u),a=mix(38,50,u)*PI/180,far=mix(1.40,2.5,u),rise=mix(24,9,u)*PI/180
   // With a treat one steps up to its head, and stays a moment while it chews.
   const v=ease(s.close),from=V(to.x+far*cos(a)*cos(rise),to.y+far*sin(rise),to.z-far*sin(a)*cos(rise)).lerp(V(...place.beside),v);to.lerp(V(...place.face),v)
+  // When he has it his head goes up, and one looks up with it.
+  if(tells){to.y+=.150*tells.up;to.x-=.05*tells.up;from.y+=.045*tells.up}
   return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),mix(38,31,ease(s.bite/2.2)*(1-(tells?.up??0))),v),open:mix(mix(.008,.014,u),.0085,v),bright:mix(1.18,1.22,v)}
  }
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
@@ -137,11 +139,11 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  // What his lips do, and the palm that they lie on, for the skin of his face (horse/face-skin.ts).
  function lipsOn(){
   const o=l.film?.lips;if(!o||!pose)return
-  const k=s.treat>0?1:0,a=tells;o.now.set(...(a?.lip??[0,0,0,0]));for(const j of [0,2])o.lies[j].w=0
+  const k=s.treat>0?1:0,a=tells;o.now.set(...(a?.lip??[0,0,0,-.8*(s.phase==='eat'?meal().chew*(1-meal().down*.6):0)]));for(const j of [0,2])o.lies[j].w=0
   if(!k||(a&&a.hand<.98))return
   // Another build has his lips elsewhere, and the shader knows only the standing one.
   const jaw=l.skeleton.getBoneByName('Jaw')!,by=n2.set(1.405,1.455,0).sub(l.lips)
-  for(const [j,b] of [[0,pose.face],[2,jaw.matrix]] as const){const m=basis.multiplyMatrices(pose.root,b).invert(),n=n1.copy(P.up).transformDirection(m);o.lies[j].set(n.x,n.y,n.z,1);n1.copy(P.at).addScaledVector(P.f,-.012).applyMatrix4(m).add(by);o.lies[j+1].set(n1.x,n1.y,n1.z,.105)}
+  for(const [j,b] of [[0,pose.face],[2,jaw.matrix]] as const){const m=basis.multiplyMatrices(pose.root,b).invert(),n=n1.copy(P.up).transformDirection(m);o.lies[j].set(n.x,n.y,n.z,1);n1.copy(P.at).addScaledVector(P.f,-.012).applyMatrix4(m).add(by);o.lies[j+1].set(n1.x,n1.y,n1.z,j?.060:.080)}
  }
  function drop(){const p=drops[next++%many];p.p.copy(hand).add(V((r()-.5)*.05,.0+.02*r(),(r()-.5)*.05)).addScaledVector(q.subVectors(trough,hand).setY(0).normalize(),.10);p.v.set((r()-.5)*.35,-.1,(r()-.5)*.35);p.land=place.floor+.06+.03*shown[1]}
  // Down for some mouthfuls, up again to chew and to see who is about.
@@ -174,7 +176,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const out=front.out.clone().transformDirection(look),by=V().subVectors(l.lips,V(1.405,1.455,0)),mouth=front.at.clone().add(by).applyMatrix4(look).addScaledVector(P.z,.012*a.lip[0]*(1-a.inside))
   // Round on the palm until its thin end lies before his mouth.
   const flat=out.clone().addScaledVector(P.up,-out.dot(P.up)).normalize(),turn=Math.atan2(-flat.dot(P.z),flat.dot(P.f)),yaw=mix(sweet==='carrot'?.32:.5,turn,sweet==='carrot'?.86*a.turn:.4*a.turn)
-  qa.setFromRotationMatrix(palm.matrix).multiply(qc.setFromAxisAngle(V(0,1,0),yaw)).multiply(qc.setFromAxisAngle(V(1,0,0),sweet==='peppermint'?0:a.roll+(sweet==='apple'?.5:0)));if(sweet==='apple')qa.multiply(qc.setFromAxisAngle(V(0,0,1),1.05-.5*a.roll))
+  qa.setFromRotationMatrix(palm.matrix).multiply(qc.setFromAxisAngle(V(0,1,0),yaw)).multiply(qc.setFromAxisAngle(V(1,0,0),sweet==='carrot'?a.roll:0));if(sweet==='apple')qa.multiply(qc.setFromAxisAngle(V(0,0,1),1.28-.45*a.roll))
   const rests=P.at.clone().add(from).addScaledVector(P.up,high).addScaledVector(P.z,a.shove).addScaledVector(P.f,-.004).addScaledVector(flat,.45*half*a.turn)
   qb.setFromRotationMatrix(basis.makeBasis(out,n2.crossVectors(P.z,out).normalize(),V().crossVectors(out,n2)));const w=ease(a.inside/.42);mouth.addScaledVector(out,half-(2*half+.030)*a.inside)
   g.matrix.compose(rests.lerp(mouth,w),qa.slerp(qb,sweet==='peppermint'?0:w),one);g.matrixWorldNeedsUpdate=true;arm.hand.under(1,w<.5?rests:undefined,high*.9)
