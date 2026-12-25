@@ -31,7 +31,7 @@ export function ringForm(m:Mood,s:Float32Array,free:number,version:number,field=
  const w=free*changeOf(s,version).share[3]*(events?leftAfter(s[0],events).body:1);if(!w)return
  const long=field?0:w*steady(s,LONG),short=w*steady(s,SHORT),round=w*turnForm(steady(s,4),steady(s,32)),hard=Math.abs(round),high=swingOf(s,free,version)*highOf(s)
  if(long){
-  m.neck-=.24*long;m.head+=.18*long;m.chest-=.030*long;m.up-=.055*long;m.pitch-=.012*long;m.tuck-=.060*long;m.arch-=.004*long
+  m.neck-=.24*long;m.head+=.18*long;m.chest-=.030*long;m.up-=.055*long;m.pitch-=.004*long;m.tuck-=.060*long;m.arch-=.004*long
   m.trail+=.11*long;m.under+=.040*long;m.ahead+=.030*long;m.crest-=.008*long;m.flag+=.40*long;m.nostril+=.25*long;m.mane+=.4*long
  }
  if(short){
@@ -46,12 +46,13 @@ export function ringForm(m:Mood,s:Float32Array,free:number,version:number,field=
 // away from the rider's hand on the ground of one round: the rein was a rubber band. A horse on contact keeps his mouth within a hand's reach
 // of one place between two fences, and what goes beyond that the head gives back. A degree of the head is .85 cm of rein and one of the neck
 // .3 (measured on four horses in 2694 moments). land is how long he has gone on the ground since the last fence. Not for one who fights the hand: there the rider has to give or lose him.
-const REACH=11,deg=180/Math.PI
+const REACH=9,deg=180/Math.PI
 export function onTheRein(m:Mood,s:Float32Array,free:number,version:number,land:number){
  if(study.off||version<since)return
  // The signs themselves go with free already, and what is left of them in the air lies within the rein.
- const w=smooth(3*free)*changeOf(s,version).share[3]*(1-smooth(steady(s,St.Against)*1.6))*smooth((land-.35)/.6);if(!w)return
- const far=(.85*m.head-.30*m.neck)*deg
+ const w=smooth(3*free)*changeOf(s,version).share[3]*(1-smooth(steady(s,St.Against)*1.6))*smooth((land-.2)/.55);if(!w)return
+ // A half halt takes the nose in and the neck up by itself as well (col in pair.ts), and a third of one is the rule on a course.
+ const held=steady(s,13)-.35,far=(.85*(m.head-.17*held)-.30*(m.neck+.071*held))*deg
  m.head+=w*(REACH*Math.tanh(far/REACH)-far)/.85/deg
 }
 // The first stride behind a fence. He comes down with the croup under him, and from there the hind legs push him on again: the loin closes
