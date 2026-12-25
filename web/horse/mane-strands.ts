@@ -147,8 +147,10 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
 // The colour of a lock at its root and end; what the sun has made of the hairs that lie outermost, and how many of them; and for a grey the
 // colours that lie side by side in it, white and slate.
 export type Dyes={at:(i:number,kind:number,x:number,y:number,z:number,r:()=>number)=>[T.Color,T.Color],rust?:T.Color,sunned?:number,mixed?:T.Color[]}
-export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyle,front:boolean,dyes:Dyes,grown=1){
- const {most,scale,air,hangs,joints}=styles[style],o=lay(horse,style,front,grown,marksFor(bodyOf(horse.skeleton))),{rows,n,crest}=o,knots=rows*(n+1)
+// few: a small machine. It gets the forelock alone, in a seventh of the strands with half the joints, because that hangs in the middle of
+// his face; what hangs from the crest stays the cut-out cards of hair.glb.
+export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyle,front:boolean,dyes:Dyes,grown=1,few=false){
+ const {scale,air,hangs}=styles[style],most=few?1050:styles[style].most,joints=few?[styles[style].joints[1],styles[style].joints[1]]:styles[style].joints,o=lay(horse,style,front,grown,marksFor(bodyOf(horse.skeleton))),{rows,n,crest}=o,knots=rows*(n+1)
  const wide=2*(n+1),data=new Float32Array(4*wide*rows),curves=new T.DataTexture(data,wide,rows,T.RGBAFormat,T.FloatType);curves.name='Mane curves'
  const eye={value:new T.Vector4()},r=rand(2203)
  // Colours by lock, the same for the ribbon and its strands.
@@ -161,9 +163,9 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const place=new Float32Array(4*count),shape=new Float32Array(4*count),root=new Float32Array(3*count),tip=new Float32Array(3*count)
   // A lock on the crest gets a full share, one of the forehead a little more, a stray a few.
   const weight:number[]=[];let sum=0
-  for(let i=0;i<rows;i++){sum+=o.own[4*i+3]===2?.10:o.own[4*i+3]===1?.80:1;weight.push(sum)}
+  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?.80:1;weight.push(sum)}
   for(let i=0;i<count;i++){
-   let lock=i
+   let lock=ribbon&&few?crest+i:i
    if(!ribbon){const w=r()*sum;lock=0;while(weight[lock]<w)lock++}
    const wild=!ribbon&&r()<.13?1:0,deep=2*r()-1,brush=style==='hogged'
    place.set([lock,ribbon?0:2*r()-1,ribbon?-.6:deep,r()],4*i)
@@ -181,7 +183,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   return g
  }
  const white=new T.Color(1,1,1),strand={curves:{value:curves as T.Texture},eye,last:n,scale}
- const ribbons=new T.Mesh(sheet(rows,true),hairMaterial({root:white,tip:white,own:true,cover:.40,strand:{...strand,ribbon:true}}))
+ const ribbons=new T.Mesh(sheet(few?styles[style].brow:rows,true),hairMaterial({root:white,tip:white,own:true,cover:.40,strand:{...strand,ribbon:true}}))
  const hairs=new T.Mesh(sheet(most,false),hairMaterial({root:white,tip:white,own:true,strand}))
  ribbons.name='Mane locks';hairs.name='Mane strands';hairs.userData.curves=data;ribbons.customDepthMaterial=strandDepth({...strand,ribbon:true})
  for(const m of [ribbons,hairs]){m.frustumCulled=false;m.receiveShadow=true;parent.add(m)}
@@ -195,9 +197,9 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  const look=(camera:T.Camera,o_:T.Object3D)=>{
   at.setFromMatrixPosition(camera.matrixWorld);mid.set(.8,1.9,.05).applyMatrix4(o_.matrixWorld)
   const narrow=camera.projectionMatrix.elements[5],far=at.distanceTo(mid)*3.2/narrow,brief=economy(false);economy(brief)
-  const share=brief?0:clip((13-far)/9.5)**1.3
+  const share=few?far<9?1:0:brief?0:clip((13-far)/9.5)**1.3
   at.applyMatrix4(back.copy(o_.matrixWorld).invert())
-  eye.value.set(at.x,at.y,at.z,(1/narrow/900)*(share>0?1/Math.sqrt(Math.max(.25,share)):1))
+  eye.value.set(at.x,at.y,at.z,(1/narrow/900)*(few?1.8:share>0?1/Math.sqrt(Math.max(.25,share)):1))
   return share
  }
  ribbons.onBeforeRender=(_r,_s,camera)=>{look(camera,ribbons)}
@@ -267,6 +269,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const gust=.55+.30*Math.sin(t*1.7)+.22*Math.sin(t*3.9+1),still=.055*gust*(1-.8*wet),blow=air*speed*speed*(1-.6*wet),pace=.85*o.pace/share()
   for(let i=0;i<rows;i++){
    const own=4*i,soft=o.own[own],drag=o.own[own+1],moment=o.own[own+2],kind=o.own[own+3],L=o.step[i],row=i*(n+1),r0=3*row,at=seat[i],at0=Math.floor(at),af=at-at0,front=kind===1
+   if(few&&!front)continue
    if(front)turn(i,M,0);else for(let q=0,a=9*at0,b=9*Math.min(crest-1,at0+1);q<9;q++)M[q]=turns[a+q]+(turns[b+q]-turns[a+q])*af
    // Which way is down, against where it was as the hair was laid.
    // On a crest that lies level nothing holds it up any more, and it falls to its side.
