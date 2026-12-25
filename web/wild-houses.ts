@@ -13,7 +13,7 @@ let cut:[T.Texture,T.Texture]|undefined
 export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
 // 20 to 29 belong to the carver's materials, see H in nature/crafted.ts.
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33}
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33,ivy:34}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -373,6 +373,16 @@ export function houseMaterial(warm:number){
     float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(6.,18.,d),v=(y+x*.34)*17.+(side>0.?.5:0.),id=floor(v),r1=h2(vec2(id,side+floor(at3.x*9.)+floor(at3.z*9.)*3.)),reach_=min(1.,.18+2.6*y)*pow(max(0.,1.-y),.62)*1.5*(.62+.48*r1),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
     float seed_=abs(fract(x*13.+r1*7.)-.5)*2.,wide_=mix(.46,.13+.25*seed_*(1.-t_*.6),near_);if(x>.030&&(x>reach_||f>wide_))discard;
     diffuseColor.rgb=tint*(.66+.60*r1)*(.74+.34*seed_*near_+.16*y);bump_=vec3((fract(v)-.5)*.6*near_,0.,1.);crev_=.6+.4*smoothstep(0.,.4,y);gloss_=.97;
+   }else if(l==34){
+    // Ivy on a wall: leaves with five points that lie over each other like tiles, each turned a little its own way, waxy,
+    // with pale veins. Towards the rim of the mat they thin out.
+    vec2 q=u*12.,base=floor(q);float top=-1.,near_=1.-smoothstep(9.,24.,d);vec3 leaf_=vec3(0.);vec2 lean_=vec2(0.);float who=0.,vein=0.;
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=base+vec2(i,j),id=c+floor(at3.xy*.7)*13.;float r1=h2(id),r2=h2(id+7.3),r3=h2(id+19.1);vec2 at_=c+.5+.55*(vec2(r1,r2)-.5);vec2 m_=at_/12.;if(min(min(m_.x,m_.y),1.-max(m_.x,m_.y))<.05+.13*r3)continue;
+     vec2 e=q-at_;float turn_=3.1416+(r2-.5)*1.9,cs=cos(turn_),sn=sin(turn_);e=mat2(cs,-sn,sn,cs)*e;e.y+=.16;float a=abs(atan(e.x,e.y)),len=length(e)/(.62+.34*r1);
+     float lobe=max(max(pow(max(0.,1.-a/.62),1.25),.80*pow(max(0.,1.-abs(a-1.12)/.60),1.25)),.52*pow(max(0.,1.-abs(a-2.15)/.70),1.2)),edge=.50+.50*lobe;
+     if(len<edge&&r3>top){top=r3;who=r1;lean_=(vec2(r2,r1)-.5)*.9+e*.35;float ray=min(min(a,abs(a-1.12)),abs(a-2.15))*len;vein=smoothstep(.055,.012,ray)*near_;leaf_=vec3(1.)*(.70+.55*len);}}
+    if(top<0.)discard;
+    diffuseColor.rgb=tint*(.55+.95*who)*leaf_*mix(vec3(1.),vec3(1.35,1.18,.80),step(.86,top))*(1.+.75*vein);bump_=vec3(lean_,1.);crev_=.45+.55*top;gloss_=.58;
    }else if(l==17){
     // Split willow, woven over and under upright stakes.
     float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));

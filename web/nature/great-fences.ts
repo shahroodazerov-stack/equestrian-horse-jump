@@ -119,7 +119,12 @@ const aqueduct=(s:Site,d:number)=>{
   k.box(-4.9+1.6,6.75,0,3.2,.55,1.05,L.rubble,R,0,.9)
   // Weather: black where water ran, ochre where the plaster was, plants in every joint.
   paint(k,f,(x,y,z,c)=>{const g=.62+.72*noise(x*1.9+2,y*2.4+z*3),run=max(0,noise(x*3.7,1.3)-.55)*max(0,y-2.5)*.55;return mix3(mix3(tone(c,g),[.10,.085,.065],min(.7,run)),[.050,.062,.030],max(0,min(.8,(.55-y)*1.3)))})
-  if(d)for(let i=0;i<of(d,0,60,210);i++){const u=s.q(),x=-4.8+6.6*u,y=6.0-3.9*s.q()*(1-u*.5),l=.16+.20*s.q(),e=s.q()<.75?1:-1;if(noise(x*1.1+9,y*.7)<.46)continue;const zz=e*(.80+.05*s.q());for(let j=0;j<3;j++){const a=s.q()*tau;k.tri([x,y,zz],[x+l*cos(a),y+l*sin(a),zz+e*.09],[x+l*cos(a+.9),y+l*sin(a+.9),zz+e*.04],L.plain,tone(ivy,.7+.9*s.q()))}}
+  // Ivy climbs both faces in mats that overlap, thick where it began and in tongues towards the top, and hangs over the broken edge.
+  if(d)for(let i=0;i<of(d,0,40,96);i++){
+   const u=s.q(),x=-4.8+6.5*u,y=5.9-3.7*s.q()*(1-u*.5),e=s.q()<.75?1:-1;if(noise(x*1.1+9,y*.7)<.44)continue
+   const w=(.42+.38*s.q())*of(d,1.5,1.35,1),h=w*(1+.35*s.q()),a=(s.q()-.5)*1.1,ca=cos(a),sa=sin(a),z=.790+.055*s.q(),out=.05+.07*s.q(),p=(i:number,j:number):P=>{const dx=i*w,dy=j*h;return [x+dx*ca-dy*sa,y+dx*sa+dy*ca,e*(z+(j<0?out:0)+(i?0:out*.6))]},c=tone(ivy,.75+.8*s.q())
+   for(const o of [-1,0]){const q=[p(o,-1),p(o+1,-1),p(o+1,1),p(o,1)] as const,v=[[(o+1)/2,0],[(o+2)/2,0],[(o+2)/2,1],[(o+1)/2,1]] as const;k.tri(q[0],q[1],q[2],L.ivy,c,[...v[0]],[...v[1]],[...v[2]]);k.tri(q[0],q[2],q[3],L.ivy,c,[...v[0]],[...v[2]],[...v[3]])}
+  }
   if(d>1)for(let i=0;i<36;i++)blades(k,-4.8+6.2*s.q(),6.25,(s.q()-.5)*1.2,.55,[.22,.23,.08],s.q,7)
  })
  for(const [x,z,w,e] of [[1.0,1.0,1.0,2],[9.4,.4,1.35,5],[8.4,-2.2,1.0,8]] as const)s.put(x,z,s.q()*3,k=>{stone(k,0,-.75,0,w,1.05,w*.8,R,e,0,.1,of(d,5,8,12))})

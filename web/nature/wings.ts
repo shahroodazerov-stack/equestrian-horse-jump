@@ -8,6 +8,7 @@ import {Kit,L,lathe,roof,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
 import {owl} from './carvings'
 import {deer} from './stag'
+import {sheafload} from './sheaves'
 import {H,form} from './crafted'
 import {limb,tone} from './place-kit'
 import type {More} from './props'
@@ -252,9 +253,10 @@ export const haywagon=(body:C=[.075,.155,.20],wheels:C=[.56,.135,.040],load:C=st
  s.put(1.92,-.15,s.side>0?.05:-.05,k=>{
   k.box(0,.86,0,3.0,.13,1.30,L.boards,dark);for(const e of [-1,1]){k.box(0,1.14,e*.68,3.05,.42,.06,L.boards,body);k.box(0,1.38,e*.71,3.15,.07,.09,L.boards,wheels);for(let i=0;i<5;i++)k.box(-1.3+i*.65,1.12,e*.725,.06,.5,.05,L.boards,wheels)}for(const e of [-1,1]){k.box(e*1.52,1.14,0,.06,.42,1.36,L.boards,body);for(const f of [-.5,-.17,.17,.5])k.beam([e*1.55,1.0,f],[e*1.95,2.55,f*1.15],.06,L.boards,fresh);for(const y of [1.6,2.1,2.5])k.beam([e*(1.55+.26*(y-1)),y,-.62],[e*(1.55+.26*(y-1)),y,.62],.05,L.boards,fresh)}
   for(const [x,r] of [[-1.05,.50],[1.0,.66]] as const)for(const e of [-1,1])wheel(k,x,r+.02,e*.84,r,wheels,10,.09);k.beam([-1.5,.6,0],[-2.05,.18,.1],.09,L.boards,dark)
-  hayload(k,1.86,1.10,1.14,3.30,s.side>0?3:8,load,s.low?300:3400)
+  // What is blue is lavender in sheaves, everything else loose hay.
+  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else hayload(k,1.86,1.10,1.14,3.30,s.side>0?3:8,load,s.low?300:3400)
   // A pole along the top holds it down, tied to the rack with rope in front and behind.
-  peeled(k,[-2.15,3.10,.04],[2.12,3.20,-.03],.055,s.side>0?4:6,[.33,.235,.140]);for(const e of [-1,1]){limb(k,[[e*2.05,3.12,.02],[e*2.10,2.5,.05],[e*1.98,1.55,.02]],.016,.016,k.far?3:6,[.36,.27,.15],.05,L.plain)}
+  if(load[2]<=load[1]){peeled(k,[-2.15,3.10,.04],[2.12,3.20,-.03],.055,s.side>0?4:6,[.33,.235,.140]);for(const e of [-1,1])limb(k,[[e*2.05,3.12,.02],[e*2.10,2.5,.05],[e*1.98,1.55,.02]],.016,.016,k.far?3:6,[.36,.27,.15],.05,L.plain)}
  })
 }
 // The apple store: a long roof carried right over the fence, sheds at both sides.
