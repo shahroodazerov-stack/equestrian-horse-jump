@@ -45,7 +45,14 @@ export const nookShader=`
   if(nookAt.w>0.){
    vec3 q=((p+n*1.1-nookAt.xyz)/nookAt.w+.5)/vec3(${nx}.,${ny}.,${nz}.);
    if(all(greaterThan(q.xz,vec2(0.)))&&all(lessThan(q.xz,vec2(1.)))&&q.y<1.)
-    k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,texture(nookSky,max(q,vec3(0.)).xzy).r));
+    {
+     // A wall hides half of the sky itself, and that half never lit it: the probe is read along its normal.
+     float sky_=min(1.,texture(nookSky,max(q,vec3(0.)).xzy).r*(1.75-.75*smoothstep(.15,.45,abs(n.y))));
+     k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,sky_));
+     // Nothing was counted above the block and beside it. It ends softly, or every tall house shows a level line.
+     vec2 rim_=min(q.xz,1.-q.xz)*vec2(${(nx*step).toFixed(1)},${(nz*step).toFixed(1)});
+     k=mix(k,1.,max(smoothstep(mix(.42,.84,smoothstep(.1,.5,-n.y)),.97,q.y),1.-smoothstep(0.,9.,min(rim_.x,rim_.y))));
+    }
   }
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){

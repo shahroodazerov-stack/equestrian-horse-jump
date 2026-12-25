@@ -9,6 +9,7 @@ import {home as hook,type Spot} from '../light/places'
 import {moods} from '../light/moods'
 import {horizonColour,type Plate,type Rig} from '../photo-sky'
 import {outside,type Outside} from '../yard/barn/meadow-set'
+import {sets} from '../yard/barn/hour'
 
 export type Stabled={look:Horse,body?:Readonly<Build>,name:string,away?:boolean}
 // `horses` are those of the yard, `out` the number of the one that is ridden now.
@@ -26,19 +27,25 @@ export function daylightAtHome():Outside{
  if(last?.key!==key)last={key,o:outside({at,wet},week,seed)}
  return last!.o
 }
+// Somebody has switched the lamps on: late in the day, and on a dark winter morning.
+export const lampsOn=()=>{const {at,week,wet}=nowAtHome(),set=sets(((week%52)+52)%52),{cold}=daylightAtHome();return at>set-.95||cold>.4&&wet>.3&&(at<9.6||at>14.4)||cold>.4&&at<8.3}
 // Another hour, or another horse out of its box, and the ring is built again.
 export const asItWas=()=>{const {at,wet,week,seed,horses,out}=held;return [at.toFixed(2),wet,week,seed,out,...horses.map(h=>h.name+h.away)].join()}
 // The row that lights the ring, in the words of web/light/places.ts.
 hook.spot=(_:Course):Spot=>{
  const o=daylightAtHome(),{rig,plate,mood}=o.sky,{x,y,z}=o.sun,grey=o.kind==='grey',dawn=o.kind==='dawn'
  return {plate,sun:[Math.atan2(x,-z)*180/Math.PI,Math.asin(y)*180/Math.PI],rig,clouds:false,row:mood in moods?mood:'late',
-  damp:grey?.42:dawn?.34:o.kind==='evening'?.10:.16,sand:[.83,.915,1.06],...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
+  damp:grey?.42+.22*o.wet*Number(o.cold>.4):dawn?.34:o.kind==='evening'?.10:.16,sand:grey&&o.cold>.4?[.57,.56,.545]:[.75,.745,.72],...(grey&&o.cold>.4?{mood:{open:1.12,contrast:1.16}}:{}),...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
 }
 // The colour of the air between here and the hills.
 export function airAt(plate:Plate,rig:Rig,o:Outside){
  const air=plate.image?horizonColour(plate,rig.sky):new T.Color(.62,.60,.54);if(o.low&&rig.disc)air.lerp(new T.Color(...rig.tint).multiplyScalar(air.g*1.1),.30)
  if(o.kind==='winter')air.multiplyScalar(.70)
- return air
+ return air.multiplyScalar(murk(o))
 }
+// A wet day in January has a sky like the inside of a tin, and the wood stands in its own
+// breath. How much of the light above is left when one looks at it, and the haze.
+export const murk=(o:Outside)=>o.kind==='grey'?1-.46*Math.min(1,o.cold*1.25):1
+export const hazeAt=(o:Outside)=>o.sky.rig.haze*(o.kind==='grey'?1+.45*o.cold:o.kind==='winter'?1.9:1)
 // What a horse sees above the rail: the wood on the left, the open hills on the right.
 export const treeLine=(x:number,z:number)=>{const u=(Math.atan2(z,x)/(2*Math.PI)+1)%1;return (u<.5?20:u<.62?20-(u-.5)*125:u>.96?12:4)*Math.PI/180}

@@ -3,7 +3,7 @@
 // with one material, so that timber, brick, brass and canvas cost one draw.
 import * as T from 'three'
 import {eased} from '../wear'
-import {lived} from './wear'
+import {lived,years} from './wear'
 import {fenceDepth,fenceFeet} from '../fence-depth'
 import {rand} from '../mesh'
 import {picture} from '../view/textures'
@@ -30,6 +30,10 @@ export const painted=(c:number,o:Partial<Mat>={})=>M('paint',c,{rough:.42,wear:.
 export const iron=(c:number,o:Partial<Mat>={})=>M('iron',c,{rough:.36,metal:.1,wear:.3,...o})
 export const gilt=(o:Partial<Mat>={})=>M('brass',0xd9a441,{rough:.27,metal:1,wear:.1,...o})
 export const lamp=(c:number,glow=2,o:Partial<Mat>={})=>M('glaze',c,{rough:.5,glow,...o})
+// Still water in a tray under a fence. Its uv are metres from the middle of the front plane, and
+// where metal has its share and a lamp its light it carries what the mirror needs: how many
+// poles hang how high, how far back the other plane is, how wide the fence, and their paint.
+export const pool=(rails:number,level:number,spread:number,width:number,a:number,b:number):Partial<Mat>=>{const c=(v:number)=>(v>>20&15)*256+(v>>12&15)*16+(v>>4&15),n=(v:number,most:number)=>Math.max(0,Math.min(most,Math.round(v)));return {rough:.008,metal:n(rails,7)+8*n(level*100,255)+2048*n(spread*100,255)+524288*n(width*5,31),glow:c(a)+4096*c(b)}}
 
 // One sheet for all surfaces, shared by every ring.
 // Before they are loaded each layer shows the mean of its photograph.
@@ -50,7 +54,9 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
    uniform sampler2DArray craftA,craftB;uniform vec3 soil;${art?'uniform sampler2D art;':''}
    varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;
-   float craftRough;vec2 craftBump;`)
+   float craftRough,pool_;vec2 craftBump;
+   vec2 knock_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+   vec3 paint_(float c){return pow(vec3(floor(c/256.),mod(floor(c/16.),16.),mod(c,16.))/15.,vec3(2.2));}`)
    .replace('#include <map_fragment>',`
     float layer=floor(vSurf.x+.001),used=clamp((vSurf.x-layer)*1.02,0.,1.);bool drawn=layer>${ART-1}.;
     vec3 an=abs(vAtN);vec2 wuv=an.y>.7?vAt.xz:an.x>an.z?vAt.zy:vAt.xy;
@@ -59,9 +65,18 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     craftBump=fine.xy*2.-1.;craftRough=vSurf.y<0.?fine.z:clamp(vSurf.y+(fine.z-.5)*.35,.04,1.);
     // Water and glass: no soil sticks to them and nothing dulls them.
     float clean=step(0.,vSurf.y)*step(vSurf.y,.032);craftRough=mix(craftRough,.05,clean);
+    pool_=step(0.,vSurf.y)*step(vSurf.y,.012);if(pool_>.5)tile=vec3(${surfaces.glaze.slice(2).join()});
     diffuseColor.rgb=tile;`)
    .replace('#include <color_fragment>',`#include <color_fragment>
-   ${low?'':`{
+   if(pool_>.5){
+    // The painted bottom, a hand under the surface: worn to the sheet where hooves and the
+    // shovel went, silt in its hollows, and on the water itself dust in long islands.
+    vec3 p1=texture(craftB,vec3(vCraft*.37+.23,${WEAR}.)).rgb,p2=texture(craftB,vec3(vCraft.yx*1.31+.61,${WEAR}.)).rgb;
+    float bald=smoothstep(.66,.86,p1.g*.7+p2.g*.4+.12*used),silt=smoothstep(.22,.86,p1.b*.55+p2.b*.45+.08*used);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2))),.22)*(.60+.24*p2.b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.14,.135),bald*.35);diffuseColor.rgb=mix(diffuseColor.rgb,soil*.40,silt*(.27+.40*used));
+    float film=smoothstep(.56,.80,texture(craftB,vec3(vCraft*vec2(.21,.63)+.4,${WEAR}.)).b*.7+p2.g*.3);diffuseColor.rgb+=soil*.05*film;craftRough=.05+.12*film;
+   }
+   ${low?'':`else{
     vec3 w=texture(craftB,vec3(wuv*.93+.17,${WEAR}.)).rgb,wide=texture(craftB,vec3(wuv.yx*vec2(.31,.23)+.37,${WEAR}.)).rgb;
     vec3 bent=fwidth(normalize(vAtN)),step_=fwidth(vAt);
     // Edges that people, poles and hooves knock against lose their paint first.
@@ -78,21 +93,59 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     float run=texture(craftB,vec3(wuv*vec2(1.7,.11)+.6,${WEAR}.)).b,dust=smoothstep(.40,.80,wide.b*.6+w.b*.4)*(.25+.75*used);
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
-    float mud=smoothstep(.50,.88,w.b*.45+w.g*.35+exp(-max(vAt.y,0.)*mix(7.6,3.9,used))*.74);
+    float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
     mud*=1.-clean;
-    diffuseColor.rgb=mix(diffuseColor.rgb,soil,mud*.66);
+    if(coat&&clean<.5){
+     float px=length(step_)*.6;
+     // A pole that comes down takes a chip with it, longer than high, to the wood or to the coat before.
+     vec2 g=wuv*vec2(4.3,6.4)+7.3,c=floor(g),h=knock_(c),d=g-c-.5-(h-.5)*.5;float t=(h.x-.5)*1.3,one=fract(h.x*37.+h.y*17.),size=mix(.05,.24,one*one);d=vec2(d.x*cos(t)-d.y*sin(t),d.x*sin(t)+d.y*cos(t))*vec2(.50,1.7);
+     float hit=step(fract(one*7.3),.05+.62*used)*(1.-smoothstep(size*.72,size,length(d)+(w.r-.5)*.30+(w.b-.4)*.16))*smoothstep(.12,.34,vAt.y)*(1.-smoothstep(1.35,1.6,vAt.y));
+     // Where it lay and slid the coat is rubbed thin along the grain.
+     float rub=smoothstep(.54,.70,texture(craftB,vec3(wuv*vec2(.21,.83)+.71,${WEAR}.)).b*.72+w.r*.34)*used*(1.-up);
+     vec3 under=fract(h.y*9.)>.55?vec3(.50,.49,.45):vec3(.33,.25,.165);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lum),diffuseColor.rgb,.55)*1.10+.025,rub*.62);
+     diffuseColor.rgb=mix(diffuseColor.rgb,under*(.8+.4*w.r),hit*min(.92,.45+.8*used));craftRough=max(craftRough,.75*hit);
+     // Rain throws the ring up to the knee: drops that ran a little before they dried.
+     vec2 q=wuv*vec2(46.,31.),e=floor(q),k=knock_(e+3.7),o=q-e-.5-(k-.5)*.5;float drop=step(k.x*.96+.02,(exp(-max(vAt.y,0.)*8.5)-.055)*(.35+.9*used)*(.5+wide.b))*(1.-smoothstep(.16,.30,length(o*vec2(1.,.62))))*(1.-smoothstep(.006,.014,px));
+     mud=max(mud,drop*1.2);
+    }
+    diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.72+.5*w.b),mud*.70);
     craftRough=clamp(craftRough+(.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip)*(1.-clean),.04,1.);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=craftRough;')
-   .replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.z;')
+   .replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.z*(1.-pool_);')
    .replace('#include <normal_fragment_maps>',low?'':`
    {
     vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vCraft),s1=dFdy(vCraft);
     vec3 a=cross(q1,normal),b=cross(normal,q0),tx=a*s0.x+b*s1.x,ty=a*s0.y+b*s1.y;
-    float det=max(dot(tx,tx),dot(ty,ty)),k=det==0.||drawn?0.:inversesqrt(det);
+    float det=max(dot(tx,tx),dot(ty,ty)),k=det==0.||drawn?0.:inversesqrt(det)*(1.-pool_);
     normal=normalize(normal+(tx*craftBump.x+ty*craftBump.y)*k*(gl_FrontFacing?1.:-1.));
    }`)
-   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vSurf.w;')
+   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vSurf.w*(1.-pool_);')
+   .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+   {
+    // A flat mirror. The sky is in the probe; of what hangs over it the poles are reckoned
+    // here, each a round bar in the plane of the fence, with the paint it has. The probe has no
+    // stand and no hedge in it: held down, or a tray is a white sheet and nobody sees a bottom.
+    vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vCraft),s1=dFdy(vCraft);
+    if(pool_>.5){
+     vec3 N=normalize(vNormal),a=cross(q1,N),b=cross(N,q0),U=normalize(a*s0.x+b*s1.x+1e-9),W=normalize(a*s0.y+b*s1.y+1e-9),V=normalize(vViewPosition);
+     vec2 breath=vec2(sin(vCraft.x*19.+vCraft.y*7.)+.6*sin(vCraft.x*43.-vCraft.y*29.),sin(vCraft.y*23.-vCraft.x*5.)+.5*sin(vCraft.y*51.+vCraft.x*17.))*.0045;
+     vec3 R=reflect(-V,normalize(N+U*breath.x+W*breath.y)),r=vec3(dot(R,U),max(.001,dot(R,N)),dot(R,W)),seen=vec3(0.);
+     float rails=mod(vSurf.z,8.),top=mod(floor(vSurf.z/8.),256.)*.01,back=mod(floor(vSurf.z/2048.),256.)*.01,wide=floor(vSurf.z/524288.)*.2,cover=0.,l=length(r.yz);
+     vec3 one=paint_(mod(vSurf.w,4096.)),two=paint_(floor(vSurf.w/4096.));
+     for(int i=0;i<6;i++){
+      bool far_=i==5;if(!far_&&float(i)>=rails||far_&&back<.1)continue;
+      vec2 to=far_?vec2(top+.07,-back-vCraft.y):vec2(top-.305*float(i)-.04,-vCraft.y);float t=dot(to,r.yz)/(l*l),off=abs(to.x*r.z-to.y*r.y)/l,x=vCraft.x+r.x*t,soft=.004+fwidth(off)*.8;
+      float on=t>0.?(1.-smoothstep(.051-soft,.051+soft,off))*step(abs(x),wide*.5+.06):0.;if(on<=cover)continue;
+      float k=abs(x)/wide*9.;cover=on;seen=mix(one,two,step(.5,fract(k*.5+.25)))*mix(.55,1.,smoothstep(-.05,.05,to.x*r.z-to.y*r.y));
+     }
+     float facing=clamp(dot(N,V),0.,1.),f=.02+.98*pow(1.-facing,5.);
+     vec3 day=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));
+     reflectedLight.directDiffuse*=1.-f;reflectedLight.indirectDiffuse*=1.-f;
+     vec3 sky=reflectedLight.indirectSpecular;sky*=(1.45-.7*saturate((craftRough-.05)*8.))/(1.+5.*max(sky.r,max(sky.g,sky.b)));reflectedLight.indirectSpecular=mix(sky,seen*day*.62*f,cover);reflectedLight.directSpecular*=1.-cover;
+    }
+   }`)
  }
  m.customProgramCacheKey=()=>'craft'+Number(low)+Number(!!art)
  return m
@@ -180,6 +233,11 @@ export class Craft{
  geo(mat:Mat,g:T.BufferGeometry){
   const p=g.attributes.position.array,q=g.attributes.normal.array
   this.raw(mat,p,q,g.index?g.index.array:Array.from({length:p.length/3},(_,i)=>i));g.dispose()
+  // Forty summers bleach a painted board from above, and the hose never reaches its foot.
+  if(mat.s==='paint'&&!mat.art&&!mat.glow&&mat.wear!==0){
+   let lo=1e9,hi=-1e9;for(let i=1;i<p.length;i+=3){lo=min(lo,p[i]);hi=max(hi,p[i])}if(hi-lo<.10)return
+   const a=years(),from=this.col.length-p.length;for(let i=0;i<p.length;i+=3){const t=(p[i+1]-lo)/(hi-lo),c=this.col,o=from+i,l=c[o]*.3+c[o+1]*.59+c[o+2]*.11,f=.30*a*t*t,k=1-(.05+.13*a)*(1-t)**2+.05*a*t;for(let e=0;e<3;e++)c[o+e]=(c[o+e]*(1-f)+l*1.12*f)*k}
+  }
  }
  box(mat:Mat,x:number,y:number,z:number,w:number,h:number,d:number,{b,rx=0,ry=0,rz=0}:BoxOptions={}){
   this.in(x,y,z,()=>{
