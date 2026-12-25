@@ -42,6 +42,10 @@ export const place={
  // pale line runs round the face, and nothing under the peak, which hides the lamps from the brow.
  faceGleam:{value:1}
 }
+// A soft lamp beside a lens that is close to the pair, see web/show/soft.ts: the way to it, and
+// what falls on a surface that looks into it. It is for the pair alone, so nothing behind it turns pale.
+export const lamp={to:new T.Vector3(0,1,0),much:0}
+const warm=new T.Vector3(1.04,1,.94)
 const texel=.1875
 // Share of the light behind him that the fibres at his outline hand on.
 const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.36'}
@@ -335,6 +339,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   place.shadowTurn.value.set(dx/l,dz/l)
   place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
   harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now*kept)
+  if(lamp.much){const {x,y,z}=lamp.to,c=place.around.value,lean=lamp.much/4.093;[lamp.much/3.545,lean*y,lean*z,lean*x].forEach((k,i)=>c[i].addScaledVector(warm,k))}
   place.faceGleam.value=scene.userData.gleam as number??1
   const {x:ax,y:ay,z:az}=sun.position,{x:bx,y:by,z:bz}=sun.target.position,above=lum(up)*now,ahead=lum(beam)*max(0,ay-by)/(Math.hypot(ax-bx,ay-by,az-bz)||1)
   place.evenSky.value=smooth(.27,.50,above/(above+ahead+1e-4))*smooth(.6,1.4,above)

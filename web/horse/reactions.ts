@@ -28,6 +28,7 @@ import {clip} from '../mesh'
 import type {Form,Shape} from './jump-form'
 import type {Style} from './style-table'
 import {Happens as H,St,type Detail} from '../../content/ride-events'
+import {steady} from './gait-change'
 import type {Course} from '../../content/courses'
 import {since as strides} from '../jump/landing'
 import {halt,hangs,type Halt} from '../jump/stop'
@@ -59,6 +60,8 @@ export type Mood=Shape&{
  still:number    // he holds the tail where he carries it, 1 is a tail that does not swing by itself
  mane:number     // how much more the mane goes with the stride, as a share
  rest:number[]   // a hind foot rests on its toe, left and right. Standing only
+ picks:number[]  // each foot picked up on the spot and put down again, 1 is a good hand high. Standing only
+ reaches:number[]// metres that it is held forward meanwhile: he scrapes
  crest:number    // metres the middle of the neck arches up; below 0 the throat stands out
  under:number    // metres the hind foot is carried on farther in the swing
  trail:number    // metres it drags out behind him after it has left the ground
@@ -71,7 +74,7 @@ export type Mood=Shape&{
  bounce:number   // how much more the trunk goes up and down, as bounce in style-table.ts
 }
 export const blank=():Mood=>({pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0,lift:0,
- up:0,bank:0,aside:0,ahead:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,open:0,still:0,trail:0,mane:0,rest:[0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
+ up:0,bank:0,aside:0,ahead:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,open:0,still:0,trail:0,mane:0,rest:[0,0],picks:[0,0,0,0],reaches:[0,0,0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
 export const calm:Readonly<Mood>=Object.freeze(blank())
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -190,7 +193,7 @@ export function state(t:number,empty:number,hot:number,hand=.3):Part{
 }
 
 // ---- What is going on now ----------------------------------------------------------
-const lists=['ears','curl','rest'] as const
+const lists=['ears','curl','rest','picks','reaches'] as const
 export function add(m:Mood,p:Part,w=1){
  if(w)for(const k in p){
   const v=p[k as keyof Mood]
@@ -214,13 +217,13 @@ const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.
 // From the events of a ride and the tick. s is its state, of which only rides from
 // revision 22 on tell of a look, of strength and of heat.
 export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revision:number,clock=tick/120,alive?:(m:Mood,free:number)=>void):Readonly<Mood>{
- const m=blank(),now=revision>=22;let any=false,landed=Infinity,looked:Told|undefined
+ const m=blank(),now=revision>=22;let any=false,landed=Infinity,looked:Told|undefined,before:Told|undefined
  // The latest of each kind and limb is enough: what is older has faded.
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],t=(tick-e.tick)/120
   if(t<0)continue
   if(e.type===H.Landing&&landed===Infinity)landed=t
-  if(e.type===H.Look&&!looked)looked=e
+  if(e.type===H.Look){if(!looked)looked=e;else before??=e}
   if(t>12)break
   if(t>(lasts[e.type]??0))continue
   const v=e.value??0,side=e.side??0,limb=e.limb??-1
@@ -239,9 +242,14 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
  // Over a fence every neck does the same: what stays is taken off and comes back.
  const free=s[19]>=0?1-smooth(s[19]/.23):smooth(landed/.42)
  if(now){
-  const how=s[St.LookHow]
-  if(how>0&&free>0){add(m,look(looked?(tick-looked.tick)/120:9,how,looked?.value??how),free);any=true}
-  const empty=clip((.46-s[St.Tank])/.34),hot=clip((s[St.Heat]-.40)/.45)
+  // The core has often done with a small thing before he has: the start in his neck takes three quarters of a second, whatever it was.
+  const how=s[St.LookHow],since=looked?(tick-looked.tick)/120:9
+  if((how>0||revision>=26&&since<.9)&&free>0){
+   // He has not done with the one thing when he sees the next: his neck comes away from the first while it goes to the second.
+   const on=revision>=26&&before&&since<.3?smooth(since/.3):1;any=true
+   add(m,look(since,how,looked?.value??how),free*on);if(on<1)add(m,look((tick-before!.tick)/120,how,before!.value??how),free*(1-on))
+  }
+  const empty=clip((.46-s[St.Tank])/.34),hot=clip(((revision>=26?steady(s,St.Heat):s[St.Heat])-.40)/.45)
   if(empty||hot){add(m,state(clock,empty,hot,s[St.Hand]),free);m.heave=Math.max(m.heave,smooth(empty));any=true}
  }
  if(alive){alive(m,free);any=true}
@@ -255,7 +263,8 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
 // told is the ride on the picture, for the rider's side of its events. fallen says where in
 // the world a rider who has come off is, and for how many seconds: for cameras and light.
-// changed is the time since the canter last changed its lead, in seconds, earlier since the change before that one. went is the last
+// changed is the time since the canter last changed its lead, in seconds, earlier since the change before that one.
+// opens is how far his rider opens the hand on one side over a fence, -1 to the left to 1. went is the last
 // tick at which he was seen going (life.ts).
 export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
 // back is how the place under the saddle moves with the stride, filled in by every pose: rise up,
@@ -266,7 +275,9 @@ export type Back={rise:number,push:number,roll:number,side:number,turn:number,ac
 // The rider on foot beside the horse: his joints in the world, where the irons hang, where he
 // holds each rein, and what his face does. See web/career/last/afoot.ts.
 export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,touched?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+// How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
+export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

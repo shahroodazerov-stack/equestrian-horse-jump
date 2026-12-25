@@ -61,6 +61,8 @@ for(const still of [false,true]){
  const all=20*60*30;if(process.env.SHOW)console.log({k:herd.map(a=>a.k.toFixed(3)),still,near,close,lost,when,eats:eats.map(n=>(n/all).toFixed(2)),fast:fast.map(n=>(n/30).toFixed(0)),said:[...new Set(said)]})
  assert.ok(near>.8,'through each other: '+close+' '+near);assert.ok(lost<16,'the foal was left '+lost+' '+when);eats.forEach((n,i)=>assert.ok(n/all>(i===1?.08:.3),five[i].id+' eats '+n/all));if(still)assert.equal(fast.reduce((a,b)=>a+b),0,'nobody runs in a still field');else assert.ok(fast[1]>0&&fast[2]>0,'the young ones play')
  // A hand is held out: trust comes, distrust looks and goes on eating.
- herd[4].g.trust=.2;assert.equal(herd[4].call(new Vector3(0,1.6,8),new Vector3(0,1.1,7),new Vector3(0,0,6)),false);assert.equal(herd[4].s.doing,'stare')
+ herd[4].go('graze');herd[4].g.trust=.2;assert.equal(herd[4].call(new Vector3(0,1.6,8),new Vector3(0,1.1,7),new Vector3(0,0,6)),false);assert.equal(herd[4].s.doing,'stare')
+ // Whoever lies in the grass lifts its head for a hand, and stays down.
+ herd[0].go('rest');for(let i=0;i<300;i++)herd[0].tick(1/30);assert.equal(herd[0].call(new Vector3(0,1.6,8),new Vector3(0,1.1,7),new Vector3(0,0,6)),false);assert.equal(herd[0].s.doing,'rest');assert.ok(herd[0].s.wary<.1&&herd[0].s.down>.99)
 }
 console.log('field ok')

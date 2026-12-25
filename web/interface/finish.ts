@@ -6,23 +6,29 @@
 import {arrive,since} from '../show/away'
 import {skillOf} from '../../content/exercises'
 import {atHome} from '../../content/home'
-import type {Course} from '../../content/courses'
+import {label,type Course} from '../../content/courses'
+import {Happens} from '../../content/ride-events'
 import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
 import {ranked} from '../show'
 import {announce} from '../ui'
-import {entryName} from '../app/format'
+import {clocked,entrant,entryName} from '../app/format'
 import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
 import {roundRows,type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
+import {testField} from './test-words'
 import {free} from './lens'
+import {acrossWords,boardAcross,isAcross,starters,type Home} from './across'
+import {strength} from './level-page'
+import {practised} from './offer'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
 // back to you first, and the trainer says who has won. After the country a crane goes up.
-export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:c.land?8.8:5.8
+export const comes=(c:Course)=>guestIn(c)&&!clocked()?6.6:atHome(c)?2.5:c.land?8.8:5.8
+export const ridersAcross=(c:Course)=>starters(c,app.disk.career?.season??1,strength())
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{
@@ -34,7 +40,16 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
  if(q){
   return {open:!q.ended,points:true,...(q.id==='dress'?{high:true}:{}),rows:roundRows(q,entryName(app.course,app.horse))}
  }
+ // Across country against the riders of the ring.
+ const c=app.course,ride=app.lastResult
+ if(isAcross(c)&&!app.rehearsal&&ride&&!practised(ride)){
+  const p=entrant(),{status,score,time}=ride.result,stop=ride.events.find(e=>e.type===Happens.Refusal)
+  const rows:Home[]=[...ridersAcross(c),{name:p.name,team:p.team,horse:entryName(c,app.horse),faults:score,time,you:true,...(status===1?{}:{out:true})}]
+  return {open:false,near:status===1?acrossWords(c,rows,stop?label(c.g[stop.index]):''):'',rows:boardAcross(c,rows,s=>timeOf(c,s))}
+ }
  // The one who can still pass you is seen first: until then nobody names a place.
+ // A test on its own is ridden against eleven others.
+ if(app.course.mode===1&&app.lastResult?.result.status===1){const p=entrant();return {open:false,points:true,high:true,rows:testField(app.course,app.horse,{name:p.name,team:p.team,horse:entryName(app.course,app.horse),score:app.lastResult.result.score})}}
  if(app.course.entry)return held()?undefined:ownStanding(own??career.after())
 }
 // The table the career shows on its own page. Two columns count: the faults of

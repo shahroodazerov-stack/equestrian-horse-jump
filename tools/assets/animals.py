@@ -24,7 +24,8 @@ def melt(ds, k):
 
 def both(a, b, ra, rb, part, k=1.): return [((a[0], a[1], s * a[2]), (b[0], b[1], s * b[2]), ra, rb, part, k) for s in (1, -1)]
 
-# Parts: 0 coat, 1 face, 2 muzzle, 3 lower leg, 4 hoof or horn, 5 udder, 6 ear, 7 tail, 8 antler (of a buck, left out for a doe)
+# Parts: 0 coat, 1 face, 2 muzzle, 3 lower leg, 4 hoof or horn, 5 udder, 6 ear, 7 tail, 8 antler (of a buck, left out for a doe),
+# 9 the broad antler of a fallow buck: a round beam with two tines that opens into a hand with points along its hinder edge
 # Joints of the standing animal, in metres, nose towards +x: neck, middle of the neck, poll, muzzle, dock, tip of
 # the tail, then the hind and the fore leg on one side: hip, stifle, hock, fetlock, toe / shoulder, elbow, knee, fetlock, toe.
 joints = {
@@ -82,6 +83,24 @@ def deer(J):
         for i in range(4): A += [(p[i], p[i + 1], .023 - .0025 * i, .021 - .0028 * i, 8, .08)]
         for i, (dx, dy, dz) in enumerate(((.20, .09, .02), (.19, .11, .04), (.14, .15, .05), (-.05, .15, .09))): A += [(p[i] + np.array([0, .02, 0]), p[i] + np.array([dx, dy + .02, s * dz]), .017, .007, 8, .08)]
     return B, .055, (.38, .55), A
+
+def palms(J, fine):
+    h0, h1 = map(three, J['neck'][2:]); u = (h1 - h0) / np.linalg.norm(h1 - h0); w = np.array([-u[1], u[0], 0]); V, F = [], []
+    def tube(points, radii, k):
+        at = len(V)
+        for i, (p, r) in enumerate(zip(points, radii)):
+            d = points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]; d = d / np.linalg.norm(d); a = np.cross(d, (.3, .1, 1.)); a /= np.linalg.norm(a); b = np.cross(d, a)
+            for j in range(k): c = 2 * np.pi * j / k; V.append(p + r * (a * np.cos(c) + b * np.sin(c)))
+        for i in range(len(points) - 1):
+            for j in range(k): p, q = at + i * k + j, at + i * k + (j + 1) % k; F.extend([(p, q, q + k), (p, q + k, p + k)])
+    for s in (1, -1):
+        v = lambda x, y, z: np.array([x, y, s * z]); b = h0 + w * .055 - u * .02 + v(0, 0, .036)
+        beam = [b, b + v(-.085, .075, .055), b + v(-.155, .195, .115), b + v(-.165, .33, .150)]; k = 5 if fine else 3; tube(beam if fine else beam[::3], (.021, .018, .016, .021) if fine else (.022, .020), k)
+        if fine: tube([b + v(-.01, .015, .006), b + v(.085, .035, .035), b + v(.150, .125, .055)], (.013, .010, .003), 4); tube([beam[2], beam[2] + v(.085, .035, .02), beam[2] + v(.140, .125, .03)], (.012, .009, .003), 4)
+        up, back = v(-.12, .95, .20), v(-.72, -.10, .62); edge = [(-.02, .018), (.12, .032), (.26, .046), (.40, .040), (.535, -.012), (.480, -.040), (.508, -.092), (.425, -.082), (.435, -.142), (.345, -.105), (.335, -.172), (.255, -.112), (.228, -.176), (.160, -.090), (.060, -.045), (-.02, -.020)] if fine else [(-.02, .018), (.24, .050), (.50, .010), (.45, -.11), (.24, -.165), (.05, -.05)]
+        i0 = len(V); n = np.cross(up, back); n = n / np.linalg.norm(n); V.extend([beam[3] + up * .21 - back * -.045 + n * .011, beam[3] + up * .21 - back * -.045 - n * .011]); V.extend([beam[3] + up * a - back * c for a, c in edge]); m = len(edge)
+        for j in range(m): p, q = i0 + 2 + j, i0 + 2 + (j + 1) % m; F.extend([(i0, p, q), (i0 + 1, q, p)])
+    V, F = np.array(V), np.array(F); return V, F
 
 def noise(P, f, seed):
     q = P * f + seed; i = np.floor(q).astype('i8'); t = q - i; t = t * t * (3 - 2 * t); r = 0
@@ -173,6 +192,12 @@ def poses(kind, J):
         # Diagonal pairs with a high knee, then the bound: down on one foreleg and the other, hind legs far under, a push and a long flight.
         for i in range(8): P[f'trot{i}'] = gait(J, i / 8, 2.3, (0, .5, .5, 0), (.36, .36), (.13, .17), (.02, .06, .10), (-.015, 0, 0, .022, .17), (.015, .1), (0, .03, .2), ((.10, .02, 0), (.08, .02, .2), (-.12, .02, .1)), (-1.7, .1))
         for i in range(10): P[f'run{i}'] = gait(J, i / 10, 6.0, (.41, .47, 0, .11), (.150, .145), (.15, .20), (.10, .02, .30), (-.02, .155, .80, .035, .82), (.17, .63), (.06, .30, .36), ((-.22, .16, .10), (-.10, .10, .15), (.22, -.14, .12)), (-2.35, .25))
+        # Over a fence: off both hind legs with the knees up, stretched, everything folded at the top, reaching down, hind legs drawn up under the belly.
+        # The body stays where it is, whoever draws it lifts it along its arc. First and last picture have their feet on the ground.
+        for i, (pitch, arch, neck, tail, hind, hind2, fore, fore2) in enumerate((
+            (.34, -.06, (-.10, -.02, .02), -2.2, (-1.00, .13), (-.90, .13), (.52, .70), (.40, .60)), (.24, -.12, (-.12, -.04, .02), -2.4, (-1.24, .46), (-1.16, .38), (.54, .74), (.44, .67)),
+            (.05, -.05, (-.10, -.04, .04), -2.5, (-1.08, .74), (-.98, .70), (.62, .68), (.54, .62)), (-.10, .14, (.00, .00, -.02), -2.5, (-.72, .70), (-.62, .66), (.92, .52), (.80, .42)),
+            (-.22, .24, (.12, .06, -.10), -2.3, (-.50, .60), (-.40, .56), (.86, .20), (.72, .14)))): P[f'leap{i}'] = pose(J, pitch=pitch, arch=arch, neck=neck, tail=tail, feet=(hind, hind2, fore, fore2), fold=((-.45, .9),) * 2 + ((-.35, .9),) * 2)
         return P, {'trot': 2.3, 'run': 6.0}
     for i in range(8): P[f'trot{i}'] = gait(J, i / 8, 1.15, (0, .5, .5, 0), (.40, .40), (.055, .075), (.01, .02, .08), (-.006, 0, 0, .012, .17), (.02, .1), (0, .03, .2), ((-.10, .03, 0), (-.06, .03, .2), (.10, .02, .1)), (-.2, .05))
     for i in range(10): P[f'run{i}'] = gait(J, i / 10, 1.75, (.43, .53, 0, .15), (.235, .225), (.075, .095), (.03, .01, .16), (-.012, .050, .80, .010, .82), (.13, .63), (.03, .20, .36), ((-.24, .12, .10), (-.12, .08, .15), (.22, -.10, .12)), (-.3, .1))
@@ -192,7 +217,7 @@ def weights(kind, J, V, part):
         if k[-1] in '1' and k[:4] in ('hind', 'fore'): z = -1 if k[-2:] == '-1' else 1; w = w * smooth(V[:, 2] * z / (.03 * size) + .5)
         W[k] = w
     # Ears, horns and antlers belong to the head and to nothing else.
-    hard = np.isin(part, (1, 2, 6, 8)) | (part == 4) & (V[:, 1] > .3)
+    hard = np.isin(part, (1, 2, 6, 8, 9)) | (part == 4) & (V[:, 1] > .3)
     for k in W: W[k] = np.where(hard, float(k == 'head'), W[k])
     w = np.exp(-((body - low) / (.09 * size)) ** 2) * ~hard; f = smooth((V[:, 0] - J['loin'][0]) / (.5 * size) + .5); W['chest'], W['hips'] = w * f, w * (1 - f); s = sum(W.values()); return {k: v / s for k, v in W.items()}
 
@@ -212,22 +237,28 @@ if __name__ == '__main__':
         J = joints[kind]; B, k, neck, A = make(J); V, N, part, open_, F = skin(B, k, cell, wool); near = thin(V, F, sizes[0]); far = thin(V, near, sizes[1])
         if A:
             V2, N2, p2, o2, F2 = skin(A, .03, .0125); a = thin(V2, F2, 560); b = thin(V2, a, 200); at = len(V); V, part, open_, F, near, far = np.concatenate([V, V2]), np.concatenate([part, p2]), np.concatenate([open_, o2]), np.concatenate([F, F2 + at]), np.concatenate([near, a + at]), np.concatenate([far, b + at])
-        use = np.unique(near); back = np.full(len(V), -1); back[use] = np.arange(len(use)); W = weights(kind, J, V, part); rows = []; names = {}; todo, steps = poses(kind, J); hom = np.c_[V, np.ones(len(V))]
+        # The fallow deer has antlers of its own, and four sizes: near, afar, one of a herd in the distance, and what throws the shadow.
+        more = {}
+        if kind == 'deer':
+            body = near[part[near[:, 0]] != 8]; far_ = far[part[far[:, 0]] != 8]
+            for name, tri, fine in (('fallow0', body, True), ('fallow1', far_, True), ('fallow2', thin(V, body, 450), False), ('fallow3', thin(V, body, 210), False)): v, f = palms(J, fine); more[name] = np.concatenate([tri, f + (len(V) if fine else len(V) + len(palms(J, True)[0]))])
+            for fine in (True, False): v, f = palms(J, fine); V, part, open_ = np.concatenate([V, v]), np.concatenate([part, np.full(len(v), 9)]), np.concatenate([open_, np.ones(len(v))]); F = np.concatenate([F, f + len(V) - len(v)])
+        use = np.unique(np.concatenate([near, *more.values()])); back = np.full(len(V), -1); back[use] = np.arange(len(use)); W = weights(kind, J, V, part); rows = []; names = {}; todo, steps = poses(kind, J); hom = np.c_[V, np.ones(len(V))]
         for name, M in todo.items():
             P = sum(w[:, None] * (hom @ M[b].T)[:, :3] for b, w in W.items()); names[name] = len(rows); rows.append((P[use], facing(P, F)[use]))
-        near, far, V, part, open_ = back[near], back[far], V[use], part[use], open_[use]; m = np.zeros((len(V), 4), 'u1'); m[:, 0] = part; m[:, 1] = np.round(255 * open_)
-        head = np.zeros((len(V), 4), '<i2'); head[:, :3] = np.round(V * 8000); f = np.concatenate([near, far]).astype('<u2').tobytes(); f += b'\0' * (-len(f) % 4); start = len(blob); blob += head.tobytes() + m.tobytes() + f; at = len(blob)
+        more = {k: back[f] for k, f in more.items()}; near, far, V, part, open_ = back[near], back[far], V[use], part[use], open_[use]; m = np.zeros((len(V), 4), 'u1'); m[:, 0] = part; m[:, 1] = np.round(255 * open_)
+        head = np.zeros((len(V), 4), '<i2'); head[:, :3] = np.round(V * 8000); f = np.concatenate([near, far, *more.values()]).astype('<u2').tobytes(); f += b'\0' * (-len(f) % 4); start = len(blob); blob += head.tobytes() + m.tobytes() + f; at = len(blob)
         for P, N in rows:
             r = np.zeros((len(V), 4), '<i2'); r[:, :3] = np.round(P * 8000); n = N / (np.abs(N).sum(1, keepdims=True) + 1e-9); x, z = n[:, 0].copy(), n[:, 2].copy(); d = n[:, 1] < 0; x[d], z[d] = (1 - np.abs(n[d, 2])) * np.where(n[d, 0] < 0, -1, 1), (1 - np.abs(n[d, 0])) * np.where(n[d, 2] < 0, -1, 1)
             r[:, 3] = (np.round((x * .5 + .5) * 254).astype('i4') * 256 + np.round((z * .5 + .5) * 254).astype('i4')).astype('u2').astype('i2'); blob += r.tobytes()
-        meta[kind] = {'from': start, 'points': len(V), 'near': near.size, 'far': far.size, 'at': at, 'poses': names, **steps}; sheet[kind] = (rows, near, far, part, names); print(kind, len(V), 'points', len(near), len(far), 'triangles', len(rows), 'poses', len(blob) - start, 'bytes', 'nose over the ground', {k: float(rows[names[k]][0][part == 2, 1].min().round(3)) for k in ('left', 'right', 'half', 'up')})
+        meta[kind] = {'from': start, 'points': len(V), 'near': near.size, 'far': far.size, 'at': at, 'poses': names, **({'more': {k: f.size for k, f in more.items()}} if more else {}), **steps}; sheet[kind] = (rows, more.get('fallow0', near), more.get('fallow2', far), part, names); print(kind, len(V), 'points', len(near), len(far), 'triangles', len(rows), 'poses', len(blob) - start, 'bytes', 'nose over the ground', {k: float(rows[names[k]][0][part == 2, 1].min().round(3)) for k in ('left', 'right', 'half', 'up')})
     open(out + '/animals.bin', 'wb').write(blob); json.dump(meta, open(out + '/animals.json', 'w'), separators=(',', ':')); print(len(blob))
     if len(sys.argv) > 2:
         from PIL import Image, ImageDraw
         def look(P, F, part, W=300, H=250, s=105., yaw=0., tone=(165, 120, 80)):
             c, q = np.cos(yaw), np.sin(yaw); Q = np.stack([P[:, 0] * c + P[:, 2] * q, P[:, 1], -P[:, 0] * q + P[:, 2] * c], 1); n = np.cross(Q[F[:, 1]] - Q[F[:, 0]], Q[F[:, 2]] - Q[F[:, 0]]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; l = np.clip(n @ [.3, .8, .52], 0, 1) * .8 + .22 + .1 * n[:, 1]; im = Image.new('RGB', (W, H), (205, 212, 200)); d = ImageDraw.Draw(im); d.line([(0, H - 20), (W, H - 20)], fill=(120, 130, 100)); x, y = Q[:, 0] * s + W / 2, H - 20 - Q[:, 1] * s
             for i in np.argsort(Q[F].mean(1)[:, 2]):
-                if n[i, 2] > 0: k = F[i]; t = (70, 60, 50) if part[k[0]] in (4, 8) else tone; d.polygon([(x[j], y[j]) for j in k], fill=tuple(int(min(255, v * l[i])) for v in t))
+                if n[i, 2] > 0: k = F[i]; t = (70, 60, 50) if part[k[0]] in (4, 8, 9) else tone; d.polygon([(x[j], y[j]) for j in k], fill=tuple(int(min(255, v * l[i])) for v in t))
             return im
         tiles = []
         for kind, (rows, near, far, part, names) in sheet.items():

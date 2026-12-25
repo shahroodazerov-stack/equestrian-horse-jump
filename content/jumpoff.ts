@@ -5,6 +5,7 @@
 //
 // Which fences stay is worked out once by tools/courses/jumpoffs.ts, which rides
 // every jump-off before it accepts it, and is kept in jumpoffs.json.
+import {plainId} from './opening'
 import {gate,length,len,type Course,type Gate,type P} from './courses'
 import {planned} from './small'
 import plans from './jumpoffs.json'
@@ -100,14 +101,14 @@ export function shortWays(c:Course,j:Pick<Course,'g'|'route'>):Short[]{
  return out
 }
 const made=new Map<string,Course>()
-export const shortened=(c:Course)=>c.id in plans
+export const shortened=(c:Course)=>c.id in plans||plainId(c.id) in plans
 const lay=(c:Course,keep:readonly number[]|undefined)=>{const out=keep&&build(c,keep);if(!out)throw Error('No jump-off for '+c.id);return out}
 export function cut(c:Course):Course{
  const had=made.get(c.id);if(had)return had
- const out=lay(c,(plans as Record<string,number[]>)[c.id]);made.set(c.id,out);return out
+ const out=lay(c,(plans as Record<string,number[]>)[c.id]??(plans as Record<string,number[]>)[plainId(c.id)]);made.set(c.id,out);return out
 }
-// With the fences as they were drawn some jump-offs kept others of them.
-const drawn:Record<string,number[]>={masters0:[0,1,5,8,12,15],gp17m:[0,1,4,6,8],masters21:[0,2,6,10,12],gp23m:[0,1,4,8,11,12],masters27:[0,1,4,6,7,9],gp28m:[0,1,3,5,7],masters6s:[0,2,5,8,9]}
+// Before their plan was changed some jump-offs kept other fences of them.
+const drawn:Record<string,number[]>={gp108m:[0,1,3,4,5],masters0:[0,1,5,8,12,15],gp17m:[0,1,4,6,8],masters21:[0,2,6,10,12],gp23m:[0,1,4,8,11,12],masters27:[0,1,4,6,7,9],gp28m:[0,1,3,5,7],masters6s:[0,2,5,8,9]}
 export const cutBefore=(c:Course)=>lay(c,drawn[c.id]??(plans as Record<string,number[]>)[c.id])
 // The turn that saves the most ground against the round before.
 export function shortcut(c:Course,j:Pick<Course,'g'|'route'>):{from:number,to:number,metres:number}|undefined{

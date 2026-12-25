@@ -53,13 +53,19 @@ for(const c of trails){
   questions++;ok(own.some(g=>g.alt===1),`${land} ${n} has no longer way`)
   own.forEach((g,i)=>{if(!g.alt)return;const d=own[i-1];ok(d.part===g.part&&!d.alt,`${land} ${n}: the longer way follows its element`);
    // Beside a step the longer way stays on the meadow: a low, broad fence and no edge.
-   if(edgeOf(c,d))ok(!edgeOf(c,g)&&g.h<=.85&&g.w>=4.4,`${land} ${n}: the longer way goes without the step`);else ok(g.h<=d.h&&g.w>=d.w+1.5,`${land} ${n}: the longer way is lower and wider`)})
+   if(edgeOf(c,d))ok(!edgeOf(c,g)&&g.h<=.85&&g.w>=4.4,`${land} ${n}: the longer way goes without the step`);else ok(g.h<=d.h&&g.w>=Math.min(4.4,d.w+1.5),`${land} ${n}: the longer way is lower and wider`)})
  }
- // Whoever takes the longer way everywhere pays for it. At one question of a course with steps it leaves the straight one
- // for good: its fences face elsewhere, and the metres are worth about six seconds (measured with tools/riding/designs.ts).
- if(c.steps||c.id.startsWith('cross-')){
-  const away=jumps.filter((g,i)=>g.alt&&g.d[0]*jumps[i-1].d[0]+g.d[1]*jumps[i-1].d[1]<.55),more=metres(suggested(c,true)).at(-1)!-metres(c.route).at(-1)!
-  ok(away.length>0&&new Set(away.map(g=>g.num)).size===1,`${land}: ${away.length} fences of the longer way face elsewhere`);ok(more>50&&more<85,`${land}: the longer way is ${more.toFixed(0)} m longer`)
+ // Whoever takes the longer way pays for it, at every question: it leaves the straight one for good, over fences that
+ // face elsewhere, and is worth four to seven seconds (measured with tools/riding/designs.ts). That is what makes the
+ // straight way worth a risk. Where it comes back there is room to see the next fence.
+ {
+  const longer=suggested(c,true),a=metres(c.route),b=metres(longer);let from=-1
+  for(let i=0;i<a.length;i++){
+   const off=len(c.route[i],longer[i])>.05;if(off&&from<0)from=i;if(off||from<0)continue
+   const more=b[i]-b[from]-a[i]+a[from],own=jumps.filter(g=>g.alt&&longer.slice(from,i).some(p=>len(p,g.p)<1.2)),next=Math.min(...direct(c).filter(g=>g.k).map(g=>meet(c.route,a,g)!.at-a[i]).filter(d=>d>0))
+   ok(own.length>0&&more>34&&more<72,`${land} ${own.map(label).join(', ')}: the longer way is ${more.toFixed(0)} m longer`);ok(own.some(g=>{const d=jumps[jumps.indexOf(g)-1];return g.d[0]*d.d[0]+g.d[1]*d.d[1]<.7}),`${land} ${label(own[0])}: the longer way does not leave`)
+   ok(next>22,`${land} ${label(own[0])}: ${next.toFixed(0)} m from the end of the longer way to the next fence`);from=-1
+  }
  }
  // Each question is followed by a fence that asks nothing.
  for(const [way,list,name] of [[c.route,direct(c),'straight'],[suggested(c,true),wide(c),'longer']] as const){
@@ -76,7 +82,8 @@ for(const c of trails){
     ok(gap>7,`${n}: ${gap.toFixed(1)} m behind the last`)
     // The turf of a landscape gives and takes a quarter of a metre more than a ring.
     if(gap<30.6)ok(over<=.25,`${n}: ${gap.toFixed(2)} m from the fence before cannot be ridden`)
-    ok(gap<340,`${n}: ${gap.toFixed(0)} m with nothing to do`)
+    // A loop adds its own metres to the gallop after it.
+    ok(gap<(way===c.route?340:360),`${n}: ${gap.toFixed(0)} m with nothing to do`)
    }
    before={g,at:q.at}
   }

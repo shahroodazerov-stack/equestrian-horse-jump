@@ -50,5 +50,6 @@ export function lantern(){
  const shade=made(turned([[.0,.150],[.022,.150],[.026,.110],[.040,.098],[.105,.060],[.165,.012],[.170,.0],[.164,.004],[.102,.052],[.036,.088],[.0,.092]]),'iron',.15),cord=made(new T.CylinderGeometry(.004,.004,1.3,6).translate(0,.80,0),'iron',0)
  const glass=new T.MeshBasicMaterial({color:0xffffff}),bulb=new T.Mesh(new T.SphereGeometry(.034,18,12).scale(1,1.25,1).translate(0,.035,0),glass);g.add(shade,cord,bulb);g.name='lantern'
  shade.material=(shade.material as T.Material);shade.castShadow=cord.castShadow=false
- return {root:g,burn(on:number){glass.color.setRGB(.30+15*on,.29+10.5*on,.27+5.6*on)},dispose(){for(const m of [shade,cord,bulb])m.geometry.dispose();glass.dispose()}}
+ return {root:g,// `seen` is what falls on the cold glass from elsewhere: by day all of it, in the dark nothing.
+  burn(on:number,seen=1){glass.color.setRGB(.30*seen+15*on,.29*seen+10.5*on,.27*seen+5.6*on)},dispose(){for(const m of [shade,cord,bulb])m.geometry.dispose();glass.dispose()}}
 }

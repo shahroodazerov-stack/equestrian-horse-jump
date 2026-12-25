@@ -39,7 +39,7 @@ function open(){
  const mine=++turn;document.body.classList.add('in-round','round-dark');canvas.classList.add('away')
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,true);steer??=input.steerCam;acts??=input.action
  // The stick is the torch and the big button walks.
- input.steerCam=()=>{};input.action=a=>{if(a==='confirm'&&input.device==='pad')return;acts!(a)}
+ input.steerCam=()=>{};input.action=a=>{if(a==='enter'&&input.device==='pad')return;acts!(a)}
  ui.innerHTML=`<div class="lastly panel stage"><header><h1>${q.s.horse.name}</h1><p class="tells" role="status"></p></header><footer><div class="bar"><div class="actions"><button class="primary" data-act="back" data-first>${words.off()}</button></div></div></footer></div>`
  announce(q.s.horse.name);if(app.byHand)land('yard-round')
  // The barn of the yard is taken down before this one is built.

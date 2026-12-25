@@ -8,7 +8,9 @@ import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
 import {thing,loadThings} from '../../web/yard/barn/things'
 import {loadOwnHands} from '../../web/people/hand-own'
 import type {Manner} from '../../web/yard/hands'
+import {haystacks} from '../../web/yard/barn/haystack'
 import {groom,type Groom} from '../../web/yard/barn/groom'
+import {wear} from '../../web/yard/barn/arm'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 import {gate,type Gate} from '../../web/yard/barn/gate'
 import {lead} from '../../web/yard/barn/lead'
@@ -24,6 +26,7 @@ export async function fixed(set:Stage){
  let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
  await Promise.all([loadThings(),loadOwnHands()])
  const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
+ let hay:ReturnType<typeof haystacks>|undefined
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}
   stall?.dispose();stall=undefined;work?.dispose();work=undefined
@@ -33,25 +36,43 @@ export async function fixed(set:Stage){
   if(f.bare!=='1')horse.head.add(thing('collar',f.leather??'oak'))
   return horse
  }
+ const clamp11=(x:number)=>Math.max(-.99,Math.min(.99,x))
  const orbit=(at:T.Vector3,turn:number,rise:number,far:number)=>{const a=turn*Math.PI/180,b=rise*Math.PI/180;return at.clone().add(V(far*Math.cos(b)*Math.cos(a),far*Math.sin(b),far*Math.cos(b)*Math.sin(a)))}
  // The brush of a groom who knows the job: down the neck and over the
  // shoulder, with the hair, lifted on the way back.
  const strokes=(where:string,t:number)=>{
-  const lanes:Record<string,number[][]>={neck:[[1.00,1.93,.72,1.62],[.98,1.80,.74,1.46],[.86,1.80,.60,1.50],[.84,1.62,.60,1.28],[.66,1.62,.44,1.34],[.62,1.40,.50,1.05]],withers:[[.62,1.66,.30,1.55],[.52,1.63,.22,1.52]],belly:[[.30,1.10,-.10,1.02],[.10,1.06,-.35,1.02]],back:[[.25,1.48,-.35,1.44],[.15,1.36,-.40,1.34]]}
+  const lanes:Record<string,number[][]>={neck:[[1.00,1.93,.72,1.62],[.98,1.80,.74,1.46],[.86,1.80,.60,1.50],[.84,1.62,.60,1.28],[.66,1.62,.44,1.34],[.62,1.40,.50,1.05]],withers:[[.62,1.66,.30,1.55],[.52,1.63,.22,1.52]],tour:[[1.00,1.93,.72,1.62],[.62,1.40,.50,1.05],[.52,1.63,.22,1.52],[.25,1.48,-.35,1.44],[.10,1.06,-.35,1.02],[.84,1.62,.60,1.28]],belly:[[.30,1.10,-.10,1.02],[.10,1.06,-.35,1.02]],back:[[.25,1.48,-.35,1.44],[.15,1.36,-.40,1.34]]}
   // Pick out a foot: short scrapes from heel to toe.
   if(where.startsWith('foot')){const k=Number(where[4]),u=(t/.55)%1,fore=k%2===1;return {p:V((fore?.70:-.70)+(t<2.2?0:.04-.09*u),t<2.2?.22:0,(k<2?-1:1)*.15),down:true}}
   if(where.startsWith('leg')){const k=Number(where[3]),u=clamp((t-1.6)/2.4);return {p:V((k%2?.66:-.78),.80-.72*u,(k<2?-1:1)*.19),down:true}}
   const own=lanes[where]??lanes.neck,beat=.80,n=Math.floor(t/beat),u=t/beat-n,[x0,y0,x1,y1]=own[Math.floor(n/2)%own.length],on=u<.68,k=on?u/.68:1-(u-.68)/.32,e=k*k*(3-2*k)
   return {p:V(x0+(x1-x0)*e,y0+(y1-y0)*e,-.22),down:on}
  }
+ // What he answers to. act=itch scratches the place he likes from from_ to stop, waits with the
+ // hand on him and goes on at again. act=tickle rubs hard where it tickles until stop. act=long
+ // are quiet strokes down the neck. act=face strokes his cheek, act=touch only lays the hand on.
+ const acts=(g:Groom,f:Fields,t:number)=>{
+  const {itchAt:i,tickleAt:k}=g.state,a=Number(f.from_??1),b=Number(f.stop??99),c=Number(f.again??99),works=t>a&&(t<b||t>c),z=-.22
+  if(f.act==='itch'){const s=works?Math.sin((t-a)*2*Math.PI*1.9):0;return {p:V(i[0]-.055*s,i[1]-.014*s,z),down:t>a}}
+  if(f.act==='tickle'){const s=works?Math.sin((t-a)*2*Math.PI*1.7):0;return {p:V(k[0]-.10*s,k[1]-.02*s,z),down:works}}
+  if(f.act==='touch'){const at=(f.at??'.70,1.55').split(',').map(Number);return {p:V(at[0],at[1],z),down:works}}
+  const lane=f.act==='face'?[1.20,1.82,1.25,1.64]:[.90,1.74,.36,1.42],every=f.act==='face'?1.5:1.75,u=((t-a)/every)%1,on=u<.72,q=on?u/.72:1-(u-.72)/.28,e=q*q*(3-2*q);return {p:V(lane[0]+(lane[2]-lane[0])*e,lane[1]+(lane[3]-lane[1])*e,z),down:works&&on}
+ }
  return {
   async groom(look:Horse,f:Fields):Promise<Show>{
+   if(!hay)set.world.add((hay=haystacks()).root);hay.show(f.hay!=='0')
+   wear((f.wear??'wool') as never)
    const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
    let clock=0
    return t=>{
-    while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0)g.step(1/60,hand,wide(),9);const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);hand.x=Math.max(-.99,Math.min(.99,x));hand.y=Math.max(-.99,Math.min(.99,y));hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
-    if(f.log)console.log(JSON.stringify([hand,g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
+    while(clock<t-1e-4){const q=f.act&&clock>0?acts(g,f,clock):strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0){if(f.side==='right')g.cross();g.step(1/60,hand,wide(),9)}if(f.side==='right')q.p.z=-q.p.z;const rests=f.act&&(clock>Number(f.stop??99)&&clock<Number(f.again??99)),[x,y]=rests?[hand.x,hand.y]:g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p).map((v,i)=>v-(i?g.state.slip.y:g.state.slip.x));if(f.pad){const far=Math.hypot(x-hand.x,y-hand.y),go=Math.min(1,.0217/Math.max(far,1e-6));hand.x=clamp11(hand.x+(x-hand.x)*go);hand.y=clamp11(hand.y+(y-hand.y)*go)}else{hand.x=clamp11(x);hand.y=clamp11(y)}hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
+    if(f.log)console.log(JSON.stringify([{...hand},g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
+    l.root.visible=f.alone!=='1'
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
+    // zoom=left goes near the left hand, turn= so many degrees round it.
+    if(f.zoom==='left'){const o=g.hand.other,at=o.held.clone(),out=g.lens.from.clone().sub(at).normalize().applyAxisAngle(V(0,1,0),Number(f.turn??0)*Math.PI/180);return {from:at.clone().addScaledVector(out,Number(f.far??.55)),to:at,fov:34,open:.002,bright:1.3}}
+    // zoom=lips goes near his mouth, on the line on which one sees it.
+    if(f.zoom){const at=g.lips(),out=g.lens.from.clone().sub(at).normalize();return {from:at.clone().addScaledVector(out,Number(f.far??.75)),to:at,fov:30,open:.002,bright:1.3}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
    }
   },
@@ -83,6 +104,8 @@ export async function fixed(set:Stage){
      g.step(1/60,hand,wide(),9);clock+=1/60
     }
     if(f.log)console.log(JSON.stringify([g.state,g.deed()]))
+    // zoom=12 looks at his mouth through a long lens, from where one stands.
+    if(f.zoom)return {from:g.lens.from.clone(),to:g.nose().clone().add(V(0,-.02,0)),fov:Number(f.zoom),open:.003,bright:1.25}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
    }
   },

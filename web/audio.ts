@@ -1,5 +1,6 @@
 import {reflections} from './reflections'
 import {competitionBell} from './bell'
+import {Freestyle,type Figure} from './music/freestyle'
 import {Programme} from './music/programme'
 import {Course} from '../content/courses'
 import {atHome} from '../content/home'
@@ -14,8 +15,9 @@ import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
+import type {Sight} from './sound/sights'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,wave,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
@@ -85,8 +87,13 @@ export class ArenaAudio{
  heard?:(h:Heard)=>void
  // The game's own music, see web/music.
  songs?:Programme
+ free?:Freestyle
+ // Which part of the freestyle he rides, and how long it still takes him.
+ figure:()=>Figure=()=>({part:0,left:Infinity})
 
  private nature?:Nature
+ // Where the big moment of a course across the country is, from the picture of it.
+ sight?:()=>Sight|undefined
  private active?:Sounding
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
@@ -135,7 +142,7 @@ export class ArenaAudio{
  // Behind the finish the ring opens up again round a rider in the saddle.
  endRide(){this.saddle(false,.5);if(!this.applauding)this.closeRoom();this.nature?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
-  this.songs?.clear();this.nature?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
+  this.songs?.clear();this.free?.clear();this.nature?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
   this.active?.end(0)
@@ -180,8 +187,9 @@ export class ArenaAudio{
   })
   // Keep procedural audio available offline.
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
-  this.songs=new Programme(a,this.music)
+  this.songs=new Programme(a,this.music);this.free=new Freestyle(a,this.songs.desk)
   this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
+  this.nature.sight=()=>this.sight?.()
   this.amb.connect(this.channels.space)
   const send=this.send!;send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
@@ -289,12 +297,12 @@ export class ArenaAudio{
   this.send!.gain.setTargetAtTime(1,this.a!.currentTime,.04)
  }
  flush(tick:number,c:Course){
-  const a=this.a,list=this.impacts.hits,crowd=this.impacts.answers.list
-  if(!a||a.state!=='running'){list.length=crowd.length=0;return}
+  // Taken out first: should a sound card refuse one of them, the next frame does not try it again.
+  const a=this.a,list=this.impacts.hits.splice(0),crowd=this.impacts.answers.list.splice(0)
+  if(!a||a.state!=='running')return
   this.enter(c)
   if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
   if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
-  list.length=crowd.length=0
  }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){
   const a=this.a;if(!a||a.state!=='running')return
@@ -413,11 +421,18 @@ export class ArenaAudio{
  // it plays for 6 to 9 seconds with the simulation at rest, through any change of
  // page that does not call clear(). The finish itself has already started what it
  // can know, so a call within four seconds only adds the lead and the home rider.
- farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
+ // Later than that it is another moment, and no two of them are cheered alike: at the prize-giving
+ // the third, the second and the winner each have their own.
+ farewell(o:Farewell){const p=this.parting,now=this.a?.currentTime??0;this.applaud(o,p&&now-p.at<4?p.seed:mix(Math.round(now*120)))}
  // Somebody rides in: a few hands, and all of them for one of their own.
  greet(c:Course,home:boolean,seed:number){
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
   const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // The rider on the lap of honour greets the stand, for the `nth` time.
+ wave(c:Course,nth:number,seed:number){
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const o=new Ovation(a,this.stand!,this.packs);o.play(wave(nth,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
  }
  // They stay quiet for so many seconds, as they do when the winner is honoured.
  still(seconds:number){if(this.a)this.quiet=this.a.currentTime+seconds}
@@ -444,11 +459,10 @@ export class ArenaAudio{
  }
  // And softly off again, in `seconds`.
  dismiss(seconds=1.2){this.ovation?.stop(seconds);for(const o of this.cheers.splice(0))o.stop(seconds);this.parting=undefined}
- closing(place:number){
-  if(this.packs.count('clap')&&this.course)this.farewell({clean:place<=3,faults:place<=3?0:4,lead:place===1})
+ closing(place:number,c:Course){
+  this.course=c
+  if(this.packs.count('clap'))this.farewell({clean:place<=3,faults:place<=3?0:4,lead:place===1})
   else this.patter(64,1350)
-  const theme=place<=3?[293.66,440,493.88,587.33]:[293.66,392,369.99,293.66]
-  theme.forEach((note,i)=>this.note(note,.052,1.9,.18+i*.38,false,.13,true))
  }
  advance(){
   const a=this.a
@@ -473,7 +487,7 @@ export class ArenaAudio{
      pan=(du*Math.cos(s[3])-dv*Math.sin(s[3]))/Math.max(1,dist)
     }
    }
-   background=.0035+.00074*s[4]+.026*proximity*proximity
+   background=(.0035+.00074*s[4])*(1+1.3*this.impacts.open)+.026*proximity*proximity
    if(!crowd&&now>this.next&&proximity>.31){
     this.next=now+.48+Math.random()*.84
     this.note(1450+Math.random()*680,.029*proximity,.78,0,true,pan,false,'space')
@@ -492,15 +506,17 @@ export class ArenaAudio{
   if(freestyle&&s){
    const music=s[26]/.625
    const latency=this.advance()
+   if(this.free?.ride(s[26]+latency,this.figure())){this.barBeat=-1;return}
    if(this.barBeat>music+1||this.barBeat<music-1.3)this.barBeat=Math.floor(music)-1
    while(this.barBeat+1<=music+(.19+latency)/.625){
     this.barBeat++
-    measure(this.barBeat,this.note.bind(this),Math.max(0,(this.barBeat-music)*.625-latency))
+    measure(this.barBeat,this.note.bind(this),Math.max(0,(this.barBeat-music)*.625-latency),this.figure().part)
    }
    return
   }
-  this.barBeat=-1
-  if(!home||this.songs?.menu())return
+  this.barBeat=-1;this.free?.leave()
+  // The last chord of a freestyle rings over the page with the marks.
+  if(!home||this.free?.playing!==undefined||this.songs?.menu())return
   const beat=Math.floor(now/.83333)
   if(beat===this.beat)return
   this.beat=beat

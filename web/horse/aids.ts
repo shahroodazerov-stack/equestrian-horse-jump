@@ -23,9 +23,9 @@
 // the croup is, on which side the neck comes out beside him, what the tail does.
 import {clip} from '../mesh'
 import {liftOf} from './stride-behind'
-import {Happens} from '../../content/ride-events'
+import {Happens,St} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
-import {changeOf,steady} from './gait-change'
+import {changeOf,readiness,steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
 import {galloping} from './field-form'
@@ -71,7 +71,7 @@ export function pulls(s:Float32Array,turn=s[32],[left,right]:readonly number[]=[
 // From 26 on the neck is a part of the body that the core itself bends, below nought to the left (St.Bend, 171),
 // and the controls are other ones. Then it is that bend that is shown, with nothing worked out again.
 const bentBy=(s:Float32Array,turn:number):Pull=>{
- const bend=s[171]||0,corner=s[4]*turn/9.81,in_=bend*Math.sign(corner),loose=smooth((Math.abs(corner)-.07)/.24)*smooth((in_-.22)/.30)
+ const bend=steady(s,St.Bend)||0,corner=s[4]*turn/9.81,in_=bend*Math.sign(corner),loose=smooth((Math.abs(corner)-.07)/.24)*smooth((in_-.22)/.30)
  return {one:clip(-bend/.55,-1,1)*(1-loose),both:pulls(s,turn).both,loose:Math.sign(corner)*loose}
 }
 // A hand goes from nothing to all in a tenth of a second and back. Forty kilos of neck do not: they
@@ -105,11 +105,13 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // A gallop is long and on the forehand by nature: the core calls .36 and .45 there what a good canter has at .50 and .10.
  // Measured from the canter every gallop looked strung out and lay on the hand.
  const goes=version<26?undefined:changeOf(s,version).share,low=goes?.45-.22*(goes[0]+goes[1])-.12*goes[2]:.45
- const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
+ const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=steady(s,Aid.Against),round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.
- const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,high=clip((s[16]-liftOf(s,version,landed(s,events)))/.075,-1,1)
+ const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,rises=(s[16]-liftOf(s,version,landed(s,events)))/.075
+ // It comes to its end softly: into a fence he goes deeper than that, and where it was cut off the croup jumped by 16 mm in a tick.
+ const high=rises/Math.sqrt(Math.sqrt(1+rises**4))
  // Collected. He goes up more and on less: with every stride withers and rider are carried up in front of a croup that
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
@@ -155,17 +157,18 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // The lens of the game stands half a metre to the right of him, so what he does to the left has the
  // rider in front of it: there the neck goes farther round, and the quarters fall out more.
  const left=smooth(one*3);add(m,free*one,{bend:.62+.14*left,face:.42+.08*left,tilt:-.14-.05*left,swing:.105+.050*left,yaw:.050+.015*left,roll:-.030})
- add(m,free*Math.abs(one),{head:-.020,jaw:.30,neck:-.115,up:-.036})
+ add(m,free*Math.abs(one),{head:-.020,jaw:.22,neck:-.115,up:-.036})
  // The other fault of the hand: see Pull. The quarters go the other way than under one hard rein.
  const fell=w*loose,near=smooth(-loose*3);add(m,fell,{bend:-.50-.10*near,face:-.30-.06*near,tilt:.10,swing:.135,yaw:.060,aside:-.13,roll:.02});add(m,Math.abs(fell),{neck:-.050,jaw:.14,up:-.012})
- add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
+ add(m,free*both,{neck:.065,head:-.135,jaw:.13,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*(leaps*Math.cos(phase+.6)+steps_*Math.cos(2*phase+.6))
  // Back and quarters swing through: the whole broad rump rolls and goes over from one side to the other, once in
  // every stride and as even as a bell, and the hind feet step on into the prints of the forefeet. The tail is
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
- const bell_=Math.sin(phase-.6),free_=1-.6*round
- add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
+ // Before a fence the croup belongs to the jump, as in quartersOf.
+ const bell_=Math.sin(phase-.6),free_=1-.6*round,dips=1-smooth((readiness(s,version)-.35)/.5)
+ add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round)*dips,flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
   swish:.56*Math.sin(phase+.4),roll:.010*bell_,yaw:-.012*Math.sin(phase-.2),aside:.014*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.

@@ -95,10 +95,10 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
  for(const g of c.g){
   // One landmark for a question. Its other elements and the longer way get a frame each, in the same mesh.
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1)||g.alt||g.part>1)continue
-  const [name,wing,over_,size=over_?1:grown,behind]=idea,pair=pairOf(c,g),great=greatOf(c,g),over=over_&&pair[0]==='O',S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,ledge=breadth(c,g),beside=!slim&&rest.some(o=>o.alt&&o.part===g.part)
+  const [name,wing,over_,size=over_?1:grown,behind]=idea,pair=pairOf(c,g),great=greatOf(c,g),over=over_&&pair[0]==='O',S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,ledge=breadth(c,g),near=(o:Gate)=>!!o.alt&&Math.abs((o.p[0]-g.p[0])*g.d[1]-(o.p[1]-g.p[1])*g.d[0]-aside)<3,beside=!slim&&rest.some(o=>near(o)&&o.part===g.part)
   // Beside a narrow fence the ground stays open, or it would look like a gap in a wall: the horse sees the way past, and so does the rider.
-  // Where the longer way runs beside it, the wing on that side stands beyond it and both ways lie between the wings.
-  const lane=slim&&rest.some(o=>o.alt),from=(side:number,screen=false)=>!slim?side>0&&beside?aside+4.1:Math.max(edge,ledge&&ledge+.5):side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
+  // Where the longer way runs beside it and does not leave in a loop, the wing on that side stands beyond it and both ways lie between the wings.
+  const lane=slim&&rest.some(near),from=(side:number,screen=false)=>!slim?side>0&&beside?aside+4.1:Math.max(edge,ledge&&ledge+.5):side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   // Things in the water stand on the water, not on its bed.
   const floor=(X:number,Z:number)=>Math.max(r.height(X,-Z),(waterAt(c,X,-Z)??-99)-.05)
@@ -129,7 +129,8 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
      lay:(x,z,spin,build)=>{const [a,b]=spot(x,z),px=out+a*S,pz=b*S-g.l*.5,c=Math.cos(spin+lean),s_=Math.sin(spin+lean),[X0,Z0]=world(side*px,pz),base=floor(X0,Z0)
       // What stands in the grass finds its own ground, what stands on something keeps the height of that.
       build((name,dx,dz,own_=0,more={})=>{const [X,Z]=world(side*(px+dx*c+dz*s_),pz-dx*s_+dz*c);placeProp(root,name,X,more.up?base:floor(X,Z),Z,turn+side*(spin+lean+own_),more)})},
-     bed:(x,z,size,up=0,tall=1)=>{if(up<.1&&plants--<=0)return;const [a,b]=spot(x+(up<.1?.35*(q()-.5):0),z+(up<.1?.5*(q()-.5):0));x=a*S;z=b*S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(out+x),z-g.l*.5);if(up<.1&&!dry(r,X,-Z,.6))return;const e=size*(up<.1?.72+.5*q():.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}}}
+     bed:(x,z,size,up=0,tall=1)=>{if(up<.1&&plants--<=0)return;const [a,b]=spot(x+(up<.1?.35*(q()-.5):0),z+(up<.1?.5*(q()-.5):0));x=a*S;z=b*S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(out+x),z-g.l*.5);if(up<.1&&!dry(r,X,-Z,.6))return;const e=size*(up<.1?.72+.5*q():.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)},
+     grow:(kind,x,z,size)=>{const [a,b]=spot(x,z),[X,Z]=world(side*(out+a*S),b*S-g.l*.5);if(dry(r,X,-Z,.4))sow(root,kind,new T.Vector3(X,floor(X,Z),Z),q()*6.28,size,['white','white'],.98)}}}
    if(great){const main=what==='G'
     // Three sizes of detail. Farther than 150 metres only the outline is drawn, from 60 on the middle one.
     for(const d of low?[0,1]:[0,1,2]){const k=new Kit();into=k;const own=rand(g.num*977+side),o={...site(1),q:own,low:d<1};(main?great.big:great.small)(o,d);const geo=withSolid(k),m=new T.Mesh(geo,skin??=crafted(.25));m.name=`Great ${g.num} · ${great.name}${main?'':', beside it'}${['',' · middle',' · near'][d]}`.replace(/^(Great [^·]*· [^·]*)$/,'$1 · afar');m.castShadow=m.receiveShadow=d>0;geo.computeBoundingSphere();m.userData.far=low?[260,70][d]:[main?430:220,main?150:90,main?58:36][d];parts.push(m);if(d)parts.at(-2)!.userData.instead=m}

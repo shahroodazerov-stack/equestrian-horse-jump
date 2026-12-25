@@ -26,7 +26,7 @@ In the newest riding a pole rocks in its cups and may fall up to half a second a
 
 ## Never twice
 
-`Memory` goes from round to round. In one class no line comes twice. Two lines are free of that, the plain result with only a name and a number (weight `plain`): they come when every other line for the end has been used, because the result is never left out. In one round no topic comes twice, and a topic with `!` comes once in a class. The first two words of a sentence are blocked for three and a half minutes. `nextClass(memory)` starts a new class and remembers the last 600 lines, which then come only when nothing fresher fits.
+`Memory` goes from round to round. In one class no line comes twice. Two lines are free of that, the plain result with only a name and a number (weight `plain`): they come when every other line for the end has been used, because the result is never left out. In one round no topic comes twice, and a topic with `!` comes once in a class and one with `!!` once in an evening. The first two words of a sentence are blocked for three and a half minutes. `nextClass(memory)` starts a new class and remembers the last 600 lines, which then come only when nothing fresher fits.
 
 A replay says the same words only when it gets the memory as it was before that round. Keep a `structuredClone` of it, or keep `talk.said`.
 
@@ -38,11 +38,25 @@ Two people who call live sport. They did not write it down first, so a line must
 - Half sentences, and lengths that differ. One word is a line. So is a longer one that starts over: "Nice horse, this. Really nice."
 - Isolde finishes her sentences. She says "It’s the turn more than the fence, isn’t it" and not "It’s the turn. Not the fence." Two short sentences of which the second turns the first round are allowed in two lines of a hundred, and the test counts them. What Fergal calls is different: a name, a number or a result may stand alone.
 - Contractions, always: it’s, he’s, that’s, didn’t.
-- The expert says what she saw and one plain detail. "Bit too quick round the corner." She does not explain the sport.
+- The expert says what she saw and one plain detail. "Bit too quick round the corner." She does not explain the sport, except to somebody new, see below.
 - They leave gaps. In a round somebody speaks for a little over a third of the time.
 - Nothing polished: no comparison with something outside the ring, no saying, no moral, no "not this but that", no two halves that answer each other, no fence, clock or rail that wants something, no three things in a row for the sound of it.
 - No exclamation mark, dash or ellipsis. The voice does that.
 - Read it aloud. If you would be proud of it, cut it.
+
+## Somebody who has never watched this
+
+`Situation.learner` says that whoever listens has ridden fewer than six rounds of this kind. Then the call of the first pole, the first stop and the first touch carries its price ("Pole down, and that’s four faults."), and Isolde says what a thing costs at the moment when it happens: how the class is won in the walk in, what the next fence asks, what a clear round is at the end. The words are those of somebody who talks to a friend at the ring, without terms that need a second explanation. There are some forty of these sentences in `web/show/lines/en/newcomer.ts`, in the groups `cost` and `rule`.
+
+No more than five come in one round, and their topics end with `!!`, which means once in an evening. After the sixth round nobody hears them again. `tests/show/newcomer.test.ts` rides 32 rounds and checks each of them against the ride. `npx tsx tools/show/read.ts beginner 0 3 new` prints a few to read.
+
+## After the third pole
+
+A player with three poles down and four fences left hears what is still worth riding for: Isolde asks for three fences in a row that stay up (`dare`). If they come, one of the two says so at once (`dared`), and when nothing has fallen for four fences at the end, her last word is about that. The lines that send somebody home, that he might as well pull up, are for the other riders (`you:false`). `tests/show/from-here.test.ts`.
+
+## Against the leader
+
+Where the display shows the gap to the leader (`web/interface/gap.ts`, two to four fences of a course), the landing gets the same number as `gap`, and in a jump-off or a class against the clock the caller says it first (`split`): how much, to whom, and whether it is more or less than at the last such fence. After a pole the display turns to somebody with as many faults, or to whoever has more, and he names that rider (`foe`). `tests/show/split.test.ts` compares the words with the number.
 
 ## How to add a line
 
@@ -80,6 +94,25 @@ A ride across the country has a table of its own, `en.woods`, from `lines/en/woo
 
 When the deciding fence is shown again after the finish, one of them has a sentence for it, from `lines/en/again.ts`. The conditions there are what the fence is shown for (`look`) and the reason that the picture gives (`why`). They speak in the present tense and point at what can be seen, and nothing else is said while it runs.
 
+The championships of the main menu and the single rounds beside them are ridden in Athens (`web/show/from-program.ts`). Until 25 December nobody spoke there. In a championship no round is won by itself, so the lines are those of `rounds.ts`, and `program.ts` has what only several rounds have: the faults somebody brings, the place before this round, how much room the leader has, and what the new faults add up to. `npx tsx tools/show/program.ts jump near 4` prints a whole one, and `tests/show/program.test.ts` holds every such sentence against the standings. The old course in Attica has no names for its fences, so `jumpName` calls them the log, the timber rails, the brush fence, the bank, the ditch and the water.
+
+## Two riders on one computer
+
+When two play one after the other (`app.duel`) nobody has won before both have ridden. The lines are in `lines/en/duo.ts` and
+hang on the fact `duo`, 1 for the first to ride and 2 for the second. The board comes first after such a round: how it can be beaten, or who takes it.
+`tests/show/duo.test.ts` rides 84 pairs and checks every winner that is named.
+
+## The dressage tests
+
+A test has no fences and no clock, so it has a commentator of its own, `web/show/court/talk.ts`, with the sentences in `court/words.ts`.
+It says what comes next, says something about a mark when there is a reason to, never talks through a halt,
+and is silent for at least half of the test. At the end come the percentage and what it was made of. `SAY=1 npx tsx tests/show/court.test.ts` prints five whole tests.
+
+## A stop
+
+After a stop inside a combination the next fence is its first part again (`next`), while `stood` and, across the country,
+`sfence` say where he stopped.
+
 ## A second language
 
 A language is an object of the type `Tongue`: its lines, the names of its voices, how it says numbers and fences, its pronouns and the words per second. German gets its own lines with its own ids. The engine asks for nothing in English.
@@ -95,7 +128,7 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 | `web/show/commentary.ts` | the engine, the types of a line and of a language |
 | `web/show/facts.ts` | every fact, and `logOf`, which keeps of a round what later rounds are compared with |
 | `web/show/situation.ts` | what has to be known from outside |
-| `web/show/from-career.ts`, `from-single.ts`, `from-trail.ts` | the situation of your own round in a career, in a single class and across the country |
+| `web/show/from-career.ts`, `from-single.ts`, `from-trail.ts`, `from-program.ts` | the situation of your own round in a career, in a single class, across the country and in a championship |
 | `web/show/lines/en.ts`, `lines/en/` | English: words and numbers, and the lines by subject |
 | `web/show/pronouns.ts` | she, he or they for the first names of the world list |
 | `web/show/captions.ts`, `captions.css`, `reading.ts` | the caption and its timing |
@@ -110,3 +143,9 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 - `npx tsx tests/show/rolls.test.ts` rides nine rounds of the newest riding and checks that no pole is missed or called too early.
 - `npx tsx tools/show/read.ts keyboard 0 6` prints whole rounds of the newest riding with what happened in them. Read a few after every change of the riding, as a listener would. That is how the calls for a pole that fell too late were found.
 - `npx tsx tests/show/print-class.ts 1 11 out.txt 10` prints ten rounds as a script, with the site, the seed, the file and the number of rounds. `IDS=1` adds the ids.
+
+## The end of a clear round, and a horse beside its line
+
+`home` belongs to the last three fences of a clear jump-off (the last two elsewhere). When nobody has spoken for 3.2 seconds, one short sentence comes between two fences, each fence once. Many of them are two or three words long, because fences in a line leave no more room. `lag` is the last gap to the leader, as long as the faults have not changed. `tests/show/home.test.ts` measures the longest silence.
+
+`lost` comes when the horse rides beside its line (`web/show/beside.ts`): one kind sentence, and until he is back nothing about how well it goes. Rails, stops and everything that happens is still called.

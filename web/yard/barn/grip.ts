@@ -5,6 +5,7 @@ import {V,clip} from '../../mesh'
 import type {Loose} from '../loose'
 import {arm,chestAt,shoulderAt,type Shapes} from './arm'
 import {contact,type Lies} from './contact'
+import {halter} from './halter'
 import {thing,type Thing} from './things'
 import type {Cloth} from './sleeve'
 import type {Hit} from './touch'
@@ -26,20 +27,75 @@ const soft=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 // How thick the leg is where the hand meets it. Above the knee it is too thick to
 // be held, and there the hand lies flat.
 export const roundLeg=(h:Hit|undefined,press:number)=>{if(!h||press<.02||h.region!=='legs'||h.rest.y>.62)return 0;const y=h.rest.y;return y<.12?.045:y<.24?.040:y<.46?.034:.050}
-const cheek=(h:Hit)=>h.rest.x<1.22&&h.rest.y>1.58&&h.rest.y<1.74
+// What a flat thing needs under it. It asks the horse where its two ends and its two sides
+// would be. Where one of them would stick out over the edge of him, the whole thing goes in a
+// little, and it lies as those four places lie, not as the one point under the pointer does.
+const right_=V(),up_=V(),ask=V(),flat_=V(),ends_=[V(),V(),V(),V()]
+export function bed(h:Hit,cast:(p:T.Vector3)=>Hit|undefined,camera:T.PerspectiveCamera,long=.096,wide=.042):Hit{
+ const e=camera.matrixWorld.elements;right_.set(e[0],e[1],e[2]);up_.set(e[4],e[5],e[6]);let mid=h
+ const ways=[[long,.018],[-long,-.018],[-.010,wide],[.010,-wide]] as const,look=(a:number,b:number)=>{const q=cast(ask.copy(mid.at).addScaledVector(right_,a).addScaledVector(up_,b));return q&&Math.abs(ask.subVectors(q.at,mid.at).dot(mid.normal))<.075&&q.normal.dot(mid.normal)>.25?q:undefined}
+ for(let n=0;n<3;n++){
+  let a=0,b=0;for(const [x,y] of ways)if(!look(x,y)){a-=x*.45;b-=y*.45}
+  if(!a&&!b)break
+  const q=cast(ask.copy(mid.at).addScaledVector(right_,a).addScaledVector(up_,b));if(!q||q.at.distanceTo(mid.at)>.14)break;mid=q
+ }
+ const own=ways.map(([x,y],i)=>{const q=look(x,y);ends_[i].copy(q?q.at:mid.at);return q});flat_.copy(mid.normal)
+ for(const q of own)if(q)flat_.add(q.normal)
+ flat_.normalize();const across=ask.subVectors(ends_[0],ends_[1]).cross(up_.subVectors(ends_[2],ends_[3]));if(own.every(q=>q)&&across.lengthSq()>1e-8){across.normalize();if(across.dot(flat_)>.5)flat_.lerp(across,.6).normalize()}
+ // Nobody holds it so that he looks at the bristles from the side: it stays turned to the eye.
+ const eye=ask.subVectors(camera.position,mid.at).normalize(),faces=eye.dot(flat_);if(faces<.74)flat_.addScaledVector(eye,(.74-faces)*1.15).normalize()
+ // The ends lie on him and the middle gives way, or the middle does and the ends stand off a little.
+ let high=0;for(const p of ends_)high+=up_.subVectors(p,mid.at).dot(flat_)/4
+ return {...mid,at:mid.at.clone().addScaledVector(flat_,Math.max(-.012,Math.min(.012,high*.6))),normal:flat_.clone()}
+}
 export type Grip=ReturnType<typeof grip>
 export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false,cloth}:{few?:boolean,cloth?:Cloth}={}){
- const root=new T.Group(),right=arm(world,1,{few,cloth}),left=arm(world,-1,{few,cloth}),felt=l&&contact(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
+ const root=new T.Group(),right=arm(world,1,{few,cloth}),left=arm(world,-1,{few,cloth}),felt=l&&contact(l),collar=l&&halter(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
  for(const t of ['dandy','body','pick'] as const){const g=thing(t as Thing);g.visible=false;if(t==='body')g.rotation.y=Math.PI/2+.08 // the hand goes in under the strap from the end
   root.add(g);tools.set(t,g)}
- let tool:Tool='dandy',clock=0,shapes:Shapes|undefined,what:Lies['what']|undefined
- const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V();let fresh=true,alone=9
- const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),seek:0,lost:0,hoof:0,rest:V(),gap:V(),tied:false}
+ let tool:Tool='dandy',seen:((p:T.Vector3)=>Hit|undefined)|undefined,clock=0,shapes:Shapes|undefined,what:Lies['what']|undefined
+ const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V(),bulge=V(),mine=V(),theirs=V(),bent=V();let fresh=true,alone=9
+ const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),seek:0,lost:0,hoof:0,rest:V(),gap:V(),tied:false,holds:0 as 0|1|-1,shut:0,lag:V(),strap:{at:V(),out:V(),up:V(),nose:V()}}
  function take(t:Tool){
   tool=t;for(const [k,g] of tools)g.visible=k===t
   // The tip of the hook is where the pointer is. The handle lies beside it, a
   // little towards the elbow.
   if(t==='pick'){const g=tools.get(t)!;q.setFromAxisAngle(V(0,1,0),.55);g.quaternion.setFromRotationMatrix(m.makeBasis(V(0,-1,0),V(-1,0,0),V(0,0,-1))).premultiply(q);g.position.set(.124,.037,0).applyQuaternion(q)}
+ }
+ // The left hand at the strap of his headcollar. That is where it is as long as the work is
+ // on his neck and the strap can be reached. Says whether it had the hand in this picture.
+ const near_=V(),hold={at:V(),to:V(),out:V()}
+ function strap(near:T.Vector3|undefined,crosses:(p:T.Vector3)=>boolean,dt:number,head:boolean){
+  const o=other,e=camera.matrixWorld.elements,wide=camera.aspect,s=o.strap;if(!collar)return false
+  let fits=false;const side=o.holds||(l!.root.matrix.elements[8]*(e[12]-l!.root.matrix.elements[12])+l!.root.matrix.elements[10]*(e[14]-l!.root.matrix.elements[14])<0?-1:1),kept=!!o.holds
+  if((near||kept)&&collar.at(side,s)&&near&&head){
+   const slack=kept?1:0,d=near.distanceTo(s.at),eye=hold.at.subVectors(camera.position,s.at).normalize(),p=near_.copy(s.at).project(camera),far=s.at.distanceTo(shoulderAt(camera,-1,s.at,shoulder))
+   // Not under the other arm.
+   hold.to.subVectors(right.elbow,near);const k=clip(hold.out.subVectors(s.at,near).dot(hold.to)/Math.max(1e-4,hold.to.lengthSq())),under=hold.out.addScaledVector(hold.to,-k).length()
+   fits=d>.235-.035*slack&&d<.70+.08*slack&&eye.dot(s.out)>.34-.12*slack&&Math.abs(p.x)*wide<wide-.16+.10*slack&&p.y>-.86-.1*slack&&p.y<.80+.1*slack&&far<.80+.08*slack&&under>.15-.04*slack&&!crosses(s.at)
+  }
+  if(!kept){
+   if(!fits||o.u<1&&o.on>.02)return false
+   o.holds=side;o.lost=0;o.tied=false;o.shut=0;o.lag.set(0,0,0);if(o.on>.02){o.from.copy(o.held);o.u=0}else{o.on=.021;o.u=1;o.normal.copy(s.out)}
+  }else o.lost=fits?0:o.lost+dt
+  // Whoever lets go opens the fingers first.
+  const stays=o.lost<.30;if(!stays&&o.shut<.08&&near){collar.give(side,0);o.held.copy(s.at).addScaledVector(s.out,.02);o.holds=o.shut=0;o.lost=0;return false}
+  if(o.u<1)o.u=Math.min(1,o.u+dt/.80)
+  o.on=clip(o.on+(stays||o.shut>.3?dt/.45:near?0:-dt/.36));if(o.on<=.02){collar.give(side,0);left.show(false);felt?.lay(1);o.on=0;o.u=1;o.holds=o.shut=0;return true}
+  const come=soft((o.on-.02)/.98),there=Math.min(o.u,come),goal=stays&&there>.80?1:0;o.shut+=(goal-o.shut)*(1-Math.exp(-dt*(goal?7:12)))
+  // An arm has weight. When he moves his head the strap gives first, and then the hand comes along.
+  if(o.shut<.5||o.lag.lengthSq()>.04)o.lag.set(0,0,0);else o.lag.add(near_.subVectors(o.rest,s.at)).multiplyScalar(Math.exp(-dt*11)).clampLength(0,.011)
+  o.rest.copy(s.at)
+  const pull=hold.at.copy(o.lag).addScaledVector(V(0,-1,0),.0025),high=collar.give(side,o.shut,pull),up=Math.sin(Math.PI*clip(o.u)),away=(1-clip((o.on-.02)/.98))**2
+  o.held.lerpVectors(o.from,s.at,soft(o.u));if(o.u>=1)o.held.copy(s.at);o.normal.lerp(s.out,Math.min(1,dt*(o.u<1?5:20))).normalize()
+  y.copy(o.normal);z.copy(s.nose).addScaledVector(s.up,.42).addScaledVector(y,-z.dot(y)).normalize()
+  at.copy(o.held).addScaledVector(pull,o.shut).addScaledVector(y,high+.0065*o.shut+.030*(1-o.shut)+.040*up).addScaledVector(s.nose,-.030*(1-o.shut)*o.u)
+  // Your shoulder stays before your own chest: the forearm comes up to him from the right.
+  shoulderAt(camera,-1,s.at,shoulder);{const q=near_.copy(shoulder).applyMatrix4(camera.matrixWorldInverse).x;if(q<-.25)shoulder.addScaledVector(near_.set(e[0],e[1],e[2]),-.25-q)}
+  at.lerp(to.copy(shoulder).addScaledVector(V(e[4],e[5],e[6]),-.10),.80*away);to.copy(z);out.copy(y)
+  if(away>.01){to.lerp(mine.subVectors(s.at,shoulder).normalize(),Math.min(1,away*2.2)).normalize();out.addScaledVector(to,-out.dot(to)).normalize()}
+  left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(o.normal,.30),off:o.normal,shapes:{hook:Math.max(.001,o.shut),rest:.7*(1-o.shut),flat:.3*(1-o.shut)},press:.5*o.shut,seconds:clock})
+  felt?.lay(1,{at,to,out,elbow:left.elbow,side:-1,press:.9*o.shut*(1-away),what:'fist'});return true
  }
  take(tool)
  return {
@@ -50,25 +106,31 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   // Laid on the coat at a point, pressed a little into it. `run` is the way the
   // fingers point, if not away from the elbow.
   // The first touch after a while makes his skin shiver once, as for a fly.
-  lay(p:T.Vector3,normal:T.Vector3,press:number,{tilt=0,hit,dt=1/60,run,around=0}:{tilt?:number,hit?:Hit,dt?:number,run?:T.Vector3,around?:number}={}){
+  lay(p:T.Vector3,normal:T.Vector3,press:number,{tilt=0,hit,dt=1/60,run,around=0,shove}:{tilt?:number,hit?:Hit,dt?:number,run?:T.Vector3,around?:number,shove?:T.Vector3}={}){
    const h=held[tool];clock+=dt;y.copy(normal);if(press>.45){if(alone>4&&hit&&!around)felt?.shiver(hit.rest);alone=0}else alone+=dt
    shoulderAt(camera,1,p,shoulder)
    // The fingers point away from the elbow, and trail a little behind the hand.
    if(fresh){was.copy(p);drag.set(0,0,0)}drag.lerp(at.subVectors(p,was).divideScalar(Math.max(dt,1e-3)).clampLength(0,1.2),Math.min(1,dt*7));was.copy(p)
    if(run)z.copy(run);else z.subVectors(p,shoulder).addScaledVector(V(0,1,0),.34);z.addScaledVector(drag,-.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    if(tilt){q.setFromAxisAngle(x,tilt);y.applyQuaternion(q);z.applyQuaternion(q)}
-   m.makeBasis(x,y,z).setPosition(at.copy(p).addScaledVector(normal,h.lift+.016*(1-press)-.003*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
+   m.makeBasis(x,y,z).setPosition(at.copy(p).addScaledVector(normal,h.lift+.016*(1-press)-(tool==='dandy'?.013:.003)*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
    if(around){
     // Round a leg: the palm at the side of it, the fingers behind the tendon and
     // the thumb in front.
     const e=camera.matrixWorld.elements;z.subVectors(camera.position,p).setY(0).normalize();out.set(e[0],0,e[2]).normalize().addScaledVector(z,.42).normalize();to.copy(z).negate().addScaledVector(V(0,1,0),.10);to.addScaledVector(out,-to.dot(out)).normalize()
-    at.copy(p).addScaledVector(normal,-around).addScaledVector(out,around+.012*(1-press));right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),shapes:shapes??{wrap:{by:1,round:around}},press,seconds:clock})
+    at.copy(p).addScaledVector(normal,-around).addScaledVector(out,around+.012*(1-press));// Deep down at a hoof the elbow goes out to the side and the shoulder stays over it, or they would be in the floor.
+    const deep=soft((.42-p.y)/.25);shoulder.y=Math.max(shoulder.y,p.y+.34*deep-(1-deep)*9);pole.set(0,-1+1.15*deep,0).addScaledVector(ask.set(e[0],0,e[2]).normalize(),1.1*deep).normalize()
+    right.lay({at,to,out,shoulder,pole,body:chestAt(camera,1,body),shapes:shapes??{wrap:{by:1,round:around}},press,seconds:clock})
     felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:'wrap'});felt?.step(dt);fresh=false;return
    }
    const turn=h.turn;at.set(...h.palm);if(tool==='pick')at.applyAxisAngle(V(0,1,0),.55);at.applyMatrix4(m)
    if(h.way&&h.back){to.set(...h.way).transformDirection(m);out.set(...h.back).transformDirection(m)}
    else{to.set(Math.sin(turn+(tool==='pick'?.55:0)),0,Math.cos(turn+(tool==='pick'?.55:0))).transformDirection(m);out.copy(y)}
-   right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),pole:pole.set(0,-1,0).addScaledVector(x,-.75).addScaledVector(normal,.30),off:normal,shapes:shapes??h.shapes,press,seconds:clock})
+   // What of him is behind the elbow, as one sees it. He is round: beside the withers his shoulder stands out farther than the place where the hand is.
+   const rib=seen&&!fresh?seen(right.elbow):undefined,off_=rib&&rib.normal.dot(normal)>.2?bulge.lerp(rib.normal,bulge.lengthSq()?Math.min(1,dt*9):1).normalize():bulge.copy(normal),beside=rib&&off_!==normal?rib.at:undefined,flank=seen&&!fresh?seen(mine.lerpVectors(right.elbow,right.shoulder,.5)):undefined
+   // Somebody pushes the arm: the elbow goes with him and the shoulder a little.
+   if(shove)shoulder.addScaledVector(shove,.85)
+   right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),pole:pole.set(0,-1,0).addScaledVector(x,-.75).addScaledVector(normal,.30).addScaledVector(shove??ask.set(0,0,0),6),off:off_,beside,over:flank,shapes:shapes??h.shapes,press,seconds:clock})
    felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:what??h.what,hit});felt?.step(dt);fresh=false
   },
   // Time goes on without a hand on him: the hair stands up again.
@@ -77,53 +139,64 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   // neck or the back, to the left of the work and mostly a little lower. It stays
   // where it is until it is in the way, out of reach or out of sight. `cast` asks the
   // horse what is under a point of the picture.
-  second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.29,low=.07,carry}:{dt?:number,aside?:number,low?:number,carry?:(rest:T.Vector3)=>T.Vector3}={}){
+  second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.29,low=.07,carry,shove,head=true}:{dt?:number,aside?:number,low?:number,carry?:(rest:T.Vector3)=>T.Vector3,shove?:T.Vector3,head?:boolean}={}){
+   seen=cast
    const o=other,e=camera.matrixWorld.elements,wide=camera.aspect,go=(p:T.Vector3,a:number,b:number,out:T.Vector3)=>out.set(p.x+e[0]*a+e[4]*b,p.y+e[1]*a+e[5]*b,p.z+e[2]*a+e[6]*b)
+   // Two arms that cross, as one sees them: the left one from its shoulder to the place, the right one from its shoulder over the elbow to the work.
+   const side=(a:T.Vector3,b:T.Vector3,c:T.Vector3)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),cuts=(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3)=>side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0
+   const plane=(p:T.Vector3,o:T.Vector3)=>{o.copy(p).applyMatrix4(camera.matrixWorldInverse);const z=Math.max(.06,-o.z);return o.set(o.x/z,o.y/z,0)}
+   const crosses=(p:T.Vector3)=>{if(!near)return false;plane(p,x);plane(shoulderAt(camera,-1,p,shoulder),mine);plane(near,y);plane(right.elbow,bent);plane(right.shoulder,theirs);x.addScaledVector(at.subVectors(x,mine).normalize(),.10);return cuts(mine,x,y,bent)||cuts(mine,x,bent,theirs)}
    // What speaks against a place, from nothing to everything. One that is taken already is given up later.
    const against=(h:Hit|undefined,kept:boolean)=>{
-    // On his head only the broad cheek will do, below the eye and behind the noseband.
-    if(!h||!near||h.region==='poll'||h.region==='legs'||h.rest.y<.80||h.region==='face'&&!cheek(h))return 9
+    // His head is held by the strap and not by the skin.
+    if(!h||!near||h.region==='poll'||h.region==='face'||h.region==='legs'||h.rest.y<.80)return 9
+    if(crosses(h.at))return 9
     const slack=kept?.05:0,faces=h.normal.dot(at.subVectors(camera.position,h.at).normalize());if(faces<.46-2*slack)return 9
     const d=h.at.distanceTo(near);if(d<.250-slack||d>.62+3*slack)return 9
-    // Not under the other arm.
-    to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.150-slack)return 9
+    // Not under the other arm, and not on the far side of it: nobody works with crossed arms.
+    if(at.subVectors(h.at,near).dot(ask.set(e[0],e[1],e[2]))>.07+slack)return 9
+    to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.175-slack)return 9
     // In the picture, as far as that can be, with some of the wrist.
-    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.62))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
+    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.66))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
     const far=h.at.distanceTo(shoulderAt(camera,-1,h.at,shoulder));if(far>.70+slack)return 9
-    return h.at.distanceTo(go(near,-aside,-low,out))+.35*(1-faces)+1.2*Math.max(0,far-.52)+1.5*out_+(h.region==='face'?.05:0)
+    return h.at.distanceTo(go(near,wide<1?-.12:-aside,wide<1?-.27:-low,out))+.35*(1-faces)+1.2*Math.max(0,far-.52)+1.5*out_
    }
    // The whole hand must find room there, not only the middle of the palm.
-   const holds=(h:Hit,wide=.062)=>[[.01,.112],[-wide,.075],[-wide,.02],[.045,.06],...(h.region==='face'?[[.055,.105],[.080,.02],[.05,-.03],[-.03,.125]]:[])].every(([a,b])=>{const q=cast(go(h.at,a,b,o.to));return !!q&&q.region!=='poll'&&(q.region!=='face'||h.region==='face')&&Math.abs(o.to.subVectors(q.at,h.at).dot(h.normal))<.050&&q.normal.dot(h.normal)>.55})
+   const holds=(h:Hit,wide=.062)=>[[.01,.112],[-wide,.075],[-wide,.02],[.045,.06]].every(([a,b])=>{const q=cast(go(h.at,a,b,o.to));return !!q&&q.region!=='poll'&&q.region!=='face'&&Math.abs(o.to.subVectors(q.at,h.at).dot(h.normal))<.050&&q.normal.dot(h.normal)>.55})
    // Whoever bends down to a leg needs it for himself, on his own knee.
    if(e[9]>(o.on>.02?.56:.50))near=undefined
+   if(strap(near,crosses,dt,head))return
    // He breathes, leans and nods, and the hand goes with the hair it lies on.
    if(o.tied&&carry&&o.on>.02)o.held.copy(carry(o.rest)).add(o.gap)
    o.seek-=dt;let lies=o.on>.02?cast(o.held):undefined;const bad=o.u>=1?against(lies,true)>=9:o.on<=.02;o.lost=bad&&o.on>.02?o.lost+dt:0
    if(near&&bad&&o.seek<=0&&(o.u>=1||o.on<=.02)){
     o.seek=.18;const found:[number,Hit][]=[]
-    for(const a of [-.38,-.30,-.23,-.13,0])for(const b of [.16,.04,-.07,-.19,-.31,-.42]){const h=cast(go(near,a,b,o.want)),c=against(h,false);if(c<9)found.push([c,h!])}
+    for(const a of wide<1?[-.19,-.14,-.09,-.03,.04]:[-.38,-.30,-.23,-.13,0])for(const b of wide<1?[.30,.25,.20,-.21,-.27,-.33,-.40]:[.16,.04,-.07,-.19,-.31,-.42]){const h=cast(go(near,a,b,o.want)),c=against(h,false);if(c<9)found.push([c,h!])}
     found.sort((a,b)=>a[0]-b[0]);const best=(found.slice(0,9).find(([,h])=>holds(h))??found.slice(0,5).find(([,h])=>holds(h,.035)))?.[1]
     if(best){const first=o.on<=.02;o.from.copy(first?best.at:o.held);o.goal.copy(best.at);o.u=first?1:0;o.held.copy(o.from);o.tied=false;if(first)o.on=.021;lies=cast(o.held)}
    }
    if(o.u<1){o.u=Math.min(1,o.u+dt/.75);o.held.lerpVectors(o.from,o.goal,soft(o.u));lies=cast(o.held)??lies}
    else if(lies&&!o.tied&&carry){o.rest.copy(lies.rest);o.gap.subVectors(lies.at,carry(o.rest));o.tied=true}
    // It leaves him only when there is no work, or nothing under it any more.
-   const stays=!!near&&o.lost<.6&&!!lies&&lies.at.distanceTo(o.held)<.12&&near.distanceTo(o.held)>.12;o.on=o.on<=.02?0:clip(o.on+(stays?dt/.55:-dt/.40))
+   const stays=!!near&&o.lost<.25&&!!lies&&lies.at.distanceTo(o.held)<.12&&near.distanceTo(o.held)>.12;o.on=o.on<=.02?0:clip(o.on+(stays?dt/.42:-dt/.34))
    if(o.on<=.02||!lies){left.show(false);felt?.lay(1);o.on=0;o.u=1;o.tied=false;return}
-   const up=Math.sin(Math.PI*clip(o.u)),away=1-soft(o.on);o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
+   const up=Math.sin(Math.PI*clip(o.u)),away=(1-clip((o.on-.02)/.98))**2;o.normal.lerp(lies.normal,o.on<.1?1:Math.min(1,dt*8)).normalize();y.copy(o.normal)
    shoulderAt(camera,-1,lies.at,shoulder);z.subVectors(lies.at,shoulder).addScaledVector(V(0,1,0),.20).addScaledVector(at.set(e[0],e[1],e[2]),.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
-   at.copy(lies.at).addScaledVector(y,(lies.region==='face'?.005:.0005)+.045*up+.10*away).add(to.set(0,-.30*away,0));to.copy(z);if(up>.01)to.addScaledVector(y,.25*up).normalize();out.copy(y).addScaledVector(z,-.25*up).normalize()
-   const press=(1-up)*(1-away)*.55;left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.60).addScaledVector(o.normal,.30),off:o.normal,shapes:{flat:{by:1-.6*up,round:.35},rest:.6*up},press,seconds:clock})
+   at.copy(lies.at).addScaledVector(y,.0005+.045*up+.035*Math.sin(Math.PI*Math.sqrt(away)));// It comes from where your arm is and goes back there, in one reach. It never waits in the air beside him.
+   at.lerp(to.copy(shoulder).addScaledVector(V(e[4],e[5],e[6]),-.10),.80*away);to.copy(z);// On its way the fingers go ahead and the back of the hand is up, as in every reach.
+   if(away>.01){to.lerp(mine.subVectors(lies.at,shoulder).normalize(),Math.min(1,away*2.2)).normalize();y.lerp(bent.set(e[4],e[5],e[6]),Math.min(.85,away*1.8)).addScaledVector(to,-y.dot(to)).normalize()}
+   if(up>.01)to.addScaledVector(y,.25*up).normalize();out.copy(y).addScaledVector(to,-.25*up).normalize()
+   const press=(1-up)*(1-away)*.55;if(shove)shoulder.addScaledVector(shove,.85);left.show(true);left.lay({at,to,out,shoulder,body:chestAt(camera,-1,body),pole:pole.set(0,-1,0).addScaledVector(x,.60).addScaledVector(o.normal,.30).addScaledVector(shove??ask.set(0,0,0),6),off:o.normal,shapes:{flat:{by:1-.6*up,round:.35},rest:Math.max(.6*up,.8*Math.min(1,away*2))},press,seconds:clock})
    felt?.lay(1,{at,to,out,elbow:left.elbow,side:-1,press:press*1.7,what:'flat',hit:up<.1&&away<.1?lies:undefined})
   },
   // The left hand round the front of a hoof, from below.
   hold(hoof?:T.Matrix4){
    if(!hoof){if(other.hoof){other.hoof=0;left.show(false);other.on=0}return}
-   other.hoof=1;// It comes from the left, whichever foot it is, and the fingers go round the toe to the right.
+   if(other.holds){collar?.give(other.holds,0);other.holds=other.shut=0}other.hoof=1;// It comes from the left, whichever foot it is, and the fingers go round the toe to the right.
    const e=camera.matrixWorld.elements,way=(e[0]*hoof.elements[8]+e[1]*hoof.elements[9]+e[2]*hoof.elements[10])<0?-1:1
    at.set(.070,.014,-.022*way).applyMatrix4(hoof);to.set(.18,.06,way).normalize().transformDirection(hoof);out.set(1,.05,-.18*way).normalize().transformDirection(hoof)
    left.show(true);left.lay({at,to,out,shoulder:shoulderAt(camera,-1,at,shoulder),body:chestAt(camera,-1,body),shapes:{under:{by:1,round:.055}},press:.8,seconds:clock});felt?.lay(1)
   },
-  dispose(){world.remove(root);right.dispose();left.dispose();felt?.dispose()}
+  dispose(){world.remove(root);right.dispose();left.dispose();felt?.dispose();collar?.dispose()}
  }
 }

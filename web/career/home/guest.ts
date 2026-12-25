@@ -62,8 +62,10 @@ export function comes(w:Work,then:(g:Guest)=>void):void{
  const go=(g:Guest)=>{riding=g;then(g)}
  if(w.done)go(w.guest);else w.then=go
 }
-// Somebody else can bring a guest too: two riders on one computer, web/interface/duel-page.ts.
-let brought:((c:Course)=>Guest|undefined)|undefined
-export const bring=(f:typeof brought)=>{brought=f}
-export const guestIn=(c:Course)=>brought?.(c)??(riding&&c.entry&&riding.course.id===c.id?riding:undefined)
+// Somebody else can bring a guest too: two riders on one computer, web/interface/duel-page.ts,
+// and the next name on the board against the clock, web/interface/clock-beside.ts.
+const others:((c:Course)=>Guest|undefined)[]=[]
+export const bring=(f:typeof others[number])=>{others.push(f)}
+const brought=(c:Course)=>{for(const f of others){const g=f(c);if(g)return g}}
+export const guestIn=(c:Course)=>brought(c)??(riding&&c.entry&&riding.course.id===c.id?riding:undefined)
 export const goes=()=>{riding=undefined}

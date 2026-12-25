@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {setWorld} from '../../web/physics/module'
-import {Ground,type Print} from '../../web/physics/ground'
+import {Ground,open,type Print} from '../../web/physics/ground'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {coursesAt} from '../../content/circuit'
@@ -53,6 +53,13 @@ assert.ok(mid(fast,'slide')>mid(slow,'slide')&&mid(fast,'litres')>mid(slow,'litr
  const g=new Ground(turf,{grip:.6,deep:.5}),one=canter(g).length,all=canter(g,{from:2000,ticks:stride*6}),first=all.slice(0,one),second=all.slice(one)
  let met=0;for(const p of second){const q=first.find(q=>Math.hypot(p.x-q.x,p.v-q.v)<.01&&q.limb===p.limb);if(!q||q.from<stride)continue;met++;assert.ok(p.level<-.6*q.sink,'he stands in the hole');assert.ok(p.sink<.75*q.sink,'and it is trodden firm');assert.ok(g.height(p.x,p.v)<=g.height(p.x,p.v,1999))}
  assert.ok(met>10)
+}
+// Mud runs back behind the hoof, most of it in the first seconds. Turf stays open.
+{
+ const over=(g:Ground)=>{const p=canter(g).find(p=>p.from>stride*2&&p.surface==='mud')??g.print(20),dug=(tick:number)=>p.level-g.height(p.x,p.v,tick);return {p,now:dug(p.to+6),later:dug(p.to+240),last:dug(p.to+7200),share:open(p,p.to+240)}}
+ const mud=over(new Ground(turf,{grip:.6,deep:.8,wet:1,passes:40})),dry=over(new Ground(turf))
+ assert.equal(mud.p.surface,'mud');assert.ok(mud.later<.85*mud.now&&mud.last<.75*mud.now&&mud.last>.2*mud.now,`mud ${mud.now}, ${mud.later}, ${mud.last}`)
+ assert.equal(dry.p.closes,0);assert.ok(near(dry.last,dry.now,.0005),'dry turf closed again')
 }
 // 4. The shape: a hole with a rim around it, whole at any distance, nothing far away.
 {

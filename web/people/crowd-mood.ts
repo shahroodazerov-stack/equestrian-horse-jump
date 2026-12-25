@@ -17,6 +17,7 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
  fall:Moment,       // the rider lies on the ground, and `sitsUp` seconds later sits up
  irons:number,      // how much of a lost stirrup those have understood who ride themselves
  air:number,landed:number,// seconds in the air and since the last landing, below 0 while there is none
+ home:number,       // the second at which he was over the line, for those who go to meet him
  halt:number,       // the second from which nobody walks about any more: the last fence comes
  stride:number,     // how far the horse is in this stride, 0 to 1
  stake:number,      // how much this class means to those who came: a schooling round little, a Grand Prix all
@@ -35,7 +36,8 @@ export type Told={events:readonly RideEvent[],version?:number,at?:(e:RideEvent)=
 // in through the gate, or the prizes are given. `age` counts the seconds of it. `named` is
 // how long ago one has heard who it is, 0 if that is still to come, `lap` how long the lap of honour goes on already, and
 // `quiet` is the salute, or the hymn: whoever stands stays on their feet, and no hand moves.
-export type Scene={what:'arrives'|'prizes',age:number,named?:number,quiet?:boolean,lap?:number}
+// `greeted` is how long ago the rider on the lap put an arm up for them.
+export type Scene={what:'arrives'|'prizes',age:number,named?:number,quiet?:boolean,lap?:number,greeted?:number}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
@@ -68,7 +70,7 @@ export function feel(course:Course|undefined){
  const stake=stakeOf(course),welcomes=!!(jumping&&course.circuit&&!course.home),wall=course?.circuit&&!course.home?stops[course.circuit.site].screen:undefined,screen=typeof wall==='object'?wall:undefined
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,share:.78,board:none()}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,home:Infinity,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,share:.78,board:none()}
    if(!course||!(jumping||field))return m
    const scene=told.scene(s)
    if(scene&&jumping){
@@ -79,6 +81,7 @@ export function feel(course:Course|undefined){
      m.hush=scene.quiet?.7:.35;return m
     }
     const lap=scene.lap??t-prizes.lap
+    if(scene.greeted!==undefined&&scene.greeted<9)m.roar=max(.01,scene.greeted)
     m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
     m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55;return m
    }
@@ -103,6 +106,7 @@ export function feel(course:Course|undefined){
    const relieved=(e:RideEvent,after:number,power:number)=>{const age=now-e.tick/120-after;if(age>=0&&age<lasting.relief&&power>m.relief.power){const [x,z]=place(e);m.relief={x,z,age,power}}}
    const list=ride?.events??[]
    let shown=-1,passed=1
+  if(field)for(let i=list.length-1;i>=max(0,list.length-30);i--)if(list[i].type===H.Finish){m.home=list[i].tick/120;break}
    for(let i=list.length-1;i>=0;i--){
     const e=list[i],age=now-e.tick/120;if(age>quiet+(down>0?down:0))break
     if(age<0)continue
