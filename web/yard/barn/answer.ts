@@ -34,12 +34,16 @@ export type Felt={on:boolean,down:boolean,x:number,y:number,region?:Region,speed
 export type Answer=ReturnType<typeof answer>
 export function answer(m:Manner,seed:number){
  const at=(r:Region,n:number)=>{const all=places[r];return all[Math.floor(chance(n,seed)*all.length)]},itch=at(m.itch,71),tickle=at(m.tickle,83),far=mix(.22,.36,m.lively),quick=mix(.15,.07,m.lively),asks=m.greed>.62?3:m.greed>.35?2:1
+ // Two characters, and everything between them. The heavy one (1) melts where it is good: his neck sinks, the lower lip hangs and trembles, the eye shuts
+ // and he lays his weight on the brush. The wakeful one (0) goes to work with you: neck long and straight out, the upper lip pointed and never still,
+ // the head turning to and fro, both ears going.
+ const heavy=clip(.5+1.5*(m.ease-.5)-1.2*(m.lively-.5)+1.15*(chance(5,seed)-.5))
  const s={
   t:0,since:9,off:9,x:9,y:9,
   ear:0,eye:0,bliss:0,there:0,warm:0,ask:-1,come:0,nudge:0,sore:0,raw:0,flinch:0,foot:0,swish:-1,gone:0,going:0,wait:0,low:0,lows:0,rubs:0,len:0,time:0,kind:0,px:9,py:9,dx:0,dy:0,blow:-1,sigh:0,melt:0,well:0,good:0,idle:9,wake:-1,look:0,lull:0,shiver:0,blows:0,tries:0
  }
  return {
-  itch,tickle,far,get state(){return s},
+  itch,tickle,far,heavy,get state(){return s},
   step(dt:number,f:Felt){
    const go=(now:number,goal:number,up:number,down=up)=>now+(goal-now)*(1-exp(-dt*(goal>now?up:down)))
    s.t+=dt;s.shiver=0;const touch=f.on&&f.down&&!!f.region
@@ -109,10 +113,10 @@ export function answer(m:Manner,seed:number){
   },
   // The way his face is made up, besides what the pose does.
   lip(){
-   const t=s.t,b=s.bliss,work=soft(b*1.7)*(1-.8*s.come),chews=s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7)*(1-.8*s.well):0,hangs=max(.4*s.low,s.well*(1-.7*work))*(1-s.sore)
+   const t=s.t,b=s.bliss,work=soft(b*1.7)*(1-.8*s.come),h=heavy,chews=s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7)*(1-.8*s.well):0,hangs=max(.4*s.low,s.well*(1-.7*work))*(1-s.sore)
    // The lower lip hangs of its own weight, and every now and then it trembles.
    const shakes=.16*sin(2*PI*5.7*t)*soft(1.6*sin(2*PI*.31*t+seed)-.2)+.05*sin(2*PI*.8*t)
-   return [work*(.62*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(2.15+.55*sin(2*PI*1.9*t+.8))+.55*s.nudge+.12*s.come,work*(.30+.30*sin(2*PI*2.3*t+2)),-.45*work+.25*s.nudge+hangs*(.92+shakes)*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
+   return [work*mix(1.25,.55,h)*(.62*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(mix(2.65,1.35,h)+mix(.75,.30,h)*sin(2*PI*1.9*t+.8))*(1-.6*s.nudge)+.30*s.nudge+.12*s.come,work*(.30+.30*sin(2*PI*2.3*t+2)),work*mix(-.55,.50+2.2*shakes,h)-.45*s.nudge-.30*s.come*(1-h)+hangs*(.92+shakes)*(1-s.come)*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
   },
   get chews(){return s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7):0}
  }
