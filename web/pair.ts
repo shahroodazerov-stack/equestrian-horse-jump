@@ -41,7 +41,7 @@ import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens} from './jump/flight'
-import {leads,props,reaches,since as strides} from './jump/landing'
+import {late,leads,props,reaches,since as strides} from './jump/landing'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
 import type {Going} from './horse/life'
@@ -524,7 +524,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
     if(!air&&hung)toe.x-=overshoot(toe.x,high)
     // The first and the second forefoot of a landing: jump/landing.ts.
-    if(landing_)toe.x+=reaches(incoming,speed,leadingNow)
+    if(landing_){toe.x+=reaches(incoming,speed,leadingNow);toe.y+=late(incoming,toe.y,s[43],leadingNow)}
     else if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
    }else if(hocks||carriedOn||mood.curl[i]||mood.trail){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
@@ -581,7 +581,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // From 22 on the pastern lies down over a hoof that stays where it is (fetlock.ts).
    if(!hung)yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
    const down=fall*(1-shove/Math.max(.2,s[43])),lies=hung?lyingIn(shared,Math.min(3,g),duty,{fore,leading,x:toe.x,high:clearance,tip:flex+over,speed,stride:s[9],duty:duties[fore?0:1],walk:stride.walk,canter:Math.max(stride.canter,stride.gallop),turn,short:lacks,since:incoming,
-    fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision}):0
+    fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision,apart:landing_}):0
    const ankle_=lies?pastern(foot,fore,lies,z):foot
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(landing_?.55+.45*leadingNow:leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
