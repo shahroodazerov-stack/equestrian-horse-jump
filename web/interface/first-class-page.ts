@@ -6,20 +6,34 @@ import {pick} from '../app/pages/brief'
 import {notify} from '../app/ride/hud'
 import {onRide} from '../app/ride/listen'
 import {app} from '../app/state'
+import {input} from '../app/input'
+import {entryName,spoken} from '../app/format'
 import type {Run} from '../run'
-import {atShow,clears,enough,firstClass,isFirstClass,lineLies,neverAtShow} from './first-class'
+import {atShow,clears,enough,firstClass,firstNight,isFirstClass,isFirstNight,lineLies,neverAtShow,nightAids} from './first-class'
+import {lend} from './ladder-page'
 export const firstOffer=()=>neverAtShow(app.disk)
 export function toFirstClass(){app.grandPrix=undefined;pick(firstClass(),'home')}
 on('first-class',()=>toFirstClass())
+// The first night: from the first jump straight into the hall, with the helps of
+// the first lesson and the line. They are lent to it and go back with the next other ride.
+export const nightWaits=()=>firstOffer()&&!Object.keys(app.disk.best).some(k=>k.startsWith(firstNight().id+'-'))&&!app.disk.rides.some(r=>isFirstNight(r.c))
+export function toFirstNight(){app.grandPrix=undefined;lend(nightAids,isFirstNight);pick(firstNight(),'home')}
+on('first-night',()=>toFirstNight())
 // Asked once for each ride, because the picture asks sixty times a second.
 let asked:Run|undefined,lies=false
-export const lineInRing=()=>{if(app.run!==asked){asked=app.run;lies=lineLies(app.course,app.disk,app.cfg)}return lies}
+export const lineInRing=()=>{if(app.run!==asked){asked=app.run;lies=lineLies(app.course,app.disk,app.cfg)}return isFirstNight(app.course)?steers():lies}
+// In the first night the horse keeps to the line alone. Whoever takes the steering sees it.
+let took=-Infinity
+const steers=()=>{const now=performance.now();if(input.steering)took=now;return now-took<3000}
 // How many courses he had ridden clear when this round began.
 let had=0
 onRide({begin(run){
  had=clears(app.disk)
  if(isFirstClass(run.course)&&!run.from&&neverAtShow(app.disk))notify(tr`The line on the ground stays until three clear courses.`,4)
+ if(isFirstNight(run.course)&&!run.from){took=-Infinity;notify(spoken(tr`{jump} once in each stride. ${entryName(run.course,app.horse)} keeps to the line.`),6)}
 }})
+// After the first night: what the horse did, and where one learns it.
+export const nightWords=()=>isFirstNight(app.course)&&!app.outcome?.waiting?tr`${entryName(app.course,app.horse)} kept the line and the distance. Lesson 2 is about the line.`:''
 // For the report, once for each new course: how many are still missing.
 export function lineWords(clear:boolean):string{
  if(!clear||!atShow(app.course)||!app.cfg.cues||app.cfg.help>1)return ''

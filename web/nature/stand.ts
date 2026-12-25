@@ -17,21 +17,22 @@ export type Habit={
  hedges:number  // hedgerows in the open land
  brush:readonly string[]   // what stands in the hem and in the hedges
  spread:number  // how much the size of trees of one age differs
+ thicket?:number // how much of the open land birds have sown with shrubs, about: 1 is a thicket every hundred metres
 }
 export const habits:Record<string,Habit>={
  // A deer park: old oaks with room around them, groves that have been left alone, hawthorn at their foot.
- autumn:   {old:.13,young:.27,gather:.82,gaps:.24,bay:17,hem:.62,dead:3.2,hedges:5,brush:['bush2','bush1','bush2','bush0'],spread:.20},
+ autumn:   {old:.13,young:.27,gather:.82,gaps:.24,bay:17,hem:.62,dead:3.2,hedges:5,brush:['briar0','hazel0','briar0','hazel1','hazel0'],spread:.20,thicket:.8},
  // Planted once, thinned since: the cherries keep their distance, cedars come up between them.
- blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['bush0','bush0','flower1','bush1'],spread:.20},
+ blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['hazel1','hazel0','flower1','hazel1'],spread:.20,thicket:.7},
  // Fire and snow: spruces of three ages, many dead ones still standing.
- alps:     {old:.12,young:.34,gather:.74,gaps:.20,bay:18,hem:.34,dead:6.5,hedges:0,brush:['bush1','bush2','bush1'],spread:.24},
+ alps:     {old:.12,young:.34,gather:.74,gaps:.20,bay:18,hem:.34,dead:6.5,hedges:0,brush:['hazel1','hazel0','hazel1','briar0+'],spread:.24,thicket:.9},
  // Salt wind shears the wood from the sea inwards.
  shore:    {old:.08,young:.30,gather:.88,gaps:.26,bay:16,hem:.70,dead:4,hedges:0,brush:['bush1','bush2'],spread:.22},
  lavender: {old:.08,young:.22,gather:.72,gaps:.18,bay:8,hem:.46,dead:1.4,hedges:3,brush:['bush1','bush2'],spread:.20},
  jungle:   {old:.08,young:.26,gather:.42,gaps:.10,bay:4,hem:.30,dead:2.4,hedges:0,brush:['banana1','treefern0','banana0'],spread:.20},
  // Horse farms: woods along the creeks, fence lines that birds have sown.
- bluegrass:{old:.18,young:.26,gather:.90,gaps:.26,bay:18,hem:.50,dead:2.4,hedges:7,brush:['bush2','bush0','bush1','bush2'],spread:.25},
- heather:  {old:.18,young:.34,gather:.90,gaps:.30,bay:18,hem:.34,dead:8,hedges:0,brush:['bush1','bush1','bush2'],spread:.26}
+ bluegrass:{old:.18,young:.26,gather:.90,gaps:.26,bay:18,hem:.50,dead:2.4,hedges:7,brush:['hazel0','hazel1','briar0+','hazel1','hazel0'],spread:.25,thicket:.8},
+ heather:  {old:.18,young:.34,gather:.90,gaps:.30,bay:18,hem:.34,dead:8,hedges:0,brush:['hazel1','briar0','bush1','hazel1'],spread:.26,thicket:.8}
 }
 export const habitOf=(land:string|undefined):Habit=>habits[land??'']??habits.autumn
 
@@ -93,11 +94,19 @@ const inks:Record<string,readonly [RegExp,readonly Ink[]][]>={
  jungle:[[/./,[[1,1,1],[.86,.94,1.1],[1.18,1.05,.95],[.94,.86,1.05]]]],
  shore:[[/./,[[1,1,1],[1.14,1.04,1.0],[.86,.93,1.0]]]]
 }
-// Shrubs were scanned in one garden. In a hedge blackthorn stands beside hawthorn and bramble.
-const shrubs:Record<string,readonly Ink[]>={autumn:[[1.05,.82,.9],[.80,.92,1.0],[1.35,.86,.7],[.72,.78,.95],[1.1,1.0,1.0]]}
+// Shrubs, by land and kind. Hazel, dogwood, spicebush and alder are one grown bush in another green: at Burghley in
+// October hazel has gone yellow and dogwood wine red, in Karuizawa in April the leaves have just opened.
+const shrubs:Record<string,readonly [RegExp,readonly Ink[]][]>={
+ autumn:[[/^hazel0/,[[1.9,1.20,.85],[1.25,.98,.9],[.86,.86,.9],[2.3,1.22,.7],[1.5,.80,.70],[1.0,.94,.8]]],[/^hazel1/,[[1.5,.44,.80],[1.9,.66,.80],[1.1,.84,.9],[1.35,.36,.72],[2.0,.92,.70]]],[/^briar/,[[1,1,1],[.78,.92,.95],[1.2,.98,.9],[.9,.8,.9]]],
+  [/./,[[1.05,.82,.9],[.80,.92,1.0],[1.35,.86,.7],[.72,.78,.95],[1.1,1.0,1.0]]]],
+ bluegrass:[[/^hazel/,[[.86,.92,1.05],[1.05,1.02,1.3],[.72,.84,1.0],[1.22,1.10,1.2],[.92,1.02,1.5]]]],
+ alps:[[/^hazel0/,[[.82,.96,1.0],[1.0,1.06,1.05],[.70,.86,1.0]]],[/^hazel1/,[[1.0,1.0,1.1],[1.34,1.22,2.0],[.80,.95,1.0],[1.5,1.32,2.3],[1.1,1.1,.95]]]],
+ blossom:[[/^hazel/,[[1.55,1.46,1.0],[1.25,1.32,.9],[1.75,1.34,.9],[1.4,1.5,1.2]]]],
+ heather:[[/^hazel/,[[.90,.90,1.0],[1.35,.95,.80],[.76,.84,.95],[1.6,.80,.70],[1.05,.95,.90]]],[/^briar/,[[.8,.9,.9],[1,1,1],[1.15,.95,.9]]]]
+}
 const hash=(x:number,z:number)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)}
 export function dyeOf(land:string,p:{x:number,z:number,name?:string,kind:string},out=new T.Color()){
- const set=p.kind==='scrub'?shrubs[land]:inks[land]?.find(([k])=>k.test(p.name??''))?.[1];if(!set)return out.setRGB(1,1,1)
+ const set=(p.kind==='scrub'?shrubs:inks)[land]?.find(([k])=>k.test(p.name??''))?.[1];if(!set)return out.setRGB(1,1,1)
  // Two neighbours of the list, mixed. So there are as many shades as there are trees.
  const k=hash(p.x,p.z)*(set.length-1),i=Math.min(set.length-2,Math.floor(k)),f=k-i,a=set[i],b=set[i+1],w=.90+.20*hash(p.z,p.x)
  return out.setRGB((a[0]+(b[0]-a[0])*f)*w,(a[1]+(b[1]-a[1])*f)*w,(a[2]+(b[2]-a[2])*f)*w)

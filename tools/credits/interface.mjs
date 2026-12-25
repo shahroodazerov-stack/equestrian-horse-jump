@@ -11,4 +11,6 @@ const field={...barn,author:barn.author+', field photographed by Andreas Mischok
 const film={author:'Showjumper; horse sculpted by artylobster, surfaces and sky from Poly Haven and ambientCG',
  source:'tools/interface/film.mjs with https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 and the surfaces listed under their own names',
  rights:'Filmed in the game. Surfaces CC0 1.0. Includes the horse under CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified',modification:'A ridden round, drawn picture by picture, WebM and WebP'}
-export default id=>/^film\//.test(id)?film:/^home-(wide|tall)\.webp$|^barn-wall\.webp$/.test(id)?barn:/^barn-(aisle|light)\.webp$/.test(id)?field:undefined
+// The close pictures of assists and tack: the same pair, photographed by the game in Geneva and Athens.
+const close={...film,source:film.source.replace('tools/interface/film.mjs','tools/interface/closeups.mjs'),rights:film.rights.replace('Filmed','Photographed'),modification:'Stills of a ridden round, WebP'}
+export default id=>/^closeups\//.test(id)?close:/^film\//.test(id)?film:/^home-(wide|tall)\.webp$|^barn-wall\.webp$|^stable\/door-\d\.webp$/.test(id)?barn:/^barn-(aisle|light)\.webp$/.test(id)?field:undefined

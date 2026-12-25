@@ -18,7 +18,7 @@ import * as K from '../../career'
 import type {Ride} from '../../vault'
 import {shots,type Shot} from './moments'
 import {sunOf} from './sun'
-import {cutOut,develop,jpeg} from './shoot'
+import {cutOut,develop,jpeg,size} from './shoot'
 import type {Style} from './places'
 import {put,type Print} from './store'
 
@@ -74,7 +74,7 @@ function work(){
   // Once that is pulled down nothing is built again for a picture.
   ring??=app.view.scene;if(app.view.scene!==ring){queue=[];return}
   prepareRide(job.ride.c,job.ride.horse);if(app.view.scene!==ring){queue=[];return}
-  const scale=app.view.scale,least=960/Math.min(innerWidth,innerHeight*1.5)
+  const scale=app.view.scale,least=size.w/Math.min(innerWidth,innerHeight*size.w/size.h)
   app.view.optics.still=true;app.view.land.clear();if(scale<least)app.view.resize(Math.min(3,least))
   now_={job,scale,steps:develop(app.view,coreOf(job.ride.version),job.ride,job.shot,{turn:job.turn,sun:sunOf(app.view.scene),not:angles})}
  }
@@ -82,7 +82,7 @@ function work(){
  try{
   const n=steps.next()
   if(!n.done){wake();return}
-  const c=n.value&&cutOut(canvas,n.value.cut);if(n.value)angles.push(n.value.place.style);end()
+  const c=n.value&&cutOut(canvas,n.value.cut);if(n.value){angles.push(n.value.place.style);job.print.shot={...job.shot,style:n.value.place.style}}end()
   if(c)void jpeg(c).then(b=>{if(b)put(job.print,b)},()=>{})
  }catch(error){console.error(error);end();queue=[]}
  wake()

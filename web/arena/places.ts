@@ -4,6 +4,7 @@ import type {Fair} from '../village'
 import type {Region} from '../estate-styles'
 import type {Making} from '../tribunes'
 import type {Open} from './surfaces'
+import {aachen} from './aachen'
 import {alula} from './alula'
 import {athens} from './athens'
 import {barcelona} from './barcelona'
@@ -41,7 +42,7 @@ import {wellington} from './wellington'
 export type Roofed={build:(m:Making)=>unknown,way?:string,open?:(half:number)=>Open,full?:number,paint?:(x:number,row:number)=>number}
 export type Setting={roofs?:Record<number,Roofed>,fair?:Partial<Fair>,land?:Partial<Pick<Region,'keep'|'plants'|'town'|'built'|'mark'|'quay'>>,build?:(m:Making)=>unknown}
 // A place by its survey, a hall by its scene.
-export const settings:Record<string,Setting>={athens,calgary,chantilly,doha,dublin,glass:paris,hall:geneva,hamburg,hickstead,london,newyork,rome,rio,stockholm,versailles,mexico,miami,monaco,shanghai,alula,tokyo,falsterbo,sydney,wellington,labaule,stgallen,barcelona,vejer,cascais,ramatuelle,rotterdam}
+export const settings:Record<string,Setting>={aachen,athens,calgary,chantilly,doha,dublin,glass:paris,hall:geneva,hamburg,hickstead,london,newyork,rome,rio,stockholm,versailles,mexico,miami,monaco,shanghai,alula,tokyo,falsterbo,sydney,wellington,labaule,stgallen,barcelona,vejer,cascais,ramatuelle,rotterdam}
 export const roofed:Record<string,Record<number,Roofed>|undefined>=Object.fromEntries(Object.entries(settings).map(([k,v])=>[k,v.roofs]))
 // Whatever is built first, the weather of the place has to be known by then.
 for(const v of Object.values(settings))for(const o of [v,...Object.values(v.roofs??{})]){const build=o.build;if(build)o.build=(m:Making)=>{live(m.site,m.low);return build(m)}}

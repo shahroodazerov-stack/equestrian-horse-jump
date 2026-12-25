@@ -44,7 +44,7 @@ export const asItWas=()=>{const {at,wet,week,seed,horses,out}=held;return [at.to
 hook.spot=(_:Course):Spot=>{
  const o=daylightAtHome(),{rig,plate,mood}=o.sky,{x,y,z}=o.sun,grey=o.kind==='grey',dawn=o.kind==='dawn'
  return {plate,sun:[Math.atan2(x,-z)*180/Math.PI,Math.asin(y)*180/Math.PI],rig,clouds:false,row:mood in moods?mood:'late',
-  damp:grey?.42:dawn?.34:o.kind==='evening'?.10:.16,sand:seen[o.kind]?.sand??[.75,.90,1.17],...(seen[o.kind]?.mood?{mood:seen[o.kind]!.mood}:{}),...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
+  damp:grey?.42:dawn?.34:o.kind==='evening'?.10:.16,sand:seen[o.kind]?.sand??[.83,.915,1.06],...(seen[o.kind]?.mood?{mood:seen[o.kind]!.mood}:{}),...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
 }
 // The colour of the air between here and the hills.
 export function airAt(plate:Plate,rig:Rig,o:Outside){

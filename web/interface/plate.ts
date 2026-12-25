@@ -9,8 +9,6 @@ type Box={left:number,top:number,right:number,bottom:number}
 // In the ring and on a camera there is no cursor, and before the start there is no
 // page.
 const bare=['boot','riding','salute','bow','away','photo']
-// These documents are white pages, the others are black.
-const papers=['guide','design','draw','standings']
 // A line of the settings is one control, whatever stands in it.
 const whole='.opt,.mix label'
 // Photo mode lies over another page and has no screen of its own.
@@ -58,7 +56,7 @@ export function settle(){
   ui.dataset.page=page
   // The first page stands there since the game began to load.
   if(first||app.cfg.reduced)delete ui.dataset.enter;else ui.dataset.enter=back&&!inside?'back':'in'
-  if(!bare.includes(page))sound(back?'back':papers.includes(page)?'paper':'page')
+  if(!bare.includes(page))sound(back?'back':'page')
  }else delete ui.dataset.enter
  if(bare.includes(page)){here?.classList.remove('here','rim');here=undefined;return}
  if(!current())land(app.screen)

@@ -60,11 +60,11 @@ export class Eye{
 // From version 25 on the page says next to nothing: where to begin, and an aid the
 // rider has not found yet. An aid that has worked three times is known, and the page is
 // silent about it from then on. Everything else the horse says.
-export type Known={leg:number,hand:number,turn:number}
+export type Known={leg:number,hand:number,turn:number,gallop?:number,check?:number} // the last two across the country, from version 27 on
 export class Quiet{
- private was=0;private idle=0;private tick=0;private held=0;private wide=0;private round=0
+ private was=0;private idle=0;private tick=0;private held=0;private wide=0;private round=0;private runs=0;private fast=false
  constructor(public known:Known){}
- ask(c:Course,s:Float32Array,next:number,help:Assists):Ask|'leg'|'hands'|'turn'{
+ ask(c:Course,s:Float32Array,next:number,help:Assists):Ask|'leg'|'hands'|'turn'|'check'{
   const dt=Math.min(.2,Math.max(0,(s[0]-this.tick)/120));this.tick=s[0]
   const leg=s[St.Leg]
   if(leg>.95&&this.was<=.95){if(s[St.Beat]>.55)this.known.leg++;this.idle=0}else this.idle+=dt
@@ -79,7 +79,17 @@ export class Quiet{
   if(s[28]&&s[5]===0&&s[21]<3.2)return 'back'
   if(s[5]<3)return 'canter'
   if(s[St.Aids]>1&&!help.turn&&this.known.turn<3&&this.wide>.6)return 'turn'
-  if(c.mode===2&&s[5]===3&&s[21]>18)return 'gallop'
+  if(c.mode===2&&s[St.Aids]>1){
+   // He gallops when his rider stands in the stirrups and leaves him his neck, and comes back
+   // when they sit down and take him up. Both are said until they have worked three times.
+   const {gallop=0,check=0}=this.known,far=(s[1]-c.g[next].p[0])**2+(s[2]-c.g[next].p[1])**2
+   if(s[5]===4){this.runs+=dt;if(this.runs>2){this.known.gallop=gallop+1;this.runs=-99}}else this.runs=0
+   if(s[4]>8.8)this.fast=true
+   else if(this.fast&&s[4]<7.6){this.fast=false;if(far<50**2)this.known.check=check+1}
+   const hard=c.g[next].w<2.4||[4,6,7].includes(c.g[next].k!)||c.g[next].part>0
+   if(s[5]===3&&far>75**2&&gallop<3)return 'gallop'
+   if(this.fast&&hard&&far<48**2&&far>14**2&&check<3)return 'check'
+  }else if(c.mode===2&&s[5]===3&&s[21]>18)return 'gallop'
   if(!help.takeOff&&this.known.leg<3&&this.idle>1.4)return 'leg'
   if(!help.balance&&this.known.leg>=3&&this.known.hand<3&&s[11]<.68)return 'hands'
   return ''
