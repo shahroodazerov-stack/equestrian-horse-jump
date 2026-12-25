@@ -6,6 +6,7 @@ import type {Course} from '../../../content/courses'
 import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
+import {led} from '../way-out'
 import {along,station,type Lane,type Stand} from './place'
 // Start and finish lie far away, so that no bell rings and nothing is counted.
 export function bare(c:Course):Course{
@@ -13,18 +14,21 @@ export function bare(c:Course):Course{
  return {...c,g:[far(0),far(1)],entry:undefined}
 }
 // Metres between two of them, nose to nose.
-export const gap=6.4
+export const gap=6.4,loose=7.8 // and round the whole ring, where one of them is ridden
 export class Marcher{
  readonly run:Run
  readonly pose=new PoseBuffer()
  // Metres along the lane, after the last tick.
  at=0
  private canters=false
+ private front?:number
+ private lead=5.6
  private speed=0
  // The tick of the simulation at which the picture begins.
  private first=0
  constructor(wasm:WebAssembly.Module,course:Course,build:number,version:number,help:number,private readonly lane:Lane,start:number,phase:number){
-  this.run=new Run(wasm,course,build,help,0,0,undefined,{version});this.run.follow=true;this.run.line=lane.way
+  // Nobody has hands and legs of his own here: the horse is ridden for all of them.
+  this.run=new Run(wasm,course,build,led(version,help),0,0,undefined,{version});this.run.follow=true;this.run.line=lane.way
   const s=this.run.s,put=along(lane.way,start)
   // He strikes off somewhere else and is set down in his place at the canter, each
   // of them in another part of the stride.
@@ -32,18 +36,23 @@ export class Marcher{
   s[1]=put.p[0];s[2]=put.p[1];s[3]=put.yaw;this.at=start;this.run.j=0;this.first=s[0]
  }
  private hold(s:Float32Array){this.canters=s[6]>=3&&s[4]>4.6;this.speed=s[4]}
- private step(pace:number,heard:(e:RideEvent)=>void,line?:[number,number][]){
-  const {run}=this,s=run.s,c=empty();c[6]=run.rec.help;c[1]=pace
+ private step(pace:number,heard:(e:RideEvent)=>void,line?:[number,number][],turn=0,tight=false){
+  const {run}=this,s=run.s,c=empty();c[6]=run.rec.help;c[1]=pace;c[0]=turn
   if(line)run.line=line
   // Up through the gaits with one aid at a time.
-  if(s[5]<3&&s[0]%10===0)c[5]=1
+  // Whoever has run up on the one in front comes back to the trot until there is room again.
+  if(tight&&s[5]===3)c[5]=2;else if(!tight&&s[5]<3&&s[0]%10===0)c[5]=1
   this.pose.previous.set(s);run.step(c,heard)
   if(line)run.line=this.lane.way
  }
- // One tick. `ahead` is where the one in front is, `flow` the pace of the first.
- tick(ahead:number|undefined,heard:(e:RideEvent)=>void,flow=0){
-  const lag=ahead===undefined?0:ahead-this.at-gap
-  this.step(ahead===undefined?flow:Math.max(-1,Math.min(1,flow+.45*lag)),heard)
+ // One tick. `ahead` is where the one in front is, `flow` the pace of the first. On the way
+ // round the ring there are `reins`: the turn, the most pace for the place where he is, and
+ // the pace a rider asks for. He may close up or hang back, but nobody goes past the winner.
+ tick(ahead:number|undefined,heard:(e:RideEvent)=>void,flow=0,reins?:{turn:number,most:number,pace?:number}){
+  // How fast the one in front goes, over the last half second.
+  if(ahead!==undefined){this.lead+=((ahead-(this.front??ahead))*120-this.lead)*.016;this.front=ahead}
+  const lag=ahead===undefined?0:ahead-this.at-(reins?loose:gap),calm=reins&&ahead!==undefined?.6*Math.max(0,this.run.s[4]-this.lead):0,own=flow+.45*lag-calm,close=ahead===undefined?1:.7*(lag+2)-calm,pace=reins?Math.min(reins.pace??own,reins.most,close):own
+  this.step(Math.max(-1,Math.min(1,pace)),heard,undefined,reins?.turn??0,!!reins&&ahead!==undefined&&ahead-this.at<4.9)
   this.at=station(this.lane.way,this.run.s[1],this.run.s[2],this.at)
  }
  get seconds(){return (this.run.s[0]-this.first)/120}

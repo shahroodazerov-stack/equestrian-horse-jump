@@ -1,5 +1,5 @@
 // The shots of the prize-giving, in seconds, in the order in which they come.
-export type Name='line'|'you'|'winner'|'salute'|'post'|'lead'|'shoulder'
+export type Name='line'|'you'|'winner'|'salute'|'honoured'|'hall'|'post'|'lead'|'shoulder'|'ride'
 export type Cut={shot:Name,long:number}
 // All in line, your own face, the salute. Then the lap: from a tripod inside the
 // ring, from low in front, and over the shoulder towards the stand.
@@ -7,5 +7,10 @@ export const full:Cut[]=[{shot:'line',long:4.4},{shot:'you',long:4},{shot:'salut
 // A slow machine shows the two pictures that stand still. A canter at one picture a
 // second is no canter. With reduced motion it is one picture.
 export const brief:Cut[]=[{shot:'line',long:4.5},{shot:'you',long:4.5}],still:Cut[]=[{shot:'you',long:7}]
-export const lapping=(n:Name)=>n==='post'||n==='lead'||n==='shoulder'
+// In a Grand Prix the hymn follows for whoever has won it, on the face first and then up
+// to the hall, until the last chord. It is as long as the music, see web/music/pieces.ts.
+export const hymn:Cut[]=[{shot:'honoured',long:5.6},{shot:'hall',long:6}]
+// Television has the first picture of the lap, and then the player has the reins.
+export const off:Cut={shot:'post',long:4.6}
+export const lapping=(n:Name)=>n==='post'||n==='lead'||n==='shoulder'||n==='ride'
 export const lasts=(cuts:readonly Cut[])=>cuts.reduce((t,c)=>t+c.long,0)
