@@ -117,7 +117,7 @@ function dressed(material:Loose['material']):Taught{
     // the lane, a black one like old felt, and on a grey it is a yellow stain.
     // Mud is browner and darker. It lies between the hairs, and single hairs stand out of it.
     float light_=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),in_=1.-smoothstep(-.35,.75,hideFine)*(1.-far_),shows_=clamp(dust_*(.62+.62*in_),0.,1.)*mix(1.,tufts_,.4);shows_=mix(shows_,shows_*shows_*(3.-2.*shows_),.12);
-    vec3 earth_=mix(vec3(.078,.060,.046),vec3(.168,.122,.086),smoothstep(.008,.070,light_))*(.80+.40*n_);earth_=mix(earth_,earth_*vec3(.62,.56,.50)*(.80+.3*in_),cake_);
+    vec3 earth_=mix(vec3(.086,.067,.051),vec3(.168,.122,.086),smoothstep(.006,.046,light_))*(.80+.40*n_);earth_=mix(earth_,earth_*vec3(.62,.56,.50)*(.80+.3*in_),cake_);
     earth_=mix(earth_,diffuseColor.rgb*vec3(.68,.60,.47),smoothstep(.13,.27,light_));
     diffuseColor.rgb=mix(diffuseColor.rgb,earth_,clamp(shows_*.92+cake_*.15,0.,.86));
     // Scales of the skin, light and very small, where the brush has brought them up.
@@ -125,7 +125,9 @@ function dressed(material:Loose['material']):Taught{
     // Brushed the wrong way the roots show, and they are darker and duller.
     diffuseColor.rgb*=1.-.22*max(0.,-lies0_)*(.6+.8*grit_);
     // Clean and laid flat, the coat is deeper in colour than on the tray.
-    diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.06))*vec3(1.06,.98,.92),max(0.,lies0_)*(1.-dust_));
+    diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.03))*vec3(1.08,1.,.92),max(0.,lies0_)*(1.-dust_));
+    // A dark bay is a warm brown and no black with a red breath on it: under a cool sky one sees that only if the hair gives back its own colour.
+    diffuseColor.rgb*=mix(vec3(1.),vec3(1.42,1.40,1.04),(1.-dust_)*smoothstep(.0115,.0165,light_)*smoothstep(.060,.028,light_)*smoothstep(1.35,1.9,diffuseColor.r/max(.001,diffuseColor.g)));
     diffuseColor.rgb*=min(1.,mix(1.,tufts_,.6));
     // Brown hair that is clean is deeper than it was painted: the light goes in, and what comes back is the shine on it.
     diffuseColor.rgb*=1.-.26*(1.-dust_)*smoothstep(.012,.035,light_)*smoothstep(.30,.12,light_);
@@ -175,10 +177,10 @@ function dressed(material:Loose['material']):Taught{
       #else
        const vec3 hard_=vec3(.022,.030,.150);
       #endif
-      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.030*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));}
+      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));}
      #endif
      #if defined(USE_ENVMAP)&&defined(USE_ANISOTROPY)
-      shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*mix(vec3(.96,1.,1.03),vec3(1.),hideInk)*(.036+.040*glass0_+.30*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.66)*hideAO;
+      shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*mix(vec3(.96,1.,1.03),vec3(1.),hideInk)*(.036+.055*glass0_+.30*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.66)*hideAO;
      #endif
      // The brightest place is still hair and not paint.
      shine0_/=1.+.85*dot(shine0_,vec3(.3,.6,.1));
@@ -186,6 +188,9 @@ function dressed(material:Loose['material']):Taught{
      reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.26,hideInk);
     }
    }
+   // What brown hair throws back has gone through it and is brown as well. White light lay on a bay like a grey veil, and he was a plum.
+   {float brown_=(1.-hideInk)*(1.-hideWhite)*(1.-hideHorn)*(1.-.8*hideBare);vec3 warm_=hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));warm_=mix(vec3(1.),pow(warm_,vec3(.42)),brown_);
+    reflectedLight.directSpecular*=warm_;reflectedLight.indirectSpecular*=warm_*mix(1.,.80,brown_);}
    // The door in a black shoulder lay there as two bands of frost with a dark groove between them. A black horse shines like
    // dark lacquer: the light runs out softly over the muscle and never goes white, it is bluer than the lamp, and locks and
    // single hairs break it. What is bright is pressed down, and round it lies a wide sheen that also reaches into the hollow.
@@ -216,7 +221,7 @@ export type Coat=ReturnType<typeof dusty>
 // `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
 export function dusty(l:Loose,soil:number,seed=1,shine=.2){
  // A horse of the middle of the week is dusty enough to be worth a brush, and one that has been done today is not.
- const thick=clip(1.35*soil-.05),data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
+ const thick=.52*ease((soil-.12)/.38)+.38*soil,data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
  map.magFilter=map.minFilter=T.LinearFilter
  // It lay on one side. There the dust is thick, with a cake of mud at the
  // hip, the elbow and the hock.

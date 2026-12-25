@@ -15,7 +15,7 @@ export function motes(world:T.Object3D,sun:T.DirectionalLight,count=2600){
    float k_soft(float d){return .8*max(0.,1.-d);}
    // Dust that flies off a brush is a haze: where it ends one cannot say. What has a shape in it are the single grains.
    void main(){vec2 q=(gl_PointCoord-.5)*2.;float d=dot(q,q),k=max(0.,1.-d);k*=a_*k;if(own_.z>.5)k*=k_soft(d);
-    if(k<.0006)discard;gl_FragColor=vec4(light*(own_.z>.5?.80:1.25),k);}`})
+    if(k<.0006)discard;gl_FragColor=vec4(light*(own_.z>.5?.80:.72),k);}`})
  const points=new T.Points(g,m);points.frustumCulled=false;points.name='Dust';world.add(points)
  let next=0
  return {

@@ -89,7 +89,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   const below_=a_.x>5?0:ease((1.24-a_.y)/.16)*ease((.5-a_.x)/.4)*(a_.y>.86?1:0)
   // At his croup his face is far away and his tail is near: one steps back farther for both.
   {const x=now?.rest.x??(a_.x>5?0:a_.x);s.behind+=(ease((-.22-x)/.34)*(s.holding<0?1:0)-s.behind)*(1-Math.exp(-dt*2.4))}
-  lens=head.see(dt,view(),{hand:s.turn>.05?spot:undefined,mind:s.turn*(s.holding>=0?.6:1),still,...(pose?{face:face.set(1.18,1.84,0).applyMatrix4(pose.face).applyMatrix4(pose.root),turns:clip(.5*he.state.sore+.6*s.cross+.35*he.state.bliss+.5*he.state.come+.34*he.state.well+.45*he.state.look)*(1-ease(s.bent))}:{})})
+  lens=head.see(dt,view(),{hand:s.turn>.05?spot:undefined,mind:s.turn*(s.holding>=0?.6:1),still,...(pose?{face:face.set(1.18,1.84,0).applyMatrix4(pose.face).applyMatrix4(pose.root),turns:clip(.5*he.state.sore+.6*s.cross+.35*he.state.bliss+.5*he.state.come+.34*he.state.well)*(1-ease(s.bent))}:{})})
   head.close(dt,lens,{hand:s.turn>.03?spot:undefined,by:s.holding>=0?0:s.turn*mix(.80,1,s.press),...upright(width/height,mix(mix(feel.near.eye,feel.far+.17*s.more+feel.under*below_+feel.behind*s.behind+feel.comes*ease(a_.come),s.wide),feel.near.leg,s.low),mix(mix(feel.near.fov,feel.wider,s.wide),feel.near.low,s.low)),quick:s.low,turns:mix(.20,.92,s.low*ease(s.bent)),still,keep})
   // His ears belong to what he says. If they are over the edge one looks up a little.
   if(pose&&s.holding<0){
@@ -234,15 +234,15 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   const by=forearm(),nose=tip.copy(by?by.a.wrist:spot).lerp(by?by.a.elbow:hand.right.elbow,by?.62:.52).addScaledVector(by?.shove??held.set(0,0,0),-.55).applyMatrix4(lift_.copy(root).invert()).add(by?held.set(feel.nose*.80,feel.nose*.62,0):held.set(.17-.11*a.nudge,.02+.03*a.nudge,0));// Farther back than this his neck would have to fold up.
   if(by)nose.addScaledVector(held.copy(toArm).transformDirection(lift_),s.lacks+.022*a.nudge);nose.x=clip(nose.x,by?.65:.30,1.0);nose.y=Math.max(by?1.24:1.36,nose.y);nose.z=flank*Math.max(.46,Math.min(by?.74:.62,nose.z*flank));nose.applyMatrix4(root)
   // The lid does not stand still where it hangs: it sinks, comes up a little and sinks again.
-  const lids=Math.max(.46*bliss,.30*a.low*(1-tight),.72*soft,.5*a.sigh,well*(.56+.05*Math.sin(s.time*1.1)+.04*Math.sin(s.time*.47)));mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,.8*a.low,soft,well)*(1-tight);mood.rest[0]=Math.max(.8*a.low,soft,well)*(1-tight)*(1-bliss)
+  const lids=Math.max(.46*bliss,.30*a.low*(1-tight),.72*soft,.5*a.sigh,well*(.52+.05*Math.sin(s.time*1.1)+.04*Math.sin(s.time*.47)));mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,.8*a.low,soft,well)*(1-tight);mood.rest[0]=Math.max(.8*a.low,soft,well)*(1-tight)*(1-bliss)
   // The ear on the far side falls out to the side, as a hand does that has gone to sleep. His weight goes over to the other foot, slowly.
   const ear=flat.set(1.16,2.04,-flank*2.4).applyMatrix4(pose?pose.face:lift_.identity()).applyMatrix4(root),over=well*(ease(.5+.75*Math.sin(s.time*.82))-.5)
   const swish=a.swish<0?0:Math.min(1,a.swish*5,(1.1-a.swish)*3)*(a.swish<1.1?1:0)
   return {place:stood,heading,
    // The ear on your side goes to the hand and stays there for a while. The eye is there
    // first, and the head comes only when something is wrong or when you have stopped.
-   hark:flank<0?[spot,ear]:[ear,spot],harken:flank<0?[a.ear*(1-.75*bliss)*(1-.8*well),.95*well]:[.95*well,a.ear*(1-.75*bliss)*(1-.8*well)],look:me,heed:clip(.50*tight*(1-.3*gone)+.30*ease(s.cross*1.5)+(.62+.3*ease((.2-a.x)/.4))*a.come+.25*gone+.66*wakes),eye:me,watch:Math.max(.9*a.eye*(1-bliss)*(1-well),a.come,.9*tight,wakes),
-   level:clip(mix(.06,-.98,ease(Math.max(a.low*.96,.62*well)+.04))*(1-wakes)+.45*wakes-.12*bliss+.80*tight+.35*s.cross-.35*soft,-1,1),doze:clip(Math.max(.45*ease(a.low*1.1-.12),.70*well)*(1-tight)*(1-bliss)+.55*bliss+.6*soft-.5*a.come)*(1-wakes),pin:.90*ease((a.sore-.16)/.42)*(1-.6*gone),shut:lids*(1-a.come)*(1-wakes),open:.16*well*(1-bliss),
+   hark:flank<0?[spot,ear]:[ear,spot],harken:flank<0?[a.ear*(1-.75*bliss)*(1-.8*well),.95*well]:[.95*well,a.ear*(1-.75*bliss)*(1-.8*well)],look:me,heed:clip(.50*tight*(1-.3*gone)+.30*ease(s.cross*1.5)+(.62+.3*ease((.2-a.x)/.4))*a.come+.25*gone+.44*wakes),eye:me,watch:Math.max(.9*a.eye*(1-bliss)*(1-well),a.come,.9*tight,wakes),
+   level:clip(mix(.06,-.98,ease(Math.max(a.low*.96,.66*well)+.04))*(1-wakes)+.45*wakes-.12*bliss+.80*tight+.35*s.cross-.35*soft,-1,1),doze:clip(Math.max(.45*ease(a.low*1.1-.12),.70*well)*(1-tight)*(1-bliss)+.55*bliss+.6*soft-.5*a.come)*(1-wakes),pin:.90*ease((a.sore-.16)/.42)*(1-.6*gone),shut:lids*(1-a.come)*(1-wakes),open:.16*well*(1-bliss),
    stretch:bliss,round,lip:.85*bliss+.25*a.come+.4*a.nudge+.18*a.low,chew:.55*he.chews,lean:flank*.3*bliss,flare:.45*tight+.25*bliss+.9*a.sigh+.4*a.come,blow:.8*a.sigh+.5*a.come,
    reach:nose.clone(),near:clip(by?.88*ease(a.come)+.12*Math.min(1,a.nudge*1.6):.66*ease(a.come)+.20*a.nudge)*(.25+.75*ease(((a.x>5?.4:a.x)+.15)/.4)),
    give:[goes*(flank*(feel.leans*bliss+.012*s.press*(1-tight)+.030*a.nudge+.045*ease(a.come))-flank*(.030*tight+.020*a.flinch)*(1-gone)+.042*over),goes*(flank*(feel.rolls*bliss-.030*tight*(1-gone))+.030*over),goes*(.010*s.rock+.012*a.nudge)],
