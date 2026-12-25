@@ -131,15 +131,19 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     {// By day and under a peak an eye is a dark slit. In photographs of riders the ball is darker than the skin round it, white
      // and iris hardly differ, and at most one small dull light stands in it: brow, lid and lashes keep the sky away, and what
      // is left comes from below. Ours shone out of the shade. In a hall and at dusk the lamp beside the lens lights it.
-     vec3 kind_=besideLens();float peak_=kind_.g>0.?0.:1.;
+     float peak_=1.;
+     #if NUM_DIR_LIGHTS>0
+      // Below a deep blue sky a trace of that lamp is left. It must not turn the shade off: the eyes were milky there.
+      peak_=1.-smoothstep(.35,.80,besideLens().g/max(.17*directionalLights[0].color.g,1e-4));
+     #endif
      // How open a place lies follows from the lids and not from the ball: what the ball carried with it came up from behind
      // the lower lid when the eye looked up, as a grey sea with a jagged shore.
      float open2=mix(.42,1.,smoothstep(-.01,.17,dd));vec3 Nb=normalize(frame_*vec3(1.,-.12,.22*side_)+.35*normalize(vNormal));
      vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2*stand_+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
-     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.70,.665,.63)*mix(.66,1.,smoothstep(.0,.40,dd)),vec3(1.5),iris_)*mix(1.,.50,peak_);
+     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.70,.665,.63)*mix(.66,1.,smoothstep(.0,.40,dd)),vec3(1.5),iris_)*mix(1.,mix(.72,.55,iris_),peak_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.45*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
-     reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*mix(1.,.55,peak_)*f*wet_*mix(1.2,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
+     reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*mix(1.,.30,peak_)*f*wet_*mix(1.2,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
      // from the lens, but it is kept where a photographer wants it, high at the edge of the iris and never in the pupil,
      // and below the lid. Both eyes have it in the same place, or they look at two things. From far away it is less
@@ -163,6 +167,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-17'
+ m.customProgramCacheKey=()=>'living-eye-19'
  return m
 }

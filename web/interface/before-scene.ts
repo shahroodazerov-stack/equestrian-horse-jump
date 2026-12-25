@@ -113,15 +113,20 @@ function placeOf(c:Course,horse:number):Place{
 }
 // The same out of sight, as long as `on` says so: a ring that will be wanted soon, built and
 // made ready up to its first pictures.
-export async function rehearse(c:Course,horse:number,on:()=>boolean){
+// `far` hears how much of it is done, from 0 to 1.
+export async function rehearse(c:Course,horse:number,on:()=>boolean,far=(_:number)=>{}){
  const {steps}=app.view,breath=()=>new Promise<void>(go=>setTimeout(()=>requestAnimationFrame(()=>go())))
  prepareRide(c,horse,true);app.view.expectGhost(besideIn(c,horse))
- while(steps.open){await breath();if(!on())return;steps.next()}
+ let parts=0;while(steps.open){await breath();if(!on())return;steps.next();far(.3*(1-1/(1+ ++parts/12)))}
  if(steps.done)return
  steps.shaders()
- while(!steps.linked()||steps.lay()){await breath();if(!on())return}
- app.view.reset();const p=placeOf(c,horse),e=standOf(c,p.win.w/p.win.h,floorOf(c))
- while(!steps.done){look(e);try{show(p,1/60)}finally{app.view.lend()}await breath();if(!on())return}
+ while(!steps.linked()||steps.lay()){far(.3+.6*steps.share());await breath();if(!on())return}
+ far(.9);app.view.reset();const p=placeOf(c,horse),e=standOf(c,p.win.w/p.win.h,floorOf(c))
+ while(!steps.done){
+  // The pair names its shaders last, and his coat is the longest of them all.
+  if(!steps.linked()){far(.9+.09*steps.share());await breath();if(!on())return;continue}
+  look(e);try{show(p,1/60)}finally{app.view.lend()}await breath();if(!on())return
+ }
  app.view.reset()
 }
 function look(e:Stand,near=.3){

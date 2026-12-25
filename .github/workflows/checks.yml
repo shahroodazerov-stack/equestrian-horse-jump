@@ -22,7 +22,7 @@ jobs:
     name: Tests ${{ matrix.part }}
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -48,6 +48,8 @@ jobs:
       - run: node tools/tests.mjs ${{ matrix.part }}
         env:
           PASSED: .passed
+          # Three tests need 90 to 150 s alone and have run into 240 s on a busy machine, with nothing wrong in them.
+          LIMIT: 400
           PASSED_AS: ${{ github.event_name == 'pull_request' && 'pr' || 'main' }}
           ALL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '' }}
       - uses: actions/cache/save@v4

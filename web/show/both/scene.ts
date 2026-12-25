@@ -22,6 +22,7 @@ import type {Again} from '../commentary'
 import {fetching,looksOf} from '../honour/company'
 import type {Placed} from '../honour/when'
 import {through} from '../replay/film'
+import * as hear from '../replay/hear'
 import {speedAt} from '../replay/pace'
 import type {At,Stock} from '../replay/stock'
 import {close,closed,closing,open} from '../replay/wipe'
@@ -35,10 +36,11 @@ const {sin,cos,max,min,floor,hypot}=Math
 class Shown{
  readonly motion=new PoseBuffer()
  pose!:Float32Array
- constructor(readonly run:Run){shows(run,run.s,this.motion.display)}
+ // Your own horse is heard, the other one only stands beside him.
+ constructor(readonly run:Run,private readonly aloud=false){shows(run,run.s,this.motion.display)}
  to(tick:number){
-  const {run,motion}=this,whole=min(run.rec.ticks,floor(tick)+1);if(run.s[0]>whole||run.s[0]<whole-240)run.seek(max(0,whole-1))
-  while(run.s[0]<whole&&!run.finished){motion.previous.set(run.s);run.step(empty())}
+  const {run,motion}=this,whole=min(run.rec.ticks,floor(tick)+1);if(run.s[0]>whole||run.s[0]<whole-240){run.seek(max(0,whole-1));if(this.aloud)hear.hush()}
+  while(run.s[0]<whole&&!run.finished){motion.previous.set(run.s);if(this.aloud)hear.step(run);else run.step(empty())}
   return this.pose=motion.sample(run.s,min(1,tick+1-whole))
  }
 }
@@ -74,7 +76,7 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
   // What was kept of your round while it was ridden: a state every two seconds, and every pole.
   const run=new Run(coreOf(r.version),c,r.horse,r.help,r.fatigue,r.start,r);run.snaps=own.snaps.slice(0,floor(r.ticks/240)+1);(run as {rails:Run['rails']}).rails=own.rails
   const q=him.run.rec,ride=new Run(coreOf(q.version),q.c,q.horse,q.help,q.fatigue,q.start,q);ride.snaps=him.run.snaps.slice()
-  you=new Shown(run);other=new Shown(ride);his=new Float32Array(ride.s.length);shows(ride,his)
+  you=new Shown(run,true);other=new Shown(ride);his=new Float32Array(ride.s.length);shows(ride,his)
   app.view.prepareGhost(lent.who,lent.coats)
   const sc=app.view.scene!,white=(sc.userData.white as number|undefined)??1,from=min(b.mine[0].down-b.mine[0].lift,(b.his[0].down-b.his[0].lift)*b.stretch)
   const mine=colourOf(mountOf(c,app.horse)),colour=colourFor(looksOf(lent.who,lent.coats,lent.rider),mine)
@@ -112,11 +114,11 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
     if(closing())open()
     state='runs';return
    }
-   let p=b.parts[at];k+=min(dt,.1)*120*speedAt(p.marks,k)
+   let p=b.parts[at];const pace=speedAt(p.marks,k);k+=min(dt,.1)*120*pace
    if(k>=p.to){if(at<b.parts.length-1){p=b.parts[++at];if(k<p.from||k>p.from+30)k=p.from}else k=p.to-.001}
-   if(canDraw()){discardDraw();picture(now,dt)}
+   if(canDraw()){discardDraw();picture(now,dt);hear.sound(you!.run,pace)}
    return lasts(p,floor(k))+b.parts.slice(at+1).reduce((n,q)=>n+lasts(q),0)
   },
-  leave(){names.end();for(const l of lines)l.drop();lines=[];if(you)app.view.dropGhost()}
+  leave(){names.end();for(const l of lines)l.drop();lines=[];if(you){hear.hush();app.view.dropGhost()}}
  }
 }

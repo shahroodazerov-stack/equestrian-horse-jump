@@ -56,9 +56,9 @@ export function neckwear(linen:T.BufferGeometry,hard:T.BufferGeometry,skin:T.Buf
   const away=(r:number,c:number)=>{const m=v();if(rims.top&&r===0)m.add(P[0][c]).sub(P[1][c]);if(rims.bottom&&r===R-1)m.add(P[R-1][c]).sub(P[R-2][c]);if(rims.start&&c===0)m.add(P[r][0]).sub(P[r][1]);if(rims.end&&c===C-1)m.add(P[r][C-1]).sub(P[r][C-2]);return m.lengthSq()>0?m.addScaledVector(N[r][c],-m.dot(N[r][c])).normalize():m}
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)put(P[r][c].clone(),N[r][c].clone().addScaledVector(away(r,c),.5).normalize(),r,c,edge(r,c))
   sheet(o,R,C,false,2)
-  const flank=(l:[number,number][])=>{for(const down of [0,.35,1])for(const [r,c] of l){const m=away(r,c);put(P[r][c].clone().addScaledVector(N[r][c],-thick*down).addScaledVector(m,down===.35?thick*.18:0),m.clone().addScaledVector(N[r][c],down?0:.8).normalize(),r,c,0)}sheet(o,3,l.length,false,1)}
+  const flank=(l:[number,number][],e=0)=>{for(const down of [0,.35,1])for(const [r,c] of l){const m=away(r,c);put(P[r][c].clone().addScaledVector(N[r][c],-thick*down).addScaledVector(m,down===.35?thick*.18:0),m.clone().addScaledVector(N[r][c],down?0:.8).normalize(),r,c,e)}sheet(o,3,l.length,false,1)}
   const cs=Array.from({length:C},(_,i)=>i),rs=Array.from({length:R},(_,i)=>i)
-  if(rims.top)flank(cs.map(c=>[0,c]));if(rims.bottom)flank(cs.map(c=>[R-1,c]));if(rims.start)flank(rs.map(r=>[r,0]));if(rims.end)flank(rs.map(r=>[r,C-1]))
+  if(rims.top)flank(cs.map(c=>[0,c]));if(rims.bottom)flank(cs.map(c=>[R-1,c]));if(rims.start)flank(rs.map(r=>[r,0]),kind===PIPED?.05:0);if(rims.end)flank(rs.map(r=>[r,C-1]))
  }
  const GONE=.12,LEAF=.5,PIPED=.35,TIE=1
  const H=on(top,0)-.0005
@@ -119,7 +119,8 @@ export function neckwear(linen:T.BufferGeometry,hard:T.BufferGeometry,skin:T.Buf
   })),{thick:.001,kind:LEAF,uv:(r,c)=>[turn[c]*.0135,K[r]],shade:(r,c)=>(.55+.45*Math.sin(turn[c]))*(.6+.4*ramp(K[r],0,.004))*(.7+.3*ramp(tall-K[r],0,.004)),holds:()=>hub,rims:{}})
   const y=.0600,far=reach(0,H-y),pin=at(0,H-y,far);bar(metal,Array.from({length:15},(_,i)=>{const x=(i/7-1)*.0195;return before(x+.003*lean,H-y-x*.16*lean,.0122-9*x*x)}),i=>i===0||i===14?.0006:.0010,2.5/16);for(let i=0;i<metal.at.length;i++)pinned.push(pin)
  }else{
-  // One end lies on the other in front, with a round corner. Over the top the cloth goes back down on the inside.
+  // One end lies on the other in front, with a round corner. Over the top the cloth goes back down on the inside. The piping runs along
+  // the edge that is seen, not inside and not on the end that lies below: there it looked like a line that frays.
   const A=-17*deg,E=TURN+9*deg,cols=121,ways=Array.from({length:cols},(_,i)=>{const x=i/(cols-1);return mix(A,E,.5+.5*Math.sign(x-.5)*Math.abs(2*x-1)**.72)}),steps=[0,.05,.16,.3,.45,.6,.75,.88,.96,1,2,3,4]
   const P=steps.map((w,r)=>ways.map(a=>{
    const last=(E-a)*.075,first=(a-A)*.075,b=on(base,a)+.0010,corner=.0085*(1-Math.sqrt(Math.max(0,1-Math.max(0,1-last/.0085)**2)))+.004*(1-ramp(first,0,.006)),t=on(top,a)+.0006-corner-.0030*Math.exp(-(((Math.min(Math.abs(a),Math.abs(a-TURN)))/(16*deg))**2)),off=.0009+.0016*ramp(a,TURN-31*deg,TURN-15*deg)
@@ -127,7 +128,7 @@ export function neckwear(linen:T.BufferGeometry,hard:T.BufferGeometry,skin:T.Buf
    return at(a,t+[.0006,.0001,-.012][r-10],reach(a,t)+off-[.0008,.0017,.0024][r-10])
   }))
   const over=(a:number)=>ramp(a,TURN-31*deg,TURN-15*deg)
-  piece(P,{thick:.0012,kind:PIPED,uv:(r,c)=>[P[Math.min(9,r)][c].distanceTo(P[0][c]),ways[c]*.075],edge:(r,c)=>r>8?0:Math.min(P[r][c].distanceTo(P[9][c]),(E-ways[c])*.075),shade:(r,c)=>(.6+.4*ramp(steps[Math.min(9,r)],0,.12))*(1-.45*(ways[c]<A+20*deg?1:0)*(1-over(ways[c]))),holds:(r,c)=>at(ways[c],mix(on(base,ways[c]),on(top,ways[c]),Math.min(1,steps[Math.min(9,r)])),reach(ways[c],mix(on(base,ways[c]),on(top,ways[c]),Math.min(1,steps[Math.min(9,r)])))),rims:{bottom:false,start:true,end:true}})
+  piece(P,{thick:.0012,kind:PIPED,uv:(r,c)=>[P[Math.min(9,r)][c].distanceTo(P[0][c]),ways[c]*.075],edge:(r,c)=>r>9||ways[c]<A+26*deg?.05:Math.min(P[r][c].distanceTo(P[9][c]),(E-ways[c])*.075),shade:(r,c)=>(.6+.4*ramp(steps[Math.min(9,r)],0,.12))*(1-.45*(ways[c]<A+20*deg?1:0)*(1-over(ways[c]))),holds:(r,c)=>at(ways[c],mix(on(base,ways[c]),on(top,ways[c]),Math.min(1,steps[Math.min(9,r)])),reach(ways[c],mix(on(base,ways[c]),on(top,ways[c]),Math.min(1,steps[Math.min(9,r)])))),rims:{bottom:false,start:true,end:true}})
  }
  // Shade where something lies on the shirt, and where the coat closes over it.
  const under:Map2=new Float32Array(WAYS*ROWS),close:Map2=new Float32Array(WAYS*ROWS),mine=o.at.map(x=>spot(x))

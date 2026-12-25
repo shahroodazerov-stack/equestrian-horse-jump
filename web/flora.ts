@@ -29,6 +29,8 @@ export const loadWilds=()=>fetching??=Promise.all(['wilds','park','south'].flatM
 // The sheets with clover and with fallen leaves on them, for the grass.
 export const wildSheets=()=>country&&parkland&&[country,parkland] as const
 
+export const herbSheets=()=>({park:parkland,south:warm,wilds:country})
+
 // Reflectance of real petals, in linear light.
 const petals={white:[.74,.72,.66],pink:[.72,.20,.36],rose:[.62,.05,.17],red:[.56,.022,.02],yellow:[.80,.49,.03],orange:[.78,.19,.012],violet:[.24,.07,.40],lilac:[.52,.34,.62],apricot:[.80,.42,.20]} as const
 type Petal=keyof typeof petals

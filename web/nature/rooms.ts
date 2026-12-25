@@ -268,7 +268,7 @@ const ridden:Record<string,readonly (readonly (readonly [m:number,off:number])[]
 // In the cherry valley he comes out of the turn behind the 21st fence as far as the middle of the wood, in map metres. There
 // the cherries are thin, and it is enough if none stands on the line itself.
 const swung=[[1295.5,802.5],[1301.7,799],[1307,797.8],[1311.8,797.8],[1317.3,799.5],[1321.6,802.4],[1324.9,806.6],[1327,812.1],[1327.7,818.6],[1328.5,825.1],[1329.9,830.3],[1332,834.6],[1336.2,840.5],[1340.7,844.7],[1345.9,847.9],[1351.8,850.4],[1357.6,851.5],[1363.5,851.6],[1369.3,850.6],[1374.8,848.5],[1379.9,845.4],[1384.5,841.3]] as const
-function riddenSpots(r:Relief){
+export function riddenSpots(r:Relief){
  const way=wayOf(r),out:{x:number,v:number,r:number}[]=[],p:[number,number,number]=[0,0,0]
  for(const l of ridden[r.c.land!]??[])for(let i=1;i<l.length;i++){const [a,x]=l[i-1],[b,y]=l[i],n=Math.ceil(Math.hypot(b-a,y-x)/1.2);for(let j=0;j<n;j++){way.point(a+(b-a)*j/n,x+(y-x)*j/n,p);out.push({x:p[0],v:p[1],r:2.2})}}
  if(r.c.land==='blossom')for(let i=1;i<swung.length;i++)for(let j=0;j<4;j++){const [a,b]=swung[i-1],[x,y]=swung[i];out.push({x:a+(x-a)*j/4,v:b+(y-b)*j/4,r:.6})}

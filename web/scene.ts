@@ -26,7 +26,7 @@ import type {Things} from './ride/core'
 import type {Rails} from './rail-motion'
 import {renderer} from './render'
 import {receiveLight} from './riding-light'
-import {headless} from './saddle-view'
+import {draws,headless} from './saddle-view'
 import {currentRevision} from './sim'
 import {spot} from './spot'
 import {surfaceView} from './surface-view'
@@ -40,12 +40,12 @@ import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
-import {early,hold,letGo,linked,naming,picturesOf,settled,unpack,warm} from './view/warm'
+import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
-export async function gameView(canvas:HTMLCanvasElement){
+export async function gameView(canvas:HTMLCanvasElement,menu=false){
  const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
  picturesFor(r)
  // How long the card works on a picture, where the browser says so.
@@ -58,7 +58,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const backdrop=document.createElement('div');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false,masked=0
  const loader=new GLTFLoader()
- const model=await loadModels(loader)
+ const model=await loadModels(loader,menu&&!software)
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
@@ -243,6 +243,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
   const mask=saddle?armless?2:1:0
   if(masked!==mask)headless(actor.rider,(masked=mask)>0,mask>1)
+  // His neck opens towards him, for this picture alone.
+  if(saddle)draws(actor.horse.skeleton,actor.head)
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
@@ -324,7 +326,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  return {optics,stands,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
-  steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
+  steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),share:()=>share(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
   prepareGhost,nextGhost,showGhost,dropGhost,expectGhost(v:typeof second){second=v},card,draw:(...of:Parameters<typeof draw>)=>card.of(()=>draw(...of)),together,alone,drawTwo:(...of:Parameters<typeof drawTwo>)=>card.of(()=>drawTwo(...of)),get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
   get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},

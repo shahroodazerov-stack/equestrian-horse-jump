@@ -42,6 +42,7 @@
 .race .beat b:empty{display:none}
 .race .beat.runs :is(.key,.run){display:none}
 .race .beat.runs b{background:#fff;color:#0a0c12}
+.race .beat.pulls .key{display:revert}
 .race .beat.met .run{background:var(--lead)}
 /* Between them: how far each of the two has come. */
 .race .middle{position:absolute;left:50%;top:0;bottom:0;width:.5em;margin-left:-.25em;background:#0a0c12}
