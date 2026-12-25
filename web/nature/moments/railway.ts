@@ -88,13 +88,14 @@ export function viaduct(r:Relief,line:Line,low:boolean){
  const mat=houseMaterial(0),dress=mat.onBeforeCompile;mat.onBeforeCompile=(s,g)=>{dress.call(mat,s,g)
   // What a hundred winters do to such a wall. Water runs from the string course and leaves dark tongues, lime comes out
   // of the joints under it and dries white, lichen sits in pale rounds, moss climbs from the wet foot of the piers.
-  s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`{int l_=int(mat_.z+.5);if(l_==${L.rubble}||l_==${L.stucco}){vec2 w=mat_.xy;float down=-w.y,run_=noise(vec2(w.x*1.15,down*.10+7.))*.55+noise(vec2(w.x*3.4,down*.22))*.45,big_=noise(w*vec2(.16,.21)+3.)*.6+noise(w*.61+9.)*.4;
-    diffuseColor.rgb*=mix(1.,.40+.95*big_,.62);
-    float wet_=smoothstep(.47,.70,run_)*smoothstep(-.4,.9,down)*smoothstep(15.,3.,down);diffuseColor.rgb*=mix(vec3(1.),vec3(.37,.36,.35),wet_*.85);
-    float lime_=smoothstep(.60,.80,noise(vec2(w.x*1.9+40.,down*.13))*.7+noise(vec2(w.x*6.,down*.5))*.3)*smoothstep(.3,1.2,down)*smoothstep(8.,2.,down);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.49,.45),lime_*.55);
-    float lichen_=smoothstep(.60,.74,noise(w*1.35+17.)*.6+noise(w*4.7)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.39,.33),lichen_*.34);
-    float moss_=smoothstep(8.,17.,down+5.*noise(w*vec2(.5,.35)+31.))*(.4+.6*noise(w*2.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.070,.082,.034),moss_*.50);}}
-   #include <roughnessmap_fragment>`)};mat.customProgramCacheKey=()=>'viaduct'
+  s.fragmentShader=s.fragmentShader.replace('float roughnessFactor=gloss_;',`{int l_=int(mat_.z+.5);if(l_==${L.rubble}||l_==${L.stucco}){vec2 w=mat_.xy;float down=-w.y,run_=noise(vec2(w.x*.95,down*.085+7.))*.55+noise(vec2(w.x*2.9,down*.19))*.45,big_=noise(w*vec2(.13,.19)+3.)*.62+noise(w*.55+9.)*.38;
+    // Every lift of stone came from another corner of the quarry.
+    diffuseColor.rgb*=mix(vec3(.62,.60,.60),vec3(1.24,1.17,1.05),smoothstep(.25,.75,big_));
+    float wet_=smoothstep(.45,.64,run_)*smoothstep(-.9,.5,down)*(1.-.75*smoothstep(3.,14.,down));diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.29,.285),wet_*.92);
+    float lime_=smoothstep(.57,.72,noise(vec2(w.x*1.3+40.,down*.11))*.72+noise(vec2(w.x*4.7,down*.5))*.28)*smoothstep(.2,1.4,down)*smoothstep(11.,3.,down);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.585,.54),lime_*.62);
+    float lichen_=smoothstep(.58,.70,noise(w*1.15+17.)*.6+noise(w*4.1)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.40,.30),lichen_*.36);
+    float moss_=smoothstep(7.,17.,down+5.*noise(w*vec2(.5,.35)+31.))*(.35+.65*smoothstep(.35,.7,noise(w*1.7)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.090,.036),moss_*.62);}}
+   float roughnessFactor=gloss_;`)};mat.customProgramCacheKey=()=>'viaduct'
  const o=new T.Mesh(k.geometry(),mat);o.name='Viaduct';o.castShadow=o.receiveShadow=true;o.geometry.computeBoundingSphere();o.userData.far=low?700:1100;return o
 }
 // Earth that was carried here: the banks at both ends of the bridge, the hill over the tunnel mouths and the side of
