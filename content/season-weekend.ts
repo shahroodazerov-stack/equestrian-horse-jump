@@ -102,7 +102,7 @@ export function lessonText(q:Lesson,l:Lang,day?:number):string{
   combination:de?'Mitten in der Kombination.':'It is inside the combination.',
   spread:de?'Es ist ein Oxer.':'It is an oxer.',
   turn:de?'Er kommt gleich nach der Wendung.':'It comes straight out of the turn.',
-  plain:de?'Es ist ein einfacher Steilsprung.':'It is a plain upright.'} as Record<Asks,string>)[q.asks])
+  plain:q.part===1?de?'Es ist der Einsprung in die Kombination.':'It is the way into the combination.':de?'Es ist ein einfacher Steilsprung.':'It is a plain upright.'} as Record<Asks,string>)[q.asks])
  if(q.then){const d=dayName(q.then.day,l),M=q.then.fence+letter(q.then.part)
   const now=q.then.day===day,am=now?'Heute':'Am '+d,on=now?'Today':'On '+d
   out.push(q.then.same?de?`${am} steht er wieder da.`:`${on} it is there again.`:de?`${am} fragt Sprung ${M} dasselbe.`:`${on} fence ${M} asks the same.`)}

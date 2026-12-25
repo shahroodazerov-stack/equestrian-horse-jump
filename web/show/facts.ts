@@ -34,6 +34,8 @@ export type Facts={
  // `learner` is said of whoever listens.
  rider?:string,last?:string,you?:boolean,learner?:boolean,nation?:string,country?:string,home?:boolean,rank?:number,age?:number,form?:'up'|'down',wins?:number,champion?:boolean,quick?:boolean,grass?:boolean
  horse?:string,sex?:'mare'|'gelding'|'stallion',hage?:number,colour?:string,lastCity?:string,lastF?:number,lastClear?:boolean,lastOut?:boolean,lastPlace?:number,firstT?:number,firstIn?:number
+ // Its last show, and how many shows the two have been to.
+ farewell?:boolean,together?:number
  // The round so far. `pace` is seconds behind an even pace, below zero ahead.
  faults?:number,clean?:boolean,rails?:number,rubs?:number,stops?:number,clock?:number,pace?:number,ahead?:number,behind?:number,done?:number,left?:number,part3?:number,railAt?:string,since?:number,timeOnly?:boolean
  // The smallest room over any fence of this round in centimetres, 0 with a touch,
@@ -43,7 +45,7 @@ export type Facts={
  up?:number,down?:number
  // At a fence where the display compares them: the same to the tenth, more or less than at the
  // last such fence, and that the other one is in front now.
- shown?:boolean,equal?:boolean,gained?:number,shed?:number,turned?:boolean
+ shown?:boolean,equal?:boolean,same?:boolean,gained?:number,shed?:number,turned?:boolean
  // The last jump. `here` counts today's rails at this fence with this one.
  at?:string,num?:number,kind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',high?:number,parts?:number,first?:boolean,final?:boolean
  elem?:number,plane?:number,hind?:boolean,leg?:'near'|'off',strides?:number,walked?:number,out?:number,added?:number,hand?:'left'|'right',turn?:number,radius?:number,straight?:number
@@ -102,7 +104,7 @@ export type Way={i:number,label:string,num:number,part:number,parts:number,kind:
  // in degrees to the right, its tightest radius, and metres along the track.
  room:number,walked:number,turn:number,radius:number,along:number,rel:boolean,dist:'long'|'short'|'fair',line:number}
 // Everybody but the player is called by the family name.
-const family=(n:string)=>n.split(' ').slice(1).join(' ')||n
+export const family=(n:string)=>n.split(' ').slice(1).join(' ')||n
 const deg=180/Math.PI,joined=(w:Way)=>w.rel&&w.walked<8
 export function ways(c:Course):Way[]{
  const at=[0];for(let k=1;k<c.route.length;k++)at[k]=at[k-1]+len(c.route[k-1],c.route[k])
@@ -191,6 +193,7 @@ export function pairFacts(s:Situation):Facts{
  if(rider.quick!==undefined)f.quick=rider.quick>=4
  if(rider.grass!==undefined)f.grass=rider.grass>=4
  const l=horse.last;if(l&&l.city!==show.city){f.lastCity=l.city;f.lastOut=!!l.out;if(!l.out){f.lastF=l.faults;f.lastClear=!l.faults;f.lastPlace=l.place}}
+ if(horse.farewell){f.farewell=true;f.together=horse.farewell}
  if(s.first){f.firstT=s.first.time;f.firstIn=Math.round((s.first.limit-s.first.time)*100)/100}
  return f
 }

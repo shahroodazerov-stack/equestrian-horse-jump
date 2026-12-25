@@ -6,7 +6,7 @@
 import {dice} from '../../content/people'
 import {label,type Course} from '../../content/courses'
 import {takeOff} from '../stride'
-import {aheadFacts,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
+import {aheadFacts,family,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
 import type {Jump,Kind,Moment} from './moments'
 import {pronounOf} from './pronouns'
 import {bare,from,pieces,to} from './voice/pieces'
@@ -24,6 +24,8 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'cost'|'rule'
  // How far he is ahead of the leader or behind, where the display shows it.
  |'split'
+ // Who there is to beat after a pole.
+ |'foe'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -169,7 +171,9 @@ export class Commentary{
  private over=false
  private line:Jump[]=[]
  private streak=0
- private gap?:{gate:number,by:number,was?:number}
+ private gap?:{gate:number,by:number,name:string,faults:number,was?:number}
+ // Who there is to beat after a pole, until it has been said.
+ private foe?:{name:string,level:boolean,at:number}
  // Fences in a row that stayed up since three were asked for, -1 when nobody has asked.
  private kept=-1
  private halted=0
@@ -324,7 +328,9 @@ export class Commentary{
   // one falls without a word, and nobody finds a landing neat.
   if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.56)){this.cue=undefined;this.owed=[]}
   // Whoever is against the clock wants to hear it at once, while the number stands there.
-  if(m.gap!==undefined&&!fell&&this.sit.class.stage!=='first'){this.gap={gate:j.gate,by:m.gap,was:this.gap?.by};if(!j.touched&&this.cue!=='deep'&&this.cue!=='long')this.cue='split';this.think=Math.min(this.think,t+24)}
+  const to=m.against,name=to&&family(to.name)
+  if(to?.turned)this.foe={name:name!,level:to.level,at:t}
+  if(to?.by!==undefined&&!fell&&(to.faults||this.sit.class.stage!=='first')){this.gap={gate:j.gate,by:to.by,name:name!,faults:to.faults,was:this.gap?.name===name?this.gap!.by:undefined};if(!j.touched&&this.cue!=='deep'&&this.cue!=='long')this.cue='split';this.think=Math.min(this.think,t+24)}
   if(this.kept===3&&!fell&&!j.last&&!this.topics.has('dared'))this.cue='dared'
  }
  // The pole has rolled off after all, when he had landed already. Whoever was just saying that
@@ -354,8 +360,9 @@ export class Commentary{
    const room=left-(cue==='look'?1.1:.65)
    if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
    if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
-   let done=this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
+   let done=cue==='split'?this.pick({split:9},room,{...f,leader:this.gap!.name}):this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
+   if(done&&cue==='split'&&this.foe?.name===this.gap!.name)this.foe=undefined
    if(done&&cue==='rail'&&this.said.at(-1)!.voice==='expert')this.open_=undefined
    if(done&&(cue==='rail'||cue==='recap'||cue==='wet')){this.owed=[]}
    this.think=(done?this.busy:t)+Math.round((.35+.5*this.roll('then',t))*rate)
@@ -369,6 +376,9 @@ export class Commentary{
   if(this.open_&&this.open_.jump!==this.jump&&!this.halted){
    if(this.pick({later:9},room,{...f,...blank,...this.open_.own,ago:(t-was!.jump.land)/rate})){this.open_=undefined;this.think=this.busy+Math.round((.5+1.3*this.roll('then',t))*rate);return}
   }
+  // A pole down is not the end of it: the display turns to somebody else, and so does he.
+  const foe=this.foe;if(foe&&t-foe.at>14*rate)this.foe=undefined
+  else if(foe&&!this.halted&&this.pick({foe:9},room,{...f,leader:foe.name,same:foe.level})){this.foe=undefined;this.think=this.busy+Math.round((.6+.6*this.roll('then',t))*rate);return}
   const ago=(t-Math.max(this.landed,this.halted))/rate,spent=this.talk/Math.max(8,(t-this.began)/rate)
   const goal=this.wild?.27:this.hot()?.3:this.sore()?.36:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
   if(!due&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
@@ -410,7 +420,7 @@ export class Commentary{
   const lead=this.sit.went.length&&this.sit.class.placed!==false?ranking(this.sit.went)[0]:undefined,then=j&&lead?.at?.[j.gate]
   if(then!==undefined&&f.clean&&lead&&!lead.faults&&!lead.out&&j){const d=Math.round((j.land-this.began)/rate*10-then*10)/10;if(d>0)f.down=d;else if(d<0)f.up=-d;f.shown=false}
   const gap=this.gap
-  if(gap&&j?.gate===gap.gate&&f.clean&&f.leadClear&&!this.over){
+  if(gap&&j?.gate===gap.gate&&f.faults===gap.faults&&!this.over){
    const tenth=(v:number)=>Math.round(v*10)/10,by=tenth(gap.by),was=gap.was===undefined?undefined:tenth(gap.was);delete f.up;delete f.down;f.shown=true
    if(!by)f.equal=true;else if(by<0)f.up=-by;else f.down=by
    if(was!==undefined){const d=tenth(was-by);if(d>0)f.gained=d;else if(d<0)f.shed=-d;f.turned=was*by<0}
@@ -476,6 +486,8 @@ export class Commentary{
   for(const g in w){
    const base=w[g as Group]!;if(base<=0)continue
    for(const l of this.by.get(g)??[]){
+    // The lines for the last show of a horse take no dice from anybody else.
+    if(l.when.farewell&&!f.farewell)continue
     const noise=r()*3.4
     // Said long ago in this class, and nothing new fits. Better than half a minute
     // in which nobody speaks.

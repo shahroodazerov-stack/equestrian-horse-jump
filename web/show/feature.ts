@@ -38,7 +38,7 @@ import {read} from './moments'
 import {spokenWhy} from './replay/why'
 import {entry,result} from './ring/announcer'
 import {Starter} from './ring/box'
-import {gapAt} from '../interface/gap'
+import {against} from '../interface/gap'
 import {Welcome,welcome} from './ring/welcome'
 import type {Situation} from './situation'
 import {wordInLane,type Past} from './trainer/lane'
@@ -148,7 +148,7 @@ onRide({
  },
  event(e,run,live){if(live)booth?.event(e,run.s)},
  step(run,live){
-  if(live)booth?.step(run.s,gapAt);else if(!turning&&run!==shown)start()
+  if(live)booth?.step(run.s,against);else if(!turning&&run!==shown)start()
   if(live&&run.course.land)starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!booth||words[0]?.until<=run.s[0]&&!speaker.speaking,el('hud'))
  },
  end(ride,run){

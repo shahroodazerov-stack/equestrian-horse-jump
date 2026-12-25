@@ -90,8 +90,9 @@ export type Moment={
  jump?:Jump
  // Metres a second at that moment, and with `approach` the metres to the take-off.
  speed?:number,room?:number
- // Of a landing: seconds behind the leader (+) or ahead (−) at this fence, where the display says it.
- gap?:number
+ // Of a landing: who the round is against now, as the display says it, and seconds behind him (+)
+ // or ahead (−) where they are compared. `level` is with the same faults, `turned` somebody new.
+ against?:{name:string,faults:number,level:boolean,by?:number,turned?:boolean}
  // Of a stop: why. Of an end: the status of the result. Of the later kinds:
  // −1 for the left side and 1 for the right, the leg, and the cause.
  why?:string,status?:number,side?:number,limb?:number,cause?:Cause

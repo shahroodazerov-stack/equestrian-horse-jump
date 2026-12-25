@@ -56,7 +56,7 @@ A player with three poles down and four fences left hears what is still worth ri
 
 ## Against the leader
 
-Where the display shows the gap to the leader (`web/interface/gap.ts`, two to four fences of a course), the landing gets the same number as `gap`, and in a jump-off or a class against the clock the caller says it first (`split`): how much, to whom, and whether it is more or less than at the last such fence. `tests/show/split.test.ts` compares the words with the number.
+Where the display shows the gap to the leader (`web/interface/gap.ts`, two to four fences of a course), the landing gets the same number as `gap`, and in a jump-off or a class against the clock the caller says it first (`split`): how much, to whom, and whether it is more or less than at the last such fence. After a pole the display turns to somebody with as many faults, or to whoever has more, and he names that rider (`foe`). `tests/show/split.test.ts` compares the words with the number.
 
 ## How to add a line
 

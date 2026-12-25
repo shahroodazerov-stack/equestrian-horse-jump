@@ -27,6 +27,15 @@ export const split=[
   p15:['Closing. {Down:gap}.',down(.1,30,{gained:[.1,30]}),'',1],
   p16:['It’s slipping, {down:gap} now.',down(.1,30,{shed:[.1,30],turned:false}),'',1]
  }),
+ // After a pole the display turns to somebody with as many, or to whoever has one more.
+ ...caller('foe',{
+  f1:['The one to beat now is {leader}.',{phase:'ride',same:true}],
+  f2:['From here it’s against {leader}.',{phase:'ride',same:true}],
+  f3:['Same faults as {leader}, so the clock decides.',{phase:'ride',same:true}],
+  f4:['Still ahead of {leader}, if the rest stay up.',{phase:'ride',same:false}],
+  f5:['It’s not all gone, they’re still in front of {leader}.',{phase:'ride',same:false}],
+  f6:['That still beats {leader}.',{phase:'ride',same:false}]
+ }),
  ...expert('time',{
   p1:['One short turn, that’s all it needs.',down(.1,.6,{left:[2,9]}),'split3',2],
   p2:['Keep coming, and don’t touch anything.',up(.1,30,{left:[2,9]}),'split3',2],

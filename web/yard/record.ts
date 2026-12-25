@@ -7,6 +7,7 @@ import {coatOf} from './genes'
 import {homebred} from './growth'
 import {wardrobe} from '../wardrobe'
 import {buildOf,clamp,moment,sound,traitsOf,type Life,type Moment} from './life'
+import {clipWord,stillShows} from '../horse/shorn'
 import {lifeFor} from './origin'
 import {tuned} from './training'
 import {brought} from './effect'
@@ -26,6 +27,8 @@ export function lifeOf(y:{seed:number},h:Kept,at:Moment):Life{
 // a grey gets lighter every year. All others wear what the player gave them.
 export function wornBy(h:Kept,at:Moment):Wear{
  const wear={...horseOf(wardrobe(),h.look),...h.record?.looks},l=h.record?.life
+ // What the clippers took this winter is seen on him everywhere until it has grown out.
+ if(sound(l)&&l.clip){const word=clipWord(...stillShows(l.clip,at));if(word!=='none')wear.clip=word}
  return sound(l)&&homebred(l)?{...wear,coat:coatOf(l.genes,(at-l.born)/52),face:l.face as Wear['face'],legs:l.legs as Wear['legs']}:wear
 }
 const whole=(n:number)=>Math.round(clamp(n))

@@ -15,11 +15,12 @@ import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {rider} from './names'
 import {gatesOf,points,splitsIn,splitsOf,type Post} from './splits'
+import {inReach,type Gone} from './reach'
 import type {Line} from './strap'
 
-export type Leader={name:string,time:number,own?:boolean}
+export type Leader={name:string,time:number,own?:boolean,faults?:number}
 type Chase={leader:Leader,posts:Post[],at:number[]}
-let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1
+let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
 
 function leaderNow():Leader|undefined{
  const guest=guestIn(app.course);if(guest)return {name:guest.short,time:guest.time}
@@ -34,8 +35,28 @@ function leaderNow():Leader|undefined{
  const best=ranked(rivals()).find(q=>!q.you)
  return best&&{name:best.name,time:app.target}
 }
+// Everybody who has ridden this round before you, with faults and time.
+function gone():Gone[]{
+ if(app.course.entry){
+  const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live;if(!y||!t||!l||!['speed','clock','jumpoff','grandprix','derby'].includes(t.cls.kind))return []
+  const all=K.order(y,t.cls,l,t.stage),mine=all.findIndex(q=>!q.id)
+  return all.slice(0,mine).flatMap(q=>{const r=q.r[t.stage];return r&&!r[2]?[{name:K.nameOf(y,q.id),faults:r[0],time:r[1],rival:q.id===y.foe?.id}]:[]})
+ }
+ if(!app.course.circuit||app.rehearsal||app.round)return []
+ return rivals().flatMap(q=>q.you||q.out?[]:app.grandPrix?q.off?[{name:q.name,faults:q.off.faults,time:q.off.time}]:[]:[{name:q.name,faults:q.faults,time:q.time}])
+}
+// After a rail there is somebody else to ride against, and the strap says who.
+function turnTo(run:Run,at:number|undefined,now:number){
+ faults=run.s[27];if(chase?.leader.own||guestIn(run.course)||run.course.mode===2)return
+ const field=gone(),any=field[0];if(!any){if(chase)chase=undefined;return}
+ // How far the round has come tells how it would end: the way of any of them, stretched.
+ const his=at===undefined?undefined:splitsOf(run.course,any).find(q=>q.gate===at),r=inReach(faults,field,his&&taken>0?any.time*taken/his.at:undefined)
+ chase=undefined;if(!r)return
+ const {who}=r;if(r.level)chase={leader:{name:who.name,time:who.time,faults},posts:splitsOf(run.course,who),at:gatesOf(run.course).slice(1,-1).map(q=>q.gate)}
+ next={line:{text:r.level?tr`Now against ${rider(who.name)}`:tr`Ahead of ${rider(who.name)}`,value:`${who.faults} / ${who.time.toFixed(2)}`},until:now+4200,who:{name:who.name,faults:who.faults,level:r.level}}
+}
 export function openGap(run:Run){
- gap=undefined;taken=-1;chase=undefined
+ gap=undefined;taken=-1;chase=undefined;faults=0;next=undefined
  if(run.replaying||run.judge||app.lessonAt>=0)return
  const leader=leaderNow()
  const guest=guestIn(run.course)
@@ -48,30 +69,37 @@ export const leader=()=>chase?.leader
 // back on it: nobody looks at a number in the air.
 export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  if(run.replaying||run.judge)return
+ if(e.type===Happens.TakeOff)taken=run.s[26]
+ // Two rails of one fence are one change, so it is looked at when he has landed.
+ if(e.type===Happens.Landing&&run.s[27]!==faults&&app.lessonAt<0){turnTo(run,e.index,now);taken=-1;return}
  if(!chase){
   // To the time, at every third fence.
   const g=run.course.g[e.index],all=run.s[31]
   if(run.course.mode===2&&all>0&&e.type===Happens.Landing&&g&&!(g.num%3)&&g.part<2)gap={by:Math.round(run.s[26]-progressAt(run.course,run.j)*all),until:now+3000,clock:true}
   return
  }
- if(e.type===Happens.TakeOff&&chase.at.includes(e.index))taken=run.s[26]
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
   // A rail more than the leader has, and the time decides nothing.
-  if(his&&!run.s[27])gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
+  if(his&&run.s[27]===(chase.leader.faults??0))gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
   taken=-1
  }
 }
 export function gapLine(now=performance.now()):Line|undefined{
+ if(next&&now<next.until)return next.line
  if(!gap||now>gap.until||!chase&&!gap.clock)return
- const {by}=gap,sign=by<0?'−':by>0?'+':'',tone=by<=0?'ahead':'behind'
+ const {by}=gap,sign=by<0?'−':by>0?'+':''
+ // In a class of the career far too early is as wrong as late: the nearest to the time wins.
+ const tone=by<=0&&!(gap.clock&&app.course.entry&&by<-15)?'ahead':'behind'
  if(gap.clock)return {tone,text:tr`To the time`,value:sign+Math.abs(by)+' s'}
  return {tone,text:chase!.leader.own?tr`To your best round`:tr`To ${rider(chase!.leader.name)}`,value:sign+Math.abs(by).toFixed(2)}
 }
-// The same number for the commentary, once, when he has landed behind a fence at which it was
-// compared: seconds behind the leader (+) or ahead (−).
-let told:typeof gap
-export function gapAt(gate:number):number|undefined{
- if(!gap||gap.clock||gap===told||!chase?.at.includes(gate))return
- told=gap;return gap.by
+// The same for the commentary, once, when he has landed: who it is against, and seconds behind
+// him (+) or ahead (−) where they were compared. `turned` is somebody new, after a pole.
+export type Against={name:string,faults:number,level:boolean,by?:number,turned?:boolean}
+let told:typeof gap,said:typeof next
+export function against(gate:number):Against|undefined{
+ if(next&&next!==said){said=next;return {...next.who,turned:true}}
+ if(!gap||gap.clock||gap===told||!chase?.at.includes(gate)||chase.leader.own)return
+ told=gap;return {name:chase.leader.name,faults:chase.leader.faults??0,level:true,by:gap.by}
 }
