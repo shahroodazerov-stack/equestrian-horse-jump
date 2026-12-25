@@ -4,26 +4,26 @@
 //          ear asks the rider what he wants. A leg now, and he goes on.
 //  doubts  he does not want to go to that fence. He looks at it: neck short and high, both ears on it, the steps
 //          get short and high, and behind he sucks back, the quarters stay under him and will not push.
-// From version 27 on the core says how much of each there is, from about one stride before (St.Wavers, St.Doubts), and
-// takes it back when the rider saves it. Before that nobody knows what he thinks. That a canter is dying can be seen in
-// 25 and 26 from a slow pace without a leg, far from a fence. Of the times when that shows, one in three ends in a
-// trot within the next two strides, the others are saved: so it is shown weaker, and it is never shown for doubts.
+// From version 27 on the core says how near he is to a no (St.Wavers), strides before he stops, and takes it back when
+// the rider talks him over. Before that nobody knows what he thinks. That the canter is dying the core says from 30 on
+// (St.Fades). From 25 to 29 it can be seen from a slow pace without a leg, far from a fence. Of the times when that shows,
+// one in three ends in a trot within the next two strides, the others are saved: so it is shown weaker.
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
-import {changeOf,Place,steady,told} from './gait-change'
+import {changeOf,steady} from './gait-change'
 import {begun} from './gait-trunk'
 import {add,type Mood} from './reactions'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export function wavering(s:Float32Array,version:number){
- if(version>=told)return clip(s[Place.Wavers])
+ if(version>=30)return clip(s[St.Fades])
  if(version<25||s[19]>=0)return 0
  // Whoever has just struck off is slow and not dying. begun lets it run out into the trot.
  // 25 lets go of the canter at 4.17 m/s, 26 below 5.2 when nobody carries him.
  const [from,over]=version<26?[4.65,.40]:[4.80,.40]
  return .55*smooth((from-s[4])/over)*(1-smooth(steady(s,St.Leg)/.30))*(1-smooth(clip(s[36])/.25))*smooth(steady(s,5)-2)*smooth((changeOf(s,version).struck-.8)/.7)*begun(s,version)
 }
-export const doubting=(s:Float32Array,version:number)=>version>=told?clip(s[Place.Doubts]):0
+export const doubting=(s:Float32Array,version:number)=>version>=27?clip(s[St.Wavers]):0
 // t the clock in seconds, seed the number of the horse: each has an ear of his own for the rider.
 export function unsure(m:Mood,s:Float32Array,version:number,free:number,t:number,seed:number){
  const w=free*wavering(s,version),d=free*doubting(s,version);if(!w&&!d)return

@@ -5,6 +5,7 @@
 import * as T from 'three'
 import type {Design,Hung} from './fence-style'
 import type {Tones} from './fence-posts'
+import {ageOf} from './wear'
 const {sin,cos,PI,min,max,abs,round,hypot}=Math
 type Q=[number,number]
 class Timber{
@@ -33,11 +34,23 @@ class Timber{
  }
  build(m:T.Material){const g=new T.BufferGeometry();for(const [k,d,n] of [['position',this.pos,3],['normal',this.nor,3],['color',this.col,3],['uv',this.uv,2]] as const)g.setAttribute(k,new T.Float32BufferAttribute(d,n));g.setIndex(this.idx);g.userData.preserveTint=true;return new T.Mesh(g,m)}
 }
+// What a season has done to a board: the lower edge rubbed to the wood where it stood in the
+// store, chips along the upper one where poles came down on it, long scrapes, a place that
+// was painted over from another tin (never beyond its own stripe), and sand up to the first
+// grain. Thin faces before the front.
+function used(k:Timber,w:number,t:number,lo:(x:number)=>number,hi:(x:number)=>number,seed:number,age:number,colour:(x:number)=>number,part=[0,1]){
+ let u=seed*7919+13;const r=()=>(u=(u*16807)%2147483647)/2147483647,wood=[0xa58c68,0x7d6a50,0xc2b597],lay=(p:readonly Q[],c:number,z:number,s=1)=>k.quad((s>0?p:[...p].reverse()).map(([x,y])=>[x,y,s*z] as const),[0,0,s],c)
+ for(const s of [1,-1]){const a=t/2+.0008
+  if(r()<.35+.4*age){const x=(r()-.5)*1.3*w,b=.16+.22*r(),tall=hi(x)-lo(x),y0=lo(x)+tall*part[0]+(part[0]?.003:.012),y1=lo(x)+tall*part[1]-(part[1]<1?.003:.014);lay([[x-b,y0+.004],[x+b*.96,y0],[x+b,y1-.004],[x-b*.97,y1]],new T.Color(colour(x)).multiplyScalar(1).lerp(new T.Color(r()<.5?0xffffff:0x6d6a60),.10).getHex(),a-.0002,s)}
+  for(let i=0,n=round(3+9*age);i<n;i++){const x=(r()*2-1)*(w-.12),b=.02+.09*r()*r(),y=lo(x)+.0052,h=.005+.016*r();lay([[x-b,y],[x+b,y],[x+b*.55,y+h*.7],[x-b*.2,y+h],[x-b*.7,y+h*.5]],wood[i%3],a,s)}
+  for(let i=0,n=round(2+8*age);i<n;i++){const x=(r()*2-1)*(w-.12),b=.008+.028*r(),y=hi(x)-.0052,h=.006+.020*r();lay([[x-b*.6,y-h*.6],[x+b*.2,y-h],[x+b*.8,y-h*.5],[x+b,y],[x-b,y]],wood[(i+1)%3],a,s)}
+  for(let i=0,n=round(1+5*age);i<n;i++){const x=(r()*2-1)*(w-.25),y=lo(x)+(hi(x)-lo(x))*(.2+.6*r()),b=.03+.11*r(),e=(r()-.5)*.05,h=.0016+.0022*r();lay([[x-b,y-e],[x+b*.3,y+e*.3-h],[x+b,y+e],[x-b*.2,y-e*.2+h]],wood[(i+2)%3],a,s)}}
+}
 const line=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
 // Which board of which fence: `n` counts from the top. No two shows cut the same edge.
 export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:boolean,m:T.Material):T.Mesh{
  const w=width/2+.052,H=h.height,t=h.thick,seed=d.site*7+(d.num??1)*3+(d.part??0)*2,[A,B,C]=(d.part??0)===2?[tones[1],tones[0],tones[2]] as const:tones,k=new Timber(2*w+.05,(seed*.31+n*.23)%1),steel=0x8f999e
- if(d.kind==='gate')gate(k,w,H,t,seed,[A,B,C],low)
+ if(d.kind==='gate'){gate(k,w,H,t,seed,[A,B,C],low);if(!low)for(const s of [1,-1])used(k,w,t,()=>s*(H/2-.035)-.035,()=>s*(H/2-.035)+.035,seed+s*3,ageOf(d.site)*.6,()=>A)}
  else{
   const cut=(d.site+(d.num??1))%5,fields=[5,7,3,9,6][(seed>>1)%5],style=(d.site*2+seed)%6,N=low?fields:max(fields,cut===1||cut===2?24:fields*2),cols=line(-w,w,N),period=[.62,.86,.48][seed%3]
   // Straight, a slow wave, scallops, a bow in the middle, or two notches at the ends.
@@ -52,6 +65,7 @@ export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:
    (x:number)=>e(x-w*.22)<.34?B:A,
    (x:number,b:number)=>b===1&&e(x)<w*.70?A:B][n&&style!==1?[3,4,1,1,3,2][style]:style],bands=(n&&style!==1?[3,4,1,1,3,2][style]:style)===1?[0,.24,1]:style===5&&!n?[0,.28,.72,1]:[0,1]
   k.board(cols,lo,hi,t,pick,bands,style===0&&!low?.35:0)
+  if(!low)used(k,w,t,lo,hi,seed+n*5,ageOf(d.site),x=>pick(x,bands.length>2?1:0),bands.length>2?[bands[1],bands[2]]:undefined)
   // One of the boards has split along the grain and got a batten screwed over it.
   if(!low&&(seed+n)%4===0){const x=w*(.18+.4*((seed*.37)%1))*(seed%2?1:-1);k.bar([x-.0,-H/2+.03],[x+.012,H/2-.015],-t/2-.011,.075,.022,0x9a8262);k.quad([[x-.42,-H*.12,t/2+.0006],[x+.06,-H*.135,t/2+.0006],[x+.30,-H*.09,t/2+.0006],[x+.02,-H*.11,t/2+.0006]],[0,0,1],0x2a1e14)}
   if(!low)for(const x of [-w+.10,-w+.16,w-.16,w-.10])for(const y of H>.25?[-H*.28,H*.28]:[0])k.bar([x-.007,y],[x+.007,y],t/2+.002,.014,.005,steel)

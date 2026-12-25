@@ -3,7 +3,7 @@
 // stands over it: the sky, the wood, the barn, whoever stands or rides behind it.
 import * as T from 'three'
 import {rand} from '../mesh'
-import {nowAtHome} from './light'
+import {daylightAtHome,murk,nowAtHome} from './light'
 import {barn} from './plan'
 const {cos,sin,PI}=Math
 // x, z, half length across and along, seed. The first one lies in the gate.
@@ -14,13 +14,13 @@ export type Mirror={wood:T.ShaderMaterial|undefined,air:T.Color,trainer:{x:numbe
 export function puddle(root:T.Object3D,m_:Mirror,low:boolean){
  const {wet,week}=nowAtHome(),w=((week%52)+52)%52,dry=w>22&&w<40&&wet<.35,p:number[]=[],a:number[]=[],i:number[]=[],c:number[]=[]
  for(const [x,z,rx,rz,seed] of dry?lies.slice(0,1):lies){
-  const n=low?22:46,rings=[0,.50,.86,1,1.5],q=rand(seed),wob=Array.from({length:7},()=>[.05+.10*q(),1+Math.floor(5*q()),q()*6.3]),o=p.length/3
+  const n=low?22:46,rings=low?[0,.50,.90,1,1.10]:[0,.50,.86,1,1.5],q=rand(seed),wob=Array.from({length:7},()=>[.05+.10*q(),1+Math.floor(5*q()),q()*6.3]),o=p.length/3
   // Outside the water the sand is soaked, and that shows further than the water does.
-  for(let r=0;r<rings.length;r++)for(let k=0;k<n;k++){const t=2*PI*k/n;let e=1;for(const [s,f,h] of wob)e+=s*sin(f*t+h);p.push(x+rx*e*rings[r]*cos(t),.007,z+rz*e*rings[r]*sin(t));a.push([.94,.92,.86,.5,0][r]);c.push(1-rings[r]/1.5)}
+  for(let r=0;r<rings.length;r++)for(let k=0;k<n;k++){const t=2*PI*k/n;let e=1;for(const [s,f,h] of wob)e+=s*sin(f*t+h);p.push(x+rx*e*rings[r]*cos(t),.007,z+rz*e*rings[r]*sin(t));a.push((low?[.90,.90,.90,.84,0]:[.94,.92,.86,.5,0])[r]);c.push(1-rings[r]/1.5)}
   for(let r=1;r<rings.length;r++)for(let k=0;k<n;k++){const u=o+(r-1)*n+k,v=o+(r-1)*n+(k+1)%n;i.push(u,v,u+n,v,v+n,u+n)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,j)=>j%3===1?1:0),3));g.setAttribute('color',new T.Float32BufferAttribute(a.flatMap(v=>[.30,.25,.19,v]),4));g.setAttribute('water',new T.Float32BufferAttribute(c,1));g.setIndex(i)
- const m=new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:.045,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,envMapIntensity:low?.30:.62})
+ const m=new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,roughness:low?.16:.045,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,envMapIntensity:(low?.13:.62)*murk(daylightAtHome())})
  // Who is mirrored: the trainer, and the horse with whoever sits on him.
  const pair={value:new T.Vector4(0,-99,0,0)},she={value:new T.Vector2(m_.trainer?.x??0,m_.trainer?.z??-999)},from=m_.wood?.uniforms
  if(!low)m.onBeforeCompile=s=>{

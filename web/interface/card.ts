@@ -12,6 +12,7 @@ import {app} from '../app/state'
 import {lessonTitle} from '../coach'
 import {order,stagesOf} from '../competition'
 import {twoRounds} from '../show'
+import {onAir} from '../show/shot'
 import {watch} from './ahead'
 import {moment,type Moment} from './decides'
 import {leader,type Leader} from './gap'
@@ -74,7 +75,7 @@ export function card(){
   const big=app.lessonAt<0?decisive():undefined;e.classList.toggle('decides',!!big)
   if(facts){facts.innerHTML=(big?[big.fact,big.also]:[facts.dataset.done,needs()]).filter(Boolean).map(t=>`<span>${t}</span>`).join('');facts.hidden=!facts.innerHTML}
   hud.classList.add('carded')
-  if(app.startWait||app.presentation)return
+  if(app.startWait||app.presentation||onAir())return
   since=performance.now()
  }
  const age=performance.now()-since,s=app.run.s

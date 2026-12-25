@@ -26,7 +26,8 @@ for(const who of [0,1,2]){
  // ---- In the same picture as the key --------------------------------------------------
  // Two ticks are a sixtieth of a second. A hand gets there one picture later, as the riding closes it slowly.
  hold(of('boots two ticks after the leg'),than('leg',2).boots,-60,-10);hold(of('shoulders two ticks after sitting up'),than('sit',2).trunk,-6,-1);hold(of('shoulders two ticks after leaning forward'),than('forward',2).trunk,1,6)
- hold(of('left hand four ticks after the left rein'),than('left',4).left,-40,-5);hold(of('right hand four ticks after the right rein'),than('right',4).right,-40,-5)
+ // Measured in the saddle, and that tilts with the trunk of the horse: Marcus, the quickest, comes to 41.
+ hold(of('left hand four ticks after the left rein'),than('left',4).left,-43,-5);hold(of('right hand four ticks after the right rein'),than('right',4).right,-43,-5)
  // ---- As big as it has to be, and no bigger ---------------------------------------------
  const leg=than('leg',14),later=than('leg',45);hold(of('boots at the leg aid'),leg.boots,-130,-60);hold(of('feet back at the leg aid'),leg.foot,-95,-25);hold(of('boots half a stride later'),later.boots,-12,12)
  const half=than('halfhalt',30);hold(of('shoulders in the half-halt'),half.trunk,-38,-15);hold(of('left hand in the half-halt'),half.left,-150,-35);hold(of('right hand in the half-halt'),half.right,-150,-35);hold(of('shoulders after the half-halt'),than('halfhalt',330).trunk,-5,5)

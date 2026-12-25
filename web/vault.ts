@@ -155,7 +155,38 @@ export function checked(x:Disk){
  const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),tack=checkedTack(x.tack)
  return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
+// What can still be read of a save that does not pass as a whole. Each part stands for
+// itself, and in the lists each ride and each career: a round over a course that is no
+// longer built costs that round, and never the career beside it. `lost` says whether
+// anything was left out. A save of a later version is not taken apart.
+export function rescued(x:Disk):{disk:Disk,lost:boolean}{
+ try{return {disk:checked(x),lost:false}}catch(error){if(!x||typeof x!=='object'||![1,2].includes(x.version))throw error}
+ const kept:Record<string,unknown>={...fresh()},alone=(key:string,v:unknown)=>{try{checked({...fresh(),[key]:v});return true}catch{return false}}
+ for(const [key,v] of Object.entries(x)){
+  if(key==='version'||v===undefined||v===null)continue
+  if(Array.isArray(v)){
+   const good=(v as unknown[]).filter(q=>alone(key,[q]))
+   if(key==='rides')good.length=Math.min(8,good.length)
+   // One pacer for each course.
+   kept[key]=key==='pacers'?(good as Ride[]).filter((r,i,all)=>all.findIndex(q=>q.c.id===r.c.id)===i):good
+  }else if(key==='best')kept.best=typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k,n])=>alone('best',{[k]:n}))):{}
+  else if(alone(key,v))kept[key]=v
+ }
+ return {disk:checked(kept as Disk),lost:true}
+}
+// Of two saves the newer one, with what only the older one can still give: a career above all.
+export function mended(now?:Disk,last?:Disk):{disk:Disk,lost:boolean}{
+ const read=(x?:Disk)=>{try{return x&&rescued(x)}catch{}},a=read(now),b=read(last)
+ if(!a&&!b)throw Error('Unrecognized save')
+ if(!a||!b||!a.lost)return {disk:(a??b)!.disk,lost:!a||a.lost}
+ const disk={...a.disk}
+ for(const key of Object.keys(b.disk) as (keyof Disk)[])if(disk[key]===undefined&&now![key])Object.assign(disk,{[key]:b.disk[key]})
+ return {disk,lost:true}
+}
 let db:IDBDatabase|undefined
+// Whether something in the save could not be read this time. What was there is then kept
+// beside it under `damaged`, so that a later version of the game can still have it.
+export let damaged=false
 export async function openVault(){
  db=await new Promise<IDBDatabase>((resolve,reject)=>{
   let q=indexedDB.open('stride_athens',2)
@@ -166,7 +197,22 @@ export async function openVault(){
  const read=(name:string)=>new Promise<Disk>((resolve,reject)=>{let q=store.get(name);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})
  let [a,b]=await Promise.all([read('now'),read('last')])
  if(!a&&!b)return fresh()
- try{return checked(a)}catch{return checked(b)}
+ let found:ReturnType<typeof mended>|undefined
+ try{found=mended(a,b)}catch{}
+ damaged=!found||found.lost
+ if(damaged)await keep({now:a,last:b})
+ return found?.disk??fresh()
+}
+const keep=(x:unknown)=>new Promise<void>((resolve,reject)=>{const tx=db!.transaction('progress','readwrite');tx.objectStore('progress').put(x,'damaged');tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error)})
+// The save of the desktop build comes as a file. It wins, and what cannot be read of it
+// is taken from the store of the browser.
+export async function fromFile(text:string,beside:Disk){
+ let x:Disk|undefined
+ try{x=JSON.parse(text)}catch{}
+ const found=mended(x,beside)
+ damaged=found.lost
+ if(damaged&&db)await keep({now:x??text,last:beside})
+ return found.disk
 }
 export function save(x:Disk){
  return new Promise<void>((resolve,reject)=>{
