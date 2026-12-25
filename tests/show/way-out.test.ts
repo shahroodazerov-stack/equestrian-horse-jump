@@ -4,7 +4,7 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
-import {coursesAt,stops,visit} from '../../content/circuit'
+import {coursesAt,formerly,stops,visit} from '../../content/circuit'
 import {floorOf,inside} from '../../content/small'
 import {Run} from '../../web/run'
 import {free} from '../../web/show/ground'
@@ -33,11 +33,11 @@ const one=(run:Run,name:string)=>{
  assert.equal(JSON.stringify(kept),before,`${name}: the stored ride has changed`);rides++;if(eye)seen++
 }
 for(const site of stops.keys())for(const r of klass(site,site%4,3,site+3))one(again(r),`${r.c.name}`)
-// And on the riding of today, with every help.
+// And on revision 23 with every help, over the courses that were ridden on it.
 const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride23.wasm',import.meta.url)))
 let newer=0
-for(const [site,k] of [[1,0],[7,1],[9,2],[20,1],[27,2],[30,0]]){
- const c=visit(coursesAt(site)[k],site,0,stops[site].sand),run=new Run(wasm,c,site%3,23,0,0,undefined,{version:23,mount:neutral}),was=rides;run.follow=true
+for(const [site,k] of [[1,0],[5,1],[9,2],[20,1],[27,2],[30,0]]){
+ const c=visit(formerly(site)[k],site,0,stops[site].sand),run=new Run(wasm,c,site%3,23,0,0,undefined,{version:23,mount:neutral}),was=rides;run.follow=true
  while(!run.finished&&run.s[0]<30000){const m=empty();m[6]=23;if(run.s[5]<3&&run.s[0]%8===0)m[5]=1;run.step(m)}
  run.finish(run.finished?0:6);one(run,`${c.name}, 23`);newer+=rides-was
 }
