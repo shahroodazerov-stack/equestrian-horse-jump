@@ -24,12 +24,16 @@ export const flexed=15                                     // joints whose bend 
 const pars=`
  uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;uniform vec4 away_;uniform vec3 beside_;
  varying vec2 at_;varying float shut_,taut_,palm_;varying vec3 body_;
- vec3 albedo_,Ng_;float open_,thin_,oil_,curve_,dull_,nail_,rim_;
+ vec3 albedo_,Ng_,glint_;float open_,thin_,oil_,curve_,dull_,nail_,rim_;
  ${around}
  // What the hand lies on takes half the sky away and gives back a little of its own colour.
  float free_(vec3 d,float a,float b){return mix(1.,smoothstep(a,b,dot(inverseTransformDirection(d,viewMatrix),away_.xyz)),away_.w);}
  float hx_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
  float vx_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hx_(i),hx_(i+vec2(1,0)),f.x),mix(hx_(i+vec2(0,1)),hx_(i+vec2(1,1)),f.x),f.y);}
+ // Skin is a net of small fields with furrows between them. Slope of that net and how deep the furrow is, one field to a unit.
+ vec2 hy_(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+ vec3 net_(vec2 p){vec2 i=floor(p),f=p-i,a=vec2(9.),b=a;float A=81.,B=81.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(x,y),d=o+hy_(i+o)*.86+.07-f;float q=dot(d,d);if(q<A){B=A;b=a;A=q;a=d;}else if(q<B){B=q;b=d;}}
+  float m=sqrt(A),n=sqrt(B),k=1.-smoothstep(0.,.24,n-m);return vec3((a/max(m,1e-3)-b/max(n,1e-3))*k,k);}
  // The edge of the light is as wide as the light can travel under the surface, and red travels farthest.
  vec3 terminator(vec3 c,vec3 w){vec3 x=c/w;return c/(1.+exp(-1.6*x-.07*x*x*x))+w*.3989*exp(-.5*x*x);}
  float lobe(float a,float nh,float nv,float nl){float a2=a*a,d=nh*nh*(a2-1.)+1.;return .31831*a2/(d*d)*.5/max(mix(2.*nl*nv,nl+nv,a),1e-4);}
@@ -40,12 +44,12 @@ const pars=`
   N=normalize(mix(Ng_,N,mix(.35,1.,smoothstep(.02,.45,dot(Ng_,L)))));
   vec3 soft=vec3(pow(shadow,.74),pow(shadow,.95),shadow);
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.72)),L),dot(normalize(mix(N,Ng_,.38)),L),dot(normalize(mix(N,Ng_,.18)),L));
-  vec3 w=clamp(vec3(2.3,1.0,.62)*curve_,vec3(.05,.02,.012),vec3(.26,.15,.11))*(1.-.45*deep_)*(1.-.6*nail_);
+  vec3 w=clamp(vec3(1.9,.80,.48)*curve_,vec3(.045,.018,.010),vec3(.22,.12,.085))*(1.-.45*deep_)*(1.-.6*nail_);
   sum.directDiffuse+=full*soft*terminator(c,w)*albedo_*.31831;
   // Light that has crossed the rim of a finger or the skin between thumb and hand.
   float back=max(0.,-dot(Ng_,L));sum.directDiffuse+=full*thin_*thin_*(back*.8+.02)*(1.-shut_)*mix(.25,1.,shadow)*vec3(.030,.0068,.003)*(1.-.75*deep_);
-  float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f0=mix(.028,.040,nail_),f=f0+(1.-f0)*pow(1.-lh,5.),a=rough*rough;
-  float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.14+.20*oil_+.10*nail_);
+  N=normalize(mix(Ng_,glint_,mix(.35,1.,smoothstep(.02,.45,dot(Ng_,L)))));float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f0=mix(.028,.040,nail_),f=f0+(1.-f0)*pow(1.-lh,5.),a=rough*rough;
+  float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.10+.20*oil_*(1.-.5*nail_));
   sum.directSpecular+=lit*nl*f*s*dull_;
   // Down catches light along the outline.
   sum.directDiffuse+=lit*pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L))*vec3(.034,.029,.025)*(1.-nail_);
@@ -82,12 +86,13 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     albedo_=tone_*exp(-1.3*brown_*min(brown,2.)-mix(1.55,.72,palm_)*blood_*blood);
     // A vein lies deep: red light comes back from above it, so it looks blue green and a little darker.
     albedo_*=mix(vec3(1.),vec3(.80,.925,.955),v_.b*(.55+.35*strain_)*(1.-.5*deep_));
-    albedo_=mix(albedo_,mix(tone_,vec3(.56,.44,.36),.42)*exp(-blood_*blood*.95-vec3(.30,.56,.80)*max(brown+.55,0.)),nail_*.9);
-    albedo_=mix(albedo_,mix(tone_,vec3(.58,.51,.40),.72)*exp(-vec3(.7,.95,1.25)*max(brown+.30,0.)),rim_*.85);
+    albedo_=mix(albedo_,tone_*vec3(1.06,1.10,1.20)*exp(-blood_*blood*.95-vec3(.34,.60,.86)*max(brown+.60,0.)),nail_*.95);
+    // The free end lets through what is under it: air is white, and the yard is not.
+    albedo_=mix(albedo_,mix(tone_,vec3(.40,.34,.25),.55)*exp(-vec3(.95,1.15,1.38)*max(brown+.30,0.)),rim_*.92);
     // Dust out of a coat: greyer, and it stays where the skin is not smooth.
     {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;}
     albedo_=clamp(albedo_,0.,.90);diffuseColor.rgb=albedo_;`)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.70,.37,oil_),.40,nail_*(1.-.4*rim_));')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.80,.42,oil_),mix(.68,.36,oil_),nail_);')
    .replace('#include <normal_fragment_maps>',`
     Ng_=normalize(vNormal)*(gl_FrontFacing?1.:-1.);
     {
@@ -98,7 +103,9 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      float px=length(fwidth(at_))*2048.;
      // Finer than the picture can hold: the grain between the lines.
      vec2 g_=at_*vec2(9100.,9100.);float e_=(1.-smoothstep(.25,.9,px*.9))*(1.-.85*nail_);if(e_>0.)r_+=e_*.16*vec2(vx_(g_+.7)-vx_(g_-.7),vx_(g_+vec2(-.7,.7)+31.)-vx_(g_+vec2(.7,-.7)+31.));
-     normal=normalize(Ng_-t_*r_.x-b_*r_.y);
+     // From near one sees the small fields of the skin, from farther away only that it does not shine evenly.
+     float f_=(1.-smoothstep(.45,1.6,px))*(1.-nail_);if(f_>0.){vec2 w_=at_*vec2(640.,640.);w_+=.35*vec2(vx_(w_*.4),vx_(w_*.4+7.));vec3 c_=net_(w_)*f_*mix(1.,.45,palm_);r_+=.13*c_.xy;albedo_*=1.-vec3(.10,.15,.17)*c_.z;diffuseColor.rgb=albedo_;}
+     normal=normalize(Ng_-t_*r_.x-b_*r_.y);glint_=normalize(Ng_-(t_*r_.x+b_*r_.y)*mix(1.65,1.2,nail_));
      float steep_=dot(r_,r_);roughnessFactor+=.30*smoothstep(.02,.25,steep_)*(1.-nail_);dull_=1.-.6*smoothstep(.02,.22,steep_)*(1.-nail_);
      roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
      // How tightly the flesh is rounded here, one over millimetres.
@@ -113,7 +120,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-6'
+ m.customProgramCacheKey=()=>'own-hand-7'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
