@@ -20,7 +20,7 @@ import {loadSkies} from '../../web/sky-atlas'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 await Promise.all([backlot(),loadSkies()])
-const {venue}=await import('../../web/venue'),{things}=await import('../../web/home/gear'),{standsAt}=await import('../../web/home/people')
+const {venue}=await import('../../web/venue'),{things}=await import('../../web/home/gear'),{standsAt}=await import('../../web/home/people'),{yard,lookOut}=await import('../../web/home/light')
 
 // --- who stands here
 const duel=Array.from({length:duels},(_,i)=>[false,true].map(turned=>duelRide(i,turned,120))).flat()
@@ -40,8 +40,9 @@ for(const c of training){
  const at=standsAt(c);assert.ok(near(c,at.x,at.z)>=4.2,c.id+': the trainer stands '+near(c,at.x,at.z).toFixed(1)+' m from the line');assert.ok(Math.abs(at.x)<44&&Math.abs(at.z)<59)
 }
 
-// --- the place itself, from the first lesson to the free ride
-for(const [low,rich] of [[true,false],[false,true]] as const){
+// --- the place itself, from the first lesson to the free ride, in May and on a wet day in January
+for(const [low,rich,january] of [[true,false,false],[false,true,false],[true,false,true],[false,true,true]] as const){
+ yard.read=january?()=>({at:9,wet:.6,week:3,seed:4,horses:[]}):undefined;lookOut()
  const sc=new T.Scene(),land=venue(sc,lessons[0],low,rich);sc.updateMatrixWorld(true)
  let triangles=0,meshes=0
  sc.traverse(o=>{
@@ -53,6 +54,8 @@ for(const [low,rich] of [[true,false],[false,true]] as const){
  assert.ok(triangles<(low?420000:1.1e6),'The ring at home has '+Math.round(triangles)+' triangles')
  for(const name of ['Grandstand frame','Show village','Scoreboard','Flower border'])assert.ok(!sc.getObjectByName(name),name+' has nothing to do at home')
  for(const name of ['Rail of the ring','Gear at the ring','Barn and yard','Gate at home','Competition surface','Puddle at the gate'])assert.ok(sc.getObjectByName(name),name+' is missing')
+ assert.equal(!!sc.getObjectByName('Bare oaks'),january,'The oaks are '+(january?'green in January':'bare in May'))
+ if(january){assert.ok(land.stale()===false);console.log(`${low?'Low':'Full'} detail in January: ${Math.round(triangles/1000)} thousand triangles in ${meshes} meshes`);continue}
  // The poles are as many and as high as the physics thinks.
  for(const c of training){
   if(c.g.some(g=>g.k===2))continue
@@ -68,6 +71,7 @@ for(const [low,rich] of [[true,false],[false,true]] as const){
  assert.ok(!land.change(visit(schooling,0,0,false)),'A show is ridden somewhere else')
  console.log(`${low?'Low':'Full'} detail: ${Math.round(triangles/1000)} thousand triangles in ${meshes} meshes`)
 }
+yard.read=undefined;lookOut()
 
 // --- the free ride: through the gate, and then any fence in any order, again and again
 const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),help=packAssists(presets.guided),free=freeRide()
