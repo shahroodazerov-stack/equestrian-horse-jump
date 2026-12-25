@@ -81,7 +81,7 @@ export function late(time:number,foot:number,seconds:number,leading:number){
 // over the first fourteen centimetres of the way up: he is low over that leg by then, and within seven the knee folded in two ticks.
 export function props(time:number,high:number,leading:number,speed=5){
  // At a gallop it stands so short that the knee was open by twenty degrees while the hoof still carried.
- const until=stands(speed)-(1-leading)*.22/Math.max(3.5,speed),fast=ramp(speed,6.5,8.5),end=until+.04+.02*fast
+ const until=stands(speed)-(1-leading)*.22/Math.max(3.5,speed),fast=ramp(speed,7,8.8),end=until+.04+.02*fast
  if(time<-.12||time>end)return 0
  const left=leading*AFTER-time
  return (left>0?1-ramp(left,.01,.10):1-ramp(high,.004,.14))*(1-ramp(time,until-.03+.03*fast,end))
