@@ -41,7 +41,7 @@ const shape=(kind:number,fine:boolean)=>{const k=kind+(fine?'f':'n');let g=shape
 // Colour of the wood at a point: `b_` metres round and up and how far out on a bough, `w_` own number, burnt, water line.
 export const silverShader=`
  vec3 silver_(vec3 b_,vec3 w_,float y,out float bump,out float shine){
-  vec2 q=vec2(b_.x+y*(.05+.05*sin(w_.x*9.)),y);float grain=noise(vec2(q.x*62.,q.y*2.3+w_.x*40.))*.6+noise(vec2(q.x*150.,q.y*5.))*.4,wide=noise(vec2(q.x*15.,q.y*.55+w_.x*17.)),crack=smoothstep(.10,.0,abs(noise(vec2(q.x*11.+1.7*noise(vec2(q.y*.8,w_.x*5.)),q.y*.42+w_.x*31.))-.5))*step(b_.z,.6);
+  vec2 q=vec2(b_.x+y*(.05+.05*sin(w_.x*9.)),y);float grain=noise(vec2(q.x*62.,q.y*2.3+w_.x*40.))*.6+noise(vec2(q.x*150.,q.y*5.))*.4,wide=noise(vec2(q.x*15.,q.y*.55+w_.x*17.)),split_=noise(vec2(q.x*11.+1.7*noise(vec2(q.y*.8,w_.x*5.)),q.y*.42+w_.x*31.)),wide_=fwidth(split_),crack=smoothstep(.09+wide_*1.5,.0,abs(split_-.5))*clamp(.10/(wide_+.02),0.,1.)*step(b_.z,.6);
   vec3 c=mix(vec3(.150,.142,.132),vec3(.475,.462,.435),clamp(.12+.62*wide+.42*grain,0.,1.));c=mix(c,vec3(.30,.215,.135),.55*smoothstep(.60,.78,noise(vec2(q.x*5.,q.y*.7+w_.x*7.))));c*=1.-.78*crack;
   // Charcoal: from the foot up in tongues, and one whole side of some. It breaks into small shining blocks.
   float tongue=y+1.4*(noise(vec2(q.x*4.3,w_.x*13.+y*.16))-.5)*4.,coal=smoothstep(.5,-.5,tongue-w_.y*11.)*step(.02,w_.y);coal=max(coal,smoothstep(.62,.70,noise(vec2(q.x*2.1+w_.x*21.,y*.21)))*step(.35,w_.y));coal*=mix(1.,.55,step(.6,b_.z));
@@ -57,7 +57,7 @@ export function silver(){
  m.onBeforeCompile=s=>{s.vertexShader='attribute vec3 bark;varying vec3 bark_,inst_;varying float y_;\n'+s.vertexShader.replace('#include <color_vertex>','inst_=vec3(0.,0.,0.);\n#ifdef USE_INSTANCING_COLOR\ninst_=instanceColor;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\nbark_=bark;y_=position.y;\n#ifdef USE_INSTANCING\ny_*=length(instanceMatrix[1].xyz);\n#endif')
   s.fragmentShader=`varying vec3 bark_,inst_;varying float y_;${noiseShader}${silverShader} float bump0,coal0;\n`+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=silver_(bark_,inst_,y_,bump0,coal0);')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.84,.50,coal0);')
-   .replace('#include <normal_fragment_maps>',`{float near_=smoothstep(26.,6.,length(vViewPosition));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec3 a=cross(py,normal),b=cross(normal,px);float det=dot(px,a);vec2 d=vec2(dFdx(bump0),dFdy(bump0))*.010*near_;normal=normalize(abs(det)*normal-sign(det)*(d.x*a+d.y*b));}`)}
+   .replace('#include <normal_fragment_maps>',`{float near_=smoothstep(13.,3.,length(vViewPosition));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec3 a=cross(py,normal),b=cross(normal,px);float det=dot(px,a);vec2 d=vec2(dFdx(bump0),dFdy(bump0))*.007*near_;normal=normalize(abs(det)*normal-sign(det)*(d.x*a+d.y*b));}`)}
  m.customProgramCacheKey=()=>'silver wood';return m
 }
 const matrixOf=(s:Snag)=>new T.Matrix4().compose(new T.Vector3(s.x,s.y,s.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),s.turn).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),s.lean)),new T.Vector3(Math.max(.55,s.h/10),s.h/10,Math.max(.55,s.h/10)))
