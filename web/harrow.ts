@@ -63,7 +63,7 @@ function quartz(c:number[],site:number){
 export function harrow(site:number,loose=false){
  const [degrees,width,spacing,damp,...own]=rings[like(site)],bed=quartz(stops[site].footing??own,site)
  // What flies up in the ring at home is as dark and damp as what lies there.
- const [red,green,blue]=loose?bed.map((v,i)=>v*[.60,.645,.70][i]):bed
+ const [red,green,blue]=loose?bed.map((v,i)=>v*[.61,.607,.60][i]):bed
  const theta=degrees*Math.PI/180,x=Math.cos(theta),z=Math.sin(theta)
  const frequency=2*Math.PI/spacing,phase=site*1.931
  // Only the broad passes are painted, each a little lighter or darker than the

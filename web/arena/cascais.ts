@@ -9,6 +9,7 @@ import {canvasTexture,group} from '../mesh'
 import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
 import {Body,type P3} from './body'
+import {herd,loft,marquee_,masts,stall,tables} from './far-end'
 import {Face,bracket,courses,dial,hip} from './joinery'
 import {arches,ball,column,covered,dice,parapet,pool,sash,shadeOf,swell,urn,type Lift,type Shape} from './masonry'
 import {P,begin,type Work} from './parts'
@@ -152,9 +153,19 @@ function walk(k:Work,low:boolean){
  for(let i=0;i<15;i++){const z=-58+i*8.2;b.slab(W,61.55,1.4,z,1.2,2.8,1.2,'b');b.slab(S,61.55,2.88,z,1.6,.2,1.6);if(i%2)urn(b,S,61.55,2.95,z,1.1,low);else{b.turn(G,61.55,z,[[.2,2.9],[.12,3.4],[.07,3.7],[.06,6.6]],low?6:9);b.turn(paint('glass',0xf6efda),61.55,z,[[.12,6.6],[.3,7.1],[.24,7.4]],6);b.turn(G,61.55,z,[[.34,7.35],[.14,7.7],[.02,8]],6)}if(i<14){b.slab(S,60.6,.75,z+4.1,.8,.12,6,'');b.slab(W,60.6,.5,z+4.1,.6,.5,5.6,'b');k.print.quad([61.12,.62,z+1.1],[61.12,.62,z+7.1],[61.12,.98,z+7.1],[61.12,.98,z+1.1],seat)}}
  for(let i=0,c=low?16:74;i<c;i++){const s=r()<.3;k.person(s?60.5:52+7*r(),s?.45:.12+.25*r(),-56+112*r(),s,-PI/2+(r()-.5)*(s?.6:1.8))}
 }
+// Over the painted wall one sees what it hides: the peaks of the stable tents, a deck where the
+// owners take their coffee, long pennants that never hang still so close to the ocean.
+function behindTheWall(k:Work,land:T.Object3D,low:boolean){
+ const {b}=k;for(const [x,z,s] of [[-61,-80,1.1],[50,-79,1.3],[59.5,-82.5,1.05]])marquee_(b,x,0,z,9*s,4.4,6.2*s,s>1.2?0xf6f2e6:0xefe9da,low)
+ loft(k,{x:-23.4,y:0,z:-72.4,yaw:.015,w:15,d:7,h:8.9,floor:paint('timber',0xb08a62),post:white(),front:[0xf3efe2,0x2f5f94],shade:{c1:0xf6f2e6,c2:0xf6f2e6,rise:1.1,wave:.22},seed:291,full:.85})
+ loft(k,{x:22.5,y:0,z:-72.6,yaw:-.03,w:11,d:6,h:8.4,floor:paint('timber',0xb08a62),post:paint('timber',0x9a7a56),front:[0xe9e2cf],shade:{c1:0x2f5f94,c2:0xf3efe2,rise:.8},seed:292,full:.7})
+ masts(b,([[-47,-76],[-27.4,-77.5],[-17.6,-75.8],[10.4,-76.4],[20.2,-78],[44.6,-75.4],[57,-77]] as number[][]).map(([x,z])=>[x,0,z] as P3),20,i=>[[0x2f5f94,0xf3efe2],[0xf3efe2],[0x2c6b45,0xb8262e],[0xe0b23e,0x2f5f94]][i%4],low,29)
+ stall(k,-54.6,.05,-71.5,.35,4,0x2f5f94,0xf3efe2,0xcbb491,293);tables(k,[[52.6,-66.6],[55.4,-69.2],[-52,-67]],.05,[0xf3efe2,0x2f5f94],294)
+ herd(land,[{x:48.4,y:.02,z:-71.6,yaw:-2,coat:.86,gait:'stand'},{x:-57,y:.02,z:-76,yaw:1.2,coat:.4,gait:'stand'}]);k.person(49.8,.02,-70.8,false,-2)
+}
 function build(m:Making){
  const {k,end}=begin(m,()=>1,2911),low=m.low,land=group(m.sc);land.name='Cascais';// The ocean comes to the foot of the walk. Between the fort and the villas nothing stands before it.
- const ocean=group(land);pool(ocean,{x0:62.2,x1:1500,z0:-1300,z1:37,y:.05,colour:0x2c6c8c,name:'Ocean',lift:reach,gleam:[49.5,7.5,1.35]});pool(ocean,{x0:-80,x1:62.2,z0:-1300,z1:-128,y:.05,colour:0x2c6c8c,name:'Ocean behind the wall',lift:reach});aired(ocean,7,1);wall(k,land,low);walk(k,low);palace(land,low);light(land,low);kitchens(land,low)
+ const ocean=group(land);pool(ocean,{x0:62.2,x1:1500,z0:-1300,z1:37,y:.05,colour:0x2c6c8c,name:'Ocean',lift:reach,gleam:[49.5,7.5,1.35]});pool(ocean,{x0:-80,x1:62.2,z0:-1300,z1:-128,y:.05,colour:0x2c6c8c,name:'Ocean behind the wall',lift:reach});aired(ocean,7,1);wall(k,land,low);behindTheWall(k,land,low);walk(k,low);palace(land,low);light(land,low);kitchens(land,low)
  massif(land,wilds(1.7,1.8,{rock:0xa7a08f,rock2:0x6f6a5e,wood:0x23401f,wood2:0x4f6c38,steep:.42,crown:9}),{x0:-520,x1:1080,z0:-730,z1:-350,nx:low?90:230,nz:low?28:72,h:heights,name:'Ridge of the moon'});pena(land,low)
  // Rocks under the lighthouse, worn by the ocean.
  const h=(x:number,z:number)=>{const n=ripple(x*.12,z*.12),q=ripple(x*.4,z*.4),e=max(0,1-hypot((x-44)/30,(z+124)/15)**3),d=max(0,1-hypot((x-74)/31,(z+114)/20)**3),c=max(exp(-(((x-65.5)/2.6)**2))*(z<34?1:0),exp(-(((z-37)/3)**2)))*(z>-104?1:0);return max(max(e*8.6,d*3.6)*(.7+.5*n)+1.6*(q-.5)*max(e,d),c*(2.6*q-.35*n))-1.2};mound(land,wilds(1,1,{rock:0xa3957b,rock2:0x5f584b,wood:0x4d6034,wood2:0x7a8650,steep:.9,crown:3}),{x0:4,x1:132,z0:-146,z1:44,nx:low?50:128,nz:low?60:150,h,name:'Rocks'})
