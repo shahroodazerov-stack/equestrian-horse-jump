@@ -7,11 +7,13 @@ import {Ends,Happens as H} from '../../../content/ride-events'
 import {fenceKind,type FenceKind} from '../../show/moments'
 import type {RideEvent} from '../../sim'
 import type {Ride} from '../../vault'
+import type {Style} from './places'
 
 export type Kind='effort'|'close'|'rail'|'stop'|'turn'|'last'
 // `gate` is the fence in the course, `num` what stands on it. `tall` and `wide` in metres.
-// Of a turn `from` is the fence behind him and `seconds` how long it took.
-export type Shot={tick:number,kind:Kind,gate:number,num:string,fence:FenceKind|'ford',tall:number,wide:number,last?:1,from?:string,seconds?:number}
+// Of a turn `from` is the fence behind him and `seconds` how long it took. `style` is where he
+// stood, written down once the picture is taken.
+export type Shot={tick:number,kind:Kind,gate:number,num:string,fence:FenceKind|'ford',tall:number,wide:number,last?:1,from?:string,seconds?:number,style?:Style}
 type Taken=Pick<Ride,'c'|'ticks'|'result'>&{events:readonly RideEvent[]}
 type Effort={i:number,lift:number,down:number,touch?:RideEvent,rail?:RideEvent,u:number,v:number,to:[number,number],took?:number}
 const {abs,min,max,acos,PI}=Math

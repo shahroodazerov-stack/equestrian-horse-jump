@@ -39,7 +39,7 @@ for(const site of stops.keys())for(const c0 of coursesAt(site)){
 }
 assert.equal(fromOutcome(undefined),undefined)
 // --- The career
-const c=K.found({name:'Robin Sample',team:'FRA',rider:0,look:0,horse:'Paperboat',hard:1,seed:9}),kinds=new Map<string,number>();let held=0,over=0,round=0
+const c=K.found({name:'Robin Sample',team:'FRA',rider:0,look:0,horse:'Paperboat',hard:1,seed:9}),kinds=new Map<string,number>();let held=0,over=0,round=0,passed=0
 c.state!.horses[0].age=9;c.state!.horses[0].grade=c.state!.horses[0].scope=165;c.state!.licence=3
 assert.equal(fromCareer(c),undefined,'at home');assert.equal(fromCareer(undefined),undefined)
 while(c.season<4){
@@ -52,6 +52,8 @@ while(c.season<4){
    const t=K.ticket(c)!,course=K.rideOf(c,t),pace=[.62,.7,.8,.95][round%4],q=K.ridden(c,{status:round%11===10?2:1,score:[0,0,4,0,0,8][round++%6],time:course.limit*pace,tired:t.fatigue});if(!q)break
    const h=fromCareer(c);if(q.again){assert.equal(h,undefined,`${k.name}: a round is still to come`);continue}
    const place=k.kind==='nations'?q.team??0:q.place;over++;assert.equal(!!h,k.kind==='nations'?place>=1&&place<=3:rides(place,q.rows.length),`${k.name}: ${place}`)
+   // The page of the result looks for the next class before anybody rides in, and may pass over some.
+   const on=structuredClone(c);K.onward(on);if(on.state!.visit!.next>c.state!.visit!.next)passed++;assert.deepEqual(fromCareer(on),h,`${k.name}: the next class is known already`)
    if(h){
     sound(h,`${k.name}, ${place}`);held++;kinds.set(k.kind,(kinds.get(k.kind)??0)+1)
     if(q.prize)assert.ok(h.lines[1].includes('€'),h.lines[1]);else assert.ok(!h.lines[1].includes('€'))
@@ -67,5 +69,5 @@ while(c.season<4){
 }
 // --- Once
 ended('a');assert.ok(!takes('b'),'another ride');assert.ok(!takes('a'),'it has been asked for');ended('a');assert.ok(takes('a'));assert.ok(!takes('a'),'a second time');assert.ok(!takes(''))
-assert.ok(behind>40&&given>60&&none>60&&firsts>20&&held>12&&over>held,`${given} ${none} ${firsts} ${held} ${over}`)
+assert.ok(behind>40&&given>60&&none>60&&firsts>20&&held>12&&over>held&&passed>3,`${given} ${none} ${firsts} ${held} ${over}`)
 console.log(`prize-giving ok: ${given} single classes with one, ${behind} of them behind the first three, and ${none} without, ${firsts} won; ${held} of ${over} in a career (${[...kinds].map(k=>k.join(' ')).join(', ')})`)
