@@ -60,7 +60,7 @@ export function ended(c:K.Career,m:Memory,r:Rematch,result:{status:number,score:
  const home=result.status===1,mine:[number,number]=[home?result.score:99,home?cents(result.time):0],theirs:[number,number]=[r.who.faults,r.who.time]
  const won:0|1|2=mine[0]!==theirs[0]?mine[0]<theirs[0]?1:0:mine[1]<theirs[1]?1:mine[1]>theirs[1]?0:2,had=triesOf(m,r.key).filter(f=>f.who===r.who.id),before=had.map(f=>f.mine!).filter(q=>q[0]<99).sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0]
  const went:Went={won,mine,theirs,n:had.length+1,...(home?placeWith(r,mine):{}),...(before&&(before[0]<mine[0]||before[0]===mine[0]&&before[1]<mine[1])?{best:before}:{})}
- return {went,fact:{k:'ring',what:'rematch',at:K.now(c),h:r.h.id,who:r.who.id,horse:r.who.horse,course:r.key,mine,theirs,won,tries:went.n}}
+ return {went,fact:{k:'ring',what:'rematch',at:K.now(c),h:r.h.id,who:r.who.id,horse:r.who.horse,course:r.key,mine,theirs,won,tries:Math.min(9,went.n)}}
 }
 export function placeWith(r:Rematch,mine:[number,number]):{place?:number,through?:boolean}{
  const rows=r.rows.map((q):Row=>q.id?q:{...q,r:[...q.r.slice(0,r.stage),[mine[0],mine[1],0] as Row['r'][number]]})

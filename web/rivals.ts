@@ -267,9 +267,6 @@ export const railOf=(a:number,tall:number,push:number,power=0,care=0)=>(rough.he
 // `out` is 1 for an elimination and 2 for a rider who retired.
 export type Sheet=[faults:number,time:number,out:number,part?:number]
 // `level` is the strength of the field from content/strength.ts, 0 to 110.
-// How much faster than the even canter somebody goes. Nobody gets to the end of it, and near
-// the end every bit costs more, so two who are very fast do not share a hundredth.
-const edge=.095,rest=.008,brisk=(x:number)=>x>edge?edge+rest*(1-Math.exp((edge-x)/rest)):x
 export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,level?:number,split?:number,
  // Rounds that this pair has had in the same class.
  wear?:number,
@@ -329,7 +326,7 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  if(field)time=c.limit*(1+(afield.late-.12*swift+bell(r)*afield.day)*wild.miss)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
  else{
-  time=c.len/(v*(1+brisk(Math.max(-.06,gainOf(push,t.tall)+clock.swift*swift+clock.day*dare))))
+  time=c.len/(v*(1+clamp(gainOf(push,t.tall)+clock.swift*swift+clock.day*dare,-.06,.103)))
   // Whoever is slow is still in time, as long as nothing goes wrong.
   const near=c.limit*.93,room=c.limit*.055;if(time>near)time=near+room*(1-Math.exp((near-time)/room))
   time+=stops*9

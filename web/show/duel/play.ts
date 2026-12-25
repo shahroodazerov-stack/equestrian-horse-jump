@@ -39,6 +39,7 @@ onRide({
  step(run,live){if(live)besides(run)},
  end(ride,run){
   const g=guestIn(run.course);if(run!==own||!guest||!g)return
+  if(!g.stake)return
   next=[];verdict({...ride.result,faults:ride.result.score},g,g.stake,dice('at the end',ride.id)).forEach((word,i)=>next.push({word,at:run.s[0]+100+i}))
  }
 })
