@@ -1,9 +1,10 @@
 // The light of each arena: one row for each place, in the order of
-// content/circuit.ts. The measure is the live picture of a show, so most rows are
-// plain: a high neutral sun or a grey sky, as at two in the afternoon. A warm low
-// sun is for places that are known for it. It holds for a ride by day without
-// rain. When it rains, web/light/skies.ts brings its own sky. The evenings and
-// the landscapes stand below.
+// content/circuit.ts. Each has the best hour of its place, and no two of them the same:
+// the sentences of the arenas department are the promise. Something bright, something dark, light
+// from the side, and a shadow that belongs to him. At most ten of them live from a warm low
+// sun, the others from storm light, wet ground, blue hour, sea glare, clear air or lamps. It
+// holds for a ride by day without rain. When it rains, web/light/skies.ts brings its own sky.
+// The evenings and the landscapes stand below.
 import {stops} from '../../content/circuit'
 import bearings from '../../content/evenings.json'
 import {surveyed} from '../../content/grounds'
@@ -27,6 +28,7 @@ export type Spot={
  low?:[number,number,number?]      // mist on the ground: how thick (the light that is lost in a metre), how high, and metres above the water
  sand?:[number,number,number]       // times the colour of its sand. Without it: sandTone
  veil?:number                      // how soft the cloud before the sun makes a shadow, see softRadius. Without it the row says
+ round?:[number,number,number]     // what stands round the ring throws back so much of the light: rock in the last sun. Without it the seats of web/photo-sky.ts
  blow?:number                      // metres a second that the shadows of the clouds travel
 }
 type Three=[number,number,number]
@@ -101,8 +103,10 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:2,sun:[104,30],rig:s(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
  // Dry and clear, four in the afternoon in October.
  sydney:{plate:0,sun:[-132,34],rig:s(5.4,[1.09,1,.87],1.0,1.32,.0004),clouds:false,mood:{balance:[1.01,1,.99]}},
- // The last hour of sun on the rock. It is known for that.
- alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.74,.775,.795],mood:{balance:[1.015,1,.98]}},
+ // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
+ // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
+ // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
+ alula:{plate:7,sun:[104,16],rig:s(5.4,[1.28,.97,.60],1.0,1.62,.0004,{pale:-1}),clouds:false,round:[.46,.26,.14],row:'late',sand:[.69,.77,.92],mood:{calm:0,cool:.04,balance:[1,1,1]}},
  // Clear after the wind.
  ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
  // Cloud from the sea, the sun behind it now and then.
