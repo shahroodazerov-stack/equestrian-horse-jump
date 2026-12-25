@@ -53,5 +53,5 @@ const said=(q:ReturnType<typeof ride>)=>q.a?.done?speak(q.a,{course:c,horse:'Tha
 for(const q of [good,soon,late,held,stays,half])if(said(q))console.log('  '+said(q))
 assert.doesNotMatch(said(good)+said(half),/leg aids met/,'Legs in the beat are no reason, and neither is a stride without one');
 // Who hardly ever meets the stride hears it on every horse, whether a pole fell or not.
-for(const [at,word] of [[.2,'too soon'],[.80,'too late']] as const)for(const horse of [0,2,4])assert.match(said(ride(at,.08,1,horse)),new RegExp('\\d+ of \\d+ leg aids met the stride\\. Mostly '+word),'horse '+horse)
-assert.match(said(stays),/leg aids met the stride\. Mostly held too long/)
+for(const [at,word] of [[.2,'too soon'],[.80,'too late']] as const)for(const horse of [0,2,4])assert.match(said(ride(at,.08,1,horse)),new RegExp('\\d+ of \\d+ squeezes met the stride\\. Mostly '+word),'horse '+horse)
+assert.match(said(stays),/squeezes met the stride\. Mostly held too long/)

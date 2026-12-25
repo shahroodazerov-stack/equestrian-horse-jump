@@ -221,11 +221,11 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
   case 'canter':return [canterKey(run,input.device==='pad'),tr`Canter`]
   // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
-  case 'gallop':return own?run.s[St.Perch]<2?['seatUp',tr`Stand in the stirrups`]:run.s[St.Rein]>-1?['reinOut',tr`Longer reins`]:['jump',tr`Leg, and he gallops`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
-  case 'check':return help.takeOff?['down',tr`Bring him back`]:run.s[St.Perch]>1?['seatIn',tr`Sit down`]:run.s[St.Rein]<0?['reinIn',tr`Shorter reins`]:['collect',tr`Take, and give`]
-  case 'leg':return beating()?undefined:['jump',help.takeOff?tr`Leg`:own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
-  case 'hands':return ['collect',tr`Take, and give`]
-  case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
+  case 'gallop':return own?run.s[St.Perch]<2?['seatUp',tr`Stand in the stirrups`]:run.s[St.Rein]>-1?['reinOut',tr`Longer reins`]:['jump',tr`Squeeze, and he gallops`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
+  case 'check':return help.takeOff?['down',tr`Slow down`]:run.s[St.Perch]>1?['seatIn',tr`Sit down`]:run.s[St.Rein]<0?['reinIn',tr`Shorter reins`]:['collect',tr`Pull, then let go`]
+  case 'leg':return beating()?undefined:['jump',help.takeOff?tr`Squeeze`:own?tr`Squeeze on the third beat`:tr`Squeeze as the shoulders lift`]
+  case 'hands':return ['collect',tr`Pull, then let go`]
+  case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+(right?tr`Right leg, left rein`:tr`Left leg, right rein`)]}
  }
 }
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
