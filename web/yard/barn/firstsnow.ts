@@ -36,7 +36,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  for(const c of root.children)if(!['Trees of the field','Post and rail','Gate','Trough','Water'].includes(c.name)&&(c.name==='Ground'||c instanceof T.Mesh&&(c.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-')))c.visible=false
  for(const m of place.blades?.meshes??[])m.visible=false
  root.traverse(q=>{if(q instanceof T.Mesh&&(q.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-'))q.visible=false})
- bare(root)
+ const winter=bare(root)
  // Over snow the air is blue, and the mist in front of the wood takes its colour.
  const chill=(c:T.Color)=>{const v=c.r*.3+c.g*.6+c.b*.1;c.lerp(new T.Color(v*.90,v*1.0,v*1.20),.62)};chill((world.fog as T.FogExp2).color)
  world.traverse(q=>{const a=q instanceof T.Mesh&&q.material instanceof T.ShaderMaterial&&/^(Mist on the field|Land behind the field)$/.test(q.name)?q.material.uniforms.air:undefined;if(a){a.value=(world.fog as T.FogExp2).color}})
@@ -77,7 +77,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  }
  const due:[number,()=>void][]=[],setTimeout_=(sec:number,f:()=>void)=>{due.push([sec,f])}
  function step(dt:number,h:Hand){
-  s.t+=dt
+  s.t+=dt;if(s.t<20&&Math.floor(s.t*2)!==Math.floor((s.t-dt)*2))winter()
   // Hold, and it opens. Let go, and it stays where it is.
   if(s.phase==='gate'){
    const was=s.open;if(h.down)s.open=min(1,s.open+dt/snowAt.opens);if(was===0&&s.open>0){hear('latch',1,V(gx+1.7,1,gz));for(let i=0;i<9;i++)dust.throw(V(gx-1.6+3.2*i/8,snow.high(gx,gz)+1.08,gz),V(0,0,-.4),.35,.05)}
@@ -150,17 +150,21 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
 }
 // An oak in January: most of the leaves are down. What still hangs is brown and in tatters,
 // and one sees the sky through the crown.
+// The trees near the lens are built a while later, so the returned function is asked again and again.
 function bare(root:T.Object3D){
  const seen=new Set<T.Material>()
- root.traverse(q=>{
-  if(!(q instanceof T.Mesh)||!/^(Trees|Leaves)/.test(q.name))return
+ const all=()=>root.traverse(q=>{
+  if(!(q instanceof T.Mesh)||!/^(Trees|Leaves|Wood|Oak|Forest)/.test(q.name))return
   for(const m of [q.material].flat() as T.Material[]){
    if(seen.has(m)||m instanceof T.ShaderMaterial)continue;seen.add(m)
    wrap(m,'-bare',s=>{const at=['#include <lights_lambert_fragment>','#include <lights_physical_fragment>','#include <lights_phong_fragment>'].find(k=>s.fragmentShader.includes(k));if(!at)return
     s.fragmentShader=`float bareH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
      float bareN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bareH(i),bareH(i+vec3(1,0,0)),f.x),mix(bareH(i+vec3(0,1,0)),bareH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bareH(i+vec3(0,0,1)),bareH(i+vec3(1,0,1)),f.x),mix(bareH(i+vec3(0,1,1)),bareH(i+1.),f.x),f.y),f.z);}
     `+s.fragmentShader.replace(at,`{vec3 w_=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz,c_=diffuseColor.rgb;float l_=dot(c_,vec3(.3,.6,.1)),leaf_=smoothstep(-.02,.10,(c_.g-c_.b)/max(c_.g,1e-4)-.10),n_=bareN(w_*.75)*.40+bareN(w_*2.6)*.34+bareN(w_*9.)*.26;
-     if(leaf_>.3&&n_>.30)discard;diffuseColor.rgb=mix(c_,l_*vec3(1.55,.95,.55)+vec3(.012,.007,.004),leaf_);}\n`+at)})
+     if(leaf_>.3&&n_>.30)discard;diffuseColor.rgb=mix(c_,l_*vec3(1.55,.95,.55)+vec3(.012,.007,.004),leaf_);}\n`+at)
+    // Near by each spray is a card of its own, and four of five have fallen.
+    s.vertexShader=s.vertexShader.replace('wide*=smoothstep(0.,1.,(shown','wide*=step(.80,fract(own*1.37+.13));wide*=smoothstep(0.,1.,(shown')})
   }
  })
+ all();return all
 }

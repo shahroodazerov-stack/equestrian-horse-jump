@@ -136,7 +136,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   // Too close: a step to the side. The feet follow the body by themselves.
   if(r.speed>0)for(const o of w.others()){if(o.run===run||o.g.id===g.dam||o.g.dam===g.id)continue;const ox=r.x-o.run.state.x,oz=r.z-o.run.state.z,d=hypot(ox,oz)||1;if(d<1.35){const b=dt*3.2*(1.35-d)/d;r.x+=ox*b;r.z+=oz*b}}
   // The rails: whoever comes near them turns back into the field, in good time.
-  if(speed>0&&on!=='hand'&&on!=='path'&&r.z<w.box.z1){const p=ahead((1.5+.3*r.speed*r.speed)*k),b=w.box,m=on==='graze'?1.2:foal?1:1.7;if(p.x<b.x0+m||p.x>b.x1-m||p.z<b.z0+m||p.z>b.z1-m){if(on==='graze'){s.step=speed=0;elsewhere(6);go('walk')}const e=wrap(atan2(r.z+18,-r.x)-r.heading);turn=clip(e*2,-1.5,1.5);speed=min(speed,mix(3,.5,clip(abs(e)/1.6)))}}
+  if(speed>0&&on!=='hand'&&on!=='path'&&!(on==='come'&&w.gate!==undefined)&&r.z<w.box.z1){const p=ahead((1.5+.3*r.speed*r.speed)*k),b=w.box,m=on==='graze'?1.2:foal?1:1.7;if(p.x<b.x0+m||p.x>b.x1-m||p.z<b.z0+m||p.z>b.z1-m){if(on==='graze'){s.step=speed=0;elsewhere(6);go('walk')}const e=wrap(atan2(r.z+18,-r.x)-r.heading);turn=clip(e*2,-1.5,1.5);speed=min(speed,mix(3,.5,clip(abs(e)/1.6)))}}
   // A foal that has lost its mother from its side runs after her.
   if(on==='orbit'){const m=dam();if(!m||hypot(m.run.state.x-r.x,m.run.state.z-r.z)>s.r+5)go('follow')}
   if(foal&&(on==='graze'||on==='stand')){const m=dam();if(m&&hypot(m.run.state.x-r.x,m.run.state.z-r.z)>6.5)go('follow')}
@@ -149,7 +149,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
    ...(reach?{reach}:{}),...(look?{look}:{}),...(scrape>0?{stamp:[1,scrape] as [number,number]}:{}),
    bend:[legs.bend![0]+bend[0]+(b?.neck??0),bend[1]+.10*r.turning*go_+.16*shook,bend[2]+.45*shook,(legs.bend![3]??0)+bend[3]+(b?.nod??0)],
    wag:[.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.62,1,clip((k-.8)/.2)):1]}
-  if(laid){wish.place!.y+=(w.deep??0)*laid.press;delete wish.feet;delete wish.sway;wish.body=laid.body;wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[0,.1,1]}
+  if(laid){wish.place!.y+=(w.deep??0)*(laid.press+.9*laid.over);delete wish.feet;delete wish.sway;wish.body=laid.body;wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[0,.1,1]}
   s.down=laid?laid.press:0;s.heave=laid?laid.heave:0;pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
  }
  const feetBusy=()=>run.feet.some(f=>f.flying)

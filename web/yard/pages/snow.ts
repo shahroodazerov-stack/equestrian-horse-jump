@@ -1,4 +1,5 @@
-// The first snow of a winter. It is the first word in the row at the box of the horse that
+// The first snow of a winter. The same press that opens the gate calls him afterwards.
+// It is the first word in the row at the box of the horse that
 // has seen it from the window, once. One opens the gate, watches, and may call. Which week
 // it is stands in `happens.ts`, what one sees in `barn/firstsnow.ts`.
 import '../yard.css'
@@ -26,7 +27,7 @@ import {weekOf,type Life,type Moment} from '../life'
 import {besides,bodyIn,dressed,front,lifeIn,moodOf,stalls,store,type Stall} from './stalls'
 import {way} from './ways'
 
-let who:Stall|undefined,life:Life|undefined,at:Moment=0,play:FirstSnow|undefined,hands:Input|undefined,hear:Ears|undefined,turn=0,running=false,showing=false,left=false,may=false,over=false,clock=0,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
+let who:Stall|undefined,life:Life|undefined,at:Moment=0,play:FirstSnow|undefined,hands:Input|undefined,hear:Ears|undefined,turn=0,running=false,showing=false,left=false,may=false,over=false,pressed=false,clock=0,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
 const id='yard-snow',none={x:0,y:0,on:false,down:false},later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen===id)f()},ms))}
 const inFront=()=>{const c=app.disk?.career,q=c&&thisWeek(c);if(!q||q.done||q.kind!=='snow'||q.id!==front.horse?.id)return;const all=stalls(c),s=all.list.find(b=>b.horse===front.horse);return s&&!s.away&&all.saved?{all,s,life:lifeIn(s,all.at)}:undefined}
 const row=()=>`${may&&!over?`<button class="primary" data-act="snow-call" data-first>${words.call()}</button>`:''}<button class="${may&&!over?'secondary':'primary'}" data-act="back"${may&&!over?'':' data-first'}>${over?words.done():words.back()}</button>`
@@ -88,6 +89,7 @@ onScreen(id,{open,frame(t,dt){
  if(!play||!running)return
  const software=app.view.software;hands?.step(dt)
  if(showing){
+  const press=!!hands?.hand.down;if(press&&!pressed&&may)call();pressed=press
   play.step(dt,hands?.hand??none,innerWidth,innerHeight);clock+=dt;hear?.bed('wind',.35)
   if(clock>1.2&&clock-dt<=1.2&&play.live.phase==='gate')speak(snowHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6500)
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight);play.draw();app.pendingDraw=firstView(app.view.r);return}
