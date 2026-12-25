@@ -35,7 +35,8 @@ const note=(mark:string)=>{seen=mark==='1';try{localStorage.setItem(place,mark)}
 // Nothing ridden, nothing begun, and never been here.
 export const firstTime=()=>!seen&&!app.disk.rides.length&&!app.disk.career&&!app.disk.session&&!Object.keys(app.disk.best).length
 export function startFirst(){
- first.on=first.waiting=was=true;ask='';app.horse=0;if(!seen)note('0')
+ mind()
+ first.on=first.waiting=was=spoke=true;ask='';app.horse=0;if(!seen)note('0')
  // The photograph of the barn is there at once. The living one comes after the
  // arena, because both draw on the same canvas and share their shaders.
  first.barn=!!document.getElementById('barn')
@@ -114,9 +115,11 @@ const turn:Record<string,()=>void>={
  help(){setAids(app.cfg,presetAids[presetNames[(help()+1)%3]]);settings();const l=saddle.lesson,ease=easeOf(app.cfg);told={text:l?l.help(ease):eased[ease](entryName(app.course,app.horse)),until:performance.now()+3200}},
  skip(){if(first.barn&&!ready()&&app.screen!=='pause'){ask='skip';return}shown();leaveFirst();goHome()}
 }
-let html='',was=true
-// Any button of a controller, once it was let go. View and Y carry the row.
-const held=()=>[...navigator.getGamepads?.()??[]].some(g=>g?.buttons.some((b,i)=>b.pressed&&i!==3&&i!==8))
+let html='',was=true,spoke=true
+// Any button of a controller, once it was let go. View and Y carry the row, and LB the language
+// for as long as nobody rides: from then on it is an aid.
+const other=()=>first.waiting&&languages.length>1,pressed=(i:number)=>[...navigator.getGamepads?.()??[]].some(g=>g?.buttons[i]?.pressed)
+const held=()=>[...navigator.getGamepads?.()??[]].some(g=>g?.buttons.some((b,i)=>b.pressed&&i!==3&&i!==8&&!(i===4&&other())))
 // The row at the lower edge. It goes when the horse canters: from then on the
 // eyes belong to the track.
 export function firstFrame(){
@@ -126,10 +129,12 @@ export function firstFrame(){
  if(!first.waiting&&(s[5]>=3||s[29])){leaveFirst();document.getElementById('first')?.remove();document.getElementById('masthead')?.remove();return}
  const down=held();if(first.waiting&&down&&!was)take()
  was=down
+ const speaks=pressed(4);if(other()&&speaks&&!spoke){spoke=true;turn.language();return}
+ spoke=speaks
  document.body.classList.add('first');document.body.classList.toggle('waiting',first.waiting)
  const pad=input.device==='pad',touch=input.device==='touch',mark=(key:string,b:number)=>touch?'':pad?button(input.pad,b):`<kbd>${key}</kbd>`
  const one=(act:string,key:string,b:number,text:string)=>btn('first-'+act,mark(key,b)+text,'plain')
- const row=(languages.length>1?one('language','1',4,languages.find(l=>l.code===language)?.name??''):'')+one('text','2',3,[tr`Text normal`,tr`Text large`,tr`Text very large`][size()])+one('help','3',2,tr`Help: ${helps()[help()]}`)+one('skip','4',8,tr`Skip`)
+ const row=(other()?one('language','1',4,languages.find(l=>l.code===language)?.name??''):'')+one('text','2',3,[tr`Text normal`,tr`Text large`,tr`Text very large`][size()])+one('help','3',2,tr`Help: ${helps()[help()]}`)+one('skip','4',8,tr`Skip`)
  let bar=document.getElementById('first')
  if(!bar){
   bar=document.createElement('nav');bar.id='first';bar.setAttribute('aria-label',tr`Before you ride`);hud.append(bar);html=''
@@ -140,7 +145,7 @@ export function firstFrame(){
 // The keys of the row, and any key at all takes up the reins.
 window.addEventListener('keydown',e=>{
  if(!first.on||app.screen!=='riding'&&!(first.barn&&app.screen!=='pause')||e.repeat||e.metaKey||e.ctrlKey)return
- const act=({Digit1:languages.length>1?'language':'',Digit2:'text',Digit3:'help',Digit4:'skip'} as Record<string,string>)[e.code]
+ const act=({Digit1:other()?'language':'',Digit2:'text',Digit3:'help',Digit4:'skip'} as Record<string,string>)[e.code]
  if(act!==undefined){e.preventDefault();e.stopImmediatePropagation();turn[act]?.();return}
  // Enter is the first thing many press. Once he walks it means nothing yet.
  if(e.code==='Enter'&&!first.waiting){e.preventDefault();e.stopImmediatePropagation();return}
@@ -148,12 +153,17 @@ window.addEventListener('keydown',e=>{
 },true)
 // So does a touch or a click on the picture.
 window.addEventListener('pointerdown',e=>{if(first.waiting&&(app.screen==='riding'||first.barn&&app.screen!=='pause')&&!(e.target as Element).closest?.('button'))take()})
-// On a controller Y, X and View carry them, which mean nothing before the canter.
+// On a controller Y, X and View carry them, which mean nothing before the canter. The press that
+// takes the reins presses nothing in the row as well, not even while the arena is still being
+// built: its first button is the language, and the game would begin anew in another one.
 export function firstPad(act:string){
- if(!first.on||input.device!=='pad')return false
+ if(!first.on||input.device!=='pad'||app.screen==='pause')return false
+ if(act==='enter'||act==='padstart')return true
  const name=({cam:'text',retry:'skip'} as Record<string,string>)[act]
  if(!name)return false
  turn[name]();return true
 }
+let minds=false
+function mind(){if(minds)return;minds=true;const act=input.action;input.action=a=>{if(!firstPad(a))act(a)}}
 for(const k of Object.keys(turn))on('first-'+k,()=>turn[k]())
 on('first',()=>startFirst())
