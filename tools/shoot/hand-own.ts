@@ -1,5 +1,6 @@
 // The part of hand-own.mjs that runs in the page.
 // shape= or shapes=wrap*.5,flat*.5, round= the radius, side=1|-1, press=0..1, t= seconds.
+// before= the shape it had until t seconds ago.
 // az= el= dist= fov= where the lens stands: 0,0 looks straight at the back of the
 // hand, az goes round to the thumb with minus, el up over the finger tips.
 // thing=dandy|body|pick|bar|ball with r=, in the hand. elbow=x,y,z beside the hand,
@@ -26,9 +27,9 @@ import {touch} from '../../web/yard/barn/touch'
 import {hand,loadOwnHands,type OwnHand,type Wants} from '../../web/people/hand-own'
 type F=Record<string,string>
 const num=(f:F,k:string,d:number)=>Number(f[k]??d),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-function wants(f:F):Wants{
+function wants(f:F,which=f.shapes??f.shape??'rest'):Wants{
  const round=f.round?Number(f.round):undefined,out:Wants={}
- for(const q of (f.shapes??f.shape??'rest').split(',')){const [k,w]=q.split('*');out[k as 'rest']={by:Number(w??1),round}}
+ for(const q of which.split(',')){const [k,w]=q.split('*');out[k as 'rest']={by:Number(w??1),round}}
  return out
 }
 const hands=new Map<number,OwnHand>()
@@ -37,7 +38,9 @@ function put(world:T.Object3D,f:F,at:T.Vector3,right:T.Vector3,to:T.Vector3,out:
  const side=num(f,'side',1) as 1|-1;for(const h of hands.values())h.root.visible=false
  let h=hands.get(side);if(!h){h=hand(side);hands.set(side,h);world.add(h.root)}
  h.root.visible=true;const [ex,ey,ez]=(f.elbow??'.10,-.24,.13').split(',').map(Number),lift=num(f,'lift',0),spot=at.clone().addScaledVector(out,lift)
- const elbow=spot.clone().addScaledVector(right,ex*side).addScaledVector(to,ey).addScaledVector(out,ez),lay=(s:number)=>h.lay({at:spot,to,out,elbow,shapes:wants(f),press:num(f,'press',.6),seconds:s})
+ const elbow=spot.clone().addScaledVector(right,ex*side).addScaledVector(to,ey).addScaledVector(out,ez),lay=(s:number,which?:string)=>h.lay({at:spot,to,out,elbow,shapes:wants(f,which),press:num(f,'press',.6),seconds:s})
+ // On the way from one shape to another, t seconds after it was asked for.
+ if(f.before){lay(50,f.before);const n=Math.round(num(f,'t',0)*60);for(let i=1;i<=n;i++)lay(50+i/60);return h}
  lay(0);lay(num(f,'t',1.3));return h
 }
 function thingIn(f:F){

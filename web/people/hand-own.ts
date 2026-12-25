@@ -46,7 +46,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
  // The left hand is the right one in a mirror.
  const root=new T.Group(),turned=new T.Group(),forearm=new T.Group();root.name='Own hand';turned.scale.z=side;root.add(turned,forearm)
  let mesh:T.SkinnedMesh|undefined,bones:T.Bone[]=[],rest:T.Quaternion[]=[],skin:ReturnType<typeof ownSkin>|undefined,gone=false
- const by=new Map<string,number>(),now:Pose=joints.map(()=>0),goal:Pose=joints.map(()=>0),speed:Pose=joints.map(()=>0)
+ const by=new Map<string,number>(),now:Pose=joints.map(()=>0),goal:Pose=joints.map(()=>0),aim:Pose=joints.map(()=>0),speed:Pose=joints.map(()=>0)
  function build(){
   if(!made||mesh||gone)return
   const {geometry,bones:list}=made;bones=list.map(b=>{const o=new T.Bone();o.name=b.name;o.position.set(...b.place);o.quaternion.set(...b.turn);return o});rest=bones.map(b=>b.quaternion.clone())
@@ -56,7 +56,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
   if(made.hair){const h=new T.SkinnedMesh(made.hair,skin.fluff);h.frustumCulled=false;h.renderOrder=1;h.receiveShadow=true;h.bind(mesh.skeleton,mesh.bindMatrix);turned.add(h)}
  }
  build();if(!mesh)void loadOwnHands().then(build)
- const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler(),e3=new T.Vector3();let last:number|undefined,roll=0;const bends=new Float32Array(flexed)
+ const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler(),e3=new T.Vector3();let last:number|undefined,roll=0,closing=.5;const bends=new Float32Array(flexed)
  const n=(k:string)=>now[slot.get(k)!]
  const set=(name:string,ax:number,ay:number,az:number)=>{const i=by.get(name);if(i===undefined)return;bones[i].quaternion.copy(rest[i]).multiply(q2.setFromEuler(e.set(ax*rad,ay*rad,az*rad,'YZX')))}
  return {
@@ -70,7 +70,17 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
    if(!sum){const t=table.rest(undefined,press);for(let i=0;i<goal.length;i++)goal[i]=t[i];sum=1}
    // It follows with a little weight, each finger in its own time.
    const dt=last===undefined?1:clamp(seconds-last,0,.1);const first=last===undefined||Math.abs(seconds-last)>.5;last=seconds
-   for(let i=0;i<goal.length;i++){const g=goal[i]/sum;if(first){now[i]=g;speed[i]=0;continue}const k=13+(i*7%5)*1.1;const a=(g-now[i])*k*k-2*k*speed[i];speed[i]+=a*dt;now[i]+=speed[i]*dt}
+   for(let i=0;i<goal.length;i++)goal[i]/=sum
+   // Is it closing? A hand that closes begins with the first finger and the thumb comes last and lies on top. One that
+   // opens lets the thumb go first. In a finger the knuckle leads when it closes and the tip when it opens.
+   let way=0;for(let f=1;f<5;f++)for(let j=0;j<3;j++)way+=goal[f*5+j]-aim[f*5+j];if(Math.abs(way)>25)closing=clamp(.5+way/160,0,1);const shut_=closing
+   for(let i=0;i<goal.length;i++){
+    if(first){now[i]=aim[i]=goal[i];speed[i]=0;continue}
+    const f=Math.floor(i/5),j=i%5,late=f>4?.05:f===0?.02+.15*shut_:.022+.040*(shut_*(f-1)+(1-shut_)*(4.6-f))+(j<3?.028*(shut_*j+(1-shut_)*(2-j)):0)
+    aim[i]+=(goal[i]-aim[i])*(1-Math.exp(-dt/late))
+    // In small steps, or a slow machine would see the spring swing.
+    const k=[11.5,13,12,11,11.6][Math.min(f,4)],steps=Math.max(1,Math.ceil(dt*90));for(let n=0;n<steps;n++){const h=dt/steps,a=(aim[i]-now[i])*k*k-2*k*speed[i];speed[i]+=a*h;now[i]+=speed[i]*h}
+   }
    // Small life: the pulse of the arm, and fingers that never lie quite still.
    const life=(i:number)=>calm?0:.9*Math.sin(seconds*(.71+.13*i)+i*1.9)+.5*Math.sin(seconds*(1.63+.09*i)+i*.7)
    // The hand in the room.
