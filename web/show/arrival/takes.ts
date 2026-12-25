@@ -58,7 +58,9 @@ export function fenceTake(c:Course,p:Place):Take|undefined{
   }
  })
  if(!best)return
- const {at,to,side,back}=best,near=gap(at,to),far=gap(at,back)
+ const {at,to,side}=best,near=gap(at,to),k=p.known.find(q=>q.at===best!.back),far=gap(at,best.back)
+ // At the end a tower stands in the picture up to its top, as long as the poles stay in it too.
+ const high=k?min(.36*far,(k.at[1]+k.tall/2-at[1]-.28*far)/.7)+at[1]:0,back:At=[best.back[0],max(best.back[1],high),best.back[2]]
  return {name:'fence',long:3.6,see(t){
   const k=smooth(t)*slides,eye:At=[at[0]+side[0]*k,at[1]+.12*smooth(t),at[2]+side[2]*k],pull=ease((t-.42)/.34)
   // The lens turns from the poles towards what stands behind them, and the focus goes there.

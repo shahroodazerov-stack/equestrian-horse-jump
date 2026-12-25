@@ -109,7 +109,7 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the elephant of rock',at:[-12,35,207],tall:78,half:65},
   {what:'the old town',at:[-46,16,-128],tall:35,half:40}],
  'Saint-Tropez':[
-  {what:'the harbour front and the bell tower',at:[-19,24,-124],tall:50,half:60},
+  {what:'the harbour front and the bell tower',at:[-19,28,-124],tall:56,half:60},
   {what:'the citadel',at:[92,30,-194],tall:52,half:45},
   {what:'the old racers',at:[250,18,-215],tall:37,half:177}],
  Cascais:[
