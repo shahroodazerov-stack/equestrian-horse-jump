@@ -563,12 +563,19 @@ export const paleScreen=(t:C=[.13,.088,.055],h=3.0):Wing=>s=>{
  for(const [x,z,a] of [[1.75,-2.5,0],[4.75,-2.45,.05],[7.65,-1.85,.34]] as const)s.put(x,z,a,k=>{const n=s.low?8:17;for(let i=0;i<n;i++){const u=-1.42+2.84*i/(n-1),e=h*(.94+.10*noise(i*1.7+x,3));k.box(u,e/2-.2,.02*sin(i*2.1),2.84/n*.90,e+.4,.07,L.boards,t,0,.72+.5*noise(i*2.3,x))}for(const y of [.55,h-.6])k.box(0,y,-.10,3.0,.14,.10,L.boards,t);k.box(-1.5,h/2,0,.22,h+.9,.22,L.boards,t,0,1.2);k.box(1.5,h/2,0,.22,h+.9,.22,L.boards,t,0,1.2)})
 }
 // A gateway cut from living yew, as tall as a house, with a gilded crown: seen before anything else in the wood.
-export const yewArch=(t:C=[.034,.066,.018],side:C=beech):Wing=>s=>{
+export const yewArch=(t:C=[.046,.084,.023],side:C=beech):Wing=>s=>{
  if(s.side>0)s.put(-2.80,-.35,0,k=>{
-  const from=k.p.length/3,n=n_(s,26,14),a=3.05,b=2.85,y0=3.0,D=.95,m=n_(s,4,2),w0=1.75,q=(i:number,o:number,z:number):P=>{const u=i/n*PI,c=-cos(u),d=sin(u),r=1+.018*(noise(i*1.3+o*3,z*2.1+4)-.5)*4,e=o?1:0,R=[a+e*w0,b+e*(w0*1.02)];return [c*R[0]*(o?1+.045*d*d:1)*r,y0+d*R[1]*r,z*D*(1+.06*(noise(i*.9,o*5+7)-.5))]}
+  // The shears follow a string: a round arch, with the soft waves that a hand makes, and rounded where the faces meet.
+  const from=k.p.length/3,n=n_(s,72,18),a=3.05,b=2.85,y0=3.0,D=.95,m=n_(s,7,2),w0=1.75,q=(i:number,o:number,z:number):P=>{const u=i/n*PI,c=-cos(u),d=sin(u),r=1+min(1,d*2.2)*(.045*(noise(u*3.1+o*3,z*1.6+4)-.5)+.016*(noise(u*11+o*9,z*4)-.5)),e=o?1:0,R=[a+e*w0,b+e*(w0*1.02)],cut=(o?-1:1)*.075*Math.max(0,(abs(z)-.62)/.38)**2;return [c*(R[0]+cut)*(o?1+.045*d*d:1)*r,y0+d*(R[1]+cut)*r,z*D*(1+.07*(noise(u*3.7,o*5+7)-.5))]}
   const quad=(A:P,B:P,c:P,d:P,v:number)=>k.face(A,B,c,d,L.hedge,t,v)
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const mix=(p:P,r:P,u:number):P=>[p[0]+(r[0]-p[0])*u,p[1]+(r[1]-p[1])*u,p[2]+(r[2]-p[2])*u],f=(ii:number,u:number,z:number)=>mix(q(ii,0,z),q(ii,1,z),u);const u0=j/m,u1=(j+1)/m;quad(f(i,u0,1),f(i,u1,1),f(i+1,u1,1),f(i+1,u0,1),.86+.2*u0);quad(f(i+1,u0,-1),f(i+1,u1,-1),f(i,u1,-1),f(i,u0,-1),.86+.2*u0);const z0=-1+2*j/m,z1=-1+2*(j+1)/m;quad(q(i,1,z0),q(i+1,1,z0),q(i+1,1,z1),q(i,1,z1),1.12);quad(q(i,0,z1),q(i+1,0,z1),q(i+1,0,z0),q(i,0,z0),.55)}
-  soft(k,from,.4);for(const e of [-1,1]){hedge(k,e*(a+w0/2),-.4,0,w0+.02,y0+.5,2*D,t,s.low,0,-e);hedge(k,e*(a+w0/2+.05),-.4,0,w0+.5,.95,2*D+.5,box_,s.low,0,-e)}
+  soft(k,from,.4)
+  // Against the sky the edge is one of shoots: thick along the four rims, thinner over the faces and the crown.
+  if(!s.low&&!k.far)shoots(k,4300,(i,c)=>{const f=c(0)*n,z=c(1)<.5?-1:1,kind=c(2);
+   if(kind<.60){const o=c(3)<.62?1:0,p=q(f,o,z*(.93+.07*c(4))),u=f/n*PI,w=o?1:-1;return [p,[-cos(u)*w*.75,sin(u)*w*.75+(o?.15:0),z*.55]]}
+   if(kind<.86){const v=c(3),A=q(f,0,z),B=q(f,1,z);return [[A[0]+(B[0]-A[0])*v,A[1]+(B[1]-A[1])*v,A[2]+(B[2]-A[2])*v],[0,.10,z]]}
+   const u=f/n*PI,o=c(3)<.75?1:0,w=o?1:-1;return [q(f,o,2*c(4)-1),[-cos(u)*w,sin(u)*w,0]]},t,5)
+  for(const e of [-1,1]){hedge(k,e*(a+w0/2),-.4,0,w0+.02,y0+.5,2*D,t,s.low,0,-e);hedge(k,e*(a+w0/2+.05),-.4,0,w0+.5,.95,2*D+.5,box_,s.low,0,-e)}
   const y=y0+b+w0*1.02;for(const e of [-1,0,1]){const x=e*2.55,h=y-.10-.86*abs(e)*1.0;round_(k,x,h+.42-.10*abs(e),0,.62-.12*abs(e),.60-.12*abs(e),.62-.12*abs(e),L.hedge,t,n_(s,16,10),n_(s,11,7))}
   turned(k,0,0,[[.16,y+.86],[.30,y+.96],[.14,y+1.10],[.10,y+1.30]],10,L.plain,[.56,.40,.11]);round_(k,0,y+1.52,0,.26,.26,.26,L.plain,[.56,.40,.11],14,9)
  })
