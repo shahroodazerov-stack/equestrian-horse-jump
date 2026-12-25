@@ -53,8 +53,9 @@ export function litter(few:boolean){
   normal(q.x,q.z,N);const h=at(q.x,q.z),low=clip((base[q.k]-seen[q.k])/.09),up=clip((seen[q.k]-base[q.k])/.06)
   // What is lain on is flat. What is pushed up at the edge stands on end.
   A.set(cos(q.a),0,sin(q.a));A.addScaledVector(N,-A.dot(N)).normalize().addScaledVector(N,q.tip*(1-.85*low)*(1+1.1*up)).normalize();S.crossVectors(A,N).normalize();N.crossVectors(S,A)
-  P.set(q.x,h,q.z).addScaledVector(N,q.off*(1-.6*low)+lift).addScaledVector(A,abs(q.tip)*.35*q.long*(1-.85*low))
-  const e=m.elements,t=tall;e[0]=A.x*q.long;e[1]=A.y*q.long;e[2]=A.z*q.long;e[3]=0;e[4]=N.x*t;e[5]=N.y*t;e[6]=N.z*t;e[7]=0;e[8]=S.x*q.thick;e[9]=S.y*q.thick;e[10]=S.z*q.thick;e[11]=0;e[12]=P.x;e[13]=P.y;e[14]=P.z;e[15]=1;return m}
+  P.set(q.x,h,q.z).addScaledVector(N,q.off*(1-.85*low)+lift).addScaledVector(A,abs(q.tip)*.35*q.long*(1-.85*low))
+  // A tuft that is trodden on loses its arch, or it lies over the toe of the hoof.
+  const e=m.elements,t=tall===q.long?tall*(1-.75*low):tall;e[0]=A.x*q.long;e[1]=A.y*q.long;e[2]=A.z*q.long;e[3]=0;e[4]=N.x*t;e[5]=N.y*t;e[6]=N.z*t;e[7]=0;e[8]=S.x*q.thick;e[9]=S.y*q.thick;e[10]=S.z*q.thick;e[11]=0;e[12]=P.x;e[13]=P.y;e[14]=P.z;e[15]=1;return m}
  function draws(all=false){
   evens()
   for(let k=0;k<n;k++)p.array[3*k+1]=seen[k]-.012
@@ -84,7 +85,7 @@ export function litter(few:boolean){
     // that went straight down into deep straw ended there like a black post.
     if(foot){if(q.y>.17)continue
      const i0=max(0,Math.ceil((q.x-.34-box.x)/dx)),i1=min(nx,floor((q.x+.34-box.x)/dx)),j0=max(0,Math.ceil((q.z-.34-box.z)/dz)),j1=min(nz,floor((q.z+.34-box.z)/dz)),fast=min(1,dt*7)
-     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.10-.05*rough[k])/.19),y=mix(.010+.016*rough[k],base[k],u*u*(3-2*u));if(d>.33)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
+     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.12-.05*rough[k])/.17),y=mix(.012+.004*rough[k],base[k],u*u*(3-2*u));if(d>.33)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
      continue}
     const reach=R+.20,sinks=R<.1?.115:R<.16?.15:1,k0=at(q.x,q.z);if(q.y-R>k0+.12)continue
     const i0=max(0,Math.ceil((q.x-reach-box.x)/dx)),i1=min(nx,floor((q.x+reach-box.x)/dx)),j0=max(0,Math.ceil((q.z-reach-box.z)/dz)),j1=min(nz,floor((q.z+reach-box.z)/dz)),into=clip((k0-(q.y-R))/.10)
