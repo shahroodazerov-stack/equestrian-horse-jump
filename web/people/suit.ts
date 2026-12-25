@@ -12,10 +12,12 @@ export type Piece=typeof pieces[number]
 // What a lens in front of the face must not see, see web/saddle-view.ts.
 const head:readonly Piece[]=['wool','tails','collar','linen','stand','shell','hard','hair','badge','vest']
 export type Stuff={
- rough:number,sheen?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
+ rough:number,sheen?:number,fibres?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
  uniforms:Record<string,{value:unknown}>,pars:string,colour:string,bumpy?:string,normal?:string,after?:string,done?:()=>void
  key?:string,bare?:boolean // bare: no baked shade in its colours
 }
+// Share of its surface that ends in fibres: all of cloth, none of lacquer, polish and metal.
+export const fibresOf=(s:Stuff)=>s.fibres??(s.sheen&&!s.coat?1:0)
 type Parts=Map<string,{geometry:T.BufferGeometry,base:number}>
 type Lists=Record<'full'|'lite',Map<Piece,Uint32Array>>
 export type Suit={buffers:Record<string,T.BufferAttribute>,lists:Lists,made:Map<string,Worn>}
@@ -82,8 +84,9 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.5,sheen:1,sheenRoughness:.5,clearcoat:.5,side:T.DoubleSide}),all=stuffs.map(([k,s])=>({k,s,id:pieces.indexOf(k),...tailored(k,s)}))
  const each=(f:(q:typeof all[number])=>string|undefined)=>all.map(q=>{const t=f(q);return t?`if(kind_==${q.id}){${t}\n}`:''}).filter(Boolean).join('else ')
  const size=pieces.length,table=(f:(s:Stuff)=>T.Vector4)=>{const t=Array.from({length:size},()=>new T.Vector4());for(const q of all)t[q.id]=f(q.s);return {value:t}}
- // Roughness, sheen's roughness, lacquer and its roughness. Sheen's colour times its strength.
- const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0)})
+ // Roughness, sheen's roughness, lacquer and its roughness. Sheen's colour times its strength, and how
+ // much of it ends in fibres that light goes through from behind (web/light/bounce.ts).
+ const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0).setW(fibresOf(s))})
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{weaves_:weaves,looks_:looks,sheens_:sheens,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap,stood_:cloth.stood},...all.map(q=>q.uniforms))
   shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 jaw_;uniform float bare_;\n'+handPars+shader.vertexShader

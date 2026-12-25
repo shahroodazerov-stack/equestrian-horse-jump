@@ -34,7 +34,8 @@ export const place={
 }
 const texel=.1875
 // Share of the light behind him that the fibres at his outline hand on.
-const fuzz={cloth:'.90',hair:'.36'}
+const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w'} // leather, rubber and metal have no fibres
+const fibres=(id:string)=>fuzz[/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-(rein|leather|steel)/.test(id)?'none':'cloth']
 const pars=`
  uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;
  // How much of a soft round patch of the ground lies in his own shadow.
@@ -76,7 +77,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
-     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:fuzz.cloth};
+     float fuzz_=${fibres(id)};
      float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.

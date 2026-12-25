@@ -273,7 +273,7 @@ export function polished(tone:T.Color,finish:string){
 // the cloth and the dark of the folds. The rein in the hand goes with it: rubber on leather.
 export function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
  const {r,g,b}=glove,light=.3*r+.6*g+.1*b,thread=light>.16?new T.Color(r*.42,g*.42,b*.42):new T.Color(.21+r*.8,.205+g*.8,.195+b*.8)
- return stuff({rough:.62,sheen:.10,sheenRough:.5,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap},tone2:{value:thread}},'uniform sampler2D sheet;uniform vec3 tone0,tone1,tone2;vec3 tl,cut_,sewn_;',`
+ return stuff({rough:.62,sheen:.10,fibres:.25,sheenRough:.5,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap},tone2:{value:thread}},'uniform sampler2D sheet;uniform vec3 tone0,tone1,tone2;vec3 tl,cut_,sewn_;',`
   cut_=vec3(.5);sewn_=vec3(0.);
   if(trim.a>.5){tl=woven(${layer('leather')},at*16.).rgb;float edge=trim.r*.1,p_=max(fwidth(edge),1e-5),row_=smoothstep(.00035+p_,.0,abs(edge-.0021))*min(1.,.0008/p_),st=row_*smoothstep(.30,.42,abs(fract(at.x*330.)-.5));
    diffuseColor.rgb=tone1*(1.+.7*(tl.b-.5))*(1.-.35*row_)*(1.+.25*smoothstep(.0012,.0,edge));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.145,.125),.65*st);}
