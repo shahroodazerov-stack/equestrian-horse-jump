@@ -33,7 +33,9 @@ const longer=14,faces=7.5
 // Somebody is called in with the first picture of it, see web/show/feature.ts. On the long way
 // the trainer has a word for him before that. `word` begins it and says how many seconds it
 // takes, and `waits` is true until he has been called.
-export const gate:{call?:()=>void,word?:()=>number|undefined,waits:boolean}={waits:false}
+// `bell` rings when he has saluted, for a picture that shows it. Without it the bell comes
+// with the start line.
+export const gate:{call?:()=>void,bell?:()=>void,word?:()=>number|undefined,waits:boolean}={waits:false}
 let calls=0
 const callIn=()=>{gate.waits=false;gate.call?.();gate.call=undefined}
 // How long the opening of this ride lasts, in milliseconds. A slow machine keeps the
