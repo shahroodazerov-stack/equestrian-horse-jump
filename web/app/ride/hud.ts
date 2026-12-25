@@ -25,6 +25,7 @@ import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
 import {Coach,type Aid} from '../../interface/court-cue'
+import {Linger} from '../../interface/linger'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
@@ -116,7 +117,8 @@ export function updateHud(){
  if(live&&app.lessonAt>=0)trainer.hear(call)
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
- const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?cue[0]?hint(cue[0])+cue[1]:`<span class="said">${cue[1]}</span>`:''
+ const ready=!!cue?.[2],now=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?cue[0]?hint(cue[0])+cue[1]:`<span class="said">${cue[1]}</span>`:''
+ const words=!live||j||app.lessonAt>=0?now:line.look(now,s[0]/120)
  if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.motor,'spot',app.cfg.rumble)}
@@ -189,6 +191,7 @@ function testCue():[string,string,boolean?]|undefined{
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.
 let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown,word=new Word()
+const line=new Linger
 const better={soon:tr`Later`,late:tr`Sooner`,held:tr`Shorter`}
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const run=app.run

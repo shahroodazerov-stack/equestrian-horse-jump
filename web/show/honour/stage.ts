@@ -99,10 +99,13 @@ export function prepare(){
  next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who.name))join(next,k)
 }
 onRide({begin(){if(next)drop(next);next=undefined},leave(){queueMicrotask(()=>{if(next&&app.screen!=='honour'){drop(next);next=undefined}})}})
+ // If a picture of it cannot be made, the clock of the show stands. The way out stays open.
+ let opened=0
 const start=(w:Show,k:number)=>w.cuts.slice(0,k).reduce((t,c)=>t+c.long,0),riding=(w:Show)=>w.cut>=0&&w.cuts[w.cut].shot==='ride'
 // On: into the saddle for the lap, and from there to the page of the result.
 const go=()=>{
- const w=show;if(!w||w.at<=.7)return
+ const w=show;if(!w)return
+ if(w.at<=.7){if(performance.now()-opened>4000)results();return}
  const k=w.cuts.findIndex(q=>q.shot==='ride');if(k<0||w.cut<0||w.cut>=k){results();return}
  w.at=start(w,k);w.called=w.clapped=w.said.length;announcer.stop()
 }
@@ -138,7 +141,7 @@ function made(honour:Honour):Show{
 }
 function open(w:Show){
  const {honour,cuts}=w
- void shelf.warm();page('honour','results');show=w;w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
+ void shelf.warm();page('honour','results');show=w;opened=performance.now();w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
  if(!app.cfg.reduced&&!closing())shut(canvas,honour.class,honour.city?tr`Prize-giving in ${honour.city}`:tr`Prize-giving`)
  ui.innerHTML=`<div class="honour"><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})

@@ -69,6 +69,9 @@ export class Run{
   this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:course.mode===1?judgingOf(this.version):judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built}:{})}
   this.replaying=!!ride;this.checkpoint()
  }
+ // Nobody looks at this one: only the ride itself, without poles, ground, water and the look of
+ // the rider, for who counts a finished round. It cannot be wound back.
+ bare=false
  // Transient view data. Replaying from a checkpoint may visit a tick
  // many times. Keep one ordered contact stream outside the score file.
  // How much of the rider’s preparation actually happened on the ground.
@@ -239,6 +242,7 @@ export class Run{
    }
    onEvent?.(e)
   })
+  if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
   this.rails.step(s);this.ground.step(s);this.water.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading)
