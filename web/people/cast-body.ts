@@ -6,24 +6,33 @@ import * as T from 'three'
 import {crowdLight,crowdLit} from './crowd-light'
 import {around,lamps} from './skin-shader'
 import {faceUnit,starUnit,unpackCast,type Star as Packed} from './cast-pack'
-import type {Star} from './cast'
+import {elsewhere,type Star} from './cast'
 
 type Ready={pack:Packed,colour:HTMLImageElement,slope:HTMLImageElement}
 const ready=new Map<string,Ready>()
-export async function loadCast(){
- const file=await fetch('./crowd/cast.bin');if(!file.ok)return
+export const loadCast=()=>load('./crowd/cast.bin')
+// People in a file of their own come in the same way (givers.ts).
+export async function load(url:string){
+ const file=await fetch(url);if(!file.ok)return
  const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();URL.revokeObjectURL(i.src);return i}
  await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{const [colour,slope]=await Promise.all([picture(pack.colour),picture(pack.slope)]);ready.set(pack.who,{pack,colour,slope})}))
 }
+// A check has numbers and no pictures.
+export const known=(pack:Packed)=>{const none={width:4,height:4} as HTMLImageElement;ready.set(pack.who,{pack,colour:none,slope:none})}
 export const packOf=(who:string)=>ready.get(who)?.pack
 export const packs=()=>[...ready.values()].map(r=>r.pack)
 // Beyond this many metres of a lens like the eye one does not see what the light level leaves out.
 export const fine=12
+// The light of the ring on people, from whoever was dressed last: the numbers of the crowd, which go on living.
+export const lit:{live?:Record<string,T.IUniform>}={}
 // How much brown the skin has, and the iris: its edge, its middle and how dark the ring is.
-const looks:Record<Star,{deep:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
+const looks:Record<string,{deep:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
  tomek:{deep:0,rim:[.046,.021,.008],heart:[.150,.070,.022],ring:.60},                       // light brown
  hanneke:{deep:0,rim:[.105,.125,.140],heart:[.240,.250,.235],ring:.72},                     // pale grey
- philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45}}              // dark brown
+ philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45},              // dark brown
+ madame:{deep:0,rim:[.050,.066,.040],heart:[.135,.120,.052],ring:.66},                      // green with some brown
+ president:{deep:0,rim:[.070,.110,.165],heart:[.200,.245,.290],ring:.60},                   // blue, washed out
+ steward:{deep:.30,rim:[.018,.0090,.0045],heart:[.060,.0270,.0100],ring:.50}}               // dark brown
 // Where the two balls lie in the resting head, and how large they are.
 function eyesOf(pack:Packed){
  const at=[new T.Vector3(),new T.Vector3()],lo=[new T.Vector3(9,9,9),new T.Vector3(9,9,9)],hi=[new T.Vector3(-9,-9,-9),new T.Vector3(-9,-9,-9)],v=new T.Vector3();let top=-9
@@ -77,7 +86,11 @@ const dressed=(s:T.WebGLProgramParametersWithUniforms,uniforms:Record<string,T.I
  Object.assign(s.uniforms,uniforms)
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vertex('stage',faces)).replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
 }
-export function body(who:Star,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
+// Somebody who is drawn twice, at the gate and beside the horse (cast-lane.ts), has one set of pictures on the card.
+const pictures=new Map<string,{t:T.Texture,of:number}>()
+const gives=(t:T.Texture)=>{for(const [k,p] of pictures)if(p.t===t&&!--p.of){pictures.delete(k);t.dispose()}}
+export function body(who:string,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
+ if(live.seatGlow&&live.ride)lit.live=live
  const {pack,colour,slope}=ready.get(who)!,g=new T.BufferGeometry()
  const s=new T.InterleavedBuffer(pack.skin,8),f=new T.InterleavedBuffer(pack.face,18)
  g.setAttribute('position',new T.BufferAttribute(pack.position,4));g.setAttribute('bend',new T.BufferAttribute(pack.normal,4,true));g.setAttribute('uv',new T.BufferAttribute(pack.uv,2,true))
@@ -86,8 +99,9 @@ export function body(who:Star,stage:T.IUniform<T.DataTexture>,live:Record<string
  const index=new Uint16Array(pack.full.length+pack.lite.length);index.set(pack.full);index.set(pack.lite,pack.full.length);g.setIndex(new T.BufferAttribute(index,1))
  const reach=new T.Sphere(new T.Vector3(place.x,place.y+.9,place.z),1.9);g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const texture=(i:HTMLImageElement,srgb:boolean)=>{
+  const key=who+srgb+low,had=pictures.get(key);if(had){had.of++;return had.t}
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
-  const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;return t}
+  const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;pictures.set(key,{t,of:1});return t}
  const eyes=eyesOf(pack),own=looks[who]
  const uniforms:Record<string,T.IUniform>={...live,stage,row_:{value:0},face_:{value:new Float32Array(6)},colour_:{value:texture(colour,true)},slope_:{value:texture(slope,false)},eyes_:{value:eyes.at},ball_:{value:eyes.r},watch_:{value:new T.Vector4(0,1.6,0,0)},deep:{value:own.deep},rim_:{value:new T.Vector3(...own.rim)},heart_:{value:new T.Vector3(...own.heart)},ring_:{value:own.ring}}
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,side:T.DoubleSide})
@@ -155,6 +169,8 @@ ${crowdLight}
    if(!(kind_>.5&&kind_<2.5))RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);`))
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   ${crowdLit}
+  // Under the roof of a lane the light of the ring is far away, for them as for the pair (light/bounce.ts).
+  {float left_=1.-SLOT(54).x;reflectedLight.directDiffuse*=left_;reflectedLight.indirectDiffuse*=left_;reflectedLight.directSpecular*=left_;reflectedLight.indirectSpecular*=left_;}
   #if NUM_DIR_LIGHTS>0
   // At the gate no shadow map follows the sun. A head and a chest still stand in their own
   // way: without this the light comes through the neck and shines on lips and lids.
@@ -179,12 +195,12 @@ ${crowdLight}
  let near=false;const cost={triangles:0}
  const range=(full:boolean)=>{g.setDrawRange(full?0:pack.full.length,full?pack.full.length:pack.lite.length)}
  mesh.onBeforeRender=()=>range(near);mesh.onBeforeShadow=()=>range(false)
- g.addEventListener('dispose',()=>{uniforms.colour_.value.dispose();uniforms.slope_.value.dispose();depth.dispose()})
+ g.addEventListener('dispose',()=>{gives(uniforms.colour_.value);gives(uniforms.slope_.value);depth.dispose()})
  const seen=uniforms.watch_.value as T.Vector4
- return {who,mesh,cost,uniforms,face:uniforms.face_.value as Float32Array,
+ return {who,mesh,cost,live,uniforms,face:uniforms.face_.value as Float32Array,
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.
   watch(x:number,y:number,z:number,heed:number){seen.set(x,y,z,heed)},
   // In which row the pose lies, and how far away the person is for this lens.
-  at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=true}}
+  at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=!elsewhere.has(who as Star)}}
 }
 export type Body=ReturnType<typeof body>

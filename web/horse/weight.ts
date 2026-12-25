@@ -16,7 +16,7 @@
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
 import {holds,since as strides} from '../jump/landing'
-import {rears} from '../jump/takeoff'
+import {rears,stretches} from '../jump/takeoff'
 import {freed} from '../jump/together'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
@@ -36,21 +36,25 @@ export function effort(s:Float32Array,h:number,version:number){
 }
 export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left?:number){
  const g=c.g[s[24]]
- if(study.off||version<22||c.mode===1||!g||free<=0)return
+ if(study.off||version<22||c.mode===1||!g)return
  // left is how many strides there were still to go when he said no: from there it lets go.
  const air=s[19]>=0,there=air||stopped<1?{s,left:1}:stillThere(s,version),near=air?undefined:approach(c,there.s)
  const no=stopped<1&&left!==undefined
  if(!air&&!no&&!near?.last)return
- const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),w=free*there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
+ const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),here=there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6)),w=free*here
  const {need,sits}=effort(s,g.h,version)
- if(version>=strides&&c.mode!==2)m.up+=w/free*need*rears(s[36],s[7],air?s[19]*s[43]:-1)
+ // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
+ if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;m.up+=here*need*rears(s[36],s[7],t);m.neck-=here*need*stretches(s[36],s[7],t)}
+ if(free<=0)return
  const down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
  if(!down)return
  // Phase nought is the first hind foot, the other follows a quarter of a stride later.
  const press=.5-.5*Math.cos(tau*clip((s[7]+.04)/.52)),bent=down*(.72+.45*press)
  m.tuck+=.105*bent;m.sink+=.046*bent;m.pitch+=.030*down;m.chest+=.020*down;m.arch+=.006*bent;m.under+=.045*down;m.step+=.14*down
- // The neck shows it best: a hand higher in front of the rider, the nose in, both ears on the rail.
- m.neck+=.185*up;m.head-=.115*up;m.up+=.008*up;m.crest+=.012*up;m.ears[0]+=.6*up;m.ears[1]+=.6*up;m.nostril+=.25*down;m.flag+=.15*down;m.bounce-=.10*down
+ // The neck shows it best: higher in front of the rider, the nose in, both ears on the rail.
+ // Since the riding with the new landing only a little: over a neck that he carries higher all the way it stood up like a swan's.
+ const lifts=version>=strides&&c.mode!==2?.3:1
+ m.neck+=.185*lifts*up;m.head-=.115*lifts*up;m.up+=.008*up;m.crest+=.012*up;m.ears[0]+=.6*up;m.ears[1]+=.6*up;m.nostril+=.25*down;m.flag+=.15*down;m.bounce-=.10*down
 }
 // t is counted from the first forefoot, below nought in the air. h is the fence he jumps or has just jumped,
 // propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country.

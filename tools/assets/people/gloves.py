@@ -208,10 +208,12 @@ SHEET = 1024
 
 
 def sheet(h):
-    """Seams, creases, tucks and the tab at the wrist, drawn once for all hands: two slopes and a tone."""
+    """The pattern of the glove, drawn once for all hands, two pictures one above the other.
+    Below: two slopes and how far it is worn or soiled. Above: thread, stretch cloth, dark of the folds."""
+    from scipy.interpolate import CubicSpline
     from scipy.spatial import cKDTree
     from scipy.ndimage import gaussian_filter, distance_transform_edt
-    N = SHEET; uv = h.at; f = h.fu; P = h.p[h.of]; W = h.W[h.of]; nn = normals(h.p, h.f)[h.of]; F = h.fu
+    N = SHEET; uv = h.at; F = h.fu; P = h.p[h.of]; W = h.W[h.of]; nn = normals(h.p, h.f)[h.of]
     A = np.zeros((N, N, 3)); B = np.zeros((N, N, 17)); C = np.zeros((N, N, 3)); hit = np.zeros((N, N), bool)
     q = uv * N - .5
     for t in F:
@@ -220,57 +222,84 @@ def sheet(h):
         v = ((X - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (Y - a[1])) / D; w = ((b[0] - a[0]) * (Y - a[1]) - (X - a[0]) * (b[1] - a[1])) / D; ok = (v > -.02) & (w > -.02) & (v + w < 1.02); x, y, v, w = X[ok], Y[ok], v[ok][:, None], w[ok][:, None]
         for G, src in ((A, P), (B, W), (C, nn)): G[y, x] = src[t[0]] * (1 - v - w) + src[t[1]] * v + src[t[2]] * w
         hit[y, x] = True
-    i = distance_transform_edt(~hit, return_distances=False, return_indices=True); p, w, n = (G[i[0], i[1]].reshape(-1, G.shape[2]) for G in (A, B, C)); x, y, z = (p * 1e3).T; n = unit(n)
-    rng = np.random.default_rng(5); waves = [(rng.normal(size=(9, 3)), rng.random(9) * 6.28) for _ in range(7)]
+    i = distance_transform_edt(~hit, return_distances=False, return_indices=True); p, w, n = (G[i[0], i[1]].reshape(-1, G.shape[2]) for G in (A, B, C)); mm = p * 1e3; x, y, z = mm.T; n = unit(n)
+    rng = np.random.default_rng(5); waves = [(rng.normal(size=(9, 3)), rng.random(9) * 6.28) for _ in range(9)]
     def noise(k, size):                                        # soft, over so many millimetres
         d, o = waves[k]; return np.sin(p @ (d.T * (1.35e3 / size)) + o).sum(1) / 3.2
     line = lambda d, wide: np.exp(-(d / wide) ** 2)
-    front, back = ramp(n[:, 2], .15, .55), ramp(-n[:, 2], .15, .55)
-    # Seams run where the pattern was cut.
+    front, back, out_ = ramp(n[:, 2], .15, .55), ramp(-n[:, 2], .10, .45), ramp(n[:, 2], .35, -.05)
+    H, T, thread, stretch, dark = (np.zeros(len(p)) for _ in range(5))
+    def stitches(s, way, on, long=2.7):
+        """A row of thread at s = 0: each stitch a little rope that pulls the leather down round it."""
+        nonlocal H, thread, dark
+        u = way / long; r = np.abs(u - np.round(u)); st = (1 - ramp(r, .30, .40)) * on; H += .26 * st * line(s, .36) - .20 * on * line(s, 1.0); thread = np.maximum(thread, st * (1 - ramp(np.abs(s), .30, .52))); dark += .45 * on * line(s, .85) * (1 - st * line(s, .4))
+    def seam(s, way, on, twice=False):
+        """The edge of a piece that lies on another one: it lies where s < 0."""
+        nonlocal H, dark
+        H += on * (.52 * (1 - ramp(s, -.35, .45)) * ramp(s, -9., -.4) - .34 * line(s - .55, .5)); dark += .85 * on * line(s - .5, .55); stitches(s + 1.9, way, on)
+        if twice: stitches(s + 4.3, way + 1.2, on)
+    def pleats(c, on, wave, deep):
+        """Elastic sewn in behind the leather draws it together in round ribs."""
+        nonlocal H, dark
+        r = .5 + .5 * np.cos(6.2832 * c / wave); H += deep * on * r ** .7; dark += .75 * on * (1 - r) ** 3
+    # The knuckles, on the back of the hand: how far a point lies ahead of the line through them.
+    K = np.array([h.joint[a][0] for a in (1, 2, 3, 4)]) * 1e3; ahead = y - CubicSpline(np.r_[-46, K[::-1, 0], 38], np.r_[62, K[::-1, 1], 82.])(np.clip(x, -46, 38))
+    thumb = ramp(w[:, 2:5].sum(1), .35, .65)
+    # A back of stretch cloth, let into the leather, and over the knuckles a strap that is drawn into ribs.
+    a_ = np.maximum(np.abs(x + 4 + .10 * (y - 45)) - 25, 0); s = np.hypot(a_, np.maximum(np.abs(y - 48 - .10 * x) - 11, 0)) - 6.5; body_ = out_ * (1 - thumb); inside = body_ * (1 - ramp(s, -.3, .3)); stretch = np.maximum(stretch, inside)
+    seam(-s, np.arctan2(y - 48, x + 4) * 27, body_ * ramp(n[:, 2], .1, -.25) * ramp(s, -9, -7), True); H += inside * .05 * np.sin(6.2832 * x / 1.05) * np.sin(6.2832 * y / 1.05)
+    knuckle = body_ * ramp(ahead, -12.5, -11.5) * (1 - ramp(ahead, 8.5, 9.5)); pleats(ahead + .5 * noise(6, 22.), knuckle, 3.5, .62)
+    for a in (1, 2, 3, 4):                                     # and over each knuckle a pad
+        c = np.hypot(x - K[a - 1, 0], (ahead + 1.) * .85); H += 1.5 * body_ * line(c, 7.5)
+    # Seams run where the pattern was cut: along both sides of every finger and down the edge of the hand.
     e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, c = np.unique(e, axis=0, return_counts=True); cutline = u[c == 1]; ww = np.sort(h.of[cutline], 1); same, inv, c2 = np.unique(ww, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); two = c2[inv] > 1
-    seam, rim = cutline[two], cutline[~two]; s_ = np.linspace(0, 1, 7)[:, None, None]; pts = (P[seam[:, 0]] * (1 - s_) + P[seam[:, 1]] * s_).reshape(-1, 3); d = cKDTree(pts).query(p)[0] * 1e3; hem = cKDTree(P[np.unique(rim)]).query(p)[0] * 1e3
-    H = -.42 * line(d, .55) + .34 * line(d - 1.5, .8); T = -.20 * line(d, .7); st = line(d - 1.9, .32) * (np.sin(6.2832 * (y + .6 * x + .5 * z) / 2.1) > -.35); H += .22 * st; T += .10 * st
-    far = ramp(d, 1.5, 4.)
-    # Creases where the fingers bend: deep on the inside, fine and slack on the back.
+    cut, rim = cutline[two], cutline[~two]; s_ = np.linspace(0, 1, 7)[:, None, None]; pts = (P[cut[:, 0]] * (1 - s_) + P[cut[:, 1]] * s_).reshape(-1, 3); d = cKDTree(pts).query(p)[0] * 1e3; hem = cKDTree(P[np.unique(rim)]).query(p)[0] * 1e3
+    away = ramp(y, 12, 20); H += -.62 * line(d, .55) + .50 * line(d - 1.6, 1.); dark += .95 * line(d, .7); stitches(d - 2.3, y + .6 * x + .5 * z, away * ramp(-n[:, 2], -.6, -.2)); far = ramp(d, 2.5, 5.)
+    # The thumb is set in: a ring of stitches where it leaves the hand, and a patch of its own where the rein rubs.
+    k = h.joint[0] * 1e3; dd = unit(k[2] - k[0]); c = (mm - k[1]) @ dd + 3.5; side = mm - k[1]; side = side - np.outer(side @ dd, dd); e1 = unit(np.cross(dd, [0, 0, 1.])); e2 = np.cross(dd, e1); turn = np.arctan2(side @ e2, side @ e1) * 14
+    c = c + 4.5 * np.cos(turn / 14 - .6); seam(-c, turn, ramp(w[:, 2:5].sum(1), .12, .3) * far)
+    # Where the fingers bend: ribs on the back, deep creases inside.
     for a in range(5):
         k = h.joint[a] * 1e3; m = w[:, 2 + 3 * a:5 + 3 * a].sum(1); own_ = ramp(m, .35, .75)
         for b in (1, 2):
-            dd = unit(unit(k[b] - k[b - 1]) + unit(k[b + 1] - k[b])); c = (p * 1e3 - k[b]) @ dd; r = p * 1e3 - k[b]; r = r - np.outer(r @ dd, dd); side = np.linalg.norm(r, axis=1)
-            for o, deep in ((-2.6, .30), (0., .62), (2.4, .36)):
-                crease = line(c - o + .5 * noise(b, 7.) - .02 * side ** 2 * np.sign(o + .1), .55) * own_ * front; H -= deep * crease; T -= .15 * deep * crease
-            slack = line(c, 5.5) * own_ * back; H += .16 * slack * np.sin(6.2832 * c / 2.3 + 1.6 * noise(3, 6.)); T += .03 * slack
+            if a == 0 and b == 1: continue
+            dd = unit(unit(k[b] - k[b - 1]) + unit(k[b + 1] - k[b])); c = (mm - k[b]) @ dd; r = mm - k[b]; r = r - np.outer(r @ dd, dd); side = np.linalg.norm(r, axis=1); inner = ramp(r @ unit([-.52, -.22, .82] if a == 0 else [0, -.3, 1.]), 0, 4.); outer = ramp(-(r @ unit([-.52, -.22, .82] if a == 0 else [0, -.3, 1.])), 0, 3.5)
+            for o, deep in ((-2.8, .42), (0., .85), (2.6, .50)):
+                crease = line(c - o + .5 * noise(b, 7.) - .02 * side ** 2 * np.sign(o + .1), .6) * own_ * inner; H -= deep * crease; dark += .8 * deep * crease
+            reach = 6.6 if b == 1 or a == 0 else 3.4; pleats(c, own_ * outer * far * (1 - ramp(np.abs(c), reach, reach + 1.)), 2.65, .40)
+            # The leather beside a joint is pulled into slack folds that run out along the finger.
+            slack = own_ * outer * far * (line(c - 11, 4.) + line(c + 11, 4.)); H += .22 * slack * noise(7, 4.); dark += .12 * slack * ramp(-noise(7, 4.), .2, .8)
         # Rows of small holes along the back of the fingers let the hand breathe.
         if a:
-            dd = unit(k[1] - k[0]); c = (p * 1e3 - k[1]) @ dd; lat = (p * 1e3 - k[1]) @ unit(np.cross(dd, [0, 0, 1.])); row = np.round(c / 2.7); hole = np.hypot(c - row * 2.7, (lat - 1.35 * (row % 2)) - np.round((lat - 1.35 * (row % 2)) / 2.7) * 2.7)
-            on = back * own_ * ramp(-c, 7., 8.) * ramp(c, -25., -24.) * (1 - ramp(abs(lat), 4.2, 4.8)); H -= .35 * on * line(hole, .55); T -= .26 * on * line(hole, .5)
-    # Three tucks on the back of the hand, each stitched on both sides.
-    for a, b in ((1, 2), (2, 3), (3, 4)):
-        m, o = (h.joint[a][0] + h.joint[b][0]) * 500, np.array([0, 30.]); g = m[:2] - (m[:2] - o) * .02; far_ = o + (g - o) * .36; dd = unit(g - far_); t = (np.stack([x, y], 1) - far_) @ dd; L = np.linalg.norm(g - far_); lat = abs((x - far_[0]) * dd[1] - (y - far_[1]) * dd[0]); on = back * ramp(t, 0, 2) * (1 - ramp(t, L - 2, L))
-        H += .42 * on * line(lat, .75) - .16 * on * line(lat - 1.5, .45); T += on * (.03 * line(lat, .8) - .10 * line(lat - 1.5, .4) + .07 * line(lat - 1.8, .3) * (np.sin(6.2832 * t / 2.) > 0))
+            dd = unit(k[1] - k[0]); c = (mm - k[1]) @ dd; lat = (mm - k[1]) @ unit(np.cross(dd, [0, 0, 1.])); row = np.round(c / 2.9); hole = np.hypot(c - row * 2.9, (lat - 1.45 * (row % 2)) - np.round((lat - 1.45 * (row % 2)) / 2.9) * 2.9)
+            on = out_ * own_ * ramp(-c, 9.5, 10.5) * ramp(ahead, 11., 12.) * (1 - ramp(np.abs(lat), 4.6, 5.2)); H -= .45 * on * line(hole, .62); dark += on * line(hole, .60)
+    # Leather that is worn follows the hand: long soft folds from the crook of the thumb to the wrist, and across it.
+    web = ramp(n[:, 0], .0, .5) * ramp(y, 8, 24) * (1 - ramp(y, 66, 84)) * (1 - .6 * thumb); f_ = (y * .55 + x * .62 - z * .5) / 6.4 + .55 * noise(1, 26.); r = .5 + .5 * np.sin(6.2832 * f_); H += web * far * (1.05 * r ** 2.2 + .25 * noise(5, 6.)); dark += .30 * web * (1 - r) ** 4
+    bend_ = line(y - 9, 8.5) * (1 - .8 * back); f_ = (y + 2.2 * noise(2, 24.)) / 5.6; r = .5 + .5 * np.sin(6.2832 * f_); H += bend_ * .95 * r ** 2.; dark += .34 * bend_ * (1 - r) ** 4
     # The palm: the three lines of the hand, folds that run into the crook of the thumb.
     def curve(Q, wide, deep):
-        nonlocal H, T
-        from scipy.interpolate import CubicSpline
-        Q = np.array(Q, float); t = CubicSpline(np.arange(len(Q)), Q)(np.linspace(0, len(Q) - 1, 200)); d, i = cKDTree(t).query(np.stack([x + 1.1 * noise(1, 9.), y + 1.1 * noise(2, 9.)], 1)); g = line(d, wide) * front * np.sin(np.pi * np.clip(i / 199 * .96 + .02, 0, 1)) ** .6; H -= deep * g; T -= .17 * deep * g
+        nonlocal H, dark
+        Q = np.array(Q, float); t = CubicSpline(np.arange(len(Q)), Q)(np.linspace(0, len(Q) - 1, 200)); d, i = cKDTree(t).query(np.stack([x + 1.1 * noise(1, 9.), y + 1.1 * noise(2, 9.)], 1)); g = line(d, wide) * front * np.sin(np.pi * np.clip(i / 199 * .96 + .02, 0, 1)) ** .6; H -= deep * g; dark += .5 * deep * g
     curve([(-39, 70), (-16, 73), (8, 80), (20, 92)], .9, .75); curve([(33, 66), (12, 62), (-10, 52), (-30, 40)], .9, .70); curve([(34, 70), (14, 60), (4, 40), (6, 14)], 1.1, .85)
     for o in (-7., -3.4, 4., 8.5):
         curve([(34, 66 + o * .5), (24, 58 + o), (12, 48 + 1.7 * o)], .8, .34)
     for o in (0, 5.5, 11):
         curve([(-37, 58 - o), (-24, 60 - o * 1.3), (-12, 56 - 1.6 * o)], .8, .26)
-    palm = front * ramp(y, 0, 14) * (1 - ramp(w[:, 5:].sum(1), .5, .9)); H += (.34 * noise(4, 15.) + .22 * noise(5, 7.)) * palm * .6 + .10 * noise(6, 9.) * back * far
+    palm = front * ramp(y, 0, 14) * (1 - ramp(w[:, 5:].sum(1), .5, .9)); H += (.34 * noise(4, 15.) + .22 * noise(5, 7.)) * palm * .6
     # Suede where the rein runs: a patch below the little finger and one along the first finger.
-    s1 = np.hypot(np.maximum(abs(x + 27) - 9, 0), np.maximum(abs(y - 74) - 12, 0)) - 6.; patch = front * (s1 < 0); H += .38 * front * (1 - ramp(s1, -.35, .35)); T += -.07 * patch - .12 * front * line(s1 + .1, .4) + .08 * front * line(s1 + 1.8, .3) * (np.sin(6.2832 * (x + y) / 2.) > 0)
-    H += .10 * patch * np.sin(6.2832 * (x + .5 * y) / 1.1) * np.sin(6.2832 * (y - .5 * x) / 1.1)
-    # The wrist: gathered on the inside, a tab that closes on the back.
-    H += .42 * np.sin(6.2832 * (x + .8 * noise(2, 14.)) / 3.4) * front * line(y - 13, 9.); T -= .06 * front * line(y - 13, 9.)
-    s2 = np.hypot(np.maximum(abs(x + 6) - 13, 0), np.maximum(abs(y - 21) - 5.5, 0)) - 4.5; tab = back * (1 - ramp(s2, -.4, .4)); H += 1.05 * tab; T += -.05 * tab - .20 * back * line(s2 - .5, .6) + .11 * back * line(s2 + 1.9, .3) * (np.sin(6.2832 * (x + y) / 2.) > -.2)
-    H -= .4 * line(hem - 4.5, .5); T -= .10 * line(hem - 4.5, .6)
+    s1 = np.hypot(np.maximum(abs(x + 27) - 9, 0), np.maximum(abs(y - 74) - 12, 0)) - 6.; seam(s1, np.arctan2(y - 74, x + 27) * 17, front); patch = front * (s1 < 0)
+    H += .10 * patch * np.sin(6.2832 * (x + .5 * y) / 1.1) * np.sin(6.2832 * (y - .5 * x) / 1.1); T += .10 * patch
+    # The wrist: gathered on the inside, a tab that closes on the back, and the hem turned over.
+    H += .42 * np.sin(6.2832 * (x + .8 * noise(2, 14.)) / 3.4) * front * line(y - 13, 9.)
+    s2 = np.hypot(np.maximum(abs(x + 4) - 15, 0), np.maximum(abs(y - 17) - 4.5, 0)) - 4.; tab = back * (1 - ramp(s2, -.4, .4)); H += .75 * tab; seam(s2, np.arctan2(y - 17, x + 4) * 15, back); 
+    m_ = np.stack([(x + 13) / 4.4, (y - 17) / 4.9], 1); r = np.linalg.norm(m_, axis=1); hoof = tab * np.maximum((1 - ramp(np.abs(r - .80), .11, .21)) * ramp(m_[:, 1], -.66, -.52), 1 - ramp(np.maximum(np.abs(m_[:, 0]) * 1.9 - .5 * (.12 - m_[:, 1]), np.abs(m_[:, 1] + .22) - .30), -.04, .08)); H += .42 * hoof; dark += .25 * tab * line(r - 1.05, .12)
+    stitches(hem - 5.5, x + z, 1.); H += .30 * (1 - ramp(hem, 6.4, 7.4)); dark += .6 * line(hem - 7., .6)
     # Worn: polished and paler where it rubs, a little sand in the folds.
-    T += .035 * noise(4, 24.) + .03 * noise(5, 8.) + .05 * front * ramp(w[:, 5:].sum(1), .5, .9)
-    H, T = H.reshape(N, N), T.reshape(N, N); H = gaussian_filter(H, .6)
+    H += .10 * noise(6, 9.) * far; T += .10 * noise(4, 24.) + .07 * noise(5, 8.) + .14 * front * ramp(w[:, 5:].sum(1), .5, .9) + .16 * thumb * ramp(-n[:, 2], -.2, .5) * noise(3, 18.)
+    H, T, thread, stretch, dark = (v.reshape(N, N) for v in (H, T, thread, stretch, np.clip(dark, 0, 1))); H = gaussian_filter(H, .6)
     gy, gx = np.gradient(H); q3 = p.reshape(N, N, 3) * 1e3; jx = np.linalg.norm(np.gradient(q3, axis=1), axis=2); jy = np.linalg.norm(np.gradient(q3, axis=0), axis=2); med = np.median(jx[hit]); jx, jy = np.clip(gaussian_filter(np.where(hit, jx, med), 3), .08, .6), np.clip(gaussian_filter(np.where(hit, jy, med), 3), .08, .6)
-    print('   a texel of the glove is', round(float(med), 3), 'mm'); o = np.stack([.5 - gx / jx / 2.4, .5 - gy / jy / 2.4, .5 + T], -1)
-    return (np.clip(o, 0, 1)[::-1] * 255 + .5).astype('u1')
+    print('   a texel of the glove is', round(float(med), 3), 'mm'); low, high = np.stack([.5 - gx / jx / 2.4, .5 - gy / jy / 2.4, .5 + T], -1), np.stack([thread, stretch, dark], -1)
+    return (np.clip(np.vstack([low, high]), 0, 1)[::-1] * 255 + .5).astype('u1')
 
 
 def pair(figure, vary=(0., 0.)):
@@ -332,9 +361,9 @@ if __name__ == '__main__':
         rows.append(np.asarray(picture([(q, h.f, c + e * D, c, u, W_) for e, u in ((np.array([.25, .1, -1]), [1, 0, 0]), (np.array([.15, .9, -.35]), [1, 0, 0]), (np.array([.15, .1, 1]), [1, 0, 0]), (np.array([1, -.25, -.05]), [0, 1, 0]))], 380)))
     Image.fromarray(np.vstack(rows)).save(out)
     if len(sys.argv) > 5:
-        h, two = pair(F, (1., -.6)); Image.fromarray(sheet(h)).save(sys.argv[5]); sh = []
+        h, two = pair(F, (1., -.6)); Image.fromarray(sheet(h)).save(sys.argv[5], quality=92, method=6); sh = []
         for t in two:
             q = t['p'][3]; c = q.mean(0) + [.03, 0, 0]
             for e, u in (([.2, .3, 1.], [0, 1, 0]), ([.2, .3, -1.], [0, 1, 0]), ([1, .3, .2], [0, 1, 0]), ([-.5, 1, 0.], [1, 0, 0])): sh.append((q, t['f'], c + np.array(e) * .5, c, u, .2))
-        picture(sh, 380).save(sys.argv[5].replace('.png', '-two.png'))
+        picture(sh, 380).save(sys.argv[5].rsplit('.', 1)[0] + '-two.png')
         for t in two: print('in between the fingers', t['gap'].round(4), 'over the first finger', t['under'].round(4), t['over'].round(4), 'grip', F.fit.get('gripR'))

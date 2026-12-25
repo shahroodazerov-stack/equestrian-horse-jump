@@ -8,7 +8,8 @@ The land is laid out as the game sees it, a third of its size, in rings around t
 every direction, rows that lie closer together near by. The pictures were taken in late summer after two fires.
 What stands on a slope is read from them, then the slope is dressed for June: closed fir forest, green avalanche
 chutes, snow in the gullies and below the north faces. OUT/glacier.webp is reflectance, glacier-form.webp the
-slope along and across the valley and how open a place lies, glacier.bin the heights and what can be seen of them."""
+slope along and across the valley and how open a place lies, glacier.bin the heights and what can be seen of them.
+After that `npx tsx tools/assets/terrain/around.ts write` rides the whole course past them and lets the ends sink."""
 import math, os, subprocess, sys
 import numpy as np
 from PIL import Image

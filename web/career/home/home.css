@@ -33,3 +33,5 @@
  .weeksathome :is(span,small){font-size:.94rem}
  .weeksathome p{margin-top:calc(.6*var(--big));font-size:1.1rem}
 }
+/* "0.05 s ahead" is a long word for a phone. */
+@media(max-width:560px){.after.word .large{font-size:min(7.4rem,12.4vw)}}
