@@ -10,16 +10,17 @@ import {rework} from './living-shaders'
 // wood: cut and left to the weather. paint: the same under milk paint that has
 // begun to wear off the ridges. fold: waxed paper, its corners told by their
 // place in the triangle. print: the same with waves printed on it. glass: an eye.
-// cloth: canvas that hangs, lit through by the sun.
-export const H={wood:20,paint:21,fold:22,print:23,glass:24,horn:25,cloth:26} as const
-const head=`varying vec3 solid_;float craft_=0.;vec3 thin_=vec3(0.);
+// cloth: canvas that hangs, lit through by the sun. fruit: a square that turns to the lens, with a round fruit drawn on it
+// (nature/fence-fruit.ts); there `solid` is its size, a number of its own and its kind.
+export const H={wood:20,paint:21,fold:22,print:23,glass:24,horn:25,cloth:26,fruit:27} as const
+const head=`varying vec3 solid_;float craft_=0.;vec3 thin_=vec3(0.),ball_=vec3(0.);
  vec3 c33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
  float c31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
  float grain3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(c31(i),c31(i+vec3(1,0,0)),f.x),mix(c31(i+vec3(0,1,0)),c31(i+vec3(1,1,0)),f.x),f.y),mix(mix(c31(i+vec3(0,0,1)),c31(i+vec3(1,0,1)),f.x),mix(c31(i+vec3(0,1,1)),c31(i+vec3(1,1,1)),f.x),f.y),f.z);}
  // Dishes that a gouge leaves side by side, with a ridge where two of them meet. 0 in the middle of a dish.
  float gouge(vec3 p){vec3 b=floor(p-.5);float a=2.;for(int i=0;i<8;i++){vec3 c=b+vec3(float(i&1),float((i>>1)&1),float(i>>2)),r=c+.5+.62*(c33(c)-.5)-p;a=min(a,dot(r,r));}return min(a,1.);}
  // Height of the worked surface in metres.
- float cutAt(vec3 p){return craft_>25.5?.060*abs(grain3(p*vec3(2.3,.8,2.3))-.5)+.010*abs(grain3(p*vec3(9.,3.,9.))-.5):craft_>21.5?.050*abs(grain3(p*1.35)-.5)+.012*abs(grain3(p*4.7+9.)-.5):.026*gouge(p*vec3(8.6,4.3,8.6))+.004*grain3(p*vec3(34.,3.,34.));}
+ float cutAt(vec3 p){return craft_>25.5?.060*abs(grain3(p*vec3(2.3,.8,2.3))-.5)+.010*abs(grain3(p*vec3(9.,3.,9.))-.5):craft_>21.5?.050*abs(grain3(p*1.35)-.5)+.012*abs(grain3(p*4.7+9.)-.5):.021*gouge(p*vec3(8.6,4.3,8.6))+.004*grain3(p*vec3(34.,3.,34.));}
 `
 export function crafted(warm:number){
  const m=houseMaterial(warm)
@@ -46,7 +47,7 @@ export function crafted(warm:number){
      // Rain runs down in dark threads; the foot stays wet, and moss has come up from the ground and sits on every ledge.
      float run=smoothstep(.56,.84,grain3(vec3(p.x*6.,p.y*.35,p.z*6.)+21.));diffuseColor.rgb*=1.-.26*run*smoothstep(.75,-.2,N.y);
      diffuseColor.rgb*=mix(vec3(.42,.42,.36),vec3(1.),smoothstep(-.05,.85,p.y+.5*(grain3(p*2.1+2.)-.5)));
-     float moss=smoothstep(.70,.86,grain3(p*2.4+11.)*.52+grain3(p*8.3)*.26+(l==20?.44*smoothstep(1.35,.0,p.y):.30*smoothstep(.55,.0,p.y))+.10*N.y+.10*ridge-.13*smoothstep(1.3,2.3,p.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.088,.020)*(.55+.9*grain3(p*31.)),moss*.88);crev_=mix(crev_,1.,moss);gloss_=mix(gloss_,.97,moss);
+     float moss=smoothstep(.70,.86,grain3(p*2.4+11.)*.52+grain3(p*8.3)*.26+(l==20?.44*smoothstep(1.35,.0,p.y):.30*smoothstep(.55,.0,p.y))+.10*N.y+.10*ridge+.17*(grain3(p*23.)-.5)+.12*(grain3(p*59.)-.5)-.13*smoothstep(1.3,2.3,p.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.058,.071,.021)*(.45+1.1*grain3(p*37.)),moss*.88);crev_=mix(crev_,1.,moss);gloss_=mix(gloss_,.97,moss);
     }else if(l==22||l==23){
      // Paper that was folded once and opened again: worn pale along each edge, fibres in the sheet, wet at the foot.
      vec3 b=vec3(u,max(0.,1.-u.x-u.y));float e=min(min(b.x,b.y),b.z),w_=fwidth(e),edge=1.-smoothstep(.006,.020+w_,e),shy=1.-smoothstep(.0,.16,e),fib=grain3(p*vec3(90.,14.,38.));
@@ -57,17 +58,46 @@ export function crafted(warm:number){
     }else if(l==26){
      // Canvas: a thread that shows close by, seams, rain marks, green at the foot where it has stood in the grass.
      float th=sin((p.x+p.z)*900.)*sin(p.y*900.)*(1.-smoothstep(.0006,.0025,reach));vec3 col=tint*(.86+.20*grain3(p*1.7))*(1.+.06*th)*(1.-.10*smoothstep(.62,.8,grain3(vec3(p.x*2.6,p.y*.6,p.z*2.6)+4.)));col=mix(col*vec3(.66,.66,.52),col,smoothstep(.0,.55,p.y+.3*(grain3(p*3.)-.5)));diffuseColor.rgb=col;gloss_=.90;thin_=col;
+    }else if(l==27){
+     // Where the look meets the round of it, and which way it lies in the crate.
+     vec2 w_=mat_.xy;float turn_=c31(vec3(solid_.y,3.,1.))*6.283;if(solid_.z>1.5){w_=mat2(cos(turn_),-sin(turn_),sin(turn_),cos(turn_))*w_;w_.y/=.80-.10*pow(abs(w_.x),6.);}
+     float rr=dot(w_,w_)*(solid_.z<.5?1.+.05*sin(atan(w_.y,w_.x)*2.+turn_)+.03*sin(atan(w_.y,w_.x)*5.+turn_*3.):1.);if(rr>1.)discard;
+     vec3 Z=normalize(vViewPosition),X=normalize(cross(vec3(0.,1.,0.),Z)),Y=cross(Z,X);if(solid_.z>1.5){vec3 x=X*cos(turn_)-Y*sin(turn_);Y=X*sin(turn_)+Y*cos(turn_);X=x;}
+     ball_=w_.x*X+w_.y*Y+sqrt(1.-rr)*Z;vec3 n_=(vec4(ball_,0.)*viewMatrix).xyz,e_=c33(vec3(solid_.y,5.,2.)),a_=normalize(vec3(e_.x*2.-1.,e_.y*1.7-.45,e_.z*2.-1.15));
+     float lat=dot(n_,a_),near2=1.-smoothstep(.02,.06,length(fwidth(w_)));vec3 t1=normalize(cross(a_,vec3(.31,.12,.94))),t2=cross(a_,t1);vec2 round_=vec2(dot(n_,t1),dot(n_,t2));round_/=max(length(round_),.02);vec3 col=tint;
+     if(solid_.z<.5){
+      // Red where the sun reached it on the tree, drawn in streaks from the stalk; yellow under the leaf that covered it.
+      bool green_=tint.g>tint.r*.9;float st=grain3(vec3(round_*8.5,lat*.9+solid_.y))*.6+grain3(vec3(round_*21.,lat*1.4))*.4,sun_=smoothstep(.16,.62,.5+.5*dot(round_,vec2(cos(turn_),sin(turn_)))+.42*(grain3(n_*1.7+solid_.y)-.5)+.34*(st-.5));
+      vec3 ground=green_?tint*vec3(1.05,1.02,1.1):mix(vec3(.47,.36,.075),vec3(.34,.35,.07),e_.y),blush=green_?mix(tint,vec3(.44,.20,.05),.30*step(.6,e_.z)):tint;
+      col=mix(ground,blush*(.70+.60*st),sun_);col=mix(col,ground*1.02,.8*smoothstep(.62,.93,lat+.10*(st-.5)));
+      float dot_=smoothstep(.80,.88,grain3(n_*31.+solid_.y*3.))*near2;col=mix(col,vec3(.55,.44,.24),dot_*.45);
+      float pit=smoothstep(.885,.985,lat);ball_=normalize(ball_-(viewMatrix*vec4(a_,0.)).xyz*pit*.80);col=mix(col,vec3(.17,.115,.045),smoothstep(.982,.992,lat)*.85+.8*smoothstep(-.978,-.990,lat));crev_=1.-.50*pit;gloss_=.34+.16*grain3(n_*3.+9.);
+     }else if(solid_.z<1.5){
+      float pore=grain3(n_*37.+solid_.y);col=tint*(.90+.16*grain3(n_*2.1+solid_.y))*mix(1.,.86+.26*pore,near2);ball_=normalize(ball_+(c33(floor(n_*37.+solid_.y))-.5)*.10*near2);float star=smoothstep(.972,.985,lat);col=mix(col,vec3(.17,.17,.055),star);crev_=1.-.4*smoothstep(.90,.97,lat)*(1.-star);gloss_=.42;
+     }else{
+      float pore=grain3(n_*33.+solid_.y),blush=smoothstep(.35,.75,grain3(n_*1.4+solid_.y));col=mix(tint,tint*vec3(1.12,.74,.80),blush*.6)*(.88+.16*pore);gloss_=.36;crev_=1.;
+     }
+     // Its lower half looks at its neighbours and not at the sky.
+     float sky_=smoothstep(-1.05,.30,n_.y);col*=mix(.42,1.,smoothstep(-.95,.05,n_.y));crev_*=mix(.30,1.,sky_);diffuseColor.rgb=col;
     }else if(l==25){diffuseColor.rgb=tint*(.70+.45*grain3(p*vec3(9.,30.,9.)))*(.9+.2*grain3(p*60.));gloss_=.52;}
     else{diffuseColor.rgb=tint;gloss_=.10;}
    }else{diffuseColor.rgb=tint*(.86`],
-  ['#include <emissivemap_fragment>',`{float reach=length(fwidth(solid_));float amount=(1.-smoothstep(.045,.12,reach))*(craft_>19.5&&craft_<23.5||craft_>25.5?1.:0.);
+  ['totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;',`{float reach=length(fwidth(solid_));float amount=(1.-smoothstep(.045,.12,reach))*(craft_>19.5&&craft_<23.5||craft_>25.5&&craft_<26.5?1.:0.);if(craft_>26.5)normal=normalize(ball_);
    if(amount>0.){float h0=cutAt(solid_);vec2 dh=vec2(cutAt(solid_+dFdx(solid_)),cutAt(solid_+dFdy(solid_)))-h0;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);normal=normalize(abs(det)*normal-amount*sign(det)*(dh.x*r1+dh.y*r2));}}
-  #include <emissivemap_fragment>`],
+  totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;`],
+  // Under the roof of a stall a fruit mirrors its neighbours, not the sky.
+  ['#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(craft_>26.5){material.specularColor*=.42;material.specularF90=.16;}'],
+  ['reflectedLight.indirectDiffuse*=crev_;','if(craft_>26.5)reflectedLight.indirectSpecular*=.30;reflectedLight.indirectDiffuse*=crev_;'],
   ['#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS>0
-   if(craft_>21.5&&craft_<23.5||craft_>25.5){float back=max(0.,-dot(normal,directionalLights[0].direction));reflectedLight.directDiffuse+=pow(max(thin_,vec3(1e-4)),vec3(.85))*directionalLights[0].color*RECIPROCAL_PI*back*.36;}
+   if(craft_>21.5&&craft_<23.5||craft_>25.5&&craft_<26.5){float back=max(0.,-dot(normal,directionalLights[0].direction));reflectedLight.directDiffuse+=pow(max(thin_,vec3(1e-4)),vec3(.85))*directionalLights[0].color*RECIPROCAL_PI*back*.36;}
    #endif`]
- ],[['varying float own;','varying float own;attribute vec3 solid;varying vec3 solid_;'],['mat_=matter;','mat_=matter;solid_=solid;']])
+ ],[['varying float own;','varying float own;attribute vec3 solid;varying vec3 solid_;'],['mat_=matter;','mat_=matter;solid_=solid;'],['#include <begin_vertex>',`#include <begin_vertex>
+  if(matter.z>26.5&&matter.z<27.5){
+   // The square lies some way or other in the crate. Here it is taken back to its middle and turned to the lens.
+   vec3 a_=normalize(cross(vec3(0.,1.,0.),normal)),b_=cross(normal,a_);transformed-=solid.x*.62*(matter.x*a_+matter.y*b_);
+   vec3 z_=normalize(-(modelViewMatrix*vec4(transformed,1.)).xyz),x_=normalize(cross(vec3(0.,1.,0.),z_)),y_=cross(z_,x_);// and comes forward by most of its radius, out of its own shadow.
+   transformed+=solid.x*(vec4(matter.x*x_+matter.y*y_+.85*z_,0.)*modelViewMatrix).xyz;}`]])
  return m
 }
 // Where each corner lies in its own trunk. What never told it stands at the pith and is no carving.
