@@ -76,7 +76,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const won=o.won&&ribbon(o.won,few);if(won){won.mesh.position.set(...pinned);won.mesh.rotation.set(.06,PI,0);l.head.add(won.mesh)}
  const last=farewell(set,b,few);lamp.map=last.gap
  // Chaff and dust out of the straw, golden in the light of the one lamp and gone again before the hand goes up to it.
- const chaff=powder(set.world,new T.Color(.100,.074,.045).multiplyScalar(meter),V(0,-1,0),V(.060,.041,.022).multiplyScalar(meter),()=>.10,few);let owes=0;const any=rand(63)
+ const chaff=powder(set.world,new T.Color(.27,.20,.122).multiplyScalar(meter),V(0,-1,0),V(.060,.041,.022).multiplyScalar(meter),()=>.10,few);let owes=0;const any=rand(63)
  const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few,'quilt'),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  // --- The two ways: from the lorry to the door, and from the gate to the straw ---
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
@@ -186,11 +186,11 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    else if(s.doing==='rolls'){const u=s.phase;for(const [x,k,v] of [[1.6,'down',1],[2.95,'down',.7],[4.4,'grunt',.8],[5.5,'grunt',.6],[8.3,'blow',.7],[long-1.6,'up',1]] as const)if(u>=x&&u-dt<x)say(k,v,face);
     const c=cos(r.heading),n=sin(r.heading),flies=(x:number,z:number,y:number,strong:number,out:number)=>chaff.throw(V(r.x+x*c+z*n,y,r.z-x*n+z*c),V(n,.3,c).multiplyScalar(out*sign(z)),strong,.10)
     if(u>=1.95&&u-dt<1.95||u>=2.95&&u-dt<2.95)for(let i=0;i<9;i++)flies(1.5*any()-.85,i%2?.44:-.44,.14,.8,.8)
-    if(u>4.2&&u<long-3){const k=rolls(u);owes+=dt*(3*k.over+14*abs(k.heave));for(;owes>1;owes-=1)flies(1.3*any()-.75,any()<.5?-.42:.42,.14,.45,.6)}
+    if(u>4.2&&u<long-3){const k=rolls(u);owes+=dt*(3*k.over+14*abs(k.heave));for(;owes>1;owes-=1)flies(1.3*any()-.75,any()<.5?-.42:.42,.16,.6,.7)}
     if(u>long){owes=0;s.doing='shakes';s.phase=0;say('shake',1,face)}}
    else if(s.doing==='shakes'){
     // Out of the coat, along the whole back.
-    if(s.phase<1.7){const c=cos(r.heading),n=sin(r.heading);owes+=dt*46*sin(PI*s.phase/1.7);for(;owes>1;owes-=1){const x=1.4*any()-.80,e=any()<.5?-1:1;chaff.throw(V(r.x+x*c+.24*e*n,1.05+.42*any(),r.z-x*n+.24*e*c),V(n,.2,c).multiplyScalar(1.2*e),.36,.08)}}
+    if(s.phase<1.7){const c=cos(r.heading),n=sin(r.heading);owes+=dt*46*sin(PI*s.phase/1.7);for(;owes>1;owes-=1){const x=1.4*any()-.80,e=any()<.5?-1:1;chaff.throw(V(r.x+x*c+.24*e*n,1.05+.42*any(),r.z-x*n+.24*e*c),V(n,.2,c).multiplyScalar(1.2*e),.45,.08)}}
     if(s.phase>2.2){s.doing='eats';s.phase=s.bite=0;say('blow',1,face)}}
    else{
     s.bite+=dt;if(s.phase-dt<1.2&&s.phase>=1.2)say('eats',1)
