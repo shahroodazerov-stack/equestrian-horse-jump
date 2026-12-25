@@ -33,3 +33,7 @@ test('nothing jumps, and thirty pictures a second give the same horse as a hundr
  let was:number[]|undefined;const keys=['ear','eye','bliss','come','nudge','gone','low','melt'] as const,see=(_:number,a:ReturnType<typeof answer>)=>{const now=[...keys.map(k=>a.state[k]),...a.lip(),...[0,1,2,3].flatMap(k=>{const f=a.foot(k,-1);return [f.at,f.up]})];if(was)now.forEach((v,i)=>assert.ok(Math.abs(v-was![i])<.28,i+' '+v+' '+was![i]));was=now}
  run(plan,12,60,see);const a=run(plan,5,30).state,b=run(plan,5,120).state;for(const k of keys)assert.ok(Math.abs(a[k]-b[k])<.12,k+' '+a[k]+' '+b[k])
 })
+test('one melts where it is good and another goes to work with you, and one sees which it is',()=>{
+ const lips=(ease:number,lively:number)=>{const a=answer({...m,ease,lively},3);let up=0,low=0,n=0;for(let i=0;i<360;i++){a.step(1/60,rub(a,a.itch,'withers'));if(i>120){const q=a.lip();up+=q[1];low+=q[3];n++}}return {heavy:a.heavy,up:up/n,low:low/n}}
+ const melts=lips(.95,.1),works=lips(.1,.9);assert.ok(melts.heavy>.75&&works.heavy<.25,melts.heavy+' '+works.heavy);assert.ok(melts.low>.3&&works.low<-.2,melts.low+' '+works.low);assert.ok(works.up>1.6*melts.up,works.up+' '+melts.up)
+})

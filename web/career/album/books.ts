@@ -11,6 +11,7 @@ import {yearOver} from '../photos/sale'
 import {farewell,yearLeaves,type Leaf} from './choose'
 import {album} from './page'
 import type {Book} from './words'
+import {wanted} from '../way/rules'
 
 type Host={life():Career.Career,memory():Memory,page(name:string,back?:string):void,toast(text:string):void}
 const parted=(m:Memory)=>trades(m).filter(t=>t.what==='sold'||t.what==='retired'),key=(t:Trade)=>t.at+'/'+t.h
@@ -35,8 +36,9 @@ export function albums(h:Host){
    if(!year.length){const l=owed;owed=[];if(l.length)part(l,season,then);return !!l.length}
    const o=about(season);book.open({leaves:year,book:o,file:tr`${o.name}, season ${season}`,then:()=>{const l=owed;owed=[];part(l,season,then)}});return true
   },
-  // The new year begins: what lies on none of its pages leaves the drawer.
-  over(){yearOver(h.life(),year.flatMap(d=>d.print?[d.print.id]:[]));year=[]},
+  // The new year begins: what lies on none of its pages, and in no film of ../way,
+  // leaves the drawer.
+  over(){yearOver(h.life(),[...year.flatMap(d=>d.print?[d.print.id]:[]),...wanted(h.memory(),prints(),h.life().season*52-1)]);year=[]},
   stock:()=>new Set(parted(h.memory()).map(key)),
   // The horses that left since then, one after the other, and then the page that was meant.
   // One that has gone before the book of the year was opened waits until that is closed.

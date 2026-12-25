@@ -70,10 +70,12 @@ for(const who of [0,1,2]){
 // forward than his, because the upper arm hangs more openly for everybody since the back swings,
 // and over a fence a finger's breadth higher on the neck, so that one sees them from the saddle.
 // Sienna has a short head of her own since horse-16. Her bit lies a millimetre elsewhere, and three
-// of the five hands with it: 373.25, 396.25 and 395.58 were 372.15, 395.67 and 394.94.
+// of the five hands with it: 373.25, 396.25 and 395.58 were 372.15, 395.67 and 394.94. Since the
+// heads are measured from photographs the corner of the mouth sits higher, and the bit with it:
+// the same three are 371.17, 394.94 and 394.31.
 {const old=ridden({rider:'good',version:24}),a=pair(model,2,0,true,old.course)
  for(let t=0;t<old.rec.ticks;t+=61){old.seek(t);assert.equal(old.lookAt().rider.aids,undefined,'An old ride has aids at '+t)}
- const was:Record<number,[number,number,number]>={532:[19.70,373.25,47.31],577:[50.81,707.46,55.4],900:[18.30,396.25,53.82],1202:[30.47,378.02,151.59],1520:[21.17,395.58,48.38]}
+ const was:Record<number,[number,number,number]>={532:[19.70,371.17,47.31],577:[50.81,707.46,55.4],900:[18.30,394.94,53.82],1202:[30.47,378.02,151.59],1520:[21.17,394.31,48.38]}
  for(const [t,[trunk,hand,foot]] of Object.entries(was)){poseOf(a,old,+t);const r=read(a);hold('trunk of the old ride at '+t,r.trunk,trunk-.02,trunk+.02);hold('hand of the old ride at '+t,r.rein,hand-.2,hand+.2);hold('foot of the old ride at '+t,r.foot,foot-.2,foot+.2)}}
 assert(!wrong.length,'\n'+wrong.slice(0,40).join('\n')+(wrong.length>40?`\n... ${wrong.length} in all`:''))
 console.log('Seven aids and four fences of three riders are where they belong')

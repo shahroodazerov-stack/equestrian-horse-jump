@@ -35,7 +35,13 @@ for(const e of offs){
  for(let i=-30;i<=36;i++){const x=run.s[1],y=run.s[2],j=bodies.at(e.tick+i,i/120);if(rows.length)way+=Math.hypot(run.s[1]-x,run.s[2]-y);rows.push({...j,way});if(i===-1)ready=run.s[36]}
  const before=rows.filter(r=>r.t<=0),air=rows.filter(r=>r.t>=0&&r.t<.2),high=Math.max(...before.map(r=>r.withers.y)),low=Math.min(...air.map(r=>r.withers.y)),croup=Math.min(...rows.map(r=>r.croup.y))
  const stifle=Math.min(...[0,2].flatMap(i=>rows.filter(r=>r.mask>>i&1&&r.t>=0).map(r=>angle(r.legs[i][0],r.legs[i][1],r.legs[i][2]))))
- const slides=[0,2].map(i=>{const on=rows.filter(r=>r.mask>>i&1&&r.t>=0&&r.legs[i][5].y<.005).map(r=>r.legs[i][5].x+r.way);return Math.max(...on)-Math.min(...on)})
+ // A hoof that has just come down slides into its print, for six ticks: five centimetres in a canter, up to eight at a gallop, and slower with every tick. After that it stands.
+ const slides=[0,2].map(i=>{const on=rows.filter((r,k)=>r.mask>>i&1&&r.t>=0&&r.legs[i][5].y<.005&&rows.slice(Math.max(0,k-6),k).every(q=>q.mask>>i&1)).map(r=>r.legs[i][5].x+r.way);return on.length?Math.max(...on)-Math.min(...on):0})
+ for(const i of [0,2])for(let k=1;k<rows.length-7;k++)if(rows[k].mask>>i&1&&!(rows[k-1].mask>>i&1)&&rows[k+6].mask>>i&1){
+  const at=rows.slice(k,k+7).map(r=>r.legs[i][5].x+r.way),step=at.slice(1).map((x,n)=>x-at[n])
+  assert(at[6]-at[0]>-.005&&at[6]-at[0]<.085,`a hind hoof slides ${((at[6]-at[0])*1000).toFixed(0)} mm into its print`)
+  assert(step.every((x,n)=>x>-.004&&(n===0||x<step[n-1]+.004)),`a hind hoof does not come to rest in its print: ${step.map(x=>(x*1000).toFixed(0)).join(' ')} mm in a tick`)
+ }
  console.log(`croup down to ${croup.toFixed(2)} m, stifle ${stifle.toFixed(0)}°, withers ${high.toFixed(2)} and then no lower than ${low.toFixed(2)} m, hind hooves slide ${slides.map(x=>(x*1000).toFixed(0)).join(' ')} mm`)
  // The neck comes up with the forehand and goes ahead again under the push. At the take-off it stood 45 degrees over the line of the back once, like that of a horse that rears.
  const neck=(t:number)=>{const r=rows.find(q=>q.t>=t-1e-6)!;return (Math.atan2(r.poll.y-r.withers.y,r.poll.x-r.withers.x)-Math.atan2(r.withers.y-r.croup.y-.04,r.withers.x-r.croup.x))*180/Math.PI},necks=[-.15,0,.1].map(neck)

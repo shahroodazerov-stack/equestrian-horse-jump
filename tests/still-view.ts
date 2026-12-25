@@ -19,7 +19,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   listener:()=>({u:0,v:0,rightX:1,rightV:0}),
   prepare:(c:Course,...rest:unknown[])=>{course=c;log.prepared.push(c.id+' '+rest.join(' '))},
   prepareInParts:(c:Course,...rest:unknown[])=>view.prepare(c,...rest),
-  prepareGhost:none,showGhost:none,dropGhost:none,expectGhost:none,nextGhost:none,together:none,alone:none,drawTwo:none,two:undefined,things:[],stands:()=>false,syncInstances:none,
+  prepareGhost:none,showGhost:none,dropGhost:none,expectGhost:none,nextGhost:none,together:none,alone:none,drawTwo:none,two:undefined,card:{apart:false,ms:0,steps:new Map(),of:(f:()=>unknown)=>f(),forget:none},things:[],stands:()=>false,syncInstances:none,
   draw:(s:Float32Array,_dt:number,_t:number,cam:number,_comfort=false,dist=6.1,fov=47)=>{
    log.draws++;log.cam=cam
    const dx=Math.sin(s[3]),dz=-Math.cos(s[3]),x=s[1],z=-s[2],y=s[33]
@@ -31,7 +31,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   actor:{root,torso:{rotation:{z:0}},face:{position:new Vector3()}},
   land:{load:none,board:(clock:string)=>{board.dataset.clock=clock},guide:none,step:none,crossed:none,clear:none,footing:undefined},
   // There is nothing to build, so every step is done.
-  steps:{open:false,done:true,next:none,shaders:none,linked:()=>true,lay:()=>false},
+  steps:{open:false,done:true,next:none,shaders:none,linked:()=>true,share:()=>1,lay:()=>false},
   rotate:none,reset:none,get course(){return course}
  }
  return view

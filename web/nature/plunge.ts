@@ -37,22 +37,30 @@ const depthAt=(c:Course,x:number,v:number)=>(waterAt(c,x,v)??-1e3)-groundAt(c,x,
 export function flightOf(c:Course,all:readonly Impression[],i:number){
  const m=all[i];if(m.limb%2===0)return
  let from:Impression|undefined,first=m
- for(let j=i-1;j>=0&&j>i-9;j--){const o=all[j];if(m.tick-o.tick<14&&o.limb%2){first=o;continue}if(o.off!==undefined&&o.off<m.tick&&(!from||o.off>from.off!))from=o}
+ for(let j=i-1;j>=0&&j>i-9;j--){const o=all[j];if(m.tick-o.tick<14&&o.limb%2){first=o;continue}
+  // With a hind foot on the ground he canters on, whatever the forelegs do.
+  if(o.limb%2===0&&(o.off===undefined||o.off>m.tick))return
+  if(o.off!==undefined&&o.off<m.tick&&(!from||o.off>from.off!))from=o}
  if(!from)return
  const t=(first.tick-from.off!)/120;if(t<.33||t>1.6)return
  return {t,fall:Math.min(8,Math.max(1.5,1+4.905*t+(groundAt(c,from.x,from.v)-groundAt(c,m.x,m.v))/t)),off:from.off!,after:m.tick-first.tick,speed:Math.max(m.speed,first.speed)}
 }
 // A step is written down as the hoof stands on the bed, and by then it has been in the water for a third of a metre: the crown rose a tenth
-// of a second late. So a forefoot that comes down out of a jump and is under water already counts as a step of now.
+// of a second late. So a foot that comes down out of a jump and is under water already counts as a step of now: first the
+// forefeet, and then the hind ones that follow them.
 function goingIn(c:Course,all:readonly Impression[],s:Float32Array):Impression[]{
  const out:Impression[]=[],u=Math.sin(s[3]),w=Math.cos(s[3]),last=all[all.length-1]
- if(s[19]<0&&!(last&&s[0]-last.tick<9))return out
- for(const limb of [1,3]){
+ const fores=s[19]>=0||!!last&&s[0]-last.tick<9,landed=all.reduce((n,m,j)=>s[0]-m.tick<75&&flightOf(c,all,j)?j:n,-1)
+ for(const limb of [1,3,0,2]){
+  if(limb%2?!fores:landed<0||all.some((m,j)=>j>landed&&m.limb===limb))continue
   const [a,h,b]=[s[48+4*limb],s[49+4*limb],s[50+4*limb]],x=s[1]+u*a+w*b,v=s[2]+w*a-u*b
   if((waterAt(c,x,v)??-1e3)>s[33]+h&&!all.some(m=>m.limb===limb&&s[0]-m.tick<40))out.push({x,v,dir:s[3],tick:s[0],limb,speed:s[4]})
  }
  return out
 }
+// Ticks that a hind foot has been under water, deep metres of it, when it is under metres below the surface: slower and slower, the
+// last of it at the pace at which he sinks into his hocks. Measured on the landings of two courses.
+const sunk=(under:number,deep:number)=>Math.min(16,40*deep)*(1-(1-clip(under/Math.max(.01,deep)))**(2/3))
 // Everything that is in the air at this tick, the sheets first. s is the ride now, for a hoof that is just going in.
 export function castsOf(c:Course,steps:readonly Impression[],tick:number,s?:Float32Array):Cast[]{
  const out:Cast[]=[];if(!c.land)return out
@@ -71,9 +79,12 @@ export function castsOf(c:Course,steps:readonly Impression[],tick:number,s?:Floa
    if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump;j--)jump=flightOf(c,all,j)
    if(jump){
     const u=8.7*(1-Math.exp(-1.2*Math.hypot(.5*jump.speed,jump.fall)/5.4))*(hind?.84:1)
-    // From the tick in which the hoof broke the surface. The second forefoot is let down slowly once the first one stands.
-    const under=!hind&&s?s[0]===m.tick&&i>=all.length-2&&!steps.includes(m)?y-s[33]-s[49+4*m.limb]:deep:0
-    put({tick:m.tick-(hind?0:jump.after)-Math.round(120*Math.max(0,under)/jump.fall),seed:hind?own:rand(Math.imul(jump.off*13+m.limb*7+3,2654435761))(),y,u:u*(.6+.4*pool),carry:.80*jump.speed*(hind?.8:1),mass:(hind?.72:1)*pool*clip(u/4.6),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true,lens:!hind})
+    // From the tick in which the hoof broke the surface, and there. The second forefoot is let down slowly once the first one stands.
+    const now=!!s&&i>=done-Math.max(0,done-80),under=!s?0:now?y-s[33]-s[49+4*m.limb]:deep
+    const ago=hind?Math.round(sunk(under,deep)):jump.after+Math.round(120*Math.max(0,under)/jump.fall),back=ago/120*.55*jump.speed,x=m.x-back*Math.sin(m.dir),v=m.v-back*Math.cos(m.dir),there=depthAt(c,x,v)>.05
+    // No two walls are alike: at every jump the water stands higher on one side.
+    const dice=rand(Math.imul(jump.off*13+7,2654435761));dice();const strong=dice()<.5?-1:1,part=side===strong?1.05:.80+.10*dice()
+    put({tick:m.tick-ago,...(there?{x,v}:{}),seed:rand(Math.imul(jump.off*13+m.limb*7+3,2654435761))(),y,u:u*part*(.6+.4*pool),carry:.80*jump.speed*(hind?.8:1),mass:(hind?.72:1)*pool*clip(u/4.6)*(.4+.6*part),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true,lens:!hind})
    }else{
     const go=clip((S-.7)/8.3),u=.85+.37*S
     put({y,u:u*(.55+.45*pool),carry:.62*S,mass:.44*go**1.15*pool*(hind?1:.86),opens:.07,life:.42+.17*u})
@@ -111,7 +122,7 @@ export function way(q:Cast,a:number,b:number,w:number,t:number,n=.85){
 const common=`
  #define SLOTS ${slots}
  uniform vec4 castA[SLOTS],castB[SLOTS],castC[SLOTS],castD[SLOTS];
- uniform vec3 sun,key,air,tint;uniform float fill,haze,shutter;uniform vec4 box;uniform sampler2D chart;
+ uniform vec3 sun,key,air,tint;uniform vec2 gust;uniform float fill,haze,shutter;uniform vec4 box;uniform sampler2D chart;
  vec4 h4(vec2 p){vec4 q=fract(vec4(p.xyxy)*vec4(.1031,.1030,.0973,.1099));q+=dot(q,q.wzxy+33.33);return fract((q.xxyz+q.yzzw)*q.zywx);}
  float n1(float x,float s){float i=floor(x),f=x-i;f=f*f*(3.-2.*f);return mix(h4(vec2(i,s)).x,h4(vec2(i+1.,s)).x,f);}
  // How much of the sun comes through the trees here.
@@ -149,7 +160,7 @@ const sheetVertex=`${common}
   vec3 pa=way(i,a+.02,b,w,t,${drag},1.,no,x)-p,pb=p-way(i,a,b+.04,w,t,${drag},1.,no,y);
   n_=normalize(cross(pa,pb)*w+vec3(0.,1e-5,0.));ab_=vec3(a*w,b,min(a,1.-a));
   // Its foot opens like a bowl, and what has fallen back is gone.
-  of_=vec4(p.y,t,castC[i].x,castC[i].z);at_=A.xyz+p;open_=openAt(at_.xz);
+  of_=vec4(p.y,t,castC[i].x,castC[i].z);p.xz+=gust*t*t*.30*b;at_=A.xyz+p;open_=openAt(at_.xz);
   gl_Position=projectionMatrix*viewMatrix*vec4(at_,1.);
  }`
 const heavens=`
@@ -174,7 +185,7 @@ const sheetFragment=`${common}${tail}${heavens}
   // Close to the lens a sheet has more in it than the picture holds: grain, threads, beads.
   float near=smoothstep(4.2,1.4,far);if(near>0.)h+=near*(.34*(texture2D(laceMap,q*vec2(17.,8.3)+.61).r-.35)+.20*(texture2D(laceMap,q*vec2(41.,19.)).r-.35));
   // It holds for a moment, then holes open from the rim down until only ropes are left.
-  float torn=smoothstep(.03,.74,t),need=.04+.94*pow(torn,.66)+.22*(1.-b)*smoothstep(.03,.2,t)-.16*b*(1.-smoothstep(.1,.4,t));
+  float torn=smoothstep(.03,mix(.92,.58,fract(of_.w*29.3)),t),need=.04+.94*pow(torn,.66)+.22*(1.-b)*smoothstep(.03,.2,t)-.16*b*(1.-smoothstep(.1,.4,t));
   // Nor is its upper edge a line: it frays into the same pattern.
   float worn=texture2D(laceMap,vec2(ab_.x*.33+seed*1.9,b*.13+seed)).b;
   need+=.75*smoothstep(.16,.0,b)*smoothstep(.0,.08,t)+.85*smoothstep(.17,.0,ab_.z+.10*(worn-.5))+.85*(worn-.5)*smoothstep(.0,.12,t)+.42*smoothstep(.70,1.,b)*smoothstep(.18,.34,t);
@@ -233,6 +244,8 @@ const dropVertex=`${common}
    // Drops come loose from the rim at once and from the sheet as it tears.
    float loose=b*D.x+(q.w<.30?.0:.03+.26*z.w*z.w+.05*b);if(t<loose)return;
    float from_a=mix(r.x,g.x*.97+.02*q.w,chain);vec3 stray=(z.xyz-.5)*mix(vec3(.60,.44,.60),vec3(.09),chain);k=mix(k,1.9,.6*chain);
+   // A few heavy ones go up above the rest and come down when all else has fallen.
+   if(D.z>.5&&r.z>.985){size=.011+.017*q.y;own=1.02+.30*q.z;k=.62;loose=b*D.x;}
    p=way(i,from_a,b,w,t,k,own,stray,fly);
    if(p.y<-.004){
     #ifndef PLAIN
@@ -249,6 +262,7 @@ const dropVertex=`${common}
    rope=step(.86,q.w)*(1.-smoothstep(.20,.46,t))*(.03+.09*z.x)*min(1.,C.x*1.6);if(rope>0.)size=.006+.010*r.z;
    float lands=smoothstep(D.y,D.y-.08,t);size*=lands;
   }
+  if(C.w<1.5)p.xz+=gust*t*t*mix(.45,.08,smoothstep(.003,.014,size));
   vec3 P=A.xyz+p,v=normalize(fly+1e-5),half_=(fly-pace)*shutter*.5+v*rope*.5;
   vec4 a=viewMatrix*vec4(P-half_,1.),e=viewMatrix*vec4(P+half_,1.);float zed=-.5*(a.z+e.z);if(min(-a.z,-e.z)<.30)return;
   vec4 pa=projectionMatrix*a,pe=projectionMatrix*e;vec2 from_=pa.xy/pa.w*.5*frame,to=pe.xy/pe.w*.5*frame,d=to-from_;float l=length(d);d=l>.01?d/l:vec2(0.,1.);
@@ -288,7 +302,7 @@ const dropFragment=`${common}${tail}
  }`
 // ---- mist
 const mistVertex=`${common}
- uniform float mists[SLOTS];uniform vec2 gust;varying vec2 on_;varying vec4 tell_;varying float far_,open_;varying vec3 eye_;
+ uniform float mists[SLOTS];varying vec2 on_;varying vec4 tell_;varying float far_,open_;varying vec3 eye_;
  void main(){
   gl_Position=vec4(2.,2.,2.,1.);on_=vec2(0.);tell_=vec4(0.);far_=1.;open_=1.;eye_=vec3(0.);
   int i=0;float id=float(gl_InstanceID),from=0.;for(int k=0;k<SLOTS;k++){if(id<mists[k]){i=k;break;}from=mists[k];}

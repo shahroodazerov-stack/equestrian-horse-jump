@@ -20,7 +20,7 @@ function look(){
  if(!p){p=document.createElement('p');p.className='energy';p.innerHTML=`<span>${energyWord()}</span><b></b>`;page.prepend(p)}
  // As long as nothing is in the trough the feed of last week counts.
  const fed=s.ration.some(n=>n>0),n=String(energyOf(w.life,w.all.at,fed?s.ration[1]:w.life.feed[1])),b=p.lastElementChild!;if(b.textContent!==n)b.textContent=n
- // It stands below the oats and above the row of words, and once the horse eats it stays where it was.
- if(s.phase==='fill'){const [x,y]=scene.screen(scene.spots.oats),half=p.offsetWidth/2/innerWidth*100;const row=page.querySelector('footer .actions')?.getBoundingClientRect().top??innerHeight,low=(row-p.offsetHeight-8)/innerHeight*100;p.style.left=Math.min(98-half,Math.max(2+half,50*(x+1))).toFixed(1)+'%';p.style.top=Math.min(80,low,50*(1-y)+9).toFixed(1)+'%'}
+ // It stands below the oats and above the words and their row, and once the horse eats it stays where it was.
+ if(s.phase==='fill'){const [x,y]=scene.screen(scene.spots.oats),half=p.offsetWidth/2/innerWidth*100;const words=page.querySelector('.said')?.getBoundingClientRect(),row=words?.height?words.top:page.querySelector('footer .actions')?.getBoundingClientRect().top??innerHeight,low=(row-p.offsetHeight-8)/innerHeight*100;p.style.left=Math.min(98-half,Math.max(2+half,50*(x+1))).toFixed(1)+'%';p.style.top=Math.min(80,low,50*(1-y)+9).toFixed(1)+'%'}
 }
 new MutationObserver(()=>{if(!ticking&&app.screen==='yard'&&ui.querySelector('.yard.work')){ticking=true;requestAnimationFrame(look)}}).observe(ui,{childList:true})

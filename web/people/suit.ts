@@ -5,6 +5,7 @@ import * as T from 'three'
 import {economy} from '../lite'
 import {frameOf,weaves} from '../cloth'
 import {handPars,type Hands} from './hands'
+import {fallMove,fallPars,fallShade,type Falls} from '../costume/falls'
 
 // The order is the number in the buffer.
 export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin','tails','stand','jersey'] as const
@@ -88,7 +89,7 @@ const drapeOf='uniform vec4 strain_,flap_;uniform vec2 arms_;uniform vec3 stood_
 // bare_: his own eyes look, so the head is left out. empty_: how far each hand has let go of the rein.
 export type Sleeve={bare_:{value:number},empty_:{value:T.Vector2}}
 export const sleeve={gone:`uniform float bare_;bool gone_(vec4 c,int kind){return bare_>.5&&(kind==${pieces.indexOf('hide')}&&c.a>.5||${head.map(n=>'kind=='+pieces.indexOf(n)+(n==='linen'?'&&c.a<.5':'')).join('||')});}`}
-export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{value:T.Vector4},hands:Hands,open:{value:number[]},cloth:Drape,arms:Sleeve){
+export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{value:T.Vector4},hands:Hands,open:{value:number[]},cloth:Drape,arms:Sleeve,falls:Falls){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.5,sheen:1,sheenRoughness:.5,clearcoat:.5,side:T.DoubleSide}),all=stuffs.map(([k,s])=>({k,s,id:pieces.indexOf(k),...tailored(k,s)}))
  const each=(f:(q:typeof all[number])=>string|undefined)=>all.map(q=>{const t=f(q);return t?`if(kind_==${q.id}){${t}\n}`:''}).filter(Boolean).join('else ')
  const size=pieces.length,table=(f:(s:Stuff)=>T.Vector4)=>{const t=Array.from({length:size},()=>new T.Vector4());for(const q of all)t[q.id]=f(q.s);return {value:t}}
@@ -100,17 +101,17 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
  // of a green coat were white. Its fibres stand in the way of that light.
  const shines={value:Array.from({length:size},()=>new T.Vector2(1,1))};for(const q of all)shines.value[q.id].set(q.s.shine??1,q.s.graze??(q.s.sheen&&!q.s.coat?.16:1))
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{weaves_:weaves,looks_:looks,sheens_:sheens,shines_:shines,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap,stood_:cloth.stood},...all.map(q=>q.uniforms))
-  shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 jaw_;uniform float bare_;uniform vec2 empty_;\n'+handPars+shader.vertexShader
+  Object.assign(shader.uniforms,{weaves_:weaves,looks_:looks,sheens_:sheens,shines_:shines,...arms,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap,stood_:cloth.stood,...falls},...all.map(q=>q.uniforms))
+  shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 jaw_;uniform float bare_;uniform vec2 empty_;uniform highp sampler2DArray weaves_;\n'+handPars+fallPars+shader.vertexShader
    // A hand between two of its states. The soft fist is already there.
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n int side_=position.z>0.?1:0;\n vec3 hand_=position;\n // The coat was made for the saddle and its skirts lie on the lap. On foot they hang from the waist, as they are cut: _rest is the coat on somebody who stands.\n float hangs_=stood_.x>0.&&int(_rest.w*32.767+.5)==0&&(color.g-.2)*.8<.03?stood_.x*smoothstep(.085,.015,_rest.y*2.):0.;vec3 stands_=position;\n if(hangs_>0.){vec3 r_=_rest.xyz*2.,n_=normalize(vec3(r_.x/.0110+.4,1.1,r_.z/.0270));r_+=vec3(.010,.010,0.)+n_*(.006+.010*smoothstep(.02,-.12,r_.y)+.012*smoothstep(.0,.07,r_.x)*smoothstep(.0,-.10,r_.y));float c_=cos(stood_.y),s_=sin(stood_.y);mat2 b_=mat2(c_,s_,-s_,c_);r_.xy=b_*r_.xy;n_.xy=b_*n_.xy;stands_=r_;objectNormal=normalize(mix(objectNormal,n_,hangs_));}\n if(int(_rest.w*32.767+.5)==4&&color.a<.5){int id=int(_rest.x*32767.+.5);float o_=bent(id,position.z>0.?1:0);if(abs(o_-3.)>.002)closing(id,o_,hand_,objectNormal);\n  // The piece of rein in the fist stays with the other hand when this one goes up.\n  if(color.a>.25&&(position.z>0.?empty_.y:empty_.x)>.35)hand_=held(id,0).xyz;}')
    .replace('#include <skinbase_vertex>','#include <skinbase_vertex>\n#ifdef USE_SKINNING\n if(hangs_>0.){mat4 f_=getBoneMatrix(0.)*hangs_;float r_=1.-hangs_;boneMatX=boneMatX*r_+f_;boneMatY=boneMatY*r_+f_;boneMatZ=boneMatZ*r_+f_;boneMatW=boneMatW*r_+f_;}\n#endif')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n if(hangs_>0.)transformed=mix(position,stands_,hangs_);\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // Metal and plastic are small and have no flat pattern: where they lie from the middle of the eyes.\n if(kind_==9)body=position-jaw_.xyz;\n // The chin strap gives way when the mouth opens.\n if(kind_==4&&color.a>.5&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // The shirt is two layers thick. In the saddle they lie on each other, on foot they would come through each other.\n if(kind_==2&&stood_.x>0.){transformed+=normal*.0016*stood_.x;trim.b=mix(trim.b,max(trim.b,.62),stood_.x);}\n // The skirts behind are three sheets between two vents. Each has its own beat.\n if(kind_==0&&body.x<.03&&body.y<.03){float az_=abs(body.z),w_=smoothstep(.03,-.165,body.y)*smoothstep(.03,-.02,body.x),out_=smoothstep(.050,.082,az_),s_=sign(body.z);\n  float open_v=body.z<0.?flap_.x:flap_.y,beat_=sin(flap_.w-14.*body.y+out_*(1.4+.8*s_)+6.*body.z)*(.25+.75*flap_.z);\n  transformed+=normal*w_*(w_*flap_.z*mix(.018,.030,out_)+.012*out_*open_v*w_+.0055*beat_);}\n if(kind_==4&&color.a<.5)transformed=hand_;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n if(hangs_>0.)transformed=mix(position,stands_,hangs_);\n '+fallMove+'\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // Metal and plastic are small and have no flat pattern: where they lie from the middle of the eyes.\n if(kind_==9)body=position-jaw_.xyz;\n // The chin strap gives way when the mouth opens, and its buckle with it.\n if((kind_==4&&color.a>.5||kind_==9&&position.y-jaw_.y>-.2)&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // The shirt is two layers thick. In the saddle they lie on each other, on foot they would come through each other.\n if(kind_==2&&stood_.x>0.){transformed+=normal*.0016*stood_.x;trim.b=mix(trim.b,max(trim.b,.62),stood_.x);}\n // The skirts behind are three sheets between two vents. Each has its own beat.\n if(kind_==0&&body.x<.03&&body.y<.03){float az_=abs(body.z),w_=smoothstep(.03,-.165,body.y)*smoothstep(.03,-.02,body.x),out_=smoothstep(.050,.082,az_),s_=sign(body.z);\n  float open_v=body.z<0.?flap_.x:flap_.y,beat_=sin(flap_.w-14.*body.y+out_*(1.4+.8*s_)+6.*body.z)*(.25+.75*flap_.z);\n  transformed+=normal*w_*(w_*flap_.z*mix(.018,.030,out_)+.012*out_*open_v*w_+.0055*beat_);}\n if(kind_==4&&color.a<.5)transformed=hand_;')
    // From the saddle other sleeves lie on the cuffs of the shirt, and the shade under the coat's own ones is not theirs.
    .replace('kind_=int(_rest.w*32.767+.5);','kind_=int(_rest.w*32.767+.5);if(bare_>.5&&kind_=='+pieces.indexOf('linen')+')trim.b=max(trim.b,.72);')
    // From the saddle the head is left out.
    .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)+(n==='linen'?'&&color.a<.5':'')).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
-  shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform vec2 shines_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
+  shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform vec2 shines_['+size+'];\n'+extra+fallPars+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`// The chin strap, which is sewn with the gloves, is left out, too.
     if(bare_>.5&&kind_==${pieces.indexOf('hide')}&&trim.a>.5)discard;
     `+each(q=>q.colour))
@@ -121,7 +122,7 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
     material.clearcoat=looks_[kind_].z;material.clearcoatRoughness=min(max(looks_[kind_].w,.0525)+geometryRoughness,1.);`)
    .replace('#include <aomap_fragment>',`
     if(kind_!=${pieces.indexOf('badge')}){
-     float open_=clamp(trim.b,0.,1.);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=clamp(open_*open_*1.1,0.,1.);
+     float open_=clamp(trim.b,0.,1.);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=clamp(open_*open_*1.1,0.,1.);sheenSpecularIndirect*=open_;
      reflectedLight.directDiffuse*=.55+.45*open_;
      float down_=mix(1.,.34,smoothstep(.16,-.28,inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix).y));
      reflectedLight.indirectSpecular*=down_;
@@ -179,11 +180,11 @@ function shadeList(suit:Suit,worn:Worn,key:string,stood:boolean,few:boolean):T.B
 // The first lamp that a scene throws shadows with. All others are fill, or far away. When it has not been seen
 // for a dozen draws the lamps have been changed, and the next one is the first.
 const firsts=new WeakMap<T.Object3D,{lamp:T.Camera,ago:number}>()
-export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,low:boolean,stood:()=>boolean=()=>false){
+export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,low:boolean,stood:()=>boolean=()=>false,falls?:Falls){
  const worn=wornBy(suit,names,low),m=new T.SkinnedMesh(worn.geometry,material),rest=worn.geometry.index!,key=names.join()+low;let g=worn.geometry
  // Riders who wear the same share one geometry. Whoever raises an arm gets one of his own, web/costume/raised.ts.
  const apart=()=>{const old=m.geometry,own=new T.BufferGeometry();for(const [k,a] of Object.entries(old.attributes))own.setAttribute(k,a);own.setIndex(old===g?rest:old.index);own.boundingSphere=old.boundingSphere;own.boundingBox=old.boundingBox;own.userData=old.userData;if(old===g)g=own;m.geometry=own;return own}
- m.userData={ownLists:true,whole:worn.whole,apart}
+ m.userData={ownLists:true,whole:worn.whole,apart};if(falls)m.customDepthMaterial=fallShade(falls)
  m.onBeforeShadow=(_r,_o,_eye,lamp)=>{
   let top:T.Object3D=m;while(top.parent)top=top.parent
   let first=firsts.get(top);if(!first||first.ago>12)firsts.set(top,first={lamp,ago:0});first.ago=first.lamp===lamp?0:first.ago+1

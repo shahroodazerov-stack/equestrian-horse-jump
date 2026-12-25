@@ -5,6 +5,7 @@ import {carriageHeight} from './carriage'
 import {margin} from './verge'
 import {breathing} from './coat'
 import type {Lungs} from './sound/lungs'
+import type {Tread} from './sound/tread'
 import type {Gate,Course} from '../content/courses'
 import {atHome} from '../content/home'
 import type {RideEvent} from './sim'
@@ -52,7 +53,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
  beat?:1|2|3,
  deep?:number,dull?:number,hard?:number,good?:number,
  // Whose breath it is, see sound/lungs.ts. Without it, that of the horse you ride.
- lungs?:Lungs,
+ lungs?:Lungs,tread?:Tread,
  // Seconds after its tick: the ride ends before a thing has fallen, or a foot is drawn a little later.
  late?:number}
 // What one kind can be besides itself. Of the breath a snort, a grunt and a short
@@ -65,7 +66,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // his hand on the rein. And the long breath of a horse who is pleased.
 // Of a pole that really moves: the leg that hits it, each time it drops back into its cups,
 // the slip over their edge, and what it strikes on its way down.
-export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'
+export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'|'cluck'|'pat'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -86,7 +87,7 @@ const strength={
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
  buck:{grunt:[.03,.045],heave:[.04,.065],ring:[.004,.006]},
- lift:[.004,.022],leg:[.03,.05],rein:[.012,.03],
+ cluck:[.016,.022],pat:[.030,.040],lift:[.004,.022],leg:[.03,.05],rein:[.012,.03],
  strain:[.007,.048],air:[.012,.03],shaken:[.02,.05],
  caught:[.02,.06],sit:[.025,.055]
 }
@@ -165,7 +166,7 @@ export class Impacts{
  readonly beats=new Beats()
  private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
- clear(){this.open=0;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.open=this.heave=0;this.high=0;this.spoke=-Infinity;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -452,13 +453,14 @@ export class Impacts{
  private nose(s:Float32Array,level:number,more:Partial<Hit>,pitch=1){if(more.how&&more.how!=='draw')this.nosed=s[0];this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),level,-1,pitch,false,more)}
  // A course costs breath. The last fences of a long one can be heard.
  private spent(s:Float32Array){return clamp(told(s)?.9*smooth(.7,.08,s[St.Tank])+.2*s[30]/14:1.5*s[12]+.45*s[30]/14)}
+ private heave=0
  private inhale(s:Float32Array){
   if(!told(s))return
-  const work=clamp((s[4]-1)/8),need=clamp(.5*work+.5*this.spent(s)+.35*tense(s))
+  const work=Math.max(clamp((s[4]-1)/8),s[6]<3?.85*this.heave:0),need=clamp(.5*work+.5*this.spent(s)+.35*tense(s))
   this.nose(s,.009+.020*need,{how:'draw',work:need},.94+.12*need)
  }
  private exhale(s:Float32Array,down=false){
-  const work=clamp((s[4]-1)/8)
+  const work=Math.max(clamp((s[4]-1)/8),s[6]<3?.85*this.heave:0)
   // Keep the exhale locked to the falling rib cage, but vary the
   // pressure across consecutive strides. A tucked head over a rail
   // damps the puff, with a stronger release on the recovery stride.
@@ -473,9 +475,26 @@ export class Impacts{
   this.nose(s,(.019+.024*work)*pressure,{work:clamp(.55*work+.45*spent+.25*landing+.4*no),...(no>.45?{how:'huff' as const}:{})},pitch)
   this.lastBreath=s[0]
  }
+ // The rider has no voice in a ride, but a tongue. He clicks it where a leg alone might not be enough: at a horse
+ // who doubts, whose canter dies under him, or who stands and shall go.
+ private spoke=-Infinity
+ private cluck(s:Float32Array){
+  const need=Math.max(clamp(3*(s[St.Wavers]||0)),fading(s),s[6]<2?.5:0)
+  if(!told(s)||need<.3||s[19]>=0||s[St.Down]>0||s[0]>=this.spoke&&s[0]-this.spoke<300)return
+  this.spoke=s[0];this.say('leather','cluck',s,strength.cluck,need,0,{late:.03})
+ }
+ // The hand on his neck in the picture: metres between the palm and the skin (palm in web/people/ride-pose.ts).
+ // How high it was since it last lay there: a clap from high up is the louder one.
+ private high=0
+ pats(s:Float32Array,palm:number){
+  if(palm>.02)this.high=Math.max(this.high,Math.min(.1,palm))
+  else if(palm<=.012&&this.high){this.say('leather','pat',s,strength.pat,this.high/.1);this.high=0}
+ }
  // What he blows out in the picture (puff in horse/reactions.ts): before the bell, at something that he looks at, on a long rein behind the
  // finish. What an event or the ear of the rider has just let him say he does not say twice.
- blows(s:Float32Array,puff:number){
+ // `heave` is how hard his flanks go in the same picture, and he is heard to breathe as fast as they do.
+ blows(s:Float32Array,puff:number,heave=0){
+  this.heave=heave
   const starts=puff>.3&&this.puffs<=.3;this.puffs=puff;if(!starts||s[St.Down]>0||s[0]>=this.nosed&&s[0]-this.nosed<150)return
   this.blew=s[0];this.nose(s,.012+.040*clamp(puff),{how:puff>.75?'snort':'blow'})
  }
@@ -490,8 +509,10 @@ export class Impacts{
   }
   // Standing, at a walk and at a trot he breathes in his own time, with the rib
   // cage. A seek starts with an empty history, so it cannot emit a partial breath.
-  const air=breathing(s[0]/120,s[7],s[4])
+  const air=breathing(s[0]/120,s[7],s[4],this.heave)
   if(s[6]<3&&this.air>=.35&&air<.35&&s[0]-this.lastBreath>=47)this.exhale(s)
+  // Out of breath one hears it go in as well.
+  if(s[6]<3&&this.heave>.35&&this.air<-.1&&air>=-.1&&s[0]-this.lastBreath>=22)this.inhale(s)
   this.air=air
   if(this.swing.length){
    const irons=this.loose(s)
@@ -503,7 +524,7 @@ export class Impacts{
   }
   for(const a of this.ear.step(s)){
    if(a.kind==='lift')this.say('leather','lift',s,strength.lift,Math.min(1,a.at+.7*this.lesson)*(1-.6*going(s).rush))
-   else if(a.kind==='leg'){this.beats.hear(a.good??0);this.say('leather','leg',s,c.mode===2?strength.leg.map(v=>v*(1-.45*this.open)):strength.leg,a.at,0,{good:a.good})}
+   else if(a.kind==='leg'){this.cluck(s);this.beats.hear(a.good??0);this.say('leather','leg',s,c.mode===2?strength.leg.map(v=>v*(1-.45*this.open)):strength.leg,a.at,0,{good:a.good})}
    else if(a.kind==='rein')this.say('leather','rein',s,strength.rein,a.at,a.side)
    else if(a.kind==='doubt'){this.nose(s,.07,{how:'huff'});this.lastBreath=s[0];this.say('leather','caught',s,strength.caught,.35)}
    else if(a.kind==='ease'){if(s[0]-this.blew>600)this.nose(s,.03,{how:'blow'});this.blew=s[0];this.after=this.after.filter(x=>x.how!=='blow')}

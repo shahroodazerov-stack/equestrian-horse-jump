@@ -10,8 +10,8 @@ const worn=(name:string,team:string,number:number,o:Partial<Rider>):Rider=>({nam
 const rivals:Readonly<Record<string,Rival>>={
  // The oldest jacket on the ground, perfectly brushed. A velvet cap as nobody buys any more, brown gloves.
  halvard:{who:3,kit:worn('Halvard Nesset','NOR',148,{skin:'0',hair:'fallow',jacket:'#0e1729',collar:'#0e1729',breeches:'#ddd8cb',gloves:'#2c1c13',helmet:'velvet',shell:'#0c1322',panel:'#0c1322',vest:'#141c2c',silk:'#0e1729'})},
- // Bought second-hand, and too wide. The yellow is the band round her plait.
- luana:{who:4,kit:worn('Luana Prates','BRA',222,{skin:'3.55',hair:'black',jacket:'#767b83',collar:'#565b63',breeches:'#e2e0da',shell:'#24262a',panel:'#0d0e10',vest:'#3f434a',silk:'#c39a3d'})},
+ // Bought second-hand, and too wide, and the helmet has its scratches. The yellow is the band round her plait.
+ luana:{who:4,kit:worn('Luana Prates','BRA',222,{skin:'3.55',hair:'black',jacket:'#767b83',collar:'#565b63',breeches:'#e2e0da',helmet:'gloss',shell:'#24262a',panel:'#0d0e10',vest:'#3f434a',silk:'#c39a3d'})},
  // Everything new and nothing loud.
  valentin:{who:5,kit:worn('Valentin Thorau','GER',301,{skin:'0',hair:'brown',jacket:'#0c0c0e',collar:'#0c0c0e',piping:'piped',pipe:'#a4a9b0',buttons:'silver',breeches:'#f4f3ee',legwear:'patent',gloves:'#f4f3ee',helmet:'gloss',shell:'#08080a',panel:'#4a4e55',vest:'#101013',silk:'#101013'})}
 }

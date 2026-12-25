@@ -164,7 +164,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const place=new Float32Array(4*count),shape=new Float32Array(4*count),root=new Float32Array(3*count),tip=new Float32Array(3*count)
   // A lock on the crest gets a full share, one of the forehead a little more, a stray a few.
   const weight:number[]=[];let sum=0
-  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?1.10*own_.brow[1]**1.2:1;weight.push(sum)}
+  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?1.75*own_.brow[1]**1.2:1;weight.push(sum)}
   for(let i=0;i<count;i++){
    let lock=ribbon&&few?crest+i:i
    if(!ribbon){const w=r()*sum;lock=0;while(weight[lock]<w)lock++}

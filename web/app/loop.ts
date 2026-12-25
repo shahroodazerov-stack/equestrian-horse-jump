@@ -2,6 +2,7 @@ import {tr} from '../../content/text'
 import {saluteAt} from '../grip'
 import {lineInRing} from '../interface/first-class-page'
 import {lineFound} from '../interface/steer-cue'
+import {building,built} from '../interface/building'
 import {openLine} from '../interface/lent-line'
 import {testLine} from '../interface/test-line'
 import {firstView} from '../present'
@@ -23,6 +24,19 @@ import {app,motion} from './state'
 export const gaps=[0,1000/60,25,1000/30]
 export const dueFrame=(now:number)=>now-app.lastView>=gaps[app.cfg.fps]-1.5
 export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastView-g;app.lastView=late<1.5||late>g?now:now-late}
+// The ring that nobody has made ready beforehand: a lesson, a replay, a round in another place. Its
+// shaders are named to the driver, and nothing is drawn with one that is not there yet, see building.ts.
+function ringMade(){
+ const {view}=app,{steps}=view
+ if(view.software||steps.done){built();return true}
+ steps.shaders()
+ if(steps.linked()&&!steps.lay()){
+  view.optics.patient=true
+  try{const s=app.run.s;view.draw(s,1/60,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov)}finally{view.optics.patient=false}
+  if(steps.done){view.reset();built();return true}
+ }
+ building(steps.share());return false
+}
 // One picture that fails must not be the last one: the next is asked for whatever happens.
 export function loop(now:number){try{picture(now)}finally{requestAnimationFrame(loop)}}
 function picture(now:number){
@@ -52,7 +66,8 @@ function picture(now:number){
    startPulse()
   }
   if(app.startWait){budget.skip();motion.reset();app.tickTime=performance.now();app.carry=0}
-  const audible=live||app.play&&app.seekSpeed===1
+  if(app.startWait&&!ringMade())return
+  const audible=live||app.play&&app.seekSpeed<=1
   advanceRide(live)
   if(app.screen!=='riding'&&app.screen!=='replay'){return}
   if(rep&&(s[0]>=app.run.rec.ticks||app.run.finished)&&app.play)actionStop()
@@ -64,7 +79,7 @@ function picture(now:number){
     app.view.showGhost(app.ghostPose,s,app.ghost.leanAt())
    }
    if(live&&!app.startWait&&app.cfg.quality===0){
-    const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38)
+    const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38,app.view.card)
     if(next){
      app.view.land.load(next.level)
      if(Math.abs(app.view.scale-next.scale)>.001)app.view.resize(next.scale)
@@ -113,6 +128,6 @@ function picture(now:number){
    }
   }
   // The ride can have paused or ended in this very frame. Sound begun now would go on behind the page.
-  if(audible&&app.screen===(live?'riding':'replay'))app.audio.loop(false,s,app.course.id==='music'&&s[25]>=0,app.course)
+  if(audible&&app.screen===(live?'riding':'replay'))app.audio.loop(false,s,app.course.id==='music'&&s[25]>=0&&(live||app.seekSpeed===1),app.course)
  }else screenOf(app.screen)?.frame?.(now,dt)
 }

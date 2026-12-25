@@ -10,6 +10,8 @@ export const relief={part:1}
 // The width of the scene as a share of the width of the picture. Each step has a sixth to a
 // fifth fewer points than the one before. Under .58 the reins and the eye of the horse go.
 export const parts=[1,.92,.84,.76,.7,.64,.58] as const
+// The clock of the card. After a step its last answers are about another picture.
+export type Clock={readonly ms:number|undefined,forget():void}
 const few=9 // pictures that are measured before a step: .36 s at 40 ms, .22 s at 24
 export class FrameBudget{
  private samples:number[]=[]
@@ -25,6 +27,8 @@ export class FrameBudget{
  private from=0      // and where it stood
  private idle=0      // fewer points did not help, the processor is what is late: until then no more of them
  private at=0
+ private clock?:Clock
+ private doubt=0     // since when the card is asked again whether it is to blame
  // Slow with the fewest points and the least detail, in looks of 21 pictures.
  // Only prepareRide clears it, and Auto then builds a simpler picture (web/view/auto.ts).
  worn=0
@@ -34,7 +38,7 @@ export class FrameBudget{
  reset(scale:number,software:boolean){
   this.native=this.scale=scale
   this.soft=software
-  this.level=this.at=this.from=this.before=this.tried=this.idle=0;this.patience=5
+  this.level=this.at=this.from=this.before=this.tried=this.idle=this.doubt=0;this.patience=5
   relief.part=1
   this.skip()
  }
@@ -42,11 +46,13 @@ export class FrameBudget{
   this.prior=0;this.samples.length=this.missed.length=0;this.ready=0;this.good=0
  }
  private points(at:number,ms:number){
-  this.at=at;relief.part=parts[at];this.samples.length=this.missed.length=0;this.good=0
+  this.at=at;relief.part=parts[at];this.clock?.forget();this.samples.length=this.missed.length=0;this.good=0
   // The first pictures after a step are those that were under way.
   this.ready=ms+60
  }
- frame(ms:number,capped:boolean,protect:boolean){
+ // `clock` knows how long the graphics card worked on a picture, where the browser says so (web/view/card.ts).
+ frame(ms:number,capped:boolean,protect:boolean,clock?:Clock){
+  this.clock=clock;const card=clock?.ms
   const interval=ms-this.prior
   const warm=!this.prior
   this.prior=ms
@@ -66,8 +72,13 @@ export class FrameBudget{
   // Late: under fifty pictures a second, or under twenty-seven where thirty are asked for.
   const goal=capped?33.4:16.7,often=this.missed.length>4,late=mid>(capped?37:20)||often
   if(!late){
+   this.doubt=0
    if(!this.good)this.good=ms
-   if(ms-this.good<this.patience*1000||!this.at&&!this.level)return
+   if(!this.at&&!this.level)return
+   // Where the card has told how long it works, one knows what the next step would take, and mostly need not try it to
+   // find out. But a card with little to do goes slower to save power, so a no is a longer wait and not for ever.
+   const next=!this.level&&card?3+Math.max(0,card-3)*(parts[this.at-1]/this.part)**2:undefined
+   if(ms-this.good<this.patience*(next===undefined?1:next<goal*.7?.3:next>goal*.9?3:1)*1000)return
    // In time for a while. On a display of sixty nobody can see how much is left,
    // so one step is tried. If that was wrong, the next try has to wait more than twice as long.
    this.tried=ms;this.before=0
@@ -79,9 +90,17 @@ export class FrameBudget{
   // Did the last step help? It should have brought a third of what fewer points can bring.
   if(this.before&&mid>this.before-.33*(this.before-3)*(1-(this.part/parts[this.from])**2)){this.idle=ms+20000;this.before=0;this.points(this.from,ms);return}
   this.before=0
+  // The card is done long before the picture comes: the processor is what is late, and fewer points would only blur.
+  // The answers may be from before the heavy corner, so it is asked once more first.
+  if(this.doubt&&card===undefined&&ms-this.doubt<600)return
+  if(card!==undefined&&card<goal*.7&&card<mid*.6){
+   if(!this.doubt){this.doubt=ms;clock!.forget();return}
+   this.idle=ms+5000
+  }
+  this.doubt=0
   if(!this.soft&&ms>this.idle&&this.at<parts.length-1){
    // As far as it needs in one go, if the time went into the points. A little of it never does.
-   const want=parts[this.at]*Math.sqrt(Math.max(.2,(goal*.94-3)/(mid-3)))
+   const work=card!==undefined&&card>goal*.7?card:mid,want=parts[this.at]*Math.sqrt(Math.max(.2,(goal*.94-3)/(Math.max(work,goal)-3)))
    let to=this.at+1;while(to<parts.length-1&&parts[to]>want)to++
    this.before=mid;this.from=this.at;this.points(to,ms);return
   }
