@@ -60,7 +60,7 @@ export function ownGlove(name:GloveKind,colour?:readonly [number,number,number])
      // Knit: columns of small loops, each a pair of leaning stitches.
      float f_=1.-smoothstep(.9,2.6,px);vec2 w_=at_*vec2(300.,235.);w_+=.10*vec2(vx_(w_*.31),vx_(w_*.31+9.));float c2_=fract(w_.x)-.5,lean_=fract(w_.y+abs(c2_)*.9);
      r_+=f_*.42*(1.-sewn_)*vec2(-sin(6.2832*c2_*2.)*.8,cos(6.2832*lean_));diffuseColor.rgb*=1.-f_*.42*(1.-sewn_)*max(1.-smoothstep(.0,.18,abs(c2_)),smoothstep(.36,.5,abs(c2_)));`:`
-     float f_=1.-smoothstep(.35,1.1,px);vec2 w_=at_*900.;w_+=.35*vec2(vx_(w_*.4),vx_(w_*.4+7.));vec3 e_=net_(w_)*f_*(1.-sewn_)*(1.-.55*taut_);
+     float f_=1.-smoothstep(.7,2.,px);vec2 w_=at_*820.;w_+=.35*vec2(vx_(w_*.4),vx_(w_*.4+7.));vec3 e_=net_(w_)*f_*(1.-sewn_)*(1.-.55*taut_);
      r_+=.11*e_.xy;roughnessFactor+=.06*e_.z;diffuseColor.rgb*=1.-.10*e_.z;`}
      // Where the hand is shut the inside of a joint lies in soft folds.
      r_+=fold_*.22*vec2(vx_(at_*330.)-.5,vx_(at_*330.+17.)-.5);
@@ -71,7 +71,7 @@ export function ownGlove(name:GloveKind,colour?:readonly [number,number,number])
      // ${knit?'Fluff':'The finish'} that catches light along the outline.
      float nv_=clamp(dot(normal,geometryViewDir),0.,1.);vec3 all_=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;reflectedLight.indirectDiffuse+=all_*pow(1.-nv_,${knit?'2.6':'4.'})*${knit?'1.3':'.5'};}`)
  }
- m.customProgramCacheKey=()=>'own-glove-4-'+name
+ m.customProgramCacheKey=()=>'own-glove-5-'+name
  return {material:m as T.Material,thick:k.thick,
   state(bends:ArrayLike<number>,strength:number){flex.value.set(bends);grip.value=strength},
   dust(x:number){dust.value=x},
