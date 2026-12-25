@@ -261,7 +261,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
      // Where it is thick one sees hair and no longer skin, combed back. The sky was taken from it by locks that are no longer there, and it stood round the ear like a plate.
      // Its edge is made of locks too, or it stands on the temple as if cut out of paper. The hollow of the ear is no hair.
-     float comb_=body.y*2600.+body.x*700.,lock_=sin(comb_)*sin(comb_*.37+body.x*900.),thick_=smoothstep(.25,.75,scalp_+.25*lock_)*max(smoothstep(.004,.012,body.y),max(smoothstep(-.108,-.116,body.x),smoothstep(-.072,-.068,body.x)));if(thick_>0.){albedo_=mix(albedo_,mane_*(1.45+.55*lock_),thick_);open2_=max(open2_,.66*thick_);}}
+     float comb_=body.y*2600.+body.x*700.,lock_=sin(comb_)*sin(comb_*.37+body.x*900.),thick_=smoothstep(.25,.75,scalp_+.25*lock_)*max(smoothstep(.004,.012,body.y),max(smoothstep(-.108,-.116,body.x),smoothstep(-.072,-.068,body.x)));if(thick_>0.){albedo_=mix(albedo_,mane_*(2.1+.9*lock_),thick_);open2_=max(open2_,.66*thick_);}}
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*(1.-scalp_)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
@@ -357,6 +357,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-85'
+ m.customProgramCacheKey=()=>'living-skin-87'
  return m
 }
