@@ -77,8 +77,8 @@ for(let site=0;site<stops.length;site++){
 console.log(n);console.table(out)
 console.table(screens)
 assert(n>40000 && out[0].any>500)
-// The head and the rider are never behind a rail. The chest is for 12 of 135 000 pictures,
-// it was fewer than 10 before Paris and Geneva had courses of their own.
-assert(!out[1].head && !out[1].rider && out[1].any<15 && !out[1].near)
+// The head and the rider are never behind a rail. The chest is for 15 of 133 000 pictures,
+// it was 12 before four courses of Geneva got more room behind the finish.
+assert(!out[1].head && !out[1].rider && out[1].any<16 && !out[1].near)
 assert(out[1].delta<.14)
 for(const screen of screens)assert(screen.x<1&&screen.y<1)
