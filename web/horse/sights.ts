@@ -6,6 +6,7 @@
 // behind him. Everything follows from the clock and the place where he is: a seek finds the same look.
 import type {Course} from '../../content/courses'
 import {St} from '../../content/ride-events'
+import {floorOf} from '../../content/small'
 import {entryOf} from '../arena/entry'
 import {clip} from '../mesh'
 
@@ -13,16 +14,16 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const die=(a:number,b:number)=>{const x=Math.sin(a*12.9898+b*78.233+6.3)*43758.5453;return x-Math.floor(x)}
 // far: from how many metres on it is worth a look. every: seconds from one stir to the next, long: how long it takes.
 export type Sight={x:number,v:number,kind:'fence'|'gate'|'people',of:number,far:number,every:number,long:number}
-// The boards stand here, half the ring across and along.
-const boards=[41,56]
 const made=new WeakMap<Course,readonly Sight[]>()
 export function sightsOf(c:Course):readonly Sight[]{
  if(c.mode!==0&&c.mode!==3||c.home)return []
  let list=made.get(c);if(list)return list
  const all:Sight[]=[];c.g.forEach((g,i)=>{if(g.k)for(const side of [-1,1]){const w=g.w/2+.4;all.push({x:g.p[0]+side*w*g.d[1],v:g.p[1]-side*w*g.d[0],kind:'fence',of:i,far:13,every:6.3,long:2.6})}})
- if(c.circuit)all.push({x:entryOf(c),v:-boards[1]-2,kind:'gate',of:-1,far:34,every:9.7,long:4.2})
- const [a,b]=boards;for(let x=-a+5;x<a;x+=7.5)for(const v of [-b,b])all.push({x,v,kind:'people',of:-1,far:21,every:8.3,long:3})
- for(let v=-b+6;v<b;v+=7.5)for(const x of [-a,a])all.push({x,v,kind:'people',of:-1,far:21,every:8.3,long:3})
+ // The boards stand where this place has them: the ring under the glass of Paris is hardly half as wide as others.
+ const {half,north,south}=floorOf(c),a=half+1,up=north+1,down=-south-1
+ if(c.circuit)all.push({x:entryOf(c),v:down-2,kind:'gate',of:-1,far:34,every:9.7,long:4.2})
+ for(let x=-a+5;x<a;x+=7.5)for(const v of [down,up])all.push({x,v,kind:'people',of:-1,far:21,every:8.3,long:3})
+ for(let v=down+6;v<up;v+=7.5)for(const x of [-a,a])all.push({x,v,kind:'people',of:-1,far:21,every:8.3,long:3})
  made.set(c,list=all);return list
 }
 // How hard he looks, 0 to 1, and where to: radians from straight ahead, left above nought.

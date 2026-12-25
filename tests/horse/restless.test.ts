@@ -3,6 +3,7 @@
 // in any joint. Seen at every tick, since a jump of one tick is what the eye catches.
 import assert from 'node:assert/strict'
 import {coursesAt} from '../../content/circuit'
+import {floorOf} from '../../content/small'
 import {St,stateSize} from '../../content/ride-events'
 import {afterwards} from '../../web/horse/afterwards'
 import {follow,type Way} from '../../web/horse/life'
@@ -45,10 +46,12 @@ assert(feet[5]>feet[2]&&feet[2]>feet[1]&&feet[1]>feet[3],'by their character: '+
 
 // ---- What he looks at -------------------------------------------------------------
 {const all=sightsOf(c);assert(all.some(q=>q.kind==='gate')&&all.some(q=>q.kind==='people')&&all.filter(q=>q.kind==='fence').length>=20)
+ assert(all.every(q=>q.kind==='fence'||Math.abs(q.x)<floorOf(c).half+2),'people stand outside of the hall')
  assert.equal(sightsOf({...c,mode:1}).length,0,'in the dressage court nobody gives him anything to look at');assert.equal(sightsOf({...c,mode:2}).length,0)
  const s=standing(),times=[0,0,0,0,0,0]
  // Round and round the ring in the middle of the track, another fence before him every ten seconds.
- const round=(t:number)=>{const a=t*.12;s[1]=26*Math.sin(a);s[2]=-38*Math.cos(a);s[3]=Math.atan2(26*Math.cos(a),38*Math.sin(a));s[24]=1+Math.floor(t/10)%18}
+ const {half,north,south}=floorOf(c),A=half-7,B=(north+south)/2-12,mid=(north-south)/2
+ const round=(t:number)=>{const a=t*.12;s[1]=A*Math.sin(a);s[2]=mid-B*Math.cos(a);s[3]=Math.atan2(A*Math.cos(a),B*Math.sin(a));s[24]=1+Math.floor(t/10)%18}
  for(let h=0;h<6;h++){
   for(let t=0,on=false,last=0;t<60;t+=1/30){
    round(t);const q=sight(c,s,t,h,styles[h].look);assert(q.on>=0&&q.on<=1&&(q.on<.1||Math.abs(q.to)<2.3),`${q.on} ${q.to}`)
