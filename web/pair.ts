@@ -175,7 +175,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // stride is held, so the wave fades there and comes back over the landing.
   // Up a bank he is off again a fifth of a second after he has landed. What had come back of his canter by then goes into the air
   // with him, and what the landing had still bent runs out there. It all came and went in one tick, and the croup fell by 12 cm.
-  const stood=air?way.stood??Infinity:Infinity,rested=related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood,back=(span:number)=>ease(clip(rested/span))
+  // It goes on coming back there for a moment, while the flight already takes it away: to stop short in that tick was a jerk of 2 cm.
+  const stood=air?way.stood??Infinity:Infinity,rested=related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood,back=(span:number)=>ease(clip((rested+(revision<26?0:fly*s[43]))/span))
   const stay=air?(1-ease(clip(arc/.155)))*back(.32):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42))
   const {asked,stop:refusing,ran,left,held}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),steps=parts(s,revision,phase,stride),wave=summed(steps,q=>trunkWave(q.phase+mood.late,q.gaits,active*stay,astride,revision))
   // What only the canter has goes by the gait and not by the speed. Up to 22 the two are the same.
