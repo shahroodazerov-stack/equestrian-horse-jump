@@ -26,11 +26,21 @@ function poles(list:P[],a:At,b:At){
  for(const [u,v] of list){const dx=u-a[0],dz=-v-a[2],d=hypot(dx,dz);if(d>long+1)continue;const off=Math.abs(Math.atan2(dx*z-dz*x,dx*x+dz*z));if(off<wide+.15/max(.5,d))n+=min(3,8/max(1,d))}
  return n
 }
+// The outer one of each pair is a board with a word on it (web/arena/ring-line.ts), up to a metre and a
+// half wide with the frame round it, and nobody looks through that. No lens stands in one, and none has
+// one between itself and the pair: how many metres are free beside it, or above it.
+const broad=1,high=2.2
+export const boards=(c:Course):P[]=>posts(c).filter((_,i)=>i%2===1)
+export function clears(list:readonly P[],a:At,b:At){
+ const x=b[0]-a[0],z=b[2]-a[2],long=x*x+z*z||1;let out=9
+ for(const [u,v] of list){const t=max(0,min(1,((u-a[0])*x-(v+a[2])*z)/long)),side=hypot(a[0]+x*t-u,a[2]+z*t+v)-broad;out=min(out,t?max(side,a[1]+(b[1]-a[1])*t-high):side)}
+ return out
+}
 type Found={at:At,room:number}
 // `see` has to be free. What lies around it, `near`, only makes a place better or worse.
 function best(c:Course,list:[At,number][],see:At[],need=.35,near:At[]=[]):Found{
- const thin=posts(c),to=see[see.length>>1];let out:Found={at:list[0][0],room:-9},least=Infinity
- for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>sight(c,at,q))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around))+poles(thin,at,to);if(cost<least){least=cost;out={at,room:r}}}
+ const thin=posts(c),solid=boards(c),to=see[see.length>>1];let out:Found={at:list[0][0],room:-9},least=Infinity
+ for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>min(sight(c,at,q),clears(solid,at,q)))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around))+poles(thin,at,to);if(cost<least){least=cost;out={at,room:r}}}
  return out
 }
 const inside=(p:At)=>abs(p[0])<42&&abs(p[2])<57.5
@@ -56,13 +66,13 @@ export function setOf(c:Course,side:Side):Set{
  const out:Way={from:[entryOf(c),-52.5],yaw:PI},horse=[-1.2,.3,1.4].map(a=>eyeAt(slot,a,0,1.5))
  const alone=best(c,list(slot,[17,20,14,23,12,26],[-6,6,-9,9,-3,3,-12,12,-16,16],[1.8,2.4,3.2,4.4,6],(a,l,u)=>.10*abs(a-17)+.05*abs(abs(l)-6)+.35*(u-1.8)),horse,.6,[-3.2,-1.6,0,1.6,3.2].flatMap(k=>[eyeAt(slot,.2,k,.4),eyeAt(slot,.2,k,1.6)]))
  const face=best(c,list(slot,[3.7,3.3,4.1,2.9,2.6],[-1.9,-1.5,-2.3,-2.7,-1.1,-.6,0],[1.55,1.75,2.05,2.4],(a,l)=>abs(a-3.7)+abs(l+1.9)),[eyeAt(slot,1.5,.2,1.6)],.05)
- const saddle=best(c,list(slot,[3.6,4.6,2.6,5.6,1.6,6.6],[6.2,5.4,7,4.8,8,4.2],[1.6,1.95,2.5,3.2],(a,l,u)=>.3*abs(a-3.6)+.3*abs(l-6.2)+(u-1.6)),[...horse,eyeAt(slot,0,1,1.3)],.15)
- const rug=best(c,list(slot,[-1.9,-1.2,-2.7,-.4,.5,1.4],[5.4,4.8,6.2,4.2,7.2],[1.6,1.9,2.4],(a,l,u)=>.4*abs(a+1.9)+.3*abs(l-5.4)+(u-1.6)),horse,.15)
+ const saddle=best(c,list(slot,[3.6,4.6,2.6,5.6,1.6,6.6],[6.2,5.4,7,4.8,8,4.2,3.4],[1.6,1.95,2.5,3.2],(a,l,u)=>.3*abs(a-3.6)+.3*abs(l-6.2)+(u-1.6)),[...horse,eyeAt(slot,0,1,1.3)],.15)
+ const rug=best(c,list(slot,[-1.9,-1.2,-2.7,-.4,.5,1.4,3.6,4.6],[5.4,4.8,6.2,4.2,7.2,3.4],[1.6,1.9,2.4],(a,l,u)=>.4*abs(a+1.9)+.3*abs(l-5.4)+(u-1.6)),horse,.15)
  // The lens there has to see all of it. If it cannot, they walk somewhere else.
  let walk=ways[0].way,tripod:Found={at:[0,2,0],room:-9},least=Infinity
  for(const {way,cost} of ways.filter((w,i)=>!ways.slice(0,i).some(o=>abs(o.mid-w.mid)<6)).slice(0,6)){
   const mid:Stand={at:beside(way.from,way.yaw,pace*3.6,0),yaw:way.yaw},seen=[0,.5,1].map(t=>on(way,-3+t*(pace*6.5+4)))
-  const f=best(c,list(mid,[1,3,-1,5,-3,7,-5,9,-8,11],[17,14.5,20,12,23,10,26,8],[1.5,2.0,2.8,3.8,5,7],(a,l,u)=>.12*abs(a-1.5)+.12*abs(l-17)+.7*(u-1.5)),seen),all=cost+30*max(0,.35-f.room)
+  const f=best(c,list(mid,[1,3,-1,5,-3,7,-5,9,-8,11],[17,14.5,20,12,23,10,26,8,6.5],[1.5,2.0,2.8,3.8,5,7],(a,l,u)=>.12*abs(a-1.5)+.12*abs(l-17)+.7*(u-1.5)),seen),all=cost+30*max(0,.35-f.room)
   if(all<least){least=all;walk=way;tripod=f}if(all<1)break
  }
  const last=best(c,[1.2,0,-1.2,2.4,-2.4,3.8,-3.8].flatMap(x=>[42,39,45,36].flatMap(z=>[1.55,2.1,2.8].map((u):[At,number]=>[[out.from[0]+x,u,z],.4*abs(x-1.2)+.25*abs(z-42)+(u-1.55)]))),[on(out,0),on(out,8),on(out,14)],.2)

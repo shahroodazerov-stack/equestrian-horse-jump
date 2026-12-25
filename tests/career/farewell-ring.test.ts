@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {plant} from '../show/planted'
 import {rests,strideFor} from '../../web/career/last/body'
-import {cuts,lasts,lens,setOf,type Name} from '../../web/career/last/shots'
+import {boards,clears,cuts,lasts,lens,setOf,type Name} from '../../web/career/last/shots'
 // All courses of all places take two minutes. Each place comes with four of them, and ALL=1
 // takes the rest as well.
 const rings=stops.flatMap((s,i)=>coursesAt(i).flatMap((_,k)=>{if(!process.env.ALL&&k%3!==i%3)return [];const c=visit(coursesAt(i)[k],i,0,s.sand,false,false);return c.mode!==0&&c.mode!==3||c.land?[]:[1,-1].map(side=>({name:`${s.city} ${k} ${side}`,c,side:side as 1|-1}))}))
@@ -18,6 +18,22 @@ test('every ring has a place for the farewell and a free view of it',()=>{
   assert.ok(Math.abs(q.walk.from[0])<42&&Math.abs(q.walk.from[0])>32,name+', the walk is beside the boards')
  }
  assert.deepEqual(tight,[]);assert.ok(blind.length<=rings.length*.02,'The stage walks with them there: '+blind.join('; '))
+})
+// The finish of Doha stood exactly where the last lens stands, so its board filled the picture.
+test('no lens stands in a board of the start or the finish, or has one before the horse',()=>{
+ const doha=stops.findIndex(s=>s.city==='Doha'),bad:string[]=[]
+ const own=coursesAt(doha).flatMap((o,k)=>{const c=visit(o,doha,0,stops[doha].sand,false,false);return (c.mode===0||c.mode===3)&&!c.land?[{name:'Doha '+k,c,side:1 as const}]:[]})
+ assert.ok(own.length>4)
+ for(const {name,c,side} of [...rings.filter(r=>r.side===1),...own]){
+  plant(c);const q=setOf(c,side),list=boards(c);assert.ok(list.length>=2,name)
+  for(const [shot,at] of Object.entries(q.eyes) as [Name,typeof q.eyes.gate][]){
+   if(shot==='beside')continue
+   const near=Math.min(...list.map(([u,v])=>Math.hypot(u-at[0],v+at[2])));if(near<1.2)bad.push(`${name}, ${shot}: a board at ${near.toFixed(2)} m`)
+  }
+  // The last picture in full: the way out from the first step to the last, at the height of their backs.
+  for(const d of [0,8,14]){const room=clears(list,q.eyes.gate,[q.out.from[0],1.5,-(q.out.from[1]-d)]);if(room<0)bad.push(`${name}, gate after ${d} m: ${room.toFixed(2)} m`)}
+ }
+ assert.deepEqual(bad,[])
 })
 test('the lens never leaves the ring or looks from the ground',()=>{
  for(const {name,c,side} of rings.filter((_,i)=>i%7===0)){
