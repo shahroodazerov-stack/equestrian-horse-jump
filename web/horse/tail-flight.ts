@@ -18,9 +18,9 @@ const big=[
 ]
 const quiet=[-.50,-1.05,-1.25,-1.32]
 // Each hank has the air under it in its own way: how high, how late in seconds and how far out it flies.
-const air_=[[0,0,0],[.30,.020,-.8],[1,.034,-.45],[.42,.010,.75],[-.40,.040,1],[-1.05,.016,.35],[-.55,.046,-.95]] as const
+const air_=[[0,0,0],[.30,.020,-.8],[.88,.034,-.45],[.58,.010,.75],[-.36,.040,1],[-1.05,.016,.35],[-.62,.046,-.95]] as const
 
-export type Over={on:number,open:number,press:number,size:number,at(f:number,late?:number):number,t:number}
+export type Over={on:number,open:number,press:number,size:number,at(f:number,late?:number):number,t:number,middle?:number[]}
 type Him={drive:number,carriage:number,flag:number,wet:number}
 // touch: seconds since the forefeet came down, below nought in the air. flight: how long the whole jump takes.
 export function flight(touch:number,flight:number,prepare:number,t:number,{drive,carriage,flag,wet}:Him):Over|undefined{
@@ -47,10 +47,11 @@ export function flight(touch:number,flight:number,prepare:number,t:number,{drive
 export function fanned(o:Over,hank:number,own:number,pitch:number,long:number,points:number,to:Float32Array,at:number){
  const [up,late,side]=air_[hank],beat=hanks[hank].beat,step=long/(points-1);let x=0,y=0
  to[at]=to[at+1]=to[at+2]=0
+ const middle=o.middle??=Array.from({length:points-1},(_,i)=>o.at(.185+.815*(i+.5)/(points-1)))
  for(let j=1;j<points;j++){
-  const u=(j-.5)/(points-1),f=.185+.815*u,mid=o.at(f)+pitch,wave=o.on*u*(.15*Math.sin(12*o.t-5.2*u+2.3*beat)+.10*Math.sin(19*o.t-8*u+5*own))
+  const u=(j-.5)/(points-1),f=.185+.815*u,mid=middle[j-1]+pitch,wave=o.on*u*(.15*Math.sin(12*o.t-5.2*u+2.3*beat)+.10*Math.sin(19*o.t-8*u+5*own))
   // It leaves the others soon, and then its own weight bends it down like them: a fan of bows and not of rays.
-  const parts=ease(u/.32)*(1-.62*u),g=mid+(o.at(f,.6*late+.02*own)-o.at(f))*o.on+o.open*parts*(.56*up+.32*own)+wave
+  const parts=ease(u/.32)*(1-.62*u),g=mid+(o.at(f,.6*late+.02*own)-middle[j-1])*o.on+o.open*parts*(.50*up+.27*own)+wave
   x+=step*(Math.cos(mid)-Math.cos(g));y+=step*(Math.sin(g)-Math.sin(mid))
   const v=j/(points-1);to[at+3*j]=x;to[at+3*j+1]=y
   to[at+3*j+2]=o.open*v**1.5*(.15*side+.07*own)+.018*o.on*v*Math.sin(11*o.t-3.6*v+beat*3+2*own)

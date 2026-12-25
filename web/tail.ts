@@ -251,8 +251,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   // The ropes know nothing of the flight and hang. What lies round the core has to turn up with it, or a tail that flies is as flat as a board.
   const fly=over?.on??0,ajar=over?.open??0
-  for(let j=from;j<=fine;j++){
-   const a=Math.max(from,j-2),b=Math.min(fine,j+2),A=guide[a],B=guide[b],by=fly?fly*T.MathUtils.euclideanModulo(Math.atan2(B.y-A.y,B.x-A.x)-Math.atan2(laid[3*b+1]-laid[3*a+1],laid[3*b]-laid[3*a])+Math.PI,2*Math.PI)-fly*Math.PI:0
+  if(fly)for(let j=from;j<=fine;j++){
+   const a=Math.max(from,j-2),b=Math.min(fine,j+2),A=guide[a],B=guide[b],by=fly*T.MathUtils.euclideanModulo(Math.atan2(B.y-A.y,B.x-A.x)-Math.atan2(laid[3*b+1]-laid[3*a+1],laid[3*b]-laid[3*a])+Math.PI,2*Math.PI)-fly*Math.PI
    rolls[2*j]=Math.cos(by);rolls[2*j+1]=Math.sin(by)
   }
   // Every bundle hangs between its two ropes, where they were a moment ago, and the longer ago the
@@ -280,10 +280,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // Over a fence every wisp flies on its own line. How far each is from the middle was worked out seen from the ground.
   // The single ropes jerk when the dock is thrown about, and the picture showed every one of them. So in the air a wisp takes its
   // place round the middle from the table alone.
-  if(over)strung.forEach(({hank},c)=>{
+  if(over&&fly)strung.forEach(({hank},c)=>{
    const to=3*points*c,G=middles[hank];fanned(over,hank,wilful[c],pitch,long*LONG,points,away_,to)
-   if(fly)for(let j=1;j<points;j++){
-    const i=Math.min(fine-1,Math.round(s+j/last*(fine*long))),A=guide[i-1],B=guide[i+1],dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,k=gather[j]*(1-.50*ajar),w=fly*.052*wideAt[j]*(1+.5*ajar),x=w*(clumps[c].x+(G.x-clumps[c].x)*k),z=w*(clumps[c].z+(G.z-clumps[c].z)*k),m=to+3*j
+   for(let j=1;j<points;j++){
+    const i=Math.min(fine-1,Math.round(s+j/last*(fine*long))),A=guide[i-1],B=guide[i+1],dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,k=gather[j]*(1-.38*ajar),w=fly*.052*wideAt[j]*(1+.5*ajar),x=w*(clumps[c].x+(G.x-clumps[c].x)*k),z=w*(clumps[c].z+(G.z-clumps[c].z)*k),m=to+3*j
     away_[m]+=x*dy/l;away_[m+1]-=x*dx/l;away_[m+2]+=z
    }
   })
@@ -291,10 +291,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   strung.forEach(({hank},c)=>{
    const line=stretch*c
    // Down there the wisps of a hank hold together.
-   for(let j=0;j<points;j++){const k=(gather[j]+(.97*ease((j/(points-1)-.04)/.34)-gather[j])*strings_)*(1-.50*ajar);for(let q=0;q<3;q++){const to=3*(points*c+j)+q;hung_[to]+=(whole[3*(points*hank+j)+q]-hung_[to])*k}}
+   for(let j=0;j<points;j++){const k=(gather[j]+(.97*ease((j/(points-1)-.04)/.34)-gather[j])*strings_)*(1-.38*ajar);for(let q=0;q<3;q++){const to=3*(points*c+j)+q;hung_[to]+=(whole[3*(points*hank+j)+q]-hung_[to])*k}}
    for(let m=0;m<3*from;m++)spun[line+m]=middle[m]
-   curve(hung_,3*points*c,(j,x,y,z)=>{const w=ropedAt[j]*(1-fly),m=3*j,to=line+m,dx=x-laid[m],dy=y-laid[m+1],co=rolls[2*j],si=rolls[2*j+1];spun[to]=middle[m]+w*(co*dx-si*dy);spun[to+1]=middle[m+1]+w*(si*dx+co*dy);spun[to+2]=middle[m+2]+w*(z-laid[m+2])})
-   if(over)curve(away_,3*points*c,(j,x,y,z)=>{const to=line+3*j;spun[to]+=x;spun[to+1]+=y;spun[to+2]+=z})
+   curve(hung_,3*points*c,(j,x,y,z)=>{const w=ropedAt[j]*(1-fly),m=3*j,to=line+m,dx=x-laid[m],dy=y-laid[m+1],co=fly?rolls[2*j]:1,si=fly?rolls[2*j+1]:0;spun[to]=middle[m]+w*(co*dx-si*dy);spun[to+1]=middle[m+1]+w*(si*dx+co*dy);spun[to+2]=middle[m+2]+w*(z-laid[m+2])})
+   if(fly)curve(away_,3*points*c,(j,x,y,z)=>{const to=line+3*j;spun[to]+=x;spun[to+1]+=y;spun[to+2]+=z})
   })
  }
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number,still?:number}=quietly,gait:Gaits=gaits(speed),turning=0,calmed=false){
@@ -501,7 +501,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const c0=A(4.2*t),s0=B(4.2*t),c1=A(10*t),s1=B(10*t),c2=A(3.7*t),s2=B(3.7*t),c3=A(9*t),s3=B(9*t),c4=A(7.1*t),s4=B(7.1*t),c5=A(11.3*t),s5=B(11.3*t)
   const open_=.62*(mood.open??0),gale=.30*drive*drive,fans=low?5.2:2.6,bursts=low?2.2:1.5,soaked=ease((wet-.15)/.6),damp=.93*soaked,cling_=.74*wet,held_=.50*mood.clamp,trails=strings?0:clip((k-.03)*2.4),step_=1.1/n,keeps=1-.9/n,air0=.25+.75*drive,air1=.4*drive,stirs=drive*(strings?.5:1)
   // In the air the hair stands off the dock as well, and the strands of a wisp come apart.
-  const ajar=over_?.open??0,puffs=.60*ajar,frays=.75*ajar
+  const ajar=over_?.open??0,puffs=.60*ajar,frays=.45*ajar
   const sx=back+DX,sy=rise+DY,[h0,h1]=hocks,h0x=h0.x,h0y=h0.y,h1x=h1.x,h1y=h1.y
   for(let j=0;j<=fine;j++){const a=frames[j],u=a.normal,b=a.binormal,m=9*j;cross_[m]=u.x;cross_[m+1]=u.y;cross_[m+2]=u.z;cross_[m+3]=b.x;cross_[m+4]=b.y;cross_[m+5]=b.z;cross_[m+6]=a.fan;cross_[m+7]=a.drift;cross_[m+8]=a.burst;guide[j].toArray(middle,3*j)}
   if(!strings)bundles.forEach(({line},b)=>line.forEach((p,j)=>p.toArray(spun,stretch*b+3*j)))
