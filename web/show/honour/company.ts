@@ -104,7 +104,8 @@ export const ready=()=>MeshoptSimplifier.ready
 // `drop` may be told what to do with the materials, for whoever still wants their shaders.
 export type Friend={actor:Actor,drop:(material?:(m:T.Material)=>void)=>void}
 export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false):Friend{
- const look=who.pair===undefined?looksOf(who,taken,course.entry?.rider):{...lookOf(who.pair),build:builds[who.pair]}
+ const drawn=who.pair===undefined?looksOf(who,taken,course.entry?.rider):{...lookOf(who.pair),build:builds[who.pair]}
+ const look=close?{...drawn,rider:{...drawn.rider,near:true}}:drawn
  // Drawn over a course of nobody, or it would wear the coat of the player's career.
  const actor=withDetail(true,()=>pair(model,look.mount,course.mode,true,{...course,entry:undefined},false,look)),root=actor.root
  separate(root);short(root,close);subject(root);soakPair(root);const undo=light&&receiveLight(root,light)

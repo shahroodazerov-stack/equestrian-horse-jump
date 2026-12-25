@@ -63,6 +63,12 @@ for(const who of [0,1,2,3,4,5]){
  for(const [a,x] of Object.entries(felt)){assert(way(x,{})>2,a+' is too small: '+way(x,{}).toFixed(2));for(const [b,y] of Object.entries(felt))if(a!==b)assert(way(x,y)>3,`${a} looks like ${b}: ${way(x,y).toFixed(2)}`)}
  assert(felt.joy.grin!>.8&&felt.fear.wide!>.85&&felt.anger.browDownR!>.8&&felt.gone.down!>.7);assert(joy(9,who).jaw!<.15,'he shouts for ever')
 }
+// By day everybody rides with narrow eyes, at night nobody has to. A mouth that breathes between two fences is open a finger wide.
+for(const who of [0,1,2,3,4,5]){
+ const at=(night:boolean)=>faceAt({events:[],c:{...schooling,night},version:22},300,state(300,{1:schooling.g[first].p[0]-60}),who),day=at(false),dark=at(true)
+ assert(sum(day,'cheekL','cheekR','browDownL','browDownR')-sum(dark,'cheekL','cheekR','browDownL','browDownR')>.5,'round eyes in the sun');assert(day.close<.2,'eyes shut in the sun '+day.close);
+ let open=0;for(let n=300;n<900;n+=6)open=Math.max(open,faceAt({events:[],c:schooling,version:22},n,state(n,{1:schooling.g[first].p[0]-90}),who).jaw);assert(open>.045&&open<.14,'the mouth on a long way '+open)
+}
 // A round with one refusal is not clear, and its rider does not grin.
 {const scene={events:cases['a round with faults'].map((e,i)=>({...e,tick:570+30*i})) as Scene['events'],c:schooling,version:22};assert.equal(endOf(scene,900,state(900)).clean,false);assert(faceAt(scene,900,state(900),0).grin<.01)}
 // The hand: begins and ends at the rein, two or three pats or one stroke, never into the neck.
