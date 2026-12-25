@@ -59,7 +59,7 @@ function dressed(material:Loose['material']):Taught{
     earth_=mix(earth_,diffuseColor.rgb*vec3(.80,.70,.55),smoothstep(.13,.27,light_));
     diffuseColor.rgb=mix(diffuseColor.rgb,earth_,clamp(shows_*.92+cake_*.15,0.,.86));
     // Scales of the skin, light and very small, where the brush has brought them up.
-    diffuseColor.rgb+=vec3(.20,.165,.125)*smoothstep(.80,.93,dn_(dustAt*vec3(610.,560.,610.)))*(1.-far_)*smoothstep(.06,.30,dust_)*(1.-cake_)*.55;
+    diffuseColor.rgb+=vec3(.20,.165,.125)*smoothstep(.83,.96,dn_(dustAt*vec3(610.,560.,610.)))*(1.-far_)*smoothstep(.06,.30,dust_)*(1.-cake_)*.30;
     // Brushed the wrong way the roots show, and they are darker and duller.
     diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
     // Clean and laid flat, the coat is deeper in colour than on the tray.

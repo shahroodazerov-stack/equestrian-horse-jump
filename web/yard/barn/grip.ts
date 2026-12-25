@@ -109,9 +109,9 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     // Not under the other arm.
     to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.150-slack)return 9
     // In the picture, as far as that can be, with some of the wrist.
-    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.62))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
+    at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.66))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
     const far=h.at.distanceTo(shoulderAt(camera,-1,h.at,shoulder));if(far>.70+slack)return 9
-    return h.at.distanceTo(go(near,-aside,-low,out))+.35*(1-faces)+1.2*Math.max(0,far-.52)+1.5*out_+(h.region==='face'?.05:0)
+    return h.at.distanceTo(go(near,wide<1?-.12:-aside,wide<1?-.27:-low,out))+.35*(1-faces)+1.2*Math.max(0,far-.52)+1.5*out_+(h.region==='face'?.05:0)
    }
    // The whole hand must find room there, not only the middle of the palm.
    const holds=(h:Hit,wide=.062)=>[[.01,.112],[-wide,.075],[-wide,.02],[.045,.06],...(h.region==='face'?[[.055,.105],[.080,.02],[.05,-.03],[-.03,.125]]:[])].every(([a,b])=>{const q=cast(go(h.at,a,b,o.to));return !!q&&q.region!=='poll'&&(q.region!=='face'||h.region==='face')&&Math.abs(o.to.subVectors(q.at,h.at).dot(h.normal))<.050&&q.normal.dot(h.normal)>.55})
@@ -122,7 +122,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    o.seek-=dt;let lies=o.on>.02?cast(o.held):undefined;const bad=o.u>=1?against(lies,true)>=9:o.on<=.02;o.lost=bad&&o.on>.02?o.lost+dt:0
    if(near&&bad&&o.seek<=0&&(o.u>=1||o.on<=.02)){
     o.seek=.18;const found:[number,Hit][]=[]
-    for(const a of [-.38,-.30,-.23,-.13,0])for(const b of [.16,.04,-.07,-.19,-.31,-.42]){const h=cast(go(near,a,b,o.want)),c=against(h,false);if(c<9)found.push([c,h!])}
+    for(const a of wide<1?[-.19,-.14,-.09,-.03,.04]:[-.38,-.30,-.23,-.13,0])for(const b of wide<1?[.30,.25,.20,-.21,-.27,-.33,-.40]:[.16,.04,-.07,-.19,-.31,-.42]){const h=cast(go(near,a,b,o.want)),c=against(h,false);if(c<9)found.push([c,h!])}
     found.sort((a,b)=>a[0]-b[0]);const best=(found.slice(0,9).find(([,h])=>holds(h))??found.slice(0,5).find(([,h])=>holds(h,.035)))?.[1]
     if(best){const first=o.on<=.02;o.from.copy(first?best.at:o.held);o.goal.copy(best.at);o.u=first?1:0;o.held.copy(o.from);o.tied=false;if(first)o.on=.021;lies=cast(o.held)}
    }

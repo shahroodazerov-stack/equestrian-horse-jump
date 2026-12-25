@@ -51,7 +51,7 @@ const material=(k:Cloth)=>{let m=kept.get(k);if(!m){m=k==='wool'?wool():quilt();
 
 // The hem is turned in: from inside the sleeve round the edge to the outside. How far
 // along the arm and how far from the outer side.
-const lip=[[.016,-.0078],[.0022,-.0066],[-.0014,-.0034]] as const
+const lip=[[.055,-.0130],[.0022,-.0066],[-.0014,-.0034]] as const
 export const bones={upper:.295,fore:.245}
 // How the cloth lies. tools/assets/yard/sleeve-folds.mjs has put a tube of cloth on an arm and bent
 // the elbow: for four bends it says of every point how far along, towards the crook of the elbow
@@ -122,7 +122,7 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1){
      // Whatever looks down hangs a little lower.
      const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
      const v=3*(i*(ring+1)+j);P3[v]=o.x+d.x*x+N.x*y+B.x*z;P3[v+1]=o.y+d.y*x+N.y*y+B.y*z;P3[v+2]=o.z+d.z*x+N.z*y+B.z*z
-     const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.04,.22,.70][i]:mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
+     const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
     }
    }
    for(let i=0;i<=rows;i++){
