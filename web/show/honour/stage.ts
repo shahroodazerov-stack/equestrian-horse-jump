@@ -22,6 +22,7 @@ import {onScreen} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {rider} from '../../interface/names'
 import {firstView} from '../../present'
+import {honourLight} from '../../light/palace'
 import {onVenue} from '../../venue/parts'
 import {contactShadows} from '../../venue/shade'
 import {through} from '../replay/film'
@@ -257,7 +258,7 @@ onScreen('honour',{open:go,frame(now,dt){
  // The bars have to be closed before anything takes time behind them. Without them the
  // last picture of the round stands still until the first one of these is there.
  if(closing()&&!closed()||w.painted++<1)return
- if(w.cut<0){if(!able||build(w))return;w.cut=0;if(!closing())plate(w)}
+ if(w.cut<0){if(!able||build(w))return;w.loose.push(honourLight(app.view.scene));w.cut=0;if(!closing())plate(w)}
  else{
   // A slow machine keeps to the clock on the wall. Everybody else never jumps.
   if(held||!canDraw()||w.cuts===still&&w.drawn&&w.at<lasts(still)-.1&&(w.at+=min(dt,.1),true))return
