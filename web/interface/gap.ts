@@ -19,9 +19,7 @@ import type {Line} from './strap'
 
 export type Leader={name:string,time:number,own?:boolean}
 type Chase={leader:Leader,posts:Post[],at:number[]}
-let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,at:{gate:number,by:number}|undefined
-// The same number for the commentary: behind the leader (+) or ahead (−) at this fence, if it was compared there.
-export const gapAt=(gate:number)=>at?.gate===gate?at.by:undefined
+let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1
 
 function leaderNow():Leader|undefined{
  const guest=guestIn(app.course);if(guest)return {name:guest.short,time:guest.time}
@@ -37,7 +35,7 @@ function leaderNow():Leader|undefined{
  return best&&{name:best.name,time:app.target}
 }
 export function openGap(run:Run){
- gap=at=undefined;taken=-1;chase=undefined
+ gap=undefined;taken=-1;chase=undefined
  if(run.replaying||run.judge||app.lessonAt>=0)return
  const leader=leaderNow()
  const guest=guestIn(run.course)
@@ -60,7 +58,7 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
   // A rail more than the leader has, and the time decides nothing.
-  if(his&&!run.s[27]){at={gate:e.index,by:Math.round((taken-his.at)*100)/100};gap={by:at.by,until:now+3000}}
+  if(his&&!run.s[27]){gap={by:Math.round((taken-his.at)*100)/100,until:now+3000};told={run,gate:e.index,by:gap.by}}
   taken=-1
  }
 }
@@ -70,3 +68,7 @@ export function gapLine(now=performance.now()):Line|undefined{
  if(gap.clock)return {tone,text:tr`To the time`,value:sign+Math.abs(by)+' s'}
  return {tone,text:chase!.leader.own?tr`To your best round`:tr`To ${rider(chase!.leader.name)}`,value:sign+Math.abs(by).toFixed(2)}
 }
+// The same number for the commentary: behind the leader (+) or ahead (−) at this fence, if it
+// was compared there in this round.
+let told:{run:Run,gate:number,by:number}|undefined
+export const gapAt=(gate:number)=>told&&told.run===app.run&&told.gate===gate?told.by:undefined
