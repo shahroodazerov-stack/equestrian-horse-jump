@@ -3,10 +3,18 @@
 // the two go side by side, a horse's width of air between them, and over a fence together
 // as pairs do. Along the way nothing is moved: what is seen to be ahead is ahead.
 import type {Course} from '../../content/courses'
+import {entryOf} from '../arena/entry'
 // Metres from one middle to the other, from which distance on, and to which.
 const apart=1.4,near=3.4,far=4.8
 // So far from the middle of a fence there is still rail under all four legs.
 const rail=1.45,speed=1.5
+// The leaf of the gate stands open into the ring as far as this, on the left as one rides in. Whoever
+// waits for the start with it at his right hand has the guest on his left, or it would be in the picture.
+const leaf={side:2.84,until:-48,near:3}
+const leaves=(c:Course,p:Pose,x:number,y:number)=>{
+ if(!c.circuit||p[2]>leaf.until)return false
+ const right=(entryOf(c)-leaf.side-p[1])*y-(-56-p[2])*x;return right>0&&right<leaf.near
+}
 export type Pose=ArrayLike<number>
 export function beside(){
  let hand=0,shift=0,last=-1
@@ -14,7 +22,7 @@ export function beside(){
  // right of the guest's way, `clear` says that the two are not in one place.
  return (c:Course,s:Pose,p:Pose):{by:number,clear:boolean}=>{
   const x=Math.sin(s[3]),y=Math.cos(s[3]),dx=s[1]-p[1],dy=s[2]-p[2],on=dx*x+dy*y,side=dx*y-dy*x
-  if(Math.abs(on)>far||Math.hypot(on,side)>far+2)hand=0;else if(!hand&&Math.abs(on)<near)hand=side<-.25?-1:1
+  if(Math.abs(on)>far||Math.hypot(on,side)>far+2)hand=0;else if(!hand&&Math.abs(on)<near)hand=side<-.25||side<.25&&leaves(c,p,x,y)?-1:1
   let want=hand&&hand*side<apart?hand*apart-side:0
   want=Math.max(-2.2,Math.min(2.2,want))
   for(const g of c.g)if(g.k){

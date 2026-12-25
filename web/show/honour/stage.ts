@@ -261,8 +261,9 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   const q=slots[0],s=t*cut(w).long,k=ease((s-lifts-.05)/.85),near=ease((s-2)/2.4),at=eyeAt(q,5.6+1.2*k,-3.3-.5*k,1.25-.30*k),to=eyeAt(q,.24-.10*k,-.02,1.98+.50*k);return {at,to,fov:lens(at,to,.60+.56*k-.10*near,(slim?.42:.95)+.5*k-.1*near),open:.03}
  }
  if(name==='salute'){
-  // From the right, where the arm goes down.
-  const at=eyeAt(slots[0],6.2,-3.3+.9*u,1.5),to=eyeAt(slots[0],-.75,.25,1.42);return {at,to,fov:lens(at,to,1.75,slim?2.5:3.7),open:.016}
+  // From the right, where the arm goes down. All three are whole in it, the winner right of the middle
+  // and the third left of it: an edge that cuts a horse in two is the first thing one sees.
+  const at=eyeAt(slots[0],6.2,-3.3+.9*u,1.5),to=eyeAt(slots[0],-.75,slim?.25:-.35,1.42);return {at,to,fov:lens(at,to,1.75,slim?2.5:3.9),open:.016}
  }
  if(name==='post'){
   // It goes with the first, lets him leave the picture, and has the others in it at the end.
