@@ -294,7 +294,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // snap swinging from it.
   const led=s.place==='yard',loosed=s.place==='aisle';hands.show(led||loosed);rope.mesh.visible=snap.visible=led||loosed;if(s.place!=='yard'&&s.place!=='aisle'){darkOwn();return}
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=wide;c.lookAt(lens.to);c.updateMatrixWorld();const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion)
-  const at0=fist(c);palm.copy(lens.from).add(cam(at0[0],at0[1]+.006*sin(s.sway*2)+(loosed?.022:0),at0[2]));hands.lit(own_[s.place].moon,own_[s.place].warm,meter);if(loosed){hangs();return}const far=ring.distanceTo(palm);if(far>feel.rope)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.24,far-feel.rope))
+  const at0=fist(c);palm.copy(lens.from).add(cam(at0[0],at0[1]+.006*sin(s.sway*2)+(loosed?.022:0),at0[2]));hands.lit(own_[s.place].moon,own_[s.place].warm,meter,loosed?1:0);if(loosed){hangs();return}const far=ring.distanceTo(palm);if(far>feel.rope)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.24,far-feel.rope))
   hands.turn(ring,palm,s.tight)
   const spare_=hands.lay(s.t,s.tight,0,s.sway);const at_=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
   const pull=p.subVectors(at_(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull);snap.matrix.compose(ring.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true

@@ -38,9 +38,9 @@ export function ropeHands(world:T.Object3D,camera:T.PerspectiveCamera,few=false,
   // comes from behind you: the moon over your left shoulder, and the light of the lamp off the wall and off him, from the
   // right and low. `open` is how far the lens is open for him: the eye gets used to it, and skin stays skin with a black
   // horse and with a white one.
-  lit(moon:number,warm:number,open:number){
+  lit(moon:number,warm:number,open:number,cool=0){
    cam(-.84,.50,-.10,ownLight.at.value[0]);cam(.70,.16,.42,ownLight.at.value[1]);ownLight.lit.value[0].set(.62,.76,1).multiplyScalar(moon);ownLight.lit.value[1].set(1,.74,.50).multiplyScalar(warm)
-   ownLight.eye.value.set(.97,1.0,1.08).multiplyScalar(open**-.6)
+   ownLight.eye.value.set(.97-.05*cool,1.0,1.08+.14*cool).multiplyScalar(open**-.6)
   },
   // The right fist at `palm`, so that the thumb looks where the rope comes from.
   turn(ring:T.Vector3,palm:T.Vector3,tight:number){

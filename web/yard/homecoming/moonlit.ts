@@ -25,7 +25,7 @@ export function moonlit(l:Loose){
     // Hair shines across the way it lies: the brightest place is where it stands square between the eye and the sky.
     vec3 H_ml=normalize(S_ml+V_ml);float along_ml=dot(H_ml,normalize(strandT-normal*.12)),band_ml=exp(-6.5*along_ml*along_ml)*smoothstep(-.10,.75,dot(skin_ml,S_ml));
     float furry_ml=(1.-hideHorn)*(1.-.6*hideBare);
-    outgoingLight+=on_ml*furry_ml*(vec3(.62,.75,1.)*edge_ml*lock_ml*mix(.16,.62,dark_ml)+vec3(.84,.91,1.)*band_ml*lock_ml*mix(.0,.030,dark_ml)*(.3+.7*hideAO)+.0020*dark_ml*hideAO*max(0.,.5+.5*dot(skin_ml,S_ml)));
+    outgoingLight+=on_ml*furry_ml*(vec3(.62,.75,1.)*edge_ml*lock_ml*mix(.035,.62,dark_ml)+vec3(.84,.91,1.)*band_ml*lock_ml*mix(.0,.030,dark_ml)*(.3+.7*hideAO)+.0020*dark_ml*hideAO*max(0.,.5+.5*dot(skin_ml,S_ml)));
    }
    #include <opaque_fragment>`)
  })
