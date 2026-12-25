@@ -346,7 +346,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. In the hollow of the eye it has met skin on its way, or a green lawn makes the lids olive.
      irradiance=mix(irradiance,l_*mix(vec3(1.12,.97,.88),g_/max(s_,1e-4),.30-.24*lid_),mix(mix(.78,.66,smoothstep(.45,1.,open2_)),.78,lid_));
      // An ear is a cup of thin flesh. What light there is in it has come through its walls, and the blue sky made it green.
-     irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=here_*mix(stand_,1.,.5*away_);
+     irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=here_*mix(stand_,1.,.5*away_)*mix(vec3(1.),vec3(.95,1.03,1.03),away_);
      // In photographs half of a face in the shade is a seventh as bright as the sand behind it, and its hollows a third of that.
      // Ours was twice as bright and even, like clay: nine numbers know no neck, no shoulders and no rider's own lap.
      vec3 top_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float mid_=.5*(dot(soft_(top_),W)+s_),down_=max(0.,-dot(mix(Ng_,normal,.5),top_));
@@ -376,6 +376,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-105'
+ m.customProgramCacheKey=()=>'living-skin-106'
  return m
 }
