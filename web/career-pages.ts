@@ -545,7 +545,7 @@ export function careerPages(h:Host){
   if(opening_)return opening_
   const c=life(),y=state(),v=y.visit!,was=stood_??v.was??K.stood(c),on=settled(c)
   // Of the horses only the one that was ridden is meant.
-  return opening_=opened(c,{...was,h:was.h.filter(h=>h[0]===horse)},on,{rank:rankWithout(on,v.season,y.week,q.points),invited:was.i??[]})??{text:'',came:false}
+  return opening_=opened(c,{...was,h:was.h.filter(h=>h[0]===horse)},on,{rank:rankWithout(on,v.season,y.week,q.points),invited:was.i??[],horse})??{text:'',came:false}
  }
  // Where the report of a class leads: to the next class, or into the evening.
  const onto=()=>{
@@ -608,7 +608,7 @@ export function careerPages(h:Host){
   const voice=told.says.map(l=>typeof l==='string'?l:l.see).join(' ')
   sheet({kind:'sunday after rank podium_',picture:photo(s.place),own:mineAt(s.place,mine.h),title:tr`${at.city}, prize-giving`,purse:[],reach:.74,back:tr`Back`,
    body:`<div>${large(mine.h)}<p class="at">${ribbonOf(n)}<b>${tr`${ordinal(n)}, ${say(k.name)}`}</b><span>${heightOf(s,k)}</span></p></div>
-   <div>${voice?`<p class="tell">${told.who?`<b>${listed(people[told.who].name)}</b>`:''}${voice}</p>`:''}${team?`<p class="tell">${team}</p>`:''}${numbers([q.prize?[tr`Prize money`,money(q.prize)]:undefined,horse&&[tr`First three this year`,String(year.length)+(first?`<small>${tr`${many(first,'win')}`}</small>`:'')],lastNum(s,k)])}</div>`,
+   <div>${voice?`<p class="tell">${told.who?`<b>${listed(people[told.who].name)}</b>`:''}${voice}</p>`:''}${team?`<p class="tell">${team}</p>`:''}${numbers([q.prize?[tr`Prize money`,money(q.prize)]:undefined,horse&&(first===year.length?[tr`Wins this year`,String(first)]:[tr`First three this year`,String(year.length)+(first?`<small>${tr`${many(first,'win')}`}</small>`:'')]),lastNum(s,k)])}</div>`,
    actions:primary('c-back',onto())+besideOne(K.latest(y.visit!))+btn('c-sheet'+K.latest(y.visit!),tr`Full result`)+(eveningDue(c)?btn('yard-evening',evenings.way()):'')})
   // Everything the speaker reads off the sheet stands here already. Whoever hears the page hears it.
   announce(told.call)

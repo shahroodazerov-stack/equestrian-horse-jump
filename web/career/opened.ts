@@ -32,7 +32,7 @@ export function rankWithout(on:K.Career,season:number,week:number,points?:number
  const y=on.state!,at=stamp(season,week),mine=(p:number)=>Math.floor(p/10000)===at,one=points===undefined?-1:y.p.lastIndexOf(at*10000+Math.round(points*10)),p=y.p.filter((q,i)=>points===undefined?!mine(q):i!==one)
  return ranking(y.world,K.now(on),p).find(q=>!q.id&&q.points)?.place??0
 }
-export function opened(c:K.Career,was:Stood,on:K.Career,o:{rank?:number,invited?:readonly string[]}={}):Opened|undefined{
+export function opened(c:K.Career,was:Stood,on:K.Career,o:{rank?:number,invited?:readonly string[],horse?:number}={}):Opened|undefined{
  const y=c.state!,yes=(text:string):Opened=>({text,came:true}),lic=y.licence,rank=K.licensed(y)?K.rankOf(on):0,before=o.rank??was.r
  const at=(s:Show)=>tr`${places[s.place].city} in ${monthOf(s.week)}`
  if(lic>2&&was.l<3){const s=nextOf(c,1);return yes(s?tr`Licence 3 of 3, and ${places[s.place].city} in ${monthOf(s.week)} is open.`:tr`Licence 3 of 3.`)}
@@ -45,14 +45,15 @@ export function opened(c:K.Career,was:Stood,on:K.Career,o:{rank?:number,invited?
  if(rank&&!before)return yes(tr`On the world list, ${nth(rank)}.`)
  if(rank&&climb>4)return yes(tr`${climb} places up in the world, ${nth(rank)}.`)
  const step=pairs.filter(q=>q.h.grade===q.grade&&q.h.good>q.good).sort((a,b)=>K.roundsFor(a.grade)-a.h.good-K.roundsFor(b.grade)+b.h.good)[0]
- if(step)return yes(tr`${step.h.name}, ${step.h.good} of ${K.roundsFor(step.grade)} to ${K.metres(step.grade+5)}.`)
+ if(step)return yes(tr`${step.h.name}: ${step.h.good} of ${K.roundsFor(step.grade)} good rounds for ${K.metres(step.grade+5)}.`)
  if(rank&&climb>0)return yes(tr`${counted(climb,'place')} up in the world, ${nth(rank)}.`)
- return missing(c,rank)
+ return missing(c,rank,o.horse)
 }
-// The nearest thing that is still shut, and what it takes.
-function missing(c:K.Career,rank:number):Opened|undefined{
+// The nearest thing that is still shut, and what it takes. The horse that has just been ridden
+// comes before the others.
+function missing(c:K.Career,rank:number,ridden?:number):Opened|undefined{
  const y=c.state!,list:{text:string,z:number}[]=[]
- for(const h of y.horses)if(!h.lent&&h.grade<Math.min(h.scope,K.ripe(h.age))){const left=K.roundsFor(h.grade)-h.good;list.push({text:tr`${counted(left,'good round')} at ${K.metres(h.grade-10)} and ${h.name} is ready for ${K.metres(h.grade+5)}.`,z:left})}
+ for(const h of y.horses)if(!h.lent&&h.grade<Math.min(h.scope,K.ripe(h.age))){const left=K.roundsFor(h.grade)-h.good;list.push({text:tr`${counted(left,'good round')} at ${K.metres(h.grade-10)} and ${h.name} is ready for ${K.metres(h.grade+5)}.`,z:left-(h.id===ridden?1.5:0)})}
  if(!K.licensed(y)&&y.horses.some(h=>h.grade>=130)){const left=3-y.licence;list.push({text:tr`${counted(left,'good round')} at 1.30 m to the licence.`,z:left-.5})}
  const stars=rank?[2,3,4,5].find(l=>rank>K.gates[l]):undefined;if(stars)list.push({text:tr`${counted(rank-K.gates[stars],'place')} to the ${stars}* shows.`,z:(rank-K.gates[stars])/8})
  const best=list.sort((a,b)=>a.z-b.z)[0];return best&&{text:best.text,came:false}
