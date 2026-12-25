@@ -17,8 +17,9 @@ let watching=false,started=false
 function watch(){
  const songs=app.audio.songs,on=app.screen==='riding'&&app.opening&&(!app.openUntil||performance.now()<app.openUntil)
  if(!on||!songs){watching=false;if(started)songs?.end(.45);started=false;return}
- // In the lane behind the gate it is still. The horns come with the light of the hall.
- if(!started&&app.openUntil&&app.audio.opened>.35){
+ // In the lane behind the gate it is still. The piece begins seven seconds before the
+ // pictures end: the hall opens then, and the last chord leads to the bell.
+ if(!started&&app.openUntil&&app.openUntil-performance.now()<7100){
   started=true;const name=wanted(),until=app.openUntil
   void songs.play(name,[opening((until-performance.now())/1000,name)],Infinity,()=>app.opening&&app.screen==='riding'&&performance.now()<until-2500)
  }

@@ -415,9 +415,7 @@ export class ArenaAudio{
  // Outside the gate the stand is far and dull, and it opens round him as he goes through.
  // From 0 behind the wall to 1 inside, where nothing is changed any more.
  private wall?:{tone:BiquadFilterNode,level:GainNode}
- opened=1
  door(open:number){
-  this.opened=open
   const a=this.a;if(!a||!this.aside||!this.fx||!this.wall&&open>=1)return
   if(!this.wall){
    const tone=a.createBiquadFilter(),level=a.createGain();tone.type='lowpass';tone.Q.value=0;tone.frequency.value=380;level.gain.value=.5;this.wall={tone,level}
