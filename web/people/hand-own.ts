@@ -1,0 +1,93 @@
+// Your own bare hand, for every place where one looks down at oneself. Every
+// joint is free. Each shape is a table of what the joints do and not a model of
+// its own, so the hand goes from one to the next the way a hand does.
+// Made by tools/assets/yard/hand-own.py. All lengths in metres.
+//
+//   await loadOwnHands()
+//   const h=hand(1);world.add(h.root)
+//   h.lay({at,to,out,elbow,shapes:{brush:1},press:.5,seconds})   before each picture
+//
+// The frame of the hand: +x the fingers, +y the back of the hand, the thumb at -z
+// on a right hand. `forearm` sits at the wrist, its +x runs to the elbow and +y is
+// the side of the back of the hand: hang the sleeve there.
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {ownSkin,loadOwnSkin} from './hand-own-skin'
+import {shapes as table,joints,fingers,type Shape,type Pose} from './hand-own-shapes'
+
+export type {Shape} from './hand-own-shapes'
+// A weight, or a weight with the radius of the thing in the hand.
+export type Wants=Partial<Record<Shape,number|{by:number,round?:number}>>
+export type Laid={at:T.Vector3,to:T.Vector3,out:T.Vector3,elbow:T.Vector3,shapes:Wants,press?:number,seconds?:number}
+type Bone={name:string,parent:number,place:[number,number,number],turn:[number,number,number,number]}
+type Made={geometry:T.BufferGeometry,bones:Bone[],bent:Record<string,number>,elbow:number}
+let made:Made|undefined,pending:Promise<void>|undefined
+export function loadOwnHands(){
+ return pending??=Promise.all([new GLTFLoader().loadAsync('./stable/hand-own.glb'),loadOwnSkin()]).then(([{scene}])=>{
+  scene.traverse(o=>{if(!(o instanceof T.Mesh))return;const e=o.geometry.userData as {bones:Bone[],bent:Record<string,number>,elbow:number[]};made={geometry:o.geometry,bones:e.bones,bent:e.bent,elbow:Math.hypot(...e.elbow)}})
+ })
+}
+// Where the middle of the palm is on the hand, on the skin.
+export const palmAt=[.058,-.024,.004] as const
+const rad=Math.PI/180,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0),Z=new T.Vector3(0,0,1)
+const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x))
+export type OwnHand=ReturnType<typeof hand>
+export function hand(side:-1|1,{glove}:{glove?:string}={}){
+ // The left hand is the right one in a mirror.
+ const root=new T.Group(),turned=new T.Group(),forearm=new T.Group();root.name='Own hand';turned.scale.z=side;root.add(turned,forearm)
+ let mesh:T.SkinnedMesh|undefined,bones:T.Bone[]=[],rest:T.Quaternion[]=[],skin:ReturnType<typeof ownSkin>|undefined,gone=false
+ const by=new Map<string,number>(),now:Pose=joints.map(()=>0),goal:Pose=joints.map(()=>0),speed:Pose=joints.map(()=>0)
+ function build(){
+  if(!made||mesh||gone)return
+  const {geometry,bones:list}=made;bones=list.map(b=>{const o=new T.Bone();o.name=b.name;o.position.set(...b.place);o.quaternion.set(...b.turn);return o});rest=bones.map(b=>b.quaternion.clone())
+  skin=ownSkin(side,glove);mesh=new T.SkinnedMesh(geometry,skin.material);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
+  list.forEach((b,i)=>{by.set(b.name,i);if(b.parent>=0)bones[b.parent].add(bones[i]);else mesh!.add(bones[i])})
+  mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bones));turned.add(mesh)
+ }
+ build();if(!mesh)void loadOwnHands().then(build)
+ const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),p=new T.Vector3(),q=new T.Quaternion(),q2=new T.Quaternion(),m=new T.Matrix4(),e=new T.Euler();let last:number|undefined
+ const set=(name:string,ax:number,ay:number,az:number)=>{const i=by.get(name);if(i===undefined)return;bones[i].quaternion.copy(rest[i]).multiply(q2.setFromEuler(e.set(ax*rad,ay*rad,az*rad,'YZX')))}
+ return {
+  root,forearm,
+  get ready(){return !!mesh},
+  lay({at,to,out,elbow,shapes,press=0,seconds=0}:Laid){
+   if(!mesh)build()
+   // What the joints should do: the mean of the shapes that are asked for.
+   let sum=0;goal.fill(0)
+   for(const [k,w] of Object.entries(shapes) as [Shape,number|{by:number,round?:number}][]){const g=typeof w==='number'?w:w.by;if(!(g>0))continue;const t=table[k](typeof w==='number'?undefined:w.round,press);sum+=g;for(let i=0;i<goal.length;i++)goal[i]+=g*t[i]}
+   if(!sum){const t=table.rest(undefined,press);for(let i=0;i<goal.length;i++)goal[i]=t[i];sum=1}
+   // It follows with a little weight, each finger in its own time.
+   const dt=last===undefined?1:clamp(seconds-last,0,.1);const first=last===undefined||Math.abs(seconds-last)>.5;last=seconds
+   for(let i=0;i<goal.length;i++){const g=goal[i]/sum;if(first){now[i]=g;speed[i]=0;continue}const k=13+(i*7%5)*1.1;const a=(g-now[i])*k*k-2*k*speed[i];speed[i]+=a*dt;now[i]+=speed[i]*dt}
+   // Small life: the pulse of the arm, and fingers that never lie quite still.
+   const life=(i:number)=>.9*Math.sin(seconds*(.71+.13*i)+i*1.9)+.5*Math.sin(seconds*(1.63+.09*i)+i*.7)
+   // The hand in the room.
+   x.copy(to);y.copy(out).normalize();x.addScaledVector(y,-x.dot(y)).normalize();z.crossVectors(x,y);root.quaternion.setFromRotationMatrix(m.makeBasis(x,y,z))
+   root.position.copy(at).sub(p.set(palmAt[0],palmAt[1],palmAt[2]*side).applyQuaternion(root.quaternion))
+   // The elbow in the frame of the hand, and the wrist between the two.
+   p.copy(elbow).sub(root.position).applyQuaternion(q.copy(root.quaternion).invert()).normalize()
+   forearm.quaternion.setFromUnitVectors(X,p)
+   if(!mesh||!made)return
+   p.z*=side
+   // The hand is where it was asked to be, so the arm is laid out from the wrist back.
+   // Bend of the wrist up and down, then sideways. The rest is the turn between the two bones of the arm.
+   const back=new T.Quaternion().setFromUnitVectors(new T.Vector3(-1,0,0),p),far=made.elbow
+   const iF=by.get('forearm')!,i1=by.get('twist1')!,i2=by.get('twist2')!,iH=by.get('hand')!
+   // Turn of the arm about its own length, as far as the wrist does not follow.
+   const roll=now[joints.indexOf('roll')]*rad
+   q.setFromAxisAngle(X,roll).premultiply(back)
+   const f=bones[iF];f.quaternion.copy(q).multiply(rest[iF]);f.position.copy(p).multiplyScalar(far)
+   bones[i1].quaternion.copy(rest[i1]).multiply(q2.setFromAxisAngle(X,-roll*.34));bones[i2].quaternion.copy(rest[i2]).multiply(q2.setFromAxisAngle(X,-roll*.33))
+   // The hand itself stands still in the frame of the root.
+   const chain=new T.Matrix4().compose(f.position,f.quaternion,new T.Vector3(1,1,1));for(const i of [i1,i2])chain.multiply(new T.Matrix4().compose(bones[i].position,bones[i].quaternion,new T.Vector3(1,1,1)))
+   const h=chain.invert();bones[iH].position.set(0,0,0).applyMatrix4(h);bones[iH].quaternion.setFromRotationMatrix(h)
+   const n=(k:string)=>now[joints.indexOf(k)]
+   for(const [i,k] of fingers.entries()){
+    for(let j=1;j<4;j++){const name=k+j,bend=n(name)+(j===1?.5:1)*life(i)*(1-.8*press)*(k==='thumb'?.4:1);set(name,j===1?n(k+'Roll'):0,j===1?n(k+'Out'):0,-(bend-made.bent[name]*(k==='thumb'?0:1)))}
+   }
+   set('palm-ring',0,0,-n('cup')*.45);set('palm-little',-n('cup')*.5,0,-n('cup'))
+   skin?.state({now,press,seconds})
+  },
+  drop(){gone=true;root.removeFromParent();skin?.drop();mesh?.skeleton.dispose()}
+ }
+}
