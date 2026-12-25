@@ -6,7 +6,7 @@ import {conditionsOf,everFalls} from '../light/conditions'
 // left with the horse in the middle: --hx in web/style.css.
 const at=.7
 // These are still to be taken again. In them the pair stands wherever it stood, and they are half as wide.
-const old:Record<string,number>={6:.33,12:.38,13:.64,15:.36,16:.36,19:.62,25:.6,26:.62,27:.38,28:.66,29:.62,30:.62,31:.35,
+const old:Record<string,number>={
  night:.7,champions:.5,dressage:.5,'land-alps':.5,'land-autumn':.46,'land-blossom':.45,'land-bluegrass':.5,'land-heather':.5,'land-jungle':.42,'land-lavender':.46,'land-shore':.5}
 const others:Record<string,number>={...old,'../home-wide':.64}
 // Taken 2560 by 1080 with the pair in the right half. They need no closer look on the page that turns
