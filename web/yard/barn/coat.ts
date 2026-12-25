@@ -191,8 +191,9 @@ function dressed(material:Loose['material']):Taught{
       shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*(1.-.8*glass0_)*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));
       #if HIDE_RICH==1
        vec3 door_=directionalLights[0].direction,up_1=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,over_1=normalize(up_1*1.15+door_*.55),low_1=normalize(door_-up_1*.80*dot(door_,up_1));
-       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0105*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.12,.50)+.014*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),.13,.34);sky0_/=1.+20.*sky0_; // Where two of them lie on one another it is still hair and no frost.
-       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(vec3(1.02,1.,.95),hue0_,.52)*mix(1.,.62,hideInk)*(.45+.55*hideAO);
+       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0105*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.12,.50)+.014*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),.13,.34);sky0_/=1.+13.*sky0_; // Where two of them lie on one another it is still hair and no frost.
+       // Dust is warm and dull. On a dark coat the light is cool beside it, or one would take the one for the other.
+       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(mix(vec3(.96,1.01,1.06),vec3(1.02,1.,.95),smoothstep(.04,.11,hideDye.r)),hue0_,mix(.24,.50,smoothstep(.04,.11,hideDye.r)))*mix(1.,.62,hideInk)*(.45+.55*hideAO);
       #endif
      }
      #endif
