@@ -38,7 +38,7 @@ export function wayside(root:T.Object3D,r:Relief,low:boolean):{pines:Pine[],perc
   if(low&&size<.7)return
   // A trunk lies along the ground: its lower end decides, and it leans with the slope across it.
   const y=r.height(x,v)-deep*size*(kind==='boulder'?1:.9)
-  placeProp(root,kind,x,y,-v,a+turn,{size,dye:kind==='boulder'?[.80,1.16,1.36]:kind==='fallen'?[1.12,1.18,1.22]:[1,1,1]})
+  placeProp(root,kind,x,y,-v,a+turn,{size,dye:kind==='boulder'?[.64,1.12,1.46]:kind==='fallen'?[1.12,1.18,1.22]:[1,1,1]})
   if(perched[r.c.land!]?.includes(i)){const c=Math.cos(a+turn),n=Math.sin(a+turn);perches.push({x:x+(.05*c+.47*n)*size,v:v+(.05*n-.47*c)*size,y:y+.985*size})}
  })
  return {pines,perches}

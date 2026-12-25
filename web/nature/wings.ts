@@ -255,8 +255,8 @@ export const barnOver=(tile:C=[.34,.135,.060],timber:C=fresh,fill:readonly C[]=[
   k.box(-.05,1.2,-1.35,2.3,2.4,.06,L.boards,timber,0,.72)})
  // Under the sheds: crates on crates, the full ones on top, a barrow's worth beside them.
  const [r0,g0,b0]=fill[0],what=fill.length>1&&b0>.5?undefined:r0>.6&&g0>.4?'crate-lemons':'crate-apples'
- s.lay(1.72,.12,.06,p=>{for(const [i,h] of [[0,5],[1,4],[2,3],[3,1]] as const)for(let j=0;j<h;j++)p(j===h-1&&what?what:'crate',(i-1.4)*.66+.03*(s.q()-.5),.05*(s.q()-.5),.10*(s.q()-.5),{up:j*.272})
-  for(const [i,h] of [[0,3],[1,2]] as const)for(let j=0;j<h;j++)p(j===h-1&&what?what:'crate',(i-1.2)*.68,.52+.04*(s.q()-.5),.12*(s.q()-.5),{up:j*.272});if(what)p('basket-apples',1.05,.62,.5);p('steps',-1.75,.35,1.9,{size:1.25});p('pail',.62,1.05,.3)})
+ s.lay(1.72,.12,.06,p=>{for(const [i,h] of [[0,5],[1,4],[2,3],[3,1]] as const)for(let j=0;j<h;j++)p(i===3&&what?what:'crate',(i-1.4)*.66+.03*(s.q()-.5),.05*(s.q()-.5),.10*(s.q()-.5),{up:j*.272})
+  for(const [i,h] of [[0,3],[1,2]] as const)for(let j=0;j<h;j++)p(j===h-1&&what?what:'crate',(i-1.2)*.68,.52+.04*(s.q()-.5),.12*(s.q()-.5),{up:j*.272});if(what)p('basket-apples',1.05,.62,.5);p('steps',-.62,1.30,1.9,{size:1.25});p('pail',.62,1.05,.3)})
 }
 // A great gable of green oak over the fence, slates on it, like the gate of an old churchyard.
 export const gableOver=(slate:C=[.215,.190,.150],timber:C=oak,cover:number=L.shingle):Wing=>s=>{
@@ -302,8 +302,13 @@ export const woodshed=(tile:C=[.24,.17,.11],wood:C=fresh):Wing=>s=>{
  s.put(1.9,-.1,0,k=>{
   const w=3.05,d=1.25;for(const a of [-1,0,1])for(const b of [-1,1])k.box(a*w/2,(b>0?2.95:2.45)/2-.2,b*d/2,.17,(b>0?2.95:2.45)+.4,.17,L.boards,oak);k.box(0,.12,0,w,.12,d,L.boards,dark);k.box(0,1.15,-.05,w-.05,2.05,d-.32,L.plain,dark,0,.35)
   const A:P=[-w/2-.35,2.98,d/2+.55],B:P=[w/2+.35,2.98,d/2+.55],c:P=[w/2+.35,2.30,-d/2-.40],e:P=[-w/2-.35,2.30,-d/2-.40],up=(p:P):P=>[p[0],p[1]+.13,p[2]];k.face(up(A),up(B),up(c),up(e),L.shingle,tile);k.face(A,e,c,B,L.boards,oak,.5);k.face(A,B,up(B),up(A),L.boards,fresh);k.face(B,c,up(c),up(B),L.boards,fresh);k.face(e,A,up(A),up(e),L.boards,fresh);k.box(0,2.78,d/2,w+.3,.18,.16,L.boards,oak)
-  const g=n_(s,.19,.27);for(let y=.20,j=0;y<2.25;y+=g*.86,j++)for(let x=-w/2+.16+(j%2)*g/2;x<w/2-.12;x+=g){const r=g*(.46+.07*s.q()),a=s.q()*tau,m=s.q()<.4?3:s.q()<.6?4:6,z=d/2-.06+.09*s.q(),v=.78+.4*s.q(),p=(i:number):P=>[x+r*cos(a+i/m*tau)*(m<5?1.12:1),y+g*.42+r*sin(a+i/m*tau)*(m<5?1.12:1),z];if(abs(x)<.13)continue
-   for(let i=0;i<m;i++){const q0=p(i),q1=p(i+1),u=(q_:P)=>[q_[0]-x+.03*m,q_[1]-y-g*.42];k.tri([x,y+g*.42,z],q0,q1,L.cut,wood,[.03*m,0],u(q0),u(q1),v);if(!s.low)k.face([q0[0],q0[1],z-.22],[q1[0],q1[1],z-.22],q1,q0,L.boards,bark)}}
+  // Split logs, no two alike: three- or four-cornered billets and round ones, some pushed in and some pulled out, their
+  // ends pale where the axe was here last week and grey where it was last year, with a check or two from the heart.
+  const g=n_(s,.19,.27);for(let y=.20,j=0;y<2.25;y+=g*.86,j++)for(let x=-w/2+.16+(j%2)*g/2;x<w/2-.12;x+=g){const r=g*(.45+.09*s.q()),a=s.q()*tau,m=s.q()<.4?3:s.q()<.6?4:s.low?6:9,z=d/2-.12+.19*s.q()**1.5,v=.70+.5*s.q(),old=s.q()<.35?.55+.4*s.q():.12*s.q(),own:C=[wood[0]*(1-old)+.30*old,wood[1]*(1-old)+.275*old,wood[2]*(1-old)+.24*old],lop=Array.from({length:m},()=>m<5?.84+.34*s.q():.95+.1*s.q()),tilt=(s.q()-.5)*.16,cy=y+g*.42,p=(i:number,e=1):P=>{const b=a+i/m*tau,l=r*lop[i%m]*(m<5?1.14:1)*e;return [x+l*cos(b),cy+l*sin(b),z+tilt*l*cos(b)]};if(abs(x)<.13)continue
+   for(let i=0;i<m;i++){const q0=p(i),q1=p(i+1),u=(q_:P)=>[q_[0]-x+.03*m,q_[1]-cy];k.tri([x,cy,z],q0,q1,L.cut,own,[.03*m,0],u(q0),u(q1),v)
+    // The bark is on one side of a billet, the other sides show the split wood.
+    if(!s.low)k.face([q0[0],q0[1],z-.36],[q1[0],q1[1],z-.36],q1,q0,L.boards,m>4||i===0?bark:own,m>4||i===0?.9:.72*v)}
+   if(!s.low)for(let i=0,c=s.q()*tau;i<2;i++,c+=2.3+s.q()){const l=r*(.45+.4*s.q()),e=.0035+.004*s.q();k.tri([x-e*sin(c),cy+e*cos(c),z+.004],[x+e*sin(c),cy-e*cos(c),z+.004],[x+l*cos(c),cy+l*sin(c),z+.006+max(0,tilt)*l],L.plain,crackle)}}
  });s.put(.75,1.35,.3,k=>{trunk(k,[0,.32,-.32],[0,.32,.32],.32,12);k.beam([.12,.6,.1],[.55,1.25,-.1],.05,L.boards,fresh);k.box(.12,.66,.1,.10,.18,.03,L.plain,iron)});for(let i=0;i<3;i++)s.bed(1.5+i*.8,1.15,.75)
 }
 // An owl taller than a man, carved into the stump it sits on.
