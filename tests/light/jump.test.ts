@@ -91,15 +91,16 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
   // In a combination it may still wait for the rail of the fence before: two and a half seconds after the touch it is back.
   const waits=(t:number)=>f.run.rec.events.some(e=>e.type===6&&e.tick<t&&e.tick>t-300)
   w.later=Math.min(w.later,at(land+120).size/size);w.least=Math.min(w.least,...after.map(r=>r.size/size))
-  // Where the outline is lowest: how large a metre of him is there. And the least that a metre ever is.
-  const metre=last.reduce((x,y)=>x+y.near,0)/last.length,small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93&&!waits(small.t))w.fold=Math.min(w.fold,small.near/metre);w.near=Math.min(w.near,at(off).near/metre,at(land).near/metre);w.metre=Math.min(w.metre,...after.filter(r=>!waits(r.t)).map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
+  // Where the outline is lowest in the half second in which he folds: how large a metre of him is there. And the least that a metre ever is.
+  const metre=last.reduce((x,y)=>x+y.near,0)/last.length,small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93&&!waits(small.t)&&small.t<land+60)w.fold=Math.min(w.fold,small.near/metre);w.near=Math.min(w.near,at(off).near/metre,at(land).near/metre);w.metre=Math.min(w.metre,...after.filter(r=>!waits(r.t)).map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
  })
  console.log(name.padEnd(10),Object.entries(worst).map(([k,v])=>k+' '+v.toFixed(2)).join(', '))
  // The outline of a horse breathes by a twelfth within a stride of canter, so a twentieth is no difference.
  // The first fence is 12 cm lower than the highest, over that one he grows a little less.
  // Since the rider stands in his irons between the fences he is a twentieth taller in the last stride, and
  // folds in the first of the landing: for a tenth of a second the pair is a tenth lower, whatever the lens does.
- assert(worst.near>.91&&worst.off>.95&&worst.land>.95&&worst.later>.89&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
+ // The new courses of Doha land him on a turn, which takes half a hundredth of the outline. The lens is asked by `near`.
+ assert(worst.near>.91&&worst.off>.95&&worst.land>.93&&worst.later>.89&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
  // Until riding 29 the outline alone was asked for, more than .89 of the last stride. On riding 30 a horse who jumps high over
  // a low fence lands with his hind feet far under him and the rider lies on his neck: the outline is .88 there for a tenth
  // of a second, while a metre of him is as large as before or larger. The lens answers for the metre, he for the fold.

@@ -35,7 +35,8 @@ for(const [k,course] of trails.entries())for(const [who,wide,horse] of [['good',
   const done=reader.jumps.filter(j=>j.land&&j.land<=s.at),last=done.at(-1),jumps=[...new Set(done.map(j=>c.g[j.gate].alt?j.gate-1:j.gate))],over=s.at>=end.tick
   if(s.at>=first&&!over)for(const j of reader.jumps)ok(s.until<=j.lift-24||s.at>=(j.land||j.lift+90),'over a fence, '+at)
   // A name is the fence just jumped, or the one in front of him.
-  const next=c.g.findIndex((g,i)=>!!g.k&&!g.alt&&i>(last?.gate??0)),low=t[0].toLowerCase()+t.slice(1),named=names.filter(n=>low.includes(n)),coming=/^(turn|next|stop|back)$/.test(s.group)
+  // Whoever stops inside a combination begins it again, so its first part comes next.
+  const halt=[...reader.moments].reverse().find(q=>q.kind==='stop'&&q.tick<=s.at&&q.tick>(last?.land??0)),next=halt?c.g.findIndex(g=>g.num===c.g[halt.gate!].num):c.g.findIndex((g,i)=>!!g.k&&!g.alt&&i>(last?.gate??0)),low=t[0].toLowerCase()+t.slice(1),named=names.filter(n=>low.includes(n)),coming=/^(turn|next|stop|back)$/.test(s.group)
   // After a stop at the third part he takes the first one again, and may stop there.
   const refused=s.group==='stop'?[...reader.moments].reverse().find(q=>q.kind==='stop'&&q.tick<=s.at)?.gate:undefined
   if(named.length&&s.group!=='course'){const g=refused??(/^Then comes/.test(t)?c.g.findIndex((q,i)=>i>next&&!q.alt):coming?next:last?.gate??-1);ok(g>0&&low.includes(name(g)),`another fence, ${g>0?name(g):'none'}: `+at)}
