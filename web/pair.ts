@@ -32,6 +32,7 @@ import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {elbows} from './jump/elbow'
+import {drawnIn,narrowed} from './horse/head-form'
 import {haunchShadow} from './horse/haunch'
 import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
@@ -40,10 +41,11 @@ import {careOf} from './horse/care'
 import {sweated} from './horse/sweat'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
+import {workHorse,type Dressed} from './costume/everyday'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
-import {opens,uneven} from './jump/flight'
+import {opens,spares,uneven} from './jump/flight'
 import {late,leads,props,reaches,since as strides} from './jump/landing'
-import {carries} from './jump/takeoff'
+import {bows,carries} from './jump/takeoff'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
 import type {Going} from './horse/life'
@@ -95,14 +97,14 @@ function supportArc(tick:number,over:number){
  const release=sample(pollRelease)+over*carry(kneeFlex)
  return {chest,hip,release,seat:carry(kneeFlex)}
 }
-export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false,look?:Look&{build?:Readonly<Build>,winter?:number}){
+export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false,look?:Look&{build?:Readonly<Build>,winter?:number,work?:boolean}){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
  // A career horse wears what its coat wears in the stable; its rider rides for the nation of the career.
- const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),turnout=(look?undefined:coatFor(field))??own.horse
- const kit=entry?{...own.rider,team:entry.team}:own.rider,who=entry?.rider??own.who
+ const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),atWork=!!field?.home||!!look?.work,shown=(look?undefined:coatFor(field))??own.horse,turnout=atWork?workHorse(shown):shown
+ const kit:Dressed={...own.rider,...entry?{team:entry.team}:{},work:atWork},who=entry?.rider??own.who
  // Its own body. Everything that lies on it goes through the same bend.
- const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=fit_.bit,marks=marksFor(build_,mount),care=careOf(build_)
+ const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=narrowed(fit_.bit),marks=marksFor(build_,mount),care=careOf(build_)
  const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks,care)
  // The coat grows from October on: winter 1 is as long as it gets on a horse that lives in.
  film.long.value=1+.9*(look?.winter??0)
@@ -113,7 +115,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const body=group(root),head=group(root),saddle=group(body)
  const dress=mode===1,xc=mode===2
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
- const tack=saddlery(horse,{turnout,leather,team:kit.team,number:field?.home?0:kit.number,mode,low})
+ const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
  root.add(tack)
  const ears=[new T.Euler(),new T.Euler()]
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)
@@ -124,7 +126,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  if(oral)mane.add(oral)
  // Skin, tack and hair bend with the back. Everything bound to the skeleton is there now.
  // The short hair was made from the skin as it is now.
- for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o.geometry,build_,true)}})
+ for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o===oral?o.geometry:drawnIn(o.geometry),build_,true)}})
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
  const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
@@ -460,7 +462,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const lipMotion=mouthing(t,mount,mouth,col)
   // The front end of the back: withers, shoulders and neck turn against the ribs.
   const chest=base.clone().multiply(swung(ribs,.45)).multiply(pivotY(.30,1.32,form.chest,-.5*aft.bend-.030*bend))
-  const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+form.neck-form.chest+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
+  const nods=nod+form.neck-form.chest+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend
+  // Its angle against the ground: at rest it stands at 45 degrees, and a turn above nought takes it up.
+  const gives=dress||xc||revision<strides?0:bows(.79+pitch+form.chest+nods,s[36],air,fly*s[43])
+  const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nods-gives))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,form.head+.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationFromEuler(new T.Euler(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0))
   headM.multiply(new T.Matrix4().makeTranslation(1.08,1.969,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,-1.969,0))
@@ -532,6 +537,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const gap=railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
     const more=hoofForm(fore,gap,toe.y,(fly*s[43]-shove)/Math.max(.2,s[43]-shove),way.form,way.manner)
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
+    if(landing_)toe.y+=spares(gap,toe.y,fore)
     if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*way.manner.tight));toe.x+=own.ahead;flex*=1+own.curl}
    }
    // Estimate a support plane from the four extremities of the shoe. Use
@@ -594,7 +600,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway*(1+mood.mane),touch)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn)
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
   neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }

@@ -93,8 +93,8 @@ const settle=()=>new Promise(r=>setImmediate(r)),to=(t:number)=>{clock=t;for(con
  }
  // One arrives at a show: the page asks for its music all the while, and gets it after the last chord.
  {
-  for(const s of [...sounding])s.onended?.();const t=clock+1;to(t);const p=m.play('arrival',arrival());assert.ok(m.menu());await p;m.menu();assert.equal(m.playing,'arrival')
-  const [one]=[...sounding];void m.load('menu');await settle();to(t+lands);m.menu();assert.equal(m.playing,'arrival');to(t+hands+.2);m.menu();assert.equal(m.playing,'menu');assert.ok(sounding.has(one),'The last chord is cut');assert.equal(sounding.size,2)
+  for(const s of [...sounding])s.onended?.();const t=clock+1;to(t);const p=m.play('arrival',arrival());assert.ok(m.menu());await p;m.menu();assert.equal(m.playing,'arrival');assert.ok(m.arriving,'The loudspeaker may speak too soon')
+  const [one]=[...sounding];void m.load('menu');await settle();to(t+lands);m.menu();assert.ok(m.arriving);to(t+lands+1.4);assert.ok(!m.arriving);assert.equal(m.playing,'arrival');to(t+hands+.2);m.menu();assert.equal(m.playing,'menu');assert.ok(sounding.has(one),'The last chord is cut');assert.equal(sounding.size,2)
   one.onended?.();m.end(.2);to(clock+2);const [short]=arrival(9);assert.ok(Math.abs(short.from+9-lands)<1e-9)
  }
  // The sting is not cut by the change that it belongs to.

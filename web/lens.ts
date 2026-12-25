@@ -2,9 +2,10 @@ import {Vector3} from 'three'
 // Entrance pupil of each camera position in metres. The chip of a television
 // camera is two thirds of an inch, so everything between horse and stands is
 // sharp: 27 mm at f 2.8 is a pupil of one centimetre. Only the long lens from the
-// stand and the portrait of a photographer let the background go.
+// stand and the portrait of a photographer let the background go. In the saddle it is the pupil of an eye by
+// day: ears and hands are a pixel and a half softer than the fence he looks at.
 //             Follow Tactical Rider Trackside Overhead Portrait Footwork Grandstand Close-up
-const pupils=[.0012,.0012,.0008,.011,.0012,.030,.008,.018,.014]
+const pupils=[.0012,.0012,.0024,.011,.0012,.030,.008,.018,.014]
 export function pupil(cam:number){return cam<0?.03:pupils[cam]??.006}
 // Seconds that the shutter stays open. ride: behind the horse and in the saddle, set as the
 // cameras at a show are. At 1/90 a tuft four metres before the lens was drawn 8 cm long and

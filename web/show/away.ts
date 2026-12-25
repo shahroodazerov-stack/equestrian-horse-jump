@@ -3,6 +3,7 @@
 // the voices give the result. Any press goes on to the page.
 import {PerspectiveCamera} from 'three'
 import {skillOf} from '../../content/exercises'
+import {atHome} from '../../content/home'
 import {isLine} from '../../content/home-line'
 import {tr} from '../../content/text'
 import {btn,el,ui} from '../ui'
@@ -16,17 +17,21 @@ import {firstView} from '../present'
 import {beside} from '../interface/finish'
 import * as again from './again'
 import {besides,shownBeside} from './duel/play'
+import {longPicture,type Long} from './finish/rider'
+import {panning} from './pan'
 import {through} from './replay/film'
+import {carriage} from '../view/tv'
 import type {At} from './replay/stock'
 import {RideOut,seconds,type Tripod} from './way-out'
 import './away.css'
 
 // What the stand knows about the rider. The commentary fills it in at the start.
 export const stand={home:false}
-// The camera of the ride goes along through the bend, then one on a tripod takes over.
-const cutAt=3
-let out:RideOut|undefined,carry=0,shot:Tripod|undefined,moved=0,spent=0,left=false
-const eye=new PerspectiveCamera(30,1,.04,1800)
+// Seconds after the finish. The camera of the ride goes along through the line, then the long
+// lens has the rider's face, and then a tripod sees the two of them go by.
+const cuts={face:.85,by:3.3}
+let out:RideOut|undefined,carry=0,shot:Tripod|undefined,long:Long|undefined,on='',moved=0,spent=0,left=false
+const eye=new PerspectiveCamera(30,1,.04,1800),pan=[carriage(),carriage()],runs=panning()
 
 export const leads=(faults:number,time:number)=>{
  const rows=app.outcome?.rows
@@ -43,7 +48,7 @@ export function rideAway(){
  hudView();el('hud').classList.add('away')
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
- shot=app.cfg.reduced?undefined:out.shot
+ shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:out.long;on=''
  app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,r.time),home:stand.home})
  return true
 }
@@ -88,13 +93,19 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
  const at=motion.sample(s,carry),room=beside()
  // Behind the horse the picture moves over before the plate is read.
  moved=app.cfg.reduced?1:Math.min(1,moved+dt*3.5);app.view.optics.side=moved*(room.x-.5)
- if(shot&&out.at>=cutAt){
+ const next=out.at>=cuts.face&&out.at<cuts.by&&long?'face':shot&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}
+ if(on==='face'&&long){
+  // The operator holds the rider, not the canter: the picture stays where it is while he goes
+  // up and down in it.
+  const x=pan[0].to(at[1]+.3*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-.3*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],innerWidth<innerHeight)
+  through(eye,e,0);app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
+ }else if(on==='by'&&shot){
   // The lens keeps the pair at the same size and looks a little ahead of them.
   const to:At=[at[1]+.5*Math.sin(at[3]),1.42+at[33],-at[2]-.5*Math.cos(at[3])],away=Math.hypot(to[0]-shot.at[0],to[2]-shot.at[2])
   const e={at:shot.at,to,fov:Math.min(62,2*Math.atan(room.span/2/away)*180/Math.PI),open:.03}
   through(eye,e,0)
   eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
-  app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),travel:undefined})
+  app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
  }
  shownBeside(at)
  app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,moved*(1-2*room.y),run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
