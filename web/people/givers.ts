@@ -15,6 +15,7 @@ import type {Mood,Way} from '../horse/reactions'
 import {load,packOf} from './cast-body'
 import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Turn} from './cast-rig'
 import {Joy,Warm,Worry,talks} from './cast-say'
+import {moment} from './ride-moments'
 
 const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const crew=['madame','president','steward'] as const
@@ -135,11 +136,13 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
 }
 // For the prize-giving as it is filmed (web/show/honour/stage.ts): the pair, its rosette, where it stands and the
 // shots in their order. In the one picture without movement his hand is up to the rider.
-export function attend(world:T.Object3D,o:{actor:{horse:T.SkinnedMesh,way:Way,face:T.Object3D},ribbon?:{root:T.Object3D},place:number,s:Float32Array,cuts:readonly {shot:string,long:number}[]}){
+export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.SkinnedMesh,way:Way,face:T.Object3D},ribbon?:{root:T.Object3D},place:number,s:Float32Array,cuts:readonly {shot:string,long:number}[]}){
  if(!giversReady())return
  const from=(shot:string)=>{let at=0;for(const c of o.cuts){if(c.shot===shot)return at;at+=c.long}return at},you=from('you'),one=o.cuts.length===1,long=one?4.2:o.cuts.find(c=>c.shot==='you')?.long??4,h={x:o.s[1],z:-o.s[2],turn:PI/2-o.s[3]},face=V()
  const g=givers(world,{actor:o.actor,rosette:o.ribbon?.root,times:{you,next:you+long,end:o.cuts.reduce((t,c)=>t+c.long,0)},place:o.place})
- return {...g,pose:(at:number,eye:T.Vector3)=>{o.actor.face.updateWorldMatrix(true,false);g.pose(one?g.score.hold+.5:at,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld))}}
+ // The rider leans down to the hand that is held up to him: his own takes it .75 s into the moment (ride-moments.ts).
+ const thanks=(at:number)=>{const t=at-g.score.hold+.75;if(t>0&&t<3.2)moment(o.actor,'taken',t,{to:g.reach.at});else moment(o.actor)}
+ return {...g,drop(){moment(o.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{thanks(one?g.score.hold+.5:at);o.actor.face.updateWorldMatrix(true,false);g.pose(one?g.score.hold+.5:at,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld))}}
 }
 const moving=(w:Path,t:number)=>{const a=w(t-.1),b=w(t+.1);return clip(Math.hypot(a.x-b.x,a.z-b.z)/.2)}
 

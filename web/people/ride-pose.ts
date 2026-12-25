@@ -70,7 +70,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const person=dressed(who,mode,low,kit) as ReturnType<typeof dressed>&{grip?:(side:number,closed:number)=>void},build=person.fit,{room}=person
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
- const spare=dress?undefined:bight(root,horse,low,plaited,leather)
+ const spare=dress?undefined:bight(root,horse,low,plaited,leather,person.thumbs)
  const armLength=(build.upper+build.fore+.080)/.588
  const iron=ironOf(room,build,mode,dress?-.010:IRON[0],[SEAT[0],SEAT[1]])
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),

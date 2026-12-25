@@ -72,7 +72,8 @@ function support(horse:T.SkinnedMesh,braids:boolean){
  return {fit,floor}
 }
 
-export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean,kind='havana'){
+// ends: where the rein leaves each fist over the first finger, and which way, in the frame of the hand.
+export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean,kind='havana',ends:readonly {over:T.Vector3,way:T.Vector3}[]=[-1,1].map(k=>({over:V(.015,.050,-.034*k),way:V(.86,-.13,-.49*k)}))){
  const crest=support(horse,braids)
  const n=low?24:44
  const points=Array.from({length:n+1},()=>V())
@@ -80,17 +81,18 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
  // glove, the ends are sewn together in the middle.
  const {geometry,lay,done,material}=strap(n,kind,'rubber'),strip=measured(mesh(parent,geometry,material))
  strip.name='Rein bight';strip.frustumCulled=false
- const tangent=V(),wide=V(),thin=V(),a=V(),b=V(),u=V(),v=V()
+ const tangents=points.map(()=>V()),wides=points.map(()=>V()),bend=low?4:8
+ const wide=V(),thin=V(),a=V(),b=V(),u=V(),v=V()
  const hull=new Int32Array(n+1),gap=new Float64Array(n+1)
  function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number){
   crest.fit()
   const anchor=(q:T.Vector3,hand:T.Group,side:number,x:number,y:number,z:number)=>
    q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
-  // The thumb presses it on the index finger, over which it falls to the front.
-  anchor(points[0],left,-1,.024,.050,-.031)
-  anchor(points[n],right,1,.024,.050,-.031)
-  anchor(a,left,-1,.050,.043,-.038)
-  anchor(b,right,1,.050,.043,-.038)
+  // The thumb presses it on the index finger, over which it falls to the front. The first
+  // piece lies over the end of the rubber that the glove holds, so that it is one strap.
+  const from=(q:T.Vector3,hand:T.Group,j:number,on:number,down:number)=>{const {over,way}=ends[j];return anchor(q,hand,1,over.x+way.x*on,over.y+way.y*on-down,over.z+way.z*on)}
+  from(points[0],left,0,-.010,-.0006);from(points[n],right,1,-.010,-.0006)
+  from(a,left,0,.026,.003);from(b,right,1,.026,.003)
   // Swing the hanging span back as the rider closes the hip angle.
   // At the canter the horse can also raise its crest between the
   // hands. Trade vertical drop for rearward swing at nearly fixed radius.
@@ -130,21 +132,26 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   for(let i=2;i<n;i++)long+=points[i].distanceTo(points[i-1])
   const spare=.31*.31-long*long,back=Math.sqrt(3/32*(spare+Math.sqrt(spare*spare+1e-5)))
   for(let i=2;i<n-1;i++){const t=(i-1)/(n-2);points[i].x-=back*4*t*(1-t)}
-  // Ease the two changes of direction over the gloved index fingers.
-  for(let i=0;i<3;i++){
-   u.copy(points[0])
-   for(let j=1;j<n;j++){
-    v.copy(points[j])
-    points[j].multiplyScalar(.6).addScaledVector(u,.2).addScaledVector(points[j+1],.2)
-    u.copy(v)
-   }
+  // Over the first finger it bends in a round bow, never in a corner.
+  for(const [end,over,step] of [[0,a,1],[n,b,-1]] as const){
+   u.copy(points[end]);v.copy(points[end+step*bend])
+   for(let j=1;j<bend;j++){const t=j/bend;points[end+step*j].copy(u).multiplyScalar((1-t)*(1-t)).addScaledVector(over,2*t*(1-t)).addScaledVector(v,t*t)}
+  }
+  for(let i=0;i<=n;i++)tangents[i].subVectors(points[Math.min(i+1,n)],points[Math.max(i-1,0)]).normalize()
+  // It comes out flat under the thumb and hangs flat on the neck. The quarter turn between
+  // them spreads over the whole way, as in any strap that nobody twists.
+  const half=n>>1
+  for(const [end,hand,step] of [[0,left,1],[n,right,-1]] as const){
+   thin.set(0,1,0).applyQuaternion(hand.quaternion);wide.crossVectors(thin,tangents[end])
+   for(let j=0;j<=half;j++){const t=tangents[end+step*j];wides[end+step*j].copy(wide.addScaledVector(t,-wide.dot(t)).normalize())}
+   const t=tangents[half];u.set(1,0,0).addScaledVector(t,-t.x).normalize()
+   const twist=Math.atan2(v.crossVectors(wide,u).dot(t),wide.dot(u))
+   for(let j=0;j<=half;j++)wides[end+step*j].applyAxisAngle(tangents[end+step*j],twist*ramp(j/half,.10,1))
   }
   for(let i=0;i<=n;i++){
-   tangent.subVectors(points[Math.min(i+1,n)],points[Math.max(i-1,0)]).normalize()
-   wide.set(1,0,0).addScaledVector(tangent,-tangent.x).normalize()
-   thin.crossVectors(tangent,wide)
+   thin.crossVectors(tangents[i],wides[i])
    const t=i/n,hold=1-ramp(t,.13,.17)*(1-ramp(t,.83,.87))
-   lay(i,points[i],tangent,thin,{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(Math.abs(t-.5)<.06),grip:hold})
+   lay(i,points[i],tangents[i],thin,{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(Math.abs(t-.5)<.06),grip:hold})
   }
   done()
  }
