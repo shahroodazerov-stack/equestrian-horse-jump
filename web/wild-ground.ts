@@ -239,7 +239,11 @@ ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y
      vec3 through=exp(-path*${(b.water.clear>1?.95:.42/b.water.clear).toFixed(3)}*vec3(${b.water.clear>1?'.52,.13,.11':'1.05,.70,.92'}));
      // Ripples gather the sun into a net of light that wanders over the stones.
      float web=1.;{float t=clock*.10;vec2 z=q*.42;float a=texture2D(laceMap,z+breath.xy*t).g,e=texture2D(laceMap,z*1.31+.37-breath.yx*t*.8).g,k=smoothstep(.0,.16,depth)*exp(-depth*.55)*(1.-away);web=mix(1.,.62+4.4*min(a,e),k);}
-     vec3 body=mix(shallow*.22,deep*.55,1.-exp(-depth*1.1));col=mix(body,col*web,through);slope_*=exp(-depth*.9);cavity=mix(cavity,1.,.5);shine=0.;}
+     vec3 body=mix(shallow*.22,deep*.55,1.-exp(-depth*1.1));
+     ${sandy?'':`// Forty horses have been through before this one. Where they went the mud hangs in the water, in clouds that drift and thin.
+     {vec2 z=q*.31+breath.yx*clock*.012;float cloud=noise(z)*.55+noise(z*2.7+5.)*.30+noise(z*6.1+9.)*.15,lane=smoothstep(11.,2.,route),silt=${r.c.land==='autumn'?'1.1+lane*(.9+4.2*smoothstep(.34,.70,cloud))':'lane*.85*smoothstep(.42,.78,cloud)'};
+      vec3 mud=${r.c.land==='autumn'?'vec3(.128,.108,.064)*(.80+.45*cloud)':'mix(shallow*.55,col*.8,.5)'};through*=exp(-path*silt*vec3(1.05,1.25,1.65));body=mix(body,mud,1.-exp(-silt*.95));}`}
+     col=mix(body,col*web,through);slope_*=exp(-depth*.9)*through.g*through.g;cavity=mix(cavity,1.,.5);shine=0.;}
     // Baked shade beyond the reach of the shadow map, and the dark of a wood.
     float dist=length(q-focus.xz);open_*=mix(1.,shut_,own_);open_*=mix(1.,.12+.88*ch.b,smoothstep(${(far*.72).toFixed(1)},${far.toFixed(1)},dist));cavity*=mix(1.,.40,wood);
     ${wild?.hang?`// The clouds that cross the mountains cross the plain below them too (the same patches as in wild-peaks.ts). Near the
