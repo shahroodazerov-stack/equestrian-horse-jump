@@ -1,6 +1,7 @@
 // The view from the saddle with the real pose of horse and rider: what he sees of hands,
 // neck and horizon in each stride, over a fence, at the landing and when a rail is touched.
 import assert from 'node:assert/strict'
+import {saddle} from '../../web/view/saddle'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {mare} from '../rig-canvas'
@@ -79,4 +80,11 @@ assert(far(eye({160:1}),'eye')>.03&&far(eye({162:1}),'sky')>.8&&far(eye({164:1})
 const none=film({shake:0}),some=film({shake:.3}),still=film({comfort:true})
 console.log('eyes up and down with the setting at none, a little, all:',[none,some,film({shake:1})].map(f=>(100*mean(f,'eye')).toFixed(1)).join(', '),'cm')
 assert(mean(none,'eye')<.4*mean(now,'eye')&&mean(some,'eye')<.85*mean(now,'eye')&&none.every(q=>Math.abs(q.roll)<1e-9)&&mean(still,'eye')<.002&&still.every(q=>q.roll===0))
+// In a turn the horse leans and his head goes half a metre inwards with it. The lens goes there too, within half a
+// second and without a jerk: beside his head one looked across his arms and the neck stood at the edge of the picture.
+for(const comfort of [false,true]){
+ const sit=saddle(),side:number[]=[],{s}=ride[300]
+ for(let i=0;i<240;i++){const q=s.slice();q[0]=i;side.push(sit(new T.Vector3(.1,2.4,.5*Math.min(1,i/40)),{s:q,turn:0,gaze:0,near:0,down:9,arc:-1,shake:0,speed:1,comfort,cut:!i}).side)}
+ const step=Math.max(...side.slice(2).map((v,i)=>Math.abs(v-2*side[i+1]+side[i])));assert(side[100]>(comfort?.42:.48)&&side[239]>.49&&step<.0008,'he sits on the horse in a turn: '+side[100].toFixed(2)+' '+step.toFixed(5))
+}
 console.log('seat: ok')

@@ -66,7 +66,8 @@ export function build(scene:T.Object3D,course:Course){
 }
 onVenue('flank',({scene,course})=>{
  if(course.mode!==0&&course.mode!==3)return
- build(scene,course)
+ // Asked behind the loading screen, so that the first picture from the side does not wait for it.
+ build(scene,course);planOf(course)
  return {change(){built={of:'',map:none}}}
 })
 const across=(g:Gate,x:number,v:number)=>{const u=x-g.p[0],w=v-g.p[1];return [u*g.d[0]+w*g.d[1],u*g.d[1]-w*g.d[0]]}
@@ -131,7 +132,8 @@ function hidden(c:Course,map:Float32Array,g:Gate,q:Stand){
 export type Plan={stands:(Stand|undefined)[],turns:number[]}
 let made:{of:Course|undefined,list:unknown,map:Float32Array,plan:Plan}={of:undefined,list:0,map:none,plan:{stands:[],turns:[]}}
 export function planOf(c:Course):Plan{
- const list=things(c);if(made.of===c&&made.list===list&&made.map===built.map)return made.plan
+ // Where nothing is planted there is a new empty list each time.
+ const known=things(c),list=built.of===name(c)?0:known.length?known:0;if(made.of===c&&made.list===list&&made.map===built.map)return made.plan
  const map=heights(c),jumps=c.g.flatMap((g,i)=>g.k?[i]:[]),best=c.g.map(g=>g.k?[-1,1].map(side=>{
   let best:Stand={side,lift:0,lead:0,hidden:9},least=9
   for(const lift of flank.lifts)for(const lead of flank.leads){const q={side,lift,lead,hidden:0},all=hidden(c,map,g,q)+flank.lift*lift+flank.lead*abs(lead);if(all<least-1e-6){least=all;best={...q,hidden:all}}}
