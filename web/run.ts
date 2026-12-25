@@ -150,7 +150,7 @@ export class Run{
  private comeAgain(cmd:Controls){
   const s=this.s,g=this.course.g[this.fence],far=(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]
   // In the air over the wrong fence the way back has only begun.
-  if(s[19]>=0&&this.j>12||this.j>=this.round!.length-3)return this.rejoin()
+  if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
   if(this.back<0)return
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
@@ -241,7 +241,7 @@ export class Run{
    if(judge&&e.type===13)judge.onChange(e.value)
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
     if(e.type===15&&!this.round)this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
