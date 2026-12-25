@@ -24,7 +24,7 @@ export function powder(world:T.Object3D,air:T.Color,sun:T.Vector3,key:T.Vector3,
     if(k_.z<.5){a=smoothstep(1.,.15,d)*smoothstep(.25,.75,n+.25*(1.-d))*k_.x;c=air*.98+key*(.055+.42*glow_);}
     else if(k_.z<1.5){a=smoothstep(1.,.1,d)*smoothstep(.30,.68,n+.22*(1.-d))*k_.x;c=air*.80+key*(.07+.24*glow_)+lampTone*lamp_*(.55+.9*n);
      // In the light of a lamp one sees that it is dust and no mist: thick in one place and thin beside it.
-     a*=mix(1.,1.7*smoothstep(.30,.72,noise(q*3.4+11.)*.6+noise(q*7.9)*.4),step(.0001,lampTone.r));}
+     a*=mix(1.,.45+.85*smoothstep(.22,.80,noise(q*2.6+11.)*.65+noise(q*6.1)*.35),step(.0001,lampTone.r));}
     else if(k_.z>2.5){a=smoothstep(1.,.2,d)*k_.x;c=air+lampTone*lamp_*3.4;}
     else{a=smoothstep(1.,.62,d+.7*(n-.5))*k_.x;c=air*.60+key*(.06+.10*max(0.,p_.y)+.08*glow_);}
     if(a<.004)discard;gl_FragColor=vec4(c,a);}`})

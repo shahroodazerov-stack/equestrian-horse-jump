@@ -70,6 +70,8 @@ export function litter(few:boolean){
  let next=0,busy=0,still=9;const turn=new T.Quaternion(),flat=V(),up=V(0,1,0),along=V(1,0,0),size=V()
  return {root,at,
   get flying(){return busy},
+  // From the aisle one sees a strip of it through the open door, and a third of the stalks are enough.
+  near(on:boolean){stalks.count=on?count:Math.round(count*.3);stalks.castShadow=bed.castShadow=on},
   // One stalk goes off, in metres of the box and metres a second.
   toss(from:T.Vector3,way:T.Vector3){const f=flies[next++%air];f.p.copy(from);f.v.copy(way);f.q.setFromEuler(new T.Euler(6*r(),6*r(),6*r()));f.axis.set(r()-.5,r()-.5,r()-.5).normalize();f.spin=(6+16*r());f.state=1},
   // `body` is all of him that can touch the straw, as balls.
