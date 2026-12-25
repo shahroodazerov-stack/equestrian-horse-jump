@@ -497,7 +497,7 @@ export type Place={x:number,z:number,yaw?:number,size?:Size,seed?:number,low?:bo
 // Between `openRing` and `closeRing` everything goes into one lot. A planter
 // asked for at any other time stands there at once.
 export const openRing=(root:T.Object3D,site:number,low:boolean)=>(comeTo(site),openLot(root,{site,low,craft:new Craft(low,site),leaves:new Leaves(low,site),wings:[]}))
-const finish=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,depth:boolean)=>{
+export const finish=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,depth:boolean)=>{
  const out:T.Mesh[]=[]
  if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined),depth,true);m.name='Planters';strips(m);to.add(m);out.push(m)}
  if(l.idx.length){const m=l.build();strips(m);to.add(m);out.push(m)}

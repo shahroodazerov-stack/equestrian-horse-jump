@@ -171,7 +171,7 @@ const LIFT=[0,0,.5,0,0,0],WIDE=shapes.indexOf('wide')
 export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const plain=low&&!given.near
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
- const own_=kitOf(asked),show=own_?{...given,...own_}:{...given,...lent.get(asked)},which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
+ const own_=kitOf(asked),show=own_?{...given,...own_}:{...given,...lent.get(asked)},which=[asked,standIn(asked),0,1,2].find(i=>assets[i])!;if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
  const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,folds,groom,cut:tailed}=assets[which]!,names=own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>

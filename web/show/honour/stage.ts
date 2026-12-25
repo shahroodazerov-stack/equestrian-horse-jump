@@ -29,7 +29,7 @@ import {sightOf,type Sight} from '../opening/sights'
 import {goes,scene} from '../scene'
 import {rider} from '../../interface/names'
 import {hymnFace} from '../../faces/close-up'
-import {prizeFace} from '../../faces/prize'
+import {prizeFace,waitFace} from '../../faces/prize'
 import {attend,fetchGivers,giversPending} from '../../people/givers'
 import {handing,type Handing} from '../../people/handing'
 import {given,lasts as gestures,moment} from '../../people/ride-moments'
@@ -193,18 +193,19 @@ function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.
 function join(w:Show,k:number){
  const {ones,honour:h,course:c}=w,view=app.view,rec=app.lastResult,o=ones[k]
  o.s=standing(coreOf(rec.version),bare(c),c.entry?0:app.horse,rec.version,w.ground.slots[k])
+ const own=lookOf(c.entry?.mount??mountOf(c,app.horse));let worn={jacket:own.rider.jacket,coat:own.horse.coat}
  if(!o.who.you){
   const taken=[c.entry?lookOf(c.entry.mount).horse.coat:lookOf(mountOf(c,app.horse)).horse.coat],model=view.models(),near=fine(view.actor)
   for(const q of ones.slice(0,k))if(!q.who.you)taken.push(coatOf(q.who,taken))
   o.friend=friend(view.scene,model.light??model.full,c,o.who,taken,view.land.indirect as Data3DTexture|undefined,near&&o.who.place===1&&w.cuts.some(q=>cupped(q.shot)),near)
-  named(o.friend.actor.way,o.who.horse,looksOf(o.who,taken).mount)
+  const as=looksOf(o.who,taken);named(o.friend.actor.way,o.who.horse,as.mount);worn={jacket:as.rider.jacket,coat:as.horse.coat}
   const from=view.scene.children.length;o.shade=contactShadows(view.scene,c,c.mode!==2,!!view.land.court)
   o.marks=view.scene.children.slice(from);w.loose.push(()=>{for(const m of o.marks as Mesh[]){view.scene.remove(m);m.geometry.dispose();(m.material as {dispose:()=>void}).dispose()}})
   seen(o,w===show)
  }
  const actor=o.friend?.actor??view.actor
  if(!h.alone)o.ribbon=rosette(actor,o.who.place)
- if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root);if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor);o.cup.root.visible=false}}
+ if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root);if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor,worn);o.cup.root.visible=false}}
 }
 // Whoever is made ahead of time is not in the picture yet.
 const seen=(o:One,on:boolean)=>{if(o.friend)o.friend.actor.root.visible=on;for(const m of o.marks??[])m.visible=on}
@@ -261,7 +262,7 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
  if(name==='given'){
   // It waits at the table until the cup is up, goes along beside him across the sand, and is before the two
   // of them when it changes hands. Then it is on the face that looks down at it.
-  const q=slots[0],s=t*cut(w).long,go=ease((s-1.15)/3.4),near=ease((s-given.let-.2)/2.6),at=eyeAt(q,5.05-1.75*go-.25*near,.70+1.25*go-.35*near,1.42+.18*go+.10*near),to=eyeAt(q,2.15-1.90*go-.18*near,3.05-2.62*go-.33*near,1.16+.72*go+.14*near)
+  const q=slots[0],s=t*cut(w).long,go=ease((s-1.15)/3.4),near=ease((s-given.let-.2)/2.6),at=eyeAt(q,5.05-1.75*go-.25*near,.70+.95*go-.30*near,1.42+.18*go+.10*near),to=eyeAt(q,2.15-1.90*go-.18*near,3.05-2.62*go-.33*near,1.16+.72*go+.14*near)
   return {at,to,fov:lens(at,to,.66+.10*sin(PI*go)-.10*near,(slim?.46:1.0)-.12*near),open:.03}
  }
  if(name==='honoured'){
@@ -446,9 +447,11 @@ function draw(w:Show,now:number,dt:number){
   if(!o.s.length)continue
   // When their name falls, or the lens is on nobody else: web/faces/prize.ts. In the hymn the
   // lens is on the winner alone, and his eyes are on the flags.
-  const all=o.friend?.actor??app.view.actor;all.root.userData.mien=name==='honoured'&&o===w.ones[0]?hymnFace(t,o.who.name,cut(w).long):prizeFace(w.at+3*o.seed,name==='line'?t-1-.8*o.seed:name==='you'?o===mine?t-.35:-1:t+2,o.who.place,o.who.name)
+  const all=o.friend?.actor??app.view.actor;all.root.userData.mien=name==='honoured'&&o===w.ones[0]?hymnFace(t,o.who.name,cut(w).long):name==='given'&&o===w.ones[0]?waitFace(t,o.who.name):prizeFace(w.at+3*o.seed,name==='line'?t-1-.8*o.seed:name==='you'?o===mine?t-.35:-1:t+2,o.who.place,o.who.name)
   // Each of them greets the stand on the lap, and whoever has the cup has no hand for it.
   if(o.cup)o.cup.root.visible=cupped(name)
+  // Yours is pinned before your eyes. The others have theirs with the first picture after their name.
+  if(o.ribbon&&o!==mine)o.ribbon.root.visible=w.cut>0&&start(w,w.cut)>=(w.said.find(q=>w.honour.in[q.who]===o.who)?.until??0)-1.2
   if(!holding(w,o)&&moving)gesture(w,o,all,name,t,since)
   if(!moving)o.s[0]=w.ticks
   all.way.row=moving?undefined:rowOf(w,o)

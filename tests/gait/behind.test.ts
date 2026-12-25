@@ -2,7 +2,7 @@
 // withers and the neck stood at the same height at every speed of a round, and in a turn of eleven metres he leaned by half of what he
 // needs: six moments of one round showed six times the same back (web/horse/ring-form.ts). A whole round on Selene.
 import assert from 'node:assert/strict'
-import {seen,strides,type Line} from '../../tools/gait/body'
+import {seen,strides,travel,type Line} from '../../tools/gait/body'
 import {ridden} from '../../tools/shoot/scripted'
 
 const mean=(l:readonly number[])=>l.reduce((a,b)=>a+b,0)/l.length,deg=180/Math.PI
@@ -16,6 +16,9 @@ const straight=flat.filter(l=>Math.abs(turn(l))<.2),long=straight.filter(l=>v(l)
 assert(long.length>3&&short.length>2,`${long.length} long and ${short.length} short strides are too few`)
 const down=mean(short.map(l=>of(l,q=>q.neck)))-mean(long.map(l=>of(l,q=>q.neck)))
 assert(down>4,`on a long stride the neck stands only ${down.toFixed(1)}° lower than on a short one`)
+// A short stride bounces and a long one stays flat. Every one of them had the same 23 cm at the croup, and from behind the croup is the horse.
+const bounce=(l:Line[][])=>mean(l.map(q=>travel(q,p=>p.croup))),flatly=bounce(long),high=bounce(straight.filter(l=>v(l)<5.5))
+assert(high>flatly+3&&high<27&&flatly>15,`the croup goes up and down by ${high.toFixed(1)} cm on a short stride and by ${flatly.toFixed(1)} on a long one`)
 // Round a corner everything goes to the inside: the croup most of the way that physics asks for, the head beyond the rider's elbow, the hip.
 const said:string[]=[]
 for(const [name,way] of [['left',-1],['right',1]] as const){
@@ -31,4 +34,4 @@ for(const [name,way] of [['left',-1],['right',1]] as const){
 const rein=straight.flat().map(({points:{withers:w,croup:c,bit}})=>{const l=Math.hypot(w.x-c.x,w.y-c.y),x=(w.x-c.x)/l,y=(w.y-c.y)/l;return 100*Math.hypot(bit.x-w.x+.05*x+.20*y,bit.y-w.y+.05*y-.20*x)}).sort((a,b)=>a-b),way=rein[Math.floor(rein.length*.95)]-rein[Math.floor(rein.length*.05)]
 assert(way<32,`the way from the hand to the bit changes by ${way.toFixed(0)} cm between two fences`)
 said.push(`the rein ${way.toFixed(0)} cm longer and shorter`)
-console.log(`From behind: the neck ${down.toFixed(0)}° lower on a long stride than on a short one; ${said.join('; ')}`)
+console.log(`From behind: the neck ${down.toFixed(0)}° lower on a long stride than on a short one, the croup ${flatly.toFixed(0)} cm up and down and ${high.toFixed(0)}; ${said.join('; ')}`)

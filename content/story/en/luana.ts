@@ -4,7 +4,7 @@ import type {Texts} from '../text'
 export const luana:Texts={
  onenil:[
   {lines:['1–0 to you. I’m Luana. We started the same week, so I’m keeping score.']},
-  {lines:['{You}–{they} to you. I’m Luana, and you can stop smiling.']},
+  {lines:['{You}–{they} to you, and you can stop smiling.']},
   {lines:['1–0 to me. I’m Luana. You started the same week as me, right?']},
   {lines:['{They}–{you} to me. I’m Luana. I’m keeping score, so you don’t have to.']},
   {lines:['{You} all. I’m Luana. The next one counts double.']}],

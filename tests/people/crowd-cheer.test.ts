@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {Happens as H,stateSize} from '../../content/ride-events'
-import {actor,bearing,lateBy,lingers,natures,restless} from '../../web/people/crowd-acting'
+import {actor,bearing,lateBy,lingers,natures,restless,rim,sitsBy} from '../../web/people/crowd-acting'
 import {feel,told,type Mood} from '../../web/people/crowd-mood'
 import {unpack,unit} from '../../web/people/crowd-pack'
 import {crush,invite} from '../../web/people/crowd-parties'
@@ -71,9 +71,11 @@ const first=(k:number,f:(q:Look)=>boolean)=>{for(const {t,l} of film)if(t>=0&&f(
  const stood=rise.filter(Number.isFinite),sorted=[...stood].sort((a,b)=>a-b),tenth=sorted[Math.floor(sorted.length*.1)],most=sorted[Math.floor(sorted.length*.9)],stay=1-stood.length/all.length
  const sat=all.map((n,k)=>{if(!n.seated||rise[k]===Infinity)return Infinity;for(const {t,l} of film)if(t>rise[k]+1&&l[k].up<.5)return t;return Infinity}).filter(Number.isFinite).sort((a,b)=>a-b)
  console.log('Up:',tenth.toFixed(1),'to',most.toFixed(1),' never:',stay.toFixed(2),' down:',sat[Math.floor(sat.length*.1)]?.toFixed(1),'to',sat[Math.floor(sat.length*.9)]?.toFixed(1),'of',sat.length)
- assert(most-tenth>1.2,'They get up as one');assert(stay>.04&&stay<.4,'All of them stand, or nobody');assert(sat.length>50&&sat[Math.floor(sat.length*.9)]-sat[Math.floor(sat.length*.1)]>2,'They sit down as one')
+ assert(most-tenth>1.2,'They get up as one');assert(stay>.04&&stay<.4,'All of them stand, or nobody');assert(sat.length>50&&sat[Math.floor(sat.length*.9)]-sat[Math.floor(sat.length*.1)]>3,'They sit down as one')
  const phases=Array.from({length:4000},(_,i)=>i*.0157),late=phases.filter(p=>lateBy(p)>1).length/4000,on=(stake:number)=>phases.filter(p=>lingers(p,stake)>2).length/4000;console.log('Late:',late.toFixed(3),' still talking after a great round and after a small one:',on(1).toFixed(3),on(.3).toFixed(3))
- assert(late>.06&&late<.2&&on(1)>.06&&on(1)<.16&&on(.3)<on(1)*.65)
+ assert(late>.06&&late<.2&&on(1)>.10&&on(1)<.20&&on(.3)<on(1)*.65)
+ // The ovation dies from the rim of a stand, and between the first and the last of the same row lie seconds.
+ const near={x:20,y:1.5,z:4},far={x:30,y:8,z:-48};assert(sitsBy(1,.5,rim(near))-sitsBy(1,.5,rim(far))>2,'The top of the stand sits down last');assert(sitsBy(1,1,0)-sitsBy(1,0,0)>4&&sitsBy(0,0,1)>.5)
 }
 {
  // The legs. Those with their arms up bend their knees, some leave the floor, and never by more than somebody in a row of seats can.
