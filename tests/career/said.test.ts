@@ -8,7 +8,7 @@ import {stamp} from '../../web/rivals'
 import {tip} from '../../content/strength'
 import type {Memory,Round} from '../../web/career/facts'
 import type {Entry} from '../../web/career/home/weeks'
-;(globalThis as {document?:unknown}).document??={getElementById:()=>({addEventListener(){}}),addEventListener(){},querySelector:()=>null}
+;(globalThis as {document?:unknown}).document??={documentElement:{},getElementById:()=>({addEventListener(){}}),addEventListener(){},querySelector:()=>null}
 const {on}=await import('../../web/career/pages/home')
 
 // The day has the date it has in the calendar: week 6 is the show from Friday 6 to Sunday

@@ -34,6 +34,7 @@ import {asHolder,bonus,isFour,run} from './career/four'
 import {checkedWalls,has as hasBoard,onBoard,write,type Walls} from './career/walls'
 import {aged,checkedLast,type Last} from './career/last/keep'
 import {checkedWays} from './career/way/keep'
+import {buyer,checkedAway,handed,joins,meets,raced,type Away} from './career/again/rules'
 import {checkedParis,knownIn,type Paris} from './career/start'
 import {before,checkedHand,habits,pricedBy,type Hand} from './career/hand/habit'
 import {checkedCame,remember,type Came} from './career/grown/came'
@@ -117,7 +118,9 @@ export type State={v:1,seed:number,name:string,team:string,rider:number,
  // The place where it was led out of the ring for the last time, and the seasons it was here.
  p?:string,s?:[number,number],
  // And how it goes, for whoever rides it now.
- hand?:Hand}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,
+ hand?:Hand,
+ // Who that is, and how it stands between you and them.
+ away?:Away}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,
  // Who won the Grand Prix of each show, year by year, see web/career/walls.ts. Not there in
  // older saves.
  walls?:Walls,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1|2,started:number,open?:number,yard?:Slot,
@@ -380,10 +383,15 @@ function brought(y:State,h:Horse,season:number):Horse{
  const id=y.nextHorse++,{by,flaw,...rest}=h,found=y.talks?.[h.id]?.found;if(y.talks)delete y.talks[h.id]
  return {...rest,id,since:season,...(by?.k==='dealer'?{sold:h.grade,got:stamp(season,y.week)}:{}),record:{...recordFor(y,h),id,name:h.name},...(h.hand?{hand:{...h.hand,came:habits.map(k=>h.hand![k])}}:{}),...(flaw?{flaw:{...flaw,at:shown(flaw.k,stamp(season,y.week),dice(y.seed,'may',id)()),...(found?{known:1 as const}:{})}}:{})}
 }
-export function sell(c:Career,id:number){
+// `to` is somebody of the world list who has agreed already, and null somebody who does not ride.
+export function sell(c:Career,id:number,to?:number|null){
  const y=c.state!,h=y.horses.find(q=>q.id===id);if(!h||h.owner||y.horses.length<2||y.visit)return false
  const v=worthTo(y,h);if(y.half?.h===id)delete y.half
- c.cash+=v;tally(y,'horses',v);part(y,h,'Sold');return true
+ c.cash+=v;tally(y,'horses',v);sent(c,h,to);return true
+}
+function sent(c:Career,h:Horse,to?:number|null){
+ const y=c.state!,q=to===undefined?buyer(y,h,now(c)):undefined,id=q?.id??to;if(q)joins(q,h)
+ part(y,h,'Sold',id?{away:handed(h,recordFor(y,h),id,now(c))}:{})
 }
 // Once for each horse that came from a dealer: when it has learned something with you, or
 // when it is out what he did not say. The offer stands until the market changes.
@@ -411,7 +419,7 @@ export function handBack(c:Career,id:number){
 export const worthTo=(y:State,h:Horse)=>whole(saleOf(h)*(y.half?.h===h.id?1-M.ways.half.share:1))
 function part(y:State,h:Horse,why:string,more:Partial<State['gone'][number]>={}){if(y.again?.h===h.id)delete y.again;y.horses=y.horses.filter(q=>q!==h);y.gone.push({name:h.name,look:h.look,rides:h.rides,wins:h.wins,won:h.won,why,...(h.hand?{hand:h.hand}:{}),...more})}
 // Sold at the show, see web/career/sudden.ts.
-export const leaves=(y:State,h:Horse)=>part(y,h,'Sold')
+export const leaves=(c:Career,h:Horse,to:number)=>sent(c,h,to)
 const tally=(y:State,k:Line|'wins'|'starts'|'top3'|'clear',n:number)=>{y.sums[k]=(y.sums[k]??0)+n}
 
 // --- Travel ----------------------------------------------------------------
@@ -444,7 +452,8 @@ export function lineOf(c:Career,s:Show):Lineup{
  if(team){const mates=line.riders.filter(q=>teamOf(y,q)===y.team);if(mates.length>3)line.riders=line.riders.filter(q=>q!==mates[3])}
  const all=brings(y,s,line,now(c),id=>ranks(c).find(q=>q.id===id)?.place),known=y.log.length?undefined:riderOf(y,y.paris?.id??0)
  // Whoever you know from Paris is at your first show.
- return known&&!newcomer(known,now(c))&&!injured(known,now(c))?{...all,riders:all.riders.includes(known.id)?all.riders:[...all.riders,known.id],known:known.id}:all
+ if(!known)return meets(y,s,all,c.season,now(c),id=>ranks(c).find(q=>q.id===id)?.place)
+ return !newcomer(known,now(c))&&!injured(known,now(c))?{...all,riders:all.riders.includes(known.id)?all.riders:[...all.riders,known.id],known:known.id}:all
 }
 // Why a horse has to stay at home in a week of this season, such as a mare in foal, or nothing.
 export const stays=(c:Career,h:Horse,week=c.state!.week)=>yard.barred?.(week===c.state!.week?c.state!:{...c.state!,week},h,c.season)??''
@@ -508,7 +517,7 @@ export function enter(c:Career,horse:number):string{
   const q=list[before],had=boardOf(c,s,list,before),o=lineUp(rows,had,q,lot)
   v.live.rows=o.rows;v.live.at=o.at;v.live.q=o.place
  }
- else{Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.foe,lot));Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.known,lot))}
+ else{Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.foe,lot));Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.known,lot));Object.assign(v.live,ahead(v.live.rows,v.live.at,v.line.again?.id,lot))}
  if(v.turn){v.live.rows.reverse();v.live.at=v.live.rows.length-v.live.at}
  return ''
 }
@@ -632,6 +641,7 @@ function close(c:Career,notes:string[],rules:string[]):Verdict{
  if(place===1&&cls.kind==='grandprix'&&isFour(show.id)){
   const n=run(c),sum=bonus(n);if(n>1){c.cash+=sum;tally(y,'prize',sum);const said=tr`${['','','Two','Three','Four'][n]} of the four in a row: €${sum.toLocaleString('en-US').replace(/,/g,'\u00a0')}.`;notes.push(said);rules.push(said)}
  }
+ raced(y,board,{p:show.place,w:show.week,s:v.season})
  met(y,board,{p:show.place,w:show.week,s:v.season},!rows.some(toTheTime)||cls.kind==='phases')
  for(const s of y.sponsors){s.seen++;if(place&&place<4){c.cash+=s.podium;tally(y,'sponsors',s.podium)}}
  if(place===1||cls.kind==='championship'&&place<4||cls.kind==='nations'&&team===1){
@@ -974,7 +984,7 @@ export function checkedState(y:State):State{
   // shows got their last one later.
   const list=classes(showOf(q.season,q.show)!),at=list.findIndex(k=>k.upto||k.back);if(at<0||!Array.isArray(q.done)||q.done.length!==list.length-1)return q
   return {...q,done:[...q.done.slice(0,at),null,...q.done.slice(at)],next:q.next>at?q.next+1:q.next,...(q.live&&q.live.i>=at?{live:{...q.live,i:q.live.i+1}}:{})}
- },kept={...rest,horses:horses.map(own),market:market.map(own),...(shelf?{yard:shelf}:{}),...(told?{memory:told}:{}),...(evening?{paris:evening}:{}),...(board?{walls:board}:{}),...(year?{plan:year}:{}),...(want?{asks:want}:{}),...(Array.isArray(guess)&&guess.length===3&&guess.every(n=>num(n,0,999))?{guess}:{}),...(rung?{calls:rung}:{}),...(rings?{call:'h' in rings?{...rings,h:own(rings.h)}:rings}:{}),...(other?{foe:other}:{}),...(odds?{odd:odds}:{}),...(due?{later:due}:{}),...(ends?{last:ends}:{}),...(wasTrue?{ways:wasTrue}:{}),...(news?{told:news}:{}),...(Array.isArray(foes)&&foes.every(n=>int(n,1))?{foes}:{}),...(near&&Object.values(near).every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,99)))?{near}:{}),...(Array.isArray(looked)?{looked:looked.filter(n=>int(n,0,9))}:{}),...(Array.isArray(heard)?{heard:heard.filter(t=>text(t,40)).slice(-160)}:{}),...(Array.isArray(deals)&&deals.every(d=>int(d?.h)&&num(d.price,0)&&cast.includes(d.to))?{deals}:{}),invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:seat(v!)}:{}),...(on(p)?{past:seat(p!)}:{})} as State
+ },kept={...rest,gone:rest.gone.map(({away,...g})=>{const w=checkedAway(away,checkedRecord);return {...g,...(w?{away:w}:{})}}),horses:horses.map(own),market:market.map(own),...(shelf?{yard:shelf}:{}),...(told?{memory:told}:{}),...(evening?{paris:evening}:{}),...(board?{walls:board}:{}),...(year?{plan:year}:{}),...(want?{asks:want}:{}),...(Array.isArray(guess)&&guess.length===3&&guess.every(n=>num(n,0,999))?{guess}:{}),...(rung?{calls:rung}:{}),...(rings?{call:'h' in rings?{...rings,h:own(rings.h)}:rings}:{}),...(other?{foe:other}:{}),...(odds?{odd:odds}:{}),...(due?{later:due}:{}),...(ends?{last:ends}:{}),...(wasTrue?{ways:wasTrue}:{}),...(news?{told:news}:{}),...(Array.isArray(foes)&&foes.every(n=>int(n,1))?{foes}:{}),...(near&&Object.values(near).every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,99)))?{near}:{}),...(Array.isArray(looked)?{looked:looked.filter(n=>int(n,0,9))}:{}),...(Array.isArray(heard)?{heard:heard.filter(t=>text(t,40)).slice(-160)}:{}),...(Array.isArray(deals)&&deals.every(d=>int(d?.h)&&num(d.price,0)&&cast.includes(d.to))?{deals}:{}),invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:seat(v!)}:{}),...(on(p)?{past:seat(p!)}:{})} as State
  must(visit(kept.visit)&&visit(kept.past),'show')
  return kept
 }

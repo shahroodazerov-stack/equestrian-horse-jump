@@ -23,6 +23,8 @@ import {budget,type Found} from './find'
 import {hunt,type Job} from './hunt'
 import {against,lastsOf,type Last,type Mine} from './last'
 import {mountOf} from './pair'
+import {bodyNow,dressOf} from '../again/film'
+import {ridden} from '../again/rules'
 import {shown} from './stretch'
 import type {Horse} from '../../../content/wardrobe'
 
@@ -33,15 +35,15 @@ export type Round={id:number,name:string,team:string,horse:string,job:Job,found?
 export type Open={r:Round,found:Found,mine:Mine,winner?:Round}
 // `lead` has set the time before you, `lasts` are still to go after you, the best first. `open` is answered
 // once, at the first question after your round, and holds until that one has been seen.
-type Work={key:string,lead?:Round,lasts:{who:Last,r:Round}[],there:()=>void,stop?:()=>void,open?:Open|false}
+type Work={key:string,lead?:Round,old?:Round,lasts:{who:Last,r:Round}[],there:()=>void,stop?:()=>void,open?:Open|false}
 let work:Work|undefined
 
 // The round of one rider of the class that you are about to ride in.
 export function roundOf(c:K.Career,t:K.Ticket,id:number):Round|undefined{
  const y=c.state!,l=y.visit!.live!,row=l.rows.find(q=>q.id===id),r=row?.r[t.stage],q=y.world.riders.find(q=>q.id===id)
  const {entry:_,...course}=K.rideOf(c,t);if(!row||!r||!q||course.mode===1||course.mode===2||t.cls.kind==='bars')return
- const phases=t.cls.kind==='phases',version=versionFor(course.mode)
- return {id,name:q.n,team:q.t,horse:row.h,job:{course,want:{faults:r[0],time:phases?r[3]??r[1]:r[1],status:r[2],...(phases?{from:phaseEnd(t.course)}:{})},mount:mountOf(q.h.find(h=>h[0]===row.h)??q.h[0]),look:undefined,seed:[y.seed,c.season,y.week,t.show.id,l.i,t.stage,id].join('/'),tries:budget,version,ground:groundOf(course)}}
+ const phases=t.cls.kind==='phases',version=versionFor(course.mode),old=ridden(y,id,row.h)
+ return {id,name:q.n,team:q.t,horse:row.h,...(old?{dress:dressOf(old)}:{}),job:{course,want:{faults:r[0],time:phases?r[3]??r[1]:r[1],status:r[2],...(phases?{from:phaseEnd(t.course)}:{})},mount:old?bodyNow(old,q.h):mountOf(q.h.find(h=>h[0]===row.h)??q.h[0]),look:undefined,seed:[y.seed,c.season,y.week,t.show.id,l.i,t.stage,id].join('/'),tries:budget,version,ground:groundOf(course)}}
 }
 const keyOf=(c:K.Career,t:K.Ticket)=>{const y=c.state!,l=y.visit!.live!;return [y.seed,c.season,y.week,t.show.id,l.i,t.stage,l.horse].join('/')}
 
@@ -51,15 +53,19 @@ export function prepare(c:K.Career,there:()=>void=()=>{},core:(version:number)=>
  const key=keyOf(c,t);if(work?.key===key){work.there=there;look(work,core);return}
  drop()
  const y=c.state!,lead=K.chase(y,t.cls,y.visit!.live!,t.stage)
- work={key,there,lead:lead&&roundOf(c,t,lead.id),lasts:lastsOf(c,t).flatMap(who=>{const r=roundOf(c,t,who.id);return r?[{who,r}]:[]})};look(work,core)
+ work={key,there,lead:lead&&roundOf(c,t,lead.id),old:oldOf(c,t,lead?.id),lasts:lastsOf(c,t).flatMap(who=>{const r=roundOf(c,t,who.id);return r?[{who,r}]:[]})};look(work,core)
+}
+// Who has gone before you on a horse that was yours, unless he leads anyway.
+function oldOf(c:K.Career,t:K.Ticket,lead?:number):Round|undefined{
+ const y=c.state!,rows=K.order(y,t.cls,y.visit!.live!,t.stage),row=rows.slice(0,rows.findIndex(q=>!q.id)).find(q=>q.id!==lead&&ridden(y,q.id,q.h));const r=row&&roundOf(c,t,row.id);return r&&{...r,whole:true}
 }
 // The leader first: that button is wanted now, the other one only after your round.
 function look(w:Work,core:(version:number)=>WebAssembly.Module){
- const open=[w.lead,...w.lasts.map(q=>q.r)].filter(r=>r&&!r.tried) as Round[];if(w.stop||!open.length)return
+ const open=[w.lead,w.old,...w.lasts.map(q=>q.r)].filter(r=>r&&!r.tried) as Round[];if(w.stop||!open.length)return
  let left=open.length
  w.stop=hunt(open.map(r=>r.job),(i,found)=>{
   const r=open[i];r.tried=true;if(found)r.found=found;if(!--left)w.stop=undefined
-  if(work===w&&found&&r===w.lead)w.there()
+  if(work===w&&found&&(r===w.lead||r===w.old))w.there()
  },core)
 }
 // Without a second thread, or with few of them, the search would be felt in the ride.
@@ -75,8 +81,9 @@ export function ready(c:K.Career):{name:string,time:number,text:string}|undefine
  const name=short(r.name),time=r.job.want.time;return {name,time,text:tr`Watch ${name}, ${shown(time)}`}
 }
 // The picture needs the whole game, and the rules above have to run without one.
-export async function play(c:K.Career,done:()=>void){
- const r=current(c)?.lead;if(!r?.found){done();return}
+export const old=(c:K.Career):{name:string,text:string}|undefined=>{const r=current(c)?.old;return r?.found&&{name:r.horse,text:tr`Watch ${r.horse}`}}
+export async function play(c:K.Career,done:()=>void,which:'lead'|'old'='lead'){
+ const r=current(c)?.[which];if(!r?.found){done();return}
  const {show}=await import('./play');show(r,r.found,done)
 }
 export function waiting(c:K.Career):Open|undefined{
