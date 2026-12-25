@@ -56,7 +56,8 @@ export function shots(r:Taken,most=3,sun?:readonly [number,number]):Shot[]{
   // The tick is the one of the first blow. From there on `shoot.ts` waits until one sees the
   // pole fall. The ride says that it is down when it has left its cups or lies on the
   // ground, and by then he has gone on.
-  if(e.rail){add(8+g.h,'rail',Math.min(e.blow??1e9,e.rail.tick-1),e.i);continue}
+  // Where the ride ends in that moment nobody sees it come down.
+  if(e.rail&&e.rail.tick<r.ticks-20){add(8+g.h,'rail',Math.min(e.blow??1e9,e.rail.tick-1),e.i);continue}
   if(g.k===2){add(4.5,'effort',air(e,.5),e.i);continue}
   // The biggest effort: height counts most, then the width, then how far off he left the ground.
   add(5+3*(g.h/(tallest||1)-.9)+.8*g.l+.3*min(1,max(0,(e.took??1.8)-1.8)),'effort',air(e,.44),e.i)

@@ -46,7 +46,7 @@ for(const site of stops.keys()){
    const after=s.kind==='walk'||s.kind==='fall';assert.ok(s.tick>0&&(after?s.tick>r.ticks-60&&s.tick<r.ticks+1200:s.tick<r.ticks),`${s.kind} ${s.tick} of ${r.ticks}`);assert.equal(c.g[s.gate].h,s.tall)
    if(s.kind==='walk')assert.ok(!r.result.score&&r.result.status===1,'He walks for a clear round')
    const near=r.events.filter(e=>e.index===s.gate)
-   if(s.kind==='rail')assert.ok(near.some(e=>e.type===H.Rail));else if(s.kind==='stop')assert.ok(near.some(e=>e.type===H.Refusal));else if(s.kind==='close')assert.ok(near.some(e=>e.type===H.Rattle)&&!near.some(e=>e.type===H.Rail))
+   if(s.kind==='rail')assert.ok(near.some(e=>e.type===H.Rail));else if(s.kind==='stop')assert.ok(near.some(e=>e.type===H.Refusal));else if(s.kind==='close')assert.ok(near.some(e=>e.type===H.Rattle)&&!near.some(e=>e.type===H.Rail&&e.tick<r.ticks-20))
    // He is over the fence in every picture that says so, and the photographer sees him.
    const run=new Run(core,r.c,r.horse,r.help,r.fatigue,r.start,r);while(run.s[0]<Math.min(s.tick,r.ticks)&&!run.finished)run.step(empty())
    if(['effort','last','close'].includes(s.kind))assert.ok(run.s[19]>=0,`${site} ${who} ${s.kind} is in the air`)
