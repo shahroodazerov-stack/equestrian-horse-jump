@@ -2,7 +2,7 @@
 // ones for everything that was ridden before: the times of the others and the fences in the
 // album. For each venue this says from where on the new ones count: the week of a show, the
 // first class of it that has them, and how many rounds of that class were ridden before.
-import {drawnAt} from '../../content/drawn'
+import {coursesAt,formerly} from '../../content/circuit'
 import {places,showOf} from '../../content/season-plan'
 import {levelOf} from '../../content/strength'
 import type {Career,State} from '../career'
@@ -10,7 +10,8 @@ import {classes,opened,sheets} from '../contest'
 import {older} from './riding'
 export type Laid=Record<number,[at:number,first:number,rounds:number]>
 const venues=[...new Set(Object.values(places).flatMap(p=>p.site===undefined||p.land?[]:[p.site]))]
-const drawn=()=>venues.filter(site=>drawnAt(site))
+// Those with courses of their own, and those that begin more kindly than before.
+const drawn=()=>venues.filter(site=>coursesAt(site).some((c,i)=>c!==formerly(site)[i]))
 // A new career finds them there from the first day.
 export const laidNew=():Laid=>Object.fromEntries(drawn().map(site=>[site,[0,0,0]]))
 const noted=(q:unknown):q is [number,number,number]=>Array.isArray(q)&&q.length===3&&q.every(n=>Number.isInteger(n)&&n>=0)

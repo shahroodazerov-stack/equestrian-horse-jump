@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {visit,coursesAt,stops} from '../content/circuit'
+import {visit,formerly,stops} from '../content/circuit'
 import {wingStyle} from '../web/wings'
 import {laurel} from '../web/laurel'
 import {bake} from '../web/mesh'
@@ -8,7 +8,7 @@ import {fenceDepth} from '../web/fence-depth'
 
 const sizes=new Set<number>()
 let jumps=0
-for(let i=0;i<stops.length;i++)for(const track of coursesAt(i)){
+for(let i=0;i<stops.length;i++)for(const track of formerly(i)){
  const c=visit(track,i,0,stops[i].sand)
  for(const g of c.g)if(g.k===1&&g.style===4&&!wingStyle(c,g)){
   jumps++

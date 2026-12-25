@@ -117,9 +117,13 @@ export type Wish={
  stamp?:[leg:number,amount:number]
  lean?:number                         // towards the hand on its side, -1 left to 1 right
  stretch?:number                      // the neck goes long and low and tips over: scratched where it itches
+ round?:number                        // and how far it comes round to one side then, in radians, left is above nought
+ give?:[z:number,roll:number,x:number] // his weight goes over his feet, in metres and radians: into a hand or away from it
+ step?:readonly (readonly [z:number,up:number,flex:number])[] // each foot beside where it would stand: one step aside
  still?:number                        // 1 keeps the feet where they are
  body?:Pose                           // somebody else has worked out where trunk and legs are: lying down, getting up
- bend?:[pitch:number,yaw:number,tilt:number,nod?:number]      // on top of whatever the neck does
+ bend?:[pitch:number,yaw:number,tilt:number,nod?:number,twist?:number]      // on top of whatever the neck does; twist turns the head alone
+ own?:number                          // 1: the neck does nothing but that, whatever else it is told (rolling)
  wag?:[side:number,up:number,long?:number]  // the tail, in radians, and how long it is, 1 for a grown horse
  arch?:[tuck:number,loin:number]      // over a fence: the pelvis turned under, in radians, and the loin raised, in metres
  feet?:[Foot,Foot,Foot,Foot],sway?:[x:number,y:number,z:number,roll:number,pitch:number,yaw:number]  // from a walk
@@ -269,17 +273,17 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  const target=w.reach?.clone().applyMatrix4(inverse)
  // The chest goes down with the head, by the angle of the shoulder.
  const dip=target?near*ease((.95-target.y)/.95):0
- const aside=w.lean??0
+ const aside=w.lean??0,give=w.give??[0,0,0]
  const shift=mix(i.shift,0,go)+.012*aside,ahead=mix(i.ahead,0,go)+.012*dip
  // A held foot takes its share of the weight away, and the horse makes room.
  const lift=held[1],heldSide=held[0]<2?1:-1,hind=held[0]%2===0
  const swell=.0035*(i.breath+1.6*i.sigh)
- const roll=.010*i.side*(1-go)+.010*aside+.012*heldSide*lift+walk[3]
+ const roll=.010*i.side*(1-go)+.010*aside+.012*heldSide*lift+walk[3]+give[1]
  const pitch=-.048*dip+.0016*i.breath+walk[4]-(hind?0:.012)*lift
  const y=-.066*dip+swell*.5-.004*lift+walk[1]-.004*abs(i.side)*(1-go)
  const turn=walk[5]
  q0.setFromEuler(euler.set(roll,turn,pitch,'YZX'));const middle=V(0,1.22,0),given=w.body
- const trunk=given?given.trunk.clone():rigid(middle.clone().add(V(ahead+walk[0],y,shift*.62+.020*heldSide*lift+walk[2])),q0,middle)
+ const trunk=given?given.trunk.clone():rigid(middle.clone().add(V(ahead+walk[0]+give[2],y,shift*.62+.020*heldSide*lift+walk[2]+give[0])),q0,middle)
  // The croup sinks on the side that rests and slides over the leg that carries.
  const drop=i.side*habit.hipDrop*(1-go),pelvisAt=V(-.495,1.387,0)
  const hips=given?given.hips.clone():trunk.clone().multiply(rigid(pelvisAt.clone().add(V(0,-.008*abs(drop)/.085,shift*.55)),q0.setFromEuler(euler.set(-drop-(hind?.05*heldSide*lift:0)+(go?walk[3]*1.6:0),.35*drop,-.014*dip+(w.arch?.[0]??0),'YZX')),pelvisAt))
@@ -297,14 +301,15 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  }
  if(stretch>0){
   // Neck long, poll over, nose out: nothing else in the world matters.
-  const b:Bend={pitch:-.62,yaw:-.34*(aside||1),roll:.24*(aside||1),nod:.46,twist:-.12*(aside||1),tilt:.36*(aside||1)+.03*sin(9*t),long:.045}
+  const b:Bend={pitch:-.46-.26*max(0,abs(w.round??0)-.3),yaw:w.round===undefined?-.34*(aside||1):w.round,roll:.24*(aside||1),nod:.62,twist:-.12*(aside||1),tilt:.36*(aside||1)+.03*sin(9*t),long:.045}
   bend=lerpBend(bend,b,stretch)
  }
  if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target,shape),near)
  bend.pitch+=go*walk[4]*-2.2
  // Whoever lies or gets up holds the head level all the same.
  if(given){const free=1-near;bend.pitch-=.80*given.pitch*free;bend.yaw-=.55*given.yaw*free*heed;bend.roll-=.35*given.roll*free;bend.tilt-=.45*given.roll*free}
- if(w.bend){bend.pitch+=w.bend[0];bend.yaw+=w.bend[1]*.6;bend.twist+=w.bend[1]*.4;bend.tilt+=w.bend[2];bend.nod+=w.bend[3]??0;bend.roll+=.5*w.bend[2]}
+ if(w.own)bend=lerpBend(bend,{pitch:0,yaw:0,roll:0,nod:0,twist:0,tilt:0,long:0},w.own)
+ if(w.bend){bend.pitch+=w.bend[0];bend.yaw+=w.bend[1]*.6;bend.twist+=w.bend[1]*.4+(w.bend[4]??0);bend.tilt+=w.bend[2];bend.nod+=w.bend[3]??0;bend.roll+=.5*w.bend[2]}
  bend=keep(bend)
  const {links:neck,face}=neckline(trunk,bend)
  // --- the legs
@@ -315,6 +320,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
   const fore=k%2===1,f=feet[k],at=apart?f.at.clone().applyMatrix4(apart):f.at.clone();let {flex}=f;const yaw=apart?f.yaw-heading:f.yaw
   // Grazing, one forefoot goes ahead.
   if(held[0]===k&&held[1]>0){const u=held[1];at.lerp(fore?V(.36,.46,at.z*.80):V(-.90,.44,at.z*.92),u);flex=mix(flex,fore?1.72:1.35,u)}
+  if(w.step){const q=w.step[k];at.z+=q[0];at.y+=q[1];flex+=q[2]}
   if(stamp[0]===k&&stamp[1]>0){at.y+=.10*stamp[1];at.x+=.05*stamp[1];flex+=.65*stamp[1]}
   // The toe stays where it is and the heel comes up about it.
   const sole=new T.Matrix4().makeRotationY(yaw).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe,0,0));sole.premultiply(new T.Matrix4().makeTranslation(at.x,at.y,at.z))
@@ -408,6 +414,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  }
  let hot=0 // how warm he is under his coat, 0 to 1
  function pose(t:number,w:Wish={}){
+  // Whose lips can come apart (barn/feed.ts) keeps them together when he chews.
+  if(w.chew&&horse.userData.parted)w={...w,chew:w.chew*.42}
   const c=carriage(t,who,w,shape_)
   root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
   for(const [g,m] of [[head,c.head],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}

@@ -15,6 +15,7 @@ import {say} from '../../../content/text'
 import {input} from '../../app/input'
 import {townOf} from '../../app/format'
 import {settle} from '../../interface/plate'
+import {sound} from '../../interface/sound'
 import {app} from '../../app/state'
 import {arenas} from './arenas'
 import {country} from './country'
@@ -53,7 +54,7 @@ export function begin(p:Omit<Place,'known'>){
 export function picture(step:number):Picture|undefined{
  if(!on||!list.length)return
  // The button that opened the page has to be let go before it can go on.
- const down=!!navigator.getGamepads?.()[input.index]?.buttons.some(b=>b.pressed);if(down&&!held){finish();return}
+ const down=!!navigator.getGamepads?.()[input.index]?.buttons.some(b=>b.pressed);if(down&&!held){sound('press');finish();return}
  held=down
  if(list.length>1&&at<list[0].long&&at+step>=list[0].long)score.place?.(on)
  let t=at;at+=step
@@ -95,5 +96,5 @@ function off(){
 function press(e:Event){
  // Not the keys that belong to the computer.
  if(e instanceof KeyboardEvent&&(e.repeat||/^(Shift|Control|Alt|Meta|CapsLock|PrintScreen|F\d+|Audio.*)$/.test(e.key)))return
- e.preventDefault();e.stopImmediatePropagation();finish()
+ e.preventDefault();e.stopImmediatePropagation();sound('press');finish()
 }

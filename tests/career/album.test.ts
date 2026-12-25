@@ -57,7 +57,8 @@ for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4],['stron
    parted++;assert.equal(f.length,4,of+': four pages');assert.ok(f.every(d=>d.h===t.h));f.forEach(d=>read(d,{...o,horse:m.horses[t.h].name},of));assert.equal(new Set(f.filter(d=>d.print).map(d=>d.print!.id)).size,f.filter(d=>d.print).length)
    if(process.argv.includes('-v'))for(const d of f)console.log('  ',d.key.padEnd(7),aloud(wordsOf(d,o)))
   }
-  yearOver(c,leaves.flatMap(d=>d.print?[d.print.id]:[]));for(const d of laid)assert.ok(drawer(c).some(p=>p.id===d.print!.id),'What lies in the book stays');assert.ok(drawer(c).length<=leaves.length+m.facts.length&&drawer(c).filter(p=>p.season===s).length<=leaves.length+Object.keys(m.horses).length)
+  // Those of the last show lie loose until its Monday and are not counted.
+  yearOver(c,leaves.flatMap(d=>d.print?[d.print.id]:[]));for(const d of laid)assert.ok(drawer(c).some(p=>p.id===d.print!.id),'What lies in the book stays');assert.ok(drawer(c).length<=leaves.length+m.facts.length&&drawer(c).filter(p=>p.season===s&&(p.held||p.kept)).length<=leaves.length+Object.keys(m.horses).length)
  }}})
 // A class on the Wednesday and one on the Sunday of the same week, and a show without a day is
 // told by its Sunday. 7 January 2026 was a Wednesday.

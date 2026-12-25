@@ -42,7 +42,8 @@ export const sets={
  'trees/.*':{srgb:1,up:1,how:'small'},
  'props/sheet':{srgb:1,layers:8,how:'small'},
  'props/sheet-n':{layers:8,loss:1},
- 'land/glacier':{srgb:1,how:'small'}
+ 'land/glacier':{srgb:1,how:'small'},
+ 'moments/plume':{}
 }
 // Whether the game needs the WebP of a compressed picture as well.
 export const alsoWebp=name=>Object.entries(sets).some(([names,how])=>{
