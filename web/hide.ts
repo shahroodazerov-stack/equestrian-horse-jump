@@ -248,7 +248,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     float dark=clamp(mask.r*reachOf.x,0.,1.),apart_=mix(1.,.22,smoothstep(.0009,.0030,px));dark=clamp(dark+4.*dark*(1.-dark)*apart_*(.34*hideFine+.55*tuft_+.10*cloudC),0.,1.);
     // A grey horse has black skin, a cream one pink.
     float warm_=(coatTone.r-coatTone.b)/max(.001,coatTone.r),greyish=smoothstep(.09,.22,coatTone.g)*smoothstep(.26,.12,warm_),pink_=smoothstep(.34,.42,coatTone.b)*smoothstep(.16,.30,warm_);
-    float pale=clamp(shade_*reachOf.y,0.,1.),sooty=1.-exp(-1.30*max(0.,-shade_)*shadeOf.x); // it nears its depth and never gets there: cut off at one it was a stain with an edge on the quarter of a buckskin
+    float pale=clamp(shade_*reachOf.y,0.,1.),sooty=(1.-exp(-1.30*max(0.,-shade_)*shadeOf.x))*(1.-.45*greyish); // it nears its depth and never gets there: cut off at one it was a stain with an edge on the quarter of a buckskin
     // The slopes of the muscles, and how far a place stands out from what is round it.
     // The skin lies loose on them. When the hind leg goes back, hip, stifle and the long muscles
     // go with it and the skin stays a thumb's breadth behind, and so over the shoulder: the forms are
@@ -294,7 +294,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye*=mix(vec3(1.),mix(vec3(.88,.85,.83),vec3(1.04,1.05,1.06),smoothstep(-.70,.66,hideForm)),mix(1.,.46,smoothstep(.05,.36,dot(dye,vec3(.3,.6,.1)))));
     // What the lens saw of light and dark on the skin of living horses, beside what our own lights make of its slopes: the hall is lit from all sides
     // and would show half of it. On the coat it is laid as a deeper and a clearer brown, and the grain of the hair, dapples and creases with it.
-    {float body_=1.-.3*smoothstep(1.02,1.16,R.x)*step(1.4,R.y);dye*=exp(body_*(1.-.45*smoothstep(.05,.36,light_))*vec3(1.,1.08,1.12)*(mix(.40,.90,dark)*hideForm+1.5*tuft_*(1.-.35*dark)));} // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
+    {float body_=1.-.3*smoothstep(1.02,1.16,R.x)*step(1.4,R.y);body_*=mix(1.,.58,smoothstep(.028,.065,light_))*mix(1.,.42,smoothstep(.10,.34,light_));dye*=exp(body_*vec3(1.,1.08,1.12)*(mix(.40,.90,dark)*hideForm+1.5*tuft_*(1.-.35*dark)));} // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
     dye*=mix(vec3(1.),vec3(.74,.67,.63),foldIn*(1.-.5*smoothstep(.10,.36,light_)));
     // The face is no sheet of one brown. Down the front of it, over forehead and nasal bone, the hair is darker,
     // over the cheek and round the eye it is thin, and it deepens towards the muzzle and in every hollow of the bone.
