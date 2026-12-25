@@ -429,7 +429,8 @@ export class Commentary{
   f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wets.length
   f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
   if(this.sit.class.placed===false)return f
-  f.place=place;f.leads=place===1
+  // Nobody takes the lead with nobody behind him, unless he is clear.
+  f.place=place;f.leads=place===1&&(!m.faults||this.sit.went.length>0)
   if(lead&&!lead.out){
    if(place===1&&lead.faults===m.faults)f.leadBy=Math.round((lead.time-time)*100)/100
    // The same time to the hundredth: they share the place and nobody takes it.
