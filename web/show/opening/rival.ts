@@ -10,7 +10,7 @@ import {teamFlag} from '../../app/format'
 import {app} from '../../app/state'
 import {rider as named,seconds} from '../../interface/names'
 import {el} from '../../ui'
-import {fetching,friend,type Friend} from '../honour/company'
+import {fetching,fine,friend,type Friend} from '../honour/company'
 import {bare,standing} from '../honour/march'
 import {through} from '../replay/film'
 import type {Face} from '../../people/ride-face'
@@ -38,7 +38,7 @@ export class RivalShot{
  // `mien` is what goes on in the face, instead of the breath and the look at whoever comes.
  constructor(c:Course,readonly leader:Leader,own:string,version:number,private readonly mien?:(t:number)=>Face){
   const view=app.view,models=view.models(),who=placed(leader)
-  this.friend=friend(view.scene,models.light??models.full,c,who,[own],view.land.indirect as Data3DTexture|undefined,true)
+  this.friend=friend(view.scene,models.light??models.full,c,who,[own],view.land.indirect as Data3DTexture|undefined,true,fine(view.actor))
   const from=view.scene.children.length;this.shade=contactShadows(view.scene,c,c.mode!==2,!!view.land.court);this.marks=view.scene.children.slice(from)
   this.s=standing(coreOf(version),bare(c),0,version,{at:postOf(c)!,yaw:PI})
  }

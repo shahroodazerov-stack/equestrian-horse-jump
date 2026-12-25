@@ -1,0 +1,27 @@
+/* A guest has got off and stands beside their horse. The picture is the page. The result stands small
+   at the upper left, and what they say low at the left, in their own size and without a box: it is
+   the only thing that anybody says here. */
+/* The shade is that of the stage (interface/stage.css), as on the living pages of the yard. */
+.stays.stays{--flap:12vw;--pad:var(--edge);position:absolute;inset:0;background:none;overflow:hidden;color:var(--white)}
+.stays .how{position:absolute;left:var(--pad);top:5vh}
+.stays h1{margin:0;font-size:2.5rem}
+.stays ol{list-style:none;margin:.8rem 0 0;padding:0;font-size:1.27rem;font-stretch:80%;line-height:1.35}
+.stays li{display:grid;grid-template-columns:minmax(9.4em,auto) auto;gap:0 1.4em;justify-content:start}
+.stays li b{font-weight:600}
+.stays li span{font-weight:700;font-variant-numeric:tabular-nums}
+.stays .theirs{position:absolute;z-index:1;left:var(--pad);bottom:7vh;width:min(27rem,calc(100vw - 2*var(--pad)));visibility:hidden}
+.stays .theirs.on{visibility:visible;animation:theirs .28s both ease-out}
+.stays .theirs b{display:block;font-size:1.18rem;font-weight:600;font-stretch:80%;line-height:1.1}
+.stays .theirs p{margin:.55rem 0 0;font-size:2.2rem;font-weight:620;font-stretch:82%;line-height:1.14;letter-spacing:-.008em;color:var(--white);text-wrap:balance}
+.stays .all{position:absolute;inset:0;width:100%;height:100%;font-size:0;outline:0!important;z-index:0!important}
+.stays .all:before,.stays .all:after{content:none!important}
+/* With high contrast the stage would lie black over the whole of them. There the words have the ground. */
+body.hc .stays.panel:before{content:none}
+body.hc .stays :is(.how,.theirs){background:#000;outline:.8rem solid #000}
+@keyframes theirs{from{opacity:0}to{opacity:1}}
+@media (max-width:760px),(max-aspect-ratio:11/10){
+ .stays.panel:before{inset:0 0 -56vh}
+ .stays h1{font-size:1.9rem}.stays ol{font-size:1.1rem;margin-top:.6rem}
+ .stays .theirs p{font-size:1.7rem}
+}
+@media (max-height:480px){.stays h1{font-size:1.7rem}.stays ol{margin-top:.4rem;font-size:1.05rem}.stays .theirs p{font-size:1.5rem}.stays .theirs{bottom:14px}}

@@ -7,12 +7,14 @@ import {M,type P3} from './fences-craft'
 import {ringLot} from './planters-lot'
 import {step} from './palais-stair'
 
-const {sin,cos,PI,round}=Math
+const {sin,cos,PI,round,min}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
-const white=C(1.16,1.12,1.0),pale=C(.80,.78,.66),cream=C(1.18,1.0,.66),blush=C(1.12,.66,.56),wine=C(.24,.012,.034),green=C(.70,.84,.42),euca=C(.86,1.06,.98),dark=C(.66,.80,.50)
+const white=C(1.16,1.12,1.0),ivory=C(1.02,.98,.84),pale=C(.80,.78,.66),cream=C(1.18,1.0,.66),blush=C(1.12,.66,.56),wine=C(.24,.012,.034),green=C(.70,.84,.42),euca=C(.86,1.06,.98),dark=C(.66,.80,.50)
 export function florist(root:T.Object3D){
  const lot=ringLot(root);if(!lot)return
  const {craft:k,leaves:l,low}=lot,r=l.r,moss=M('hedge',0x26351c,{rough:1,wear:0})
+ // The heads here are as large as a plate: fewer, broader florets do.
+ const fine=l.fine;if(!low)l.fine=min(fine,.6)
  // A handful: something dark to hold it, leaf that hangs over the edge, then the heads, the large ones low.
  const hand=(x:number,y:number,z:number,s:number,kind:number,out:number)=>{
   k.ball(moss,x,y+.10*s,z,[.30*s,.17*s,.27*s],low?7:10)
@@ -20,7 +22,9 @@ export function florist(root:T.Object3D){
   for(let i=0,n=low?4:12;i<n;i++)twig(i*2.4+r(),.10+.75*r()*r(),.62+.42*r(),i%6===3?'bayT':'oliveT',i%6===3?dark:euca)
   l.dome('fern',[x,y+.03,z],[.40*s,.14*s,.38*s],low?3:6,.26*s,{from:-.1,shade:.5,tint:dark})
   const set=[[white,cream,white,white],[blush,cream,white,wine],[white,white,wine,blush]][kind]
-  for(let i=0,n=low?4:round(4+4.2*r()*s);i<n;i++){const a=i*1.7+r()*1.2+out,q=(.24+.17*r())*s;l.knob('hydrangeas',x+q*sin(a),y+(.40-.45*q/s+.12*r())*s,z+q*cos(a),(.125+.060*r())*s**.5,[sin(a)*.8,.75,cos(a)*.8],{tint:kind===1&&i%3===0?blush:i%4===2?green:white,ao:1})}
+  for(let i=0,n=low?4:round(4+4.2*r()*s);i<n;i++){const a=i*1.7+r()*1.2+out,q=(.24+.17*r())*s;const X=x+q*sin(a),Y=y+(.40-.45*q/s+.12*r())*s,Z_=z+q*cos(a),R=(.115+.055*r())*s**.5,N:P3=[sin(a)*.8,.75,cos(a)*.8],dye=kind===1&&i%3===0?[blush,cream]:i%4===2?[green,pale]:[ivory,cream]
+   // Single florets only where somebody can see them: towards the ring.
+   if(cos(a)>-.25&&y<3.3)l.mophead(X,Y,Z_,R,N,dye,i%4===2?.10:.20+.62*r());else l.knob('hydrangeas',X,Y,Z_,R,N,{tint:dye[0],ao:.9})}
   l.dome('roses',[x,y+.06*s,z],[.47*s,.38*s,.44*s],low?6:round(34*s),.17,{from:.04,bloom:true,tints:set,shade:.80});if(r()<.6)l.dome('dahlias',[x+.05,y+.08*s,z+.04],[.48*s,.40*s,.46*s],low?2:round(5*s),.18,{from:.1,bloom:true,tints:[wine,kind===2?blush:wine],shade:.7})
  }
  // Left: three heaps that run into one another, and a few stems somebody forgot on the way up.
@@ -38,4 +42,5 @@ export function florist(root:T.Object3D){
  l.trail('ivy',x,top-.02,Z,.40,.38,.62,low?3:6,{arc:[-1.5,.9],tint:dark})
  // Petals that fell since, on the steps and on the wool.
  if(!low)for(let i=0;i<46;i++){const q=step(Math.floor(1+16*r()*r())),u=-(q.w-.9-2.2*r()*r());l.card('roses',u,q.y+.018,q.z-.30*r(),.045,.045,{pitch:-PI/2+.2*(r()-.5),yaw:r()*6,bloom:true,tint:i%3?white:blush,ao:.95})}
+ l.fine=fine
 }
