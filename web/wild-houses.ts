@@ -12,7 +12,7 @@ let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>
 let cut:[T.Texture,T.Texture]|undefined
 export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19}
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:20,hay:21,timber:22}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -28,8 +28,25 @@ export class Kit{
   const w=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),h=Math.hypot(d[0]-a[0],d[1]-a[1],d[2]-a[2]),g=l===L.glass||l===L.paper,[x,y]=at,s=g?1:w,u=g?1:h
   this.tri(a,b,c,l,t,[x,y],[x+s,y],[x+s,y+u],shade);this.tri(a,c,d,l,t,[x,y],[x+s,y+u],[x,y+u],shade)
  }
+ // One piece of timber: a post, a rail, a beam. Its grain runs along it, and a thick one shows its year rings where it was sawn.
+ private stick(q:(i:number,j:number,k:number)=>P,long:number,thick:number,broad:number,t:C,shade:number,under:number){
+  const [x,y,z]=q(-1,0,0),m=q(0,0,0),o=[(Math.abs(x*7.31+z*3.17))%23,Math.abs(x*3.7+y*5.3+z*9.1)%41]
+  // Which way round the corners go depends on how the piece lies: every face looks away from its middle.
+  const face=(a:P,b:P,c:P,d:P,l:number,v:C,g:number,uv:readonly (readonly [number,number])[])=>{
+   const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=(e[1]*f[2]-e[2]*f[1])*(a[0]+c[0]-2*m[0])+(e[2]*f[0]-e[0]*f[2])*(a[1]+c[1]-2*m[1])+(e[0]*f[1]-e[1]*f[0])*(a[2]+c[2]-2*m[2]),[A,B,C_,D]=uv.map(w=>[...w])
+   if(n>0){this.tri(a,b,c,l,v,A,B,C_,g);this.tri(a,c,d,l,v,A,C_,D,g)}else{this.tri(a,c,b,l,v,A,C_,B,g);this.tri(a,d,c,l,v,A,D,C_,g)}}
+  const side=(j0:number,k0:number,j1:number,k1:number,w:number,g:number,i:number)=>{const u=o[0]+i*1.7;face(q(-1,j0,k0),q(1,j0,k0),q(1,j1,k1),q(-1,j1,k1),L.timber,t,g,[[u,o[1]],[u,o[1]+long],[u+w,o[1]+long],[u+w,o[1]]])}
+  side(-1,1,1,1,thick,shade,0);side(1,-1,-1,-1,thick,shade,1);side(1,1,1,-1,broad,shade,2);side(-1,-1,-1,1,broad,shade*under,3)
+  // The heart of the tree lies a little beside the middle.
+  const big=Math.min(thick,broad)>.09,w=(j:number,k:number)=>big?[k*broad/2+broad*.11,j*thick/2-thick*.07] as const:[k*broad/2+o[0],j*thick/2*.2+o[1]] as const
+  for(const e of [-1,1])face(q(e,-1,-1),q(e,-1,1),q(e,1,1),q(e,1,-1),big?L.cut:L.timber,big?[t[0]*1.1,t[1]*1.05,t[2]]:t,shade*.9,[w(-1,-1),w(-1,1),w(1,1),w(1,-1)])
+ }
  box(x:number,y:number,z:number,w:number,h:number,d:number,l:number,t:C,turn=0,shade=1){
   const c=Math.cos(turn),s=Math.sin(turn),q=(i:number,j:number,k:number):P=>[x+i*w/2*c+k*d/2*s,y+j*h/2,z-i*w/2*s+k*d/2*c],o=[x*.37+z*.21,y]
+  if(l===L.boards){
+   const long=Math.max(w,h,d),mid=w+h+d-long-Math.min(w,h,d)
+   if(mid<.62&&long>2*mid){if(long===w)this.stick(q,w,h,d,t,shade,.55);else if(long===h)this.stick((i,j,k)=>q(-j,i,k),h,w,d,t,shade,1);else this.stick((i,j,k)=>q(-k,j,i),d,h,w,t,shade,.55);return}
+  }
   this.face(q(-1,-1,1),q(1,-1,1),q(1,1,1),q(-1,1,1),l,t,shade,o);this.face(q(1,-1,-1),q(-1,-1,-1),q(-1,1,-1),q(1,1,-1),l,t,shade,o)
   this.face(q(1,-1,1),q(1,-1,-1),q(1,1,-1),q(1,1,1),l,t,shade,o);this.face(q(-1,-1,-1),q(-1,-1,1),q(-1,1,1),q(-1,1,-1),l,t,shade,o)
   this.face(q(-1,1,1),q(1,1,1),q(1,1,-1),q(-1,1,-1),l,t,shade,o);this.face(q(-1,-1,-1),q(1,-1,-1),q(1,-1,1),q(-1,-1,1),l,t,shade*.55,o)
@@ -37,6 +54,7 @@ export class Kit{
  beam(a:P,b:P,k:number,l:number,t:C,h=k){
   const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],n=Math.hypot(...d),x=d.map(v=>v/n),flat=Math.hypot(x[0],x[2]),s=flat>.01?[-x[2]/flat,0,x[0]/flat]:[1,0,0],u=[s[1]*x[2]-s[2]*x[1],s[2]*x[0]-s[0]*x[2],s[0]*x[1]-s[1]*x[0]].map(v=>-v)
   const q=(e:P,i:number,j:number):P=>[e[0]+s[0]*i*k/2+u[0]*j*h/2,e[1]+s[1]*i*k/2+u[1]*j*h/2,e[2]+s[2]*i*k/2+u[2]*j*h/2]
+  if(l===L.boards){const m=(i:number,j:number,g:number):P=>{const e=q(a,g,j),f=q(b,g,j);return [0,1,2].map(v=>e[v]+(f[v]-e[v])*(i+1)/2) as P};this.stick(m,n,h,k,t,1,.8);return}
   for(const [i0,j0,i1,j1] of [[1,-1,1,1],[-1,1,-1,-1],[1,1,-1,1],[-1,-1,1,-1]]){this.face(q(a,i0,j0),q(b,i0,j0),q(b,i1,j1),q(a,i1,j1),l,t,1);}
   this.face(q(a,-1,-1),q(a,1,-1),q(a,1,1),q(a,-1,1),l,t,.8);this.face(q(b,1,-1),q(b,-1,-1),q(b,-1,1),q(b,1,1),l,t,.8)
  }
@@ -324,7 +342,31 @@ export function houseMaterial(warm:number){
     // A single shoot that stands out from the cut: needles in two ranks, or leaves on a twig. Everything between is air.
     float kind_=plantOf(tint),n_=kind_<.5?9.:kind_<1.5?5.:3.,side=sign(u.x),x=abs(u.x),y=u.y,reach_=min(1.,.35+y*4.)*(1.-.60*y*y*y),v=(y-x*(kind_<.5?.42:.30))*n_+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/reach_,0.,1.);
     float wide_=kind_<.5?.27*(1.-.6*t_*t_):.47*sin(3.1416*pow(t_,.8));if(x>.05*(1.-y*.6)&&(x>reach_||f>wide_||v<0.))discard;
-    float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.));diffuseColor.rgb=tint*(.62+.75*r1)*(.70+.55*y)*(kind_>1.5?vec3(1.15,1.05,.95):vec3(1.35,1.22,.90));bump_=vec3(0.,0.,1.);crev_=.55+.45*y;gloss_=.6;
+    float r1=h2(vec2(floor(v),side+mat_.x*.01+floor(at3.x*13.)+floor(at3.z*17.)*7.));diffuseColor.rgb=tint*(.62+.75*r1)*(.70+.55*y)*(kind_>1.5?vec3(.80,.72,.62):vec3(1.35,1.22,.90));bump_=vec3(0.,0.,1.);crev_=.55+.45*y;gloss_=.97;
+   }else if(l==20){
+    // The end of a spruce branch: twigs in two ranks along a stem, each a brush of needles, paler where this year grew.
+    float side=sign(u.x),x=abs(u.x),y=u.y,near_=1.-smoothstep(7.,16.,d),reach_=min(1.,.30+2.3*y)*pow(max(0.,1.-y),.72)*1.35,v=(y-x*.40)*8.+(side>0.?.5:0.),f=abs(fract(v)-.5),t_=clamp(x/max(reach_,.02),0.,1.);
+    float brush_=abs(fract(x*31.+fract(v)*3.)-.5)*2.,wide_=mix(.40,.30+.22*brush_,near_)*(1.-.45*t_*t_)+.35*smoothstep(18.,40.,d);if(x>.075*(1.-y*.5)&&(x>reach_||f>wide_||v<0.))discard;
+    float r1=h2(vec2(floor(v)+floor(at3.y*9.)*3.,side+floor(at3.x*7.)+floor(at3.z*7.)*5.)),tip_=max(smoothstep(.55,1.,t_),smoothstep(.80,1.,y));
+    diffuseColor.rgb=tint*(.70+.55*r1)*(.62+.50*y+.18*brush_*near_)*mix(vec3(1.),vec3(1.55,1.38,.95),tip_*.75);bump_=vec3((fract(v)-.5)*.9*near_,0.,1.);crev_=.45+.55*smoothstep(0.,.5,y);gloss_=.97;
+   }else if(l==21){
+    // Loose hay: strands laid every way, heap over heap, and the dark between them.
+    vec2 q=u/.95;float a=(noise(u*1.9+own*5.)-.5)*2.6;vec2 q1=mat2(cos(a),-sin(a),sin(a),cos(a))*q,q2=mat2(.42,-.91,.91,.42)*q*1.17+.37;vec2 dx=dFdx(q),dy=dFdy(q);
+    vec4 c1=textureGrad(sheet,vec3(q1,7.),dx,dy),c2=textureGrad(sheet,vec3(q2,7.),dx,dy);vec3 n1=textureGrad(slopes,vec3(q1,7.),dx,dy).xyz,n2=textureGrad(slopes,vec3(q2,7.),dx,dy).xyz;
+    float b1=dot(c1.rgb,vec3(.4)),b2=dot(c2.rgb,vec3(.4)),over=smoothstep(-.09,.09,b1-b2+(noise(u*5.3+7.)-.5)*.42);vec3 c=mix(c2.rgb,c1.rgb,over)/mean_[7],n=mix(n2,n1,over);
+    float big=noise(u*1.3+own*9.)*.55+noise(u*4.7)*.45,fine=noise(vec2(u.x*37.+u.y*11.,u.y*6.));diffuseColor.rgb=tint*pow(max(c,vec3(.05)),vec3(1.25))*(.62+.62*big)*(.86+.28*fine)*mix(vec3(1.),vec3(.86,1.03,.80),smoothstep(.55,.8,noise(u*2.3+3.)));
+    bump_=vec3((n.xy*2.-1.)*1.25,1.);crev_=mix(.45,1.,n.z);gloss_=.95;
+   }else if(l==22){
+    // One piece of wood, not a wall of boards: fibres and streaks along it, knots that the grain flows round, checks that
+    // opened as it dried and silver where the weather has been longest.
+    vec2 g=u;float fine=1.-smoothstep(9.,26.,d),mid=1.-smoothstep(30.,80.,d);g.x+=.010*(noise(vec2(u.x*5.,u.y*1.1))-.5)+.006*(noise(vec2(u.x*3.,u.y*3.7)+7.)-.5);
+    vec2 cell=vec2(.23,.61),id=floor(u/cell),at_=(id+.25+.5*vec2(h2(id),h2(id+17.)))*cell,k_=(u-at_)*vec2(1.,.62);float has=step(.60,h2(id+5.)),size_=.010+.014*h2(id+9.),e=length(k_)/size_,knot=has*smoothstep(1.15,.85,e)*mid,flow=has*exp(-e*e*.16);
+    g.x-=(u.x-at_.x)*flow*.72;
+    float fibre=noise(vec2(g.x*240.,g.y*5.)),streak=noise(vec2(g.x*62.,g.y*.9+3.)),broad=noise(vec2(g.x*11.,g.y*.55)),n_=noise(vec2(g.x*19.,g.y*.42+31.)),open_=smoothstep(.56,.74,noise(vec2(g.x*6.,g.y*.7)+19.)),crack=smoothstep(.028,.006,abs(n_-.5))*open_*mid*(1.-flow);
+    float silver=smoothstep(.42,.78,noise(vec2(u.x*4.,u.y*.5)+51.)*.6+streak*.4),lum=dot(tint,vec3(.3,.5,.2));vec3 wood=tint*(.44+.34*broad+.38*mix(.5,streak,mid)+.22*mix(.5,fibre,fine));
+    // Under paint only the deeper marks still show.
+    float bare=smoothstep(1.25,1.6,tint.r/max(tint.b,.001))*smoothstep(.40,.50,tint.g/max(tint.r,.001))*smoothstep(1.0,.86,tint.g/max(tint.r,.001));knot*=mix(.25,1.,bare);wood=mix(tint*(.78+.22*mix(.5,streak,mid)+.12*broad),wood,mix(.35,1.,bare));wood=mix(wood,vec3(1.02,.99,.93)*lum*(.60+.46*streak),silver*.46*bare);
+    wood*=mix(vec3(1.),vec3(.44,.34,.27)*(.75+.35*sin(e*9.)),knot);wood*=1.-.74*crack;diffuseColor.rgb=wood;bump_=vec3((fibre-.5)*.34*fine+(streak-.5)*.30*mid+(n_-.5)*18.*crack*fine,0.,1.);crev_=1.-.55*crack;gloss_=.92;
    }else if(l==17){
     // Split willow, woven over and under upright stakes.
     float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));
@@ -337,7 +379,7 @@ export function houseMaterial(warm:number){
    }else{diffuseColor.rgb=tint*(.86+.20*noise(u*3.7+own*3.)+.06*noise(u*31.));gloss_=.62;}
   }`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')
-   .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen. What one sees of a hedge looks at\n// the lens, so that also settles which way is out where the whole thing has been mirrored.\nif(int(mat_.z+.5)==19){normal*=faceDirection;normal*=dot(normal,vViewPosition)<0.?-1.:1.;}\n#endif\n}')
+   .replace('#include <normal_fragment_maps>','{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(mat_.xy),uy=dFdy(mat_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*bump_.x+b*bump_.y)*.95);}\n#ifdef DOUBLE_SIDED\n// A shoot takes the light of the hedge it grows from, whichever side of it is seen. What one sees of a hedge looks at\n// the lens, so that also settles which way is out where the whole thing has been mirrored.\nif(int(mat_.z+.5)==19||int(mat_.z+.5)==20){normal*=faceDirection;normal*=dot(normal,vViewPosition)<0.?-1.:1.;}\n#endif\n}')
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.56,.22)*glow_;')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev_;reflectedLight.indirectSpecular*=crev_;')

@@ -7,7 +7,7 @@ import {noiseShader} from '../../wild-ground'
 
 type Puff={p:T.Vector3,v:T.Vector3,t:number,long:number,from:number,to:number,thick:number,kind:0|1|2}
 export type Powder=ReturnType<typeof powder>
-export function powder(world:T.Object3D,air:T.Color,sun:T.Vector3,key:T.Vector3,ground:(x:number,z:number)=>number,low:boolean){
+export function powder(world:T.Object3D,air:T.Color,sun:T.Vector3,key:T.Vector3,ground:(x:number,z:number)=>number,low:boolean,clods=true){
  const most=low?220:620,spot=new T.InstancedBufferAttribute(new Float32Array(4*most),4).setUsage(T.DynamicDrawUsage),kind=new T.InstancedBufferAttribute(new Float32Array(4*most),4).setUsage(T.DynamicDrawUsage),all:Puff[]=[],r=rand(5501)
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2]);g.setAttribute('spot',spot);g.setAttribute('kind',kind);g.instanceCount=0
  const m=new T.ShaderMaterial({name:'Breath and powder',transparent:true,depthWrite:false,uniforms:{air:{value:air},sun:{value:sun},key:{value:key}},
@@ -22,13 +22,13 @@ export function powder(world:T.Object3D,air:T.Color,sun:T.Vector3,key:T.Vector3,
     if(a<.004)discard;gl_FragColor=vec4(c,a);}`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Breath and powder';o.frustumCulled=false;o.renderOrder=7;world.add(o)
  const add=(q:Puff)=>{if(all.length>=most)all.shift();all.push(q)}
- return {
+ return {mesh:o,
   get count(){return all.length},
   // Out of the nostrils and down along the nose, one breath in several small clouds.
   breath(at:T.Vector3,way:T.Vector3,strong:number){for(let i=0;i<(low?2:4);i++)add({p:at.clone().addScaledVector(way,.05*i),v:way.clone().multiplyScalar((.55+.5*strong)*(1-.12*i)).add(V((r()-.5)*.12,.04+.05*r(),(r()-.5)*.12)),t:-.05*i,long:1.0+1.1*r()*(.6+strong),from:.035,to:.20+.20*strong*r(),thick:.13+.12*strong,kind:0})},
-  // Snow into the air: `clods` fall at once, the powder stays.
+  // Snow into the air: `clods` fall at once, the powder stays. Dust has no clods.
   throw(at:T.Vector3,push:T.Vector3,strong:number,wide=.06){
-   const n=Math.round((low?2:5)*strong+r()),c=Math.round((low?2:6)*strong+r()*.7)
+   const n=Math.round((low?2:5)*strong+r()),c=clods?Math.round((low?2:6)*strong+r()*.7):0
    for(let i=0;i<n;i++)add({p:at.clone().add(V((r()-.5)*wide*2,.02+wide*r(),(r()-.5)*wide*2)),v:push.clone().multiplyScalar(.2+.35*r()).add(V((r()-.5)*.7,.25+.7*r()*strong,(r()-.5)*.7)),t:0,long:.7+1.1*r(),from:.05+.03*strong,to:.22+.34*strong*r(),thick:.15+.15*strong,kind:1})
    for(let i=0;i<c;i++)add({p:at.clone().add(V((r()-.5)*wide*2,.03,(r()-.5)*wide*2)),v:push.clone().multiplyScalar(.35+.7*r()).add(V((r()-.5)*1.1,.8+1.9*r()*strong**.5,(r()-.5)*1.1)),t:0,long:1.4,from:.008+.022*r()*r(),to:0,thick:.95,kind:2})
   },

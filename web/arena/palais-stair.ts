@@ -25,8 +25,8 @@ const spread=(t:number)=>6.9-2.6*t**.6
 export type Place={x:number,y:number,z:number,turn:number}
 // The lower flight: how many steps, how high each is, where it stands and how far it bulges.
 const flightOf=28,rise=(mid-.02)/flightOf,zt=(t:number)=>foot+(land-foot)*t,bow=(x:number,t:number)=>.55*(1-t)*(1-(x/7)**2)
-// Step i of it: its tread, its nosing and half its width.
-export const step=(i:number)=>{const t=i/flightOf,w=spread(t);return {y:.02+(i+1)*rise,z:zt(t)+bow(w,t),w}}
+// Step i of it: its tread, its nosing, at the edge or so far from the middle, and half its width.
+export const step=(i:number,x?:number)=>{const t=i/flightOf,w=spread(t);return {y:.02+(i+1)*rise,z:zt(t)+bow(x??w,t),w}}
 
 // A volute in the plane of X and Y around c, from the outside in.
 export const volute=(c:P3,X:P3,Y:P3,r0:number,r1:number,from:number,turns:number,n:number):P3[]=>Array.from({length:n+1},(_,i)=>{const t=i/n,a=from+turns*2*PI*t,r=r0*(r1/r0)**t;return [0,1,2].map(q=>c[q]+r*(cos(a)*X[q]+sin(a)*Y[q])) as unknown as P3})

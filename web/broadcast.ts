@@ -263,7 +263,7 @@ const halveShader=`
    float q=circle(distanceAt(to));
    if(total==w||abs(q)<abs(r))r=q;
   }
-  gl_FragColor=vec4(sum.rgb/max(total,1e-4),r);
+  gl_FragColor=vec4(sum.rgb/max(total,1e-6),r);
  }`
 // A golden spiral over the disc of the pupil. Samples in front of the
 // subject may spread over it. Samples behind it may not.

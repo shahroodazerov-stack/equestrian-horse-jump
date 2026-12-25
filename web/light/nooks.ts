@@ -38,7 +38,7 @@ export function countSky(sc:T.Object3D){
  const points:Guest[]=[]
  // openness() looks from 1.2 metres above the feet.
  for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)points.push({x:at(i,nx),y:j*step-.8,z:at(k,nz),sky:1} as unknown as Guest)
- openness(sc,points)
+ openness(sc,points,false,true)
  const data=new Uint8Array(nx*ny*nz);points.forEach((p,i)=>{data[i]=Math.round(255*((p as unknown as {sky:number}).sky??1))})
  return data
 }

@@ -12,3 +12,5 @@
 #beat b:empty{display:none}
 #beat.met .run{background:var(--lead)}
 #beat.soon .run,#beat.late .run{background:#0b0c0d}
+/* The last strides before a low wide fence: no beat, and the words where it was. */
+#beat.rest b{background:var(--plate)}

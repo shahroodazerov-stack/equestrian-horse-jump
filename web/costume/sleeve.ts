@@ -17,7 +17,8 @@ export function readFolds(b:ArrayBuffer):Folds{
  return {round,along,long,fore,states}
 }
 // Where the hem lies up the arm from the wrist: a finger's breadth of shirt looks out of it.
-const HEM=.021,SLIT=.080,FIRST=.024,APART=.0165,STUD=.0072 // metres: slit, first button, from one to the next, half a button
+// Under a jersey there is no shirt: its cuff ends at the glove.
+const HEM=.021,KNIT=-.004,SLIT=.080,FIRST=.024,APART=.0165,STUD=.0072 // metres: slit, first button, from one to the next, half a button
 const SEAM=.84 // the seam behind, on which the buttons sit, in turns round the arm from above over the body side
 // The cloth was laid straight. It bends round the elbow over this many metres to either side, and beyond
 // what was laid it goes on to the shoulder and closes over it: no lens can look into an open end.
@@ -131,7 +132,7 @@ const X=new T.Vector3(),Y=new T.Vector3(),Z=new T.Vector3(),U=new T.Vector3(),P=
 export const past={behind:.10,below:.27,beside:.21}
 export type Sleeves=ReturnType<typeof sleeves>
 export function sleeves(folds:Folds,look:SleeveLook,low:boolean,fore:number){
- const root=new T.Group();root.name='Saddle sleeves';root.visible=false
+ const hem=look.cloth==='knit'?KNIT:HEM,root=new T.Group();root.name='Saddle sleeves';root.visible=false
  const wide=.93+1.5*Math.max(-.02,fore-.231),long=fore/folds.fore
  const pair=[0,1].map(i=>{
   const reach={value:0},elbow={value:new T.Vector3(folds.fore,0,0)},upper={value:new T.Vector3(.3,0,0)},m=new T.Mesh(cut(folds,low,look.cloth==='wool'),cloth(look,{reach,elbow,upper}));m.name='Saddle sleeve';m.matrixAutoUpdate=false;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=false;root.add(m)
@@ -144,7 +145,7 @@ export function sleeves(folds:Folds,look:SleeveLook,low:boolean,fore:number){
   return {m,reach,elbow,upper,own,side}
  })
  return {
-  root,
+  root,hem,
   // The left sleeve as it lies: from the hem along to the elbow, and up. Its points `up` metres from the hem, for what is worn over it.
   // The frame of the left one is a mirror, and is turned round here.
   frame(out:T.Matrix4){out.copy(pair[0].m.matrix);for(let i=8;i<11;i++)out.elements[i]*=-1;return out},
@@ -156,7 +157,7 @@ export function sleeves(folds:Folds,look:SleeveLook,low:boolean,fore:number){
    const {m,reach,elbow:bends,own,side}=pair[i];X.subVectors(elbow,wrist).normalize();U.subVectors(shoulder,elbow).normalize()
    reach.value=T.MathUtils.smoothstep(X.dot(U),.05,.80)
    Y.set(0,1,0).applyQuaternion(hand).addScaledVector(U,.7);Y.addScaledVector(X,-Y.dot(X)).normalize();Z.crossVectors(X,Y).multiplyScalar(side)
-   m.matrix.makeBasis(X.multiplyScalar(long),Y.multiplyScalar(wide),Z.multiplyScalar(wide)).setPosition(U.copy(X).multiplyScalar(HEM/long).add(wrist));m.matrixWorldNeedsUpdate=true
+   m.matrix.makeBasis(X.multiplyScalar(long),Y.multiplyScalar(wide),Z.multiplyScalar(wide)).setPosition(U.copy(X).multiplyScalar(hem/long).add(wrist));m.matrixWorldNeedsUpdate=true
    back.copy(m.matrix).invert();bends.value.copy(elbow).applyMatrix4(back);own.copy(shoulder).applyMatrix4(back).sub(bends.value)
   }
  }

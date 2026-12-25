@@ -44,7 +44,7 @@ export class Astray{
   if(this.of!==g){this.of=g;this.past=0;this.at=nearest(path as P[],g.p[0],g.p[1],0,path.length)}
   const across=x*g.d[1]-y*g.d[0]
   // Beside it and gone, without a word from the judge.
-  if(!this.past&&s[25]>=0&&along>5&&along<14&&abs(across)<16&&j>this.at&&Math.cos(s[3])*g.d[1]+Math.sin(s[3])*g.d[0]>.5)this.ranOut(across)
+  if(!this.past&&s[25]>=0&&along>5&&along<60&&j>this.at&&Math.cos(s[3])*g.d[1]+Math.sin(s[3])*g.d[0]>.5)this.ranOut(across)
   if(this.past){
    // First back to where there is room for some strides before it, beside its line, and then
    // round to it. As soon as he looks at it from there it is a fence like any other.
