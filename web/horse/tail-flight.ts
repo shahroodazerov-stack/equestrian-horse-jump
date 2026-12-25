@@ -13,7 +13,7 @@ const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 const air=[1,.78,.52,.25,0],ground=[.13,.27,.42,.60,.85],AT=[0,.30,.62,1]
 // How the end of the dock, the first third, the middle and the ends point at each of these moments with a big jumper over a big fence.
 const big=[
- [-.70,-1.10,-1.30,-1.30],[.12,-.34,-.95,-1.30],[.52,.06,-.48,-.98],[.62,.20,-.22,-.62],[.27,-.12,-.47,-.82],
+ [-.70,-1.10,-1.30,-1.30],[.12,-.34,-.95,-1.30],[.50,.00,-.72,-1.22],[.60,.12,-.52,-1.04],[.26,-.20,-.66,-1.02],
  [.02,-.14,-.44,-.78],[-.34,-.44,-.56,-.74],[-.50,-.92,-.98,-.72],[-.55,-1.14,-1.30,-1.02],[-.55,-1.12,-1.32,-1.34]
 ]
 const quiet=[-.50,-1.05,-1.25,-1.32]
@@ -58,7 +58,7 @@ export function fanned(o:Over,hank:number,own:number,pitch:number,long:number,po
  for(let j=1;j<points;j++){
   const u=(j-.5)/(points-1),f=.185+.815*u,mid=middle[j-1]+pitch,wave=o.on*u*(.15*Math.sin(12*o.t-5.2*u+2.3*beat)+.10*Math.sin(19*o.t-8*u+5*own))
   // It leaves the others soon, and then its own weight bends it down like them: a fan of bows and not of rays.
-  const parts=ease(u/.32)*(1-.62*u),g=mid+(o.at(f,.6*late+.02*own)-middle[j-1])*o.on+o.open*parts*(.50*up+.27*own)+wave
+  const parts=ease(u/.32)*(1-.62*u),g=mid+(o.at(f,.6*late+.02*own)-middle[j-1])*o.on+o.open*parts*(.50*up+.36*own*(.6+.8*u)+.13*Math.sin(4.3*u+7*own+beat*2))+wave
   x+=step*(Math.cos(mid)-Math.cos(g));y+=step*(Math.sin(g)-Math.sin(mid))
   const v=j/(points-1);to[at+3*j]=x;to[at+3*j+1]=y
   to[at+3*j+2]=o.open*v**1.5*(.15*side+.07*own)+.018*o.on*v*Math.sin(11*o.t-3.6*v+beat*3+2*own)

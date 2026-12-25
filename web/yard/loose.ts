@@ -383,7 +383,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
  const sight=eyes(head,skeleton,fit_,low,undefined,lashOf(look.coat))
- const {mane,set:setMane}=crest(root,horse,look,false,false,low)
+ const {mane,set:setMane}=crest(root,horse,look,false,false,low,look.mane==='long'?4000:5600)
  mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})

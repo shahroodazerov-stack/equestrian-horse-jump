@@ -75,7 +75,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
  for(let i=0;i<rows;i++){
   const stands=i<crest?style==='hogged'?3:0:front&&i<crest+brow?1:2,at=stands===2?r():(i+.2+.6*r())/crest,
    // Combed to the right, but here and there a hand's breadth has always fallen to the left.
-   kind=stands===0&&(other.some(([a,b])=>at>a&&at<b)||r()<.045)?4:stands,left=kind===4?-1:1,layer=r(),x=a0+(a1-a0)*at
+   kind=stands===0&&other.some(([a,b])=>at>a&&at<b)?4:stands,left=kind===4?-1:1,layer=r(),x=a0+(a1-a0)*at
   let L:number
   if(kind===1){
    const f=forelock(i-crest,brow,n,lock,fringe,style==='long',r),x0=1.126+(line[14][0]-standing.crest[14][0])
@@ -149,8 +149,8 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
 export type Dyes={at:(i:number,kind:number,x:number,y:number,z:number,r:()=>number)=>[T.Color,T.Color],rust?:T.Color,sunned?:number,mixed?:T.Color[]}
 // few: a small machine. It gets the forelock alone, in a seventh of the strands with half the joints, because that hangs in the middle of
 // his face; what hangs from the crest stays the cut-out cards of hair.glb.
-export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyle,front:boolean,dyes:Dyes,grown=1,few=false){
- const {scale,air,hangs}=styles[style],most=few?1050:styles[style].most,joints=few?[styles[style].joints[1],styles[style].joints[1]]:styles[style].joints,own_=marksFor(bodyOf(horse.skeleton)),o=lay(horse,style,front,grown,own_),{rows,n,crest}=o,knots=rows*(n+1)
+export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyle,front:boolean,dyes:Dyes,grown=1,few=false,enough=9999){
+ const {scale,air,hangs}=styles[style],most=few?1050:Math.min(enough,styles[style].most),joints=few?[styles[style].joints[1],styles[style].joints[1]]:styles[style].joints,own_=marksFor(bodyOf(horse.skeleton)),o=lay(horse,style,front,grown,own_),{rows,n,crest}=o,knots=rows*(n+1)
  const wide=2*(n+1),data=new Float32Array(4*wide*rows),curves=new T.DataTexture(data,wide,rows,T.RGBAFormat,T.FloatType);curves.name='Mane curves'
  const eye={value:new T.Vector4()},r=rand(2203)
  // Colours by lock, the same for the ribbon and its strands.
@@ -163,11 +163,11 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const place=new Float32Array(4*count),shape=new Float32Array(4*count),root=new Float32Array(3*count),tip=new Float32Array(3*count)
   // A lock on the crest gets a full share, one of the forehead a little more, a stray a few.
   const weight:number[]=[];let sum=0
-  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?.80*own_.brow[1]**1.35:1;weight.push(sum)}
+  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?1.10*own_.brow[1]**1.2:1;weight.push(sum)}
   for(let i=0;i<count;i++){
    let lock=ribbon&&few?crest+i:i
    if(!ribbon){const w=r()*sum;lock=0;while(weight[lock]<w)lock++}
-   const wild=!ribbon&&r()<.13?1:0,deep=2*r()-1,brush=style==='hogged'
+   const wild=!ribbon&&r()<(o.own[4*lock+3]===1?.17:.13)?1:0,deep=2*r()-1,brush=style==='hogged'
    place.set([lock,ribbon?0:2*r()-1,ribbon?-.6:deep,r()],4*i)
    // The ends are thin because every hair ends at its own place.
    shape.set([ribbon?brush?1:.86:wild?.5+.6*r():brush?.72+.32*r()**.7:o.own[4*lock+3]===1?.58+.46*r()**.8:.46+.60*r()**.62,wild*(.4+.8*r()),ribbon?1:.7+.7*r()**2,r()],4*i)
@@ -175,8 +175,8 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    const light=ribbon?.62:(.70+.62*r()**1.5)*(.80+.20*deep),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=.62
    // Neighbouring locks lend each other their hair. Each in a colour of its own they looked painted.
    // Only the hairs that lie outside have rusted in the sun, and most at their ends.
-   const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.55?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
-   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light;tip[k]=(y+(c-y)*sun)*light}
+   const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.36?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
+   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:1);tip[k]=(y+(c-y)*sun)*light}
   }
   // From farther off a hair is thinner than a point of the picture, and what is drawn there is chance: one pale one among the dark, the next
   // beside it. The forelock was a net of dots. Hairs keep together in tresses, three or four to a lock, so there each takes the light of its
