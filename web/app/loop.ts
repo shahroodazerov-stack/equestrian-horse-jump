@@ -68,7 +68,7 @@ function picture(now:number){
     }
    }
    updateHud()
-   const pose=rep&&!app.play?s:motion.sample(s,app.carry)
+   const pose=rep&&!app.play?s:motion.sample(s,app.carry,app.run.rec.version)
    const salute=app.run.judge?saluteAt(pose[0],app.run.judge.saluteTick,app.run.judge.done):0
    // A lesson always shows the line: the first course is learned along it.
    // Not while the horse looks at the player. At a show it stays until three

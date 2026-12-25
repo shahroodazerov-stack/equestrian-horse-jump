@@ -367,7 +367,7 @@ function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number,since:number
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120
  const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
- if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry)
+ if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry,o.run!.run.rec.version)
  // One clock for the paper from the rail and the lights of the telephones, and it runs on through the cuts:
  // from the first picture, which is still behind the bars and puts the pigeons up, again when the cup is up,
  // and whenever you greet the stand. During the hymn nothing flies.

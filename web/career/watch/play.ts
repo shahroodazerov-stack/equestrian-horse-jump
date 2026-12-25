@@ -184,7 +184,7 @@ onScreen('watch',{open:press,frame(now,dt){
  if(q.out&&q.out.at>=stands){end();return}
  if(!canDraw())return
  discardDraw();if(!q.out)read()
- const at=motion.sample(s,q.carry%1);aim(at)
+ const at=motion.sample(s,q.carry%1,run.rec.version);aim(at)
  app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)

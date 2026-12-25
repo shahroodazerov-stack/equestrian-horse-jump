@@ -1,9 +1,13 @@
 import {angle} from './sim'
 import {stateSize} from '../content/ride-events'
+import {since as strides} from './jump/landing'
 // Rendering lags the simulation by at most one sample. Decisions, timestamps,
 // course indices and rail releases are never interpolated or written back.
 const continuous=[0,1,2,4,9,10,11,12,13,14,16,17,18,32,33,34,35,36,37,38,39,
  48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]
+// Told by riding 22 and later, and smooth nearly all the time: the seat, the hands, how the jump came together. Where one of them does jump, as
+// the rhythm does behind a fence, it goes over in the tick.
+const flows=[128,129,130,131,132,140,141,144,157,158,159,160,161,162,163,164,171,172,173,175,176,177,178,179,180,181,188,189],small=.05
 type DisplaySample=Float32Array & {foreAdvance?:number,fieldPush?:number}
 
 // At a flying change both free forefeet nearly stop in world space
@@ -42,14 +46,19 @@ export class PoseBuffer{
  display:DisplaySample=new Float32Array(stateSize)
  constructor(){this.reset()}
  reset(){this.previous[0]=-2}
- sample(current:Float32Array,alpha:number){
+ sample(current:Float32Array,alpha:number,version=0){
   const p=this.previous,d=this.display
   if(p[0]+1!==current[0]||alpha>=1)return current
   const a=Math.max(0,alpha)
-  d.set(current)
+  // Everything that jumps, counts or says yes or no: up to 24 it is already that of the next tick. Then a horse that is not yet counted as
+  // off the ground knows nothing of his take-off and stands there in the air, and the rhythm that a fence gave him is there before the fence.
+  // From 25 on it is that of the tick before, as the events are, and all of it changes in the tick in which it happens.
+  const whole=version>=strides
+  d.set(whole?p:current)
   // Rides before revision 22 have no more than the first 128.
   if(current.length<d.length)d.fill(0,current.length)
   for(const i of continuous)d[i]=p[i]+(current[i]-p[i])*a
+  if(whole)for(const i of flows){const by=current[i]-p[i];if(by<small&&by>-small)d[i]=p[i]+by*a}
   // Sample the two corrected endpoints. The sign of the lead changes
   // inside this interval, so deriving carry from that sign would pop.
   // Keep the locomotion coordinates intact for other consumers.
@@ -63,12 +72,12 @@ export class PoseBuffer{
   // Preserve its preparation as the hand target rolls forward. The
   // previous negative arc is a sentinel, so begin at zero instead.
   const launch=p[19]<0&&current[19]>=0
-  if(launch){d[19]=current[19]*a;d[36]=p[36]}
+  if(launch){if(!whole)d[19]=current[19]*a;d[36]=p[36]}
   // Stay in flight through the last partial interval. The contact
   // pose has a new canter phase and a negative arc sentinel. Neither
   // applies until the actual landing sample, returned above at a=1.
   if(p[19]>=0&&current[19]<0){
-   d[19]=p[19]+(1-p[19])*a
+   d[19]=whole&&p[43]>0?p[19]+a/120/p[43]:p[19]+(1-p[19])*a
    d[7]=p[7]
   }
   // A flying change or a transition between canter and gallop can
