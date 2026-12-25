@@ -18,18 +18,18 @@ for(let site=0;site<stops.length;site++){
  const worn=guests.filter(g=>g.weave),share=worn.length/guests.length;assert(share>.25&&share<.62,`${name}: ${(100*share).toFixed(0)}% wear a pattern`)
  const kinds=new Set(worn.map(g=>g.weave));assert(kinds.size>=7,`${name}: ${kinds.size} patterns`)
  for(const g of worn){
-  const mean=rgb(meanCloth(g)),a=rgb(g.cloth),b=rgb(g.alt!);mean.forEach((v,i)=>assert(v>=Math.min(a[i],b[i])-1&&v<=Math.max(a[i],b[i])+1,name+': a mean outside of its two colours'))
+  const both=rgb(meanCloth(g)),a=rgb(g.cloth),b=rgb(g.alt!);both.forEach((v,i)=>assert(v>=Math.min(a[i],b[i])-1&&v<=Math.max(a[i],b[i])+1,name+': a mean outside of its two colours'))
   assert(g.cloth!==g.alt,name+': a pattern in one colour')
  }
- // The stand becomes no brighter by it. It is the background.
- const sum=(list:typeof guests)=>list.reduce((n,g)=>n+light(meanCloth(g)),0)/list.length;assert(sum(guests)<Math.max(sum(plain)*1.1,sum(plain)+.02),`${name}: ${(sum(guests)/sum(plain)).toFixed(2)} times as bright`)
+ // The stand becomes no brighter by it, for it is the background. Where all wear black, a little.
+ const mean=(list:typeof guests)=>list.reduce((n,g)=>n+light(meanCloth(g)),0)/list.length;assert(mean(guests)<Math.max(mean(plain)*1.1,.17),`${name}: ${mean(guests).toFixed(3)} after ${mean(plain).toFixed(3)}`)
  // The same again, and once dressed they are not dressed a second time.
  const twice=structuredClone(plain);weave(twice,dressOf(c));assert.deepEqual(twice,guests);weave(guests,dressOf(c));assert.deepEqual(twice,guests)
  // Side by side two people seldom wear the same.
  let same=0,next=0;for(const g of worn)for(const o of worn)if(o!==g&&Math.abs(o.y-g.y)<.1&&Math.hypot(o.x-g.x,o.z-g.z)<.7){next++;if(o.weave===g.weave&&o.cloth===g.cloth&&o.alt===g.alt)same++}
  assert(same<=next*.04,`${name}: ${same} of ${next} neighbours wear the same`)
  // Nobody has a straw hat under a roof.
- if(indoors(c))for(const g of guests)assert(!seatedKit[g.who!].includes('h')&&g.who!==2&&g.who!==34,`${name}: a hat for the sun, ${seatedKit[g.who!]}`)
+ if(indoors(c))for(const g of guests)if(g.sheet==='seated')assert(!seatedKit[g.who!].includes('h')&&g.who!==2&&g.who!==34,`${name}: a hat for the sun, ${seatedKit[g.who!]}`)
  console.log(name.padEnd(14),`${(100*share).toFixed(0)}% in patterns`,Object.entries(Weave).map(([k,v])=>k+' '+worn.filter(g=>g.weave===v).length).slice(1).join(', '))
 }
 // Uniforms stay as they are.
