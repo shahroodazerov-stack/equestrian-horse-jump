@@ -11,9 +11,10 @@ import {sight} from './replay/shots'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,abs,PI}=Math
 export {step} from './plan'
-// Of the good ways the first one that a camera on the ground can see.
-export function wayOut(c:Course,u:number,v:number,yaw:number):Way&{shot?:Tripod}{
- const list=ways((x,y)=>free(c,x,y),u,v,yaw,home,8),best=list[0]
+// Of the good ways the first one that a camera on the ground can see. `wide` is how far the
+// horse may leave the line that is drawn for him, in metres.
+export function wayOut(c:Course,u:number,v:number,yaw:number,wide=0):Way&{shot?:Tripod}{
+ const list=ways((x,y)=>free(c,x,y)-wide,u,v,yaw,home,8),best=list[0]
  for(const w of list){if(w.cost>best.cost+9)break;const shot=tripod(c,w.path);if(shot)return {...w,shot}}
  return best
 }
@@ -57,7 +58,8 @@ export class RideOut{
   // From version 26 on a horse comes back to a trot and a walk by the leg and the hand alone
   // for whoever rides without that help, and here nobody has a hand on him: he would trot on.
   this.help=r.version<26?r.help:packAssists({...unpackAssists(r.help),takeOff:true},r.version)
-  const way=wayOut(course,s[1],s[2],s[3]);this.path=way.path;this.shot=way.shot
+  // On that riding the bend is not held to the hand's breadth.
+  const way=wayOut(course,s[1],s[2],s[3],r.version<26?0:2);this.path=way.path;this.shot=way.shot
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
   run.replaying=false;run.line=this.path;run.j=0;run.follow=true
