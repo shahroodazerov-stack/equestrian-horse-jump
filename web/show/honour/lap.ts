@@ -30,10 +30,12 @@ export class Reins{
   return most
  }
  // The turn for this tick, for what the hands ask, from -1 to 1.
+ // He aims .8 s ahead: from riding 30 on a horse answers the rein with his whole weight, and whoever aims
+ // farther cuts the bends so much that he comes within arm's length of a fence.
  turn(at:number,s:Float32Array,ask:number,dt=1/120){
   if(abs(ask)>.05)this.aside+=ask*drifts*dt
   const side=this.aside<0?-1:1,out=min(abs(this.aside),max(abs(this.aside)-2*drifts*dt,this.room(at,side)));this.aside=side*out
-  const v=max(1,s[4]),d=max(2,v*.95),p=this.spot(at+d,this.aside),x=p[0]-s[1],y=p[1]-s[2],off=Math.atan2(x,y)-s[3],k=cos(off)<0?Math.sign(sin(off)):2*sin(off)/max(d,Math.hypot(x,y))*v/min(1.21,5.95/v)
+  const v=max(1,s[4]),d=max(2,v*.8),p=this.spot(at+d,this.aside),x=p[0]-s[1],y=p[1]-s[2],off=Math.atan2(x,y)-s[3],k=cos(off)<0?Math.sign(sin(off)):2*sin(off)/max(d,Math.hypot(x,y))*v/min(1.21,5.95/v)
   return max(-1,min(1,k))
  }
  // The most pace for this tick. Before a bend he takes himself back, whatever the hands ask for.
