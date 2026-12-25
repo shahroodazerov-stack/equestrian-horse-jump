@@ -45,7 +45,7 @@ import {stays} from './ladder-page'
 import {useIt} from './use-it'
 import {fetchPlace} from './curtain'
 import {nextShow} from './morning'
-import {takeSoon} from './taken'
+import {crowned,takeSoon} from './taken'
 import {clockWords} from './clock-page'
 import {twoWords} from './duel-page'
 import {betterOver} from '../ride/better'
@@ -162,7 +162,7 @@ export function after(){
 export function behind(q:Sheet){
  if(!q.filed&&walkOn()){
   // One picture of the two in this ring, for the evening of the show.
-  const c=app.course,run=app.run;if(!ownRing(c)&&app.lessonAt<0)takeSoon('pair',scenery(c),entryName(c,app.horse),900,()=>app.screen==='results'&&app.run===run)
+  const c=app.course,run=app.run;if(!ownRing(c)&&app.lessonAt<0&&!crowned.has(run))takeSoon('pair',scenery(c),entryName(c,app.horse),900,()=>app.screen==='results'&&app.run===run)
   return
  }
  const {ride,account:a}=q

@@ -52,9 +52,23 @@ for(const mount of [2,4]){
   const first=Float32Array.from(m.points);pose(3);m.set(700,3,0);pose(0);m.set(600,14,0)
   assert.ok(first.every((v,i)=>v===m.points[i]),'the mane remembers across a seek');assert.ok(first.every(Number.isFinite))
   assert.ok(fly<lie-.02*crest,'it does not stream')
+  // At the canter it lifts and falls once a stride, by centimetres and not by a hand, and the picture knows nothing of the one before.
+  const own=m.rest.own,ends=(kind:number)=>Array.from({length:rows},(_,i)=>i).filter(i=>own[4*i+3]===kind&&(kind===1||i<crest)),stride=(phase:number)=>({steps:[{phase,gaits:{walk:0,trot:0,canter:1}}],ground:1,touch:9,flight:0,bounce:0})
+  const over=(phase:number)=>{m.set(800+phase,6,0,stride(phase));return Float32Array.from(m.points)}
+  pose(0);const round=Array.from({length:12},(_,k)=>over(k*Math.PI/6)),back=Array.from({length:12},(_,k)=>over((11-k)*Math.PI/6)).reverse()
+  assert.ok(round.every((p,k)=>p.every((v,i)=>v===back[k][i])),'ridden backwards the mane looks another way')
+  const moved:number[]=[];for(const kind of [0,1]){
+   const list=ends(kind),travel=list.map(i=>Math.max(...round.map(p=>Math.max(...round.map(q=>Math.hypot(...[0,1,2].map(c=>p[3*(i*(n+1)+n)+c]-q[3*(i*(n+1)+n)+c]))))))),mean=travel.reduce((x,y)=>x+y,0)/list.length
+   moved.push(+(100*mean).toFixed(1));assert.ok(mean>.008&&mean<(style==='long'?.11:.06),`${style}: at the canter the ends of the ${kind?'forelock':'mane'} travel ${(100*mean).toFixed(1)} cm`)
+  }
+  // The ears turn between the hairs and take none of them along: a lock with a part of its weight on an ear stood up by a hand's breadth.
+  pose(0);m.set(500,0,0);const laid=Float32Array.from(m.points),ears=bones.filter(b=>/^[LR]Ear$/.test(b.name)),stood=ears.map(b=>b.matrix.clone());assert.equal(ears.length,2)
+  for(const b of ears)b.matrix.multiply(new T.Matrix4().makeRotationZ(.5));for(const b of ears)b.matrixWorldNeedsUpdate=true
+  pose(0);m.set(500,0,0);const pulled=Math.max(...laid.map((v,i)=>Math.abs(v-m.points[i])));ears.forEach((b,i)=>b.matrix.copy(stood[i]))
+  assert.ok(pulled<.002,`an ear pulls hair along by ${(1e3*pulled).toFixed(1)} mm`)
   // The index holds the strands twice, with all joints and with fewer for farther away. The range says which are drawn.
   assert.ok((m.hairs.geometry as T.InstancedBufferGeometry).instanceCount*m.hairs.geometry.drawRange.count/3<=125000)
-  console.log(mount,style,rows,'locks, in the neck',still.map(v=>+v.toFixed(4)),worst.map(v=>+v.toFixed(4)),'ends move, mm in 1/60 s',+(1e3*dart).toFixed(1),'folded',+fold.toFixed(4),'ends behind the roots',(lie/crest).toFixed(3),(fly/crest).toFixed(3))
+  console.log(mount,style,rows,'locks, in the neck',still.map(v=>+v.toFixed(4)),worst.map(v=>+v.toFixed(4)),'ends move, mm in 1/60 s',+(1e3*dart).toFixed(1),'folded',+fold.toFixed(4),'ends behind the roots',(lie/crest).toFixed(3),'cm at the canter, mane and forelock',moved,(fly/crest).toFixed(3))
  }
 }
 // On low the cards of public/horse/hair.glb stay, and a plaited horse has none of it. A shaved one stands in single bristles.
