@@ -3,6 +3,7 @@
 // and trees are those of the Countryside department. Behind the fence stands a
 // real landscape, a photograph all the way round, cut out of its sky, so that
 // the hour and the weather can put any sky of the game behind it.
+import {linkedAll} from '../../interface/building'
 import * as T from 'three'
 import {broadcast,type Shot} from '../../broadcast'
 import {economy} from '../../lite'
@@ -219,8 +220,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
   async ready(){
    const room=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType}),was=r.getRenderTarget();camera.updateProjectionMatrix()
    r.setRenderTarget(room);r.compile(world,camera);r.setRenderTarget(was);room.dispose()
-   const late=performance.now()+20000,done=()=>(r.info.programs??[]).every(p=>(p as unknown as {isReady?():boolean}).isReady?.()??true)
-   while(!done()&&performance.now()<late)await new Promise(go=>setTimeout(go,10))
+   await linkedAll(r)
   },
   dispose(){
    view.dispose();surround.dispose();sun.shadow.dispose();relief.ground.dispose();relief.map?.dispose();wake.value.forEach(w=>w.set(0,0,0,0))

@@ -2,6 +2,7 @@
 // back onto the walls it was taken from, so the camera can walk round the
 // horse in it. The same photograph lights the coat. Everything here is made
 // when the stable opens and let go when it closes.
+import {linkedAll} from './interface/building'
 import * as T from 'three'
 import {broadcast,subject,type Shot} from './broadcast'
 import {pair} from './pair'
@@ -315,10 +316,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    aim(0,innerWidth/innerHeight);camera.updateProjectionMatrix()
    const room_=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType}),was=r.getRenderTarget()
    r.setRenderTarget(room_);r.compile(world,camera);r.setRenderTarget(was);room_.dispose()
-   // compileAsync asks every material, and one that is let go in the meantime
-   // makes it fail for good. The programs themselves can always be asked.
-   const late=performance.now()+20000,done=()=>(r.info.programs??[]).every(p=>(p as unknown as {isReady?():boolean}).isReady?.()??true)
-   while(!done()&&performance.now()<late)await new Promise(go=>setTimeout(go,10))
+   await linkedAll(r)
   },
   // Drag, pinch, wheel and keys walk round the horse.
   hold(canvas:HTMLCanvasElement){

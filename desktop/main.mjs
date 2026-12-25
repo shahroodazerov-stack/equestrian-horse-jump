@@ -6,14 +6,16 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {dirname,extname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {achievements} from './achievements.mjs'
-import {answer,home,scheme} from './files.mjs'
+import {answer,home,scheme,second,secondName} from './files.mjs'
 import {saves} from './saves.mjs'
 import {place,smallest} from './window.mjs'
 const here=dirname(fileURLToPath(import.meta.url))
 // In a package the game lies beside this file. From the repository it is the
 // built game, or the folder named on the command line.
 const chosen=process.argv.find(a=>a.startsWith('--game='))?.slice(7)
-const root=chosen??join(here,app.isPackaged?'game':'../dist')
+// In two parts the first lies beside the archive.
+const beside=process.resourcesPath&&join(process.resourcesPath,'game'),split=!chosen&&app.isPackaged&&!existsSync(join(here,'game'))
+const root=chosen??(split?beside:join(here,app.isPackaged?'game':'../dist'))
 app.setName('Showjumper')
 // Tests may point the data folder somewhere else. Saves from the time when the
 // game had another name move along with their folder, or are used where they lie.
@@ -33,6 +35,9 @@ async function start(){
  app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required')
  // On a laptop with two graphics cards, take the fast one.
  app.commandLine.appendSwitch('force_high_performance_gpu')
+ // The very first start builds every shader. A slow driver takes longer for that than the watchdog waits,
+ // and then the graphics would be taken away in the middle of it.
+ app.commandLine.appendSwitch('disable-gpu-watchdog')
  const store=saves(join(data,'saves'))
  let window,leaving=false,awake=-1,crashes=0
  app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.focus()}})
@@ -50,8 +55,10 @@ async function start(){
  log('achievements '+awards.provider.name);awards.provider.overlay?.()
  void app.whenReady().then(open)
  function open(){
+  const rest=split?second(dirname(process.execPath)):undefined
+  if(split&&!rest){dialog.showErrorBox('Showjumper','The second part of the game is missing, or it is of another day. Download and unpack both parts, so that the folder "'+secondName+'" lies beside this one, and start the game again.');app.quit();return}
   Menu.setApplicationMenu(null)
-  protocol.handle(scheme,request=>answer(root,request))
+  protocol.handle(scheme,request=>answer(rest?[root,rest]:root,request))
   // The page needs full screen and nothing else.
   const allowed=new Set(['fullscreen','pointerLock'])
   session.defaultSession.setPermissionRequestHandler((_,what,reply)=>reply(allowed.has(what)))
