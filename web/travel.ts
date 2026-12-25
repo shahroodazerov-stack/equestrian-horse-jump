@@ -11,7 +11,8 @@ import {loadPonies} from './ponies'
 import {horizonReady,loadHorizon} from './land'
 import {afterTurn} from './light/turn'
 import {loadPlate,plateFor,plateReady} from './photo-sky'
-import {loadRing,ringHere} from './view/ring-files'
+import {lookOf} from './wardrobe'
+import {loadRing,ringHere,saddled} from './view/ring-files'
 import {landReady,loadLandscape} from './wild'
 
 // The dressage court and the open country have scenery of their own.
@@ -21,9 +22,14 @@ const platesFor=(c:Course)=>{const after=afterTurn(c);return [...new Set([plateF
 const loadPlates=(c:Course)=>Promise.all(platesFor(c).map(loadPlate))
 const key=(c:Course)=>placeFor(c)+' '+platesFor(c)
 const there=new Set<string>(),under=new Map<string,Promise<void>>()
-export const arrived=(c:Course)=>ringHere()&&surveyed(c)
+// Who will sit on his horse, by the same rule as pair().
+const sits=(c:Course,horse:number)=>c.entry?.rider??lookOf(c.entry?.mount??c.circuit?.mount??horse).who
+// What the ring itself needs, before anything of the place.
+export const ringFor=(c:Course,horse=saddled.horse())=>ringHere(atHome(c),sits(c,horse))
+export const fetchRing=(c:Course,horse=saddled.horse())=>loadRing(atHome(c),sits(c,horse))
+export const arrived=(c:Course,horse?:number)=>ringFor(c,horse)&&surveyed(c)
 const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))}
-export const travel=(c:Course)=>Promise.all([loadRing(),survey(c)]).then(()=>{})
+export const travel=(c:Course,horse?:number)=>Promise.all([fetchRing(c,horse),survey(c)]).then(()=>{})
 function survey(c:Course){
  if(atHome(c))return loadHome(c)
  if(c.land)return Promise.all([loadLandscape(c.land),loadPlates(c)]).then(()=>{})

@@ -12,11 +12,11 @@ const c=firstNight(),version=newest(0),wasm=new WebAssembly.Module(readFileSync(
 // `off`: how many seconds beside the moment in which the bars meet he presses.
 function ride(off:number,known=false,seconds=26){
  const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:neutral}),beat=new Beat(run.version,known),hits:Record<Hit,number>={met:0,soon:0,late:0}
- run.follow=true;let from=-9,due=Infinity,was=1,shown:unknown,seen=0,frames=0,change=-1
+ run.follow=true;let from=-9,due=Infinity,was=1,shown:unknown,seen=0,frames=0,change=-1,own=0
  while(run.s[0]<120*seconds&&!run.finished){
   const t=run.s[0]/120,canters=run.s[5]>=3,bars=run.s[0]%2?undefined:beat.look(run.s)
   if(!(run.s[0]%2)){
-   if(bars){seen++;assert.ok(bars.apart<=1&&bars.apart>=-1)}
+   if(bars){seen++;if(bars.own)own++;assert.ok(bars.apart<=1&&bars.apart>=-1)}
    // After a stop there are no bars: then the way back to the fence comes first.
    if(canters&&run.s[6]>=3&&run.s[19]<0&&!run.s[28]&&!run.s[29])frames++
    if(bars?.still&&!shown)hits[bars.hit!]++
@@ -30,12 +30,13 @@ function ride(off:number,known=false,seconds=26){
   const leg=t-from<.1?1:0
   run.step([0,0,0,0,0,0,help,0,leg,leg] as unknown as Parameters<Run['step']>[0])
  }
- return {hits,change,seen,frames}
+ return {hits,change,seen,frames,own}
 }
 const right=ride(0),soon=ride(-.17),late=ride(.13),lost=ride(-.17,true)
 console.log('Beat:',JSON.stringify({right,soon,late,lost}))
 const all=(h:Record<Hit,number>)=>h.met+h.soon+h.late
 assert.ok(right.hits.met>=of&&right.hits.met/all(right.hits)>.85,'Together is right')
+assert.ok(right.own>.4*right.frames&&soon.own<.15*soon.frames&&late.own<.15*late.frames,'After three good ones the horse gives the beat, and never to who is off it')
 assert.ok(right.change>0,'Eight of ten, and he has it')
 assert.ok(soon.hits.soon>soon.hits.met&&soon.hits.soon>3*soon.hits.late,'Apart is too soon');assert.equal(soon.change,-1)
 assert.ok(late.hits.late>late.hits.met&&late.hits.late>3*late.hits.soon,'Past each other is too late');assert.equal(late.change,-1)

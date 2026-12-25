@@ -64,7 +64,7 @@ export class Half{
  }
  private bars(hands:Hands|undefined){
   const box=this.part('.beat'),b=hands&&!this.rider.over&&!this.rider.helps.takeOff?this.learns.beat.look(this.rider.run.s,this.rider.run.rec.steps.at(-1)?.input[3]):undefined
-  box.hidden=!b||this.learns.beat.known&&b.hit!=='met'&&!b.runs;if(!b||box.hidden)return
+  box.hidden=!b||this.learns.beat.known&&b.hit!=='met'&&!b.runs||!!b.own;if(!b||box.hidden)return
   box.classList.toggle('runs',!!b.runs);box.classList.toggle('pulls',!!b.pulls)
   if(b.pulls)put(box.querySelector('.key')!,hands!.mark('collect'))
   if(b.runs){put(box.querySelector('b')!,b.pulls?pulls(this.horse):runsOn(this.horse));return}
