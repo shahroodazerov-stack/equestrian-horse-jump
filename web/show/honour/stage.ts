@@ -238,8 +238,9 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   const own=name==='you',q=slots[own?w.honour.mine:0],at=eyeAt(q,3.5-.15*u,2.55,1.62+.1*u),aim=eyeAt(q,.62-.12*u,-.02,1.86+.08*u),k=slim||!own?0:.42*1.05/hypot(at[0]-aim[0],at[2]-aim[2]),to:At=[aim[0]+k*(aim[2]-at[2]),aim[1],aim[2]-k*(aim[0]-at[0])];return {at,to,fov:lens(at,to,.80,slim?.62:1.05),open:.022}
  }
  if(name==='honoured'){
-  // The hymn. From the ribbon up to the face of whoever has won, through a long lens.
-  const q=slots[0],k=ease(t*2.1),at=eyeAt(q,5.4-.5*u,-3.7,1.5+.12*u),to=eyeAt(q,1.02-.9*k,-.02,1.95+.2*k);return {at,to,fov:lens(at,to,.66-.13*u,slim?.42:.8),open:.045}
+  // The hymn. From the ribbon up to the face of whoever has won, through a long lens, and then in on
+  // the eyes, because what happens there is all there is to see now.
+  const q=slots[0],k=ease(t*2.1),near=ease((t-.38)/.55),at=eyeAt(q,5.4-.5*u,-3.7,1.5+.12*u),to=eyeAt(q,1.02-.9*k-.04*near,-.02,1.95+.2*k+.26*near);return {at,to,fov:lens(at,to,.66-.13*u-.2*near,(slim?.42:.8)-.2*near),open:.045}
  }
  if(name==='hall'){
   // Back and up over them, until the whole place stands round the three.
