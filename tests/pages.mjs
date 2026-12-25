@@ -365,7 +365,7 @@ try{
   for(let i=0;await at(p)!=='settings'&&i<12;i++)await tap(p,13)
   await tap(p,0);assert.equal(await heading(p),'Settings')
   assert.match(await p.locator('.crumb').innerText(),/^B/)
-  for(let i=0;await at(p)!=='controls'&&i<14;i++)await tap(p,13)
+  for(let i=0;await at(p)!=='controls'&&i<45;i++)await tap(p,13) // A held arrow goes on by itself, and on a busy machine a tap is held.
   await tap(p,0);assert.match(await p.locator('#under').innerText(),/Reins on the triggers, Xbox Wireless Controller/)
   // The left rein goes to the button of the left leg, and that one takes the trigger.
   const but=k=>p.locator(`[data-act=bind-${k}] .but`).innerText()
