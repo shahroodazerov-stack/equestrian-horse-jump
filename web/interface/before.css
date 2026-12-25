@@ -16,6 +16,9 @@
 .before .word{margin:auto 0 1.1rem;padding:.8rem 1.1rem .9rem;align-self:flex-start;max-width:min(36rem,100%);background:rgb(var(--night)/.88)}
 .before .word:empty{display:none}
 .before .word .tell{margin:0;font-size:1.15em;font-weight:560;line-height:1.35}
+.before .word .tell.foe{display:flex;align-items:center;gap:.8em}
+.before .word .tell.foe b{display:block;margin:0}
+.before .word .mug{width:3.6em;height:3.6em;object-fit:cover;flex:none}
 .before .word .tell b{font-weight:780;margin-right:.3em}
 .before .word .face{display:none}
 .before .word :is(p,h4,small,dt,dd){color:var(--white)}

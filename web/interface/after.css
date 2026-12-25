@@ -90,6 +90,12 @@
 /* Or says it in one line. */
 .after .tell{margin-top:.9rem;font-size:1.2rem;font-weight:540;font-stretch:84%;line-height:1.24;color:var(--white);max-width:40rem}
 .after .tell b{font-weight:720;margin-right:.5em}
+/* Somebody who is known by now: the face beside the sentence, and what a bet was worth at the end of it. */
+.over.after .tell.foe{display:flex;align-items:center;gap:1rem;width:36rem;max-width:100%;font-size:1.36rem}
+.over.after .tell.foe span{max-width:25rem}
+.over.after .tell.foe b{display:block;margin:0 0 .15em}
+.over.after .tell.foe strong{margin-left:auto;font-size:2.3rem;font-weight:820;font-stretch:84%;white-space:nowrap}
+.over.after .mug{width:5.2rem;height:5.2rem;object-fit:cover;flex:none}
 .after .bar{width:auto;align-items:center}
 .after .bar .secondary{white-space:nowrap;padding-inline:.85rem}
 #ui[data-enter=in] .after:not(.settled) .top{animation:after-in .18s cubic-bezier(.2,.8,.3,1) both}
