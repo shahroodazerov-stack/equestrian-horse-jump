@@ -5,14 +5,15 @@ import type {Course,P} from '../../content/courses'
 import {floorOf} from '../../content/small'
 import {mostHelp} from '../../content/ride-events'
 import {coreVersion} from '../ride/core'
+import {newest} from '../riding-core'
 import type {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
-import {longLens,type Long} from './finish/rider'
+import {around,longLens,type Long} from './finish/rider'
 import {free,open} from './ground'
 import {about} from './honour/round'
 import {beside} from './opening/sights'
 import {after,type Way} from './plan'
-import {sight} from './replay/shots'
+import {posted,sight,winged} from './replay/shots'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,abs,PI}=Math
 export {step} from './plan'
@@ -23,7 +24,7 @@ type Out=Way&{shot?:Tripod,long?:Long,tight?:boolean}
 let ready:{c:Course,at:readonly [number,number,number],out:Out}|undefined
 export function lookAhead(c:Course){
  const f=c.g.at(-1);if(!f||f.k||ready?.c===c)return
- const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at,strays(coreVersion))}
+ const at=[f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])] as const;ready={c,at,out:look(c,...at,strays(newest(c.mode)))}
  // And the way round for the lap of honour, wherever there is a prize to win.
  if(c.entry||c.circuit)for(const side of [1,-1] as const)about(c,side)
 }
@@ -47,7 +48,7 @@ function look(c:Course,u:number,v:number,yaw:number,wide:number):Out{
 // one sees only sand, so that is for courses on which nothing else is free.
 export type Tripod={at:At,near:number}
 export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
- const way=[32,38,44,50,56,60].map(i=>path[i]).filter(Boolean),mid=way[2],by=path.slice(24)
+ const way=[32,38,44,50,56,60].map(i=>path[i]).filter(Boolean),mid=way[2],by=path.slice(24),rides=around(path.slice(28,62).filter((_,i)=>i%4===0))
  const f=floorOf(c)
  let best:Tripod|undefined,cost=1e9
  for(const up of [1.55,2,2.7,4.2,6])for(const far of [11,13,9.5,15.5,18,21])for(let k=0;k<40;k++){
@@ -57,7 +58,8 @@ export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
   // From the front at first, and with what the place is known for behind him: the way he goes against the way to the lens.
   const seen=(i:number)=>{const p=way[i],q=way[i+1],d=hypot(x-p[0],v-p[1]);return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/3/d}
   const price=.75*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)+1.4*beside(c,at,[mid[0],1.4,-mid[1]])
-  if(price<cost){cost=price;best={at,near}}
+  if(price>=cost)continue
+  const flags=price+3*rides.filter(p=>posted(c,at,p[0],-p[1])||winged(c,at,p[0],-p[1])).length/rides.length;if(flags<cost){cost=flags;best={at,near}}
  }
  return best
 }
@@ -74,6 +76,11 @@ export const led=(version:number,help:number)=>version>=coreVersion?mostHelp(ver
 // The sheet of a round is closed with the finish, and nothing more is written into it. But he changes the lead in the bend
 // behind it all the same, and horse and rider have to know since when, or they go over to the other side in one picture.
 export const told=(run:Run,e:RideEvent)=>{const {events}=run.rec;if(e.type!==1&&events.at(-1)!==e)events.push(e)}
+// The way of the last horse that went out of the ring, for the groom who meets it. He looks a picture later than the
+// horse did, and in a slow picture it has gone two metres by then.
+type Went={path:P[],shot?:Tripod,long?:Long,tight?:boolean}
+let gone:{c:Course,at:readonly [number,number],out:Went}|undefined
+export const wayGone=(c:Course,u:number,v:number,yaw:number):Went=>gone?.c===c&&hypot(gone.at[0]-u,gone.at[1]-v)<2.5?gone.out:wayOut(c,u,v,yaw)
 export class RideOut{
  readonly path:P[]
  readonly shot?:Tripod
@@ -87,7 +94,7 @@ export class RideOut{
  constructor(private readonly run:Run,course:Course,along?:P[],private readonly halts=Infinity){
   const s=run.s,r=run.rec
   this.time=s[26];this.faults=s[27];this.first=s[0]
-  const way:{path:P[],shot?:Tripod,long?:Long,tight?:boolean}=along?{path:along}:wayOut(course,s[1],s[2],s[3],strays(r.version));this.path=way.path;this.shot=way.shot;this.long=way.long;this.tight=!!way.tight
+  const way:Went=along?{path:along}:wayOut(course,s[1],s[2],s[3],strays(r.version));gone={c:course,at:[s[1],s[2]],out:way};this.path=way.path;this.shot=way.shot;this.long=way.long;this.tight=!!way.tight
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
   run.replaying=false;run.line=this.path;run.j=0;run.follow=true

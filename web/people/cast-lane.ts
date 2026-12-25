@@ -16,14 +16,14 @@ import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {entryOf} from '../arena/entry'
 import {free} from '../show/ground'
-import {wayOut} from '../show/way-out'
+import {wayGone} from '../show/way-out'
 import {onVenue} from '../venue/parts'
 import {elsewhere,feels,type Star} from './cast'
 import {packOf} from './cast-body'
 import {Cold,Hurt,Joy,Warm,Worry,talks} from './cast-say'
 import {openAt} from '../light/nooks'
 import {atWork} from './crowd-jobs'
-import {clip,ease,mix,near,path,rig,steps,strides,swell,toward,tread,type Doing,type Hold,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
+import {clip,ease,footAt,mix,near,path,rig,steps,strides,swell,toward,tread,type Doing,type Hold,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
 
 // How much of the light the roof of the lane keeps from somebody who stands there.
 export const roofed=(x:number,z:number)=>.6*ease((abs(z)-60)/6)*(1-ease((openAt(x,2,z)-.03)/.89))
@@ -58,31 +58,58 @@ export function wayIn({from,pace,side,place,says,along}:In){
   hannekes:along===undefined?steps(hanneke,-1,by+6,.55,people.hanneke.wide):strides(hanneke,-1.2,along+falls+6,t=>mix(.315,.52,ease((t-along-.1)/falls)),t=>mix(.41,.62,ease((t-along)/falls)),people.hanneke.wide,side>0?0:1),falls}
 }
 // ---- The way out -----------------------------------------------------------------------------
-// Metres gone after so many whole seconds: canter, trot from 2.1, walk from 4.9 (show/way-out.ts).
-const gone=[0,5.3,10.4,14.3,17.6,20.9,22.6],walk=1.5
-export const goneBy=(t:number)=>{if(t>=6)return 22.6+walk*(t-6);const i=Math.floor(max(0,t));return mix(gone[i],gone[i+1],max(0,t)-i)}
+// Metres gone after so many whole seconds: canter, trot from 2.1, walk from 4.9 (show/way-out.ts). It was measured
+// on the riding of today. On older ones he is slower, and every horse has a stride of its own: `much` times that.
+const gone=[0,6.1,12.1,17.6,21.8,25.5,28.4],walk=1.9
+export const goneBy=(t:number,much=1)=>{const i=min(5,Math.floor(max(0,t)));return much*(t>=6?gone[6]+walk*(t-6):mix(gone[i],gone[i+1],max(0,t)-i))}
+// How far along a path somebody is, and how far beside it.
+export function gotTo(way:readonly (readonly [number,number])[],x:number,y:number):[number,number]{
+ let best:[number,number]=[0,99],d=0
+ for(let i=1;i<way.length;i++){
+  const a=way[i-1],u=way[i][0]-a[0],v=way[i][1]-a[1],l=hypot(u,v)||1,k=clip(((x-a[0])*u+(y-a[1])*v)/l/l),off=hypot(a[0]+k*u-x,a[1]+k*v-y)
+  if(off<best[1])best=[d+k*l,off];d+=l
+ }
+ return best
+}
 export const meets=6.1
 // The horse is where it is, and from there it goes on for a while as planned: along the path while it canters and trots, then
-// straight on at a walk. `side` is 1 if Tomek comes to its right, `from` the angle at which he comes.
-export type Goes={way:readonly (readonly [number,number])[],side:number,from:number}
-export function wayOf({way,side,from}:Goes){
+// straight on at a walk. `side` is 1 if Tomek comes to its right, `from` the angle at which he comes, and `much` how fast it goes.
+export type Goes={way:readonly (readonly [number,number])[],side:number,from:number,much?:number}
+export function wayOf({way,side,from,much=1}:Goes){
  const long=[0];for(let i=1;i<way.length;i++)long[i]=long[i-1]+hypot(way[i][0]-way[i-1][0],way[i][1]-way[i-1][1])
  // On the path after so many metres, in x and z of the world.
  const on=(d:number):Place=>{let i=1;while(i<way.length-1&&long[i]<d)i++;const a=way[i-1],b=way[i],k=(d-long[i-1])/((long[i]-long[i-1])||1),q=way[min(way.length-1,i+1)],p=way[max(0,i-2)];return {x:mix(a[0],b[0],k),z:-mix(a[1],b[1],k),turn:toward(q[0]-p[0],-(q[1]-p[1]))}}
- const walks=5.2,off=(p:Place,x:number,z:number):Place=>({x:p.x+cos(p.turn)*x+sin(p.turn)*z,z:p.z-sin(p.turn)*x+cos(p.turn)*z,turn:p.turn}),planned=(t:number)=>on(goneBy(t))
+ const walks=5.2,off=(p:Place,x:number,z:number):Place=>({x:p.x+cos(p.turn)*x+sin(p.turn)*z,z:p.z-sin(p.turn)*x+cos(p.turn)*z,turn:p.turn}),planned=(t:number)=>on(goneBy(t,much))
  // Where it will be at second `t`, seen from second `now` at which it is `here`.
+ let spin=0
  const horse=(t:number,now:number,here:Place):Place=>{
-  let p=here;if(now<walks&&t>now){const a=planned(now),b=planned(min(t,walks));p={x:here.x+b.x-a.x,z:here.z+b.z-a.z,turn:here.turn+near(b.turn-a.turn)}}
-  const d=goneBy(max(t,walks))-goneBy(max(now,walks));return off(p,t<now?goneBy(t)-goneBy(now):d,0)}
+  let p=here
+  // It is never quite on its path and never looks quite along it. For the next step it goes where it looks, and after that it
+  // comes back to the path. So who comes from ahead does not follow every step it makes to the side.
+  if(t>now){
+   const a=planned(min(now,walks)),b=planned(min(t,walks)),less=Math.exp((now-t)/1.5),x=here.x-a.x,z=here.z-a.z,turn=b.turn+near(here.turn-a.turn)*Math.exp((now-t)/.6)
+   const far=off(b,x*cos(a.turn)-z*sin(a.turn),less*(x*sin(a.turn)+z*cos(a.turn))),d=goneBy(min(t,walks),much)-goneBy(min(now,walks),much),soon=here.turn+spin*min(t-now,.9),there=off({...here,turn:(here.turn+soon)/2},d,0),w=ease((t-now-.25)/1.2)
+   p={x:mix(there.x,far.x,w),z:mix(there.z,far.z,w),turn:soon+near(turn-soon)*w}}
+  const d=goneBy(max(t,walks),much)-goneBy(max(now,walks),much);return off(p,t<now?goneBy(t,much)-goneBy(now,much):d,0)}
  // He comes from ahead and from the side, and turns in beside it.
  const tomek=(now:number,here:Place):Path=>{
   const m=horse(meets,now,here),there=off(m,.76,side*.80),a=(now<meets?m.turn:here.turn)-side*from,start=(t:number)=>({x:there.x+cos(a)*1.55*(meets-t),z:there.z-sin(a)*1.55*(meets-t)})
-  return t=>{const w=ease((t-meets+.75)/1.5),p=start(min(t,meets+.5)),q=off(horse(max(t,meets-1.2),now,here),.76,side*.80);return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w),turn:q.turn+near(a+PI-q.turn)*(1-ease((t-meets+.55)/1.0))}}}
- // A foot is set down where he will be over it, as far as he can tell when he lifts it. Then it stays there.
- const feet:Steps=[[],[]],pace=.53,first=1.6;let k=0
- const walk_=(now:number,here:Place)=>{const p=tomek(now,here);for(;;k++){const j=k%2,on=first+k*pace;if(on-2*pace*.38>now)break;const q=p(on+pace*.62),s=j?1:-1,toe=q.turn-s*.09,last=feet[j].at(-1),wide=people.tomek.wide!
-   if(last)last.off=on-2*pace*.38;feet[j].push({x:q.x+s*wide*sin(q.turn),z:q.z+s*wide*cos(q.turn),turn:last?last.turn+near(toe-last.turn):toe,on,off:1e9})}
-  return p}
+  return t=>{const w=ease((t-meets+.95)/2.6),p=start(min(t,meets+.3)),q=off(horse(max(t,meets-1.2),now,here),.76,side*.80);return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w),turn:q.turn+near(a+PI-q.turn)*(1-ease((t-meets+.55)/1.0))}}}
+ // A foot is set down where he will be over it. While it is in the air it still goes after the horse, and then it stays.
+ const feet:Steps=[[],[]],pace=.42,first=1.6,over={x:0,z:0};let k=0,last_=0,was_:Place|undefined
+ const walk_=(now:number,here:Place)=>{
+  if(was_&&now>last_)spin+=(clip(near(here.turn-was_.turn)/(now-last_),-.6,.6)-spin)*(1-Math.exp((last_-now)/.25));was_=here
+  const p=tomek(now,here),lands=(j:number,on:number,last?:Steps[0][0])=>{const q=p(on+pace*.62),s=j?1:-1,toe=q.turn-s*.09,wide=people.tomek.wide!;return {x:q.x+s*wide*sin(q.turn),z:q.z+s*wide*cos(q.turn),turn:last?last.turn+near(toe-last.turn):toe}}
+  for(;;k++){const j=k%2,on=first+k*pace,last=feet[j].at(-1);if(on-2*pace*.38>now)break
+   if(last)last.off=on-2*pace*.38;feet[j].push({...lands(j,on,last),on,off:1e9})}
+  for(const j of [0,1]){const f=feet[j],a=f.at(-1);if(a&&a.on>now)Object.assign(a,lands(j,a.on,f.at(-2)))}
+  // The horse is a bit slower or quicker than he thought when he set them down. He stays over his feet and not over the plan,
+  // but he does not jerk with every step.
+  const [a,b]=feet.map(f=>footAt(f,now)),me=p(now),much=1-Math.exp(-clip(now-last_,0,.2)/.35);last_=now
+  over.x+=much*((a.x+b.x)/2-me.x-over.x);over.z+=much*((a.z+b.z)/2-me.z-over.z)
+  // Beside the horse, and not half under its neck.
+  const u=me.x+over.x-here.x,v=me.z+over.z-here.z,c=cos(here.turn),d=sin(here.turn),ahead=u*c-v*d,right=(u*d+v*c)*side,out=max(0,.70-right)*side*ease((ahead+1.8)/.5)*ease((2.4-ahead)/.5),x=over.x+out*d,z=over.z+out*c
+  return (t:number)=>{const q=p(t);return {x:q.x+x,z:q.z+z,turn:q.turn}}}
  return {horse,tomek,feet,planned,go:walk_}
 }
 
@@ -163,14 +190,14 @@ export function team(world:T.Object3D,course:Course,low:boolean){
     if(out){
      const t=(tick-out.of)/120
      if(!out.way&&t>=2.95&&t<3.6){
-      const w=wayOut(course,...out.from),e=wayOf({way:w.path,side:1,from:1}).planned(t),now:Place={x:s[1],z:-s[2],turn:PI/2-s[3]}
-      if(hypot(s[1]-e.x,-s[2]-e.z)<2.6){
+      const w=wayGone(course,...out.from),[metres,beside]=gotTo(w.path,s[1],s[2]),much=clip(metres/goneBy(t),.7,1.2),now:Place={x:s[1],z:-s[2],turn:PI/2-s[3]}
+      if(beside<2.6){
        // Never between the lens and the horse, so mostly from the far side: there one sees his face when he looks up. Then from as
        // far round as there is ground. Where he would stand in the picture everywhere he stays at the gate.
        const lens=w.shot?.at;let best:[number,number]|undefined,least=.15
-       for(const from of [1.0,.75,1.3,.5,.3,.12])for(const side of [1,-1]){const q=wayOf({way:w.path,side,from}),p=q.tomek(t,now);let r=9;for(let u=2.9;u<meets+2.4;u+=.4){const {x,z}=p(u);r=min(r,free(course,x,-z),58.6-abs(z),43.8-abs(x))}
+       for(const from of [1.0,.75,1.3,.5,.3,.12])for(const side of [1,-1]){const q=wayOf({way:w.path,side,from,much}),p=q.tomek(t,now);let r=9;for(let u=2.9;u<meets+2.4;u+=.4){const {x,z}=p(u);r=min(r,free(course,x,-z),58.6-abs(z),43.8-abs(x))}
         const hides=lens?covers(q,lens,t,now):0;if(r>.45&&hides<least){least=hides;best=[side,from]}}
-       if(best){out.side=best[0];out.way=wayOf({way:w.path,side:best[0],from:best[1]})}
+       if(best){out.side=best[0];out.way=wayOf({way:w.path,side:best[0],from:best[1],much})}
       }
      }
      if(out.way&&t>=2.95&&t<9.4&&feels('tomek')&&packOf('tomek')&&s[4]<4.6)return meet(t,s,s[27],eye)
