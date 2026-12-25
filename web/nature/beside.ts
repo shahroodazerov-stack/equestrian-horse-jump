@@ -65,8 +65,8 @@ export const passages:Record<string,readonly Room[]>={
  heather:[
   near('Before the birches',528,656,{lone:[[548,6.9,'birch1',13,.95],[578,-7.0,'pine3',16,1]],line:[['dry',1,5.9,556,604]],way:3.5}),
   near('March dyke',168,214,{line:[['dry',-1,6.1,170,196]],way:3.4}),
-  near('Dyke at the burn',287,298,{line:[['dry',-1,6.1,288,297]],way:3.3}),
-  near('Dyke after the burn',367,398,{line:[['dry',1,5.9,369,384]],way:3.3}),
+  near('Dyke at the burn',287,310,{line:[['dry',-1,6.1,290,309]],way:3.3}),
+  near('Dyke after the burn',369,398,{line:[['dry',1,5.9,371,385]],way:3.3}),
   near('Peats',404,526,{lone:[[438,7.0,'pine4',13,1.05]],line:[['posts',-1,5.8,412,470]],things:[['peats',494,-6.8],['peats',501,-7.1,.3,.85]],way:3.8}),
   near('Above the glen',792,980,{lone:[[812,-6.8,'birch2',10,1],[892,7.0,'pine3',16,1],[962,-7.0,'birch1',13,.95]],line:[['dry',-1,5.9,872,940],['posts',1,5.8,914,972]],things:[['peats',846,6.9]],way:3.3}),
   near('Old boundary',1402,1512,{lone:[[1420,-6.9,'pine4',13,1.05],[1486,6.8,'birch2',10,1]],line:[['dry',1,5.9,1406,1452],['posts',-1,5.8,1446,1500]],way:3.5}),

@@ -66,7 +66,7 @@ export const rooms:Record<string,readonly Room[]>={
  // stand of the pines that were always there, count for more than a forest would.
  heather:[
   {kind:'open',name:'Ring of stones',from:106,to:166,near:9,place:'ring',wild:0,way:2.9},
-  {kind:'open',name:'Peat burn',from:299,to:366,near:9,place:'clapper',wild:14,creek:{side:1,off:8.5,wide:1.25,drop:.52,fall:.25,steps:12,stones:0},lone:[[322,-6.9,'birch1',13,.95]],line:[['dry',-1,6.0,299,352]],way:3.2},
+  {kind:'open',name:'Peat burn',from:311,to:368,near:9,place:'clapper',wild:14,creek:{side:1,off:8.5,wide:1.25,drop:.52,fall:.25,steps:12,stones:0},lone:[[322,-6.9,'birch1',13,.95]],line:[['dry',-1,6.0,311,354]],way:3.2},
   {kind:'wood',name:'Birch glen',from:662,to:783,deep:32,near:5.7,step:3.6,roof:[['birch1',15.5,.62,.95],['pine3',18,.16],['birch1+',15,.22,.95]],front:[['birch1',16.5,.5,.9]],mid:[['birch1',12.5,.45],['birch2',10.5,.35],['birch1+',12,.2]],young:[['birch2',5.6,.7],['birch1',6,.3]],brush:[['hazel1',1.7,.36],['briar0',1.2,.40],['bush1',1.1,.24]],full:[15,22,16,22],bank:[.95,.6],dead:7,stones:16,way:3.1,beams:12},
   {kind:'open',name:'Deserted street',from:1530,to:1631,near:9,place:'clachan',wild:19,lone:[[1556,-9.6,'birch2',7.5,.8],[1601,9.4,'birch2',6.5,.8]],way:3.0},
   {kind:'open',name:'Peat cutting',from:1686,to:1763,near:9,place:'peatbank',wild:12,things:[['peats',1700,8.6],['peats',1706,8.9,.3,.85],['peats',1722,-9.0,.2],['peats',1729,-8.8],['peats',1744,8.8,.2,.9]],way:3.0},
