@@ -84,7 +84,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
    made.push(c.home&&g.k===2?homeWater(sc,c,g,i,performanceMode,homeMaterial(performanceMode)):obstacle(sc,c,g,i,performanceMode,skin,enamel));yield
   }
   obs=made
-  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
+  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
   // Around a part of a course stand all the other fences of it. Nobody jumps them, so they stay as they are.
   const whole=wholeOf(c);others=whole===c?[]:whole.g.flatMap((g,i)=>g.k&&!c.g.includes(g)?[obstacle(sc,whole,g,i,performanceMode,skin,enamel)]:[])
   yield
