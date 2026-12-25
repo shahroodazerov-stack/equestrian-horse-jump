@@ -6,11 +6,12 @@ import {order,placeOf,programs,type Rival,type Session} from '../competition'
 import {overTime} from '../judging'
 import {parts} from './names'
 // `status`: how the ride of somebody without a result ended, if it is not the last one ridden.
-export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number}
+export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number,gap?:string}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
-// riders out, so nobody counts in it. `high`: percent, where more is better.
-export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean}
+// riders out, so nobody counts in it. `high`: percent, where more is better. `near`: across
+// country, where the time in a row is the distance to the time allowed, and what that means.
+export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean,near?:string}
 // The list of a championship. Whoever came home and is not among those who ride on keeps
 // the result, without a place. How long a dressage test took says nothing about it.
 export function roundRows(q:Session,horse:string):Row[]{
@@ -72,8 +73,10 @@ export function gained(now:{score:number,time:number},best:{score:number,time:nu
  if(!f&&t<-.004)return tr`${(-t).toFixed(2)} s faster than your best`
  return tr`Your best ${shown}`
 }
-// Five around you, the leader's end first. At the ends of the list the window
-// stands still and you move in it.
+// The leader always stands at the top, because he is the one the commentators name and the one
+// to beat. As long as you are among the first five those are the lines, and behind that you
+// stand between your neighbours with the leader over them.
 export function boardOf(rows:Row[],lines=5){
- const at=rows.findIndex(r=>r.you),from=Math.max(0,Math.min(at-2,rows.length-lines)),shown=rows.slice(from,from+lines);return {shown,mine:at-from}
+ const at=rows.findIndex(r=>r.you);if(at<lines)return {shown:rows.slice(0,lines),mine:at}
+ const from=Math.max(1,Math.min(at-2,rows.length-lines+1)),shown=[rows[0],...rows.slice(from,from+lines-1)];return {shown,mine:at-from+1}
 }

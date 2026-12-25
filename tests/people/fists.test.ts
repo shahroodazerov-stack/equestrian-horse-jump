@@ -3,35 +3,12 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
-import {mare} from '../rig-canvas'
-import {visit} from '../../content/circuit'
-import {schooling} from '../../content/courses'
-import {neutral} from '../../content/horse'
-import {traitsOf} from '../../content/horses'
-import {packAssists,Happens as H,type RideEvent} from '../../content/ride-events'
-import {Run} from '../../web/run'
-import {coreFile} from '../../web/riding-core'
-import {cameraman} from '../../web/view/cameras'
-import {Rider,skills} from '../../tools/riding/players'
+import {Happens as H} from '../../content/ride-events'
+import {lamp} from '../../web/people/ride-shade'
 import {readHands} from '../../web/people/hands'
-// What a mistake does to the rider comes to the pose here, and it asks the page for the game.
-;(document as any).getElementById??=()=>null
-await import('../../web/horse/feature')
-const {pair}=await import('../../web/pair')
-const V=T.Vector3,deg=180/Math.PI,version=27
-const c=visit(schooling,5,0,true),run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),c,0,packAssists(skills.good.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}})
-const man=new Rider(c,skills.good,'1'),ride:any[]=[],events:RideEvent[]=[]
-while(!run.finished&&run.s[0]<120*c.limit*1.8){run.step(man.ride(run.s),(e:any)=>events.push({...e}));const s=run.s;ride[s[0]]={s:s.slice(),down:run.sinceTouchdown(s),prepared:run.prepared,turn:run.leanAt(s),look:structuredClone(run.lookAt(s)),shoes:run.shoesAt(s)}}
-ride[0]=ride[1]
-const actor=pair(await mare(true),0,c.mode,true,c),way=actor.way as any;way.ride={events,c,version}
-const cam=new T.PerspectiveCamera(47,16/9,.05,2000)
+import {actor,c,events,lateAt,lateLook,lens,pose,reinSeen,ride,skinOf,version,way} from './fists-ride'
+const V=T.Vector3,deg=180/Math.PI
 const suit=(actor.person as any).root.children.find((q:any)=>q.name==='Rider suit') as T.SkinnedMesh,open_=()=>suit.userData.open.value as number[]
-const pose=(t:number,eyes:number)=>{const m=ride[t];actor.root.userData.eyes=eyes;actor.pose(m.s,t/120,0,m.down,false,m.prepared,m.turn,m.look,version,m.shoes);return m}
-const lens=()=>{const crew=cameraman(cam,()=>({blur:1,shake:.6,speed:1,depth:1,side:0})),e=cam.clone();return (t:number,comfort:boolean)=>{
- const m=ride[t],{pos,target,fov,lens:l}=crew.frame(c,actor,{s:m.s,dt:1/120,time:t/120,cam:2,comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as any)
- actor.root.updateMatrixWorld(true);e.position.copy(pos);e.lookAt(target);e.rotateZ(l.roll);e.fov=fov;e.updateProjectionMatrix();e.updateMatrixWorld()
- return (p:T.Vector3)=>{const q=p.clone().applyMatrix4(actor.root.matrixWorld).project(e);return [q.x,-q.y]} // from the middle: right and down, 1 is the edge
-}}
 // How a fist stands: how far it tips in from the upright, where its knuckles look, and how it is pitched.
 const stands=(q:T.Quaternion,side:number)=>{const thumb=new V(0,.0522,-.0253*side).applyQuaternion(q),ahead=new V(1,0,0).applyQuaternion(q),up=new V(0,1,0).addScaledVector(ahead,-ahead.y).normalize(),z=ahead.clone().cross(up);return {roll:Math.atan2(-side*thumb.dot(z),thumb.dot(up))*deg,yaw:Math.atan2(-side*ahead.z,ahead.x)*deg,pitch:Math.asin(ahead.y)*deg}}
 const say=process.env.SAY?console.log:()=>{}
@@ -68,6 +45,25 @@ const say=process.env.SAY?console.log:()=>{}
  assert(far.elbow>.7,'an elbow stands in the picture '+far.elbow)
  assert(far.wrist<60,'a wrist breaks '+far.wrist)
  assert(far.step<.09&&far.jerk<.09&&far.turn<5&&far.finger<.6,'a hand leaps '+JSON.stringify(far))
+}
+
+// ---- The leather: the spare rein lies on the neck, and a rein leads to the bit ----------------------
+{
+ const film=lens(),skin=skinOf(),spare=actor.spare!.points,last=spare.map(()=>new V()),mid=new V(),q=new V(),seconds:number[]=[];let deep=1,where=0,leap=0,when=0,seen=0,pictures=0
+ for(let t=1;t<ride.length;t++){
+  pose(t,1);const see=film(t,false);mid.copy(actor.limbs[0].hand.position).lerp(actor.limbs[1].hand.position,.5)
+  spare.forEach((p,i)=>{q.copy(p).sub(mid);if(t>1){const d=q.distanceTo(last[i]);if(d>leap){leap=d;when=t}}last[i].copy(q)})
+  if(t%12)continue
+  skin.take();for(const p of spare.slice(1,-1)){ // its two ends lie in the gloves, which are measured below
+   const d=skin.off(p);if(d<deep){deep=d;where=t}}
+  if(t%24)continue
+  const eye=film.eye(),most=Math.max(reinSeen(0,see,eye,skin),reinSeen(1,see,eye,skin)),k=Math.floor(t/120);pictures++;if(most>.02)seen++;seconds[k]=Math.max(seconds[k]??0,most)
+ }
+ say('spare rein',(deep*1000).toFixed(1),'mm over the coat at',where,'its longest step',(leap*1000).toFixed(0),'mm at',when,'| a rein in',(100*seen/pictures).toFixed(0),'% of the pictures, in the worst second',(Math.min(...seconds)*100).toFixed(0),'cm')
+ assert(deep>-.005,`the spare rein is ${(-deep*1000).toFixed(1)} mm in the neck at ${where}`);assert(leap<.05,`the spare rein leaps ${(leap*1000).toFixed(0)} mm at ${when}`)
+ assert(Math.min(...seconds)>.02,'for a second no rein leads from his hands to the bit: '+seconds.findIndex(v=>v<=.02));assert(seen>.6*pictures,`only ${seen} of ${pictures} pictures show a rein that leads to the bit`)
+ // The coat and the plaits still have the lines that the shade under his hands is written into (web/people/ride-shade.ts).
+ for(const f of ['hide','hair'])assert(readFileSync(`web/${f}.ts`,'utf8').includes(lamp),`web/${f}.ts lights its hair with other words than web/people/ride-shade.ts looks for`)
 }
 
 // ---- Over a fence along the crest, and with its own fingers -------------------------------------
@@ -116,6 +112,16 @@ const takes=ride.flatMap((m,t)=>t>1&&m.s[19]>=0&&ride[t-1].s[19]<0?[t]:[]);asser
  const t0=700,held=(d:number)=>{pose(t0+d,1);return open_()[3]+open_()[2]-open_()[8]-open_()[7]};way.ride={events:[...events.filter(e=>e.tick<t0),{type:H.Unseated,tick:t0,value:.9,side:-1,limb:0,cause:0}],c,version}
  let grips=0,apart=0;for(let d=2;d<260;d+=4){const q=held(d);grips=Math.max(grips,Math.min(...[1,2,3,4].map(k=>open_()[k])));apart=Math.max(apart,Math.abs(q))}
  way.ride={events,c,version};say('mane',grips.toFixed(2),apart.toFixed(2));assert(grips>3.5,'nobody holds on');assert(apart>.35,'both hands let go at once')
+}
+
+// ---- Left behind over a fence: one hand does something about it, and he collects himself ----------------------
+{
+ const film=lens(),off=takes[2],kept=lateAt(off),real=ride.slice(),lands=ride.findIndex((m,t)=>t>off&&m.s[19]<0),row:{t:number,at:number[][],open:number[]}[]=[]
+ for(let t=off-60;t<off+260;t++){ride[t]={...real[t],look:lateLook(kept,t)};pose(t,1);const see=film(t,false);row.push({t,at:actor.limbs.map(l=>see(l.hand.position)),open:[...open_()]})}
+ // Elena lets a rein run: both fists stay in the picture, the right one comes back to him within .35 s and is at the rein again soon after.
+ const out=row.filter(r=>r.at.some(p=>Math.abs(p[0])>1||Math.abs(p[1])>1)).length,apart=(r:typeof row[0])=>r.at[1][1]-r.at[0][1],usual=apart(row[50]),back=row.filter(r=>apart(r)-usual>.10).map(r=>r.t-off)
+ say('left behind',{out,lands:lands-off,back:[back[0],back.at(-1)]});assert(!out,'the hand that lets the rein run leaves the picture');assert(back.length>30&&back[0]<54&&back.at(-1)!<lands-off+110,`the rein runs through his hand from ${back[0]} to ${back.at(-1)}`)
+ for(let t=off-60;t<off+260;t++)ride[t]=real[t]
 }
 
 // ---- Reduced motion: quiet, and in the picture as long as the neck is: this lens does not follow a turn, and stands so near that a wide hand can touch the edge ---------------------------

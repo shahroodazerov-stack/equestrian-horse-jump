@@ -23,18 +23,18 @@ export function regionOf(p:T.Vector3):Region{
 }
 // The coat learns once to carry dust. Taught twice, the shader would declare
 // everything twice and the horse would vanish the second time it is groomed.
-type Taught={coatMap:{value:T.Texture},twitch:{value:T.Vector4},clock:{value:number}}
+type Taught={coatMap:{value:T.Texture}}
 const taught=new WeakMap<T.Material,Taught>()
 let none:T.DataTexture|undefined
 const clean=()=>{if(!none){none=new T.DataTexture(new Uint8Array([0,128,0,128]),1,1,T.RGBAFormat);none.needsUpdate=true}return none}
 function dressed(material:Loose['material']):Taught{
  const known=taught.get(material);if(known)return known
  const before=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey.bind(material)
- const twitch={value:new T.Vector4(0,0,0,0)},clock={value:0},coatMap={value:clean() as T.Texture}
+ const coatMap={value:clean() as T.Texture}
  material.onBeforeCompile=(s,q)=>{
-  before(s,q);Object.assign(s.uniforms,{coatMap,twitch_:twitch,clock_:clock})
+  before(s,q);Object.assign(s.uniforms,{coatMap})
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
-  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec4 twitch_;uniform float clock_;float dust_,laid_,cake_,grit_,tufts_;
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;float dust_,laid_,cake_,grit_,tufts_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -72,16 +72,9 @@ function dressed(material:Loose['material']):Taught{
    roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.04*max(0.,laid_)*(1.-dust_),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
    {
-    // Ruffled hair stands in tufts. A twitch runs over the skin in rings.
+    // Ruffled hair stands in tufts.
     vec2 d_=vec2(dn_(dustAt*vec3(150.,55.,150.))-.5,dn_(dustAt*vec3(150.,55.,150.)+9.)-.5);
     float rough_=max(0.,-laid_)*.75+cake_*.55;normal=normalize(normal+rough_*(d_.x*normalize(cross(normal,vec3(0.,1.,.01)))+d_.y*vec3(0.,1.,0.)));
-    if(twitch_.w>.001){
-     // The muscle under the skin runs along him, so it goes in short ridges that stand upright,
-     // and it is seen round the hand and not under it.
-     vec3 t_=dustAt-twitch_.xyz;float r_=length(t_*vec3(1.,.62,.8)),h_=twitch_.w*.0013*sin((t_.x+.30*t_.y)*205.+7.*dn_(dustAt*15.)-clock_*52.)*smoothstep(.34,.66,dn_(dustAt*vec3(11.,7.,11.)+floor(clock_*7.)*.37))*smoothstep(.02,.08,r_)*exp(-r_*r_*70.);
-     vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1);
-     normal=normalize(abs(det_)*normal-sign(det_)*(dFdx(h_)*r1+dFdy(h_)*r2));
-    }
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.12*max(0.,laid_))*(1.-.45*max(0.,-laid_));
@@ -91,7 +84,7 @@ function dressed(material:Loose['material']):Taught{
 `)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
- const own={coatMap,twitch,clock};taught.set(material,own);return own
+ const own={coatMap};taught.set(material,own);return own
 }
 export type Coat=ReturnType<typeof dusty>
 // `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
@@ -114,10 +107,10 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
   }
  }
  map.needsUpdate=true
- const {coatMap,twitch,clock}=dressed(l.material);coatMap.value=map;twitch.value.set(0,0,0,0)
+ const {coatMap}=dressed(l.material);coatMap.value=map
  const at=(x:number,y:number,side:number)=>{const [u,v]=cell(x,y),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=W||j>=H?-1:4*(j*W+i)+(side<0?0:2)}
  return {
-  map,twitch,clock,
+  map,
   dust(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k]/255},
   laid(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k+1]/127.5-1},
   // One touch of the brush: where, how wide, how firm, and whether it went

@@ -94,6 +94,8 @@ A ride across the country has a table of its own, `en.woods`, from `lines/en/woo
 
 When the deciding fence is shown again after the finish, one of them has a sentence for it, from `lines/en/again.ts`. The conditions there are what the fence is shown for (`look`) and the reason that the picture gives (`why`). They speak in the present tense and point at what can be seen, and nothing else is said while it runs.
 
+The championships of the main menu and the single rounds beside them are ridden in Athens (`web/show/from-program.ts`). Until 25 December nobody spoke there. In a championship no round is won by itself, so the lines are those of `rounds.ts`, and `program.ts` has what only several rounds have: the faults somebody brings, the place before this round, how much room the leader has, and what the new faults add up to. `npx tsx tools/show/program.ts jump near 4` prints a whole one, and `tests/show/program.test.ts` holds every such sentence against the standings. The old course in Attica has no names for its fences, so `jumpName` calls them the log, the timber rails, the brush fence, the bank, the ditch and the water.
+
 ## Two riders on one computer
 
 When two play one after the other (`app.duel`) nobody has won before both have ridden. The lines are in `lines/en/duo.ts` and
@@ -126,7 +128,7 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 | `web/show/commentary.ts` | the engine, the types of a line and of a language |
 | `web/show/facts.ts` | every fact, and `logOf`, which keeps of a round what later rounds are compared with |
 | `web/show/situation.ts` | what has to be known from outside |
-| `web/show/from-career.ts`, `from-single.ts`, `from-trail.ts` | the situation of your own round in a career, in a single class and across the country |
+| `web/show/from-career.ts`, `from-single.ts`, `from-trail.ts`, `from-program.ts` | the situation of your own round in a career, in a single class, across the country and in a championship |
 | `web/show/lines/en.ts`, `lines/en/` | English: words and numbers, and the lines by subject |
 | `web/show/pronouns.ts` | she, he or they for the first names of the world list |
 | `web/show/captions.ts`, `captions.css`, `reading.ts` | the caption and its timing |

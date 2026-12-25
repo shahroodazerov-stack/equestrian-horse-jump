@@ -2,6 +2,7 @@
 // speak and keeps what they said, so that a replay has the same words.
 import type {Course} from '../../content/courses'
 import type {RideEvent} from '../sim'
+import {across} from './from-program'
 import {comment,Commentary,fresh,nextClass,type Again,type Memory,type Said,type Tongue} from './commentary'
 import {en as english} from './lines/en'
 import {Reader,type Moment} from './moments'
@@ -26,7 +27,7 @@ export class Booth{
   this.talk=new Commentary(tongue,course,sit,seed,memory)
   // Nobody walks in yet, so the introduction runs into the first canter.
   // Across the country it is one sentence, and then the man at the start box counts.
-  this.talk.enter(course.land?4.4:9,0,called)
+  this.talk.enter(across(course)?4.4:9,0,called)
  }
  get said():readonly Said[]{return this.talk.said}
  event(e:RideEvent,s:Float32Array){this.reader.event(e,s)}
@@ -35,7 +36,7 @@ export class Booth{
  step(s:Float32Array,against?:(gate:number)=>Moment['against'],lost=false):Moment[]{
   this.reader.step(s)
   const list=this.reader.take();if(against)for(const m of list)if(m.kind==='clear'||m.kind==='land'){const to=against(m.gate);if(to)m.against=to}
-  this.talk.lost=lost;this.talk.hear(list,s[0]);return list
+  this.talk.stray(lost,s[0]);this.talk.hear(list,s[0]);return list
  }
  // The word about the result, for the seconds after the finish, and the words to the
  // deciding fence when that is shown again.

@@ -213,7 +213,7 @@ Answers for the build as it stands. The person who signs has to confirm them.
 | Horse model, CC BY 4.0, artylobster on Sketchfab | Credited in the game | Name and link must stay in the credits of every build |
 | Figures, skies, plants, surfaces, CC0 | Credited in the game | Nothing |
 | Terrain, satellite and map data | Credited in the game | OpenStreetMap data is ODbL: keep the notice and say where the derived data can be had |
-| Archivo and Barlow Condensed, OFL | Licence texts in the package | Nothing |
+| Archivo, Barlow Condensed and Besley, OFL | Licence texts in the package | Nothing |
 | Voices spoken with Kokoro-82M | Credited in the game | Apache 2.0, only built-in voices and blends of them. Nothing while the stand-ins are in, and nothing once a studio replaces them |
 | Recordings from Freesound, CC0 and CC BY 4.0 | Credited in the game | Names and links must stay in the credits of every build |
 | Electron, Chromium, FFmpeg | Licence files are in the package | Leave `LICENSES.chromium.html` in place |

@@ -1,6 +1,6 @@
 # The prize-giving
 
-After a class in which you won a rosette, the horses come back in. The order after a ride is: finish, the horse going away, the prize-giving, the page of the result. It comes once for each ride, and any key, click or button goes on. After a Grand Prix or a nations' cup it is 13 seconds of names, 11.6 of the hymn, and then a lap round the ring that the player rides, up to 44 seconds. Other classes have the names and the lap. Everything lies in `web/show/honour`.
+After a class in which you won a rosette, the horses come back in. The order after a ride is: finish, the horse going away, the prize-giving, the page of the result. It comes once for each ride, and any key, click or button goes on. After a Grand Prix or a nations' cup it is 13 seconds of names, 11.6 of the hymn, 4.4 in which the winner lifts the cup, and then a lap round the ring that the player rides, up to 44 seconds. Other classes have the names and the lap. Everything lies in `web/show/honour`.
 
 ## When
 
@@ -18,6 +18,7 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `salute` | 4.6 | The first salutes with the right hand |
 | `honoured` | 5.6 | The hymn: a long lens goes from the ribbon up to the winner's face |
 | `hall` | 6.0 | Back and up over the three, until the whole place stands round them |
+| `lift` | 4.4 | The last chord has rung, and the winner lifts the cup over his head. The lens falls back with it, and the stand answers |
 | `post` | 4.6 | The first picture of the lap, from a tripod inside the ring |
 | `off` | 5.4 | The way round begins: a lens beside the track lets the first go by and keeps the others |
 | `lead` | 3.4 | You from the front, low, with whoever rides behind you |
@@ -26,6 +27,8 @@ After a class in which you won a rosette, the horses come back in. The order aft
 These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the lap is 13 seconds where the lap has no music of its own, because the piece goes over then. Before a hymn or a lap that you ride, your own picture gets 5.2 seconds (`slowly`), so that the rosette and the hand of the president have their time, and the last shot waits until the stand has cheered for the winner. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
 
 The hymn comes only where `Honour.grand` says so (`when.ts`). Its two shots are as long as the music: everybody comes in at 5.6 seconds, and that is the cut, and the last chord stands at 11.6. `web/music/feature.ts` puts the hymn and the music of the lap into `pieces` of `stage.ts`.
+
+The cup (`cup.ts`, 15,000 triangles in three draws) stands before the winner on the saddle from the first note of the hymn, with an ear in each hand, and he is the only one who has it: you, if you have won, and otherwise the one who has beaten you. Nothing says where it is. It lies between the two hands of the actor and is worked out after them, inside the picture that is drawn, so it is never late. What the arms do is the moment `cup` in `web/people/ride-moments.ts`: seven tenths of a second into `lift` he breathes in, it sinks a little and goes up, first he looks up at it and then along the stand. When it is over his head the stand gets its applause for a winner (`upAt`). `tests/show/honour-cup.test.ts` has all six riders lift it: the hands stay on the ears, and it does not touch the helmet or the saddle.
 
 There is no black card before it. While the pair canters out (`web/show/away.ts`), the first of the other two horses is made and stays unseen. Then the two bars of `web/show/replay/wipe.ts` close over the running picture, the white one says in which town the prize-giving is and which class it was, the rest is made behind them, and they open on the first shot. With reduced motion there are no bars: the last picture stands until the next one is ready.
 
@@ -59,7 +62,7 @@ Where the fences leave no way round, the crew opens one, as at a real show. `cre
 
 ## The ground
 
-`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes every ninth. The line stands in front of what the place is known for (`web/show/opening/sights.ts`), and otherwise at the place with the most room before the fullest stand. The lane of the long side follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it.
+`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes every ninth. The line stands in front of what the place is known for (`web/show/opening/sights.ts`), and otherwise at the place with the most room before the fullest stand. The lane of the long side follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it, and the crew takes those few away with the others (`infront`, `also` in `crew.ts`).
 
 ## The horses
 
@@ -76,6 +79,8 @@ The rug (`rug.ts`) is cut from the outline of the horse that wears it, 24 mm awa
 ## Sound
 
 The ring announcer speaks through the horns around the ring (`web/show/ring`, `docs/voices.md`), and the two at the microphone are quiet. `app.audio.farewell` gives the applause after each name. `setAnthem(play)` in `stage.ts` is the music under the names: `play` gets the seconds and gives back how to end it early. Then come the hymn and the music of the lap, whose last bar begins 1.9 seconds before the end. `app.audio.greet` is the answer of the stand.
+
+The big screen in the ring has the place and the name of whoever is called, and from the hymn on the winner (`billed`). The paper from the rail and the lights of the telephones have one clock for the whole ceremony: it begins with the first picture, again when the cup is up, and with each greeting on the lap, and nothing flies during the hymn.
 
 ## To look at it
 
