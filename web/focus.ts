@@ -85,7 +85,10 @@ export function land(page=''){
  take(spot)
 }
 export function tab(step:number){
- const row=ui.querySelector('.tabs[data-main]')??ui.querySelector('.tabs,.zones'),items=row?Array.from(row.querySelectorAll<HTMLElement>('button')):[]
+ const row=ui.querySelector('.tabs[data-main]')??ui.querySelector('.tabs,.zones'),all=row?Array.from(row.querySelectorAll<HTMLElement>('button')):[]
+ // The row at the lower edge also names what Enter and Escape do, and those are no pages to
+ // turn to: one turn back from the first page would ride off.
+ const turns=all.filter(e=>e.hasAttribute('aria-pressed')),items=turns.length>1?turns:all
  const i=items.findIndex(e=>e.classList.contains('active')||e.getAttribute('aria-pressed')==='true')
  if(!items.length)return
  items[(i+step+items.length)%items.length].click()
