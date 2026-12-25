@@ -100,18 +100,29 @@ export async function gameView(canvas:HTMLCanvasElement){
  // What is still to be built, and what is still to be made ready after the first picture. Whoever
  // asks for anything of the place gets it whole. Only the page before a ride goes in steps.
  const works=bench(),ahead=bench(),ready=bench()
- const prepareInParts=(...of:Parameters<typeof plan>)=>works.follow(()=>plan(...of))
+ // A place that is only half built is of no use to whoever wants another one now: it is left.
+ let half:Parameters<typeof plan>|undefined
+ const prepareInParts=(...of:Parameters<typeof plan>)=>{if(half&&!alike(half,of))works.drop();works.follow(()=>plan(...of))}
+ // What stands of it goes. Nothing of it has been drawn, and nothing outside knows of it.
+ function scrap(){
+  half=undefined
+  sc?.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.Line){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}if(o instanceof T.InstancedMesh)o.dispose();if(o instanceof T.DirectionalLight)o.shadow.dispose()})
+  sc=undefined as unknown as T.Scene;course=undefined as unknown as Course;horse=-1
+ }
  const prepare=(...of:Parameters<typeof plan>)=>{prepareInParts(...of);works.finish()}
  function* plan(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)):Parts<void>{
+  const asked:typeof half=[c,h,perf,rich,reduceScenery,preset]
   rich=rich&&!perf;c=shownIn(asHome(c))
   const light=perf||!!(reduceScenery&&software&&smooth)
   // Whoever looked from the saddle last gives the rider his head and jacket back.
   if(masked)headless(actor.rider,false)
   crew.reset();saved=false;masked=0
   rival.hide()
+  if(half)scrap()
   if(alike(course,c)&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!land.stale()){land.clear();return}
   // The next course in the same ring: only the fences change.
   if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
+  half=asked
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
@@ -137,6 +148,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   rival.gone();ahead.drop();ready.drop()
   yield
   yield* making(c,h,perf,rich,light,preset)
+  half=undefined
  }
  function* making(c:Course,h:number,perf:boolean,rich:boolean,light:boolean,preset:Preset):Parts<void>{
   groundDetail(perf);pictureSize(preset.pictures)
