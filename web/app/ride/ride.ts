@@ -88,8 +88,8 @@ export function begin(again=false){
 }
 // The aids of this tick. Below Expert an aid that comes too soon is kept for
 // the spot, where it earns a weak push instead of a refusal.
-function aidsNow(){
- const c=input.read(app.run.judge?.m?.special||0)
+function aidsNow(at:number){
+ const c=input.read(app.run.judge?.m?.special||0,at)
  c[6]=helpNow(app.run)
  if(app.run.version>=ownBody)while(c.length<10)c.push(0)
  if(c[5]&8){app.asked=app.run.s[0]}
@@ -254,12 +254,14 @@ export function advanceRide(live:boolean){
   if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
+  // A controller is read as often as the ride goes on, and not only once a picture.
+  if(live&&!app.photo){input.poll(true,0);if(app.screen!=='riding')return}
   const audible=live||app.play&&app.seekSpeed===1
   if(audible){app.audio.impacts.listen(app.view.listener());app.audio.saddle(app.cam===2)}
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
-   app.run.step(rep?empty():aidsNow(),record);if(!rep)legFelt()
+   app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep)legFelt()
    tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
