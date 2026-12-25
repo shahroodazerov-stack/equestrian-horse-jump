@@ -52,7 +52,7 @@ const two=(rows:Line[],flag:(team:string)=>string,time:(t:number)=>string)=>`<di
 const short=(name:string)=>name.split(' ').slice(1).join(' ')||name
 export function rematchEnd(r:Rematch,o:Went,next:Rematch|undefined,i:number,me:{name:string,team:string},flag:(team:string)=>string,time:(t:number)=>string,onto:string):Page{
  const rows:Line[]=[{place:o.won===0?2:1,name:me.name,team:me.team,horse:r.h.name,r:o.mine,you:true},{place:o.won===1?2:1,name:r.who.name,team:r.who.team,horse:r.who.horse,r:o.theirs,you:false}];rows.sort((a,b)=>a.place-b.place)
- const says=o.through?tr`That round goes to the jump-off.`:o.won===1&&!next?tr`Nobody in ${r.city} was in front of that round.`:o.won===1&&o.place?tr`In the class that round is ${ordinal(o.place)}.`:o.best?tr`Your best against ${clean(short(r.who.name))}: ${o.best[0]?o.best[0]+' / ':''}${time(o.best[1])}.`:''
+ const says=o.through?tr`That round goes to the jump-off.`:o.won===1&&!next?tr`Nobody in ${r.city} was in front of that round.`:o.won===1&&o.place?tr`That round is worth ${ordinal(o.place)} place.`:o.best?tr`Your best against ${clean(short(r.who.name))}: ${o.best[0]?o.best[0]+' / ':''}${time(o.best[1])}.`:''
  const go=(q:Rematch,first:boolean)=>btn('c-beside'+i,q.who.id===r.who.id?tr`Once more`:tr`Now ${clean(short(q.who.name))}, ${mark(q,time)}`,first?'primary':'secondary')
  return {title:gapOf(o),wide:false,facts:'',voice:says?`<p class="says">${says}</p>`:'',body:two(rows,flag,time),actions:next?go(next,true)+btn('c-back',onto,'secondary'):btn('c-back',onto,'primary')}
 }

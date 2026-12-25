@@ -475,12 +475,12 @@ export function careerPages(h:Host){
   return table(['>',tr`Team`,...full?[tr`Riders`]:[],...t[0].rounds.map((_,i)=>'>'+`${tr`Round ${(i+1)}`}`),'>'+tr`Total`],t.map(q=>`<tr class="${q.team===y.team&&y.visit?.called?'me':''}"><td>${q.place}</td><td>${fl(q.team)}${K.federation(q.team).replace(/^the /,'')}</td>${full?`<td class="mates">${q.riders.map(r=>K.nameOf(y,r.id).split(' ').slice(1).join(' ')+' '+r.scores.join('/')).join(', ')}</td>`:''}${q.rounds.map(n=>`<td>${n}</td>`).join('')}<td>${q.total}</td></tr>`),tr`Teams`,'leaders squads')
  }
  // Called from the results page of the game.
- let rideId=''
+ let rideId='',prized=false
  function finished(r:Ride,c:Course){
-  rideId=r.id
+  prized||=held(rideId);if(hosts.finished(r)){rideId=r.id;return[]}
+  prized=false;rideId=r.id
   if(trying&&!trying.out){trying.out=M.tried(life(),trying.i,r.events)??{say:[]};heard.ride=trying.out.say;return[]}
   if(session&&!session.out){session.out=now().trained(session.h,session.q.id,r.events,r.result)??{n:0,need:session.q.need,done:false};if(session.out.done)session.out.gives=hosts.eases(session.q)??session.out.gives;return[]}
-  if(hosts.finished(r))return[]
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
   if(legs(c))(state().heard??=[]).push('met.leg')
@@ -513,10 +513,10 @@ export function careerPages(h:Host){
   // Whoever can still go to the stable sees for himself how the horse is.
   return (ran&&last&&!eveningDue(life())?once('show',()=>talk.at('evening',{h:last.horse,day:ran.day,cls:{cls:ran.kind,tall:ran.tall,stage:0}})):'')||(k?.day&&h?once('show',()=>talk.at('eve',{h,day:k.day-1,cls:{cls:k.kind,tall:k.tall,stage:0}}),!!greatOf({cls:k.kind,place:K.visiting(life())!.place,level:K.visiting(life())!.level})):'')
  }
- function after(){
+ function after():{title?:string,wide:boolean,facts:string,body:string,voice:string,actions:string,place?:number,prized?:boolean}{
   if(trying?.out)return {title:tr`A first look`,wide:false,facts:'',body:'',voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4>${trying.out.say.map(l=>`<p class="says">${l}</p>`).join('')}</div></div>`,actions:primary('c-tried',tr`Back to ${state().market[trying.i]?.name??tr`the market`}`)}
   if(session?.out&&!session.seen)return {title:session.q.why,wide:false,facts:'',body:'',voice:sessionEnd(session.out),actions:primary('c-tab0',tr`Back to the week`)}
-  const home=hosts.after(hosts.again?onto():'');if(home)return home
+  const home=hosts.after(hosts.again?onto():'');if(home)return {...home,...(hosts.again&&(prized||held(rideId))?{prized:true}:{})}
   if(warming?.out){
    const o=warming.out,w=warming.w
    return {title:tr`${o.n} of ${o.of} goals`,wide:false,facts:'',body:'',
@@ -532,7 +532,7 @@ export function careerPages(h:Host){
   return {wide:!!side,place:q.again?0:q.place,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize&&!quiet.less('prize')?stat(tr`Prize money`,money(q.prize)):'')+(q.points&&!quiet.less('points')?stat(tr`Ranking points`,String(q.points)):''),
    voice,
    body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${result(q.cls,q.rows,upTo,q.again,false)}</section><section>${side}</section></div>`:result(q.cls,q.rows,upTo,q.again,false)}</div>`,
-   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())+(q.again?'':besideOne(v.next-1))}
+   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4&&!held(rideId)?primary('c-prize',tr`Prize-giving`)+besideOne(v.next-1)+btn('c-back',onto(),'secondary'):primary('c-back',onto())+besideOne(v.next-1)}
  }
  // The class once more beside the one in front of you. Whoever has not ridden it has no such button.
  const besideOne=(i:number)=>rematchButton(hosts.rematch(i),i,h.time)
