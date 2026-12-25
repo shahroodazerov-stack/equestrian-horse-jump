@@ -42,6 +42,11 @@ export function knownIn(riders:Rival[],e:Evening,you:string):number|undefined{
  if(q)q.n=r.name
  return q?.id
 }
+// The round that the other one has ridden today, for the page before the first ride.
+export function theirs(c:Career|undefined):{name:string,faults:number,time:number}|undefined{
+ const y=c?.state,l=y?.visit?.live,e=y?.paris;if(!e?.rival||!e.id||!l||y!.log.length)return
+ const row=l.rows.slice(0,l.at).find(q=>q.id===e.id)?.r[0];return row&&!row[2]?{name:e.rival.name,faults:row[0],time:row[1]}:undefined
+}
 const hall=5
 export function evening(c:Career,clock:(t:number)=>string):string{
  const y=c.state as State|undefined,e=y?.paris,l=y?.visit?.live,r=e?.rival;if(!e||!r||!l||!e.id||y!.log.length)return ''

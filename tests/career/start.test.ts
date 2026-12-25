@@ -9,7 +9,7 @@ import {blank} from '../../web/career/facts'
 import {desk} from '../../web/career/desk'
 import {firstShow,sound} from '../../web/career/onward'
 import {today} from '../../web/career/showday'
-import {dayOne,dayTwo,evening,onceMore} from '../../web/career/start'
+import {dayOne,dayTwo,evening,onceMore,theirs} from '../../web/career/start'
 import {classes} from '../../web/contest'
 import {defaults} from '../../web/controls'
 import type {Evening} from '../../web/evening'
@@ -56,6 +56,7 @@ for(let seed=1;seed<13;seed++){
  ok.equal(K.nameOf(y,id),'Theo Berger');ok.deepEqual(y.world.riders.filter(q=>q.n!=='Theo Berger').map(q=>q.id),y.world.riders.filter(q=>q.id!==id).map(q=>q.id),'One and only one')
  const plain=copy(y);delete plain.paris;for(const s of [plain,a.c.state!])for(const q of s.world.riders)if(q.id===id)q.n='';ok.deepEqual({...plain,started:0},{...copy(a.c.state!),started:0},'Nothing else in the world changes')
  b.arrive();a.arrive();const l=y.visit!.live!,row=l.rows.findIndex(q=>q.id===id);ok.ok(row>=0,'He rides on the first day');ok.ok(row<l.at,'and before you');ok.equal(new Set(l.rows.map(q=>q.id)).size,l.rows.length)
+ const his=theirs(b.c);ok.equal(!!his,!l.rows[row].r[0][2]);if(his)ok.deepEqual([his.name,his.faults],['Theo Berger',l.rows[row].r[0][0]]);ok.equal(theirs(a.c),undefined)
  const foe=(c:K.Career)=>c.state!.visit!.line.foe;ok.equal(foe(b.c),foe(a.c),'The rival of the story stays who it was')
  const line=evening(b.c,clock);ok.match(line,/^You were 2nd in Paris, 0\.82 s behind Theo Berger, who .+\.$/);ok.equal(evening(a.c,clock),'')
  ok.deepEqual(K.checkedState(copy(y)).paris,copy(y.paris))
