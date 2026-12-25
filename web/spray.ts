@@ -7,10 +7,11 @@ import {wetness} from './light/soak'
 // One contact displaces sand outwards at the toe and quarters. A second
 // fan is carried back by the hoof on release. Read release from the
 // live impression so a seek and continuous play share the same clock.
-export function sandSpray(site:number,low:boolean,home=false){
+export function sandSpray(site:number,low:boolean,home=false,light:readonly number[]=[.7,.65,.56]){
  const contacts:Impression[]=[]
  const {red,green,blue,damp}=harrow(site,home)
- const grain=new T.Color().setRGB(red/255,green/255,blue/255,T.SRGBColorSpace)
+ // Sand in the air comes from below the surface and shades itself: it is darker than the lit floor.
+ const grain=new T.Color().setRGB(red/255,green/255,blue/255,T.SRGBColorSpace).multiply(new T.Color(...light as [number,number,number])).multiplyScalar(.8)
  const matrix=new T.Matrix4(),tint=new T.Color(),scale=new T.Vector3()
  const dry=1-damp
  function strike(m:Impression){

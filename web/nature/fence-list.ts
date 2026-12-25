@@ -51,4 +51,4 @@ export function bodyOf(c:Course|undefined,g:Gate):B.Body{
 }
 type Hue=Parameters<typeof sow>[5][number]
 // The green of the brushes by its season, and how light it is. Beech in autumn is copper, heather in August violet.
-export const foliage:Record<string,readonly [readonly Hue[],number]>={plain:[['white'],1],alps:[['white'],.95],jungle:[['white'],1.1],shore:[['white','apricot'],1],autumn:[['apricot','white','yellow'],1.15],blossom:[['white'],1.1],lavender:[['white'],1],heather:[['white','lilac'],1],bluegrass:[['white'],1.05]}
+export const foliage:Record<string,readonly [readonly Hue[],number]>={plain:[['white'],1],alps:[['white'],.95],jungle:[['white'],1.1],shore:[['white'],1],autumn:[['white'],1.1],blossom:[['white'],1.1],lavender:[['white'],1],heather:[['white','lilac'],1],bluegrass:[['white'],1.05]}

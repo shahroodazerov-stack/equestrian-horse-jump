@@ -13,6 +13,8 @@ import {greenery} from './arena/forecourt-green'
 import {identity} from './arena/identity'
 import {came,lorries,type Parked} from './arena/lorries'
 import {laneOf} from './passage'
+import {hedgerow} from './nature/hedge-face'
+export {hedgerow}
 import type {Place} from './estate'
 
 export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],field?:boolean,sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:number,rows?:Row[],under?:number}
@@ -325,32 +327,6 @@ function lampPost(b:Bench,x:number,y:number,z:number,style:number){
  if(style){rod(g,c,V(-.55,3.25,0),V(.55,3.25,0),.025,.025,6);for(const e of [-1,1]){rod(g,c,V(e*.52,3.25,0),V(e*.52,3.42,0),.02,.03,6);lantern(b,g,e*.52,3.6,0,.17,e>0?6.5:0)}}
  else{rod(g,c,V(0,3.5,0),V(0,3.58,0),.15,.2,6);lantern(b,g,0,3.82,0,.19,7);rod(g,c,V(0,4.06,0),V(0,4.24,0),.24,.03,6);rod(g,c,V(0,4.24,0),V(0,4.36,0),.02,.012,5);for(let k=0;k<4;k++){const a=k*PI/2+PI/4;rod(g,c,V(.15*cos(a),3.58,.15*sin(a)),V(.21*cos(a),4.07,.21*sin(a)),.012,.012,4)}}
 }
-// A clipped hedge. Leaves are drawn in the shader, the shape is hand cut.
-export function hedgerow(root:T.Group,list:number[][],low:boolean){
- if(!list.length)return
- const p:number[]=[],i:number[]=[],r=rand(811)
- for(const [x0,z0,x1,z1,y,h,w] of list){
-  const l=hypot(x1-x0,z1-z0),n=max(1,round(l/(low?1.6:.45))),dx=(x1-x0)/l,dz=(z1-z0)/l,o=p.length/3,line=[[-1,0],[-1.04,.35],[-1.02,.8],[-.86,.97],[-.3,1.01],[.3,1.0],[.86,.97],[1.02,.8],[1.04,.35],[1,0]],m=line.length
-  for(let k=0;k<=n;k++)line.forEach(([u,v])=>{const a=w/2*u*(1+.09*(r()-.5))*(k===0||k===n?.86:1),t=k/n*l;p.push(x0+dx*t-dz*a,y-.1+v*(h+.1)*(1+.03*(r()-.5)),z0+dz*t+dx*a)})
-  for(let k=1;k<=n;k++)for(let j=1;j<m;j++){const q=o+k*m+j;i.push(q-m-1,q-m,q-1,q-m,q,q-1)}
-  for(const k of [0,n])for(let j=1;j<m-1;j++){const q=o+k*m;i.push(...(k?[q,q+j,q+j+1]:[q,q+j+1,q+j]))}
- }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals()
- const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide})
- m.onBeforeCompile=s=>{
-  s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normal;')
-  s.fragmentShader=`varying vec3 at3,n3;vec3 lean_;float deep_;
-   vec3 h3(vec2 p){return fract(sin(vec3(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)),dot(p,vec2(419.2,371.9))))*43758.5453);}
-   vec4 leaves(vec2 q){vec2 i=floor(q);float best=9.;vec3 own=vec3(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=i+vec2(x,y);vec3 h=h3(o);vec2 d=o+h.xy-q;float a=6.283*h.z;d=vec2(d.x*cos(a)+d.y*sin(a),(d.y*cos(a)-d.x*sin(a))*2.);float k=dot(d,d)+.25*h.x;if(k<best){best=k;own=h;}}return vec4(own,best);}
-  `+s.fragmentShader.replace('#include <map_fragment>',`{vec3 w=abs(n3);vec2 q=w.y>max(w.x,w.z)?at3.xz:w.x>w.z?at3.zy:at3.xy;float px=length(fwidth(q));
-    vec4 a=leaves(q*26.),b=leaves(q*9.+4.);float near_=smoothstep(.030,.008,px),mid=smoothstep(.10,.03,px);
-    float tone=mix(.5,a.x,near_)*.55+mix(.5,b.y,mid)*.45,gap=mix(.35,min(1.,a.w*1.1),near_)*.6+mix(.35,min(1.,b.w),mid)*.4;
-    diffuseColor.rgb=mix(vec3(.018,.042,.010),vec3(.075,.135,.026),tone)*(1.25-.95*gap);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.135,.03),step(.93,a.y)*near_*.7);
-    lean_=(a.xyz-.5)*near_*.9+(b.xyz-.5)*mid*.5;deep_=(1.-.6*gap)*smoothstep(-.1,.5,at3.y-floor(at3.y)+.8);}`)
-   .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;reflectedLight.indirectSpecular*=.3;')}
- m.customProgramCacheKey=()=>'village-hedge'
- const o=new T.Mesh(g,m);o.name='Clipped hedges';o.receiveShadow=true;root.add(o)
-}
 // Small flags in one draw, all on the same breeze.
 function bunting(root:T.Group,list:number[][],low:boolean){
  if(!list.length)return ()=>{}
@@ -447,7 +423,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   // Loose parts become a few large meshes. Canvas, glass and lamps stay apart.
   const windows=group(g);g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)windows.userData.any=true})
   glazing(sc,g,light.night,false,'Marquee windows')
-  const keep=g.children.filter(o=>o instanceof T.Mesh&&['Warm-up sand','Clipped hedges'].includes(o.name)||o===green||o.name==='Forecourt');for(const o of keep)o.removeFromParent();windows.removeFromParent()
+  const keep=g.children.filter(o=>o instanceof T.Mesh&&['Warm-up sand','Clipped hedges','Twigs on the hedges'].includes(o.name)||o===green||o.name==='Forecourt');for(const o of keep)o.removeFromParent();windows.removeFromParent()
   g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)o.visible=false})
   // Thousands of cables, bottles and bolts are finer than a pixel from the ring.
   glance(g,low)
