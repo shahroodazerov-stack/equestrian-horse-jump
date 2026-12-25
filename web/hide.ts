@@ -248,7 +248,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     float dark=clamp(mask.r*reachOf.x,0.,1.),apart_=mix(1.,.22,smoothstep(.0009,.0030,px));dark=clamp(dark+4.*dark*(1.-dark)*apart_*(.34*hideFine+.55*tuft_+.10*cloudC),0.,1.);
     // A grey horse has black skin, a cream one pink.
     float warm_=(coatTone.r-coatTone.b)/max(.001,coatTone.r),greyish=smoothstep(.09,.22,coatTone.g)*smoothstep(.26,.12,warm_),pink_=smoothstep(.34,.42,coatTone.b)*smoothstep(.16,.30,warm_);
-    float pale=clamp(shade_*reachOf.y,0.,1.),sooty=(1.-exp(-1.30*max(0.,-shade_)*shadeOf.x))*(1.-.45*greyish); // it nears its depth and never gets there: cut off at one it was a stain with an edge on the quarter of a buckskin
+    float pale=clamp(shade_*reachOf.y,0.,1.),sooty=(1.-exp(-1.30*max(0.,-shade_)*shadeOf.x))*(1.-.60*smoothstep(.09,.17,dot(coatTone,vec3(.3,.6,.1)))); // it nears its depth and never gets there: cut off at one it was a stain with an edge on the quarter of a buckskin
     // The slopes of the muscles, and how far a place stands out from what is round it.
     // The skin lies loose on them. When the hind leg goes back, hip, stifle and the long muscles
     // go with it and the skin stays a thumb's breadth behind, and so over the shoulder: the forms are
