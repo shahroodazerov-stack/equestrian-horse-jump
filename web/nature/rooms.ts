@@ -85,7 +85,7 @@ export const rooms:Record<string,readonly Room[]>={
  alps:[
   {kind:'wood',name:'Old spruces',from:684,to:800,deep:36,near:6.2,step:5.2,roof:[['spruce1',29,.40,.95],['spruce4',26,.34,.95],['pine1',25,.26]],front:[['spruce1',31,.6,.9],['pine1',26,.4]],mid:[['spruce1',19,.46],['spruce4',17,.24],['spruce3',15,.30]],young:[['spruce3',6,.7],['spruce0',7,.3]],brush:[['hazel1',1.8,.4],['briar0+',1.2,.6]],full:[12,20,12,18],bank:[.8,.55],roots:true,dead:9,stones:22,way:3.1,beams:14},
   {kind:'wood',name:'Aspens',from:1757,to:1894,deep:30,near:5.7,step:3.1,roof:[['birch1+',17,.8,.9],['birch2+',14,.2,.9]],front:[['birch1+',18.5,.8,.85]],mid:[['birch1+',14,.6,.9],['birch2+',11.5,.4]],young:[['birch2+',5.5,.8],['spruce3',5,.2]],brush:[['hazel1',1.6,.5],['briar0+',1.1,.5]],full:[18,26,14,16],dead:6,stones:7,way:3.2,beams:10},
-  {kind:'open',name:'The burn',from:2166,to:2330,near:8.6,step:40,roof:[['spruce1',24,.5,.9],['birch1+',15,.5]],creek:{side:1,off:9.2,wide:2.3,drop:.55,stones:46},line:[['split',-1,5.9,2168,2322]],stones:7,way:3.7},
+  {kind:'open',name:'The burn',from:2166,to:2330,near:8.6,step:40,roof:[['spruce1',24,.5,.9],['birch1+',15,.5]],creek:{side:1,off:9.9,wide:2.1,drop:.6,stones:70},line:[['split',-1,5.9,2168,2322]],stones:7,way:3.7},
   {kind:'screen',name:'Lane between split rails',from:2660,to:2788,deep:20,near:9.5,line:[['split',0,5.7]],mid:[['birch1+',12,.6],['spruce3',12,.4]],young:[['birch2+',5,1]],brush:[['hazel1',1.7,.5],['briar0+',1.2,.5]],full:[0,4,4,14],things:[['logs',2694,7.6],['gate',2741,-6.3]],way:3.2}
  ],
  // Norfolk: the way out through the dunes until the sea stands in the gap; the bones of a ship; a creek with boats that
@@ -142,7 +142,7 @@ export function raiseBanks(c:Course,g:{x0:number,z0:number,nx:number,nz:number,s
  }
 }
 // Running water beside the way: a bed of its own that winds a little. Its water falls with the ride, and by the sea it is the tide.
-export const creekAt=(o:Room,m:number):[off:number,half:number]=>[o.creek!.off+1.5*(noise(m*.043+3,o.from)-.5),o.creek!.wide*(.72+.6*noise(m*.085,o.to))]
+export const creekAt=(o:Room,m:number):[off:number,half:number]=>[o.creek!.off+(o.creek!.stones?3.6:1.5)*(noise(m*.043+3,o.from)-.5),o.creek!.wide*(.62+.8*noise(m*.085,o.to))]
 export const creekTop=(c:Course,way:Way,o:Room,m:number)=>{if(riverOf(c)!.l.strand)return tide+.015;const p:[number,number,number]=[0,0,0];let y=0;for(const d of [-12,-6,0,6,12]){way.point(m+d,0,p);y+=groundAt(c,p[0],p[1])/5}return y-o.creek!.drop}
 export function cutCreeks(c:Course,g:{x0:number,z0:number,nx:number,nz:number,step:number,route:Float32Array,level:Float32Array,h:Float32Array}){
  for(const o of roomsOf(c)){

@@ -40,6 +40,7 @@ import {settle,type Field} from './wild-homes'
 import {footpaths} from './nature/park'
 import {planOf} from './nature/moments'
 import {wayOf} from './nature/progress'
+import {dryFeet} from './nature/rooms-things'
 import {growRooms,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {buildRooms} from './nature/rooms-build'
 import {loadBark} from './nature/roots'
@@ -471,7 +472,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const homes=settle(root,r,sun,low),own=planOf(c.land),before=homes.keep.length;own?.claim?.(r,homes.keep,homes.trees,low);const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low),fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[],near=wayside(root,r,low),plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants);deadwood.get(r)?.push(...grown.dead)
  const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);buildRooms(root,r,clock,low)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ dressFences(root,r,low);dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
  lavender(root,r,fields,clock,low);aheadOnly(root);skylights(root,sun,clock,({jungle:1.6,autumn:1.4,bluegrass:1.4,alps:1.05,shore:.9} as Record<string,number>)[c.land!]??1.1,c.land==='shore'?.40:.60)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map

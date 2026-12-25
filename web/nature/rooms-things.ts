@@ -5,11 +5,12 @@ import * as T from 'three'
 import {Kit,L,houseMaterial,type C,type P} from '../wild-houses'
 import {noise,smooth,type Relief} from '../wild-relief'
 import {rand} from '../mesh'
+import {roster} from '../crowd'
 import {blades,hull,limb,log,mix3,put,stone,tone,turned} from './place-kit'
 import {lantern} from './places-far'
 import {placeProp} from './props'
 import {wayOf} from './progress'
-import {creekAt,creekTop,grownOf,hides,sightsOf,type Room} from './rooms'
+import {creekAt,creekTop,grownOf,hides,roomsOf,sightsOf,type Room} from './rooms'
 
 type Q=()=>number
 type Lay={k:Kit,q:Q,low:boolean,at:(x:number,z:number)=>number,land:string}
@@ -129,18 +130,20 @@ function lineOf_(k:Kit,r:Relief,way:ReturnType<typeof wayOf>,what:string,side:nu
  // Rushes along the edge of the water, in clumps as wide as a door, brown at the tips.
  else for(let m=a;m<b;m+=low?1.5:.5){if(o.creek){const [c,h]=creekAt(o,m);off=c-h-.35}const thick=smooth(.42,.62,noise(m*.12+no,side*3));if(thick<=0)continue;for(let c=0,n=low?1:2;c<n;c++){const e=at(m+.4*q(),.8*(q()-.5));if(!e)continue;for(let i=0,many=Math.round((low?6:12)*thick);i<many;i++){const h=(.65+.65*q())*(.6+.4*thick),b=q()*6.283,l=h*(.10+.30*q()),w=.008+.007*q(),x=e[0]+.5*(q()-.5),z=e[2]+.5*(q()-.5),y=e[1]-.06,X=x+l*Math.cos(b),Z=z+l*Math.sin(b),s=[-w*Math.sin(b),w*Math.cos(b)],t=mix3([.10,.17,.040],[.30,.25,.10],q()*q());k.tri([x-s[0],y,z-s[1]],[x+s[0],y,z+s[1]],[X,y+h,Z],L.plain,t,[0,0],[0,0],[0,0],.6+.7*q());if(q()<.22)k.beam([X-l*.12*Math.cos(b),y+h*.86,Z-l*.12*Math.sin(b)],[X,y+h*1.02,Z],.020,L.plain,[.13,.075,.035])}}}
 }
+// Nobody of the public stands in the water that a room has brought here.
+export function dryFeet(r:Relief){const way=wayOf(r),wet=roomsOf(r.c).filter(o=>o.creek);if(wet.length)for(let i=roster.length-1;i>=0;i--){const p=roster[i],m=way.nearest(p.x,-p.z);if(wet.some(o=>m>o.from-2&&m<o.to+2)&&(drowned(r,p.x,-p.z)||drowned(r,p.x+1.2,-p.z)||drowned(r,p.x-1.2,-p.z)))roster.splice(i,1)}}
 // The water of a creek or a burn, and the stones in its bed.
 function creek(root:T.Object3D,r:Relief,o:Room,no:number,clock:T.IUniform<number>,low:boolean){
  const way=wayOf(r),c=o.creek!,p:[number,number,number]=[0,0,0],pos:number[]=[],uv:number[]=[],index:number[]=[],sea=r.c.land==='shore',q=rand(700+no),cols=6;let j=0,run=0
  for(let m=o.from+2;m<o.to-2;m+=1.2,run+=1.2){const [mid,half]=creekAt(o,m),y=creekTop(r.c,way,o,m),end=Math.min(1,(m-o.from)/8,(o.to-m)/8);for(let i=0;i<=cols;i++){const u=i/cols*2-1;way.point(m,c.side*(mid+u*(half+1.5)*Math.max(.05,end)),p);pos.push(p[0],y,-p[1]);uv.push(run,u*(half+1.5))}if(j)for(let i=1;i<=cols;i++){const a=j*(cols+1)+i;index.push(a-cols-2,a-cols-1,a-1,a-1,a-cols-1,a)}j++}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));g.setIndex(index);g.computeBoundingSphere()
- const key=sea?'sea':'burn',mat=new T.MeshStandardMaterial({color:new T.Color().setRGB(...(sea?[.115,.112,.082]:[.050,.066,.052]) as [number,number,number]),roughness:sea?.10:.14,metalness:0,transparent:true,opacity:sea?.90:.74,side:T.DoubleSide,name:'Creek'})
+ const key=sea?'sea':'burn',mat=new T.MeshStandardMaterial({color:new T.Color().setRGB(...(sea?[.115,.112,.082]:[.030,.043,.033]) as [number,number,number]),roughness:sea?.10:.14,metalness:0,transparent:true,opacity:sea?.90:.66,side:T.DoubleSide,name:'Creek'})
  mat.onBeforeCompile=s=>{s.uniforms.creekClock=clock;s.vertexShader='varying vec2 run_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrun_=uv;')
    s.fragmentShader=`varying vec2 run_;uniform float creekClock;float cn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(0.,1.,57.,58.)+dot(i,vec2(1.,57.)))*43758.5453);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
-    float wave_(vec2 q){float t=creekClock*${sea?'.25':'1.7'};return cn(vec2(q.x*${sea?'1.6':'2.1'}+t,q.y*${sea?'2.2':'5.3'}))*.55+cn(vec2(q.x*${sea?'4.7':'5.9'}+t*1.6,q.y*${sea?'5.1':'9.7'}+3.))*.30+cn(q*13.+vec2(t*2.,0.))*.15;}\n`+s.fragmentShader
-    .replace('#include <normal_fragment_maps>',`{float e=.06,a=wave_(run_),b=wave_(run_+vec2(e,0.)),c=wave_(run_+vec2(0.,e));vec3 N=normalize(vec3((a-b)/e*${sea?'.030':'.10'},1.,(a-c)/e*${sea?'.030':'.10'}));normal=normalize((viewMatrix*vec4(N,0.)).xyz);}`)
-    .replace('#include <map_fragment>',`{float w=wave_(run_*vec2(.7,1.3)+9.);${sea?'':'float foam=smoothstep(.66,.80,w)*smoothstep(.40,.62,cn(vec2(run_.x*.35,run_.y*.9)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.64),foam*.8);diffuseColor.a=max(diffuseColor.a,foam);'}}`)}
+    float wave_(vec2 q){float t=creekClock*${sea?'.25':'1.7'};return cn(vec2(q.x*${sea?'1.6':'1.3'}+t,q.y*${sea?'2.2':'2.7'}))*.55+cn(vec2(q.x*${sea?'4.7':'3.4'}+t*1.6,q.y*${sea?'5.1':'5.9'}+3.))*.30+cn(q*13.+vec2(t*2.,0.))*.15;}\n`+s.fragmentShader
+    .replace('#include <normal_fragment_maps>',`{float e=.06,a=wave_(run_),b=wave_(run_+vec2(e,0.)),c=wave_(run_+vec2(0.,e));vec3 N=normalize(vec3((a-b)/e*${sea?'.030':'.042'},1.,(a-c)/e*${sea?'.030':'.026'}));normal=normalize((viewMatrix*vec4(N,0.)).xyz);}`)
+    .replace('#include <map_fragment>',`{float w=wave_(run_*vec2(.7,1.3)+9.);${sea?'':'float foam=smoothstep(.70,.86,w)*smoothstep(.50,.72,cn(vec2(run_.x*.35,run_.y*.9)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.64),foam*.8);diffuseColor.a=max(diffuseColor.a,foam);'}}`)}
  mat.customProgramCacheKey=()=>'creek '+key
  const e=new T.Mesh(g,mat);e.name='Creek '+no;e.receiveShadow=true;e.renderOrder=1;e.userData.far=low?160:300;root.add(e)
- for(let i=0,n=low?Math.round(c.stones*.4):c.stones;i<n;i++){const m=o.from+5+(o.to-o.from-10)*q(),[mid,half]=creekAt(o,m),d=mid+(q()+q()-1)*(half+1.0),s=.28+.75*q()*q();way.point(m,c.side*d,p);placeProp(root,'boulder',p[0],Math.max(r.height(p[0],p[1]),creekTop(r.c,way,o,m)-.40)-.20*s,-p[1],q()*6.283,{size:[s,s*(.6+.3*q()),s],dye:[.72,1.0,1.18]})}
+ for(let i=0,n=low?Math.round(c.stones*.4):c.stones;i<n;i++){const m=o.from+5+(o.to-o.from-10)*q(),[mid,half]=creekAt(o,m),d=mid+(q()+q()-1)*(half+1.0),s=.34+.86*q()*q();way.point(m,c.side*d,p);placeProp(root,'boulder',p[0],Math.max(r.height(p[0],p[1]),creekTop(r.c,way,o,m)-.24)-.16*s,-p[1],q()*6.283,{size:[s,s*(.6+.3*q()),s],dye:[.72,1.0,1.18]})}
 }
