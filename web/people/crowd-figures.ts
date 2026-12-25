@@ -293,9 +293,14 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   filled=true;for(const t of pictures)r.initTexture(t)
  }
  const storied=crew.length-stars.length,none=[0,0,0,0,0,0],who=new Int32Array(slots),far_=new Float32Array(slots),there=new Float32Array(slots),lineOf=new Int32Array(crew.length).fill(-1),holder=new Int32Array(slots).fill(-1),seen=new Int32Array(slots),posedAt=new Float64Array(slots).fill(-1e9),freeAt=new Float32Array(slots),size_=new T.Vector2();let pass_=0,many=0
+ // The shader of a shadow is made when the first one falls, and somebody of the story often comes near only in the
+ // middle of a ride. So one of them throws a shadow in the first picture, from a line of the stage that is still
+ // empty: a body without a size, of which nothing can be seen.
+ const first=bodies[0]?.mesh,shade_=first?.onBeforeShadow;let primes=first?8:0
+ if(first)first.onBeforeShadow=(...a)=>{primes=0;first.onBeforeShadow=shade_!;shade_!.apply(first,a)}
  const before=sc.onBeforeRender
  sc.onBeforeRender=(...all)=>{
-  before.apply(sc,all);const [r,,eye]=all
+  before.apply(sc,all);const [r,,eye]=all;if(first)first.frustumCulled=true
   shown[0]=shown[1]=cost.moving=0;stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
   if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
   const e=eye.matrixWorld.elements;if(e[13]>400)return
@@ -345,6 +350,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   }
   stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred)thenStage.value.needsUpdate=stirIds.needsUpdate=true
   rain?.seat(lines,w=>{const i=seen[w]===pass_?holder[w]:-1;return i<0?-1:i>=hired?list.length+jobs.indexOf(crew[i]):i===firstOf[guestOf[i]]?guestOf[i]:-1})
+  const shades=(r as T.WebGLRenderer).shadowMap;if(primes>0&&shades.enabled&&(shades.autoUpdate||shades.needsUpdate)&&(first!.visible||n<slots)){primes--;if(!first!.visible)bodies[0].at(slots-1,1e3,0,0,0);first!.frustumCulled=false}
   shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=draws>0}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:n,posed,triangles:tri,edge:found.edge,light:found.light})
  }
