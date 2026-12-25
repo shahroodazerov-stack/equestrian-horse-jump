@@ -127,13 +127,13 @@ A horse has a height it is ready for, a height it can reach, freshness and fitne
 
 | Rider | home | clear | at 50: wins, first three, first eight | at 100 |
 |---|---|---|---|---|
-| Flat out, Space 4 to 12 m before the fence | 56 to 74 | 50 to 64 | 2 to 4, 20 to 28, 50 to 64 | 2 to 4, 12 to 17, 50 to 64 |
+| Flat out, Space 4 to 12 m before the fence | 56 to 74 | 50 to 64 | 2 to 4, 23 to 30, 50 to 64 | 2 to 4, 12 to 17, 50 to 64 |
 | Flat out, and waits for the clock | 64 | 0 | 0, 0, 0 | 0, 0, 0 |
-| Beginner, straight way | 67 | 47 | 3, 18, 47 | 2, 11, 47 |
-| Beginner, longer way | 100 | 94 | 7, 38, 95 | 5, 24, 95 |
-| Good, minds the clock | 90 | 54 | 14, 33, 73 | 9, 26, 70 |
-| Nearly perfect | 99 | 88 | 19, 59, 93 | 15, 45, 93 |
-| Nearly perfect, minds the clock | 99 | 83 | 34, 66, 89 | 22, 57, 89 |
+| Beginner, straight way | 67 | 47 | 3, 21, 47 | 2, 11, 47 |
+| Beginner, longer way | 100 | 94 | 7, 43, 95 | 5, 24, 95 |
+| Good, minds the clock | 90 | 54 | 14, 36, 73 | 9, 26, 70 |
+| Nearly perfect | 99 | 88 | 20, 60, 93 | 15, 45, 93 |
+| Nearly perfect, minds the clock | 99 | 83 | 34, 67, 89 | 22, 57, 89 |
 
 **What an age may do** (`ripe`): 1.20 m at five, 1.30 at six, 1.40 at seven and eight, 1.45 at nine, 1.55 at ten, 1.65 from eleven. The first three are close to what the championships of young horses ask. `web/yard/growth.ts` has the same steps, and its test holds the two together. The Yard proposed 1.50 m at eight and 1.60 at ten. With that the fair rider had 113,000 € of prizes in the second year and the strong one half a million in the bank after five, so the middle years stay lower.
 
@@ -172,30 +172,30 @@ Clear first rounds, all classes of a height, `npx tsx tools/career/strength.ts`:
 | Real | 53 % | 52 % | 47 % | 48 % | 31 % | 25 % | 24 % |
 | At 100 | 61 % | 51 % | 36 % | 44 % | 32 % | 35 % | 18 % |
 | At 80 | 54 % | 45 % | 28 % | 37 % | 25 % | 28 % | 14 % |
-| At 50 | 44 % | 35 % | 20 % | 26 % | 17 % | 20 % | 8 % |
+| At 50 | 42 % | 33 % | 18 % | 25 % | 15 % | 18 % | 7 % |
 
 Real, 1.10 to 1.50 m: 2,958 starts in 67 classes of two South African shows, counted from the lists of [SA Showjumping](https://sashowjumping.co.za/results) on 23 December 2026 (a national field; elimination and retirement count as a start). Real, 1.60 m: between [18 % at La Baule since 2015](https://news.equiratings.com/stories/rolex-grand-prix-of-la-baule-2026-the-favourite-the-form-horse-and-the-field) and the 30 % of the courses that one of the best horses met in 2021 ([Horse & Hound on EquiRatings](https://www.horseandhound.co.uk/?p=774402), read only as a search result). Our 1.50 m is mostly the Saturday class of five-star shows with its better riders. The Grand Prix at 1.50 m has 19 %.
 
-**The step from 80 to 100** was a cliff once. Mean place of somebody who is clear twice, with 6.3 m/s in the jump-off, at 0, 20, 50, 80, 100 and 110: 1.1, 1.3, 2.0, 3.7, 5.3, 8.2 (`npx tsx tools/career/strength.ts even`).
+**The step from 80 to 100** was a cliff once. Mean place of somebody who is clear twice, with 6.3 m/s in the jump-off, at 0, 20, 50, 80, 100 and 110: 1.1, 1.3, 1.8, 3.7, 5.3, 8.2 (`npx tsx tools/career/strength.ts even`).
 
 **Against the scripted riders** of `tools/riding`, each round ridden on 30 with a horse of the yard for that height, `npx tsx tools/career/balance.ts`. In per cent: clear in the first round, and wins at 50, 80 and 100. Thirty to 40 rides a cell in most rows.
 
 | | pace | beginner | prompted | good | practised | near |
 | --- | --- | --- | --- | --- | --- | --- |
-| National Grand Prix | 43: 17, 7, 3 | 52: 25, 8, 2 | 79: 30, 13, 4 | 93: 39, 10, 2 | 93: 61, 25, 8 | 83: 73, 65, 54 |
-| 1* Grand Prix | 20: 11, 4, 3 | 53: 20, 5, 3 | 75: 35, 15, 6 | 60: 34, 13, 4 | 88: 68, 33, 18 | 88: 81, 69, 63 |
-| 2* Grand Prix | 0: 0, 0, 0 | 8: 4, 1, 1 | 45: 31, 8, 4 | 43: 30, 13, 6 | 90: 78, 44, 19 | 63: 59, 51, 44 |
-| 3* Grand Prix | 0: 0, 0, 0 | 5: 2, 0, 0 | 63: 26, 7, 3 | 48: 26, 7, 4 | 75: 54, 16, 9 | 48: 43, 31, 24 |
-| 4* Grand Prix | 0: 0, 0, 0 | 8: 1, 0, 0 | 68: 17, 5, 3 | 43: 12, 5, 2 | 75: 37, 10, 4 | 65: 59, 37, 27 |
-| 5* Grand Prix | 0: 0, 0, 0 | 3: 2, 0, 0 | 37: 13, 3, 2 | 43: 14, 5, 2 | 77: 39, 12, 4 | 60: 41, 29, 24 |
-| First month, against the clock | 79: 53, 32, 24 | 83: 44, 9, 3 | 79: 55, 34, 17 | 83: 19, 0, 0 | 92: 48, 11, 2 | 96: 89, 70, 54 |
-| First month, with a jump-off | 70: 33, 18, 11 | 50: 19, 7, 0 | 50: 23, 5, 0 | 87: 18, 3, 1 | 83: 51, 19, 8 | 80: 68, 58, 49 |
+| National Grand Prix | 43: 17, 7, 3 | 52: 27, 8, 2 | 79: 32, 13, 4 | 93: 40, 10, 2 | 93: 63, 25, 8 | 83: 74, 65, 54 |
+| 1* Grand Prix | 20: 13, 4, 3 | 53: 24, 5, 3 | 75: 43, 15, 6 | 60: 38, 13, 4 | 88: 69, 33, 18 | 88: 83, 69, 63 |
+| 2* Grand Prix | 0: 0, 0, 0 | 8: 4, 1, 1 | 45: 31, 8, 4 | 43: 31, 13, 6 | 90: 79, 44, 19 | 63: 60, 51, 44 |
+| 3* Grand Prix | 0: 0, 0, 0 | 5: 3, 0, 0 | 63: 33, 7, 3 | 48: 30, 7, 4 | 75: 59, 16, 9 | 48: 47, 31, 24 |
+| 4* Grand Prix | 0: 0, 0, 0 | 8: 1, 0, 0 | 68: 19, 5, 3 | 43: 14, 5, 2 | 75: 40, 10, 4 | 65: 59, 37, 27 |
+| 5* Grand Prix | 0: 0, 0, 0 | 3: 2, 0, 0 | 37: 13, 3, 2 | 43: 15, 5, 2 | 77: 45, 12, 4 | 60: 41, 29, 24 |
+| First month, against the clock | 79: 53, 32, 24 | 83: 44, 9, 3 | 79: 55, 34, 17 | 83: 20, 0, 0 | 92: 48, 11, 2 | 96: 89, 70, 54 |
+| First month, with a jump-off | 70: 33, 18, 11 | 50: 21, 7, 0 | 50: 23, 5, 0 | 87: 19, 3, 1 | 83: 51, 19, 8 | 80: 68, 58, 49 |
 
 `pace` has all the helps, holds a quarter of the leg and does nothing else. `prompted` has the same helps and gives a leg when the page asks for one. `good` and `practised` ride with the help of the club, `near` with none and almost without a mistake. On 26 `pace` won more Grands Prix than anybody who rides, and the horse had to take less care of its legs under the leg help (`led`, gone with 30). On 30 a big fence needs the player's own leg, so `pace` wins nothing from two stars on, and whoever listens to the page does.
 
-A round with a fault more for every second begun over the time, as in the sport since 2022, for the others as for the player. The quickest of them are quicker than on 26 (`clock`), because the player is: `near` rides a jump-off at 6.7 m/s, `practised` at 6.3. At the top it is a bend and no wall (`eased`), so two of them seldom stand on the same hundredth: 26 of 5,502 clear rounds at 50, before 52.
+A round with a fault more for every second begun over the time, as in the sport since 2022, for the others as for the player. The quickest of them are quicker than on 26 (`clock`), because the player is: `near` rides a jump-off at 6.7 m/s, `practised` at 6.3. At the top it is a bend and no wall (`eased`), so two of them seldom stand on the same hundredth: 24 of 5,036 clear rounds at 50, before 52.
 
-**How much is won**, `npx tsx tools/career/won.ts 50 8 6`, eight careers of six years a level with the riders of `play.ts`, which are set beside the table above: a weak rider wins 10 % of the classes at 50, a fair one 19, a strong one 41. The rival is beaten in 54, 57 and 65 %. At 80 it is 5, 10 and 24 %, at 100 it is 4, 9 and 19 %. The scripted beginner, with every help and at all four speeds, wins something at the first show of a career in 31 % of all worlds, `prompted` in 48. Who rides quietly wins nothing there (2 and 8 %), who asks for half a metre a second more does (55 and 73 %).
+**How much is won**, `npx tsx tools/career/won.ts 50 8 6`, eight careers of six years a level with the riders of `play.ts`, which are set beside the table above: a weak rider wins 8 % of the classes at 50, a fair one 20, a strong one 41. The rival is beaten in 54, 58 and 64 %. At 80 it is 4, 11 and 24 %, at 100 it is 5, 8 and 18 %. The scripted beginner, with every help and at all four speeds, wins something at the first show of a career in 35 % of all worlds, `prompted` in 48. Who rides quietly seldom does (6 and 10 %), who asks for half a metre a second more does (56 and 73 %).
 
 **Where there is no jump-off**: the championship, the Nations Trophy and the finals, still the numbers of 25, `npx tsx tools/career/medals.ts`. Twenty rides a cell and four worlds. In per cent, all rounds clear, and wins at 50, 80 and 100. A round before it costs the others 60 % more rails in the next one (`rough.tired` in `web/rivals.ts`). It was set here and is not from a source: with 40 % a good rider won the championship in 4 % of all tries at 80, with 80 % in 25 %.
 

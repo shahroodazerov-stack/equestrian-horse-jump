@@ -40,15 +40,13 @@ export type Level='weak'|'fair'|'strong'
 // Chance of a rail at 1.20 m and how fast it grows with every centimetre above, pace
 // against the clock beside an ordinary one, chance of a stop and of a bad distance at one
 // fence, and what the reports after a jump average. Set beside the riders of balance.ts on
-// the riding of today: a weak one lies between the script that holds one pace and the
-// beginner, a fair one is about as often clear as the good and the practised script, a
-// strong one as the nearly perfect one with and without the help of the club. On 26 the
-// horse has to be carried over a high fence by the rider, and height costs a good one much
-// more than it did. He also stops more often under somebody who disturbs him: 0.4 times a
-// round under the beginner up to 1.30 m, never under the others.
+// the riding of today: a weak one is the beginner with every help, who gets round up to 1.40 m
+// and seldom clear above it, a fair one is about as often clear as the good and the practised
+// script, a strong one as the nearly perfect one, who is half a metre a second quicker against
+// the clock and no more careful. On 30 height costs whoever gives his own leg much less than it did.
 type Skill={rail:number,steep:number,gain:number,stop:number,miss:number,fall:number,eye:number}
 export const skills:Record<Level,Skill>={
- weak:{rail:.027,steep:.049,gain:-.04,stop:.004,miss:.07,fall:.0022,eye:54},
+ weak:{rail:.027,steep:.08,gain:-.04,stop:.004,miss:.07,fall:.0022,eye:54},
  fair:{rail:.015,steep:.016,gain:-.01,stop:.005,miss:.04,fall:.0010,eye:66},
  strong:{rail:.013,steep:.016,gain:.06,stop:.002,miss:.025,fall:.0005,eye:76}}
 export type At={career:K.Career,memory:Memory,show?:Show,bank?:Bank}
@@ -148,11 +146,12 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,body:Body,habit:Habit,m
 const cap=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n))
 // The exercises at home want the hand and the leg, which a round of dice has not got. So
 // each of the five tries is right as often as for the scripted riders of the simulation:
-// npx tsx tools/riding/exercises.ts n=10 who=beginner,good,near tall=130
+// npx tsx tools/riding/exercises.ts n=10 who=beginner,good,near tall=130. The weak one lies between
+// the beginner, who disturbs the horse, and the good one.
 const nicely:Record<Level,Record<Drill,number>>={
- weak:{oxer:.82,double:.8,late:.46,water:.78,turn:.95,calm:.9,line:.95,distance:.8},
- fair:{oxer:.96,double:.56,late:.8,water:.72,turn:.86,calm:.64,line:.84,distance:.7},
- strong:{oxer:1,double:.82,late:.92,water:.98,turn:1,calm:.72,line:1,distance:.92}}
+ weak:{oxer:.7,double:.69,late:.29,water:.7,turn:.54,calm:.36,line:.5,distance:.33},
+ fair:{oxer:.98,double:.96,late:.36,water:.9,turn:.88,calm:.66,line:.98,distance:.46},
+ strong:{oxer:.98,double:.9,late:.66,water:1,turn:1,calm:.82,line:1,distance:.92}}
 export function atHome(c:Course,right:(k:Drill)=>boolean):RideEvent[]{
  const k=skillOf(c)!,out:RideEvent[]=[];let tick=120
  for(let side=1;side<=tries;side++){
