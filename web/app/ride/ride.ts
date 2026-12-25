@@ -82,7 +82,7 @@ export function begin(again=false){
   again=app.again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
- pulse.clear();tell.begin(app.run,app.course)
+ pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
@@ -110,7 +110,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
  quality();prepareRide(app.course,app.horse);app.run=typeof ridden==='function'?ridden():ridden
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=undefined;app.ghost=app.ghostPose=undefined;app.opening=false
- hudView();pulse.clear();tell.begin(app.run,app.course);el('card').hidden=true
+ hudView();pulse.clear(app.run.version);tell.begin(app.run,app.course);el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;app.grace=1500
 }
 export function pause(reason=''){
@@ -143,7 +143,7 @@ function record(e:RideEvent){
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
   play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
-  if(e.type===Happens.Step&&s[6]>=3&&(e.limb===3)===(s[8]>0))beat()
+  if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if((e.type===9||e.type===2&&!app.audio.rung)&&!atHome(app.course))caption(e.type===2?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
   if([6,7,8].includes(e.type)){
@@ -239,7 +239,7 @@ export function advanceRide(live:boolean){
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
-   app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep&&app.run.version>=realAids){play(pulse.step(s))}
+   app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep&&app.run.version>=realAids)play(pulse.step(s))
    tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}

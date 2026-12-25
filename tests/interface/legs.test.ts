@@ -9,11 +9,12 @@ import {firstNight,nightAids} from '../../web/interface/first-class'
 import {Word,beside,given,missOf,mostly,presses,type Miss} from '../../web/interface/legs'
 import {speak} from '../../web/interface/trainer'
 import {Run} from '../../web/run'
-import {newest} from '../../web/riding-core'
+import {coreFile,newest} from '../../web/riding-core'
+import {readFileSync} from 'node:fs'
 import {groundOf} from '../../web/ride/ground'
 import {empty} from '../../web/sim'
 import type {Ride} from '../../web/vault'
-import {wasm} from './school'
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const c=firstNight(),version=newest(c.mode),{line,marks,...aids}=nightAids,help=packAssists(aids,version)
 // A leg for `held` seconds that begins at `at` of every stride, in `share` of them. What the
 // page would have said to him meanwhile is counted.
