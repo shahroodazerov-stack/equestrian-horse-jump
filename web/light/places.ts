@@ -43,9 +43,10 @@ export const spots:Record<string,Spot>={
  // off the sea with small hard clouds over the hill of the temple, and the seats across
  // the ring in the sun. The steep pale noon it had before left everybody under the roof in the dark.
  athens:{plate:1,turn:120,sun:[108,34],rig:s(5.9,[1.06,1,.92],.95,1.38,.0005),clouds:[.26,.62],mood:{fill:.44,contrast:1.16}},
- // Three in the afternoon in July, and white clouds go over the ring: one side of it lies in
- // the sun and the other not. Under the grey sky it had before nothing had a shape.
- aachen:{plate:18,sun:[-66,50],rig:s(5.0,[1.05,1,.92],1.30,1.34,.0003),clouds:[.40,.70]},
+ // Five in the afternoon in July. A tower of cloud stands over the far end, its rim in the sun and its
+ // foot dark. The sun comes from the right, so far down that it reaches under the long roof:
+ // the people there sat in the shade before, one brown mass, and half of the ring with them.
+ aachen:{plate:39,turn:60,sun:[98,31],rig:s(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.4}),clouds:[.30,.62],mood:{fill:.46,sky:.66}},
  // Half past four in September, big clouds off the mountains.
  calgary:{plate:14,turn:40,sun:[112,38],rig:s(5.3,[1.08,1,.88],1.05,1.38,.0002),clouds:[.36,.72]},
  // A shower has just gone over: black cloud stands above the town, and from behind on the right the sun
