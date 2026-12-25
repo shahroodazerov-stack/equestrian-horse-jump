@@ -43,6 +43,9 @@ assert(worst<24&&sum/n<14,`after a leap the tail hangs ${worst} cm away from whe
 at(cold,2600);let was=at(cold,900),jerk=0;for(let t=901;t<940;t++){const now=at(cold,t);jerk=Math.max(jerk,100*far(was,now));was=now}
 let quiet=0;for(let t=700;t<900;t++)at(horse,t);was=at(horse,900);for(let t=901;t<940;t++){const now=at(horse,t);quiet=Math.max(quiet,100*far(was,now));was=now}
 console.log('fastest tick after a leap',+jerk.toFixed(1),'cm, ridden',+quiet.toFixed(1));assert(jerk<1.6*quiet+.5,'after a leap the tail falls')
+// He is somewhere else and the clock runs on: the prize-giving cuts to the lap of honour like this.
+{const cut=make(),there=make();for(let t=840;t<900;t++)at(cut,t);run.seek(900);const to={1:run.s[1]+21,2:run.s[2]-14,3:run.s[3]+2.2},d=100*far(at(cut,900,to),at(there,900,to))
+ console.log('put down elsewhere, from one who was always there',+d.toFixed(1),'cm');assert(d<1,'the tail flies after him through a cut')}
 // The stop from the canter at 2040, against the canter before it.
 let before=0,forward=1e9;for(let t=1900;t<2320;t+=2){at(horse,t);const e=ends(horse);if(t>1960&&t<2030)before+=e.back/35;if(t>=2040)forward=Math.min(forward,e.back)}
 console.log('ends behind the dock at the canter',+before.toFixed(0),'cm, at the stop at least',+forward.toFixed(0));assert(forward<before-12,'a stop does not throw it forward')

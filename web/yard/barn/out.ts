@@ -80,7 +80,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   for(const o of herd){if(o===at)continue;const d=goal.from.distanceTo(o.here.setY(goal.from.y));if(d<2.4)goal.from.addScaledVector(across,2.4-d)}
   goal.from.y=place.ground(goal.from.x,goal.from.z)+eyes.high*mix(.80,1,size)
   // The horse stands a little beside the middle, with room where it looks.
-  const c=cos(at.run.state.heading),s=-sin(at.run.state.heading),side=c*across.x+s*across.z,low_=at.s.doing==='graze'?.16:0;goal.to.copy(p).add(V(0,mix(.98,1.16-low_,size)*at.k,0)).addScaledVector(across,.55*side).addScaledVector(across,-.10*far*(1-upright)*.5)
+  const c=cos(at.run.state.heading),s=-sin(at.run.state.heading),side=c*across.x+s*across.z,low_=at.s.doing==='graze'?.16:0;goal.to.copy(p).add(V(0,mix(.98,1.16-low_,size)*at.k*(1-.42*at.s.down),0)).addScaledVector(across,.55*side).addScaledVector(across,-.10*far*(1-upright)*.5)
  }
  function follow(dt:number,w:number,h:number,calm:boolean){
   aim(w,h);const reach=asked>=0&&answer&&at?ease((asked-.2)/1.2):0
@@ -98,6 +98,8 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt)}}
  // Nobody begins with the first bite. A few seconds have passed already.
  for(let i=0;i<(wish.free!==undefined?2:40);i++)step(1/15)
+ // Now and then one of them is lying down when you come, a foal more often than not.
+ if(wish.free===undefined&&!still)for(const a of herd)if(q()<(a.foal?.55:.16)&&a.lay())break
  return {
   look(id){const next=herd.find(a=>a.g.id===id);if(next&&next!==at){at=next;came=0;asked=-1;answer=false}},
   call(){

@@ -234,8 +234,17 @@ export class Input{
   if(pad&&ride&&this.device!=='pad'&&this.shared()&&!this.free(at(pad))){this.prev=pad.buttons.map(b=>b.pressed);this.pad25=noPad();return}
   return pad
  }
+ // A controller is looked at and does not call. It says when it last changed, and that is when
+ // the finger moved. One that does not say was pressed somewhere between two looks.
+ private looked=0
+ private moved(pad:Gamepad):number{
+  const now=performance.now(),last=this.looked,said=pad.timestamp;this.looked=now
+  if(said>last&&said<=now)return said
+  return now-last<200?(last+now)/2:now
+ }
  poll(ride:boolean,dt:number){
   const pad=this.holder(ride);if(!pad)return
+  const seen=this.moved(pad)
   const v=pad.buttons.map(b=>b.pressed)
   if(v.some((on,i)=>on&&!this.prev[i])||Math.hypot(pad.axes[0]||0,pad.axes[1]||0)>.5)this.use('pad')
   if(this.capture&&!ride){const i=v.findIndex((on,i)=>on&&!this.prev[i]&&i<16);this.prev=v;if(i>=0)this.heard(i);return}
@@ -259,7 +268,7 @@ export class Input{
     if(k in notches&&!at.own)continue
     aids[p[k]]=k==='halt'?'stop':k
    }
-   for(const [i,k] of Object.entries(aids))if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true)
+   for(const [i,k] of Object.entries(aids))if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true,seen)
   }else if(ride){
    const l=old,[steer]=this.stick(pad.axes[l.steer]||0,pad.axes[l.steer+1]||0),[x,y]=this.stick(pad.axes[l.look]||0,pad.axes[l.look+1]||0)
    const go=l.go<0?0:pad.buttons[l.go]?.value||0
@@ -268,7 +277,7 @@ export class Input{
    this.steerCam(x*dt*2.3,y*dt*3)
    // The first pull on the trigger asks for canter, as the W key does.
    if(go>.4!==this.pulled){this.pulled=go>.4;if(this.pulled&&this.ups()>1){this.steps.push(...Array(this.ups()).fill(1))}}
-   for(const [i,k] of Object.entries(l.buttons))if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true)
+   for(const [i,k] of Object.entries(l.buttons))if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true,seen)
   }else{
    const [x,y]=this.stick(pad.axes[2]||0,pad.axes[3]||0)
    this.pull=(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0);this.steerCam(x*dt*2.3,y*dt*3)

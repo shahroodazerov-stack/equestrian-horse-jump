@@ -30,7 +30,7 @@ export const woods:readonly Line[]=[
  ...caller('neat',{
   w1:['Over {fence}.'],w2:['And over.'],w3:['{Fence}, no trouble.'],w4:['Up and over {fence}.'],w5:['Good over {fence}.'],w6:['Safely over.'],w7:['That’s them over {fence}.'],
   w8:['{Fence}, and away.'],w9:['Well jumped, {fence}.',{call:'right'}],w10:['Lovely jump.',{call:'right'}],w11:['Over it, and galloping on.',{to:[7,60]}],w12:['Clear of {fence}.'],
-  w13:['In they go.',{ford:true}],w14:['In with a splash.',{ford:true}],w15:['Into the water, no trouble.',{ford:true}],w16:['In, and through.',{ford:true}],
+  w13:['In they go.',{ford:true},undefined,5],w14:['In with a splash.',{ford:true},undefined,5],w15:['Into the water, no trouble.',{ford:true},undefined,5],w16:['In, and through.',{ford:true},undefined,5],
   w17:['Straight over {fence}.',{narrow:true}],w18:['Hit that one right in the middle.',{narrow:true,centred:true}],w19:['Couldn’t be straighter.',{narrow:true,centred:true}],
   w20:['Over the ditch.',{kind:'ditch'}],w21:['Ditch, no problem.',{kind:'ditch'}],
   w22:['Long way round, and over.',{longer:true}],w23:['Takes the longer way.',{longer:true}],
@@ -52,7 +52,7 @@ export const woods:readonly Line[]=[
   w5:['They take the longer way at {at}.',{longer:true},'way'],
   w6:['Round to the right there, over {fence}, and no harm done.',{longer:true},'way'],
   w7:['{Last} goes straight on, over {fence}.',{direct:true},'way'],
-  w8:['And they’re through the water.',{ford:true},'water'],
+  w8:['And they’re through the water.',{ford:true},'water',4],
   w9:['{Fence}, that’s number {num}, and it’s a good one.',{...well,call:'right',elem:0},'num'],
   w10:['Over {fence}, still going well.',{...well,clean:true,done:[5,40]}],
   w11:['A narrow one, {fence}, and straight over the middle of it.',{...well,narrow:true},'narrow'],
@@ -69,7 +69,7 @@ export const woods:readonly Line[]=[
   w7:['Straight on is quicker, but you have to be sure of your horse.',{direct:true},'way'],
   w8:['{He} was listening there, you could see {him} wait for it.',{...well,balanced:true,tempo:['even','slow'],call:'right'},'listen'],
   w9:['Bit fast for me, that, I’d have wanted {him} back on {his} hocks.',{tempo:'quick',balanced:false},'fast'],
-  w10:['You land in the water and everything goes slow for a second, it’s a funny feeling.',{ford:true},'water'],
+  w10:['You land in the water and everything goes slow for a second, it’s a funny feeling.',{ford:true},'water',5],
   w11:['There’s a lot of horse in front of {her} now, I like that.',{...well,balanced:true},'front'],
   w12:['You don’t want to pull {him} about in there, just stay straight.',{parts:[2,3],is:f=>f.elem===f.parts},'combo'],
   w13:['Nobody likes a ditch, but you ride it like it’s not there.',{kind:'ditch'},'ditch'],
@@ -101,8 +101,8 @@ export const woods:readonly Line[]=[
   w2:['{Nfence} next.'],
   w3:['Coming to {nfence}.',{to:[2,8]}],
   w4:['Number {nat}, {nfence}.'],
-  w5:['Down to the water now.',{nford:true},'nwater'],
-  w6:['The water’s next.',{nford:true},'nwater'],
+  w5:['Down to the water now.',{nford:true},'nwater',5],
+  w6:['The water’s next.',{nford:true},'nwater',5],
   w7:['Then comes {tfence}, and that’s a narrow one.',{tnarrow:true},'nnarrow'],
   w8:['There’s a choice after this one, straight on or round to the right.',{tchoice:true},'nchoice'],
   w9:['Two parts to this one, {nat}.',{nshape:'double',nelem:1},'ncombo'],
@@ -116,7 +116,7 @@ export const woods:readonly Line[]=[
  ...expert('next',{
   w1:['It’s what comes after this one that matters, because it’s narrow.',{tnarrow:true},'nnarrow'],
   w2:['Keep both legs on after this, it’s easy to run past a narrow one.',{tnarrow:true},'nnarrow'],
-  w3:['Steady before the water, they can’t see how deep it is.',{nford:true},'nwater'],
+  w3:['Steady before the water, they can’t see how deep it is.',{nford:true},'nwater',5],
   w4:['Leg on for a ditch, and look up, not down into it.',{nkind:'ditch'},'nditch'],
   w5:['It’s big, but it’s friendly, you can just gallop at it.',{nkind:'bank',tchoice:false,nelem:0},'ntable'],
   w6:['If {he\'s} tired I’d go round to the right at the second one.',{tchoice:true,done:[10,40]},'nchoice'],
@@ -124,7 +124,7 @@ export const woods:readonly Line[]=[
   w8:['I walked this one three times, and I still didn’t love it.',{nshape:'treble',nelem:1},'ncombo'],
   w9:['You need a short bouncy canter for this, not a gallop.',{nelem:1},'ncombo'],
   w10:['Last fence, and everybody’s tired, so don’t throw it away now.',{nlast:true},'nlast'],
-  w11:['It drops into the water, so shoulders back.',{nford:true},'nwater'],
+  w11:['It drops into the water, so shoulders back.',{nford:true},'nwater',5],
   w12:['Brush, so {he} can see through the top of it.',{nkind:'brush',nnarrow:false},'nbrush']
  }),
  // --- The clock and the way round -------------------------------------------------------
@@ -196,7 +196,7 @@ export const woods:readonly Line[]=[
  }),
  // --- A stop -----------------------------------------------------------------------------
  ...caller('stop',{
-  w1:['Oh, stopped at {nfence}.'],w2:['{Horse} won’t have it, not this time.'],w3:['Refused, and that’s twenty.',{faults:20}],w4:['And another stop.',{stops:[2,3]}],w5:['No, not at {nfence}.']
+  w1:['Oh, stopped at {sfence}.'],w2:['{Horse} won’t have it, not this time.'],w3:['Refused, and that’s twenty.',{faults:20}],w4:['And another stop.',{stops:[2,3]}],w5:['No, not at {sfence}.']
  }),
  ...caller('back',{
   w1:['Round again, to {nfence}.',{stops:[1,2]}],w2:['{Last} has another go.',{stops:[1,2]}]

@@ -3,7 +3,7 @@
 // or the living barn. The picture belongs to the line on which the board
 // stands. A new player sees the name of the game and one line.
 import {stops} from '../../content/circuit'
-import {landOf,trails} from '../../content/country'
+import {byEase,landOf,trails} from '../../content/country'
 import {intro,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {entrant,entryName,ordinal,teamFlag,titleOf} from '../app/format'
@@ -18,7 +18,8 @@ import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
 import {giveBack} from './ladder-page'
 import {isFirstNight} from './first-class'
-import {firstOffer,nightWaits} from './first-class-page'
+import {firstOffer,jumpOffWaits,nightWaits} from './first-class-page'
+import {walkHome,walkWaits} from './morning-page'
 import {horseAt} from './pictures'
 import {game,mark} from './brand'
 import {clockLine} from './clock-page'
@@ -43,7 +44,10 @@ function season():Line{
 // otherwise the last course again. Whoever has a career is no longer a pupil: the lessons
 // wait under Training.
 export function now():Line{
+ // The horse of the first evening still stands at the ring.
+ if(walkWaits()){const home=walkHome();return {act:home.act,name:home.text,fact:tr`Paris, after the class`}}
  const n=riding()?-1:nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c))
+ if(jumpOffWaits())return {act:'night-off',name:tr`Ride`,fact:tr`Paris, the jump-off`}
  // After the first jump one night in Paris, and only then the second lesson.
  if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}
  if(learning)return {act:'lesson',name:tr`Ride`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
@@ -56,10 +60,10 @@ export function now():Line{
 const at=(c?:Course)=>c?.land?'land-'+c.land:c?.circuit?String(c.circuit.site):c?.mode===1?'dressage':''
 // Large: what one rides. Small: everything else.
 function lines():[Line[],Line[]]{
- const wild=landOf(trails[Math.max(0,app.wild)])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
+ const wild=landOf(trails[app.wild<0?byEase[0]:app.wild])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
  const day=nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
  // The place that is named is the place one sees.
- const c=quickCourse(),next=now(),site=next.act==='first-night'?5:next.act==='first-class'?9:next.act==='ride'?c.circuit?.site:undefined,reel=filmOf(site),ride:Line={...next,...(reel?{film:reel}:{pic:at(c)||String(site)})}
+ const c=quickCourse(),next=now(),site=['first-night','night-off','night-home'].includes(next.act)?5:next.act==='first-class'?9:next.act==='ride'?c.circuit?.site:undefined,reel=filmOf(site),ride:Line={...next,...(reel?{film:reel}:{pic:at(c)||String(site)})}
  return [[...(riding()?[own,ride]:[ride,own.act==='career'?own:{act:'career',name:tr`New career`}]),{...clockLine(),film:'paris'},...(day?[{...todayLine(true),pic:String(today(dayOf()).site)}]:[]),{act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),film:'rome'}],
   [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'duel',name:tr`Two riders`,fact:tr`One computer, in turns`,film:'paris'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
 }

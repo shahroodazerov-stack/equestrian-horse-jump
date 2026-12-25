@@ -27,6 +27,8 @@ export function reduceSheet(log:readonly RideEvent[],marks:Mark[],dress=false):R
    case 4:efforts++;break
    case 7:refusals++;obstacle+=evt.value;break
    case 6:case 8:obstacle+=evt.value;break
+   // From 30 on whoever is still helped pays for a wrong fence and rides on. Before, it ended the ride and cost nothing here.
+   case 15:obstacle+=evt.value;break
    case 10:timeFaults=evt.value;break
    case 9:case 11:case 17:case 18:case 19:
     result.status=evt.status??(evt.type===11?2:evt.type===17?6:evt.type===18?7:1)

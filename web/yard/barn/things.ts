@@ -7,6 +7,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {dress,sewn} from '../../tack'
 import {hides} from '../../keeper'
 import {V} from '../../mesh'
+import {appleShape,carrotShape} from './pocket'
 
 export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'gate'|'snap'|'hay'|'wisp'|'oats'|'pellets'|'scoop'|'bench'|'carrot'|'apple'|'peppermint'
 type Stuff='wood'|'iron'|'leather'|'brass'|'bristle'|'beech'|'zinc'|'straw'|'hay'|'grain'|'pellet'|'carrot'|'apple'|'mint'
@@ -27,7 +28,10 @@ export function loadThings(){
    if(!parts.has(group))parts.set(group,new Map())
    parts.get(group)!.set(part,o.geometry)
   })}),picture('boards',true),picture('boards-n',false),picture('straw',true),picture('straw-n',false)
- ]).then(()=>{})
+ ]).then(()=>{
+  // The two in the file were made to be seen from the door and not from the hand.
+  parts.set('carrot',new Map([['carrot',carrotShape()]]));parts.set('apple',new Map([['apple',appleShape()]]))
+ })
 }
 const noise=`
  float hh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -123,13 +127,34 @@ function grain(kind:'grain'|'pellet'){
   float k_=nn_(on_*900.);diffuseColor.rgb=mix(vec3(.115,.085,.040),vec3(.205,.160,.080),trim.g*.7+.3*k_)*mix(.25,1.1,trim.b);
  `,'',''),kind)
 }
+// How wet the thing from the pocket is. His lips have been on it.
+export const licked={value:0}
+// A height in metres, given to the light. The slope is taken from the picture itself.
+const raised=`vec3 raised_(vec3 n,vec3 p,float h){vec3 dx=dFdx(p),dy=dFdy(p),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(det)*n-g);}`
 function garden(kind:'carrot'|'apple'){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:kind==='carrot'?.55:.34,clearcoat:kind==='carrot'?0:.3,clearcoatRoughness:.3})
- return placed(dress(m,'x',{},'',kind==='carrot'?`
-  float r_=nn_(vec3(on_.x*620.,1.,1.)),e_=nn_(on_*140.);diffuseColor.rgb=vec3(.62,.185,.022)*(.72+.35*e_)*(1.-.45*smoothstep(.72,.86,r_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.12,.06),smoothstep(.066,.076,abs(on_.x))*.7+.18*smoothstep(.55,.8,e_));
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:kind==='carrot'?.58:.36,clearcoat:.25,clearcoatRoughness:.3})
+ return placed(dress(m,'x',{licked},'uniform float licked;float rise_,rough_,film_;'+raised,kind==='carrot'?`
+  // Rings that go part of the way round, each with a dark crease and a pale lip, and soil that stayed in them.
+  float a_=atan(on_.z,on_.y),e_=nn_(on_*140.),f_=nn_(on_*620.),near_=1.-smoothstep(.0003,.0012,length(fwidth(on_)));vec2 c_=vec2(cos(a_),sin(a_));
+  float ring_=0.;for(int k=0;k<2;k++){float n_=k==0?330.:610.,x_=on_.x*n_+1.6*nn_(vec3(c_*1.3,on_.x*60.)+float(k)*7.),i_=floor(x_),g_=fract(x_)-.5,has_=smoothstep(.52,.70,nn_(vec3(c_*2.1,i_*3.7+float(k)*31.)));ring_+=has_*exp(-g_*g_*(k==0?70.:40.))*(k==0?1.:.55);}
+  ring_=min(ring_,1.2);float core_=smoothstep(.0455,.0565,on_.x)*smoothstep(.0125,.0070,length(on_.yz)),end_=smoothstep(-.0555,-.0578,on_.x);
+  vec3 skin_=mix(vec3(.66,.170,.014),vec3(.74,.265,.040),smoothstep(.25,.8,e_))*(.80+.28*f_);skin_=mix(skin_,vec3(.44,.105,.012),ring_*.42);
+  float soil_=smoothstep(.66,.86,.80*e_+.20*f_+.26*smoothstep(.035,.058,on_.x))*(1.-.5*licked);skin_=mix(skin_,vec3(.105,.066,.036),soil_*.40);
+  skin_=mix(skin_,mix(vec3(.155,.150,.040),vec3(.10,.062,.030),e_),core_*.85);skin_=mix(skin_,vec3(.78,.42,.12)*(.8+.3*f_),end_);
+  vec3 leaf_=mix(vec3(.150,.215,.045),vec3(.30,.27,.10),f_)*(.55+.45*smoothstep(.057,.062,on_.x));
+  diffuseColor.rgb=mix(skin_,leaf_,step(.5,trim.g))*mix(1.,.80,licked);
+  film_=licked*smoothstep(.30,.62,nn_(on_*95.)+.25*licked);rise_=(-.00016*ring_+.00005*f_*near_+.00006*soil_)*mix(1.,.55,film_);rough_=mix(.60+.18*soil_-.10*ring_,.20,film_);
  `:`
-  float s_=nn_(vec3(atan(on_.x,on_.z)*9.,on_.y*30.,2.)),e_=nn_(on_*38.),d_=nn_(on_*520.);diffuseColor.rgb=mix(vec3(.42,.36,.07),vec3(.40,.030,.022),smoothstep(.28,.62,.55*s_+.55*e_))*(.8+.3*s_)+vec3(.12)*smoothstep(.80,.92,d_);
- `,'',''),kind)
+  float a_=atan(on_.z,on_.y),e_=nn_(on_*42.),f_=nn_(on_*520.);vec2 c_=vec2(cos(a_),sin(a_));
+  // Red where the sun was, in fine strokes from stalk to flower, green gold in the shade, and pale dots all over.
+  float sun_=smoothstep(-1.1,.5,c_.x+.9*(e_-.5)*2.),lines_=nn_(vec3(c_*15.,on_.x*22.)),fine_=nn_(vec3(c_*46.,on_.x*30.)),red_=clamp(sun_*.95+.12+.75*(lines_-.5)+.60*(fine_-.5),0.,1.);
+  vec3 skin_=mix(vec3(.33,.265,.085),vec3(.185,.024,.018),smoothstep(.10,.62,red_))*(.70+.42*lines_)*(.86+.28*fine_);
+  vec3 g_=on_*400.;vec3 i_=floor(g_),o_=vec3(hh_(i_),hh_(i_+7.1),hh_(i_+13.7))-.5;float dot_=smoothstep(.20,.06,length(fract(g_)-.5-o_*.5))*step(.62,hh_(i_+3.3));skin_=mix(skin_,vec3(.40,.30,.17),dot_*.42);
+  float rust_=smoothstep(.0085,.0035,length(on_.yz))*step(0.,on_.x);skin_=mix(skin_,mix(vec3(.34,.30,.07),vec3(.20,.12,.045),f_),rust_*.8);
+  float eye_=smoothstep(.0050,.0020,length(on_.yz))*step(on_.x,0.);skin_=mix(skin_,vec3(.060,.040,.022),eye_);
+  diffuseColor.rgb=mix(skin_,vec3(.115,.070,.032)*(.6+.8*f_),step(.5,trim.g));
+  film_=licked*smoothstep(.30,.60,nn_(on_*90.)+.25*licked);rise_=.00012*lines_+.00005*fine_+.00002*dot_;rough_=mix(.42+.14*e_+.35*max(rust_,step(.5,trim.g)),.16,film_);
+ `,'roughnessFactor=rough_;','normal=raised_(normal,-vViewPosition,rise_);'),kind)
 }
 // Pressed sugar: chalky, a little light goes into it, dust on the rim.
 function mint(){

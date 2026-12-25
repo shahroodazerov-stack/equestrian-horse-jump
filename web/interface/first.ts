@@ -9,6 +9,7 @@ import {choose,language,languages} from '../../content/text'
 import {on} from '../app/actions'
 import {settings} from '../app/apply'
 import {input} from '../app/input'
+import {unlock} from '../app/flow'
 import {goHome,startLesson} from '../app/pages/home'
 import {app} from '../app/state'
 import {button} from '../glyph'
@@ -20,6 +21,7 @@ import {aidsOf,easeOf,presetAids,presetNames,presetOf,setAids} from './aids'
 import {barnFront} from './barn-front'
 import {mark as nameplate} from './brand'
 import {eased} from './lesson-words'
+import {sound} from './sound'
 import './first.css'
 const place='last-stride-first'
 export const first={on:false,waiting:false,barn:false}
@@ -67,6 +69,7 @@ function indoors(now:number){
 }
 export function take(){
  if(!first.waiting||dusk)return
+ answer()
  if(!first.barn){seat();return}
  if(!ready()){if(!ask)asked=performance.now();ask='take';return}
  // Dark, and light again on the grass. Three tenths of a second in all.
@@ -76,6 +79,14 @@ export function take(){
   const lit=()=>{if(!app.lastView&&app.screen==='riding'){requestAnimationFrame(lit);return}shade.classList.add('gone');setTimeout(()=>shade.remove(),200)}
   requestAnimationFrame(lit)
  },app.cfg.reduced?40:130)
+}
+// It is the first press of all, so the sound begins with it. A moment later than the hand it
+// would belong to nothing, and stays away.
+let answered=false
+function answer(){
+ if(answered)return
+ answered=true;const at=performance.now()
+ void unlock().then(function heard(){if(app.audio.packs.count('press'))sound('press');else if(performance.now()-at<200)setTimeout(heard,20)})
 }
 function outside(){
  if(!first.barn)return
