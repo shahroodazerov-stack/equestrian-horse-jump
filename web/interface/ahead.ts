@@ -6,7 +6,7 @@ import {canter} from '../stride'
 import {minutes,seconds} from './names'
 
 export const kinds=()=>['',tr`Vertical`,tr`Water`,tr`Timber`,tr`Bank`,tr`Brush`,tr`Ditch`]
-export const kindOf=(g:Gate)=>g.k===1&&g.l?tr`Oxer`:g.k===7?g.h>0?tr`Step up`:tr`Drop`:kinds()[g.k]??''
+export const kindOf=(g:Gate)=>g.k===1&&g.l?tr`Wide fence`:g.k===7?g.h>0?tr`Step up`:tr`Drop`:kinds()[g.k]??''
 export const nameOf=(g:Gate)=>g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`
 // 1.45 for a vertical, 1.45 × 1.50 for an oxer, 3.20 m of water.
 export const sizeOf=(g:Gate)=>g.k===2||g.k===6?g.l.toFixed(2)+' m':g.h?g.h.toFixed(2)+(g.l&&g.k===1?' × '+g.l.toFixed(2):''):''

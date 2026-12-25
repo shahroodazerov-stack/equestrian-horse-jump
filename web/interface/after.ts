@@ -97,8 +97,8 @@ function headOf(q:Sheet,at:Standing|undefined,place:number):Head{
   return {big:tr`Fence ${(r.status===Ends.Disobedience||r.status===Ends.Fell||r.status===Ends.Unsafe?fault??last:last).fence}`,kind:'word'}
  }
  if(place){const [big,small]=rankOf(place);return {big,small,kind:'rank'}}
- if(at?.waiting)return r.score?{big:tr`Jump-off`,kind:'word'}:{big:tr`Clear`,kind:'word'}
- if(app.lessonAt>=0)return {big:r.score?counted(r.score,'fault'):tr`Clear`,kind:'word'}
+ if(at?.waiting)return r.score?{big:tr`Jump-off`,kind:'word'}:{big:tr`No faults`,kind:'word'}
+ if(app.lessonAt>=0)return {big:r.score?counted(r.score,'fault'):tr`No faults`,kind:'word'}
  if(c.mode===1)return {big:r.score.toFixed(2),small:'%',kind:'time'}
  return {big:timeOf(c,r.time),kind:'time'}
 }
@@ -139,8 +139,8 @@ export function after(){
  const again=fenced(ride)
  // Beside the large word: the result, and what it gained.
  const done=r.status===Ends.Complete,record=done&&a.clear&&c.circuit&&!c.entry&&!at?.waiting&&c.mode===0&&!everWet(conditionsOf(c))&&beats(c,r.time)?tr`Course record by ${(recordOf(c)!.time-r.time).toFixed(2)} s`:''
- const opens=own?.opens??'',sum=!done||atHome||app.lessonAt>=0?'':head.kind==='time'?c.mode===1?timeOf(c,r.time):r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`:resultOf(r.score,r.time)
- const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?r.score?timeOf(c,r.time)+' s':tr`${counted(new Set(c.g.filter(g=>g.k).map(g=>g.num)).size,'fence')}, no rail down`:record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
+ const opens=own?.opens??'',sum=!done||atHome||app.lessonAt>=0?'':head.kind==='time'?c.mode===1?timeOf(c,r.time):r.score?counted(+r.score.toFixed(2),'fault'):tr`No faults`:resultOf(r.score,r.time)
+ const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?r.score?timeOf(c,r.time)+' s':tr`${counted(new Set(c.g.filter(g=>g.k).map(g=>g.num)).size,'fence')}, all of them standing`:record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
  const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:trail?trail.note||(app.disk.rides.filter(k=>k.c.land&&k.result.status===1).length<4?wildRule(c):''):[stays(ride),again?.text,day?.next,q.filed?'':(own?'':nightWords())||betterOver(ride)||(own?'':lineWords(a.clear)),...notes].filter(Boolean)[0]??''
