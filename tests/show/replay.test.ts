@@ -102,8 +102,10 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
  // The jump itself is seen in every one of them.
  for(const g of groups(film))for(const f of g.list)if(!f.stop){const q=cutAt(list,f.lift);assert.ok(shows(c,q.shot!,film,f.lift-20,f.down)>=.8,`${q.shot!.name} at ${f.gate}`)}
  const big=film.efforts.filter(q=>q.jump&&c.g[q.gate].k===1&&c.g[q.gate].l>.6).sort((a,b)=>c.g[b.gate].h+.45*c.g[b.gate].l-c.g[a.gate].h-.45*c.g[a.gate].l)[0]
- // In a line of its own no camera can see it alone.
- if(big&&groups(film).some(q=>q.list.length===1&&q.list[0]===big)){oxers++;if(cutAt(list,big.lift).shot!.look==='front')lows++}
+ // In a line of its own no camera can see it alone, and where a post of the finish stands in the landing it would
+ // stand before that lens.
+ const post=!!big&&c.g.some(g=>!g.k&&[1,-1].some(k=>{const [a,b]=over(c.g[big.gate],on(g,0,k*g.w/2,0));return a>0&&a<7&&Math.abs(b)<3}))
+ if(big&&!post&&groups(film).some(q=>q.list.length===1&&q.list[0]===big)){oxers++;if(cutAt(list,big.lift).shot!.look==='front')lows++}
  // A fence the player picks has its own words, and nothing changes the ride.
  for(const q of film.efforts.slice(0,3)){const own=chosen(film,q);assert.equal(own.gate,q.gate);assert.ok(own.head.startsWith('Fence '+own.label))}
  assert.deepEqual(decisive(film,done),d,'The same ride has the same fence')
