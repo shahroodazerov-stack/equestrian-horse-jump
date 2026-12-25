@@ -36,7 +36,7 @@ export function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string
 export function sewn(tone:T.Color,thread:T.Color,rough=.52,grain=9){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:rough,specularIntensity:.72,side:T.DoubleSide})
  dress(m,'leather',{hideTile:{value:weave('leather')},hideTone:{value:tone},threadTone:{value:thread},tileRate:{value:grain}},`
-  uniform sampler2D hideTile;uniform vec3 hideTone,threadTone;uniform float tileRate;varying vec2 way_;float seam_,groove,web_;vec3 tile_;vec2 lean_;
+  uniform sampler2D hideTile;uniform vec3 hideTone,threadTone;uniform float tileRate;varying vec2 way_;float side_,seam_,groove,web_;vec3 tile_;vec2 lean_;
  `,`
   tile_=texture2D(hideTile,at*tileRate).rgb;float broad=texture2D(hideTile,at*tileRate*.21+.37).b-.5,slow_=texture2D(hideTile,at*tileRate*.083+.71).b-.5;
   float edge=trim.r*.1,wide=max(fwidth(edge),1e-6),fine_=1.-smoothstep(.0006,.0020,wide);
@@ -56,18 +56,21 @@ export function sewn(tone:T.Color,thread:T.Color,rough=.52,grain=9){
   tone*=mix(.62,1.,smoothstep(.15,.75,trim.b));
   // The cut edge is dyed and rubbed smooth. A warm iron has drawn a line beside it.
   tone*=1.-.52*smoothstep(.0014,.0006,edge)*step(.00001,trim.r);
+  // The side of a strap is this edge itself: painted, and without a grain. The low sun made pale wood of it.
+  side_=1.-smoothstep(.0,.0002,trim.r);tone*=1.-.45*side_;
   tone*=1.-.30*fine_*smoothstep(.00035+wide*.5,.0,abs(edge-.0020))*step(.05,sew_);
   tone*=1.-.42*groove*(1.-seam_);tone=mix(tone,mix(threadTone,hideTone*1.4,clamp(.30+1.6*broad,0.,.7))*(.55+.45*mix(dome_,.8,far_)),seam_);
   // Elastic of the girth: ribs across, three darker bands along.
   float rib_=abs(fract(at.x/.0016)-.5)*2.,band_=.5+.5*cos(at.y*230.);
   tone=mix(tone,mix(vec3(.030,.026,.023),hideTone*.8+vec3(.018),.5)*(.65+.5*mix(rib_,.5,smoothstep(.0004,.0012,wide+fwidth(at.x))))*(.75+.35*band_),web_);
-  lean_=(tile_.xy*2.-1.)*.50*(1.-.6*seam_)+thread_;lean_=mix(lean_,vec2((fract(at.x/.0016)-.5)*1.2*fine_,0.),web_);
+  lean_=(tile_.xy*2.-1.)*.50*(1.-.6*seam_)+thread_;lean_=mix(lean_,vec2((fract(at.x/.0016)-.5)*1.2*fine_,0.),web_)*(1.-side_);
   diffuseColor.rgb=tone;
  `,`
-  roughnessFactor+=.20*(tile_.b-.5)+.24*broad+.18*slow_+.22*seam_+.10*groove;roughnessFactor=mix(clamp(roughnessFactor,.26,.92),.95,web_);
+  roughnessFactor+=.20*(tile_.b-.5)+.24*broad+.18*slow_+.22*seam_+.10*groove;roughnessFactor=mix(mix(clamp(roughnessFactor,.26,.92),.62,side_),.95,web_);
  `,`
-  normal=bend(normal,-vViewPosition,at,lean_);
- `)
+  if(side_<.99)normal=bend(normal,-vViewPosition,at,lean_);
+ `,`
+    reflectedLight.directSpecular*=1.-.72*side_;reflectedLight.indirectSpecular*=1.-.5*side_;`)
  const old=m.onBeforeCompile.bind(m)
  m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.vertexShader='attribute vec2 uv1;varying vec2 way_;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n way_=uv1;')}
  return m
