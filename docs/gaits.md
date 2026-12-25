@@ -321,6 +321,10 @@ Rides from before revision 22 know only refusal, run-out and rail. `tests/horse/
 
 `web/horse/life.ts` is what it does when nothing happens: tail at flies and at the leg before some take-offs, an ear back for the rider, a snort, a shake of the head. A horse at leisure also yawns and rests a hind leg. After work it heaves at the walk and at the halt (`s[12]`, also in old rides). The clock and a number of the horse decide, so it can be reproduced.
 
+**Before the bell.** `web/horse/restless.ts`, from version 26 on, while he stands with a rider. `fret` in `style-table.ts` says how hard that is for him. In ninety seconds Vesper picks up a foot 67 times and scrapes 20 strokes, Sienna 45 and 14, Orion 29 and 4, Selene 10, Thalia once and Mistral not at all. One foot at a time: the weight goes over first, then the foot comes up and is put down where it was. When the bell rings the neck comes up and both ears are on it, on a cob a little and on a hot mare all of it. All of them play with the bit, and the lips stay closed while they do.
+
+**What he looks at.** `web/horse/sights.ts`, from version 26 on, in a ring. Until then he looked to one side by the clock, whatever stood there. Now there are places that stir in their own time: people along the boards, the wings of every fence but the one he is ridden to, the gate. `look` says how often one of them catches his eye. The neck goes round to it, stays with it while he passes and lets it go behind him. Trotting round the hall of Paris Vesper has her eyes on something 23 % of the time, Sienna 19, Thalia and Selene 10, Orion 9 and Mistral 7. In the canter it is a quarter of what it is at the walk, and on the way to a fence it is nothing.
+
 At the landing the dock is thrown up over the quarters between the first forefoot and the first hind foot, as on Muybridge's plate 638. The hair runs after it and falls over last.
 
 ## How he is ridden
@@ -374,6 +378,8 @@ At the landing the dock is thrown up over the quarters between the first forefoo
 ## When it is over
 
 `web/horse/afterwards.ts`. The ride goes on for some seconds after the last line and after a fall. The core slows him down, the horse says the rest. After a clear round trust, heat, what is left in the tank and the horse itself decide: of a hundred rounds about 28 end with a buck of joy, 42 with a tossed and shaken head, 31 with pricked ears and the tail up. A tired one lets the neck go down as soon as he need not canter, and blows. After rails on the ground nothing of this. A horse without a rider throws up its head, trots off high with the tail over the back, looks round for him on both sides and stands with its head up, blowing. All of it by eye. In a buck of joy the hind feet stay where the core has them, so it is a hump and a kick with the croup and no leap.
+
+Whatever his joy was, once he walks again the rein goes long: from the fifth second on the neck stretches forward and down, at the sixth he blows out for a whole second, and then he chews.
 
 He breathes once in every stride of the canter: in while he is off the ground and over the hind feet, out from the first forefoot on.
 

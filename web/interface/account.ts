@@ -24,6 +24,7 @@ export type Ink='slower'|'steady'|'faster'
 export type Account={
  jumps:Jump[],line:Point[],asked:number,sections:Section[],extra:number
  clear:boolean,done:boolean,seconds:number,timeFaults:number,better?:{score:number,time:number}
+ order?:{jumped:string,due:string,cost:number} // the first fence that was not the next one, from riding 30 on
  legs?:Legs         // what his legs did in the strides of the round, where they were his own
 }
 // Metres a second the course wants. A class for gold wants the pace of gold.
@@ -107,7 +108,9 @@ export function account(r:Ride,rides:readonly Ride[]=[],core?:WebAssembly.Module
   return {from:p.name,to:q.name,at:p.tick,seconds,ridden:near(q.tick)-near(p.tick),planned,allowed:planned/asked,...(best?{best}:{})}
  })
  const res=r.result,over=r.events.filter(e=>e.type===Happens.TimeFaults).reduce((n,e)=>n+e.value,0)
- return {jumps,line,asked,sections,extra:sections.reduce((n,q)=>n+q.ridden-q.planned,0),clear:res.status===1&&!res.score,done:res.status===1,seconds:res.time,timeFaults:over,...(legs?{legs}:{}),...(better?{better:{score:better.result.score,time:better.result.time}}:{})}
+ const astray=r.events.find(e=>e.type===Happens.WrongWay&&e.value),before=astray&&r.events.filter(e=>e.type===Happens.Cleared&&e.tick<astray.tick).at(-1)
+ const order=astray&&{jumped:nameOf(c,astray.index),due:nameOf(c,(before?.index??0)+1),cost:r.events.reduce((n,e)=>e.type===Happens.WrongWay?n+e.value:n,0)}
+ return {jumps,line,asked,sections,...(order?{order}:{}),extra:sections.reduce((n,q)=>n+q.ridden-q.planned,0),clear:res.status===1&&!res.score,done:res.status===1,seconds:res.time,timeFaults:over,...(legs?{legs}:{}),...(better?{better:{score:better.result.score,time:better.result.time}}:{})}
 }
 export const nameOf=(c:Course,i:number)=>{const g=c.g[i];return g?g.k?g.num+(['','A','B','C'][g.part]||''):g.num?'finish':'start':''}
 // Where a ride is taken up for one fence: about eight seconds before it, but
@@ -117,7 +120,7 @@ type Leap={tick:number,lift?:{tick:number}}
 const second=120
 export function runUp(jumps:Leap[],at:Leap){
  const up=(j:Leap)=>j.lift?.tick??j.tick,goal=up(at),before=jumps.map(up).filter(t=>t<goal-10)
- const cost=(t:number)=>Math.abs(goal-t-8*second)+before.reduce((n,b)=>n+(t>b-3*second&&t<b+.9*second?6*second+(t-b):0),0)
+ const cost=(t:number)=>Math.abs(goal-t-8*second)+before.reduce((n,b)=>n+(t>b-3*second&&t<b+.9*second?12*second+(t-b):0),0)
  let best=goal-8*second
  for(let t=goal-15*second;t<=goal-5*second;t+=15)if(cost(t)<cost(best))best=t
  return Math.max(1,best)

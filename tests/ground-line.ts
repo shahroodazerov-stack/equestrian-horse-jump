@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {visit,stops,coursesAt} from '../content/circuit'
+import {visit,stops,formerly} from '../content/circuit'
 import {groundLine} from '../web/ground-line'
 import {wingStyle} from '../web/wings'
 import {bake} from '../web/mesh'
@@ -8,7 +8,7 @@ import {fenceDepth,fenceFeet} from '../web/fence-depth'
 
 const widths=new Set<number>()
 let count=0,lowest=Infinity
-for(let i=0;i<stops.length;i++)for(const track of coursesAt(i)){
+for(let i=0;i<stops.length;i++)for(const track of formerly(i)){
  const c=visit(track,i,0,stops[i].sand)
  for(const g of c.g)if(g.k===1&&(g.style===3||g.style===4)&&!wingStyle(c,g)){
   count++

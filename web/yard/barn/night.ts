@@ -9,7 +9,7 @@ import type {Horse} from '../../../content/wardrobe'
 import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import {box,type Box} from './door'
-import {eye} from './eye'
+import {eye,nearness} from './eye'
 import {grip} from './grip'
 import {lantern} from './hour'
 import type {Hand} from './input'
@@ -134,7 +134,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   if(over(moments.stands+3.4)||over(1.6)||over(35)){s.nick=0;o.hears?.('nicker')}if(over(4.6)||over(36.9)||over(60.2))o.hears?.('shake')
   // The coat dries by itself, by her tongue, and faster by your straw.
   s.wet=clip(.80-.24*clip(s.t/moments.drinks)-.60*clip(s.rubbed/feel.rub),.03,1)
-  view(w,H,calm);head.see(dt,lens,{still:calm});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
+  view(w,H,calm);head.see(dt,lens,{still:calm});head.close(dt,lens,{hand:s.steps>.05&&yours.lengthSq()?yours:undefined,by:.8*ease(s.steps),...nearness(.70,46,w/H),turns:.35,still:calm});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   foal.film.water.set(s.wet,0)
   foalPose=foal.pose(s.clock,foalCalm(dt,foals(dt)));face.set(1.20,1.80,0).applyMatrix4(foalPose.face).applyMatrix4(foalPose.root)
   damPose=dam.pose(s.clock,damCalm(dt,dams(dt)));damNose.copy(dam.lips).applyMatrix4(damPose.face).applyMatrix4(damPose.root)

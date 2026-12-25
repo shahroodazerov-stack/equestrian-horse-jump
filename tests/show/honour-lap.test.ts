@@ -38,7 +38,8 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   }
  }
 }
-assert.ok(courses>40&&laps>=.9*courses&&easy>=.75*courses,`${laps} laps on ${courses} courses, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)
+// A venue with drawn courses has four instead of five.
+assert.ok(courses>=36&&laps>=.9*courses&&easy>=.75*courses,`${laps} laps on ${courses} courses, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)
 
 let rode=0
 const core=(file:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+file,import.meta.url)))

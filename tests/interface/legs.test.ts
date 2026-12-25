@@ -52,6 +52,6 @@ for(const q of [soon,late,held,stays,half])if(q.rec?.result.status===1)assert.ok
 const said=(q:ReturnType<typeof ride>)=>q.a?.done?speak(q.a,{course:c,horse:'Thalia',status:q.rec!.result.status,time:q.rec!.result.time,limit:c.limit,lesson:-1,alone:true})?.text??'':''
 for(const q of [good,soon,late,held,stays,half])if(said(q))console.log('  '+said(q))
 assert.doesNotMatch(said(good)+said(half),/leg aids met/,'Legs in the beat are no reason, and neither is a stride without one');
-// She names the leg where something fell, and on the first evening the three of them have a rail or not by luck.
-const heard=([[soon,'too soon'],[late,'too late'],[held,'held too long']] as const).filter(([q])=>/leg aids met/.test(said(q)))
+// She names the leg where something fell, and on the first evening the four of them have a rail or not by luck.
+const heard=([[soon,'too soon'],[late,'too late'],[held,'held too long'],[stays,'held too long']] as const).filter(([q])=>/leg aids met/.test(said(q)))
 assert.ok(heard.length>1);for(const [q,word] of heard)assert.match(said(q),new RegExp('\\d+ of \\d+ leg aids met the stride\\. Mostly '+word))
