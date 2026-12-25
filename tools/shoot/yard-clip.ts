@@ -13,6 +13,7 @@ import {loadCloth} from '../../web/cloth'
 import {builds} from '../../web/horse/build'
 import {lookOf} from '../../web/wardrobe'
 import {stage,type Stage} from '../../web/yard/barn/stage'
+import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {clipping,type Clipping} from '../../web/yard/barn/clipping'
 import {catching,type Catching} from '../../web/yard/barn/catching'
@@ -20,7 +21,7 @@ import {daylight} from '../../web/yard/barn/hour'
 import type {Loose} from '../../web/yard/loose'
 export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
- const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
+ const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,models={full:body.scene,light:light.scene}
  const set:Stage=await stage(r,models,still,{low,rich:!low,software:false});let scene:Clipping|undefined,loose:Catching|undefined,horse:Loose|undefined,key=''
  // m= which of the six, coat, style=1..3, afraid=1, path=x,y;x,y;... a stroke of the hand on the
@@ -39,7 +40,7 @@ export async function open(W:number,H:number,low:boolean){
   if(k!==key){
    key=k;scene?.dispose();if(horse)set.remove(horse);const m=n('m',0),look=lookOf(m)
    horse=set.add({...look.horse,mane:'long',bonnet:'none',marks:'none',...(f.coat?{coat:f.coat}:{})} as never,{seed:3,lively:.4},undefined,0,builds[m])
-   scene=clipping(set,horse,light.scene,{itch:'belly',tickle:'croup',door:'comes',lively:.4,greed:.5,pull:.5,ease:.6,startles:[]},{style:n('style',2),afraid:f.afraid==='1',seed:3});await set.ready().catch(()=>{})
+   scene=clipping(set,horse,light.scene,{itch:'belly',tickle:'croup',door:'comes',lively:.4,greed:.5,pull:.5,ease:.6,startles:[]},{style:n('style',2),afraid:f.afraid==='1',seed:3,coat:f.coat});await set.ready().catch(()=>{})
   }
   const s=scene!,shots:string[]=[],hand={x:0,y:0,on:false,down:false},go=(sec:number)=>{for(let q=sec;q>1e-4;q-=1/60)s.step(1/60,hand,W,H)}
   go(.3);if(f.along||f.bent)s.stand(n('along',.3),n('bent',0))

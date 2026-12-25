@@ -9,7 +9,7 @@ import type {Ride} from '../vault'
 import {say} from '../../content/text'
 
 export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
-export const words:Record<Word,string>={deep:'Deep',right:'Right',long:'Long',rail:'Rail',stop:'Stop',out:'Run-out',water:'Water',hit:'Hit',lucky:'Rattled'}
+export const words:Record<Word,string>={deep:'Too close',right:'Good spot',long:'Too far off',rail:'Rail down',stop:'Stopped',out:'Ran out',water:'In the water',hit:'Hit it',lucky:'Touched it'}
 // Every cause of content/ride-events.ts, some of them split by how it came
 // about. First what it was, then what to do instead.
 export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'|'wide'|'inside'|'narrow'
@@ -21,7 +21,7 @@ export const whys:Record<Why,[string,string]>={
  inside:['Too close in the combination','Ride forward into it.'],
  long:['Too far off','Lengthen six strides out, or add one.'],
  impulsion:['No power','Leg and hand before the turn.'],
- balance:['Heavy in front','Both reins three strides out, then give.'],
+ balance:['Heavy in front','Close both hands three strides out, then let go.'],
  turn:['Unbalanced in the turn','Sit up before you turn.'],
  landing:['Flat after the last fence','Sit up in the first stride.'],
  line:['Off the middle','Look at the fence while you turn.'],

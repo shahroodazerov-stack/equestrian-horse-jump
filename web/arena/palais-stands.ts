@@ -14,7 +14,7 @@ import type {Making} from '../tribunes'
 import {Body,along,type P3} from './body'
 import {membrane} from './joinery'
 import {lot,thrown} from './lived'
-import {stairRoom} from './palais-form'
+import {ring,stairRoom} from './palais-form'
 import {begin,words,type Work} from './parts'
 import {paint} from './surfaces'
 
@@ -32,51 +32,55 @@ type End='open'|'cloth'|'loose'|'half'
 type Hole={u0:number,u1:number,from:number,to:number,name:string}
 type Block={u0:number,u1:number,first:number,last:number,aisles:number[],ends:[End,End],cloth:number,seat:number,kind:'shell'|'bench',full:number,hole?:Hole,bare?:number[],rail?:'cloth'|'tube'|'bill',unsold?:boolean,open?:boolean}
 const green=0x486966,blue=0x3a4d5c,grey=0x5b6260,moss=0x4d5c46
-// Side 0 is the far end with the stair, 1 the left as one rides in, 3 the right.
-// At 26 m on both long sides the great piers come down between the blocks.
+// Side 0 is the far end with the stair, 1 the left as one rides in, 3 the right. u is x on
+// side 0, -z on side 1 and z on side 3, so the ring reaches from 42 to -60 and from -42 to 60.
+// The great piers come down between the blocks; in front of the smaller ones they end at row 13.
 export const blocks:Record<number,Block[]>={
  0:[
-  {u0:-42.4,u1:-32.1,first:0,last:11,aisles:[-36.4],ends:['loose','open'],cloth:night,seat:green,kind:'shell',full:.90},
-  {u0:-30.9,u1:-stairRoom-.15,first:1,last:8,aisles:[],ends:['open','cloth'],cloth:pine,seat:wine,kind:'bench',full:.82,rail:'tube'},
-  {u0:stairRoom+.15,u1:33.3,first:0,last:11,aisles:[25.2],ends:['cloth','open'],cloth:pine,seat:green,kind:'shell',full:.93,hole:{u0:29.2,u1:31.1,from:3,to:7,name:'D'}},
-  {u0:34.4,u1:41.2,first:2,last:9,aisles:[],ends:['half','cloth'],cloth:night,seat:blue,kind:'shell',full:0,unsold:true}],
+  {u0:stairRoom+.15,u1:26.4,first:0,last:10,aisles:[],ends:['cloth','open'],cloth:pine,seat:wine,kind:'bench',full:.92,rail:'tube'},
+  {u0:27.5,u1:34.4,first:3,last:11,aisles:[32.9],ends:['half','cloth'],cloth:night,seat:blue,kind:'shell',full:.88}],
  1:[
-  {u0:-34.9,u1:-28.9,first:0,last:13,aisles:[-30.0],ends:['cloth','loose'],cloth:night,seat:blue,kind:'shell',full:.95},
-  {u0:-23.0,u1:-7.3,first:0,last:13,aisles:[-17.2,-10.6],ends:['open','cloth'],cloth:night,seat:green,kind:'shell',full:.96,hole:{u0:-14.9,u1:-12.9,from:4,to:8,name:'B'}},
-  {u0:-6.1,u1:4.4,first:9,last:13,aisles:[-1.6],ends:['open','open'],cloth:night,seat:grey,kind:'shell',full:.9,rail:'tube'},
-  {u0:5.3,u1:22.9,first:0,last:12,aisles:[9.4,17.8],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.94,bare:[3]},
-  {u0:28.8,u1:36.0,first:3,last:13,aisles:[33.2],ends:['half','cloth'],cloth:night,seat:moss,kind:'bench',full:.86,rail:'bill'},
-  {u0:49.9,u1:58.0,first:0,last:9,aisles:[56.3],ends:['open','loose'],cloth:slate,seat:blue,kind:'shell',full:.78}],
+  {u0:-47.3,u1:-37.3,first:0,last:12,aisles:[-44.1],ends:['cloth','loose'],cloth:night,seat:blue,kind:'shell',full:.95},
+  {u0:-32.5,u1:-23.4,first:0,last:13,aisles:[-25.2],ends:['open','cloth'],cloth:night,seat:green,kind:'shell',full:.96,hole:{u0:-29.9,u1:-27.9,from:4,to:8,name:'B'}},
+  {u0:-22.5,u1:-12.1,first:0,last:7,aisles:[-18.9],ends:['open','half'],cloth:slate,seat:moss,kind:'bench',full:.9,rail:'bill'},
+  {u0:-10.9,u1:-2.3,first:9,last:13,aisles:[-5.4],ends:['open','open'],cloth:night,seat:grey,kind:'shell',full:.9,rail:'tube'},
+  {u0:-.9,u1:14.5,first:0,last:12,aisles:[2.6,10.2],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.95,bare:[3]},
+  {u0:19.3,u1:30.5,first:0,last:12,aisles:[24.1],ends:['loose','open'],cloth:night,seat:green,kind:'shell',full:.94},
+  {u0:31.3,u1:41.4,first:0,last:9,aisles:[38.2],ends:['half','cloth'],cloth:pine,seat:blue,kind:'shell',full:.9,rail:'tube'}],
  3:[
-  {u0:-57.8,u1:-50.4,first:0,last:8,aisles:[],ends:['cloth','open'],cloth:slate,seat:grey,kind:'shell',full:.72,rail:'tube'},
-  {u0:-37.0,u1:-28.7,first:0,last:13,aisles:[-34.9],ends:['open','loose'],cloth:pine,seat:green,kind:'shell',full:.93},
-  {u0:-23.2,u1:-9.9,first:6,last:13,aisles:[-19.6,-13.1],ends:['half','open'],cloth:slate,seat:green,kind:'shell',full:.95},
-  {u0:-8.7,u1:6.7,first:7,last:13,aisles:[1.3],ends:['open','cloth'],cloth:pine,seat:green,kind:'shell',full:.97,hole:{u0:-4.4,u1:-2.6,from:7,to:11,name:'F'},rail:'tube'},
-  {u0:7.6,u1:22.8,first:6,last:10,aisles:[12.4,19.0],ends:['open','half'],cloth:night,seat:moss,kind:'shell',full:.94,bare:[4]},
-  {u0:28.9,u1:38.4,first:0,last:13,aisles:[32.0],ends:['loose','open'],cloth:night,seat:wine,kind:'bench',full:.88},
-  {u0:45.2,u1:57.9,first:1,last:11,aisles:[52.7],ends:['half','cloth'],cloth:night,seat:blue,kind:'shell',full:.84,bare:[1]}]
+  {u0:-41.7,u1:-30.4,first:0,last:12,aisles:[-37.6],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.93},
+  {u0:-29.5,u1:-19.2,first:0,last:10,aisles:[-22.3],ends:['open','loose'],cloth:pine,seat:wine,kind:'bench',full:.92,rail:'tube'},
+  {u0:-14.5,u1:-5.2,first:6,last:13,aisles:[-10.9],ends:['half','open'],cloth:slate,seat:green,kind:'shell',full:.95},
+  {u0:-4.0,u1:5.0,first:7,last:13,aisles:[2.6],ends:['open','cloth'],cloth:pine,seat:green,kind:'shell',full:.97,hole:{u0:-2.2,u1:-.4,from:7,to:11,name:'F'},rail:'tube'},
+  {u0:7.0,u1:17.7,first:0,last:13,aisles:[14.6],ends:['open','half'],cloth:night,seat:green,kind:'shell',full:.95},
+  {u0:18.5,u1:32.5,first:0,last:11,aisles:[22.0,29.8],ends:['open','cloth'],cloth:slate,seat:moss,kind:'shell',full:.94,bare:[4],hole:{u0:25.0,u1:26.9,from:3,to:7,name:'D'}},
+  {u0:37.3,u1:49.2,first:0,last:12,aisles:[45.8],ends:['loose','open'],cloth:night,seat:blue,kind:'shell',full:.9},
+  {u0:50.1,u1:61.0,first:0,last:7,aisles:[53.4],ends:['half','cloth'],cloth:pine,seat:grey,kind:'shell',full:.86,bare:[1]}]
 }
-// Where the two broadcast cabins stand (web/media-box.ts), 10.5 m each.
-export const cabins:Record<number,number[]>={0:[],1:[-41.0],3:[-43.7]}
+// The cabin of the broadcasters (web/media-box.ts), 10.5 m wide: below the screen, beside the stair.
+export const cabins:Record<number,number[]>={0:[-27.3],1:[],3:[]}
 // What else has a floor of its own there.
-const floors:Record<number,[number,number,number][]>={0:[],1:[[-58,-47,3.4],[-6.6,4.6,4.6],[37.2,48.6,3.3]],3:[[-23.4,22.9,3.6],[39.6,44.0,3.4]]}
+const floors:Record<number,[number,number,number][]>={0:[[27.3,34.6,2.4]],1:[[-58.8,-48.2,3.4],[-11.4,-1.7,4.6]],3:[[-14.7,5.4,3.6]]}
+// Where those stand who have no seat: planks laid behind the rail, 1.2 m deep, elbows on it.
+export const leaning:{side:number,u0:number,u1:number,y:number}[]=[{side:1,u0:-38.6,u1:-26.1,y:.052},{side:1,u0:7.4,u1:20.6,y:.052},{side:3,u0:-27.8,u1:-14.9,y:.052},{side:3,u0:29.7,u1:41.2,y:.052}]
 
 // ---------------------------------------------------------------- cloth
 // Cloth between two edges, given from below to above. It is pulled tight, so it
 // is flat with short creases that run from tie to tie. drop lets the upper
 // corner at one end hang down.
 const grey_=(g:number):P3=>[g,g,g*.99]
-export function canvas(b:Body,c:number,lower:(u:number)=>P3,upper:(u:number)=>P3,out:P3,wide:number,low:boolean,o:{drop?:-1|1,seed?:number,both?:boolean,every?:number}={}){
- const s=o.seed??lot(lower(0)),n=max(1,round(wide/(o.every??1.03))),nu=max(2,min(low?2*n:5*n,low?12:46)),nv=low?1:o.drop?6:4,m=paint('canvas',c)
+export function canvas(b:Body,c:number,lower:(u:number)=>P3,upper:(u:number)=>P3,out:P3,wide:number,low:boolean,o:{drop?:-1|1,seed?:number,both?:boolean,every?:number,ties?:boolean}={}){
+ // A corner that came off falls no further back than two or three ties, steep at the last knot that holds.
+ const s=o.seed??lot(lower(0)),fall=min(.42,2.5/wide),n=max(1,round(wide/(o.every??1.03))),nu=max(2,min(low?2*n:5*n,low?12:46)),nv=low?1:o.drop?6:4,m=paint('canvas',c)
  const P=(u:number,v:number):P3=>{
   const a=lower(u),q=upper(u),k=u*n,f=abs(sin(PI*k)),e=(1-v)*.5,seam=.030*f*v**3
   let x=.018*sin(k*6.283*1.37+s*40+v*2.1)*(.35+.65*(1-v))+.035*f*(1-v)*sin(v*3.14)+.012*sin(k*17+v*5+s*9)*(v>.6?1:.45)+.05*e*sin(u*wide*.9+s*20),y=-seam,l=0
-  if(o.drop){const t=max(0,(o.drop>0?u:1-u)-.60)/.40,w=t**1.5*v**1.3;y-=w*(q[1]-a[1])*.62;x+=.16*sin(PI*min(1,t*1.2))*v+.05*sin(t*11)*v;l=-o.drop*w*.16*wide*.4}
+  if(o.drop){const t=max(0,(o.drop>0?u:1-u)-1+fall)/fall,w=(1-exp(-2.6*t))/(1-exp(-2.6))*v**1.2;y-=w*(q[1]-a[1])*.66;x+=(.13*sin(PI*min(1,t*1.3))+.07*sin(t*15+s*9)*t+.05*sin(t*31)*t*t)*v;l=-o.drop*w*t*.30*wide*fall}
   const at=along(a,q,v),A=lower(0),B=lower(1),L=wide||1
   return [at[0]+out[0]*x+(B[0]-A[0])/L*l,at[1]+y,at[2]+out[2]*x+(B[2]-A[2])/L*l]}
  const was=b.hue,g=.90+.16*s;b.hue=grey_(g);membrane(b,m,P,nu,nv,o.both??true,'v');b.hue=was
  // Ties of white cord, one missed here and there.
- if(!low)for(let i=0;i<=n;i++){const u=i/n,t=lot([i,s,wide]);if(t<.12||o.drop&&(o.drop>0?u:1-u)>.7)continue;const p=P(min(.996,max(.004,u)),1);b.pipe(paint('fibre',0xcfcbbd),[[p[0]+out[0]*.03,p[1]-.05,p[2]+out[2]*.03],[p[0]+out[0]*.045,p[1]+.03,p[2]+out[2]*.045],[p[0]-out[0]*.04,p[1]+.045,p[2]-out[2]*.04]],.006,3)
+ if(!low&&o.ties!==false)for(let i=0;i<=n;i++){const u=i/n,t=lot([i,s,wide]);if(t<.12||o.drop&&(o.drop>0?u:1-u)>1.02-fall)continue;const p=P(min(.996,max(.004,u)),1);b.pipe(paint('fibre',0xcfcbbd),[[p[0]+out[0]*.03,p[1]-.05,p[2]+out[2]*.03],[p[0]+out[0]*.045,p[1]+.03,p[2]+out[2]*.045],[p[0]-out[0]*.04,p[1]+.045,p[2]-out[2]*.04]],.006,3)
   if(t>.8)b.pipe(paint('fibre',0xcfcbbd),[[p[0]+out[0]*.04,p[1]+.03,p[2]+out[2]*.04],[p[0]+out[0]*.05+.01,p[1]-.16-.1*t,p[2]+out[2]*.05]],.005,3)}
 }
 // ---------------------------------------------------------------- tube
@@ -125,15 +129,17 @@ export function scaffold(s:Side,o:Block,i:number){
    if(j<o.last){b.quad(tape,[x-stair/2+.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.0],[x+stair/2-.02,y+up/2+.006,z-back/2-.05],[x-stair/2+.02,y+up/2+.006,z-back/2-.05],[1,0,0]);const f=k.print.face('row'+(j+1),44,32,words(String(j+1),'#d9d6ca','#1f2b2c','700',.82));if(t<.94)k.print.board(x-stair/2+.17+.03*t,y+up/4,z-back/2+.016,.19,.13,f)}}
   // A tube to hold on to, in lengths of four rows.
   for(let j=o.first+1;j+2<o.last;j+=5){const e=min(o.last-1,j+3);if(h&&rowsOf(x))continue;const A:P3=[x+.05,tread(j),edge(j)-.2],B:P3=[x+.05,tread(e),edge(e)-.2],q=(p:P3,v:number):P3=>[p[0],p[1]+v,p[2]];b.pipe(T0,[A,q(A,.88),q(along(A,B,.04),.95),q(along(A,B,.96),.95),q(B,.88),B],.021,low?4:6)}}
- // Guard rails: in front, on the slopes, and above the last row.
- const front=F+.10,y0=tread(o.first),bays=max(1,round(w/2.07)),bx=(v:number)=>o.u0+.04+(w-.08)*v/bays,m=low?4:6
+ // Guard rails: in front, on the slopes, and above the last row. Some crews hang one sheet from the rail to
+ // the floor, others two, and then the toe board shows between them.
+ // A plank more in front of the first row, or the tips of its shoes come through the cloth. High up nobody sees them, and other people's walls stand there.
+ const front=F+(o.first?.10:.235),y0=tread(o.first),bays=max(1,round(w/2.07)),bx=(v:number)=>o.u0+.04+(w-.08)*v/bays,m=low?4:6
  for(let v=0;v<=bays;v++)b.pipe(T0,[[bx(v),y0-.3,front],[bx(v),y0+1.02,front]],.0242,m)
- b.pipe(T0,[[o.u0,y0+1.02,front],[o.u1,y0+1.02,front]],.0242,m);b.pipe(T0,[[o.u0,y0+.54,front],[o.u1,y0+.54,front]],.0242,m);b.slab(plank(),(o.u0+o.u1)/2,y0+.07,front-.03,w-.05,.15,.03,'',[1,0,0])
- for(let v=0;v<bays;v++){const x0=bx(v),x1=bx(v+1),t=lot([v,seed,9]),gone=o.bare?.includes(v)
+ b.pipe(T0,[[o.u0,y0+1.02,front],[o.u1,y0+1.02,front]],.0242,m);b.pipe(T0,[[o.u0,y0+.54,front],[o.u1,y0+.54,front]],.0242,m);b.slab(plank(),(o.u0+o.u1)/2,y0+.07,front-.03,w-.05,.15,.03,'',[1,0,0]);b.slab(plank(),(o.u0+o.u1)/2,y0-.028,F+.105,w-.03,.045,.20,'',[1,0,0])
+ const single=seed%3===1&&y0>1.2&&o.rail!=='tube';for(let v=0;v<bays;v++){const x0=bx(v),x1=bx(v+1),t=lot([v,seed,9]),gone=o.bare?.includes(v)
   // Below the first row, floor to deck. Without its cloth a field shows all that carries it.
-  if(y0>1.2&&!gone&&!(o.open))canvas(b,o.cloth,u=>[x0+(x1-x0)*u,.06+.04*sin(u*9+v),front+.05],u=>[x0+(x1-x0)*u,y0-.03,front+.045],[0,0,1],x1-x0,low,{seed:t,drop:o.first>1&&v===floor(bays*.6)?1:undefined})
-  if(o.rail!=='tube'&&!(gone&&v%2))canvas(b,o.cloth,u=>[x0+(x1-x0)*u,y0+.05,front+.035],u=>[x0+(x1-x0)*u,y0+.97,front+.03],[0,0,1],x1-x0,low,{seed:t+.3,drop:t>.93?-1:undefined})}
- if(o.rail==='bill')bill(k,(o.u0+o.u1)/2+.4,y0+.52,front+.085,2.7,.62)
+  if(y0>1.2&&!gone&&!o.open&&!single)canvas(b,o.cloth,u=>[x0+(x1-x0)*u,.06+.04*sin(u*9+v),front+.05],u=>[x0+(x1-x0)*u,y0-.03,front+.045],[0,0,1],x1-x0,low,{seed:t,drop:o.first>1&&v===floor(bays*.6)?1:undefined,ties:o.rail==='tube'})
+  if(o.rail!=='tube'&&!(gone&&v%2))canvas(b,o.cloth,u=>[x0+(x1-x0)*u,single&&!gone?.05+.03*sin(u*7+v):y0+.17+.012*sin(u*6+v),front+.078],u=>[x0+(x1-x0)*u,y0+.97,front+.045],[0,0,1],x1-x0,low,{seed:t+.3,drop:t>.93?-1:undefined})}
+ if(o.rail==='bill')bill(k,(o.u0+o.u1)/2+.4,y0+.52,front+.13,2.7,.62)
  for(const [n,e] of o.ends.entries()){const u=n?1:-1,x=n?o.u1:o.u0,j0=o.first,j1=o.last,q=(j:number,v:number):P3=>[x-u*.03,tread(j)+v,edge(j)-.12]
   for(let j=j0;j<=j1;j+=2)b.pipe(T0,[q(j,-.2),q(j,1.02)],.0242,m);for(const v of [.52,1.02])b.pipe(T0,[[x-u*.03,tread(j0)+v,front],q(j0,v),q(j1,v),[x-u*.03,tread(j1)+v,Z]],.0242,m)
   const S=(t:number)=>F-.02+(Z-F)*t,high=(t:number,v:number):P3=>{const z=S(t);return [x+u*.045,rake(z)-.386+v,z]},L=F-Z,out:P3=[u,0,0]
@@ -145,8 +151,33 @@ export function scaffold(s:Side,o:Block,i:number){
   b.quad(paint('canvas',o.cloth),[o.u1,.05,Z-.05],[o.u0,.05,Z-.05],[o.u0,y,Z-.05],[o.u1,y,Z-.05],[0,1,0])}
  if(h)mouth(s,o,h)
  seat(s,o,seed,r)
- // Somebody hung a coat over the front rail.
- if(!low&&o.full&&o.kind==='shell'){const t=lot([seed,4,2]);if(t<.62)thrown(b,o.u0+w*(.2+.6*lot([seed,8,1])),y0+1.05,front+.02,.26+.1*t,[0x2f3d52,0x6b5a40,0x7c2f2c,0x33413a][floor(t*37)%4],t)}
+ // It is warm under the glass by four o'clock: coats, a scarf, a child's jacket go over the front rail, most of them where friends sit together.
+ const mine=homemade.filter(e=>e.side===s.side&&e.x>o.u0&&e.x<o.u1)
+ if(!low&&o.full)for(let i=0,n=round(w/1.5);i<n;i++){const t=lot([seed,i,2]),x=o.u0+.5+(w-1)*(.5+.5*sin(i*2.39+seed)*lot([seed,i,8])**.4);if(t>.44||mine.some(e=>abs(x-e.x)<e.w/2+.3)||o.rail==='bill'&&abs(x-(o.u0+o.u1)/2-.4)<1.7)continue
+  thrown(b,x,y0+1.05,front+.045,t<.09?.15:t<.17?.24:.32+.3*t,[0x2f3d52,0x6b5a40,0x7c2f2c,0x33413a,0x8b8371,0x1f2529,0xa0793c,0x59646b][floor(t*997)%8],(t*41)%1)}
+ for(const e of mine)sheet(k,e,y0+.50,front+.125)
+}
+// Bed sheets, painted on kitchen floors the night before. Those who are cheered on know who they are.
+type Sheet={side:number,x:number,w:number,h:number,text:string,paper:string,ink:string,slip:number}
+const homemade:Sheet[]=[
+ {side:1,x:-29.2,w:2.35,h:.74,text:'SANS FAUTE !',paper:'#e9e4d6',ink:'#24457c',slip:0},
+ {side:1,x:6.6,w:3.5,h:.80,text:'PONEY-CLUB DES TILLEULS',paper:'#e6dfca',ink:'#2d5a3a',slip:.10},
+ {side:1,x:27.6,w:1.9,h:.92,text:'VAS-Y MAMIE',paper:'#ece9e1',ink:'#a92a34',slip:-.42},
+ {side:3,x:-34.1,w:2.7,h:.70,text:'ALLEZ LES FILLES',paper:'#e3d5d2',ink:'#8d2550',slip:-.06},
+ {side:3,x:9.9,w:2.2,h:.86,text:'LA CLASSE DE CM2',paper:'#e8e6dc',ink:'#1f2c33',slip:0},
+ {side:3,x:42.4,w:2.9,h:.72,text:'ON EST VENUS EN TRAIN',paper:'#ebe2c4',ink:'#b0521f',slip:.16}]
+function sheet(k:Work,o:Sheet,y:number,z:number){
+ const {b,low,print}=k,n=low?3:12,q=lot([o.x,o.w,o.h]),f=print.face('sheet '+o.text,round(o.w*104),round(o.h*104),(c,W,H)=>{
+  c.fillStyle=o.paper;c.fillRect(0,0,W,H)
+  // Creases from the cupboard, then the brush: it was full at the start of each word and ran.
+  for(let i=1;i<6;i++){c.fillStyle=i%2?'rgba(70,64,50,.16)':'rgba(255,255,255,.30)';c.fillRect(W*i/6+4*sin(i*9),0,2.2,H)}c.fillStyle='rgba(70,64,50,.13)';c.fillRect(0,H*.52,W,2)
+  const lines=o.text.length>17?[o.text.slice(0,o.text.lastIndexOf(' ',13)),o.text.slice(o.text.lastIndexOf(' ',13)+1)]:[o.text],s=H*(lines.length>1?.40:.60);c.textBaseline='middle';c.lineJoin='round';c.fillStyle=c.strokeStyle=o.ink
+  for(const [j,t] of lines.entries()){c.font=`700 ${s}px "Barlow Condensed",sans-serif`;const l=[...t].map(e=>c.measureText(e).width*1.10),all=l.reduce((a,e)=>a+e,0),e=min(1,W*.88/all);let x=W*(.5+.03*sin(q*40+j*3))-all*e/2;for(const [i,h] of [...t].entries()){const r=lot([i,j,o.x]),v=lot([i,j,o.w]);c.save();c.translate(x+l[i]*e/2,H*(lines.length>1?.29+.44*j:.53)+s*.13*(r-.5)+i*e*.35*sin(q*30));c.rotate(.15*(v-.5));c.scale(e*(.92+.2*r),.92+.2*v);c.textAlign='center';c.globalAlpha=.84+.16*r;c.lineWidth=s*(.035+.05*v);c.fillText(h,0,0);c.strokeText(h,0,0);if(v>.80){c.globalAlpha=.7;c.fillRect(s*.1*(r-.5),s*.2,1.6,s*(.2+.3*r))}c.restore();x+=l[i]*e}}
+  // A horseshoe, or what was meant to be one.
+  if(q>.45){c.globalAlpha=.9;c.lineWidth=H*.055;for(const X of [W*.045,W*.955]){c.beginPath();c.ellipse(X,H*.80,H*.075,H*.10,.2*sin(X),-.8,PI+.8,false);c.stroke()}}})
+ const top=(u:number):P3=>{const t=max(0,(o.slip<0?1-u:u)-.62)/.38;return [o.x+(u-.5)*o.w,y+o.h/2-.055*sin(PI*min(1,u*1.0))-abs(o.slip)*t**.8*o.h*1.3,z+.014*sin(u*19+q*9)+.05*t*abs(o.slip)]},low_=(u:number):P3=>{const p=top(u);return [p[0]+.03*sin(q*20),p[1]-o.h*(1+.03*sin(u*8+q*7)),z+.030+.026*sin(u*16+q*9)]}
+ for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n;print.quad(low_(u),low_(v),top(v),top(u),f,[u,v])}
+ if(!low)for(const u of [0,1]){const p=top(u);if(o.slip&&(o.slip<0?1-u:u)===1&&abs(o.slip)>.12)b.pipe(paint('fibre',0xd6d1c2),[p,[p[0]+.02,p[1]-.22,p[2]+.02]],.006,3);else b.pipe(paint('fibre',0xd6d1c2),[p,[p[0]+(u?.05:-.05),y+.53,z-.04]],.006,3)}
 }
 // A way out through the rows: ply cheeks, a black curtain half drawn, a lamp with the running man over it.
 function mouth(s:Side,o:Block,h:Hole){
@@ -211,8 +242,8 @@ function daylight(side:number){
 export type Dress=(s:Side)=>void
 export function palaisStands(m:Making,dress:Dress){
  for(const side of [0,1,3]){
-  const a=side*PI/2,d=side%2?45:60,at=new T.Object3D();at.position.set(-sin(a)*d,0,-cos(a)*d);at.rotation.y=a
-  const mine:Making={...m,at,side,w:side%2?60:45},{k,end}=begin(mine,daylight(side),700+side),s:Side={side,d,a,m:mine,k}
+  const a=side*PI/2,d=side%2?ring.x:-ring.far,at=new T.Object3D();at.position.set(-sin(a)*d,0,-cos(a)*d);at.rotation.y=a
+  const mine:Making={...m,at,side,w:side%2?ring.near:ring.x},{k,end}=begin(mine,daylight(side),700+side),s:Side={side,d,a,m:mine,k}
   for(const [i,o] of blocks[side].entries())scaffold(s,o,i)
   dress(s);end()
  }

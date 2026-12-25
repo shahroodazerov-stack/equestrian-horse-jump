@@ -11,6 +11,9 @@ const rows=(list:Record<string,string|readonly string[]>,now?:true):Row[]=>Objec
 export const words:readonly Row[]=[
  // --- In the saddle ---------------------------------------------------------------
  ...rows({
+  '{jump} Both legs, and he walks on.':['Both legs, and he walks on.','Close your legs, and off he goes.'],
+  'Press {jump} once, and he walks on.':'Just close both legs once, then he walks on.',
+  '* is waiting for you. {jump} Both legs.':['Take your time. He’s waiting for you.','He’s waiting for your legs. Both of them, and off you go.'],
   '{up} Walk on.':['And walk on.','Off you go, walk on.'],
   'Drag with the mouse to look around.':'Have a look round while he walks.',
   'The right stick looks around.':'Have a look round while he walks.',
@@ -28,7 +31,9 @@ export const words:readonly Row[]=[
   '{jump} Again, once a stride.':['And again, once in every stride.','And again.'],
   'That was the beat.':['Yes, that was it.','There, you had it.'],
   'Off the beat. Wait for the third one.':['That was off the beat. Wait for the third one.','Bit early. Wait for the third beat.','Not yet. One, two, and now.'],
-  'A pole. Sit still.':'That’s only a pole, so just sit still.',
+  'The first fence. {jump} Legs, until he jumps.':['There’s your first fence. Keep your legs on until he jumps.','That one there. Legs, and legs, and he goes.'],
+  'The first fence. Sit still, he jumps.':'There’s your first fence. Sit still, he’ll jump it.',
+  'Your first jump.':'That was your first one.',
   '* jumps alone.':'See, he jumps by himself.',
   'Through the flags.':['And out through the flags.','Straight on, through the flags.'],
   // Straight and turn.

@@ -19,7 +19,7 @@ export function extent(free:Free){
 }
 // A point of the plain way after `d` metres and the direction to the middle, from the
 // beginning of the long side `side` on.
-function plain(free:Free,side:Side,corner:number){
+export function plain(free:Free,side:Side,corner:number){
  const {mid,half}=extent(free),a=half[0]-inset,b=half[1]-inset,r=min(corner,a-1,b-1),long=2*(b-r),short=2*(a-r),bow=r*PI/2,whole=2*(long+short)+4*bow
  const at=(d:number)=>{
   d=((d%whole)+whole)%whole;let flip=1
@@ -80,7 +80,8 @@ export function bendAt(way:readonly P[],i:number,n=6){
 // for ten metres after it, they need more, because a horse goes wide: so much for each metre
 // that it is tighter than ten.
 const least=1.35,sharp=5,swings=.16
-export const clear=(c:Course,way:readonly P[])=>way.every((p,i)=>{const r=min(...[0,4,8,12,16,20].map(k=>bendAt(way,i-k)));return r>=sharp&&free(c,p[0],p[1])>=least+swings*max(0,10-r)})
+export const narrow=(c:Course,way:readonly P[])=>way.filter((p,i)=>{const r=min(...[0,4,8,12,16,20].map(k=>bendAt(way,i-k)));return r<sharp||free(c,p[0],p[1])<least+swings*max(0,10-r)})
+export const clear=(c:Course,way:readonly P[])=>!narrow(c,way).length
 // The way round on this course, or nothing where there is none. Looking for it takes longer
 // than one picture may, so it is asked for while the ring is loaded, and kept.
 let kept:{c:Course,of:Map<Side,Lane|undefined>}|undefined

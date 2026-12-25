@@ -1,5 +1,6 @@
 import {entryOf} from './arena/entry'
 import {stops} from '../content/circuit'
+import {floorOf,sideOf} from '../content/small'
 import {enclosure} from './perimeter'
 import {arenaLight} from './arena-light'
 import {castsLight} from './mast'
@@ -16,7 +17,7 @@ export function railShade(ctx:CanvasRenderingContext2D,c:Course,sun:Vector3){
  const site=c.circuit?.site??0
  const room=stops[site].scene
  if(castsLight()||c.night||room==='hall'||sun.y<=0)return
- const light=arenaLight(site,false)
+ const light=arenaLight(site,false),floor=floorOf(c)
  const dx=-sun.x/sun.y,dz=-sun.z/sun.y
  ctx.save()
  ctx.strokeStyle='#10181b'
@@ -30,11 +31,11 @@ export function railShade(ctx:CanvasRenderingContext2D,c:Course,sun:Vector3){
   const a=side*Math.PI/2,cs=Math.cos(a),sn=Math.sin(a)
   const across=cs*dx-sn*dz,inside=sn*dx+cs*dz
   if(inside<=0)continue
-  const d=side%2?45:60
+  const {d}=sideOf(floor,side)
   ctx.save()
   ctx.translate(-sn*d,-cs*d);ctx.rotate(-a)
   const {post,bars,solid,thin=1,pitch}=railOf(site)
-  for(const {start,finish} of enclosure(side,entryOf(c))){
+  for(const {start,finish} of enclosure(side,entryOf(c),floor)){
    const span=finish-start,posts=Math.max(1,Math.round(span/pitch)),parts=Math.ceil(span/1.4),part=span/parts
    const dark=(x:number)=>.36*Math.max(.14,Math.min(1,(light(cs*x-sn*(d-.6),-sn*x-cs*(d-.6))-.48)*2))*(room==='glass'?.47:room==='iron'?.55:1)
    for(let j=0;j<=posts;j++){

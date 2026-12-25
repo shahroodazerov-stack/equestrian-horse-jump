@@ -19,6 +19,8 @@ function put(j:Judged){
  if(j.good&&app.lessonAt<0&&app.disk.rides.length>4)return
  let w=document.getElementById('word')
  if(!w){w=document.createElement('div');w.id='word';w.setAttribute('aria-hidden','true');line.prepend(w)}
+ // One thing at a time. A good spot with something else wrong is not called good, and only a
+ // fence that was hit has its cause behind it.
  const bad=!!j.fault,off=j.why==='none'?'':phrase(j.why),hit=bad||j.word==='lucky',one=!hit&&off||say(words[j.word]),why=hit&&off!==one?off:''
  // Whoever rides with the marks also reads what to do the next time, a little longer.
  const next=bad&&aidsOf(app.cfg).marks&&app.lessonAt<0?instead(j.why):''

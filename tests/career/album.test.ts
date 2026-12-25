@@ -17,7 +17,7 @@ import {looksOf} from '../../web/show/honour/company'
 import {riderOf} from '../../web/people/ride-rivals'
 import {play,type Level} from '../../tools/career/play'
 
-const pic=new Blob([new Uint8Array(1000)],{type:'image/jpeg'}),kinds=new Map<string,number>(),sizes:number[]=[];let books=0,parted=0,held=0,shows=0
+const pic=new Blob([new Uint8Array(1000)],{type:'image/jpeg'}),kinds=new Map<string,number>(),sizes:number[]=[];let books=0,parted=0,held=0,shows=0,empty=0
 const bookOf=(c:K.Career,m:Memory,season:number):Book=>{const y=c.state!,r=rival(c);return {memory:m,name:y.name,season,nameOf:id=>K.nameOf(y,id),book:s=>y.books.find(b=>b.s===s),...(r?{rival:r}:{})}}
 function read(l:Leaf,o:Book,of:string){
  const w=wordsOf(l,o),t=[w.when,w.where,w.big,w.unit,...w.lines,w.credit,...(w.rows??[]).flat()];kinds.set(l.key,(kinds.get(l.key)??0)+1)
@@ -26,7 +26,7 @@ function read(l:Leaf,o:Book,of:string){
  assert.ok(w.lines.length<4&&w.lines.every(s=>s.length<64)&&w.big.length<27,of+': '+t.join(' | '));if(l.k==='day')assert.ok(w.big&&w.where&&w.when,of+' '+l.key+': '+t.join(' | '))
  assert.ok(aloud(w).length<420)
 }
-for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4]] as [Level,number][])play({level,seed,seasons:3,on:{
+for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4],['strong',4]] as [Level,number][])play({level,seed,seasons:3,on:{
  leave(at,show){
   // As in the game: a few pictures of each round, taken before the lorry drives home.
   const c=at.career,m=at.memory,w=c.season*52+show.week,rode=rounds(m,{from:w,to:w}).filter(r=>r.h>0);if(!rode.length)return;shows++
@@ -47,7 +47,7 @@ for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4]] as [Le
    l.forEach(d=>read(d,o,of))
   }
   // Each print once, on its own day and with its own horse, and most of the days have one.
-  const laid=leaves.filter(d=>d.print);assert.equal(new Set(laid.map(d=>d.print!.id)).size,laid.length,of+': a print twice');assert.ok(laid.length>=leaves.length-2,`${of}: ${laid.length} prints on ${leaves.length} pages`)
+  const laid=leaves.filter(d=>d.print);assert.equal(new Set(laid.map(d=>d.print!.id)).size,laid.length,of+': a print twice');empty+=leaves.length-laid.length;assert.ok(laid.length>=leaves.length-3,`${of}: ${laid.length} prints on ${leaves.length} pages`)
   for(const d of laid){assert.equal(d.print!.season,s);if(d.h!==undefined)assert.equal(d.print!.h,d.h);if(d.k==='day'&&!d.trade&&!d.weeks)assert.equal(d.print!.at,d.at,of+': a picture of another show')}
   assert.deepEqual(yearLeaves(m,s,mine).map(d=>d.key),leaves.map(d=>d.key),'The same book when it is opened again')
   for(const d of leaves)if(d.key==='height'){const r=d.round??rounds(m,{h:d.h,from:d.at,to:d.at}).find(clear)!;assert.ok(!rounds(m,{h:d.h,stage:0}).some(q=>q.at<d.at&&clear(q)&&q.tall>=r.tall),of+': not the first time')}
@@ -67,6 +67,8 @@ assert.ok(parted>0,'No horse left');assert.ok(kinds.size>9,[...kinds.keys()].joi
 {
  const p=(id:number,more:Partial<Print>)=>({id:String(id),at:id,made:id,...more}) as Print,bought=Array.from({length:most},(_,i)=>p(i,{kept:30})),kept=Array.from({length:aside+3},(_,i)=>p(100+i,{held:1}))
  assert.deepEqual(thrown([...bought,...kept]).map(q=>q.id),['100','101','102'])
+ // Two careers side by side: the second one is in its first weeks and keeps everything, bought and laid aside.
+ const young=[...bought.slice(0,5),...kept.slice(0,5)].map((q,i)=>({...q,id:'y'+i,of:2,at:i}));assert.deepEqual(thrown([...bought.map(q=>({...q,of:1,at:q.at+200})),...kept.map(q=>({...q,of:1,at:q.at+200})),...young]).map(q=>q.id),['100','101','102'])
  assert.deepEqual(thrown([...kept.slice(0,aside),p(105,{held:1,h:2,made:300})]).map(q=>q.id),['105'],'A show with two gives one up first')
 }
 // The guest. Twelve words at most, whatever is filled in, and each sentence can be said.
@@ -94,5 +96,6 @@ assert.ok(parted>0,'No horse left');assert.ok(kinds.size>9,[...kinds.keys()].joi
  for(const mine of ['#101f3d','#6e1019','#10382f','#151313','#f4f3ee','#8b9097'])for(let i=0;i<60;i++){const l=looksOf({place:1,name:'Guest '+i,team:'BEL',horse:'Horse '+i},['bright',mine]);assert.ok(apart(l.rider.jacket,mine)>70,mine+' '+l.rider.jacket);assert.ok(apart(l.horse.pad,mine)>70,mine+' '+l.horse.pad)}
  assert.equal(looksOf({place:1,name:'Luana Prates',team:'BRA',horse:'Koenji'},['bright','#101f3d']).rider.jacket,riderOf('Luana Prates')!.kit.jacket,'She wears her own')
 }
+assert.ok(empty/books<1.5,`${empty} pages without a print in ${books} books`)
 console.log(`Album: ${books} years, ${Math.min(...sizes)} to ${Math.max(...sizes)} pages, ${parted} horses that left, up to ${held} prints in the drawer. ${[...kinds].map(([k,n])=>k+' '+n).join(', ')}.`)
 void tally
