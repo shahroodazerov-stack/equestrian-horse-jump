@@ -15,7 +15,7 @@ import os,sys,numpy as np,igl,scipy.sparse as sp
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bound,flesh,photo
+import bound,flesh,photo,mean
 from bound import unit
 ease=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1))
 LIGHT=1.7     # how much of the light of the photograph goes into the third channel, from hollow to ridge
@@ -237,20 +237,24 @@ class Forms:
         c=crinkle(X,N,T,B);cav=at(s.cavity);out=[]
         # What flesh.py has to say here, less what the mesh between its points shows of it already.
         R=flesh.Relief(s.b);h=s.b.half;_,g0,_=R(s.b.p[:h],s.b.n[:h],True);_,g1,k1=R(X,N,False);less=at(g0)
+        # What eleven horses share: their borders run over the photographs of the few that rule here, broad in the mesh and the edge of them here.
+        M=mean.Mean(R);_,m0,_=M(s.b.p[:h],s.b.n[:h],True);_,m1,mk=M(X,N,False)
+        # Our lights come from all sides and show half of a slope. What of it leans to the sky is laid in as light, the floor of a groove as shade.
+        sky=np.tanh(2.4*-m1[:,1])-.85*mk;m1=m1-at(m0);v1,vk=M.vessels(X,N)
         # A photograph says light and dark of the skin itself, and no line of ours is laid over it.
         P=photo.Sheet(s.b);rest=None
         # Of the face four photographs speak, from ahead, from the side and between (photo-head.py).
         seen_=__import__('photo-head').Face(s.b)(X,N)
         for work in (False,True):
-            live,_,light,k=photo.on_skin(P,X,N,photo.form(P,hard=work));live=live*(1-seen_[3])[:,None]+seen_[0]*seen_[3][:,None];light=light*(1-seen_[3])+seen_[1]*seen_[3];k=np.maximum(k,seen_[3])
-            h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80);g=(1.12 if work else 1.)*g1-less
-            old=np.stack([carry*(d*D).sum(1)-lift(D)-c[i]-((dh+g)*D).sum(1) for i,D in enumerate((T,B))]);deep=.9*cav+.55*outer*H[0]/.0042+hollow-.55*k1
+            live,_,light,k=photo.on_skin(P,X,N,photo.form(P,hard=work,shared=M.trust));live=live*(1-seen_[3])[:,None]+seen_[0]*seen_[3][:,None];light=light*(1-seen_[3])+seen_[1]*seen_[3];k=np.maximum(k,seen_[3])
+            h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80);g=(1.12 if work else 1.)*g1-less+(1.25 if work else 1.)*m1+(1. if work else .42)*v1
+            old=np.stack([carry*(d*D).sum(1)-lift(D)-c[i]-((dh+g)*D).sum(1) for i,D in enumerate((T,B))]);deep=.9*cav+.55*outer*H[0]/.0042+hollow-.55*k1+.7*sky
             if not work:rest=dh,hollow
             # Hard, the same skin shows more of the same, and a little of the belly that swells under it.
-            more=.45*(dh-rest[0]);now=np.stack([.22*(d*D).sum(1)-(((1.20 if work else 1.)*live+more)*D).sum(1) for D in (T,B)])
+            more=.45*(dh-rest[0]);now=np.stack([.22*(d*D).sum(1)-(((1.20 if work else 1.)*live+more+(1.25 if work else 1.)*m1+(1. if work else .42)*v1)*D).sum(1) for D in (T,B)])
             # On the head our own bones stay, and the vessels and the light of the photograph come on top: a halter lay there, and its gaps would be seen.
             face=ease(1.00,1.08,X[:,0])*ease(1.36,1.46,X[:,1]+.5*(X[:,0]-1.2));own=k*(1-face);top=k*face;lit=(1.15 if work else 1.)*LIGHT*light
-            out.append((*(old*(1-own)+now*own-top*np.stack([(live*D).sum(1) for D in (T,B)])),deep*(1-own)+own*(lit+.25*cav+.3*(hollow-rest[1]))+top*.8*lit))
+            out.append((*(old*(1-own)+now*own-top*np.stack([(live*D).sum(1) for D in (T,B)])),deep*(1-own)+own*(lit*(1-.38*M.trust(X[:,0],X[:,1]))+1.45*sky-.20*vk+.25*cav+.3*(hollow-rest[1]))+top*.8*lit))
         return out
 if __name__=='__main__':
     from PIL import Image

@@ -7,11 +7,12 @@ such an edge runs on the standing horse, SWELLS where bone or flesh stands up or
 slope at any place, soft enough for a mesh with a point every twelve millimetres or as firm as the painted form can hold.
 The mesh gets the first, and muscle.py paints what is missing to the second, so nothing is there twice.
 
+What eleven horses have in common (mean.py) comes on top.
 Only places, normals and the lay of the hair change. The order of the points, weights and everything else stay.
 It runs once, after the third part of head.py (extras.flesh)."""
 import json,os,struct,sys,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bound
+import bound,mean
 from bound import unit
 ease=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1))
 # Name, seen from, the line on the standing horse (ahead and up on the side, out and up from ahead or behind), then in
@@ -71,7 +72,9 @@ SWELLS=[
 ]
 # Drawn by hand and seen as invented: shoulder, forearm and thigh have the forms of living horses now (photo.py), and only the
 # bones and the few edges that change the outline stay in the mesh.
-GONE={'deltoid','triceps, outer head','blade','neck to arm','radial extensor','common extensor','outer flexor','biceps femoris','biceps femoris, two bellies','front of the biceps','long extensor','vein of the forearm'}
+GONE={'deltoid','triceps, outer head','blade','neck to arm','radial extensor','common extensor','outer flexor','biceps femoris','biceps femoris, two bellies','front of the biceps','long extensor','vein of the forearm',
+ # traced from the mean of eleven horses instead (mean.py)
+ 'elbow, under the triceps','triceps, back'}
 EDGES=[q for q in EDGES if q[0] not in GONE];RIDGES=[q for q in RIDGES if q[0] not in GONE]
 def curve(pts,step=.002):
     p=np.asarray(pts,float);p=np.vstack([2*p[0]-p[1],p,2*p[-1]-p[-2]]);o=[]
@@ -106,11 +109,12 @@ class Relief:
         for A in (P,N):
             for c in range(3):A[:,c]=np.interp(np.arange(k),good,A[good,c])
         return P,unit(N)
-    def __call__(s,X,N,mesh):
-        """Height in metres, slope as a vector, and how hollow it is, at places of the left half. mesh: as soft as its points need it."""
+    def __call__(s,X,N,mesh,edges=None,much=None):
+        """Height in metres, slope as a vector, and how hollow it is, at places of the left half. mesh: as soft as its points need it.
+        edges: these alone instead of the lists above (mean.py), much: how strong each is along its line."""
         from scipy.spatial import cKDTree
         tree=cKDTree(X);H=np.zeros(len(X));G=np.zeros_like(X);K=np.zeros(len(X));out=ease(-.15,.30,-N[:,2])
-        for i,q in enumerate(EDGES+RIDGES):
+        for i,q in enumerate(EDGES+RIDGES if edges is None else edges):
             name,eye,line=q[:3];l,u=curve(line);l=l+.0045*np.stack([wander(l,400+i,30.),wander(l,460+i,30.)],1);P,Q=s.lay(l,eye);e=unit(np.gradient(P,axis=0));way=unit(np.cross(e,Q))
             if len(q)==9:
                 up,down,wide,groove,firm,side=[v*1e-3 for v in q[3:8]]+[q[8]]
@@ -122,7 +126,7 @@ class Relief:
             x=X[near];_,j=cKDTree(P).query(x);r=x-P[j];w=way[j]*side;a=(r*w).sum(1);t=u[j]
             # Not through the leg to its other side, and nothing past the ends.
             facing=ease(-.10,.45,(N[near]*Q[j]).sum(1));lift=np.abs((r*Q[j]).sum(1));past=np.sqrt(np.maximum(0,(r*r).sum(1)-a*a-lift*lift))
-            fade=ease(0,.30,t)*ease(1,.68,t)*np.exp(-(past/.012)**2)*np.exp(-(lift/.035)**2)*facing*np.clip(1+.55*wander(np.c_[l[j],t],510+i,16.),.25,1.6)
+            fade=ease(0,.30,t)*ease(1,.68,t)*np.exp(-(past/.012)**2)*np.exp(-(lift/.035)**2)*facing*(much(name,l)[j] if much else np.clip(1+.55*wander(np.c_[l[j],t],510+i,16.),.25,1.6))
             if firm:
                 coarse=np.where(x[:,0]>1.1,.0085,.019) if mesh else 0;n=np.hypot(firm,coarse);g=np.hypot(groove,coarse*1.1);d=down*groove/g
                 m=np.maximum(a,0);th=np.tanh(1.6*a/n);step=.5*(1+th);bell=np.exp(-(m/wide)**2);dip=np.exp(-((a+.9*n)/g)**2)
@@ -131,7 +135,7 @@ class Relief:
                 g=np.hypot(groove,.012) if mesh else groove;bell=np.exp(-(a/wide)**2);z=np.exp(-((np.abs(a)-1.7*wide)/g)**2)
                 down=down*groove/g;h=up*bell-down*z;dh=-2*a/wide**2*up*bell+2*down*(np.abs(a)-1.7*wide)*np.sign(a)/g**2*z;hollow=.6*z-.35*bell
             H[near]+=h*fade;G[near]+=(dh*fade)[:,None]*w;K[near]+=hollow*fade
-        for (cx,cy),eye,r,h in SWELLS:
+        for (cx,cy),eye,r,h in SWELLS if edges is None else ():
             P,Q=s.lay(np.array([[cx,cy]]),eye);r=np.array(r);d=(X-P[0])/r;g=h*1e-3*np.exp(-(d*d).sum(1))*ease(-.25,.35,(N*Q[0]).sum(1));H+=g;G+=-2*g[:,None]*d/r;K+=-g/.009*.6
         m=free(X);G-=N*(G*N).sum(1)[:,None];return H*m,G*m[:,None],np.clip(K*m,-1,1.2)
 # Where the sculpt has rows of even pleats like cloth: the root of the neck before the withers and the front of the breast. Middle, half axes, how much is taken off.
@@ -155,7 +159,7 @@ def normals(q,f,of,n):
 def shaped(b,R,p,n,f):
     """New places and normals for points of either half, on whatever mesh they lie."""
     key,of=np.unique(np.round(p,6),axis=0,return_inverse=True);of=of.ravel();q=smooth(p,f,n);n0=normals(p,f,of,len(key));lean=normals(q,f,of,len(key))-n0
-    flip=np.where(p[:,2]>0,-1.,1.)[:,None]*[0,0,1]+[1,1,0];h,g,_=R(p*flip,n0*flip,True);mid=np.abs(p[:,2])<1e-6
+    flip=np.where(p[:,2]>0,-1.,1.)[:,None]*[0,0,1]+[1,1,0];h,g,_=R(p*flip,n0*flip,True);h2,g2,_=mean.Mean(R)(p*flip,n0*flip,True);h,g=h+h2,g+g2;mid=np.abs(p[:,2])<1e-6
     q=q+n0*h[:,None];q[mid,2]=0;m=n+lean-g*flip;m[mid,2]*=0;return q,unit(m)
 def sewn(p,n,f):
     """The hind legs and the trunk of the sculpt meet a hand above the gaskin in two rims that lie on each other but lean
