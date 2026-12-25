@@ -15,6 +15,7 @@ import {loadHair} from '../../web/hair'
 import {loadCloth} from '../../web/cloth'
 import {stage,type Lens} from '../../web/yard/barn/stage'
 import {input,type Hand} from '../../web/yard/barn/input'
+import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings,thing} from '../../web/yard/barn/things'
 import {groom} from '../../web/yard/barn/groom'
 import {lead} from '../../web/yard/barn/lead'
@@ -24,7 +25,7 @@ import type {Manner,Deed} from '../../web/yard/hands'
 type Scene={step:(dt:number,hand:Hand,w:number,h:number)=>void,draw:(w:number,h:number,cut?:boolean)=>void,lens:Lens,deed:()=>Deed,dispose:()=>void}
 const q=new URLSearchParams(location.search),low=q.get('low')==='1',still=q.get('still')==='1',canvas=document.querySelector('canvas')!,{r}=await renderer(canvas)
 const size=()=>r.setSize(innerWidth,innerHeight,false);size();addEventListener('resize',size);tagSubject()
-const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
+const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
 const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
 const set=await stage(r,{full:body.scene,light:light.scene},new Run(wasm,schooling,0,1).s,{low,rich:!low,software:false})
 const look={...horseOf(undefined,1),mane:'long',...(q.get('coat')?{coat:q.get('coat')}:{})} as ReturnType<typeof horseOf>

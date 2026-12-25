@@ -24,8 +24,9 @@ const swing=(u:number)=>{const x=clip(u);return x*x*x*(x*(6*x-15)+10)*.42+ease(x
 const wrap=(a:number)=>atan2(sin(a),cos(a))
 type Limb={at:T.Vector3,from:T.Vector3,yaw:number,turn:number,u:number,took:number,flying:boolean,late:number,lone:boolean,high:number}
 export type Runner=ReturnType<typeof runner>
-// `k` is how long its legs are beside those of a grown horse of standard size.
-export function runner(o:{x:number,z:number,heading:number,k:number,ground:(x:number,z:number)=>number,landed?:(foot:number,at:T.Vector3,speed:number,yaw:number)=>void}){
+// `k` is how long its legs are beside those of a grown horse of standard size. With `turns`
+// it also steps when it turns round without getting anywhere, as in a box.
+export function runner(o:{x:number,z:number,heading:number,k:number,ground:(x:number,z:number)=>number,turns?:boolean,landed?:(foot:number,at:T.Vector3,speed:number,yaw:number)=>void}){
  const {k,ground}=o,s={x:o.x,z:o.z,heading:o.heading,speed:0,turning:0,phase:0,lead:-1 as -1|1,lean:0,rest:0,resting:-1,stood:9,going:0,graze:0,tilt:[0,0] as [number,number],y:ground(o.x,o.z)}
  const at=(i:number,x:number,z:number,h:number,ahead=0)=>{const fore=i%2===1,a=((fore?.699:-.710)+bearingToe+ahead)*k,b=(i<2?-1:1)*((fore?.112:.110)+.034*(1-min(1,s.speed/1.5)))*k;return V(x+a*cos(h)+b*sin(h),0,z-a*sin(h)+b*cos(h))}
  const feet=[0,1,2,3].map(i=>{const p=at(i,o.x,o.z,o.heading);p.y=ground(p.x,p.z);return {at:p,from:p.clone(),yaw:o.heading,turn:o.heading,u:1,took:.5,flying:false,late:0,lone:false,high:0} as Limb}) as [Limb,Limb,Limb,Limb]
@@ -42,8 +43,8 @@ export function runner(o:{x:number,z:number,heading:number,k:number,ground:(x:nu
    const mid=s.heading+s.turning*dt*.5;s.x+=s.speed*dt*cos(mid);s.z-=s.speed*dt*sin(mid);s.heading=wrap(s.heading+s.turning*dt)
    // It takes the lead of the side to which it turns, and only while it is not cantering yet.
    if(g.canter<.05&&abs(s.turning)>.05)s.lead=s.turning>0?-1:1
-   const v=s.speed/sqrt(k),stride=(paces.walk.stride(v)*g.walk+paces.trot.stride(v)*g.trot+paces.canter.stride(v)*g.canter)*k,rate=s.speed>.01?s.speed/stride:0,l=leads[s.lead]
-   s.phase=(s.phase+rate*dt)%1;s.going=mix(s.going,clip(s.speed/.7),min(1,dt*7));s.stood=s.speed>0?0:s.stood+dt
+   const v=s.speed/sqrt(k),stride=(paces.walk.stride(v)*g.walk+paces.trot.stride(v)*g.trot+paces.canter.stride(v)*g.canter)*k,about=o.turns?.62*k*abs(s.turning)*(1-g.trot-g.canter):0,rate=max(s.speed,about)>.01?max(s.speed,about)/stride:0,l=leads[s.lead]
+   s.phase=(s.phase+rate*dt)%1;s.going=mix(s.going,clip(max(s.speed,about)/.7),min(1,dt*7));s.stood=rate>0?0:s.stood+dt
    const down=mix(.76,paces.walk.down,clip(v/1.1))*g.walk+paces.trot.down*g.trot+paces.canter.down*g.canter,move=(i:number,p:'lift'|'flex')=>{const j=i%2;return paces.walk[p][j]*g.walk*mix(.5,1,clip(v/1.0))+paces.trot[p][j]*g.trot+paces.canter[p][j]*g.canter}
    feet.forEach((f,i)=>{
     const beat=walkBeat[i]*g.walk+trotBeat[i]*g.trot+l.beat[i]*g.canter,u=((s.phase-beat)%1+1)%1

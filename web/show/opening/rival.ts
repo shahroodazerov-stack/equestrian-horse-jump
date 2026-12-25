@@ -3,6 +3,7 @@
 // come down the lane, and they stand there as you go by.
 import {PerspectiveCamera,Vector3,type Data3DTexture,type Object3D} from 'three'
 import type {Course} from '../../../content/courses'
+import {closeUp} from '../../faces/close-up'
 import {contactShadows} from '../../venue/shade'
 import {coreOf} from '../../riding-core'
 import {teamFlag} from '../../app/format'
@@ -41,6 +42,8 @@ export class RivalShot{
  // Somebody who sits still breathes, and looks at whoever comes.
  private pose(dt:number,to?:readonly number[]){
   const {s,friend:{actor}}=this;this.time+=dt;s[0]+=dt*120
+  // Before you come the lens has the face alone: a breath, and then the look comes up.
+  actor.root.userData.mien=to?undefined:closeUp(this.time,this.leader.name)
   const off=to?atan2(to[0]-s[1],to[1]-s[2])-s[3]:0,turn=to?Math.max(-1,Math.min(1,atan2(sin(off),cos(off))))*.5:0
   actor.pose(s,s[0]/120,0,Infinity,false,1,0,{head:turn,eye:turn*.5},app.run.rec.version);this.shade?.(s);actor.root.updateMatrixWorld(true)
  }
