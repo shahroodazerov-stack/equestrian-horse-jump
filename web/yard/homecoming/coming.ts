@@ -23,6 +23,7 @@ import {row,type Neighbour} from '../barn/row'
 import {runner} from '../barn/run'
 import {settle} from '../barn/settle'
 import type {Lens,Stage} from '../barn/stage'
+import {paved} from './aisle'
 import {farewell} from './farewell'
 import {chin,indoors,scanned,thing} from '../barn/things'
 import type {Rosette} from '../won'
@@ -57,19 +58,11 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const next=new T.Group(),black=new T.MeshBasicMaterial({color:new T.Color(.0030,.0024,.0020),side:T.DoubleSide}),far=new T.PlaneGeometry(26,7).translate(4,5.86,-.02),within=new T.BoxGeometry(3.96,2.42,2.1).translate(0,1.23,-1.12);next.add(new T.Mesh(far,black))
  for(const k of [1,2]){const g=new T.Group();g.position.set(4.1*k,0,0);g.add(thing('front'),thing('door'),new T.Mesh(within,black));next.add(g)}
  next.position.set(7.31,0,1.28);next.rotation.y=-.927;next.traverse(q=>{q.castShadow=false});b.root.add(next);next.visible=false
- // The walls and the floor of the photograph have the sun of that day on them. For these few seconds the barn has a floor of
- // trodden earth instead, and behind the boxes there is nothing but night.
- const old=set.world.getObjectByName('Barn'),ground_=new T.PlaneGeometry(26,26,few?90:220,few?90:220).rotateX(-PI/2),earth=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,normalMap:scanned('straw-n'),normalScale:new T.Vector2(.9,.9)}),lane=new T.Mesh(ground_,earth)
- {const p=ground_.attributes.position as T.BufferAttribute,uv=ground_.attributes.uv as T.BufferAttribute,tone=new Float32Array(3*p.count),n=(x:number,z:number)=>.5+.25*sin(x*1.7+1.3*sin(z*1.1))+.25*sin(z*2.3+1.7*sin(x*.9+2)),r=rand(77)
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),v=.62+.30*n(x*.7,z*.7)+.16*n(x*3.1,z*2.7)+.22*(r()-.5);p.setY(i,.006+.010*n(x*1.3+4,z*1.3));tone.set([.074*v,.056*v,.040*v],3*i);uv.setXY(i,x/.8,z/.8)}
-  ground_.setAttribute('color',new T.BufferAttribute(tone,3));ground_.computeVertexNormals()}
- lane.position.copy(b.at(4.5,0,2)).setY(0);lane.receiveShadow=true;lane.visible=false;lane.name='Trodden earth';set.world.add(lane)
- // What falls off a barrow in the evening and is swept in the morning.
- const lost=new T.InstancedMesh(new T.BoxGeometry(.13,.0035,.0045),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),few?260:900);lost.frustumCulled=false;lane.add(lost)
- {const r=rand(191),o=new T.Object3D(),c=new T.Color();for(let i=0;i<lost.count;i++){
-  // Most of it lies along the doors, the rest in the wake of the barrow.
-  const by=i%3?r():0,u=r(),x=by?1.2+6.6*u:4.85+.6*(u*7-1.6)-.8*(.15+.9*r()**2),z=by?1.1+1.5*sin(u*5)+(r()-.5)*1.1:-2+.8*(u*7-1.6)+.6*(.15+.9*r()**2)
-  o.position.copy(by?b.at(x,.024,z):b.root.localToWorld(V(x,.024,z))).sub(lane.position);o.rotation.set((r()-.5)*.2,r()*2*PI,(r()-.5)*.16);o.scale.set(.5+1.6*r()**2,1,1);o.updateMatrix();lost.setMatrixAt(i,o.matrix);const v=.4+.6*r();lost.setColorAt(i,c.setRGB(.34*v,.25*v,.12*v))}}
+ // The walls and the floor of the photograph have the sun of that day on them. For these few seconds the barn has a floor
+ // of brick instead, and behind the boxes there is nothing but night.
+ const old=set.world.getObjectByName('Barn'),lane=paved(b,few);lane.root.visible=false;set.world.add(lane.root)
+ // The dark behind the doors of the others is a colour and takes no light. When the lamp is out it has to go with it.
+ const depths:[T.MeshBasicMaterial,T.Color][]=[[black,black.color.clone()]];them.root.traverse(q=>{const m=(q as T.Mesh).material;if(m instanceof T.MeshBasicMaterial&&!depths.some(d=>d[0]===m))depths.push([m,m.color.clone()])})
  const bed=bedding('lies',few);b.root.add(bed.root)
  // Hay in the corner, put there by somebody who knew when the lorry would come.
  const heap=b.at(1.15,.10,-1.05),hay=new T.Group();for(let i=0;i<8;i++){const h=thing('hay'),a=i*2.4,d=.11*Math.sqrt(i);h.position.copy(b.at(1.15+d*cos(a),.04+.05*(1-d*2),-1.05+d*sin(a)));h.rotation.y=i*1.7;h.scale.set(.62,.55-.5*d,.62);hay.add(h)}
@@ -108,7 +101,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    lamp.position.copy(b.at(-.6,2.5,3.4));lamp.target.position.copy(b.at(4.2,1.0,2.6));lamp.intensity=16*meter
    them.show(true)
   }
-  next.visible=lane.visible=place==='aisle';if(old&&!yardly)old.visible=place!=='aisle'
+  next.visible=lane.root.visible=place==='aisle';if(old&&!yardly)old.visible=place!=='aisle'
   if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=7*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75});last.show(true)}
  }
  // --- His feet: along the way, or to a point in the box ---
@@ -199,8 +192,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   view(w,h)
   if(s.off>=0){
    // The wire glows for a moment longer. Then there is what comes in from the yard, a strip as broad as the door is open.
-   const glow=exp(-s.off*17),gap=1-ease((s.off-feel.moon)/(feel.shuts-feel.moon)),in_=ease((s.off-.10)/.6)*Number(s.off<feel.shuts);spot.intensity=52*meter*glow;aisle.intensity=7*meter*glow;hung.burn(.75*glow,glow);last.open(gap)
-   set.shine({...inside,tone:[.0085*glow,.0085*glow,.0105*glow],pane:[.0002*glow,.0002*glow,.0003*glow],around:[.175*glow+.018*gap*in_,.168*glow+.024*gap*in_,.195*glow+.042*gap*in_],lamp:.75*glow})
+   const glow=exp(-s.off*17),gap=1-ease((s.off-feel.moon)/(feel.shuts-feel.moon)),in_=ease((s.off-.10)/.6)*Number(s.off<feel.shuts);spot.intensity=52*meter*glow;aisle.intensity=7*meter*glow;hung.burn(.75*glow,glow);last.open(gap);for(const [m,was] of depths)m.color.copy(was).multiplyScalar(mix(.06,1,glow))
+   set.shine({...inside,tone:[.0085*glow,.0085*glow,.0105*glow],pane:[.0002*glow,.0002*glow,.0003*glow],around:[.175*glow+.060*gap*in_,.168*glow+.080*gap*in_,.195*glow+.135*gap*in_],lamp:.75*glow})
    lamp.color.setRGB(...light.moon);lamp.angle=.42;lamp.position.copy(b.at(-1.5,2.5,4.4));lamp.target.position.copy(b.at(.42,1.08,-1.55));lamp.intensity=62*meter*in_*(gap>.002?1:0)
   }
   const outdoors=s.place==='ramp'||s.place==='yard'
@@ -235,7 +228,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
   draw(w:number,h:number){set.draw(lens,w,h,cut);cut=false},
-  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();last.dispose();if(old)old.visible=true;set.world.remove(lane);lost.geometry.dispose();(lost.material as T.Material).dispose();lost.dispose();ground_.dispose();earth.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
+  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();last.dispose();if(old)old.visible=true;lane.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
  }
 }
 void sign;void max
