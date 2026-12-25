@@ -66,6 +66,9 @@ import {because} from './yard/effect'
 import {eveningDue} from './yard/evening'
 import {evening as evenings} from '../content/yard/evening'
 import {keep} from './career/memory'
+import {lastHere,mark,named,ringNames,ringsLine} from './career/pages/wall'
+import {lastYear,onBoard} from './career/walls'
+import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
 import * as D from './career/photos/desk'
@@ -87,6 +90,8 @@ export type Host={
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
  // {jump} and the like as the key or the button that the player has.
  keyed?(text:string):string
+ // The board of winners with the new name on it, on the evening of a win. As above.
+ board?(then:()=>void):boolean
 }
 const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
@@ -214,6 +219,8 @@ export function careerPages(h:Host){
   const t=document.createElement('template');t.innerHTML=html;const who=t.content.querySelector('h4')?.firstChild?.textContent??'',says=[...t.content.querySelectorAll('.says')].map(e=>e.textContent).join(' ')
   return says&&says.length<=most?`<p class="tell"><b>${who?listed(who):''}</b>${says}</p>`:''
  }
+ // Whoever won this Grand Prix a year ago, on the line of its numbers.
+ const lastNum=(s:Show,k:Class):[string,string,string]|undefined=>{const w=onBoard(k)?lastYear(life(),s,k):undefined;return w&&[tr`Won in ${yearOf(w.s)}`,person(w.t,w.n),'whom']}
  const line_=(t:string)=>t?`<p class="tell">${t}</p>`:''
  // The page of the week: the place one goes to, what it is good for, one press.
  function week(){
@@ -322,7 +329,7 @@ export function careerPages(h:Host){
   tellClass=i=>{
    const k=cs[i],d=v!.done[i],no=d?'':i<v!.next?K.classOpen(c,s,k)||tr`Not ridden`:K.classOpen(c,s,k)
    if(d){const r=d.rows.find(q=>!q.id)?.r.at(-1);return numbers([[tr`Place`,d.place?tr`${ordinal(d.place)} of ${d.rows.length}`:tr`Out`],r&&!r[2]?[tr`Faults and time`,`${r[0]} / ${h.time(r[1])}`]:undefined,d.prize?[tr`Prize money`,money(d.prize)]:undefined])}
-   const now_=i===v!.next,facts=numbers([firstOf(k),toBeat(v!.line.riders),now_&&horse&&able.length<2?freshNums([horse.id]):undefined])
+   const now_=i===v!.next,facts=numbers([firstOf(k),lastNum(s,k)??toBeat(v!.line.riders),now_&&horse&&able.length<2?freshNums([horse.id]):undefined])
    if(no)return facts+line_(no+'.')
    if(!now_)return facts+line_(rode(k.kind)?'':say(how[k.kind]))
    // What is asked for in the warm-up stands here once somebody means to go.
@@ -373,10 +380,13 @@ export function careerPages(h:Host){
  const once=(page:string,ask:()=>string,always=false)=>{const n=state().log.length;if(!always&&spoke?.n===n&&spoke.page!==page)return '';const t=ask();if(t)spoke={n,page};return t}
  // Whether a class of this kind has been ridden in this career.
  const rode=(k:Class['kind'])=>state().log.some(q=>q.k===k)
+ let signed=''
  // The evening after the last class: the best place, one line by somebody who was there,
  // and the way on. One press leads to the next show.
  function evening(){
   const c=life(),y=state(),v=y.visit,s=K.visiting(c);if(!v||!s){week();return}
+  // The new name on the board is seen once, before anything is said about the weekend.
+  const key=y.seed+s.id+c.season;if(signed!==key){signed=key;if(named(c,s,fl)&&h.board?.(evening))return}
   back='home';h.page('career','home');tab=0;redraw=evening
   const m2=memory(),cs=classes(s),last=cs.filter((_,i)=>v.done[i]).reverse().find(k=>greatOf({cls:k.kind,place:s.place,level:s.level})),quiet=greatDay(c,m2,'drive',last,last?v.done[cs.indexOf(last)]!.horse:0)
   drawUp();const e=homecoming(c,m2),q=happens('after'),voice=oddBox(q)||(K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')))||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),busy=asks(voice)
@@ -408,7 +418,7 @@ export function careerPages(h:Host){
    const green=!y.log.length&&!stage,voice=green?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
    // On the page before the ride there is room for one thing: something to decide, somebody
    // who speaks, or the line of this course that you know from home.
-   word=oddBox(happens('before'))||legs(t.course)||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course));h.preview(false);return
+   word=oddBox(happens('before'))||legs(t.course)||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course)||lastHere(c,s,k,fl));h.preview(false);return
   }
   const list=K.order(y,k,l,stage),mine=list.findIndex(q=>!q.id),lead=K.chase(y,k,l,stage)
   // What each rider brings into a later round, and the place in the class of those who have gone.

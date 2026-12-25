@@ -3,6 +3,7 @@
 // a walk. Pure geometry, so that it can be tried on every course.
 import type {Course,P} from '../../content/courses'
 import type {Run} from '../run'
+import {packAssists,unpackAssists} from '../../content/ride-events'
 import {empty,type RideEvent} from '../sim'
 import {free,open} from './ground'
 import {home,ways,type Way} from './plan'
@@ -49,9 +50,13 @@ export class RideOut{
  private readonly faults:number
  private readonly first:number
  private downs=0
+ private readonly help:number
  constructor(private readonly run:Run,course:Course){
   const s=run.s,r=run.rec
   this.time=s[26];this.faults=s[27];this.first=s[0]
+  // From version 26 on a horse comes back to a trot and a walk by the leg and the hand alone
+  // for whoever rides without that help, and here nobody has a hand on him: he would trot on.
+  this.help=r.version<26?r.help:packAssists({...unpackAssists(r.help),takeOff:true},r.version)
   const way=wayOut(course,s[1],s[2],s[3]);this.path=way.path;this.shot=way.shot
   // From here on nothing is written into the ride that was scored.
   run.rec={...r,steps:[],marks:[],events:r.events.slice(),result:{...r.result}}
@@ -60,7 +65,7 @@ export class RideOut{
  get at(){return (this.run.s[0]-this.first)/120}
  tick(heard:(e:RideEvent)=>void){
   const {run}=this,s=run.s,c=empty(),now=plan[this.at<plan[1].from?0:this.at<plan[2].from?1:2]
-  c[1]=now.pace;c[4]=now.collect;c[6]=run.rec.help
+  c[1]=now.pace;c[4]=now.collect;c[6]=this.help
   if(this.downs<now.down){c[5]=2;this.downs++}
   // The finish has stopped the clock of the simulation. It runs on for the legs.
   s[29]=0;run.step(c,heard);s[29]=1;s[26]=this.time;s[27]=this.faults
