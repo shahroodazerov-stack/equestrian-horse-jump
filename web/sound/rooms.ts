@@ -7,17 +7,19 @@ import type {Course} from '../../content/courses'
 // The part of a room of web/nature/rooms.ts that can be heard.
 export type Place={kind:'wood'|'hollow'|'screen'|'open',from:number,to:number,sides?:readonly (-1|1)[],near?:number
  lone?:readonly (readonly [m:number,off:number,name:string,h:number,wide:number])[]
- line?:readonly (readonly [what:string,side:-1|0|1,off:number,from?:number,to?:number])[]}
+ line?:readonly (readonly [what:string,side:-1|0|1,off:number,from?:number,to?:number])[]
+ creek?:{side:-1|1,wide:number,stones:number,steps?:number}}
 // How far he is inside, 0 to 1, how much comes back from the left and from the right, and from how far away.
-export type Close={wood:number,lane:number,left:number,right:number,off:number}
-export const free:Close={wood:0,lane:0,left:0,right:0,off:9}
+// `water` is a stream beside the way as a share of the river itself, `bank` the side on which it runs.
+export type Close={wood:number,lane:number,left:number,right:number,off:number,water:number,bank:number}
+export const free:Close={wood:0,lane:0,left:0,right:0,off:9,water:0,bank:0}
 const smooth=(a:number,b:number,v:number)=>{const x=Math.max(0,Math.min(1,(v-a)/(b-a)));return x*x*(3-2*x)}
 // The mouth of a wood is a few strides deep.
 const inside=(p:{from:number,to:number},m:number,edge:number)=>smooth(p.from-edge*.4,p.from+edge,m)*(1-smooth(p.to-edge,p.to+edge*.4,m))
 // What runs along beside the way and is dense enough to send something back.
 const solid:Record<string,number>={dry:.75,hedge:.32,bamboo:.3}
 export function closeOf(places:readonly Place[],m:number):Close{
- let wood=0,lane=0,left=0,right=0,off=9
+ let wood=0,lane=0,left=0,right=0,off=9,water=0,bank=0
  for(const p of places){
   if(m<p.from-14||m>p.to+14)continue
   const near=p.near??9,sides=p.sides??[-1,1]
@@ -27,11 +29,13 @@ export function closeOf(places:readonly Place[],m:number):Close{
    if(p.kind==='wood')wood=Math.max(wood,v);if(p.kind==='hollow')lane=Math.max(lane,v)
    for(const s of sides)add(s,v*(p.kind==='hollow'?1:p.kind==='wood'?.7:.45),near)
   }
+  // Water that falls over steps is loud for its size, water that runs round stones murmurs, and a creek at low tide is still.
+  if(p.creek){const {side,wide,stones,steps}=p.creek,v=(steps?.2*wide:Math.min(.2,.012*stones))*inside(p,m,14);if(v>water){water=v;bank=side}}
   // A trunk is beside him for three strides.
   for(const [at,side] of p.lone??[])add(Math.sign(side),.6*(1-smooth(1.5,6,Math.abs(m-at))),Math.abs(side))
   for(const [what,side,at,from=p.from,to=p.to] of p.line??[]){const v=solid[what];if(v)add(side,v*inside({from,to},m,3),at)}
  }
- return {wood,lane,left,right,off}
+ return {wood,lane,left,right,off,water,bank}
 }
 // What the wind loses in there, in decibels: a wood holds back the wind of the day, a lane that of the pace as well.
 export const shelter=(q:Close)=>-7*q.wood-8*q.lane

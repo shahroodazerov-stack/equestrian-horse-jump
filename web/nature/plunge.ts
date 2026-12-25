@@ -40,12 +40,24 @@ export function flightOf(c:Course,all:readonly Impression[],i:number){
  for(let j=i-1;j>=0&&j>i-9;j--){const o=all[j];if(m.tick-o.tick<14&&o.limb%2){first=o;continue}if(o.off!==undefined&&o.off<m.tick&&(!from||o.off>from.off!))from=o}
  if(!from)return
  const t=(first.tick-from.off!)/120;if(t<.33||t>1.6)return
- return {t,fall:Math.min(8,Math.max(1.5,1+4.905*t+(groundAt(c,from.x,from.v)-groundAt(c,m.x,m.v))/t)),speed:Math.max(m.speed,first.speed)}
+ return {t,fall:Math.min(8,Math.max(1.5,1+4.905*t+(groundAt(c,from.x,from.v)-groundAt(c,m.x,m.v))/t)),off:from.off!,after:m.tick-first.tick,speed:Math.max(m.speed,first.speed)}
 }
-// Everything that is in the air at this tick, the sheets first.
-export function castsOf(c:Course,all:readonly Impression[],tick:number):Cast[]{
+// A step is written down as the hoof stands on the bed, and by then it has been in the water for a third of a metre: the crown rose a tenth
+// of a second late. So a forefoot that comes down out of a jump and is under water already counts as a step of now.
+function goingIn(c:Course,all:readonly Impression[],s:Float32Array):Impression[]{
+ const out:Impression[]=[],u=Math.sin(s[3]),w=Math.cos(s[3]),last=all[all.length-1]
+ if(s[19]<0&&!(last&&s[0]-last.tick<9))return out
+ for(const limb of [1,3]){
+  const [a,h,b]=[s[48+4*limb],s[49+4*limb],s[50+4*limb]],x=s[1]+u*a+w*b,v=s[2]+w*a-u*b
+  if((waterAt(c,x,v)??-1e3)>s[33]+h&&!all.some(m=>m.limb===limb&&s[0]-m.tick<40))out.push({x,v,dir:s[3],tick:s[0],limb,speed:s[4]})
+ }
+ return out
+}
+// Everything that is in the air at this tick, the sheets first. s is the ride now, for a hoof that is just going in.
+export function castsOf(c:Course,steps:readonly Impression[],tick:number,s?:Float32Array):Cast[]{
  const out:Cast[]=[];if(!c.land)return out
- let end=all.length;while(end&&all[end-1].tick>tick)end--
+ let end=steps.length;while(end&&steps[end-1].tick>tick)end--
+ const done=end,all=s?[...steps.slice(Math.max(0,done-80),done),...goingIn(c,steps.slice(Math.max(0,done-12),done),s)]:steps;if(s)end=all.length
  for(let i=end-1;i>=0&&tick-all[i].tick<lasts+110;i--){
   const m=all[i],deep=depthAt(c,m.x,m.v),pool=smooth(.012,.10,deep),S=Math.max(0,m.speed),hind=m.limb%2===0,seed=rand(Math.imul(m.tick*13+m.limb*7+3,2654435761))
   seed();const own=seed(),side=m.limb<2?-1:1,put=(o:Partial<Cast>)=>{
@@ -59,7 +71,9 @@ export function castsOf(c:Course,all:readonly Impression[],tick:number):Cast[]{
    if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump;j--)jump=flightOf(c,all,j)
    if(jump){
     const u=8.7*(1-Math.exp(-1.2*Math.hypot(.5*jump.speed,jump.fall)/5.4))*(hind?.84:1)
-    put({y,u:u*(.6+.4*pool),carry:.80*jump.speed*(hind?.8:1),mass:(hind?.72:1)*pool*clip(u/4.6),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true,lens:!hind})
+    // From the tick in which the hoof broke the surface. The second forefoot is let down slowly once the first one stands.
+    const under=!hind&&s?s[0]===m.tick&&i>=all.length-2&&!steps.includes(m)?y-s[33]-s[49+4*m.limb]:deep:0
+    put({tick:m.tick-(hind?0:jump.after)-Math.round(120*Math.max(0,under)/jump.fall),seed:hind?own:rand(Math.imul(jump.off*13+m.limb*7+3,2654435761))(),y,u:u*(.6+.4*pool),carry:.80*jump.speed*(hind?.8:1),mass:(hind?.72:1)*pool*clip(u/4.6),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true,lens:!hind})
    }else{
     const go=clip((S-.7)/8.3),u=.85+.37*S
     put({y,u:u*(.55+.45*pool),carry:.62*S,mass:.44*go**1.15*pool*(hind?1:.86),opens:.07,life:.42+.17*u})
@@ -341,7 +355,7 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
  }
  return {world,shared,update(s:Float32Array,cam:number,run?:object){
   if(scene.userData.fall!==mine){inner=scene.userData.fall as Fall|undefined;scene.userData.fall=mine}
-  const found=castsOf(c,(run as Ride|undefined)?.contacts??[],s[0]),{on,drops:n,mist,sheets}=listed(found,low)
+  const found=castsOf(c,(run as Ride|undefined)?.contacts??[],s[0],s),{on,drops:n,mist,sheets}=listed(found,low)
   live=on.length>0;let wet=0,since=0,own=0
   let a=0,b=0
   for(let i=0;i<slots;i++){

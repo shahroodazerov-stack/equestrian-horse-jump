@@ -16,6 +16,7 @@
 //  on the neck still folded when the forefeet land: he props himself on both hands
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
+import {shapeAt} from './ride-shape'
 const {sin,cos,max,min,PI}=Math,dt=1/120
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((t-up)/down)
@@ -29,7 +30,10 @@ const springs={
  left:[34,.95],right:[34,.95],                  // what each hand holds
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
  perch:[7.5,.9],                                // up in the stirrups or down in the saddle, a third for each notch
- early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8] // what goes wrong at a fence
+ early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8], // what goes wrong at a fence
+ // What he does by himself, see ride-shape.ts. Every small correction of the hand stays out of it. Forward the shoulders go
+ // first and the hips come after them, down it is the other way round, and nobody stops dead where he wants to be.
+ room:[7.2,.60],leans:[9.5,.70],waits:[12,.72],grows:[8,.60],into:[4.8,.75]
 } as const
 type Part=keyof typeof springs
 const parts=Object.keys(springs) as Part[]
@@ -48,13 +52,15 @@ const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
 // upright seat, that looked like a choice: it stops, the seat falls on the cantle, and over the top the horse pulls him along.
 const lost=(w:number)=>ramp(-w,.80,1)
 const goes=(x:number)=>.8*ramp(x,-.07,.26)*(1-ramp(x,.66,.98)) // with the forehand that comes up, and not after it
-const over=(w:number,x:number)=>goes(x)-.17*ramp(-w,.45,.90)-.27*lost(w)*(1-ramp(x,.55,.85))+.45*ramp(w,.24,1)
+// left: seconds to the landing. His body in the riding may hang behind until shortly before it (from 33 on), and he sat bolt upright as the
+// first hoof came down. He has to have the horse again by then, so that goes by the time that he has left.
+const over=(w:number,x:number,left:number)=>goes(x)-.17*ramp(-w,.45,.90)-.27*lost(w)*ramp(left,.15,.40)+.45*ramp(w,.24,1)
 // At the landing the horse stops under him and his weight goes on ahead: he takes it in knees and
 // hands and opens up. Who lies on the neck there is .9 and more ahead.
 const lands=(w:number,since:number)=>w>0?w*(1-.42*(1-ramp(w,.70,1))*(1-ramp(since,.30,.80))):w
 export function trackAids(a:number[],s:Float32Array){
  if(!s[St.Aids])return
- const l=s[St.ReinL],r=s[St.ReinR],leg=s[St.Leg],x=s[19],air=x>=0,before=!a[ON],body=s[St.Aids]>1,w=!body?s[St.Weight]:air?over(s[St.Weight],x):lands(s[St.Weight],a[SINCE])
+ const l=s[St.ReinL],r=s[St.ReinR],leg=s[St.Leg],x=s[19],air=x>=0,before=!a[ON],body=s[St.Aids]>1,w=!body?s[St.Weight]:air?over(s[St.Weight],x,(1-x)*max(.4,s[43])):lands(s[St.Weight],a[SINCE])
  if(before){a[ON]=1;a[WAS_W]=w;a[WAS_L]=l;a[WAS_R]=r;a[WAS_LEG]=leg;a[TAP]=a[SINCE]=9;for(const k of parts)a[SPRINGS+2*parts.indexOf(k)]=k==='left'?l:k==='right'?r:k==='perch'?s[St.Perch]/3:0}
  // In the air the number has another meaning, and nobody moves because of that.
  if(body&&air===a[SINCE]>0)a[WAS_W]=w
@@ -73,7 +79,7 @@ export function trackAids(a:number[],s:Float32Array){
  if(!air)a[SINCE]=min(9,a[SINCE]+dt)
  const total=max(.4,s[43]),gap=air?max(0,right(x)-max(0,w)-.20):0
  // From 26 on the number says it itself. It comes at once and goes away as he gets hold of the horse again.
- if(air&&body)a[LATE]=max(lost(s[St.Weight]),a[LATE]-dt*(x>.5?2.6:.6));
+ if(air&&body)a[LATE]=max(lost(s[St.Weight])*ramp((1-x)*total,.10,.30),a[LATE]-dt*(x>.5?2.6:.6));
  else if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
  const near=!air&&s[6]>=3&&s[21]>0&&a[SINCE]>.5?1-ramp(s[21],4.5,8.5):0
  const to:Record<Part,number>={
@@ -83,7 +89,8 @@ export function trackAids(a:number[],s:Float32Array){
   // The push goes through him before the riding has counted it as a mistake. But whoever answers it
   // a sixth of a second later is right, and so he is let off as soon as his weight begins to go.
   behind:body?a[LATE]*(air?1:.8):air?clip(1.9*max(0,.8*ramp(x,.11,.32)-max(0,weight)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
-  prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0)
+  prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0),
+  ...shapeAt(s,a[SINCE],a[SPRINGS+2*parts.indexOf('into')])
  }
  parts.forEach((k,i)=>{
   const [quick,damped]=springs[k],p=SPRINGS+2*i

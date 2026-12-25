@@ -23,6 +23,8 @@ import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
 import {faceShadow,noShade} from './faces/face-shadow'
 import {faceOf,headsOf,lent} from './faces/kin'
+import {boneAll} from './faces/bone'
+import {hasFace} from './faces/meter'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {groomed,shareIn,readGroom,type Groom} from './people/groom'
 import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
@@ -71,6 +73,7 @@ export function loadRider(which:number){
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   for(const {scene} of [body,worn])scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
   const [head,{fit:cloth_,bones:model,tails:cut}]=[body,worn].map(g=>(g.parser.json as {extras:{fit:Build,bones:string[],tails?:Cut}}).extras),fit={...cloth_,...head.fit}
+  boneAll(which,name=>parts.get(name)?.geometry)
   // The irons hang on the boot in the model. In the game each has a joint of its own, so
   // that one can be lost. They are the second tone of the hardware, see hardware().
   // The skirts of the tailcoat count their joints from here on, so the two of the shoulders come after them.
@@ -159,7 +162,7 @@ export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3
 const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
 const WATCH=.074 // metres from the wrist to the middle of the stopwatch
 // How deep the skin folds beside the eyes when they laugh.
-const YEARS=[.85,.72,1,1.5,.60,.60]
+const YEARS=[1.05,1,1.2,1.5,.80,.85]
 // Where the lids meet on the outside, from the middle between the eyes.
 const cornerOf=({globe,face,eye_R,lidsR:[at,half,low]}:Build):P3=>{const r=globe*1.06,a=at+half;return [eye_R[0]-face[0]+r*Math.cos(a)*Math.cos(low),eye_R[1]-face[1]+r*Math.sin(low),eye_R[2]-face[2]+r*Math.sin(a)]}
 const LIFT=[0,0,.5,0,0,0],WIDE=shapes.indexOf('wide')
@@ -221,6 +224,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   // Whichever of the two is drawn first draws the shadow on the face for both.
   if(!plain&&!single)m.onBeforeRender=(r,scene,camera)=>{(dark??=faceShadow({skin:m,suit,head:at.Head,face:V(fit.face),moves,felt,shade})).draw(r,scene,camera)}
  }
+ hasFace(at.Head,fit.face,tone)
  if(!plain)root.add(groomed(groom,at.Head,at.Thorax,{root:brunette(hairTone),tip:brunette(tip),shine:gloss}))
  // Frames of the pose in which the clothes were made.
  const q=new T.Quaternion(),e=new T.Euler(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),t=new T.Vector3()

@@ -2,7 +2,7 @@
 // weekend, the order of start with you in the middle of it, how it stands, and
 // one sentence about what is just enough. Everything on it comes from weekend().
 // The buttons are those of the career, which also leads here with "weekend".
-import {counted,say,tr} from '../../content/text'
+import {counted,say,spelt,tr} from '../../content/text'
 import {places} from '../../content/season-plan'
 import * as K from '../career'
 import {on} from '../app/actions'
@@ -80,5 +80,5 @@ on('weekend',()=>{
  const c=app.disk.career,w=c&&weekend(c);if(!w)return
  const at=places[w.show.place]
  page('career','c-show')
- panel(w.city,'',`<div>${weekendSheet(w,{flag,time:at.land?minutes:seconds})}</div>`,w.entered?btn('c-ride',tr`Ride`,'primary'):btn('c-show',tr`Back to the show`,'primary'),true,tr`Back`,at.land?'land-'+at.land:String(at.site),'career show')
+ panel(spelt(w.city),'',`<div>${weekendSheet(w,{flag,time:at.land?minutes:seconds})}</div>`,w.entered?btn('c-ride',tr`Ride`,'primary'):btn('c-show',tr`Back to the show`,'primary'),true,tr`Back`,at.land?'land-'+at.land:String(at.site),'career show')
 })

@@ -8,6 +8,7 @@
 //   ready(c)           whose round that is and the time, or nothing yet
 //   play(c,done)       shows it, and then the page may go on
 //   splits(…)          their time at each fence, for the gap during your round
+//   leading(…)         the ride itself, for the picture of the two of you after it
 //   rest()             ends the search where it would cost the ride its thread
 //   waiting(c)         after your round: the one still to go who can change your place
 //   seen()             and now that one has been seen, or passed over
@@ -15,7 +16,7 @@ import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
 import * as K from '../../career'
 import {phaseEnd} from '../../contest'
-import {splitsIn,type Post} from '../../interface/splits'
+import {splitsTo,type Post} from '../../interface/splits'
 import {coreOf} from '../../riding-core'
 import {groundOf} from '../../ride/ground'
 import {versionFor} from '../riding'
@@ -85,10 +86,12 @@ export function waiting(c:K.Career):Open|undefined{
  return w.open||undefined
 }
 export function seen(){if(work)work.open=false}
-// The seconds at every fence of the ride that was found, so that they end on the time of
-// the sheet. Only for the round that was asked for: the same course and the same time.
+// The ride of the leader that was found. Only for the round that was asked for: the same course and
+// the same time.
+export function leading(course:Course,leader:{name:string,time:number}):Found|undefined{
+ const r=work?.lead;return !r?.found||r.name!==leader.name||r.job.want.time!==leader.time||r.job.course.id!==course.id||r.job.want.from!==undefined?undefined:r.found
+}
+// And the seconds at every fence of it.
 export function splits(course:Course,leader:{name:string,time:number}):Post[]|undefined{
- const r=work?.lead;if(!r?.found||r.name!==leader.name||r.job.want.time!==leader.time||r.job.course.id!==course.id||r.job.want.from!==undefined)return
- const {ride,stretch}=r.found,all=splitsIn(ride),cents=(t:number)=>Math.round(t*100)/100;let before=0
- return all.map((p,i)=>{const at=i===all.length-1?leader.time:cents(p.at*stretch),section=at-before;before=at;return {...p,at,section}})
+ const found=leading(course,leader);return found&&splitsTo(found.ride,found.stretch,leader.time)
 }
