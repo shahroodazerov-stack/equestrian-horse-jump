@@ -33,14 +33,15 @@ import {cameraman,type Optics} from './view/cameras'
 import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
+import {meet} from './view/auto'
 import {loadModels} from './view/load'
-import {letGo,warm} from './view/warm'
+import {letGo,settled,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement){
- const {r,gpu,software,backend}=await renderer(canvas)
+ const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
  picturesFor(r)
  const smooth=software
  // The camera that takes the picture. One is kept per quality tier.
@@ -163,19 +164,6 @@ export async function gameView(canvas:HTMLCanvasElement){
    sight=onlySeen(sc,land.key,tier.leafShade)
   })
  }
- // The pair in the water of a fence stands in other light than in the ring, so every shader
- // of horse and rider exists twice. The second set came with the first look at the water, two
- // seconds into the round: 23 shaders in one picture. Look at each water once beforehand.
- function mirrored(){
-  if(!reflection)return
-  const eye=new T.PerspectiveCamera(60,1,.1,60),middle=new T.Vector3(),{position}=actor.root,was=position.clone()
-  sc.traverse(o=>{
-   if(o.name!=='Open water'&&!o.userData.crossing||!(o as T.Mesh).isMesh)return
-   o.getWorldPosition(middle);eye.position.copy(middle).add({x:2.5,y:3,z:2.5} as T.Vector3);eye.lookAt(middle);position.copy(middle);actor.root.updateMatrixWorld()
-   reflection!.update(r,eye)
-  })
-  position.copy(was);actor.root.updateMatrixWorld();reflection.update(r,camera)
- }
  // Keep the shadow window on the same tick as the moving geometry,
  // including replays rendered through a custom inspection camera.
  function syncInstances(tick?:number){
@@ -230,7 +218,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
    // The loading screen is still up. On the processor alone every shader costs
    // a fifth of a second and nobody waits for those that may never come.
-   if(fresh&&!home){fresh=false;if(!software){trickle=warm(r,sc,camera);picture!.warm();mirrored()}}
+   if(fresh&&!home){fresh=false;if(!software){trickle=warm(r,sc,camera);picture!.warm();reflection?.warm(r);settled(r)}}
   }
  }
  // Another camera may take over the picture, or photograph a single pose

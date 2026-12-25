@@ -124,6 +124,7 @@ export function faceAt(faces:readonly Face[],x:number,y:number,z:number,out:numb
 const {PI,sin,cos,min,max,abs}=Math
 type Look={rays:Float32Array,room:Float32Array,sky:Float32Array}
 const W=48,H=24
+const basis=new Float64Array(9) // one for all rays, for this runs in every picture
 // The light from the sides and from above for a point in the ring. The walls are
 // where they are, and the sky is far away.
 export function harmonics(l:Look,half:T.Vector3,eye:T.Vector3,p:T.Vector3,out:T.Vector3[]){
@@ -135,7 +136,7 @@ export function harmonics(l:Look,half:T.Vector3,eye:T.Vector3,p:T.Vector3,out:T.
   const hx=qx+x*t,hy=p.y+y*t-eye.y,hz=qz+z*t,d=Math.hypot(hx,hy,hz)
   const a=Math.floor(((Math.atan2(hz,hx)/(2*PI)+.5)%1)*W),b=min(H-1,max(0,Math.floor((Math.asin(hy/d)/PI+.5)*H))),k=4*(b*W+min(W-1,a)),s=4*((i/W|0)+H/2)*W+4*(i%W)
   const open=1-min(1,l.room[k+3]),c0=(l.room[k]+open*l.sky[s])*w,c1=(l.room[k+1]+open*l.sky[s+1])*w,c2=(l.room[k+2]+open*l.sky[s+2])*w
-  const basis=[.282095,.488603*y,.488603*z,.488603*x,1.092548*x*y,1.092548*y*z,.315392*(3*z*z-1),1.092548*x*z,.546274*(x*x-y*y)]
+  basis[0]=.282095;basis[1]=.488603*y;basis[2]=.488603*z;basis[3]=.488603*x;basis[4]=1.092548*x*y;basis[5]=1.092548*y*z;basis[6]=.315392*(3*z*z-1);basis[7]=1.092548*x*z;basis[8]=.546274*(x*x-y*y)
   for(let q=0;q<9;q++){const v=out[q],f=basis[q];v.x+=c0*f;v.y+=c1*f;v.z+=c2*f}
  }
  return out

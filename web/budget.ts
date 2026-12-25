@@ -25,6 +25,9 @@ export class FrameBudget{
  private from=0      // and where it stood
  private idle=0      // fewer points did not help, the processor is what is late: until then no more of them
  private at=0
+ // Slow with the fewest points and the least detail, in looks of 21 pictures.
+ // Only prepareRide clears it, and Auto then builds a simpler picture (web/view/auto.ts).
+ worn=0
  level=0
  scale=1
  get part(){return parts[this.at]}
@@ -82,7 +85,7 @@ export class FrameBudget{
    let to=this.at+1;while(to<parts.length-1&&parts[to]>want)to++
    this.before=mid;this.from=this.at;this.points(to,ms);return
   }
-  if(this.level>=2)return
+  if(this.level>=2){if(mid>28&&!capped&&!this.soft)this.worn+=few/21;this.samples.length=0;return}
   this.level++;this.samples.length=this.missed.length=0;this.ready=ms+2750
   return this.change()
  }
