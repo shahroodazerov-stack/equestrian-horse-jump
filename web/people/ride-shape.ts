@@ -68,10 +68,18 @@ export const stays=(since:number)=>smooth((since-.20)/.20)*(1-smooth((since-.50)
 // That much he is folded then, in radians from the upright, and who is down there already does not go any deeper. The hips take
 // the smaller part. Added to what he does anyway it laid some of them on the neck after every fence.
 const FOLDS=.43
-export const foldsBy=(pelvis:number,chest:number)=>{const x=FOLDS-.42*pelvis-.58*chest;return .5*(x+hypot(x,.10))}
+export const foldsBy=(pelvis:number,chest:number,more=0)=>{const x=FOLDS+more-.42*pelvis-.58*chest;return .5*(x+hypot(x,.10))}
+// He waits for the ground with the hip closed. The fold over the fence was gone before the first hoof was down, and for two tenths of a
+// second he stood there on straight arms like somebody on a ladder. arc: over the fence, undefined on the ground. Together with stays:
+// from the way down to the third stride there is no gap in it.
+// In a double the next jump comes before he has let go of the last one.
+const goes_=(since:number)=>since<0||since>1.1?0:1-smooth((since-.50)/.58),dives=(since:number)=>1-smooth(since/.30)
+export const closes=(since:number,arc?:number)=>arc===undefined?goes_(since):max(goes_(since)*(1-smooth(arc/.2)),smooth((arc-.52)/.30))
+// How much deeper than after the landing, in radians: the horse goes downhill under him.
+export const waitsBy=(since:number,arc?:number)=>.36*(arc===undefined?dives(since):max(dives(since),smooth(arc/.4)))
 // His weight goes down into the heel as the horse comes down, and the lower leg stays in front of it. arc: over the fence.
-const down_=(since:number)=>(.55+.45*smooth(since/.12))*(1-smooth((since-.26)/.55))
-export const heels=(since:number,arc?:number)=>arc===undefined?down_(since):down_(since)*(1-smooth(arc/.3))+.55*smooth((arc-.72)/.28)
+const down_=(since:number)=>(.90+.10*smooth(since/.12))*(1-smooth((since-.26)/.55))
+export const heels=(since:number,arc?:number)=>arc===undefined?down_(since):down_(since)*(1-smooth(arc/.3))+.90*smooth((arc-.62)/.33)
 
 // ---- What the stride does to him -----------------------------------------------------
 // A body is not a stick on a saddle. The saddle pushes the hips, the hips push the back and the back pushes the head, and each
