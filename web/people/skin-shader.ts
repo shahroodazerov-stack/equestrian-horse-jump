@@ -117,15 +117,9 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
  {float held_=smoothstep(.80,.50,color.b)*smoothstep(-.022,-.036,body.y)*smoothstep(-.108,-.096,body.y)*smoothstep(.036,.043,abs(body.z))*step(.5,color.a);transformed+=faceWay*(1.-.7*held_);}
  // The chin strap stays where it is when the cheek slides under it. The shade that is drawn on the skin for it does not count then.
  slid_=smoothstep(.0006,.0026,length(faceWay))*smoothstep(-.030,-.045,body.y)*smoothstep(.034,.042,abs(body.z));
- // The inside of the cheeks keeps clear of the back teeth, but in a wide smile it must not come out through the cheek.
- if(color.a<.15&&body.y<-.040&&body.y>-.095)transformed.z+=sign(body.z)*.010*smoothstep(.016,.008,body.x)*smoothstep(.008,.016,abs(body.z))*(1.-clamp(.6*(faceNow[1].w+faceNow[2].x)+.6*faceNow[3].w,0.,1.)*smoothstep(.022,.034,abs(body.z)));
- // A hollow cheek is thin: what lies inside goes further in as soon as the smile stretches it.
- if(color.a<.15)transformed.z-=sign(body.z)*.0105*clamp(.8*(faceNow[1].w+faceNow[2].x)+faceNow[3].w,0.,1.)*smoothstep(.016,.028,abs(body.z));
  at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;
  // Teeth, gums and tongue: alpha .3, red the enamel, green how open the mouth lets them lie.
- if(color.a>.15&&color.a<.5){under_=-1.-color.r;round_=color.g*mix(.10,1.,clamp(3.*faceNow[2].y+1.6*faceNow[3].w+faceNow[3].z+.7*max(faceNow[1].w,faceNow[2].x),0.,1.));meat_=1.;
-  // A smile widens the lips more than the row behind them. It follows a little, so that the far corner is no hole.
-  float w_=clamp(.45*(faceNow[1].w+faceNow[2].x)+.6*faceNow[3].w,0.,1.)*smoothstep(.009,.023,abs(body.z));transformed+=w_*vec3(.0048,0.,sign(body.z)*.0038);}`)
+ if(color.a>.15&&color.a<.5){under_=-1.-color.r;round_=color.g*mix(.10,1.,clamp(3.*faceNow[2].y+1.6*faceNow[3].w+faceNow[3].z+.7*max(faceNow[1].w,faceNow[2].x),0.,1.));meat_=1.;}`)
   shader.fragmentShader='varying vec3 body;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
    .replace('#include <map_fragment>',`
@@ -137,7 +131,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
     // Brown pigment takes blue first, blood takes green. Deep skin shows its
     // blood less and its lips keep more brown.
-    vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
+    vec3 brown_=vec3(.36,.58,.86)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
     vec3 lips=mix(vec3(.34,.82,.64),vec3(.06,.24,.16),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
     albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
@@ -151,7 +145,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      float u_=smoothstep(-.012,-.028,body.x)*smoothstep(.040,.050,abs(body.z))*smoothstep(-.082,-.072,body.y);u_=max(u_,smoothstep(-.10,-.115,body.x)*smoothstep(-.082,-.072,body.y));open2_=max(open2_,.42*u_);}
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
-    if(under_<-.5){open2_=clamp(round_,.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.36,.115,.10),vec3(.22,.075,.055),deep),vec3(.50,.435,.335),-1.-under_);}
+    if(under_<-.5){open2_=clamp(round_,.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.36,.115,.10),vec3(.22,.075,.055),deep),vec3(.57,.515,.42),-1.-under_);}
     albedo_=clamp(albedo_,0.,.92);
     // Lids are thin and pale brown. In the shade of the peak their colour would add up to orange.
     albedo_=mix(albedo_,vec3(dot(albedo_,vec3(.35,.50,.15)))*vec3(1.16,.98,.84),.42*lid_*(1.-deep));

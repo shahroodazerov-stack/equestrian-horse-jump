@@ -130,7 +130,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      // What enters by the clear front gathers in the iris.
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
-     reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*1.7*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
+     reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
      reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95;}`)

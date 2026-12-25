@@ -17,7 +17,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crowd as C, crowd_near as N, cast_cloth, cast_hair
 from crowd import Closet, Library, Person, hexa, linear, noise, srgb, unit
-from human import Human, about, axis, normals, skin
+from human import Human, about, axis, normals, skin, triangles
 from scipy.spatial import cKDTree
 from crowd_near import BONES, UP, CLOTH, SKIN, HAIRY, LEATHER, EYE, THING, tracer, sample
 
@@ -58,7 +58,7 @@ FACES = dict(
                warm=M_(mouthSmile=.42, cheekSquint=.40, eyeSquint=.22, mouthDimple=.25), cold=[*M_(mouthPress=.7, browDown=.35, eyeSquint=.15), ('mouthShrugLower', .25)], hurt=[('browInnerUp', .8), ('jawOpen', .10), *M_(eyeWide=.35, mouthFrown=.45, mouthStretch=.2)], blink=M_(eyeBlink=1.)),
     hanneke=dict(joy=[*M_(mouthSmile=.55, cheekSquint=.8, eyeSquint=.55, mouthDimple=.3), ('jawOpen', .03)], worry=[('browInnerUp', .75), *M_(browDown=.45, mouthPress=.5, mouthFrown=.25)],
                  warm=M_(cheekSquint=.62, eyeSquint=.42, mouthSmile=.10), cold=[*M_(mouthPress=.6, eyeSquint=.12, browOuterUp=.12), ('mouthShrugLower', .2)], hurt=[('browInnerUp', .55), ('jawOpen', .07), *M_(eyeWide=.30, mouthFrown=.30)], blink=M_(eyeBlink=1.)),
-    philippa=dict(joy=[*M_(mouthSmile=1.05, cheekSquint=.95, eyeSquint=.55, mouthDimple=.35, mouthUpperUp=.55, browOuterUp=.25), ('jawOpen', .20)], worry=[('browInnerUp', 1.), *M_(browDown=.25, mouthPress=.45, mouthFrown=.30)], warm=M_(mouthSmile=.55, cheekSquint=.60, eyeSquint=.32, mouthDimple=.15), cold=[*M_(mouthPress=.8, eyeSquint=.25, browDown=.45, mouthFrown=.22), ('mouthShrugLower', .25)],
+    philippa=dict(joy=[*M_(mouthSmile=.95, cheekSquint=.60, eyeSquint=.50, mouthDimple=.35, mouthUpperUp=.55, browOuterUp=.25), ('jawOpen', .20)], worry=[('browInnerUp', 1.), *M_(browDown=.25, mouthPress=.45, mouthFrown=.30)], warm=M_(mouthSmile=.55, cheekSquint=.60, eyeSquint=.32, mouthDimple=.15), cold=[*M_(mouthPress=.8, eyeSquint=.25, browDown=.45, mouthFrown=.22), ('mouthShrugLower', .25)],
                   hurt=[('browInnerUp', .9), ('mouthShrugLower', .35), *M_(mouthPress=.35, mouthFrown=.60, eyeWide=.12)], blink=M_(eyeBlink=1.)))
 MOODS = ('joy', 'worry', 'warm', 'cold', 'hurt', 'blink')
 
@@ -97,7 +97,7 @@ def tall_as(lib, body, tall):
 
 
 def person(who, shop):
-    s = {**WHO[who]}; s['body'] = tall_as(shop[0], s['body'], s.pop('tall')); s.update(glasses=None, act='hang', yaw=0., paper=0); p = Star(*shop, s, who); p.elbows = .27; names = N.names_of(p); N.tailor(p, names); return p, names, s
+    s = {**WHO[who]}; s['body'] = {**tall_as(shop[0], s['body'], s.pop('tall')), 'head': who}; s.update(glasses=None, act='hang', yaw=0., paper=0); p = Star(*shop, s, who); p.elbows = .27; names = N.names_of(p); N.tailor(p, names); return p, names, s
 
 
 def sleeveless(p, c):
@@ -229,9 +229,17 @@ def lum(a): return a @ C.LUM
 def toward(z, m, colour, k): z.rgb[m] = z.rgb[m] * (1 - k[:, None]) + np.asarray(colour) * k[:, None]
 
 
+def was_(p, at, eye):
+    """Where a place on the skin lay on the figure before it got a head of its own, seen from the eyes. The
+    lines and colours below were drawn there, so they come to lie at the same nose and the same mouth."""
+    if not hasattr(p, 'plain'):
+        k = {a: b for a, b in p.spec['body'].items() if a != 'head'}; o = Human(p.lib, **k); e = (o.joint('joint-l-eye') + o.joint('joint-r-eye')) / 2; u = np.unique(p.lib.faces[p.lib.group == 'body']); p.plain = cKDTree(p.h.v[u]), (o.v[u] - e) - (p.h.v[u] - eye)
+    t, d = p.plain; w, j = t.query(at, k=4); w = 1 / (w + .0005) ** 2; w /= w.sum(1, keepdims=True); return at - eye + (d[j] * w[..., None]).sum(1)
+
+
 def flesh(z, p, hi, who, eye):
     """Skin: lines that are really there, pores, what sun and wind have done, and hair on it."""
-    m = np.nonzero(z.name == 'skin')[0]; at = z.at[m]; q = at - eye; head = at[:, 1] > p.rest['neck_01'][1]; old = who == 'hanneke'; L = lum(z.rgb[m]); g = np.zeros(len(z.a)); g[m] = L; fine, wide = z.soft(np.where(z.name == 'skin', g, 0), 1.0)[m], z.soft(np.where(z.name == 'skin', g, 0), 9.)[m]; line = np.clip(fine / np.maximum(wide, 1e-3) - 1, -.5, .25); ll = np.vstack(N.lipline(p)); lip = cKDTree(ll).query(at)[0]; lips = 1 - ramp(lip, .003, .0065)
+    m = np.nonzero(z.name == 'skin')[0]; at = z.at[m]; q = was_(p, at, eye); head = at[:, 1] > p.rest['neck_01'][1]; old = who == 'hanneke'; L = lum(z.rgb[m]); g = np.zeros(len(z.a)); g[m] = L; fine, wide = z.soft(np.where(z.name == 'skin', g, 0), 1.0)[m], z.soft(np.where(z.name == 'skin', g, 0), 9.)[m]; line = np.clip(fine / np.maximum(wide, 1e-3) - 1, -.5, .25); ll = np.vstack(N.lipline(p)); lip = cKDTree(ll).query(at)[0]; lips = 1 - ramp(lip, .003, .0065)
     face = head * ramp(q[:, 0], -.09, -.04)
     z.h[m] += line * (.0030 if old else .0016) * (1 - lips * .5); z.rgb[m] *= (1 + line * (.9 if old else .5) * face)[:, None]
     z.h[m] += (.000035 * noise(at * 900, 41) + .00003 * noise(at * 1700, 42)) * (1 + face); z.rough[m] = (.63 if who == 'philippa' else .54) - .08 * near(q, np.array([.02, -.02, 0]), .05) + .05 * noise(at * 160, 43) - .10 * lips
@@ -402,7 +410,16 @@ def mouth(z, p, who, moves):
         for zz in np.linspace(-1, 1, 9): P.append([front - deep - .026 * zz * zz, m[1] + dy - (.0030 * (1 - zz * zz) if r == 1 else 0), m[2] + zz * wide]); uv.append([3 + 190 * (zz + 1) / 2, y0 + (1, 48, H - 3)[r]]); M.append(drop * k)
     for r in range(2):
         for c in range(8): a = r * 9 + c; F += [[a, a + 1, a + 10], [a, a + 10, a + 9]]
-    z.add(P, F, uv, 'head', EYE, n=[1, 0, 0], M=np.array(M))
+    z.add(P, F, uv, 'head', EYE, n=[1, 0, 0], M=np.array(M), thing=8)
+    # Near by, the teeth, gums and tongue of the scanned head: what can be seen between the lips.
+    worn, all_, F, part_, o = p.h.worn, [], [], [], 0; still, parts = worn.inside(); moved = [worn.inside(dict(FACES[who][k]))[0] for k in MOODS]
+    for i, name in enumerate(('M_Teeth', 'M_GumsTongue')):
+        f = triangles(parts[name]); f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; c = still[f].mean(1) - p.root; f = f[(c[:, 0] > front - (.030 if i == 0 else .040)) & ((normals(still, f)[f].mean(1)[:, 0] > -.25) if i == 0 else True)]
+        u, g = np.unique(f, return_inverse=True); g = g.reshape(f.shape); v = still[u] - p.root; g = N.shorten([(v, g, normals(v, g), [.004] * 3, (1100, 420)[i], 0)])[0]; k = np.unique(g); g = np.searchsorted(k, g); u = u[k]; all_.append(u); F.append(g + o); part_ += [i] * len(u); o += len(u)
+    u, F, part_ = np.concatenate(all_), np.vstack(F), np.array(part_); P = still[u] - p.root; M = np.stack([m[u] - still[u] for m in moved], 1); dark = np.clip((front - .004 - P[:, 0]) / .026, 0, 1); x0, wide_ = 440, 24
+    xx, yy = np.meshgrid(np.arange(wide_), np.arange(H)); deep = (yy / H)[..., None]; pink = np.array([.33, .095, .085]) * (1 - .93 * deep ** .8); bone = np.array([.44, .385, .29] if who == 'tomek' else [.42, .36, .265] if who == 'hanneke' else [.50, .45, .36]) * (1 - .95 * deep ** .8)
+    for i, c in enumerate((bone, pink)): z.c[y0:y0 + H, x0 + i * wide_:x0 + (i + 1) * wide_, :3] = srgb(np.broadcast_to(c, (H, wide_, 3))); z.c[y0:y0 + H, x0 + i * wide_:x0 + (i + 1) * wide_, 3] = 1; z.s[y0:y0 + H, x0 + i * wide_:x0 + (i + 1) * wide_, :3] = .5; z.s[y0:y0 + H, x0 + i * wide_:x0 + (i + 1) * wide_, 3] = (.24, .30)[i]
+    z.add(P, F, np.stack([x0 + wide_ * (part_ + .5), y0 + 2 + (H - 5) * dark], 1), 'head', EYE, n=normals(P, F), M=M, thing=9)
 
 
 def lashes(z, hi, moves, own_all, lower, dye_, dense=1.25):
@@ -500,7 +517,7 @@ def build(who, shop, work):
     import time, xatlas
     t0 = time.time(); tick = lambda s: print(f'  {who} {s} {time.time() - t0:.0f} s', flush=True); lib, closet = shop; p, names, s = person(who, shop); hi = shapes(p, names, who, work); rest, h = p.rest, p.h; head_y = rest['neck_01'][1]; eye = (p.J('l-eye') + p.J('r-eye')) / 2; p.scalp = cast_hair.Scalp(p, who, eye); tick('sewn')
     solid = [q for q in hi if not q['alpha']]; join = lambda l: (np.vstack([q['v'] for q in l]), np.vstack([q['f'] + o for q, o in zip(l, np.cumsum([0] + [len(q['v']) for q in l]))])); everything = tracer(*join(solid)); worn = tracer(*join([q for q in solid if q['name'] not in N.HAIR]))
-    S = np.array([[0., 0, 1], [0, 1, 0], [-1, 0, 0]]) * .1; body_moves = np.stack([sum(lib.target('faceunits/' + n) * w for n, w in FACES[who][k]) @ S.T for k in MOODS]); sk = names.index('skin'); own = cKDTree(h.v).query(p.parts[sk]['v'])[1]; moves = body_moves[:, own]
+    body_moves = np.stack([h.worn.way(dict(FACES[who][k])) for k in MOODS]); sk = names.index('skin'); own = cKDTree(h.v).query(p.parts[sk]['v'])[1]; moves = body_moves[:, own]
     lower = np.zeros((26, len(lib.bones)))
     for a, b in enumerate(lib.bones):
         c = N.bone_of(b)

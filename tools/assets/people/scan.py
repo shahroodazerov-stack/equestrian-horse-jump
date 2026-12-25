@@ -80,15 +80,19 @@ class Scan:
 
 
 class Worn:
-    """One scanned head on one figure. v and raw of the figure are changed, nothing else is."""
-    def __init__(self, scan, h, c, neck=(-.128, -.062)):
+    """One scanned head on one figure. v and raw of the figure are changed, nothing else is. Who wears
+    no helmet takes the whole head."""
+    def __init__(self, scan, h, c, neck=(-.105, -.055), whole=False, aged=0.):
         self.scan = scan; k = scan.k; old = h.v[k]; own, full = scan.person(c); lib = h.lib; E = (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2; self.E0 = E
         # It sits where the old skull sat: the crown and the ears decide, the face has its say.
         fine = scan.M @ old - E; w = scan.w ** 2 * np.where(fine[:, 1] > .03, 3., 1.) * (fine[:, 1] > -.12); self.k, self.R, self.o = similar(scan.on(full), fine + E, w)
         new = self.put(own); r = old - E; collar = r[:, 1] + .55 * np.clip(r[:, 0] + .160, 0, 1)
         # The helmet is built on the crown and the collar on the neck. Both stay as they were.
-        b = (1 - smooth(r[:, 1], .046, .084)) * smooth(collar, *neck); self.b = np.zeros(len(h.v)); self.b[k] = b
+        b = (1 if whole else 1 - smooth(r[:, 1], .046, .084)) * smooth(collar, *neck); self.b = np.zeros(len(h.v)); self.b[k] = b
         self.full = self.put(full); v = h.v.copy(); v[k] = old + (new - old) * b[:, None]
+        if aged:
+            # Few of the scanned were old. What sinks and hangs after sixty comes from the figure, everywhere but at the lids.
+            a, y = (type(h)(lib, age=t, **h.kind).v[k] for t in (.95, .5)); at = np.linalg.norm(r - np.sign(r[:, 2:]) * [0, 0, .031], axis=1); s, R, o = similar(y, a, w0 := np.exp(-((r - [0, -.03, 0]) ** 2).sum(1) / .09 ** 2)); v[k] += aged * (a - (s * y @ R.T + o)) * (b * smooth(at, .015, .032) * np.minimum(1, 1.6 * w0))[:, None]
         h.set(v); self.h = h
         # The ball that shows between the lids of the model: the helpers that carry our eye take its middle
         # and its size, measured the way dress.py measures them. The joints go along.

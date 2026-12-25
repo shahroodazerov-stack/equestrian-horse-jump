@@ -22,9 +22,9 @@ LUMBAR, THORAX = .14, .31
 
 
 # Length of the lashes, drawing of the brow, number and length of its hairs.
-LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=820, browlen=.0070, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=860, browlen=.0068, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=820, browlen=.0070, thin=.0031),
+LOOKS = dict(elena=dict(lash=.0071, brow=1, hairs=620, browlen=.0070, thin=.0029), marcus=dict(lash=.0047, brow=12, hairs=700, browlen=.0068, thin=.0040), marta=dict(lash=.0068, brow=10, hairs=560, browlen=.0070, thin=.0031),
              # The three of the career. beard: hairs of a full beard kept short. curls: locks that the plait has let go.
-             halvard=dict(lash=.0052, brow=9, hairs=900, browlen=.0086, thin=.0044, beard=8200), luana=dict(lash=.0086, brow=3, hairs=900, browlen=.0066, thin=.0036, plait=1, curls=46), valentin=dict(lash=.0064, brow=4, hairs=780, browlen=.0064, thin=.0030))
+             halvard=dict(lash=.0044, brow=9, hairs=760, browlen=.0086, thin=.0044, beard=8200), luana=dict(lash=.0077, brow=3, hairs=700, browlen=.0066, thin=.0036, plait=1, curls=46), valentin=dict(lash=.0050, brow=4, hairs=640, browlen=.0064, thin=.0030))
 # What the coat does at the shoulder: how far the seam comes in, how much of the sleeve goes. Below nought it was bought too wide.
 SHOULDERS = dict(elena=(.007, .07), marcus=(.027, .17), marta=(.008, .08), halvard=(.020, .10), luana=(-.013, -.07), valentin=(.030, .18))
 # How firmly the left and the right hand hold the rein.
@@ -930,7 +930,7 @@ class Outfit(Wardrobe):
                 c = img[np.clip(((1 - t[..., 1]) * H).astype(int), 0, H - 1), np.clip((t[..., 0] * W_).astype(int), 0, W_ - 1)]; white[f] = np.clip((c[..., 1] / np.maximum(c[..., 0], 1) - .62) / .2, 0, 1)
             k, i = np.unique(f, return_inverse=True); p = v[k]; f = i.reshape(f.shape); n = normals(p, f); w = white[k]
             # Dark towards the back and the sides. The arch of the teeth, seen from its middle.
-            open_ = (.10 + .90 * ramp(p[:, 0] - 9. * p[:, 2] ** 2, -.020, .017)) * (.55 + .45 * np.clip(n[:, 0], 0, 1)); open_ *= .40 if tongue else .60 + .40 * w; open_ = open_ ** (1. if tongue else .7)
+            deep_ = np.maximum(V[:n_, 0].max() - p[:, 0] + 9. * p[:, 2] ** 2, 0); open_ = (.06 + .94 * np.exp(-(deep_ / .017) ** 1.5) if self.F.worn else .10 + .90 * ramp(p[:, 0] - 9. * p[:, 2] ** 2, -.020, .017)) * (.55 + .45 * np.clip(n[:, 0], 0, 1)); open_ *= .40 if tongue else .60 + .40 * w; open_ = open_ ** (1. if tongue else .7)
             M = self.mats['head'][:3, :3]; R = np.zeros((len(p), len(BONES))); R[:, K['Head']] = 1
             self.add('skin', self.head(p + E), f, R, np.full((len(p), 2), .002), p, np.stack([w, open_, open_, np.full(len(p), .3)], 1), n=n @ M.T); self.parts['skin'][-1]['bent'] = n @ M.T
             print('mouth', folder.split('/')[-1], len(p), len(f), 'enamel', w.mean().round(2))
@@ -1063,7 +1063,7 @@ class Outfit(Wardrobe):
             for i in range(1, K):
                 g = ang - np.radians(22) * i / K; d = np.stack([0 * g, np.sin(g), np.cos(g) * k], 1); d -= nn * (d * nn).sum(1, keepdims=True); x = x + unit(d) * (long / (K - 1))[:, None]
                 x, nn, *_ = self.head_rest.near(x); path.append(x + nn * (.0002 + .0009 * np.sin(np.pi * i / (K - 1) * .75))[..., None])
-            self.hairs(np.stack(path, 1), np.full(n, .000052) * rng.uniform(.7, 1.3, n), 0., [('Head', n)], rng.random(n)); self.browat = getattr(self, 'browat', []) + [np.c_[path[1] - E, path[-1] - E]]
+            self.hairs(np.stack(path, 1), np.full(n, .000044) * rng.uniform(.6, 1.35, n), 0., [('Head', n)], rng.random(n)); self.browat = getattr(self, 'browat', []) + [np.c_[path[1] - E, path[-1] - E]]
 
     def helmet(self):
         """A show helmet: a satin dome, a raised centre strip, an intake with a grille in it, slots, a slim
@@ -1175,7 +1175,7 @@ class Outfit(Wardrobe):
     def harness(self, c, rim, ph, W):
         S = self.head_rest; E = (self.E[0] + self.E[1]) / 2
         J = self.J; jaw = J('jaw') if 'joint-jaw' in self.lib.cubes else E - [.02, .08, 0]
-        chin = S.v[(abs(S.v[:, 2]) < .004) & (S.v[:, 0] > E[0] - .02) & (S.v[:, 1] > E[1] - .135)]; low = chin[np.argmin(chin[:, 1] - .3 * chin[:, 0] * 0)]
+        chin = S.v[(abs(S.v[:, 2]) < .004) & (S.v[:, 0] > E[0] - .02) & (S.v[:, 1] > E[1] - .150)]; low = chin[np.argmin(chin[:, 1] - .75 * chin[:, 0])]
         # Under the jaw, a third of the way from throat to chin.
         ear = S.v[np.argmax(S.v[:, 2] * (abs(S.v[:, 1] - E[1]) < .05))]
         def lay(pts, n=40, lift=.0006, soft=1.2):
