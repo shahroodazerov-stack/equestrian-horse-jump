@@ -57,7 +57,7 @@ type Foot={at:Vector3,flex:number,yaw:number}
 // So many metres of the barn are in the picture. In a wide window he stands right of the
 // words, in a tall one over them.
 export function lensFor(w:number,h:number):Lens{
- const a=w/h,tall=max(0,min(1,(1.25-a)/.55)),high=max(2.72,(2.30+.55*(1-tall))/a),to=out(bearing-90).multiplyScalar((1-tall)*.14*high*a).setY(1.13-high*(.02+.075*tall))
+ const a=w/h,tall=max(0,min(1,(1.25-a)/.55)),high=max(2.86,(2.30+.55*(1-tall))/a),to=out(bearing-90).multiplyScalar((1-tall)*.14*high*a).setY(1.13-high*(.02+.075*tall))
  return {to,from:to.clone().addScaledVector(out(bearing,rise),far),fov:2*Math.atan(high/2/far)/rad,open:.030,bright:1.12}
 }
 // Black drinks the light and white throws it back.
@@ -72,11 +72,12 @@ export function develop(g:Grown):Promise<Pair|undefined>{
  if(job?.key===key)return job.done
  if(!able())return Promise.resolve(undefined)
  stop();const j:NonNullable<typeof job>={key,off:false,done:Promise.resolve(undefined)};job=j
- return j.done=take(g,j).catch(e=>{console.error(e);failed=true;return undefined}).then(p=>{if(job===j)stop();return p})
+ return j.done=take(g,j).catch(e=>{if(!j.off){console.error(e);failed=true}return undefined}).then(p=>{if(job===j)stop();return p})
 }
 async function take(g:Grown,j:NonNullable<typeof job>):Promise<Pair|undefined>{
- // The photographer of the last round goes first, and the page is on the display by then.
- do{await frame();await new Promise(r=>setTimeout(r,60));if(j.off)return}while(photographer.left||document.hidden||!hidden())
+ // The page is on the display by then. The photographer of the last round goes first, but he
+ // works behind the pages of the career only.
+ do{await frame();await new Promise(r=>setTimeout(r,60));if(j.off)return}while(document.hidden||!hidden()||photographer.left&&app.screen==='career')
  const v=app.view,soft=v.software,sharp=min(2,max(v.scale,min(devicePixelRatio,2400/innerWidth)))
  if(!soft&&sharp>v.scale){j.scale=v.scale;v.resize(sharp)}
  const set=await stage(v.r,v.models(),app.idle,{low:low(),rich:true,software:soft});if(j.off){set.dispose();return}
