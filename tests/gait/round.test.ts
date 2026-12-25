@@ -5,9 +5,11 @@
 import assert from 'node:assert/strict'
 import {ridden} from '../../tools/shoot/scripted'
 import {seen,type Line} from '../../tools/gait/body'
+import {Happens} from '../../content/ride-events'
 import {empty} from '../../web/sim'
 
-const run=ridden({rider:'good',seed:1,site:5,tall:160}),s=run.s,times:{tick:number,what:string}[]=[]
+// The good rider of today never loses the canter by himself, so he is made to.
+const run=ridden({rider:'good',seed:1,site:5,tall:160,drops:7}),s=run.s,times:{tick:number,what:string}[]=[]
 let gait=0,wish=0,flow=0,faults=0
 run.seek(0)
 for(let t=1;t<run.rec.ticks;t++){
@@ -24,6 +26,8 @@ for(const {tick,what} of times){
  for(let i=2;i<l.length;i++){
   // The touch of a landing is a blow and belongs to tests/jump.
   if(l.slice(Math.max(0,i-5),i+1).some(q=>q.air>=0))continue
+  // So does the first third of a second after it, in which the croup comes down with the whole weight, when it is there that a rail falls.
+  if(what==='a rail falls'&&run.rec.events.some(e=>e.type===Happens.Landing&&l[i].tick>=e.tick&&l[i].tick<e.tick+40))continue
   watched++;for(const k of Object.keys(most) as (keyof typeof most)[]){const by=Math.abs(l[i][k]-2*l[i-1][k]+l[i-2][k]);if(!(worst[k]?.by>by))worst[k]={by,at:`${what}, tick ${l[i-1].tick}`}}
  }
 }
