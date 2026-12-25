@@ -40,15 +40,17 @@ export type Wish={
  // How far, and how tight he can turn after so many metres.
  long:number,tight:(d:number)=>number,
  // Metres to each side that he would like to have, and those below which nobody rides.
- like:number,least:number}
+ like:number,least:number,
+ // How much tighter than the bends above all of them are.
+ sharp?:number}
 // The best ways, of which no two end near each other.
 export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1):Way[]{
- let list:State[]=[{x,y,a,k:4,cost:0}]
+ let list:State[]=[{x,y,a,k:4,cost:0}];const much=w.sharp??1
  const layers=round(w.long/step/piece)
  for(let n=0;n<layers;n++){
   const next=new Map<number,State>(),sharp=w.tight(n*piece*step)*1.001
   for(const s of list)for(let k=max(0,s.k-2);k<=min(8,s.k+2);k++){
-   const bend=bends[k];if(abs(bend)>sharp&&abs(k-4)>=abs(s.k-4))continue
+   const bend=bends[k]*much;if(abs(bend)>sharp&&abs(k-4)>=abs(s.k-4))continue
    let {x,y,a,cost}=s
    cost+=.05*abs(k-s.k)+26*bend*bend
    for(let i=0;i<piece;i++){
@@ -71,13 +73,21 @@ export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1):Way[]{
   ends.push(s)
   const chain:State[]=[];for(let q:State|undefined=s;q;q=q.from)chain.unshift(q)
   const path:P[]=[[x,y]];let room=99
-  for(let i=1;i<chain.length;i++){let {x,y,a}=chain[i-1];for(let j=0;j<piece;j++){a+=bends[chain[i].k]*step;x+=sin(a)*step;y+=cos(a)*step;path.push([x,y]);room=min(room,free(x,y))}}
+  for(let i=1;i<chain.length;i++){let {x,y,a}=chain[i-1];for(let j=0;j<piece;j++){a+=bends[chain[i].k]*much*step;x+=sin(a)*step;y+=cos(a)*step;path.push([x,y]);room=min(room,free(x,y))}}
   out.push({path,room,cost:s.cost})
  }
  return out
 }
 // After the finish. The boards are fourteen metres behind it, so he turns at once.
 export const home:Wish={long:42,tight:d=>d<1?1/15:d<2.5?1/10:1/7.4,like:2.4,least:.9}
+// In a narrow hall a finish may lie eleven metres before the boards. There he is taken back at
+// once and comes round in less than six metres.
+const short:Wish={...home,tight:d=>d<1?1/12:d<2?1/8:1/5.8,like:2,sharp:7.4/5.8}
+// `wide` is what he may leave the way by, and `tight` says that it is the short one.
+export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:Way[],tight:boolean}{
+ const near=(x:number,y:number)=>free(x,y)-wide,list=ways(near,x,y,a,home,many);if(list[0].room+wide>home.least)return {list,tight:false}
+ const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room;return {list:tight?other:list,tight}
+}
 
 // --- The lane --------------------------------------------------------------------
 // Along a long side with the middle of the ring on the left hand, for the lap of
@@ -120,7 +130,7 @@ export function lane(free:Free,side:Side):Lane{
 // Two metres on each side of the way out of the finish and of the lap of honour.
 export function tracks(c:Course):{at:P,half:number}[]{
  const f=c.g.at(-1);if(!f||f.k)return []
- const boxes=borderSpots(c).flatMap(({g,x,v})=>[-.65,0,.65].map(d=>({x:x+d*g.d[1],z:-v+d*g.d[0],r:.7}))),plain=chart(c,boxes),[out]=ways(plain,f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1]),home)
+ const boxes=borderSpots(c).flatMap(({g,x,v})=>[-.65,0,.65].map(d=>({x:x+d*g.d[1],z:-v+d*g.d[0],r:.7}))),plain=chart(c,boxes),[out]=after(plain,f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1])).list
  const every=(way:readonly P[],half:number)=>way.filter((_,i)=>i%2===0).map(at=>({at,half}))
  return [...every(out.path,2.3),...([1,-1] as const).flatMap(s=>every(lane(plain,s).way,1.9))]
 }
