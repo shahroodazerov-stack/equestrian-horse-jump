@@ -40,6 +40,8 @@
 .race .beat .run:before{top:0}.race .beat .run:after{bottom:0}
 .race .beat b{display:grid;align-items:center;padding:0 .7em;background:var(--red);font-weight:760}
 .race .beat b:empty{display:none}
+.race .beat.runs :is(.key,.run){display:none}
+.race .beat.runs b{background:#fff;color:#0b0c0d}
 .race .beat.met .run{background:var(--lead)}
 /* Between them: how far each of the two has come. */
 .race .middle{position:absolute;left:50%;top:0;bottom:0;width:.5em;margin-left:-.25em;background:#0b0c0d}

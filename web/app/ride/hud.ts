@@ -39,7 +39,7 @@ import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
-import {beatMark,beating,teaching} from '../../interface/beat-mark'
+import {beatMark,beating,running,teaching} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {owed} from '../../interface/clock'
 import {input} from '../input'
@@ -217,7 +217,7 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
  const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help,run.version>=30&&app.course.mode!==2),beside=own?word.look(run.s,run.rec.steps):undefined
- const told=nudge.look(run.s,own&&ask==='leg'&&!teaching())
+ const told=nudge.look(run.s,own&&ask==='leg'&&!teaching()&&!running())
  if(told==='well')return ['',tr`That’s it`]
  if(beside&&!beating()&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
