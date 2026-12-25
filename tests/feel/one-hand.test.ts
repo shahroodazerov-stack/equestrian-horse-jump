@@ -29,6 +29,10 @@ const cfg={...defaults,bindings:defaultKeys()};assert.equal(keySetOf(cfg),0);cfg
  const j=hands({layout:4});poll(j,false);pad.axes[3]=1;poll(j,false);pad.axes[3]=0;down(0);poll(j,false);assert.deepEqual(told,['go-down','enter'])
  const k=hands();poll(k,false);down(4);poll(k,false);assert.deepEqual(told,['tab-prev'])
 }
+{// Held, a direction goes on. But a page that hangs for half a second while it is down still moves one line.
+ const i=hands();poll(i,false);down(13);poll(i,false);now+=500;i.poll(false,.5);down(13,false);poll(i,false);assert.deepEqual(told,['go-down'])
+ const j=hands();poll(j,false);down(13);for(let k=0;k<40;k++)poll(j,false);assert.ok(told.length>=3&&told.length<=5,'Held for 0.64 s: '+told.length)
+}
 {// Tapping: a leg is a whole one, whether the key was only touched or not let go, and a rein stays until the next tap.
  const strength=(ms:number)=>{const i=hands({hold:true});i.device='keys';held(i,50);const at=now;i.press('jump',true,false,at);let up=false,n=0,most=0
   for(let t=0;t<900;t+=8){now=at+t;if(!up&&t>=ms){up=true;i.press('jump',false,false,now)}const c=i.read(0,now);if(c[8]!>0){n++;most=Math.max(most,c[8]!)}}return [n,most]}

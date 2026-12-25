@@ -2,7 +2,7 @@
 // without a step that a hoof could fall over.
 import assert from 'node:assert/strict'
 import {bed,drying,going,goingMap,goingShader,site,soaked,table,feel,type Bed,type Site} from '../content/going'
-import {inWater,riverOf,trailOf,trails} from '../content/country'
+import {inWater,risen,riverOf,trailOf,trails} from '../content/country'
 import {terrain,xc} from '../content/courses'
 import {tracks,visit} from '../content/circuit'
 
@@ -27,6 +27,8 @@ for(const c of all){
  // The short search near the route finds what the whole search finds.
  for(let i=0;i<R.length;i+=61){const [x,v]=at(i,(i%7)-3);assert.deepEqual(going(c,x,v,.6,25),feel(b,site(b,x,v),.6,25))}
 }
+// The river is drawn deeper than the riding was told, and both agree where he gets wet.
+for(const c of trails){const r=riverOf(c)?.r;for(let s=-300;r&&s<=300;s+=7)assert.ok(Math.abs(r.level(s)-r.told(s)-risen)<1e-9)}
 // Water is where the ride has water, but for the wash at its rim.
 for(const c of trails){let same=0,n=0;for(let i=0;i<c.route.length;i+=3){n++;if(inWater(c,...c.route[i])===(going(c,...c.route[i],.5,0).surface==='water'))same++}assert.ok(same/n>.99,`${c.id}: water in ${same} of ${n}`)}
 // Ground dries from the top down.

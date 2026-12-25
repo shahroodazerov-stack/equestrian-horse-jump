@@ -22,7 +22,8 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `post` | 4.6 | The first picture of the lap, from a tripod inside the ring |
 | `off` | 5.4 | The way round begins: a lens beside the track lets the first go by and keeps the others |
 | `lead` | 3.4 | You from the front, low, with whoever rides behind you |
-| `ride` | up to 44 | The lap, and the reins are yours |
+| `ride` | up to 30 | The lap, and the reins are yours. Up to 44 where it has no last picture |
+| `together` | 7.5 | The last picture: side by side before the stand, from the front |
 
 These are the times without voices. With them the announcer leads (`calls.ts`): he calls from the third to the first, a name comes on the screen when he says it, and the change to the next shot follows him. The time before the lap is 13 seconds where the lap has no music of its own, because the piece goes over then. Before a hymn or a lap that you ride, your own picture gets 5.2 seconds (`slowly`), so that the rosette and the hand of the president have their time, and the last shot waits until the stand has cheered for the winner. If you are fourth to sixth, he calls you first, in a picture of your own, and then the winner. You stand at the end of the line and ride the lap behind the three.
 
@@ -47,6 +48,10 @@ With the rosette on, a photograph is taken for the evening (`takeSoon` in `web/i
 ## The lap
 
 You ride it with the keys, the pad or the finger, as in the round, and the horse does the rest. He knows the way and keeps the canter, so whoever does nothing is carried round. `Reins` in `lap.ts` moves the way sideways, up to 2.8 metres, as far as you ask and as far as there is room, and brings him back before a hedge or a fence. The pace is yours too, between the one in front and the bend ahead. Nobody passes the winner. Space, or a tap on the picture, greets the stand: a lens in front of him has him for 2.9 seconds, the arm goes up, he strokes the neck, and the stand behind him gets up and roars. He can do it again after 6.4 seconds. The winner has an arm up once as the lap is led off. Enter goes on to the result.
+
+Whoever leaves the stand alone is not left alone by it: after 6 seconds he greets it by himself, and again whenever 13 seconds have gone by. In the last 4.5 seconds the one before you sits down and lets you come up to 4.2 metres.
+
+Then comes the last picture of the evening (`together.ts`). It begins with a cut, so they are where the ring has room for it: the first straight piece of the way with 45 metres of free ground for two or three horses side by side, 2.3 metres from one to the next, and for the lens before them. The second rides beside the winner, the winner has the second beside him, and the third has both. Where there is no room for three it is you and the one before you, and on an upright screen as well. Such a place exists in 54 of the 67 cases of the test, a course in each of 32 rings, and in every class in Paris. Without one the lap ends as before. The one who was better has his hand on his heart and gives it to you, you clap your horse and show him to the stand, and after 4.75 seconds all of them have an arm up and the stand answers. They go on ways of their own, and nobody comes nearer to the other than 1.3 metres.
 
 The lens rides over your shoulder on the inside, so that the stand is on the other side of you, and in a bend it looks where you are going. `C` changes to the cameras of the round and back.
 

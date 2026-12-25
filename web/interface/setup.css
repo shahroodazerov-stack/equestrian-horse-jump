@@ -26,7 +26,7 @@
 @media (max-width:1100px){.setup{grid-template-columns:auto minmax(0,1fr);gap:0 1.8rem}.setup #about{display:none}}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .setuppage.panel{--flap:100vw}
- .cover.setuppage .sheet.sheet>header h2{font-size:2.3rem}
+ .cover.setuppage .sheet.sheet>header h2{font-size:min(2.3rem,8.4vw)}
  .setup{display:block;height:auto}
  .setup .tabs{flex-direction:row;position:static;overflow:auto hidden;scrollbar-width:none;margin-bottom:.8rem}
  .setup .tab{font-size:1rem;padding:.5rem .7rem}

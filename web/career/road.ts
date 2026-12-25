@@ -5,7 +5,7 @@
 // where they are today. Nothing is stored.
 //
 //   road(c,m,p,next?)   `next` is the show the lorry goes to
-import {counted,tr} from '../../content/text'
+import {counted,ordinal,tr} from '../../content/text'
 import {calendar,closing,monthOf,places,showOf,type Show} from '../../content/season-plan'
 import * as K from '../career'
 import {classes,pointsOf,type Class} from '../contest'
@@ -20,7 +20,6 @@ export type Way={k:'licence'|'invited'|'rank'|'horse'|'open',show:Show
 // Arenas that somebody has heard of who has never been to a show.
 export const famous=new Set(['aachen','paris','rome','versailles','newyork','hickstead','dublin','calgary','london','geneva','monaco','stockholm','rotterdam','athens'])
 const ordinary=(s:Show)=>!s.legs.some(l=>l.endsWith('Final')||l==='championship'||l==='ride'||l==='combined'),plain=(s:Show)=>famous.has(s.place)&&ordinary(s)
-const nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 // Good rounds until a horse is ready for this height. Nothing if it never will be this year.
 export function roundsTo(h:K.Horse,tall:number):number|undefined{
  if(h.grade>=tall)return 0
@@ -68,15 +67,15 @@ export function road(c:K.Career,m:Memory|undefined,p:Plan|undefined,next?:Show):
   const n=q.year?0:p?.stops.filter(s=>s.week>=y.week&&s.week<q.show.week).length??0
   return n?way('open',q,counted(n,'show'),tr`You are in the first ${K.gates[5]} of the world, and every arena is open to you.`):undefined
  }
- const gate=K.gates[level],rule=rank?tr`The first ${gate} of the world are let in there, and you are ${nth(rank)}.`:tr`The first ${gate} of the world are let in there, and you are not on the list yet.`
+ const gate=K.gates[level],rule=rank?tr`The first ${gate} of the world are let in there, and you are ${ordinal(rank)}.`:tr`The first ${gate} of the world are let in there, and you are not on the list yet.`
  // A win or a second place in a Grand Prix brings an invitation one star up.
  const asked=rides&&K.invitation(c,next!,rides)
  if(asked&&plain(asked))return way('invited',{show:asked,year:0},tr`1st or 2nd in ${places[next!.place].city}`,tr`The first two of that Grand Prix are invited.`)
  const q=coming(level,here)
  // The lowest place in the next Grand Prix that is enough by today's ranking, or how many wins.
  const lets=(points:number)=>{const at=placed(c,points);return at>0&&at<=gate}
- for(let n=16;rides&&n;n--)if(pointsOf(rides,n)&&lets(pointsOf(rides,n)))return way('rank',q,n>1?tr`${nth(n)} or better in ${places[next!.place].city}`:tr`A win in ${places[next!.place].city}`,rule)
+ for(let n=16;rides&&n;n--)if(pointsOf(rides,n)&&lets(pointsOf(rides,n)))return way('rank',q,n>1?tr`${ordinal(n)} or better in ${places[next!.place].city}`:tr`A win in ${places[next!.place].city}`,rule)
  const usual=calendar(c.season).find(s=>s.level===Math.max(1,open)&&ordinary(s)),win=usual?pointsOf(grand(usual)!,1):0
  for(let n=2;win&&n<13;n++)if(lets(win*n))return way('rank',q,counted(n,'Grand Prix win'),rule)
- return way('rank',q,rank?nth(rank):tr`No points yet`,rule)
+ return way('rank',q,rank?ordinal(rank):tr`No points yet`,rule)
 }
