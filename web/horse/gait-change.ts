@@ -41,7 +41,7 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // Whether he is to go at all has a line of its own (GOES), over half a second: three quick asks out of the halt would
 // otherwise take him out of his sit in a tenth.
 // While he stands the core keeps the bend of his neck, and it lets go of it in the tick in which he walks on: nine degrees.
-const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36],bows=[38,40,20,132,24,70,60,60,30,24,12,16],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
+const GOES=-1,slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):s[place]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -55,6 +55,9 @@ function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
   return sum/n
  })
 }
+// How much higher the right hind hoof is than the left, for the hips that go up with them. A hoof is off the ground and on its way in a
+// single tick, and the hips of the core's canter jerked by up to two degrees with it in every stride. Bone and muscle take a twelfth of a second.
+export const hindsOf=(s:Float32Array,version:number)=>version<26?s[57]-s[49]:steady(s,57)-steady(s,49)
 // The same number of the state as his body takes it: place is one of slow, any other comes back as it is.
 export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:read(s,place)}
 // Called for every picture before the pose. eye is the horse that is drawn, ride anything that stays the same for one ride.

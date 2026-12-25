@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {V} from './mesh'
+import {hindsOf} from './horse/gait-change'
 import type {Rear} from './horse/gait-rear'
 
 // Local +X points to the nose and +Z to the right. The pivot sits
@@ -11,7 +12,7 @@ export function quarters(s:Float32Array,load:number,push:number,rounding:number,
  // limb lifts its own side. Both hind feet reaching forward round the
  // loin together. Fade foot-driven motion out before the jump tuck.
  const split=Math.tanh(1.84*(s[56]-s[48]))
- const height=Math.tanh(9*(s[57]-s[49]))
+ const height=Math.tanh(9*hindsOf(s,revision))
  const gather=Math.tanh(1.83*(s[56]+s[48]+1.42))
  // At walk and trot the measured wave of the stride takes over. At the canter
  // the roll stays with the feet, which go through a flying change without a jump:

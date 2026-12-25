@@ -5,7 +5,7 @@ import {names,whole,type What} from '../../tools/gait/whole'
 import {Happens} from '../../content/ride-events'
 import {ridden} from '../../tools/shoot/scripted'
 
-const most:Record<What,number>={croup:1.6,withers:1.3,poll:2.1,neck:1.3,nose:2,trunk:1.3,tips:2.3,rolls:1.6}
+const most:Record<What,number>={croup:1.6,withers:1.3,poll:2.1,neck:1.3,nose:2,trunk:1.3,tips:2.3,rolls:1.5}
 await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}].map(async o=>{
  const run=ridden(o as never),{steps,stances}=await whole(run),flat=steps.filter(q=>q.air<0&&q.landed>.45),named=JSON.stringify(o)
  for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of ${named}`)
