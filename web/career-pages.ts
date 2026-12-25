@@ -215,7 +215,7 @@ export function careerPages(h:Host){
  const asks=(html:string)=>/data-act="c-(say|odd)/.test(html)
  function quip(html:string,most=96):string{
   const t=document.createElement('template');t.innerHTML=html;const who=t.content.querySelector('h4')?.firstChild?.textContent??'',says=[...t.content.querySelectorAll('.says')].map(e=>e.textContent).join(' ')
-  return says&&says.length<=most?`<p class="tell"><b>${who?listed(who):''}</b>${says}</p>`:''
+  return says&&says.length<=most?`<p class="tell">${who?`<b>${listed(who)}</b> `:''}${says}</p>`:''
  }
  const line_=(t:string)=>t?`<p class="tell">${t}</p>`:''
  // The page of the week: the place one goes to, what it is good for, one press.

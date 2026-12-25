@@ -6,7 +6,7 @@ import {stops} from '../../content/circuit'
 import {landOf,trails} from '../../content/country'
 import {intro,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
-import {entrant,entryName,teamFlag,titleOf} from '../app/format'
+import {entrant,entryName,ordinal,teamFlag,titleOf} from '../app/format'
 import {relabelPage} from '../app/input'
 import * as K from '../career'
 import {career} from '../app/pages/career'
@@ -46,7 +46,9 @@ function now():Line{
  if(learning)return {act:'lesson',name:tr`Ride`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
  if(n<0&&!riding()&&firstOffer())return {act:'first-class',name:tr`Ride`,fact:tr`London, 1.10 m`}
  const c=quickCourse(),where=c.circuit?stops[c.circuit.site].city+', ':''
- return {act:'ride',name:tr`Ride`,fact:where+titleOf(c)}
+ // What is still open there: the best place so far, until it is won.
+ const best=app.disk.career?.places[c.id]??0,so=best>1?tr`, ${ordinal(best)} so far`:best?tr`, won`:''
+ return {act:'ride',name:tr`Ride`,fact:where+titleOf(c)+so}
 }
 const at=(c?:Course)=>c?.land?'land-'+c.land:c?.circuit?String(c.circuit.site):c?.mode===1?'dressage':''
 // Large: what one rides. Small: everything else.
