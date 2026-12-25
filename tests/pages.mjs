@@ -118,6 +118,22 @@ async function sound(p,name){
  })
  assert.deepEqual(bad,[],name)
 }
+// The result has to fit on small phones too, on their side and upright: nothing on top of
+// something else, and nothing cut off at the edge.
+async function apart(p,name){
+ const was=p.viewportSize()
+ for(const [width,height] of [[640,360],[568,320],[667,375],[844,390],[360,640],[390,844]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(260)
+  assert.deepEqual(await p.evaluate(()=>{
+   const all=[...document.querySelectorAll('.after :is(.where,.top,.five,.why,.tell,.levelled,.note,.bar)')].map(e=>[e.className,e.getBoundingClientRect()]).filter(([,r])=>r.height).sort((a,b)=>a[1].top-b[1].top),bad=[]
+   for(let i=1;i<all.length;i++)if(all[i][1].top<all[i-1][1].bottom-2)bad.push(all[i][0]+' on '+all[i-1][0])
+   const no=document.querySelector('.after .five .no'),box=document.querySelector('.after>.body')
+   if(no&&getComputedStyle(box).overflowX!=='visible'&&no.getBoundingClientRect().left<box.getBoundingClientRect().left)bad.push('places cut off')
+   return bad
+  }),[],name+' at '+width+' by '+height)
+ }
+ await p.setViewportSize(was);await p.waitForTimeout(260)
+}
 async function reach(p,name,again=2){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
@@ -445,6 +461,7 @@ try{
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
+  await apart(p,'The first result')
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
   await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
