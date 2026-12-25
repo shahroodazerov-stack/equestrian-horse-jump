@@ -63,6 +63,8 @@ export function offTheHair(m:T.Material){
    #else
     vec3 all_=(irradiance+iblIrradiance)*RECIPROCAL_PI;float even_=0.;
    #endif
+   // Under a grey lid all the light comes this way, there is no sun beside it, and half of it is enough: with all of it
+   // a bay in the rain was pink.
    // The sky is blue, and the tone of the picture deepens every colour: as it comes, a bay under a clear sky was lilac.
    vec3 come_=mix(all_,radiance,.7);come_=mix(come_,vec3(1.02,1.,.97)*dot(come_,vec3(.3,.6,.1)),.65);
    // Under lamps nobody tells him how bright the ring is: the picture of the surroundings knows only sky and stands. Three
@@ -73,7 +75,7 @@ export function offTheHair(m:T.Material){
     come_+=ring_*(.30*RECIPROCAL_PI)*(.5-.5*high_);
    #endif
    if(hairLamps>0.)come_+=min(hairLamps*${hair.share.toFixed(2)}*reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),vec3(2.));
-   reflectedLight.indirectSpecular+=hairMuch*hairLens*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
+   reflectedLight.indirectSpecular+=hairMuch*hairLens*mix(1.,.5,even_)*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
   }
   vec3 totalDiffuse =`)
  }

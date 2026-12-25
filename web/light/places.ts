@@ -128,7 +128,7 @@ export const spots:Record<string,Spot>={
  wellington:{plate:16,turn:0,sun:[98,26],rig:day(5.8,[1.09,1,.86],.95,1.36,.0006,{polar:.5}),clouds:false,mood:{fill:.42,contrast:1.20}},
  // Half an hour after sunrise. The first sun comes over the ocean from the right onto the pastel fronts,
  // the sky is peach on its side and turquoise above them, and the neon is still lit.
- miami:{plate:29,turn:8,sand:[.62,.62,.625],sun:[66,18],rig:day(5.0,[1.17,1,.80],1.25,1.44,.0006,{pale:-1,relief:.85}),clouds:false,row:'late',lamps:true,mood:{open:1.0,sky:.80}},
+ miami:{plate:29,turn:8,sand:[.69,.69,.695],sun:[66,18],rig:day(5.0,[1.17,1,.80],1.25,1.44,.0006,{pale:-1,relief:.85}),clouds:false,row:'late',lamps:true,mood:{open:1.06,sky:.80}},
  // Nine in the morning in September, the north wind of a clear fall day: small white cumulus sails behind the
  // towers, the sun comes from behind on the right, and each of them has a bright front and a dark side. The paint
  // of its sand is a little yellow, seen best from the saddle.
