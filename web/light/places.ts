@@ -75,7 +75,7 @@ export const spots:Record<string,Spot>={
  // The rain has just gone and the cloud tears open behind the dome. The sun stands ahead on the
  // right in thin cloud: a cold silver light that comes towards the lens over wet sand, and
  // shallow water lies where the horses have trodden. The globes along the ring are still lit.
- london:{plate:22,turn:-80,sun:[28,26],rig:s(3.0,[1.0,1,1.0],1.2,1.44,.0008,{disc:false,relief:1.55}),clouds:[.42,.62],damp:.72,lamps:true,sand:[.57,.60,.66],row:'broken',mood:{open:.98,sky:.82,fill:.54}},
+ london:{plate:22,turn:-80,sun:[28,26],rig:s(3.0,[1.0,1,1.0],1.2,1.44,.0008,{disc:false,relief:1.55}),clouds:[.42,.62],damp:.72,lamps:true,sand:[.57,.60,.66],row:'broken',mood:{open:.98,sky:.78,fill:.62}},
  // Big clouds, sun in between.
  hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken',mood:{leaf:.34}},
  // Eleven in the morning in May, white clouds. The paint of its sand is yellow (b 23 in the picture,
@@ -121,7 +121,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:7,sun:[104,16],rig:s(5.4,[1.28,.97,.60],1.0,1.62,.0004,{pale:-1}),clouds:false,round:[.46,.26,.14],row:'late',sand:[.69,.77,.92],mood:{calm:0,cool:.04,balance:[1,1,1]}},
+ alula:{plate:7,sun:[104,16],rig:s(5.4,[1.28,.97,.60],1.0,1.62,.0004,{pale:-1}),clouds:false,round:[.46,.26,.14],row:'late',sand:[.70,.765,.88],mood:{calm:0,cool:.04,balance:[1,1,1]}},
  // Clear after the wind.
  ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
  // Cloud from the sea, the sun behind it now and then.

@@ -178,7 +178,9 @@ export function show(sc:T.Scene,c:Course,low:boolean){
  if(pair){delete sc.userData.twoMasts;if(pair.length)ringOnly(sc);return {update:ahead(pair),dispose:()=>{}}}
  if(stops[c.circuit?.site??0].place==='alula'&&c.mode!==1&&c.mode!==2){
   // A bowl of fire lights the sand round it. In the last sun one sees that where the shade begins.
-  const glow=poolsAt(sc,bowls.flatMap(([x,h,z])=>[x,z,4.2+h]),fireLight)
+  // Those of the far end burn behind the boards, so their light comes over them: it begins two
+  // metres before the rail.
+  const glow=poolsAt(sc,bowls.flatMap(([x,h,z])=>h<1.6?[x,z+8,5.2]:[x,z,4.2+h]),fireLight)
   return {update:()=>{},dispose:()=>{glow.geometry.dispose();(glow.material as T.Material).dispose()}}
  }
  if(spotFor(c)?.row!=='final')return
