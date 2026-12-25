@@ -257,9 +257,9 @@ export const haywagon=(body:C=[.075,.155,.20],wheels:C=[.56,.135,.040],load:C=st
   k.box(0,.86,0,3.0,.13,1.30,L.boards,dark);for(const e of [-1,1]){k.box(0,1.14,e*.68,3.05,.42,.06,L.boards,body);k.box(0,1.38,e*.71,3.15,.07,.09,L.boards,wheels);for(let i=0;i<5;i++)k.box(-1.3+i*.65,1.12,e*.725,.06,.5,.05,L.boards,wheels)}for(const e of [-1,1]){k.box(e*1.52,1.14,0,.06,.42,1.36,L.boards,body);for(const f of [-.5,-.17,.17,.5])k.beam([e*1.55,1.0,f],[e*1.95,2.55,f*1.15],.06,L.boards,fresh);for(const y of [1.6,2.1,2.5])k.beam([e*(1.55+.26*(y-1)),y,-.62],[e*(1.55+.26*(y-1)),y,.62],.05,L.boards,fresh)}
   for(const [x,r] of [[-1.05,.50],[1.0,.66]] as const)for(const e of [-1,1])wheel(k,x,r+.02,e*.84,r,wheels,10,.09);k.beam([-1.5,.6,0],[-2.05,.18,.1],.09,L.boards,dark)
   // What is blue is lavender in sheaves, everything else hay in bales.
-  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else squares(k,1.46,.90,.93,s.low?3:4,load,s.side>0?3:8)
-  // A rope over the top holds it down.
-  if(load[2]<=load[1])for(const x of [-.55,.62])limb(k,[[x,1.12,.78],[x+.02,2.0,.94],[x,2.50,.60],[x-.03,2.56,-.40],[x,2.0,-.94],[x,1.12,-.78]],.011,.011,k.far?3:5,[.36,.27,.15],.05,L.plain)
+  if(load[2]>load[1])sheafload(k,1.90,1.16,1.24,s.side>0?3:8);else{const over=squares(k,1.46,.90,.93,s.low?3:4,load,s.side>0?3:8)
+   // Two ropes hold it down, each drawn tight over the bales that are there.
+   for(const x of [-.55,.62]){const [f,b]=over(x);limb(k,[[x,1.12,.78],[x+.02,1.66,.92],[x,f-.36,.90],[x,f+.02,.60],[x-.02,Math.max(f,b)+.02,0],[x-.03,b+.02,-.60],[x,b-.36,-.90],[x,1.12,-.78]],.011,.011,k.far?3:5,[.36,.27,.15],.05,L.plain)}}
  })
 }
 // The apple store: a long roof carried right over the fence, sheds at both sides.

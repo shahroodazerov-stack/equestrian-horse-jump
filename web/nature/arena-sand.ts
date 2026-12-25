@@ -454,7 +454,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d)
  // Light wanders from grain to grain, so a slope in sand is never as dark as one in chalk. Under a low sun
  // that is the difference between hoofprints and gravel.
- const soft=g.lamps||!g.sun?1:Math.min(1,.26+.68*Math.max(.22,g.sun.y/g.sun.length()))
+ const soft=g.lamps||!g.sun?1:Math.min(1,.23+.812*Math.max(.22,g.sun.y/g.sun.length()))
  // Under the open sky light falls into every print from all sides, and the shadow in it is thin. Drawn as dark as in a hall,
  // the rims of a hundred prints join up and the sand looks like mud that has dried and cracked.
  const open=g.lamps||!g.sun?0:1

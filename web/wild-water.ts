@@ -184,9 +184,10 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     {float fast=.6+1.4*rush_,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth),t0=fract(clock*.21),net=0.,body=0.,grain=texture2D(laceMap,q*1.9).a;
      // White water breaks over the shallows. What it leaves drifts on in rafts that
      // draw out along the stream and thin.
-     for(int i=0;i<2;i++){float t=fract(t0+.5*float(i)),k=1.-abs(2.*t-1.);vec2 z=q-flow_*fast*(t-.5)*4.7+float(i)*11.7;vec2 along_=vec2(dot(z,flow_),dot(z,vec2(-flow_.y,flow_.x)));z+=.45*(texture2D(laceMap,z*.09).bb-.5);net+=k*texture2D(laceMap,z*.29).r;body+=k*texture2D(laceMap,along_*vec2(.021,.083)+.31).b;}
+     for(int i=0;i<2;i++){float t=fract(t0+.5*float(i)),k=1.-abs(2.*t-1.);vec2 z=q-flow_*fast*(t-.5)*4.7+float(i)*11.7;vec2 along_=vec2(dot(z,flow_),dot(z,vec2(-flow_.y,flow_.x)));z+=.45*(texture2D(laceMap,z*.09).bb-.5);net+=k*(texture2D(laceMap,z*.29).r*.46+texture2D(laceMap,z*.87+.2).r*.34+texture2D(laceMap,z*2.3).r*.20);body+=k*texture2D(laceMap,along_*vec2(.021,.083)+.31).b;}
      float raft=smoothstep(.60,.95,body),much=rush_*(.10+.42*shoal)*(.25+1.1*body)+.42*rush_*raft;
-     foam=smoothstep(1.02-.92*much,1.22-.60*much,net+.10*(grain-.5))*.95;
+     // The froth is made of bubbles of all sizes: a torn net with smaller nets in it and holes, thick in the raft and thin at its rim.
+     foam=smoothstep(.86-.74*much,1.22-.52*much,net+.22*(grain-.5))*(.50+.38*smoothstep(.2,.8,much)+.30*(grain-.5));
      // A thin broken line where the water ends.
      foam=max(foam,(.18+.30*rush_)*smoothstep(.022,.004,depth)*smoothstep(.42,.85,texture2D(laceMap,q*.43).r+.3*gust));}
     #endif
