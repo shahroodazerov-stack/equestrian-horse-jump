@@ -10,6 +10,7 @@ import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
 import {feel,sitsUp} from './people/crowd-mood'
 import {fieldPeople} from './people/crowd-field'
+import {galleryPeople} from './people/crowd-gallery'
 import {fieldThings} from './people/crowd-things'
 import {onTheirFeet,solids} from './people/crowd-ground'
 import {heightOn} from './wild-relief'
@@ -276,7 +277,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
  const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid)
- const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
+ const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1),...galleryPeople(course,asked,low)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats.
  const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:come.walkers.filter(hasFigure)
  const tools=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(tools)sc.add(tools)
