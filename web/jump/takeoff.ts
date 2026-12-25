@@ -9,4 +9,4 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // is prepared: every one of them ends at 1 as he goes off, however far from the fence that is, so the flight takes
 // over without a step. time is the seconds since then, below nought on the ground. It is over before the hind legs
 // are long, or they would lose the ground too soon. Who says no is not prepared, and nothing of it is left.
-export const rears=(ready:number,phase:number,time:number)=>time<0?.115*smooth((phase-.58)/.42)*smooth((ready-.35)/.55):(.115+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
+export const rears=(ready:number,phase:number,time:number)=>time<0?.128*smooth((phase-.58)/.42)*smooth((ready-.35)/.55):(.128+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))

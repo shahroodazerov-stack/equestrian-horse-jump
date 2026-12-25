@@ -16,7 +16,7 @@ export const size=(seconds:number)=>clip((seconds-.50)/.33)
 export function opens(until:number,gap:number,seconds:number,form:Form,manner:Manner){
  const w=smooth((.44-until)/.30)*smooth((until+.155)/.125)
  if(!w||gap<=.05)return {back:0,up:0,out:0,curl:0}
- const all=(.35+.65*size(seconds))*(.35+.65*manner.fling)*(1-.75*form.tired)*(1+.35*form.over)*(1-.3*form.long)
+ const all=(.35+.65*size(seconds))*(.35+.65*manner.fling)*(1-.75*form.tired)*(1+.35*form.over)*(1-.3*form.long)*(1+(form.free>0?.32:.50)*form.free)
  // Never back into the rail he has just cleared: it moves away faster than the hoof goes back. Behind
  // a wide oxer that is only when the forehand is already coming down, and he kicks out over his own landing.
  const much=w*all*smooth((gap-.05)/(.65*all))

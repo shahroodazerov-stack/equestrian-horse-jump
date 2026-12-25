@@ -60,3 +60,7 @@ export function props(time:number,high:number,leading:number){
 // Metres by which the trunk is still higher than the core has it: it leans on two straight legs.
 // size is how big the jump was, 0 to 1.
 export const holds=(time:number,size:number)=>(.075+.05*size)*ramp(time,-.09,.045)*(1-ramp(time,.075,.27))
+// He touches between two ticks, and the clock of the ground starts at nought in the one after: up to a
+// hundredth of a second would be lived twice, and trunk and hooves would hesitate. Here is what that clock lacks, from
+// the tick of the take-off, that of the landing and the seconds of the flight.
+export const slack=(off:number,land:number,seconds:number)=>Math.min(1/120,Math.max(0,(land-off)/120-seconds))

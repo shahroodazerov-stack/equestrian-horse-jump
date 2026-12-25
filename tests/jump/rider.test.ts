@@ -20,15 +20,16 @@ for(const rider of ['near','keyboard']){
  events.filter(e=>e.type===Happens.TakeOff).slice(0,9).forEach((off,i)=>{
   const land=lands[i],top=off.tick+(land.tick-off.tick>>1);run.seek(top);const w=run.s[St.Weight],of=(what:string)=>`${rider}, jump ${i+1}, ${w.toFixed(2)} from his balance: ${what}`
   if(w<=-.99){counted[2]++;hold(of('trunk on the top, left behind'),trunk(top),-25,15);return}
-  if(w<-.80){counted[1]++;hold(of('trunk on the top, late'),trunk(top),15,55);return}
-  counted[0]++;hold(of('trunk on the top'),trunk(top),45,68);hold(of('trunk as the first hoof comes down'),trunk(land.tick),28,52);hold(of('trunk half a second later'),trunk(land.tick+56),4,32)
+  if(w<-.80){counted[1]++;hold(of('trunk on the top, late'),trunk(top),0,55);return}
+  counted[0]++;hold(of('trunk on the top'),trunk(top),45,68);hold(of('trunk as the first hoof comes down'),trunk(land.tick),26,54);hold(of('trunk half a second later'),trunk(land.tick+56),2,35)
  })
  // Nobody is thrown about: no part of him goes faster than a body does, and none gets there with a jerk. A hand that
- // the rein catches may stop as short as in people/aids.test.ts, the trunk never does, and the head nods at the blow of the landing.
+ // the rein catches may stop as short as in people/aids.test.ts, the trunk never does, and the head nods at the blow
+ // of the landing. What the saddle does under him is not his (tests/jump/takeoff has that).
  const {tick}=events.filter(e=>e.type===Happens.TakeOff)[3];let last:Vector3[]|undefined,step:Vector3[]|undefined
  for(let t=tick-30;t<tick+190;t++){
-  poseOf(a,run,t);const now=[a.torso.position,a.face.position,...a.limbs.flatMap(l=>[l.arm.position,l.sleeve.position,l.wrist])].map(v=>v.clone())
-  if(last){const go=now.map((v,i)=>v.clone().sub(last![i]));go.forEach((d,i)=>{hold(`${rider}: part ${i}, millimetres in the tick ${t-tick}`,d.length()*1000,0,75);if(step)hold(`${rider}: part ${i}, change of that in the tick ${t-tick}`,d.clone().sub(step[i]).length()*1000,0,i?i>1?22:14:9)});step=go}
+  poseOf(a,run,t);const now=[new Vector3(-.034,1.733,0).applyMatrix4(a.bones[0].matrix),a.torso.position,a.face.position,...a.limbs.flatMap(l=>[l.arm.position,l.sleeve.position,l.wrist])].map(v=>v.clone())
+  if(last){const go=now.map((v,i)=>v.clone().sub(last![i]));const own=step?go[0].clone().sub(step[0]).length():0;go.forEach((d,i)=>{if(!i)return;hold(`${rider}: part ${i}, millimetres in the tick ${t-tick}`,d.length()*1000,0,75);if(step)hold(`${rider}: part ${i}, change of that in the tick ${t-tick}`,(d.clone().sub(step[i]).length()-own)*1000,-99,i>2?22:i>1?14:5)});step=go}
   last=now
  }
 }

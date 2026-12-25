@@ -144,6 +144,8 @@ In the arenas the picture goes three steps farther than the core. All of it is a
 - **In the air** (`flight.ts`): one foreleg is carried a little farther out than the other. Behind the last rail the hind legs open back, up and apart. They never go back faster than the rail goes away.
 - **Landing** (`landing.ts`): the forelegs open forward and swing back as they are set down, the knee is locked, and the trunk stays high until the first foot stands. Which leg leads is read from the feet, because he may choose the other lead in the air.
 - **The rider**, from riding 26 on (`people/ride-aids.ts`): the state says how far he is from his balance and no longer how far he is folded. Trunk 50 to 60° forward on the top, 30 to 45° at the first touch, upright half a second later. Up to 11 cm behind his balance he folds a little less, and only beyond that does he look left behind, where the game says so too. `tests/jump/rider.test.ts`.
+- **How it came together**, from riding 30 on (`together.ts`): the state has a number for it, 0 to 1 (`St.Together`). Above .42 he bascules more, reaches down over the top, opens wider behind, lands softer and goes on with a long neck, ears and tail up. Below .32 he is flat and stiff in the neck. Nothing else says so.
+- **The touch** lies between two ticks. `slack` in `landing.ts` gives the clock of the ground what it lacks, or trunk and hooves hesitate for up to 8 ms.
 - **A rail** that a leg touches makes him snatch up that leg (`flinch`).
 
 ## How a leg hangs on the body
