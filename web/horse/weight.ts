@@ -64,6 +64,9 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const lifts=version>=strides?.3:1
  m.neck+=.185*lifts*up;m.head-=.115*lifts*up;m.up+=.008*up;m.crest+=.012*up;m.ears[0]+=.6*up;m.ears[1]+=.6*up;m.nostril+=.25*down;m.flag+=.15*down;m.bounce-=.10*down
 }
+// No two landings of a round are alike. Who comes down steep and slow has it all in the forelegs, who comes flat and fast runs on out of it.
+// Beside the usual one of 1.40 m: how deep he goes, from how long he was in the air and how fast he goes on.
+export const steeply=(s:Float32Array)=>{const x=4.905*s[43]/Math.max(3.5,s[4]);return Math.tanh(6*(Math.max(0,x-.72)-Math.max(0,.64-x)))}
 // t is counted from the first forefoot, below nought in the air. h is the fence he jumps or has just jumped,
 // propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country. lead: the one he landed on, he may have changed it since.
 export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true,lead=s[8]){
@@ -71,8 +74,8 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
  if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
  if(t<0)return
  if(propped&&version>=strides){
-  const size=clip((h-.50)/.80),deep=loads(t,size),{ribs,hips,over}=sways(t,size),side=lead||1
-  m.up-=.02*deep+low(t,size);m.pitch-=.07*deep;m.chest-=.05*deep
+  const steep=steeply(s),size=clip((h-.50)/.80)*(1+.32*steep),deep=loads(t,size),{ribs,hips,over}=sways(t,size),side=lead||1
+  m.up-=(.02+.06*Math.max(0,steep))*deep+low(t,size);m.pitch-=.07*deep;m.chest-=.05*deep
   m.bank+=side*ribs;m.roll+=side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
  }
  // A jump that came together goes on without a jolt.

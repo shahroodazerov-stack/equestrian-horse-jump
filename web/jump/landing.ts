@@ -57,7 +57,8 @@ export function reaches(time:number,speed:number,leading:number,foot=0,ahead=0){
  // Where the core has it down already it only sinks. As fast back as he goes forward, so that the hoof is put down and not pushed along.
  const far=OPENS/6.75*Math.min(6.9,Math.max(3.5,speed))*.92
  // Lifted again it goes forward, three centimetres for each one up.
- const wide=Math.max(0,ahead-3*foot*ramp(time,.06,.10)-.26),spared=wide*wide/(wide+.09)
+ // Off the ground again it swings past that place in any case. Counted there, the picture dropped what it had put on in two ticks of the swing.
+ const wide=Math.max(0,ahead-3*foot*ramp(time,.06,.10)-.26),spared=wide*wide/(wide+.09)*(1-ramp(time,stands(speed),stands(speed)+.05))
  const stays=leading*Math.max(0,APART*ramp(time,-.24,-.02)-spared)*(1-ramp(time,stands(speed),stands(speed)+.13))
  const still=time>=0&&time<.06?.65*leading*Math.min(foot,.15)*ramp(time,0,.025):0
  return Math.max(far*swing(left/OPENS),still)+stays
@@ -111,3 +112,6 @@ export const tips=(lacks:number,since:number,speed:number)=>-lacks*(.85+.15*Math
 // In water the core takes three metres a second from him in the tick in which he lands. What his neck, his face and his back do goes by
 // how fast he is, and they all changed at once: the nose jumped by 25 mm. Metres a second by which he still looks faster, a third of a second long.
 export const runsOut=(speed:number,flew:number,landing:number)=>Math.max(0,flew-speed)*(1-ramp(landing,0,.34))
+// The leading forefoot of a landing leaves the ground again after a tenth of a second and has an eighth of one for its way forward, half of what a stride has.
+// Lifted as high as in a stride the knee was thrown up and stopped dead. He swings it through low there: the share of the lift that he saves.
+export const lowAway=(time:number)=>.6*ramp(time,.03,.09)*(1-ramp(time,.30,.42))
