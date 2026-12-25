@@ -339,7 +339,7 @@ try{
   for(let i=0;await at(p)!=='settings'&&i<12;i++)await tap(p,13)
   await tap(p,0);assert.equal(await heading(p),'Settings')
   assert.match(await p.locator('.crumb').innerText(),/^B/)
-  for(let i=0;await at(p)!=='controls'&&i<9;i++)await tap(p,13)
+  for(let i=0;await at(p)!=='controls'&&i<14;i++)await tap(p,13)
   await tap(p,0);assert.match(await p.locator('#under').innerText(),/Reins on the triggers, Xbox Wireless Controller/)
   // The left rein goes to the button of the left leg, and that one takes the trigger.
   const but=k=>p.locator(`[data-act=bind-${k}] .but`).innerText()
@@ -355,7 +355,7 @@ try{
   for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
   await tap(p,0);await p.waitForSelector('#hud')
   await p.waitForFunction(()=>document.querySelector('#note')?.innerText)
-  assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
+  assert.match(await p.locator('#note').innerText(),/^X\s/,'The prompt names the button in use: the leg is the first thing he needs')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
   // A push of the stick makes the horse walk on, and X, both legs once a stride, does the rest.
@@ -382,7 +382,7 @@ try{
   // Help is about the lesson that is being ridden: she says what is different.
   await p.keyboard.press('3');await told('only what you ask','Help changes nothing');await p.keyboard.press('3');await told('jumps alone','Help changes nothing');await p.keyboard.press('3');await told('Take up the reins','The line comes back')
   // Whatever is pressed first takes the reins. Many try Enter.
-  await p.keyboard.press('Enter');await told('Walk on','The first press takes the reins')
+  await p.keyboard.press('Enter');await told('walks on','The first press takes the reins')
   await p.keyboard.press('Enter');assert.ok(await p.locator('#hud').count(),'A second Enter leaves the lesson')
   await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
   assert.ok(await p.locator('#first').isVisible());await p.locator('#goal').waitFor({state:'visible',timeout:5000}) // with the next picture
@@ -391,7 +391,7 @@ try{
   await p.reload();await p.waitForSelector('.home')
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Take up the reins','The first minute again')
-  await tap(p,0);await told('Walk on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){
@@ -431,7 +431,7 @@ try{
     // After the first jump it is Paris that waits, with the line kept by the horse and the leg
     // in the rider's hands. The main menu knows it as well, and the helps go back afterwards.
     const helps=()=>p.locator('[data-act=aids]').innerText()
-    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');assert.match(await p.locator('.before header').innerText(),/^Paris\s+Grand Prix, 1\.20 m\s/i)
+    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
     await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/);await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
@@ -447,7 +447,7 @@ try{
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),11,'All that one can do, as a list, two riders among it, and the settings')
+  assert.equal(await p.locator('.home nav button').count(),12,'All that one can do, as a list, two riders and the short course among it, and the settings')
   assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
   console.log('Lesson: nine clear rounds on the marks')
   // Restarting is immediate and costs one key.
