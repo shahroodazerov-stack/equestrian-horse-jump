@@ -1,10 +1,12 @@
-// The two forefeet on their way to the ground behind a fence (web/jump/landing.ts and flight.ts): first one, then the other, each
-// carried backwards under him as fast as he goes forward when it touches, and over the edge of a bank they do not stumble.
+// How the hooves meet the ground and leave it. The two forefeet behind a fence (web/jump/landing.ts and flight.ts): first one, then the
+// other, each carried backwards under him as fast as he goes forward when it touches, and over the edge of a bank they do not stumble.
+// Every footfall of a canter (web/horse/touchdown.ts), and the last push off the ground (rollOver and picked in web/horse/gait-limb.ts).
 import assert from 'node:assert/strict'
 import {Happens} from '../../content/ride-events'
 import {skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
-import {overshoot} from '../../web/horse/gait-limb'
+import {overshoot,picked,rollOver} from '../../web/horse/gait-limb'
+import {arrives} from '../../web/horse/touchdown'
 import {onto,told} from '../../web/jump/landing'
 // ---- By themselves --------------------------------------------------------------
 // The core sets the foot down in a whole tick. A touch between two ticks belongs to the later one, and in slow motion the clock runs on evenly.
@@ -15,6 +17,17 @@ for(const [tick,left,ticks] of [[100,.4,1],[99,1.4,2],[100,1,1],[100,.9999,1],[1
 // What the picture takes off the reach of a forefoot is given back on the way down and not in the last tick, and it never turns the foot round.
 {let last=0;for(let high=.16;high>0;high-=.012){const now=overshoot(1.40,high);assert(high>.15||last-now<.011,`given back by ${(1000*(last-now)).toFixed(0)} mm in a tick`);last=now}
  for(let x=1.30;x<1.5;x+=.005)assert(x+.005-overshoot(x+.005,.2)>x-overshoot(x,.2),'the hoof goes back while the core goes forward')}
+// The hoof is short of its print as it touches, by five centimetres in a canter. It has made up for it half a tenth of a second later, slower with every tick; no walk, no high hoof and none under the belly is moved.
+for(const fore of [true,false])for(const speed of [5,6,8,12]){
+ const x=fore?.9:-.5,rest=[0,1,2,3,4,5,6].map(n=>arrives(fore,x-n*speed/120,0,speed,n)),step=rest.slice(1).map((r,n)=>rest[n]-r)
+ assert(rest[0]>.0078*Math.min(9,speed)&&rest[0]<.08&&rest[6]===0);assert(step.every((d,n)=>d>=0&&(!n||d<=step[n-1])),'it slides faster and faster')
+ assert(Math.abs(arrives(fore,x,0,speed,-1)-rest[0])<1e-9,'the hoof jumps in the tick of the touch');assert(arrives(fore,x,.07,speed,-1)===0&&arrives(fore,fore?.6:-.9,.01,speed,-1)===0)
+ assert(arrives(fore,fore?.6:-.9,0,speed,0)===0,'it leaps back as it touches under him')
+}
+// It comes off the ground gently, and never through it.
+{let last=0;for(let high=0;high<.3;high+=.01){const now=high-picked(.2,high);assert(now>=0&&now>=last);last=now}assert(.025-picked(.2,.025)<.018);assert(picked(.7,.1)===0,'it is lowered in front, where he puts it down')}
+// Out of a jump the hind hoof keeps its sole to the sky; in the canter it is laid flat at once, as it was.
+assert(rollOver(false,-1.7,.2,0,7,0,true)>.4&&rollOver(false,-1.7,.2,0,7,0,false)<.01)
 // ---- On the horse ---------------------------------------------------------------
 const kink=(rows:number[][],k:number)=>1000*Math.hypot(rows[k][0]-2*rows[k-1][0]+rows[k-2][0],rows[k][1]-2*rows[k-1][1]+rows[k-2][1])
 {
@@ -23,10 +36,15 @@ const kink=(rows:number[][],k:number)=>1000*Math.hypot(rows[k][0]-2*rows[k-1][0]
   const rows:number[][]=[];for(let k=-10;k<=6;k++){const L=body.at(e.tick+k).legs[i][3];rows.push([L.x,L.y])}
   for(let k=2;k<rows.length;k++)if(kink(rows,k)>worst){worst=kink(rows,k);where=`${i} at ${e.tick}${k<10?'':'+'}${k-10}`}
  }
- console.log(`${lands.length} landings: a fetlock changes its way by ${worst.toFixed(0)} mm from tick to tick at most (${where})`);assert(lands.length>5);assert(worst<42,'the hoof stops in the air, or slides on')
- // And in the canter, where the core brings the leg out farther than it is long.
- let canter=0;for(let t=1330;t<1460;t+=1){const s=(run.seek(t),run.s);if(s[19]>=0)continue;for(const i of [1,3]){const rows=[t-2,t-1,t].map(q=>{const L=body.at(q).legs[i][3];return [L.x,L.y]});canter=Math.max(canter,kink(rows,2))}}
- console.log(`in the canter by ${canter.toFixed(0)} mm`);assert(canter<56,'the forefoot is thrown forward as it lands')
+ console.log(`${lands.length} landings: a fetlock changes its way by ${worst.toFixed(0)} mm from tick to tick at most (${where})`);assert(lands.length>5);assert(worst<38,'the hoof stops in the air, or slides on')
+ // And in the canter, where the core brings the leg out farther than it is long, and at the take-off: the fast foreleg that leaves the ground, the hocks that have just pushed.
+ let canter=0,off=0,at='';for(let t=1330;t<1460;t+=1){const s=(run.seek(t),run.s);if(s[19]>=0)continue;for(const i of [0,1,2,3]){const rows=[t-2,t-1,t].map(q=>{const L=body.at(q).legs[i][3];return [L.x,L.y]});if(kink(rows,2)>canter){canter=kink(rows,2);at=`${i} at ${t}`}}}
+ console.log(`in the canter by ${canter.toFixed(0)} mm (${at})`)
+ for(const e of run.rec.events.filter(e=>e.type===Happens.TakeOff&&e.tick<4380))for(const i of [0,1,2,3]){
+  const rows:number[][]=[];for(let k=-14;k<=22;k++){const L=body.at(e.tick+k).legs[i][3];rows.push([L.x,L.y])}
+  for(let k=2;k<rows.length;k++)if(kink(rows,k)>off){off=kink(rows,k);at=`${i} at ${e.tick}${k<14?'':'+'}${k-14}`}
+ }
+ console.log(`at the take-off by ${off.toFixed(0)} mm (${at})`);assert(canter<40&&off<64,'a hoof is stopped dead, or whipped away')
 }
 // One reaches for the ground while the other is still folded: a sixth of a second before the touch no horse holds them side by side like two posts.
 for(let horse=0;horse<6;horse++){

@@ -27,7 +27,9 @@ export const rollOver=(fore:boolean,x:number,high:number,flex:number,speed=0,sho
  // The fast foreleg of a canter. Off the ground the core curls the hoof in the course of six ticks, and what it had rolled over its toe was gone after two: between
  // them it tipped back by fifteen degrees, the fetlock went backwards and was then whipped forward by 12 cm in a tick, and the knee with it. Now one goes over into the other.
  if(fore&&picks)return .88*smooth((.39+.07*fast-x+.5*Math.min(.2,high))/(.47+.04*fast))*(1-smooth(flex/1.05))
- return .88*smooth(((fore?.39+.07*fast:-1.13+.11*fast)-x)/((fore?.47:.45)+(fore?.04:.09)*fast))*(1-smooth((high-.01)/.15))*(1-smooth(flex/1.1))
+ // Out of a jump the hind hoof trails behind him, sole to the sky, for as long as the leg is at full stretch. It was laid flat within four ticks of leaving the
+ // ground: the hock was pulled back by five centimetres in each of them, and stopped dead.
+ return .88*smooth(((fore?.39+.07*fast:-1.13+.11*fast)-x)/((fore?.47:.45)+(fore?.04:.09)*fast))*(1-smooth((high-.01)/(picks?.42:.15)))*(1-smooth(flex/1.1))
 }
 // The second forefoot of a landing comes down 25 cm farther on than the first, and from version
 // 23 on the core brings it there within two ticks of the touch. In the picture it has set out for
@@ -40,6 +42,10 @@ export const receiving=(time:number,x:number,stands:boolean,revision:number)=>st
 // The core swings a forefoot up to 15 cm farther than where it will stand and draws it back. No
 // leg is that long. This is what the picture takes off again while the foot is clear of the ground.
 export const overshoot=(x:number,high:number)=>{const over=Math.max(0,x-1.31);return .92*over*over/(over+.03)*smooth(high/.16)}
+// And it lifts a forefoot off the ground at three metres a second from one tick to the next: the knee, that had gone back and hardly up, was thrown up by
+// eight centimetres. Metres that it is lower at first. It counts behind him only, where he picks it up, and not where he puts it down.
+export const picked=(x:number,high:number)=>high<=0?0:high*LAG/(high+LAG)*smooth((.62-x)/.17)
+const LAG=.05
 // share is what this horse adds or takes off by its own way of going, at every gait.
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6,trotting=0){
  return air?0:(usual*gaits.canter+trotting*gaits.trot+share*(.85*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
