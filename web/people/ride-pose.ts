@@ -510,9 +510,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    under.amount=own_?1:0
    if(own_)limbs.forEach(({hand,wrist,sleeve},j)=>{
     const side=sx[j],at=(q:Vector3,x:number,y:number,z:number)=>q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
-    bar(under,2*j,at(p_,.012,.020,-.018),at(q_,-.046,.028,-.010),.034,.95);bar(under,2*j+1,wrist,sleeve.position,.040,.85)
-    for(let k=0;k<4;k++){const v=spare!.points,n=v.length-1,i=j*4+k;bar(under,4+i,v[Math.round(i*n/8)],v[Math.round((i+1)*n/8)],.0085,.62)}
-    for(let k=0;k<3;k++){const r=reins[j][0].along;if(r){r(1-.16*k,p_);r(.84-.16*k,q_);bar(under,12+3*j+k,p_,q_,.0085,.62)}}
+    bar(under,2*j,at(p_,.012,.020,-.018),at(q_,-.046,.028,-.010),.040,1);bar(under,2*j+1,wrist,sleeve.position,.044,.9)
+    for(let k=0;k<4;k++){const v=spare!.points,n=v.length-1,i=j*4+k;bar(under,4+i,v[Math.round(i*n/8)],v[Math.round((i+1)*n/8)],.0095,.9)}
+    for(let k=0;k<3;k++){const r=reins[j][0].along;if(r){r(1-.16*k,p_);r(.84-.16*k,q_);bar(under,12+3*j+k,p_,q_,.0095,.8)}}
    })
   }
   // A blink every few seconds, held back over a fence.

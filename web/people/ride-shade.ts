@@ -20,7 +20,7 @@ const pars=`
    vec3 a_=shadeA[i].xyz,ba_=shadeB[i].xyz-a_,pa_=p-a_;float r_=shadeA[i].w;
    vec3 d_=pa_-ba_*clamp(dot(pa_,ba_)/max(dot(ba_,ba_),1e-7),0.,1.);float l_=max(length(d_),r_*.8);
    float away_=l_-r_;if(away_>${LONG})continue;
-   float faces_=clamp(.42+.58*dot(-d_,up_)/l_,0.,1.),near_=r_/l_;
+   float faces_=clamp(.55+.45*dot(-d_,up_)/l_,0.,1.),near_=r_/l_;
    open_*=1.-shadeB[i].w*faces_*near_*(1.-smoothstep(.25*${LONG},${LONG},away_));
   }
   return open_;
