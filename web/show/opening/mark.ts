@@ -1,0 +1,50 @@
+// Where a rider greets the jury before the bell, and the tripod that films it: he comes
+// towards the lens from what the place is known for, halts, and has it behind him. Pure
+// geometry, tried on every course.
+import type {Course,P} from '../../../content/courses'
+import {free,open} from '../ground'
+import {sight as over} from '../replay/shots'
+import type {At} from '../replay/stock'
+import {sightOf} from './sights'
+const {sin,cos,atan2,hypot,min,max,abs,PI}=Math
+// `at` and `yaw` are where he stands, `way` is how he gets there, `lens` where the camera is.
+export type Mark={at:P,yaw:number,way:P[],lens:At,room:number,cost:number}
+// Metres that he trots in the picture.
+export const run=13
+const rad=PI/180,turn=(a:number)=>a-2*PI*Math.round(a/2/PI)
+const clear=(c:Course,from:At,to:At)=>min(over(c,from,to),open(c,from,to))
+// How far fences stand in the picture, before him or behind him. They hide nobody, but one
+// looks at them. The nearer to the middle, the more.
+function clutter(c:Course,lens:At,p:P,far:number){
+ const yaw=atan2(p[0]-lens[0],p[1]+lens[2]),d=hypot(p[0]-lens[0],p[1]+lens[2]);let sum=0
+ for(const g of c.g){
+  if(!g.k)continue
+  const x=g.p[0]-lens[0],v=g.p[1]+lens[2],away=hypot(x,v),off=abs(turn(atan2(x,v)-yaw));if(away>far||off>.3+2.2/away)continue
+  sum+=(away<d?2.2:.55)*(1-off/(.34+2.2/away))
+ }
+ return sum
+}
+// `side` is the long side with the most people, 1 where x is above zero.
+export function mark(c:Course,side:1|-1):Mark|undefined{
+ const known=c.circuit&&sightOf(c.circuit.site),tall=known?.tall??8,want=tall/3.35
+ let best:Mark|undefined,price=Infinity
+ for(let u=-34;u<=34;u+=2)for(let v=-50;v<=50;v+=2){
+  const room=free(c,u,v);if(room<1.5)continue
+  const l:At=known?.at??[side*62,5,-v],back=atan2(u-l[0],v+l[2]),deep=hypot(u-l[0],v+l[2])
+  for(const lean of [0,-9,9,-18,18])for(const away of [13.5,11.5,15.5]){
+   const a=back+lean*rad,x=u+away*sin(a),y=v+away*cos(a),base=abs((deep+away)/away/want-1)*3.4+abs(lean)*.035+abs(away-13.5)*.12+.012*hypot(u,v)
+   if(base>=price||free(c,x,y)<.6)continue
+   for(const up of [1.35,1.9]){
+    const lens:At=[x,up,-y],own=base+(up-1.35)*1.5+clutter(c,lens,[u,v],away+deep);if(own>=price)continue
+    for(const off of [36,-36,26,-26,48,-48]){
+     const cost=own+abs(abs(off)-36)*.02;if(cost>=price)continue
+     const yaw=turn(a+off*rad),way:P[]=[];for(let d=run+2;d>=-6;d-=.5)way.push([u-sin(yaw)*d,v-cos(yaw)*d])
+     const least=min(...way.slice(0,-9).map(p=>free(c,p[0],p[1])));if(least<1.05)continue
+     const seen=min(...way.filter((_,i)=>i%3===1).slice(0,-3).flatMap(p=>[.7,2.2].map(h=>clear(c,lens,[p[0],h,-p[1]]))));if(seen<.12)continue
+     price=cost;best={at:[u,v],yaw,way,lens,room:min(least,seen+1),cost}
+    }
+   }
+  }
+ }
+ return best
+}
