@@ -10,6 +10,8 @@ import {explain,type Shown} from './effect'
 import {moment,type Life} from './life'
 import {firstThing,lineOf} from './monday'
 import {hooks} from './hooks'
+import {kept as habits} from './habits'
+import {habitsIn} from './habits-kept'
 import {sellYoung,sought,toField} from './shelf'
 import {keep,lifeOf} from './record'
 import {afterRide,afterWeek,kept,nightFalls,settleUp} from './calendar'
@@ -34,6 +36,8 @@ import './pages/monday'
 
 // The yard has no season of its own to ask for, so it counts the years behind it.
 const seasonOf=(y:{books?:unknown[]})=>Math.max(1,y.books?.length??1)
+// What his riders have made of him is seen from here on. Without this line every horse is as he was.
+habits.of=horse=>habitsIn(app.disk?.career,horse)
 hooks.record=(y,h)=>{const at=moment(seasonOf(y as {books?:unknown[]}),y.week);return keep(y,{...h},lifeOf(y,h,at),at).record!}
 hooks.week=(y,season,away)=>{
  afterWeek(y as State,season,away,!!(y as State).past)

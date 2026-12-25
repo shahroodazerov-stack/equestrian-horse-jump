@@ -106,20 +106,29 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
    // A hand between two of its states. The soft fist is already there.
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n int side_=position.z>0.?1:0;\n vec3 hand_=position;\n // The coat was made for the saddle and its skirts lie on the lap. On foot they hang from the waist, as they are cut: _rest is the coat on somebody who stands.\n float hangs_=stood_.x>0.&&int(_rest.w*32.767+.5)==0&&(color.g-.2)*.8<.03?stood_.x*smoothstep(.085,.015,_rest.y*2.):0.;vec3 stands_=position;\n if(hangs_>0.){vec3 r_=_rest.xyz*2.,n_=normalize(vec3(r_.x/.0110+.4,1.1,r_.z/.0270));r_+=vec3(.010,.010,0.)+n_*(.006+.010*smoothstep(.02,-.12,r_.y)+.012*smoothstep(.0,.07,r_.x)*smoothstep(.0,-.10,r_.y));float c_=cos(stood_.y),s_=sin(stood_.y);mat2 b_=mat2(c_,s_,-s_,c_);r_.xy=b_*r_.xy;n_.xy=b_*n_.xy;stands_=r_;objectNormal=normalize(mix(objectNormal,n_,hangs_));}\n if(int(_rest.w*32.767+.5)==4&&color.a<.5){int id=int(_rest.x*32767.+.5);float o_=bent(id,position.z>0.?1:0);if(abs(o_-3.)>.002)closing(id,o_,hand_,objectNormal);\n  // The piece of rein in the fist stays with the other hand when this one goes up.\n  if(color.a>.25&&(position.z>0.?empty_.y:empty_.x)>.35)hand_=held(id,0).xyz;}')
    .replace('#include <skinbase_vertex>','#include <skinbase_vertex>\n#ifdef USE_SKINNING\n if(hangs_>0.){mat4 f_=getBoneMatrix(0.)*hangs_;float r_=1.-hangs_;boneMatX=boneMatX*r_+f_;boneMatY=boneMatY*r_+f_;boneMatZ=boneMatZ*r_+f_;boneMatW=boneMatW*r_+f_;}\n#endif')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n if(hangs_>0.)transformed=mix(position,stands_,hangs_);\n '+fallMove+'\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // Metal and plastic are small and have no flat pattern: where they lie from the middle of the eyes.\n if(kind_==9)body=position-jaw_.xyz;\n // The chin strap gives way when the mouth opens, and its buckle with it.\n if((kind_==4&&color.a>.5||kind_==9&&position.y-jaw_.y>-.2)&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // The shirt is two layers thick. In the saddle they lie on each other, on foot they would come through each other.\n if(kind_==2&&stood_.x>0.){transformed+=normal*.0016*stood_.x;trim.b=mix(trim.b,max(trim.b,.62),stood_.x);}\n // The skirts behind are three sheets between two vents. Each has its own beat.\n if(kind_==0&&body.x<.03&&body.y<.03){float az_=abs(body.z),w_=smoothstep(.03,-.165,body.y)*smoothstep(.03,-.02,body.x),out_=smoothstep(.050,.082,az_),s_=sign(body.z);\n  float open_v=body.z<0.?flap_.x:flap_.y,beat_=sin(flap_.w-14.*body.y+out_*(1.4+.8*s_)+6.*body.z)*(.25+.75*flap_.z);\n  transformed+=normal*w_*(w_*flap_.z*mix(.018,.030,out_)+.012*out_*open_v*w_+.0055*beat_);}\n if(kind_==4&&color.a<.5)transformed=hand_;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n if(hangs_>0.)transformed=mix(position,stands_,hangs_);\n '+fallMove+'\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // Metal and plastic are small and have no flat pattern: where they lie from the middle of the eyes.\n if(kind_==9)body=position-jaw_.xyz;\n // The chin strap gives way when the mouth opens, and its buckle with it.\n if((kind_==4&&color.a>.5||kind_==9&&position.y-jaw_.y>-.2)&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // The shirt is two layers thick. In the saddle they lie on each other, on foot they would come through each other.\n if(kind_==2&&stood_.x>0.){transformed+=normal*.0016*stood_.x;trim.b=mix(trim.b,max(trim.b,.62),stood_.x);}\n // The skirts behind are three sheets between two vents. Each has its own beat.\n if(kind_==0&&body.x<.03&&body.y<.03){float az_=abs(body.z),w_=smoothstep(.03,-.165,body.y)*smoothstep(.03,-.02,body.x),out_=smoothstep(.050,.082,az_),s_=sign(body.z);\n  float open_v=body.z<0.?flap_.x:flap_.y,beat_=sin(flap_.w-14.*body.y+out_*(1.4+.8*s_)+6.*body.z)*(.25+.75*flap_.z);\n  // Out from the hips and not along the normal: at the hem and on the lining that looks down and in, and the edge came apart in the air.\n  vec2 hips_=normalize(position.xz-vec2(.03,0.));// The turned edge lies behind the cloth, not in front of it.\n  float under_=color.a>.75?1.-.26*smoothstep(-.4,.4,normal.y):1.;transformed+=vec3(hips_.x,.15,hips_.y)*under_*w_*(w_*flap_.z*mix(.018,.030,out_)+.012*out_*open_v*w_+.0055*beat_);}\n if(kind_==4&&color.a<.5)transformed=hand_;')
    // From the saddle other sleeves lie on the cuffs of the shirt, and the shade under the coat's own ones is not theirs.
    .replace('kind_=int(_rest.w*32.767+.5);','kind_=int(_rest.w*32.767+.5);if(bare_>.5&&kind_=='+pieces.indexOf('linen')+')trim.b=max(trim.b,.72);')
    // From the saddle the head is left out.
    .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)+(n==='linen'?'&&color.a<.5':'')).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
-  shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform vec2 shines_['+size+'];\n'+extra+fallPars+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
+  // satin_: how much duller the lacquer is at this place than on the rest of the piece.
+  shader.fragmentShader=drapeOf+'float satin_=0.;uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];uniform vec2 shines_['+size+'];\n'+extra+fallPars+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`// The chin strap, which is sewn with the gloves, is left out, too.
     if(bare_>.5&&kind_==${pieces.indexOf('hide')}&&trim.a>.5)discard;
     `+each(q=>q.colour))
+   // Where the sun only grazes the coat, one triangle of the cloth stood in its light and the next in its own shadow: splinters down the
+   // sleeve and on the thigh. Cloth has a nap that stands in the way of such light, so it goes out before that line.
+   .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
+    vec3 plain_;
+    void grazed_(IncidentLight l,vec3 p,vec3 n,vec3 v,vec3 c,PhysicalMaterial m,inout ReflectedLight r){if(kind_==${pieces.indexOf('wool')}||kind_==${pieces.indexOf('jersey')}||kind_==${pieces.indexOf('twill')})l.color*=smoothstep(.03,.34,dot(plain_,l.direction));RE_Direct_Physical(l,p,n,v,c,m,r);}
+    #undef RE_Direct
+    #define RE_Direct grazed_`)
+   .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nplain_=normal;')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=looks_[kind_].x;\n'+each(q=>q.bumpy))
    .replace('#include <normal_fragment_maps>',each(q=>q.normal))
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
     material.specularColor*=shines_[kind_].x;material.specularF90*=shines_[kind_].y;material.sheenColor=sheens_[kind_].rgb;material.sheenRoughness=clamp(looks_[kind_].y,.07,1.);
-    material.clearcoat=looks_[kind_].z;material.clearcoatRoughness=min(max(looks_[kind_].w,.0525)+geometryRoughness,1.);`)
+    material.clearcoat=looks_[kind_].z;material.clearcoatRoughness=min(max(looks_[kind_].w+satin_,.0525)+geometryRoughness,1.);`)
    .replace('#include <aomap_fragment>',`
     if(kind_!=${pieces.indexOf('badge')}){
      float open_=clamp(trim.b,0.,1.);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=clamp(open_*open_*1.1,0.,1.);sheenSpecularIndirect*=open_;
@@ -130,7 +139,14 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,jaw:{v
      // Rain lies on cloth as a dull film, not as lacquer.
      if(looks_[kind_].z==0.){clearcoatSpecularDirect*=.35;clearcoatSpecularIndirect*=.35;}
     }
-    ${each(q=>q.after)}`)
+    ${each(q=>q.after)}
+    // A navy coat with the sun in front of him was one black board, and nobody saw a back that works in it. The ends of the
+    // fibres catch what comes from the open sky behind the lens and hand it on whatever their dye is, so shoulders, blades and
+    // creases stand out of it. Of a light cloth that is nothing.
+    if(sheens_[kind_].w>0.){
+     vec3 dye_=max(diffuseColor.rgb,vec3(.004));float dark_=1.-smoothstep(.03,.16,dot(dye_,vec3(.2126,.7152,.0722))),from_=clamp(.5+.5*dot(normal,vec3(-.42,.78,.46)),0.,1.);
+     reflectedLight.indirectDiffuse+=reflectedLight.indirectDiffuse/dye_*vec3(.048,.052,.060)*dark_*from_*from_*from_;
+    }`)
  }
  m.customProgramCacheKey=()=>'tack-suit-'+all.map(q=>q.k+(q.s.key??'')).join()
  m.addEventListener('dispose',()=>{for(const q of all)q.s.done?.()})

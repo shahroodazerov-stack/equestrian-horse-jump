@@ -106,6 +106,7 @@ function last(first:number,second:number,land:number):Part{
 }
 
 // What the plate says. The words are the same for both sides of it.
+export const span=(c:Course,b:Both)=>plain(c,b.gates[0])+'–'+plain(c,b.gates[1])
 export const head=(c:Course,b:Both)=>tr`Fence ${plain(c,b.gates[0])} to ${plain(c,b.gates[1])}`
 const plain=(c:Course,i:number)=>label(c.g[i]).replace(' • wide','')
 export function words(b:Both,name:string):string{

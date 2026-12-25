@@ -7,21 +7,24 @@
 .lined .tabs{margin:1.2rem 0 0 -.9rem;border:0;gap:0 .4rem}
 .lined .tabs .tab{padding:.5rem .9rem;font-size:1.15rem;font-weight:700;font-stretch:125%;line-height:1;border:0}
 .lined .tabs .active:not(.here):before{content:'';position:absolute;left:.9rem;right:.9rem;bottom:0;height:.2rem;background:var(--white)}
-.columns{flex:1;min-height:0;display:flex;gap:0 3.4rem;margin:4.4vh 0 2.4vh}
-.lined:has(.tabs) .columns{margin:2.4vh 0 2.8vh}
+.columns{flex:1;min-height:0;display:flex;gap:0 3.4rem;margin:3.6vh 0 2vh}
+.lined:has(.tabs) .columns{margin:2vh 0 1.8vh}
 .columns .lines{flex:none;justify-content:flex-start;margin-top:0;margin-bottom:0;padding-bottom:.4rem}
-.columns .lines button{font-size:1.42rem;padding-block:.46rem .48rem}
+.columns .lines button{font-size:1.32rem;padding-block:.42rem .44rem}
 /* Two groups stand below each other with a line between them, and leave the picture alone. */
 .two .columns{flex-direction:column}
 .two .columns .lines button{font-size:1.24rem;padding-block:.28rem .3rem}
 .two .lines+.lines:before{content:'';width:3.4rem;height:.15rem;margin:.75rem 0 .75rem 1rem;background:var(--white)}
 .lined .told{display:block;margin:0 0 1.5rem;min-height:5.4rem}
 .lined .told:empty{display:none}
-.told .numbers{display:flex;gap:0 2.4rem;margin:0;white-space:nowrap}
-.told dt{font-size:1.05rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--white)}
-.told dd{margin:.4rem 0 0;font-size:2.1rem;font-weight:760;font-stretch:80%;line-height:1;color:var(--white)}
-.told p{margin-top:.9rem;font-size:1.3rem;font-weight:560;font-stretch:84%;line-height:1.2;color:var(--white);max-width:44rem}
-.lined .was{margin-left:1rem;font-size:1.1rem;font-weight:600;font-stretch:80%;align-self:center}
+/* One strip of plates, a cell for each number, and what is to be said in the strip below. */
+.told .numbers{display:flex;gap:1px;width:max-content;max-width:100%;margin:0;white-space:nowrap}
+.told .numbers>div{padding:.72rem 1.2rem .8rem;background:var(--plate);border-top:1px solid var(--rim)}
+.told dt{font-size:1rem;font-weight:560;font-stretch:96%;line-height:1;color:var(--soft)}
+.told dd{margin:.5rem 0 0;font-size:1.7rem;font-weight:850;font-stretch:125%;line-height:1;color:var(--white)}
+.told p{width:max-content;margin-top:1px;padding:.56rem 1.2rem .62rem;background:var(--plate);font-size:1.16rem;font-weight:560;font-stretch:96%;line-height:1.24;color:var(--white);max-width:min(100%,44rem)}
+.told p:first-child{border-top:1px solid var(--rim)}
+.lined .was{margin-left:1rem;font-size:1.1rem;font-weight:600;font-stretch:92%;align-self:center}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  /* The longest title in another language is on the page too, at every size of the text. */
  .lined h1{font-size:min(2.3rem,7.4vw)}
@@ -30,7 +33,7 @@
  .lined .columns.columns{margin:.4rem -1rem .8rem;padding-inline:1rem}
  .lined .columns .lines button{margin-left:-1rem}.two .lines+.lines:before{margin-left:0}
  .columns .lines button,.two .columns .lines button{font-size:1.12rem;padding-block:.36rem}
- .told .numbers{gap:.3rem 1.2rem;flex-wrap:wrap}.told dd{font-size:1.3rem}.told p{font-size:1.05rem;margin-top:.5rem}
+ .told .numbers{flex-wrap:wrap}.told .numbers>div{padding:.5rem .8rem .56rem}.told dd{font-size:1.2rem;margin-top:.3rem}.told p{font-size:1.02rem;padding-inline:.8rem}
  .lined .told{margin-bottom:.6rem;min-height:0}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
@@ -40,7 +43,7 @@
  .columns .lines button,.two .columns .lines button{font-size:1.02rem;padding-block:.24rem}
  .two .columns.columns{overflow:hidden auto;margin-inline:-1rem;padding-inline:1rem}.two .columns .lines{overflow:visible}
  .two .lines+.lines:before{margin-block:.4rem}
- .told .numbers{gap:0 1.4rem}.told dt{font-size:1rem}.told dd{margin-top:.15rem;font-size:1.2rem}
+ .told .numbers>div{padding:.4rem .9rem .44rem}.told dt{font-size:.94rem}.told dd{margin-top:.2rem;font-size:1.1rem}
  .told p{display:none}
  .lined .told{margin-bottom:.4rem;min-height:0}
 }

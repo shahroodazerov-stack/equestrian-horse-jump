@@ -33,7 +33,7 @@ import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDo
 import {shareSun} from '../../web/sun-shadow'
 const rad=Math.PI/180
 type Tick={s:Float32Array,down:number,prepared:number,turn:number,look:any,shoes:any}
-export type Shot={home?:number,how?:string,tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,nth?:number,side?:number,place?:number,face?:number[],eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[]}
+export type Shot={home?:number,how?:string,tick?:number,fence?:number,off?:number,start?:boolean,moment?:string,at?:number,nth?:number,side?:number,place?:number,face?:number[],eye?:number[],calm?:boolean,laid?:Record<string,number>,feel?:number[],late?:number,hide?:string,fingers?:number[],key?:number[],held?:number,fall?:number[]}
 export async function open(W:number,H:number,who:number,low:boolean,version:number,ring:number,seed:string,skill_:string){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
@@ -63,22 +63,30 @@ export async function open(W:number,H:number,who:number,low:boolean,version:numb
  const takeOff=(n:number)=>{let k=0;for(let t=2;t<ride.length;t++)if(ride[t].s[19]>=0&&ride[t-1].s[19]<0&&k++===n)return t;return 2}
  // The same ride, but nobody folded over that fence: what the springs of his aids do then. How far he is behind, 1 all of it.
  const behindAt=(off:number,much:number)=>{const a=newRegard(),out=new Map<number,any>();for(let t=Math.max(1,off-200);t<off+320&&t<ride.length;t++){const s=ride[t].s.slice();if(s[19]>=0&&t>=off)s[St.Weight]=-Math.min(much,.4+s[19]*4);trackAids(a,s);out.set(t,aidsOf(a))}return out}
+ // The same ride with a key held down for the last seconds: the command as the riding takes it, and what the reins of `laid` do with it.
+ const keyed=(tick:number,key:number[],held:number,laid:Record<string,number>={})=>{const a=newRegard(),out=new Map<number,any>();for(let t=Math.max(1,tick-300);t<=tick;t++){const on=t>tick-120*held,s=ride[t].s.slice();if(on)for(const k in laid)s[(St as any)[k]??+k]=laid[k];trackAids(a,s,on?key:Array(12).fill(0));out.set(t,aidsOf(a))}return out}
  return async(o:Shot,frames:number)=>{
-  const late=o.late?behindAt(takeOff(o.fence??0),o.late):undefined,t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):o.home!==undefined?finish+Math.round(120*o.home):0)+(o.off??0)+(o.tick??0)))
+  const late=o.late?behindAt(takeOff(o.fence??0),o.late):undefined,t0=performance.now(),tick=Math.max(1,Math.min(ride.length-1,(o.fence!==undefined?takeOff(o.fence):o.home!==undefined?finish+Math.round(120*o.home):0)+(o.off??0)+(o.tick??0))),pressed=o.key?keyed(tick,o.key,o.held??.3,o.laid):undefined
   const way=actor.way as any;way.ride=o.feel?{events:[...events,{type:o.feel[0],value:o.feel[1],side:o.feel[2],limb:1,tick:tick-Math.round(o.feel[3]*120)}].sort((a,b)=>a.tick-b.tick),c:place,version}:rec
+  // He came off `fall[0]` seconds ago, to the side fall[1]; with fall[2] over the shoulder of a horse that has stopped. The eye then stands beside him,
+  // as the horse was going when it lost him, and goes along with him.
+  let lost:T.Matrix4|undefined
+  if(o.fall){const [ago,side,stop]=o.fall,when=Math.max(1,tick-Math.round(ago*120)),m=stop?{...ride[when],s:ride[when].s.slice()}:ride[when],q=m.s;go(m,0,{});lost=actor.root.matrixWorld.clone()
+   const e={type:30,tick:when,side,approach:[q[1],q[2],q[3],stop?0:q[4],0,0,1]};way.ride={events:[...events.filter(x=>x.tick<when),...stop?[{type:23,tick:when,value:4,approach:[5,0,0,0,0,0,0]}]:[],e],c:place,version}
+   o={...o,laid:{...o.laid,Down:ago+1/120,DownSide:side}}}
   if(o.moment)moment(actor,o.moment as Name,o.at??0,{nth:o.nth,side:o.side as 1|-1|undefined,how:o.how as 'glad'|undefined});else moment(actor)
   // The face of the prize-giving, `place`, eight seconds after the name fell.
   if(o.place)actor.root.userData.mien=prizeFace(11+(o.at??0),8+(o.at??0),o.place,'');else delete actor.root.userData.mien
   const own=!o.eye&&!o.face,cam_=own?2:0;let f:any
-  for(let t=Math.max(1,tick-(own?70:1));t<=tick;t++){const m=ride[t],aids=late?.get(t);f=go(aids?{...m,look:{...m.look,rider:{...m.look.rider,aids}}}:m,cam_,{...o})}
+  for(let t=Math.max(1,tick-(own?70:1));t<=tick;t++){const m=ride[t],aids=late?.get(t)??pressed?.get(t);f=go(aids?{...m,look:{...m.look,rider:{...m.look.rider,aids}}}:m,cam_,{...o})}
   actor.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
   headless(actor.person.root,own)
   if(o.fingers)actor.person.root.traverse(q=>{const v=q.userData.open?.value as number[]|undefined;v?.forEach((_,i)=>{v[i]=o.fingers![i%o.fingers!.length]})})
-  const at=actor.root.position;stage.position.set(at.x,at.y,at.z);lamp.target.position.set(at.x,at.y+1.4,at.z);lamp.position.copy(lamp.target.position).addScaledVector(axis,8);world.updateMatrixWorld()
+  const at=lost&&way.fallen?way.fallen.at.clone().setY(actor.root.position.y):actor.root.position;stage.position.set(at.x,at.y,at.z);lamp.target.position.set(at.x,at.y+1.4,at.z);lamp.position.copy(lamp.target.position).addScaledVector(axis,8);world.updateMatrixWorld()
   let to=1
   if(own){cam.near=f.near;cam.fov=f.fov;cam.position.copy(f.pos);cam.lookAt(f.target);cam.rotateZ(f.lens.roll);to=.8}
   // face: metres ahead of him, above and to the right, and the angle of the lens. It looks between his eyes and stays with them.
-  else{if(o.face){const h=actor.root.worldToLocal(actor.face.getWorldPosition(new T.Vector3()));o.eye=[h.x+o.face[0],h.y+o.face[1],h.z+o.face[2],h.x+.05,h.y+.03,h.z,o.face[3]]}const e=o.eye!,w=(i:number)=>actor.root.localToWorld(new T.Vector3(e[i],e[i+1],e[i+2]));cam.near=.02;cam.fov=e[6];cam.position.copy(w(0));const t=w(3);cam.lookAt(t);to=cam.position.distanceTo(t)}
+  else{if(o.face){const h=actor.root.worldToLocal(actor.face.getWorldPosition(new T.Vector3()));o.eye=[h.x+o.face[0],h.y+o.face[1],h.z+o.face[2],h.x+.05,h.y+.03,h.z,o.face[3]]}const zero_=new T.Vector3(),e=o.eye!,w=(i:number)=>actor.root.localToWorld(new T.Vector3(e[i],e[i+1],e[i+2])).add(lost?at.clone().sub(actor.root.position):zero_);cam.near=.02;cam.fov=e[6];cam.position.copy(w(0));const t=w(3);cam.lookAt(t);to=cam.position.distanceTo(t)}
   cam.updateProjectionMatrix();cam.updateMatrixWorld()
   for(let k=0;k<frames;k++)picture(world,cam,{focus:to,aperture:.0005,pair:actor.root,cut:k===0} as never)
   return {png:canvas.toDataURL('image/jpeg',.95).split(',')[1],ms:Math.round(performance.now()-t0),tick,air:ride[tick].s[19],far:ride[tick].s[21]}

@@ -13,7 +13,7 @@ export const size=(seconds:number)=>clip((seconds-.50)/.33)
 // until: seconds to the first forefoot, below nought after it. gap: metres from this hoof to the nearest
 // rail, along the ride. Returned are metres back, up and
 // outwards, and a share by which the foot curls more. The hocks go apart as they open, beside the tail.
-export function opens(until:number,gap:number,seconds:number,form:Form,manner:Manner&Partial<Top>){
+export function opens(until:number,gap:number,seconds:number,form:Form,manner:Manner&Partial<Top>,past=false){
  const w=smooth((.44-until)/.30)*smooth((until+.155)/.125)
  if(!w||gap<=.05)return {back:0,up:0,out:0,curl:0}
  const all=(.35+.65*size(seconds))*(.35+.65*manner.fling)*(1-.75*form.tired)*(1+.35*form.over)*(1-.3*form.long)*(1+(form.free>0?.32:.50)*form.free)
@@ -23,7 +23,10 @@ export function opens(until:number,gap:number,seconds:number,form:Form,manner:Ma
  // back begins as gently, and so takes longer about it.
  const {heels=0,trails=0,tucks=0}=manner,reach=.34*(1-.8*tucks)+.18*heels+.27*trails
  const much=w*all*smooth((gap-.05)/(.65*all*Math.max(1,1+1.2*(reach/.34-1))))
- return {back:reach*much,up:.07*much+w*(.40*heels+.08*trails)*smooth((gap-.02)/.75),out:.085*(1+.3*heels-.6*tucks)*much,curl:(.12+.5*heels-.3*trails)*much}
+ // The picture that everybody photographs: the last rail is past, and hocks and hooves snap up and out behind him until one sees the soles. It comes on over
+ // half a metre and is gone before the hind feet have to come down. Who has a way of his own there keeps it.
+ const snap=past?smooth((.44-until)/.30)*smooth((until+.13)/.17)*Math.min(1.15,all)*(1-heels)*(1-.6*tucks)*(1-.5*trails)*smooth((gap-.02)/.50):0
+ return {back:reach*much+.30*snap,up:.07*much+w*(.40*heels+.08*trails)*smooth((gap-.02)/.75)+.36*snap,out:.085*(1+.3*heels-.6*tucks)*much,curl:(.12+.5*heels-.3*trails)*much+1.6*snap}
 }
 // What one leg does in the air that is his alone, clear of the rails: before them, behind them, and over them only upwards and only as far as
 // there is air under the hoof already (room, in metres), or a rail would fall that he does not touch.

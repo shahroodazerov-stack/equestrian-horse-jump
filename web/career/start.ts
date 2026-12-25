@@ -14,6 +14,7 @@ import {counted,tr} from '../../content/text'
 import {placeAt,showOf} from '../../content/season-plan'
 import {Ends} from '../../content/ride-events'
 import {nations} from '../../content/people'
+import {inLane} from '../../content/season-again'
 import type {Career,State} from '../career'
 import {classes} from '../contest'
 import {checkedEvening,type Evening} from '../evening'
@@ -46,6 +47,13 @@ export function knownIn(riders:Rival[],e:Evening,you:string):number|undefined{
 export function theirs(c:Career|undefined):{name:string,faults:number,time:number}|undefined{
  const y=c?.state,l=y?.visit?.live,e=y?.paris;if(!e?.rival||!e.id||!l||y!.log.length)return
  const row=l.rows.slice(0,l.at).find(q=>q.id===e.id)?.r[0];return row&&!row[2]?{name:e.rival.name,faults:row[0],time:row[1]}:undefined
+}
+// Who waits in the lane before the first round of a career: the one from Paris if he has ridden, and without
+// an evening in Paris the one from the yard next door. With today's round, and a few words.
+export function waiting(c:Career|undefined):{name:string,team:string,horse:string,faults:number,time:number,word:string}|undefined{
+ const y=c?.state,l=y?.visit?.live;if(!y||!l||!y.visit!.first||y.log.length||l.me.length)return
+ const paris=theirs(c)&&y.paris!.id,id=paris||(y.paris?.id?undefined:y.foe?.id),row=id?l.rows.slice(0,l.at).find(q=>q.id===id):undefined,q=y.world.riders.find(q=>q.id===id);if(!row||!q||row.r[0][2]||!paris&&q.cast!=='luana')return
+ return {name:q.n,team:q.t,horse:row.h,faults:row.r[0][0],time:row.r[0][1],word:inLane[paris?y.paris!.place===1?'you':'they':'luana']}
 }
 const hall=5
 export function evening(c:Career,clock:(t:number)=>string):string{

@@ -14,6 +14,11 @@ import {natureOf} from './close-up'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{sin,max}=Math
 // Smile, teeth, eyes and brows while the eyes of the ring are on somebody, and how much of it stays before and after.
 const kinds=[[.80,1,1,.28,.70],[.50,.54,.66,.30,.55],[.68,.92,.94,.26,.62],[.34,.05,.38,.12,.70]] as const
+// The one who has won, while the cup is on its way: nothing to do, a whole stand looking, and it is not true yet. The eyes
+// go with it, the rest is still. What comes when her fingers close on the metal is `given` in web/people/ride-moments.ts.
+export function waitFace(t:number,name:string):Face{
+ const f=blank(),n=natureOf(name),slow=sin(.9*t+n.beat);f.cheekL=.07;f.cheekR=.06;f.browIn=.10+.03*slow;f.browOut=.06;f.jaw=.03;f.nod=.006*slow;f.heat=.55;return f
+}
 export function prizeFace(t:number,own:number,place:number,name:string):Face{
  const f=blank(),n=natureOf(name),[smile,teeth,eyes,brow,rest]=kinds[Math.min(4,Math.max(1,place))-1]
  // It rises when the name falls: eyes first, the mouth two tenths later, and it sinks back slowly.

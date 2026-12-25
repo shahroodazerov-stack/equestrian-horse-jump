@@ -26,6 +26,7 @@ import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {levelled,liftOf} from './horse/stride-behind'
+import {bounceOf} from './horse/ring-form'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {underBody,underHoof} from './horse/field-form'
@@ -523,7 +524,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   form.sink-=aft.lift
   const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter,aft,form,revision)
   // However much comes together, a canter is no levade (stride-behind.ts).
-  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
+  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1,field&&!xc&&!dress?bounceOf(s,revision):1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
   const hind=base.clone().multiply(pelvis.local)
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
@@ -595,6 +596,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // And one that cannot stand still picks up a foot and scrapes (restless.ts).
    const picks=mood.picks[i]*(1-active),scrapes=mood.reaches[i]*(1-active)
    if(picks||scrapes){flex+=(fore?1.15:.80)*picks;toe.y+=(fore?.17:.10)*picks+.075*sin(Math.min(1,flex))*clip(picks*6);toe.x+=scrapes}
+   // After a halt with his feet all over the place he steps them together, one after the other (feet-square.ts).
+   if(way.square){const {ahead,aside,up}=way.square,lifts=up[i];toe.x+=ahead[i];toe.z+=aside[i];if(lifts){flex+=(fore?.75:.55)*lifts;toe.y+=(fore?.085:.065)*lifts+.075*sin(Math.min(1,flex))*clip(lifts*6)}}
    // The toe stays where it is judged. With less curl the fetlock comes up over it, and
    // the forearm with it, to the horizontal.
    if(air&&fore)flex*=1-form.lift*(side*s[8]>0?1:.8)
@@ -602,7 +605,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    if(landing_&&mood.curl[i]>0&&incoming<.2){const quick=mood.curl[i]*(air?1:1-ease(clip(landing/.2)))*ease(clip((toe.y-ground(toe.x))/.35));toe.y+=.24*quick;toe.x-=.10*quick}
    // Clear of the last rail the hind legs open behind him: jump/flight.ts.
    if(!fore&&landing_&&field&&incoming>-.5&&incoming<.2){
-    const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,jumps)
+    const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,jumps,railOf([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z).past)
     toe.x-=o.back;toe.y+=o.up;toe.z+=side*o.out;flex*=1+o.curl
    }
    if(air&&field){
@@ -671,7 +674,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    limbsNow.push(chain);shoulders.push(shoulder)
    move(feet[i],sole)
   }
-  flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:.95)*mood.heave)-.9*mood.puff-1.9*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
+  flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:1.9)*mood.heave)-.9*mood.puff-1.9*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest)
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
   exert(work,{phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,

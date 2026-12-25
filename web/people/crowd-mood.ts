@@ -15,6 +15,7 @@ export type Moment={x:number,z:number,age:number,power:number}
 // Hush and breath are levels now.
 export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Moment&{reach:number},groan:Moment,relief:Moment,
  clap:Moment,       // in the country: a fence is behind the horse, or the finish
+ by?:{x:number,z:number,dx:number,dz:number,v:number},// in the country: where he is, which way he goes and how fast, for those he comes past
  // In the ring: a fence stayed up that counts, the share who clap for it, and how much of the joy is `left` as he comes to the next.
  stir:Moment&{hands:number,left:number},
  early:number,      // seconds in the air over the last fence. Somebody always starts too soon
@@ -160,6 +161,7 @@ export function feel(course:Course|undefined){
     const back=s[4]*min(3,max(0,now-e.tick/120));return [s[1]-sin(s[3])*back,-(s[2]-cos(s[3])*back)]
    }
    m.air=air?s[19]:-1;m.stride=s[4]>2?s[7]:0
+   if(field&&!(s[St.Down]>0))m.by={x:s[1],z:-s[2],dx:sin(s[3]),dz:-cos(s[3]),v:s[4]}
    let clear=true,down_=0,latest=-1
    for(let i=0;i<g.length;i++){
     const hit=abs(s[64+i]);if(!hit)continue;clear=false;if(hit<=s[0])down_++

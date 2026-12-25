@@ -1,12 +1,12 @@
 /* The first snow, on the stage (stage.css): his name, one line while there is
    something to say, and the way out. */
-body.in-firstsnow{background:#0b0c0d}
+body.in-firstsnow{background:#0a0c12}
 body.in-firstsnow #behind{visibility:hidden}
 body.in-firstsnow canvas#arena{transition:opacity .35s}
 .firstsnow.firstsnow{--flap:8vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff}
 .firstsnow :is(h1,p){margin:0;color:#fff}
 .firstsnow header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
-.firstsnow .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
+.firstsnow .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:92%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
 .firstsnow .tells.on{opacity:1}
 .firstsnow footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
 .firstsnow footer button{pointer-events:auto}

@@ -59,10 +59,23 @@ def lump(h, turned, x, y, r, tall, sx, sy, seed, tx):
         for i in range(max(0, cx - R), min(m, cx + R + 1)):
             dx = (i + .5) * tx - x; dy = (j + .5) * tx - y
             u = dx * sx + dy * sy; v = (dy * sx - dx * sy) * 1.35
-            a = np.arctan2(v, u); w = r * (1 + .16 * np.sin(a * 3 + seed) + .10 * np.sin(a * 5 + seed * 2.7))
+            a = np.arctan2(v, u); w = r * (1 + .22 * np.sin(a * 2 + seed * 1.7) + .20 * np.sin(a * 3 + seed) + .14 * np.sin(a * 5 + seed * 2.7) + .08 * np.sin(a * 9 + seed))
             q = 1 - (u * u + v * v) / (w * w)
             if q > 0:
                 h[j, i] += r * tall * np.sqrt(q); turned[j, i] = max(turned[j, i], min(1., q * 2.5))
+
+
+@njit(fastmath=True, cache=True)
+def crumble(h, tx, many, seed):
+    """Crumbs that rolled over everything since, soles as well. The tile goes on beyond its edges."""
+    np.random.seed(seed); n = h.shape[0]
+    for _ in range(many):
+        x = np.random.random() * n; y = np.random.random() * n; r = (.0028 + .0085 * np.random.random() ** 5) / tx; t = 6.283 * np.random.random(); long = 1 + .7 * np.random.random(); up = tx * (.35 + .45 * np.random.random())
+        R = int(r) + 2; c = np.cos(t); q = np.sin(t)
+        for j in range(int(y) - R, int(y) + R + 1):
+            for i in range(int(x) - R, int(x) + R + 1):
+                dx = i + .5 - x; dy = j + .5 - y; u = dx * c + dy * q; v = (dy * c - dx * q) * long; k = 1 - (u * u + v * v) / (r * r)
+                if k > 0: h[j % n, i % n] += up * r * np.sqrt(k)
 
 
 @njit(fastmath=True, cache=True)
@@ -93,11 +106,11 @@ def tread(h, turned, hold, rough, tx, cx, cy, fx, fy, sink, toe, slide, brake, s
             if e < 1.16:
                 inside = min(1., max(0., (1.16 - e) / .30)); inside = inside * inside * (3 - 2 * inside)
                 iron = np.exp(-((e - .84) / .11) ** 2) * (1. if a > -.045 else .3); frog = np.exp(-((a + .022) / .024) ** 2 - (v / .011) ** 2)
-                deep = sink * (1 + .30 * a / .069) + toe * np.exp(-((a - .046) / .026) ** 2 - (v / .048) ** 2) + .0011 * iron - .0016 * frog + .009 * (rough[(j + 53) % n, (i + 17) % m] - .5)
+                deep = sink * (1 + .30 * a / .069) + toe * np.exp(-((a - .046) / .026) ** 2 - (v / .048) ** 2) + .0024 * iron - .0020 * frog + .0035 * (rough[(j + 53) % n, (i + 17) % m] - .5)
                 to = lev - deep
                 if h[j, i] > to:
                     d = (h[j, i] - to) * inside; h[j, i] -= d; moved += d
-                    turned[j, i] = max(turned[j, i], inside * min(1., .35 + deep * 22))
+                    turned[j, i] = max(turned[j, i], inside * min(1., .10 + max(0., deep - .004) * 30))
                 else:
                     # It walks loose sand into what was hollow.
                     h[j, i] += (to - h[j, i]) * inside * .55
@@ -128,29 +141,29 @@ def tread(h, turned, hold, rough, tx, cx, cy, fx, fy, sink, toe, slide, brake, s
 
 def one(h, turned, hold, rough, tx, x, y, fx, fy, kind, r, strength=1.):
     """A print of one kind. kind: 0 walk and trot, 1 canter, 2 push, 3 landing."""
-    sink = [.010, .015, .017, .022][kind] * r.uniform(.75, 1.3) * strength
-    toe = [.005, .017, .029, .010][kind] * r.uniform(.6, 1.4) * strength
+    sink = [.0035, .0055, .0075, .0105][kind] * r.uniform(.75, 1.3) * strength
+    toe = [.0040, .0095, .0170, .0075][kind] * r.uniform(.6, 1.4) * strength
     slide = [.004, .012, .020, .042][kind] * r.uniform(.4, 1.5)
     brake = [r.uniform(.2, .6), r.uniform(0, .5), 0., 1.][kind]
-    throw = [.35, 1.05, 1.35, .45][kind] * r.uniform(.6, 1.2)
+    throw = [.25, .60, .85, .35][kind] * r.uniform(.6, 1.2)
     side = r.uniform(-.8, .8)
     tread(h, turned, hold, rough, tx, x, y, fx, fy, sink, toe, slide, brake, side, throw, r.uniform(.058, .065), 0)
     # Clods: many small ones close by, a few large ones far.
-    for _ in range(int([7, 22, 46, 26][kind] * r.uniform(.6, 1.4))):
-        size = .0035 + .0115 * r.random() ** 3.2; far = .05 + r.exponential([.05, .09, .13, .07][kind]); a = r.normal(0, .55)
+    for _ in range(int([16, 46, 84, 50][kind] * r.uniform(.6, 1.4))):
+        size = .0032 + .0125 * r.random() ** 3.4; far = .05 + r.exponential([.05, .09, .13, .07][kind]); a = r.normal(0, .55)
         if kind == 3 and r.random() < .6: a += np.pi
         if r.random() < .22: a = r.uniform(0, 6.283); far = .085 + .03 * r.random()
         if far > .29: continue
         px = x - np.cos(a) * far * fx + np.sin(a) * far * fy; py = y - np.cos(a) * far * fy - np.sin(a) * far * fx
         t = r.uniform(0, 6.283); lump(h, turned, px, py, size, r.uniform(.5, .95), np.cos(t), np.sin(t), r.uniform(0, 6), tx)
-    slump(h, hold, tx * .92, 10 if kind else 6)
+    slump(h, hold * 1.7, tx * .92, 4)
 
 
-def bed(size=2048, tx=.005, passes=300, seed=7, quiet=.0, soil=None):
+def bed(size=2048, tx=.005, passes=400, seed=7, quiet=.0, soil=None):
     """A tile that has been harrowed once and ridden on ever since."""
     r = np.random.default_rng(seed); span = size * tx
     n = lambda c, s: noise(size, c, seed * 100 + s)
-    h = (.016 * (n(5, 1) - .5) + .012 * (n(13, 2) - .5) + .008 * (n(37, 3) - .5) + .004 * (n(101, 4) - .5)).astype(np.float32)
+    h = (.012 * (n(5, 1) - .5) + .007 * (n(13, 2) - .5) + .004 * (n(37, 3) - .5) + .003 * (n(101, 4) - .5)).astype(np.float32)
     turned = np.zeros_like(h); hold = (.52 + .50 * n(61, 5) * n(23, 6) + .30 * n(211, 7)).astype(np.float32)
     if soil is not None: h += .50 * np.tile(soil, (size // soil.shape[0] + 1,) * 2)[:size, :size]
     rough = (.55 * n(173, 8) + .45 * n(419, 9)).astype(np.float32); rough = (rough - rough.min()) / np.ptp(rough)
@@ -222,10 +235,10 @@ def prints(folder, n=256, tx=.0025, seed=5):
         h = np.zeros((n, n), np.float32); t = np.zeros_like(h); q = lambda c, s: noise(n, c, seed * 50 + k * 10 + s)
         hold = (.52 + .5 * q(19, 1) * q(7, 2) + .3 * q(60, 3)).astype(np.float32); rough = .55 * q(23, 4) + .45 * q(53, 5); rough = ((rough - rough.min()) / np.ptp(rough)).astype(np.float32)
         # The print lies a little ahead of the middle, because what it throws lies behind it.
-        x, y = n * tx * .62, n * tx * .5; one(h, t, hold, rough, tx, x, y, 1., 0., k // 4, r, 1.); slump(h, hold, tx * .92, 36)
-        cut = nd.gaussian_filter(nd.binary_fill_holes(nd.binary_opening(h < -.0025, iterations=3)).astype(float), 2.2); cut = np.clip(cut * 1.15, 0, 1)
-        h += soil[k * 37:k * 37 + n, k * 29:k * 29 + n] * np.clip(np.maximum(t, cut), 0, 1) * .9
-        c = sheet[k // 4 * n:(k // 4 + 1) * n, k % 4 * n:(k % 4 + 1) * n]; c[..., 0] = np.clip(128 + h * fade / .05 * 127 + r.uniform(-.35, .35, h.shape) * (abs(h) > 1e-4), 0, 255); c[..., 1] = cut * fade * 255; c[..., 2] = np.clip(t, 0, 1) * fade * 255
+        x, y = n * tx * .62, n * tx * .5; one(h, t, hold, rough, tx, x, y, 1., 0., k // 4, r, 1.); slump(h, hold * 1.7, tx * .92, 14)
+        cut = nd.gaussian_filter(nd.binary_fill_holes(nd.binary_opening(h < -.0012, iterations=3)).astype(float), 1.6); cut = np.clip(cut * 1.15, 0, 1)
+        h += soil[k * 37:k * 37 + n, k * 29:k * 29 + n] * np.clip(np.maximum(t, .22 * cut), 0, 1) * .9
+        c = sheet[k // 4 * n:(k // 4 + 1) * n, k % 4 * n:(k % 4 + 1) * n]; c[..., 0] = np.clip(128 + h * fade / .03 * 127 + r.uniform(-.35, .35, h.shape) * (abs(h) > 1e-4), 0, 255); c[..., 1] = cut * fade * 255; c[..., 2] = np.clip(t, 0, 1) * fade * 255
     return sheet
 
 
@@ -233,7 +246,7 @@ def felt(size, span, seed=3):
     """Shreds of the felt that is mixed into the sand: bent hairs, one to three centimetres long."""
     from PIL import ImageDraw
     r = np.random.default_rng(seed); im = Image.new('L', (size * 2, size * 2)); d = ImageDraw.Draw(im); px = size * 2 / span
-    for _ in range(int(205 * span * span)):
+    for _ in range(int(260 * span * span)):
         x, y = r.uniform(0, size * 2, 2); a = r.uniform(0, 6.283); long = r.uniform(.010, .034) * px; bend = r.normal(0, .5); tone = int(r.uniform(70, 235)); pts = []
         for k in range(9): pts.append((x, y)); a += bend / 4; x += np.cos(a) * long / 8; y += np.sin(a) * long / 8
         for ox in (-size * 2, 0, size * 2):
@@ -275,6 +288,13 @@ def crumb(size=1536, span=1.5):
     return np.stack([.5 + .5 * gx, .5 + .5 * gy, np.clip(light, 0, 1), felt(size, span) / 255], -1) * 255
 
 
+def settled(h, tx, soil):
+    """What became of it by the afternoon: here and there the leveller smeared the old prints, and crumbs lie on all of it."""
+    size = h.shape[0]; o = noise(size, 9, 11) * .6 + noise(size, 31, 12) * .4; o = (o - o.mean()) / o.std(); kept = 1 / (1 + np.exp(-(o + .1) * 3.2))
+    low = nd.gaussian_filter(h, .045 / tx, mode='wrap'); h = (low * .6 + (h - low) * (.38 + .62 * kept) + .45 * np.tile(soil, (size // soil.shape[0] + 1,) * 2)[:size, :size]).astype(np.float32)
+    crumble(h, tx, int(1620 * (size * tx) ** 2), 3); return h
+
+
 def save(a, path, **how):
     a = np.clip(np.round(a), 0, 255).astype(np.uint8); Image.fromarray(a).save(path, **how); print(path, os.path.getsize(path) // 1024, 'KB', a.shape)
 
@@ -282,9 +302,9 @@ def save(a, path, **how):
 if __name__ == '__main__':
     what, folder, out = sys.argv[1], sys.argv[2], sys.argv[3]; whole = dict(lossless=True, quality=100, method=6, exact=True)
     if what == 'bed':
-        # One centimetre to a point, height between -5 and 5 cm, green what has been turned up.
-        h, t = bed(soil=soil_at(folder, .005)); look(h, t, .005, '/tmp/bed.png', (0, 0, 1200, 800)); h = h - np.median(h); two = lambda a: a.reshape(1024, 2, 1024, 2).mean((1, 3)); r = np.random.default_rng(1)
-        save(np.stack([128 + two(h) / .05 * 127 + r.uniform(-.4, .4, (1024, 1024)), two(t) * 255, np.zeros((1024, 1024))], -1), out, **whole)
+        # Half a centimetre to a point, height between -3 and 3 cm. In grey the eye of WebP is good for a quarter of a millimetre.
+        soil = soil_at(folder, .005); h, t = bed(soil=soil); h = settled(h - np.median(h), .005, soil); look(h, t * 0, .005, '/tmp/bed.png', (0, 0, 1200, 800))
+        save(128 + h / .03 * 127, out, quality=94, method=6)
     if what == 'prints': save(prints(folder), out, **whole)
     if what == 'crumb':
         # Without loss: a lossy WebP keeps red against green at half the size only, and slopes turn into hair.

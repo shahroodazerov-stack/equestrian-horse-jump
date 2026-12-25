@@ -213,7 +213,7 @@ class Person:
         if art: t[:, (g % 32) < 7, :3] = hexa(art); t[(g % 32) < 9, :, :3] = .5 * t[(g % 32) < 9, :, :3] + .5 * hexa(art)
         self.piece(V, np.array(F), np.array(uv), np.array(F), W, t.astype('f4'), fold=.0)
 
-    def sewn(self, shape, colour, mask=0., loose=.03, fold=.006, quilt=0., cut=.30):
+    def sewn(self, shape, colour, mask=0., loose=.03, fold=.006, quilt=0., cut=.30, neck=0.):
         """A long robe with sleeves, or a padded vest, cut from the suit and skirt that come with the base figure."""
         lib = self.lib; W = lib.W; v = self.h.v.copy(); own = W.argmax(1); names = np.array(lib.bones); part = names[own]
         pick = lambda g: lib.faces[lib.group == g]
@@ -222,6 +222,8 @@ class Person:
         suit = suit[(y[suit].min(1) > -.03) & ~hand[suit].all(1) & ~(head[suit].all(1) & (y[suit].min(1) > self.rest['neck_01'][1] + .045))]
         if shape == 'vest':                                # to the hip, off at the shoulder seam, with a collar
             x = np.array([b.startswith(('upperarm', 'lowerarm')) for b in lib.bones]); sleeve = W[:, x].sum(1); suit = suit[(sleeve[suit].mean(1) < cut) & (y[suit].min(1) > -.045)]
+            if neck:                                       # a waistcoat: no collar, and in front open down to the third button
+                top_ = self.rest['neck_01'][1] - .012; at = v[suit].mean(1); front = at[:, 0] > self.rest['neck_01'][0]; suit = suit[(at[:, 1] < top_) & ~(front & (abs(at[:, 2]) < .012 + .25 * (at[:, 1] - top_ + neck)))]
         f = suit if shape == 'vest' else np.concatenate([suit, pick('helper-skirt')]); tri = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); n = normals(v, tri)
         # Sleeves widen to the wrist. The cloth hangs over chest and back and does not follow them.
         out = np.full(len(v), loose); a = arm & (W.max(1) > .3)
@@ -350,6 +352,8 @@ class Person:
                 w = np.array([.33, .20, k * .12]); F, O = np.array([.65, -.45, -k * .5]), np.array([.1, 1, 0]); curl = 46
             elif kind == 'tray':
                 w = np.array([.335, S - .335, k * .175]); F, O = np.array([1, .06, -k * .12]), np.array([.0, .75, k * .65]); pole = sh + np.array([-.25, -.5, k * .25]); curl = 38
+            elif kind == 'salver':                            # a tray on one flat hand, before the shoulder
+                w = sh + np.array([.27, -.17, k * .06]); F, O = np.array([.92, .02, k * .38]), np.array([-.05, 1, 0]); pole = sh + np.array([-.05, -.7, k * .22]); curl = 6
             elif kind == 'lead':                              # a small hand in the own
                 w = sh + np.array([.05, -.475, k * .17]); F, O = np.array([.05, -1, k * .20]), np.array([1, 0, 0]); pole = sh + np.array([-.3, -.3, k * .25]); curl = 46
             elif kind == 'led':
@@ -579,6 +583,11 @@ def lined(a, b, n): return lambda t: stripes(t, np.full(3, a), np.full(3, b), n)
 def checked(a, b, n): return lambda t: plaid(t, np.full(3, a), np.full(3, b), n)
 
 
+def starched(t):
+    """A white shirt, and a black tie where the picture of the shirt has its own."""
+    t = t.copy(); h, w = t.shape[:2]; t[..., :3] = hexa(0xefece4); t[:int(.27 * h), int(.5 * w):, :3] = hexa(0x15161a); return t
+
+
 def sewn(t):
     """The black buttons of a polo shirt are three squares of the figure's picture and become a stain. The game draws them."""
     t = t.copy(); dark = t[..., :3].max(2) < .02; t[dark, :3] = np.median(t[~dark][:, :3], 0); return t
@@ -605,6 +614,12 @@ def top(kind, male, under=0xe9e7e0):
     if kind == 'crew':                                     # one uniform for the ring crew: a padded vest over a dark red shirt
         return [dict(name='elvs_male_shirt_untucked_bd1', colour=0x5e1a22, push=.003) if male else dict(name='janexx_old_female_sweater', colour=0x5e1a22, push=.002), cloth('vest', loose=.030, fold=.004, quilt=.012)]
     if kind == 'suit': return [dict(name='mindfront_m_suit_01', push=.002)] if male else [dict(name='toigo_female_suit_2', colour=under, keep=0.)]
+    # For the boxes at the ring and those who wait there.
+    if kind == 'navysuit': return [dict(name='toigo_male_suit_3', push=.002)]
+    if kind == 'darksuit': return [dict(name='toigo_male_suit_tie_and_jacket', push=.002)]
+    if kind == 'costume': return [dict(name='toigo_female_suit', region='high', push=.002)]
+    if kind == 'trousersuit': return [cloth('toigo_female_suit_2', keep=0.)]
+    if kind == 'waiter': return [dict(name='elvs_male_shirt_tie_tucked1', art=starched, push=.003), dict(name='vest', colour=0x17181b, loose=.016, fold=.002, neck=.25)]
     if kind == 'tweed': return [dict(name='male_elegantsuit01', colour=0x6a5f4c, keep=.25)]
     if kind == 'thobe': return [cloth('robe')]
     if kind == 'abaya': return [dict(name='robe', colour=0x15151a, loose=.042, fold=.007)]
@@ -804,7 +819,7 @@ def dressed(i, row, over=None):
         w = [dict(name='namuhekam_male_polo_shirt', colour=up[1], push=.010, fold=.004, art=sewn)] + ([dict(name='toigo_keyhole_tank_top', tex=PLAIN, colour=up[2], push=.026, fold=.007)] if up[2] else [])
     else: w = top(up, male, under)
     w += legs(low, male); boots = 'breeches' in low
-    if not boots: w.append(dict(name='shoes04', colour=INK) if up == 'suit' else dict(name=['shoes05', 'shoes06', 'shoes01'][i % 3], colour=[0xc9c4ba, 0x2a2724, 0x4a3526, 0x2c3240][i % 4]))
+    if not boots: w.append(dict(name='shoes04', colour=INK) if up in ('suit', 'navysuit', 'darksuit', 'costume', 'trousersuit', 'waiter') else dict(name=['shoes05', 'shoes06', 'shoes01'][i % 3], colour=[0xc9c4ba, 0x2a2724, 0x4a3526, 0x2c3240][i % 4]))
     if '+' in str(row[6]): w.append(dict(name='scarf', **SCARF[row[6].split('+')[1]]))
     hair, _, style = hair.partition('/'); h = hat(head); w.append(dict(name=hair, colour=tint, keep=0., **(dict(push=-.009) if h else {}), **(dict(style=style) if style else {}))); s['wear'] = w + h
     s['glasses'] = glass; s['paper'] = [0xe9e5da, 0x35557a, 0xe9e5da][i % 3]; s['act'] = act; s['yaw'] = yaw; s['when'] = when
