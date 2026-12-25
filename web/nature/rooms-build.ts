@@ -13,6 +13,7 @@ import {nearRows,plainShade} from '../cells'
 import {wayOf} from './progress'
 import {roots} from './roots'
 import {raiseThings} from './rooms-things'
+import {raiseSites} from './sites'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
 // Per land: the soil of a bank, what lies on top of it, and its hanging grass, in linear light.
@@ -42,6 +43,7 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
   for(const [what,hand,off,a,b] of o.line??[])if(what==='dry')dryWall(root,r,{...o,from:a??o.from,to:b??o.to,...(hand?{sides:[hand]}:{})},i,clear,low,off)
  })
  if(g.culms.length)bamboo(root,g.culms,clock,low)
+ raiseSites(root,r,clock,low)
 }
 // The side of a sunken way as rain, hooves and winters leave it: loose earth at the foot, a steep face with roots and
 // stones, and on top the turf that no longer has any ground under its edge.
@@ -130,7 +132,7 @@ function boulders(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:nu
 const lines=(r:Relief,o:Room,off:number,gap:number,clear:(x:number,v:number)=>number,least:number,each:(a:T.Vector3,b:T.Vector3,m:number,side:number)=>void,sides=sidesOf(o) as readonly number[])=>{const way=wayOf(r),p:[number,number,number]=[0,0,0];for(const side of sides){let last:T.Vector3|undefined;for(let m=o.from-3;m<o.to+3;m+=.25){way.point(m,side*(off+.35*(noise(m*.06,side*3+2)-.5)),p);if(clear(p[0],p[1])<least){last=undefined;continue}const e=new T.Vector3(p[0],r.height(p[0],p[1]),-p[1]);if(!last){last=e;continue}const d=last.distanceTo(e);if(d<gap)continue;if(d<gap*1.5)each(last,e,m,side);last=e}}}
 // Grey whinstone in the north, honey-coloured limestone at Burghley, tufa in the Alban hills.
 const quarry:Record<string,C>={heather:[.215,.205,.180],autumn:[.330,.275,.185],lavender:[.400,.320,.205]}
-function dryWall(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean,off=6.75){
+export function dryWall(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean,off=6.75){
  const at:T.Matrix4[]=[],tones:T.Color[]=[],long=1.62,up=new T.Vector3(0,1,0),q=rand(880+no)
  lines(r,o,off,long-.06,clear,Math.min(6.0,off-.75),(a,b,m,side)=>{const down=noise(m*.09+3,side*7);if(down>.76)return;const d=b.clone().sub(a),x=d.clone().normalize(),w=x.clone().cross(up).normalize(),flip=q()<.5?-1:1,u=w.clone().cross(x).multiplyScalar(.80+.30*noise(m*.17,side*4+1)-.35*smooth(.62,.76,down));at.push(new T.Matrix4().makeBasis(x.clone().multiplyScalar(flip),u,w.clone().multiplyScalar(flip)).setPosition(a.clone().add(b).multiplyScalar(.5)));tones.push(new T.Color().setScalar(.8+.4*q()))})
  const k=new Kit(),t=quarry[r.c.land!]??quarry.heather,s_=rand(77),course=(z:number,n:number)=>{let y=-.22;for(let row=0;row<6;row++){const h=.25-.014*row,lean=.29-.028*row;let x=-long/2+(row%2)*-.12;while(x<long/2-.05){const w=Math.min(long/2+.10-x,.24+.32*s_()),v=.66+.62*s_(),warm=s_();stone(k,x+w/2,y,z*(lean-.11),w*1.10,h*1.16,.33+.08*s_(),[t[0]*v*(.96+.10*warm),t[1]*v,t[2]*v*(1.02-.16*warm)],row*7.3+x*11+z,.10*(s_()-.5)+(z<0?3.14:0),0,n);x+=w}y+=h}return y}

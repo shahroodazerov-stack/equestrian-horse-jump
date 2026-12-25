@@ -32,7 +32,7 @@ export function roots(root:T.Object3D,r:Relief,feet:readonly Foot[],no:number,cl
    const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],[x,y,z,w,t]=p[i],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(d[0],d[1],d[2])||1,h=Math.hypot(d[0],d[2])||1,sx=-d[2]/h,sz=d[0]/h,ux=-d[0]*d[1]/(l*h),uy=h/l,uz=-d[2]*d[1]/(l*h);if(i)run+=Math.hypot(x-p[i-1][0],y-p[i-1][1],z-p[i-1][2])
    for(let j=0;j<=sides;j++){const e=j/sides*6.28319,o=Math.cos(e),n=Math.sin(e),k=1+.30*(noise(seed+run*3.1+o*1.3,n*1.6+seed)-.5);pos.push(x+(sx*o*w+ux*n*t)*k,y+uy*n*t*k,z+(sz*o*w+uz*n*t)*k);const X=sx*o/w+ux*n/t,Y=uy*n/t,Z=sz*o/w+uz*n/t,m=Math.hypot(X,Y,Z)||1;nor.push(X/m,Y/m,Z/m);bark.push(j/sides*Math.max(1,Math.round((w+t)*3.1/.85)),run/.95+seed,layer);
     // Dark where it goes into the soil and in the angle under it.
-    const g=.42+.58*Math.min(1,Math.max(0,.5+.9*n));tint.push(c[0]*g,c[1]*g,c[2]*g)}
+    const g=.52+.48*Math.min(1,Math.max(0,.5+.9*n));tint.push(c[0]*g,c[1]*g,c[2]*g)}
    if(i)for(let j=0;j<sides;j++){const e=start+i*(sides+1)+j,f=e-sides-1;index.push(f,f+1,e,f+1,e+1,e)}}
  }
  // In sand most of them lie deep, and only their thick beginnings show.
@@ -65,6 +65,6 @@ function rind(sheet:T.Texture|null,land:string){
    .replace('#include <normal_fragment_maps>',`if(length(vViewPosition)<34.){
     #define H_(o) sqrt(dot(texture(rind,vec3(bark_.xy+o,floor(bark_.z+.5))).rgb,vec3(.3,.6,.1)))
     vec2 e=vec2(max(1./512.,length(fwidth(bark_.xy))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dot(slope,dFdx(bark_.xy))*r1+dot(slope,dFdy(bark_.xy))*r2)*.045);}`)}
- { const was=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{was.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>','// What light there is has come through leaves.\nreflectedLight.indirectDiffuse*=vec3(1.20,1.02,.62)*.78;')}}
+ { const was=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{was.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>','// What light there is has come through leaves.\nreflectedLight.indirectDiffuse*=vec3(1.16,1.02,.70)*2.1;')}}
  m.customProgramCacheKey=()=>'bark of roots '+(/^(shore|lavender)$/.test(land)?0:land==='jungle'?1:2);return m
 }

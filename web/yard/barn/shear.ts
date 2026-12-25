@@ -80,7 +80,9 @@ function dressed(material:Loose['material']):Taught{
     fleeceLock=l_.r;vec2 lay_=normalize(layAt.xy+1e-5),here_=fleeceCut(R.xy,side);
     // A lock is gone when the place it grows from is bare, wherever it hangs. So the edge of a
     // band has the shape of the locks above it and is as soft as they are long.
-    float hang_=winter_.x*(.10+l_.b*(.55+.75*l_.a)),root_=1.-fleeceCut(R.xy-lay_*hang_,side).r,own_c=1.-here_.x;
+    // But the blade has gone through the locks as well: only the ends of a few hang over it, and the rest of the edge is as fine as the hairs
+    // that it is made of. With whole locks hanging over, the edge was a row of teeth, each a centimetre wide.
+    float hang_=winter_.x*(.05+l_.b*(.10+.52*l_.a*l_.a*l_.a)+.16*l_.g*close_+.05*cloudC),root_=1.-fleeceCut(R.xy-lay_*hang_,side).r,own_c=1.-here_.x;
     fleeceLong=smoothstep(.5-.14-60.*px,.5+.14+60.*px,mix(own_c,root_,mix(1.,.6,smoothstep(.0015,.005,px))));
     // Never on horn, muzzle and lids: there it was short all year.
     float grows_=(1.-hideHorn)*smoothstep(1.34,1.16,R.x+.10*(R.y-1.7))*smoothstep(.34,.62,R.y+.05*cloudA);
@@ -127,13 +129,17 @@ function dressed(material:Loose['material']):Taught{
     // Where it tickles he pulls the skin together in upright folds, two fingers apart and no two alike, and lets go again.
     // They stand where they are and tremble. A stone in water makes rings, and skin does not.
     if(twitch_.w>.001){vec3 t_=restAt-twitch_.xyz-vec3(.03,.02,0.);float e_=exp(-dot(t_*vec3(1.,.78,.7),t_*vec3(1.,.78,.7))/.0105),q_=(restAt.x+.34*restAt.y+.075*(cloud3(restAt*vec3(17.,11.,17.))-.5)+.009*sin(clock_*44.)*twitch_.w)/.037,f_=.5+.5*sin(6.2832*q_+4.*cloud3(restAt*vec3(9.,23.,9.)+3.));h_+=twitch_.w*e_*.0030*f_*f_*(3.-2.*f_)*smoothstep(.22,.66,cloud3(restAt*vec3(23.,13.,23.)+7.));}
-    normal=normalize(abs(det_)*normal-sign(det_)*clamp(1.,0.,1.)*(dFdx(h_)*r1+dFdy(h_)*r2));
+    // At the step from long to short the slope is as steep as a wall. A point of the picture that shows only that wall mirrored a
+    // window straight into the lens, and on a black horse white sparks stood along the edge.
+    vec3 tilt_=dFdx(h_)*r1+dFdy(h_)*r2;tilt_*=min(1.,.95*abs(det_)/max(1e-12,length(tilt_)));normal=normalize(abs(det_)*normal-sign(det_)*tilt_);
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   if(winter_.w>.5){material.specularColor*=mix(1.,.10+.22*fleeceLock,fleeceStep);material.roughness=mix(material.roughness,max(material.roughness,.80),fleeceStep);}
-`)
+   if(winter_.w>.5){material.specularColor*=mix(1.,.10+.22*fleeceLock,fleeceStep);material.roughness=mix(material.roughness,max(material.roughness,.80),fleeceStep);
+    float rim_=clamp(fwidth(fleeceLong)*2.5+4.*fleeceLong*(1.-fleeceLong),0.,1.);material.specularColor*=1.-.9*rim_;material.roughness=max(material.roughness,.75*rim_);}
+`).replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;',`vec3 totalSpecular=reflectedLight.directSpecular+reflectedLight.indirectSpecular;
+   if(winter_.w>.5){float most_=max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b)),rim_=clamp(fwidth(fleeceLong)*2.5+4.*fleeceLong*(1.-fleeceLong),0.,1.);totalSpecular/=1.+most_*(3.*fleeceStep+60.*rim_);}`)
  }
- material.customProgramCacheKey=()=>key()+'-winter';material.needsUpdate=true
+ material.customProgramCacheKey=()=>key()+'-winter2';material.needsUpdate=true
  taught.set(material,own);return own
 }
 export type Fleece=ReturnType<typeof fleece>

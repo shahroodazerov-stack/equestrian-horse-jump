@@ -55,7 +55,7 @@ export function looking(tau:number):Part{
  const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes)
  // In the last stride the lips close and the jaw sets.
  const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
- return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,noseL:.02*brow,noseR:.02*brow}
+ return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,down:.10*brow,noseL:.02*brow,noseR:.02*brow}
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known.
 export function effort(t:number,fly:number):Part{
@@ -163,9 +163,11 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   if(tau<1.9&&seen>.3)f.blinks=false
   // Eyes are never quite at rest.
   f.gaze+=.018*sin(3.1*t)*sin(1.27*t+1)*(1-near)
-  // When it goes well one sees it only between the fences.
-  const good=clip((s[St.Trust]??.5)*1.4-.4)*(end.clean?1:.3)*(1-near)*(landed<9?1:0)
-  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.smileL+=.07*good*much;f.smileR+=.05*good*much}
+  // When it goes well one sees it only between the fences, and in the eyes alone: with the corners of the mouth up she
+  // looked as if she rode past friends. In photographs from the ring every mouth is straight or a little sour, the brow is low.
+  // On a long way to the next fence the lips part a little for the breath, more towards the end of the round.
+  const good=clip((s[St.Trust]??.5)*1.4-.4)*(end.clean?1:.3)*(1-near)*(landed<9?1:0),work=smooth((s[4]-2)/2)
+  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.down+=.12*work;f.browDownL+=.10*work;f.browDownR+=.08*work;f.press-=.05*work;f.jaw+=.045*work*f.heat*(1-seen*smooth((5.6-tau)/1.2))*(.75+.25*sin(4.4*t))}
  }
  if(air)f.blinks=false
  if(jumped<.5)add(f,looking(-jumped))
