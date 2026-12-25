@@ -20,10 +20,10 @@ const surfaces={
  iron:[1.7,'i',.5,.5,.5],zinc:[.8,'i',.5,.5,.5],brass:[.8,'i',.947,.736,.317],rust:[1.2,'i',.126,.042,.015],
  canvas:[.22,'u',.5,.5,.5],wicker:[.42,'c',.330,.229,.136],reed:[1.5,'c',.218,.157,.094],shingle:[.9,'c',.127,.093,.057],
  soil:[.9,'i',.089,.047,.020],pebble:[1.1,'i',.209,.176,.140],moss:[.5,'i',.064,.122,.010],glaze:[.6,'i',.703,.703,.679],
- hedge:[.62,'i',.139,.235,.008],wear:[1,'i',1,1,1],stone:[1.6,'i',.5,.5,.5]
+ hedge:[.8,'i',.068,.150,.019],wear:[1,'i',1,1,1],stone:[1.6,'i',.5,.5,.5]
 } as const
 export type Surface=keyof typeof surfaces
-const names=Object.keys(surfaces) as Surface[],layers=names.length,WEAR=names.indexOf('wear'),ART=60
+const names=Object.keys(surfaces) as Surface[],layers=names.length,WEAR=names.indexOf('wear'),HEDGE=names.indexOf('hedge'),ART=60
 // Colour in the tin, roughness (-1 takes the photograph's), metal, light of its
 // own, marks of use. `turn` lays the grain or the courses the other way.
 export type Mat={s:Surface,c?:number,rough?:number,metal?:number,glow?:number,wear?:number,size?:number,turn?:boolean,art?:readonly [number,number,number,number]}
@@ -46,6 +46,10 @@ const sheet=(name:string,srgb:boolean)=>picture(name,{srgb,layers,repeat:true}) 
 // Called with everything else that loads before the first ride. A venue built
 // earlier shows plain colours and takes the surfaces over when they arrive.
 export const loadCraft=()=>waiting??=Promise.all([sheet('arena/craft',true),sheet('arena/craft-n',false)]).then(([a,b])=>{sheets.craftA.value=a;sheets.craftB.value=b},e=>{waiting=undefined;throw e})
+
+// One surface of the sheet for a material of somebody else: where it lies, how many metres a
+// tile is wide, and the mean that a colour is multiplied over.
+export const faceOf=(s:Surface)=>({uniforms:sheets,layer:names.indexOf(s),size:surfaces[s][0],mean:surfaces[s].slice(2) as unknown as number[]})
 
 // Pictures of a place: tile panels, signs, cloth. Drawn once for each ring.
 const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:boolean)=>{
@@ -115,7 +119,8 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
     float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
-    mud*=1.-clean;
+    // Soil runs off leaves, and what is left lies between them.
+    mud*=(1.-clean)*(layer==${HEDGE}.?.30:1.);
     if(coat&&clean<.5){
      float px=length(step_)*.6;
      // A pole that comes down takes a chip with it, longer than high, to the wood or to the coat before.
@@ -134,6 +139,9 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     craftRough=clamp(craftRough+(.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip)*(1.-clean),.04,1.);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=craftRough;')
+   // A clipped hedge has a flat face and no gloss: along it one sees leaves and not the sky.
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+   if(layer==${HEDGE}.){material.specularF90=.18;material.specularColor*=.6;}`)
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.z*(1.-pool_);')
    .replace('#include <normal_fragment_maps>',`if(pool_>.5)normal=normalize(normal+poolU*poolTilt.x+poolW*poolTilt.y);
 `+(low?'':`

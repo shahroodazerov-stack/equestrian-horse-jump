@@ -1,18 +1,20 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
-// scripts. sim/ride26.cpp is the ride itself, sim/tuning.h its numbers.
+// scripts. sim/ride30.cpp is the ride itself, sim/tuning.h its numbers.
 // Version 22 is finished and lies in sim/old.
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {bed} from '../../content/going'
+import {floorOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
-import {gatesOf} from '../physics/over'
+import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
 export const coreVersion=22
 export const realAids=25 // leg, two reins and weight are in the player's hands
 export const ownBody=26  // and push on a horse of 590 kg, sim/world/horse.h: two legs, and reins and seat set while riding
+export const solidGround=30 // and a fence whose casks, boxes, crossed poles and ground lines stop a hoof
 // 0 to 1: hold of the ground, and how deep it is, the same all the way round.
 // With `wet` (0 dry, 1 can take no more) or `passes` (horses that went round
 // before) every hoof meets the ground of its own place, see content/going.ts, and
@@ -29,7 +31,7 @@ export type Things=[number,number,number][]
 // sharp, the leathers from -1 long to 1 short, spurs and studs from 0 to 2.
 export type Tack={bit:number,leathers:number,spurs:number,studs:number}
 export const plainTack:Tack={bit:0,leathers:0,spurs:0,studs:1}
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][]}
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -105,6 +107,11 @@ export class Core{
   }
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,this.mark,this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   if(this.version>=26){const k=o.tack??plainTack;settings.set([k.bit,k.leathers,k.spurs,k.studs],32)}
+  // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
+  // in an older one the fences would stand outside.
+  if(this.version>=30&&(c.mode===0||c.mode===3)){
+   const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,f.north],30)
+  }
   const things=this.version>=24?o.things??[]:[]
   if(things.length){
    const room=this.a.sim_things_room();if(things.length>room)throw Error('Too much stands in the ring')
@@ -117,7 +124,7 @@ export class Core{
    if(steps.length>this.a.sim_rises_room())throw Error('Too many steps in the ground')
    new Float32Array(this.mem,this.a.sim_rises(),steps.length*9).set(steps.flatMap(q=>[...q.p,...q.d,q.w,q.h,q.l,q.flat,q.back]));settings[6]=steps.length
   }
-  if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(gatesOf(c,o.built)),this.a.sim_posts())
+  if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(this.version>=solidGround?gatesOf(c,o.built,o.floor??floorsOf(c),gateWords):gatesOf(c,o.built)),this.a.sim_posts())
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
  // A fence was built in another way while the ride goes on, see setFence in run.ts. The

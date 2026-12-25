@@ -22,6 +22,8 @@ export const since=25
 // a second already, and in a slow film both are one blow. A real horse has the trunk on the first leg alone for a moment.
 export const AFTER=.052
 const TOLD=.022
+// So its print, its sound and the sand it throws are due this many seconds after the step of the core.
+export const LATER=AFTER-TOLD
 // Metres that the leading foot stands farther on than the core has it.
 const APART=.20
 // Seconds before the touch in which the leg opens forward and comes back.
@@ -66,3 +68,7 @@ export const holds=(time:number,size:number)=>(.075+.05*size)*ramp(time,-.09,.04
 // hundredth of a second would be lived twice, and trunk and hooves would hesitate. Here is what that clock lacks, from
 // the tick of the take-off, that of the landing and the seconds of the flight.
 export const slack=(off:number,land:number,seconds:number)=>Math.min(1/120,Math.max(0,(land-off)/120-seconds))
+// And the core lets the trunk stand still for that long, in the middle of tipping forward: for one picture the croup
+// fell by 25 mm instead of 9 and the head hung in the air. Radians that he tips farther, below nought, until he is caught.
+// lacks: what the clock lacks. since: seconds since the tick of the landing. speed: a slow, steep jump turns quicker.
+export const tips=(lacks:number,since:number,speed:number)=>-lacks*(.85+.15*Math.max(0,5.7-speed))*(1-ramp(since,0,.24))

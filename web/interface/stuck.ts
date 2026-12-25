@@ -1,6 +1,7 @@
 // A horse that stands is never left standing without a word. After five seconds
 // she says how to get going again, whatever brought him to a halt: the rail, the
 // wrong key, or a rider who looks for one.
+import {floorOf} from '../../content/small'
 import {tr} from '../../content/text'
 import type {Run} from '../run'
 import {hint} from '../app/format'
@@ -18,7 +19,7 @@ export function stands(run:Run){
  // Before the first step he may stand as long as he likes.
  if(!away||t-moved<still||said&&t-said<again)return
  said=t
- const wall=run.course.mode!==2&&(Math.abs(s[1])>42||Math.abs(s[2])>57)
+ const f=floorOf(run.course),wall=run.course.mode!==2&&(Math.abs(s[1])>f.half-2||s[2]>f.north-2||s[2]<2-f.south)
  // At home one may stand and look about.
  if(run.course.home&&!run.round&&!s[28]&&!wall)return
  const go=hint(canterKey(run,input.device==='pad'))
