@@ -214,11 +214,13 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    stamp:[hind,s.stamp>0?1.6*ease(Math.min((1-s.stamp)*4,s.stamp*2.6)):0],held:s.holding>=0?[s.holding,ease(s.lifted)]:undefined
   }
  }
+ // A hoof is picked out with the right hand on either side.
+ const hands=()=>hand.change(flank>0&&tool!=='pick'?-1:1)
  function share(){const out:Partial<Record<Region,number>>={};for(const k of regions){const p=body.samples[k];if(p?.length)out[k]=p.filter(q=>coat.dust(q)<feel.clean).length/p.length}return out}
  return {
-  coat,hand,take(t:Tool){s.goal=t==='pick'?1:-1;tool=t;hand.take(t);if(t!=='pick'&&s.holding>=0){feet[s.holding]=Math.min(feet[s.holding],.999);s.holding=s.lifted>0?s.holding:-1}},
+  coat,hand,take(t:Tool){s.goal=t==='pick'?1:-1;tool=t;hand.take(t);hands();if(t!=='pick'&&s.holding>=0){feet[s.holding]=Math.min(feet[s.holding],.999);s.holding=s.lifted>0?s.holding:-1}},
   // Round to the other side, the way one goes: past the head.
-  cross(){flank=flank<0?1:-1},
+  cross(){flank=flank<0?1:-1;hands()},
   get state(){return {...s,slip,...{answer:he.state,itchAt:he.itch,tickleAt:he.tickle},tool,region:now?.region,feet:[...feet]}},
   step(dt:number,h:Hand,width:number,height:number,still?:boolean){ticks(dt,h,(d,at)=>tick(d,at,width,height,still??steady()));if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
