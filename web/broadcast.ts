@@ -1018,11 +1018,10 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(!shot.overlay){
     let source=image
     for(const t of chain){down.uniforms.src.value=source.texture;texel(down,source);run(down,t);source=t}
-    // The big screens in the venue carry the same pictures, one frame later. Where one of them had the face
-    // of the rider in it they keep that one (web/show/wall.ts), until the next with a face comes.
-    if(world.userData.faced){kept.setSize(640,360);down.uniforms.src.value=chain[0].texture;texel(down,chain[0]);run(down,kept);world.userData.kept={...world.userData.faced,of:kept};world.userData.faced=undefined}
-    if(world.userData.kept&&world.userData.kept.of!==kept)world.userData.kept=undefined
-    world.userData.feed=world.userData.kept?kept.texture:chain[0].texture
+    // The big screens in the venue carry the same pictures, one frame later. A picture with the face of a
+    // rider in it is kept for them (web/show/wall.ts) until the next one comes.
+    world.userData.feed=chain[0].texture
+    if(world.userData.faced){kept.setSize(640,360);down.uniforms.src.value=chain[0].texture;texel(down,chain[0]);run(down,kept);world.userData.kept={...world.userData.faced,map:kept.texture};world.userData.faced=undefined}
     for(let i=chain.length-2;i>=0;i--){
      up.uniforms.src.value=chain[i].texture;up.uniforms.wide.value=source.texture;texel(up,source)
      up.uniforms.share.value=.62

@@ -39,13 +39,14 @@ import {contactShadows} from '../../venue/shade'
 import {panning} from '../pan'
 import {through} from '../replay/film'
 import {Soft} from '../soft'
+import {onWall} from '../wall'
 import {crowned,takeSoon} from '../../interface/taken'
 import {close as shut,closed,closing,open as lift} from '../replay/wipe'
 import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,together,type Cut,type Name} from './cuts'
-import {apartAll,coatOf,fetching,fine,friend,ready,type Friend} from './company'
+import {apartAll,coatOf,fetching,fine,friend,ready,wornBy,type Friend} from './company'
 import {Reins,greets,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,infront,lane,parade,post,stride,wide,type Lane,type Parade,type Post} from './place'
@@ -337,7 +338,10 @@ function advance(w:Show,step:number){
 const before=(w:Show,i:number)=>{const who=cut(w).shot==='together'?w.end!.who:[],first=min(...who),q=who.includes(i)?first:i-1;return q<0||q===i?undefined:w.ones[q].run!.at}
 // The big screen has whoever is called, and from the hymn on the winner: the faults of your round have no
 // business behind him.
-const billed=(w:Show,who:number)=>{const q=w.honour.in[who];app.view.land.board('FINAL',String(q.place),q.team+'   '+q.name,tr`Prize-giving`)}
+const billed=(w:Show,who:number)=>{
+ const q=w.honour.in[who]
+ app.view.land.board('FINAL',String(q.place),q.team+'   '+q.name,tr`Prize-giving`,q.you?undefined:wornBy(q))
+}
 // What begins with a shot: the hymn, the music of the lap, and the reins for the player.
 function turned(w:Show){
  const {shot}=cut(w)
@@ -430,6 +434,7 @@ function draw(w:Show,now:number,dt:number){
  if(ride&&app.cam!==w.cam){app.view.lend();w.soft.off()}
  else{
   const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
+  const seen=name==='you'?mine:name==='winner'||name==='honoured'?w.ones[0]:undefined;if(seen)onWall(w.eye,seen.who.name,seen.friend?.actor)
   w.soft.beside(e.at,e.to,front?1.2:lamps[name]??0,.7)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }

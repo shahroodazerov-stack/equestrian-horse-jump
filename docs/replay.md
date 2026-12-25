@@ -88,7 +88,7 @@ Dressage, cross-country and little motion keep the simple rule `plain`.
 
 ## The lines
 
-`web/show/replay/lines.ts`. White is what was ridden, gold is what was right or what the course asked for, red is what went wrong. Every line lies on a darker one, so it reads on sand and on grass.
+`web/show/replay/lines.ts`. White is what was ridden, gold is what was right or what the course asked for, red is what went wrong. Every line lies on a darker one, so it reads on sand and on grass. After the finish at a show there is only the measure: white from the fence to where the take-off belonged, red from there to where the hind feet were, and the difference in metres on a red plate.
 
 - The take-off: a bar where the hind feet stood, a dashed gold one at the best spot, and the metres to the fence.
 - The arc of the body with its highest point, and how far that lies from the middle of the fence.
@@ -97,23 +97,23 @@ Dressage, cross-country and little motion keep the simple rule `plain`.
 
 ## Shown again after the finish
 
-At a show the fence that decided the round comes again by itself, about five seconds after the finish and in slow motion, before the page with the result. `web/show/again.ts` decides whether there is one and plays it: the same reason, cameras and lines as on the replay page, with a red *Replay* at the plate and only what went wrong written on it. The film is ready because `web/show/replay/live.ts` keeps it while the round is ridden. Enter, Space or a click goes on to the page.
+At a show the fence that decided the round comes again by itself, about five seconds after the finish and in slow motion, before the page with the result. `web/show/again.ts` decides whether there is one and plays it: the same reason and cameras as on the replay page. The cut to it is a hard one: a plate with the number of the fence fills the picture (`wipe.ts`) and shrinks into the label at the upper left (`label.ts`), which has the number, what went wrong, the sentence and *Replay*. That is all the writing there is. The film is ready because `web/show/replay/live.ts` keeps it while the round is ridden. Enter, Space or a click goes on to the page.
 
 There is none for a second try, a rehearsal, a lesson, at home, with little motion or on a computer without a graphics card. While it runs, the clock of the commentary goes on (`extra()` in `web/show/away.ts`), so that the two at the microphone can speak over it. Their words for it are in `web/show/lines/en/again.ts`, chosen by the reason that stands in the picture.
 
 ## Both horses in one picture
 
-After a jump-off in which nobody touched a pole, no fence decided the round: the clock did. Then the leader's horse comes back beside yours for one stretch of the course, from the same take-off, and the picture shows where the time was won. Your line on the sand is white, the leader's is red, with a bar at every stride.
+After a jump-off in which nobody touched a pole, no fence decided the round: the clock did. Then the leader's horse comes back beside yours for one stretch of the course, from the same take-off, and the picture shows where the time was won. Name and line on the sand have the colours of the two coats (`web/interface/team.ts`), with a bar at every stride. A coat too close to yours in colour gets white.
 
 `web/show/both/where.ts` looks for that stretch: two fences one after the other, between which the one who came out ahead won at least 0.22 s. Its reason is a stride less, a shorter way or a higher pace, and that is the sentence over the picture. Three cameras follow each other: from the front at the first fence, from the crane on the way, from the side at the last fence, where the second horse arrives later by exactly what the clock says.
 
-The two of them rode in different minutes, so the leader is moved sideways where they would go through each other (`web/view/beside.ts`), 2.2 m at most and never past the end of a rail. The red line moves along.
+The two of them rode in different minutes, so the leader is moved sideways where they would go through each other (`web/view/beside.ts`), 2.2 m at most and never past the end of a rail. The leader's line moves along.
 
 The leader's ride is no recording. `web/show/both/lead.ts` finds one with the time on the scoreboard while you ride, a few ticks in every picture, the same way as the gap at the clock (`web/interface/gap.ts`). Where none was found in time, where one of you had a pole down or where the difference was too small, the deciding fence is shown as before. Everything heavy, a second horse with its rider, the two films and the cameras, is made behind the closed bars. The page after it names the same two fences and the same seconds (`toldOf` in `lead.ts`), and the report takes the leader's times at every fence from that ride.
 
 ### The last picture is of the other one
 
-Whoever led when you rode in has waited in the mouth of the lane. When the replay is over the bars close with that name on them, and the lens has the face while the news arrives in it (`web/show/finish/at-gate.ts`, the faces in `news.ts`).
+Whoever led when you rode in has waited in the mouth of the lane. When the replay is over the plate comes with that name on it, and the lens has the face while the news arrives in it (`web/show/finish/at-gate.ts`, the faces in `news.ts`).
 
 | Your round | Somebody still to go | One sees |
 | --- | --- | --- |

@@ -9,7 +9,7 @@ import {isLine} from '../../content/home-line'
 import {tr} from '../../content/text'
 import {btn,el,ui} from '../ui'
 import {page} from '../app/flow'
-import {entrant,entryName,mountOf} from '../app/format'
+import {entrant,entryName} from '../app/format'
 import {results} from '../app/pages/results'
 import {hudView} from '../app/ride/hud'
 import {onScreen} from '../app/screens'
@@ -19,7 +19,6 @@ import {firstView} from '../present'
 import {lampTurn,spotFor} from '../light/places'
 import {relief} from '../wild-relief'
 import {beside} from '../interface/finish'
-import {wearTeam} from '../interface/team'
 import {ahead} from '../interface/trace'
 import * as again from './again'
 import {chased} from './both/lead'
@@ -73,7 +72,7 @@ export function rideAway(){
   const p=entrant(),led=chased(app.course)
   plates(app.course,el('hud'),{no:String(p.bib),name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,worth:worth(app.course,r,led,leads(r.score,r.time),stand.last)})
  }
- wearTeam(mountOf(app.course,app.horse));app.lastView=0;app.tickTime=performance.now()
+ app.lastView=0;app.tickTime=performance.now()
  soft=new Soft(app.view.scene);shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
  high=land&&!app.cfg.reduced?countryCrane(app.course,out.path,land):undefined
  app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,r.time),home:stand.home})

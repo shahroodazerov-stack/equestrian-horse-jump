@@ -7,6 +7,7 @@ import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {canvasTexture} from './mesh'
 import {flag} from './flags'
+import {onColour} from './interface/team'
 
 export const face="'Barlow Condensed','Arial Narrow',Arial,sans-serif"
 // Canvas text falls back in silence, so ask for the type before drawing.
@@ -44,16 +45,17 @@ export function ledWall(c:Course){
  // Painting the wall and sending it to the card takes as long as the whole horse.
  // While only the clock runs it is painted ten times a second. A clock that
  // stands still is painted at once, so the last time is always the right one.
- let last='',but='',at=0,shown='',moved=0
- const draw=(time:string,fault:string,name:string,number:string)=>{
-  const key=[time,fault,name,number,live.on.value].join('|')
+ let last='',but='',at=0,shown='',moved=0,named=''
+ // The colour is that of the rider on the page, or in a prize-giving of the one who is called.
+ const draw=(time:string,fault:string,name:string,number:string,worn?:string)=>{
+  const own=typeof document==='undefined'?undefined:document.documentElement.style,colour=worn??(own?.getPropertyValue('--team')||hex(stop.trim)),key=[time,fault,name,number,live.on.value,colour].join('|')
   if(last===key)return
-  const rest=[fault,name,number,live.on.value].join('|'),now=performance.now()
+  const rest=[fault,name,number,live.on.value,colour].join('|'),now=performance.now()
   if(time!==shown){shown=time;moved=now}
   if(rest===but&&now-moved<50&&now-at<100)return
-  last=key;but=rest;at=now;Object.assign(ctx.canvas.dataset,{clock:time,faults:fault})
+  last=key;but=rest;at=now;named=name;Object.assign(ctx.canvas.dataset,{clock:time,faults:fault})
   const [team,bib,rider,horse]=name.split(/\s{2,}/),entry=/^[A-Z]{3}$/.test(team),final=time==='FINAL'
-  const left=560,dark='#0a0c12',colour=typeof document==='undefined'?'':document.documentElement.style.getPropertyValue('--team'),letters=colour&&document.documentElement.style.getPropertyValue('--onteam')||'#fff'
+  const left=560,dark='#0a0c12',letters=onColour(colour)
   const box=(x:number,y:number,W:number,H:number,fill:string)=>{ctx.fillStyle=fill;ctx.fillRect(x,y,W,H)}
   const text=(s:string,x:number,y:number,size:number,fill:string,align:CanvasTextAlign='left',max=1200,weight=900,stretch:CanvasFontStretch='expanded')=>{
    ctx.font=`${weight} ${size}px 'Saira Variable','Barlow Condensed',Arial,sans-serif`;ctx.fontStretch=stretch;ctx.textAlign=align;ctx.fillStyle=fill;ctx.fillText(s,x,y,max)
@@ -64,9 +66,9 @@ export function ledWall(c:Course){
   const who=rider??bib,family=who.split(' ').slice(1).join(' ')||who
   // Until the first picture has been made the number on the saddle cloth has its place.
   if(!live.on.value){box(0,0,left,h,'#fff');text(rider?bib:fault,left/2,300,rider?210:300,dark,'center',480)}
-  box(left,0,w-left,112,colour||hex(stop.trim))
+  box(left,0,w-left,112,colour)
   ctx.save();ctx.translate(left+32,28);ctx.scale(.95,.95);flag(ctx,team);ctx.restore()
-  text(family.toUpperCase(),left+138,81,66,colour?letters:'#fff','left',w-left-170)
+  text(family.toUpperCase(),left+138,81,66,letters,'left',w-left-170)
   const faulty=!final&&parseFloat(fault)>0&&!fault.includes('%')
   if(final)text(name.split(/\s{2,}/)[1]?.split(' ')[0]?.toUpperCase()??'',w-34,262,150,'#fff','right',650);else text(time,w-30,280,178,'#fff','right',660,900,'semi-expanded')
   box(left,h-112,180,112,faulty?'#d61f2c':'#fff');text(fault,left+90,h-24,fault.length>3?62:92,faulty?'#fff':dark,'center',164)
@@ -75,9 +77,10 @@ export function ledWall(c:Course){
  }
  // Called on the mesh that carries the wall.
  const tune=(o:T.Object3D)=>{o.onBeforeRender=(_r,scene)=>{
-  const t=scene.userData.feed as T.Texture|undefined;if(!t)return
-  // The part of the picture that has the face, or the middle of it as long as there is none.
-  const {width,height}=t.image as {width:number,height:number},part=(560/436)/(width/height),face=scene.userData.kept as {x:number,y:number,tall:number}|undefined
+  // The face belongs to the name beside it. Of whoever has none yet the wall shows what is filmed, the middle of it.
+  const kept=scene.userData.kept as {x:number,y:number,tall:number,who:string,map:T.Texture}|undefined,face=kept&&named.includes(kept.who)?kept:undefined
+  const t=face?.map??scene.userData.feed as T.Texture|undefined;if(!t)return
+  const {width,height}=t.image as {width:number,height:number},part=(560/436)/(width/height)
   const H=Math.min(1,1/part,face?.tall??1),W=H*part,at=(p:number,n:number)=>Math.max(0,Math.min(1-n,p-n/2))
   live.feed.value=t;live.on.value=1;live.crop.value.set(at(face?.x??.5,W),at(face?.y??.5,H),W,H);live.gain.value=(scene.userData.exposure as number|undefined)??1
  }}
