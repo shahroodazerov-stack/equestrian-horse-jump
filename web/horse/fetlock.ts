@@ -47,7 +47,8 @@ export type Step={fore:boolean,leading:boolean,x:number,high:number,tip:number,s
 // is, since the time from the first touch of a landing, fall how fast he came down, apart whether the
 // second forefoot comes down later than in the core (jump/landing.ts).
 export function lying(o:Step){
- const {fore,leading,speed}=o,bears=smooth(1-o.high/.10)*smooth(1.12-Math.abs(o.tip)/.75)
+ // Who takes a foot away in the middle of its stance has the pastern still lying down. It got up within a tick, and the fetlock flew: it takes its time now.
+ const {fore,leading,speed}=o,bears=smooth(1-o.high/(o.apart?o.fore?.20:.35:.10))*smooth(1.12-Math.abs(o.tip)/.75)
  if(bears<=0)return 0
  const rest=fore?.285:.215
  let u,most;const blow=fore&&o.fall>0&&o.since<.27
