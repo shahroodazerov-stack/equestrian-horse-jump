@@ -50,7 +50,7 @@ Everything lies in `web/music`.
 
 `arrivalMusic(marks)` in `feature.ts` goes with the first pictures of a show. The menu waits until its last chord has landed and begins under it. What it gives back stops it.
 
-Across the country there is no ring for a prize-giving. Whoever has won there hears the horns of it when the caller names the winner (`web/music/win.ts`), and the people at the finish cheer.
+Across the country there is no ring for a prize-giving. Whoever has won there hears the horns of it when the caller names the winner (`web/music/win.ts`), and the people at the finish cheer. The salute at the end of a championship (`web/show/salute.ts`) has the same horns for silver and bronze and the hymn for gold, after the loudspeakers have named the medal.
 
 `hymn()` and `lapMusic()` in `feature.ts` are for whoever films the prize-giving. The first gives back its length and keeps the stand quiet. The second goes round, the stand claps with it for the first minute, and what it gives back ends the lap: the closing bar comes with the next bar line, and its chord rings. The circle is cut where the same four bars stand on both sides, and the player lets them overlap for 0.07 s.
 

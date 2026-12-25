@@ -459,11 +459,10 @@ export class ArenaAudio{
  }
  // And softly off again, in `seconds`.
  dismiss(seconds=1.2){this.ovation?.stop(seconds);for(const o of this.cheers.splice(0))o.stop(seconds);this.parting=undefined}
- closing(place:number){
-  if(this.packs.count('clap')&&this.course)this.farewell({clean:place<=3,faults:place<=3?0:4,lead:place===1})
+ closing(place:number,c:Course){
+  this.course=c
+  if(this.packs.count('clap'))this.farewell({clean:place<=3,faults:place<=3?0:4,lead:place===1})
   else this.patter(64,1350)
-  const theme=place<=3?[293.66,440,493.88,587.33]:[293.66,392,369.99,293.66]
-  theme.forEach((note,i)=>this.note(note,.052,1.9,.18+i*.38,false,.13,true))
  }
  advance(){
   const a=this.a

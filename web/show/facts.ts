@@ -153,6 +153,7 @@ export function boardFacts(s:Situation,all:Way[],limit:number):Facts{
    if(b&&!b.out&&b.faults===a.faults)f.second=Math.round((b.time-a.time)*100)/100}
   f.late=went.filter(q=>!q.out&&q.time>limit).length
  }
+ if(s.timed)for(const k of ['clears','fours','outs','dry','run','prevClear'] as const)delete f[k]
  // Rails at each element. A fence only leads the list when it leads alone.
  const {falls}=s;if(!falls)return f
  const n=all.filter(w=>w.kind!=='water').map(w=>({w,n:falls[w.i]??0})).sort((a,b)=>b.n-a.n),of=(k:(w:Way)=>boolean)=>all.filter(k).reduce((q,w)=>q+(falls[w.i]??0),0)
