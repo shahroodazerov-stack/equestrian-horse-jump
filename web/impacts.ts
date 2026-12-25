@@ -1,3 +1,4 @@
+import {plough} from './sound/plough'
 import type {Rails} from './rail-motion'
 import {inWater} from '../content/country'
 import {carriageHeight} from './carriage'
@@ -57,7 +58,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // the rail where it is, and a tap on one that is already on its way down.
 // What the rider does: the saddle that comes up under him, his leg on the girth and
 // his hand on the rein. And the long breath of a horse who is pleased.
-export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'
+export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -73,7 +74,7 @@ const strength={
  chip:[.028,.045],
  runout:{scrape:[.12,0],heave:[.07,0]},
  stumble:{stagger:[.08,.3],scrape:[.03,.1],grunt:[.01,.05],swing:[.018,.05]},
- slip:[.05,.14],
+ slip:[.05,.14],plough:{ground:[.06,.16],seat:[.03,.06]},
  lost:[.075,0],found:[.03,0],
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
@@ -284,7 +285,13 @@ export class Impacts{
    const {mouth,seat}=between(e.jump)
    if(mouth>0){this.say('leather','caught',s,strength.caught,mouth);if(mouth>.3)this.say('breath','huff',s,strength.look,mouth)}
    if(seat>0)this.say('leather','sit',s,strength.sit,seat)
-  }else if(e.type===7)this.nose(s,.05,{how:'snort'})
+  }else if(e.type===7){
+   this.nose(s,.05,{how:'snort'})
+   // At speed he slides up to the fence on his hocks, and stands with a jolt.
+   // Who ducks out has a side and canters on, and who is stopped behind the fence has nowhere to slide to.
+   const g=c.g[e.index],p=g&&!e.side&&c.mode!==1?plough(s[4],(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]):undefined
+   if(p){this.say('scuff','plough',s,strength.plough.ground,p.hard,0,{on,late:p.long,force:p.hard});this.say('leather','brace',s,strength.plough.seat,p.hard,0,{late:p.long})}
+  }
   else if(e.type===H.Look)this.say('breath','huff',s,strength.look,e.value)
   // Something beside the track, and he jumps away from it.
   else if(e.type===H.Spook){

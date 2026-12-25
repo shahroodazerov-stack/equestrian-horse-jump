@@ -10,7 +10,7 @@ export const duo=[
  }),
  ...caller('task',{
   dd1:['Whoever goes first only has to worry about the fences.',{duo:1},'plan',strong],
-  dd2:['Two riders and one course. The other one’s watching.',{duo:1},'plan',strong],
+  dd2:['Two riders, one course, and the other one’s watching.',{duo:1},'plan',strong],
   dd3:['Clear already, so nothing can fall now.',{duo:2,leadClear:true},'plan',strong],
   dd4:['There were faults before, so there’s room here.',{duo:2,leadF:[4,80]},'plan',strong],
   dd5:['The first one never got home, so there’s nothing to chase.',{duo:2,lone:true},'plan',strong]
@@ -31,17 +31,17 @@ export const duo=[
   dd6:['Quicker, and that wins it.',{duo:2,phase:'after',leads:true,leadBy:[.01,60]},'top',strong],
   dd7:['Fewer faults, so that wins it.',{duo:2,phase:'after',leads:true,faults:[1,80],lone:false,is:f=>home(f)&&f.leadBy===undefined},'top',strong],
   dd8:['Clear, and that wins it.',{duo:2,phase:'after',leads:true,clean:true,is:f=>f.leadBy===undefined},'top',strong],
-  dd9:['Not quick enough. The first one takes it.',{duo:2,phase:'after',leads:false,offBy:[.01,60]},'top',strong],
+  dd9:['Not quick enough, so the first one takes it.',{duo:2,phase:'after',leads:false,offBy:[.01,60]},'top',strong],
   dd10:['Too many faults, so the first one takes it.',{duo:2,phase:'after',leads:false,place:2,is:f=>f.offBy===undefined},'top',strong],
   dd11:['Not home, so the first one takes it.',{duo:2,phase:'after',is:f=>!home(f)&&f.leadF!==undefined},'top',strong],
-  dd12:['The same time, to the hundredth. You’ll have to ride that again.',{duo:2,phase:'after',leads:false,place:1,is:home},'top',strong],
+  dd12:['The same time, to the hundredth, and you’ll have to ride that again.',{duo:2,phase:'after',leads:false,place:1,is:home},'top',strong],
   dd14:['Getting home was enough, and that wins it.',{duo:2,phase:'after',leads:true,faults:[1,80],lone:true},'top',strong],
-  dd15:['It was only the clock. That can be beaten.',{duo:1,phase:'after',timeOnly:true,faults:[1,7]},'top',strong],
+  dd15:['It was only the clock, and that can be beaten.',{duo:1,phase:'after',timeOnly:true,faults:[1,7]},'top',strong],
   dd16:['One stop in there, so that can be beaten.',{duo:1,phase:'after',rails:0,timeOnly:false,faults:[4,7],is:home},'top',strong],
-  dd13:['And neither of them gets home. That’s a rematch.',{duo:2,phase:'after',is:f=>!home(f)&&f.leadF===undefined},'top',strong]
+  dd13:['Neither of them gets home, and that means a rematch.',{duo:2,phase:'after',is:f=>!home(f)&&f.leadF===undefined},'top',strong]
  }),
  ...expert('board',{
-  dd1:['Close, that. I’d ask for another one.',{duo:2,phase:'after',leads:false,offBy:[.01,1]},'top2',6],
+  dd1:['That was close, and I’d ask for another one.',{duo:2,phase:'after',leads:false,offBy:[.01,1]},'top2',6],
   dd2:['Half a second. That’s one turn.',{duo:2,phase:'after',leads:true,leadBy:[.3,.7]},'top2',6],
   dd3:['Same course again, and I think it goes the other way.',{duo:2,phase:'after',is:home},'top2',5]
  })

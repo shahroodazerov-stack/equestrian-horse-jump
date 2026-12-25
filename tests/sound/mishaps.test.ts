@@ -48,6 +48,15 @@ for(const c of [turf,sand])for(const [type,hows,groups] of wanted){
  // From the side on which it happens.
  if([H.Spook,H.RunOut,H.Slip,H.StirrupLost,H.Unseated].includes(type as never)){const pan=(side:number)=>at(.6,side).find(h=>h.how===hows.find(x=>x!=='snort'))!.pan;assert.ok(pan(1)>.2&&pan(-1)<-.2)}
 }
+// A refusal: from a walk only the snort, at speed one long scrape that falls off and ends with a thud when he stands.
+for(const c of [turf,sand]){
+ const g=c.g[2],at=(speed:number,side?:number,far=2)=>{const fx=new Impacts();fx.event({tick:900,type:7,index:2,value:0,limb:-1,plane:-1,u:0,v:0,side},c,state({1:g.p[0]-far*g.d[0],2:g.p[1]-far*g.d[1],4:speed}));return fx.hits}
+ assert.deepEqual(at(2).map(h=>h.how),['snort']);assert.deepEqual(at(6,1).map(h=>h.how),['snort']);assert.deepEqual(at(6,undefined,-1.5).map(h=>h.how),['snort']);assert.deepEqual(at(6).map(h=>h.how),['snort','plough','brace'])
+ const hit=at(6)[1],l=layers(hit,new Takes()),drag=l.filter(x=>/^(skid|scrape)/.test(x.group)),down=l.find(x=>x.group==='thud')!
+ assert.ok(drag.length>1&&drag.every((x,i)=>x.group.endsWith('sand')===(c===sand)&&(!i||x.after>drag[i-1].after&&x.level<drag[i-1].level&&x.rate<drag[i-1].rate)))
+ assert.ok(down.after===hit.late&&drag.every(x=>x.after<down.after));for(const x of l)assert.ok(files[x.group+'-'+x.take],x.group+' '+x.take)
+ assert.ok(at(7)[1].late!>0&&at(3.2)[1].level<hit.level)
+}
 // A stumble that costs an iron and nearly the seat, in one tick: the iron rings once.
 {
  const fx=new Impacts(),s=state()

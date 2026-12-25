@@ -94,6 +94,23 @@ A ride across the country has a table of its own, `en.woods`, from `lines/en/woo
 
 When the deciding fence is shown again after the finish, one of them has a sentence for it, from `lines/en/again.ts`. The conditions there are what the fence is shown for (`look`) and the reason that the picture gives (`why`). They speak in the present tense and point at what can be seen, and nothing else is said while it runs.
 
+## Two riders on one computer
+
+When two play one after the other (`app.duel`) nobody has won before both have ridden. The lines are in `lines/en/duo.ts` and
+hang on the fact `duo`, 1 for the first to ride and 2 for the second. The board comes first after such a round: how it can be beaten, or who takes it.
+`tests/show/duo.test.ts` rides 84 pairs and checks every winner that is named.
+
+## The dressage tests
+
+A test has no fences and no clock, so it has a commentator of its own, `web/show/court/talk.ts`, with the sentences in `court/words.ts`.
+It says what comes next, says something about a mark when there is a reason to, never talks through a halt,
+and is silent for at least half of the test. At the end come the percentage and what it was made of. `SAY=1 npx tsx tests/show/court.test.ts` prints five whole tests.
+
+## A stop
+
+After a stop inside a combination the next fence is its first part again (`next`), while `stood` and, across the country,
+`sfence` say where he stopped.
+
 ## A second language
 
 A language is an object of the type `Tongue`: its lines, the names of its voices, how it says numbers and fences, its pronouns and the words per second. German gets its own lines with its own ids. The engine asks for nothing in English.

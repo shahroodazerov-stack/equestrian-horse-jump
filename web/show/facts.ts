@@ -74,7 +74,7 @@ export type Facts={
  // time to speak. `mins` is a full minute that has just gone, `rise` the metres uphill to
  // the next, `lmin` and `lsec` the time allowed.
  fence?:string,narrow?:boolean,ford?:boolean,longer?:boolean,direct?:boolean,table?:boolean,midway?:boolean,mins?:number
- nfence?:string,nnarrow?:boolean,nford?:boolean,nchoice?:boolean,nditch?:boolean,rise?:number,tfence?:string,tnarrow?:boolean,tchoice?:boolean
+ nfence?:string,sfence?:string,nnarrow?:boolean,nford?:boolean,nchoice?:boolean,nditch?:boolean,rise?:number,tfence?:string,tnarrow?:boolean,tchoice?:boolean
  fordA?:number,fordB?:number,lmin?:number,lsec?:number,tmin?:number,tsec?:number
  // Later kinds: how strong, which side, and the cause.
  force?:number,side?:'left'|'right',cause?:string,stopWhy?:string
@@ -246,7 +246,7 @@ const inside=(w:Way,all:Way[]):Facts=>{
 export const sinceFacts=(m:Moment):Facts=>({faults:m.faults,clean:m.faults===0&&!m.stops,stops:m.stops,clock:m.clock,pace:m.pace,ahead:m.pace<0?Math.round(-m.pace):undefined,behind:m.pace>0?Math.ceil(m.pace):undefined})
 // --- Across the country ---------------------------------------------------------
 // The cider press, and never the The fox.
-const named=(c:Course,i:number)=>'the '+jumpName(c,c.g[i]).replace(/^The /,'')
+export const named=(c:Course,i:number)=>'the '+jumpName(c,c.g[i]).replace(/^The /,'')
 export const trailFacts=(c:Course):Facts=>({...(c.fords?.length===2?{fordA:c.fords[0],fordB:c.fords[1]}:{}),lmin:Math.floor(c.limit/60),...(c.limit%60>9?{lsec:c.limit%60}:{})})
 // Who takes the longer way jumps a fence of its own, which follows the straight one in the list.
 export const overFacts=(c:Course,j:Jump):Facts=>{

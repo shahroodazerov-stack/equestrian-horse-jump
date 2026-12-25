@@ -11,7 +11,7 @@ type Voice={bed?:Noise,db:number,near:number,once?:readonly (readonly [seconds:n
 export const sights:Readonly<Record<string,Voice>>={
  shore:{bed:'flock',db:-32,near:22,once:[[.6,'curlew',-40],[2.6,'oystercatcher',-40],[4.4,'curlew',-43],[7,'curlew',-46]]},
  // They pass twelve seconds after the first of them is seen, and the recording is loudest at 8.6.
- lavender:{db:-29,near:62,once:[[3.4,'jets',-29]]},
+ lavender:{db:-29,near:62,once:[[4,'jets',-29]]},
  heather:{bed:'steam',db:-35,near:85,once:[[.2,'whistle',-37],[9,'whistle',-42]]},
  blossom:{bed:'gust',db:-36,near:1e3,once:[[2.5,'temple',-40]]},
  alps:{bed:'herd',db:-34,near:14,once:[[2.5,'snort',-40],[8,'snort',-42]]}

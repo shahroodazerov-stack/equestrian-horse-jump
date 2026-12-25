@@ -196,7 +196,7 @@ export const woods:readonly Line[]=[
  }),
  // --- A stop -----------------------------------------------------------------------------
  ...caller('stop',{
-  w1:['Oh, stopped at {nfence}.'],w2:['{Horse} won’t have it, not this time.'],w3:['Refused, and that’s twenty.',{faults:20}],w4:['And another stop.',{stops:[2,3]}],w5:['No, not at {nfence}.']
+  w1:['Oh, stopped at {sfence}.'],w2:['{Horse} won’t have it, not this time.'],w3:['Refused, and that’s twenty.',{faults:20}],w4:['And another stop.',{stops:[2,3]}],w5:['No, not at {sfence}.']
  }),
  ...caller('back',{
   w1:['Round again, to {nfence}.',{stops:[1,2]}],w2:['{Last} has another go.',{stops:[1,2]}]

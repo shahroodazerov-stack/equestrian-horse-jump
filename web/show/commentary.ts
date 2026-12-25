@@ -6,7 +6,7 @@
 import {dice} from '../../content/people'
 import {label,type Course} from '../../content/courses'
 import {takeOff} from '../stride'
-import {aheadFacts,family,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
+import {named,aheadFacts,family,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
 import type {Jump,Kind,Moment} from './moments'
 import {pronounOf} from './pronouns'
 import {bare,from,pieces,to} from './voice/pieces'
@@ -408,7 +408,7 @@ export class Commentary{
   const halted=!!this.halted,from=halted?this.stood:j?j.gate+1:this.near,at=this.all.find(w=>w.i>=from)
   // After a stop inside a combination it is the first part again.
   const next=this.over?undefined:halted&&at&&at.part>1?this.all.find(w=>w.num===at.num):at
-  if(halted){f.halted=true;if(at&&at.part>1)f.stood=at.part}
+  if(halted){f.halted=true;if(at&&at.part>1)f.stood=at.part;if(this.wild)f.sfence=named(this.course,this.stood)}
   f.left=next?this.all.filter(w=>w.i>=next.i).length:0;f.done=this.all.length-f.left
   if(j&&!halted)Object.assign(f,this.jumped(j),{ago:(t-j.land)/rate})
   if(j&&!halted&&j.part>1&&j.part===j.parts){const n=parseInt(j.label);f.combo=!this.rails.some(q=>parseInt(q.label)===n)}
