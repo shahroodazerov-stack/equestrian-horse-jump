@@ -16,6 +16,14 @@ import {maneStrands} from './horse/mane-strands'
 type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'hogged'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
+// Where leather and cloth lie nobody sews a plait: two of them stood on the saddle cloth in front of
+// the rider's hands, and one came through the headpiece. Gives the number of corners before the forelock.
+function spared(g:T.BufferGeometry,base:number){
+ const p=g.attributes.position,clear=(list:ArrayLike<number>,to=list.length)=>{const out:number[]=[];for(let i=0;i<to;i+=3){const x=(p.getX(list[i])+p.getX(list[i+1])+p.getX(list[i+2]))/3;if(x>.486&&(x<1.056||x>1.100))out.push(list[i],list[i+1],list[i+2])}return out}
+ const all=g.index!.array,left=clear(all,base).length,lite=g.userData.lite as T.BufferAttribute|undefined
+ g.setIndex(new T.BufferAttribute(new Uint32Array(clear(all)),1));if(lite)g.userData.lite=new T.BufferAttribute(new Uint32Array(clear(lite.array)),1)
+ return left
+}
 export function loadHair(){
  return pending??=Promise.all([
   // The loose hair, and what is sewn or grows singly: plaits, thread, feelers.
@@ -24,7 +32,7 @@ export function loadHair(){
    scene.traverse(o=>{
     if(!(o instanceof T.Mesh))return
     const {part,base}=o.geometry.userData as {part:Part,base:number}
-    parts.set(part,{geometry:o.geometry,base})
+    parts.set(part,{geometry:o.geometry,base:/^(plaits|thread|wisps)$/.test(part)?spared(o.geometry,base):base})
    })
   }),
   (async()=>{
@@ -255,12 +263,13 @@ export function single(color:T.ColorRepresentation,kept=1){
     // Half a pixel at this distance against half the width of the hair.
     float half_=-(modelViewMatrix*vec4(transformed,1.)).z/(projectionMatrix[1][1]*900.),own_=.0006*color.a;
     transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0016,.0006,half_),color.g);
-   }`).replace('#include <project_vertex>',`#include <project_vertex>
-   if(share.x<.04)gl_Position=vec4(0.,0.,-2.,1.);`)
+   }`)
+  // Too fine to be seen is decided for each point of the picture. Decided for each corner, a lash
+  // whose tip had gone and whose root had not was drawn from the eye to the middle of the picture.
   // A hair is no mirror at a flat angle: with the sun beside it, it stood there as a white dot.
-  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>',(kept<1?`if(share.y>${kept.toFixed(3)})discard;`:'')+'diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularColor*=.5;material.specularF90*=.12;')
+  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(share.x<.04)discard;'+(kept<1?`if(share.y>${kept.toFixed(3)})discard;`:'')+'diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularColor*=.5;material.specularF90*=.12;')
  }
- m.customProgramCacheKey=()=>'single-hair-2'+(kept<1?kept.toFixed(3):'')
+ m.customProgramCacheKey=()=>'single-hair-3'+(kept<1?kept.toFixed(3):'')
  return m
 }
 export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean,low=true){

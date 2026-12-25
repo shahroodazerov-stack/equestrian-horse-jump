@@ -4,6 +4,7 @@ import {packAssists,presets,unpackAssists} from '../../content/ride-events'
 import {helpAtHome,skillOf} from '../../content/exercises'
 import type {Course} from '../../content/courses'
 import type {Settings} from '../controls'
+import {ownBody} from '../ride/core'
 import type {Run} from '../run'
 import type {Ease} from './lesson'
 // marks: 0 off, 1 on the approach, 2 from the last fence on
@@ -52,6 +53,9 @@ export const working=(version:number)=>version>=26?names:version>=22?names.filte
 // step keeps its own. The ride as a whole counts with the most help it had.
 const now=new WeakMap<Run,number>()
 export const helpNow=(run:Run)=>now.get(run)??run.rec.help
+// The key that asks for a canter. Whoever has the leg himself gives it with the leg:
+// Forward alone is a walk then.
+export const canterKey=(run:Run,pad:boolean):'jump'|'up'=>pad||run.version>=ownBody&&!unpackAssists(helpNow(run)).takeOff?'jump':'up'
 // For one fence of a lesson the horse may do more by himself. The ride does not
 // count with more help for it.
 export const lendHelp=(run:Run,help:number)=>{now.set(run,help)}

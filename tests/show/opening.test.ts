@@ -31,7 +31,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  const s=a.sample(1),miss=Math.hypot(s[1]-m.at[0],s[2]-m.at[1]);off=Math.max(off,miss);long=Math.max(long,a.ticks/120)
  assert.ok(a.greeted&&s[4]<.05,`${where}: he does not stand still`)
  assert.ok(miss<1.5,`${where}: ${miss.toFixed(1)} m beside his place`)
- assert.equal(a.salute,0,`${where}: his hand is not back at the reins`)
+ assert.ok(a.salute>2.2&&a.salute<2.6,`${where}: the bell rings ${a.salute.toFixed(1)} s after his hand left the reins`)
  // What the place is known for is behind him, in the middle of the picture.
  const known=sightOf(site)
  if(known){const to=Math.atan2(known.at[0]-m.lens[0],known.at[2]-m.lens[2]),him=Math.atan2(s[1]-m.lens[0],-s[2]-m.lens[2]);assert.ok(Math.abs(Math.sin(to-him))<.36,`${where}: ${(Math.asin(Math.sin(to-him))*57.3).toFixed(0)} degrees beside it`)}

@@ -22,7 +22,7 @@ export const dueFrame=(now:number)=>now-app.lastView>=gaps[app.cfg.fps]-1.5
 export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastView-g;app.lastView=late<1.5||late>g?now:now-late}
 export function loop(now:number){
  let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now
- input.poll(app.screen==='riding'&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
+ input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
  if(app.photo){
   const pad=input.index>=0?navigator.getGamepads()[input.index]:null
   if(pad){

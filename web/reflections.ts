@@ -32,10 +32,35 @@ export function acoustic(c:Course){
  const taps=paths.map((metres,i)=>({
   time:metres/343,level:early[i]*gain,pan:pan[i],cut:cut/(1+metres*.018)
  }))
- // The indoor surfaces return a diffuse decay beyond the early
- // reflections. Use dissimilar, non-harmonic loop lengths on each side.
- const decay=enclosed?(site===5?1.08:.83):0
+ // Glass, iron and stone let a sound go round for seconds. Paris is a nave of glass, 45 m
+ // to the top of its dome. The hall of Geneva is as wide, but low and full of cloth.
+ const decay=enclosed?(site===5?4.2:2.3):0
  return {taps,decay}
+}
+
+// The room itself, once for each: noise that thins out, every pitch in a time of its own.
+// High notes die first in the air. A tenth of a second passes before the far wall answers.
+const rooms=new Map<string,AudioBuffer>()
+export function roomOf(a:BaseAudioContext,decay:number){
+ const id=decay+' '+a.sampleRate,known=rooms.get(id);if(known)return known
+ const n=Math.round(a.sampleRate*Math.min(5,decay*1.1)),b=a.createBuffer(2,n,a.sampleRate),step=1/a.sampleRate
+ let seed=1900
+ for(let ear=0;ear<2;ear++){
+  const d=b.getChannelData(ear),low=1-Math.exp(-2*Math.PI*320*step),high=1-Math.exp(-2*Math.PI*2200*step),thin=1-Math.exp(-2*Math.PI*90*step)
+  const fall=[1.15,.86,.3].map(k=>Math.exp(-6.91*step/(decay*k))),e=[.8,1,.7]
+  let p=0,q=0,r=0
+  for(let i=Math.round((.041+.011*ear)*a.sampleRate);i<n;i++){
+   seed=Math.imul(seed,1664525)+1013904223|0;const x=seed/2147483648
+   p+=low*(x-p);q+=high*(x-q);r+=thin*(p-r)
+   const rise=Math.min(1,(i*step-.04)/.09)
+   d[i]=rise*((p-r)*2.2*e[0]+(q-p)*e[1]+(x-q)*e[2]*.5);for(let k=0;k<3;k++)e[k]*=fall[k]
+  }
+  // The end meets silence.
+  for(let i=0,m=Math.round(.2*a.sampleRate);i<m;i++)d[n-1-i]*=i/m
+ }
+ let sum=0;for(let ear=0;ear<2;ear++)for(const x of b.getChannelData(ear))sum+=x*x
+ const even=1/Math.sqrt(sum/2);for(let ear=0;ear<2;ear++){const d=b.getChannelData(ear);for(let i=0;i<n;i++)d[i]*=even}
+ rooms.set(id,b);return b
 }
 
 export function reflections(a:BaseAudioContext,input:GainNode,out:AudioNode,c:Course){
@@ -47,18 +72,11 @@ export function reflections(a:BaseAudioContext,input:GainNode,out:AudioNode,c:Co
   gain.gain.value=tap.level;side.pan.value=tap.pan
   input.connect(delay).connect(eq).connect(gain).connect(side).connect(out)
   entries.push(delay)
-  if(decay&&i>=2){
-   const tail=a.createDelay(.15),feedback=a.createGain(),damp=a.createBiquadFilter()
-   const period=i===2?.0517:.0671
-   tail.delayTime.value=period
-   feedback.gain.value=Math.pow(.001,period/decay)
-   damp.frequency.value=tap.cut*.74;damp.Q.value=-4
-   // Repeated returns are quieter and darker. Cut the feedback path
-   // completely on a seek, restart, or change of course.
-   gain.connect(tail).connect(damp).connect(feedback)
-   feedback.connect(tail);feedback.connect(side)
-   loops.push(feedback)
-  }
+ }
+ // Beside the first echoes the whole hall. A seek or another course takes it away at once.
+ if(decay){
+  const hall=a.createConvolver(),wet=a.createGain();hall.normalize=false;hall.buffer=roomOf(a,decay);wet.gain.value=decay>3?.2:.17
+  input.connect(hall).connect(wet).connect(out);entries.push(hall);loops.push(wet)
  }
  return ()=>{
   for(const node of entries){input.disconnect(node);node.disconnect()}

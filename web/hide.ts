@@ -11,6 +11,7 @@ import {faceLines,facePars,feel,gape,slackFace} from './horse/face-skin'
 import {markPars,markUniforms,none,type Marks} from './horse/marks'
 import {narrowPars} from './horse/head-form'
 import {clean,soilPars,soilUniforms,type Dirt} from './horse/soil'
+import {clipOf,shornBody,shornPars} from './horse/shorn'
 import {careUniforms,usual,type Care} from './horse/care'
 import {rand} from './mesh'
 import {picture} from './view/textures'
@@ -41,7 +42,7 @@ function grain(){
 // star, half width of the stripe, of the blaze, and snip.
 const heights:Record<string,[number,number]>={none:[0,0],coronet:[.112,.106],pastern:[.165,.150],sock:[.235,.250],stocking:[.44,.47]}
 const faces:Record<string,[number,number,number,number]>={none:[0,0,0,0],star:[1,0,0,0],snip:[0,0,0,1],both:[1,0,0,1],stripe:[0,1,0,0],blaze:[0,0,1,0],bald:[0,0,2.6,0]}
-const clips:Record<string,number>={none:0,hunter:1,blanket:2,trace:3},brushes:Record<string,number>={none:0,chequers:1,teeth:2}
+const brushes:Record<string,number>={none:0,chequers:1,teeth:2}
 // Coloured patches of a piebald or skewbald. Mane and coat share them.
 export const patchwork=`
  uniform vec4 patchAt[8];
@@ -124,7 +125,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    Object.assign(shader.uniforms,{pigmentMap:{value:maps.pigment},formMap:{value:maps.form},workMap:{value:maps.work},water:{value:film.water},shadeOf:{value:new T.Vector2(c.top??1,c.sheen)},strands:{value:grain()},hideMotion:{value:state},sweatNow:{value:film.sweat},muscleWork:{value:work},bend_:{value:bend},hindNow:{value:film.hind},hindSize:{value:film.hindSize},
     coatTone:v([...c.coat]),paleTone:v([...c.pale]),darkTone:v([...c.dark]),reachOf:{value:new T.Vector4(c.points,c.mealy,c.gloss,c.dapple?.[0]??0)},
     dapples:{value:new T.Vector2(c.dapple?.[1]??0,c.dapple?.[2]??0)},mixOf:{value:new T.Vector4(c.roan??0,c.fleck??0,c.line??0,pied)},
-    groomed:{value:new T.Vector2(clips[look.clip]??0,brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
+    groomed:{value:new T.Vector2(clipOf(look.clip),brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
     socks:{value:new T.Vector4(...look.legs.map((l,i)=>(heights[l]??heights.none)[i%2]) as [number,number,number,number])},blaze:{value:new T.Vector4(...faces[look.face]??faces.none)},
     soil:{value:film.soil},bed:{value:film.bed},...soilUniforms(film.dirt),...markUniforms(own),...careUniforms(care),coatLong:film.long,faceNow:{value:film.face},gapeNow:film.gape,jawBone:joint,
     tailTone:{value:(()=>{const t=new T.Color(0),q=c.hair.tail;for(const h of q)t.add(new T.Color(h));t.multiplyScalar(1/q.length);return new T.Vector4(t.r,t.g,t.b,pied?0:1)})()}})
@@ -144,7 +145,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
       mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
     ${creases}
     ${soilPars}
-    ${markPars}
+    ${markPars}${shornPars}
     ${faceLines}
     // Nearest and second nearest cell. Dapples are pale discs in a dark net.
     vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.;
@@ -380,23 +381,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // Short hair on a white leg parts over the skin and holds the dust of the yard.
     float shank=hideWhite*step(R.y,.7);
     if(shank>0.){float streak=cloud3(R*vec3(190.,30.,190.))-.5,worn_=smoothstep(.30,.05,R.y-.03*cloudA);dye*=1.+shank*(.34*streak+.20*cloudC+.16*cloudA-.12);dye=mix(dye,dye*vec3(.88,.80,.70),shank*worn_*clamp(.45+cloudB+.8*streak,0.,1.));}
-    // Clippers leave the short undercoat: duller, paler and mouse-coloured on
-    // a dark horse, with a ridge where the long hair begins.
-    hideShorn=0.;
-    if(groomed.x>0.){
-     float wob=.006*cloudB+.003*cloudC;
-     float line_=R.x>0.?.92+.12*smoothstep(.80,.50,R.x):.92+.26*smoothstep(-.50,-.95,R.x);
-     float body_=smoothstep(.0,.010,R.y-line_+wob);
-     float seat_=smoothstep(.0,.008,max(abs(R.x-.04)-.31,1.25-R.y+.07*pow(abs(R.x-.04)/.31,2.))+wob);
-     float rug_=smoothstep(.0,.008,max(R.x-.42,1.22-R.y)+wob);
-     float low_=smoothstep(.0,.008,1.20+.62*max(0.,R.x-.55)-R.y+wob)*smoothstep(1.12,1.10,R.x);
-     float cut_=body_*(groomed.x<1.5?seat_:groomed.x<2.5?rug_:low_);
-     hideShorn=cut_*(1.-hideHorn);
-     float ridge=cut_*(1.-cut_)*4.;
-     vec3 mouse=mix(dye*1.25+vec3(.020,.0165,.0135),vec3(dot(dye,vec3(.35,.5,.15)))*1.25+vec3(.012,.010,.009),.42);
-     dye=mix(dye,mouse*(1.+.10*sin(R.x*160.+R.y*60.+cloudA*5.)*smoothstep(.004,.001,px)),hideShorn*(1.-.8*hideWhite)*(1.-.8*dark));dye*=1.-.28*ridge;hideFine*=1.-.62*hideShorn;
-    }
-    // Quarter marks: the hair of the croup combed against its lie, square by
+    // What the clippers have left (horse/shorn.ts).
+    hideShorn=0.;${shornBody}    // Quarter marks: the hair of the croup combed against its lie, square by
     // square. Only the light tells them from the rest.
     hideBrush=0.;
     if(groomed.y>0.){
@@ -739,7 +725,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-29'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-30'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);if(joint.value<0)joint.value=k.bones.findIndex(b=>b.name==='Jaw')}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -750,7 +736,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-29-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-30-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

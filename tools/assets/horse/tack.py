@@ -34,12 +34,16 @@ MOUTH=np.array(fit['mouth']);RING=np.array([1.306,1.512,-.066]);RING,RN,_=(v[0] 
 def bridle():
     # crownpiece and cheeks in one line, ring to ring over the poll
     side=[RING+[-.002,.036,.002],[1.292,1.60,-.075],[1.262,1.70,-.095],[1.226,1.80,-.125],[1.186,1.89,-.133],[1.142,1.965,-.125],[1.105,2.025,-.10],[1.082,2.068,-.06],[1.073,2.088,0]]
-    c=strap(mirror(side),.0165,.0034,.0012,only=HEAD,taper=lambda t:1+.75*ease(.34,.42,np.minimum(t,1-t)))
+    c=strap(mirror(side),.0165,.0034,.0012,only=HEAD)
     piece('halter',0)
     n=strap(mirror([[1.275,1.672,-.085],[1.238,1.76,-.115],[1.198,1.86,-.135],[1.157,1.94,-.13],[1.118,2.005,-.108],[1.092,2.055,-.065],[1.083,2.078,0]]),.0125,.003,.0044,only=HEAD,shade=.46)
     piece('',0)
+    # The headpiece: one broad piece that is cut out behind the ears and stuffed, so that no edge
+    # presses on the poll. The straps of bit, noseband and throat run into it from below.
+    strap(mirror([[1.139,1.973,-.1235],[1.124,2.000,-.113],[1.106,2.030,-.094],[1.087,2.066,-.058],[1.080,2.084,-.022],[1.079,2.087,0]]),.046,.0050,.0072,only=HEAD,sink=.0066,step=.005,shade=.46,
+        taper=lambda t:.66+.34*ease(.0,.24,np.minimum(t,1-t))-.10*np.exp(-((np.minimum(t,1-t)-.27)/.07)**2),pad=lambda t:.0052*ease(.02,.20,np.minimum(t,1-t)))
     b=strap(mirror([[1.128,1.985,-.118],[1.160,1.998,-.122],[1.205,2.000,-.108],[1.243,1.990,-.065],[1.262,1.985,0]]),.021,.004,.0016,only=HEAD,pad=.0045,taper=lambda t:1+.12*np.sin(np.pi*t))
-    strap(mirror([[1.112,1.985,-.121],[1.121,1.982,-.122],[1.132,1.984,-.121]])[:3],.03,.004,.005,only=HEAD,step=.004)
+    strap(mirror([[1.112,1.985,-.121],[1.121,1.982,-.122],[1.132,1.984,-.121]])[:3],.034,.0036,.0118,only=HEAD,step=.004,sink=.006)
     t=strap(mirror([[1.112,2.008,-.112],[1.082,1.950,-.118],[1.045,1.875,-.112],[1.020,1.805,-.092],[1.012,1.755,-.055],[1.010,1.742,0]]),.0125,.003,.004,only=HEAD,stitch=.6)
     piece('cavesson',0)
     z=strap(mirror([[1.214,1.612,0],[1.222,1.618,-.04],[1.245,1.632,-.070],[1.290,1.655,-.074],[1.340,1.680,-.056],[1.366,1.694,-.028],[1.372,1.698,0]])[:-1],.031,.0045,.0014,only=HEAD,pad=.005,closed=True,stitch=1)

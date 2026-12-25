@@ -15,8 +15,10 @@ import {cityName} from '../../content/season-wishes'
 import {tongue,type Lang} from '../../content/season-weekend'
 import {short,words as W} from '../../content/season-horizons'
 import * as K from '../career'
-import {standings,teams,type Row,type Standing} from '../contest'
+import {standings,teams,toTheTime,type Row,type Standing} from '../contest'
 import {stamp,worth} from '../rivals'
+import {words as G} from '../../content/season-walls'
+import {next,run} from './four'
 import type {Memory,Round} from './facts'
 
 export type Near={name:string,team:string,by:number}
@@ -45,6 +47,8 @@ function before(c:K.Career,m:Memory,l:Lang):Goal|undefined{
  }
  if(!gone.length)return {text:W.first({limit:Math.round(t.course.limit),of},l),need:Math.round(t.course.limit),unit:'s'}
  if((k.kind==='grandprix'||k.kind==='jumpoff'||k.kind==='bars')&&(!stage||k.kind==='bars')){const clear=gone.filter(q=>!q.r[stage][0]&&!q.r[stage][2]).length;return {text:W.clear({clear,gone:gone.length},l),have:clear,need:gone.length}}
+ // Across the country nobody has a time to beat, only the one allowed.
+ if(t.course.mode===2&&line.some(toTheTime))return {text:W.first({limit:Math.round(t.course.limit),of},l),need:Math.round(t.course.limit),unit:'s'}
  // Those before you as they stand now. Of the first eight the best that you can reach:
  // the rival if they are within a tenth of your pace, or whoever is within three
  // hundredths, or the eighth. Nobody rides for twelfth place.
@@ -57,9 +61,14 @@ function after(c:K.Career,l:Lang):Goal|undefined{
  const y=c.state!,v=y.visit,s=K.visiting(c);if(!v||!s||v.live)return
  const i=v.done.reduce((n,d,j)=>d?j:n,-1),d=v.done[i],k=K.classes(s)[i];if(!d||!k||['nations','championship','bars'].includes(k.kind))return
  const board=standings(k,d.rows),at=board.findIndex(b=>!b.row.id),mine=board[at],next=mine.place===1?board[at+1]:board.slice(0,at).filter(b=>b.place&&b.place<mine.place).at(-1);if(!mine.place||!next?.place||next.place===mine.place||next.place>8)return
+ // Whoever is in front with one round more was in the jump-off. In a final both had a first round that counts.
+ if(next.row.r.length>mine.row.r.length)return ['jumpoff','grandprix'].includes(k.kind)&&mine.row.r[0][0]?{text:W.out({f:mine.row.r[0][0]},l),need:mine.row.r[0][0],unit:'faults'}:undefined
  const last=(b:Standing)=>{const q=b.row.r.at(-1)!;return k.kind==='phases'?q[3]??q[1]:q[1]},same=next.row.r.length===mine.row.r.length&&next.total===mine.total,gap=same?{s:Math.round(Math.abs(last(next)-last(mine))*100)/100}:next.row.r.length===mine.row.r.length?{f:Math.round(Math.abs(next.total-mine.total)*10)/10}:{f:Math.max(4,mine.row.r[0][0],next.row.r[0][0])}
+ if(same&&toTheTime(mine.row))return
  // The seconds between the first two stand on the page after the round already.
  if(gap.s!==undefined&&(mine.place===1||next.place===1))return
+ // Nor is a rail told twice: "With one rail less" is the sentence of that page.
+ if(gap.s===undefined&&mine.place>1&&gap.f===mine.total)return
  const o={name:short(K.nameOf(y,next.row.id)),...gap};return {text:mine.place===1?W.won(o,l):W.behind({...o,place:next.place},l),need:gap.s??gap.f,unit:gap.s===undefined?'faults':'s'}
 }
 
@@ -90,7 +99,14 @@ function coming(c:K.Career,l:Lang):Goal|undefined{
 
 // --- This season ----------------------------------------------------------------------------
 // `alone`: on that page the rival has a line of their own, so the score isn't a goal too.
-export function season(c:K.Career,l:Lang=tongue(),alone=false):Goal|undefined{return nearest([licence(c,l),rank(c,l),...(['bronze','silver','gold'] as const).map(t=>tour(c,t,l)),...heights(c,l),...asked(c,l),...(alone?[]:[duel(c,l)])])}
+export function season(c:K.Career,l:Lang=tongue(),alone=false):Goal|undefined{return nearest([great(c,l),licence(c,l),rank(c,l),...(['bronze','silver','gold'] as const).map(t=>tour(c,t,l)),...heights(c,l),...asked(c,l),...(alone?[]:[duel(c,l)])])}
+// The next of the four great ones. Whoever has won the last of them reads of nothing else,
+// and for everybody who may ride there it is said in the two months before.
+function great(c:K.Career,l:Lang):Open|undefined{
+ const y=c.state!;if(!K.licensed(y))return
+ const q=next(c),n=run(c),s=showOf(q.s,q.id);if(!s||!n&&(q.away>8||q.s!==c.season||!K.admission(c,s).open))return
+ const o={city:cityName(places[s.place].city,l),weeks:q.away};return {text:n?G.next({...o,run:n},l):G.first(o,l),about:'four',have:n,need:4,z:n?2:.62}
+}
 // With no horse for 1.30 m the way there comes first: nothing on the lorry can bring a round
 // for the licence.
 function licence(c:K.Career,l:Lang):Open|undefined{const y=c.state!,n=y.licence;return n>2?undefined:{text:W.licence({have:n},l),about:'licence',have:n,need:3,unit:'rounds',z:y.horses.some(h=>h.grade>=130)?n/3+.05:-1}}
