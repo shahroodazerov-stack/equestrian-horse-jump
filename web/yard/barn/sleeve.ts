@@ -44,7 +44,7 @@ function quilt(){
  return dress(m,'yard-quilt',{tile:{value:weave('twill')},...by_},`${byPars}uniform sampler2D tile;vec2 lean_;float seam_;${hash}`,`
   // The cuff is knitted: ribs that hold the sleeve where it was pushed to.
   float hem_=smoothstep(.42,.58,trim.g);vec2 q_=vec2(at.x+at.y,at.x-at.y)/.066;vec2 f_=abs(fract(q_)-.5);float near_=.5-max(f_.x,f_.y);
-  float w_=max(length(fwidth(q_)),1e-4);seam_=smoothstep(.034+w_,.004,near_)*(1.-hem_);
+  float w_=max(length(fwidth(q_)),1e-4);seam_=smoothstep(.030+w_,.004,near_)*(1.-hem_);
   vec2 along_=vec2(f_.x>f_.y?q_.y:q_.x)*13.;float thread_=smoothstep(.017+w_*.6,.004,near_)*smoothstep(.30,.42,fract(along_.x))*smoothstep(1.,.90,fract(along_.x))*(1.-hem_);
   float worn_=hn_(at*vec2(30.,21.))*.6+hn_(at*vec2(110.,85.))*.4,see_=1.-smoothstep(.2,.8,length(fwidth(at*900.)));
   vec3 t_=texture2D(tile,at*9.).rgb;lean_=(t_.xy*2.-1.)*.55;
@@ -52,10 +52,10 @@ function quilt(){
   // The wadding falls away to the seam on both sides, and the thread draws short creases into the cloth that run out from it.
   vec2 own_=sign(fract(q_)-.5)*(f_.x>f_.y?vec2(1.,0.):vec2(0.,1.)),across_=vec2(own_.x+own_.y,own_.x-own_.y)*.7071,by2_=vec2(-across_.y,across_.x);
   float draw_=hn_(vec2(along_.x*.9,floor(near_*3.)+3.)),crease_=sin(along_.x*3.1416+5.*draw_)*smoothstep(.21+.10*draw_,.02,near_);
-  lean_+=(across_*.62*smoothstep(.11,.010,near_)+by2_*.40*crease_)*(1.-hem_)*(1.-smoothstep(.02,.10,w_));
+  lean_+=(across_*.80*smoothstep(.16,.012,near_)+by2_*.34*crease_)*(1.-hem_)*(1.-smoothstep(.02,.10,w_));
   float rib_=.5+.5*cos(at.x*1751.7),ribs_=1.-smoothstep(.25,.7,fwidth(at.x*278.8));lean_=mix(lean_,vec2(sin(at.x*1751.7)*1.05*ribs_,.18*sin(at.y*2600.)*see_),hem_);
   diffuseColor.rgb=mix(vec3(.036,.047,.047),vec3(.062,.074,.068),worn_)*(1.-.72*seam_)*(1.-.16*max(0.,crease_))*(.9+.2*t_.b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.118,.100),thread_*.75);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.038,.038)*(.8+.4*worn_)*(.42+.80*mix(.6,rib_,ribs_)),hem_);diffuseColor.rgb*=(1.+.5*trim.a)*mix(.20,1.12,smoothstep(.08,.92,trim.b));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.038,.038)*(.8+.4*worn_)*(.42+.80*mix(.6,rib_,ribs_)),hem_);diffuseColor.rgb*=(1.+.5*trim.a)*mix(.38,1.10,smoothstep(.08,.92,trim.b));
  `,'roughnessFactor+=.16*(worn_-.5)-.10*trim.a;','normal=bend(normal,-vViewPosition,at,lean_);',lit_)
 }
 let downy:T.Material|undefined
