@@ -10,6 +10,9 @@ export const trouble=[
   s13:['Oh, the oxer.',{kind:'oxer'}],s14:['The vertical’s down.',{kind:'vertical'}],s15:['Back rail.',{kind:'oxer',plane:1}],s16:['Front rail.',{kind:'oxer',plane:0}],s17:['Yep, that’s down.'],s18:['First part’s down.',{elem:1}],s19:['Second part.',{elem:2,parts:2}],s20:['The middle one.',{elem:2,parts:3}],s21:['Last part’s gone.',{elem:3}],
   s22:['And again.',{rails:[2,20]}],s23:['It’s on the floor.'],s24:['That’s gone as well.',{rails:[2,20]}],s25:['Hit it behind.',{hind:true}],s26:['Hind legs.',{hind:true}],s27:['Hit it in front.',{hind:false}],s28:['Oh, the first one’s down.',{first:true}],s29:['There it goes.'],s30:['That’s a rail.',{faults:4}],s31:['{At} is down.'],s32:['{Here:th} one there.',{here:[3,20]}],
   s33:['Down on the way in.',{elem:1}],s34:['Down on the way out.',{is:f=>f.elem===f.parts&&f.parts!>1}],s35:['Twenty.',{faults:20}],s36:['Two down.',{rails:2}],s37:['Three down.',{rails:3}],s38:['{Rails} down now.',{rails:[4,20]}],s39:['Gone behind.',{hind:true}],s40:['Oh dear.',{rails:[3,20]}],
+  // It rocked, he had landed, and then it went.
+  o1:['Oh, it’s rolled off.',{after:[.1,3]},'',5],o2:['No, it’s gone.',{after:[.1,3]},'',5],o3:['Wait. It’s down.',{after:[.1,3]},'',5],o4:['And there it goes.',{after:[.1,3]},'',5],
+  o5:['It stays, it stays. No.',{after:[.2,3]},'',5],
   // With a breath or two of room.
   a1:['And that’s down, the first rail of the round.',{rails:1,faults:4}],
   a2:['{At} comes down. Four faults.',{faults:4}],
@@ -253,13 +256,29 @@ export const trouble=[
   r11:['Ooh, I’ll take that.',{...lucky},'luck'],
   r13:['Bit flat, that. {She} need{s} to sit {him} up now.',{...lucky,balanced:false,kind:'vertical'},'flat'],
   // A refusal.
-  q1:['Too slow. {He} couldn’t have jumped it from there.',{stops:[1,2],stopWhy:'pace'},'stop'],
+  q1:['Too slow. {He} couldn’t have jumped it from there.',{stops:[1,2],stopWhy:['pace','slow']},'stop'],
   q2:['Yeah, there was no way of jumping that.',{stops:[1,2],stopWhy:'request'},'stop'],
   q3:['Nobody told {him} to jump, {she} just sat there.',{stops:[1,2],stopWhy:'request'},'stop'],
   q4:['It was crooked, {he} was looking at the wing.',{stops:[1,2],stopWhy:'line'},'stop'],
   q5:['Too much of an angle, that.',{stops:[1,2],stopWhy:'angle'},'stop'],
   q6:['I don’t think that’s naughty, {he} couldn’t do anything else.',{stops:[1,2],stopWhy:['request','pace']},'stop'],
-  q7:['{He} needed some leg there and didn’t get it.',{stops:[1,2],stopWhy:'request'},'stop']
+  q7:['{He} needed some leg there and didn’t get it.',{stops:[1,2],stopWhy:'request'},'stop'],
+  q8:['The canter had gone before {he} ever got there.',{stops:[1,2],stopWhy:'slow'},'stop'],
+  q9:['{He} had a look, and then {he} had a better look.',{stops:[1,2],stopWhy:'sight'},'stop'],
+  q10:['Something about that fence bothers {him}.',{stops:[1,2],stopWhy:'sight'},'stop'],
+  q11:['I don’t think {he\'s} ever seen one like that.',{stops:1,stopWhy:'sight'},'stop'],
+  q12:['It hasn’t been much fun for {him} so far, and now {he} doesn’t want to.',{stops:[1,2],stopWhy:'trust'},'stop'],
+  q13:['{He\'s} lost a bit of confidence. One good jump and it’s back.',{stops:[1,2],stopWhy:'trust'},'stop'],
+  q14:['I’d be kind to {him} now, {he\'s} worried.',{stops:[1,2],stopWhy:'trust'},'stop'],
+  q15:['They met that completely wrong, so I don’t blame {him}.',{stops:[1,2],stopWhy:'distance'},'stop'],
+  q16:['Half a stride out, and a lot of horses would stop there.',{stops:[1,2],stopWhy:'distance'},'stop'],
+  q17:['{He} looked at the size of it and thought about it a bit too long.',{stops:[1,2],stopWhy:'height'},'stop'],
+  q18:['{He} didn’t think {he} could get over that.',{stops:[1,2],stopWhy:'height'},'stop'],
+  q19:['Much too fast. {He} never had time to see what it was.',{stops:[1,2],stopWhy:'fast'},'stop'],
+  q20:['Go a bit slower to it and {he\'ll} jump it.',{stops:[1,2],stopWhy:'fast'},'stop'],
+  q21:['{He} got {his} shoulder out and {she} couldn’t stop that.',{stops:[1,2],stopWhy:'line',is:f=>!!f.side},'stop'],
+  q22:['You need both legs on to that one, or {he} just drifts out.',{stops:[1,2],stopWhy:'line'},'stop'],
+  q23:['Get in front of it, dead straight, and {he\'ll} go.',{stops:1,stopWhy:'line'},'stop']
  }),
  ...caller('rub',{
   s1:['Touched it.'],s2:['It stays.'],s3:['Rubbed it.'],s4:['Hit it. Still up.'],s5:['Rattled that.'],s6:['Just stays up.'],s7:['Ooh, stay there.'],s8:['Got away with it.'],s9:['Ooh. Up.'],s10:['Still there.'],s11:['It held.'],s12:['Just a touch.'],s13:['Back rail, stays.',{plane:1,kind:'oxer'}],s14:['Touched it behind.',{hind:true}],
@@ -366,6 +385,22 @@ export const trouble=[
  }),
  ...caller('buck',{a1:['A buck.'],a2:['{Horse} is enjoying that.'],a3:['Big buck, that.'],a4:['Oh, hello.']}),
  ...expert('buck',{b1:['Just sit still.'],b2:['Pleased with {himself}, isn’t {he}.']}),
+ ...caller('broke',{
+  a1:['Oh, into trot.'],a2:['Broken into trot there.'],a3:['Lands, and trots.',{ago:[0,1.4]}],a4:['{Horse} is trotting.'],a5:['Lost the canter on landing.',{ago:[0,1.4]}],
+  a6:['Trotting towards {nat}.',{to:[1.6,5]}],a7:['Trotting again.',{trots:[2,20]}],a8:['And that’s a trot.'],a9:['Back in trot, {last} has to start again.',{to:[2.5,9]}]
+ }),
+ ...expert('broke',{
+  b1:['Leg. {He} needs the leg as soon as {he} lands.',{ago:[0,2.6]}],
+  b2:['Nothing left in that canter when {he} landed.',{ago:[0,2.6]}],
+  b3:['{She} took the leg off over the fence. Happens to everybody.',{ago:[0,2.6],trots:1}],
+  b4:['Get the canter back first, the fence can wait.',{to:[2.2,9]}],
+  b5:['{He\'s} tired, it’s hard work to keep {him} going now.',{cause:'tired'}],
+  b6:['{He} isn’t in front of the leg today.',{trots:[3,20]}],
+  b7:['That’ll cost them time.',{stage:['jumpoff','only']}],
+  b8:['{She} need{s} to ride away from the fences, {he} won’t do it on {his} own.',{trots:[2,20],ago:[0,2.6]}]
+ }),
+ ...caller('neat',{t1:['Out of a trot.',{trot:true,fell:false},'',6],t2:['Over it from a trot.',{trot:true,fell:false},'',6]}),
+ ...expert('neat',{t1:['You can jump it out of a trot, I just wouldn’t choose to.',{trot:true,fell:false},'',6],t2:['Trotted in and jumped it. Good horse.',{trot:true,fell:false,touched:false},'',6]}),
  ...caller('empty',{a1:['{Horse} is getting tired.'],a2:['Looking tired now.'],a3:['Running out of puff.']}),
  ...expert('empty',{b1:['There’s nothing left, just help {him} home.'],b2:['You can see the canter going, {he\'s} tired.'],b3:['Look after {him} now.']})
 ]

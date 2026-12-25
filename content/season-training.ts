@@ -25,9 +25,12 @@ export const goal=(name:string,n:number,of:number,l:Lang)=>l==='de'?`${name}. ${
 export function gives(k:Drill,horse:string,l:Lang):string{
  const de=l==='de',next=de?'beim nächsten Turnier':'at the next show'
  switch(k){
-  case 'oxer':case 'double':case 'line':case 'turn':case 'distance':return de?`${horse}: 1 Abwurf weniger in 3 Runden, ${next}`:`${horse}: 1 rail less in 3 rounds, ${next}`
-  case 'late':return de?`${horse}: mehr Kraft auf dem Heimweg, ${next}`:`${horse}: more left for the way home, ${next}`
-  case 'water':return de?`${horse}: guckt weniger, ${next}`:`${horse}: looks less, ${next}`
-  case 'calm':return de?`${horse}: traut dir mehr, ${next}`:`${horse}: trusts you more, ${next}`
+  case 'oxer':return de?`${horse} hat mehr Kraft für die Oxer, ${next}`:`${horse} has more power for the oxers ${next}`
+  case 'double':return de?`${horse} passt in den Kombinationen besser auf, ${next}`:`${horse} takes more care in the combinations ${next}`
+  case 'distance':return de?`${horse} passt an den Steilsprüngen besser auf, ${next}`:`${horse} takes more care at the uprights ${next}`
+  case 'line':case 'turn':return de?`${horse} passt mit den Beinen besser auf, ${next}`:`${horse} takes more care with the poles ${next}`
+  case 'late':return de?`${horse} hat mehr Kraft auf dem Heimweg, ${next}`:`${horse} has more left for the way home ${next}`
+  case 'water':return de?`${horse} guckt weniger, ${next}`:`${horse} looks less ${next}`
+  case 'calm':return de?`${horse} traut dir mehr, ${next}`:`${horse} trusts you more ${next}`
  }
 }
