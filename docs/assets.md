@@ -100,7 +100,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
 | `places/` | `tools/assets/places/survey.py` |
 | `places/finishes*.webp` | `tools/assets/places/finishes.py` packs the twelve finishes of `web/arena/surfaces.ts`. Steel, sheet, canvas, stone joints, glass-fibre and glass are drawn by it |
-| `arena/` | `tools/assets/craft.py`, `tools/assets/blooms.py` |
+| `arena/` | `tools/assets/craft.py`, `tools/assets/blooms.py`, `tools/assets/greens_near.py`, and `tools/assets/plants/clipped.py` for the face of a clipped hedge in the craft sheets |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
 | `footing/sand-bed`, `sand-prints`, `sand-crumb`, `sand-ridden` | `tools/assets/ridden.py`: hoofprints worked out one after the other in loose sand, with the relief of a scanned soil in them (Poly Haven `farm_soil`, CC0). The crumbs are strewn there |
 | `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py`, `tools/assets/herd.ts` |

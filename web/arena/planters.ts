@@ -17,7 +17,7 @@ const {PI,sin,cos,min,max,round,sqrt}=Math
 export type Size='wing'|'bed'|'corner'
 // `way` counts the boxes of a course, so that no box gets the plan of its neighbour.
 export type G={k:Craft,l:Leaves,size:Size,site:number,paint:[number,number,number],d:T.Color[][],r:()=>number,way?:number}
-const C=(h:number)=>new T.Color(h),leafy=M('hedge',0x475a22,{rough:.7,wear:0}),deep=M('hedge',0x26401a,{rough:1,wear:0}),wood=M('bark',0x7d6248,{wear:.1}),soil=M('soil',undefined,{wear:0}),smooth=M('plaster',0x74664f,{wear:.55,rough:.92})
+const C=(h:number)=>new T.Color(h),leafy=M('hedge',0x4e6326,{rough:.7,wear:0}),deep=M('hedge',0x26401a,{rough:1,wear:0}),wood=M('bark',0x7d6248,{wear:.1}),soil=M('soil',undefined,{wear:0}),smooth=M('plaster',0x74664f,{wear:.55,rough:.92})
 
 // ---- what a gardener does ----
 export const earth=({k}:G,x:number,y:number,z:number,rx:number,rz=rx,m=soil)=>k.turn(m,[[1,0],[.55,.018],[0,.03]],x,y,z,{n:14,s:[rx,1,rz]})
@@ -49,10 +49,18 @@ export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='
  l.skin(leaf,round(60+190*r*h),.12,on)
 }
 export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,m?:Mat,leaf:Sprig='box',n=1)=>{
- const {k,l}=g,box=leaf==='box',e=box&&!thin(l)?min(.045,d*.12):0;k.in(x,y,z,()=>k.box(m??(box?heart(l):leafy),0,(h-e)/2,0,w-2*e,h-e,d-2*e,{b:min(.03,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E,W=w-2*e,D=d-2*e,f=1/Math.SQRT2
+ const {k,l}=g,box=leaf==='box';k.in(x,y,z,()=>k.box(m??leafy,0,h/2,0,w,h,d,{b:box?0:min(.03,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E,f=1/Math.SQRT2
  // The shears round the edges a little: what stands there looks both ways.
- const on=(a:number,b:number):{p:P3,n:P3}=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*W,h,(b-.5)*D),n:[0,1,0]};const up=box&&b>.9?f:0,o=up||1;if(t<A+B){const u=(t-A)/B*2,q=u<1?1:-1;return {p:P((u%1-.5)*W,b*(h-e),q*d/2),n:[q*s*o,up,q*c*o]}}const u=(t-A-B)/E*2,q=u<1?1:-1;return {p:P(q*w/2,b*(h-e),(u%1-.5)*D),n:[q*c*o,up,-q*s*o]}}
- if(box)coat(g,S*n,min(.24,.08+.45*min(h,d)),on);else l.skin(leaf,round(150*S*n),.085,on)
+ const on=(a:number,b:number):{p:P3,n:P3}=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};const up=box&&b>.9?f:0,o=up||1;if(t<A+B){const u=(t-A)/B*2,q=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,q*d/2),n:[q*s*o,up,q*c*o]}}const u=(t-A-B)/E*2,q=u<1?1:-1;return {p:P(q*w/2,b*h,(u%1-.5)*d),n:[q*c*o,up,-q*s*o]}}
+ if(!box){l.skin(leaf,round(150*S*n),.085,on);return}
+ if(thin(l)){coat(g,S*n,min(.24,.08+.45*min(h,d)),on);return}
+ // The face itself is a picture of some thousand leaves. Where two faces meet it would show
+ // that it is flat: there the hedge has real twigs, and a few stand out all over it.
+ const rim=(a:P3,b:P3,m:P3)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),N=max(2,round(L/.075));for(let i=0;i<N;i++){const t=(i+.5+.5*(dice(i,11+L)-.5))/N,u=.13+.06*dice(i,2+L),k=dice(i,3+L),f=.92+.2*dice(i,4+L);l.card('boxT',a[0]+(b[0]-a[0])*t-m[0]*(.012+.03*(1-k)),a[1]+(b[1]-a[1])*t-m[1]*(.012+.03*(1-k)),a[2]+(b[2]-a[2])*t-m[2]*(.012+.03*(1-k)),u,u,{yaw:Math.atan2(m[0],m[2])+(dice(i,5+L)-.5)*1.1,pitch:-Math.asin(m[1])*.95+(dice(i,6+L)-.5)*.9,roll:6.3*dice(i,7+L),sway:.05,ao:.72+.28*k,tint:shade.setRGB(f*1.04,f*1.06,f),n:[m[0]*.8,m[1]*.8+.25,m[2]*.8]})}}
+ for(const e of [-1,1]){rim(P(-w/2,h,e*d/2),P(w/2,h,e*d/2),[e*s*f,f,e*c*f]);rim(P(e*w/2,h,-d/2),P(e*w/2,h,d/2),[e*c*f,f,-e*s*f]);for(const o of [-1,1])rim(P(e*w/2,0,o*d/2),P(e*w/2,h,o*d/2),[(e*c+o*s)*f,0,(o*c-e*s)*f])}
+ // Along the upper edge stand short shoots: from beside it one looks into them, not over a flat top.
+ shoots(g,round(34*(w+d)),(a,b)=>{const t=a*(w+d)*2,q=b<.5?1:-1,o=.03*(b*2%1);return t<2*w?{p:P(t/2-w/2,h-.02,q*(d/2-o)),n:[q*s*.45,.9,q*c*.45]}:{p:P(q*(w/2-o),h-.02,(t-2*w)/2-d/2),n:[q*c*.45,.9,-q*s*.45]}})
+ coat(g,S*n*.16,.15,on);shoots(g,round(16*S*n),on)
 }
 // Leaves below, flowers above: density 1 covers about two thirds.
 export const bush=(g:G,p:P3,q:P3,leaf:Sprig,flower:Sprig|undefined,d:T.Color[]|undefined,n:number,ls:number,fs=ls,k=1,tint?:T.Color)=>{
