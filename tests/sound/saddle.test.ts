@@ -36,7 +36,8 @@ const mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length,db=(v:number)=>20*Math.
 {
  const out=all.filter(q=>q.h.kind==='breath'&&(!q.h.how||q.h.how==='huff')&&q.canter),into=all.filter(q=>q.h.how==='draw');console.log('Breaths out and in:',out.length,into.length);assert.ok(into.length>out.length*.55&&into.length<=out.length*1.1)
  assert.ok(into.every(q=>!q.air&&!(q.left>=0&&q.left<.7)),'he holds it before the fence and in the air')
- for(const q of into){const was=out.filter(o=>o.at<q.at).at(-1),next=out.find(o=>o.at>q.at);if(was)assert.ok(q.at-was.at>.16,'in while it still goes out');if(next&&next.at-q.at<1)assert.ok(next.at-q.at>.13,'and out while it goes in')}
+ // A horse that doubts puffs at once, in the middle of a breath too: only the quiet breaths wait for each other.
+ for(const q of into){const was=out.filter(o=>o.at<q.at).at(-1),next=out.find(o=>o.at>q.at);if(was)assert.ok(q.at-was.at>.16,'in while it still goes out');if(next&&next.at-q.at<1&&next.h.how!=='huff')assert.ok(next.at-q.at>.13,'and out while it goes in')}
  assert.ok(db(mean(out.map(q=>q.h.level)))>db(mean(into.map(q=>q.h.level)))+2,'out is the louder one')
 }
 // The pull.
