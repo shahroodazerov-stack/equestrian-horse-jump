@@ -96,19 +96,19 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
   const metre=last.reduce((x,y)=>x+y.near,0)/last.length,small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93&&!waits(small.t)&&small.t<land+60)w.fold=Math.min(w.fold,small.near/metre);w.near=Math.min(w.near,at(off).near/metre,at(land).near/metre);w.metre=Math.min(w.metre,...after.filter(r=>!waits(r.t)).map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
  })
  console.log(name.padEnd(10),Object.entries(worst).map(([k,v])=>k+' '+v.toFixed(2)).join(', '))
- // The outline of a horse breathes by a twelfth within a stride of canter, so a twentieth is no difference.
- // The first fence is 12 cm lower than the highest, over that one he grows a little less.
- // Since the rider stands in his irons between the fences he is a twentieth taller in the last stride, and
- // folds in the first of the landing: for a tenth of a second the pair is a tenth lower, whatever the lens does.
- // The new courses of Doha land him on a turn, which takes two hundredths of the outline. The lens is asked by `near`.
- assert(worst.near>.91&&worst.off>.95&&worst.land>.93&&worst.later>.87&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
- // Until riding 29 the outline alone was asked for, more than .89 of the last stride. On riding 30 a horse who jumps high over
- // a low fence lands with his hind feet far under him and the rider lies on his neck: the outline is .88 there for a tenth
- // of a second, while a metre of him is as large as before or larger. The lens answers for the metre, he for the fold.
- assert(worst.fold>.96,name+': where he folds, the lens is as near as in the last stride: '+worst.fold.toFixed(3));assert(worst.metre>.87,name+': and it never leaves him: '+worst.metre.toFixed(3));assert(worst.least>.86,name+': he is never clearly smaller in between')
+ // Until 25 December the lens was asked to keep him equally large from the last stride to a second after the landing, and that
+ // was the same back for ninety seconds. Now it tells the jump: close and low before the fence, it stays below while he goes up,
+ // and lets go of him behind it, so that the way to the next fence lies open. It is held from both sides: he shrinks where he
+ // lands, so that one sees that he has landed, but by no more than a sixth, and a second later by no more than a fifth.
+ assert(worst.off>.95&&worst.top>.96,name+': he is as large at the take-off and at the top as in the last stride')
+ assert(worst.land>.84&&worst.later>.80&&worst.least>.78,name+': behind the fence the lens breathes out and does not lose him')
+ assert(worst.near>.82&&worst.fold>.82&&worst.metre>.78,name+': and it is the lens that asks for this, not only his fold: '+[worst.near,worst.fold,worst.metre].map(v=>v.toFixed(3)))
  assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.04,name+': he lands with his feet in the picture')
+ // He goes up through the horizon, away from a lens that is still low: it only rises when he is over the top.
  assert(worst.rise>.01,name+': he goes up through the horizon');assert(worst.back<5.1,name+': the lens stays close')
- assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail');// In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.
+ // A metre over the rail and not half of one: at .58 the rail he had jumped lay across the lower quarter of the picture.
+ assert(worst.over>.7&&worst.high<1.35,name+': the lens passes over the rail and leaves it below the picture')
+ // In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.
  // In the new Grand Prix of Doha it is 87 cm at one fence, because he turns to it on a line that is not even.
  assert(worst.wing>.85,name+': and between the wings')
  // Where a rail goes it waits, but not so long that he is lost.
