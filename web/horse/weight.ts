@@ -22,7 +22,7 @@ import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
 import {begun} from './gait-trunk'
-import {busyWith,letGo,readiness,stillThere} from './gait-change'
+import {busyWith,changeOf,letGo,readiness,stillThere} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {Aid,since} from './aids'
 import {study} from './pace-change'
@@ -37,7 +37,7 @@ export function effort(s:Float32Array,h:number,version:number){
 export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left?:number){
  // The core goes over to the next fence while he is still in the air over this one, and behind the last there is none: what the push
  // had lifted him by was gone in that tick, and the whole horse fell by four centimetres.
- const last=version>=strides&&s[19]>=0?c.g[s[46]]:undefined,g=last&&Math.hypot(last.p[0]-s[1],last.p[1]-s[2])<s[19]*s[43]*s[4]?last:c.g[s[24]]
+ const flies=changeOf(s,version).flies,last=version>=strides&&s[19]>=0?c.g[s[46]]:undefined,g=flies!==undefined?c.g[flies]:last&&Math.hypot(last.p[0]-s[1],last.p[1]-s[2])<s[19]*s[43]*s[4]?last:c.g[s[24]]
  if(study.off||version<22||c.mode===1||!g)return
  // One more short stride after all: from 26 on rearing in gait-change.ts takes the forehand down from where it was drawn.
  // left is how many strides there were still to go when he said no: from there it lets go. From 26 on whoever has seen him
