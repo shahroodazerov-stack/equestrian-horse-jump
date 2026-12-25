@@ -105,8 +105,9 @@ function elevationBias(id:number,sun:T.Vector3){
  return (a/b-1)/(1-a)
 }
 
-// Skies without a bright part that would have to follow the sun.
-const flat=new Set([30,33,36,40])
+// Skies without a bright part that would have to follow the sun. In 41 it stands so low that
+// it would be drawn out to three times its height: it stays a glow on the hills under the sun.
+const flat=new Set([30,33,36,40,41])
 export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)

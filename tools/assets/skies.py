@@ -11,9 +11,12 @@ src,out=sys.argv[1:3]
 plates={0:'pizzo_pernice',1:'kloofendal_48d_partly_cloudy',2:'rustig_koppie',3:'kloofendal_overcast',4:'table_mountain_1',
  5:'sunflowers',6:'kloofendal_43d_clear',7:'qwantani_dusk_2',9:'evening_road_01',10:'kloofendal_38d_partly_cloudy',11:'qwantani_night',12:'kloofendal_48d_partly_cloudy'}
 W,H=4096,1024
+# The later ones have their names in content/skies.json, a minus is a mirrored one: skies.py SRC_DIR public/sky 41
+if len(sys.argv)>3:
+    later=json.load(open('content/skies.json'));plates={int(i):later[i]['name'] for i in sys.argv[3:]}
 info={}
 for i,name in plates.items():
-    a=cv2.imread(f'{src}/{name}_puresky.hdr',cv2.IMREAD_UNCHANGED)[:,:,::-1].astype(np.float64)
+    a=cv2.imread(f'{src}/{name.lstrip("-")}_puresky.hdr',cv2.IMREAD_UNCHANGED)[:,::-1 if name[0]=='-' else 1,::-1].astype(np.float64)
     h,w,_=a.shape
     L=a@np.array([.2126,.7152,.0722])
     el=np.pi/2-(np.arange(h)+.5)/h*np.pi
