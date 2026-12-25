@@ -289,7 +289,7 @@ const quiet=6.08,stride=[quiet,quiet*1.047,quiet*.955]
 // quicker than another. `push` as in railOf.
 export const gainOf=(push:number,tall:number)=>(push===1?clock.off:clock.speed)-clock.high*clamp((tall-120)/40,0,1.2)
 // What the quickest have over the slowest at this height.
-export const swingOf=(tall:number)=>clock.swift+clock.small*clamp(Math.min((tall-115)/15,(150-tall)/10),0,1)
+export const swingOf=(tall:number)=>clock.swift+clock.small*clamp(Math.min((tall-120)/10,(150-tall)/10),0,1)
 export const ability=(q:Rival,h:Mount,grass:boolean,big:boolean)=>clamp((.6*q.s+.4*h[2]+.55*q.f+(grass?.3:-.3)*q.g+(big?.35*q.k:0))/100,.05,1.02)
 const reach=(a:number)=>1.164+.402*a
 // Nobody gets faster than this over an even stride. It is a bend and no wall: up to `from`
