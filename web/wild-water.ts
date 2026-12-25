@@ -180,7 +180,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      vec2 z=q*.31+.05*vec2(texture2D(laceMap,q*.05+clock*.011).b,texture2D(laceMap,q*.05-clock*.009+.5).b);float net=texture2D(laceMap,z).r*.62+texture2D(laceMap,z*2.7+.2).r*.38;
      float left=swell.y*exp(-since*2.3)*(.55+.75*clouds)+.10*clouds*smoothstep(2.4,.6,D);
      // On the sand a lip of foam runs ahead of the sheet and strands of it stay behind.
-     float lip=max(smoothstep(.34+.5*texture2D(laceMap,q*.37).b,.03,sheet_.x),.62*exp(-max(0.,sheet_.x-.1)*.55))*step(D,.12),skin=smoothstep(.10,-.05,D)*(.34+.4*clouds),
+     float lip=max(smoothstep(.34+.5*texture2D(laceMap,q*.37).b,.03,sheet_.x),.62*exp(-max(0.,sheet_.x-.1)*.55))*smoothstep(.13,-.01,D+.07*(texture2D(laceMap,q*.45+.2).b-.5)),skin=smoothstep(.10,-.05,D)*(.34+.4*clouds),
       // Where the sand lies flat the lip would be metres wide and one white floor from afar: there it is torn into islands.
       flat_=1.-smoothstep(.30,.95,length(vec2(dFdx(D),dFdy(D)))/max(1e-4,px*.045)),isle=smoothstep(.40,.66,texture2D(laceMap,q*vec2(.09,.17)+.4).b);lip*=mix(1.,.16+.62*isle,max(flat_,smoothstep(.03,.14,px)));left=max(left*smoothstep(-.12,.05,D),skin);
      foam=max(foam,smoothstep(1.-.86*left,1.18-.70*left,net+.14*(grain-.5))*.92);foam=max(foam,lip*smoothstep(.70-.42*lip,1.02-.44*lip,mix(net,texture2D(laceMap,q*1.15+.6).r,.45)+.22*clouds+.14*grain));
