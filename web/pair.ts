@@ -31,6 +31,7 @@ import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {elbows} from './jump/elbow'
+import {drawnIn,narrowed} from './horse/head-form'
 import {haunchShadow} from './horse/haunch'
 import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
@@ -102,7 +103,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),atWork=!!field?.home||!!look?.work,shown=(look?undefined:coatFor(field))??own.horse,turnout=atWork?workHorse(shown):shown
  const kit:Dressed={...own.rider,...entry?{team:entry.team}:{},work:atWork},who=entry?.rider??own.who
  // Its own body. Everything that lies on it goes through the same bend.
- const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=fit_.bit,marks=marksFor(build_,mount),care=careOf(build_)
+ const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=narrowed(fit_.bit),marks=marksFor(build_,mount),care=careOf(build_)
  const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks,care)
  // The coat grows from October on: winter 1 is as long as it gets on a horse that lives in.
  film.long.value=1+.9*(look?.winter??0)
@@ -124,7 +125,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  if(oral)mane.add(oral)
  // Skin, tack and hair bend with the back. Everything bound to the skeleton is there now.
  // The short hair was made from the skin as it is now.
- for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o.geometry,build_,true)}})
+ for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o===oral?o.geometry:drawnIn(o.geometry),build_,true)}})
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
  const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
