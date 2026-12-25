@@ -1,7 +1,7 @@
 // The announcer at the prize-giving: whoever is called is called once, from the back,
 // never over himself, and all of it is over when the lap begins.
 import {strict as assert} from 'node:assert'
-import {calls,shots,walk} from '../../web/show/honour/calls'
+import {calls,given,roars,shots,slowly,walk} from '../../web/show/honour/calls'
 import {full,lapping,lasts} from '../../web/show/honour/cuts'
 import {forms} from '../../web/show/ring/announcer'
 import type {Honour} from '../../web/show/honour/when'
@@ -17,6 +17,8 @@ for(const places of [[1,2,3],[1,1,3],[1,2,2],[1,1,1],[1,2],[1],[1,2,3,4],[1,2,2,
  assert.ok(Math.abs(lasts(before)-walk)<1e-6||cuts===full,`${where}: ${lasts(before)}`);assert.ok(before.every(c=>c.long>=2.4),`${where}: ${before.map(c=>c.long)}`)
  // Your name comes in the picture of yourself, everybody else's before the picture changes.
  if(places.length>3)assert.ok(before[0].shot==='you'&&said[0].who===3&&said[0].until<before[0].long&&said[1].at>before[0].long,where)
+ // Before a hymn or a lap of one's own there is time for the hand of the president and for the cheer.
+ const slow=slowly(h,cuts,said);assert.ok(slow.find(q=>q.shot==='you')!.long>=given&&lasts(slow)>=said.at(-1)!.until+roars-1e-6&&lasts(slow)<17.2,`${where}: ${lasts(slow)} s before the hymn`)
  assert.ok(before.at(-1)!.shot==='salute'&&before.at(-1)!.long>=4.6,where)
 }
 for(const place of [1,2,3]){const said=calls(honour([place,place,place],1,'Canada'),()=>undefined);assert.equal(said.length,1);assert.ok(forms(said[0].call,said[0].told).length)}

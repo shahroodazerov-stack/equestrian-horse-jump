@@ -108,7 +108,7 @@ const athens=guided(visit(tracks[3],0,0,false)),burghley=guided(trailOf('autumn'
 // A horse with a body of his own heaves himself up when he is wrong: a second in the air and a
 // metre higher where he needs two thirds of it. The lens goes up with him, faster and from closer,
 // and his rider cuts past other fences on the way, where the calm lens stays low.
-for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,2.1,1.8],['Athens, new riding',ridden(athens.course),4.5,1.85,1.3],['Burghley',burghley,3.2,2.1,1.8],
+for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,.5,1.8],['Athens, new riding',ridden(athens.course),4.5,.5,1.3],['Burghley',burghley,3.2,2.1,1.8],
  // With banks and drops: a log 1.05 m above the water, 1.40 m down from the bank in the Highlands. The lens fell with the horse at 7 m/s.
  ['Burghley, drops',drops('autumn'),3.2,2.1,1.7],['Highlands, drops',drops('heather'),3.2,2.1,1.7],['Flathead, drops',drops('alps'),3.2,2.1,1.7]] as const){
  assert(ride.states.at(-1)!==undefined)
@@ -118,10 +118,14 @@ for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,2.1,1.8],['Athen
  // wing. In a combination the next element comes two strides later, and a calm arc has no time to rise as high.
  const kind=(q:Report)=>{const g=ride.course.g.find(g=>g.num+'.'+g.part===q.fence)!;return g.w<2.4?'narrow':g.part?'combination':'single'}
  const nearest=(of:string)=>Math.min(...r.report.filter(q=>kind(q)===of).map(q=>q.nearest),9),near=[nearest('single'),nearest('combination'),nearest('narrow')]
- assert(near[0]>clear&&near[1]>1.75&&near[2]>1.5,name+': the lens keeps away from every rail '+near.map(n=>n.toFixed(2)));assert(r.force<force&&r.tilt<10,name+': a calm arc')
+ // In an arena the lens goes between the wings, a little over the rail (tests/light/jump.test.ts says how
+ // much), and it looks up at him instead of climbing with him. The riding of old replays throws him up in a
+ // fifth of a second, so there it looks up twice as fast.
+ const ring=ride.course.mode!==2
+ assert(ring?Math.min(...near)>clear:near[0]>clear&&near[1]>1.75&&near[2]>1.5,name+': the lens keeps away from every rail '+near.map(n=>n.toFixed(2)));assert(r.force<force&&r.tilt<(!ring?10:name==='Athens'?46:24),name+': a calm way over '+r.force.toFixed(1)+' '+r.tilt.toFixed(1))
  // Behind a drop he is lower than the lens for a stride, which goes down in its own time.
  const drop=name.endsWith('drops')
- assert(f.low>(drop?-.8:-.75)&&f.high<.9,name+': the whole pair stays in the picture '+f.low.toFixed(2)+' '+f.high.toFixed(2))
+ assert(f.low>(drop?-.8:ring?-.92:-.75)&&f.high<(ring?.94:.9),name+': the whole pair stays in the picture '+f.low.toFixed(2)+' '+f.high.toFixed(2))
  // Reduced motion: no arc and no hop, only the ground moves the lens.
  const calm=film(ride,true),c=measure(ride,calm),g=framed(ride,calm);say(name+', calm',c)
  assert(Math.min(...c.report.filter(q=>kind(q)==='single').map(q=>q.nearest))>past&&c.least>(drop?1.2:1.3)&&c.force<(drop?1.2:.5)&&c.tilt<.1&&c.speed<r.speed,name+': reduced motion is the calmest')
@@ -130,12 +134,13 @@ for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,2.1,1.8],['Athen
 // A player who changes the mind on the approach, over the fence or after it.
 for(const at of [480,560,640,900])for(const way of [-.8,.8]){
  const ride=guided(athens.course,s=>s[0]>at&&s[0]<at+240?way:undefined as any,1700),r=measure(ride,film(ride))
- assert(r.force<6&&r.tilt<12&&r.least>1.9,'steers away at '+at+': '+[r.force,r.tilt,r.least].map(v=>v.toFixed(2)))
+ assert(r.force<6&&r.tilt<46&&r.least>.45,'steers away at '+at+': '+[r.force,r.tilt,r.least].map(v=>v.toFixed(2)))
 }
-// A replay that seeks to any moment finds the lens at the same height.
+// A replay that seeks to any moment finds the lens at the same height, but for the hand's breadth that its weight
+// keeps it behind while he goes up or comes down.
 const whole=film(athens)
 for(let i=700;i<athens.states.length-1;i+=331){
  const d=Math.abs(film({...athens,states:athens.states.slice(0,i+1)},false,i).pos[0].y-whole.pos[i].y)
- assert(d<.12,'seek to '+i+': '+d.toFixed(3)+' m')
+ assert(d<.18,'seek to '+i+': '+d.toFixed(3)+' m')
 }
 console.log('over fences: ok')

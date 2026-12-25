@@ -43,7 +43,7 @@ export async function rideOut(set:Stage,models:Models,idle:Float32Array,o:{horse
  // Outside is lit in the units of the ring. Beside it the barn is dark.
  const dark_=()=>set.shine({...d,tone:d.tone.map(x=>x*.10*dim) as never,pane:d.pane.map(x=>x*.9*dim) as never,around:d.around.map(x=>x*.40*dim) as never,lamp:0})
  await loadMorning(there);const hour_=[sun.color.clone(),sun.position.clone(),sun.target.position.clone(),sun.intensity,sun.shadow.radius] as const
- const g=await gate(set,(u,v)=>sunAt(there,u,v)),{u,v,middle,toSun}=g,out_=await morning(set.r,set.world,there,{u,v,middle,...g.size},set.low),actor=withDetail(set.low,()=>pair(set.low&&models.light?models.light:models.full,o.horse.look.mount,0,set.low,undefined,false,o.horse.body?{...o.horse.look,build:o.horse.body}:o.horse.look))
+ const g=await gate(set,(u,v)=>sunAt(there,u,v)),{u,v,middle,toSun}=g,out_=await morning(set.r,set.world,there,{u,v,middle,...g.size},set.low),actor=withDetail(set.low,()=>pair(set.low&&models.light?models.light:models.full,o.horse.look.mount,0,set.low,undefined,false,{...o.horse.look,work:true,...(o.horse.body?{build:o.horse.body}:{})}))
  thrifty(actor.root);subject(actor.root);set.world.add(actor.root)
  // What shines in the air is drawn after the barn and before the horse.
  actor.root.traverse(q=>{const m=(q as T.Mesh).material as T.Material|undefined;if(m&&!m.transparent)q.renderOrder=1})
