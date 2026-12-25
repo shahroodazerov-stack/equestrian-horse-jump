@@ -59,9 +59,24 @@ assert.deepEqual(said({[St.Flow]:.8},{[St.Flow]:.4}).hits.map(h=>h.how),['huff']
   return {push:layers(at('push')!,new Takes()),land:layers(at('land')!,new Takes())}
  }
  const good=jump(.03,.9,.85),bad=jump(-.7,.3,.5),thuds=(l:ReturnType<typeof layers>)=>l.filter(x=>x.group==='thud')
- assert.ok(thuds(good.push).length===1&&thuds(bad.push).length===2&&good.push[0].cut!<bad.push[0].cut!)
+ // Two takes in the same hundredth of a second are one push.
+ const beats=(l:ReturnType<typeof layers>)=>new Set(thuds(l).map(x=>Math.round(x.after*50))).size
+ assert.ok(beats(good.push)===1&&beats(bad.push)===2&&good.push[0].cut!<bad.push[0].cut!)
  assert.ok(good.land[0].level<bad.land[0].level&&good.land[0].cut!<bad.land[0].cut!)
  assert.ok(leap({off:.03,impulsion:.9,balance:.85})!>.9&&leap({off:.6,impulsion:.9,balance:.85})!<.01&&leap()===undefined)
+}
+// Riding 30 says it itself. A jump that came together is one push, his breath and the leather
+// in a quiet hall, and nothing on him rattles. Behind a bad one everything does.
+{
+ const over=(good:number)=>{
+  const fx=new Impacts(),s=state({189:.5}),e=(type:number,more:object={})=>fx.event({tick:s[0],type,index:3,value:0,limb:-1,plane:-1,u:0,v:0,...more} as never,c,s),jump={off:.03,impulsion:.9,balance:.85}
+  e(H.TakeOff,{jump});e(H.Landing);fx.hits.length=0;s[189]=good;s[19]=.1;s[0]=2000
+  e(H.TakeOff,{jump});for(let i=0;i<100;i++){s[0]++;fx.step(c,s)}s[19]=-1;e(H.Landing);return fx.hits
+ }
+ const fine=over(1),poor=over(0),how=(l:Hit[],k:string)=>l.filter(h=>h.how===k)
+ assert.equal(how(fine,'air').length,1);assert.equal(how(fine,'loose').length,0);assert.equal(how(poor,'air').length,0);assert.equal(how(poor,'loose').length,1)
+ const drum=(l:Hit[])=>layers(how(l,'push')[0],new Takes()),torn=(l:Hit[])=>drum(l).some(q=>/drag|brush/.test(q.group));assert.ok(!torn(fine)&&torn(poor))
+ assert.ok(Math.min(...drum(fine).map(l=>l.cut!))<400,'the push is felt')
 }
 // Caught in the mouth he shakes his head at the next stride, and the bit rings. A rider
 // who was left behind comes down in the saddle. Whoever goes with him hears neither.

@@ -82,11 +82,11 @@ for(const preset of presets){
  const s=share[preset]
  text.push('','## '+preset[0].toUpperCase()+preset.slice(1)+', '+rows[0].size.join(' x '),'','Triangles / draw calls of each part, shadows and reflections included. Bold is over the limit.','',
   ...head(['Place',...names.map(p=>titles[p]),'All','of it shadows']),
-  line(['Limit',...names.map(p=>limits[p]?k(limits[p][0]*s)+' / '+Math.floor(limits[p][1]*s):''),k(Object.values(limits).reduce((n,l)=>n+l[0],0)*s)+' / '+Object.values(limits).reduce((n,l)=>n+Math.floor(l[1]*s),0),'']))
+  line(['Limit',...names.map(p=>limits[p]?k(limits[p][0]*s[0])+' / '+Math.floor(limits[p][1]*s[1]):''),k(Object.values(limits).reduce((n,l)=>n+l[0],0)*s[0])+' / '+Object.values(limits).reduce((n,l)=>n+Math.floor(l[1]*s[1]),0),'']))
  for(const r of rows){
   const cells=names.map(p=>{const q=both(r.parts[p]),l=limits[p]
-   if(l&&(q.triangles>l[0]*s||q.calls>Math.floor(l[1]*s)))over.push({r,p,q,l:[l[0]*s,Math.floor(l[1]*s)]})
-   return l?mark(q.triangles,l[0]*s,k(q.triangles))+' / '+mark(q.calls,Math.floor(l[1]*s),String(q.calls)):k(q.triangles)+' / '+q.calls})
+   if(l&&(q.triangles>l[0]*s[0]||q.calls>Math.floor(l[1]*s[1])))over.push({r,p,q,l:[l[0]*s[0],Math.floor(l[1]*s[1])]})
+   return l?mark(q.triangles,l[0]*s[0],k(q.triangles))+' / '+mark(q.calls,Math.floor(l[1]*s[1]),String(q.calls)):k(q.triangles)+' / '+q.calls})
   const all=Object.values(r.parts).map(both).reduce((n,q)=>({calls:n.calls+q.calls,triangles:n.triangles+q.triangles}),{calls:0,triangles:0})
   text.push(line([r.place+(r.evening?' evening':''),...cells,k(all.triangles)+' / '+all.calls,k(r.shadow.triangles)+' / '+r.shadow.calls]))
  }

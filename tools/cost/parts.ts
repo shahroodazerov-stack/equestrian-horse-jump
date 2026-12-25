@@ -31,6 +31,8 @@ export function partOf(o:Named,made:string[],pair:Named){
  if(part==='arena'&&(o.userData.groundGrid||/ground$/i.test(o.name)||/^web\/venue/.test(file)&&growing.test(o.name)))part='ground'
  return {part:part??'unassigned' as Part,file}
 }
-// For one frame on Cinematic. From the studio rules. Performance gets a quarter.
-export const limits:Partial<Record<Part,[triangles:number,calls:number]>>={pair:[500000,40],crowd:[400000,20],arena:[900000,90],ground:[1200000,80]}
-export const share={cinematic:1,balanced:1,performance:.25} as Record<string,number>
+// For one frame on Cinematic, shadows included. The reasons and the shares of the
+// departments inside a part stand in audit/budget.md of the project files.
+// Performance gets a quarter of the triangles and four fifths of the draws.
+export const limits:Partial<Record<Part,[triangles:number,calls:number]>>={pair:[1000000,50],crowd:[500000,25],arena:[1200000,90],ground:[1200000,80]}
+export const share={cinematic:[1,1],balanced:[1,1],performance:[.25,.8]} as Record<string,[triangles:number,calls:number]>

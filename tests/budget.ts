@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {FrameBudget} from '../web/budget'
+import {FrameBudget,parts,relief} from '../web/budget'
 
 const b=new FrameBudget()
 let time=1
@@ -16,33 +16,70 @@ assert.equal(step(16.67,10).length,0)
 step(311,1)
 step(16.67,80)
 assert.equal(b.level,0,'A single slow draw should not affect detail')
+assert.equal(b.part,1,'A single slow draw should not cost points')
 b.skip()
-assert.equal(step(98,21).length,0,'Warm-up and first view should be excluded')
+step(98,9)
+assert.equal(b.part,1,'Warm-up and first view should be excluded')
+b.skip()
 step(88,22,false,true)
-assert.equal(b.level,0,'Changed detail during flight or recovery')
-assert.equal(step(88,1)[0].level,1)
-assert.equal(b.scale,1.23)
-assert.equal(step(100,27).length,0,'Cooldown was bypassed')
-const reductions=step(100,300)
-assert.deepEqual(reductions.map(a=>a.level),[2,3,4,5])
-assert.equal(reductions[0].scale,1.23,'Changed scale before scenery')
-for(let i=1;i<4;i++)assert.ok(reductions[i].time-reductions[i-1].time>=2750)
-assert.ok(b.scale>=.64&&b.scale<1.23)
-step(21,250)
-assert.equal(b.level,5,'The neutral band must hold detail')
-assert.equal(step(16.67,31).length,0)
-const reset=step(16.67,2184)
-assert.deepEqual(reset.map(a=>a.level),[4,3,2,1,0])
-assert.equal(b.scale,1.23)
-b.skip()
-step(48,18)
-step(999,1)
-step(48,18)
-b.skip()
+assert.equal(b.part,1,'Changed detail during flight or recovery')
+step(88,1)
+assert.equal(b.part,parts.at(-1),'A machine five times too slow should go all the way at once')
+assert.equal(relief.part,b.part,'The lens did not hear of it')
+assert.equal(b.scale,1.23,'The finished picture changed its size')
+b.reset(1.23,false)
 step(33.333,250,true)
-assert.equal(b.level,0,'Cap or pause counted as a slow ride')
-b.reset(.534,true)
-step(198,180)
-assert.equal(b.level,2)
-assert.equal(b.scale,.534)
-console.log('Auto holds on isolated spikes, jump recovery, pause, cap and cooldown. Detail recovers to the initial scale. Software preserves its starting resolution.')
+assert.deepEqual([b.level,b.part],[0,1],'The cap counted as a slow ride')
+b.reset(1.23,false)
+step(14,18);step(999,1);step(14,18)
+assert.equal(b.part,1,'A pause counted as a slow ride')
+
+// A machine takes cpu milliseconds for the script and points for a full scene, of which a
+// tenth does not depend on its size. A display of sixty shows a picture at the next beat,
+// and what is left over counts for the one after it.
+type Seen={time:number,part:number,level:number,shown:number}
+function ride(o:{cpu:number,points:number,beat?:number,seconds?:number,peak?:(t:number)=>number,jump?:(t:number)=>boolean,soft?:boolean}){
+ const {beat=16.667,seconds=90,peak=()=>0}=o,seen:Seen[]=[]
+ b.reset(1,!!o.soft);let t=1000,shown=1000
+ while(t<1000+seconds*1000){
+  t+=Math.max(o.cpu,o.points*(.1+.9*b.part**2))+peak(t-1000)
+  if(t<shown)t=shown
+  const next=beat?Math.max(shown+beat,Math.ceil((t-1000)/beat)*beat+1000):t
+  b.frame(next,false,!!o.jump?.(next-1000));seen.push({time:next-1000,part:b.part,level:b.level,shown:next-shown});shown=next;if(!beat)t=next
+ }
+ const steps=seen.filter((q,i)=>i&&q.part!==seen[i-1].part),after=seen.filter(q=>q.time>1000)
+ const late=after.filter(q=>q.shown>21).length/after.length
+ return {seen,steps,late,first:steps[0]?.time??Infinity,settled:steps.find((q,i)=>!steps[i+1]||steps[i+1].time-q.time>2000)?.time??0,least:Math.min(...seen.map(q=>q.part)),most:Math.max(...after.map(q=>q.part)),levels:Math.max(...seen.map(q=>q.level))}
+}
+const said=(name:string,r:ReturnType<typeof ride>)=>console.log(name.padEnd(34),'first step',(r.first/1000).toFixed(2)+' s, at rest',(r.settled/1000).toFixed(2)+' s, steps',String(r.steps.length).padStart(2)+', scene',r.least+' to '+r.most+', late after the first second',(100*r.late).toFixed(1)+' %, level',r.levels)
+for(const beat of [16.667,0]){
+ const on=beat?' at 60 Hz':' unlocked'
+ const slow=ride({cpu:6,points:24,beat});said('24 ms'+on,slow)
+ assert.ok(slow.first<500,'24 ms: too long before the first step')
+ assert.ok(slow.steps.length<=14,'24 ms: it swings')
+ assert.ok(slow.late<.03,'24 ms: still late')
+ const peaks=ride({cpu:6,points:12,beat,peak:t=>t%2000<13?55:0});said('12 ms and a peak every 2 s'+on,peaks)
+ assert.equal(peaks.steps.length,0,'A peak every two seconds cost points')
+ assert.equal(peaks.levels,0)
+ const heavy=ride({cpu:8,points:40,beat});said('40 ms'+on,heavy)
+ assert.ok(heavy.first<500,'40 ms: too long before the first step')
+ assert.ok(heavy.settled<1200,'40 ms: too long until it rests')
+ assert.ok(heavy.steps.length<=14,'40 ms: it swings')
+ assert.ok(heavy.late<.05,'40 ms: still late')
+ const script=ride({cpu:30,points:10,beat});said('30 ms of script'+on,script)
+if(process.env.SHOW)console.log(script.steps.map(q=>[Math.round(q.time),q.part,q.level].join()).join(' '))
+ assert.equal(script.seen.at(-1)!.level,2,'Late by the script: the crowd should move less often')
+ assert.ok(script.seen.filter(q=>q.part<1).length/script.seen.length<.1,'Late by the script: it gave points away for nothing')
+}
+// A heavy corner of the ring for ten seconds: down for it, and the whole picture back afterwards.
+const corner=ride({cpu:6,points:11,peak:t=>t>20000&&t<30000?11:0});said('a heavy corner, 20 to 30 s',corner)
+assert.ok(corner.seen.filter(q=>q.time<20000).every(q=>q.part===1))
+assert.ok(corner.seen.find(q=>q.time>20000&&q.part<1)!.time<20500)
+assert.equal(corner.seen.at(-1)!.part,1,'The whole picture did not come back')
+// Nothing changes in the air.
+const jumps=ride({cpu:6,points:24,seconds:12,jump:t=>t>150&&t<900});said('24 ms, in the air at first',jumps)
+assert.ok(jumps.first>=900&&jumps.first<1000)
+// Without a graphics card the picture keeps its size and only the crowd and the trees wait.
+const none=ride({cpu:20,points:190,beat:0,seconds:30,soft:true});said('without a card',none)
+assert.equal(none.least,1);assert.equal(none.levels,2)
+console.log('Auto takes points from the scene within half a second, gives them back without swinging, leaves peaks, jumps, pauses and the cap alone, and never changes the size of the picture.')
