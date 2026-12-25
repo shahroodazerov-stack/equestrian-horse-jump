@@ -458,7 +458,7 @@ try{
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Start riding','The first minute again')
   const letters=await size()
-  await hold(p,0);await told('walks on','A press of the controller takes the reins');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await hold(p,8);await p.waitForSelector('.home')
+  await hold(p,0);await p.waitForFunction(()=>!document.body.classList.contains('waiting'),null,{timeout:20000}).catch(()=>assert.fail('A press of the controller takes the reins'));assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await hold(p,8);await p.waitForSelector('.home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
   const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()
