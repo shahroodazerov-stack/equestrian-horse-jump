@@ -182,7 +182,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    // Neighbouring locks lend each other their hair. Each in a colour of its own they looked painted.
    // Only the hairs that lie outside have rusted in the sun, and most at their ends.
    const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.36?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
-   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:brush?1:ribbon?.72+.62*red:.72);tip[k]=(y+(c-y)*sun)*light}
+   for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x0=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0,x=x0+(1.5*y-x0)*.8*red;root[k]=(x+(c-x)*sun*.18)*light*(o.own[4*lock+3]===1?.55:brush?1:ribbon?.72+.62*red:.72);tip[k]=(y+(c-y)*sun)*light}
   }
   // From farther off a hair is thinner than a point of the picture, and what is drawn there is chance: one pale one among the dark, the next
   // beside it. The forelock was a net of dots. Hairs keep together in tresses, three or four to a lock, so there each takes the light of its
