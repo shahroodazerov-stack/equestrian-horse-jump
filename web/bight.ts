@@ -101,7 +101,7 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   const sweep=(1-ramp(space,.076,.23))*ramp(space,-.084,.01)
   const drift=.048+.061*(1-(1-turn)*(1-sweep))+.006*Math.sin(clock*6.6)*swing
   // The spare rein keeps its length when the hands go apart or come together.
-  const radius=Math.sqrt(Math.max(.004,.0216-.232*Math.min(.0625,a.distanceToSquared(b))))+.003*Math.sin(clock*11)*swing
+  const radius=Math.sqrt(Math.max(.004,.0204-.232*Math.min(.0625,a.distanceToSquared(b))))+.003*Math.sin(clock*11)*swing
   const drop=Math.sqrt(Math.max(.0025,radius*radius-drift*drift))
   let size=0
   // Subtract the freely hanging parabola. The shortest lift that
@@ -130,13 +130,16 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   // Leather that the neck has lifted does not get shorter: it bulges back over the withers.
   let long=0
   for(let i=2;i<n;i++)long+=points[i].distanceTo(points[i-1])
-  const spare=.31*.31-long*long,back=Math.sqrt(3/32*(spare+Math.sqrt(spare*spare+1e-5)))
+  const spare=.300*.300-long*long,back=Math.sqrt(3/32*(spare+Math.sqrt(spare*spare+1e-5)))
   for(let i=2;i<n-1;i++){const t=(i-1)/(n-2);points[i].x-=back*4*t*(1-t)}
   // Over the first finger it bends in a round bow, never in a corner.
   for(const [end,over,step] of [[0,a,1],[n,b,-1]] as const){
    u.copy(points[end]);v.copy(points[end+step*bend])
    for(let j=1;j<bend;j++){const t=j/bend;points[end+step*j].copy(u).multiplyScalar((1-t)*(1-t)).addScaledVector(over,2*t*(1-t)).addScaledVector(v,t*t)}
   }
+  // The bulge and the bow have moved it, so where the crest has come close it is laid on once more.
+  // The grid of the crest lies up to a centimetre under the coat between its knots.
+  for(let i=2;i<n-1;i++){const p=points[i],c=crest.floor(p.x,p.z)+.016-p.y;p.y+=.5*(c+Math.sqrt(c*c+1e-5))*ramp(Math.min(i,n-i)/(.5*bend+1),0,1)}
   for(let i=0;i<=n;i++)tangents[i].subVectors(points[Math.min(i+1,n)],points[Math.max(i-1,0)]).normalize()
   // It comes out flat under the thumb and hangs flat on the neck. The quarter turn between
   // them spreads over the whole way, as in any strap that nobody twists.
