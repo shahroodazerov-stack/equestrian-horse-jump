@@ -18,6 +18,10 @@ export function readFolds(b:ArrayBuffer):Folds{
 }
 // Where the hem lies up the arm from the wrist: a finger's breadth of shirt looks out of it.
 const HEM=.021,SLIT=.080,FIRST=.024,APART=.0165,STUD=.0072 // metres: slit, first button, from one to the next, half a button
+// The cloth ends a hand's breadth above the elbow. Where the arm reaches far forward, at a pat on the neck or at a landing with
+// reduced motion, that end came into the picture as an open tube. So above the elbow it goes on to the shoulder, and from there
+// behind the lens and down: metres back and down.
+const ON=[.42,.30],END=.436
 const SEAM=.84 // the seam behind, on which the buttons sit, in turns round the arm from above over the body side
 const made=new WeakMap<Folds,Map<string,T.BufferGeometry>>()
 // The cloth in both states, the hem turned in, and the buttons on the cloth.
@@ -47,7 +51,7 @@ function cut(f:Folds,low:boolean,buttons:boolean){
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(tint,4));g.setIndex(index);kept.set(key,g);return g
 }
 export type SleeveLook={tone:T.Color,cloth:'wool'|'silk',pipe?:T.Color,stud?:readonly [number,number,number,number,number]}
-function cloth({tone,cloth,pipe,stud=[.60,.43,.17,.30,1]}:SleeveLook,reach:{value:number}){
+function cloth({tone,cloth,pipe,stud=[.60,.43,.17,.30,1]}:SleeveLook,reach:{value:number},on:{value:T.Vector4}){
  const silk=cloth==='silk',pale=tone.clone().lerp(new T.Color(1,1,1),.25)
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:silk?.46:.80,sheen:silk?.30:.12,sheenRoughness:silk?.32:.55,sheenColor:pale,side:T.DoubleSide,specularIntensity:silk?.8:.55})
  dress(m,'sleeve-'+cloth,{weaves_:weaves,dye:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},stud:{value:new T.Vector4(...stud.slice(0,4) as [number,number,number,number])},studMetal:{value:stud[4]},strain_:{value:new T.Vector4()},stood_:{value:new T.Vector3()},arms_:{value:new T.Vector2()}},`
@@ -81,32 +85,33 @@ function cloth({tone,cloth,pipe,stud=[.60,.43,.17,.30,1]}:SleeveLook,reach:{valu
  `,'if(knot_>.5)roughnessFactor=stud.a;else roughnessFactor+=.12*(tl_.b-.5)-.06*rub_;','if(knot_>.5)metalnessFactor=studMetal;else{normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*.42*near_);}')
  const sewn=m.onBeforeCompile
  m.onBeforeCompile=(s,r)=>{
-  sewn(s,r);s.uniforms.reach_=reach
-  s.vertexShader='attribute vec3 reaching,reachingTo;uniform float reach_;\n'+s.vertexShader
+  sewn(s,r);s.uniforms.reach_=reach;s.uniforms.on_=on
+  s.vertexShader='attribute vec3 reaching,reachingTo;uniform float reach_;uniform vec4 on_;\n'+s.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n objectNormal=normalize(mix(objectNormal,reachingTo,reach_));')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n transformed=mix(position,reaching,reach_);')
+   .replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed=mix(position,reaching,reach_);{float up_=clamp((transformed.x-on_.w)/(${END}-on_.w),0.,1.);transformed+=on_.xyz*up_*up_;}`)
    // How much light a place gets goes with the state, too.
    .replace('trim=color;','trim=color;if(color.r<.5&&color.b>.121)trim.b=mix(color.b,color.g,reach_);')
  }
  return m
 }
-const X=new T.Vector3(),Y=new T.Vector3(),Z=new T.Vector3(),U=new T.Vector3()
+const X=new T.Vector3(),Y=new T.Vector3(),Z=new T.Vector3(),U=new T.Vector3(),back=new T.Matrix4()
 export type Sleeves=ReturnType<typeof sleeves>
 export function sleeves(folds:Folds,look:SleeveLook,low:boolean,fore:number){
  const root=new T.Group();root.name='Saddle sleeves';root.visible=false
  const wide=.93+1.5*Math.max(-.02,fore-.231),long=fore/folds.fore
  const pair=[0,1].map(i=>{
-  const reach={value:0},m=new T.Mesh(cut(folds,low,look.cloth==='wool'),cloth(look,reach));m.name='Saddle sleeve';m.matrixAutoUpdate=false;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=false;root.add(m)
-  return {m,reach,side:i?1:-1}
+  const reach={value:0},on={value:new T.Vector4(0,0,0,folds.fore)},m=new T.Mesh(cut(folds,low,look.cloth==='wool'),cloth(look,reach,on));m.name='Saddle sleeve';m.matrixAutoUpdate=false;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=false;root.add(m)
+  m.userData.on=on.value;return {m,reach,on:on.value,side:i?1:-1}
  })
  return {
   root,
   // From the wrist along the forearm. It turns with the arm and half with the hand.
   lay(i:number,wrist:T.Vector3,elbow:T.Vector3,shoulder:T.Vector3,hand:T.Quaternion){
-   const {m,reach,side}=pair[i];X.subVectors(elbow,wrist).normalize();U.subVectors(shoulder,elbow).normalize()
+   const {m,reach,on,side}=pair[i];X.subVectors(elbow,wrist).normalize();U.subVectors(shoulder,elbow).normalize()
    reach.value=T.MathUtils.smoothstep(X.dot(U),.05,.80)
    Y.set(0,1,0).applyQuaternion(hand).addScaledVector(U,.7);Y.addScaledVector(X,-Y.dot(X)).normalize();Z.crossVectors(X,Y).multiplyScalar(side)
    m.matrix.makeBasis(X.multiplyScalar(long),Y.multiplyScalar(wide),Z.multiplyScalar(wide)).setPosition(U.copy(X).multiplyScalar(HEM/long).add(wrist));m.matrixWorldNeedsUpdate=true
+   U.copy(shoulder);U.x-=ON[0];U.y-=ON[1];U.applyMatrix4(back.copy(m.matrix).invert());on.set(U.x-END,U.y,U.z,on.w)
   }
  }
 }
