@@ -43,7 +43,7 @@ const six:readonly Manner[]=[
  // Valentin, as in the book: long in the spine, shoulders down and back, the chin up, the heel deepest.
  {most:1.0,least:0,lean:.19,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004,elbow:-.004,shoulders:-.034,sway:0,crook:0,breath:.002,round:-.075,chin:.06,tilt:0,heel:.10,fists:[0,0,0]}
 ]
-export type Light={up:number}&Omit<Manner,'most'|'least'|'waits'>
+export type Light={up:number,reach:number}&Omit<Manner,'most'|'least'|'waits'>
 // landed: seconds since the last landing, in the air as well.
 export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend:number,landed=a?.since??9):Light{
  const h=six[who]??six[0],v=s[4],d=s[19]>=0?0:s[21]
@@ -59,7 +59,10 @@ export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend
  // Out of a landing he opens first and looks up for the next fence, and then he goes forward again.
  // In a combination the next jump comes before he has opened all the way, and he goes on from there.
  const opens=!a?1:(s[19]>=0?1-.45*smooth(s[19]):1)*(.55+.45*smooth((landed-.40)/.55))
- return {up:pace*max(h.least*full*(1-.9*sits),full*(1-down)),lean:h.lean*opens,gap:h.gap,hinge:h.hinge,loin:h.loin,back:h.back,elbow:h.elbow,shoulders:h.shoulders,sway:h.sway,crook:h.crook,breath:h.breath,round:h.round,chin:h.chin,tilt:h.tilt,heel:h.heel,fists:h.fists}
+ // The last two strides before a fence his chin goes ahead of the collar, and he leaves the ground like that. Never in one picture:
+ // when he has just landed before the next one, it takes him a moment.
+ const reach=pace*(1-smooth((d-3.6)/5))*smooth(landed/.55)
+ return {reach,up:pace*max(h.least*full*(1-.9*sits),full*(1-down)),lean:h.lean*opens,gap:h.gap,hinge:h.hinge,loin:h.loin,back:h.back,elbow:h.elbow,shoulders:h.shoulders,sway:h.sway,crook:h.crook,breath:h.breath,round:h.round,chin:h.chin,tilt:h.tilt,heel:h.heel,fists:h.fists}
 }
 // The same man from behind: it comes on top of what the horse does to him (ride-state.ts).
 export function mannered(p:Bearing,l:Light,phase:number,canter:number):Bearing{

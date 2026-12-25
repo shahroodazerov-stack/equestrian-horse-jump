@@ -5,6 +5,7 @@ import type {RideEvent} from '../sim'
 import type {Run} from '../run'
 import {told,type Told} from './crowd-mood'
 import {near} from './crowd-near'
+import {ranked} from './ride-home'
 import {scene} from '../show/scene'
 import {presetOf} from '../view/presets'
 import './cast-lane' // Tomek and Hanneke before the ride and after it
@@ -30,6 +31,8 @@ const placeIn=(run:Run)=>(e:RideEvent)=>{
  return at
 }
 export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,saluted:scene.saluted&&run===game?.app.run,at:placeIn(run)})
+// Whoever was clear and too slow knows it on the way home, once the class is decided.
+ranked.of=()=>{const {screen,outcome}=game?.app??{};return screen==='results'&&outcome&&!outcome.waiting?outcome.place:undefined}
 told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}
 // The pair on its way in is a ride of its own, which has trotted for 420 ticks before it is
 // seen (web/show/ride-in.ts). What the picture is about just then the show writes down in

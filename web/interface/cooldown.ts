@@ -17,7 +17,9 @@ import {ways} from '../show/plan'
 import {moment} from '../people/ride-moments'
 import {through} from '../show/replay/film'
 import {Soft} from '../show/soft'
-import {led} from '../show/way-out'
+import {sight} from '../show/replay/shots'
+import type {At} from '../show/replay/stock'
+import {told,led} from '../show/way-out'
 import {empty} from '../sim'
 import {ui} from '../ui'
 const {sin,cos,hypot,atan,exp,PI}=Math
@@ -64,7 +66,7 @@ function tick(q:Walk){
  if(s[5]>1&&t>=q.down){c[5]=2;q.down=t+2.6}
  else if(!s[5]&&t>2.6&&Math.floor(s[0])%60===0)c[5]=1
  const time=s[26],faults=s[27]
- s[29]=0;run.step(c,e=>{if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
+ s[29]=0;run.step(c,e=>{told(run,e);if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
  s[29]=1;s[26]=time;s[27]=faults;besides(run)
 }
 // Where the pair stands: beside the letters, or above them in a tall window.
