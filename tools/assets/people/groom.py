@@ -117,7 +117,7 @@ def net(skin, K):
 # What has slipped out from under the helmet: how many locks before the ear, behind it and in the nape on each side, how long they are,
 # how many hairs in one, how much of a wave they keep, how much the wind of the ride has laid them back, and how many short hairs
 # grow on the skin past the hairline. A man's hair is cut there, and stands out in ruffled ends.
-FREE = dict(elena=dict(locks=(3, 2, 3), long=(.030, .066), many=(26, 58), wave=.20, back=.34, down=1500), marta=dict(locks=(4, 2, 4), long=(.026, .058), many=(22, 50), wave=.34, back=.20, down=1700),
+FREE = dict(elena=dict(locks=(3, 4, 5), long=(.034, .072), many=(28, 60), wave=.26, back=.34, down=1500), marta=dict(locks=(4, 4, 6), long=(.030, .064), many=(26, 56), wave=.38, back=.20, down=1700),
             luana=dict(locks=(3, 3, 3), long=(.026, .056), many=(24, 50), wave=.75, back=.16, down=1500), marcus=dict(locks=(5, 5, 6), long=(.011, .022), many=(18, 34), wave=.10, back=.42, down=1900),
             valentin=dict(locks=(6, 6, 7), long=(.013, .028), many=(18, 36), wave=.24, back=.40, down=1900), halvard=dict(locks=(6, 6, 6), long=(.012, .025), many=(18, 34), wave=.14, back=.40, down=1900))
 
@@ -157,10 +157,10 @@ def wisps(folder, name):
         # A shorter hair ends further up on the same way, a lone one leaves it.
         s = np.clip(t * long, 0, 1)[..., 0] * (K - 1); i0 = np.clip(s.astype(int), 0, K - 2); w = (s - i0)[..., None]; run = way[i0] * (1 - w) + way[i0 + 1] * w
         off = round_[:, None] * (1 - .86 * t ** .8) + rng.normal(0, .00055, (many, 1, 3)) * np.sin(np.pi * t) + np.where(lone, 1, 0)[:, None, None] * unit(rng.normal(0, 1, (many, 1, 3))) * t ** 1.6 * L * .16
-        lines_.append(run + off); wide.append(rng.uniform(70, 112, many))
+        lines_.append(run + off); wide.append(rng.uniform(84, 132, many))
     for o in (-1, 1):
         s_ = np.sign(q[:, 2]) == o
-        for where, n, share in zip((temple, behind, nape), look['locks'], (1., .8, .75)):
+        for where, n, share in zip((temple, behind, nape), look['locks'], (1., .9, .85)):
             for _ in range(n): lock(where & s_, share)
     locks = sum(len(l) for l in lines_)
     # Short ones on the skin past the hairline, fewer the further out: no hair ends as if cut from paper.
