@@ -15,6 +15,9 @@
 // that were drawn before. Only by day: at night and in the hall lamps do the
 // work, and there the old light stays.
 import * as T from 'three'
+import {stops} from '../../content/circuit'
+import {turf} from '../daylit'
+import {turfAt} from '../nature/show-turf'
 import {equirect} from '../photo-sky'
 import {onVenue} from '../venue/parts'
 import {most,pairIn,shade} from './contact'
@@ -237,6 +240,16 @@ export function raysOf(){
  return out
 }
 
+// The paint of the turf is made for a lens that looks down on lit blades: 1.5 parts of green to one of
+// red and a third of blue. What a shirt gets from a lawn is a mixture: the blades mirror the sky over the
+// ground, dry stalks and soil lie between them, and the shade inside the sward keeps a quarter. With the
+// paint alone white breeches in the shade were yellow-green, 1.09 to 1.16 parts of green to one of red in the
+// picture, and those of twelve riders in press photographs have .97 to 1.13. So the light that comes
+// up has the colour of the turf that the stands see (web/daylit.ts), and as much of it as the place is pale.
+export function upFromTurf(place?:string):[number,number,number]{
+ const {green,pale,dry}=turfAt(place),bright=(v:readonly number[])=>.2126*v[0]+.7152*v[1]+.0722*v[2],mean=green.map((v,i)=>v+(pale[i]-v)*(.10+.45*dry)),by=.75*bright(mean)/bright(turf)
+ return turf.map((v,i)=>by*v/mean[i]) as [number,number,number]
+}
 const quad=(fragmentShader:string,uniforms:Record<string,T.IUniform>)=>{
  const tri=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}',fragmentShader:'varying vec2 at;'+fragmentShader}))
  tri.frustumCulled=false;const sc=new T.Scene();sc.add(tri);return {sc,done(){tri.geometry.dispose();(tri.material as T.Material).dispose()}}
@@ -250,6 +263,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  const old=scene.getObjectByName('Diffuse surround') as T.LightProbe|undefined
  if(low||!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
  const dress=course.mode===1,box:Box=dress?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128},eye=new T.Vector3(0,1.6,dress?-30:0)
+ const sward=!course.home&&!course.circuit?.sand&&!dress?upFromTurf(stops[course.circuit?.site??0].place):[1,1,1]
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
  // Lamps in a hall are too small for the cube. palace.ts brings a picture of them that has the right strength.
  const lamps=()=>{const t=scene.userData.hall as T.DataTexture|undefined;return t&&t.image.width===wide?t.image.data as unknown as Uint16Array:undefined}
@@ -274,7 +288,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
    sun.intensity=power;sun.color.copy(tone)
    ground?.dispose();ground=new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,depthBuffer:false});ground.texture.name='Light from the ground'
    // Rows run from the near corner on, as in the picture of the open sky.
-   const join=quad(`uniform sampler2D a,b;void main(){vec2 p=vec2(at.x,1.-at.y);vec3 s=max(texture2D(a,p).rgb,1e-4),t=texture2D(b,p).rgb;gl_FragColor=vec4(min(s,4.),clamp(dot(t-s,vec3(.2126,.7152,.0722))/dot(s,vec3(.2126,.7152,.0722)),0.,20.));}`,{a:{value:skyOnly.texture},b:{value:both.texture}})
+   const join=quad(`uniform sampler2D a,b;uniform vec3 sward;void main(){vec2 p=vec2(at.x,1.-at.y);vec3 s=max(texture2D(a,p).rgb,1e-4),t=texture2D(b,p).rgb;gl_FragColor=vec4(min(s*mix(vec3(1.),sward,smoothstep(1.,1.2,s.g/s.r)),4.),clamp(dot(t-s,vec3(.2126,.7152,.0722))/dot(s,vec3(.2126,.7152,.0722)),0.,20.));}`,{a:{value:skyOnly.texture},b:{value:both.texture},sward:{value:new T.Vector3(...sward)}})
    r.setRenderTarget(ground);r.render(join.sc,new T.Camera());join.done()
    const faces=cubeOf(r,scene,eye)
    // One picture of all directions: the place, and the photographed sky where nothing stands before it.
