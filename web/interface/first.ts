@@ -1,7 +1,9 @@
 // Minute one. On the very first start there is no menu: a horse looks over the
 // door of his box, and one line says to take up the reins. With that press it
 // is dark for a moment, and one sits on him on the grass. The next press is
-// already riding. The arena is built behind the barn while the player looks.
+// already riding. The arena is built behind the barn while the player looks. With a card that
+// goes in small pieces, and nothing is drawn before the driver has its shaders: on Windows they
+// can take a minute, and a picture that waits for them stops the whole screen.
 // Without the barn he stands in the arena from the start.
 // What matters most can be set with one press on the way.
 import {tr} from '../../content/text'
@@ -12,6 +14,9 @@ import {input} from '../app/input'
 import {unlock} from '../app/flow'
 import {goHome,startLesson} from '../app/pages/home'
 import {app} from '../app/state'
+import {lessons} from '../../content/lessons'
+import {travel} from '../travel'
+import {rehearse} from './before-scene'
 import {button} from '../glyph'
 import {btn,ui} from '../ui'
 import {saddle} from '../coach'
@@ -45,12 +50,22 @@ export function startFirst(){
   // Something to read before the ride is there. begin() puts its own in this place.
   ui.innerHTML='<div class="hud" id="hud"><div id="note" class="call"></div></div>'
   last=performance.now();requestAnimationFrame(indoors)
+  if(!app.view.software){void ahead();return}
  }
  startLesson(0)
 }
+let far=0
+async function ahead(){
+ const c=lessons[0];building=true;far=0
+ try{await travel(c).catch(()=>{});if(ask!=='skip')await rehearse(c,app.horse,()=>first.on&&ask!=='skip',n=>{far=Math.max(far,n)})}
+ catch(e){console.error(e)}
+ building=false
+ if(!first.on)return
+ if(ask==='skip'){ask='';shown();leaveFirst();goHome()}else startLesson(0)
+}
 // The arena is there, and its first picture is drawn.
 const ready=()=>app.screen==='riding'&&!app.startWait&&!app.presentation
-let last=0,ask:''|'take'|'skip'='',asked=0,dusk=false
+let last=0,building=false,ask:''|'take'|'skip'='',asked=0,dusk=false
 // While the barn is in front it has the screen for itself. The arena behind it
 // draws its first picture and then waits.
 function indoors(now:number){
@@ -65,7 +80,9 @@ function indoors(now:number){
   const n=document.getElementById('note'),line=spoken(beckon());if(n&&n.innerHTML!==line){n.innerHTML=line;n.classList.add('call')}
   firstFrame()
  }
- if(ready()){if(!barn.on)barn.open();barn.frame(now,dt)}
+ // With a card the photograph stays. The living barn has shaders of its own, and the driver would be
+ // at work on them in the very moment in which somebody wants to ride.
+ if(ready()&&app.view.software){if(!barn.on)barn.open();barn.frame(now,dt)}
  requestAnimationFrame(indoors)
 }
 export function take(){
@@ -102,7 +119,7 @@ export function leaveFirst(){
 }
 // Her line while nobody has the reins yet.
 let told={text:'',until:0}
-export const beckon=()=>!first.waiting?'':ask==='take'?performance.now()-asked>600?tr`Loading`:'':performance.now()<told.until?told.text:tr`{up} Start riding.`
+export const beckon=()=>!first.waiting?'':building?tr`Loading`+` ${Math.round(far*100)} %`:ask==='take'?performance.now()-asked>600?tr`Loading`:'':performance.now()<told.until?told.text:tr`{up} Start riding.`
 const sizes=[1,1.15,1.35]
 const size=()=>sizes.reduce((a,b,i)=>Math.abs(b-app.cfg.text)<Math.abs(sizes[a]-app.cfg.text)?i:a,0)
 // Plain words here: nobody knows the names of the four sets yet.
