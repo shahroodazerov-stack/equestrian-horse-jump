@@ -39,9 +39,9 @@ export function snowGround(root:T.Object3D,ground:(x:number,z:number)=>number,su
      vec2 see_=eye_.xz/max(.16,eye_.y);float h_=0.;for(int i=0;i<6;i++)h_=mix(h_,highAt(q_+see_*h_),.62);
      vec2 w_=q_+see_*h_,here_=snowAt(w_);float e_=${(fine*1.15).toFixed(4)},big_=smoothstep(10.,34.,d_);e_*=1.+2.*big_;
      vec2 rise_=vec2(highAt(w_+vec2(e_,0.))-highAt(w_-vec2(e_,0.)),highAt(w_+vec2(0.,e_))-highAt(w_-vec2(0.,e_)))/(2.*e_);
-     slope_=slope_*(1.-.8*here_.r)+rise_*mix(.85,.62,big_);
+     slope_=slope_*(1.-.8*here_.r)+rise_*mix(.72,.58,big_);
      // Crumbs of broken snow, each a few centimetres wide.
-     vec3 k_=pn(w_*31.),l_=pn(w_*67.+5.);float crumb_=here_.g*(1.-smoothstep(4.,16.,d_));slope_+=(k_.yz*31.*.0055+l_.yz*67.*.0016)*crumb_;
+     vec3 k_=pn(w_*31.),l_=pn(w_*67.+5.);float crumb_=here_.g*(1.-smoothstep(4.,16.,d_));slope_+=(k_.yz*31.*.0031+l_.yz*67.*.0009)*crumb_;
      for(int i=1;i<6;i++){float r_=float(i)*float(i)*.0085+.012;shade_=max(shade_,smoothstep(.004,.026,highAt(w_+toSun_.xy*r_)-h_-r_*toSun_.z));}
      float deep_=here_.r;col*=mix(vec3(1.),vec3(.50,.62,.78),smoothstep(.10,.95,deep_)*.80);
      // At the bottom of a deep one the grass looks through.
@@ -55,7 +55,7 @@ export function snowGround(root:T.Object3D,ground:(x:number,z:number)=>number,su
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     reflectedLight.directDiffuse*=1.-.94*shade_;reflectedLight.directSpecular*=1.-shade_;
     // Light goes a little way into snow and comes out blue.
-    reflectedLight.indirectDiffuse*=vec3(.95,.99,1.06);reflectedLight.directSpecular+=reflectedLight.directDiffuse*glint_*9.;`)
+    reflectedLight.indirectDiffuse*=vec3(1.05,1.08,1.13);reflectedLight.directSpecular+=reflectedLight.directDiffuse*glint_*9.;`)
  }
  m.customProgramCacheKey=()=>'snow-ground-'+low
  const o=new T.Mesh(g,m);o.name='Snow on the field';o.receiveShadow=true;o.castShadow=false;o.renderOrder=-6;root.add(o)

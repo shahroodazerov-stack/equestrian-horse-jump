@@ -8,7 +8,7 @@ import {blade,felted} from './shear'
 
 const {PI,sin,cos}=Math
 // Off the horse it is the colour of the winter coat: dull, and lighter than the horse looks if it is a dark one.
-export const shorn=(tone:T.Color)=>{const v=tone.r*.3+tone.g*.6+tone.b*.1,up=mix(1.75,1.35,clip(v/.32));return new T.Color(mix(tone.r,v*1.16,.26)*up+.009,mix(tone.g,v,.26)*up+.0065,mix(tone.b,v*.86,.26)*up+.0045)}
+export const shorn=(tone:T.Color)=>{const v=tone.r*.3+tone.g*.6+tone.b*.1,up=mix(1.75,1.35,clip(v/.32));return new T.Color(mix(tone.r,v*1.20,.44)*up+.010,mix(tone.g,v,.44)*up+.0075,mix(tone.b,v*.82,.44)*up+.0050)}
 export type Clippers=ReturnType<typeof clippers>
 export function clippers(world:T.Object3D,hair:T.Color){
  const hand=grip(world),tool=new T.Group(),steel=new T.MeshStandardMaterial({color:0xb9bcbe,roughness:.30,metalness:1}),dark=new T.MeshStandardMaterial({color:0x24272b,roughness:.46}),rubber=new T.MeshStandardMaterial({color:0x0d0e10,roughness:.72})
@@ -63,8 +63,17 @@ export type Fallen=ReturnType<typeof fallen>
 // What has fallen a while ago is a soft heap: a cloth of felt with a hill wherever locks have
 // landed, and the last ones lie loosely on top of it.
 const cell=.05,side_=56
+// Where it gets thin only single tufts of it are left, and the floor shows between them.
+const feathered=(m:T.MeshStandardMaterial)=>{
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying float thick_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nthick_=position.y;')
+  s.fragmentShader='varying float thick_;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   float felt_=texture2D(map,vMapUv*2.7).g*.6+texture2D(map,vMapUv*.63+.4).g*.4,holds_=smoothstep(.000,.030,thick_);if(holds_<1.12*(1.-felt_)+.02)discard;diffuseColor.rgb*=.72+.28*holds_;`)
+ }
+ m.customProgramCacheKey=()=>'heap-of-hair';return m
+}
 function heap(world:T.Object3D,hair:T.Color,middle:T.Vector3){
- const n=side_+1,g=new T.PlaneGeometry(side_*cell,side_*cell,side_,side_).rotateX(-PI/2),map=felted(),m=new T.MeshStandardMaterial({color:hair.clone().multiplyScalar(1.45),roughness:1,map,bumpMap:map,bumpScale:3}),o=new T.Mesh(g,m),at=g.attributes.position as T.BufferAttribute,high=new Float32Array(n*n),r=rand(91),lump=Float32Array.from({length:n*n},r);let dirty=false
+ const n=side_+1,g=new T.PlaneGeometry(side_*cell,side_*cell,side_,side_).rotateX(-PI/2),map=felted(),m=new T.MeshStandardMaterial({color:hair.clone().multiplyScalar(1.45),roughness:1,map,bumpMap:map,bumpScale:3}),o=new T.Mesh(g,feathered(m)),at=g.attributes.position as T.BufferAttribute,high=new Float32Array(n*n),r=rand(91),lump=Float32Array.from({length:n*n},r);let dirty=false
  const lies=(k:number)=>high[k]*(.35+1.1*lump[k])-.013       // thin places are bare floor, so its edge is torn
  const uv=g.attributes.uv as T.BufferAttribute;for(let i=0;i<n*n;i++){uv.setXY(i,at.getX(i)*2.6,at.getZ(i)*2.6);at.setY(i,-.02);at.setX(i,at.getX(i)+(r()-.5)*.02);at.setZ(i,at.getZ(i)+(r()-.5)*.02)}
  o.position.copy(middle);o.receiveShadow=o.castShadow=true;o.name='Heap of hair';o.visible=false;world.add(o)
