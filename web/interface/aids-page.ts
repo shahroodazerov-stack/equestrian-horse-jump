@@ -5,7 +5,7 @@
 import {announce,legend,ui} from '../ui'
 import {ownBody,realAids} from '../ride/core'
 import {newest} from '../riding-core'
-import {versionFor} from '../career/riding'
+import {ridingOn} from '../app/ride/riding'
 import {on} from '../app/actions'
 import {settings} from '../app/apply'
 import {page} from '../app/flow'
@@ -43,10 +43,11 @@ const about=():Record<Name,Switch>=>({
 const hold=():[Name,string][]=>[['line',tr`line`],['eye',tr`distance`],['takeOff',old()?tr`take-off`:tr`legs`],['balance',old()?tr`balance`:tr`reins`],['turn',tr`turns`],['seat',tr`seat`]]
 const names=():Record<Preset,string>=>({guided:tr`Guided`,novice:tr`Novice`,club:tr`Club`,expert:tr`Expert`})
 let from='settings',at:Name|'set'='set'
-// The rounds of a career name their own riding, so before one of them the page shows the
-// switches that this riding knows.
+// Before a ride the page shows the switches that its riding knows: a weekend of a career
+// that was begun on an older one is finished on it.
+// A round of the career, where the leg help has its price over 1.30 m.
 const career=()=>from==='brief'&&!!app.course.entry
-const version=()=>from==='pause'?app.run.version:from==='brief'?career()?versionFor(app.course.mode):newest(app.course.mode):newest(0)
+const version=()=>from==='pause'?app.run.version:from==='brief'?ridingOn(app.course):newest(0)
 const own=()=>version()>=ownBody
 const valueOf=(a:Aids,k:Name)=>about()[k].values[Number(a[k])]
 const mine=()=>aidsOf(app.cfg)

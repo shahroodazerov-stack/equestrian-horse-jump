@@ -3,7 +3,6 @@ import {world} from './world'
 import {finals} from './masters'
 import {variant} from './classes'
 import {tour} from './tour'
-import {dash,drawnAt} from './drawn'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
 import type {Conditions} from '../web/light/conditions'
@@ -48,13 +47,8 @@ export const builds=[
  'Broad chest and high croup. Bends deeply into turns.'
 ]
 export const tracks=[...ring,schooling]
-export function coursesAt(site:number):Course[]{
+export function coursesAt(site:number){
  if(!Number.isInteger(site)||!stops[site])throw Error('Invalid Grand Prix venue')
- return drawnAt(site)??formerly(site)
-}
-// What a venue offered before its own courses were drawn. In a ring that has become
-// smaller since then nobody can ride them again, but a saved ride still finds them.
-export function formerly(site:number):Course[]{
  if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
@@ -65,8 +59,7 @@ export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
 export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
-const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
-export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??(dash(site)?named(id,[dash(site)!]):undefined)??(drawnAt(site)?named(id,formerly(site)):undefined)
+export const courseAt=(site:number,id:string)=>coursesAt(site).find(c=>c.id===id)??variant(id,coursesAt(site))
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')

@@ -10,7 +10,7 @@ import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
-import {Ear,against,between,going,leap,together,told} from './sound/ear'
+import {Beats,Ear,against,between,going,leap,together,told} from './sound/ear'
 import {bridge,road} from './sound/surface'
 
 // The course of a lesson does not say that it stands on the sand at home.
@@ -141,6 +141,11 @@ export class Impacts{
  private says=false
  private after:{tick:number,how:'air'|'puff'|'blow'}[]=[]
  private blew=-Infinity
+ // For somebody who gives his own legs and has not found the third beat yet, that step
+ // stands out from the other two and the saddle creaks clearer with it. See Beats.
+ teaches?:()=>boolean
+ readonly beats=new Beats()
+ private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
  clear(){this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=-Infinity;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
@@ -208,6 +213,7 @@ export class Impacts{
     foot.level*=10**(gather(g?.k?Math.max(0,s[21]-2)/Math.max(3,s[4]):9)/20)
    }
    if(!landing&&kind!=='water')this.carry(foot,s,fore,lead)
+   if(s[6]>=3&&!landing){const n=this.lesson;if(n)if(fore&&lead){foot.level*=10**(6*n/20);foot.deep=Math.max(foot.deep??0,.9*n)}else foot.level*=10**(-2.5*n/20)}
    if(kind==='earth'&&mix>0)foot.grassMix=mix
    if(kind!=='water'){
     if(this.wetness>0)foot.wet=clamp(this.wetness)
@@ -408,8 +414,8 @@ export class Impacts{
    }
   }
   for(const a of this.ear.step(s)){
-   if(a.kind==='lift')this.say('leather','lift',s,strength.lift,a.at*(1-.6*going(s).rush))
-   else if(a.kind==='leg')this.say('leather','leg',s,strength.leg,a.at,0,{good:a.good})
+   if(a.kind==='lift')this.say('leather','lift',s,strength.lift,Math.min(1,a.at+.7*this.lesson)*(1-.6*going(s).rush))
+   else if(a.kind==='leg'){this.beats.hear(a.good??0);this.say('leather','leg',s,strength.leg,a.at,0,{good:a.good})}
    else if(a.kind==='rein')this.say('leather','rein',s,strength.rein,a.at,a.side)
    else if(a.kind==='ease'){if(s[0]-this.blew>600)this.nose(s,.03,{how:'blow'});this.blew=s[0];this.after=this.after.filter(x=>x.how!=='blow')}
    else this.say('breath','huff',s,strength.look,a.at)

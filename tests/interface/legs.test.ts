@@ -6,7 +6,7 @@ import {traitsOf} from '../../content/horses'
 import {St,packAssists} from '../../content/ride-events'
 import {account} from '../../web/interface/account'
 import {firstNight,nightAids} from '../../web/interface/first-class'
-import {Word,beside,given,missOf,mostly,presses,type Miss} from '../../web/interface/legs'
+import {Word,beside,given,middle,missOf,mostly,presses,type Miss} from '../../web/interface/legs'
 import {speak} from '../../web/interface/trainer'
 import {Run} from '../../web/run'
 import {coreFile,newest} from '../../web/riding-core'
@@ -35,6 +35,8 @@ function ride(at:number,held:number,share=1){
  return {rec,told,a:rec&&account(rec,[],wasm)}
 }
 assert.deepEqual(presses([{tick:5,input:[0,0,0,0,0,0,1,0,1,1]},{tick:9,input:[0,0,0,0,0,0,1,0]},{tick:20,input:[0,0,0,0,0,0,1,0,0,.5]}] as never as Ride['steps'],33),[[5,9],[20,33]])
+// The beat he hears is right from riding 30 on, and was a little late before.
+assert.ok(Math.abs(beside(.46,2,.1,middle(30)))<1e-9&&beside(.51,2,.1,middle(29))>.1)
 // Over the finish with a leg still on: the way out has a list of its own, and it is empty.
 {const w=new Word(),s=new Float32Array(64);s[0]=120;s[6]=4;s[19]=-1
  w.look(s,[{tick:118,input:[0,0,0,0,0,0,1,0,1,1]}] as never as Ride['steps']);s[0]=122

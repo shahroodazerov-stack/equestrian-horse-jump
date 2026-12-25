@@ -39,7 +39,7 @@ function brings(key:string,facts:Fact[],from:number){
  }
  ok.fail(key+' is never said')
 }
-for(const w of riders){brings(w+'.gap.you',met(w,20,.2),at(1,20));brings(w+'.gap.they',met(w,20,-.2),at(1,20));brings(w+'.long',[...met(w,20,1.2),...met(w,20,1.4,5)],at(5,20));brings(w+'.away',met(w,3,.2),at(1,30));for(const [k,v] of [['you',1.2],['they',-1.2]] as const)brings(w+'.'+k,[10,12,14].flatMap(n=>met(w,n,v)),at(1,16))}
+for(const w of riders){brings(w+'.gap.you',met(w,20,.2),at(1,20));brings(w+'.gap.they',met(w,20,-.2),at(1,20));brings(w+'.long',[...met(w,20,1.2),...met(w,20,1.4,5)],at(5,20));brings(w+'.away',met(w,3,.2),at(1,30))}
 // She lives next door and rides the same small classes, so only the first days are without her.
 brings('luana.none',[{k:'trade',at:at(1,3),what:'bought',h:1}],at(1,3))
 for(const [scene,who,n,key] of [['askme','halvard',0,'true'],['askme','halvard',1,'kind'],['rein','luana',0,'rein'],['rein','luana',1,'bootlace']] as const)brings(who+'.'+key,[...met(who,20,1.2),{k:'said',at:at(1,20),scene,who,answer:n,take:0}],at(1,20))

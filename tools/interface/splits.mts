@@ -8,7 +8,6 @@
 //   npx tsx tools/interface/splits.mts 23         with public/ride23.wasm
 //   npx tsx tools/interface/splits.mts 23 24      24 rounds of each kind on each course
 //   npx tsx tools/interface/splits.mts 23 24 try  writes nothing, only measures
-//   ONLY=105 npx tsx tools/interface/splits.mts  only courses with that in their name, the rest of the table stays
 //
 // It also measures itself against rounds that did not go into the table, and
 // prints how far off the times are and how many of the fallen rails were named.
@@ -31,7 +30,7 @@ if(!existsSync(process.env.RIDE22))throw Error('There is no '+process.env.RIDE22
 export function courses(){
  const all=new Map<string,Course>()
  stops.forEach((_,site)=>{for(const c of coursesAt(site))if(c.mode===0||c.mode===3){all.set(c.id,c);if(shortened(c)){const j=cut(c);all.set(j.id,j)}}})
- return [...all.values()].filter(c=>c.id.includes(process.env.ONLY??''))
+ return [...all.values()]
 }
 const kinds=['beginner','good','near'] as const
 type Kind=typeof kinds[number]
@@ -54,7 +53,7 @@ else{
  })))).flat())}
  const begun=Date.now(),list=courses(),half=Math.max(4,Math.round(n/2)),all=await ride(1,1+n+half)
  const mean=(a:number[])=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length),two=(x:number)=>Math.max(0,Math.min(1295,Math.round(x*1296))).toString(36).padStart(2,'0')
- const table:Record<string,[string,string]>=process.env.ONLY?JSON.parse(readFileSync(root+'content/splits.json','utf8')).courses:{},test=new Map<string,Went[]>()
+ const table:Record<string,[string,string]>={},test=new Map<string,Went[]>()
  let rounds=0
  for(const c of list){
   const w=all.get(c.id)!,seeds=n+half,use=w.filter((_,i)=>i%seeds<n);test.set(c.id,w.filter((_,i)=>i%seeds>=n));rounds+=w.length
@@ -67,7 +66,7 @@ else{
   const most=Math.max(...fall,.001)
   table[c.id]=[share.map(two).join(''),fall.map(f=>Math.round(f/most*35).toString(36)).join('')]
  }
- const text='{"riding":'+(process.env.ONLY?JSON.parse(readFileSync(root+'content/splits.json','utf8')).riding:version)+',"courses":{\n'+Object.entries(table).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}}\n'
+ const text='{"riding":'+version+',"courses":{\n'+Object.entries(table).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}}\n'
  if(!dry)writeFileSync(root+'content/splits.json',text)
  // Against rounds that are not in it.
  const seconds={old:[] as number[],now:[] as number[]},named={before:0,now:0,best:0,chance:0,rails:0},level:Record<string,number[]>={}

@@ -14,7 +14,8 @@ import {mare} from '../rig-canvas'
  assert(first.every((v,i)=>v===again[i]),'the tail remembers')
  assert(first.every(Number.isFinite))
  const single=root.getObjectByName('Tail strands') as T.Mesh
- assert((single.geometry as T.InstancedBufferGeometry).instanceCount*single.geometry.index!.count/3<=70000)
+ // Since the tail is drawn strand by strand and no longer as broad locks: 146 000 close up, agreed in round 11.
+ assert((single.geometry as T.InstancedBufferGeometry).instanceCount*single.geometry.index!.count/3<=150000)
 }
 // Neither single strands nor short hair on low, and on high no more than agreed.
 const whole=(o:T.Object3D)=>{while(o.parent)o=o.parent;return o as T.Group}

@@ -222,8 +222,7 @@ said('The three ride in the world, once, and nobody else rides otherwise')
   let stay=1;for(const f of r.memory.facts)if(f.k==='trade')stay+=f.what==='bought'?1:['sold','retired','returned'].includes(f.what)?-1:0
   const t=r.memory.facts.filter(f=>f.k==='trade'&&(f.what==='sold'||f.what==='bought'))
   for(const f of t)if(f.k==='trade'){if(f.what==='sold')sold+=f.price!;else if(!f.from)sold-=f.price!}   // one on loan costs nothing
-  ok.ok(r.bank.swaps>0);ok.equal(sold,r.bank.years.reduce((n,y)=>n+(y.horses??0),0),'The facts and the account say the same');// One that an owner sent on trial has a fact of its own and may be here at the end.
-  ok.equal(r.career.state!.horses.filter(h=>!h.call).length,stay,'Every horse that came or went is a fact')}
+  ok.ok(r.bank.swaps>0);ok.equal(sold,r.bank.years.reduce((n,y)=>n+(y.horses??0),0),'The facts and the account say the same');ok.equal(r.career.state!.horses.length,stay,'Every horse that came or went is a fact')}
  // The table is the only one now, so there is nothing left to try out beside it.
  said('A weak rider lives on the new table and a strong one goes on wishing')
 }

@@ -39,6 +39,7 @@ The table above is a horse by himself on a straight line. In a round the wave of
 | Hips roll | 16.2°, 15.3° | 9.3°, 8.9° | 7 to 9.5° [G] | right. He waddled |
 | Hips turn | 11.7°, 11.9° | 4.8°, 5.4° | 5.2 to 7.2° [G] | right |
 | Hips against the saddle | 14.0°, 12.5° | 4.4°, 4.5° | – | |
+| Hips tip | 21.4° in Paris | 16.7°, 16.7° | 15 to 16° [G] | .7° too far. In flow they closed and opened by 6° on top of the wave |
 | Trunk tilts | 10.6°, 10.8° | 8.8°, 9.2° | 7 to 9° [A] | right |
 | Neck tilts | 12.0°, 14.6° | 10.2°, 11.3° | 5 to 11° [A] | right |
 | Poll up and down | 29.0, 30.1 cm | 25.6, 26.2 cm | 18 to 28 cm [A] | right |
@@ -50,7 +51,10 @@ The table above is a horse by himself on a straight line. In a round the wave of
 - **The neck after a landing.** It hung at 16 to 25° for a second and a half, where photographs show 32 to 48°. It is at 27° after 0.6 s and at 31° after 1.5. Between the fences it stands at 36° on the average, it was 32.
 - **From one gait into the other.** On riding 26 the wish for a gait and the last 0.44 m/s before a halt go from one tick to the next, and the back went with them: the croup fell 3.6 cm faster in one tick than in the one before, the dock 5.1 and the nose 4.2, where a steady canter has 0.2. `heldTo` and `slowed` in `web/horse/gait-change.ts` let both run out over a third of a second, and the most is 0.8 cm now. `tests/gait/steps.test.ts` watches all of them.
 - **The walk stood still in the back.** On a long rein the sign for a horse who has come apart took six tenths of the swing out of him, at the walk too, where a long rein lets him swing most. The hips rolled by 2.2° at 1.3 m/s and now by 7 to 9°, real are 8.5 to 10.5 [G]; against the way he goes they turn by 9 to 10° instead of 4, real are 7.7 to 9.7 [G]. A trot that is brought back to a walk keeps half its swing for the two seconds that takes, and had none.
-- **Only from riding 25 on**, where the hand, the leg and the weight have a share in it. Rides from before look as they did.
+- **A corner behind the saddle.** A croup that sinks by 8 cm at the canter took the loin only half of the way with it, and the skin made up for the rest within a hand's breadth: 23 to 34° of corner in every stride, on the flat and over every fence. The loin is now held where it meets the croup (`lumbar` in `web/anatomy.ts`) and the way to the saddle takes it up, 16° at the sharpest place. `tests/gait/back.test.ts` watches it. This one is a repair of the body and goes for old rides too.
+- **A horse who hangs on one rein** went over by 11° on a straight line and stood at 2 to 5° in a right turn in Paris that needs 16, so he looked stiff on one rein and drunk on the other. The sign for it (`hang` in `web/horse/aids.ts`) leaned three times as far as he does for the whole of a turn. Now the body stands over the feet as the turn asks for: 1.5° beside it on the average of 84 strides in two rounds, 2° short in right turns and .6° over in left ones. That he hangs still shows in his quarters, which go out, and in the bend of his neck.
+- **The rest only from riding 25 on**, where the hand, the leg and the weight have a share in it. Rides from before look as they did.
+- `tools/gait/round.ts` is the whole laboratory of `tools/gaits.ts`, joint by joint, on rounds that are ridden. On riding 26 in Paris the canter stands in every real range but two, each less than a degree too much: hips roll 10.2°, neck tilts 11.6°.
 - `tools/gait/body.ts` measures it, `tools/gait/flat.ts` is a ride with every gait and no fence, `tests/gait/stride.test.ts` watches it.
 
 ### Fast canter at 7 m/s and gallop at 9.5 m/s
