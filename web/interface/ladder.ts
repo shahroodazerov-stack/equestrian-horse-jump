@@ -13,3 +13,9 @@ export const passes=(r:{status:number,score:number})=>r.status===1&&r.score<=4
 // Whoever has ridden clear twice with the helps he has now may be asked for the next step.
 export const settled=(rides:readonly {help:number,result:{status:number,score:number},c:{mode:number}}[],help:number,now=true)=>
  now&&rides.filter(r=>r.c.mode===0&&r.help===help&&r.result.status===1&&!r.result.score).length>=2
+// Against the clock the help for the turns takes the rein more firmly the faster the horse goes, also
+// when his rider sends him on. It costs somebody practised up to two seconds a round and spares a
+// beginner more than that. So it is up for whoever has the turn as his next step, came home with
+// every rail up among the first twelve, and is no longer getting much quicker.
+export const holdsBack=(a:Aids,r:{owed:number,place:number,by?:number})=>
+ nextStep(a)?.k==='turn'&&!r.owed&&r.place<=12&&r.by!==undefined&&r.by<.5
