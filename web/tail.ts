@@ -114,7 +114,6 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const strip=random()*3,wide=(low?.34:.24)*(.8+.4*random())
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
    const a=3*(i*(n+1)+j)+side
-   if(j&&side<2)indices.push(a-3,a,a+1,a+1,a-2,a-3)
    const f=along(j),h=root+(reach-root)*f
    // The sun bleaches the ends, and most of all the hair that lies outside.
    const bleach=silver?(.10+.34*dist+.16*h+.29*h*dist+.08*Math.cos(3*phi+2*h)):.03*dist+.26*(.2+.8*dist)*clip((h-.25)/.75)**2
@@ -154,6 +153,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  const EACH=30,fixed=new Float64Array(EACH*count*(n+1)),spots=new Int32Array(3*count*(n+1))
  locks.forEach(({sections},i)=>sections.forEach((S,j)=>{const k=i*(n+1)+j
   spots.set([3*S.index,3*S.later,9*S.frame],3*k);fixed.set([S.a,S.b,S.fall,S.open,S.sway,S.outer,S.q,S.w,S.under,S.r,S.near,S.h,S.roped,S.co,S.si,S.nq,S.nw,...S.waves,clip(S.h*5.5)*clip((.79-S.h)*4.3)],EACH*k)}))
+ // First every lock with all its joints, then the same once more with half of them and flat: that is enough for the
+ // shadow, and for the dark heart of the tail wherever single strands lie over it.
+ const strips=(js:readonly number[],across:readonly number[])=>{for(let i=0;i<count;i++)for(let k=1;k<js.length;k++)for(let c=1;c<across.length;c++){const a=3*(i*(n+1)+js[k-1]),b=3*(i*(n+1)+js[k]),l=across[c-1],r=across[c];indices.push(a+l,b+l,b+r,b+r,a+r,a+l)}}
+ const all_=Array.from({length:n+1},(_,j)=>j);strips(all_,[0,1,2]);const full_=indices.length;if(!low)strips(all_.filter(j=>j%2===0||j===n),[0,2])
  // Which two of the eight outer ropes a bundle lies between, how far out, and how near to each.
  // The first of them hangs to his left, the third above, and so round.
  const strung=clumps.map(({x,z,hank},c)=>{const turn=(Math.atan2(x,-z)/(2*Math.PI)+1)%1,a=turn*8,i=Math.floor(a)%8,out=Math.min(1.1,Math.hypot(x,z));return {one:1+i,two:1+(i+1)%8,f:a-Math.floor(a),out,hank,late:(level?.65:1)*hanks[hank].late*(.45+.55*Math.min(1,out))*(.88+.24*((c*.618)%1))}})
@@ -169,7 +172,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  const lens=V(),here=V()
  o.onBeforeRender=(_r,_s,camera)=>{const e=camera.projectionMatrix.elements;if(e[15])return;const far=lens.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(o.matrixWorld))/e[5];nearest=Math.min(nearest,far*2.3)
   // Where strands are drawn, the broad locks stop above the hocks.
-  const all=economy(false);economy(all);thin.value=low||all?0:ease(nearness(far*3.2)*2.2)}
+  const all=economy(false);economy(all);thin.value=low||all?0:ease(nearness(far*3.2)*2.2);geo.setDrawRange(thin.value>.98?full_:0,thin.value>.98?indices.length-full_:full_)}
+ o.onBeforeShadow=()=>{if(!low)geo.setDrawRange(full_,indices.length-full_)}
+ geo.setDrawRange(0,full_)
  o.customDepthMaterial=hairDepth(true)
  const nor=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('normal',nor)
