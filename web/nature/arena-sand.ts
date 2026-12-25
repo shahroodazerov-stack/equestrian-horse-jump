@@ -17,6 +17,7 @@ import {courtTraffic,previousTests} from '../court-bed'
 import type {Course} from '../../content/courses'
 import type {Ground} from '../physics/ground'
 import {readHole,trail} from './holes'
+import {railBox,type RailBox} from './rail-box'
 
 // bed, prints and crumb come from tools/assets/ridden.py: sand that hoofs have gone over, worked
 // out print by print, sixteen single prints, and the crumbs of a scanned soil.
@@ -86,15 +87,15 @@ export function layout(c:Course,bed:Bed){
 // Before a round everyone goes once or twice around: loose loops past the
 // fences, a circle here and there, and nobody rides into the corners.
 function warmUp(c:Course,seed:number,press:Press){
- const r=rand(seed^70771),fences=c.g.filter(g=>g.k)
+ const r=rand(seed^70771),fences=c.g.filter(g=>g.k),{half,long,mid}=railBox(c)
  for(let horse=0;horse<30;horse++){
-  let x=(r()-.5)*60,z=(r()-.5)*88,a=r()*6.283,bend=0,left=95+90*r(),gait=r()
+  let x=(r()-.5)*(2*half-30),z=mid+(r()-.5)*(2*long-32),a=r()*6.283,bend=0,left=95+90*r(),gait=r()
   const step=gait<.4?.86:.78,out=horse<20?.06+.24*r():.34+.4*r()
   for(let k=0;left>0;k++){
    // Steer gently, and turn away from the rail in time.
    bend+=(r()-.5)*.030-bend*.05
-   const dx=Math.sin(a),dz=-Math.cos(a),u=x+dx*9,v=z+dz*9,rx=Math.max(0,Math.abs(u)-35),rz=Math.max(0,Math.abs(v)-50)
-   if(rx+rz>0){const to=Math.atan2(-x,z),d=Math.atan2(Math.sin(to-a),Math.cos(to-a));bend+=Math.sign(d)*.018*Math.min(4,rx+rz)}
+   const dx=Math.sin(a),dz=-Math.cos(a),u=x+dx*9,v=z+dz*9,rx=Math.max(0,Math.abs(u)-half+10),rz=Math.max(0,Math.abs(v-mid)-long+10)
+   if(rx+rz>0){const to=Math.atan2(-x,z-mid),d=Math.atan2(Math.sin(to-a),Math.cos(to-a));bend+=Math.sign(d)*.018*Math.min(4,rx+rz)}
    bend=Math.max(-.16,Math.min(.16,bend));a+=bend*step;x+=dx*step;z+=dz*step;left-=step
    if(fences.some(g=>Math.hypot(x-g.p[0]-g.d[0]*g.l*.5,z+g.p[1]+g.d[1]*g.l*.5)<g.w*.5+.7))continue
    const side=(k&1?1:-1)*(.10+.05*r()),yaw=a+(r()-.5)*.35
@@ -137,7 +138,7 @@ const raw=(m:T.ShaderMaterialParameters)=>new T.ShaderMaterial({depthTest:false,
 
 // The height of the sand before anybody rode there since the drag. Red: metres.
 // Green: damp sand that has been turned up.
-const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
+const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>`
  uniform vec2 corner;uniform float even;uniform sampler2D sandLay,bed;varying vec2 to;${grain}
  void main(){
   vec2 p=corner+to*${span.toFixed(3)};
@@ -148,8 +149,8 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
   float used=clamp(.20+lay.b*1.05+.5*(n2-.5)*lay.b+.62*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
   vec2 way=vec2(${rake.x.toFixed(6)},${rake.z.toFixed(6)});float s=dot(p,way)+lay.r,along=way.y*p.x-way.x*p.y;
   ${court?'':`// The last two rounds go along the rail.
-  vec2 k=abs(p)-vec2(${(bed.width/2-11).toFixed(1)},${(bed.length/2-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
-  if(rail<${(rake.width*2).toFixed(2)}+.35*(n2-.5)){s=rail;along=abs(p.x)>${(bed.width/2-11).toFixed(1)}?p.y:p.x;}`}
+  vec2 k=abs(p-vec2(0.,${box.mid.toFixed(1)}))-vec2(${(box.half-11).toFixed(1)},${(box.long-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
+  if(rail<${(rake.width*2).toFixed(2)}+.35*(n2-.5)){s=rail;along=abs(p.x)>${(box.half-11).toFixed(1)}?p.y:p.x;}`}
   s+=.05*(n1-.5)+.022*(n3-.5)+.012*(n4-.5);
   float tooth=s*${(1/rake.spacing).toFixed(4)},ti=floor(tooth+.5),tf=tooth-ti;
   // Some teeth dig, some only scratch, and here and there the roller closed them all.
@@ -249,7 +250,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
  const tall=sheet({type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter},'Height of the sand')
  const done=sheet({generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8},'Relief of the sand')
  const wide=new T.WebGLRenderTarget(1024,1024,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});wide.texture.name='Trodden sand'
- const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,sandLay:{value:lay},bed:{value:old??null}},vertexShader:flat,fragmentShader:plain(rake,bed,court)}))
+ const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,sandLay:{value:lay},bed:{value:old??null}},vertexShader:flat,fragmentShader:plain(rake,bed,railBox(c),court)}))
  const prints=new T.Mesh(geo,raw({uniforms:{corner,sheet:{value:shapes??null}},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
  const last=new T.Mesh(quad(),raw({uniforms:{raw_:{value:tall.texture},sun:{value:bed.sun?.clone()??new T.Vector3(0,1,0)}},vertexShader:flat,fragmentShader:settle}))
  const piece_=new T.Mesh(quad(),raw({uniforms:{from:{value:done.texture}},vertexShader:flat,fragmentShader:cut}))
@@ -357,7 +358,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  mat.normalMap=null;mat.bumpMap=null
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}
- const lay=layout(course,g),rake=harrow(course.circuit?.site??0),court=course.mode===1,near=standard?closeUp(course,g,lay,sheets):undefined
+ const lay=layout(course,g),rake=harrow(course.circuit?.site??0),court=course.mode===1,box=railBox(course),near=standard?closeUp(course,g,lay,sheets):undefined
  if(near)beds.set(mat,near)
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose()})
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d)
@@ -412,7 +413,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    {
     // Each pass of the harrow lies a little differently and was driven the other way.
     vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s=dot(q,way)+lay.r,turned=0.;
-    ${court?'':`vec2 k=abs(q)-vec2(${n(g.width/2-11,1)},${n(g.length/2-11,1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
+    ${court?'':`vec2 k=abs(q-vec2(0.,${n(box.mid,1)}))-vec2(${n(box.half-11,1)},${n(box.long-11,1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
     if(rail<${n(rake.width*2,2)}+.35*(groundNoise(q*2.7+9.)-.5)){s=rail;turned=60.;way=abs(k.x)<abs(k.y)?vec2(0.,1.):vec2(1.,0.);}`}
     float pass=s/${n(rake.width)}+turned,here=floor(pass),f=pass-here,soft=.05+px*.5;
     float rag=.16*(groundNoise(q*1.3+31.)-.5)+.05*(groundNoise(q*6.1)-.5);f+=rag;if(f<0.){f+=1.;here-=1.;}else if(f>1.){f-=1.;here+=1.;}
@@ -460,7 +461,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,g.lamps?1:0,standard?1:0,course.night?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,standard?1:0,course.night?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

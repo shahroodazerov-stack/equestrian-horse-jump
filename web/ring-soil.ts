@@ -14,6 +14,7 @@ import {photographGround} from './ground-scan'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
+import {railBox} from './nature/rail-box'
 import {rollPattern} from './mowing'
 import {turfAt} from './nature/show-turf'
 import {noise} from './weather'
@@ -58,7 +59,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
  const rake=harrow(c.circuit?.site??0)
  const {tone,cut}=rollPattern(c.circuit?.site??0,!!c.night)
  const field=noise(seed),density=court?low?16:32:low?12:20
- const width=court?40:90,length=court?80:120,w=width*density,h=length*density
+ const width=court?40:90,length=court?80:120,inside=court?{half:width/2,long:length/2,mid:0}:railBox(c),w=width*density,h=length*density
  const shade=court?courtShadow(scene,sun,w,h):undefined
  const roots=grass?rootWear(density):undefined
  const map=canvasTexture(w,h,ctx=>{
@@ -70,9 +71,9 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
     const patch=field(x*.23,z*.23),clump=field(x*1.8,z*1.8)
     const grain=field(x*6.5,z*6.5)
     const dry=clip(.19+patch*.79+.45*clump+.34*grain)
-    const boundary=clip((Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3))/3)
+    const boundary=clip((Math.max(Math.abs(x)-inside.half+3,Math.abs(z-inside.mid)-inside.long+3))/3)
     const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
-    const u=Math.max(Math.abs(x)-(court?9:33),0),v=Math.max(Math.abs(z)-(court?29:48),0)
+    const u=Math.max(Math.abs(x)-(court?9:inside.half-12),0),v=Math.max(Math.abs(z-inside.mid)-(court?29:inside.long-12),0)
     const edge=Math.sqrt(u*u+v*v)
     const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
     const rut=Math.sin(edge*4.97+.41*patch+clump)

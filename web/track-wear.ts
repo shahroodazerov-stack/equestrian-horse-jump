@@ -1,30 +1,32 @@
 import {rand,clip} from './mesh'
 import type {Course} from '../content/courses'
+import {large,railBox} from './nature/rail-box'
 
 // Rounded exercise track inside the rail. The straight and curved
 // sections share a tangent. Angles are measured in the x,z floor plane.
-export function railPath(t:number,inset:number){
- const radius=10-inset,arc=radius*Math.PI*.5
- const half=66+96+2*arc
+// Its corners are drawn around a point 12 metres in from both rails.
+export function railPath(t:number,inset:number,box=large){
+ const radius=10-inset,arc=radius*Math.PI*.5,w=box.half-12,l=box.long-12,m=box.mid
+ const half=2*w+2*l+2*arc
  const sign=t%(2*half)>=half?-1:1
  let d=t%half
- if(d<66)return {x:sign*(d-33),z:-sign*(48+radius),angle:sign>0?0:Math.PI}
- d-=66
+ if(d<2*w)return {x:sign*(d-w),z:m-sign*(l+radius),angle:sign>0?0:Math.PI}
+ d-=2*w
  if(d<arc){
   const a=d/radius
-  return {x:sign*(33+radius*Math.sin(a)),z:-sign*(48+radius*Math.cos(a)),angle:sign>0?a:a+Math.PI}
+  return {x:sign*(w+radius*Math.sin(a)),z:m-sign*(l+radius*Math.cos(a)),angle:sign>0?a:a+Math.PI}
  }
  d-=arc
- if(d<96)return {x:sign*(33+radius),z:sign*(d-48),angle:sign>0?Math.PI*.5:Math.PI*1.5}
- const a=(d-96)/radius
- return {x:sign*(33+radius*Math.cos(a)),z:sign*(48+radius*Math.sin(a)),angle:a+(sign>0?.5:1.5)*Math.PI}
+ if(d<2*l)return {x:sign*(w+radius),z:m+sign*(d-l),angle:sign>0?Math.PI*.5:Math.PI*1.5}
+ const a=(d-2*l)/radius
+ return {x:sign*(w+radius*Math.cos(a)),z:m+sign*(l+radius*Math.sin(a)),angle:a+(sign>0?.5:1.5)*Math.PI}
 }
 
 // The perimeter is exercised in both directions. Paint paired tracks
 // from earlier warm-ups into the base map, leaving live contact relief
 // and its replay history independent of these shallow marks.
 export function trackWear(ctx:CanvasRenderingContext2D,course:Course,seed:number,sand:boolean){
- const r=rand(seed^93217),tau=2*Math.PI
+ const r=rand(seed^93217),tau=2*Math.PI,box=railBox(course)
  function mark(x:number,z:number,a:number,load:number){
   ctx.save()
   ctx.translate(x,z);ctx.rotate(a)
@@ -49,9 +51,9 @@ export function trackWear(ctx:CanvasRenderingContext2D,course:Course,seed:number
   }
  }
  for(let n=0;n<5;n++){
-  const inset=.45+n*.61+.33*r(),lap=324+tau*(10-inset)
+  const inset=.45+n*.61+.33*r(),lap=4*(box.half+box.long-24)+tau*(10-inset)
   for(let t=r()*3;t<lap;t+=2.75+r()*1.07){
-   const {x,z,angle}=railPath(t,inset)
+   const {x,z,angle}=railPath(t,inset,box)
    const drift=.27*Math.sin(t*.31+n)+.34*(r()-.5)
    row(x-drift*Math.sin(angle),z+drift*Math.cos(angle),angle+(n%2?Math.PI:0),sand?.25:.16)
   }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
 import {sandOf} from './nature/arena-sand'
+import {large,type RailBox} from './nature/rail-box'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
@@ -116,15 +117,15 @@ export function sandGrid(jumping=false){
 }
 // Passes parallel to the long side, overlapping on the return. The
 // compacted perimeter follows the dressage track inside the boards.
-function tone(x:number,v:number,jumping:boolean){
- const edge=jumping?min(45-abs(x),60-abs(v)):min(10-abs(x),30-abs(v-30))
+function tone(x:number,v:number,jumping:boolean,box:RailBox){
+ const edge=jumping?min(box.half-abs(x),box.long-abs(v+box.mid)):min(10-abs(x),30-abs(v-30))
  const wear=exp(-((edge-.84)**2)*2.95)
  if(jumping)return .966+.021*sin(x*.49+.17*v)*cos(v*.37)-.105*wear
  const strip=x+.061*sin(.24*v+x*.078)+.01*sin(1.11*v)
  return .948+.043*Math.tanh(sin(strip*1.42)*5)+.018*sin(x*.68)*cos(v*.5)
      -.164*wear-(jumping?0:.04*exp(-x*x*.93)*smooth((v+7)/4))
 }
-export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,light?:(x:number,z:number)=>number){
+export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,light?:(x:number,z:number)=>number,box=large){
  const {w:span,l,offset,nx,nv,id,x0,v0}=dimensions(jumping)
  const grid=sandGrid(jumping),segments=low?14:24,capacity=low?52:112
  const width=segments+1,step=size/segments,samples=width*width
@@ -134,7 +135,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
  const colour=new T.BufferAttribute(new Float32Array(positions.count*3),3)
  for(let i=0;i<positions.count;i++){
   const x=positions.getX(i),z=positions.getZ(i)
-  const l=tone(x,-z,jumping)*(light?.(x,z)??1)
+  const l=tone(x,-z,jumping,box)*(light?.(x,z)??1)
   colour.setXYZ(i,l,l,l)
  }
  geo.setAttribute('color',colour)

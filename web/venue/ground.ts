@@ -1,4 +1,5 @@
 // The surface that is ridden on: open country, sand or turf.
+import {railBox} from '../nature/rail-box'
 import * as T from 'three'
 import {Course} from '../../content/courses'
 import {arenaLight,projectedRoof} from '../arena-light'
@@ -30,7 +31,7 @@ export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number)
  }else if(dress||c.circuit?.sand){
   const tex=soil(true,false)
   if(performanceMode)tex.anisotropy=1
-  court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress||projected?undefined:irradiance)
+  court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress||projected?undefined:irradiance,railBox(c))
   updateGround=s=>court!.update(s[1],s[2],s[0])
   // The sheet of fine relief follows the lens, web/nature/arena-sand.ts.
   const floor=sc.getObjectByName('Competition surface') as T.Mesh,mat=floor.material as T.Material
