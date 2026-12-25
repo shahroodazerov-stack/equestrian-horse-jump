@@ -7,6 +7,8 @@
 import type {Guest} from './crowd-parties'
 import {seatedKit} from './crowd-wardrobe'
 import {sitsUp,type Mood} from './crowd-mood'
+import {roomFor} from './crowd-ways'
+import {lay,poseOf,restCode,restMix} from './crowd-rest'
 
 const {floor,min,max,sin,cos,exp,hypot,atan2,PI,abs}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},part=(x:number)=>x-floor(x)
@@ -14,7 +16,7 @@ const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return 
 const swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
 const loop=(x:number,at:number)=>part(sin(x*12.9898+at*78.233)*43758.5453)
 
-export const seatedActs=['lap','lap','fold','read','knees','knees','lap','lap','knees','lap','lap','cup','fold','lap','lap','read','cupleft','knees','fold','lap','lap','fold','lap','lap','fold','phone','lap','fold','flag','flag','flag']
+export const seatedActs=['lap','lap','fold','read','knees','knees','lap','lap','knees','lap','lap','cup','fold','lap','lap','read','cupleft','knees','fold','lap','lap','fold','lap','lap','fold','phone','lap','fold','flag','flag','flag','thighs','lap','lap','knees','phone','lap','knees','lap','read','lap']
 export const standingActs=['fold','hang','behind','cup','pocket','phone','fold','hang','behind','pocket','read','cup','talk','fold','behind','fold','raise','raise','raise','raise','raise','lens','lens','lens','behind','hang','fold','hang','pocket','read','behind','fold']
 export const railActs=['rail','rail','rail','rail','rail','rail','talk','cup','pocket','cup','fold','pocket','talk','phone','read','behind','fold','pocket','hang','behind','behind','cup','fold','behind']
 export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:boolean,
@@ -27,6 +29,8 @@ export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:bo
  absent:boolean,hasty:boolean,
  // A grown-up beside a child, who explains what there is to see.
  shows:boolean,
+ // Sits in one of the other ways (crowd-rest.ts).
+ rest:boolean,
  // Field glasses and a start list, for forty years.
  glass:boolean,
  // In the rain: how far the umbrella in the right hand is open at a time, or the
@@ -36,8 +40,10 @@ export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
  lean:number,twist:number,lift:number,bounce:number,sway:number,
  look:number,yaw:number,pitch:number,// a place to look at other than the horse, and how much
  cheer:number,dismay:number,tied:number,held:number,
+ // How far somebody is turned away from the ring, to a friend or a telephone.
+ away:number,
  forth:number,face:Float32Array}// steps ahead of the place in metres, and the six movements of a face in cast.ts
-export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0,forth:0,face:new Float32Array(6)})
+export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0,away:0,forth:0,face:new Float32Array(6)})
 
 // Company within an arm's reach on the same level.
 // From `alone` on they are at work and nobody talks to them.
@@ -47,7 +53,7 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[],alone=list.len
  const all=list.map((g,i):Nature=>{
   const seated=g.sheet==='seated',who=g.who??0,act=acts[i]??(seated?seatedActs:g.sheet==='rail'?railActs:standingActs)[who]??'hang',p=g.phase
   return {guest:g,seated,act,fixed:act==='flag'||act==='lens',child:seated&&(seatedKit[who]??'').includes('K'),a:part(p*7.13),b:part(p*5.31),c:part(p*2.93),h:[0,1,2,3,4,5,6,7].map(k=>loop(p+g.x*.37+g.z*.61,k+1)),side:0,pair:i,first:true,
-   behind:!!g.behind,rides:g.sheet==='rail'?[0,4,8,9,19].includes(who):seated?!(seatedKit[who]??'').match(/[KG]/)&&loop(p+g.x*.37+g.z*.61,10)<.24:who===7||who===13,absent:g.follow===undefined&&!(seated&&(seatedKit[who]??'').match(/[KG]/))&&act!=='rail'&&loop(p+g.x*.37+g.z*.61,11)<.20,hasty:loop(p+g.x*.37+g.z*.61,12)<.006,shows:false,glass:(seated?[2,10,14,18,19]:g.sheet==='rail'?[3,14,20]:[8,10,30]).includes(who)}
+   behind:!!g.behind,rides:g.sheet==='rail'?[0,4,8,9,19].includes(who):seated?!(seatedKit[who]??'').match(/[KG]/)&&loop(p+g.x*.37+g.z*.61,10)<.24:who===7||who===13,absent:(g.follow??1)<=1&&!(seated&&(seatedKit[who]??'').match(/[KG]/))&&act!=='rail'&&loop(p+g.x*.37+g.z*.61,11)<.20,hasty:loop(p+g.x*.37+g.z*.61,12)<.006,shows:false,rest:seated&&restCode(g)>0,glass:(seated?[2,10,14,18,19]:g.sheet==='rail'?[3,14,20]:[8,10,30]).includes(who)}
  })
  all.forEach((n,i)=>{
   if(n.side||i>=alone)return
@@ -69,11 +75,7 @@ export function actor(poses:string[]){
  const N:Names={};poses.forEach((p,i)=>N[p]=i)
  const near=(e:{x:number,z:number,power:number},reach:number,g:Guest)=>{const u=(e.x-g.x)/reach,v=(e.z-g.z)/reach;return e.power*exp(-u*u-v*v)}
  const since=(e:{x:number,z:number,age:number},slow:number,n:Nature)=>e.age<0?-1:e.age-.10-hypot(e.x-n.guest.x,e.z-n.guest.z)*.005-slow*part(n.guest.phase*3.3)
- const over=(o:Bearing,pose:number|undefined,w:number)=>{
-  if(w<=.001||pose===undefined||o.count>=10)return
-  for(let i=0;i<o.count;i++)o.weight[i]*=1-w
-  o.pose[o.count]=pose;o.weight[o.count++]=w
- }
+ const over=lay
  // Hands that meet and part. They close fast and open slowly.
  const claps=(o:Bearing,n:Nature,now:number,w:number,standing:boolean)=>{
   if(w<=.001)return
@@ -82,22 +84,29 @@ export function actor(poses:string[]){
  }
  // Applause begins in one corner and runs round from there.
  const lag=(g:Guest)=>clip(.5+(g.x-.7*g.z)/150)
- const studies=['read','lap','read','thighs','read']
+ const mix=[0,0,0,0],studies=['read','lap','read','thighs','read']
  const idle:Record<string,string[]>={
-  lap:['lap','thighs','fold','chin','watch','thighs','lap'],fold:['fold','lap','chin','thighs','watch'],read:['read','lap','thighs'],knees:['knees','thighs','chin','watch','knees'],cup:['cup','drink','lap','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
+  lap:['cross','thighs','fold','chin','backrest','slump','elbows'],fold:['fold','slump','chin','four','watch'],read:['read','cross','thighs'],knees:['knees','prop','chin','wide','elbows'],cup:['cup','drink','cross','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
  // On their feet people know other poses. One that a figure has not learned would leave nothing of it.
  const upright:Record<string,string[]>={fold:['watch','stand','watch'],read:['watch','sfold','watch'],cup:['sdrink','watch','stand'],phone:['watch','sphone','stand']}
  return (n:Nature,now:number,m:Mood,free:number,o:Bearing)=>{
-  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
+  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.away=0
   o.sway=.012*sin(now*(.31+.2*h[0])+g.phase*5)*free
   if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);const t=since(m.fall,.22,n);if(t>0){o.dismay=.8*ease(t/.2)*(1-ease((m.fall.age-sitsUp-.3)/.6));o.cheer=.45*swell(m.fall.age-sitsUp-.3,6,.7,1.5)}return o}
+  // The way in which this person has settled, as on the card.
+  if(seated&&n.rest){
+   restMix(g.phase,now,m.hush,g.rest![0],g.rest![1],mix);let sum=mix[0]
+   for(let r=1;r<4;r++)if(mix[r]>0){sum+=mix[r];over(o,N[poseOf(g.who??0,r)],mix[r]/sum)}
+   o.away=mix[3]
+  }
   const calm_=1-m.hush
   // Left alone, people settle anew every ten or twenty seconds, and talk.
   const span=9+13*h[1],u=now/span+h[2]*7,k=floor(u),f=(u-k)*span,choice=n.glass&&seated&&h[3]<.6?studies:!seated&&upright[n.act]||idle[n.act]||idle.hang
-  const which=(q:number)=>{const r=loop(g.phase+q*.731,3);return r<.38?'watch':choice[floor(loop(g.phase-q*.417,5)*choice.length)]}
+  const which=(q:number)=>{const r=loop(g.phase+q*.731,3);return r<(seated?.60:.38)?'watch':choice[floor(loop(g.phase-q*.417,5)*choice.length)]}
   const settle=ease(f/1.15),was=which(k-1),is=which(k)
-  over(o,N[was],free*(was==='watch'?0:1));over(o,N[is],free*settle)
+  // 'watch' is here the way in which somebody sits anyway.
+  if(was!=='watch')over(o,N[was],free*(is==='watch'?1-settle:1));if(is!=='watch')over(o,N[is],free*settle)
   if(n.side&&free>0){
    // Two people share the moments in which they talk. One speaks, the other listens.
    const talk=17+11*loop(n.pair,2),v=now/talk+loop(n.pair,4)*5,q=floor(v),s=(v-q)*talk,chatty=loop(n.pair+q*.37,6)<.46,w=chatty?swell(s-1.2-.3*h[3],talk*.62,.7,.9)*free*(loop(n.pair,9)<.12?1:ease((calm_-.25)/.4)):0
@@ -182,6 +191,8 @@ export function actor(poses:string[]){
   }
   // The cards of those on their feet only stand, so near the edge the figures do too.
   if(!seated)over(o,N.watch,1-free)
+  // Somebody wants to get past. One half gets up, the others draw in their knees and lean back.
+  const past=seated?roomFor(g):0;if(past>.01){if(h[5]<.5){over(o,N.rise,.75*past);over(o,N.stand,.42*past)}else{over(o,N.lap,past);o.lean+=.13*past}o.look=max(o.look*(1-past),.35*past);o.pitch=.12*past}
   // One hand belongs to the umbrella. The rest of the body goes on living.
   if(n.holds){const w=n.holds(now);if(w>0){o.held=w*free;over(o,seated?N.cup:N.stand,o.held);over(o,seated?N.drink:N.sdrink,(seated?.46:.52)*o.held);o.bounce*=1-o.held}}
   if(n.covers)over(o,free<.5&&seated?N.bad:N.head,n.covers(now))
@@ -201,4 +212,4 @@ export function actor(poses:string[]){
  }
 }
 const tying=new Set<number>()
-export function tie(poses:string[]){tying.clear();for(const p of ['bad','head','shead','mouth','smouth','phone','sphone','clasp','chin','nape'])if(poses.includes(p))tying.add(poses.indexOf(p))}
+export function tie(poses:string[]){tying.clear();for(const p of ['prop','bad','head','shead','mouth','smouth','phone','sphone','clasp','chin','nape'])if(poses.includes(p))tying.add(poses.indexOf(p))}

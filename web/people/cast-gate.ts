@@ -13,7 +13,9 @@ type Disc={x:number,z:number,r:number}
 // the ring from its end at 60; `yaw` from the look into the ring, towards its middle above 0.
 export type Stand={job:'groom'|'vet'|Star,x:number,z:number,yaw:number,has?:'case'|'cooler'|'talk',rail?:true}
 // At the rail down the side: how far behind its line somebody stands, and how far ahead of the first stride.
-export const rail={x:45.72,ahead:[20,18.6,17.2,15.8,14.4,13]}
+// The follow camera stands six metres behind the horse and sees 40 degrees to either side. Nearer than 24 m
+// she is behind the start sign or beside the picture before he has seen her.
+export const rail={x:45.72,ahead:[29,27.6,30.4,26.2,24.8,23.4,22]}
 export const ways:readonly (readonly Stand[])[]=[
  // The groom holds the gate, the vet waits behind the rail.
  [{job:'groom',x:-2.30,z:1.25,yaw:.12},{job:'vet',x:-3.55,z:4.4,yaw:.30},{job:'tomek',x:3.45,z:.62,yaw:.10},{job:'hanneke',x:4.35,z:.70,yaw:.24}],

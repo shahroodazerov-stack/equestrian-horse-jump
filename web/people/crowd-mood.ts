@@ -16,6 +16,7 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
  fall:Moment,       // the rider lies on the ground, and `sitsUp` seconds later sits up
  irons:number,      // how much of a lost stirrup those have understood who ride themselves
  air:number,landed:number,// seconds in the air and since the last landing, below 0 while there is none
+ halt:number,       // the second from which nobody walks about any more: the last fence comes
  stride:number,     // how far the horse is in this stride, 0 to 1
  eyes:[number,number]}// where everybody looks: the horse, or the rider without one
 
@@ -46,7 +47,7 @@ export function feel(course:Course|undefined){
  const jumping=course&&(course.mode===0||course.mode===3),field=course?.mode===2,quiet=9
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,stride:0,eyes:[s[1],-s[2]]}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,halt:Infinity,stride:0,eyes:[s[1],-s[2]]}
    if(!course||!(jumping||field))return m
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0
@@ -91,12 +92,15 @@ export function feel(course:Course|undefined){
     m.fall={x,z,age:down,power:1};m.eyes=[s[1]+(x-s[1])*k,-s[2]+(z+s[2])*k];m.relief=none();m.irons=0
     m.hush=1-.6*ease((down-sitsUp-.4)/1.2);m.breath=1-ease((down-sitsUp-.1)/.5);return m
    }
+   if(jumping&&last>0&&s[24]>=last){m.halt=now;for(let i=list.length-1;i>=0;i--)if(list[i].type===H.Landing&&list[i].index===last-1){m.halt=min(now,list[i].tick/120+.7);break}}
    const over=jumping&&!air&&s[24]===last&&Number.isFinite(touchdown)&&touchdown>=0
    if(over){if(clear)m.roar=touchdown;else m.polite=touchdown;return m}
    // Voices drop from forty metres out, and nobody moves over the fence.
    const d=hypot(next.p[0]-s[1],next.p[1]-s[2]),riding=ease(s[4]/3)
    if(jumping&&air&&s[24]===last)m.early=s[19]
    m.hush=riding*(next.k===1?.30+.70*ease((46-d)/32):.45);m.breath=air?1:riding*.6*ease((9-d)/7);if(air)m.hush=1
+   // Behind the fence the breath goes out slowly. Nothing in a stand happens from one moment to the next.
+   else if(m.landed>=0&&m.landed<1.8)m.hush=1+(m.hush-1)*ease((m.landed-.2)/1.6)
    return m
   }
  }
