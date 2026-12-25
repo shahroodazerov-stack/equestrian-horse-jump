@@ -70,22 +70,13 @@ VEINS=[
  ([(1.272,1.703),(1.312,1.672),(1.345,1.622),(1.372,1.580)],1.5,3.4,.6,2.6),
  ([(1.255,1.680),(1.282,1.628),(1.300,1.585),(1.325,1.552)],1.4,3.4,.5,2.6),
  ([(1.290,1.735),(1.322,1.728),(1.350,1.702)],1.0,2.9,.4,2.4)]
-# The head is bone under thin skin. The crest of the cheek starts as the arch behind
-# the eye, passes under it and ends over the cheek teeth; the front edge of the
-# chewing muscle hangs from it. The bone over the eye, the edge of the nasal bone and
-# the lifter of the upper lip, a belly before the eye and a cord over the nostril.
+# The head is bone under thin skin: the bone over the eye and the arch behind it. The crest of the cheek and the
+# edge of the chewing muscle are in flesh.py. There were eleven lines here, seven of them side by side between eye and
+# nostril, and two strangers said that the horse melts.
 HEAD=[
- ([(1.135,1.905),(1.180,1.862),(1.218,1.805),(1.250,1.745),(1.279,1.688)],2.2,12.5,2.0,9.5,0),
- ([(1.165,1.856),(1.204,1.794),(1.235,1.736),(1.264,1.680)],-1.1,12,-1.3,10,0),
  ([(1.222,1.868),(1.236,1.890),(1.262,1.901),(1.287,1.888),(1.302,1.862)],.8,12,.6,11,0),
  ([(1.150,1.962),(1.185,1.937),(1.217,1.906)],1.5,14,1.2,11,0),
- ([(1.318,1.800),(1.345,1.730),(1.374,1.660),(1.400,1.600)],-1.7,13,-2.0,12,.5),
- ([(1.292,1.775),(1.318,1.705),(1.350,1.635),(1.388,1.575),(1.425,1.553)],1.5,11,1.2,5.5,0),
- ([(1.272,1.765),(1.296,1.695),(1.325,1.630)],-1.4,12,-1.0,10,0),
- ([(1.272,1.682),(1.243,1.672),(1.218,1.655),(1.196,1.630)],-2.6,10,-2.0,9,.4),
- ([(1.262,1.655),(1.285,1.600),(1.308,1.548)],-1.3,13,-1.0,9,.3),
- ([(1.228,1.625),(1.258,1.575),(1.290,1.530)],-1.0,11,-.8,8,0),
- ([(1.397,1.572),(1.386,1.535),(1.389,1.495)],1.2,8,1.0,7,0),
+ ([(1.262,1.655),(1.285,1.600),(1.308,1.548)],-.7,15,-.5,12,.3),
 ]
 # On a dry head every one of them shows, as a soft swelling and never as a cord.
 LINES+=[(l,1.35*a,1.15*w,1.35*b,1.15*v,q) for l,a,w,b,v,q in HEAD]
@@ -252,11 +243,11 @@ class Forms:
 if __name__=='__main__':
     from PIL import Image
     out=sys.argv[1] if len(sys.argv)>1 else os.path.join(bound.HERE,'../../../public/horse');S=int(sys.argv[2]) if len(sys.argv)>2 else 1536
-    # The lines are drawn on the body before flesh.py: BASE=that one, or it comes out of git.
+    # The lines are drawn on the body before flesh.py: BASE=that one, or it is made once more out of git.
     base=os.environ.get('BASE')
     if not base:
-        import subprocess,tempfile
-        base=os.path.join(tempfile.mkdtemp(),'body.glb');open(base,'wb').write(subprocess.run(['git','show','3c64dc9b2:public/horse/body.glb'],cwd=bound.HERE,capture_output=True,check=True).stdout)
+        import subprocess,tempfile,head
+        way=tempfile.mkdtemp();old,base=way+'/old.glb',way+'/body.glb';open(old,'wb').write(subprocess.run(['git','show','3c64dc9b2:public/horse/body.glb'],cwd=bound.HERE,capture_output=True,check=True).stdout);head.main(old,base)
     b=bound.load(base);q=bound.Texels(b,S);F=Forms(b);from scipy.ndimage import gaussian_filter
     for name,(sx,sy,cav) in zip(('form','work'),F.maps(lambda a:(a[q.v]*(q.w if a.ndim>1 else q.w[...,0])).sum(1),q.X,q.N,q.T,q.B)):
         print(name,'slope',np.percentile(np.hypot(sx,sy),[50,90,99,99.9]).round(3),'form',np.percentile(cav,[1,10,50,90,99]).round(2))

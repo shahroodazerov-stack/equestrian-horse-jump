@@ -8,7 +8,7 @@ slope at any place, soft enough for a mesh with a point every twelve millimetres
 The mesh gets the first, and muscle.py paints what is missing to the second, so nothing is there twice.
 
 Only places, normals and the lay of the hair change. The order of the points, weights and everything else stay.
-It runs once, after head.py (extras.flesh). The body before it is `git show 3c64dc9b2:public/horse/body.glb`."""
+It runs once, after the third part of head.py (extras.flesh)."""
 import json,os,struct,sys,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bound
@@ -40,6 +40,9 @@ EDGES=[
  ('front of the thigh','side',[(-.432,1.400),(-.442,1.315),(-.458,1.215),(-.476,1.120)],3.4,6.0,46,24,10,-1),
  # gaskin
  ('long extensor','side',[(-.640,.905),(-.690,.810),(-.742,.715),(-.784,.640)],3.0,4.4,26,9,5,1),
+ # the face: ONE crest, that comes out under the eye, is firm below and ends blunt over the corner of the mouth, and the front of the chewing muscle
+ ('crest of the face','side',[(1.176,1.872),(1.206,1.828),(1.236,1.772),(1.264,1.718),(1.288,1.672),(1.302,1.644)],6.0,1.3,18,11,7.5,1),
+ ('chewing muscle','side',[(1.272,1.674),(1.251,1.642),(1.233,1.602),(1.224,1.572)],2.6,1.8,30,12,8,-1),
  ('calf','side',[(-.768,.900),(-.800,.810),(-.822,.735),(-.850,.665),(-.884,.612)],2.6,8.0,16,13,6,-1),
 ]
 # Folds and cords: the skin from the stifle to the flank, the cord of the hock, the ligaments under the knee-cap. Height and half width.
@@ -116,7 +119,7 @@ class Relief:
             facing=ease(-.10,.45,(N[near]*Q[j]).sum(1));lift=np.abs((r*Q[j]).sum(1));past=np.sqrt(np.maximum(0,(r*r).sum(1)-a*a-lift*lift))
             fade=ease(0,.30,t)*ease(1,.68,t)*np.exp(-(past/.012)**2)*np.exp(-(lift/.035)**2)*facing*np.clip(1+.55*wander(np.c_[l[j],t],510+i,16.),.25,1.6)
             if firm:
-                n=np.hypot(firm,.019) if mesh else firm;g=np.hypot(groove,.021) if mesh else groove;d=down*(groove/g if mesh else 1)
+                coarse=np.where(x[:,0]>1.1,.0085,.019) if mesh else 0;n=np.hypot(firm,coarse);g=np.hypot(groove,coarse*1.1);d=down*groove/g
                 m=np.maximum(a,0);th=np.tanh(1.6*a/n);step=.5*(1+th);bell=np.exp(-(m/wide)**2);dip=np.exp(-((a+.9*n)/g)**2)
                 h=up*bell*step-d*dip;dh=up*(bell*.8/n*(1-th*th)-2*m/wide**2*bell*step)+2*d*(a+.9*n)/g**2*dip;hollow=dip*min(1,down/.0045)-.30*step*bell*min(1,up/.004)
             else:
@@ -127,7 +130,7 @@ class Relief:
             P,Q=s.lay(np.array([[cx,cy]]),eye);r=np.array(r);d=(X-P[0])/r;g=h*1e-3*np.exp(-(d*d).sum(1))*ease(-.25,.35,(N*Q[0]).sum(1));H+=g;G+=-2*g[:,None]*d/r;K+=-g/.009*.6
         m=free(X);G-=N*(G*N).sum(1)[:,None];return H*m,G*m[:,None],np.clip(K*m,-1,1.2)
 # Where the sculpt has rows of even pleats like cloth: the root of the neck before the withers and the front of the breast. Middle, half axes, how much is taken off.
-PLEATS=[((.580,1.585),(.170,.120),1.),((.800,1.090),(.110,.150),.9),((.700,1.450),(.120,.120),.7),((.930,1.640),(.080,.230),.5)]
+PLEATS=[((.620,1.660),(.240,.190),1.),((.800,1.090),(.110,.150),.9),((.700,1.450),(.120,.120),.7),((.930,1.640),(.080,.230),.5)]
 def smooth(p,f,n):
     """The pleats go and the round forms stay: what is smaller than three centimetres is evened out, and the size is kept."""
     import scipy.sparse as sp
@@ -135,7 +138,7 @@ def smooth(p,f,n):
     m=np.zeros(len(q));some=np.asarray(A.sum(1)).ravel()[:,None]>0
     for c,r,k in PLEATS:m=np.maximum(m,k*ease(1,.45,np.hypot((q[:,0]-c[0])/r[0],(q[:,1]-c[1])/r[1])))
     m*=free(q)*(np.abs(q[:,2])<.30);mid=np.abs(q[:,2])<1e-6
-    for _ in range(14):
+    for _ in range(40):
         for l in (.55,-.565):d=np.where(some,W@q-q,0);d[mid,2]=0;q=q+(l*m)[:,None]*d
     return q[of]
 def normals(q,f,of,n):

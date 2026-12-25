@@ -224,7 +224,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      wetRim_=smoothstep(.90,.98,r_)*smoothstep(1.17,1.07,r_)*smoothstep(.15,-.35,a_.y/17.)*step(.05,abs(R.z));
      {float go_=-24.-a_.x,half_=mix(9.,2.5,clamp(go_/21.,0.,1.));wedge_=smoothstep(-3.,3.,go_)*smoothstep(23.,15.,go_+4.*cloudB+3.*tuft_)*smoothstep(half_+2.5,half_-2.,abs(a_.y+4.+.22*go_)+2.*cloudB)*step(.045,abs(R.z));lids=max(lids,.95*wedge_);}
      // Inside the nostril the skin is naked, damp and flesh-coloured, and dark where it goes deep.
-     throat_=smoothstep(.16,.44,deepAt.x)*smoothstep(.062,.052,length(R-vec3(1.4236,1.5135,sign(R.z)*.0503)));
+     throat_=smoothstep(.20,.46,deepAt.x)*smoothstep(.062,.052,length(R-vec3(1.4236,1.5135,sign(R.z)*.0503)));
+     // The naked rim of the lids is as wide as a pencil. Broader it was a ring of make-up round the eye; beyond it the hair is only thin.
+     {float ring_=1.-smoothstep(1.06,1.30,r_+.10*cloudB+.14*hideFine);lids=max(min(lids,ring_+.30*lids),.62*wedge_);}
     }
     // Where the hair of the head is so thin that the skin shines through: round the eye, most before and over it, in the
     // hollow over it, along the bone of the cheek and down to the nostrils.
@@ -451,7 +453,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      dye=mix(dye,vec3(.42,.235,.200)*(1.+.5*tone+.4*cloudB),pink_*max(nose_*.80,lids*.75));
     }
     // The harder he blows the wider and redder it stands open.
-    dye=mix(dye,mix(mix(vec3(.105,.043,.038),vec3(.220,.050,.044),.85*sweatNow.z),mix(vec3(.020,.0075,.0068),vec3(.066,.012,.0105),sweatNow.z),smoothstep(.42,.84,deepAt.x)),throat_*.92);
+    dye=mix(dye,mix(mix(vec3(.074,.034,.031),vec3(.200,.046,.041),.85*sweatNow.z),mix(vec3(.020,.0075,.0068),vec3(.066,.012,.0105),sweatNow.z),smoothstep(.42,.84,deepAt.x)),throat_*.92);
     // The rim of the ear is dark on every horse with dark points, and the shell gets darker inwards.
     {float tip_=inEar*max(smoothstep(.10,.42,deepAt.y),smoothstep(2.115,2.165,R.y))*clamp(reachOf.x*1.4,0.,1.);dye=mix(dye,darkTone*1.6,tip_*.80);dye*=1.-.50*inEar*smoothstep(.08,.60,deepAt.x);}
     // The ear wears down as fine as the muzzle: as a mirror its rim was a white line in the sun.
