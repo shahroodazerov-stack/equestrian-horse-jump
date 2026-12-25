@@ -271,8 +271,8 @@ def stand(o):
     U = np.repeat((np.arange(K_ + 1) / K_ * .42)[None], n, 0)
     o.parts['stand'] = []; o.add('stand', q, g, W_.reshape(len(q), -1), np.stack([U, L], -1).reshape(-1, 2), R_.reshape(-1, 3), np.stack([np.clip(ed / .1, 0, 1), 0 * U + .2, 0 * U + 1, 0 * U], -1).reshape(-1, 4), n=N.reshape(-1, 3))
     # At home nobody wears the collar, the lapels and the shirt it covers: they throw no shade on it.
-    away = {k: o.parts[k] for k in ('collar', 'linen', 'tails', 'vest')}; wool = o.parts['wool']; o.parts.update({k: [] for k in away}); o.parts['wool'] = [q for q in wool if q['c'][:, 3].max() < .25]
+    away = {k: o.parts[k] for k in ('collar', 'linen', 'tails', 'vest', 'badge')}; wool = o.parts['wool']; o.parts.update({k: [] for k in away}); o.parts['wool'] = [q for q in wool if q['c'][:, 3].max() < .25]
     was = wool[0]['c'][:, 2].copy(); o.crook = (); o.shade(o.parts['stand'] + [b])
-    # Under the collar of the show coat the cloth was dark. Without that collar one sees it.
-    d = cKDTree(p[way]).query(p)[0]; t = np.clip((.075 - d) / .02, 0, 1) * (W[:, [i for i in range(W.shape[1]) if i in SLEEVE]].sum(1) < .5); b['c'][:, 2] = was + np.maximum(b['c'][:, 2] * .9 - was, 0) * t; q_ = o.parts['stand'][0]['c']; q_[:, 2] = .3 + .7 * q_[:, 2]; o.parts.update(away); o.parts['wool'] = wool
+    # Under the collar of the show coat and under the flag the cloth was dark. Without them one sees it.
+    d = cKDTree(p[way]).query(p)[0]; t = np.clip((.075 - d) / .02, 0, 1) * (W[:, [i for i in range(W.shape[1]) if i in SLEEVE]].sum(1) < .5); flag = cKDTree(np.vstack([q['p'] for q in away['badge']])).query(p)[0]; t = np.maximum(t, np.clip((.030 - flag) / .012, 0, 1)); b['c'][:, 2] = was + np.maximum(b['c'][:, 2] * .9 - was, 0) * t; q_ = o.parts['stand'][0]['c']; q_[:, 2] = .3 + .7 * q_[:, 2]; o.parts.update(away); o.parts['wool'] = wool
     return []
