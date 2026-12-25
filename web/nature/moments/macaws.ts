@@ -18,12 +18,13 @@ export const pairsOf=(low:boolean)=>low?3:11
 export const timeOf=(t:number,way:{at:number})=>{const free=begun+pace*t,d=way.at-free;return free+60*Math.tanh(d/60)}
 // When each pair leaves, whether it swings round before him, and where it flies while they are together: metres ahead of
 // him, metres to his right, height.
-type Pair={go:number,round:boolean,red:boolean,by:readonly [number,number,number],on:readonly [number,number,number]}
+type Pair={go:number,round:boolean,red:boolean,by:readonly [number,number,number],on:readonly [number,number,number],over?:readonly [number,number,number]}
 const plan:readonly Pair[]=[
- {go:.30,round:true,red:true,by:[9.5,8.4,3.9],on:[6.2,6.9,3.3]},{go:.62,round:true,red:false,by:[14.5,10.0,5.0],on:[12.5,8.6,4.8]},{go:.98,round:true,red:true,by:[17.5,7.0,5.6],on:[19,5.2,6.0]},
- {go:1.34,round:true,red:false,by:[11.0,7.2,5.2],on:[8.6,9.6,4.7]},{go:1.50,round:false,red:true,by:[27,-2.4,6.3],on:[25,1.6,6.6]},{go:1.90,round:false,red:false,by:[21,-6.0,5.2],on:[18.5,-4.6,5.7]},
- {go:2.24,round:false,red:true,by:[15.5,-9.6,4.4],on:[13.5,-8.2,4.1]},{go:2.56,round:false,red:false,by:[11.5,-6.8,3.5],on:[9.4,-6.3,3.3]},{go:2.86,round:false,red:true,by:[8.0,-8.8,4.9],on:[8.8,-9.6,5.0]},
- {go:3.16,round:false,red:true,by:[6.4,-6.4,3.3],on:[4.4,-6.2,3.0]},{go:3.46,round:false,red:false,by:[4.4,-8.6,4.6],on:[15.5,-6.2,6.4]}
+ {go:.30,round:true,red:true,by:[8.2,7.4,3.4],on:[3.7,5.7,2.9]},{go:.62,round:true,red:false,by:[12.5,9.0,4.2],on:[7.8,7.6,3.5]},{go:.98,round:true,red:true,by:[15.5,6.4,4.7],on:[12.5,4.9,4.5]},
+ {go:1.34,round:true,red:false,by:[10.2,6.2,4.5],on:[5.8,7.5,4.3]},{go:1.50,round:false,red:true,by:[24,-1.6,5.4],on:[17.5,1.0,5.3]},{go:1.90,round:false,red:false,by:[18.5,-4.9,4.3],on:[12.5,-3.6,4.4]},
+ {go:2.24,round:false,red:true,by:[13,-7.4,3.4],on:[9.6,-6.7,3.2]},{go:2.56,round:false,red:false,by:[9.4,-5.9,2.9],on:[5.8,-5.5,2.8]},{go:2.86,round:false,red:true,by:[7.0,-7.6,4.1],on:[6.4,-8.0,4.1]},
+ // These two change over from his left to his right, just before him.
+ {go:3.16,round:false,red:true,by:[5.8,-5.7,3.2],over:[6.4,-.9,4.5],on:[9.2,4.0,4.0]},{go:3.46,round:false,red:false,by:[3.6,-6.4,3.7],on:[3.3,-5.7,3.0]}
 ]
 const step=.15,first=-1.5,many=Math.ceil((27-first)/step)
 export type Flight={X:Float32Array,V:Float32Array,Y:Float32Array,go:number,red:boolean,luck:number,sit:number,size:number}
@@ -41,9 +42,9 @@ export function flights(r:Relief,low:boolean):Flight[]{
   const M=ipe.at,K:number[][]=[],g=o.go,[a,s,h]=o.by,[a2,s2,h2]=o.on,slip=o.round?max(0,10.8*g-7.6):0
   if(o.round)K.push([g,M,ipe.off,H],[g+1.05,M-2+slip*.2,-8.2,H-1.4],[g+1.85,M-5+slip*.6,-.4,6.3],[g+2.6,M-4+slip,6.8,5.0],[g+3.3,M+2+slip,10.6,4.2])
   else K.push([g,M,ipe.off,H],[g+1.0,M+3.2,-13,H-1.6],[g+1.9,M+10.5,-9.8,mix(H-2.6,h,.6)],[g+2.75,M+20.5,mix(-9,s,.5),h+.3])
-  const last=K[K.length-1][0],t1=max(last+1,o.round?5.9:last+1.3);K.push([t1,at(t1)+a,s,h],[max(7.4,t1+.9),at(max(7.4,t1+.9))+mix(a,a2,.6),mix(s,s2,.6),mix(h,h2,.6)],[8.9,at(8.9)+a2,s2,h2])
+  const last=K[K.length-1][0],t1=max(last+1,o.round?5.9:last+1.3);const mid=max(7.5,t1+.9),[a1,s1,h1]=o.over??[mix(a,a2,.6),mix(s,s2,.6),mix(h,h2,.6)];K.push([t1,at(t1)+a,s,h],[mid,at(mid)+a1,s1,h1],[9.1,at(9.1)+a2,s2,h2])
   // Ahead of him, out over the river, one long sway after the other, and higher with each.
-  const b=(i-own.length/2)*2.1;K.push([10.3,at(10.3)+a2*.8+10,s2*1.12,6.2+.25*h2],[11.8,at(11.8)+.6*a2+24,s2*.95-3,9.2+.2*h2],[13.3,at(13.3)+.5*a2+37,-13+.6*s2,11.4+.3*h2],[15,at(15)+.5*a2+47,-4+.5*s2,14+.3*h2],[16.8,at(16.8)+.5*a2+57,8+.4*s2,17+.3*h2],[18.8,at(18.8)+.5*a2+70,-4+b,20+.3*h2],[21,at(21)+.5*a2+84,-32+b,24],[24,at(24)+a2*.4+100,-78+b,29],[28,at(28)+118,-140+b,33])
+  const b=(own.length/2-i)*2.1;K.push([10.5,at(10.5)+a2*.8+8,s2*1.12,5.2+.2*h2],[12,at(12)+.6*a2+19,s2*.95-3,6.8+.2*h2],[13.5,at(13.5)+.5*a2+29,-13+.6*s2,7.8+.25*h2],[15.2,at(15.2)+.5*a2+39,-4+.5*s2,9.4+.25*h2],[17,at(17)+.5*a2+49,7+.3*s2+.6*b,11+.3*h2+.25*(i%3)],[19,at(19)+.5*a2+59,-3+1.2*b,19+.3*h2],[21.4,at(21.4)+.5*a2+68,-25+1.5*b,33],[24.4,at(24.4)+a2*.4+78,-58+2*b,44],[28,at(28)+88,-98+2.8*b,47])
   const path=(t:number)=>{if(t<=K[0][0])return K[0].slice(1);let j=0;while(j<K.length-2&&K[j+1][0]<=t)j++
    const z=K[max(0,j-1)],c=K[j],d=K[j+1],e=K[min(K.length-1,j+2)],w=d[0]-c[0],u=min(1,(t-c[0])/w),g2=u*u,g3=g2*u;return [1,2,3].map(n=>{const m0=j?(d[n]-z[n])/(d[0]-z[0])*w:0,m1=(e[n]-c[n])/((e[0]-c[0])||1)*w;return (2*g3-3*g2+1)*c[n]+(g3-2*g2+u)*m0+(3*g2-2*g3)*d[n]+(g3-g2)*m1})}
   for(const mate of [0,1]){
@@ -53,14 +54,14 @@ export function flights(r:Relief,low:boolean):Flight[]{
     const n=.22*ease((t-g-1.5)/2),dx=e[0]-x,dv=e[1]-v,l=hypot(dx,dv)||1,c=side*w+n*(noise(t*.55+luck*70,3)*2-1)*1.6,d=(mate?-.34*w:0)+n*(noise(t*.41+luck*90,9)*2-1)*2,X=x+dv/l*c+dx/l*d,V=v-dx/l*c+dv/l*d
     const Y=max(g0+y+n*(noise(t*.6+luck*50,17)*2-1)*1.3+(mate?.10*w:0),r.height(X,V)+1.9)
     out.push(f<1&&t<g+.6?[mix(sit[0],X,f),mix(sit[1],V,f),mix(A[2]+0,0,1)+mix(r.height(A[0],A[1])+high,Y,f)]:[X,V,Y])}
-   places.push(out);all.push({X:new Float32Array(many),V:new Float32Array(many),Y:new Float32Array(many),go:g+(mate?.10:0),red:o.red,luck,sit:.5*PI*(luck-.5),size:(o.red?1.05:1)*(.96+.08*q())})}
+   places.push(out);all.push({X:new Float32Array(many),V:new Float32Array(many),Y:new Float32Array(many),go:g+(mate?.10:0),red:o.red,luck,sit:.5*PI*(luck-.5),size:(o.red?1.12:1.07)*(.96+.08*q())})}
  })
  // Nobody flies into another: who comes too near gives way, and comes back when there is room. And nobody into him.
- const room=1.42
- for(let j=0;j<many;j++){const t=first+j*step;for(let k=0;k<12;k++)for(let a=0;a<places.length;a++){const P=places[a][j]
-   for(let b=0;b<a;b++){const Q=places[b][j],free=ease((t-max(all[a].go,all[b].go))/1.1),dx=P[0]-Q[0],dv=P[1]-Q[1],dy=(P[2]-Q[2])*1.25,d=hypot(dx,dv,dy)||.01,need=mix(.75,room,free);if(d>=need)continue;const w=.5*(need-d)/d;P[0]+=dx*w;P[1]+=dv*w;P[2]+=dy*w*.8;Q[0]-=dx*w;Q[1]-=dv*w;Q[2]-=dy*w*.8}
+ const room=1.62
+ for(let j=0;j<many;j++){const t=first+j*step;for(let k=0;k<24;k++)for(let a=0;a<places.length;a++){const P=places[a][j]
+   for(let b=0;b<a;b++){const Q=places[b][j],free=ease((t-max(all[a].go,all[b].go))/1.1),dx=P[0]-Q[0],dv=P[1]-Q[1],dy=(P[2]-Q[2])*1.25,d=hypot(dx,dv,dy)||.01,need=mix(1.3,room,free);if(d>=need)continue;const w=.5*(need-d)/d;P[0]+=dx*w;P[1]+=dv*w;P[2]+=dy*w*.8;Q[0]-=dx*w;Q[1]-=dv*w;Q[2]-=dy*w*.8}
    guideAway(P)}
-  function guideAway(P:number[]){const m=begun+pace*t;if(t<0||m>far-20)return;const [x,v,y]=guide(m,0,1.7),dx=P[0]-x,dv=P[1]-v,dy=P[2]-y,d=hypot(dx,dv,dy);if(d<6&&d>.1){const w=(6-d)/d;P[0]+=dx*w;P[1]+=dv*w;P[2]+=max(0,dy)*w}}}
+  function guideAway(P:number[]){const m=begun+pace*t;if(t<0||m>far-20)return;const [x,v,y]=guide(m,0,1.7),dx=P[0]-x,dv=P[1]-v,dy=P[2]-y,d=hypot(dx,dv,dy);if(d<5.8&&d>.1){const w=(5.8-d)/d;P[0]+=dx*w;P[1]+=dv*w;P[2]+=max(0,dy)*w}}}
  places.forEach((out,i)=>out.forEach((P,j)=>{all[i].X[j]=P[0];all[i].V[j]=P[1];all[i].Y[j]=P[2]}))
  both.set(low,all);return all
 }
@@ -85,7 +86,7 @@ export function birdAt(o:Flight,t:number):Bird{
 }
 function raise({root,r,way,clock,low}:Stage):Moment{
  const all=flights(r,low),since=cue(begun,pace),group=new T.Group();group.name='Macaws';root.add(group)
- const {m:mat,shade}=plumage(),simple=bird(false),forms=low?[simple]:[bird(true),simple],near=low?0:11
+ const {m:mat,shade}=plumage(),simple=bird(false),forms=low?[simple]:[bird(true),simple],near=low?0:15
  const mesh=forms.map((g0,k)=>{const {g,own,shade:n}=dressed(g0,simple);for(const name of ['wing_','tail_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(name,a)}
   const o=new T.InstancedMesh(g,mat,all.length);o.name=k||low?'Macaws afar':'Macaws';o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=shade;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0
   o.onBeforeShadow=()=>g.setDrawRange(own,n);o.onAfterShadow=()=>g.setDrawRange(0,own);o.userData.own=own/3;o.userData.shade=n/3;group.add(o);return o})
