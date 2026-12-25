@@ -98,8 +98,8 @@ const pars=`
    // Four lines run out from the corner of the eye, no two alike, and the lower ones bend down round the cheek.
    vec2 q=vec2(length(vec2(p.x-corner.x,s-corner.z)),p.y-corner.y);float r=length(q),a=atan(q.y,q.x),far=(r-.010)/.010,odd=p.z>0.?.06:-.04;
    if(s>corner.z-.001){
-    float on=smoothstep(.0042,.0085,r);
-    h+=on*(.95*cut_(r*(a+.60+odd+.22*far),.00080,wide)*smoothstep(.022,.011,r)+1.05*cut_(r*(a+.17-odd+.08*far),.00088,wide)*smoothstep(.023,.012,r)+.90*cut_(r*(a-.24+odd-.05*far),.00080,wide)*smoothstep(.019,.010,r)+.35*cut_(r*(a-.60-.12*far),.00070,wide)*smoothstep(.015,.008,r));
+    float on=smoothstep(.0030,.0120,r);
+    h+=on*(.50*cut_(r*(a+.52+odd+.26*far),.00125,wide)*smoothstep(.025,.009,r)+.66*cut_(r*(a+.15-odd+.12*far),.00130,wide)*smoothstep(.028,.010,r)+.46*cut_(r*(a-.20+odd-.10*far),.00125,wide)*smoothstep(.024,.009,r)+.24*cut_(r*(a-.52-.16*far),.00110,wide)*smoothstep(.019,.008,r));
    }
    // Under the lower lid, where the cheek has come up to meet it, and a finer one close to the lashes.
    vec2 v=vec2(s-corner.z+.0135,p.y);float low=smoothstep(-.001,-.0055,p.y)*smoothstep(.0185,.0245,s),l=length(v/vec2(.0190,.0118)),m=length(v/vec2(.0165,.0088));
@@ -392,6 +392,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-120'
+ m.customProgramCacheKey=()=>'living-skin-121'
  return m
 }
