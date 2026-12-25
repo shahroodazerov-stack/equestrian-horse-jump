@@ -50,25 +50,34 @@ export const styles:readonly Readonly<Style>[]=[
  plain,   // Thalia, the warmblood of the textbook: correct, even, quiet
  // Orion, a thoroughbred: long and low, daisy-cutting, throws his forelegs out, flat in the back, jumps off power
  of({knee:-.35,hock:-.20,reach:.09,step:.06,neck:-.165,rein:-.150,poll:.09,nod:1.5,tail:.06,ears:.2,look:.15,
-  back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.05,rock:.60,croup:.3,round:.80,tight:.1,fling:1.25,
+  back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.05,rock:.70,croup:.9,round:.80,tight:.1,fling:1.25,
   fret:.5,rush:1,pins:.2,lash:0,mild:0,glad:.75}),   // a wrong word and he is off, short and tight
  // Sienna, a pony: upright, quick, knees to the chin, tail up, sees everything
  of({knee:.90,hock:.25,reach:-.02,step:-.03,neck:.235,rein:.060,poll:-.06,nod:.55,tail:.26,ears:.9,look:.7,
-  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.70,croup:2.6,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,
+  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.70,croup:1.9,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,
   fret:.7,lash:1,pins:.25,mild:0,glad:1.0}),         // says it with the tail, at once and twice
  // Selene, a dressage-bred mare: soft in the poll, sits and swings, a basket over the rail
  of({knee:.35,hock:.30,reach:.03,step:.05,neck:.105,rein:-.030,poll:-.25,nod:1.15,tail:.10,ears:.45,look:.2,
-  back:1.40,bounce:1.25,roll:1.1,tilt:.016,under:.11,rock:1.45,croup:1.2,round:1.40,tight:.6,fling:1.1,
+  back:1.40,bounce:1.25,roll:1.1,tilt:.016,under:.11,rock:1.17,croup:1.2,round:1.40,tight:.6,fling:1.1,
   fret:.3,pins:1,lash:.15,mild:0,glad:.9}),          // lays back her ears, looks at your boot, and does it all the same
  // Mistral, a cob: heavy and honest, nose first, rolls like a ship, tail down, ears on the rider
  of({knee:-.10,hock:.15,step:-.04,neck:-.090,rein:-.110,poll:.17,nod:1.35,tail:-.40,ears:-.6,look:.05,
-  back:.60,bounce:.70,roll:2,tilt:-.022,under:.02,rock:.75,croup:.4,round:.55,tight:-.25,fling:.70,
+  back:.60,bounce:.70,roll:2,tilt:-.022,under:.02,rock:.80,croup:.9,crook:.045,round:.55,tight:-.25,fling:.70,
   fret:0,sulk:1,lash:0,mild:.1,glad:.3}),           // gets slow and heavy until you ask him nicely
  // Vesper, a hot mare: jogs instead of walking, nose in the wind, tail like a flag, twists the quarters over
  of({knee:.12,hock:.60,reach:.08,step:.03,neck:.150,rein:.110,poll:.20,nod:.55,tail:.62,ears:-.2,look:1,
-  back:1.10,bounce:1.10,roll:.8,tilt:.010,under:.06,rock:1.18,croup:.8,crook:.070,jig:1,round:1.10,tight:.5,twist:1,fling:1.4,
+  back:1.10,bounce:1.10,roll:.8,tilt:.010,under:.06,rock:1.10,croup:.8,crook:.070,jig:1,round:1.10,tight:.5,twist:1,fling:1.4,
   fret:1,toss:1,rush:.25,lash:.2,mild:0,glad:1.2})  // her head goes up before you know what you did
 ]
+
+// What the stride itself keeps of that, from riding 26 on. Real horses differ by a third in how far they rock, swing and bounce, and not by
+// two times: Selene tipped up by 14 degrees in every stride and her hips by 23, real are 7 to 9 and 15 to 16, and Orion and Mistral had a
+// croup that stood still. Knee, neck, tail and quarters tell them apart, and nobody measured is quieter or busier than this.
+const kept={nod:.3,back:.45,bounce:.8,roll:.3} as const,all=new WeakMap<Readonly<Style>,Readonly<Style>>()
+export function strideOf(s:Readonly<Style>):Readonly<Style>{
+ let own=all.get(s);if(!own){const q={...s};for(const k of Object.keys(kept) as (keyof typeof kept)[])q[k]=1+(s[k]-1)*kept[k];all.set(s,own=q)}
+ return own
+}
 
 // A style for any other horse, from what it is and what it has learned. The seed
 // (HorseRecord.id with the seed of the career) gives the rest, so that two horses
@@ -117,8 +126,8 @@ function going(m:Mount,seed:number){
   jig:clip(.1+dice(.35)+.8*hot),
   look:clip(.25+dice(.3)+.35*hot-.20*at('courage')),
   // Drawn last, so that everything above stays as it was. A strong one comes up in front, one with a long stride lies flat.
-  rock:within(1+dice(.30)+.15*at('power')-.25*at('stride'),.6,1.45),
-  croup:within(1.1+dice(.8)+.8*hot-.4*at('stride'),.3,2.6),
+  rock:within(1+dice(.30)+.15*at('power')-.25*at('stride'),.6,1.17),
+  croup:within(1.1+dice(.8)+.8*hot-.4*at('stride'),.6,1.9),
   crook:within(dice(.07)*(1.2-.5*at('rideability')),-.06,.06),
   fret:clip(.28+dice(.3)+.55*hot-.20*at('trust'))
  }
