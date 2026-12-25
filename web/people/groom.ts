@@ -18,6 +18,8 @@ export function readGroom(b:ArrayBuffer):Groom{
 // Up to here every hair is drawn, and from there on none, in metres through the lens that follows the horse.
 const ALL=1.6,NONE=9
 export const shareAt=(far:number)=>far>=NONE?0:Math.min(1,(ALL/Math.max(ALL,far))**1.35)
+// The same in the shader of what lies below them.
+export const shareIn=`pow(${ALL.toFixed(2)}/max(${ALL.toFixed(2)},-mvPosition.z*2.3/projectionMatrix[1][1]),1.35)*step(-mvPosition.z*2.3/projectionMatrix[1][1],${NONE.toFixed(1)})`
 
 // head and back: the joints that carry the hair. A plait goes over from one to the other.
 export function groomed(own:Groom,head:T.Bone,back:T.Bone,tones:{root:T.Color,tip:T.Color,shine:number}){

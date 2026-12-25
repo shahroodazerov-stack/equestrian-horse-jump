@@ -58,7 +58,7 @@ const pars=`
  #endif
  uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat;uniform vec3 corner;uniform vec4 faceNow[4];
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_,slid_;
- float damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;
+ float scalp_,damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;
  ${around}
  ${shadePars}
  // A lamp seen by flesh with a radius: the edge of the light is as wide as
@@ -175,12 +175,19 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      float cheek=exp(-pow((z_-.043)/.018,2.)-pow((body.y+.036)/.017,2.))*(1.-red_),tip=smoothstep(.016,.006,z_)*smoothstep(-.026,-.036,body.y)*smoothstep(-.052,-.044,body.y);
      blood+=heat*(1.05*cheek+.40*tip)*(.75+.5*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
     }
+    // Below the edge of the helmet lies its shade, and after a while it has pressed a line into the forehead.
+    if(meat_<.5&&under_>-.5&&under_<.5&&body.x>-.02){
+     float edge_=.0478+.0010*sin(body.z*83.+1.)-body.y,line_=exp(-pow((edge_-.0062)/.00105,2.))*smoothstep(.060,.046,abs(body.z));
+     open2_*=mix(.40,1.,smoothstep(-.001,.018,edge_));blood+=heat*1.15*line_*(.55+.45*s_.b);damp_*=1.-.5*line_;
+    }
     // Brown pigment takes blue first, blood takes green. Deep skin shows its
     // blood less and its lips keep more brown.
     vec3 brown_=vec3(.36,.58,.86)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
     vec3 lips=mix(vec3(.27,1.02,.76),vec3(.05,.30,.19),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
     albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
+    // Below the hair of the head it is not brown skin either: through the roots of grey hair it looked orange.
+    {scalp_=max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);}
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
@@ -196,7 +203,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
     // Lids are thin and pale brown. In the shade of the peak their colour would add up to orange.
     albedo_=mix(albedo_,vec3(dot(albedo_,vec3(.35,.50,.15)))*vec3(1.21,.955,.86),.46*lid_*(1.-deep));
     diffuseColor.rgb=albedo_;`)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.70,.345,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;roughnessFactor=mix(roughnessFactor,.25,.9*damp_);')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.70,.345,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;roughnessFactor=mix(roughnessFactor,.21,.9*damp_);')
    .replace('#include <normal_fragment_maps>',`
     Ng_=normalize(vNormal)*(gl_FrontFacing?1.:-1.);Nb_=normalize(bent_);
     {
@@ -227,16 +234,16 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));{vec3 g_=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);float l_=dot(irradiance,vec3(.30,.55,.15)),s_=dot(g_,vec3(.30,.55,.15));/* Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. In the hollow of the eye it has met skin on its way, or a green lawn makes the lids olive. */irradiance=mix(irradiance,l_*mix(mix(vec3(1.055,1.,.89),vec3(1.04,.99,.95),lid_),g_/max(s_,1e-4),.30-.24*lid_),mix(mix(.72,.38,smoothstep(.45,1.,open2_)),.78,lid_));}'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
-    {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*.8,0.,1.);k=mix(k,vec3(dot(k,vec3(.3,.55,.15))),.80*lid_);vec3 many=a/(1.-k*(1.-a)*.85);
+    {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*.8,0.,1.);k=mix(k,vec3(dot(k,vec3(.3,.55,.15))),max(.80*lid_,scalp_));vec3 many=a/(1.-k*(1.-a)*.85);
      // Light from all round has crossed more skin than light from one lamp.
      reflectedLight.indirectDiffuse*=many*mix(vec3(1.06,.985,.955),vec3(1.03,1.,.98),deep);
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);vec3 r_=reflect(-geometryViewDir,normal);
      float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(a*a,1.,.25*a);
-     {vec3 near_=besideLens();if(near_.g>0.&&under_>-.5&&under_<.5&&meat_<.5){float w_=pow(clamp(.5+.5*dot(mix(Ng_,normal,.6),normalize(geometryViewDir+(viewMatrix*vec4(0.,.35,0.,0.)).xyz)),0.,1.),1.6)*mix(a,1.,.45);reflectedLight.directDiffuse+=near_*(1.+.9*deep)*w_*albedo_*.31831;reflectedLight.directSpecular+=near_*w_*(.010+.022*pow(nv,6.)*(oil_+damp_))*dull_;}}
-     reflectedLight.indirectSpecular*=seen*(.9+1.3*damp_)*dull_*(under_<-.5?.45*open2_:1.);
+     {vec3 near_=besideLens();if(near_.g>0.&&under_>-.5&&under_<.5&&meat_<.5){float w_=pow(clamp(.5+.5*dot(mix(Ng_,normal,.6),normalize(geometryViewDir+(viewMatrix*vec4(0.,.35,0.,0.)).xyz)),0.,1.),1.6)*mix(a,1.,.45);reflectedLight.directDiffuse+=near_*(1.+2.1*deep)*w_*albedo_*.31831;reflectedLight.directSpecular+=near_*w_*(.010+.022*pow(nv,6.)*(oil_+damp_))*dull_;}}
+     reflectedLight.indirectSpecular*=seen*(.9+2.6*damp_)*dull_*(under_<-.5?.45*open2_:1.);
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-25'
+ m.customProgramCacheKey=()=>'living-skin-31'
  return m
 }
