@@ -34,7 +34,7 @@ export const shornPars=`
   return min(all_,1.205-.02*p.x+.62*max(0.,p.x-.55)-p.y);}
  // Under the long hair it is short, soft and has less red in it: a bay turns the brown of
  // a mouse, a black one browner, a grey one nearly white, a chestnut the colour of sand.
- vec3 mouse(vec3 dye){float v=dot(dye,vec3(.30,.58,.12)),dark_=smoothstep(.10,.012,v);return mix(mix(dye,vec3(v),.34)*1.28,mix(dye,vec3(v)*vec3(1.06,1.,.93),.52)*2.45+vec3(.0170,.0135,.0104),dark_);}
+ vec3 mouse(vec3 dye){float v=dot(dye,vec3(.30,.58,.12)),dark_=smoothstep(.10,.012,v);return mix(mix(dye,vec3(v)*vec3(1.05,1.,.90),.34)*1.28,mix(dye,vec3(v)*vec3(1.10,1.,.82),.50)*2.45+vec3(.0170,.0137,.0092),dark_);}
 `
 // The piece of the coat's shader, in the middle of theirs: R is the place on the standing
 // horse, px how much of it a pixel sees, dye the colour so far.

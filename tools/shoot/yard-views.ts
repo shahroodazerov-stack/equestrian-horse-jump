@@ -6,6 +6,7 @@ import type {Loose} from '../../web/yard/loose'
 import type {Horse} from '../../content/wardrobe'
 import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
 import {thing,loadThings} from '../../web/yard/barn/things'
+import {loadOwnHands} from '../../web/people/hand-own'
 import type {Manner} from '../../web/yard/hands'
 import {groom,type Groom} from '../../web/yard/barn/groom'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
@@ -21,7 +22,7 @@ export async function fixed(set:Stage){
  // From the frame of the horse into the barn.
  const world=(p:T.Vector3)=>p.applyAxisAngle(V(0,1,0),h)
  let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
- await loadThings()
+ await Promise.all([loadThings(),loadOwnHands()])
  const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}

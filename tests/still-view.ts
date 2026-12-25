@@ -10,7 +10,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const none=()=>{},gl={fenceSync:()=>({}),flush:none,deleteSync:none,clientWaitSync:()=>1,CONDITION_SATISFIED:1,ALREADY_SIGNALED:2,WAIT_FAILED:3,SYNC_GPU_COMMANDS_COMPLETE:0,isContextLost:()=>false}
  canvas.style.background=still?`#3b4a34 url(${still}) 50%/cover`:'#5d6b4a'
  const board=document.createElement('canvas') // The tests read the clock of the arena here.
- const root={visible:true},log={draws:0,prepared:[] as string[],cam:0,shot:{} as object,spot:undefined as object|undefined}
+ const root={visible:true,userData:{}},log={draws:0,prepared:[] as string[],cam:0,shot:{} as object,spot:undefined as object|undefined}
  let course:Course,scale=1
  Object.assign(window,{still:log})
  const view={

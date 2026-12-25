@@ -1,4 +1,4 @@
-"""How the three faces move. From the movements of MakeHuman (faceunits, CC0) to a small
+"""How the faces of the riders move. From the movements of the scanned heads (scan.py) to a small
 file beside each model: public/rider/NAME-face.bin.
 
   python3 tools/assets/people/face.py /opt/mh/data public/rider [0 1 2]
@@ -20,15 +20,15 @@ from human import Library
 SHAPES = [
     ('browDownL', dict(browDownLeft=1)), ('browDownR', dict(browDownRight=1)),
     ('browIn', dict(browInnerUp=1)), ('browOut', dict(browOuterUpLeft=1, browOuterUpRight=1)),
-    ('cheekL', dict(cheekSquintLeft=.8, eyeSquintLeft=.8)), ('cheekR', dict(cheekSquintRight=.8, eyeSquintRight=.8)),
+    ('cheekL', dict(cheekSquintLeft=.5, eyeSquintLeft=.62)), ('cheekR', dict(cheekSquintRight=.5, eyeSquintRight=.62)),
     ('wide', dict(eyeWideLeft=1, eyeWideRight=1)),
-    ('smileL', dict(mouthSmileLeft=1, mouthDimpleLeft=.25)), ('smileR', dict(mouthSmileRight=1, mouthDimpleRight=.25)),
+    ('smileL', dict(mouthSmileLeft=1.3, mouthDimpleLeft=.25)), ('smileR', dict(mouthSmileRight=1.3, mouthDimpleRight=.25)),
     ('jaw', dict(jawOpen=1)), ('press', dict(mouthPressLeft=.6, mouthPressRight=.6, mouthRollLower=.5, mouthRollUpper=.35)),
     ('down', dict(mouthFrownLeft=1, mouthFrownRight=1)),
     ('noseL', dict(noseSneerLeft=.7, mouthUpperUpLeft=.8)), ('noseR', dict(noseSneerRight=.7, mouthUpperUpRight=.8)),
-    ('blow', dict(mouthFunnel=.7, mouthPucker=.25)),
+    ('blow', dict(mouthFunnel=.5, mouthPucker=.35)),
     # What a smile that one cannot help adds: the upper teeth come free and the lips draw wide.
-    ('grin', dict(mouthUpperUpLeft=1.15, mouthUpperUpRight=1.15, mouthStretchLeft=.25, mouthStretchRight=.25, mouthLowerDownLeft=.12, mouthLowerDownRight=.12))]
+    ('grin', dict(mouthUpperUpLeft=.42, mouthUpperUpRight=.42, mouthStretchLeft=.12, mouthStretchRight=.12, mouthLowerDownLeft=.34, mouthLowerDownRight=.34))]
 KIND = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 TOP = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}
 
@@ -85,7 +85,7 @@ def bake(lib, which, out, data):
     dist, near = cKDTree(skin['POSITION']).query(hair['POSITION'][root], k=4); w = 1 / np.maximum(dist, 2e-4) ** 2; w /= w.sum(1, keepdims=True)
     # Teeth and tongue hang on the bones and not on the skin: the figure's own say where they go.
     inside = np.flatnonzero((skin['COLOR_0'][:, 3] > .15) & (skin['COLOR_0'][:, 3] < .5)); raw = h.raw
-    fitted = lambda: teeth(h, data, E)[0]; still, rows_, *_ = teeth(h, data, E); miss, tooth = cKDTree(still).query(at[inside] - E); print('   teeth and tongue', len(inside), 'off by', round(miss.max() * 1e3, 2) if len(inside) else '-', 'mm')
+    still, rows_, *_ = teeth(h, data, E); miss, tooth = cKDTree(still).query(at[inside] - E); print('   teeth and tongue', len(inside), 'off by', round(miss.max() * 1e3, 2) if len(inside) else '-', 'mm')
     # The row of teeth as seen from above. Lips that draw back slide round it and not through it.
     row_ = still[:rows_]; side_ = np.linspace(0, .030, 31); front_ = np.array([row_[abs(abs(row_[:, 2]) - z) < .0012, 0].max() if (abs(abs(row_[:, 2]) - z) < .0012).any() else -.05 for z in side_]); low_, high_ = row_[:, 1].min(), row_[:, 1].max()
     def arch(v0, v):
@@ -100,10 +100,16 @@ def bake(lib, which, out, data):
         for _ in range(14): s = .35 * s + .65 * (near_ @ s) / many_[:, None]
         return d + (s - d) * far_
     P, N = [], []; clear = round_the_eye(h, data)
+    # The strap stays where it is when the cheek swells. Beside it the skin may slide and sink but not come out, or it swallows the strap.
+    hide = g.get('hide'); tight = np.zeros(len(at)); outward = skin['NORMAL'] / np.maximum(np.linalg.norm(skin['NORMAL'], axis=1, keepdims=True), 1e-9)
+    if hide:
+        tight = np.clip((.030 - cKDTree(hide['POSITION']).query(skin['POSITION'])[0]) / .022, 0, 1); tight = tight * tight * (3 - 2 * tight); tight[inside] = 0
     for title, mix in SHAPES:
-        d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
+        if h.worn: d = h.worn.way(mix)
+        else: d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
         V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); V2 = arch(V1, V2) if title[:3] in ('smi', 'gri', 'nos', 'pre', 'dow') else V2; p = (V2 - V1)[own] @ M.T; n = (soft_(normals(V2, F1) - n0) * (.8 if title[:3] in ('smi', 'che', 'nos') else 1.))[own] @ M.T
-        h.raw = raw + sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); p[inside] = (fitted() - still)[tooth] @ M.T; n[inside] = 0; h.raw = raw
+        h.raw = raw + (0 if h.worn else sum(lib.target('faceunits/' + t) * a for t, a in mix.items())); p[inside] = (teeth(h, data, E, mix)[0] - still)[tooth] @ M.T; n[inside] = 0; h.raw = raw
+        if title not in ('jaw', 'press', 'blow'): p = p - outward * (np.maximum((p * outward).sum(1), 0) * tight)[:, None]
         # The skin follows only as far as it hangs on the head.
         P.append(np.vstack([p, (p[near] * w[..., None]).sum(1)])); N.append(np.vstack([n, np.zeros((nh, 3))]))
         if title == 'jaw':
@@ -114,7 +120,7 @@ def bake(lib, which, out, data):
     P, N = np.array(P), np.array(N); moves = np.linalg.norm(P, axis=2).max(0) > 1e-4; row = np.zeros(moves.sum() * 0 + len(moves), int); row[moves] = np.arange(moves.sum()) + 1      # row 0 stands still
     P, N = P[:, moves], N[:, moves]; ns = len(at); rows = np.concatenate([row[:ns], row[ns:][of]]).astype('<u2'); body, shapes = [], []
     for (title, _), p, n in zip(SHAPES, P, N):
-        on = np.flatnonzero((np.linalg.norm(p, axis=1) > 8e-5) | (np.linalg.norm(n, axis=1) > .035)); s = abs(p).max() / 32767
+        on = np.flatnonzero((np.linalg.norm(p, axis=1) > 1.6e-4) | (np.linalg.norm(n, axis=1) > .05)); s = abs(p).max() / 32767
         shapes.append(dict(name=title, count=len(on), scale=s)); body += [(on + 1).astype('<u2'), np.round(p[on] / s).astype('<i2').ravel(), np.round(np.clip(n[on], -1, 1) * 127).astype('i1').ravel()]
     head = json.dumps(dict(rows=int(moves.sum()) + 1, skin=ns, strand=len(parent), shapes=shapes), separators=(',', ':')).encode(); head += b' ' * (-(len(head) + 4) % 4)
     data = struct.pack('<I', len(head)) + head + rows.tobytes() + b''.join(b.tobytes() + b'\0' * (len(b.tobytes()) % 2) for b in body)

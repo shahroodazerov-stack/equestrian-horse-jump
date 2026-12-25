@@ -60,21 +60,23 @@ export type Trunk={pitch:number,height:number,neck:number,face:number,beat:numbe
 // From 25 on the hand, the leg and the weight add their share to the canter (aids.ts), so the wave itself is smaller there.
 export function trunkWave(phase:number,gaits:Gaits,loaded:number,astride:number,revision=25):Trunk{
  const walk=loaded*gaits.walk,trot=loaded*gaits.trot,canter=astride*gaits.canter,{gallop}=gaits
- const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,ridden=revision>=25,rock=ridden?.060+.050*gallop:.070+.045*gallop,nod=ridden?.062-.020*gallop:.070-.025*gallop
+ const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,ridden=revision>=25,far=revision<26?0:canter*gallop*cos(phase+.35),rock=ridden?.060+.050*gallop:.070+.045*gallop,nod=ridden?.062-.020*gallop:.070-.025*gallop
+ // far: at a gallop neck and head swing together, lowest over the forelegs, and the face opens as the neck goes down.
+ // The poll of Muybridge's racehorse goes up and down by 18 cm, his nose by 28.
  // .044 sin and .024 sin are the rocking and the rise of the riding core.
  return {
   pitch:walk*.062*cos(two-FORE)+trot*.015*cos(two-2.76)+canter*(rock*cos(phase-tip)-.044*Math.sin(phase-1.2)),
   height:-walk*.024*Math.sin(two),
-  neck:-walk*.182*cos(two-FORE)+trot*.050*cos(two-.45)+canter*nod*cos(phase-air),
+  neck:-walk*.182*cos(two-FORE)+trot*.050*cos(two-.45)+canter*nod*cos(phase-air)-.090*far,
   // The poll opens a little after the neck has gone down.
-  face:walk*.060*cos(two-FORE-1.05)+trot*.004*cos(two-.75)-canter*.082*(1-.35*gallop)*cos(phase-.70),
+  face:walk*.060*cos(two-FORE-1.05)+trot*.004*cos(two-.75)-canter*.082*(1-.35*gallop)*cos(phase-.70)+.120*far,
   beat:cos(phase-air)
  }
 }
 // What one horse adds to that by its own way of going (style-table.ts). high is how far the
 // core has the trunk above its middle height just now. A horse that jigs lands on every
 // single foot of the walk, four times a stride, and its head answers late.
-export function ownWave(phase:number,gaits:Gaits,on:number,high:number,{bounce,jig,tilt}:{bounce:number,jig:number,tilt:number}){
+export function ownWave(phase:number,gaits:Gaits,on:number,high:number,{bounce,jig,tilt,rock=1}:{bounce:number,jig:number,tilt:number,rock?:number}){
  const quick=on*gaits.walk*jig,four=4*phase
- return {height:on*(bounce-1)*(gaits.trot+gaits.canter)*high+quick*.011*cos(four-1.1),pitch:on*tilt+quick*.009*cos(four-2.2),neck:quick*.034*cos(four-.4)}
+ return {height:on*(bounce-1)*(gaits.trot+gaits.canter)*high+quick*.011*cos(four-1.1),pitch:on*tilt+quick*.009*cos(four-2.2)+on*gaits.canter*(rock-1)*.078*cos(phase-TIP+.45*gaits.gallop),neck:quick*.034*cos(four-.4)}
 }

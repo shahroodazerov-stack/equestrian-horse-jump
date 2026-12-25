@@ -13,6 +13,7 @@ import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import {breath} from './breath'
 import {box,type Box} from './door'
+import {eye as eyeOf} from './eye'
 import {grip} from './grip'
 import type {Hand} from './input'
 import {asleep,down,flat as prone,lie,square,wakes,type Rise} from './lying'
@@ -27,7 +28,7 @@ const {PI,sin,cos,exp,min,max,hypot}=Math,power=24,moon=1.25,bounce=.75
 const dark:Daylight={tone:[.020,.022,.032],pane:[.006,.009,.022],around:[.060,.070,.112],sun:[0,0,0],from:[0,1],lamp:.10}
 // Where it is in the box: metres to the right of the door and behind it, and
 // how it is turned. Lying it has its head towards you and its feet on your side.
-const spots={lies:{x:-.18,z:-2.20,turn:1.08},dozes:{x:.10,z:-2.02,turn:1.12},watches:{x:-.10,z:-2.42,turn:.78},sleeps:{x:-.18,z:-2.30,turn:1.12}} as const
+export const spots={lies:{x:-.18,z:-2.20,turn:1.08},dozes:{x:.10,z:-2.02,turn:1.12},watches:{x:-.10,z:-2.42,turn:.78},sleeps:{x:-.18,z:-2.30,turn:1.12}} as const
 export const feel={
  far:4.4,                     // seconds of walking from the door to its side
  hurry:[.55,1.25],            // how fast one goes at first, and after three seconds without a stop
@@ -53,14 +54,11 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
  for(const q of b.root.children)q.traverse(m=>{m.castShadow=false})
  l.material.specularIntensity*=.6;dull(l.mane,.10)
  const bed=bedding(o.finds,few);b.root.add(bed.root)
- const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
- // Fingers forward, palm to the coat, as on the flank of a mare in foal.
- const open=hand.root.children[0];for(const q of open.children)q.visible=false
- open.add(thing('palm'));open.position.set(0,.021,-.012);open.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(0,0,1),V(0,-1,0),V(1,0,0)))
+ const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few,cloth:'quilt'}),head=eyeOf(7),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
  const open_=1.35*metered(o.look)
  const s={t:0,came:0,pace:0,run:0,nerve:0,rise:-1,stood:lies?0:1,hand:0,laid:0,glare:0,breath:.4,shook:9,off:0,out:1,gone:false,chews:0,told:false,woke:sleeps?0:1}
  const said=new Set<RestSay>(),tell=(k:RestSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
- const face=V(),eye=V(),nose=V(),out=V(),ray=new T.Raycaster(),aim=V(),neck=V(),normal=V(0,1,0),shoulder=V(),elbow=V(),spare=V();let pose:ReturnType<Loose['pose']>|undefined,stamp=0,now={x:.1,y:lies?-.55:-.30}
+ const face=V(),eye=V(),nose=V(),out=V(),ray=new T.Raycaster(),aim=V(),neck=V(),normal=V(0,1,0),spare=V();let pose:ReturnType<Loose['pose']>|undefined,stamp=0,now={x:.1,y:lies?-.55:-.30}
  function view(w:number,h:number,still:boolean){
   const tall=clip((1.2-w/h)/.6),u=ease(s.came),n=still?0:s.t,sits=lies?ease((s.came-.62)/.38):0
   const door=b.at(mix(-.36,-.22,tall),1.55,mix(.16,.34,tall)),side=lies?b.at(mix(-.36,-.30,tall),mix(1.42,.93,sits),mix(-.62,-.50,tall)):b.at(mix(-.66,-.40,tall),1.56,mix(-.30,-.10,tall))
@@ -68,14 +66,14 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   if(pose&&u>0){spare.copy(face).lerp(lies?b.at(.0,.62,-1.55):b.at(.0,1.30,-1.6),mix(lies?.42:.34,.16,tall));lens.to.lerp(spare,u*.8);if(lies)lens.to.y+=.05*u}
   if(s.stood>0&&lies)lens.to.y+=.80*ease(s.stood)
   lens.fov=mix(mix(43,64,tall),mix(lies?49:46,66,tall),u)+(lies?11*ease(s.stood):5)
-  if(!still){lens.from.add(spare.set(.006*sin(n*.71),.005*sin(n*1.13+1),.006*sin(n*.57+2)));lens.from.y+=.012*sin(s.off*7.4)*clip(s.pace*2)}
+  void n
   lens.focus=pose?lens.from.distanceTo(face)+.10:undefined;lens.bright=open_
  }
  function tick(dt:number,h:Hand,w:number,H:number,still:boolean){
   s.t+=dt;s.shook+=dt;stamp++;s.out=clip(s.out+(s.gone?-dt/.14:dt/.3));aisle.intensity=moon*(1+.9*(1-s.out))
   // Whoever goes on without a stop goes faster and faster.
   const goes=h.down&&s.out>.5&&s.came<1;s.run=goes?s.run+dt:max(0,s.run-dt*2.5);const want=goes?mix(feel.hurry[0],feel.hurry[1],ease(s.run/3)):0;s.pace+=(want-s.pace)*min(1,dt*5);s.off+=s.pace*dt;s.came=clip(s.came+s.pace*dt/feel.far*1.4)
-  view(w,H,still);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  view(w,H,still);head.see(dt,lens,{...(s.hand>.02?{hand:neck}:{}),mind:s.hand*.35,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   // The torch goes where the hand points, and a hand is never quite still.
   const at_=h.on?h:{x:.1,y:lies?-.55:-.30};now.x+=(clip(at_.x,-.95,.95)-now.x)*min(1,dt*7);now.y+=(clip(at_.y,-.95,.95)-now.y)*min(1,dt*7)
   ray.setFromCamera(new T.Vector2(now.x+(still?0:.010*sin(s.t*1.3)),now.y+(still?0:.012*sin(s.t*1.7+1))),c);const d=ray.ray.direction,floor=d.y<-.02?(.12-lens.from.y)/d.y:9,far=min(floor,2.6);aim.copy(lens.from).addScaledVector(d,far)
@@ -109,9 +107,8 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   if(s.hand>.02){
    body.hit(ray.ray,stamp);neck.copy(body.carried(V(.72,1.52,.10))).applyMatrix4(pose.root);spare.copy(neck).sub(lens.from).normalize();const hit=body.hit(new T.Ray(lens.from.clone(),spare),stamp);if(hit){neck.copy(hit.at);normal.lerp(hit.normal,.3).normalize()}
    const u=ease(s.hand),stroke=.05*sin(s.t*1.5)*ease(s.laid/1.5);s.laid+=dt*Number(s.hand>.9);if(s.laid>.4){s.told=true;tell('hand')}
-   shoulder.set(.42,-.55,-.10).applyQuaternion(c.quaternion).add(lens.from);const p=neck.clone().add(b.out.clone().multiplyScalar(.30*(1-u))).add(V(0,-.25*(1-u)+stroke,0));elbow.set(.24,-.30,-.28).applyQuaternion(c.quaternion).add(lens.from)
-   hand.show(true);hand.lay(p,normal,elbow,shoulder,u,.05)
-  }else{hand.show(false);s.laid=0}
+   const p=neck.clone().add(b.out.clone().multiplyScalar(.30*(1-u))).add(V(0,-.25*(1-u)+stroke,0));hand.show(true);hand.lay(p,normal,u,{dt,hit:hit&&u>.9?hit:undefined})
+  }else{hand.show(false);hand.rest(dt);s.laid=0}
  }
  return {
   box:b,horse:l,torch,back,aisle,get state(){return s},get lens(){return lens},get pose(){return pose},bed,
@@ -128,7 +125,7 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
 }
 // The lens opens as far as the coat needs: a black horse by torch light is a hole
 // in the picture, and a grey one burns out.
-const metered=(h:Horse)=>{const c=coatOf(h.coat).coat,v=.2126*c[0]+.7152*c[1]+.0722*c[2];return clip(1.38*(.024/max(.004,v))**.34,.60,1.75)}
+export const metered=(h:Horse)=>{const c=coatOf(h.coat).coat,v=.2126*c[0]+.7152*c[1]+.0722*c[2];return clip(1.38*(.024/max(.004,v))**.34,.60,1.75)}
 // What a torch throws: a hot middle, a softer ring round it, and a wide weak light
 // out to an edge. That weak light is why one sees the rest of the horse.
 function beam(n=128){
@@ -136,7 +133,7 @@ function beam(n=128){
  const t=new T.DataTexture(p,n,n);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
 }
 // A lamp a step away from the eye makes black hair grey. Hair here shines less.
-function dull(root:T.Object3D,k:number){
+export function dull(root:T.Object3D,k:number){
  const seen=new Set<T.Material>();root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat() as T.Material[])seen.add(m)})
  for(const m of seen){
   const before=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
@@ -145,7 +142,7 @@ function dull(root:T.Object3D,k:number){
 }
 // Deep straw. It is banked up along the walls, and where a horse has lain down
 // it gives way under the weight and stands up round it.
-function bedding(finds:Finds,few:boolean){
+export function bedding(finds:Finds,few:boolean){
  const root=new T.Group(),spot=spots[finds],a=spot.turn-PI/2,ca=cos(a),sa=sin(a),lies=finds==='lies'||finds==='sleeps',r=rand(311)
  const grid=few?[56,48]:[132,112],g=new T.PlaneGeometry(4.02,3.42,grid[0],grid[1]).rotateX(-PI/2).translate(0,0,-1.76),p=g.attributes.position as T.BufferAttribute,n=p.count,uv=g.attributes.uv as T.BufferAttribute,flat=new Float32Array(n),pressed=new Float32Array(n),tone=new Float32Array(3*n)
  const h=(x:number,y:number)=>{const v=sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},noise=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return mix(mix(h(i,j),h(i+1,j),u),mix(h(i,j+1),h(i+1,j+1),u),v)}
