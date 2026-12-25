@@ -76,7 +76,9 @@ export function prepare(){
  next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who.name))join(next,k)
 }
 onRide({begin(){if(next)drop(next);next=undefined},leave(){queueMicrotask(()=>{if(next&&app.screen!=='honour'){drop(next);next=undefined}})}})
-const go=()=>{if(show&&show.at>.7)results()}
+// If a picture of it cannot be made, the clock of the show stands. The way out stays open.
+let opened=0
+const go=()=>{if(show&&(show.at>.7||performance.now()-opened>4000))results()}
 const press=(e:Event)=>{
  if(!show)return
  // Not the keys that belong to the computer: a picture of the screen is not a farewell.
@@ -96,7 +98,7 @@ function made(honour:Honour):Show{
 }
 function open(w:Show){
  const {honour,cuts}=w
- void shelf.warm();page('honour','results');show=w;w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
+ void shelf.warm();page('honour','results');show=w;opened=performance.now();w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
  if(!app.cfg.reduced&&!closing())shut(canvas,honour.class)
  ui.innerHTML=`<div class="honour"><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
