@@ -18,8 +18,8 @@ const grid=(p:T.BufferAttribute|T.InterleavedBufferAttribute,all:Iterable<number
  const cells=new Map<string,number[]>();for(const i of all){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>floor(v/CELL)).join();const c=cells.get(k);if(c)c.push(i);else cells.set(k,[i])}
  return function*(x:number,y:number,z:number,far:number){const n=Math.ceil(far/CELL),[a,b,c]=[x,y,z].map(v=>floor(v/CELL));for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(let k=-n;k<=n;k++)yield* cells.get(`${a+i},${b+j},${c+k}`)??[]}
 }
-// skin, what grows on it, and the part that holds the straps. face: the place between the eyes. Gives back how far the deepest point went in.
-export function pressCheeks(skin:G,strand:G|undefined,hide:G,face:P3){
+// skin, what grows on it, and the parts that hold the straps and their buckle. face: the place between the eyes. Gives back how far the deepest point went in.
+export function pressCheeks(skin:G,strand:G|undefined,hide:G,hard:G|undefined,face:P3){
  const p=skin.attributes.position,n=skin.attributes.normal,h=hide.attributes.position,c=hide.attributes.color,of=(q:typeof p,i:number)=>[q.getX(i)-face[0],q.getY(i)-face[1],q.getZ(i)] as const
  // The straps of the head are sewn leather above the shoulders. Glove and rein are in the same part.
  const strap:number[]=[],near:number[]=[];for(let i=0;i<h.count;i++)if(c.getW(i)>.6&&hypot(...of(h,i))<.20&&h.getY(i)>face[1]-.14)strap.push(i)
@@ -40,19 +40,27 @@ export function pressCheeks(skin:G,strand:G|undefined,hide:G,face:P3){
  const even=()=>{for(const t of twins.values())if(t.length>1){const m=t.reduce((s,i)=>s+went[i],0)/t.length;for(const i of t)went[i]=m}}
  even();const was=went.slice();for(const [i,s] of round){let m=0;for(const k of s)m+=was[k];went[i]=.5*was[i]+.5*m/max(1,s.size)};even()
  const flat=facing(skin,round);for(const i of near){const w=went[i];if(!w)continue;most=min(most,w);out.set([n.getX(i)*w,n.getY(i)*w,n.getZ(i)*w],3*i)}
- // What lies on the skin asks the corner next to it.
- const skinAt=grid(p,near),place=near.map(i=>[p.getX(i),p.getY(i),p.getZ(i)]),row=new Map(near.map((i,k)=>[i,k])),next=(x:number,y:number,z:number,far:number)=>{let d=far,best=-1;for(const i of skinAt(x,y,z,far)){const q=place[row.get(i)!],e=hypot(q[0]-x,q[1]-y,q[2]-z);if(e<d){d=e;best=i}}return best}
- const carried:[T.BufferAttribute|T.InterleavedBufferAttribute,number,number,boolean][]=[];for(const k of strap){const i=next(h.getX(k),h.getY(k),h.getZ(k),.012);if(i>=0)carried.push([h,k,i,true])}
- if(strand){const s=strand.attributes.position;for(let k=0;k<s.count;k++){if(hypot(...of(s,k))>.155)continue;const i=next(s.getX(k),s.getY(k),s.getZ(k),.007);if(i>=0&&went[i])carried.push([s,k,i,false])}}
- for(const [q,k,i,worn] of carried){
-  // The whole width of the strap goes in by the same, where its middle lies.
-  let w=went[i];if(worn){const [x,y,z]=[q.getX(k)-face[0],q.getY(k)-face[1],q.getZ(k)];w=-DEEP*.86*softness(x,y,z)}
-  q.setXYZ(k,q.getX(k)+n.getX(i)*w,q.getY(k)+n.getY(i)*w,q.getZ(k)+n.getZ(i)*w)}
+ // A hair asks the corner that it grows from.
+ const place=new Map(near.map(i=>[i,[p.getX(i),p.getY(i),p.getZ(i)]])),skinAt=grid(p,near)
+ if(strand){const s=strand.attributes.position;for(let k=0;k<s.count;k++){
+  if(hypot(...of(s,k))>.155)continue;const x=s.getX(k),y=s.getY(k),z=s.getZ(k);let d=.007,i=-1;for(const e of skinAt(x,y,z,d)){const q=place.get(e)!,l=hypot(q[0]-x,q[1]-y,q[2]-z);if(l<d){d=l;i=e}}
+  if(i>=0&&went[i])s.setXYZ(k,x+out[3*i],y+out[3*i+1],z+out[3*i+2])}
+  s.needsUpdate=true}
+ // Strap, buckle and what hangs on them go together: by the same over the whole width, where the cheek is that lies below. Asked in knots eight
+ // millimetres apart, and between those it is even, or a buckle bends.
+ const KNOT=.008,knots=new Map<string,readonly [number,number,number]>(),all=[...place.values()],knot=(a:number,b:number,c:number)=>{
+  const k=`${a},${b},${c}`,had=knots.get(k);if(had)return had
+  const x=a*KNOT,y=b*KNOT,z=c*KNOT;let least=1,u=0,v=0,w=0;for(let e=0;e<near.length;e++){const q=all[e],d=hypot(q[0]-x,q[1]-y,q[2]-z);least=min(least,d);if(d<.024){const t=Math.exp(-d*d/4.9e-5),i=near[e];u+=t*n.getX(i);v+=t*n.getY(i);w+=t*n.getZ(i)}}
+  const l=hypot(u,v,w),m=l&&-DEEP*.86*softness(x-face[0],y-face[1],z)*(1-smooth(.012,.024,least))/l,o=[u*m,v*m,w*m] as const;knots.set(k,o);return o}
+ const carry=(g:G,which:Iterable<number>)=>{const q=g.attributes.position;for(const i of which){
+  const c=[q.getX(i),q.getY(i),q.getZ(i)],b=c.map(v=>floor(v/KNOT)),t=c.map((v,k)=>v/KNOT-b[k]);for(let k=0;k<8;k++){const e=[k&1,k>>1&1,k>>2],o=knot(b[0]+e[0],b[1]+e[1],b[2]+e[2]),w=e.reduce((s,on,a)=>s*(on?t[a]:1-t[a]),1);for(let a=0;a<3;a++)c[a]+=w*o[a]}
+  q.setXYZ(i,c[0],c[1],c[2])}q.needsUpdate=true}
+ carry(hide,strap);if(hard)carry(hard,function*(){const q=hard.attributes.position;for(let i=0;i<q.count;i++)if(hypot(...of(q,i))<.20&&q.getY(i)<face[1]-.01&&q.getY(i)>face[1]-.14)yield i}())
  for(const i of near)if(went[i])p.setXYZ(i,p.getX(i)+out[3*i],p.getY(i)+out[3*i+1],p.getZ(i)+out[3*i+2])
  // The light turns by as much as the surface has.
  const now=facing(skin,round);for(const t of twins.values()){const a=[0,0,0];for(const i of t){const f=flat.get(i)!,g=now.get(i)!;for(let k=0;k<3;k++)a[k]+=g[k]-f[k]}
   for(const i of t){const v=[n.getX(i)+a[0]/t.length,n.getY(i)+a[1]/t.length,n.getZ(i)+a[2]/t.length],l=1/hypot(v[0],v[1],v[2]);n.setXYZ(i,v[0]*l,v[1]*l,v[2]*l)}}
- p.needsUpdate=n.needsUpdate=h.needsUpdate=true;if(strand)strand.attributes.position.needsUpdate=true
+ p.needsUpdate=n.needsUpdate=true
  return -most
 }
 // Which way the faces round each corner look, together.
