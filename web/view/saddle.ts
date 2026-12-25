@@ -34,7 +34,7 @@ export const seat={
  hands:{at:.86,from:.08,most:.46,rate:30},
  // And neither his shoulders nor his belt, `belt` metres ahead of the hip and above it, ever come into it: `below` is their place,
  // 1 the lower edge, `soft` the metres before that in which it begins, `far` the metres that the lens goes forward for it at the most.
- own:{below:1.08,soft:.04,far:.8,rate:28,belt:[.09,.16]},
+ own:{below:1.08,soft:.04,far:.8,rate:28,belt:[.04,.15]},
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},
