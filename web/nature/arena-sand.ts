@@ -74,9 +74,10 @@ export function layout(c:Course,bed:Bed){
     const dx=x-g.p[0]-g.d[0]*g.l*.5,dz=z+g.p[1]+g.d[1]*g.l*.5,r2=(dx*dx+dz*dz)/27
     if(r2<5)aside-=.62*(dx*rake.x+dz*rake.z)*Math.exp(-r2)
    }
-   // The water cart has gone around along the rail last.
+   // The water cart has gone around along the rail last. Before an evening under lamps it
+   // waters the whole ring, and only the ridden lines have begun to dry.
    const rail=court?9:Math.min(box.half-Math.abs(x),box.long-Math.abs(z-box.mid))+.7*field(x*.13+70,z*.13),lane=Math.max(0,Math.min(1,(rail-.5)/1.1,(5.6-rail)/1.6))
-   const damp=.44*lane+.5+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
+   const damp=.44*lane+.5+(bed.lamps?.30:0)+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
    let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
    if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn)}
    out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
@@ -437,6 +438,8 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
     float still=${near?'mix(1.,smoothstep(.008,.05,px),sandWin)':'smoothstep(3.,14.,reach)'}*(1.-.55*smoothstep(.10,.60,px));
     diffuseColor.rgb*=1.+(crumb-.5)*${near?'(.10+.12*worn)':'(.13+.34*worn)'}*still;
+    ${g.lamps?`// Sand that was watered at sunset is dark all through. White sand under white lamps is noon.
+    diffuseColor.rgb*=vec3(.70,.652,.605);`:''}
     sheen_=wet;
    }
    ${near?`diffuseColor.rgb*=mix(1.,.10+1.80*grainy,1.25);
