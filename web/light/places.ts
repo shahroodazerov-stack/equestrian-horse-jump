@@ -97,8 +97,9 @@ export const spots:Record<string,Spot>={
  // Eight in the evening in June, high thin cloud. The sun comes from behind on the left: the brick of both
  // towers glows, and long shadows run ahead over the ring. The paint of its sand is pink.
  stockholm:{plate:35,turn:42,sun:[-118,20],rig:s(5.4,[1.19,1,.74],1.0,1.48,.0005,{pale:-1}),clouds:false,row:'late',sand:[.675,.71,.705],mood:{open:1.08,sky:.90}},
- // Clear, and cloud over the hills.
- stgallen:{plate:14,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66],mood:{leaf:.30}},
+ // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
+ // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
+ stgallen:{plate:18,turn:-166,sun:[72,34],rig:s(5.8,[1.05,1,.93],1.0,1.36,.0002,{relief:1.2}),clouds:[.30,.62],damp:.2,mood:{leaf:.42,sky:.85,contrast:1.20}},
  // The sky of the old Dutch painters: a grey lid that ends over the horizon in a bright band, the mills
  // before it, and the sun in from the right on wet grass.
  rotterdam:{plate:39,turn:116,sun:[74,27],rig:s(5.0,[1.06,1,.90],1.20,1.40,.0007,{disc:false,relief:1.2}),clouds:[.40,.72],damp:.22,row:'broken',mood:{sky:.84}},
