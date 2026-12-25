@@ -19,8 +19,10 @@ export function living(hex:number,land?:string){
 export const swardLight=(sun:T.Vector3)=>{const up=sun.y/Math.max(1e-6,sun.length());return Math.min(1.1,.58*(.42*Math.sqrt(Math.max(0,1-up*up))+.45*up)/Math.max(up,.2)/CANOPY)}
 // Measured at Burghley, where near blades and far ground then have the same brightness.
 const CANOPY=.86
+// One meadow has one green. How far it lies between the two greens of its landscape, and how much further it goes towards
+// the pale one on dry crests: gold at Pratoni with green left in the hollows, a deep October green at Burghley.
+const leans:Record<string,readonly [number,number]>={bluegrass:[.30,.30],alps:[.38,.45],blossom:[.30,.35],jungle:[.34,.45],autumn:[.28,.40],heather:[.48,.55],lavender:[.70,1.15]}
 // Needs `noise` and `windHash`. q is x and z of the world, warp the answer of `bent`.
-const thirst:Record<string,number>={bluegrass:.30,alps:.40,blossom:.45,jungle:.55,autumn:.62,heather:.55}
 // `ride` and `field` are the names of the map of the track and of its place. With them the turf shows the wind.
 export const tussockShader=(land?:string,ride='chart',field='box')=>`
  // xyz three numbers of its own, w how far from its middle, in cells.
@@ -40,17 +42,19 @@ export const tussockShader=(land?:string,ride='chart',field='box')=>`
   for(int i=0;i<3;i++){float s=i==0?.045:i==1?.105:.21;vec2 c=crownAt(q+L*s,warp,share);dark=max(dark,smoothstep(-.012,.026,max(c.x*tall.x,c.y*tall.y)-h-s*te));}
   return 1.-dark;
  }
- // Dry places a stride wide, lush blue-green ones, and the dark tussocks.
+ // The green of the meadow at a place. It changes over tens of metres, with the swell of the land, the damp and the slope, and
+ // it is lightness that changes and hardly hue. Whatever is smaller than that is made of blades, never of colour.
+ float swellAt(vec2 q){return noise(q*.021+7.)*.50+noise(q*.049+19.)*.36+noise(q*.115+3.)*.14-.5;}
+ vec3 meadowAt(vec2 q,vec3 lush,vec3 dry,float tilt){float s=swellAt(q);return mix(lush,dry,clamp(${(leans[land??'']??[.40,.45])[0].toFixed(2)}+${(leans[land??'']??[.40,.45])[1].toFixed(2)}*s+.7*tilt,0.,1.))*(1.+.36*s)*vec3(.632,.638,.565);}
+ // Where forty horses went the grass is bruised and lies flat: the same green, paler, a ribbon and not a road.
+ float ribbonAt(vec2 q,float route){return smoothstep(1.80,.50,route+.60*(noise(q*.16+2.)-.5)+.40*(noise(q*2.7+8.)-.5));}
+ vec3 bruised(vec3 c,float k){return mix(c,mix(vec3(dot(c,vec3(.3,.6,.1))),c,.70)*vec3(1.34,1.26,1.08),.66*k);}
+ // A coarse tussock is the same grass, longer and fuller: a shade deeper, and no other colour.
  vec3 turfTone(vec2 q,vec3 c,float coarse){
-  float lum=dot(c,vec3(.3,.6,.1)),thirst=smoothstep(.47,.70,noise(q*.62+41.)*.52+noise(q*2.3+9.)*.48),lush=smoothstep(.50,.70,noise(q*.43+77.)*.6+noise(q*1.7+15.)*.4)*(1.-thirst);
-  c=mix(c,lum*vec3(1.50,1.11,.47),${(.52*(thirst[land??'']??1)).toFixed(3)}*thirst);c=mix(c,c*vec3(.72,.86,.90),.62*lush);
-${land==='bluegrass'?`  // A horse pasture: clover in dark mats, places where they stand and stamp, orchard grass gone to straw.
-  float mat_=smoothstep(.56,.64,noise(q*.31+120.)*.55+noise(q*1.15+33.)*.30+noise(q*4.7)*.15)*(1.-thirst),stamp=smoothstep(.60,.72,noise(q*.115+71.)*.62+noise(q*.63+19.)*.26+noise(q*3.1+5.)*.12),old_=smoothstep(.55,.68,noise(q*.052+15.)*.7+noise(q*.27+64.)*.3);
-  c=mix(c,lum*vec3(.74,1.10,.47)*(.66+.5*noise(q*17.)),.72*mat_);c=mix(c,lum*vec3(1.42,1.10,.54),.14*old_*(.4+.8*noise(q*1.4+2.)));c=mix(c,lum*vec3(1.20,1.02,.60)*.86,.26*stamp);
-  // Kentucky in August is watered every night. Its grass never goes brown: at most it goes grey.
+  c*=mix(vec3(1.),vec3(.80,.87,.86),.50*coarse);
+${land==='bluegrass'?`  // Kentucky in August is watered every night. Its grass never goes brown.
   c.r=mix(c.r,min(c.r,c.g*.60),.88);c.b=mix(c.b,max(c.b,c.g*.46),.9);
-`:''}  c*=mix(vec3(1.),${land==='bluegrass'?'vec3(.44,.62,.76)':'vec3(.58,.76,.84)'},.80*coarse);
-  // Long grass that a gust bows turns its undersides up, pale and a little grey. The mown ride hardly shows it, and near the lens it is left to the blades.
+`:''}  // Long grass that a gust bows turns its undersides up, pale and a little grey. The mown ride hardly shows it, and near the lens it is left to the blades.
   float off_=distance(cameraPosition.xz,q);if(off_>11.){float tall_=smoothstep(3.4,7.5,textureLod(${ride},(q-${field}.xy)/${field}.zw,0.).r*16.),rank=ranksAt(q,clock)*smoothstep(11.,30.,off_)*(.16+.84*tall_);float bright=dot(c,vec3(.3,.6,.1));c=mix(c,bright*vec3(1.36,1.40,.98),.48*rank)*(1.-.10*(1.-rank)*tall_*smoothstep(11.,30.,off_));}
   return c;
  }
