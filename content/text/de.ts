@@ -1718,6 +1718,7 @@ export default {
  "Winter":"Winter",
  "No further show is planned this season.":"In dieser Saison ist kein Turnier mehr geplant.",
  "On to week {0}":"Weiter zu Woche {0}",
+ "Into the winter":"In den Winter",
  "One week at home":"Eine Woche zu Hause",
  "Schooling":"Arbeit zu Hause",
  "Other shows":"Andere Turniere",

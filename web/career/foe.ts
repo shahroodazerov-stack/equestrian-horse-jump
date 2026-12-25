@@ -25,7 +25,9 @@ type Slots=Record<string,string|number|undefined>
 // Nobody says a digit.
 const words='nil one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),tens=['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety']
 const word=(n:number)=>words[n]??(n<100?tens[Math.floor(n/10)-2]+(n%10?'-'+words[n%10]:''):String(n))
-// The lines of a list come in turn, one for each time you meet, so none comes twice running.
+// The lines of a list come in turn, one for each show, so none comes twice running. By the number of meetings
+// the same one came back after two classes at the next show.
+const showsOf=(y:K.State)=>new Set(y.log.map(q=>q.s*100+q.w)).size
 function say(list:readonly string[]|undefined,slots:Slots,id:number,n:number):string{
  const able=(list??[]).map(t=>t.replace(/\{(\w+)\}/g,(whole,k:string)=>slots[k]===undefined?whole:String(slots[k]))).filter(t=>!t.includes('{'))
  return able.length?able[(Math.floor(dice('foe says',id)()*able.length)+n)%able.length].replace(/(^|[.!?] )([a-z])/g,(_,a:string,b:string)=>a+b.toUpperCase()):''
@@ -40,12 +42,12 @@ const goes=(y:K.State,t:K.Ticket,id:number)=>{const row=y.visit!.live!.rows.find
 export type Said={id:number,name:string,text:string}
 export function atGate(c:K.Career,t:K.Ticket):Said|undefined{
  const y=c.state!,f=rival(c,'en');if(!f||!t.stage||t.stage+1<t.cls.stages||y.world.riders.find(q=>q.id===f.id)?.cast||!goes(y,t,f.id))return
- const v=temperOf(f.id),met=f.you+f.they,old=y.foe!.last?.w===t.show.week&&y.foe!.last.p===t.show.place?y.foe!.before:y.foe!.last,key=old?endOf(old):'',stake=worthTo(c,t,f)
+ const v=temperOf(f.id),met=f.you+f.they,shows=showsOf(y),old=y.foe!.last?.w===t.show.week&&y.foe!.last.p===t.show.place?y.foe!.before:y.foe!.last,key=old?endOf(old):'',stake=worthTo(c,t,f)
  const slots:Slots={gap:old?.gap!==undefined?gap(old.gap):undefined,place:old&&cityName(places[old.p].city,'en'),horse:f.horse,you:word(f.you),they:word(f.they),n:word(f.form.length)}
  // On an ordinary day, with nothing left over from the last time, they often just nod.
  if(!key.includes('.')&&!['home','first'].includes(stake)&&dice('foe nods',y.seed,c.season,t.show.id,t.cls.name)()<.5)return
- const past=key?say(gate[v][key],slots,f.id,met):'',score=met>2?say(gate[v][f.you===f.they?'even':f.you>f.they?'lead.you':'lead.they'],slots,f.id,met):''
- const first=past||score,then=say(gate[v][stake],slots,f.id,met),both=[first,then].filter(Boolean).join(' '),text=both.length<=room?both:past||then;return text?{id:f.id,name:f.name,text}:undefined
+ const past=key?say(gate[v][key],slots,f.id,shows):'',score=met>2?say(gate[v][f.you===f.they?'even':f.you>f.they?'lead.you':'lead.they'],slots,f.id,shows):''
+ const first=past||score,then=say(gate[v][stake],slots,f.id,shows),both=[first,then].filter(Boolean).join(' '),text=both.length<=room?both:past||then;return text?{id:f.id,name:f.name,text}:undefined
 }
 // What a win would be to them. What is truest of this day comes first.
 function worthTo(c:K.Career,t:K.Ticket,f:Rival):string{
@@ -66,5 +68,5 @@ export function atNight(c:K.Career,s:Show):Said|undefined{
  const y=c.state!,f=rival(c,'en'),l=y.foe?.last;if(!f?.last||!l||l.p!==s.place||l.w!==s.week||y.world.riders.find(q=>q.id===f.id)?.cast)return
  const v=temperOf(f.id),k=endOf(f.last),slots:Slots={gap:f.last.gap!==undefined?gap(f.last.gap):undefined,horse:f.horse,you:word(f.you),they:word(f.they)}
  if(!k.includes('.')&&dice('foe leaves',y.seed,c.season,s.id)()<.5)return
- const text=say(evening[v][f.you===f.they&&f.you>1&&!k.includes('.')?'even':k],slots,f.id,f.you+f.they);return text?{id:f.id,name:f.name,text}:undefined
+ const text=say(evening[v][f.you===f.they&&f.you>1&&!k.includes('.')?'even':k],slots,f.id,showsOf(y));return text?{id:f.id,name:f.name,text}:undefined
 }
