@@ -14,6 +14,7 @@ import {Face,bracket} from './joinery'
 import {boxes,herd,loft,schooling,strung,tables} from './far-end'
 import {cooler,downpipe,lot,washed} from './lived'
 import {bark,black,girder,leg,steel,transfer} from './newyork-quay'
+import {officers,storehouse} from './newyork-row'
 import {P,begin,fence,flight,words,type Work} from './parts'
 import type {Setting} from './places'
 import {paintBoard,sponsors} from './sponsors'
@@ -94,20 +95,31 @@ function house(k:Work,f:Face,g:House,low:boolean){
  const t=f.at(g.u0+3.2,0,-8);b.slab(W,t[0],g.h+.7,t[2],3,2.8,3.4,'b');for(let i=0;i<3;i++){const v=f.at(g.u0+7+i*3.1,0,-12);b.pipe(P.zinc(),[[v[0],g.h-.7,v[2]],[v[0],g.h+.7,v[2]]],.28,8);b.turn(P.zinc(),v[0],v[2],[[.5,g.h+.7],[.5,g.h+.8],[.05,g.h+1.15]],8)}
 }
 const crest=6.96
-// Tubes and planks before the brick. Strips of green net are laced to the rails of every
-// lift, sagging between the tubes. Some bays have lost theirs, and one hangs by a corner.
-function netted(f:Face,u0:number,u1:number,h:number,o:number,low:boolean){
- const {b}=f,d=1.05,n=round((u1-u0)/2.2),w=(u1-u0)/n,m=round(h/2),H=h/m,K=paint('zinc',0x9ba1a3),B=paint('timber',0x9c8159),C=paint('canvas',0x4c6b57),rail=(y:number,q:number,r=.024)=>b.pipe(K,[f.at(u0-.25,y,q),f.at(u1+.3*lot([y,q,2]),y,q)],r,low?3:5)
+// Tubes and planks before the brick. Four lifts carry a sheet of printed gauze on which the painter has drawn
+// what will be behind it one day. Above and beside it the men work in the open, and here and there somebody
+// has hung an old dust sheet.
+function netted(k:Work,f:Face,u0:number,u1:number,h:number,o:number,low:boolean){
+ const {b}=f,d=1.05,n=round((u1-u0)/2.2),w=(u1-u0)/n,m=round(h/2),H=h/m,K=paint('zinc',0x9ba1a3),B=paint('timber',0x9c8159),rail=(y:number,q:number,r=.024)=>b.pipe(K,[f.at(u0-.25,y,q),f.at(u1+.3*lot([y,q,2]),y,q)],r,low?3:5)
  for(let i=0;i<=n;i++)for(const q of [o,o+d])b.pipe(K,[f.at(u0+i*w,-.2,q),f.at(u0+i*w,h+.5+.6*lot([i,q,h]),q)],.027,low?4:6)
  for(let j=1;j<=m;j++){
   const y=j*H;rail(y,o+d);rail(y+1,o+d);if(!low){rail(y+.5,o+d);rail(y,o)}
   f.box(B,u0-.1,u1+.1,y-.05,y,o+.05,o+d-.08);if(!low)f.box(B,u0,u1,y,y+.16,o+d-.06,o+d-.03)
   for(let i=j%3;i<n;i+=3)b.pipe(K,[f.at(u0+(i+(j%2))*w,y-H,o+d+.04),f.at(u0+(i+1-(j%2))*w,y,o+d+.04)],.022,low?3:5)
-  for(let i=0;i<n;i++){const a=lot([i,j,h]),c=low?2:6;if(a<.17||j===m&&i>n-3)continue;const loose=i===2&&j===3,top=(t:number)=>y+1-.05*4*t*(1-t)-(loose?.8*t*t:0),foot=(t:number)=>y+.05+.06*sin(t*PI)*a-(loose?.45*t:0),z=(t:number,v:number)=>o+d+.05+.09*sin(PI*t)*sin(PI*(.15+v*.7))+.018*sin(t*19+i*2+j)
-   for(let k=0;k<c;k++)for(let v=0;v<2;v++){const t0=k/c,t1=(k+1)/c,at=(t:number,q:number)=>f.at(u0+(i+t)*w,foot(t)+(top(t)-foot(t))*q,z(t,q)),t=.72+.34*a+.16*sin((i+t0)*7+j*2)-(v?0:.1);washed(b,[t,t,t*(.94+.1*a)],()=>b.leaf(C,at(t0,v/2),at(t1,v/2),at(t1,v/2+.5),at(t0,v/2+.5),f.way(1,0)))}}
+  // A dust sheet: grey, tied at the top, and it ends where it ends.
+  for(const [q,t,l] of [[0,6,.9],[3,7,1.35],[4,2,.7]])if(t===j&&q<n&&!(low&&j%2))for(let k=0,c=low?2:7;k<c;k++){const at=(e:number,v:number)=>f.at(u0+(q+e)*w,y+1-v*(l+.25*sin(e*5+q)),o+d+.05+.10*v*sin(e*17+q)),z=.86+.2*sin(k*2.3+q);washed(b,[z,z*.99,z*.96],()=>b.leaf(paint('canvas',0xb9b4a4),at(k/c,1),at((k+1)/c,1),at((k+1)/c,0),at(k/c,0),f.way(1,0)))}
   // Bricks, sand and buckets wait where the men left off.
   if(!low&&j<m)for(let i=0;i<3;i++){const u=u0+1+(u1-u0-2.4)*lot([i,j,7]);f.box(paint(i?'brick':'render',i?0x8c4a38:0xb9ad97),u,u+.5+.5*lot([j,i,3]),y,y+.25+.35*lot([i,j,5]),o+.2,o+.65)}
  }
+ // The gauze. It is laced to the outer tubes, so its edges are pulled into small bows, and the wind has a belly in it.
+ const U0=u0+.25,U1=u1-2.7,V0=1.35,V1=10.6,p=k.print.face('gauze',560,600,(c,W,Q)=>{
+  c.fillStyle='#b9a58c';c.fillRect(0,0,W,Q);for(let y=0;y<Q-92;y+=7){c.fillStyle=y%14?'rgba(140,84,62,.62)':'rgba(128,72,54,.62)';c.fillRect(0,y,W,5.6)}
+  const X=(i:number)=>62+i*109;for(const y of [150,322]){for(let i=0;i<5;i++){const x=X(i);c.fillStyle='#d8c9ab';c.beginPath();c.ellipse(x,y-52,39,27,0,PI,0);c.fill();c.fillRect(x-39,y+76,78,9);c.fillStyle='#3d4a50';c.beginPath();c.ellipse(x,y-50,31,20,0,PI,0);c.fill();c.fillRect(x-31,y-50,62,125);c.strokeStyle='#d9d2c0';c.lineWidth=2.4;for(const e of [-10,10]){c.beginPath();c.moveTo(x+e,y-64);c.lineTo(x+e,y+75);c.stroke()}for(let q=0;q<5;q++){c.beginPath();c.moveTo(x-31,y-46+q*26);c.lineTo(x+31,y-46+q*26);c.stroke()}}c.fillStyle='#cbbb9c';c.fillRect(0,y+100,W,11)}
+  c.fillStyle='#d3c4a5';c.fillRect(0,0,W,34);c.fillStyle='#8f7f66';for(let i=0;i<30;i++)c.fillRect(6+i*18.8,34,8,17);c.fillStyle='rgba(60,40,30,.25)';c.fillRect(0,51,W,7)
+  c.fillStyle='#ece5d3';c.fillRect(0,Q-92,W,92);c.fillStyle='#27384a';c.textAlign='left';c.textBaseline='middle';c.font='800 44px "Barlow Condensed",sans-serif';c.fillText('THE TOMPKINS STORES, 1884',20,Q-62,W-40);c.font='500 25px "Barlow Condensed",sans-serif';c.fillText('Brick and iron under repair until spring.  Morrow & Pike, masons',20,Q-24,W-40)
+  // Folds from the roll, dust along the foot, eyelets.
+  for(const x of [140,281,419]){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,0,3,Q);c.fillStyle='rgba(0,0,0,.13)';c.fillRect(x+3,0,3,Q)}for(let i=0;i<900;i++){c.fillStyle=`rgba(210,200,180,${.05+.12*lot([i,3,1])})`;c.fillRect(lot([i,1,1])*W,Q*(1-lot([i,2,1])**2.2),4+26*lot([i,4,1]),1+3*lot([i,5,1]))}
+ }),c=low?3:10,q=low?2:8,at=(i:number,j:number)=>{const s=i/c,t=j/q;return f.at(U0+(U1-U0)*(s+(s-.5)*(-.02*abs(sin(t*PI*5)))),V0+(V1-V0)*(t+(t-.5)*(-.014*abs(sin(s*PI*4)))),o+d+.09+.22*sin(PI*s)*sin(PI*t)+.05*sin(s*13+t*4)*sin(PI*t))}
+ for(let i=0;i<c;i++)for(let j=0;j<q;j++){const x=(v:number)=>p[0]+(p[2]-p[0])*v/c,z=(v:number)=>p[1]+(p[3]-p[1])*v/q;k.print.poly([at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)],[[x(i),z(j)],[x(i+1),z(j)],[x(i+1),z(j+1)],[x(i),z(j+1)]])}
 }
 const shade=(half:number)=>shelter([11.2,-10.3],[1.6,-3.3],wall,half,()=>11.4)
 function stand(m:Making){
@@ -115,7 +127,7 @@ function stand(m:Making){
  b.slab(P.concrete(),0,crest-.13,(wall-15.2)/2,2*half,.26,-wall-15.2,'',[1,0,0]);for(const s of [-1,1])endWall(k,s*half,s)
  for(const h of row)house(k,f,h,low)
  // The city makes them inspect the cornice every five years.
- netted(new Face(b,0,crest,wall),-36.4,-25.4,14.4,.9,low)
+ netted(k,new Face(b,0,crest,wall),-36.4,-25.4,14.4,.9,low)
  // Water for the upper floors, one tank to a roof.
  for(const [i,x,s] of [[0,-44,1.05],[1,-19,1.2],[2,3,1],[3,29,1.25],[3,18,.9],[4,50,1.05]])tank(b,x,row[i].h-.7,wall-7.5,s,low)
  // A dock roof of steel and ribbed sheet hangs from the brick on rods.
@@ -206,7 +218,7 @@ function pier(k:Work,x:number,z1:number,w:number,low:boolean){
 function slip(k:Work,x:number,z1:number,w:number,low:boolean){const {b}=k;b.slab(plank(),x,-.05,(quay+z1)/2,w,.3,quay-z1,'');for(const s of [-1,1])for(let z=quay;z>z1;z-=low?6:3)b.pipe(paint('timber',0x3d352c),[[x+s*(w/2+.15),level-1,z],[x+s*(w/2+.15),.8,z]],.22,6,.2,true);for(let i=0;i<6;i++){const z=quay-9-i*17;b.pipe(black(),[[x,0,z],[x,4.4,z]],.06,6);b.slab(paint('glass',0xf2efe2),x,4.55,z,.34,.4,.34)}}
 function tug(root:T.Group,x:number,z:number,yaw:number,low:boolean){const g=group(root,x,level,z);g.rotation.y=yaw;const b=new Body(),H=paint('steel',0x7a241f),C=paint('steel',0xe9ddbd);for(let i=0;i<8;i++)for(const e of [-1,1]){const q=(t:number):[number,number]=>[-9+18*t,3*(1-(2*t-1)**4*.8)],[a,c]=[q(i/8),q((i+1)/8)],h=1.5+1.1*(i/8)**2,j=1.5+1.1*((i+1)/8)**2,p:P3[]=[[a[0],-.5,e*a[1]*.8],[c[0],-.5,e*c[1]*.8],[c[0],j,e*c[1]],[a[0],h,e*a[1]]];b.quad(H,...(e>0?p:[p[1],p[0],p[3],p[2]]) as [P3,P3,P3,P3]);if(e>0)b.quad(paint('timber',0x6d5a45),[a[0],h-.1,a[1]],[c[0],j-.1,c[1]],[c[0],j-.1,-c[1]],[a[0],h-.1,-a[1]])}b.slab(C,1.5,2.8,0,8,2.4,3.6,'b');b.slab(C,3.2,5,0,3.4,2.2,3,'b');b.slab(paint('glass',0x26333a),3.2,5.3,0,3.5,.9,3.1,'tb');b.slab(H,3.2,6.2,0,3.9,.16,3.5);b.pipe(black(),[[-1,4,0],[-1,7.4,0]],.6,low?7:12);b.pipe(P.white(),[[2,6,0],[2,10,0]],.06,5);for(const e of [-1,1])for(const [u,v,o,w] of [[3.1,5.95,1.58,.5],[-.4,3.8,1.86,.35],[1.9,3.8,1.86,.35],[-5,2.6,1.2,.2]])lamp(g,u,v,e*o,w,.09,.08);lamp(g,2,10,0,.16,.16,.16);b.into(g);settle(g);for(const o of g.children)o.userData.noShadow=true}
 function build(m:Making){
- const {k,end}=begin(m,()=>1,501),land=group(m.sc);land.name='Harbour';viaduct(m,k,land);waterfront(m,k,land)
+ const {k,end}=begin(m,()=>1,501),land=group(m.sc);land.name='Harbour';viaduct(m,k,land);waterfront(m,k,land);officers(k,-34.6,92.4,PI-.05,m.low);storehouse(k,-7.6,93,PI+.07,m.low)
  // The board hangs in a frame of riveted steel.
  const {b}=k,S=steel(),{x,z}=board;for(const s of [-1,1]){leg(b,S,x+s*9.6,z-1,0,12.6,1,m.low)}girder(b,S,[x-10.2,12.4,z-1],[x+10.2,12.4,z-1],1.1,m.low);girder(b,S,[x-9.6,2.2,z-1],[x+9.6,2.2,z-1],.7,m.low);for(const s of [-1,1])bracket(b,S,[x+s*9.1,10.6,z-1],[x+s*6.9,12.4,z-1],.09);const p=k.print.face('gantry',900,72,(c,w,h)=>paintBoard(c,sponsors[2],w,h));k.print.board(x,12.95,z-.78,13,1.02,p)
  const root=end();root.name='Harbour works';return root
@@ -214,11 +226,18 @@ function build(m:Making){
 export const board={x:-34,y:.2,z:-67.5}
 
 // ---------------------------------------------------------------- skyline
-// The city itself is web/skyline/newyork.ts. Of the survey only the near shores are left.
-const town=(b:Building,far:boolean)=>far?undefined:b
+// The city itself is web/skyline/newyork.ts. Of the survey only the near shores are left. The two houses
+// behind the gate have been built by hand, see newyork-row.ts.
+// The avenue is kept clear of what the survey has there, and the other old houses get the brown of island brick.
+const clay=['#80513f','#8b6a53','#75503f','#947c63','#6d5245']
+const town=(b:Building,far:boolean)=>{const [x,z]=b.p;return far||z>85&&z<120&&abs(x)<50&&b.h>5||z>120&&z<330&&x>-45&&x<78&&b.h>9?undefined:z>60&&!b.c?{...b,c:clay[floor(lot([x,z,1])*5)]}:b}
+// The trees of the island are all of one age, and behind the gate they stood like a hedge. Storms have
+// thinned them: where the avenue, the dome and the chimneys are one sees out, and older ones are left in groups.
+const felled=(x:number,z:number)=>{if(z<62||hypot(x,z)>430)return z>545;const a=(atan2(x,-z)*180/PI+360)%360;return abs(a-172.6)<3.6||abs(a-189.5)<5.4||abs(a-153.6)<2.6||lot([x,z,3])<.40+.34*sin(a*.42+1)}
+const elders=([[161,118,16.5],[164.5,131,13],[158.6,146,18],[180.4,124,12],[182.6,141,16],[199.6,127,17.5],[202.4,118,12.5],[206,150,19],[211,131,14],[147,128,15],[143.6,150,18.5],[217.5,141,17]] as const).map(([a,d,h],i)=>({kind:(i%5===3?'pine':'olive') as 'pine'|'olive',x:d*sin(a*PI/180),z:-d*cos(a*PI/180),h,w:h*(.38+.2*lot([a,d,1])),yaw:i*1.7,tint:.72+.4*lot([a,d,2])}))
 export const newyork:Setting={
  roofs:{1:{build:stand,way:'brick',open:shade,full:.8}},build,
  fair:{open:[false,false,true,false],clear:[640,42,30,24],halls:2,shops:1,boxes:1,rows:[],cameras:[[51.8,68.5,0]]},
- land:{keep:(x,z,h)=>z>-63&&!(h>20&&x<-130&&x>-160&&z>80&&z<110)&&!(x>45&&z<8&&x<420&&(h<1||h>9))&&!(x>45&&x<74&&z<64)&&!(x<-44&&x>-84&&abs(z)<66),town,quay,city,mark:m=>m.k==='freedom'?undefined:m,
-  plants:[...[[-23,-81.5,8.5],[5.2,-81.2,9],[33,-80.8,7.6],[66,-83,9.5]].map(([x,z,h],i)=>({kind:'olive' as const,x,z,h,w:h*.62,yaw:i*2.1,tint:.95+.1*(i%3),up:.3})),...Array.from({length:4},(_,i)=>({kind:'olive' as const,x:80+4*sin(i*3),z:14+i*15,h:12+3*sin(i*7),w:5.4,yaw:i,tint:.9+.2*sin(i*5)}))]}
+ land:{keep:(x,z,h)=>z>-63&&(h>0||!felled(x,z))&&!(h>20&&x<-130&&x>-160&&z>80&&z<110)&&!(x>45&&z<8&&x<420&&(h<1||h>9))&&!(x>45&&x<74&&z<64)&&!(x<-44&&x>-84&&abs(z)<66),town,quay,city,mark:m=>m.k==='freedom'?undefined:m,
+  plants:[...elders,...[[-23,-81.5,8.5],[5.2,-81.2,9],[33,-80.8,7.6],[66,-83,9.5]].map(([x,z,h],i)=>({kind:'olive' as const,x,z,h,w:h*.62,yaw:i*2.1,tint:.95+.1*(i%3),up:.3})),...Array.from({length:4},(_,i)=>({kind:'olive' as const,x:80+4*sin(i*3),z:14+i*15,h:12+3*sin(i*7),w:5.4,yaw:i,tint:.9+.2*sin(i*5)}))]}
 }

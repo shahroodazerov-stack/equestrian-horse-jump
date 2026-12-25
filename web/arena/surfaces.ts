@@ -43,10 +43,12 @@ const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look)
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
 // often a window has a flower box, washing, a cooler or a dish beside it.
-export type Habit={age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],low:boolean}
-export const habit:Habit={age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
-const worn={value:.7}
-export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age}
+// Seen from the far end of the ring a wall lives by its unevenness, its courses and the shade in its
+// windows. body says how much of that a place gets: 1, or 0 in the two halls, which are looked at from near.
+export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],low:boolean}
+export const habit:Habit={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
+const worn={value:.7},body={value:1}
+export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body}
 
 // ---------------------------------------------------------------- the array
 // Until the pictures are here every layer is flat, as bright as the mean of the pictures.
@@ -64,10 +66,12 @@ export function loadSurfaces(){
 
 // ---------------------------------------------------------------- the material
 const list=(v:number[])=>`float[${v.length}](${v.map(x=>x.toFixed(3)).join(',')})`
+const masses=(k:string)=>(['render','brick','stone','concrete'] as Finish[]).map(n=>k+'=='+names.indexOf(n)).join('||')
 function made(low:boolean){
  const m=new T.MeshStandardMaterial({roughness:.6,side:T.FrontSide})
  m.name=low?'Structure, plain':'Structure'
  m.onBeforeCompile=s=>{
+  s.uniforms.body_=body
   if(!low){s.uniforms.old_=worn;s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
   // Only seats carry dim. Read without a buffer it would hold whatever another program left there.
   s.vertexShader=`attribute vec4 ink,lay;
@@ -77,24 +81,26 @@ function made(low:boolean){
    #define dim 0.
    #endif
    varying vec3 vInk;varying float vOpen,vUp;
-   ${low?'':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   ${low?'varying vec3 at_;varying float mass_;':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vInk=ink.rgb*ink.rgb;vOpen=lay.w*(1.-dim);vUp=normal.y;
-   ${low?'':`{
+   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=(${masses('k')})&&abs(normal.y)<.3?1.:0.;}`:`{
     vec3 size_=vec3(1.);
     #ifdef USE_INSTANCING
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     #endif
     at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}`}`)
-  s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;\n`+(low?'':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_;
+  s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;uniform float body_;
    float ha_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-   float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}
+   float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}\n`+(low?'varying vec3 at_;varying float mass_;\n':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_;
+   // The same noise with its slope: value, then how steep it is each way.
+   vec3 vd_(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=ha_(i),b=ha_(i+vec2(1.,0.)),c=ha_(i+vec2(0.,1.)),e=ha_(i+1.),k=a-b-c+e;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,d*(vec2(b-a,c-a)+k*u.yx));}
    const float tile_[${rows.length}]=${list(rows.map(r=>r.tile))};const float deep_[${rows.length}]=${list(rows.map(r=>r.deep))};const float metal_[${rows.length}]=${list(rows.map(r=>r.metal))};
    const float rain_[${rows.length}]=${list(rows.map(r=>r.rain))};const float tread_[${rows.length}]=${list(rows.map(r=>r.tread))};
    vec2 slope_;float rough_,met_;vec2 gx_,gy_;
    mat3 frame_(vec3 P,vec3 N,vec2 a,vec2 b){vec3 q0=dFdx(P),q1=dFdy(P),u=cross(q1,N),v=cross(N,q0),t=u*a.x+v*b.x,w=u*a.y+v*b.y;float d=max(dot(t,t),dot(w,w)),k=d==0.?0.:inversesqrt(d);return mat3(t*k,w*k,N);}\n`)
    +s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    diffuseColor.rgb*=vInk;
-   ${low?'':`{
+   ${low?`if(mass_>.5&&body_>0.){vec2 q=vec2(at_.x+at_.z*.83,at_.y);diffuseColor.rgb*=1.+body_*(.27*(va_(q*vec2(.62,.4))-.5)+.20*(va_(q*vec2(1.9,.8)+7.)-.5));}`:`{
     vec3 n=normalize(out_),a=dot(lay_,lay_)>.1?normalize(lay_):vec3(1.,0.,0.),b1=normalize(cross(a,abs(a.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),b2=cross(a,b1),U,V;
     float up=n.y,flat_=smoothstep(.55,.8,abs(up));
     if(${rows.map((r,i)=>r.lie==='upright'?'kind_=='+i:'').filter(Boolean).join('||')}){
@@ -122,6 +128,18 @@ function made(low:boolean){
     float dirt=clamp(rain*(.55+.45*(1.-vOpen))+worn*.75+hem,0.,1.);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.40,.34)+vec3(.008,.007,.005),dirt*.62);
     rough_=mix(rough_,.92,dirt*.6);met_*=1.-.6*dirt;
+    vec2 seat_=uv*tile_[kind_];float reach_=max(length(px),length(py));
+    if(body_>0.&&flat_<.5&&(${masses('kind_')})){
+     // Built by hand: no wall is flat over four metres, nor over one. Hollows keep the dust, humps the sun.
+     vec3 w1=vd_(seat_*vec2(.24,.31)+3.),w2=vd_(seat_*vec2(.83,.71)+w1.x*1.7),w3=vd_(seat_*2.6);float q3=1.-smoothstep(.06,.24,reach_);
+     float rough3=kind_==${names.indexOf('render')}?1.:.62;slope_-=body_*rough3*(.085*w1.yz+.105*w2.yz+.075*q3*w3.yz);
+     diffuseColor.rgb*=1.+body_*rough3*(.22*(w1.x-.5)+.23*(w2.x-.5)+.16*q3*(w3.x-.5));
+    }
+    if(body_>0.&&kind_==${names.indexOf('glass')}&&flat_<.5){
+     // Old panes hang a little askew, so each shows another piece of the sky.
+     vec3 w=vd_(seat_*vec2(2.1,1.3)+lay_.xy*40.);slope_=body_*((lay_.xz-.5)*vec2(.10,.16)+.016*w.yz);rough_=.07;
+     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.92,1.,1.07),vec3(1.5,1.12,.74),step(.80,lay_.y)),.8*body_);
+    }
     float fine_=1.-smoothstep(.25,.9,max(length(px),length(py))*8.),slope_up=smoothstep(.2,.34,up)*(1.-smoothstep(.93,.985,up));
     bool wall_=kind_==${names.indexOf('render')}||kind_==${names.indexOf('brick')}||kind_==${names.indexOf('stone')}||kind_==${names.indexOf('concrete')};
     if(wall_&&flat_<.5&&abs(n.y)<.2){
@@ -142,7 +160,10 @@ function made(low:boolean){
       // Salt comes out of the joints.
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.52,.48),smoothstep(.66,.92,va_(vec2(way*.8+5.,at_.y*1.1)))*.17*old_*(.6+.8*va_(vec2(way*5.,at_.y*9.))));
      }else if(kind_==${names.indexOf('stone')}){
-      float row=floor(at_.y*2.),col=floor(way+.5*mod(row,2.)),one=ha_(vec2(col,row));diffuseColor.rgb*=1.+old_*(.12*(one-.5)+.10*step(.93,one)-.13*step(one,.05));
+      float row=floor(at_.y*2.),col=floor(way+.5*mod(row,2.)),one=ha_(vec2(col,row));float seen_=1.-smoothstep(.18,.5,reach_);diffuseColor.rgb*=1.+old_*((.12+.16*body_*seen_)*(one-.5)+.10*step(.93,one)-.13*step(one,.05));
+      // Each block was dressed by another hand and sits a little proud or deep. The joint under it is in shade.
+      vec2 in_=fract(vec2(way+.5*mod(row,2.),at_.y*2.)),dw_=max(fwidth(vec2(way,at_.y*2.)),1e-4);slope_+=body_*seen_*(vec2(one,ha_(vec2(row,col+9.)))-.5)*.16;
+      diffuseColor.rgb*=1.-body_*seen_*.34*max(1.-smoothstep(.0,.045+dw_.y,in_.y),.8*(1.-smoothstep(.0,.022+dw_.x,in_.x)))*(.45+.55*one);
      }
     }
     // Roofs: each tile its own tone, moss and lichen where the sun does not dry them.
@@ -160,6 +181,8 @@ function made(low:boolean){
     }}`}`)
   if(!low)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rough_,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=met_;')
    .replace('#include <normal_fragment_maps>',`{vec2 t=slope_;float z=sqrt(max(.05,1.-dot(t,t)));mat3 f=frame_(-vViewPosition,normal,gx_,gy_);normal=normalize(f*vec3(t*faceDirection,z));}`)
+   // A window is two sheets of glass: it gives back three times what paint does.
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n   if(kind_==${names.indexOf('glass')})material.specularColor=mix(material.specularColor,vec3(.075),body_);`)
    // Sun on the far side of a cloth comes through it, warmed by the weave.
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0

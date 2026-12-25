@@ -1,12 +1,18 @@
 // Towers, porticos and roofs beside the first arenas, drawn after the real
 // ones at their true size. landmarks.ts sets them on the survey.
 import * as T from 'three'
+import {Body} from './arena/body'
+import {Face} from './arena/joinery'
+import {downpipe,flowers,lot,shutters} from './arena/lived'
+import {arches,sash} from './arena/masonry'
+import {habit,paint,settle,type Finish} from './arena/surfaces'
 import {V,bake,box,canvasTexture,group,rand,rod} from './mesh'
 
 const {PI,sin,cos,min,max,hypot,atan2,floor,sqrt}=Math
 type Paint=(m:T.MeshStandardMaterial)=>T.MeshStandardMaterial
 const shape=(p:number[][],f:number[][],m:T.Material)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3));g.setIndex(f.flat());const flat=g.toNonIndexed();flat.computeVertexNormals();const o=new T.Mesh(flat,m);o.castShadow=o.receiveShadow=true;return o}
-const close=(g:T.Group)=>{bake(g,true,80);for(const o of g.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true}
+// made says what the colours of a building are made of (arena/surfaces.ts). Without it everything counts as painted steel.
+const close=(g:T.Group,made?:Record<number,Finish>)=>{if(made)settle(g,{cell:80,made});else bake(g,true,80);for(const o of g.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true}
 // A clock with stone or painted face, twelve marks and two hands.
 function dial(face:string,ink:string,ring:string){
  return canvasTexture(256,256,c=>{
@@ -23,14 +29,21 @@ function clocks(root:T.Object3D,map:T.Texture,r:number,y:number,half:number,nigh
 // Calgary. Plaster and dark timber, a video board across the shaft, clocks
 // under four gables and a steep red roof.
 export function clockTower(root:T.Object3D,night:boolean){
- const g=group(root),cream=0xeee5cf,oak=0x54392a,green=0x93382d,stone=0xa79c88
+ const g=group(root),cream=0xeee5cf,oak=0x54392a,green=0x93382d,stone=0xa79c88,b=new Body(),pale=paint('render',cream),trim=paint('timber',0xf3eddd),pane=paint('glass',0x2d3b42),leaf=paint('timber',0x35513f),brass=paint('zinc',0xb99a52),rough=paint('stone',0x8f8470)
+ // Between the beams the plaster was done storey by storey, in other summers. Rooms look out of it, some with a light on.
+ for(let i=0;i<4;i++){const a=i*PI/2,f=new Face(b,5.3*sin(a),0,5.3*cos(a),a),d=new Face(b,6.2*sin(a),0,6.2*cos(a),a)
+  for(const [y0,y1] of [[4.5,8],[8.4,12.2],[12.6,16.6],[17,21.4],[21.8,26.6]]){const t=.9+.16*lot([i,y0,2]);b.hue=[t,t*.99,t*.965];f.sheet(pale,-5.25,y0,5.25,y1,.012);b.hue=undefined}
+  for(const [x,y,w,h] of [[-3.75,5.2,.9,1.7],[-1.25,9.1,1.45,2.35],[1.25,9.1,1.45,2.35],[-1.25,13.4,1.45,2.35],[1.25,13.4,1.45,2.35],[3.8,17.7,.95,1.8],[-3.8,22.6,.95,1.9]] as [number,number,number,number][]){const r=lot([i,x,y]);if(w<1&&r<.3)continue;sash(f,x,y,w,h,.02,trim,pane,habit.low,2,3,.11);if(w>1){shutters(f,x,y,w*.92,h,leaf,.15);if(r<.72)flowers(f,x,y-.32,w*.95,.16,r)}}
+  // The foot is field stone. A door on each side, one of them never opened, a lantern beside it.
+  d.sheet(rough,-6.2,0,6.2,4,.02);arches(new Face(b,...d.at(0,0,.3),a),rough,{u0:-2.6,u1:2.6,n:1,v0:0,v1:3.95,w:2.7,spring:2.1,rise:.85,deep:.26,trim:paint('stone',0xc2b59b),low:habit.low});d.box(paint('timber',i===2?0x5f6a60:0x5a3a28),-1.36,1.36,0,3.3,.02,.06,'k');for(let q=0;q<5;q++)d.box(paint('timber',0x3d271a),-1.2+q*.6-.025,-1.2+q*.6+.025,0,3.2,.06,.09,'k');d.box(brass,.2,.32,1.05,1.35,.08,.2,'k')
+  const p=d.at(2.25,2.5,.62);b.bar(paint('steel',0x23282a),d.at(2.25,2.95,0),d.at(2.25,2.95,.66),.05,.05);b.turn(paint('glass',0xffd79a),p[0],p[2],[[.09,p[1]],[.16,p[1]+.12],[.17,p[1]+.36],[.04,p[1]+.5]],6);if(i%2)downpipe(f,5.02,4.4,27.4,.1);else d.box(paint('stone',0xb7aa90),-2.6,2.6,0,.18,.3,1.5,'kb')}
+ b.into(g)
  box(g,stone,0,2,0,12.4,4,12.4);box(g,cream,0,14.5,0,10.6,25,10.6)
  for(let i=0;i<4;i++){
   const f=group(g);f.rotation.y=i*PI/2
   for(const x of [-5.1,-2.5,0,2.5,5.1])box(f,oak,x,14.5,5.33,.36,25,.14);for(const y of [4.3,8.2,12.4,16.8,21.6,26.8])box(f,oak,0,y,5.35,10.7,.42,.16)
   for(const [y,h] of [[4.4,3.7],[8.4,3.8],[12.6,4]])for(const s of [-1,1]){const o=box(f,oak,s*3.8,y+h/2,5.32,.26,hypot(2.5,h),.1);o.rotation.z=s*atan2(2.5,h)}
-  for(const y of [10.2,14.6])for(const x of [-1.25,1.25]){box(f,0x2d3b42,x,y,5.37,1.7,2.3,.1);box(f,0xf3eddd,x,y,5.44,.09,2.3,.06);box(f,0xf3eddd,x,y+.2,5.44,1.7,.09,.06)}
-  box(f,0x5a3a28,0,2,6.24,3.4,3.6,.12);box(f,oak,0,4.05,6.3,12.6,.3,.3)
+box(f,oak,0,4.05,6.3,12.6,.3,.3)
   // Balcony of flowers below each dial.
   box(f,oak,0,27.1,5.9,10.4,.24,1.5);for(const h of [.5,1])box(f,oak,0,27.1+h,6.55,10.4,.1,.1);for(let q=0;q<34;q++)box(f,q%3?0xc6313a:0x4a6d30,-5+q*.3,27.75+.16*sin(q*7),6.7,.28,.34,.3)
   // Gables hold the clocks.
@@ -43,7 +56,7 @@ export function clockTower(root:T.Object3D,night:boolean){
  rod(g,0xd9b45c,V(0,46.6,0),V(0,51,0),.12,.04,8);box(g,0xd9b45c,.6,50,0,1.7,.5,.05)
  // Steel arms carry the board in front of the shaft.
  for(const y of [18.6,24.4])for(const s of [-1,1]){rod(g,0x2c3133,V(s*4.6,y,5),V(s*7.6,y,7.2),.14,.14,8);box(g,0x2c3133,0,y,7.35,16.4,.24,.24)}
- close(g);clocks(root,dial('#fbf8ee','#20251f','#5a3a28'),2.5,31.9,5.62,night)
+ close(g,{[cream]:'render',[oak]:'timber',[green]:'sheet',[stone]:'stone',0xc6313a:'canvas',0x4a6d30:'canvas'});clocks(root,dial('#fbf8ee','#20251f','#5a3a28'),2.5,31.9,5.62,night)
 }
 // Versailles. The garden front of the palace at the end of the Grand Canal,
 // on its terrace above the long lawn and the clipped woods.
@@ -84,7 +97,7 @@ export function hospital(root:T.Object3D,paint:Paint){
  oct(7.6,16,23.4,brick);oct(8,23.2,24.2,stone);oct(7.4,24.2,29.2,copper,3.9);oct(4,29,30,stone);oct(3.1,30,35.6,stone);oct(3.7,35.4,36.1,stone);oct(3.2,36.1,38.6,lead,1);oct(.7,38.4,40,lead,.5)
  for(let i=0;i<8;i++){const a=i*PI/4;box(g,0x2f3d42,3.0*sin(a),32.6,-7+3.0*cos(a),1.2,3.6,.3).rotation.y=a;const b=a+PI/8;rod(g,stone,V(3.5*sin(b),30,-7+3.5*cos(b)),V(3.5*sin(b),35.5,-7+3.5*cos(b)),.3,.26,8);box(g,0x35444a,7.1*sin(a),20,-7+7.1*cos(a),2.1,4.2,.3).rotation.y=a}
  rod(g,0xd6b04e,V(0,39.8,-7),V(0,43,-7),.12,.05,6);const ball=new T.Mesh(new T.SphereGeometry(.55,12,8),m(0xd6b04e));ball.position.set(0,40.6,-7);g.add(ball)
- close(g);void paint
+ close(g,{[stone]:'stone',[brick]:'brick',[lead]:'zinc',[copper]:'zinc',0x6a7076:'stone',0x35444a:'glass',0x2f3d42:'glass',0x3c2c22:'timber'});void paint
 }
 // Battersea Power Station across the river: brick, two turbine halls and
 // four fluted white chimneys.

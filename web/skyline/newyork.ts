@@ -5,13 +5,13 @@
 import type {Plan} from './city'
 import {boxcrane,boxship,carry,ferryboat,helicopter,sloop,towed} from './harbour'
 import {inside,Kit,luck,part,Site} from './kit'
+import {onGrid,shore,south} from './newyork-south'
 import {bridge,onBridge,sag,span} from './river'
+import {banks,ground,polar,shoreAt} from './shore'
 import {flats,folded,glazed,granite,loft,plain,rising,slab,stepped,tall,type Look} from './towers'
 
 const {sin,cos,PI,hypot,round,floor,atan2}=Math
 type XZ=[number,number]
-export const polar=(deg:number,d:number):XZ=>[d*sin(deg*PI/180),-d*cos(deg*PI/180)]
-const ground=1.4
 // Where there is land. The river runs up on the right, under the bridge.
 export const land:Record<string,XZ[]>={
  city:[[-470,-1300],[-420,-980],[-340,-802],[-252,-722],[-84,-668],[52,-646],[196,-640],[322,-634],[420,-650],[540,-730],[700,-850],[800,-1010],[820,-1150],[560,-1290],[200,-1360]],
@@ -19,7 +19,7 @@ export const land:Record<string,XZ[]>={
  right:[[690,480],[690,120],[738,-60],[790,-190],[860,-330],[930,-520],[1010,-640],[1150,-760],[1330,-520],[1340,60],[1200,480]],
  // The terminal across the channel, a pier as long as a ship.
  yard:[[700,-70],[700,150],[474,158],[462,-66]],
- behind:[...Array.from({length:12},(_,i)=>polar(134+i*10.4,676+26*sin(i*2.1))),...Array.from({length:12},(_,i)=>polar(134+(11-i)*10.4,1330))]
+ behind:[...shore,...Array.from({length:12},(_,i)=>polar(130+(11-i)*10.8,1330))]
 }
 type Row=[kind:'stepped'|'flats'|'slab'|'granite'|'glazed'|'folded'|'rising'|'tall'|'plain',deg:number,d:number,W:number,D:number,H:number,yaw:number,more?:Partial<Look>]
 // The second row and those behind it. Heights rise and fall, no two neighbours are alike.
@@ -65,9 +65,6 @@ const lofts:[number,number,number,number,number,number,Partial<Look>?][]=[
  [236,24,24,24,0x86503d,0xc2b394],[265,26,24,42,0x9b644c,0x99876c,{crown:'house'}],[291,20,22,24,0xa9a294,0x6e6a60],[322,24,22,21,0xa67c5f,0x8a7b66]
 ]
 export const bridgeLine={a:[464,-524] as XZ,to:[236,-784] as XZ,wide:15}
-export function shoreAt(poly:XZ[],from:number,to:number,k:number):XZ{
- let l=0;const seg:number[]=[];for(let i=from;i<to;i++)seg.push(hypot(poly[i+1][0]-poly[i][0],poly[i+1][1]-poly[i][1]));const all=seg.reduce((a,b)=>a+b,0);k*=all;for(let i=0;i<seg.length;i++){if(l+seg[i]>=k||i===seg.length-1){const t=(k-l)/seg[i],a=poly[from+i],b=poly[from+i+1];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}l+=seg[i]}return poly[to]
-}
 export const plan:Plan=low=>{
  const k=new Kit(low),rect=(s:Site,W:number,D:number)=>s.foot([[-W/2,D/2],[W/2,D/2],[W/2,-D/2],[-W/2,-D/2]]),make={stepped,flats,slab,granite,glazed,folded,rising,tall,plain}
  // The nearest is drawn last: at this distance the depth of a picture has steps of a metre.
@@ -78,10 +75,7 @@ export const plan:Plan=low=>{
  // The other side of the river, and the far shore on the left. Low, brick, old.
  for(let i=0;i<16;i++){const [x,z]=shoreAt(land.right,0,6,(i+1.2)/17),l=hypot(x,z),q=1+(34+46*luck(i,5))/l;put('right '+i,x*q,z*q,atan2(-x,-z)*180/PI+16*(luck(i,6)-.5),24+14*luck(i,1),22,s=>plain(s,{W:24+14*luck(i,1),D:22,H:(i%5===2?54:18)+24*luck(i,2),seed:i*5+400,wall:[0x8a5442,0x9c6b52,0xa99478,0x74483a][i%4],low}))}
  for(let i=0;i<13;i++){const [x,z]=shoreAt(land.left,1,5,(i+.5)/13),l=hypot(x,z),q=1+(40+30*luck(i,5))/l;put('left '+i,x*q,z*q,atan2(-x,-z)*180/PI+20*(luck(i,6)-.5),26+12*luck(i,1),24,s=>plain(s,{W:26+12*luck(i,1),D:24,H:(i===4||i===7||i===10?92:26)+30*luck(i,2),seed:i*5+500,low,away:240}))}
- // Behind the gate.
- const south:Row[]=[['stepped',152,900,40,38,158,-34,{wall:0xc9b894,crown:'steps'}],['stepped',168,890,44,40,204,-20,{wall:0xb58a68,crown:'pyramid',flood:.8}],['slab',175.5,850,54,32,112,-8,{}],['stepped',183,866,40,38,166,4,{wall:0xa9775c,crown:'house'}],['glazed',190,930,34,32,176,12,{}],['stepped',197.5,872,46,42,226,16,{wall:0xd2c3a2,crown:'lantern',flood:.7}],['flats',205,836,44,20,74,22,{}],['granite',212,900,40,36,150,30,{}],['stepped',222,880,38,36,140,40,{wall:0xb58a68,crown:'temple'}]]
- for(const [i,[kind,deg,d,W,D,H,yaw,more]] of south.entries()){const [x,z]=polar(deg,d);put('south '+kind+i,x,z,180+yaw,W,D,s=>make[kind](s,{W,D,H,seed:i*13+205,low:true,...more}))}
- for(let i=0;i<34;i++){const deg=139+i*3.1,[x,z]=polar(deg,730+18*luck(i,1)+(i%3===0?300:0)),H=i%3===0?90+70*luck(i,2):20+36*luck(i,2);put('south '+i,x,z,-deg+10*(luck(i,6)-.5),24+8*luck(i,3),22,s=>plain(s,{W:24+8*luck(i,3),D:22,H,seed:i*5+600,low:true}))}
+ south(k,low,put);k.back=[45,275]
  quays(k,low);bridge(k,low);afloat(k,low)
  jobs.sort((a,b)=>b.far-a.far).forEach(j=>j.go())
  streets(k,low);return k
@@ -90,10 +84,7 @@ export const plan:Plan=low=>{
 // A wall of granite, piles before it, trees and lamps behind, piers and the ferry house.
 function quays(k:Kit,low:boolean){
  const s=new Site(k,0,0,0),stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
- for(const p of Object.values(land)){
-  const n=p.length;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];k.wall([[a[0],-2.4,a[1]],[b[0],-2.4,b[1]],[b[0],ground,b[1]],[a[0],ground,a[1]]],stone);k.wall([[b[0],-2.4,b[1]],[a[0],-2.4,a[1]],[a[0],ground,a[1]],[b[0],ground,b[1]]],stone)}
-  let cx=0,cz=0;for(const [x,z] of p){cx+=x/n;cz+=z/n}for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];k.wall([[a[0],ground,a[1]],[b[0],ground,b[1]],[cx,ground,cz]],stone,part.plain,0x4e4c48);k.wall([[b[0],ground,b[1]],[a[0],ground,a[1]],[cx,ground,cz]],stone,part.plain,0x4e4c48)}
- }
+ banks(k,Object.values(land),stone)
  // Trees of the promenade: crowns of five lumps, no two alike.
  const trees=low?18:74;for(let i=0;i<trees;i++){const [x,z]=shoreAt(land.city,2,8,(i+.2+.6*luck(i,1))/trees);if(luck(i,8)<.12||sin(i*.7)+sin(i*.23+1)<-.9||x>300&&x<420)continue;const h=5+7*luck(i,2)**1.4;for(let j=0;j<(low?2:5);j++){const a=j*2.4+i,r=(1.9+1.5*luck(i,j,3))*(h/9),u=x+(j?1.9*cos(a):0),w=z-9+(j?1.6*sin(a):0),y=ground+h*(.55+.28*luck(i,j,5));s.round(u,w,[[r*.35,y-r*.9],[r*.95,y-r*.3],[r,y+r*.2],[r*.55,y+r*.8],[.05,y+r]],low?5:7,stone,[0x39482a,0x43522e,0x4d5a30,0x35442c][(i+j)%4],part.leaf)}s.strut([x,ground,z-9],[x,ground+h*.6,z-9],.22,stone,0x2c2620)}
  // Piers with sheds, one a park with a lawn, and the ferry house with its slips.
@@ -116,9 +107,12 @@ function afloat(k:Kit,low:boolean){
 // ---------------------------------------------------------------- lamps and cars
 function streets(k:Kit,low:boolean){
  const add=(a:number[],b:number[],c:number[],power:number,phase:number,speed:number,life=0,size=1)=>k.lamps.push([...a,...b,...c.map(v=>v*power),phase,speed,life,size]),warm=[1,.70,.38],white=[1,.94,.82],red=[1,.10,.04]
- for(const [p,a,b,n] of [[land.city,1,11,low?34:92],[land.right,0,7,low?14:36],[land.left,1,5,low?8:20],[land.behind,0,11,low?20:50]] as const)for(let i=0;i<n;i++){const [x,z]=shoreAt(p,a,b,(i+.35*luck(i,1))/n),l=hypot(x,z),q=1+(5+3*luck(i,2))/l;if(luck(i,n,4)<.08)continue;add([x*q,ground+6.4,z*q],[x*q,ground+6.4,z*q],luck(i,3)<.8?warm:white,.9+.7*luck(i,5),luck(i,6),0)}
+ for(const [p,a,b,n] of [[land.city,1,11,low?34:92],[land.right,0,7,low?14:36],[land.left,1,5,low?8:20],[land.behind,0,9,low?20:50]] as const)for(let i=0;i<n;i++){const [x,z]=shoreAt(p,a,b,(i+.35*luck(i,1))/n),l=hypot(x,z),q=1+(5+3*luck(i,2))/l;if(luck(i,n,4)<.08)continue;add([x*q,ground+6.4,z*q],[x*q,ground+6.4,z*q],luck(i,3)<.8?warm:white,.9+.7*luck(i,5),luck(i,6),0)}
  // The road along the shore: white ahead, red behind.
  for(const [i,j] of [[2,3],[3,4],[4,5],[5,6],[6,7]])for(let c=0;c<(low?2:5);c++)for(const way of [0,1]){const a=land.city[i],b=land.city[j],o=way?20:26,A=[a[0],ground+1.2,a[1]-o],B=[b[0],ground+1.2,b[1]-o];add(way?A:B,way?B:A,way?red:white,way?.7:1.1,luck(i,c,way),11+4*luck(c,i,7),0,.7)}
+ // The avenue behind the gate: lamps on both sides, and the cars come towards the ring.
+ for(let i=0;i<(low?7:16);i++)for(const e of [-1,1]){const [x,z]=onGrid(e*13,590+i*(low?95:42)+9*luck(i,e,3));add([x,ground+7.5,z],[x,ground+7.5,z],warm,1.1+.5*luck(i,e),luck(i,e,2),0)}
+ for(let c=0;c<(low?3:9);c++)for(const e of [-1,1]){const a=onGrid(e*5,1290),b=onGrid(e*5,580);add([...(e<0?b:a).slice(0,1),ground+1.2,...(e<0?b:a).slice(1)],[...(e<0?a:b).slice(0,1),ground+1.2,...(e<0?a:b).slice(1)],e<0?red:white,e<0?.8:1.4,luck(c,e,9),12+4*luck(c,e),0,.8)}
  // Necklace and cars of the bridge.
  const {l,deck,top}=span,P=(u:number,y:number,o:number)=>onBridge(k,u,y,o)
  for(let u=-276;u<l+240;u+=low?21:10.5){const v=P(u,sag(u)+.9,13);add(v,v,[.92,.97,1],1.15,luck(round(u),1),0,0,.85)}

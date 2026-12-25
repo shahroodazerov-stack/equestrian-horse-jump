@@ -7,9 +7,11 @@ import {group} from '../mesh'
 import {Body,type P3} from './body'
 import {Face,courses,hip,membrane,plan,towers,type Tier} from './joinery'
 import {aired,ease,massif,range,ripple,sandstone,skins,wilds} from './sward'
+import {washed} from './lived'
+import {arches,statue} from './masonry'
 import {paint,settle} from './surfaces'
 
-const {sin,cos,PI,abs,floor,sqrt}=Math
+const {sin,cos,PI,abs,floor,max,sqrt}=Math
 const dice=(n:number)=>()=>(n=n*16807%2147483647)/2147483647
 // Nothing here is drawn while the rider looks the other way.
 const seen=(o:T.Object3D)=>o.traverse(q=>{q.frustumCulled=true})
@@ -90,29 +92,6 @@ export const town:Building[]=Array.from({length:120},(_,i)=>{
  return {k:1,h,b:0,y:-4.2+slope(u,v),r:i%4?0:2,c:['#f7f3e9','#efe6d3','#f9f7f0','#e9d3b2','#f3ede0'][i%5],rc:i%4?'#d9d0bf':'#b5694a',m:'',n:'',p:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].flatMap(([p,q])=>[x+c*p+s*q,z-s*p+c*q])}
 })
 
-// ---------------------------------------------------------------- Doha
-// A fort of coral stone and plaster with wind towers, washed by lamps at its
-// foot. The masts of the ring do not reach it, so its faces carry their light.
-export function fort(root:T.Object3D,night:boolean,low:boolean){
- const b=new Body(),M=paint('render',0xd9b98c),L=paint('glass',night?0xffc070:0x4b443a),P=[2,150] as const,f=new Face(b,P[0],0,P[1],PI)
- const crest=(g:Face,u0:number,u1:number,v:number,o:number)=>{const n=Math.round((u1-u0)/1.9);for(let i=0;i<n;i++){const u=u0+(i+.5)*(u1-u0)/n;g.box(M,u-.62,u+.62,v,v+.9,o-.6,o,'b');g.box(M,u-.32,u+.32,v+.9,v+1.6,o-.6,o,'b')}}
- const slit=(g:Face,u:number,v:number,w:number,h:number,o:number)=>{const n=low?4:8,p=[g.at(u+w/2,v,o),g.at(u+w/2,v+h-w/2,o),...Array.from({length:n-1},(_,i)=>{const t=(i+1)/n;return g.at(u+w/2-w*t,v+h-w/2+w*.75*sqrt(1-abs(2*t-1)**1.6),o)}),g.at(u-w/2,v+h-w/2,o),g.at(u-w/2,v,o)] as P3[];for(let i=1;i<p.length-1;i++)b.tri(L,p[0],p[i],p[i+1])}
- // A round or square tower that leans in. n sides.
- const tower=(u:number,o:number,r:number,h:number)=>{const c=f.at(u,0,o),n=low?12:24;b.turn(M,c[0],c[2],[[r*1.18,-7],[r,h],[r*1.1,h+.2],[r*1.1,h+1.4],[r*.98,h+1.4],[r*.98,h+.6],[0,h+.6]],n);for(let i=0;i<14;i++){const a=2*PI*i/14,g=new Face(b,c[0]+r*1.1*sin(a),0,c[2]+r*1.1*cos(a),a);g.box(M,-.5,.5,h+1.3,h+2.5,-.5,0,'b');if(i%2)slit(g,0,h*.62,.5,1.7,-.1)}}
- const wind=(u:number,o:number,w:number,h:number)=>{for(let a=0;a<4;a++){const c=f.at(u,0,o),g=new Face(b,c[0],0,c[2],PI+a*PI/2);g.box(M,-w,w,6,h,-w,w,'b');for(const e of [-.5,.5]){slit(g,e*w,h*.62,w*.62,h*.3,w+.03);g.box(M,e*w-w*.42,e*w+w*.42,h*.6,h*.62,w,w+.3,'k')}crest(g,-w,w,h,w)}}
- f.box(M,-74,74,-7,12.4,-26,0,'b');crest(f,-74,74,12.4,0);for(let i=0;i<22;i++){const u=-69+i*6.6;if(abs(u)<10)continue;f.box(M,u-2.6,u+2.6,10.6,11,0,.2,'k');slit(f,u,4.6,1.7,4.2,.04)}
- f.box(M,-9.5,9.5,-7,19,-20,2.6,'b');crest(f,-9.5,9.5,19,2.6);slit(f,0,0,6.4,9.4,2.66);for(const u of [-6.4,6.4])slit(f,u,11.4,1.8,4.4,2.66);for(const u of [-2.6,0,2.6])slit(f,u,12.6,1.5,3.6,2.66)
- for(const u of [-74,74])tower(u,-3,7.4,19.5);tower(-34,-16,5.6,17);wind(-52,-14,3.4,26);wind(26,-16,3.8,29);wind(48,-12,3,23.5);wind(-22,-18,3.2,24.5)
- // The minaret winds up to a lantern.
- {const c=f.at(66,0,-34),n=low?4:4,t=9;for(let i=0;i<t;i++){const w=5.4-.42*i;b.turn(M,c[0],c[2],[[w*1.3,i*4.6],[w*1.24,i*4.6+3.7],[w*1.42,i*4.6+3.8],[w*1.42,i*4.6+4.6],[w*1.2,i*4.6+4.6]],n,[0,1,0],undefined,PI/4+i*.0,PI/4+2*PI);for(let a=0;a<4;a++)slit(new Face(b,c[0],0,c[2],a*PI/2),0,i*4.6+.9,1.1,2.4,w*.93)}b.turn(L,c[0],c[2],[[1.3,41.4],[1.3,44],[0,46.4]],8)}
- const g=group(root);b.into(g);g.position.y=5;g.name='Fort';if(!night){settle(g,{cast:false});return}
- g.traverse(q=>{if(!(q instanceof T.Mesh))return;const lamp=q.material===L;q.castShadow=q.receiveShadow=false;q.userData.noShadow=true
-  const m=new T.MeshBasicMaterial({color:lamp?0xffb765:0xc79a68,fog:false});if(!lamp)m.onBeforeCompile=s=>{s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normal;')
-   s.fragmentShader='varying vec3 at3,n3;\n'+s.fragmentShader.replace('#include <color_fragment>',`{vec3 n=normalize(n3);float along=at3.x*abs(n.z)+at3.z*abs(n.x),pool=mix(.78,.45+.55*pow(.5+.5*cos(along*.952),2.),step(.995,max(abs(n.x),abs(n.z)))),up=exp(-max(at3.y-5.,0.)/10.),face=.62+.38*max(-n.z,0.);
-    // Lamps at the foot, each with its own cone, and what is left of the sky above.
-    vec3 wash=vec3(1.,.70,.42)*(up*pool*1.2+.12)*face*(1.-.8*max(n.y,0.)),sky=vec3(.10,.085,.13)*(.6+.4*n.y);diffuseColor.rgb*=wash+sky;}`)};m.customProgramCacheKey=()=>'fort'+lamp;q.material=m})
-}
-
 // ---------------------------------------------------------------- Dublin
 // A custom house of silver granite with a dome of green copper, two spires.
 export function liffey(root:T.Object3D,low:boolean){
@@ -137,14 +116,34 @@ export function brothers(root:T.Object3D,low:boolean){
 // A parish church of rose stone: two carved towers, a front like an altar, a
 // dome in blue and yellow tiles. Behind it the dark ridge south of the valley.
 export function parish(root:T.Object3D,low:boolean){
- const b=new Body(),S=paint('stone',0xc99a80),L=paint('stone',0xe9d8bd),D=paint('render',0x43352d),z=196,f=new Face(b,26,0,z,PI-.1),n=low?10:20,tiles=[0x2f6fa3,0xe9b93a,0xf0e8d2].map(c=>paint('brick',c))
+ const b=new Body(),S=paint('stone',0xb07a68),L=paint('stone',0xe4d2b4),D=paint('render',0x43352d),W=paint('timber',0x4f3120),V=paint('glass',0x33403f),B=paint('zinc',0x6b6a4a),z=196,f=new Face(b,26,0,z,PI-.1),n=low?10:20,tiles=[0x2f6fa3,0xe9b93a,0xf0e8d2].map(c=>paint('brick',c)),tone=(t:number,draw:()=>void)=>washed(b,[t,t*.985,t*.96],draw)
  const hole=(g:Face,u:number,v:number,w:number,h:number)=>{const m=low?4:8,q=(t:number)=>g.at(u-w/2*cos(PI*t),v+h-w/2+w/2*sin(PI*t),.2);b.quad(D,g.at(u-w/2,v,.2),g.at(u+w/2,v,.2),g.at(u+w/2,v+h-w/2,.2),g.at(u-w/2,v+h-w/2,.2));for(let i=1;i<m;i++)b.tri(D,q(0),q((i+1)/m),q(i/m))}
- f.box(S,-9,9,-3,24,-42,0,'b');f.box(S,-19,-9,-3,15,-40,-6,'b');f.box(S,9,19,-3,15,-40,-6,'b')
- // The front in three storeys between carved pillars, a shell over the door.
- for(const [v0,v1] of [[8.6,9.5],[17,17.9],[23.8,25]])f.box(L,-9.6,9.6,v0,v1,-.2,1.1);for(let j=0;j<3;j++)for(const u of [-7.6,-4.4,4.4,7.6]){const p=f.at(u,0,.7),y=[0,9.5,17.9][j],h=[8.6,7.5,5.9][j];b.turn(L,p[0],p[2],[[.7,y],[.5,y+.6],[.62,y+h*.3],[.4,y+h*.42],[.6,y+h*.6],[.42,y+h*.88],[.72,y+h]],low?6:10)}
- hole(f,0,0,4.2,7.4);hole(f,0,10.6,3,5.2);hole(f,0,18.8,2,3.6);const P=(u:number,v:number)=>f.at(u,v,.4);for(let i=0;i<8;i++){const q=(t:number)=>P(-9*cos(PI*t),25+4.6*sin(PI*t)**.8);b.quad(L,P(-9*cos(PI*i/8),24.6),P(-9*cos(PI*(i+1)/8),24.6),q((i+1)/8),q(i/8))}
- for(const s of [-1,1]){const u=s*13.4;f.box(S,u-4.6,u+4.6,-3,22,-9.4,.4,'b');f.box(L,u-5,u+5,21.6,22.6,-9.8,.8);let v=22.6;for(const [w,h] of [[3.9,9],[3,7.4]]){f.box(S,u-w,u+w,v,v+h,-4.5-w,-4.5+w,'b');f.box(L,u-w-.5,u+w+.5,v+h,v+h+.8,-5-w,-4+w);const c=f.at(u,0,-4.5);for(let a=0;a<4;a++){const g=new Face(b,c[0]+w*sin(PI-.1+a*PI/2),0,c[2]+w*cos(PI-.1+a*PI/2),PI-.1+a*PI/2);hole(g,-w*.45,v+1.2,w*.6,h-2.4);hole(g,w*.45,v+1.2,w*.6,h-2.4);for(const e of [-.94,0,.94])g.box(L,e*w-.24,e*w+.24,v,v+h,0,.4,'k')}v+=h+.8}
-  const c=f.at(u,0,-4.5);b.turn(tiles[0],c[0],c[2],[[2.6,v],[2.7,v+.6],[2.5,v+2.2],[1.5,v+3.8],[.5,v+4.4]],n);b.turn(L,c[0],c[2],[[.55,v+4.2],[.55,v+6],[.12,v+7],[.08,v+9.4]],8)}
+ f.box(S,-9,9,-3,24,-42,-1.5,'bf');f.box(S,-19,-9,-3,15,-40,-6,'b');f.box(S,9,19,-3,15,-40,-6,'b')
+ for(const s of [-1,1]){f.box(L,s*14-5.3,s*14+5.3,14.4,15.3,-40,-5.6);const w=f.turned(s*14,0,-6,0);w.box(L,-1.5,1.5,7.4,10.4,0,.16,'k');w.box(V,-1.05,1.05,7.85,9.95,.1,.18,'k');for(const e of [-.35,.35])w.box(L,e-.06,e+.06,7.85,9.95,.18,.24,'k')
+  for(let i=0;i<5;i++)b.turn(L,...((p:P3):[number,number]=>[p[0],p[2]])(f.at(s*(10.4+i*1.9),0,-6)),[[.34,15.3],[.4,15.7],[.16,16.2],[.24,16.6],[.03,17.3]],low?4:7)}
+ // The front in three storeys between carved pillars, saints in their niches. One of them has been gone since the earthquake.
+ const rows=[[-.2,8.6,4.2,4.6],[9.5,17,2.8,13.4],[17.9,23.8,1.9,21]]
+ rows.forEach(([v0,v1,w,y],j)=>{
+  tone(.97+.05*j,()=>arches(f,S,{u0:-3.5,u1:3.5,n:1,v0,v1,w,spring:y,deep:1.4,trim:L,low}));f.sheet(j?V:W,-w/2,v0,w/2,y+w/2,-1.35);if(j){for(const u of [-w/6,w/6])f.box(L,u-.05,u+.05,v0,y+w*.45,-1.35,-1.22,'k');f.balustrade(L,-w/2-.4,w/2+.4,v0,.95,.35,low,.34,1)}else{f.box(D,-.05,.05,v0,y+w/2,-1.35,-1.28,'k');for(let i=0;i<10;i++)f.box(W,-w/2+.2+(i%5)*.86,-w/2+.7+(i%5)*.86,i<5?.4:2.8,i<5?2.4:4.6,-1.35,-1.22,'k')}
+  for(const s of [-1,1]){const u=s*6.25,h=v1-v0,c=v0+h*.2;tone(.9+.16*spread(j*3+s),()=>arches(f,S,{u0:u-2.75,u1:u+2.75,n:1,v0:c,v1,w:1.7,spring:c+h*.42,deep:1.1,trim:L,low}));tone(.86,()=>f.sheet(L,u-.85,c,u+.85,c+h*.42+.85,-1.05));tone(.92,()=>f.sheet(S,u-2.75,v0,u+2.75,c));f.box(L,u-1.15,u+1.15,c-.35,c,-.1,.55,'k')
+   if(!(j===1&&s>0)){const p=f.at(u,0,-.4);statue(b,L,p[0],c,p[2],h*.42+.35,low,f.yaw,s)}}
+  for(const u of [-8.5,-4.05,4.05,8.5]){const p=f.at(u,0,.62),y=[0,9.5,17.9][j],h=[8.6,7.5,5.9][j];tone(.88+.2*spread(u*3+j),()=>b.turn(L,p[0],p[2],[[.78,y],[.78,y+.35],[.42,y+.6],[.36,y+.9],[.66,y+h*.44],[.7,y+h*.46],[.46,y+h*.5],[.62,y+h*.58],[.6,y+h*.66],[.36,y+h*.7],[.5,y+h*.84],[.74,y+h*.93],[.74,y+h]],low?4:8))}})
+ for(const [v0,v1] of [[8.6,9.5],[17,17.9],[23.8,25]]){f.box(L,-9.6,9.6,v0+.35,v1,-.2,1.5);f.box(L,-9.3,9.3,v0,v0+.35,-.2,1.05);if(!low)for(let i=0;i<32;i++)f.box(L,-9.1+i*.58,-8.84+i*.58,v0+.1,v0+.35,1.05,1.32,'k')}
+ f.box(L,-9.6,9.6,-3,-.18,-1.6,1.5,'b')
+ // The gable swings up in curves to a round window and a cross.
+ {const q=(t:number)=>{const a=abs(2*t-1);return 25+(a>.72?1.1*(1-a)/.28:a>.4?1.1+2.5*sqrt((.72-a)/.32):3.6+1.9*sqrt(max(0,1-(a/.4)**2)))},m=low?20:44;for(let i=0;i<m;i++){const u=-9+18*i/m,v=-9+18*(i+1)/m,y=q(i/m+1e-4),w=q((i+1)/m-1e-4);b.quad(S,f.at(u,24.9,.35),f.at(v,24.9,.35),f.at(v,w,.35),f.at(u,y,.35));b.bar(L,f.at(u,y,.1),f.at(v,w,.1),.95,.42)}
+  for(let i=0;i<14;i++){const a=i*PI/7,e=a+PI/7,o=(r:number,t:number,d:number)=>f.at(r*cos(t),27.4+r*sin(t),d);b.quad(L,o(1,a,.6),o(1.45,a,.6),o(1.45,e,.6),o(1,e,.6));b.tri(V,o(0,a,.45),o(1,a,.45),o(1,e,.45))}
+  for(const u of [-8.6,-5.2,5.2,8.6]){const p=f.at(u,0,.3),y=abs(u)>6?25.4:28;b.turn(L,p[0],p[2],[[.5,y],[.5,y+.5],[.2,y+.8],[.42,y+1.4],[.1,y+2.6],[.02,y+3.1]],low?4:8)}f.box(B,-.1,.1,30.6,33.6,.1,.3);f.box(B,-.85,.85,32.4,32.6,.1,.3)}
+ // Two towers of one plan. The money lasted for the left one; the right one got a tiled cap instead of its second belfry.
+ for(const s of [-1,1]){const u=s*13.6,c=f.at(u,0,-4.5),e=f.turned(u,0,.4,0);tone(s<0?1:.93,()=>f.box(S,u-4.6,u+4.6,-3,22,-9.4,.4,'b'));for(let i=0;i<22;i++)for(const q of [-1,1])e.box(L,q>0?4.65-(i%2?.6:1):-4.65,q>0?4.65:-4.65+(i%2?.6:1),i+.03,i+.97,-.02,.09,'k')
+  for(const v of [5,11.4,17.2]){if(v>17&&s>0)continue;e.box(L,-.95,.95,v-.3,v+2.7,0,.2,'k');e.box(V,-.5,.5,v,v+2.3,.1,.22,'k');e.box(L,-1.2,1.2,v+2.7,v+3,0,.42,'k')}
+  if(s>0){e.box(L,-1.6,1.6,16.4,19.6,0,.14,'k');const h=(r:number,t:number,d:number)=>e.at(r*sin(t),18+r*cos(t),d);for(let i=0;i<16;i++)b.tri(paint('render',0xf2ead6),h(0,0,.17),h(1.35,i*PI/8+PI/8,.17),h(1.35,i*PI/8,.17),f.way(1,0));b.bar(D,h(0,0,.24),h(1,2.2,.24),.1,.05);b.bar(D,h(0,0,.24),h(.72,5.1,.24),.14,.05)}
+  f.box(L,u-5.05,u+5.05,21.7,22.6,-9.9,.9);f.box(L,u-4.8,u+4.8,21.2,21.7,-9.6,.62);let v=22.6;const levels=s<0?[[3.9,9],[3,7.2]]:[[3.9,8.6]];levels.forEach(([w,h],j)=>{
+   for(let a=0;a<4;a++){const y=PI-.1+a*PI/2,g=new Face(b,c[0]+w*sin(y),0,c[2]+w*cos(y),y);tone(.92+.14*spread(a+j*5+s),()=>arches(g,S,{u0:-w,u1:w,n:2,v0:v,v1:v+h,w:w*.58,spring:v+h*.62,deep:.8,trim:L,low}));for(const e of [-.96,0,.96]){const p=g.at(e*w,0,.12);b.turn(L,p[0],p[2],[[.42,v],[.42,v+.5],[.22,v+.8],[.36,v+h*.5],[.22,v+h*.55],[.32,v+h*.8],[.46,v+h]],low?4:7)}g.box(L,-w*.9,w*.9,v+.05,v+.9,-.3,-.05,'b');const p=g.at(-w*.46,0,-1);if(a<2){b.turn(B,p[0],p[2],[[.06,v+h*.72],[.34,v+h*.7],[.42,v+h*.56],[.72,v+h*.42],[.66,v+h*.4]],low?6:10)}}
+   b.slab(D,c[0],v+.05,c[2],2*w-.4,.1,2*w-.4,'b',[1,0,0]);f.box(L,u-w-.55,u+w+.55,v+h,v+h+.45,-5.05-w,-3.95+w);f.box(L,u-w-.3,u+w+.3,v+h+.45,v+h+.8,-4.8-w,-4.2+w);for(const q of [-1,1])for(const e of [-1,1]){const p=f.at(u+q*(w+.1),0,-4.5+e*(w+.1));b.turn(L,p[0],p[2],[[.34,v+h+.8],[.34,v+h+1.1],[.14,v+h+1.4],[.28,v+h+1.9],[.03,v+h+2.9]],low?4:7)}v+=h+.8})
+  const r=s<0?2.6:3.6;b.turn(tiles[0],c[0],c[2],s<0?[[r,v],[2.7,v+.6],[2.5,v+2.2],[1.5,v+3.8],[.5,v+4.4]]:[[r,v],[3.1,v+1],[1.9,v+1.9],[.5,v+2.3]],s<0?n:8);const y=s<0?v+4.2:v+2.1;b.turn(L,c[0],c[2],[[.55,y],[.55,y+1.8],[.12,y+2.8],[.08,y+5.2]],8);b.bar(B,f.at(u-.6,y+4.5,-4.5),f.at(u+.6,y+4.5,-4.5),.1,.1)}
+ // Cut paper from tower to tower for the feast of the saint.
+ for(const [v0,v1,o] of [[21,20,1.6],[16.4,19.4,2.2]]){const N=low?22:44,P=(t:number)=>f.at(-13.2+23.6*t,v0+(v1-v0)*t-2.6*4*t*(1-t),o);for(let i=0;i<N;i++){const a=P(i/N),d=P((i+.8)/N),h=.95;b.bar(D,a,P((i+1)/N),.04,.04);b.quad(paint('canvas',[0xe23d80,0xf2b01e,0x1f9e8a,0x6d3fa0,0xe9572b,0xf4eee0][i%6]),[a[0],a[1]-h,a[2]],[d[0],d[1]-h,d[2]],d,a)}}
  // Drum and dome over the crossing: stars of blue and yellow tile.
  {const c=f.at(0,0,-29);b.turn(S,c[0],c[2],[[8,20],[8,30],[8.8,30.4],[8.8,31.2]],8);for(let i=0;i<8;i++)hole(new Face(b,c[0]+7.4*sin(PI/8+i*PI/4),0,c[2]+7.4*cos(PI/8+i*PI/4),PI/8+i*PI/4),0,23,1.8,5.4);const N=low?6:11;for(let j=0;j<N;j++){const t0=j/N*1.42,t1=(j+1)/N*1.42;for(let i=0;i<16;i++){const zig=(i%2?j:j+1)%4;b.turn(tiles[zig<2?0:zig===2?1:2],c[0],c[2],[[8.2*cos(t0),31.2+9.6*sin(t0)],[8.2*cos(t1),31.2+9.6*sin(t1)]],2,[0,1,0],undefined,i*PI/8,(i+1)*PI/8)}}for(let i=0;i<8;i++){const a=i*PI/4;b.pipe(L,Array.from({length:7},(_,j)=>{const t=j/6*1.4;return [c[0]+8.35*cos(t)*sin(a),31.2+9.75*sin(t),c[2]+8.35*cos(t)*cos(a)] as P3}),.26,4)}b.turn(L,c[0],c[2],[[1.6,40.4],[1.5,44],[2,44.3],[1.4,45.6],[.15,46.6],[.1,49.6]],8)}
  stand(root,b,'Parish church',2,1.4)
@@ -176,11 +175,9 @@ export function pagoda(root:T.Object3D,low:boolean){
   y+=h+.9}
  b.turn(A,x,z,[[1.6,y],[1.4,y+1],[.5,y+1.6],[.3,y+11],[.02,y+13]],8);for(let i=0;i<6;i++){const q=1.5-.17*i,v=y+2.4+i*1.25;b.turn(A,x,z,[[q*.7,v-.16],[q,v],[q*.7,v+.16]],low?8:14)}
  // A long hall at its foot.
- {const f=new Face(b,-34,0,z+4,PI);f.box(W,-24,24,-2,7,-14,0,'b');f.box(L,-26,26,-2,1,-16,3,'b');for(let i=0;i<=8;i++){const p=f.at(-23+i*5.75,0,1.6);b.pipe(R,[[p[0],1,p[2]],[p[0],7.4,p[2]]],.36,low?6:9)}const n=low?16:30,H=(u:number,v:number):P3=>f.at(-27+54*u,7.2+5.4*(v**1.6)+2.2*Math.pow(max2(0,abs(2*u-1)-.6)/.4,2.2)*(1-v),3.6-10.6*v);membrane(b,G,H,n,low?3:6,false,'v');membrane(b,R,(u,v)=>{const p=H(1-u,v);return [p[0],p[1]-.25,p[2]]},n,3,false,'v');b.bar(G,f.at(-26,13,-7),f.at(26,13,-7),.6,.9)}
+ {const f=new Face(b,-34,0,z+4,PI);f.box(W,-24,24,-2,7,-14,0,'b');f.box(L,-26,26,-2,1,-16,3,'b');for(let i=0;i<=8;i++){const p=f.at(-23+i*5.75,0,1.6);b.pipe(R,[[p[0],1,p[2]],[p[0],7.4,p[2]]],.36,low?6:9)}const n=low?16:30,H=(u:number,v:number):P3=>f.at(-27+54*u,7.2+5.4*(v**1.6)+2.2*Math.pow(max(0,abs(2*u-1)-.6)/.4,2.2)*(1-v),3.6-10.6*v);membrane(b,G,H,n,low?3:6,false,'v');membrane(b,R,(u,v)=>{const p=H(1-u,v);return [p[0],p[1]-.25,p[2]]},n,3,false,'v');b.bar(G,f.at(-26,13,-7),f.at(26,13,-7),.6,.9)}
  stand(root,b,'Pagoda',2.6,1.4)
- const T:Tier[]=[];for(const [X,Z,w,h,c,g] of [[-150,620,18,150,0xd9d3c6,0x7f99a0],[-96,700,17,196,0xcfc7b6,0x6d8892],[-40,660,19,132,0xd6cebc,0x5f7a84],[110,680,18,178,0xdcd8ce,0x86a0a6],[160,620,17,140,0xc9bfac,0x68838d],[214,700,20,212,0xd9d6cc,0x7b969d],[-214,680,20,168,0xd3ccbe,0x74909a]])T.push({p:plan(X,Z,w,w*.8,4,X),b:-2,h,glass:g,wall:c,way:(w%4) as 0|1|2|3,storey:4.2,bay:2.4},{p:plan(X,Z,w*.6,w*.5,4,X),b:h,h:h*1.07,glass:g,wall:c,way:2,bay:3});seen(towers(root,T,{murk:3.4,k:9,name:'City behind'}))
 }
-const max2=Math.max
 
 // ---------------------------------------------------------------- AlUla
 // The rock that the wind made into a beast: a huge body, a head and a trunk

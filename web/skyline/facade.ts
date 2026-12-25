@@ -36,6 +36,8 @@ export const veil=`
   float glare=.5+.5*dot(normalize(eye.xz),normalize(sun.xz+1e-4));
   vec3 t=exp(-d*mix(vec3(.72,.86,1.12),vec3(.62,.70,.86),night)),day=mix(heavens(normalize(vec3(eye.x,.05,eye.z))),air,.35)*mix(vec3(1.00,1.01,1.02),vec3(1.18,1.08,.96),glare*glare);
   day=mix(day,vec3(dot(day,vec3(.3,.5,.2))),.42)*vec3(1.03,1.,.965);
+  // Air takes the colour out of a wall sooner than the light. Without this a red wall in blue haze is pink.
+  c=mix(c,dot(c,vec3(.30,.56,.14))*vec3(1.01,1.02,.92),clamp((1.-t.g)*1.7,0.,.88)*(1.-night));
   vec3 lit=mix(day,(halo(max(0.,eye.y)*.8+.02)*.95+vec3(.020,.012,.007)*low_),night);
   return c*t+lit*(1.-t);
  }`
@@ -67,6 +69,8 @@ const fragment=`
   float d=dot(p,sun)+4.;q=q*n-.5;ivec2 i=ivec2(floor(q));vec2 f=fract(q);vec4 s=vec4(texelFetch(shadow,i,0).r,texelFetch(shadow,i+ivec2(1,0),0).r,texelFetch(shadow,i+ivec2(0,1),0).r,texelFetch(shadow,i+ivec2(1,1),0).r);
   s=step(s,vec4(d));return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);
  }
+ // Red brick in blue air turns pink on a screen. The clay of this coast has iron and lime in it: it goes to rust, not to rose.
+ vec3 clay(vec3 c){float red=clamp((c.r-max(c.g,c.b))/max(c.r,1e-3)*1.7-.40,0.,1.)*(1.-night);return vec3(c.r*(1.-.10*red),c.g+.10*red*c.r,c.b*(1.-.45*red));}
  // The light behind one window. c is its bay and its storey.
  vec3 home_(vec2 c,float cols,vec4 use,float seed,out float drawn){
   float a=h2(vec2(c.y+3.,seed*917.)),one=h2(c+vec2(seed*531.,7.));drawn=one;
@@ -98,7 +102,7 @@ const fragment=`
   ivec2 r=ivec2(0,int(vKind.x+.5));int what=int(vKind.y+.5);
   vec4 k0=texelFetch(rows,r,0),k1=texelFetch(rows,r+ivec2(1,0),0),k2=texelFetch(rows,r+ivec2(2,0),0),k3=texelFetch(rows,r+ivec2(3,0),0),k4=texelFetch(rows,r+ivec2(4,0),0),k5=texelFetch(rows,r+ivec2(5,0),0),k6=texelFetch(rows,r+ivec2(6,0),0),k7=texelFetch(rows,r+ivec2(7,0),0);
   // Brick and stone in the sun are lighter than their colour on the card.
-  k0.rgb=mix(pow(k0.rgb,vec3(.78)),k0.rgb,night);k1.rgb=mix(pow(k1.rgb,vec3(.80)),k1.rgb,night);
+  k0.rgb=mix(pow(k0.rgb,vec3(.78+.10*smoothstep(.25,.6,(k0.r-k0.g)/max(k0.r,1e-3)))),k0.rgb,night);k1.rgb=mix(pow(k1.rgb,vec3(.80)),k1.rgb,night);k0.rgb=clay(k0.rgb);k1.rgb=clay(k1.rgb);
   vec3 eye=vP-cameraPosition,n=normalize(vN);float dist=length(eye);eye/=dist;if(dot(n,eye)>0.)n=-n;
   vec3 right=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
   float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
@@ -119,7 +123,7 @@ const fragment=`
   }else if(what!=0){
    vec3 base=vDye.rgb*(.80+.26*ns(vP.xy*.5+vP.z*.3)+.18*ns(vec2(vP.x+vP.z,vP.y*.09)*1.3));
    // Stone that stands out in the wind and the rain: streaks, and soot where the rain does not come.
-   if(what==1)base=mix(base,vec3(dot(base,vec3(.3,.5,.2))),.24*(1.-night));
+   if(what==1)base=clay(mix(base,vec3(dot(base,vec3(.3,.5,.2))),.24*(1.-night)));
    if(what==1)base*=mix(1.,.70+.42*ns(vec2((vP.x-vP.z)*1.1,vP.y*.13+seed*20.)),(1.-night)*k0.w);col=base*.3183*(KEY*max(0.,ndl)*lit+around+flood);
    if(what==2)shine=vDye.rgb*vDye.a*lamps*(.75+.5*smoothstep(0.,1.,ns(vP.xy*.4)));
    if(what==4){float fin=smoothstep(1.6,.5,pw_)*.30*smoothstep(.38,.5,abs(fract(vAt.x/1.5)-.5));vec3 q=reflect(eye,n);col=col*.5+heavens(vec3(q.x,abs(q.y)+.03,q.z))*vDye.rgb*(.35+.4*pow(1.-abs(dot(eye,n)),3.));shine=vec3(1.,.94,.84)*vDye.a*lamps*.35*(.6+.8*ns(vec2(vAt.x*.2,vAt.y*.5)));
@@ -213,6 +217,8 @@ const fragment=`
    // Here and there one pane catches the sun, and lets go of it a few strides later.
    float big=exp2(ceil(log2(max(1.,max(pu/w,pv/S)*.45)))),one=h2(floor(pane/big)+seed*9.);
    glint+=KEY*2.4*step(.982,one)*smoothstep(.07,.02,abs(fract(one*371.+dot(eye,right)*9.+eye.y*5.)-.5))*lit*step(.03,ndl);
+   // Glass that stands at the right angle hands the sun on, and only to whoever crosses that line.
+   if(form>2.5&&night<.5)glint+=KEY*.60*pow(max(0.,dot(normalize(q.xz+1e-4),normalize(sun.xz+1e-4))),130.)*lit*smoothstep(0.,.08,ndl)*(.45+.55*tone.x);
    F=min(.9,F*mix(1.,1.45,step(2.5,form)));
    glass=max(0.,glass-cool_);col+=cool_*vec3(.40,.395,.375)*.3183*(E*.85+A);
    col+=glass*(room*.3183*(E*open_+A*.8+flood*.4)+F*(mirror+glint));

@@ -164,7 +164,7 @@ function mountains(root:T.Object3D,low:boolean){
 function build(m:Making){
  const at=new T.Object3D();at.position.set(45,0,0);at.rotation.y=3*PI/2;stand({...m,at,w:60,side:3})
  const {k,end}=begin(m,()=>1,211),{b,r}=k,low=m.low,land=group(m.sc);land.name='Ballsbridge'
- {const f=new Face(b,0,0,-90);let u=12;for(const [i,w] of [8.1,9.3,7.4,8.6,7.6,9.6,8.2].entries()){georgian(k,f,u,w,i,low);if(i===5)scaffold(f,u+.25,u+w-.25,13.2,.62);u+=w}}
+ {const f=new Face(b,0,0,-90);let u=12;for(const [i,w] of [8.1,9.3,7.4,8.6,7.6,9.6,8.2].entries()){georgian(k,f,u,w,i,low);if(i===5)scaffold(f,u+.25,u+w-.25,13.2,.62,undefined,true);u+=w}}
  hall(k,new Face(b,-8.5,0,-84),low);church(b,16,-146,low)
  // The pavement in front: granite flags, a kerb, lamps with five globes, people.
  b.slab(paint('stone',0xa3a19a),24,.03,-83.4,98,.1,12.6,'b',[1,0,0]);b.slab(granite(),24,.08,-77,98,.18,.3,'b')

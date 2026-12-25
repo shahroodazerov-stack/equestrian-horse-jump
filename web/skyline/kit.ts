@@ -24,6 +24,8 @@ export class Kit{
  // A negative time means it only goes one way. own is the one that is being built, counted from 1.
  movers:number[][]=[];own=0
  steam:number[][]=[]
+ // The bearing of the sun for the half behind the gate, by day and in the evening. See aside in city.ts.
+ back?:[day:number,evening:number]
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){

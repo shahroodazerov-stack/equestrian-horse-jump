@@ -6,12 +6,12 @@ import {clutter,coolers,crane,crown,eight,fringe,mast,ring,stairhead,tank,type C
 const {max,min,round,floor,abs}=Math
 export type Look={W:number,D:number,H:number,seed:number,wall?:number,trim?:number,glass?:number,crown?:Crown,lit?:number,flood?:number,low:boolean,far?:boolean,away?:number}
 const night=(o:Look,use:Skin['use'],lit:number,warm:number,power=1)=>({use,lit:o.lit??lit,warm,power,seed:luck(o.seed,7),away:o.away??0})
-const stained=(h:number,k:number)=>{const f=(s:number)=>min(255,round((h>>s&255)*k));return f(16)<<16|f(8)<<8|f(0)}
+export const stained=(h:number,k:number)=>{const f=(s:number)=>min(255,round((h>>s&255)*k));return f(16)<<16|f(8)<<8|f(0)}
 
 // Letters of strokes, painted on brick a hundred years ago.
-const strokes:Record<string,number[][]>={C:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1]],O:[[0,0,1,.2],[0,0,.24,1],[.76,0,1,1],[0,.8,1,1]],L:[[0,0,.24,1],[0,0,1,.2]],D:[[0,0,.8,.2],[0,0,.24,1],[.76,.12,1,.88],[0,.8,.8,1]],S:[[0,0,1,.2],[.76,.2,1,.5],[0,.4,1,.6],[0,.5,.24,.8],[0,.8,1,1]],T:[[.38,0,.62,1],[0,.8,1,1]],R:[[0,0,.24,1],[0,.8,.9,1],[.76,.5,1,.9],[0,.4,.9,.6],[.7,0,.96,.42]],A:[[0,0,.24,.9],[.76,0,1,.9],[.1,.8,.9,1],[.2,.35,.8,.55]],G:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[.76,.1,1,.5],[.5,.38,1,.55]],E:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[0,.4,.8,.6]],P:[[0,0,.24,1],[0,.8,.9,1],[.76,.45,1,.9],[0,.38,.9,.58]]}
-function ghost(s:Pick<Site,'k'|'at'>,words:string[],u0:number,y1:number,w:number,h:number,skin:number,tint:number){
- words.forEach((word,j)=>{const a=h*.72,y=y1-(j+1)*h*1.32;[...word].forEach((c,i)=>{for(const [x0,v0,x1,v1] of strokes[c]??[]){const u=u0+i*a*1.32;s.k.wall([s.at(u+x0*a,y+v0*h,w),s.at(u+x1*a,y+v0*h,w),s.at(u+x1*a,y+v1*h,w),s.at(u+x0*a,y+v1*h,w)],skin,part.plain,tint)}})})
+const strokes:Record<string,number[][]>={C:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1]],O:[[0,0,1,.2],[0,0,.24,1],[.76,0,1,1],[0,.8,1,1]],L:[[0,0,.24,1],[0,0,1,.2]],D:[[0,0,.8,.2],[0,0,.24,1],[.76,.12,1,.88],[0,.8,.8,1]],S:[[0,0,1,.2],[.76,.2,1,.5],[0,.4,1,.6],[0,.5,.24,.8],[0,.8,1,1]],T:[[.38,0,.62,1],[0,.8,1,1]],R:[[0,0,.24,1],[0,.8,.9,1],[.76,.5,1,.9],[0,.4,.9,.6],[.7,0,.96,.42]],A:[[0,0,.24,.9],[.76,0,1,.9],[.1,.8,.9,1],[.2,.35,.8,.55]],G:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[.76,.1,1,.5],[.5,.38,1,.55]],E:[[0,0,1,.2],[0,0,.24,1],[0,.8,1,1],[0,.4,.8,.6]],P:[[0,0,.24,1],[0,.8,.9,1],[.76,.45,1,.9],[0,.38,.9,.58]],H:[[0,0,.24,1],[.76,0,1,1],[.2,.4,.8,.6]],N:[[0,0,.24,1],[.76,0,1,1],[.22,.55,.5,.86],[.5,.16,.78,.5]]}
+export function letters(s:Pick<Site,'k'|'at'>,words:string[],u0:number,y1:number,w:number,h:number,skin:number,tint:number,kind:number=part.plain,glow=0){
+ words.forEach((word,j)=>{const a=h*.72,y=y1-(j+1)*h*1.32;[...word].forEach((c,i)=>{for(const [x0,v0,x1,v1] of strokes[c]??[]){const u=u0+i*a*1.32;s.k.wall([s.at(u+x0*a,y+v0*h,w),s.at(u+x1*a,y+v0*h,w),s.at(u+x1*a,y+v1*h,w),s.at(u+x0*a,y+v1*h,w)],skin,kind,tint,glow)}})})
 }
 // ---------------------------------------------------------------- the lofts at the water
 export function loft(s:Site,o:Look){
@@ -32,7 +32,7 @@ export function loft(s:Site,o:Look){
  if(r(11)<.72){const n=floor((H-foot-1)/S),u=(r(12)-.5)*W*.45;for(let j=0;j<n;j++){const y=foot+S*j+.35;s.lump(u-2.4,u+2.4,d,d+1.25,y-.16,y+.05,f,0x1b1d1e);s.strut([u-2.4,y+.95,d+1.25],[u+2.4,y+.95,d+1.25],.07,f,0x1b1d1e);if(j<n-1&&!low){const e=j%2?1:-1;s.strut([u-e*1.7,y,d+.8],[u+e*1.7,y+S,d+.8],.22,f,0x202224)}}}
  const T=.65+.55*r(13);if(H>26||r(14)<.5)tank(s,(r(15)-.5)*W*.55,(r(16)-.5)*D*.4,H+(r(17)<.4?3.2:0),T+.25,f,low)
  stairhead(s,(r(18)<.5?-1:1)*W*.3,-D*.1,H-.5,f,stained(wall,.9),r(19)<.6);if(!low)clutter(s,W,D,H-.6,f,seed,3+floor(4*r(20)));for(let i=0;i<2+2*r(21);i++){const u=-a+1.2+(W-2.4)*r(22+i);s.lump(u-.5,u+.5,-d+.4,-d+1.6,H,H+2.4+r(30+i),f,stained(wall,.8))}
- if(o.crown==='house'&&!low)ghost(new Turned(s,-Math.PI/2,-a-.08,0),[['COLD','STORAGE'],['ROPES'],['STORES']][seed%3],-D*.34,H-2.5,0,min(3.4,D*.68/7/.95),side,stained(0xcfc4a6,.72))
+ if(o.crown==='house'&&!low)letters(new Turned(s,-Math.PI/2,-a-.08,0),[['COLD','STORAGE'],['ROPES'],['STORES']][seed%3],-D*.34,H-2.5,0,min(3.4,D*.68/7/.95),side,stained(0xcfc4a6,.72))
 }
 // The same site looked at from another side.
 class Turned{

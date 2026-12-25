@@ -20,7 +20,8 @@ export function column(b:Body,m:M,x:number,y:number,z:number,h:number,r:number,l
 export function ball(b:Body,m:M,x:number,y:number,z:number,r:number,n=8){const k=max(3,n>>1);b.turn(m,x,z,Array.from({length:k+1},(_,i)=>[r*sin(PI*i/k),y-r*cos(PI*i/k)]),n)}
 // A wall of round arches with real depth. glass closes them at the back.
 export function arches(f:Face,m:M,o:{u0:number,u1:number,n:number,v0:number,v1:number,w:number,spring:number,rise?:number,deep?:number,trim?:M,glass?:M,bars?:M,low:boolean,skip?:(i:number)=>boolean}){
- const {b}=f,W=(o.u1-o.u0)/o.n,r=o.w/2,R=(o.rise??1)*r,N=o.low?5:9,d=o.deep??.6,l=f.way(1,0)
+ const {b}=f,W=(o.u1-o.u0)/o.n,r=o.w/2,R=(o.rise??1)*r,N=o.low?5:9,d=o.deep??.6,l=f.way(1,0),rim=b.rim
+ b.rim=false
  for(let i=0;i<o.n;i++){
   const c=o.u0+(i+.5)*W,Q=(t:number,q=1,z=0)=>f.at(c-r*q*cos(PI*t),o.spring+R*q*sin(PI*t),z)
   if(o.skip?.(i)){f.sheet(m,c-W/2,o.v0,c+W/2,o.v1);continue}
@@ -31,6 +32,7 @@ export function arches(f:Face,m:M,o:{u0:number,u1:number,n:number,v0:number,v1:n
   if(o.trim)f.box(o.trim,c-.24,c+.24,o.spring+R-.06,o.spring+R+.62,0,.2,'k')
   if(o.glass){f.sheet(o.glass,c-r,o.v0,c+r,o.spring,-d);if(o.bars){for(const u of o.low?[0]:[-r/3,r/3])f.box(o.bars,c+u-.05,c+u+.05,o.v0,o.spring+R*.9,-d,-d+.08,'ktb');for(let v=o.v0+(o.spring-o.v0)/(o.low?2:4);v<=o.spring+.01;v+=(o.spring-o.v0)/(o.low?2:4))f.box(o.bars,c-r,c+r,v-.05,v+.05,-d,-d+.09,'klr')}}
  }
+ if(rim&&o.v1-o.spring-R>.6){b.rim='head';b.wall(m,f.yaw,f.at(o.u0,o.v0),f.at(o.u1,o.v0),f.y+o.spring+R-1,f.y+o.v1,l)}b.rim=rim
 }
 // A window in a stone surround, for walls that are never touched.
 export function sash(f:Face,u:number,v:number,w:number,h:number,o:number,trim:M,glass:M,low:boolean,nx=2,ny=3,edge=.2){

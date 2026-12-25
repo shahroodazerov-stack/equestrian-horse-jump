@@ -13,6 +13,8 @@ export type Plan=(low:boolean)=>Kit
 // The sun of the ring stands where it is good for the horse. On the city it shines from further round to
 // its own side, so that every tower has one face in the light and one in the shade. Nobody can see both.
 const aside=(l:Light):Light=>{const a=(l.sun.x<0?-1:1)*(l.evening?1:.8),s=Math.sin(a),c=Math.cos(a);return {...l,sun:new T.Vector3(l.sun.x*c-l.sun.z*s,l.sun.y,l.sun.x*s+l.sun.z*c)}}
+// The half behind the gate has a side of its own: there the same turn would put him in the rider's eyes.
+const round=(l:Light,deg:number):Light=>{const r=Math.hypot(l.sun.x,l.sun.z),a=deg*Math.PI/180;return {...l,sun:new T.Vector3(r*Math.sin(a),l.sun.y,-r*Math.cos(a))}}
 function geometry(k:Kit,keep:(z:number)=>boolean){
  // The triangles of one half, without copying what stays unused.
  const map=new Map<number,number>(),i:number[]=[],from:number[]=[]
@@ -22,12 +24,15 @@ function geometry(k:Kit,keep:(z:number)=>boolean){
  g.setAttribute('at_',new T.BufferAttribute(pull(new Float32Array(4*n),k.at,4),4));g.setAttribute('dye',new T.BufferAttribute(pull(new Uint8Array(4*n),k.tint,4),4));g.setAttribute('kind',new T.BufferAttribute(pull(new Uint16Array(2*n),k.kind,2),2));g.setIndex(i);g.computeBoundingSphere();return g
 }
 export function raise(root:T.Object3D,plan:Plan,at:Light):City{
- const l=at.night?at:aside(at)
- const k=plan(l.low),m=facade(k,l,l.night?undefined:sunMap(k,l.sun,l.low?512:1024))
- for(const [name,side] of [['Skyline ahead',(z:number)=>z<0],['Skyline behind',(z:number)=>z>=0]] as const){const g=geometry(k,side);if(!g.index?.count)continue;const o=new T.Mesh(g,m);o.name=name;o.userData.noShadow=true;root.add(o)}
+ const l=at.night?at:aside(at),k=plan(l.low),m:T.ShaderMaterial[]=[]
+ for(const [name,side,sun] of [['Skyline ahead',(z:number)=>z<0,l],['Skyline behind',(z:number)=>z>=0,!at.night&&k.back?round(at,k.back[at.evening?1:0]):l]] as const){
+  const g=geometry(k,side);if(!g.index?.count)continue
+  const q=sun===l&&m[0]?m[0]:facade(k,sun,l.night?undefined:sunMap(k.back?k.solids.filter(o=>side(o.c[0][2])):k.solids,sun.sun,l.low?512:1024));m.push(q)
+  const o=new T.Mesh(g,q);o.name=name;o.userData.noShadow=true;root.add(o)
+ }
  const small=lamps(k,l),air=glow(l),white=k.steam.length?steam(k,l):undefined;root.add(small,air);if(white)root.add(white)
  // The painted hills would stand in the middle of the bay. This town has its own far shore.
  const hills=l.sc.getObjectByName('Surveyed horizon');if(hills)hills.visible=false
- const times=[m,...[small,air,...(white?[white]:[])].map(o=>o.material as T.ShaderMaterial)].map(q=>q.uniforms.time)
+ const times=[...m,...[small,air,...(white?[white]:[])].map(o=>o.material as T.ShaderMaterial)].map(q=>q.uniforms.time)
  return {mirror:reflection(k,l.night),step(t){for(const q of times)q.value=t}}
 }
