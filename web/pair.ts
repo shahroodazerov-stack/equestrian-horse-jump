@@ -33,7 +33,7 @@ import {changeOf,notYet,parts,readiness,rearing,regained,resigned,slowed,steady,
 import {curl,folding,overshoot,receiving,rollOver,swingLift,twiceHill} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
-import {styles,plain} from './horse/style-table'
+import {styles,strideOf,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {elbows} from './jump/elbow'
 import {drawnIn,narrowed} from './horse/head-form'
@@ -48,11 +48,11 @@ import {heldBack,legLean} from './horse/pace-change'
 import {workHorse,type Dressed} from './costume/everyday'
 import {straight} from './costume/cheek'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
-import {opens,spares,uneven} from './jump/flight'
+import {opens,ownWay,spares,uneven} from './jump/flight'
 import {apart,tips,late,leads,props,reaches,since as strides} from './jump/landing'
 import {bows,carries,coasts,ups} from './jump/takeoff'
 import {tucks} from './jump/stop'
-import {approachShape,bold,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
+import {approachShape,bold,good,hoofForm,jumpClock,jumpShape,pushFor,railGap,railOf,type Manner,type Top} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
 import type {Going} from './horse/life'
 import {Dev} from './ride/core'
@@ -61,7 +61,7 @@ import {plume} from './tail'
 import {ownTail} from './horse/tail-strands'
 import {balance} from './equitation'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
-import {terrain,type Course} from '../content/courses'
+import {groundAt,terrain,type Course} from '../content/courses'
 import {standOn} from './wild-relief'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,mesh,group,material,clip,mix} from './mesh'
@@ -179,20 +179,20 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // It goes on coming back there for a moment, while the flight already takes it away: to stop short in that tick was a jerk of 2 cm.
   const stood=air?way.stood??Infinity:Infinity,rested=related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood,back=(span:number)=>ease(clip((rested+(revision<26?0:fly*s[43]))/span))
   const stay=air?(1-ease(clip(arc/.155)))*back(.32):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42))
-  const {asked,stop:refusing,ran,left,held}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),steps=parts(s,revision,phase,stride),wave=summed(steps,q=>trunkWave(q.phase+mood.late,q.gaits,active*stay,astride,revision))
+  const {asked,stop:refusing,ran,left,held}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),steps=parts(s,revision,phase,stride),wave=summed(steps,q=>trunkWave(q.phase+mood.late,q.gaits,active*stay,astride,dress?25:revision))
   // What only the canter has goes by the gait and not by the speed. Up to 22 the two are the same.
   const canters=revision<23?1:stride.canter
   // Its own way of going, as far as it has the freedom. In a dressage frame and over a
   // fence every trunk and every neck does the same.
   const lift=liftOf(s,revision,landing)
-  const own=dress?0:active*(air?(1-ease(clip(arc/.232)))*back(.42):ease(clip(resume/.42))),manner=way.manner,going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-lift,{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
+  const own=dress?0:active*(air?(1-ease(clip(arc/.232)))*back(.42):ease(clip(resume/.42))),manner=revision<26?way.manner:strideOf(way.manner),going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-lift,{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
   wave.height+=going.height
   const bob=s[16]-lift+wave.height
   const lacks=way.touched??0 // jump/landing.ts
   let pitch=rearing(s,revision)+wave.pitch+going.pitch+(air?fly>1?tips((fly-1)*s[43],0,speed):0:lacks?tips(lacks,landing,speed):0)
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?standOn(field,u,v):terrain(u,v)}
-  const under=(x:number,z:number)=>field&&revision>=26?underBody(d=>localHeight(x+d,z)):localHeight(x,z)
+  const under=(x:number,z:number)=>field&&revision>=26?underBody(d=>localHeight(x+d,z),s[1]*dx+s[2]*dv+x):localHeight(x,z)
   const grade=xc?Math.atan2(under(.72,0)-under(-.72,0),1.44):0
   pitch+=grade*(1-k*.75)
   // The pelvis follows the pushing hind pair. At the opposite end of
@@ -375,7 +375,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // last strides before one and the first after one. The core of today counts its strides anew
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
   // Who has run past one fence and goes round sees the next one as he sees any other, although the no is not a second old.
-  const jumps=revision<strides?way.manner:bold(way.manner)
+  const jumps:Manner&Partial<Top>=revision<strides?way.manner:bold(way.manner),owns=revision>=strides&&!!way.manner.top
   const shove=pushFor(revision,s[43],s[Dev.Push]),done=!!refusing&&(revision<26||refusing<1||!!resigned(s,revision)),there=air||!field||done?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing&&revision<26?[]:notYet(s,revision)
   const readied=ebbing===s[36]?Math.min(s[36],prepared):ebbing
   const goes=({s:q,left}:typeof there)=>{const near=field&&approach(field,q);return approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,q===s&&revision>=26?readied:q===s||ebbing===s[36]?Math.min(q[36],prepared):readied,left*ease(clip(landing/.26))*begun(s,revision))}
@@ -407,7 +407,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The back swings as far in a walk of 1.2 m/s as in one of 1.7: it is the first step out of a halt that is small.
   const swings=revision<25||!active?loadBlend:loadBlend*Math.max(clip(speed*.82),.8*spot(s,revision))/active
   const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
-  for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=way.manner.back*(1+mood.lilt)
+  for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=manner.back*(1+mood.lilt)
   // The barrel of a cob rolls over to each hind foot, and he tucks or trails his quarters.
   aft.sway*=1+own*(manner.roll-1);aft.roll*=1+own*(.6*manner.roll-.6);aft.tip+=own*manner.under
   if(revision>=26&&own){const hips=ownHips(s,own*stride.canter,manner,revision);aft.roll+=hips.roll;aft.tip+=hips.tip}
@@ -422,7 +422,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
   matrix.multiply(swing)
   // The legs stand outside of the weight in a turn: pace-change.ts.
-  const {side:lean,down:lower}=legLean(speed,turn,incline,1-k)
+  const {side:lean,down:lower}=legLean(speed,turn,incline,1-k,revision>=26&&!dress)
   matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
@@ -436,7 +436,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const level=base.clone().multiply(new T.Matrix4().makeTranslation(0,0,aft.ribs-.017*bend))
   // The place under the saddle swings in this trunk, and the rider is carried by it.
   const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
-  for(const part of ['rise','side','roll','yaw','tilt'] as const)ribs[part]*=way.manner.back*(1+mood.lilt)*(part==='roll'?1+own*.35*(manner.roll-1):1)
+  for(const part of ['rise','side','roll','yaw','tilt'] as const)ribs[part]*=manner.back*(1+mood.lilt)*(part==='roll'?1+own*.35*(manner.roll-1):1)
   const spine=level.clone().multiply(swung(ribs,1)),carried=spine.clone().invert().multiply(level)
   // The same in numbers, for the rider: where the place under him goes and turns with the stride,
   // against a trunk that would only be carried along. Nought at the halt and in the air.
@@ -463,7 +463,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const long=dress||xc||revision<25?1:1-.8*ups(ebbing,s[7],air,fly*s[43])
   const baseAngle=mix(baseNod,-.016+up_-.091*gallop*long,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
-  const {poll:nose}=manner,swinging=manner.nod+mood.nod,proud=manner.neck+manner.rein*stride.walk
+  const {poll:nose}=manner,swinging=1+(manner.nod-1)*(revision<26?1:1-.6*(stride.walk+stride.trot))+mood.nod,proud=manner.neck+manner.rein*stride.walk
   const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)+going.neck
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
@@ -510,7 +510,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const nods=nod+form.neck-form.chest+.067*rebound+counter-.315*arched-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((looks-6.6)/1.93))-extend
   // Its angle against the ground: at rest it stands at 45 degrees, and a turn above nought takes it up.
   // And steeper than 77 degrees no neck stands under a rider: an upright pony who throws herself back from a fence had hers at 100, in a tenth of a second.
-  const stands=.79+pitch+form.chest+nods,low_=dress||revision<strides?0:bows(stands,ebbing,air,fly*s[43]),steep=revision<strides?0:stands-low_-1.14,gives=low_+(steep>0?steep-.21*Math.tanh(steep/.21):0)
+  // The wave of the stride goes on under that. Two of the six carry their necks so high that they touched it all the time, and then the neck stood still for a whole round.
+  const beats=revision<26||dress?0:wave.pitch+wave.neck*(1+own*(swinging-1)),stands=.79+pitch+form.chest+nods,low_=dress||revision<strides?0:bows(stands,ebbing,air,fly*s[43]),steep=revision<strides?0:stands-low_-beats-1.14,gives=low_+(steep>0?steep-.21*Math.tanh(steep/.21):0)
   const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nods-gives))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,form.head+.43*arched+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationFromEuler(new T.Euler(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0))
@@ -605,6 +606,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
     if(landing_)toe.y+=spares(gap,toe.y-ground(toe.x),fore)
     if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*jumps.tight));toe.x+=own.ahead;flex*=1+own.curl}
+    // And what he does over the highest point that no other horse does.
+    if(landing_&&owns){
+     const {past,left,gate}=railOf([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),foot=gate&&xc?groundAt(field,gate.p[0]-gate.d[0]*.4,gate.p[1]-gate.d[1]*.4)-s[33]:0
+     const own=ownWay(jumps,{fore,first:side*s[8]<0,flight:(fly*s[43]-shove)/Math.max(.2,s[43]-shove),until:(1-fly)*s[43],gap,past,left,room:toe.y-foot-(gate?.h??0)});toe.x+=own.ahead;toe.y+=own.up;toe.z+=own.aside;flex*=1+own.curl
+    }
    // The forefeet stand and the hind ones are still over the back rail: they fell by two centimetres in the tick of the touch.
    }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-ground(toe.x),fore)
    // Estimate a support plane from the four extremities of the shoe. Use
@@ -624,7 +630,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    sole.setPosition(toe)
    // Keep the forward edge of the bearing surface fixed as the heel
    // lifts. The fetlock, skinned foot and rigid shoe share this pivot.
-   const lacks=hung?short(i,fore?chest:hind,toe):0,over=!hung?0:rollOver(fore,toe.x,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y,flex,speed,lacks)
+   const lacks=hung?short(i,fore?chest:hind,toe):0,over=!hung?0:rollOver(fore,toe.x,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y,flex,speed,lacks,landing_&&!air)
    if(over&&over>(fore&&xc?heelRoll(toe.x,flex,speed):0))tipOver(sole,over)
    else if(fore&&xc)breakover(sole,toe.x,flex,speed)
    const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))

@@ -13,8 +13,10 @@ type Three=[number,number,number]
 const up=new T.Vector3(0,1,0)
 const feel={
  wall:[.76,.90,1.05] as Three,          // what the photograph is multiplied by. The lime wall comes out white by it
- air:[.84,1.07,1.28] as Three,           // and what lies on him from all sides
- key:[.90,1.02,1.16] as Three,strong:1.25, // the sky in the open door, and how much of it
+ // What lies on him from all sides, and the sky in the open door. Bluer than this a bay was a plum: brown hair gives back little but red,
+ // and he has to be the same warm brown here as in his box.
+ air:[.95,1.03,1.07] as Three,
+ key:[.97,1.01,1.05] as Three,strong:1.25, // the sky in the open door, and how much of it
  from:26,high:1.02,                     // it comes from so far beside your shoulder that every rib has a shade
  lamp:.42,at:[-1.05,2.72,.95] as Three  // the lamp: as far behind him, as high and as far on his other side
 }

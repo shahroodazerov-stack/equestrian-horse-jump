@@ -12,10 +12,10 @@ type Out={memory:WebAssembly.Memory,water_at():number,water_still():void,water_s
 // Water that a leg threw up at a tick: litres, where, and how fast along x and v and up.
 export type Splash={tick:number,x:number,v:number,litres:number,vx:number,vv:number,up:number,limb:number}
 const ease=(x:number,a:number,b:number)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
-// How deep the still water is at a place on the course, 0 on land. Its bed has the banks and
-// steps that the horse jumps into it from.
+// How deep the still water is at a place on the course, 0 and less on land. Its bed has the banks and
+// steps that the horse jumps into it from. A little below 0 the shore keeps its place between two corners.
 export function depthOf(c:Course){
- if(landOf(c))return (x:number,v:number)=>max(0,(waterAt(c,x,v)??-1e3)-groundAt(c,x,v))
+ if(landOf(c))return (x:number,v:number)=>max(-.1,(waterAt(c,x,v)??-1e3)-groundAt(c,x,v))
  const pools=c.g.filter(g=>g.k===2||c.mode===2&&fordsOf(c).includes(g.num)&&!g.alt)
  if(!pools.length)return
  return (x:number,v:number)=>{
@@ -71,7 +71,7 @@ export class Water{
   let any=false
   for(let j=bj;j<bj+side;j++)for(let i=bi;i<bi+side;i++){
    const old=i>=this.bi&&i<this.bi+side&&j>=this.bj&&j<this.bj+side
-   const a=this.deep(i,j),b=this.deep(i+1,j),c=this.deep(i,j+1),d=this.deep(i+1,j+1);if(a+b+c+d>0)any=true
+   const a=this.deep(i,j),b=this.deep(i+1,j),c=this.deep(i,j+1),d=this.deep(i+1,j+1);if(max(a,b,c,d)>0)any=true
    if(old)continue
    for(let q=0;q<block;q++)for(let p=0;p<block;p++){
     const k=((j*block+q)&wrap)*cells+((i*block+p)&wrap),s=(p+.5)/block,t=(q+.5)/block,deep=(a+(b-a)*s)*(1-t)+(c+(d-c)*s)*t

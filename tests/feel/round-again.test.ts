@@ -44,7 +44,7 @@ assert(over>=rides*.6,over+' of '+rides);console.log('After a stop the leg takes
   if(c.mode===1||c.mode===2)continue
   for(const g of c.g){
    if(!g.k)continue
-   const path=roundAgain([g.p[0]-3.3*g.d[0],g.p[1]-3.3*g.d[1]],g,undefined,false,undefined,undefined,8,c.g);ways++
+   const path=roundAgain([g.p[0]-3.3*g.d[0],g.p[1]-3.3*g.d[1]],g,undefined,false,undefined,undefined,8,false,c.g);ways++
    if(c.g.some(o=>o.k&&o.num!==g.num&&path.some(([u,v],i)=>{
     if(!i)return false
     const [a,b]=path[i-1],A=(a-o.p[0])*o.d[0]+(b-o.p[1])*o.d[1],B=(u-o.p[0])*o.d[0]+(v-o.p[1])*o.d[1]

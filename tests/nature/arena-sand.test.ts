@@ -66,6 +66,11 @@ const reads=(m:T.Material,lib:string)=>{
 const near=reads(rich,'standard'),low=reads(plain,'lambert')
 console.log('Reads of a texture',{near,low})
 assert.ok(near<=10&&low<=6)
+// Under a low sun the slopes of the prints are drawn softer, at noon and under lamps as they are. And the
+// shader of one hour is not the shader of another.
+{const slope=(sun:T.Vector3,lamps=false)=>{const m=new T.MeshStandardMaterial(),s=T.ShaderLib.standard,shader={uniforms:{},vertexShader:s.vertexShader,fragmentShader:s.fragmentShader};layFor(m,c);arenaSand(m,{...bed,sun,lamps},sheets);m.onBeforeCompile(shader as never,undefined as never);const k=Number(shader.fragmentShader.match(/groundSlope\.y\)\*([\d.]+)\)\);/)![1]);m.dispose();return [k,m.customProgramCacheKey()] as const}
+ const [flat,one]=slope(new T.Vector3(1,.55,0)),[noon,two]=slope(new T.Vector3(0,1,.3)),[night]=slope(new T.Vector3(1,.55,0),true)
+ assert.ok(flat>.6&&flat<.8,`a low sun ${flat}`);assert.equal(noon,1);assert.equal(night,1);assert.notEqual(one,two)}
 // A print is taken, and a new round starts without it.
 const sand=sandOf(rich)!
 sand.press(0,0,0,-1,.7,.03,false);sand.clear()

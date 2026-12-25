@@ -81,6 +81,15 @@ def seat(k, i, high=1300, metal=-3):
                (hit(n, t, .09, low=700, high=7000, hold=.008, tau=.022), metal))
 
 
+def seats():
+    # One drop back into the cups. In the newest ridings the engine places every one
+    # of them where the pole on the screen does it, so they come alone.
+    for i in range(16):
+        yield mix((seat(i, i * 3 % 7, 1250 + 90 * (i % 4), -4 - i % 3), 0),
+                  # Fifteen kilos behind it: the timber answers once, low and short.
+                  (body([1.03, 3.01, 5.0, 6.51, 8.0, 11.53, 13.04, 14.49][i % 8], .94 + .05 * (i * 3 % 7), .03), -6 - i % 3, 1))
+
+
 def rattles():
     # After a rub: the pole rolls up one side of the cup and back, each stroke
     # shorter and softer, until it lies still. A pole of 5 cm in a cup a centimetre
@@ -171,5 +180,5 @@ def clashes():
 
 
 def groups():
-    return {'rub': rubs(), 'knock': knocks(), 'rattle': rattles(), 'loose': looses(), 'fallgrass': on_grass(), 'fallsand': on_sand(), 'clash': clashes(),
+    return {'rub': rubs(), 'knock': knocks(), 'rattle': rattles(), 'seat': seats(), 'loose': looses(), 'fallgrass': on_grass(), 'fallsand': on_sand(), 'clash': clashes(),
             'hopgrass': hops(SOFT, -5, False), 'hopsand': hops([SAND[i] for i in (3, 0, 5, 1, 7, 2, 6, 4)], -8, True), 'rollgrass': rolls(True), 'rollsand': rolls(False)}

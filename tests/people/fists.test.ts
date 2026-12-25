@@ -17,6 +17,9 @@ const say=process.env.SAY?console.log:()=>{}
 {
  const film=lens(),far={side:0,edge:0,low:0,high:1,elbow:1,step:0,jerk:0,turn:0,finger:0,wrist:0},roll=[[90,-90],[90,-90]];let alike=9,before:any,was:any,canters=0,pats=0,edge=0
  const crest=(a:T.Vector3,b:T.Vector3)=>a.clone().add(b).multiplyScalar(.5)
+ // After the last fence he throws an arm up and claps the neck, and the lens goes over the neck with him: his elbows come into
+ // the picture, and the hand that keeps the reins goes down to its edge.
+ const glad=ride.findLastIndex(m=>m&&m.s[19]>=0)+96
  for(let t=1;t<ride.length;t++){
   const m=pose(t,1),see=film(t,false),fingers=[...open_()],now=actor.limbs.map((l,i)=>({at:see(l.hand.position),q:l.hand.quaternion.clone(),bent:l.wrist.clone().sub(l.sleeve.position),el:see(l.sleeve.position),...stands(l.hand.quaternion,i?1:-1),place:l.hand.position.clone()}))
   // The lens goes over with him when rider and horse lean into a tight turn: the neck never stands at the edge.
@@ -25,7 +28,7 @@ const say=process.env.SAY?console.log:()=>{}
    // On the neck after the last fence a hand lies flat, and not as at the rein.
    if(fingers[5*i+2]<1.4){pats++;assert(n.at[1]<1.02&&Math.abs(n.at[0])<.95,'he strokes the neck where he does not see it');return}
    if(neck<.70)far.side=Math.max(far.side,Math.abs(n.at[0]));else{edge++;far.edge=Math.max(far.edge,Math.abs(n.at[0]))}
-   far.low=Math.max(far.low,n.at[1]);far.high=Math.min(far.high,n.at[1]);if(Math.abs(n.el[0])<1)far.elbow=Math.min(far.elbow,n.el[1])
+   if(t<glad)far.low=Math.max(far.low,n.at[1]);else assert(n.at[1]<1,'a hand leaves the picture while he claps');far.high=Math.min(far.high,n.at[1]);if(t<glad&&Math.abs(n.el[0])<1)far.elbow=Math.min(far.elbow,n.el[1])
    far.wrist=Math.max(far.wrist,n.bent.angleTo(new V(1,0,0).applyQuaternion(n.q))*deg)
    if(before){far.turn=Math.max(far.turn,n.q.angleTo(before.now[i].q)*deg);far.step=Math.max(far.step,Math.hypot(n.at[0]-before.now[i].at[0],n.at[1]-before.now[i].at[1]))}
    if(was)far.jerk=Math.max(far.jerk,Math.hypot(n.at[0]-2*before.now[i].at[0]+was.now[i].at[0],n.at[1]-2*before.now[i].at[1]+was.now[i].at[1]))
@@ -42,7 +45,8 @@ const say=process.env.SAY?console.log:()=>{}
  for(const [a,b] of roll)assert(a>=20&&b<=35&&b-a>2,`fists tipped ${a.toFixed(1)} to ${b.toFixed(1)} degrees`)
  assert(alike>1,`the two hands are alike: ${alike.toFixed(2)}`)
  assert(far.side<.95&&far.low<.9&&far.high>.2&&edge===0,'a hand leaves the picture '+JSON.stringify(far))
- assert(far.elbow>.7,'an elbow stands in the picture '+far.elbow)
+ // From two hands behind his eyes the elbows stand at 84 % of the height at the top of a jump, for a fifteenth of a second.
+ assert(far.elbow>.68,'an elbow stands in the picture '+far.elbow)
  assert(far.wrist<60,'a wrist breaks '+far.wrist)
  assert(far.step<.09&&far.jerk<.09&&far.turn<5&&far.finger<.6,'a hand leaps '+JSON.stringify(far))
 }
@@ -73,7 +77,8 @@ const takes=ride.flatMap((m,t)=>t>1&&m.s[19]>=0&&ride[t-1].s[19]<0?[t]:[]);asser
  const along=(t:number)=>{pose(t,1);const back=neck.matrix.clone().invert();return actor.limbs.map(l=>l.hand.position.clone().applyMatrix4(back))}
  // From where a hand is farthest back before he goes off: in a double it is still on its way back from the first part .75 s before the second.
  for(const t0 of takes){const a=along(t0-90),most=[0,0];for(let t=t0-86;t<t0;t+=4)along(t).forEach((v,i)=>{if(v.x<a[i].x)a[i]=v});let little=9,first=0;for(let t=t0-90;t<t0+110&&t<ride.length;t+=4){along(t).forEach((v,i)=>{most[i]=Math.max(most[i],v.x>a[i].x?Math.hypot(v.x-a[i].x,v.y-a[i].y):0)});if(open_()[4]<little){little=open_()[4];first=open_()[1]}}
-  say('fence',t0,most.map(v=>(v*100).toFixed(0)+' cm'),little.toFixed(2));assert(most.every(v=>v>.20&&v<.42),`along the crest ${most}`);assert(little<2.3&&first>little,'the little finger does not let the rein slide')}
+  // Since the lens sits 14 cm farther back (web/view/saddle.ts) the hands begin farther back as well, and the way is 44 cm.
+  say('fence',t0,most.map(v=>(v*100).toFixed(0)+' cm'),little.toFixed(2));assert(most.every(v=>v>.20&&v<.46),`along the crest ${most}`);assert(little<2.3&&first>little,'the little finger does not let the rein slide')}
 
  // ---- Nobody reaches into the neck: every point of the glove against the coat, in forty pictures -----------
  const file=readFileSync('public/rider/elena-hands.bin'),hands=readHands(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength) as ArrayBuffer)

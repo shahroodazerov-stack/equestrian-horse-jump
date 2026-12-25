@@ -124,7 +124,6 @@ export const woods:readonly Line[]=[
   w8:['I walked this one three times, and I still didn’t love it.',{nshape:'treble',nelem:1},'ncombo'],
   w9:['You need a short bouncy canter for this, not a gallop.',{nelem:1},'ncombo'],
   w10:['Last fence, and everybody’s tired, so don’t throw it away now.',{nlast:true},'nlast'],
-  w11:['It drops into the water, so shoulders back.',{nford:true},'nwater',5],
   w12:['Brush, so {he} can see through the top of it.',{nkind:'brush',nnarrow:false},'nbrush']
  }),
  // --- The clock and the way round -------------------------------------------------------

@@ -190,7 +190,7 @@ export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,lo
   const {left,right}=lamp as T.OrthographicCamera,few=first.lamp!==lamp||right-left>60
   g.index=few||stood()?shadeList(suit,worn,key,stood(),few):worn.whole.index
  }
- m.onBeforeRender=(_r,_s,camera)=>{const far=low||distant(m,camera);g.index=brief()?far?worn.farLite:worn.nearLite:far?worn.far:worn.near}
+ m.onBeforeRender=(_r,_s,camera)=>{const far=low||distant(m,camera);m.userData.close=!far;g.index=brief()?far?worn.farLite:worn.nearLite:far?worn.far:worn.near}
  m.onAfterShadow=m.onAfterRender=()=>{g.index=rest}
  return m
 }

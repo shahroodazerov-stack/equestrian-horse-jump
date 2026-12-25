@@ -1,5 +1,5 @@
 // The shots of the prize-giving, in seconds, in the order in which they come.
-export type Name='line'|'you'|'winner'|'salute'|'honoured'|'hall'|'lift'|'post'|'lead'|'shoulder'|'ride'
+export type Name='line'|'you'|'winner'|'salute'|'honoured'|'hall'|'lift'|'post'|'lead'|'shoulder'|'ride'|'together'
 export type Cut={shot:Name,long:number}
 // All in line, your own face, the salute. Then the lap: from a tripod inside the
 // ring, from low in front, and over the shoulder towards the stand.
@@ -17,5 +17,7 @@ export const cupped=(n:Name)=>n==='honoured'||n==='hall'||n==='lift'
 // Television has the first pictures of the lap: all of them go by, and then you from the front
 // with the others behind you. After that the player has the reins and nobody is seen behind him.
 export const off:Cut={shot:'post',long:5.4},facing:Cut={shot:'lead',long:3.4}
-export const lapping=(n:Name)=>n==='post'||n==='lead'||n==='shoulder'||n==='ride'
+export const lapping=(n:Name)=>n==='post'||n==='lead'||n==='shoulder'||n==='ride'||n==='together'
+// And the last picture of the evening: side by side before the stand, see together.ts.
+export const together:Cut={shot:'together',long:7.5}
 export const lasts=(cuts:readonly Cut[])=>cuts.reduce((t,c)=>t+c.long,0)

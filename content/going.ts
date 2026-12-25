@@ -70,7 +70,7 @@ export function bed(c:Course):Bed{
   const straight=m&&n?((b[0]-a[0])*(d[0]-b[0])+(b[1]-a[1])*(d[1]-b[1]))/(m*n):1
   route.push(round(b[0]),round(b[1]),round(Math.min(1,Math.max(0,(1-straight)*2.6))))
  })
- if(l&&!l.strand){const f=frame(l),r=river(l);for(let s=-600;s<=600;s+=8){const [x,v]=f.at(s,r.centre(s));water.push(round(x),round(v),round(r.wide(s)),round(r.level(s)))}}
+ if(l&&!l.strand){const f=frame(l),r=river(l);for(let s=-600;s<=600;s+=8){const [x,v]=f.at(s,r.centre(s));water.push(round(x),round(v),round(r.wide(s)),round(r.told(s)))}}
  const fences=c.g.filter(g=>g.k),pools=c.g.filter(g=>g.k&&(g.k===2||field&&!l&&(c.fords??[11,26]).includes(g.num)))
  const made:Bed={base,path,bare,hilly:field,route,water,strand:l?.strand??1e6,
   gates:fences.flatMap(g=>[...g.p,...g.d].map(round)),pools:pools.flatMap(g=>[...g.p,...g.d,g.w*.5+(g.k===2?0:3),g.k===2?g.l:14].map(round))}
