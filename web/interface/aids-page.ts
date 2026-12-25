@@ -5,6 +5,7 @@
 import {announce,legend,ui} from '../ui'
 import {ownBody,realAids} from '../ride/core'
 import {newest} from '../riding-core'
+import {today} from '../career/showday'
 import {versionFor} from '../career/riding'
 import {on} from '../app/actions'
 import {settings} from '../app/apply'
@@ -44,9 +45,9 @@ const hold=():[Name,string][]=>[['line',tr`line`],['eye',tr`distance`],['takeOff
 const names=():Record<Preset,string>=>({guided:tr`Guided`,novice:tr`Novice`,club:tr`Club`,expert:tr`Expert`})
 let from='settings',at:Name|'set'='set'
 // The rounds of a career name their own riding, so before one of them the page shows the
-// switches that this riding knows.
+// switches that this riding knows. A class that was begun on an older one is finished on that.
 const career=()=>from==='brief'&&!!app.course.entry
-const version=()=>from==='pause'?app.run.version:from==='brief'?career()?versionFor(app.course.mode):newest(app.course.mode):newest(0)
+const version=()=>from==='pause'?app.run.version:from==='brief'?career()?(app.disk.career&&today(app.disk.career,app.course.entry!.horse)?.version)??versionFor(app.course.mode):newest(app.course.mode):newest(0)
 const own=()=>version()>=ownBody
 const valueOf=(a:Aids,k:Name)=>about()[k].values[Number(a[k])]
 const mine=()=>aidsOf(app.cfg)
