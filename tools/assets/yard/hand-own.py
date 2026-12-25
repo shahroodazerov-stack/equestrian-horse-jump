@@ -398,8 +398,8 @@ def skin():
             pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.80 if strong else .58)*pad_;brown+=.30*pad_;oil+=.10*pad_
             # On the inside the creases are few, long and deep.
             g=np.abs(np.abs(f)-np.pi);inside=np.exp(-(g/1.25)**4)*near_
-            for o,deep in (((-1.3,.42),(1.2,.50)) if strong else ((0.,.44),(1.6,.12))):
-                c_=line(t-o-.35*np.sin(g*2),.42)*inside;H_-=deep*c_;blood+=.40*c_;brown+=.35*c_
+            for o,deep in (((-1.3,.27),(1.2,.33)) if strong else ((0.,.29),(1.6,.10))):
+                c_=line(t-o-.35*np.sin(g*2),.42)*inside;H_-=deep*c_;blood+=.40*c_;brown+=.14*c_
         # The first crease of a finger lies at the web.
         if k!='thumb':
             w_=marks[k][0]*1e3;d=unit(j[1]-j[0]);t=(P-w_)@d+.4*n2_;c_=line(t+1.5,.5)*palm*own_;H_-=.36*c_;blood+=.35*c_

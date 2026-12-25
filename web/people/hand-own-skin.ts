@@ -52,7 +52,7 @@ const pars=`
   float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.10+.20*oil_*(1.-.5*nail_));
   sum.directSpecular+=lit*nl*f*s*dull_;
   // Down catches light along the outline.
-  sum.directDiffuse+=lit*pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L))*vec3(.034,.029,.025)*(1.-nail_);
+  sum.directDiffuse+=lit*pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L))*vec3(.034,.029,.025)*(1.-nail_)*(1.-.7*deep_);
  }`
 export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0}),deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
@@ -118,9 +118,9 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     {float a=clamp(open_*(1.-.80*shut_),.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
      reflectedLight.indirectDiffuse*=many*vec3(1.05,.99,.965);
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
-     reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
+     reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_)*(1.-.7*deep_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-8'
+ m.customProgramCacheKey=()=>'own-hand-9'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
