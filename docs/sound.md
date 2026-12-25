@@ -20,3 +20,18 @@ Until December 2026 four sounds of the game were generated with Suno: a menu son
 ## The way in
 
 The great classes begin in the lane behind the gate (`web/show/entrance.ts`). There the ring is a hum: everything that belongs to the space goes through a low pass at 380 Hz and at half the loudness (`door` in `web/audio.ts`), while the hooves and the trainer's voice stay near. As he goes through the gate it opens, and the stand claps (`greet`), more for a rider of the country.
+
+## A jump that came together
+
+From riding 30 on the ride says how well a jump came together (`St.Together`, 0 to 1). The better it was, the less one hears:
+
+| | Came together | Did not |
+| --- | --- | --- |
+| Take-off | Both hind feet as one, a deep dry push | Two feet one after the other, a harder edge, torn sand, a grunt over a big oxer |
+| In the air | The hall and the open air fall by up to 16 dB (`leap` in `web/audio.ts`). His breath once, then the girth that stretches | The hall goes on |
+| Landing | Soft, without an edge, and the hall comes back | Irons, rings and buckles fall back on him, over a big fence he grunts |
+| Behind it | He blows out, at most every 15 seconds | |
+
+The stand says a low "ooh" when a combination or one of the biggest fences came together, not more often than every 12 seconds. Measured in Paris with tenths of a second: the push lies about 9 dB above the canter, the flight 12 dB below it.
+
+Older rides do not know the number. They keep their sound, which goes by the spot, the push and the balance at the take-off.

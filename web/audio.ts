@@ -16,6 +16,7 @@ import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
 import {Sounding,awake} from './sound/sounding'
 import {ovation,burst,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
 import {St} from '../content/ride-events'
@@ -99,6 +100,8 @@ export class ArenaAudio{
  // further away, later and duller than the one before.
  horns?:GainNode
  private aside?:GainNode
+ // What a very good jump takes away: the hall, for as long as he is in the air.
+ private hold:AudioParam[]=[]
  private loud:GainNode[]=[]
  // Somebody speaks for so many seconds, and everything behind it steps back.
  under(seconds:number,db:number){
@@ -168,7 +171,7 @@ export class ArenaAudio{
   }
   // The stand makes room for the two at the microphone, and the horse does not: one
   // rides by what he says.
-  this.aside=a.createGain();this.channels.space=a.createGain();this.channels.space.connect(this.aside).connect(this.fx)
+  this.aside=a.createGain();this.channels.space=a.createGain();const hold=a.createGain();this.channels.space.connect(hold).connect(this.aside).connect(this.fx)
   this.voice=a.createGain();this.voice.gain.value=0;this.voice.connect(out)
   this.horns=a.createGain();this.horns.gain.value=0
   const thin=a.createBiquadFilter();thin.type='highpass';thin.frequency.value=230;this.horns.connect(thin)
@@ -185,7 +188,7 @@ export class ArenaAudio{
   for(const g of this.loud)g.connect(send)
   // The stand is part of the room. A little of it comes back from the walls.
   this.stand=a.createGain();this.stand.connect(this.channels.space)
-  const back=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(send)
+  const back=a.createGain(),less=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(less).connect(send);this.hold=[hold.gain,less.gain]
   this.active=new Sounding(a);this.bed=new Bed(a,this.stand,this.packs);this.ovation=new Ovation(a,this.stand,this.packs)
   let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
@@ -317,10 +320,20 @@ export class ArenaAudio{
   src.connect(env).connect(this.channels.cue);src.onended=()=>{src.disconnect();env.disconnect()}
   src.start();this.heard?.({at:a.currentTime,sound:kind+' '+n,bus:'cue',db:touches[kind],pan:0,rate:1})
  }
+ // The hall goes quiet when he leaves the ground in a jump that has come together, and
+ // comes back when he is down. If the landing never comes, it comes back by itself.
+ leap(e:RideEvent,s:Float32Array){
+  const a=this.a,good=wellJumped(s);if(!a||e.type!==3&&e.type!==12||e.type===3&&good<.45)return
+  const now=a.currentTime
+  for(const g of this.hold){
+   g.cancelScheduledValues(now)
+   if(e.type===3){g.setTargetAtTime(1-.85*Math.min(1,(good-.35)/.5),now,.045);g.setTargetAtTime(1,now+1.4,.3)}else g.setTargetAtTime(1,now+.05,.28)
+  }
+ }
  play(e:RideEvent,c:Course,s:Float32Array,horse=0){
   if(!this.a||this.a.state!=='running')return
   this.impacts.event(e,c,s,horse)
-  this.signal(e,c,s)
+  this.leap(e,s);this.signal(e,c,s)
  }
  private toll(last:boolean){
   const a=this.a,key='bell'+(last?9:2);if(!a)return
