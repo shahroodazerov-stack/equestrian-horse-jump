@@ -22,11 +22,14 @@
 // Every one of them can be seen from behind the rider at .8: where the quarters are, how high
 // the croup is, on which side the neck comes out beside him, what the tail does.
 import {clip} from '../mesh'
+import {liftOf} from './stride-behind'
 import {Happens} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
-import {steady} from './gait-change'
+import {changeOf,steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
+import {galloping} from './field-form'
+import {gathered,taught} from './schooled'
 
 // Where the core keeps them. St in content/ride-events.ts gets the same names with version 25.
 export const Aid={Flow:156,ReinL:157,ReinR:158,Leg:159,Weight:160,Frame:161,Forehand:162,Hang:163,Against:164,Beat:165} as const
@@ -40,6 +43,7 @@ const ears=(m:Mood,x:number)=>{m.ears[0]+=x;m.ears[1]+=x}
 
 // The core counts his rhythm at the end of the stride after a fence and all at once. He
 // feels it over the next one: this takes back what the last good fence gave and lets it come.
+// A rail that falls takes more than half of it away in one tick, and mane, tail and step went with it: that runs out over half a second (steady).
 type Counted={type:number,tick:number,jump?:{off?:number,fore?:number,hind?:number,landed?:number,fold?:number,mouth?:number}}
 export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
  let i=events.length-1;while(i>=0&&(events[i].type!==Happens.Jumped||events[i].tick>s[0]))i--
@@ -48,6 +52,8 @@ export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
  const kept=gap<0?.75:far>.9?.6:far>.55||landed<.42?.85:0,gain=.20+.16*smooth((.35-far)/.23)+(Math.abs(fold)<.15&&mouth<.15?.08:0)
  const before=clip(kept?now/kept:(now-gain)/(1-gain));return before+(now-before)*smooth(t/.7)
 }
+// Seconds since he last touched behind a fence.
+const landed=(s:Float32Array,events:readonly Counted[]=[])=>{let i=events.length-1;while(i>=0&&(events[i].type!==Happens.Landing||events[i].tick>s[0]))i--;return i<0?9:(s[0]-events[i].tick)/120}
 // The hand. .5 is a rein that is held and says nothing. A hard one bends him from the withers:
 // the head comes out beside the leg of the rider, low, and the body goes on straight.
 // In a turn the outside rein holds his shoulder and does not bend him: there it only lets the neck
@@ -90,17 +96,20 @@ export function neckAfter(steps:Steps|undefined,s:Float32Array,version:number,tu
 // free is nought over a fence, where the jump has the body, t the clock in seconds.
 export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],pull:Pull=pulls(s)){
  if(version<since)return
- const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
+ // Who goes a piaffe is gathered, though he goes nowhere.
+ const go=Math.max(smooth(s[4]/1.1),gathered(s,version)),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
- // From 30 on the help keeps less leg on at the trot. There he goes with a frame of .1 to .25 and
- // swings all the same, so only what lies below that is strung out.
- const runs=gaitsOf(s,version),low=.45-(version>=30?.16*runs.trot*(1-runs.walk):0)
- const side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth((low-f)/.29)*(1-.85*smooth(against*1.3)),heavy=w*strong(s[Aid.Forehand]),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(rhythm(s,events))
+ // In a dressage test .32 is a horse whom nobody gathers, and no fault: he walks and trots so (riding 29).
+ // And who walks or trots into the ring on riding 26 has .22 and .33 where a canter has .50, and does not hang his neck for it.
+ // A gallop is long and on the forehand by nature: the core calls .36 and .45 there what a good canter has at .50 and .10.
+ // Measured from the canter every gallop looked strung out and lay on the hand.
+ const goes=version<26?undefined:changeOf(s,version).share,low=goes?.45-.22*(goes[0]+goes[1])-.12*goes[2]:.45
+ const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((s[Aid.Forehand]-.40*run)/(1-.40*run)),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.
- const leaps=runs.canter,steps_=runs.trot+runs.walk,high=clip((s[16]-s[17])/.075,-1,1)
+ const runs=gaitsOf(s,version),leaps=runs.canter,steps_=runs.trot+runs.walk,high=clip((s[16]-liftOf(s,version,landed(s,events)))/.075,-1,1)
  // Collected. He goes up more and on less: with every stride withers and rider are carried up in front of a croup that
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.

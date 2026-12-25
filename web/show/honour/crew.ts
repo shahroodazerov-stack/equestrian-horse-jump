@@ -1,0 +1,47 @@
+// After the class the crew opens the track beside the boards for the lap of honour: whatever
+// stands in it is carried away. In a hall whose ring is 44 m wide the fences reach up to the
+// boards, and nobody gets round it otherwise. Which of them go is pure geometry.
+import type {Course,Gate,P} from '../../../content/courses'
+import type {Disc} from '../../arena/ring-plan'
+import {borderSpots} from '../../arena/border-spots'
+import {free,things,without} from '../ground'
+import type {Lane,Side} from '../plan'
+import type {Stand} from './place'
+import {circle,narrow,plain} from './round'
+const {hypot,max,abs}=Math
+// Metres from the way to the wings of a fence and to flowers that may stay, how round the
+// corners are, and the most fences that go: with fewer left it is no course any more. The
+// garden in a corner of the ring is planted and stays, whatever is smaller than it can go.
+const wings=2.1,pots=1.7,corner=12,most=6,garden=2.5
+export type Emptied={course:Course,lane:Lane,gone:Gate[],stuff:Disc[]}
+const from=(g:Gate,p:P)=>{const x=p[0]-g.p[0]-g.d[0]*g.l/2,y=p[1]-g.p[1]-g.d[1]*g.l/2;return hypot(max(0,abs(x*g.d[0]+y*g.d[1])-g.l/2),max(0,abs(x*g.d[1]-y*g.d[0])-g.w/2-1.05))}
+const gap=(a:Disc,b:Disc)=>hypot(a.x-b.x,a.z-b.z)-a.r-b.r
+let kept:{c:Course,of:Map<Side,Emptied|undefined>}|undefined
+function open(c:Course,side:Side):Emptied|undefined{
+ const base=plain((x,y)=>free(c,x,y),side,corner),spots=borderSpots(c),loose=things(c).filter(t=>t.r<garden)
+ let way=Array.from({length:Math.ceil(base.whole)},(_,d)=>base.at(d).p),gone:Gate[]=[],stuff:Disc[]=[]
+ // Whatever still pushes three horses off this track goes as well.
+ for(let n=0;n<4;n++){
+  gone=c.g.filter(g=>g.k&&(gone.includes(g)||way.some(p=>from(g,p)<wings)));if(gone.length>most)return
+  stuff=loose.filter(t=>stuff.includes(t)||spots.some(b=>gone.includes(b.g)&&hypot(t.x-b.x,t.z+b.v)<1.6)||way.some(p=>hypot(p[0]-t.x,p[1]+t.z)-t.r<pots))
+  // What stands together was set down together.
+  for(let k=0;k<stuff.length;k++)for(const t of loose)if(!stuff.includes(t)&&gap(t,stuff[k])<.3)stuff.push(t)
+  const course=without(c,gone,stuff),lane=circle((x,y)=>free(course,x,y),side,corner);way=narrow(course,lane.way)
+  if(!way.length)return {course,lane,gone,stuff}
+ }
+}
+// The ground on which the three stand, with the lenses before them and what one sees behind
+// them: metres ahead of the winner, behind him and to each side. Nothing stands in it.
+const stage={ahead:10.5,behind:9,beside:5.2}
+export function cleared(c:Course,e:Emptied,{at,yaw}:Stand):Emptied{
+ const x=Math.sin(yaw),y=Math.cos(yaw),on=(p:P,r=0)=>{const u=p[0]-at[0],v=p[1]-at[1],a=u*x+v*y;return a>-stage.behind-r&&a<stage.ahead+r&&abs(u*y-v*x)<stage.beside+r}
+ const gone=c.g.filter(g=>g.k&&(e.gone.includes(g)||[-1,-.5,0,.5,1].some(s=>[0,g.l].some(l=>on([g.p[0]+g.d[0]*l+g.d[1]*s*(g.w/2+1.6),g.p[1]+g.d[1]*l-g.d[0]*s*(g.w/2+1.6)]))))),spots=borderSpots(c).filter(b=>gone.includes(b.g))
+ const stuff=things(c).filter(t=>e.stuff.includes(t)||t.r<garden&&(on([t.x,-t.z],t.r)||spots.some(b=>hypot(t.x-b.x,t.z+b.v)<1.6)))
+ return {...e,gone,stuff,course:without(c,gone,stuff)}
+}
+// Asked for while the ring is loaded, and kept, as the way round between the fences is.
+export function emptied(c:Course,side:Side):Emptied|undefined{
+ if(kept?.c!==c)kept={c,of:new Map()}
+ if(!kept.of.has(side))kept.of.set(side,open(c,side))
+ return kept.of.get(side)
+}

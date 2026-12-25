@@ -9,6 +9,7 @@ import type {Horse} from '../../../content/wardrobe'
 import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import {box,type Box} from './door'
+import {eye} from './eye'
 import {grip} from './grip'
 import {lantern} from './hour'
 import type {Hand} from './input'
@@ -52,12 +53,12 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  // Where it drinks, seen from where it was born.
  const goal:Goal=(()=>{const dx=mare.x+milk.x-bed.x,dz=mare.z+milk.z-bed.z,c=cos(bed.turn),s=sin(bed.turn);return {x:(dx*c-dz*s)/k,z:(dx*s+dz*c)/k,yaw:milk.turn-bed.turn}})()
  const straw=litter(few?600:2600);b.root.add(straw)
- const hand=grip(set.world),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
+ const hand=grip(set.world,set.camera,foal,{few}),head=eye(9),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
  const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0,tall:0,aside:0}
  let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,damNose=V(),face=V(),h_=0
- const ray=new T.Raycaster(),goes=V(),spare=V(),elbow=V(),shoulder=V(),up=V(0,1,0),grips=V(),normal=V(0,1,0),yours=V(),yourNormal=V(0,1,0)
+ const ray=new T.Raycaster(),goes=V(),spare=V(),up=V(0,1,0),grips=V(),normal=V(0,1,0),yours=V(),yourNormal=V(0,1,0)
  const world=(p:T.Vector3)=>p.applyMatrix4(foalPose!.root),wave=(t:number,n:number)=>.5*sin(t*.61+n*5.1)+.31*sin(t*1.07+n*9.7)+.19*sin(t*1.93+n*2.3)
  function view(w:number,h:number,calm:boolean){
   const a=w/h,tall=clip((1.2-a)/.6),u=o.still||calm?1:ease(s.came/4.6),away=1-u,in_=ease(s.lean)
@@ -65,7 +66,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   lens.from.copy(b.at(mix(-.52,-.16,tall)+.30*walks*(1-tall),1.60,mix(.16,.40,tall)));lens.to.copy(b.at(mix(.22,.13,tall)-.26*walks,mix(.37,.36,tall)+.20*stands+.05*walks,-1.55));lens.fov=mix(43,67,tall)+7*stands-3*walks+(calm?0:1.2*sin(s.clock*.05))
   if(in_>0){lens.from.lerp(b.at(-.24,1.46,-.22),in_*.62);lens.to.lerp(b.at(.20,.36,-1.42),in_*.4)}
   if(away>0){lens.from.lerp(b.at(-1.75,1.60,3.9),away);lens.to.lerp(b.at(.15,1.25,-.8),away);lens.fov=mix(lens.fov,41,away)}
-  if(!calm){lens.from.add(V(.006*sin(s.clock*.71),.005*sin(s.clock*1.13+1),.006*sin(s.clock*.57+2)));lens.from.y+=.016*sin(s.came*6.6)*away*u*4}
+  if(!calm){lens.from.y+=.016*sin(s.came*6.6)*away*u*4}
   lens.bright=mix(1.05,1.32,u)
   // Sharp is the one that everybody looks at.
   const c=lens.from;if(foalPose)lens.focus=c.distanceTo(face)+.10
@@ -133,7 +134,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   if(over(moments.stands+3.4)||over(1.6)||over(35)){s.nick=0;o.hears?.('nicker')}if(over(4.6)||over(36.9)||over(60.2))o.hears?.('shake')
   // The coat dries by itself, by her tongue, and faster by your straw.
   s.wet=clip(.80-.24*clip(s.t/moments.drinks)-.60*clip(s.rubbed/feel.rub),.03,1)
-  view(w,H,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  view(w,H,calm);head.see(dt,lens,{still:calm});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   foal.film.water.set(s.wet,0)
   foalPose=foal.pose(s.clock,foalCalm(dt,foals(dt)));face.set(1.20,1.80,0).applyMatrix4(foalPose.face).applyMatrix4(foalPose.root)
   damPose=dam.pose(s.clock,damCalm(dt,dams(dt)));damNose.copy(dam.lips).applyMatrix4(damPose.face).applyMatrix4(damPose.root)
@@ -147,8 +148,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   }else last=undefined
   s.steps=clip(s.steps+(rubs?dt*5:-dt*3));goes.copy(b.at(mix(.02,.20,ease(clip(w/H-.6))),1.268+.002*sin(s.clock*1.5),-.010));const u=ease(s.steps),lift=.10*sin(PI*u)
   grips.copy(goes).lerp(yours,u).y+=lift;normal.copy(up).lerp(yourNormal,u).normalize()
-  shoulder.set(.40,-.62,-.12).applyQuaternion(c.quaternion).add(lens.from);elbow.copy(b.at(.44,1.02,.44)).lerp(spare.set(.16,-.26,.10).applyQuaternion(c.quaternion).add(grips).lerp(shoulder,.2),u)
-  const seen=(calm||s.came>3.4||!!o.still)&&!(s.mind>.05&&s.lean>.3&&u<.05&&false);hand.show(seen);if(seen)hand.lay(grips,normal,elbow,shoulder,1,.05)
+  const seen=(calm||s.came>3.4||!!o.still)&&!(s.mind>.05&&s.lean>.3&&u<.05&&false);hand.show(seen);hand.shape(u>.5?{brush:{by:1,round:.045}}:{wrap:{by:.7,round:.05},rest:.3},'fist');if(seen)hand.lay(grips,normal,1,{dt,hit:rubs?now:undefined});else hand.rest(dt)
  }
  return {
   box:b,dam,foal,spot,get state(){return s},get lens(){return lens},get foalPose(){return foalPose},get damPose(){return damPose},get last(){return last},

@@ -7,7 +7,7 @@ import {V,clip,mix} from '../../mesh'
 import {strap} from '../../horse/rein-strap'
 import {shaped,type Build as Frame} from '../../horse/build'
 import {ease} from '../loose'
-import {cuffAt,cuffTo,sleeve} from './grip'
+import {arm as armOf} from './arm'
 import {thing} from './things'
 
 // Where the girth runs down the near side, in metres of the horse.
@@ -32,10 +32,10 @@ export function girth(saddle:T.Object3D,world:T.Object3D,leather:string,build?:R
   const tongue=new T.Group(),t=mesh(new T.CapsuleGeometry(.0016,.027,4,8),steel,tongue);t.position.y=.0135;tongue.position.set(0,-h,.0005);g.add(tongue);root.add(g);return {g,tongue}})
  mesh(end.geometry,end.material);for(const k of keeps)mesh(k.geometry,k.material)
  const n=44,straps=[0,1].map(()=>strap(n,leather)),holes=[0,1].map(()=>{const m=new T.InstancedMesh(new T.CircleGeometry(.0021,12),dark,9);m.frustumCulled=false;root.add(m);gone.push(m.geometry,m);return m});for(const s of straps)mesh(s.geometry,s.material)
- const fist=thing('hand'),arm=sleeve(),hand=new T.Matrix4(),basis=new T.Matrix4();fist.matrixAutoUpdate=false;world.add(fist,arm.mesh)
+ const arm=armOf(world,1),hand=new T.Matrix4(),basis=new T.Matrix4()
  const q=new T.Quaternion(),one=V(1,1,1),cross=V(-1,0,0)
  return {
-  root,hand:[fist,arm.mesh] as T.Object3D[],
+  root,hand:[arm.group] as T.Object3D[],
   // `time` in seconds of the film. The eye is where the shoulder hangs from.
   step(time:number,eye:T.Vector3,look:T.Vector3){
    const pull=ease((time-beats.hold)/(beats.pull-beats.hold)),over=.009*Math.sin(Math.PI*clip((time-beats.pull+.10)/(beats.drop-beats.pull+.10))),strain=.0022*Math.sin(time*41)*pull*(1-ease((time-beats.pull)/.1)),lift=hole*pull+over+strain*.4,back=ease((time-beats.drop)/(beats.down-beats.drop))
@@ -59,9 +59,9 @@ export function girth(saddle:T.Object3D,world:T.Object3D,leather:string,build?:R
    // The fist: thumb up, knuckles away from the horse, the arm from the shoulder.
    root.updateWorldMatrix(true,false);const g=root.localToWorld(grip.clone()),view=V().subVectors(look,eye).normalize(),right=V().crossVectors(view,V(0,1,0)).normalize(),shoulder=eye.clone().addScaledVector(right,.20).addScaledVector(view,.06).add(V(0,-.46,0))
    const fwd=V().subVectors(g,shoulder).normalize().addScaledVector(V(0,1,0),.10).normalize(),up=V(0,1,0).addScaledVector(right,-.12-.25*back).addScaledVector(view,.10+.4*back);up.addScaledVector(fwd,-up.dot(fwd)).normalize();const away=V().crossVectors(fwd,up);hand.makeBasis(fwd,up,away).setPosition(g.addScaledVector(away,.019))
-   fist.matrix.copy(hand);fist.matrixWorldNeedsUpdate=true;const wrist=V(...cuffAt).applyMatrix4(hand);arm.reach(wrist,wrist.clone().lerp(shoulder,.5).add(V(0,-.09,0)).addScaledVector(right,.05),shoulder,V(...cuffTo).transformDirection(hand))
+   arm.lay({at:V(-.013,0,.007).applyMatrix4(hand),to:fwd,out:away,shoulder,shapes:{rein:{by:1,round:.006}},press:.35+.6*pull,seconds:time})
   },
-  show(yes:boolean){root.visible=fist.visible=arm.mesh.visible=yes},
-  dispose(){saddle.remove(root);world.remove(fist,arm.mesh);arm.mesh.geometry.dispose();for(const g of gone)g.dispose()}
+  show(yes:boolean){root.visible=yes;arm.show(yes)},
+  dispose(){saddle.remove(root);arm.dispose();for(const g of gone)g.dispose()}
  }
 }
