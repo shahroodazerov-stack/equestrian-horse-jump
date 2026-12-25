@@ -674,6 +674,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   fork?.set(chest,slides)
  }
  firstTime(root,pose)
+ // What lies on the coat, on the pad or on a wrist throws its shadow into the shadow of that. Across the country every call counts.
+ if(xc)root.traverse(o=>{if(/^(Tack (rope|knit|fleece)|Rein billet|Stopwatch)$/.test(o.name))o.castShadow=false})
  return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
 }
 function ease(x:number){return x*x*(3-2*x)}
