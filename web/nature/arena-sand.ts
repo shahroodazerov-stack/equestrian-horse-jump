@@ -151,7 +151,7 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>
   lay=mix(lay,vec4(0.,.5,.42,0.),even);
   float n1=vn(p*.9),n2=vn(p*2.7+9.),n3=vn(p*7.3+3.),n4=vn(p*17.+5.),n5=vn(p*39.+11.);
   // Nobody drives the harrow for every horse: most of the ring has been crossed since.
-  float used=clamp(.20+lay.b*1.05+.5*(n2-.5)*lay.b+.62*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
+  float used=clamp(.10+lay.b*1.20+.5*(n2-.5)*lay.b+(.30+.32*smoothstep(.05,.35,lay.b))*(vn(p*.31+60.)-.45)+.26*(n1-.5),0.,1.);
   vec2 way=vec2(${rake.x.toFixed(6)},${rake.z.toFixed(6)});float s=dot(p,way)+lay.r,along=way.y*p.x-way.x*p.y;
   ${court?'':`// The last two rounds go along the rail.
   vec2 k=abs(p-vec2(0.,${box.mid.toFixed(1)}))-vec2(${(box.half-11).toFixed(1)},${(box.long-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
@@ -161,15 +161,15 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>
   // Some teeth dig, some only scratch, and here and there the roller closed them all.
   float own=.25+.95*vn(vec2(ti*7.3,along*.9))*vn(vec2(ti*3.1+40.,along*4.3)+.5)*1.6;
   float held=smoothstep(.36,.66,vn(p*.45+40.)*.6+vn(p*1.7+21.)*.4)*(1.-smoothstep(.10,.55,used+.4*(n3-.5)));
-  float h=.0062*(.5+.5*cos(6.2832*tf))*own*(.05+.95*held)*(1.-smoothstep(.20,.60,used));
+  float h=.0080*(.5+.5*cos(6.2832*tf))*own*(.38+.62*held)*(1.-smoothstep(.24,.62,used));
   // Between two passes a low, crumbling bank stays behind.
   float f=fract(s/${rake.width.toFixed(3)}),edge=min(f,1.-f)*${rake.width.toFixed(3)},bank=exp(-edge*edge*160.)*(1.-.8*used);
   h+=.012*bank*(.2+n3)*n2;
   // Where horses have gone lies the ridden tile, two turned pieces of it that trade places.
   float swap=smoothstep(.44,.56,vn(p*.21+11.)*.7+vn(p*.8+2.)*.3);vec4 old=texture2D(bed,p*.09765625);
   if(swap>0.)old=mix(old,texture2D(bed,vec2(.2588*p.x-.9659*p.y,.9659*p.x+.2588*p.y)*.09765625+.41),swap);
-  float trod=(old.r*255.-128.)*(.05/127.),busy=smoothstep(.16,.52,used+.45*(vn(p*1.15+90.)-.5)+.22*(vn(p*3.3+95.)-.5));
-  h+=.016*(n1-.5)+.012*(n2-.5)+(.007*(n3-.5)+.006*(n4-.5)+.005*(n5-.5))*(1.-busy);
+  float trod=(old.r*255.-128.)*(.05/127.),busy=smoothstep(.10,.44,used+.45*(vn(p*1.15+90.)-.5)+.22*(vn(p*3.3+95.)-.5));
+  h+=.016*(n1-.5)+.012*(n2-.5)+(.008*(n3-.5)+.009*(n4-.5)+.008*(n5-.5))*(1.-busy);
   h=mix(h,h*.45+trod,busy);
   // Clods, loose where horses go and along the banks.
   float loose=(.03+.10*n2*n1+.30*bank)*(1.-.8*busy);
@@ -435,7 +435,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     vec4 f1=texture2D(sandGrain,q*.66666667),f2=texture2D(sandGrain,q2);
     float pick=smoothstep(.45,.55,groundNoise(q*1.1+3.)*.7+groundNoise(q*4.3)*.3);close=1.-smoothstep(.010,.03,px);
     vec2 s1=(f1.xy-.5)*2.,s2=(f2.xy-.5)*2.;s2=vec2(.8193*s2.x+.5734*s2.y,.8193*s2.y-.5734*s2.x);
-    fray=mix(s1,s2,pick)*close;groundSlope+=fray*(.62+.26*worn);grainy=mix(.5,mix(f1.z,f2.z,pick),close*(.55+.45*worn));felt=max(f1.w*(1.-pick),f2.w*pick)*close;
+    fray=mix(s1,s2,pick)*close;groundSlope+=fray*(1.02-.08*worn);grainy=mix(.5,mix(f1.z,f2.z,pick),close*(.55+.45*worn));felt=max(f1.w*(1.-pick),f2.w*pick)*close;
    }
    if(sandWin>0.){
     // A centimetre of the sheet is wider than a crumb. The crumbs fray the edge of every print.
@@ -456,7 +456,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    float speck=dot(photo,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)},cloud_=dot(broad,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)};
    // The painted map says how light the sand is. Its hue belongs to the ring.
    ring=mix(ring,sandBase*dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1)),.75);
-   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.50*close)*mix(1.,cloud_,.30);
+   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.14*close)*mix(1.,cloud_,.30);
    {
     // Each pass of the harrow lies a little differently and was driven the other way.
     vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s=dot(q,way)+lay.r,turned=0.;

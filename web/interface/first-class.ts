@@ -28,12 +28,12 @@ export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:tru
 // Its round and its jump-off.
 export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.includes(c.id)
 // Three of them go clear. In the jump-off they are riders of his own strength: the quickest needs
-// what his own first round (`mine`, in seconds) lets one expect of him there and a little less, so
-// that it is decided by tenths. The time to beat is told before the start and stays the same as
+// what his own first round (`mine`, in seconds) lets one expect of him there and half a second to a
+// second less, so that the first time he is second by a little and one bold turn makes him first. The time to beat is told before the start and stays the same as
 // often as he rides it.
-const keen=1.02,expected=.775,most=2.6,cents=(t:number)=>Math.round(t*100)/100
+const keen=1.02,expected=.765,sooner=2.6,most=4.5,cents=(t:number)=>Math.round(t*100)/100
 export function others(level:number,mine?:number,season=22107){
- const all=field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19),best=Math.min(...all.flatMap(q=>q.off?[q.off.time/keen]:[])),later=mine===undefined?0:Math.max(0,Math.min(most,expected*mine-best))
+ const all=field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19),best=Math.min(...all.flatMap(q=>q.off?[q.off.time/keen]:[])),later=mine===undefined?0:Math.max(-sooner,Math.min(most,expected*mine-best))
  return all.map(q=>({...q,time:cents(q.time/keen),...(q.off?{off:{...q.off,time:cents(q.off.time/keen+later)}}:{})}))
 }
 // The jump-off of a Grand Prix is built to its height, over fences of the round before.

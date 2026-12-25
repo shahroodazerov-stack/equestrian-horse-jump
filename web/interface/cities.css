@@ -1,0 +1,10 @@
+/* The cities against the clock: where it is, who is next, and what the course asks for. Three short
+   paragraphs under each other, and the last one a little quieter. */
+.clocktour .lines button{padding-block:.36rem .38rem}
+.clocktour .lines [aria-pressed=true]{font-size:4rem;padding-block:.09em .13em}
+.clocktour .told{flex-direction:column;gap:.45rem;margin-top:1.2rem}
+.clocktour .best{display:block}
+.clocktour .best b{margin-right:.9rem}
+.clocktour .way{max-width:min(33rem,46vw);font-weight:500;line-height:1.28;opacity:.86}
+@media(max-width:620px){.clocktour .way{max-width:none}.clocktour .lines [aria-pressed=true]{font-size:1.5rem}}
+@media(max-height:590px) and (min-aspect-ratio:11/10){.clocktour .lines button{padding-block:.2rem}.clocktour .lines [aria-pressed=true]{font-size:1.45rem}.clocktour .told{margin-top:.4rem}.clocktour .way{display:none}}

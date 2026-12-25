@@ -20,7 +20,7 @@ import {galleryBounce} from '../gallery-bounce'
 import {galleryShade} from '../gallery-shade'
 import {glazing} from '../glazing'
 import {type Plant} from '../groves'
-import {handFlags} from '../hand-flags'
+import {handFlags,hoist} from '../hand-flags'
 import {housing,results} from '../lamps'
 import {ledWall} from '../led-wall'
 import {boardHouse} from '../arena/board-house'
@@ -41,7 +41,7 @@ import {Bay,Patron,terraces} from '../terrace'
 import {cabinet,scoreOffset,timingEnd} from '../timing'
 import {illumination} from './illumination'
 import {cells,cos,gold,instances,metal,navy,pi,plane,sin,stone,stripe,white} from './kit'
-export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
+export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
  const dress=c.mode===1,ring=floorOf(c),z0=dress?-30:0,W=dress?20:ring.half+1,L=dress?40:ring.south+1,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
@@ -53,8 +53,10 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
  const posts:T.Vector3[]=[]
  const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs,bays)
+ yield
  // The buildings that stand in this place alone.
  if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,evening:c.circuit?.hour==='evening',trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
+ yield
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,edge=sideOf(ring,side),w=dress?long?L:W:edge.half,d=dress?long?W:L:edge.d
   // local Z points inwards
@@ -134,7 +136,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
     let y=1.59+j*.386,z=-4-j*.84
     box(st,new T.Color(stone).multiplyScalar(shadeAt(side,x,j)).getHex(),x,y-.22,z,10.49,.416,.87)
     const sunlit=(side===3&&b>=5&&b<=7||side===0&&b<2)
-    const density=tour?0:booth?.67+r()*.14:(c.night?.805:dress?.44:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
+    const density=tour?0:booth?.67+r()*.14:(c.night?.805:dress?.80:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
     let occupied=false,span=0,kind=tour?last:Math.floor(r()*8)
     for(let k=0;k<cols;k++){
      const X=tierSeat(x,k,booth)
@@ -297,17 +299,21 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  bake(structure,true,dress?32:performanceMode?0:64)
  switchOn(sc,c.night)
  let indirect:T.Data3DTexture|undefined
+ yield
  structure.userData.gallerySeats=true
  {
   const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,entryOf(c),performanceMode)]
+  yield
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   // The vault of Paris has thrown its shadow. Its iron is drawn by arena/paris.ts.
   for(const r of roots)for(const o of [...r.children])if(o.userData.shadeOnly&&o instanceof T.Mesh){r.remove(o);o.geometry.dispose()}
   if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,crowns??(dress?orchard():garden(c.circuit?.site??0)),c.circuit?.hour==='evening')
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
   if(cinematic&&stop.scene==='hall')sc.userData.airlight=bridgeAir()
+  yield
   indirect=galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover},
    cinematic?(dress?(x,z)=>1-.57*cover(x,0,z):arenaLight(c.circuit?.site??0,c.night)):undefined).indirect
+  yield
   if(athensDay||dress){
    // The canopy shadow reaches the seats before it reaches eye level.
    // Sample on both sides of a spectator so that a slender support
@@ -328,7 +334,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  }
  terraces(bays,guests)
  if(!dress)photographers(undefined,c.circuit?.site,ring)
- const flags=handFlags(sc,bays,c)
+ hoist(bays,c);const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.
  const shells=seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs)

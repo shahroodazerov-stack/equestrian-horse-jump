@@ -30,7 +30,7 @@ export async function open(W:number,H:number,low:boolean){
   let clock=0;const built=performance.now()-t0,p=(now as unknown as {probe:{herd:Sheep[],place:{world:T.Scene},lens:{from:T.Vector3,to:T.Vector3,fov:number,focus:number},camera:T.PerspectiveCamera}}).probe
   await now.ready();if(f.at)now.look(Number(f.at))
   if(f.do){const a=p.herd.find(h=>h.g.id===Number(f.who??f.at??1))!;a.go(f.do as never,f.long?Number(f.long):1e9);if(f.do==='circle'){a.s.centre.set(a.run.state.x,0,a.run.state.z-7);a.s.r=8;a.s.pace=5.3;a.s.round=0;if(f.speed)a.run.state.speed=Number(f.speed);if(f.nobuck)a.s.bucked=1}if(f.do==='orbit'){a.s.r=4.4;a.s.round=0}if(f.do==='rest')a.s.nap={long:Number(f.nap??20),...(f.flat?{flat:f.flat.split(',').map(Number) as [number,number]}:{})};if(f.do==='walk')a.s.goal.set(a.run.state.x+12,0,a.run.state.z-2)}
-  const shots:string[]=[],until=Number(f.t??3),info={calls:0,triangles:0};let called=false
+  let spent:Record<string,[number,number]>={};const shots:string[]=[],until=Number(f.t??3),info={calls:0,triangles:0};let called=false
   const to=(t:number)=>{while(clock<t-1e-4){const d=Math.min(1/30,t-clock);clock+=d;if(f.call&&!called&&clock>Number(f.call)){called=true;now!.call()}now!.tick(d,W,H,false)}}
   to(until)
   for(let i=0;i<strip;i++){
@@ -38,10 +38,12 @@ export async function open(W:number,H:number,low:boolean){
    for(let k=0;k<frames;k++){
     if(k)now.tick(1/240,W,H,false)
     const c=p.camera;if(f.eye||f.side){const h=p.herd.find(h=>h.g.id===Number(f.at??1))!,a=h.here,[q,y,l]=(f.side??f.eye).split(',').map(Number),t=h.run.state.heading,x=f.side?l*Math.cos(t)-q*Math.sin(t):q,z=f.side?-l*Math.sin(t)-q*Math.cos(t):l,[u,v,w]=(f.aim??'0,1.1,0').split(',').map(Number);c.position.set(a.x+x,a.y+y,a.z+z);c.fov=Number(f.fov??30);c.lookAt(a.x+u,a.y+v,a.z+w);p.lens.focus=Math.hypot(x-u,y-v,z-w)}
-    r.info.reset();now.draw(W,H);info.calls=r.info.render.calls;info.triangles=r.info.render.triangles}
+    // spent=1 says what each mesh really costs in the last picture, the shade beside it.
+    const own=r.renderBufferDirect;spent={};if(f.spent)r.renderBufferDirect=function(...a){const n=r.info.render.triangles;own.apply(this,a);const key=(a[4].name||a[4].parent?.name||'? '+((a[3] as T.Material).name||(a[3] as T.Material).type)+(a[4].layers.mask!==1?' L'+a[4].layers.mask:'')+' '+(a[4].parent?.parent?.name??'')+(a[2] as T.BufferGeometry).index?.count+' '+(a[4].parent?.children.length??0))+((a[3] as T.Material).type.match(/Depth|Distance/)?' (shade)':'');const e=spent[key]??=[0,0];e[0]+=r.info.render.triangles-n;e[1]++}
+    r.info.reset();now.draw(W,H);r.renderBufferDirect=own;info.calls=r.info.render.calls;info.triangles=r.info.render.triangles}
    shots.push(canvas.toDataURL('image/png').split(',')[1])
   }
   const parts:Record<string,number>={};if(f.cost)p.place.world.traverse(q=>{const m=q as T.Mesh;if(m.isMesh&&m.visible){const g=m.geometry as T.InstancedBufferGeometry,n=(g.index?.count??g.attributes.position.count)/3*((m as T.InstancedMesh).isInstancedMesh?(m as T.InstancedMesh).count:g.isInstancedBufferGeometry?Number.isFinite(g.instanceCount)?g.instanceCount:1:1);parts[m.name||'?']=(parts[m.name||'?']??0)+Math.round(n)}})
-  return {shots,built:Math.round(built),said,heard,...info,programs:r.info.programs!.length,memory:r.info.memory,state:now.state,...(f.cost?{parts}:{})}
+  return {shots,built:Math.round(built),said,heard,...info,programs:r.info.programs!.length,memory:r.info.memory,state:now.state,...(f.cost?{parts}:{}),...(f.spent?{spent:Object.entries(spent).sort((a,b)=>b[1][0]-a[1][0]).slice(0,60).map(([k,v])=>k+' '+v[0]+'/'+v[1]).join(', ')}:{})}
  }
 }

@@ -33,34 +33,63 @@ export type Build={
  hip:number       // longer from the hip to the buttock
  croup:number     // higher; below 0 it slopes away to a low tail
  bone:number      // stronger legs, below 0 fine ones
- head:number      // longer from the eye to the nose, 5 cm
- coarse:number    // a heavy head; below 0 a dry, fine one
+ head:number      // longer from the eye to the nose, 6 cm
+ coarse:number    // a heavy, deep head; below 0 a narrow, fine one
  brow:number      // broad between the eyes
  face:number      // the line of the nose: below 0 dished, above 0 roman
+ // A groom knows each of his horses by the head alone, in the dark of the aisle. This is what he goes by.
+ dry:number       // bone and hollows under a thin skin; below 0 all of it is soft and filled
+ jowl:number      // a round, deep cheek; below 0 a flat one
+ muzzle:number    // square and deep; below 0 it tapers to a small one
+ nostril:number   // large
+ lip:number       // a full lower lip and chin; below 0 small and tight
+ throat:number    // thick where the head is set on; below 0 clean cut
+ poll:number      // the poll stands up behind the ears
+ eye:number       // a large eye; below 0 a small one
+ low:number       // the eye sits farther down the face
+ bulge:number     // and stands out; below 0 it lies deep under the brow
+ ear:number       // long ears, below 0 short ones
+ shell:number     // wide ears, below 0 narrow
+ apart:number     // set wide apart and low; below 0 close together on top of the head
+ tips:number      // the tips turn in to each other
+ // How he looks when he feels nothing in particular: ears.ts, face-skin.ts and eyes.ts begin from here.
+ lid:number       // a heavy upper lid; below 0 it stands wide open
+ worry:number     // the lid is drawn up into a corner, and a little white shows behind
+ slack:number     // the lower lip hangs, 0 to 1
+ lop:number       // the ears hang out to the side; below 0 they stand straight up
+ turned:number    // and their openings look outwards; below 0 straight ahead
+ listens:number   // one ear always a little behind him, the left one; below 0 the right one
  age:number       // hollows over the eyes, a back that has dropped
  feather:number   // long hair on heels and fetlocks, 0 to 1
 }
-export const standard:Readonly<Build>=Object.freeze({neck:0,crest:0,reach:0,belly:0,tuck:0,girth:0,barrel:0,chest:0,withers:0,topline:0,quarters:0,hip:0,croup:0,bone:0,head:0,coarse:0,brow:0,face:0,age:0,feather:0})
+export const standard:Readonly<Build>=Object.freeze({neck:0,crest:0,reach:0,belly:0,tuck:0,girth:0,barrel:0,chest:0,withers:0,topline:0,quarters:0,hip:0,croup:0,bone:0,head:0,coarse:0,brow:0,face:0,dry:0,jowl:0,muzzle:0,nostril:0,lip:0,throat:0,poll:0,eye:0,low:0,bulge:0,ear:0,shell:0,apart:0,tips:0,lid:0,worry:0,slack:0,lop:0,turned:0,listens:0,age:0,feather:0})
 const of=(b:Partial<Build>):Readonly<Build>=>Object.freeze({...standard,...b})
 // The three frames that a horse person tells apart as black outlines.
 export const breeds={
  warmblood:standard,
- thoroughbred:of({neck:-.85,crest:-.55,reach:.75,belly:-.5,tuck:1,girth:.75,barrel:-.6,chest:-.6,withers:.9,topline:-.25,quarters:-.7,hip:1,croup:.15,bone:-.8,head:.25,coarse:-.6,brow:-.2}),
- pony:of({neck:1,crest:1,reach:-1,belly:.95,tuck:-.6,girth:.1,barrel:1,chest:1,withers:-.6,topline:.7,quarters:1,hip:-.4,croup:-1,bone:1,head:-1,coarse:.35,brow:1,face:-.15,feather:.8})
+ thoroughbred:of({neck:-.85,crest:-.55,reach:.75,belly:-.5,tuck:1,girth:.75,barrel:-.6,chest:-.6,withers:.9,topline:-.25,quarters:-.7,hip:1,croup:.15,bone:-.8,head:.4,coarse:-.6,brow:-.3,dry:.8,jowl:-.3,muzzle:-.35,nostril:.6,throat:-.7,ear:.35,shell:-.3,apart:-.4}),
+ pony:of({neck:1,crest:1,reach:-1,belly:.95,tuck:-.6,girth:.1,barrel:1,chest:1,withers:-.6,topline:.7,quarters:1,hip:-.4,croup:-1,bone:1,head:-.85,coarse:.35,brow:1,face:-.15,dry:-.6,jowl:.2,muzzle:.2,throat:.7,eye:.3,ear:-.9,shell:.1,apart:.2,feather:.8})
 }
 export type Breed=keyof typeof breeds
 export const blend=(a:Readonly<Build>,b:Readonly<Build>,t:number):Build=>Object.fromEntries((Object.keys(standard) as (keyof Build)[]).map(k=>[k,a[k]+(b[k]-a[k])*t])) as Build
 const from=(breed:Breed,share:number,own:Partial<Build>)=>of({...blend(standard,breeds[breed],share),...own})
 // The six everybody knows, in the order of mounts. Their ways of going are in style-table.ts.
 export const builds:readonly Readonly<Build>[]=[
- standard,                                                                                          // Thalia: the pattern
- from('thoroughbred',.95,{girth:.9,face:.35}),                                                      // Orion: long and lean, a plain nose
- from('pony',.42,{neck:.10,crest:.35,belly:.1,tuck:.2,barrel:.25,face:-1,head:-.75,brow:.7,bone:-.15,feather:0,quarters:.55}), // Sienna: small, compact, a dished face
- of({neck:.25,crest:.85,reach:.2,topline:.8,quarters:.45,belly:.2,barrel:.2,face:.1,brow:.3,coarse:-.2}), // Selene: round, schooled topline
- from('pony',.62,{neck:.9,crest:.6,reach:-.15,belly:.9,head:.35,coarse:1,brow:.5,face:1,bone:1,croup:-.6,feather:.35}), // Mistral: heavy, a roman nose, big bone
- from('thoroughbred',.55,{withers:.8,topline:-.6,neck:-.35,crest:-.35,reach:.35,croup:.5,head:-.1,face:-.35})  // Vesper: dry and tight, high behind
+ // Thalia: the pattern. A noble, balanced head with a straight nose.
+ standard,
+ // Orion: long and lean. A long dry narrow head with a high bridge, every bone to be seen, big nostrils, long ears close together.
+ from('thoroughbred',.95,{girth:.9,head:.75,coarse:-.80,brow:-.85,face:.42,dry:1,jowl:-.55,muzzle:-.10,nostril:1,lip:-.2,throat:-.9,poll:.35,eye:-.05,low:-.35,ear:.85,shell:-.55,apart:-.95,tips:.25,lid:-.1,lop:-.6,turned:-.3}),
+ // Sienna: small and compact. A short head, broad between big dark eyes that sit low and stand out, dished, a muzzle to drink out of a teacup, small ears turned in.
+ from('pony',.42,{neck:.10,crest:.35,belly:.1,tuck:.2,barrel:.25,reach:-.62,bone:-.15,feather:0,quarters:.55,head:-.80,coarse:-.30,brow:.70,face:-1.1,dry:-.15,jowl:.35,muzzle:-.95,nostril:.45,lip:-.35,throat:-.6,poll:-.2,eye:.80,low:.75,bulge:.35,ear:-.75,shell:-.05,apart:.1,tips:1,lid:-.25,lop:-.45,turned:-.2}),
+ // Selene: round, a schooled topline. Everything soft, a deep cheek, and a large calm eye with a heavy lid.
+ of({neck:.40,crest:.95,reach:.2,topline:.8,quarters:.45,belly:.2,barrel:.2,face:.12,head:-.60,coarse:.55,brow:.65,dry:-.8,jowl:1.15,muzzle:.45,nostril:-.2,lip:.55,throat:1,poll:.8,eye:.80,low:.20,bulge:.35,ear:-.30,shell:.55,apart:.55,tips:.45,lid:1,slack:.12,lop:.45,turned:.35}),
+ // Mistral: heavy, big bone. A long deep head with a roman nose, a square muzzle with a big lip that hangs, a small deep eye, wide ears that hang out.
+ from('pony',.62,{neck:.9,crest:.6,reach:-.15,belly:.9,bone:1,croup:-.6,feather:.35,head:.75,coarse:1,brow:.1,face:1.15,dry:-.1,jowl:.55,muzzle:1,nostril:-.1,lip:.95,throat:1,poll:-.4,eye:-.95,low:-.45,bulge:-1,ear:.25,shell:1,apart:.9,tips:-.2,lid:.45,slack:.75,lop:.9,turned:.5}),
+ // Vesper: dry and tight, high behind. A wedge from the broad forehead to a small shut mouth, the worried eye, long ears that are never still.
+ from('thoroughbred',.55,{withers:.8,topline:-.6,neck:-.35,crest:-.35,reach:.35,croup:.5,head:.1,coarse:-.30,brow:.60,face:-.30,dry:.60,jowl:-.60,muzzle:-.95,nostril:.35,lip:-.95,throat:-.8,poll:.1,eye:.30,low:-.55,bulge:.55,ear:1.1,shell:-.10,apart:-.45,tips:.45,lid:-.6,worry:1,lop:-.1,listens:.9})
 ]
 builds.forEach((b,i)=>owned(b,known[i]))
+const own:readonly (readonly [keyof Build,number])[]=[['dry',.8],['jowl',.8],['muzzle',.9],['nostril',.8],['lip',.9],['throat',.5],['poll',.7],['eye',.9],['low',.8],['bulge',.7],['ear',1],['shell',.9],['apart',.9],['tips',.9],['lid',.7],['worry',.6],['slack',.4],['lop',.8],['turned',.8],['listens',.8]]
 const within=(x:number,a=-1,b=1)=>Math.min(b,Math.max(a,x))
 // The body of a horse with a record: its shape sets the frame, what it has inherited
 // pulls it a little to one side, and food, work and years do the rest.
@@ -72,19 +101,73 @@ export function buildOf(h:Pick<HorseRecord,'shape'|'genes'|'id'|'age'|'health'|'
  Object.assign(b,blend(b,breeds.pony,clip(cob)));Object.assign(b,blend(b,breeds.thoroughbred,clip(blood)))
  const fat=(h.health.condition-50)/50,fitness=(h.training.strength-50)/50
  b.belly+=.9*fat+dice(.2);b.barrel+=.6*fat;b.tuck-=.4*fat;b.crest+=.4*fat+dice(.35)+(h.sex===2?.7:0);b.neck+=.25*fat+dice(.3)+(h.sex===2?.35:0)
- b.topline+=.8*fitness+dice(.2);b.quarters+=.35*fitness+dice(.25);b.bone+=dice(.4);b.head+=dice(.35);b.brow+=dice(.4);b.face+=dice(.7);b.croup+=dice(.5);b.withers+=dice(.3)
+ b.topline+=.8*fitness+dice(.2);b.quarters+=.35*fitness+dice(.25);b.bone+=dice(.4);b.head+=dice(.5);b.brow+=dice(.5);b.face+=dice(.85);b.croup+=dice(.5);b.withers+=dice(.3)
  b.age=clip((h.age-13)/11);b.topline-=.6*b.age
+ // The head is his own: two of one shape in one yard have another eye, another ear and another mouth. A stallion has the
+ // cheek of a stallion and a mare the finer head. Years let the lip and the lid hang and bring the bones out.
+ for(const [k,by] of own)b[k]+=dice(by)
+ const he=h.sex===2,she=h.sex===0;b.jowl+=he?.50:she?-.12:0;b.coarse+=he?.15:she?-.18:0;b.muzzle-=she?.15:0;b.throat+=he?.25:she?-.1:0;b.worry-=.25
+ b.dry+=.55*b.age;b.lid+=.35*b.age;b.slack+=.55*b.age-.15;b.lop+=.25*b.age;b.lip+=.3*b.age
  for(const k in b)b[k as keyof Build]=within(b[k as keyof Build],-1.1,1.15)
  // Its scars and whorls come with its number, so whoever wears this body wears them too.
- b.feather=clip(b.feather);return keptAs(owned(b,marksOf(h.id,(h as {name?:string}).name)),careFrom(h))
+ b.lip=within(b.lip,-1,.85);b.muzzle=within(b.muzzle,-1,.9);b.low=within(b.low,-.9,1);b.jowl=within(b.jowl,-1,1);b.lid=within(b.lid,-1,1);b.nostril=within(b.nostril,-.8,1);b.feather=clip(b.feather);b.slack=clip(b.slack);b.worry=clip(b.worry);return keptAs(owned(b,marksOf(h.id,(h as {name?:string}).name)),careFrom(h))
 }
 export const plainBody=(b:Readonly<Build>):boolean=>b===standard||(Object.values(b) as number[]).every(v=>v===0)
 
 const S=(x:number,a:number,b:number)=>{let t=(x-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
-const G=(x:number,m:number,w:number)=>{const t=(x-m)/w;return Math.exp(-t*t)}
+const G=(x:number,m:number,w:number)=>{const t=(x-m)/w;return t*t>18?0:Math.exp(-t*t)}
 // A straight line that starts softly at 0.
 const soft=(x:number,w:number)=>x<=0?0:x<w?x*x/(2*w):x-w/2
 const {SQRT1_2:q2,abs,sign}=Math,long=.735
+// The head. The big forms, how long, deep, broad and dished it is, run over the whole of it. The globe of the eye is a ball
+// and the ear a shell with a bridle behind it: there the big forms only carry them along, by what they do in the middle of
+// the eye and at the root of the ear. So a lid lies on its ball on every head, and then eye and ear get their own size and place.
+const F=[0,0,0],[EX,EY]=fit.eye,EZ=abs(fit.eye[2]),[RX,RY]=fit.ear,RZ=abs(fit.ear[2])
+// The ear as in ears.ts: along it, where it opens, and across, which is in towards the other ear.
+const A=[.67159,.686069,.27976],O=[.6419,-.7273,.2428],I=[A[1]*O[2]-A[2]*O[1],A[2]*O[0]-A[0]*O[2],A[0]*O[1]-A[1]*O[0]]
+const seg=(x:number,y:number,a:number,b:number,c:number,d:number)=>{const p=c-a,q=d-b;let t=((x-a)*p+(y-b)*q)/(p*p+q*q);t=t<0?0:t>1?1:t;const u=x-a-p*t,v=y-b-q*t;return Math.sqrt(u*u+v*v)}
+function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:number){
+ const w=sign(Z),ex=X-EX,ey=Y-EY,ez=side-EZ,er=Math.sqrt(ex*ex+ey*ey+ez*ez),eye=1-S(er,.036,.102),place=(1-S(er,.030,.125))*S(side,0,.05),ride=1-S(er,.034,.118)
+ const rx=X-RX,ry=Y-RY,rz=side-RZ,u=rx*A[0]+ry*A[1]+rz*A[2],v=rx*O[0]+ry*O[1]+rz*O[2],i=rx*I[0]+ry*I[1]+rz*I[2]
+ let root=0,ear=0;if(Y>1.90&&side>.005){const past=u<0?u:u>.16?u-.16:0,far=Math.sqrt(past*past+v*v+i*i);ear=S(u,-.012,.030)*(1-S(far,.062,.098));root=ear+(1-ear)*(1-S(far,.030,.084))}
+ const x=X-ride*ex-root*rx,y=Y-ride*ey-root*ry,a=side-ride*ez-root*rz,z=w*a
+ // t runs down the face from the forehead to the lips, k from the jaw to the nose.
+ const t=(x-1.16)*.64-(y-1.93)*.768,k=(x-1.16)*.768+(y-1.93)*.64,down=S(t,.02,.24),mouth=S(t,.25,.46),nose=S(k,-.09,.03)
+ const along=.185*b.head*soft(t-.10,.12)
+ const roman=b.face>0?.024*G(t,.255,.115)*nose-.013*G(t,.47,.07)*S(k,-.09,.02):.021*G(t,.275,.085)*nose-.009*G(t,.46,.07)*S(k,-.07,.02)
+ const across=.15*b.coarse*(k+.07)*down+b.face*roman-.010*(b.brow>0&&k<-.05?b.brow*G(t,.10,.13)*S(-k,.05,.20):0)+.16*b.muzzle*(k+.105)*mouth
+ let dx=.64*along+.768*across,dy=-.768*along+.64*across,dz=z*(.13*b.coarse*down+.17*b.brow*G(t,.05,.17)+.19*b.muzzle*mouth+.14*b.jowl*G(t,.15,.10)*S(-k,-.01,.12))-w*.010*b.age*G(x,1.208,.026)*G(y,1.927,.030)*S(a,.03,.07)
+ if(b.dry&&a>.018&&k>-.17){
+  // The crest under the eye, the flat between it and the bridge, the hollow under it and the one over the eye.
+  const on=S(a,.018,.050),c=seg(x,y,1.186,1.850,1.250,1.745),d=seg(x,y,1.250,1.745,1.284,1.680),m=Math.min(c,d)
+  dz+=w*on*b.dry*(.0040*G(m,0,.0125)-.0050*G(seg(x,y,1.310,1.770,1.378,1.605),0,.017)-.0045*G(seg(x,y,1.240,1.650,1.330,1.632),0,.016)-.0070*G(x,1.206,.025)*G(y,1.924,.028))
+ }
+ if(b.lip&&x>1.22&&y<1.62){
+  // Along the line of the lips and down from it: the upper one keeps its edge.
+  const s=(x-1.300)*.727-(y-1.522)*.687,q=-(x-1.300)*.687-(y-1.522)*.727,by=b.lip*G(s,.088,.040)*S(q,-.012,.040)
+  dx+=(.0060*.727-.0095*.687)*by;dy-=(.0060*.687+.0095*.727)*by;dz+=.10*z*by
+ }
+ if(b.nostril&&x>1.35){const nx=x-1.4135,ny=y-1.512,nz=a-.050,by=b.nostril*(1-S(Math.sqrt(nx*nx+ny*ny+nz*nz),.012,.060));dx+=.30*nx*by;dy+=(.30*ny+.002)*by;dz+=w*(.26*nz+.0035)*by}
+ if(place>0){
+  const size=.19*b.eye*eye,low=.017*b.low*place;dx+=size*ex+.64*low;dy+=size*ey-.768*low;let out=size*ez+.0095*b.bulge*place
+  if(eye>0&&(b.lid||b.worry)){
+   // The upper lid goes round the ball, down like a curtain or up into a corner, and the two ends of the opening stay.
+   const back=-.911*ex+.412*ey,up=.412*ex+.911*ey,at=Math.atan2(up,ez),on=S(at,-.12,.60)*(1-S(at,.78,1.46))*eye;if(on>0&&ez>-.01){
+    const by=on*((b.lid>0?-.175:-.12)*b.lid+b.worry*(.24*G(back,-.010,.0105)-.13*G(back,.016,.013))),c=Math.cos(by)-1,s=Math.sin(by),du=up*c+ez*s;dx+=.412*du;dy+=.911*du;out+=ez*c-up*s
+   }
+  }
+  dz+=w*out
+ }
+ if(root>0){
+  dy-=.007*b.apart*root;let out=.0165*b.apart*root
+  if(ear>0){
+   const long=.30*b.ear*u*ear,wide=.32*b.shell*ear*S(u,.015,.085),tip=.026*b.tips*S(u,.045,.17)**2*ear-.006*b.tips*G(u,.06,.035)*ear
+   dx+=long*A[0]+wide*(v*O[0]+i*I[0])+tip*I[0];dy+=long*A[1]+wide*(v*O[1]+i*I[1])+tip*I[1];out+=long*A[2]+wide*(v*O[2]+i*I[2])+tip*I[2]
+  }
+  dz+=w*out
+ }
+ F[0]=dx*face;F[1]=dy*face;F[2]=dz*face
+}
 // Moves one point. Neck and head first, in frames of their own, then the trunk, then
 // the legs. All parts read the place in the standing horse, so their order is no matter.
 export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number[]|Float64Array){
@@ -100,14 +183,12 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
    dz+=.24*b.neck*on*z;const up=.22*b.neck*on*under+(.034*b.crest*G(s,.56,.34)*S(h,.03,.19)+.012*b.topline*G(s,.22,.18)*S(h,.05,.2))*rise
    dx-=q2*up;dy+=q2*up;dz+=.30*b.crest*z*G(s,.56,.32)*S(h,.06,.17)*rise
   }
-  if(face>0){
-   // t runs down the face from the forehead to the lips, k from the jaw to the nose.
-   const t=(x-1.16)*.64-(y-1.93)*.768,k=(x-1.16)*.768+(y-1.93)*.64
-   const along=.155*b.head*soft(t-.10,.12)*face,down=S(t,.02,.24)*face
-   const across=.13*b.coarse*(k+.07)*down+.015*b.face*G(t,.27,.095)*S(k,-.09,.03)*face-.007*b.face*G(t,.46,.07)*S(k,-.07,.02)*face-.010*Math.max(0,b.brow)*G(t,.10,.13)*S(-k,.05,.20)*face
-   dx+=.64*along+.768*across;dy+=-.768*along+.64*across
-   dz+=z*face*(.10*b.coarse*down+.13*b.brow*G(t,.06,.15))-sign(z)*.010*b.age*G(x,1.208,.026)*G(y,1.927,.030)*S(a,.03,.07)*face
-  }
+  // Behind the ears and under the throat, where the head is set on.
+  if(b.throat&&h<0){const by=b.throat*G(s,.70,.20)*(1-.8*face)*S(-h,.02,.15);dx+=q2*.026*by;dy-=q2*.026*by;dz+=.14*z*by}
+  // The cheek is a disc, and it grows as one: pushed only downwards it got a corner.
+  if(b.jowl){const px=x-1.150,py=y-1.775,far=Math.sqrt(px*px+py*py),k=(x-1.16)*.768+(y-1.93)*.64;if(far<.245&&k<-.045){const by=.165*b.jowl*(1-S(far,.115,.245))*S(-k,.045,.150)*S(1.93-y,0,.11);dx+=px*by;dy+=py*by}}
+  if(b.poll)dy+=.016*b.poll*G(x,1.065,.065)*S(y,1.98,2.06)*(1-S(a,.03,.075))
+  if(face>0){skull(b,x,y,z,a,face);dx+=F[0];dy+=F[1];dz+=F[2]}
  }
  if(x<1.02&&y>.62&&y<1.86){
   // Skin of the legs that reaches up beside the belly stays with the legs.
@@ -184,10 +265,11 @@ export function shaped(g:T.BufferGeometry,b:Readonly<Build>,over=false){
  all.set(key,s);return s
 }
 // The measured places of ears, eyes, bit and dock on this body.
-export function fitOf(b:Readonly<Build>):typeof fit{
+export function fitOf(b:Readonly<Build>):typeof fit&{white?:number,bend?:(p:number[])=>[number,number,number]}{
  if(plainBody(b))return fit
  const at=(p:number[])=>moved(b,p),line=(list:number[][])=>list.map(([x,y])=>{const q=moved(b,[x,y,0]);return [q[0],q[1]]})
- return {...fit,ear:at(fit.ear),eye:at(fit.eye),jaw:at(fit.jaw),nostril:at(fit.nostril),mouth:at(fit.mouth),bit:at(fit.bit),dock:at(fit.dock),crest:line(fit.crest),back:line(fit.back)}
+ // What eyes.ts wants to know besides: how large the ball is, how much white shows at rest, and where the lashes go.
+ return {...fit,globe:fit.globe*(1+.19*b.eye),white:.38*b.worry,bend:at,ear:at(fit.ear),eye:at(fit.eye),jaw:at(fit.jaw),nostril:at(fit.nostril),mouth:at(fit.mouth),bit:at(fit.bit),dock:at(fit.dock),crest:line(fit.crest),back:line(fit.back)}
 }
 // Whose body a skeleton carries, so that a named point can be found on it.
 const worn=new WeakMap<T.Skeleton,Readonly<Build>>()

@@ -1,6 +1,8 @@
 // Whose is it? A mesh belongs to the file that made it, so new names and new
 // materials change nothing here. A new file goes by its folder. Only what is
 // neither listed nor in a known folder ends up under "unassigned".
+// Through here, never import() of content/country: it has an export called `then`, so the promise would wait for ever.
+export {trails} from '../../content/country'
 export const parts=['pair','crowd','arena','ground','sky','unassigned'] as const
 export type Part=typeof parts[number]
 export const titles:Record<Part,string>={pair:'Horse, rider, tack',crowd:'Crowd',arena:'Arena and fences',ground:'Plants, ground, water',sky:'Sky, light, aids',unassigned:'Unassigned'}

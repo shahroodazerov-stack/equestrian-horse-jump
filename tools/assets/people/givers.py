@@ -64,10 +64,10 @@ def shirt(p, room, shut):
     """A closed collar with a leaf on each side of the knot, and the tie."""
     n1 = p.rest['neck_01']; B = lambda q: room.of(room.all, q); out = []; x0 = n1[0]
     def body(q):
-        s = abs(q[:, 2]); neck = q[:, 1] - (n1[1] + .032 - .62 * (q[:, 0] - x0)); f = smax(B(q) - .0060 - .0016 * ridge(noise(q * [26, 12, 26], 61)), neck, .003); r = B(q); c = q[:, 1] - (n1[1] + .038 - .62 * (q[:, 0] - x0)); away = np.hypot(q[:, 0] - x0, q[:, 2])
-        leaf = smax(smax(np.abs(r - .0128 - .26 * np.maximum(0, -c)) - .0036, c, .003), away - .080 - .026 * ramp(q[:, 0], .03, .09), .003); leaf = smax(leaf, np.where(q[:, 0] > x0 + .02, .004 + .50 * np.maximum(0, -c) - s, -1.), .002); return smax(smin(f, leaf, .003), shut - .05 - q[:, 1], .003)
-    v, f = nets(room, body, [-.15, shut - .06, -.17], [.30, n1[1] + .10, .17], .0034); out.append(worn(p, room, 'white shirt', v, f))
-    top = n1[1] - .006
+        s = abs(q[:, 2]); neck = q[:, 1] - (n1[1] + .038 - .62 * (q[:, 0] - x0)); f = smax(B(q) - .0060 - .0016 * ridge(noise(q * [26, 12, 26], 61)), neck, .003); r = B(q); c = q[:, 1] - (n1[1] + .045 - .62 * (q[:, 0] - x0)); away = np.hypot(q[:, 0] - x0, q[:, 2])
+        leaf = smax(smax(np.abs(r - .0096 - (.05 + .20 * ramp(q[:, 0], x0 + .035, x0 + .075)) * np.maximum(0, -c - .007)) - .0022, c, .003), away - .080 - .026 * ramp(q[:, 0], .03, .09), .003); leaf = smax(leaf, np.where(q[:, 0] > x0 + .02, .004 + .50 * np.maximum(0, -c - .007) - s, -1.), .002); return smax(smin(f, leaf, .003), shut - .05 - q[:, 1], .003)
+    v, f = nets(room, body, [-.15, shut - .06, -.17], [.30, n1[1] + .11, .17], .0026); out.append(worn(p, room, 'white shirt', v, f))
+    top = n1[1] + .001
     def silk(q):
         s = abs(q[:, 2] + .002); y = q[:, 1]; r = B(q); w = np.where(y > top - .036, .0150 + .10 * (y - top + .036), .0125 + .024 * ramp(y, top - .036, top - .26)); knot = ramp(y, top - .044, top - .032); r_ = r - .0078; thick = .0050 + .0060 * knot * (1 - (s / .021) ** 2).clip(0, 1) + .0015 * ridge(noise(q * [60, 14, 60], 65))
         return smax(smax(smax(np.abs(r_ - thick / 2) - thick / 2, s - w, .003), y - top, .004), np.maximum(shut - .04 - y, x0 + .015 - q[:, 0]), .003)
@@ -163,7 +163,7 @@ S.TRIM.update({w: slivers for w in ('madame', 'president', 'steward')})
 # How old, how many times finer than the rest of the picture, and whose they are.
 S.HALF |= {'groom'}
 S.HANDS.update(madame=(.55, 2.9, 'hers'), president=(1., 2.8, 'his'), steward=(.10, 2.0, 'his'))
-S.OUTER |= {'dark suit', 'show blazer', 'coat dress'}; S.WANT.update({'dark suit': 7600, 'show blazer': 7100, 'coat dress': 8200, 'white shirt': 1300, 'silk tie': 420, 'cuffs': 300, SUIT: 900, SHOE: 700, 'elvs_flatshoe_pointy1': 500})
+S.OUTER |= {'dark suit', 'show blazer', 'coat dress'}; S.WANT.update({'dark suit': 8800, 'show blazer': 7100, 'coat dress': 8200, 'white shirt': 1300, 'silk tie': 420, 'cuffs': 300, SUIT: 900, SHOE: 700, 'elvs_flatshoe_pointy1': 500})
 
 
 # Paint ------------------------------------------------------------------------
@@ -317,10 +317,10 @@ S.EXTRAS.update(madame=madames_things, president=presidents_things, steward=stew
 
 
 # Hair -------------------------------------------------------------------------
-cast_hair.LINE.update(madame=[(0, .066), (18, .067), (32, .066), (42, .054), (50, .038), (60, .018), (70, -.004), (78, -.018), (85, -.012), (91, .014), (104, .010), (112, -.018), (128, -.046), (150, -.062), (180, -.066)],
-                      president=[(0, .090), (14, .092), (26, .104), (36, .100), (46, .076), (56, .046), (66, .016), (76, -.014), (84, -.010), (90, .014), (104, .010), (112, -.018), (128, -.044), (150, -.058), (180, -.062)],
-                      groom=[(0, .066), (18, .067), (32, .064), (42, .052), (50, .036), (60, .018), (70, -.002), (78, -.016), (85, -.012), (91, .014), (104, .010), (112, -.018), (128, -.046), (150, -.062), (180, -.066)],
-                      steward=[(0, .058), (14, .057), (28, .062), (38, .060), (46, .044), (56, .026), (66, .006), (76, -.012), (84, -.008), (90, .014), (104, .010), (112, -.014), (128, -.040), (150, -.054), (180, -.058)])
+cast_hair.LINE.update(madame=[(0, .058), (18, .059), (30, .057), (40, .047), (50, .031), (60, .012), (70, -.006), (78, -.018), (85, -.012), (91, .014), (104, .010), (112, -.018), (128, -.046), (150, -.062), (180, -.066)],
+                      president=[(0, .086), (14, .088), (26, .098), (36, .094), (46, .072), (56, .043), (66, .014), (76, -.014), (84, -.010), (90, .014), (104, .010), (112, -.018), (128, -.044), (150, -.058), (180, -.062)],
+                      groom=[(0, .060), (18, .061), (30, .058), (40, .048), (50, .031), (60, .013), (70, -.004), (78, -.016), (85, -.012), (91, .014), (104, .010), (112, -.018), (128, -.046), (150, -.062), (180, -.066)],
+                      steward=[(0, .053), (14, .052), (28, .057), (38, .055), (46, .040), (56, .022), (66, .004), (76, -.012), (84, -.008), (90, .014), (104, .010), (112, -.014), (128, -.040), (150, -.054), (180, -.058)])
 
 
 def ribbons(x, P, S_, Nn, wide, x0, tiles, w, r, W, thing=9, a0=.02, a1=.98, curl=.40, taper=.30):
@@ -329,7 +329,7 @@ def ribbons(x, P, S_, Nn, wide, x0, tiles, w, r, W, thing=9, a0=.02, a1=.98, cur
     uv = np.stack([np.stack([np.repeat((x0 + pic * (w + 2) + np.where(flip ^ bool(s_), w - 1, 1))[:, None], k, 1), np.repeat((y0 + 1 + (h - 2) * (a0 + (a1 - a0) * t))[None], n, 0)], 2) for s_ in (0, 1)], 2).reshape(-1, 2); F = np.array([[[2 * i, 2 * i + 1, 2 * i + 3], [2 * i, 2 * i + 3, 2 * i + 2]] for i in range(k - 1)]).reshape(-1, 3); F = (np.arange(n)[:, None, None] * 2 * k + F).reshape(-1, 3); x.add(V, F, uv, W if isinstance(W, str) else np.repeat(W, 2 * k, 0), HAIRY, n=No, thing=thing); print('  locks', n, 'triangles', len(F))
 
 
-def knotted(x, c, tone, R=.0335, deep=.027, many=300):
+def knotted(x, c, tone, R=.0335, deep=.027, many=240):
     """A knot at the nape: one thick lock, turned and laid round itself, every strand of it a lock of its own that follows the turn."""
     r = np.random.default_rng(61); ax = unit_(np.array([[-1., -.16, 0.]]))[0]; e1 = unit_(np.cross(ax, [0, 0, 1.])[None])[0]; e2 = np.cross(ax, e1); turns = 2.1
     # How high it stands over its middle: a dome, with the round back of the lock on it and a furrow where it lies on itself.
@@ -351,40 +351,47 @@ def loose(x, z, knot, tone, lower, seed, nape=96, temple=40, crown_=110, brow=15
         P = o[:, None] + d[:, None] * L[:, None, None] * T_ + no[:, None] * (.0006 + o_[:, None, None] * T_ ** 1.5) + s_[:, None] * (w_[:, None, None] * T_ ** 2 + (.0010 * np.sin(T_[..., 0] * 5 + ph[:, None]))[..., None]); on_, nn = z.onto(P.reshape(-1, 3)); h_ = ((P.reshape(-1, 3) - on_) * nn).sum(1); P = (P.reshape(-1, 3) + nn * np.maximum(0, .0012 - h_)[:, None]).reshape(P.shape)
         ok = lob.query(P.reshape(-1, 3))[0].reshape(many, k).min(1) > .0035; P, d, no, o, i = P[ok], d[ok], no[ok], o[ok], i[ok]; g = unit_(np.gradient(P, axis=1).reshape(-1, 3)).reshape(P.shape); Nn = np.repeat(no[:, None], k, 1); S_ = unit_(np.cross(Nn, g).reshape(-1, 3)).reshape(P.shape); ribbons(x, P, S_, Nn, np.full(len(P), wide) * (.7 + .6 * r.random(len(P))), 1964, 2, 40, r, W[i] @ lower.T, curl=.15, taper=.5)
     grow((a > 118) & (abs(line) < .010), nape, lambda o, no: np.array([-.10, -1., 0]) + no * .3, .030, .0050, .008, .0060); grow((a > 60) & (a < 84) & (abs(line) < .008), temple, lambda o, no: np.array([-.35, -1., 0]) + 0 * no, .034, .0040, .009, .0050)
-    grow(line > .030, crown_, lambda o, no: unit_(knot - o) + [0, .15, 0], .050, .0105, .012, .0050); grow((a < 62) & (line > -.004) & (line < .009), brow, lambda o, no: unit_(knot - o) + [0, .35, 0], .017, .0020, .004, .0055)
+    grow(line > .030, crown_, lambda o, no: unit_(knot - o) + [0, .15, 0], .050, .0036, .010, .0022); grow((a < 62) & (line > -.004) & (line < .009), brow, lambda o, no: unit_(knot - o) + [0, .35, 0], .020, .0012, .003, .0020)
 
 
-def madames(x, p, eye, hue, lower, tone=(.300, .225, .140), many=1900, fine=True):
+def madames(x, p, eye, hue, lower, tone=(.250, .178, .104), many=1240, fine=True):
     """Ash blond that lets the grey come, drawn back from a parting on her left and pinned low at the nape."""
-    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array(tone), 31, strands=17, thin=1.05, tip=1.30, vary=(.60, .74), root=.55); knot = z.c + [-.074, -.022, 0]
+    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array(tone), 31, strands=17, thin=1.05, tip=1.30, vary=(.60, .74), root=.55, wisps=3); knot = z.c + [-.074, -.022, 0]
     def look(q, n, r):
-        d = q - z.eye; top = ramp(d[:, 1], .050, .090); part_ = d[:, 2] + .022; side = np.where(part_ > 0, 1., -1.); front = ramp(d[:, 0], -.075, -.01); way = unit_(knot - q) + np.stack([0 * top, -.35 * (1 - top) * front, side * (1.15 * front * top)], 1) + r.normal(0, .055, q.shape); near_ = np.linalg.norm(q - knot, axis=1); layer = r.random(len(q)); lift = np.exp(-(part_ / .010) ** 2) * top * front
-        long = np.minimum(.062 * (.75 + .4 * r.random(len(q))), near_ + .008); high = (.0030 + .0085 * top * (1 - .45 * front) + .0030 * (1 - top) * front) * (.45 + .65 * layer) * (1 - .6 * lift); return way, long, .0078, high, high * (.55 + .30 * layer) + .0010
-    cast_hair.comb(x, z, many, look, lower, HAIRY, 1130, 8, 32, steps=2 if fine else 3, curl=.40)
-    if fine: knotted(x, knot + np.array([-.010, .000, 0]), np.array(tone)); loose(x, z, knot, np.array(tone) * 1.12, lower, 71)
+        d = q - z.eye; top = ramp(d[:, 1], .050, .090); part_ = d[:, 2] + .022; side = np.where(part_ > 0, 1., -1.); front = ramp(d[:, 0], -.075, -.01); way = unit_(knot - q) + np.stack([0 * top, -.35 * (1 - top) * front, side * (1.15 * front * top)], 1) + (ramp(d[:, 0], -.060, -.025) * ramp(d[:, 1], .095, .070))[:, None] * np.stack([-.5 + 0 * top, .45 - .9 * ramp(abs(part_), .010, .045), .95 * side], 1) + r.normal(0, .055, q.shape); near_ = np.linalg.norm(q - knot, axis=1); layer = r.random(len(q)); lift = np.exp(-(part_ / .005) ** 2) * top * front
+        long = np.minimum(.062 * (.75 + .4 * r.random(len(q))), near_ + .008); high = (.0030 + .0085 * top * (1 - .45 * front) + .0030 * (1 - top) * front) * (.45 + .65 * layer) * (1 - .6 * lift); return way, long, .0092 if fine else .0078, high, high * (.55 + .30 * layer) + .0010
+    cast_hair.comb(x, z, many, look, lower, HAIRY, 1130, 8, 32, steps=3, curl=.40, wisps=3, edge=.008)
+    # The parting is a line two millimetres wide: on both sides of it the hair stands close. And down at the brow and the temples lies what the comb does not catch.
+    beside = lambda q: (lambda d: np.exp(-((abs(d[:, 2] + .022) - .0022) / .0016) ** 2) * ramp(d[:, 1], .050, .064) * ramp(d[:, 0], -.095, -.075))(q - z.eye); cast_hair.comb(x, z, 150, look, lower, HAIRY, 1130, 8, 33, steps=3, curl=.40, wisps=3, edge=.004, where=beside, far=False)
+    def down(q, n, r): way, long, wide, mid, tip = look(q, n, r); k = len(q); return way + r.normal(0, .10, q.shape), .014 + .016 * r.random(k), .0044, .0010 + .0014 * r.random(k), .0010 + .0020 * r.random(k) ** 2
+    cast_hair.comb(x, z, 220, down, lower, HAIRY, 1130, 8, 34, steps=2, curl=.40, wisps=8, edge=.002, where=lambda q: np.exp(-((z.line(q) - .0015) / .0035) ** 2), far=False)
+    if fine: knotted(x, knot + np.array([-.010, .000, 0]), np.array(tone)); loose(x, z, knot, np.array(tone) * 1.12, lower, 71, nape=70, temple=24, crown_=44, brow=40)
     else:
         for turn, (r0, lift, thick, off) in enumerate(((.026, .010, .0150, 0.), (.014, .023, .0125, 1.9))):
             a = np.linspace(0, 2 * np.pi * (1.0 - .04 * turn), 18) + off; c = knot + [-.010 - lift, .002, 0]; path = np.stack([c[0] - .004 * np.sin(a * 2), c[1] + r0 * np.sin(a) * 1.0, c[2] + r0 * 1.12 * np.cos(a)], 1); V, F = pipe(path, thick, 12); A = np.arange(len(V)); ring, along_ = A % 12, A // 12; h = x.c.shape[0] - x.y0 - 6; uv = np.stack([1130 + 58 * (turn * 2 + 1) + 19 + 16 * np.abs(ring / 6 - 1), x.y0 + 2 + h * (.52 + .34 * np.abs((along_ / 17 * 3) % 2 - 1))], 1); x.add(V, F, uv, 'head', HAIRY)
 
 
-def grooms(x, p, eye, hue, lower): madames(x, p, eye, hue, lower, (.110, .062, .034), 1950, False)
+def grooms(x, p, eye, hue, lower): madames(x, p, eye, hue, lower, (.110, .062, .034), 1600, False)
 
 
 def presidents(x, p, eye, hue, lower):
-    """White, fine and not much of it, combed straight back with water in the morning. The scalp shines through on top."""
-    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.41, .402, .385]), 41, strands=10, thin=.85, tip=1.35, vary=(.45, .75), root=.42, end=(.60, .40))
+    """White, fine and not much of it, combed straight back with water in the morning."""
+    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.56, .555, .54]), 41, strands=13, thin=.95, tip=1.25, wisps=3)
     def look(q, n, r):
-        d = q - z.eye; top = ramp(d[:, 1], .050, .095); far_ = ramp(z.line(q), .0, .035); way = np.stack([-1. + 0 * top, -.75 * (1 - top) - .1, .22 * np.sign(d[:, 2]) * (1 - top) + .25 * top], 1) + .22 * np.stack([0 * top, noise(q * 45, 34), noise(q * 45, 35)], 1) + r.normal(0, .12, q.shape); long = (.024 + .024 * top) * (.60 + .7 * r.random(len(q))); layer = r.random(len(q)); high = (.0014 + .0032 * top * far_ + .0010 * ramp(d[:, 1], .03, .0)) * (.35 + .8 * layer); return way, long, .0060, high, high * .75 + .0009
-    cast_hair.comb(x, z, 1900, look, lower, HAIRY, 1130, 8, 42, steps=2, edge=.052); loose(x, z, z.c + np.array([-.09, .01, 0]), np.array([.43, .42, .40]), lower, 72, nape=70, temple=0, crown_=150, brow=130)
+        d = q - z.eye; top = ramp(d[:, 1], .050, .095); way = np.stack([-1. + 0 * top, -.55 * (1 - top) - .1, .22 * np.sign(d[:, 2]) * (1 - top) + .25 * top], 1) + r.normal(0, .11, q.shape); long = (.026 + .022 * top) * (.65 + .6 * r.random(len(q))); layer = r.random(len(q)); high = (.0020 + .0045 * top + .0018 * ramp(d[:, 1], .03, .0)) * (.35 + .8 * layer); return way, long, .0068, high, high * .8 + .0012
+    cast_hair.comb(x, z, 1700, look, lower, HAIRY, 1130, 8, 42, steps=2, edge=.030, wisps=3); loose(x, z, z.c + np.array([-.09, .01, 0]), np.array([.50, .495, .48]), lower, 72, nape=60, temple=0, crown_=40, brow=0)
 
 
 def stewards(x, p, eye, hue, lower):
-    """Nearly black, cut yesterday because of today, the top pushed over to the right with wet fingers."""
-    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.026, .019, .014]), 51, strands=15, thin=.95, tip=1.7, vary=(.55, .95), root=.6)
+    """Nearly black, cut yesterday because of today, the top pushed over to the right with wet fingers. At the brow it stands up and goes back."""
+    z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.026, .019, .014]), 51, strands=15, thin=.95, tip=1.7, vary=(.55, .95), root=.6, wisps=3)
     def look(q, n, r):
-        d = q - z.eye; top = ramp(d[:, 1], .045, .085); front = ramp(d[:, 0], -.050, -.006) * top; way = np.stack([-.35 - .25 * top + .20 * front, -1.0 * (1 - top) + .1 * front, .75 * top + .10 * np.sign(d[:, 2]) * (1 - top)], 1) + .18 * np.stack([noise(q * 55, 24), 0 * d[:, 0], noise(q * 55, 25)], 1) + r.normal(0, .12, q.shape); long = (.011 + .026 * top) * (.65 + .6 * r.random(len(q))); layer = r.random(len(q)); high = (.0012 + .0105 * top + .0045 * front) * (.35 + .8 * layer); return way, long, .0066 + .001 * top, high, high * .92 + .0010 + .004 * front * layer
-    cast_hair.comb(x, z, 2800, look, lower, HAIRY, 1130, 8, 52, steps=2, edge=.018, curl=.25)
+        d = q - z.eye; top = ramp(d[:, 1], .045, .085); front = ramp(d[:, 0], -.050, -.006) * ramp(d[:, 1], .035, .055); way = np.stack([-.35 - .25 * top - .50 * front, -1.0 * (1 - top) * (1 - front) + 1.1 * front, .75 * np.maximum(top, .8 * front) + .10 * np.sign(d[:, 2]) * (1 - top)], 1) + .18 * np.stack([noise(q * 55, 24), 0 * d[:, 0], noise(q * 55, 25)], 1) + r.normal(0, .12, q.shape); long = (.011 + .026 * np.maximum(top, .7 * front)) * (.65 + .6 * r.random(len(q))); layer = r.random(len(q)); high = (.0012 + .0105 * top + .0040 * front) * (.35 + .8 * layer); return way, long, .0066 + .001 * top, high, high * .92 + .0010 + .003 * front * layer
+    cast_hair.comb(x, z, 2330, look, lower, HAIRY, 1130, 8, 52, steps=2, edge=.012, curl=.25, wisps=3)
+    def rim(q, n, r): way, long, wide, mid, tip = look(q, n, r); k = len(q); return way + r.normal(0, .12, q.shape), .010 + .010 * r.random(k), .0044, .0008 + .0022 * r.random(k), .0012 + .0040 * r.random(k)
+    cast_hair.comb(x, z, 310, rim, lower, HAIRY, 1130, 8, 53, steps=2, edge=.002, curl=.25, wisps=8, where=lambda q: np.exp(-((z.line(q) - .002) / .0035) ** 2), far=False)
 
 
 S.HAIRDO.update(madame=madames, president=presidents, steward=stewards, groom=grooms)
+S.QUALITY = 88, 86                                         # four people in less than six megabytes
 if __name__ == '__main__': S.main()

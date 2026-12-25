@@ -20,8 +20,9 @@ export async function withLite(gltf:GLTF){
 }
 
 // Swap the list around each draw. The vertices, the joints and the
-// material stay the same. In between, the mesh keeps its full list.
-export function thrifty(root:T.Object3D){
+// material stay the same. In between, the mesh keeps its full list. `far` says whether this one
+// stands so far off that two millimetres are less than a point of the picture.
+export function thrifty(root:T.Object3D,far?:()=>boolean){
  root.traverse(o=>{
   // Whoever has more lists than two chooses among them itself.
   if(!(o instanceof T.Mesh)||o.userData.ownLists)return
@@ -34,7 +35,7 @@ export function thrifty(root:T.Object3D){
   }
   o.onBeforeShadow=()=>use(true)
   // A mesh may have work of its own before it is drawn: the skin of a face draws its shadow then.
-  const own=o.onBeforeRender;o.onBeforeRender=function(...all){own.apply(this,all);use(brief)}
+  const own=o.onBeforeRender;o.onBeforeRender=function(...all){own.apply(this,all);use(brief||!!far?.())}
   o.onAfterShadow=o.onAfterRender=()=>use(false)
  })
 }

@@ -17,7 +17,7 @@ export type Marks={
  socks:readonly number[]                              // each leg: how much higher the white ends, metres. LH LF RH RF
  spots:readonly number[]                              // black spots over each hoof, 0 to 1
  other:readonly (readonly [number,number])[]          // where the mane falls to the left, from the withers 0 to the poll 1
- brow:readonly [number,number]                        // the forelock: to which side, and how long
+ brow:readonly [number,number]                        // the forelock: to which side, and how long. Near 0 it parts in the middle
  rubbed:number                                        // how short the hair on top of the dock is broken
  bleach:number                                        // how pale the sun has made the ends
  feelers:number                                       // 1 as they grow, 0 cut
@@ -32,16 +32,16 @@ export const known:readonly Marks[]=[
   socks:[.012,0,0,0],spots:[.8,0,0,0],brow:[.35,1],rubbed:.15,bleach:.25}),
  // Orion: two whorls one over the other, an old wire cut before the right cannon, a nick from another horse.
  of({whorls:[[1.262,1.945,-.012,.024],[1.300,1.872,-.004,-.020],[...neck(.79,1.70,-1),-.040],[...neck(.82,1.77,1),.030],[...flank(-.40,1.30,1),.044]],scars:[[.640,.40,.185,.060,-.0060,72],[-.60,1.30,.27,.040,.0040,40],[-.66,1.26,.27,.030,.0032,36]],rubs:[[.470,1.61,.075,.026],[.445,1.60,-.085,.017]],nick:[1.226,2.112,.150,.0062],
-  brow:[-.5,.8],rubbed:.45,bleach:.55,cloud:[3.1,1.7,.4]}),
+  brow:[-.5,.72],rubbed:.45,bleach:.55,cloud:[3.1,1.7,.4]}),
  // Sienna: a whorl off the middle, half her mane on the wrong side, ends like straw.
  of({whorls:[[1.272,1.925,.018,-.028],[...neck(.90,1.86,-1),.030],[...neck(.76,1.68,1),.040],[...flank(-.44,1.25,-1),-.042],[...flank(-.42,1.28,1),.034]],scars:[[1.30,1.70,-.09,.026,.0030,-60],[-.82,.66,-.18,.034,-.0055,8]],rubs:[[.452,1.60,-.095,.018],[.36,.93,.17,.022]],
-  socks:[-.018,0,0,0],spots:[.35,0,0,0],other:[[.12,.30],[.71,.82]],brow:[.75,1.15],rubbed:.30,bleach:1,feelers:1,cloud:[7.3,.6,2.2]}),
+  socks:[-.018,0,0,0],spots:[.35,0,0,0],other:[[.12,.30],[.71,.82]],brow:[.10,1.12],rubbed:.30,bleach:1,feelers:1,cloud:[7.3,.6,2.2]}),
  // Selene: whorls high up, bitten on the croup as a filly, a smooth, kept mare.
  of({whorls:[[1.245,1.968,.002,.022],[...neck(.95,1.88,1),-.026],[...neck(.88,1.80,-1),.026],[...flank(-.46,1.29,-1),.038],[...flank(-.41,1.26,1),-.040]],scars:[[-.70,1.46,-.15,.030,.0045,55],[-.735,1.44,-.155,.026,.0040,48]],rubs:[[.458,1.62,.070,.015]],nick:[1.226,2.128,-.092,.0045],
   brow:[-.2,.9],rubbed:.1,bleach:.2,feelers:.45,cloud:[1.9,5.2,3.3]}),
  // Mistral: a horse that has lived outside. Scars, girth galls, a mane like a hedge.
  of({whorls:[[1.292,1.888,-.014,.034],[1.258,1.925,.020,-.022],[...neck(.72,1.62,-1),.046],[...neck(.88,1.76,1),-.040],[...flank(-.45,1.28,1),.046]],scars:[[.60,1.40,.235,.095,.0045,-52],[.650,.545,-.19,.034,-.0090,84],[-.62,.95,.23,.055,.0040,14]],rubs:[[.455,1.61,-.085,.030],[.462,1.59,.095,.022],[.335,.92,-.17,.030],[.30,.95,.19,.018]],nick:[1.249,2.150,-.134,.0070],
-  other:[[.03,.12],[.40,.52],[.86,.93]],brow:[.1,1.3],rubbed:.75,bleach:.85,cloud:[4.4,3.9,6.1]}),
+  other:[[.03,.12],[.40,.52],[.86,.93]],brow:[.45,1.35],rubbed:.75,bleach:.85,cloud:[4.4,3.9,6.1]}),
  // Vesper: four white feet, none like the other, black spots in three of them.
  of({whorls:[[1.275,1.915,-.008,.022],[...neck(.92,1.85,-1),-.030],[...neck(.84,1.74,1),.032],[...flank(-.42,1.31,-1),.036],[...flank(-.44,1.27,1),-.042]],scars:[[-.86,1.10,.17,.048,.0036,-12],[.665,.30,-.185,.020,-.0050,80]],rubs:[[.448,1.615,.080,.020],[-.40,1.53,-.12,.024]],
   socks:[.034,-.022,-.030,.028],spots:[.9,.3,.0,.65],brow:[.55,.75],rubbed:.2,bleach:.4,feelers:.7,cloud:[8.8,2.4,5.0]})

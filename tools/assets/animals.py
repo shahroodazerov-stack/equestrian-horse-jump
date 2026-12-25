@@ -93,13 +93,44 @@ def palms(J, fine):
             for j in range(k): c = 2 * np.pi * j / k; V.append(p + r * (a * np.cos(c) + b * np.sin(c)))
         for i in range(len(points) - 1):
             for j in range(k): p, q = at + i * k + j, at + i * k + (j + 1) % k; F.extend([(p, q, q + k), (p, q + k, p + k)])
+    # The hand, drawn flat: metres up along it, metres back across it. Smooth in front, points along its hinder edge.
+    middle = [(0, 0), (.10, -.006), (.22, -.028), (.33, -.040), (.42, -.034)]
+    if fine: edge = [(-.03, .017), (.07, .020), (.17, .030), (.27, .037), (.36, .030), (.425, .010), (.458, -.016), (.424, -.040), (.446, -.082), (.382, -.072), (.392, -.124), (.330, -.086), (.326, -.144), (.272, -.086), (.250, -.142), (.208, -.072), (.138, -.128), (.136, -.046), (.060, -.022), (-.03, -.017)]; points = {6, 8, 10, 12, 14, 16}
+    else: edge = [(-.02, .019), (.25, .038), (.42, .014), (.455, -.030), (.385, -.070), (.395, -.126), (.290, -.082), (.240, -.142), (.140, -.040), (-.02, -.019)]; points = set()
+    def inner(i):
+        # The same point a finger's breadth further in, where the hand has its full thickness.
+        q = np.array(edge[i]); near = min((np.array(m) + (np.array(n) - m) * np.clip(((q - m) @ (np.array(n) - m)) / ((np.array(n) - m) @ (np.array(n) - m)), 0, 1) for m, n in zip(middle, middle[1:])), key=lambda c: np.hypot(*(c - q))); d = near - q; return q + d / (np.hypot(*d) + 1e-9) * min(np.hypot(*d) * .6, .026 if i in points else .009)
+    def cut(R):
+        # Triangles of a flat outline with notches: ear after ear.
+        turn = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); left, out = list(range(len(R))), []; way = np.sign(sum(R[i - 1][0] * R[i][1] - R[i][0] * R[i - 1][1] for i in left))
+        while len(left) > 3:
+            best = None
+            for j in range(len(left)):
+                a, b, c = left[j - 1], left[j], left[(j + 1) % len(left)]; t = turn(R[a], R[b], R[c]) * way
+                if t <= 0 or any(min(turn(R[a], R[b], R[k]) * way, turn(R[b], R[c], R[k]) * way, turn(R[c], R[a], R[k]) * way) > 0 for k in left if k not in (a, b, c)): continue
+                q = t / (np.hypot(*(np.array(R[a]) - R[c])) ** 2 + 1e-9)
+                if best is None or q > best[0]: best = (q, j, (a, b, c))
+            if best is None: break
+            out.append(best[2]); left.pop(best[1])
+        return out + [tuple(left)]
     for s in (1, -1):
         v = lambda x, y, z: np.array([x, y, s * z]); b = h0 + w * .055 - u * .02 + v(0, 0, .036)
-        beam = [b, b + v(-.085, .075, .055), b + v(-.155, .195, .115), b + v(-.165, .33, .150)]; k = 5 if fine else 3; tube(beam if fine else beam[::3], (.021, .018, .016, .021) if fine else (.022, .020), k)
-        if fine: tube([b + v(-.01, .015, .006), b + v(.085, .035, .035), b + v(.150, .125, .055)], (.013, .010, .003), 4); tube([beam[2], beam[2] + v(.085, .035, .02), beam[2] + v(.140, .125, .03)], (.012, .009, .003), 4)
-        up, back = v(-.12, .95, .20), v(-.72, -.10, .62); edge = [(-.02, .018), (.12, .032), (.26, .046), (.40, .040), (.535, -.012), (.480, -.040), (.508, -.092), (.425, -.082), (.435, -.142), (.345, -.105), (.335, -.172), (.255, -.112), (.228, -.176), (.160, -.090), (.060, -.045), (-.02, -.020)] if fine else [(-.02, .018), (.24, .050), (.50, .010), (.45, -.11), (.24, -.165), (.05, -.05)]
-        i0 = len(V); n = np.cross(up, back); n = n / np.linalg.norm(n); V.extend([beam[3] + up * .21 - back * -.045 + n * .011, beam[3] + up * .21 - back * -.045 - n * .011]); V.extend([beam[3] + up * a - back * c for a, c in edge]); m = len(edge)
-        for j in range(m): p, q = i0 + 2 + j, i0 + 2 + (j + 1) % m; F.extend([(i0, p, q), (i0 + 1, q, p)])
+        beam = [b, b + v(-.012, .012, .008), b + v(-.080, .075, .055), b + v(-.142, .180, .110), b + v(-.158, .290, .142)]; tube(beam if fine else beam[::4], (.027, .019, .0175, .016, .018) if fine else (.022, .018), 5 if fine else 3)
+        # Brow tine over the forehead, and the second one halfway up.
+        brow, trez = [b + v(-.004, .016, .006), b + v(.070, .030, .030), b + v(.128, .078, .046), b + v(.150, .150, .052)], [beam[3] - v(.010, .02, .004), beam[3] + v(.066, .018, .020), beam[3] + v(.112, .070, .030), beam[3] + v(.122, .128, .032)]
+        if not fine: trez[0] = b + (beam[4] - b) * .60
+        for tine, r in ((brow, .0135), (trez, .0125)): tube(tine if fine else tine[::3], (r, r * .85, r * .6, .0025) if fine else (r * 1.1, .004), 4 if fine else 3)
+        up, back = v(-.12, .95, .20), v(-.72, -.10, .62); n = np.cross(up, back); n = n / np.linalg.norm(n)
+        # It is hollow like a hand held to catch rain, and it bends inward again at the top.
+        lay = lambda q, out: beam[4] + up * q[0] - back * q[1] + n * (out + 1.1 * (q[1] + .03) ** 2 + .22 * max(0, q[0] - .10) ** 2)
+        m = len(edge); R = [inner(i) for i in range(m)] if fine else edge; T = cut(R); at = len(V)
+        for side in (1, -1): V.extend(lay(q, side * (.0068 if fine else .006)) for q in R)
+        flip = np.sign(np.cross(*(np.array([np.r_[R[T[0][1]] - np.array(R[T[0][0]]), 0], np.r_[R[T[0][2]] - np.array(R[T[0][0]]), 0]])))[2]) * s
+        for i, j, k in T: F.extend([(at + i, at + j, at + k), (at + m + i, at + m + k, at + m + j)] if flip > 0 else [(at + i, at + k, at + j), (at + m + i, at + m + j, at + m + k)])
+        if fine:
+            V.extend(lay(q, 0) for q in edge)
+            for i in range(m):
+                j = (i + 1) % m; a, c, e, f = at + i, at + j, at + 2 * m + i, at + 2 * m + j; g, h = at + m + i, at + m + j; r = [(a, e, f), (a, f, c), (e, g, h), (e, h, f)]; F.extend(r if flip > 0 else [(x, z, y) for x, y, z in r])
     V, F = np.array(V), np.array(F); return V, F
 
 def noise(P, f, seed):
@@ -241,7 +272,7 @@ if __name__ == '__main__':
         more = {}
         if kind == 'deer':
             body = near[part[near[:, 0]] != 8]; far_ = far[part[far[:, 0]] != 8]
-            for name, tri, fine in (('fallow0', body, True), ('fallow1', far_, True), ('fallow2', thin(V, body, 450), False), ('fallow3', thin(V, body, 210), False)): v, f = palms(J, fine); more[name] = np.concatenate([tri, f + (len(V) if fine else len(V) + len(palms(J, True)[0]))])
+            for name, tri, fine in (('fallow0', body, True), ('fallow1', far_, False), ('fallow2', thin(V, body, 420), False), ('fallow3', thin(V, body, 180), False)): v, f = palms(J, fine); more[name] = np.concatenate([tri, f + (len(V) if fine else len(V) + len(palms(J, True)[0]))])
             for fine in (True, False): v, f = palms(J, fine); V, part, open_ = np.concatenate([V, v]), np.concatenate([part, np.full(len(v), 9)]), np.concatenate([open_, np.ones(len(v))]); F = np.concatenate([F, f + len(V) - len(v)])
         use = np.unique(np.concatenate([near, *more.values()])); back = np.full(len(V), -1); back[use] = np.arange(len(use)); W = weights(kind, J, V, part); rows = []; names = {}; todo, steps = poses(kind, J); hom = np.c_[V, np.ones(len(V))]
         for name, M in todo.items():

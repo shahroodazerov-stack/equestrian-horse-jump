@@ -8,11 +8,15 @@
 //   hymn     for the winner, everybody stands
 //   lap      the lap of honour
 export type Part='lane'|'enters'|'named'|'bows'|'names'|'hymn'|'lap'
-// `greeted` is how long ago the rider on the lap waved to the stand.
-export const scene:{part?:Part,age:number,greeted:number}={age:0,greeted:Infinity}
-let from=0
+// `greeted` is how long ago the rider on the lap waved to the stand, and `seen` how long ago he
+// came out of the lane into the light. `saluted` stays when the ride begins: he has greeted the jury
+// just before it.
+export const scene:{part?:Part,age:number,greeted:number,seen:number,saluted:boolean}={age:0,greeted:Infinity,seen:Infinity,saluted:false}
+let from=0,lit=0
 // `clock` are the seconds of the shot. A part that goes on keeps its beginning.
 export function goes(part:Part|undefined,clock=0){
+ if(part==='lane'||!scene.part||clock<lit)lit=clock
  if(scene.part!==part||clock<from){scene.part=part;from=clock;scene.greeted=Infinity}
- scene.age=clock-from
+ if(part)scene.saluted=part==='bows'
+ scene.age=clock-from;scene.seen=part?clock-lit:Infinity
 }

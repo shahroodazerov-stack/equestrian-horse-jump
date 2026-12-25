@@ -43,7 +43,7 @@ const away=(o:Bar,q:P3,e:number)=>{const n=[e*q[0],e*q[1],e*q[2]],one=(p:P3)=>ab
 export function forge(list:Bar[],low=false,hidden=false):T.BufferGeometry{
  const n=list.length,P=new Float32Array(48*n),N=new Int8Array(64*n),U=new Float32Array(64*n),I=new Uint8Array(64*n),X=new Uint32Array(24*n);let v=0,x=0
  for(const o of list){
-  const [d,s,u]=frame(o),len=hypot(...sub(o.b,o.a)),seed=round(255*((o.tone*7.13+len*.317)%1))
+  const [d,s,u]=frame(o),len=hypot(o.b[0]-o.a[0],o.b[1]-o.a[1],o.b[2]-o.a[2]),seed=round(255*((o.tone*7.13+len*.317)%1))
   const c=new T.Color(o.own??0x5d745f);if(o.own===undefined){const t=o.tone-.5;c.r*=1+.14*t;c.g*=1+.10*t;c.b*=1-.10*t}
   const rgb=[c.r,c.g,c.b].map(q=>round(255*Math.sqrt(min(1,max(0,q)))))
   // On Performance a flat bar is its two broad faces.
@@ -51,7 +51,11 @@ export function forge(list:Bar[],low=false,hidden=false):T.BufferGeometry{
   for(const [m,q,e,w,h] of flat?faces.filter(f=>(f[3]>f[4])):faces){
    if(hidden&&away(o,q,e))continue
    const k=v
-   for(const [i,j] of [[0,-1],[1,-1],[1,1],[0,1]]){const p=add(add(i?o.b:o.a,m,j*w/2),q,e*h/2);P.set(p,3*v);N.set([round(127*e*q[0]),round(127*e*q[1]),round(127*e*q[2]),0],4*v);U.set([i*len,j*w/2,w/2,max(o.w,o.h)],4*v);I.set([...rgb,seed],4*v);v++}
+   for(let c=0;c<4;c++){
+    const i=c===1||c===2,j=c<2?-1:1,from=i?o.b:o.a
+    for(let n=0;n<3;n++){P[3*v+n]=from[n]+m[n]*(j*w/2)+q[n]*(e*h/2);N[4*v+n]=round(127*e*q[n]);I[4*v+n]=rgb[n]}
+    U[4*v]=i?len:0;U[4*v+1]=j*w/2;U[4*v+2]=w/2;U[4*v+3]=max(o.w,o.h);I[4*v+3]=seed;v++
+   }
    // Anticlockwise seen from outside.
    const out=times(d,m),flip=(out[0]*q[0]+out[1]*q[1]+out[2]*q[2])*e<0
    X.set(flip?[k,k+2,k+1,k,k+3,k+2]:[k,k+1,k+2,k,k+2,k+3],x);x+=6

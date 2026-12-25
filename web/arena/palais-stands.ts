@@ -39,25 +39,25 @@ const green=0x486966,blue=0x3a4d5c,grey=0x5b6260,moss=0x4d5c46
 // The great piers come down between the blocks; in front of the smaller ones they end at row 13.
 export const blocks:Record<number,Block[]>={
  0:[
-  {u0:stairRoom+.15,u1:26.4,first:0,last:10,aisles:[],ends:['cloth','open'],cloth:pine,seat:wine,kind:'bench',full:.92,rail:'tube'},
-  {u0:27.5,u1:34.4,first:3,last:11,aisles:[32.9],ends:['half','cloth'],cloth:night,seat:blue,kind:'shell',full:.88}],
+  {u0:stairRoom+.15,u1:26.4,first:0,last:10,aisles:[],ends:['cloth','open'],cloth:pine,seat:wine,kind:'bench',full:.96,rail:'tube'},
+  {u0:27.5,u1:34.4,first:3,last:11,aisles:[32.9],ends:['half','cloth'],cloth:night,seat:blue,kind:'shell',full:.96}],
  1:[
-  {u0:-47.3,u1:-37.3,first:0,last:12,aisles:[-44.1],ends:['cloth','work'],cloth:night,seat:blue,kind:'shell',full:.95},
+  {u0:-47.3,u1:-37.3,first:0,last:12,aisles:[-44.1],ends:['cloth','work'],cloth:night,seat:blue,kind:'shell',full:.97},
   {u0:-32.5,u1:-23.4,first:0,last:13,aisles:[-25.2],ends:['open','work'],cloth:night,seat:green,kind:'shell',full:.96,hole:{u0:-29.9,u1:-27.9,from:4,to:8,name:'B'}},
-  {u0:-22.5,u1:-12.1,first:0,last:7,aisles:[-18.9],ends:['open','half'],cloth:slate,seat:moss,kind:'bench',full:.9,rail:'bill'},
-  {u0:-10.9,u1:-2.3,first:9,last:13,aisles:[-5.4],ends:['open','open'],cloth:night,seat:grey,kind:'shell',full:.9,rail:'tube'},
-  {u0:-.9,u1:14.5,first:0,last:12,aisles:[2.6,10.2],ends:['work','open'],cloth:slate,seat:green,kind:'shell',full:.95,bare:[3]},
-  {u0:19.3,u1:30.5,first:0,last:12,aisles:[24.1],ends:['loose','open'],cloth:night,seat:green,kind:'shell',full:.94},
-  {u0:31.3,u1:41.4,first:0,last:9,aisles:[38.2],ends:['half','cloth'],cloth:pine,seat:blue,kind:'shell',full:.9,rail:'tube'}],
+  {u0:-22.5,u1:-12.1,first:0,last:7,aisles:[-18.9],ends:['open','half'],cloth:slate,seat:moss,kind:'bench',full:.96,rail:'bill'},
+  {u0:-10.9,u1:-2.3,first:9,last:13,aisles:[-5.4],ends:['open','open'],cloth:night,seat:grey,kind:'shell',full:.96,rail:'tube'},
+  {u0:-.9,u1:14.5,first:0,last:12,aisles:[2.6,10.2],ends:['work','open'],cloth:slate,seat:green,kind:'shell',full:.97,bare:[3]},
+  {u0:19.3,u1:30.5,first:0,last:12,aisles:[24.1],ends:['loose','open'],cloth:night,seat:green,kind:'shell',full:.97},
+  {u0:31.3,u1:41.4,first:0,last:9,aisles:[38.2],ends:['half','cloth'],cloth:pine,seat:blue,kind:'shell',full:.96,rail:'tube'}],
  3:[
-  {u0:-41.7,u1:-30.4,first:0,last:12,aisles:[-37.6],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.93},
-  {u0:-29.5,u1:-19.2,first:0,last:10,aisles:[-22.3],ends:['open','loose'],cloth:pine,seat:wine,kind:'bench',full:.92,rail:'tube'},
-  {u0:-14.5,u1:-5.2,first:6,last:13,aisles:[-10.9],ends:['half','open'],cloth:slate,seat:green,kind:'shell',full:.95,open:true},
+  {u0:-41.7,u1:-30.4,first:0,last:12,aisles:[-37.6],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.96},
+  {u0:-29.5,u1:-19.2,first:0,last:10,aisles:[-22.3],ends:['open','loose'],cloth:pine,seat:wine,kind:'bench',full:.96,rail:'tube'},
+  {u0:-14.5,u1:-5.2,first:6,last:13,aisles:[-10.9],ends:['half','open'],cloth:slate,seat:green,kind:'shell',full:.97,open:true},
   {u0:-4.0,u1:5.0,first:7,last:13,aisles:[2.6],ends:['open','cloth'],cloth:pine,seat:green,kind:'shell',full:.97,hole:{u0:-2.2,u1:-.4,from:7,to:11,name:'F'},rail:'tube'},
-  {u0:7.0,u1:17.7,first:0,last:13,aisles:[14.6],ends:['open','half'],cloth:night,seat:green,kind:'shell',full:.95},
-  {u0:18.5,u1:32.5,first:0,last:11,aisles:[22.0,29.8],ends:['open','work'],cloth:slate,seat:moss,kind:'shell',full:.94,bare:[4],hole:{u0:25.0,u1:26.9,from:3,to:7,name:'D'}},
-  {u0:37.3,u1:49.2,first:0,last:12,aisles:[45.8],ends:['loose','open'],cloth:night,seat:blue,kind:'shell',full:.9},
-  {u0:50.1,u1:61.0,first:0,last:7,aisles:[53.4],ends:['half','cloth'],cloth:pine,seat:grey,kind:'shell',full:.86,bare:[1]}]
+  {u0:7.0,u1:17.7,first:0,last:13,aisles:[14.6],ends:['open','half'],cloth:night,seat:green,kind:'shell',full:.97},
+  {u0:18.5,u1:32.5,first:0,last:11,aisles:[22.0,29.8],ends:['open','work'],cloth:slate,seat:moss,kind:'shell',full:.97,bare:[4],hole:{u0:25.0,u1:26.9,from:3,to:7,name:'D'}},
+  {u0:37.3,u1:49.2,first:0,last:12,aisles:[45.8],ends:['loose','open'],cloth:night,seat:blue,kind:'shell',full:.96},
+  {u0:50.1,u1:61.0,first:0,last:7,aisles:[53.4],ends:['half','cloth'],cloth:pine,seat:grey,kind:'shell',full:.96,bare:[1]}]
 }
 // The cabin of the broadcasters (web/media-box.ts), 10.5 m wide: below the screen, beside the stair.
 export const cabins:Record<number,number[]>={0:[-27.3],1:[],3:[]}

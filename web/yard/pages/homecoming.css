@@ -19,7 +19,7 @@ body.nightyard-black .nightyard{visibility:hidden}
 .nightyard .bar{margin-top:.8rem}
 .nightyard :is(header,.actions){transition:opacity .9s}
 /* The name and the hour are read, and then the picture has the page for itself. */
-.nightyard.told header{opacity:0}
+.nightyard.watching header{opacity:0}
 .nightyard .actions{opacity:0}
 .nightyard.used .actions{opacity:1;transition-duration:.25s}
 .nightyard.used footer button{pointer-events:auto}

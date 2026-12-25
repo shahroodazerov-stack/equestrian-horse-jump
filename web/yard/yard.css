@@ -73,6 +73,8 @@ body.hc .yard .hung.here b{background:#fff}
 .yard .tools .secondary{position:relative}
 .yard .said{position:absolute;left:var(--edge);bottom:calc(4vh + 4.4rem);max-width:none;color:var(--white);font-size:1.5rem;font-weight:680;font-stretch:80%;line-height:1.15;opacity:0;transition:opacity .35s}
 .yard .said.on{opacity:1}
+/* It stands on the row of tools, however many lines that takes. */
+.yard .bar .said{left:0;right:0;bottom:calc(100% + .5rem)}
 .yard .lines{position:absolute;left:var(--edge);bottom:4vh;max-width:min(40rem,calc(100vw - 2*var(--edge)));display:grid;gap:.3em}
 .yard .lines p{color:var(--white);font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;opacity:0;animation:line .3s calc(var(--n)*.35s) forwards}
 .yard .lines .found{font-weight:760}

@@ -386,6 +386,9 @@ def maps(part, parts, name, fit, data, out, brow=None):
     # A pore is a dark hole. A crease is only shade: coloured as deeply, the lines at an old eye were scratches.
     hollow = np.clip(-band(pores * 3.6 * (1 - .5 * throaty), .6, 5.) - .22 * band(h, .6, 5.), 0, .12) / .12 * (1 - .9 * full) * smooth(P[..., 1], low - 12, low + 6) * (1 - .8 * corner)
 
+    # The people of the career carry their skin in a picture of their whole body: they ask for the numbers (cast_face.py).
+    if part.get('ask'):
+        oil = np.clip(.34 + .52 * oily + .24 * red_lip - .24 * cheek - .12 * beard + .10 * n1 + .10 * value(P / 24., 15), 0, 1); return dict(on=on, near=S.near, brown=brown, blood=blood, red=red_lip * life.get('lips', .9), pit=np.clip(1.25 * hollow - .10, 0, 1), h=h, oil=np.maximum(oil, np.exp(-(L / 1.) ** 2)), lids=L, at=P)
     to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
     scale = lambda a, k: fill(.5 + a * k); os.makedirs(out, exist_ok=True)
     Image.fromarray(to8(scale(brown + np.minimum((hollow - .2) * .15 * (1 - red_lip), np.where((P[..., 1] > 0) & (P[..., 1] < 62), np.maximum(.48 - brown, 0), 9.)), .22), scale(blood + (hollow - .2) * .24, .22), fill(np.where(red_lip > .015, .16 + .84 * red_lip * life.get('lips', .9), .13 * np.clip(1.25 * hollow - .10, 0, 1))))).save(f'{out}/{name}.webp', quality=92, method=6)

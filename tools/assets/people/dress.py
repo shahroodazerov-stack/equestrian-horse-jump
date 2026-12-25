@@ -412,35 +412,6 @@ class Outfit(Wardrobe):
                 p = H - d * (.020 + .015 * i) - np.array([.045, 0, 0]) * 1 + np.array([0, 0, .012 * k])
                 c, n, *_ = self.coat_rest.near(p[None]); self.button(c[0] + n[0] * .0004, .0062)
 
-    def tails(self):
-        """The two tails of a dressage coat: sewn on at the waist, down the back and on over the cantle.
-
-        Seven joints carry each, 8 cm from one to the next. Here the cloth hangs straight from the
-        first. web/people/ride-tails.ts lays the joints over the saddle and the horse. No joint of the
-        rider's own is touched: theirs come behind the two of the irons."""
-        S0, STEP, N, FIRST = .088, .084, 7, len(BONES) + 2; nu, nv = 15, 46; found = []
-        for j, k in enumerate((-1, 1)):
-            u = np.linspace(0, 1, nu); s_ = np.linspace(0, S0, 9)
-            inner, outer = lambda s: -.004 + 0 * s if k < 0 else .001 + 0 * s, lambda s: .116 - .008 * ramp(s, 0, .10) + .012 * ramp(s, .10, .45)
-            y = .099 - s_; Z = np.stack([k * (inner(s) + (outer(s) - inner(s)) * u) for s in s_]); P = self.on(np.repeat(y[:, None], nu, 1), Z, .0052 if k < 0 else .0038, -1)
-            q, w = self.carry(P.reshape(-1, 3)); q, w = q.reshape(9, nu, 3), w.reshape(9, nu, -1); w[:] = w.mean(1, keepdims=True) * .7 + w * .3
-            for _ in range(3):
-                q[1:-1] = .5 * q[1:-1] + .25 * (q[2:] + q[:-2]); q[:, 1:-1] = .5 * q[:, 1:-1] + .25 * (q[:, 2:] + q[:, :-2])
-            A = q[-1].mean(0); d = (q[-1] - q[-3]).mean(0); d[2] = 0; d = unit(d); side = np.array([0, 0, 1.]); off = q[-1] - A; off = off - np.outer(off @ d, d); n = np.cross(d, side)
-            n = n * np.sign(-n[0]); line = np.stack([np.zeros(nu), off @ side], 1); lump = off @ n; W0 = w[-1].mean(0); w[-1] = W0; w[-2] = .5 * (w[-2] + W0)
-            t = np.linspace(0, STEP * N, nv - 9 + 1)[1:]; low = np.stack([A + d * x + np.outer(k * (inner(S0 + x) + (outer(S0 + x) - inner(S0 + x)) * u) - A[2], side) + np.outer(lump * np.exp(-x / .05), n) for x in t])
-            p = np.concatenate([q, low]); s = np.r_[s_, S0 + t]; M = np.zeros((nv, nu, FIRST + 2 * N)); M[:9, :, :len(BONES)] = w; c = t / STEP; i = np.minimum(np.floor(c).astype(int), N - 1); f = c - i
-            for r in range(len(t)):
-                M[9 + r, :, FIRST + j * N + i[r]] += 1 - f[r]; M[9 + r, :, FIRST + j * N + min(i[r] + 1, N - 1)] += f[r]
-            # A square end with the corners taken off.
-            wide = np.abs(np.gradient(p[..., 2], axis=1)).sum(1); U = np.repeat(u[None], nv, 0); V = np.repeat(s[:, None], nu, 1); L_ = s[-1]
-            edge = np.minimum.reduce([U * wide[:, None], (1 - U) * wide[:, None], L_ - V, np.full_like(U, .1)]); g = grid(nv, nu)
-            if (np.cross(p.reshape(-1, 3)[g[:, 1]] - p.reshape(-1, 3)[g[:, 0]], p.reshape(-1, 3)[g[:, 2]] - p.reshape(-1, 3)[g[:, 0]])[:, 0]).sum() > 0:
-                g = g[:, ::-1]
-            rest = np.stack([U * wide[:, None], V, k * U], -1); self.add('tails', p.reshape(-1, 3), g, M.reshape(nu * nv, -1), np.stack([U * wide[:, None] + .3 * j, V], -1).reshape(-1, 2), rest.reshape(-1, 3), np.stack([edge / .1, V / L_, np.ones_like(U), np.zeros_like(U)], -1).reshape(-1, 4))
-            top = np.argsort(-W0)[:4]; found.append(dict(at=A.round(4).tolist(), way=d.round(4).tolist(), pull=[[int(b), round(float(W0[b] / W0[top].sum()), 4)] for b in top if W0[b] > .001]))
-        self.tailed = dict(step=STEP, joints=N, sides=found); print('tails', found)
-
     def settle(self):
         coat = self.parts['wool'][0]; v = coat['p']
         for m, a in self.parts.items():
@@ -479,7 +450,12 @@ class Outfit(Wardrobe):
         def hole(p):
             i, w, _ = s0.at(p); return .40 - s0.mix(sleeve[:, None], i, w)[:, 0]
         v, f, W = fields(v, f, W, hole)
-        v, f, W = fields(v, f, W, lambda p: C[1] - .006 - .42 * np.clip(p[:, 0] - C[0] + .045, 0, 1) + .06 * abs(p[:, 2]) - p[:, 1])
+        # The neck: a slope down to the breastbone, and round the neck an egg. The slope alone ran level with the shoulders,
+        # and where the one just grazed the other the edge went in and out like a saw.
+        def neck(p):
+            x = p[:, 0] - C[0] + .036; slope = C[1] - .006 - .42 * np.clip(x + .009, 0, 1) + .06 * abs(p[:, 2]) - p[:, 1]
+            egg = (np.hypot(x / np.where(x > 0, .150, .070), p[:, 2] / .080) - 1) * .080; t = np.clip(.5 + .5 * (slope - egg) / .012, 0, 1); return egg + (slope - egg) * t + .012 * t * (1 - t)
+        v, f, W = fields(v, f, W, neck)
         v, f, W = fields(v, f, W, lambda p: p[:, 1] - .062 + .075 * ramp(-p[:, 0], -.08, .05))
         # Even out the cut edges.
         e, n = edges(f); e = e[n == 1]; from scipy.sparse import coo_matrix, diags; from scipy.spatial import cKDTree
@@ -1497,7 +1473,7 @@ def main():
     data, which, work, out = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
     o = Outfit(data, which, work)
     o.frames()
-    for step in ('coat', 'face', 'tailoring', 'settle', 'tails', 'shirt', 'trousers', 'boots', 'gloves', 'cuffs', 'eyes', 'helmet', 'hair', 'press', 'brim', 'shade'):
+    for step in ('coat', 'face', 'tailoring', 'settle', 'shirt', 'trousers', 'boots', 'gloves', 'cuffs', 'eyes', 'helmet', 'hair', 'press', 'brim', 'shade'):
         getattr(o, step)()
     o.tuck(); o.vest()                                                # worn only across country, so it must not shade the coat
     os.makedirs(out, exist_ok=True)

@@ -27,9 +27,15 @@ for(const p of people){
 }
 // On the stair: feet on a tread, the carpet left free for the winner, the iron of the rail too.
 const treads=Array.from({length:28},(_,i)=>step(i)),steps=stair.filter(p=>p.y<gallery.floor),above=stair.filter(p=>p.y===gallery.floor)
-for(const p of steps){const t=treads.find(q=>q.y===p.y);assert(t&&Math.abs(p.z-t.z)<.2,'Somebody floats over the stair');assert(Math.abs(p.x)>1.8&&Math.abs(p.x)<t.w-1.5,`Somebody stands on the carpet or in the rail at ${p.x.toFixed(2)}`)}
+for(const p of steps){
+ // The steps bulge towards the ring, so each is measured where the person is.
+ const i=treads.findIndex(q=>q.y===p.y),t=step(i,p.x),seat=step(i+2,p.x),sits=p.sheet==='seated';assert(i>=0,'Somebody floats over the stair')
+ // Whoever has sat down has the feet on one step and a seat two steps higher, as high as a chair.
+ if(sits)assert(Math.abs(seat.y-t.y-.445)<.02&&seat.z-p.z>.05&&seat.z-p.z<.2&&p.z+.42<t.z+.05&&p.z+.42>step(i+1,p.x).z,'Somebody sits on air');else assert(Math.abs(p.z-t.z)<.2,'Somebody floats over the stair')
+ assert(Math.abs(p.x)>1.8&&Math.abs(p.x)<t.w-1.5,`Somebody stands on the carpet or in the rail at ${p.x.toFixed(2)}`)
+}
 for(const p of above)assert(p.z<lip(p.x)-.4,'Somebody stands over the edge of the balcony')
-assert(steps.length>16&&steps.length<70&&above.length>14,`${steps.length} people on the stair and ${above.length} over it`)
+assert(steps.length>34&&steps.length<80&&steps.filter(p=>p.sheet==='seated').length>5&&above.length>14,`${steps.length} people on the stair and ${above.length} over it`)
 console.log(steps.length,'on the stair,',above.length,'over it');console.log(people.length,'people,',front,'at the rail, by side',count.join(' '),'and',few.length,'on a small device')
 assert(count.every((n,side)=>n>gallery.half[side]),'One side is empty');assert(front>people.length*.6)
 let closest=9;all.forEach((p,i)=>all.slice(0,i).forEach(q=>{const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<closest)closest=d}));assert(closest>.44,`Two people ${closest.toFixed(2)} m apart`)

@@ -19,6 +19,19 @@ export function noise(seed:number,columns=256,rows=256){
   return (a[p+l]*(1-u)+a[p+h]*u)*(1-v)+(a[q+l]*(1-u)+a[q+h]*u)*v
  }
 }
+// The same field along a whole row of points. `x` holds where they stand, and
+// everything that hangs on that alone is worked out once for all rows.
+export function noiseRow(seed:number,x:Float64Array){
+ const r=rand(seed),a=Float32Array.from({length:65536},()=>r()-.5),n=x.length
+ const l=new Uint8Array(n),h=new Uint8Array(n),s=new Float64Array(n),out=new Float64Array(n)
+ for(let k=0;k<n;k++){const i=Math.floor(x[k]);let u=x[k]-i;u*=u*(3-2*u);l[k]=i&255;h[k]=(i+1)&255;s[k]=u}
+ return (y:number)=>{
+  const j=Math.floor(y);let v=y-j;v*=v*(3-2*v)
+  const p=(j&255)<<8,q=((j+1)&255)<<8
+  for(let k=0;k<n;k++){const u=s[k],i=l[k],m=h[k];out[k]=(a[p+i]*(1-u)+a[p+m]*u)*(1-v)+(a[q+i]*(1-u)+a[q+m]*u)*v}
+  return out
+ }
+}
 type Light={sun:T.Vector3,late:boolean,soft:boolean,sky:number,mid:number,zenith:number,key:number,fog:number}
 const {cos,sin,abs,PI}=Math
 const smooth=(u:number)=>{const x=clip(u);return x*x*(3-2*x)}

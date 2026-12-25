@@ -43,9 +43,9 @@ const legs=p=>p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{co
  const go=()=>{if(!document.querySelector('#hud'))return on&&key('keyup');const now=performance.now()%540<170;if(now!==on)key((on=now)?'keydown':'keyup');requestAnimationFrame(go)};go()})
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
-// the test hangs up the lines that come later.
-async function hub(p){
- if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
+// the test hangs up the lines that come later, or only the one that it wants to press.
+async function hub(p,only){
+ if(await p.locator('.home').count())await p.evaluate(only=>{for(const a of only?[only]:['circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}},only)
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
@@ -196,7 +196,7 @@ async function reach(p,name,again=2){
 }
 // Pages and the way to each from the main menu.
 const routes={
- 'Main menu':[],Training:['else','train'],'Less help':['else','train','drill2'],'Before a ride with less help':['else','train','drill2','less4'],'Cross-country school':['else','train','drill3','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
+ 'Main menu':[],Training:['else','train'],'Less help':['else','train','drill2'],'Before a ride with less help':['else','train','drill2','less4'],'Cross-country school':['else','train','drill3','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],'Cities against the clock':['else','cities'],Stable:['else','stable'],Replays:['else','archive'],
  'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
  Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','drill3','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
  'Controls, reins':['else','settings','controls'],...Object.fromEntries(['legs','seat','gaits','camera','game','sticks'].map(g=>['Controls, '+g,['else','settings','controls','group-'+g]])),'Controls of a dressage test':['else','comp','disc1','quick0','before-more','controls'],
@@ -229,9 +229,12 @@ async function there(p){
  if(!await p.locator('.before.arriving').count())return
  await p.keyboard.press('KeyX');assert.equal(await p.locator('.before.arriving').count(),0,'A key goes on from the arrival');assert.ok(await p.locator('.before .primary').count()&&await at(p),'The page stands there, with the cursor on it')
 }
+// In the still picture there is no foal to watch, and after .9 s the page asks for its name by itself. A slow machine
+// presses later than that, and then the button is gone because the page is already where it leads.
+const named=async p=>{const on=p.locator('[data-act="night-on"]').first();for(let i=0;i<9&&!await p.locator('#foalname').count();i++)await on.click({timeout:500}).catch(()=>{});await p.waitForSelector('#foalname')}
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40);await there(p)}
+ for(const [k,a] of path.entries()){await (a==='else'?hub(p,path[k+1]):a==='found'?found(p):a==='night-on'?named(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40);await there(p)}
  await p.waitForTimeout(240)
 }
 try{

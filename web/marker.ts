@@ -15,6 +15,13 @@ let x=0,y=0,stem=0,index=-1,html=''
 export function hideMark(){const m=el('mark');if(m)m.hidden=true;index=-1}
 // The corner of the plate on its stick, for others who need room beside it.
 export const markAt=()=>index<0?undefined:{x,y,stem}
+// A sentence in the middle of the picture has its place to itself: in a small window the plate of a
+// fence straight ahead lay on it.
+function below(at:number){
+ const n=el('note');if(!n?.textContent||n.hidden||Math.abs(at-innerWidth/2)>n.offsetWidth/2+plate)return 0
+ const q=n.getBoundingClientRect();return q.height?q.bottom+8:0
+}
+const plate=44
 export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:Approach){
  const box=el('mark'),g=c.g[i]
  if(!box||!g)return hideMark()
@@ -32,7 +39,7 @@ export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:A
  const off=f.behind||px<pad||px>w-pad
  if(off){const way=f.behind?f.x<w/2:px>w/2;px=way?w-pad:pad;py=h*.42;length=0;box.dataset.edge=way?'right':'left'}
  else delete box.dataset.edge
- const low=clip(py,h*.13,h*.72);if(low!==py){length=Math.max(0,length+py-low);py=low}
+ const low=clip(py,Math.max(h*.13,below(px)),h*.72);if(low!==py){length=Math.max(0,length+py-low);py=low}
  const jump=index!==i||box.hidden,soft=jump?1:off?.25:.6
  index=i;x+=(px-x)*soft;y+=(py-y)*soft;stem+=(length-stem)*soft
  const name=g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`

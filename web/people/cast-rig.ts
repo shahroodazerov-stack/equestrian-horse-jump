@@ -140,6 +140,8 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
   chest(x:number,y:number,z:number){return V(x,y-high,z).sub(J[3]).applyQuaternion(Q[3]).add(A[3])},
   // The same with the head, from the joint that carries it, and a way that goes with it: for whatever is held to an ear.
   skull(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5]).add(A[5])},
+  // The same place at rest, but it stays with the trunk: what lies round the neck does not turn with the head.
+  nape(x:number,y:number,z:number){return V(x,y,z).add(J[5]).sub(J[3]).applyQuaternion(Q[3]).add(A[3])},
   skullward(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5])},
   hang(j:number,swing=0):Hold{
    const s=j?1:-1,a=arm[j],sh=A[a.u],k=.965*a.length,wideOut=(me.apart??.10)

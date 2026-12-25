@@ -35,8 +35,11 @@ for(const file of process.argv.slice(2)){
   let pieces=p.extras?.pieces??[['',0,p.extras?.base??index.length],...(p.extras?.base&&p.extras.base<index.length?[['',p.extras.base,index.length-p.extras.base]]:[])],lists
   if(keep?.test(part))lists=pieces.map(([,from,c])=>index.slice(from,from+c))
   else{
-   const fields=[],weights=[],field=(name,weight)=>{if(p.attributes[name]!==undefined){const f=read(p.attributes[name]);fields.push(f);for(let c=0;c<f.w;c++)weights.push(weight)}}
-   field('NORMAL',.0035);field('TEXCOORD_0',.05);field('COLOR_0',.0030);field('TEXCOORD_1',.02)
+   const fields=[],weights=[],field=(name,weight)=>{if(p.attributes[name]!==undefined){const f=read(p.attributes[name]);fields.push(f);for(let c=0;c<f.w;c++)weights.push(weight[c]??weight)}}
+   field('NORMAL',.0035);field('TEXCOORD_0',.05);// The first colour of leather is the way to its edge, 1 for 10 cm. The stitches are drawn along it, so it has to be right.
+   field('COLOR_0',part==='leather'?[.20,.0030,.0030,.0030]:.0030);field('TEXCOORD_1',.02)
+   // The blocks of the body protector are drawn on its flat pattern: half a millimetre there counts as much as the shape.
+   if(part==='vest')field('_REST',.8)
    if(p.attributes.JOINTS_0!==undefined){
     const j=read(p.attributes.JOINTS_0),w=read(p.attributes.WEIGHTS_0),out=new Float32Array(count*3)
     for(let k=0;k<count;k++)for(let c=0;c<4;c++)for(let d=0;d<3;d++)out[k*3+d]+=w.out[k*4+c]*Math.sin(j.out[k*4+c]*(12.9898+31.7*d)+d)

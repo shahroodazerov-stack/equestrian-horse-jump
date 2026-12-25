@@ -68,7 +68,7 @@ export function herdOf(r:Relief,low:boolean):Deer[]{
   const shy=i>=N-2,a=shy?1.02+.05*(i-N+2):place(i);let best:Deer|undefined,score=-1,track=best as unknown as Float32Array
   for(let k=0;k<(shy?6:12);k++){
    const l=q()*2-1,e=q()*2-1,w=q()*2-1,j=(shy?0:3.0)*(q()-.5),ring=1.42*Math.sqrt(i*1.0+.6),turn=i*2.39996+.5*e
-   const C=cross(a)+j,path=[at(1992+52*a+3.5*l,51+5*w),at(2003+50*a+2*l,28+1.5*e),at(C,0),at(C+11.5+1.5*e,lawn),at(mix(C+33,2100,.12)+2*w,-36+3.6*l),at(2096+12*a+3*e,-36+6*l),new T.Vector3(rally.x+ring*Math.cos(turn)*1.15,0,rally.v+ring*Math.sin(turn)*.95)]
+   const C=cross(a)+j,path=[at(1992+52*a+3.5*l,51+5*w),at(2003+50*a+2*l,28+1.5*e),at(C,0),at(C+11.5+1.5*e,lawn),at(mix(C+33,2100,.12)+2*w,-22+3.6*l),at(2096+12*a+3*e,-22+6*l),new T.Vector3(rally.x+ring*Math.cos(turn)*1.15,0,rally.v+ring*Math.sin(turn)*.95)]
    const line=new T.CatmullRomCurve3(path,false,'centripetal');line.arcLengthDivisions=320;const long=line.getLength(),m=Math.floor(long/step),X=new Float32Array(m+1),V=new Float32Array(m+1),P=new T.Vector3();for(let j=0;j<=m;j++){line.getPointAt(j/m,P);X[j]=P.x;V[j]=P.z}
    const L=line.getLengths(320),of=(k:number)=>L[Math.round(k/6*320)]
    const seed=q(),fawn=i>4&&i%9===5,buck=!fawn&&!shy&&(i%6===2)?1:0

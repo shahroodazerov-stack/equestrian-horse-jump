@@ -46,7 +46,7 @@ import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,type Cut,type Name} from './cuts'
 import {apartAll,coatOf,fetching,friend,ready,type Friend} from './company'
-import {Reins,greets as filmed,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
+import {Reins,greets,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,infront,lane,parade,post,stride,wide,type Lane,type Parade,type Post} from './place'
 import {rosette} from './rosette'
@@ -74,7 +74,7 @@ type Show={soft:Soft,honour:Honour,course:Course,cuts:Cut[],at:number,cut:number
  names:{who:number,at:number}[],
  // The music that plays, and how to end it. When the player last greeted the stand, in
  // seconds of this lap, and how often.
- known?:Sight,crew?:Emptied,music?:()=>void,greeted:number,hail?:Hail,again?:boolean,times:number,lap?:boolean,shown?:number,round:boolean,cam:number,front?:boolean,lens:ReturnType<typeof shoulder>}
+ known?:Sight,crew?:Emptied,music?:()=>void,greeted:number,again?:boolean,hail?:Hail,times:number,lap?:boolean,shown?:number,round:boolean,cam:number,front?:boolean,lens:ReturnType<typeof shoulder>}
 let show:Show|undefined,next:Show|undefined,sun:DirectionalLight|undefined
 let able=false
 void ready().then(()=>{able=true})
@@ -343,28 +343,30 @@ function reins(w:Show,o:One,i:number){
  // One comes back before a bend, and so do all of them.
  return {turn:hands.turn(m.at,m.run.s,c?.[0]??0),gap:loose(!!w.ones[i-1]?.who.you),most:min(...w.ones.map(q=>hands.most(q.run!.at))),...(c&&c[1]?{pace:.6*c[1]}:{})}
 }
-// Whoever presses while the last greeting comes down gets the next one as soon as the hand is back.
-// An arm goes up, and the whole stand is on its feet and answers. The lens has him from the front
-// for that, with the stand behind him, and then he is yours again.
+// An arm goes up, and the whole stand is on its feet and answers. The lens has him from the front for that, with the stand
+// behind him, and then he is yours again. Whoever presses while the last greeting comes down gets the next one as soon as
+// the hand is back.
 function greet(w:Show){
  const since=w.at-w.greeted;if(since<rests){w.again=since>1.2;return}
  const {run}=w.ones[w.honour.mine];w.again=false;w.greeted=w.at;w.times++;w.hail=run&&hailing(w.course,w.lane,run.at,run.run.s[4]);app.audio.wave(w.course,w.times,Math.round(w.course.limit)*7+w.times)
 }
 // On the lap everybody greets the stand in a way of his own, and never twice the same: the one with your reins when you
-// say so, whoever is filmed in front once in each picture, and the others behind him when they feel like it.
-function greets(w:Show,o:One,name:Name,t:number):readonly [number,number]|undefined{
- if(name==='ride'&&o.who.you)return w.times?[w.at-w.greeted,w.times-1]:undefined
- if(name!=='ride'&&o===w.ones[0])return [t-.6,w.cut]
- const often=11.5+1.3*o.seed,on=t+(name==='ride'?0:4*w.cut)-2.2-3.7*o.seed;return on<0?undefined:[on%often,Math.floor(on/often)+o.seed]
+// say so, whoever is filmed in front once in each picture, and the others behind him when they feel like it. Whoever leads
+// the lap has an arm up as they strike off and then thanks his horse for it (`clear`): `since` counts from there.
+function greeting(w:Show,o:One,name:Name,t:number,since:number):readonly ['stand'|'clear',number,number]|undefined{
+ if(name==='ride'&&o.who.you)return w.times?['stand',w.at-w.greeted,w.times-1]:undefined
+ if(o===w.ones[0]&&since>=0&&since<gestures.clear)return ['clear',since,0]
+ if(name!=='ride'&&o===w.ones[0])return since-t<gestures.clear&&since>=0?undefined:['stand',t-.6,w.cut]
+ const often=11.5+1.3*o.seed,on=t+(name==='ride'?0:4*w.cut)-2.2-3.7*o.seed;return on<0?undefined:['stand',on%often,Math.floor(on/often)+o.seed]
 }
-function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number){
+function gesture(w:Show,o:One,on:{root:Object3D},name:Name,t:number,since:number){
  // The stand is on the side that looks away from the middle of the ring.
- const g=greets(w,o,name,t),s=o.s,f=floorOf(w.course),right=cos(s[3])*s[1]-sin(s[3])*(s[2]-(f.north-f.south)/2)
- moment(on,g&&g[0]<=gestures.stand?'stand':undefined,g?.[0],{nth:g?.[1],side:right<0?-1:1})
+ const g=greeting(w,o,name,t,since),s=o.s,f=floorOf(w.course),right=cos(s[3])*s[1]-sin(s[3])*(s[2]-(f.north-f.south)/2)
+ moment(on,g&&g[1]<=gestures[g[0]]?g[0]:undefined,g?.[1],{nth:g?.[2],side:right<0?-1:1})
 }
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120
- const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,version=app.lastResult.version
+ const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
  if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry)
  // One clock for the paper from the rail and the lights of the telephones, and it runs on through the cuts:
  // from the first picture, which is still behind the bars and puts the pigeons up, again when the cup is up,
@@ -375,11 +377,11 @@ function draw(w:Show,now:number,dt:number){
   // When their name falls, or the lens is on nobody else: web/faces/prize.ts. In the hymn the
   // lens is on the winner alone, and his eyes are on the flags.
   const all=o.friend?.actor??app.view.actor;all.root.userData.mien=name==='honoured'&&o===w.ones[0]?hymnFace(t,o.who.name,cut(w).long):prizeFace(w.at+3*o.seed,name==='line'?t-1-.8*o.seed:name==='you'?o===mine?t-.35:-1:t+2,o.who.place,o.who.name)
+  // Each of them greets the stand on the lap, and whoever has the cup has no hand for it.
   if(o.cup)o.cup.root.visible=cupped(name)
-  holding(w,o)
+  if(!holding(w,o)&&moving)gesture(w,o,all,name,t,since)
   if(!moving)o.s[0]=w.ticks
   const a=o.friend?.actor,r=moving?o.run!.run:undefined;if(!a)continue
-  if(moving&&!holding(w,o))gesture(w,o,a,name,t)
   a.pose(o.s,clock+o.seed*1.7,salute,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},version,r?.shoesAt(o.s))
   o.shade?.(o.s,r?.shoesAt(o.s));a.root.updateMatrixWorld(true);o.ribbon?.hang(w.drawn?dt:0)
  }
@@ -389,14 +391,13 @@ function draw(w:Show,now:number,dt:number){
  // On the lap it is this lens until he asks for the cameras of the ride.
  if(ride&&app.cam!==w.cam){app.view.lend();w.soft.off()}
  else{
-  const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<filmed,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
+  const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
   w.soft.beside(e.at,e.to,front?2:lamps[name]??0,.7)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }
  // They stand beside him until he canters off, and then they have left the ring.
  if(w.people&&moving){w.people.drop();w.people=undefined}
- w.people?.pose(w.at,w.eye.position)
- if(!holding(w,mine)&&moving)gesture(w,mine,app.view.actor,name,t)
+ w.people?.pose(w.at,w.eye.position);holding(w,mine)
  app.view.draw(s,dt,clock,ride&&app.cam!==w.cam?app.cam:5,!ride||app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,0,cheer,false,false,1,r?.leanAt(s)??0,r?.lookAt(s)??{head:0,eye:0},version,r?.travelAt(s)??0,r?.shoesAt(s))
  // Yours is posed inside the picture, so its ribbon is one picture late. Nobody can see that.
  mine.ribbon?.hang(w.drawn?dt:0)

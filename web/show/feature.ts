@@ -26,7 +26,7 @@ import type {Ride} from '../vault'
 import {comes} from '../interface/finish'
 import {before,prepare} from './again'
 import {extra,leads,stand} from './away'
-import {CourtTalk} from './court/talk'
+import {CourtTalk,hands} from './court/talk'
 import {Booth,speak,wordsTo} from './booth'
 import {Captions} from './captions'
 import {better} from './facts'
@@ -40,7 +40,7 @@ import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
 import {spokenWhy} from './replay/why'
-import {entry,result} from './ring/announcer'
+import {entry,landOf,result} from './ring/announcer'
 import {Starter} from './ring/box'
 import {against} from '../interface/gap'
 import {Beside} from './beside'
@@ -126,9 +126,11 @@ function turn(){
   over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside);words=unseen(words,ended)}
+  // After the salute of a dressage test the marks come up by themselves, and he talks on.
+  if(page==='bow'&&app.screen==='results')page='results'
   const at=ended+(performance.now()-over)*.12;captions.step(words,at);speaker.step(words,at)
  }else speaker.stop()
- if(!riding&&!(over&&app.screen===page&&performance.now()-over<9000)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
+ if(!riding&&!(over&&app.screen===page&&performance.now()-over<10500)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
  requestAnimationFrame(turn)
 }
 // Somebody went on to the page before the fence was shown again. Nobody talks over a picture
@@ -155,7 +157,10 @@ onRide({
   test=undefined
   if(tested(run)&&!run.s[0]){
    void shelf.warm();test=new CourtTalk(run.judge!.moves,run.rec.id,(voice,text)=>aloud()?shelf.spoken(voice,[text]):undefined,run.judge!.id==='music')
-   test.enter();words=test.said;start();return
+   // Who it is, over the loudspeakers, as in every other ring.
+   const p=entrant(),told={country:landOf(p.team),rider:p.name,horse:entryName(course,app.horse)},long=aloud()&&!app.again?announcer.long('ride',told):undefined
+   if(long)void announcer.say('ride',told)
+   test.enter(long?(long+.4)*120:0);words=test.said;start();return
   }
   if(!inClass()||run.s[0]>0)return
   if(!across(course))gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
@@ -185,7 +190,11 @@ onRide({
   if(live&&across(run.course))starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!app.opening&&(!booth||words[0]?.until<=run.s[0]&&!speaker.speaking),el('hud'))
  },
  end(ride,run){
-  if(test){test.end(ride.marks??[],run.s[0],!!run.judge?.done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
+  if(test){
+   const marks=ride.marks??[],done=!!run.judge?.done
+   // The stand waits for the salute, and in a test to music for the last chord.
+   if(done&&!run.replaying)setTimeout(()=>{if(app.lastResult===ride)app.audio.farewell(hands(marks))},run.judge!.id==='music'?2600:700)
+   test.end(marks,run.s[0],done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
   const again=prepare(ride),from=comes(run.course)+before,all=known;known=undefined
   // With nobody at the microphone the loudspeakers give the result.
   if(!booth){

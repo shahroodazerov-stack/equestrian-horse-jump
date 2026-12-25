@@ -13,15 +13,23 @@ import * as T from 'three'
 import {clip} from '../mesh'
 import {turned} from './creases'
 import {fit} from '../fit'
+import type {Build} from './build'
 
 const smooth=(x:number)=>{const t=clip(x);return t*t*(3-2*t)},deg=Math.PI/180
 // The standing ear, right side: from the root to the tip, and where its opening looks.
 const along=[.67159,.686069,.27976] as const,opens=[.6419,-.7273,.2428] as const
 const PHI=Math.atan2(along[1],along[0]),out=[along[1]*opens[2]-along[2]*opens[1],along[2]*opens[0]-along[0]*opens[2],along[0]*opens[1]-along[1]*opens[0]] as const
 // For each ear: how far it tilts back and how far its tip stands out, how far it is turned about itself, how flat it is pressed.
-// Then the root of the right ear of this body.
+// Then the root of the right ear of this body, and for each ear how this horse carries it when nothing is the matter: tilt, out, turned.
 export type Ears=Float32Array
-export const upright=():Ears=>new Float32Array([0,along[2],0,0,0,along[2],0,0,fit.ear[0],fit.ear[1],Math.abs(fit.ear[2])])
+export const upright=():Ears=>new Float32Array([0,along[2],0,0,0,along[2],0,0,fit.ear[0],fit.ear[1],Math.abs(fit.ear[2]),0,0,0,0,0,0])
+// The ears of one body. One hangs them out to the side like a mule, one has them straight up, one keeps the left ear with whoever stands
+// behind her. Pricked ears are nearly alike on all of them, and so are flat ones.
+export function carried(now:Ears,root:readonly number[],b:Readonly<Build>):Ears{
+ now.set([root[0],root[1],Math.abs(root[2])],8)
+ for(let j=0;j<2;j++){const behind=Math.max(0,j?-b.listens:b.listens),lop=b.lop;now.set([(lop>0?.04:.10)*lop+.22*behind,(lop>0?.32:.17)*lop+.05*behind,(b.turned>0?-.65:-.40)*b.turned-.60*behind],11+3*j);lay(now,j,0,0)}
+ return now
+}
 const known=new WeakMap<T.Skeleton,Ears>()
 export const earsOf=(k:T.Skeleton)=>{let e=known.get(k);if(!e)known.set(k,e=upright());return e}
 // What a shader takes from them: name them once, they stay the same numbers.
@@ -35,6 +43,7 @@ export function lay(now:Ears,j:number,e:number,head:number,other=e){
  now[4*j]=Math.min(160*deg,crest-PHI)*flat+22*deg*smooth(t/.55)*(1-flat)
  now[4*j+1]=along[2]+(.19+.40*Math.max(0,-head-.10)-along[2])*flat+.10*smooth(t/.5)*(1-flat)
  now[4*j+2]=-85*deg*smooth(t/.62);now[4*j+3]=flat
+ const own=(1-smooth(t/.62))*(1-.6*Math.max(0,e));for(let k=0;k<3;k++)now[4*j+k]+=own*now[11+3*j+k]
 }
 const t_={x:0,y:0}
 // The angle of the head against the neck out of two matrices.
@@ -53,7 +62,7 @@ export const earPars=`
   b=${f(PHI)}+now.x*tilt_;c=cos(b);s=sin(b);return vec3(c*v.x-s*v.y,s*v.x+c*v.y,v.z);}
  void earFold(inout vec3 p,inout vec3 N,inout vec3 along_){
   if(position.x<.98||position.y<1.88)return;
-  float side=position.z<0.?-1.:1.;vec4 now=side<0.?earNow[0]:earNow[1];if(abs(now.x)+abs(now.z)<.0005)return;
+  float side=position.z<0.?-1.:1.;vec4 now=side<0.?earNow[0]:earNow[1];if(abs(now.x)+abs(now.z)+abs(now.y-.27976)<.0005)return;
   float on=smoothstep(0.,.5,dot(skinWeight,1.-step(.5,abs(skinIndex-(earBone+(side<0.?0.:1.))))));if(on<=0.)return;
   const vec3 a=${v(along)},o=${v(opens)},w=${v(out)};vec3 S=vec3(1.,1.,side),d=(p-vec3(earRoot.xy,earRoot.z*side))*S;
   float u=dot(d,a),tilt_=on*smoothstep(-.026,.084,u),twist_=on*smoothstep(-.010,.100,u),press_=now.w*on*smoothstep(-.030,.015,u)*(1.-.35*smoothstep(.06,.14,u));

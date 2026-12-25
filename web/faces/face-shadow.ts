@@ -48,7 +48,7 @@ function above(suit:Suit,face:T.Vector3){
   const id=pieces.indexOf(name);if(name==='skin'||name==='vest'||name==='tails'||name==='twill'||name==='boot'||name==='badge')continue
   for(let i=0;i<list.length;i+=3)if(near(list[i])&&(id!==hide||c.getW(list[i])>.5)&&(id!==wool||p.getY(list[i])>face.y-.30))all.push(list[i],list[i+1],list[i+2])
  }
- const g=new T.BufferGeometry();for(const k of ['position','skinIndex','skinWeight'])g.setAttribute(k,suit.buffers[k]);g.setIndex(new T.BufferAttribute(Uint32Array.from(all),1));lists.set(suit,g);return g
+ const g=new T.BufferGeometry();for(const k of ['position','skinIndex','skinWeight','color','_rest'])g.setAttribute(k,suit.buffers[k]);g.setIndex(new T.BufferAttribute(Uint32Array.from(all),1));lists.set(suit,g);return g
 }
 
 const suns=new WeakMap<T.Object3D,{lamp?:T.DirectionalLight,ago:number}>()
@@ -64,6 +64,9 @@ const NEAR=.075
 export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Vector3,moves:Moves,felt:Felt,shade:FaceShade}){
  const {skin,shade,head}=o,eye=new T.OrthographicCamera(-HALF,HALF,HALF,-HALF,0,2*DEEP),mid=new T.Vector3(),dir=new T.Vector3(),lens=new T.Vector3(),view=new T.Matrix4(),last=new Float32Array(64).fill(NaN),now=new Float32Array(64)
  const plain=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}),moving=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide})
+ // The chin strap gives way when the mouth opens, as in suit.ts. Its shade stayed where it was, a red stripe across the jaw.
+ plain.onBeforeCompile=s=>{Object.assign(s.uniforms,{jaw_:{value:o.felt.value[2]},brow_:{value:o.face}});s.vertexShader='attribute vec4 color,_rest;uniform vec4 jaw_;uniform vec3 brow_;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n if(int(_rest.w*32.767+.5)==${pieces.indexOf('hide')}&&color.a>.5&&jaw_.y>0.){vec3 p_=position-brow_;transformed+=jaw_.y*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}`)}
+ plain.customProgramCacheKey=()=>'face-shadow-strap'
  // The skin goes where the face goes. What lies inside the mouth, the sockets and the nostrils is drawn seven
  // millimetres deeper: it throws nothing on the lips and lids round it, and yet no light goes in at one nostril
  // or eye and comes out on the other side of the nose.

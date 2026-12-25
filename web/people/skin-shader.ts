@@ -60,7 +60,7 @@ const pars=`
  #endif
  uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform vec4 grown;uniform float deep,roots,beard,drawn,years,heat,tears;uniform vec3 corner;uniform vec4 faceNow[4];
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_,slid_;
- float ear_,pit_,flood_,run_,scalp_,damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;vec2 tilt_;
+ float wet_back_,ear_,pit_,flood_,run_,scalp_,damp_,red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;vec2 tilt_;
  ${around}
  ${shadePars}
  // A lamp seen by flesh with a radius: the edge of the light is as wide as
@@ -157,6 +157,8 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
  {float held_=smoothstep(.80,.50,color.b)*smoothstep(-.022,-.036,body.y)*smoothstep(-.108,-.096,body.y)*smoothstep(.036,.043,abs(body.z))*step(.5,color.a);transformed+=faceWay*(1.-.7*held_);}
  // The chin strap stays where it is when the cheek slides under it. The shade that is drawn on the skin for it does not count then.
  slid_=smoothstep(.0006,.0026,length(faceWay))*max(smoothstep(-.030,-.045,body.y)*smoothstep(.034,.042,abs(body.z)),smoothstep(-.074,-.082,body.y)*smoothstep(.004,.012,abs(body.z)));
+ // An open mouth takes the strap down with the chin, and what was covered on the way to its corner lies bare.
+ slid_=max(slid_,smoothstep(.04,.16,faceNow[2].y)*smoothstep(-.036,-.046,body.y)*smoothstep(-.106,-.098,body.y)*smoothstep(0.,.008,abs(body.z)-mix(.010,.028,smoothstep(-.080,-.064,body.y))));
  at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;
  // Teeth, gums and tongue: alpha .3, red the enamel, green how open the mouth lets them lie.
  if(color.a>.15&&color.a<.5){under_=-1.-color.r;round_=color.g*mix(.10,1.,clamp(2.2*faceNow[2].y+1.6*faceNow[3].w+.35*faceNow[3].z+.6*max(faceNow[1].w,faceNow[2].x),0.,1.));meat_=1.;}`)
@@ -166,7 +168,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
     vec3 p_=texture2D(pigment,at_,-.7).rgb,s_=texture2D(shade,at_).rgb;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=max(0.,p_.b-.16)/.756;pit_=p_.b/.13*smoothstep(.19,.135,p_.b);
     {float s0=smoothstep(.86,.60,s_.r)*slid_;s_.r=mix(s_.r,.84,s0);covered_=s0;}
-    open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;
+    open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;wet_back_=0.;
     lid_=(1.-step(.5,meat_))*smoothstep(.009,.014,abs(body.z))*smoothstep(.056,.048,abs(body.z))*smoothstep(-.020,-.012,body.y)*smoothstep(.026,.016,body.y)*smoothstep(-.05,-.03,body.x);
     if(meat_>.5){brown=1.7;blood=1.9;red_=.55;open2_=.11;thin_=0.;oil_=.4;shut_=.8;}
     // After a round forehead, nose and upper lip are damp. The cheeks stay matt and burn from within.
@@ -215,7 +217,11 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     // Gum that comes down between two teeth is lit through them. Dark, it looked like a gap.
-    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.68*ajar_*smoothstep(.012,.020,abs(body.z)),white_),.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.64,.585,.49),white_);}
+    if(under_<-.5){float white_=-1.-under_,ajar_=smoothstep(.02,.12,faceNow[2].y);open2_=clamp(round_*mix(mix(2.3,1.,ajar_),1.08-.68*ajar_*smoothstep(.012,.020,abs(body.z)),white_),.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.66,.37,.33),vec3(.40,.20,.16),deep),vec3(.64,.585,.49),white_);
+     // In an open mouth it is red all round. The teeth at the back have their light from there, and the lamps outside hardly reach them.
+     float back_=ajar_*smoothstep(.009,.021,abs(body.z)+.5*max(0.,-.004-body.x))*white_;albedo_*=mix(vec3(1.),vec3(.50,.24,.19),back_);wet_back_=back_;
+     // The tongue lies behind them and shines a little.
+     open2_=min(1.,open2_*(1.+1.5*smoothstep(.12,.40,faceNow[2].y)*(1.-white_)));}
     albedo_=clamp(albedo_,0.,.92);
     // Little light finds its way out of a pore, and none of the oil shines in it.
     pit_*=1.-step(.5,meat_);albedo_*=exp(-pit_*vec3(.10,.22,.25));dull_=1.-.55*pit_;
@@ -260,10 +266,10 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt,
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);vec3 r_=reflect(-geometryViewDir,normal);
      float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(a*a,1.,.25*a);
      {vec3 near_=besideLens();if(near_.g>0.&&under_>-.5&&under_<.5&&meat_<.5){float w_=pow(clamp(.5+.5*dot(mix(Ng_,normal,.6),normalize(geometryViewDir+(viewMatrix*vec4(0.,.35,0.,0.)).xyz)),0.,1.),1.6)*mix(a,1.,.45);reflectedLight.directDiffuse+=near_*(1.+2.1*deep)*w_*albedo_*.31831;reflectedLight.directSpecular+=near_*w_*(.010+.022*pow(nv,6.)*(oil_+damp_))*dull_;}}
-     reflectedLight.indirectSpecular*=seen*(.9+2.6*damp_)*dull_*(under_<-.5?.45*open2_:1.);
+     reflectedLight.indirectSpecular*=seen*(.9+2.6*damp_)*dull_*(under_<-.5?.45*open2_*(1.-.85*wet_back_):1.);
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-43'
+ m.customProgramCacheKey=()=>'living-skin-44'
  return m
 }

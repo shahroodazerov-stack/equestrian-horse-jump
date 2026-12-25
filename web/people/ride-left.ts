@@ -31,7 +31,8 @@ export function leftBehind(a:Aids,air:boolean,arc:number,who:number,blank:()=>Ac
  if(w.slip){out.slip[w.hand]=w.slip*lets*gone;out.open[w.hand]=lets*opens}
  else if(w.up){
   // It is on its way down before the horse has landed, and at the rein again a fifth of a second after that.
-  const off=ramp(far,.10,.92)*(air?1:1-ramp(since,.06,.30)),there=lets*(air?1-.60*ramp(arc,.50,1):.40*(1-ramp(since,0,.28)))
+  // An arm that is thrown up needs a quarter of a second for its metre. In half of that it was a whip.
+  const off=ramp(far,.05,.92)*(air?1:1-ramp(since,.06,.30)),there=ramp(far,.10,1.02)*(air?1-.60*ramp(arc,.50,1):.40*(1-ramp(since,0,.28)))
   if(off>.001){const act=blank();act.hands[w.hand]={...still(),off,air:there,to:[...w.up],flat:.55*there,shut:.12};out.act=act}
  }
  return out

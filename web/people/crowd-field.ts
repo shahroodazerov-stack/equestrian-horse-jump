@@ -11,6 +11,7 @@ import {step} from '../show/plan'
 import {beside,friends,pullUp} from '../show/finish/pull-up'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
+import {stature} from './crowd-bodies'
 import {firm,type Solid} from './crowd-ground'
 import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
@@ -61,10 +62,12 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   const kit=kitOf[sheet][who]??'';let cloth=colourFor(dress,cool,r(),r());if(pale(cloth)&&(warmth[sheet].includes(who)||r()<.5))cloth=wool(r())
   const child=kit.includes('K'),g:Guest={x:at.x,y:ground(at.x,at.v),z:-at.v,yaw:at.yaw,phase:r()*6.283,shade:1,stand:sheet!=='seated',sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,
    // Broad and slight, tall and short: more of it than among those who sit in rows.
-   size:(.915+.16*sqrt(r()))*(child?.80+.24*r():1),packed:0,sky:1,...more,who}
+   size:stature(r())*(child?.80+.24*r():1),packed:0,sky:1,...more,who}
   people.push(g);claim(at.x,-at.v,sheet==='seated'?.42:.30,base+who);return g
  }
- const put=(kind:Thing['kind'],x:number,v:number,yaw:number,colour:number,size=1,hand?:[number,number,number])=>{things.push({kind,x,y:ground(x,v),z:-v,yaw,colour,size,hand})}
+ const put=(kind:Thing['kind'],x:number,v:number,yaw:number,colour:number,size=1,hand?:[number,number,number])=>{if(firm(c,x,v))things.push({kind,x,y:ground(x,v),z:-v,yaw,colour,size,hand})}
+ // No more than a camera could count, wherever it looks.
+ let prams=0
  // A company around one place. `see` is where they look, `back` the way out from the rope.
  const company=(x:number,v:number,see:(x:number,v:number)=>number,back:[number,number],r:()=>number,{row=0,strolls=false}={}):number=>{
   const u=r(),before=people.length,along:[number,number]=[-back[1],back[0]],yaw=see(x,v)
@@ -78,7 +81,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   const sit=(a:number,b:number,on:'chair'|'stick'|'bale',more:Partial<Guest>={})=>{const [px,pv]=at(a,b);if(!free(px,pv,.4))return;const p=add({x:px,v:pv,yaw:see(px,pv)+(r()-.5)*.2},'seated',r,more);p.shade=1;if(on!=='bale')put(on,px,pv,p.yaw,on==='chair'?[0x27432f,0x26324a,0x5b2a26,0x3a3c3f][floor(4*r())]:0x5a3b22);return p}
   if(row>=2&&u<(row>2?.62:.22)){
    // On the grass behind: a rug, a basket, two low chairs, somebody on their feet beside it.
-   const [rx,rv]=at(0,.6);if(free(rx,rv,.9)){put('rug',rx,rv,yaw+(r()-.5)*.6,[0x4a2a22,0x2a3440,0x34402f,0x6b5d43][floor(4*r())]);claim(rx,-rv,.95);const n=r();sit(-1.35,.5,'chair');if(n<.7)sit(1.4,.7,'chair');person(.2,-1.05,(r()-.5)*.8);if(n<.55)person(.75,-.95,.2,{who:kids.rail[0]},'rail');const [px,pv]=at(-2.4,1.1);if(r()<.35&&free(px,pv,.4)){put('pram',px,pv,yaw+PI/2+(r()-.5)*.8,0);claim(px,-pv,.6)}}
+   const [rx,rv]=at(0,.6);if(free(rx,rv,.9)){put('rug',rx,rv,yaw+(r()-.5)*.6,[0x4a2a22,0x2a3440,0x34402f,0x6b5d43][floor(4*r())]);claim(rx,-rv,.95);const n=r();sit(-1.35,.5,'chair');if(n<.7)sit(1.4,.7,'chair');person(.2,-1.05,(r()-.5)*.8);if(n<.55)person(.75,-.95,.2,{who:kids.rail[0]},'rail');const [px,pv]=at(-2.4,1.1);if(r()<.17&&free(px,pv,.4)&&prams++<18){put('pram',px,pv,yaw+PI/2+(r()-.5)*.8,0);claim(px,-pv,.6)}}
   }else if(!row&&u<.028){
    // A bale of straw that somebody has left at the rope.
    const [bx,bv]=at(0,.28);if(free(bx,bv,.7)){put('bale',bx,bv,yaw,0xb59a5a);sit(-.33,.22,'bale');sit(.34,.22,'bale')}
@@ -93,7 +96,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
    const t=r()<.5?.35+.4*r():0,a=person(-.31,0,t);person(.32,.06*r(),-t);if(r()<(strolls?.34:.12))dog(a)
   }else if(u<.80){
    // A family: the children in front, one in a pushchair now and then.
-   const a=person(-.36,.22),b=person(.40,.25,-.2);person(.02,-.10,0,{who:kids.rail[0]},'rail');if(r()<.15){const [px,pv]=at(1.35,.3);if(free(px,pv,.4)){put('pram',px,pv,yaw+PI/2+(r()-.5)*.9,0);claim(px,-pv,.6)}}else if(r()<(strolls?.4:.16))dog(b??a)
+   const a=person(-.36,.22),b=person(.40,.25,-.2);person(.02,-.10,0,{who:kids.rail[0]},'rail');if(r()<.08){const [px,pv]=at(1.35,.3);if(free(px,pv,.4)&&prams++<18){put('pram',px,pv,yaw+PI/2+(r()-.5)*.9,0);claim(px,-pv,.6)}}else if(r()<(strolls?.4:.16))dog(b??a)
   }else{
    // Friends in a loose ring, who watch when there is something to watch.
    const n=3+floor(2.6*r()),turn=r()*6.28,wide=.36+.07*n;for(let i=0;i<n;i++){const a=turn+i/n*2*PI+.4*r();person(wide*cos(a)*1.15,.25+wide*sin(a)*.7,r()<.4?(r()-.5)*2.2:0)}
@@ -101,12 +104,13 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   return people.length-before
  }
  for(const g of fences(c)){
-  const rope=ropeOffset(c,g),river=fordsOf(c).includes(g.num),r=rand(g.num*7717+g.part*389+31),loved=famous(c,g),want=(loved?84+22*r():42+18*r())*(g.part?.45:1)*(low?.42:1),wings=c.land&&!river,plan:{side:number,z:number,out:number,row:number,score:number}[]=[]
+  const rope=ropeOffset(c,g),river=fordsOf(c).includes(g.num),r=rand(g.num*7717+g.part*389+31),loved=famous(c,g),want=(loved?165+45*r():58+24*r())*(g.part?.45:1)*(low?.42:1),wings=c.land&&!river,plan:{side:number,z:number,out:number,row:number,score:number}[]=[]
   // Most of them stand where he takes off and where he lands, one side is always fuller than the other.
   const better=r()<.5?-1:1
-  for(const side of [-1,1])for(let row=0;row<4;row++)for(const way of [1,-1]){
+  // At those everybody wants to have seen they stand in twice as many rows.
+  for(const side of [-1,1])for(let row=0;row<(loved?7:4);row++)for(const way of [1,-1]){
    const from=way>0?wings?4.6:1.2:wings?-6.2:-1.6,end=way>0?26:-23
-   for(let z=from+way*r()*1.6;way>0?z<end:z>end;z+=way*(1.35+1.9*r()*r()+row*.55))plan.push({side,z,row,out:rope+.62+row*.86+.34*r()+(row===3?1.3:0),score:(row<3?row*.62:1.1)+abs(z-(way>0?8:-9))/7.5+(side===better?0:.55)+1.5*r()})
+   for(let z=from+way*r()*1.6;way>0?z<end:z>end;z+=way*(1.35+1.9*r()*r()+row*.55))plan.push({side,z,row,out:rope+.62+row*.86+.34*r()+(row===3&&!loved?1.3:0),score:(loved?row*.34:row<3?row*.62:1.1)+abs(z-(way>0?8:-9))/7.5+(side===better?0:.55)+1.5*r()})
   }
   plan.sort((a,b)=>a.score-b.score);let count=0
   for(const p of plan){

@@ -100,7 +100,7 @@ function hint(on:boolean){const p=ui.querySelector<HTMLElement>('.nightyard .tel
 onScreen(id,{open:()=>{if(then)open()},frame(now,dt){
  if(!play||!set||!running)return
  const software=app.view.software;hands?.step(dt)
- {const pad=hands?.by==='pad'&&hands.hand.down||[...navigator.getGamepads?.()??[]].some(q=>q?.buttons.some(b=>b.pressed)),e=ui.querySelector('.nightyard');quiet=pad?0:showing?quiet+dt:quiet;e?.classList.toggle('used',showing&&quiet<rests);e?.classList.toggle('told',showing&&play.state.t>4)}
+ {const pad=hands?.by==='pad'&&hands.hand.down||[...navigator.getGamepads?.()??[]].some(q=>q?.buttons.some(b=>b.pressed)),e=ui.querySelector('.nightyard');quiet=pad?0:showing?quiet+dt:quiet;e?.classList.toggle('used',showing&&quiet<rests);e?.classList.toggle('watching',showing&&play.state.t>4)}
  if(left){hear?.bed('chew',1);hear?.bed('wind',.1);return}
  if(showing){
   const hand=hands?.hand??none,s=play.state;play.step(dt,hand,innerWidth,innerHeight)

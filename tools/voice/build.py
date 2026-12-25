@@ -86,10 +86,10 @@ class Booth:
 # What sounds the same is the same, and the recogniser's spelling of a name that
 # stands in lexicon.txt says nothing about how it was spoken.
 # One word or two is a matter of spelling, and he takes an English vowel for another word.
-APART={'hellowinds':'heller wins','astride':'a stride','halfway':'half way','downhill':'down hill','rollback':'roll back','shortline':'short line','hindfoot':'hind foot','everyone':'every one','offence':'a fence','onto':'on to','steer[ -]up':'stirrup','backups':'back up','rock is':'rockies','mezz?o jaya':'mesogeia','house is':'houses'}
+APART={'ahead':'a head','percent':'per cent','shouldering':'shoulder in','they[’\']re':'there','hellowinds':'heller wins','astride':'a stride','halfway':'half way','downhill':'down hill','rollback':'roll back','shortline':'short line','hindfoot':'hind foot','everyone':'every one','offence':'a fence','onto':'on to','steer[ -]up':'stirrup','backups':'back up','rock is':'rockies','mezz?o jaya':'mesogeia','house is':'houses'}
 ALIKE={'pot':'part','clea':'clear','lost':'last','winds':'wins','around':'round','rain':'rein','were':'we are','whys':'why is','too':'two','to':'two','for':'four','fore':'four','st':'saint','ok':'okay','metre':'meter','metres':'meters','centre':'center','colour':'color','its':'it is','thats':'that is','im':'i am','id':'i would','hes':'he is','shes':'she is','uprights':'upright is','theyre':'they are','grey':'gray','their':'there','whos':'who is','whats':'what is','lets':'let us','weve':'we have','ive':'i have','youre':'you are','won':'one','cantor':'canter','ate':'eight','right':'right'}
 def norm(s):
-    s=re.sub(r'(?<=\d)([abc])\b',lambda m:m[1].upper(),re.sub(r'(?<=\d),(?=\d{3})','',s.replace('1212','1 2 1 2')))
+    s=re.sub(r'(?<=\d)([abc])\b',lambda m:m[1].upper(),re.sub(r'(?<=\d),(?=\d{3})','',s.replace('1212','1 2 1 2').replace('%',' per cent')))
     for joined,apart in APART.items():s=re.sub(rf'\b{joined}\b',apart,s,flags=re.I)
     w=re.sub(r"[^a-z ]",'',re.sub(r'[éèê]','e',plain(s).lower()).replace('-',' ')).split();return ' '.join(ALIKE.get(q,q) for q in w).split()
 def wrong(text,heard,names=()):

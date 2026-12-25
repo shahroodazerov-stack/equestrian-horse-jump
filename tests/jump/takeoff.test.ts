@@ -5,6 +5,10 @@ import {Happens} from '../../content/ride-events'
 import {angle,skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
 import {carries,crouches,keeps,leans,rears,settles,stretches,ups} from '../../web/jump/takeoff'
+import {moodAt} from '../../web/horse/reactions'
+// Up a bank he goes off again a fifth of a second after a landing. What has come back of his own way of going by then goes on from there, and not all of it in one tick.
+{const events=[{type:Happens.Landing,tick:100},{type:Happens.TakeOff,tick:123}] as any,free=(tick:number,flight:number)=>{let got=0;const s=new Float32Array(400);s[19]=flight;s[43]=.6;s[9]=1;moodAt(events,tick,s,30,tick/120,(_,f)=>{got=f});return got}
+ const ground=free(122,-1),air=[0,1,2,3].map(i=>free(123+i,i/72));assert(ground>.3&&ground<.6&&Math.abs(air[0]-ground)<.05&&air[3]<air[0],'all of it is back in the tick of the take-off: '+[ground,...air].map(x=>x.toFixed(2)))}
 // One quick stride more is a shallow one, and that is over before he goes off. A stride like any other is as deep as it was.
 assert(crouches(-.13,.3,4.3)>.025&&crouches(-.13,.3,4.3)<.05);for(const none of [crouches(-.13,.3,2.2),crouches(-.13,.95,4.3),crouches(.05,.3,4.3)])assert.equal(none,0)
 // The steeper he goes off the more is kept under his croup, and nothing of it is left over the fence. The neck has taken back most of its reach as he goes off.
@@ -42,5 +46,5 @@ for(const e of offs){
  // No part of the trunk goes up or down with a step. This was 58 mm once, when the lift counted the metres to the fence.
  const steps=(['withers','croup','seat','poll'] as const).map(k=>Math.max(...rows.slice(2).map((r,i)=>Math.abs(r[k].y-2*rows[i+1][k].y+rows[i][k].y))))
  console.log(`  the largest change of speed in a tick: withers, croup, seat, poll ${steps.map(x=>(x*1000).toFixed(1)).join(', ')} mm`);assert(Math.max(...steps)<.010,'the trunk jumps')
- assert(croup>1.27&&croup<1.50,'he sits down, or does not gather at all');assert(high-low<.085,'the forehand falls back after he has thrown it up');assert(slides.every(x=>x<.01))
+ assert(croup>1.33&&croup<1.50,'he sits down, or does not gather at all');assert(stifle>60,'thigh and stifle vanish in the flank');assert(high-low<.085,'the forehand falls back after he has thrown it up');assert(slides.every(x=>x<.01))
 }

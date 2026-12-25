@@ -221,16 +221,18 @@ const c=new T.Color()
 finishing.dress=(g,m,low)=>{
  const own=numbers.get(m);if(own===undefined&&!settling)return
  const n=g.attributes.position.count,ink=new Uint8Array(4*n),lay=new Int8Array(4*n),from=g.attributes.lay as T.BufferAttribute|undefined,along=g.attributes.along
+ // Plain numbers are read from their list, packed ones through the attribute.
+ const way=(from??along) as T.BufferAttribute|undefined,s=way?.isBufferAttribute&&!way.normalized?1:0,w=way?.array,W=way?.itemSize??3
  const code=(v:number)=>round(255*sqrt(min(1,max(0,v)))),tint=g.userData.preserveTint?g.attributes.color:undefined
  const kind=own??names.indexOf(guess(m as T.MeshStandardMaterial));c.copy(m.color);const rgb=[c.r,c.g,c.b].map(code)
  for(let i=0;i<n;i++){
-  if(tint){ink[4*i]=code(tint.getX(i));ink[4*i+1]=code(tint.getY(i));ink[4*i+2]=code(tint.getZ(i))}else ink.set(rgb,4*i)
+  if(tint){ink[4*i]=code(tint.getX(i));ink[4*i+1]=code(tint.getY(i));ink[4*i+2]=code(tint.getZ(i))}else{ink[4*i]=rgb[0];ink[4*i+1]=rgb[1];ink[4*i+2]=rgb[2]}
   ink[4*i+3]=kind;lay[4*i+3]=127
-  if(from){lay[4*i]=round(127*from.getX(i));lay[4*i+1]=round(127*from.getY(i));lay[4*i+2]=round(127*from.getZ(i))}
-  else if(along){lay[4*i]=round(127*along.getX(i));lay[4*i+1]=round(127*along.getY(i));lay[4*i+2]=round(127*along.getZ(i))}
+  if(s){lay[4*i]=round(127*w![W*i]);lay[4*i+1]=round(127*w![W*i+1]);lay[4*i+2]=round(127*w![W*i+2])}
+  else if(way){lay[4*i]=round(127*way.getX(i));lay[4*i+1]=round(127*way.getY(i));lay[4*i+2]=round(127*way.getZ(i))}
  }
  // Five words a vertex instead of twelve.
- const nor=g.attributes.normal,small=new Int8Array(4*n);for(let i=0;i<n;i++){const x=nor.getX(i),y=nor.getY(i),z=nor.getZ(i),l=hypot(x,y,z)||1;small[4*i]=round(127*x/l);small[4*i+1]=round(127*y/l);small[4*i+2]=round(127*z/l)}
+ const nor=g.attributes.normal,small=new Int8Array(4*n);for(let i=0;i<n;i++){const x=nor.getX(i),y=nor.getY(i),z=nor.getZ(i),l=sqrt(x*x+y*y+z*z)||1;small[4*i]=round(127*x/l);small[4*i+1]=round(127*y/l);small[4*i+2]=round(127*z/l)}
  for(const k of Object.keys(g.attributes))if(k!=='position')g.deleteAttribute(k)
  g.setAttribute('normal',new T.BufferAttribute(small,4,true));g.setAttribute('ink',new T.BufferAttribute(ink,4,true));g.setAttribute('lay',new T.BufferAttribute(lay,4,true))
  return structure(low)

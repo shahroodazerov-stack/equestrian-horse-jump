@@ -35,7 +35,9 @@ export function effort(s:Float32Array,h:number,version:number){
  return {need:(.40+.60*clip((h-.70)/.80))*(1+.18*empty),sits:(1-.40*flat)*(1-.45*empty)*(1-.35*clip((s[4]-6.6)/2)),empty}
 }
 export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left?:number){
- const g=c.g[s[24]]
+ // The core goes over to the next fence while he is still in the air over this one, and behind the last there is none: what the push
+ // had lifted him by was gone in that tick, and the whole horse fell by four centimetres.
+ const last=version>=strides&&s[19]>=0?c.g[s[46]]:undefined,g=last&&Math.hypot(last.p[0]-s[1],last.p[1]-s[2])<5?last:c.g[s[24]]
  if(study.off||version<22||c.mode===1||!g)return
  // One more short stride after all: from 26 on rearing in gait-change.ts takes the forehand down from where it was drawn.
  // left is how many strides there were still to go when he said no: from there it lets go. From 26 on whoever has seen him
@@ -68,7 +70,7 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
  if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
  if(t<0)return
  // A jump that came together goes on without a jolt.
- const {empty}=effort(s,h,version),on=version<strides||!propped?1:goesInto(s[36],t),big=on*(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
+ const {empty}=effort(s,h,version),on=version<strides||!propped?1:goesInto(readiness(s,version),t),big=on*(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
  const give=big*soft*bell(t,.085,.015,.20*soft),hind=big*soft*bell(t-.27,.10,.03,.24*soft),toss=big*bell(t-.01,.11,.02,.17),fall=big*soft*bell(t-.20,.15,.03,.30*soft)
  m.up-=.032*give;m.pitch-=.018*give;m.chest-=.020*give
  m.neck+=.125*toss-.205*fall;m.head+=-.030*toss+.110*fall

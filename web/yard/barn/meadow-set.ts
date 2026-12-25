@@ -160,7 +160,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  const turf=groundMaterial(relief,o.sun,focus,clock,low);turf.customProgramCacheKey=()=>'yard-field-'+low+(pale>.6)+(o.wet>.3);breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
  const tiles=groundTiles(root,relief,turf,low);tiles(0,0)
  // Horses bite the good places to the root and leave the rest to grow.
- growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,.3,pale),fall:0,wide:.0060,straw:[.47,.38,.20],head:[.36,.29,.17]}
+ growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,.3,pale),fall:0,wide:.0060,sparse:.60,straw:[.47,.38,.20],head:[.36,.29,.17]}
  const hoofs:Impression[]=[],blades=standing(root,relief,hoofs,low,o.sun)
  for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'yard-'+key+(pale>.6)+pale.toFixed(2)}
  const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})      // oaks keep their brown leaves until spring

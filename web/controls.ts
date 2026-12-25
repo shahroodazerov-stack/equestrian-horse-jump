@@ -1,7 +1,7 @@
 import {tr} from '../content/text'
 import {Controls,empty} from './sim'
 import {clip} from './mesh'
-import {apart,stick,usual} from './ride/stick'
+import {Heading,apart,stick,usual} from './ride/stick'
 import {Body,goes,noPad,type Saddle} from './ride/body'
 // The names are those of the jumping saddle. What a key does in a dressage test
 // stands in `tested`.
@@ -103,7 +103,7 @@ const legs=165
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
- private repeat=0;private heading='';private pulled=false;private backing=false
+ private thumb=new Heading();private repeat=0;private heading='';private pulled=false;private backing=false
  private body=new Body();private pad25=noPad();private lean=0
  // The buttons of the other controllers. When the one in charge was last used, whether anybody
  // has given an aid in this ride, and for how many pictures each has ridden, the keys as -1.
@@ -132,7 +132,7 @@ export class Input{
  get motor(){return this.device==='pad'?this.index:-1}
  // The player steers at this moment, with whatever he has in hand.
  get steering(){return this.held.has('left')||this.held.has('right')||Math.abs(this.pad25.x)>.2}
- clear(){this.steps.length=0;this.queue=0;this.held.clear();this.told.length=0;this.down.clear();this.body.fingers.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.lean=0}
+ clear(){this.steps.length=0;this.queue=0;this.held.clear();this.told.length=0;this.down.clear();this.body.fingers.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.thumb.clear();this.lean=0}
  find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)??spare[key]}
  // `at` is when the finger moved, which can be a picture earlier than the page hears of it.
  press(k:string,on:boolean,force=false,at=performance.now()){
@@ -192,7 +192,7 @@ export class Input{
   const h=(k:string)=>this.down.has(k)?1:0,at=this.saddle()
   if(at){
    const since=(k:string)=>this.down.has(k)?Math.max(0,now-this.down.get(k)!):undefined
-   const steer=Math.round(clip((this.body.look(since)+this.pad25.x)*this.cfg.sensitivity,-1,1)*64)/64
+   const steer=Math.round(clip((this.body.look(since)+(at.test?this.pad25.x:this.thumb.at(this.pad25.x)))*this.cfg.sensitivity,-1,1)*64)/64
    const c=this.body.read(at,since,steer,this.pad25)
    c[5]|=(this.steps.shift()||0)|this.queue|(h('back')||this.backing?64:0);this.queue=0;c[6]=this.cfg.help
    return c

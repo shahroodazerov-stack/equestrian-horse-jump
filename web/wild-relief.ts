@@ -6,6 +6,7 @@ import {groundAt,stepsAt,suggested,terrain,len,type Course,type P} from '../cont
 import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
 import {kept} from './nature/apron'
+import {raiseBanks} from './nature/rooms'
 
 export const step=2.5,corridor=10.5
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -63,7 +64,7 @@ export function relief(c:Course):Relief|undefined{
   cut.sort((p,q)=>p-q)
   for(let k=0;k+1<cut.length;k+=2)for(let i=Math.max(0,Math.ceil((cut[k]-x0)/step));i<=Math.min(nx-1,Math.floor((cut[k+1]-x0)/step));i++)inside[j*nx+i]=1
  }
- const h=new Float32Array(N),rise_=new Float32Array(N),level=new Float32Array(N).fill(-60),wane=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
+ const h=new Float32Array(N),raw_=new Float32Array(N),rise_=new Float32Array(N),level=new Float32Array(N).fill(-60),wane=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
  // The hills step aside where a great view opens.
  let mx=0,mv=0;for(const [x,v] of R){mx+=x/R.length;mv+=v/R.length}
  const open=(x:number,v:number)=>{if(!b.view)return 1;const [at,half,left]=b.view;let a=Math.abs(Math.atan2(x-mx,v-mv)*180/Math.PI-at)%360;if(a>180)a=360-a;return left+(1-left)*smooth(half*.62,half*1.35,a)}
@@ -101,8 +102,10 @@ export function relief(c:Course):Relief|undefined{
     y=raw+(g-raw)*tight
    }
   }
-  h[n]=y;rise_[n]=Math.max(y,level[n]-.95)-raw
+  h[n]=y;raw_[n]=raw
  }
+ // Banks beside a sunken way. Whoever rides up one is carried like on any other hill.
+ raiseBanks(c,{x0,z0,nx,nz,step,route,level,h});for(let n=0;n<N;n++)rise_[n]=Math.max(h[n],level[n]-.95)-raw_[n]
  const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
  const half=new Uint16Array(2*N);
  // Banks and drops belong to every height that is asked for (nature/ground-steps.ts draws them). The map that grass

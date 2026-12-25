@@ -1,5 +1,7 @@
 // What a rider's face does in the ring. A professional at work shows about a third of what
-// an actor would: the brows before a fence, the lips over it, a breath behind it.
+// an actor would: the brows before a fence, the lips over it, a breath behind it. But a rail, a
+// fright and a clear round break through that, and then the whole face goes with it: the lens stands
+// at the rail, the face is sixty lines high there, and joy, fear and anger must be told apart in it.
 //
 // The same way as ride-jolt.ts: pure functions of the moment, made from the events of the
 // ride and one state. Nothing is remembered, so live, replay and a step back agree.
@@ -10,9 +12,10 @@
 //  effort     lips pressed and brows down from just before the ground is left. The eyes stay open
 //             and on the next fence: from five metres a narrow lid is a shut one.
 //  relief     a breath out through the mouth after a clean landing, brows free.
-//  wince      at a rail: one eye narrower than the other, then at once the next fence.
+//  wince      at a rail: one eye narrower than the other, then teeth and brows, angry with himself.
+//             Two strides later the next fence has him again.
 //  fright     when the horse is suddenly somewhere else. Wide, and never pretty.
-//  joy        after the last fence of a clear round. First the eyes, much later the mouth.
+//  joy        after the last fence of a clear round. First the eyes, much later the mouth, then a shout.
 //  honest     after a round with faults: a breath, and a look down at the horse's neck.
 //
 // A face is never even, never stops dead and never starts everywhere at once: brows first,
@@ -36,11 +39,11 @@ export type Face=Record<Shape,number>&{
 }
 export const blank=():Face=>({...Object.fromEntries(shapes.map(n=>[n,0])) as Record<Shape,number>,gaze:0,raise:0,close:0,nod:0,turn:0,heat:.35,tears:0,blinks:true})
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{exp,sin,min,max,hypot}=Math
-// Which side of the mouth goes first, how much each of the three shows, and how far the
-// lids may close: Marcus looks out of narrow eyes as it is.
-const tempers=[{left:1,right:.86,much:1,lids:1},{left:.88,right:1,much:.95,lids:.55},{left:1,right:.90,much:1.05,lids:.72},
+// Which side of the mouth goes first, how much each of them shows, how far the lids may close
+// (Marcus looks out of narrow eyes as it is), and how loud somebody is who has won.
+const tempers=[{left:1,right:.86,much:1,lids:1,shout:.95},{left:.88,right:1,much:.95,lids:.55,shout:.6},{left:1,right:.90,much:1.05,lids:.72,shout:.8},
  // Halvard smiles with one side first, Luana with all of it, Valentin as if he had not meant to.
- {left:.76,right:1,much:.86,lids:.66},{left:1,right:.97,much:1.12,lids:.78},{left:.94,right:1,much:.92,lids:.85}] as const
+ {left:.76,right:1,much:.90,lids:.66,shout:.7},{left:1,right:.97,much:1.12,lids:.78,shout:1},{left:.94,right:1,much:.92,lids:.85,shout:.35}] as const
 const LATE={brow:0,eyes:.09,mouth:.19}
 const lag=(n:number)=>((n*.61803)%1+1)%1
 
@@ -52,39 +55,39 @@ export function looking(tau:number):Part{
  const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes)
  // In the last stride the lips close and the jaw sets.
  const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
- return {browDownL:.32*brow+.10*set,browDownR:.27*brow+.12*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,noseL:.02*brow,noseR:.02*brow}
+ return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,noseL:.02*brow,noseR:.02*brow}
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known.
 export function effort(t:number,fly:number):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
- return {browDownL:.30*brow,browDownR:.24*brow,cheekL:.11*eyes,cheekR:.09*eyes,wide:.24*eyes,press:.30*mouth,down:.10*mouth,noseL:.12*mouth,noseR:.09*mouth}
+ return {browDownL:.42*brow,browDownR:.34*brow,cheekL:.13*eyes,cheekR:.11*eyes,wide:.28*eyes,press:.46*mouth,down:.22*mouth,noseL:.18*mouth,noseR:.14*mouth}
 }
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
  return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.036*much*mouth,blow:.15*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
 }
 export function wince(t:number,a:number,side:number):Part{
- // He hears it before he feels it. Half a second, then it is over.
- const brow=bell(t-.05,.09,.10,.45),eyes=bell(t-.11,.08,.13,.38),mouth=bell(t-.17,.09,.14,.42),l=side<0?1:.52,r=side<0?.52:1
- return {browDownL:.62*a*l*brow,browDownR:.62*a*r*brow,cheekL:.62*a*l*eyes,cheekR:.62*a*r*eyes,noseL:.55*a*l*mouth,noseR:.55*a*r*mouth,smileL:.20*a*(l-.5)*2*mouth*(l>r?1:0),smileR:.20*a*(r-.5)*2*mouth*(r>l?1:0),
-  down:.26*a*mouth,press:.22*a*mouth,close:.16*a*eyes}
+ // He hears it before he feels it. Then it makes him angry, and that lasts a little longer.
+ const brow=bell(t-.05,.12,.42,.75),eyes=bell(t-.11,.11,.16,.55),mouth=bell(t-.17,.14,.40,.70),l=side<0?1:.74,r=side<0?.74:1
+ return {browDownL:.98*a*l*brow,browDownR:.98*a*r*brow,cheekL:.62*a*l*eyes,cheekR:.62*a*r*eyes,noseL:.92*a*l*mouth,noseR:.92*a*r*mouth,grin:.62*a*a*mouth,
+  down:.55*a*mouth,press:.10*a*mouth,jaw:.10*a*a*mouth,close:.14*a*eyes}
 }
 export function fright(t:number,a:number,side:number):Part{
- const brow=bell(t-.04,.09,.22,.75),eyes=bell(t-.07,.08,.28,.60),mouth=bell(t-.14,.10,.20,.60),l=side<0?1:.82,r=side<0?.82:1
- return {browIn:.55*a*brow,browOut:.36*a*brow*l,browDownL:.12*a*brow*r,browDownR:.12*a*brow*l,wide:.50*a*eyes,jaw:.13*a*mouth,down:.16*a*mouth,close:-.06*a*eyes}
+ const brow=bell(t-.04,.12,.40,.85),eyes=bell(t-.07,.11,.42,.70),mouth=bell(t-.14,.14,.34,.70),l=side<0?1:.82,r=side<0?.82:1
+ return {browIn:.98*a*brow,browOut:.80*a*brow*l,browDownL:.10*a*brow*r,browDownR:.10*a*brow*l,wide:a*eyes,jaw:.44*a*mouth,down:.38*a*mouth,close:-.06*a*eyes}
 }
 // It breaks out slowly and stays. t counts from the last landing.
 export function joy(t:number,who:number):Part{
- const w=tempers[who]??tempers[0],fade=1-.34*smooth((t-4.5)/4),wave=.92+.08*sin(1.9*t+who)
- const brow=bell(t-.25,.45,.4,2.2),eyes=smooth((t-.45)/.95)*fade*wave,mouth=smooth((t-.85)/1.35)*fade,other=smooth((t-1.03)/1.45)*fade,breath=bell(t-.55,.30,.30,.70)
+ const w=tempers[who]??tempers[0],fade=1-.30*smooth((t-5)/4),wave=.94+.06*sin(1.9*t+who)
+ const brow=bell(t-.25,.45,.9,2.2),eyes=smooth((t-.45)/.95)*fade*wave,mouth=smooth((t-.85)/1.15)*fade,other=smooth((t-1.03)/1.25)*fade,breath=bell(t-.55,.30,.30,.70),shout=bell(t-1.45,.55,1.1,1.6)*w.shout
  const left=w.left>w.right?mouth:other,right=w.left>w.right?other:mouth
- return {browOut:.26*brow+.06*eyes,browIn:.12*brow,browDownL:-.03*eyes,browDownR:-.03*eyes,cheekL:.95*(.4+.6*w.lids)*eyes*(.4+.6*w.left),cheekR:.95*(.4+.6*w.lids)*eyes*(.4+.6*w.right),smileL:.62*w.much*w.left*left,smileR:.62*w.much*w.right*right,
-  // The lips part last, and then one sees the upper teeth.
-  grin:.85*w.much*smooth((t-1.15)/1.2)*fade,jaw:.08*breath*(1-mouth),blow:.22*breath*(1-mouth),nod:.02*eyes}
+ return {browOut:.42*brow+.06*eyes,browIn:.16*brow,browDownL:-.03*eyes,browDownR:-.03*eyes,cheekL:(.6+.4*w.lids)*eyes*(.4+.6*w.left),cheekR:(.6+.4*w.lids)*eyes*(.4+.6*w.right),smileL:.86*w.much*w.left*left,smileR:.86*w.much*w.right*right,
+  // The lips part last. Then one sees the upper teeth, and for two seconds the mouth is wide open.
+  grin:w.much*smooth((t-1.05)/1.0)*fade,jaw:.08*breath*(1-mouth)+.40*shout+.09*mouth*w.shout,blow:.22*breath*(1-mouth),nod:.02*eyes}
 }
 export function honest(t:number):Part{
- const brow=bell(t-.3,.35,.9,1.6),breath=bell(t-.55,.28,.30,.80),after=smooth((t-1.5)/.7)*(1-.5*smooth((t-4.5)/2)),down=bell(t-1.05,.45,1.15,.8)
- return {browIn:.34*brow,browDownL:.10*brow,browDownR:.14*brow,jaw:.13*breath,blow:.36*breath,press:.30*after,down:.16*after,cheekL:.10*after,cheekR:.06*after,raise:-.34*down,nod:-.17*down,close:.10*down}
+ const brow=bell(t-.3,.35,2.6,2.2),breath=bell(t-.55,.28,.30,.80),after=smooth((t-1.5)/.7)*(1-.4*smooth((t-5)/2.5)),down=bell(t-1.05,.45,1.15,.8)
+ return {browIn:.88*brow,browDownL:.14*brow,browDownR:.18*brow,jaw:.16*breath,blow:.42*breath,press:.50*after,down:.78*after,cheekL:.22*after,cheekR:.18*after,raise:-.34*down,nod:-.17*down,close:.12*down+.08*after}
 }
 // On the ground: eyes squeezed shut where he hits it, then open. When he sits up, worry.
 export function fallen(t:number,lands:number,sits:number):Part{
@@ -99,7 +102,7 @@ export function fallen(t:number,lands:number,sits:number):Part{
 const add=(f:Face,p:Part,much=1)=>{for(const k in p)(f as unknown as Record<string,number>)[k]+=(p as Record<string,number>)[k]*much}
 // More than one thing at a time still leaves a face that can do it.
 const soft=(x:number,most:number)=>x<=0?max(x,-.1):x<.6*most?x:most*(.6+.4*Math.tanh((x/most-.6)/.4))
-const most:Partial<Record<Shape,number>>={jaw:.25,cheekL:.95,cheekR:.95,grin:.9,smileL:.72,smileR:.72,press:.8,blow:.75,down:.6,noseL:.7,noseR:.7}
+const most:Partial<Record<Shape,number>>={jaw:.50,cheekL:1,cheekR:1,grin:1,smileL:.92,smileR:.92,press:.8,blow:.75,down:.9,noseL:1,noseR:1}
 export type Scene={events:readonly Told[],c?:Course,version:number}
 export type Ends={last:number,clean:boolean,done:number}
 // The last landing of the round, whether all of it was clean, and when the clock stopped.
@@ -133,7 +136,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   if(e.type===H.Landing&&landed===Infinity){landed=a;over=e.index??-1}
   const v=e.value??0,side=e.side||(e.tick%2?1:-1)
   // At one's own rail one looks harder than at a touch.
-  if(e.type===H.Rail&&a<1.2){add(f,wince(a,.92,side));shock=max(shock,bell(a,.1,.3,.5))}
+  if(e.type===H.Rail&&a<1.5){add(f,wince(a,.92,side));shock=max(shock,bell(a,.1,.3,.5))}
   else if(e.type===H.Rattle&&a<1.2){add(f,wince(a,.34,side))}
   else if(e.type===H.Water&&a<1.2)add(f,wince(a,.55,side))
   else if(e.type===H.Refusal&&a<2.4){add(f,fright(a,.45,side));add(f,wince(a-.45,.5,side))}

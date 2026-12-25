@@ -55,18 +55,21 @@ inline void ready(Touch&c){
  c.mr=0;if(c.roll>0){const float k=dot(c.axis,spun(*c.a,c.axis))+dot(c.axis,spun(*c.b,c.axis));c.mr=k>0?1/k:0;}
  c.came=dot(at(*c.a,c.p)-at(*c.b,c.p),c.n);c.jn=c.jt=c.js=c.jr=c.top=0;
 }
-inline void apply(Touch&c,V j){push(*c.a,c.p,j);push(*c.b,c.p,j*-1);}
+// What does not move is not asked, and a touch that gives nothing pushes nobody. Most touches of
+// a heap that lies still are of these two kinds, and leaving them out changes no result.
+inline void apply(Touch&c,V j){push(*c.a,c.p,j);if(c.b->im>0)push(*c.b,c.p,j*-1);}
+inline V slide(const Touch&c){const V v=at(*c.a,c.p);return c.b->im>0?v-at(*c.b,c.p):v;}
 inline void solve(Touch&c,const Stiff&k,float h,bool pushes){
  {
-  const float v=dot(at(*c.a,c.p)-at(*c.b,c.p),c.n);
+  const float v=dot(slide(c),c.n);
   float bias=0,scale=1,ease=0;
   if(c.gap>0)bias=c.gap/h;
   else if(pushes){bias=most(k.bias*c.gap,-3.f);scale=k.scale;ease=k.ease;}
   const float had=c.jn;c.jn=most(0,had-c.mass*scale*(v+bias)-ease*had);
-  c.top=most(c.top,c.jn);apply(c,c.n*(c.jn-had));
+  c.top=most(c.top,c.jn);if(c.jn!=had)apply(c,c.n*(c.jn-had));
  }
- if(c.rub>0){
-  const V v=at(*c.a,c.p)-at(*c.b,c.p);
+ if(c.rub>0&&(c.jn>0||c.jt!=0||c.js!=0)){
+  const V v=slide(c);
   float a=c.jt-c.mt*dot(v,c.t),b=c.js-c.ms*dot(v,c.s);
   const float most_=c.rub*c.jn,l=root(a*a+b*b);if(l>most_){const float f=most_/l;a*=f;b*=f;}
   apply(c,c.t*(a-c.jt)+c.s*(b-c.js));c.jt=a;c.js=b;
@@ -79,7 +82,7 @@ inline void solve(Touch&c,const Stiff&k,float h,bool pushes){
 // What springs back, after all contacts of the step have been settled.
 inline void rebound(Touch&c){
  if(c.bounce==0||c.came>-.35f||c.top==0)return;
- const float v=dot(at(*c.a,c.p)-at(*c.b,c.p),c.n),had=c.jn;
+ const float v=dot(slide(c),c.n),had=c.jn;
  c.jn=most(0,had-c.mass*(v+c.bounce*c.came));apply(c,c.n*(c.jn-had));
 }
 

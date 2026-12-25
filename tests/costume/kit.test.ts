@@ -12,7 +12,7 @@ test('six riders, each a person and a suit',()=>{
  for(const n of names){
   const person=read(n),suit=read(n+'-suit')
   assert.deepEqual(parts(person).sort(),['eye','hair','skin','strand'],n)
-  assert.deepEqual(parts(suit).sort(),['badge','boot','collar','hard','hide','linen','shell','stand','tails','twill','vest','wool'],n)
+  assert.deepEqual(parts(suit).sort(),['badge','boot','collar','hard','hide','jersey','linen','shell','stand','tails','twill','vest','wool'],n)
   assert.deepEqual(Object.keys(person.extras.fit).filter(k=>k in suit.extras.fit),[],n)
   assert.ok(suit.extras.bones.length>20&&person.extras.fit.neck,n)
  }
