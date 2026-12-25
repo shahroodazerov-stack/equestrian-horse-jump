@@ -13,6 +13,7 @@ import {loadCloth} from '../../web/cloth'
 import {builds} from '../../web/horse/build'
 import {lookOf} from '../../web/wardrobe'
 import {stage,type Stage} from '../../web/yard/barn/stage'
+import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {clipping,type Clipping} from '../../web/yard/barn/clipping'
 import {catching,type Catching} from '../../web/yard/barn/catching'
@@ -20,7 +21,7 @@ import {daylight} from '../../web/yard/barn/hour'
 import type {Loose} from '../../web/yard/loose'
 export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
- const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
+ const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,models={full:body.scene,light:light.scene}
  const set:Stage=await stage(r,models,still,{low,rich:!low,software:false});let scene:Clipping|undefined,loose:Catching|undefined,horse:Loose|undefined,key=''
  // m= which of the six, coat, style=1..3, afraid=1, path=x,y;x,y;... a stroke of the hand on the

@@ -13,13 +13,14 @@ import {loadCloth} from '../../web/cloth'
 import {builds} from '../../web/horse/build'
 import {lookOf} from '../../web/wardrobe'
 import {stage,type Stage} from '../../web/yard/barn/stage'
+import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {light} from '../../web/yard/homecoming/yard'
 import {onBack} from '../../web/yard/homecoming/rolling'
 import {coming,type Coming} from '../../web/yard/homecoming/coming'
 export async function open(W:number,H:number,low:boolean){
  Object.assign(window,{onBack});const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
- const loader=new GLTFLoader(),[body,lite]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
+ const loader=new GLTFLoader(),[body,lite]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,models={full:body.scene,light:lite.scene}
  const set:Stage=await stage(r,models,still,{low,rich:!low,software:false});let scene:Coming|undefined,key='';const said:unknown[]=[]
  // hold=1 the hand, for=seconds go by, m= which of the six, coat=, eval= anything with (s,set,T,light). from=, to= another lens, fov=, bright=.

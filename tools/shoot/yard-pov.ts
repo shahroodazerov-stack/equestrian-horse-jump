@@ -16,13 +16,14 @@ import {builds} from '../../web/horse/build'
 import {lookOf} from '../../web/wardrobe'
 import {stage,type Stage} from '../../web/yard/barn/stage'
 import {daylight} from '../../web/yard/barn/hour'
+import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {dusk} from '../../web/yard/pages/dusk'
 import {flank} from '../../web/yard/pages/flank'
 import {yard} from '../../web/yard/pages/play'
 export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
- const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
+ const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,models={full:body.scene,light:light.scene},quality={low,rich:!low,software:false}
  let set:Stage|undefined
  const stages=async()=>set??=await stage(r,models,still,quality),clean=(o:object)=>({...o,mane:'long',bonnet:'none',marks:'none'}) as never
