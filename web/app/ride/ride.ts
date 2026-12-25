@@ -24,7 +24,6 @@ import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
-import {first} from '../../interface/first'
 import {canterKey,helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
@@ -39,6 +38,7 @@ import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
 import {offered} from '../../interface/steer-cue'
 import {company} from '../company'
+import {first} from '../../interface/first'
 import {persist,prepareRide,quality} from '../apply'
 import {action,confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
@@ -114,6 +114,8 @@ export function begin(again=false){
 // The aids of this tick. Below Expert an aid that comes too soon is kept for
 // the spot, where it earns a weak push instead of a refusal.
 function aidsNow(at:number){
+ // Nobody has the reins in the first minute until one press has taken them, and that press is no aid.
+ if(first.waiting)input.clear()
  const c=input.read(app.run.judge?.m?.special||0,at)
  c[6]=helpNow(app.run)
  if(app.run.judge&&app.run.version>=court)c[6]=helpInTest(c[6],app.run.s)
@@ -286,9 +288,9 @@ export function advanceRide(live:boolean){
   const rep=!live
   const s=app.run.s
   const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
-  // A slow computer stands still for so long while it builds the barn of the very first minute.
-  // Nobody rides yet, and nobody should meet a pause before anything else.
-  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){if(first.waiting){app.lastDisplay=now;return}pause(tr`Display interrupted. The clock is stopped.`);return}
+  // A long first picture before the clock runs takes nothing from anybody: he just goes on.
+  if(live&&!app.startWait&&s[25]<0&&(delta>3||now-app.lastDisplay>3000)){app.lastDisplay=now;app.carry=0;return}
+  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   // A controller is read as often as the ride goes on, and not only once a picture.

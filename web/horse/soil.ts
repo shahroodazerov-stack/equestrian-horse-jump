@@ -100,8 +100,10 @@ export const soilPars=`
  float soilCover,soilHigh,soilWet;vec3 soilDye;
  float dh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(mix(dh(i),dh(i+vec3(1.,0.,0.)),f.x),mix(dh(i+vec3(0.,1.,0.)),dh(i+vec3(1.,1.,0.)),f.x),f.y),
-   mix(mix(dh(i+vec3(0.,0.,1.)),dh(i+vec3(1.,0.,1.)),f.x),mix(dh(i+vec3(0.,1.,1.)),dh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+  // The eight corners of dh, four at a time: the same sums, and a shader that Windows builds sooner.
+  vec4 x=fract((i.x+vec4(0.,1.,0.,1.))*.1031),y=fract((i.y+vec4(0.,0.,1.,1.))*.1030),d=x*(y+33.33)+y*(x+33.33);vec2 z=fract((i.z+vec2(0.,1.))*.0973),e=z*(z+33.33);
+  vec4 g=d+e.x,h=d+e.y,a=fract((x+g+(y+g))*(z.x+g)),b=fract((x+h+(y+h))*(z.y+h));
+  a=mix(a,b,f.z);a.xy=mix(a.xz,a.yw,f.x);return mix(a.x,a.y,f.y);}
  // Drops from the hoof at c. The first axis runs away from it, so that each is a streak with
  // a round head. many is how many cells of a metre hold one, amount how many of them do so
  // far: a drop has its own hour, and once there it does not move. x how thick, y how near the edge.
