@@ -20,7 +20,7 @@ export function preferences(){
  page('settings',app.settingFrom)
  const name=sections[app.settingTab],list=lines[name]
  const rows=list?.map((l,i)=>optionRow(app.cfg,l,i)).join('')??''
- const extra=name==='Controls'?Object.entries(keys).map(([id,k])=>`<div class="opt"><span>${k[1]}${tested[id]?`<small>${tr`In dressage: ${tested[id].toLowerCase()}`}</small>`:''}</span>${btn('bind-'+id,'<kbd>'+keyLabel(id)+'</kbd>','keycap')}</div>`).join(''):
+ const extra=name==='Controls'?Object.entries(keys).map(([id,k])=>`<div class="opt"><span>${k[1]}${tested[id]?`<small>${tr`In guided dressage: ${tested[id].toLowerCase()}`}</small>`:''}</span>${btn('bind-'+id,'<kbd>'+keyLabel(id)+'</kbd>','keycap')}</div>`).join(''):
  name==='Controller'?`<p id="pad" class="under">${padName()}</p><div class="padmap">${padTable()}</div>`:
  name==='Sound'?`<label class="opt" data-delay><span>${tr`Freestyle music advance`}</span><input type="range" data-pref="offsetMs" aria-label="${tr`Freestyle music advance`}" min="-100" max="100" step="5" value="${app.cfg.offsetMs}"><output>${tr`${app.cfg.offsetMs} ms`}</output></label><div class="opt"><span>${tr`Four beats to compare`}</span>${btn('calibrate',tr`Play`,'keycap')}<output id="pulse" role="status">${tr`Ready`}</output></div>`:
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
@@ -41,7 +41,7 @@ export function padTable(){
  const list=(use:[string,string][],of:(k:string)=>number[])=>use.map(([k,name])=>`<span>${of(k).map(i=>button(id,i)).join('')}${name}</span>`).join('')
  const jumping=list([['jump',tr`Leg, canter`],['short',tr`Left rein`],['long',tr`Right rein`],['up',tr`Next gait`],['down',tr`Slower gait`],['lead',tr`Change lead`],['back',tr`Halt, step back`],['cam',tr`Camera`],['retry',tr`Restart`],['pause',tr`Pause`]],k=>k==='up'?[12]:aidButtons(layout,k))
  const dressage=list([['up',tr`More pace`],['jump',tr`Salute`],['collect',tr`Collect`],['short',tr`Shorten`],['long',tr`Lengthen`],['latL',tr`Leg-yield left`],['latR',tr`Leg-yield right`]],k=>[buttonFor(layout,k)])
- return `<h3>${tr`Jumping`}</h3><span>${stick}${tr`Turn, and your weight`}</span>${jumping}<h3>${tr`Dressage`}</h3>${dressage}`
+ return `<h3>${tr`Jumping`}</h3><span>${stick}${tr`Turn, and your weight`}</span>${jumping}<h3>${tr`Guided dressage`}</h3>${dressage}`
 }
 export function explain(row:HTMLElement|null){
  const about=document.getElementById('about')

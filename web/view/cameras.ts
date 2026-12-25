@@ -41,7 +41,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const shot=chaseFrame(follow,dist,fov,aspect)
   // The low stand behind the horse. A tall screen, the dressage court and reduced
   // motion keep the high one.
-  const ride=carry(follow,look.head,s[4],s[0]/120,cut),low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(ride.f,dist,fov,s[4],ride.head,ride.walk):undefined
+  const ride=carry(follow,look.head,s[4],s[0]/120,cut),low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(ride.f,dist,fov,s[4],ride.head,ride.walk,ride.inner):undefined
   yaw=low?low.yaw:cam===0&&arena?shot.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
   reset=false
   let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx

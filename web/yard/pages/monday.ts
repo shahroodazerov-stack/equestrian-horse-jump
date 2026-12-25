@@ -10,6 +10,7 @@ import type {Horse} from '../../career'
 import {session} from '../../career/training'
 import {agreed,firstThing,rests,type First} from '../monday'
 import {front} from './stalls'
+import {goRiding} from './riding-out'
 import {way} from './ways'
 import {peek} from './yard'
 
@@ -25,7 +26,7 @@ way({act:'monday-first',order:-1,when:()=>{const q=wanted();return !!q||!!lesson
 on('monday-first',()=>{
  const h=horse(),q=wanted(),t=lesson(q);if(!h)return
  if(q?.do==='leg'){hand();return}
- if(t){action('c-session'+h.id);return}
+ if(t){goRiding(h,()=>action('c-session'+h.id));return}
  if(!q)return
  agreed(app.disk.career!,h,q);persist();screenOf('yard-box')!.open!()
 })

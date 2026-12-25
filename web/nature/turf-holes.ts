@@ -31,14 +31,18 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    ${holeShader}
    float th(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
    float tn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1.,0.)),f.x),mix(th(i+vec2(0.,1.)),th(i+1.),f.x),f.y);}
-   vec2 seed_;float flap_,water_,sun_;vec4 k_;
+   vec2 seed_;float clod_,flap_,water_,sun_;vec4 k_;
    float tall(vec2 p){
-    vec2 w=p+(vec2(tn(p*31.+seed_),tn(p*31.+seed_+7.))-.5)*.016+(vec2(tn(p*83.+seed_),tn(p*83.+seed_+3.))-.5)*.007;
+    // Turf does not cut like clay: the edge tears, and wider on the side the hoof left by.
+    float tear=step(lie.z,1.5);vec2 w=p+(vec2(tn(p*31.+seed_),tn(p*31.+seed_+7.))-.5)*(.016+.016*tear)+tear*(vec2(tn(p*13.+seed_+2.),tn(p*13.+seed_+5.))-.5)*.030+(vec2(tn(p*83.+seed_),tn(p*83.+seed_+3.))-.5)*.007;
     k_=holeAt(w,own.x,own.y,real_,pull_);
     float h=k_.x*k_.y+(1.-k_.y)*k_.w*(.4+1.3*tn(p*37.+seed_));
     // The toe peels a tongue of turf forward out of the ground, roots and all.
     float q=(w.x-.086-.03*own.w)/.040,side=(w.y+.02*(own.w-.5))/(.040+.02*own.w);flap_=step(lie.z,.5)*smoothstep(1.,.55,length(vec2(q,side))+.5*(tn(p*46.+seed_)-.5))*smoothstep(.006,.016,real_.y+real_.z+.5*pull_.z*step(3.5,real_.x*400.));
     h=max(h,flap_*(.010+.5*real_.x)*(1.-.5*q)*(1.-k_.y));
+    // What the hoof tore out lies behind it, to one side or the other: a clod of dark earth with grass still on its edge.
+    vec2 lump=(w-vec2(-.205-.045*own.w,(fract(own.w*7.3)-.5)*.24))/vec2(.040+.022*own.w,.030+.016*fract(own.w*3.7));float round2=dot(lump,lump)+1.1*(tn(p*58.+seed_)-.5);
+    clod_=step(lie.z,1.5)*step(.30,fract(own.w*5.1))*smoothstep(1.,.62,round2)*smoothstep(.0,.05,pull_.w+real_.y);h=max(h,clod_*(.030-.012*round2)*(1.-k_.y));
     return h+(tn(p*140.+seed_)-.5)*.0030*k_.y;
    }
   `+s.fragmentShader.replace('#include <map_fragment>',`
@@ -46,7 +50,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    vec2 p=at,go=eye_.xy/max(.12*length(eye_),-eye_.z);
    // Down the ray in short steps, then halve the last one.
    float z=0.,h=tall(p),dz=pit/7.;if(far_<14.)for(int i=0;i<8;i++){if(h>=z)break;z-=dz;p+=go*dz;h=tall(p);if(h>=z){for(int j=0;j<3;j++){dz*=.5;float up_=h>=z?1.:-1.;z+=dz*up_;p-=go*dz*up_;h=tall(p);}break;}}
-   vec4 k=k_;float flap=flap_,cut=k.y,r=k.z,e=max(.0035,far_*.0011),hx=tall(p+vec2(e,0.))-h,hy=tall(p+vec2(0.,e))-h;vec2 slope=vec2(hx,hy)/e;
+   vec4 k=k_;float flap=flap_,clod=clod_,cut=k.y,r=k.z,e=max(.0035,far_*.0011),hx=tall(p+vec2(e,0.))-h,hy=tall(p+vec2(0.,e))-h;vec2 slope=vec2(hx,hy)/e;
    // Its own shadow: the rim keeps the sun off the floor.
    vec3 S=normalize(sunAt);vec2 sf=vec2(dot(S.xz,lie.xy),dot(S.xz,vec2(-lie.y,lie.x)));sun_=1.;for(int i=1;i<5;i++){float t=.012*float(i*i)*.55+.006;float over=tall(p+normalize(sf+1e-5)*t)-h-t*S.y/max(.05,length(sf));sun_=min(sun_,1.-smoothstep(0.,.004,over));}
    float kind=lie.z,wet=clamp(weather.x*1.3+smoothstep(.022,.06,real_.x)*(kind<3.5?.6:.2),0.,1.);
@@ -56,10 +60,12 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    // Crushed blades stick to the floor of a dry print, the wall is bare soil.
    float laid=kind<.5?smoothstep(.95,.55,r)*smoothstep(.42,.75,tn(p*vec2(24.,90.)+seed_)*.7+.3*n1)*(1.-.6*wet):0.;col=mix(col,vec3(.115,.125,.036)*(.5+.8*n2),laid*.8);
    vec3 green=vec3(.120,.180,.040)*(.45+1.1*tn(p*vec2(60.,150.)+seed_));if(kind<.5)col=mix(col,mix(soil*.8,green,smoothstep(.2,.6,h/.012+.4*(n1-.5))),flap*(1.-cut));
+   // The clod is darker below and still carries its blades.
+   col=mix(col,mix(soil*(.55+.9*n2),green,smoothstep(.62,.8,n1)*.6*step(kind,.5)),clod*(1.-cut));
    float crumb=smoothstep(.60,.72,tn(p*85.+seed_+4.))*smoothstep(1.95,1.1,r)*smoothstep(.0,.3,pull_.w*8.);
    // A shallow print only presses what is there, a deep one lays the soil bare.
-   float bare=mix(.42,.92,max(smoothstep(.010,.030,pit),smoothstep(.25,.9,length(slope))))*(kind>.5&&kind<1.5?.72:1.);
-   float cover=max(max(smoothstep(.10,.55,cut)*bare,flap),max(crumb*.9,(1.-cut)*smoothstep(.0012,.006,k.w)*smoothstep(.35,.7,n1)*.8));
+   float bare=mix(kind<.5?.66:.42,.94,max(smoothstep(.010,.030,pit),smoothstep(.25,.9,length(slope))))*(kind>.5&&kind<1.5?.72:1.);
+   float cover=max(max(smoothstep(.10,.55,cut)*bare,max(flap,clod)),max(crumb*.9,(1.-cut)*smoothstep(.0012,.006,k.w)*smoothstep(.35,.7,n1)*.8));
    // After rain the bottom fills.
    water_=smoothstep(.35,.8,wet)*smoothstep(-.35*pit,-.62*pit,h)*cut;col=mix(col,soil*.30,water_*.8);
    diffuseColor=vec4(col,cover);if(cover<.02)discard;

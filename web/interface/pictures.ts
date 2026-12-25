@@ -2,7 +2,7 @@
 // width. A page takes the left of the window, so each picture is cut to what is
 // left with the horse in the middle: --hx in web/style.css.
 const at=[.72,.3,.33,.33,.32,.28,.33,.3,.28,.64,.38,.36,.38,.64,.34,.36,.36,.68,.64,.62,.66,.67,.64,.65,.36,.6,.62,.38,.66,.62,.62,.35]
-const others:Record<string,number>={night:.7,'land-autumn':.46,'land-blossom':.45,'land-jungle':.42,'land-lavender':.46}
+const others:Record<string,number>={night:.7,'../home-wide':.64,'land-autumn':.46,'land-blossom':.45,'land-jungle':.42,'land-lavender':.46}
 export const horseAt=(name:string)=>at[+name]??others[name]??.5
 // A page with a column at the left moves the picture on until the horse stands right
 // of it. What comes in behind it at the left lies under the shade: the same picture

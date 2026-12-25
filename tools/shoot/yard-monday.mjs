@@ -11,7 +11,7 @@ try{
  const x=await browser.newContext({viewport:{width:W,height:H},...(process.env.TOUCH?{hasTouch:true,isMobile:true}:{})}),p=await x.newPage();p.setDefaultTimeout(600000)
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|vite|parallel_shader/.test(m.text()))console.log(m.type(),m.text().slice(0,700))})
  await p.routeWebSocket(/./,()=>{})
- await p.addInitScript(q=>{
+ await p.addInitScript(q=>{performance.setResourceTimingBufferSize(4000)
   localStorage.setItem('athens-04',JSON.stringify({...JSON.parse(localStorage.getItem('athens-04')||'{}'),quality:q}))
   const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[]
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
@@ -51,6 +51,8 @@ try{
   else if(k==='act'){await act(v);await p.waitForTimeout(200)}
   else if(k==='at'){const q=await spot(v);console.log(v,JSON.stringify(q));if(q)await p.mouse.move(q[0],q[1],{steps:3});await run(.1)}
   else if(k==='tap'){const q=await spot(v);console.log('tap',v,JSON.stringify(q));await p.touchscreen.tap(q[0],q[1]);await run(.05)}
+  // The way out of the barn: from the press to its first picture, however long that takes here.
+  else if(k==='film'){await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.O=await import(own('/web/yard/pages/riding-out.ts'));O.patience.ms=1e8});const has=await p.evaluate(()=>!!document.querySelector('[data-act="monday-first"]')&&!/^(Field|Check)/.test(document.querySelector('[data-act="monday-first"]').textContent.trim()));console.log('button',await p.evaluate(()=>document.querySelector('[data-act="monday-first"]')?.textContent));if(has)await act('monday-first');else await p.evaluate(()=>O.goRiding(h,()=>{window.went=1}));for(;;){const d=await p.evaluate(()=>{tick(1);const r=O.riding();return !r||r.shown});if(d)break;await p.waitForTimeout(40)}console.log('film after',Date.now()-t,await p.evaluate(()=>s.screen))}
   else if(k==='press'){await p.mouse.down();await run(.05);await p.mouse.up();await run(.05)}
   else if(k==='key'){await p.keyboard.press(v);await run(.05)}
   else if(k==='wait')await run(+v)

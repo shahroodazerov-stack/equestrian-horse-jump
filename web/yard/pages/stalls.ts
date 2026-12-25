@@ -48,6 +48,9 @@ export function dressed(h:Kept,at=front.at):Horse{const w=wornBy(h,at);return {.
 // with. The wardrobe dresses it and does not paint it.
 export type Born=Pick<Horse,'name'|'coat'|'face'|'legs'>
 export const bornWith=(h:Kept|undefined,at:Moment):Born|undefined=>{const l=h?.record?.life;if(!h||!sound(l)||!homebred(l))return;const {coat,face,legs}=wornBy(h,at);return {name:h.name,coat,face,legs}}
+// Who has just come home from the ring, what there is to say of it, and how warm he is.
+export const home:{horse?:Kept,line:string,warm:number,since:number}={line:'',warm:0,since:0}
+export const warmOf=(h:Kept)=>home.horse===h?home.warm*Math.exp((home.since-Date.now())/4e5):0
 export type Mood={manner:Manner,seed:number,lively:number}
 export function moodOf(l:Life,at:Moment):Mood{const manner=mannerOf(l,at);return {manner,seed:Math.abs(l.seed)%997,lively:manner.lively}}
 // What stands under the name: the note of the groom, if there is one.
@@ -74,4 +77,4 @@ export function besides(all:Stalls,i:number,looks:(s:Stall)=>Horse,most=2):Besid
 }
 // How much of the day is gone: every deed of this week with every horse. To the
 // field and back takes the longest.
-export const spent=(all:Stalls)=>all.list.reduce((n,s)=>{const l=s.away?undefined:lifeIn(s,all.at),d=l?.did&&l.did[0]===all.at?l.did[1]:0;return n+(d&1)+(d>>1&1)+6*(d>>2&1)},0)
+export const spent=(all:Stalls)=>all.list.reduce((n,s)=>{const l=s.away?undefined:lifeIn(s,all.at),d=l?.did&&l.did[0]===all.at?l.did[1]:0;return n+(d&1)+(d>>1&1)+6*(d>>2&1)+2*(d>>3&1)},0)

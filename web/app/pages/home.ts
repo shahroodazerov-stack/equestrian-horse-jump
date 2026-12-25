@@ -30,7 +30,7 @@ export function goHome(){
  if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}
  front();barn.open()
 }
-// The next step of the riding lesson, until all eight are ridden clear.
+// The next step of the riding lesson, until all of them are ridden clear.
 export const passed=(c:Course)=>learned(app.disk.best,courses8.indexOf(c))
 export const nextLesson=()=>following(app.disk.best)
 export const quickCourse=()=>app.disk.rides[0]?.c??intro

@@ -7,14 +7,18 @@ import type {Course} from '../../content/courses'
 import type {Line} from '../show'
 import type {Situation,Went} from './situation'
 
-const mares=[0,2,3]
+export const mares=[0,2,3]
 export type You={name:string,team:string,horse:string}
+// The list keeps the riders by their strength. The draw does not.
+export function boardOf(c:Course,rows:readonly Line[],site=0):Went[]{
+ const draw=dice(site,c.id)
+ return rows.map((q):Went=>({name:q.name,horse:q.horse,nation:q.team,faults:q.faults,time:q.time,...(q.out?{out:true}:{})})).map(q=>({q,z:draw()})).sort((a,b)=>a.z-b.z).map(o=>o.q)
+}
 // `first` is your clear round when this one is the jump-off.
 export function fromSingle(c:Course,build:number,you:You,rows:readonly Line[],stage:'first'|'jumpoff'|'only',first?:{time:number,limit:number}):Situation|undefined{
  const site=c.circuit?.site;if(site===undefined)return
  const stop=stops[site],at=placeAt(site),mount=c.circuit?.mount??build,tall=Math.round(Math.max(...c.g.map(g=>g.k===1?g.h:0))*100)
- // The list keeps the riders by their strength. The draw does not.
- const draw=dice(site,c.id),went=(stage==='jumpoff'?rows.filter(q=>q.off).map(q=>({...q,...q.off})):[...rows]).map((q):Went=>({name:q.name,horse:q.horse,nation:q.team,faults:q.faults,time:q.time,...(q.out?{out:true}:{})})).map(q=>({q,z:draw()})).sort((a,b)=>a.z-b.z).map(o=>o.q)
+ const went=boardOf(c,stage==='jumpoff'?rows.filter(q=>q.off).map(q=>({...q,...q.off!})):rows,site)
  return {
   show:{venue:stop.name,city:stop.city,country:nations[at?.flag]?.country,nation:at?.flag,indoor:!!at?.indoor,sand:!!c.circuit?.sand,light:c.night?'night':c.circuit?.hour==='evening'?'evening':'day'},
   class:{name:c.name.replace(/^.* · /,''),kind:stage==='only'?'clock':'grandprix',tall,stage},

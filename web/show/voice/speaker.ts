@@ -20,7 +20,8 @@ export class Speaker{
  private on?:Speaking
  private was=NaN
  private idle=true
- constructor(private shelf:Pick<Shelf,'find'|'read'>,private desk:Desk){}
+ // `busy` says if the loudspeakers are talking. A remark waits for them, a rail does not.
+ constructor(private shelf:Pick<Shelf,'find'|'read'>,private desk:Desk,private busy=()=>false){}
  get speaking(){return !!this.on&&!!this.desk.a&&this.desk.a.currentTime<this.on.ends}
  // Once a frame, with the tick that the captions get.
  step(list:readonly Said[],tick:number){
@@ -47,7 +48,7 @@ export class Speaker{
  private due(s:Said,a:AudioContext,out:GainNode){
   const wait=this.was-s.at,b=this.ready.get(s);if(this.idle||!(wait>=0))return
   if(wait>limit(s)||s.cut&&this.was>=s.until||!b&&this.ready.has(s)){this.done.add(s);this.ready.delete(s);return}
-  if(!b||b instanceof Promise)return
+  if(!b||b instanceof Promise||!urgent.has(s.group)&&this.busy())return
   const left=this.speaking?this.on!.ends-a.currentTime:0;if(left>.08&&left<.7&&this.on!.said!==s&&!urgent.has(s.group))return
   this.done.add(s);this.ready.delete(s);this.begin(s,b,a,out)
  }

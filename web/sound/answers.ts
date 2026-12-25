@@ -1,5 +1,6 @@
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
+import {atHome} from '../../content/home'
 import type {RideEvent} from '../sim'
 import {Reader} from '../show/moments'
 import {mix} from './takes'
@@ -21,6 +22,7 @@ export type Answer={tick:number,kind:'gasp'|'groan'|'ooh'|'cheer',size:number,fo
 // From the four sides of the ring as the venue describes them. A hall has none
 // of its own: it is closed all round. Rounds outside the tour are ridden in Athens.
 export function people(c:Course){
+ if(atHome(c))return 0
  if(c.mode===2)return .12
  const sides=stops[c.circuit?.site??0].sides
  if(!sides)return 1
@@ -53,11 +55,11 @@ export class Answers{
  clear(){this.list.length=this.down=0;this.wait=this.reader=undefined;this.last=this.groan=-Infinity}
  event(e:RideEvent,c:Course,s:Float32Array){
   // No line and no fence, no ride: a sound on its own, as in the tests of the bell.
-  if(!c.g.length)return
+  if(!c.g.length||!people(c))return
   this.read(c).event(e,s);this.hear(c,s)
  }
  step(c:Course,s:Float32Array){
-  if(!c.g.length)return
+  if(!c.g.length||!people(c))return
   this.read(c).step(s);this.hear(c,s)
   const down=s[St.Down];if(down>=sitsUp&&this.down<sitsUp&&this.down>0)this.list.push({tick:s[0],kind:'cheer',size:people(c),force:0,again:false})
   this.down=down

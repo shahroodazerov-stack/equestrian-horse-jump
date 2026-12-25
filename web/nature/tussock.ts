@@ -16,7 +16,8 @@ export function living(hex:number,land?:string){
 }
 // Needs `noise` and `windHash`. q is x and z of the world, warp the answer of `bent`.
 const thirst:Record<string,number>={bluegrass:.95,alps:.40,blossom:.45,jungle:.55,autumn:.62,heather:.55}
-export const tussockShader=(land?:string)=>`
+// `ride` and `field` are the names of the map of the track and of its place. With them the turf shows the wind.
+export const tussockShader=(land?:string,ride='chart',field='box')=>`
  // xyz three numbers of its own, w how far from its middle, in cells.
  vec4 bunchIn(vec2 z,int salt){ivec2 c=ivec2(floor(z));vec4 h=vec4(windHash(c+ivec2(17+salt,401)),windHash(c+ivec2(733,91+salt)),windHash(c+ivec2(211+salt,877)),0.);h.w=length((fract(z)-.5-.5*(h.xy-.5))*vec2(1.,1.15));return h;}
  // Bends the grid by more than a cell, so that nobody finds its rows.
@@ -41,6 +42,9 @@ export const tussockShader=(land?:string)=>`
 ${land==='bluegrass'?`  // A horse pasture: clover in dark mats, places where they stand and stamp, orchard grass gone to straw.
   float mat_=smoothstep(.56,.64,noise(q*.31+120.)*.55+noise(q*1.15+33.)*.30+noise(q*4.7)*.15)*(1.-thirst),stamp=smoothstep(.60,.72,noise(q*.115+71.)*.62+noise(q*.63+19.)*.26+noise(q*3.1+5.)*.12),old_=smoothstep(.55,.68,noise(q*.052+15.)*.7+noise(q*.27+64.)*.3);
   c=mix(c,lum*vec3(.74,1.10,.47)*(.66+.5*noise(q*17.)),.72*mat_);c=mix(c,lum*vec3(1.42,1.10,.54),.40*old_*(.4+.8*noise(q*1.4+2.)));c=mix(c,lum*vec3(1.42,1.0,.60)*.80,.62*stamp);
-`:''}  return c*mix(vec3(1.),${land==='bluegrass'?'vec3(.44,.62,.76)':'vec3(.58,.76,.84)'},.80*coarse);
+`:''}  c*=mix(vec3(1.),${land==='bluegrass'?'vec3(.44,.62,.76)':'vec3(.58,.76,.84)'},.80*coarse);
+  // Long grass that a gust bows turns its undersides up, pale and a little grey. The mown ride hardly shows it, and near the lens it is left to the blades.
+  float off_=distance(cameraPosition.xz,q);if(off_>11.){float tall_=smoothstep(3.4,7.5,textureLod(${ride},(q-${field}.xy)/${field}.zw,0.).r*16.),rank=ranksAt(q,clock)*smoothstep(11.,30.,off_)*(.16+.84*tall_);float bright=dot(c,vec3(.3,.6,.1));c=mix(c,bright*vec3(1.52,1.62,1.20),.62*rank)*(1.-.10*(1.-rank)*tall_*smoothstep(11.,30.,off_));}
+  return c;
  }
 `

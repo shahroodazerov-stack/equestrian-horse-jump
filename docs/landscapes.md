@@ -33,7 +33,7 @@ licences are in [assets.md](assets.md).
 | Falls and cliffs | `web/wild-falls.ts` | Water leaves the lip, strikes ledges and springs off them. |
 | Snow range | `web/wild-peaks.ts` | A worn fractal with shade, snow, forest and air. |
 | Light shafts, mist, pollen, leaves | `web/sunbeams.ts`, `web/wild.ts` | |
-| Sound | `web/wild-sound.ts` | River, falls, surf, wind, insects and the birds of each region, made in the program from noise and tones. Each is louder as the horse comes near and heard from its side. |
+| Sound | `web/sound/air.ts` | River, falls, surf, wind, insects, rain and the birds of each region, all of them [recorded](sound-packs.md#the-open-air). The water is louder as the horse comes near and heard from its side. |
 | Animals | `web/wild-life.ts` | Birds fly up from the track, herds move off when the horse comes near. |
 | Houses | `web/wild-houses.ts`, `web/wild-homes.ts` | |
 | Fence dressing | `web/fence-dress.ts` | Flowers, barrels, pumpkins, nets and jars that belong to the place. |
@@ -43,4 +43,4 @@ splashes, leaves and petals fly up behind the hooves, birds take off and herds
 move away.
 
 Tests: `tests/landscapes.ts` (courses, water, planting, birds),
-`tests/wild-sound.ts` and `tests/near-trees.ts` (built trees and their budget).
+`tests/sound/air.test.ts` and `tests/near-trees.ts` (built trees and their budget).

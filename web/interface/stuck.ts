@@ -17,5 +17,7 @@ export function stands(run:Run){
  if(!away||t-moved<still||said&&t-said<again)return
  said=t
  const wall=run.course.mode!==2&&(Math.abs(s[1])>42||Math.abs(s[2])>57)
+ // At home one may stand and look about.
+ if(run.course.home&&!run.round&&!s[28]&&!wall)return
  notify(run.round?tr`${hint('up')} Come round again.`:s[28]?tr`Hold ${hint('down')} to step back.`:wall?tr`Hold ${hint('down')} to step back, then turn.`:run.follow||run.course.mode===2?tr`${hint('up')} Canter on.`:tr`${hint('up')} Canter on. ${hint('line')} Horse follows the line.`,5)
 }

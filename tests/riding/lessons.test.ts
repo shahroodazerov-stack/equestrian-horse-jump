@@ -17,7 +17,7 @@ const wasm=new WebAssembly.Module(readFileSync('public/ride26.wasm'))
 // the first one, or not at all.
 function go(n:number,all:boolean,leg:'none'|'beat'|'anyhow'){
  const c=lessons[n],run=new Run(wasm,c,0,helpOf(n,all),0,3,undefined,{version:schoolVersion,mount:{...neutral,...schoolmaster}}),s=run.s;let now=run.rec.help,most=0,on=0,done=false,cantered=0,ticks=0
- const l=new Lesson(run,c,n,'Orion',()=>'',a=>{now=helpOf(n,a)},all?'all':'none');run.follow=true
+ const l=new Lesson(run,c,n,'Orion',()=>'',(a,b)=>{now=helpOf(n,a,b)},all?'all':'none');run.follow=true
  while(!run.finished&&ticks<(leg==='none'&&!all?6000:14000)&&l.back<3){
   const m=empty(),phase=s[7]%1,from=leg==='beat'?.5:.02;m[6]=now
   if(s[0]===4)m[5]|=1
@@ -33,7 +33,7 @@ function go(n:number,all:boolean,leg:'none'|'beat'|'anyhow'){
 for(const n of lessons.keys()){const {run,l}=go(n,true,'none');assert.deepEqual([run.s[29],run.s[27],l.back],[1,0,0],`Lesson ${n+1} with a horse that does it all`)}
 const own=(n:number)=>!unpackAssists(helpOf(n,false)).takeOff,alone=[...lessons.keys()].map(n=>go(n,false,'none'))
 alone.forEach(({canters},n)=>assert.ok(own(n)?canters<.25:canters>.9,`Lesson ${n+1}: ${own(n)?'without a leg he falls into a trot':'the horse goes on by himself'}, ${canters.toFixed(2)}`))
-assert.deepEqual([1,5].map(n=>alone[n].l.back>0),[false,true],'Steering is enough to steer, and not enough to go with him')
+assert.deepEqual([1,6].map(n=>alone[n].l.back>0),[false,true],'Steering is enough to steer, and not enough to go with him')
 // The leg lesson is about the beat: a leg in every stride at the wrong moment is none.
 const beat=go(2,false,'beat'),beside=go(2,false,'anyhow')
 console.log(`Power with the leg on the third beat ${beat.most.toFixed(2)}, beside it ${beside.most.toFixed(2)}. Sent back ${beat.l.back} and ${beside.l.back} times, in canter ${beat.canters.toFixed(2)} and ${beside.canters.toFixed(2)} of the time`)

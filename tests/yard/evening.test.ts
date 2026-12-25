@@ -10,7 +10,7 @@ import {blank,type Memory} from '../../web/career/facts'
 import {afterWeek,nightFalls} from '../../web/yard/calendar'
 import {hooks} from '../../web/yard/hooks'
 import {energyOf} from '../../web/yard/effect'
-import {cared,cares,evenings,eveningDue,finds,findOf,habitOf,habits,met,minutes,nearness,nightOf,sensible,takes,type Find} from '../../web/yard/evening'
+import {cared,cares,evenings,eveningDue,finds,findOf,habitOf,habits,met,minutes,nearness,needOf,nightOf,bestFor,sensible,takes,type Ahead,type Find} from '../../web/yard/evening'
 import {moment,sound,type Life} from '../../web/yard/life'
 import {agreed,fallen,firstThing,homeFrom,lineOf} from '../../web/yard/monday'
 import {lifeFor} from '../../web/yard/origin'
@@ -57,6 +57,21 @@ for(const find of finds){
    assert.ok(!met(cared(l,at,2,'well',1,c,false),c),'What the groom does teaches you nothing')
    for(const w of ['likes','minds'] as const)assert.ok(words.took[w][c]())}}}
 assert.equal(nightOf(cared(lives[3],at,2,'leg',1,'peace',true),at+1).supple,0,'Over with the week')
+// --- What comes tomorrow ---------------------------------------------------------------------
+// Two rounds ask for strength, a class at the height of what it can do for a loose
+// back, and a day between for sleep. A warm leg comes before all of it.
+{const ahead:Record<string,Ahead>={plain:{stages:1,tall:120,grade:130,days:1},strength:{stages:2,tall:120,grade:130,days:1},back:{stages:1,tall:130,grade:130,days:1},rest:{stages:2,tall:140,grade:130,days:2}}
+ for(const [need,a] of Object.entries(ahead)){assert.equal(needOf(a),need);for(const l of lives.slice(0,60)){assert.equal(bestFor(l,'leg',a),'ice',need);assert.ok(cares.includes(bestFor(l,'well',a)))}}
+ assert.equal(needOf(),'plain','A save from before knows no tomorrow')
+ const share=(need:string,find:Find)=>cares.map(c=>lives.filter(l=>bestFor(l,find,ahead[need])===c).length/lives.length)
+ if(print)for(const need of Object.keys(ahead))for(const f of finds)console.log(need.padEnd(9),f.padEnd(6),cares.map((c,i)=>c+' '+Math.round(100*share(need,f)[i])).join(', '))
+ const at_=(c:(typeof cares)[number])=>cares.indexOf(c)
+ assert.ok(share('back','well')[at_('walk')]>.6,'A loose back for a tall class');assert.ok(share('strength','well')[at_('peace')]>.6,'Strength for two rounds')
+ assert.ok(share('rest','well')[at_('peace')]>.6&&share('rest','stiff')[at_('peace')]>share('back','stiff')[at_('peace')],'Sleep before a day off')
+ // What it did tonight is mostly over after a day in between, and an old life has none of this in it.
+ const l=lives[7],soon=nightOf(cared(l,at,2,'well',1,'peace',true,false,ahead.plain),at),late=nightOf(cared(l,at,2,'well',1,'peace',true,false,ahead.rest),at)
+ assert.ok(late.energy<soon.energy);assert.ok(sound(cared(l,at,2,'well',1,'peace',true,false,ahead.rest)))
+ for(const [k,n] of [['nations',2],['grandprix',2],['speed',1]] as const)assert.equal(words.class('Friday',{kind:k,tall:140,stages:n})[1].split(', ').length,n>1?3:2)}
 // --- What only this one does --------------------------------------------------------------------
 {const n=habits.map(h=>lives.filter(l=>habitOf(l)===h).length);if(print)console.log('Habits',habits.map((h,i)=>h+' '+n[i]).join(', '));assert.ok(n.every(q=>q>12),'All six: '+n);for(const h of habits)assert.ok(habitLine[h]())
  for(const l of lives.slice(0,20))assert.equal(habitOf(l),habitOf({...structuredClone(l),trust:90}),'It stays what it is')

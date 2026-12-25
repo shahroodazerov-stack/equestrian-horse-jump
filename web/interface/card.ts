@@ -59,7 +59,7 @@ export function cardHtml(){
  const c=app.course,p=entrant()
  if(app.lessonAt>=0)return `<div id="card" class="lesson"><div class="main"><b>${lessonTitle(app.lessonAt)}</b><span>${titleOf(c)}</span></div></div>`
  const town=c.mode===2&&!c.land?tr`Attica`:townOf(c),{horse,done}=pair()
- return `<div id="card"><div class="top"><span>${town}</span><span>${titleOf(c)}</span></div><div class="main"><img src="${colours(p.team)}" alt="" width="60" height="40"><i>${p.team}</i><b>${rider(p.name)}</b><span>${horse}</span></div><div class="facts" data-done="${done.replace(/"/g,'')}"></div></div>`
+ return `<div id="card"><div class="top">${titleOf(c).startsWith(town)?'':`<span>${town}</span>`}<span>${titleOf(c)}</span></div><div class="main"><img src="${colours(p.team)}" alt="" width="60" height="40"><i>${p.team}</i><b>${rider(p.name)}</b><span>${horse}</span></div><div class="facts" data-done="${done.replace(/"/g,'')}"></div></div>`
 }
 let since=0
 export function freshCard(){since=0}

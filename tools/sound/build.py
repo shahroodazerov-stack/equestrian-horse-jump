@@ -190,31 +190,38 @@ def tidy(x, floor=-56):
     return fade(x[:min(len(x), last + round(.01 * RATE))], .0008, .012)
 
 
-def write(out, name, groups, rate=RATE, long={}, form='flac'):
+def write(out, name, groups, rate=RATE, long={}, form='flac', loops=(), kbit=80):
     """One mono file and an index: where each take starts, how long it is, where it hits.
 
     `long` names the groups that are judged over seconds instead of 50 ms. Those are
     crowds, thirty at once and never bare: an MP3 will do for them.
+
+    `loops` names the groups that play round and round. Such a take has no fades, and
+    in the file a tenth of a second of its other end lies on either side of it: an MP3
+    comes back a few samples early or late, and may then be cut anywhere.
     """
     index, parts, at = {}, [np.zeros(rate // 100)], rate // 100
     for group, takes in groups.items():
         ms = long.get(group, 50)
-        takes = [level(tidy(x), 0, ms) for x in takes]
+        edge = .1 if group in loops else 0
+        takes = [level(x if edge else tidy(x), 0, ms) for x in takes]
         # One gain for the whole group: its takes stay equally loud.
         gain = .92 / max(abs(x).max() for x in takes)
         for i, x in enumerate(takes):
-            y = x * gain
+            y = np.pad(x, round(edge * RATE), 'wrap') * gain
             if rate != RATE:
                 y = fade(signal.resample_poly(y, *Fraction(rate, RATE).as_integer_ratio()), .0008, .012)
             env = envelope(y) if rate == RATE else np.abs(y)
-            index[f'{group}-{i}'] = {'at': round(at / rate, 6), 'len': round(len(y) / rate, 6), 'hit': round(int(np.argmax(env)) / rate, 4), 'loud': round(loud(x * gain, ms), 1)}
+            wrap = round(edge * rate)
+            env = env[wrap:len(y) - wrap]
+            index[f'{group}-{i}'] = {'at': round((at + wrap) / rate, 6), 'len': round(len(env) / rate, 6), 'hit': round(int(np.argmax(env)) / rate, 4), 'loud': round(loud(x * gain, ms), 1)}
             # The coder smears a little: more room between the takes.
             gap = rate // (100 if form == 'flac' else 20)
             parts += [y, np.zeros(gap)]
             at += len(y) + gap
     pcm = np.rint(np.clip(np.concatenate(parts), -1, 1) * 32767).astype('<i2')
     out.mkdir(parents=True, exist_ok=True)
-    coder = ['-c:a', 'flac', '-compression_level', '12'] if form == 'flac' else ['-c:a', 'libmp3lame', '-b:a', '80k']
+    coder = ['-c:a', 'flac', '-compression_level', '12'] if form == 'flac' else ['-c:a', 'libmp3lame', '-b:a', f'{kbit}k']
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(rate), '-ac', '1', '-i', '-', *coder, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', str(out / f'{name}.{form}')], input=pcm.tobytes(), check=True)
     (out / f'{name}.json').write_text(json.dumps({'file': f'{name}.{form}', 'rate': rate, 'from': sorted(USED), 'takes': index}, separators=(',', ':')).replace('},"', '},\n"') + '\n')
     count = {g: sum(k.rsplit('-', 1)[0] == g for k in index) for g in groups}
@@ -257,8 +264,8 @@ if __name__ == '__main__':
         out = Path(args[i + 1])
         del args[i:i + 2]
     tools = {k: v for k, v in globals().items() if not k.startswith('__')}
-    for name in args or ['rail', 'hooves', 'crowd', 'stand', 'horse', 'moments', 'menu']:
+    for name in args or ['rail', 'hooves', 'crowd', 'stand', 'horse', 'moments', 'menu', 'nature']:
         USED.clear()
         recipe = runpy.run_path(str(HERE / f'{name}.py'), init_globals=tools)
         groups = recipe['groups']()
-        write(out, name, studio(own, name, groups) if own else groups, recipe.get('RATE_OUT', RATE), recipe.get('LONG', {}), recipe.get('FORM', 'flac'))
+        write(out, name, studio(own, name, groups) if own else groups, recipe.get('RATE_OUT', RATE), recipe.get('LONG', {}), recipe.get('FORM', 'flac'), recipe.get('LOOPS', ()), recipe.get('KBIT', 80))

@@ -43,14 +43,14 @@ export const talk=[
  }),
  ...caller('next',{
   ta1:['The treble next. | Good canter, stay straight.',{nshape:'treble',nelem:1},'combo'],
-  ta2:['What’s this double like? | Two strides. Pretty normal.',{nshape:'double',nelem:1,nin:2},'combo'],
+  ta2:['What’s this double like? | Two strides, pretty normal.',{nshape:'double',nelem:1,nin:2},'combo'],
   ta3:['Why’s everybody having this one down?',{nmost:true,nturn:[80,300],nfell:[3,40]},'most why!'],
-  ta4:['Water next. | Just keep going forward.',{nshape:'water'},'water'],
-  ta6:['{Nat} coming up. That’s been the hard one. | Yeah. Get this turn right.',{nmost:true,nfell:[4,40],nturn:[80,300]},'most stands!'],
+  ta4:['Then there’s the water. | Just keep going forward.',{nshape:'water'},'water'],
+  ta6:['{Nat} coming up, and that’s been the hard one. | Yeah, so get this turn right.',{nmost:true,nfell:[4,40],nturn:[80,300]},'most stands!'],
   ta7:['Round the end. {Left} jumps to finish.',{nturn:[60,300],is:f=>f.nline===f.left&&f.left!>1},'homeline']
  }),
  ...caller('turn',{
-  ta1:['Can you save time on this turn? | Half a second, maybe. Not worth it today.',{nturn:[90,300],nradius:[0,12],stage:'first'},'bend'],
+  ta1:['Can you save time on this turn? | Half a second, maybe, but it’s not worth it today.',{nturn:[90,300],nradius:[0,12],stage:'first'},'bend'],
   ta2:['Long turn now. | Yeah, let {him} breathe a bit.',{nturn:[90,300],to:[7,20]},'bend'],
  }),
  ...caller('pair',{
@@ -58,7 +58,7 @@ export const talk=[
   ta2:['Only {hage}, {horse}.',{hage:[7,8],tall:[150,170]},'hage'],
   ta3:['{Horse} is a mare. You’ve had a few of those. | Yeah. They know what they want.',{sex:'mare'},'sex mares!'],
   ta4:['And {he\'s} a stallion. | Yeah, well behaved though.',{sex:'stallion'},'sex stallion!'],
-  ta5:['{Last} was clear last time out. {LastCity}.',{lastClear:true},'last'],
+  ta5:['{Last} was clear last time out, in {lastCity}.',{lastClear:true},'last'],
   ta7:['They were eliminated in {lastCity}. | Yeah, so just a nice start today.',{lastOut:true},'last'],
   ta8:['{Rank:th} in the world. | Yeah, had a good season.',{rank:[8,40],form:'up'},'rank belong!'],
  }),
@@ -82,7 +82,7 @@ export const talk=[
   tj2:['Is that good enough? {LeadT}.',{stage:'jumpoff',togo:[1,20],leadClear:true},'lead']
  }),
  ...caller('course',{
-  ta1:['You walked it this morning. What did you think? | It’s big. Bigger than it looks from here.',{stage:'first',gone:[0,8],tall:[145,170]},'walked!'],
+  ta1:['You walked it this morning. What did you think? | It’s big, bigger than it looks from here.',{stage:'first',gone:[0,8],tall:[145,170]},'walked!'],
   ta2:['Where’s the first problem out there? | Three, four, round there. That’s when they start to get quick.',{stage:'first',gone:[0,14]},'question!'],
   ta3:['{Doubles} doubles. That’s a lot, isn’t it? | It is.',{stage:'first',doubles:[4,8]},'combos!'],
   ta5:['And the water? | It’s at {water}. They’ll have to get the canter back after it.',{stage:'first',water:[2,20],gone:[0,12]},'waterat!'],
@@ -94,10 +94,10 @@ export const talk=[
   ta3:['I’d have this horse. | You say that every week.',{...clean,balanced:true,since:[6,18],rubs:0},'buy!']
  }),
  ...caller('sum',{
-  ta1:['That looked good. | It was. Really good.',{clean:true,rubs:0,stage:'first'}],
+  ta1:['That looked good. | It was really good.',{clean:true,rubs:0,stage:'first'}],
   ta2:['Just the one rail. | Yeah, {railAt}. Shame.',{onlyRail:true,stage:'first'}],
   ta3:['{He} got away from {her} a bit, that time.',{faults:[12,70],stage:'first'}],
-  ta4:['{Under} seconds inside the time. | Yeah, big stride, this horse. That’ll help in the jump-off.',{clean:true,under:[8,40],stage:'first'},'endtime'],
+  ta4:['{Under} seconds inside the time. | Yeah, big stride, this horse, that’ll help in the jump-off.',{clean:true,under:[8,40],stage:'first'},'endtime'],
   ta5:['Hard to watch, that. | Yeah. Brought {him} home, though.',{time:[1,999],faults:[16,70],stage:'first'}],
   ta7:['No rails, just the time. | Yeah, just missed it.',{timeOnly:true,stage:'first'}],
   tj1:['Is that good enough? | It might be, you know.',{stage:'jumpoff',clean:true,leads:true,togo:[1,20]}],
