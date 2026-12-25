@@ -2,6 +2,7 @@
 // the reins, and the one who waits cannot reach in.
 import assert from 'node:assert/strict'
 import {Input,defaults} from '../../web/controls'
+import {input as barn} from '../../web/yard/barn/input'
 import type {Saddle} from '../../web/ride/body'
 type Pad={id:string,index:number,connected:boolean,axes:number[],buttons:{pressed:boolean,value:number}[]}
 const pad=(index:number,id:string):Pad=>({id,index,connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))})
@@ -36,5 +37,9 @@ const poll=(i:Input,ride=true)=>{now+=16;i.poll(ride,.016)},turn=(i:Input)=>i.re
 }
 {// Alone he changes from the keys to the controller in the middle of a ride, as ever.
  const [a]=pads=[pad(0,'Xbox')],i=hands();poll(i);i.press('right',true,false,now);i.press('right',false,false,now+9);down(a!,0);poll(i);assert.equal(i.device,'pad');assert.equal(i.motor,0);assert.ok(i.held.has('jump'))
+}
+{// In the barn the hand follows whichever of the two is moved.
+ const [a,b]=pads=[pad(0,'Xbox'),pad(1,'DualSense')],none={addEventListener(){},style:{touchAction:''}},i=barn(none as never);b!.axes[0]=1;i.step(.1);assert.ok(i.hand.x>.1&&i.by==='pad')
+ b!.axes[0]=0;i.step(.1);const x=i.hand.x;a!.axes[0]=-1;i.step(.1);assert.ok(i.hand.x<x)
 }
 console.log('Whoever rides has the reins')
