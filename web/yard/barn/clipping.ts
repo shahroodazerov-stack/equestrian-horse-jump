@@ -41,10 +41,11 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   from.lerp(V(-.55,1.42,side*3.25),e);to.lerp(V(.12,1.02,0),e)
   return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(44,43,e),open:mix(.010,.006,e),bright:feel.bright}
  }
+ const inside=V(),back=new T.Matrix4(),keep=(p:T.Vector3)=>{inside.copy(p).applyMatrix4(back.copy(root).invert());if(inside.z*side<.62&&inside.x>-1.2&&inside.x<.95){inside.z=side*.62;p.copy(inside).applyMatrix4(root)}}
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;stamp++;if(s.over)s.over+=dt;root.makeRotationY(heading).setPosition(place)
   if(s.goal){s.along+=(s.goal[0]-s.along)*Math.min(1,dt*2.4);s.bent+=(s.goal[1]-s.bent)*Math.min(1,dt*2.4);if(Math.abs(s.goal[0]-s.along)+Math.abs(s.goal[1]-s.bent)<.03)s.goal=undefined}
-  lens=head.see(dt,view(),{hand:s.near2>.05?spot:undefined,mind:s.near2,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
+  lens=head.see(dt,view(),{hand:s.near2>.05?spot:undefined,mind:s.near2,still});head.close(dt,lens,{hand:s.near2>.03?spot:undefined,by:s.over||s.fear>.1?0:s.near2*mix(.75,1,s.press),near:.74,fov:46,still,keep});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on&&!s.over?body.hit(ray.ray,stamp):undefined;s.region=now?.region??'';s.near2+=((now?1:0)-s.near2)*Math.min(1,dt*3)
   if(h.on&&!s.over){
    if(Math.abs(h.x)>.74){s.goal=undefined;s.along=clip(s.along+side*Math.sign(h.x)*dt*.95*(Math.abs(h.x)-.74)/.26,-.80,s.fear>0?1.1:.90)}

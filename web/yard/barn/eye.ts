@@ -30,7 +30,7 @@ export function eye(seed=1){
   // coat under the pointer stays the same one and only comes nearer. It follows a
   // middle that does not stir as long as the strokes are short. `by` 0 to 1 is how
   // much of it is wanted, `keep` may push the eye back out of what it must not enter.
-  close(dt:number,lens:Lens,o:{hand?:T.Vector3,by:number,near:number,fov?:number,still?:boolean,keep?:(p:T.Vector3)=>void}):Lens{
+  close(dt:number,lens:Lens,o:{hand?:T.Vector3,by:number,near:number,fov?:number,turns?:number,still?:boolean,keep?:(p:T.Vector3)=>void}):Lens{
    const {hand}=o,calm=o.still??steady(),want=hand?o.by:0,w=feel.swift*(calm?.6:1);lean.by+=(want-lean.by)*(1-exp(-dt*(want>lean.by?1.5:.55)))
    if(hand){
     if(!lean.known||lean.by<.02){lean.at.copy(hand);lean.known=true}
@@ -39,7 +39,7 @@ export function eye(seed=1){
    if(!lean.known)return lens
    const d=lean.d.subVectors(lean.at,lens.from),far=d.length(),before=hand?hand.distanceTo(lens.from):0;lean.goal.copy(d).multiplyScalar(max(0,far-o.near)/max(far,1e-3)*lean.by);follow(lean.off,lean.v,lean.goal,w,dt)
    // The look comes round a little too, square to the way one looks.
-   ahead.subVectors(lens.to,lens.from);const long=ahead.length();ahead.divideScalar(long);lean.goal.copy(d).multiplyScalar(long/max(.3,d.dot(ahead))).addScaledVector(ahead,-long).clampLength(0,.6*long).multiplyScalar(feel.turns*lean.by);follow(lean.bend,lean.bv,lean.goal,w,dt)
+   ahead.subVectors(lens.to,lens.from);const long=ahead.length();ahead.divideScalar(long);lean.goal.copy(d).multiplyScalar(long/max(.3,d.dot(ahead))).addScaledVector(ahead,-long).clampLength(0,.6*long).multiplyScalar((o.turns??feel.turns)*lean.by);follow(lean.bend,lean.bv,lean.goal,w,dt)
    lens.from.add(lean.off);if(o.keep){was.copy(lens.from);o.keep(lens.from);lens.to.add(was.subVectors(lens.from,was))}lens.to.add(lean.off).add(lean.bend)
    if(o.fov)lens.fov=mix(lens.fov,o.fov,lean.by)
    if(hand&&lens.focus)lens.focus=max(.2,lens.focus+hand.distanceTo(lens.from)-before);return lens

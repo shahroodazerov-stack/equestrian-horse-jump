@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {ease,type Wish} from '../loose'
-import {ropeHands} from '../barn/rope-hands'
+import {fist,ropeHands} from '../barn/rope-hands'
 import {gait,halt,walk as steps,type Track} from '../barn/gait'
 import {ticking,type Hand} from '../barn/input'
 import type {Lens} from '../barn/stage'
@@ -62,7 +62,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
  // --- Hands, rope and headcollar ---
  const world=h.sc,camera=new T.PerspectiveCamera(),hands=ropeHands(world,camera),hand=hands.frame,snap=thing('snap'),rope=lay(world);snap.matrixAutoUpdate=false;world.add(snap);hands.show(true)
  {const c=thing('collar',o.collar as never);c.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(c)}
- const ring=V(),palm=V(),lag=V(),swing=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),lens:Lens={from:V(),to:V(),fov:54,open:.012}
+ const ring=V(),palm=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),lens:Lens={from:V(),to:V(),fov:54,open:.012}
  let pose:ReturnType<typeof h.pose>|undefined
  const thing_=V(),nose=V(),noseAt=()=>nose.copy(l.lips).applyMatrix4(pose!.face).applyMatrix4(pose!.root)
  function wish():Wish{
@@ -153,14 +153,14 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
  function hold(){
   camera.position.copy(lens.from);camera.fov=lens.fov;camera.lookAt(lens.to);camera.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(camera.quaternion),k=ease(s.film)
-  palm.copy(lens.from).add(cam(mix(.16,.06,k),mix(-.215,-.30,k)+.006*sin(s.sway*2),mix(-.60,-.62,k)))
+  palm.copy(lens.from).add(cam(mix(fist[0],.06,k),mix(fist[1],-.30,k)+.006*sin(s.sway*2),mix(fist[2],-.62,k)))
   const far=ring.distanceTo(palm),long=mix(feel.rope,2.1,k);if(far>long)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-long))
   const to=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(to,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
   basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.t,s.tight,0,s.sway)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
   const pull=p.subVectors(at(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull)
   snap.matrix.compose(ring.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
-  lag.lerp(palm,.2);swing.subVectors(lag,palm).multiplyScalar(2);if(swing.length()>.5)swing.set(0,0,0)
+  const swing=hands.swing(s.t,ring,palm)
   const start=ring.clone().addScaledVector(pull,.014+.088),d=start.distanceTo(palm);rope.set(start,at(.004,.056,-.006),at(.004,-.030,-.006),d*mix(1.12,1.002,ease(s.tight)),swing.add(V(.05,0,.02)),spare_)
  }
  return {

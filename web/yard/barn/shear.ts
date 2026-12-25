@@ -109,8 +109,12 @@ function dressed(material:Loose['material']):Taught{
     // Chalk lies on the tips of the long hair and leaves with it. White on a dark horse and
     // blue on a light one.
     if(winter_.y>.001){float d_=toLine(winter_.z,R.xy);float raw_=length(vec2(dFdx(d_),dFdy(d_)))/max(1e-6,.72*px),g_=clamp(raw_,.4,2.);
-     float line_=smoothstep(.0105,.0040,abs(d_/g_+.005*cloudB+.004*(l_.a-.5)))*(1.-smoothstep(1.10,1.13,R.x))*(1.-smoothstep(1.7,2.5,raw_));
-     float dust_=line_*winter_.y*long_*(1.-.8*last_)*smoothstep(.12,.50,lock_+.24*cloudC+.15*cloudB);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.70,.70,.66),vec3(.040,.075,.185),smoothstep(.16,.24,v_)),dust_*.86);}
+     // A stick that is drawn over hair: it catches on the tips of the locks and jumps the
+     // hollows between them, now and then the hand presses less, and dust falls beside it.
+     float off_c=abs(d_/g_+.0045*cloudB+.0035*(l_.a-.5)+.0012*comb_),holds_c=(1.-smoothstep(1.10,1.13,R.x))*(1.-smoothstep(1.7,2.5,raw_))*winter_.y*long_*(1.-.8*last_);
+     float line_=smoothstep(.0056,.0020,off_c),press_=clamp(.62+.42*sin(R.x*31.+4.*cloudB)*sin(R.y*23.+2.)+.35*cloudC,.12,1.),skips_=smoothstep(.40,.62,lock_+.34*cloudC+.30*comb_-.22*(1.-press_));
+     float dust_=holds_c*(line_*skips_*press_*(.70+.75*comb_*close_)+.16*smoothstep(.017,.003,off_c)*smoothstep(.42,.78,lock_+.35*comb_+.25*cloudC));
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.56,.55,.51),vec3(.040,.075,.185),smoothstep(.16,.24,v_)),clamp(dust_,0.,.78));}
     hideDye=diffuseColor.rgb;
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
    if(winter_.w>.5)roughnessFactor=clamp(mix(roughnessFactor+.10,.92,step_),.2,1.);
