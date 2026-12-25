@@ -48,7 +48,7 @@ const pairs:readonly (readonly [Own,Own])[]=[
 const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
 // Where the rein enters the fist: along the neck, over the crest, beside it. Both fists stand just before the withers with a
 // hand's width between them, as every trainer tells him.
-const REST={ahead:.43,up:.052,out:.088,wide:.008} // wide: so much more on the flat. The rein goes straight past the neck then and need not go round it
+const REST={ahead:.40,up:.062,out:.092,wide:.030} // wide: so much more on the flat. The rein goes straight past the neck then and need not go round it
 const FENCE={ahead:.230,up:-.050}               // how far it goes along the crest over a fence, and how much lower beside it
 // In the frame of a hand, thumb side up: which way the rein lies in the fist, and how far it leans in by itself.
 const LEAN=25.9
@@ -169,6 +169,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
   {const edge=Math.atan(.90*Math.tan(lens.half)*16/9),beside=()=>{const v=place(x);return soft_(Math.atan2(side*(v.z-lens.z),max(.1,v.x-lens.x))-edge-.02)};if(!calm)x+=.055*Math.tanh(beside()/.07);const v=place(x),d=max(.1,v.x-lens.x),lack=beside()*(d+(v.z-lens.z)**2/d),in_=.075*Math.tanh(lack/.075);out-=in_;up+=.10*in_}
+  // While the other one is at the neck he leans down to it, and the hand with both reins goes on a little, or he loses sight of it.
+  x+=.05*both
   const at=place(x).clone();back.copy(neckM).invert()
   // The hands stand above the mane. From a lens that is not above it they would seem to be beside it.
   at.z+=.012*Math.tanh(.18*(lens.z-at.z+side*out)/.012)*(1-crest)+.008*(1-crest)
