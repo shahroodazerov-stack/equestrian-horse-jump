@@ -177,6 +177,8 @@ export class Commentary{
  // Fences in a row that stayed up since three were asked for, -1 when nobody has asked.
  private kept=-1
  private halted=0
+ // The fence he stopped at, and the last one that anything happened at: some moments have none.
+ private stood=0;private near=0
  private on:Said['on']='enter'
  private gate=-1
  constructor(readonly tongue:Tongue,readonly course:Course,readonly sit:Situation,readonly seed:number,readonly memory:Memory=fresh()){
@@ -219,7 +221,7 @@ export class Commentary{
    this.f={...f,...blank,...(j?this.jumped(j):{at:label(this.course.g[again.gate]),num:this.course.g[again.gate].num}),look:again.kind,...(again.why?{why:again.why}:{})}
    this.pick({again:9},(to-this.now)/rate)
    this.plan('after',length,step=>step===0?{board:6,sum:4,...learnt}:{board:4,place:1.5},Math.max(to,this.busy+30),f)
-  }else this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7,...learnt}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
+  }else this.plan('after',length-(from-this.now)/rate,step=>this.base.duo?step?{board:4,sum:4}:{board:9}:step===0?{sum:7,...learnt}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
   this.memory.clock+=(Math.max(this.now,this.busy)-this.zero)/rate+4
  }
  private plan(on:Said['on'],length:number,weigh:(step:number)=>Weights,from=-length*rate,f?:Facts){
@@ -248,6 +250,7 @@ export class Commentary{
   while(this.think<=to){const t=this.think;this.think=Infinity;this.now=t;this.ponder()}
  }
  private take_(m:Moment){
+  if(m.gate>0)this.near=m.gate
   this.last=m;const t=m.tick
   switch(m.kind){
    case 'start':this.began=t;this.lift=t+this.ahead(-1,6.8)*rate;this.drop(t);if(this.busy>this.lift-.55*rate)this.hush(t);this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
@@ -268,7 +271,7 @@ export class Commentary{
    case 'judged':if(m.jump)this.judged.add(m.gate);break
    case 'clock':this.late=true;break
    case 'home':break
-   case 'stop':this.halted=t;this.jump=this.done_=undefined;this.open_=undefined;this.line=[];this.react('stop',m,30);break
+   case 'stop':this.halted=t;this.stood=m.gate;this.jump=this.done_=undefined;this.open_=undefined;this.line=[];this.react('stop',m,30);break
    case 'finish':case 'out':this.over=true;this.f=this.facts();this.react(m.kind==='finish'?'end':'out',m,m.kind==='finish'?6:34);break
    case 'broke':this.trots++;this.react('broke',m,14);break
    default:if(later.has(m.kind))this.react(m.kind as Group,m,14)
@@ -402,8 +405,10 @@ export class Commentary{
   if(this.airs.length>2){f.least=Math.min(...this.airs);f.spread=Math.max(...this.airs)-f.least}
   f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak;if(this.kept>=0)f.kept=this.kept
   const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
-  const next=this.over?undefined:this.all.find(w=>w.i>(j&&!this.halted?j.gate:m.gate-1)),halted=!!this.halted
-  if(halted)f.halted=true
+  const halted=!!this.halted,from=halted?this.stood:j?j.gate+1:this.near,at=this.all.find(w=>w.i>=from)
+  // After a stop inside a combination it is the first part again.
+  const next=this.over?undefined:halted&&at&&at.part>1?this.all.find(w=>w.num===at.num):at
+  if(halted){f.halted=true;if(at&&at.part>1)f.stood=at.part}
   f.left=next?this.all.filter(w=>w.i>=next.i).length:0;f.done=this.all.length-f.left
   if(j&&!halted)Object.assign(f,this.jumped(j),{ago:(t-j.land)/rate})
   if(j&&!halted&&j.part>1&&j.part===j.parts){const n=parseInt(j.label);f.combo=!this.rails.some(q=>parseInt(q.label)===n)}

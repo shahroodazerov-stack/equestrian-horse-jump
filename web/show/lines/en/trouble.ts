@@ -324,7 +324,7 @@ export const trouble=[
   a13:['{Horse} puts the brakes on.'],a14:['No jump there. {Faults} faults.'],a15:['Stopped.'],a16:['No. {He} has stopped.']
  }),
  ...caller('back',{
-  a1:['{Last} comes round again.',{stops:1}],a2:['And the clock’s still running.',{stops:1}],a3:['Back to {nat}. {Faults} faults already.',{stops:1}],a4:['They have to go back to the first part of the combination.',{stops:1,nelem:1,nshape:['double','treble']}],a5:['One more stop and that’s it.',{stops:1}],a6:['Second try at {nat}.',{stops:1}],a7:['So, round again.',{stops:1}],a8:['Four for the stop, and it’s costing time as well.',{stops:1,faults:4}]
+  a1:['{Last} comes round again.',{stops:1}],a2:['And the clock’s still running.',{stops:1}],a3:['Back to {nat}. {Faults} faults already.',{stops:1}],a4:['They have to go back to the first part of the combination.',{stops:1,stood:[2,3]}],a5:['One more stop and that’s it.',{stops:1}],a6:['Second try at {nat}.',{stops:1}],a7:['So, round again.',{stops:1}],a8:['Four for the stop, and it’s costing time as well.',{stops:1,faults:4}]
  }),
  ...expert('back',{
   b1:['Just come straight back round, leg on.',{stops:1}],b2:['Get a proper canter first and don’t turn in too short.',{stops:1}],b3:['Give {him} a good ride to it this time.',{stops:1}],b4:['Take a second, then go again.',{stops:1}],b5:['Come on, leg, and keep it on.',{stops:1}],b6:['{He\'ll} jump it this time, I think.',{stops:1}]

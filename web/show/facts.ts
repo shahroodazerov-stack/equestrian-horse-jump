@@ -64,7 +64,7 @@ export type Facts={
  // The next fence. `to` is seconds until he takes off, `nturn` the degrees of
  // the turn before it, `ndist` how the distance rides, `nline` how many efforts
  // follow each other from there.
- nat?:string,nnum?:number,nkind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',nshape?:Shape,nhand?:'left'|'right',nturn?:number,nradius?:number,nwalk?:number,nrel?:boolean,ndist?:'long'|'short'|'fair',nfell?:number,nhigh?:number,nlast?:boolean,nline?:number,nwide?:number,nelem?:number,to?:number,nmost?:boolean,nprev?:boolean,nrow?:number,nusual?:number
+ stood?:number,duo?:1|2,lone?:boolean,nat?:string,nnum?:number,nkind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',nshape?:Shape,nhand?:'left'|'right',nturn?:number,nradius?:number,nwalk?:number,nrel?:boolean,ndist?:'long'|'short'|'fair',nfell?:number,nhigh?:number,nlast?:boolean,nline?:number,nwide?:number,nelem?:number,to?:number,nmost?:boolean,nprev?:boolean,nrow?:number,nusual?:number
  // Strides inside the next combination, and what follows on the same line after
  // the next fence: its shape, its number, the strides to it and how they ride.
  nin?:number,nin2?:number,tshape?:Shape,tnum?:number,twalk?:number,tdist?:'long'|'short'|'fair'
@@ -104,7 +104,8 @@ export type Way={i:number,label:string,num:number,part:number,parts:number,kind:
  // in degrees to the right, its tightest radius, and metres along the track.
  room:number,walked:number,turn:number,radius:number,along:number,rel:boolean,dist:'long'|'short'|'fair',line:number}
 // Everybody but the player is called by the family name.
-export const family=(n:string)=>n.split(' ').slice(1).join(' ')||n
+// A name that ends in a number is one that nobody has changed yet: "Rider 1".
+export const family=(n:string)=>/ \d+$/.test(n)?n:n.split(' ').slice(1).join(' ')||n
 const deg=180/Math.PI,joined=(w:Way)=>w.rel&&w.walked<8
 export function ways(c:Course):Way[]{
  const at=[0];for(let k=1;k<c.route.length;k++)at[k]=at[k-1]+len(c.route[k-1],c.route[k])
@@ -187,6 +188,7 @@ export function pairFacts(s:Situation):Facts{
  const {show,rider,horse}=s,cls=s.class,f:Facts={venue:show.venue,city:show.city,land:show.country,indoor:show.indoor,sand:show.sand,light:show.light,sky:show.weather,level:show.level,
   cls:classOf(cls.name),event:cls.kind,part:cls.part,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:family(rider.name),horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
  if(s.learner)f.learner=true
+ if(s.duo){f.duo=s.duo;if(s.duo>1)f.lone=!!s.went.at(-1)?.out}
  if(rider.nation&&show.nation)f.home=rider.nation===show.nation
  if(rider.champion!==undefined)f.champion=rider.champion
  if(rider.form!==undefined)f.form=rider.form>=5?'up':rider.form<=-5?'down':undefined
