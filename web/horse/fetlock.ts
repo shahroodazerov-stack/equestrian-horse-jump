@@ -55,7 +55,7 @@ export function lying(o:Step){
   // the first foot up again after a twentieth of a second, and then the second has most of it.
   const old=o.core<22,far=!leading?old?.36:.72:old?1.22:o.core<25?1.10:.80,go=Math.max(3.5,speed)
   u=(o.since-(leading&&!old?.026:0))*go/far
-  most=(leading?old?.62:.52:old?.36:.70)*o.fall*(1+.12*o.soft)
+  most=(leading?old?.62:.50:old?.36:o.core<25?.70:.58)*o.fall*(1+.12*o.soft)
  }else{
   // Where the core puts it down and takes it up again: the length of the contact lies about home.
   const reach=Math.max(.30,Math.min(1.40,o.stride*o.duty))

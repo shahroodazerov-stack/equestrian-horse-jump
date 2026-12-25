@@ -15,6 +15,7 @@
 //        every stride, and the horse pushes himself round it.
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
+import {holds,since as strides} from '../jump/landing'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
@@ -47,9 +48,12 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  // The neck shows it best: a hand higher in front of the rider, the nose in, both ears on the rail.
  m.neck+=.185*up;m.head-=.115*up;m.up+=.008*up;m.crest+=.012*up;m.ears[0]+=.6*up;m.ears[1]+=.6*up;m.nostril+=.25*down;m.flag+=.15*down;m.bounce-=.10*down
 }
-// t is counted from the first forefoot.
-export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number){
- if(study.off||version<22||!(t>=0&&t<1.3))return
+// t is counted from the first forefoot, below nought in the air. h is the fence he jumps or has just jumped,
+// propped whether the picture sets his forelegs straight (jump/landing.ts); it does not in the country.
+export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,propped=true){
+ if(study.off||version<22||!(t>-.1&&t<1.3))return
+ if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
+ if(t<0)return
  const {empty}=effort(s,h,version),big=(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3)),soft=1+.55*empty
  const give=big*soft*bell(t,.085,.015,.20*soft),hind=big*soft*bell(t-.27,.10,.03,.24*soft),toss=big*bell(t-.01,.11,.02,.17),fall=big*soft*bell(t-.20,.15,.03,.30*soft)
  m.up-=.032*give;m.pitch-=.018*give;m.chest-=.020*give
