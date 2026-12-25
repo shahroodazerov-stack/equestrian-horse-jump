@@ -105,5 +105,5 @@ const settle=()=>new Promise(r=>setImmediate(r)),to=(t:number)=>{clock=t;for(con
 }
 globalThis.setTimeout=wall
 // The game is not packed while a piece has nobody in the credits.
-{const {readdirSync}=await import('node:fs'),{default:credit}=await import('../../tools/music/credits.mjs' as string);for(const f of readdirSync('public/sound/music'))if(!credit('sound/music/'+f))throw Error('Nobody stands in tools/music/credits.mjs for '+f)}
+{const {default:credit}=await import('../../tools/music/credits.mjs' as string);for(const f of readdirSync(at))if(!credit('sound/music/'+f))throw Error('Nobody stands in tools/music/credits.mjs for '+f)}
 console.log(`Music: ${names.length} pieces, ${(bytes/1e6).toFixed(2)} MB, ${full.length} pictures of the ceremony end on their chord.`)
