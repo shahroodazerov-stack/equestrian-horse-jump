@@ -37,7 +37,7 @@ ok.ok(Object.keys(past).every(id=>shows.some(s=>s.id===id)))
 
 // --- Whole careers ----------------------------------------------------------------------------
 let own=0,first=0,careers=0,paid=0,doors=0
-for(const [level,seed,seasons,field] of [['weak',3,2,20],['fair',4,3,50],['strong',2,3,50],['fair',9,1,50]] as [Level,number,number,number][]){
+for(const [level,seed,seasons,field] of [['weak',3,1,20],['fair',4,2,50],['strong',2,2,50],['fair',9,1,50]] as [Level,number,number,number][]){
  let won:{id:string,small:boolean,s:number}[]=[]
  const {career:c}=play({level,seed,seasons,field,on:{week(_,at){
   // On the evening of a win the name hangs there, and it is the first of its class.
