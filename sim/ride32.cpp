@@ -119,6 +119,7 @@ struct World{
  float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow,slipDue,slipAt,slipFar;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
  int chosen,rubbed,looked,ducked,duckWhy,landLead,slipFoot,emptied,prompted;
+ float asks;                   // how far he has folded over this fence by his own will, 0 to 1
  int bends;                    // the word for a change came from a bend, not from the rider
  float brakes,braked;          // metres a second that the landing still takes from him in the country, and since when
  int pair,pairLast;float pairAt,pairSays; // which legs of the help have spoken in this stride, since when, and how much each says
@@ -648,7 +649,7 @@ void launch(int i,float off,float align,float will,int why){
  const float half=1-tune.halfHeart*ease(.28f,0,will);
  // Whoever folds before he goes lies on the shoulders that have to come up, and a hand that
  // still holds keeps the head from going out.
- w.tight=settings[36]>0&&!helps(1)&&!helps(2)?ease(.50f,.95f,w.took):0;w.along=0;w.ahead=helps(2)?.06f:clamp((w.sat-.30f)/.6f);w.behind=w.heavyFore=w.heavyHind=0;
+ w.tight=settings[36]>0&&!helps(1)&&!helps(2)?ease(.50f,.95f,w.took):0;w.along=w.asks=0;w.ahead=helps(2)?.06f:clamp((w.sat-.30f)/.6f);w.behind=w.heavyFore=w.heavyHind=0;
  const float can=thrust()*half*a.worth*(1-tune.foldEarly*w.ahead-(helps(1)?0:.05f*w.took))+vault(s.speed);
  const float least=usual(g)-.16f+.25f*own;
  w.base=s.ground;w.slope=slope();
@@ -1225,11 +1226,13 @@ void fold(){
  const bool own=!helps(2),rein=!helps(1);const float x=s.air;Report&r=w.report[w.slot];
  const float took=rein?w.took:0;
  if(own)w.along=max(w.along,w.man.ahead);
+ if(own)w.asks=max(w.asks,input.lateral);
  if(own&&x<.8f)w.behind=max(w.behind,clamp((-w.man.ahead-tune.leftFree)/tune.leftFar));
  w.drops=max(w.drops,w.man.thump);
  const float mouth=clamp(max(took*ease(0,.15f,x),own?(w.man.hang-15)/170:0)),soon=own&&x>.3f?clamp(w.drops/1.8f):0;
  // Off a drop he does right who stays behind. Anywhere else a back that nobody frees stays flat.
- const bool falls=fallAt[w.active]>.3f,sat=own&&!falls&&x>.3f&&w.along<=.03f,with=own&&(falls||w.along>.03f)&&w.behind<.12f&&w.ahead<.12f&&took<.12f&&w.tight<=0;
+ // Who folds and is thrown back all the same did not sit there: that costs by how far he hangs behind.
+ const bool falls=fallAt[w.active]>.3f,sat=own&&!falls&&x>.3f&&w.along<=.03f&&w.asks<.3f,with=own&&(falls||w.along>.03f)&&w.behind<.12f&&w.ahead<.12f&&took<.12f&&w.tight<=0;
  w.heavyHind=follow(w.heavyHind,with?-tune.foldRight:.06f*w.tight+tune.foldLate*max(w.behind,sat?.5f:0.f)+.13f*soon,1.1f);
  w.heavyFore=follow(w.heavyFore,with?-tune.foldRight:.03f*w.tight+.12f*took+.05f*w.behind+.05f*w.ahead,1.1f);
  s.together=min(s.together,ease(.55f,.12f,max(own?w.behind:0.f,mouth)));
