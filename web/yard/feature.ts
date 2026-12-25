@@ -29,6 +29,7 @@ import './pages/last-round'
 import './pages/bucket'
 import './pages/clip'
 import './pages/loose'
+import './pages/snow'
 import './pages/monday'
 
 // The yard has no season of its own to ask for, so it counts the years behind it.
