@@ -19,9 +19,21 @@ const clean=()=>{if(!none){none=new T.DataTexture(new Uint8Array([0,0,0,0]),1,1,
 let painted:T.DataTexture|undefined
 function locked(){
  if(painted)return painted
+ const {n,data}=paint(2300,.34)
+ painted=new T.DataTexture(data,n,n,T.RGBAFormat);painted.wrapS=painted.wrapT=T.RepeatWrapping;painted.magFilter=T.LinearFilter;painted.minFilter=T.LinearMipmapLinearFilter;painted.generateMipmaps=true;painted.anisotropy=4;painted.needsUpdate=true
+ return painted
+}
+// The same locks lying across each other every way, light and dark only: hair on the floor.
+export function felted(){
+ const {n,data}=paint(2100,PI_);for(let k=0;k<n*n;k++){const v=Math.min(255,255*(.30+.62*data[4*k]/255)*(.80+.40*data[4*k+1]/255)*(.84+.30*data[4*k+3]/255));data[4*k]=data[4*k+1]=data[4*k+2]=v;data[4*k+3]=255}
+ const map=new T.DataTexture(data,n,n,T.RGBAFormat);map.wrapS=map.wrapT=T.RepeatWrapping;map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true
+ return map
+}
+const PI_=Math.PI
+function paint(locks:number,wild:number){
  const n=512,data=new Uint8Array(n*n*4),high=new Float32Array(n*n).fill(-1),r=rand(6113)
- for(let q=0;q<2300;q++){
-  const x0=r()*n,y0=r()*n,long=52+78*r()*r()+16*r(),half=5.5+8.5*r(),turn=(r()+r()-1)*.34,bend=(r()-.5)*26,own=r(),lift=.30*r(),hairs=Array.from({length:24},()=>[.60+.40*Math.sqrt(r()),r()]),c=Math.cos(turn),s=Math.sin(turn)
+ for(let q=0;q<locks;q++){
+  const x0=r()*n,y0=r()*n,long=52+78*r()*r()+16*r(),half=5.5+8.5*r(),turn=(r()+r()-1)*wild,bend=(r()-.5)*26,own=r(),lift=.30*r(),hairs=Array.from({length:24},()=>[.60+.40*Math.sqrt(r()),r()]),c=Math.cos(turn),s=Math.sin(turn)
   for(let a=0;a<long;a+=.7){
    const u=a/long,w=half*(.62+.38*Math.sin(Math.PI*Math.min(1,u*1.5+.12)))*(1-.55*u*u)
    for(let b=-w;b<=w;b+=.7){
@@ -31,8 +43,7 @@ function locked(){
    }
   }
  }
- painted=new T.DataTexture(data,n,n,T.RGBAFormat);painted.wrapS=painted.wrapT=T.RepeatWrapping;painted.magFilter=T.LinearFilter;painted.minFilter=T.LinearMipmapLinearFilter;painted.generateMipmaps=true;painted.anisotropy=4;painted.needsUpdate=true
- return painted
+ return {n,data}
 }
 const smooth_=(a:number,b:number,x:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)}
 // winter: how long the coat is in metres, how strong the chalk is, which style, and 1 while it is on.

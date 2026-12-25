@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
 import {grip} from './grip'
-import {blade} from './shear'
+import {blade,felted} from './shear'
 
 const {PI,sin,cos}=Math
 // Off the horse it is the colour of the winter coat: dull, and lighter than the horse looks if it is a dark one.
@@ -60,8 +60,28 @@ function locks(r:()=>number,hairs=58){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(f);return g
 }
 export type Fallen=ReturnType<typeof fallen>
-export function fallen(world:T.Object3D,hair:T.Color,most=1000){
- const r=rand(1213),g=locks(r),m=new T.MeshStandardMaterial({color:shorn(hair),roughness:.95,vertexColors:true,side:T.DoubleSide}),o=new T.InstancedMesh(g,m,most),at=Array.from({length:most},()=>({p:V(),v:V(),turn:V(),spin:V(),size:1,state:0})),piles=new Map<string,number>(),mat=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),s=V()
+// What has fallen a while ago is a soft heap: a cloth of felt with a hill wherever locks have
+// landed, and the last ones lie loosely on top of it.
+const cell=.05,side_=56
+function heap(world:T.Object3D,hair:T.Color,middle:T.Vector3){
+ const n=side_+1,g=new T.PlaneGeometry(side_*cell,side_*cell,side_,side_).rotateX(-PI/2),map=felted(),m=new T.MeshStandardMaterial({color:hair.clone().multiplyScalar(1.45),roughness:1,map,bumpMap:map,bumpScale:3}),o=new T.Mesh(g,m),at=g.attributes.position as T.BufferAttribute,high=new Float32Array(n*n),r=rand(91),lump=Float32Array.from({length:n*n},r);let dirty=false
+ const lies=(k:number)=>high[k]*(.35+1.1*lump[k])-.013       // thin places are bare floor, so its edge is torn
+ const uv=g.attributes.uv as T.BufferAttribute;for(let i=0;i<n*n;i++){uv.setXY(i,at.getX(i)*2.6,at.getZ(i)*2.6);at.setY(i,-.02);at.setX(i,at.getX(i)+(r()-.5)*.02);at.setZ(i,at.getZ(i)+(r()-.5)*.02)}
+ o.position.copy(middle);o.receiveShadow=o.castShadow=true;o.name='Heap of hair';o.visible=false;world.add(o)
+ const where=(x:number,z:number)=>[(x-middle.x)/cell+side_/2,(z-middle.z)/cell+side_/2]
+ return {
+  // How high it lies here, over the floor.
+  at(x:number,z:number){const [u,v]=where(x,z),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=n||j>=n?0:Math.max(0,lies(j*n+i))},
+  add(x:number,z:number,size:number){
+   const [u,v]=where(x,z);for(let j=Math.max(0,Math.floor(v-2));j<=Math.min(n-1,v+3);j++)for(let i=Math.max(0,Math.floor(u-2));i<=Math.min(n-1,u+3);i++){const d=(i-u)**2+(j-v)**2,k=j*n+i;high[k]=Math.min(.085,high[k]+.0050*size*Math.exp(-d*.62)*(1-high[k]/.10))}
+   dirty=true},
+  send(){if(!dirty)return;dirty=false;o.visible=true;for(let k=0;k<n*n;k++)at.setY(k,lies(k));at.needsUpdate=true;g.computeVertexNormals()},
+  dispose(){world.remove(o);g.dispose();m.dispose();map.dispose()}
+ }
+}
+export function fallen(world:T.Object3D,hair:T.Color,most=1000,middle=V()){
+ const felt=heap(world,shorn(hair),middle)
+ const r=rand(1213),g=locks(r),m=new T.MeshStandardMaterial({color:shorn(hair),roughness:.95,vertexColors:true,side:T.DoubleSide}),o=new T.InstancedMesh(g,m,most),at=Array.from({length:most},()=>({p:V(),v:V(),turn:V(),spin:V(),size:1,state:0})),mat=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),s=V()
  o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.name='Hair on the floor';o.count=0;world.add(o);let next=0,owed=0,live=0
  const write=(i:number)=>{const h=at[i];o.setMatrixAt(i,mat.compose(h.p,q.setFromEuler(e.set(h.turn.x,h.turn.y,h.turn.z)),s.setScalar(h.size)))}
  return {
@@ -79,13 +99,19 @@ export function fallen(world:T.Object3D,hair:T.Color,most=1000){
     const h=at[i];if(h.state!==1)continue
     // A lock is light: it falls no faster than a feather that is wet.
     live=1;const k=Math.exp(-dt*4.6);h.v.x*=k;h.v.z*=k;h.v.y=h.v.y*k-9.8*dt*.92;h.p.addScaledVector(h.v,dt);h.p.x+=.05*dt*sin(h.p.y*9+i);h.p.z+=.05*dt*cos(h.p.y*8+i*2);h.turn.addScaledVector(h.spin,dt)
-    const key=Math.round(h.p.x/.05)+','+Math.round(h.p.z/.05),high=floor+(piles.get(key)??0);if(h.p.y<=high){h.p.y=high;h.state=2;h.turn.set((r()-.5)*.5,h.turn.y,(r()-.5)*.5);piles.set(key,Math.min(.035,(piles.get(key)??0)+.0035))}
+    const high=floor+felt.at(h.p.x,h.p.z);if(h.p.y<=high){h.p.y=high;h.state=2;h.turn.set((r()-.5)*.5,h.turn.y,(r()-.5)*.5);felt.add(h.p.x,h.p.z,h.size)}
     write(i)
    }
-   o.instanceMatrix.needsUpdate=true
+   o.instanceMatrix.needsUpdate=true;felt.send()
   },
   // As if somebody had already clipped for an hour: for the picture at the end.
-  strew(middle:T.Vector3,wide:number,count:number){for(let i=0;i<count;i++){const h=at[next%most],a=2*PI*r(),d=wide*Math.sqrt(-Math.log(1-r()*.97))*(i%3?.42:.75);h.p.set(middle.x+cos(a)*d*1.5+(i%3-1)*.22,0,middle.z+sin(a)*d+(i%3-1)*.10);const key=Math.round(h.p.x/.05)+','+Math.round(h.p.z/.05);h.p.y=.004+(piles.get(key)??0);piles.set(key,Math.min(.035,(piles.get(key)??0)+.0035));h.turn.set((r()-.5)*.5,6*r(),(r()-.5)*.5);h.size=.9+1.1*r();h.state=2;next++;o.count=Math.min(most,Math.max(o.count,next));write((next-1)%most)}o.instanceMatrix.needsUpdate=true},
-  dispose(){world.remove(o);g.dispose();m.dispose();o.dispose()}
+  strew(middle:T.Vector3,wide:number,count:number){
+   for(let i=0;i<count*2;i++){
+    // It lies in drifts and not in a round spot, most of it under the belly.
+    const a=2*PI*r(),d=wide*Math.sqrt(-Math.log(1-r()*.97))*(i%3?.42:.80),x=middle.x+cos(a)*d*1.5+(i%3-1)*.26,z=middle.z+sin(a)*d*.8+(i%3-1)*.12+.07*sin(x*9);if(i%2){felt.add(middle.x+(x-middle.x)*.62,middle.z+(z-middle.z)*.62,.8);continue}
+    const h=at[next%most];h.p.set(x,.005+felt.at(x,z),z);h.turn.set((r()-.5)*.5,6*r(),(r()-.5)*.5);h.size=1.1+1.5*r();h.state=2;next++;o.count=Math.min(most,Math.max(o.count,next));write((next-1)%most)
+   }
+   o.instanceMatrix.needsUpdate=true;felt.send()},
+  dispose(){felt.dispose();world.remove(o);g.dispose();m.dispose();o.dispose()}
  }
 }
