@@ -217,7 +217,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const one=does.turn>0?1:-1,alone=clip(Math.abs(Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5))/.42-.12)*(1-flying)*(1-.6*clip(1.4*Math.abs(bend)))
    does.sway+=.095*one*alone;does.across+=.022*one*alone;does.elbow[one>0?1:0]+=.062*alone;does.elbow[one>0?0:1]-=.012*alone;does.hand[one>0?1:0][0]-=.045*alone;does.chest-=.05*alone;does.pelvis-=.03*alone
   }
-  if(does&&left_){does.pelvis+=left_.pelvis;does.chest+=left_.chest;does.head+=left_.head;does.stretch*=1-.8*left_.straight;for(const i of [0,1])does.grip[i]=mix(does.grip[i],.10,left_.open[i])}
+  if(does&&left_){does.pelvis+=left_.pelvis;does.chest+=left_.chest;does.head+=left_.head;does.stretch=Math.max(does.stretch*(1-.8*left_.straight),left_.long);for(const i of [0,1])does.grip[i]=mix(does.grip[i],.10,left_.open[i])}
   if(does){
    sit.pelvis+=does.pelvis;sit.chest+=does.chest;sit.ahead+=does.ahead;sit.lift+=does.lift;sit.head+=does.head;sit.give=clip(sit.give+(1-sit.give)*Math.max(does.give,.9*does.stretch))
    sit.slack*=1-does.stretch
@@ -450,7 +450,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The hand that lets the rein run comes back to him, and a little up and out.
    if(left_?.slip[j])grip.addScaledVector(starts[j].clone().sub(shoulder).normalize(),-left_.slip[j]).add(V(0,.12*left_.slip[j],.10*side*left_.slip[j]))
    // The elbow keeps a bend, so that it can give.
-   reach(shoulder,grip,(.560+.014*(own?.far??0))*armLength,.05+.11*ramp(aid?.behind??0,0,.25))
+   {const far=left_?ramp(left_.long,0,.6):0;reach(shoulder,grip,(.560+.014*(own?.far??0)+.014*far)*armLength,.05+.11*ramp(aid?.behind??0,0,.25)*(1-far))}
    // Elbows close to the body and in front of the hip.
    const guide=seat.clone().addScaledVector(lateral,(SZ+.030+.020*sit.give+behind.elbow[j]+wave_.elbow+.08*side*sight.chest+(does?.elbow[j]??0)+(bears?.elbow[j]??0))*side)
    // Since the hands are his own the elbow hangs from the shoulder and goes along with it, in a turn most of all.

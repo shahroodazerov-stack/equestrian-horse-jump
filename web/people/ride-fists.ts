@@ -148,7 +148,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   let x=(calm?REST.calm:REST.ahead)+(calm?.7:1)*FENCE.ahead*crest+h.ahead+.006*stray(1.7,0),up=mix(REST.up+h.up,FENCE.up+.6*h.up,crest)+.005*stray(1.13,2),out=(calm?REST.calmOut:REST.out)+h.out+.004*stray(.83,4)
   x+=wave*much-.020*waits-.045*take*(1-.8*crest)+.016*gives+.05*left-.62*lets-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
   up+=.10*lets-.036*outside*ground-.015*inside*ground-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
-  out+=.030*inside*(1-crest)+.030*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
+  out+=.25*lets+.030*inside*(1-crest)+.030*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
   x+=.085*grip.slide-.020*grip.helps-.030*long+.55*crawl-.020*spare+.020*strokes+.010*rub;up+=.008*grip.helps-.010*grip.slide-.4*crawl-.026*spare-.052*strokes;out-=.052*spare+.040*strokes
   // With both reins in it a hand stands over the middle of the crest.
   const both=q.gone[1-i]*(1-q.gone[i]);out=mix(out,.040,both);up=mix(up,.115,both)
@@ -156,7 +156,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const place=(x:number)=>p.set(x,CREST(x)+up,side*out).applyMatrix4(neckAt(q.coat,q.horse,x,neckM))
   // And not further than an arm goes when the neck comes up to meet him.
   const meets=(y:number)=>{const want=row(y);let a=.42,b=1.08;for(let k=0;k<14;k++){const m=.5*(a+b);if(below(place(m))>want)a=m;else b=m}return .5*(a+b)},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
-  {const near=meets(mix(calm?.84:.878+.01*take-.05*Math.tanh(Math.abs(lens.z)/.25),calm?.80:.86,crest)),most=max(near+.02,meets(mix(calm?.75:.86,calm?.69:.79,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const near=meets(.55*lets+mix(calm?.84:.878+.01*take-.05*Math.tanh(Math.abs(lens.z)/.25),calm?.80:.86,crest)),most=max(near+.02,meets(.75*lets+mix(calm?.75:.86,calm?.69:.79,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // Where the neck still stands beside the middle of the picture, with reduced motion most of all, because that lens does
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.

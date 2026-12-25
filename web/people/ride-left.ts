@@ -13,20 +13,21 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},ramp=(x:number,a:n
 type Way={hand:0|1,round:number,slip?:number,up?:readonly [number,number,number]}
 const ways:readonly Way[]=[
  {hand:1,round:1,slip:.15},              // Elena lets the rein go before the horse feels it
- {hand:0,round:.85,up:[.03,.30,.25]},    // Marcus throws the arm up
+ {hand:0,round:.85,up:[-.05,.30,.31]},    // Marcus throws the arm up
  {hand:0,round:.55,slip:.11},            // Marta is stiff and gives late and little
  {hand:1,round:1.1,slip:.20},            // Halvard gives it all away and stays calm
- {hand:1,round:.95,up:[.09,.33,.20]},    // Luana, higher
- {hand:0,round:.8,up:[-.02,.23,.22]}     // Valentin keeps the elbow bent
+ {hand:1,round:.95,up:[.02,.34,.26]},    // Luana, higher
+ {hand:0,round:.8,up:[-.07,.22,.29]}     // Valentin keeps the elbow bent
 ]
-export type Left={pelvis:number,chest:number,head:number,straight:number,slip:[number,number],open:[number,number],act?:Act}
+// long: how far both arms are pulled out, 1 all the way. straight: how far he has collected himself.
+export type Left={pelvis:number,chest:number,head:number,straight:number,long:number,slip:[number,number],open:[number,number],act?:Act}
 export function leftBehind(a:Aids,air:boolean,arc:number,who:number,blank:()=>Act):Left|undefined{
  const w=ways[who]??ways[0],b=clip(a.behind),far=clip(a.arms),since=air?0:max(0,a.since)
  if(b<.02&&far<.02)return undefined
  const lets=ramp(far,.28,.80),collects=air?0:ramp(since,.06,.42)
  // What of it is still gone after the landing: once and again he goes up the rein and closes his hand on it.
  const first=ramp(since,.14,.40),again=ramp(since,.46,.74),gone=air?1:1-.55*first-.45*again,opens=air?1:max((1-ramp(since,.02,.14)),bump(since,.14,.40),bump(since,.46,.74))
- const out:Left={pelvis:-.26*w.round*b*(1-collects)+.34*b*collects,chest:.30*w.round*b*(1-collects)+.50*b*collects,head:.14*b*(1-collects),straight:collects,slip:[0,0],open:[0,0]}
+ const out:Left={pelvis:-.50*w.round*b*(1-collects)+.34*b*collects,chest:.34*w.round*b*(1-collects)+.50*b*collects,head:-.16*b*(1-collects),straight:collects,long:1.2*far*(1-collects),slip:[0,0],open:[0,0]}
  if(w.slip){out.slip[w.hand]=w.slip*lets*gone;out.open[w.hand]=lets*opens}
  else if(w.up){
   // It is on its way down before the horse has landed, and at the rein again a fifth of a second after that.

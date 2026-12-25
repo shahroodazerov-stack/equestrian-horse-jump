@@ -83,7 +83,7 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
  strip.name='Rein bight';strip.frustumCulled=false
  const tangents=points.map(()=>V()),wides=points.map(()=>V()),bend=low?4:8
  const wide=V(),thin=V(),a=V(),b=V(),u=V(),v=V()
- const hull=new Int32Array(n+1),gap=new Float64Array(n+1)
+ const twist_=[0,1].map(()=>new Float64Array(n+1)),hull=new Int32Array(n+1),gap=new Float64Array(n+1)
  // own: under his own eyes a chain that falls onto the neck takes the place of the bow (web/people/ride-spare.ts).
  function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:{lay(a:T.Vector3,b:T.Vector3,points:readonly T.Vector3[],from:number,until:number):void,rest(points:readonly T.Vector3[],from:number,until:number):readonly T.Vector3[]}){
   if(!own)crest.fit()
@@ -154,12 +154,18 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
    const t=tangents[half];u.set(1,0,0).addScaledVector(t,-t.x).normalize()
    const twist=Math.atan2(v.crossVectors(wide,u).dot(t),wide.dot(u))
    if(!flat){for(let j=0;j<=half;j++)wides[end+step*j].applyAxisAngle(tangents[end+step*j],twist*ramp(j/half,.10,1));continue}
-   // On the neck it lies on its flat side, and where it goes round a bend its outer edge lies down first.
-   let turned=0
-   for(let j=0;j<=half;j++){
-    const i=end+step*j,t=tangents[i];if(j){u.crossVectors(flat[i],t).normalize();const w=wides[i],much=Math.atan2(v.crossVectors(w,u).dot(t),w.dot(u));turned+=Math.atan2(Math.sin(much-turned),Math.cos(much-turned))}
-    // Whichever of its two faces is nearer to the neck lies on it.
-    wides[i].applyAxisAngle(t,turned*ramp(j/half,.06,.55))
+   // On the neck it lies on its flat side: how far from what came down from the thumb that is, piece by piece.
+   let turned=0;const list=twist_[step>0?0:1]
+   for(let j=1;j<=half;j++){const i=end+step*j,t=tangents[i];u.crossVectors(flat[i],t).normalize();const w=wides[i],much=Math.atan2(v.crossVectors(w,u).dot(t),w.dot(u));turned+=Math.atan2(Math.sin(much-turned),Math.cos(much-turned));list[j]=turned}
+  }
+  if(flat){
+   // It falls over the finger to the front and comes back under it, so what was on top there lies down here, all along. The turn
+   // spreads out: leather twists over a hand's breadth and never in one place.
+   const near=half>>1
+   for(const [side,end,step] of [[0,0,1],[1,n,-1]] as const){
+    const list=twist_[side],off=-Math.PI*(2*Math.round((list[near]/Math.PI-1)/2)+1);list[0]=0;for(let j=1;j<=half;j++)list[j]=(list[j]+off)*ramp(j/half,.06,.55)
+    for(let r=0;r<(low?6:20);r++){let last=0;for(let j=1;j<half;j++){const own=list[j];list[j]=.25*last+.5*own+.25*list[j+1];last=own}}
+    for(let j=0;j<half+side;j++)wides[end+step*j].applyAxisAngle(tangents[end+step*j],list[j])
    }
   }
   for(let i=0;i<=n;i++){

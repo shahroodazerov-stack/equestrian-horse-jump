@@ -49,7 +49,7 @@ function netOf(horse:SkinnedMesh,mane:Object3D|undefined):Net{
  const out={at,bones,weights};known.set(g,out);return out
 }
 export type Spare=ReturnType<typeof spareRein>
-const PIECES=16,LONG=.300,THICK=.0035,TURNS=64,LAST=16,KEEP=.5,RUB=.4 // metres of leather between the two fists, and from the skin to the middle of the strap. How often it is let fall, the mean of how many of the last, how much of its way it goes on, and how it rubs
+const PIECES=16,LONG=.38,THICK=.0035,TURNS=64,LAST=16,KEEP=.5,RUB=.2 // metres of leather between the two fists, and from the skin to the middle of the strap. How often it is let fall, the mean of how many of the last, how much of its way it goes on, and how it rubs
 // hop: how far the middle of it is off the neck, metres. light: how little it weighs, 1 in the air. tilt: which way is down.
 export type Says={hop:number,light:number,aside:number}
 export function spareRein(horse:SkinnedMesh,mane?:Object3D){
