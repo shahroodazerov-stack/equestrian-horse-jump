@@ -1,5 +1,5 @@
 import {tr} from '../../../content/text'
-import {coursesAt,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
+import {coursesAt,firstHour,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
 import {byEase,landOf,trails} from '../../../content/country'
 import {Course} from '../../../content/courses'
 import {challenge} from '../../../content/pace'
@@ -21,8 +21,10 @@ import {app} from '../state'
 import {pick} from './brief'
 import '../../interface/stage.css'
 import '../../interface/place.css'
-// Day, evening or floodlights, as far as the place has them.
-const light=()=>hours(app.site).includes(app.hour)?app.hour:hours(app.site)[0]
+// Day, evening or floodlights, as far as the place has them. Each place opens in the light that
+// it is known for, until the player has turned the light himself. Then his holds everywhere.
+let turned=false
+const light=()=>hours(app.site).includes(app.hour)?app.hour:firstHour(app.site)
 const fair=()=>visit(coursesAt(app.site)[app.track],app.site,app.mount,app.sand,light()==='night'&&floodlit(app.site),light()==='evening')
 export const enter=()=>withWeather(fair())
 // A ride with water in it has a best of its own, see bestKey in web/vault.ts.
@@ -99,7 +101,7 @@ function show(by=0){
  announce(app.wild<0?stops[app.site].city:landOf(trails[app.wild])!.name);ahead()
 }
 function choose(act:string,id:number){
- if(act==='city'){app.site=id;app.sand=stops[id].sand}else app.wild=id
+ if(act==='city'){app.site=id;app.sand=stops[id].sand;if(!turned)app.hour=firstHour(id)}else app.wild=id
 }
 const go=(by:number)=>{choose('city',next(by));show(by)}
 on('other*',(id,a)=>go(a.endsWith('-1')?-1:1))
@@ -126,7 +128,7 @@ on('class* footing* lights* weather* mount*',(id,a)=>{
  if(a.startsWith('class'))app.track=id
  else if(a.startsWith('footing'))app.sand=!!id
  else if(a.startsWith('weather'))chosen.sky=id
- else if(a.startsWith('lights'))app.hour=hours(app.site)[id]
+ else if(a.startsWith('lights')){app.hour=hours(app.site)[id];turned=true}
  else app.mount=id
  // Horse, ground, light and weather stand under the same name with another value.
  show();const kind=a.replace(/\d+$/,'');take(ui.querySelector<HTMLElement>(kind==='class'?`[data-act="${a}"]`:`.actions [data-act^="${kind}"]`))

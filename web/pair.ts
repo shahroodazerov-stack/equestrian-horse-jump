@@ -123,8 +123,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
  root.add(tack)
- // The cap lies on the ears of the horse, and they fill its sleeves.
- const cap=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(cap){horse.geometry=underBonnet(horse.geometry,cap.geometry);if(bonnet)sleeved(cap)}
+ // The hair under the bonnet goes, the ears of the horse fill the sleeves of the knit, and it follows them.
+ const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit){horse.geometry=underBonnet(horse.geometry,knit.geometry);if(bonnet)sleeved(knit)}
  const ears=[new T.Euler(),new T.Euler()],shells=carried(earsOf(horse.skeleton),fit_.ear,build_)
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze,lashOf(turnout.coat))
  const feet=[0,1,2,3].map(()=>group(root))
@@ -502,7 +502,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const arched=revision>=strides&&!xc?k*ease(clip(k/.35)):k
   const nods=nod+form.neck-form.chest+.067*rebound+counter-.315*arched-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend
   // Its angle against the ground: at rest it stands at 45 degrees, and a turn above nought takes it up.
-  const gives=dress||xc||revision<strides?0:bows(.79+pitch+form.chest+nods,ebbing,air,fly*s[43])
+  // And steeper than 77 degrees no neck stands under a rider: an upright pony who throws herself back from a fence had hers at 100, in a tenth of a second.
+  const stands=.79+pitch+form.chest+nods,low_=dress||xc||revision<strides?0:bows(stands,ebbing,air,fly*s[43]),steep=revision<strides||xc?0:stands-low_-1.14,gives=low_+(steep>0?steep-.21*Math.tanh(steep/.21):0)
   const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nods-gives))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,form.head+.43*arched+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationFromEuler(new T.Euler(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0))

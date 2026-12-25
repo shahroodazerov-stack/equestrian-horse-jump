@@ -20,7 +20,7 @@ import {galleryBounce} from '../gallery-bounce'
 import {galleryShade} from '../gallery-shade'
 import {glazing} from '../glazing'
 import {type Plant} from '../groves'
-import {handFlags} from '../hand-flags'
+import {handFlags,hoist} from '../hand-flags'
 import {housing,results} from '../lamps'
 import {ledWall} from '../led-wall'
 import {boardHouse} from '../arena/board-house'
@@ -334,7 +334,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  const balconies=!dress&&stop.scene==='hall'?hosts():[]
  terraces(bays,guests,balconies)
  if(!dress)photographers(undefined,c.circuit?.site,ring)
- const flags=handFlags(sc,bays,c)
+ hoist(bays,c);const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.
  const shells=seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs)

@@ -173,8 +173,12 @@ export class Rider{
    this.way.j=nearest(this.way.path,s[1],s[2],this.way.j,14)
    const at=this.way.path[this.way.j]
    // He lost his way back altogether, so he takes a new one from where he is.
-   if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true,s[3]),j:0}
-   if(this.air||this.way.j>=this.way.path.length-3){this.way=undefined;this.j=nearest(w.path,s[1],s[2],q.j,60)}
+   if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18){
+    // The turn that comes first can pull against his own heading, and then he rides straight on for ever. So the second time
+    // he goes the short way back.
+    this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true,this.astray++?undefined:s[3]),j:0}
+   }
+   if(this.air||this.way.j>=this.way.path.length-3){this.way=undefined;this.astray=0;this.j=nearest(w.path,s[1],s[2],q.j,60)}
   }
   if((s[5]<3||c.mode===2&&skill.help.takeOff&&s[5]<4)&&tick%8===0&&(this.stopped===0||s[4]<4))m[5]=1
   // The line. He leads the picture by his own delay, as anybody does on a horse.
@@ -251,7 +255,7 @@ export class Rider{
  }
  // Between the fences he stands in the stirrups and lets him run. Seven strides out he sits down,
  // takes up the reins and has him back by the time he looks for his distance.
- seat=0;reins=0;private leans=0
+ private astray=0;seat=0;reins=0;private leans=0
  private gallop(s:Float32Array,o:Float32Array,q:Stop){
   const {skill,walk:w}=this,stride=Math.max(3,o[9]||5),far=this.way?60:q.at-w.at[this.j],after=w.stops.find(x=>x.i>q.i&&!x.g.alt),near=!!after&&after.gap<22&&after.i<w.stops.length-1,close=near?after!.g.w<2.4?1.7:.9:q.g.part>0?.9:0
   const want=field(q,close),away=far/stride-.6,last=q.i>=w.stops.length-1

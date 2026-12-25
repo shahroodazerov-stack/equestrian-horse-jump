@@ -57,8 +57,9 @@ export async function open(canvas:HTMLCanvasElement){
    await travel(place)
    const preset=o.low?presets.performance:presets.cinematic
    view.prepare(place,mount%3,!!o.low,!o.low,false,preset);key=next
-   const own=(view.actor as any).way;if(own)own.ride=run.rec
   }
+  // Also when only the rider or his dice are others: he stumbled after the events of the sheet before.
+  const own=(view.actor as any).way;if(own)own.ride=run.rec
   view.resize(1);view.optics.still=false;shutters.ride=o.open?1/o.open:usual;view.optics.shake=o.shake??.6
   let from=(played?.at??0)+(o.from??0)
   if(o.off)from=Math.round(run.rec.events.filter(e=>e.type===3)[o.off[0]].tick+120*o.off[1])

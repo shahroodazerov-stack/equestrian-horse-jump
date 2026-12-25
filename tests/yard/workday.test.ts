@@ -1,6 +1,6 @@
 // The light he is groomed in, and the lines of the coat that are changed for it.
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {near} from '../../web/yard/barn/coat'
 import {daylight} from '../../web/yard/barn/hour'
 import {dayIn,workday} from '../../web/yard/barn/workday'
@@ -10,6 +10,12 @@ import {dayIn,workday} from '../../web/yard/barn/workday'
 const hide=readFileSync('web/hide.ts','utf8')
 for(const [was,is] of near){assert.equal(hide.split(was).length,2,`web/hide.ts has another line for: ${was}`);assert.ok(is.length>10&&!is.includes('__'),'Two underscores side by side break the shader')}
 const coat=readFileSync('web/yard/barn/coat.ts','utf8');assert.ok(!/[a-z]__[ =*;,)]/i.test(coat.slice(coat.indexOf('THE BLOOM'))))
+// What grooming adds to the shader has names of its own. A name that the coat of the Horse thread takes as well
+// breaks the shader, and then he is not drawn at all: a mane, two eyes and a headcollar in the air.
+const names=[...coat.slice(coat.indexOf('uniform sampler2D coatMap')).split('\n')[0].matchAll(/(?:float|vec[234]|sampler2D|uniform \w+) ([\w,]+);/g)].flatMap(m=>m[1].split(','))
+assert.ok(names.includes('dust_')&&names.length>6,'The names of the grooming light are not found')
+const theirs=['web/hide.ts',...readdirSync('web/horse').filter(f=>f.endsWith('.ts')).map(f=>'web/horse/'+f)].map(f=>[f,readFileSync(f,'utf8')] as const)
+for(const n of names)for(const [f,text] of theirs)assert.ok(!new RegExp(`\\b(?:void|float|vec[234]|mat[23]) ${n}\\(|#define ${n}\\b`).test(text),`${f} has a function called ${n}, like web/yard/barn/coat.ts`)
 // By day the light of the open door is cooler than what the yard has at that hour, and brighter than from all sides.
 for(const at of [7.6,8.4,10,11.8,13,16.4])for(const wet of [0,.8]){
  const was=daylight({at,wet},20),is=workday(was)

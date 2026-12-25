@@ -174,7 +174,8 @@ export function readiness(s:Float32Array,version:number){
  const {lost,again}=changeOf(s,version),late=steady(s,36),wide=.2*smooth(Math.min(s[36],late)/.3),near=wide?clip(1-Math.abs(s[36]-late)/wide):0,own=clip(Math.max(s[36],late)+wide*near*near/4),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
  if(on)return own+on*(Math.max(own,coasts(lost!.had.ready,lost!.grew!,3,lost!.since*120))-own)
  // And where it lets go of it half way up, it goes on up a little first: his nose turned round by 3.5 cm there.
- return again&&!lost?own+(1-smooth(again.since/24))*(coasts(again.ready,again.grew,5,again.since)-own):own
+ // Also when he gives the fence up altogether in the tick after that.
+ return again&&!((lost?.grew??0)>0)?own+(1-smooth(again.since/24))*(coasts(again.ready,again.grew,5,again.since)-own):own
 }
 // How ready he was when he said no, and what is left of that for whatever comes back slowly then: none after a third of a second.
 export function resigned(s:Float32Array,version:number){
