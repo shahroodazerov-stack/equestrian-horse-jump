@@ -32,7 +32,7 @@ export const fine=12
 export const lit:{live?:Record<string,T.IUniform>}={}
 // How much brown the skin has, and the iris: its edge, its middle and how dark the ring is.
 const looks:Record<string,{deep:number,rim:readonly [number,number,number],heart:readonly [number,number,number],ring:number}>={
- tomek:{deep:0,rim:[.046,.021,.008],heart:[.150,.070,.022],ring:.60},                       // light brown
+ tomek:{deep:0,rim:[.046,.021,.008],heart:[.105,.052,.020],ring:.60},                       // light brown
  hanneke:{deep:0,rim:[.105,.125,.140],heart:[.240,.250,.235],ring:.72},                     // pale grey
  philippa:{deep:.78,rim:[.014,.0070,.0040],heart:[.042,.0190,.0080],ring:.45},              // dark brown
  madame:{deep:0,rim:[.050,.066,.040],heart:[.135,.120,.052],ring:.66},                      // green with some brown
@@ -222,7 +222,10 @@ ${crowdLight}
   c_.rgb*=1.-under_*max(0.,below_);
   // Far away the ends of the hair would melt into the air before the rest does.
   vec2 du_=dFdx(on_)*2048.,dv_=dFdy(on_)*2048.;c_.a*=1.+.22*max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));float cover_=1.;
-  if(kind_>1.5&&kind_<2.5){float wide_=max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));cover_=mix(clamp((c_.a-.5)/max(fwidth(c_.a),.02)+.5,0.,1.),clamp(c_.a*2.1-.10,0.,1.),smoothstep(.2,1.6,wide_));if(cover_<.04)discard;${low?'if(cover_<.5)discard;':''}}
+  if(kind_>1.5&&kind_<2.5){float wide_=max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));cover_=mix(clamp((c_.a-.5)/max(fwidth(c_.a),.02)+.5,0.,1.),clamp(c_.a*2.1-.10,0.,1.),smoothstep(.2,1.6,wide_));
+   // Where a strip ends in nothing its rim still caught the one beside it in the picture. Under single hairs that stood on the forehead as empty frames.
+   if(below_>.3)cover_*=smoothstep(.22,.50,texture2D(colour_,on_,2.6).a);
+   if(cover_<.04)discard;${low?'if(cover_<.5)discard;':''}}
   else if(kind_<3.5&&clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5||kind_>4.5&&c_.a<.5)discard;
   // Skin is read a little finer than the lens asks for, as on the riders: its pores are what makes it skin.
   bool flesh_=kind_>.5&&kind_<1.5;vec4 s_=texture2D(slope_,on_,flesh_?-.7:0.),q_=normalize(turn_);if(flesh_)c_.rgb=mix(texture2D(colour_,on_,-.6).rgb,roots_,clamp(-below_,0.,1.));gloss_=s_.a;fold_=0.;ear_=0.;
@@ -294,7 +297,7 @@ ${crowdLight}
    if(kind_<.5&&gloss_>.90)reflectedLight.indirectSpecular*=.35;
    if(kind_>1.5&&kind_<2.5)reflectedLight.indirectSpecular*=.55;}`)
  }
- m.customProgramCacheKey=()=>'cast-body-14'+low
+ m.customProgramCacheKey=()=>'cast-body-15'+low
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow-3'
  const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.
