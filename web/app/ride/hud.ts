@@ -17,6 +17,7 @@ import {Notches,drawSign} from '../../interface/notch'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
 import {canterKey,helpNow} from '../../interface/aids'
+import {steerCue} from '../../interface/steer-cue'
 import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {letters} from '../../venue'
@@ -115,6 +116,8 @@ export function updateHud(){
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
  if(live&&app.lessonAt>=0)trainer.hear(call)
+ // Where the trainer speaks in the lessons stands which way to go when he has left the line.
+ const lost=marks&&g&&!j&&app.lessonAt<0?steerCue(app.course,g):''
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
  const ready=!!cue?.[2],now=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?cue[0]?hint(cue[0])+cue[1]:`<span class="said">${cue[1]}</span>`:''
@@ -123,8 +126,8 @@ export function updateHud(){
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.motor,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
- const note=performance.now()<app.noticeUntil?app.modeHint:spoken(call)
- if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!call&&performance.now()>=app.noticeUntil)}
+ const note=performance.now()<app.noticeUntil?app.modeHint:lost||spoken(call)
+ if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!(call||lost)&&performance.now()>=app.noticeUntil)}
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
  const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan

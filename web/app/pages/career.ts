@@ -12,6 +12,9 @@ import {page} from '../flow'
 import {colours,spoken,toast} from '../format'
 import {doorFrame} from '../../interface/door'
 import {minutes,seconds} from '../../interface/names'
+import {giveBack} from '../../interface/ladder-page'
+import {aidsOf,ownReins} from '../../interface/aids'
+import {steersAlone} from '../../interface/first-class'
 import {previewArena} from '../preview'
 import {notify} from '../ride/hud'
 import {begin} from '../ride/ride'
@@ -25,7 +28,9 @@ export const career=careerPages({
  time:s=>s<180?seconds(s):minutes(s),colours,head:headOf,coat:i=>say(coat(lookOf(i).horse.coat).label),aids:assists,help:()=>app.cfg.help,preview(list){previewArena(list);offer(app.disk.career!)},
  tell:notify,keyed:t=>spoken(t),
  setHelp(n){app.cfg.help=n;settings()},
- prime(c,h){app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
+ alone:()=>ownReins(app.cfg)||steersAlone(app.disk),line:()=>aidsOf(app.cfg).line,
+ // What was lent to the first evening goes back before the page says what is helped here.
+ prime(c,h){giveBack();app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
  arrive:(m,then)=>arrival(app.disk.career,m,then),board:then=>signed(app.disk.career,then),
  farewell:(h,then)=>farewell(app.disk.career,h,then),
  ride(c,fatigue,from){app.tiredFrom=fatigue;app.rideStart=from;begin()}

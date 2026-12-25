@@ -48,6 +48,9 @@ const shows=/^(masters|gp|bars)\d/
 const ofNight=(k:string)=>nights.some(n=>k.startsWith(n+'-'))
 export const clears=(disk:Pick<Disk,'best'>)=>new Set(Object.entries(disk.best).filter(([k,v])=>shows.test(k)&&!ofNight(k)&&v>=0&&v<10000).map(([k])=>k.slice(0,k.indexOf('-')))).size
 export const enough=3
+// Courses at a show that he has got round clear with his own hands on the reins. After two of
+// them nobody has to keep the line for him, in his next career either.
+export const steersAlone=(disk:Pick<Disk,'best'>)=>clears({best:Object.fromEntries(Object.entries(disk.best).filter(([k])=>k.endsWith('-0')))})>=2
 export const neverAtShow=(disk:Pick<Disk,'rides'|'best'>)=>!disk.rides.some(r=>atShow(r.c)&&!isFirstNight(r.c))&&!Object.keys(disk.best).some(k=>shows.test(k)&&!ofNight(k))
 // `help` as in the settings: whoever has chosen Expert rides without the line.
 export const lineLies=(c:Course,disk:Pick<Disk,'best'>,cfg:{cues:boolean,help:number})=>atShow(c)&&cfg.cues&&cfg.help<2&&clears(disk)<enough

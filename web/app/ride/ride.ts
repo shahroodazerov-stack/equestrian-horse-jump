@@ -22,7 +22,7 @@ import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
-import {helpNow,helpOn,steer} from '../../interface/aids'
+import {helpNow,helpOn,lendLine,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
 import {forRide} from '../../interface/tack'
@@ -78,7 +78,7 @@ export function begin(again=false){
  const still=curtain();page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
  const make=()=>{
   const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
-  if(app.lessonAt<0)steer(run,app.cfg)
+  if(app.lessonAt<0)(app.course.entry&&career.keepsLine()?lendLine:steer)(run,app.cfg)
   // Guided dressage follows the pattern, so the player can learn the aids.
   if(run.judge&&app.cfg.help===0)run.follow=true
   if(app.wide)run.rec.wide=true

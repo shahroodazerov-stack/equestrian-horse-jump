@@ -40,6 +40,12 @@ export function helpOn(course:Course,cfg:Held,version:number){
  const skill=skillOf(course),help=helpFor(cfg,version)
  return skill&&version>=22?packAssists(helpAtHome(skill,unpackAssists(help)),version):help
 }
+// Whether somebody rides without the line because he wants to. Whoever has chosen his assists
+// on their page says so with `picked`. In older settings only a choice can be seen that is
+// another one than what everybody begins with.
+export function ownReins(cfg:Held&{picked?:boolean}):boolean{
+ const a=aidsOf(cfg);return !a.line&&(!!cfg.picked||names.some(k=>k!=='marks'&&(a[k]??false)!==(presetAids.club[k]??false)))
+}
 export function setAids(cfg:Held,a:Aids){
  cfg.aids={...a};cfg.help=helpFor(cfg,21,a);cfg.cues=cued(a)
 }
@@ -64,13 +70,19 @@ export function most(a:number,b:number,version:number){
  const p=unpackAssists(a),q=unpackAssists(b)
  return packAssists({eye:Math.max(p.eye,q.eye) as 0|1|2,takeOff:p.takeOff||q.takeOff,balance:p.balance||q.balance,seat:p.seat||q.seat,turn:p.turn||q.turn},version)
 }
+// Rides whose rider has the line for this once, whatever his settings say: the first day of a
+// career, web/career/start.ts. It ends when he takes the reins or sets the line himself.
+const lent=new WeakSet<Run>()
+export function lendLine(run:Run,cfg:Held){lent.add(run);steer(run,cfg)}
 // The line is the page's own help: it steers where the rider does not.
 export function steer(run:Run,cfg:Held){
  if(run.judge||run.replaying)return
  const mine=aidsOf(cfg),line=skillOf(run.course)==='line'
- run.follow=mine.line&&!line
+ if(mine.line||run.s[0]&&!run.follow)lent.delete(run)
+ const kept=lent.has(run)
+ run.follow=(mine.line||kept)&&!line
  // With the help for the turn a quiet hand takes half of his weaving away (web/ride/steady.ts).
- run.steadies=!!mine.turn&&!mine.line&&!line
+ run.steadies=!!mine.turn&&!mine.line&&!kept&&!line
  if(run.follow||!run.s[0])run.rec.follow=run.follow
 }
 export function change(run:Run,cfg:Held){

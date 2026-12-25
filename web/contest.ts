@@ -129,7 +129,7 @@ export function starters(w:World,line:Lineup,c:Class,seed:number,season:number,s
  const share={bars:.36,derby:.6,speed:.72,clock:.8,phases:.8,jumpoff:.8}[c.kind as 'speed']??.8
  // The three of the story draw from dice of their own, here and below, so that
  // the others ride the same class with them or without them.
- return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share||q.id===line.foe)
+ return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share||q.id===line.foe||q.id===line.known)
 }
 // `level` is the strength of the other riders, see content/strength.ts.
 export function sheets(w:World,show:Show,season:number,c:Class,place:number,line:Lineup,seed:number,build=0,level=real,quota?:number[]):Sheets{

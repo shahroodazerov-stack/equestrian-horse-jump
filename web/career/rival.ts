@@ -114,8 +114,8 @@ export function brings(y:K.State,s:Show,line:Lineup,now:number,place:(id:number)
 }
 // Nobody is at two shows in one week.
 export function apart(lines:Record<string,Lineup>,here?:{show:string,line:Lineup}):Record<string,Lineup>{
- const f=here?.line.foe;if(!f)return lines
- return Object.fromEntries(Object.entries(lines).map(([id,l])=>[id,id!==here!.show&&l.riders.includes(f)?{...l,riders:l.riders.filter(q=>q!==f)}:l]))
+ const all=[here?.line.foe,here?.line.known].filter(q=>q);if(!all.length)return lines
+ return Object.fromEntries(Object.entries(lines).map(([id,l])=>[id,id!==here!.show&&l.riders.some(q=>all.includes(q))?{...l,riders:l.riders.filter(q=>!all.includes(q))}:l]))
 }
 // They start before you where nothing but the lot decides, so that there is something
 // to beat. Their round is the same wherever they start.
