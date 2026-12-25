@@ -16,7 +16,7 @@ export function roundRows(q:Session,horse:string):Row[]{
  return all.map(r=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?horse:'',...(r.out&&r.results.at(-1)?.status!==1?{}:{faults:+r.total.toFixed(2),time:timed(r)}),you:r.player}))
 }
 const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'
-const ordinal=(n:number)=>n+suffix(n)
+export const ordinal=(n:number)=>n+suffix(n)
 // 2 and ND: the page sets them in two sizes.
 export const rankOf=(n:number):[string,string]=>[String(n),suffix(n)]
 // Faults, time and place stand above it in large, so it only says what they do

@@ -64,7 +64,9 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
 }
 export function gapLine(now=performance.now()):Line|undefined{
  if(!gap||now>gap.until||!chase&&!gap.clock)return
- const {by}=gap,sign=by<0?'−':by>0?'+':'',tone=by<=0?'ahead':'behind'
+ const {by}=gap,sign=by<0?'−':by>0?'+':''
+ // In a class of the career far too early is as wrong as late: the nearest to the time wins.
+ const tone=by<=0&&!(gap.clock&&app.course.entry&&by<-15)?'ahead':'behind'
  if(gap.clock)return {tone,text:tr`To the time`,value:sign+Math.abs(by)+' s'}
  return {tone,text:chase!.leader.own?tr`To your best round`:tr`To ${rider(chase!.leader.name)}`,value:sign+Math.abs(by).toFixed(2)}
 }
