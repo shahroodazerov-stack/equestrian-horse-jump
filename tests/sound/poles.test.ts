@@ -15,7 +15,11 @@ import {Takes} from '../../web/sound/takes'
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 let stayed=0,fell=0,drops=0
 const forces:number[]=[]
-for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2]]){
+// Whoever touches a pole there today: the courses change, and with them who does. So it goes on from one
+// ride to the next until enough of them have been touched.
+const enough=()=>stayed>3&&fell>1&&drops>6
+for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2],[7,0,6],[8,0,8]]){
+ if(enough())break
  const ride=round(site,course,'near',seed),{c}=ride,core=new WebAssembly.Module(readFileSync('public/'+coreFile(ride.version!)))
  const go=()=>{
   const run=new Run(core,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),fx=new Impacts(),touched:{tick:number,gate:number}[]=[]
@@ -32,7 +36,10 @@ for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2]]){
   const own=hits.filter(h=>within(h,t.tick,200)),blow=own.filter(h=>h.how==='hit'),down=Math.abs(run.s[64+t.gate]),over=own.filter(h=>h.how==='over'),back=own.filter(h=>h.how==='seat')
   assert.ok(blow.length>0&&blow[0].tick-t.tick<=5,'the leg is heard at once')
   forces.push(blow[0].force!);drops+=back.length
-  if(down){fell++;assert.equal(over.length,1);assert.ok(over[0].tick-down<=1);assert.ok(back.every(h=>h.tick<=over[0].tick+2),'out of its cups it cannot drop into them')}
+  if(down){fell++;assert.equal(over.length,1);assert.ok(over[0].tick-down<=1)
+   // A hind leg may still meet the pole below, and that one drops back.
+   assert.ok(back.every(h=>h.tick<=over[0].tick+2||blow.some(b=>b.tick>over[0].tick&&b.tick<h.tick)),'out of its cups it cannot drop into them')
+  }
   else{
    stayed++;assert.equal(over.length,0)
    assert.ok(back.every(h=>h.tick-t.tick>3),'a drop comes after the blow')
@@ -44,5 +51,5 @@ for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2]]){
  // The same ride a second time sounds the same.
  assert.deepEqual(go().hits.map(h=>[h.tick,h.kind,h.how,h.force]),hits.map(h=>[h.tick,h.kind,h.how,h.force]))
 }
-assert.ok(stayed>3&&fell>1&&drops>6);assert.ok(Math.max(...forces)-Math.min(...forces)>.2,`not all the same: ${forces}`)
+assert.ok(enough(),`${stayed} stayed, ${fell} fell, ${drops} dropped back`);assert.ok(Math.max(...forces)-Math.min(...forces)>.2,`not all the same: ${forces}`)
 console.log({stayed,fell,drops,forces:forces.map(f=>+f.toFixed(2))})
