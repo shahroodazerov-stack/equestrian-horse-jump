@@ -8,6 +8,7 @@ import * as T from 'three'
 import {clip} from '../mesh'
 import type {Mood} from './reactions'
 import {turned} from './creases'
+import {bodyOf,type Build} from './build'
 
 const smooth=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
 // x worry, y fights the hand, z how loose the lower lip hangs, w how far the skin of the
@@ -19,13 +20,18 @@ export function gape(k:T.Skeleton){
  let q=pairs.get(k);if(q===undefined){const a=k.bones.find(b=>b.name==='Poll'),b=k.bones.find(b=>b.name==='Jaw');q=a&&b?[a,b]:null;pairs.set(k,q)}
  return q?Math.max(0,-turned(q[0],q[1],t).x*Math.PI/180):0
 }
+// What stands in the face of this horse when it feels nothing: the corner over a worried eye, a lip that hangs.
+export const restingFace=(b:Readonly<Build>)=>[.62*b.worry,.22*Math.max(0,-b.lip)*b.worry,.85*b.slack,.45*Math.max(0,b.lid)] as const
 export function feel(o:T.Object3D|null,out:T.Vector4){
  let q=o;while(q&&!q.userData.way)q=q.parent
- const m=(q?.userData.way as {mood?:Readonly<Mood>}|undefined)?.mood;if(!m)return out.set(0,0,0,0)
+ const own=bodyOf((o as T.SkinnedMesh).skeleton),m=(q?.userData.way as {mood?:Readonly<Mood>}|undefined)?.mood,rest=own.worry||own.slack||own.lid?restingFace(own):undefined
+ if(!m)return rest?out.fromArray(rest):out.set(0,0,0,0)
  const flat=clip(-Math.min(m.ears[0],m.ears[1])),both=clip(-Math.max(m.ears[0],m.ears[1])),doze=smooth((m.lid-.12)/.26)*Math.max(m.rest[0],m.rest[1])
  const fight=clip(1.25*m.jaw*both+.6*m.jaw+.35*both*both-.3*m.puff)*(1-doze),yawn=m.jaw*m.lid
  const worry=smooth(1.15*m.white+.45*m.jaw+.35*flat+.25*m.clamp-.9*yawn)*(1-doze)
- return out.set(worry,smooth(fight-1.4*yawn),Math.max(doze,.35*clip(m.lid)*Math.max(m.rest[0],m.rest[1])),doze)
+ out.set(worry,smooth(fight-1.4*yawn),Math.max(doze,.35*clip(m.lid)*Math.max(m.rest[0],m.rest[1])),doze)
+ // Asleep nobody worries, and with the bit held hard no lip hangs.
+ return rest?out.set(Math.max(out.x,rest[0]*(1-.8*doze)),Math.max(out.y,rest[1]*(1-doze)),Math.max(out.z,rest[2]*(1-out.y)),Math.max(out.w,rest[3]*(1-out.x))):out
 }
 // The eye in millimetres: b back along the opening of the lids, u up from its middle.
 const eye=`vec2 eyed(vec3 R){vec2 d=R.xy-vec2(1.2594,1.8473);return vec2(dot(d,vec2(-.911,.412)),dot(d,vec2(.412,.911)))*1000.;}`

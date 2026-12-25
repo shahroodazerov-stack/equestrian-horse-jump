@@ -3,11 +3,13 @@
 import * as T from 'three'
 import {V,rand} from './mesh'
 import {single} from './hair'
+import {fit as pattern} from './fit'
 import type {Fit} from './anatomy'
 import {most,type Gaze,type Spot} from './horse/gaze'
 import {coat as coatOf} from '../content/coats'
 
-type Eye=Fit&{gaze:number[],globe:number}
+// white and bend come from the body (horse/build.ts): how much white always shows, and where a point of the pattern lies on it.
+type Eye=Fit&{gaze:number[],globe:number,white?:number,bend?:(p:number[])=>[number,number,number]}
 function globe(fit:Eye){
  const g=new T.SphereGeometry(fit.globe,40,28)
  const p=g.attributes.position,v=V()
@@ -152,9 +154,10 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
 // back along the opening of the lids, up, and out. Read off the body.
 const margin=(a:number)=>[a,16.4*Math.sqrt(Math.max(0,1-((a+2.5)/27.8)**2)),21.6+.2*a] as const
 // Lashes stand in little sheaves, long over the front half, and slope down and
-// out before the eye. Each is a three-sided stalk that thins to nothing.
-function lashes(fit:Eye,side:number){
- const pos:number[]=[],nor:number[]=[],col:number[]=[],index:number[]=[],r=rand(41)
+// out before the eye. Each is a three-sided stalk that thins to nothing. They are planted on the lid of the pattern and
+// go with it to any other, wherever that one is drawn.
+function lashes({bend}:Eye,side:number){
+ const fit:Eye=pattern,pos:number[]=[],nor:number[]=[],col:number[]=[],index:number[]=[],r=rand(41)
  const centre=V(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side),out=V(fit.gaze[0],fit.gaze[1],-fit.gaze[2]*side).normalize()
  const back=V(fit.lid[0],fit.lid[1],0);back.addScaledVector(out,-back.dot(out)).normalize()
  const up=V().crossVectors(out,back).normalize();if(up.y<0)up.negate()
@@ -183,6 +186,7 @@ function lashes(fit:Eye,side:number){
  for(let i=0;i<26;i++){
   const a=-20+38*(i+r())/26;stalk(a,-16.6*Math.sqrt(Math.max(0,1-((a+1)/28)**2)),22.4+.18*a,[.5*(r()-.5),-.35-.3*r(),.85],3+4*r(),.1*r(),.07)
  }
+ if(bend)for(let i=0;i<pos.length;i+=3){const q=bend([pos[i],pos[i+1],pos[i+2]]);pos[i]=q[0];pos[i+1]=q[1];pos[i+2]=q[2]}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
  g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index)
  return g
@@ -193,7 +197,7 @@ export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0xb4ada2:0x33281f
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x33281f){
  const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(lash_),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
- const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
+ const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,fit.white??0,1)}
  return [-1,1].map(side=>{
   const ball=new T.Mesh(shape,glass),name=side<0?'LLid':'RLid'
   ball.position.set(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)
