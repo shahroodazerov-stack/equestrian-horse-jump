@@ -24,6 +24,7 @@ import {stand} from './away'
 import {Greet} from './opening/greet'
 import {mark} from './opening/mark'
 import {RideIn,lasts,porch} from './ride-in'
+import {goes} from './scene'
 import {air} from './shot'
 const eye=new PerspectiveCamera(30,1,.04,1800)
 let way:RideIn|undefined,greet:Greet|undefined,lens:At,carry=0
@@ -78,6 +79,7 @@ export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|unde
  const s=w.sample(carry),open=smooth(from-far*.6,mouth,s[2])
  if(lane)app.audio.door(open)
  if(!greeted&&s[2]>mouth-1.5){greeted=true;app.audio.greet(app.course,stand.home,Math.round(app.course.limit*7)+app.horse)}
+ goes(greeted?greet?'enters':'named':'lane',w.ticks/120)
  if(lane&&s[2]<cut&&!hurry){if(far&&s[2]<from-far+faces)before(s);else behind(s,open);return {s,run:w.run}}
  if(lane){lane=false;inside=w.ticks;app.audio.door(1);app.view.reset();if(greet){if(gate.waits)callIn();return bow(greet,dt)}air('name')}
  const to:At=[s[1]+.35*Math.sin(s[3]),1.38,-s[2]-.35*Math.cos(s[3])],away=Math.hypot(to[0]-lens[0],to[1]-lens[1],to[2]-lens[2])
@@ -90,6 +92,7 @@ export function entrance(dt:number):{s:Float32Array,run:Run,salute?:number}|unde
 // The take in the ring. His name comes once one has seen him.
 function bow(g:Greet,dt:number){
  const s=g.frame(dt,(e,s)=>{app.view.land.step(e.u,e.v,s[3],app.run.s[0],e.limb,e.value,e.impression);app.audio.play({...e,tick:app.run.s[0]},app.course,s,app.horse)},trial.skip)
+ goes(g.stands?'bows':g.time>.6?'named':'enters',(way?.ticks??0)/120+g.time)
  if(g.time>.6)air('name')
  if(g.stands&&!still){still=true;app.audio.bow(Math.round(app.course.limit*7)+app.horse+1)}
  if(g.over)app.openUntil=1
@@ -118,7 +121,7 @@ const skip=()=>{
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))skip()})
 addEventListener('pointerdown',skip)
 export function entered(){
- app.audio.door(1);air('');if(gate.waits)callIn()
+ app.audio.door(1);air('');goes(undefined);if(gate.waits)callIn()
  // Not when somebody leaves for another page: then it comes with the start line.
  if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return

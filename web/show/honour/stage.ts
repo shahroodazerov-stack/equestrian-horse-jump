@@ -25,6 +25,7 @@ import {input} from '../../app/input'
 import {app,canvas} from '../../app/state'
 import {aid} from '../../glyph'
 import {sightOf,type Sight} from '../opening/sights'
+import {goes,scene} from '../scene'
 import {rider} from '../../interface/names'
 import {firstView} from '../../present'
 import {onVenue} from '../../venue/parts'
@@ -135,7 +136,7 @@ function open(w:Show){
 }
 function close(){
  const w=show;if(!w)return
- show=undefined
+ show=undefined;goes(undefined)
  for(const k of ['keydown','click'])removeEventListener(k,press,{capture:true})
  drop(w);lift();announcer.stop()
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
@@ -240,6 +241,7 @@ function advance(w:Show,step:number){
  w.at+=step;w.ticks+=step*120;w.carry+=step*120
  let from=0;const was=w.cut;w.cut=w.cuts.findIndex(c=>{from+=c.long;return w.at<from})
  if(w.cut<0){w.cut=was;return false}
+ const {shot}=cut(w);goes(shot==='honoured'||shot==='hall'?'hymn':lapping(shot)?'lap':'names',w.at);scene.greeted=w.at-w.greeted
  // His voice, and the hands of the stand when he has said the name.
  const q=w.said[w.called],r=w.said[w.clapped]
  if(q&&w.at>=q.at){w.called++;if(!held&&aloud())void announcer.say(q.call,q.told)}

@@ -31,6 +31,8 @@ export function clear(c:Course,from:At,to:At,floor:Place['floor'],own=-1){
 const room=(c:Course,p:At)=>c.mode===2?4:free(c,p[0],-p[2])
 // Metres that a lens goes sideways at the fence, and forward or up for a view.
 const slides=1.7,goes=3.2
+// How far from the start a fence of the country may be.
+const reach=600
 type Found={at:At,to:At,side:At,back:At,cost:number,g:Gate}
 // The fence that stands best before what the place is known for: near, low, and a little from
 // the side, so that its poles lead into the picture.
@@ -38,7 +40,8 @@ export function fenceTake(c:Course,p:Place):Take|undefined{
  const {floor}=p,behind=p.known[0]?.at;let best:Found|undefined,price=1e9
  const lift=(q:At):At=>[q[0],q[1]+floor(q[0],-q[2]),q[2]]
  c.g.forEach((g,i)=>{
-  if(!g.k||g.alt)return
+  // In the country the fences far from the start are not drawn, and the ground is bare there.
+  if(!g.k||g.alt||c.mode===2&&(g.k===7||hypot(g.p[0]-c.spawn[0],g.p[1]-c.spawn[1])>reach))return
   for(const s of [1,-1])for(const along of [-5.2,-4.2,-6.4])for(const across of [0,.5,1])for(const up of [.95,1.3]){
    // Along a little less than square on, from the wing on one side.
    const at=lift(on(g,(along<0?along:along+g.l),s*(g.w/2*across+.4),up)),to=lift(on(g,g.l/2,-s*g.w*.16,max(.7,g.h*.62))),k=behind??lift(on(g,60,0,5)),a=dir(at,to),off=turned(dir(at,k)-a)
@@ -82,7 +85,9 @@ export function knownTake(c:Course,p:Place,q:Known|undefined=p.known[1]??p.known
    if(own>=price)continue
    // Room for the rails that the lens runs on.
    if(min(...[-1,1].map(s=>{const q=dolly(e,move==='push'?s*goes/2:move==='tilt'?max(0,s*.8):0,move==='slide'?s*goes/2:0);return room(c,q)}))<.6)continue
-   const free=min(...[-.7,0,.7].map(s=>{const q=k.at[0]+s*k.half;return clear(c,e,[q,max(k.at[1],wild?floor(q,-k.at[2])+1.4:0),k.at[2]],floor)}));if(free<.2)continue
+   // The view is free from both ends of the rails, and over most of its width.
+   const ends=move==='slide'?[dolly(e,0,-goes/2),dolly(e,0,goes/2)]:[e]
+   if(min(...ends.flatMap(z=>[-.7,-.35,0,.35,.7].map(s=>{const q=k.at[0]-cos(dir(z,k.at))*s*k.half,o=k.at[2]+sin(dir(z,k.at))*s*k.half;return clear(c,z,[q,max(k.at[1],wild?floor(q,-o)+1.4:0),o],floor)})))<.2)continue
    price=own;at=e
   }
  }

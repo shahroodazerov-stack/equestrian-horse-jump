@@ -24,6 +24,11 @@ const been=new Set<string>()
 export const trial={always:false}
 const visit=(c:Course)=>{const v=c.entry&&app.disk.career?.state?.visit;return [c.land??c.circuit?.site,v?v.season+v.show:''].join('|')}
 const calm=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
+// The music of it, filled in by web/music/feature.ts: it gets the seconds at which the takes
+// begin and the last one ends, and gives back how to stop early. `place` is what one hears
+// there and nowhere else, and it comes with the second take.
+export const score:{play?:(marks:readonly number[])=>(()=>void)|void,place?:(c:Course)=>void}={}
+let quiet:(()=>void)|void
 let on:Course|undefined,list:Take[]=[],at=0,held=true
 const box=()=>document.querySelector<HTMLElement>('.before')
 export const arriving=()=>!!on
@@ -42,30 +47,45 @@ export function expect(c:Course){
 export function begin(p:Omit<Place,'known'>){
  if(!on)return
  been.add(visit(on));list=takes(on,{...p,known:(on.land?country[on.land]:arenas[stops[on.circuit!.site].city])??[]});at=0
+ let sum=0;quiet=score.play?.([0,...list.map(q=>sum+=q.long)])
 }
 export function picture(step:number):Picture|undefined{
  if(!on||!list.length)return
  // The button that opened the page has to be let go before it can go on.
  const down=!!navigator.getGamepads?.()[input.index]?.buttons.some(b=>b.pressed);if(down&&!held){finish();return}
  held=down
+ if(list.length>1&&at<list[0].long&&at+step>=list[0].long)score.place?.(on)
  let t=at;at+=step
  for(const q of list){
   if(t<q.long){
    // The last take is yours, and nothing stands on it.
-   if(q.name==='rise')box()?.querySelector('.place')?.remove()
-   return q.see(t/q.long)
+   own=q.name==='rise';if(own)box()?.querySelector('.place')?.remove()
+   return now=q.see(t/q.long)
   }
   t-=q.long
  }
  finish();return
 }
+// Grass, fences and the sharp shadows are drawn round the horse. Until the take that shows him
+// he stands behind the lens, so that they are where one looks. `s` is his state, and `rest`
+// the one before his first tick, in which no foot stands anywhere yet.
+const hidden=12
+let own=false,now:Picture|undefined,moved=new Float32Array(0)
+export function behind(s:Float32Array,rest:Float32Array,floor:Place['floor']){
+ if(!on||own||!now)return s
+ const [x,,z]=now.at,dx=now.to[0]-x,dz=now.to[2]-z,n=Math.hypot(dx,dz)||1
+ if(moved.length!==s.length)moved=new Float32Array(s.length)
+ moved.set(rest);moved[0]=s[0];moved[1]=x-dx/n*hidden;moved[2]=-(z-dz/n*hidden);moved[3]=Math.atan2(dx,-dz);moved[33]=floor(moved[1],moved[2]);return moved
+}
 // Also when somebody leaves for another page.
 export function finish(){
  if(!on)return
+ // Whoever goes on early does not hear the end of it.
+ if(at<list.reduce((n,q)=>n+q.long,0))quiet?.()
  been.add(visit(on));off()
 }
 function off(){
- on=undefined;list=[]
+ on=now=undefined;list=[]
  for(const k of ['keydown','click'])removeEventListener(k,press,{capture:true})
  const page=box();page?.classList.remove('arriving');page?.classList.add('arrived');page?.querySelector('.place')?.remove()
 }

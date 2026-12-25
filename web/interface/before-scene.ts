@@ -24,11 +24,11 @@ import {heightOn} from '../wild-relief'
 import {boards,courseLine,place,raise,type Board} from './before-line'
 import {down,drift,lasts,standOf,type Stand,type V3} from './before-view'
 import {deciders} from './gate'
-type Place={c:Course,horse:number,run:Run,stand:Stand,win:{w:number,h:number},line?:ReturnType<typeof courseLine>,list:Board[],lifts:number[],at:number,carry:number,shown:number,drawn:number,ready?:ReturnType<typeof firstView>,on:boolean}
+type Place={c:Course,horse:number,run:Run,rest:Float32Array,stand:Stand,win:{w:number,h:number},line?:ReturnType<typeof courseLine>,list:Board[],lifts:number[],at:number,carry:number,shown:number,drawn:number,ready?:ReturnType<typeof firstView>,on:boolean}
 let now:Place|undefined
 // The arena that is built and has been seen, so that a page that comes back does
 // not begin with the still again.
-let built:{c:Course,horse:number}|undefined
+let built:{c:Course,horse:number,scene:unknown}|undefined
 const eye=new PerspectiveCamera(44,1,.3,1800)
 const floorOf=(c:Course)=>c.mode===2?(x:number,v:number)=>heightOn(c,x,v):()=>0
 const calm=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -36,7 +36,8 @@ const calm=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').ma
 export const trial={skip:0}
 const draws=2.5 // seconds for the line from start to finish
 export const alive=()=>!!now?.on
-export const standsBuilt=()=>built?.c===app.course&&built.horse===app.horse
+// Another page may have had its own place built since.
+export const standsBuilt=()=>built?.c===app.course&&built.horse===app.horse&&built.scene===app.view.scene
 // The way that is shown: what was planned, or the suggested one. A dressage test
 // goes over itself all the time, so there only its first figures.
 function wayOf(c:Course){
@@ -63,8 +64,8 @@ export function raiseCrane(){
  app.view.land.board('0.00','0',boardLine(),tr`NEXT   1`)
  const version=newest(c.mode),win={w:innerWidth,h:innerHeight}
  const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c),things:app.view.things})
- now={c,horse,run,win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
- built={c,horse}
+ now={c,horse,run,rest:run.s.slice(),win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
+ built={c,horse,scene:app.view.scene}
  lay(now)
 }
 function look(e:Stand,near=.3){
@@ -108,7 +109,7 @@ export function frame(time:number,dt:number){
  if(p.on){app.audio.loop(false,p.run.s,false,p.c);welcome.step?.(arrival.gone()+p.at)}
 }
 const show=(p:Place,dt:number,first?:{focus:number,open:number})=>{
- const s=p.run.s,r=p.run
+ const s=first?arrival.behind(p.run.s,p.rest,floorOf(p.c)):p.run.s,r=p.run
  app.view.lend(eye,{focus:first?.focus??Math.hypot(eye.position.x-s[1],eye.position.y,eye.position.z+s[2]),aperture:(first?.open??0)*Number(app.cfg.depth),travel:undefined})
  app.view.draw(s,dt,s[0]/120,0,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,r.prepared,r.leanAt(s),r.lookAt(s),r.rec.version,r.travelAt(s),r.shoesAt(s),r.rails)
 }

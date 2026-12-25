@@ -30,6 +30,7 @@ import {chooses} from './tack'
 import {task} from './ladder-page'
 import {walksOut} from '../show/entrance'
 import {expect} from '../show/arrival/play'
+import {air,dark} from '../show/shot'
 import {fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
@@ -105,9 +106,11 @@ function ride(walkIn:number){
   // The great classes begin in the lane behind the gate, see web/show/entrance.ts, and there
   // the card says who comes in. In all others the page before the ride has said it.
   const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
+  if(!up.still)dark()
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
-  if(lane)up.line?.dispose();else{fly(up);document.getElementById('hud')?.classList.add('coming')}
+  // The lane has the picture to itself, from the first moment on.
+  if(lane){air('alone');up.line?.dispose()}else{fly(up);document.getElementById('hud')?.classList.add('coming')}
   // The letters leave the picture while the camera sets off.
   if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })
