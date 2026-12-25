@@ -18,4 +18,5 @@ export function following(best:Best){
 // Until lesson 2 nobody has told him that one steers, unless he has brought a course home with
 // the reins in his own hands. Until then the horse keeps to the line in the rides that are
 // offered to him.
-export const led=(disk:{best:Best,rides:readonly Pick<Ride,'follow'|'c'|'result'>[]})=>!learned(disk.best,1)&&!disk.rides.some(r=>!r.follow&&r.c.mode!==1&&r.result.status===1&&r.c.id!==lessons[0].id&&r.c.id!==walkBefore.id)
+export const own=(r:Pick<Ride,'follow'|'c'>)=>!r.follow&&r.c.mode!==1&&r.c.id!==lessons[0].id&&r.c.id!==walkBefore.id
+export const led=(disk:{best:Best,rides:readonly Pick<Ride,'follow'|'c'|'result'>[]})=>!learned(disk.best,1)&&!disk.rides.some(r=>own(r)&&r.result.status===1)
