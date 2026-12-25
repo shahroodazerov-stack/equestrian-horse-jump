@@ -7,7 +7,7 @@ import {dice} from '../../content/people'
 import {ford} from '../../content/country'
 import {label,type Course} from '../../content/courses'
 import {takeOff} from '../stride'
-import {named,aheadFacts,family,boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
+import {named,aheadFacts,family,boardFacts,better,compareFacts,courseFacts,height,jumpFacts,nextFacts,overFacts,pairFacts,ranking,reason,sinceFacts,trailFacts,ways,type Facts,type Key,type Way} from './facts'
 import type {Jump,Kind,Moment} from './moments'
 import {pronounOf} from './pronouns'
 import {bare,from,pieces,to} from './voice/pieces'
@@ -202,7 +202,7 @@ export class Commentary{
  constructor(readonly tongue:Tongue,readonly course:Course,readonly sit:Situation,readonly seed:number,readonly memory:Memory=fresh()){
   this.all=ways(course);this.wild=course.mode===2
   this.by=new Map();for(const l of this.wild?tongue.woods??[]:tongue.lines)this.by.set(l.group,[...this.by.get(l.group)??[],l])
-  this.base={...courseFacts(course,this.all),...boardFacts(sit,this.all,course.limit),...pairFacts(sit),...(this.wild?trailFacts(course):{})}
+  this.base={...courseFacts(course,this.all),...boardFacts(sit,this.all,course.limit),...pairFacts(sit),...(this.wild?trailFacts(course):height(this.all))}
   this.say_={...tongue.rider[sit.rider.pronoun??pronounOf(sit.rider.name)],...tongue.horse(sit.horse.sex)}
  }
  // Everything new since the last call.

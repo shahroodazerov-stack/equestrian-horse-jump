@@ -218,8 +218,9 @@ export function play(o:Options){
   for(const h of y.horses)if(on.theirs?.(h))m.horses[h.id].owner??='philippa'
   b.poor(c,d)
   if(y.offer)d.answer(true)
-  // Takes every horse that is sent, and buys one that it can pay from what is left over.
-  if(y.call){d.call(o.owners!==false&&(!('sale' in y.call)||y.horses.find(h=>h.id===(y.call as {sale:number}).sale)!.call!.price!<c.cash*.7&&K.housed(y)<K.boxes(y)));if(plan?.season===season)plan=P.crew(c,plan)}
+  // Takes every horse that is sent, and buys one that it can pay from what is left over. One that has just been
+  // sold to somebody else is gone, and the call ends by itself.
+  if(y.call){d.call(o.owners!==false&&(!('sale' in y.call)||(y.horses.find(h=>h.id===(y.call as {sale:number}).sale)?.call?.price??Infinity)<c.cash*.7&&K.housed(y)<K.boxes(y)));if(plan?.season===season)plan=P.crew(c,plan)}
   // --- Which show -----------------------------------------------------------
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.

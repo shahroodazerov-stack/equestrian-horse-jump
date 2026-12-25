@@ -25,7 +25,8 @@ function words(s:Situation,said:readonly {text:string,id:string}[]){
   // Nobody has counted the rails of the others.
   assert.ok(!/bogey|all day|(?:st|nd|rd|th|ird) of the day\.|so far today|has cost|had (?:it|\d+[A-C]?|that one) down|has fallen|come down (?:more|\w+ times)|rails? (?:off it|on the ground so)/i.test(q.text)||/^Nobody clear|clear so far today\.$/.test(q.text),q.text)
   assert.ok(!/\b(?:she|her) (?:has|is|rides)\b/i.test(q.text)||s.horse.sex==='mare',q.text)
-  if(s.class.stage==='second')assert.ok(!placing.test(q.text),`${s.class.kind}: ${q.text}`)
+  // The front legs of the horse are no place in the class.
+  if(s.class.stage==='second')assert.ok(!placing.test(q.text.replace('Clear in front, but not behind','')),`${s.class.kind}: ${q.text}`)
  }
 }
 c.state!.horses[0].age=9;c.state!.horses[0].grade=c.state!.horses[0].scope=165;c.state!.licence=3

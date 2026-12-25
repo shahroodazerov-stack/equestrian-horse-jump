@@ -137,6 +137,11 @@ export function ways(c:Course):Way[]{
  for(let k=list.length-2;k>=0;k--)if(joined(list[k+1]))list[k].line=list[k+1].line+1
  return list
 }
+// The biggest fence that stands there. The one that builds a class of 1.55 m may stop at 1.54.
+export function height(all:Way[]):Facts{
+ const top=Math.max(0,...all.map(w=>w.kind==='water'?0:w.high))
+ return top?{metres:(top/100).toFixed(2)}:{}
+}
 export function courseFacts(c:Course,all=ways(c)):Facts{
  const a=all[0],z=all.at(-1)!,turns=all.filter(w=>Math.abs(w.turn)>55),lefts=turns.filter(w=>w.turn<0).length,rights=turns.length-lefts,numbers=(s:Shape)=>new Set(all.filter(w=>w.shape===s).map(w=>w.num))
  let home=1;for(let k=all.length-1;k>0&&joined(all[k]);k--)home++

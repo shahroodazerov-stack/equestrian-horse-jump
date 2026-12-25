@@ -40,8 +40,9 @@ const ahead=(c:Ctx,k=1)=>efforts(c)[efforts(c).indexOf(c.last?.gate??-1)+k]
 const metres=(c:Ctx,a:number,b:number)=>len(c.r.course.g[a].p,c.r.course.g[b].p)-c.r.course.g[a].l
 const walked=(c:Ctx,a?:number,b?:number)=>a===undefined||b===undefined?-1:Math.round((metres(c,a,b)-3.6)/3.65)
 const rides=(c:Ctx,how:string,a?:number,b?:number)=>{if(a===undefined||b===undefined)return false;const q=(metres(c,a,b)-3.6)/3.65,r=q-Math.round(q);return how==='long'?r>.17:how==='short'?r<-.12:r>-.18&&r<.23}
-// Two fences on one line: both stand square to the way from one to the other.
-const inLine=(c:Ctx,a:number,b:number)=>{const g=c.r.course.g,d=len(g[a].p,g[b].p),v=[(g[b].p[0]-g[a].p[0])/d,(g[b].p[1]-g[a].p[1])/d];return walked(c,a,b)<8&&[a,b].every(k=>v[0]*g[k].d[0]+v[1]*g[k].d[1]>.86)}
+// Two fences on one line: both stand square to the way from one to the other. They look the same way too:
+// a bend of 45 degrees between them is a turn, although each stands only a little askew.
+const inLine=(c:Ctx,a:number,b:number)=>{const g=c.r.course.g,d=len(g[a].p,g[b].p),v=[(g[b].p[0]-g[a].p[0])/d,(g[b].p[1]-g[a].p[1])/d];return walked(c,a,b)<8&&[a,b].every(k=>v[0]*g[k].d[0]+v[1]*g[k].d[1]>.86)&&g[a].d[0]*g[b].d[0]+g[a].d[1]*g[b].d[1]>.86}
 const chain=(c:Ctx,g?:number)=>{const e=efforts(c);let n=g===undefined?0:1;if(g!==undefined)for(let k=e.indexOf(g);k+1<e.length&&inLine(c,e[k],e[k+1]);k++)n++;return n}
 const toGo=(c:Ctx)=>efforts(c).length-new Set(c.jumps.map(j=>j.gate)).size
 const lastLine=(c:Ctx)=>{const e=efforts(c);let n=1;for(let k=e.length-1;k>0&&inLine(c,e[k-1],e[k]);k--)n++;return n}
@@ -251,7 +252,10 @@ export const rules=[
  rule('level with the clock',said(/right on the time|level with the clock/i,'time'),c=>Math.abs(c.m!.pace)<1.3),
  rule('time to spare',said(/well up on|comfortable on|no hurry|well inside|clock is on|(?<!so the )time is fine|no worry about|time to go wide|the time is there|safe on time|clock is no trouble|trot the last/i,'time'),c=>c.m!.pace<(/trot/.test(c.t)?-12:-2.4)),
  rule('losing time',said(/losing time|turns that are slow|Go a bit\.|has to choose|keep an eye on the time|time is going to come/i,'time'),c=>c.m!.pace>-1.6),
- rule('against the leader',at(/^(\S+(?: a second| tenths?)?) (?:up on|down on|ahead, and|seconds to find on)|by (\S+(?: a second| tenths?)?)\.$|far\. (\S+(?: a second| tenths?)?)|Nothing in it\. (\S+(?: a second| tenths?)?) the/i,'time'),(c,x)=>{if(c.r.sit.class.stage!=='jumpoff'||!c.t.includes(best(c).name)&&/ on /.test(c.t))return true;const v=gap(x.slice(1).find(Boolean)!,x.slice(1).find(Boolean)!.split(' ')[0]),b=best(c),r=earlier(c).find(q=>q.sit.rider.name===b.name)!,d=reach(c.r,c.last!.gate)!-reach(r,c.last!.gate)!;return close(Math.abs(d),v,.11)&&(d<0)===/up on|Faster|ahead, and|up, and|right side/.test(c.t)}),
+ rule('against the leader',at(/^(\S+(?: a second| tenths?)?) (?:up on|down on|ahead, and|seconds to find on)|by (\S+(?: a second| tenths?)?)\.$|far\. (\S+(?: a second| tenths?)?)|Nothing in it\. (\S+(?: a second| tenths?)?) the/i,'time'),(c,x)=>{
+  // The first one of a jump-off has nobody in front of him, only the clock.
+  if(!best(c))return / on the clock/.test(c.t)||c.r.sit.class.stage!=='jumpoff'
+  if(c.r.sit.class.stage!=='jumpoff'||!c.t.includes(best(c).name)&&/ on /.test(c.t))return true;const v=gap(x.slice(1).find(Boolean)!,x.slice(1).find(Boolean)!.split(' ')[0]),b=best(c),r=earlier(c).find(q=>q.sit.rider.name===b.name)!,d=reach(c.r,c.last!.gate)!-reach(r,c.last!.gate)!;return close(Math.abs(d),v,.11)&&(d<0)===/up on|Faster|ahead, and|up, and|right side/.test(c.t)}),
  // The round.
  rule('how many jumped',at(new RegExp(`clear at the ${O}|tidy ${N} jumps|and ${N} jumps behind|come ${N} jumps|^${N} jumped, `,'i'),'run'),(c,x)=>num(x.slice(1).find(Boolean)!)===efforts(c).length-toGo(c)),
  rule('how far round',at(/(third) of the way|(Two thirds) done|(half way)/i,'run','neat'),(c,x)=>{const q=1-toGo(c)/efforts(c).length;return x[1]?q>.28&&q<.43:x[2]?q>.61&&q<.74:q>=.5&&q<.71}),

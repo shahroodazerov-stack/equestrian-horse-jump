@@ -150,7 +150,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(9,.95,6,{part:1}),up(12,6,{strides:1,part:2,more:.35})],
   [up(4,0)],[ox(4,1.04,1,{bend:6})],
   [up(1,2)]]},
- {id:'gp104m',question:'One long curve over three fences, from 3 to 5. Find a canter for it and do not touch it again.',name:'Pine Terrace',lines:[
+ {id:'gp104m',question:'One long curve over three fences, from 4 to 6. Find a canter for it and do not touch it again.',name:'Pine Terrace',lines:[
   [up(12,2)],
   [ox(8,.95,1),up(5,5,{strides:5})],
   // Twice six on the curve, both on the same hand where the plan has room for it.
