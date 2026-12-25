@@ -50,7 +50,7 @@ export async function fixed(set:Stage){
    let clock=0
    return t=>{
     while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0)g.step(1/60,hand,16,9);const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);hand.x=Math.max(-.99,Math.min(.99,x));hand.y=Math.max(-.99,Math.min(.99,y));hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,16,9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
-    if(f.log)console.log(JSON.stringify([hand,g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
+    if(f.log)console.log(JSON.stringify([hand,g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
    }

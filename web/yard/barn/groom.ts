@@ -20,10 +20,11 @@ const regions:readonly Region[]=['face','poll','neck','withers','shoulder','back
 const feel={
  bright:1.16,                 // the lens opened for the darker side of the barn
  arm:.86,wide:57,             // how far your eye is from him, in metres, and the lens that goes with it
+ near:{eye:.66,fov:50,leg:.62}, // so near the eye comes to the hand that works
  brush:{dandy:.105,body:.112,hand:.05,pick:.02,clip:0} as Record<Tool,number>,
  firm:{dandy:1,body:.72,hand:.12,pick:0,clip:0} as Record<Tool,number>,
  light:.42,                   // slower than this over a ticklish place is gentle, in metres a second
- itch:2.6,cool:4.5,near:.7,   // seconds at the place it likes until the lip goes long, to forget it, and between two strokes
+ itch:2.6,cool:4.5,stays:.7,   // seconds at the place it likes until the lip goes long, to forget it, and between two strokes
  bite:.014,                   // metres of stroke that take a fifth of the dust
  clean:.20,                   // less dust than this is clean
  lift:1.1,pick:1.15           // seconds to lift a foot, metres of picking until it is clean
@@ -47,10 +48,13 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   const b=ease(s.bent),w=b*s.low
   return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.20*s.low,b),flank*(.24+feel.arm+.12*b-.20*w)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.52-.22*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
  }
+ // One does not put one's head into him: so far from the middle of him it stays.
+ const inside=V(),back=new T.Matrix4(),keep=(p:T.Vector3)=>{inside.copy(p).applyMatrix4(back.copy(root).invert());const least=.60;if(inside.z*flank<least&&inside.x>-1.2&&inside.x<.85){inside.z=flank*least;p.copy(inside).applyMatrix4(root)}}
  // Everything that happens in one sixtieth of a second.
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;stamp++
   root.makeRotationY(heading).setPosition(place);lens=head.see(dt,view(),{hand:s.turn>.05?spot:undefined,mind:s.turn*(s.holding>=0?.6:1),still,...(pose?{face:face.set(1.18,1.84,0).applyMatrix4(pose.face).applyMatrix4(pose.root),turns:clip(s.sore+.7*s.cross+.6*s.itch)*(1-ease(s.bent))}:{})})
+  head.close(dt,lens,{hand:s.turn>.03?spot:undefined,by:s.holding>=0?0:s.turn*mix(.80,1,s.press),near:mix(feel.near.eye,feel.near.leg,s.low),fov:feel.near.fov,still,keep})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on?body.hit(ray.ray,stamp):undefined
   // The edge of the picture leads along the horse.
@@ -83,7 +87,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   }else s.speed*=Math.exp(-dt*6)
   last=h.down?now:undefined
   // What the horse makes of it.
-  s.there=itching?feel.near:Math.max(0,s.there-dt);s.itch=clip(s.itch+(s.there>0?dt/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
+  s.there=itching?feel.stays:Math.max(0,s.there-dt);s.itch=clip(s.itch+(s.there>0?dt/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
   if(ticklish){if(s.sore<.35)coat.twitch.value.set(now!.rest.x,now!.rest.y,now!.rest.z,1);s.sore=Math.min(1,s.sore+dt*(.9+1.3*m.lively));tell('tickle',m.tickle)}else s.sore=Math.max(0,s.sore-dt*.55)
   if(s.cross>.6)tell('against');s.cross=Math.max(0,s.cross-dt*.35)
   coat.twitch.value.w=Math.max(0,coat.twitch.value.w-dt*1.5)*(ticklish?1.02:1);coat.clock.value=s.time
