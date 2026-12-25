@@ -95,7 +95,7 @@ export function credit(id){
   const scans=trees[name.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Assembled and drawn from seven sides with measured light by tools/assets/plants/trees.py'}
  }
- if(folder==='flora'&&name==='wilds')return {author:plants,source:haven('fern_02','anthurium_botany_01','nettle_plant','weed_plant_02','celandine_01','grass_medium_01'),rights:cc0,modification:'Scans cut and packed with painted flowers by tools/assets/plants/wilds.py'}
+ if(folder==='flora'&&name==='wilds')return {author:plants,source:haven('fern_02','anthurium_botany_01','nettle_plant','weed_plant_02','celandine_01','grass_medium_01'),rights:cc0,modification:'Scans cut and packed by tools/assets/plants/wilds.py, the flowers and leaves drawn by tools/assets/plants/blossoms.py'}
  if(folder==='flora')return name.startsWith('palm')?{author:'Charlotte Baglioni (bark), Showjumper (fronds)',source:haven('palm_bark'),rights:cc0,modification:'Date palms built by tools/assets/plants/palm.py'}:
   {author:plants,source:haven('flower_gazania','fern_02','potted_plant_01','potted_plant_02','calathea_orbifolia_01','dandelion_01','grass_medium_01','grass_medium_02','rock_moss_set_01'),rights:cc0,modification:'Cut, thinned and packed by tools/assets/plants/beds.py. The sprays of the brush fences (fir, cypress, birch) are our own, tools/assets/plants/brush.py'}
  if(folder==='arena'&&name==='greens')return {author:ours,source:'tools/assets/blooms.py',rights:'Original work',modification:'Leaves, flowers and twigs of the arenas, modelled leaf by leaf and rendered with Blender'}
