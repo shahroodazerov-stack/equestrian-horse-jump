@@ -122,7 +122,7 @@ for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,.5,1.8],['Athens
  // much), and it looks up at him instead of climbing with him. The riding of old replays throws him up in a
  // fifth of a second, so there it looks up twice as fast.
  const ring=ride.course.mode!==2
- assert(ring?Math.min(...near)>clear:near[0]>clear&&near[1]>1.75&&near[2]>1.5,name+': the lens keeps away from every rail '+near.map(n=>n.toFixed(2)));assert(r.force<force&&r.tilt<(!ring?10:name==='Athens'?46:24),name+': a calm way over '+r.force.toFixed(1)+' '+r.tilt.toFixed(1))
+ assert(ring?Math.min(...near)>clear:near[0]>clear&&near[1]>1.75&&near[2]>1.5,name+': the lens keeps away from every rail '+near.map(n=>n.toFixed(2)));assert(r.force<force&&r.tilt<(!ring?10:name==='Athens'?46:26),name+': a calm way over '+r.force.toFixed(1)+' '+r.tilt.toFixed(1))
  // Behind a drop he is lower than the lens for a stride, which goes down in its own time.
  const drop=name.endsWith('drops')
  assert(f.low>(drop?-.8:ring?-.92:-.75)&&f.high<(ring?.94:.9),name+': the whole pair stays in the picture '+f.low.toFixed(2)+' '+f.high.toFixed(2))

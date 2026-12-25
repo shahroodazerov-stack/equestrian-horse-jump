@@ -4,7 +4,8 @@
 
 SOURCES holds the 1K photographs from Poly Haven (NAME_d.jpg, _n, _r, _a) and
 ambientCG (NAME/NAME_1K-JPG_Color.jpg and so on), all CC0. WEAR is
-public/wear/wear.webp. LEAF is a leaf set of ambientCG for the clipped hedge.
+public/wear/wear.webp. LEAF is a leaf set of ambientCG for the clipped hedge. Its layer is only
+a stand-in: run plants/clipped.py afterwards, which lays modelled box leaves over it.
 Out come two sheets of 512 px squares, four in a row in the order of `order`,
 because many graphics cards take no picture longer than 8192 px: craft.webp has the colour, craft-n.webp the normal in red and green
 and the roughness in blue. The mean of each colour is printed for the table in

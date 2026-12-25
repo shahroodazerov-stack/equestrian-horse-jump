@@ -93,7 +93,8 @@ function work(out:Float32Array,e:Effort){
   const thigh=leg(e,hind,(q,d)=>.75*burst(q,-.02,.35*d,.95*d)+.70*burst(q,d-.04,d+.11,d+.32))
   const breast=leg(e,fore,(q,d)=>burst(q,-.16,.05*d/.4,.26*d/.4))
   // The other forefoot takes the landing first, the leading one a moment later.
-  const late=e.lead*sign>0?.067:0,lands=jumps?smooth((.10-u-late)/.11)*(1-smooth((-u-late-.09)/.20))*big:0
+  // He may change it in the very moment he lands, and then one goes over into the other as in leg().
+  const over=smooth(e.changed/.12),late=.067*(e.lead*sign>0?over:1-over),lands=jumps?smooth((.10-u-late)/.11)*(1-smooth((-u-late-.09)/.20))*big:0
   const under=jumps?smooth((-.13-u-late)/.12)*(1-smooth((-u-late-.32)/.25)):0
   // On the inside of a turn neck and loin are short and hold it there.
   const inside=clip(sign*e.turn*1.2)*clip(e.speed/3)

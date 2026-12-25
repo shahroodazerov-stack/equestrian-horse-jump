@@ -30,6 +30,7 @@ import {ringSoil} from './ring-soil'
 import {wakes} from './shallows'
 import {sandSpray} from './spray'
 import {thrown} from './thrown'
+import {sandAt} from './light/places'
 import {turf} from './turf'
 import {obstacle} from './venue/fence'
 import {gather} from './venue/gather'
@@ -105,7 +106,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
  const turfLayer=guide&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
  const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
- const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode,c.home):undefined
+ const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode,c.home,sandAt(c)):undefined
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'
  if(spray)fragments.name='Loose sand'
@@ -114,7 +115,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
   clear(){court.clear();spray.clear();fragments.count=0}
  }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
  const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:c.land?waterAt(c,x,v)!+.01:field(c,x,-v)+.062}:
-  {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)},c.home)
+  {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)},c.home,sandAt(c))
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
  const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}

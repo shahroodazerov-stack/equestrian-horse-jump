@@ -95,13 +95,12 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
 // Painted, woven, sewn and carved things share one material for all fences of a course.
 const coats=new WeakMap<Skins,T.Material>()
 const dressed=(skin:Skins)=>{let m=coats.get(skin);if(!m)coats.set(skin,m=crafted(.25));return m}
-// The brush of the land in its frame: a dense body and long wild tips above it that give way to a horse.
+// The brush of the land in its frame: tips of fir, cypress and birch by the metre, with the few long ones that the shears
+// missed. They give way to a horse.
 function green(b:Bench,c?:Course){
  const {node,g,w,l,h,slim}=b,r=rand(g.num*733+(g.part||0)*97+g.alt),[hue,light]=foliage[c?.land??'']??foliage.plain,leaf=hue[(g.num+(g.part||0))%hue.length]
  if(slim){const n=3,wide=g.w/n;for(const [z,q] of [[-l*.45,.9],[-l*.70,1]])for(let i=0;i<n;i++)sow(node,'brush',new T.Vector3((-w+wide*(i+.5))*.94,h-(1-q)*.12-.02,z),(i*7+g.num+(q<1?1:0))%2?PI:0,new T.Vector3(wide*1.04,.9*q,Math.max(.8,l/.5)),[leaf,leaf],(.72+.3*r())*light)}
  else{const n=Math.round(g.w),wide=g.w/n;for(let i=0;i<n;i++)sow(node,'brush',new T.Vector3(-w+wide*(i+.5),h,-l/2),(i*7+g.num)%2?PI:0,new T.Vector3(wide*1.02,1,l/.35),[leaf,leaf],(.8+.35*r())*light)}
- // Single shoots that the shears missed and the first horses have left standing: small, each its own way, never a block on a block.
- for(let i=0,n=slim?4:9;i<n;i++){const u=.13+.13*r()*(1+r());sow(node,'brush',new T.Vector3((-w+g.w*(i+.1+.8*r())/n)*.95,h+.015+.10*r(),-l*(.30+.40*r())),r()*6.28,new T.Vector3(u,.42+.45*r(),.35+.45*r()),[leaf,leaf],(.85+.55*r())*light)}
 }
 // Grass that no mower reaches, up against the foot of it and round its ends.
 function foot(b:Bench,c?:Course){
