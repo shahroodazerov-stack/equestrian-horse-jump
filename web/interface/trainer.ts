@@ -107,7 +107,7 @@ add('one','ground','',f=>tr`${f.what} at ${f.fence}. The ground is cut up there.
 add('one','sight','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was looking at it. Squeeze when the ears go forward.`)
 add('one','trust','',f=>tr`${f.what} at ${f.fence}. ${f.horse} does not trust it. Jump an easy one first.`)
 add('one','rider','',f=>tr`${f.what} at ${f.fence}. You were not back in the saddle. Sit still for three strides, then ride on.`)
-add('one','leaning','',f=>tr`${f.what} at ${f.fence}. You were leaning forward already and went over the neck. Lean forward only as he takes off.`)
+add('one','leaning','',f=>tr`${f.what} at ${f.fence}. You were leaning forward already and went over the neck. Wait until the horse leaves the ground.`)
 add('one','heat','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was too hot. Loosen the reins before the turn.`)
 // A fault whose numbers are missing: a stop has no take-off to measure. It is named all
 // the same, or she would talk about a rail that stayed.

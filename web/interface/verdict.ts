@@ -47,7 +47,7 @@ export const whys:Record<Why,[string,string]>={
  rider:['Out of the saddle','Sit still for three strides, then ride on.'],
  heat:['Too hot','Loosen the reins before the turn.'],
  touch:['Only a touch','Change nothing.'],
- leaning:['Over the neck at a stop','Lean forward only as he takes off.']
+ leaning:['Over the neck at a stop','Wait until the horse leaves the ground.']
 }
 export const phrase=(w:Why)=>say(whys[w][0])
 export const instead=(w:Why)=>say(whys[w][1])

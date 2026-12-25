@@ -4530,6 +4530,8 @@ export default {
  "Leaned forward too late":"Zu spät vorgebeugt",
  "Lean forward as he takes off.":"Beug dich vor, wenn er abspringt.",
  "Leaned forward too soon":"Zu früh vorgebeugt",
+ "Over the neck at a stop":"Beim Stopp über den Hals",
+ "{0} at {1}. You were leaning forward already and went over the neck. Wait until the horse leaves the ground.":"{0} an der {1}. Du warst schon vorgebeugt und bist über den Hals gegangen. Warte, bis das Pferd vom Boden abhebt.",
  "Wait until the horse leaves the ground.":"Warte, bis das Pferd vom Boden abhebt.",
  "Pulled the reins in the air":"In der Luft an den Zügeln gezogen",
  "Loosen both reins over the fence.":"Gib über dem Hindernis beide Zügel nach.",
