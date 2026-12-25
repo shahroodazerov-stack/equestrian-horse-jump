@@ -71,7 +71,13 @@ export const openOver=(fence:number,who:number)=>lag(fence+7*who+2)>.30?1:0
 export const sideOver=(fence:number,who:number)=>lag(2*fence+3*who+1)>.5?1:-1
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
- return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.115*much*mouth,blow:.20*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+ return {browIn:.22*much*brow,browOut:.26*much*brow,jaw:.20*much*mouth,blow:.44*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+}
+// The ground comes. Lips and lids shut for a tenth of a second, or the teeth meet between parted lips, and the brows go down with
+// it. From the front, at the size a rider has in the ring, less than this is no movement at all.
+export function struck(t:number,much=1,open=0):Part{
+ const brow=bell(t-.05,.09,.10,.30)*much,eyes=bell(t-.08,.08,.07,.22)*much,mouth=bell(t-.07,.09,.14,.26)*much
+ return {browDownL:.46*brow,browDownR:.40*brow,cheekL:.34*eyes,cheekR:.28*eyes,noseL:(.24+.20*open)*mouth,noseR:(.18+.22*open)*mouth,close:.30*eyes,press:.80*(1-open)*mouth,down:(.24+.10*open)*mouth,grin:.44*open*mouth,jaw:.10*open*mouth}
 }
 export function wince(t:number,a:number,side:number):Part{
  // He hears it before he feels it. Then it makes him angry, and that lasts a little longer.
@@ -188,6 +194,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6,openOver(off,who)*(1-min(1,1.25*shock)),sideOver(off,who)),.9)
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
+  add(f,struck(landed,.55+.45*clip(((s[43]||.6)-.5)/.4),openOver(off,who)))
  }
  // One blink as the horse comes down.
  const lid=landed-.10;if(lid>0&&lid<.20)f.close=max(f.close,sin(Math.PI*lid/.20)**.7)
