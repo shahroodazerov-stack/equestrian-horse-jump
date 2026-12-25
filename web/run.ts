@@ -7,7 +7,7 @@ import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
-import {Happens,unpackAssists} from '../content/ride-events'
+import {Happens,unpackAssists,St} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {builtOf,floorsOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
@@ -57,7 +57,7 @@ const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(
 const apart=.20
 export class Run{
  from=0
- line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
+ line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;gives=false;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
@@ -216,6 +216,9 @@ export class Run{
     cmd[0]=Math.round(this.steady.hand(cmd[0],followLine(s,this.path,this.j),Math.hypot(p[0]-s[1],p[1]-s[2]),this.course.mode===2?steady.land:steady.share)*64)/64
    }
    if(this.quiet)cmd[1]=Math.max(-1,cmd[1]-this.quiet)
+   // With all the help on somebody new holds on to the reins until he is over the fence, and that costs
+   // him a pole. The help gives them for him in the last strides. What he meant with it was said before.
+   if(this.gives&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2&&(s[19]>=0||s[St.Left]>=0&&s[St.Left]<4))cmd[3]=0
    const prev=rec.steps.at(-1)
    if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
    if(this.follow)rec.follow=true

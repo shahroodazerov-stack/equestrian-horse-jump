@@ -119,6 +119,7 @@ struct World{
  float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow,slipDue,slipAt,slipFar;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
  int chosen,rubbed,looked,ducked,duckWhy,landLead,slipFoot,emptied,prompted;
+ int pair,pairLast;float pairAt,pairSays; // which legs of the help have spoken in this stride, since when, and how much each says
  float first;                  // the first stride after the last fence, as a share of a whole one
  float wet,passes,toGrip,toDeep;
  float bites;                  // long studs in firm ground: the foot stops dead, 0 to 1
@@ -1354,7 +1355,7 @@ float wade(){
 // Pace, bend and the stores: impulsion, balance, heat and strength.
 // Seconds until he meets something on an arc, at most T.
 float freeFor(float turn,float v,float T,const int*by,int b,const int*at,int g){
- float x=s.u,z=s.v,yaw=s.yaw;const bool ring=s.mode!=2&&s.v>-gateEnd+1;
+ float x=s.u,z=s.v,yaw=s.yaw;const bool ring=s.mode!=2&&s.v>-gateEnd-.5f;
  int past=0; // fences he stands in, or that he comes to rightly on this way
  for(int k=0;k<g;k++){const Gate&q=gates[at[k]];const float in=along(q,x,z);if(in>-.5f&&in<q.depth+.5f&&fabsf(across(q,x,z))<q.width*.5f+.7f)past|=1<<k;}
  for(float t=.1f;t<=T;t+=.1f){
@@ -1557,7 +1558,15 @@ void helped(horse::Aids&a,float wanted){
   const float want=s.target>=4?across().speed:s.target>=3?tune.canter*(1.03f+.20f*pace):usual[int(s.target)];
   const bool up=b.gait<min(3.f,s.target);
   const float need=up?.9f:costs(want)*(1+.25f*w.took)-b.work+.05f+.12f*(want-b.speed),x=clamp(need/.19f,0,1.15f),u=x/(1-.5f*x);
-  for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f&&b.speed<want+.5f)a.leg[i]=max(a.leg[i],firm()*u*45*r/.13f);}
+  // Both legs of a stride say the same, whatever he asks for in between: one that says more than the other bends him, and he leaves the line.
+  w.pairAt+=dt;if(w.pairAt>1)w.pair=0;
+  for(int i=0;i<2;i++){
+   const float q=gone(i);
+   if(q<=.03f||q>=.16f){if(w.pair==3&&w.pairLast==i)w.pair=0;continue;}
+   if(!w.pair){w.pairSays=b.speed<want+.5f?u:0;w.pairAt=0;}
+   if(!(w.pair>>i&1)){w.pair|=1<<i;w.pairLast=i;}
+   if(w.pairSays>0)a.leg[i]=max(a.leg[i],firm()*w.pairSays*45*r/.13f);
+  }
  }
  if(helps(1)){
   static const float usual[]={0,1.5f,3.4f,0,0};
