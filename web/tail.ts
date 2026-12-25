@@ -349,7 +349,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +landingLead*(.40*lift-.25*settle)*f
     // Behind a fence it streams out and does not stand up: against the ground, not against his back (jump/tail-calm.ts).
-    const high=1.29+(.14+backPitch*(1-Math.exp(-5*f))-1.29)*fence,aside=.88-.70*fence
+    const high=1.29+(-.02+backPitch*(1-Math.exp(-5*f))-1.29)*fence,aside=.88-.70*fence
     pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,high)
     yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-aside,aside)
     // The tail swings even when pointing straight down. Rotate the
