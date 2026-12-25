@@ -173,14 +173,17 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const fly=s[19],arc=jumpClock(fly,s[43],revision,s[Dev.Push])
   // The wave of the stride through trunk and neck. In the air the phase of the
   // stride is held, so the wave fades there and comes back over the landing.
-  const stay=air?1-ease(clip(arc/.155)):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232)):ease(clip(resume/.42))
+  // Up a bank he is off again a fifth of a second after he has landed. What had come back of his canter by then goes into the air
+  // with him, and what the landing had still bent runs out there. It all came and went in one tick, and the croup fell by 12 cm.
+  const stood=air?way.stood??Infinity:Infinity,back=(span:number)=>ease(clip((related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood)/span))
+  const stay=air?(1-ease(clip(arc/.155)))*back(.32):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42))
   const {asked,stop:refusing,ran,left,held}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),steps=parts(s,revision,phase,stride),wave=summed(steps,q=>trunkWave(q.phase+mood.late,q.gaits,active*stay,astride,revision))
   // What only the canter has goes by the gait and not by the speed. Up to 22 the two are the same.
   const canters=revision<23?1:stride.canter
   // Its own way of going, as far as it has the freedom. In a dressage frame and over a
   // fence every trunk and every neck does the same.
   const lift=liftOf(s,revision,landing)
-  const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),manner=way.manner,going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-lift,{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
+  const own=dress?0:active*(air?(1-ease(clip(arc/.232)))*back(.42):ease(clip(resume/.42))),manner=way.manner,going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-lift,{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
   wave.height+=going.height
   const bob=s[16]-lift+wave.height
   const lacks=way.touched??0 // jump/landing.ts
@@ -205,8 +208,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Let the scapula clear the sternum before the withers turn down.
   // The load moves onto the leading pair as the first foreleg uncurls.
   const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163))*(1-.65*small):0
-  pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
-  let sink=(.077+.038*effort)*push+.084*brace-.067*opening-wave.height
+  // Up to 24 that let the croup down by 10 cm more, and stifle and thigh vanished in the flank. The body of a real horse rises from the
+  // tick in which his hind feet stand: by 27 cm until they leave the ground, over a fence of 1.15 m (Bobbert and Santamaria 2005).
+  const crouch=revision<strides||xc?push:.35*push
+  pitch+=(.098+.034*effort)*crouch-.102*brace+.182*opening
+  let sink=(.077+.038*effort)*crouch+.084*brace-.067*opening-wave.height
   // While both forelegs are folded over the rail and the hind legs have let go, the trunk is
   // carried a hand higher over them, or no elbow could close that far.
   if(air&&revision>=22&&!xc)sink-=.055*ease(clip((arc-.34)/.18))*(1-ease(clip((arc-.62)/.24)))
@@ -376,6 +382,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // What he had begun for a fence that he then refuses lets go little by little.
   if(refusing&&refusing<1){const had=kept?goes({s:kept.s,left:1}):approachShape(left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-refusing)*had[k as keyof typeof form]}
   if(!air&&landing<.36){const after=jumpShape(s[43]+landing+lacks,-landing-lacks,shove,prepared,way.form,way.manner);for(const k in form)form[k as keyof typeof form]+=after[k as keyof typeof form]}
+  const bent=stood<.36?1-ease(clip(fly*s[43]/.12)):0;if(bent){const after=jumpShape(1+stood,-stood-fly*s[43],shove,0,way.form,way.manner);for(const k in form)form[k as keyof typeof form]+=bent*after[k as keyof typeof form]}
   // What it feels goes on top of that, through the same joints (reactions.ts).
   for(const k in form)form[k as keyof typeof form]+=mood[k as keyof typeof form]
   pitch+=form.pitch;sink-=mood.up
@@ -384,7 +391,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // changes continuously, with a short handover to the jump pose.
   const walk=1-ease(clip((speed-1.55)/1.29))
   const runWeight=ease(clip((speed-3.65)/1.86))
-  const loadBlend=active*(air?1-ease(clip(arc/.155)):ease(clip(landing/.32)))
+  const loadBlend=active*(air?(1-ease(clip(arc/.155)))*back(.32):ease(clip(landing/.32)))
   // The lead changes at the stride boundary. Centre the rib cage
   // through suspension and take up the new side over hind support.
   // The envelope and its derivative vanish at the handover.
@@ -440,7 +447,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Reach lower at speed and open the jaw as the rider rises over the irons.
   const gallop=ease(clip((speed-6.55)/2.72))
   const cycle=ease(cantering)*(dress?0:1)
-  const carriage=cycle*(air?ease(clip(1-arc/.232)):ease(clip(resume/.42)))
+  const carriage=cycle*(air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42)))
   const beat=canters*wave.beat,rocking=canters*.044*sin(phase-1.2)+wave.pitch
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
