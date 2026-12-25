@@ -173,7 +173,8 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
    const [l0,l1]=g.long??[13,36];let to=Math.min(end,m+l0+(l1-l0)*q());const next=jumps.find(j=>j>m);if(next!==undefined)to=Math.min(to,next-9.5)
    if(to-m>7){const both=q()<(g.both??(g.over?.7:where==='wood'?.6:.42));gust(g,m,to,both?[hand,-hand]:[hand]);before=last;last=g.name;if(q()<.68)hand=-hand}
    // Then the gap: most are short, one in five opens the land.
-   m=Math.max(to,m+3)+(q()<.2?28+16*q():5+13*q())
+   // On short grass, without heath or fern on it, a long gap looks forgotten.
+  m=Math.max(to,m+3)+(q()<.2?(id==='lavender'||id==='bluegrass'?16+9*q():28+16*q()):5+(id==='lavender'||id==='bluegrass'?8:13)*q())
   }
   // What is still empty, the longest first.
   const tried=new Set<string>();for(let n=0;n<60;n++){

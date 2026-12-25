@@ -180,12 +180,12 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      vec2 z=q*.31+.05*vec2(texture2D(laceMap,q*.05+clock*.011).b,texture2D(laceMap,q*.05-clock*.009+.5).b);float net=texture2D(laceMap,z).r*.62+texture2D(laceMap,z*2.7+.2).r*.38;
      float left=swell.y*exp(-since*2.3)*(.55+.75*clouds)+.10*clouds*smoothstep(2.4,.6,D);
      // On the sand a lip of foam runs ahead of the sheet and strands of it stay behind.
-     float lip=max(smoothstep(.50,.03,sheet_.x),.62*exp(-max(0.,sheet_.x-.1)*.55))*step(D,.12),skin=smoothstep(.10,-.05,D)*(.34+.4*clouds),
+     float lip=max(smoothstep(.34+.5*texture2D(laceMap,q*.37).b,.03,sheet_.x),.62*exp(-max(0.,sheet_.x-.1)*.55))*step(D,.12),skin=smoothstep(.10,-.05,D)*(.34+.4*clouds),
       // Where the sand lies flat the lip would be metres wide and one white floor from afar: there it is torn into islands.
       flat_=1.-smoothstep(.30,.95,length(vec2(dFdx(D),dFdy(D)))/max(1e-4,px*.045)),isle=smoothstep(.40,.66,texture2D(laceMap,q*vec2(.09,.17)+.4).b);lip*=mix(1.,.16+.62*isle,max(flat_,smoothstep(.03,.14,px)));left=max(left*smoothstep(-.12,.05,D),skin);
-     foam=max(foam,smoothstep(1.-.86*left,1.18-.70*left,net+.14*(grain-.5))*.92);foam=max(foam,lip*smoothstep(.62-.50*lip,.98-.62*lip,net+.3*clouds+.10*grain));
+     foam=max(foam,smoothstep(1.-.86*left,1.18-.70*left,net+.14*(grain-.5))*.92);foam=max(foam,lip*smoothstep(.70-.42*lip,1.02-.44*lip,mix(net,texture2D(laceMap,q*1.15+.6).r,.45)+.22*clouds+.14*grain));
      // Foam has a body: darker in its holes and where it leans away from the sun, brightest on the lumps.
-     float lump=texture2D(laceMap,q*vec2(.62,.47)+.2*since).b*.5+texture2D(laceMap,q*1.9-.1*since).r*.5;white*=mix(1.,.60+.62*lump,smoothstep(.16,.03,px)*.9+.1);foam*=mix(1.,smoothstep(.10,.46,lump+.22*foam),smoothstep(.10,.03,px)*.75);
+     float lump=texture2D(laceMap,q*vec2(.62,.47)+.2*since).b*.5+texture2D(laceMap,q*1.9-.1*since).r*.5;white*=mix(1.,.46+.90*lump,smoothstep(.16,.03,px)*.9+.1);foam*=mix(1.,smoothstep(.10,.46,lump+.22*foam),smoothstep(.10,.03,px)*.75);
      // Far out the wind tips a crest over here and there.
      foam=max(foam,.8*smoothstep(1.2,2.4,D)*smoothstep(.80,.96,texture2D(laceMap,vec2(q.x*.011,q.y*.027)+clock*vec2(.002,.012)).b+.35*(gust-.8))*smoothstep(.35,.8,net));}
     #else
