@@ -13,6 +13,7 @@ import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
 import {moodFor} from './light/moods'
 import {spotFor} from './light/places'
+import {driftShader} from './light/drift'
 import {skyKind,closed,weatherLight,weatherPlate,weatherTurn} from './light/skies'
 
 const {PI,sin,cos,atan2,sqrt,min,max}=Math
@@ -25,7 +26,8 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
 // Clear skies keep the measured ratio of about five to one. pale: share of its
-// colour that the light of the sky loses on the way to the ground. relief: how much of
+// colour that the light of the sky loses on the way to the ground, below zero nothing, as in the
+// last minutes of sun, when the shade is as blue as the sky. relief: how much of
 // the shape of its clouds the picture shows, 1 as the plate has it. A plate of a closed
 // sky is softer than a photograph of one, and thin cloud round the sun is so bright that
 // half of the picture would be white: there it is less than 1.
@@ -99,10 +101,13 @@ export function loadPlate(id:number){
 
 // Slide the clouds vertically so the bright part of the sky surrounds
 // the sun of this venue. Schlick's bias keeps the horizon and the
-// zenith fixed with a continuous slope between them.
-function elevationBias(id:number,sun:T.Vector3){
- const a=Math.asin(clip(sun.clone().normalize().y,.02,.999))/(PI/2),b=(photographed[id]??45)/90
- return (a/b-1)/(1-a)
+// zenith fixed with a continuous slope between them. Clear air can be pulled as far as it
+// takes. Clouds can not: under a sun at 74 degrees those of Mexico stood four times as high
+// over the horizon as in the photograph, and the sky was a curtain of smears.
+const cloudless=new Set([0,2,6,7,11,15,16,20,25,26,33,34,37]),pulled=1.6
+export function elevationBias(id:number,sun:T.Vector3){
+ const a=Math.asin(clip(sun.clone().normalize().y,.02,.999))/(PI/2),b=(photographed[id]??45)/90,bias=(a/b-1)/(1-a)
+ return cloudless.has(id)?bias:clip(bias,1/pulled-1,pulled-1)
 }
 
 // Skies without a bright part that would have to follow the sun.
@@ -156,7 +161,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar;uniform vec3 sun,tint;
@@ -168,12 +173,17 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    #ifdef TURNS
    uniform sampler2D nextPlate;uniform float nextAzimuth,nextBias,nextGain,nextRelief,turned;uniform vec2 upwind;
    #endif
-   void main(){
-    vec3 d=normalize(ray);
+   ${driftShader}
+   vec3 skyAt(vec3 d){
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
     float e=t/(bias*(1.-t)+1.);
     float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
-    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+    return decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+   }
+   void main(){
+    vec3 d=normalize(ray),s=drifted(d,sun,gone.xy);
+    vec3 c=skyAt(s);
+    if(over>0.)c=mix(c,skyAt(drifted(d,sun,gone.zw)),over);
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
     // A filter on the lens takes the glare out of clear blue air.
@@ -181,7 +191,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     #ifdef TURNS
     // The other sky comes up from where the wind blows.
     float here=smoothstep(0.,1.,turned*1.7-.7*(.5-.5*dot(normalize(d.xz+1e-4),upwind)));
-    vec3 coming=decode(texture2D(nextPlate,vec2(fract((atan(d.z,d.x)-nextAzimuth)/6.2831853),max(.0008,t/(nextBias*(1.-t)+1.)))).rgb);
+    float t=clamp(asin(clamp(s.y,0.,1.))/1.5707963,0.,1.);
+    vec3 coming=decode(texture2D(nextPlate,vec2(fract((atan(s.z,s.x)-nextAzimuth)/6.2831853),max(.0008,t/(nextBias*(1.-t)+1.)))).rgb);
     c=mix(c,coming*nextGain*shaped(coming,nextRelief),here);
     #endif
     #ifdef MISTY
@@ -251,7 +262,7 @@ function palest(p:Plate){
 // a band of stands along the horizon, and footing lit by sun and sky.
 export function skyProbe(p:Plate,rig:Rig,sun:T.Vector3,s:Surround){
  const width=256,height=128,out=new Float32Array(4*width*height),c=[0,0,0]
- const axis=sun.clone().normalize(),lit=s.total/PI,pale=max(rig.pale??0,rig.sun?palest(p):0)
+ const axis=sun.clone().normalize(),lit=s.total/PI,pale=(rig.pale??0)<0?0:max(rig.pale??0,rig.sun?palest(p):0)
  for(let j=0;j<height;j++){
   const el=((j+.5)/height-.5)*PI,y=sin(el),r=cos(el)
   for(let i=0;i<width;i++){

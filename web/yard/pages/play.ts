@@ -28,6 +28,7 @@ import {lead} from '../barn/lead'
 import {meeting,type Meeting} from '../barn/meet'
 import {helper,openHand} from '../barn/palm'
 import {lipsOn,parted,under} from '../barn/lips'
+import {swallow} from '../barn/wisp'
 import {boots} from '../barn/boots'
 import {ice,wrapped} from '../barn/ice'
 import {ribbons,type Ribbons} from '../barn/ribbons'
@@ -67,7 +68,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun.map(v=>v*.9),(d.aisle?.[2]??0)*(.28+.65*clip(1.05-d.from[1])))
  const palm=openHand(set.world),aid=helper(set.world),was:{x:number,y:number,aim?:Aim}={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3,coat_=''
  // What has been heard already, so that nothing sounds twice.
- const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false}
+ const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false,calls:0}
  const shine=(h:Hour)=>{
   sky=h;const hour=daylight(h,guest?.week),brushed=work?.kind==='groom'||work?.kind==='feed',d=brushed?workday(hour,work?.kind==='groom'):hour;set.shine(d,!!stall&&!work);if(brushed)worklight(set,hour,work?.kind==='groom');lamp.burn(d.lamp);beams(d)
   // Who looks over the door stands in the light of the aisle. Work has its own.
@@ -170,7 +171,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   Object.assign(lens,at)
  }
  function clear(){
-  hay.show(false);others.root.removeFromParent();puss?.root.removeFromParent();man?.show(false);lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;bolted?.dispose();bolted=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;steps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
+  hay.show(false);others.root.removeFromParent();puss?.root.removeFromParent();man?.show(false);lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;bolted?.dispose();bolted=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;swallow(horse);helps=0;steps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
  }
  function drop(){unwrap?.();unwrap=undefined;if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
@@ -190,7 +191,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   hear?.still();clear();{const c=cold_(g.week)?'quilt':'wool';if(c!==coat_){coat_=c;wear(c);palm.dress();aid.dress()}}const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   if(horse)horse.sweat(g.hot??0);unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
-  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false});reads=0;reading=false;cut=true;shown=0
+  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away,!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false,blows:0,asked:false,foot:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1,g.back?.tired)
   set.ready().catch(()=>{});view(0,false)
@@ -213,10 +214,10 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // Whatever the hands and the horse do has its sound, taken from what they do.
  function listen(dt:number){
   if(!hear)return
-  hear.bed('rain',sky.wet)
+  const out=work?.kind==='lead'&&!work.over?clip(((work.scene as Awaited<ReturnType<typeof lead>>).state.horse-3)/6):0,wind=(v:number)=>hear!.air(out>.5?'yard':'box',{...(out>.5?outside(sky):sky),week:guest?.week??24},v)
   const side=(p:T.Vector3)=>clip(p.clone().project(set.camera).x*.6,-1,1)
   if(work){
-   if(work.over){hear.still();return}
+   if(work.over){hear.still();wind(.5);return}
    if(work.kind==='groom'){
     const s=(work.scene as ReturnType<typeof groom>).state,v=clip(s.speed/1.1),busy=s.press*Math.sqrt(v)*(s.region?1:0)
     hear.bed('dandy',s.tool==='dandy'?busy:0,mix(.86,1.14,v));hear.bed('body',s.tool==='body'?busy:0,mix(.90,1.10,v))
@@ -232,12 +233,13 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
    }else{
     const s=(work.scene as Awaited<ReturnType<typeof lead>>).state;if(s.open>.02&&!heard.bolt){heard.bolt=1;hear.play('bolt2',1,.2)}
     if(s.phase==='free'&&!heard.free){heard.free=true;hear.play('blow',.8,.1)}
-    hear.bed('wind',mix(.55,1,clip((s.horse-3)/6)))
+    wind(mix(.55,1,out))
    }
-   if(work.kind!=='lead')hear.bed('wind',.5)
+   if(work.kind!=='lead')wind(.5)
    return
   }
-  hear.still();hear.bed('wind',.55)
+  hear.still();wind(.55)
+  if(others.calls>heard.calls){heard.calls=others.calls;hear.play('blow',.85,.45,.72)}
   if(!meet)return
   if(way==='in'&&!heard.bolt&&hear.lately('bolt1'))heard.bolt=1
   if(way==='in'&&!heard.bolt&&walked>.12)heard.bolt=hear.play('bolt1',1,.25)||walked>1.2?1:0

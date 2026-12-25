@@ -20,17 +20,22 @@ const steps=(r:Run)=>(r as unknown as {contacts:Impression[]}).contacts
 const same=(a:Cast[],b:Cast[],what:string)=>assert.deepEqual(a,b,what)
 for(const land of ['alps','autumn','shore']){
  const c=trails.find(t=>t.land===land)!,r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),rider=new Rider(c,skill,1)
- const kept=new Map<number,Cast[]>();let most=0,few=0,draws=0,out=0,walls=0,top=0,shed=0
+ const kept=new Map<number,Cast[]>(),seen=new Map<number,Cast>();let most=0,few=0,draws=0,out=0,walls=0,top=0,shed=0
  while(!r.finished&&r.s[0]<120*c.limit*1.8){
-  r.step(rider.ride(r.s));const t=r.s[0],all=castsOf(c,steps(r),t),l=listed(all,false),low=listed(all,true)
+  r.step(rider.ride(r.s));const t=r.s[0],all=castsOf(c,steps(r),t,r.s),l=listed(all,false),low=listed(all,true)
   most=Math.max(most,l.triangles);few=Math.max(few,low.triangles);draws=Math.max(draws,l.draws);if(!all.length)assert.equal(l.draws,0);out+=Number(!all.length)
   assert.ok(l.on.length<=slots&&l.drops<=limit.high&&low.drops<=limit.low);if(l.on.length<all.length)shed++
   // Most of what one sees is there: only at its very end something may give way.
   for(const q of all){
    const deep=(waterAt(c,q.x,q.v)??-9)-groundAt(c,q.x,q.v)
    if(q.kind<2)assert.ok(deep>.01,`${land} ${t}: water flies off dry land`);else assert.ok(deep<=.03&&share(q,false).drops<200,'only drips fall on land')
-   assert.ok(t-q.tick<=lasts&&q.life<=1.6);if(q.landing&&q.tick===t){walls++;for(let i=0;i<=20;i++)top=Math.max(top,...[.2,.3,.4,.5].map(s=>way(q,i/20,0,q.side,s,1.1).up))}
+   assert.ok(t-q.tick<=lasts&&q.life<=1.6);if(q.landing&&!seen.has(q.seed)){walls++;for(let i=0;i<=20;i++)top=Math.max(top,...[.2,.3,.4,.5].map(s=>way(q,i/20,0,q.side,s,1.1).up))}
   }
+  // A hoof opens the water where it meets it, and it is the same splash when he stands on the bed a tenth of a second
+  // later: it neither goes out nor starts anew nor jumps to another place.
+  const now=new Map(all.filter(q=>q.landing).map(q=>[q.seed,q]))
+  for(const [k,q] of now){const o=seen.get(k);if(o)assert.ok(Math.hypot(q.x-o.x,q.v-o.v)<.35&&Math.abs(q.tick-o.tick)<4,`${land} ${t}: the splash jumps ${Math.hypot(q.x-o.x,q.v-o.v).toFixed(2)} m, ${(q.tick-o.tick).toFixed(1)} ticks`);seen.set(k,q)}
+  for(const [k,q] of seen)if(!now.has(k)){assert.ok(t-q.tick>.9*120*q.life,`${land} ${t}: a splash goes out after ${(t-q.tick).toFixed(0)} ticks`);seen.delete(k)}
   if(all.length&&t%97===0)kept.set(t,all)
  }
  // High: boots or more. Not a fountain.
@@ -38,7 +43,7 @@ for(const land of ['alps','autumn','shore']){
  assert.ok(out>r.s[0]*.7,'most of the way nothing is drawn');assert.ok(most<=60000&&draws<=3,`${most} triangles`);assert.ok(few<=most*.3,`Performance ${few}`)
  // A jump into the middle, backwards and forwards.
  const ride=structuredClone(r.finish(r.finished?0:6));ride.c=c;const again=new Run(wasm,c,0,ride.help,0,3,ride)
- for(const t of [...kept.keys()].sort((a,b)=>b*7919%101-a*7919%101).slice(0,24)){again.seek(t);same(castsOf(c,steps(again),t),kept.get(t)!,`${land}: a jump to ${t} shows other water`)}
+ for(const t of [...kept.keys()].sort((a,b)=>b*7919%101-a*7919%101).slice(0,24)){again.seek(t);same(castsOf(c,steps(again),t,again.s),kept.get(t)!,`${land}: a jump to ${t} shows other water`)}
  console.log(land,'most triangles',most,'Performance',few,'walls',walls,'highest tongue',top.toFixed(2),'m, moments compared',Math.min(24,kept.size),'ticks where the oldest gave way',shed)
 }
 // Whatever leaves the surface comes back to it, and nothing starts below it.

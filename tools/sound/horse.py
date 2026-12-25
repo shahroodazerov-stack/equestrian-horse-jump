@@ -85,9 +85,11 @@ def creaks():
     windows = [2.55, 3.2, 3.9, 4.6, 6.9, 7.7, 8.6, 9.6, 16.0, 17.0, 18.0, 20.6, 21.7, 25.6]
     for i, a in enumerate(windows):
         r = np.random.default_rng(900 + i)
-        x = piece(SADDLE, a, a + .34, 220, 3800, into=.07, out=.2)
+        # A real one, sat down in close to the microphone (craigsmith 481831), has most
+        # of its sound from 150 to 900 Hz: thick leather over a tree of wood.
+        x = piece(SADDLE, a, a + .34, 110, 3800, eq=[(210, 9, .7), (430, 11, .6), (2600, -3, .7)], into=.07, out=.2)
         c = .55 + 2.7 * r.random() if i % 2 else 6.15 + 2.3 * r.random()
-        y = piece(BELT, c, c + .12 + .12 * r.random(), 260, 3000, speed=.62 + .2 * r.random(), into=.01, out=.05)
+        y = piece(BELT, c, c + .12 + .12 * r.random(), 170, 3000, eq=[(420, 7, .7)], speed=.62 + .2 * r.random(), into=.01, out=.05)
         yield level(mix((x, 0), (y, -3 - 6 * r.random(), 30 + 90 * r.random())), 0, 100)
 
 

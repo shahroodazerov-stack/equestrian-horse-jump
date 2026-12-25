@@ -14,13 +14,17 @@ import type {Blow} from '../../web/feel'
 import {coreFile,newest} from '../../web/riding-core'
 import type {RideEvent} from '../../web/sim'
 import {cameraman,type Take} from '../../web/view/cameras'
+import {headless} from '../../web/saddle-view'
 import {Rider,skills} from '../../tools/riding/players'
 const {pair}=await import('../../web/pair')
 const course=visit(tracks[3],5,0,false),version=newest(course.mode),skill=skills.good
 const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(course,skill,1)
 const actor=pair(await mare(true),0,course.mode,true,course),events:RideEvent[]=[]
-type Moment={s:Float32Array,down:number,turn:number,look:{head:number,eye:number},face:T.Vector3,hands:T.Vector3[],poll:T.Vector3}
+type Moment={s:Float32Array,down:number,turn:number,look:{head:number,eye:number},face:T.Vector3,hands:T.Vector3[],arms:T.Vector3[],cloth:T.Vector3[],poll:T.Vector3}
 const ride:Moment[]=[];actor.root.userData.eyes=true
+// The front edge of the saddle cloth where it lies over the withers.
+const cloth=actor.root.getObjectByName('Tack cloth') as T.SkinnedMesh,on=cloth.geometry.attributes.position,edge=Array.from({length:on.count},(_,i)=>i).filter(i=>on.getX(i)>.395&&Math.abs(on.getZ(i))<.09).filter((_,i,l)=>!(i%Math.ceil(l.length/16)))
+const rim=()=>(actor.root.updateMatrixWorld(true),edge).map(i=>{const v=new T.Vector3();cloth.getVertexPosition(i,v);return actor.root.worldToLocal(cloth.localToWorld(v))})
 // Until he has touched a rail, which this rider does sooner or later.
 while(!run.finished&&(run.s[0]<2700||!events.some(e=>e.type===5&&e.tick<run.s[0]-240))){
  run.step(rider.ride(run.s),e=>events.push(e))
@@ -28,23 +32,30 @@ while(!run.finished&&(run.s[0]<2700||!events.some(e=>e.type===5&&e.tick<run.s[0]
  // The hands he sees are made for his own eyes, as the game asks for it with this lens (web/scene.ts).
  actor.root.userData.eyes=1
  actor.pose(s,s[0]/120,0,down,false,run.prepared,turn,look,version,run.shoesAt(s))
- ride.push({s:s.slice(),down,turn,look,face:actor.face.position.clone(),hands:actor.limbs.map(l=>l.hand.position.clone()),poll:new T.Vector3(1.08,1.969,0).applyMatrix4(actor.head.matrix)})
+ ride.push({s:s.slice(),down,turn,look,face:actor.face.position.clone(),hands:actor.limbs.map(l=>l.hand.position.clone()),arms:actor.limbs.map(l=>l.arm.position.clone()),cloth:rim(),poll:new T.Vector3(1.08,1.969,0).applyMatrix4(actor.head.matrix)})
 }
 // Places in the picture from the top, in percent of its height.
-type Shot={t:number,eye:number,back:number,hand:number,poll:number,sky:number,roll:number}
+// ends: how far a shoulder, where a sleeve is closed, stands inside from the lower edge.
+type Shot={t:number,cloth:number,ends:number,eye:number,back:number,hand:number,poll:number,sky:number,roll:number}
 function film(o:{shake?:number,knocks?:readonly Blow[],comfort?:boolean,with?:Record<number,number>}={}):Shot[]{
  const camera=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(camera,()=>({blur:1,shake:o.shake??.6,speed:1,depth:1,side:0})),root=new T.Object3D()
  return ride.map(m=>{
   const s=m.s.slice();for(const k in o.with)s[k]=o.with[k]
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=Math.PI/2-s[3];root.updateMatrixWorld()
-  const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},limbs:m.hands.map(position=>({hand:{position}})),root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
+  const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},limbs:m.hands.map((position,i)=>({hand:{position},arm:{position:m.arms[i]}})),root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
   const e=camera.clone();e.position.copy(pos);e.lookAt(target);e.rotateZ(lens.roll);e.fov=fov;e.updateProjectionMatrix();e.updateMatrixWorld()
+  const ends=Math.max(0,...m.arms.map(a=>{const q=a.clone().applyMatrix4(root.matrixWorld),ahead=q.clone().applyMatrix4(e.matrixWorldInverse).z<0;q.project(e);return ahead&&Math.abs(q.x)<1?50+50*q.y:0}))
   const y=(p:T.Vector3)=>50-50*p.applyMatrix4(root.matrixWorld).project(e).y
-  return {t:s[0],eye:pos.y-s[33],back:-root.worldToLocal(pos.clone()).x,hand:Math.max(...m.hands.map(h=>y(h.clone()))),poll:y(m.poll.clone()),sky:50-50*new T.Vector3(pos.x+1e5*Math.sin(s[3]),pos.y,pos.z-1e5*Math.cos(s[3])).project(e).y,roll:lens.roll*180/Math.PI}
+  return {t:s[0],ends,cloth:Math.min(...m.cloth.map(c=>y(c.clone()))),eye:pos.y-s[33],back:-root.worldToLocal(pos.clone()).x,hand:Math.max(...m.hands.map(h=>y(h.clone()))),poll:y(m.poll.clone()),sky:50-50*new T.Vector3(pos.x+1e5*Math.sin(s[3]),pos.y,pos.z-1e5*Math.cos(s[3])).project(e).y,roll:lens.roll*180/Math.PI}
  })
 }
-// However low the hands go and however high the neck comes up, the lens never goes back behind his arms: once both sleeves ended in the picture.
-for(const comfort of [false,true]){const back=Math.max(...film({comfort}).map(q=>q.back));console.log('the lens is at most',back.toFixed(2),'m behind the middle of the horse');assert(back<.5)}
+// The front arch of the saddle cloth closes the picture below, or the neck is a column that begins at the edge. However low the
+// hands go and however high the neck comes up, no sleeve is seen to end: both are closed at the shoulder, behind him it would show.
+for(const comfort of [false,true]){
+ const shots=film({comfort}),share=(f:(q:Shot)=>boolean)=>shots.filter(f).length/shots.length,ends=Math.max(...shots.map(q=>q.ends))
+ console.log((comfort?'reduced motion: ':'')+'the cloth is in the picture for',(100*share(q=>q.cloth<100)).toFixed(1)+'% of the round, the end of a sleeve for',(100*share(q=>q.ends>0)).toFixed(1)+'%, at most',ends.toFixed(1)+'% high; the lens is at most',Math.max(...shots.map(q=>q.back)).toFixed(2),'m behind the middle of the horse')
+ assert(share(q=>q.cloth<100)>(comfort?.9:.95),'one sits on somebody');assert(share(q=>q.ends>0)<.01&&ends<8,'no sleeve ends in the picture')
+}
 const now=film(),span=(l:number[])=>Math.max(...l)-Math.min(...l)
 // Straight canter away from the fences, stride by stride.
 const calm:number[][]=[];for(let i=0,from=-1;i<ride.length;i++){
@@ -68,6 +79,11 @@ for(const e of events.filter(e=>e.type===12)){
  assert(lowest<102,'the fists stay in the picture, a fist is eight percent high');assert(at>14&&at<50&&Math.max(...after.slice(at))-after[at]>.08,'down and up again')
 }
 assert(jumps>=4)
+// As he lands the height of the horse is counted anew, and in a combination the knees still give from one landing when he takes
+// off again. Both once stopped the eyes for a picture in the middle of coming down: 1.2 cm more or less from one tick to the
+// next. What the horse does to them is a quarter of that.
+const kick=now.map((q,i)=>i>1?Math.abs(q.eye-2*now[i-1].eye+now[i-2].eye):0),worst=kick.indexOf(Math.max(...kick))
+console.log('the hardest push of the eyes',(100*kick[worst]).toFixed(2),'cm in a tick, at',now[worst].t);assert(kick[worst]<.0055)
 // A hoof on a rail: a tenth of a second, then nothing, and the same again in a replay.
 // The good rider clears every rail on riding 30. Then a hoof is laid on one at the top of his last jump.
 const top_=events.filter(e=>e.type===12).at(-1)!.tick-30,touched:readonly Blow[]=events.some(e=>e.type===5)?events.filter(e=>e.type===5):[{type:5,tick:top_,value:.03,limb:1}]
@@ -91,4 +107,8 @@ for(const comfort of [false,true]){
  for(let i=0;i<240;i++){const q=s.slice();q[0]=i;side.push(sit(new T.Vector3(.1,2.4,.5*Math.min(1,i/40)),{s:q,turn:0,gaze:0,near:0,down:9,arc:-1,shake:0,speed:1,comfort,cut:!i}).side)}
  const step=Math.max(...side.slice(2).map((v,i)=>Math.abs(v-2*side[i+1]+side[i])));assert(side[100]>(comfort?.42:.48)&&side[239]>.49&&step<.0008,'he sits on the horse in a turn: '+side[100].toFixed(2)+' '+step.toFixed(5))
 }
+// The fleece ends under the head of the saddle and stays in his own picture. The single hairs of the net and the knot do
+// not: the lens is behind the head, and they hung before the neck of the horse like a grey glass.
+const fleece=actor.root.getObjectByName('Tack fleece')!,hairs=actor.rider.getObjectByName('Rider single hairs') as T.Mesh|undefined,drawn=()=>!hairs||(hairs.material as T.Material).colorWrite
+headless(actor.rider,true);assert(fleece.visible);assert(!hairs||!drawn(),'no hair hangs before his eyes');headless(actor.rider,false);assert(fleece.visible&&drawn())
 console.log('seat: ok')

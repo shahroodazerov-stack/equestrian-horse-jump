@@ -7,6 +7,7 @@ import './contact'
 import './nooks'
 import './shade'
 import './bounce'
+import {driftSky} from './drift'
 import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {lowMist} from './low-mist'
 import {moodFor} from './moods'
@@ -35,6 +36,11 @@ onVenue('clouds',({scene,course})=>{
  drift?.(0)
  return drift&&{update:s=>drift(s[0]/120)}
 })
+// And the clouds that throw them drift as well.
+onVenue('drift',({scene,course})=>{
+ const drift=driftSky(scene,course);drift?.(0)
+ return drift&&{update:s=>drift(s[0]/120)}
+})
 // Mist in the low ground.
 onVenue('mist',({scene,course})=>lowMist(scene,course))
 // A shower that comes or goes during the ride takes the light with it.
@@ -53,7 +59,9 @@ onVenue('wet',({scene,course,low,sun})=>{
  // Hooves throw up what the weather made of the ground. Dew is not enough for that.
  wetBy(everWet(own)?tick=>wetAt(own,tick/120):undefined)
  if(!wet)return
- const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&puddles(scene,floor)
+ // Only rain draws the place a second time for its puddles. Where the ground is damp from the
+ // night they show the sky and the stands, which every material has already.
+ const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&everWet(own)?puddles(scene,floor):undefined
  return {dispose:()=>mirror?.dispose(),update:s=>{
   const seconds=s[0]/120
   weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet(course.night?.18:(sun.intensity-1)/4);trodden.value.x=now.wet;trodden.value.z=now.rain

@@ -64,6 +64,24 @@ The table above is a horse by himself on a straight line. In a round the wave of
 - `tools/gait/round.ts` is the whole laboratory of `tools/gaits.ts`, joint by joint, on rounds that are ridden. On riding 26 in Paris the canter stands in every real range but two, each less than a degree too much: hips roll 10.2°, neck tilts 11.6°.
 - `tools/gait/body.ts` measures it, `tools/gait/flat.ts` is a ride with every gait and no fence, `tests/gait/stride.test.ts` watches it.
 
+### All six in a round, each on his own body
+
+The table above is Thalia, and the one of the six horses further down is a straight line. What the two add up to nobody had measured. 25 December 2026, riding 32, a good rider at 1.40 m in Paris (`tools/gait/round.ts` with `"horse"` and `"style"`), the middle one of 19 to 23 strides, in the order Thalia, Orion, Sienna, Selene, Mistral, Vesper:
+
+| In one stride of the canter | Before | Now | Real |
+| --- | --- | --- | --- |
+| Trunk tilts | 9.5, 6.3, 6.2, 13.9, 6.6, 11.2° | 8.9, 6.5, 5.7, 10.8, 6.6, 9.9° | 7 to 9° [A] |
+| Hips tip | 17.6, 14.9, 13.4, 22.9, 13.0, 19.6° | 17.1, 15.0, 13.0, 19.5, 13.5, 18.2° | 15 to 16° [G] |
+| Hips roll | 10.9, 9.2, 9.1, 11.3, 17.5, 9.0° | 10.9, 10.1, 10.4, 10.8, 12.9, 9.9° | 7 to 9.5° [G] |
+| Croup up and down | 13, 7, 13, 17, 7, 15 cm | 17, 12, 14, 18, 11, 18 cm | 16 to 24 cm [A] |
+| Withers up and down | 23, 16, 19, 25, 17, 25 cm | 23, 18, 19, 24, 18, 24 cm | 13 to 23 cm [A] |
+| Neck tilts | 8.3, 13.5, 1.5, 8.8, 10.9, 3.2° | 13.1, 13.4, 12.0, 14.2, 12.3, 12.3° | 5 to 11° [A] |
+
+- **Three signs held the croup still.** A collected, a strung-out horse and one on the forehand each press the croup down in the moment in which the back goes up, so that one sees it from behind (`aids.ts`). Every horse has a little of one of them all the time: at a trot that nobody had gathered yet the croup had 3.5 cm left, real are 8 to 10. From riding 26 on they take a third of that, and only who is collected as far as it goes keeps his level croup. A good round of today is ridden at a frame of .7, and on riding 22 that was .47.
+- **A style is a share and not a second stride.** `strideOf` in `style-table.ts` keeps eight tenths of what is each horse's own in back and bounce and a third of it in the roll, and `rock` and `croup` are nearer to one.
+- **The neck stood under a ceiling.** No neck stands steeper than 77° (`stands` in `pair.ts`), and Sienna and Vesper, who carry theirs high, touched that all the time: the neck did not move for a whole round. The wave of the stride goes on under it now. It tilts by 1 to 3° more than the real range. With a beat of its own that was gone, but then the hands of the rider, which go with it, jerked or stood still.
+- `tests/gait/real.test.ts` holds four of them within a quarter of the real range, and the croup at the trot.
+
 ### Fast canter at 7 m/s and gallop at 9.5 m/s
 
 | | Before | Now | Real | Verdict |
@@ -291,12 +309,12 @@ What is not right yet: a foot that comes down late in a change of lead starts to
 
 | | Trunk rocks | Croup up and down | Hips tip | Croup tucked | Hips roll | Quarters to one side | How one knows him |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Thalia | 7.4 | 15 | 14 | -4 | 10 | 1 left | by nothing: even and round, the measure for the others |
-| Orion | 4.3 | 6 | 12 | -8 | 7 | 0 | lies flat, covers ground, the croup hardly moves |
-| Sienna | 5.8 | 19 | 12 | 2 | 8 | 4 left | quick and tight, throws the croup up |
-| Selene | 12.0 | 19 | 21 | 5 | 8 | 0 | sits down in every stride and comes up in front |
-| Mistral | 5.8 | 14 | 11 | -1 | 15 | 1 left | falls from one hip onto the other, low behind |
-| Vesper | 9.5 | 17 | 18 | 1 | 7 | 5 right | tail over the croup, rocks, and is never quite straight |
+| Thalia | 6.9 | 16 | 13 | -4 | 10 | 1 left | by nothing: even and round, the measure for the others |
+| Orion | 4.7 | 11 | 12 | -8 | 8 | 0 | lies flat, covers ground, the croup moves least |
+| Sienna | 5.3 | 19 | 12 | 2 | 9 | 4 left | quick and tight, throws the croup up |
+| Selene | 9.0 | 19 | 18 | 5 | 8 | 0 | sits down in every stride and comes up in front |
+| Mistral | 5.8 | 15 | 11 | -1 | 11 | 3 right | falls from one hip onto the other, low behind and a little across |
+| Vesper | 8.3 | 17 | 16 | 1 | 8 | 5 right | tail over the croup, rocks, and is never quite straight |
 
 `tests/gait/six.test.ts` fails when two of them come too close from behind. Real horses of one breed differ by less, these are types.
 
@@ -393,7 +411,9 @@ He breathes once in every stride of the canter: in while he is off the ground an
 
 | | What the body does | Against the horse without it |
 | --- | --- | --- |
-| Turn | the line from the feet to the weight leans in by three quarters of atan(v²/(g r)), trunk and legs together. The head goes in before the body, and at the next fence from 25 m on | 15° in a circle of 12 m at 6.5 m/s, half of it was there before |
+| Turn | the line from the feet to the weight leans in by nearly all of atan(v²/(g r)) from riding 26 on, by three quarters of it before [JJ], trunk and legs together. The head goes in before the body, and at the next fence from 25 m on. On top of it the form of a turn, below | 15 to 16° where the turn asks for 18 to 20, it was 10 to 12 |
+| Long, from 5.95 m/s on, full at 6.9 (`ring-form.ts`) | neck down and out, withers down, hind feet left behind, tail up off the croup. Not in the country, where the gallop has a body of its own | neck 6 to 12° lower |
+| Short, from 5.7 m/s down, full at 4.7 | croup down and livelier, neck up, nose in | neck 3 to 5° higher, croup 3 cm lower |
 | Strike-off | croup down, neck and withers up, from 3.75 to 5.85 m/s | croup 8 cm lower, poll 12 cm higher |
 | Halt, down a gait | hind legs under, back round, neck up. After the last hoof has stopped he sits for another .7 s and lets go | croup 10 to 15 cm lower, poll 9 to 13 cm higher |
 | Rein-back | croup low, nose in, as long as it is asked for | croup 7 cm lower |
@@ -408,6 +428,30 @@ He breathes once in every stride of the canter: in while he is off the ground an
 | Ditch | looks down into it, then long and flat with the neck out | |
 
 Slope, drop, water and ditch are read from the course and its terrain, so nothing is asked of the core. The core has one clock less than needed: nothing tells how long a horse has stood. `way.went` keeps the last tick at which he was seen going, the only thing in this department that is remembered between two pictures.
+
+**The same back for ninety seconds** (`web/horse/ring-form.ts`, from riding 26 on). The game follows him from behind for nearly all of a round, and there the canter of 5 m/s and the one of 7 looked alike: croup, withers and neck stood at the same height to within 3 cm, and the neck stood even higher at speed than on a short stride. A turn was a horse going round like a car. Now every speed has a shape and so has a turn. Measured on a round of Selene (`tests/gait/behind.test.ts`):
+
+| What stands where | Before | Now |
+| --- | --- | --- |
+| Neck, a long stride against a short one | 3° higher | 13° lower |
+| Croup to the inside, left turn that asks for 20° and right turn that asks for 18° | 33 and 28 cm | 42 and 37 cm |
+| Poll to the inside | 51 and 59 cm | 68 and 74 cm |
+| Hips rolled over to the inside | 5 and 10° | 9 and 14° |
+| From the hand to the bit, longer and shorter on the straight | 39 cm | 28 cm, 10 of them in every stride |
+
+- How long, how short and how hard the turn is go through lines of half a second (`LONG`, `SHORT` and the turn in `gait-change.ts`). The next fence comes into sight, goes a stride farther away and is gone again, each in one tick, and the neck went with it by 8° in the first draft.
+- **The rein has a length** (`onTheRein`). Each sign of how he is ridden moves neck and head by itself, and together the mouth went to and fro like on a rubber band. What goes beyond a hand's reach the head gives back, a degree of it being .85 cm of rein, so a gathered horse has his nose a little farther out. He may take more from a hand that he fights.
+- **Who is ridden well goes long as well.** The sign for a gathered horse (`round` in `aids.ts`) raised the neck by 18° at any speed, so the best ridden horse went fastest with the highest neck. At speed it raises it by 6.
+- In a turn his back swings by a sixth less than on a straight line, or the lean would beat by 8.7° in every stride, where a horse does 7.8 at most.
+- By eye, from photographs of show jumpers. Only the lean is measured on horses.
+
+**Alive from in front and from the side** (`tests/gait/alive.test.ts`), from riding 26 on. In pictures a tenth of a second apart the ears stood forward in every one of them, and the back was a plank for the first second behind a fence.
+
+- **Ears over a fence** (`ears-fence.ts`). All that he hears and feels is taken off him in the air, and his ears stood still with it. Now they go back while he pushes, forward as soon as he sees the landing, out to the sides while the forelegs take the weight, and then one is ahead and the other with his rider. Never both flat: that is a horse who is angry, and who gets a hand in his mouth there still shows it.
+- **No ear leaps.** With a second rein the ear that listened changed sides within one tick (`softly` in `aids.ts`). It is the mean of ten ticks now, about as quick as a real one.
+- **The first stride behind a fence** (`opens` in `ring-form.ts`). The loin opened by 4° there and by 9 in all the others. It is 12 now, and the hips go through 17° as in every stride.
+- **Breath.** What a round costs was seen at the walk only. In the last third of it he fills himself deeper with every stride, and behind the finish the flank goes 75 times a minute, 2.4 cm to each side.
+- By eye, from photographs.
 
 **Which fence his body is busy with** (`busyWith`, `facing` and `slowed` in `web/horse/gait-change.ts`), from riding 26 on. The core has one number for the fence in front of him (20) and one for the fence whose turn it is (24), and both change within a tick. To the picture the next fence is the one that he goes to: somebody who has lost his way jumps another one, for eight faults or the bell, and his horse gathers himself for it as for any other. Up to then the whole of him was thrown up by 14 cm at such a take-off, and his eyes stayed on the fence that he did not go to. A fence that comes into sight all at once, or that he goes by with the next one already in sight, comes in or lets go over a third of a second, in the air too. On the way round a turn he may see three of them within that time, and what is left of the first goes on letting go (`sights`). Where he changes his lead in the tick of the take-off, because the fence came in the middle of a stride, the last stride runs out on the old lead. The same holds for what the ground had bent: the height of his croup (`levelled`), the fold behind a drop (`country` in `field-form.ts`) and the lead of the tail run out in the air or behind the landing and do not end in the tick in which the core lets go of them. Across country a croup fell by 10 cm there and a tail went over by 29. `tests/gait/afield.test.ts` holds six such places of two rides.
 
@@ -481,5 +525,6 @@ If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swin
 | GG | Clayton 1994, collected, working, medium and extended trot. *Equine Vet J* | **Abstract only.** 2.50, 2.73, 3.26 and 3.55 m |
 | HH | Burns and Clayton 1997, the collected canter and the canter pirouette. *Equine Vet J* | **Abstract only.** .629 s and .879 s |
 | II | Clayton 1995, collected, medium and extended walk. *Am J Vet Res* | **Abstract only.** 1.57 to 1.93 m, 1.159 to 1.064 s |
+| JJ | Greve and Dyson 2016, *Body lean angle in sound dressage horses in-hand, on the lunge and ridden*. *Vet J*, PubMed 27810211 | **Abstract only.** Thirteen sound horses with a sensor on the croup. Up to six years they lean more than speed and radius ask for, from seven on and when they go well under a rider less. No difference between trot and canter or between the reins |
 
 Not used: the recordings of the PFERD project. Their terms could not be read.

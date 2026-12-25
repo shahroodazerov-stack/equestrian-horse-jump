@@ -14,7 +14,6 @@ export const rail:Rail={
   ['hanneke','You won by {gap}. I would like more than that next time.']],
  win:[
   ['hanneke','Ja, okay, {gap} in front.'],
-  ['hanneke','You won. Keep {him} walking and leave the rug on until the prize-giving.'],
   ['hanneke','You won, but {he} had to get you out of it at {saved}.'],
   ['hanneke','I want them all like {best}.'],
   ['tomek','I’ll get the white boots for the prize-giving.'],
@@ -24,8 +23,7 @@ export const rail:Rail={
   ['hanneke','{Gap} behind {who}. That is one turn. Watch the video tonight and tell me which.'],
   ['hanneke','{Gap}. No. You cannot give {who} that.'],
   ['hanneke','{Gap} too slow. Tuesday we do turns, poles on the ground, all morning.'],
-  ['tomek','{Gap} behind {who}, and I had the white boots out already.'],
-  ['tomek','They said {gap}, and I thought you had it.']],
+  ['tomek','{Gap} behind {who}, and I had the white boots out already.']],
  placed:[
   ['hanneke','{Gap} behind {who}. Watch the video and count your strides in the turns.'],
   ['hanneke','Stay on. Prize-giving first, then you walk {him}.'],
@@ -44,9 +42,8 @@ export const rail:Rail={
   ['hanneke','You had {left} over, so you can go faster than that.'],
   ['hanneke','You were wrong at {saved}. There is no time for that in the jump-off.'],
   ['hanneke','Clear. {Best} was right. Ride the jump-off in that canter.'],
-  ['tomek','Stay on, it won’t be long, and I’ll get {him} some water.'],
-  ['tomek','I’ve put the girth up one hole. The rug stays on till they call you.'],
-  ['tomek','Same boots for the jump-off? Fine.']],
+  ['tomek','Same boots for the jump-off? Fine.'],
+  ['tomek','I’ve put the girth up one hole. The rug stays on till they call you.']],
  onward:[
   ['hanneke','You ride again, so get off and drink something now.'],
   ['tomek','I’ll keep {him} walking till the second round.']],
@@ -64,9 +61,6 @@ export const rail:Rail={
   ['hanneke','Clear. Last year {inhere} it was {lastyear}.'],
   ['hanneke','Clear. This coffee is terrible. Walk {him}.'],
   ['hanneke','Clear. {Best}, that’s how I want it.'],
-  ['tomek','Clear, good. I’ll take {him} to the wash bay before there’s a queue.'],
-  ['tomek','Good. Walk {him} ten minutes, I still have to muck out.'],
-  ['tomek','Clear. They’ve blocked the lorry in again, two trailers right behind us.'],
   ['tomek','Good. The man next to us pays fourteen for a bale of hay.'],
   ['tomek','Clear. Legs feel fine. You’ve got sand in your ear.']],
  off:[
@@ -92,7 +86,6 @@ export const rail:Rail={
   ['tomek','{Fence}. I’ll have a look at {his} boots, they get cut in there.']],
  oxer:[
   ['hanneke','{Fence}. You need more canter for an oxer. You know this.'],
-  ['hanneke','{Fence} down, the others were okay.'],
   ['hanneke','{Fence}. Look on the video how you ride away from {prev}.'],
   ['hanneke','{Fence}. Last year {inhere} it was {lastyear}.'],
   ['hanneke','{Fence}. We build that one at home, low and wide.'],
@@ -107,19 +100,17 @@ export const rail:Rail={
   ['hanneke','{Fence}. Last year {inhere} it was {lastyear}.'],
   ['hanneke','One down, {fence}, but {best} was good.'],
   ['tomek','Just the one, and I’ll put {him} in the ice boots.'],
-  ['tomek','Four faults at {fence}, I’ll hose the front legs.'],
   ['tomek','One pole. Did you eat today? There’s soup at the lorry.']],
  wet:[
   ['hanneke','A foot in the water is four faults, so ride at it more forward.'],
   ['hanneke','In the water. I put the blue tarpaulin out on Tuesday.'],
   ['tomek','{He} landed on the tape and the boots are soaked.']],
  rails:[
+  ['tomek','{Rails} poles. I felt all four legs, nothing there.'],
   ['hanneke','{Rails} down. The first was {fence}. We start there on Tuesday.'],
-  ['hanneke','{Rails} down. When one falls you have to sit up and start again.'],
   ['hanneke','{Rails} down. Last year {inhere} it was {lastyear}.'],
   ['hanneke','{Rails} down out of {count}. No. Thursday we jump one metre.'],
   ['hanneke','{Rails} down. The ground is rubbish. They all have to ride on it.'],
-  ['tomek','{Rails} poles. I felt all four legs, nothing there.'],
   ['tomek','{Rails} down. Give me {him}. You go and eat something.'],
   ['tomek','{Rails} down. {He} gets the ice boots and a quiet evening.']],
  tired:[
@@ -129,8 +120,7 @@ export const rail:Rail={
   ['tomek','{He}’s empty. Put {him} in the field next week, please.']],
  clock:[
   ['hanneke','Time faults. Nothing down and still faults, that is stupid.'],
-  ['hanneke','Too slow. More canter after you land, everywhere.'],
-  ['tomek','I saw the clock run out on you.']],
+  ['hanneke','Too slow. More canter after you land, everywhere.']],
  stop:[
   ['hanneke','{Fence}. More leg, five strides out. The second time you did it.'],
   ['hanneke','{Fence}. Was that you or {him}? I could not see it from here.'],
@@ -209,16 +199,14 @@ export const rail:Rail={
   ['halvard','Good round, I have to see to my horse now.'],
   ['halvard','{Gap}. I should have turned inside.'],
   ['halvard','{Gap}. I have to ring home now, my daughter bet on you.'],
-  ['halvard','I heard them clap for you from the lorry park and stopped polishing my boots.'],
-  ['halvard','{Gap}. Mine gets a week in the field, he has earned it.']],
+  ['halvard','I heard them clap for you from the lorry park and stopped polishing my boots.']],
  halvardthey:[
   ['halvard','{Gap}. You lose it after the landing. Most people do.'],
   ['halvard','{Gap}. I’d put {him} in a sharper bit for the jump-off, if you want to try it.'],
   ['halvard','That was close, {gap}. Come by the lorry later, we’re making waffles.'],
   ['halvard','{Gap}. Take a pull before the last one next time, you have the time.'],
   ['halvard','{Gap}. {He} looked a bit stiff on the left rein. Is {he}?'],
-  ['halvard','{Gap}. I lost a class by less than that at home, and it still bothers me.'],
-  ['halvard','{Gap}. That apple is for {him}, because {he} did nothing wrong.']],
+  ['halvard','{Gap}. I lost a class by less than that at home, and it still bothers me.']],
  valentinyou:[
   ['valentin','{Gap}. What would you want for {horse}?'],
   ['valentin','{Gap}. I will ask them to check the time.'],

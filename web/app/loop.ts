@@ -27,7 +27,7 @@ export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastVie
 export function loop(now:number){try{picture(now)}finally{requestAnimationFrame(loop)}}
 function picture(now:number){
  let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now
- input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
+ if(!screenOf(app.screen)?.rides?.())input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
  if(app.photo){
   const pad=input.index>=0?navigator.getGamepads()[input.index]:null
   if(pad){
@@ -64,7 +64,7 @@ function picture(now:number){
     app.view.showGhost(app.ghostPose,s,app.ghost.leanAt())
    }
    if(live&&!app.startWait&&app.cfg.quality===0){
-    const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38)
+    const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38,app.view.card)
     if(next){
      app.view.land.load(next.level)
      if(Math.abs(app.view.scale-next.scale)>.001)app.view.resize(next.scale)

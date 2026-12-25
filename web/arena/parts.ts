@@ -50,8 +50,10 @@ export class Print{
  board(x:number,y:number,z:number,w:number,h:number,f:number[]){this.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],f)}
  into(root:T.Object3D,name='Printed signs'){
   if(!this.p.length)return
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
-  const map=canvasTexture(this.w,this.h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,this.h);for(const j of this.jobs)j(c)});map.anisotropy=8
+  // The card holds only as much of the sheet as is printed. In steps of 128 dots, so that the smaller copies are the same too.
+  const h=min(this.h,ceil((this.y+this.tall+4)/128)*128),uv=this.uv.map((v,i)=>i%2?1-(1-v)*this.h/h:v)
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  const map=canvasTexture(this.w,h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,h);for(const j of this.jobs)j(c)});map.anisotropy=8
   const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55}));m.name=name;m.receiveShadow=true;root.add(m);return m
  }
 }

@@ -56,6 +56,8 @@ Across the country there is no ring for a prize-giving. Whoever has won there he
 
 `level` in `times.json` sets each piece against the hall. In Paris the stand claps in time at −27 LUFS and murmurs at −39. The lap lies at −24, the hymn grows from −31 to −21, and only a cheer (−14 to −17) is louder.
 
+The pages of the career have the menu piece too, also after a ride. It gives way to the arrival at the next show, where the place itself is heard.
+
 Whoever returns to the menu comes in at the next entry of a voice, with a fade of a second. If the file is missing the desk plays its computed chords, as before.
 
 ## Making it

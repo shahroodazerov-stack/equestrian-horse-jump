@@ -6,11 +6,13 @@ import {heightOn} from './wild-relief'
 import {waterAt} from '../content/country'
 import {biomes} from './wild-lands'
 import {V,mesh,box,rod,group,bake} from './mesh'
+import {roping} from './nature/roping'
+import type {P} from './wild-houses'
 
 const drifts=[...potted,['yellow','white'],['violet','lilac']] as const
 // All village details live in fence coordinates. +X is to the right of
 // the direction of travel. Keep enough space for a run-out on either line.
-export function fieldMargin(local:T.Group,c:Course,g:Gate){
+export function fieldMargin(local:T.Group,c:Course,g:Gate,low=false){
  if(!g.k||g.alt)return
  const split=c.g.some(f=>f.num===g.num&&f.alt)
  const at=(x:number,z:number)=>heightOn(c,g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
@@ -18,17 +20,21 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
  const lane=c.land?suggested(c,true).filter(p=>Math.hypot(p[0]-g.p[0],p[1]-g.p[1])<42):[]
  const dry=(x:number,z:number)=>{if(!c.land)return true;const a=g.p[0]+x*g.d[1]-z*g.d[0],b=g.p[1]-x*g.d[0]-z*g.d[1];return !lane.some(p=>Math.hypot(p[0]-a,p[1]-b)<4.2)&&heightOn(c,a,b)>(waterAt(c,a,b)??-99)+.12}
  const ink=c.land?biomes[c.land].canvas:0x0d52a0,linen=c.land?0xf3ecdc:0xfffcef
- const furniture=group(local)
+ const furniture=group(local),runs:P[][]=[]
  for(const side of [-1,1]){
   const offset=side*ropeOffset(c,g)
   // Rope hangs from the post caps and follows each slope.
   for(let k=-5;k<=4;k++){
    const z=k*4.8,x=offset,y=at(x,z)
-   // In a landscape the wings of the fence take the place of the rope.
-   const wing=c.land&&!fordsOf(c).includes(g.num);if(!dry(x,z)||wing&&k===0)continue
+   // In a landscape the wings of the fence take the place of the rope, and the stakes are cut in the wood (web/nature/roping.ts).
+   if(c.land){
+    if(k===-5||!dry(x,z)||k===0&&!fordsOf(c).includes(g.num))runs.push([])
+    if(dry(x,z)&&!(k===0&&!fordsOf(c).includes(g.num)))runs[runs.length-1].push([x,y,z])
+    continue
+   }
    box(furniture,linen,x,y+.412,z,.062,.89,.062)
    box(furniture,ink,x,y+.76,z,.067,.082,.067)
-   if(k<4&&dry(x,z+4.8)&&!(wing&&k===-1)){
+   if(k<4){
     const end=at(x,z+4.8),mid=V(x,(y+end)/2+.59,z+2.4)
     rod(furniture,linen,V(x,y+.8,z),mid,.018,.018,4)
     rod(furniture,linen,mid,V(x,end+.8,z+4.8),.018,.018,4)
@@ -39,6 +45,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
    }
   }
  }
+ if(c.land)roping(local,c.land,ink,runs,low)
  // A shaded officials' station at the route decisions. In a landscape every course has a stall of its own instead (web/nature/stalls.ts).
  if(!c.land&&(split||[2,11,18,26,30,35].includes(g.num))){
   const x=split?-11.4:12.7,z=-11,y=at(x,z)

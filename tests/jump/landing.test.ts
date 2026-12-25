@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {Happens} from '../../content/ride-events'
 import {angle,skeleton,type Joints} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
+import {rollOver} from '../../web/horse/gait-limb'
 import {AFTER,apart,holds,late,leads,props,reaches} from '../../web/jump/landing'
 // ---- By themselves --------------------------------------------------------------
 for(const speed of [3,6,9])for(const lead of [0,.5,1]){
@@ -19,6 +20,12 @@ assert(props(.07,0,1)===1&&props(.07,.2,1)===0&&props(.35,0,1)===0);assert(holds
 for(const [far,most] of [[.21,.42],[.30,.51],[.445,.58],[.60,.64]]){const stands=apart(.699+far-7*.1,7,.1);assert(Math.abs(stands-far)<1e-9);assert(far+reaches(.1,7,1,0,stands)<most&&far+reaches(.1,7,1,0,stands)>.40,`${far} m in front of the first one it stands at ${(far+reaches(.1,7,1,0,stands)).toFixed(2)}`)}
 // The knee opens before the leading hoof is lifted, and that is later in a slow landing. It still was locked then, and flew forward by 11 cm.
 for(const [speed,lift] of [[5.5,.19],[7,.15]])assert(props(lift-.05,0,1,speed)>.95&&props(lift,0,1,speed)<.75&&props(lift+.05,0,1,speed)===0)
+// As the leading foreleg leaves the ground the hoof rolls on over its toe into the curl of the core. It tipped back by 15 degrees between the two, and fetlock and
+// knee went backwards and were whipped forward. Metres ahead, metres up and the curl of the core, from the last tick on the ground on.
+{const core=[[.046,0,0],[.024,.034,.02],[.028,.068,.15],[.069,.101,.29],[.152,.136,.45],[.263,.164,.60],[.392,.186,.72],[.536,.200,.78]],tips=core.map(([x,y,flex])=>flex+rollOver(true,x,y,flex,4.9,0,true))
+ for(let i=1;i<tips.length;i++)assert(tips[i]>tips[i-1]-.12&&tips[i]>tips[0]-.05&&tips[i]<1.1,`the hoof tips back: ${tips.map(x=>x.toFixed(2))}`)
+ // On the ground he begins to roll over the toe four centimetres sooner than the older rides do. The hoof was still flat when it had to leave, and flew up in a tick.
+ const sooner=rollOver(true,.046,0,0,4.9,0,true)-rollOver(true,.046,0,0,4.9);assert(sooner>0&&sooner<.1,`rolled over by ${sooner.toFixed(3)} more`);assert(rollOver(true,.60,0,0,4.9,0,true)===0,'and stands flat under his shoulder')}
 // The second forefoot comes down later than in the core and never lower than there.
 for(const seconds of [.55,.70,.85]){assert(late(0,.10,seconds,1)>.01&&late(AFTER,0,seconds,1)===0&&late(0,.10,seconds,0)===0&&late(-.2,.5,seconds,1)===0);for(let t=-.2;t<.1;t+=.01)assert(late(t,.12,seconds,1)>=0)}
 // ---- On the horse ---------------------------------------------------------------
@@ -42,7 +49,7 @@ for(const e of [lands[0],lands[1],changes[0]]){
  let jerk=0,what='';const names=['blade','elbow','knee','fetlock'];for(let q=2;q<rows.length;q++)for(const i of [1,3])for(let p=0;p<4;p++){const [a,b,c]=[2,1,0].map(k=>rows[q-k].j.legs[i][p]),d=120*Math.hypot(a.x-2*b.x+c.x,a.y-2*b.y+c.y);if(d>jerk){jerk=d;what=names[p]+' at '+rows[q].j.t.toFixed(2)}}
  console.log(`apart ${(apart*100).toFixed(0)} cm and ${((feet[1].t-feet[0].t)*1000).toFixed(0)} ms, knees ${feet.map(f=>f.knee.toFixed(0)+'°').join(' ')}, slides ${feet.map(f=>(f.slides*1000).toFixed(0)).join(' ')} mm, ahead of the elbow ${feet.map(f=>(f.out*100).toFixed(0)).join(' ')} cm, over the ground ${feet.map(f=>f.drags.toFixed(1)).join(' ')} m/s, withers ${[0,.075,.2].map(t=>up(t).toFixed(2)).join(' ')} m, largest change ${jerk.toFixed(1)} m/s, ${what}`)
  assert(apart>.34&&apart<.60&&feet[1].t-feet[0].t>.04,'he lands on both forefeet at once');assert(feet.every(f=>f.knee>163),'a knee gives way');assert(feet.every(f=>f.slides<.01),'a hoof slides')
- assert(feet[1].out>.28,'the leading foreleg does not reach');assert(feet.every(f=>f.drags<3));assert(up(0)>1.74&&up(0)-up(.075)>.05&&up(0)-up(.075)<.18,'he drops through his forelegs');assert(jerk<13,'a joint twitches')
+ assert(feet[1].out>.28,'the leading foreleg does not reach');assert(feet.every(f=>f.drags<3));assert(up(0)>1.74&&up(0)-up(.075)>.05&&up(0)-up(.075)<.18,'he drops through his forelegs');assert(jerk<9,'a joint twitches')
 }
 // ---- No jolt --------------------------------------------------------------------
 // He touches between two ticks. In the first one on the ground the croup fell by 25 mm after 9 in each one before, and behind

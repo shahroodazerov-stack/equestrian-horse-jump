@@ -2,7 +2,7 @@
 // gate somebody has marked with a pencil how tall they were. One thing a week
 // can be taught, in one of three ways, and which is right depends on who it is.
 import './field.css'
-import {tr} from '../../../content/text'
+import {say,small,tr} from '../../../content/text'
 import {reason} from '../../../content/yard/breeding'
 import {calls,done,empty,groups,last,manners,move,short,sorts,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
 import {answer,on} from '../../app/actions'
@@ -14,6 +14,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {take} from '../../focus'
 import {sound} from '../../interface/sound'
 import {firstView} from '../../present'
@@ -77,9 +78,11 @@ function gather(){
 }
 function frame(t:number,dt:number){
  takes(mine)
+ // The birds are there before the picture is.
+ hear?.air('field',dayAt(10.5,true),.75)
  if(!play||!running)return
  const software=app.view.software;last_.w=innerWidth;last_.h=innerHeight
- if(showing){play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.75);hear?.bed('chew',.5*play.state.near*Number(play.state.phase==='graze'),.94)}
+ if(showing){play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('chew',.5*play.state.near*Number(play.state.phase==='graze'),.94)}
  else if(!app.pendingDraw){play.tick(1e-3,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.add('meadow-live');app.lastView=0}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
@@ -111,7 +114,7 @@ const lit=(f:Folk)=>f.group==='young'&&(!f.named||!mayMove(c,f.id))||!!hourFor(f
 // --- What stands on the picture -------------------------------------------------------------
 // The one you look at: its name, one line, and for a young one how tall it is.
 // Everything that can be done with it is one row along the lower edge.
-const knows=(l:Folk['life'])=>l.diary.filter(e=>e[1]==='learned').map(e=>lessons.find(k=>k.id===e[2])?.name.toLowerCase()??'').filter(Boolean)
+const knows=(l:Folk['life'])=>l.diary.filter(e=>e[1]==='learned').map(e=>small(say(lessons.find(k=>k.id===e[2])?.name??''))).filter(Boolean)
 const main=(act:string,name:string,first=false)=>`<button class="primary" data-act="${act}"${first?' data-first':''}>${name}</button>`,less=(act:string,name:string)=>`<button class="secondary" data-act="${act}">${name}</button>`
 type Page={about:string,tall?:number,from?:number,line?:string,row:string}
 function pageOf(f:Folk):Page{
@@ -126,7 +129,7 @@ function pageOf(f:Folk):Page{
  // First what cannot wait, then the lesson of the week.
  const first=!f.named&&y.miss?main('yard-morning',tr`To the foal`,true):!f.named&&nightPage?main('yard-night',tr`Birth night`,true):four&&!no?main('field-move',move.door(),true):''
  const up=!first&&open?.id==='back'&&!!f.named,teach=up?main('field-ride',tr`First ride`,true):!first&&open?(Object.keys(manners) as Manner3[]).map((k,i)=>main('field-teach'+i,manners[k](),!i)).join(''):''
- const line=said||(up?f.line:teach?[open.name,was?last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what):''].filter(Boolean).join('. '):four&&no&&no!=='early'?reason(no,f.name):taught?l.diary.some(e=>e[0]===at&&e[1]==='backed')?tr`First rider up.`:done():f.line)
+ const line=said||(up?f.line:teach?[say(open.name),was?last[was.way][was.went](say(lessons.find(k=>k.id===was.what)?.name??was.what)):''].filter(Boolean).join('. '):four&&no&&no!=='early'?reason(no,f.name):taught?l.diary.some(e=>e[0]===at&&e[1]==='backed')?tr`First rider up.`:done():f.line)
  const rest=selling?less('field-sold',tr`Sell ${f.name} for ${sum}`)+less('field-keep',tr`Keep`):(f.named?'':less('field-name',tr`Name`))+(teach?'':call)+(f.named&&nightPage&&l.dam.startsWith('own')&&!y.paid&&!y.miss?less('yard-night'+f.id,tr`Birth night`):'')+(yearsOf(f.id)?less('yard-years'+f.id,yearsName()):'')+less('field-sell',tr`Sell, ${sum}`)
  return {about:`${f.about}, ${sayLine(l.sire,l.dam,papers(c.state!,c.season))}`,tall:list.at(-1)?.cm,from:list[0]?.cm,line,row:first+teach+rest}
 }
@@ -149,7 +152,7 @@ function renderOthers(){
  const list=pasture(c),at=now(c);offer=Math.min(offer,Math.max(0,list.length-1));const o=list[offer]
  if(!o){stand(groups.others(),{about:tr`None left.`,row:''},'','yard-field-page','others');return}
  const tall=marks(o.life,at).at(-1)?.cm,dear=c.cash<o.price
- stand(o.name,{about:`${about_(o.life)}, ${coatOf_(o.life).toLowerCase()}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}`,tall,line:dear?short(money(o.price-c.cash)):story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1),row:(dear?'':main('field-buy',`${tr`Buy`} ${money(o.price)}`,true))+less('yard-field-page',tr`Field`)},
+ stand(o.name,{about:`${about_(o.life)}, ${small(coatOf_(o.life))}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}`,tall,line:dear?short(money(o.price-c.cash)):story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1),row:(dear?'':main('field-buy',`${tr`Buy`} ${money(o.price)}`,true))+less('yard-field-page',tr`Field`)},
   names(list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}">${o.name} <b>${money(o.price)}</b></button>`)),'yard-field-page','others')
  announce([o.name,money(o.price)].join('. '))
 }

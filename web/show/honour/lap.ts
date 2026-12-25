@@ -16,6 +16,8 @@ const strays=2.8,drifts=1.4,wants=2.6,sees=22,slants=.2,bends=.3,close=.8,narrow
 // swings out of every bend, most of all when he strikes off in one. And how many seconds
 // ahead of that he looks along his way.
 const answers=.4,looks=.6
+// And beside others he looks further ahead, so that he goes straighter.
+const steady=.85
 export class Reins{
  // Metres to the right of the way on which he wants to be.
  aside=0
@@ -36,13 +38,17 @@ export class Reins{
   }
   return most
  }
- // The turn for this tick, for what the hands ask, from -1 to 1.
- turn(at:number,s:Float32Array,ask:number,dt=1/120){
-  if(abs(ask)>.05)this.aside+=ask*drifts*dt
-  const side=this.aside<0?-1:1,out=min(abs(this.aside),max(abs(this.aside)-2*drifts*dt,this.room(at,side)));this.aside=side*out
+ // The turn for this tick, for what the hands ask, from -1 to 1. At the end of the lap each has a place
+ // of his own beside the others, `hold` metres to the right of the way, and the ground there is known to be free.
+ turn(at:number,s:Float32Array,ask:number,dt=1/120,hold?:number){
+  if(hold!==undefined)this.aside=hold
+  else{
+   if(abs(ask)>.05)this.aside+=ask*drifts*dt
+   const side=this.aside<0?-1:1,out=min(abs(this.aside),max(abs(this.aside)-2*drifts*dt,this.room(at,side)));this.aside=side*out
+  }
   this.spin+=((s[3]-(this.was??s[3]))/dt-this.spin)*.1;this.was=s[3]
   // From the place and the look that he has by the time the rein is answered.
-  const v=max(1,s[4]),d=max(2,v*looks),on=v*answers,yaw=s[3]+this.spin*answers,mid=(yaw+s[3])/2,p=this.spot(at+on+d,this.aside),x=p[0]-s[1]-on*sin(mid),y=p[1]-s[2]-on*cos(mid)
+  const v=max(1,s[4]),d=max(2,v*(hold===undefined?looks:steady)),on=v*answers,yaw=s[3]+this.spin*answers,mid=(yaw+s[3])/2,p=this.spot(at+on+d,this.aside),x=p[0]-s[1]-on*sin(mid),y=p[1]-s[2]-on*cos(mid)
   const off=Math.atan2(x,y)-yaw,k=cos(off)<0?Math.sign(sin(off)):2*sin(off)/max(d,Math.hypot(x,y))*v/min(1.21,5.95/v)
   return max(-1,min(1,k))
  }

@@ -27,6 +27,9 @@ STEP = 816802      # Luisa_Sanchez: a horse on grass, contact microphone
 DIRT = 504626     # leonelmail: a body on earth, two blows
 COLLAPSE = 395567 # SoundsForHim: somebody drops into long grass
 
+CHEEK = 754955    # AlexTerziyski: clicks of a tongue
+NECK = 443214     # Topschool: a hand that pats a horse
+
 # The steps of that horse that stand alone, see hooves.py.
 THUMPS = [.301, .706, .848, 1.107, 1.18, 1.307, 1.556, 1.646, 2.009, 2.093, 2.652, 2.728, 2.949, 3.045, 3.177, .419]
 
@@ -61,6 +64,29 @@ def passes(n, a, b, count, low):
         if len(out) == count:
             break
     return sorted(out)
+
+
+# The breaths of horse.py, from the same two horses.
+BLOWN = 675425   # craigsmith: a horse that has just galloped in
+DRAWN = [(CLOSE, 4.42, 0.42), (CLOSE, 11.43, 0.39), (CLOSE, 25.04, 0.38), (CLOSE, 6.27, 0.38), (CLOSE, 12.54, 0.36), (BLOWN, 11.05, 0.38), (CLOSE, 6.78, 0.26), (CLOSE, 13.28, 0.35), (BLOWN, 12.94, 0.32), (CLOSE, 8.03, 0.38), (CLOSE, 14.49, 0.3), (BLOWN, 13.56, 0.34)]
+
+
+# He draws the next one while the hind feet come under him. Nobody has a recording of that from close by
+# that is not mostly wind, so it is his own breath again: without the chest, narrower and higher, and with
+# the shape of air going in, which grows slowly and is cut off when the ribs are full.
+def draws():
+    for k in range(12):
+        n, at, length = DRAWN[k]
+        x = band(piece(n, max(0, at - .01), at + length + .05, 500, 5200, speed=1.12 + .05 * (k * 5 % 4), into=.012, out=.09), 750, 4600)
+        t = np.arange(len(x)) / RATE
+        # Even it out first, so that nothing is left of the breath going out.
+        env = np.maximum(envelope(x, 14), envelope(x, 14).max() * .06)
+        x = x / env
+        long = .19 + .02 * (k * 3 % 4)
+        x = x[round(.03 * RATE):][:round(long * RATE)]
+        t = np.arange(len(x)) / RATE
+        shape = np.minimum(1, .12 + .88 * (t / (.55 * long)) ** 1.3) * np.minimum(1, np.maximum(0, long - t) / (.24 * long)) ** .8
+        yield fade(x * shape, .002, .012)
 
 
 def scrapes(sand):
@@ -113,6 +139,19 @@ def falls(sand):
         yield tame(mix(*parts), 3)
 
 
+def clucks():
+    # What one says to a horse that should go on: a click in the cheek, or two of them.
+    for i, (at, n, gap) in enumerate([(1.49, 2, 172), (3.09, 1, 0), (5.52, 2, 158), (10.69, 1, 0), (6.63, 2, 186), (2.31, 1, 0)]):
+        x = hit(CHEEK, at, .07, 600, 9000, hold=.02, tau=.012, reach=.03)
+        yield mix((x, 0), (hit(CHEEK, [3.09, 1.49, 10.69, 5.52, 1.49, 3.09][i], .07, 600, 9000, hold=.02, tau=.012, reach=.03, speed=1.05), -1.5, gap)) if n > 1 else x
+
+
+def pats():
+    # A flat hand on the neck of a horse, and the neck under it.
+    for i, at in enumerate([.88, 1.16, 1.41, 1.7, 1.99, 2.29, 2.58, 2.86]):
+        yield tame(mix((hit(NECK, at, .15, 90, 6500, hold=.03, tau=.03, reach=.05), 0), (hit(STEP, THUMPS[i], .14, 60, 420, speed=1.25, hold=.02, tau=.03, reach=.025), -7)), 3)
+
+
 def swings():
     # An empty iron swings against the buckle of the girth. Small and hard, with
     # a short ring to it, and it never meets the same place twice.
@@ -149,5 +188,5 @@ def thuds():
 
 
 def groups():
-    return {'huff': huffs(), 'scrape': scrapes(False), 'scrapesand': scrapes(True), 'skid': skids(False), 'skidsand': skids(True),
-            'fallen': falls(False), 'fallensand': falls(True), 'swing': swings(), 'heave': heaves(), 'thud': thuds()}
+    return {'huff': huffs(), 'draw': draws(), 'scrape': scrapes(False), 'scrapesand': scrapes(True), 'skid': skids(False), 'skidsand': skids(True),
+            'fallen': falls(False), 'fallensand': falls(True), 'swing': swings(), 'heave': heaves(), 'thud': thuds(), 'cluck': clucks(), 'pat': pats()}

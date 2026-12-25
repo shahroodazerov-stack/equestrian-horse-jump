@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 // Which pictures are compressed and how. The name is a folder and a pattern.
 //   srgb    colour that the shader reads as light (colorSpace=SRGBColorSpace)
 //   up      drawn from the bottom up, as three does with new Texture and TextureLoader
@@ -54,6 +55,18 @@ export const sets={
  'props/sheet-n':{layers:8,loss:1},
  'land/glacier':{srgb:1,how:'small'},
  'moments/plume':{}
+}
+// The people with a name carry their two pictures inside the file of their body. The master is
+// there, and beside it lies crowd/cast/tomek.ktx2 for the colour and tomek-slope.ktx2 for the relief.
+export const bodies={'crowd/cast.bin':'crowd/cast','crowd/givers.bin':'crowd/cast'}
+export function mastersIn(file){
+ const b=readFileSync(file),head=b.readUInt32LE(0),part=([a,n])=>b.subarray(4+head+a,4+head+a+n)
+ return Object.fromEntries(JSON.parse(b.subarray(4,4+head).toString('utf8')).people.flatMap(p=>[[p.who,part(p.colour)],[p.who+'-slope',part(p.slope)]]))
+}
+// The WebP that a compressed picture was made from.
+export function master(at,name){
+ for(const [file,folder] of Object.entries(bodies))if(name.startsWith(folder+'/')){const found=mastersIn(at+file)[name.slice(folder.length+1)];if(found)return found}
+ return readFileSync(at+name+'.webp')
 }
 // Whether the game needs the WebP of a compressed picture as well.
 export const alsoWebp=name=>Object.entries(sets).some(([names,how])=>{

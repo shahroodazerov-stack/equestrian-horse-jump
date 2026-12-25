@@ -13,6 +13,7 @@ import type {Dead} from './deadwood'
 import type {Keep} from './moments/cue'
 import {passages} from './beside'
 import {ringKeep} from './gneiss'
+import {boxed,boxKeep} from './box-place'
 
 // A kind of tree, how tall it grows, how often it comes, and how wide its crown is against the usual one.
 export type Stem=readonly [name:string,h:number,share:number,wide?:number]
@@ -40,8 +41,8 @@ export type Room={
  beams?:number                      // shafts of light for a hundred metres
  lone?:readonly (readonly [m:number,off:number,name:string,h:number,wide:number])[]   // single trees that were chosen
  rank?:readonly [name:string,h:number,step:number,off:number,wide:number]              // set by hand, one like the other, on both sides
- // What runs along beside the way: split rails, a sand fence, a dry stone wall, a rough hedge, rushes. 0 is both hands.
- line?:readonly (readonly [what:'split'|'sand'|'dry'|'hedge'|'rushes'|'posts'|'live'|'iron'|'bamboo',side:-1|0|1,off:number,from?:number,to?:number])[]
+ // What runs along beside the way: split rails, a sand fence, a dry stone wall, a rough hedge, rushes, marram. 0 is both hands.
+ line?:readonly (readonly [what:'split'|'sand'|'dry'|'hedge'|'rushes'|'posts'|'live'|'iron'|'bamboo'|'marram',side:-1|0|1,off:number,from?:number,to?:number])[]
  // One thing at a place (rooms-things.ts): which, at what metre, how far to the side, turned by how much, how large.
  things?:readonly (readonly [what:string,m:number,off:number,turn?:number,size?:number])[]
  gates?:readonly number[]           // torii that stand across the way
@@ -70,14 +71,14 @@ export const rooms:Record<string,readonly Room[]>={
   {kind:'wood',name:'Birch glen',from:662,to:783,deep:32,near:5.7,step:3.6,roof:[['birch1',15.5,.62,.95],['pine3',18,.16],['birch1+',15,.22,.95]],front:[['birch1',16.5,.5,.9]],mid:[['birch1',12.5,.45],['birch2',10.5,.35],['birch1+',12,.2]],young:[['birch2',5.6,.7],['birch1',6,.3]],brush:[['hazel1',1.7,.36],['briar0',1.2,.40],['bush1',1.1,.24]],full:[15,22,16,22],bank:[.95,.6],dead:7,stones:16,way:3.1,beams:12},
   {kind:'open',name:'Deserted street',from:1530,to:1631,near:9,place:'clachan',wild:19,lone:[[1556,-9.6,'birch2',7.5,.8],[1601,9.4,'birch2',6.5,.8]],way:3.0},
   {kind:'open',name:'Peat cutting',from:1686,to:1763,near:9,place:'peatbank',wild:12,things:[['peats',1700,8.6],['peats',1706,8.9,.3,.85],['peats',1722,-9.0,.2],['peats',1729,-8.8],['peats',1744,8.8,.2,.9]],way:3.0},
-  {kind:'open',name:'Two pines',from:1828,to:1926,near:7.6,step:34,line:[['dry',1,5.9,1832,1880],['posts',-1,5.8,1874,1922]],roof:[['pine3',18,.6],['pine4',15,.4]],stones:8,way:4.4},
+  {kind:'open',name:'Two pines',from:1828,to:1926,near:7.6,step:34,line:[['dry',1,5.9,1832,1880],['posts',-1,5.8,1896,1926]],roof:[['pine3',18,.6],['pine4',15,.4]],stones:8,way:4.4},
   {kind:'hollow',name:'Drove road',from:2050,to:2145,deep:22,near:8.6,roof:[['birch2',9.5,1]],mid:[['birch2',8,1]],young:[['birch2',4.5,1]],brush:[['hazel1',1.9,.5],['briar0',1.3,.5]],full:[2,2,2,16],bank:[1.55,1.35],top:'wall',stones:10,way:3.1},
   {kind:'wood',name:'Old pines',from:2650,to:2772,deep:36,near:6.0,step:6.5,roof:[['pine3',18.5,.62],['pine4',15,.38]],mid:[['pine4',12.5,.5],['pine3',13.5,.35],['birch2',8.5,.15]],young:[['pine4',5.5,.6],['birch2',4.5,.4]],brush:[['briar0',1.0,.4],['bush1',1.0,.35],['hazel1',1.4,.25]],full:[11,9,7,14],bank:[.7,1.0],roots:true,dead:7,stones:12,way:3.3,beams:9}
  ],
  // Kentucky. The wood along the creek, white limbs over the way; a farm lane between a hedge and white boards; and the
  // oaks that stood there before the first farmer came.
  bluegrass:[
-  {kind:'wood',name:'Creek wood',from:443,to:549,deep:34,near:6.0,step:5,roof:[['maple3+',25,.62,.95],['oak1+',21,.38,.9]],front:[['maple3+',27,.5,.9]],mid:[['maple1+',15.5,.40],['maple0+',14,.34],['maple3+',16,.26]],young:[['maple2+',6,.5],['maple0+',6.5,.5]],brush:[['hazel0',2.6,.4],['hazel1',1.9,.3],['briar0+',1.3,.3]],full:[11,20,13,30],bank:[.8,1.1],roots:true,dead:6,way:3.2,beams:13},
+  {kind:'wood',name:'Creek wood',from:443,to:549,deep:34,near:6.0,step:5,roof:[['maple3+',25,.62,.95],['oak1+',21,.38,.9]],front:[['maple3+',27,.5,.9]],mid:[['maple1+',15.5,.40],['maple0+',14,.34],['maple3+',16,.26]],young:[['maple2+',6,.5],['maple0+',6.5,.5]],brush:[['hazel0',2.6,.4],['hazel1',1.9,.3],['briar0+',1.3,.3]],full:[11,20,13,30],bank:[.8,.35],roots:true,dead:6,creek:{side:1,off:9.4,wide:1.5,drop:.55,fall:.30,steps:13,stones:0},way:3.2,beams:13},
   {kind:'open',name:'Oaks on the hill',from:680,to:783,near:7.6,step:44,roof:[['oak1+',22,.6,1.1],['maple3+',23,.4,1.1]],way:4.4},
   {kind:'hollow',name:'Hedge lane',from:1177,to:1284,deep:24,near:7.6,step:13,roof:[['oak0+',17,.5],['maple1+',17,.5]],mid:[['maple0+',12,.6],['oak2+',11,.4]],young:[['maple2+',5.5,1]],brush:[['hazel0',2.7,.5],['hazel1',2.1,.3],['briar0+',1.5,.2]],full:[2,5,5,22],bank:[1.35,1.15],top:'hedge',rails:-1,way:3.1},
   {kind:'wood',name:'Bur oaks',from:2458,to:2577,deep:36,near:6.6,step:8,roof:[['oak1+',23,.55,.95],['oak0+',22,.25,.9],['maple1+',21,.20,.9]],mid:[['maple1+',15,.5],['oak1+',15,.5]],young:[['maple0+',6,1]],brush:[['hazel1',1.7,.5],['briar0+',1.2,.5]],full:[11,12,5,10],roots:true,dead:4,way:3.4,beams:9}
@@ -109,13 +110,13 @@ export const rooms:Record<string,readonly Room[]>={
   {kind:'wood',name:'Pines in the wind',from:1348,to:1445,deep:34,near:6.6,step:5.0,roof:[['pine1',21,.75,.95],['pine2',19,.25]],front:[['pine1',22,1,.9]],mid:[['pine1',15,.5],['pine2',13,.5]],young:[['pine2',5,.5],['birch2',5,.5]],brush:[['bush1',1.0,.5],['bush2',1.1,.5]],full:[14,20,9,12],bank:[1.3,.9],roots:true,dead:6,way:3.0,beams:9},
   {kind:'hollow',name:'Marram way',from:1528,to:1635,deep:22,near:9,bank:[3.3,3.0],line:[['sand',-1,5.5,1534,1588],['sand',1,5.6,1600,1632]],way:3.0},
   {kind:'hollow',name:'High dunes',from:1703,to:1790,deep:22,near:9,bank:[2.7,3.5],lone:[[1722,11.5,'pine1',15,1],[1766,-11,'pine1',17,.95]],line:[['sand',1,5.5,1708,1752],['posts',-1,5.4,1748,1786]],way:3.0},
-  {kind:'open',name:'Last sand',from:1988,to:2050,near:9,line:[['sand',-1,5.8,1990,2028]],things:[['groyne',2036,5.4]],way:3.8}
+  {kind:'open',name:'Last sand',from:1988,to:2050,near:9,line:[['marram',0,5.4],['sand',-1,5.8,1990,2028]],things:[['groyne',2036,5.4]],way:3.8}
  ],
  // Karuizawa: out of the pink into the green of a bamboo grove, nine gates that nine families gave, and the cherries by the stream.
  blossom:[
   {kind:'wood',name:'Bamboo grove',from:646,to:768,deep:28,near:9.5,step:11,roof:[['spruce6',26,.7],['spruce6',22,.3]],mid:[['bamboo0',10.5,.8],['spruce5',11,.2]],young:[['bamboo0',7.5,1]],brush:[['hazel1',1.5,.5],['azalea1',1.6,.5]],full:[4,30,12,12],culms:'moso',things:[['lantern',668,6.0],['lantern',740,-6.0]],way:2.8,beams:15},
   {kind:'wood',name:'Nine gates',from:1706,to:1792,deep:30,near:7.9,step:5.4,roof:[['spruce6',28,.8,.95],['spruce6',23,.2]],mid:[['spruce6',17,.6],['spruce5',12,.4]],young:[['spruce5',5.5,.5],['cherry2',6,.5]],brush:[['azalea1',1.5,.6],['hazel1',1.5,.4]],full:[16,28,10,26],roots:true,gates:[1713,1721.5,1729.5,1738,1746,1755,1763.5,1772,1781],things:[['lantern',1708,6.5],['lantern',1708,-6.5]],stones:6,way:3.0,beams:12},
-  {kind:'wood',name:'Cherries over the stream',from:2408,to:2541,deep:24,near:8.0,step:6.2,roof:[['cherry1',14.6,.6,.95],['cherry0',14,.4,.95]],mid:[['cherry1',11,.5],['cherry0',11.5,.5]],young:[['cherry2',6.5,1]],brush:[['azalea1',1.5,.7],['hazel1',1.4,.3]],full:[13,14,6,16],stones:12,way:3.2,beams:7},
+  {kind:'wood',name:'Cherries over the stream',from:2408,to:2541,deep:24,near:8.0,step:4.2,roof:[['cherry1',14.6,.6,.95],['cherry0',14,.4,.95]],mid:[['cherry1',11,.5],['cherry0',11.5,.5]],young:[['cherry2',6.5,1]],brush:[['azalea1',1.5,.7],['hazel1',1.4,.3]],full:[13,14,6,16],stones:12,way:3.2,beams:7},
   // A trellis on his left, blue flags in the water on his right (wisteria.ts).
   {kind:'open',name:'Wisteria walk',from:2866,to:2970,near:9,wild:15,creek:{side:1,off:7.9,wide:1.15,drop:.52,stones:14},things:[['lantern',2872,-6.4],['lantern',2961,6.2]],way:2.9}
  ],
@@ -227,12 +228,12 @@ export function sightsOf(c:Course):Sight[]{
 export const hides=(s:Sight,x:number,v:number,wide:number)=>{const a=s.gx-s.ex,b=s.gv-s.ev,l=a*a+b*b,t=l<.01?1:((x-s.ex)*a+(v-s.ev)*b)/l;if(t<-.05||t>1.04)return false;const px=s.ex+a*clip(t),pv=s.ev+b*clip(t);return Math.hypot(x-px,v-pv)<1.4+(s.half-1.4)*clip(t)+wide}
 // The lowest twigs of a built tree over the ways: true if one of them hangs where rider or lens come through.
 export const head=4.6
-export function hangs(r:Relief,clear:(x:number,v:number)=>number,name:string,x:number,v:number,h:number,wide:number,yaw:number){
+export function hangs(r:Relief,clear:(x:number,v:number)=>number,name:string,x:number,v:number,h:number,wide:number,yaw:number,up=head,side=4.6){
  const s=skirts[name.replace('!','')];if(!s)return false
- const k=h/s[0],y=r.height(x,v),far=clear(x,v);if(far>12*k*wide+4.5)return false
- for(let i=0;i<12;i++)for(let j=1;j<12;j++){const low=parseInt(s[2][12*i+j],36)*.25*k;if(low>=8.7*k||low>head+3)continue
-  const a=(i+.5)/12*6.283185-yaw,d=(j+.5)*k*wide;if(far-d>4.9)continue
-  const px=x+d*Math.cos(a),pv=v-d*Math.sin(a);if(clear(px,pv)<4.6&&y+low<r.height(px,pv)+head)return true}
+ const k=h/s[0],y=r.height(x,v),far=clear(x,v);if(far>12*k*wide+side)return false
+ for(let i=0;i<12;i++)for(let j=1;j<12;j++){const low=parseInt(s[2][12*i+j],36)*.25*k;if(low>=8.7*k||low>up+3)continue
+  const a=(i+.5)/12*6.283185-yaw,d=(j+.5)*k*wide;if(far-d>side+.3)continue
+  const px=x+d*Math.cos(a),pv=v-d*Math.sin(a);if(clear(px,pv)<side&&y+low<r.height(px,pv)+up)return true}
  return false
 }
 // Where the television finds a landmark (/arrival views: x and z of the lens, x and z of the thing): the wood has a
@@ -252,6 +253,27 @@ export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:num
 const grown=new WeakMap<Relief,Grown>()
 export const grownOf=(r:Relief)=>grown.get(r)
 const kindOf=(name:string):Species=>/^(hazel|briar|azalea|banana|treefern|bush)/.test(name)?'scrub':name.startsWith('pine')?'pine':name.startsWith('cypress')?'cypress':name.startsWith('palm')?'palm':'olive'
+// Where a horse really goes when it leaves the middle of the way: out of the start box, which stands beside it and askew, and
+// round two turns after a landing that are too sharp for a gallop. Metre and metres to the side, as a scripted rider rode them.
+// No trunk of a room stands so near to this line that the lens would pass behind it, or through it.
+const ridden:Record<string,readonly (readonly (readonly [m:number,off:number])[])[]>={
+ alps:[[[6,1.7],[11,5.1],[17,7.7],[22,9],[27,9.3],[32,8.4],[37,6.2],[42,3.3],[47,1.1]]],
+ jungle:[[[6,2.1],[11,5.6],[17,8],[22,9.1],[27,9],[32,7.7],[37,5.1],[42,2.1],[47,-0.1]]],
+ shore:[[[6,2.4],[11,6.1],[16,8.7],[21,10.1],[26,10.1],[31,8.6],[37,5.5],[42,1.7],[47,-0.9]]],
+ autumn:[[[6,1.7],[11,4.4],[16,6.3],[21,6.8],[26,6.1],[31,3.9],[36,1.4],[42,-0.8],[47,-1.8]]],
+ blossom:[[[6,2.3],[11,5.5],[16,7.5],[21,8],[26,7.3],[31,5.1],[36,2.7],[42,0.9],[47,-0.2]]],
+ lavender:[[[6,0.9],[12,3.4],[17,5],[22,5.6],[27,5.3],[32,4],[37,2.1],[42,0.6],[47,-0.3]]],
+ heather:[[[6,2.6],[11,6.7],[17,9.6],[22,10.9],[27,11],[32,9.6],[38,6.5],[43,3]]],
+ bluegrass:[[[6,0.7],[11,3.2],[16,4.9],[21,5.7],[26,5.4],[31,4.2],[36,2.4],[42,0.7],[47,-0.2]],[[2462,-2.8],[2467,-0.1],[2472,4.5],[2477,7.3],[2483,8.4],[2488,7.9],[2493,5.7],[2498,2.7],[2503,0.6]]]}
+// In the cherry valley he comes out of the turn behind the 21st fence as far as the middle of the wood, in map metres. There
+// the cherries are thin, and it is enough if none stands on the line itself.
+const swung=[[1295.5,802.5],[1301.7,799],[1307,797.8],[1311.8,797.8],[1317.3,799.5],[1321.6,802.4],[1324.9,806.6],[1327,812.1],[1327.7,818.6],[1328.5,825.1],[1329.9,830.3],[1332,834.6],[1336.2,840.5],[1340.7,844.7],[1345.9,847.9],[1351.8,850.4],[1357.6,851.5],[1363.5,851.6],[1369.3,850.6],[1374.8,848.5],[1379.9,845.4],[1384.5,841.3]] as const
+function riddenSpots(r:Relief){
+ const way=wayOf(r),out:{x:number,v:number,r:number}[]=[],p:[number,number,number]=[0,0,0]
+ for(const l of ridden[r.c.land!]??[])for(let i=1;i<l.length;i++){const [a,x]=l[i-1],[b,y]=l[i],n=Math.ceil(Math.hypot(b-a,y-x)/1.2);for(let j=0;j<n;j++){way.point(a+(b-a)*j/n,x+(y-x)*j/n,p);out.push({x:p[0],v:p[1],r:2.2})}}
+ if(r.c.land==='blossom')for(let i=1;i<swung.length;i++)for(let j=0;j<4;j++){const [a,b]=swung[i-1],[x,y]=swung[i];out.push({x:a+(x-a)*j/4,v:b+(y-b)*j/4,r:.6})}
+ return out
+}
 // Before the woods are planted: every tree of every room, and the ground that the woods have to leave to them.
 // `firm` is what they have to leave alone: houses, landmarks, the places of a moment. The long clear lanes that the
 // land keeps before a fence and towards a landmark are not among them: a wood hides, and what it must not hide is in
@@ -259,14 +281,20 @@ const kindOf=(name:string):Species=>/^(hazel|briar|azalea|banana|treefern|bush)/
 export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean):Grown{
  const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
  for(const k of ringKeep(r))keep.push(k)
- const sights=sightsOf(c),{f,r:river,l}=riverOf(c)!,p:[number,number,number]=[0,0,0],own=firm,taken:[number,number,number][]=[]
+ for(const k of boxKeep(r))keep.push(k)
+ const sights=sightsOf(c),{f,r:river,l}=riverOf(c)!,p:[number,number,number]=[0,0,0],own=[...firm,...riddenSpots(r)],taken:[number,number,number][]=[]
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
  const free=(x:number,v:number,w:number)=>own.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w),seen=(x:number,v:number,w:number)=>sights.every(s=>!hides(s,x,v,w))
  const crowded=(x:number,v:number,w:number)=>taken.some(t=>Math.hypot(t[0]-x,t[1]-v)<t[2]+w)
  for(const [no,o] of list.entries()){
   const q=rand(7000+l.seed*131+no*17),sides=sidesOf(o),deep=o.deep??30,near=o.near??5.8,long=o.to-o.from,first=out.plants.length
+  // No trunk stands in the water that runs through a wood.
+  if(o.creek&&o.kind==='wood')for(let m=o.from+3;m<o.to-3;m+=1.5){const [mid,half]=creekAt(o,m);way.point(m,o.creek.side*mid,p);own.push({x:p[0],v:p[1],r:half+.5})}
   const pick=(set:readonly Stem[]):Stem=>{let k=q()*set.reduce((m,s)=>m+s[2],0);for(const s of set)if((k-=s[2])<=0)return s;return set[0]}
-  const plant=(name:string,x:number,v:number,h:number,wide:number,yaw:number)=>{const s=skirts[name.replace('!','')],k=s?h/s[0]:1,w=s?(clip((Math.min(1.42,Math.max(.72,wide))-.42)/.58,0,2)*s[1]*k/2):h*.42*wide;out.plants.push({kind:kindOf(name),name,x,y:r.height(x,v)-.12-h*.004,z:-v,h,w,yaw,tint:.75+.5*q()})}
+  const plant=(name:string,x:number,v:number,h:number,wide:number,yaw:number)=>{const s=skirts[name.replace('!','')],k=s?h/s[0]:1,w=s?(clip((Math.min(1.42,Math.max(.72,wide))-.42)/.58,0,2)*s[1]*k/2):h*.42*wide;
+   // On the face of a bank the foot goes as deep as the ground is on its lower side, or it would hang in the air there.
+   const y=o.bank?Math.min(...[[0,0],[.45,0],[-.45,0],[0,.45],[0,-.45],[.8,0],[-.8,0],[0,.8],[0,-.8]].map(([a,b],i)=>r.height(x+a,v+b)+(i>4?.12:0))):r.height(x,v)
+   out.plants.push({kind:kindOf(name),name,x,y:y-.12-h*.004,z:-v,h,w,yaw,tint:.75+.5*q()})}
   // One tree, if there is room for it. A great one is turned until none of its lianas hangs into the way.
   const stand=(s:Stem,m:number,off:number,size:number,room:number,least:number,sure=false)=>{
    way.point(m,off,p);const [x,v]=p,h=s[1]*size,wide=(s[3]??1)*(.9+.22*q()),k=skirts[s[0].replace('!','')],scrub=kindOf(s[0])==='scrub';let yaw=q()*6.283
@@ -279,7 +307,7 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
   // Where its boughs would hang too low over the way, or a house stands, it steps back or along, and at last over to the other hand.
   for(const t of o.lone??[])for(let i=0;i<30;i++){const e=i<20?1:-1,j=i%10;if(stand([t[2],t[3],1,t[4]],t[0]+(i%20<10?0:7)*(j%2?1:-1),t[1]*e+Math.sign(t[1])*e*.38*j,1,3,4.9,true))break;else if(i===29)out.lost.push(`${t[2]} at metre ${t[0]}`)}
   // Set by hand in one winter: every few steps the same tree, a younger one where the frost took the first.
-  if(o.rank){const [name,h,gap,off,wide]=o.rank;for(const side of sides)for(let m=o.from+2;m<o.to-1;m+=gap)for(let i=0;i<6;i++)if(stand([name,h,1,wide],m+.4*(q()-.5),side*(off+.14*i+.15*q()),q()<.09?.62:.93+.13*q(),1.2,5.4))break}
+  if(o.rank){const [name,h,gap,off,wide]=o.rank;for(const side of sides)for(let m=o.from+2;m<o.to-1;m+=gap)for(let i=0;i<(o.to<60?26:6);i++)if(stand([name,h,1,wide],m+.4*(q()-.5),side*(off+.14*Math.min(i,5)+.3*Math.max(0,i-5)+.15*q()),q()<.09?.62:.93+.13*q(),1.2,5.4))break}
   for(const [what,hand,off,a_,b_] of o.line??[])if(what==='hedge')for(const side of hand?[hand]:[-1,1])for(let m=a_??o.from;m<(b_??o.to);m+=low?1.8:1.05){if(noise(m*.07+no,side*3)>.80)continue;stand(pick(o.brush??[['hazel1',2,1]]),m,side*(off+.7*q()),.7+.55*q(),.3,5.0,true)}
   // In the open one great tree and then another, now on this hand and now on that, whose boughs come into the picture.
   if(!wood&&o.roof){let side=q()<.5?-1:1;for(let m=o.from;m<o.to;m+=(o.step??40)*(.7+.6*q())){for(let i=0;i<60;i++){if(i===36)side=-side;if(stand(pick(o.roof),m+(i%36<18?7:20)*(q()-.5),side*(near+(i%36<18?2.2:4)*q()),.92+.2*q(),4,5.4)){for(let j=0;j<(o.brush?3:0);j++)stand(pick(o.brush!),m+6*(q()-.5),side*(near+1+3*q()),.5+.5*q(),.5,5.6,true);break}}side=q()<.72?-side:side}}
@@ -343,10 +371,13 @@ export const inRoom=(r:Relief,x:number,v:number)=>{const m=roomMap(r).a,i=Math.r
 // there the metres are counted differently: fewer near the middle, more beside it.
 export function narrow(r:Relief){
  const {a,k:all,way}=roomMap(r),{chart}=r,line=wayOf(r),whole=line.metres[line.metres.length-1],seed=riverOf(r.c)!.l.seed*3.7,p:[number,number,number]=[0,0,0]
+ const [sx,sv]=r.c.spawn,pen=(x:number,z:number)=>Math.hypot(x-sx,-z-sv)<12?boxed(r,x,-z):0
  // Which metre of the ride a place lies beside, and on which hand.
  const at=new Float32Array(chart.length/4).fill(-1),far=new Float32Array(at.length).fill(1e9)
  for(let m=0;m<=whole;m+=.9){line.point(m,0,p);const [x,v,t]=p,s=Math.sin(t),c=Math.cos(t);for(let off=-13;off<=13;off+=.9){const i=Math.round((x+s*off-r.x0)/2),j=Math.round((-(v-c*off)-r.z0)/2);if(i<0||j<0||i>=r.cx||j>=r.cz)continue;const n=j*r.cx+i;if(Math.abs(off)<far[n]){far[n]=Math.abs(off);at[n]=off<0?-m-1:m}}}
  for(let n=0;n<a.length;n++){
+  // In the start box nothing grows any more: forty horses have turned round in it since the morning.
+  {const e=pen(r.x0+2*(n%r.cx),r.z0+2*Math.floor(n/r.cx));if(e>0)chart[4*n]*=1-e}
   const d=chart[4*n]*16/255,k=all[n]/255,x=r.x0+2*(n%r.cx),z=r.z0+2*Math.floor(n/r.cx)
   if(far[n]<1e9&&d<15){
    // Nobody has drawn its edge with a ruler: it goes wide where the turf lies open and forty can gallop side by side, narrow

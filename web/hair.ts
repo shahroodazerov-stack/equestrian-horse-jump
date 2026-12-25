@@ -212,7 +212,8 @@ export function hairMaterial(o:Options){
    if(mix(st.g*(1.+.22*lod),wide.g*(1.+.12*lod),merge)<coverAt+.26*smoothstep(.45,1.,lockAt.y))discard;`}
    ${o.scalp?`{
     float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
+    // At the outline of the nape no skin lies behind it, and the street showed through in bright dots. There it ends at once.
+    if(lockOf.g<mix(.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge),.60+.16*(own_-.5),smoothstep(.45,.80,1.-abs(normalize(vNormal).z))*step(lockOf.a,.5)))discard;
    }`:''}
    float along=lockOf.g;
    // Wet hair gathers into a few cords with gaps between them, darker and round.
@@ -228,6 +229,10 @@ export function hairMaterial(o:Options){
    // A power of that is no number, and the picture had black squares there.
    ${o.own?'dye=max(vColor.rgb,vec3(0.));dye*=.34+1.3*dot(dye,vec3(.3,.6,.1));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
    ${o.scalp?`if(lockOf.a>.5){
+    // The knot is a rope of two strands laid round one and a half times. Between its turns no light comes, and seen from the
+    // rail that is all one sees of it: without it a ball sat on the nape. At its outline single hairs stand off.
+    dye*=mix(.26,1.22,smoothstep(.36,.70,lockOf.r+.10*(st.r-.5)))*(.42+1.16*texture2D(strandMap,vec2(lockAt.x*.17+.3,.24)).r);
+    {float rim_=1.-abs(normalize(vNormal).z);if(rim_>.70+.34*fract(st.r*7.3+lockAt.x*3.1))discard;}
     // A net of fine thread, spread over the knot in lozenges.
     vec2 k_=netAt.zy/.0062+vec2(.06*sin(netAt.y*900.),.06*sin(netAt.z*800.));k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=max(fwidth(k_),vec2(1e-4));
     float net=max(smoothstep(.5-.035-y_.x,.5,e_.x)*min(1.,.07/y_.x),smoothstep(.5-.035-y_.y,.5,e_.y)*min(1.,.07/y_.y));dye=mix(dye,rootTone*.45,.75*net);
@@ -302,7 +307,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-28'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-29'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
