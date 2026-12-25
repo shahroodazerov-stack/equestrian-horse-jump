@@ -15,6 +15,7 @@ export type Moment={
  from:number,to:number          // metres along the course between which it is to be seen
  at:T.Vector3                   // where the middle of it is now
  level:number                   // 0 nothing to be seen or heard, 1 all of it
+ pulse?:number                  // a balloon: how hard its burner blows just now, from 0 to 1
  step:(t:number,s:Float32Array)=>void
  roam?:(eye:T.Vector3)=>void
 }
