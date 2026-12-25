@@ -15,11 +15,11 @@ import {coreFile,newest} from '../../web/riding-core'
 import {plant} from './planted'
 assert.ok(hand(0)===0&&hand(greets)===0&&hand(1.1)>.9&&rests>greets)
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
-let all=0,courses=0,laps=0,paris=0,slowest=0,tight=99,bend=99,near=99,rode=0,sides=0,opened=0,most=0
+let all=0,courses=0,laps=0,paris=0,halls=0,slowest=0,tight=99,bend=99,near=99,rode=0,sides=0,opened=0,most=0
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  if(all++%11&&site!==5)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
- plant(c);free(c,0,0);courses++
+ plant(c);free(c,0,0);courses++;if(site===5)halls++
  const where=`${stops[site].name} ${site}/${k}`,t=performance.now(),free_=about(c,1)??about(c,-1),crew=free_?undefined:emptied(c,1),round=free_??crew?.lane;slowest=Math.max(slowest,performance.now()-t)
  let on=c
  let l=round
@@ -50,9 +50,9 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
    off=Math.min(off,free(on,s[1],s[2]));if(j)least=Math.min(least,three[j-1].at-m.at)
    assert.ok(s[4]>2.4&&s[4]<8.5,`${where}: ${s[4].toFixed(1)} m/s after ${(i/120).toFixed(1)} s`)
   }
-  assert.ok(off>.45,`${where}: ${off.toFixed(2)} m from a fence`);assert.ok(least>2.7,`${where}: ${least.toFixed(1)} m between two noses`)
+  assert.ok(off>.9,`${where}: ${off.toFixed(2)} m from a fence`);assert.ok(least>2.7,`${where}: ${least.toFixed(1)} m between two noses`)
   assert.ok(three[0].at>34+long*4,`${where}: only ${three[0].at.toFixed(0)} m in ${long.toFixed(0)} seconds`);near=Math.min(near,off)
  }
 }
-console.log(`lap of honour: ${laps} of ${courses} courses all the way round (${paris} in Paris, ${opened} opened by the crew, at most ${most} fences), ${sides} ridden along the stand, ${tight.toFixed(2)} m free, no bend under ${bend.toFixed(1)} m, never nearer than ${near.toFixed(2)} m, slowest search ${slowest.toFixed(0)} ms`)
-assert.ok(laps>=.9*courses);assert.ok(paris>=5)
+console.log(`lap of honour: ${laps} of ${courses} courses all the way round (${paris} of ${halls} in Paris, ${opened} opened by the crew, at most ${most} fences), ${sides} ridden along the stand, ${tight.toFixed(2)} m free, no bend under ${bend.toFixed(1)} m, never nearer than ${near.toFixed(2)} m, slowest search ${slowest.toFixed(0)} ms`)
+assert.ok(laps>=.9*courses);assert.ok(halls>3&&paris===halls)
