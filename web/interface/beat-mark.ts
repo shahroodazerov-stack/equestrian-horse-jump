@@ -24,6 +24,8 @@ export const leaning=()=>pulling&&runs
 export const teaching=()=>wanted()&&!(app.cfg.showBeat===1&&app.cfg.hasBeat)
 // The key stands there until he has the beat, and in the lessons.
 const teaches=()=>!app.cfg.hasBeat||app.lessonAt>=0
+// While the trainer's line is in the picture it is the only one.
+const speaking=()=>{const n=el('note');return !!n?.textContent&&!n.hidden}
 function hide(){const m=el('beat');if(m)m.hidden=true;seen=runs=false}
 // The first fence of all has the words for itself, before it and after it.
 const first=()=>{const s=app.run.s,g=app.course.g[s[24]];return app.lessonAt===0&&(s[24]===1?Math.hypot(g.p[0]-s[1],g.p[1]-s[2])<32:s[24]===2&&app.run.sinceTouchdown()<2.6)}
@@ -53,7 +55,7 @@ export function beatMark(){
  if(!now||app.cfg.showBeat===1&&app.cfg.hasBeat&&now.hit!=='met'||app.cfg.showBeat===1&&now.own)return hide()
  // Before the first fence nobody has done anything wrong yet, and the bars say it without a word.
  // The word after a fence stands alone. The bars show by themselves how far he was off.
- const text=now.hit&&s[24]>1&&!el('hud')?.classList.contains('telling')?words[now.hit]:'',key=hint('jump')+text
+ const text=now.hit&&s[24]>1&&!el('hud')?.classList.contains('telling')&&!speaking()?words[now.hit]:'',key=hint('jump')+text
  if(key!==said||!box.firstChild){box.innerHTML=`${hint('jump')}<span class="run"><i></i><i></i></span><b>${text}</b>`;said=key}
  box.className=(teaches()?'teach ':'')+(now.still?now.hit!:'');box.hidden=false;seen=true
  // Past each other they are never far apart: half a bar more is late.

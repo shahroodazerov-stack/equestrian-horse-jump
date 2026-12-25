@@ -1,19 +1,20 @@
 // Who is there: Hanneke Boswinkel on the sand beside the line, turning with the
-// horse, and far off by the barn somebody with a broom. Nobody else.
+// horse, far off by the barn somebody with a broom, and at the rail two of the yard who have
+// stopped to watch: they hold their breath with him and clap when it goes well.
 import type {Course} from '../../content/courses'
 import {freeId,rising} from '../../content/home'
 import type {Guest} from '../people/crowd-parties'
-import {barn} from './plan'
-const {atan2,abs,cos,hypot,min,sin}=Math
+import {barn,ring} from './plan'
+const {atan2,abs,cos,hypot,max,min,sin,PI}=Math
 type Spot={x:number,z:number}
-const cut=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=a[1]-b[1],t=Math.max(0,min(1,((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1)));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
+const cut=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=a[1]-b[1],t=max(0,min(1,((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1)));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
 // Where a trainer stands: near enough to be heard, never in the way, and where he
 // who has just ridden in can see her.
 export function standsAt(c:Course):Spot{
  // In the free ride she stands at the wing of the fence that goes up: somebody has to do it.
  if(c.id===freeId){const g=c.g[rising];return {x:g.p[0]+g.d[1]*(g.w/2+1.95),z:-(g.p[1]-g.d[1]*.35)}}
  const at=c.spawn,r=c.route,way=r.filter(p=>abs(p[0])<44&&abs(p[1])<59),mid=way.reduce((s,p)=>[s[0]+p[0]/way.length,s[1]+p[1]/way.length],[0,0])
- const from=[Math.max(-44,min(44,at[0])),Math.max(-57,at[1])],turn=c.yaw,want=[from[0]+sin(turn)*10.5+cos(turn)*4.7,from[1]+cos(turn)*10.5-sin(turn)*4.7]
+ const from=[max(-44,min(44,at[0])),max(-57,at[1])],turn=c.yaw,want=[from[0]+sin(turn)*10.5+cos(turn)*4.7,from[1]+cos(turn)*10.5-sin(turn)*4.7]
  let best=-1e9,out:Spot={x:0,z:0}
  for(let x=-38;x<=38;x+=.95)for(let v=-50;v<=50;v+=1.05){
   let room=99;for(let i=1;i<r.length;i+=1)room=min(room,cut(x,-v,r[i-1],r[i]))
@@ -30,7 +31,9 @@ let trainer:Guest|undefined
 export function peopleAtHome(c:Course):Guest[]{
  const {x,z}=standsAt(c)
  trainer=guest(x,z,atan2(c.spawn[0]-x,-c.spawn[1]-z),{job:'trainer',figure:'job2',who:25,cloth:0x4a5546,phase:4.1} as Partial<Guest>)
- return [trainer,guest(barn.door+2.9,barn.z1+3.1,.9,{job:'hand',figure:'standing27',who:27,phase:2.2,follow:.5} as Partial<Guest>)]
+ // They lean where he comes by first: at the long side beside the start, some lengths ahead of it.
+ const side=c.spawn[0]>0?1:-1,by=max(-ring.z+8,min(ring.z-8,-c.spawn[1]-25)),look=(along:number,out:number,phase:number,more:Partial<Guest>)=>guest(side*(ring.x+out),by+along,-side*PI/2,{job:'groom',phase,...more} as Partial<Guest>)
+ return [trainer,look(0,1.15,2.4,{figure:'job0',who:27} as Partial<Guest>),look(1.2,1.1,5.3,{figure:'standing28',who:28} as Partial<Guest>),guest(barn.door+2.9,barn.z1+3.1,.9,{job:'hand',figure:'standing27',who:27,phase:2.2,follow:.5} as Partial<Guest>)]
 }
 // She turns on the spot, a little late, and does not spin when he passes close by.
 export function turnToHorse(s:Float32Array){
