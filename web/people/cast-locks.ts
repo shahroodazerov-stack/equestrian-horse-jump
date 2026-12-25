@@ -20,20 +20,23 @@ const dyes:Record<typeof who[number],{a:readonly [number,number,number],b:readon
  madame:{a:[.315,.226,.138],b:[.47,.43,.37],grey:.16,wide:.00021},
  president:{a:[.60,.60,.585],b:[.30,.295,.28],grey:.10,wide:.00017},
  steward:{a:[.026,.0175,.012],b:[.06,.045,.035],grey:0,wide:.00025}}
-let coming:Promise<void>|undefined
-export const fetchLocks=()=>coming??=fetch('./crowd/givers-hair.bin').then(async f=>{
- if(!f.ok||/html/.test(f.headers.get('content-type')??''))throw Error('no hair, '+f.status)
- const b=await f.arrayBuffer(),v=new DataView(b),people=v.getUint32(0,true),K=v.getUint32(4,true);let at=8+8*people
+// Whether the hairs of this one are there: then nobody else has to draw any on that head.
+export const grown=(name:string)=>heads.has(name)
+export function readLocks(b:ArrayBuffer){
+ const v=new DataView(b),people=v.getUint32(0,true),K=v.getUint32(4,true);let at=8+8*people
  for(let p=0;p<people;p++){
-  const o=8+8*p,n=v.getUint32(o,true),fine=v.getFloat32(o+4,true),P=new Float32Array(n*K*3),light=new Float32Array(n*K*4)
-  const root=at,step=root+6*n,lit=step+3*n*(K-1),look=lit+12*n
+  const n=v.getUint32(8+8*p,true),fine=v.getFloat32(12+8*p,true),P=new Float32Array(n*K*3),light=new Float32Array(n*K*4),step=at+6*n,lit=step+3*n*(K-1),look=lit+12*n
   for(let h=0;h<n;h++){
-   for(let c=0;c<3;c++){let x=v.getInt16(root+6*h+2*c,true)/starUnit;P[3*h*K+c]=x;for(let k=1;k<K;k++)P[3*(h*K+k)+c]=x+=v.getInt8(step+3*(h*(K-1)+k-1)+c)/fine}
+   for(let c=0;c<3;c++){let x=v.getInt16(at+6*h+2*c,true)/starUnit;P[3*h*K+c]=x;for(let k=1;k<K;k++)P[3*(h*K+k)+c]=x+=v.getInt8(step+3*(h*(K-1)+k-1)+c)/fine}
    for(let k=0;k<K;k++){const u=2*k/(K-1),i=Math.min(1,Math.floor(u)),w=u-i;for(let c=0;c<4;c++)light[4*(h*K+k)+c]=(v.getInt8(lit+12*h+4*i+c)*(1-w)+v.getInt8(lit+12*h+4*i+4+c)*w)/127}
   }
   heads.set(who[p],{n,K,P,light,look:new Uint8Array(b,look,2*n)});at=look+2*n
  }
-}).catch(e=>console.warn('The people of the prize-giving keep their bundles: '+(e as Error).message))
+ if(at!==b.byteLength)throw Error('The hairs end at '+at+' of '+b.byteLength)
+ return heads as ReadonlyMap<string,Readonly<Hair>>
+}
+let coming:Promise<void>|undefined
+export const fetchLocks=()=>coming??=fetch('./crowd/givers-hair.bin').then(async f=>{if(!f.ok||/html/.test(f.headers.get('content-type')??''))throw Error('no hair, '+f.status);readLocks(await f.arrayBuffer())}).catch(e=>console.warn('The people of the prize-giving keep their bundles: '+(e as Error).message))
 
 function material(d:typeof dyes[keyof typeof dyes],share:{value:number}){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,side:T.DoubleSide,alphaToCoverage:true})
