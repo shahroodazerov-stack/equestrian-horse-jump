@@ -106,7 +106,7 @@ function ride(walkIn:number){
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
   if(lane)up.line?.dispose();else{fly(up);document.getElementById('hud')?.classList.add('coming')}
   // The letters leave the picture while the camera sets off.
-  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;document.body.append(cover);setTimeout(()=>cover.remove(),240)}
+  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })
 }
 export const fresh=()=>{more=false}
