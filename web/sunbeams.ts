@@ -43,6 +43,11 @@ export function sunbeams(root:T.Object3D,r:Relief,trees:readonly {x:number,z:num
 // until not a ray comes through. Along one ray of the sun all of them are open at the same place: whatever lies on it asks
 // for the same point of one pattern, so a spot of light reaches the ground, blurred by the height it fell from. The crowns
 // rock, and the spots with them. Without sun there is no shadow map, and no spot.
+// Every spot is a picture of the sun, thrown by a hole far smaller than the spot: round, or an oval where the light comes in
+// low, as wide as a hand or a stride, and never with an edge. They lie over each other in clusters, many of them faint and
+// few bright, and only where two crowns part does a wide soft pool reach the ground. A map of shadows knows only yes and
+// no, so a faint spot is a share of its points, sown evenly: the filter of the shadow gathers them to a grey.
+// `size` is the width of a cluster in metres, `share` how much of the wood has any.
 export function skylights(root:T.Object3D,sun:T.Vector3,clock:T.IUniform<number>,size:number,share:number){
  const l=Math.hypot(sun.x,sun.z)||1,ray={value:new T.Vector4(sun.x/Math.max(.12,sun.y),sun.z/Math.max(.12,sun.y),sun.x/l,sun.z/l)},kind={value:new T.Vector3(1/size,Math.max(.35,sun.y),share)}
  root.traverse(o=>{
@@ -53,10 +58,17 @@ export function skylights(root:T.Object3D,sun:T.Vector3,clock:T.IUniform<number>
    s.fragmentShader=`uniform vec4 sunRay;uniform vec3 gapKind;uniform float gapClock;varying vec3 gap_;
     float gapHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float gapNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(gapHash(i),gapHash(i+vec2(1.,0.)),f.x),mix(gapHash(i+vec2(0.,1.)),gapHash(i+1.),f.x),f.y);}
-    bool gapAt(vec2 u){vec2 a=sunRay.zw,p=vec2(dot(u,a)*gapKind.y,dot(u,vec2(-a.y,a.x)))*gapKind.x,i=floor(p);float many=gapKind.z*(.35+1.5*smoothstep(.30,.72,gapNoise(p*.21+3.)));
-     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=i+vec2(x,y);if(gapHash(c+9.)>many)continue;float h=gapHash(c+5.),b=.17+.33*h*h;vec2 d=p-c-.5-.8*(vec2(gapHash(c),gapHash(c+17.))-.5)-.045*vec2(sin(gapClock*.9+h*40.),cos(gapClock*.7+h*23.));float t=atan(d.y,d.x);b*=1.+.22*sin(t*3.+h*50.)+.12*sin(t*5.+h*90.);if(dot(d,d)<b*b)return true;}
-     return false;}
-`+s.fragmentShader.replace('#include <alphatest_fragment>','if(gap_.z>.24&&gapAt(gap_.xy))discard;\n#include <alphatest_fragment>')}
+    // How much of the sun comes through at a place of the pattern, 0 to 1. Metres on the ground, across and along the ray.
+    float gapAt(vec2 u){vec2 a=sunRay.zw,m=vec2(dot(u,a)*gapKind.y,dot(u,vec2(-a.y,a.x)));float wide=gapNoise(m*gapKind.x*.55+3.)*.62+gapNoise(m*gapKind.x*1.6+11.)*.38,many=smoothstep(.70-.42*gapKind.z,.90-.34*gapKind.z,wide),lit=0.;
+     // Where two crowns part.
+     float pool=gapNoise(m*.23+29.)*.68+gapNoise(m*.71+5.)*.32;lit=.74*smoothstep(.69,.90,pool);
+     if(many>.01){vec2 p=m/.46,i=floor(p);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=i+vec2(x,y);float h=gapHash(c+9.);if(h>.86*many)continue;
+      float e=gapHash(c+5.),r=(.10+.18*gapHash(c+31.))/.46;vec2 d=p-c-.5-.7*(vec2(gapHash(c),gapHash(c+17.))-.5)-.06*vec2(sin(gapClock*.9+e*40.),cos(gapClock*.7+e*23.));
+      lit+=(.22+.78*e*e*e)*smoothstep(1.25,.45,length(d)/r);}}
+     return min(1.,lit);}
+    // Sixteen steps, spread so that every two by two points hold a light and a dark one.
+    float gapSow(vec2 p){ivec2 c=ivec2(p)&3;int x=c.x^c.y;return (float(((x&1)<<3)|((c.y&1)<<2)|(x&2)|((c.y&2)>>1))+.5)/16.;}
+`+s.fragmentShader.replace('#include <alphatest_fragment>','if(gap_.z>.24&&gapAt(gap_.xy)>gapSow(gl_FragCoord.xy))discard;\n#include <alphatest_fragment>')}
   m.customProgramCacheKey=()=>key+' with gaps';m.needsUpdate=true
  })
 }

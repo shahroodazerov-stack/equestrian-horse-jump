@@ -18,6 +18,7 @@ import {bank,earth} from './bank'
 import {Pieces} from './batch'
 import {raiseYard,wallPiece,yardOf} from './masonry'
 import {erratic,raiseErratics} from './erratics'
+import {asides} from './beside'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
 type Q=()=>number
@@ -25,7 +26,7 @@ const {abs,sin}=Math
 export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){for(const part of roomsInParts(root,r,clock,low))void part}
 // Room by room, so that the picture behind which a land is made never stands still for long.
 export function* roomsInParts(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean):Generator<undefined,void>{
- const list=roomsOf(r.c),g=grownOf(r);if(!list.length||!g)return
+ const rooms=roomsOf(r.c),list=[...rooms,...asides[r.c.land??'']??[]],g=grownOf(r);if(!rooms.length||!g)return
  const clear=clearOf(r),banks=new Pieces('Banks',earth(r))
  for(const [i,o] of list.entries()){
   if(o.bank)bank(root,r,o,i,clear,clock,low,banks)

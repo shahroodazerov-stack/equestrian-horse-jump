@@ -39,13 +39,14 @@ import {contactShadows} from '../../venue/shade'
 import {panning} from '../pan'
 import {through} from '../replay/film'
 import {Soft} from '../soft'
+import {onWall} from '../wall'
 import {crowned,takeSoon} from '../../interface/taken'
 import {close as shut,closed,closing,open as lift} from '../replay/wipe'
 import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
 import {brief,cupped,hymn,facing,lapping,lasts,lift as lifting,lifts,off,still,together,type Cut,type Name} from './cuts'
-import {apartAll,coatOf,fetching,fine,friend,ready,type Friend} from './company'
+import {apartAll,coatOf,fetching,fine,friend,ready,wornBy,type Friend} from './company'
 import {Reins,greets,hail,hailing,rests,rides,shoulder,type Hail} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,infront,lane,parade,post,stride,wide,type Lane,type Parade,type Post} from './place'
@@ -159,7 +160,7 @@ function made(honour:Honour):Show{
 function open(w:Show){
  const {honour,cuts}=w
  void shelf.warm();page('honour','results');show=w;opened=performance.now();w.ticks=app.run.s[0];for(const o of w.ones)seen(o,true)
- if(!app.cfg.reduced&&!closing())shut(canvas,honour.class,honour.alone?tr`Lap of honour in ${honour.city}`:honour.city?tr`Prize-giving in ${honour.city}`:tr`Prize-giving`)
+ if(!app.cfg.reduced&&!closing())shut(canvas,{no:String(honour.mine+1),word:honour.alone?tr`Lap of honour`:tr`Prize-giving`})
  ui.innerHTML=`<div class="honour"><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  const names=cuts.findIndex(q=>q.shot==='honoured'||ridden(cuts)&&lapping(q.shot));w.music=anthem(lasts(names<0?cuts:cuts.slice(0,names)));w.loose.push(()=>w.music?.())
@@ -225,8 +226,9 @@ function plate(w:Show){
 }
 const runs=panning()
 // How strong the soft lamp beside the lens is in each picture, see soft.ts. The spot comes from high up, and
-// under a helmet it leaves the eyes in the dark.
-const lamps:Partial<Record<Name,number>>={line:1.7,you:2.4,winner:2.4,honoured:2.8,hall:1.2,lift:2.2,salute:1.8,post:1,lead:2,ride:1.5,together:2.2}
+// under a helmet it leaves the eyes in the dark. They need a hint and no more: with twice as much the
+// shade of the peak was gone, and a fair face was white without eyes.
+const lamps:Partial<Record<Name,number>>={line:1,you:1.3,winner:1.3,honoured:1.4,hall:.7,lift:1.7,salute:1,post:.7,lead:1.2,ride:1,together:1.5}
 // Seconds that lens takes from one of them to the next.
 const goes_=1.05
 const heading=(s:Float32Array)=>[sin(s[3]),-cos(s[3])]
@@ -336,7 +338,10 @@ function advance(w:Show,step:number){
 const before=(w:Show,i:number)=>{const who=cut(w).shot==='together'?w.end!.who:[],first=min(...who),q=who.includes(i)?first:i-1;return q<0||q===i?undefined:w.ones[q].run!.at}
 // The big screen has whoever is called, and from the hymn on the winner: the faults of your round have no
 // business behind him.
-const billed=(w:Show,who:number)=>{const q=w.honour.in[who];app.view.land.board('FINAL',String(q.place),q.team+'   '+q.name,tr`Prize-giving`)}
+const billed=(w:Show,who:number)=>{
+ const q=w.honour.in[who]
+ app.view.land.board('FINAL',String(q.place),q.team+'   '+q.name,tr`Prize-giving`,q.you?undefined:wornBy(q))
+}
 // What begins with a shot: the hymn, the music of the lap, and the reins for the player.
 function turned(w:Show){
  const {shot}=cut(w)
@@ -429,7 +434,8 @@ function draw(w:Show,now:number,dt:number){
  if(ride&&app.cam!==w.cam){app.view.lend();w.soft.off()}
  else{
   const aspect=innerWidth/innerHeight,fresh=w.shown!==w.cut,front=ride&&!!w.hail&&w.at-w.greeted<greets,own=ride?w.lens(s,dt,fresh,aspect<1):undefined,e=front?hail(w.lane,mine.run!.at,s,w.hail!,aspect<1):own??frame(w,t/cut(w).long,aspect),turn=fresh||front!==w.front;w.front=front;through(w.eye,e,0)
-  w.soft.beside(e.at,e.to,front?2:lamps[name]??0,.7)
+  const seen=name==='you'?mine:name==='winner'||name==='honoured'?w.ones[0]:undefined;if(seen)onWall(w.eye,seen.who.name,seen.friend?.actor)
+  w.soft.beside(e.at,e.to,front?1.2:lamps[name]??0,.7)
   app.view.lend(w.eye,{focus:hypot(e.at[0]-e.to[0],e.at[1]-e.to[1],e.at[2]-e.to[2]),aperture:e.open*Number(app.cfg.depth),...runs(w.eye,s,turn)});w.shown=w.cut
  }
  // They stand beside him until he canters off, and then they have left the ring.

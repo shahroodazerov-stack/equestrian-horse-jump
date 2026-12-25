@@ -31,7 +31,7 @@ export function aimsEn(m:Memory,a:Aim,now:number):string{
   case 'own':return `${h}${a.years?`, ${number(a.years)} years old,`:''} clear at ${metres(a.tall)}.`
   case 'owndone':return `${h} has been clear at 1.50. Now the next one.`
   case 'bestdone':return `Beat Halvard again.${a.you+a.they?` This year it is ${a.you}–${a.they}.`:''}`
-  case 'best':return `Beat Halvard three times in one year. ${a.you} of 3 so far.`
+  case 'best':return `More wins than losses against Halvard in one year, three at least.${a.you+a.they?` It is ${a.you}–${a.they}.`:''}`
   case 'win':return a.done?'Win the Grand Prix in Aachen a second time.':`Win the Grand Prix in Aachen.${a.best?` Your best there is ${ordinal(a.best)}.`:''}`
   case 'medal':return `${a.done?'Another':'A'} championship medal with ${h}. ${a.best?`Your best is ${ordinal(a.best)}.`:`The next one is in ${place(a.place)}.`}`
   case 'rank':{const now_=a.rank?` Today you are ${a.rank===1?'first':ordinal(a.rank)}.`:'';return a.done?`${a.rank&&a.rank>a.to?'Back to':'Stay'} ${a.to===1?'number one':a.rank&&a.rank>10?'the first ten':'in the first ten'}, with ${h}.${now_}`:`${h} and you ${a.to===1?'at the top':'in the first ten'} of the world list.${now_}`}

@@ -1,0 +1,25 @@
+/* The two plates after the finish. `--u` is a pixel of a picture with 720 lines. */
+.ends{--u:max(.92px,min(100vh/720,100vw/1000));position:absolute;left:5vw;right:5vw;bottom:calc(44*var(--u));display:flex;flex-wrap:wrap;justify-content:space-between;gap:calc(8*var(--u)) calc(20*var(--u));color:#fff;font:500 calc(15*var(--u))/1.1 'Saira Variable',Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.ends>div{display:flex;height:calc(72*var(--u));background:var(--plate);border-top:1px solid var(--rim)}
+.ends p{display:flex;flex-direction:column;justify-content:center;margin:0;color:#fff;line-height:1.1}
+.ends small{font-size:inherit;font-weight:600;color:var(--soft)}
+.ends strong{font-size:calc(27*var(--u));font-weight:900;line-height:1.05}
+.ends .who>b{display:grid;place-items:center;min-width:calc(82*var(--u));padding:0 .3em;background:#fff;color:var(--mark);font-size:calc(32*var(--u));font-weight:900;font-stretch:112%}
+.ends .who p{padding:0 calc(22*var(--u)) 0 calc(16*var(--u))}
+.ends .who p+p{padding-left:0}
+.ends .who strong{font-stretch:125%}
+.ends .who em{font-size:calc(19*var(--u));font-style:normal;font-weight:600;line-height:1.3}
+.ends .who .fl{width:calc(21*var(--u));height:calc(14*var(--u));margin:0;object-fit:cover;vertical-align:-.1em}
+.ends .got>b{display:grid;place-items:center;font-size:calc(52*var(--u));font-weight:900;font-stretch:125%;line-height:1}
+.ends .got>b:first-child{min-width:calc(78*var(--u));padding:0 .2em}
+.ends .got>b+b{font-weight:800;font-stretch:112%;padding:0 calc(20*var(--u)) 0 calc(6*var(--u))}
+.ends .got p{padding:0 calc(18*var(--u));background:var(--lead)}
+.ends .got p.behind{background:var(--red)}
+.ends .got small{font-weight:700;color:#fff}
+.ends .got strong{font-stretch:112%}
+.ends .got p>:only-child{font-size:calc(21*var(--u));font-weight:900;font-stretch:112%}
+/* The voices stand over them, and a replay has the picture to itself. */
+.hud:has(.ends) :is(.strap,.overhead){display:none}
+.hud:has(.ends) #spoken{right:5vw;bottom:calc(126*max(.92px,min(100vh/720,100vw/1000)))}
+.hud:has(#lines) .ends{display:none}
+@media (max-width:760px) and (max-aspect-ratio:11/10){.hud:has(.ends) #spoken{bottom:auto}}
