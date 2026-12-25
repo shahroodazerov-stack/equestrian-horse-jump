@@ -21,7 +21,7 @@ const sections:[string,Field[]][]=[
   f('horses','text','name',tr`Name`,'pair'),f('horses','list','coat',tr`Coat`,'body'),f('horses','list','face',tr`Face`,'face'),
   f('horses','list','leg1',tr`Near fore`,'legs'),f('horses','list','leg3',tr`Off fore`,'legs'),f('horses','list','leg0',tr`Near hind`,'legs'),f('horses','list','leg2',tr`Off hind`,'legs'),
   f('horses','list','mane',tr`Mane`,'mane'),f('horses','list','tail',tr`Tail`,'tail'),f('horses','list','clip',tr`Clip`,'body'),f('horses','list','marks',tr`Quarter marks`,'tail')]],
- [tr`Tack`,[
+ [tr`Equipment`,[
   f('horses','dye','pad',tr`Saddle pad`,'saddle'),f('horses','dye','binding',tr`Binding`,'saddle'),f('horses','dye','cord',tr`Cord`,'saddle'),f('horses','list','quilt',tr`Quilting`,'saddle'),
   f('horses','list','leather',tr`Leather`,'saddle'),f('horses','list','metal',tr`Fittings`,'bridle'),f('horses','list','noseband',tr`Noseband`,'bridle'),
   f('horses','list','browband',tr`Browband`,'face'),f('horses','dye','braid',tr`Braid`,'face',{when:h=>h.browband==='braid'}),

@@ -24,7 +24,7 @@ let part=0
 export function training(){
  page('train')
  const n=nextLesson(),groups:[string,Line[]][]=[
-  [tr`Lessons`,[{act:'first',name:tr`The first minute`},...lessons.map((c,i)=>({act:'lesson'+i,name:c.name,note:passed(c)?tr`Clear`:'',first:i===n}))]],
+  [tr`Lessons`,[{act:'first',name:tr`The first minute`},...lessons.map((c,i)=>({act:'lesson'+i,name:c.name,note:passed(c)?tr`Done`:'',first:i===n}))]],
   [tr`Five tries`,skills.map((k,i)=>({act:'exercise'+i,name:homeRide(k,110).name}))],
   [tr`Less help`,steps()],
   [tr`Practice`,[{act:'field',name:tr`Cross-country school`},...[intro,...practice].map((c,i)=>({act:'school'+i,name:c.name})).slice(2),{act:'level',name:tr`Other riders`,note:String(strength())}]]]

@@ -18,4 +18,4 @@
 .hud-minimal #radar,.hud-off #radar{display:none}
 /* Where the thumbs need the lower corner it hangs under the next fences. */
 @media (pointer:coarse){#radar{bottom:auto;top:calc(var(--foot) + 8em);font-size:.8em}}
-@media (max-width:760px),(max-aspect-ratio:10/11){#radar{bottom:auto;top:calc(var(--foot) + 9em);font-size:.7em}}
+@media (max-width:940px),(max-aspect-ratio:10/11){#radar{bottom:auto;top:calc(var(--foot) + 9em);font-size:.7em}}
