@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {settings} from '../../web/arena/places'
 import {part} from '../../web/skyline/kit'
+import {ways} from '../../web/skyline/facade'
 import {bridgeLine,dry,plan} from '../../web/skyline/newyork'
 type XZ=[number,number]
 const {hypot,max,min,PI}=Math
@@ -39,9 +40,19 @@ assert(peaks>=4,`${peaks} high towers stand apart`)
 assert(ahead.slice(2,48).filter(v=>v<7).length>=8,'the sky comes down between them')
 for(const [i,s] of k.rows.entries())if(k.kind.some((v,j)=>j%2===0&&v===i&&k.kind[j+1]===part.face)&&s[7]<4)assert(s[12]>=2.4&&s[12]<=16&&s[14]<=s[13]*1.01,`wall ${i} has storeys of ${s[12].toFixed(1)} m`)
 
+// --- What moves ------------------------------------------------------------------
+// The graphics card knows eight ways, a boat that goes keeps to the water for the whole of its way,
+// and nothing that goes comes near the ring.
+for(const c of [k,small]){
+ assert(c.movers.length>0&&c.movers.length<=ways,`${c.movers.length} things move`)
+ assert.equal(max(...c.kind.filter((_,i)=>i%2).map(v=>Math.floor(v/16))),c.movers.length,'each mover has its own shape')
+ assert(c.movers.flat().every(Number.isFinite)&&c.steam.flat().every(Number.isFinite))
+}
+for(const [x,y,z,,dx,,dz] of k.movers)if(y<20)for(let u=0;u<=1;u+=.02){const p=[x+dx*u,z+dz*u];assert(!dry(p[0],p[1]),`a boat runs ashore at ${p[0].toFixed()}, ${p[1].toFixed()}`);assert(hypot(p[0],p[1])>230,'a boat in the ring')}
+
 // --- The same each time, and only here ----------------------------------------------
 const again=plan(false);for(const n of ['p','n','at','tint','kind','i'] as const)assert.deepEqual(again[n],k[n],n)
-assert.deepEqual(again.lamps,k.lamps)
+assert.deepEqual(again.lamps,k.lamps);assert.deepEqual(again.movers,k.movers);assert.deepEqual(again.steam,k.steam)
 assert.deepEqual(Object.keys(settings).filter(n=>settings[n].land?.city),['newyork'])
 const far=(JSON.parse(readFileSync('public/places/newyork.json','utf8')) as {far:never[]}).far
 assert(far.every(b=>settings.newyork.land!.town!(b,true)===undefined),'the surveyed boxes are gone')

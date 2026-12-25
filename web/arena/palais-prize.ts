@@ -12,10 +12,11 @@ import {artwork,hasArt,pic} from './fences-paint'
 import {pen,velvet} from './palais-gate'
 import {Leaves} from './planters-leaves'
 import {foliage,hortensia} from './planters-near'
+import {brass,cup,draped,great,linen as cloth,rosette,silver} from './prize-table'
 import type {G} from './planters'
 const {PI,sin,cos,min,max,abs}=Math
 const site=5,rail=-floorAt(site).north-1
-const red=velvet(0x7a1a28),dark=velvet(0x4a1019),thread=M('reed',0xb8924a,{rough:.7,wear:.1}),green=painted(0x23443a,{rough:.4,wear:.7}),steel=M('zinc',0xa7afb1,{rough:.36,metal:.8,wear:.5}),silver=M('zinc',0xe6e4dc,{rough:.13,metal:1,wear:.05}),brass=M('brass',0xb98d45,{rough:.3,metal:1,wear:.35}),black=iron(0x1c2022,{rough:.5,wear:.5}),rubber=M('rust',0x1a1918,{rough:.95,wear:.4}),linen=M('canvas',0xe9e3d3,{rough:.9,wear:.1,size:.4}),tape=M('canvas',0x1b1c1e,{rough:.45,wear:.3}),crystal=M('glaze',0xdfeaec,{rough:.05,metal:.35,wear:0}),opal=lamp(0xffe6bc,1.25)
+const red=velvet(0x7a1a28),dark=velvet(0x4a1019),thread=M('reed',0xb8924a,{rough:.7,wear:.1}),green=painted(0x23443a,{rough:.4,wear:.7}),steel=M('zinc',0xa7afb1,{rough:.36,metal:.8,wear:.5}),black=iron(0x1c2022,{rough:.5,wear:.5}),rubber=M('rust',0x1a1918,{rough:.95,wear:.4}),linen=cloth(),tape=M('canvas',0x3a171b,{rough:.45,wear:.2}),opal=lamp(0xffe6bc,1.25)
 const sides=(fn:(s:number)=>void)=>{fn(-1);fn(1)}
 
 // Two breadths of carpet from the van, pushed together by hand. The seam and the front edge
@@ -56,23 +57,10 @@ export const podium={x:-.55,z:rail+1.35}
 const stand=(k:Craft)=>{const {x,z}=podium;block(k,x,z,1.06,.98,.58,1,.008);block(k,x-1.045,z+.012,1.0,.94,.38,2,-.014);block(k,x+1.052,z-.016,1.0,.94,.24,3,.022)}
 
 // ---------------------------------------------------------------- the table
-const cup=(k:Craft,x:number,z:number,s:number,y:number,ry:number)=>k.in(x,y,z,()=>{
- k.turn(M('oak',0x2a1710,{rough:.25,wear:.1}),[[.075,0],[.078,.008],[.066,.040],[0,.041]],0,0,0,{n:20});k.turn(silver,[[.052,.041],[.050,.055],[.018,.075],[.014,.105],[.022,.118],[.014,.130],[.040,.155],[.075,.205],[.088,.275],[.094,.305],[.100,.310],[.094,.312],[.082,.275],[.06,.21],[0,.18]],0,0,0,{n:24})
- sides(e=>k.bar(silver,[[e*.080,.285],[e*.125,.295],[e*.140,.250],[e*.115,.205],[e*.066,.190]],0,.010,.008))
-},{s,ry})
-// What the class is named after: a tall vessel cut in facets, on a foot of silver.
-const great=(k:Craft,x:number,y:number,z:number)=>k.in(x,y,z,()=>{
- k.turn(M('oak',0x1f1410,{rough:.2,wear:.1}),[[.115,0],[.118,.010],[.105,.055],[0,.056]],0,0,0,{n:8});k.turn(silver,[[.078,.056],[.074,.075],[.030,.095],[.022,.120],[.034,.135],[.024,.150]],0,0,0,{n:22})
- for(const [m,p] of [[crystal,[[.024,.150],[.030,.165],[.016,.190],[.020,.215],[.060,.250],[.098,.330],[.108,.430],[.100,.520],[.112,.560]]],[M('glaze',0xf4fbfc,{rough:.03,metal:.5,wear:0}),[[.112,.560],[.106,.561],[.094,.520],[.100,.430],[.090,.335],[.050,.262],[0,.250]]]] as [Mat,P2[]][])k.turn(m,p,0,0,0,{n:k.low?8:12})
- for(let i=0,n=k.low?0:12;i<n;i++){const a=(i+.5)*2*PI/n;k.rod(crystal,[.062*cos(a),.255,.062*sin(a)],[.112*cos(a+.26),.430,.112*sin(a+.26)],.0035,.0035,4)}
-},{ry:.2})
-const rosette=(k:Craft,x:number,z:number,y:number,a:number,b:number,ry:number)=>k.in(x,y,z,()=>{const A=M('canvas',a,{rough:.6,wear:0}),B=M('canvas',b,{rough:.6,wear:0}),n=k.low?9:22;for(const [m,r0,r1,h] of [[A,.024,.062,.006],[B,.016,.043,.012]] as const)k.skin(m,n*2,1,(u,v)=>{const t=2*PI*u,r=r0+(r1-r0)*v;return [r*cos(t),h+.004*sin(t*n)*v,r*sin(t)]},{t:.001,scale:[.3,.05]});k.turn(brass,[[.022,.014],[.018,.019],[0,.020]],0,0,0,{n:14});for(const e of [-1,1])k.skin(e>0?A:B,2,5,(u,v)=>[.013*e+(u-.5)*.022+.022*e*v,.004+.003*sin(v*7+e),.045+.135*v],{t:.001,scale:[.03,.14]})},{ry})
 function table(g:G){
  const {k,l,d}=g,W=1.92,D=.76,h=.765,x=2.62,z=rail+1.42;k.in(x,.022,z,()=>{
   // The cloth came folded in sixteen and still says so.
-  const crease=(u:number,v:number)=>.0045*(Math.exp(-((sin(u*4*PI)/.10)**2))+Math.exp(-((sin(v*2*PI)/.10)**2)));k.skin(linen,k.low?4:36,k.low?2:16,(u,v)=>[(u-.5)*W,h+crease(u,v),(.5-v)*D],{t:.004,back:false,scale:[W,D],shade:(u,v)=>1-14*crease(u,v)})
-  const P=2*(W+D),n=k.low?28:120,at=(t:number):[number,number,number,number]=>{let q=((t%1)+1)%1*P;for(const [len,ax,az,nx,nz,dx,dz] of [[W,-W/2,D/2,0,1,1,0],[D,W/2,D/2,1,0,0,-1],[W,W/2,-D/2,0,-1,-1,0],[D,-W/2,-D/2,-1,0,0,1]]){if(q<=len)return [ax+dx*q,az+dz*q,nx,nz];q-=len}return [-W/2,D/2,0,1]}
-  k.skin(linen,n,k.low?2:6,(u,v)=>{const [px,pz,nx,nz]=at(u),q=u*P,corner=Math.exp(-((min(abs(((q+.001)%P)),abs(q-W),abs(q-W-D),abs(q-2*W-D),P-q)/.16)**2)),f=(1-v)*(.026*sin(q*9.5+1.4*sin(q*2.3))+.014*sin(q*21)+.075*corner);return [px+nx*(.004+f+.02*(1-v)),.012+(h-.012)*v+.010*sin(q*5)*(1-v),pz+nz*(.004+f+.02*(1-v))]},{t:.004,scale:[P,h],shade:(u,v)=>.82+.18*v+.05*sin(u*P*9.5+1.4*sin(u*P*2.3))})
+  draped(k,linen,W,D,h)
   k.box(red,-.20,h+.030,.02,.84,.045,.46,{b:.018});great(k,-.34,h+.052,-.02);cup(k,.06,.03,.80,h+.052,.5);cup(k,.44,-.10,.64,h+.004,-.3)
   for(const [i,[a,b,X,Z]] of ([[0xb01c2a,0xe8c25a,.34,.22],[0x1f4a8c,0xf0eadc,.52,.19],[0xe9e4d6,0xb01c2a,.70,.24]] as const).entries())rosette(k,X,Z,h+.006,a,b,.2*(i-1)+.1)
   // The bottle that nobody opens near a horse.
@@ -104,7 +92,7 @@ const light=(k:Craft,x:number,z:number,h:number,ry:number)=>k.in(x,.01,z,()=>{
 },{ry})
 const lead=(k:Craft,p:P3[],r=.007)=>{for(let i=1;i<p.length;i++)k.rod(rubber,p[i-1],p[i],r,r,5)}
 export function laid(g:G){
- const {k}=g;floor(k);stand(k);table(g);bouquet(g,-3.35,rail+1.18)
+ const {k}=g;stand(k);table(g);bouquet(g,-3.35,rail+1.18)
  light(k,-4.95,rail+1.02,2.22,.3);light(k,4.86,rail+.95,2.16,-.8)
  lead(k,[[-4.95,.02,rail+.86],[-5.05,.012,rail+.5],[-4.9,.012,rail+.1],[-4.95,.012,rail-.4]]);lead(k,[[4.86,.02,rail+.80],[4.70,.012,rail+.45],[4.92,.012,rail+.05],[4.85,.012,rail-.4]]);for(const [x,z] of [[-5.0,rail+.38],[4.76,rail+.40]])k.box(tape,x,.022,z,.24,.006,.07,{b:0,ry:.2})
  // The poster of the week on an easel, a little too near the lamp.
@@ -121,11 +109,31 @@ export function waiting(k:Craft,x:number,z:number){
  k.in(x-2.2,.21,z+.18,()=>{const m=red;for(let i=0;i<3;i++)k.turn(i%2?dark:m,[[0,-1.32+.01*i],[.205-.030*i,-1.32+.01*i],[.205-.030*i,1.32-.012*i],[0,1.32-.012*i]],0,0,0,{n:20,rz:PI/2});k.skin(m,10,3,(u,v)=>[(u-.5)*2.6,-.19+.012*sin(u*5),.05+.34*v],{t:.012});for(const u of [-.7,.62])k.turn(tape,[[.209,-.03],[.209,.03]],u,0,0,{n:18,rz:PI/2})},{ry:.12})
 }
 const built=(k:Craft,l:Leaves|undefined,low:boolean,name:string)=>{const o=new T.Group();o.name=name;const m=k.build(craftMaterial(site,low,!!stops[site].sand,hasArt(site)?()=>artwork(site,low):undefined));m.name=name;o.add(m);if(l?.idx.length)o.add(l.build());return o}
+// Where a thing stands on the floor the light of the room does not reach under it. The low
+// light of the evening throws no shadow that would say so.
+function beneath(at:readonly (readonly [number,number,number,number,number,number])[]){
+ const p:number[]=[],c:number[]=[],ix:number[]=[]
+ for(const [x,z,w,d,ry,dark_] of at){const e=p.length/3;for(const [q,a] of [[-.06,dark_],[.05,dark_*.62],[.17,dark_*.20],[.40,0]])for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const X=sx*(w/2+q),Z=sz*(d/2+q);p.push(x+X*cos(ry)+Z*sin(ry),.034,z-X*sin(ry)+Z*cos(ry));c.push(.02,.012,.010,a)}
+  ix.push(e,e+2,e+1,e,e+3,e+2);for(let i=0;i<3;i++)for(let j=0;j<4;j++){const a=e+i*4+j,b=e+i*4+(j+1)%4;ix.push(a,b,a+4,b,b+4,a+4)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setIndex(ix)
+ const o=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));o.name='Under the prizes';o.renderOrder=1;o.userData.noShadow=true;return o
+}
+const footprints=()=>{const {x,z}=podium;return [[x,z,1.06,.98,.008,.75],[x-1.045,z+.012,1.0,.94,-.014,.7],[x+1.052,z-.016,1.0,.94,.022,.66],[2.62,rail+1.42,1.96,.80,-.035,.72],[1.86,rail+2.04,.62,.30,.12,.6],[-3.35,rail+1.18,.34,.34,0,.42],[-4.95,rail+1.02,.36,.36,.3,.5],[4.86,rail+.95,.36,.36,0,.5],[-5.75,rail+1.2,.5,.5,.42,.28]] as const}
 onVenue('prize floor',({scene,course,low})=>{
  if(course.circuit?.site!==site||course.home||course.mode!==0&&course.mode!==3)return
  const k=new Craft(low,611,low?.35:.9),l=new Leaves(low,613,low?.4:.8),w=new Craft(low,617,low?.35:.6),white_=[white,cream]
  laid({k,l,size:'bed',site,paint:[0x23443a,0xf3f0e4,0xc9a24f],d:[white_,[blush,cream]],r:k.r} as unknown as G);waiting(w,9.0,rail-1.25)
- const set=built(k,l,low,'Prize floor'),pack=built(w,undefined,low,'Prize floor, packed');set.visible=false;scene.add(set,pack)
+ const set=built(k,l,low,'Prize floor'),pack=built(w,undefined,low,'Prize floor, packed');const cloth=new Craft(low,612,low?.35:.9);floor(cloth);const lies=built(cloth,undefined,low,'Prize carpet');set.add(lies,beneath(footprints()))
+ // It lies flat on the sand: in the wide map of the standing shadows it would shade itself in stripes.
+ lies.traverse(o=>{o.userData.noShadow=true});set.visible=false;scene.add(set,pack)
+ // The shadow of all that stands still is drawn once. When the floor changes it is drawn
+ // again, without the horses and people who came in for the prizes and will go away.
+ let stood:Set<T.Object3D>|undefined,again=false,sun:T.DirectionalLight|undefined
+ const left:T.Object3D[]=[]
+ const redraw=()=>{sun=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined;if(!sun)return;for(const o of scene.children)if(stood&&!stood.has(o))o.traverse(q=>{if(!q.userData.noShadow){q.userData.noShadow=true;left.push(q)}});sun.shadow.needsUpdate=true}
  // It takes a moment behind the bars of the cut. Nothing is made then, only shown.
- return {update(s){const on=told.scene(s)?.what==='prizes';if(on!==set.visible){set.visible=on;pack.visible=!on}},dispose(){for(const o of [set,pack]){scene.remove(o);o.traverse(m=>{if(m instanceof T.Mesh)m.geometry.dispose()})}}}
+ return {update(s){const on=told.scene(s)?.what==='prizes';if(!stood)stood=new Set(scene.children);if(left.length&&!sun?.shadow.needsUpdate){for(const o of left)o.userData.noShadow=false;left.length=0};if(on!==set.visible){set.visible=on;pack.visible=!on;again=true;redraw()}},
+  // A rail that lay on the ground during the prizes hangs again.
+  change(){stood=undefined},clear(){if(again){again=false;redraw()}},
+  dispose(){for(const o of [set,pack]){scene.remove(o);o.traverse(m=>{if(m instanceof T.Mesh)m.geometry.dispose()})}}}
 })

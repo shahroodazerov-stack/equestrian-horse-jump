@@ -1,7 +1,7 @@
-// The bridge to the other shore, and the boats that pass under it.
-import {luck,part,Site,type Kit} from './kit'
+// The bridge to the other shore.
+import {part,Site,type Kit} from './kit'
 
-const {sin,cos,max,round,floor,hypot,atan2,PI}=Math
+const {sin,cos,max,hypot,atan2,PI}=Math
 const A=[464.1,-524],C=[725.9,-225.1]
 export const span={A,C,l:hypot(C[0]-A[0],C[1]-A[1]),deck:41,top:84,half:13}
 const {l,deck,top,half}=span
@@ -31,16 +31,4 @@ export function bridge(k:Kit,low:boolean){
  // Anchorages with an arch for the street, and the ramp down into the town.
  for(const u of [-301,l+272]){s.box(u-19,u+19,-half-4,half+4,-2,deck-1,S);s.box(u-20,u+20,-half-5,half+5,deck-5,deck-3.4,S,part.plain,0xa8967c);for(const e of [-9,0,9])s.lump(u+e-2.6,u+e+2.6,half+4,half+4.15,1,deck*.55,S,0x1d1916)}
  s.box(-352,-338,-half+2,half-2,-2,deck-2.2,S)
-}
-// Double-ended ferries: a green hull, decks of cream with every window lit, a bridge at both ends.
-export function ferry(k:Kit,x:number,z:number,yaw:number,q:number,low:boolean){
- const s=new Site(k,x,z,yaw,'ferry'),L=29*q,W=7*q,sea=-1.1,cream=0xe9e2cc,hull=k.skin({form:4,wall:0x24483f,storey:2,bay:8,wide:2,tall:1.5,aged:.8})
- const f=k.skin({form:2,wall:cream,trim:0xd8d0b8,glass:0x24303a,shine:.1,storey:2.9,bay:2.3,wide:1.7,tall:1.25,sill:.95,reveal:.1,use:1,lit:.93,warm:3.1,power:1.25,blinds:.05,aged:.35})
- const rim=(e:number,n=low?8:14)=>Array.from({length:2*n},(_,i):[number,number]=>{const t=i<n?-1+2*i/n:1-2*(i-n)/n,w=W*(1-Math.abs(t)**5*.74)*e;return [t*L*e,i<n?w:-w]}),a=rim(.95),b=rim(1),c=rim(1.012)
- s.tube(a,b,sea-.5,sea+3.7,hull);s.tube(c,c,sea+3.7,sea+4.05,hull,part.plain,cream);s.tube(rim(1.004),rim(1.004),sea+.9,sea+1.15,hull,part.plain,0xb9a45e)
- // Storeys of the shader are counted from the water, so the decks lie on multiples of their height.
- ;[[.86,.94],[.80,.90],[.62,.78]].forEach(([u,w],j)=>{const y=2.9*(j+1);s.box(-L*u,L*u,-W*w,W*w,y,y+2.9,f);s.lump(-L*u-1,L*u+1,-W*w-.7,W*w+.7,y+2.9,y+3.05,hull,0x9a4a34);if(!low)for(let i=0,n=round(2*L*u/2.4);i<=n;i++)s.lump(-L*u+i*(2*L*u-.2)/n,-L*u+i*(2*L*u-.2)/n+.2,W*w+.45,W*w+.62,y+3.05,y+3.9,hull,0xe2dcc8);if(!low)s.strut([-L*u-.8,y+3.9,W*w+.6],[L*u+.8,y+3.9,W*w+.6],.05,hull,0xe2dcc8)})
- for(const e of [-1,1]){s.lump(e*L*.5-1.8,e*L*.5+1.8,-2.2,2.2,11.6,14.2,hull,cream);s.lump(e*L*.5-1.85,e*L*.5+1.85,-2.25,2.25,12.7,13.5,hull,0x1d262c);s.lump(e*L*.5-2.1,e*L*.5+2.1,-2.5,2.5,14.2,14.4,hull,0x9a4a34);s.lamp(e*L*.5,15.4,0,0xfff0d0,1.3);s.lamp(e*L*.97,4,0,e>0?0x46ff8a:0xff3a22,1.2,0,.8)}
- s.round(0,0,[[1.35*q,11.4],[1.25*q,16.8]],low?7:12,hull,0xd39b38);s.round(0,0,[[1.3*q,16],[1.28*q,17.4]],low?7:12,hull,0x1c1c1c);s.strut([-6,11.4,0],[-6,20.6,0],.09,hull,cream);s.lamp(-6,20.9,0,0xfff4dc,1.6)
- if(!low)for(let i=0;i<8;i++)s.lamp(-L*.8+i*L*.23,5.6+2.9*floor(3*luck(i,x)),W*.96,0xffd9a0,.6,0,.7)
 }

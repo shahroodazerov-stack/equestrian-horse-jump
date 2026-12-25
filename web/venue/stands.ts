@@ -299,7 +299,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  let indirect:T.Data3DTexture|undefined
  structure.userData.gallerySeats=true
  {
-  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,entryOf(c))]
+  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,entryOf(c),performanceMode)]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   // The vault of Paris has thrown its shadow. Its iron is drawn by arena/paris.ts.
   for(const r of roots)for(const o of [...r.children])if(o.userData.shadeOnly&&o instanceof T.Mesh){r.remove(o);o.geometry.dispose()}

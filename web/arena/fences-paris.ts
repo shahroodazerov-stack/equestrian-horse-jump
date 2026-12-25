@@ -91,6 +91,8 @@ function books({k,H,r}:Job,mir:boolean){
  k.in(CX,y0+H1+.02,-D/2,()=>{const L=lid-y0-H1-.02;k.box(g,0,L/2,-.006,w,L,.012);for(const s of [-1,1])k.box(g,s*(w/2-.006),L/2,.035,.012,L,.075,{b:.003});k.box(g,0,L-.006,.035,w,.012,.075,{b:.003});k.box(zinc,0,L+.004,.034,w+.014,.008,.088)
   const p=(n:string,x:number,y:number,a:number,b:number,q:number,part?:R4)=>k.in(x,y,.006,()=>{k.box(M('canvas',0xf1ead8,{rough:.9,wear:.1}),0,0,0,a+.026,b+.026,.003,{b:0});k.face(picture(n,mir,.8,part),0,0,.0022,a,b);k.box(M('oak',0xc9a878),-.02,b/2+.014,.006,.010,.040,.010);},{rz:q})
   const f=min(1,L/.60);p('ride',-.27,L*.56,.20*f,.30*f,.02);p('small',.005,L*.62,.21*f,.21*f,-.015);p('hat',.27,L*.55,.20*f,.30*f,.025);k.rod(M('reed',0xd9cba6),[-w/2+.02,L*.56+.17*f,.012],[w/2-.02,L*.56+.165*f,.012],.003,.003,4);k.face(picture('street',mir,.16),0,L*.17,.004,.34,.155);for(const e of [-1,1])bolt(k,e*.15,L*.17,.004,.005)
+  // Its back, which the rider sees who has jumped: battens, long hinges, the number the city gave it.
+  for(const x of [-w*.36,w*.02,w*.37])k.box(green(.95),x,L/2,-.019,.060,L-.03,.014,{b:.003});k.box(green(1),0,L*.80,-.022,w-.03,.052,.014,{b:.003});for(const s of [-1,1]){k.box(iron(0x23282a,{wear:.9}),s*w*.36,.10,-.030,.030,.20,.006,{b:.002});if(!k.low)for(const y of [.05,.16])bolt(k,s*w*.36,y,-.034,.005)}k.in(w*.19,L*.45,-.0145,()=>k.face(picture('enamel',mir,.14),0,0,.001,.20,.095),{ry:PI});k.in(-w*.17,L*.43,-.0135,()=>k.face(picture('bill',mir,.8),0,0,.001,.17,.25),{ry:PI,rz:.03})
  },{rx:-.10});for(const x of [x0+.03,x1-.03])k.rod(zinc,[x,y0+.18,.10],[x,y0+H1+.32,-.185],.005,.005,5)
  k.box(brass,CX+.33,y0+.12,D/2+.012,.045,.045,.018,{b:.006});k.in(CX+.33,y0+.145,D/2+.012,()=>k.bar(steel,arc(0,0,.016,.022,0,PI,8),0,.007,0));k.rod(M('oak',0x8a5a34),[CX-.36,h,.21],[CX-.33,y0+.17,.19],.010,.010,6)
 }
@@ -112,7 +114,9 @@ function bar({k,l,H}:Job,mir:boolean){
 // Four more, cast and riveted: the mouth of the underground, a bridge, a lamp, a news stand.
 // Cast iron has thick edges and soft corners, and every coat of paint has made them softer.
 const cast=iron(0x45705c,{rough:.42,wear:.85}),pale=iron(0x5d8a72,{rough:.46,wear:.9}),slate=iron(0x34485a,{rough:.45,wear:.9}),night=iron(0x23382f,{rough:.38,wear:.75}),amber=lamp(0xff9a38,1.15),milk=lamp(0xffecc8,1.05),stones=[0xc9bb9b,0xb9a988,0xd2c6aa,0xaa9c80].map(c=>M('stone',c,{rough:.93,wear:.85})),grit=M('soil',0x9d8059,{rough:1,wear:0})
-const smooth=(q:readonly P2[],n=4)=>{const o:P2[]=[];for(let i=0;i<q.length-1;i++){const a=q[max(0,i-1)],b=q[i],d=q[i+1],e=q[min(q.length-1,i+2)];for(let j=0;j<n;j++){const t=j/n,f=(m:0|1)=>.5*(2*b[m]+(d[m]-a[m])*t+(2*a[m]-5*b[m]+4*d[m]-e[m])*t*t+(3*b[m]-a[m]-3*d[m]+e[m])*t*t*t);o.push([f(0),f(1)])}}o.push(q[q.length-1]);return o}
+// On Performance a bend has half its points.
+let fewer=false
+const smooth=(q:readonly P2[],n=4)=>{if(fewer)n=max(1,n>>1);const o:P2[]=[];for(let i=0;i<q.length-1;i++){const a=q[max(0,i-1)],b=q[i],d=q[i+1],e=q[min(q.length-1,i+2)];for(let j=0;j<n;j++){const t=j/n,f=(m:0|1)=>.5*(2*b[m]+(d[m]-a[m])*t+(2*a[m]-5*b[m]+4*d[m]-e[m])*t*t+(3*b[m]-a[m]-3*d[m]+e[m])*t*t*t);o.push([f(0),f(1)])}}o.push(q[q.length-1]);return o}
 const along=(q:readonly P2[],t:number):P2=>{const u=max(0,min(.9999,t))*(q.length-1),i=u|0,f=u-i;return [q[i][0]+(q[i+1][0]-q[i][0])*f,q[i][1]+(q[i+1][1]-q[i][1])*f]}
 // Sand that a rake has left against a foot.
 const heap=(k:Job['k'],x:number,z:number,a:number,b:number,h:number)=>k.skin(grit,k.low?6:12,3,(u,v)=>{const e=u*2*PI,r=(1-v)*(1+.16*sin(e*3+x*9));return [x+a*r*cos(e),.001+h*v*(1.6-.6*v),z-b*r*sin(e)]},{t:0,back:false,scale:[.8,.2]})
@@ -121,6 +125,7 @@ const plate=(k:Job['k'],mir:boolean,name:string,x:number,y:number,z:number,w:num
 
 // A stem that grows out of the ground, leans over the jump and lets a bud of amber hang.
 export function metro({k,H}:Job,mir:boolean){
+ fewer=k.low
  const top=H-.03,S=top/1.52,base=M('granite',0x8f8a80,{rough:.9,wear:.7})
  k.box(base,CX+.02,.055,0,.90,.11,.46,{b:.018});k.box(base,.98,.145,0,.30,.075,.34,{b:.016});for(const [x,z,a,b,h] of [[.40,.24,.20,.09,.05],[.92,.25,.30,.10,.06],[.75,-.25,.36,.09,.05]] as const)heap(k,x,z,a,b,h)
  for(const x of [.36,1.10])for(const e of [-1,1]){k.box(steel,x,.114,e*.17,.06,.008,.09);bolt(k,x,.118,e*.17+.0,.012)}
@@ -161,6 +166,7 @@ export function bridge({k,H}:Job,mir:boolean){
 
 // A candelabra of the boulevard, or its poor cousin from the side street.
 export function lamppost({k,l,H,r}:Job,mir:boolean,poor:boolean){
+ fewer=k.low
  const m=night,x=CX+.04,T=H-.02;void r
  for(let i=0;i<4;i++)k.in(x,0,0,()=>{k.box(m,0,.022,.225,.09,.030,.30,{b:.006});k.turn(steel,[[.014,.037],[.014,.047],[0,.049]],0,0,.30,{n:6});k.box(rubber,0,.006,.345,.10,.012,.07)},{ry:i*PI/2+PI/4});heap(k,x+.1,.22,.24,.10,.045)
  prism(k,m,[[.215,.036],[.215,.10],[.190,.125],[.180,.31],[.200,.325],[.200,.35],[.120,.385]],8,x,0,0);if(!k.low)for(let i=0;i<8;i++)k.in(x,.215,0,()=>k.box(pale,0,0,.170,.085,.125,.008,{b:.003}),{ry:i*PI/4})

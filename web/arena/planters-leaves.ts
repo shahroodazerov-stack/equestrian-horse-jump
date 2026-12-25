@@ -160,6 +160,15 @@ export class Leaves{
   // Its shadow: the widest ring as one plate, and the top.
   if(this.casts){const s=base+1+N;for(let k=1;k<N-1;k++)this.cast.push(s,s+k,s+k+1);this.cast.push(base,s,s+(N>>1),base,s+1,s+1+(N>>1))}
  }
+ // The picture of a whole head on a card that bulges in the middle, light above and dark
+ // below, where the next head stands: what the plain setting shows of a hydrangea.
+ private puff(x:number,y:number,z:number,r:number,n:P3,o:Card){
+  const [cx,cy,cr]=heads.hydrangeas![(this.r()*3)|0],[X0,Y0,S0]=at.get('hydrangeas')!,base=this.pos.length/3,c=o.tint??white,turn=this.r()*6.3
+  q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
+  for(let k=0;k<5;k++){const a=turn+k*PI/2,R=k<4?1.40:0;v.set(r*R*cos(a),r*R*sin(a),k<4?-r*.12:r*.52).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);const up=max(-1,min(1,v.y/r)),l=.80+.24*up,g=(o.ao??1)*(.72+.26*up);v.multiplyScalar(.7/r);this.nor.push(v.x+n[0]*.4,v.y+n[1]*.4+.15,v.z+n[2]*.4);const e=k*PI/2;this.uv.push((X0+(cx+cr*R*.96*cos(e))*S0)/wide,1-(Y0+(cy+cr*R*.96*sin(e))*S0)/high);this.col.push(c.r*l,c.g*l,c.b*l);this.leaf.push(g,o.sway??.25,1,o.dull??0)}
+  for(let k=0;k<4;k++)this.idx.push(base+4,base+k,base+(k+1)%4)
+  if(this.casts)this.cast.push(base,base+1,base+2,base,base+2,base+3)
+ }
  // A card that looks along `d`, turned about it by `roll`.
  face(name:Sprig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card={}){
   const D=v.set(...d).normalize().clone(),X=new T.Vector3(D.z,0,-D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll);const Y=w.crossVectors(D,X).multiplyScalar(s/2).clone();X.multiplyScalar(s/2)
@@ -184,8 +193,8 @@ export class Leaves{
  // of single florets that look their own way, with light and shade between them.
  mophead(x:number,y:number,z:number,r:number,n:P3,dye:readonly T.Color[],age=.4,o:Card={}){
   const ripe=min(1,max(0,(age-.06)*7)),late=max(0,(age-.72)/.28),own=dye[this.r()<.62?0:1]??dye[0],tone=(k:number)=>new T.Color().copy(own).lerp(faded,late*(.35+.5*this.r())).lerp(unripe,(1-ripe)*.85).multiplyScalar(k),l=Math.hypot(...n)||1,N:P3=[n[0]/l,n[1]/l,n[2]/l]
-  this.knob('hydrangeas',x,y,z,this.low?r*1.05:r*.88,N,{...o,ao:(o.ao??1)*(this.low?1:.74),tint:tone(this.low?1:.92)})
-  if(this.low)return
+  if(this.low){this.puff(x,y,z,r*1.14,N,{...o,tint:tone(.80+.16*this.r())});if(r>.074)this.puff(x-N[2]*r*.35,y-r*.16,z+N[0]*r*.35,r*.92,[N[0]*.5-N[2]*.8,N[1]*.6+.25,N[2]*.5+N[0]*.8],{...o,ao:(o.ao??1)*.86,tint:tone(.74+.16*this.r())});return}
+  this.knob('hydrangeas',x,y,z,r*.88,N,{...o,ao:(o.ao??1)*.74,tint:tone(.92)})
   const m=round((this.fine>.75?27:this.fine>.55?20:9)*(r/.09)**1.5),was=this.casts,turn=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(...N)),D=new T.Vector3();this.casts=false
   for(let i=0;i<m;i++){
    const h=1-1.36*(i+.5)/m+.08*(this.r()-.5),a=i*2.39996+this.r()*.6,c=sqrt(max(0,1-h*h)),q=r*(.88+.17*this.r());D.set(c*cos(a),c*sin(a),h).applyQuaternion(turn)

@@ -12,7 +12,8 @@ import {lamp} from '../bulbs'
 import {along,Body,type P3} from './body'
 import {Face,bracket} from './joinery'
 import {boxes,herd,loft,schooling,strung,tables} from './far-end'
-import {lot,washed} from './lived'
+import {cooler,downpipe,lot,washed} from './lived'
+import {bark,black,girder,leg,steel,transfer} from './newyork-quay'
 import {P,begin,fence,flight,words,type Work} from './parts'
 import type {Setting} from './places'
 import {paintBoard,sponsors} from './sponsors'
@@ -21,21 +22,10 @@ import {plan as city} from '../skyline/newyork'
 import {paint,settle,shelter} from './surfaces'
 
 const {sin,cos,PI,abs,round,min,max,hypot,floor,atan2}=Math
-const steel=()=>paint('steel',0x3d4a47),black=()=>paint('steel',0x24282a),stone=()=>paint('stone',0xb9ab92),plank=()=>paint('timber',0x9a8a74),cedar=()=>paint('timber',0x7a5a41)
+const stone=()=>paint('stone',0xb9ab92),plank=()=>paint('timber',0x9a8a74),cedar=()=>paint('timber',0x7a5a41)
 const bricks=[0x6d4136,0x7c4d3e,0x613b31,0x855a45,0x674337]
 
-// ---------------------------------------------------------------- steel
-// A beam of plates and angles with a row of stiffeners and rivets.
-function girder(b:Body,m:T.Material,a:P3,c:P3,h:number,low:boolean,every=1.3){
- const l=hypot(c[0]-a[0],c[2]-a[2]),dx=(c[0]-a[0])/l,dz=(c[2]-a[2])/l,f=new Face(b,a[0],a[1],a[2],atan2(-dz,dx)),n=round(l/every)
- f.box(m,0,l,0,h,-.03,.03,'lr');for(const v of [0,h-.05])f.box(m,0,l,v,v+.05,-.2,.2,'');for(let i=0;i<=n;i++)f.box(m,i*l/n-.035,i*l/n+.035,.05,h-.05,-.15,.15,'tb')
- if(!low)for(let i=0;i<l/.3;i++)for(const s of [-1,1])for(const v of [.1,h-.1])f.box(m,.15+i*.3-.022,.15+i*.3+.022,v-.022,v+.022,s>0?.03:-.05,s>0?.05:-.03,s>0?'k':'f')
-}
-// Four angles laced together: the leg of a viaduct.
-function leg(b:Body,m:T.Material,x:number,z:number,y0:number,y1:number,w:number,low:boolean){
- b.slab(paint('concrete',0xaaa598),x,y0+.3,z,w+.6,.6,w+.6,'b');for(const s of [-1,1])for(const t of [-1,1])b.slab(m,x+s*w/2,(y0+.6+y1)/2,z+t*w/2,.13,y1-y0-.6,.13,'tb')
- const n=round((y1-y0-.6)/(w*1.05)),h=(y1-y0-.6)/n;for(let i=0;i<n;i++){const y=y0+.6+i*h;for(const s of [-1,1]){const u=i%2?1:-1;b.bar(m,[x+s*w/2,y,z-u*w/2],[x+s*w/2,y+h,z+u*w/2],.03,.08,false);b.bar(m,[x-u*w/2,y,z+s*w/2],[x+u*w/2,y+h,z+s*w/2],.08,.03,false)}if(!low&&i%2===0)b.slab(m,x,y+.02,z,w+.16,.24,w+.16)}
-}
+// ---------------------------------------------------------------- tanks
 // A tank of cedar staves with iron hoops on four braced legs.
 function tank(b:Body,x:number,y:number,z:number,s:number,low:boolean){
  const h=5.4*s,R=2.15*s,H=4.1*s,m=black(),w=1.5*s
@@ -54,6 +44,21 @@ type House={u0:number,u1:number,h:number,brick:number,trim:number,bays:number,ar
 const ghosts=[['TOMPKINS','SADDLES & HARNESS','WHOLESALE'],['DELUCA & CO.','PIPE  VALVES  STOVES','CANAL 4-2170']]
 const row:House[]=[{u0:-58,u1:-37,h:17.6,brick:0,trim:0xb9ab92,bays:5,arch:true,escape:1,sign:0},{u0:-37,u1:-11,h:22.4,brick:3,trim:0xcfc2a6,bays:7,arch:false,escape:4},{u0:-11,u1:11,h:18.4,brick:2,trim:0x4b5a55,bays:5,arch:true,escape:2},{u0:11,u1:36,h:23.6,brick:1,trim:0xc4b596,bays:7,arch:true,escape:3},{u0:36,u1:58,h:16.4,brick:4,trim:0x39443f,bays:6,arch:false,escape:2,sign:3}]
 const wall=-17.7
+// A window of steel with twelve panes, a hundred years later. Whenever one broke, somebody put in what he had:
+// greener glass, milk glass, a board, tin. In the heat the middle swings open, and a few were bricked up for good.
+function used(k:Work,f:Face,u:number,v:number,w:number,h:number,brick:number,low:boolean){
+ const {b}=k,p=f.at(u,v,0),r=(n:number)=>lot(p,n+50);if(r(0)<.055){f.box(paint('brick',bricks[(brick+2)%5]),u-w/2,u+w/2,v,v+h,0,.05,'k');return}
+ f.window(k,u,v,w,h,{frame:black(),bars:[3,4],out:.02,wide:.07,sill:false});if(low)return
+ const cell=(i:number,j:number,m:T.Material,t=1,o=.034)=>washed(b,[t,t,t*.98],()=>f.box(m,u-w/2+i*w/3+.02,u-w/2+(i+1)*w/3-.02,v+j*h/4+.02,v+(j+1)*h/4-.02,.02,o,'klrtb'))
+ const kinds=[paint('glass',0x8fa79a),paint('glass',0xb9beb6),paint('glass',0x2c363a),paint('timber',0x8f7a58),paint('sheet',0x8d9291),paint('glass',0xa7a48e)]
+ for(let n=floor(r(1)*r(1)*7);n>0;n--)cell(floor(3*r(n+2)),floor(4*r(n+9)),kinds[floor(6*r(n+16)**1.3)],.7+.5*r(n+23))
+ // Dirt lies in the corners of the lowest row.
+ if(r(30)<.5)for(let i=0;i<3;i++)if(r(31+i)<.6)f.box(paint('render',0x6a6256),u-w/2+i*w/3+.02,u-w/2+(i+1)*w/3-.02,v+.02,v+.08+.14*r(34+i),.03,.036,'klrtb')
+ if(r(40)<.30){const j=r(41)<.6?1:2,x0=u-w/6+.02,x1=u+w/6-.02,y0=v+j*h/4,y1=v+(j+1)*h/4,o=.14+.34*r(42),G=paint('glass',0x5f747c);f.box(paint('render',0x121416),x0,x1,y0+.02,y1-.02,.02,.037,'klrtb');b.leaf(G,f.at(x0,y0+.04,o),f.at(x1,y0+.04,o),f.at(x1,y1,.06),f.at(x0,y1,.06));f.box(black(),x0,x1,y0+.01,y0+.05,o-.02,o+.03,'');for(const e of [x0,x1])b.bar(black(),f.at(e,y0+.03,o),f.at(e,y1,.06),.03,.03,false)}
+ if(r(44)<.13)cooler(f,u+(r(45)<.5?-1:1)*w/3,v+.1,.03)
+}
+// Rust runs down from every bolt of the iron stairs, longest where the water stands.
+function rusty(f:Face,u:number,v:number,l:number,w:number){const {b}=f,m=paint('brick',0x5b3423);for(let i=0;i<3;i++){const a=u+(i-1)*w*.8,q=lot([a,v,i]),d=l*(.35+.9*q),e=w*(.25+.5*lot([a,v,i+4]));b.tri(m,f.at(a+.04*q,v-d,.012),f.at(a+e,v,.012),f.at(a-e,v,.012))}}
 function house(k:Work,f:Face,g:House,low:boolean){
  const {b}=k,W=paint('brick',bricks[g.brick]),dark=paint('brick',new T.Color(bricks[g.brick]).multiplyScalar(.8).getHex()),S=paint('stone',g.trim),deep=17,w=(g.u1-g.u0)/g.bays,floor_=4.3,base=crest,n=floor((g.h-1.5-base)/floor_)
  const rear=f.turned((g.u0+g.u1)/2,0,-deep,PI),L=(g.u1-g.u0)/2;f.sheet(W,g.u0,0,g.u1,g.h);rear.sheet(W,-L,0,L,g.h)
@@ -63,7 +68,7 @@ function house(k:Work,f:Face,g:House,low:boolean){
  for(let i=0;i<=g.bays;i++){const u=min(g.u1-.32,max(g.u0+.32,g.u0+i*w));f.box(W,u-.32,u+.32,base-1,g.h-1.5,0,.24,'kb');rear.box(W,-L+i*w-.3,-L+i*w+.3,0,g.h-1.5,0,.22,'kb')}
  for(let j=0;j<=n;j++)f.box(S,g.u0,g.u1,base+.15+j*floor_,base+.42+j*floor_,0,.3,'k')
  for(let j=0;j<n;j++)for(let i=0;i<g.bays;i++){
-  const u=g.u0+(i+.5)*w,v=base+1.25+j*floor_,ww=min(w-1.5,2.2),hh=2.5;f.window(k,u,v,ww,hh,{frame:black(),bars:[3,4],out:.02,wide:.07,sill:false});f.box(S,u-ww/2-.15,u+ww/2+.15,v-.22,v-.05,0,.2,'k')
+  const u=g.u0+(i+.5)*w,v=base+1.25+j*floor_,ww=min(w-1.5,2.2),hh=2.5;used(k,f,u,v,ww,hh,g.brick,low);f.box(S,u-ww/2-.15,u+ww/2+.15,v-.22,v-.05,0,.2,'k')
   if(g.arch){const m=low?5:9;for(let q=0;q<m;q++){const a=PI*(q/m),c=PI*((q+1)/m),r0=ww/2,r1=ww/2+.34,o=.16,P=(r:number,t:number,z:number)=>f.at(u-r*cos(t),v+hh+.02+.42*r*sin(t),z);b.quad(S,P(r0,a,o),P(r0,c,o),P(r1,c,o),P(r1,a,o));b.quad(S,P(r1,a,o),P(r1,c,o),P(r1,c,0),P(r1,a,0))}b.quad(dark,f.at(u-ww/2,v+hh,.02),f.at(u+ww/2,v+hh,.02),f.at(u+ww*.3,v+hh+.42*ww/2*.86,.02),f.at(u-ww*.3,v+hh+.42*ww/2*.86,.02))}
   else f.box(S,u-ww/2-.25,u+ww/2+.25,v+hh+.05,v+hh+.42,0,.16,'k')
  }
@@ -71,10 +76,20 @@ function house(k:Work,f:Face,g:House,low:boolean){
  // Pressed cornice on brackets.
  const c0=g.h-1.35;f.box(S,g.u0,g.u1,c0,c0+.22,0,.34,'k');f.box(S,g.u0,g.u1,c0+.22,c0+.95,0,.16,'k');f.box(S,g.u0-.1,g.u1+.1,c0+.95,c0+1.14,0,.95,'k');f.box(S,g.u0-.1,g.u1+.1,c0+1.14,c0+1.42,-.2,1.08,'k');const q=round((g.u1-g.u0)/(low?1.8:.9));for(let i=0;i<=q;i++){const u=g.u0+.15+i*(g.u1-g.u0-.3)/q;f.box(S,u-.1,u+.1,c0+.4,c0+.95,.1,.74,'k')}
  // Fire escape: a balcony at each floor, a steep stair from one to the next.
- if(g.escape!==undefined){const m=black(),u0=g.u0+g.escape*w-2.5,u1=u0+5;for(let j=0;j<n;j++){const v=base+.95+j*floor_;f.box(m,u0,u1,v-.06,v,.1,1.35);f.balustrade(m,u0,u1,v,1.32,.95,low,.16,2.5);for(const e of [u0,u1])b.pipe(m,[f.at(e,v+.95,1.32),f.at(e,v+.95,.1)],.025,4);for(const e of [u0+.3,u1-.3])b.bar(m,f.at(e,v-1.1,.1),f.at(e,v-.06,1.3),.06,.06)
+ if(g.escape!==undefined){const m=black(),u0=g.u0+g.escape*w-2.5,u1=u0+5;for(let j=0;j<n;j++){const v=base+.95+j*floor_;f.box(m,u0,u1,v-.06,v,.1,1.35);f.balustrade(m,u0,u1,v,1.32,.95,low,.16,2.5);for(const e of [u0,u1])b.pipe(m,[f.at(e,v+.95,1.32),f.at(e,v+.95,.1)],.025,4);for(const e of [u0+.3,u1-.3]){b.bar(m,f.at(e,v-1.1,.1),f.at(e,v-.06,1.3),.06,.06);if(!low){rusty(f,e,v-1.05,1.9,.13);rusty(f,e+(e<u0+1?.9:-.9),v-.1,1.1,.10)}}
+  // Whoever works up here watches from the stairs. A chair, a pot of something green.
+  const q=lot([g.u0,j,2]);if(!low&&q<.75){k.person(...f.at(u0+.9+q*2.6,v,.95),false,f.yaw+.3*(q-.4));if(q<.42)k.person(...f.at(u0+2.0+q*3,v,1.02),false,f.yaw-.2);b.turn(paint('stone',0x9a5a3c),f.at(u1-.5,0,1)[0],f.at(u1-.5,0,1)[2],[[.13,v],[.18,v+.32]],7);b.turn(paint('canvas',0x4c6b34),f.at(u1-.5,0,1)[0],f.at(u1-.5,0,1)[2],[[.05,v+.3],[.32,v+.5],[.26,v+.78],[0,v+.95]],7)}
   if(j<n-1){const a=f.at(u0+(j%2?4:1),v,.75),c=f.at(u0+(j%2?1.2:3.8),v+floor_,.75);for(const s of [-.32,.32]){const [ox,,oz]=f.way(0,0,s);b.bar(m,[a[0]+ox,a[1],a[2]+oz],[c[0]+ox,c[1],c[2]+oz],.035,.18,false);b.pipe(m,[[a[0]+ox,a[1]+.85,a[2]+oz],[c[0]+ox,c[1]+.85,c[2]+oz]],.02,4)}for(let i=1;i<(low?8:16);i++){const p=along(a,c,i/(low?8:16)),[ox,,oz]=f.way(0,0,.32);b.bar(m,[p[0]-ox,p[1],p[2]-oz],[p[0]+ox,p[1],p[2]+oz],.2,.03,false)}}}}
  // A sign painted on the brick a hundred years ago. The rain has had half of it.
  if(g.sign!==undefined){const [who,what,more]=ghosts[g.sign?1:0],p=k.print.face('ghost'+g.sign,640,440,(c,W2,H)=>{c.fillStyle='#'+bricks[g.brick].toString(16).padStart(6,'0');c.fillRect(0,0,W2,H);c.globalAlpha=.8;c.fillStyle='#e8dfc8';c.fillRect(18,18,W2-36,H-36);c.fillStyle='#22324a';c.fillRect(34,34,W2-68,H-68);c.fillStyle='#efe6cf';c.textAlign='center';c.textBaseline='middle';c.font='800 138px "Barlow Condensed",sans-serif';c.fillText(who,W2/2,170,W2-110);c.font='600 62px "Barlow Condensed",sans-serif';c.fillText(what,W2/2,282,W2-120);c.fillText(more,W2/2,352,W2-120);c.globalAlpha=1;for(let i=0;i<5200;i++){const x=(i*7919%6400)/10,y=(i*104729%4400)/10;c.fillStyle='rgba('+(bricks[g.brick]>>16)+','+(bricks[g.brick]>>8&255)+','+(bricks[g.brick]&255)+','+(.25+.5*((i*31)%10)/10)+')';c.fillRect(x,y,2+(i%5)*3,1+(i%3)*2)}for(let y=0;y<H;y+=9){c.fillStyle='rgba(30,15,12,.16)';c.fillRect(0,y,W2,1.4)}}),e=g.sign?f.turned(g.u1,0,-deep/2,PI/2):f.turned(g.u0,0,-deep/2,-PI/2);k.print.quad(e.at(-7,8,.03),e.at(7,8,.03),e.at(7,16.2,.03),e.at(-7,16.2,.03),p)}
+ // The house at the end has a band of bare brick over the roof of the stand, and a firm that has been gone since the war.
+ if(g.bays===6){
+  const p=k.print.face('band',1500,214,(c,W2,H)=>{const B=bricks[g.brick],T2=(a:number)=>`rgba(${B>>16},${B>>8&255},${B&255},${a})`;c.fillStyle=T2(1);c.fillRect(0,0,W2,H);c.globalAlpha=.74;c.fillStyle='#d9ceb2';c.fillRect(8,8,W2-16,H-16);c.fillStyle='#27384a';c.textBaseline='middle';c.textAlign='left';c.font='800 150px "Barlow Condensed",sans-serif';c.fillText('KRAMER & SONS',44,H*.46,W2*.60);c.font='700 58px "Barlow Condensed",sans-serif';c.fillText('ROPE  CANVAS  OAKUM',W2*.66,H*.32,W2*.31);c.fillText('SHIP CHANDLERS  EST. 1887',W2*.66,H*.63,W2*.31);c.fillRect(44,H*.84,W2-90,7);c.globalAlpha=1
+   // Rain has taken it off in tongues from the top, frost in flakes, and the joints of the brick show everywhere.
+   for(let i=0;i<150;i++){const x=lot([i,1,3])*W2,w=3+16*lot([i,2,3])**2,h=H*(.15+.95*lot([i,3,3])**1.5);c.fillStyle=T2(.22+.4*lot([i,4,3]));c.fillRect(x,0,w,h)}for(let i=0;i<5200;i++){const x=lot([i,5,3])*W2,y=lot([i,6,3])*H,n=sin(x*.013+1.1)+sin(x*.0047)+.8*sin(y*.03+x*.004);if(n+lot([i,8,3])*2<1.1)continue;c.fillStyle=T2(.35+.6*lot([i,7,3]));c.fillRect(x,y,3+11*lot([i,9,3]),2+3*lot([i,10,3]))}
+   for(let y=0;y<H;y+=6){c.fillStyle='rgba(52,30,24,.20)';c.fillRect(0,y,W2,1.3)}}),a0=g.u0+.7,a1=g.u1-.7,part_=(x0:number,x1:number,o:number)=>{if(x1>x0)k.print.quad(f.at(x0,11.95,o),f.at(x1,11.95,o),f.at(x1,14.7,o),f.at(x0,14.7,o),p,[(x0-a0)/(a1-a0),(x1-a0)/(a1-a0)])}
+  let x=a0;for(let i=1;i<g.bays;i++){const u=g.u0+i*w;part_(x,u-.32,.015);part_(u-.32,u+.32,.255);x=u+.32}part_(x,a1,.015)}
+ if(!low){downpipe(f,g.u0+.75,base,g.h-1.5,.26);if(g.bays>5)downpipe(f,g.u1-w*2+.2,base,g.h-1.5,.26)}
  // Stair house, vents and a chimney on the roof.
  const t=f.at(g.u0+3.2,0,-8);b.slab(W,t[0],g.h+.7,t[2],3,2.8,3.4,'b');for(let i=0;i<3;i++){const v=f.at(g.u0+7+i*3.1,0,-12);b.pipe(P.zinc(),[[v[0],g.h-.7,v[2]],[v[0],g.h+.7,v[2]]],.28,8);b.turn(P.zinc(),v[0],v[2],[[.5,g.h+.7],[.5,g.h+.8],[.05,g.h+1.15]],8)}
 }
@@ -148,7 +163,9 @@ function waterfront(m:Making,k:Work,land:T.Group){
  const hedges:number[][]=[];for(let i=0;i<5;i++)if(i!==1)hedges.push([-18+i*19,-68.6,-6+i*19,-68.6,.1,1.05,.9]);hedgerow(land,hedges,low)
  // A pier shed on the left, its front to the water street, a ferry alongside.
  pier(k,-52,-150,17,low);slip(k,79,-190,12,low);workingPier(k,land,m)
- tug(land,42,-150,1.25,low);tug(land,-6,-262,-1.1,low)
+ tug(land,31,-139,1.25,low);tug(land,-6,-262,-1.1,low)
+ // On the right an old ship lies with her bow over the street, and the gates of the car floats stand behind the viaduct.
+ bark(k,94,-126,-PI/2+.05,low);transfer(k,81,-33,low)
 }
 // The show on the water: steel boxes stacked for a bar, carts under umbrellas, a tank of cedar staves
 // on the roof of the pier shed, and a second pier laid with sand where the next horses are ridden in.

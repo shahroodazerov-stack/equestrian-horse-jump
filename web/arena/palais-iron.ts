@@ -35,8 +35,12 @@ export class Iron{
  }
 }
 
+// The iron of the roof shows its back to the sky, that of the great stair to the street. A face is
+// left out if there is no place in the hall, up to fourteen metres over the sand and eight behind
+// the far rail, from which an eye could look at it.
+const away=(o:Bar,q:P3,e:number)=>{const n=[e*q[0],e*q[1],e*q[2]],one=(p:P3)=>abs(n[0])*37+max(0,n[1]*14)+(n[2]>0?80*n[2]:-50*n[2])-n[0]*p[0]-n[1]*p[1]-n[2]*p[2]<max(o.w,o.h)*-.5;return one(o.a)&&one(o.b)}
 // Corner points of a bar for the display and the shadow alike.
-export function forge(list:Bar[],low=false):T.BufferGeometry{
+export function forge(list:Bar[],low=false,hidden=false):T.BufferGeometry{
  const n=list.length,P=new Float32Array(48*n),N=new Int8Array(64*n),U=new Float32Array(64*n),I=new Uint8Array(64*n),X=new Uint32Array(24*n);let v=0,x=0
  for(const o of list){
   const [d,s,u]=frame(o),len=hypot(...sub(o.b,o.a)),seed=round(255*((o.tone*7.13+len*.317)%1))
@@ -45,6 +49,7 @@ export function forge(list:Bar[],low=false):T.BufferGeometry{
   // On Performance a flat bar is its two broad faces.
   const flat=low&&min(o.w,o.h)<.13&&min(o.w,o.h)<.55*max(o.w,o.h),faces=[[s,u,1,o.w,o.h],[s,u,-1,o.w,o.h],[u,s,1,o.h,o.w],[u,s,-1,o.h,o.w]] as [P3,P3,number,number,number][]
   for(const [m,q,e,w,h] of flat?faces.filter(f=>(f[3]>f[4])):faces){
+   if(hidden&&away(o,q,e))continue
    const k=v
    for(const [i,j] of [[0,-1],[1,-1],[1,1],[0,1]]){const p=add(add(i?o.b:o.a,m,j*w/2),q,e*h/2);P.set(p,3*v);N.set([round(127*e*q[0]),round(127*e*q[1]),round(127*e*q[2]),0],4*v);U.set([i*len,j*w/2,w/2,max(o.w,o.h)],4*v);I.set([...rgb,seed],4*v);v++}
    // Anticlockwise seen from outside.
@@ -213,5 +218,5 @@ export function roofIron(low=false):Bar[]{
 // Two or three meshes along the nave, so that what lies behind the camera is not drawn.
 export function hang(root:T.Object3D,bars:Bar[],name:string,cuts=[nave.z-cross.pier,nave.z+cross.pier],low=false){
  const lots:Bar[][]=Array.from({length:cuts.length+1},()=>[]);for(const o of bars){const z=(o.a[2]+o.b[2])/2;let i=0;while(i<cuts.length&&z>cuts[i])i++;lots[i].push(o)}
- for(const l of lots)if(l.length){const g=forge(l,low),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
+ for(const l of lots)if(l.length){const g=forge(l,low,name==='Vault iron'||name==='Stair iron'),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
 }
