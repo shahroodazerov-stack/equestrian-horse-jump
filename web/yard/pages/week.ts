@@ -93,10 +93,12 @@ function undoes(){const undo=q<HTMLButtonElement>('[data-act=week-undo]');if(und
 function fill(trial?:readonly number[]){
  const a=trial?ahead(c,horse,trial):stands,than=trial?stands:before
  all('.weekday').forEach((b,i)=>{
-  const d=a.days[i],real=d.does??d
+  const d=a.days[i],real=d.does??d,
+  // Your own ride has the name it has in the week, until another work is looked for on that day.
+  name=!trial&&!(picking&&i===sel)&&d.kind===before.days[i].kind&&d.own||real.name
   b.classList.toggle('looked',i===sel&&!stands.locked);b.classList.toggle('other',!!trial&&d.kind!==stands.days[i].kind)
-  b.setAttribute('aria-label',tr`${d.day}: ${real.name}`+'. '+d.effort+(d.legs<=-worse?'. '+tr`Legs ${against(Math.round(d.legs))}`:''))
-  b.children[1].textContent=real.name
+  b.setAttribute('aria-label',tr`${d.day}: ${name}`+'. '+d.effort+(d.legs<=-worse?'. '+tr`Legs ${against(Math.round(d.legs))}`:''))
+  b.children[1].textContent=name
   // A day that takes more out of the legs than a night gives back says so in red.
   b.children[2].textContent=d.legs<=-worse?tr`Legs ${against(Math.round(d.legs))}`:''
  })

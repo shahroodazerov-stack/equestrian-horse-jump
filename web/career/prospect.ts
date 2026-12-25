@@ -3,6 +3,7 @@
 // a final, what an owner or the federation waits for. Nothing is promised here that web/career.ts does not do.
 //
 //   prospect(c,show,class,horse?)   lines for a win and for a clear round, or nothing
+//   placed(c,points)                where so many points more would put you today
 import {places,series,type Show} from '../../content/season-plan'
 import {tongue,type Lang} from '../../content/season-weekend'
 import {brings,type Gain} from '../../content/season-horizons'
@@ -13,7 +14,7 @@ import {ownerName,reached} from './owners'
 
 export type Prospect={win:string[],clear:string[]}
 // Where these points would put you in the world today.
-function placed(c:K.Career,points:number):number{
+export function placed(c:K.Career,points:number):number{
  const y=c.state!,now=K.now(c);if(!points)return K.rankOf(c)
  const p=[...y.p,now*10000+Math.round(points*10)];return worth(p,now)?ranking(y.world,now,p).find(q=>!q.id)!.place:0
 }

@@ -21,8 +21,11 @@ import {keep,lifeOf} from './record'
 import {learned} from './growth'
 import {meaning} from './gains'
 import {keyOf} from './pedigree'
+import {daysAtHome} from '../career/home/days'
 import {barred,lessonsFor,now,shelfOf,type Young} from './shelf'
 
+// The rides at home belong to the career, which knows them.
+const ownRides=(c:Career,h:Horse)=>new Map(daysAtHome(c,h).map(q=>[q.day,q.name]))
 const lifeIn=(c:Career,h:Horse)=>lifeOf(c.state!,h,now(c)),hundredth=(n:number)=>Math.round(n*100)/100||0
 const hard=(k:number)=>work[k].limb>=1.5
 
@@ -38,7 +41,9 @@ export const ready=(c:Career,h:Horse):Readied=>told(readiness(lifeIn(c,h),now(c)
 // What a day builds is what it builds in this horse, on this day of this week,
 // after the days before it. `legs`, `mood` and `spring` are what it costs, less
 // than nothing being a loss. `does` is what the groom makes of it, if not `kind`.
-export type Day={day:string,kind:number,name:string,says:string,effort:string,hard:boolean,builds:[name:string,by:number][],legs:number,mood:number,spring:number,does?:{kind:number,name:string}}
+export type Day={day:string,kind:number,name:string,says:string,effort:string,hard:boolean,builds:[name:string,by:number][],legs:number,mood:number,spring:number,does?:{kind:number,name:string},
+ // What you ride on that day yourself, as the page of the week has it. The work stays what it is.
+ own?:string}
 // `line` is for drawing: what it would be like on the evening of each day, and
 // how tired, both from 0 to 100, today first. `has` is what it has on Sunday.
 // `means` is what the week is worth in the ring, in one to three sentences.
@@ -48,10 +53,11 @@ export function ahead(c:Career,h:Horse,wish?:readonly number[]):Ahead{
  const y=c.state!,at=now(c),l=lifeIn(c,h),mare=barred(y,h.id,at),kept=wish?undefined:planFor(l,h.plan),asked=(wish??kept!).map(k=>kinds[k]?k:0) as Seven,own=!!wish||l.own===h.plan
  const plain=own?{...l,own:h.plan}:l,eases=eased(plain,asked,h.plan),real=asDone(plain,asked,h.plan,({infoal:1,foal:2,'':0} as const)[mare],at)
  const live=structuredClone(l),names=weekdays(),sums=new Map<string,number>(),weary=()=>Math.round((1-inHand(live))*50),line={ready:[readiness(live,at).score],tired:[weary()]}
+ const rides=wish?undefined:ownRides(c,h)
  const days=asked.map((k,i):Day=>{
   const s0=[...live.skill],legs=live.body.legs,mood=live.sour,has=inHand(live);day(live,real[i],at,{vet:y.works.care??0});line.ready.push(readiness(live,at+Number(i===6)).score);line.tired.push(weary())
   const builds=skills.map((q,j)=>[skillNames[q](),hundredth(live.skill[j]-s0[j])] as [string,number]).filter(q=>Math.abs(q[1])>=.01).sort((a,b)=>b[1]-a[1]);for(const [n,by] of builds)sums.set(n,(sums.get(n)??0)+by)
-  return {day:names[i],kind:k,name:nameOfWork(k),says:say(work[k].says),effort:effort(work[k].load,work[k].limb),hard:hard(k),builds,legs:hundredth(live.body.legs-legs),mood:hundredth(mood-live.sour),spring:hundredth((inHand(live)-has)*100),...(real[i]!==k?{does:{kind:real[i],name:nameOfWork(real[i])}}:{})}
+  return {day:names[i],kind:k,name:nameOfWork(k),says:say(work[k].says),effort:effort(work[k].load,work[k].limb),hard:hard(k),builds,legs:hundredth(live.body.legs-legs),mood:hundredth(mood-live.sour),spring:hundredth((inHand(live)-has)*100),...(rides?.has(i)?{own:rides.get(i)}:{}),...(real[i]!==k?{does:{kind:real[i],name:nameOfWork(real[i])}}:{})}
  })
  const sum=(k:'legs'|'mood'|'spring')=>hundredth(days.reduce((n,d)=>n+d[k],0))
  const gone=!!y.visit?.horses.includes(h.id)
