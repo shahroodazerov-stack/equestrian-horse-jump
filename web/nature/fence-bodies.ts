@@ -7,6 +7,7 @@ import {L,type C,type P} from '../wild-houses'
 import {H} from './crafted'
 import {bump,type Bench} from './fence-bench'
 import {skep} from './skep'
+import {heap,pumpkin} from './fence-fruit'
 import {holeOf,opening,roofing,siding,stacked,type Hole} from './fence-house'
 const {sin,cos,PI,abs,hypot,sqrt}=Math,V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
 export type Body=(b:Bench)=>void
@@ -221,6 +222,8 @@ export const market=(what:keyof typeof fruits|string,paint:C=old,stand:C=[1,1,1]
   // One kind to a crate, so that a red one stands beside a green one, and one of them has been sold half empty.
   const own=other?fill[(i+j)%fill.length]:fill[Math.floor(r()*fill.length)],mixed=what==='tropic'||r()<.2,left=r()<.16&&!b.slim?.45:1,R0=big?Math.min(.14,W/2*.55):low?.075:.046+.010*r(),nx=Math.max(big?1:3,Math.floor(W*.96/(2*R0*.93))),nz=big?1:low?2:3
   if(left<1)K.face(bx(-.96,.02,.06),bx(.96,.02,.06),bx(.96,.98,.06),bx(-.96,.98,.06),L.thatch,[.42,.33,.17],.8)
+  if(!low&&!big)return heap(b,(u,v,t)=>bx(u,v,t),W-.03,d-.02,lip,what,()=>mixed?fill[Math.floor(r()*fill.length)]:own,left)
+  if(!low)return pile(b,bx,W,d,lip,fill,own)
   for(let e=0;e<nz;e++)for(let a=0;a<nx-(e%2);a++){if(r()>left)continue;const R=R0*(.88+.26*r()),v=(e+.5)/nz+.05*(r()-.5),k=dim(mixed?fill[Math.floor(r()*fill.length)]:own,.78+.44*r()),heap=big?0:.030*(1-abs(2*(a+.5)/nx-1))*(e===1?1:.4),p=bx(((a+.5+(e%2)*.5)/nx*2-1)*.95+.05*(r()-.5),v,lip*.62+heap+(big?.05:.016)*r()),lob=big?6:0,tilt=big?.5*(r()-.5):0
    b.patch(low?4:big?12:6,low?1:big?4:2,(u,t)=>{const A=u*2*PI,B=t*PI*.62,m=1-(lob?.09*abs(cos(A*lob/2)):0),Y=R*(big?.80:.94)*cos(B),X=R*sin(B)*cos(A)*m;return [p[0]+X+Y*tilt,p[1]+Y,p[2]+R*sin(B)*sin(A)*m]},L.plain,(u,t)=>dim(k,t<.5?1.05:.80+.12*sin(u*6.3)),.3,.3,[0,1,.5])
    if(big&&!low)K.beam([p[0]+R*.72*tilt,p[1]+R*.74,p[2]],[p[0]+R*tilt+.03,p[1]+R*1.10,p[2]+.02],.03,L.boards,[.15,.14,.05])
@@ -228,6 +231,12 @@ export const market=(what:keyof typeof fruits|string,paint:C=old,stand:C=[1,1,1]
  })
  for(const x of b.slim?[-w,w]:[-w,-.08*w,w])for(const z of [.045,-l-.02])b.log(parts.timber,V(x,low0-.05,z),V(x,top-.07,z),.042,.04,1.05,1.05,.004)
 }
+// Pumpkins of all sizes, two deep, the small ones where there was room.
+function pile(b:Bench,bx:(u:number,v:number,t:number)=>P,W:number,d:number,lip:number,fill:readonly C[],own:C){
+ const {r}=b;let u=-1;for(let i=0;i<9;i++){const R=Math.min(.135,W*.24)*(.74+.42*r()),half=2*R/W;if(u+2*half>1.02)break;const v=.24+.16*r();pumpkin(b,add(bx(u+half,v,.03),[0,R*.72,0]),R,dim(r()<.25?fill[Math.floor(r()*fill.length)]:own,.84+.3*r()),r()*40);if(r()<.6)pumpkin(b,add(bx(Math.min(.86,u+2*half),.82,.03),[0,R*.52,0]),R*.68,dim(fill[Math.floor(r()*fill.length)],.55+.2*r()),r()*40,true);u+=2*half*1.01}
+ void lip
+}
+const add=(a:P,b:P):P=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]
 // Fish on broken ice, side by side and head to tail: mackerel with their tiger backs, bass, a few bream.
 function shoal(b:Bench,bx:(u:number,v:number,t:number)=>P,W:number,d:number,lip:number,what:string){
  const {r,low,k:K}=b,kind=Math.floor(r()*3),back:C=([[.060,.125,.135],[.20,.225,.22],[.30,.165,.13]] as C[])[kind],side:C=([[.52,.56,.54],[.56,.57,.54],[.60,.46,.40]] as C[])[kind],n=low?2:kind===2?2:3,one=r()<.5?-1:1,bed=Math.max(lip*.50,.072);void what
