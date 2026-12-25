@@ -126,7 +126,7 @@ export function sceneAt(t:number,who:number,how:Went):{name:Named,u:number}|unde
 }
 export function home(a:Act,t:number,who:number,how:Went){
  const one=six[who]??six[0],j=one.hand>0?1:0,h=a.hands[j],here=smooth(t/1.5),m=how==='glad'?1:how==='so'?.4:0,low=how==='low'?1:0,f=a.face
- a.long=here*(.72+.28*low);a.pelvis=here*(-.02-.08*low);a.chest=here*(-one.tall+.05*(1-m)+.17*low);a.shoulders=here*(-.004-.008*(1-m)-.022*low);a.nod=here*(.03*m-.07*(1-m)-.29*low);a.raise=here*(-.03*(1-m)-.12*low)
+ a.long=here*(.72+.28*low);a.pelvis=here*(-.02-.08*low);a.chest=here*(-one.tall+.05*(1-m)+.23*low);a.shoulders=here*(-.004-.008*(1-m)-.026*low);a.nod=here*(.03*m-.07*(1-m)-.40*low);a.raise=here*(-.03*(1-m)-.22*low)
  // He has worked: he breathes hard, and slower from breath to breath.
  const beats=.30*t+.34*15*(1-exp(-t/15)),deep=here*(.35+.65*exp(-t/22)),in_=.5-.5*Math.cos(2*PI*beats);a.breath=deep*in_*.6;a.shoulders+=.011*deep*(in_-.4);a.chest-=.022*deep*(in_-.4)
  f.jaw+=.05*deep*(1-in_)*exp(-t/14)

@@ -19,12 +19,15 @@ import {plant} from '../show/planted'
 const raw=readFileSync('public/crowd/cast.bin');for(const p of await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer))known(p)
 const wasm=new WebAssembly.Module(readFileSync('public/ride23.wasm')),{hypot,cos,sin,max,min,abs}=Math
 const q=wayIn({from:-13.5,pace:3.3,side:1,place:{x:-.6,z:3.4,turn:0}});assert(q.go>2&&q.clap>q.go&&q.tomek(9).z===3.4)
-let slide=0,close=9,worst=0,met=0,rides=0,pictures=0,before=0
+let short=0,slide=0,close=9,worst=0,met=0,rides=0,pictures=0,before=0
 // One picture after the other, as the game draws them.
 function watch(c:Parameters<typeof team>[1],next:()=>Float32Array|undefined,what:(t:number,shown:boolean,feet:{x:number,z:number}[],off:[number,number])=>void){
  const world=new T.Group(),poll=new T.Bone();poll.name='Poll';world.add(poll);const g=team(world,c,true);let t=0,was:{x:number,z:number,up:number}[]=[]
  for(;;){const s=next();if(!s)break
-  poll.position.set(s[1],0,-s[2]);poll.rotation.y=Math.PI/2-s[3];world.updateMatrixWorld(true);g.update(s);const shown=elsewhere.has('tomek'),p=shown?g.now.seen:undefined
+  poll.position.set(s[1],0,-s[2]);// A horse at the trot looks to the left and to the right, and nods.
+  poll.rotation.set(0,Math.PI/2-s[3]+.13*sin(t*2.3),.05*sin(t*7),'YXZ');world.updateMatrixWorld(true);g.update(s);const shown=elsewhere.has('tomek'),p=shown?g.now.seen:undefined
+  // As long as he has the horse by the rein his hand is there and not in the air beside it.
+  const plan=g.now.plan;if(shown&&plan&&g.now.clock<plan.way.go-.1)short=max(short,g.figures.get('tomek')!.me.short[plan.at.side>0?0:1])
   if(p){const x=p.x-s[1],z=p.z+s[2],a=s[3],ahead=x*sin(a)-z*cos(a),right=x*cos(a)+z*sin(a);what(t,true,[],[ahead,right])}else what(t,false,[],[0,0])
   t+=1/30}
  g.dispose();assert.equal(elsewhere.size,0);void was}
@@ -43,4 +46,4 @@ for(const [site,k] of [[0,0],[5,0],[5,1],[9,2],[12,0],[20,1],[27,2],[30,0]]){
   last=hypot(ahead-.75,abs(right)-.8);assert(!(ahead>-1.3&&ahead<1.9&&abs(right)<.55),`${name}: Tomek is under the horse, ${ahead.toFixed(2)} ${right.toFixed(2)} at ${out.at.toFixed(1)}`)})
  if(there){met++;assert(last<.7,`${name}: he is ${last.toFixed(2)} m from where he should be at the end`)}
 }
-console.log('he is as close as',close.toFixed(2),'m to the middle of the horse, meets it after',met,'of',rides,'rides, the table is wrong by',worst.toFixed(1),'m, he is there after',meets,'s. He stands between the lens and the horse in',(100*before/pictures).toFixed(0)+'% of the pictures');assert(met>=rides*.8);assert(pictures>100&&before<.12*pictures);void slide;void cos
+console.log('he is as close as',close.toFixed(2),'m to the middle of the horse, meets it after',met,'of',rides,'rides, the table is wrong by',worst.toFixed(1),'m, he is there after',meets,'s. He stands between the lens and the horse in',(100*before/pictures).toFixed(0)+'% of the pictures');assert(short<.02,`On the way in his hand is ${(short*100).toFixed(0)} cm from the rein`);assert(met>=rides*.8);assert(pictures>100&&before<.12*pictures);void slide;void cos

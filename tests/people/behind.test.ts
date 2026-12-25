@@ -7,7 +7,8 @@ import {mare} from '../rig-canvas'
 import {behind,poseOf,type Behind} from './behind-kit'
 import {ridden} from '../../tools/shoot/scripted'
 const {pair}=await import('../../web/pair')
-const run=ridden({rider:'good'}),model=await mare(true),wrong:string[]=[]
+// One ride for good, on the riding it was measured on: what is looked at here is how they sit and not how the horse goes.
+const run=ridden({rider:'good',version:32}),model=await mare(true),wrong:string[]=[]
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(2)}, wanted ${lo} to ${hi}`)}
 const span=(v:number[])=>Math.max(...v)-Math.min(...v)
 type Row=Behind&{tick:number,phase:number,lead:number,speed:number,turn:number,air:boolean,since:number,look:number,chestAim:number}

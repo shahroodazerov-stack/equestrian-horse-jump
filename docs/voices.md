@@ -2,7 +2,7 @@
 
 The game has four voices: Fergal Dunmore calls the round, Isolde Farrant explains it, a ring announcer speaks over the loudspeakers, and Hanneke Boswinkel, your trainer, talks to you in the lessons and after a round. All four are stand-ins made with a speech model. They hold the place, the timing and the level for the recordings of a studio, which replace them file by file without a change to the program.
 
-The captions stay. They are the commentary for everybody who does not hear it, and a sentence without a recording is only read.
+The captions are the commentary for everybody who does not hear it, and a sentence without a recording is only read. What is heard is not written as well (`heard` in `web/show/voice/shared.ts`), because the picture of a ride has enough to read. *Options, Display, Commentary in writing* brings the words back beside the voices. The words of the trainer are always written, because they are meant for you.
 
 ## In the game
 
@@ -16,7 +16,7 @@ The captions stay. They are the commentary for everybody who does not hear it, a
 - `web/show/ring/welcome.ts` is the same man over the living page before the ride: three seconds after the arena stands there he says which class this is, over how many jumps and in what time, once for each class. A class without a real name ("Course 1") gets none, see `classes.ts`. He goes quiet when you press RIDE.
 - `web/show/trainer/` is Hanneke Boswinkel, who teaches you to ride. `words.ts` puts beside each of her sentences on the page what she says aloud, without the keys and the numbers, so that a player can look at the fence. `voice.ts` decides when: a thing is said once and not again for some seconds, what is about this stride cuts her short, and after a round she waits until everybody else has finished. Without a recording she is read. `tests/show/trainer.test.ts` lists the sentences of the lessons for which she has no words.
 - Before a great class she walks beside you in the lane behind the gate and has one thing to say. `web/show/trainer/lane.ts` looks for it in the last rounds of this horse, then in the course, and before a jump-off on the board. The loudspeakers and the two at the microphone wait for her.
-- *Options, Sound, Voices* is the volume of all of them. At nothing they are captions.
+- *Options, Sound, Voices* is the volume of all of them. At nothing they are captions. When somebody leaves the ring for another page, its voices stop.
 
 `docs/commentary.md` tells how the lines are written, `docs/honour.md` how the prize-giving waits for the announcer.
 

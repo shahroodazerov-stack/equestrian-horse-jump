@@ -38,7 +38,8 @@ const green=(p:string)=>{const q=places[p];return !!q&&!q.sand&&!q.indoor}
 export function entries(m:Memory,h:number):Entry[]{
  const out:Entry[]=[],me=horse(m,h),rs=rounds(m,{h});if(!me||h<1)return out
  const add=(at:number,key:string,z:number,facts:Fact[],f:Omit<Found,'facts'>={},more:Partial<Entry>={})=>out.push({at,key,z,f:{facts,h,...f},...more})
- const bought=trades(m,h).find(t=>t.what==='bought'),gone=left(m,h),from=bought?.at??m.facts[0]?.at??0,age=(at:number)=>seasonOf(at)-me.born
+ // A horse that somebody sent here to be ridden, and that you bought later, came on the first of the two days.
+ const paid=trades(m,h).find(t=>t.what==='bought'),sent=all(m,'call').find(q=>q.h===h&&q.did==='took'),bought=sent&&(!paid||sent.at<paid.at)?sent:paid,gone=left(m,h),from=bought?.at??m.facts[0]?.at??0,age=(at:number)=>seasonOf(at)-me.born
  if(bought||rs.length||m.facts.length)add(from,me.owner==='philippa'?'came.philippa':me.from==='home'?'came.home':'came.market',100,bought?[bought]:m.facts.slice(0,1),{num:{age:age(from)}})
  const ats=[...new Set(rs.map(r=>r.at))],before=(at:number)=>rs.filter(r=>r.at<at)
  const stopWeeks=(k:readonly FenceKind[],to:number)=>[...new Set(rs.filter(r=>r.at<to&&k.some(q=>stopsAt(r,q))).map(r=>r.at))].map(at=>rs.find(r=>r.at===at&&k.some(q=>stopsAt(r,q)))!)

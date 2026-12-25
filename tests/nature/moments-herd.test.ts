@@ -42,6 +42,20 @@ for(const low of [false,true]){
  gaps.sort((a,b)=>a-b);console.log('deer',all.length,'nearest to him',nearest.toFixed(1),who,'· to each other',tight.toFixed(2),pair,'· highest leap',highest.toFixed(2),'· fastest',longest.toFixed(1),'· ahead of him when they cross',gaps[0].toFixed(0),gaps[gaps.length>>1].toFixed(0),gaps.at(-1)!.toFixed(0))
  ok(nearest>=14,`one comes to ${nearest.toFixed(1)} m of him: ${who}`);ok(tight>.62,`two stand ${tight.toFixed(2)} m from each other`)
 }
+// The red deer of the Highlands go over the dyke and over the way before him.
+const {hinds,hindsOf}=await import('../../web/nature/moments/hinds')
+for(const low of [false,true]){
+ const {r,way}=held('heather',hinds,low,[1700,2020],low?24000:80000,5),all=hindsOf(r,low),p:[number,number,number]=[0,0,0]
+ let nearest=1e9,tight=1e9,highest=0,longest=0,who='';const gaps:number[]=[]
+ for(const pace of [6,8.2,10.5,12]){const crossed=new Set<number>()
+  for(let t=0;t<220/pace;t+=1/15){const at=1790+pace*t,m=timeOf(t-10/9.5,{at},1800),now=herdAt(r,all,m,pace);way.point(at,0,p)
+   now.forEach((a,i)=>{const d=Math.hypot(a.x-p[0],a.v-p[1]);if(d<nearest){nearest=d;who=`${i} at ${at.toFixed(0)} m, pace ${pace}`}
+    highest=Math.max(highest,a.lift);longest=Math.max(longest,a.pace);if(!a.leap)ok(a.lift<.01,'a hind runs in the air');ok(a.lift>=-.01,'a hind is under the ground');if(a.s>=all[i].over&&!crossed.has(i)){crossed.add(i);gaps.push(d)}
+    for(let j=0;j<i;j++)tight=Math.min(tight,Math.hypot(a.x-now[j].x,a.v-now[j].v))})}
+  ok(crossed.size===all.length,`${all.length-crossed.size} stay behind at ${pace} m/s`)}
+ gaps.sort((a,b)=>a-b);console.log('hinds',all.length,'nearest to him',nearest.toFixed(1),who,'· to each other',tight.toFixed(2),'· highest leap',highest.toFixed(2),'· fastest',longest.toFixed(1),'· they cross',gaps[0].toFixed(0),'to',gaps[gaps.length-1].toFixed(0),'m before him')
+ ok(nearest>=13,`a hind comes to ${nearest.toFixed(1)} m of him: ${who}`);ok(tight>.6,`two hinds stand ${tight.toFixed(2)} m from each other`)
+}
 const {balloons,heroAt,fleetAt,fleet,timeOf:hour}=await import('../../web/nature/moments/balloons')
 for(const low of [false,true]){
  const {r,way,homes}=held('bluegrass',balloons,low,[1700,2420],low?9000:32000,5),p:[number,number,number]=[0,0,0]

@@ -7,6 +7,7 @@ import {field as forceOf,real} from '../content/strength'
 import {roster} from './show'
 import {riders as named,type Rider} from './career/facts'
 import {loads} from './career/ring'
+import {suits,type Hand} from './career/hand/habit'
 
 export type Mount=[name:string,age:number,quality:number]
 // Skill runs from 0 to 100. Pace, nerve, taste for grass and form run from
@@ -120,7 +121,8 @@ export const patient=(q:Rival,level:number)=>q.cast==='halvard'&&level<2
 export const qualityOf=(h:{scope:number,grade:number})=>clamp(whole(94-(165-h.scope)*1.3-(h.scope-h.grade)*.15),30,96)
 // The horse you could not pay for is in his yard afterwards, and he rides it.
 export const wants=(h:{scope:number,age:number})=>h.scope>=155&&h.age<12
-export function takes(w:World,who:Rider,h:{name:string,age:number,scope:number,grade:number}){const q=castOf(w,who);if(q)stall(q,[h.name,h.age,qualityOf(h)])}
+// He gets it as you have ridden it.
+export function takes(w:World,who:Rider,h:{name:string,age:number,scope:number,grade:number,hand?:Hand}){const q=castOf(w,who);if(q)stall(q,[h.name,h.age,qualityOf(h)+suits(h.hand)])}
 // Winter for the three. Nattergal goes on for two or three seasons and shows
 // his age. Halvard stops at fifty-eight and keeps his place in the memory.
 function older(w:World,q:Rival,seed:number,season:number,taken:Set<string>){
@@ -288,6 +290,8 @@ const quiet=6.08,stride=[quiet,quiet*1.047,quiet*.955]
 // What everybody gains or loses at this height against the clock, before anyone is
 // quicker than another. `push` as in railOf.
 export const gainOf=(push:number,tall:number)=>(push===1?clock.off:clock.speed)-clock.high*clamp((tall-120)/40,0,1.2)
+// What the quickest have over the slowest at this height.
+export const swingOf=(tall:number)=>clock.swift+clock.small*clamp(Math.min((tall-120)/10,(150-tall)/10),0,1)
 export const ability=(q:Rival,h:Mount,grass:boolean,big:boolean)=>clamp((.6*q.s+.4*h[2]+.55*q.f+(grass?.3:-.3)*q.g+(big?.35*q.k:0))/100,.05,1.02)
 const reach=(a:number)=>1.164+.402*a
 // Nobody gets faster than this over an even stride. It is a bend and no wall: up to `from`
@@ -310,7 +314,11 @@ export const rough={height:.0299,over:.126,always:.0285,haste:.65,tired:.6}
 // round a jump-off at 6.7 metres a second and seldom has a rail for it, half a metre more
 // than under the help of the club. So the quick ones are quicker than they were on 26 and
 // the slow ones slower: whoever is a beginner still beats some of them.
-export const clock={speed:-.07,off:-.05,swift:.24,high:.05,day:.035,dares:.3}
+// On 33 the club's helps ride the short way as well, and whoever rides well won half as much
+// again in the middle classes. `small` gives some of that back around 1.30 and 1.40 m, and
+// mostly to the quick ones of a field. The first month stays as it is: a beginner wins
+// there now and then, and whoever wins often is offered stronger others.
+export const clock={speed:-.07,off:-.05,swift:.24,small:.05,high:.05,day:.035,dares:.3}
 // Across the country the strength of a field is how often a horse stops and how far from the
 // time allowed its rider comes home, before it or after it. Both follow the rails of the ring
 // from a distance: at 100 they are as they were, at 0 there are 1.8 times the stops.
@@ -336,7 +344,7 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  if(field)time=c.limit*(1+(afield.late-.12*swift+bell(r)*afield.day)*wild.miss)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
  else{
-  time=c.len/(v*(1+eased(gainOf(push,t.tall)+clock.swift*swift+clock.day*dare)))
+  time=c.len/(v*(1+eased(gainOf(push,t.tall)+swingOf(t.tall)*swift+clock.day*dare)))
   // Whoever is slow is still in time, as long as nothing goes wrong.
   const near=c.limit*.93,room=c.limit*.055;if(time>near)time=near+room*(1-Math.exp((near-time)/room))
   time+=stops*9

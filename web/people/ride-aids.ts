@@ -16,6 +16,7 @@
 //  on the neck still folded when the forefeet land: he props himself on both hands
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
+import {shapeAt} from './ride-shape'
 const {sin,cos,max,min,PI}=Math,dt=1/120
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((t-up)/down)
@@ -29,7 +30,10 @@ const springs={
  left:[34,.95],right:[34,.95],                  // what each hand holds
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
  perch:[7.5,.9],                                // up in the stirrups or down in the saddle, a third for each notch
- early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8] // what goes wrong at a fence
+ early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8], // what goes wrong at a fence
+ // What he does by himself, see ride-shape.ts. Every small correction of the hand stays out of it. Forward the shoulders go
+ // first and the hips come after them, down it is the other way round, and nobody stops dead where he wants to be.
+ room:[7.2,.60],leans:[9.5,.70],waits:[12,.72],grows:[8,.60],into:[4.8,.75]
 } as const
 type Part=keyof typeof springs
 const parts=Object.keys(springs) as Part[]
@@ -85,7 +89,8 @@ export function trackAids(a:number[],s:Float32Array){
   // The push goes through him before the riding has counted it as a mistake. But whoever answers it
   // a sixth of a second later is right, and so he is let off as soon as his weight begins to go.
   behind:body?a[LATE]*(air?1:.8):air?clip(1.9*max(0,.8*ramp(x,.11,.32)-max(0,weight)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
-  prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0)
+  prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0),
+  ...shapeAt(s,a[SINCE],a[SPRINGS+2*parts.indexOf('into')])
  }
  parts.forEach((k,i)=>{
   const [quick,damped]=springs[k],p=SPRINGS+2*i

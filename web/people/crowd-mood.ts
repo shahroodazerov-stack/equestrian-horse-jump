@@ -48,7 +48,7 @@ export type Told={events:readonly RideEvent[],version?:number,saluted?:boolean,a
 // already, less than 0 while the names are called, `greeted` how long ago he waved to the stand on it, and
 // `quiet` is the hymn: whoever stands stays on their feet, and no hand moves. `wins` are the seconds
 // at which he begins to call the winner, and has said the name.
-export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,bows?:number,quiet?:boolean,lap?:number,greeted?:number,wins?:readonly [number,number]}
+export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,bows?:number,quiet?:boolean,lap?:number,claps?:number,greeted?:number,wins?:readonly [number,number]}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
 // Nobody gets up as one: it takes so many seconds at least until the last is on their feet.
@@ -83,7 +83,8 @@ const few=.22
 // it, so they get up while it comes to that: a few at first, then more and more, and with the winner's
 // name all of them are on their feet. Where nobody calls a winner they get up for the salute. Then they clap
 // in time through the lap of honour. The music of it (web/music/times.json) says when.
-export const prizes={salute:8.4,lap:13,beat:1.7375/4}
+// `meets` is where in a beat the hands of a figure come together.
+export const prizes={salute:8.4,lap:13,beat:1.7375/4,meets:.62}
 // The wave goes round in twelve seconds, and each of them is on their feet for about one. crowd.ts has the same.
 export const olaPace=1/12
 export const inTheWave=(ola:number,g:{x:number,z:number,phase:number})=>{
@@ -129,12 +130,14 @@ export function feel(course:Course|undefined){
     const [calls,name]=scene.wins??[Infinity,prizes.salute+.3],from=min(name,max(.9,calls-6))
     m.rose=t-name;m.lead=name-from;if(scene.wins)m.spread=max(gather,calls+1.5-from)
     m.claps=scene.quiet?.001:.72+.24*ease((m.rose-.1)/2);m.stands=.46+.51*stake
-    m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55
+    // The hands one sees meet when one hears them (`claps`), and the first of them with the first.
+    const heard=scene.claps,on=heard===undefined?lap:heard*prizes.beat
+    m.beat=scene.quiet?0:ease(on/1.7);m.time=max(0,heard===undefined?lap/prizes.beat:heard+prizes.meets);m.hush=scene.quiet?.95:.55
     // For the lap they sit down again, and get up where he comes past (hails in crowd-acting.ts). In Mexico
     // and Rio a wave goes round as well. Only in Aachen all stay on their feet, to say goodbye.
     if(!scene.quiet&&!farewell&&lap>0)m.sits=lap
     if(rolls&&!scene.quiet&&lap>1.5)m.ola=(lap-1.5)*olaPace
-    m.waves={x:s[1],z:-s[2],dx:sin(s[3]),dz:-cos(s[3]),age:scene.greeted??Infinity,power:m.beat};return m
+    m.waves={x:s[1],z:-s[2],dx:sin(s[3]),dz:-cos(s[3]),age:scene.greeted??Infinity,power:scene.quiet?0:ease(lap/1.7)};return m
    }
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0

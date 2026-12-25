@@ -10,7 +10,7 @@ import {Happens} from '../../content/ride-events'
 import {empty} from '../../web/sim'
 
 // The good rider of today never loses the canter by himself, so he is made to.
-const run=ridden({rider:'good',seed:1,site:5,tall:160,drops:7}),s=run.s,times:{tick:number,what:string}[]=[]
+const run=ridden({rider:'good',seed:2,site:5,tall:160,drops:7}),s=run.s,times:{tick:number,what:string}[]=[]
 let gait=0,wish=0,flow=0,faults=0,fence=0,found=0
 run.seek(0)
 for(let t=1;t<run.rec.ticks;t++){

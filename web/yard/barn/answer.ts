@@ -5,7 +5,9 @@
 // the first, the longer his lip. Whoever stops there is looked at and pushed with the nose.
 // At the other he goes tight, lifts a foot and steps out of your hand, and comes back to it
 // when it waits. Long quiet strokes bring his head down one step at a time, until he blows
-// out. No screen is needed for any of it.
+// out. And whoever simply brushes him well for a few seconds sees that he likes it: the lid sinks, the
+// lower lip hangs, he shifts his weight. When it stops he waits a moment, wakes and looks round.
+// No screen is needed for any of it.
 import {clip,mix} from '../../mesh'
 import {chance} from '../loose'
 import type {Manner,Region} from '../hands'
@@ -24,7 +26,8 @@ const feel={
  region:.30,                   // so much of it anywhere in that part of him
  rough:.42,                    // metres a second over the ticklish place that are too fast
  stays:.70,                    // seconds he waits for the next stroke
- long:.26,slow:.95,            // metres and metres a second of a stroke that quiets him
+ long:.24,slow:1.45,           // metres and metres a second of a stroke that quiets him
+ well:[2.2,1.1,1.5],           // seconds of good brushing until he is far away, seconds he waits after it, and seconds from one stroke to the next that are still the same work
  steps:4                       // so many of them until the head is down
 }
 export type Felt={on:boolean,down:boolean,x:number,y:number,region?:Region,speed:number,lay:number}
@@ -33,7 +36,7 @@ export function answer(m:Manner,seed:number){
  const at=(r:Region,n:number)=>{const all=places[r];return all[Math.floor(chance(n,seed)*all.length)]},itch=at(m.itch,71),tickle=at(m.tickle,83),far=mix(.22,.36,m.lively),quick=mix(.15,.07,m.lively),asks=m.greed>.62?3:m.greed>.35?2:1
  const s={
   t:0,since:9,off:9,x:9,y:9,
-  ear:0,eye:0,bliss:0,there:0,warm:0,ask:-1,come:0,nudge:0,sore:0,raw:0,flinch:0,foot:0,swish:-1,gone:0,going:0,wait:0,low:0,lows:0,rubs:0,len:0,time:0,kind:0,px:9,py:9,dx:0,dy:0,blow:-1,sigh:0,melt:0,shiver:0,blows:0,tries:0
+  ear:0,eye:0,bliss:0,there:0,warm:0,ask:-1,come:0,nudge:0,sore:0,raw:0,flinch:0,foot:0,swish:-1,gone:0,going:0,wait:0,low:0,lows:0,rubs:0,len:0,time:0,kind:0,px:9,py:9,dx:0,dy:0,blow:-1,sigh:0,melt:0,well:0,good:0,idle:9,wake:-1,look:0,lull:0,shiver:0,blows:0,tries:0
  }
  return {
   itch,tickle,far,get state(){return s},
@@ -79,6 +82,16 @@ export function answer(m:Manner,seed:number){
    s.px=f.x;s.py=f.y
    if(s.sore>.3)s.lows=max(0,s.lows-dt*3);else if(s.off>2.5)s.lows=max(0,s.lows-dt*.14)
    s.low=go(s.low,min(1,(s.lows+running)/feel.steps),2.6,.9)
+   // --- brushed well: with the hair, neither hasty nor where it tickles. It counts from stroke to stroke, for the brush is lifted
+   // between them. The lid goes first, then the head, and it is a while until he comes back from there.
+   const fine=rubs&&s.sore<.15&&f.lay>-.25&&f.speed<2.4;s.idle=fine?0:s.idle+dt
+   s.good=s.sore>.3?0:s.idle<.45?min(1.6,s.good+dt/feel.well[0]):s.idle>feel.well[1]?max(0,s.good-dt/.6):s.good
+   if(s.good>.75&&s.wake>=0)s.wake=-1
+   if(s.wake<0&&s.well>.55&&s.idle>feel.well[1]&&s.ask<0&&s.sore<.2)s.wake=0
+   if(s.wake>=0){s.wake+=dt;if(s.wake>4.2)s.wake=-1}
+   s.well=go(s.well,s.wake>=0||s.sore>.3?0:soft((s.good-.30)/.70),1.25,s.sore>.3?6:3.4);s.look=s.wake<0?0:bump(s.wake,.25,.75,1.7,1.1)
+   // In the middle of it he lets out a long breath, and again every now and then.
+   s.lull=s.well>.8?s.lull+dt:max(0,s.lull-dt*4);if(s.lull>1.1&&s.blow<0){s.blow=0;s.blows++;s.lull=-7}
    if(s.blow>=0){s.blow+=dt;if(s.blow>6)s.blow=-1}
    s.sigh=s.blow<0?0:bump(s.blow,0,.85,.12,1.1)
    // His head in your hand: he puts it there.
@@ -96,8 +109,10 @@ export function answer(m:Manner,seed:number){
   },
   // The way his face is made up, besides what the pose does.
   lip(){
-   const t=s.t,b=s.bliss,work=soft(b*1.7)*(1-.8*s.come),chews=s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7):0,hangs=s.low*(1-s.sore)
-   return [work*(.62*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(2.15+.55*sin(2*PI*1.9*t+.8))+.55*s.nudge+.12*s.come,work*(.30+.30*sin(2*PI*2.3*t+2)),-.45*work+.25*s.nudge+.35*hangs*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
+   const t=s.t,b=s.bliss,work=soft(b*1.7)*(1-.8*s.come),chews=s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7)*(1-.8*s.well):0,hangs=max(.4*s.low,s.well*(1-.7*work))*(1-s.sore)
+   // The lower lip hangs of its own weight, and every now and then it trembles.
+   const shakes=.16*sin(2*PI*5.7*t)*soft(1.6*sin(2*PI*.31*t+seed)-.2)+.05*sin(2*PI*.8*t)
+   return [work*(.62*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(2.15+.55*sin(2*PI*1.9*t+.8))+.55*s.nudge+.12*s.come,work*(.30+.30*sin(2*PI*2.3*t+2)),-.45*work+.25*s.nudge+hangs*(.92+shakes)*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
   },
   get chews(){return s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7):0}
  }

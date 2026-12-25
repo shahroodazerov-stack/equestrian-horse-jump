@@ -11,6 +11,7 @@ import type {Ride} from '../vault'
 import {account,type Account} from './account'
 import {lostWords,meaning,type Lost,type Row,type Standing} from './finish-words'
 import {practised} from './offer'
+import {posts,toldOf} from '../show/both/lead'
 import {splitsIn,splitsOf} from './splits'
 import {speak,type Said} from './trainer'
 import {testWords} from './test-words'
@@ -29,15 +30,14 @@ function rival(at:Standing|undefined):{me:Row,other:Row,first:boolean}|undefined
  const same=at!.rows.filter(r=>!r.you&&r.place&&r.faults===me.faults&&!!r.off===!!me.off&&r.time!==undefined&&r.time<me.time!).sort((a,b)=>b.time!-a.time!),lead=same.find(r=>at!.beside?r.name===at!.beside:r.place===1),other=lead??same[0]
  return other&&{me,other,first:other.place===1}
 }
-// From which fence to which one the most time went.
+// From which fence to which one the most time went. After a replay with both horses in the picture
+// it is the stretch that was seen there.
 function lost(q:Sheet,time:number,name:string):Lost|undefined{
- const theirs=splitsOf(q.ride.c,{name,time}),mine=splitsIn(q.ride);let best:Lost|undefined
+ const theirs=posts(q.ride.c,{name,time})??splitsOf(q.ride.c,{name,time}),mine=splitsIn(q.ride),told=toldOf(q.ride)
  if(!mine.length||mine.length!==theirs.length)return
- mine.forEach((p,i)=>{
-  const seconds=p.section-theirs[i].section,to=p.num===Infinity?'F':String(p.num)
-  if(!best||seconds>best.seconds)best={from:i?String(mine[i-1].num):'S',to,seconds,turn:!!q.account.jumps.find(j=>j.index===p.gate)?.turn}
- })
- return best
+ const all=mine.map((p,i):Lost=>({from:i?String(mine[i-1].num):'S',to:p.num===Infinity?'F':String(p.num),seconds:p.section-theirs[i].section,turn:!!q.account.jumps.find(j=>j.index===p.gate)?.turn}))
+ const seen=told&&all.find(l=>l.to===String(told.to));if(seen)return {...seen,seconds:told.seconds}
+ return all.reduce((a,b)=>b.seconds>a.seconds?b:a)
 }
 export function sentence(q:Sheet,at?:Standing):Said|undefined{
  if(q.said)return q.said
