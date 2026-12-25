@@ -126,9 +126,11 @@ function turn(){
   over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside);words=unseen(words,ended)}
+  // After the salute of a dressage test the marks come up by themselves, and he talks on.
+  if(page==='bow'&&app.screen==='results')page='results'
   const at=ended+(performance.now()-over)*.12;captions.step(words,at);speaker.step(words,at)
  }else speaker.stop()
- if(!riding&&!(over&&app.screen===page&&performance.now()-over<9000)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
+ if(!riding&&!(over&&app.screen===page&&performance.now()-over<10500)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
  requestAnimationFrame(turn)
 }
 // Somebody went on to the page before the fence was shown again. Nobody talks over a picture
