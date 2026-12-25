@@ -55,8 +55,12 @@ export async function fixed(set:Stage){
  // What he answers to. act=itch scratches the place he likes from from_ to stop, waits with the
  // hand on him and goes on at again. act=tickle rubs hard where it tickles until stop. act=long
  // are quiet strokes down the neck. act=face strokes his cheek, act=touch only lays the hand on.
+ // act=lanes are n= strokes as a player makes them, one beside the other from from_ on, .8 s each; then the
+ // brush waits where it is, or is gone with off=1. set=1 draws them all over again with the body brush.
+ const beside=[[.98,1.82,.60,1.46],[.88,1.90,.48,1.60],[1.00,1.66,.66,1.28],[.70,1.40,.42,1.05],[.56,1.62,.14,1.44],[.40,1.40,.20,1.02],[.20,1.50,-.30,1.42],[.18,1.32,-.32,1.24],[.16,1.15,-.34,1.08]]
  const acts=(g:Groom,f:Fields,t:number)=>{
   const {itchAt:i,tickleAt:k}=g.state,a=Number(f.from_??1),b=Number(f.stop??99),c=Number(f.again??99),works=t>a&&(t<b||t>c),z=-.22
+  if(f.act==='lanes'){const n=Number(f.n??1),k=Math.max(0,Math.min(n-1,Math.floor((t-a)/.8))),u=clamp(((t-a)/.8-k)/.70),[x0,y0,x1,y1]=f.lane?f.lane.split(',').map(Number):beside[k%beside.length];return {p:V(x0+(x1-x0)*u,y0+(y1-y0)*u,z),down:t>a&&u>0&&u<1&&(t-a)/.8<n,on:!(f.off==='1'&&t>a+.8*n)}}
   if(f.act==='itch'){const s=works?Math.sin((t-a)*2*Math.PI*1.9):0;return {p:V(i[0]-.055*s,i[1]-.014*s,z),down:t>a}}
   if(f.act==='tickle'){const s=works?Math.sin((t-a)*2*Math.PI*1.7):0;return {p:V(k[0]-.10*s,k[1]-.02*s,z),down:works}}
   if(f.act==='touch'){const at=(f.at??'.70,1.55').split(',').map(Number);return {p:V(at[0],at[1],z),down:works}}
@@ -70,8 +74,10 @@ export async function fixed(set:Stage){
    // The light of the game: hour= and wet= as in the yard, light=game without what grooming makes of it.
    {const d=daylight({at:Number(f.hour??10.5),wet:Number(f.wet??0)},Number(f.week??20));set.shine(f.light==='game'?d:workday(d));if(f.light!=='game')worklight(set,d)}
    let clock=0
+   // done=dandy or done=body: the whole of this side has been gone over with it before you look.
+   for(const tool of (f.done??'').split('+').filter(Boolean))for(let y=.70;y<2.05;y+=.055)for(let x=1.15;x>-1;x-=.02)for(const z of [-.2,.2])g.coat.stroke(V(x,y,z),tool as never,2,1,{x:-1,y:-.2})
    return t=>{
-    while(clock<t-1e-4){const q=f.act&&clock>0?acts(g,f,clock):strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0){if(f.side==='right')g.cross();g.step(1/60,hand,wide(),9)}if(f.side==='right')q.p.z=-q.p.z;const rests=f.act&&(clock>Number(f.stop??99)&&clock<Number(f.again??99)),[x,y]=rests?[hand.x,hand.y]:g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p).map((v,i)=>v-(i?g.state.slip.y:g.state.slip.x));if(f.pad){const far=Math.hypot(x-hand.x,y-hand.y),go=Math.min(1,.0217/Math.max(far,1e-6));hand.x=clamp11(hand.x+(x-hand.x)*go);hand.y=clamp11(hand.y+(y-hand.y)*go)}else{hand.x=clamp11(x);hand.y=clamp11(y)}hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
+    while(clock<t-1e-4){const q=f.act&&clock>0?acts(g,f,clock):strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0){if(f.side==='right')g.cross();g.step(1/60,hand,wide(),9)}if(f.side==='right')q.p.z=-q.p.z;const rests=f.act&&(clock>Number(f.stop??99)&&clock<Number(f.again??99)),[x,y]=rests?[hand.x,hand.y]:g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p).map((v,i)=>v-(i?g.state.slip.y:g.state.slip.x));if(f.pad){const far=Math.hypot(x-hand.x,y-hand.y),go=Math.min(1,.0217/Math.max(far,1e-6));hand.x=clamp11(hand.x+(x-hand.x)*go);hand.y=clamp11(hand.y+(y-hand.y)*go)}else{hand.x=clamp11(x);hand.y=clamp11(y)}hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;hand.on=(q as {on?:boolean}).on??true;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
     // find=x,y says which place of the standing body is at a point of the picture.
     if(f.find){const [x,y]=f.find.split(',').map(Number);let best=9,o:number[]=[];for(let i=-95;i<140;i+=2)for(let j=20;j<210;j+=2)for(const z of [-.08,-.14,-.2,-.26]){const q=g.screen(V(i/100,j/100,z)),d=Math.hypot(q[0]-x,q[1]-y);if(d<best){best=d;o=[i/100,j/100,z]}}console.log('find',f.find,o.join(),best.toFixed(3))}
     if(f.log)console.log(JSON.stringify([{...hand},g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
@@ -85,6 +91,8 @@ export async function fixed(set:Stage){
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
     // zoom=left goes near the left hand, turn= so many degrees round it.
     if(f.zoom==='left'){const o=g.hand.other,at=o.held.clone(),out=g.lens.from.clone().sub(at).normalize().applyAxisAngle(V(0,1,0),Number(f.turn??0)*Math.PI/180);return {from:at.clone().addScaledVector(out,Number(f.far??.55)),to:at,fov:34,open:.002,bright:1.3}}
+    // zoom=eye goes near his eye, on the line on which one sees it.
+    if(f.zoom==='eye'){const at=V(1.225,1.835,-.10).applyMatrix4(g.face()),out=g.lens.from.clone().sub(at).normalize();return {from:at.clone().addScaledVector(out,Number(f.far??.55)),to:at,fov:30,open:.002,bright:1.3}}
     // zoom=lips goes near his mouth, on the line on which one sees it.
     if(f.zoom){const at=g.lips(),out=g.lens.from.clone().sub(at).normalize();return {from:at.clone().addScaledVector(out,Number(f.far??.75)),to:at,fov:30,open:.002,bright:1.3}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}

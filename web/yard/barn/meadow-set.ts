@@ -26,7 +26,7 @@ import {sets,type Hour} from './hour'
 import {coldOf,kindOf,type Kind} from './outdoors'
 import {herbs} from './meadow-herbs'
 import {mist} from './meadow-mist'
-import {winterWood} from './winter-wood'
+import {winterOaks,winterWood} from './winter-wood'
 import {meadowRain} from './meadow-rain'
 import {furniture} from './meadow-fence'
 import {field} from './meadow-plan'
@@ -99,6 +99,7 @@ export function backdrop(img:HTMLImageElement|HTMLCanvasElement|undefined,o:Outs
     float w=1.-exp(-pow(haze*farOf(a,el)*1.15,1.2)-.10*smoothstep(150.,430.,farOf(a,el)));// Over the grass it lies thicker. Not to one height, as if somebody had drawn a line: it stands up in places and goes in between the trunks.
     float lies_=el+2.2*(bn_(vec2(uv.x*46.,el*.35))-.5)+1.1*(bn_(vec2(uv.x*171.,el*.9+7.))-.5);w=max(w,(1.-exp(-haze*130.))*(.55+.45*deep_)*smoothstep(3.0,-.8,lies_));
     // Air has the colour of the light that falls through it: gold towards the sun, and blue and thinner away from it.
+    w*=1.-.42*bare_mw*smoothstep(.2,1.6,el);
     float to_=.5+.5*dot(normalize(d.xz),normalize(sun.xz));vec3 here_=mix(dot(air,vec3(.3,.6,.1))*vec3(.80,.97,1.26),air,mix(.35,1.,smoothstep(.35,1.,to_)));
     c=mix(c,here_*(1.+.9*rim)*mix(.86,1.,to_),w*mix(.80,1.,to_));
     gl_FragColor=vec4(c,smoothstep(.05,.85,s.a)*smoothstep(-4.,-3.2,el));
@@ -177,8 +178,9 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  if(o.kind==='winter')air.multiplyScalar(.70)
  world.fog=new T.FogExp2(air,rig.haze);const bare=o.cold>.5,behind=backdrop(bare?winterWood(wood):wood,o,air,low,bare);if(!bare)closed(behind.material as T.ShaderMaterial);world.add(dome,behind)
  // Leaves and the wet: in June it is green to the ground, in January it is short and pale.
- // On a clear January morning there is hoar frost on every blade, thickest in the hollows and on what stands up.
- const pale=o.cold,rime=o.wet>.2?0:clip((pale-.55)/.35)*(o.kind==='winter'||o.kind==='dawn'?1:.7),b={rich:blend(blend(0x5f8733,0x7d7b45,pale*.85),0xa3aba4,rime*.55),pale:blend(blend(0x96a04e,0xa39562,pale*.9),0xccd2cf,rime*.62),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
+ // On a clear January morning there is hoar frost on every blade, thickest in the hollows and on what stands up. By noon the sun has
+ // taken it, and only a breath is left.
+ const pale=o.cold,rime=o.wet>.2?0:clip((pale-.55)/.35)*(o.kind==='winter'||o.kind==='dawn'?1:.7)*mix(.10,1,smooth(12,9.6,hour.at)),b={rich:blend(blend(0x5f8733,0x7d7b45,pale*.85),0xa3aba4,rime*.55),pale:blend(blend(0x96a04e,0xa39562,pale*.9),0xccd2cf,rime*.62),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[mix(.088,.215,rime),mix(.146,.232,rime),mix(.038,.205,rime)],ripe:[mix(.15,.46,rime),mix(.17,.48,rime),mix(.062,.47,rime)]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
  const relief=lie(b,field.trees,o.sun,plot),ground=(x:number,z:number)=>relief.height(x,-z)
  const root=new T.Group();root.name='Field';world.add(root)
@@ -189,7 +191,8 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,0,clip(pale*1.6)),fall:0,wide:.0060,sparse:.60,straw:[mix(.47,.62,rime),mix(.38,.60,rime),mix(.20,.52,rime)],head:[mix(.36,.60,rime),mix(.29,.59,rime),mix(.17,.54,rime)]}
  const hoofs:Impression[]=[],blades=standing(root,relief,hoofs,low,o.sun)
  for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'yard-'+key+(pale>.6)+pale.toFixed(2)+rime.toFixed(2)}
- const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})      // oaks keep their brown leaves until spring
+ const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),// In January nothing hangs on them: the oaks of the first snow stand there, without its snow.
+ wave=bare?winterOaks(root,plan,low,rime):forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})
 
  const built=furniture(root,ground,skins(),low),plants=herbs(root,ground,(x,z)=>plot&&outOf(plot,x,z)<1?0:relief.near(x,-z),o,low,seed),fogs=o.mist>.05?mist(root,ground,air,o,clock,low):undefined;if(o.wet>.3&&o.cold<.8)meadowRain(root,air,o.wet,clock,low)
  // --- light

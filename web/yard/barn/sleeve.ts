@@ -39,8 +39,8 @@ function wool(){
  `,'','normal=bend(normal,-vViewPosition,at,lean_*.80);',lit_)
 }
 function quilt(){
- // Waxed cotton stitched in diamonds over wadding. It creases along the seams.
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.72,sheen:.4,sheenRoughness:.5,sheenColor:new T.Color(.05,.05,.045)})
+ // Brushed cotton stitched in diamonds over thin wadding. It lies soft and flat, creases a little along the seams, and does not shine.
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.90,specularIntensity:.38,sheen:.5,sheenRoughness:.7,sheenColor:new T.Color(.05,.05,.045)})
  return dress(m,'yard-quilt',{tile:{value:weave('twill')},...by_},`${byPars}uniform sampler2D tile;vec2 lean_;float seam_;${hash}`,`
   // The cuff is knitted: ribs that hold the sleeve where it was pushed to.
   float hem_=smoothstep(.42,.58,trim.g);vec2 q_=vec2(at.x+at.y,at.x-at.y)/.066;vec2 f_=abs(fract(q_)-.5);float near_=.5-max(f_.x,f_.y);
@@ -48,11 +48,11 @@ function quilt(){
   vec2 along_=vec2(f_.x>f_.y?q_.y:q_.x)*13.;float thread_=smoothstep(.017+w_*.6,.004,near_)*smoothstep(.30,.42,fract(along_.x))*smoothstep(1.,.90,fract(along_.x))*(1.-hem_);
   float worn_=hn_(at*vec2(30.,21.))*.6+hn_(at*vec2(110.,85.))*.4,see_=1.-smoothstep(.2,.8,length(fwidth(at*900.)));
   vec3 t_=texture2D(tile,at*9.).rgb;lean_=(t_.xy*2.-1.)*.55;
-  vec2 puck_=vec2(hn_(at*vec2(260.,260.))-.5,hn_(at*vec2(260.,260.)+7.)-.5)*smoothstep(.20,.02,near_)*(1.-hem_);lean_+=puck_*.8*see_;
+  vec2 puck_=vec2(hn_(at*vec2(260.,260.))-.5,hn_(at*vec2(260.,260.)+7.)-.5)*smoothstep(.20,.02,near_)*(1.-hem_);lean_+=puck_*.55*see_;
   // The wadding falls away to the seam on both sides, and the thread draws short creases into the cloth that run out from it.
   vec2 own_=sign(fract(q_)-.5)*(f_.x>f_.y?vec2(1.,0.):vec2(0.,1.)),across_=vec2(own_.x+own_.y,own_.x-own_.y)*.7071,by2_=vec2(-across_.y,across_.x);
   float draw_=hn_(vec2(along_.x*.9,floor(near_*3.)+3.)),crease_=sin(along_.x*3.1416+5.*draw_)*smoothstep(.21+.10*draw_,.02,near_);
-  lean_+=(across_*.95*smoothstep(.13,.012,near_)+by2_*.62*crease_)*(1.-hem_)*(1.-smoothstep(.02,.10,w_));
+  lean_+=(across_*.62*smoothstep(.11,.010,near_)+by2_*.40*crease_)*(1.-hem_)*(1.-smoothstep(.02,.10,w_));
   float rib_=.5+.5*cos(at.x*1751.7),ribs_=1.-smoothstep(.25,.7,fwidth(at.x*278.8));lean_=mix(lean_,vec2(sin(at.x*1751.7)*1.05*ribs_,.18*sin(at.y*2600.)*see_),hem_);
   diffuseColor.rgb=mix(vec3(.036,.047,.047),vec3(.062,.074,.068),worn_)*(1.-.72*seam_)*(1.-.16*max(0.,crease_))*(.9+.2*t_.b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.118,.100),thread_*.75);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.038,.038)*(.8+.4*worn_)*(.42+.80*mix(.6,rib_,ribs_)),hem_);diffuseColor.rgb*=(1.+.5*trim.a)*mix(.20,1.12,smoothstep(.08,.92,trim.b));
@@ -194,8 +194,9 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1,up=0){
      if(cloth==='quilt'&&h<.18){const q=i*(ring+1)+j,c_=C4[4*q+1],l=Math.hypot(y,z)+1e-6,k=(mix(l,min(l,max(.029,least)+(i===0?-.002:.0035)),c_)+roll[q]*(1-c_))/l;y*=k;z*=k}
      // Whatever looks down hangs a little lower.
      const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
+     // Even deep in a fold of the elbow some light goes from wool to wool. Without it the crook was a black cut.
      const v=3*(i*(ring+1)+j);P3[v]=o.x+d.x*x+N.x*y+B.x*z;P3[v+1]=o.y+d.y*x+N.y*y+B.y*z;P3[v+2]=o.z+d.z*x+N.z*y+B.z*z
-     const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
+     const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:cloth==='quilt'?mix(A[c+3],Z[c+3],w):.32+.68*mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
     }
    }
    // A dent with a soft rim, and creases that run towards it like the spokes of a wheel. It comes at

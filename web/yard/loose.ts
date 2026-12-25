@@ -339,7 +339,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  }
  // --- the face
  const chew=w.chew??0,grind=.5+.5*sin(2*pi*1.35*t),lip=w.lip??0
- const jaw=clip(.012+.016*max(0,drift(t*1.7,who.seed+12))+chew*(.030+.085*grind)+(w.open??0)*limits.jaw+.02*lip,0,limits.jaw)
+ const jaw=clip(.012+.016*max(0,drift(t*1.7,who.seed+12))+chew*(.020+.042*grind)+(w.open??0)*limits.jaw+.02*lip,0,limits.jaw)
  const heads=[-1,1].map(s=>{
   const k=s<0?0:1,sound=w.hark?.[k],pin=w.pin??0
   // 0 opens to the front, 1 to the side, 2 behind.
@@ -391,6 +391,13 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
  const sight=eyes(head,skeleton,fit_,low,undefined,lashOf(look.coat))
+ // The door that is mirrored in his eye was a white square with corners, over the middle of the globe. It is a small soft light high
+ // up under the lashes now, and when the lid comes down it goes with it. Written over four lines of web/eyes.ts.
+ const lidded={value:0};{const m=sight[0].ball.material as T.Material,was=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
+  m.onBeforeCompile=(s,r)=>{was(s,r);s.uniforms.lidded_=lidded;s.fragmentShader='uniform float lidded_;\n'+s.fragmentShader
+   .replace(/float open_=smoothstep\([^;]*;/,'float open_=exp(-pow(length(vec2((a_-.05*e_)/(.17+soft_),(e_-.36)/(.17+up_))),3.));')
+   .replace('+.030*tear*doorGlow);','+.030*tear*doorGlow);\n    {float under_=13.5-23.*lidded_-q.y;clearcoatSpecularIndirect*=smoothstep(-1.,5.,under_);clearcoatSpecularDirect*=smoothstep(0.,6.,under_);}')}
+  m.customProgramCacheKey=()=>key()+'-lidded'}
  const {mane,set:setMane}=crest(root,horse,look,false,false,low,look.mane==='long'?4000:5600)
  // A lamp or an open door is much nearer here than the sky over a ring. Black hair gave so much of it back that a bay had a silver mane.
  const dyed=new T.Color(coat(look.coat).hair.mane),black=dyed.r*.3+dyed.g*.6+dyed.b*.1<.03
@@ -437,7 +444,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  let hot=0 // how warm he is under his coat, 0 to 1
  function pose(t:number,w:Wish={}){
   // Whose lips can come apart (barn/feed.ts) keeps them together when he chews.
-  if(w.chew&&horse.userData.parted)w={...w,chew:w.chew*.42}
+  // All others have no lips of their own, and a jaw that goes as far as at the trough was a horse that laughs.
+  if(w.chew)w={...w,chew:w.chew*(horse.userData.parted?.76:.22)}
   const c=carriage(t,who,w,shape_)
   root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
   for(const [g,m] of [[head,c.head],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}
@@ -447,7 +455,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   if(c.lip>0)nostrils.forEach((b,k)=>{b.matrix.multiply(m0.makeTranslation(.010*c.lip+.0022*c.lip*sin(31*t+k),-.016*c.lip+.0030*c.lip*sin(37*t+2*k),0))})
   reshape(c)
   hangs(part.get('NeckRoot')!,part.get('Spine')!.matrix,landing.map(([k,w])=>[extra[k].matrix,w]))   // WITHERS
-  state.set(c.life.breath,hot,0)
+  state.set(c.life.breath,hot,0);lidded.value=c.life.blink
   inverse.copy(c.trunk).invert()
   for(const k of [0,2]){for(let j=0;j<3;j++)rear[j].copy(c.points[k][j+1]).applyMatrix4(inverse);rear[3].copy(c.points[k][4]).applyMatrix4(inverse);tail.leg(k/2,rear)}
   // The pupil stays level with the ground however the head is held.
