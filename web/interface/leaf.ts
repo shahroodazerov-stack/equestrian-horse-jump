@@ -46,6 +46,7 @@ function ridden(r:Ride):Told{
 }
 // Lines without a course of their own, by the page and what they do.
 const alone:Record<string,()=>Told>={
+ four:()=>({says:tr`The last four ride each other’s horses. The faults of the four rounds are added.`,facts:[[tr`Rounds`,'4'],[tr`Riders`,'4']],picture:'5'}),
  field:()=>({says:tr`Ten questions from the eight courses.`,picture:pictureOf(parts[3])}),
  first:()=>({says:tr`Reins, walk, canter and one jump.`,picture:'0'}),
  level:()=>({says:word(strength())+'.',facts:[[tr`Strength`,String(strength())]],picture:'1'}),

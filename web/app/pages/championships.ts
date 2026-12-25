@@ -23,7 +23,7 @@ import {resumable} from './home'
 export function selectProgram(){
  page('comp');const d=disciplines[app.disc],q=app.disk.session,name=q&&programs.find(p=>p.id===q.id)!.name
  const own:Line[]=!q?[]:q.ended?[{act:'standings',name:tr`Final standings`,note:name}]:[{act:'resume',name:tr`Continue`,note:[say(name!),resumable()].filter(Boolean).join(', ')}]
- listPage({title:tr`Championships`,tabs:tabs(disciplines.map(d=>d.title),app.disc,'disc',true),groups:[['',[...own,...d.programs.map(i=>({act:'program'+i,name:programs[i].name}))]],[tr`Single round`,d.courses.map((c,i)=>({act:'quick'+i,name:c.name}))]]})
+ listPage({title:tr`Championships`,tabs:tabs(disciplines.map(d=>d.title),app.disc,'disc',true),groups:[['',[...own,...d.programs.map(i=>({act:'program'+i,name:programs[i].name})),...(app.disc?[]:[{act:'four',name:tr`Four horses`}])]],[tr`Single round`,d.courses.map((c,i)=>({act:'quick'+i,name:c.name}))]]})
 }
 export function standings(q:Session){
  const ranked=order(q),p=ranked.find(a=>a.player)!,place=placeOf(q,ranked,p)

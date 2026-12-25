@@ -387,6 +387,13 @@ try{
   const two=await open(),away=async()=>{await two.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'));await two.keyboard.press('Escape');await act(two,'retire');await act(two,'retired');await two.waitForSelector('.after')}
   await visit(two,['else','duel','duel-ride']);await away();await act(two,'duel-next');await away()
   const board=await two.locator('.five li').allInnerTexts();assert.equal(board.length,2);assert.ok(board.every(t=>/RT/.test(t)&&!/undefined|false/.test(t)),board.join(' | '));assert.deepEqual(errors,[]);await two.context().close()
+  // The final on four horses: his own first, then the one of the next rider, and what he gives up counts as five fences.
+  const four=await open(),table=()=>four.locator('.swap tbody tr.me td').allInnerTexts();await visit(four,['else','comp','disc0','four'])
+  assert.equal(await four.locator('.swap tbody tr').count(),4);assert.equal((await table()).filter(t=>t==='Next').length,1);await act(four,'four-ride')
+  await four.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'));await four.keyboard.press('Escape');await act(four,'retire');await act(four,'retired');await four.waitForSelector('.after')
+  assert.match(await four.locator('.after .sum').innerText(),/20 faults/);assert.match(await four.locator('.after .primary').innerText(),/^ride (?!thalia)/i,'The next horse is not his own');await act(four,'four')
+  assert.equal((await table()).filter(t=>t==='RT').length,1);assert.equal((await table())[4],'20');await four.reload();await four.waitForSelector('.home');await visit(four,['else','comp','disc0','four']);assert.equal((await table())[4],'20','It is still there after a restart')
+  assert.deepEqual(errors,[]);await four.context().close()
  }
  if(!only||only==='pad'){
   // The same with a controller, through the first round.

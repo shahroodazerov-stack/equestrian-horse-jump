@@ -47,7 +47,7 @@ import {fetchPlace} from './curtain'
 import {nextShow} from './morning'
 import {crowned,takeSoon} from './taken'
 import {clockWords} from './clock-page'
-import {twoWords} from './duel-page'
+import {matchOf} from '../app/match'
 import {betterOver} from '../ride/better'
 import './stage.css'
 import './after.css'
@@ -124,7 +124,7 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
 const anew=(list:Offer[])=>{const o=list.find(q=>['start','again'].includes(q.act));return o&&o!==list[0]?`<button data-act="${o.act}" tabindex="-1"><i>${hint('retry')}</i>${o.text}</button>`:''}
 let last:object|undefined
 export function after(){
- const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:dueling()?twoWords():clocked()?clockWords():undefined,trail=!two&&!own&&!q.filed&&roaming()&&!practised(ride)?wildWords(q):undefined,at=two?two.at:trail?trail.at:standing(own)
+ const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:matchOf(c)?.words()??(clocked()?clockWords():undefined),trail=!two&&!own&&!q.filed&&roaming()&&!practised(ride)?wildWords(q):undefined,at=two?two.at:trail?trail.at:standing(own)
  const final=session?.reason==='Championship complete'?finalRank(session):0,mine=at?.rows.find(k=>k.you),place=at?.waiting||own?.title?0:final&&final<Infinity?final:mine?.place??0
  // Five tries at home with the trainer: how many were right, and what went wrong most.
  const home=tried(ride),atHome=home&&triesOf(c,home,ride.version>=ownBody)

@@ -20,6 +20,7 @@ import {twoRounds} from '../show'
 import {el} from '../ui'
 import {onRide} from '../app/ride/listen'
 import {clocked,dueling,entrant,entryName,mountOf} from '../app/format'
+import {matchOf} from '../app/match'
 import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
@@ -75,12 +76,13 @@ const wanted=()=>app.cfg.commentary&&inClass()
 // Where this round stands in its class. A class that is not known gets no words.
 function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
+ if(dueling()&&!matchOf(app.course)!.start)return
  const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
  if(app.course.land&&!app.round)return fromTrail(app.course,app.horse,you,rivals())
  if(app.round||inAthens(app.course))return fromProgram(app.course,app.horse,you,rivals(),app.round)
  const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
   // The first of two riders is not the last, and the short course stays open for the next try.
-  dueling()&&!app.duel!.turn||clocked()?1:0)
+  app.duel&&!app.duel.turn||clocked()?1:0)
  if(said&&clocked()){said.timed=true;const to=aim();if(to)said.beside={name:to.name,time:to.time}}
  // Two riders on one computer: the class is over when both of them have ridden.
  if(said&&app.duel){said.duo=app.duel.turn?2:1;said.start={pos:said.duo,of:2}}

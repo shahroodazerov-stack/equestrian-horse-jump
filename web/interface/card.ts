@@ -8,6 +8,7 @@ import {coat} from '../../content/coats'
 import * as K from '../career'
 import {lookOf} from '../wardrobe'
 import {clocked,colours,entrant,entryName,mountOf,ordinal,titleOf,townOf} from '../app/format'
+import {matchOf} from '../app/match'
 import {app} from '../app/state'
 import {lessonTitle} from '../coach'
 import {order,stagesOf} from '../competition'
@@ -27,7 +28,7 @@ function pair(){
   if(h&&h.name===name)return {horse:tr`${name}, ${say(K.sexes[h.sex])}, ${h.age}`,done:!h.rides?tr`First start.`:h.wins?tr`${counted(h.wins,'win')} in ${counted(h.rides,'start')}.`:h.clear?tr`${h.clear} clear in ${counted(h.rides,'start')}.`:''}
  }
  const best=c.entry?0:life?.places[c.id]??0
- return {horse:tr`${name}, ${small(say(coat(lookOf(mountOf(c,app.horse)).horse.coat).label))}`,done:best===1?tr`Won here.`:best?tr`Best here: ${ordinal(best)}.`:''}
+ return {horse:tr`${name}, ${small(say(coat(c.lent?.wears?.coat??lookOf(mountOf(c,app.horse)).horse.coat).label))}`,done:best===1?tr`Won here.`:best?tr`Best here: ${ordinal(best)}.`:''}
 }
 // Before the last round of a championship: who can still win it. A rail is what
 // a round can turn, so everybody within one of the lead still can.
@@ -53,7 +54,8 @@ const beaten=(q:Leader)=>(q.faults?q.faults+' / ':'')+watch(q.time,app.course.mo
 // course a rail is seconds.
 const rounds=()=>app.disk.rides.filter(r=>(r.c.circuit||r.c.entry)&&r.c.mode===0).length
 export function rule(){
- const c=app.course;if(c.mode&&c.mode!==3||c.home||rounds()>2)return ''
+ const c=app.course,own=matchOf(c)?.rule?.();if(own!==undefined)return own
+ if(c.mode&&c.mode!==3||c.home||rounds()>2)return ''
  return clocked()?app.ghost?'':tr`A rail down costs four seconds.`:tr`A rail down is four faults. The fewest faults win, then the clock.`
 }
 export function needs(){

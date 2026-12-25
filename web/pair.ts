@@ -108,8 +108,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
  // A career horse wears what its coat wears in the stable; its rider rides for the nation of the career.
- const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),atWork=!!field?.home||!!look?.work,shown=(look?undefined:coatFor(field))??own.horse,turnout=atWork?workHorse(shown):shown
- const kit:Dressed={...own.rider,...entry?{team:entry.team}:{},work:atWork},who=entry?.rider??own.who
+ const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),lent=look?undefined:field?.lent,up=lent?lookOf(lent.from):own,atWork=!!field?.home||!!look?.work,shown=(look?undefined:coatFor(field)??(lent&&{...own.horse,...lent.wears}))??own.horse,turnout=atWork?workHorse(shown):shown
+ const kit:Dressed={...up.rider,...entry?{team:entry.team}:{},work:atWork},who=entry?.rider??up.who
  // Its own body. Everything that lies on it goes through the same bend.
  const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=narrowed(fit_.bit),marks=marksFor(build_,mount),care=careOf(build_)
  const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks,care)

@@ -58,7 +58,7 @@ import {counting,todayDone} from '../../interface/today-page'
 import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
 import {atLiberty} from './free'
-import {ridden} from '../../interface/duel-page'
+import {matchOf} from '../match'
 import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page'
 import {afterwards} from '../../career/watch/page'
 import {guestIn} from '../../career/home/guest'
@@ -75,7 +75,7 @@ export function begin(again=false){
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen;input.fresh()
  const day=dayOf(app.course),version=ridingOn(app.course,day);if(day)app.tiredFrom=day.fatigue
- const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
+ const mount=day?.mount??app.course.lent?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  // Once more the same: the ride before, or the one that is still going on.
  const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
  // The jump-off again: the first round stands as it was.
@@ -220,9 +220,10 @@ export function endRide(retired=false){
  tell.end(app.lastResult,app.run)
  const r=app.lastResult.result
  if(app.run.from){app.earned=[];app.outcome=undefined;results();return}
- // The ride of two on one computer stands in no book of the player.
- if(dueling()){
-  app.earned=[];app.outcome=undefined;ridden(app.lastResult)
+ // The ride of two on one computer stands in no book of the player, nor does one in the final on four horses.
+ const here=matchOf(app.course)
+ if(here){
+  app.earned=[];app.outcome=undefined;here.ridden(app.lastResult)
   if(!retired&&rideAway())verdict();else results()
   return
  }
