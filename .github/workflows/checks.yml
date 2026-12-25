@@ -1,9 +1,10 @@
 # Runs on every pull request and every merge. Everything goes side by side, so
 # the answer is there in a few minutes. docs/threads.md says how to run the same
-# checks on your own machine.
+# checks on your own machine. A draft is not checked: mark it ready when it is.
 name: Checks
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   # Once a night every test runs, whatever has or has not changed.
@@ -19,6 +20,7 @@ env:
 jobs:
   tests:
     name: Tests ${{ matrix.part }}
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -55,6 +57,7 @@ jobs:
           key: passed-${{ github.event_name == 'pull_request' && format('pr{0}', github.event.number) || 'main' }}-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
   pages:
     name: Every page
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -65,6 +68,7 @@ jobs:
       - run: node tools/pages.mjs
   game:
     name: Packed game opens and a round begins
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
