@@ -65,7 +65,11 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   ground_.setAttribute('color',new T.BufferAttribute(tone,3));ground_.computeVertexNormals()}
  lane.position.copy(b.at(4.5,0,2)).setY(0);lane.receiveShadow=true;lane.visible=false;lane.name='Trodden earth';set.world.add(lane)
  // What falls off a barrow in the evening and is swept in the morning.
- for(const [x,z,k] of [[2.9,.35,.5],[4.3,-.75,.7],[5.6,.9,.45],[6.6,.1,.8],[1.5,1.9,.4],[3.7,2.6,.35]]){const q=thing('hay');q.position.copy(b.at(x,.012,z)).sub(lane.position);q.rotation.y=x*7;q.scale.set(k,.10,k*.8);q.traverse(m=>{m.castShadow=false});lane.add(q)}
+ const lost=new T.InstancedMesh(new T.BoxGeometry(.13,.0035,.0045),new T.MeshStandardMaterial({color:0xffffff,roughness:.85}),few?260:900);lost.frustumCulled=false;lane.add(lost)
+ {const r=rand(191),o=new T.Object3D(),c=new T.Color();for(let i=0;i<lost.count;i++){
+  // Most of it lies along the doors, the rest in the wake of the barrow.
+  const by=i%3?r():0,u=r(),x=by?1.2+6.6*u:4.85+.6*(u*7-1.6)-.8*(.15+.9*r()**2),z=by?1.1+1.5*sin(u*5)+(r()-.5)*1.1:-2+.8*(u*7-1.6)+.6*(.15+.9*r()**2)
+  o.position.copy(by?b.at(x,.024,z):b.root.localToWorld(V(x,.024,z))).sub(lane.position);o.rotation.set((r()-.5)*.2,r()*2*PI,(r()-.5)*.16);o.scale.set(.5+1.6*r()**2,1,1);o.updateMatrix();lost.setMatrixAt(i,o.matrix);const v=.4+.6*r();lost.setColorAt(i,c.setRGB(.34*v,.25*v,.12*v))}}
  const bed=bedding('lies',few);b.root.add(bed.root)
  // Hay in the corner, put there by somebody who knew when the lorry would come.
  const heap=b.at(1.15,.10,-1.05),hay=new T.Group();for(let i=0;i<8;i++){const h=thing('hay'),a=i*2.4,d=.11*Math.sqrt(i);h.position.copy(b.at(1.15+d*cos(a),.04+.05*(1-d*2),-1.05+d*sin(a)));h.rotation.y=i*1.7;h.scale.set(.62,.55-.5*d,.62);hay.add(h)}
@@ -104,7 +108,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    lamp.position.copy(b.at(-.6,2.5,3.4));lamp.target.position.copy(b.at(4.2,1.0,2.6));lamp.intensity=16*meter
    them.show(true)
   }
-  next.visible=lane.visible=place==='aisle';if(old)old.visible=place!=='aisle'
+  next.visible=lane.visible=place==='aisle';if(old&&!yardly)old.visible=place!=='aisle'
   if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=7*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75});last.show(true)}
  }
  // --- His feet: along the way, or to a point in the box ---
@@ -231,7 +235,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
   draw(w:number,h:number){set.draw(lens,w,h,cut);cut=false},
-  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();last.dispose();if(old)old.visible=true;set.world.remove(lane);ground_.dispose();earth.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
+  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();last.dispose();if(old)old.visible=true;set.world.remove(lane);lost.geometry.dispose();(lost.material as T.Material).dispose();lost.dispose();ground_.dispose();earth.dispose();far.dispose();within.dispose();black.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
  }
 }
 void sign;void max
