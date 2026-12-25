@@ -5,6 +5,7 @@
 //   yearLeaves(memory,season,prints)   the cover, five to seven days in the order in which
 //                                      they came, the last fence, and the year in numbers
 //   farewell(memory,horse,prints)      the four pages of a horse on the day it leaves
+//   between(memory,from,to,end,prints) the days on the way to one that came true (../way/rules.ts)
 //
 // The days are those of the list in the winter (../year.ts), and beside them the rail that
 // cost a class, the closest day against one of the three, and the last round of the year.
@@ -100,6 +101,19 @@ export function farewell(m:Memory,h:number,prints:readonly Print[]):Leaf[]{
  const whole=[pages[0],...middle,pages[pages.length-1]],face=best(free().filter(p=>!wrong(p)),p=>(p.kept?3:0)+value(p.shot,p.pos));if(face)whole[0].print=face
  const end=best(free().filter(p=>p!==face&&p.shot.kind!=='stop'&&p.shot.kind!=='fall'),p=>p.at);if(end)last(whole).print=end
  return whole
+}
+// The way to a day that somebody has ridden for: how it began, what counted most between, and
+// the day itself. One thing that went wrong is always among them, if anything did.
+// Of two days the one that he has a picture of.
+const steps=5,pictured=24,wrongs=['cost','out','fell','hurt','sold']
+export function between(m:Memory,from:number,to:number,end:Omit<Leaf,'k'|'at'>,prints:readonly Print[]):Leaf[]{
+ const start=rounds(m,{from,to}).find(r=>r.h>0&&horse(m,r.h)&&r.at<to);if(!start)return []
+ const list=days(m,from,to-1).filter(d=>!['first','bought','came'].includes(d.key)&&!(d.at===start.at&&d.h===start.h)).map(d=>({...d,z:d.z+(prints.some(p=>p.at===d.at&&p.h===d.h)?pictured:0)})).sort((a,b)=>b.z-a.z||a.at-b.at),out:Day[]=[]
+ const free=(d:Day)=>!out.some(q=>q.at===d.at)&&out.filter(q=>q.key===d.key).length<(few[d.key]??1)
+ const bad=list.find(d=>wrongs.includes(d.key));if(bad)out.push(bad)
+ for(const d of list)if(out.length<steps&&free(d))out.push(d)
+ const {z:_,...first}={k:'day' as const,key:'first',at:start.at,z:0,h:start.h,place:start.place,round:start,...(resultOf(m,start)?{result:resultOf(m,start)}:{})}
+ return laid([first,...out.sort((a,b)=>a.at-b.at).map(({z,...d})=>d),{k:'day',at:to,...end}],prints)
 }
 // What the page of the numbers says about a horse, and about a year.
 export const tally=(m:Memory,q:{h?:number,from?:number,to?:number})=>{

@@ -41,10 +41,10 @@ export const notebook:Notes={
  'stop.1':['{Place}. Stopped at {fence}. Then went.','{Place}, one stop, {fence}. Slipped, ground was cut up there.'],
  'stop.2':['{Place}. Stopped at {fence}. Same kind of fence as {inwas}.','{Place}. Stop at {fence}. Mouth checked, no sores.','{Place}. Another stop, {fence}. Dentist booked.'],
  'stop.over':['{Place}. No stops. Last one was {wasplace}.','{Place}. Finished, no stops. Ate up.'],
- 'out':['{Place}. Eliminated at {fence}. Walked 30 min, legs cold.','{Place}. Out at {fence}. Left half the feed.','Eliminated, {place}, {fence}. Vet looked at the back, sore left of the saddle.'],
+ 'out':['{Place}. Eliminated at {fence}. Walked 30 min, legs cold.','{Place}. Out at {fence}. Left half the feed.'],
  // --- Won and nearly won -----------------------------------------------------------
  'win.first':['{Place}. First win. Rug too big, 155, needs 145.','{Place}. Won, the first. Ribbon in the drawer with the passports.'],
- 'win':['{Place}. Won. Legs cold by nine.','{Place}. Won. Sponsor’s rug, no use, no lining.','{Place}. Won. Lost a stud, right hind.','{Place}. Won. Dope test, took 50 min to pee.','Won, {place}. Left hind a bit filled, hosed 20 min.','{Place}. First. Trotted up sound Monday.'],
+ 'win':['{Place}. Won. Legs cold by nine.','{Place}. Won. Sponsor’s rug, no use, no lining.','{Place}. Won. Lost a stud, right hind.','{Place}. Won. Dope test, took 50 min to pee.','{Place}. First. Trotted up sound Monday.'],
  'win.close':['{Place}. Won, {gap}.','Won {inplace} by {gap}. Overreach on the left front heel, cream on it.'],
  'win.place':['{Place}. Won, not the first time here. Same box, asked for it.','{Place}. Won here again. Ate up.'],
  'win.refused':['{Place}. Won. Was nearly sold in {wasmonth}.'],
