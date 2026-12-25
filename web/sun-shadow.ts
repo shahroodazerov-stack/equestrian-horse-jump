@@ -79,7 +79,9 @@ function softly(chunk:string){
   if(shadowRadius>=${softFrom}.&&shadowRadius<${softFrom+3}.){
    vec3 in_=shadowCoord.xyz/shadowCoord.w;in_.z+=shadowBias;
    if(any(lessThan(in_.xy,vec2(0.)))||any(greaterThan(in_,vec3(1.))))return 1.;
-   return mix(1.,softShade(shadowMap,shadowMapSize,shadowRadius-${softFrom}.,in_),shadowIntensity);
+   // Where the map ends, the shadow of a fence has faded.
+   vec2 rim_=abs(in_.xy-.5);
+   return mix(1.,softShade(shadowMap,shadowMapSize,shadowRadius-${softFrom}.,in_),shadowIntensity*(1.-smoothstep(.40,.495,max(rim_.x,rim_.y))));
   }
  `+chunk.slice(at+filterHead.length)
 }
@@ -172,13 +174,19 @@ export const paneFrom=64
 // radius as well, in whole thirty-seconds. The row hangs on the target of the light.
 export const openings={wide:1.7,gap:1.5,below:.30,above:.62,soft:.045}
 export const paneRadius=(lamp:number,share=0)=>paneFrom+Math.min(.95,lamp)+Math.round(32*share)
+// Two rooms can be open at once: the yard is opened while the barn of the first page is
+// still being built. The filter goes in on top of the plain one each time, never on top of
+// itself, and only the last room to close takes it out.
+let rooms=0,plain=''
 export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4]){
  // First, or the way back would take the soft shadows of the rings away for good.
  shareSun()
  const search=low?8:16,taps=low?14:36
- const chunk=T.ShaderChunk.shadowmap_pars_fragment,head=filterHead
+ if(!rooms)plain=T.ShaderChunk.shadowmap_pars_fragment
+ const chunk=plain,head=filterHead
  const at=chunk.indexOf(head)
  if(at<0)throw Error('Unexpected shadow filter')
+ rooms++
  T.ShaderChunk.shadowmap_pars_fragment=chunk.slice(0,at)+`
   float paneShade(sampler2D map,vec2 size,float lamp,vec3 at){
    float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
@@ -210,5 +218,6 @@ export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4])
    return mix(1.,shade_,shadowIntensity);
   }
  `+chunk.slice(at+head.length)
- return ()=>{T.ShaderChunk.shadowmap_pars_fragment=chunk}
+ let open=true
+ return ()=>{if(open){open=false;if(!--rooms)T.ShaderChunk.shadowmap_pars_fragment=plain}}
 }

@@ -13,6 +13,7 @@
 // riding core: the heights and angles that it still counts are taken out again.
 import {clip} from '../mesh'
 import {heldBack} from './pace-change'
+import {changeOf} from './gait-change'
 
 const cos=Math.cos,smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Weights of the gaits, by speed. The core walks up to 2.24 m/s, trots up to 4.32
@@ -23,34 +24,25 @@ export const gaits=(speed:number):Gaits=>({
  walk:1-smooth((speed-1.7)/.54),trot:smooth((speed-1.55)/1.29)*(1-smooth((speed-3.5)/.8)),
  canter:smooth((speed-4.32)/.7),gallop:smooth((speed-6.55)/2.72)
 })
-// From version 23 on the core counts whole strides: he strikes off with a hind foot, at the
-// beginning of a stride, however fast the trot has become, and a canter that is held back
-// stays one down to 2 m/s. There the gait says which waves run and the speed only how large
-// they are. Each has gone where the gait changes. The first stride of a canter shows in its
-// slow beat, the last ones in the speed and in what the rider wants (s[5]). asked says how
-// far his last wish has arrived, 0 to 1 (life.ts): a walk or a trot that is on its way to a
-// halt has no swing left. stop is how far a refusal has come, where no stride is finished,
-// and ran says that he came to it in the canter: the core calls the rest of that a trot.
-// A canter comes over a third of its first stride, and all that belongs to it comes with it.
-// At 5.6 m/s and faster nobody strikes off: there a slow tick at the end of a stride is only the core counting
-// his strides anew.
+// From version 23 on the gait says which waves run and the speed only how large they are. When it changes the
+// old ones run out over the first steps of the new gait and the new ones come in, by the seconds since then and not by
+// the speed: a canter ends at 2 m/s or at 5.2 (gait-change.ts). asked says how far his last wish has arrived, 0 to 1
+// (life.ts): a walk or a trot that is on its way to a halt has no swing left. stop is how far a refusal has come, where no
+// stride is finished, and ran says that he came to it in the canter: the core calls the rest of that a trot.
+// After a leap into the first stride of a canter nobody saw it begin: there its slow beat says so.
 const striking=(s:Float32Array)=>s[5]>=3&&s[19]<0?smooth((1.39-s[10])/.14)*(1-smooth((s[4]-5.1)/.5)):0
-export const begun=(s:Float32Array,revision:number)=>revision<23||s[6]<3?1:1-striking(s)*(1-smooth(s[7]/.36))
-// Too slow for a canter he falls into a trot at the end of the stride, asked or not. Where the leg is the
-// rider's own, from 25 on, that happens to everybody. Whatever he has only at the canter has to be gone by
-// then: what he gets ready for a fence went in one tick, and the neck jumped up by 7 degrees.
-// A slow beat is not only the first stride of a canter: held back by three long half-halts he has it too.
-// Only a wish of the last two seconds (fresh) tells the two apart.
-const side=(turn:number)=>1-smooth(Math.min(turn,1-turn)/.3)
-export const falling=(s:Float32Array,revision:number,fresh=0)=>revision<25||s[6]<3||s[5]<3?0:smooth((4.36-s[4])/.19)*(1-striking(s)*fresh)*side(s[7])
-export function gaitsOf(s:Float32Array,revision:number,asked=0,stop=0,ran=false,fresh=0):Gaits{
- const v=s[4],by=gaits(v),turn=s[7]
- if(revision<23)return by
- const near=side(turn),slow=revision<25?0:smooth((4.36-v)/.19)
- if(stop&&ran)return {walk:0,trot:0,canter:(1-stop)*(1-slow*near),gallop:0}
- if(s[6]<3){const loose=(1-asked*heldBack(v,s[5]))*(1-stop);return {walk:by.walk*loose,trot:by.trot*loose*(1-(revision>=25&&s[5]>=3?1:fresh)*smooth((v-3.35)/.45)),canter:0,gallop:0}}
- const last=s[5]>=3?falling(s,revision,fresh):asked*smooth((4.6-v)/.43)*near
- return {walk:0,trot:0,canter:(1-stop)*begun(s,revision)*(1-last),gallop:by.gallop}
+// How much of the canter is in him, and of all that belongs to it: 1 until it ends, and nought half a stride later.
+export function begun(s:Float32Array,revision:number){
+ if(revision<23)return 1
+ const c=changeOf(s,revision);return c.sure||s[6]<3?c.share[3]:1-striking(s)*(1-smooth(s[7]/.36))
+}
+// From 26 on nobody asks for a gait, it comes out of the leg: s[5] is the one he goes, and no hand holds him back from another.
+export const wished=(s:Float32Array,revision:number)=>revision<26||s[5]!==Math.max(1,Math.min(3,s[6]))
+export function gaitsOf(s:Float32Array,revision:number,asked=0,stop=0,ran=false):Gaits{
+ const v=s[4],by=gaits(v);if(revision<23)return by
+ if(stop&&ran)return {walk:0,trot:0,canter:(1-stop)*begun(s,revision),gallop:0}
+ const {share}=changeOf(s,revision),loose=(wished(s,revision)&&s[6]<3?1-asked*heldBack(v,s[5]):1)*(1-stop)
+ return {walk:share[1]*loose,trot:share[2]*loose*(.40+.60*smooth((v-1.55)/1.29)),canter:(1-stop)*begun(s,revision),gallop:by.gallop}
 }
 // Share of the stride for which a foot stands at the canter, as the core has it.
 export function contactOf(speed:number,revision:number){

@@ -3,6 +3,7 @@
 // when it is said. All of it takes thirteen seconds, because the music goes over to
 // the lap then (web/music/pieces.ts).
 import {landOf,type Told} from '../ring/announcer'
+import {classOf} from '../ring/classes'
 import type {Call} from '../ring/lines'
 import {full,lapping,type Cut} from './cuts'
 import type {Honour} from './when'
@@ -13,7 +14,7 @@ const winning=7.4
 export type Spoken={at:number,until:number,call:Call,told:Told,who:number}
 // `long` gives the seconds of a line if it was recorded.
 export function calls(h:Honour,long:(call:Call,told:Told)=>number|undefined):Spoken[]{
- const cls=/^the /i.test(h.class)?h.class:'the '+h.class,out:Spoken[]=[];let at=first
+ const cls=classOf(h.class),out:Spoken[]=[];let at=first
  const add=(who:number,call:Call)=>{const q=h.in[who],told:Told={cls,country:landOf(q.team),rider:q.name,horse:q.horse},s=long(call,told)??(call==='winner'||call==='winnerTeam'?4.6:2.9);out.push({at,until:at+s,call,told,who});at=Math.max(at+s+.3,at+3.3)}
  // Three riders of one team are one call.
  if(h.side){const p=h.in[h.mine].place;add(h.mine,p===1?'winnerTeam':p===2?'secondTeam':'thirdTeam');return out}

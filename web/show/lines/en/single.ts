@@ -5,16 +5,16 @@ import {caller,expert} from '../../commentary'
 const o={stage:'only'} as const
 export const single=[
  ...caller('who',{
-  on1:['{Rider}, {horse}. Last to go.',{...o,closer:true}],
+  on1:['{Rider}, {horse}, the last to go.',{...o,closer:true}],
   on2:['Last one. {Horse}, with {rider}.',{...o,closer:true}],
-  on3:['{Horse} is the last horse in. {Rider} rides.',{...o,closer:true}],
+  on3:['{Horse} is the last horse in, with {rider}.',{...o,closer:true}],
   on4:['And finally {rider}, for {country}, on {horse}.',{...o,closer:true}],
   on5:['Just this one left. {Rider}, {horse}.',{...o,closer:true}],
   on6:['Nobody after this one. {Rider}, {horse}.',{...o,closer:true}],
   on11:['{Rider}, {horse}, {country}.',o],
   on12:['In comes {horse}, and {rider}.',o],
   on13:['Now {rider}, on {horse}.',o],
-  on14:['{Horse}, for {country}. {Rider} rides.',o]
+  on14:['{Horse}, for {country}, with {rider}.',o]
  }),
  ...caller('task',{
   on1:['One round, quickest clear wins. {LeadT} at the moment.',{...o,leadClear:true},'plan'],
@@ -26,17 +26,17 @@ export const single=[
   on7:['No jump-off in this one.',o,'plan',.3]
  }),
  ...expert('task',{
-  on1:['That’s a quick one to beat. You’ll have to turn short.',{...o,leadClear:true},'plan2'],
+  on1:['That’s a quick one to beat, you’ll have to turn short.',{...o,leadClear:true},'plan2'],
   on2:['{Clears} clear, so a steady one won’t do it.',{...o,clears:[6,30]},'plan2'],
   on3:['Get over the first two, then start turning.',o,'plan2'],
   on4:['I’d have a look where the leader turned, and go inside that.',{...o,leadClear:true},'plan2'],
-  on5:['Nobody’s clear, so forget the clock. Just leave them up.',{...o,clears:0,gone:[4,40]},'plan2'],
+  on5:['Nobody’s clear, so I’d forget the clock and just leave them up.',{...o,clears:0,gone:[4,40]},'plan2'],
   on6:['{Efforts} jumps, that’s all. You’ve got to be going from the first.',{...o,efforts:[6,11]},'plan2']
  }),
  // The clock while they are clear. In this class seconds in hand are worth nothing.
  ...caller('time',{
   on1:['Still clear, and quick.',{...o,clean:true,done:[4,16],tempo:'quick'},'clock'],
-  on2:['Clear so far. Not very quick.',{...o,clean:true,done:[4,16],tempo:'slow'},'clock']
+  on2:['Clear so far, but not very quick.',{...o,clean:true,done:[4,16],tempo:'slow'},'clock']
  }),
  ...expert('time',{
   on1:['This could be up there.',{...o,clean:true,done:[5,16],tempo:'quick'},'clock2'],
@@ -56,15 +56,15 @@ export const single=[
   on11:['Nothing down, but over the time. {Faults}.',{...o,timeOnly:true,over:[.01,40]},'end']
  }),
  ...expert('sum',{
-  on1:['That was all in the turns. Never had to pull once.',{...o,leads:true,clean:true,closer:true,balanced:true},'sum'],
-  on2:['Clear and quick. Really good, that.',{...o,leads:true,clean:true},'sum'],
+  on1:['That was all in the turns, {she} never had to pull once.',{...o,leads:true,clean:true,closer:true,balanced:true},'sum'],
+  on2:['Clear and quick, really good, that.',{...o,leads:true,clean:true},'sum'],
   on3:['Good clear. Just needed to turn a bit shorter.',{...o,clean:true,place:[4,40]},'sum'],
-  on4:['Not far off it. One wide corner, probably.',{...o,clean:true,offBy:[.1,2.5],leadClear:true},'sum'],
+  on4:['Not far off it, one wide corner, probably.',{...o,clean:true,offBy:[.1,2.5],leadClear:true},'sum'],
   on5:['Bit too quick at that one, chasing the time.',{...o,rails:1,faults:4,tempo:'quick'},'sum'],
-  on6:['Slow, and one down as well. Not ideal.',{...o,rails:1,faults:4,tempo:'slow'},'sum'],
+  on6:['Slow, and one down as well, so not ideal.',{...o,rails:1,faults:4,tempo:'slow'},'sum'],
   on7:['Too many down.',{...o,rails:[3,20]},'sum'],
   on8:['Turned too short for both of those.',{...o,rails:2,root:'turn'},'sum'],
-  on9:['Fifth, and {he\'s} only young. Very nice.',{...o,clean:true,place:5,hage:[6,8]},'sum']
+  on9:['Fifth, and {he\'s} only young, so very nice.',{...o,clean:true,place:5,hage:[6,8]},'sum']
  }),
  ...caller('board',{
   on1:['And it holds. {Leader} wins.',{...o,closer:true,leads:false,leadClear:true},'top'],

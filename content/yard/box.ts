@@ -15,6 +15,7 @@ export type Hung='groom'|'feed'|'lead'
 export const hung:readonly Hung[]=['groom','feed','lead']
 export const nameOfHung=(k:Hung)=>({groom:tr`Groom`,feed:tr`Feed`,lead:tr`Lead out`})[k]
 const sex=(n:number)=>[tr`Mare`,tr`Gelding`,tr`Stallion`][n]
+export const ofIts=(h:{sex:number,age?:number},l:Life,at:Moment)=>tr`${sex(h.sex)}, ${counted(h.age??ageOf(l,at),'year')}, ${Math.round(l.size)} cm`
 const scoops=(l:Life)=>tr`Hay ${l.feed[0]}, oats ${l.feed[1]}, balancer ${l.feed[2]}`
 // The state of the thing before anything is pressed. Nothing is said when there
 // is nothing to do.
@@ -38,7 +39,7 @@ export type Slate={name:string,about:string,blood:string,rows:[label:string,text
 export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,papers:Register={}):Slate{
  const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round,show=hooks.show?.(h as {id?:number},l),hot=hooks.leg?.(h as {id?:number})
  return {
-  name:h.name,about:tr`${sex(h.sex)}, ${counted(h.age??ageOf(l,at),'year')}, ${whole(l.size)} cm`,blood:say(sayLine(l.sire,l.dam,papers)),
+  name:h.name,about:ofIts(h,l,at),blood:say(sayLine(l.sire,l.dam,papers)),
   rows:[
    // Only in the week after a show.
    ...(show?[[...show,''] as [string,string,string]]:[]),

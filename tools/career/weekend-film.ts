@@ -71,10 +71,12 @@ try{
   last=now_;await shot(at)
   // A frame that took too long holds the clock, and the ride ends on the next turn of this loop.
   if(at==='away'){await over();continue}
-  if(await has('c-ride')){
+  // The start list has its own button, and the page before the ride another one.
+  const go=await has('c-ride')?'c-ride':await has('before-ride')?'before-ride':''
+  if(go){
    for(let k=0;k<100&&await p.evaluate('w.busy()');k++)await p.waitForTimeout(100)
    if(await has('watch-lead')&&!still){await shot('watch-offered');await p.evaluate('hold()');await press('watch-lead');for(let k=0;k<600&&await screen()!=='watch';k++){await p.waitForTimeout(100);await p.evaluate('tick(1)')}for(let k=0;k<8&&await draw('watch');k++){await shot('leader');await pass(3000)}for(let k=0;k<600&&await screen()==='watch';k++){await p.waitForTimeout(30);await p.evaluate('tick(33)')}await p.evaluate('free()');await p.waitForTimeout(300);lap('back on '+await screen())}
-   await press('c-ride');await ride();await over();continue
+   await press(go);await ride();await over();continue
   }
   if(home<2&&await has('c-session')){home++;await press('c-session');await ride();await over();continue}
   const next=await p.evaluate(`[...document.querySelectorAll('#ui .primary[data-act]')].filter(e=>!e.disabled&&e.offsetParent).map(e=>e.dataset.act)[0]`) as string|undefined

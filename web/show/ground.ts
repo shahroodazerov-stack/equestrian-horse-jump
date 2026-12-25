@@ -4,18 +4,21 @@
 // and every camera on the ground, knows where it can go and what it can see.
 import type {Object3D} from 'three'
 import type {Course} from '../../content/courses'
+import {asHome} from '../../content/home'
 import {turned,type Disc} from '../arena/ring-plan'
+import {standsAt} from '../home/people'
 import {onVenue} from '../venue/parts'
 import {chart,type Free} from './plan'
 const {hypot,max,min,ceil}=Math
-const name=(c:Course)=>c.id+' '+(c.circuit?.site??'')
+const name=(c:Course)=>{const q=asHome(c);return q.id+' '+(q.circuit?.site??'')}
 let ground:{of:string,things:Disc[],free?:Free}={of:'',things:[]}
 export const things=(c:Course)=>name(c)===ground.of?ground.things:[]
 // The garden in each corner, see web/corners.ts.
 const corner=[-1,1].flatMap(x=>[-1,1].map((z):Disc=>({x:x*42,z:z*57,r:2.7,h:2.4})))
 export function survey(c:Course,scene:Object3D){
  const list:Disc[]=[...scene.userData.ringThings?.things??[]]
- if(c.mode===0||c.mode===3)list.push(...corner)
+ // At home there is no garden, but the trainer stands in the ring.
+ if(c.home)list.push({...standsAt(c),r:.8,h:1.8});else if(c.mode===0||c.mode===3)list.push(...corner)
  // The boxes of flowers beside the fences, as a row of circles.
  for(const o of scene.children)if(o.name==='Flower border'&&o.userData.half){
   const [a,b]=o.userData.half as [number,number],n=ceil(a/b),r=b*1.15

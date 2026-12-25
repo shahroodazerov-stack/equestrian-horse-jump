@@ -13,10 +13,11 @@ export function rails(root:T.Object3D,k:Craft,ground:Ground,timber:T.Material,lo
  const q=rand(2203),out:Wood={p:[],n:[],u:[],c:[],i:[]},twine:Mat=M('canvas',0x3f6f8c,{wear:.5})
  const y=(x:number,z:number)=>Math.max(-.02,ground(x+Math.sign(x)*.2*Number(Math.abs(x)>44.9),z+Math.sign(z)*.2*Number(Math.abs(z)>59.9)))
  let count=0
- const run=(ax:number,az:number,bx:number,bz:number)=>{
+ const all:T.Vector3[]=[],run=(ax:number,az:number,bx:number,bz:number)=>{
   const l=hypot(bx-ax,bz-az),n=round(l/2.72),posts:T.Vector3[]=[]
   // Whoever set them paced it out.
   for(let i=0;i<=n;i++){const t=(i+(i&&i<n?(q()-.5)*.22:0))/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;posts.push(V(x,y(x,z),z))}
+  all.push(...posts)
   posts.forEach((p,i)=>{
    const thick=.115+.035*q(),tall=1.31+.10*q(),old=.50+.24*q();count++
    beam(out,p.clone().add(V(0,-.25,0)),p.clone().add(V((q()-.5)*.085,tall,(q()-.5)*.085)),thick,thick*(.86+.2*q()),old,q,low?1:2)
@@ -38,6 +39,8 @@ export function rails(root:T.Object3D,k:Craft,ground:Ground,timber:T.Material,lo
  for(const s of [-1,1])beam(out,V(gate+s*wide,-.3,z),V(gate+s*wide+.02*s,1.56,z+.01),.20,.19,.52,q,2)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(out.u,2));g.setAttribute('color',new T.Float32BufferAttribute(out.c,3));g.setIndex(out.i)
  const o=new T.Mesh(g,timber);o.name='Rail of the ring';o.castShadow=o.receiveShadow=true;root.add(o)
+ // Where the posts stand, for whoever wants to hang something on one.
+ return all
 }
 // The gate hangs on the left post and opens outwards, off the way of the horse.
 export function gateAtHome(sc:T.Object3D,material:T.Material,low:boolean,stays:()=>boolean){

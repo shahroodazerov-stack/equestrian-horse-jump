@@ -40,7 +40,7 @@ for(const l of ['en'] as const){
      })
  }
 }
-ok.deepEqual([wordsEn(85000),wordsEn(1),wordsEn(48),wordsEn(8500),wordsEn(101),seconds(.2),seconds(-.19),seconds(1.4),seconds(.01)],['85,000','one','48','8,500','101','0.20','0.19','1.40','0.01'])
+ok.deepEqual([wordsEn(85000),wordsEn(1),wordsEn(48),wordsEn(8500),wordsEn(101),seconds(.2),seconds(-.19),seconds(1.4),seconds(.01)],['85\u00a0000','one','48','8\u00a0500','101','0.20','0.19','1.40','0.01'])
 
 // --- Ten careers of ten seasons -------------------------------------------------
 const heard=new Set<string>(),levels:Level[]=['weak','fair','strong'],silent:number[]=[]

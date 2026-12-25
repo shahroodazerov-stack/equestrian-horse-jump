@@ -117,13 +117,14 @@ console.log({rounds,contacts,rubs,knocks,falls,refusals,answers})
  assert.ok(wet(.3)<wet(.6)&&wet(.6)<wet(1))
  const fx=new Impacts(),s=new Float32Array(160);s[15]=15;s[4]=6;s[19]=-1;s[0]=100
  const e={tick:100,type:1,index:0,value:6,limb:1,plane:0,u:0,v:0}
+ // The practice round is ridden at home, on sand.
  fx.event(e,schooling,s);fx.wetness=.7;fx.event(e,schooling,s)
- const [dry,damp]=fx.hits.filter(h=>h.kind==='grass');assert.equal(dry.wet,undefined);assert.equal(damp.wet,.7)
+ const [dry,damp]=fx.hits.filter(h=>h.kind==='sand');assert.equal(dry.wet,undefined);assert.equal(damp.wet,.7)
 }
 // A stadium and a hall are full, a field is not.
 {
  const size=(site:number)=>people(visit(coursesAt(site)[0],site,0,stops[site].sand))
- assert.ok(size(5)===1&&size(8)===1&&size(1)>.7&&size(20)<.5&&people(xc)<size(20)&&people(schooling)===size(0))
+ assert.ok(size(5)===1&&size(8)===1&&size(1)>.7&&size(20)<.5&&people(xc)<size(20)&&people(schooling)===0)
  assert.ok(stops.every((_,i)=>size(i)>0&&size(i)<=1))
 }
 // Each kind of sound on its own bus, with the packs and without them.

@@ -14,7 +14,7 @@ import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events
 import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
 import {checkedState,type Career} from './career'
-import {judging} from './dressage'
+import {newestJudging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
@@ -114,7 +114,7 @@ function validateRide(r:Ride){
  assert(r.version<26||Array.isArray(r.built)&&r.built.length===c.g.length&&c.g.every((g,i)=>{
   const b=r.built![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=15&&b.length%4===3&&int(b[0],1,4)&&int(b[1],0,4)&&b.slice(2).every(x=>finite(x,0,60)):!b.length)
  }),'Invalid poles')
- assert(r.choreography===undefined||int(r.choreography,1,judging),'Unsupported movement sheet')
+ assert(r.choreography===undefined||int(r.choreography,1,newestJudging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')
  for(let i=0;i<r.marks.length;i++){

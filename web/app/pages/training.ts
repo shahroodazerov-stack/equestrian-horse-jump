@@ -3,6 +3,8 @@ import {intro} from '../../../content/courses'
 import {linked,sectors,singles} from '../../../content/field'
 import {lessons} from '../../../content/lessons'
 import {homeRide,skills} from '../../../content/exercises'
+import {ownBody} from '../../ride/core'
+import {newest} from '../../riding-core'
 import {practice} from '../../competition'
 import {personal} from '../../field'
 import {btn,tabs,ui} from '../../ui'
@@ -58,7 +60,7 @@ on('region*',id=>{if(app.screen!=='field'||app.region!==id){app.region=id;if(app
 on('chain*',id=>pick(linked[id],'field',true))
 on('single*',id=>pick(singles[id],'field',true))
 on('ghost*',id=>{app.withGhost=!!id;brief()})
-on('exercise*',i=>pick(homeRide(skills[i],110),'train',true))
+on('exercise*',i=>pick(homeRide(skills[i],110,newest(0)>=ownBody),'train',true))
 on('school*',id=>pick([intro,...practice][id],'train',true))
 onScreen('train',{open:training})
 onScreen('field',{open:fieldSchool})

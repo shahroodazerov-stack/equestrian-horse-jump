@@ -3,6 +3,7 @@
 // way of going this is, what the horse feels. All of it comes from the events of the
 // ride and the tick, so a replay, slow motion and a seek backwards agree.
 import {mountOf,recordOf} from '../../content/horse'
+import {free} from '../app/ride/free'
 import {recordFor} from '../career'
 import type {Run} from '../run'
 import type {Ride} from '../vault'
@@ -31,7 +32,8 @@ function rideOf(s:Float32Array):Run|undefined{
 // still moves like itself in an old replay if the ride has kept its figures.
 type Entry=NonNullable<Ride['c']['entry']>
 function find(e:Entry){
- const disk=game?.app.disk
+ const disk=game?.app.disk,lent=free.lent?.horse,own=disk?.career
+ if(lent&&own?.state&&lent.name===e.horse)return {k:own,y:own.state,h:lent}
  for(const k of disk?[disk.career,...disk.parked??[]]:[]){
   const y=k?.state,h=y?.horses.find(h=>h.name===e.horse&&h.look===e.mount)
   if(k&&y&&h)return {k,y,h}
