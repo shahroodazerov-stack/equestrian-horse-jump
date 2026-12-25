@@ -285,6 +285,8 @@ export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{bod
 export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,went?:number,rose?:{tick:number,had:number},told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 // How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
 export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
+// And how hard his flanks go, from 0 as ever to 1.
+export const heaveOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.heave??0
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

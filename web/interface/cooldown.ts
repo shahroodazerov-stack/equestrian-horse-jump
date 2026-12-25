@@ -6,6 +6,7 @@ import {PerspectiveCamera} from 'three'
 import {canDraw,discardDraw} from '../app/preview'
 import {onRide} from '../app/ride/listen'
 import {app,motion} from '../app/state'
+import {heaveOf,puffOf} from '../horse/reactions'
 import {firstView} from '../present'
 import type {Run} from '../run'
 import {besides,gone,shownBeside} from '../show/duel/play'
@@ -39,9 +40,11 @@ export function stop(){
  if(!w)return
  w.goes.over=true;w.soft.off();moment(app.view.actor);w=undefined;app.view.lend();gone()
 }
+// One hears him, too: his feet, the leather, and how his breath gets longer.
 function tick(q:Walk){
- const {run}=q,{s}=run
- q.goes.tick(e=>{if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)},setTimeout);besides(run)
+ const {run}=q,{s}=run,c=app.course
+ q.goes.tick(e=>{if(e.type!==1)return;app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression);app.audio.play(e,c,s,app.horse)},setTimeout);besides(run)
+ app.audio.impacts.step(c,s,run.rails)
 }
 // Where the pair stands: beside the letters, or above them in a tall window.
 const place=()=>innerWidth/innerHeight<1.1?{x:.5,y:.26,much:1.87}:{x:.745,y:.5,much:1}
@@ -50,8 +53,10 @@ export function walkFrame(now:number,dt:number){
  const {run}=q,s=run.s
  // The processor alone would have no time for the page. It shows the first pictures.
  if(app.view.software&&q.drawn>3||app.cfg.reduced&&q.drawn)return
+ app.audio.impacts.listen(app.view.listener())
  const step=Math.min(dt,.1);q.carry+=app.cfg.reduced?0:step*120
  for(;q.carry>=1;q.carry--){if(q.carry<2)motion.previous.set(s);tick(q)}
+ app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.flush(s[0],app.course)
  if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,q.carry,run.rec.version),turn=Math.atan2(sin(at[3]-q.yaw),cos(at[3]-q.yaw)),c=app.course

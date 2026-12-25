@@ -7,7 +7,7 @@ import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
 import {label,type Course} from '../../../content/courses'
-import {puffOf} from '../../horse/reactions'
+import {heaveOf,puffOf} from '../../horse/reactions'
 import {won} from '../../ride/brave'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
@@ -302,7 +302,7 @@ export function advanceRide(live:boolean){
    app.carry--
   }
   if(live&&app.run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
-  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
+  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined
 export function stopPulse(){

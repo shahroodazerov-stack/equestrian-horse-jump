@@ -14,6 +14,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {land} from '../../focus'
 import {firstView} from '../../present'
 import {announce,ui} from '../../ui'
@@ -90,7 +91,7 @@ onScreen(id,{open,frame(t,dt){
  const software=app.view.software;hands?.step(dt)
  if(showing){
   const press=!!hands?.hand.down;if(press&&!pressed&&may)call();pressed=press
-  play.step(dt,hands?.hand??none,innerWidth,innerHeight);clock+=dt;hear?.bed('wind',.35)
+  play.step(dt,hands?.hand??none,innerWidth,innerHeight);clock+=dt;hear?.air('field',dayAt(10.2,true),.35)
   if(clock>1.2&&clock-dt<=1.2&&play.live.phase==='gate')speak(snowHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6500)
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight);play.draw();app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('firstsnow-dark');app.lastView=0}
