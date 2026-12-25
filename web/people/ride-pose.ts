@@ -13,7 +13,7 @@ import {ramp} from '../grip'
 import {gaits,gaitsOf} from '../horse/gait-trunk'
 import type {Form} from '../horse/jump-form'
 import {rigPoints} from '../horse/rig-points'
-import {bridleLeather} from '../keeper'
+import {stirrupLeather} from '../costume/stirrup'
 import {V,clip,group,loft,mix} from '../mesh'
 import {rider as dressed,type Limb} from '../rider'
 import type {Rider} from '../../content/wardrobe'
@@ -65,21 +65,6 @@ export type Moment={s:Float32Array,look:{head:number,eye:number,rider?:Looking},
 export type Saddled={root:Group,horse:SkinnedMesh,who:number,mode:number,mount:number,low:boolean,plaited:boolean,leather:string,kit:Rider,reins:Rein[][],bit:readonly number[]}
 // The stirrup leather lies on the flap from the bar down and hangs free below it.
 const LINKS=11
-function leatherOf(root:Group,kind:string){
- const m=loft(root,bridleLeather(kind),Array.from({length:LINKS},(_,i)=>[i/(LINKS-1),.0135,.0024])) as Mesh,p=m.geometry.attributes.position,n=p.count/LINKS
- const at=Array.from({length:LINKS},()=>V()),along=V(),wide=V(),thin=V(),q=V()
- m.name='Leather';m.frustumCulled=false
- return {mesh:m,at,lay(){
-  for(let i=0;i<LINKS;i++){
-   along.subVectors(at[Math.min(i+1,LINKS-1)],at[Math.max(i-1,0)]).normalize()
-   wide.set(1,0,0).addScaledVector(along,-along.x).normalize();thin.crossVectors(wide,along)
-   for(let j=0;j<n;j++){
-    const a=j/n*pi*2;q.copy(at[i]).addScaledVector(wide,.0135*cos(a)).addScaledVector(thin,.0024*sin(a));p.setXYZ(i*n+j,q.x,q.y,q.z)
-   }
-  }
-  p.needsUpdate=true;m.geometry.computeVertexNormals()
- }}
-}
 export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,bit:BIT}:Saddled){
  const dress=mode===1,xc=mode===2
  const person=dressed(who,mode,low,kit) as ReturnType<typeof dressed>&{grip?:(side:number,closed:number)=>void},build=person.fit,{room}=person
@@ -89,7 +74,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const armLength=(build.upper+build.fore+.080)/.588
  const iron=ironOf(room,build,mode,dress?-.010:IRON[0],[SEAT[0],SEAT[1]])
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
-  wrist:V(),leather:leatherOf(root,leather)}))
+  wrist:V(),leather:stirrupLeather(root,leather,LINKS)}))
  // From the ankle to the ball of the foot, which stands on the iron: the heel sinks about it.
  const BALL=[.112,-.074],STAND=dress?.085:.19
  // ---- Out of the saddle ------------------------------------------------------------
@@ -134,7 +119,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const side=sx[j],at=(y:number,off:number)=>V(BAR[0]-.004,y,side*(flank(BAR[0],y)+off)),eye=at(BAR[1]-.150,.030),strap=limbs[j].leather
   person.iron(j,irons[j]=new Matrix4().makeRotationFromQuaternion(new Quaternion().setFromEuler(new Euler(side*.02,-side*1.42,0,'ZXY')).premultiply(new Quaternion().setFromRotationMatrix(spine))).setPosition(apply(eye,spine)))
   for(let i=0;i<LINKS;i++){const u=i/(LINKS-1);strap.at[i].copy(at(BAR[1]-.02-.40*u,.004+.024*ramp(u,.12,.30)*(1-ramp(u,.42,.75)))).applyMatrix4(spine)}
-  strap.lay()
+  strap.lay(side)
  }
  const held={position:V(),quaternion:new Quaternion()} as unknown as Object3D
  function getDown(stands:Stands,spine:Matrix4,neckM:Matrix4,headM:Matrix4){
@@ -353,7 +338,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     const u=i/(LINKS-1),x=mix(BAR[0],eye.x,u)-bulge*sin(pi*u),y=mix(BAR[1],eye.y,u),free=mix(top,side*eye.z,u),lie=flank(x,y)+.004-.022*ramp(y,1.462,1.486)
     strap.at[i].set(x,y,side*(i===LINKS-1?free:.5*(free+lie+Math.sqrt((free-lie)**2+.00004)))).applyMatrix4(spine)
    }
-   strap.lay()
+   strap.lay(side,shoe.quaternion)
   })
   // ---- Hands --------------------------------------------------------------------
   const gatherHands=ramp(salute,0,.35),handoff=ramp(salute,.35,.49),drop=ramp(salute,.49,1)
