@@ -81,6 +81,8 @@ const lit=()=>!!yardNow().showing,still=():Place=>[.5,.55,true]
 // What is done with the hands begins at the box, once he stands there in the light.
 const deed=(k:string)=>({open(){anew();act('yard')},up(){const y=yardNow();if(y.mode==='box'&&lit()&&!y.made?.work)act('yard-do-'+k);return y.mode==='work'&&lit()&&!!y.made?.work}})
 const tool=(i:number,x:number,y:number,x2:number,y2:number):Scene=>({open:()=>act('yard-tool'+i),up:lit,first:i===3?1.6:.2,hand:on(x,y),to:on(x2,y2),runs:.6})
+// Whoever asks twice to ride out ends the way out.
+let asked=false
 export const scenes:Record<string,Scene>={
  door:{open(){anew();act('yard')},up:lit,first:3.2,hand:()=>[.42,.5,false],runs:1.2},
  groom:{...deed('groom'),first:.4,hand:on(.95,1.75),to:on(.60,1.45),runs:.8},
@@ -107,7 +109,7 @@ export const scenes:Record<string,Scene>={
  hall:{open(){paris();act('yard-evening');peekEvening().felt.fill(true);act('eve-hall')},up:()=>peekHall().showing,first:.6,hand:still,runs:2},
  home:{open(){const q=anew();gate.open!(()=>act('yard'),{horse:q.h as never,at:q.at,key:'scenes'})},up:()=>peekHomecoming().showing,first:1.2,hand:still,runs:3.4},
  // The way out waits three seconds and a half for its picture and no longer. A slow machine needs more.
- ride:{open(){patience.ms=120000;anew();act('yard')},up:()=>{if(lit()&&!riding()&&app.screen==='yard')act('yard-ride');return !!(riding() as {shown?:boolean}|undefined)?.shown},first:.5},
+ ride:{open(){patience.ms=120000;asked=false;anew();act('yard')},up:()=>{if(lit()&&!asked&&app.screen==='yard'){asked=true;act('yard-ride')}return !!(riding() as {shown?:boolean}|undefined)?.shown},first:.5},
  // Only where a graphics card draws the barn of the first page is alive. The check says that there is one,
  // until the barn stands. After that a picture costs so much that no clock runs here.
  first:{open(){app.view.software=false;act('career');act('back')},up:()=>barnNow().alive&&(app.view.software=true),first:.05}
