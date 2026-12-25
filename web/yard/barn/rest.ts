@@ -27,7 +27,7 @@ const {PI,sin,cos,exp,min,max,hypot}=Math,power=24,moon=1.25,bounce=.75
 const dark:Daylight={tone:[.020,.022,.032],pane:[.006,.009,.022],around:[.060,.070,.112],sun:[0,0,0],from:[0,1],lamp:.10}
 // Where it is in the box: metres to the right of the door and behind it, and
 // how it is turned. Lying it has its head towards you and its feet on your side.
-const spots={lies:{x:-.18,z:-2.20,turn:1.08},dozes:{x:.10,z:-2.02,turn:1.12},watches:{x:-.10,z:-2.42,turn:.78},sleeps:{x:-.18,z:-2.30,turn:1.12}} as const
+export const spots={lies:{x:-.18,z:-2.20,turn:1.08},dozes:{x:.10,z:-2.02,turn:1.12},watches:{x:-.10,z:-2.42,turn:.78},sleeps:{x:-.18,z:-2.30,turn:1.12}} as const
 export const feel={
  far:4.4,                     // seconds of walking from the door to its side
  hurry:[.55,1.25],            // how fast one goes at first, and after three seconds without a stop
@@ -128,7 +128,7 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
 }
 // The lens opens as far as the coat needs: a black horse by torch light is a hole
 // in the picture, and a grey one burns out.
-const metered=(h:Horse)=>{const c=coatOf(h.coat).coat,v=.2126*c[0]+.7152*c[1]+.0722*c[2];return clip(1.38*(.024/max(.004,v))**.34,.60,1.75)}
+export const metered=(h:Horse)=>{const c=coatOf(h.coat).coat,v=.2126*c[0]+.7152*c[1]+.0722*c[2];return clip(1.38*(.024/max(.004,v))**.34,.60,1.75)}
 // What a torch throws: a hot middle, a softer ring round it, and a wide weak light
 // out to an edge. That weak light is why one sees the rest of the horse.
 function beam(n=128){
@@ -136,7 +136,7 @@ function beam(n=128){
  const t=new T.DataTexture(p,n,n);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
 }
 // A lamp a step away from the eye makes black hair grey. Hair here shines less.
-function dull(root:T.Object3D,k:number){
+export function dull(root:T.Object3D,k:number){
  const seen=new Set<T.Material>();root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat() as T.Material[])seen.add(m)})
  for(const m of seen){
   const before=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
@@ -145,7 +145,7 @@ function dull(root:T.Object3D,k:number){
 }
 // Deep straw. It is banked up along the walls, and where a horse has lain down
 // it gives way under the weight and stands up round it.
-function bedding(finds:Finds,few:boolean){
+export function bedding(finds:Finds,few:boolean){
  const root=new T.Group(),spot=spots[finds],a=spot.turn-PI/2,ca=cos(a),sa=sin(a),lies=finds==='lies'||finds==='sleeps',r=rand(311)
  const grid=few?[56,48]:[132,112],g=new T.PlaneGeometry(4.02,3.42,grid[0],grid[1]).rotateX(-PI/2).translate(0,0,-1.76),p=g.attributes.position as T.BufferAttribute,n=p.count,uv=g.attributes.uv as T.BufferAttribute,flat=new Float32Array(n),pressed=new Float32Array(n),tone=new Float32Array(3*n)
  const h=(x:number,y:number)=>{const v=sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)},noise=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return mix(mix(h(i,j),h(i+1,j),u),mix(h(i,j+1),h(i+1,j+1),u),v)}
