@@ -32,13 +32,11 @@ export type Spot={
  blow?:number                      // metres a second that the shadows of the clouds travel
 }
 type Three=[number,number,number]
-// The sand of a show is quartz with felt in it, grey-beige, and it is watered before every class. Under a noon sun the
-// paint in web/harrow.ts came out at a lightness of 74 to 80. It lies at 50 to 60 now, so that a white rail stands on it
-// and the horse is not a hole in it. Dry quartz with felt in it gives back a third of the light, damp a fifth.
+// The sand of a show is quartz with felt in it, grey-beige. Under a noon sun the
+// paint in web/harrow.ts came out at a lightness of 74 to 80, and photographs of rings lie
+// between 62 and 72. Dry quartz with felt in it gives back a third of the light, damp a fifth.
 // tools/light/ground-tone.ts works out where that lies in the picture, and a test holds it.
-export const sandTone:Three=[.67,.67,.665]
-// Under the lamps of a night class it is as light as it was.
-const nightSand:Three=[.71,.71,.705]
+export const sandTone:Three=[.71,.71,.705]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 // The sky of a day row stands here as it was measured. Behind the lens it was too much of it: on what the sun meets
 // there were two to five parts of light to one in the shade beside it, and a sunny day has five to eight. So the
@@ -99,11 +97,11 @@ export const spots:Record<string,Spot>={
  // the whole front of the palace, on the gilding of the roofs, on the gate and on the water. A thin cloud with long hair
  // over it. Before this it was a morning in the haze, and that took the splendour out of the richest place of
  // all. The paint of its sand is yellow, so the blue is multiplied most.
- versailles:{plate:35,turn:150,sun:[-108,26],rig:day(5.8,[1.11,1,.825],1.05,1.40,.0005,{pale:-1}),clouds:false,row:'late',damp:.12,sand:[.61,.605,.68],mood:{sky:.88,open:1.10}},
+ versailles:{plate:35,turn:150,sun:[-108,26],rig:day(5.8,[1.11,1,.825],1.05,1.40,.0005,{pale:-1}),clouds:false,row:'late',damp:.12,sand:[.655,.65,.73],mood:{sky:.88,open:1.10}},
  // Five in the afternoon in July. A bank of cloud goes off behind the castle, blue comes in after it, and the
  // sun reaches everything from behind on the right: the stone is warm as bread and the people under the striped
  // roof sit in the light. The paint of its sand and that of Stockholm is pink.
- chantilly:{plate:4,turn:96,sun:[116,28],rig:day(5.6,[1.13,1,.80],1.05,1.36,.0006,{relief:.95}),clouds:[.24,.70],sand:[.59,.625,.61],mood:{fill:.46,sky:.84}},
+ chantilly:{plate:4,turn:96,sun:[116,28],rig:day(5.6,[1.13,1,.80],1.05,1.36,.0006,{relief:.95}),clouds:[.24,.70],sand:[.65,.69,.67],mood:{fill:.46,sky:.84}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
  labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:day(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},
@@ -138,7 +136,7 @@ export const spots:Record<string,Spot>={
  mexico:{plate:1,turn:-138,sun:[-62,36],rig:day(6.0,[1.04,1,.94],.95,1.28,.0004,{polar:.8,relief:1.15}),clouds:[.26,.74],mood:{fill:.32,contrast:1.20}},
  // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
  // at their feet, and the sun has broken through on the left and lies on the whole ring: gold on sand that is nearly dry.
- rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.62,.61,.60],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
+ rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.66,.65,.64],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
  // Six in the evening in October. The sun goes down on the left behind him, amber in the haze of the river, the lanterns
  // are lit, and one colour rules: the red of pavilion, roofs and lanterns on gold. The jacket and the sky between the towers answer.
  shanghai:{plate:28,turn:0,sun:[-104,13],rig:day(4.9,[1.17,.99,.78],1.05,1.50,.0014,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.70,.71,.82],mood:{contrast:1.16,sky:.78,cool:.05}},
@@ -146,7 +144,7 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:2,sun:[104,30],rig:day(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
  // Dry heat at five in October, a brassy sun on the left behind him. The shells of the opera have a side in the light and
  // one in the shade, the rock on the way back glows, and what lies far off is a little paler with dust.
- sydney:{plate:16,turn:0,sun:[-114,28],rig:day(5.9,[1.12,1,.83],1.0,1.38,.0009,{polar:.45}),clouds:false,sand:[.64,.635,.63],mood:{fill:.48,contrast:1.20}},
+ sydney:{plate:16,turn:0,sun:[-114,28],rig:day(5.9,[1.12,1,.83],1.0,1.38,.0009,{polar:.45}),clouds:false,sand:[.69,.685,.68],mood:{fill:.48,contrast:1.20}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
@@ -223,7 +221,7 @@ export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.si
 export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
-export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:nightSand} satisfies Spot]))
+export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone} satisfies Spot]))
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}
