@@ -9,6 +9,7 @@ import {rehearse} from '../interface/before-scene'
 import {arrived,travel} from '../travel'
 import {spare} from '../yard/barn/still'
 import {alike} from '../view/parts'
+import {loadRing,ringHere} from '../view/ring-files'
 import {app} from './state'
 const pages=['home','settings','aids','controls','level','comp','circuit','cities','train','field','archive','career','found','today']
 type Next={c:Course,horse:number}
@@ -24,6 +25,9 @@ function ready(n:Next){
  const work=async()=>{
   // Two never build at once. The one before stops at its next pause.
   await before;if(!here())return
+  // What every ring needs is still on its way when the menu opens. Whoever wants the canvas
+  // meanwhile does not wait for it.
+  while(!ringHere()){await Promise.race([loadRing(),new Promise(go=>setTimeout(go,200))]);if(!here())return}
   // The files of a far place come first, but the barn does not wait for a slow line.
   if(!arrived(n.c)){if(spare())return;await Promise.race([travel(n.c).catch(()=>{}),new Promise(go=>setTimeout(go,4000))]);if(!arrived(n.c)||!here())return}
   await rehearse(n.c,n.horse,here)

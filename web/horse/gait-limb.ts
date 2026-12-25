@@ -47,10 +47,10 @@ export const overshoot=(x:number,high:number)=>{const over=Math.max(0,x-1.31);re
 // eight centimetres. Metres that it is lower at first. It counts behind him only, where he picks it up, and not where he puts it down.
 export const picked=(x:number,high:number)=>high<=0?0:high*LAG/(high+LAG)*smooth((.62-x)/.17)
 const LAG=.02
-// The lift that the picture adds is a share of the height that the foot has. It comes in with the first sixteen centimetres, or the hoof leaves the ground at twice the speed.
+// The lift that the picture adds is a share of the height that the foot has. It comes in with the first twenty centimetres, or the hoof leaves the ground at twice the speed.
 // Who goes off without having got ready still has it in the air, and there the foot is three times as high as in a stride: it was carried up to
 // the elbow, half a metre above the core. What is more than a stride has does not count.
-export const strideHigh=(high:number)=>high<.30?high*smooth(high/.16):.30+.08*(1-Math.exp((.30-high)/.08))
+export const strideHigh=(high:number)=>high<.30?high*smooth(high/.22):.30+.08*(1-Math.exp((.30-high)/.08))
 // share is what this horse adds or takes off by its own way of going, at every gait.
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6,trotting=0){
  return air?0:(usual*gaits.canter+trotting*gaits.trot+share*(.85*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))

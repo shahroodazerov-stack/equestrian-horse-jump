@@ -25,7 +25,7 @@ async function init(){
   settings()
   el('stage').textContent=tr`Loading horses`
   await openCores()
-  app.view=await gameView(canvas)
+  app.view=await gameView(canvas,true)
   settings();quality();el('stage').textContent=tr`Loading arena`
   app.idle=new Run(liveCore(schooling.mode),schooling,0,1).s.slice()
   app.idle[1]=-12;app.idle[2]=-7;app.idle[3]=1.9

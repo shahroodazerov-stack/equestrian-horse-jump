@@ -3,8 +3,9 @@
 // or an old wall. Nothing here is taller than a child, but for the runs.
 import {Kit,L,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
-import {hedge,round_,type Wing,type Site} from './wings'
-import {limb,stone,turned,blades,tone,wheel,log,grey,fresh,oak,lime,moss,straw,iron} from './place-kit'
+import {hedge,round_,soft,type Wing,type Site} from './wings'
+import {stack} from './fence-wood'
+import {limb,mix3,stone,turned,blades,tone,wheel,log,grey,fresh,oak,lime,moss,straw,iron} from './place-kit'
 
 const {sin,cos,PI,max,min}=Math,tau=2*PI
 const many=(s:Site,rich:number,plain:number)=>s.low?plain:rich
@@ -41,7 +42,17 @@ export const reeds=(t:C=[.42,.33,.15],plume:C=[.56,.46,.32],green:C=[.13,.17,.05
 // A trough hewn from one stone or one trunk, water to the brim, and the bucket beside it.
 export const trough=(t:C=[.36,.34,.30],l:number=L.stucco):Wing=>s=>{s.put(1.85,-.1,.16,k=>{for(const e of [-1,1]){k.box(0,.42,e*.40,2.5,.66,.16,l,t);k.box(e*1.17,.42,0,.18,.66,.80,l,tone(t,.92))}k.box(0,.12,0,2.4,.12,.72,l,t);k.box(0,.64,0,2.2,.02,.66,L.plain,[.020,.028,.026]);for(const e of [-.8,.8])k.box(e,.0,0,.34,.24,1.0,L.rubble,t)});s.prop('pail',3.6,.45,.2,{size:1.1});s.prop('tub',4.2,.1,1)}
 // Cordwood, two rows, an axe left in the block.
-export const cordwood=(t:C=[.15,.11,.075],cut:C=[.60,.43,.24]):Wing=>s=>{s.put(1.7,-.35,-.12,k=>{for(let j=0;j<4;j++)for(let i=0;i<9-j;i++){const r=.105+.03*s.q(),x=-1.1+i*.27+j*.13,y=.10+j*.21,z=.05*(s.q()-.5);log(k,[x,y,-.45+z],[x,y,.45+z],r,many(s,8,5),j%2?t:tone(t,1.25))}void cut});s.prop('stump',3.35,.55,.7,{size:1.2,up:-.03});s.prop('axe',3.38,.60,.8,{up:.42,tip:2.42});s.put(3.35,.55,0,k=>{for(let i=0;i<many(s,14,0);i++)k.box((s.q()-.5)*1.6,.03,(s.q()-.3)*1.3,.10+.1*s.q(),.03,.05,L.cut,cut,s.q()*3)})}
+export const cordwood=(t:C=[.15,.11,.075],cut:C=[.60,.43,.24]):Wing=>s=>{s.put(1.75,-.35,-.12,k=>{
+ // Poles of many sizes that rolled against each other between four stakes (the same way as in the fence of firewood). Every saw cut
+ // shows its own rings about its own heart, dark in the middle, pale under the bark.
+ const m=many(s,14,7),pile=stack(s.q,-1.22,1.22,-.03,many(s,.86,.80),many(s,.066,.10),many(s,.075,.06));for(const p of pile){
+  const r=p.R*1.01,o=s.q()*20,skin=tone(t,.62+.75*s.q()),fresh_=tone(cut,.62+.48*s.q()),z1=.52+.16*(s.q()-.5),z0=-.52-.16*(s.q()-.5),x1=.03*(s.q()-.5),hx=.22*r*sin(o),hy=.22*r*cos(o),at=(i:number,k_:number,z:number):P=>{const a=i/m*tau,q=r*(1+.045*sin(2*a+o)+.030*sin(3*a+2.3*o)+.014*sin(7*a+o))*k_;return [p.x+(z>0?x1:0)+q*cos(a)+hx*(1-k_),max(.0,p.y)+q*sin(a)+hy*(1-k_),z]}
+  const from=k.p.length/3;for(let i=0;i<m;i++){const g=.72+.5*noise(i*.9+o,o);k.face(at(i,1,z0),at(i+1,1,z0),at(i+1,1,z1),at(i,1,z1),L.boards,skin,g,[i*.05+o,o])}soft(k,from)
+  const end=(z:number,s_:number,rings:readonly number[])=>{for(let i=0;i<m;i++)for(let j=0;j<rings.length;j++){
+   const a=rings[j],b=rings[j+1]??0,c=tone(j?mix3(fresh_,[cut[0]*.62,cut[1]*.46,cut[2]*.36],.75):fresh_,1),put=(q:P):[number,number]=>{const X=(q[0]-p.x-hx-(z>0?x1:0))*3.6,Y=(q[1]-max(.0,p.y)-hy)*3.6;return [X*cos(o)-Y*sin(o),X*sin(o)+Y*cos(o)]},e=[at(i,a,z),at(i+1,a,z),at(i+1,b,z),at(i,b,z)];if(s_<0)e.reverse()
+   k.tri(e[0],e[1],e[2],L.cut,c,put(e[0]),put(e[1]),put(e[2]));if(b)k.tri(e[0],e[2],e[3],L.cut,c,put(e[0]),put(e[2]),put(e[3]));else if(s_<0)k.tri(e[1],e[2],e[3],L.cut,c,put(e[1]),put(e[2]),put(e[3]))}}
+  end(z1,1,s.low?[.97]:[.965,.50]);end(z0,-1,[.97])}
+ for(const x of [-1.29,1.29])for(const z of [-.34,.34])log(k,[x,-.35,z],[x*1.03,1.0+.12*s.q(),z],.042,many(s,9,5),tone(t,1.2))});s.prop('stump',3.35,.55,.7,{size:1.2,up:-.03});s.prop('axe',3.38,.60,.8,{up:.42,tip:2.42});s.put(3.35,.55,0,k=>{for(let i=0;i<many(s,14,0);i++)k.box((s.q()-.5)*1.6,.03,(s.q()-.3)*1.3,.10+.1*s.q(),.03,.05,L.cut,cut,s.q()*3)})}
 // Bales somebody has sat on: his coat and hat still lie there.
 export const straws=(t:C=straw,coat:C=[.055,.085,.055]):Wing=>s=>{for(const [x,z,a,y] of [[1.25,-.1,.12,0],[2.55,.35,-.55,0]] as const)s.put(x,z,a,k=>{k.box(0,.26,0,1.25,.52,.58,L.thatch,t);for(const e of [-.3,.3])k.box(e,.26,0,.015,.535,.595,L.plain,[.30,.19,.07]);for(let i=0;i<many(s,50,0);i++){const u=(s.q()-.5)*1.25,w=s.q()<.5?1:-1;k.tri([u,.52*s.q(),w*.29],[u+.03,.52*s.q(),w*.29],[u+.2*(s.q()-.5),.5*s.q(),w*(.36+.1*s.q())],L.plain,tone(t,.8+.6*s.q()))}},{up:y});s.put(1.35,-.1,.12,k=>{k.box(.1,.55,0,.72,.06,.62,L.plain,coat);k.box(.1,.40,.31,.62,.34,.04,L.plain,tone(coat,.8));turned(k,-.34,.02,[[.21,.54],[.21,.555],[.115,.57],[.11,.68],[.02,.70]],many(s,16,9),L.thatch,[.44,.33,.16])})}
 // A rowing boat turned over for the winter.

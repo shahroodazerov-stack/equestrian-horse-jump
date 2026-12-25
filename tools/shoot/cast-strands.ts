@@ -8,7 +8,7 @@ import {packOf,type Body} from '../../web/people/cast-body'
 import type {Star} from '../../web/people/cast'
 // Two colours a hair is mixed from, the share of the second, how much light goes on through a hair, and how thick it is in metres.
 const looks:Record<Star,{a:[number,number,number],b:[number,number,number],share:number,through:number,wide:number}>={
- tomek:{a:[.300,.200,.108],b:[.150,.090,.046],share:.42,through:.60,wide:.000085},
+ tomek:{a:[.112,.082,.055],b:[.056,.041,.028],share:.42,through:.55,wide:.000085},
  hanneke:{a:[.70,.675,.62],b:[.34,.315,.27],share:.12,through:.84,wide:.000085},
  philippa:{a:[.44,.425,.40],b:[.030,.024,.020],share:.44,through:.55,wide:.000105}}
 const HEAD=5,CELL=.0022

@@ -45,7 +45,7 @@ const pairs:readonly (readonly [Own,Own])[]=[
 ]
 // ---- Places --------------------------------------------------------------------------------
 // The crest at rest, metres ahead of the middle of the horse and its height there.
-const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
+export const CREST=(x:number)=>1.845+.63*(x-.60)-.75*max(0,x-.90)**1.5
 // Where the rein enters the fist: along the neck, over the crest, beside it. Both fists stand just before the withers with a
 // hand's width between them, as every trainer tells him.
 const REST={ahead:.40,up:.062,out:.092,wide:.030} // wide: so much more on the flat. The rein goes straight past the neck then and need not go round it
@@ -78,7 +78,7 @@ export function coatOf(horse:SkinnedMesh):Coat{
  const out={wide,bones,weights};known.set(g,out);return out
 }
 // The neck at that length as it stands now: a turn and a place, made of the bones that carry it there.
-function neckAt({bones,weights}:Coat,horse:SkinnedMesh,x:number,out:Matrix4){
+export function neckAt({bones,weights}:Coat,horse:SkinnedMesh,x:number,out:Matrix4){
  const u=clip((x-X0)/CELL,0,NX-1.001),i=Math.floor(u),t=u-i,e=out.elements;e.fill(0)
  for(const [k,f] of [[i,1-t],[i+1,t]])bones[k].forEach((b,n)=>{const m=horse.skeleton.bones[b].matrix.elements,w=f*weights[k][n];for(let c=0;c<16;c++)e[c]+=w*m[c]})
  return out

@@ -520,7 +520,7 @@ def hannekes(x, p, eye, hue, lower):
 def philippas(x, p, eye, hue, lower):
     z = p.scalp; grey = np.array([.185, .178, .168]); cast_hair.nap(x, z, grey, lower, HAIRY, 1130); cast_hair.bundles(x, 1964, 2, grey, 13, strands=11, thin=1.2, tip=1.3, w=40)
     def look(q, n, r): way = r.normal(0, 1., q.shape); full = ramp(z.line(q), .0, .026); high = (.0030 + .0022 * r.random(len(q))) * (.18 + .82 * full); return way, .0012 + .0018 * full, .0010 + .0026 * full, high * .7, high
-    cast_hair.comb(x, z, 1500, look, lower, HAIRY, 1964, 2, 23, steps=1, w=40, far=False, edge=.060)
+    cast_hair.comb(x, z, 1420, look, lower, HAIRY, 1964, 2, 23, steps=1, w=40, far=False, edge=.060)
 
 
 def tuck(P, N, f, kind, M, eye):

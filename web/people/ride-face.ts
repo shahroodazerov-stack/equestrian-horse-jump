@@ -9,8 +9,8 @@
 //  calm       between fences. Lips closed, a small private softness when it goes well.
 //  looking    from six strides out: the eyes on the top rail, brows a little down, the lids
 //             narrow. The lips stay closed, and in the last stride they set.
-//  effort     one of eight faces, each rider has some of his own, from just before the ground is left. The eyes stay open
-//             and on the next fence: from five metres a narrow lid is a shut one.
+//  effort     one of eight faces, each rider has some of his own, from just before the ground is left. The eyes are on the
+//             next fence and as narrow as the light and the mouth make them.
 //  relief     a breath out through the mouth after a clean landing, brows free.
 //  wince      at a rail: one eye narrower than the other, then teeth and brows, angry with himself.
 //             Two strides later the next fence has him again.
@@ -63,7 +63,7 @@ export function looking(tau:number):Part{
 // everybody sulked, and with one of them up and nothing against it they were amused.
 export function effort(t:number,fly:number,open=0,side=1):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4),r=side>0?1:.26,l=side>0?.26:1,pull=.20+.03*open
- return {browDownL:(.44+.10*l)*brow,browDownR:(.44+.10*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.14*eyes,press:.44*(1-open)*mouth,down:(.10+.34*open)*mouth,jaw:.145*open*mouth,grin:.29*open*mouth,
+ return {browDownL:(.44+.10*l)*brow,browDownR:(.44+.10*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.04*eyes,press:.44*(1-open)*mouth,down:(.10+.34*open)*mouth,jaw:.145*open*mouth,grin:.29*open*mouth,
   smileL:pull*l*mouth,smileR:pull*r*mouth,noseL:(.12+.26*l)*mouth,noseR:(.12+.26*r)*mouth}
 }
 // Six photographs over a fence show six different faces, and ours all made the same effort. One presses the lips, one shows
@@ -79,19 +79,25 @@ export function inAir(t:number,fly:number,way:Way,side=1):Part{
  // The side that pulls, and what the other one has of it. Below nought: it lets go of what the last strides have put there.
  const two=(name:'browDown'|'cheek'|'smile'|'nose',much:number,other:number,k:number):Part=>({[name+'L']:(other+(much-other)*l)*k,[name+'R']:(other+(much-other)*r)*k})
  switch(way){
-  case 'blow':return {press:-.16*m,...two('browDown',.38,.32,b),browIn:.18*b,...two('cheek',.12,.08,e),wide:.10*e,blow:.62*m,jaw:.17*m,down:.08*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
-  case 'grit':return {...two('browDown',.66,.58,b),...two('cheek',.54,.38,e),wide:.08*e,grin:.66*m,jaw:.04*m,...two('smile',.38,.20,m),...two('nose',.54,.32,m)}
+  case 'blow':return {press:-.16*m,...two('browDown',.38,.32,b),browIn:.18*b,...two('cheek',.20,.12,e),wide:.04*e,blow:.62*m,jaw:.17*m,down:.08*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
+  case 'grit':return {...two('browDown',.66,.58,b),...two('cheek',.62,.44,e),grin:.66*m,jaw:.04*m,...two('smile',.38,.20,m),...two('nose',.54,.32,m)}
   case 'hope':return {...two('browDown',-.30,-.34,b),press:-.16*m,browIn:.50*b,browOut:.32*b,wide:.34*e,jaw:.15*m,down:.14*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
-  case 'smile':return {...two('browDown',-.18,-.20,b),press:-.18*m,browOut:.12*b,...two('cheek',.58,.46,e),wide:.08*e,...two('smile',.62,.46,m),grin:.32*m,jaw:.07*m,...two('nose',.18,.02,m)}
-  case 'calm':return {...two('browDown',-.14,-.20,b),press:-.16*m,wide:.12*e,jaw:.065*m,down:.08*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
-  case 'call':return {press:-.16*m,...two('browDown',.38,.30,b),...two('cheek',.22,.12,e),wide:.12*e,jaw:.36*m,down:.18*m,...two('smile',.18,.02,m),...two('nose',.26,.10,m)}
+  case 'smile':return {...two('browDown',-.18,-.20,b),press:-.18*m,browOut:.12*b,...two('cheek',.62,.50,e),...two('smile',.62,.46,m),grin:.32*m,jaw:.07*m,...two('nose',.18,.02,m)}
+  case 'calm':return {...two('browDown',-.14,-.20,b),press:-.16*m,wide:.05*e,jaw:.065*m,down:.08*m,...two('smile',.18,.02,m),...two('nose',.18,.02,m)}
+  case 'call':return {press:-.16*m,...two('browDown',.62,.50,b),...two('cheek',.26,.14,e),wide:.05*e,jaw:.36*m,down:.18*m,...two('smile',.18,.02,m),...two('nose',.26,.10,m)}
  }
 }
 // Which corner of the mouth pulls.
 export const sideOver=(fence:number,who:number)=>lag(2*fence+3*who+1)>.5?1:-1
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
- return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.115*much*mouth,blow:.20*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+ return {browIn:.22*much*brow,browOut:.26*much*brow,jaw:.20*much*mouth,blow:.44*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+}
+// The ground comes. Lips and lids shut for a tenth of a second, or the teeth meet between parted lips, and the brows go down with
+// it. From the front, at the size a rider has in the ring, less than this is no movement at all.
+export function struck(t:number,much=1,open=0):Part{
+ const brow=bell(t-.05,.09,.10,.30)*much,eyes=bell(t-.08,.08,.07,.22)*much,mouth=bell(t-.07,.09,.14,.26)*much
+ return {browDownL:.46*brow,browDownR:.40*brow,cheekL:.34*eyes,cheekR:.28*eyes,noseL:(.24+.20*open)*mouth,noseR:(.18+.22*open)*mouth,close:.30*eyes,press:.80*(1-open)*mouth,down:(.24+.10*open)*mouth,grin:.44*open*mouth,jaw:.10*open*mouth}
 }
 export function wince(t:number,a:number,side:number):Part{
  // He hears it before he feels it. Then it makes him angry, and that lasts a little longer.
@@ -176,9 +182,9 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   return done(g)
  }
  // In the open and by day nobody rides with round eyes: the lower lids come up and the brows down. Every rider in the
- // photographs has it. Over a fence there is less of it, because then the eyes have to be seen.
+ // photographs has it, over a fence too. With round eyes there the mouth worked and the upper half of the face looked on.
  if(!c.night&&!c.circuit?.floodlights&&c.circuit?.hour!=='evening'){
-  const glare=(1-.55*(air?smooth(jumped/.35):1-smooth(landed/.5)))*(.92+.08*stir(.37,.61))*(1-.8*shock),{lids}=tempers[who]??tempers[0]
+  const glare=(1-.22*(air?smooth(jumped/.35):1-smooth(landed/.5)))*(.92+.08*stir(.37,.61))*(1-.8*shock),{lids}=tempers[who]??tempers[0]
   f.cheekL+=.30*lids*glare;f.cheekR+=.26*lids*glare;f.browDownL+=.17*glare;f.browDownR+=.20*glare;f.down+=.07*glare;f.close+=.07*lids*glare
  }
  const next=c.g[min(c.g.length-1,max(0,s[24]))],end=endOf(scene,tick,s)
@@ -212,11 +218,19 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  }
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
+  // Who came over with his lips apart lands with his teeth between them.
+  add(f,struck(landed,.55+.45*clip(((s[43]||.6)-.5)/.4),['set','grit','calm'].includes(wayOver(off,who))?0:1))
  }
  // One blink as the horse comes down.
  const lid=landed-.10;if(lid>0&&lid<.20)f.close=max(f.close,sin(Math.PI*lid/.20)**.7)
  if(landed<.5)f.blinks=false
  if(end.last<Infinity){if(end.clean)add(f,joy(end.last,who));else add(f,honest(end.last))}
  return done(f)
- function done(f:Face){for(const k of shapes)f[k]=soft(f[k],most[k]??1);f.close=min(1,f.close);return f}
+ // Whatever pulls at a mouth reaches the eye above it: the cheek comes up, the lower lid with it, and the upper one sinks to
+ // meet it. Only a fright keeps them apart.
+ function done(f:Face){
+  const free=1-min(1,1.5*max(0,f.wide)),up=(side:'L'|'R')=>{const own=max(0,f[`cheek${side}`]),led=.66*max(0,f[`smile${side}`])+.52*max(0,f[`nose${side}`])+.46*max(0,f.grin);f[`cheek${side}`]+=free*led*max(0,1-1.25*own)}
+  up('L');up('R');f.close+=.32*free*max(0,(f.cheekL+f.cheekR)/2-.12)
+  for(const k of shapes)f[k]=soft(f[k],most[k]??1);f.close=min(1,f.close);return f
+ }
 }

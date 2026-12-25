@@ -4,15 +4,17 @@
 // how often a place was ridden, which way, and how hard. The ground, and the blades that stand on
 // it, read the same map and set the same hoofprints (show-turf.ts).
 import * as T from 'three'
-import type {Course} from '../../content/courses'
+import {suggested,type Course} from '../../content/courses'
+import {inWater} from '../../content/country'
 import {rand} from '../mesh'
+import type {Relief} from '../wild-relief'
 
 const {hypot,min,max,sin,exp,abs,round}=Math
 const res=4,W=90,L=120,w=W*res,h=L*res
 type Stop={x:number,z:number,a:number,b:number,bend:number,gate:number}
 // The line in steps of a quarter of a metre, with its direction, how it turns and how near a fence is.
-function walk(c:Course){
- const at:Stop[]=[],p=c.route;let over=0
+function walk(c:Course,p=c.route){
+ const at:Stop[]=[];let over=0
  for(let i=1;i<p.length;i++){
   const [x,v]=p[i-1],dx=p[i][0]-x,dz=v-p[i][1],d=hypot(dx,dz);if(d<1e-5)continue
   for(;over<d;over+=.25)at.push({x:x+dx/d*over,z:-v+dz/d*over,a:dx/d,b:dz/d,bend:0,gate:99})
@@ -111,4 +113,47 @@ export const treadShader=`
    o=max(o,there*vec4(max(hole,clod*.9),sole*(.55+.45*iron),lip,max(hole,iron*.5)*smoothstep(-.15,.75,dot(d,toSun)/(.064*big))*(1.-clod)));
   }
   return o;
+ }`
+
+// ACROSS THE COUNTRY the ride is three kilometres long, and a map as fine as that of a ring would be larger than all
+// other pictures of the place. What one needs to know there changes slowly: where the middle of the forty lies, which
+// way they went and how hard they used the ground. That fits into the grid of two metres that the footing has
+// (lieMap), and the shader draws the horses beside each other into it.
+// R across the ribbon, -3 to 3 in halves of its width, G and B which way, A how hard: take-off, landing, tight turns, both shores of a ford.
+const maps=new WeakMap<Relief,T.DataTexture>(),keep=(x:number)=>min(1,max(0,x)),soft=(a:number,b:number,x:number)=>{const t=keep((x-a)/(b-a));return t*t*(3-2*t)}
+export function laidMap(r:Relief){
+ const old=maps.get(r);if(old)return old
+ const {c,cx,cz,x0,z0}=r,sx=r.box.z/cx,sz=r.box.w/cz,data=new Uint8Array(4*cx*cz),near=new Float32Array(cx*cz).fill(1e9),reach=9
+ for(let k=0;k<cx*cz;k++){data[4*k]=255;data[4*k+1]=data[4*k+2]=128}
+ // One in four takes the longer way. Its ribbon is thinner by that.
+ const wide=suggested(c,true),aside=wide.filter(p=>c.route.every(q=>hypot(p[0]-q[0],p[1]-q[1])>2.5)),runs:[Course['route'],number][]=[[c.route,0],...(aside.length?[[wide,.52] as [Course['route'],number]]:[])]
+ for(const [route,thin] of runs){
+  const line=walk(c,route),wet=line.map((s,i)=>i%4?false:inWater(c,s.x,-s.z)),shore=line.map(()=>99)
+  for(let i=4;i<line.length;i+=4)if(wet[i]!==wet[i-4])for(let j=max(0,i-36);j<min(line.length,i+36);j++)shore[j]=min(shore[j],abs(j-i)*.25)
+  line.forEach((s,i)=>{
+   if(i%2)return
+   const d=i*.25,by=soft(9,1,s.gate),turn=soft(.022,.060,abs(s.bend)),off=(.46*sin(d*.043+1.3)+.24*sin(d*.109+4.1)+.10*sin(d*.31))*(1-by),half=1.20+.20*sin(d*.027+2.2)+.12*sin(d*.083)+.35*turn-.12*by
+   const hard=255*keep(max(soft(7.2,2.6,s.gate),.78*turn,.85*soft(7,2,shore[i]))*(.86+.14*sin(d*.9)))
+   if(thin&&r.near(s.x,-s.z)>1.6)return
+   // The middle of a point of the map, not its corner: a metre of difference would put the ribbon beside the line.
+   const i0=max(0,Math.ceil((s.x-reach-x0)/sx-.5)),i1=min(cx-1,Math.floor((s.x+reach-x0)/sx-.5)),j0=max(0,Math.ceil((s.z-reach-z0)/sz-.5)),j1=min(cz-1,Math.floor((s.z+reach-z0)/sz-.5))
+   for(let j=j0;j<=j1;j++)for(let e=i0;e<=i1;e++){
+    const a=x0+(e+.5)*sx-s.x,b=z0+(j+.5)*sz-s.z,q=hypot(a,b)+thin*8,k=j*cx+e;if(q>=near[k]||q>reach+thin*8)continue
+    near[k]=q;let u=(-a*s.b+b*s.a-off)/half;if(thin)u=Math.sign(u||1)*max(abs(u),thin)
+    data[4*k]=round(127.5+42.5*min(3,max(-3,u)));data[4*k+1]=round(127.5+127*s.a);data[4*k+2]=round(127.5+127*s.b);data[4*k+3]=round(hard*(thin?.6:1))
+   }
+  })
+ }
+ const t=new T.DataTexture(data,cx,cz,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;maps.set(r,t);return t
+}
+// m is what the map says at a place, route the metres to the way. Gives x how flat the grass lies, y how hard the ground was used,
+// zw which way they went. laneU_ is the place across the ribbon, in halves of its width.
+export const laidShader=`
+ float laneU_=3.;
+ vec4 laidAt(vec4 m,vec2 q,float route){
+  float gate_=smoothstep(5.2,4.1,route);laneU_=(m.r*2.-1.)*3.;if(gate_<=0.)return vec4(0.,0.,1.,0.);
+  float rag=.34*(noise(q*.83+8.)-.5)+.26*(noise(q*3.1+2.)-.5),a=abs(laneU_)+rag,k=smoothstep(1.14,.62,a)*gate_;
+  // Horse beside horse: every one of them left a line of its own, and between two of them the grass stands a little.
+  float own=noise(vec2(laneU_*2.6+1.6*noise(q*.13+4.),noise(q*.045+31.)*9.))*.62+noise(vec2(laneU_*7.1+2.3*noise(q*.21+40.),noise(q*.09+3.)*11.))*.38;
+  return vec4(k*mix(.58,1.,smoothstep(.26,.60,own)),m.a*smoothstep(1.75,.70,a)*gate_,normalize(m.gb*2.-1.+vec2(1e-3,0.)));
  }`
