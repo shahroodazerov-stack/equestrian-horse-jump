@@ -36,18 +36,18 @@ def box(cx,top,hx,hy,r=.007,hz=.1):
 def slant(f,cx,s,z0=.004):
     """The same thing lying aslant in the hand, as everybody holds it: nearer to the heel on the side of the little finger."""
     c,n=np.cos(np.radians(s)),np.sin(np.radians(s));return lambda p:f(np.stack([cx+(p[:,0]-cx)*c+(p[:,2]-z0)*n,p[:,1],z0-(p[:,0]-cx)*n+(p[:,2]-z0)*c],1))
-def finger(row,k,thing,want=(1.,1.6,3.),ease_=(.62,3.),start=None,press=.0010):
+def finger(row,k,thing,want=(1.,1.6,3.),ease_=(.62,3.),start=None,press=.0010,least=-14):
     """Close one finger. want: how much each of its three bones wants to touch."""
     a=H.ROW.index(k+'1');vary=dict(index=-2.,middle=1.,ring=2.5,little=-1.)[k]
     def miss(x):
         r=list(row);r[a:a+3]=x;m=H.pose(H.turns(r));out=[]
         for j,w in zip('123',want):
-            p,_=carry(m,part[k+j]);d=soft(thing(p))+press;out.append((w*d if d>0 else 9*d)*900)
+            p,_=carry(m,part[k+j]);d=soft(thing(p))+press;out.append((w*d if d>0 else (1.5 if j=='1' and k=='little' else 9)*d)*900)
         # The end follows the middle, and no joint does it all alone.
         return out+[(x[2]-ease_[0]*x[1]-vary)*.10*ease_[1]/3,(x[0]-.75*x[1])*.012]
     best=None
     for s in ([start] if start else [(20,30,18),(50,60,35),(70,85,48)]):
-        s=least_squares(miss,s,bounds=([-14,-1,-2 if start else 3],[92,110,72]),diff_step=1e-2,max_nfev=60);best=s if best is None or s.cost<best.cost else best
+        s=least_squares(miss,np.maximum(s,[least+1,0,4 if not start else 0]),bounds=([least,-1,-2 if start else 3],[92,110,72]),diff_step=1e-2,max_nfev=60);best=s if best is None or s.cost<best.cost else best
     row[a:a+3]=[float(v) for v in best.x];m=H.pose(H.turns(row));return [round(float(thing(carry(m,part[k+j])[0]).min()*1e3),1) for j in '123']
 def thumb(row,thing,near,start,face=None,hold=1.,rows=None,free=.8):
     """Lay the pad of the thumb on the thing at a place, its nail looking away from it."""
@@ -76,17 +76,18 @@ def seated(R,x,y,z=.004,skew=0.):
     return R+[x*1e3,y*1e3,z*1e3,skew]
 def wrapped(r):
     t=float(np.clip((r-.008)/.05,0,1));R=row((0,-1+7*t,0,2-6*t,3-14*t),13-9*t);c=mid(r);skew=float(np.interp(r,[.008,.03,.08],[17,15,8]));B=slant(bar(r),c[0],skew);say=[]
-    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(1.,1.4,2.6)))
+    low=float(np.interp(r,[.008,.03,.06,.08],[44,24,12,4]))
+    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(1.,1.4,2.6) if k!='little' else (.2,1.,2.4),least=low if k=='little' else -14))
     # The thumb goes round the other way and lies a little further up than the first finger.
     a=np.radians(np.interp(r,[.008,.014,.022,.03,.04,.055,.08],[285,262,240,224,200,160,122]));q_=c+np.array([np.cos(a),np.sin(a)])*(r+.001);z=float(np.interp(r,[.008,.03,.04,.055,.08],[-.020,-.036,-.046,-.066,-.076]))
     say.append(thumb(R,B,[q_[0],q_[1],z],(14,14,10,26,-8) if r<.05 else (-8,8,6,8,8),face=[c[0]-q_[0],c[1]-q_[1],.25*r]));return seated(R,c[0],PALM[1],skew=skew),say
 def flat(round_=None):
     y=PALM[1]-.0015;R=row((0,7,1,-5,-13),-2);T=plane(y) if round_ is None else bar(round_,(PALM[0]+.01,y-round_));say=[]
     for k in H.FINGERS[1:]:say.append(finger(R,k,T,want=(.35,1.2,3.),ease_=(.5,2.),start=(4,8,4)))
-    say.append(thumb(R,T,[.088,y-(0 if round_ is None else .0015),-.076],(-14,4,6,-14,14),face=[.1,-1,.30],free=.7));return seated(R,PALM[0],PALM[1]),say
+    say.append(thumb(R,T,[.101,y-(0 if round_ is None else .0015),-.066],(-6,4,6,-14,14),face=[.1,-1,.30],free=.7));return seated(R,PALM[0],PALM[1]),say
 def brush():
     B=slant(box(.088,-.0265,.0305,.015),.088,10,0);R=row((0,4,0,-3,-9),4);say=[]
-    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(.4,1.,3.)))
+    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(.4,1.,3.),least=20 if k=='little' else -14))
     say.append(thumb(R,B,[.057,-.043,-.040],(6,14,8,14,-6),face=[1,.05,.25]));return seated(R,.088,-.0265,0,10),say
 def strap():
     # Under the strap of the body brush: the hand lies along it and the tips go over the front end.
@@ -95,12 +96,12 @@ def strap():
     say.append(thumb(R,B,[.086,-.036,-.048],(4,8,6,4,0),face=[0.,-.2,1.]));return seated(R,.053,-.0255,0),say
 def clip():
     r=.0215;R=row((0,3,0,-1,-3),8);c=mid(r);B=slant(bar(r),c[0],20);say=[]
-    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(1.,1.4,2.6)))
+    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(1.,1.4,2.6) if k!='little' else (.2,1.,2.4),least=30 if k=='little' else -14))
     # The thumb lies along the side and points to the blades.
     say.append(thumb(R,B,[c[0]-r+.016,c[1]-.001,-.062],(-6,6,4,4,0),face=[1.,.1,.1]));return seated(R,c[0],PALM[1],skew=20),say
 def fist(r,out,cup,over,toward,start):
     c=np.array([.080,PALM[1]-r+.0025]);R=row(out,cup);B=slant(bar(r,c),c[0],17);say=[]
-    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(.3,1.2,2.6)))
+    for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(.3,1.2,2.6) if k!='little' else (.05,.8,2.4),least=dict(ring=58,little=52).get(k,-14)))
     m=H.pose(H.turns(R));p,n=carry(m,np.concatenate([part[k+j] for k in('index','middle') for j in '123']));t=cKDTree(p)
     def on(x):
         e,i=t.query(x);return ((x-p[i])*n[i]).sum(1)
