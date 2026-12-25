@@ -488,6 +488,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The bit pulls the arms of one who was left behind out until they are straight.
    if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch*(1-(own?.off??0)))
    // The hand that lets the rein run comes back to him, and a little up and out.
+   // Drawn after the horse he puts them down before him on the neck, and not before his chest.
+   if(left_?.comes)grip.add(V(.10*left_.comes,-.11*left_.comes,0))
    if(left_?.slip[j])grip.addScaledVector(starts[j].clone().sub(shoulder).normalize(),-left_.slip[j]).add(V(0,.12*left_.slip[j],.10*side*left_.slip[j]))
    // The elbow keeps a bend, so that it can give.
    {const far=left_?ramp(left_.long,0,.6):0;reach(shoulder,grip,(.560+.014*(own?.far??0)+.014*far)*armLength,.05+.11*ramp(aid?.behind??0,0,.25)*(1-far))}
