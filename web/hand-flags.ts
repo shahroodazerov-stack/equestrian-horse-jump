@@ -82,11 +82,13 @@ function printed(pixels:Uint8Array,width:number,height:number){
  print.generateMipmaps=true;print.needsUpdate=true
  return print
 }
+// At home nearly all of them wave their own flag, elsewhere every other one.
+export function hoist(bays:Bay[],course?:Course){
+ const own=placeOf(course).flags??0;if(own&&!course?.home)for(const {people} of bays)for(const p of people)if(p.team!==undefined&&(p.phase*53.7%1+1)%1<own)p.team=5
+}
 export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const colors:number[]=[],tri:number[]=[],rgb=new T.Color()
- const stop=stops[course?.circuit?.site??0],scene=stop.flag??stop.scene,own=placeOf(course).flags??0
- // At home nearly all of them wave their own flag, elsewhere every other one.
- if(own&&!course?.home)for(const {people} of bays)for(const p of people)if(p.team!==undefined&&(p.phase*53.7%1+1)%1<own)p.team=5
+ const stop=stops[course?.circuit?.site??0],scene=stop.flag??stop.scene
  // Where many wave, a few girls have brought a picture instead, close to the ring where it
  // can be seen. (The second of the cast that holds a flag, see terrace.ts.)
  const bearers=bays.flatMap(b=>b.people).filter(p=>p.team!==undefined&&p.grip&&!((p.rise??0)>.3)),painted:typeof bearers=[]
