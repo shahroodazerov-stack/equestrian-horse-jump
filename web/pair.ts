@@ -27,10 +27,11 @@ import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {changeOf,parts,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
-import {pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
+import {ownHips,pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {elbows} from './jump/elbow'
+import {drawnIn,narrowed} from './horse/head-form'
 import {haunchShadow} from './horse/haunch'
 import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
@@ -39,6 +40,7 @@ import {careOf} from './horse/care'
 import {sweated} from './horse/sweat'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
+import {workHorse,type Dressed} from './costume/everyday'
 import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,spares,uneven} from './jump/flight'
 import {late,leads,props,reaches,since as strides} from './jump/landing'
@@ -94,14 +96,14 @@ function supportArc(tick:number,over:number){
  const release=sample(pollRelease)+over*carry(kneeFlex)
  return {chest,hip,release,seat:carry(kneeFlex)}
 }
-export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false,look?:Look&{build?:Readonly<Build>,winter?:number}){
+export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false,look?:Look&{build?:Readonly<Build>,winter?:number,work?:boolean}){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
  // A career horse wears what its coat wears in the stable; its rider rides for the nation of the career.
- const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),turnout=(look?undefined:coatFor(field))??own.horse
- const kit=entry?{...own.rider,team:entry.team}:own.rider,who=entry?.rider??own.who
+ const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),atWork=!!field?.home||!!look?.work,shown=(look?undefined:coatFor(field))??own.horse,turnout=atWork?workHorse(shown):shown
+ const kit:Dressed={...own.rider,...entry?{team:entry.team}:{},work:atWork},who=entry?.rider??own.who
  // Its own body. Everything that lies on it goes through the same bend.
- const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=fit_.bit,marks=marksFor(build_,mount),care=careOf(build_)
+ const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=narrowed(fit_.bit),marks=marksFor(build_,mount),care=careOf(build_)
  const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks,care)
  // The coat grows from October on: winter 1 is as long as it gets on a horse that lives in.
  film.long.value=1+.9*(look?.winter??0)
@@ -112,7 +114,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const body=group(root),head=group(root),saddle=group(body)
  const dress=mode===1,xc=mode===2
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
- const tack=saddlery(horse,{turnout,leather,team:kit.team,number:field?.home?0:kit.number,mode,low})
+ const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
  root.add(tack)
  const ears=[new T.Euler(),new T.Euler()]
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)
@@ -123,7 +125,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  if(oral)mane.add(oral)
  // Skin, tack and hair bend with the back. Everything bound to the skeleton is there now.
  // The short hair was made from the skin as it is now.
- for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o.geometry,build_,true)}})
+ for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o===oral?o.geometry:drawnIn(o.geometry),build_,true)}})
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
  const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
@@ -166,7 +168,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const canters=revision<23?1:stride.canter
   // Its own way of going, as far as it has the freedom. In a dressage frame and over a
   // fence every trunk and every neck does the same.
-  const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),manner=way.manner,going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-s[17],{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0}))
+  const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),manner=way.manner,going=summed(steps,q=>ownWave(q.phase,q.gaits,own,s[16]-s[17],{bounce:mood.bounce?Math.min(1.6,manner.bounce+mood.bounce):manner.bounce,jig:manner.jig,tilt:q===steps[0]?manner.tilt:0,rock:revision<26?1:manner.rock}))
   wave.height+=going.height
   const bob=s[16]-s[17]+wave.height
   let pitch=s[18]+wave.pitch+going.pitch
@@ -367,7 +369,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=way.manner.back*(1+mood.lilt)
   // The barrel of a cob rolls over to each hind foot, and he tucks or trails his quarters.
   aft.sway*=1+own*(manner.roll-1);aft.roll*=1+own*(.6*manner.roll-.6);aft.tip+=own*manner.under
-  const shift=aft.sway+loadBlend*.016*runWeight*leadWave
+  if(revision>=26&&own){const hips=ownHips(s,own*stride.canter,manner);aft.roll+=hips.roll;aft.tip+=hips.tip}
+  const shift=aft.sway+loadBlend*.016*runWeight*leadWave*(revision<26?1:1+own*1.6*(manner.roll-1))
   const {roll:incline,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,k,col)
   // At landing the trailing corners continue upward for a few ticks.
   const airTime=air?(fly-1)*s[43]:landing
@@ -382,7 +385,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
-  const loosely=(1-k)*ease(clip((.80-s[11])/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing
+  const loosely=(1-k)*ease(clip((.80-s[11])/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing+(revision<26?0:own*stride.canter*manner.crook)
   const veer=new T.Matrix4().makeRotationY(turned)
   veer.setPosition(.15*(1-cos(turned)),0,.15*sin(turned))
   // base carries shoulders, neck and pelvis. The ribs between them, with saddle and
@@ -594,7 +597,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway*(1+mood.mane),touch)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81),stride,turn,revision>=strides)
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
   neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
@@ -610,9 +613,12 @@ function breeze(c:Course){
 // In a turn it weighs a third more and hangs outwards by as much as he leans in, 19 degrees at a
 // tight one. A tail that is carried high all the same stood out sideways like a flag in the wind, with its
 // ends above the dock (99 degrees out, 23 now): there the weight takes it down, and the bend of the back does not throw it.
-function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number){
+// From 26 on he carries it higher than either his own way or the stride alone would have it, by half of the smaller one: with
+// the larger of the two every tail stood alike in the canter, and with both a flag stood level behind him.
+const higher=(a:number,b:number)=>Math.max(a,b)+.5*Math.min(a,b)*(1-Math.max(a,b))
+function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number,revision:number){
  const heavy=bend?ease(clip(Math.abs(pull)/.28)):0;if(!own&&!heavy)return mood
- return {swish:mood.swish,open:mood.open,still:mood.still*(1-heavy),lay:.22*heavy*bend,flag:(1-.75*heavy)*(own?Math.max(mood.flag,own*(1-mood.clamp)):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
+ return {swish:mood.swish,open:mood.open,still:mood.still*(1-heavy),lay:.22*heavy*bend,flag:(1-.75*heavy)*(own?revision<26?Math.max(mood.flag,own*(1-mood.clamp)):own>0?higher(mood.flag,own*(1-mood.clamp)):mood.flag*(1+own):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
 }
 // The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
 function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){

@@ -83,7 +83,8 @@ export class Answers{
    }
    if(m.kind==='rub')gasp(Math.min(1,m.value/.03))
    // Close enough for the stand to have seen it go.
-   else if(m.kind==='clear'&&m.jump&&!m.jump.touched&&m.jump.air>0&&m.jump.air<.012)gasp(.15)
+   // Over the last one of a clear round that breath is the cheer itself.
+   else if(m.kind==='clear'&&m.jump&&!m.jump.touched&&m.jump.air>0&&m.jump.air<.012&&!(m.jump.last&&!m.faults))gasp(.15)
    else if(m.kind==='clear'&&m.jump&&(m.jump.last&&!m.faults||m.jump.parts>1&&m.jump.part===m.jump.parts&&first(c,m.gate,s))&&c.mode!==1&&c.mode!==2){
     this.last=m.tick
     this.wait={tick:m.tick+30+late%12,kind:'cheer',size,force:m.jump.last?1:.5,again:false}
@@ -99,8 +100,9 @@ export class Answers{
     }
     // Not between the parts of a combination: the next one is a stride away.
     else if(!m.faults&&!s[28]&&(j.parts<2||j.part===j.parts)&&!this.wait&&m.tick-this.last>150){
-     const done=c.g.reduce((n,q,k)=>n+(q.k&&!q.alt&&k<=m.gate?1:0),0)/Math.max(1,c.g.reduce((n,q)=>n+(q.k&&!q.alt?1:0),0))
-     if(c.mode!==2&&done>.42&&done<1){this.last=m.tick;this.wait={tick:m.tick+30+late%14,kind:'stir',size,force:Math.min(1,(done-.42)/.5),again:false}}
+     // A jump-off is short, and they are with him from the second fence on.
+     const all=Math.max(1,c.g.reduce((n,q)=>n+(q.k&&!q.alt?1:0),0)),done=c.g.reduce((n,q,k)=>n+(q.k&&!q.alt&&k<=m.gate?1:0),0)/all,from=all<11?.15:.42
+     if(c.mode!==2&&done>from&&done<1){this.last=m.tick;this.wait={tick:m.tick+30+late%14,kind:'stir',size,force:Math.min(1,(done-from)/(.92-from)),again:false}}
     }
    }
    else if(m.kind==='out'||m.kind==='finish')over=true

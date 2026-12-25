@@ -3,7 +3,6 @@
 // ride that will be scored knows nothing of it.
 import type {Course} from '../../../content/courses'
 import {stateSize} from '../../../content/ride-events'
-import {saluteAt} from '../../grip'
 import {PoseBuffer} from '../../pose'
 import {Run} from '../../run'
 import {ownBody} from '../../ride/core'
@@ -13,8 +12,9 @@ import {bare} from '../honour/march'
 import {led} from '../way-out'
 import type {Mark} from './mark'
 const {hypot,sin,cos}=Math
-// Ticks from the halt to the salute. It lasts for 192 of them, and the bell follows.
-const settles=42,bows=192
+// Ticks from the halt to the salute. Then it is the rider's, see people/ride-moments.ts, and the
+// bell follows when the hand is on its way back to the reins.
+const settles=30,bows=2.25*120
 // Metres before the place where he comes back to a walk and where he halts. On his own feet a
 // horse needs longer to stand still, and the longer the faster he comes.
 const ends=(own:boolean,speed:number)=>own?[.46*speed*speed+2,.46*speed*speed]:[2.4,.8]
@@ -45,8 +45,8 @@ export class Arrive{
   this.ride(d>walk?2:d>halt?1:0,heard,own?Math.min(.9,Math.max(0,halt-d)):0)
   if(this.stood<0&&d<2&&this.run.s[4]<.3)this.stood=this.ticks
  }
- // Between nothing and one: the hand goes down and the head follows.
- get salute(){return this.stood<0?0:saluteAt(this.ticks,this.stood+settles)}
+ // Seconds of the salute, below zero before it.
+ get salute(){return this.stood<0?-1:(this.ticks-this.stood-settles)/120}
  // He has greeted them, and the bell may ring.
  get greeted(){return this.stood>=0&&this.ticks>=this.stood+settles+bows}
  get stands(){return this.stood>=0}
