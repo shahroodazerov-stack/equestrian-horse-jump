@@ -14,6 +14,7 @@ import {highlands,castelli} from './places-europe'
 import {cherry,deodoro} from './places-far'
 import {flutter} from './banners'
 import {breath} from './wind'
+import {showground} from './showground'
 
 const {sin,cos,PI,abs,hypot,max,min,round}=Math
 
@@ -207,7 +208,8 @@ export const marks:Record<string,readonly Mark[]>={autumn:[
  {name:'Pound',at:2312,side:-15,room:8,build:pound,tree:8,tall:2},
  {name:'Folly',at:2560,side:80,room:16,build:folly,far:900,tall:16,look:true},
  {name:'Column with a stag',at:2722,side:-38,room:9,build:column,far:800,tall:16},
- {name:'Cricket pavilion',at:3062,side:46,room:20,build:pavilion,far:600,tall:8,look:true}
+ {name:'Cricket pavilion',at:3062,side:46,room:20,build:pavilion,far:600,tall:8,look:true},
+ {name:'Cars and tents',at:560,side:-92,room:24,build:showground('autumn'),far:900,tall:6,look:true}
 ],shore:[
  {name:'Pinewood gate',at:148,side:0,room:0,build:pineGate,gate:7.0,tall:3},
  {name:'Coastguard cottages',at:262,side:78,room:22,build:coastguard,far:900,tall:12,look:true},
@@ -219,7 +221,8 @@ export const marks:Record<string,readonly Mark[]>={autumn:[
  {name:'Paling in the dunes',at:1228,side:0,room:0,build:paling,gate:6,tall:1.5},
  {name:'Round tower church',at:1385,side:-105,room:24,build:church,far:1000,tall:16,look:true},
  {name:'Reed stooks',at:1492,side:14,room:7,build:reedStooks,tall:3},
- {name:'Bird hide',at:1758,side:15,turn:-.2,room:7,build:hide,tall:4}
+ {name:'Bird hide',at:1758,side:15,turn:-.2,room:7,build:hide,tall:4},
+ {name:'Cars and tents',at:1010,side:92,room:24,build:showground('shore'),far:900,tall:6,look:true}
 ]}
 type Spot={x:number,v:number,r:number}
 // Along the route: where, and which way it runs there.
@@ -227,6 +230,8 @@ export function along(route:readonly (readonly number[])[],s:number){let i=1;for
 // The six landscapes whose courses are still being built: the places say in which part of the ride they
 // stand, and the course says where that is today.
 export const places:Record<string,readonly Place[]>={bluegrass:kentucky,alps:flathead,heather:highlands,lavender:castelli,blossom:cherry,jungle:deodoro}
+// The show itself, on what ground the places leave (showground.ts). It is no destination: it is what lies behind.
+const shows:Record<string,Place>=Object.fromEntries(([['bluegrass',.30],['alps',.27],['heather',.27],['lavender',.28],['blossom',.29],['jungle',.30]] as const).map(([land,part])=>[land,{name:'Cars and tents',part,rough:true,off:[62,120],room:24,build:showground(land),tall:6,far:900} as Place]))
 export type Stood={mark:Mark|Place,x:number,v:number,face:number,s:number}
 // Metres along the ride at every point of the route, and where its fences stand.
 function measured(r:Relief){
@@ -261,7 +266,7 @@ export function standOf(r:Relief,p:Place,keep:readonly Spot[],w=measured(r)):Sto
  for(let i=0;i<(p.great?2600:1700);i++){
   const reach=p.great?190:85,s=max(60,min(w.total-30,want+(q()*2-1)*reach)),side=q()<.5?-1:1,off=o0+(o1-o0)*q()**1.4,o=along(c.route,s),x=o.x+o.d[1]*side*off,v=o.v-o.d[0]*side*off,free=w.free(s)
   const d=r.near(x,v);if(d<max(o0*.86,room*.82+6.6)||free<44&&d<44||keep.some(k=>hypot(k.x-x,k.v-v)<k.r+room*.72))continue
-  const y=r.height(x,v);let lo=y,hi=y,wet=false;for(const m of [.45,.85])for(let j=0;j<8;j++){const a=j*PI/4,X=x+cos(a)*room*m,V=v+sin(a)*room*m,h=r.height(X,V);lo=min(lo,h);hi=max(hi,h);if(h<levelAt(r,X,V)+.45)wet=true}if(wet||hi-lo>(p.great?6.5:3.4))continue
+  const y=r.height(x,v);let lo=y,hi=y,wet=false;for(const m of [.45,.85])for(let j=0;j<8;j++){const a=j*PI/4,X=x+cos(a)*room*m,V=v+sin(a)*room*m,h=r.height(X,V);lo=min(lo,h);hi=max(hi,h);if(h<levelAt(r,X,V)+.45)wet=true}if(wet||hi-lo>(p.great||p.rough?6.5:3.4))continue
   // What the rider sees of it on the way: ahead, a little to one side, no hill between.
   let seen=0;for(const back of eyes){const e=along(c.route,max(0,s-back)),eye=r.height(e.x,e.v)+2.6,dx=x-e.x,dv=v-e.v,l=hypot(dx,dv),a=abs(Math.atan2(dx*e.d[1]-dv*e.d[0],dx*e.d[0]+dv*e.d[1]));let hid=0;for(let j=1;j<9;j++)hid=max(hid,r.height(e.x+dx*j/9,e.v+dv*j/9)-(eye+(y+1-eye)*j/9));seen+=(a>.66?0:1-max(0,a-.34)*1.6-max(0,.09-a)*5)*max(0,1-hid*.35);void l}
   const e=along(c.route,max(0,s-(p.great?170:85))),g=seen*(p.great?2.2:3)/eyes.length*3-(hi-lo)*(p.great?.55:.95)-max(0,62-free)*.09-abs(s-want)/reach*.8+(p.great?min(9,y-r.height(e.x,e.v))*.30-hypot(x-e.x,v-e.v)*.004:-off*.03)
@@ -308,8 +313,8 @@ export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:numb
  for(const t of wingTrees(r)){trees.push({kind:t.name.startsWith('cypress')?'cypress':t.name.startsWith('palm')?'palm':'olive',x:t.x,v:t.v,h:t.h,name:t.name});keep.push({x:t.x,v:t.v,r:2.4})}
  const list=places[c.land!];if(!list)return placed
  // The great ones choose first, then what belongs to the water, then the rest in the order of the ride.
- const w=measured(r),paths:{x:number,v:number}[][]=[],rank=(p:Place)=>p.great?0:p.ford?1:p.gate?2:3
- for(const p of [...list].sort((a,b)=>rank(a)-rank(b)||a.part-b.part)){
+ const w=measured(r),paths:{x:number,v:number}[][]=[],rank=(p:Place)=>p.rough?4:p.great?0:p.ford?1:p.gate?2:3
+ for(const p of [...list,shows[c.land!]].sort((a,b)=>rank(a)-rank(b)||a.part-b.part)){
   const at=standOf(r,p,keep,w);if(!at)continue
   const {x,v,face,s}=at,seed=round(p.part*7919)+p.name.length*37+3,{world,y0,z_}=raise(p,x,v,face,rand(seed),rand(seed));placed.push(at)
   if(p.gate){flank(along(c.route,s));continue}

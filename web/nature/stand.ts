@@ -83,11 +83,12 @@ const inks:Record<string,readonly [RegExp,readonly Ink[]][]>={
   [/^birch/,[[1,1,1],[1.12,1.02,1.1],[.86,.94,1.05]]]],
  // The green of leaves in July holds more light and more grey than the scans, which were lit from the side that is seen.
  bluegrass:[
-  [/^oak/,[[1.50,1.24,1.60],[1.26,1.12,1.95],[1.72,1.30,1.45],[1.16,1.05,1.60],[1.60,1.18,1.95]]],
+  [/^oak/,[[1.12,1.24,1.22],[.94,1.10,1.20],[1.26,1.30,1.16],[.88,1.02,1.12],[1.14,1.16,1.24]]],
   // A sycamore in July is a deep, slightly grey green, never olive.
-  [/^maple[23]/,[[.98,1.08,1.50],[.86,1.0,1.55],[1.12,1.12,1.45],[.90,1.06,1.75]]],
-  [/^maple[01]/,[[1.08,1.14,1.55],[1.26,1.22,1.40],[.94,1.06,1.75],[1.16,1.12,1.85]]],
-  [/./,[[1.36,1.16,1.60],[1.14,1.08,1.75],[1.55,1.20,1.55],[1.25,1.05,1.90]]]],
+  // No blue above 1.05: in the shade a leaf has only the light of the sky, and with more blue than green in its dye the whole crown was blue.
+  [/^maple[23]/,[[.92,1.10,.96],[.80,1.0,.90],[1.06,1.14,.98],[.86,1.06,1.04]]],
+  [/^maple[01]/,[[1.02,1.14,1.12],[1.18,1.22,1.10],[.90,1.06,1.10],[1.08,1.12,1.18]]],
+  [/./,[[1.14,1.14,1.22],[.98,1.06,1.20],[1.28,1.20,1.16],[1.06,1.04,1.24]]]],
  heather:[
   [/^pine/,[[1,1,1],[1.14,1.02,.94],[.84,.92,1.05]]],
   // Birches on the moor in September: most of them still a tired green, one in five gone to a dull gold.

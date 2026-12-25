@@ -7,7 +7,7 @@ import type {Gate} from '../../content/courses'
 import {rand,clip} from '../mesh'
 import {Kit,L,type C,type P} from '../wild-houses'
 import {solidOf} from './crafted'
-const {sin,cos,PI,abs,hypot}=Math
+const {sin,cos,PI,abs,hypot,floor}=Math
 
 export type Skin='bark'|'stone'|'timber'|'birch'|'ends'|'earth'
 export class Sheet{
@@ -154,7 +154,18 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
  // The sills it stands on, front and back: they take up what the meadow falls, and they are the ground line.
  function sill(y:number,light=.92){for(const z of [-.07,-l+.07]){const n=Math.max(1,Math.round((y-low0)/.24)),s=(y-low0)/n;for(let i=0;i<n;i++)beam(-w-.02*r(),w+.02*r(),low0+i*s,low0+(i+1)*s-.003,z-.08,z+.08,light*(.86+.22*r()))}}
  // Dark behind an open front.
- const inside=(y0:number,y1:number,z:number,x=w-.06)=>k.face([-x,y0,z],[x,y0,z],[x,y1,z],[-x,y1,z],L.plain,[.020,.016,.012])
+ const inside=(y0:number,y1:number,z:number,x=w-.06)=>{k.face([-x,y0,z],[x,y0,z],[x,y1,z],[-x,y1,z],L.plain,[.020,.016,.012]);backed(y0,y1,z-.012,x)}
+ // What the landing side and the cameras by the water see of it: upright boards of the sawmill, as wide as they came, two
+ // battens across them, wet and green below. One of them has been replaced.
+ function backed(y0:number,y1:number,z:number,x:number){
+  if(y1-y0<.12)return
+  const chance=rand(g.num*4001+(g.part||0)*17+g.alt*59+floor(y1*100))
+  const n=low?1:Math.max(3,Math.round(2*x/.19)),new_=floor(chance()*n);let a=-x
+  for(let i=0;i<n;i++){const e=i===n-1?x:-x+2*x*(i+1+(low?0:.36*(chance()-.5)))/n,f=low?0:.004+.003*chance(),d=.010*chance(),v=i===new_?[.37,.265,.150] as C:([.225,.180,.130] as C).map(q=>q*(.72+.52*chance())) as unknown as C,y=y1-(low?0:.012*chance())
+   const low_=Math.min(y,y0+.30),mid=low?1:.55;k.face([e-f,low_,z-d],[a+f,low_,z-d],[a+f,y,z-d],[e-f,y,z-d],L.boards,v,.96);k.face([e-f,y0,z-d],[a+f,y0,z-d],[a+f,low_,z-d],[e-f,low_,z-d],L.boards,[v[0]*mid,v[1]*(mid+.06),v[2]*mid*.86],.96);a=e}
+  if(low)return
+  for(const u of y1-y0>.42?[.20,.80]:[.5])k.box(0,y0+(y1-y0)*u,z-.034,2*x-.04,.085,.036,L.boards,[.25,.195,.135],.004*(chance()-.5),.95)
+ }
  // Weather, mud and hooves on bark, timber and stone.
  const aged=(kind:Skin)=>(p:P,n:P):C=>{
   const y=p[1]-at(p[0],p[2]),up=smooth(-.35,.75,n[1]),wood=kind==='timber'?1:kind==='bark'?.55:.25

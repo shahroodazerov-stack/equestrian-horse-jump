@@ -59,6 +59,9 @@ export const lands:Record<string,Land>={
  heather:{twigs:[{sheet:'beech-autumn',rows:6,cells:[0,10],tint:[1.06,1.14,.92],bark:[.38,.375,.33],scar:[.075,.065,.055]},{sheet:'briar-summer',rows:5,cells:[0,12],tint:[1.05,1.12,.95],bark:[.22,.21,.19]}],herbs:'park'},
  bluegrass:{twigs:[{sheet:'maple-summer',rows:6,cells:[0,24],tint:[.86,.88,.80],bark:[.34,.32,.25],scar:[.15,.13,.085]},{sheet:'briar-summer',rows:5,cells:[4,18],tint:[1.05,1.1,.95],bark:[.16,.11,.07]}],herbs:'park'}
 }
+// What a course builder plants at the foot of a fence (feet.ts): the first twigs are those of a young conifer.
+const spruce:Twig={sheet:'spruce-autumn',rows:6,cells:[8,24],tint:[1.30,1.30,1.02],bark:[.12,.085,.055]},cypress:Twig={sheet:'cypress-autumn',rows:6,cells:[0,14],tint:[1.12,1.12,.95],bark:[.14,.10,.075]},pine:Twig={sheet:'pine-autumn',rows:6,cells:[8,24],tint:[1.15,1.10,.92],bark:[.14,.095,.065]}
+for(const [id,first_] of Object.entries({alps:spruce,jungle:spruce,shore:pine,autumn:spruce,blossom:spruce,lavender:cypress,heather:spruce,bluegrass:spruce}))lands[id+'-feet']={twigs:[first_,id==='shore'||id==='lavender'?lands[id].twigs[0]:lands[id].twigs[1]],herbs:lands[id].herbs}
 const fern:R4[]=[[.0186,.0225,.2246,.498],[.2705,.0215,.4873,.498],[.5146,.0215,.7314,.498]],thistle:R4=[.8066,.0352,.9619,.498],nettle:R4=[.1368,.5225,.2403,.998],rush:R4=[.2559,.5195,.4395,1],
  bananas:R4[]=[[.0049,.5137,.1201,.998],[.1299,.5137,.2451,.998]],palm:R4[]=[[.2638,.5112,.4274,.999],[.4503,.5112,.6133,.999]],split:R4[]=[[.4424,.0029,.6827,.2397],[.6924,.0029,.9327,.2397]],taro:R4=[.4459,.2563,.6172,.4912],claw:R4=[.6315,.2661,.7384,.5],
  lupins:R4[]=[0,1,2,3].map(i=>[.75+.0625*i,.5085,.8125+.0625*i,.749]),hand:R4=[.75,.8056,1,1]
@@ -69,6 +72,8 @@ export type Kind={
  low?:true,
  // What comes off it as he goes by.
  sheds?:C
+ // Dense enough to throw a shadow of its own: the young conifers at the foot of a fence (feet.ts).
+ firm?:true
  make:(o:Weave,q:Q,fine:0|1|2,l:Land)=>void
 }
 const stem=(kind:Stem,min_:number,tall:number,wide:number,more:Partial<Kind>={},s=1):Kind=>({min:min_,tall:tall*s,wide,make:(o,q,fine)=>o.stem(kind,fine,floor(q()*9973),s),...more})
@@ -206,7 +211,21 @@ const lines:Record<string,Kind>={
   for(let j=0,m=fine?10:5;j<m;j++){const x=((j+.2+.6*q())/m*2-1)*4.8,y=span(x,h,sag)-.14,b=fine>1?22:fine?8:3;for(let i=0;i<b;i++){const v=i/b,a=i*2.4,r=.062*(1-v)**.6;o.bead([x+r*cos(a),y-.24*v,r*sin(a)],(fine>1?.0165:fine?.028:.052)*(.9+.2*q()),mix([.045,.030,.085],[.12,.14,.05],q()*.35),.10+.15*v,fine>1?1:0)}}}}
 }
 const rowan=berries([.58,.045,.012],15,.0088,.055),thorn=berries([.80,.24,.010],16,.0075,.10),spindle=berries([.62,.10,.17],6,.0105,.06),hips=berries([.50,.035,.015],4,.011,.05)
+// A spruce of eight or ten years, cut this week: whorl over whorl, five or six boughs in each, long and hanging a little
+// at the foot, short and steep at the top, a shorter shoot between two of them, and one leader that stands alone.
+const sapling=(h:number,wide:number,whorls:number,up:number,dense:number,size:number):Kind=>({min:2.6,tall:h,wide,firm:true,make:(o,q,fine,l)=>{
+ const t=l.twigs[0],n=fine>1?whorls:fine?Math.round(whorls*.72):Math.round(whorls*.45),grow=fine>1?1:fine?1.22:1.62,bend=.05*(q()-.5),stem_=(u:number):V3=>[bend*sin(u*3),-.12+(h+.10)*u,bend*.7*sin(u*4+1)]
+ o.limb([0,.25,.5,.75,1].map(stem_),.026,.006,t.bark,fine>1?6:3,0,.25)
+ for(let j=0;j<n;j++){const v=(j+.35*q())/n,y=.07+.86*v**.92,L=wide*(1.02-v)**.86*(.88+.24*q())+.07,many=Math.round((fine>1?dense:fine?dense*.8:dense*.62)*(1.05-.35*v)),own=q()*6.283,rise=up+.62*v**1.4
+  for(let i=0;i<many;i++){const a=own+i/many*6.283+.35*(q()-.5),k=L*(.80+.36*q()),p=stem_(y),e=rise+.16*(q()-.5),Y:V3=[cos(a)*cos(e),sin(e),sin(a)*cos(e)],c=(.70+.34*v)*(.80+.40*q()),s=Math.max(.16,k*size)*grow
+   // Two pictures through one bough: one lies flat as a bough does, the other fills it from the side.
+   o.spray([p[0]+Y[0]*k*.04,p[1],p[2]+Y[2]*k*.04],Y,s,cellOf(t,q),t.rows,mul(t.tint,c),first,.25*(q()-.5),.10+.30*v,.34+.55*v,fine)
+   if(fine)o.spray([p[0]+Y[0]*k*.30,p[1]+Y[1]*k*.3+.01,p[2]+Y[2]*k*.30],[Y[0],Y[1]+.12,Y[2]],s*.74,cellOf(t,q),t.rows,mul(t.tint,c*1.12),first,1.2+.7*(q()-.5),.12+.30*v,.46+.52*v,1)
+  }}
+ for(let i=0,m=fine?3:2;i<m;i++)o.spray(stem_(.86),[.10*cos(i*2.1),1,.10*sin(i*2.1)],h*.20*grow,cellOf(t,q),t.rows,mul(t.tint,1.05),first,i*1.05,.35,1,fine)
+}})
 export const kinds:Record<string,Kind>={...herbs,...lines,
+ spruceling:sapling(1.62,.62,9,-.10,6,1.10),cypressling:{...sapling(1.70,.23,10,1.02,6,1.75),wide:.27},pineling:sapling(1.25,.52,6,.32,6,1.05),oleander:thicket(2,1.5,.62,.44,2.75,undefined,0,{firm:true}),
  fireweed:stem('fireweed',2.4,1.3,.45,{sheds:[.50,.20,.40]}),parsnip:stem('parsnip',2.5,1.55,.45),beargrass:stem('beargrass',2.4,1.3,.4),foxglove:stem('foxglove',2.4,1.2,.3),heath:stem('heath',2.45,.62,.55,{low:true},1.75),reeds:stem('phragmites',2.75,1.9,.5,{sheds:[.60,.52,.42]},.82),marram:stem('marram',2.5,1.05,.4,{low:true}),limonium:stem('limonium',2.3,.62,.5,{low:true},1.25),
  goldenrod:stem('goldenrod',2.45,1.2,.4,{sheds:[.66,.50,.14]}),ironweed:stem('ironweed',2.45,1.5,.35),seedgrass:stem('seedgrass',2.35,1.05,.4,{low:true,sheds:[.42,.34,.24]},1.08),barley:stem('barley',2.35,.98,.42,{low:true,sheds:[.58,.46,.22]},1.06),poppy:stem('poppy',2.35,.80,.35,{low:true,sheds:[.62,.05,.02]},1.12),sasa:stem('sasa',2.4,1.0,.5,{low:true}),broom:stem('broom',2.6,1.3,.6,{sheds:[.80,.56,.05]}),
  // Thickets of the twigs of the land.
