@@ -23,7 +23,7 @@ export function needText(n:Need,w:Weekend,time:(t:number)=>string):string{
  switch(n.what){
   case 'through':{
    const jump=line&&w.parts[w.now+1]?.round==='Jump-off',so=n.so?tr`${n.so} through so far.`:tr`Nobody through yet.`
-   if(!n.faults&&n.time===undefined)return (jump?tr`Clear goes to the jump-off.`:tr`Clear goes to the next round.`)+' '+so
+   if(!n.faults&&n.time===undefined)return (jump?tr`No rail down, and you are in the jump-off.`:tr`No rail down, and you are in the next round.`)+' '+so
    return n.time===undefined?tr`${counted(n.faults,'fault')} or fewer goes to the next round.`:n.faults?tr`${counted(n.faults,'fault')} in ${time(n.time)} goes to the next round.`:tr`Clear in ${time(n.time)} goes to the next round.`
   }
   case 'lead':{
@@ -40,7 +40,7 @@ const outOf=(r:Round)=>r.out==='retired'?tr`RT`:tr`EL`
 const result=(r:Round,h:Helpers)=>r.out?`<span class="wide">${outOf(r)}</span>`:`<span>${r.faults}</span><span>${h.time(r.time)}</span>`
 // A place is only said for the round that decided it: before a jump-off half the
 // field stands first.
-const mineOf=(p:Part)=>{const m=p.mine!;return m.out?outOf(m):p.prize!==undefined&&m.place?ordinal(m.place):m.faults?counted(+m.faults.toFixed(1),'fault'):tr`Clear`}
+const mineOf=(p:Part)=>{const m=p.mine!;return m.out?outOf(m):p.prize!==undefined&&m.place?ordinal(m.place):m.faults?counted(+m.faults.toFixed(1),'fault'):tr`No faults`}
 const short=[tr`Wed`,tr`Thu`,tr`Fri`,tr`Sat`,tr`Sun`]
 function programme(w:Weekend){
  let day=-1

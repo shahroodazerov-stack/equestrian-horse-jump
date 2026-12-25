@@ -70,8 +70,10 @@ export function nearRows(root:T.Object3D,mat:T.Material,at:readonly T.Matrix4[],
 }
 // Hide what is farther than its own limit. Returns the test for one place of the lens.
 // `userData.select` is for things that choose their own form by the place of the lens (web/nature/props.ts).
+// A long lens brings things closer: `focal` is element 5 of its projection, `wide` that of the camera that rides along.
 // `instead` names a finer mesh of the same thing, added before this one: only one of the two is drawn.
+const wide=2.36
 export function sight(root:T.Object3D){
  const list:T.Mesh[]=[],own:((from:T.Vector3)=>void)[]=[];root.traverse(o=>{if(o.userData.far)list.push(o as T.Mesh);if(o.userData.select)own.push(o.userData.select)})
- return (from:T.Vector3)=>{for(const f of own)f(from);for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=!!o.userData.fresh||middle.copy(b.center).distanceTo(from)-b.radius<o.userData.far*(o.visible?1.04:1)&&!(o.userData.instead as T.Object3D|undefined)?.visible}}
+ return (from:T.Vector3,focal=wide)=>{const near=Math.max(.35,Math.min(1,wide/focal));for(const f of own)f(from);for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=!!o.userData.fresh||(middle.copy(b.center).distanceTo(from)-b.radius)*near<o.userData.far*(o.visible?1.04:1)&&!(o.userData.instead as T.Object3D|undefined)?.visible}}
 }
