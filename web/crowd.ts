@@ -25,6 +25,7 @@ import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
 import {meanCloth,weave} from './people/crowd-cloth'
 import {dressOf,indoors} from './people/crowd-wardrobe'
 import {ringCrew,type Round} from './people/crowd-crew'
+import {backs} from './show/foreground'
 import {inTheWay} from './people/crowd-way-in'
 import {crewColour,crewShirt,crewWho,inLane,passing,starsAt,uniform,uniformed} from './people/crowd-lane'
 import {isStar} from './people/cast'
@@ -330,7 +331,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
  }
  // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
- const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...inTheWay(course,round,about).filter(hasFigure))}
+ const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...inTheWay(course,round,about).filter(hasFigure),...backs(course).filter(hasFigure))}
  if(uniformed(course?.circuit?.site))for(const [i,j] of jobs.entries())if(j.job==='hand'&&j.figure?.startsWith('standing'))Object.assign(j,uniform(course?.circuit?.site,i))
  // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
@@ -342,7 +343,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const tools=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(tools)sc.add(tools)
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
- const afoot=[...jobs,...list].filter(p=>p.y<.4),within=(p:Person)=>inside(floorOf(course),p.x,p.z)>-1
+ const afoot=[...jobs,...list].filter(p=>p.y<.4&&p.y>-5),within=(p:Person)=>inside(floorOf(course),p.x,p.z)>-1
  sc.userData.onGrass=afoot.filter(within).map(({x,z})=>({x,z}))
  // And who stands round the way in, for a lens that is there.
  sc.userData.atGate=afoot.filter(p=>p.z>55&&!within(p)&&(p as {job?:string}).job!=='tomek').map(({x,z})=>({x,z}))

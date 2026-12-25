@@ -18,6 +18,8 @@ import {Run} from '../../web/run'
 import {field,ranked,twoRounds} from '../../web/show'
 import {again} from '../../web/show/lines/en/again'
 import {lensOf} from '../../web/show/both/lens'
+import {choose} from '../../web/show/foreground'
+let ways=0,crewed=0
 import {beats,behind,both,head,lasts,ofHis,ofMine,places,words,type Round} from '../../web/show/both/where'
 import {open} from '../../web/show/ground'
 import type {Leg} from '../../web/show/replay/against'
@@ -71,7 +73,13 @@ for(const site of [5,1,8,11,20]){
    ok.ok(Math.abs(on)>1.9||Math.abs(side)>.72,`${at}: at ${k} they are ${Math.abs(side).toFixed(2)} m from each other`)
   }
   for(const part of b.parts){
-   const l=lensOf(off,b,mine,his,part);ok.ok(l.room>=0,`${at}, ${part.what}: something stands before them`)
+   const l=lensOf(off,b,mine,his,part)
+   // Two of the course crew with their backs to the lens, where the crane shot has room for them.
+   if(part.what==='way'){
+    ways++;const two=choose(off,Array.from({length:9},(_,i)=>{const k=part.from+(part.to-part.from)*i/8,q=[p.mine(k),p.his(k)];return {eye:l.eye(k,q[0],q[1],16/9),keep:q.flatMap((a):[number,number,number][]=>[[a[0],.05,a[2]],[a[0],1.3,a[2]],[a[0],2.5,a[2]]])}}),16/9)
+    if(two)crewed++
+   }
+   ok.ok(l.room>=0,`${at}, ${part.what}: something stands before them`)
    for(let k=part.from;k<=part.to;k+=6){
     const a=p.mine(k),z=p.his(k)
     for(const aspect of [16/9,9/19.5]){
@@ -92,3 +100,4 @@ ok.ok(shown>=10&&lost>=5&&won>0&&won<shown&&why.size>1,`${shown} shown, ${won} w
 // What is said over it can be meant of either of the two.
 const said=again.filter(l=>[l.when.look].flat().some(q=>q==='short'||q==='quick'));ok.ok(said.length>=2&&said.every(l=>!/[{}]/.test(l.text)),'a name or a "he" in it')
 console.log(`${shown} jump-offs with both horses, ${won} of them won, ${lost} with a way that was too slow, ${seconds.map(s=>s.toFixed(1)).join(' to ')} s long, told by ${[...why].join(', ')}`)
+console.log(`${crewed} of ${ways} crane shots have two of the course crew at their edge`);ok.ok(crewed>=ways*.6)

@@ -19,6 +19,7 @@ import {announce,el} from '../../ui'
 import type {Ride} from '../../vault'
 import {lookOf} from '../../wardrobe'
 import type {Again} from '../commentary'
+import {leave as gone,stand} from '../foreground'
 import {fetching,looksOf} from '../honour/company'
 import type {Placed} from '../honour/when'
 import {through} from '../replay/film'
@@ -26,10 +27,10 @@ import {speedAt} from '../replay/pace'
 import type {At,Stock} from '../replay/stock'
 import {close,closed,closing,open} from '../replay/wipe'
 import {rival,tells,type Rival} from './lead'
-import {lensOf,type Lens} from './lens'
+import {lensOf,pairAt,type Lens} from './lens'
 import {Names} from './names'
 import {trail} from './trail'
-import {beats,behind,both,head,span,lasts,ofHis,ofMine,places,words,type Both} from './where'
+import {beats,behind,both,head,span,lasts,ofHis,ofMine,places,words,type Both,type Part} from './where'
 const {sin,cos,max,min,floor,hypot}=Math
 // A ride that is shown from one take-off on, wherever the picture jumps to.
 class Shown{
@@ -82,9 +83,14 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
   for(const l of lines)sc.add(...l.parts)
   names.begin(el('hud'),{tag:tr`Replay`,no:span(c,b),head:tr`You and ${name}`,mine:tr`You`,his:name,colour});announce(head(c,b)+'. '+words(b,name))
  }
+ // The crane shot from beginning to end, for the two of the course crew at its lower edge.
+ const framed=(p:Part,lens:Lens)=>Array.from({length:9},(_,i)=>{
+  const [m,h]=pairAt(b,{film,stretch:1},him,p.from+(p.to-p.from)*i/8)
+  return {eye:lens.eye(p.from+(p.to-p.from)*i/8,m,h,innerWidth/innerHeight),keep:[m,h].flatMap((q):At[]=>[[q[0],.05,q[2]],[q[0],1.3,q[2]],[q[0],2.5,q[2]]])}
+ })
  function picture(now:number,dt:number){
   const {lenses,shift,gap}=plan!,p=b.parts[at],lens=lenses[at],m=you!.to(ofMine(b,k)),h=other!.to(ofHis(b,k)),s=shift(k)
-  if(cut!==at){cut=at;app.view.reset()}
+  if(cut!==at){cut=at;app.view.reset();if(p.what==='way'&&innerWidth>innerHeight)stand(c,framed(p,lens));else gone()}
   his.set(h);his[1]+=s*cos(h[3]);his[2]-=s*sin(h[3])
   const a:At=[m[1],m[33]+1.24+m[17],-m[2]],o:At=[his[1],his[33]+1.24+his[17],-his[2]],e=lens.eye(k,a,o,innerWidth/innerHeight)
   through(eye,e,0)
@@ -117,6 +123,6 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
    if(canDraw()){discardDraw();picture(now,dt)}
    return lasts(p,floor(k))+b.parts.slice(at+1).reduce((n,q)=>n+lasts(q),0)
   },
-  leave(){names.end();for(const l of lines)l.drop();lines=[];if(you)app.view.dropGhost()}
+  leave(){gone();names.end();for(const l of lines)l.drop();lines=[];if(you)app.view.dropGhost()}
  }
 }
