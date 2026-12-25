@@ -269,7 +269,7 @@ export type Sheet=[faults:number,time:number,out:number,part?:number]
 // `level` is the strength of the field from content/strength.ts, 0 to 110.
 // How much faster than the even canter somebody goes. Nobody gets to the end of it, and near
 // the end every bit costs more, so two who are very fast do not share a hundredth.
-const edge=.085,rest=.018,brisk=(x:number)=>x>edge?edge+rest*(1-Math.exp((edge-x)/rest)):x
+const edge=.095,rest=.008,brisk=(x:number)=>x>edge?edge+rest*(1-Math.exp((edge-x)/rest)):x
 export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,level?:number,split?:number,
  // Rounds that this pair has had in the same class.
  wear?:number,

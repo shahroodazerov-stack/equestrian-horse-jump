@@ -3,8 +3,10 @@
 // This file is the one place that says which courses those are. It changes only
 // where a course stands: route, fences and ids stay, so that saved rides still play.
 import {arc,gate,length,line,type Course,type Gate,type P} from './courses'
+import {freeId,rising} from './home-fence'
 import {formerly,lessons} from './lessons'
 import {tr} from './text'
+export {freeId,holeStep,rising,risingHere,risingPoles} from './home-fence'
 
 // --- the free ride --------------------------------------------------------------------
 // The ride compares the number of a jump with the number that comes next. All jumps
@@ -12,20 +14,21 @@ import {tr} from './text'
 // just inside the gate, because no horse jumps before he has crossed it. The finish
 // lies far outside. `spare` are jumps that nobody can reach. Each stands for one more
 // leap before the ride has counted all of them, see the note for Riding in the report.
-export const freeId='yard-free'
 const spare=44,up:P=[0,1],down:P=[0,-1]
 const far=(g:Gate)=>Math.abs(g.p[0])>60||Math.abs(g.p[1])>90
 // The fences of a course that really stand in the ring.
 export const standing=(c:Course)=>c.g.map((g,i)=>({g,i})).filter(q=>!far(q.g))
-export function freeRide():Course{
+export function freeRide(high=.85):Course{
  const jump=(p:P,d:P,h:number,l=0,style=0)=>gate(p,d,1,h,l,style)
  const fences=[
-  jump([-29,8],up,.70,0,3),jump([24,-20],up,.85,0,0),jump([2,14],down,.80,.75,5),
+  jump([-29,8],up,high,0,0),jump([24,-20],up,.70,0,3),jump([2,14],down,.80,.75,5),
   // Out and in with one stride between them.
   jump([27,14],up,.70,0,2),jump([27,21.6],up,.75,0,4),
   // Three poles on the ground, a stride from one to the next.
   jump([-9,-24],down,.2,0,1),jump([-9,-31],down,.2,0,1),jump([-9,-38],down,.2,0,1)
  ]
+ // Poles of three and a half metres, as they lie in most yards. The others are from shows.
+ fences[rising-1].w=3.5
  const route:P[]=[[-30,-58]]
  line(route,[-30,22]);arc(route,-14,22,16,Math.PI,0);line(route,[2,-14]);arc(route,14,-14,12,Math.PI,2*Math.PI);line(route,[26,30])
  const g=[gate([-30,-56.5],up),...fences,...Array.from({length:spare},(_,i)=>jump([400+12*i,400],up,.7)),gate([-30,-460],up,1)]

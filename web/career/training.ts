@@ -43,7 +43,8 @@ function reason(rounds:readonly Round[],results:readonly Result[]):Reason|undefi
  const list:Reason[]=[],rails=rounds.flatMap(q=>q.rails??[]),stops=rounds.flatMap(q=>q.stops??[]),add=(k:Drill,of:T.Cause,n:number,z:number)=>{if(n)list.push({k,z,of,o:{n}})}
  const out=rounds.find(q=>q.end!==Ends.Complete&&q.end!==Ends.Withdrawn),wet=stops.filter(q=>q.kind==='water').length
  add('water','water',wet,9+wet)
- if(out&&!wet)add('calm','out',(out.fell??out.stops?.at(-1)??out.rails?.at(-1))?.n??1,8)
+ // A wrong fence and the time limit have no fence of their own: 0, and the words leave it out.
+ if(out&&!wet)list.push({k:'calm',z:8,of:'out',o:{n:(out.fell??(out.end===Ends.WrongFence||out.end===Ends.TimeLimit?undefined:out.stops?.at(-1)))?.n??0}})
  else if(!wet&&stops.length)add('line','stop',stops.at(-1)!.n,6)
  // The way home is what lies behind the ninth fence, and the last one of all.
  const late=rails.filter(q=>q.last||q.n>9).length,early=rails.filter(q=>!q.last&&q.n<=9),of=(kind:string)=>early.filter(q=>q.kind===kind).length

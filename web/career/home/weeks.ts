@@ -61,7 +61,7 @@ function mountFor(c:K.Career,s:Span,week=c.state!.week):K.Horse|undefined{
 function guestIn(c:K.Career,s:Span,rang:number):number|undefined{
  for(let w=Math.max(c.state!.week,comes(s,rang));w<s.stop.week;w++)if(mountFor(c,s,w))return w
 }
-// 3 is the day in the week as content/season-plan.ts counts it: 0 is Sunday.
+// 3 is the day in the week, and 0 is Sunday. content/season-plan.ts counts from Monday.
 export type Entry={k:'drill'|'guest'|'line'|'show',week:number,day:number,done?:Ring|FactOf<'drill'>}
 // `drill` says whether the trainer has something to ride this week.
 export function weeksOf(c:K.Career,m:Memory,p:Plan,drill:boolean):{list:Entry[],next?:Entry}|undefined{

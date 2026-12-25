@@ -13,6 +13,7 @@ import * as S from '../../web/career/showday'
 import {asks,loads,reasonOf} from '../../web/career/ring'
 import {desk,join} from '../../web/career/desk'
 import {blank} from '../../web/career/facts'
+import {fromCareer} from '../../web/show/honour/when'
 import {checked,fresh} from '../../web/vault'
 
 const langs=['en'] as const,clean=(t:string)=>{ok.ok(t.length>3&&!/undefined|NaN|!|\{|  /.test(t),t);return t}
@@ -57,6 +58,12 @@ function at(much?:T.Much,seed=5){
 const result=(faults:number,time=62)=>({status:1,score:faults,time})
 {
  const {c,s,y}=at(),pick=S.scales({...c,state:{...y,visit:undefined}},s,[1],'en');ok.deepEqual(pick.map(q=>q.much),['grand','main','all']);ok.ok(pick[0].fees<pick[2].fees&&pick[0].classes===1);pick.forEach(q=>clean(q.about))
+}
+{
+ // Whatever is passed over after a class, its report and its ceremony stay with that class.
+ const {c,d,y,list}=at('all');K.onward(c);const i=y.visit!.next;ok.equal(K.latest(y.visit!),-1,'Nothing is ridden yet');ok.equal(d.enter(1),'');while(y.visit!.live)K.ridden(c,result(0))
+ const before=fromCareer(c);y.visit!.fell=list[i].day;y.horses[0].grade=0;K.onward(c)
+ ok.ok(y.visit!.next>i+1,'Classes are passed over');ok.equal(K.latest(y.visit!),i);ok.deepEqual(fromCareer(c),before)
 }
 {
  // Everything: warm-up, opening class, qualifier, the big one.

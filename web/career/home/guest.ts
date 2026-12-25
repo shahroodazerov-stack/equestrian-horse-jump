@@ -22,6 +22,8 @@ import type {Duel} from './weeks'
 export type Guest={course:Course,time:number,faults:number,
  // Family name in capitals, as on the scoreboard, and the whole of it for the clothes.
  short:string,who:Placed,taken:string[],
+ // What the two ride for.
+ stake?:Duel['stake'],
  // Missing where nobody could ride it that way. Then there is a time and no horse.
  ride?:Ride}
 type Work={key:string,guest:Guest,done:boolean,then?:(g:Guest)=>void,stop?:()=>void}
@@ -43,7 +45,7 @@ function find(key:string,guest:Guest,job:()=>Job,found:(r:Ride)=>void,core:(vers
  return w
 }
 export function prepare(d:Duel,core:(version:number)=>WebAssembly.Module=coreOf):Work{
- const guest=guestOf(d.course,{name:d.who.n,team:d.who.t,horse:d.horse},d.want)
+ const guest=guestOf(d.course,{name:d.who.n,team:d.who.t,horse:d.horse},d.want);guest.stake=d.stake
  return find(keyOf(d),guest,()=>{
   const {entry:_,...course}=d.course
   return {course,want:{...d.want,status:0},mount:mountOf(d.mount),look:undefined,seed:d.seed,tries:rides,version:versionFor(0),ground:groundOf(course),near}

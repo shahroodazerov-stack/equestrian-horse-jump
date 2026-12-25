@@ -34,7 +34,8 @@ export function meaning(q:{score:number,time:number,limit:number,standing?:Stand
  // What one rail was worth, for whoever had one. The clock alone can cost as much, a fault
  // for every second begun, and then it is the time that was worth it.
  const over=q.limit&&q.time>q.limit?Math.ceil(q.time-q.limit):0,rail=n-over>=4,fewer=rail?4:Math.min(n,over)
- const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit))).length:me.place
+ const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&(r.off&&!me.off||!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit)))).length:me.place
+ if(rail&&n<=4&&!over&&rows.some(r=>r.off))return tr`With one rail less you are in the jump-off.`
  if(less<me.place)return rail?tr`With one rail less ${ordinal(less)}.`:tr`Inside the time ${ordinal(less)}.`
  const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined),late=n&&next?.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
  return late>0?tr`${late.toFixed(2)} s behind ${next!.name}, same faults.`:''

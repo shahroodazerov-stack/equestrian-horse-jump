@@ -27,29 +27,12 @@ import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
 import {ringLot} from './planters-lot'
 
-// Paint of the poles: middle and every second field, the fields between, the
-// two ends. Fresh and clear, one of them always light.
-const poles:number[][]=[
- [0xfbf8ee,0x0f6db8],[0xf8f4e4,0x16805a,0xecc53f],[0xf8efd9,0xb8231b],[0xf6f1e2,0x14804c,0xecb23a],[0xf8edd4,0xa23a34],[0xfcf8ee,0x2e8570],[0xfcf8f0,0xd6222f],[0xf5e4bb,0x96153f,0xd9a441],
- [0xfdfcf8,0xd81e27],[0xf6ecd4,0x1b3580,0xcc3c2c],[0xfbfaf2,0x1f5c96],[0xfaf1da,0x1f4fa6,0xe6b63e],[0xf6ead0,0x92264a],[0xfcf9f0,0x1670cc],[0xf9f1e0,0xb03425,0x2a7049],[0xf8cb36,0x1859b8],
- [0xf8f2e4,0xb62a22,0x4d8a3a],[0xfdfcf6,0x1a54bc,0xf58220],[0xfdfbf4,0xd42e26],[0xfbf8ee,0x168a5e,0xf0ab36],[0xfffcf4,0xee5470,0x1fb0a8],[0xf6f2e8,0x1f4680,0x934a34],[0xf8c534,0xe4521f,0x0a8f6a],[0xfdfbf4,0x14171a,0x17a05c],
- [0xf8cb5c,0xc81e24],[0xfaf4e6,0xd43f2b],[0xf6cd36,0x24485c,0xf6f1e2],[0xfcf0d2,0xa63a1c],[0xfdf9f0,0x1388c8,0xf58a34],[0xfdfbf4,0x1c57c2,0xeeba3a],[0xfdfaf2,0x2070cc,0xcc5028],[0xf9f1e0,0x1896b4,0xe6432a]
-]
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
 export {design,designOf,space,type Design} from './fence-style'
+import {luma,palette,poles} from './fence-colours'
 import {makeOf,shape,type Design,type Kind,type Wing} from './fence-style'
-// What hangs on the lorry besides the paints of the place: every firm that pays for a fence
-// brings its own. In the order of `stops`, always dark enough to stand beside white.
-const guests:[number,number][]=[
- [0x9a3a2c,0xc98a2a],[0x7a1f2b,0x1f3f7a],[0x2b4c7e,0xc47f24],[0x7a2430,0x23395b],[0x2f5a46,0x8a5a2a],[0x6b1f1c,0x1f2f55],[0x1d3a6b,0xc4842a],[0x1f6a70,0x2a2f4f],
- [0x1d4f8c,0x2c6a4a],[0x5a1f2b,0x1f5a43],[0x7a2a26,0x2f6a3a],[0x7a2c3a,0x2f5a46],[0x24406b,0xb07f30],[0x1f6a5a,0xd0902a],[0x1f3f6b,0xb08234],[0x8c2a26,0x2f5f4a],
- [0x2a4a7a,0xc88e2a],[0x8c2a26,0x1f6a4a],[0x1f4f7a,0xcc952f],[0x1f4f8c,0xb83a34],[0x2a5fa8,0xe07a30],[0x1f5a43,0xb8922f],[0x8c1f5a,0x1f4f9a],[0x1f4fa0,0xd8a22f],
- [0x1f4a6a,0x2f6a4f],[0x24406b,0x2f5f3a],[0x8c3a26,0x2f6a5a],[0x24506a,0x7a2a26],[0xb8352c,0x2f6a4a],[0xb8402c,0x2f6a4a],[0x2f6a4a,0x1f3f6b],[0x5a2a6a,0x2a559c]
-]
-const luma=(c:number)=>((c>>16&255)*.3+(c>>8&255)*.59+(c&255)*.11)/255
-// The colour of one fence and the one that goes with it. The show itself has the first of
-// four, so that neighbours in the course never share one.
-const hues=(d:Design)=>{const [m,b,e]=poles[d.site]??poles[0],all=[b,guests[d.site][0],e!==undefined&&luma(e)<.72?e:identity(d.site).paint.find(c=>c!==b&&luma(c)<.45)??b,guests[d.site][1]],n=d.wing==='S'?0:d.make;return {m:luma(m)<.62||(m&255)<120?0xf6f1e2:m,b:all[n%4],e:all[(n+1)%4],own:m}}
+// The colour of one fence and the one that goes with it, as the course deals them.
+const hues=(d:Design)=>{const [m]=poles[d.site]??poles[0],all=palette(d.site),n=d.wing==='S'?0:d.hue??d.make%4;return {m:luma(m)<.62||(m&255)<120?0xf6f1e2:m,b:all[n],e:all[(n+1+d.make%3)%4],own:m}}
 // One field in two is always light, or a rider would lose the pole before the crowd. The
 // second part of a combination turns the fields round.
 export function poleTone(d:Design,a:number){

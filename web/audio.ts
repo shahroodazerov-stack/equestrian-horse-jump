@@ -322,25 +322,38 @@ export class ArenaAudio{
   this.impacts.event(e,c,s,horse)
   this.signal(e,c,s)
  }
+ private toll(last:boolean){
+  const a=this.a,key='bell'+(last?9:2);if(!a)return
+  let buffer=this.samples.get(key)
+  if(!buffer){
+   const pcm=competitionBell(a.sampleRate,last)
+   buffer=a.createBuffer(1,pcm.length,a.sampleRate)
+   buffer.copyToChannel(pcm,0)
+   this.samples.set(key,buffer)
+  }
+  const source=a.createBufferSource()
+  source.buffer=buffer
+  source.connect(this.channels.bell)
+  this.active?.keep(source);source.start()
+ }
+ // In a great class the bell comes when the rider has saluted, and not at the start line.
+ rung=false
+ ring(){if(this.rung)return;this.rung=true;this.quiet=undefined;this.toll(false)}
+ // The rider stands still and bows: they stop talking, and as he takes up the reins there
+ // are a few hands. Call it when he halts.
+ private quiet?:number
+ bow(seed:number){
+  const a=this.a,c=this.course??undefined;if(!a||!awake(a))return
+  const until=this.quiet=a.currentTime+1.7;if(!c||placeOf(c).alone||!this.packs.count('clap'))return
+  setTimeout(()=>{if(this.quiet===until)this.greet(c,false,seed)},1650)
+ }
  // The bell and what follows it, at this moment.
  signal(e:RideEvent,c:Course,s:Float32Array){
   if(e.type===2){this.takes.start(e.tick);this.fallen=false}
   // At home nobody rings a bell and nobody claps. He stretches his neck and that is all.
   if(placeOf(c).alone){if(e.type===9){this.course=c;this.blow(mix(e.tick))}return}
-  if(e.type===2||e.type===9){
-   const a=this.a!,key='bell'+e.type
-   let buffer=this.samples.get(key)
-   if(!buffer){
-    const pcm=competitionBell(a.sampleRate,e.type===9)
-    buffer=a.createBuffer(1,pcm.length,a.sampleRate)
-    buffer.copyToChannel(pcm,0)
-    this.samples.set(key,buffer)
-   }
-   const source=a.createBufferSource()
-   source.buffer=buffer
-   source.connect(this.channels.bell)
-   this.active?.keep(source);source.start()
-  }
+  if(e.type===2&&this.rung){this.rung=false;return}
+  if(e.type===2||e.type===9)this.toll(e.type===9)
   // The stand judges what it has seen. The game may know more and say it in farewell().
   if(e.type===9||e.type===11||e.type===17){
    this.course=c
@@ -386,6 +399,22 @@ export class ArenaAudio{
  // page that does not call clear(). The finish itself has already started what it
  // can know, so a call within four seconds only adds the lead and the home rider.
  farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
+ // Somebody rides in: a few hands, and all of them for one of their own.
+ greet(c:Course,home:boolean,seed:number){
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // Outside the gate the stand is far and dull, and it opens round him as he goes through.
+ // From 0 behind the wall to 1 inside, where nothing is changed any more.
+ private wall?:{tone:BiquadFilterNode,level:GainNode}
+ door(open:number){
+  const a=this.a;if(!a||!this.aside||!this.fx||!this.wall&&open>=1)return
+  if(!this.wall){
+   const tone=a.createBiquadFilter(),level=a.createGain();tone.type='lowpass';tone.Q.value=0;tone.frequency.value=380;level.gain.value=.5;this.wall={tone,level}
+   this.aside.disconnect();this.aside.connect(tone).connect(level).connect(this.fx)
+  }
+  this.wall.tone.frequency.setTargetAtTime(Math.min(a.sampleRate*.48,380*56**open),a.currentTime,.06);this.wall.level.gain.setTargetAtTime(.5+.5*open,a.currentTime,.06)
+ }
  // And softly off again, in `seconds`.
  dismiss(seconds=1.2){this.ovation?.stop(seconds);for(const o of this.cheers.splice(0))o.stop(seconds);this.parting=undefined}
  closing(place:number){
@@ -428,7 +457,7 @@ export class ArenaAudio{
    this.course=course
    this.nature?.ride(s,course)
    // Across country people stand at the fences. Between them there is nobody, and none at home.
-   if(!placeOf(course).alone&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
+   if(!placeOf(course).alone&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1,this.quiet&&now<this.quiet?.05:undefined)
    else this.bed?.clear(.3)
   }
   if(!home&&s&&this.inSaddle)background+=.0009*s[4]**1.7

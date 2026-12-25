@@ -33,7 +33,7 @@ onRide({begin(run){
  if(isFirstNight(run.course)&&!run.from){took=-Infinity;notify(spoken(tr`{jump} once in each stride. ${entryName(run.course,app.horse)} keeps to the line.`),6)}
 }})
 // After the first night: what the horse did, and where one learns it.
-export const nightWords=()=>isFirstNight(app.course)&&!app.outcome?.waiting?tr`${entryName(app.course,app.horse)} kept the line and the distance. Lesson 2 is about the line.`:''
+export const nightWords=()=>isFirstNight(app.course)&&!app.outcome?.waiting?tr`${entryName(app.course,app.horse)} kept to the line. You take it over in lesson 2.`:''
 // For the report, once for each new course: how many are still missing.
 export function lineWords(clear:boolean):string{
  if(!clear||!atShow(app.course)||!app.cfg.cues||app.cfg.help>1)return ''

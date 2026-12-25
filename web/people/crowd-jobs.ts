@@ -17,6 +17,7 @@ import {staysHere} from '../venue/one-ring'
 import {feels,type Star} from './cast'
 import {atGate,ownersPlace} from './cast-gate'
 import {crewColour} from './crowd-lane'
+import type {Left} from './crowd-ways'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
@@ -137,7 +138,7 @@ export function trade(poses:string[]){
 const since=(e:{age:number},late:number)=>e.age<0?-1:e.age-late
 
 // What they have brought. Boxes, sticks and wheels with a colour at each corner.
-export function kit(jobs:Guest[],c:Course|undefined){
+export function kit(jobs:Guest[],c:Course|undefined,left:Left[]=[]){
  const parts:T.BufferGeometry[]=[],stop=stops[c?.circuit?.site??0],frame=new T.Matrix4(),tone=new T.Color(),Y=new T.Vector3(0,1,0)
  const add=(g:T.BufferGeometry,colour:number)=>{tone.setHex(colour);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([tone.r,tone.g,tone.b],i*3);g.deleteAttribute('uv');g.setAttribute('color',new T.BufferAttribute(a,3));g.applyMatrix4(frame);parts.push(g)}
  // Forward, up and to the left of whoever stands there.
@@ -177,6 +178,17 @@ export function kit(jobs:Guest[],c:Course|undefined){
    const gate=entryOf(c!);frame.makeRotationY(PI/2).setPosition(gate+Math.sign(p.x-gate)*2.82,0,p.z+.62);for(const q of [g,back])add(q,0x7a2f35)
   }
   if(p.job==='kneels'){box(0x17181b,-.34,.13,-.36,.26,.24,.36,.3);box(0x2d3036,-.34,.255,-.36,.22,.02,.32,.3)}
+ }
+ // On the seats: a jacket thrown down with one sleeve over the edge, a bag, a start list.
+ for(const o of left){
+  frame.makeRotationY(o.yaw).setPosition(o.x,o.y+.445,o.z)
+  if(o.what===2){box(o.colour,.03,.010,.02,.150,.010,.215,.5);box(0x35557a,.045,.0165,.0,.05,.004,.12,.5);continue}
+  if(o.what===1){box(o.colour,-.02,.11,0,.13,.22,.29,.25);for(const z of [-.07,.07])rod(o.colour,[-.02,.21,z],[-.02,.33,z*.5],.008,.008,4);rod(o.colour,[-.02,.33,-.036],[-.02,.33,.036],.008,.008,4);continue}
+  const n=7,m=6,at:number[]=[],to:number[]=[]
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const u=i/(n-1)*2-1,v=j/(m-1)*2-1,rim=max(0,1-Math.max(abs(u),abs(v))**4),fold=.030*sin(u*5+o.seed*3+v*2)+.022*sin(v*7+o.seed*5);at.push(u*.215*(1-.12*v*sin(o.seed)),max(.004,rim*(.085+fold)),.02+v*.185*(1+.10*sin(u*3+o.seed)))}
+  for(let i=0;i<n-1;i++)for(let j=0;j<m-1;j++){const a=i*m+j;to.push(a,a+1,a+m,a+1,a+m+1,a+m)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(at.length/3*2),2));g.setIndex(to);g.computeVertexNormals();add(g,o.colour)
+  const side=sin(o.seed*7)>0?.13:-.13;rod(o.colour,[.17,.035,side],[.235,-.02,side*1.05],.040,.034,6);rod(o.colour,[.235,-.02,side*1.05],[.245,-.21,side*1.15],.036,.030,6)
  }
  if(!parts.length)return
  const g=mergeGeometries(parts)!;for(const p of parts)p.dispose()
