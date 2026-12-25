@@ -21,6 +21,7 @@ import {strandMaterial} from './people/face-strands'
 import {faceShadow,noShade} from './faces/face-shadow'
 import {faceOf,headsOf,lent} from './faces/kin'
 import {boneAll} from './faces/bone'
+import {hasFace} from './faces/meter'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {groomed,shareIn,readGroom,type Groom} from './people/groom'
 import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
@@ -214,6 +215,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   // Whichever of the two is drawn first draws the shadow on the face for both.
   if(!plain&&!single)m.onBeforeRender=(r,scene,camera)=>{(dark??=faceShadow({skin:m,suit,head:at.Head,face:V(fit.face),moves,felt,shade})).draw(r,scene,camera)}
  }
+ hasFace(at.Head,fit.face,tone)
  if(!plain)root.add(groomed(groom,at.Head,at.Thorax,{root:brunette(hairTone),tip:brunette(tip),shine:gloss}))
  // Frames of the pose in which the clothes were made.
  const q=new T.Quaternion(),e=new T.Euler(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),t=new T.Vector3()
