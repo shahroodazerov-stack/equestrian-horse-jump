@@ -104,6 +104,8 @@ function dressed(material:Loose['material']):Taught{
     lies0_=own_.y*2.-1.;dust_=clamp(own_.x*1.15-.25*(n_-.4)*step(.02,own_.x),0.,1.);
     // Where half of it is gone it is gone from some hairs and still lies on others.
     {float half_=smoothstep(.0,.12,dust_)*smoothstep(.52,.16,dust_);dust_=clamp(dust_+(.55*lane1_+.45*lane2_-.52)*.62*half_*(1.-.5*far_)*mix(.25,1.,brushed_),0.,1.);}
+    // Between the locks the brush gets at it last, and what is left lies in threads the way the hair goes.
+    dust_=clamp(dust_*(1.+(.85*lock2_+.40*turn2_)*smoothstep(.95,.35,dust_)),0.,1.);
     // Dust sits on the tips of the hair. Mud holds them together in scales.
     float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.50,1.20,dust_+.30*(m_-.5));
     // A dusty coat stands up in tufts, a finger wide and longer with the hair.
@@ -178,6 +180,8 @@ function dressed(material:Loose['material']):Taught{
    }
    // Under him stands his own shade: belly and the inside of the legs see the floor and not the sky.
    {float down2_=(vec4(normalize(mix(normal,normalize(vNormal),.6)),0.)*viewMatrix).y;reflectedLight.indirectDiffuse*=mix(.50,1.,smoothstep(-.92,.10,down2_));}
+   // The bare skin deep in the fold before the stifle is dry, and nothing but his own thigh is before it. It mirrored the sky there in a hatched patch.
+   {float deep2_=hideBare*step(restAt.x,1.)*(1.-hideHorn);reflectedLight.directSpecular*=1.-.92*deep2_;reflectedLight.indirectSpecular*=1.-.92*deep2_;reflectedLight.directDiffuse*=1.-.5*deep2_;}
    vec3 totalDiffuse =`)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
@@ -203,7 +207,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
   for(let s=0;s<2;s++){
    let d=.16+.40*clip((y-1.35)/.35)+.22*clip((1.0-y)/.6)+(s?.22:0)
    // In drifts, as the straw let go of it.
-   d*=clip(-.25+2.3*n,.15,1.45)
+   d*=clip(.28+1.32*n,.3,1.4)
    d=Math.min(d,.60)
    for(const c of cakes)if(c.side===s)d+=.55*ease((1.55-Math.hypot(x-c.x,(y-c.y)*.8)/c.r)/1.35+.45*(n-.5))
    data[k+2*s]=Math.round(255*clip(d*soil*(1-.6*ease((x-.84)/.34))));data[k+2*s+1]=Math.round(128+100*shine)

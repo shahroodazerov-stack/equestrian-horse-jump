@@ -174,6 +174,8 @@ function oiled(m:T.MeshPhysicalMaterial){
    float a_=dot(reflectedLight.directSpecular,lum_)/.30,b_=dot(reflectedLight.indirectSpecular,lum_)/.075;
    reflectedLight.directSpecular*=mix(vec3(1.),own_,.55)*a_*a_/(1.+a_*a_)*.42/max(a_,.05);
    reflectedLight.indirectSpecular*=mix(vec3(1.),own_,.35)/(1.+b_);
+   // Oil makes leather deep. Beside a black horse the lens is open, and there it was as orange as a new football.
+   vec3 deep_=mix(vec3(1.),vec3(.88,1.,1.22),.8)*(.58+.10*smoothstep(.02,.20,dot(diffuseColor.rgb,lum_)));reflectedLight.directDiffuse*=deep_;reflectedLight.indirectDiffuse*=deep_;
   }
   vec3 totalDiffuse =`)}
  m.customProgramCacheKey=()=>key()+'-oiled';return m
