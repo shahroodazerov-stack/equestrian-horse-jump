@@ -76,7 +76,7 @@ export type Tip={to:number,wins:number,three:number,best:number,classes:number,e
 // right: a win now and then, a place among the first third more often than not.
 export function tip(list:readonly Seen[],now:number):Tip|undefined{
  const last=list.slice(-asks.looks),n=last.length;if(n<asks.least)return
- const wins=last.filter(q=>q.n===1).length,three=last.filter(q=>q.n&&q.n<4).length,best=Math.min(...last.map(q=>q.n||q.of))
+ const wins=last.filter(q=>q.n===1).length,three=last.filter(q=>q.n&&q.n<4).length,best=Math.min(...last.map(q=>q.n||99))%99
  const mean=last.reduce((s,q)=>s+(q.n?(q.n-.5)/Math.max(1,q.of):1),0)/n,easy=wins/n>=.4||wins/n>=.3&&mean<.15,lost=!wins&&three/n<.15&&mean>.6
  if(!easy&&!lost)return
  const step=easy?4+Math.round(14*(wins/n-.25)+16*Math.max(0,.2-mean)):-(4+Math.round(26*(mean-.55))),to=whole(now+step)

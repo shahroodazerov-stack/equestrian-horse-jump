@@ -1,35 +1,33 @@
-/* Prints of the photographer: white paper with an even border, the number of the picture
-   in the lower corner. They lie flat and straight beside each other. */
-.prints{margin:0 0 1.5em}
-.prints .lot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em 1.1em;max-width:min(66em,calc((100vh - 21em)*4.7));margin-top:.5em}
-.prints .lot>*{display:grid;grid-template-rows:auto 1fr auto;align-content:start;min-width:0;padding:0;text-align:left;background:none;color:inherit}
-.prints .lot .says{margin:.5em 0 0;font-size:.92em;line-height:1.3}
-.prints .lot b{margin-top:.15em;font-weight:680;font-variant-numeric:tabular-nums}
-/* What had never been before stands on a line of its own over the fence. */
-.prints .says .first,.album p .first{display:block;margin:0;font-size:1em;font-weight:680}
-.prints .lot button:is(:hover,.here,:focus-visible)>b{text-decoration:underline;text-decoration-thickness:.14em;text-underline-offset:.22em}
-.print{display:block;position:relative;background:#fff;padding:3.2% 3.2% 5.4%;box-sizing:border-box}
-.print img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-.print i{position:absolute;right:3.4%;bottom:0;height:5.4cqw;line-height:5.4cqw;font:500 clamp(8px,2.7cqw,15px)/5.2cqw 'Archivo Variable',Arial,sans-serif;color:#54595f;font-variant-numeric:tabular-nums;white-space:nowrap}
-.prints .lot>*,.album figure,.album .strip button{container-type:inline-size}
-/* The pictures of one horse. The one that is open is large, and beside it stands what it is
-   and all the others in the order of time. */
-.album{display:grid;grid-template-columns:minmax(0,min(41em,calc((100vh - 20em)*1.44))) minmax(12em,1fr);gap:1.1em 1.9em;align-items:start}
-.album figure{display:block;margin:0}
-.album .aside{min-width:0}
-.album p{margin:0;line-height:1.4}
-.album p b{font-size:1.35em;font-weight:680}
-.album .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4em,1fr));gap:.9em .8em;margin-top:1.3em}
-.album .strip button{display:block;padding:0;text-align:left;background:none;opacity:.74}
-.album .strip button:is([aria-pressed=true],:hover,.here,:focus-visible){opacity:1}
-.album .strip small{display:block;margin-top:.35em;line-height:1.25}
-.album .strip b{display:block;font-weight:680}
-@media (max-aspect-ratio:1/1){
- .prints .lot{max-width:none}
- /* On a phone the next print looks in from the right. */
- .prints .lot{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(82%,24em);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:.8em}
- .prints .lot>*{scroll-snap-align:start}
- .album{grid-template-columns:minmax(0,1fr)}
- .album .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Pictures of the photographer. On the page of the letters up to three stand side by side,
+   and in the pictures of a horse the open one is the page itself. No paper, no border. */
+.shot{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.prints{margin:0 0 calc(1.2*var(--big))}
+.prints h3{margin:0 0 calc(.8*var(--big));font-size:1.36rem;font-weight:720;font-stretch:80%;line-height:1.1}
+.prints h3 small{margin-left:.9em;font-size:1em;font-weight:560;color:inherit}
+.prints .lot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(1.1*var(--big));max-width:45rem}
+.prints .lot>*{display:grid;align-content:start;min-width:0;padding:0;text-align:left;background:none;color:inherit}
+.prints .lot span,.strip button span{display:block;margin-top:calc(.1*var(--big));padding:calc(.5*var(--big)) calc(.8*var(--big)) calc(.55*var(--big)) 0;font-size:1.14rem;font-weight:600;font-stretch:80%;line-height:1.12;color:inherit}
+.prints .lot .here span{padding-left:calc(.8*var(--big));color:#0b0c0d}
+.campaign.album_ .ground.ground{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.campaign.album_>.body{justify-content:flex-end}
+.album .facts{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:end;gap:calc(.45*var(--big)) calc(2.4*var(--big))}
+.album .town{grid-row:1/3;margin:0;font-size:min(6.4*var(--big),44*var(--big)/var(--len));line-height:.76}
+.album .at{margin:0;font-size:1.46rem;font-weight:560;font-stretch:80%;line-height:1.1;color:var(--white)}
+.album .at b{margin-right:.7em;font-weight:760}
+.album .strip{display:grid;grid-auto-flow:column;grid-auto-columns:8rem;gap:calc(.8*var(--big));margin:calc(1.6*var(--big)) 0 0;overflow-x:auto;scrollbar-width:none}
+.album .strip button{position:relative;padding:0;text-align:left;background:none;color:var(--white);opacity:.72}
+.album .strip button:is([aria-pressed=true],.here){opacity:1}
+.album .strip .here span{padding-left:calc(.8*var(--big));color:#0b0c0d}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .prints .lot{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(78%,18rem);overflow-x:auto;scrollbar-width:none;gap:calc(.8*var(--big));max-width:none}
+ .campaign.album_ .ground.ground{height:64vh}
+ .album .facts{grid-template-columns:minmax(0,1fr);gap:calc(.5*var(--big))}
+ .album .town{grid-row:auto;font-size:min(4.6*var(--big),26*var(--big)/var(--len));margin-bottom:calc(.3*var(--big))}
+ .album .at{display:block;font-size:1.12rem}
+ .album .strip{grid-auto-columns:7rem;margin-right:calc(-1*var(--edge))}
 }
-@media (max-height:480px){.album{grid-template-columns:minmax(0,calc((100vh - 16em)*1.44)) minmax(10em,1fr);gap:1em 1.3em}.album .strip{margin-top:.9em}}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .album .town{font-size:min(3.4*var(--big),30*var(--big)/var(--len))}
+ .album .at{font-size:1.12rem}
+ .album .strip{grid-auto-columns:5.6rem;margin-top:calc(.7*var(--big))}
+}

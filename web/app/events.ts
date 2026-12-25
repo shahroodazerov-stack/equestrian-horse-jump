@@ -1,28 +1,29 @@
 import {counted,tr} from '../../content/text'
-import {take} from '../focus'
 import {clip} from '../mesh'
-import {shown as optionText} from '../options'
+import {find,shown as optionText} from '../options'
 import {icon,panel,ui} from '../ui'
-import {checked} from '../vault'
+import {rescued} from '../vault'
 import {quality,settings} from './apply'
 import {action,confirmation,page,unlock} from './flow'
 import {primary,toast} from './format'
 import {input} from './input'
 import {walkFrame} from './pages/brief'
-import {applied,explain,preferences,stepOption} from './pages/settings'
+import {applied,explain,stepOption} from './pages/settings'
 import {fieldSchool} from './pages/training'
+import {heardKey} from '../interface/controls-page'
 import {actionStop,seek} from './ride/replay'
 import {pause} from './ride/ride'
 import {app,canvas} from './state'
 document.addEventListener('pointerdown',e=>{app.byHand=false;input.use(e.pointerType==='touch'?'touch':'keys')},true)
 document.addEventListener('click',e=>{
  const on=e.target as HTMLElement,line=on.closest<HTMLElement>('[data-step]')
- if(line){stepOption(line,on.classList.contains('less')?-1:1);return}
+ // Other pages have lines with steps of their own, and answer to their names.
+ if(line&&find(line.dataset.step as 'text')){stepOption(line,on.classList.contains('less')?-1:1);return}
  let b=on.closest<HTMLElement>('[data-act]')
  if(b){unlock();action(b.dataset.act!)}
 })
-ui.addEventListener('step',e=>stepOption(e.target as HTMLElement,(e as CustomEvent).detail))
-for(const kind of ['focusin','pointerover'])ui.addEventListener(kind,e=>{if(app.screen==='settings')explain((e.target as HTMLElement).closest('[data-line],[data-delay]'))})
+ui.addEventListener('step',e=>{const l=e.target as HTMLElement;if(find(l.dataset.step as 'text'))stepOption(l,(e as CustomEvent).detail)})
+for(const kind of ['focusin','pointerover'])ui.addEventListener(kind,e=>{if(app.screen==='settings')explain((e.target as HTMLElement).closest('[data-line],[data-delay],[data-about]'))})
 ui.addEventListener('input',e=>{
  let b=e.target as HTMLInputElement
  if(b.dataset.pref){
@@ -42,8 +43,12 @@ ui.addEventListener('change',async e=>{
  if(b.id==='regionpick'){app.region=+b.value;fieldSchool()}
  if(b.id==='file'&&b.files?.length){
   app.pending=undefined
-  try{app.pending=checked(JSON.parse(await b.files[0].text()));confirmation('import',tr`Replace the save?`,tr`${counted(app.pending.rides.length,'ride')} in the file. Everything saved here is replaced.`,'commit',tr`Replace`,'settings')}
-  catch{toast(tr`The file is damaged or from another version.`)}
+  try{
+   const {disk,lost}=rescued(JSON.parse(await b.files[0].text()))
+   if(lost&&!disk.career&&!disk.rides.length&&!Object.keys(disk.best).length)throw Error('Nothing in it')
+   app.pending=disk
+   confirmation('import',tr`Replace the save?`,tr`${counted(disk.rides.length,'ride')} in the file. Everything saved here is replaced.`+(lost?' '+tr`Part of the file cannot be read and is left out.`:''),'commit',tr`Replace`,'settings')
+  }catch{toast(tr`The file is damaged or from another version.`)}
  }
 })
 function keyDown(e:KeyboardEvent){
@@ -51,17 +56,12 @@ function keyDown(e:KeyboardEvent){
  if(!app.audio.a)unlock()
  input.use('keys')
  if(input.capture){
-  e.preventDefault()
-  if(e.code==='Escape'&&input.capture!=='pause'){input.capture='';preferences();return}
-  const old=input.capture,other=Object.keys(app.cfg.bindings).find(k=>app.cfg.bindings[k]===e.code)
-  if(other)app.cfg.bindings[other]=app.cfg.bindings[old]
-  app.cfg.bindings[old]=e.code
-  input.capture='';const top=ui.querySelector('.body')!.scrollTop;settings();preferences();ui.querySelector('.body')!.scrollTop=top
-  take(ui.querySelector<HTMLElement>('[data-act="bind-'+old+'"]'));return
+  // The Enter that chose the line may still be down.
+  e.preventDefault();if(!e.repeat)heardKey(e.code);return
  }
  if(app.screen==='riding'){
   const k=input.find(e.code)
-  if(k){e.preventDefault();if(!e.repeat)input.press(k,true)}
+  if(k){e.preventDefault();if(!e.repeat)input.press(k,true,false,e.timeStamp)}
   return
  }
  const on=document.activeElement as HTMLElement|null
@@ -74,12 +74,14 @@ function keyDown(e:KeyboardEvent){
  }
  if(!e.repeat&&e.code==='KeyR'&&app.screen==='results'){action('retry');return}
  if(!e.repeat&&e.code==='KeyP'&&app.screen==='pause'){action('photo');return}
+ if(!e.repeat&&e.code==='KeyR'&&app.screen==='controls'){action('controls-reset');return}
+ if(!e.repeat&&e.code==='KeyT'&&['aids','controls'].includes(app.screen)){action('try-it');return}
  if(!e.repeat&&(e.code==='KeyQ'||e.code==='KeyE')){action(e.code==='KeyQ'?'tab-prev':'tab-next');return}
  if(e.key.startsWith('Arrow')){e.preventDefault();action('go-'+e.key.slice(5).toLowerCase());return}
  if(e.code==='Enter'&&!on?.matches('button,a,summary')){e.preventDefault();action('enter')}
 }
 window.addEventListener('keydown',keyDown)
-window.addEventListener('keyup',e=>{const k=input.find(e.code);if(k)input.press(k,false)})
+window.addEventListener('keyup',e=>{const k=input.find(e.code);if(k)input.press(k,false,false,e.timeStamp)})
 let pointer=-1
 let drowsy=0
 // The pause button waits out of sight until the pointer moves.
@@ -91,8 +93,8 @@ window.addEventListener('pointermove',()=>{
 // legs, the wheel is the length of the reins, and the middle button looks around.
 const legged=()=>{const at=!app.photo&&input.saddle();return !!at&&!!at.own&&!at.help.takeOff}
 const sides:Record<number,string>={0:'latL',2:'latR'}
-canvas.onmousedown=e=>{const k=sides[e.button];if(k&&legged()){e.preventDefault();input.press(k,true)}}
-window.addEventListener('mouseup',e=>{const k=sides[e.button];if(k&&input.held.has(k))input.press(k,false)})
+canvas.onmousedown=e=>{const k=sides[e.button];if(k&&legged()){e.preventDefault();input.press(k,true,false,e.timeStamp)}}
+window.addEventListener('mouseup',e=>{const k=sides[e.button];if(k&&input.held.has(k))input.press(k,false,false,e.timeStamp)})
 canvas.oncontextmenu=e=>{if(app.screen==='riding')e.preventDefault()}
 let rolled=0
 canvas.addEventListener('wheel',e=>{

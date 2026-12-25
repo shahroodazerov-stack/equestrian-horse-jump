@@ -8,7 +8,6 @@ import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
 import {budget} from './apply'
 import {input} from './input'
-import {padName,padTable} from './pages/settings'
 import {canDraw,discardDraw,finishPresentation} from './preview'
 import {drawMarks,updateHud} from './ride/hud'
 import {actionStop} from './ride/replay'
@@ -24,7 +23,6 @@ export const drawn=(now:number)=>{const g=gaps[app.cfg.fps],late=now-app.lastVie
 export function loop(now:number){
  let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now
  input.poll(app.screen==='riding'&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
- if(app.screen==='settings'&&el('pad')&&el('pad').textContent!==padName()){el('pad').textContent=padName();const map=document.querySelector('.padmap');if(map)map.innerHTML=padTable()}
  if(app.photo){
   const pad=input.index>=0?navigator.getGamepads()[input.index]:null
   if(pad){
@@ -58,7 +56,7 @@ export function loop(now:number){
    discardDraw()
    if(live&&app.ghost){
     app.ghostPose=app.ghost.at(s[25]<0?-1:s[26])
-    app.view.showGhost(app.ghostPose,s,app.ghost.run.leanAt())
+    app.view.showGhost(app.ghostPose,s,app.ghost.leanAt())
    }
    if(live&&!app.startWait&&app.cfg.quality===0){
     const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38)
@@ -79,7 +77,7 @@ export function loop(now:number){
    if(app.opening&&!wide&&app.openUntil){app.opening=false;entered();app.view.reset()}
    if(rep)aim(pose)
    const came=wide?entrance(dt):undefined
-   if(came)app.view.draw(came.s,dt,s[0]/120,0,false,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,1,came.run.leanAt(came.s),came.run.lookAt(came.s),app.run.rec.version,came.run.travelAt(came.s),came.run.shoesAt(came.s),app.run.rails)
+   if(came)app.view.draw(came.s,dt,s[0]/120,0,false,app.cfg.dist,app.cfg.fov,came.salute??0,0,Infinity,false,false,1,came.run.leanAt(came.s),came.run.lookAt(came.s),app.run.rec.version,came.run.travelAt(came.s),came.run.shoesAt(came.s),app.run.rails)
    else app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookAt(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesAt(pose),app.run.rails)
    if(live)drawMarks(dt);else mark()
    if(rep&&(app.run.rec.id==='rise'||app.run.rec.id==='rise-old')){

@@ -26,6 +26,9 @@ import {horseAt} from './pictures'
 import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
 import {dayRidden} from './today-page'
+import {chooses} from './tack'
+import {task} from './ladder-page'
+import {walksOut} from '../show/entrance'
 import {fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
@@ -47,14 +50,15 @@ function leads(c:Course):{name:string,time:number}|undefined{
  if(!c.circuit||app.rehearsal||twoRounds(c)&&!app.grandPrix)return
  const rows=rivals(),time=toBeat(rows),first=ranked(rows).find(q=>!q.you);return time===undefined||!first?undefined:{name:first.name,time}
 }
-// At most three, each a fact of this course and this day.
+// At most three, each a fact of this course and this day. The record of the arena stands
+// there as long as nobody has a time to beat today.
 function facts():[string,string][]{
  const c=app.course,out:[string,string][]=[]
  if(c.mode===1)out.push([tr`Movements`,String(test(c.id).length)]);else if(c.limit)out.push([tr`Time allowed`,allowed(c).replace(/ s$/,'')])
  const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(0,first.time,c.mode===2)])
  else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`Clear so far`,String(rivals().filter(q=>q.off).length)])
  const own=mine(c);if(own)out.push([tr`Your best`,own])
- else if(c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)out.push([tr`Record, ${rider(r.name)}`,line(0,r.time,false)])}
+ else if(!first&&c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)out.push([tr`Record, ${rider(r.name)}`,line(0,r.time,false)])}
  return out
 }
 function under(){
@@ -68,7 +72,7 @@ function choices():[Choice[],Choice[]]{
  const horse:Choice[]=c.entry||app.round&&app.round.stage||dayRidden(c)?[]:[[c.circuit&&!app.round?'circuit':'pair',tr`Horse`]]
  const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,aids:Choice=['aids',tr`Assists`]
  // Whoever has to be beaten can be watched, and that stands beside the ride.
- const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...horse,...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(seen?[]:[aids])]
+ const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...horse,...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(chooses(c)?[['tack',tr`Tack`] as Choice]:[]),...(seen?[]:[aids])]
  const rest:Choice[]=[...(seen?[aids]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
@@ -82,7 +86,7 @@ export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c)
  // An arena that is built already stands there with the page. No still between.
  const there=standsBuilt()&&!low()
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''}>${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:''}<footer class="bar">${foot()}</footer></div>`
+ ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
 }
 const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;f.innerHTML=foot();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}
@@ -95,14 +99,14 @@ function ride(walkIn:number){
   app.rideStart=walkIn
   if(app.course.entry)career.act(walkIn?'c-warm':'c-ride');else begin()
   if((app.screen as string)!=='riding')return
-  // The name card said who comes in. The page before the ride has said it.
-  const card=document.getElementById('card');if(card)card.hidden=true
+  // The great classes begin in the lane behind the gate, see web/show/entrance.ts, and there
+  // the card says who comes in. In all others the page before the ride has said it.
+  const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
-  fly(up)
-  document.getElementById('hud')?.classList.add('coming')
+  if(lane)up.line?.dispose();else{fly(up);document.getElementById('hud')?.classList.add('coming')}
   // The letters leave the picture while the camera sets off.
-  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;document.body.append(cover);setTimeout(()=>cover.remove(),240)}
+  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })
 }
 export const fresh=()=>{more=false}

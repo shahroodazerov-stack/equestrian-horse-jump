@@ -4,8 +4,10 @@
 //   npx tsx tools/shoot/rider-clay.ts OUT.png '{"type":21,"value":0.8,"side":-1}' '{"times":[0,0.1],"views":["side","quarter"]}'
 // First the event at second nought (tests/people/jolt-kit.ts), then the sheet: times in
 // seconds, views side, other, quarter, behind, front, top or [x,y,z, x,y,z, fov], W, H,
-// cols, who 0 to 2, high for the full models, world to stand still while the horse goes on,
+// cols, who 0 to 5, high for the full models, world to stand still while the horse goes on,
 // follow to stay with a rider who has come off, mode 1 for the tailcoat and 2 for the country.
+// {"afoot":"hurt"} is the rider who has got down and stands beside the horse (web/people/afoot.ts), times are
+// then the seconds of the loop, views front, quarter, near or numbers.
 // A film of a real ride through the camera that follows, cut to the rider: the first word is then
 // {"ride":"FILE","tick":1500} with a ride as it lies in a save, or {"ride":{"rider":"good"},"tick":900}
 // as in scripted.ts, and the view is "follow". zoom=1 is the size of a 1280 x 720 screen.
@@ -19,7 +21,10 @@ import {aided,begins} from '../../tests/people/aids-kit'
 import {mare} from '../../tests/rig-canvas'
 import {ridden} from './scripted'
 import {chaseFrame,pursuit} from '../../web/pursuit'
+import {loadRider} from '../../web/rider'
+import {afoot} from '../../web/people/afoot'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
+if(o.who>2)await loadRider(o.who)
 async function film(){
  const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,o.mode??run.course.mode,!o.high,run.course)
  // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
@@ -29,7 +34,11 @@ async function film(){
  const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
  return {actor,show,behind}
 }
-const {actor,show,behind}=scene.ride?await film():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
+async function ground(){
+ const {actor,show}=await stage(!o.high,o.who??0,o.mode??0)
+ return {actor,behind:undefined,show:(_:unknown,t:number)=>{afoot(actor,scene.afoot,t,{says:scene.says});return show({type:99,still:true},t)}}
+}
+const {actor,show,behind}=scene.ride?await film():scene.afoot?await ground():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
 const times:number[]=o.times??[0,.08,.16,.24,.32,.42,.52,.64,.8,1,1.25,1.6],views:(string|number[])[]=o.views??['side','quarter']
 const W=o.W??300,H=o.H??300,cols=o.cols??6,deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3)
 const eyes:Record<string,number[]>={follow:[-6,2.7,.01,2.5,1.3,0,47],side:[0,1.6,7.5,0,1.45,0,24],other:[0,1.6,-7.5,0,1.45,0,24],quarter:[-4.2,2.5,4.2,.1,1.5,0,25],behind:[-6,2.3,.1,0,1.45,0,24],front:[6,2,.2,0,1.45,0,24],top:[0,9,.01,0,0,0,24]}

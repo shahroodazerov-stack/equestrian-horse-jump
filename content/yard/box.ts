@@ -3,12 +3,14 @@
 import {counted,say,tr} from '../text'
 import {doneThis} from '../../web/yard/care'
 import {habitOf} from '../../web/yard/evening'
+import {tallOf} from '../../web/yard/hole'
 import {hooks} from '../../web/yard/hooks'
 import {ageOf,heat,knows,tempers,temper,type Life,type Moment} from '../../web/yard/life'
 import {sayLine,type Register} from '../../web/yard/pedigree'
 import {habitLine} from './evening'
 import {ills,troubleOf} from './health'
 import {leg} from './diary'
+import {metres} from './hole'
 import {nameThing,natureOf,standingOf} from './words'
 
 export type Hung='groom'|'feed'|'lead'
@@ -37,12 +39,14 @@ const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
 const list=(all:string[])=>upper(all.join(', '))
 export type Slate={name:string,about:string,blood:string,rows:[label:string,text:string,number:string][],found:[label:string,text:string][],standing:string,trust:number}
 export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,papers:Register={}):Slate{
- const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round,show=hooks.show?.(h as {id?:number},l),hot=hooks.leg?.(h as {id?:number})
+ const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round,show=hooks.show?.(h as {id?:number},l),hot=hooks.leg?.(h as {id?:number}),tall=tallOf(l)
  return {
   name:h.name,about:ofIts(h,l,at),blood:say(sayLine(l.sire,l.dam,papers)),
   rows:[
    // Only in the week after a show.
    ...(show?[[...show,''] as [string,string,string]]:[]),
+   // The highest that stayed up at home, for whoever has put it up hole by hole.
+   ...(tall?[[tr`At home`,metres(tall[0]),''] as [string,string,string]]:[]),
    [tr`Feed`,scoops(l),''],
    [tr`Weight`,grade(b.weight,[[30,tr`Ribs show`],[42,tr`Light`],[58.1,tr`Good`],[70,tr`Heavy`],[101,tr`Too heavy`]]),String(whole(b.weight))],
    [tr`Legs`,b.hurt&&b.hurt[1]>at?tr`Rest, ${counted(b.hurt[1]-at,'week')}`:hot!==undefined?tr`Warm ${leg(hot)}`:grade(b.legs,[[35,tr`Lame`],[60,tr`Warm`],[82,tr`Filled`],[101,tr`Cold`]]),String(whole(b.legs))],

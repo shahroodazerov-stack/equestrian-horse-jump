@@ -94,7 +94,7 @@ export const beckon=()=>!first.waiting?'':ask==='take'?'':performance.now()<told
 const sizes=[1,1.15,1.35]
 const size=()=>sizes.reduce((a,b,i)=>Math.abs(b-app.cfg.text)<Math.abs(sizes[a]-app.cfg.text)?i:a,0)
 const helps=()=>[tr`Guided`,tr`Club`,tr`Expert`]
-const help=()=>{const p=presetOf(aidsOf(app.cfg));return p?presetNames.indexOf(p):1}
+const help=()=>{const p=presetOf(aidsOf(app.cfg)),i=p?presetNames.indexOf(p):1;return i<0?1:i}
 const turn:Record<string,()=>void>={
  language(){const i=languages.findIndex(l=>l.code===language);choose(languages[(i+1)%languages.length].code);location.reload()},
  text(){app.cfg.text=sizes[(size()+1)%sizes.length];settings()},

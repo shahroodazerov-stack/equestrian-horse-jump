@@ -13,6 +13,7 @@ import {openness} from '../people/crowd-light'
 import type {Guest} from '../people/crowd-parties'
 import {onVenue} from '../venue/parts'
 import {lastLight,shade} from './contact'
+import {lateUnderGlass} from './places'
 
 // The block: metres between two points, and how many of them each way.
 export const block={step:2.4,nx:72,ny:10,nz:88} as const
@@ -23,7 +24,10 @@ const {step,nx,ny,nz}=block
 export const deepest={side:.16,under:.30,people:.30}
 // Share of that dark which a roof of white cloth takes away again. It lets an eighth of
 // the sun through, and under a high one that is nearly as much as the shade outside has.
-const cloth:Record<string,number>={mexico:.5,rio:.5}
+// The vault in Paris is glass from end to end. The iron and the walls under it have the
+// light of its panes and of the bright sand on them. In photographs the pale wall
+// behind the gallery is a third as bright as the floor, and here it was a tenth.
+const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.42}
 const open={
  nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookSky:{value:null as T.Data3DTexture|null},
@@ -45,7 +49,14 @@ export const nookShader=`
   if(nookAt.w>0.){
    vec3 q=((p+n*1.1-nookAt.xyz)/nookAt.w+.5)/vec3(${nx}.,${ny}.,${nz}.);
    if(all(greaterThan(q.xz,vec2(0.)))&&all(lessThan(q.xz,vec2(1.)))&&q.y<1.)
-    k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,texture(nookSky,max(q,vec3(0.)).xzy).r));
+    {
+     // A wall hides half of the sky itself, and that half never lit it: the probe is read along its normal.
+     float sky_=min(1.,texture(nookSky,max(q,vec3(0.)).xzy).r*(1.75-.75*smoothstep(.15,.45,abs(n.y))));
+     k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,sky_));
+     // Nothing was counted above the block and beside it. It ends softly, or every tall house shows a level line.
+     vec2 rim_=min(q.xz,1.-q.xz)*vec2(${(nx*step).toFixed(1)},${(nz*step).toFixed(1)});
+     k=mix(k,1.,max(smoothstep(mix(.42,.84,smoothstep(.1,.5,-n.y)),.97,q.y),1.-smoothstep(0.,9.,min(rim_.x,rim_.y))));
+    }
   }
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
@@ -67,7 +78,7 @@ export function nooked(m:T.Material,person:boolean){
 onVenue('nooks',({scene,course,low})=>{
  open.nookAt.value.w=0
  if(low||course.mode===2)return
- const thin=cloth[stops[course.circuit?.site??0].place??'']??0
+ const stop=stops[course.circuit?.site??0],thin=lateUnderGlass(course)?0:cloth[stop.place??stop.scene]??0
  open.nookLeft.value.set(deepest.side,deepest.under,deepest.people).multiplyScalar(1-thin).addScalar(thin)
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed

@@ -1,3 +1,4 @@
+import {reshade} from './view/normals'
 import {entryOf} from './arena/entry'
 import {dates} from './dates'
 import {salons} from './salon'
@@ -307,7 +308,7 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
     p.setXYZ(k++,sign*(z-45),y,-sign*(x+(u-.5)*width))
    }
   }
-  p.needsUpdate=true;g.computeVertexNormals()
+  p.needsUpdate=true;reshade(g)
  }
  pose(0);g.computeBoundingSphere();g.boundingSphere!.radius+=.1
  return pose
@@ -379,7 +380,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
     }
    }
   }
-  p.needsUpdate=true;g.computeVertexNormals()
+  p.needsUpdate=true;reshade(g)
   if(tint){
    const n=g.attributes.normal
    for(let i=0;i<panels.length;i++)if(panels[i].band>=16)for(let j=i*per;j<(i+1)*per;j++){

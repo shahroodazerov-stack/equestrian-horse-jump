@@ -20,11 +20,13 @@ Every sentence is a row in a table. Nothing is made up during a ride: a sentence
 - In the last line of a clear round.
 - When enough has been said. An ordinary round has speech in 35 to 50 percent of its time, a clear one in less.
 
-A refusal, a fall and the finish interrupt. A rail does not: it is said in the first gap, and if two fell in one combination they are said together.
+A refusal, a fall and the finish interrupt. A rail does not: it is said in the first gap, and if two fell in one combination they are said together. A slip or a spook does not push it away.
+
+In the newest riding a pole rocks in its cups and may fall up to half a second after the landing. `jump.rocks` says that nobody knows yet, `jump.fell` is the tick when it was down. The caller waits for half a second before he says that it stays, and if it rolls off later than that he takes it back.
 
 ## Never twice
 
-`Memory` goes from round to round. In one class no line comes twice. In one round no topic comes twice, and a topic with `!` comes once in a class. The first two words of a sentence are blocked for three and a half minutes. `nextClass(memory)` starts a new class and remembers the last 600 lines, which then come only when nothing fresher fits.
+`Memory` goes from round to round. In one class no line comes twice. Two lines are free of that, the plain result with only a name and a number (weight `plain`): they come when every other line for the end has been used, because the result is never left out. In one round no topic comes twice, and a topic with `!` comes once in a class. The first two words of a sentence are blocked for three and a half minutes. `nextClass(memory)` starts a new class and remembers the last 600 lines, which then come only when nothing fresher fits.
 
 A replay says the same words only when it gets the memory as it was before that round. Keep a `structuredClone` of it, or keep `talk.said`.
 
@@ -76,6 +78,8 @@ The table in `lines/en.ts` is for a class in a ring. What kind of round it is st
 
 A ride across the country has a table of its own, `en.woods`, from `lines/en/woods.ts`: long gaps, fences by their names, the clock in minutes, the longer way. `web/show/from-trail.ts` makes its situation. Before the ride there is one sentence, and then somebody with a watch counts you out of the start box (`web/show/ring/box.ts`). He stops at once when you set off, and he does not count again when you start over.
 
+When the deciding fence is shown again after the finish, one of them has a sentence for it, from `lines/en/again.ts`. The conditions there are what the fence is shown for (`look`) and the reason that the picture gives (`why`). They speak in the present tense and point at what can be seen, and nothing else is said while it runs.
+
 ## A second language
 
 A language is an object of the type `Tongue`: its lines, the names of its voices, how it says numbers and fences, its pronouns and the words per second. German gets its own lines with its own ids. The engine asks for nothing in English.
@@ -103,4 +107,6 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 - `npx tsx tests/show/career.test.ts` does the same with a career, in every kind of class.
 - `npx tsx tests/show/woods.test.ts` rides the eight courses across the country ten times each and checks the names, the clock and what is left. `box.test.ts` listens to the start box.
 - `node tests/show/captions.mjs` looks at the caption in a browser at eleven sizes and settings. It needs a dev server on port 5182.
+- `npx tsx tests/show/rolls.test.ts` rides nine rounds of the newest riding and checks that no pole is missed or called too early.
+- `npx tsx tools/show/read.ts keyboard 0 6` prints whole rounds of the newest riding with what happened in them. Read a few after every change of the riding, as a listener would. That is how the calls for a pole that fell too late were found.
 - `npx tsx tests/show/print-class.ts 1 11 out.txt 10` prints ten rounds as a script, with the site, the seed, the file and the number of rounds. `IDS=1` adds the ids.

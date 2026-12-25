@@ -1,8 +1,13 @@
 // From the finish line to the page of the result. In a ring the horse canters on
-// and the stand claps. Two and a half seconds later the page comes over the same
-// picture: after.ts. Here also stands who is where, for every kind of ride.
-import {since,goOn} from '../show/away'
+// and the stand claps. The lens stays with him for three seconds, a tripod at the rail
+// shows the pair for two more (web/show/away.ts), then the page comes over the same
+// picture: after.ts. At home nobody films from the rail and the page comes sooner.
+// Here also stands who is where, for every kind of ride.
+import {arrive,since} from '../show/away'
 import {skillOf} from '../../content/exercises'
+import {atHome} from '../../content/home'
+import type {Course} from '../../content/courses'
+import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
 import {order,placeOf} from '../competition'
 import {ranked} from '../show'
@@ -16,8 +21,9 @@ import {type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
 import {free} from './lens'
 
-// Seconds between the finish line and the page.
-export const comes=2.5
+// Seconds between the finish line and the page. Whoever has ridden against you at home comes
+// back to you first, and the trainer says who has won.
+export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:5.2
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{
@@ -55,7 +61,7 @@ export function verdict(){
  const host=document.getElementById('verdict');if(!host)return
  host.className='goon';host.innerHTML=`<button data-act="sheet" aria-label="${tr`To the result`}"></button>`
  announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${app.lastResult.result.score} faults.`)
- const wait=()=>{if(app.screen!=='away')return;if(since()>=comes)goOn();else requestAnimationFrame(wait)}
+ const wait=()=>{if(app.screen!=='away')return;if(since()>=comes(app.course))arrive();else requestAnimationFrame(wait)}
  requestAnimationFrame(wait)
 }
 // Until the page comes the pair has the whole picture.

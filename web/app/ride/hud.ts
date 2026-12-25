@@ -4,7 +4,7 @@ import {Course,label,len} from '../../../content/courses'
 import {Pace,challenge,paceSections} from '../../../content/pace'
 import {canFilm} from '../../clip'
 import {coach,lessonTitle} from '../../coach'
-import {unpackAssists} from '../../../content/ride-events'
+import {St,unpackAssists} from '../../../content/ride-events'
 import {rumble} from '../../haptics'
 import {hideMark,mark} from '../../marker'
 import {watch} from '../../interface/ahead'
@@ -13,6 +13,7 @@ import {gapLine,hearGap,leader,openGap} from '../../interface/gap'
 import {courseMap,mapHtml} from '../../interface/course-map'
 import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
+import {Notches,drawSign} from '../../interface/notch'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
 import {helpNow} from '../../interface/aids'
@@ -29,8 +30,10 @@ import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {trainer} from '../../show/voice/shared'
 import {on} from '../actions'
+import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
+import {Word} from '../../interface/legs'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {input} from '../input'
 import {app,canvas} from '../state'
@@ -74,6 +77,14 @@ export function caption(txt:string){
  el('caption').textContent=txt;captionUntil=performance.now()+1900
 }
 let near:ReturnType<typeof approach>
+// Reins and seat a notch at a time: only where the riding knows them, and only with all graphics on.
+let watched=new Notches(),watchedOf:unknown
+function notches(){
+ const run=app.run,s=run.s
+ if(watchedOf!==run){watchedOf=run;watched=new Notches()}
+ const on=!run.replaying&&run.version>=ownBody&&!run.judge?watched.look({rein:Math.round(s[St.Rein]),seat:Math.round(s[St.Perch])},k=>input.held.get(k),performance.now()):undefined
+ drawSign(app.cfg.hud===0?on:undefined,app.cfg,hint,settings)
+}
 // Who the aids are for: the lesson is always ridden with the marks on.
 export const aids=()=>app.run.replaying?stepOf(app.run.rec):app.lessonAt>=0?1:app.cfg.help
 export function updateHud(){
@@ -93,6 +104,7 @@ export function updateHud(){
  const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
  strap({seconds:courseTime,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
   late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
+ notches()
  nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
@@ -169,23 +181,28 @@ function testCue():[string,string,boolean?]|undefined{
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.
-let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown
+let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown,word=new Word()
+const better={soon:tr`Later`,late:tr`Sooner`,held:tr`Shorter`}
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const run=app.run
  if(quietOf!==run){
   quietOf=run
   // A horse with a body of his own is answered in another way, so what was learned before him counts for less.
   const mine=run.version>=ownBody,before=app.disk.rides.filter(r=>r.version>=(mine?ownBody:realAids)&&r.steps.length>200).length
-  quiet=new Quiet(before>2?{leg:3,hand:3,turn:3}:quiet.known)
+  const country=app.disk.rides.filter(r=>r.version===run.version&&r.c.mode===2&&r.steps.length>200).length
+  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}});word=new Word()
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
- const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help)
+ const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help),beside=own?word.look(run.s,run.rec.steps):undefined
+ if(beside&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
   case 'canter':return [input.device==='pad'||own?'jump':'up',tr`Canter`]
-  case 'gallop':return ['',hint('up')+hint('jump')+tr`Gallop`]
-  case 'leg':return ['jump',own?tr`Leg, on the third beat`:tr`Leg as the shoulders lift`]
+  // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
+  case 'gallop':return own?['',hint('seatUp')+hint('reinOut')+hint('jump')+tr`Light seat, long reins, leg`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
+  case 'check':return help.takeOff?['down',tr`Bring him back`]:['',hint('seatIn')+hint('reinIn')+hint('collect')+tr`Sit down, short reins, take`]
+  case 'leg':return ['jump',own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
   case 'hands':return ['collect',tr`Take, and give`]
   case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
  }

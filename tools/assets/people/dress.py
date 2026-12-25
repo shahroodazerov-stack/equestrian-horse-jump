@@ -3,7 +3,8 @@
     python3 -I dress.py DATA WHICH WORK OUT
 
 Writes OUT/<name>.glb. One primitive per material, each with the joint
-weights of the runtime rig in web/rider.ts.
+weights of the runtime rig in web/rider.ts. Then lite.mjs, then part.mjs, which
+puts the clothes into <name>-suit.glb.
 """
 import json, os, pickle, sys
 import numpy as np
@@ -21,7 +22,13 @@ LUMBAR, THORAX = .14, .31
 
 
 # Length of the lashes, drawing of the brow, number and length of its hairs.
-LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=820, browlen=.0070, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=860, browlen=.0068, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=820, browlen=.0070, thin=.0031))
+LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=820, browlen=.0070, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=860, browlen=.0068, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=820, browlen=.0070, thin=.0031),
+             # The three of the career. beard: hairs of a full beard kept short. curls: locks that the plait has let go.
+             halvard=dict(lash=.0052, brow=9, hairs=900, browlen=.0086, thin=.0044, beard=8200), luana=dict(lash=.0086, brow=3, hairs=900, browlen=.0066, thin=.0036, plait=1, curls=46), valentin=dict(lash=.0064, brow=4, hairs=780, browlen=.0064, thin=.0030))
+# What the coat does at the shoulder: how far the seam comes in, how much of the sleeve goes. Below nought it was bought too wide.
+SHOULDERS = dict(elena=(.007, .07), marcus=(.027, .17), marta=(.008, .08), halvard=(.020, .10), luana=(-.013, -.07), valentin=(.030, .18))
+# How firmly the left and the right hand hold the rein.
+FISTS = dict(elena=(1., -.6), marcus=(-.5, .9), marta=(.5, 1.2), halvard=(-.9, -.4), luana=(1.1, .6), valentin=(.1, .1))
 
 
 # Three hats. strip: half the width of the centre strip over the bearing from the brow (0) over the crown to
@@ -34,7 +41,16 @@ HATS = dict(
     marcus=dict(round=2.24, strip=([-20, 10, 40, 80, 120, 150, 200], [.034, .036, .039, .040, .039, .036, .032]), ends=(-60, 240), lift=.0022, line=(.00065, -.0009, .0009), framed=1,
                 windows=[(22, 44, -.022, .022, .005, .05), (52, 78, .0165, .0265, .0045), (83, 111, .0165, .0270, .0045), (116, 142, .0165, .0265, .0045)], badges=[(48, .0050), (166, .0090)], peak=(.040, 1.32), full=.86, dip=.014),
     marta=dict(round=2.12, strip=([-20, 8, 30, 60, 90, 120, 150, 180, 200], [.066, .060, .049, .036, .029, .027, .031, .042, .047]), ends=(-60, 240), lift=.0017, line=(.0011, -.0004, .0010), framed=2,
-               windows=[(20, 40, -.036, .036, .0085, .30), (150, 168, -.016, .016, .0050, -.12)], badges=[(52, .0095)], peak=(.053, 1.46), full=1.0, dip=.021))
+               windows=[(20, 40, -.036, .036, .0085, .30), (150, 168, -.016, .016, .0050, -.12)], badges=[(52, .0095)], peak=(.053, 1.46), full=1.0, dip=.021),
+    # The oldest helmet on the ground: a plain round cap under velvet, a narrow band over it, one small slot, a long peak.
+    halvard=dict(round=2.02, strip=([-20, 10, 60, 120, 200], [.0105, .0100, .0088, .0088, .0100]), ends=(-60, 240), lift=.0011, line=(.00045, -.0010, .0004), framed=1,
+                 windows=[(150, 160, -.0052, .0052, .0035)], badges=[(27, .0064)], peak=(.050, 1.28), full=1.25, dip=.012),
+    # Bought second-hand, made to let the air through: rows of slots beside a broad band, a short peak.
+    luana=dict(round=2.34, strip=([-20, 10, 35, 60, 90, 120, 150, 175, 200], [.050, .052, .054, .055, .053, .048, .041, .033, .028]), ends=(-60, 170), lift=.0024, line=(.00060, -.0010, .0010), framed=1,
+               windows=[(26, 40, -.012, .012, .005, .10), (32, 56, .0205, .0290, .0042, .06), (62, 90, .0185, .0270, .0042), (96, 122, .0165, .0245, .0042), (60, 84, .0350, .0420, .0034), (90, 112, .0330, .0400, .0034), (128, 146, .0085, .0165, .0040)], badges=[(148, .0085)], peak=(.037, 1.36), full=.80, dip=.018),
+    # This season's: lacquer, a strip that runs from a point at the brow into a broad back, one long slim intake.
+    valentin=dict(round=2.18, strip=([-20, 14, 24, 45, 75, 110, 145, 175, 200], [.004, .006, .013, .020, .025, .030, .036, .041, .043]), ends=(6, 240), lift=.0020, line=(.00095, -.0006, .0011), framed=2,
+                  windows=[(34, 66, -.0085, .0085, .0060, .10), (140, 160, -.0200, .0200, .0060, -.10)], badges=[(80, .0078), (182, .0060)], peak=(.047, 1.38), full=.95, dip=.017))
 
 
 def rings(f):
@@ -204,7 +220,7 @@ class Outfit(Wardrobe):
     def shoulders(self, v, arm, L):
         """A sleeve set in by hand: the coat runs straight out to the seam and falls from there. The
         simulation had blown it up over the muscle like a ball."""
-        narrow, slim = dict(elena=(.007, .07), marcus=(.027, .17), marta=(.008, .08))[self.F.spec['name']]; was = v; v = v.copy()
+        narrow, slim = SHOULDERS[self.F.spec['name']]; was = v; v = v.copy()
         for s, k in SIDES:
             a, b = self.now_at('upperarm_' + s), self.now_at('lowerarm_' + s); d = unit(b - a); t = (v - a) @ d; own = (np.sign(v[:, 2]) == k) & (arm > -.13)
             at = a + np.outer(np.clip(t, -.02, 1), d); r = v - at; r -= np.outer(r @ d, d); w = ramp(arm, -.05, .03) * (1 - ramp(arm, .10, .24)) * own
@@ -795,7 +811,7 @@ class Outfit(Wardrobe):
     def gloves(self):
         """Made in gloves.py, in five states. The soft fist is the one that lies in the model."""
         import gloves as G
-        self.hands = G.pair(self.F, dict(elena=(1., -.6), marcus=(-.5, .9), marta=(.5, 1.2))[self.F.spec['name']])[1]; at = 0; fit = self.F.fit
+        self.hands = G.pair(self.F, FISTS[self.F.spec['name']])[1]; at = 0; fit = self.F.fit
         for (s, k), t in zip(SIDES, self.hands):
             N = len(t['arm']); W = np.zeros((N, len(self.bone))); W[:, self.bone['lowerarm_' + s]], W[:, self.bone['hand_' + s]] = t['arm'], 1 - t['arm']; q = t['p'][3]
             self.add('glove', q, t['f'], self.rig(W, q), t['uv'], np.c_[(at + np.arange(N)) / 16383., np.zeros((N, 2))], np.c_[t['edge'], np.ones((N, 2)), .35 * t['rein']], t['n'][3]); at += N
@@ -1241,11 +1257,97 @@ class Outfit(Wardrobe):
         tail = np.array([ear[0] - .070, -.061, 0]) if long else np.array([ear[0] - .066, -.075, 0])
         # Combed towards the bun: u across the strands, v along them.
         t = q - tail; L = np.linalg.norm(t, axis=1); a = np.arctan2(t[:, 2], t[:, 1] + .02)
-        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * .8], 1), q, np.stack([lock, ramp(d, .0015, .0075) if long else ramp(d, -.002, .019) ** .8, np.ones(len(p)), np.zeros(len(p))], 1))
+        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * .8], 1), q, np.stack([lock, ramp(d, .0015, .0075) if long else ramp(d, -.002, .019) ** (.45 if LOOKS[self.F.spec['name']].get('beard') else .8), np.ones(len(p)), np.zeros(len(p))], 1))
         self.locks(Surface(p, g), S, bands, off, E, ear, tail, W, long); self.wisps(Surface(p, g), S, bands, off, H, E, ear, tail, long)
+        if LOOKS[self.F.spec['name']].get('beard'):
+            self.beard(E, bands)
         if not long:
             return
-        self.knot(E, tail, W)
+        if LOOKS[self.F.spec['name']].get('plait'):
+            self.plait(E, tail); self.curls(Surface(p, g), S, bands, off, H, E, ear, tail)
+        else:
+            self.knot(E, tail, W)
+
+    def beard(self, E, bands):
+        """A full beard kept short: single hairs that lie down over the cheek, away from the mouth, and
+        forward under the chin. skin.py colours the ground between them."""
+        from skin import whiskers
+        rng = np.random.default_rng(71); S = self.head_rest; v, f = S.v, S.f; r = v - E; part, = self.parts['skin']; lips = part['r'][(part['lip'] > .6)] * 1000
+        k = ((r[f][:, :, 1] < .0) & (r[f][:, :, 1] > -.15) & (r[f][:, :, 0] > -.09)).all(1); f = f[k]; n = LOOKS[self.F.spec['name']]['beard']
+        area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1); i = rng.choice(len(f), 90000, p=area / area.sum()); u = rng.random((len(i), 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]
+        p = v[f[i, 0]] + (v[f[i, 1]] - v[f[i, 0]]) * u[:, :1] + (v[f[i, 2]] - v[f[i, 0]]) * u[:, 1:]; q = (p - E) * 1000; w_ = part['r'] * 1000; low = w_[(abs(w_[:, 2]) < 14) & (w_[:, 0] > lips[:, 0].max() - 25)][:, 1].min(); much = whiskers(q, lips, low)
+        k = (rng.random(len(p)) < .06 * (much > .02) + .94 * much ** 1.15) & (bands.query(p)[0] > .0045); p, q, much = p[k][:n], q[k][:n], much[k][:n]; n = len(p); mouth = lips.mean(0); side = np.sign(q[:, 2]); a = abs(q[:, 2])
+        upper = (q[:, 1] > mouth[1]) & (a < np.ptp(lips[:, 2]) / 2 + 4); under = q[:, 1] < lips[:, 1].min() - 24
+        go = np.stack([np.where(under, .55, .10), np.full(n, -1.), side * np.where(upper, .75, np.where(a < 14, .10, -.05))], 1) + rng.normal(0, .20, (n, 3)); long = np.where(upper, .0058, np.where(q[:, 1] < mouth[1] - 12, .0085, .0062)) * rng.uniform(.55, 1.2, n) * (.42 + .58 * much)
+        K = 4; x, nn, *_ = S.near(p); path = [x]; rise = rng.uniform(.26, .62, n)[:, None]
+        for i in range(1, K):
+            d = go - nn * (go * nn).sum(1, keepdims=True); d = unit(unit(d) + nn * rise * (1 - .45 * i / K)); x = path[-1] + d * (long / (K - 1))[:, None]; c_, nn, l, *_ = S.near(x); x = x + nn * np.clip(.0004 - l, 0, .003)[:, None]; path.append(x)
+        print('beard', n); self.hairs(np.stack(path, 1), np.full(n, .000062) * rng.uniform(.7, 1.4, n), .3, [('Head', n)], rng.random(n))
+
+    def plait(self, E, tail):
+        """One short plait of three strands, tied off with a yellow band. It hangs from the head and lies on the back."""
+        v = self.head_rest.v; v = v[(abs(v[:, 2]) < .012) & (abs(v[:, 1] - E[1] - tail[1] - .004) < .006)]
+        p = self.head(np.array([[v[:, 0].min() + .002, E[1] + tail[1] + .004, 0.]]))[0]; rows, fat, L, n = [p], .0168, .150, 96; d = np.array([-.80, -.55, 0.])
+        for i in range(1, n):
+            # It leaves the head backwards, then its weight takes it down on to the collar and the coat.
+            t = i / (n - 1); d = unit(d * .86 + .14 * np.array([-.10, -1., .16 * t])); q = rows[-1] + d * L / (n - 1); r = fat * (1 - .35 * t)
+            for S_ in (self.now, self.coat_now):
+                c, m, l, *_ = S_.near(q[None]); q = q + m[0] * max(0., r * (.90 if t > .10 else .2) + .001 - l[0]) if np.linalg.norm(q - c[0]) < .06 else q
+            rows.append(q)
+        way = np.array(rows)
+        for _ in range(12):
+            way[1:-1] += .5 * ((way[2:] + way[:-2]) / 2 - way[1:-1])
+        g = unit(np.gradient(way, axis=0)); out = unit(np.array([[-1., .25, 0]]) - g * (g @ np.array([-1., .25, 0]))[:, None]); side = np.cross(g, out); s = along(way); t = s / s[-1]
+        # Head at the top, the back at the end: the rope bends when he turns his head.
+        hang = ramp(t, .15, .95)[:, None]; W = self.only(1, Head=1.) * (1 - hang) + self.only(1, Thorax=1.) * hang
+        size = fat * (.80 + .20 * ramp(t, 0, .16)) * (1 - .42 * ramp(t, .35, .90)); m = 14; T = np.linspace(0, 2 * np.pi, m + 1); end = .84; turns = 2 * np.pi * 3.4
+        for j in range(3):
+            # Three strands weave: across once while they go in and out twice. Each is thickest where it lies on top.
+            a = t * turns / 1. + j * 2 * np.pi / 3; keep = t <= end + .02; x = np.sin(a) * size * .56; z = np.sin(2 * a) * size * .30
+            c = way + side * x[:, None] + out * z[:, None]; h = unit(np.gradient(c, axis=0)); o_ = unit(out - h * (out * h).sum(1)[:, None]); s_ = np.cross(h, o_); rad = size * .50 * (1 - .10 * np.cos(2 * a)) * np.where(keep, 1, 0)
+            fine = 1 + .05 * np.sin(T[None] * 7 + s[:, None] * 260 + j) + .035 * np.sin(T[None] * 11 - s[:, None] * 170)
+            P = c[:, None] + s_[:, None] * (np.cos(T)[None] * rad[:, None] * 1.12 * fine)[..., None] + o_[:, None] * (np.sin(T)[None] * rad[:, None] * .86 * fine)[..., None]; i = np.flatnonzero(keep); P = P[i]; q = P.reshape(-1, 3); f = grid(len(i), m + 1); mid = np.repeat(c[i], m + 1, 0)
+            if (np.cross(q[f[:, 1]] - q[f[:, 0]], q[f[:, 2]] - q[f[:, 0]]) * (q[f[:, 0]] - mid[f[:, 0]])).sum() < 0:
+                f = f[:, ::-1]
+            tone = .30 + .44 * ramp(np.sin(T)[None] + .5 * np.sin(2 * a[i])[:, None], -.8, 1.3); u = T[None] / (2 * np.pi)
+            self.add('hair', q, f, np.repeat(W[i], m + 1, 0), np.stack([(u * 4 + s[i][:, None] * 26).ravel(), np.repeat(.10 + s[i][:, None] * 1.1, m + 1, 1).ravel()], -1), (q - self.mats['head'][:3, 3]) @ self.mats['head'][:3, :3] - E, np.stack([tone.ravel(), np.ones(len(q)), np.ones(len(q)), np.zeros(len(q))], 1))
+        # The band, wound three times, and the tuft that it holds together.
+        i = int(np.argmin(abs(t - end))); o, h = way[i], g[i]
+        for j in range(3):
+            a = np.linspace(0, 2 * np.pi, 22, endpoint=False); r = size[i] * .66; q = o + h * (j - 1) * .0046 + np.cos(a)[:, None] * side[i] * r * 1.08 + np.sin(a)[:, None] * out[i] * r + h * (.0012 * np.sin(a + j))[:, None]; self.tube('tie', q, .0034, W[i], True, 8)
+        rng = np.random.default_rng(19); n = 130; root = o + h * .002; a = rng.random(n) * 2 * np.pi; r = np.sqrt(rng.random(n)) * size[i] * .62; x = root + side[i] * (np.cos(a) * r)[:, None] + out[i] * (np.sin(a) * r)[:, None]; K = 9; path = [x]; c0, c1 = rng.random(n) * 6.28, rng.uniform(5., 9., n); long = rng.uniform(.020, .040, n)
+        for k in range(1, K):
+            t_ = k / (K - 1); d = h + side[i] * (np.cos(a) * .35 + .9 * np.cos(c0 + t_ * c1))[:, None] * .75 + out[i] * (np.sin(a) * .30 + .9 * np.sin(c0 + t_ * c1))[:, None] * .75 + np.array([0, -.3, 0]); x = path[-1] + unit(d) * (long / (K - 1))[:, None]
+            c, nn, l, *_ = self.coat_now.near(x); x = x + nn * np.clip(.0010 - l, 0, .02)[:, None] * (np.linalg.norm(x - c, axis=1) < .02)[:, None]; path.append(x)
+        P = np.stack(path, 1); back = lambda q: (q - self.mats['head'][:3, 3]) @ self.mats['head'][:3, :3]; self.hairs(back(P.reshape(-1, 3)).reshape(P.shape), np.full(n, .00011) * rng.uniform(.7, 1.3, n), .5, [('Thorax', n)], rng.random(n)); print('plait ends at', way[-1].round(3))
+
+    def curls(self, shell_, skull, bands, off, H, E, ear, tail):
+        """What the plait never holds: corkscrews before and behind the ear and at the nape, and a halo of frizz."""
+        rng = np.random.default_rng(47); many = LOOKS[self.F.spec['name']]['curls']; K = 17; rows, wide, tone = [], [], []
+        for j in range(many):
+            k = 1 if j % 2 else -1; at = ((.040, .012), (.047, .024), (.058, .040), (.036, .002), (-.014, -.040), (-.034, -.054), (-.050, -.060), (-.020, -.030))[(j // 2) % 8]
+            z = k * (abs(ear[2]) - .018) * (rng.uniform(0, .9) if at[0] < -.02 else 1.); x = np.array([[at[0] + ear[0] + E[0] + rng.normal(0, .0035), at[1] + E[1] + rng.normal(0, .004), z]]); x, nn, *_ = skull.near(x)
+            long = rng.uniform(.036, .066) if at[0] > 0 else rng.uniform(.026, .050); r = rng.uniform(.0030, .0050); wound = rng.uniform(1.8, 2.9) * 2 * np.pi * (1 if rng.random() < .5 else -1); c0 = rng.random() * 6.28; c = [x[0] + nn[0] * .001]; d = unit(nn[0] * .9 + np.array([-.35, -.4, 0]))
+            for i in range(1, K):
+                d = unit(d * .66 + .34 * np.array([-.12, -1.1, 0])); q = c[-1] + d * long / (K - 1)
+                for S_ in (skull, shell_):
+                    b, m, l, *_ = S_.near(q[None]); q = q + m[0] * max(0., r * .9 + .0006 - l[0]) if np.linalg.norm(q - b[0]) < .02 else q
+                c.append(q)
+            c = np.array(c); g = unit(np.gradient(c, axis=0)); o = unit(nn[0] - g * (g @ nn[0])[:, None]); s = np.cross(g, o); t = np.linspace(0, 1, K); h = int(rng.integers(20, 30)); a = c0 + wound * t
+            for q in range(h):
+                # Four thick strands give the curl its body, the others its loose edge.
+                body = q < 4; e = rng.normal(0, .16 if body else .34); R = r * np.clip(t * 5, 0, 1) * (1 + (.08 if body else .24) * rng.normal()) * (1 - .25 * t); lay = g * (rng.normal(0, .0004 if body else .0009) * np.clip(t * 4, 0, 1))[:, None]
+                rows.append(c + lay + o * (np.cos(a + e) * R)[:, None] + s * (np.sin(a + e) * R)[:, None] + rng.normal(0, .0002, 3)); wide.append((.00042 if body else .00012) * rng.uniform(.75, 1.25)); tone.append(rng.random() * (.45 if body else 1.))
+        path = np.array(rows); keep = bands.query(path.reshape(-1, 3))[0].reshape(len(path), K).min(1) > .0022; path = path[keep]; print('curls', len(path)); self.hairs(path, np.array(wide)[keep], .6, [('Head', len(path))], np.array(tone)[keep])
+        # The halo: short crinkled hairs along the whole hairline.
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(H, axis=0), axis=1))]; n = 620; at = np.stack([np.interp(rng.uniform(.10, .235, n), s, H[:, i]) for i in (0, 1)], 1) + rng.normal(0, .0025, (n, 2)); k = np.where(rng.random(n) < .5, -1, 1); z = k * (abs(ear[2]) - .018); nape = at[:, 0] < -.030; z = np.where(nape, z * rng.random(n), z)
+        x, nn, *_ = skull.near(np.c_[at[:, 0] + ear[0] + E[0], at[:, 1] + E[1], z]); on = off(x) > .0005; b, *_ = shell_.near(x); x = np.where(on[:, None], b, x); path = [x + nn * .0002]; d = unit(nn * .8 + np.array([-.45, -.35, 0]) + rng.normal(0, .35, (n, 3))); K = 7; long = rng.uniform(.007, .019, n)
+        for i in range(1, K):
+            d = unit(d + rng.normal(0, .55, (n, 3)) + np.array([0, -.12, 0])); x = path[-1] + d * (long / (K - 1))[:, None]
+            for S_ in (skull, shell_):
+                c_, m, l, *_ = S_.near(x); x = np.where((np.linalg.norm(x - c_, axis=1) < .02)[:, None], x + m * np.clip(.0004 + .0002 * i - l, 0, .02)[:, None], x)
+            path.append(x)
+        path = np.stack(path, 1); keep = bands.query(path.reshape(-1, 3))[0].reshape(n, K).min(1) > .0040; path = path[keep]; self.hairs(path, np.full(len(path), .000052) * rng.uniform(.7, 1.3, len(path)), .62, [('Head', len(path))], rng.random(len(path)))
 
     def knot(self, E, tail, W):
         """A low knot: two strands twisted into a rope, laid round once and a half and tucked in, with a net over it."""
@@ -1344,10 +1446,13 @@ class Outfit(Wardrobe):
                 continue
             # Tendrils of three to nine hairs that the net has lost: in front of the ear, behind it and at the nape. They hang, and the shader lets them swing.
             roots, size = [], []
-            for place, many in (((.034, .012), 4), ((.040, .020), 3), ((-.012, -.040), 3), ((-.030, -.052), 4), ((-.052, -.060), 5)):
+            # Curly hair has none of these: curls() gives it its own.
+            for place, many in () if LOOKS[self.F.spec['name']].get('curls') else (((.034, .012), 4), ((.040, .020), 3), ((-.012, -.040), 3), ((-.030, -.052), 4), ((-.052, -.060), 5)):
                 for _ in range(many):
                     w = rng.normal(0, .0035, 2); z = k * (abs(ear[2]) - .018) * (rng.uniform(.0, .85) if place[0] < -.02 else 1.); h = int(rng.integers(2, 8)); L_ = rng.uniform(.030, .062) * (1 if place[0] > 0 else .85); b = rng.normal(0, 1.); g_ = rng.normal(0, .16, 3)
                     roots.append(np.c_[place[0] + w[0] + ear[0] + E[0] + rng.normal(0, .0011, h), place[1] + w[1] + E[1] + rng.normal(0, .0011, h), np.full(h, z) + rng.normal(0, .0011, h)]); size.append(np.c_[np.full(h, L_) * rng.uniform(.62, 1.1, h), np.full(h, b) + rng.normal(0, .28, h), np.tile(g_, (h, 1)) + rng.normal(0, .045, (h, 3))])
+            if not roots:
+                continue
             x, u = np.vstack(roots), np.vstack(size); x, nn, *_ = skull.near(x); n = len(x); on = off(x) > .0005; a_, b_, *_ = shell_.near(x); x = np.where(on[:, None], a_, x); K = 9; path = [x + nn * .0003]; to = unit(nn * .75 + np.array([[-.35, -.6, 0]]) + u[:, 2:5])
             for i in range(1, K):
                 # It leaves the head, bows and falls. Where it meets neck or hair it lies on them.
@@ -1427,7 +1532,7 @@ class Outfit(Wardrobe):
                     b['p'] = b['p'] + at * (L @ b['p'] - b['p'])
             print('turned', len(bad)); b['n'] = normals(b['p'], b['f'])
 
-    HARD = ['steel', 'iron', 'gilt', 'button', 'sole', 'trim', 'lining', 'mesh', 'plastic']
+    HARD = ['steel', 'iron', 'gilt', 'button', 'sole', 'trim', 'lining', 'mesh', 'plastic', 'tie']
 
     def write(self, out):
         import struct
@@ -1499,7 +1604,7 @@ def main():
     finish(o, data, out); col = {m: a for m, a in o.parts.items()}
     if len(sys.argv) > 5:
         o.parts = col
-        TONE = dict(tails=(.05, .08, .19), skin=(.62, .42, .33), wool=(.05, .08, .19), collar=(.45, .05, .06), linen=(.85, .85, .83), twill=(.78, .77, .73), boot=(.03, .03, .03), sole=(.05, .05, .05), glove=(.03, .03, .035), eye=(.7, .7, .7), strand=(.1, .07, .05), locks=(.1, .07, .05), shell=(.04, .05, .09), trim=(.02, .02, .02), lining=(.02, .02, .02), mesh=(.2, .2, .2), strap=(.05, .04, .035), hair=(.12, .06, .035), steel=(.6, .6, .6), iron=(.5, .5, .52), plastic=(.03, .03, .03), button=(.55, .42, .2), gilt=(.6, .45, .2), badge=(.1, .3, .7), vest=(.35, .12, .1))
+        TONE = dict(tails=(.05, .08, .19), skin=(.62, .42, .33), wool=(.05, .08, .19), collar=(.45, .05, .06), linen=(.85, .85, .83), twill=(.78, .77, .73), boot=(.03, .03, .03), sole=(.05, .05, .05), glove=(.03, .03, .035), eye=(.7, .7, .7), strand=(.1, .07, .05), locks=(.1, .07, .05), shell=(.04, .05, .09), trim=(.02, .02, .02), lining=(.02, .02, .02), mesh=(.2, .2, .2), strap=(.05, .04, .035), hair=(.12, .06, .035), steel=(.6, .6, .6), iron=(.5, .5, .52), plastic=(.03, .03, .03), tie=(.9, .6, .05), button=(.55, .42, .2), gilt=(.6, .45, .2), badge=(.1, .3, .7), vest=(.35, .12, .1))
         P, F, C, n = [], [], [], 0
         for m, a in o.parts.items():
             for b in a:

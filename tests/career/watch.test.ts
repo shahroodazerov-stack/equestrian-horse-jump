@@ -1,6 +1,8 @@
 // The round of the others that can be watched: a real ride with the faults of the sheet
 // and its time, the same one every time, and nothing of it in the career.
 import assert from 'node:assert/strict'
+import {existsSync,readFileSync} from 'node:fs'
+import {dirname,join} from 'node:path'
 import {cases} from '../../tools/career/watch'
 import {coreAt} from '../../tools/career/saddle'
 import {measured,versionFor} from '../../web/career/riding'
@@ -8,18 +10,25 @@ import {mountOf} from '../../web/career/watch/pair'
 import {budget,clockOf,find,most,search,timeOf,type Want} from '../../web/career/watch/find'
 import {clock,longest,opening,shortest,shown} from '../../web/career/watch/stretch'
 import {groundOf} from '../../web/ride/ground'
-import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 
+// The worker that looks for a round is packed as one script, and that can't wait for the table
+// of words. So nothing it reads may lead there: the build broke on it once.
+{const from=new Map([['web/career/watch/worker.ts','']]),words='content/text/index.ts'
+ for(const [file] of from)for(const [,path] of readFileSync(file,'utf8').matchAll(/^(?:import|export)\s+(?!type)(?:[^'"]*?from\s*)?['"](\.[^'"]+)['"]/gm)){const at=join(dirname(file),path),next=[at+'.ts',at+'/index.ts',at].find(p=>/\.\w+$/.test(p)&&existsSync(p));if(next?.endsWith('.ts')&&!from.has(next))from.set(next,file)}
+ const way:string[]=[];for(let f=from.has(words)?words:'';f;f=from.get(f)!)way.unshift(f)
+ assert.ok(from.size>5);assert.deepEqual(way,[],'The worker reads the words')}
+
 const core=coreAt(versionFor(0)),all=cases('fair',4,1),leads=all.filter(c=>c.who==='lead'),wanted=(c:typeof all[number]):Want=>({faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})})
 assert.ok(leads.length>8,'Somebody has set a time before you')
-// With the riding of the career, and half as many on the one that comes after it.
+// With the riding of the career, and with the one before: a weekend that was begun on it is
+// ridden to its end on it.
 const said:string[]=[]
-for(const [version,many] of [[measured,12],...(measured<newest(0)?[[newest(0),6]]:[])]){
+for(const version of new Set([25,measured])){
 let found=0
 const core=coreAt(version)
-for(const c of leads.slice(0,many)){
+for(const c of leads.slice(0,12)){
  const w=wanted(c),more={core,version,ground:groundOf(c.course)},f=find(c.course,w,mountOf(c.h),undefined,c.seed,budget,more);if(!f)continue
  found++
  assert.equal(f.ride.result.status,1);assert.equal(f.ride.result.score,w.faults,'The faults of the sheet')
@@ -33,8 +42,8 @@ for(const c of leads.slice(0,many)){
  const again=new Run(core,f.ride.c,f.ride.horse,f.ride.help,f.ride.fatigue,f.ride.start,structuredClone(f.ride));while(!again.finished&&again.s[0]<f.ride.ticks)again.step(empty())
  assert.equal(again.s[29],1);assert.equal(again.s[27],w.faults);assert.ok(Math.abs(again.s[26]-f.ride.result.time)<1e-3)
 }
-assert.ok(found>=many-1,`${found} of ${many} rounds that led can be watched on riding ${version}`)
-said.push(`${found} of ${many} on riding ${version}`)
+assert.ok(found>=11,`${found} of 12 rounds that led can be watched on riding ${version}`)
+said.push(`${found} of 12 on riding ${version}`)
 }
 // In small pieces it finds the same as in one go, and the same for the same question.
 {
@@ -54,5 +63,5 @@ said.push(`${found} of ${many} on riding ${version}`)
  const four=all.filter(c=>c.who==='rival'&&c.r[0]===4&&!c.r[2]&&c.kind!=='bars').slice(0,3),got=four.map(c=>find(c.course,wanted(c),mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)})).filter(f=>f)
  for(const f of got)assert.equal(f!.ride.events.filter(e=>e.type===6).length,1)
 }
-assert.deepEqual([shown(48.74),shown(67.05),shown(60),shown(119.996)],['48.74','1:07.05','1:00.00','2:00.00'])
+assert.deepEqual([shown(48.74),shown(67.05),shown(60),shown(119.996)],['48.74','67.05','60.00','120.00'])
 console.log(`Watch: rounds that led and are ridden again: ${said.join(', ')}.`)

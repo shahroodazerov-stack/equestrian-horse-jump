@@ -15,7 +15,7 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | Z / V, *left / right mouse button | *LB / RB | Left leg, right leg. *The inner leg into the outer rein turns him. |
 | Q / E | Left trigger / right trigger | Left rein, right rein. |
 | Shift | Both triggers | Both reins. Take him together, and let go before he leans on the hand: the balance comes when it is given back. |
-| *1 / 2, mouse wheel | *Cross up / down | Reins a notch shorter, a notch longer. |
+| *1 / 2, mouse wheel | *Cross up / down | Reins a notch shorter, a notch longer. Where they are now stands in the strap for a second and a half. |
 | *3 / 4 | *Cross right / left | Seat a notch lighter, a notch deeper. |
 | X | X | Change lead. |
 | H / B | B | Halt. Step back from a halt. |
@@ -26,9 +26,13 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | R | View | Start the round again. A championship round asks first. |
 | Esc | Menu | Pause. |
 
-Every key can be changed in **Settings → Controls**. A key that is already taken swaps places. **Settings → Controller** has three layouts (reins on the triggers, legs on the triggers, left-handed), the response curve and the dead zone of the sticks, and the strength of the vibration.
+Every key and every button can be changed in **Settings → Riding → Controls**, on the page before a ride (More → Controls) and in the pause. The page has seven groups: reins, legs, seat, gaits, camera, game and sticks. Press a line, then the new key or the new button. One that was in use changes places with the old one, and the page shows both lines. The sticks have three layouts (reins on the triggers, legs on the triggers, left-handed); a layout puts all buttons where it has them. There, too: which stick steers, its response and dead zone, and the strength of the vibration. R, or X on a controller, pressed twice puts everything back. Esc always stops the clock, whatever Pause is set to. In a dressage test the buttons of the layout count, and of the player's own only camera, restart and pause.
 
-Menus work with the arrow keys and Enter, with a controller, by touch or with a mouse. Q and E, or the bumpers, change the page of the settings.
+T, or Y on a controller, is **Try it**: from the assists and the controls straight to the schooling round, to feel the change. In its pause Assists and Controls stand in the list, and Continue goes on with the new keys.
+
+Menus work with the arrow keys and Enter, with a controller, by touch or with a mouse. Q and E, or the bumpers, change the page of the settings and the group of the controls.
+
+A key is more than on and off. A rein, the weight and the turn begin with a part of the aid, grow while the key is held and soften in a moment when it comes up, so taps one after the other hold one in between. The numbers stand in `touch` in `web/ride/body.ts`. Every press counts from the moment the finger moved, however long a picture takes, and a controller is read in every step of the ride.
 
 After a pause at a canter the ride and its clock wait for a count of three.
 

@@ -31,7 +31,6 @@ const flag=(on:boolean)=>on?'checked':''
 export const title=(c:Course)=>c.mode===2?tr`Cross-country`:c.mode===1?tr`Dressage`:tr`Show jumping`
 const counted=(c:Course)=>{const n=c.g.filter(g=>g.k&&!g.alt).length;return c.mode===2?tr`${n} fences`:c.id==='intro'?tr`${n} effort`:tr`${n} efforts`}
 export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' · 20 × 60 m':counted(c)+' · '+thousands(c.len)+' m · '+allowed(c)
-export const guideCanvas=`<canvas class="minimap" id="course" width="972" height="1140" aria-label="${tr`Plan of the course`}"></canvas>`
 const ruleset:Record<string,[string,string][]>={
  'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each 4 s over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
  'Dressage marks':[[tr`Line`,'30%'],[tr`Rhythm`,'25%'],[tr`Execution`,'20%'],[tr`Balance`,'15%'],[tr`Transitions`,'10%'],[tr`Missed movement`,'0']],
@@ -78,7 +77,9 @@ export const tall=(c:Course)=>(Math.round(Math.max(...c.g.filter(g=>g.k).map(g=>
 // A course built lower or higher has the letters of its height behind its own.
 const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
 const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
-export const titleOf=(c:Course)=>plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
+// The second round of a Grand Prix is its jump-off, and not the class that is ridden over the same course.
+const ofGrandPrix=(c:Course,first=app.grandPrix?.course)=>first&&c!==first&&!c.entry&&c.circuit?.site===first.circuit?.site?plainName(first):undefined
+export const titleOf=(c:Course,first?:Course)=>(p=>p&&tr`${p}, jump-off`)(ofGrandPrix(c,first))||plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
 export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 // The picture of a place under public/venues. At home it is the horse in its box.
 export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)

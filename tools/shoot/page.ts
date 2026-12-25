@@ -1,5 +1,6 @@
 // The part of shoot.mjs and quick.mjs that runs in the page. It asks the game
 // for one state and one camera and hands back the finished picture.
+import {crowded,most} from './units'
 import * as T from 'three'
 import {gameView} from '../../web/scene'
 import {Run} from '../../web/run'
@@ -24,9 +25,11 @@ import {presets} from '../../web/view/presets'
 import {cropper,regionOf} from './crop'
 import * as school from './school'
 import {study} from '../../web/horse/pace-change'
+import {told} from '../../web/people/crowd-mood'
+import {tellOf} from '../../web/people/feature'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={scene?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -76,7 +79,7 @@ export async function open(canvas:HTMLCanvasElement){
  const whole=()=>{const d=rides[0];d.c=schooling;return rides_.round??=new Run(wasm,schooling,0,d.help,0,0,d)}
  // The same course by a scripted rider on the newest riding, who makes his own way.
  const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1',of]:string[])=>{
-  const version=of?+of:typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[(who==='stop'?'near':who) as 'good'],wasm=await core(version)
+  const version=of?+of:typeof riding!.newest==='function'?riding!.newest(c.mode):riding!.newest,skill=skills[(who==='stop'?'near':who) as 'good'],wasm=await core(version)
   if(who==='old')return ridden(c,mount%3)
   if(who==='paces'){
    const c=school.place(),old=await core(22),d=school.teach(new Run(old,c,mount%3,school.help,0,0,undefined,{version:22,mount:{...neutral,...traitsOf(mount)}}))
@@ -140,6 +143,8 @@ export async function open(canvas:HTMLCanvasElement){
   }
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
+  // The public knows the same, and what goes on around the ride.
+  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1])}:undefined;told.of=()=>heard;told.scene=()=>scene
   run.seek(tick)
   let s=run.s
   study.off=!!ask.before
@@ -257,6 +262,7 @@ export async function open(canvas:HTMLCanvasElement){
   const png=part?cut.read(part):canvas.toDataURL('image/png').split(',')[1]
   lap('png')
   const info=view.r.info.render as any
+  if('getContext' in view.r)for(const q of crowded(view.r as T.WebGLRenderer))console.error(`A shader reads ${q.n} pictures, a graphics card reads ${most}: ${q.names.join(', ')}`)
   return {png,prep:Math.round(t1-t0),ms:Math.round(performance.now()-t1),calls:info.drawCalls??info.calls,tris:info.triangles,horse:[s[1],s[33],-s[2],s[3]],...(part?{crop:[part.x,part.y,part.w,part.h]}:{}),...(way.times?{times}:{}),...(top?{slowest:top.list()}:{})}
  }
  Object.assign(window,{view,shoot})

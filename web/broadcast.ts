@@ -487,8 +487,10 @@ const settleShader=`
   mean/=9.;vec3 spread=sqrt(max(square/9.-mean*mean,0.));
   // Only a pixel that the pair covers in part goes with it. The place right
   // beside an outline stays with the ground, or it carries a seam of old colours along.
-  bool pair=now.a<.93&&texture2D(src,nearest).a<.97;
-  if(!pair)nearest=at;
+  bool beside=texture2D(src,nearest).a<.97,pair=now.a<.93&&beside;
+  // The edge of a rail or a rib before something far goes with the rail. Left to its own depth
+  // it went with one and with the other in turn, because the lens shakes by a part of a pixel.
+  if(!pair&&(beside||positionAt(at).z>positionAt(nearest).z*1.06-.05))nearest=at;
   vec4 clip=before*vec4(positionAt(nearest),1.);
   vec2 was=at+(clip.xy/clip.w*.5+.5)-(nearest-shake);
   if(pair){

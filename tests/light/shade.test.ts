@@ -1,0 +1,33 @@
+// Shade is dark, but not black: in every arena a place without the sun keeps a tenth to
+// two fifths of the light beside it, as in photographs. And at night four masts throw
+// four shadows, none of them drawn a second time.
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import {hours,stops,visit} from '../../content/circuit'
+import {schooling} from '../../content/courses'
+import {eveningSpot,spotOf} from '../../web/light/places'
+import {limits,shadeOf,through} from '../../web/light/shade'
+import {bankBox,ringOnly} from '../../web/light/nightfall'
+import {crosslight} from '../../web/crosslight'
+
+let n=0
+stops.forEach((stop,i)=>{for(const late of [false,true]){
+ if(late&&!hours(i).includes('evening'))continue
+ const spot=late?eveningSpot(i):spotOf(i)
+ // A sun behind cloud or just over the hills leaves more, and that is right.
+ if(!spot?.sun||spot.rig?.disc===false||spot.sun[1]<20)continue
+ const {left}=shadeOf(visit(schooling,i,0,!!stop.sand,false,late))!
+ assert.ok(left>limits[0]&&left<limits[1],stop.city+(late?' in the evening ':' ')+left.toFixed(2));n++
+}})
+assert.ok(n>=30)
+for(const place of Object.keys(through))assert.ok(stops.some(s=>s.place===place),place)
+
+// A stand outside the ring throws no shadow into it at night, a fence does.
+const sc=new T.Scene(),box=(x:number,y:number,h:number)=>{const m=new T.Mesh(new T.BoxGeometry(3,h,3));m.position.set(x,y,0);m.castShadow=true;sc.add(m);return m}
+const fence=box(10,.8,1.6),stand=box(60,6,12),bridge=box(0,14,2)
+sc.updateMatrixWorld(true);ringOnly(sc)
+assert.deepEqual([fence,stand,bridge].map(o=>o.castShadow),[true,false,false])
+assert.ok(bankBox.half*2/bankBox.size<.025,'a hoof is five points of the map wide')
+sc.userData.realBanks=true
+assert.equal(crosslight(sc,undefined as never,false),undefined,'drawn shadows come only without the real ones')
+console.log(`Shade: ${n} suns leave between ${limits[0]} and ${limits[1]} of the light, four masts shade the ring only`)

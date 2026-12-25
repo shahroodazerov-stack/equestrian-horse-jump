@@ -10,7 +10,7 @@ function bound(value:number,limit:number,soft:number){
  const x=value-limit+soft
  return x<0?value:limit-soft*Math.exp(-x/soft)
 }
-export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0,stage=0,carry=0,glide=false,pastern=foot){
+export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0,stage=0,carry=0,glide=false,pastern=foot,lock=0){
  const fore=index%2===1,bind=landmarks(index)
  const [H,A,B,C]=bind
  const a=H.distanceTo(A),b=A.distanceTo(B),c=B.distanceTo(C)
@@ -72,6 +72,8 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  // of the total bend. Keep the elbow on its natural side of the chord.
  // carry gives the knee more of it in the swing of a canter.
  let fold=bound(freedom*(fore?.854+.124*unfold-.11*carry:.695),fore?.92-.48*tuck+.22*unfold-.13*carry:.975,.21)
+ // Under his weight the knee is straight: whatever the leg is too long by, the elbow takes.
+ if(lock)fold+=lock*(bound(.985*freedom,1.25,.21)-fold)
  // As the fetlock streams behind the quarters, keep the stifle
  // forward. Otherwise the hock rises into the rump and the gaskin
  // disappears. Transfer some of the bend from the hock to the stifle.

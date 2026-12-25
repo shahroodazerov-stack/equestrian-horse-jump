@@ -86,7 +86,7 @@ export type State={v:1,seed:number,name:string,team:string,rider:number,
  // Strength of the other riders, 0 to 110. A save from before there was one has
  // only `hard`, 0 to 2, and levelOf of content/strength.ts reads that. `mute` is
  // the week until which nothing is said about it.
- hard:number,level?:number,mute?:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number,open?:number,yard?:Slot,
+ hard:number,level?:number,mute?:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1|2,started:number,open?:number,yard?:Slot,
  // What happened, what is planned, which horses of the market were looked at, and
  // the horses that were promised to somebody during a show.
  // The table of content/money.ts is in force and the player knows. `floor` is how
@@ -431,6 +431,9 @@ export function onward(c:Career){
  const y=c.state!,v=y.visit,s=visiting(c);if(!v||!s||v.live)return
  const list=classes(s),may=mayRide(c,s,list);while(list[v.next]&&!may(v.next))skip(c)
 }
+// The class of the visit that was ridden last. The next one is not always the one after
+// it, because classes are passed over in between.
+export const latest=(v:Visit)=>v.done.map(d=>!!d).lastIndexOf(true)
 // A national show lets a rider start who has reached the end of the overdraft.
 export const feeOf=(c:Career,s:Show,k:Class)=>s.level?k.fee:clamp(k.fee,0,Math.max(0,c.cash-limitOf(c)))
 export function enter(c:Career,horse:number):string{

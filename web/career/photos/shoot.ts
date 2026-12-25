@@ -12,9 +12,10 @@ import type {At} from '../../show/replay/stock'
 import type {Shot} from './moments'
 import {frame,placeFor,rails,widened,type Horse,type Place,type Style} from './places'
 type View=Awaited<ReturnType<typeof gameView>>
-export const size={w:960,h:640}
-// A print may weigh this much, in bytes.
-export const heaviest=90e3
+// Large enough to fill a page of the album (web/career/album) from edge to edge.
+export const size={w:1440,h:960}
+// A print may weigh this much, in bytes. Eighty of them are fifteen megabytes.
+export const heaviest=190e3
 export type Taken={shot:Shot,place:Place,blob:Blob,fov:number}
 // The opening of a long lens for sport, 85 millimetres across: what is behind him goes soft.
 const pupil=.085

@@ -102,7 +102,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
  const flexed=(1-smooth((-s[4]*s[32]/9.81-.02)/.12))*(1-strong(against)),up_=leaps*bound(phase)
- add(m,round,{neck:.315-.11*strong(against),head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.060*up_,tuck:.105,sink:.084+.045*high,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
+ add(m,round,{neck:.315-.11*strong(against)-.045*up_,head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105,sink:.084+.045*high,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
  ears(m,-.18*round)
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, the hind feet are left behind and drag out from under the tail, which is a dead rope between the quarters.
@@ -150,7 +150,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
  const bell_=Math.sin(phase-.6),free_=1-.6*round
  add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.085*leaps*reach(phase),under:.10-.05*round,
-  swish:.56*Math.sin(phase+.4),roll:.115*bell_,yaw:-.075*Math.sin(phase-.2),aside:.028*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
+  swish:.56*Math.sin(phase+.4),roll:.010*bell_,yaw:-.012*Math.sin(phase-.2),aside:.014*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.
  const turn=(t%2.7+2.7)%2.7,one_=bell(turn-.15,.16,.24,.26),two_=bell(turn-1.35,.16,.34,.26),blow=bell((t%7.9+7.9)%7.9-1,.12,.30,.55)

@@ -20,20 +20,21 @@ import {field} from '../yard/barn/meadow-plan'
 import {furniture} from '../yard/barn/meadow-fence'
 import {herbs} from '../yard/barn/meadow-herbs'
 import {mist} from '../yard/barn/meadow-mist'
+import {hazeAt,murk} from './light'
 import {loadWood,wood} from './wood'
 import {beyond,levelled,worn} from './plan'
+import {bareTrees,edgeOfWood,spruces,type Tree} from './bare'
 const {hypot,min,max,sin,cos,exp}=Math
 
 // Old trees that nobody planted in a row. Counted when somebody asks: this file and the
 // field of the yard need each other, and whichever is read first has nothing of the other yet.
-type Tree={name:string,x:number,z:number,h:number,w:number,yaw:number}
 let old:readonly Tree[]|undefined
 export const trees=():readonly Tree[]=>old??=[
  ...field.trees.map(t=>({...t,z:t.z+beyond})),
  {name:'oak1+',x:-74.5,z:12,h:16.5,w:8,yaw:2.2},{name:'oak0+',x:-71,z:-24,h:13.5,w:7,yaw:5.1},{name:'oak2+',x:-52.5,z:-41,h:11.6,w:5.8,yaw:.8},
  {name:'oak0+',x:62,z:-47,h:14,w:7.2,yaw:3.3},{name:'oak2+',x:71,z:22,h:12.8,w:6.6,yaw:4.6},{name:'oak1+',x:22,z:84,h:15.2,w:7.6,yaw:1.4},{name:'oak2+',x:-68,z:62,h:13,w:6.4,yaw:.3},{name:'oak0+',x:58,z:76,h:12.2,w:6,yaw:2.7}
 ]
-const names=()=>[...new Set(trees().map(t=>t.name))]
+const names=()=>[...new Set([...trees(),...spruces()].map(t=>t.name))]
 export const loadLand=()=>Promise.all([loadWood(),loadWildGround(),loadTrees(names()),loadNear(names()),loadWilds(),loadPonies()]).then(()=>{})
 
 const N=129
@@ -66,13 +67,28 @@ export function relief(sun:T.Vector3,b:Biome):Relief{
 const blend=(a:number,b:number,k:number)=>new T.Color(a).lerp(new T.Color(b),k).getHex()
 export type Land=ReturnType<typeof country>
 export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean){
- const {rig}=o.sky,pale=o.cold,wind=()=>breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
- const b={rich:blend(0x5f8733,0x7d7b45,pale*.85),pale:blend(0x96a04e,0xa39562,pale*.9),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3||o.mist>.4?[.50,.60,.70]:[.70,.82,.92],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
-  water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[.088,.146,.038],ripe:[.15,.17,.062]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
+ const {rig}=o.sky,pale=o.cold,dull=smooth(.35,.9,pale),wind=()=>breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
+ const b={rich:blend(0x5f8733,0x6b6840,pale*.95),pale:blend(0x96a04e,0x8f8259,pale*.95),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3||o.mist>.4?[.50,.60,.70]:[.70,.82,.92],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
+  water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[mix(.088,.098,dull),mix(.146,.104,dull),mix(.038,.046,dull)],ripe:[mix(.15,.150,dull),mix(.17,.128,dull),mix(.062,.070,dull)]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
  const land=relief(o.sun,b),ground=(x:number,z:number)=>land.height(x,-z),clock={value:0},focus={value:V()},root=new T.Group();root.name='Home';sc.add(root)
  // --- sky and hills
- const sky=new T.Group(),dome=new T.Mesh(new T.SphereGeometry(1,64,32),plate.image?skyDome(plate,o.sun,rig):new T.MeshBasicMaterial({color:air,side:T.BackSide,depthWrite:false,fog:false}));dome.name='Sky of the yard';dome.scale.setScalar(420);dome.frustumCulled=false;dome.renderOrder=-30;dome.userData.horizon=true;sky.add(dome);sc.add(sky)
+ const sky=new T.Group(),dome=new T.Mesh(new T.SphereGeometry(1,64,32),plate.image?skyDome(plate,o.sun,{...rig,sky:rig.sky*murk(o)}):new T.MeshBasicMaterial({color:air,side:T.BackSide,depthWrite:false,fog:false}));dome.name='Sky of the yard';dome.scale.setScalar(420);dome.frustumCulled=false;dome.renderOrder=-30;dome.userData.horizon=true;sky.add(dome);sc.add(sky)
  const far=backdrop(wood(),o,air,low);sc.add(far)
+ // Between the trunks of the photographed wood the sky was cut out as well, and on a
+ // grey day that is a white spot. Where leaves stand all round, there are leaves.
+ const behind=far.material as T.ShaderMaterial
+ behind.fragmentShader=behind.fragmentShader.replace('if(uv.y>.998||s.a<.02)discard;',`
+    vec4 round_=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0022,0.),dy*22.+vec2(0.,.020));float shut=smoothstep(.70,.90,round_.a);
+    s=mix(s,vec4(mix(round_.rgb/max(.3,round_.a)*.86,s.rgb,s.a),max(s.a,shut)),shut);
+    // What is burnt white in the picture is sky too.
+    float burnt=smoothstep(.62,.86,min(s.r,min(s.g,s.b)))*shut;s.rgb=mix(s.rgb,round_.rgb/max(.3,round_.a)*.80,burnt);
+    // A strip of the old cloud was left over the gap in the hills.
+    if(a>.768&&a<.840&&el>2.2)s.a*=1.-smoothstep(.36,.50,min(s.r,min(s.g,s.b)));
+    if(uv.y>.998||s.a<.02)discard;`)
+ // In winter one looks into the wood and not at it: brown and grey between the trunks, the
+ // firs nearly black, and the mist comes up to the lower branches.
+ behind.uniforms.haze.value=hazeAt(o)*(o.kind==='grey'?1+.8*o.cold:1)
+ if(o.cold>.4)behind.fragmentShader=behind.fragmentShader.replace('c*=light*1.05;',`c=mix(c,vec3(l/was)*vec3(1.02,.98,.92),${(.75*o.cold).toFixed(2)})*light*${mix(1.05,.62,o.cold).toFixed(2)};`)
  // --- ground and grass
  // Without the photographs of the ground, as in a test, it is plain grass.
  wind();const turf=wildSheets()?groundMaterial(land,o.sun,focus,clock,low):new T.MeshStandardMaterial({color:b.rich,roughness:.95})
@@ -84,17 +100,22 @@ export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean
  // A small machine keeps the blades at the feet and the tufts of the field, not those between.
  for(const m of blades?.meshes??[])if(low&&m.name==='Distant blades')m.layers.disableAll()
  for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'home-'+key+(pale>.6)+pale.toFixed(2)}
- const plan=trees().map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees at home',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})
+ // From the end of November to the middle of March there is nothing on them.
+ const leafless=pale>.9
+ if(leafless){bareTrees(root,ground,trees(),low,0);edgeOfWood(root,ground,low)}
+ const plan=(leafless?spruces():trees()).map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees at home',tint:()=>leafless?new T.Color(.34,.37,.35):new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})
  // --- the field, with everything where the yard has it
  const pasture=new T.Group();pasture.position.z=beyond;root.add(pasture)
  const there=(x:number,z:number)=>ground(x,z+beyond),skin=skins()
  furniture(pasture,there,skin,low)
  const plants=herbs(pasture,there,(x,z)=>land.near(x,-z-beyond),o,low,7),fogs=o.mist>.05?mist(pasture,there,air,o,clock,low):undefined
+ // A few single leaves far off are not worth two draws each.
+ pasture.traverse(m=>{if(/(dock|thistle)-thin/.test(m.name))m.layers.disableAll()})
  // The herd: most of them graze, one looks up, two of the young ones play.
  const q=rand(907),stood:[number,number,number,number][]=[[-23,3,2.3,.42],[-19.5,-.6,2.9,.12],[-13,5.5,1.1,.62],[1,-3,4.4,.30],[6.5,1.8,3.9,.84],[16,-6,5.6,.50],[20.5,-10,.7,.06],[-3,-24,2.0,.36]]
  const herd=ponies(pasture,[...stood.map(([x,z,yaw,coat])=>({x,y:there(x,z)-.03,z,yaw:yaw+(q()-.5)*.3,coat,gait:'stand' as const})),{x:12,y:there(12,-12),z:-12,yaw:0,coat:.24,gait:'walk',track:{x:4,z:-15,a:19,b:7,yaw:.25,speed:1.35,phase:2.1}}])
  return {
-  root,sky,ground,land,blades,relief:land,skin,
+  root,sky,ground,land,blades,relief:land,skin,wood:wood()?behind:undefined,
   near:(x:number,z:number)=>land.near(x,-z),
   step(s:Float32Array){clock.value=s[0]/120;focus.value.set(s[1],0,-s[2]);plants.step(s[0]/120);fogs?.step(s[0]/120);herd(s[0]/120)},
   wave,

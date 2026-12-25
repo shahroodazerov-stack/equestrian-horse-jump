@@ -14,4 +14,5 @@ export const people:Record<Who,{name:string,is:Record<Lang,string>}>={
 }
 // public/people/<who>-<look>.webp. A picture that is not in this list is not
 // asked for, and the words stand alone.
-export const faces:Partial<Record<Who,readonly Look[]>>={}
+export const faces:Partial<Record<Who,readonly Look[]>>={hanneke:['rest','warm','cold','worry','hurt','joy'],tomek:['rest','warm','cold','worry','hurt','joy'],philippa:['rest','warm','cold','worry','hurt','joy'],
+ halvard:['rest','warm','cold','worry','hurt','joy'],luana:['rest','warm','cold','worry','hurt','joy'],valentin:['rest','warm','cold','worry','hurt','joy']}

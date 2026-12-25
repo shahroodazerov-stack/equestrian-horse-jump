@@ -9,6 +9,7 @@ import {home as hook,type Spot} from '../light/places'
 import {moods} from '../light/moods'
 import {horizonColour,type Plate,type Rig} from '../photo-sky'
 import {outside,type Outside} from '../yard/barn/meadow-set'
+import {sets} from '../yard/barn/hour'
 
 export type Stabled={look:Horse,body?:Readonly<Build>,name:string,away?:boolean}
 // `horses` are those of the yard, `out` the number of the one that is ridden now.
@@ -20,25 +21,44 @@ const morning:Now={at:8.0,wet:0,week:19,seed:4,horses:[]}
 let held=morning
 export const lookOut=()=>held=yard.read?.()??morning
 export const nowAtHome=()=>held
+// The table of the field was set for a lens that looks at a horse against the wood. In the
+// ring half of the picture is sand. On a wet grey day that sand lay as light as asphalt in
+// the sun, with the blue of the paint that cools dry sand under a low sun; wet quartz is
+// brown and dark. And after sunset a camera is balanced for the shade: nobody films an
+// evening with the white of noon. `pale` takes that colour out of the light, not out of the sky.
+const seen:Partial<Record<Outside['kind'],{rig:Partial<Rig>,mood?:Spot['mood'],sand?:[number,number,number]}>>={
+ grey:{rig:{haze:.0034},mood:{open:.86,sky:.8},sand:[.55,.53,.45]},
+ dusk:{rig:{pale:.86},mood:{cool:0}},
+ evening:{rig:{pale:.5},mood:{cool:0}},
+ dawn:{rig:{pale:.4}},
+ winter:{rig:{pale:.5},mood:{cool:0}}
+}
 let last:{key:string,o:Outside}|undefined
 export function daylightAtHome():Outside{
  const {at,wet,week,seed}=nowAtHome(),key=[at,wet,week,seed].join()
- if(last?.key!==key)last={key,o:outside({at,wet},week,seed)}
+ if(last?.key!==key){const o=outside({at,wet},week,seed);last={key,o:{...o,sky:{...o.sky,rig:{...o.sky.rig,...seen[o.kind]?.rig}}}}}
  return last!.o
 }
+// Somebody has switched the lamps on: late in the day, and on a dark winter morning.
+export const lampsOn=()=>{const {at,week,wet}=nowAtHome(),set=sets(((week%52)+52)%52),{cold}=daylightAtHome();return at>set-.95||cold>.4&&wet>.3&&(at<9.6||at>14.4)||cold>.4&&at<8.3}
 // Another hour, or another horse out of its box, and the ring is built again.
 export const asItWas=()=>{const {at,wet,week,seed,horses,out}=held;return [at.toFixed(2),wet,week,seed,out,...horses.map(h=>h.name+h.away)].join()}
 // The row that lights the ring, in the words of web/light/places.ts.
 hook.spot=(_:Course):Spot=>{
  const o=daylightAtHome(),{rig,plate,mood}=o.sky,{x,y,z}=o.sun,grey=o.kind==='grey',dawn=o.kind==='dawn'
  return {plate,sun:[Math.atan2(x,-z)*180/Math.PI,Math.asin(y)*180/Math.PI],rig,clouds:false,row:mood in moods?mood:'late',
-  damp:grey?.42:dawn?.34:o.kind==='evening'?.10:.16,sand:[.75,.90,1.17],...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
+  // Light's own grading of the place, and a wet winter day over it, when the sand is dark.
+  damp:grey?.42+.22*o.wet*Number(o.cold>.4):dawn?.34:o.kind==='evening'?.10:.16,sand:grey&&o.cold>.4?[.57,.56,.545]:seen[o.kind]?.sand??[.83,.915,1.06],...(grey&&o.cold>.4?{mood:{open:1.12,contrast:1.16}}:seen[o.kind]?.mood?{mood:seen[o.kind]!.mood}:{}),...(o.mist>.25?{low:[.0042*o.mist,1.6,0] as [number,number,number]}:{})}
 }
 // The colour of the air between here and the hills.
 export function airAt(plate:Plate,rig:Rig,o:Outside){
  const air=plate.image?horizonColour(plate,rig.sky):new T.Color(.62,.60,.54);if(o.low&&rig.disc)air.lerp(new T.Color(...rig.tint).multiplyScalar(air.g*1.1),.30)
  if(o.kind==='winter')air.multiplyScalar(.70)
- return air
+ return air.multiplyScalar(murk(o))
 }
+// A wet day in January has a sky like the inside of a tin, and the wood stands in its own
+// breath. How much of the light above is left when one looks at it, and the haze.
+export const murk=(o:Outside)=>o.kind==='grey'?1-.46*Math.min(1,o.cold*1.25):1
+export const hazeAt=(o:Outside)=>o.sky.rig.haze*(o.kind==='grey'?1+.45*o.cold:o.kind==='winter'?1.9:1)
 // What a horse sees above the rail: the wood on the left, the open hills on the right.
 export const treeLine=(x:number,z:number)=>{const u=(Math.atan2(z,x)/(2*Math.PI)+1)%1;return (u<.5?20:u<.62?20-(u-.5)*125:u>.96?12:4)*Math.PI/180}
