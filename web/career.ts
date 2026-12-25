@@ -12,7 +12,7 @@ import {levelOf,real,strongest} from '../content/strength'
 import * as M from '../content/money'
 import {lines,turnover,type Line,type WayKind} from '../content/season-ledger'
 import {checkedRecord,checkedSlot,mountOf,recordOf,type HorseRecord,type Mount,type Slot} from '../content/horse'
-import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,stableOf,type Class,type Row,type Standing,type Team,off,toTheTime} from './contest'
+import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,stableOf,type Class,type Row,type Standing,type Team,off,toTheTime,waiting} from './contest'
 import {checkedMemory,checkedPlan} from './career/saved'
 import {forecast,underGlass} from './light/conditions'
 import {cast,type Memory,type Who} from './career/facts'
@@ -488,9 +488,8 @@ export function rideOf(c:Career,t:Ticket):Course{
 }
 // The weather of a show: one draw for all its classes, from the climate of the
 // place in the month of the show, so that everyone rides in the same rain. It is
-// drawn again from the save each time and kept nowhere but in the replay. The
-// career rides on the old riding, which does not feel the ground: here rain is a
-// picture, and the times of the others need no change.
+// drawn again from the save each time and kept nowhere but in the replay. The horse
+// feels the wet ground (web/ride/ground.ts), and tools/career/country.ts rides in such weather.
 export function skyOf(c:Career,s:Show,course:Course){
  const at=climateOf(course),y=c.state!
  return at&&!at.hall?forecast(course,Math.floor(dice(y.seed,'weather',y.visit?.season??c.season,s.id)()*2**32)):undefined
@@ -517,7 +516,9 @@ export function chase(y:State,k:Class,l:Live,stage:number):{id:number,time:numbe
  for(const q of ran){const r=q.r[stage];if(!r||r[2]||r[0])continue;const t=k.kind==='phases'?r[3]!:r[1];if(!best||t<best.time)best={id:q.id,time:t}}
  return best
 }
-export type Ridden={status:number,score:number,time:number,tired:number,part?:number}
+export type Ridden={status:number,score:number,time:number,tired:number,part?:number,
+ // He waited for the clock between the last fence and the finish, see `waited` in contest.ts.
+ waited?:boolean}
 export type Verdict={cls:Class,stage:number,rows:Row[],board:Standing[],place:number,prize:number,points:number,again:boolean,teams?:Team[],team?:number,notes:string[]}
 // What a round of the career adds to the achievements of the player.
 export function feats(v:Verdict){
@@ -530,8 +531,9 @@ export const arenasOf=(all:Career[])=>new Set(all.flatMap(c=>[...Object.keys(c.p
 export function ridden(c:Career,ride:Ridden):Verdict|undefined{
  const t=ticket(c);if(!t)return
  // Times are taken to the hundredth, as those of the others are.
- const q={...ride,time:whole(ride.time*100)/100}
- const y=c.state!,v=y.visit!,l=v.live!,{cls,stage,horse,show,course}=t,out=q.status===1?0:q.status===6?2:1,flatwork=course.mode===1
+ const y=c.state!,v=y.visit!,l=v.live!,late=ride.waited&&ride.status===1&&t.course.mode===2&&(l.v??older)>=galloped
+ const q={...ride,time:whole(ride.time*100)/100,score:ride.score+(late?waiting:0)}
+ const {cls,stage,horse,show,course}=t,out=q.status===1?0:q.status===6?2:1,flatwork=course.mode===1
  // Across the country the time counts by how near it is to the one allowed, see `off` in contest.ts.
  const part=course.mode===2&&(l.v??older)>=galloped?off(q.time,course.limit):q.part
  l.me.push([flatwork?out?60:whole((100-q.score)*15)/10:q.score,q.time,out,...(part!==undefined?[part]:[])] as Sheet)
@@ -540,6 +542,7 @@ export function ridden(c:Career,ride:Ridden):Verdict|undefined{
  if(!out&&!flatwork){worked(horse);if(q.score<=4)delete horse.shaken}
  if(q.status===8||q.status===5)down(c,horse,cls.day,q.status===5)
  const good=!out&&q.score<=4&&!flatwork,notes:string[]=[]
+ if(late)notes.push(tr`${waiting} penalties for waiting between the last fence and the finish.`)
  if(!flatwork&&course.mode!==2){
   if(good){
    if(!q.score)horse.clear++

@@ -9,6 +9,7 @@ import {real} from '../content/strength'
 import {entries,figures,purses,special,starts} from '../content/money'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
+import {Happens} from '../content/ride-events'
 import {eventTest} from './competition'
 import {ability,flat,green,keen,patient,pick,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
 
@@ -33,7 +34,7 @@ export const how:Record<Kind,string>={
  bars:'Six uprights in a line. Clear rounds come back over higher bars.',
  nations:'Four riders a team, two rounds. The best three scores of each round count.',
  final:'Two rounds. The best ten come back with their faults, and the time of the second round decides.',
- ride:'Refusals cost 20, then 40. Each second over the time allowed costs 0.4. Of two with the same score the one nearer to the time allowed is in front.',
+ ride:'Refusals cost 20, then 40. Each second over the time allowed costs 0.4. Of two with the same score the one nearer to the time allowed is in front. Walking or waiting after the last fence costs 20.',
  combined:'Dressage penalties carry over to the cross-country the next day.',
  championship:'Speed round, team round and final. Each second behind the leader of the first costs half a fault.'}
 // Height of the speed class, the middle class and the Grand Prix, then points of
@@ -164,6 +165,15 @@ export function along(c:Course,i:number){
 // a class of those still goes to the faster one.
 export const off=(time:number,limit:number)=>Math.round(Math.abs(time-limit)*100)/100
 export const toTheTime=(q:Row)=>q.r.some(r=>r[3]!==undefined)
+// And its other half: whoever is too early may not wait for the clock in front of the finish.
+// To halt, to walk or to circle between the last fence and the line costs 20 (wilful delay in
+// the rules of USEF). Who trots all of it is not yet punished, and wins a dozen seconds at most.
+export const waiting=20
+const trot=3.2
+export function waited(c:Course,events:readonly {type:number,index:number,tick:number}[]):boolean{
+ const back=[...events].reverse(),end=back.find(e=>e.type===Happens.Finish),last=back.find(e=>e.type===Happens.Landing&&e.index>0);if(c.mode!==2||!end||!last)return false
+ const g=c.g[last.index],line=c.g.at(-1)!;return Math.hypot(line.p[0]-g.p[0],line.p[1]-g.p[1])/((end.tick-last.tick)/120)<trot
+}
 // The order of a class after the given number of stages. Each entry carries
 // the numbers that decide it: smaller is better, in turn.
 export type Standing={row:Row,place:number,key:number[],total:number}

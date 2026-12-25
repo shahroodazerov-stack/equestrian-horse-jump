@@ -307,7 +307,7 @@ export const clock={speed:.006,off:.03,swift:.066,high:.065,day:.026,dares:.3}
 // Across the country the strength of a field is how often a horse stops and how far from the
 // time allowed its rider comes home, before it or after it. Both follow the rails of the ring
 // from a distance: at 100 they are as they were, at 0 there are 1.8 times the stops.
-export const afield={stops:.6,miss:.45}
+export const afield={stops:.6,miss:.45,late:.095,day:.034}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
  const force=forceOf(t.level??real),z=natureOf(h),own=(k:keyof Nature)=>(z[k]-h[2])/100,rail=railOf(a,t.tall,push,own('power'),own('care'))*force.rails*(1+rough.tired*(t.wear??0))
@@ -326,7 +326,7 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  }
  const swift=swiftOf(a,q)+own('rideability')*.5,v=stride[t.build]*force.pace
  let time:number
- if(field)time=c.limit*(1+(.075-.12*swift+bell(r)*.028)*wild.miss)+stops*11
+ if(field)time=c.limit*(1+(afield.late-.12*swift+bell(r)*afield.day)*wild.miss)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
  else{
   time=c.len/(v*(1+brisk(Math.max(-.06,gainOf(push,t.tall)+clock.swift*swift+clock.day*dare))))

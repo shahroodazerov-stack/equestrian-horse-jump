@@ -17,14 +17,16 @@ import {Happens,packAssists,presets,type Assists} from '../../content/ride-event
 import {keep,lifeOf} from '../../web/yard/record'
 import {moment} from '../../web/yard/life'
 import * as K from '../../web/career'
-import {classes,courseOf,off,sheets,standings,type Class} from '../../web/contest'
-import {strain} from '../../web/career/riding'
+import {classes,courseOf,off,sheets,standings,waited,waiting,type Class} from '../../web/contest'
+import {galloped,strain} from '../../web/career/riding'
 import {lineups,people,ranking,stamp,type Sheet} from '../../web/rivals'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {coreAt,ridden} from './saddle'
 import type {Today} from '../../web/career/showday'
 import {progressAt,type Course} from '../../content/courses'
+import {groundOf} from '../../web/ride/ground'
+import {forecast} from '../../web/light/conditions'
 import {aboard,sheeted} from '../../web/career/watch/aboard'
 import {longer} from '../riding/designs'
 import {skills} from '../riding/players'
@@ -33,15 +35,15 @@ import type {Ride} from '../../web/vault'
 export type Entry={show:Show,cls:Class,course:Course}
 export const entries=():Entry[]=>calendar(1).filter(s=>places[s.place].land).map(show=>{const [cls]=classes(show);return {show,cls,course:courseOf(show,1,cls,cls.stages-1)}})
 // A horse from the yard, ready for the class. The second is better and the third the best that
-// anybody brings here, and every one of them is another kind of horse.
+// anybody brings here, and every one of them is another kind of horse. Each has weather of its own.
 const kinds=[[115,140],[125,150],[145,160]]
-export function horseOf(e:Entry,seed:number,version:number,fatigue=.1):Today{
+export function horseOf(e:Entry,seed:number,version:number,fatigue=.1):Today&{ground?:ReturnType<typeof groundOf>}{
  const at=moment(1,e.show.week),[grade,scope]=kinds[(seed-1)%3],h=K.newHorse(e.show.week*7+seed,(seed+e.show.week)%6,1,{grade,scope,age:10}),from={seed:seed*31+e.show.week,week:e.show.week,horses:[]}
- return {version,mount:mountOf(keep(from,h,lifeOf(from,h,at),at).record!),fatigue:version<22?fatigue:strain(fatigue)}
+ return {version,mount:mountOf(keep(from,h,lifeOf(from,h,at),at).record!),fatigue:version<22?fatigue:strain(fatigue),...(version<22?{}:{ground:groundOf({...e.course,conditions:forecast(e.course,seed*7919+e.show.week)})})}
 }
 // Full gallop and Space `early` metres before every fence. With the help of the leg W is held;
 // without it he stands in the stirrups, leaves the horse his neck and keeps both legs at him.
-export function flatOut(c:Course,day:Today,early:number,help:Assists=presets.guided):Ride{
+export function flatOut(c:Course,day:Today,early:number,help:Assists=presets.guided,waits=false):Ride{
  const old=day.version<22,h=old?0:packAssists(help,day.version),run=new Run(coreAt(day.version),c,0,h,day.fatigue,0,undefined,day);run.follow=true
  let asked=-1
  while(!run.finished&&run.s[0]<120*c.limit*2.2){
@@ -54,6 +56,8 @@ export function flatOut(c:Course,day:Today,early:number,help:Assists=presets.gui
   if(now){m[5]|=8;asked=s[24]}
   if(s[28]&&s[4]<1)asked=-1
   if(!old&&!help.takeOff){if(s[0]<20)m[5]|=s[0]%4===0?1024|512:0;m[4]=1;m[2]=1;const push=now||s[7]<.35?1:0;m[7]=push;m[8]=push}
+  // The one who has found out that the time counts, and stands in front of the finish until it is right.
+  if(waits&&s[24]>=c.g.length-1&&s[19]<0&&left<45&&s[26]<c.limit-1-left/6){m[1]=-1;m[2]=0;m[3]=1;m[4]=-1;m[5]=s[5]>0&&s[0]%8===0?4:0}
   run.step(m)
  }
  return run.finish(run.finished?0:6)
@@ -64,42 +68,45 @@ export function flatOut(c:Course,day:Today,early:number,help:Assists=presets.gui
 // quietly, and after the last fence he sits down and brings him home on the second.
 export function clocked(c:Course,day:Today,who:'good'|'near',seed:number):Ride{
  const skill=skills[who],run=new Run(coreAt(day.version),c,0,packAssists(skill.help,day.version),day.fatigue,0,undefined,day),rider=aboard(c,skill,seed),mind=rider as unknown as {think(...a:unknown[]):void,seat:number,idea:{speed:number,gather:number}},think=mind.think.bind(rider);let by=0
- const gap=()=>run.s[26]-progressAt(c,run.j)*c.limit,last=c.g.length-1
+ const gap=()=>run.s[26]-progressAt(c,run.j)*c.limit,last=c.g.length-1,spare=who==='near'?1.6:3 // seconds he keeps in hand
  mind.think=(...a)=>{
   think(...a);const s=run.s,q=mind.idea,home=s[24]>=last;if(home)by=gap()
   if(s[5]<3||q.gather>.3)return
   if(by>-1)mind.idea={...q,speed:q.speed+Math.min(1,.3*(by+1))}
-  else if(by<-3){if(home||by<-5)mind.seat=1;mind.idea={...q,speed:Math.max(6.5,Math.min(q.speed,10.5)-Math.min(3,-(by+1.5)*.4))}}
+  else if(by<-spare){if(home||by<-5)mind.seat=1;mind.idea={...q,speed:Math.max(6.5,Math.min(q.speed,10.5)-Math.min(3,-(by+spare/2)*.4))}}
  }
  while(!run.finished&&run.s[0]<120*c.limit*2.2)run.step(rider.ride(run.s),e=>{const g=c.g[e.index];if(e.type===Happens.Landing&&g?.k)by=gap()})
  return sheeted(run,run.finished?0:6)
 }
-export type Who='good, clock'|'near, clock'|'beginner, long'|'flat 4'|'flat 6'|'flat 8'|'flat 10'|'flat 12'|'own legs 8'|'pace'|'beginner'|'good'|'near'
-export const whos:Who[]=['flat 4','flat 6','flat 8','flat 10','flat 12','own legs 8','pace','beginner','beginner, long','good','near','good, clock','near, clock']
+export type Who='good, clock'|'near, clock'|'beginner, long'|'flat 4'|'flat 6'|'flat 8'|'flat 10'|'flat 12'|'flat, waits'|'own legs 8'|'pace'|'beginner'|'good'|'near'
+export const whos:Who[]=['flat 4','flat 6','flat 8','flat 10','flat 12','flat, waits','own legs 8','pace','beginner','beginner, long','good','near','good, clock','near, clock']
 export type Kept={show:string,who:Who,seed:number,version:number,r:Sheet,limit:number,end:string}
 export const rideAs=(e:Entry,who:Who,seed:number,version:number)=>{
  const day=horseOf(e,seed,version)
  if(who==='good, clock'||who==='near, clock')return clocked(e.course,day,who.slice(0,4) as 'good',seed)
  if(who==='beginner, long')return ridden(longer(e.course),day,'beginner',{seed})
+ if(who==='flat, waits')return flatOut(e.course,day,8,presets.guided,true)
  const [a,,n]=who.startsWith('own')?['own',0,8]:[who.split(' ')[0],0,+who.split(' ')[1]]
  return a==='flat'||a==='own'?flatOut(e.course,day,+n,a==='own'?presets.club:presets.guided):ridden(e.course,day,who as 'good',{seed})
 }
-export const sheetOf=(r:Ride):Sheet=>[r.result.score,Math.round(r.result.time*100)/100,r.result.status===1?0:r.result.status===6?2:1]
+// What the judges of the career make of it.
+export const sheetOf=(r:Ride):Sheet=>[r.result.score+(r.version>=galloped&&r.result.status===1&&waited(r.c,r.events)?waiting:0),Math.round(r.result.time*100)/100,r.result.status===1?0:r.result.status===6?2:1]
 const dir=process.env.KEEP??'/tmp/country'
 export const kept=(version:number):Kept[]=>readdirSync(dir).filter(f=>f.startsWith(version+'-')).flatMap(f=>JSON.parse(readFileSync(dir+'/'+f,'utf8')) as Kept[])
 // Every round among the fields of some worlds. In a class with dressage before it he has the
-// score of the middle of the field, so that the country decides.
+// score of the middle of the field, and the nearly perfect one is among the first quarter there.
 export type Cell={n:number,home:number,clear:number,wins:number,three:number,places:number,use:number}
 export function table(level:number,rounds:readonly Kept[],worlds:readonly number[]=[3,11,29,41,53],list=entries()):Map<Who,Cell>{
  const out=new Map<Who,Cell>()
  for(const seed of worlds){
   const w=people(seed)
   for(const e of list){
-   const rows=sheets(w,e.show,1,e.cls,0,lineups(w,seed,1,e.show.week,ranking(w,stamp(1,e.show.week)))[e.show.id],seed,0,level).rows.map(q=>rounds[0]?.version<22?{...q,r:q.r.map(r=>r.slice(0,3) as Sheet)}:q),flat=rows.map(q=>q.r[0]).sort((a,b)=>a[0]-b[0])[rows.length>>1]
+   const rows=sheets(w,e.show,1,e.cls,0,lineups(w,seed,1,e.show.week,ranking(w,stamp(1,e.show.week)))[e.show.id],seed,0,level).rows.map(q=>rounds[0]?.version<22?{...q,r:q.r.map(r=>r.slice(0,3) as Sheet)}:q)
    for(const q of rounds.filter(q=>q.show===e.show.id)){
     const c=out.get(q.who)??{n:0,home:0,clear:0,wins:0,three:0,places:0,use:0};out.set(q.who,c)
+    const test=[...rows.map(q=>q.r[0][0])].sort((a,b)=>a-b)[Math.floor(rows.length*(q.who.startsWith('near')?.25:.5))]
     const mine:Sheet=q.version<22?q.r:[q.r[0],q.r[1],q.r[2],off(q.r[1],q.limit)]
-    const place=standings(e.cls,[...rows,{id:0,h:'',r:e.cls.kind==='combined'?[flat,mine]:[mine]}]).find(q=>!q.row.id)!.place
+    const place=standings(e.cls,[...rows,{id:0,h:'',r:e.cls.kind==='combined'?[[test,106,0],mine]:[mine]}]).find(q=>!q.row.id)!.place
     c.n++;c.home+=+!q.r[2];c.clear+=+(!q.r[2]&&!q.r[0]);c.wins+=+(place===1);c.three+=+(place>0&&place<4);c.places+=+(place>0&&place<9);c.use+=q.r[2]?0:q.r[1]/q.limit
    }
   }
