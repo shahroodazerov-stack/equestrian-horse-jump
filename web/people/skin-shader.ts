@@ -333,7 +333,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
       float down0_=clamp((-.055-body.y)/.145,0.,1.),cord_=smoothstep(-.056,-.082,body.y)*(1.-step(.0,body.x))*(1.-scalp_),off_=(atan(abs(body.z),body.x+.088)-mix(1.45,.22,down0_))*.041;
       deep_-=cord_*.0022*exp(-pow(off_/.0075,2.));open2_*=1.-cord_*.30*(exp(-pow((off_+.0145)/.0080,2.))+.6*exp(-pow((off_-.0145)/.0080,2.)));vec2 slope=vec2(dFdx(deep_),dFdy(deep_));
       vec3 r1=cross(q1,Ng_),r2=cross(Ng_,q0);float d_=dot(q0,r1);vec3 g_=sign(d_)*(slope.x*r1+slope.y*r2);
-      normal=normalize(normal+g_/max(abs(d_),1e-12));float full_=min(1.,line_/.00026);open2_*=(1.-.42*full_)*(1.-.62*laugh_);albedo_*=mix(vec3(1.),vec3(.95,.84,.80),laugh_);dull_*=1.-.5*full_;albedo_*=mix(vec3(1.),vec3(.94,.85,.82),full_);
+      normal=normalize(normal+g_/max(abs(d_),1e-12));float full_=min(1.,1.4*line_/.00026);open2_*=(1.-.42*full_)*(1.-.62*laugh_);albedo_*=mix(vec3(1.),vec3(.88,.73,.67),laugh_);dull_*=1.-.5*full_;albedo_*=mix(vec3(1.),vec3(.87,.75,.70),full_);
       // Drops as fine as a pin's head, only where one is near enough to see them.
       float near_=smoothstep(.00050,.00022,w_);
       if(damp_>.25&&near_>0.){vec2 c_=vec2(body.z,body.y)/.00125,k_=floor(c_);float n_=dice(k_),big=.22+.20*dice(k_+7.);vec2 f_=fract(c_)-.5-.22*(vec2(dice(k_+3.),dice(k_+5.))-.5);float l_=length(f_)/big;
@@ -392,6 +392,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-119'
+ m.customProgramCacheKey=()=>'living-skin-120'
  return m
 }
