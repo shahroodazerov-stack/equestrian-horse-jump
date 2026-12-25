@@ -281,6 +281,7 @@ canvas#arena.away{opacity:0}
 #note.call{font-size:1.32em;padding:.5em .85em}
 #note b{margin-left:.6em}
 #note kbd{margin:0 .3em 0 .1em}
+:is(#note,#cue) .close kbd{margin:0 .08em 0 0}
 /* On a narrow screen the hint stands below the name of the course. */
 @media (max-width:1100px){#note{top:17vh}}
 /* Replays, photographs and presentations: the picture, and the buttons on a

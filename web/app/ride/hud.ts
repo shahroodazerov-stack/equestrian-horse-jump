@@ -115,7 +115,7 @@ export function updateHud(){
  if(live&&app.lessonAt>=0)trainer.hear(call)
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
- const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?(cue[0]?hint(cue[0]):'')+cue[1]:''
+ const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?cue[0]?hint(cue[0])+cue[1]:`<span class="said">${cue[1]}</span>`:''
  if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}

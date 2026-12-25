@@ -25,8 +25,10 @@ export const backHint=()=>hint(input.device==='pad'&&input.saddle()?'back':'down
 // Aids are written into the texts by name or by their first keys. Show the
 // ones that are in force on the player's own device.
 const letters:Record<string,string>={V:'latR',Z:'latL',E:'long',X:'lead',Space:'jump',Shift:'collect'}
-export const spoken=(text:string)=>say(text).replace(/\{(\w+)\}/g,(_,k)=>hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase()).replace(/^[a-z]/,c=>c.toUpperCase())
- .replace(/\b(Hold|with|Use|Touch|press|by) (V|Z|E|X|Space|Shift)\b/g,(_,verb,k)=>verb+' '+hint(letters[k]))
+// A comma or a full stop stands close to its key.
+const close=(key:string,mark:string)=>mark&&key.includes('<')?`<span class="close">${key}${mark}</span>`:key+mark
+export const spoken=(text:string)=>say(text).replace(/\{(\w+)\}([,.]?)/g,(_,k,mark)=>close(hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase(),mark)).replace(/^[a-z]/,c=>c.toUpperCase())
+ .replace(/\b(Hold|with|Use|Touch|press|by) (V|Z|E|X|Space|Shift)\b([,.]?)/g,(_,verb,k,mark)=>verb+' '+close(hint(letters[k]),mark))
 export const stat=(k:string,v:string)=>`<div class="stat"><span class="tiny">${say(k)}</span><strong>${v}</strong></div>`
 const flag=(on:boolean)=>on?'checked':''
 export const title=(c:Course)=>c.mode===2?tr`Cross-country`:c.mode===1?tr`Dressage`:tr`Show jumping`
