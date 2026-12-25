@@ -13,6 +13,8 @@ export const input=new Input(app.cfg,action,(x,y)=>{if(!x&&!y)return;if(app.scre
 input.ups=()=>app.screen!=='riding'||app.course.mode===1?1:Math.max(1,3-app.run.s[5])
 input.halted=()=>app.screen==='riding'&&app.run.s[4]<.3
 input.reverses=()=>app.course.mode!==1
+// Two riders on one computer: from the start line on the one who waits cannot reach in.
+input.shared=()=>app.screen==='riding'&&!!app.duel&&app.course===app.duel.course&&app.run.s[25]>=0
 // From version 25 on the keys are the aids of a rider. In a dressage test that begins with 28,
 // and whoever rides guided asks for the figures there with the keys of the older tests.
 input.saddle=()=>{

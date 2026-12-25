@@ -36,6 +36,8 @@ A key is more than on and off. A rein, the weight and the turn begin with a part
 
 After a pause at a canter the ride and its clock wait for a count of three.
 
+Several controllers can be connected at once. On the pages each of them works. In a ride the one that gives the first aid has the reins, and another one can take over when it has not been touched for a moment. Two riders on one computer can so have a controller each, or one the keys and the other a controller. After the start line the one who waits cannot reach in with either, he can only stop the clock with Esc. The controller of the one who waits does not vibrate, and it may switch itself off while the other rides with the keys. Which of them counts is decided by `holder` in `web/controls.ts`. Both riders share the buttons and the sticks as they are set in the settings; only the assists are their own.
+
 In a dressage test the keys keep their other meaning: W and S for the pace, Space to salute or to prepare the movement, Shift to collect, Q and E for shorter and longer strides. On a controller the right trigger is the pace, the left one collects, LB and RB change the stride.
 
 ## Riding aids

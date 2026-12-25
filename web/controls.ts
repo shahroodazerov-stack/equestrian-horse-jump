@@ -80,11 +80,17 @@ export type Device='keys'|'pad'|'touch'
 const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,-1,'go-left'],[15,1,'go-right']]
 // What a notch of the reins or of the seat is in the actions of a ride.
 const notches:Record<string,number>={reinIn:256,reinOut:512,seatUp:1024,seatIn:2048}
+// A controller or a keyboard that has not been touched for so long, in milliseconds, rests:
+// before the start line, and after it while two share the computer.
+const rest=1200,rests=4000
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
  private repeat=0;private heading='';private pulled=false;private backing=false
  private body=new Body();private pad25=noPad();private lean=0
+ // The buttons of the other controllers. When the one in charge was last used, whether anybody
+ // has given an aid in this ride, and for how many pictures each has ridden, the keys as -1.
+ private others=new Map<number,boolean[]>();private busy=-1e9;private taken=false;private ridden=new Map<number,number>()
  // What the keys have done since the last step, each at its own time, and since when the
  // horse knows of the ones that are down.
  private told:{k:string,on:boolean,at:number}[]=[];private down=new Map<string,number>();private heardAt=-1e9
@@ -96,7 +102,17 @@ export class Input{
  heard=(_button:number)=>{} // A button came while the page of the controls waits for one.
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
- use(d:Device){if(d!==this.device){this.device=d;this.changed()}}
+ // Somebody else sits beside the one who rides and has a controller or the keyboard too.
+ shared=()=>false
+ // A new ride: nobody has the reins yet.
+ fresh(){this.taken=false;this.busy=-1e9;this.ridden.clear()}
+ private get mine(){return this.device==='pad'?this.index:-1}
+ // Nobody takes the reins from one who is using them. Whoever has ridden more of this ride has
+ // them back at once, if the other one took them while he rested.
+ private free(by:number){const own=(n:number)=>this.ridden.get(n)??0;return own(by)>own(this.mine)||performance.now()-this.busy>(this.shared()?rests:rest)}
+ use(d:Device){if(d!==this.device&&(!this.shared()||this.free(d==='pad'?this.index:-1))){this.device=d;this.changed()}}
+ // The controller that lies in a hand, and none that lies on the table while the keys ride.
+ get motor(){return this.device==='pad'?this.index:-1}
  // The player steers at this moment, with whatever he has in hand.
  get steering(){return this.held.has('left')||this.held.has('right')||Math.abs(this.pad25.x)>.2}
  clear(){this.steps.length=0;this.queue=0;this.held.clear();this.told.length=0;this.down.clear();this.body.fingers.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.lean=0}
@@ -108,6 +124,8 @@ export class Input{
    if(!on){this.lift('back',at);return}
    k=this.halted()?'back':'halt'
   }
+  // Keys and mouse of the one who waits. He can always stop the clock.
+  if(on&&!force&&k!=='pause'&&this.device==='pad'&&this.shared()&&!this.free(-1))return
   const toggle=this.cfg.hold&&['short','long','collect','latL','latR','back'].includes(k)&&!force
   if(!on){if(!toggle)this.lift(k,at);return}
   if(toggle&&this.held.has(k)){this.lift(k,at);return}
@@ -167,10 +185,37 @@ export class Input{
   return c
  }
  stick(x:number,y:number){return stick(x,y,this.cfg)}
+ // Which controller counts. On the pages it is the one that was pressed last. In a ride it is
+ // the rider's, and another one takes over once his has rested, as at the start, when it is
+ // the other one's turn. The press that takes over counts as well.
+ private holder(ride:boolean){
+  const now=performance.now(),all=[...navigator.getGamepads?.()??[]].filter(g=>!!g?.connected) as Gamepad[],at=(g:Gamepad)=>g.index??0
+  if(this.pad&&!all.some(g=>at(g)===this.index)){
+   // It is gone. Whoever rides with the keys goes on as if nothing had happened.
+   const his=this.device==='pad';this.pad='';this.index=-1;this.prev=[];this.pad25=noPad()
+   if(his){this.clear();this.busy=-1e9;this.device='keys';this.changed();if(ride)this.action('lost')}
+   return
+  }
+  let pad=all.find(g=>at(g)===this.index)??all[0]
+  // The press that brought him here from a page is no aid yet.
+  const leans=(g:Gamepad)=>Math.hypot(g.axes[0]||0,g.axes[1]||0)>.25,pads=this.device==='pad'&&!!pad
+  this.taken||=ride&&(this.held.size>0||pads&&(leans(pad!)||pad!.buttons.some((b,i)=>b.pressed&&!this.prev[i])))
+  if(this.taken&&(this.held.size||pads&&(leans(pad!)||pad!.buttons.some(b=>b.pressed)))){this.busy=now;this.ridden.set(this.mine,(this.ridden.get(this.mine)??0)+1)}
+  for(const g of all){
+   if(g===pad)continue
+   const v=g.buttons.map(b=>b.pressed),old=this.others.get(at(g));this.others.set(at(g),v)
+   if(!old||!v.some((on,i)=>on&&!old[i])||ride&&!this.free(at(g)))continue
+   this.others.set(at(pad!),pad!.buttons.map(b=>b.pressed));if(ride)this.clear();this.pull=0;pad=g;this.prev=old;this.busy=now;this.taken=ride
+   // Its name is new, and with it the pictures of the buttons.
+   this.pad=g.id;this.index=at(g);this.device='pad';this.changed()
+  }
+  if(pad){this.pad=pad.id;this.index=at(pad)}
+  // Nothing of his reaches the horse while the other one rides with the keys.
+  if(pad&&ride&&this.device!=='pad'&&this.shared()&&!this.free(at(pad))){this.prev=pad.buttons.map(b=>b.pressed);this.pad25=noPad();return}
+  return pad
+ }
  poll(ride:boolean,dt:number){
-  const pad=navigator.getGamepads?.()?.find(g=>g?.connected)
-  if(!pad){if(this.pad){this.pad='';this.index=-1;this.clear();this.prev=[];this.use('keys');if(ride)this.action('lost')}return}
-  this.pad=pad.id;this.index=pad.index
+  const pad=this.holder(ride);if(!pad)return
   const v=pad.buttons.map(b=>b.pressed)
   if(v.some((on,i)=>on&&!this.prev[i])||Math.hypot(pad.axes[0]||0,pad.axes[1]||0)>.5)this.use('pad')
   if(this.capture&&!ride){const i=v.findIndex((on,i)=>on&&!this.prev[i]&&i<16);this.prev=v;if(i>=0)this.heard(i);return}
