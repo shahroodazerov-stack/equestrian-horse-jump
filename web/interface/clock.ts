@@ -16,7 +16,7 @@ import {rounds} from './clock-rounds'
 // what a rider without a mistake needs who takes both turns inside, and the slowest is there
 // for whoever comes round for the first time.
 const tall=110
-export const places=[{site:5,quickest:33.9,slowest:51.5},{site:4,quickest:36.9,slowest:52}] as const
+export const places=[{site:5,quickest:34.3,slowest:51.9},{site:4,quickest:36.9,slowest:52}] as const
 const built=new Map<string,Course>()
 export const clockCourse=(horse:number,site:number=places[0].site):Course=>{
  const key=site+'/'+horse;let c=built.get(key)
