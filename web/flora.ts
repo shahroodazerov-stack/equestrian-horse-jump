@@ -146,6 +146,8 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=fals
     }
     #endif`)
    .replace('#include <roughnessmap_fragment>',season?'float roughnessFactor=mix(mix(.96,.84,thin),.52,leafy.b);':'float roughnessFactor=mix(.92,.58,thin);')
+   // A leaf is no polished plate: hair, veins and dust keep it from turning into a white mirror where light grazes it.
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.16;')
    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;
     #ifdef SEASON
     // Between other leaves a leaf mirrors mostly green, not the white of the sky. What is left on a waxy one is a glint.

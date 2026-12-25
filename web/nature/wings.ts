@@ -78,8 +78,8 @@ export function hedge(k:Kit,x:number,y0:number,z:number,w:number,h:number,d:numb
  side(nx,nz,(a,b)=>p(2*a-1,1,1-2*b),false,1.12);soft(k,from)
  if(low||k.far)return
  // Most of them along the upper edges and the four corners, where the outline stands against the light, the rest over the faces.
- const post=round(h*30),rim=post+round((w+d)*44),wide=round((w+d)*h*13),out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
- shoots(k,rim+wide,(i,q)=>{const long_=q(0)*(w+d)<w,s=!long_&&bare?-bare:q(1)<.5?-1:1,u=(2*q(2)-1)*(bare?.84:1),edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
+ const post=round(h*30),rim=post+round((w+d)*44),wide=round((w+d)*h*(t[1]<=t[0]*1.3?58:13)),lid=t[1]<=t[0]*1.3?round(w*d*34):0,out=(a:number,b:number,c:number,n:P):[P,P]=>[p(a,b,c),[n[0]*cs+n[2]*sn,n[1],n[2]*cs-n[0]*sn]]
+ shoots(k,rim+wide+lid,(i,q)=>{if(i>=rim+wide)return out((2*q(2)-1)*(bare?.84:1),1,1.9*q(3)-.95,[.3*(q(4)-.5),1,.3*(q(5)-.5)]);const long_=q(0)*(w+d)<w,s=!long_&&bare?-bare:q(1)<.5?-1:1,u=(2*q(2)-1)*(bare?.84:1),edge=i<rim,b=edge?.90+.10*q(3):.06+.9*q(3),up=edge?.9:.1,flat=edge&&q(4)<.4
   if(i<post){const sx=bare?-bare:q(1)<.5?-1:1,sz=q(2)<.5?-1:1;return out(sx,.05+.93*q(3),sz,[sx*.7,.12,sz*.7])}
   if(flat)return long_?out(u,1,s*(.55+.4*q(5)),[0,1,0]):out(s*(.55+.4*q(5)),1,u,[0,1,0])
   return long_?out(u,b,s,[0,up*.7,s*.8]):out(s,b,u,[s*.8,up*.7,0])},t,x*3+z*7+w)
@@ -97,7 +97,7 @@ const turned=(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[]
 export const disc=(k:Kit,x:number,y:number,z:number,r:number,n:number,l:number,t:C,back=false)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau,q=(w:number):P=>[x+r*cos(w),y+r*sin(w),z],u=(w:number)=>[r*cos(w),r*sin(w)];if(back)k.tri([x,y,z],q(b),q(a),l,t,[0,0],u(b),u(a));else k.tri([x,y,z],q(a),q(b),l,t,[0,0],u(a),u(b))}}
 
 // Colours are what a surface gives back of white light, linear.
-const iron:C=[.040,.038,.038],white:C=[.70,.69,.64],oak:C=[.325,.215,.115],fresh:C=[.43,.300,.155],grey:C=[.27,.235,.19],dark:C=[.12,.080,.048],bark:C=[.155,.115,.080],straw:C=[.47,.335,.120],lime:C=[.56,.485,.345],yew:C=[.030,.062,.018],box_:C=[.060,.115,.022],beech:C=[.40,.165,.045],red:C=[.50,.030,.022],cream:C=[.68,.62,.47]
+const iron:C=[.040,.038,.038],white:C=[.70,.69,.64],oak:C=[.325,.215,.115],fresh:C=[.43,.300,.155],grey:C=[.27,.235,.19],dark:C=[.12,.080,.048],bark:C=[.155,.115,.080],straw:C=[.47,.335,.120],lime:C=[.56,.485,.345],yew:C=[.030,.062,.018],box_:C=[.060,.115,.022],beech:C=[.33,.155,.058],red:C=[.50,.030,.022],cream:C=[.68,.62,.47]
 const trunk=(k:Kit,a:P,b:P,r:number,n:number,skin:C=bark,sawn:C=fresh,l:number=L.boards)=>{
  // Along z only. The ends show the year rings with a rim of bark.
  const from=k.p.length/3;for(let i=0;i<n;i++){const u=i/n*tau,v=(i+1)/n*tau,q=(p:P,w:number):P=>[p[0]+r*(1+.03*sin(3*w+a[0]*5))*cos(w),p[1]+r*(1+.03*sin(3*w+a[0]*5))*sin(w),p[2]];k.face(q(a,u),q(b,u),q(b,v),q(a,v),l,skin,.8+.3*(sin(u)*.5+.5),[i*tau*r/n,a[0]])}soft(k,from)
