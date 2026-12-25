@@ -104,8 +104,8 @@ const pars=`
    h+=low*(.75*cut_((l-1.)*.0118,.00085,wide)*smoothstep(.0190,.0125,abs(v.x+.002))+.40*cut_((m-1.)*.0088,.00050,wide)*smoothstep(.0135,.0070,abs(v.x-.003)));
    h*=glad;
   }
-  // Between the brows, upright, when they draw together, and across the forehead when they go up.
-  if(s<.022&&p.y>.002&&p.y<.040)h+=cross_*1.1*cut_(s-.0068-.10*(p.y-.018)-(p.z>0.?.0009:0.),.00080,wide)*smoothstep(.004,.012,p.y)*smoothstep(.036,.026,p.y);
+  // Between the brows, upright, when they draw together: two short soft folds that lean apart, no two alike. And across the forehead when they go up.
+  if(s<.022&&p.y>.002&&p.y<.040){float up_=p.y-.018,long_=p.z>0.?.031:.027;h+=cross_*mix(.95,.70,step(0.,p.z))*cut_(s-.0066-.16*up_+9.*up_*up_-(p.z>0.?.0011:0.),.00145,wide)*smoothstep(.003,.011,p.y)*smoothstep(long_,long_-.013,p.y);}
   if(p.y>.030&&s<.048)h+=up*(.8*cut_(p.y-.0405-.0030*cos(s*75.),.00085,wide)+.7*cut_(p.y-.0490-.0026*cos(s*70.+.4),.00085,wide))*smoothstep(.046,.030,s);
   return h*.00026*years;
  }
@@ -357,6 +357,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-89'
+ m.customProgramCacheKey=()=>'living-skin-90'
  return m
 }
