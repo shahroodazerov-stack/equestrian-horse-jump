@@ -25,7 +25,7 @@ export const passages:Record<string,readonly Room[]>={
  // The park has kept its iron rails since they fenced the deer in; the ha-ha is a wall of the same stone as the house.
  autumn:[
   near('Iron rail by the start',100,206,{lone:[[134,7.0,'oak1',21,1.15]],line:[['iron',-1,5.8,104,162]],way:3.6}),
-  near('Second oak',214,402,{lone:[[244,-7.0,'beech1',24,.95],[340,6.9,'oak1+',21,1.15]],line:[['iron',1,5.9,226,276],['iron',-1,6.0,326,372]],way:3.8}),
+  near('Second oak',214,402,{lone:[[244,-13.5,'beech1',24,.95],[340,6.9,'oak1+',21,1.15]],line:[['iron',1,5.9,226,276],['iron',-1,6.0,326,372]],way:3.8}),
   near('Out of the ride',590,696,{lone:[[604,6.9,'beech1',24,.95],[656,-7.0,'oak1',21,1.15]],line:[['iron',-1,6.0,596,640]],way:3.7}),
   near('Along the ha-ha',820,1036,{lone:[[926,-7.0,'oak1',22,1.2],[972,7.0,'beech1',25,.95]],line:[['dry',1,6.2,884,962],['iron',-1,6.0,946,1008]],things:[['logs',846,7.2]],way:3.5}),
   near('Deer rail',1042,1196,{lone:[[1056,6.9,'oak1+',21,1.15],[1124,-6.9,'oak1',21,1.2]],line:[['iron',1,5.8,1066,1142],['dry',-1,6.3,1046,1096]],things:[['stile',1101,-6.3]],way:3.3}),
