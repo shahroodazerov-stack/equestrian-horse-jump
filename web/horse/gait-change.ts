@@ -167,6 +167,11 @@ export function readiness(s:Float32Array,version:number){
  const {lost}=changeOf(s,version),own=Math.max(s[36],steady(s,36)),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
  return on?own+on*(Math.max(own,coasts(lost!.had.ready,lost!.grew!,3,lost!.since*120))-own):own
 }
+// How ready he was when he said no, and what is left of that for whatever comes back slowly then: none after a third of a second.
+export function resigned(s:Float32Array,version:number){
+ const lost=version<26||s[19]>=0?undefined:changeOf(s,version).lost
+ return lost?.no&&{ready:coasts(lost.had.ready,Math.max(0,lost.grew??0),3,lost.since*120),left:1-smooth(lost.since/lasts)}
+}
 const coasts=(from:number,by:number,tau:number,ticks:number)=>clip(from+by*tau*(1-Math.exp(-(ticks+1)/tau)),-1,1)
 // And how far his forehand is up, in radians. When he gets another stride before the fence after all, he does not turn round in one tick.
 export function rearing(s:Float32Array,version:number){
