@@ -43,6 +43,8 @@ async function open(how){
   if(q)localStorage.setItem('athens-04',JSON.stringify({quality:q}));if(fresh&&q)localStorage.setItem('last-stride-first','0')
   // The game leaves a good deal out where it finds no graphics card.
   for(const K of [WebGL2RenderingContext,WebGLRenderingContext]){const get=K.prototype.getParameter;K.prototype.getParameter=function(n){return n===37446||n===7937?'A graphics card':get.call(this,n)}}
+  // The clock is held here, and the answer of the second core would never come: the page does that work itself.
+  const Core=Worker;window.Worker=class extends Core{constructor(url,o){if(String(url).includes('second-core'))throw Error('No second core here');super(url,o)}}
   const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[]
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
   window.hold=()=>{if(!held){mine=clock();held=true}};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}

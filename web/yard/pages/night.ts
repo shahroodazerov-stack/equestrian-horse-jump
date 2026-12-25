@@ -160,7 +160,7 @@ onScreen('night',{open:()=>open(foal?.id),frame(t,dt){
 }})
 function listen(){
  if(!hear||!play)return
- const s=play.state;hear.bed('wind',.45);hear.bed('rain',play.wet*.8);hear.bed('body',play.rubbing?.5:0,.8);hear.bed('chew',s.t>moments.drinks?.30:0,1.25)
+ const s=play.state;hear.air('box',{at:night(foal!).hour,week:weekOf(foal!.life.born),wet:play.wet*.8},.45);hear.bed('body',play.rubbing?.5:0,.8);hear.bed('chew',s.t>moments.drinks?.30:0,1.25)
 }
 onScreen('night-out',{open(){settle();const back=from;leaveNight();const s=screenOf(back);if(back==='yard'||!s?.open)screenOf('yard')!.open!();else s.open()}})
 way({act:'yard-night',name:()=>{const q=nameless();return q?words.way(mother(q).name):''},order:0,when:()=>!!nameless(),lit:()=>true})

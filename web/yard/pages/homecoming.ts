@@ -11,6 +11,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {land} from '../../focus'
 import {firstView} from '../../present'
 import {announce,ui} from '../../ui'
@@ -103,13 +104,13 @@ onScreen(id,{open:()=>{if(then)open()},frame(now,dt){
  if(!play||!set||!running)return
  const software=app.view.software;hands?.step(dt)
  {const pad=hands?.by==='pad'&&hands.hand.down||[...navigator.getGamepads?.()??[]].some(q=>q?.buttons.some(b=>b.pressed)),e=ui.querySelector('.nightyard');quiet=pad?0:showing?quiet+dt:quiet;e?.classList.toggle('used',showing&&quiet<rests);e?.classList.toggle('watching',showing&&play.state.t>4)}
- if(left){hear?.bed('chew',1);hear?.bed('wind',.1);return}
+ if(left){hear?.bed('chew',1);hear?.air('box',dayAt(23,true),.1);return}
  if(showing){
   const hand=hands?.hand??none,s=play.state;play.step(dt,hand,innerWidth,innerHeight)
   // How to walk is said once in a life, and again to whoever stands there and waits.
   if(s.place==='ramp'){waits+=dt;if(!told&&waits>(isNew('homecoming')?4.6:9)){told=true;hint(true)}}else if(told&&hand.down){told=false;hint(false)}
   if(s.place==='aisle')didOnce('homecoming')
-  hear?.bed('wind',s.place==='ramp'||s.place==='yard'?.5:black?.1:.2);hear?.bed('chew',black?1:s.doing==='eats'&&s.phase>1.2?.8:0)
+  {const out=s.place==='ramp'||s.place==='yard';hear?.air(out?'yard':'box',dayAt(23,true),out?.5:black?.1:.2)};hear?.bed('chew',black?1:s.doing==='eats'&&s.phase>1.2?.8:0)
   if(black)return
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight);play.draw(innerWidth,innerHeight);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;hear?.cools();canvas.classList.remove('away');document.body.classList.remove('nightyard-dark');app.lastView=0}

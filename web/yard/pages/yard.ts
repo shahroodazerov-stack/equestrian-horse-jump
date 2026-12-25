@@ -90,7 +90,7 @@ function raise(way:Way){
  if(made)later(200,()=>step_(way));else if(models){void showStill(...hour()).then(()=>build(mine));knock()}
 }
 const hour=()=>[hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)] as const
-function knock(){later(140,()=>hear?.play('bolt1',1,.25));const munch=()=>{if(showing||mode!=='box'||stall().away)return;hear?.bed('chew',.7);hear?.bed('wind',.5);later(200,munch)};later(700,munch)}
+function knock(){later(140,()=>hear?.play('bolt1',1,.25));const munch=()=>{if(showing||mode!=='box')return;if(!stall().away)hear?.bed('chew',.7);{const [h,week]=hour();hear?.air('box',{...h,week},.5)};later(200,munch)};later(700,munch)}
 const light=()=>document.body.classList.remove('yard-dark')
 // The files of the barn come while the first page stands still.
 whileNobodyWaits({home:()=>app.screen==='home'&&!!app.view,heavy:()=>app.cfg.quality!==1,hour:()=>{const all=stalls(app.disk.career);return [hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)]},texture:()=>app.view.r.capabilities.maxTextureSize,low})

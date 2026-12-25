@@ -1,0 +1,23 @@
+/* What is this for? She stands before you as large as life, and beside her are the three
+   things one can answer. The one that the cursor lies on is taller and in full light. */
+.wish{position:absolute;inset:0;overflow:hidden;background:#000;color:#fff;display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:3px;--pad:clamp(16px,3.4vw,80px);font-family:'Archivo Variable',Arial,sans-serif;font-size:clamp(13px,.92vw + 4px,25px)}
+.wish header{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.wish header img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 18%}
+.wish header div{padding:1.3em 1.6em 1.9em var(--pad);min-height:10.6em;box-sizing:border-box}
+.wish h1{margin:0;font-size:2.5em;font-weight:760;font-stretch:80%;line-height:1.05;letter-spacing:-.005em;text-transform:none;text-wrap:balance}
+.wish header p{margin:.6em 0 0;font-size:1.05em;color:#b9bdc2}
+.wish .three{display:flex;flex-direction:column;gap:3px;min-height:0}
+.wish .three button{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);flex:1 1 0;min-height:0;padding:0;border:0;border-radius:0;background:#000;color:inherit;font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:flex-grow .28s cubic-bezier(.2,.7,.2,1);outline:0}
+.wish .three button:after,.wish .three button:before{content:none}
+.wish .three button>img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;opacity:.7;transition:opacity .28s}
+.wish .three button:is(:focus,:hover)>img,.wish.said .three button>img{opacity:1}
+.wish .three button:focus{flex-grow:1.4}
+.wish .three span{padding:0 var(--pad) 0 1.5em;display:grid;gap:.55em;align-content:center;min-height:0}
+.wish .three b{font-size:1.9em;font-weight:780;font-stretch:80%;line-height:1.06;text-wrap:balance}
+.wish .three i{font-style:normal;font-size:1.12em;line-height:1.32;color:#b9bdc2;max-width:25em}
+.wish .three button:focus b{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.16em}
+.wish.said .three button{cursor:default;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.wish.said .three span{padding:1.3em 1.6em 0;min-height:10.6em;box-sizing:border-box;align-content:start}.wish.said .three i{display:none}
+.wish footer{position:absolute;right:var(--pad);bottom:1.6em}
+@media (max-width:760px){.wish{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.8fr) minmax(0,1fr)}.wish header div{min-height:0;padding:.8em var(--pad) .9em}.wish h1{font-size:1.8em}.wish header p{margin-top:.3em}.wish .three button{grid-template-columns:minmax(0,.6fr) minmax(0,1fr)}.wish .three span{padding:0 var(--pad) 0 1em;gap:.35em}.wish .three i{font-size:1em}.wish .three b{font-size:1.4em}.wish.said .three span{min-height:0;padding:.9em var(--pad) 5.5em}}
+@media (max-height:480px) and (min-width:761px){.wish{font-size:11.5px}.wish header div{min-height:0;padding-bottom:1.2em}}
+@media (prefers-reduced-motion:reduce){.wish .three button,.wish .three button>img{transition:none}}

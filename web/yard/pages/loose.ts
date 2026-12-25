@@ -13,6 +13,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {dayAt} from './today'
 import {land} from '../../focus'
 import {firstView} from '../../present'
 import {announce,ui} from '../../ui'
@@ -86,7 +87,7 @@ onScreen(id,{open,frame(t,dt){
  if(!play||!set||!running)return
  const software=app.view.software;hands?.step(dt)
  if(showing){
-  play.step(dt,hands?.hand??none,innerWidth,innerHeight);puss?.step(dt,play.lens.from,play.face,false);clock+=dt;hear?.bed('wind',.45);hear?.bed('chew',play.state.doing==='eat'?.8*(1-Math.min(1,play.state.near/6)):.45)
+  play.step(dt,hands?.hand??none,innerWidth,innerHeight);puss?.step(dt,play.lens.from,play.face,false);clock+=dt;hear?.air('box',dayAt(8.2,true),.45);hear?.bed('chew',play.state.doing==='eat'?.8*(1-Math.min(1,play.state.near/6)):.45)
   if(clock>1.5&&clock-dt<=1.5&&isNew('loose'))speak(looseHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6500)
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
  if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('looselead-dark');app.lastView=0}

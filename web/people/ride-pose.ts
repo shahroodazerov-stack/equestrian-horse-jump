@@ -212,6 +212,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Left behind over a fence: ride-left.ts.
   const left_=revision>=standsFrom&&!dress&&!fall&&!salute&&!stands&&look.rider?.aids?leftBehind(look.rider.aids,air,arc,who,nothing):undefined
   const end=told&&!dress&&!fall&&!salute&&!stands?endOf(told,s[0],s):undefined,played=root.userData.moment as Asked|undefined,asked=played??(revision>=standsFrom&&end&&told?.c?earned(told,s[0],end):undefined),act=asked&&!fall&&!stands?actOf(asked,who):left_?.act,pat=!asked&&end&&end.last<9?patAt(end.last,end.clean):undefined,patHand=who===1?0:1,by=sx[patHand]
+  // For the ear (palmOf in web/horse/reactions.ts): how far the palm is off the neck.
+  root.userData.palm=pat?pat.there>.6?pat.out:1:Math.min(...(act?.hands??[]).map(h=>h.neck>.6?h.on[2]:1),1)
   // Leg, reins and weight of the player: ride-aids.ts. Undefined in every ride before version 25.
   const asks=dress||fall||salute||stands?undefined:look.rider?.aids
   // What one has to know from behind at one look: ride-shape.ts.

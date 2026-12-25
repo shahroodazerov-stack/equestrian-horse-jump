@@ -216,10 +216,10 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // Whatever the hands and the horse do has its sound, taken from what they do.
  function listen(dt:number){
   if(!hear)return
-  hear.bed('rain',sky.wet)
+  const out=work?.kind==='lead'&&!work.over?clip(((work.scene as Awaited<ReturnType<typeof lead>>).state.horse-3)/6):0,wind=(v:number)=>hear!.air(out>.5?'yard':'box',{...(out>.5?outside(sky):sky),week:guest?.week??24},v)
   const side=(p:T.Vector3)=>clip(p.clone().project(set.camera).x*.6,-1,1)
   if(work){
-   if(work.over){hear.still();return}
+   if(work.over){hear.still();wind(.5);return}
    if(work.kind==='groom'){
     const s=(work.scene as ReturnType<typeof groom>).state,v=clip(s.speed/1.1),busy=s.press*Math.sqrt(v)*(s.region?1:0)
     hear.bed('dandy',s.tool==='dandy'?busy:0,mix(.86,1.14,v));hear.bed('body',s.tool==='body'?busy:0,mix(.90,1.10,v))
@@ -235,12 +235,12 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
    }else{
     const s=(work.scene as Awaited<ReturnType<typeof lead>>).state;if(s.open>.02&&!heard.bolt){heard.bolt=1;hear.play('bolt2',1,.2)}
     if(s.phase==='free'&&!heard.free){heard.free=true;hear.play('blow',.8,.1)}
-    hear.bed('wind',mix(.55,1,clip((s.horse-3)/6)))
+    wind(mix(.55,1,out))
    }
-   if(work.kind!=='lead')hear.bed('wind',.5)
+   if(work.kind!=='lead')wind(.5)
    return
   }
-  hear.still();hear.bed('wind',.55)
+  hear.still();wind(.55)
   if(others.calls>heard.calls){heard.calls=others.calls;hear.play('blow',.85,.45,.72)}
   if(!meet)return
   if(way==='in'&&!heard.bolt&&hear.lately('bolt1'))heard.bolt=1

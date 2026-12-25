@@ -36,14 +36,16 @@ export function treads(){
 }
 // The four numbers of the footing on a grid of two metres. Away from the route
 // nobody rides, so only the strip along it is worked out.
+const lies=new WeakMap<Relief,T.DataTexture>()
 export function lieMap(r:Relief){
+ const old=lies.get(r);if(old)return old
  const {cx,cz,x0,z0}=r,row=new Uint8Array(cx*cz*4),step=2
  for(let j=0;j<cz;j++)for(let i=0;i<cx;i++){
   if(r.near(x0+i*step,-(z0+j*step))>11){row[4*(j*cx+i)+2]=115;continue}
   let e=i;while(e<cx&&r.near(x0+e*step,-(z0+j*step))<=11)e++
   row.set(goingMap(r.c,x0+i*step,z0+j*step,step,e-i,1),4*(j*cx+i));i=e-1
  }
- const t=new T.DataTexture(row,cx,cz,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t
+ const t=new T.DataTexture(row,cx,cz,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;lies.set(r,t);return t
 }
 // ridden: how far the point belongs to the line; out_: unit vector away from
 // the line; over: metres beyond its ragged edge (negative inside).
@@ -54,10 +56,19 @@ export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*
  float bandAt(vec2 q,float route,float d){float r=route+.35*(noise(q*.19+27.)-.5)+.12*(noise(q*1.3)-.5),l=r/2.15,s=smoothstep(.03,.03+.10+.004*d,abs(fract(l*.5+.27)-.5))*sign(fract(l*.5+.27)-.5);return s*.10*smoothstep(7.4,6.2,r)*(.55+.9*noise(q*.045+3.));}
  // How far the sod is open at this place: below 0 turf, above 0 bare soil, and .3 is about a hand's breadth either way.
  // It is a height, not a threshold: the ground lets the relief of turf and soil fight over the fringe, and the blades thin out over it.
- float tornAt(vec2 q,float route,float mid,float fine_,float keeps){
-  float tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.48+noise(q*1.7+13.)*.52,edge=1.30+.75*noise(q*.17)+.95*(tear-.5)+.35*(mid-.5);
-  return min((edge-route)*1.3,(tear+.34*(mid-.5)+.30*smoothstep(edge,.25,route)-.46*heldAt(q)-keeps)*3.2)+fine_*((noise(q*23.+3.)-.5)*.34+(noise(q*51.)-.5)*.20);
- }`
+ // churn: how hard the place is used, 0 on a straight in the open, 1 where they take off, land and turn. Only there the sod gives way.
+ float tornAt(vec2 q,float route,float mid,float fine_,float keeps,float churn){
+  float tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.62+noise(q*1.7+13.)*.38,edge=.60+.80*churn+.60*noise(q*.17)+(.45+.55*churn)*(tear-.5)+.20*(mid-.5);
+  return min((edge-route)*1.3,(tear+.16*(mid-.5)+.30*smoothstep(edge,.25,route)-.46*heldAt(q)-keeps-.52*(1.-churn))*3.2)+fine_*((noise(q*23.+3.)-.5)*.40+(noise(q*51.)-.5)*.26);
+ }
+ // One shoe that went through the sod: the soil lies open in a cut as wide as a hoof, deepest at the toe, with standing grass
+ // round it. x how far it is open, yz the way out of it where its wall stands.
+ vec3 cutAt(vec2 q,float many){vec2 z=q/.34,c=floor(z);if(h2(c+11.5)>many)return vec3(0.);vec2 o=(fract(z)-.5-.36*(vec2(h2(c+3.1),h2(c+5.3))-.5))*.34;float a=6.28*h2(c+1.7),ca=cos(a),sa=sin(a);vec2 e=vec2(o.x*ca+o.y*sa,o.y*ca-o.x*sa);e.y*=1.25;e.x-=.35*e.y*e.y/.06;float r=.044+.020*h2(c+7.),l=length(e)+.034*(noise(q*27.)-.5);return vec3(smoothstep(r*1.25,r*.60,l)*(.55+.45*h2(c+8.8)),o/max(length(o),.01)*smoothstep(r*1.5,r,l)*smoothstep(r*.45,r*.9,l));}`
+// How far each land has worn even on the straight: red earth in the forest of Deodoro, the dust of Pratoni.
+const worn:Record<string,number>={jungle:.58,lavender:.44,alps:.24,heather:.26,autumn:.16,blossom:.14,bluegrass:.0}
+// The tread of the footing map (content/going.ts), the roof of leaves, what the land bears by itself, and soft places some tens
+// of metres long where the line shows earth while before and behind it the turf holds.
+export const churnShader=(land?:string)=>land&&worn[land]!==undefined?`float churnAt(vec2 q,float tread,float wood){return clamp(${worn[land].toFixed(2)}+${land==='bluegrass'?'.20':'.42'}*smoothstep(.50,.72,noise(q*.027+37.))+smoothstep(.34,.70,tread)+${land==='bluegrass'?'.25':'.38'}*smoothstep(.20,.60,wood),0.,1.);}`:'float churnAt(vec2 q,float tread,float wood){return 1.;}'
 // How much wear the turf of a landscape bears before it opens. `bare` stands in wild-lands.ts.
 export const keepsAt=(bare:number)=>(.76-.55*bare).toFixed(3)
 export const trackShader=(r:Relief,low:boolean)=>`

@@ -54,6 +54,12 @@ A doubt cannot wait for the next stride: from the first thought of it to the ref
 
 `node tools/tests.mjs sound/saddle`
 
+## The rider
+
+He has no voice in a ride, but a tongue. He clicks it with the leg where a leg alone might not be enough: at a horse who doubts, whose canter dies, or who stands and shall go (`cluck` in `web/impacts.ts`), and not again for two and a half seconds. In a round that goes well it is heard at the start and once or twice more, each time for a real doubt. The hand that pats the neck is heard when it lands there in the picture (`palmOf`), three claps after a clear round and one stroke after faults.
+
+`node tools/tests.mjs sound/rider`
+
 ## With closed eyes
 
 Three rides through the engine with `tools/sound/round.mjs`, whole mix without voices, in dB. Each column is the mean of eighteen jumps.
@@ -110,3 +116,9 @@ The ring goes on behind the page of the result: `linger` in `web/audio.ts` keeps
 Measured over a minute of a round in Paris with `tools/sound/round.mjs`, whole and bus by bus, as the median of 400 ms in LUFS: hooves and ground −22, leather, bit and breath −27, the hall −32 between its reactions and −26 to −11 in them, the voices −15. Leg and rein lay nearly as high as the hooves in every stride, and a full hall 13 dB under them, which sounds empty. The whole stands at −17.
 
 To render a ride of today: `node tools/sound/round.mjs OUT.mp3 '{"file":"ride.json","site":5,"to":60,"voices":true}'`, with `"solo":"space"` for one bus. The ride is the `rec` of a run, for example from `tools/shoot/scripted.ts`.
+
+## Out of breath
+
+After the last fence his flanks go once a second when he comes back to a walk (`winded` in `web/horse/afterwards.ts`), and it takes him two minutes until one no longer sees it. The ear gets the same number as the picture (`heaveOf`, `Impacts.blows`), so he is heard to breathe as fast as he is seen to: 26 breaths in the first half minute on the long rein, 17 in the next, then 8, and while he is out of breath one hears it go in as well. Behind the page with the result (`web/interface/cooldown.ts`) he keeps his feet and his leather, too: four beats, 5 dB under the canter.
+
+`node tools/tests.mjs sound/cooldown`
