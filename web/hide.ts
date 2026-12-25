@@ -480,7 +480,10 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // the inside of the far thigh is in full view, so the foam must thin out before it ends.
      float string_=cloud3(vec3(R.x*46.+3.*cloudB,R.y*9.,across_*70.))-.5;
      float thigh_=smoothstep(.095,.030,across_)*smoothstep(.74,.94,R.y)*smoothstep(1.26,.96,R.y)*smoothstep(-.58,-.80,R.x)*clamp(.50+2.1*string_+.7*cloudB,0.,1.),hem_=smoothstep(.022,.004,pad_)*step(1.02,R.y)*step(R.y,1.42)*smoothstep(-.10,.34,cloudA+.6*cloudB);
-     float rub=max(max(.40*smoothstep(.050,.0,rein_),.74*smoothstep(.013,.0,band_)),max(max(.95*smoothstep(.050,.030,girth_)*smoothstep(.014,.030,girth_),.44*hem_),.54*thigh_))*sweatNow.y;
+     // At the breast it is a broad smear and no line: a dressage horse wears no breastplate, and a white line
+     // on him was a crack in the picture. A little more hangs between the forelegs.
+     float breast_=max(.44*smoothstep(.065,.0,band_)*clamp(.55+1.6*string_+.8*cloudB,0.,1.),.56*smoothstep(.105,.025,across_)*SPOT(.62,1.06,5.2,5.0)*clamp(.55+1.8*string_+.6*cloudB,0.,1.));
+     float rub=max(max(.40*smoothstep(.070,.0,rein_),breast_),max(max(.86*smoothstep(.055,.030,girth_)*smoothstep(.010,.030,girth_),.40*hem_),.60*thigh_))*sweatNow.y;
      float lips_=step(1.262,R.x)*smoothstep(1.535,1.505,R.y)*max(smoothstep(.13,.34,deepAt.x)*(1.-throat_),1.05*smoothstep(.019,.004,length(vec3(R.x-1.306,(R.y-1.500)*.8,abs(R.z)-.048))));
      lips_*=smoothstep(.30,.72,cloud3(R*vec3(74.,40.,40.)+3.)+.22*smoothstep(1.33,1.30,R.x));
      rub=max(rub,lips_*smoothstep(.15,.62,heat))*(1.-soak);
@@ -488,11 +491,11 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
       // A heap of bubbles, large ones on small ones, with shade between them and torn edges.
       vec2 b0=cells(R*460.+cloudC),b1=px<.0012?cells(R*1050.+7.):vec2(.35,.6);float near_=1.-smoothstep(.0007,.0022,px);
       float heap=mix(.56,clamp(1.05-.95*b0.x*b0.x-.55*b1.x*b1.x,0.,1.),near_),torn=.55*cloudB+.55*cloudC+.45*cloudA+.8*tuft_+.30*hideFine;
-      hideFoam=smoothstep(.40,.62,rub*1.02+.42*torn+.26*(heap-.5));
+      hideFoam=smoothstep(.34,.82,rub*1.02+.34*torn+.26*(heap-.5)+.04);
       foldUp+=hideFoam*(.0010+.0011*heap*near_);
       // Thin froth is grey, for the skin shows through. Only a heap is white.
       float thick_=smoothstep(.55,1.05,rub+.35*torn);
-      dye=mix(dye,vec3(.50,.49,.455)*(.34+.62*heap),hideFoam*mix(.26,.66,thick_)*(.55+.45*heap));
+      dye=mix(dye,vec3(.36,.35,.33)*(.36+.60*heap),hideFoam*mix(.32,.58,thick_)*(.55+.45*heap));
      }
     }
     // Rain. The place it falls on is wet first and the belly keeps dry: a dark back whose edge creeps down over
@@ -511,6 +514,13 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      float point_=clump_.x,light2_=smoothstep(.10,.34,dot(dye,vec3(.3,.6,.1)));
      dye*=mix(vec3(1.),mix(vec3(.60,.545,.52),vec3(.58,.59,.63),light2_)*(1.+mix(.50,.30,light2_)*point_),hideRain*(1.-.4*hideBare)*(1.-drop_));
      dye=mix(dye,mix(vec3(.030,.022,.019),vec3(.085,.082,.088),light2_*(1.-pink_)),hideRain*smoothstep(-.05,-.75,point_)*mix(.50,.26,light2_)*(1.-hideWhite*.5)*(1.-drop_));
+     // The skin of a grey is as dark as slate. Wet his white hair lies flat in short wisps, no longer than a finger, and between
+     // them the skin looks through: a slate horse with pale wisps in it. Long lines the whole way down him were the grain of a plank.
+     if(greyish>.01){
+      float down_=R.x*.96+.28*(R.y-1.2)*step(.45,R.x),wisp_=mix(.5,.6*cloud3(vec3(down_*250.+2.*cloudC,R.y*26.,21.+R.z*60.))+.4*cloud3(vec3(down_*118.+1.5*cloudB,R.y*15.,33.+R.z*40.)),smoothstep(.0036,.0010,px));
+      float bare_=.56+1.55*(wisp_-.5)+.42*(thread_-.5)*steep_+.10*cloudB+.34*smoothstep(-.05,-.75,point_);
+      dye=mix(dye,vec3(.064,.061,.066)*(1.+.5*tone),greyish*hideRain*(1.-hideWhite)*(1.-drop_)*clamp(bare_,.12,.84));
+     }
      // What stands in a drop is bright: it gathers the light from below him.
      dye*=(1.-mix(.34,.20,light2_)*hideRun)*(1.+.30*drop_);dye+=.006*drop_;
      foldUp+=hideRain*(.00026*point_+.0004*hideRun);hideRun=max(hideRun,1.4*drop_);
@@ -544,7 +554,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye*=1.-.07*bloom_;
     // What the ground has thrown up, as far as it lies on hair (horse/soil.ts).
     soiled(R,px,1.,clamp(.5-.7*hideForm+.6*(1.-hideAO),0.,1.),hideFine+.6*tone);
-    {float hair_=soilCover*(1.-hideHorn);dye=mix(dye,soilDye*(1.+.10*hideFine),hair_);hideFine*=1.-.6*hair_;hideThin=max(hideThin,hair_);hideFoam*=1.-hair_;foldUp+=soilHigh*(1.-.5*hideHorn);}
+    {float hair_=soilCover*(1.-hideHorn);// Pale sand hangs between the hairs and in the shade of them. As light as on the ground, a clot of it on a dark coat was a hole in the picture.
+     dye=mix(dye,soilDye*(1.+.10*hideFine)*mix(.52,1.,smoothstep(.012,.15,dot(dye,vec3(.3,.6,.1)))),hair_);hideFine*=1.-.6*hair_;hideThin=max(hideThin,hair_);hideFoam*=1.-hair_;foldUp+=soilHigh*(1.-.5*hideHorn);}
     // Horn: tubules down the wall, a ring for every month it grew, following the coronet, a
     // paler waxy band below the hair and a worn, dry edge. Paler under a sock.
     if(R.y<.13){
@@ -809,7 +820,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-33'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-36'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -820,7 +831,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-33-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-36-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

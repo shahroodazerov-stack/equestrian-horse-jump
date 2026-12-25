@@ -2,7 +2,7 @@
 // lasted, also when a picture took long, and a key is not only on and off.
 import assert from 'node:assert/strict'
 import {Input,defaults} from '../../web/controls'
-import {apart} from '../../web/ride/stick'
+import {Heading,apart} from '../../web/ride/stick'
 import type {Saddle} from '../../web/ride/body'
 let pad:unknown=null
 Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[pad]},configurable:true})
@@ -65,5 +65,13 @@ check('a controller is read in the step, and a light trigger is a light rein',()
  const i=hands();const at=(v:number)=>{buttons[6]!.value=v;i.poll(true,0);return i.read(0,performance.now())}
  const light=at(.3),firm=at(.9);const left=(c:number[])=>c[3]!-c[2]!/2
  assert.ok(left(light)>.15&&left(light)<.4&&left(firm)>.85,`${left(light)} ${left(firm)}`)
+})
+check('the horse hears where the thumb is going, and a still thumb is what it is',()=>{
+ const way=(f:(t:number)=>number,ms:number)=>{const h=new Heading();return Array.from({length:Math.round(ms/step)},(_,k)=>h.at(f(k*step)))}
+ const over=way(t=>Math.max(-.8,Math.min(.8,.8-(t-100)*.016)),500),first=over.findIndex(v=>v<-.4)*step
+ assert.ok(first>100&&first<175,`the other side after ${first} ms, and the thumb is there after 175`)
+ assert.ok(Math.abs(over.at(-1)!+.8)<.01);assert.ok(over.every(v=>Math.abs(v)<=1))
+ const lets=way(t=>Math.max(0,.8-Math.max(0,t-100)*.01),400);assert.ok(lets.every(v=>v>=0),'who lets go is not turned the other way')
+ const rest=way(t=>.5+.008*Math.sin(t),600).slice(20);assert.ok(rest.every(v=>Math.abs(v-.5)<.03),'a thumb that trembles is a still one')
 })
 console.log(done+' checks from the finger to the horse passed')

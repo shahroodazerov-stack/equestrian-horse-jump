@@ -2,7 +2,7 @@
 // before, nothing leaps from one tick to the next, no face is even or beyond what the
 // movements can bear, and brows, eyes and mouth do not start at once.
 import assert from 'node:assert/strict'
-import {blank,endOf,faceAt,joy,type Face,type Scene} from '../../web/people/ride-face'
+import {blank,endOf,faceAt,fright,honest,joy,wince,type Face,type Scene} from '../../web/people/ride-face'
 import {patAt,CLEAR,QUIET} from '../../web/people/ride-pat'
 import {shapes} from '../../web/people/face-shapes'
 import {schooling} from '../../content/courses'
@@ -30,7 +30,8 @@ for(const [name,list] of Object.entries(cases))for(const who of [0,1,2]){
    if(before&&n!==600&&n!==570){const d=Math.abs((f[k] as number)-(before[k] as number));if(k==='close')assert(d<.32,'a lid cannot be so quick');else if(d>most){most=d;where=name+' '+k}}
    if(shapes.includes(k as never))assert((f[k] as number)<=1&&(f[k] as number)>=-.12,`${name}: ${k} ${f[k]}`)
   }
-  assert(f.jaw<=.25,name+' opens the mouth wider than a rider does')
+  // At work the lips stay nearly closed. Only a fright and a clear round open them, and then one sees it from the rail.
+  assert(f.jaw<=(/spook|stop|stumble|clear/.test(name)?.50:.25),name+' opens the mouth wider than a rider does')
   peak=Math.max(peak,sum(f,...shapes));before=f
  }
  assert(peak>.5,name+' cannot be seen')
@@ -54,6 +55,13 @@ for(const who of [0,1,2]){
  const at=(f:(j:Partial<Face>)=>number,level:number)=>{for(let t=0;t<9;t+=1/120)if(f(joy(t,who))>level)return t;return NaN}
  const eyes=at(j=>j.cheekL!+j.cheekR!,.3),mouth=at(j=>j.smileL!+j.smileR!,.3),teeth=at(j=>j.grin!,.2);assert(mouth-eyes>.15&&teeth>mouth,'joy starts everywhere at once: '+[eyes,mouth,teeth])
  const j=joy(3,who);assert(Math.abs(j.smileL!-j.smileR!)>.03,'an even smile');assert(joy(8,who).smileL!>.3)
+}
+// Joy, fear, anger and a round gone wrong: from the television camera a face is sixty lines high. Each has to go nearly
+// as far as a face can, and no two may use the same movements.
+for(const who of [0,1,2,3,4,5]){
+ const felt={joy:joy(2.6,who),fear:fright(.40,1,1),anger:wince(.55,.92,1),gone:honest(2.6)} as Record<string,Partial<Face>>,way=(a:Partial<Face>,b:Partial<Face>)=>shapes.reduce((n,k)=>n+Math.abs((a[k]??0)-(b[k]??0)),0)
+ for(const [a,x] of Object.entries(felt)){assert(way(x,{})>2,a+' is too small: '+way(x,{}).toFixed(2));for(const [b,y] of Object.entries(felt))if(a!==b)assert(way(x,y)>3,`${a} looks like ${b}: ${way(x,y).toFixed(2)}`)}
+ assert(felt.joy.grin!>.8&&felt.fear.wide!>.85&&felt.anger.browDownR!>.8&&felt.gone.down!>.7);assert(joy(9,who).jaw!<.15,'he shouts for ever')
 }
 // A round with one refusal is not clear, and its rider does not grin.
 {const scene={events:cases['a round with faults'].map((e,i)=>({...e,tick:570+30*i})) as Scene['events'],c:schooling,version:22};assert.equal(endOf(scene,900,state(900)).clean,false);assert(faceAt(scene,900,state(900),0).grin<.01)}

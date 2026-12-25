@@ -462,6 +462,8 @@ class Grown:
         for i in range(g.get('lianas', 0)):
             a = X[r.choice(up)].copy(); loop = i % 3 == 0; b = X[r.choice(up)].copy() if loop else np.array([a[0] + r.normal() * 1.2, -.2, a[2] + r.normal() * 1.2]); t = np.linspace(0, 1, 22)[:, None]; q = a + (b - a) * t; q[:, 1] -= (np.sin(np.pi * t[:, 0]) * r.uniform(4, 9) if loop else 0); q += np.stack([np.sin(t[:, 0] * 9 + i), 0 * t[:, 0], np.cos(t[:, 0] * 7 + i * 2)], 1) * .30 * np.sin(np.pi * t); self.hang.append((q, np.full(22, r.uniform(.030, .062))))
 
+    collar = .62                                                                     # how much a limb swells where it leaves its parent
+
     def limbs(self):
         """Every limb from its fork to its end, thick ones first. At a fork the stronger child goes on."""
         heir = np.full(self.n, -1); order = np.argsort(self.load, kind='stable')
@@ -478,7 +480,7 @@ class Grown:
                 own = self.r[c[0]]; r = min(w[2:5].mean(), own); w[:2] = r; run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
                 if r > .035:
                     more = own + r * np.array([-.4, 0, .45, 1.1, 2., 3.4]); at = np.union1d(run, more[(more > 0) & (more < run[-1])]); P = np.stack([np.interp(at, run, P[:, k]) for k in range(3)], 1); w = np.interp(at, run, w); run = at
-                w = np.minimum(w * (1 + .62 * np.exp(-np.maximum(0, run - own * .95) / (1.15 * r))), own * .94)
+                w = np.minimum(w * (1 + self.collar * np.exp(-np.maximum(0, run - own * .95) / (1.15 * r))), own * .94)
             out.append((P, w))
         return sorted(out, key=lambda q: -q[1][min(1, len(q[1]) - 1)] * len(q[0]) ** .35) + self.hang
 
@@ -520,12 +522,13 @@ def tube(P, w, sides, tile, flare=None):
 
 
 def timber(tree, g, most, seed):
-    """The limbs as one mesh in about so many triangles, thickest first."""
+    """The limbs as one mesh in about so many triangles, thickest first. A crown with a `base` has all its boughs for the
+    lens, and the game draws only the first so many triangles of them where nobody could tell."""
     V, N, U, F, K = [], [], [], [], []; at = used = 0
     limbs = tree.limbs()
     if g.get('foot') == 'buttress': P, w = limbs[0]; j = int(np.argmax(P[:, 1] > 7.4)); hang = len(tree.hang); limbs = [(P[:j + 1], w[:j + 1]), (P[j - 1:], w[j - 1:])] + tree.hang + limbs[1:-hang or None]   # only the planks at the foot need many sides
     for i, (P, w) in enumerate(limbs):
-        trunk = i == 0; k = spare(P, w, .010 if most > 1e5 else .012 if w.max() > .1 else .030, .05 if trunk else .10)
+        trunk = i == 0; k = spare(P, w, .010 if most > 1e5 else (.020 if w.max() > .1 else .048) if 'base' in g else .012 if w.max() > .1 else .030, .05 if trunk else .16 if 'base' in g and most < 1e5 else .10)
         if trunk: k |= (P[:, 1] < 2.4)
         P, w = P[k], w[k]
         if trunk:                                                                    # more rings where the roots leave it
@@ -752,9 +755,19 @@ def soft(r, n, w, h):
 
 
 def beech_bark(n=512):
-    """Smooth and grey like an elephant: fine wrinkles across, pale blots of lichen."""
-    r = np.random.default_rng(1); a = .5 * soft(r, n, 40, 26) + .35 * soft(r, n, 12, 3) + .15 * soft(r, n, 3, 1); pale = np.clip(soft(r, n, 9, 7) * 2.2 - 1.1, 0, 1)[..., None]; green = np.clip(soft(r, n, 26, 40) * 1.4 - .3, 0, 1)[..., None]
-    b = np.array([.15, .148, .132]) * (1 + .34 * a)[..., None]; b = b * (1 - green * .5) + np.array([.115, .130, .078]) * green * .5; b = b * (1 - pale * .55) + np.array([.27, .275, .235]) * pale * .55; return b, .72 + .14 * a
+    """Smooth and grey like an elephant: fine wrinkles across, blots of pale lichen with a sharp rim, algae, brows where branches were."""
+    r = np.random.default_rng(1); step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); y, x = np.mgrid[:n, :n]
+    slow = soft(r, n, 40, 26); skin = .30 * slow + .26 * soft(r, n, 9, 1.4) + .24 * soft(r, n, 3.2, .8) + .20 * soft(r, n, .9, .9); crease = step(soft(r, n, 13, 1.1), .52, .95) * step(soft(r, n, 34, 30), -.35, .5)      # wrinkles come in groups
+    grain = soft(r, n, .8, .8); blot = soft(r, n, 11, 9) * .62 + soft(r, n, 3.6, 3.2) * .30 + grain * .10; lichen = step(blot, .40, .52); rim = lichen * (1 - step(blot, .52, .62)); second = step(soft(r, n, 6, 5) * .7 + soft(r, n, 2, 2) * .32, .34, .62) * (1 - lichen)
+    green = step(soft(r, n, 26, 44) + .25 * soft(r, n, 5, 7), .05, .9); dots = step(soft(r, n, 2.3, .9), .78, 1.05)
+    b = np.array([.150, .147, .131]) * (1 + .46 * skin)[..., None]; b = b * (1 - green * .46)[..., None] + np.array([.100, .118, .066]) * (1 + .3 * skin)[..., None] * (green * .46)[..., None]
+    for m, c in ((lichen * (.52 + .22 * grain), [.225, .232, .200]), (rim * .22, [.290, .295, .258]), (second * .42, [.180, .172, .142])): b = b * (1 - m[..., None]) + np.array(c) * m[..., None]
+    dark = np.maximum(crease * .30 * (1 - .6 * lichen), dots * .22)
+    for i in range(5):                                                                # where a branch was the skin folds down to both sides, like a brow over an eye
+        cx, cy, w = r.integers(n), r.integers(n), r.uniform(24, 46); dx = (x - cx + n / 2) % n - n / 2; dy = (y - cy + n / 2) % n - n / 2
+        for k in range(4): dark = np.maximum(dark, np.exp(-((dy - k * 5.5 + abs(dx) ** 1.35 / w ** .55 * .75) / 1.5) ** 2) * np.exp(-(dx / w) ** 2) * (.40 - .08 * k))
+        eye = np.exp(-(dx / (w * .26)) ** 4 - ((dy + w * .42) / (w * .17)) ** 4); dark = np.maximum(dark, eye * .30)
+    return b * (1 - dark)[..., None], np.clip(.74 + .12 * skin - .5 * dark, 0, 1)
 
 
 def birch_bark(n=512):
@@ -789,9 +802,9 @@ def palm_bark(n=512):
 
 PAINTED = {'olive': olive_bark, 'palm': palm_bark, 'beech': beech_bark, 'birch': birch_bark, 'cherry': cherry_bark, 'spruce': spruce_bark}
 
-oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=5200, fray=1, limbs=5000, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
-maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=5200, fray=1, limbs=5000, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
-beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .094, .082), twig=(.075, .058, .046), tile=1.6, size=1.0, sprays=5200, fray=1, limbs=5000, tilt=(.82, .42), light=.50, even=(.84, .92), crook=.060, way=.44, rise=52, firm=.62, flare=.50, belly=.38, skirt=-.80, square=2.5, taper=.14, ragged=.12, bough=1.9, clumps=9, clump=.86, twigs=8.0, holes=.05)
+oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
+maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
+beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .094, .082), twig=(.075, .058, .046), tile=1.2, size=1.0, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.82, .42), light=.50, even=(.84, .92), crook=.060, way=.44, rise=52, firm=.62, flare=.50, belly=.38, skirt=-.80, square=2.5, taper=.14, ragged=.12, bough=1.9, clumps=9, clump=.86, twigs=8.0, holes=.05)
 birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .385, .350), twig=(.060, .042, .036), tile=.9, size=.95, sprays=2500, tilt=(.25, .75), light=.44, even=(.90, .95), crook=.075, way=.26, rise=58, firm=.55, flare=.22, belly=.36, skirt=-.62, square=2.1, taper=.42, ragged=.20, bough=1.05, clumps=6, clump=.62, twigs=6.5, holes=.20, weep=1.25, fine=(.030, .20))
 pine = dict(shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
 cherry = dict(shoot=cherry_shoot, leaves=cherry_leaves, cell=384, bark='cherry', wood=(.058, .046, .042), twig=(.060, .038, .036), tile=.9, size=.86, sprays=3600, tilt=(.60, .55), light=.21, even=(1.10, 1.10), crook=.125, way=.34, rise=30, firm=.30, flare=.55, belly=.42, ragged=.10, clumps=3, clump=.62, twigs=5.4, holes=.10, gap=.92, fan=1.75, dip=.62, flat=.42, weep=.10, turn=.52)
@@ -853,7 +866,7 @@ SPECIES = {
     'pine4': dict(pine, height=13.5, width=10.5, bole=4.6, low=4.4, lead=.78, trunk=.29, boughs=21, heart=3, lean=(-1.1, .5), seed=283, over=(6.6, 'beech', (.27, .142, .078)), rise=30, taper=.10, belly=.50, bough=1.75, clump=.58, ragged=.54, holes=.40, crook=.11, square=2.1, sprays=1200),
     # The sycamore of the creeks: brown plates at the foot, and above them limbs as white as bone.
     'maple3': dict(maple, height=22.0, width=19.0, bole=4.6, low=4.2, lead=.74, trunk=.56, boughs=30, heart=4, lean=(.8, -.4), seed=293, over=(4.6, 'beech', (.50, .475, .405)), rise=40, ragged=.30, holes=.24, bough=2.3, clump=.92, sprays=3400, turn=.55, size=.95),
-    'oak3': dict(oak, height=15.0, width=16.5, bole=2.9, low=2.0, lead=.58, trunk=.50, boughs=27, heart=3, lean=(.2, .5), seed=131, turn=.80, ragged=.22, holes=.10, sprays=2100, bare=.50, limbs=11000, light=.52),
+    'oak3': dict(oak, base=11000, height=15.0, width=16.5, bole=2.9, low=2.0, lead=.58, trunk=.50, boughs=27, heart=3, lean=(.2, .5), seed=131, turn=.80, ragged=.22, holes=.10, sprays=2100, bare=.50, limbs=11000, light=.52),
     'oak0': dict(oak, height=13.6, width=18.5, bole=2.6, low=1.5, lead=.50, trunk=.54, boughs=28, heart=3, lean=(.5, -.3), seed=11, turn=.50),
     'oak1': dict(oak, height=16.5, width=16.0, bole=3.5, low=2.3, lead=.62, trunk=.47, boughs=27, heart=3, lean=(-.4, .5), seed=23, turn=.72, ragged=.20, holes=.16),
     'oak2': dict(oak, height=10.6, width=12.4, bole=2.1, low=1.4, lead=.55, trunk=.29, boughs=18, heart=2, lean=(.3, .2), seed=37, turn=.36, bough=2.0),
@@ -996,13 +1009,13 @@ def pictures(name, w, cloud, light, sides, side=512, ss=3):
 
 def near(name, season, art, g, tree, cloud, light, s, file, sheet):
     """The built tree in the format of near.py, with the way each spray grows and the light at its foot and at its end."""
-    at, axis, Z, R, size, tile, tone, out = s; V, W, U, F, K = timber(tree, g, g.get('limbs', WOOD), g['seed']); shine = through(cloud, light); q8 = lambda P: np.clip(np.round(np.sqrt(np.clip(shine(P), 0, 1)) * 255), 0, 255).astype('u1')
+    at, axis, Z, R, size, tile, tone, out = s; tree.collar = .16 if 'base' in g else .62; V, W, U, F, K = timber(tree, g, g.get('limbs', WOOD), g['seed']); base = {'base': g['base']} if 'base' in g else {}; shine = through(cloud, light); q8 = lambda P: np.clip(np.round(np.sqrt(np.clip(shine(P), 0, 1)) * 255), 0, 255).astype('u1')
     lit = q8(at + axis * size[:, None] * .15 + out * .05); tip = q8(at + axis * size[:, None] * .80 + out * .15); shade = q8(V + W * .12); shade[K] = (shade[K] * np.sqrt(g.get('fine', (0, 1))[1])).astype('u1'); lo = min(V.min(), at.min()); span = max(V.max(), at.max()) - lo; q16 = lambda p: np.clip(np.round((p - lo) / span * 65535), 0, 65535).astype('<u2'); s8 = lambda x: np.clip(np.round(x * 127), -127, 127).astype('i1'); pad = lambda n, t='u1': np.zeros((n, 1), t); n, m = len(V), len(at)
     blocks = [np.c_[q16(V), upper(g, V).astype('<u2')], np.c_[s8(W), pad(n, 'i1')], shade[:, :4], np.c_[shade[:, 4:], pad(n), pad(n)], U.astype('<f4'), F.astype('<u2' if n < 65536 else '<u4'), np.c_[q16(at), tile.astype('<u2')], np.c_[s8(Z), pad(m, 'i1')], lit[:, :4], np.c_[lit[:, 4:], im8(size[:, None] / 1.5), pad(m)], np.c_[im8(tone / 1.5), pad(m)], np.c_[s8(axis), pad(m, 'i1')], tip[:, :4], np.c_[tip[:, 4:], pad(m), pad(m)]]
     raw = b''; where = []
     for b in blocks: raw += b'\0' * (-len(raw) % 4); where.append(len(raw)); raw += np.ascontiguousarray(b).tobytes()
     os.makedirs(OUT + '/near', exist_ok=True); open(f'{OUT}/near/{file}.bin', 'wb').write(raw)
-    return dict(wood=n, faces=len(F), wide=n >= 65536, sprays=m, at=where, low=round(float(lo), 4), span=round(float(span), 4), size=1, stem=STEM, rows=int(tile.max() // 4 + 1), file=file, sheet=sheet, barks=[['bark-' + b, *[round(float(x), 3) for x in t]] for b, t in [(g['bark'], art.tint)] + ([(g['over'][1], art.high[1])] if 'over' in g else [])]), len(raw)
+    return dict(wood=n, faces=len(F), **base, wide=n >= 65536, sprays=m, at=where, low=round(float(lo), 4), span=round(float(span), 4), size=1, stem=STEM, rows=int(tile.max() // 4 + 1), file=file, sheet=sheet, barks=[['bark-' + b, *[round(float(x), 3) for x in t]] for b, t in [(g['bark'], art.tint)] + ([(g['over'][1], art.high[1])] if 'over' in g else [])]), len(raw)
 
 
 def pack(views, info, name, even, quality=80):

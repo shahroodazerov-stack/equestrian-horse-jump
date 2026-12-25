@@ -123,8 +123,12 @@ inline Hit ballRail(const Fence&f,int e,V c,float r){
 // what they share where they lie side by side.
 inline void barRail(Heap&k,Fence&f,int e,Body&other,V p,V d,float r,int with,float rub,float bounce){
  Body&b=f.rail[e];const float half=f.plan.rail[e].half;const V ax=turned(b.q,{1,0,0});
- // Too far away to meet in this step.
- {const V m=p+d*.5f-b.p;const float far=size(m)-half-.5f*size(d)-r-f.plan.rail[e].tall-.1f;if(far>0)return;}
+ // Too far away to meet in this step: as two balls around them, then above or below each other,
+ // then before or behind.
+ {
+  const V m=p+d*.5f-b.p;const float thick=r+f.plan.rail[e].tall+f.plan.rail[e].thick+R+.05f;if(size(m)-half-.5f*size(d)-r-f.plan.rail[e].tall-.1f>0)return;
+  if(positive(m.y)>positive(ax.y)*half+.5f*positive(d.y)+thick||positive(m.z)>positive(ax.z)*half+.5f*positive(d.z)+thick)return;
+ }
  float s,t;nearest(b.p-ax*half,ax*(2*half),p,d,s,t);
  float list[3]={t,-1,-1};const float l=root(dot(d,d)),along=l>0?positive(dot(ax,d))/l:0;
  if(along>.97f){

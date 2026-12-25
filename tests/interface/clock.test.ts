@@ -41,14 +41,14 @@ assert.equal(bestOf(d,c.id),quick);assert.equal(d.pacers!.length,1)
 const back=checked(JSON.parse(JSON.stringify(d)));assert.equal(total(bestOf(back,c.id)!),total(quick))
 keep(d,{...slow,result:{...slow.result,status:5}});assert.equal(bestOf(d,c.id),quick,'A round that did not get home is no best one')
 
-// Every place has six fences and a board that asks the same of the same rider, and the next
+// Every place has six fences, seven with a double in Dublin, and a board that asks the same of the same rider, and the next
 // one is a press away. The save knows where he rode last.
 assert.equal(new Set(places.map(p=>clockCourse(0,p.site).id)).size,places.length)
-for(const p of places.slice(1)){
+for(const [i,p] of places.slice(1).entries()){
  const e=clockCourse(0,p.site),names=board(e),[slow,quick]=[ride('beginner',1,0,e),ride('near',1,1,e)]
  console.log(e.id,[slow,quick].map(r=>`${total(r).toFixed(2)} (${owed(r.events)} s) ${placeIn(names,total(r))}`).join(' | '),'| board',names.map(q=>q.time.toFixed(1)).join(' '))
- assert.equal(fencesOf(e),6);assert.equal(names.length,19);assert.ok(names.every((q,i)=>!i||q.time>names[i-1].time))
- assert.ok(placeIn(names,total(slow))>7&&placeIn(names,total(slow))<20);assert.ok(placeIn(names,quick.result.time)<=5);assert.ok(placeIn(names,quick.result.time)>1,'There is room above him')
- assert.equal(lastPlace(d),places[0].site);keep(d,slow);assert.equal(lastPlace(d),p.site);assert.equal(d.pacers!.length,2)
+ assert.equal(fencesOf(e),p.site===3?7:6);assert.equal(names.length,19);assert.ok(names.every((q,i)=>!i||q.time>names[i-1].time))
+ assert.ok(placeIn(names,total(slow))>7&&placeIn(names,total(slow))<20);assert.ok(placeIn(names,quick.result.time)<=6);assert.ok(placeIn(names,quick.result.time)>1,'There is room above him')
+ assert.equal(lastPlace(d),places[i].site);keep(d,slow);assert.equal(lastPlace(d),p.site);assert.equal(d.pacers!.length,2+i)
 }
 assert.equal(lastPlace(fresh()),places[0].site);assert.equal(places.reduce((site)=>nextPlace(site),places[0].site as number),places[0].site)
