@@ -141,7 +141,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
    const s=j?1:-1,a=arm[j],sh=A[a.u],k=.965*a.length,wideOut=(me.apart??.10)
    return {at:sh.clone().add(V(.045+.36*swing*k,-k*cos(.30*swing)-.10+.05*max(0,swing),s*wideOut)),to:V(.16+.55*max(0,swing),-1,.02*s),palm:V(.10,.0,-s),reach:.10,curl:.34,thumb:.35,out:V(-1,-.05,s*.35)}
   },
-  pose(t:number,d:Doing,place:{x:number,z:number,turn:number},far:number,shade=1){
+  pose(t:number,d:Doing,place:{x:number,z:number,turn:number},far:number,shade=1,dark=0){
    const p=d.path(t),{beat}=me;self.root=p
    const feet=d.steps.map(l=>footAt(l,t)),lie=(me.heel??0);self.feet=feet
    // ---- The hips: over the feet, towards the one that carries, as high as the straighter leg allows.
@@ -197,7 +197,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
    // ---- What the shader reads.
    const v=V();for(let b=0;b<26;b++){const t_=v.copy(J[b]).applyQuaternion(Q[b]).negate().add(A[b]),{x,y,z,w}=Q[b];put(2*b,x,y,z,w);put(2*b+1,.5*(t_.x*w+t_.y*z-t_.z*y),.5*(t_.y*w+t_.z*x-t_.x*z),.5*(t_.z*w+t_.x*y-t_.y*x),-.5*(t_.x*x+t_.y*y+t_.z*z))}
    const c=cos(place.turn),s=sin(place.turn),wx=place.x+c*p.x+s*p.z,wz=place.z-s*p.x+c*p.z
-   put(52,wx,0,wz,PI/2+place.turn+p.turn);put(53,.62,.62,.62,1);put(54,0,shade,.9,0);put(55,1,0,0,0);put(56,0,0,0,0);put(57,J[13].x,J[13].y,J[13].z,0)
+   put(52,wx,0,wz,PI/2+place.turn+p.turn);put(53,.62,.62,.62,1);put(54,dark,shade,.9,0);put(55,1,0,0,0);put(56,0,0,0,0);put(57,J[13].x,J[13].y,J[13].z,0)
    for(const [t_,b] of [[58,10],[59,12],[60,11],[61,13]])put(t_,A[b].x,A[b].y,A[b].z,0);put(62,A[5].x,A[5].y+.09,A[5].z,0);put(63,J[5].x,J[5].y,J[5].z,0)
    stage.value.needsUpdate=true;him.at(0,far,wx,0,wz)
    const e=goal,ex=place.x+c*e.x+s*e.z,ez=place.z-s*e.x+c*e.z;him.watch(ex,e.y,ez,d.heed??1);him.mesh.visible=true
