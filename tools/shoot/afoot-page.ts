@@ -24,12 +24,16 @@ import {stateSize} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 const rad=Math.PI/180
 // Sun: height, and bearing from the nose of the horse, positive to its right.
-const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],night?:boolean,share?:number}>={
- sun:{site:0,sun:[42,-86]},low:{site:4,evening:true,sun:[17,-100]},front:{site:0,sun:[38,-20]},back:{site:0,sun:[28,150]},side:{site:3,sun:[34,-120]},cloud:{site:3,sun:[44,-60],share:.12},hall:{site:0,night:true,sun:[21,49]}}
+// fill: how much of the light from all round is left. In the open it is so strong that no face has a side in shade.
+const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],night?:boolean,share?:number,fill?:number}>={
+ sun:{site:0,sun:[42,-86]},low:{site:4,evening:true,sun:[17,-100]},front:{site:0,sun:[38,-20]},back:{site:0,sun:[28,150]},side:{site:3,sun:[34,-120]},cloud:{site:3,sun:[44,-60],share:.12},hall:{site:0,night:true,sun:[21,49]},
+ // For portraits: one large light from the side, as a photographer would wait for it.
+ soft:{site:3,sun:[34,-60],share:.75,fill:.42},gold:{site:4,evening:true,sun:[17,-100],share:.9,fill:.55},roof:{site:0,night:true,sun:[38,-50],fill:.38}}
 export type Shot={who:number,look:Look,t:number,light?:string,mount?:number,coat?:string,
  eye?:number[],to?:number[],fov?:number, // in the frame of the horse; without it the good shot of the report
  head?:number[], // or a portrait: bearing from the way she is turned in degrees, height over the eyes, metres, field of view, and where the eyes are in the picture
  pick?:[number,number],hide?:string,free?:boolean,plate?:{file:string,x:number,y?:number,h?:number,power?:number},away?:boolean,// away: she does not look into the lens
+ key?:[number,number],// where the light of a portrait stands, as in lights
  says?:number,open?:number,expose?:number,feel?:Record<string,number>,bare?:boolean,alone?:boolean}
 // Four metres from her, at the height of her eyes, a long lens: from her knees to the ears of the horse.
 export const good={eye:[4.05,1.55,-3.35],to:[1.02,1.42,-.36],fov:21}
@@ -41,17 +45,19 @@ export async function open(W:number,H:number){
  // A horse that stands square, its nose along X.
  s[19]=-1;s[43]=.8;s[3]=Math.PI/2;s[11]=1;[[-.71,-1],[.699,-1],[-.71,1],[.699,1]].forEach(([x,side],i)=>s.set([x,0,.167*side,0],48+4*i))
  const build=async(q:Shot)=>{
-  world=new T.Scene();const l=lights[q.light??'sun'],el=l.sun[0]*rad,az=l.sun[1]*rad,axis=new T.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)),mount=q.mount??0
+  world=new T.Scene();const l=lights[q.light??'sun'],fill=l.fill??1,[high,round]=q.key??l.sun,el=high*rad,az=round*rad,axis=new T.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)),mount=q.mount??0
   const c={mode:0,g:[],night:!!l.night,circuit:{site:l.site,mount,sand:true,...(l.evening?{hour:'evening'}:{})}} as unknown as Course
   const lamp=(colour:T.ColorRepresentation,power:number,dir:T.Vector3,cast=false)=>{const d=new T.DirectionalLight(colour,power);d.target.position.set(.6,1.1,-.3);d.position.copy(d.target.position).addScaledVector(dir,14);world.add(d,d.target)
    if(cast){d.castShadow=true;d.shadow.mapSize.setScalar(2048);Object.assign(d.shadow.camera,{left:-2.6,right:2.6,top:2.2,bottom:-2.2,near:.5,far:30});d.shadow.normalBias=.012;d.shadow.bias=-.00019}}
   let glow=1
   if(l.night){
-   const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1));for(const k of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,k[0]*k[1]<0&&k[0]>0?2.42:.9,new T.Vector3(50*k[0],19.3,57*k[1]).normalize(),k[0]>0&&k[1]<0)
-   world.userData.exposure=1.7;world.userData.ambient=.3;world.background=new T.Color(.006,.008,.014)
+   const env=athensLight(true);world.environment=env;world.environmentIntensity=fill;world.add(diffuseProbe(env,fill));
+   if(l.fill){lamp(0xfff1e0,3.1,axis,true);for(const k of [1,-1])lamp(0xdfe9ff,.75,new T.Vector3(-Math.cos(az+k*.5)*.86,.5,-Math.sin(az+k*.5)*.86).normalize())}
+   else for(const k of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,k[0]*k[1]<0&&k[0]>0?2.42:.9,new T.Vector3(50*k[0],19.3,57*k[1]).normalize(),k[0]>0&&k[1]<0)
+   world.userData.exposure=1.7;world.userData.ambient=.3*fill;world.background=new T.Color(.006,.008,.014)
   }else{
    await loadPlate(plateFor(c));const rig=rigFor(c),p=plate(c,axis)!,total=rig.sun*axis.y+rig.sky,env=skyProbe(p,rig,axis,{ground:[.40,.325,.235],total,stands:()=>.10})
-   world.environment=env;world.add(diffuseProbe(env,1));lamp(new T.Color(...rig.tint),rig.sun*(l.share??1),axis,true);world.userData.exposure=rig.exposure*(l.share?1.35:1);world.userData.ambient=rig.sky/Math.PI;glow=total
+   world.environment=env;world.environmentIntensity=fill;world.add(diffuseProbe(env,fill));lamp(new T.Color(...rig.tint),rig.sun*(l.share??1),axis,true);world.userData.exposure=rig.exposure*(l.share?1.35:1);world.userData.ambient=rig.sky/Math.PI*fill;glow=total
    const dome=new T.Mesh(new T.SphereGeometry(120,48,24),skyDome(p,axis,rig));dome.frustumCulled=false;world.add(dome)
   }
   const noise=document.createElement('canvas');noise.width=noise.height=512;const g=noise.getContext('2d')!,img=g.createImageData(512,512);let n=7;for(let i=0;i<512*512;i++){n=Math.imul(n,1664525)+1013904223|0;const v=205+((n>>>16)%51);img.data.set([v,v,v,255],4*i)}g.putImageData(img,0,0)
@@ -64,7 +70,7 @@ export async function open(W:number,H:number){
  }
  return async(q:Shot,frames=5)=>{
   if(q.who>2)await loadRider(q.who)
-  const next=[q.who,q.light,q.mount,q.coat,q.plate?.file].join();if(next!==key){await build(q);key=next}
+  const next=[q.who,q.light,q.key,q.mount,q.coat,q.plate?.file].join();if(next!==key){await build(q);key=next}
   const set=()=>{afoot(actor,q.look,q.t,{free:q.free,you:q.away?undefined:cam.position.clone(),says:q.says===undefined?undefined:{from:q.t-q.says,seconds:3}});s[0]=Math.round(q.t*120)+1200;actor.pose(s,s[0]/120);if(q.feel)actor.person.feel(q.feel);actor.root.updateMatrixWorld(true)}
   set();const v={...good,...q},eye=new T.Vector3(...actor.person.fit.face)
   if(q.head){
