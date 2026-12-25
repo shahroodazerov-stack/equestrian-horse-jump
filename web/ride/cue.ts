@@ -60,11 +60,15 @@ export class Eye{
 // From version 25 on the page says next to nothing: where to begin, and an aid the
 // rider has not found yet. An aid that has worked three times is known, and the page is
 // silent about it from then on. Everything else the horse says.
+// With every help on the canter is ridden for him, from version 30 on, and one thing is left: the leg in
+// the last strides before a fence that takes more than a canter. The page says it while it is worth something.
+export const bigger=1.12
+export const asksLeg=(s:ArrayLike<number>,g:{h:number,k?:number,l?:number})=>s[19]<0&&s[5]>=3&&(g.h>bigger||g.k===2)&&s[21]<21&&s[21]>2.4&&s[St.Impulsion]<.84
 export type Known={leg:number,hand:number,turn:number,gallop?:number,check?:number} // the last two across the country, from version 27 on
 export class Quiet{
  private was=0;private idle=0;private tick=0;private held=0;private wide=0;private round=0;private runs=0;private fast=false
  constructor(public known:Known){}
- ask(c:Course,s:Float32Array,next:number,help:Assists):Ask|'leg'|'hands'|'turn'|'check'{
+ ask(c:Course,s:Float32Array,next:number,help:Assists,big=false):Ask|'leg'|'hands'|'turn'|'check'{
   const dt=Math.min(.2,Math.max(0,(s[0]-this.tick)/120));this.tick=s[0]
   const leg=s[St.Leg]
   if(leg>.95&&this.was<=.95){if(s[St.Beat]>.55)this.known.leg++;this.idle=0}else this.idle+=dt
@@ -90,6 +94,7 @@ export class Quiet{
    if(s[5]===3&&far>75**2&&gallop<3)return 'gallop'
    if(this.fast&&hard&&far<48**2&&far>14**2&&check<3)return 'check'
   }else if(c.mode===2&&s[5]===3&&s[21]>18)return 'gallop'
+  if(help.takeOff&&big&&s[20]===next&&asksLeg(s,c.g[next]))return 'leg'
   if(!help.takeOff&&this.known.leg<3&&this.idle>1.4)return 'leg'
   if(!help.balance&&this.known.leg>=3&&this.known.hand<3&&s[11]<.68)return 'hands'
   return ''

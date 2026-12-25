@@ -1,10 +1,11 @@
 // The player's hands on keys or a controller, as the aids of a rider: from
 // version 25 on. Leg, left rein, right rein, weight. What the game rides for him
 // (content/ride-events.ts, Assists) is asked for more simply, with the same keys.
-// From version 26 on each leg is on its own, and as strong as its press is long.
+// From version 26 on each leg is on its own, and as strong as its press is long. From version 30 on
+// (`power`) the rider keeps his leg in the ring when the canter is ridden for him: a big fence needs it.
 import type {Assists} from '../../content/ride-events'
 import {empty,type Controls} from '../sim'
-export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean,test?:boolean}
+export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean,test?:boolean,power?:boolean}
 // What a controller gives beside its buttons: the sticks from -1 to 1 and how far
 // both triggers are pulled.
 export type Pad={x:number,y:number,left:number,right:number,legs?:[number,number]}
@@ -68,7 +69,7 @@ export class Body{
   if(at.own){
    // A nudge that he does not hear, because the hand is still closing or opening, is asked again.
    if(at.test&&!help.takeOff&&at.target<1&&weight>.5)c[5]|=1
-   const legs=on('jump',squeezes),press=pad.legs??[0,0],leg=(k:string,i:number)=>help.takeOff?0:Math.max(legs,on(k,squeezes),Math.ceil(8*press[i])/8)
+   const legs=on('jump',squeezes),press=pad.legs??[0,0],leg=(k:string,i:number)=>help.takeOff&&!at.power?0:Math.max(legs,on(k,squeezes),Math.ceil(8*press[i])/8)
    c.push(leg('latL',0),leg('latR',1))
    return c
   }

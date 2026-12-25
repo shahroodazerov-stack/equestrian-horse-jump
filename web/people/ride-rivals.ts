@@ -9,7 +9,7 @@ export type Rival={who:number,kit:Rider}
 const worn=(name:string,team:string,number:number,o:Partial<Rider>):Rider=>({name,team,number,skin:'1',hair:'brown',jacket:'#101f3d',collar:'#101f3d',piping:'none',pipe:'#8b9097',buttons:'dark',breeches:'#e2e0da',legwear:'plain',boot:'#151313',gloves:'#151313',helmet:'suede',shell:'#101013',panel:'#08080a',vest:'#1a1a1d',silk:'#101f3d',...o})
 const rivals:Readonly<Record<string,Rival>>={
  // The oldest jacket on the ground, perfectly brushed. A velvet cap as nobody buys any more, brown gloves.
- halvard:{who:3,kit:worn('Halvard Nesset','NOR',148,{skin:'0',hair:'fallow',jacket:'#0e1729',collar:'#0e1729',breeches:'#ddd8cb',gloves:'#4a2f1d',helmet:'velvet',shell:'#0c1322',panel:'#0c1322',vest:'#141c2c',silk:'#0e1729'})},
+ halvard:{who:3,kit:worn('Halvard Nesset','NOR',148,{skin:'0',hair:'fallow',jacket:'#0e1729',collar:'#0e1729',breeches:'#ddd8cb',gloves:'#2c1c13',helmet:'velvet',shell:'#0c1322',panel:'#0c1322',vest:'#141c2c',silk:'#0e1729'})},
  // Bought second-hand, and too wide. The yellow is the band round her plait.
  luana:{who:4,kit:worn('Luana Prates','BRA',222,{skin:'3.55',hair:'black',jacket:'#767b83',collar:'#565b63',breeches:'#e2e0da',shell:'#24262a',panel:'#0d0e10',vest:'#3f434a',silk:'#c39a3d'})},
  // Everything new and nothing loud.

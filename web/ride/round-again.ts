@@ -8,7 +8,7 @@ export const roomToTurn=3.2 // metres from the rail
 // Across the country, `field` is every fence there is: a galloping horse needs a wider bend and a
 // longer way to a narrow one, but not over the fence that comes before it. `moving`: he ran past
 // and is still cantering, so the first turn is no wheel on the spot.
-export function roundAgain([x,y]:P,{p,d:[dx,dy],num}:Fence,field?:readonly Fence[],moving=false):P[]{
+export function roundAgain([x,y]:P,{p,d:[dx,dy],num}:Fence,field?:readonly Fence[],moving=false,yaw?:number):P[]{
  const ring=!field,behind=(field??[]).filter(o=>o.num!==num).map(o=>[(p[0]-o.p[0])*dx+(p[1]-o.p[1])*dy,Math.abs((o.p[0]-p[0])*dy-(o.p[1]-p[1])*dx)]).filter(([far,side])=>far>0&&side<22).map(([far])=>far-13)
  const long=ring?17:Math.max(13,Math.min(27,...behind))
  const beside=(x-p[0])*dy-(y-p[1])*dx,side=ring?(p[0]*dy-p[1]*dx)>0?-1:1:beside<0?-1:1,nx=dy*side,ny=-dx*side,aside=ring?11:14,r=moving?8:1.9,path:P[]=[[x,y]]
@@ -18,8 +18,9 @@ export function roundAgain([x,y]:P,{p,d:[dx,dy],num}:Fence,field?:readonly Fence
  const back=(x-p[0])*dx+(y-p[1])*dy,run=Math.max(2,long+back)
  // `f` metres on towards the fence, `n` to the side.
  const add=(f:number,n:number)=>path.push(fit([x+f*dx+n*nx,y+f*dy+n*ny]))
- // Far from the fence, or beside it already, he rides straight to where he turns in.
- const room=moving?Math.max(0,2*r-Math.abs(beside)):aside,off=moving&&Math.hypot(x-p[0],y-p[1])>24
+ // Far from the fence, or beside it already, he rides straight to where he turns in, unless he still
+ // goes away from it (yaw): then the turn comes first.
+ const room=moving?Math.max(0,2*r-Math.abs(beside)):aside,off=moving&&Math.hypot(x-p[0],y-p[1])>24&&!(yaw!==undefined&&Math.sin(yaw)*dx+Math.cos(yaw)*dy>.2)
  if(!off){
   for(let i=1;i<=6;i++){const t=Math.PI*i/12;add(r*Math.sin(t),r*(1-Math.cos(t)))}
   if(!moving)for(let i=1;i<=14;i++)add(r,r+(aside-2*r)*i/14)

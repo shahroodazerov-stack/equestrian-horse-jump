@@ -2,11 +2,15 @@ import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
 import {sandOf} from './nature/arena-sand'
 import {floorAt,inside,sheet} from '../content/small'
+import type {Furrow} from './jump/stop'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
-export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number}
+// hard: how hard half a ton comes down on it behind a fence. push: how hard it went off over one.
+// furrows: hooves that slide while he stops in front of a fence, told with the next foot that comes down.
+// hard and push are 0 to 1, a metre is .4 and 1.60 m nearly all.
+export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number,furrows?:Furrow[]} // late: seconds that the picture sets this foot down after its tick
 const size=.4,extent=.19
 function dimensions(jumping:boolean,ring=floorAt()){
  const [w,l,offset]=jumping?[2*ring.half+2,ring.north+ring.south+2,(ring.north-ring.south)/2]:[40,80,30]
@@ -62,7 +66,7 @@ export function sandGrid(jumping=false,ring=floorAt()){
     if(!jumping)break
     if(off===undefined||off<=from)continue
    }
-   const {weight,travel}=pressure(tick-m.tick,!!m.landing,clip((m.speed-1)/5))
+   const {weight,travel}=pressure(tick-m.tick-120*(m.contact.late??0),!!m.landing,clip((m.speed-1)/5))
    const kick=jumping&&off!==undefined?smooth((tick-off)/9)*clip((m.speed-1.05)/6.6):0
    const scuff=kick*(m.limb%2?.52:1)
    const turn=scuff?clip(sin((releaseDir??m.dir)-m.dir)*1.7,-.45,.45):0
