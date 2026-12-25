@@ -109,6 +109,6 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
    if(canDraw()){discardDraw();picture(now,dt)}
    return lasts(p,floor(k))+b.parts.slice(at+1).reduce((n,q)=>n+lasts(q),0)
   },
-  leave(){if(closing())document.getElementById('wipe')?.remove();names.end();for(const l of lines)l.drop();lines=[];if(you)app.view.dropGhost()}
+  leave(){names.end();for(const l of lines)l.drop();lines=[];if(you)app.view.dropGhost()}
  }
 }
