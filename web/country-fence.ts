@@ -15,6 +15,7 @@ import {arch,reliefFrom} from './nature/fence-bodies'
 import {bodyOf,foliage,nameOf} from './nature/fence-list'
 import {drawProps,placeProp} from './nature/props'
 import {corner,ditch,lipLog,revet} from './nature/fence-ground'
+import {drawn} from './nature/fence-relief'
 import type {Into} from './venue/gather'
 import {Kit,L} from './wild-houses'
 const {sin,cos,PI,abs}=Math
@@ -34,6 +35,14 @@ export const loadCountry=()=>waiting??=Promise.all(names.flatMap(n=>[n,n+'-n']).
 })).then(()=>{},e=>{waiting=undefined;throw e})
 
 reliefFrom(()=>heights)
+// The carved log of a land, brought with it.
+const logs:Record<string,string>={autumn:'fox',bluegrass:'hound',shore:'seal',blossom:'koi',jungle:'caiman',heather:'salmon',alps:'trout'}
+const cut_=new Map<string,Promise<void>>()
+export function loadCarved(land:string){
+ const n=logs[land];if(!n)return
+ let going=cut_.get(n);if(!going)cut_.set(n,going=Promise.all([picture('country/carved-'+n,{srgb:true}),picture('country/carved-'+n+'-o')]).then(([a,b])=>drawn(n,a,b),()=>{cut_.delete(n)}))
+ return going
+}
 export type Skins=Record<Skin,T.MeshStandardMaterial>
 export function skins():Skins{
  const make=(name:Skin,rough:number,depth:number)=>{
@@ -87,10 +96,11 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
   // Scans among it: one more call, near by only.
   if(b.things.length){for(const t of b.things)placeProp(root,t.name,...t.at,t.turn,{size:t.size});drawProps(root,false,true)}
   if(b.k.p.length)mesh(root as T.Group,withSolid(b.k),dressed(skin)).name=name+'dress'
+  // The log under it throws the shadow already.
+  for(const [g,m] of b.own){const o=mesh(root as T.Group,g,m);o.name=name+'carving';o.castShadow=false}
  }
- if(low)made(node,true,true);else{
-  const lod=new T.LOD(),[a,z]=[new T.Group(),new T.Group()];lod.name='Fence '+g.num;made(a,false,true);made(z,true,false);lod.addLevel(a,0);lod.addLevel(z,lodNear,.06);z.visible=false;node.add(lod)
- }
+ // On Performance too: nothing on a course comes nearer to the lens, and all of them together are thirty thousand triangles.
+ const lod=new T.LOD(),[a,z]=[new T.Group(),new T.Group()];lod.name='Fence '+g.num;made(a,false,true);made(z,true,false);lod.addLevel(a,0);lod.addLevel(z,lodNear,.06);z.visible=false;node.add(lod)
  return pennants(node,g,low)
 }
 // Painted, woven, sewn and carved things share one material for all fences of a course.

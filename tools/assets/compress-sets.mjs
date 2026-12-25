@@ -38,6 +38,8 @@ export const sets={
  'footing/sand-groomed|sand-ridden':{up:1,repeat:1,how:'small'},
  'footing/sand-crumb':{repeat:1},
  'footing/.*-n':{up:1,repeat:1},
+ 'country/carved-.*-o':{up:1,loss:1},
+ 'country/carved-.*':{srgb:1,up:1,loss:2},
  'country/(?!stone).*-n':{up:1,repeat:1},
  'country/stone-n':{up:1,repeat:1,also:1},
  'country/.*':{srgb:1,up:1,repeat:1,how:'small'},
