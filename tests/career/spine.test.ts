@@ -102,8 +102,8 @@ for(const k of Object.keys(en).filter(k=>k.includes('end.')&&!/^fear\.water/.tes
 
 // --- Nine careers ------------------------------------------------------------------------
 const levels=['weak','fair','strong'] as const,heard=new Set<string>(),kinds=new Set<string>(),ids=new Set(threads.map(s=>s.id));let told=0,seasons=0,with_=0
-// One career in six has a horse that grows old in it. The thirteenth is one.
-for(const seed of [1,2,3,4,5,6,7,8,13]){
+// In one career of eight a horse grows old, and the sixteenth is one.
+for(const seed of [1,2,3,4,5,6,7,8,16]){
  const {memory:m,said}=telling({seed,level:levels[seed%3],seasons:8,forget:seed%2===0});for(const s of said)if(ids.has(s.told.scene))heard.add(s.told.scene)
  for(const c of chain(m)){kinds.add(c.run.kind);if(c.run.end)ok.ok(seasonOf(c.run.end.at)-seasonOf(c.run.from)<2);ok.ok(c.run.steps[0].key.startsWith('begin'))}
  const lines=new Map<string,string>()
