@@ -17,9 +17,8 @@ import {seenAt} from '../../web/view/flank'
 import {woods} from '../../web/wild'
 import {relief} from '../../web/wild-relief'
 const {hypot,sin,cos,atan2}=Math,only=process.argv[2]
-// How long he may be hidden, in seconds. A trunk that passes is a third of a second. The longest is a cherry tree whose
-// blossom hangs down to his own helmet over the way (1532, -764), and no lens finds a way round that.
-const most={Trackside:.55,Grandstand:.62,Follow:1.05} as Record<string,number>,steps:Record<string,number>={}
+// How long he may be hidden, in seconds. A trunk that passes is a third of a second.
+const most={Trackside:.50,Grandstand:.62,Follow:1.05} as Record<string,number>,steps:Record<string,number>={}
 const lenses=[['Trackside',3,1,1.25],['Grandstand',7,1.55,3.65],['Follow',0,0,0]] as const,longest:Record<string,number>={}
 for(const c of trails){
  if(only&&c.land!==only)continue

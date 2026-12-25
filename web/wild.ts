@@ -44,7 +44,7 @@ import {footpaths} from './nature/park'
 import {planOf} from './nature/moments'
 import {wayOf} from './nature/progress'
 import {dryFeet} from './nature/rooms-things'
-import {growRooms,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
+import {clearOf,growRooms,hangs,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {buildRooms} from './nature/rooms-build'
 import {loadBark} from './nature/roots'
 import {petals} from './nature/petals'
@@ -329,6 +329,11 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  }
  for(let j=dead.length-1;j>=0;j--)if(plan.some(p=>p.kind!=='scrub'&&Math.abs(p.x-dead[j].x)<1.5&&Math.abs(p.z+dead[j].v)<1.5))dead.splice(j,1)
  for(const g of gardens)if(!wet(g.x,g.v,2)){if(g.name)clear_(g.x,g.v,3.4);add(g.kind,g.x,g.v,g.h,.12,g.name,g.near)}
+ // No twig hangs into his face: a crown that comes lower than his helmet over the way turns another side to it, and a tree
+ // that has none is not planted. Of all eight woods three trees did, two cherries and an olive.
+ const clear=clearOf(r)
+ for(let k=plan.length-1;k>=0;k--){const t=plan[k];if(t.kind==='scrub'||!t.name||r.near(t.x,-t.z)>14)continue
+  let i=0;while(i<12&&hangs(r,clear,t.name,t.x,-t.z,t.h,1,t.yaw,3.4,1.4)){i++;t.yaw+=6.283/12}if(i>11)plan.splice(k,1)}
  return plan
 }
 

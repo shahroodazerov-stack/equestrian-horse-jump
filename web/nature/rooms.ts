@@ -227,12 +227,12 @@ export function sightsOf(c:Course):Sight[]{
 export const hides=(s:Sight,x:number,v:number,wide:number)=>{const a=s.gx-s.ex,b=s.gv-s.ev,l=a*a+b*b,t=l<.01?1:((x-s.ex)*a+(v-s.ev)*b)/l;if(t<-.05||t>1.04)return false;const px=s.ex+a*clip(t),pv=s.ev+b*clip(t);return Math.hypot(x-px,v-pv)<1.4+(s.half-1.4)*clip(t)+wide}
 // The lowest twigs of a built tree over the ways: true if one of them hangs where rider or lens come through.
 export const head=4.6
-export function hangs(r:Relief,clear:(x:number,v:number)=>number,name:string,x:number,v:number,h:number,wide:number,yaw:number){
+export function hangs(r:Relief,clear:(x:number,v:number)=>number,name:string,x:number,v:number,h:number,wide:number,yaw:number,up=head,side=4.6){
  const s=skirts[name.replace('!','')];if(!s)return false
- const k=h/s[0],y=r.height(x,v),far=clear(x,v);if(far>12*k*wide+4.5)return false
- for(let i=0;i<12;i++)for(let j=1;j<12;j++){const low=parseInt(s[2][12*i+j],36)*.25*k;if(low>=8.7*k||low>head+3)continue
-  const a=(i+.5)/12*6.283185-yaw,d=(j+.5)*k*wide;if(far-d>4.9)continue
-  const px=x+d*Math.cos(a),pv=v-d*Math.sin(a);if(clear(px,pv)<4.6&&y+low<r.height(px,pv)+head)return true}
+ const k=h/s[0],y=r.height(x,v),far=clear(x,v);if(far>12*k*wide+side)return false
+ for(let i=0;i<12;i++)for(let j=1;j<12;j++){const low=parseInt(s[2][12*i+j],36)*.25*k;if(low>=8.7*k||low>up+3)continue
+  const a=(i+.5)/12*6.283185-yaw,d=(j+.5)*k*wide;if(far-d>side+.3)continue
+  const px=x+d*Math.cos(a),pv=v-d*Math.sin(a);if(clear(px,pv)<side&&y+low<r.height(px,pv)+up)return true}
  return false
 }
 // Where the television finds a landmark (/arrival views: x and z of the lens, x and z of the thing): the wood has a
