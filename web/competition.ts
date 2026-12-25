@@ -3,7 +3,7 @@ import {raised} from '../content/classes'
 import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
 import {railAt} from './show'
-import {older,rated,strain,tested} from './career/riding'
+import {older,galloped,rated,strain,tested} from './career/riding'
 // The first riding that had rivals of its own in a championship. Those of 24 and later
 // ride like the best of a show.
 const begun=23
@@ -58,8 +58,9 @@ export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Sessi
  return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated,...(id==='dress'||id==='event'?{flat:tested}:{})}
 }
 // What this round is ridden on. The country moved with the ring when both got to 30: a
-// championship that was begun on 25 still gallops on the old one.
-export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode&&(s.v??0)<30?undefined:s.v)??older
+// championship that was begun on 25 still gallops on the old one, and every other one on the
+// riding of the single rides.
+export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode?(s.v??0)<30?undefined:galloped:s.v)??older
 // How tired the horse starts, in the words of that riding.
 export const tiredOf=(s:Session,c:Course)=>ridingOf(s,c)===older?s.fatigue:strain(s.fatigue)
 export const convert=(score:number)=>Math.round((100-score)*15)/10
@@ -88,7 +89,9 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
   return {status:1,score:riding===older?52+h*21+r()*10:49.1+h*27+r()*9,time:duration*(.94+r()*.14)}
  }
  const field=c.mode?undefined:others[riding]
- let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
+ // Across country every scripted rider is home inside the time since 30. The others were
+ // half of them late at the pace of before, and that was a lead for nothing.
+ let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():c.mode===2?riding>=30?9.35+.25*h+.8*r():8.84+.35*h+.92*r():5.48+.35*h+.92*r()))/100
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
   if(field){

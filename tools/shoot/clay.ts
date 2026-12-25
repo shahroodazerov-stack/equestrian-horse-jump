@@ -132,7 +132,7 @@ const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='be
 const poseAt=(t:number)=>{
  const {s,touch,prepared,turn,look,shoes,version}=frame(t)
  if(o.turn!==undefined)s[32]=o.turn;if(o.col!==undefined)s[13]=o.col;ride25(s);const at25=(v:number)=>aid===undefined?v:Math.max(v,since)
- if(live||told||feel||aid!==undefined||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:at25(live.rec.version),steps:held(tapped(live.rec.steps,s)),start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:at25(22)},s)
+ if(live||told||feel||aid!==undefined||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:at25(live.rec.version),steps:held(tapped(live.rec.steps,s)),start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:at25(22)},s,undefined,undefined,live?.lookAt().rider.head)
  if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm

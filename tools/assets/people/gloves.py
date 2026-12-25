@@ -14,6 +14,10 @@ STATES = ('flat', 'half', 'open', 'soft', 'hard')
 # Flexion in degrees at knuckle, middle and end joint: index, middle, ring, little finger.
 CURL = dict(flat=((9, 7, 5), (8, 6, 5), (9, 7, 5), (11, 8, 6)), half=((30, 40, 20), (28, 34, 18), (28, 34, 18), (30, 34, 18)),
             open=((56, 84, 40), (50, 66, 34), (44, 56, 30), (40, 50, 26)), soft=((66, 97, 46), (72, 97, 50), (74, 97, 52), (72, 92, 50)), hard=((74, 104, 58), (81, 104, 62), (84, 105, 64), (84, 101, 62)))
+# The thumb at the rein: its tip over the middle joint of the first finger, behind it and out of the palm (metres), where its
+# last part looks, and how far it is turned at the root (three ways) and bent at knuckle and end joint (radians).
+THUMB = dict(open=(.0222, .005, -.002, (-.40, .74, .50), (0, .1, 0, .28, .60)), soft=(.0202, .007, -.002, (-.48, .68, .50), (0, .1, 0, .36, .80)),
+             hard=(.0190, .008, -.002, (-.60, .62, .50), (0, .1, 0, .45, 1.)))
 # How far a straight finger turns towards its neighbour, and how much of it in a fist.
 CLOSE = (-1.5, -1., 9., 17.)
 BACK = (1.68, 1.55, 1.62, 1.75)                              # the true knuckle behind the middle joint, in parts of the bone of the base
@@ -83,6 +87,9 @@ class Hand:
         cuff = 1 - ramp(p[:, 1], -.030, .010); tip = np.max([1 - ramp(np.linalg.norm(p - self.joint[a, 3], axis=1), .004, .017) for a in range(5)], 0)
         slim = W[:, 2:].sum(1); slim = ramp(slim, .1, .9)
         p = p + n * (.0011 + .0019 * cuff + .0016 * slim + .0004 * tip)[:, None]
+        # A thumb is broad at the nail and round at its end. The smoothing above leaves a point.
+        k = self.joint[0]; d = unit(k[3] - k[2]); r = (p - k[2]) @ d / np.linalg.norm(k[3] - k[2]); n = normals(p, tri); n = n - np.outer(n @ d, d)
+        p = p + n * (np.interp(r, (.1, .45, .8, 1., 1.12, 1.25), (0, .0006, .0017, .0021, .0014, 0)) * ramp(W[:, 4], .15, .8))[:, None]
         # The hem lies straight across the wrist.
         self.p, self.f, self.uv, self.fu, self.A = p, tri, uv, tu, ring_of(len(p), tri)
         self.W = self.weights(W); self.first = np.full(len(p), -1); r = self.A.tocsr(); self.first = r.indices[r.indptr[:-1]]
@@ -122,15 +129,18 @@ class Hand:
             M = M @ about(R, k[q]); out.append(M)
         return out
 
-    def thumb(self, target, aim, start):
+    def thumb(self, target, aim, want):
+        """The three bones of the thumb, its tip on `target`, its last part along `aim`, the joints near `want`."""
         from scipy.optimize import least_squares
-        k = self.joint[0]; fl = unit(np.array([-.52, -.22, .82]))
+        k = self.joint[0]; fl = unit(np.array([-.52, -.22, .82])); want = np.array(want, float)
         def chain(x):
             M = about(axis([1, 0, 0], x[0]) @ axis([0, 1, 0], x[1]) @ axis([0, 0, 1], x[2]), k[0]); a = M @ about(axis(fl, x[3]), k[1]); return [M, a, a @ about(axis(fl, x[4]), k[2])]
         def miss(x):
             m = chain(x); T = m[2] @ np.append(k[3], 1); d = unit(m[2][:3, :3] @ (k[3] - k[2]))
-            return np.r_[(T[:3] - target) / .002, (d - aim) * 3., (x - start) * [1.1, 1.1, 1.5, 1.3, 1.3]]
-        r = least_squares(miss, start); return chain(r.x), r.x, (chain(r.x)[2] @ np.append(k[3], 1))[:3] - target
+            return np.r_[(T[:3] - target) / .002, (d - aim) * 1.5, (x - want) * [.35, .35, .5, 1.6, 1.6]]
+        # From three beginnings, because a thumb gets to one place in more than one way.
+        r = min((least_squares(miss, x) for x in (want, want * [0, 0, 0, 1, 1], want + [.3, 0, 0, 0, 0])), key=lambda r: r.cost); m = chain(r.x)
+        return m, r.x, (m[2] @ np.append(k[3], 1))[:3] - target
 
     def pose(self, state, curl=None, thumb=None):
         c = CURL[state] if curl is None else curl; close = dict(flat=.62, half=.8).get(state, 1.); turns = [self.finger(a, c[a - 1], close) for a in range(1, 5)]
@@ -138,10 +148,10 @@ class Hand:
         if state in ('flat', 'half'):
             g = .35 if state == 'flat' else .55; T = [about(axis([0, 0, 1], .20 * g) @ axis([1, 0, 0], .05), k[0, 0])]; fl = unit(np.array([-.52, -.22, .82])); T.append(T[0] @ about(axis(fl, .10 * g), k[0, 1])); T.append(T[1] @ about(axis(fl, .3 * g), k[0, 2])); off = 0
         else:
-            # The pad of the thumb lies on the first finger, the leather between them.
-            m, e = (turns[0][1] @ np.append(k[1, 1], 1))[:3], (turns[0][1] @ np.append(k[1, 2], 1))[:3]
-            u, t, r = dict(open=(.30, .0215, .28), soft=(.34, .0205, .34), hard=(.40, .0190, .50))[state]
-            T, x, off = self.thumb(m + (e - m) * u + np.array([t, .008, .004]), unit(np.array(dict(open=(-.10, .80, .55), soft=(-.16, .78, .55), hard=(-.26, .74, .52))[state])), np.array([.05, .10, .10, .15, r])); off = np.linalg.norm(off)
+            # The thumb is bent like a roof and presses the rein with its tip onto the first finger, a little
+            # behind the middle joint: it never lies along it and never looks over the front of the fist.
+            t, back, over, aim, want = THUMB[state]
+            m = (turns[0][1] @ np.append(k[1, 1], 1))[:3]; T, x, off = self.thumb(m + [t, -back, over], unit(np.array(aim, float)), want); off = np.linalg.norm(off)
         arm = np.linalg.inv(self.place @ self.frame()) @ self.arm @ self.frame(); mats = [np.eye(4), arm] + T + sum(turns, [])
         q = skin(self.p, self.W, mats)
         # Skin does not cave in where a bone turns: the bend is made on a smoothed hand and its form laid back on.

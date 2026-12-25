@@ -17,9 +17,10 @@ export function firstShow(c?:Career):{day:number}|undefined{
 }
 type Known=Pick<Disk,'best'|'rides'|'career'|'reins'>
 type Held=Pick<Settings,'help'|'cues'|'aids'>
-// Before the first ride of a career. True where the assists are other ones now.
-export function asNovice(disk:Known,cfg:Held):boolean{
- if(cfg.aids||cfg.help!==1||learned(disk.best,3)||firstShow(disk.career)?.day!==1)return false
+// Before the first ride of a career, and before the first one on his own reins against the clock.
+// True where the assists are other ones now.
+export function asNovice(disk:Known,cfg:Held,here=firstShow(disk.career)?.day===1):boolean{
+ if(!here||cfg.aids||cfg.help!==1||learned(disk.best,3))return false
  setAids(cfg,{...presetAids.novice,marks:cfg.cues?presetAids.novice.marks:0});return true
 }
 // What is lent to him for this one ride. Whoever has set something else himself keeps it.

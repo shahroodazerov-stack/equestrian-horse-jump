@@ -28,7 +28,7 @@ import {supported} from './riding-core'
 import {checkedRounds,type Past} from './ride/better'
 import {solidGround,type Tack,type Things} from './ride/core'
 import {checkedEvening,type Evening} from './evening'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
@@ -123,6 +123,7 @@ function validateRide(r:Ride){
  assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
  assert(r.things===undefined||Array.isArray(r.things)&&r.things.length<=640&&r.things.every(t=>Array.isArray(t)&&t.length===3&&finite(t[0],-100,100)&&finite(t[1],-100,100)&&t[2]>0&&finite(t[2],0,8)),'Invalid ring')
  assert(r.tack===undefined||validTack(r.tack),'Invalid tack')
+ assert(r.nature===undefined||r.nature===1&&r.version>=solidGround&&c.mode!==1,'Invalid nature')
  assert(r.version<26||Array.isArray(r.built)&&r.built.length===c.g.length&&c.g.every((g,i)=>{
   const b=r.built![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=15&&b.length%4===3&&int(b[0],1,4)&&int(b[1],0,4)&&b.slice(2).every(x=>finite(x,0,60)):!b.length)
  }),'Invalid poles')

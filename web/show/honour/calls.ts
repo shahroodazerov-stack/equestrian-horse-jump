@@ -54,3 +54,5 @@ export function shots(h:Honour,said:readonly Spoken[]):Cut[]{
  const cuts:Cut[]=[{shot:two[0],long:second},{shot:two[1],long:face-second},...face<bow?[{shot:'winner',long:2.4}] as const:[],{shot:'salute',long:face<bow?4.6:walk-bow}]
  return [...cuts,...rest]
 }
+// The closing salute of a championship: nobody is called from fourth place on.
+export const medal=(place:number,team:boolean):Call|undefined=>place>3?undefined:(team?['winnerTeam','secondTeam','thirdTeam'] as const:['winner','second','third'] as const)[place-1]

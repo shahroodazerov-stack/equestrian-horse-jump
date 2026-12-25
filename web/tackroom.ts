@@ -4,6 +4,7 @@
 import {say,tr} from '../content/text'
 import {options,dyes,breechDyes,turnouts,listOf,horseOf,riderOf,owns,priceOf,tag,plainName,longest,highest,type Horse,type Rider,type Yard} from '../content/wardrobe'
 import {coat,coats} from '../content/coats'
+import {horses} from '../content/horses'
 import {builds} from '../content/circuit'
 import {wardrobe,hang,change,lookOf} from './wardrobe'
 import {nations} from './flags'
@@ -133,7 +134,7 @@ function render(){
  typed();typed=()=>{}
  const on=(document.activeElement as HTMLElement|null)?.dataset,focus=on?.act?`[data-act="${on.act}"]`:on?.mix?`[data-mix="${on.mix}"]`:'',at=ui.querySelector('.fitting .body')?.scrollTop??0,{horse}=look()
  ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet"><header><h2>${horse.name}</h2><div class="kicker">${say(coat(horse.coat).label)}</div><span class="purse">${tr`Prize money`} <b>${money(host.disk().career?.cash??0)}</b></span></header>
- <div class="mounts" role="group" aria-label="${tr`Horse`}">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${i===came&&host.born?host.born.name:horseOf(wardrobe(),i).name}</button>`).join('')}</div>
+ <div class="mounts" role="group" aria-label="${tr`Horse`}">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${i===came&&host.born?host.born.name:horseOf(wardrobe(),i).name}</button>`).join('')}</div>${born()?'':`<p class="nature">${say(horses[mount].says)}</p>`}
  <p id="build">${say(builds[mount])}</p>
  <div class="tabs" role="group" aria-label="${tr`Part`}">${[...sections.map(s=>s[0]),tr`Turnouts`].map((n,i)=>btn('fit-tab-'+i,n,'tab'+(i===tab?' active':''))).join('')}</div>
  <div class="body click">${body()}</div><footer class="bar"><div class="actions">${foot()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></section></div>`

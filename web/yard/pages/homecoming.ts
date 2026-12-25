@@ -37,7 +37,7 @@ function open(){
  document.body.classList.add('in-nightyard','nightyard-dark');canvas.classList.add('away')
  app.audio.clear();hear=voices(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,true);steer??=input.steerCam;acts??=input.action
  // The big button of the pad leads him, and only the way back leaves the page.
- input.steerCam=()=>{};input.action=a=>{if(a==='confirm'&&input.device==='pad')return;acts!(a)}
+ input.steerCam=()=>{};input.action=a=>{if(a==='enter'&&input.device==='pad')return;acts!(a)}
  ui.innerHTML=`<div class="nightyard panel stage"><header><h1>${n!.horse.name}</h1><p class="when">${clock}</p></header><footer><p class="tells" role="status"></p><div class="bar"><div class="actions"><button data-act="back" data-first>${words.leave()}</button></div></div></footer></div>`
  watched();announce(n!.horse.name+', '+clock);if(app.byHand)land(id)
  later(60,()=>void build(mine))
@@ -100,7 +100,7 @@ function hint(on:boolean){const p=ui.querySelector<HTMLElement>('.nightyard .tel
 onScreen(id,{open:()=>{if(then)open()},frame(now,dt){
  if(!play||!set||!running)return
  const software=app.view.software;hands?.step(dt)
- {const pad=hands?.by==='pad'&&hands.hand.down||[...navigator.getGamepads?.()??[]].some(q=>q?.buttons.some(b=>b.pressed)),e=ui.querySelector('.nightyard');quiet=pad?0:showing?quiet+dt:quiet;e?.classList.toggle('used',showing&&quiet<rests);e?.classList.toggle('told',showing&&play.state.t>4)}
+ {const pad=hands?.by==='pad'&&hands.hand.down||[...navigator.getGamepads?.()??[]].some(q=>q?.buttons.some(b=>b.pressed)),e=ui.querySelector('.nightyard');quiet=pad?0:showing?quiet+dt:quiet;e?.classList.toggle('used',showing&&quiet<rests);e?.classList.toggle('watching',showing&&play.state.t>4)}
  if(left){hear?.bed('chew',1);hear?.bed('wind',.1);return}
  if(showing){
   const hand=hands?.hand??none,s=play.state;play.step(dt,hand,innerWidth,innerHeight)

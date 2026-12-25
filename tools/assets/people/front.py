@@ -94,6 +94,62 @@ def close(b, top):
     return edge, old
 
 
+def tight(x, d):
+    """The cord that is drawn over a profile: how far it lies above it."""
+    k = [0]
+    for i in range(1, len(x)):
+        while len(k) > 1 and (d[k[-1]] - d[k[-2]]) * (x[i] - x[k[-1]]) < (d[i] - d[k[-1]]) * (x[k[-1]] - x[k[-2]]):
+            k.pop()
+        k.append(i)
+    return np.interp(x, x[k], d[k]) - d
+
+
+def ease(o, b):
+    """A sleeve is a tube that hangs from the shoulder. The simulated one lay on every muscle of the arm. It gets a
+    finger's breadth of room, and from the shoulder to the elbow and on to the cuff it runs straight."""
+    from scipy.interpolate import RegularGridInterpolator
+    from scipy.ndimage import gaussian_filter, gaussian_filter1d
+    p = b['p'].copy(); fit = o.F.fit; long = fit['upper'] + fit['fore']; down = (b['c'][:, 1] - .2) * .8; ts = np.arange(-.01, long + .0001, .01); A = 24; az = np.linspace(-np.pi, np.pi, A, endpoint=False)
+    for S in 'LR':
+        mine = b['w'][:, [K[n + S] for n in ('Arm', 'Elbow', 'Fore', 'Twist')]].sum(1); at = np.where((mine > .35) & (down > -.02))[0]; t, x = down[at], p[at]
+        line = np.array([x[np.abs(t - s) < .012].mean(0) for s in ts]); line = gaussian_filter1d(line, 1.5, axis=0, mode='nearest'); T = unit(np.gradient(line, axis=0)); ax = unit(np.cross(T, [0, 0, 1.])); ay = np.cross(T, ax)
+        of = lambda a: np.stack([np.interp(t, ts, a[:, k]) for k in range(3)], 1); r = x - of(line); X, Y = unit(of(ax)), unit(of(ay)); a, R = np.arctan2((r * Y).sum(1), (r * X).sum(1)), np.hypot((r * X).sum(1), (r * Y).sum(1))
+        # How wide the tube is all round and all along, gaps filled from what lies near.
+        w = np.exp(-((t[:, None] - ts[None]) / .008) ** 2); v = np.exp(-(np.angle(np.exp(1j * (a[:, None] - az[None]))) / .20) ** 2); n = w.T @ v; G = (w.T @ (v * R[:, None]) + 1e-4 * .04) / (n + 1e-4)
+        go = np.zeros_like(G); e = np.argmin(np.abs(ts - fit['upper'])); top = np.argmin(np.abs(ts - .02)); end = len(ts) - 4
+        for k in range(A):
+            go[top:e + 1, k] = tight(ts[top:e + 1], G[top:e + 1, k]); go[e:end, k] = tight(ts[e:end], G[e:end, k])
+        ramp = lambda u, lo, hi: (lambda q: q * q * (3 - 2 * q))(np.clip((u - lo) / (hi - lo), 0, 1))
+        go = np.minimum(.85 * go, .014) + .0052 * ramp(ts, .03, .10)[:, None]; go *= (ramp(ts, .0, .05) * (1 - ramp(ts, long - .10, long - .045)))[:, None]; go = gaussian_filter(np.hstack([go] * 3), 1.2, mode='nearest')[:, A:2 * A]
+        by = RegularGridInterpolator((ts, np.r_[az, np.pi]), np.hstack([go, go[:, :1]]), bounds_error=False, fill_value=0)(np.stack([np.clip(t, ts[0], ts[-1]), a], 1))
+        # In the crook of the elbow the cloth is pushed together, and beside the chest there is no room.
+        crook = np.exp(-((t - fit['upper']) / .045) ** 2); way = unit(X * np.cos(a)[:, None] + Y * np.sin(a)[:, None]); into = np.clip(-way[:, 2] * (1 if S == 'R' else -1) * np.sign(fit['elbowR'][2]), 0, 1) * (1 - ramp(t, .10, .22))
+        by = by * (1 - .55 * crook) * (1 - .8 * into) * ramp(mine[at], .35, .95); p[at] += way * by[:, None]; print('sleeve', S, 'wider by', (by.mean() * 1000).round(1), 'to', (by.max() * 1000).round(1), 'mm')
+    b['p'] = p; b['n'] = normals(p, b['f'])
+
+
+def span(o, b):
+    """Worsted with canvas behind it hangs from the breast and spans over the hollow below it. The simulated cloth
+    lies in that hollow like a diving suit. Moves the front forward there and returns by how much, for every point."""
+    from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator, RegularGridInterpolator
+    from scipy.ndimage import gaussian_filter
+    r, p = b['r'], b['p']; at = (r[:, 0] > .02) & (np.abs(r[:, 2]) < .19) & (r[:, 1] > .0) & (r[:, 1] < .50)
+    ys, zs = np.arange(.06, .4401, .01), np.arange(-.16, .1601, .01); Y, Z = np.meshgrid(ys, zs, indexing='ij'); a = -o.F.fit['pitch']; ahead = np.array([np.cos(a), -np.sin(a), 0]); up = np.array([np.sin(a), np.cos(a), 0])
+    g = LinearNDInterpolator(r[at][:, 1:], p[at])(Y, Z); g = np.where(np.isnan(g), NearestNDInterpolator(r[at][:, 1:], p[at])(Y, Z), g); g = gaussian_filter(g, (1.3, 1.3, 0), mode='nearest'); D, H, W = g @ ahead, g @ up, g[..., 2]
+    go = np.zeros_like(D); low = np.argmin(np.abs(ys - .10))
+    for j in range(len(zs)):                                # from the breast down to the narrowest place of the waist
+        go[low:, j] = .9 * tight(H[low:, j], D[low:, j])
+    mid = np.abs(zs) < .125
+    for i in range(low, len(ys)):                           # and from one side of the breast to the other
+        go[i, mid] += .7 * tight(W[i, mid], (D + go)[i, mid])
+    # Canvas doesn't follow a small round place either: it takes the edge off the breast itself. Nothing is drawn below the coat.
+    wide = gaussian_filter(np.pad(D + go, 9, mode='edge'), (3.2, 2.6))[9:-9, 9:-9] - D; edge = np.clip((ys - .09) / .05, 0, 1)[:, None] * np.clip((.43 - ys) / .05, 0, 1)[:, None] * np.clip((.145 - np.abs(zs)) / .04, 0, 1)[None]; go += edge * np.clip(wide - go, -.006, .010) * .8
+    go = gaussian_filter(np.pad(go, 6), 1.1)[6:-6, 6:-6]; read = lambda G: RegularGridInterpolator((ys, zs), G, bounds_error=False, fill_value=0)(r[:, 1:])
+    m = np.clip((r[:, 0] - .02) / .05, 0, 1); m = m * m * (3 - 2 * m); by = read(go) * m
+    # Where it spans it has less of the creases that it had in the hollow.
+    flat = np.clip(by / .008, 0, 1) * .7; crease = np.where(by > 1e-5, p @ ahead - read(D), 0); b['p'] = p + ahead * (by - flat * np.clip(crease, -.012, .012))[:, None]; b['n'] = normals(b['p'], b['f']); print('the front spans by', (by.max() * 1000).round(1), 'mm'); return by
+
+
 def lapels(o, b, edge, top, wide):
     from scipy.interpolate import LinearNDInterpolator
     r, p, W = b['r'], b['p'], b['w']; R = r[edge]; cut = np.argmin(np.where(R[:, 0] < .03, 9, 0) + R[:, 1]); half = np.argmin(R[:, 0]); first, second = np.arange(0, half), np.arange(len(R) - 1, half, -1)
@@ -111,7 +167,7 @@ def lapels(o, b, edge, top, wide):
     cloth = Surface(p, b['f']); gorge = top + o.CLOSED - .050; S, U = 44, 17; s = np.linspace(0, 1, S)[:, None]; u = np.linspace(0, 1, U)[None]
     for side, branch in ((1, first), (-1, second)):
         y_ = R[(np.abs(R[:, 2]) < .03) & (R[:, 0] > .05), 1].min() - .002; y0 = y_ + (gorge + .013 - y_) * s ** 1.05; k = branch[np.argsort(R[branch, 1], kind='stable')]; k = k[R[k, 0] > .02]; b_ = k
-        rim = np.interp(y0, R[k, 1], side * R[k, 2]); start = -.013 * side; t = np.clip((y0 - y0[0]) / .030, 0, 1)
+        o.low = y_; rim = np.interp(y0, R[k, 1], side * R[k, 2]); start = -.013 * side; t = np.clip((y0 - y0[0]) / .030, 0, 1)
         zin = np.where(y0 < y0[0] + .030, start + (np.interp(y0[0] + .030, R[k, 1], side * R[k, 2]) - start) * t, rim); zin = np.minimum(zin, np.maximum(rim, start)) if side > 0 else zin
         zin = soft(zin, 3.2); wide_ = wide * (s ** .86) * (1 + .10 * np.sin(np.pi * s)) + .0004
         z = side * (zin + wide_ * u); y = y0 - .016 * u * s ** 2 - .006 * u * (1 - s) * s
@@ -149,9 +205,11 @@ def lapels(o, b, edge, top, wide):
         col = np.stack([np.clip(ed / .1, 0, 1), 0 * ws, np.ones_like(ws), np.full_like(ws, .5)], -1).reshape(-1, 4)
         o.add('wool', q, g, w_.reshape(len(q), -1), np.stack([s[row] * long + 0 * ws, ws], -1).reshape(-1, 2), r_.reshape(-1, 3), col)
         # Between the roll line and the edge of the coat, low in the opening, the cloth below shows. It closes the gap.
-        h = np.linspace(0, 1, 14)[:, None] ** .8 * .034; y = y_ - .003 + h; k0 = np.interp(y, y0[:, 0], zin[:, 0]); k1 = np.interp(y, R[b_, 1], side * R[b_, 2]); v = np.linspace(-.25, 1.25, 9)[None]; gap = np.maximum(k1 - k0, .0)
-        z = side * (k0 + .002 + (gap + .004) * v); a = at(np.stack([y + 0 * v, z], -1).reshape(-1, 2)); q = a[:, 1:4]; g = grid(14, 9)
-        c, m, *_ = cloth.near(q); m = soft(m.reshape(14, 9, 3), 2.).reshape(-1, 3); sink = .0024 + .0095 * np.maximum(np.clip((v - .55) / .45, 0, 1), np.clip(1 - h / .010, 0, 1)); q = q - unit(m) * sink.reshape(-1, 1)
+        y = y_ - .022 + np.linspace(0, 1, 18)[:, None] * .051; h = np.maximum(y - y_ + .005, 0); k0 = np.interp(y, y0[:, 0], zin[:, 0]); k1 = np.maximum(np.interp(y, R[b_, 1], side * R[b_, 2]), [[(side * R[b_, 2])[R[b_, 1] <= max(a, R[b_, 1].min()) + .003].max()] for a in y[:, 0]]); v = np.r_[np.linspace(-.25, 1.25, 9), 1.8, 2.4][None]; gap = np.maximum(k1 - k0, .0)
+        z = side * (k0 + .002 + (gap + .004) * v); a = at(np.stack([y + 0 * v, z], -1).reshape(-1, 2)); q = a[:, 1:4]; g = grid(18, 11)
+        c, m, *_ = cloth.near(q); m = soft(m.reshape(18, 11, 3), 2.).reshape(-1, 3); up_ = np.clip((h - .008) / .006, 0, 1); beyond = (.002 - gap + (gap + .004) * v)
+        # In the lower corner nothing lies over it: there it is as high as the coat, and dips under its edge.
+        sink = .0006 + up_ * (.0018 + .0095 * np.clip((v - .55) / .45, 0, 1)) + (1 - up_) * np.maximum(.9 * np.clip(beyond + .0005, 0, .0032), .5 * np.clip(y_ + .002 - y, 0, .0056)); q = q - unit(m) * sink.reshape(-1, 1)
         if (np.cross(q[g[:, 1]] - q[g[:, 0]], q[g[:, 2]] - q[g[:, 0]]) @ m.mean(0)).sum() < 0:
             g = g[:, ::-1]
         o.add('wool', q, g, a[:, 4:], np.stack([(y + 0 * v).ravel(), z.ravel()], -1), np.stack([a[:, 0], (y + 0 * v).ravel(), z.ravel()], -1), np.tile([.99, 0, 1, .5], (len(q), 1)))
@@ -159,7 +217,7 @@ def lapels(o, b, edge, top, wide):
 
 def front(o):
     wool = o.parts['wool']; b = wool[0]; top = o.F.fit['front'][1]; before = Surface(b['p'], b['f'])
-    b['c'] = b['c'].copy(); edge, old = close(b, top); go = b['p'] - old
+    b['c'] = b['c'].copy(); edge, old = close(b, top); by = span(o, b); ease(o, b); go = b['p'] - old
     # What is sewn on goes along with the cloth: buttons, flag, pockets.
     now = Surface(b['p'], b['f'])
     for q in o.parts['button']:                             # a button stays round
@@ -182,10 +240,10 @@ def front(o):
     from scipy.spatial import cKDTree
     n = len(wool); lapels(o, b, edge, top, .056 if o.female else .064)
     # Under the lapels the raw edge sinks a little and has no stitches: nothing of it may come through.
-    r = b['r']; rim = edge[r[edge, 0] > .045]; d = cKDTree(r[rim]).query(r)[0]; t = np.clip(1.25 - d / .016, 0, 1); b['p'] = b['p'] - b['n'] * (.0034 * t * t * (3 - 2 * t))[:, None]; b['n'] = normals(b['p'], b['f'])
+    r = b['r']; rim = edge[r[edge, 0] > .045]; d = cKDTree(r[rim]).query(r)[0]; t = np.clip(1.25 - d / .016, 0, 1) * np.clip((r[:, 1] - r[rim, 1].min() - .004) / .010, 0, 1); b['p'] = b['p'] - b['n'] * (.0034 * t * t * (3 - 2 * t))[:, None]; b['n'] = normals(b['p'], b['f'])
     b['c'][(d < .03) & (r[:, 0] > .03), 0] = .99
     # The slit was dark inside. Now that it is closed the front sees the sky like the cloth beside it.
-    was = b['c'][:, 2].copy(); o.crook = (); o.shade([b]); r = b['r']; m = np.clip((.10 - np.abs(r[:, 2])) / .03, 0, 1) * np.clip((r[:, 0] - .03) / .03, 0, 1) * np.clip((r[:, 1] - top + .20) / .03, 0, 1); b['c'][:, 2] = was + (b['c'][:, 2] - was) * m
+    was = b['c'][:, 2].copy(); o.crook = (); o.shade([b]); r = b['r']; m = np.clip((.10 - np.abs(r[:, 2])) / .03, 0, 1) * np.clip((r[:, 0] - .03) / .03, 0, 1) * np.clip((r[:, 1] - top + .20) / .03, 0, 1); m = np.maximum(m, np.clip(by / .006, 0, 1)); b['c'][:, 2] = was + (b['c'][:, 2] - was) * m
     return wool[n:]
 
 
@@ -193,6 +251,11 @@ def stand(o):
     """The collar of the jacket for work at home. It closes the opening of the coat: a yoke from the edge
     of the coat up to the neck, and a collar that stands round it, over that of the shirt."""
     from scipy.spatial import cKDTree
+    # Under the buttoned coat the shirt lies deeper. When the rider folds it came out beside the top button.
+    for q in o.parts['linen']:
+        if not q['r'].any():                                # the cuffs have no place in the pattern and stay as they are
+            continue
+        t = np.clip((o.low + .026 - q['r'][:, 1]) / .016, 0, 1); q['p'] = q['p'] - q['n'] * (.0065 * t * t * (3 - 2 * t))[:, None]
     b = o.parts['wool'][0]; r, p, W = b['r'], b['p'], b['w']; cloth = Surface(p, b['f']); shirt, band = sorted(o.parts['linen'], key=lambda q: -len(q['p']))[:2]
     foot = np.array(o.F.fit['neck']); axis = unit(np.subtract(o.F.fit['skull'], foot)); K_ = 96
     Q = band['p'].reshape(-1, K_, 3); QR = band['r'].reshape(-1, K_, 3); QW = band['w'].reshape(-1, K_, W.shape[1]); mid = Q[2].mean(0)
@@ -218,14 +281,15 @@ def stand(o):
     # The coat ends below the yoke. The last channel says how near the edge a point is, up to .2, and
     # home-jacket.ts cuts there. A show coat does not mind it.
     near = cKDTree(p[way]).query(p)[0]; gone = near < .0165; b['c'][:, 3] = .2 * np.clip(1 - near / .035, 0, 1)
-    # From the coat, 20 mm outside its edge, over the edge and up to the neck.
+    # From the coat, 31 mm outside its edge, over the edge and up to the neck.
     # It walks there over the cloth in small steps, because the shoulder is round.
     walk, x, go = [E], E, out
-    for _ in range(12):
+    for _ in range(16):
         c, n, *_ = cloth.near(x + go * .002); c = .7 * c + .3 * ring(c, 2); go = unit(c - x); go = unit(ring(go, 2)); walk.append(c); x = c
     def lay(d, lift):
         k = d / .002; j = int(k); c, n, _, i, w = cloth.near(walk[j] * (1 - k + j) + walk[j + 1] * (k - j)); return c + unit(ring(n, 3)) * lift, cloth.mix(r, i, w), cloth.mix(W, i, w)
-    low = [lay(.0236, -.0008), lay(.0229, .0012), lay(.0212, .0016)]
+    # It begins flush with the cloth and lies on it for as long as there is cloth, so no edge crosses the chest.
+    low = [lay(*q) for q in ((.0310, .0000), (.0275, .0003), (.0240, .0005), (.0212, .0006), (.0186, .0006), (.0160, .0007))]; flush = len(low)
     radial = Q[3] - mid; radial = unit(radial - (radial @ axis)[:, None] * axis); base = Q[1] + radial * .0045 - axis * .001
     # Behind and beside the neck the coat reaches higher than the foot of the shirt's collar. There this one begins higher too.
     sill = (E - mid) @ axis; sill = np.max([np.roll(sill, k) for k in range(-4, 5)], 0); sill = ring(sill[:, None], 24)[:, 0] + .0050
@@ -233,7 +297,7 @@ def stand(o):
     seat = [base] + [Q[k] + radial * off + axis * up for k, off, up in ((1, .0045, -.001), (2, .0047, .0), (3, .0050, .001), (4, .0056, .003), (5, .0064, .006))]
     h = np.stack([(q - mid) @ axis for q in seat]); h = np.maximum.accumulate(h + np.arange(6)[:, None] * 1e-6, 0); k = np.arange(6)[:, None]; to = sill + .0012 * k; to = np.minimum(.5 * (h + to + np.sqrt((to - h) ** 2 + 4e-6)), h[5] - (5 - k) * .0008)
     seat = np.stack([[[np.interp(to[i, j], h[:, j], [q[j, x] for q in seat]) for x in range(3)] for j in range(K_)] for i in range(6)]); base = seat[0]
-    M = 17; t = np.linspace(0, 1, M + 2)[1:-1]; rows = list(low); a, ar, aw = low[-1]
+    M = 14; t = np.linspace(0, 1, M + 2)[1:-1]; rows = list(low); a, ar, aw = low[-1]
     blend = lambda A, B, k: A * (1 - k) + B * k
     for k in t:
         q = k * k * (3 - 2 * k); rows.append((blend(a, base, k), blend(ar, QR[1], k), blend(aw, QW[1], q)))
@@ -241,7 +305,7 @@ def stand(o):
     rows += [(seat[k], QR[k], QW[k]) for k in range(1, 6)]
     for row, off, up in ((6, .0062, .0072), (7, .0046, .0076), (8, .0034, .0062), (9, .0030, .001), (3, .0030, .000)):
         rows.append((Q[row] + radial * off + axis * up, QR[row], QW[row]))
-    P, R_, W_ = (np.stack([q[j] for q in rows]) for j in range(3)); fixed = np.zeros(len(P), bool); fixed[:3] = True; fixed[first:] = True; whole = Surface(p, b['f'][~gone[b['f']].all(1)]); free = np.where(~fixed)[0]
+    P, R_, W_ = (np.stack([q[j] for q in rows]) for j in range(3)); fixed = np.zeros(len(P), bool); fixed[:flush] = True; fixed[first:] = True; whole = Surface(p, b['f'][~gone[b['f']].all(1)]); free = np.where(~fixed)[0]
     def lap(X):
         Y = np.zeros_like(X); Y[1:-1] = .25 * (X[2:] + X[:-2]) + .25 * (np.roll(X, 1, 1) + np.roll(X, -1, 1))[1:-1] - X[1:-1]; return Y
     # The yoke is taut like a skin between the coat and the foot of the collar, and rests on the coat where it meets it.
@@ -250,24 +314,26 @@ def stand(o):
     for i in range(600):
         Y = .42 * (P[2:] + P[:-2]) + .08 * (np.roll(P, 1, 1) + np.roll(P, -1, 1))[1:-1]; P[free] = Y[free - 1]
         if i % 20 == 19:
-            P[free] = rest(P[free], .0016)
-    # Its seam at the foot of the collar is a little round.
-    bend = np.arange(first - 4, first + 2)
-    for i in range(24):
-        P[bend] -= .42 * lap(lap(P))[bend]
-    P[free] = rest(P[free], .0013)
+            P[free] = rest(P[free], .0009)
+    # Its seam at the foot of the collar is a little round, and it leaves the coat in one line.
+    for bend, times in ((np.arange(first - 4, first + 2), 24), (np.arange(flush, flush + 7), 60)):
+        for i in range(times):
+            P[bend] -= .42 * lap(lap(P))[bend]
+    P[free] = rest(P[free], .0008)
     for i in range(6):
         P[free] += .5 * lap(P)[free]
     n = len(P); P, R_, W_ = (np.concatenate([a, a[:, :1]], 1) for a in (P, R_, W_)); L = np.vstack([np.zeros((1, K_ + 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1), axis=0)]); L = np.repeat(L.mean(1)[:, None], K_ + 1, 1)
-    top = L[first + 5]; ed = np.minimum(np.abs(L - L[1]), np.where(np.arange(n)[:, None] < first + 6, np.abs(top - L), 0)); g = grid(n, K_ + 1); q = P.reshape(-1, 3); m = np.cross(q[g[:, 1]] - q[g[:, 0]], q[g[:, 2]] - q[g[:, 0]]); mask = g[:, 0] // (K_ + 1) < first + 4
+    top = L[first + 5]; ed = np.where(np.arange(n)[:, None] < first + 6, np.abs(top - L), 0); g = grid(n, K_ + 1); q = P.reshape(-1, 3); m = np.cross(q[g[:, 1]] - q[g[:, 0]], q[g[:, 2]] - q[g[:, 0]]); mask = g[:, 0] // (K_ + 1) < first + 4
     if (m[mask] * (q[g[mask]].mean(1) - mid)).sum() < 0:
         g = g[:, ::-1]
     N = normals(q, g).reshape(n, K_ + 1, 3); N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
-    U = np.repeat((np.arange(K_ + 1) / K_ * .42)[None], n, 0)
-    o.parts['stand'] = []; o.add('stand', q, g, W_.reshape(len(q), -1), np.stack([U, L], -1).reshape(-1, 2), R_.reshape(-1, 3), np.stack([np.clip(ed / .1, 0, 1), 0 * U + .2, 0 * U + 1, 0 * U], -1).reshape(-1, 4), n=N.reshape(-1, 3))
+    # Where it lies on the coat it takes the light like the coat.
+    like = np.clip((flush + 5 - np.arange(n)) / 6, 0, 1)[:, None, None]; like = like * like * (3 - 2 * like); N = unit(N * (1 - like) + like * cloth.near(q)[1].reshape(n, K_ + 1, 3))
+    U = np.repeat((np.arange(K_ + 1) / K_ * .42)[None], n, 0)                                # the last channel is 1 on the collar and 0 on the yoke
+    o.parts['stand'] = []; o.add('stand', q, g, W_.reshape(len(q), -1), np.stack([U, L], -1).reshape(-1, 2), R_.reshape(-1, 3), np.stack([np.clip(ed / .1, 0, 1), 0 * U + .2, 0 * U + 1, 0 * U + (np.arange(n) >= first)[:, None]], -1).reshape(-1, 4), n=N.reshape(-1, 3))
     # At home nobody wears the collar, the lapels and the shirt it covers: they throw no shade on it.
-    away = {k: o.parts[k] for k in ('collar', 'linen', 'tails', 'vest')}; wool = o.parts['wool']; o.parts.update({k: [] for k in away}); o.parts['wool'] = [q for q in wool if q['c'][:, 3].max() < .25]
+    away = {k: o.parts[k] for k in ('collar', 'linen', 'tails', 'vest', 'badge')}; wool = o.parts['wool']; o.parts.update({k: [] for k in away}); o.parts['wool'] = [q for q in wool if q['c'][:, 3].max() < .25]
     was = wool[0]['c'][:, 2].copy(); o.crook = (); o.shade(o.parts['stand'] + [b])
-    # Under the collar of the show coat the cloth was dark. Without that collar one sees it.
-    d = cKDTree(p[way]).query(p)[0]; t = np.clip((.075 - d) / .02, 0, 1) * (W[:, [i for i in range(W.shape[1]) if i in SLEEVE]].sum(1) < .5); b['c'][:, 2] = was + np.maximum(b['c'][:, 2] * .9 - was, 0) * t; q_ = o.parts['stand'][0]['c']; q_[:, 2] = .3 + .7 * q_[:, 2]; o.parts.update(away); o.parts['wool'] = wool
+    # Under the collar of the show coat and under the flag the cloth was dark. Without them one sees it.
+    d = cKDTree(p[way]).query(p)[0]; t = np.clip((.075 - d) / .02, 0, 1) * (W[:, [i for i in range(W.shape[1]) if i in SLEEVE]].sum(1) < .5); flag = cKDTree(np.vstack([q['p'] for q in away['badge']])).query(p)[0]; t = np.maximum(t, np.clip((.030 - flag) / .012, 0, 1)); b['c'][:, 2] = was + np.maximum(b['c'][:, 2] * .9 - was, 0) * t; q_ = o.parts['stand'][0]['c']; q_[:, 2] = .3 + .7 * q_[:, 2]; _, _, _, i, w = cloth.near(P[0]); q_[:, 2] = (q_[:, 2].reshape(n, -1) * (1 - like[..., 0]) + like[..., 0] * cloth.mix(b['c'][:, 2:3], i, w)[None, :, 0]).ravel(); o.parts.update(away); o.parts['wool'] = wool
     return []

@@ -73,8 +73,10 @@ export function gained(now:{score:number,time:number},best:{score:number,time:nu
  if(!f&&t<-.004)return tr`${(-t).toFixed(2)} s faster than your best`
  return tr`Your best ${shown}`
 }
-// Five around you, the leader's end first. At the ends of the list the window
-// stands still and you move in it.
+// The leader always stands at the top, because he is the one the commentators name and the one
+// to beat. As long as you are among the first five those are the lines, and behind that you
+// stand between your neighbours with the leader over them.
 export function boardOf(rows:Row[],lines=5){
- const at=rows.findIndex(r=>r.you),from=Math.max(0,Math.min(at-2,rows.length-lines)),shown=rows.slice(from,from+lines);return {shown,mine:at-from}
+ const at=rows.findIndex(r=>r.you);if(at<lines)return {shown:rows.slice(0,lines),mine:at}
+ const from=Math.max(1,Math.min(at-2,rows.length-lines+1)),shown=[rows[0],...rows.slice(from,from+lines-1)];return {shown,mine:at-from+1}
 }

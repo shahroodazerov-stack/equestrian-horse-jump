@@ -7,7 +7,7 @@ import {Happens} from '../../content/ride-events'
 import {entries,rideAs,sheetOf,table,type Kept,type Who} from '../../tools/career/country'
 import * as K from '../../web/career'
 import {classes,courseOf,off,standings,toTheTime,waited,waiting,type Row} from '../../web/contest'
-import {galloped,older,versionOf} from '../../web/career/riding'
+import {byTheClock,galloped,older,versionOf} from '../../web/career/riding'
 import {today} from '../../web/career/showday'
 import {desk} from '../../web/career/desk'
 import {blank} from '../../web/career/facts'
@@ -43,6 +43,11 @@ const disk=(c:K.Career)=>checked(JSON.parse(JSON.stringify({...fresh(),career:c}
  // One that was begun on 27 ends on it, by the rule of today.
  const last=begun(ride);last.state!.visit!.live!.v=27;const kept=disk(last);ok.equal(today(kept)!.version,27,'Begun on 27, finished on 27');const at_=K.ticket(kept)!.course.limit;ok.equal(K.ridden(kept,{status:1,score:0,time:at_-1,tired:.1})!.rows.find(q=>!q.id)!.r[0][3],1)
  const none=begun(ride);delete none.state!.visit!.live!.v;ok.equal(today(disk(none))!.version,older,'Older still, without a number')
+}
+for(const v of [byTheClock,30]){
+ // Begun on a riding that is finished by now: ridden to its end on it, and still against the clock.
+ const c=begun(ride);c.state!.visit!.live!.v=v;const had=disk(c);ok.equal(today(had)!.version,v)
+ const limit=K.ticket(had)!.course.limit,got=K.ridden(had,{status:1,score:0,time:limit-5,tired:.1,waited:true})!;ok.deepEqual(got.rows.find(q=>!q.id)!.r[0],[waiting,limit-5,0,5],'Begun on '+v)
 }
 {
  const c=begun(combined);ok.equal(K.ticket(c)!.course.mode,1);ok.equal(today(c)!.version,older,'Dressage stays where it is');ok.equal(K.ridden(c,{status:1,score:70,time:300,tired:.05})!.again,true)

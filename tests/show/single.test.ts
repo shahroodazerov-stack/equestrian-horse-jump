@@ -9,8 +9,9 @@ import {en} from '../../web/show/lines/en'
 import {read} from '../../web/show/moments'
 import {stops} from '../../content/circuit'
 import {again,klass} from './rides'
+const counts=/[Cc]lear rounds|\b\w+ clear( so far|, (and|so))|clears/
 
-let rounds=0,led=0
+let rounds=0,led=0,counted=0
 for(const site of stops.keys())for(const r of klass(site,site%2+1,2,site+5)){
  const s=fromSingle(r.c,r.horse,{name:'Shahrad Test',team:'CAN',horse:'Thalia'},field(r.c,r.horse,1),'only')!
  const reader=read(again(r),empty),end=reader.moments.find(m=>m.kind==='finish'||m.kind==='out')!,said=comment(en,r.c,s,site*7+rounds,reader.moments,undefined,9,8).said,where=`${r.c.name}, ${rounds}`
@@ -28,6 +29,9 @@ for(const site of stops.keys())for(const r of klass(site,site%2+1,2,site+5)){
    if(/holds on to win|had to sit there/.test(q.text))assert.ok(place>1,q.text)
   }
  }
+ // On a board of names and times everybody is clear, and nobody counts them.
+ for(const q of comment(en,r.c,{...s,timed:true},site*7+rounds,reader.moments,undefined,9,8).said)assert.ok(!counts.test(q.text),q.text)
+ if(said.some(q=>counts.test(q.text)))counted++
  rounds++
 }
-assert.ok(rounds>=20&&led>0);console.log('single classes ok,',rounds,'rounds,',led,'won')
+assert.ok(rounds>=20&&led>0&&counted>0);console.log('single classes ok,',rounds,'rounds,',led,'won')
