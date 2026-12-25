@@ -169,17 +169,17 @@ const sheetFragment=`${common}${tail}${heavens}
   float soft=max(.045,fwidth(h)*1.2),body=smoothstep(need-soft,need+soft,h);
   float edge=1.-smoothstep(need,need+.20,h);
   // White: at the foot, at the rim, in the thick seams, and more with every hole that opens.
-  float white=clamp(.10+.34*smoothstep(.03,.35,t)+.42*edge*smoothstep(.02,.1,t)+.50*smoothstep(.45,.95,fine*.7+.45*cloud)+.30*smoothstep(.16,.0,b)+.26*smoothstep(.75,1.,b)*smoothstep(.2,.05,t)-.40*smoothstep(.65,.25,h),0.,1.);
+  float white=clamp(.03+.27*smoothstep(.03,.35,t)+.42*edge*smoothstep(.02,.1,t)+.50*smoothstep(.45,.95,fine*.7+.45*cloud)+.30*smoothstep(.16,.0,b)+.26*smoothstep(.75,1.,b)*smoothstep(.2,.05,t)-.52*smoothstep(.72,.28,h),0.,1.);
   vec3 n=normalize(n_);vec2 bump=vec2(dFdx(h),dFdy(h));n=normalize(n+.9*(texture2D(laceMap,q*2.3).rgb-.45)*vec3(1.,.5,1.));if(dot(n,eye)>0.)n=-n;
   float c=max(.03,-dot(n,eye)),f=.02+.98*pow(1.-c,5.);vec3 r=reflect(eye,n);
   vec3 sky=r.y>0.?heavens(r):mix(air,tint*.10,smoothstep(0.,-.5,r.y));
   float on=ahead(eye);// Thick places keep the light for themselves: grey-blue in their own shade, bright where the sun is.
   float thick=smoothstep(.35,1.05,h);vec3 lit=(key*open_*(.12+.46*max(0.,dot(n,sun))+.36*max(0.,-dot(n,sun))*(1.-.35*thick)+.46*on*(1.-.5*thick)+.10*grain)+shade()*(.80+.20*n.y))*.3183;
-  vec3 foam=mix(vec3(.84,.85,.86),tint,.08)*lit*(.72+.42*fine);
+  vec3 foam=mix(vec3(.80,.84,.88),tint,.08)*lit*(.60+.50*fine);
   // Between the seams one sees through it, a little darker and in the colour of this water.
   float film=(1.-white)*(.07+.22*smoothstep(.3,.8,h))*(.4+.6*of_.z);
   float shine=pow(max(0.,dot(n,normalize(sun-eye))),90.)*6.;
-  float cover=clamp(white*.90+film,0.,1.)*body;
+  float cover=clamp(white*.84+film,0.,1.)*body;
   vec3 col=(foam*white*.90+tint*lit*.34*film)*body+body*(sky*(f+.05)*(1.-.6*white)+key*open_*shine*.10*(1.-.6*white));
   float fade=smoothstep(.45,1.5,far)*smoothstep(-.01,.05,of_.x)*smoothstep(-.02,.05,behind()-(gl_FragCoord.w>0.?1./gl_FragCoord.w:0.))*(1.-smoothstep(.66,1.02,t))*smoothstep(0.,.02,t);
   col*=fade;cover*=fade;if(cover+max(col.g,0.)<.004)discard;
@@ -196,7 +196,7 @@ const dropVertex=`${common}
   if(id>=upto[SLOTS-1]){
    // The last few hit the lens that follows him. Only at the sides and low, the way ahead stays free.
    float j=id-upto[SLOTS-1];vec4 r=h4(vec2(j+.5,pane.y*613.)),q=h4(vec2(j+31.7,pane.y*379.));float age=pane.z-.40-.24*r.w;if(age<0.||pane.x<=0.)return;
-   float R=(.015+.034*q.y*q.y)*min(1.,.4+age*14.),fall_=age*(.01+.20*q.x*q.x);
+   float R=(.011+.026*q.y*q.y)*min(1.,.4+age*14.),fall_=age*(.01+.20*q.x*q.x);
    vec2 c=vec2((mod(j,2.)*2.-1.)*(.56+.40*r.x),-.90+1.25*r.y-fall_);
    on_=vec2(position.x,position.y*2.-1.);gl_Position=vec4(c+on_*2.*R*vec2(frame.y/frame.x,1.+1.5*fall_),0.,1.);
    tell_=vec4(pane.x*(1.-smoothstep(.95+.3*q.z,1.2+.3*q.z,pane.z)),R*frame.y,r.z,3.);far_=.01;open_=openAt(cameraPosition.xz);return;
@@ -247,18 +247,19 @@ const dropVertex=`${common}
   open_=openAt(P.xz);ahead_=ahead(normalize(P-cameraPosition));
  }`
 const dropFragment=`${common}${tail}
- uniform sampler2D laceMap;varying vec2 on_;varying vec4 tell_;varying float far_,open_,ahead_;varying vec2 up_;
+ uniform sampler2D laceMap,feed;varying vec2 on_;varying vec4 tell_;varying float far_,open_,ahead_;varying vec2 up_;
  void main(){
   if(tell_.w>2.5){
-   // Far out of focus and turned over: the sky stands at its foot, the water at its top.
-   float R=length(on_*vec2(1.+.10*sin(on_.y*3.+tell_.z*6.),1.)),a=tell_.x*smoothstep(1.,.72,R);if(a<.01)discard;
-   float up=on_.y+.25*on_.x*(tell_.z-.5);vec3 low_=tint*(key*open_*.05+shade()*.20)*.3183,col=mix(air*1.08,low_+air*.16,smoothstep(-.42,.38,up));
-   col=mix(col,low_,.55*smoothstep(.62,.95,R)*smoothstep(-.5,.4,up))+key*open_*.05*smoothstep(.34,.0,length(on_-vec2(.22,-.46)));a*=.50+.34*smoothstep(.35,.9,R);gl_FragColor=vec4(col*a,a);return;
+   // A lens of its own, far out of focus: the last picture turned over in it, soft at its edge.
+   float turn=atan(on_.y,on_.x),R=length(on_)*(1.+.13*sin(turn*2.+tell_.z*6.)+.08*sin(turn*3.+tell_.z*17.)),a=tell_.x*smoothstep(1.,.45,R)*.80;if(a<.01)discard;
+   vec2 c=gl_FragCoord.xy/frame-on_*tell_.y/frame,q=c-on_*vec2(.16,.26)*(1.+.5*R*R);vec3 col=vec3(0.);
+   for(int k=0;k<6;k++){float w=float(k)*1.047;col+=textureLod(feed,clamp(q+vec2(cos(w),sin(w))*vec2(.018,.032)*(1.+mod(float(k),2.)),.01,.99),0.).rgb/6.;}
+   col*=mix(1.10,.74,smoothstep(.35,.95,R));gl_FragColor=vec4(col*a,a);return;
   }
   if(tell_.w>1.5){
    // A ring: the slope that looks to the sky is bright, the one behind it dark. First it is a small white crown.
-   float R=length(on_),ring=smoothstep(.72,.88,R)*smoothstep(1.,.92,R)+.45*smoothstep(.34,.48,R)*smoothstep(.62,.52,R),side=on_.y/max(R,.01),young=smoothstep(.07,.0,tell_.z)*(1.-R);
-   float a=tell_.x*(ring*.30+young*.9)*smoothstep(-.10,.02,behind()-far_);if(a<.01)discard;
+   float R=length(on_),side=on_.y/max(R,.01),ring=smoothstep(.70,.88,R)*smoothstep(1.,.90,R)*(.35+.65*side*side),young=smoothstep(.07,.0,tell_.z)*(1.-R);
+   float a=tell_.x*(ring*.22+young*.8)*smoothstep(-.10,.02,behind()-far_);if(a<.01)discard;
    vec3 col=mix(air*mix(.25,1.05,step(0.,side)*.6+.4*side*side),vec3(.8)*(key*open_*.6+shade())*.3183,max(young,.18));gl_FragColor=vec4(col*a,a);return;
   }
   float d=tell_.w>.5?on_.x*on_.x*mix(1.,2.6,abs(texture2D(laceMap,vec2(tell_.z*7.,on_.y*.05+tell_.z)).r))+pow(abs(on_.y),4.):dot(on_*vec2(1.,1.),on_)*.5+.5*on_.x*on_.x+.5*pow(abs(on_.y),5.);
@@ -307,7 +308,7 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
  const four=()=>Array.from({length:slots},()=>new T.Vector4(0,0,0,-1))
  const shared={castA:{value:four()},castB:{value:four()},castC:{value:four()},castD:{value:four()},upto:{value:new Float32Array(slots)},mists:{value:new Float32Array(slots)},
   sun:u.sun,key:{value:new T.Vector3()},air:u.air,fill:u.fill,haze:u.haze,box:u.box,chart:u.chart,laceMap:u.laceMap,plate:u.plate,azimuth:u.azimuth,bias:u.bias,gain:u.gain,gust:{value:new T.Vector2()},
-  tint:{value:new T.Vector3(tint.r,tint.g,tint.b)},shutter:{value:1/260},depthMap:{value:null as T.Texture|null},frame:{value:new T.Vector2(1,1)},clipZ:{value:new T.Vector4()},pane:{value:new T.Vector4()},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)}}
+  tint:{value:new T.Vector3(tint.r,tint.g,tint.b)},shutter:{value:1/260},depthMap:{value:null as T.Texture|null},frame:{value:new T.Vector2(1,1)},clipZ:{value:new T.Vector4()},pane:{value:new T.Vector4()},feed:{value:null as T.Texture|null},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)}}
  const make=(name:string,vertexShader:string,fragmentShader:string)=>new T.ShaderMaterial({name,vertexShader,fragmentShader,uniforms:shared,defines:{...(river.defines?.SKY!==undefined?{SKY:''}:{}),...(low?{PLAIN:''}:{})},transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,
   // The alpha of the picture says where the pair is. Water leaves it alone.
   blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})
@@ -325,7 +326,7 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
   falling:()=>!drawn||live||!!inner?.falling(),
   draw(r,eye,to,depth,lens:Lens){
    // Whoever wants a calm picture has no water on the lens.
-   if(lens.calm)shared.pane.value.x=0
+   shared.feed.value=(scene.userData.feed as T.Texture|undefined)??null;if(lens.calm||!shared.feed.value)shared.pane.value.x=0
    if(live||!drawn){
     const e=eye.projectionMatrix.elements
     if(!drawn)for(const o of all)count(o,1)
