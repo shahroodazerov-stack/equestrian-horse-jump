@@ -111,6 +111,10 @@ The ring goes on behind the page of the result: `linger` in `web/audio.ts` keeps
 
 `node tools/tests.mjs sound/evening`
 
+## Slow motion
+
+A fence that is shown again slows down, and the sound slows down with it (`web/sound/slow.ts`): the same feet, the same pole and the same breath, each with its picture, deeper by the root of the pace and a little duller, never below what a small loudspeaker plays. This holds for the replay page, for the deciding fence after the finish, for the two horses side by side and for the pictures behind the result (`web/show/replay/hear.ts`). When a fence comes back by itself the stand is silent about it, because it has had its say. Faster than life nothing is heard.
+
 ## The balance of a whole round
 
 Measured over a minute of a round in Paris with `tools/sound/round.mjs`, whole and bus by bus, as the median of 400 ms in LUFS: hooves and ground −22, leather, bit and breath −27, the hall −32 between its reactions and −26 to −11 in them, the voices −15. Leg and rein lay nearly as high as the hooves in every stride, and a full hall 13 dB under them, which sounds empty. The whole stands at −17.

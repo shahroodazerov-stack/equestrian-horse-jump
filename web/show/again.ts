@@ -12,7 +12,6 @@ import {shows} from '../nature/run-of'
 import {PoseBuffer} from '../pose'
 import {coreOf} from '../riding-core'
 import {Run} from '../run'
-import {empty} from '../sim'
 import {el} from '../ui'
 import type {Ride} from '../vault'
 import {canDraw,discardDraw} from '../app/preview'
@@ -25,6 +24,7 @@ import {atGate,type AtGate} from './finish/at-gate'
 import {measure} from './replay/against'
 import {decisive,type Decisive} from './replay/decisive'
 import {through} from './replay/film'
+import * as hear from './replay/hear'
 import {Lines} from './replay/lines'
 import {taken} from './replay/live'
 import {brisk,ends,lasts,speedAt,starts,type Mark} from './replay/pace'
@@ -68,7 +68,7 @@ function start(){
  const {ride:r,own,d,film}=q,run=q.run=new Run(coreOf(r.version),r.c,r.horse,r.help,r.fatigue,r.start,r)
  // What was kept of the round while it was ridden: a state every two seconds, and every pole.
  run.snaps=own.snaps.slice(0,Math.floor(r.ticks/240)+1);(run as {rails:Run['rails']}).rails=own.rails
- run.seek(q.from);shows(run,run.s,motion.display)
+ run.seek(q.from);hear.hush();shows(run,run.s,motion.display)
  // The way to the fence is over before anybody has seen it from behind.
  const list=analysis(film,d,true);q.list=list.filter((c,i)=>c.shot?.eye&&(list[i+1]?.from??1e9)>q!.from+60)
  q.carry=0;q.on=true;q.cut=undefined;held=-1e9;motion.reset()
@@ -93,10 +93,10 @@ export function frame(now:number,dt:number,next:()=>void){
  if(p?.two){const left=p.two.frame(now,dt);if(left!==undefined)ending(p,left,next);return}
  const run=p?.run;if(!p||!run)return
  const s=run.s
- p.carry+=Math.min(dt,.1)*120*speedAt(p.marks,s[0])
- for(;p.carry>=1&&s[0]<p.to;p.carry--){if(p.carry<2)motion.previous.set(s);run.step(empty())}
- ending(p,lasts(p.marks,s[0],p.to),next)
- if(!canDraw())return
+ const pace=speedAt(p.marks,s[0]);p.carry+=Math.min(dt,.1)*120*pace
+ for(;p.carry>=1&&s[0]<p.to;p.carry--){if(p.carry<2)motion.previous.set(s);hear.step(run)}
+ hear.sound(run,pace)
+ ending(p,lasts(p.marks,s[0],p.to),next) if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,p.carry,run.rec.version),cut=cutAt(p.list!,s[0])
  if(cut!==p.cut){p.cut=cut;held=-1e9;app.view.reset()}
@@ -109,7 +109,7 @@ export function frame(now:number,dt:number,next:()=>void){
  lines.draw(eye,at[0],cut.shot!.name,innerHeight*.034)
 }
 // What belongs to the replay goes away.
-function shut(p:Scene){p.two?.leave();if(p.on)lines.end()}
+function shut(p:Scene){p.two?.leave();if(p.on){lines.end();hear.hush()}}
 export function stop(){
  if(q&&bars())document.getElementById('wipe')?.remove()
  if(q){if(q.there!=='seen')shut(q);q.gate?.drop()}

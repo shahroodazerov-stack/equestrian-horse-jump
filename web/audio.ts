@@ -8,6 +8,7 @@ import {RideEvent} from './sim'
 import {fieldAudio} from './fieldAudio'
 import {Impacts,RideClock,Hit} from './impacts'
 import {voice,rate} from './voices'
+import {SlowClock,slowed} from './sound/slow'
 import type {Settings} from './controls'
 import {Packs} from './sound/pack'
 import {Takes,mix} from './sound/takes'
@@ -146,6 +147,7 @@ export class ArenaAudio{
  private course?:Course
  private parting?:{at:number,seed:number,o:Farewell}
  private clock=new RideClock(true)
+ private slow=new SlowClock();private was=1
  private room?:Course
  private detach?:()=>void
  private closeRoom(){this.walls?.close();this.walls=undefined;this.detach?.();this.detach=undefined;this.room=undefined}
@@ -290,12 +292,14 @@ export class ArenaAudio{
  // Every hit of a list at its own time. The buffers come first: computing one can
  // take long enough for the clock to move on. The game asks its clock for the
  // times, the renderer of whole rounds knows them beforehand.
- schedule(list:Hit[],when:()=>number[]){
-  const a=this.a!,all=list.map(h=>this.parts(a,h)),times=when()
+ // `pace` is below 1 in slow motion.
+ schedule(list:Hit[],when:()=>number[],pace=1){
+  const a=this.a!,all=list.map(h=>this.tape(this.parts(a,h),pace)),times=when()
   list.forEach((h,i)=>{const bus=busOf(h.kind);this.sound(a,all[i],times[i],this.channels[bus],bus)})
  }
- respond(list:Answer[],when:()=>number[]){
-  const all=list.map(x=>chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l))),times=when()
+ private tape(list:Part[],pace:number):Part[]{return pace<1?list.map(p=>({...p,h:slowed(p.h,pace),after:p.after/pace})):list}
+ respond(list:Answer[],when:()=>number[],pace=1){
+  const all=list.map(x=>this.tape(chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l)),pace)),times=when()
   all.forEach((parts,i)=>this.sound(this.a!,parts,times[i],this.stand!,'space'))
   for(const [i,x] of list.entries())if((x.kind==='cheer'||x.kind==='stir')&&this.course){
    const o=new Ovation(this.a!,this.stand!,this.packs)
@@ -315,13 +319,14 @@ export class ArenaAudio{
   if(this.fx)this.detach=reflections(this.a!,this.send!,this.fx,c)
   this.send!.gain.setTargetAtTime(1,this.a!.currentTime,.04)
  }
- flush(tick:number,c:Course){
+ flush(tick:number,c:Course,pace=1){
   // Taken out first: should a sound card refuse one of them, the next frame does not try it again.
   const a=this.a,list=this.impacts.hits.splice(0),crowd=this.impacts.answers.list.splice(0)
   if(!a||a.state!=='running')return
   this.enter(c)
-  if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
-  if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
+  if(pace!==this.was){if(pace===1)this.clock.reset();else if(this.was===1)this.slow.reset();this.was=pace}
+  if(list.length)this.schedule(list,()=>pace<1?this.slow.times(list,tick,a.currentTime,pace):this.clock.times(list,tick,a.currentTime),pace)
+  if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120/pace)),pace)
  }
  // The clock of the sound card while it runs.
  get now(){return this.a?.state==='running'?this.a.currentTime:undefined}
