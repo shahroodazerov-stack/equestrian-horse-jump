@@ -612,7 +612,10 @@ void launch(int i,float off,float align,float will,int why){
  a=idea(g,s.speed,under);
  // Off the spot he reaches out or rocks back, as far as his scope goes.
  const float scope=.6f+.8f*w.t.scope;
- a.out=mix(a.out,s.speed,.7f*ease(0,1,off/scope))-s.speed*.07f*ease(0,-.9f,off);
+ // Too close he sits down and goes up instead of ahead, as well as his balance lets him. Who has
+ // brought it about with his own reins has a horse in front of him that does more with it.
+ const float poised=ease(.55f,.85f,s.balance),his=helps(1)?0:poised;
+ a.out=mix(a.out,s.speed,.7f*ease(0,1,off/scope))-s.speed*(tune.rocks*(.6f+.6f*poised)+.04f*his)*ease(0,-.9f,off);
  const float tuck=tune.foldCare*(own-.5f)-tune.foldTipped*sq(1-s.balance)-.05f*(1-s.tank);
  // Who is full and in balance folds his legs over a high fence, an empty horse hangs them.
  const float folds=tune.foldFull*(.3f+.7f*clamp(g.h-.85f))*(.75f*(s.imp-.62f)+.25f*(s.balance-.75f));
@@ -630,7 +633,7 @@ void launch(int i,float off,float align,float will,int why){
   // He knows the usual jump well and judges the unusual one only in part.
   const float plain=needs(a,i,s.dist-off,align,air),real=needs(a,i,s.dist,align,air);
   // Far below his limit he has the time and the power to improvise.
-  const float read=mix(tune.readLow,tune.readHigh,w.t.scope),spare=ease(1.f,.74f,plain/max(.1f,can));
+  const float read=mix(tune.readLow,tune.readHigh,w.t.scope)+tune.readOwn*his,spare=ease(1.f,.74f,plain/max(.1f,can));
   need=max(least,plain+(read+(1-read)*tune.readSpare*spare)*(real-plain));
   a.up=softmin(need,can,.3f);
   // A careful horse finds a little more when the rider got it wrong. Not twice.

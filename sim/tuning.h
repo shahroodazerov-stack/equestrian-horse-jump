@@ -98,6 +98,8 @@ X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre")
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .085f, "share", "he gives up more speed for height") \
 X(save,         .22f,  "m/s",   "a careful horse saves you from bigger mistakes") \
+X(rocks,        .24f,  "share", "too close to a fence he sits down more and loses more pace") \
+X(readOwn,      .30f,  "share", "a horse in balance on his rider's own reins makes up more of a wrong distance") \
 X(readSpare,    1.f,   "share", "a fence far below his limit forgives a bad distance more") \
 /* Legs */ \
 X(foldFore,     .57f,  "m",     "the forefeet come up higher over every fence") \
@@ -130,7 +132,7 @@ X(poiseCarried, .24f,  "share", "he carries himself on a hind leg that steps und
 X(leftFree,     .035f, "m",     "a rider a little behind costs nothing") \
 X(leftFar,      .22f,  "m",     "being left behind counts later") \
 X(landKeeps,    .80f,  "share", "who goes with him lands on a canter that goes on as it was") \
-X(eyeError,     .33f,  "m",     "the full help misses by more") \
+X(eyeError,     .20f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .70f,  "m",     "he goes from farther off before he adds a stride") \
 X(askPull,      .85f,  "cost",  "the aid makes him leave out a stride more readily") \
