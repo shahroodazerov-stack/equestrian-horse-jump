@@ -52,13 +52,17 @@ export const mostly=(l:Legs)=>(['soon','late','held'] as const).reduce((a,b)=>l[
 export class Word{
  private from=0;private phase=0;private rate=1;private row=0;private kind?:Miss;private said=-9
  look(s:Float32Array,steps:Ride['steps']):Miss|undefined{
-  const last=steps.at(-1),on=pressed(last?.input),t=s[0]/120
-  if(on&&!this.from){this.from=last!.tick;this.rate=s[10];this.phase=((s[7]-s[10]*(s[0]-last!.tick)/120)%1+1)%1}
+  const last=steps.at(-1)
+  // Behind the finish nothing is written down any more, and a leg may still be on.
+  if(!last){this.from=0;return}
+  const on=pressed(last.input),t=s[0]/120
+  if(on&&!this.from){this.from=last.tick;this.rate=s[10];this.phase=((s[7]-s[10]*(s[0]-last.tick)/120)%1+1)%1}
   if(!on&&this.from){
-   const held=(last!.tick-this.from)/120,miss=missOf(s[St.Beat],beside(this.phase,this.rate,held),held);this.from=0
+   const held=(last.tick-this.from)/120,miss=missOf(s[St.Beat],beside(this.phase,this.rate,held),held);this.from=0
    if(s[6]>=3&&s[19]<0){
     this.row=miss&&miss===this.kind?this.row+1:miss?1:0;this.kind=miss
-    if(this.row>1)this.said=t;else if(!miss)this.said=-9
+    // Another mistake than the last one: the old word goes, and the new one needs its second time.
+    this.said=this.row>1?t:-9
    }
   }
   if(this.from&&s[0]-this.from>stays*120){this.kind='held';this.row=2;this.said=t}
