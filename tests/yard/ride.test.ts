@@ -44,7 +44,7 @@ for(const c of [...[0,3,7].flatMap(i=>coursesAt(i)),...trails])for(const g of c.
 }
 // --- Afraid of one fence ------------------------------------------------------------------------------
 {
- const c=raised(coursesAt(3)[0],130),w=c.g.findIndex(g=>g.k===2),l=lifeFor(horse(3),5,at),r=record(l),dry={...c,g:c.g.map(g=>g.k===2?{...g,k:1,h:1.1,l:0}:g)}
+ const c=raised(coursesAt(1)[0],130),w=c.g.findIndex(g=>g.k===2),l=lifeFor(horse(3),5,at),r=record(l),dry={...c,g:c.g.map(g=>g.k===2?{...g,k:1,h:1.1,l:0}:g)}
  l.fears=['bag','farrier','lorry'];l.likes=['apple','rain','roll'];l.memory=[]
  const stop=round(c,0,.04,{seed:4,error:.3,stops:i=>i===w}),q=reportOf(stop);assert.deepEqual(q.stops,['water']);assert.ok(q.over.includes('water')&&q.over.includes('line')&&q.done&&q.faults>=4)
  let m=ridden(l,q,at);assert.ok(m.trust<l.trust);assert.ok(feeling(m,'water',at)<=-15);assert.equal(m.diary.at(-1)![1],'stopped')
