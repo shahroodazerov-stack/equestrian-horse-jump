@@ -112,7 +112,7 @@ function outside(){
 }
 function seat(){
  // The press that takes the reins does nothing else: A would be a squeeze as well, and he walked on at once.
- input.steps.length=0;input.queue=0
+ input.clear()
  first.waiting=false;shown();app.cam=0;app.view.reset();app.lastView=0;html=''
 }
 export function leaveFirst(){

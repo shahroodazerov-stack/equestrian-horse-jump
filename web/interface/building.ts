@@ -2,7 +2,6 @@
 // draws with it before it is there stops the whole screen. So a new scene is drawn only when all
 // its shaders are, and a wait that one notices says what it is and how far it has come.
 import {tr} from '../../content/text'
-import {app,canvas} from '../app/state'
 import {share} from '../view/warm'
 import type {WebGLRenderer} from 'three'
 let sign:HTMLElement|undefined,since=0,gone=0
@@ -19,6 +18,8 @@ export function built(){clearTimeout(gone);sign?.remove();sign=undefined;since=0
 // says so: in front of a photograph nobody waits. A driver that is still not ready after five
 // minutes never will be, and then the picture is tried as it is.
 export async function linkedAll(r:WebGLRenderer,most=300000){
+ // The stage of the yard is also made without a page around it, by tests and tools.
+ const {app,canvas}=await import('../app/state')
  const page=app.screen,from=performance.now();let spoke=false
  while(share(r)<1&&performance.now()-from<most){
   if(app.screen===page&&canvas.classList.contains('away')){spoke=true;building(share(r))}else if(spoke){spoke=false;built()}
