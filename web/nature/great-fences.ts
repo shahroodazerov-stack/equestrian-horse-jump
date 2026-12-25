@@ -52,7 +52,22 @@ const lion=(s:Site,d:number)=>{
  // What is left of the parapet runs back to the bank.
  for(let i=0;i<4;i++)s.put(6.9+i*.95,-.55-.10*i*i,.09*i,k=>{const h=1.45-.22*i;k.box(0,h/2-.7,0,.97,h+1.4,.72,L.rubble,S,0,.92);k.box(0,h+.07,0,1.0,.15,.92,L.stucco,S,0,1.08)})
 }
-const steps_=(s:Site,d:number)=>{const S:C=[.50,.43,.315];for(let i=0;i<of(d,3,5,5);i++)s.put(1.0+i*.92,-.25,.05*(s.q()-.5),k=>{turned(k,0,0,[[.17,-.7],[.17,.05],[.20,.09],[.10,.16],[.19,.40],[.12,.70],[.10,.80],[.17,.86]],of(d,6,10,16),L.stucco,tone(S,.84+.3*s.q()))});s.put(2.85,-.25,0,k=>{k.box(0,.96,0,4.9,.20,.46,L.stucco,S,0,1.08);k.box(0,-.15,0,4.9,.34,.52,L.stucco,S,0,.9);k.box(2.62,.42,0,.66,1.7,.66,L.stucco,S);ball(k,d,2.62,1.55,0,.30,.30,.30,L.stucco,S)})}
+// The parapet of the old bridge goes on in the water: a footing of ashlar, vases turned from one stone each, a moulded rail between two piers.
+const steps_=(s:Site,d:number)=>{
+ const S:C=[.50,.43,.315],wet=(k:Kit,from=0)=>paint(k,from,(x,y,z,c)=>{const g=.84+.34*noise(x*2.3+5,y*2.7+z*2.1)*(.7+.6*noise(x*9.1,y*8.3+z*6)),li=max(0,noise(x*3.1+17,z*3.7+y*2)*1.8-1.2)*(y>.9?1:.3);return mix3([.050,.060,.032],mix3(tone(c,g),[.46,.41,.19],li*.8),max(0,min(1,(y-.02+.18*noise(x*4.1,z*3))/.42)))})
+ const vase=[[.150,.30],[.150,.36],[.165,.385],[.150,.41],[.085,.445],[.072,.475],[.100,.50],[.152,.565],[.178,.65],[.170,.73],[.128,.84],[.088,.95],[.074,1.03],[.080,1.065],[.112,1.085],[.082,1.11],[.120,1.145],[.140,1.17],[.140,1.21]] as const
+ for(let i=0;i<of(d,4,8,8);i++)s.put(.86+i*of(d,1.02,.555,.555),-.25,.05*(s.q()-.5),k=>{turned(k,0,0,d?vase:vase.filter((_,j)=>j%3===0||j===vase.length-1),of(d,6,12,26),L.stucco,tone(S,.88+.24*s.q()));wet(k)})
+ s.put(2.85,-.25,0,k=>{
+  // The footing in blocks with open joints, half under water.
+  for(let i=0;i<of(d,1,4,5);i++){const n=of(d,1,4,5),w=5.0/n;k.box(-2.5+w*(i+.5),-.32,0,w-of(d,0,.02,.02),1.10,.66,L.stucco,tone(S,.86+.2*noise(i*3.1,2)));k.box(-2.5+w*(i+.5),.265,0,w-of(d,0,.012,.012),.085,.52,L.stucco,S,0,1.04)}
+  if(d)k.box(0,-.32,0,4.98,1.08,.63,L.plain,tone(S,.25))
+  // The rail: a flat band, a hollow under the weather edge, a top that lets the rain run off.
+  k.box(0,1.245,0,4.9,.07,.36,L.stucco,S,0,.92);k.box(0,1.305,0,4.9,.055,.44,L.stucco,S);k.box(0,1.375,0,4.9,.09,.54,L.stucco,S,0,1.08);k.box(0,1.435,0,4.9,.035,.44,L.stucco,S,0,1.12)
+  for(const [x,e] of [[2.72,1],[-2.62,.84]] as const){k.box(x,.34*e,0,.68*e,2.3*e,.68*e,L.stucco,S);if(d)for(const f of [-1,1]){k.box(x,.92*e,f*.345*e,.44*e,.70*e,.02,L.stucco,tone(S,.72));k.box(x+f*.345*e,.92*e,0,.02,.70*e,.44*e,L.stucco,tone(S,.72))}k.box(x,1.52*e,0,.78*e,.07,.78*e,L.stucco,S,0,1.04);k.box(x,1.59*e,0,.86*e,.09,.86*e,L.stucco,S,0,1.10);k.box(x,1.66*e,0,.64*e,.08,.64*e,L.stucco,S)
+   turned(k,x,0,[[.20*e,1.69*e],[.12*e,1.73*e],[.10*e,1.78*e],[.17*e,1.82*e]],of(d,7,12,22),L.stucco,S);ball(k,d,x,2.05*e,0,.27*e,.27*e,.27*e,L.stucco,S)}
+  wet(k)
+ })
+}
 
 // —— Montana: the bear that fishes ——
 // Cut with a chainsaw from one Douglas fir, five metres high, a trout across his jaws.

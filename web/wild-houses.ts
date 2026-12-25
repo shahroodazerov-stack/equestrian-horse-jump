@@ -13,7 +13,7 @@ let cut:[T.Texture,T.Texture]|undefined
 export const loadHouses=()=>going??=Promise.all([twelve('wild/homes'),...(['yew','leaf'].map(n=>picture('trees/near/hedge-'+n,{up:false,repeat:true})))] as const).then(([p,a,b])=>{sheets=p as typeof sheets;cut=[a as T.Texture,b as T.Texture]}).catch(e=>{going=undefined;throw e})
 
 // 20 to 29 belong to the carver's materials, see H in nature/crafted.ts.
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33,ivy:34}
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18,shoot:19,spray:30,hay:31,timber:32,plume:33,ivy:34,gourd:35}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -389,6 +389,13 @@ export function houseMaterial(warm:number){
      if(len<edge&&r3>top){top=r3;who=r1;lean_=(vec2(r2,r1)-.5)*.9+e*.35;float ray=min(min(a,abs(a-1.12)),abs(a-2.15))*len;vein=smoothstep(.055,.012,ray)*near_;leaf_=vec3(1.)*(.70+.55*len);}}
     if(top<0.)discard;
     diffuseColor.rgb=tint*(.55+.95*who)*leaf_*mix(vec3(1.),vec3(1.35,1.18,.80),step(.86,top))*(1.+.75*vein);bump_=vec3(lean_,1.);crev_=.45+.55*top;gloss_=.58;
+   }else if(l==35){
+    // The skin of a pumpkin: hard and waxed, with streaks from stalk to blossom, pale pores, and corky scars where it rubbed.
+    float near_=1.-smoothstep(5.,16.,d),mid_=1.-smoothstep(14.,40.,d),streak=noise(vec2(u.x*64.+own*9.,u.y*3.1))*.6+noise(vec2(u.x*151.,u.y*7.7))*.4,blot=noise(u*vec2(7.,3.7)+own*5.)*.6+noise(u*19.)*.4;
+    vec2 g=u*vec2(74.,58.),i_=floor(g),f=fract(g)-.5-.5*(vec2(h2(i_),h2(i_+7.7))-.5);float pore=smoothstep(.20,.07,length(f))*step(.45,h2(i_+3.1)),scar=smoothstep(.022,.004,abs(noise(u*vec2(4.3,6.7)+31.)*.8+noise(u*23.)*.2-.5))*smoothstep(.52,.70,noise(u*vec2(2.3,1.9)+11.));
+    diffuseColor.rgb=tint*mix(1.,.80+.40*streak,mid_)*(.88+.24*blot);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.15+vec3(.07,.06,.03),pore*.55*near_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.25,.13),scar*.55);
+    float e_=.006,h0=noise(u*38.)*.6+streak*.4,hx=noise((u+vec2(e_,0.))*38.)*.6,hy=noise((u+vec2(0.,e_))*38.)*.6;bump_=vec3(-(hx-noise(u*38.)*.6)*.55*near_+f.x*pore*.5*near_,-(hy-noise(u*38.)*.6)*.55*near_+f.y*pore*.5*near_,1.);
+    crev_=1.;gloss_=mix(.40+.16*blot,.88,scar);
    }else if(l==17){
     // Split willow, woven over and under upright stakes.
     float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));
