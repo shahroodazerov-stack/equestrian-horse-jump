@@ -14,6 +14,7 @@ import type {Rails} from '../rail-motion'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
 import {afterFall,type Fallen} from './fallen'
+import {besideHim,flank} from './flank'
 import {approach,aside,downFor,standing,weight} from './follow'
 import {level,rounded} from './level'
 import {lingers,type Told} from './linger'
@@ -27,7 +28,7 @@ export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolea
 // More than nothing, and it begins without a corner: the lens feels a hillside before it would touch it.
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage()
+ const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage(),flanks=besideHim()
  const poll=new T.Vector3(),clear=new Spring(),hold=new Spring(),dioptres=new Spring(),along=new Spring(),upward=new Spring(),board=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,yaw=0,reset=true,offset=0,tilt=0,lift=0
@@ -62,7 +63,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    // Whoever films from the ground swings along with the jump and doesn't stop dead
    // in the instant in which the horse lands.
    const step=s[0]/120-seen,h=[1,3,5,6,7].includes(cam)?operator.to(s[17],step,tilting,cut||cam!==filming||step<0||step>.55):s[17]
-   seen=s[0]/120;filming=cam
+   const was=filming;seen=s[0]/120;filming=cam
    if(cam===1){pos=pt(-9,7.2+.22*h);target=pt(2.7,.6);fov=51}
    if(cam===2){
     // How near the next fence is: he looks up and the rail stands between the ears.
@@ -125,6 +126,11 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     fov=2*Math.atan(Math.max(.215/(1-bottomInset),.203/aspect)/1.042)*180/PI
     camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
    }
+   // On which side of him it stands, and how high, is said by what stands beside the next fence.
+   if(arena&&(cam===3||cam===7)){
+    const q=flanks(course,s,cut||cam!==was),on=cam===3?1:stand.ahead,up=pos.y-y
+    pos=pt(on+q.lead+flank.away*cos(q.round),up+q.lift,flank.away*sin(q.round))
+   }
    if(cam===4){
     const roof=stops[course.circuit?.site??0].scene
     const indoor=roof==='hall'||roof==='glass'
@@ -132,7 +138,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    }
    if(cam===5&&arena){
     pos=pt(boom.ahead,0,boom.side)
-    pos.y=y+lensHeight(pos.x,pos.z,h)+waterLift(course,pos.x,pos.z)
+    pos.y=y+lensHeight(pos.x,pos.z,h,floorOf(course))+waterLift(course,pos.x,pos.z)
     target=pt(boom.focus,portraitFocus(h))
     fov=portraitAngle(aspect,bottomInset)
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
@@ -212,6 +218,13 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // It also goes back a little, or the hoofs would leave the picture. A horse that runs up against
     // the boards stops in one instant, and the lens doesn't.
     if(low){const k=board.track(clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),cut||step<0||step>.55?0:step,14),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.5*up;pos.z-=dz*.5*up;target.y+=up*.6}
+    // Beside him it stays inside the boards, comes nearer for that and goes up a little.
+    else if(arena&&(cam===3||cam===7)){
+     const keep=flank.room,over=rises(Math.abs(pos.x)-xbound+keep,1.6),far=rises(zmin+keep-pos.z,1.6)-rises(pos.z-zmax+keep,1.6),was=Math.hypot(pos.x-x,pos.z-z)
+     pos.x-=Math.sign(pos.x)*over;pos.z+=far
+     const now=Math.max(2.6,Math.hypot(pos.x-x,pos.z-z)),nearer=Math.max(1,was/now)
+     pos.y+=.35*Math.max(0,was-now);fov=2*Math.atan(Math.min(1,nearer*Math.tan(fov*PI/360)))*180/PI
+    }
     else if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }
    if(own)lens=own
