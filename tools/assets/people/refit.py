@@ -3,8 +3,9 @@
     python3 -I refit.py DATA WHICH WORK OUT PIECES
 
 PIECES: boots (with sole, spur and iron), coat (its hems round the cuffs of the shirt, and the
-small crumples of the cloth pressed out), shirt (what the coat covers goes, and the rest goes with the
-coat). Coat and shirt once each and in this order. WORK holds what cloth.py and dress.py wrote: the cloth and
+small crumples of the cloth pressed out), front (closed below the top button, new lapels, see front.py),
+shirt (what the coat covers goes, and the rest goes with the coat), stand (the collar of the jacket
+for home). Coat, front, shirt and stand once each and in this order. WORK holds what cloth.py and dress.py wrote: the cloth and
 partsN.pkl, which this script brings up to date. A whole rider takes twenty minutes, a pair of boots
 five seconds. After it: thin.mjs as docs/assets.md has it, lite.mjs, part.mjs with SUIT=1.
 """
@@ -13,6 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dress
 from dress import K, Outfit
+from front import front, stand
 
 on = lambda b, *bones: b['w'][:, [K[n] for n in bones]].sum() > .5 * len(b['w'])
 
@@ -130,7 +132,7 @@ if __name__ == '__main__':
         kept = pickle.load(f)
     o.parts = kept['parts']; o.F.fit = kept['fit']; new = []
     for p in pieces:
-        new += dict(boots=boots, coat=coat, shirt=shirt)[p](o)
+        new += dict(boots=boots, coat=coat, front=front, shirt=shirt, stand=stand)[p](o)
     o.shade(new); kept['fit'] = o.F.fit
     with open(path, 'wb') as f:
         pickle.dump(kept, f)

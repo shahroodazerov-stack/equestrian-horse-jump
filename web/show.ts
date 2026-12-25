@@ -25,8 +25,10 @@ const cents=(t:number)=>Math.round(t*100)/100
 // On a track drawn for a small ring nobody gets as fast between the turns.
 // A good clear round for each build of horse. Rivals are measured
 // against the horse you ride, so a shorter stride is no handicap.
+// The horses of riding 30 go a fortieth quicker round the same course, and so do the others.
+const brisk=1.025
 export function par(c:Course,build:number){
- return challenge(c)?goldTime(c,build):c.len/[6.46,6.86,6.09][build]/(isDrawn(c)?.965:1)
+ return challenge(c)?goldTime(c,build):c.len/[6.46,6.86,6.09][build]/(isDrawn(c)?.965:1)/brisk
 }
 // How often a rider has one fence down, by the height of the course in metres.
 // Each has a height at home, and above it rails fall quickly. At 1.40 m a good

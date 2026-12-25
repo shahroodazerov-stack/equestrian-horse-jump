@@ -77,13 +77,13 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
    const half=x<CORNER?Math.min(z,.052+.017*ramp(x,1.285,CORNER)):z,h=(low?-(.0095+.0105*ramp(x,1.345,1.300)):.024)*edge*shut*ramp(front-x,-.004,.022)
    // Dark at the back: little light finds its way in between the cheeks.
    const shade=(.10+.90*ramp(x,1.27,1.375))*(.35+.65*(1-edge*.8)),rim=Math.max(ramp(Math.abs(s),.80,.93),ramp(x,front-.013,front-.005)),flesh=low||Math.abs(s)>.72?gum:palate,c=flesh.map((v,q)=>v+(lip[q]-v)*rim)
-   put(x+n.x*h,y+n.y*h,half*s*.955,c,shade*(low?.8:1)*(low?1:1-.16*Math.max(0,Math.sin(x*900))*edge),own(x,low),low?rim:0)
+   put(x+n.x*h,y+n.y*h,half*s*.955,c,shade*(low?.8:1)*(low?1:1-.16*Math.max(0,Math.sin(x*900))*edge),own(x,low),low?rim:-rim)
   }
   for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const a=at+i*(nz+1)+k,b=a+nz+1;if(low)idx.push(a,b,a+1,b,b+1,a+1);else idx.push(a,a+1,b,b,a+1,b+1)}
   // The inner side of the lip goes on behind the skin, all the way round: with the lip
   // hanging or the jaw open there was a slit between the two, and the ground shone through.
   const round=[...Array.from({length:nx+1},(_,i)=>[i,0]),...Array.from({length:nz-1},(_,k)=>[nx,k+1]),...Array.from({length:nx+1},(_,i)=>[nx-i,nz])],skirt=pos.length/3,way=low?-1:1
-  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?.0035:0,down=i===nx?.0010:.011*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*.97,lip,.45,own(x,low),low?1:0)}
+  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?.0035:0,down=i===nx?.0010:.011*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*.97,lip,.45,own(x,low),low?1:-1)}
   for(let j=1;j<round.length;j++){const a=at+round[j-1][0]*(nz+1)+round[j-1][1],b=at+round[j][0]*(nz+1)+round[j][1],c=skirt+j-1;idx.push(a,b,c,b,c+1,c)}
  }
  // Six front teeth above and six below, in a bow, side by side like the staves of a barrel:

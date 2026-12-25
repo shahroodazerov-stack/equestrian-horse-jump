@@ -32,7 +32,7 @@ if(!existsSync(process.env.RIDE22))throw Error('There is no '+process.env.RIDE22
 export function courses(){
  const all=new Map<string,Course>()
  stops.forEach((_,site)=>{for(const c of [...coursesAt(site),...[dash(site),nightAt(site)].flatMap(c=>c??[])])if(c.mode===0||c.mode===3){all.set(c.id,c);if(shortened(c)){const j=cut(c);all.set(j.id,j)}}})
- return [...all.values()].filter(c=>c.id.includes(process.env.ONLY??''))
+ return [...all.values()].filter(c=>new RegExp(process.env.ONLY??'').test(c.id))
 }
 const kinds=['beginner','good','near'] as const
 type Kind=typeof kinds[number]

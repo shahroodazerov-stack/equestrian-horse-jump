@@ -48,7 +48,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
  // How a canter goes, see sound/ear.ts: the push under a hind foot, the weight on
  // a forefoot, and the hurry in all four. `good` is how well an aid or a jump was.
  deep?:number,dull?:number,hard?:number,good?:number,
- // Seconds after its tick, when the ride ends before a thing has fallen.
+ // Seconds after its tick: the ride ends before a thing has fallen, or a foot is drawn a little later.
  late?:number}
 // What one kind can be besides itself. Of the breath a snort, a grunt and a short
 // blow at something he has seen. Of the leather the saddle under a rider who is
@@ -147,13 +147,15 @@ export class Impacts{
  private says=false
  private after:{tick:number,how:'air'|'puff'|'blow'}[]=[]
  private blew=-Infinity
+ private nosed=-Infinity
+ private puffs=0
  // For somebody who gives his own legs and has not found the third beat yet, that step
  // stands out from the other two and the saddle creaks clearer with it. See Beats.
  teaches?:()=>boolean
  readonly beats=new Beats()
  private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
- clear(){this.open=0;this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=-Infinity;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.open=0;this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -213,6 +215,7 @@ export class Impacts{
    this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed)*(1+.092*change),e.limb,
     pace-(landing?.085:0)+.048*change-.017*outside*gallop)
    const foot=this.hits[this.hits.length-1]
+   if(e.impression?.late)foot.late=e.impression.late
    if(s[6]>=3&&(c.mode===0||c.mode===3)&&c.g.length>1&&!landing){
     const g=s[20]>0&&s[20]===s[24]?c.g[s[20]]:undefined
     foot.level*=10**(gather(g?.k?Math.max(0,s[21]-2)/Math.max(3,s[4]):9)/20)
@@ -396,7 +399,7 @@ export class Impacts{
  // An iron without a foot in it, and both of them without a rider.
  private loose(s:Float32Array){return s[St.Down]>0?3:s[St.Irons]|0}
  // A sound from the nostrils, 1.3 m ahead of the saddle.
- private nose(s:Float32Array,level:number,more:Partial<Hit>,pitch=1){this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),level,-1,pitch,false,more)}
+ private nose(s:Float32Array,level:number,more:Partial<Hit>,pitch=1){if(more.how)this.nosed=s[0];this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),level,-1,pitch,false,more)}
  private exhale(s:Float32Array,down=false){
   const work=clamp((s[4]-1)/8)
   // Keep the exhale locked to the falling rib cage, but vary the
@@ -412,6 +415,12 @@ export class Impacts{
   const pitch=.89+.264*work+.057*Math.sin(3.56*t)+.038*cycle
   this.nose(s,(.016+.021*work)*pressure,{work:clamp(.55*work+.45*spent+.25*landing)},pitch)
   this.lastBreath=s[0]
+ }
+ // What he blows out in the picture (puff in horse/reactions.ts): before the bell, at something that he looks at, on a long rein behind the
+ // finish. What an event or the ear of the rider has just let him say he does not say twice.
+ blows(s:Float32Array,puff:number){
+  const starts=puff>.3&&this.puffs<=.3;this.puffs=puff;if(!starts||s[St.Down]>0||s[0]>=this.nosed&&s[0]-this.nosed<150)return
+  this.blew=s[0];this.nose(s,.012+.040*clamp(puff),{how:puff>.75?'snort':'blow'})
  }
  step(c:Course,s:Float32Array,rails?:Rails){
   this.answers.step(c,s)

@@ -257,8 +257,8 @@ export class ArenaAudio{
  }
  // A hit in recorded takes if they are there, otherwise as it is computed.
  private parts(a:BaseAudioContext,h:Hit):Part[]{
-  const found=layers(h,this.takes).flatMap(l=>this.part(h,l))
-  return found.length?found:[{h,buffer:this.buffer(a,h),after:0,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
+  const found=layers(h,this.takes).flatMap(l=>this.part(h,l)),late=h.limb<0?0:h.late??0
+  return found.length?late?found.map(p=>({...p,after:p.after+late})):found:[{h,buffer:this.buffer(a,h),after:late,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
  }
  private sound(a:BaseAudioContext,parts:Part[],at:number,dest:AudioNode,bus:Bus){
   for(const p of parts){

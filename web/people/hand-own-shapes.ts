@@ -21,11 +21,13 @@ const wrap=table(wrapRounds,'wrap'),bent=table(flatRounds,'flat','flat')
 const with_=(name:string,near:number):Pose=>[...solved[name],near]
 const pressed=(p:Pose,press:number)=>{const q=[...p];q[8]+=2*press;q[18]-=1.5*press;q[23]-=3*press;return q}
 const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,15,-8],5),offer=pose([-2,5,3,-15,16],[-4,3,1,3],[-3,5,2,0],[-1,6,3,-3],[2,8,3,-8],10,.04)
+// The search for `under` bent the end of the thumb back against the strap as no thumb does.
+const beneath=(()=>{const p=with_('under',.7);p[0]=-14;p[1]=6;p[2]=18;return p})()
 export const shapes:Record<Shape,(round?:number,press?:number)=>Pose>={
  rest:()=>rest,
  // With a radius the fingers follow a round shoulder or neck.
  flat:(round,press=0)=>pressed(round?bent(round):with_('flat',1),press),
  wrap:(round=.035)=>wrap(round),
- brush:()=>with_('brush',0.85),strap:()=>with_('strap',0.9),pick:()=>with_('pick',0.4),clip:()=>with_('clip',0.8),rope:()=>with_('rope',0.4),rein:()=>with_('rein',0.4),under:()=>with_('under',0.7),
+ brush:()=>with_('brush',0.85),strap:()=>with_('strap',0.9),pick:()=>with_('pick',0.4),clip:()=>with_('clip',0.8),rope:()=>with_('rope',0.4),rein:()=>with_('rein',0.4),under:()=>beneath,
  offer:()=>offer
 }

@@ -23,7 +23,8 @@ import {owed} from './clock'
 import {aim} from './clock-page'
 
 export type Leader={name:string,time:number,faults?:number,own?:boolean}
-type Chase={leader:Leader,posts:Post[],at:number[],mine?:Ride}
+// `other` is the ride that the gap is taken to: your own best one, or that of whoever rides beside you.
+type Chase={leader:Leader,posts:Post[],at:number[],other?:Ride,mine?:boolean}
 let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
 
 function leaderNow():Leader|undefined{
@@ -65,16 +66,23 @@ export function openGap(run:Run){
  if(run.replaying||run.judge||app.lessonAt>=0)return
  const leader=leaderNow()
  const guest=guestIn(run.course)
- // Against the clock the name to beat stands there first, and the gap is the one to his own best round.
- if(leader&&clocked()){
-  const mine=app.ghost?.record
-  chase={leader,posts:mine?splitsIn(mine):splitsOf(run.course,leader),at:gatesOf(run.course).slice(1).map(q=>q.gate),...(mine?{mine}:{})};return
+ // Against the clock it is the one who rides beside you.
+ if(clocked()){
+  const other=app.ghost?.record,mine=!!other&&!guest;if(!leader&&!other)return
+  const to:Leader=leader??{name:'',time:0}
+  chase={leader:to,posts:other?splitsIn(other):splitsOf(run.course,to),at:gatesOf(run.course).slice(1).map(q=>q.gate),...(other?{other,mine}:{})};return
  }
  // Against one guest at home the gap is shown at each fence after the first.
  if(leader&&guest)chase={leader,posts:guest.ride?splitsIn(guest.ride):splitsOf(run.course,leader),at:gatesOf(run.course).slice(1,-1).map(q=>q.gate)}
  else if(leader)chase={leader,posts:leader.own?splitsIn(app.ghost!.record):splits(run.course,leader)??splitsOf(run.course,leader),at:points(run.course)}
 }
 export const leader=()=>chase?.leader
+// Over the line: how far he is from the one who led, as long as only the time is between them.
+export function homeLine(run:Run):Line|undefined{
+ const to=chase?.leader;if(!to||!to.name||clocked()||run.s[27]!==(to.faults??0))return
+ const by=Math.round((run.s[26]-to.time)*100)/100
+ return {tone:by<=0?'ahead':'behind',text:to.own?tr`To your best round`:tr`To ${rider(to.name)}`,value:(by<0?'−':by>0?'+':'')+Math.abs(by).toFixed(2)}
+}
 // The clock is read when the horse leaves the ground, and shown when he is
 // back on it: nobody looks at a number in the air.
 export function hearGap(e:RideEvent,run:Run,now=performance.now()){
@@ -82,15 +90,16 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  if(e.type===Happens.TakeOff)taken=run.s[26]
  // Two rails of one fence are one change, so it is looked at when he has landed.
  if(e.type===Happens.Landing&&run.s[27]!==faults&&app.lessonAt<0){turnTo(run,e.index,now);taken=-1;return}
- if(!chase){
-  // To the time, at every third fence.
+ if(!chase||run.course.mode===2&&!chase.leader.own){
+  // Across country nobody is beaten by being quicker, there the time that is set counts. At every
+  // third fence one hears how far one is from it, as the commentary counts it.
   const g=run.course.g[e.index],all=run.s[31]
   if(run.course.mode===2&&all>0&&e.type===Happens.Landing&&g&&!(g.num%3)&&g.part<2)gap={by:Math.round(run.s[26]-progressAt(run.course,run.j)*all),until:now+3000,clock:true}
   return
  }
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
-  if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.mine?owed(chase.mine.events,e.index):0))*100)/100,until:now+3000}
+  if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.other?owed(chase.other.events,e.index):0))*100)/100,until:now+3000}
   // A rail more than the leader has, and the time decides nothing.
   else if(his&&run.s[27]===(chase.leader.faults??0))gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
   taken=-1

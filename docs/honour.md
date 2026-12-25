@@ -37,15 +37,19 @@ The table is `cuts.ts`. A slow machine gets the two pictures that stand still, n
 
 A lady of the committee, the president of the show and a young steward with the tray have walked up to your horse when your picture begins: `web/people/givers.ts`, called from `stage.ts`. She pins on the rosette after 1.1 seconds, and the rider leans down to the hand after 2.3. The lens stands on her side. They have left the ring when the canter begins, and they come only on a machine with a graphics card. They are fetched on the page before the ride (`entrance.ts`). Where they are still under way behind the title, they come in with your own picture (`hosts`).
 
+In the picture of all of them the lens goes in on whoever is called, a second before the name, and from the third to the second it widens, because the winner stands between them (`names` in `stage.ts`). The follow spot comes from the roof and leaves the eyes under a helmet in the dark. So every picture has a soft lamp beside the lens, as strong as `lamps` says. `web/show/soft.ts` adds no light for it: what comes to the pairs from all sides comes a little more from one, and nothing behind them turns pale.
+
+With the rosette on, a photograph is taken for the evening (`takeSoon` in `web/interface/taken.ts`). It stands behind the page of the show and behind the name of the winner until the ring is there.
+
 ## The lap
 
-You ride it with the keys, the pad or the finger, as in the round, and the horse does the rest. He knows the way and keeps the canter, so whoever does nothing is carried round. `Reins` in `lap.ts` moves the way sideways, up to 2.8 metres, as far as you ask and as far as there is room, and brings him back before a hedge or a fence. The pace is yours too, between the one in front and the bend ahead. Nobody passes the winner. Space, or a tap on the picture, greets the stand, and the stand answers, once every four seconds. Enter goes on to the result.
+You ride it with the keys, the pad or the finger, as in the round, and the horse does the rest. He knows the way and keeps the canter, so whoever does nothing is carried round. `Reins` in `lap.ts` moves the way sideways, up to 2.8 metres, as far as you ask and as far as there is room, and brings him back before a hedge or a fence. The pace is yours too, between the one in front and the bend ahead. Nobody passes the winner. Space, or a tap on the picture, greets the stand: a lens in front of him has him for 2.9 seconds, the arm goes up, he strokes the neck, and the stand behind him gets up and roars. He can do it again after 6.4 seconds. The winner has an arm up once as the lap is led off. Enter goes on to the result.
 
 The lens rides over your shoulder on the inside, so that the stand is on the other side of you, and in a bend it looks where you are going. `C` changes to the cameras of the round and back.
 
 `round.ts` looks for the way. It goes along the boards with 2.9 metres between, takes the corners on 17 or 13 metres, and goes round whatever stands there: a search over every two metres of the way and every hand's breadth across. How large the ring is comes from the map of the free ground. A way counts only when three horses fit through: 1.35 metres on both sides, more in a bend and for ten metres behind it, because a horse goes wide there. About half of all courses have one. On most of the others the crew opens one, see below, and on the rest the lap is the long side in front of the stand. The search takes a tenth of a second and is done while the ring is loaded (`lookAhead` in `web/show/way-out.ts`).
 
-The horse answers a rein after four tenths of a second. `Reins` looks from the place and the direction he will have by then, or he swings out of every bend.
+The horse answers a rein after four tenths of a second. `Reins` looks from the place and the direction he will have by then, or he swings out of every bend. At the slowest canter he comes round in a bend of seven and a half metres. Where the fences ask for a tighter one the crew opens the track, and he goes slowly until he is out of it. On 329 of 352 courses there is a way all round, and three horses with three ways to pull stay 0.72 m or more from every fence.
 
 ## The crew
 

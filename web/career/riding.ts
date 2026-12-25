@@ -10,11 +10,14 @@ export const measured=26
 // The championships of the main menu. Their field is measured against this one, see `others`
 // in web/competition.ts, and stays on it until tools/career/medals.ts has been ridden again.
 export const rated=25
-// Dressage, and every class that was started before.
+// The dressage of the championships, on the schooled horse of version 31.
+export const tested=31
+// Dressage of the career, and every class that was started before.
 export const older=21
 // The country. On 21 full gallop all the way and a take-off anywhere won the class. The others
-// are set against 27 with tools/career/country.ts.
-export const galloped=27
+// were set against 27 with tools/career/country.ts and hold on 30: flat out wins 3 classes in 100,
+// a good rider 18, a nearly perfect one 29. A weekend that was begun on 27 ends on it.
+export const galloped=30
 export const versionFor=(mode:number)=>mode===1?older:mode===2?galloped:measured
 // The number that a class is started with: the newest that any of its rounds needs. Each round
 // takes its own, and never more than this, so dressage before the country stays where it is

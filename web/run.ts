@@ -9,9 +9,10 @@ import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
 import {Happens,unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
-import {builtOf} from './physics/over'
-import {Core,coreVersion,ownBody,plainTack,type Tack,type Things} from './ride/core'
+import {builtOf,floorsOf} from './physics/over'
+import {Core,coreVersion,ownBody,plainTack,solidGround,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
+import {LATER} from './jump/landing'
 import {Steady,steady} from './ride/steady'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
@@ -19,12 +20,14 @@ import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
 import {Judge,judging,judgingOf} from './dressage'
 import type {Ground,Ride} from './vault'
 import {clip} from './mesh'
+import {since as landings} from './jump/landing'
+import {furrows,type Slide} from './jump/stop'
 import {eventKey,reduceSheet} from './judging'
 // `wasm` is the module of the ride's own revision, see coreOf in riding-core.ts.
 // Without a version it is the rated riding, which stills and studies use.
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
-export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][]}
+export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
 export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight,regard:Regard}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
@@ -40,7 +43,7 @@ export function again(wasm:WebAssembly.Module,ride:Ride,tick:number,ring?:Things
  return upTo(wasm,ride,tick,ride.things)
 }
 function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
- const {c,horse,help,version,mount,ground,tack}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground,things,tack,built:ride.built})
+ const {c,horse,help,version,mount,ground,tack}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground,things,tack,built:ride.built,floor:ride.floor})
  let k=0,input=empty()
  run.follow=false
  if(ride.wide)run.rec.wide=true
@@ -52,21 +55,23 @@ function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
  return run
 }
 const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(last.type===Happens.Finish||last.type===Happens.Eliminated)}
+// Metres, as APART in web/jump/landing.ts.
+const apart=.20
 export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
-  this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1)
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
-  const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course)
+  const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course),floor=this.version<solidGround?undefined:ride?.floor??day.floor??floorsOf(course)
+  this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor)
   this.ground=new Footing(course,ground);this.water=new Water(course);belongs(this.rails,this)
-  this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built})
+  this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judgingOf(this.version))
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
   this.follow=(this.version<22?help===0:unpackAssists(help).eye===2)&&!this.judge
-  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:course.mode===1?judgingOf(this.version):judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built}:{})}
+  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:course.mode===1?judgingOf(this.version):judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built,...(floor?{floor}:{})}:{})}
   this.replaying=!!ride;this.checkpoint()
  }
  // Nobody looks at this one: only the ride itself, without poles, ground, water and the look of
@@ -109,6 +114,7 @@ export class Run{
   return {eye:a[0]+lag*(a[3]-a[0]),head:a[2]+lag*(a[4]-a[2]),rider:regardOf(this.regard,lag)}
  }
  private collected=0
+ private sliding?:Slide&{told?:boolean}
  private contacts:Impression[]=[]
  private planted:(Impression|undefined)[]=[]
  restoreFooting(press:(m:Impression)=>void){
@@ -123,6 +129,8 @@ export class Run{
  landingAt(s=this.s){
   return s[19]<0?this.sinceTouchdown(s):Infinity
  }
+ // From how long he is in the air follows how fast he goes up and comes down.
+ private weighs(){return Math.max(0,Math.min(1,(4.905*this.s[43]-1.9)/1.9))}
  // An unprepared second takeoff may interrupt the previous recovery.
  // Keep that clock for the rider only. A replay can already contain
  // the next contact event, even when displaying the last airborne tick.
@@ -148,12 +156,24 @@ export class Run{
  // From the first wish to go on: a few steps back, then around.
  private comeAgain(cmd:Controls){
   const s=this.s,g=this.course.g[this.fence],far=(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]
-  if(s[19]>=0||this.j>=this.round!.length-3)return this.rejoin()
+  // In the air over the wrong fence the way back has only begun.
+  if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
   if(this.back<0)return
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
   this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
+ }
+ // Whoever rode past his fence in the ring, or over another one, is shown the way back to it at
+ // once, before the fence after it is the wrong one. He is moving, so he need not step back first.
+ private rodePast(wrong=false){
+  const s=this.s,at=Math.round(s[24]),g=this.course.g[at]
+  if(!this.guided||this.version<30||this.course.mode!==0||!g?.k||s[25]<0||s[29])return
+  if(!wrong){
+   const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy
+   if(s[19]>=0||s[4]<2.5||past<5||past>14||Math.abs(x*dy-y*dx)>16||Math.cos(s[3])*dx+Math.sin(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
+  }
+  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,undefined,true,s[3]);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -188,7 +208,7 @@ export class Run{
    cmd=this.active
   }else{
    if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
-   if(this.round)this.comeAgain(cmd)
+   if(this.round)this.comeAgain(cmd);else this.rodePast()
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
    }
@@ -206,23 +226,35 @@ export class Run{
    if(e.type===1){
     judge?.onStep(e.limb,e.tick,s[10])
     if(e.tick>this.collected){
+     const landing=!judge&&!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
+     // The leading forefoot of a landing is drawn a little farther on and later (web/jump/landing.ts):
+     // its print, its sound and the sand it throws belong under it.
+     const second=landing&&this.rec.version>=25&&this.course.mode!==2&&(e.limb-2)*s[8]>0
+     if(second){e.u+=apart*Math.sin(s[3]);e.v+=apart*Math.cos(s[3])}
      const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
+     if(second)m.late=LATER
      if(!judge){
-      m.landing=!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
+      m.landing=landing
+      // The hind feet come down a third of a second later, with less.
+      const after=this.landingAt();if(m.landing||after<.5)m.hard=(m.landing?1:.6)*this.weighs()
       this.planted[e.limb]=m
      }
+     // While he stops in front of a fence his hooves slide: jump/stop.ts.
+     const slide=this.sliding;if(slide&&e.tick>=slide.tick&&e.tick<slide.tick+90){m.furrows=[...slide.told?[]:furrows(slide),...e.limb%2?furrows(slide,m):[]];slide.told=true}
      this.contacts.push(m);e.impression=m
     }else{
      for(let j=this.contacts.length-1;j>=0&&this.contacts[j].tick>=e.tick;j--){
       const m=this.contacts[j]
-      if(m.tick===e.tick&&m.limb===e.limb){e.impression=m;break}
+      if(m.tick===e.tick&&m.limb===e.limb){e.impression=m;e.u=m.x;e.v=m.v;break}
      }
     }
    }
    if(judge&&e.type===13)judge.onChange(e.value)
+   if(e.type===7)this.sliding=!judge&&!e.side&&this.version>=landings&&this.course.mode!==2?{tick:e.tick,x:s[1],v:s[2],dir:s[3],from:s[4],far:s[21]}:undefined
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode===2?this.course.g:undefined);this.j=0}
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
+    if(e.type===15&&!this.round)this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){
@@ -251,19 +283,22 @@ export class Run{
   trackSight(this.sight,aim(this.course,s))
   regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
   this.previousTilt=this.tilt
-  this.demand+=.38*(s[32]-this.demand)
+  // Where he runs past a fence or refuses it in a turn, the core turns the other way from one tick to the next. Half a ton leans over in
+  // a third of a second. In a good round the limit is met two or three times.
+  const more=.38*(s[32]-this.demand),most=this.rec.version<26?9:.045
+  this.demand+=Math.max(-most,Math.min(most,more))
   this.tilt+=.38*(this.demand-this.tilt)
   if(s[19]<0)this.prepared=Math.max(this.prepared-.08,Math.min(this.prepared+.08,s[36]))
   if(s[0]>this.collected){
    if(!judge)for(let i=0;i<4;i++){
     const m=this.planted[i]
     if(m&&!(s[15]&(1<<i))){
-     m.off=s[0];m.releaseDir=s[3];this.planted[i]=undefined
+     m.off=s[0];m.releaseDir=s[3];if(!(i%2)&&s[19]>=0&&s[19]<.3)m.push=this.weighs();this.planted[i]=undefined
     }
    }
    this.collected=s[0]
   }
-  if(judge)judge.update(s,!!(cmd[5]&8),!!(cmd[5]&128))
+  if(judge)judge.update(s,!!(cmd[5]&8),!!(cmd[5]&128),cmd[6])
   if(s[0]%240===0)this.checkpoint()
  }
  // Fence i at another height from this tick on, for the horse, for the poles and for the

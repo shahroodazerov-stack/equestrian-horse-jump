@@ -9,6 +9,7 @@ import {noise,type Relief} from '../wild-relief'
 import {noiseShader} from '../wild-ground'
 import {riverOf} from '../../content/country'
 import {wayOf} from './progress'
+import type {Moment} from './moments/cue'
 
 type Told={points:number,near:number,far:number,at:number,poses:Record<string,number>,foal:number,stride:number,steps:number,bound:number,leap:number,leapFoal:number}
 let told:Told|undefined,near:T.BufferGeometry,far:T.BufferGeometry,table:T.DataTexture,going:Promise<void>|undefined
@@ -222,11 +223,12 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
  const abreast=places.map(p=>p.lane?p.lane.from+(p.lane.path?40:0):way.nearest(p.x,p.v))
  const parts=(list:[string,number][])=>{row4.set(0,0,0,0);part4.set(0,0,0,0);let sum=0;const some=list.filter(l=>l[1]>.001).sort((a,b)=>b[1]-a[1]).slice(0,4);for(const l of some)sum+=l[1];some.forEach(([n,w],k)=>{row4.setComponent(k,row[n]);part4.setComponent(k,w/sum)})}
  const stride=(kin:string,name:string,steps:number,f:number,w:number):[string,number][]=>{const g=((f%1)+1)%1*steps,i=Math.floor(g),u=g-i;return [[kin+name+i%steps,w*(1-u)],[kin+name+(i+1)%steps,w*u]]}
- return {
+ const race_=places.find(p=>p.lane)?.lane,told_:Moment|undefined=race_&&{name:'horses',from:race_.from-20,to:race_.from+race_.long+90,at:new T.Vector3(),level:0,step(){}}
+ return {moment:told_,
   // Everything below follows from where he is and how fast he goes. Nothing is remembered but how far he has come.
   meet(s:Float32Array){way.follow(s);rider.set(s[1],0,-s[2])},
   roam(eye:T.Vector3){
-   const count=mesh.map(()=>0),t=clock.value as number;torn?.begin()
+   const count=mesh.map(()=>0),t=clock.value as number;let runs=0,most=0,mx=0,mz=0,my=0;torn?.begin()
    for(const o of all){
     let {x,z,turn}=o,lift=0,pace=0,gone=0
     const kin=o.foal?'foal-':'mare-',sway=ease(.5+1.1*Math.sin(t*(.10+.06*o.seed)+o.seed*40)),past=way.at-abreast[o.herd]
@@ -257,13 +259,14 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
      }else if(up<.5)parts([[kin+'left',(1-2*up)*(1-sway)],[kin+'right',(1-2*up)*sway],[kin+'half',2*up]])
      else parts([[kin+'half',2-2*up],...head(2*up-1)])
     }
+    if(o.go&&pace>.5){const w=pace;runs+=w;most=Math.max(most,Math.min(1,pace/9));mx+=x*w;mz+=z*w;my+=r.height(x,-z)*w}
     if(o.go&&torn&&pace>2.5)torn.strike(o.seed,x,z,turn,gone,pace,o.foal?.45:1,(x,z)=>r.height(x,-z))
     const v=-z,y=r.height(x,v),k=o.size,dx=(r.height(x+.9,v)-r.height(x-.9,v))/1.8,dz=(r.height(x,v-.9)-r.height(x,v+.9))/1.8
     Q.setFromAxisAngle(Y,turn).premultiply(Q2.setFromUnitVectors(Y,n_.set(-dx*.85,1,-dz*.85).normalize()));M.compose(P.set(x,y-.015,z),Q,S.set(k,k,k))
     const j=!low&&Math.hypot(x-eye.x,z-eye.z)>(o.go&&places[o.herd].lane?.path?39:42)?1:0,g=mesh[j].geometry,i=count[j]++;mesh[j].setMatrixAt(i,M)
     ;(g.attributes.row_ as T.InstancedBufferAttribute).setXYZW(i,row4.x,row4.y,row4.z,row4.w);(g.attributes.part_ as T.InstancedBufferAttribute).setXYZW(i,part4.x,part4.y,part4.z,part4.w);(g.attributes.coat_ as T.InstancedBufferAttribute).setXYZW(i,o.coat,o.seed,Number(o.foal),Math.min(1,pace/4))
    }
-   torn?.end()
+   torn?.end();if(told_){told_.level=most;if(runs)told_.at.set(mx/runs,my/runs+.8,mz/runs)}
    mesh.forEach((o,j)=>{o.count=count[j];o.visible=count[j]>0;o.instanceMatrix.needsUpdate=true;for(const n of ['row_','part_','coat_'])o.geometry.attributes[n].needsUpdate=true})
   }}
 }

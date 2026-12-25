@@ -44,13 +44,14 @@ const own=[0,1.58,3.48,7.4,9.9]
 const paceOf=(goal:number)=>{const g=Math.min(4,Math.max(0,goal)),i=Math.floor(g);return own[i]+(g-i)*((own[i+1]??own[i])-own[i])}
 export const heldBack=(v:number,goal:number)=>smooth((v-paceOf(goal))/1.6)
 type Steps=readonly {tick:number,input:readonly number[]}[]
+const gathering=(t:number)=>smooth(t/.10)*(1-ramp(t,.45,.9))
 // What the rider's hand asked for on the average of the last quarter of a second, how long
 // ago he asked for another gait, and for how much of the last half second he had him go
 // backwards (undefined where nobody kept the controls).
 export function askedFor(steps:Steps|undefined,tick:number,bend:number){
- if(!steps?.length)return {steer:bend,since:9,back:undefined}
+ if(!steps?.length)return {steer:bend,since:9,back:undefined,sent:0}
  let i=steps.length-1;while(i>0&&steps[i].tick>tick)i--
- let steer=0,since=9,back=0,end=tick
+ let steer=0,since=9,back=0,end=tick,sent=0,held=0
  for(let k=i;k>=0;k--){
   const {tick:from,input}=steps[k],a=clip((tick-end)/30),b=k?clip((tick-from)/30):1
   // A hill over the last quarter of a second: a neck that answered the hand from one tick to the next had the nose
@@ -59,9 +60,12 @@ export function askedFor(steps:Steps|undefined,tick:number,bend:number){
   if(input[5]&64)back+=clip((tick-from)/60)-clip((tick-end)/60)
   end=from
   if(since===9&&input[5]&7)since=Math.max(0,(tick-from)/120)
+  // sent: he has been sent on and gathers himself, 0 to 1. Who says it three times in half a second has said it once, who says
+  // it again and again has him stay gathered, and who holds him after that lets it run out.
+  if(input[5]&7){const ago=Math.max(0,(tick-from)/120);if(input[5]&1)sent=Math.max(sent,gathering(ago)*(1-smooth(held/.2)));else held=ago}
   if(tick-from>300)break
  }
- return {steer,since,back}
+ return {steer,since,back,sent}
 }
 // A quarter of a second after he was asked it shows, and a horse that has just refused is no
 // horse that is being stopped.
@@ -79,15 +83,17 @@ export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {typ
  })
  return goal
 }
-export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number,ran?:number,version?:number}
+export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,earlier?:number,stopped?:number,stood?:number,ran?:number,version?:number}
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9,ran=0,version=25}:Seen={}){
+export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,earlier=9,stopped=9,stood:stands=9,ran=0,version=25}:Seen={}){
  if(study.off)return
- const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
+ const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold,sent}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version),{goal:to,wish,halts}=heldTo(s,version,asked)
+ // He may be at rest for a quarter of a second before the last hoof is down and the core calls it a halt: what follows a halt counts from there.
+ const stood=version>=26&&change.halt?Math.min(stands,change.halt.since):stands
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
  const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
- if(version>=26&&!ran){
+ if(version>=26){
   // From 26 on that happens at any speed, so there the seconds say it. Leg and hand ask for it a second or two
   // before the hind foot comes on which he can strike off. For so long he gets ready: he grows shorter, the poll comes up and the hind
   // legs step under. Then the outside hind foot carries him alone, the croup sits down on it and withers and neck come up over
@@ -96,7 +102,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   const {share}=change,ready=w*smooth((Math.min(3,steady(s,5))-2.15)/.7)*smooth((3-share[1]-2*share[2]-3*share[3]-.15)/.7)*ramp(v,.5,1.4),up=w*bump(change.struck,.21,.16,.72)*(gait>=3?1:1-smooth(change.fell/.28))
   m.neck+=.15*ready+.20*up;m.head-=.07*ready+.09*up;m.pitch+=.018*ready+.080*up;m.tuck+=.085*ready+.150*up;m.sink+=.030*ready+.055*up;m.chest+=.010*ready+.026*up;m.step+=.10*ready+.18*up
   m.flag+=.12*ready+.30*up;const e=.35*ready-.25*up;m.ears[0]-=e;m.ears[1]-=e
- }else if(still&&(went>2.6&&went<6||version>=26)){
+ }else if(version<26&&still&&went>2.6&&went<6){
   const up=w*still*ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85))
   m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
  }
@@ -107,15 +113,16 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  // trots off after three steps does not lose all of this in the tick in which he does.
  const goes=version<26?Number(goal>=1&&gait<=1):(1-halts)*(change.share[0]+change.share[1])
  if(goes&&v<1.5){
-  const ready=w*goes*(1-ramp(v,.08,.55))*(hold===undefined?0:smooth(since/.10)*(1-ramp(since,.45,.9))),off=v>0?w*goes*bump(v,.42,.25,.85):0
+  const ready=w*goes*(1-ramp(v,.08,.55))*(hold===undefined?0:version<26?gathering(since):sent),off=v>0?w*goes*bump(v,.42,.25,.85):0
   m.neck+=.095*ready-.175*off;m.head+=-.07*ready+.08*off;m.tuck+=.150*ready-.045*off;m.sink+=.050*ready;m.pitch+=.020*ready-.034*off;m.chest+=.012*ready-.022*off
   m.up-=.018*off;m.ears[0]+=.4*ready;m.ears[1]+=.4*ready;m.nostril+=.25*off;m.step+=.12*off
  }
  // Out of the walk into the trot he springs: one round moment behind, and the withers come up.
  // Who is asked for more in the middle of it goes on into the canter with it, and it runs out there.
  const trots=version<26?Number(gait<3):gait<3?1:1-change.share[3]
- if(goal>=2&&gait>=1&&trots&&since<2.5&&v>1.5&&v<3.3){
-  const spring=w*trots*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
+ const asks=version<26?Number(goal>=2):ramp(steady(s,5),1.1,2)
+ if(asks&&gait>=1&&trots&&since<2.5&&v>1.5&&v<3.3){
+  const spring=w*trots*asks*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
  }
  // Down again. held is nought once he goes the pace that is asked for.
  if(halts||wish&&v-paceOf(to)>.05){
@@ -127,7 +134,8 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   // and at the halt the neck, which had come up, goes on down past its place, and he blows.
   const hard=w*halts*smooth((v-1.6)/2.6),down=gait===0?w*halts*bump(stood-.35,.45,.15,1.0):0
   m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(stood-.55,.10,.10,.40)*(gait===0?w*halts:0);m.fetlock=Math.max(m.fetlock,.8*hard)
-  m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
+  // The noseband is closed: he gives in the jaw and does not gape. From .3 on the lips part.
+  m.jaw+=.09*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
  // The canter that fell apart without anybody asking for it, at any speed: for a moment he runs on into the trot
  // with his weight in front of him, the croup comes up and the neck goes down and out, and then he catches himself.
@@ -137,14 +145,17 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  }
  // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup
  // stays down for all of it and gives a little with every pair that comes off the ground.
- if(gait===0){
+ // Who is let go forwards out of it comes up again over his first step and not in the tick in which he goes.
+ const backs=gait===0?1:version<26?0:change.share[0]
+ if(backs){
   let lift=0;for(let i=0;i<4;i++)lift=Math.max(lift,s[49+4*i])
-  const back=w*(hold===undefined?(s[10]>.5?smooth(lift/.012):0):smooth(hold)*(1-smooth(v/.4)))*(.8+.2*smooth(lift/.08))
+  const back=w*backs*(hold===undefined?(s[10]>.5?smooth(lift/.012):0):smooth(hold)*(1-smooth(v/.4)))*(.8+.2*smooth(lift/.08))
   if(back){m.tuck+=.19*back;m.sink+=.056*back;m.pitch+=.030*back;m.neck-=.05*back;m.head-=.19*back;m.arch+=.008*back;m.jaw+=.12*back;m.ears[0]-=.45*back;m.ears[1]-=.45*back}
  }
  // A change of lead happens in the air, so that is higher once, and the hips change sides.
+ // He lands on one lead and may change to the other a fifth of a second later: what the first one did runs out under the second.
  if(changed<.6&&gait>=3){
-  const leap=w*bump(changed,.09,.03,.26),hips=w*(s[8]||1)*bump(changed,.12,.06,.36)
+  const leap=w*Math.max(bump(changed,.09,.03,.26),bump(earlier,.09,.03,.26)),hips=w*(s[8]||1)*(bump(changed,.12,.06,.36)-bump(earlier,.12,.06,.36))
   m.up+=.030*leap;m.neck+=.055*leap;m.tuck+=.06*leap;m.pitch+=.012*leap;m.step+=.35*leap
   m.yaw+=.045*hips;m.roll+=.035*hips;m.swing-=.022*hips;m.swish-=.55*hips;m.flag+=.25*leap
  }
