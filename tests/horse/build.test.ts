@@ -40,6 +40,16 @@ const at=(b:Readonly<Build>,x:number,y:number,z=0)=>moved(b,[x,y,z]),{thoroughbr
 assert.ok(at(light,-.38,.98)[1]-at(cob,-.38,.98)[1]>.09,'flank');assert.ok(at(light,1.08,2.08)[0]-at(cob,1.08,2.08)[0]>.07,'length of the neck')
 assert.ok(at(cob,-.72,1.2,.3)[2]-at(light,-.72,1.2,.3)[2]>.05,'width of the quarters')
 assert.deepEqual(blend(standard,cob,1),{...cob})
+// Six coats on six heads: whoever knows them tells any two apart by at least two of these, without the colour.
+const [ex,ey,ez]=fit.eye as [number,number,number],lidAt=[ex+.0065,ey+.0149,ez-.0215] as const // on the edge of the upper lid
+const tip=(b:Readonly<Build>)=>far(at(b,1.262,2.147,-.131),fitOf(b).ear)
+const traits=(b:Readonly<Build>)=>{const f=fitOf(b);return {
+ nose:far(f.nostril,f.eye)/.340,ears:tip(b)/.148,eye:f.globe/fit.globe,forehead:Math.abs(f.eye[2])/Math.abs(ez),muzzle:at(b,1.41,1.50,.05)[2]/.05,
+ cheek:far(at(b,1.10,1.665),at(b,1.30,1.86))/.279,bridge:1+4*(at(b,1.355,1.735)[0]-(at(b,1.27,1.93)[0]+at(b,1.445,1.56)[0])/2)-4*(1.355-(1.27+1.445)/2),set:Math.abs(f.ear[2])/Math.abs(fit.ear[2])}}
+const heads=builds.map(traits)
+for(let i=0;i<6;i++)for(let j=0;j<i;j++){const own=(Object.keys(heads[0]) as (keyof typeof heads[0])[]).filter(k=>Math.abs(heads[i][k]-heads[j][k])>.055);assert.ok(own.length>1,`the heads of ${j} and ${i} differ only in ${own.join()||'nothing'}`)}
+// The lids lie on the globe of every one of them, or there is a slit beside the eye or skin before it.
+for(const [name,b] of all){const f=fitOf(b),was=far(lidAt,fit.eye)/fit.globe,is=far(moved(b,lidAt),f.eye)/f.globe;assert.ok(Math.abs(is/was-1)<.02,`${name}: the lid stands at ${is.toFixed(3)} of the globe and not at ${was.toFixed(3)}`)}
 // The same horse is always the same, and two of one shape are not.
 const rec=(id:number,age=8)=>recordOf({id,name:'x',look:1,sex:1,age})
 assert.deepEqual(buildOf(rec(4)),buildOf(rec(4)));assert.notDeepEqual(buildOf(rec(4)),buildOf(rec(5)))

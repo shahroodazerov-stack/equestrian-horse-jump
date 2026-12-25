@@ -17,7 +17,7 @@ export const court={
   long:['F: And now the trot gets bigger. Same rhythm, longer steps.'],
   walk:['F: Walk now. It looks like a rest, and it counts like all the others.'],
   canter:['Into the canter. Watch the first stride, that’s where it goes wrong.'],
-  changes:['F: Flying changes coming. That’s a skip, in the air, from one leg to the other.'],
+  changes:['F: Now the flying changes. That’s a skip, in the air, from one leg to the other.'],
   pirouette:['F: The pirouette. A whole circle, on a spot about the size of a dinner table.'],
   passage:['Passage next. It’s a trot that hangs in the air for a moment.'],
   piaffe:['F: This is the piaffe. Trotting, and going nowhere.']

@@ -34,6 +34,10 @@ export async function open(W:number,H:number,low:boolean,frames:number){
     set.draw(lens,W,H,k===0)}
    out.push(canvas.toDataURL('image/png').split(',')[1])
   }
+  // count=1 says what the triangles are spent on, and what is drawn a second time for the shade.
+  if(f.count){const sum:Record<string,number>={};set.world.traverseVisible(q=>{const m=q as T.Mesh;if(!m.isMesh)return;const g=m.geometry,n=(g.index?g.index.count:g.attributes.position?.count??0)/3*((q as T.InstancedMesh).isInstancedMesh?(q as T.InstancedMesh).count:1),k=(q.name||q.parent?.name||'?')+(m.castShadow?' +shade':'');sum[k]=(sum[k]??0)+n});console.log(JSON.stringify(Object.entries(sum).sort((a,b)=>b[1]-a[1]).slice(0,40)))}
+  // floor=600,900/800,700 says which place of the floor stands at these pixels.
+  if(f.floor)for(const q of f.floor.split('/')){const [x,y]=q.split(',').map(Number),a=new T.Vector3(2*x/W-1,1-2*y/H,.5).unproject(set.camera).sub(set.camera.position),k=-set.camera.position.y/a.y,at=set.camera.position.clone().addScaledVector(a,k);console.log('floor',q,at.x.toFixed(2),at.z.toFixed(2),'far',at.distanceTo(set.camera.position).toFixed(1),'eye',set.camera.position.toArray().map(v=>v.toFixed(2)).join())}
   return {shots:out,ms:Math.round(performance.now()-t0),triangles:r.info.render.triangles,calls:r.info.render.calls,programs:r.info.programs!.length}
  }
 }

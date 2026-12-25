@@ -66,4 +66,12 @@ const lum=(v:readonly number[])=>.2126*v[0]+.7152*v[1]+.0722*v[2]
 assert.ok(lum(looks.day.pane.zenith)>4*lum(looks.dusk.pane.zenith)&&lum(looks.dusk.pane.zenith)>10*lum(looks.honour.pane.zenith))
 assert.ok(looks.dusk.pane.zenith[2]>2*looks.dusk.pane.zenith[1],'blue')
 honourLight(new T.Scene())()
+// What hangs high throws its shade only into the map that knows a wide edge. A fence is in both.
+for(const stage of [0,1]){
+ const c=ride(4,stage),sc=new T.Scene(),box=(from:number,to:number)=>{const m=new T.Mesh(new T.BoxGeometry(1,to-from,1).translate(0,(from+to)/2,0),new T.MeshStandardMaterial());m.castShadow=true;sc.add(m);return m}
+ const speakers=box(21,25),body=box(0,25),fence=box(0,1.6),linen=box(24,40);linen.name='White cloth';linen.castShadow=false;linen.userData.noShadow=true
+ palace(sc,c,new T.DirectionalLight(),true)
+ assert.equal(speakers.castShadow,false);assert.ok(body.castShadow&&body.customDepthMaterial,'one body from the floor to the ribs asks at each point')
+ assert.ok(fence.castShadow&&!fence.customDepthMaterial);assert.equal(!!linen.customDepthMaterial,!stage,'the sun comes through the linen by day')
+}
 console.log('Paris, three hours: ok')

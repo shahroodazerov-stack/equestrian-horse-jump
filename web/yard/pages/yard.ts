@@ -173,7 +173,7 @@ function workButtons(){
 }
 const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
 function renderWork(){
- ui.innerHTML=`<div class="cover stage panel yard work"><p class="said" role="status"></p><footer class="bar"><div class="actions tools" role="group" aria-label="${nameOfHung(kind!)}">${workButtons()}</div><div class="legend"><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Done`}</button></div></footer></div>`
+ ui.innerHTML=`<div class="cover stage panel yard work"><footer class="bar"><p class="said" role="status"></p><div class="actions tools" role="group" aria-label="${nameOfHung(kind!)}">${workButtons()}</div><div class="legend"><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Done`}</button></div></footer></div>`
 }
 const relight=()=>{const row=ui.querySelector('.tools');if(row)row.innerHTML=workButtons()}
 // One line at a time, small and low, gone after a few seconds.

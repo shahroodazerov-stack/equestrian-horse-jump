@@ -27,12 +27,14 @@ import {supported} from './riding-core'
 import {checkedRounds,type Past} from './ride/better'
 import {checkedEvening,type Evening} from './evening'
 import {solidGround,type Tack,type Things} from './ride/core'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
-export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,rounds?:Past[],tack?:Record<string,Tack>,night?:Evening}
+export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,rounds?:Past[],tack?:Record<string,Tack>,night?:Evening,
+ // He has steered himself while the line was lent to him, web/interface/lent-line.ts.
+ reins?:1}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
 const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
@@ -120,6 +122,7 @@ function validateRide(r:Ride){
  assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
  assert(r.things===undefined||Array.isArray(r.things)&&r.things.length<=640&&r.things.every(t=>Array.isArray(t)&&t.length===3&&finite(t[0],-100,100)&&finite(t[1],-100,100)&&t[2]>0&&finite(t[2],0,8)),'Invalid ring')
  assert(r.tack===undefined||validTack(r.tack),'Invalid tack')
+ assert(r.nature===undefined||r.nature===1&&r.version>=solidGround&&c.mode!==1,'Invalid nature')
  assert(r.version<26||Array.isArray(r.built)&&r.built.length===c.g.length&&c.g.every((g,i)=>{
   const b=r.built![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=15&&b.length%4===3&&int(b[0],1,4)&&int(b[1],0,4)&&b.slice(2).every(x=>finite(x,0,60)):!b.length)
  }),'Invalid poles')
@@ -164,7 +167,7 @@ export function checked(x:Disk){
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+8&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
  const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),rounds=checkedRounds(x.rounds),tack=checkedTack(x.tack),night=checkedEvening(x.night,flags)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(night?{night}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(night?{night}:{}),...(x.reins===1?{reins:1 as const}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 // A career that fails only for a horse on the market goes on without that horse: others come
 // in four weeks. Undefined if something else is wrong with it.

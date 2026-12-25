@@ -53,9 +53,9 @@ export class Reins{
   return .5-2.1*turn
  }
 }
-// Seconds the lens has him from the front when he greets the stand, how long he is at it, the arm
-// first and then the neck of his horse, and how long the next time has to wait.
-export const greets=2.9,cheers=6,rests=6.4
+// Seconds the lens has him from the front when he greets the stand, how long he is at it (`stand` in
+// web/people/ride-moments.ts), and how long the next time has to wait.
+export const greets=2.9,cheers=3.7,rests=4
 // Where that lens goes along: metres ahead of him on his way, and in from it. The stand has to rise
 // behind him, so it is as far inside as the fences let it for as long as the picture lasts. Nothing
 // where there is no room for it: then the lens stays behind his shoulder.

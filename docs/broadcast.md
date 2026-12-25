@@ -33,7 +33,7 @@ The groom runs beside the horse and the trainer waits further on (`web/people/ca
 
 The name card comes 0.6 seconds after the first picture in the ring and stands for five. Before that the picture is alone, only the captions stay: `web/show/shot.ts`.
 
-In the jump-off he has greeted them already, and it begins with the face of whoever leads: `web/show/opening/rival.ts`. They wait on horseback in the mouth of the lane with the hall behind them, three seconds with name and time, and they still stand there as you ride by. `post.ts` says where a lane is wide enough for it, which so far is Paris. After the lane the lens beside the gate takes over. Whoever tries the same course again begins nearer to the gate, and a restart has no opening at all.
+In the jump-off he has greeted them already, and it begins with the face of whoever leads: `web/show/opening/rival.ts`. They wait on horseback in the mouth of the lane with the hall behind them, three seconds with name and time, and they still stand there as you ride by. `post.ts` says where a lane is wide enough for it, which so far is Paris. After the lane a lens in the ring takes over, and he rides towards it (`meets` in `ride-in.ts`). Whoever tries the same course again begins nearer to the gate, and a restart has no opening at all.
 
 One press goes from the lane into the ring, a second one into the saddle. Any aid goes into the saddle at once.
 
@@ -45,6 +45,14 @@ One press goes from the lane into the ring, a second one into the saddle. Any ai
 | His face, through a long lens from far down the ring | 2.45 | `web/show/finish/rider.ts` |
 | The two of them go by, from the side | 2.5 | `web/show/way-out.ts` |
 | The fence that decided the round, once more | | `web/show/again.ts` |
+
+After a clear round the shortest turn may be the reason. Then the replay begins with the turn: `bendOf` in `web/show/replay/decisive.ts` finds where it begins, where it is tightest and where it ends, and the lens stands inside it (`bend` in `replay/shots.ts`). It counts only if it is less than four seconds before the fence, so that both fit into eight seconds. What was good is shown again without a red word beside it.
+
+The groom comes with the rug when the horse walks (`meet` in `web/people/cast-lane.ts`). He takes the side on which he does not hide the horse from this lens, `covers` measures it, and that is mostly the far one: over the neck one sees his face when he looks up.
+
+In the country the lens that goes along beside the horse passes the flags of every fence. `web/view/above-flags.ts` takes it over them in time.
+
+Trees, posts and people at work stand in the way of a lens. `open` in `web/show/ground.ts` knows the trees and the people, `sight` in `replay/shots.ts` the fences and `posted` the posts of start and finish.
 
 The side view takes the place where what the ring is known for stands behind the horse, in Paris the golden staircase. The result comes on the screen after 5.8 seconds, when the pictures have been seen (`comes` in `web/interface/finish.ts`).
 

@@ -21,7 +21,7 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | H / B | B | Halt. Step back from a halt. |
 | C | Y | Next camera. Drag, with the middle button where the other two are your legs, or right stick looks around, double-click or right stick press centres. |
 | U | | Graphics while riding: full, minimal, off. |
-| L | | Follow the line for me, on or off. |
+| L | Left stick press | Follow the line for me, on or off. On a controller one press while the page offers it, two at any other time. With one hand only it is RB or LB of the other half. Whoever does not steer at all gets it by himself, 2.5 s after the page has asked him to turn. |
 | M | | Course guide. |
 | R | View | Start the round again. A championship round asks first. |
 | Esc | Menu | Pause. |
@@ -121,3 +121,8 @@ The study replays compare two or three rides at the same instant, among them the
 Captions name the bell, a fallen rail, a refusal and the applause, and mark each stride. High contrast puts solid plates behind all text. The colours for pace are safe for the common kinds of colour blindness and always come with a word or a sign. Reduced motion keeps the camera steady. The size of the graphics while riding and of the text in the menus can be set in **Settings → Display**.
 
 The help for turns brings a quiet hand (`web/ride/steady.ts`). While the player steers roughly along the line it takes away half of what they are beside it, across the country a third. It never turns a horse the player does not turn, it lets go after half a second of steering plainly elsewhere, and with the switch off it is gone. What is written down in a ride is the steering that came out, so replays need nothing new. It is there in the ring and across the country. Across the country it matters most: with this help on, the rider's reins answer every small shake of the steering, the horse changes his lead again and again and falls out of the gallop. In a dressage test it is not.
+
+Two more helps catch what somebody new does without knowing it. Both change the input before it is saved, so a replay needs to know nothing of them, and both begin with riding 30.
+
+- **The reins at the fence.** With the help for the distance on, he gives the reins for the player in the last four strides and over the fence. Whoever is new holds on there, and where the horse comes close that costs a pole nearly every second time. Over 64 rounds at 1.20 m a scripted newcomer goes clear 40 times instead of 27 and takes down 25 poles instead of 52 (`tests/riding/gives.test.ts`). "Build power" then asks for W alone.
+- **The first canter.** Where the page keeps the line and the leg is the player's own, which is how the first evening is ridden, one press is enough and the help goes on asking until the horse canters, for three seconds at the most. Pulling the reins ends it. Before that, 16 of 18 calm starts met the first fence at a trot (`tests/riding/starts.test.ts`). In the canter every press is the player's.

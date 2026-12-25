@@ -44,11 +44,14 @@ import {contactShadows} from './venue/shade'
 import {stands} from './venue/stands'
 import {landscape} from './venue/surroundings'
 import {margin} from './verge'
+import {type Parts,whole} from './view/parts'
 export {water,wet} from './impacts'
 export {obstacle} from './venue/fence'
 export {illumination} from './venue/illumination'
 export {field,letters} from './venue/kit'
-export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=false){
+export const venue=(...of:Parameters<typeof venueInParts>)=>whole(venueInParts(...of))
+// The same with pauses, see view/parts.ts.
+export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cinematic=false){
  // What is ridden for training is drawn at home, see content/home.ts and web/home.
  const first=asHome(asked)
  // Where courses take turns in one ring, `c` is the one that stands there now,
@@ -59,20 +62,22 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  castLight(lit)
  const home=c.home?homeland(sc,c,performanceMode,photo):undefined
  const enter=home?home.enter:c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
- const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:landscape(sc,ring,performanceMode,photo),arena=c.mode===2||home?undefined:stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
+ const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:landscape(sc,ring,performanceMode,photo),arena=c.mode===2||home?undefined:yield* stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(c.circuit?.site):undefined
  const roofed=['glass','hall'].includes(stops[c.circuit?.site??0].scene)
+ yield
  // What belongs to the ring itself is planted first and stays.
  if(moves&&!home){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
  const steady=moves?flora(sc,performanceMode,!roofed):undefined
  let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[],gathered:ReturnType<typeof gather>|undefined
- function build(){
+ function* build():Parts<void>{
   const before=new Set(sc.children)
   border=!home&&(c.mode===0||c.mode===3)?borders(sc,c,performanceMode):undefined
   const skin=c.mode===2?skins():undefined
   obs=c.mode===1?[]:c.g.map((g,i)=>c.home&&g.k===2?homeWater(sc,c,g,i,performanceMode,homeMaterial(performanceMode)):obstacle(sc,c,g,i,performanceMode,skin,enamel))
   if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
+  yield
   if(!home){
    if(!moves)corners(sc,c,performanceMode)
    islands(sc,c,performanceMode)
@@ -82,7 +87,9 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
   standing=sc.children.filter(o=>!before.has(o))
  }
  const seated=roster.length
- build()
+ yield
+ yield* build()
+ yield
  // A ring where the course changes in a moment has nobody on the grass: the
  // public is seated once, and no groom may stand where the next line goes.
  if(moves)roster.length=seated
@@ -94,6 +101,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
  const bed=border||home||c.mode===1?ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined):undefined,grass=bed?.turf
+ yield
  const measured=lit&&photo?lightVenue(sc,c,photo,performanceMode,cinematic):undefined
  const {main,sun}=venueLight(sc,c,{measured,light,sand:!!court,low:performanceMode,rich:cinematic,fords:obs,finish:()=>open?.finish()})
  home?.lit()
@@ -121,6 +129,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}
  const lenses=roster.filter(p=>p.stand&&cast.lens.includes(p.who??-1)),seats=roster.filter(p=>!p.stand)
  const reply=home?()=>{}:answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1,late:c.circuit?.hour==='evening'})
+ yield
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
@@ -155,7 +164,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  // Another course in the same ring. False when it needs a place of its own.
  function change(next:Course){
   if(!moves||home?.stale()||!fitsIn(ring,next))return false
-  old.take(standing);Object.assign(c,asHome(next));build();home?.change(c)
+  old.take(standing);Object.assign(c,asHome(next));whole(build());home?.change(c)
   roster.length=0;added.forEach(p=>p.change?.())
   exposed(ownMaterials(sc,standing),sc);bed?.renew?.();measured?.distant.stale();old.wait()
   return true
