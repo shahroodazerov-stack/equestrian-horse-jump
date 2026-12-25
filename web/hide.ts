@@ -241,13 +241,13 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // sharp grooves and bundles of fibres (tools/assets/horse/muscle.py). tense_ says for this place how hard the
     // muscle under it works at this moment (horse/muscles.ts, horse/flex.ts), and the skin goes from one to the other
     // and back in every stride. A fit horse in work never gets quite as smooth again as he stood in the stable.
-    float work_=max(smoothstep(.10,.78,tense_),.08+.20*clamp(hideMotion.y,0.,1.));
+    float work_=max(smoothstep(.08,.64,tense_),.08+.20*clamp(hideMotion.y,0.,1.));
     vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;hideForm=form.b;
     // Skin and sinew lie tight over forearm and gaskin and round their furrows off. Pale hair scatters
     // the light and does it everywhere.
     float light_=dot(coatTone,vec3(.3,.6,.1));
     hideRise=form.xy*.45*(1.45+.55*work_)*mix(.80,1.,smoothstep(.84,1.14,R.y))*mix(1.,.60,smoothstep(.05,.30,light_))*mix(1.,1.15,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
-    hideAO*=1.-.42*smoothstep(.06,.62,-hideForm);
+    hideAO*=1.-(.36+.16*work_)*smoothstep(.05,.64,-hideForm);
     // Veins fill with work and stand up under the skin. What is fine in the map of forms and
     // gone in its smaller sizes is a vein or the edge of a sinew, the rest is muscle.
     {float full_=smoothstep(.05,.60,hideMotion.y);if(full_>0.)hideRise+=clamp(form.xy-(texture2D(formMap,formAt,3.4).rg*2.-1.),-.5,.5)*full_*.40*(1.-.35*light_);}
@@ -264,8 +264,15 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye*=mix(vec3(1.),vec3(.47,.41,.38),clamp(sooty*(1.+.7*tone+.30*hideFine),0.,1.));
     // Hair parts over a ridge and closes in a groove, where it looks deeper and redder.
     // Pale hair lets the light through and hides most of it.
-    dye*=mix(vec3(1.),mix(vec3(.74,.68,.65),vec3(1.08,1.10,1.12),smoothstep(-.62,.62,hideForm)),mix(1.,.18,smoothstep(.05,.36,dot(dye,vec3(.3,.6,.1)))));
+    dye*=mix(vec3(1.),mix(vec3(.79,.74,.71),vec3(1.08,1.10,1.12),smoothstep(-.66,.62,hideForm)),mix(1.,.18,smoothstep(.05,.36,dot(dye,vec3(.3,.6,.1)))));
     dye*=mix(vec3(1.),vec3(.74,.67,.63),foldIn*(1.-.5*smoothstep(.10,.36,light_)));
+    // The face is no sheet of one brown. Down the front of it, over forehead and nasal bone, the hair is darker,
+    // over the cheek and round the eye it is thin, and it deepens towards the muzzle and in every hollow of the bone.
+    float face_=smoothstep(1.10,1.19,R.x)*step(1.4,R.y);
+    if(face_>0.){
+     float back_=1.30+(1.88-R.y)*.40-R.x,front_=smoothstep(.060,.004,back_),low_=smoothstep(1.78,1.60,R.y),calm_=1.-.75*smoothstep(.06,.30,light_);
+     dye*=mix(vec3(1.),mix(vec3(1.05,1.08,1.08),vec3(.66,.63,.64),clamp(.85*front_+.55*low_-.55*smoothstep(-.02,.45,hideForm)+.75*smoothstep(.0,.42,-hideForm),0.,1.)),face_*calm_);
+    }
     // The short coat of a clipped horse is even. What is left is a breath over the large forms, less
     // on pale hair, where every cloud looks like dirt.
     {float calm_=mix(1.,.42,smoothstep(.06,.30,light_));dye*=1.+.05*cloudA*calm_;}
@@ -481,14 +488,14 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      float lock_=cloud3(vec3(R.z*520.,R.y*16.,R.x*30.)),torn_=.013*(cloud3(vec3(R.z*300.,R.y*22.,9.))-.5)+.007*(cloud3(vec3(R.z*950.,R.y*80.,3.))-.5),off_=abs(R.z)+torn_;
      float root_=smoothstep(.030,.008,off_)*smoothstep(1.548,1.526,R.y)*smoothstep(1.500,1.530,R.y)*tailTone.w;
      dye=mix(dye,tailTone.rgb*(.45+1.0*lock_),.9*root_);
-     float half_=mix(.006,.043,smoothstep(1.20,1.46,R.y)),naked_=smoothstep(1.75*half_,.35*half_,off_)*smoothstep(1.552,1.515,R.y)*smoothstep(1.15,1.36,R.y+.09*(lock_-.5));
+     float half_=mix(.006,.036,smoothstep(1.20,1.46,R.y)),naked_=smoothstep(1.9*half_,.25*half_,off_)*smoothstep(1.552,1.515,R.y)*smoothstep(1.15,1.36,R.y+.09*(lock_-.5));
      vec2 at_=vec2(R.z,(R.y-1.462)*.82);float far_=length(at_),turn_=atan(at_.x,at_.y);
      // Folds from all sides to the middle, a soft ring round it, and long ones down into the cleft.
      float round_=exp(-far_*far_/.0011),pucker_=abs(sin(turn_*6.5+1.5*sin(turn_*2.+far_*70.)+2.*cloudB)),crease_=mix(cloud3(vec3(R.z*210.+3.*cloudB,R.y*26.,R.x*40.)),pucker_,round_),pore_=cloud3(R*vec3(900.,700.,900.));
-     vec3 skin_=mix(mix(vec3(.047,.037,.034),vec3(.044,.040,.042),greyish),vec3(.270,.155,.128),max(pink_,hideWhite*(1.-greyish)));
-     dye=mix(dye,skin_*(.45+.75*crease_+.22*pore_)*(1.-.65*exp(-far_*far_/.00006)),.95*naked_);
-     foldUp+=naked_*(.0020*(crease_-.5)*(.5+round_)+.0050*exp(-pow2((far_-.020)/.0095))-.0040*exp(-far_*far_/.00005));
-     hideThin*=1.-max(root_,naked_);hideFine*=1.-max(.5*root_,.9*naked_);hideBare=max(hideBare,.45*naked_);hideDock=max(root_,.80*naked_);
+     vec3 skin_=mix(mix(vec3(.040,.0275,.0225),vec3(.044,.040,.042),greyish),vec3(.270,.155,.128),max(pink_,hideWhite*(1.-greyish)));
+     dye=mix(dye,skin_*(.62+.48*crease_+.12*pore_)*(1.-.65*exp(-far_*far_/.00006)),.95*naked_);
+     foldUp+=naked_*(.0011*(crease_-.5)*(.5+round_)*smoothstep(.0040,.0012,px)+.0040*exp(-pow2((far_-.020)/.0095))-.0040*exp(-far_*far_/.00005));
+     hideThin*=1.-max(root_,naked_);hideFine*=1.-max(.5*root_,.9*naked_);hideBare=max(hideBare,.45*naked_);hideDock=max(root_,.96*naked_);
     }
     // Nobody has brushed him: dust stands between the hairs of the back and the croup, thicker where
     // he lay, and the bloom is gone. Straight from the brush the hair lies closer and is deeper.
@@ -694,10 +701,10 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // the light that falls on this very place, so in the shade there is little of it.
      vec3 to_=normalize(vViewPosition),sky_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),half_=normalize(sky_*1.15+to_),lie_=normalize(strandT-normal*.12);
      float square_=dot(half_,lie_),band_=.12+.88*exp2(-mix(5.,9.,hideInk)*square_*square_),flat_=1.-saturate(dot(normal,to_)),flat2_=flat_*flat_;
-     float sheen_=(.036+.62*flat2_*flat2_)*band_*smoothstep(-.35,.75,dot(normal,sky_))*furry*mix(.35,1.,saturate(reachOf.z))*hideAO*hidePatch;
-     sheen_*=(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.1*hideFine)*(1.+.8*hideSweat)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.62,1.,smoothstep(.55,1.05,R.y))*mix(1.,.62,hideInk)*(1.+.35*bloom_);
+     float sheen_=(.040+.46*flat2_*flat2_)*band_*smoothstep(-.35,.75,dot(normal,sky_))*furry*mix(.35,1.,saturate(reachOf.z))*hideAO*hidePatch*(1.-.7*smoothstep(.0008,.0035,foldUp));
+     sheen_*=(1.-hideDock)*(1.-.45*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.1*hideFine)*(1.+.8*hideSweat)*(1.-.88*hideVelvet)*(1.-.6*nose_)*mix(.62,1.,smoothstep(.55,1.05,R.y))*mix(1.,.62,hideInk)*(1.+.35*bloom_)*(1.+1.8*face_*smoothstep(-.05,.35,hideForm));
      // Brown hair gives the sky back warm. Blue strokes on a chestnut neck looked like chalk.
-     vec3 through=mix(vec3(1.),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),mix(.62,.25,hideInk));
+     vec3 through=mix(vec3(1.),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),mix(.72,.25,hideInk));
      reflectedLight.indirectSpecular+=(irradiance+iblIrradiance)*RECIPROCAL_PI*1.5*through*max(0.,sheen_);
     }
     #endif
