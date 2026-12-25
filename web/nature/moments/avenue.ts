@@ -28,7 +28,7 @@ export function stems(r:Relief):Stem[]{
   let m=a+(side>0?1:5.5)+2*q(),i=0
   while(m<b){
    // Some died, and nobody planted there again. Others were set later and are not as tall.
-   const gone=q()<.13&&i>1,young=q()<.2,h=young?7.8+1.6*q():10.4+2.7*q(),off=(young?8.6:9.3)+2.3*q()
+   const gone=q()<.13&&i>1,young=q()<.2,h=young?8.2+1.8*q():11.4+2.7*q(),off=(young?8.4:8.9)+2.1*q()
    way.point(m,side*off,p);if(!gone&&free(p[0],p[1])>7.9&&!(stood.get(r)??[]).some(o=>Math.hypot(o.x-p[0],o.v-p[1])<o.mark.room+7))out.push({m,side,off,h,name:young?'cherry2':q()<.5?'cherry0':'cherry1',x:p[0],v:p[1]})
    m+=(young?6.2:8.2)+3.6*q();i++
   }
@@ -94,14 +94,14 @@ function drifts(r:Relief,way:ReturnType<typeof wayOf>,a:number,b:number,i:number
    if(near_>.01){for(int i=0;i<4;i++){float a=float(i)*1.9+.4,size=.052-.006*float(i);vec2 z=mat2(cos(a),sin(a),-sin(a),cos(a))*q/size+float(i)*7.3,c=floor(z);float h=h2(c+2.5);if(h>min(thick*.80,.56))continue;vec2 k=fract(z)-.5-.56*(vec2(h2(c+3.1),h2(c+5.3))-.5);float t=h2(c+9.)*6.2832;k=vec2(k.x*cos(t)+k.y*sin(t),k.y*cos(t)-k.x*sin(t));
      // A petal is a drop with a notch in its broad end.
      float w=.25*sqrt(clamp(k.x+.36,0.,.72)/.72)*(1.-.35*smoothstep(.2,.36,k.x)),e=smoothstep(w,w-.09,abs(k.y))*step(k.x,.36-.12*smoothstep(.07,0.,abs(k.y)));if(e>seen){seen=e;tint=mix(vec3(.84,.60,.66),vec3(.92,.82,.84),h2(c+7.7))*(.72+.5*(k.x+.36))*(.82+.36*h2(c+1.3));}}}
-   float far_=smoothstep(.34,.86,thick*.72+(noise(q*3.7)*.45+noise(q*9.1+5.)*.35+noise(q*21.)*.2-.5)*1.15+.10)*.74;float cover=mix(far_,seen,near_);diffuseColor.rgb=mix(vec3(.80,.63,.68)*(.80+.35*heap),tint,near_);diffuseColor.a=cover*(1.-smoothstep(90.,150.,d));if(diffuseColor.a<.02)discard;}`)}
+   float far_=smoothstep(.34,.86,thick*.72+(noise(q*3.7)*.45+noise(q*9.1+5.)*.35+noise(q*21.)*.2-.5)*1.35+.05)*.60;float cover=mix(far_,seen,near_);diffuseColor.rgb=mix(vec3(.70,.52,.57)*(.72+.5*noise(q*6.3)),tint,near_);diffuseColor.a=cover*(1.-smoothstep(90.,150.,d));if(diffuseColor.a<.02)discard;}`)}
  m.customProgramCacheKey=()=>'petal-drifts';void sun;const o=new T.Mesh(g,m);o.name='Drifts of petals '+i;o.receiveShadow=true;o.renderOrder=2;o.userData.far=low?60:170;return o
 }
 function storm(r:Relief,way:ReturnType<typeof wayOf>,sun:T.Vector3,key:T.Vector3,sky:number,clock:T.IUniform<number>,low:boolean){
- // One petal: a drop with a notch, hollow like a spoon. Eight triangles, six on Performance.
- const shape:readonly (readonly [number,number])[]=low?[[0,-1],[.62,-.1],[.55,.72],[0,.5],[-.55,.72],[-.62,-.1]]:[[0,-1],[.56,-.40],[.70,.30],[.30,.95],[0,.64],[-.30,.95],[-.70,.30],[-.56,-.40]]
+ // One petal: a drop with a notch, hollow like a spoon. Six triangles.
+ const shape:readonly (readonly [number,number])[]=[[0,-1],[.62,-.18],[.50,.80],[0,.56],[-.50,.80],[-.62,-.18]]
  const pos:number[]=[0,.05,-.20],index:number[]=[];shape.forEach(([x,y],i)=>{pos.push(x,y,.34*(x*x*1.1+(y-.05)**2*.55)-.20);index.push(0,i+1,(i+1)%shape.length+1)})
- const g=new T.InstancedBufferGeometry(),n=low?900:6200,q=rand(5150),seed=new Float32Array(4*n);for(let i=0;i<4*n;i++)seed[i]=q();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.setAttribute('seed',new T.InstancedBufferAttribute(seed,4));g.instanceCount=n
+ const g=new T.InstancedBufferGeometry(),n=low?900:8300,q=rand(5150),seed=new Float32Array(4*n);for(let i=0;i<4*n;i++)seed[i]=q();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);g.setAttribute('seed',new T.InstancedBufferAttribute(seed,4));g.instanceCount=n
  // The way as the shader reads it: a point every six metres and the direction there.
  const s0=stretch.from-36,step=6,N=Math.ceil((stretch.to-s0+60)/step)+1,path=Array.from({length:N},(_,i)=>{const p:[number,number,number]=[0,0,0];way.point(s0+i*step,0,p);return new T.Vector4(p[0],-p[1],Math.cos(p[2]),-Math.sin(p[2]))})
  const u={clock,breath,path:{value:path},sun:{value:sun},key:{value:key},fill:{value:sky},at:{value:-1e4},gust:{value:0},since:{value:-1},horse:{value:new T.Vector4(0,0,0,0)},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)}}
