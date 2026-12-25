@@ -68,7 +68,9 @@ for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(si
  onWall+=lies.length
  const motion=fell.filter(({e,m})=>m.sounds.length&&e.tick+m.sounds.at(-1)!.age<=ride.ticks)
  const planned=(pick:(n:{age:number}[])=>{age:number}[])=>motion.flatMap(({e,m})=>pick(m.sounds).map(x=>e.tick+x.age)).sort((a,b)=>a-b)
- assert.deepEqual(at('fall'+ground),planned(n=>n.slice(0,1)));assert.deepEqual(at('hop'+ground),planned(n=>n.slice(1)));assert.deepEqual(at('roll'+ground),planned(n=>n.slice(-1)))
+ // A plank lies flat at once: a slap on the ground each time, and it never rolls.
+ const pole=(n:{age:number,flat?:boolean}[])=>n.filter(x=>!x.flat)
+ assert.deepEqual(at('fall'+ground),planned(n=>pole(n.slice(0,1))));assert.deepEqual(at('hop'+ground),planned(n=>n.filter((x,k)=>k||(x as {flat?:boolean}).flat)));assert.deepEqual(at('roll'+ground),planned(n=>pole(n.slice(-1))))
  for(const other of ground==='sand'?['fallgrass','hopgrass','rollgrass']:['fallsand','hopsand','rollsand'])assert.equal(of(other).length,0)
  // One foot for every contact.
  const steps=list.filter(x=>feet.includes(x.h.kind))
@@ -81,7 +83,7 @@ for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(si
  // The stand: a quarter to six tenths of a second later, one voice at a time.
  const told=reader.moments.filter(m=>['rub','knock','clear','stop'].includes(m.kind)),oohs=due.filter(x=>x.kind==='ooh'),bad=(k:string)=>k==='knock'||k==='stop'
  due.forEach((x,i)=>{
-  assert.ok(told.some(m=>(x.kind==='groan')===bad(m.kind)&&(x.kind!=='ooh'||m.kind==='clear')&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
+  assert.ok(told.some(m=>(x.kind==='groan')===bad(m.kind)&&(x.kind!=='ooh'&&x.kind!=='stir'||m.kind==='clear')&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
   assert.ok(!i||x.tick-due[i-1].tick>=20)
   if(i&&x.kind===due[i-1].kind)assert.ok(x.tick-due[i-1].tick>=80)
   for(const v of chorus(x,takes))has(v.group,v.take)

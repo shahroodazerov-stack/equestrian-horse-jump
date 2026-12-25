@@ -2,7 +2,7 @@
 // and forgotten afterwards, for two minutes of music are 50 MB once they are decoded.
 // Whatever stops it, it fades, and the next one waits until it is gone.
 import {Sounding,awake} from '../sound/sounding'
-import {circle,level,type Name,type Part} from './pieces'
+import {circle,closes,closing,hands,level,type Name,type Part} from './pieces'
 // The strings begin before the beat. A cut therefore lies this much before it, and
 // what was and what comes overlap for `join`.
 const early=.1,join=.07
@@ -22,6 +22,8 @@ export class Programme{
  private place=0
  constructor(private a:AudioContext,bus:AudioNode,private base='./sound/music/'){this.gate=a.createGain();this.gate.connect(bus)}
  get playing(){const p=this.on;return p&&this.a.currentTime<p.ends?p.name:undefined}
+ // When the piece that sounds began, by the clock of the desk.
+ get began(){return this.playing?this.on!.at:undefined}
  load(name:Name){
   if(this.data.has(name))return Promise.resolve(true)
   if(this.failed.has(name))return Promise.resolve(false)
@@ -38,6 +40,12 @@ export class Programme{
  menu(){
   if(this.failed.has('menu'))return false
   if(this.playing==='menu'||!awake(this.a))return true
+  // The music of an arrival goes over into this one: it still rings when the menu begins.
+  if(this.asked==='arrival'&&!this.failed.has('arrival')){
+   const p=this.on,on=p?.name==='arrival'&&this.playing
+   if(on?this.a.currentTime<p!.at+hands-p!.from:this.coming.has('arrival'))return true
+   if(on&&this.data.has('menu')){this.asked=undefined;this.data.delete('arrival');this.lay('menu',[{at:0,from:circle.margin-.15,long:Infinity}],Infinity,2.2);return true}
+  }
   if(this.playing)this.end(1.2)
   if(!this.data.has('menu')){void this.load('menu');return true}
   const from=circle.starts.find(t=>t>this.place-.5)??0,again=this.place>0
@@ -50,14 +58,14 @@ export class Programme{
  async play(name:Name,parts:Part[],last=Infinity,valid=()=>true){
   const id=++this.wanted;this.asked=name
   if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a))return
-  this.end(.3)
+  this.end(.3);this.asked=name
   // Pictures wait for nobody. If the menu is still on its way out, it goes faster.
   const now=this.a.currentTime
   if(this.silent>now+.3){this.going?.gain.setTargetAtTime(0,now,.05);this.silent=now+.25}
   this.lay(name,parts,last,0)
  }
- private lay(name:Name,parts:Part[],last:number,rise:number){
-  const a=this.a,buffer=this.data.get(name)!,out=a.createGain(),nodes=new Sounding(a),at=Math.ceil(Math.max(a.currentTime+.03,this.silent)*a.sampleRate)/a.sampleRate,loop=name==='menu'
+ private lay(name:Name,parts:Part[],last:number,rise:number,when?:number){
+  const a=this.a,buffer=this.data.get(name)!,out=a.createGain(),nodes=new Sounding(a),at=when??Math.ceil(Math.max(a.currentTime+.03,this.silent)*a.sampleRate)/a.sampleRate,loop=name==='menu'
   out.gain.value=rise?0:level[name];if(rise)out.gain.setTargetAtTime(level[name],at,rise/3)
   out.connect(this.gate)
   parts.forEach((p,i)=>{
@@ -72,6 +80,14 @@ export class Programme{
   })
   const z=parts[parts.length-1]
   this.on={name,nodes,out,at,from:z.from,ends:loop?Infinity:at+z.at+z.long,last:at+last}
+ }
+ // The lap is over. It goes to its closing bar when the next bar begins, and rings.
+ close(){
+  const p=this.on;if(this.asked==='lap'&&!p){this.end();return}
+  if(p?.name!=='lap')return
+  this.wanted++;const at=p.at+closes(this.a.currentTime-p.at),g=p.out.gain
+  g.setValueAtTime(level.lap,at-early);g.linearRampToValueAtTime(0,at-early+join);p.nodes.end(at-early+join-this.a.currentTime)
+  this.lay('lap',[closing(early)],0,0,at-early)
  }
  // Silent in so many seconds. With `ring` a piece that has all but reached its last
  // chord plays it and rings.

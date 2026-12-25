@@ -26,6 +26,7 @@ export type Shot={
  pair?:T.Object3D      // horse and rider, to follow each limb between frames
  second?:T.Object3D    // another pair beside it, for the same reason
  cut?:boolean          // forget the frames before
+ part?:number          // the scene has this share of the width and height of the picture. The gathering fills in the rest
 }
 export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void,warm:()=>void,iris:()=>number[]}
 export const levels=6
@@ -326,7 +327,6 @@ export function motion(){
    #endif
    #ifdef SUIT
    attribute vec4 color,_rest;varying vec4 trim;flat varying int kind_;
-   ${sleeve.pars}
    #endif
    #ifdef USE_SKINNING
    mat4 boneBefore(float i){
@@ -339,11 +339,7 @@ export function motion(){
     #ifdef USE_SKINNING
      mat4 now0=getBoneMatrix(skinIndex.x),now1=getBoneMatrix(skinIndex.y),now2=getBoneMatrix(skinIndex.z),now3=getBoneMatrix(skinIndex.w),was0=boneBefore(skinIndex.x),was1=boneBefore(skinIndex.y),was2=boneBefore(skinIndex.z),was3=boneBefore(skinIndex.w);
      #ifdef SUIT
-      int side_=position.z>0.?1:0;float upper=upper_(color,_rest),fore=side_==0?fore_.x:fore_.y;trim=color;kind_=int(_rest.w*32.767+.5);
-      if(upper>0.){
-       p.xyz=laid_(position,upper,side_);mat4 f=getBoneMatrix(fore)*upper,e=boneBefore(fore)*upper;float r=1.-upper;
-       now0=now0*r+f;now1=now1*r+f;now2=now2*r+f;now3=now3*r+f;was0=was0*r+e;was1=was1*r+e;was2=was2*r+e;was3=was3*r+e;
-      }
+      trim=color;kind_=int(_rest.w*32.767+.5);
      #endif
      vec4 b=bindMatrix*p;
      world=modelMatrix*bindMatrixInverse*(now0*b*skinWeight.x+now1*b*skinWeight.y+now2*b*skinWeight.z+now3*b*skinWeight.w);
@@ -412,7 +408,11 @@ export function motion(){
  }
  return {
   field,release,follow,
-  warm(r:T.WebGLRenderer){const eye=new T.PerspectiveCamera();r.setRenderTarget(field);r.compile(scene,eye)},
+  // Also for the people at the rail, whose first movement comes in the middle of a round.
+  warm(r:T.WebGLRenderer){
+   for(const m of movers){if(m.mesh.parent!==scene)scene.add(m.mesh);const b=m.mesh as unknown as Record<string,T.Texture|undefined>;for(const t of [b._matricesTexture,b._indirectTexture,...Object.values((m.mesh.material as T.ShaderMaterial).uniforms).map(u=>u.value as T.Texture)])if(t?.isTexture&&t.image)r.initTexture(t)}
+   const eye=new T.PerspectiveCamera();r.setRenderTarget(field);r.compile(scene,eye)
+  },
   // The pose as it was just drawn becomes the past of the next frame.
   remember(){
    for(const p of parts){
@@ -444,9 +444,11 @@ export function motion(){
 const settleShader=`
  varying vec2 at;
  uniform sampler2D src,past,moves;
- uniform vec2 pixel,shake;
+ // fine is a point of the finished picture, pixel one of the scene. On a slow machine the scene
+ // has fewer, and the pictures of the last moments fill in what lies between them.
+ uniform vec2 pixel,shake,fine;
  uniform mat4 before;
- uniform float gain,keep;
+ uniform float gain,keep,zoom;
  ${unproject}
  // Compressed luminance and two colour differences.
  vec3 pack(vec3 c){c=max(c,0.)*gain;vec3 y=vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));return y/(1.+y.x);}
@@ -456,9 +458,9 @@ const settleShader=`
  }
  vec4 earlier(vec2 uv){
   // Catmull-Rom in five taps, so that repeated lookups do not soften it.
-  vec2 p=uv/pixel,q=floor(p-.5)+.5,f=p-q;
+  vec2 p=uv/fine,q=floor(p-.5)+.5,f=p-q;
   vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
-  vec2 w=w1+w2,m=(q+w2/w)*pixel,a=(q-1.)*pixel,b=(q+2.)*pixel;
+  vec2 w=w1+w2,m=(q+w2/w)*fine,a=(q-1.)*fine,b=(q+2.)*fine;
   vec4 sum=vec4(0.);float total=0.;
   #define TAP(u,k) {vec4 t=texture2D(past,u);if(dot(t,t)<1e9){float g=k;sum+=vec4(pack(t.rgb),t.a)*g;total+=g;}}
   TAP(m,w.x*w.y)
@@ -470,16 +472,18 @@ const settleShader=`
  }
  void main(){
   vec3 mean=vec3(0.),square=vec3(0.),low=vec3(9.),high=vec3(-9.);
-  vec4 now=vec4(0.);float total=0.,front=2.,alow=1.,ahigh=0.;
-  vec2 nearest=at;
+  float sharp=1./(zoom*zoom);
+  vec4 now=vec4(0.);float total=0.,front=2.,alow=1.,ahigh=0.,close=0.;
+  vec2 nearest=at,base=zoom<.999?(floor(at/pixel)+.5)*pixel:at,off_=(base-at)/pixel;
   for(int i=0;i<9;i++){
-   vec2 k=vec2(float(i%3)-1.,float(i/3)-1.),uv=at+k*pixel;
+   vec2 k=vec2(float(i%3)-1.,float(i/3)-1.),uv=base+k*pixel;
    vec4 c=texture2D(src,uv);
    if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
    vec3 y=pack(c.rgb);
    mean+=y;square+=y*y;low=min(low,y);high=max(high,y);
    alow=min(alow,c.a);ahigh=max(ahigh,c.a);
-   vec2 d=k-shake/pixel;float w=exp(-2.3*dot(d,d));
+   vec2 d=off_+k-shake/pixel;float w=exp(-2.3*dot(d,d)*(keep<.5?1.:sharp));
+   close=max(close,w);
    now+=vec4(y,c.a)*w;total+=w;
    float z=texture2D(depthMap,uv).x;
    if(z<front){front=z;nearest=uv;}
@@ -517,6 +521,8 @@ const settleShader=`
   old.a=clamp(old.a,alow,ahigh);
   float moved=length((was-at)/pixel);
   float share=mix(.07,.13,smoothstep(1.,14.,moved));
+  // A picture that has nothing to say about this very point leaves it to the others.
+  if(zoom<.999)share*=clamp(close*3.2,.2,2.6);
   // Trust the present sooner where the past was wrong.
   share=max(mix(share,.22,smoothstep(1.2,4.,beyond)),left);
   vec4 o=mix(old,now,share);
@@ -788,6 +794,9 @@ const finishShader=`
 // Halton points in bases two and three, centred on the pixel.
 const shakes=[[0,-1/6],[-1/4,1/6],[1/4,-7/18],[-3/8,-1/18],[1/8,5/18],[-1/8,-5/18],[3/8,1/18],[-7/16,7/18]]
 
+const halton=(i:number,b:number)=>{let r=0;for(let f=1/b;i;i=Math.floor(i/b),f/=b)r+=i%b*f;return r}
+const wanders=Array.from({length:24},(_,i)=>[halton(i+1,2)-.5,halton(i+1,3)-.5])
+
 export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,steady=true,passes:Passes=presets.cinematic.passes):Pipeline{
  const gl=renderer.getContext() as WebGL2RenderingContext
  const float=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
@@ -821,7 +830,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
- const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
+ const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
@@ -831,7 +840,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
- const full=[own(surface()),own(surface())]
+ const full=[own(surface()),own(surface())],early=[own(surface()),own(surface())]
  const gathered=settle?[own(surface()),own(surface())]:[]
  const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
  const limbs=settle&&float?motion():undefined
@@ -839,27 +848,39 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
  const run=(m:T.ShaderMaterial,to:T.WebGLRenderTarget|null)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(scene,cam)}
  let across=0,down_=0
+ const scene_={width:0,height:0}
+ // The scene and everything before the gathering. When it gets another size on a slow machine,
+ // the picture keeps its own and what it has gathered.
+ const sceneSize=(width:number,height:number)=>{
+  if(width===scene_.width&&height===scene_.height)return
+  scene_.width=width;scene_.height=height
+  stage.setSize(width,height);limbs?.field.setSize(width,height)
+  const own=width!==across||height!==down_
+  for(const t of early)t.setSize(own?width:1,own?height:1)
+  for(const t of half)t?.setSize(Math.ceil(width/2),Math.ceil(height/2))
+  for(const t of shafts)t?.setSize(Math.ceil(width/3),Math.ceil(height/3))
+  // It is drawn from the second picture on. Its memory comes with the first.
+  if(limbs)renderer.initRenderTarget(limbs.field)
+ }
  const size=(width:number,height:number)=>{
   if(width===across&&height===down_)return
   across=width;down_=height;last.frames=0
-  stage.setSize(width,height);picture.setSize(width,height)
+  picture.setSize(width,height)
   for(const t of [...full,...gathered])t.setSize(width,height)
-  limbs?.field.setSize(width,height)
-  for(const t of half)t?.setSize(Math.ceil(width/2),Math.ceil(height/2))
-  for(const t of shafts)t?.setSize(Math.ceil(width/3),Math.ceil(height/3))
   let w=width,h=height
   chain.forEach((t,i)=>{
    w=Math.max(2,Math.ceil(w/2));h=Math.max(2,Math.ceil(h/2));t.setSize(w,h)
    rise[i]?.setSize(w,h)
   })
+  // The second picture gathers into the other of two. Its ten megabytes come with the first.
+  for(const t of [...full,...gathered])renderer.initRenderTarget(t)
  }
  const texel=(m:T.ShaderMaterial,t:{width:number,height:number})=>m.uniforms.pixel.value.set(1/t.width,1/t.height)
  const render=(world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,extent:{width:number,height:number}=renderer.domElement)=>{
-  const {width,height}=extent
-  size(width,height)
+  const {width,height}=extent,held=!!settle&&!shot.overlay,part=held?shot.part??1:1,W=Math.round(width*part),H=Math.round(height*part)
+  size(width,height);sceneSize(W,H)
   const reset=renderer.info.autoReset
   try{
-   const held=!!settle&&!shot.overlay
    let jumped=true
    if(!shot.overlay){
     if(!eye.parent)eye.updateMatrixWorld()
@@ -871,8 +892,9 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(held){
     if(jumped)last.frames=0
     still.copy(eye.projectionMatrix)
-    const n=last.frames%8,u=settle.uniforms
-    u.shake.value.set(last.frames?shakes[n][0]/width:0,last.frames?shakes[n][1]/height:0)
+    // Fewer points in a picture need more pictures, each from another place.
+    const list=part<1?wanders:shakes,n=last.frames%list.length,u=settle.uniforms
+    u.shake.value.set(last.frames?list[n][0]/W:0,last.frames?list[n][1]/H:0)
     eye.projectionMatrix.elements[8]-=2*u.shake.value.x;eye.projectionMatrix.elements[9]-=2*u.shake.value.y
     eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
    }
@@ -892,7 +914,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     if(held){eye.projectionMatrix.copy(still);eye.projectionMatrixInverse.copy(still).invert()}
    }
    let image=stage,spare=0
-   const next=()=>full[spare++%2]
+   const next=()=>(part<1&&image!==gathered[0]&&image!==gathered[1]&&!full.includes(image)?early:full)[spare++%2]
    if(contact&&calm&&combine&&!shot.overlay){
     contact.uniforms.src.value=stage.texture;texel(contact,stage)
     contact.uniforms.reach.value=world.userData.occlusionReach??.95
@@ -927,11 +949,11 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     }
     const to=next();run(combine,to);image=to
    }
-   lens.widest.value=height*.017
+   lens.widest.value=H*.017
    // The longest line a point draws, as a part of the picture and not in pixels.
    shutter.uniforms.longest.value=height*.05
    lens.focus.value=Math.max(.3,shot.focus)
-   lens.strength.value=.25*shot.aperture*height*projection.elements[5]
+   lens.strength.value=.25*shot.aperture*H*projection.elements[5]
    if(halve&&bokeh&&refocus&&shot.aperture>0&&!shot.overlay&&lens.strength.value/lens.focus.value>.5){
     halve.uniforms.src.value=image.texture;texel(halve,image);run(halve,half[0]!)
     bokeh.uniforms.src.value=half[0]!.texture;texel(bokeh,half[0]!);run(bokeh,half[1]!)
@@ -945,7 +967,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     u.moves.value=limbs?.field.texture??null
     u.gain.value=(world.userData.exposure??1)*(shot.exposure??1)
     u.keep.value=Number(last.frames>0)
-    u.src.value=image.texture;u.past.value=from.texture;texel(settle,image)
+    u.src.value=image.texture;u.past.value=from.texture;texel(settle,image);u.fine.value.set(1/width,1/height);u.zoom.value=part
     run(settle,to);image=to
     last.clip.copy(seen);last.frames++
    }
@@ -962,7 +984,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    const fall=shot.overlay?undefined:world.userData.fall as Fall|undefined
    if(fall?.falling()){
     if(!full.includes(image)){travel.setScalar(0);swung.identity();shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
-    fall.draw(renderer,eye,image,depth,{focus:lens.focus.value,strength:lens.strength.value,widest:lens.widest.value,calm:!shot.aperture})
+    fall.draw(renderer,eye,image,depth,{focus:lens.focus.value,strength:lens.strength.value/part,widest:lens.widest.value/part,calm:!shot.aperture})
    }
    if(!shot.overlay){
     let source=image

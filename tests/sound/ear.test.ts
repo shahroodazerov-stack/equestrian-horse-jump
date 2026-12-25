@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {Impacts,type Hit} from '../../web/impacts'
 import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
-import {Ear,between,going,leap} from '../../web/sound/ear'
+import {Beats,Ear,between,going,leap} from '../../web/sound/ear'
 import {talk} from '../../web/sound/place'
 import {Happens as H,St,stateSize} from '../../content/ride-events'
 import {coursesAt,stops,visit} from '../../content/circuit'
@@ -15,7 +15,7 @@ import {today,afresh} from '../../tools/sound/today'
 import {ridden} from '../../tools/shoot/scripted'
 
 const c=visit(coursesAt(1)[0],1,0,stops[1].sand)
-const state=(more:Record<number,number>={})=>{const s=new Float32Array(stateSize);s[0]=900;s[4]=6;s[6]=3;s[8]=1;s[9]=3.5;s[10]=1.65;s[11]=.85;s[15]=15;s[19]=-1;s[21]=30;s[St.Tank]=.8;s[St.Impulsion]=.85;s[St.Hand]=.4;s[St.Left]=-1;for(const [k,v] of Object.entries(more))s[+k]=v;return s}
+const state=(more:Record<number,number>={})=>{const s=new Float32Array(stateSize);s[0]=900;s[4]=6;s[6]=3;s[8]=1;s[15]=15;s[9]=3.5;s[10]=1.65;s[11]=.85;s[15]=15;s[19]=-1;s[21]=30;s[St.Tank]=.8;s[St.Impulsion]=.85;s[St.Hand]=.4;s[St.Left]=-1;for(const [k,v] of Object.entries(more))s[+k]=v;return s}
 const loud=(h:Hit)=>20*Math.log10(h.level),groups=(h:Hit)=>layers(h,new Takes()).map(l=>l.group)
 const carried=state(),flat=state({[St.Impulsion]:.25,11:.6}),wild=state({4:7.8,11:.3,[St.Impulsion]:.4})
 {
@@ -59,9 +59,24 @@ assert.deepEqual(said({[St.Flow]:.8},{[St.Flow]:.4}).hits.map(h=>h.how),['huff']
   return {push:layers(at('push')!,new Takes()),land:layers(at('land')!,new Takes())}
  }
  const good=jump(.03,.9,.85),bad=jump(-.7,.3,.5),thuds=(l:ReturnType<typeof layers>)=>l.filter(x=>x.group==='thud')
- assert.ok(thuds(good.push).length===1&&thuds(bad.push).length===2&&good.push[0].cut!<bad.push[0].cut!)
+ // Two takes in the same hundredth of a second are one push.
+ const beats=(l:ReturnType<typeof layers>)=>new Set(thuds(l).map(x=>Math.round(x.after*50))).size
+ assert.ok(beats(good.push)===1&&beats(bad.push)===2&&good.push[0].cut!<bad.push[0].cut!)
  assert.ok(good.land[0].level<bad.land[0].level&&good.land[0].cut!<bad.land[0].cut!)
  assert.ok(leap({off:.03,impulsion:.9,balance:.85})!>.9&&leap({off:.6,impulsion:.9,balance:.85})!<.01&&leap()===undefined)
+}
+// Riding 30 says it itself. A jump that came together is one push, his breath and the leather
+// in a quiet hall, and nothing on him rattles. Behind a bad one everything does.
+{
+ const over=(good:number)=>{
+  const fx=new Impacts(),s=state({189:.5}),e=(type:number,more:object={})=>fx.event({tick:s[0],type,index:3,value:0,limb:-1,plane:-1,u:0,v:0,...more} as never,c,s),jump={off:.03,impulsion:.9,balance:.85}
+  e(H.TakeOff,{jump});e(H.Landing);fx.hits.length=0;s[189]=good;s[19]=.1;s[0]=2000
+  e(H.TakeOff,{jump});for(let i=0;i<100;i++){s[0]++;fx.step(c,s)}s[19]=-1;e(H.Landing);return fx.hits
+ }
+ const fine=over(1),poor=over(0),how=(l:Hit[],k:string)=>l.filter(h=>h.how===k)
+ assert.equal(how(fine,'air').length,1);assert.equal(how(fine,'loose').length,0);assert.equal(how(poor,'air').length,0);assert.equal(how(poor,'loose').length,1)
+ const drum=(l:Hit[])=>layers(how(l,'push')[0],new Takes()),torn=(l:Hit[])=>drum(l).some(q=>/drag|brush/.test(q.group));assert.ok(!torn(fine)&&torn(poor))
+ assert.ok(Math.min(...drum(fine).map(l=>l.cut!))<400,'the push is felt')
 }
 // Caught in the mouth he shakes his head at the next stride, and the bit rings. A rider
 // who was left behind comes down in the saddle. Whoever goes with him hears neither.
@@ -72,6 +87,15 @@ assert.deepEqual(said({[St.Flow]:.8},{[St.Flow]:.4}).hits.map(h=>h.how),['huff']
  const bad=after(-.9,.8),mild=after(-.5,.4),of=(l:Hit[],how:string)=>l.find(h=>h.how===how)!.level
  assert.ok(of(bad,'caught')>of(mild,'caught')&&of(bad,'sit')>of(mild,'sit'));for(const h of bad)assert.ok(layers(h,new Takes()).length>0)
  assert.deepEqual(between(),{mouth:0,seat:0})
+}
+// The third beat stands out for whoever has not found it, and goes when eight of ten have met it.
+{
+ const b=new Beats();assert.equal(b.need,1);for(let i=0;i<8;i++)b.hear(.9);assert.equal(b.need,0);for(let i=0;i<10;i++)b.hear(.2);assert.equal(b.need,1)
+ const step=(limb:number,teaches:boolean)=>{const fx=new Impacts(),s=new Float32Array(192);s[4]=6;s[6]=3;s[8]=1;s[15]=15;s[19]=-1;s[10]=1.7;s[St.Impulsion]=.6;s[11]=.8;fx.teaches=()=>teaches;fx.event({type:1,tick:100,limb,u:0,v:0,value:6} as never,c,s);return fx.hits.find(h=>h.limb===limb)!}
+ const first=(h:{level:number})=>20*Math.log10(h.level);assert.ok(first(step(3,true))-first(step(3,false))>5&&first(step(0,true))<first(step(0,false))-2)
+ // The saddle speaks with that step, in the riding where each leg counts for itself.
+ const e=new Ear(),s=new Float32Array(192),at:number[]=[];s[6]=3;s[19]=-1;s[10]=1.7;s[St.Aids]=2;for(let i=0;i<300;i++){s[7]=i/70%1;if(e.step(s).some(a=>a.kind==='lift'))at.push(s[7])}
+ assert.ok(at.length>=4&&at.every(p=>p>=.47&&p<.5),at.join())
 }
 // Whole rounds of today's riding. The saddle comes up once in every stride, a sixth
 // of a second before the hind foot, and grows towards the fence.

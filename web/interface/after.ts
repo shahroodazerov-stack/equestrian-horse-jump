@@ -4,9 +4,8 @@
 // without a rank the time is the large thing, after an early end the fence is.
 import {atHome as ownRing} from '../../content/home'
 import {Ends} from '../../content/ride-events'
-import {atHome as isHome} from '../../content/home'
 import {lessons} from '../../content/lessons'
-import {counted,tr} from '../../content/text'
+import {counted,say,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
 import {clocked,dueling,entryName,hint,scenery,teamFlag,titleOf,townOf} from '../app/format'
@@ -107,8 +106,8 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
  // The first three may ride in for the prize-giving. It waits until it is asked for,
  // and the next ride stands in its place once it has been.
  // Whoever is among the first three goes there first.
- const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&given!==ride&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
- if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:tr`Prize-giving`});else list.splice(own?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
+ const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&given!==ride&&!own?.prized&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
+ if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:tr`Prize-giving`});else list.splice(own&&!own.title?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
  if(q.account.jumps.length||ride.marks.length||at)list.push({act:'whole',text:tr`Report`})
  if(ride.steps.length)list.push({act:'last',text:tr`Replay`})
  if(app.rehearsal&&app.course.mode===2&&!own)list.push({act:'practicebrief',text:tr`Practice options`})
@@ -138,7 +137,7 @@ export function after(){
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
  const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:[stays(ride),again?.text,day?.next,own||q.filed?'':nightWords()||lineWords(a.clear),...notes].filter(Boolean)[0]??''
  // Two riders have the seconds in the row already. Against the clock it is the turn that cost most.
- const because=atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
+ const because=atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${!two&&placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${two?.big?`<strong>${two.sum}</strong><span>${two.gain}</span>`:`${sum?`<strong>${sum}</strong>`:''}${gain&&!two?`<span>${gain}</span>`:''}`}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
@@ -155,7 +154,7 @@ export function after(){
 export function behind(q:Sheet){
  if(!q.filed&&walkOn()){
   // One picture of the two in this ring, for the evening of the show.
-  const c=app.course,run=app.run;if(!isHome(c)&&app.lessonAt<0)takeSoon('pair',scenery(c),entryName(c,app.horse),900,()=>app.screen==='results'&&app.run===run)
+  const c=app.course,run=app.run;if(!ownRing(c)&&app.lessonAt<0)takeSoon('pair',scenery(c),entryName(c,app.horse),900,()=>app.screen==='results'&&app.run===run)
   return
  }
  const {ride,account:a}=q

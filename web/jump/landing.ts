@@ -18,8 +18,10 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 // From this riding on the forefeet of a landing come down one after the other without a jump.
 export const since=25
-// The second foot arrives this much later than the first.
-const AFTER=.022
+// The second foot arrives this much later than the first. The core sets it down after two or three hundredths of
+// a second already, and in a slow film both are one blow. A real horse has the trunk on the first leg alone for a moment.
+export const AFTER=.052
+const TOLD=.022
 // Metres that the leading foot stands farther on than the core has it.
 const APART=.20
 // Seconds before the touch in which the leg opens forward and comes back.
@@ -27,7 +29,7 @@ const OPENS=.30
 // Up at a third of the way, back at the end as fast as the ground comes along under him.
 const swing=(u:number)=>u<=0||u>=1?0:6.75*u*(1-u)**2
 // How long a forefoot of a landing stands, by the metres that the core lets him go over it.
-const stands=(speed:number)=>AFTER+.92/Math.max(3.5,speed)
+const stands=(speed:number)=>TOLD+.92/Math.max(3.5,speed)
 // How much this forefoot is the leading one, 0 to 1. ahead is how far it is in front of the other one. The
 // lead counts on the ground. In the air a horse can choose the other one for the next bend, and the lead only
 // says so when he has landed. But the legs know earlier: up to a fifth of a second before the touch
@@ -36,12 +38,18 @@ export const leads=(air:boolean,lead:number,side:number,ahead:number)=>air?smoot
 // Metres forward for this forefoot. time counts from the touch of the first one, speed in metres a second,
 // leading as above.
 export function reaches(time:number,speed:number,leading:number){
- if(time<=-OPENS-AFTER||time>.6)return 0
- const left=leading*AFTER-time
- // As fast back as he goes forward, so that the hoof is put down and not pushed along.
+ if(time<=-OPENS-TOLD||time>.6)return 0
+ const left=leading*TOLD-time
+ // Where the core has it down already it only sinks. As fast back as he goes forward, so that the hoof is put down and not pushed along.
  const far=OPENS/6.75*Math.min(6.4,Math.max(3.5,speed))*.92
  const stays=leading*APART*ramp(time,-.24,-.02)*(1-ramp(time,stands(speed),stands(speed)+.13))
  return far*swing(left/OPENS)+stays
+}
+// Metres that the second foot is still higher than the core has it: it comes down as fast as he falls, and to the same place.
+// foot is the height in the core, seconds the length of the whole jump.
+export function late(time:number,foot:number,seconds:number,leading:number){
+ if(!leading||time<=-.16||time>=AFTER)return 0
+ return leading*ramp(time,-.16,-.015)*Math.max(0,3.9*seconds*(AFTER-time)-foot)
 }
 // How far the knee is locked, 0 to 1. high is the height of the hoof.
 export function props(time:number,high:number,leading:number){
@@ -52,3 +60,7 @@ export function props(time:number,high:number,leading:number){
 // Metres by which the trunk is still higher than the core has it: it leans on two straight legs.
 // size is how big the jump was, 0 to 1.
 export const holds=(time:number,size:number)=>(.075+.05*size)*ramp(time,-.09,.045)*(1-ramp(time,.075,.27))
+// He touches between two ticks, and the clock of the ground starts at nought in the one after: up to a
+// hundredth of a second would be lived twice, and trunk and hooves would hesitate. Here is what that clock lacks, from
+// the tick of the take-off, that of the landing and the seconds of the flight.
+export const slack=(off:number,land:number,seconds:number)=>Math.min(1/120,Math.max(0,(land-off)/120-seconds))

@@ -159,6 +159,8 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
  if(!t.lift&&q.cash-cost<floor(q.cash)||t.air&&cost>q.cash*.3)return
  if(wild(s)){
   if(s.week<11||y.log.some(r=>r.s===c.season&&places[r.p].land)||taken.some(p=>wild(showOf(c.season,p.show)!)))return
+  // Nobody of the first thirty in the world takes the Grand Prix horse across the fields.
+  if(lead.grade>=150&&q.rank&&q.rank<=30&&!y.goals.some(g=>g.k==='country'&&!g.done))return
   return {s,z:(y.goals.some(g=>g.k==='country'&&!g.done)?2.4:.7)-t.km/900-cost/2500,why:[{k:'country'}]}
  }
  // Promises and doors come first.
@@ -362,7 +364,7 @@ export function due(c:K.Career,p:Plan):Due|undefined{
  for(const id of [stop.show,...stop.or?[stop.or]:[],...inWeek(c.season,y.week).filter(s=>!s.level&&!wild(s)).sort((a,b)=>till.trip(c,a,1).km-till.trip(c,b,1).km).map(s=>s.id)]){
   const s=showOf(c.season,id);if(!s)continue
   if(!K.admission(c,s).open){why??='shut';continue}
-  const need=Math.min(...classes(s).filter(k=>!K.classOpen(c,s,k)).map(k=>k.need)),able=y.horses.filter(h=>!h.hurt&&h.grade>=need)
+  const need=Math.min(...classes(s).filter(k=>!K.classOpen(c,s,k)).map(k=>k.need)),able=y.horses.filter(h=>!h.hurt&&h.grade>=need&&!K.stays(c,h))
   if(!able.length){why??='horse';continue}
   const well=able.filter(h=>h.fresh>=62),free=well.filter(h=>!spared(c,h)),fit=free.length?free:well;if(!fit.length){why??='tired';break}
   const h=[...fit.filter(q=>stop.h.includes(q.id)),...fit.filter(q=>!stop.h.includes(q.id)).sort((a,b)=>b.grade-a.grade)].slice(0,Math.max(1,stop.h.length)),t=till.trip(c,s,h.length)

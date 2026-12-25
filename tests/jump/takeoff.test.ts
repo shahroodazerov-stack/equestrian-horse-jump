@@ -1,0 +1,27 @@
+// How he goes off (web/jump/takeoff.ts): he sinks on bent hind legs and does not sit down, the withers keep
+// what they have won, and both hind hooves stay where they are until they let go.
+import assert from 'node:assert/strict'
+import {Happens} from '../../content/ride-events'
+import {angle,skeleton} from '../../tools/jump/joints'
+import {ridden} from '../../tools/shoot/scripted'
+import {rears,stretches} from '../../web/jump/takeoff'
+assert.equal(rears(0,.99,-1),0);assert.equal(rears(1,.5,-1),0);assert.equal(rears(1,0,.19),0);assert(Math.abs(rears(1,1,-1)-rears(.96,0,0))<.001,'the lift jumps as he goes off')
+for(let t=0;t<.2;t+=.01)assert(rears(1,0,t)>=0&&Math.abs(rears(1,0,t+1/120)-rears(1,0,t))<.02)
+assert.equal(stretches(0,.99,-1),0);assert.equal(stretches(1,.6,-1),0);assert.equal(stretches(1,0,.2),0);assert(Math.abs(stretches(1,1,-1)-stretches(.96,0,0))<.001,'the neck jumps as he goes off')
+const run=ridden({rider:'near',seed:1,site:5,tall:150,most:4600}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
+assert(offs.length>4)
+for(const e of offs.slice(0,5)){
+ const rows=[];let way=0
+ for(let i=-30;i<=36;i++){const x=run.s[1],y=run.s[2],j=bodies.at(e.tick+i,i/120);if(rows.length)way+=Math.hypot(run.s[1]-x,run.s[2]-y);rows.push({...j,way})}
+ const before=rows.filter(r=>r.t<=0),air=rows.filter(r=>r.t>=0&&r.t<.2),high=Math.max(...before.map(r=>r.withers.y)),low=Math.min(...air.map(r=>r.withers.y)),croup=Math.min(...rows.map(r=>r.croup.y))
+ const stifle=Math.min(...[0,2].flatMap(i=>rows.filter(r=>r.mask>>i&1&&r.t>=0).map(r=>angle(r.legs[i][0],r.legs[i][1],r.legs[i][2]))))
+ const slides=[0,2].map(i=>{const on=rows.filter(r=>r.mask>>i&1&&r.t>=0&&r.legs[i][5].y<.005).map(r=>r.legs[i][5].x+r.way);return Math.max(...on)-Math.min(...on)})
+ console.log(`croup down to ${croup.toFixed(2)} m, stifle ${stifle.toFixed(0)}°, withers ${high.toFixed(2)} and then no lower than ${low.toFixed(2)} m, hind hooves slide ${slides.map(x=>(x*1000).toFixed(0)).join(' ')} mm`)
+ // The neck comes up with the forehand and goes ahead again under the push. At the take-off it stood 45 degrees over the line of the back once, like that of a horse that rears.
+ const neck=(t:number)=>{const r=rows.find(q=>q.t>=t-1e-6)!;return (Math.atan2(r.poll.y-r.withers.y,r.poll.x-r.withers.x)-Math.atan2(r.withers.y-r.croup.y-.04,r.withers.x-r.croup.x))*180/Math.PI},necks=[-.15,0,.1].map(neck)
+ console.log(`  the neck stands ${necks.map(x=>x.toFixed(0)).join(', ')} degrees over the back .15 s before, as he goes off and .1 s after`);assert(necks[0]>necks[1]+3&&necks[1]>12&&necks[1]<38&&necks[2]<27,'the neck does not reach ahead')
+ // No part of the trunk goes up or down with a step. This was 58 mm once, when the lift counted the metres to the fence.
+ const steps=(['withers','croup','seat','poll'] as const).map(k=>Math.max(...rows.slice(2).map((r,i)=>Math.abs(r[k].y-2*rows[i+1][k].y+rows[i][k].y))))
+ console.log(`  the largest change of speed in a tick: withers, croup, seat, poll ${steps.map(x=>(x*1000).toFixed(1)).join(', ')} mm`);assert(Math.max(...steps)<.010,'the trunk jumps')
+ assert(croup>1.27&&croup<1.50,'he sits down, or does not gather at all');assert(high-low<.085,'the forehand falls back after he has thrown it up');assert(slides.every(x=>x<.01))
+}

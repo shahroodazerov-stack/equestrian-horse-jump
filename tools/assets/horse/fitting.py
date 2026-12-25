@@ -19,7 +19,8 @@ if os.path.exists('body.npz'):
     m=trimesh.Trimesh(P,F,process=False)
     N=np.vstack([export.normals(q,f)]*2);N[len(q):]*=M;k=abs(P[:,2])<1e-6;N[k,2]=0;N=unit(N)
 else:
-    d=bound.load();assert d.joints==JOINTS;P,F,N,RR=d.p,d.f,unit(d.n),d.w/d.w.sum(1,keepdims=True)
+    d=bound.load();assert d.joints==JOINTS;P,F,N,RR=d.p,d.f,unit(d.n),d.w/d.w.sum(1,keepdims=True);m=trimesh.Trimesh(P,F)
+LEFT_F=F[(P[F][...,2]<1e-6).all(1)]
 P=np.asfortranarray(P);F=np.asfortranarray(F.astype(np.int64))
 BOX=igl.AABB();BOX.init(P,F)
 def near(x):
@@ -36,9 +37,11 @@ parts={};GROUP=[0];PIECE=['']
 def piece(name,group=2):
     """What follows can be left off by itself. Group 2 is only worn by choice."""
     PIECE[0]=name;GROUP[0]=group
-def add(mat,p,f,uv,col,w,smooth=True,n=None):
+def add(mat,p,f,uv,col,w,smooth=True,n=None,run=None,web=0):
+    """run is the way along the cut edge, by which stitches are counted. web is woven elastic."""
+    run=np.asarray(uv,float)[:,0]if run is None else np.asarray(run,float);run=np.stack([run-run.min()+.001,np.full(len(run),float(web))],1)
     p=np.asarray(p,float);f=np.asarray(f);n=export.normals(p,f) if n is None else n
-    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,g=GROUP[0],s=PIECE[0]))
+    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,run=run,g=GROUP[0],s=PIECE[0]))
 def both(fn):
     """Build the left piece and mirror it."""
     n0={k:len(v) for k,v in parts.items()};fn()
@@ -47,14 +50,15 @@ def both(fn):
             w=np.zeros_like(a['w'])
             for j,i in J.items():
                 o=J['R'+j[1:]] if j[0]=='L' and 'R'+j[1:] in J else J['L'+j[1:]] if j[0]=='R' and j[1:] in LEFT else i;w[:,o]+=a['w'][:,i]
-            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,g=a['g'],s=a['s']))
+            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,run=a['run'],g=a['g'],s=a['s']))
 LEFT={k[1:] for k in J if k[0]=='L' and 'R'+k[1:] in J}
-def spline(pts,n=None,step=.006,closed=False):
+def spline(pts,n=None,step=.006,closed=False,once=False):
+    """once: a closed line that ends where it began, and does not run on over its first stretch."""
     pts=np.asarray(pts,float)
     if closed:pts=np.vstack([pts[-2:],pts,pts[:3]])
     else:pts=np.vstack([2*pts[0]-pts[1],pts,2*pts[-1]-pts[-2]])
     o=[]
-    for i in range(1,len(pts)-2-(1 if closed else 0) if not closed else len(pts)-3):
+    for i in range(1,len(pts)-(4 if once else 3 if closed else 2)):
         a,b,c,e=pts[i-1:i+3];t=np.linspace(0,1,24,endpoint=False)[:,None];o.append(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-e)*t*t+(-a+3*b-3*c+e)*t**3))
     o=np.vstack(o+([] if closed else [pts[-2][None]]));s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.vstack([o,o[:1]]) if closed else o,axis=0),axis=1))];L=s[-1];n=n or max(4,int(round(L/step)));u=np.linspace(0,L,n,endpoint=not closed);oo=np.vstack([o,o[:1]]) if closed else o
     return np.stack([np.interp(u,s,oo[:,k]) for k in range(3)],1)
@@ -76,22 +80,25 @@ def smooth(a,s,closed=False):
 def grid(nu,nv,closed=False):
     a=np.arange(nu*nv).reshape(nu,nv);i=np.arange(nu if closed else nu-1);j=(i+1)%nu;A,B,C,D=a[i][:,:-1],a[j][:,:-1],a[j][:,1:],a[i][:,1:]
     return np.vstack([np.c_[A.ravel(),B.ravel(),C.ravel()],np.c_[A.ravel(),C.ravel(),D.ravel()]])
-def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.,held=None):
+def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.,held=None,sink=None):
     """A band with bevelled edges. pad raises the middle like a stuffed noseband.
-    held gives the weights of a ring at one end and which end that is."""
+    held gives the weights of a ring at one end and which end that is. sink: the sides are stuffed, too,
+    and go down so far. pad may change along the way: a function of 0 to 1."""
     x,nn=settled if settled else settle(spline(pts,n,step,closed),lift,closed,taut);nu=len(x)
     t=unit(np.roll(x,-1,0)-np.roll(x,1,0)) if closed else unit(np.gradient(x,axis=0));nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=np.cross(t,nn)
+    if sink:nn=unit(gaussian_filter1d(nn,7,axis=0,mode='wrap' if closed else 'nearest'));nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=np.cross(t,nn)
     w=np.broadcast_to(np.asarray(width,float),(nu,)).copy()
     if taper is not None:w=w*taper(np.linspace(0,1,nu))
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(x,axis=0),axis=1))]+u0
     # columns: under edge, side, top..., side, under edge
-    top=np.linspace(-1,1,9 if fold else 5);bev=min(.0012,thick*.4);V=np.r_[-1,-1,top*(1-bev/(np.mean(w)/2)),1,1];H=np.r_[-.0006,thick-bev,np.full(len(top),thick)+pad*(1-top**2)**.7,thick-bev,-.0006]
+    top=np.linspace(-1,1,9 if fold else 5);bev=min(.0012,thick*.4);V=np.r_[-1,-1,top*(1-bev/(np.mean(w)/2)),1,1];up=(pad(np.linspace(0,1,nu)) if callable(pad) else np.full(nu,float(pad)));swell=np.r_[0,0,(1-top**2)**.7,0,0];H=np.r_[-.0006,thick-bev,np.full(len(top),thick),thick-bev,-.0006]
     pos=x[:,None]+b[:,None]*(V[None,:,None]*w[:,None,None]/2)
     if fold:
-        c,cn,sd=near(pos.reshape(-1,3));sd=sd.reshape(nu,-1);need=np.clip(lift*.8-sd,0,.03);need=gaussian_filter(need,(2,.8),mode=('wrap' if closed else 'nearest','nearest'));cn=cn.reshape(nu,-1,3)
+        c,cn,sd=near(pos.reshape(-1,3));sd=sd.reshape(nu,-1);need=np.clip(lift*.8-sd,0,.03);need=gaussian_filter(need,(9,2.5) if sink else (2,.8),mode=('wrap' if closed else 'nearest','nearest'));cn=cn.reshape(nu,-1,3)
         # let the edges follow the skin where it falls away a little
-        fall=np.clip(sd-lift,0,.004)*np.abs(V)[None]**2*.8;pos=pos+nn[:,None]*(need-fall)[...,None]
-    pos=pos+nn[:,None]*H[None,:,None];nv=len(V);g=grid(nu,nv,closed)
+        fall=0*sd if sink else np.clip(sd-lift,0,.004)*np.abs(V)[None]**2*.8;pos=pos+nn[:,None]*(need-fall)[...,None]
+    if sink:H[[0,-1]]=-sink;pos[:,[0,-1]]=x[:,None]+(pos[:,[0,-1]]-x[:,None])*(1-.0022/(np.mean(w)/2))
+    pos=pos+nn[:,None]*(H[None]+up[:,None]*swell[None])[...,None];nv=len(V);g=grid(nu,nv,closed)
     if ((np.cross(pos[1,3]-pos[0,3],pos[0,5]-pos[0,3]))*nn[0]).sum()<0:g=g[:,::-1]
     uv=np.stack([np.repeat(s[:,None],nv,1),V[None]*w[:,None]/2],-1).reshape(-1,2);col=np.stack([np.clip(w[:,None]/2*(1-abs(V))[None]/.1,0,1),np.full((nu,nv),stitch),np.ones((nu,nv)),np.full((nu,nv),shade)],-1).reshape(-1,4)
     ww=weights(x-nn*lift,only)
@@ -121,7 +128,7 @@ def occluder(away=()):
     allp=[P];allf=[F];o=len(P)
     for k in parts:
         for a in parts[k]:
-            if k in away or a['s'] in away:continue
+            if k in away or a['s'] in away or a['s']=='wool':continue
             allp.append(a['p']);allf.append(a['f']+o);o+=len(a['p'])
     ray=trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(np.vstack(allp),np.vstack(allf),process=False));rng=np.random.default_rng(5)
     def occlude(p,n,k=40,reach=.10):
@@ -130,6 +137,11 @@ def occluder(away=()):
             u=(i+rng.random(len(p)))/k;a=rng.random(len(p))*2*np.pi;r=np.sqrt(u);dr=t*(r*np.cos(a))[:,None]+b*(r*np.sin(a))[:,None]+n*np.sqrt(1-u)[:,None];org=p+n*.0012;loc,ri,_=ray.intersects_location(org,dr,multiple_hits=False);d=np.full(len(p),9.);d[ri]=np.linalg.norm(loc-org[ri],axis=1);acc+=np.clip(d/reach,0,1)**.6
         return acc/k
     return occlude
+def calm(f,v,times=2):
+    """Forty rays leave specks. Let every point agree with its neighbours."""
+    e=np.vstack([f[:,:2],f[:,1:],f[:,::2]]);e=np.vstack([e,e[:,::-1]]);n=np.maximum(np.bincount(e[:,0],minlength=len(v)),1)
+    for _ in range(times):v=.4*v+.6*np.bincount(e[:,0],v[e[:,1]],minlength=len(v))/n
+    return v
 def collect(order,shade=True,choices=()):
     """Join the pieces of every material, base pieces first, and shade them.
 
@@ -144,7 +156,7 @@ def collect(order,shade=True,choices=()):
         if key not in known:known[key]=occluder(away)
         return known[key](p,n)
     for k in order:
-        names=list(dict.fromkeys(b['s'] for b in parts[k]));a=sorted(parts[k],key=lambda b:(b['g'],names.index(b['s'])));n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
+        names=list(dict.fromkeys(b['s'] for b in parts[k]));a=sorted(parts[k],key=lambda b:(b['g'],names.index(b['s'])));n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w run'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
         # Where each piece lies in the list of triangles: name, start, count.
         runs=[];o=0
         for b in a:
@@ -155,6 +167,6 @@ def collect(order,shade=True,choices=()):
         d['pieces']=runs
         if shade:
             for i,b in enumerate(a):
-                at=slice(n[i],n[i+1]);d['c'][at,2]*=occlude(b['s'] or k,d['p'][at],d['n'][at])
+                at=slice(n[i],n[i+1]);d['c'][at,2]*=calm(b['f'],occlude(b['s'] or k,d['p'][at],d['n'][at]))
         res[k]=d;print(k,len(d['p']),'vertices',len(d['f']),'triangles')
     return res

@@ -21,6 +21,8 @@ export function present(ids?:Readonly<Record<string,Feel|{look:string}>>){
  if(!ids){today={tomek:'rest',hanneke:'rest'};return}
  today={};for(const [who,how] of Object.entries(ids))if(isStar(who))today[who]=(typeof how==='string'?how:how.look) as Feel
 }
+// Who is somewhere else at this moment and drawn there (cast-lane.ts): the place at the gate is empty meanwhile.
+export const elsewhere=new Set<Star>()
 export const feels=(who:Star):Feel|undefined=>today[who]
 // For whoever has a camera: where somebody is at this moment of the ride. `x y z` lies between the
 // eyes, `yaw` is where the face points (sin along x, cos along z), `mood` what is in it, and `strong`
@@ -59,7 +61,10 @@ export function play(names:string[]){
    over(o,p+'still',still)
    // Down a little with the horse in the last strides, and up with him.
    const air=m.air>=0,down=air?1-ease(m.air/.14):ease(m.breath/.6),up=air?ease((m.air-.04)/.17):m.landed>=0?1-ease(m.landed/.30):0,sink=!air&&m.landed>=0?swell(m.landed-.1,.75,.22,.45)*.55:0
-   if(fell<0&&m.roar<=0){over(o,p+'low',.85*max(down*(1-up),sink));over(o,p+'toes',up);f[Worry]=max(f[Worry],.30*down)}
+   if(fell<0&&m.roar<=0){// Never twice the same: some fences he rides to the last button, others with half an eye.
+    const each=.86+.14*sin(now*.83+ph*7);over(o,p+'low',.85*each*max(down*(1-up),sink));over(o,p+'toes',up*each)
+    // He holds his breath from three strides out, and his shoulders come down when the horse has.
+    o.lift+=air||m.landed<0?.9*max(ease(m.breath/.5),air?1:0):-.8*swell(m.landed-.12,1.5,.35,.9)+.9*ease(m.breath/.5);f[Worry]=max(f[Worry],.30*down)}
    o.lean-=.05*jolt(start,1.2);f[Worry]=max(f[Worry],.9*swell(start,1.6,.10,.8))
    if(rail>0){const w=swell(rail,1.9,.20,.7);over(o,p+'head',w);f[Hurt]=max(f[Hurt],.85*swell(rail,2.8,.12,1.4));f[Worry]*=1-w}
    if(m.roar>0){
@@ -78,11 +83,15 @@ export function play(names:string[]){
    // One finger for each stride, also when all the rest of her has gone still.
    over(o,p+'beat',count*swell(part(m.stride+.06),.42,.12,.22))
    const s=jolt(start,1.5);over(o,p+'forward',max(.75*s,.35*still));f[Worry]=max(f[Worry],.55*s)
+   // Her knees bend before a fence. She has never noticed. They are straight again long before he lands.
+   if(fell<0&&m.roar<=0){const down=m.air>=0?1-ease((m.air-.05)/.34):ease((m.breath-.15)/.75);over(o,p+'ready',(.62+.24*sin(now*.57+ph*11))*down)}
    if(rail>0){const w=swell(rail,3,.35,1.2);f[Cold]=max(f[Cold],.8*w);o.look=max(o.look,.5*swell(rail-.7,1.5,.4,.6));o.pitch-=.16*swell(rail-.7,1.5,.4,.6)}
    if(m.roar>0){const t=m.roar-.9,w=ease((m.roar-.3)/1.1)*(1-ease((m.roar-12)/3));f[Warm]=max(f[Warm],w);f[Worry]*=1-w;f[Cold]*=1-w;f[Hurt]*=1-w
-    // That is all.
-    o.pitch-=.27*swell(t,.95,.34,.52)}
-   if(m.polite>0)f[Warm]=max(f[Warm],.35*swell(m.polite-.5,6,1,2))
+    // One clap, and a nod. That is all.
+    const once=swell(m.roar-1.15,1.25,.35,.55);over(o,p+'clapA',once);over(o,p+'clapB',once*swell(m.roar-1.68,.26,.07,.14))
+    o.pitch-=.27*swell(t-1.7,.95,.34,.52)}
+   // With something down she looks at the ground first and nods to herself, as if it had told her why.
+   if(m.polite>0){const t=m.polite-.7;f[Warm]=max(f[Warm],.35*swell(t-2.2,6,1,2));o.look=max(o.look,.85*swell(t,3,.5,.8));o.pitch-=.36*swell(t,3,.5,.8)+.15*swell(t-1.25,.75,.25,.4)}
    if(fell>0){const up=ease((fell-sitsUp-.3)/1.6);f.fill(0);f[Hurt]=ease(fell/.2)*(1-.75*up);f[Worry]=.5*up;over(o,p+'ready',ease(fell/.42)*(1-up));over(o,p+'rail',.9*up)}
   }
   if(mood==='hurt'&&fell<0&&m.roar<=0){o.look=max(o.look,.35*(1-still));o.pitch-=.10*(1-still)}

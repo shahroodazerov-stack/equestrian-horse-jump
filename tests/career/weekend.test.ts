@@ -66,6 +66,18 @@ const result=(faults:number,time=62)=>({status:1,score:faults,time})
  ok.ok(y.visit!.next>i+1,'Classes are passed over');ok.equal(K.latest(y.visit!),i);ok.deepEqual(fromCareer(c),before)
 }
 {
+ // The way on never ends at a class that has closed behind you, such as the Grand Prix when the
+ // last class for it was passed over in the same step.
+ let shut=0
+ for(const s of calendar(2)){
+  const list=classes(s),big=list.findIndex(k=>k.seats);if(big<0)continue
+  const {c,d}=found(5),y=c.state!,h=y.horses[0];c.season=2;y.week=s.week;y.licence=3;h.grade=h.scope=165;h.age=10;c.cash=1e5;y.invites=[{show:s.id,why:'Asked'}];ok.equal(d.arrive(s.id,[1]).why,'')
+  y.visit!.next=big-1;while(y.visit!.next>0&&list[y.visit!.next-1].day===list[big-1].day)y.visit!.next--;y.visit!.fell=list[big-1].day;K.onward(c)
+  const k=list[y.visit!.next];if(k){ok.equal(K.classOpen(c,s,k),'',s.id+' '+k.name);ok.equal(d.enter(1),'')}shut++
+ }
+ ok.ok(shut>5)
+}
+{
  // Everything: warm-up, opening class, qualifier, the big one.
  const {c,m,d,y,s,list}=at('all');K.onward(c)
  const w=d.warmUp(1)!;ok.ok(w.goals.length>1&&w.course.entry?.horse==='Paperboat'&&w.say.every(q=>q.goal&&q.why));const before=S.mountFor(c,1)
@@ -104,6 +116,7 @@ const result=(faults:number,time=62)=>({status:1,score:faults,time})
   again+=+!!S.learned(a.c)?.then;a.y.visit!.next=big;a.d.enter(1);late+=S.startOf(a.c)!.at;const b=at('grand',seed);K.onward(b.c);b.d.enter(1);early+=S.startOf(b.c)!.at}
  ok.ok(late>early*1.6,`${late} against ${early}`);ok.ok(again>4,'Mostly the big course asks the same somewhere: '+again)
 }
+ok.equal(T.lessonText({fence:3,part:1,down:3,of:23,asks:'plain'},'en'),'Fence 3A came down three times in 23 rounds. It is the way into the combination.')
 for(const l of langs){clean(T.targetText({gone:0,clear:0},l));clean(T.targetText({gone:4,clear:1,time:41.2},l));clean(T.targetText({gone:4,clear:1},l));for(const r of ['last','line','combination','spread','turn','plain'] as const)clean(T.lessonText({fence:9,part:2,down:3,of:30,asks:r,strides:4,then:{fence:4,day:4}},l))}
 ok.ok(reasonOf(asks(courseOf(shows[0],2,classes(shows[0])[0],0)).at(-1)!)==='last')
 console.log('A warm-up settles, the opening class shows the fence, the qualifier decides who starts last')

@@ -10,9 +10,14 @@ A canter is three beats and a silence, and so is the theme: three steps and a br
 | Way in | `opening.mp3` | 7.6 s | horns, strings, harp, timpani | The seven seconds before a class |
 | Way in, small show | `opening-small.mp3` | 7.6 s | clarinet, plucked strings, harp | The same at a show with small stands |
 | Prize-giving | `prize.mp3` | 29 s, the lap from 13.0 | all, with timpani | The ceremony |
+| Hymn | `hymn.mp3` | 15.6 s | horns alone, then all, with timpani | For the winner, while the stand is quiet |
+| Arrival | `arrival.mp3` | 16.4 s | a harp and one held note, a horn far away, then everybody | The first time one opens a show. It opens at 6.8 s and lands at 12.2 s with the letters of the page |
+| Lap of honour | `lap.mp3` | 53 s, goes round from bar 28 to bar 4 | all | The lap that you ride yourself |
 | Sting | `sting.mp3` | 1.5 s | harp | The wipe before the decisive fence |
 
 The menu has 40 bars: four to begin, the theme in the clarinet, in the horn, the second thought in the cellos over plucked strings, the theme in the violins with richer harmony, and four bars back. The way in leaves its last chord open, and the bell is the answer. In the lap of honour the plucked and struck strings play the three beats and the silence of a canter.
+
+A great class begins in the lane behind the gate, and there it is still: hooves, the hum of the hall and the trainer's voice. The horns come as the hall opens round you. The sting also goes with the bars before the deciding fence is shown again after the finish.
 
 **There is no music during a round or in the warm-up ring.** The computed score of the dressage freestyle is part of the test and stays.
 
@@ -32,6 +37,12 @@ Everything lies in `web/music`.
 | `songs.end(seconds)` | Fades out and lets go |
 | `songs.playing` | The name of what sounds, or nothing |
 
+`arrivalMusic(marks)` in `feature.ts` goes with the first pictures of a show. The menu waits until its last chord has landed and begins under it. What it gives back stops it.
+
+`hymn()` and `lapMusic()` in `feature.ts` are for whoever films the prize-giving. The first gives back its length and keeps the stand quiet. The second goes round, the stand claps with it for the first minute, and what it gives back ends the lap: the closing bar comes with the next bar line, and its chord rings. The circle is cut where the same four bars stand on both sides, and the player lets them overlap for 0.07 s.
+
+`level` in `times.json` sets each piece against the hall. In Paris the stand claps in time at −27 LUFS and murmurs at −39. The lap lies at −24, the hymn grows from −31 to −21, and only a cheer (−14 to −17) is louder.
+
 Whoever returns to the menu comes in at the next entry of a voice, with a fade of a second. If the file is missing the desk plays its computed chords, as before.
 
 ## Making it
@@ -42,7 +53,7 @@ The scripts are in `tools/music`. The score is `score.py`, and the notation is e
 git clone --depth 1 https://github.com/sgossner/VSCO-2-CE ../vsco    # some gigabytes, CC0
 python3 tools/music/harmony.py                                      # the rules of the craft
 python3 -I tools/music/render.py ../vsco ../work ../music           # about two minutes
-python3 -I tools/music/measure.py ../music menu prize               # what the ear would check
+python3 -I tools/music/measure.py ../music hymn lap                 # what the ear would check
 python3 -I tools/music/encode.py ../music public/sound/music ../listen
 ```
 

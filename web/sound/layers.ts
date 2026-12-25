@@ -27,6 +27,11 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  }
  if(kind==='cup')return [{group:'loose',take:takes.pick('loose',at,10),level:-6.5+2.5*f,rate,after:.012}]
  if(kind==='pole'){
+  // A plank or a gate lies flat on the ground at once: a dull slap, and no wood that rings on.
+  if(h.flat){
+   const n=h.nth??0,soft=h.on==='sand'
+   return [{group:'thud',take:takes.pick('thud',at,10),level:n?-12:-6,rate:1.12+.1*near(at),after:0,cut:soft?1500:2100},{group:soft?'hopsand':'hopgrass',take:takes.pick(soft?'hopsand':'hopgrass',at,8),level:n?-13:-9,rate:.8*rate,after:.004,cut:soft?900:1300},{group:soft?'drag':'brush',take:takes.pick(soft?'drag':'brush',at,14),level:-19,rate:1.1,after:.012,cut:5200}]
+  }
   const n=h.nth??0,soft=h.on==='sand',list:Layer[]=[]
   if(n)list.push(soft?{group:'hopsand',take:takes.pick('hopsand',at,8),level:-8,rate,after:0}:{group:'hopgrass',take:takes.pick('hopgrass',at,8),level:-6,rate,after:0})
   else{
@@ -54,6 +59,8 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   const under=h.how==='lift'?.25:h.how==='rein'?(h.pan??0)<0?.5:.625:.75,creak=(level:number,rate:number,cut:number,after=0):Layer=>({group:'creak',take:takes.pick('creak',at+under,14),level,rate:rate*(.94+.12*near(at+3)),after,cut})
   // A soft seat, low and short. One feels it more than one hears it.
   if(h.how==='lift')return [creak(-4,.78,1500)]
+  // In the air the girth and the flaps stretch, long and low.
+  if(h.how==='air')return [creak(-3,.77,1900),{group:'heave',take:takes.pick('heave',at+under,8),level:-11,rate:.8,after:.05,cut:1300}]
   // A leg in time is a boot that closes round him, and all of him takes it up. One
   // that comes too late or too early slaps on leather.
   if(h.how==='leg'){
@@ -71,6 +78,8 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   return list
  }
  // Every ring lies differently each time, and on some strides hardly speaks.
+ // Irons, rings and buckles, all of them and not together.
+ if(kind==='buckle'&&h.how==='loose')return [0,1,2].map(k=>({group:k===1?'iron':'ring',take:takes.pick(k===1?'iron':'ring',at+.25*k,k===1?6:14),level:6-3*k,rate:.92+.16*near(at+k),after:[0,.035,.075][k]+.02*near(at+7+k)}))
  if(kind==='buckle')return [{group:'ring',take:takes.pick('ring',at,14),level:10-12*near(at)**2,rate:.9+.2*near(at+4),after:.012}]
  if(kind==='scuff'&&h.how){
   const sand=h.on==='sand',thud=(level:number,rate:number,cut:number,after=0):Layer=>({group:'thud',take:takes.pick('thud',after?at+.25:at,10),level,rate:rate*(.96+.08*near(at)),after,cut})
@@ -87,7 +96,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(q===undefined)return h.how==='push'?[thud(-8,1.04,1100),torn(-19,.05)]:[thud(-7,.9,800),torn(-20,.03)]
   // The better it was, the more the two feet are one, and the deeper and the
   // cleaner. A bad one is two feet, a harder edge and torn ground.
-  if(h.how==='push')return [thud(-8+2*q,1.12-.22*q,1500-800*q),...(q<.6?[thud(-10-4*q,1.2,1700,.05+.05*(1-q))]:[]),torn(-14-9*q,.05)]
+  if(h.how==='push')return [thud(-8+2*q,1.12-.22*q,1500-800*q),...(q<.6?[thud(-10-4*q,1.2,1700,.05+.05*(1-q))]:[]),
+   // When all of it is there the push is felt more than heard, and dry: no ground flies.
+   ...(q>.7?[{...thud(-9+6*(q-.7),.75,300,.004),take:takes.pick('thud',at+.5,10)}]:[torn(-14-9*q,.05)])]
   return [thud(-5.5-2.5*q,1-.16*q,1500-850*q),torn(-15-8*q,.03)]
  }
  if(kind==='scuff'){
@@ -126,7 +137,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
 // it is the more takes, and behind a big one the mass of a stadium.
 export function chorus(x:Answer,takes:Takes):Layer[]{
  // Hands and voices of their own length, see burst() in ovation.ts.
- if(x.kind==='cheer')return []
+ if(x.kind==='cheer'||x.kind==='stir')return []
  const at=x.tick*8,groan=x.kind==='groan',r=(k:number)=>(Math.imul(x.tick+k*37,2654435761)>>>0)%1000/1000
  const level=-22+18*Math.log10(x.size)+(groan?ratio(.4+.6*x.force):-3+ratio(.55+.45*x.force))-(x.again?7:0),cut=5400-1500*x.size
  // An ooh comes from behind the whole ring at once, low, under everything else.

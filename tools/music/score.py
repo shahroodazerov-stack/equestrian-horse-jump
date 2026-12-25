@@ -146,6 +146,71 @@ PRIZE = {
  'struck': [('timp-soft', 'D3', 0, 'mp'), ('timp-roll', 'A2', 20, 'mp', 4), ('swell', None, 24, 'mf'), ('timp-soft', 'D3', 24, 'f'), ('timp-soft', 'G2', 28, 'mf'), ('timp-soft', 'E3', 32, 'mf'), ('timp-soft', 'A2', 36, 'mf'),
             ('swell', None, 40, 'mp'), ('timp-soft', 'A#2', 40, 'f'), ('timp-soft', 'A2', 44, 'mf'), ('timp-soft', 'G2', 48, 'mf'), ('timp-soft', 'A2', 52, 'f'), ('timp-soft', 'D3', 54, 'f'), ('brush', None, 54, 'mp')]}
 
+# ------------------------------------------------------------------ the hymn, 15.6 s
+# For the winner, while the hall stands: the theme with the walk of a hymn. The horns
+# begin it alone over low strings, and at the third leap everybody is there.
+HYMN = {
+ 'bars': 5, 'lead': .12, 'ends': 15.6, 'tempo': [(0, 86), (10, 86), (14, 80), (16, 72), (20, 72)],
+ 'parts': {
+  'horn': join('@mp D4:1.5 E4:.5 @mf A4:2,', '@mp D4:1.5 E4:.5 @mf B4:2,', '@f D4:1 E4:1 D5:2,', 'G4:1 B4:1 @ff A4:2', '@f A4:3 @p r:1'),
+  'violins': join(rest(1), 'r:2 @p D5:2', '@f D5:1 E5:1 D6:2,', 'B5:2 @ff C#6:2,', '@f D6:3.2 @p r:.8'),
+  'violins2': join('@p F#4:4', '@mp F#4:2 G4:2,', '@f A4:2 B4:2,', 'G4:2 @ff G4:2', '@f F#4:3.2 @p r:.8'),
+  'violas': join('@p A3:4', '@mp B3:4', '@f D4:4,', 'E4:2 @ff E4:2', '@f D4:3.2 @p r:.8'),
+  'cellos': join('@p D3:2 F#3:2,', '@mp B2:2 G2:2,', '@f F#2:2 G2:2,', 'E3:2 @ff A2:2,', '@f D3:3.4 @p r:.6'),
+  'bass': join('@p D2:4', '@mp B1:2 G1:2,', '@f F#1:2 G1:2,', 'E2:2 @ff A1:2,', '@f D2:3.4 @p r:.6'),
+  'harp': join(rest(2), mark(harp('F#2 D3 A3 G2 D3 B3', 'E3 B3 G4 A2 G3 C#4'), 'mf', 'f'), '@mf D3 A3 D4 F#4 A4 D5'.replace(' ', ':.25 ').replace('@mf:.25', '@mf') + ':2.75'),
+ },
+ 'struck': [('timp-soft', 'D3', 0, 'p'), ('timp-roll', 'D3', 6, 'mp', 2), ('timp-soft', 'D3', 8, 'mf'), ('timp-soft', 'E3', 12, 'mf'), ('timp-roll', 'A2', 14, 'f', 2), ('swell', None, 16, 'f'), ('timp-soft', 'D3', 16, 'f')]}
+
+# --------------------------------------------------- the lap that a winner rides, a circle
+# The lap of the prize-giving, the second thought in the horn and the cellos over plucked
+# strings, and the lap again. Then its first four bars once more: whoever is there goes
+# back to the fifth bar, and what rang before the cut is the same on both sides. Behind
+# them stands the closing bar, for the moment when they leave the ring.
+bars_of = lambda text: [b.strip() for b in text.split(' | ')]
+A = {p: bars_of(t)[6:14] for p, t in PRIZE['parts'].items()}
+def go(b8):
+    # In the middle the second thought, or nothing.
+    return lambda a: join(a, b8, a, a[:4], a[7], 'r:4')
+B = {
+ 'cellos': mark(SECOND, 'f', '', 'f', '', 'mf', 'f', 'f', 'f'),
+ 'horn': mark(SECOND[:4], 'mp', '', 'mp', '') + mark(SECOND[4:], 'f', 'f', 'f', 'f'),
+ 'oboe': rest(4) + mark(up(SECOND[4:], 1), 'mf', '', 'mf', 'f'),
+ 'violins': mark(up(SECOND[:4], 1), 'mf', '', 'mf', '') + ['@mp G5:4', 'A5:4,', '@mf E5:4', 'G5:2 @f E5:1.6 r:.4'],
+ 'violas': ['@mf F#3:4', 'A3:4,', 'B3:4', 'G3:4,', 'C4:4', 'A3:4,', 'G3:4', 'G3:4,'],
+ 'pizz-bass': mark([w[0] for w in walk], 'f'), 'pizz-violas': mark([w[1] for w in walk], 'f'), 'pizz-violins': mark([w[2] for w in walk], 'f'),
+}
+silent = ['r:4'] * 8
+hits = [(n, k, b - 24, *m) for n, k, b, *m in PRIZE['struck'] if b >= 24]
+LAP = {
+ 'bars': 30, 'lead': .12, 'ends': 53, 'at': [lap * k for k in range(29)] + [lap * 29 + .12, lap * 30 + .4],
+ 'parts': {p: go(B.get(p, silent))(A.get(p, silent)) for p in list(A) + ['pizz-bass', 'pizz-violas', 'pizz-violins']},
+ 'struck': hits + [('timp-soft', 'E3', 56, 'mf'), ('timp-roll', 'A2', 60, 'mf', 4)] + [(n, k, b + 64, *m) for n, k, b, *m in hits]
+  + [(n, k, b + 96, *m) for n, k, b, *m in hits if b < 16] + [(n, k, b + 84, *m) for n, k, b, *m in hits if b >= 28]}
+
+# ---------------------------------------------------- one arrives at a show, 12.2 s
+# A fence close up, then what the town is known for, then the whole ring. The first two
+# bars are a harp and one held note, in the third a horn far away takes the three steps, and
+# at 6.8 s, when the picture rises, everybody has them. The page comes on the last chord.
+# The times of the bars are the marks in web/show/arrival/play.ts.
+ARRIVAL = {
+ 'bars': 8, 'lead': 0, 'ends': 16.4, 'at': [0, 1.8, 3.6, 5.2, 6.8, 8.6, 10.4, 12.2, 15.2],
+ 'ride': [(0, 5), (8, 4), (15, 1), (16, 0)],
+ 'parts': {
+  'harp': join('@p A3:1 E4:1 A4:2', 'D4:1 F#4:1 @mp B4:2', mark(harp('D3 A3 E4 F#4 A4 D5', 'G2 D3 B3 D4 G4 B4', 'B2 F#3 D4 F#4 B4 D5', 'G2 D3 B3 D4 F#4 B4', 'A2 E3 G3 C#4 E4 G4'), 'mp', 'mf', 'f', 'f', 'f'),
+               '@ff D3:.25 A3:.25 D4:.25 F#4:.25 A4:.25 D5:2.75'),
+  'violins': join('@pp A5:4', 'A5:4,', '@p A5:4', '@mp B5:2 @f C#6:2,', '@f D5:1 E5:1 D6:2,', 'B5:1.5 A5:.5 F#5:2,', 'G5:1 B5:1 @ff E6:2', '@ff D6:3 @p r:1'),
+  'violins2': join('r:4', '@pp D5:4,', '@p F#4:4', '@mp G4:2 @f G4:2,', '@f A4:4,', 'G4:2 D5:2,', 'E4:2 @ff A4:2', '@ff A4:3 @p r:1'),
+  'horn': join('r:4', 'r:4', '@mp D3:1 E3:1 A3:2,', '@mf D3:1 E3:1 @f B3:2,', '@f D4:1 E4:1 D5:2,', 'B4:1.5 A4:.5 F#4:2,', 'G4:1 B4:1 @ff C#5:2', '@ff A4:3 @p r:1'),
+  'oboe': join('r:4', 'r:2 @p E5:2,', 'r:4', 'r:4', '@f D5:1 E5:1 A5:2,', 'B5:1.5 A5:.5 F#5:2,', 'G5:1 B5:1 @ff G5:2', '@ff F#5:3 @p r:1'),
+  'violas': join('r:4', '@pp A3:4,', '@p A3:4', '@mp B3:2 @f C#4:2,', '@f F#4:4', 'B3:4,', 'G3:2 @ff G4:2', '@ff F#4:3 @p r:1'),
+  'cellos': join('r:4', 'r:4', '@p D3:2 F#3:2,', '@mp G2:2 @f A2:2,', '@f B2:4', 'G2:4', 'E3:2 @ff A2:2,', '@ff D3:3.2 @p r:.8'),
+  'bass': join('r:4', 'r:4', '@p D2:2 F#1:2,', '@mp G1:2 @f A1:2,', '@f B1:4', 'G1:4', 'E2:2 @ff A1:2,', '@ff D2:3.2 @p r:.8'),
+  'spic-violas': join('r:4', 'r:4', 'r:4', 'r:4', mark(trot('B3+D4 B3+F#4', 'B3+D4 B3+D4', 'B3+E4 A3+G4'), 'mf', 'mf', 'f'), 'r:4'),
+  'spic-cellos': join('r:4', 'r:4', 'r:4', 'r:4', mark(trot('B2 B2', 'G2 G2', 'E3 A2'), 'mf', 'mf', 'f'), 'r:4'),
+ },
+ 'struck': [('triangle', None, 4, 'pp'), ('timp-roll', 'A2', 14, 'mp', 2), ('swell', None, 16, 'f'), ('timp-soft', 'D3', 16, 'f'), ('timp-soft', 'G2', 20, 'mf'), ('timp-roll', 'A2', 26, 'f', 2), ('swell', None, 28, 'ff'), ('timp-soft', 'D3', 28, 'ff')]}
+
 # --------------------------------------------------------------- the sting, 1.5 s
 # Three steps of a harp. The third falls where the two bars of the wipe meet, .39 s.
 STING = {
@@ -156,4 +221,4 @@ STING = {
   'horn': 'r:2 @p A3:1.4 @pp r:.6',
   'violas': 'r:2 @p D4:1.4 @pp r:.6',
  }, 'struck': [('brush', None, 2, 'pp')]}
-PIECES = {'menu': MENU, 'opening': OPEN, 'opening-small': SMALL, 'prize': PRIZE, 'sting': STING}
+PIECES = {'menu': MENU, 'opening': OPEN, 'opening-small': SMALL, 'prize': PRIZE, 'hymn': HYMN, 'lap': LAP, 'arrival': ARRIVAL, 'sting': STING}

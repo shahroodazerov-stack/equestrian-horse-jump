@@ -67,3 +67,15 @@ export function bearingOf(b:Bears,phase:number,canter:number,t:number,who:number
   quiet:(1-.75*f)*(1-.5*r)*(1-.6*x),swing:1+.14*f+.04*r-.45*x-.15*h,rails:.10*f+.08*r
  }
 }
+// From version 26 on the back has to say it at a glance: a player sees 130 pixels of it. Nobody is even when a horse
+// fights: it takes first the one hand, then the other, and that shoulder comes along while he sits down on
+// it. In flow he is lighter and his hips go with the back of the horse.
+export function louder(p:Bearing,b:Bears,phase:number,canter:number,t:number):Bearing{
+ const {against:x,heavy:h,long:l,round:r,flow:f}=b,go=.35+.65*canter,which=sin(2.3*t)+.5*sin(3.9*t+1),rip=go*once(phase,.32,5),side=which/(.35+abs(which))
+ p.sway+=x*side*(.085+.105*rip);p.chest+=x*(-.05+.16*rip);p.pelvis-=.05*x;p.head+=x*.05*rip;p.shoulders[1]+=.012*x;p.across-=.020*x*side
+ for(const i of [0,1]){const k=i?1:-1,his=max(0,k*side);p.elbow[i]+=x*(.022+.030*his+.040*his*rip);p.hand[i][0]+=x*(.020*his+.040*his*rip)}
+ p.chest+=.05*h*go*once(phase,.70,2.6);p.shoulders[1]-=.010*h
+ for(const i of [0,1])p.elbow[i]+=.018*l-.008*r
+ p.shoulders[1]-=.012*l;p.sway+=l*.030*go*sin(phase+.6);p.swing*=1+.22*f;p.lift+=.010*f*go
+ return p
+}

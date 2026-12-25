@@ -1,6 +1,7 @@
 import {tr} from '../content/text'
 import {Controls,empty} from './sim'
 import {clip} from './mesh'
+import {apart,stick,usual} from './ride/stick'
 import {Body,goes,noPad,type Saddle} from './ride/body'
 // The names are those of the jumping saddle. What a key does in a dressage test
 // stands in `tested`.
@@ -10,7 +11,7 @@ export const keys={
 export const tested:Record<string,string>={up:tr`More pace`,down:tr`Less pace`,jump:tr`Salute`,collect:tr`Collect`,short:tr`Shorten the stride`,long:tr`Lengthen the stride`,latL:tr`Leg-yield left`,latR:tr`Leg-yield right`}
 export type Settings={bindings:Record<string,string>,help:number,quality:number,render:number,fps:number,blur:number,depth:boolean,shake:number,hud:number,hudSize:number,captions:boolean,commentary:boolean,contrast:boolean,text:number,reduced:boolean,hold:boolean,master:number,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,voiceMix:number,quiet:boolean,rumble:number,layout:number,curve:number,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,showStrap:boolean,showNext:boolean,showGap:boolean,showNumber:boolean,showMap:number,showWord:boolean,showBeat:number,hasBeat:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean,aids?:import('./interface/aids').Aids,pad?:Record<string,number>,swap?:boolean,signs?:{rein?:number,seat?:number}}
 export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])=>[a,v[0]]))
-export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:.5,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,showBeat:1,hasBeat:false,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:.12,invert:false}
+export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:usual.curve,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,showBeat:1,hasBeat:false,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:usual.deadzone,invert:false}
 const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
 export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
 // The arrow keys always steer and Esc always stops the clock, whatever the letters are set to.
@@ -79,12 +80,6 @@ export type Device='keys'|'pad'|'touch'
 const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,-1,'go-left'],[15,1,'go-right']]
 // What a notch of the reins or of the seat is in the actions of a ride.
 const notches:Record<string,number>={reinIn:256,reinOut:512,seatUp:1024,seatIn:2048}
-// One thumb turns and moves the weight. A thumb pushed to the side is never quite level, and
-// that little is no wish to lean, as a little to the side is none to turn when he folds.
-export function apart(x:number,y:number):[number,number]{
- const only=(a:number,b:number)=>Math.sign(a)*Math.max(0,Math.abs(a)-.3*Math.abs(b))/(1-.3*Math.min(1,Math.abs(b)))
- return Math.abs(x)>=Math.abs(y)?[x,only(y,x)]:[only(x,y),y]
-}
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
@@ -171,14 +166,7 @@ export class Input{
   c[6]=this.cfg.help;c[7]=(spec===4||Math.abs(spec)===5)?spec:h('jump')&&spec>0&&spec<=3?spec:0
   return c
  }
- // Past the dead zone the stick starts from nothing. The curve gives fine
- // turns near the middle and still reaches full bend at the rim.
- stick(x:number,y:number):[number,number]{
-  const r=Math.hypot(x,y),d=this.cfg.deadzone
-  if(r<=d)return [0,0]
-  const push=clip((r-d)/(.96-d)),bend=push**(1+this.cfg.curve*1.4)
-  return [x/r*bend,y/r*bend]
- }
+ stick(x:number,y:number){return stick(x,y,this.cfg)}
  poll(ride:boolean,dt:number){
   const pad=navigator.getGamepads?.()?.find(g=>g?.connected)
   if(!pad){if(this.pad){this.pad='';this.index=-1;this.clear();this.prev=[];this.use('keys');if(ride)this.action('lost')}return}

@@ -15,7 +15,8 @@ import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
 import {St} from '../content/ride-events'
@@ -99,6 +100,8 @@ export class ArenaAudio{
  // further away, later and duller than the one before.
  horns?:GainNode
  private aside?:GainNode
+ // What a very good jump takes away: the hall, for as long as he is in the air.
+ private hold:AudioParam[]=[]
  private loud:GainNode[]=[]
  // Somebody speaks for so many seconds, and everything behind it steps back.
  under(seconds:number,db:number){
@@ -168,7 +171,7 @@ export class ArenaAudio{
   }
   // The stand makes room for the two at the microphone, and the horse does not: one
   // rides by what he says.
-  this.aside=a.createGain();this.channels.space=a.createGain();this.channels.space.connect(this.aside).connect(this.fx)
+  this.aside=a.createGain();this.channels.space=a.createGain();const hold=a.createGain();this.channels.space.connect(hold).connect(this.aside).connect(this.fx)
   this.voice=a.createGain();this.voice.gain.value=0;this.voice.connect(out)
   this.horns=a.createGain();this.horns.gain.value=0
   const thin=a.createBiquadFilter();thin.type='highpass';thin.frequency.value=230;this.horns.connect(thin)
@@ -178,14 +181,14 @@ export class ArenaAudio{
   // Keep procedural audio available offline.
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
   this.songs=new Programme(a,this.music)
-  this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}))
+  this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
   this.amb.connect(this.channels.space)
-  const send=this.send=a.createGain();send.gain.value=0
+  const send=this.send!;send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
   for(const g of this.loud)g.connect(send)
   // The stand is part of the room. A little of it comes back from the walls.
   this.stand=a.createGain();this.stand.connect(this.channels.space)
-  const back=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(send)
+  const back=a.createGain(),less=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(less).connect(send);this.hold=[hold.gain,less.gain]
   this.active=new Sounding(a);this.bed=new Bed(a,this.stand,this.packs);this.ovation=new Ovation(a,this.stand,this.packs)
   let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
@@ -267,13 +270,15 @@ export class ArenaAudio{
  respond(list:Answer[],when:()=>number[]){
   const all=list.map(x=>chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l))),times=when()
   all.forEach((parts,i)=>this.sound(this.a!,parts,times[i],this.stand!,'space'))
-  for(const [i,x] of list.entries())if(x.kind==='cheer'&&this.course){
+  for(const [i,x] of list.entries())if((x.kind==='cheer'||x.kind==='stir')&&this.course){
    const o=new Ovation(this.a!,this.stand!,this.packs)
-   o.play(x.force?burst(x.force===1,placeOf(this.course),mix(x.tick)):relief(placeOf(this.course),mix(x.tick)),times[i],(c,at)=>this.told(c,at))
+   o.play(x.kind==='stir'?stir(x.force,placeOf(this.course),mix(x.tick)):x.force?burst(x.force===1,placeOf(this.course),mix(x.tick)):relief(placeOf(this.course),mix(x.tick)),times[i],(c,at)=>this.told(c,at))
    this.cheers=[...this.cheers.slice(-3),o]
   }
  }
  private told(x:{group:string,take:number,db:number,pan:number,rate:number},at:number){this.heard?.({at,sound:x.group+' '+x.take,bus:'space',db:x.db,pan:x.pan,rate:x.rate})}
+ // Somebody comes to this place: the one sound that it is known by, see web/sound/world.ts.
+ arrive(c:Course){if(this.a?.state==='running'&&this.fx){this.enter(c);this.nature?.arrive(c)}}
  // The echo of this place.
  enter(c:Course){
   this.course=c
@@ -317,10 +322,20 @@ export class ArenaAudio{
   src.connect(env).connect(this.channels.cue);src.onended=()=>{src.disconnect();env.disconnect()}
   src.start();this.heard?.({at:a.currentTime,sound:kind+' '+n,bus:'cue',db:touches[kind],pan:0,rate:1})
  }
+ // The hall goes quiet when he leaves the ground in a jump that has come together, and
+ // comes back when he is down. If the landing never comes, it comes back by itself.
+ leap(e:RideEvent,s:Float32Array){
+  const a=this.a,good=wellJumped(s);if(!a||e.type!==3&&e.type!==12||e.type===3&&good<.45)return
+  const now=a.currentTime
+  for(const g of this.hold){
+   g.cancelScheduledValues(now)
+   if(e.type===3){g.setTargetAtTime(1-.85*Math.min(1,(good-.35)/.5),now,.045);g.setTargetAtTime(1,now+1.4,.3)}else g.setTargetAtTime(1,now+.05,.28)
+  }
+ }
  play(e:RideEvent,c:Course,s:Float32Array,horse=0){
   if(!this.a||this.a.state!=='running')return
   this.impacts.event(e,c,s,horse)
-  this.signal(e,c,s)
+  this.leap(e,s);this.signal(e,c,s)
  }
  private toll(last:boolean){
   const a=this.a,key='bell'+(last?9:2);if(!a)return
@@ -403,6 +418,18 @@ export class ArenaAudio{
  greet(c:Course,home:boolean,seed:number){
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
   const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // They stay quiet for so many seconds, as they do when the winner is honoured.
+ still(seconds:number){if(this.a)this.quiet=this.a.currentTime+seconds}
+ // The whole stand claps as one, a clap every `beat` seconds, from now on or from `when`
+ // on the clock of the desk. What comes back lets them stop earlier.
+ inTime(c:Course,beat:number,count:number,seed:number,when=0):(()=>void)|undefined{
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const {claps,pulse}=together(placeOf(c),beat,count,seed),gate=a.createGain(),g=gate.gain,t=Math.max(a.currentTime+.03,when);gate.connect(this.stand!);g.setValueAtTime(.8,a.currentTime)
+  for(const {at,low} of pulse){g.setTargetAtTime(1.25,t+at,.006);g.setTargetAtTime(low,t+at+.035,.045)}
+  g.setTargetAtTime(0,t+beat*count,.12)
+  const o=new Ovation(a,gate,this.packs);o.play(claps,t);this.cheers=[...this.cheers.slice(-3),o]
+  return ()=>{const n=a.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(.8,n,.1);o.stop(2.5)}
  }
  // Outside the gate the stand is far and dull, and it opens round him as he goes through.
  // From 0 behind the wall to 1 inside, where nothing is changed any more.

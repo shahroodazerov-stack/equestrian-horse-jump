@@ -1,12 +1,12 @@
 import {fieldLoad} from './field-load'
 import {currentRevision} from './sim'
-import {reinEnd} from './keeper'
 import {martingale} from './martingale'
 import {attention,pinna} from './attention'
 import {lookOf,type Look} from './wardrobe'
 import {carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {crest} from './hair'
-import {spans,reinWave} from './rein'
+import {rein} from './costume/rein'
+import {beside} from './costume/beside'
 import {receivingTick} from './back'
 import {ramp} from './grip'
 import {seated} from './people/ride-pose'
@@ -15,7 +15,6 @@ import {foreCarry} from './pose'
 import {mouthing} from './attention'
 import {articulate} from './anatomy'
 import {fit} from './fit'
-import {strap,measured,type Grip} from './horse/rein-strap'
 import {hide} from './hide'
 import {breathing} from './coat'
 import {eyes} from './eyes'
@@ -25,12 +24,13 @@ import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {levelled} from './horse/stride-behind'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
-import {changeOf,parts,steady,stillThere,summed} from './horse/gait-change'
+import {changeOf,parts,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
+import {elbows} from './jump/elbow'
 import {haunchShadow} from './horse/haunch'
 import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
@@ -39,9 +39,9 @@ import {careOf} from './horse/care'
 import {sweated} from './horse/sweat'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
-import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
-import {opens} from './jump/flight'
-import {leads,props,reaches,since as strides} from './jump/landing'
+import {bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
+import {opens,uneven} from './jump/flight'
+import {late,leads,props,reaches,since as strides} from './jump/landing'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
 import type {Going} from './horse/life'
@@ -73,37 +73,6 @@ function pivotY(x:number,y:number,a:number,yaw:number){
  return m.setPosition(V(x,y,0).sub(apply(V(x,y,0),m)))
 }
 function move(g:T.Object3D,m:T.Matrix4){g.matrix.copy(m);g.matrixAutoUpdate=false;g.matrixWorldNeedsUpdate=true}
-// A flat strap from the bit to the hand. It turns by about 40 degrees on the
-// way, so the broad side shows from the rail and from the saddle.
-function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,room=0){
- const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
- const {geometry,lay,done,material}=strap(n,leather,grip)
- const band=measured(mesh(parent,geometry,material))
- band.name='Rein';band.frustumCulled=false
- const first=V(),last=V(),tangent=V(),out=V(),point=V(),hang={sag:0,bow:0,time:Infinity,speed:0}
- // A point on the rein as it lies now, counted from the bit.
- const along=(u:number,out:T.Vector3)=>{
-  const {sag,bow,time,speed}=hang,arc=sin(u*pi);out.lerpVectors(first,last,u)
-  out.y-=arc*sag+reinWave(u,time,sag,speed);out.z+=arc*bow;return out
- }
- function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
-  // A thicker neck pushes the rein out in the middle. Its two ends do not move.
-  bow+=side*room;first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed})
-  for(let i=0;i<=n;i++){
-   const t=i/n,rate=pi*cos(t*pi),wave=reinWave(t,time,sag,speed)
-   const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
-   tangent.subVectors(grip,start);tangent.y-=sag*rate+slope;tangent.z+=bow*rate;tangent.normalize()
-   along(t,point)
-   if(i===1)keeper(start,next.copy(point))
-   // Upright at the ring. The fist takes it between two fingers with the
-   // thumb on top, so it turns flat on its way there and faces the rider.
-   const lean=.26*ramp(t,.04,.34)-.72*ramp(t,.40,.97),hold=ramp(t,.40,.43)
-   lay(i,point,tangent,out.set(0,sin(lean),side*cos(lean)),{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(t<.12),grip:hold})
-  }
-  done()
- }
- return {first,last,set,along,leather:band}
-}
 // Millimetres of vertical displacement at the withers and croup.
 // End values vanish. Blend the two fractional endpoints, then evaluate
 // between fixed samples during a slow replay or a seek.
@@ -137,7 +106,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  film.long.value=1+.9*(look?.winter??0)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const flesh=articulate(horse.skeleton,fit_)
- supple(horse);const oral=low?undefined:mouth(horse,fit_!==fit);horse.geometry=shaped(horse.geometry,build_);wear(horse.skeleton,build_);haunchShadow(horse)
+ supple(horse);elbows(horse);const oral=low?undefined:mouth(horse,fit_!==fit);horse.geometry=shaped(horse.geometry,build_);wear(horse.skeleton,build_);haunchShadow(horse)
  const bones=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j))].map(name=>horse.skeleton.getBoneByName(name)!)
  const body=group(root),head=group(root),saddle=group(body)
  const dress=mode===1,xc=mode===2
@@ -157,7 +126,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
  const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
- const neck_=besideNeck(horse.geometry)
+ const neck_=beside(horse)
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber',neck_)))
  const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,slides=reins.map(r=>r[0].along)
  const dirt=soiling(field,film.dirt,film.water)
@@ -172,6 +141,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  root.userData.way=way;root.userData.build=build_;meet(way,field)
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   way.follow?.(s,revision,clock)
+  s=slowed(s,revision)
   const t=clock,phase=s[7]*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=steady(s,13)
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
@@ -291,7 +261,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // While the forefeet receive the weight, use actual hind toe lift to
   // turn the croup over the shoulders. Keep the pivot just aft of the
   // point of shoulder. Arrest neck rotation as the first leg takes load.
-  const incoming=air?(fly-1)*s[43]:landing
+  const incoming=air?(fly-1)*s[43]:landing+(way.touched??0)
   // The lateral spacing of the hind toes also includes turn placement.
   // Reconstruct the pole tuck from the same drive and flight fractions
   // as the riding core. A lateral foot adjustment must not pitch the seat.
@@ -390,7 +360,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const crossing=ease(clip(Math.min(s[7],1-s[7])/.185))
   const leadWave=canters*Math.sin(phase-1.36)*(s[8]||1)*crossing
   // Quarters, ribs and shoulders each have their own way across (gait-rear.ts).
-  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride))
+  // The back swings as far in a walk of 1.2 m/s as in one of 1.7: it is the first step out of a halt that is small.
+  const swings=revision<25||!active?loadBlend:loadBlend*clip(speed*.82)/active
+  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
   for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=way.manner.back*(1+mood.lilt)
   // The barrel of a cob rolls over to each hind foot, and he tucks or trails his quarters.
   aft.sway*=1+own*(manner.roll-1);aft.roll*=1+own*(.6*manner.roll-.6);aft.tip+=own*manner.under
@@ -418,7 +390,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   base.premultiply(new T.Matrix4().makeTranslation(drift+mood.ahead,s[16]-sink,0))
   const level=base.clone().multiply(new T.Matrix4().makeTranslation(0,0,aft.ribs-.017*bend))
   // The place under the saddle swings in this trunk, and the rider is carried by it.
-  const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride))
+  const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
   for(const part of ['rise','side','roll','yaw','tilt'] as const)ribs[part]*=way.manner.back*(1+mood.lilt)*(part==='roll'?1+own*.35*(manner.roll-1):1)
   const spine=level.clone().multiply(swung(ribs,1)),carried=spine.clone().invert().multiply(level)
   // The same in numbers, for the rider: where the place under him goes and turns with the stride,
@@ -440,7 +412,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const beat=canters*wave.beat,rocking=canters*.044*sin(phase-1.2)+wave.pitch
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
-  const baseAngle=mix(baseNod,-.016-.091*gallop,carriage)+wave.neck
+  // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
+  const up_=dress||revision<25?0:.06*(1-gallop)
+  const baseAngle=mix(baseNod,-.016+up_-.091*gallop,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
   const {poll:nose}=manner,swinging=manner.nod+mood.nod,proud=manner.neck+manner.rein*stride.walk
   const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)+going.neck
@@ -527,7 +501,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
     if(!air&&hung)toe.x-=overshoot(toe.x,high)
     // The first and the second forefoot of a landing: jump/landing.ts.
-    if(landing_)toe.x+=reaches(incoming,speed,leadingNow)
+    if(landing_){toe.x+=reaches(incoming,speed,leadingNow);toe.y+=late(incoming,toe.y,s[43],leadingNow)}
     else if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
    }else if(hocks||carriedOn||mood.curl[i]||mood.trail){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
@@ -553,6 +527,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const gap=railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
     const more=hoofForm(fore,gap,toe.y,(fly*s[43]-shove)/Math.max(.2,s[43]-shove),way.form,way.manner)
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
+    if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*way.manner.tight));toe.x+=own.ahead;flex*=1+own.curl}
    }
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
@@ -584,7 +559,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // From 22 on the pastern lies down over a hoof that stays where it is (fetlock.ts).
    if(!hung)yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
    const down=fall*(1-shove/Math.max(.2,s[43])),lies=hung?lyingIn(shared,Math.min(3,g),duty,{fore,leading,x:toe.x,high:clearance,tip:flex+over,speed,stride:s[9],duty:duties[fore?0:1],walk:stride.walk,canter:Math.max(stride.canter,stride.gallop),turn,short:lacks,since:incoming,
-    fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision}):0
+    fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision,apart:landing_}):0
    const ankle_=lies?pastern(foot,fore,lies,z):foot
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(landing_?.55+.45*leadingNow:leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
@@ -615,7 +590,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway*(1+mood.mane),touch)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81),stride,turn)
-  sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
+  neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
  return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}

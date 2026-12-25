@@ -213,41 +213,60 @@ export function stretch(tone:T.Color,mended?:Build){
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.26*exp(-length(fwidth(at))*420.));`)
 }
 export function polished(tone:T.Color,finish:string){
- return stuff({rough:.36,coat:.55,coatRough:.16},{tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_,worn,shine_;vec2 sk;',`
+ return stuff({rough:.43,coat:.38,coatRough:.22},{tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_,worn,shine_,fold;vec2 sk;',`
   sk=vec2(at.x*.36,at.y);tl=woven(${layer('leather')},sk*13.).rgb;float hgt=body.x,rear=abs(at.x-.5)*.36;
-  float shaft=smoothstep(.02,.05,hgt);
+  float shaft=smoothstep(.02,.05,hgt),px_=length(fwidth(sk)),near_=1.-smoothstep(.0006,.0022,px_);
   // Zip and its facing down the back, a turned band at the top.
   float teeth=step(rear,.0024)*shaft,faced=smoothstep(.0008,.0,abs(rear-.0125))*shaft;
   float bw=max(.0009,fwidth(at.y)*1.2),bs=.0009/bw,band=bs*(smoothstep(bw,.0,abs(at.y-.052))+smoothstep(bw,.0,abs(at.y-.0555)));
   worn=nn(vec3(sk*31.,2.))*.6+nn(vec3(sk*90.,5.))*.4;
+  // The leather folds where the ankle bends: boots.py has the same lines in the shape, here they get their edges.
+  float a_=at.x*6.2832,k_=body.z<0.?-1.:1.,soft_=nn(vec3(sk*46.,9.))-.5;
+  float p_=hgt*232.+.8*sin(a_+1.1*k_)+.5*sin(2.*a_+2.)+.35*sin(3.*a_-k_)+1.1*soft_,q_=hgt*151.-1.1*sin(a_-.7*k_)+.6*cos(2.*a_+k_)-1.3*soft_;
+  float bends=exp(-pow((hgt-.058)/.042,2.))*(.42+.58*abs(cos(a_)))+.16*exp(-pow((hgt-.17)/.07,2.)),keen=.10+px_*150.;
+  fold=bends*(.62*pow(sin(p_)*sin(p_)+keen*keen,.30)+.38*pow(sin(q_)*sin(q_)+keen*keen,.34)-.64);
+  // Finer creases here and there beside them, and across the ball of the foot, where every step bends it.
+  float top_=smoothstep(.30,.12,min(at.x,1.-at.x)),ball_=exp(-pow((body.y-.130-.008*cos(a_))/.011,2.))*top_*(1.-shaft),fine_f=smoothstep(.05,.35,soft_+.12);
+  fold+=.16*bends*fine_f*(pow(sin(p_*1.9+3.*soft_)*sin(p_*1.9+3.*soft_)+4.*keen*keen,.30)-.6)+.20*ball_*(pow(pow(sin(body.y*430.+4.*soft_+.8*sin(a_*2.)),2.)+4.*keen*keen,.30)-.6);
+  // A cap over the toe and a counter round the heel are laid on, each with two rows of stitches.
+  float low_=1.-smoothstep(.035,.05,hgt),cap_=(body.y-.1545)*low_,heel_=(.0860-length(vec2(body.y+.058,(hgt+.078+.12*body.y)*1.02)));
+  float lap_=max(smoothstep(-.0004,.0006,cap_)*low_,smoothstep(-.0004,.0006,heel_)),in_=cap_>-.01&&low_>.5?cap_:heel_;
+  float row_=min(abs(in_-.0022),abs(in_-.0046)),way_=(cap_>-.01&&low_>.5?at.x*.24:atan(hgt+.078,body.y+.058)*.086)/.0026,on_=smoothstep(.00055+px_*.6,.0001,row_)*step(.0,in_);
+  float sewn_=on_*mix(smoothstep(.40,.30,abs(fract(way_)-.5)),.6,smoothstep(.0004,.0012,px_));
   dust=smoothstep(-.035,-.078,hgt)*smoothstep(.30,.75,worn)*.55+.05*worn;
   // Where the leg lies on the horse all day the leather is polished.
   float inner=smoothstep(.17,.04,abs(at.x-(body.z<0.?.31:.69)))*smoothstep(.06,.16,hgt)*(1.-smoothstep(.36,.43,hgt));dust=mix(dust*1.3,0.,inner);
-  shine_=inner;dust*=1.-.8*lacquer;turned=topped*smoothstep(.0835,.0825,at.y)*shaft;
+  shine_=inner;dust*=1.-.8*lacquer;dust+=.10*on_*(1.-lacquer);turned=topped*smoothstep(.0835,.0825,at.y)*shaft;
   diffuseColor.rgb=mix(mix(tone0,tone1,turned)*(1.+.5*(tl.b-.5)*(1.-lacquer)),vec3(.20,.165,.125),dust*.55)*(1.-.4*faced)*(1.-.4*clamp(band,0.,1.));
+  // Wax and dust stay in the folds, and the crests lose their black.
+  diffuseColor.rgb*=1.+.9*clamp(fold,-.6,.5)*(1.-.7*lacquer);diffuseColor.rgb+=vec3(.012,.010,.008)*clamp(fold*1.6,0.,1.)*worn*(1.-lacquer)+vec3(.018)*sewn_;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030)*(.4+.9*step(.5,fract(at.y/.0030))),teeth);
-  relief_=-.0005*faced-.0004*band-.0006*teeth;
- `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5)-.14*lacquer-.13*shine_;roughnessFactor=clamp(roughnessFactor,.12,.95);',`
+  relief_=-.0005*faced-.0004*band-.0006*teeth+near_*(.0030*fold+.0007*lap_-.0003*on_+.0004*sewn_);
+ `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5)-.14*lacquer-.13*shine_-.10*clamp(fold,-1.,1.);roughnessFactor=clamp(roughnessFactor,.12,.95);',`
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,sk,(tl.xy*2.-1.)*.24*(1.-.9*lacquer));`,`
-  reflectedLight.indirectSpecular*=.62;
-  clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*.7;`)
+  reflectedLight.indirectSpecular*=.62*(1.+.8*clamp(fold,-.8,0.));
+  clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*.7*(1.+.8*clamp(fold,-.8,0.));`)
 }
-// Thin leather. Seams, creases, the tucks on the back of the hand and the tab at the wrist lie
-// in one drawn pattern (gloves.py). The rein in the hand goes with it: rubber on leather.
+// A riding glove: goat leather, a back of stretch cloth, ribs over the knuckles and thread that can be
+// seen. All of it is drawn in one pattern (gloves.py): below the slopes and the wear, above the thread,
+// the cloth and the dark of the folds. The rein in the hand goes with it: rubber on leather.
 export function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
- return stuff({rough:.74,sheen:.13,sheenRough:.55,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap}},'uniform sampler2D sheet;uniform vec3 tone0,tone1;vec3 tl,cut_;',`
-  cut_=vec3(.5);
+ const {r,g,b}=glove,light=.3*r+.6*g+.1*b,thread=light>.16?new T.Color(r*.42,g*.42,b*.42):new T.Color(.21+r*.8,.205+g*.8,.195+b*.8)
+ return stuff({rough:.62,sheen:.10,sheenRough:.5,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap},tone2:{value:thread}},'uniform sampler2D sheet;uniform vec3 tone0,tone1,tone2;vec3 tl,cut_,sewn_;',`
+  cut_=vec3(.5);sewn_=vec3(0.);
   if(trim.a>.5){tl=woven(${layer('leather')},at*16.).rgb;float edge=trim.r*.1,p_=max(fwidth(edge),1e-5),row_=smoothstep(.00035+p_,.0,abs(edge-.0021))*min(1.,.0008/p_),st=row_*smoothstep(.30,.42,abs(fract(at.x*330.)-.5));
    diffuseColor.rgb=tone1*(1.+.7*(tl.b-.5))*(1.-.35*row_)*(1.+.25*smoothstep(.0012,.0,edge));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.145,.125),.65*st);}
-  else if(trim.a>.2){tl=woven(${layer('leather')},at*9.).rgb;vec2 c_=fract(at/.0034+vec2(0.,.0))-.5;float near_=1.-smoothstep(.12,.45,fwidth(at.x)/.0034),knob=smoothstep(.42,.16,length(c_));diffuseColor.rgb=vec3(.050,.034,.026)*(.86-.30*near_*(1.-knob));}
+  else if(trim.a>.2){tl=woven(${layer('leather')},at*9.).rgb;vec2 c_=fract(at/.0034+vec2(0.,.0))-.5;float near_=1.-smoothstep(.12,.45,fwidth(at.x)/.0034),knob=smoothstep(.42,.16,length(c_));diffuseColor.rgb=vec3(.035,.020,.0146)*(.86-.30*near_*(1.-knob));}
   else{
-   tl=woven(${layer('leather')},at*7.).rgb;cut_=texture2D(sheet,at).rgb;
-   // Goat leather is matt. Only where the rein and the fingertips rub is it polished.
-   // Seams, folds and holes are darker than the leather, black leather greys where it rubs.
-   float t_=cut_.b-.5,rub=max(0.,t_)*2.2;diffuseColor.rgb=tone0*(1.+.5*(tl.b-.5))*(1.+1.9*min(t_,0.))+(.010+.25*tone0)*rub;
+   tl=woven(${layer('leather')},at*5.).rgb;vec2 half_=clamp(at,.002,.998)*vec2(1.,.5);cut_=texture2D(sheet,half_).rgb;sewn_=texture2D(sheet,half_+vec2(0.,.5)).rgb;
+   // Black leather greys where it rubs, and is never blacker than in its folds.
+   float t_=cut_.b-.5;vec3 hide_=(tone0+.0085)*(1.+.7*(tl.b-.5))*(1.+1.3*t_)+(.010+.2*tone0)*max(0.,t_)*2.2;
+   vec3 cloth_=(tone0*1.25+.017)*(.80+.40*fract(sin(dot(floor(at*vec2(900.,900.)),vec2(12.99,78.23)))*43758.5));
+   diffuseColor.rgb=mix(hide_,cloth_,sewn_.g)*(1.-.72*sewn_.b*(1.-sewn_.r));diffuseColor.rgb=mix(diffuseColor.rgb,tone2,sewn_.r*.85);
   }
- `,'roughnessFactor+=.16*(tl.b-.5)-1.5*max(0.,cut_.b-.56)+.4*max(0.,.47-cut_.b);if(trim.a>.2&&trim.a<.5)roughnessFactor=.9;roughnessFactor=clamp(roughnessFactor,.42,.95);',`
-  if(trim.a<.2)normal=bend(normal,-vViewPosition,at,(cut_.xy-.5)*2.4);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*(trim.a<.2?.40*exp(-length(fwidth(at))*60.):.42));`)
+ `,'if(trim.a<.2)roughnessFactor+=.22*(tl.b-.5)-1.1*max(0.,cut_.b-.54)+.28*max(sewn_.g,sewn_.r)+.2*sewn_.b;else if(trim.a<.5)roughnessFactor=.9;else roughnessFactor+=.12;roughnessFactor=clamp(roughnessFactor,.40,.95);',`
+  if(trim.a<.2)normal=bend(normal,-vViewPosition,at,(cut_.xy-.5)*2.4*1.15);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*(trim.a<.2?.55*(1.-sewn_.g)*exp(-length(fwidth(at))*60.):.42));`,`
+  reflectedLight.indirectSpecular*=1.-.7*sewn_.b;reflectedLight.indirectDiffuse*=1.-.35*sewn_.b;`)
 }
 export function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,which:number){
  const shiny=finish==='gloss',nap=finish==='velvet'
@@ -285,7 +304,7 @@ export function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,whi
 }
 const pal:[number,number,number,number,number][]=[
  [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0],[.80,.43,.018,.62,0]]
-const studs:Record<string,[number,number,number,number,number]>={silver:[.56,.55,.53,.22,1],dark:[.014,.013,.013,.32,0]}
+export const studs:Record<string,[number,number,number,number,number]>={silver:[.56,.55,.53,.22,1],dark:[.014,.013,.013,.32,0]}
 export function hardware(xc:boolean,buttons:string){
  const palette=pal.map((p,i)=>i===3&&studs[buttons]||p)
  return stuff({rough:.4,key:String(xc)},{pal:{value:palette.map(p=>new T.Vector4(p[0],p[1],p[2],p[3]))},metal:{value:palette.map(p=>p[4])}},'uniform vec4 pal[10];uniform float metal[10];int pick_;',

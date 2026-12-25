@@ -34,12 +34,16 @@ MOUTH=np.array(fit['mouth']);RING=np.array([1.306,1.512,-.066]);RING,RN,_=(v[0] 
 def bridle():
     # crownpiece and cheeks in one line, ring to ring over the poll
     side=[RING+[-.002,.036,.002],[1.292,1.60,-.075],[1.262,1.70,-.095],[1.226,1.80,-.125],[1.186,1.89,-.133],[1.142,1.965,-.125],[1.105,2.025,-.10],[1.082,2.068,-.06],[1.073,2.088,0]]
-    c=strap(mirror(side),.0165,.0034,.0012,only=HEAD,taper=lambda t:1+.75*ease(.34,.42,np.minimum(t,1-t)))
+    c=strap(mirror(side),.0165,.0034,.0012,only=HEAD)
     piece('halter',0)
     n=strap(mirror([[1.275,1.672,-.085],[1.238,1.76,-.115],[1.198,1.86,-.135],[1.157,1.94,-.13],[1.118,2.005,-.108],[1.092,2.055,-.065],[1.083,2.078,0]]),.0125,.003,.0044,only=HEAD,shade=.46)
     piece('',0)
+    # The headpiece: one broad piece that is cut out behind the ears and stuffed, so that no edge
+    # presses on the poll. The straps of bit, noseband and throat run into it from below.
+    strap(mirror([[1.139,1.973,-.1235],[1.124,2.000,-.113],[1.106,2.030,-.094],[1.087,2.066,-.058],[1.080,2.084,-.022],[1.079,2.087,0]]),.046,.0050,.0072,only=HEAD,sink=.0066,step=.005,shade=.46,
+        taper=lambda t:.66+.34*ease(.0,.24,np.minimum(t,1-t))-.10*np.exp(-((np.minimum(t,1-t)-.27)/.07)**2),pad=lambda t:.0052*ease(.02,.20,np.minimum(t,1-t)))
     b=strap(mirror([[1.128,1.985,-.118],[1.160,1.998,-.122],[1.205,2.000,-.108],[1.243,1.990,-.065],[1.262,1.985,0]]),.021,.004,.0016,only=HEAD,pad=.0045,taper=lambda t:1+.12*np.sin(np.pi*t))
-    strap(mirror([[1.112,1.985,-.121],[1.121,1.982,-.122],[1.132,1.984,-.121]])[:3],.03,.004,.005,only=HEAD,step=.004)
+    strap(mirror([[1.112,1.985,-.121],[1.121,1.982,-.122],[1.132,1.984,-.121]])[:3],.034,.0036,.0118,only=HEAD,step=.004,sink=.006)
     t=strap(mirror([[1.112,2.008,-.112],[1.082,1.950,-.118],[1.045,1.875,-.112],[1.020,1.805,-.092],[1.012,1.755,-.055],[1.010,1.742,0]]),.0125,.003,.004,only=HEAD,stitch=.6)
     piece('cavesson',0)
     z=strap(mirror([[1.214,1.612,0],[1.222,1.618,-.04],[1.245,1.632,-.070],[1.290,1.655,-.074],[1.340,1.680,-.056],[1.366,1.694,-.028],[1.372,1.698,0]])[:-1],.031,.0045,.0014,only=HEAD,pad=.005,closed=True,stitch=1)
@@ -86,123 +90,9 @@ ring(c1[0]+n1[0]*.0105,n1[0],.0165,.0028,w=RING)
 s=strap([[.846,1.236,0],[.822,1.13,0],[.782,1.03,0],[.70,.935,0],[.60,.888,0],[.50,.872,0],[.41,.868,0]],.024,.0042,.0028,only=WB,step=.009,held=(RING,0));x,n,t,b=at(s,.14);buckle(x,n,t,b,.024,WB,scale=1.1);loop_(x,n,t,b,.024,.020,WB)
 print('fork',np.round(c1[0]+n1[0]*.0105,4).tolist())
 piece('',0)
-# ---- girth with a stud guard
-G=['Spine','LRibs','RRibs']
-g=mirror([[.300,1.225,-.335],[.315,1.12,-.312],[.335,1.03,-.258],[.348,.955,-.185],[.354,.905,-.095],[.355,.888,0]])
-strap(g,.088,.007,.001,only=G,pad=.006,step=.010,taut=60)
-strap(mirror([[.36,.955,-.185],[.375,.905,-.095],[.378,.888,0]]),.19,.0055,.0165,only=G,step=.010,taut=60,taper=lambda t:.52+.48*np.sin(np.pi*t)**.6,shade=.48)
-for s_ in (0,1):
-    x,n,t,b=at(strap(mirror([[.300,1.29,-.345],[.303,1.225,-.335]])[:2] if s_==0 else [[.300,1.29,.345],[.303,1.225,.335]],.001,.001,only=G),1.)
-    for o in (-.022,.022):
-        w_=[[.300+o,1.40,-.345],[.300+o,1.31,-.346],[.302+o,1.215,-.334]];w_=np.array(w_)*(M if s_ else 1);r=strap(w_,.024,.004,.009,only=G,step=.012);y=at(r,.82);buckle(*y,.024,G,scale=1.25)
-# ---- body chart: station x and length of the side below the spine
-XS=np.linspace(-.46,.60,107);TH=np.radians(np.linspace(0,150,241))
-rm=trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(P,F,process=False))
-def chart():
-    cy=np.interp(XS,[-.46,.1,.45,.6],[1.27,1.24,1.30,1.34]);o=np.stack(np.broadcast_arrays(XS[:,None],cy[:,None]+np.cos(TH)[None],-np.sin(TH)[None]),-1).reshape(-1,3).copy();dr=-np.stack(np.broadcast_arrays(np.zeros((len(XS),1)),np.cos(TH)[None],-np.sin(TH)[None]),-1).reshape(-1,3);o[:,2]-=1e-5
-    loc,ray,_=rm.intersects_location(o,dr,multiple_hits=False);X=np.full((len(XS)*len(TH),3),np.nan);X[ray]=loc;X=X.reshape(len(XS),len(TH),3)
-    for i in range(len(XS)):
-        for k in (1,2):
-            v=X[i,:,k];g=~np.isnan(v);X[i,:,k]=np.interp(TH,TH[g],v[g])
-        X[i,:,0]=XS[i]
-    X[...,1:]=gaussian_filter(X[...,1:],(2.0,2.5,0),mode='nearest');X[:,0,2]=0
-    s=np.concatenate([np.zeros((len(XS),1)),np.cumsum(np.linalg.norm(np.diff(X,axis=1),axis=2),1)],1);A=np.linspace(0,.80,161);Y=np.stack([np.stack([np.interp(A,s[i],X[i,:,k]) for k in range(3)],1) for i in range(len(XS))])
-    du=np.gradient(Y,XS,axis=0);dv=np.gradient(Y,A,axis=1);n=unit(np.cross(du,dv));n*=np.sign((n*(Y-np.array([0,1.2,0])*[0,1,0]-Y*[1,0,0])).sum(-1,keepdims=True));return A,Y,n
-A,CY,CN=chart()
-def on(x,a):
-    g_=np.where(a<0,-1.,1.)[:,None];a=abs(a);i=np.clip((x-XS[0])/(XS[1]-XS[0]),0,len(XS)-1.001);j=np.clip(a/(A[1]-A[0]),0,len(A)-1.001);I,Jj=i.astype(int),j.astype(int);u,v=(i-I)[:,None],(j-Jj)[:,None];g=lambda T:(T[I,Jj]*(1-u)*(1-v)+T[I+1,Jj]*u*(1-v)+T[I,Jj+1]*(1-u)*v+T[I+1,Jj+1]*u*v);S_=np.where([True,True,False],1.,g_);return g(CY)*S_,unit(g(CN))*S_
-def inside(e,c):
-    r=np.zeros(len(c),bool)
-    for a,b in zip(e,np.roll(e,1,0)):r^=((a[1]>c[:,1])!=(b[1]>c[:,1]))&(c[:,0]<(b[0]-a[0])*(c[:,1]-a[1])/(b[1]-a[1]+1e-15)+a[0])
-    return r
-def rimward(e,c):
-    a,b=e[None],np.roll(e,-1,0)[None];ab=b-a;t=np.clip(((c[:,None]-a)*ab).sum(-1)/np.maximum((ab*ab).sum(-1),1e-15),0,1);return np.linalg.norm(c[:,None]-a-ab*t[...,None],axis=-1).min(1)
-def sheet(outline,lift,thick,mat,step=.012,only=G,stitch=1.,bead=0.,beadmat=None,uvf=None,shade=.5,wall=None,round_=6):
-    """A panel cut from the outline in chart coordinates and laid at lift(x,a,d) above the skin."""
-    o=np.asarray(outline,float);L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.vstack([o,o[:1]]),axis=0),axis=1))];n=int(L[-1]/step);u=np.linspace(0,L[-1],n,endpoint=False);oo=np.vstack([o,o[:1]]);e=np.stack([np.interp(u,L,oo[:,k]) for k in (0,1)],1)
-    e=gaussian_filter1d(e,round_*.006/step,axis=0,mode='wrap');lo,hi=e.min(0),e.max(0);gx,gy=np.meshgrid(np.arange(lo[0],hi[0],step),np.arange(lo[1],hi[1],step*.87));gx[::2]+=step/2;c=np.stack([gx.ravel(),gy.ravel()],1)
-    c=c[inside(e,c)];in_=rimward(e,c);c,in_=c[in_>step*.55],in_[in_>step*.55];q2=np.vstack([e,c]);D=np.r_[np.zeros(len(e)),in_];tri=Delaunay(q2).simplices;k=inside(e,q2[tri].mean(1));tri=tri[k]
-    y,nn=on(q2[:,0],q2[:,1]);h=lift(q2[:,0],q2[:,1],D) if callable(lift) else np.full(len(q2),lift);top=y+nn*(h+thick)[:,None]
-    fn=np.cross(top[tri[:,1]]-top[tri[:,0]],top[tri[:,2]]-top[tri[:,0]]);flip=(fn*nn[tri[:,0]]).sum(1)<0;tri[flip]=tri[flip][:,::-1]
-    uv=q2 if uvf is None else uvf(q2,top,D);col=np.stack([np.clip(D/.1,0,1),np.full(len(D),stitch),np.ones(len(D)),np.full(len(D),shade)],1);w=weights(y,only);add(mat,top,tri,uv,col,w)
-    ne=len(e);floor=np.full(ne,.0004) if wall is None else np.maximum(.0004,h[:ne]-wall);low=y[:ne]+nn[:ne]*floor[:,None];v=np.vstack([top[:ne],low]);i=np.arange(ne);j=(i+1)%ne;t2=np.vstack([np.c_[i,j,j+ne],np.c_[i,j+ne,i+ne]]);fn=np.cross(v[t2[:,1]]-v[t2[:,0]],v[t2[:,2]]-v[t2[:,0]])
-    # outward is away from the interior of the panel
-    ins=c[cKDTree(c).query(e)[1]] if len(c) else e.mean(0)[None].repeat(ne,0);iy,_n=on(ins[:,0],ins[:,1]);away=y[:ne]-iy
-    if ((fn[:ne]*away).sum(1)).mean()<0:t2=t2[:,::-1]
-    add(mat,v,t2,np.vstack([uv[:ne],uv[:ne]]),np.vstack([col[:ne]*[1,0,1,1],col[:ne]*[1,0,.55,1]]),np.vstack([w[:ne]]*2))
-    if bead:
-        pts=top[:ne]-nn[:ne]*thick*.35;tube(pts,bead,beadmat or mat,True,7,None,only,smooth_=False,shade=shade)
-    return top,nn,q2
-# ---- saddle cloth
-def lerp(x,a,b):return np.interp(x,a,b)
-def full(o):
-    o=np.asarray(o,float);r=o[::-1]*[1,-1];return np.vstack([o,r[1:-1] if o[0,1]==0 else r])
-WITH=np.array([[.495,.0],[.500,.10],[.475,.22],[.452,.34],[.430,.45],[.385,.600],[.300,.632],[.10,.640],[-.10,.638],[-.255,.622],[-.318,.565],[-.338,.40],[-.346,.22],[-.340,.08],[-.336,0]])
-def cloth():
-    lift=lambda x,a,d:.0045+.004*ease(0,.02,d)+.006*np.exp(-((a)/.05)**2)
-    sheet(full(WITH),lift,.004,'cloth',.0125,stitch=0,bead=.0028,beadmat='rope',round_=5)
-cloth()
-# ---- fleece half pad, showing as a roll round the saddle
-def fleece():
-    o=full([[.400,0],[.402,.12],[.392,.200],[.340,.262],[.24,.285],[.06,.285],[-.13,.268],[-.235,.225],[-.272,.12],[-.268,0]])
-    sheet(o,lambda x,a,d:.009+.021*np.exp(-((d-.013)/.0125)**2)*np.maximum(ease(.10,.01,x),ease(.14,.08,abs(a))),.004,'fleece',.0095,stitch=0,round_=6)
-fleece()
-# ---- saddle
-SX=np.linspace(-.246,.292,58)
-def frame():
-    x=SX;yc=np.interp(x,[-.246,-.225,-.19,-.14,-.08,-.02,.05,.12,.19,.24,.275,.292],[1.712,1.7185,1.7095,1.6875,1.6655,1.6545,1.6530,1.6620,1.6830,1.7010,1.7070,1.7030]);hw=np.interp(x,[-.246,-.225,-.18,-.12,-.05,.03,.10,.16,.22,.265,.292],[.096,.130,.158,.172,.164,.130,.098,.084,.084,.086,.068]);drop=np.interp(x,[-.246,-.2,-.1,0,.1,.2,.292],[.018,.024,.036,.054,.072,.078,.066]);return gaussian_filter1d(yc,1.6),gaussian_filter1d(hw,1.6),drop
-YC,HW,DROP=frame()
-# where the rim sits in the chart: length below the spine and height off the skin
-def seat_rim():
-    r=np.stack([SX,YC-DROP,-HW],1);a=np.linspace(.01,.3,146);o=[]
-    for v in r:
-        y,n=on(np.full(len(a),v[0]),a);w=v-y;h=(w*n).sum(1);e=np.linalg.norm(w-n*h[:,None],axis=1);k=e.argmin();o.append((a[k],h[k]))
-    return gaussian_filter1d(np.array(o),2,axis=0)
-RIM=seat_rim();rim_a=lambda x:np.interp(x,SX,RIM[:,0]);rim_h=lambda x:np.interp(x,SX,RIM[:,1])
-print('rim',RIM[::8].round(3).tolist())
-def hang(x,a,low,under,run=.13):
-    """Leave the rim of the seat and come to rest against the panel."""
-    t=np.clip((a-rim_a(x))/run,0,1);k=(1-t)**2*(1+.6*t);return low+(np.maximum(rim_h(x)-under,low)-low)*k
-def flaps():
-    # sweat flap below and the forward-cut upper flap with its knee roll
-    f0=[[.285,.110],[.350,.150],[.408,.215],[.436,.300],[.428,.375],[.392,.455],[.335,.535],[.262,.588],[.180,.585],[.115,.525],[.078,.42],[.052,.30],[.020,.19],[.0,.120]]
-    sheet(np.array(f0)-[.009,.004],lambda x,a,d:hang(x,a,.0160,.016),.0045,'leather',.012,stitch=0,shade=.42)
-    def lift(x,a,d):
-        roll=np.exp(-((d-.034)/.0155)**2)*ease(.24,.34,x)*ease(.47,.38,a)*ease(.17,.23,a);return hang(x,a,.0215,.010)+.0135*roll
-    sheet(f0,lift,.0042,'leather',.0095,stitch=1,bead=.0021,shade=.5)
-    # skirt over the stirrup bar, sewn to the seat
-    top=[[x,rim_a(x)-.004] for x in np.linspace(-.115,.272,14)];sk=top+[[.312,.150],[.303,.205],[.250,.248],[.165,.262],[.070,.250],[-.020,.222],[-.090,.196]]
-    sheet(sk,lambda x,a,d:hang(x,a,.0285,.003,.12),.004,'leather',.0095,stitch=1,bead=.0021,shade=.52,round_=3)
-    # flocked panel under the tree and behind the flap
-    pn=[[.27,.035],[.285,.12],[.20,.235],[.10,.255],[.0,.250],[-.10,.236],[-.18,.205],[-.232,.150],[-.246,.090],[-.236,.038]]
-    sheet(pn,lambda x,a,d:.014+np.interp(x,[-.25,-.1,.1,.3],[.048,.034,.022,.022])*np.sqrt(np.clip(d/.05,0,1)),.003,'leather',.0095,stitch=0,shade=.45)
-both(flaps)
-def seat():
-    x=SX;yc,hw,drop=YC,HW,DROP;v=np.linspace(-1,1,41);V,XX=np.meshgrid(v,x);aV=abs(V)
-    # Towards the back the rows turn into the round outline of the cantle.
-    x0,back,W=-.120,.158,np.interp(-.120,x,hw);s=np.clip((x0-XX)/(x0-x[0]),0,1);end=s*np.radians(46);psi=end+(np.pi/2-end)*(1-aV**1.25)
-    Z=hw[:,None]*np.sin(np.clip(aV,0,1)*np.pi/2*.92)/np.sin(np.pi/2*.92);k=s**1.6;tail=XX<x0
-    X=np.where(tail,(1-k)*(x0-back*np.sin(end))+k*(x0-back*np.sin(psi)),XX);Z=np.where(tail,(1-k)*Z/hw[:,None]*W*np.cos(end)+k*W*np.cos(psi),Z);across=np.where(tail,Z/W,aV)
-    Y=np.interp(X,np.r_[-.285,x[4:]],np.r_[1.7215,yc[4:]])-np.interp(X,x,drop)*across**2.3+(.009*np.exp(-((aV-.72)/.2)**2)*ease(.06,-.10,XX)-.005*np.exp(-(V/.16)**2)*ease(.10,-.02,XX))*(1-s**1.5);Z=Z*np.sign(V)
-    X=X+.014*(1-aV**2)*ease(.25,.292,XX);S=np.stack([X,Y,Z],-1);nu,nv=S.shape[:2];q_=S.reshape(-1,3);g=grid(nu,nv)
-    if np.cross(S[21,20]-S[20,20],S[20,21]-S[20,20])[1]<0:g=g[:,::-1]
-    edge=np.minimum(np.minimum((1-aV)*hw[:,None],XX+.246),.292-XX);col=np.stack([np.clip(edge/.1,0,1),np.ones_like(XX),np.ones_like(XX),np.full_like(XX,.56)],-1).reshape(-1,4);w=np.zeros((1,len(JOINTS)));w[0,J['Spine']]=1
-    add('leather',q_,g,np.stack([XX,Z],-1).reshape(-1,2),col,np.repeat(w,len(q_),0))
-    rim=np.vstack([S[0,:-1],S[:-1,-1],S[-1,:0:-1],S[:0:-1,0]]);rim=gaussian_filter1d(rim,.8,axis=0,mode='wrap');tube(rim,.0027,'leather',True,8,w[0],smooth_=False,shade=.44)
-    # the back of the cantle and the head of the tree, down to the panel
-    ne=len(rim);aa=np.clip(np.abs(rim[:,2])*1.02,.0,.2);xx=np.clip(rim[:,0],-.232,.272);base,bn=on(xx,np.where(rim[:,2]<0,aa*.94,-aa*.94));lo=base+bn*np.interp(xx,[-.25,-.1,.1,.3],[.050,.036,.026,.024])[:,None];out=(np.roll(rim,-1,0)-np.roll(rim,1,0))[:,[2,1,0]]*[-1,0,1.];out=unit(out*np.sign((out*(rim-[.0,0,0])).sum(1))[:,None])
-    # full and round behind, drawn in where the skirts hang
-    rear=ease(-.05,-.15,rim[:,0])[:,None];lo=lo*(1-rear)+(lo+(rim-lo)*[.35,0,.10])*rear;T=np.linspace(0,1,10);vv=[]
-    for t in T:
-        vv.append(rim+(lo-rim)*t+rear*(out*.013*np.sin(np.pi*min(1,t*1.12))**.8-[0,.002*np.sin(np.pi*t),0])+(1-rear)*(np.array([.0,0,0])-rim)*[.10,0,.08]*np.sin(np.pi*t))
-    vv=np.vstack(vv);m=len(T);i=np.arange(ne);j=(i+1)%ne;t2=np.vstack([np.c_[i+k*ne,j+k*ne,j+ne+k*ne] for k in range(m-1)]+[np.c_[i+k*ne,j+ne+k*ne,i+ne+k*ne] for k in range(m-1)]);fn=np.cross(vv[t2[:,1]]-vv[t2[:,0]],vv[t2[:,2]]-vv[t2[:,0]])
-    if (fn[:ne]*(rim-rim.mean(0))*[1,0,1]).sum()<0:t2=t2[:,::-1]
-    run=np.r_[0,np.cumsum(np.linalg.norm(np.diff(rim,axis=0),axis=1))];sky=np.repeat(np.interp(T,[0,.5,1],[1,.85,.45]),ne)
-    add('leather',vv,t2,np.stack([np.tile(run,m),np.repeat(T*.06,ne)],1),np.stack([np.repeat(np.minimum(T,1-T)*.6,ne),np.zeros(len(vv)),sky,np.full(len(vv),.46)],1),np.repeat(w,len(vv),0))
-    for s in (-1,1):
-        for xx in (.225,.198):
-            i0=np.argmin(abs(x-xx));r=np.array([x[i0],yc[i0]-drop[i0]*.62,hw[i0]*.885*s]);ring(r,[0,.55,s],.0030,.0019,w=w[0],n=10)
-seat()
+# ---- saddle, half pad and cloth
+from saddle import *
+saddle()
 # ---- boots
 piece('open',1)
 def leg(fore):
@@ -255,10 +145,10 @@ def shoe(fore):
 both(lambda:shoe(True));both(lambda:shoe(False))
 # ---- crocheted ear bonnet: the skin itself, a stitch higher
 def bonnet():
-    n=len(q);ear=R[:,J['LEar']];x,y,z=q.T
+    ear=RR[:,J['LEar']];x,y,z=P.T
     # the lower edge crosses the forehead in a point and runs back below the ears
-    line=np.interp(abs(z),[0,.045,.085,.12,.16],[1.905,1.955,1.978,1.972,1.955]);back=1.085-.25*(y-2.05)*0;sd=np.minimum(y-line,x-(1.055+.0*z));sd=np.where(ear>.3,.05,sd);keep=(sd>-.012)&(x>1.0)&(y>1.85);t=f[keep[f].all(1)];ids,inv=np.unique(t,return_inverse=True);g=inv.reshape(-1,3);v=q[ids]+export.normals(q,f)[ids]*(.0030+.001*(ear[ids]>.3))[:,None]
-    d_=sd[ids];col=np.stack([np.clip(d_/.04+.5,0,1),np.zeros(len(ids)),np.ones(len(ids)),np.full(len(ids),.5)],1);uv=np.load('atlas.npz');at_=np.zeros((n,2));at_[uv['m']]=uv['uv'];a=np.stack([v[:,2]+.4*(v[:,0]),v[:,1]+.4*v[:,0]],1);add('knit',v,g,a,col,R[ids])
+    line=np.interp(abs(z),[0,.045,.085,.12,.16],[1.905,1.955,1.978,1.972,1.955]);sd=np.minimum(y-line,x-1.055);sd=np.where(ear>.3,.05,sd);keep=(sd>-.012)&(x>1.0)&(y>1.85);t=LEFT_F[keep[LEFT_F].all(1)];ids,inv=np.unique(t,return_inverse=True);g=inv.reshape(-1,3);v=P[ids]+N[ids]*(.0030+.001*(ear[ids]>.3))[:,None]
+    d_=sd[ids];col=np.stack([np.clip(d_/.04+.5,0,1),np.zeros(len(ids)),np.ones(len(ids)),np.full(len(ids),.5)],1);a=np.stack([v[:,2]+.4*(v[:,0]),v[:,1]+.4*v[:,0]],1);add('knit',v,g,a,col,RR[ids],n=N[ids])
 both(bonnet)
 # ---- pieces worn by choice
 def drop():

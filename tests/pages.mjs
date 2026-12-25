@@ -305,11 +305,13 @@ try{
   await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // RIDE is the first word at the box, and one press is enough. No card, no bell, no result.
-  await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Riding is the first thing at the box')
+  await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');const first=await at(p)
+  // A quiet week has one thing in it, and that comes before riding, which is the next word then.
+  if(first!=='yard-ride'){assert.ok(['yard-clip','yard-loose'].includes(first),'The week or riding is the first thing at the box, not '+first);await p.keyboard.press('ArrowRight');assert.equal(await at(p),'yard-ride','Riding comes right behind it')}
   await p.keyboard.press('Enter');await p.waitForSelector('#hud',{timeout:90000});await canter(p);await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   assert.equal(await p.locator('#card:visible').count(),0,'No card before it');assert.ok(await p.evaluate(()=>document.body.classList.contains('free-ride')))
   await p.keyboard.press('Escape');await p.waitForSelector('[data-act=ride-home]');for(const a of ['retry','retire','leave'])assert.equal(await p.locator(`[data-act="${a}"]`).count(),0,a+' has no place in it')
-  await p.locator('[data-act=ride-home]').focus();await p.keyboard.press('Enter');await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Back in front of the same box')
+  await p.locator('[data-act=ride-home]').focus();await p.keyboard.press('Enter');await p.waitForSelector('.yard.box');assert.equal(await at(p),first,'Back in front of the same box')
   // The years of a youngster: the arrows go along its life, the ends are its first day and today.
   await visit(p,['raised','stable','yard-field-page']);assert.equal(await at(p),'field-ride','A first rider goes before every other word')
   await act(p,'yard-years2');const old=()=>p.locator('.agenow').innerText(),tall=()=>p.locator('.tallness b').innerText().then(Number)
@@ -317,6 +319,12 @@ try{
   await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>document.querySelector('.diaryline').textContent.length>6);await p.keyboard.press('End');await p.waitForFunction(()=>/^3 years/.test(document.querySelector('.agenow').textContent.replace(/\u00a0/g,' ')));assert.ok(await tall()>small+.4,'It has grown')
   await p.keyboard.press('Escape');await p.waitForSelector('.meadow');assert.equal(await p.locator('.lifetime').count(),0,'Back in the field')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+  // A new name for a horse. The click that ends the typing counts, it goes to the horse it was typed for, and Escape takes it along.
+  const dress=async()=>{for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='pair';document.querySelector('.home nav').append(b);b.click()});await p.waitForSelector('.fitting');await p.locator('.mounts button').nth(0).click()}
+  const call=async name=>{if(!await p.locator('#fit-text').count())await act(p,'fit-open-name-horses');await p.locator('#fit-text').fill(name)},row=()=>p.locator('.mounts button').allInnerTexts()
+  await dress();await call('Zebedee');await p.locator('.mounts button').nth(1).click();assert.equal(await p.locator('.mounts [aria-pressed=true]').innerText(),(await row())[1],'One click is enough after typing');assert.equal((await row())[0],'Zebedee')
+  const second=(await row())[1];await p.locator('.mounts button').nth(0).click();await call('Marigold');await p.locator('.mounts button').nth(1).evaluate(e=>e.click());assert.deepEqual((await row()).slice(0,2),['Marigold',second],'The name stays with its horse')
+  await p.locator('.mounts button').nth(0).click();await call('Paperboat');await p.keyboard.press('Escape');await p.waitForSelector('.fitting',{state:'detached'});await dress();assert.equal((await row())[0],'Paperboat','Escape keeps the name')
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, a foal with a name, a ride at home, and the years of a horse')
   await p.context().close()
  }
@@ -344,7 +352,7 @@ try{
   for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
   await tap(p,0);await p.waitForSelector('#hud')
   await p.waitForFunction(()=>document.querySelector('#note')?.innerText)
-  assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
+  assert.match(await p.locator('#note').innerText(),/^X\s/,'The prompt names the button in use: the leg is the first thing he needs')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
   // A push of the stick makes the horse walk on, and X, both legs once a stride, does the rest.
@@ -420,7 +428,7 @@ try{
     // After the first jump it is Paris that waits, with the line kept by the horse and the leg
     // in the rider's hands. The main menu knows it as well, and the helps go back afterwards.
     const helps=()=>p.locator('[data-act=aids]').innerText()
-    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');assert.match(await p.locator('.before header').innerText(),/^Paris\s+Grand Prix, 1\.20 m\s/i)
+    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
     await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/);await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')

@@ -1,5 +1,5 @@
 # From the wav files of render.py to what the game loads: python3 -I encode.py OUT GAME LISTEN
-# OUT may as well be a folder from a composer: menu, opening, opening-small, prize and sting
+# OUT may as well be a folder from a composer: menu, opening, opening-small, prize, hymn, lap, arrival and sting
 # as WAV of any rate. What is missing there stays as it is. Lengths and loudness are
 # checked against web/music/times.json, which the player reads as well: another length is
 # another number there, and no code.
@@ -7,7 +7,7 @@
 # silence of its own at the edges, and the join has to lie where there is none.
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
-RATE = {'menu': 160, 'opening': 160, 'opening-small': 144, 'prize': 160, 'sting': 128}
+RATE = {'menu': 160, 'opening': 160, 'opening-small': 144, 'prize': 160, 'hymn': 160, 'lap': 160, 'arrival': 160, 'sting': 128}
 TIMES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../web/music/times.json')))
 MARGIN = TIMES['menu']['margin']
 # LAME makes everything .45 dB softer.

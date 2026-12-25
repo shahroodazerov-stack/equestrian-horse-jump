@@ -1,0 +1,2 @@
+/* The shows to choose from for the last one of a horse. */
+.classrows.stages>*{grid-template-columns:auto auto;margin-left:0}
