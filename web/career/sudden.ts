@@ -54,12 +54,13 @@ const kinds:Record<Odd,(o:Here)=>Omit<Happened,'id'>|undefined>={
  groom(o){const q=foeHere(o),h=mine(o)[0];return q&&h?{when:'arrive',who:q.id,h:h.id}:undefined},
  // Only a horse that did well here, and never the only one.
  buyer(o){const all=mine(o).filter(h=>!h.owner&&!h.lent&&o.y.half?.h!==h.id);return o.y.horses.filter(h=>!h.lent&&!h.guest).length>1&&all.length?{when:'after'}:undefined}}
+// Whatever has been offered once this year is not offered again, taken or not.
 export function roll(c:K.Career):void{
  const o=here(c,'roll');if(!o||o.v.odd||o.y.log.length<2||places[o.s.place].land||o.v.called)return
  if(o.y.odd?.s!==c.season)o.y.odd={s:c.season,seen:[]}
  if(o.r()>=chance)return
  const free=odds.filter(k=>!o.y.odd!.seen.includes(k)).map(k=>({k,z:o.r()})).sort((a,b)=>a.z-b.z)
- for(const {k} of free){const q=kinds[k](o);if(q){o.v.odd={id:k,...q};return}}
+ for(const {k} of free){const q=kinds[k](o);if(q){o.v.odd={id:k,...q};o.y.odd!.seen.push(k);return}}
 }
 
 // --- What is said -------------------------------------------------------------------------------
@@ -96,7 +97,7 @@ export type Decided={text?:string,facts:Fact[]}
 export function decide(c:K.Career,m:Memory,id:string,i:number,l:Lang=tongue()):Decided{
  const o=here(c),kept=o?.v.odd,q=o&&kept&&kept.id===id?ready(o,kept,kept.when):undefined;if(!o||!q||!kept)return {facts:[]}
  const b=bits(o,q,l),w=words(q.id,b,l);if(!w.choices[i])return {facts:[]}
- const h=o.y.horses.find(h=>h.id===q.h),guest=acts[q.id](o,q,i,h,m);Object.assign(kept,q,{did:i});o.y.odd!.seen.push(q.id)
+ const h=o.y.horses.find(h=>h.id===q.h),guest=acts[q.id](o,q,i,h,m);Object.assign(kept,q,{did:i})
  return {text:w.after[i],facts:[{k:'odd',at:o.now,place:o.s.place,what:q.id,did:i,...(q.who?{who:q.who}:{}),...(guest??q.h?{h:guest??q.h}:{})}]}
 }
 const book=(o:Here,line:'farrier'|'travel'|'horses',n:number)=>{o.c.cash+=n;o.y.sums[line]=(o.y.sums[line]??0)+n}
