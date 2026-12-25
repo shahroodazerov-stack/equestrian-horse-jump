@@ -24,7 +24,8 @@ for(const [speed,lift] of [[5.5,.19],[7,.15]])assert(props(lift-.05,0,1,speed)>.
 // knee went backwards and were whipped forward. Metres ahead, metres up and the curl of the core, from the last tick on the ground on.
 {const core=[[.046,0,0],[.024,.034,.02],[.028,.068,.15],[.069,.101,.29],[.152,.136,.45],[.263,.164,.60],[.392,.186,.72],[.536,.200,.78]],tips=core.map(([x,y,flex])=>flex+rollOver(true,x,y,flex,4.9,0,true))
  for(let i=1;i<tips.length;i++)assert(tips[i]>tips[i-1]-.12&&tips[i]>tips[0]-.05&&tips[i]<1.1,`the hoof tips back: ${tips.map(x=>x.toFixed(2))}`)
- assert.equal(rollOver(true,.046,0,0,4.9,0,true).toFixed(9),rollOver(true,.046,0,0,4.9).toFixed(9),'on the ground he stands as before')}
+ // On the ground he begins to roll over the toe four centimetres sooner than the older rides do. The hoof was still flat when it had to leave, and flew up in a tick.
+ const sooner=rollOver(true,.046,0,0,4.9,0,true)-rollOver(true,.046,0,0,4.9);assert(sooner>0&&sooner<.1,`rolled over by ${sooner.toFixed(3)} more`);assert(rollOver(true,.60,0,0,4.9,0,true)===0,'and stands flat under his shoulder')}
 // The second forefoot comes down later than in the core and never lower than there.
 for(const seconds of [.55,.70,.85]){assert(late(0,.10,seconds,1)>.01&&late(AFTER,0,seconds,1)===0&&late(0,.10,seconds,0)===0&&late(-.2,.5,seconds,1)===0);for(let t=-.2;t<.1;t+=.01)assert(late(t,.12,seconds,1)>=0)}
 // ---- On the horse ---------------------------------------------------------------
