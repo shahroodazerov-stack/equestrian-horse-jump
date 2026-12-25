@@ -1,5 +1,6 @@
 """python3 neck.py BODY.glb OUT.glb [LITE.glb LITE-OUT.glb]          after flesh.py, before hoof.py
 python3 neck.py hair BODY.glb HAIR.glb OUT.glb                      once each, for hair.glb and plaits.glb
+python3 neck.py tack BODY.glb TACK.glb OUT.glb                      once, for the bridle and all that lies on the neck
 A neck as one sees it from the saddle.
 
 The sculpt had a post there: 23 to 24 cm broad from the shoulder to the ears, flat on top, broadest behind the ears. In a living
@@ -8,7 +9,7 @@ from there to the rider, until it runs into the shoulder without a step.
 
 BROAD says how far the skin stands from the middle at so many centimetres under the crest, as it was and as it is to be. The
 way along the crest is counted from the withers. Only the breadth changes: crest, throat, the root where the breastplate
-lies, the head with its bridle, the order of the points and all weights stay."""
+lies, the face from the eyes on, the order of the points and all weights stay."""
 import json,os,struct,sys,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bound
@@ -57,6 +58,24 @@ class Neck:
             # Hair keeps its thickness: what lies outside of the skin goes in with it and is not squeezed.
             w=s.was(k);q[on,2]=np.sign(p[on,2])*np.where(z<w,z*r,w*r+z-w)
         return q
+class Poll:
+    """From the saddle he was broadest just behind the ears: 28 cm from the jaw to the wings of the atlas, as much as at the
+    eyes. A living one is broadest at the eyes, and behind the headpiece the head runs into the neck without a shoulder."""
+    def __init__(s,p,b):
+        import trimesh
+        g,h=np.meshgrid(np.arange(.90,1.20,.004),np.arange(1.45,2.24,.004),indexing='ij');o=np.c_[g.ravel(),h.ravel(),np.full(g.size,-.5)];w=np.zeros(g.size)
+        m=trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(p,b.left,process=False))
+        at,i,_=m.intersects_location(o,np.tile((0,0,1.),(g.size,1)),multiple_hits=False);w[i]=-at[:,2]
+        from scipy.interpolate import RegularGridInterpolator
+        s.was=RegularGridInterpolator((g[:,0],h[0]),w.reshape(g.shape),bounds_error=False,fill_value=0.)
+    def __call__(s,p,skin=True):
+        q=p.copy();x,y,z=p.T;r=1-.18*ease(.955,1.01,x)*(1-ease(1.07,1.145,x))*ease(1.50,1.62,y)
+        if skin:q[:,2]=z*r
+        else:w=s.was(p[:,:2]);a=np.abs(z);q[:,2]=np.sign(z)*np.where(a<w,a*r,w*r+a-w)
+        return q
+class Both:
+    def __init__(s,b):s.neck=Neck(b);s.poll=Poll(s.neck(b.p[:b.half]),b)
+    def __call__(s,p,skin=True):return s.poll(s.neck(p,skin),skin)
 def edit(src,out,go,mark):
     raw=bytearray(open(src,'rb').read());size=struct.unpack('<I',raw[12:16])[0];doc=json.loads(raw[20:20+size]);data=bytearray(raw[28+size:])
     if doc.get('extras',{}).get(mark):raise SystemExit(os.path.basename(src)+' has been through this already ('+mark+'). Take the one before it.')
@@ -81,7 +100,7 @@ def skin(H):
     return go
 if __name__=='__main__':
     a=sys.argv[1:]
-    if a[0]=='hair':H=Neck(bound.load(a[1]));edit(a[2],a[3],lambda p,n,f:(H(p,False),n),'neck')
+    if a[0] in('hair','tack'):H=Both(bound.load(a[1]));edit(a[2],a[3],(lambda p,n,f:(H(p,False),n)) if a[0]=='hair' else skin(lambda p:H(p,False)),'neck')
     else:
-        H=Neck(bound.load(a[0]));edit(a[0],a[1],skin(H),'neck')
+        H=Both(bound.load(a[0]));edit(a[0],a[1],skin(H),'neck')
         if len(a)>3:edit(a[2],a[3],skin(H),'neck')

@@ -3,7 +3,7 @@
 # The body of the horse and his four maps, from the sculpt to public/horse, in the one order that is right:
 #   head.py      bones of the skull           body and body-lite of 3c64dc9b2, the last ones before any of this
 #   flesh.py     muscles, joints, tendons     deep.py how little air a point of the head sees
-#   neck.py      a crest that is an edge, narrow behind the ears   (hair.glb and plaits.glb went with it once: neck.py hair)
+#   neck.py      a crest that is an edge, narrow behind the ears   (hair.glb, plaits.glb and tack.glb went with it once: neck.py hair, neck.py tack)
 #   hoof.py      hooves, coronets, pasterns, tendons   (the irons in tack.glb went with them once: hoof.py irons)
 #   muscle.py    form.webp, work.webp         pigment.py, relief.py on the maps of 05743ee2d, never on their own result
 #   lite.mjs     the short list of triangles  compress.mjs what the card reads

@@ -29,7 +29,7 @@ head=ease(.96,1.06,x)*ease(1.36,1.46,y+.5*(x-1.2));fore=x>.1
 front=np.clip(nx,-1,1);out=np.clip(-nz,-1,1)
 top=np.where(fore,.735+.060*front-.035*out,.745+.075*np.abs(front)-.050*out)
 leg=ease(.185,-.175,y-top+.085*long_+.045*mid)*(y<1.06)
-dock=ease(.13,.03,np.hypot(x+.83,y-1.54))*ease(.07,.02,abs(z))*ease(-.780,-.812,x);crest=ease(.035,.008,abs(z)+.010*mid)*ease(.30,.44,x)*(ny>.25)*(x<1.13)
+dock=ease(.13,.03,np.hypot(x+.83,y-1.54))*ease(.07,.02,abs(z))*ease(-.780,-.812,x);crest=ease(.023,.005,abs(z)+.007*mid)*ease(.30,.44,x)*(ny>.25)*(x<1.13)
 dark=np.maximum.reduce([leg,.85*dock,.9*crest,old[:,0]*head])
 # The shade changes slowly. With clouds of a hand's breadth in it a clipped horse was suede.
 # Pale and thin-haired: flank, elbow, groin, inside of the limbs, under the belly.
