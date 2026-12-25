@@ -24,7 +24,7 @@ import {didOnce,isNew} from '../known'
 import {besides,bodyIn,dressed,lifeIn,moodOf,stalls,type Stall} from './stalls'
 
 const id='yard-homecoming',none={x:0,y:0,on:false,down:false}
-let n:Night|undefined,then:(()=>void)|undefined,seen='',set:Stage|undefined,play:Coming|undefined,hands:Input|undefined,hear:ReturnType<typeof voices>|undefined,turn=0,running=false,showing=false,told=false,black=false,left=false,waits=0,shut=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
+let n:Night|undefined,then:(()=>void)|undefined,seen='',set:Stage|undefined,play:Coming|undefined,hands:Input|undefined,hear:ReturnType<typeof voices>|undefined,turn=0,running=false,showing=false,told=false,black=false,left=false,waits=0,shut=false,quiet=9,ends:AbortController|undefined,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen===id)f()},ms))}
 // Shown where the barn is drawn at all: not on the smallest setting, and in software only for whoever has asked for everything.
 const can=()=>!shut&&!low()&&!!app.view&&(!app.view.software||app.cfg.quality===3)
@@ -39,8 +39,16 @@ function open(){
  // The big button of the pad leads him, and only the way back leaves the page.
  input.steerCam=()=>{};input.action=a=>{if(a==='confirm'&&input.device==='pad')return;acts!(a)}
  ui.innerHTML=`<div class="nightyard panel stage"><header><h1>${n!.horse.name}</h1><p class="when">${clock}</p></header><footer><p class="tells" role="status"></p><div class="bar"><div class="actions"><button data-act="back" data-first>${words.leave()}</button></div></div></footer></div>`
- announce(n!.horse.name+', '+clock);if(app.byHand)land(id)
+ watched();announce(n!.horse.name+', '+clock);if(app.byHand)land(id)
  later(60,()=>void build(mine))
+}
+// The picture has the page for itself. The way out shows when somebody moves something, and goes
+// again when nothing has moved for a while. The first press of Enter only brings it up.
+const rests=5
+function watched(){
+ ends?.abort();ends=new AbortController();quiet=rests;const o={signal:ends.signal,capture:true}
+ addEventListener('keydown',e=>{const first=quiet>=rests;quiet=0;if(first&&e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation()}},o)
+ addEventListener('pointerdown',()=>{quiet=0},o);addEventListener('pointermove',e=>{if(Math.hypot(e.movementX,e.movementY)>2)quiet=0},o)
 }
 function says(k:Said,loud:number,pan:number){
  const h=hear;if(!h)return
@@ -78,7 +86,7 @@ async function build(mine:number){
 function down(softly=false){
  turn++;for(const t of timers.splice(0))clearTimeout(t)
  play?.dispose();play=undefined;if(set){set.dispose();set=undefined;restThings()}hands?.dispose();hands=undefined;hear?.dispose(softly);hear=undefined;running=showing=black=left=false
- if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
+ ends?.abort();ends=undefined;if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
  document.body.classList.remove('in-nightyard','nightyard-dark','nightyard-black');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
 }
 // The next page comes out of the dark: the last picture on the canvas is a black one, nothing fades back, and the last one hears is him.
@@ -92,6 +100,7 @@ function hint(on:boolean){const p=ui.querySelector<HTMLElement>('.nightyard .tel
 onScreen(id,{open:()=>{if(then)open()},frame(now,dt){
  if(!play||!set||!running)return
  const software=app.view.software;hands?.step(dt)
+ {const pad=hands?.by==='pad'&&hands.hand.down||[...navigator.getGamepads?.()??[]].some(q=>q?.buttons.some(b=>b.pressed)),e=ui.querySelector('.nightyard');quiet=pad?0:showing?quiet+dt:quiet;e?.classList.toggle('used',showing&&quiet<rests);e?.classList.toggle('told',showing&&play.state.t>4)}
  if(left){hear?.bed('chew',1);hear?.bed('wind',.1);return}
  if(showing){
   const hand=hands?.hand??none,s=play.state;play.step(dt,hand,innerWidth,innerHeight)
