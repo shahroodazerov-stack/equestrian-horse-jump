@@ -83,7 +83,7 @@ def wrapped(r):
 def flat(round_=None):
     y=PALM[1]-.0015;R=row((0,7,1,-5,-13),-2);T=plane(y) if round_ is None else bar(round_,(PALM[0]+.01,y-round_));say=[]
     for k in H.FINGERS[1:]:say.append(finger(R,k,T,want=(.35,1.2,3.),ease_=(.5,2.),start=(4,8,4)))
-    say.append(thumb(R,T,[.088,y-(0 if round_ is None else .0015),-.076],(-14,4,6,-14,14),face=[.1,-1,.30],free=.7));return seated(R,PALM[0],PALM[1]),say
+    say.append(thumb(R,T,[.101,y-(0 if round_ is None else .0015),-.066],(-6,4,6,-14,14),face=[.1,-1,.30],free=.7));return seated(R,PALM[0],PALM[1]),say
 def brush():
     B=slant(box(.088,-.0265,.0305,.015),.088,10,0);R=row((0,4,0,-3,-9),4);say=[]
     for k in H.FINGERS[1:]:say.append(finger(R,k,B,want=(.4,1.,3.)))

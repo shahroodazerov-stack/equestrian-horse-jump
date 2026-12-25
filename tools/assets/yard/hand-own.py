@@ -149,7 +149,7 @@ def weights(p,q,fs,f):
     for k,l in (('ring',.9),('little',1.)):
         g=ramp(p[:,2],J['middle'][0][2]*.5+J['ring'][0][2]*.5-.004,J['little'][0][2]) if k=='little' else np.exp(-((p[:,2]-J['ring'][0][2])/.010)**2)*.8
         g=g*ramp(x,.012,.055)*l;W[:,I('palm-'+k)]=rest*g;rest=rest*(1-g)
-    wr=ramp(x,-.016,.018);a=x/elbow[0]
+    wr=ramp(x,-.027,.024);a=x/elbow[0]
     W[:,I('hand')]+=rest*wr;back=rest*(1-wr);w1,w2=1-ramp(a,.28,.62),1-ramp(a,.0,.40)
     W[:,I('twist2')]+=back*w2;W[:,I('twist1')]+=back*(1-w2)*w1;W[:,I('forearm')]+=back*(1-w2)*(1-w1)
     W=np.clip(smoothed(W,A,8 if n>30000 else 4),0,None);return W/W.sum(1,keepdims=True)
@@ -192,6 +192,38 @@ def turns(row):
         for j in '23':out[k+j]=(0,0,-(r[k+j]-(0 if t else Bent[k+j])))
     out['palm-ring']=(0,0,-.45*r['cup']);out['palm-little']=(-.5*r['cup'],0,-r['cup']);return out
 
+BEND=.008                                                  # metres of the longest correction, as in hand-own-skin.ts
+def corrected(p,W,f):
+    """What a mean of bones gets wrong when a joint bends by ninety degrees, laid back on the straight hand.
+    The skin runs round the head of the bone instead of cutting the corner, the bone stands out square,
+    flesh swells on both sides of the crease, and the crease itself goes in."""
+    sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../people'));from human import skin as twist
+    n=normals(p,f);A=ringof(len(p),f);D=np.zeros((15,len(p),3));Tn=np.zeros_like(D)
+    for a,k in enumerate(FINGERS):
+        for j in range(3):
+            if k=='thumb' and j==0:continue
+            b=names.index(f'{k}{j+1}');way=Bones[b]['axes'];c=Bones[b]['head'];r=p-c;before=unit(c-(J[k][j-1] if j else np.array([.02,c[1],c[2]*.6])));after=way[:,0];along=unit(before+after);u=way[:,1];u=unit(u-along*(u@along));s=np.cross(along,u)
+            t,hi,sd=r@along,r@u,r@s;mats=pose({f'{k}{j+1}':(0,0,-90.)});q0,T=blend(p,W,mats);mine=ramp(W[:,[names.index(f'{k}{i}') for i in (1,2,3)]].sum(1),.05,.6) if j else ramp(W[:,b],.0,.12)+np.exp(-(np.linalg.norm(r*[1,1,1.0],axis=1)/.017)**4)*ramp(W[:,names.index('hand')]+W[:,[names.index('palm-ring'),names.index('palm-little')]].sum(1),.2,.8)
+            mine=np.clip(mine,0,1);full=twist(p,W,mats);d=(full-q0)*(.95 if j else .55)
+            # In the bent hand: outwards is the mean of the turned normals.
+            m=unit(np.einsum('vij,vj->vi',T[:,:3,:3],n));w_=np.linalg.norm(p[(abs(t)<.003)&(mine>.5)]-c,axis=1).mean() if j else .010
+            size={0:(.0021,.0075,.0068),1:(.0017,.0055,.0066),2:(.0010,.0042,.0055)}[j]
+            top=np.exp(-(t/size[1])**2)*ramp(hi,-.001,.005);d+=m*(size[0]*top*np.exp(-(sd/size[2])**2))[:,None]
+            # The two corners of the bone beside its middle, that make a bent knuckle square.
+            if j:
+                d+=m*(.0011*np.exp(-(t/.0045)**2)*np.exp(-((abs(sd)-w_*.62)/.0032)**2)*ramp(hi,-.004,.003))[:,None]
+                low=ramp(-hi,-.001,.004);d+=m*(.0013*(np.exp(-((t-.0075)/.0042)**2)+np.exp(-((t+.0080)/.0046)**2))*low-.0012*np.exp(-(t/.0028)**2)*low)[:,None]
+            else:
+                # Between two knuckles the skin sinks in.
+                d-=m*(.0011*np.exp(-(t/.0075)**2)*np.exp(-((abs(sd)-.0105)/.0038)**2)*ramp(hi,-.002,.004))[:,None]
+            d*=mine[:,None]
+            for _ in range(3):d=.5*d+.5*(A@d)
+            q1=q0+d;inv=np.linalg.inv(T[:,:3,:3]);D[3*a+j]=np.einsum('vij,vj->vi',inv,d);nb=normals(q1,f);e=unit(np.einsum('vij,vj->vi',inv,nb))-n;Tn[3*a+j]=e*np.clip(np.linalg.norm(d,axis=1)/.0003,0,1)[:,None]
+    big=np.linalg.norm(D,axis=2);one=np.argsort(-big,0)[:2];out=[]
+    for i in one:
+        v=np.arange(len(p));d,e,l=D[i,v],Tn[i,v],big[i,v];out+=[np.round(np.clip(np.c_[d/BEND,np.where(l>2e-5,i/127.,-1)],-1,1)*127).astype('i1'),np.round(np.clip(e/2,-1,1)*127).astype('i1')]
+    print('longest correction',(big.max()*1e3).round(1),'mm, corners with a third joint',int((np.sort(big,0)[-3]>3e-4).sum()));return out
+
 def glb(path,at,index,extras):
     """One mesh. at: name, array, componentType, normalized."""
     blob=b'';views=[];acc=[];att={}
@@ -231,7 +263,8 @@ def build():
     corner=np.vstack([np.c_[q[:,k],np.round(uv[:,k]*20000).astype(int)] for k in range(4)]);keys,inv=np.unique(corner,axis=0,return_inverse=True);inv=inv.ravel().reshape(4,-1).T;of=keys[:,0];UV=keys[:,1:]/20000
     F=np.vstack([inv[:,[0,1,2]],inv[:,[0,2,3]]]);F=F[:,::-1] if flip else F
     extras=dict(bones=[dict(name=b['name'],parent=b['parent'],place=Local[i][:3,3].round(6).tolist(),turn=quaternion(Local[i][:3,:3])) for i,b in enumerate(Bones)],bent={k:round(a,2) for k,a in Bent.items()},splay={k:round(a,2) for k,a in Splay.items()},elbow=elbow.round(4).tolist())
-    glb(OUT+'/hand-own.glb',[('POSITION',p[of].astype('<f4'),False),('NORMAL',np.round(n[of]*127).astype('i1'),True),('TEXCOORD_0',UV.astype('<f4'),False),('JOINTS_0',top[of].astype('u1'),False),('WEIGHTS_0',w8[of].astype('u1'),True)],F,extras)
+    ba,ta,bb,tb=corrected(p,W,f)
+    glb(OUT+'/hand-own.glb',[('POSITION',p[of].astype('<f4'),False),('NORMAL',np.round(n[of]*127).astype('i1'),True),('TEXCOORD_0',UV.astype('<f4'),False),('JOINTS_0',top[of].astype('u1'),False),('WEIGHTS_0',w8[of].astype('u1'),True),('_BENDA',ba[of],True),('_TURNA',ta[of],True),('_BENDB',bb[of],True),('_TURNB',tb[of],True)],F,extras)
 if DO in('form','all'):build()
 
 # Skin ----------------------------------------------------------------------

@@ -19,7 +19,7 @@ export async function loadOwnSkin(){
  const [pigment,relief,veins,shade]=await Promise.all(['','-relief','-veins','-shade'].map(k=>picture('stable/hand-own'+k,{near:true,anisotropy:8})));maps={pigment,relief,veins,shade}
 }
 export type Tone=readonly [number,number,number]
-const usual:Tone=[.50,.300,.205]
+const usual:Tone=[.355,.196,.126]
 export const flexed=15                                     // joints whose bend changes the shape of the flesh
 const pars=`
  uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;
@@ -38,10 +38,10 @@ const pars=`
   N=normalize(mix(Ng_,N,mix(.35,1.,smoothstep(.02,.45,dot(Ng_,L)))));
   vec3 soft=vec3(pow(shadow,.74),pow(shadow,.95),shadow);
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.72)),L),dot(normalize(mix(N,Ng_,.38)),L),dot(normalize(mix(N,Ng_,.18)),L));
-  vec3 w=clamp(vec3(3.4,1.25,.72)*curve_,vec3(.05,.02,.012),vec3(.40,.22,.15))*(1.-.45*deep_)*(1.-.6*nail_);
+  vec3 w=clamp(vec3(2.3,1.0,.62)*curve_,vec3(.05,.02,.012),vec3(.26,.15,.11))*(1.-.45*deep_)*(1.-.6*nail_);
   sum.directDiffuse+=full*soft*terminator(c,w)*albedo_*.31831;
   // Light that has crossed the rim of a finger or the skin between thumb and hand.
-  float back=max(0.,-dot(Ng_,L));sum.directDiffuse+=full*thin_*thin_*(back*.8+.02)*(1.-shut_)*mix(.25,1.,shadow)*vec3(.075,.014,.006)*(1.-.75*deep_);
+  float back=max(0.,-dot(Ng_,L));sum.directDiffuse+=full*thin_*thin_*(back*.8+.02)*(1.-shut_)*mix(.25,1.,shadow)*vec3(.030,.0068,.003)*(1.-.75*deep_);
   float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f0=mix(.028,.046,nail_),f=f0+(1.-f0)*pow(1.-lh,5.),a=rough*rough;
   float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.14+.20*oil_+.35*nail_);
   sum.directSpecular+=lit*nl*f*s*dull_;
@@ -55,9 +55,16 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,dust_:dust,flex_:flex,closed_:closed})
   s.vertexShader=`#define FLEX ${flexed}
-   uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
-  `+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   at_=uv;body_=position;taut_=0.;
+   #define BEND .008
+   attribute vec4 _benda,_bendb;attribute vec3 _turna,_turnb;uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
+   // The flesh round a bent joint: the bone pushes out on the back, the inside folds. Each corner knows the two joints that move it most.
+   float give_(float k){float x=flex_[int(k+.5)];return sign(x)*pow(abs(x),1.35);}
+  `+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+   float ga_=_benda.w<0.?0.:give_(_benda.w*127.),gb_=_bendb.w<0.?0.:give_(_bendb.w*127.);objectNormal=normalize(objectNormal+max(ga_,0.)*_turna*2.+max(gb_,0.)*_turnb*2.);`)
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+   at_=uv;body_=position;
+   transformed+=(max(ga_,0.)*_benda.xyz+max(gb_,0.)*_bendb.xyz)*BEND;
+   taut_=clamp(max(ga_,0.)*length(_benda.xyz)+max(gb_,0.)*length(_bendb.xyz),0.,1.)*1.6*smoothstep(-.2,.35,normal.y);taut_=min(taut_,1.);
    // The palm and the inside of the fingers lie in the dark when the hand closes.
    {float inner_=smoothstep(.15,-.55,normal.y)*smoothstep(.035,.075,position.x);shut_=inner_*closed_;}`)
   s.fragmentShader=s.fragmentShader
@@ -103,7 +110,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.2*a)*dull_;
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-1'
+ m.customProgramCacheKey=()=>'own-hand-2'
  return {material:m as T.Material,
   // How far each joint is bent (0 to 1), how hard the hand grips and how far it is closed.
   state(bends:ArrayLike<number>,grip:number,shut:number){flex.value.set(bends);strain.value=.55+.75*grip;closed.value=shut},
