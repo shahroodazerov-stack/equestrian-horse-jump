@@ -71,6 +71,8 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  groups(fill,sets.more??30,.93,20)
  // A course that leaves little room gets its groups closer together.
  if(count()<(low?7:19)*part&&!sets.more)groups(fill,30,.95,20,.7);if(sets.more&&count()<7)groups(fill,8,.95,20,.7)
+ // In a small ring with a long course only a single box finds a place, not a whole group.
+ if(part<1&&count()<(low?7:19)*part)groups(sets.edge.map((p):Item[]=>[[p,0,0]]),24,.95,40,.4)
  // What lies about: beside a fence, a little too far from it, as things are.
  if(!low||site%2)clutter(site).forEach((p,i)=>{
   const g=jumps[(i*3+site)%jumps.length];if(!g||used()+piece(p).tris>limit)return

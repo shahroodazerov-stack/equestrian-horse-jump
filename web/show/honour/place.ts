@@ -4,8 +4,8 @@
 // in the world, where z is −v.
 import type {Course,P} from '../../../content/courses'
 import {floorAt,floorOf} from '../../../content/small'
-import {stops} from '../../../content/circuit'
 import {free,open} from '../ground'
+import {beside as far,sightOf} from '../opening/sights'
 import {lane as track,step,type Lane,type Side} from '../plan'
 import {sight as over} from '../replay/shots'
 import type {At} from '../replay/stock'
@@ -48,7 +48,7 @@ export function station(way:readonly P[],u:number,v:number,near=0){
 
 // --- The line ------------------------------------------------------------------
 // The winner a length in front, the others behind on both sides. They have the full
-// stand behind them. The lens looks at them and at it.
+// stand behind them, or what the place is known for. The lens looks at them and at it.
 export type Stand={at:P,yaw:number}
 export type Parade={slots:Stand[],side:Side,room:number}
 // Metres back and to the left of the winner. The fourth place is yours, at the end.
@@ -56,19 +56,29 @@ const places=[[0,0],[2.5,2.9],[2.9,-2.9],[5.4,5.8]]
 const by=(p:P,yaw:number,ahead:number,left:number):P=>[p[0]+sin(yaw)*ahead-cos(yaw)*left,p[1]+cos(yaw)*ahead+sin(yaw)*left]
 export const eyeAt=(q:Stand,ahead:number,left:number,up:number):At=>{const p=by(q.at,q.yaw,ahead,left);return [p[0],up,-p[1]]}
 export function parade(c:Course,side:Side,n=3):Parade{
- const f=floorOf(c),stair=stops[c.circuit?.site??0].scene==='glass'&&!c.home,slots=places.slice(0,n),yaw=stair?PI:-side*PI/2,room=(p:P)=>free(c,p[0],p[1])
+ const f=floorOf(c),slots=places.slice(0,n),room=(p:P)=>free(c,p[0],p[1]),known=sightOf(c),line=(at:P,yaw:number)=>slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
  let best:Parade|undefined,price=Infinity
- // In the great nave they stand before the stair at the far end and look up the ring.
- for(let x=stair?-6:18-f.half;x<=(stair?6:f.half-10);x+=2)for(let v=stair?f.north-14:15-f.south;v<=(stair?f.north-7:f.north-15);v+=stair?1:2){
-  const at:P=[side*x,v],all=slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
+ const one=(at:P,yaw:number,own:number)=>{
+  if(own>=price)return
+  const all=line(at,yaw)
   // Nose, middle and tail of each, and the ground before them up to the lens.
   const space=min(...all.flatMap(q=>[1.4,0,-1.4].map(d=>room(by(q.at,q.yaw,d,0)))),...[3,5.5,8].map(d=>room(by(at,yaw,d,1.6))+.5))
-  if(space<=0)continue
+  if(space<=0)return
   const eye=eyeAt({at,yaw},...wide),clear=min(...all.map(q=>sight(c,eye,[q.at[0],1.3,-q.at[1]])))
-  const value=9*max(0,2-space)**2+30*max(0,.2-clear)+(stair?.05*x*x+.05*(v-f.north+8)**2:.012*(x-f.half+22)**2+.004*v*v)
+  const value=9*max(0,2-space)**2+30*max(0,.2-clear)+own
   if(value<price){price=value;best={slots:all,side,room:min(space,clear+1)}}
  }
- return best??{slots:slots.map(([back,left])=>({at:by(stair?[0,f.north-9]:[side*(f.half-24),0],yaw,-back,left),yaw})),side,room:0}
+ if(known){
+  // What the place is known for stands behind them, so far away that it fills the picture, in
+  // the shot of the whole line and in the one of the winner.
+  const {at:[x,,z],tall}=known,deep=tall*2.8-10.5
+  for(let u=14-f.half;u<=f.half-14;u+=2)for(let v=12-f.south;v<=f.north-6;v+=2)for(const lean of [0,-.2,.2,-.4,.4]){
+   const at:P=[u,v],yaw=Math.atan2(u-x,v+z)+lean,q={at,yaw},off=hypot(u-x,v+z)-deep;if(abs(off)>16)continue
+   one(at,yaw,.012*off*off+abs(lean)+2*far(c,eyeAt(q,8.5,2.2,1.25),eyeAt(q,-.9,-1,1))+1.2*far(c,eyeAt(q,6.2,-2.9,1.5),eyeAt(q,-.75,.25,1.4)))
+  }
+ }
+ if(!best||best.room<1)for(let x=18-f.half;x<=f.half-10;x+=2)for(let v=15-f.south;v<=f.north-15;v+=2)one([side*x,v],-side*PI/2,.012*(x-f.half+22)**2+.004*v*v)
+ return best??{slots:line([side*(f.half-24),0],-side*PI/2),side,room:0}
 }
 // Ahead, to the left and up, from the winner. The first three fit into it.
 export const wide:[number,number,number]=[9.6,3.4,1.25]

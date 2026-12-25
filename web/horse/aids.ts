@@ -27,6 +27,8 @@ import {gaitsOf} from './gait-trunk'
 import {steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
+import {galloping} from './field-form'
+import {gathered,school} from './schooled'
 
 // Where the core keeps them. St in content/ride-events.ts gets the same names with version 25.
 export const Aid={Flow:156,ReinL:157,ReinR:158,Leg:159,Weight:160,Frame:161,Forehand:162,Hang:163,Against:164,Beat:165} as const
@@ -90,13 +92,17 @@ export function neckAfter(steps:Steps|undefined,s:Float32Array,version:number,tu
 // free is nought over a fence, where the jump has the body, t the clock in seconds.
 export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],pull:Pull=pulls(s)){
  if(version<since)return
- const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
+ // Who goes a piaffe is gathered, though he goes nowhere.
+ const go=Math.max(smooth(s[4]/1.1),gathered(s,version)),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
+ // In a dressage test .32 is a horse whom nobody gathers, and no fault: he walks and trots so (riding 29).
+ // A gallop is long and on the forehand by nature: the core calls .36 and .45 there what a good canter has at .50 and .10.
+ // Measured from the canter every gallop looked strung out and lay on the hand.
  // From 30 on the help keeps less leg on at the trot. There he goes with a frame of .1 to .25 and
  // swings all the same, so only what lies below that is strung out.
  const runs=gaitsOf(s,version),low=.45-(version>=30?.16*runs.trot*(1-runs.walk):0)
- const side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth((low-f)/.29)*(1-.85*smooth(against*1.3)),heavy=w*strong(s[Aid.Forehand]),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(rhythm(s,events))
+ const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((s[Aid.Forehand]-.40*run)/(1-.40*run)),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth(version<school||version>=30?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(rhythm(s,events))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.
@@ -125,7 +131,9 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // be a camera that slips. Every horse of the core hangs by up to .55 when nobody takes the reins up,
  // and lets go of it within a stride when somebody does: so this one alone comes in later than the others. The neck is held straight in front of him, or it would be the sign of a rein.
  const g=hang
- add(m,g,{bank:.225,aside:.120,bend:.17,face:.05,tilt:.14,swing:-.105,yaw:-.120,roll:.075})
+ // He hangs for whole seconds of a round, at the canter, where a body leans as far as the turn asks for and no further: with
+ // three times as much he went 11 degrees over on a straight line and stood up in the turn to the other side.
+ add(m,g,{bank:.085,aside:.030,bend:.20,face:.05,tilt:.10,swing:-.105,yaw:-.080,roll:.035})
  add(m,Math.abs(g),{neck:-.035,head:.055,up:-.034,jaw:.14,step:-.08})
  m.ears[g>0?1:0]-=.35*Math.abs(g)
  if(cross){
@@ -154,7 +162,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // every stride and as even as a bell, and the hind feet step on into the prints of the forefeet. The tail is
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
  const bell_=Math.sin(phase-.6),free_=1-.6*round
- add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.085*leaps*reach(phase),under:.10-.05*round,
+ add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03+.012*leaps*reach(phase),under:.10-.05*round,
   swish:.56*Math.sin(phase+.4),roll:.010*bell_,yaw:-.012*Math.sin(phase-.2),aside:.014*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.

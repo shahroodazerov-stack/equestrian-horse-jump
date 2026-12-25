@@ -7,7 +7,7 @@ const field:Floor={half:44,north:59,south:59,gate:-30}
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
 export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13}}
-// Geneva follows as soon as its courses fit.
+// The courses of Geneva are drawn for the size it will have. The hall follows.
 export const planned:Record<number,Floor>={...floors,8:{half:25,north:31,south:59,gate:-16}}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
 // A ride from before the hall had its own size keeps the field it was ridden in. The courses
@@ -15,6 +15,15 @@ export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??
 // how far up the ring they reach.
 const own=(id:string)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:/^[a-z]+1\d\d(?!\d)/.test(id)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>floorAt(c&&!c.home&&own(c.id)?c.circuit?.site:undefined)
+// A hall that has become smaller has no room for the rounds that were ridden in it before.
+// They are shown in the open air, in a ring of the size they had: the same ride with the
+// same result, and another view behind it.
+const elsewhere:Record<number,number>={5:12,8:15},moved=new WeakMap<Course,Course>()
+export function shownIn(c:Course):Course{
+ const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id)?elsewhere[at.site]:undefined
+ if(!at||to===undefined)return c
+ let q=moved.get(c);if(!q)moved.set(c,q={...c,night:false,circuit:{site:to,mount:at.mount,sand:true}});return q
+}
 // Boards, walls and seats turn with the side they belong to: 0 is the far end, 1 the left,
 // 2 the end with the gate, 3 the right. In that frame x runs along the rail and z into the
 // ring, and its origin is the foot of the middle of the ring (0, 0) on the rail, `d` metres

@@ -6,7 +6,8 @@ import {regionOf} from './coat'
 import type {Loose} from '../loose'
 import type {Region} from '../hands'
 
-export type Hit={at:T.Vector3,normal:T.Vector3,rest:T.Vector3,lay:T.Vector3,region:Region,leg:number,far:number}
+// `along` is how far a stroke goes with the hair there, from -1 to 1, once somebody has worked it out.
+export type Hit={at:T.Vector3,normal:T.Vector3,rest:T.Vector3,lay:T.Vector3,region:Region,leg:number,far:number,along?:number}
 export type Touch=ReturnType<typeof touch>
 export function touch(l:Loose,light:T.Object3D,limber:(g:T.BufferGeometry)=>T.BufferGeometry){
  const source=(light.getObjectByName('Thalia') as T.Mesh).geometry,g=limber(source),index=g.index!.array,n=g.attributes.position.count

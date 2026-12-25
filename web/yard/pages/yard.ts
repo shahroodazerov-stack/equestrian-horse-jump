@@ -36,6 +36,7 @@ import {waysOf} from './ways'
 import {home as fromRide,warmOf,besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
 import {rosettesName} from '../../../content/yard/rosettes'
 import {hourOf} from '../barn/hour'
+import {chained} from '../happens'
 import {backFrom,loose,pin,rosettesOf,warmLeg} from '../won'
 import {hideStill,showStill,whileNobodyWaits} from '../barn/still'
 
@@ -54,6 +55,8 @@ const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
 export function openYard(){
  page('yard','yard-out')
  const other=!!under?.guest;settle_();under=undefined
+ // Whoever is at a show is not looked for here: one stands before a horse that is at home.
+ if(stall().away){const here=all.list.find(q=>!q.away);if(here)settle_(here.horse)}
  // Back from a page that had the same horse behind it one only steps up again.
  if(!other&&made&&showing&&stood===stall().horse){mode='box';pointed=undefined;made.rank(undefined);made.frame('');fresh();render();return}
  render();raise(other&&made?'left':'in')
@@ -101,7 +104,7 @@ async function build(mine:number){
   made=got;step_('in')
  }catch(error){console.error(error);light();document.body.classList.remove('yard-far');if(mine===turn)toast(tr`The picture of the yard could not be loaded.`)}
 }
-const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],hot:warmOf(s.horse),...monday()}}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],hot:warmOf(s.horse),chain:!!l&&chained(l,all.at),...monday()}}
 // What a career horse has brought home, and what of it nobody has put away yet.
 const own=()=>all.saved?app.disk.career:undefined
 function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at,c,s.horse),back:backFrom(c.state,s.horse,now,all.at),warm:warmLeg(now,all.at)}}

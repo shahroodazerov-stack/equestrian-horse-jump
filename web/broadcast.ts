@@ -24,6 +24,7 @@ export type Shot={
  exposure?:number
  dt?:number             // seconds since the last picture. Without them the iris is right at once, as for a photograph
  pair?:T.Object3D      // horse and rider, to follow each limb between frames
+ second?:T.Object3D    // another pair beside it, for the same reason
  cut?:boolean          // forget the frames before
  part?:number          // the scene has this share of the width and height of the picture. The gathering fills in the rest
 }
@@ -310,7 +311,7 @@ export function motion(){
  scene.matrixWorldAutoUpdate=false
  const clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()}
  type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture,last?:T.BufferAttribute}
- let parts:Part[]=[],of:T.Object3D|undefined
+ let parts:Part[]=[],of:T.Object3D|undefined,and:T.Object3D|undefined
  const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false,suit?:Sleeve)=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(suit?{SUIT:''}:{}),...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{})},
   uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null},...suit},
   vertexShader:`
@@ -326,7 +327,6 @@ export function motion(){
    #endif
    #ifdef SUIT
    attribute vec4 color,_rest;varying vec4 trim;flat varying int kind_;
-   ${sleeve.pars}
    #endif
    #ifdef USE_SKINNING
    mat4 boneBefore(float i){
@@ -339,11 +339,7 @@ export function motion(){
     #ifdef USE_SKINNING
      mat4 now0=getBoneMatrix(skinIndex.x),now1=getBoneMatrix(skinIndex.y),now2=getBoneMatrix(skinIndex.z),now3=getBoneMatrix(skinIndex.w),was0=boneBefore(skinIndex.x),was1=boneBefore(skinIndex.y),was2=boneBefore(skinIndex.z),was3=boneBefore(skinIndex.w);
      #ifdef SUIT
-      int side_=position.z>0.?1:0;float upper=upper_(color,_rest),fore=side_==0?fore_.x:fore_.y;trim=color;kind_=int(_rest.w*32.767+.5);
-      if(upper>0.){
-       p.xyz=laid_(position,upper,side_);mat4 f=getBoneMatrix(fore)*upper,e=boneBefore(fore)*upper;float r=1.-upper;
-       now0=now0*r+f;now1=now1*r+f;now2=now2*r+f;now3=now3*r+f;was0=was0*r+e;was1=was1*r+e;was2=was2*r+e;was3=was3*r+e;
-      }
+      trim=color;kind_=int(_rest.w*32.767+.5);
      #endif
      vec4 b=bindMatrix*p;
      world=modelMatrix*bindMatrixInverse*(now0*b*skinWeight.x+now1*b*skinWeight.y+now2*b*skinWeight.z+now3*b*skinWeight.w);
@@ -379,13 +375,14 @@ export function motion(){
    // Its points belong to the strap. Only the last ones are ours.
    if(p.last){p.twin.geometry.deleteAttribute('position');p.twin.geometry.deleteAttribute('core');p.twin.geometry.setIndex(null);p.twin.geometry.dispose()}
   }
-  parts=[];of=undefined
+  parts=[];of=and=undefined
  }
- const follow=(root:T.Object3D)=>{
-  if(of===root)return false
-  release();of=root
-  root.traverse(o=>{
-   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||carried.test(o.name)||[o.material].flat()[0].transparent)return
+ // `second` is a pair that goes beside this one. Without a movement of its own it smears.
+ const follow=(root:T.Object3D,second?:T.Object3D)=>{
+  if(of===root&&and===second)return false
+  release();of=root;and=second
+  for(const r of [root,second])r?.traverse(o=>{
+   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||carried.test(o.name)||[o.material].flat()[0].transparent&&!o.userData.through)return
    const anchor=new T.Matrix4()
    if(!(o instanceof T.SkinnedMesh)){
     const points=o.geometry.attributes.position as T.BufferAttribute,laid=points.version>0||points.usage!==T.StaticDrawUsage
@@ -402,6 +399,8 @@ export function motion(){
    const source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
    const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
    const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones,false,false,o.userData.sleeve))
+   // three only sorts by it, and would bend every corner by its bones for that in the first picture of the ride.
+   if(!twin.geometry.boundingSphere)twin.geometry.computeBoundingSphere();twin.boundingSphere=twin.geometry.boundingSphere!.clone()
    twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
    scene.add(twin);parts.push({own:o,twin,anchor,bones})
@@ -907,7 +906,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     if(held){
      seen.multiplyMatrices(still,eye.matrixWorldInverse)
      if(limbs&&shot.pair){
-      if(limbs.follow(shot.pair))last.frames=0
+      if(limbs.follow(shot.pair,shot.second))last.frames=0
       if(last.frames)limbs.draw(renderer,eye,seen,last.clip)
       limbs.remember()
      }

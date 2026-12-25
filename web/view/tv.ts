@@ -10,12 +10,14 @@ import {on,over,sight,stands} from '../show/replay/shots'
 import type {At} from '../show/replay/stock'
 import {angle} from '../sim'
 import {clip,V} from '../mesh'
+import {hiddenFrom} from './flank'
 // Their numbers go on after the crane, which is 9.
 export const tv={fence:10,long:11,wire:12,rail:13}
 export const lens={
  // On the grass behind the wing: metres past the fence, metres beside the wing, height,
- // degrees, and where it looks: metres before the fence and height.
- fence:{past:2.6,beside:1.5,high:.3,wide:58,at:-.7,up:2.05},
+ // degrees, and where it looks: metres before the fence and height. `free` is what it is worth that no
+ // wing and no tree hides him: for a tenth of the jump it goes six metres further or two higher.
+ fence:{past:2.6,beside:1.5,high:.3,wide:58,at:-.7,up:2.05,free:60},
  // 400 mm on a full frame. It opens only when he comes so near that he would not fit.
  long:{fov:3.44,high:[4.2,3.2,5.4],tall:3.7,least:46,most:125},
  // On the cable: metres up, behind and beside him, degrees. Before the last fence it swings
@@ -74,9 +76,9 @@ export function television(){
   if(which===tv.fence){
    const n=lens.fence
    if(cut&&f){
-    const {g,i}=f,off=g.w/2+1.05,list=[1,-1].flatMap(k=>[[n.past,n.beside],[n.past+.8,n.beside+.5],[n.past,n.beside+1],[n.past-.8,n.beside],[n.past+1.6,n.beside]].map(([past,beside])=>on(g,g.l+past,k*(off+beside),n.high)))
+    const {g,i}=f,off=g.w/2+1.05,list=[1,-1].flatMap(k=>[[n.past,n.beside],[n.past+.8,n.beside+.5],[n.past,n.beside+1],[n.past-.8,n.beside],[n.past+1.6,n.beside],[n.past+2.6,n.beside+1.2],[n.past+4,n.beside+.4]].flatMap(([past,beside])=>[n.high,n.high+.7,n.high+1.3].map(up=>on(g,g.l+past,k*(off+beside),up))))
     // On the side where he comes from, so that he jumps into the picture.
-    place=choose(c,list,i,way(g,-3,g.l+2.5),true,p=>Math.abs(over(g,p)[0]-g.l-n.past));aim=on(g,n.at,0,n.up)
+    place=choose(c,list,i,way(g,-3,g.l+2.5),true,p=>Math.abs(over(g,p)[0]-g.l-n.past)+3*(p[1]-n.high)+n.free*hiddenFrom(c,g,p));aim=on(g,n.at,0,n.up)
    }
    return {pos:V(place[0],y+place[1],place[2]),target:V(aim[0],y+aim[1],aim[2]),fov:Math.max(n.wide,fit(3,4.6,5.6))}
   }

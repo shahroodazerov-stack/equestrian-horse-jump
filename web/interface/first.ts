@@ -47,7 +47,7 @@ export function startFirst(){
 }
 // The arena is there, and its first picture is drawn.
 const ready=()=>app.screen==='riding'&&!app.startWait&&!app.presentation
-let last=0,ask:''|'take'|'skip'='',dusk=false
+let last=0,ask:''|'take'|'skip'='',asked=0,dusk=false
 // While the barn is in front it has the screen for itself. The arena behind it
 // draws its first picture and then waits.
 function indoors(now:number){
@@ -68,7 +68,7 @@ function indoors(now:number){
 export function take(){
  if(!first.waiting||dusk)return
  if(!first.barn){seat();return}
- if(!ready()){ask='take';return}
+ if(!ready()){if(!ask)asked=performance.now();ask='take';return}
  // Dark, and light again on the grass. Three tenths of a second in all.
  const shade=document.createElement('div');shade.id='dusk';document.body.append(shade);dusk=true
  setTimeout(()=>{
@@ -90,10 +90,11 @@ export function leaveFirst(){
 }
 // Her line while nobody has the reins yet.
 let told={text:'',until:0}
-export const beckon=()=>!first.waiting?'':ask==='take'?'':performance.now()<told.until?told.text:tr`{up} Take up the reins.`
+export const beckon=()=>!first.waiting?'':ask==='take'?performance.now()-asked>600?tr`Loading`:'':performance.now()<told.until?told.text:tr`{up} Take up the reins.`
 const sizes=[1,1.15,1.35]
 const size=()=>sizes.reduce((a,b,i)=>Math.abs(b-app.cfg.text)<Math.abs(sizes[a]-app.cfg.text)?i:a,0)
-const helps=()=>[tr`Guided`,tr`Club`,tr`Expert`]
+// Plain words here: nobody knows the names of the four sets yet.
+const helps=()=>[tr`a lot`,tr`a little`,tr`none`]
 const help=()=>{const p=presetOf(aidsOf(app.cfg)),i=p?presetNames.indexOf(p):1;return i<0?1:i}
 const turn:Record<string,()=>void>={
  language(){const i=languages.findIndex(l=>l.code===language);choose(languages[(i+1)%languages.length].code);location.reload()},

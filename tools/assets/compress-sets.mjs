@@ -11,8 +11,9 @@
 // Not in the table: pictures that the game also reads with a canvas (the maps
 // of the estates, horizons, skies) and grey ones that take one byte already.
 export const sets={
- 'horse/relief|pigment|form':{up:1},
+ 'horse/relief|pigment|form|work':{up:1},
  'rider/elena|marcus|marta|halvard|luana|valentin':{up:1},
+ 'stable/hand-own.*':{up:1,how:'small'},
  'crowd/standing|rail':{srgb:1,up:1,loss:2},
  'crowd/.*-relief':{up:1,loss:1},
  'crowd/seated|horses':{srgb:1,up:1,how:'small'},

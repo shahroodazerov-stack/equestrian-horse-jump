@@ -1,6 +1,7 @@
 // The view from the saddle with the real pose of horse and rider: what he sees of hands,
 // neck and horizon in each stride, over a fence, at the landing and when a rail is touched.
 import assert from 'node:assert/strict'
+import {saddle} from '../../web/view/saddle'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {mare} from '../rig-canvas'
@@ -19,7 +20,7 @@ const course=visit(tracks[3],5,0,false),version=newest(course.mode),skill=skills
 const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(course,skill,1)
 const actor=pair(await mare(true),0,course.mode,true,course),events:RideEvent[]=[]
 type Moment={s:Float32Array,down:number,turn:number,look:{head:number,eye:number},face:T.Vector3,hands:T.Vector3[],poll:T.Vector3}
-const ride:Moment[]=[]
+const ride:Moment[]=[];actor.root.userData.eyes=true
 // Until he has touched a rail, which this rider does sooner or later.
 while(!run.finished&&(run.s[0]<2700||!events.some(e=>e.type===5&&e.tick<run.s[0]-240))){
  run.step(rider.ride(run.s),e=>events.push(e))
@@ -34,7 +35,7 @@ function film(o:{shake?:number,knocks?:readonly Blow[],comfort?:boolean,with?:Re
  return ride.map(m=>{
   const s=m.s.slice();for(const k in o.with)s[k]=o.with[k]
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=Math.PI/2-s[3];root.updateMatrixWorld()
-  const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
+  const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},limbs:m.hands.map(position=>({hand:{position}})),root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
   const e=camera.clone();e.position.copy(pos);e.lookAt(target);e.rotateZ(lens.roll);e.fov=fov;e.updateProjectionMatrix();e.updateMatrixWorld()
   const y=(p:T.Vector3)=>50-50*p.applyMatrix4(root.matrixWorld).project(e).y
   return {t:s[0],eye:pos.y-s[33],hand:Math.max(...m.hands.map(h=>y(h.clone()))),poll:y(m.poll.clone()),sky:50-50*new T.Vector3(pos.x+1e5*Math.sin(s[3]),pos.y,pos.z-1e5*Math.cos(s[3])).project(e).y,roll:lens.roll*180/Math.PI}
@@ -60,7 +61,7 @@ for(const e of events.filter(e=>e.type===12)){
  const i=ride.findIndex(m=>m.s[0]===e.tick);if(i<0||i+90>ride.length)continue;jumps++
  const shots=now.slice(i-45,i+72),lowest=Math.max(...shots.map(q=>q.hand)),after=now.slice(i,i+72).map(q=>q.eye),at=after.indexOf(Math.min(...after))
  console.log('landing',e.tick+': the hands are at most',lowest.toFixed(0)+'% down, the eyes are lowest after',(at/120).toFixed(2),'s at',Math.min(...after).toFixed(2),'m and come up to',Math.max(...after.slice(at)).toFixed(2))
- assert(lowest<105,'the fists stay in the picture, a fist is eight percent high');assert(at>14&&at<50&&Math.max(...after.slice(at))-after[at]>.08,'down and up again')
+ assert(lowest<102,'the fists stay in the picture, a fist is eight percent high');assert(at>14&&at<50&&Math.max(...after.slice(at))-after[at]>.08,'down and up again')
 }
 assert(jumps>=4)
 // A hoof on a rail: a tenth of a second, then nothing, and the same again in a replay.
@@ -79,4 +80,11 @@ assert(far(eye({160:1}),'eye')>.03&&far(eye({162:1}),'sky')>.8&&far(eye({164:1})
 const none=film({shake:0}),some=film({shake:.3}),still=film({comfort:true})
 console.log('eyes up and down with the setting at none, a little, all:',[none,some,film({shake:1})].map(f=>(100*mean(f,'eye')).toFixed(1)).join(', '),'cm')
 assert(mean(none,'eye')<.4*mean(now,'eye')&&mean(some,'eye')<.85*mean(now,'eye')&&none.every(q=>Math.abs(q.roll)<1e-9)&&mean(still,'eye')<.002&&still.every(q=>q.roll===0))
+// In a turn the horse leans and his head goes half a metre inwards with it. The lens goes there too, within half a
+// second and without a jerk: beside his head one looked across his arms and the neck stood at the edge of the picture.
+for(const comfort of [false,true]){
+ const sit=saddle(),side:number[]=[],{s}=ride[300]
+ for(let i=0;i<240;i++){const q=s.slice();q[0]=i;side.push(sit(new T.Vector3(.1,2.4,.5*Math.min(1,i/40)),{s:q,turn:0,gaze:0,near:0,down:9,arc:-1,shake:0,speed:1,comfort,cut:!i}).side)}
+ const step=Math.max(...side.slice(2).map((v,i)=>Math.abs(v-2*side[i+1]+side[i])));assert(side[100]>(comfort?.42:.48)&&side[239]>.49&&step<.0008,'he sits on the horse in a turn: '+side[100].toFixed(2)+' '+step.toFixed(5))
+}
 console.log('seat: ok')

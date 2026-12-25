@@ -18,6 +18,7 @@ import type {Course} from '../../content/courses'
 import type {Ground} from '../physics/ground'
 import {readHole,trail} from './holes'
 import {railBox,type RailBox} from './rail-box'
+import {lateUnderGlass} from '../light/places'
 
 // bed, prints and crumb come from tools/assets/ridden.py: sand that hoofs have gone over, worked
 // out print by print, sixteen single prints, and the crumbs of a scanned soil.
@@ -448,14 +449,16 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `).replace('#include <normal_fragment_maps>',`
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);
-    normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)*1.35));}`
+    normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)*1.0));}`
    :'normal=normalize(normal-mat3(viewMatrix)*vec3(groundSlope.x,0.,groundSlope.y)*1.2);'}
   `).replace('#include <roughnessmap_fragment>',`
    float roughnessFactor=mix(.80,.97,groundCavity)-.12*sheen_;
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    material.specularColor*=.50;material.specularF90=.35;
   `).replace('#include <aomap_fragment>',`
-   ${near?'reflectedLight.directDiffuse*=mix('+(course.night?'.72':'.30')+',1.,sandShade)*mix(1.,groundCavity*1.16,.34);reflectedLight.directSpecular*=sandShade;':''}
+   ${near?`// The shade in a print is lit by its own bright walls, and its depth is counted once, in the
+   // light of the sky below and in the paint above. Counted a third time here it was a black hole in white sand.
+   reflectedLight.directDiffuse*=mix(${course.night||lateUnderGlass(course)?'.72':'.42'},1.,sandShade)*mix(1.,groundCavity*1.16,.12);reflectedLight.directSpecular*=sandShade;`:''}
    ${g.lamps&&standard?`{// Each mast draws a long, faint streak of light on the damp lanes towards the lens.
     vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(-groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=.06+.42*sheen_;vec3 streak=vec3(0.);
     for(int i=0;i<4;i++){vec3 l_=vec3(i%2==0?-50.:50.,21.,i<2?-57.:57.)-vec3(groundAt.x,0.,groundAt.y);float d_=length(l_);l_/=d_;vec3 h_=normalize(l_+v_);float nh=max(0.,dot(n_,h_)),f_=.035+.965*pow(1.-max(0.,dot(v_,h_)),5.);
@@ -468,7 +471,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,standard?1:0,course.night?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,box.half,box.long,box.mid,g.lamps?1:0,standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

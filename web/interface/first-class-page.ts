@@ -29,11 +29,12 @@ const steers=()=>{const now=performance.now();if(input.steering)took=now;return 
 let had=0
 onRide({begin(run){
  had=clears(app.disk)
- if(isFirstClass(run.course)&&!run.from&&neverAtShow(app.disk))notify(tr`The line on the ground stays until three clear courses.`,4)
- if(isFirstNight(run.course)&&!run.from){took=-Infinity;notify(spoken(tr`{jump} once in each stride. ${entryName(run.course,app.horse)} keeps to the line.`),6)}
+ if(isFirstClass(run.course)&&!run.from&&!app.again&&neverAtShow(app.disk))notify(tr`The line on the ground stays until three clear courses.`,4)
+ if(isFirstNight(run.course)&&!run.from){took=-Infinity;if(!app.again)notify(spoken(app.grandPrix?tr`{jump} once in each stride is fast. Leave one out to wait.`:tr`{jump} once in each stride. ${entryName(run.course,app.horse)} keeps to the line.`),6)}
 }})
 // After the first night: what the horse did, and where one learns it.
-export const nightWords=()=>isFirstNight(app.course)&&!app.outcome?.waiting?tr`${entryName(app.course,app.horse)} kept to the line. You take it over in lesson 2.`:''
+// And before it goes on: what a jump-off is, for whoever has never seen one.
+export const nightWords=()=>!isFirstNight(app.course)?'':app.outcome?.waiting?tr`The jump-off: whoever had no rail down rides again over a shorter course. The quickest one wins.`:tr`${entryName(app.course,app.horse)} kept to the line. You take it over in lesson 2.`
 // For the report, once for each new course: how many are still missing.
 export function lineWords(clear:boolean):string{
  if(!clear||!atShow(app.course)||!app.cfg.cues||app.cfg.help>1)return ''

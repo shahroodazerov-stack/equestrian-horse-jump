@@ -4,7 +4,7 @@
 import {tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
-import {entryName,hint} from '../app/format'
+import {clocked,dueling,entryName,hint} from '../app/format'
 import {input} from '../app/input'
 import {results} from '../app/pages/results'
 import {onRide} from '../app/ride/listen'
@@ -31,7 +31,7 @@ export const quick=()=>fencing()?breath:0
 export const fencing=()=>!!loop&&app.run===loop.run
 // Lessons send him back by themselves, and what counts against others is not
 // practised in the middle of it. Afterwards it may be, except in the career.
-const allowed=(c=app.course)=>app.lessonAt<0&&!app.round&&!c.entry&&c.mode!==1&&!counting()
+const allowed=(c=app.course)=>app.lessonAt<0&&!app.round&&!c.entry&&c.mode!==1&&!counting()&&!dueling()&&!clocked()
 export const mayFence=(ride:Ride)=>allowed(ride.c)&&ride.steps.length>0
 export function rideFence(ride:Ride,n:number,live=false){
  if(!mayFence(ride)||!round(ride)[n])return
@@ -58,7 +58,7 @@ function out(){
  practise(h.run,h.run.course,h.run.rec.horse);app.streak=h.streak;app.target=h.target;app.ghost=h.ghost
  app.pausedSteps=h.steps;resume();notify(tr`Back in your round.`,2)
 }
-function whole(){loop=held=undefined;clear();action(app.outcome&&app.outcome.class.id!==app.course.id?'again':'start')}
+function whole(){loop=held=undefined;clear();action('start')}
 // Whether the whole round can be ridden again from here.
 const free=()=>!held&&!app.outcome?.waiting
 function clear(){document.body.classList.remove('fencing','told');document.getElementById('told')?.remove();document.getElementById('threes')?.remove();html=goal=''}

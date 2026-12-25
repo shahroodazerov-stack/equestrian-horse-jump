@@ -1,12 +1,16 @@
-// Where music is heard: the menus (asked for by audio.ts), the way into the ring, the
+// Where music is heard, and in which rides the third beat stands out. Music: the menus (asked for by audio.ts), the way into the ring, the
 // prize-giving and the change to the decisive fence. During a round there is none.
+import {unpackAssists} from '../../content/ride-events'
 import {onRide} from '../app/ride/listen'
 import {app,canvas} from '../app/state'
 import {showing} from '../show/again'
-import {setAnthem,trial} from '../show/honour/stage'
+import {score} from '../show/arrival/play'
+import {pieces,setAnthem,trial} from '../show/honour/stage'
+import {helpNow} from '../interface/aids'
+import {ownBody} from '../ride/core'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
-import {hymn as whole,opening,prize,round,rounds} from './pieces'
+import {arrival,hymn as whole,opening,prize,round,rounds} from './pieces'
 
 const inClass=()=>(app.course.mode===0||app.course.mode===3)&&!!(app.course.entry||app.course.circuit)&&app.lessonAt<0&&!app.rehearsal
 // A small show has a clarinet and plucked strings, a big one the horns.
@@ -26,7 +30,11 @@ function watch(){
  requestAnimationFrame(watch)
 }
 onRide({
- begin(){if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}},
+ begin(run){
+  // Only his own legs, and never in a replay. Whoever has the beat hears an even canter.
+  app.audio.impacts.teaches=()=>app.run===run&&!run.replaying&&run.version>=ownBody&&!run.judge&&!unpackAssists(helpNow(run)).takeOff
+  if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}
+ },
  // Somebody of this class may be called back in for the prizes in a moment.
  end(){void app.audio.songs?.load('sting');if(inClass())void app.audio.songs?.load('prize')}
 })
@@ -36,7 +44,7 @@ const ceremony=(seconds:number)=>{
  const {parts,last}=prize(seconds);let over=false
  const begin=()=>{
   if(over)return
-  if(trial.state?.at){void app.audio.songs?.play('prize',parts,last,()=>!over);return}
+  if(trial.state?.at){void app.audio.songs?.play('prize',parts,last,()=>!over);void app.audio.songs?.load('hymn');void app.audio.songs?.load('lap');return}
   requestAnimationFrame(begin)
  }
  requestAnimationFrame(begin)
@@ -60,10 +68,18 @@ export function lapMusic():()=>void{
  // They clap for him once more as he leaves, all at once and not in time.
  return ()=>{if(over)return;over=true;hands?.();songs?.close();setTimeout(()=>{if(songs?.playing==='lap')app.audio.greet(course,true,Math.round(course.limit)+1)},1300)}
 }
+// Somebody opens a show for the first time and the arena has the picture to itself. The
+// last of the marks is the second at which the letters come, and the last chord with them.
+// What comes back stops it, for whoever presses a key.
+export function arrivalMusic(marks:readonly number[]):()=>void{
+ const songs=app.audio.songs;let over=false
+ void songs?.play('arrival',arrival(marks.at(-1)),marks.at(-1),()=>!over);void songs?.load('menu')
+ return ()=>{if(over)return;over=true;if(songs?.playing==='arrival')songs.end(.8,true)}
+}
 // Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
 // with them. The third falls where the bars meet.
 const crossing=(list:MutationRecord[])=>{
  if((app.screen==='replay'||app.screen==='away'&&!showing())&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)
 }
 // While the files load only the lists of the game may be filled, see docs/threads.md.
-onLoad(async()=>{setAnthem(ceremony);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})
+onLoad(async()=>{setAnthem(ceremony);pieces.hymn=hymn;pieces.lap=lapMusic;score.play=arrivalMusic;score.place=c=>app.audio.arrive(c);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})

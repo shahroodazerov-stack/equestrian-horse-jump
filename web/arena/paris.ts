@@ -65,11 +65,17 @@ function clock(k:Work,low:boolean){
  b.slab(G,0,Y+R+.8,zc,2.4,.5,1.3);b.turn(G,0,zc,[[.75,Y+R+1.05],[.6,Y+R+1.3],[.6,Y+R+1.4]],8);b.turn(opal(),0,zc,[[.5,Y+R+1.4],[.5,Y+R+2.3]],8);for(let i=0;i<8;i++){const a=i*PI/4;b.bar(G,[.55*cos(a),Y+R+1.4,zc+.55*sin(a)],[.55*cos(a),Y+R+2.35,zc+.55*sin(a)],.06,.06,false)}b.turn(D,0,zc,[[.78,Y+R+2.3],[.7,Y+R+2.45],[.3,Y+R+3],[.08,Y+R+3.4],[.05,Y+R+4.6],[0,Y+R+4.9]],8);b.turn(O,0,zc,[[0,Y+R+3.5],[.14,Y+R+3.64],[0,Y+R+3.78]],8)
 }
 // Milk glass with the lamps burning behind it. Five minutes before the first horse.
-function face_(low:boolean){
+// The hands can be put to another hour, for whoever comes in when the show is over.
+export function dial(low:boolean,hour=1,minute=55){
  const S=low?256:512,map=canvasTexture(S,S,c=>{c.scale(S/512,S/512);const g=c.createRadialGradient(256,270,20,256,256,256);g.addColorStop(0,'#fff6dc');g.addColorStop(.7,'#fbe9c0');g.addColorStop(1,'#e0bd84');c.fillStyle=g;c.fillRect(0,0,512,512);c.translate(256,256);c.strokeStyle='rgba(38,54,48,.55)';c.lineWidth=2;for(const q of [92,176,244]){c.beginPath();c.arc(0,0,q,0,7);c.stroke()}for(let i=0;i<24;i++){c.save();c.rotate(i*PI/12);c.fillStyle='rgba(38,54,48,.4)';c.fillRect(-1,-244,2,152);c.restore()}
   c.fillStyle='#1d2f2b';for(let i=0;i<60;i++){c.save();c.rotate(i*PI/30);if(i%5)c.fillRect(-1.5,-240,3,12);c.restore()}c.font='600 50px Georgia,"Times New Roman",serif';c.textAlign='center';c.textBaseline='middle';['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{c.save();c.rotate(i*PI/6);c.translate(0,-203);c.scale(.82,1);c.fillText(t,0,0);c.restore()})
-  for(const [a,l,w] of [[(1+55/60)*PI/6,126,17],[55*PI/30,196,11]]){c.save();c.rotate(a);c.beginPath();c.moveTo(-w*.35,40);c.lineTo(w*.35,40);c.lineTo(w/2,-l*.62);c.lineTo(0,-l);c.lineTo(-w/2,-l*.62);c.fill();c.beginPath();c.arc(0,34,w*.8,0,7);c.fill();c.restore()}c.beginPath();c.arc(0,0,13,0,7);c.fill()});map.anisotropy=8
- const e=new T.Mesh(new T.CircleGeometry(3.74,low?24:48),new T.MeshBasicMaterial({map}));e.position.set(0,21.3,face+1.96);e.name='Dial of the great clock';e.userData.noShadow=true;return e
+  for(const [a,l,w] of [[(hour%12+minute/60)*PI/6,126,17],[minute*PI/30,196,11]]){c.save();c.rotate(a);c.beginPath();c.moveTo(-w*.35,40);c.lineTo(w*.35,40);c.lineTo(w/2,-l*.62);c.lineTo(0,-l);c.lineTo(-w/2,-l*.62);c.fill();c.beginPath();c.arc(0,34,w*.8,0,7);c.fill();c.restore()}c.beginPath();c.arc(0,0,13,0,7);c.fill()});map.anisotropy=8
+ return map
+}
+function face_(low:boolean){
+ const map=dial(low),e=new T.Mesh(new T.CircleGeometry(3.74,low?24:48),new T.MeshBasicMaterial({map}));e.position.set(0,21.3,face+1.96);e.name='Dial of the great clock';e.userData.noShadow=true
+ // web/light/palace.ts turns the light of the hall to an hour, and the hands go with it.
+ e.userData.show=(h:number)=>{const was=e.material.map;e.material.map=dial(low,floor(h),Math.round(h%1*60));was?.dispose()};return e
 }
 // Behind the arcade the salons are open: lustres, curtains, the shadow of a guest. Eight rooms painted once, dealt out unevenly.
 function salon(low:boolean){

@@ -9,7 +9,7 @@
 //   play(c,done)       shows it, and then the page may go on
 //   splits(…)          their time at each fence, for the gap during your round
 //   rest()             ends the search where it would cost the ride its thread
-//   waiting(c)         after your round: the one still to go who can pass you
+//   waiting(c)         after your round: the one still to go who can change your place
 //   seen()             and now that one has been seen, or passed over
 import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
@@ -21,15 +21,15 @@ import {groundOf} from '../../ride/ground'
 import {versionFor} from '../riding'
 import {budget,type Found} from './find'
 import {hunt,type Job} from './hunt'
-import {against,lastOf,type Last,type Mine} from './last'
+import {against,lastsOf,type Last,type Mine} from './last'
 import {mountOf} from './pair'
 import {shown} from './stretch'
 
 export type Round={id:number,name:string,team:string,horse:string,job:Job,found?:Found,tried?:boolean}
 export type Open={r:Round,found:Found,mine:Mine}
-// `lead` has set the time before you, `last` is still to go after you. `open` is answered
+// `lead` has set the time before you, `lasts` are still to go after you, the best first. `open` is answered
 // once, at the first question after your round, and holds until that one has been seen.
-type Work={key:string,lead?:Round,last?:Round,who?:Last,there:()=>void,stop?:()=>void,open?:Open|false}
+type Work={key:string,lead?:Round,lasts:{who:Last,r:Round}[],there:()=>void,stop?:()=>void,open?:Open|false}
 let work:Work|undefined
 
 // The round of one rider of the class that you are about to ride in.
@@ -46,12 +46,12 @@ export function prepare(c:K.Career,there:()=>void=()=>{},core:(version:number)=>
  const t=K.ticket(c);if(!t){drop();return}
  const key=keyOf(c,t);if(work?.key===key){work.there=there;look(work,core);return}
  drop()
- const y=c.state!,lead=K.chase(y,t.cls,y.visit!.live!,t.stage),who=lastOf(c,t)
- work={key,there,lead:lead&&roundOf(c,t,lead.id),who,last:who&&roundOf(c,t,who.id)};look(work,core)
+ const y=c.state!,lead=K.chase(y,t.cls,y.visit!.live!,t.stage)
+ work={key,there,lead:lead&&roundOf(c,t,lead.id),lasts:lastsOf(c,t).flatMap(who=>{const r=roundOf(c,t,who.id);return r?[{who,r}]:[]})};look(work,core)
 }
 // The leader first: that button is wanted now, the other one only after your round.
 function look(w:Work,core:(version:number)=>WebAssembly.Module){
- const open=[w.lead,w.last].filter(r=>r&&!r.tried) as Round[];if(w.stop||!open.length)return
+ const open=[w.lead,...w.lasts.map(q=>q.r)].filter(r=>r&&!r.tried) as Round[];if(w.stop||!open.length)return
  let left=open.length
  w.stop=hunt(open.map(r=>r.job),(i,found)=>{
   const r=open[i];r.tried=true;if(found)r.found=found;if(!--left)w.stop=undefined
@@ -76,10 +76,10 @@ export async function play(c:K.Career,done:()=>void){
  const {show}=await import('./play');show(r,r.found,done)
 }
 export function waiting(c:K.Career):Open|undefined{
- const w=work,r=w?.last;if(!w?.who||!r)return
+ const w=work;if(!w?.lasts.length)return
  if(w.open===undefined){
-  const mine=against(c,w.who);if(mine===undefined)return
-  w.open=!!mine&&!!r.found&&{r,found:r.found,mine}
+  const all=w.lasts.map(q=>({r:q.r,mine:against(c,q.who)}));if(all.some(q=>q.mine===undefined))return
+  const q=all.find(q=>q.mine&&q.r.found);w.open=!!q&&{r:q.r,found:q.r.found!,mine:q.mine as Mine}
  }
  return w.open||undefined
 }

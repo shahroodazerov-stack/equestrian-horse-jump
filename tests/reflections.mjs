@@ -43,9 +43,9 @@ try{
  for(const {site,first,expect,energy,late,tail} of rows){
   if(site<0){assert.equal(energy,0);continue}
   assert(Math.abs(first-expect)<2)
-  assert(energy>0&&energy<.08&&tail<1e-8)
-  if(site===5||site===8)assert(late>1e-6)
-  else assert(late<1e-10)
+  // A hall still sounds after a second and a half, a ring under the sky does not.
+  if(site===5||site===8)assert(energy>0&&energy<.2&&late>1e-3&&tail>1e-5&&tail<late/3)
+  else assert(energy>0&&energy<.08&&late<1e-10&&tail<1e-10)
  }
  assert.equal(new Set(rows.map(r=>r.energy)).size,11)
 }finally{await b.close()}

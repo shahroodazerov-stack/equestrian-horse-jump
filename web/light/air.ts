@@ -23,10 +23,11 @@ export function nearAir(){
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
 // density above one is the number of the place plus its haze.
 let dark=false
-// The number of the hall in Paris on Saturday evening.
-export const palaceHaze=4.0003
+// The numbers of the hall in Paris: Saturday evening, dusk behind the glass, and the
+// prize-giving with the house lights down.
+export const palaceHaze=4.0003,duskHaze=5.0003,spotHaze=6.0003
 // The middle of its ring and how far the sand reaches from there, in metres for the shader.
-const nave=(()=>{const e=sideOf(floorAt(5),1);return {z:(-e.mid).toFixed(2),x:(e.d-1.5).toFixed(2),l:(e.half-1.5).toFixed(2)}})()
+const nave=(()=>{const e=sideOf(floorAt(5),1);return {stair:(floorAt(5).north+7).toFixed(1),z:(-e.mid).toFixed(2),x:(e.d-1.5).toFixed(2),l:(e.half-1.5).toFixed(2)}})()
 export function houseLights(){
  if(dark)return
  dark=true
@@ -41,6 +42,12 @@ export function houseLights(){
    // Geneva: half of the light over the seats. Doha: a warm edge from the shells.
    // The three bridges leave slightly darker sand between them.
    if(fogDensity<1.5){float to=(abs(mod(at.z+60.,40.)-20.))/10.;gl_FragColor.rgb*=mix(vec3(.82+.20*exp(-to*to)),vec3(.56,.57,.59),max(smoothstep(0.,5.,out_),up*.8));}
+   // Paris, the prize-giving. The beams are in web/sun-shadow.ts and stay as they are. What
+   // is left of the house light lies on the seats, and one wide soft lamp on the stairs.
+   else if(fogDensity>5.5){
+    vec2 k=vec2(at.x/10.,(at.z+${nave.stair})/7.5);float carpet=exp(-dot(k,k));
+    gl_FragColor.rgb*=mix(1.,mix(.95,.30,smoothstep(9.,17.,at.y)),max(smoothstep(0.,5.,out_),up))+2.6*carpet*(1.-smoothstep(9.,13.,at.y));
+   }
    // Paris: a pool under every group of lamps on the long trusses and on the two short
    // ones, less between them and at the rail. Lamps at the foot of the ribs shine up
    // the iron, and the light is gone before it reaches the crown.
@@ -51,7 +58,10 @@ export function houseLights(){
     pool*=1.-.46*smoothstep(-14.,1.,max(p.x-${nave.x},p.y-${nave.l}));
     // The sand lights the vault from below.
     float high=mix(mix(.30,.17,smoothstep(3.,12.,at.y)),.46,smoothstep(15.,26.,at.y));
-    gl_FragColor.rgb*=mix(vec3(pool),vec3(high)+vec3(1.10,.93,.70)*wall*1.25*exp(-max(0.,at.y-11.)/8.),max(smoothstep(0.,5.,out_),up));
+    // At dusk nobody has lit the ribs yet, and the iron is black against the sky.
+    // The people under the gallery have the light that comes off the sand and through the panes.
+    float foot=fogDensity>4.5?.35:1.25;if(fogDensity>4.5)high*=mix(1.5,.30,smoothstep(12.,20.,at.y));
+    gl_FragColor.rgb*=mix(vec3(pool),vec3(high)+vec3(1.10,.93,.70)*wall*foot*exp(-max(0.,at.y-11.)/8.),max(smoothstep(0.,5.,out_),up));
    }
    // Four banks aimed at a quarter of the ring each: brightest there, a little less in
    // the middle and at the rail. The faces of the first rows are lit, the tenth row and the roof hardly, and what stands a

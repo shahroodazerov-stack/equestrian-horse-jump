@@ -26,7 +26,11 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | R | View | Start the round again. A championship round asks first. |
 | Esc | Menu | Pause. |
 
-Every key and every button can be changed in **Settings → Riding → Controls**, on the page before a ride (More → Controls) and in the pause. The page has seven groups: reins, legs, seat, gaits, camera, game and sticks. Press a line, then the new key or the new button. One that was in use changes places with the old one, and the page shows both lines. The sticks have three layouts (reins on the triggers, legs on the triggers, left-handed); a layout puts all buttons where it has them. There, too: which stick steers, its response and dead zone, and the strength of the vibration. R, or X on a controller, pressed twice puts everything back. Esc always stops the clock, whatever Pause is set to. In a dressage test the buttons of the layout count, and of the player's own only camera, restart and pause.
+Every key and every button can be changed in **Settings → Riding → Controls**, on the page before a ride (More → Controls) and in the pause. The page has seven groups: reins, legs, seat, gaits, camera, game and sticks. Press a line, then the new key or the new button. One that was in use changes places with the old one, and the page shows both lines. The sticks have five layouts (reins on the triggers, legs on the triggers, left-handed, left hand only, right hand only); a layout puts all buttons where it has them. There, too: which stick steers, its response and dead zone, and the strength of the vibration. R, or X on a controller, pressed twice puts everything back. Esc always stops the clock, whatever Pause is set to. In a dressage test the buttons of the layout count, and of the player's own only camera, restart and pause.
+
+**With one hand.** The keys a ride needs lie under the left hand. Settings → Riding → Controls → Sticks → Keys puts them under the right one: I and K for the weight, J and L to look, U, O and ; for the reins, M and , for one leg, space for both. On a controller the layouts *Left hand only* and *Right hand only* keep everything on one half: the stick, the trigger for both reins, the button above it for both legs. With the left half LT says yes on the pages and LB goes back. One rein alone is not there, so the help for the turn should stay on. A scripted rider with an hour behind him was clear in 12 of 48 rounds of 1.10 m that way with Club help, and in 16 with both hands; with Novice help it made no difference.
+
+**Tap instead of hold** (Settings → Riding): a press holds a rein until the next one, and every press on a leg is a whole leg, however short or long it was.
 
 T, or Y on a controller, is **Try it**: from the assists and the controls straight to the schooling round, to feel the change. In its pause Assists and Controls stand in the list, and Continue goes on with the new keys.
 
@@ -35,6 +39,8 @@ Menus work with the arrow keys and Enter, with a controller, by touch or with a 
 A key is more than on and off. A rein, the weight and the turn begin with a part of the aid, grow while the key is held and soften in a moment when it comes up, so taps one after the other hold one in between. The numbers stand in `touch` in `web/ride/body.ts`. Every press counts from the moment the finger moved, however long a picture takes, and a controller is read in every step of the ride.
 
 After a pause at a canter the ride and its clock wait for a count of three.
+
+Several controllers can be connected at once. On the pages each of them works. In a ride the one that gives the first aid has the reins, and another one can take over when it has not been touched for a moment. Two riders on one computer can so have a controller each, or one the keys and the other a controller. After the start line the one who waits cannot reach in with either, he can only stop the clock with Esc. The controller of the one who waits does not vibrate, and it may switch itself off while the other rides with the keys. Which of them counts is decided by `holder` in `web/controls.ts`. Both riders share the buttons and the sticks as they are set in the settings; only the assists are their own.
 
 In a dressage test the keys keep their other meaning: W and S for the pace, Space to salute or to prepare the movement, Shift to collect, Q and E for shorter and longer strides. On a controller the right trigger is the pace, the left one collects, LB and RB change the stride.
 
@@ -92,6 +98,8 @@ After a refusal wait for the halt, hold S to step back a few metres, and canter 
 
 **Dressage.** Enter at A in trot. The next movement stands at the foot of the picture and the letters are on the ground. Hold Space in passage, piaffe and pirouettes. Halt just before X, stand for three seconds, then salute with Space. Dressage training includes a 20 m circle. Freestyle adds music at 96 beats a minute, and movements that end near a beat earn better phrasing marks.
 
+With his own legs (Novice and less help) a rider is told the next aid while the horse does not do the figure yet: Space for the trot, W for the walk from a halt, S to come back from the trot to the walk, X for each of the four flying changes. Who has halted away from X is sent on. While the horse stands, the help for the hands rests, because a horse does not walk on while a rein is held. `tools/riding/follows.ts` is a beginner who does what the screen says and nothing else.
+
 **Cross-country.** Gallop takes one more step up than canter. The time against the ideal pace stands beside the clock. Choose Direct or Wide before the ride. At a split either flagged way counts once. In practice your best round can ride with you as a ghost.
 
 **Eventing** takes one pair through all three phases.
@@ -112,4 +120,4 @@ The study replays compare two or three rides at the same instant, among them the
 
 Captions name the bell, a fallen rail, a refusal and the applause, and mark each stride. High contrast puts solid plates behind all text. The colours for pace are safe for the common kinds of colour blindness and always come with a word or a sign. Reduced motion keeps the camera steady. The size of the graphics while riding and of the text in the menus can be set in **Settings → Display**.
 
-The help for turns brings a quiet hand (`web/ride/steady.ts`). While the player steers roughly along the line it takes away half of what they are beside it. It never turns a horse the player does not turn, it lets go after half a second of steering plainly elsewhere, and with the switch off it is gone. What is written down in a ride is the steering that came out, so replays need nothing new.
+The help for turns brings a quiet hand (`web/ride/steady.ts`). While the player steers roughly along the line it takes away half of what they are beside it, across the country a third. It never turns a horse the player does not turn, it lets go after half a second of steering plainly elsewhere, and with the switch off it is gone. What is written down in a ride is the steering that came out, so replays need nothing new. It is there in the ring and across the country. Across the country it matters most: with this help on, the rider's reins answer every small shake of the steering, the horse changes his lead again and again and falls out of the gallop. In a dressage test it is not.

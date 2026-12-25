@@ -13,7 +13,12 @@ export type Group='due'|'young'|'own'|'old'
 export type Folk={id:number,group:Group,name:string,named:boolean,life:Life,about:string,line:string,young?:Young,due?:Due}
 export const callOf=(c:Career,q:Young)=>q.name||unnamed(q.life.sex===0,nameOf(q.life.dam,papers(c.state!,c.season)))
 // The last thing somebody saw, if it is not older than five weeks.
-export function lately(l:Life,name:string,at:number,id=0):string{const e=[...l.diary].reverse().find(e=>['seen','learned','balked','backed'].includes(e[1])&&at-e[0]<6);return e?sentence(e,name,id):''}
+// Said for two weeks and then no more: whoever shies at the umbrella every week has shied at it
+// since the first of them, and that is no news.
+const told=['seen','learned','balked','backed','clip','loose','snow'],same=(a:Life['diary'][number],b:Life['diary'][number])=>a.slice(1).join()===b.slice(1).join()
+export function lately(l:Life,name:string,at:number,id=0):string{
+ const e=[...l.diary].reverse().find(e=>told.includes(e[1])&&at-e[0]<2&&!l.diary.some(b=>b[0]<=at-2&&at-b[0]<30&&same(b,e)));return e?sentence(e,name,id):''
+}
 const about=(l:Life,at:number)=>say.born(at-l.born)||say.years(ageOf(l,at),l.sex===0)
 export function folk(c:Career):Folk[]{
  const y=c.state!,s=shelfOf(y),at=now(c),out:Folk[]=[]
