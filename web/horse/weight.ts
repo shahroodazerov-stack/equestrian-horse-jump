@@ -15,7 +15,7 @@
 //        every stride, and the horse pushes himself round it.
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
-import {holds,since as strides} from '../jump/landing'
+import {loads,low,sways,holds,since as strides} from '../jump/landing'
 import {coasts,crouches,ebbs,keeps,leans,rears,settles,stretches,was} from '../jump/takeoff'
 import {freed,goesInto} from '../jump/together'
 import {St} from '../../content/ride-events'
@@ -70,6 +70,11 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
  if(study.off||version<22||!(t>-.1&&t<1.3))return
  if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
  if(t<0)return
+ if(propped&&version>=strides){
+  const size=clip((h-.50)/.80),deep=loads(t,size),{ribs,hips,over}=sways(t,size),side=s[8]||1
+  m.up-=.02*deep+low(t,size);m.pitch-=.07*deep;m.chest-=.05*deep
+  m.bank+=side*ribs;m.roll+=side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
+ }
  // A jump that came together goes on without a jolt.
  const {empty}=effort(s,h,version),on=version<strides||!propped?1:goesInto(readiness(s,version),t),big=on*(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
  const give=big*soft*bell(t,.085,.015,.20*soft),hind=big*soft*bell(t-.27,.10,.03,.24*soft),toss=big*bell(t-.01,.11,.02,.17),fall=big*soft*bell(t-.20,.15,.03,.30*soft)
