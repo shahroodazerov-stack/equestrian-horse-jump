@@ -19,7 +19,7 @@ export const stretches=(ready:number,phase:number,time:number)=>.20*(time<0?push
 export const carries=(ready:number,phase:number,air:boolean,landing:number)=>air?0:(1-pushes(ready,phase))*smooth((landing-.12)/.5)
 // Metres that the trunk is higher on top of that in a steep jump, close under the fence and out of a slow canter: the
 // more he stands up in front, the farther the croup would go down behind the saddle, and he would sit after all.
-export const keeps=(pitch:number,time:number)=>time<0?0:.055*smooth((pitch-.26)/.22)*smooth(time/.10)*(1-smooth((time-.17)/.20))
+export const keeps=(pitch:number,time:number)=>time<0?0:.07*smooth((pitch-.26)/.22)*smooth(time/.10)*(1-smooth((time-.17)/.20))
 // Radians that the neck gives way when it stands too steep against the ground for a jump: from 43 degrees on less and
 // less of it is let through, and 54 it never reaches. stands: the angle that it would have.
 const free=.88,room=.17
