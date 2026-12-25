@@ -24,7 +24,7 @@ import type {Impression} from '../footing'
 import type {Fall,Lens} from '../light/rain'
 import {relief} from '../wild-relief'
 
-export const slots=16,lasts=186
+export const slots=22,lasts=186
 // kind 0: a hoof comes down, 1: it tears itself out, 2: a wet horse drips on dry land.
 // u: speed that the water leaves with, carry: how much of his speed it takes along, m/s.
 // mass: 1 is a foreleg at a landing. side: 1 for a right leg. opens: seconds that a sheet is fed.
@@ -58,11 +58,11 @@ export function castsOf(c:Course,all:readonly Impression[],tick:number):Cast[]{
    // The hind legs land in the water that the forelegs have opened, with all his weight behind them.
    if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump;j--)jump=flightOf(c,all,j)
    if(jump){
-    const u=8.2*(1-Math.exp(-1.2*Math.hypot(.5*jump.speed,jump.fall)/5.4))*(hind?.84:1)
-    put({y,u:u*(.6+.4*pool),carry:.36*jump.speed,mass:(hind?.72:1)*pool*clip(u/4.6),opens:.115,life:Math.min(lasts/120,.62+.17*u),landing:true})
+    const u=8.7*(1-Math.exp(-1.2*Math.hypot(.5*jump.speed,jump.fall)/5.4))*(hind?.84:1)
+    put({y,u:u*(.6+.4*pool),carry:.60*jump.speed,mass:(hind?.72:1)*pool*clip(u/4.6),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true})
    }else{
     const go=clip((S-.7)/8.3),u=.85+.37*S
-    put({y,u:u*(.55+.45*pool),carry:.30*S,mass:.44*go**1.15*pool*(hind?1:.86),opens:.07,life:.42+.17*u})
+    put({y,u:u*(.55+.45*pool),carry:.50*S,mass:.44*go**1.15*pool*(hind?1:.86),opens:.07,life:.42+.17*u})
    }
    // What the hoof pulls after it when it leaves, up and back.
    if(m.off!==undefined&&S>2.2){const u=.4+.36*S;put({tick:m.off,y,u:u*(.55+.45*pool),carry:.05*S,mass:.17*clip((S-1.5)/7)*pool*(hind?1:.6),kind:1,dir:m.releaseDir??m.dir,opens:.09,life:.42+.19*u,seed:(own*7.31)%1})}
@@ -75,8 +75,8 @@ export function castsOf(c:Course,all:readonly Impression[],tick:number):Cast[]{
  return out.sort((a,b)=>Number(a.kind>0)-Number(b.kind>0)||b.tick-a.tick||a.side-b.side)
 }
 // How many drops and lobes of mist a cast has. They never change while it flies.
-export const share=(q:Cast,low:boolean)=>({drops:Math.round(q.mass*(q.kind===2?900:1450)*(low?.24:1)),mist:q.kind?0:Math.round((q.landing?7:4.5)*q.mass*(low?.5:1))})
-export const limit={high:9000,low:2200},grid=(low:boolean):[number,number]=>low?[22,6]:[44,9]
+export const share=(q:Cast,low:boolean)=>({drops:Math.round(q.mass*(q.kind===2?900:2400)*(low?.24:1)),mist:q.kind?0:Math.round((q.landing?8:4)*q.mass*(low?.5:1))})
+export const limit={high:15000,low:3600},grid=(low:boolean):[number,number]=>low?[22,6]:[44,9]
 // What is drawn now, within the limits: the oldest gives way.
 export function listed(all:readonly Cast[],low:boolean){
  const kept:Cast[]=[];let drops=0
@@ -88,10 +88,10 @@ export function listed(all:readonly Cast[],low:boolean){
 // the sheet was fed, w=1 to the right. The same sum as `way` in the shader: along his way, to
 // the right and up, in metres from the hoof. n is the noise that makes the fingers.
 export const drag=1.7
-export function way(q:Cast,a:number,b:number,w:number,t:number,n=.9){
+export function way(q:Cast,a:number,b:number,w:number,t:number,n=.85){
  const phi=q.kind===1?2.25+1.75*a:.12+2.38*a,s=Math.sin(phi),c=Math.cos(phi),lag=1-.56*b,g=(q.kind===1||w===q.side?1:.68)*n*lag
- const H=q.u*(q.kind===1?.55:.46+.56*s)*g,V=q.u*(q.kind===1?1.02:.60+.56*s)*g,age=Math.max(0,t-b*q.opens),e=(1-Math.exp(-drag*age))/drag
- return {along:(c*H+q.carry*(1-.3*a)*lag)*e+q.carry*Math.min(t,b*q.opens),right:(q.kind===1?s:w*s)*H*e,up:V*e-9.81*(age-e)/drag}
+ const H=q.u*(q.kind===1?.55:.60+.42*s)*g,V=q.u*(q.kind===1?1.02:.60+.56*s)*g,age=Math.max(0,t-b*q.opens),e=(1-Math.exp(-drag*age))/drag
+ return {along:(c*H+q.carry*(1-.66*a)*lag)*e+q.carry*Math.min(t,b*q.opens),right:(q.kind===1?s:w*s)*H*e,up:V*e-9.81*(age-e)/drag}
 }
 
 const common=`
@@ -107,17 +107,19 @@ const common=`
  vec3 way(int i,float a,float b,float w,float t,float k,float own,vec3 stray,out vec3 fly){
   vec4 B=castB[i],C=castC[i],D=castD[i];bool tail=C.w>.5;
   float phi=tail?2.25+1.75*a:.12+2.38*a,s=sin(phi),c=cos(phi),lag=1.-.56*b;
-  float n=(.60+.52*n1(a*5.+3.,C.z*51.+w)+.30*n1(a*15.,C.z*83.+w*2.)+.16*n1(a*41.,C.z*37.+w*3.))*own;
-  float g=(tail||w*C.y>0.?1.:.68)*n*lag,H=B.w*(tail?.55:.46+.56*s)*g,V=B.w*(tail?1.02:.60+.56*s)*g;
+  // Broad tongues and narrow ones on them. Anything finer is the business of the picture on the sheet.
+  float n=min(1.5,(.58+.60*n1(a*4.+3.,C.z*51.+w)+.42*n1(a*10.,C.z*83.+w*2.))*own);
+  float g=(tail||w*C.y>0.?1.:.68)*n*lag,H=B.w*(tail?.55:.60+.42*s)*g,V=B.w*(tail?1.02:.60+.56*s)*g;
   float fed=min(t,b*D.x),age=t-fed,l=exp(-k*age),e=(1.-l)/k;
-  vec3 f=vec3(B.x,0.,B.y),r=vec3(-B.y,0.,B.x),v=f*(c*H+B.z*(1.-.3*a)*lag)+r*((tail?s:w*s)*H)+vec3(0.,V,0.)+stray*B.w;
+  vec3 f=vec3(B.x,0.,B.y),r=vec3(-B.y,0.,B.x),v=f*(c*H+B.z*(1.-.66*a)*lag)+r*((tail?s:w*s)*H)+vec3(0.,V,0.)+stray*B.w;
   fly=v*l;fly.y-=9.81*e;
   vec3 p=v*e;p.y-=9.81*(age-e)/k;
   // The hole grows while it is fed, and the hoof goes on in it.
   return p+f*(B.z*fed+c*(.05+.5*fed))+r*((tail?s:w*s)*(.05+.7*fed));
  }
- // A cloud of drops sends the light on: most of it ahead, the rest to all sides.
- float ahead(vec3 eye){float d=max(0.,dot(eye,sun));return .42*d*d+1.5*pow(d,9.);}`
+ // A cloud of drops sends the light on: most of it ahead, the rest to all sides. 0 to 1.
+ float ahead(vec3 eye){float d=max(0.,dot(eye,sun));return .35*d*d+.65*pow(d,8.);}
+ vec3 shade(){return fill*mix(vec3(1.),air/max(.001,dot(air,vec3(.3,.6,.1))),.55);}`
 const tail=`
  uniform sampler2D depthMap;uniform vec2 frame;uniform vec4 clipZ;
  float behind(){return clipZ.x/(texture2D(depthMap,gl_FragCoord.xy/frame).x*2.-1.+clipZ.y);}`
@@ -131,7 +133,7 @@ const sheetVertex=`${common}
   float a=position.x,b=position.y;vec3 no=vec3(0.),fly,x,y;
   vec3 p=way(i,a,b,w,t,${drag},1.,no,fly);
   vec3 pa=way(i,a+.02,b,w,t,${drag},1.,no,x)-p,pb=p-way(i,a,b+.04,w,t,${drag},1.,no,y);
-  n_=normalize(cross(pa,pb)*w+vec3(0.,1e-5,0.));ab_=vec3(a*w,b,length(pa)*50.);
+  n_=normalize(cross(pa,pb)*w+vec3(0.,1e-5,0.));ab_=vec3(a*w,b,min(a,1.-a));
   // Its foot opens like a bowl, and what has fallen back is gone.
   of_=vec4(p.y,t,castC[i].x,castC[i].z);at_=A.xyz+p;open_=openAt(at_.xz);
   gl_Position=projectionMatrix*viewMatrix*vec4(at_,1.);
@@ -156,22 +158,26 @@ const sheetFragment=`${common}${tail}${heavens}
   float net=texture2D(laceMap,q).r,fine=texture2D(laceMap,q*vec2(2.7,2.1)+.37).r,cloud=texture2D(laceMap,q*.6+.21).b,grain=texture2D(laceMap,q*vec2(7.3,3.7)).r;
   float h=net*.62+fine*.34+cloud*.30+grain*.10;
   // It holds for a moment, then holes open from the rim down until only ropes are left.
-  float torn=smoothstep(.015,.40,t),need=.10+1.02*torn+.30*(1.-b)*torn*(1.-torn)*2.-.20*b*(1.-smoothstep(.1,.35,t));
+  float torn=smoothstep(.03,.74,t),need=.04+.94*pow(torn,.66)+.22*(1.-b)*smoothstep(.03,.2,t)-.16*b*(1.-smoothstep(.1,.4,t));
+  // Nor is its upper edge a line: it frays into the same pattern.
+  float worn=texture2D(laceMap,vec2(ab_.x*.33+seed*1.9,b*.13+seed)).b;
+  need+=.75*smoothstep(.16,.0,b)*smoothstep(.0,.08,t)+.85*smoothstep(.17,.0,ab_.z+.10*(worn-.5))+.85*(worn-.5)*smoothstep(.0,.12,t)+.42*smoothstep(.70,1.,b)*smoothstep(.18,.34,t);
   float soft=max(.045,fwidth(h)*1.2),body=smoothstep(need-soft,need+soft,h);
   float edge=1.-smoothstep(need,need+.20,h);
   // White: at the foot, at the rim, in the thick seams, and more with every hole that opens.
-  float white=clamp(.16+.62*smoothstep(.02,.22,t)+.50*edge*smoothstep(.02,.1,t)+.45*smoothstep(.55,.95,fine+.35*cloud)+.4*smoothstep(.16,.0,b)-.25*smoothstep(.5,.2,h),0.,1.);
+  float white=clamp(.10+.34*smoothstep(.03,.35,t)+.42*edge*smoothstep(.02,.1,t)+.50*smoothstep(.45,.95,fine*.7+.45*cloud)+.30*smoothstep(.16,.0,b)+.26*smoothstep(.75,1.,b)*smoothstep(.2,.05,t)-.40*smoothstep(.65,.25,h),0.,1.);
   vec3 n=normalize(n_);vec2 bump=vec2(dFdx(h),dFdy(h));n=normalize(n+.9*(texture2D(laceMap,q*2.3).rgb-.45)*vec3(1.,.5,1.));if(dot(n,eye)>0.)n=-n;
   float c=max(.03,-dot(n,eye)),f=.02+.98*pow(1.-c,5.);vec3 r=reflect(eye,n);
   vec3 sky=r.y>0.?heavens(r):mix(air,tint*.10,smoothstep(0.,-.5,r.y));
-  float on=ahead(eye);vec3 lit=(key*open_*(.30+.40*max(0.,dot(n,sun))+on)+fill)*.3183;
-  vec3 foam=mix(vec3(.80,.82,.83),tint,.18)*lit;
+  float on=ahead(eye);// Thick places keep the light for themselves: grey-blue in their own shade, bright where the sun is.
+  float thick=smoothstep(.35,1.05,h);vec3 lit=(key*open_*(.10+.46*max(0.,dot(n,sun))+.46*on*(1.-.5*thick)+.10*grain)+shade()*(.62+.38*n.y))*.3183;
+  vec3 foam=mix(vec3(.80,.82,.83),tint,.12)*lit*(.72+.42*fine);
   // Between the seams one sees through it, a little darker and in the colour of this water.
-  float film=(1.-white)*(.13+.22*smoothstep(.2,.7,h));
-  float shine=pow(max(0.,dot(n,normalize(sun-eye))),180.)*7.;
+  float film=(1.-white)*(.07+.22*smoothstep(.3,.8,h))*(.4+.6*of_.z);
+  float shine=pow(max(0.,dot(n,normalize(sun-eye))),90.)*6.;
   float cover=clamp(white*.90+film,0.,1.)*body;
-  vec3 col=(foam*white*.90+tint*lit*.55*film)*body+body*(sky*f*(1.-.7*white)+key*open_*shine*.10*(1.-.6*white));
-  float fade=smoothstep(.45,1.5,far)*smoothstep(-.01,.05,of_.x)*smoothstep(-.02,.05,behind()-(gl_FragCoord.w>0.?1./gl_FragCoord.w:0.))*(1.-smoothstep(.50,.80,t))*smoothstep(0.,.02,t);
+  vec3 col=(foam*white*.90+tint*lit*.40*film)*body+body*(sky*(f+.05)*(1.-.6*white)+key*open_*shine*.10*(1.-.6*white));
+  float fade=smoothstep(.45,1.5,far)*smoothstep(-.01,.05,of_.x)*smoothstep(-.02,.05,behind()-(gl_FragCoord.w>0.?1./gl_FragCoord.w:0.))*(1.-smoothstep(.66,1.02,t))*smoothstep(0.,.02,t);
   col*=fade;cover*=fade;if(cover+max(col.g,0.)<.004)discard;
   float veil=1.-exp(-pow(haze*far,2.));gl_FragColor=vec4(mix(col,air*cover,veil),cover);
  }`
@@ -185,19 +191,34 @@ const dropVertex=`${common}
   for(int k=0;k<SLOTS;k++){if(id<upto[k]){i=k;break;}from=upto[k];}
   float j=id-from;vec4 A=castA[i],B=castB[i],C=castC[i],D=castD[i];float t=A.w;if(t<0.||t>D.y)return;
   vec4 r=h4(vec2(j+.5,C.z*517.3)),q=h4(vec2(j+91.7,C.z*331.9+7.)),z=h4(vec2(j+13.1,C.z*733.7+3.));
-  // Most are small. A few are lumps of three and four centimetres.
-  float size=.0030+.0085*r.z*r.z*r.z+.030*pow(r.z,26.),k=mix(2.5,.75,smoothstep(.003,.016,size)),rope=0.;vec3 fly,p;
+  // Two in three hang on a string: they left the same place one after the other.
+  float bead=mod(j,11.),chain=step(mod(floor(j/11.),3.),1.5);vec4 g=h4(vec2(floor(j/11.)+.5,C.z*919.1+11.));
+  // Most are small. A few are lumps of two and three centimetres.
+  float size=.0026+.0070*r.z*r.z*r.z+.022*pow(r.z,34.),k=mix(2.5,.75,smoothstep(.003,.016,size)),rope=0.;vec3 fly,p;
   if(C.w>1.5){
    // From belly, girth, tail and legs of a horse that goes on.
    float late=r.x*D.x,age=t-late;if(age<0.)return;
    vec3 f=vec3(B.x,0.,B.y),s=vec3(-B.y,0.,B.x);float high=q.x<.55?.86+.16*q.y:q.x<.75?1.25-.8*q.y:.15+.6*q.y,where=q.x<.55?-.75+1.35*r.w:q.x<.75?-1.25-.2*r.w:(r.w<.5?-.85:.45)+.25*z.x;
    float S=castD[i].w;fly=f*S*.86;fly.y=-9.81*age;p=f*(where+S*late+S*.86*age)+s*(z.y-.5)*.5;p.y=high-4.905*age*age;if(p.y<0.)return;size=.0022+.0036*r.z*r.z;
   }else{
-   float w=r.y<.66?C.y:-C.y,b=pow(q.x,1.3),own=.52+.62*q.y+.62*pow(q.z,5.);
+   float w=mix(r.y,g.y,chain)<.62?C.y:-C.y,b=pow(mix(q.x,g.w,chain),1.3),own=mix(.50+.66*q.y+.55*pow(q.z,5.),.58+.62*g.z+(bead/11.-.5)*(.10+.24*g.x)+.03*q.y,chain);
    // Drops come loose from the rim at once and from the sheet as it tears.
    float loose=b*D.x+(q.w<.30?.0:.03+.26*z.w*z.w+.05*b);if(t<loose)return;
-   p=way(i,r.x,b,w,t,k,own,(z.xyz-.5)*vec3(.62,.44,.62),fly);if(p.y<-.004)return;
-   rope=step(.74,q.w)*(1.-smoothstep(.22,.52,t))*(.05+.17*z.x)*min(1.,C.x*1.6);if(rope>0.)size=.007+.011*r.z;
+   float from_a=mix(r.x,g.x*.97+.02*q.w,chain);vec3 stray=(z.xyz-.5)*mix(vec3(.60,.44,.60),vec3(.09),chain);k=mix(k,1.9,.6*chain);
+   p=way(i,from_a,b,w,t,k,own,stray,fly);
+   if(p.y<-.004){
+    #ifndef PLAIN
+    // It has come back. When was that, and where? There a ring runs out for a moment.
+    float fed=min(t,b*D.x),age=t-fed,l=exp(-k*age),V=(fly.y+9.81*(1.-l)/k)/l,x=1.7*max(.0,V)/9.81;if(r.w>.45||V<.4)return;
+    for(int n=0;n<4;n++){float m=exp(-k*x);x-=((1.-m)/k*(V+9.81/k)-9.81*x/k)/min(-.2,m*(V+9.81/k)-9.81/k);}
+    float since=age-x;if(since<0.||since>.38)return;
+    vec3 P=A.xyz+way(i,from_a,b,w,fed+x,k,own,stray,fly);P.y=A.y+.006;float R=.018+(.20+4.*size)*sqrt(since);
+    vec4 e=viewMatrix*vec4(P+vec3(position.x,0.,position.y*2.-1.)*R,1.);far_=-e.z;if(far_<1.)return;gl_Position=projectionMatrix*e;gl_Position.z=0.;
+    on_=vec2(position.x,position.y*2.-1.);tell_=vec4((1.-since/.38)*smoothstep(1.,2.2,far_)*min(1.,60.*size),0.,since,2.);open_=openAt(P.xz);ahead_=ahead(normalize(P-cameraPosition));
+    #endif
+    return;
+   }
+   rope=step(.86,q.w)*(1.-smoothstep(.20,.46,t))*(.03+.09*z.x)*min(1.,C.x*1.6);if(rope>0.)size=.006+.010*r.z;
    float lands=smoothstep(D.y,D.y-.08,t);size*=lands;
   }
   vec3 P=A.xyz+p,v=normalize(fly+1e-5),half_=(fly-pace)*shutter*.5+v*rope*.5;
@@ -214,13 +235,20 @@ const dropVertex=`${common}
 const dropFragment=`${common}${tail}
  uniform sampler2D laceMap;varying vec2 on_;varying vec4 tell_;varying float far_,open_,ahead_;varying vec2 up_;
  void main(){
+  if(tell_.w>1.5){
+   // A ring: the slope that looks to the sky is bright, the one behind it dark. First it is a small white crown.
+   float R=length(on_),ring=smoothstep(.42,.80,R)*smoothstep(1.,.86,R),side=on_.y/max(R,.01),young=smoothstep(.07,.0,tell_.z)*(1.-R);
+   float a=tell_.x*(ring*.42+young*.9)*smoothstep(-.10,.02,behind()-far_);if(a<.01)discard;
+   vec3 col=mix(air*mix(.25,1.05,step(0.,side)*.6+.4*side*side),vec3(.8)*(key*open_*.6+shade())*.3183,max(young,.18));gl_FragColor=vec4(col*a,a);return;
+  }
   float d=tell_.w>.5?on_.x*on_.x*mix(1.,2.6,abs(texture2D(laceMap,vec2(tell_.z*7.,on_.y*.05+tell_.z)).r))+pow(abs(on_.y),4.):dot(on_*vec2(1.,1.),on_)*.5+.5*on_.x*on_.x+.5*pow(abs(on_.y),5.);
   float a=(1.-smoothstep(.35,1.,d))*tell_.x*smoothstep(-.03,.03,behind()-far_);if(a<.006)discard;
-  // Each drop is a lens: the sky stands at its foot, the ground at its top, the sun is one point in it.
-  float y=on_.y*up_.y+on_.x*up_.x,big=smoothstep(2.,6.,tell_.y);
-  vec3 white=vec3(.86,.88,.89)*(key*open_*(.38+1.1*ahead_)+fill*1.1)*.3183,clear=mix(air*.95+key*open_*.03,tint*(key*open_*.10+fill*.3)*.3183,smoothstep(-.5,.7,y));
-  vec3 col=mix(mix(white,air,.22),mix(clear,white,.42),big);
-  float spot=smoothstep(.55,.0,length(on_-vec2(.30,.35)))*(.35+.65*fract(tell_.z*17.));col+=key*open_*spot*mix(.10,.55,big)*(.5+ahead_);
+  // Each drop is a lens: the sky stands at its foot, the ground at its top, the sun is one point
+  // in it. So no two are equally bright, and a large one is clear with a dark brow.
+  float y=on_.y*up_.y+on_.x*up_.x,big=smoothstep(1.6,4.5,tell_.y),luck=fract(tell_.z*7.31),lucky=luck*luck;
+  vec3 white=vec3(.84,.86,.87)*(key*open_*(.08+.34*lucky+.55*ahead_)+shade()*(.7+.3*luck))*.3183,clear=mix(air*(.75+.35*luck)+key*open_*.02,tint*(key*open_*.07+shade()*.25)*.3183,smoothstep(-.45,.55,y));
+  vec3 col=mix(mix(white,air*.8,.25),mix(clear,white,.25),big);a*=mix(1.,.62+.38*d,big);
+  float spot=smoothstep(.50,.0,length(on_-vec2(.28,.34)))*step(.35,luck);col+=key*open_*spot*mix(.02,.34,big)*(.4+ahead_);
   float veil=1.-exp(-pow(haze*far_,2.));col=mix(col,air,veil);gl_FragColor=vec4(col*a,a);
  }`
 // ---- mist
@@ -231,20 +259,21 @@ const mistVertex=`${common}
   int i=0;float id=float(gl_InstanceID),from=0.;for(int k=0;k<SLOTS;k++){if(id<mists[k]){i=k;break;}from=mists[k];}
   float j=id-from,t=castA[i].w;vec4 C=castC[i],D=castD[i],r=h4(vec2(j+.5,C.z*211.));if(t<0.||t>D.y||C.w>.5)return;
   vec3 fly,p=way(i,.15+.8*r.x,.25,j-2.*floor(j*.5)<.5?C.y:-C.y,t,3.1,.62+.3*r.y,vec3(0.),fly);
-  float R=(.13+.62*sqrt(t)*(.7+.6*r.z))*(.6+.4*D.z);p.y=max(p.y+.25*t,R*.35);p.xz+=gust*t*.5;
-  vec3 P=castA[i].xyz+p;vec4 e=viewMatrix*vec4(P,1.);far_=-e.z;if(far_<1.1)return;
+  float R=(.20+.62*sqrt(t)*(.65+.7*r.z))*(.6+.4*D.z);p.y=max(p.y+.25*t,R*.35);p.xz+=gust*t*.5;
+  vec3 P=castA[i].xyz+p;vec4 e=viewMatrix*vec4(P,1.);far_=-e.z;if(far_<2.2)return;
   e.xy+=position.xy*R*vec2(1.,.86);gl_Position=projectionMatrix*e;on_=position.xy;eye_=normalize(P-cameraPosition);open_=openAt(P.xz);
-  float age=t/D.y;tell_=vec4(.17*min(1.,.35+C.x)*smoothstep(0.,.10,t)*(1.-age)*(1.-age)*smoothstep(1.1,2.8,far_),r.w,R,t);
+  float age=t/D.y;tell_=vec4(.075*min(1.,.35+C.x)*smoothstep(0.,.16,t)*(1.-age)*(1.-age)*smoothstep(2.2,4.2,far_),r.w,R,t);
  }`
 const mistFragment=`${common}${tail}
  uniform sampler2D laceMap;varying vec2 on_;varying vec4 tell_;varying float far_,open_;varying vec3 eye_;
  void main(){
   float d=dot(on_,on_);if(d>1.)discard;
-  vec2 q=on_*tell_.z*.55+tell_.y*9.;float n=texture2D(laceMap,q*.5).b*.6+texture2D(laceMap,q*1.7+tell_.w*.05).b*.4;
-  float a=tell_.x*(1.-d)*(1.-d)*smoothstep(.22,.75,n)*1.6*smoothstep(0.,.55,behind()-far_);if(a<.003)discard;
-  vec3 col=vec3(.80,.82,.84)*(key*open_*(.40+ahead(eye_))+fill)*.3183;
+  vec2 q=on_*tell_.z*.55+tell_.y*9.;float n=texture2D(laceMap,q*.5).b*.55+texture2D(laceMap,q*1.7+tell_.w*.05).b*.45;
+  // Rags, not balls: the farther out, the denser a wisp has to be to stay.
+  float a=tell_.x*(1.-d)*smoothstep(.10+.62*d,.55+.75*d,n)*1.5*smoothstep(0.,.55,behind()-far_);if(a<.003)discard;
+  vec3 col=vec3(.80,.82,.84)*(key*open_*(.44+.5*ahead(eye_))+shade()*1.15)*.3183;
   // The bow stands 42 degrees around the point opposite the sun, red outside.
-  float bow=acos(clamp(dot(eye_,-sun),-1.,1.))*57.29578;vec3 x=(vec3(bow)-vec3(42.2,41.1,39.9))/vec3(1.2,1.1,1.2);col+=key*open_*.16*exp(-x*x)*smoothstep(.9,.35,sun.y);
+  float bow=acos(clamp(dot(eye_,-sun),-1.,1.))*57.29578;vec3 x=(vec3(bow)-vec3(42.2,41.1,39.9))/vec3(1.2,1.1,1.2);col+=key*open_*.22*exp(-x*x)*smoothstep(.9,.35,sun.y);
   float veil=1.-exp(-pow(haze*far_,2.));gl_FragColor=vec4(mix(col,air,veil)*a,a);
  }`
 
@@ -258,8 +287,8 @@ export function plunging(scene:T.Scene,c:Course,low:boolean,light:T.DirectionalL
  const four=()=>Array.from({length:slots},()=>new T.Vector4(0,0,0,-1))
  const shared={castA:{value:four()},castB:{value:four()},castC:{value:four()},castD:{value:four()},upto:{value:new Float32Array(slots)},mists:{value:new Float32Array(slots)},
   sun:u.sun,key:{value:new T.Vector3()},air:u.air,fill:u.fill,haze:u.haze,box:u.box,chart:u.chart,laceMap:u.laceMap,plate:u.plate,azimuth:u.azimuth,bias:u.bias,gain:u.gain,gust:{value:new T.Vector2()},
-  tint:{value:new T.Vector3(tint.r,tint.g,tint.b)},shutter:{value:1/110},depthMap:{value:null as T.Texture|null},frame:{value:new T.Vector2(1,1)},clipZ:{value:new T.Vector4()},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)}}
- const make=(name:string,vertexShader:string,fragmentShader:string)=>new T.ShaderMaterial({name,vertexShader,fragmentShader,uniforms:shared,defines:river.defines?.SKY!==undefined?{SKY:''}:{},transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,
+  tint:{value:new T.Vector3(tint.r,tint.g,tint.b)},shutter:{value:1/260},depthMap:{value:null as T.Texture|null},frame:{value:new T.Vector2(1,1)},clipZ:{value:new T.Vector4()},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)}}
+ const make=(name:string,vertexShader:string,fragmentShader:string)=>new T.ShaderMaterial({name,vertexShader,fragmentShader,uniforms:shared,defines:{...(river.defines?.SKY!==undefined?{SKY:''}:{}),...(low?{PLAIN:''}:{})},transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,
   // The alpha of the picture says where the pair is. Water leaves it alone.
   blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})
  const world=new T.Scene(),add=(g:T.InstancedBufferGeometry,m:T.ShaderMaterial,order:number)=>{const o=new T.Mesh(g,m);o.name=m.name;o.frustumCulled=false;o.renderOrder=order;world.add(o);return o}
