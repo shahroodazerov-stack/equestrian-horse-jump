@@ -327,13 +327,15 @@ export class Commentary{
   else if(j.report?.call==='long'&&(j.report.off??0)>.3)this.cue='long'
   // Out in the country a fence is worth two words, and then there is the gallop.
   else this.cue=this.wild?this.roll('neat',t)<.6?'neat':undefined:room<3.4||this.roll('neat',t)<.22?'neat':undefined
+  // In the country everybody waits for the pond: he lands, and the water stands up like a wall.
+  if(this.wild&&!fell&&!j.touched&&this.pond(j.gate))this.cue='neat'
   // Nobody calls the fifth rail like the first. From the fourth on every other
   // one falls without a word, and nobody finds a landing neat.
   if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.56)){this.cue=undefined;this.owed=[]}
   // Whoever is against the clock wants to hear it at once, while the number stands there.
   const to=m.against,name=to&&family(to.name)
   if(to?.turned)this.foe={name:name!,level:to.level,at:t}
-  if(to?.by!==undefined&&!fell&&(to.faults||this.sit.class.stage!=='first')){this.gap={gate:j.gate,by:to.by,name:name!,faults:to.faults,was:this.gap?.name===name?this.gap!.by:undefined};if(!j.touched&&this.cue!=='deep'&&this.cue!=='long')this.cue='split';this.think=Math.min(this.think,t+24)}
+  if(to?.by!==undefined&&!fell&&(to.faults||this.sit.class.stage!=='first')){this.gap={gate:j.gate,by:to.by,name:name!,faults:to.faults,was:this.gap?.name===name?this.gap!.by:undefined};if(!j.touched)this.cue='split';this.think=Math.min(this.think,t+24)}
   if(this.kept===3&&!fell&&!j.last&&!this.topics.has('dared'))this.cue='dared'
  }
  // The pole has rolled off after all, when he had landed already. Whoever was just saying that
@@ -345,6 +347,7 @@ export class Commentary{
   this.hush(m.tick);this.owed.push(j);this.open_={jump:j,own:this.jumped(j)}
   this.cue=this.owed.length>1?'recap':'rail';this.think=m.tick+10
  }
+ private pond(gate:number){const g=this.course.g[gate];return !!g?.k&&!!this.course.fords?.includes(g.num)}
  private sore(){return this.rails.length>3}
  // Somebody could speak now. Is there time, is there something to say, and has
  // enough been said already?
@@ -384,13 +387,15 @@ export class Commentary{
   else if(foe&&!this.halted&&this.pick({foe:9},room,{...f,leader:foe.name,same:foe.level})){this.foe=undefined;this.think=this.busy+Math.round((.6+.6*this.roll('then',t))*rate);return}
   const ago=(t-Math.max(this.landed,this.halted))/rate,spent=this.talk/Math.max(8,(t-this.began)/rate)
   const goal=this.wild?.27:this.hot()?.3:this.sore()?.36:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
-  if(!due&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
+  // Whoever is on the way to the water hears of it, however much has been said already.
+  const wet=this.wild&&!this.halted&&!!f.nford&&left<13&&!this.topics.has('nwater')
+  if(!due&&!wet&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
   // What it costs, while it can be seen. Three such sentences are enough for one round.
   if(this.sit.learner&&(this.groups.rule??0)<4)w.rule=this.halted?11:due?10.5:7.5
   if(this.kept<0)w.dare=due?7.5:9
-  if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
+  if(this.wild)Object.assign(w,{jump:ago<5?4.6:0,turn:ago>1&&left>6?5:0,next:wet?16:left<9?5:0,time:(f.done??0)<2?0:3.6,run:3.4,course:2.8,place:0,board:0,line:0,...(this.halted?{back:7,jump:0,turn:0}:{})})
   for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5)}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)

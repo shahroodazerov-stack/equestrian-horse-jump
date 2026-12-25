@@ -68,3 +68,9 @@ that lands with its feet in the water jump of the ring.
 
 `audio.wave` answers when the winner greets the stand. The ordinary welcome lay 3 dB under the hands that clap in time, so nobody heard it. This one stands 4 dB
 above them, begins in front of the rider and runs out to both ends within a second, and grows with every greeting up to the fourth.
+
+## The gallop across the country
+
+It lasts more than five minutes, and it used to keep the same loudness within 2 or 3 dB between one fence and the next. Now it breathes (`openness` in `web/impacts.ts`): from a second after a landing
+the hooves step back by up to 5 dB, the rider's legs with them, and the wind of his own pace comes forward. Four seconds before the next fence they
+return, so one hears that it is near before it can be read. Measured over 85 seconds of Montana: −15 to −17 dB at the fences, −22 to −23 dB far out, and a splash of −9 dB at the pond.
