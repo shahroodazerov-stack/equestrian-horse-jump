@@ -48,9 +48,9 @@ export type Level='weak'|'fair'|'strong'
 // round under the beginner up to 1.30 m, never under the others.
 type Skill={rail:number,steep:number,gain:number,stop:number,miss:number,fall:number,eye:number}
 export const skills:Record<Level,Skill>={
- weak:{rail:.068,steep:.027,gain:-.02,stop:.015,miss:.07,fall:.0022,eye:54},
- fair:{rail:.021,steep:.059,gain:.0,stop:.005,miss:.04,fall:.0010,eye:66},
- strong:{rail:.0085,steep:.088,gain:.035,stop:.002,miss:.025,fall:.0005,eye:76}}
+ weak:{rail:.027,steep:.049,gain:-.04,stop:.004,miss:.07,fall:.0022,eye:54},
+ fair:{rail:.015,steep:.016,gain:-.01,stop:.005,miss:.04,fall:.0010,eye:66},
+ strong:{rail:.013,steep:.016,gain:.06,stop:.002,miss:.025,fall:.0005,eye:76}}
 export type At={career:K.Career,memory:Memory,show?:Show,bank?:Bank}
 export type On={
  plan?(plan:Plan,at:At):void          // a new plan, at the start of each chapter
@@ -99,6 +99,7 @@ export function carried(b:Body,scope:number){
 
 // One round: the events that the simulation would send, then the score by the
 // real rules of web/judging.ts.
+// In the ring a fault for every second begun, which is the rule of version 30 of the riding.
 function rideOne(c:Course,k:Class,stage:number,h:K.Horse,body:Body,habit:Habit,m:Skill,fatigue:number,r:()=>number){
  const b=carried(body,h.scope),tiredness=fatigue*b.tired
  const events:RideEvent[]=[],add=(type:number,index:number,tick:number,more:Partial<RideEvent>={})=>events.push({type,index,tick:Math.max(Math.round(tick),(events.at(-1)?.tick??-1)+1),value:0,limb:-1,plane:-1,u:0,v:0,...more})
@@ -108,7 +109,7 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,body:Body,habit:Habit,m
  let t=3,wait=0,stops=0,faults=0,over=0
  add(Happens.Start,0,t*120,{value:t*120})
  const tick=(share:number)=>(t+share*whole+wait)*120,end=(status:number,share:number)=>{
-  const elapsed=Math.round((share*whole+wait)*100)/100,then=Math.max(tick(share),events.at(-1)!.tick)+1,late=overTime(elapsed,c.limit,c.mode)
+  const elapsed=Math.round((share*whole+wait)*100)/100,then=Math.max(tick(share),events.at(-1)!.tick)+1,late=overTime(elapsed,c.limit,c.mode||3)
   if(status===Ends.Complete&&late)add(Happens.TimeFaults,-1,then,{value:late})
   add(status===Ends.Complete?Happens.Finish:status===Ends.Retired?Happens.Retired:Happens.Eliminated,-1,then+1,{status,elapsed,value:faults})
  }
