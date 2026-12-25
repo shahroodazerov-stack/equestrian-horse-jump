@@ -41,20 +41,20 @@ function mine(c:Course){
  const v=Math.min(...all);if(c.mode===1)return (-v).toFixed(2)+'%'
  const f=Math.floor(v/10000);return line(f,v-f*10000,c.mode===2)
 }
-function leads(c:Course):{name:string,time:number}|undefined{
+function leads(c:Course):{name:string,time:number,faults?:number}|undefined{
  if(c.entry){
   const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live,q=y&&t&&l?K.chase(y,t.cls,l,t.stage):undefined
   return q&&{name:K.nameOf(y!,q.id),time:q.time}
  }
  if(!c.circuit||app.rehearsal||twoRounds(c)&&!app.grandPrix)return
- const rows=rivals(),time=toBeat(rows),first=ranked(rows).find(q=>!q.you);return time===undefined||!first?undefined:{name:first.name,time}
+ const rows=rivals(),best=toBeat(rows),first=ranked(rows).find(q=>!q.you);return !best||!first?undefined:{name:first.name,...best}
 }
 // At most three, each a fact of this course and this day. The record of the arena stands
 // there as long as nobody has a time to beat today.
 function facts():[string,string][]{
  const c=app.course,out:[string,string][]=[]
  if(c.mode===1)out.push([tr`Movements`,String(test(c.id).length)]);else if(c.limit)out.push([tr`Time allowed`,allowed(c).replace(/ s$/,'')])
- const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(0,first.time,c.mode===2)])
+ const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(first.faults??0,first.time,c.mode===2)])
  else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`Clear so far`,String(rivals().filter(q=>q.off).length)])
  const own=mine(c);if(own)out.push([tr`Your best`,own])
  else if(!first&&c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)out.push([tr`Record, ${rider(r.name)}`,line(0,r.time,false)])}

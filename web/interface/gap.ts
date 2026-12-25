@@ -10,14 +10,14 @@ import {progressAt} from '../../content/courses'
 import * as K from '../career'
 import {guestIn} from '../career/home/guest'
 import {splits} from '../career/watch/watch'
-import {ranked} from '../show'
+import {ranked,toBeat} from '../show'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {rider} from './names'
 import {gatesOf,points,splitsIn,splitsOf,type Post} from './splits'
 import type {Line} from './strap'
 
-export type Leader={name:string,time:number,own?:boolean}
+export type Leader={name:string,time:number,faults?:number,own?:boolean}
 type Chase={leader:Leader,posts:Post[],at:number[]}
 let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1
 
@@ -31,8 +31,8 @@ function leaderNow():Leader|undefined{
   const lead=y&&t&&l?K.chase(y,t.cls,l,t.stage):undefined
   return lead&&{name:K.nameOf(y!,lead.id),time:lead.time}
  }
- const best=ranked(rivals()).find(q=>!q.you)
- return best&&{name:best.name,time:app.target}
+ const rows=rivals(),best=ranked(rows).find(q=>!q.you),faults=toBeat(rows)?.faults
+ return best&&{name:best.name,time:app.target,...(faults?{faults}:{})}
 }
 export function openGap(run:Run){
  gap=undefined;taken=-1;chase=undefined
@@ -58,7 +58,7 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
   // A rail more than the leader has, and the time decides nothing.
-  if(his&&!run.s[27])gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
+  if(his&&run.s[27]<=(chase.leader.faults??0))gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
   taken=-1
  }
 }

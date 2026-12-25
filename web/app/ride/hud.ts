@@ -158,7 +158,7 @@ function above(limit:number):Line|undefined{
  if(limit&&limit-s[26]<10&&s[26]<limit+3&&!s[29])return {text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}
  if(!live||s[26]>4)return
  const first=leader()
- if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${rider(first.name)}`,value:watch(first.time,xc)}
+ if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${rider(first.name)}`,value:(first.faults?first.faults+' / ':'')+watch(first.time,xc)}
 }
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 // The keys of the aids that the coach of a dressage test names, web/interface/court-cue.ts.

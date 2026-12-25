@@ -14,7 +14,7 @@ import {order,stagesOf} from '../competition'
 import {twoRounds} from '../show'
 import {watch} from './ahead'
 import {moment,type Moment} from './decides'
-import {leader} from './gap'
+import {leader,type Leader} from './gap'
 import {allowed,rider} from './names'
 import {weekend} from './weekend'
 const small=(t:string)=>language!=='en'?t:t.replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase())
@@ -45,11 +45,12 @@ export function decisive():Moment|undefined{
  const c=app.course,life=app.disk.career
  if(c.entry){const w=life?.state&&weekend(life);return w?moment(w):undefined}
  const last=still(),first=leader();if(last)return last
- if(app.grandPrix&&first&&!first.own)return {fact:tr`Clear under ${watch(first.time)} wins.`,also:tr`${first.name} leads. Last to go.`}
+ if(app.grandPrix&&first&&!first.own)return {fact:first.faults?tr`Clear wins, or ${counted(first.faults,'fault')} under ${watch(first.time)}.`:tr`Clear under ${watch(first.time)} wins.`,also:tr`${first.name} leads. Last to go.`}
 }
+const beaten=(q:Leader)=>(q.faults?q.faults+' / ':'')+watch(q.time,app.course.mode===2)
 export function needs(){
  const c=app.course,first=leader()
- if(first)return first.own?tr`Your best: ${watch(first.time,c.mode===2)}.`:tr`To beat: ${first.name}, ${watch(first.time,c.mode===2)}.`
+ if(first)return first.own?tr`Your best: ${watch(first.time,c.mode===2)}.`:tr`To beat: ${first.name}, ${beaten(first)}.`
  if(c.mode===1)return ''
  const life=app.disk.career,t=c.entry&&life?.state?K.ticket(life):undefined
  if(t?(t.cls.kind==='grandprix'||t.cls.kind==='jumpoff')&&!t.stage:twoRounds(c)&&!app.grandPrix)return tr`Clear goes to the jump-off.`
