@@ -12,6 +12,7 @@ import {bring,type Guest} from '../career/home/guest'
 import {ranked,type Line} from '../show'
 import {announce,btn,legend,ui} from '../ui'
 import type {Ride} from '../vault'
+import {plainName} from '../../content/wardrobe'
 import {lookOf} from '../wardrobe'
 import {presetAids,sets,type Preset} from './aids'
 import {begin,heights,next,other,put,restored,saddle,winner,type Setup,type Who} from './duel'
@@ -39,7 +40,7 @@ export function duelPage(){
  ui.innerHTML=`<div class="cover stage panel duelpage">${ground(q.site)}<header><h1>${tr`Two riders`}</h1><p>${tr`In turns over one jump-off. The horse of the first rides beside the second.`}</p></header>
  <div class="sides">${line(0)}${line(1)}</div>
  <footer class="bar"><div class="actions">${chips()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
- ui.querySelectorAll<HTMLInputElement>('.sides input').forEach((e,i)=>e.addEventListener('input',()=>{const n=e.value.trim();chosen().sides[i as Who].name=n||tr`Rider ${i+1}`;keep()}))
+ ui.querySelectorAll<HTMLInputElement>('.sides input').forEach((e,i)=>e.addEventListener('input',()=>{const n=plainName(e.value);chosen().sides[i as Who].name=n||tr`Rider ${i+1}`;keep()}))
  announce(tr`Two riders`)
 }
 // Another value behind the same button, without a new page.

@@ -20,3 +20,5 @@ put(d,ride(0,45));next(d);put(d,ride(0,45));assert.equal(winner(d),-1);assert.de
 for(const tall of heights){const c=begin({...setup,tall}).course;assert.ok(c.len>200&&c.len<520,'A short course: '+c.len);assert.ok(Math.abs(Math.max(...c.g.filter(g=>g.k).map(g=>g.h))-tall/100)<.11)}
 assert.deepEqual(restored(JSON.stringify(setup),['a','b']),setup);for(const bad of [null,'','{}','7',JSON.stringify({...setup,site:99}),JSON.stringify({...setup,sides:[]})])assert.equal(restored(bad,['a','b']).sides[1].name,'b')
 console.log('Two riders: the better one goes first, the other one sees what there is to beat')
+// A name is words on a page, whatever somebody types or an old save holds.
+assert.deepEqual(restored(JSON.stringify({...setup,sides:[{...setup.sides[0],name:'<i>A&B'},{...setup.sides[1],name:'<b>'}]}),['a','b']).sides.map(s=>s.name),['iAB','b'])
