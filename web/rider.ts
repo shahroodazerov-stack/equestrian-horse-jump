@@ -180,7 +180,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const brunette=(c:T.Color)=>{const v=.3*c.r+.6*c.g+.1*c.b;return c.clone().lerp(new T.Color(v*1.08,v,v*.90),kit.hair==='auburn'?.28:.45)}
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:own_face?.shaved??beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade,heat,tears,years:YEARS[which],corner:cornerOf(fit)}),eye:()=>eyeMaterial({iris:irises[own_face?.iris??which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade,tears}),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,hair:brunette(hairTone),roots:fair?.35:1,beard:own_face?.shaved??beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade,heat,tears,years:YEARS[which],corner:cornerOf(fit)}),eye:()=>eyeMaterial({iris:irises[own_face?.iris??which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade,tears}),
   strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir,shade),
   hair:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),solid:true,scalp:true,gloss,below:low?undefined:shareIn})
  }

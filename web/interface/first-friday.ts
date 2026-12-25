@@ -2,8 +2,8 @@
 // steers, and would ride along the rail until the time is up. So on its first day the horse keeps
 // to the line as on the first evening in Paris, and the day after hands him the reins, with the
 // words of web/interface/steer-cue.ts. And whoever has never been at the page of the assists
-// begins his career as a Novice, until lesson 4 has shown him what the balance is. Of the test
-// beginners who steer for the first time five in ten get home with that, and three with Club.
+// begins his career as a Novice, until lesson 4 has shown him what the balance is. Of twenty
+// test beginners who steer for the first time ten are clear with that, and two with Club.
 import {classes,visiting,type Career} from '../career'
 import type {Settings} from '../controls'
 import type {Disk} from '../vault'

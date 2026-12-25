@@ -12,7 +12,7 @@ const ahead=30,behind=19,cell=4
 const smooth=(a:number,b:number,x:number)=>{const t=clip((x-a)/(b-a));return t*t*(3-2*t)}
 // What lies on the take-off: nothing, woodchip (1) or grit and sand (2). Every other fence has it. Each place takes what
 // it has: grit in the park of Burghley, chips where there are sawmills, sand by the sea, and the bare red earth of Rio.
-export const strewn:Record<string,{kind:1|2,tint:readonly [number,number,number]}>={autumn:{kind:2,tint:[.40,.335,.235]},alps:{kind:1,tint:[.50,.325,.165]},jungle:{kind:2,tint:[.36,.150,.066]},shore:{kind:2,tint:[.52,.435,.300]},blossom:{kind:1,tint:[.235,.145,.085]},lavender:{kind:2,tint:[.50,.385,.225]},heather:{kind:1,tint:[.200,.135,.085]},bluegrass:{kind:1,tint:[.385,.265,.150]}}
+export const strewn:Record<string,{kind:1|2,tint:readonly [number,number,number]}>={autumn:{kind:2,tint:[.40,.335,.235]},alps:{kind:1,tint:[.50,.325,.165]},jungle:{kind:2,tint:[.265,.112,.056]},shore:{kind:2,tint:[.52,.435,.300]},blossom:{kind:1,tint:[.235,.145,.085]},lavender:{kind:2,tint:[.50,.385,.225]},heather:{kind:1,tint:[.200,.135,.085]},bluegrass:{kind:1,tint:[.385,.265,.150]}}
 const spread=(c:Course,g:Gate)=>g.num%2?strewn[c.land??'']?.kind??1:0
 const jumps=(c:Course)=>c.g.filter(g=>g.k>0&&g.num>0)
 // How well kept a point is, from 0 to 1, a step inside the edge that the shader draws. z runs from the fence towards the rider.
@@ -66,7 +66,7 @@ export function aprons(c:Course,box:T.Vector4){
    float spot=smoothstep(1.25,.35,near_+rag*1.1+rim*.5);
    // Up a bank and off it every horse goes in one line. The turf is gone there, hoof by hoof, and holds on beside it.
    if(b.y>3.5){float g=s+.55*(noise(q*.9+3.)-.5)+.50*(n1-.5)+.45*(noise(q*3.7)-.5);spot=max(smoothstep(1.45,.55,g)*smoothstep(15.,3.,abs(z))*(.72+.5*mid),spot*.8);}
-   float pad=smoothstep(1.05,.62,near_+rim)*(1.-.85*skid);
+   float pad=smoothstep(1.42,.50,near_+rim)*(1.-.85*skid);
    return vec4(in_,stripe,b.y>.5&&b.y<2.5?pad*(b.y>1.5?-1.:1.):0.,max(skid*1.6,spot*(b.y<.5||b.y>3.5?.85:.0)));
   }
   vec4 apron(vec2 q,float n1,float mid){

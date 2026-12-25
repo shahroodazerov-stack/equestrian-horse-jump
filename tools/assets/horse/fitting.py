@@ -68,29 +68,38 @@ def spline(pts,n=None,step=.006,closed=False,once=False):
         a,b,c,e=pts[i-1:i+3];t=np.linspace(0,1,24,endpoint=False)[:,None];o.append(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-e)*t*t+(-a+3*b-3*c+e)*t**3))
     o=np.vstack(o+([] if closed else [pts[-2][None]]));s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.vstack([o,o[:1]]) if closed else o,axis=0),axis=1))];L=s[-1];n=n or max(4,int(round(L/step)));u=np.linspace(0,L,n,endpoint=not closed);oo=np.vstack([o,o[:1]]) if closed else o
     return np.stack([np.interp(u,s,oo[:,k]) for k in range(3)],1)
-def settle(x,lift,closed=False,taut=160,slide=6):
-    """Lay the line on the skin, then pull it straight across hollows."""
+def settle(x,lift,closed=False,taut=160,slide=6,hangs=None):
+    """Lay the line on the skin, then pull it straight across hollows. hangs: from how low to how high a strap hangs
+    from a buckle and carries something. There it goes straight from one to the other, seen from the side."""
     x=x.copy();roll=lambda a,k:np.roll(a,k,0) if closed else np.vstack([a[:1],a[:-1]] if k>0 else [a[1:],a[-1:]])
     for _ in range(slide):
         c,n,s=near(x);x=c+n*lift;mid=(roll(x,1)+roll(x,-1))/2
         if closed:x+=.5*(mid-x)
         else:x[1:-1]+=.5*(mid-x)[1:-1]
-    c,n,s=near(x);x=c+n*lift;n=smooth(n,3,closed);base=x.copy();h=np.zeros(len(x))
+    c,n,s=near(x);x=c+n*lift;runs=[]
+    if hangs:
+        y=x[:,1];runs=[np.where((y>=hangs[0])&(y<=hangs[1])&(x[:,2]*g>.02))[0] for g in (-1,1)]
+        for k in runs:
+            A,B=x[k[0]],x[k[-1]];u=np.r_[0,np.cumsum(np.linalg.norm(np.diff(x[k],axis=0),axis=1))];u=(u/u[-1])[:,None];x[k,:2]=(A+(B-A)*u)[:,:2]
+            for _ in range(40):c_,n_,s_=near(x[k]);x[k,2]-=.7*(s_-lift)/n_[:,2]
+        n=near(x)[1]
+    n=smooth(n,3,closed);base=x.copy();h=np.zeros(len(x));way=n.copy()
+    for k in runs:way[k]=np.sign(x[k[:1],2])*[0,0,1.]
     for _ in range(taut):
-        y=base+n*h[:,None];mid=(roll(y,1)+roll(y,-1))/2;g=((mid-y)*n).sum(1)
+        y=base+way*h[:,None];mid=(roll(y,1)+roll(y,-1))/2;g=((mid-y)*way).sum(1)
         if not closed:g[[0,-1]]=0
         h=np.clip(h+.9*g,0,.05)
-    return base+n*h[:,None],n
+    return base+way*h[:,None],n
 def smooth(a,s,closed=False):
     a=gaussian_filter1d(a,s,axis=0,mode='wrap' if closed else 'nearest');return unit(a)
 def grid(nu,nv,closed=False):
     a=np.arange(nu*nv).reshape(nu,nv);i=np.arange(nu if closed else nu-1);j=(i+1)%nu;A,B,C,D=a[i][:,:-1],a[j][:,:-1],a[j][:,1:],a[i][:,1:]
     return np.vstack([np.c_[A.ravel(),B.ravel(),C.ravel()],np.c_[A.ravel(),C.ravel(),D.ravel()]])
-def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.,held=None,sink=None):
+def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.,held=None,sink=None,hangs=None):
     """A band with bevelled edges. pad raises the middle like a stuffed noseband.
     held gives the weights of a ring at one end and which end that is. sink: the sides are stuffed, too,
     and go down so far. pad may change along the way: a function of 0 to 1."""
-    x,nn=settled if settled else settle(spline(pts,n,step,closed),lift,closed,taut);nu=len(x)
+    x,nn=settled if settled else settle(spline(pts,n,step,closed),lift,closed,taut,hangs=hangs);nu=len(x)
     t=unit(np.roll(x,-1,0)-np.roll(x,1,0)) if closed else unit(np.gradient(x,axis=0));nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=np.cross(t,nn)
     if sink:nn=unit(gaussian_filter1d(nn,7,axis=0,mode='wrap' if closed else 'nearest'));nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=np.cross(t,nn)
     w=np.broadcast_to(np.asarray(width,float),(nu,)).copy()

@@ -54,12 +54,13 @@ export function sight(c:Course,from:At,to:At,own=-1){
 }
 // The posts of start and finish are no fences, so `sight` knows nothing of them: the flag, the
 // photocell under it and the board beside them. One of them between the lens and the pair cuts
-// the horse in two.
+// the horse in two. A lens above them looks over all but those just before him.
+// `half` is half of his length in this picture, less where he comes towards it.
 const lines=new WeakMap<Course,readonly {x:number,z:number}[]>()
-export function posted(c:Course,at:At,x:number,z:number):boolean{
+export function posted(c:Course,at:At,x:number,z:number,half=1.35):boolean{
  let list=lines.get(c);if(!list)lines.set(c,list=c.g.filter(g=>!g.k).flatMap(g=>[1,-1].flatMap(s=>[0,1.7].map(k=>{const [x,,z]=on(g,0,s*(g.w/2+k),0);return {x,z}}))))
  const dx=x-at[0],dz=z-at[2],far=hypot(dx,dz)
- return list.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>.2&&u<far-.4&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<1.35*u/far+.12})
+ return list.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>.2&&u<far-.4&&at[1]+(1-at[1])*u/far<2.6&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<half*u/far+.12})
 }
 // The part of the ring that is free: what the track and the fences take, with a
 // margin, and never behind the boards.
@@ -92,8 +93,8 @@ export type Found={shot:Shot,room:number}
 // The way over a fence as the eye needs it: where the horse leaves the ground, where it
 // lands, and the points between them. `hold` is for a rail on its way
 // down: the camera stands behind the fence, on that side of it (1 right, −1 left),
-// and the frame stays there when the horse has gone.
-export type Way={lift:At,land:At,see:At[],hold?:number}
+// and the frame stays there when the horse has gone, unless he has to jump again (`goes`).
+export type Way={lift:At,land:At,see:At[],hold?:number,goes?:boolean}
 // Square to the fence and a little to the side of the take-off: the near wing has
 // to hide something, and there it hides neither the take-off nor the rail. The frame stands still over the jump and takes the horse in on
 // the way to it.
@@ -107,7 +108,7 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
   // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
-  const slim=aspect<1,span=slim?half*.82:half,[h]=over(g,horse),reach=slim?.6:half-3.6,early=min(0,h-(mid-reach)),late=min(w.hold?1.3:99,max(0,h-(mid+reach))),to=on(g,mid+soft(early)*(slim?.75:1)+soft(late)*(slim?.5:1),0,1.2)
+  const slim=aspect<1,span=slim?half*.82:half,[h]=over(g,horse),reach=slim?.6:half-3.6,early=min(0,h-(mid-reach)),late=min(w.hold&&!w.goes?1.3:99,max(0,h-(mid+reach))),to=on(g,mid+soft(early)*(slim?.75:1)+soft(late)*(slim?.5:1),0,1.2)
   return {at,to,fov:angle(2.75,span,gap(at,to),aspect,inset),open:.02}
  }}}
 }
@@ -162,6 +163,15 @@ export function corner(c:Course,way:readonly At[],not:readonly (Look|undefined)[
  const {at,room}=place(c,list,way as At[],-1)
  return {room,shot:{name:'corner',cam:3,look:facing(at,way),eye:(horse,aspect,inset)=>{const to:At=[horse[0],1.5,horse[2]];return {at,to,fov:min(42,max(7,angle(2.15,2.7,gap(at,to),aspect,inset))),open:.035}}}}
 }
+// Behind the line, for the way home: he comes towards the lens and through the posts of the
+// finish, which stand to the left and the right of him and never before him.
+export function homeward(c:Course,way:readonly At[]):Found{
+ const end=way.at(-1)!,back=way.at(-2)!,n=hypot(end[0]-back[0],end[2]-back[2])||1,x=(end[0]-back[0])/n,z=(end[2]-back[2])/n
+ const list=[16,13,19.5,10.5,23].flatMap(far=>[3,-3,4.4,-4.4,6.2,-6.2].flatMap(off=>[1.5,2.4].map(up=>[end[0]+x*far-z*off,up,end[2]+z*far+x*off] as At))).filter(p=>!way.some(q=>posted(c,p,q[0],q[2])))
+ if(!list.length)return {room:-9,shot:riding.track}
+ const {at,room}=place(c,list,way as At[],-1)
+ return {room,shot:{name:'home',cam:3,look:'front',eye:(horse,aspect,inset)=>{const to:At=[horse[0],1.4,horse[2]];return {at,to,fov:min(38,max(6.5,angle(2.5,2.9,gap(at,to),aspect,inset))),open:.035}}}}
+}
 // From inside a short turn, over the head of a man on foot: he goes round the lens with the
 // line of his turn on the sand before him, and the stands go past behind him.
 export function bend(c:Course,way:readonly At[]):Found{
@@ -181,7 +191,8 @@ export function wide(c:Course,way:readonly At[],high=8.5,near=4.2):Found{
  const r=ring(c),a=way[0]
  const list:At[]=[]
  for(const s of [1,-1])for(const k of [.42,.3,.55,.7])list.push([s*Math.sign(-a[0]||1)>0?r.right-.8:r.left+.8,high,-mix(r.low,r.high,-a[2]<0?k:1-k)])
- const {at,room}=place(c,list,way as At[],-1),far=gap(at,a)
+ // The post of the start is before him only from some of these.
+ const clear=list.filter(p=>!way.some(q=>posted(c,p,q[0],q[2]))),{at,room}=place(c,clear.length?clear:list,way as At[],-1),far=gap(at,a)
  return {room,shot:{name:'wide',cam:7,look:'wide',eye:(horse,aspect,inset)=>{
   const d=gap(at,horse),to:At=[horse[0],2.2,horse[2]];return {at,to,fov:min(50,max(13,angle(mix(near,1.7*near,smooth((d-18)/max(8,far-18))),near*1.6,d,aspect,inset))),open:.006}
  }}}

@@ -57,8 +57,23 @@ def made_up(rgb, p, s, at, up, skin, kind, i):
     if body['gender'] < .5:                                  # lips from bare to red
         k = r.random(); tint = np.array([[.36, .10, .09], [.40, .13, .12], [.30, .055, .06]][r.integers(3)]); return rgb + lips[:, None] * (tint * (.6 + .4 * rgb.mean(1, keepdims=True) / max(rgb[skin].mean(), .02)) - rgb) * (0 if k < .35 else .55 * (k - .25))
     k = r.random(); much, long = (.06 * r.random(), 0) if k < .30 else (.20 + .22 * r.random(), 0) if k < .72 else (.62 + .2 * r.random(), 1)
-    line = np.minimum(mouth[1] + .003 + np.maximum(z - .026, 0) * 1.15, -.022); area = ramp((line - up[:, 1] + .004 * rough) / (.022 if not long else .013)) * ramp((up[:, 1] - mouth[1] + .066) / .020); lash = ramp((.030 - z) / .006) * ramp((up[:, 1] - mouth[1] - .001) / .003) * ramp((mouth[1] + .024 - up[:, 1]) / .006)
+    line = np.minimum(mouth[1] + (.011 if long else .003) + np.maximum(z - (.021 if long else .026), 0) * 1.15, -.022); area = ramp((line - up[:, 1] + .004 * rough) / (.022 if not long else .013)) * ramp((up[:, 1] - mouth[1] + .066) / .020); lash = ramp((.034 - z) / .010) * ramp((up[:, 1] - mouth[1] - .001) / .004) * ramp((mouth[1] + .024 - .22 * z + .003 * rough - up[:, 1]) / .008)
     area = np.maximum(area, lash) * (1 - lips) * skin; dots = np.clip((.95 if long else .84) + (.25 if long else .40) * noise(at * 620, 53) + .22 * rough, .3, 1.2); a = np.clip(area * much * dots, 0, .93)[:, None]; return rgb * (1 - a) + (hexa(s['hair']) * [.44, .50, .54] + rgb * (.10 if long else .26) * [.88, 1, 1.08]) * a
+
+
+def brows(v, at, up, s, kind, i):
+    """Where the hairs of the brows stand, along the line that the brow of the figure follows: broad and upright
+    beside the nose, thin and lying down towards the temple. No two pairs are alike."""
+    r = np.random.default_rng([7700 + i, len(kind)]); male = s['body']['gender'] > .5; child = s['body']['age'] < .3; out = np.zeros(len(at)); z = np.linspace(.010, .058, 25)
+    tall, much = (.0058, .92) if male else (.0040, .80); tall, much = tall * (.75 + .6 * r.random()) * (.8 if child else 1), much * (.75 + .25 * r.random()) * (.7 if child else 1)
+    for sign in (-1, 1):
+        w = v[v[:, 2] * sign > .004]; a = w[:, 2] * sign
+        if len(w) < 12: continue
+        first, last = np.percentile(a, 3) + .001, np.percentile(a, 97) - .001; mid = np.array([np.median(w[np.argsort(abs(a - q))[:12], 1]) for q in z]); mid = np.convolve(np.pad(mid, 3, 'edge'), np.ones(7) / 7, 'valid')
+        q = up[:, 2] * sign; t = (q - first) / max(last - first, .01); y = up[:, 1] - np.interp(q, z, mid); half = tall * np.interp(t, [0, .12, .45, .8, 1], [.62, .95, 1., .55, .22]); lean = np.interp(t, [0, .25, .7, 1], [.35, 1.0, 2.2, 3.4])
+        hair = noise(np.stack([(q - y * lean) * 1500, y * 260, np.full(len(q), 7. + sign)], 1), 71); body = np.clip(1.15 - abs(y / np.maximum(half, 1e-4)) ** 2.2, 0, 1) * np.clip(t / .10 + .2, 0, 1) * np.clip((1.04 - t) / .10, 0, 1)
+        out = np.maximum(out, np.clip(body * (.62 + .75 * hair), 0, 1) * much)
+    return out
 
 
 def strands(inside, at):
@@ -106,17 +121,21 @@ def head(kind, i, shop, ss=3):
     if ref.any() and high.any():
         tone = np.median(rgb[ref], 0); dark = 1 - np.percentile(rgb[high].mean(1), 35) / tone.mean(); os.environ.get('DEBUG') and print(kind, i, 'dark', round(dark, 3)); k = np.clip((up[:, 1] - .018) / .016, 0, 1) * .85 if dark > .06 else np.clip((up[:, 1] - .045) / .025, 0, 1) * .75
         k = (k * skin)[:, None]; own = rgb.mean(1, keepdims=True); rgb = rgb * (1 - k) + tone * (1.02 if dark > .06 else .55 + .45 * own / tone.mean()) * k
+        k = (np.clip((.93 - own[:, 0] / tone.mean()) / .10, 0, 1) * np.clip((up[:, 1] - .040) / .012, 0, 1) * skin)[:, None]; rgb = rgb * (1 - k) + tone * (.97 + .03 * own / tone.mean()) * k      # under white hair the brown of the cap stood on the forehead like a stain
     rgb = rgb * np.where(skin, 1 + .055 * noise(at * 70, 33) + .035 * noise(at * 240, 34), 1)[:, None]      # no skin is one colour
     rgb = made_up(rgb, p, s, at, up, skin, kind, i)
+    red = rgb[:, 0] / (rgb[:, 1:].mean(1) + 1e-4); red = np.clip((red / np.median(red[skin]) - 1.35) / .5, 0, 1) * (abs(up[:, 1] + .043) < .013) * (abs(up[:, 2]) < .020) * skin; rgb = rgb * (1 - red[:, None] * [.72, .42, .42])      # the inside of a nostril is dark, and in these pictures as red as a lamp
     # Where the lips meet or a nostril folds in, the slope looks away and would catch the light as a white line.
     out_ = (nor * D).sum(1); nor = nor + D * (np.clip(.45 - out_, 0, 1.5) * skin)[:, None]; nor /= np.linalg.norm(nor, axis=1, keepdims=True) + 1e-9
-    # Brows and lashes, drawn on the skin beneath them.
+    # Brows and lashes, drawn on the skin beneath them. Half of the brows of the figures are a pencil line, so hairs are added.
     for name in ('brow', 'lash'):
         q = by[name]; ray = tracer(q['v'], q['f']); near = np.nonzero(np.linalg.norm(up, axis=1) < .11)[0]; L, r, j = ray.intersects_location(O[near], D[near], multiple_hits=True)
         if not len(r): continue
         uv, _ = bary(q, j, L); e = sample(q['tex'], uv[:, 0], uv[:, 1]); d = np.linalg.norm(L - c, axis=1) - far[near[r]]; a = np.clip(e[:, 3] ** (.75 if name == 'brow' else 1) * (1.25 if name == 'brow' else .9), 0, .92) * (d > -.004) * (d < .017)
-        clear = np.ones(len(near)); np.multiply.at(clear, r, 1 - a); k = (1 - clear)[:, None]; ink = np.zeros(3) + e[:, :3].mean(0) * .8; rgb[near] = rgb[near] * (1 - k) + (ink + rgb[near] * .12) * k
-    # How deep under the hair, from its edge: 1 a finger's width inside. Thin hair lets the skin through.
+        clear = np.ones(len(near)); np.multiply.at(clear, r, 1 - a); k = (1 - clear)[:, None]; ink = np.zeros(3) + e[:, :3].mean(0) * .8
+        if name == 'brow': k = np.maximum(k, brows(q['v'] - eye, at[near], up[near], s, kind, i)[:, None] * skin[near][:, None]); ink = np.minimum(ink, hexa(s['hair']) * .55 + .004) if s['body']['age'] < .8 else ink * .8
+        rgb[near] = rgb[near] * (1 - k) + (ink + rgb[near] * .12) * k
+    # How deep under the hair, from its edge: 1 a thumb's width inside. Thin hair lets the skin through.
     deep = np.zeros(len(D)); wig = next((q for q in hi if q['name'] in HAIR), None)
     if wig is not None:
         ray = tracer(wig['v'], wig['f']); L, r, j = ray.intersects_location(O, D, multiple_hits=True); uv, _ = bary(wig, j, L); thick = (sample(wig['tex'], uv[:, 0], uv[:, 1])[:, 3] > .35) ; q = np.linalg.norm(L - c, axis=1); thick &= q > np.minimum(skull, far)[r] - .0004; high_ = np.zeros(len(D)); np.maximum.at(high_, r[thick], q[thick]); cover_ = high_ > 0
@@ -125,10 +144,10 @@ def head(kind, i, shop, ss=3):
         from scipy.spatial import cKDTree
         rim = cover_.reshape(n, n); edge = np.zeros_like(rim); edge[1:-1, 1:-1] = ~rim[1:-1, 1:-1] & (rim[:-2, 1:-1] | rim[2:, 1:-1] | rim[1:-1, :-2] | rim[1:-1, 2:]); edge = edge.ravel()
         inside = np.zeros(len(D)); inside[cover_] = np.minimum(cKDTree(D[edge]).query(D[cover_], distance_upper_bound=.3)[0], .3) * .10 if edge.any() else .03
-        starts = strands(inside.reshape(n, n), at.reshape(n, n, 3)).ravel(); deep = np.clip(.5 + (inside - starts) / .016, 0, 1) * cover_
+        starts = strands(inside.reshape(n, n), at.reshape(n, n, 3)).ravel(); deep = np.clip(.5 + (inside - starts) / .032, 0, 1) * cover_
         # The skin takes its colour from the roots, first here and there and further in everywhere.
         # A fringe is cut at the brows by the game, and what it covered is a forehead.
-        j = at - p.rest['head']; fringe = np.clip((j[:, 0] - .034) / .008, 0, 1) * np.clip((.064 - abs(j[:, 2])) / .010, 0, 1) * np.clip((.074 - j[:, 1]) / .010, 0, 1); w = at - c - [-.05, 0, 0]; a = np.arctan2(w[:, 2], w[:, 0]); root = noise(np.stack([np.cos(a) * 30, np.sin(a) * 30, w[:, 1] * 22], 1), 41); k = (np.clip(.55 + (inside - starts) / .007 + .25 * root, 0, 1) * np.clip(inside / .003, 0, 1) * (1 - fringe))[:, None] * .94 * (skin & (far < skull + .004))[:, None]; rgb = rgb * (1 - k) + (hexa(s['hair']) * .55 + rgb * .05) * k
+        j = at - p.rest['head']; fringe = np.clip((j[:, 0] - .034) / .008, 0, 1) * np.clip((.064 - abs(j[:, 2])) / .010, 0, 1) * np.clip((.074 - j[:, 1]) / .010, 0, 1); w = at - c - [-.05, 0, 0]; a = np.arctan2(w[:, 2], w[:, 0]); root = noise(np.stack([np.cos(a) * 30, np.sin(a) * 30, w[:, 1] * 22], 1), 41); k = (np.clip(.40 + (inside - starts) / .014 + .25 * root, 0, 1) * np.clip(inside / .003, 0, 1) * (1 - fringe))[:, None] * .94 * (skin & (far < skull + .004))[:, None]; rgb = rgb * (1 - k) + (hexa(s['hair']) * .55 + rgb * .05) * k
     # Where there is no hair the same number tells what a laugh does, .18 nothing at all.
     deep = np.where(deep > .36, deep, .18 + .18 * np.clip(glad / .8, -1, 1) * (~lost & (at[:, 1] > c[1] - .11)))
     # Sky light in folds, under brow, nose and chin. Hair is not in the way here: the game parts it before the face.
@@ -172,7 +191,7 @@ def main():
         for key, name in (('colour', 'heads'), ('slope', 'heads-slope')):
             whole = np.zeros((-(-len(table) // 4) * SIZE, 4 * SIZE, 4), 'u1')
             for i, r in enumerate(table): whole[i // 4 * SIZE:(i // 4 + 1) * SIZE, i % 4 * SIZE:(i % 4 + 1) * SIZE] = load(r['kind'], r['who'])[key]
-            Image.fromarray(whole, 'RGBA').save(f'{rest[0]}/{name}.webp', quality=92, method=6, exact=True, alpha_quality=90)
+            Image.fromarray(whole, 'RGBA').save(f'{rest[0]}/{name}.webp', method=6, exact=True, **(dict(lossless=True, quality=90) if key == 'slope' else dict(quality=92, alpha_quality=90)))      # a slope is no colour, see crowd_pack.py
         print(len(table), 'heads')
 
 

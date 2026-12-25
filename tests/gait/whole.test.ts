@@ -43,3 +43,12 @@ await Promise.all([[5,8180,8260,30],[4,2660,2740,30],[0,9390,9470,26]].map(async
  for(const q of steps)assert((q.by.tail??0)<most.tail,`the tail leaps by ${q.by.tail?.toFixed(1)} cm in tick ${q.tick} of horse ${horse}`)
  console.log(`horse ${horse}, landing on the other lead: his tail swings over`)
 }))
+// Take-offs out of the ordinary. Who has lost his way goes to a fence whose turn it is not: his horse did not gather himself for
+// it, and the whole of him was thrown up by 14 cm as he went off. And who goes off in the middle of a stride, because the second
+// part of a double came too soon, changes his lead in that tick: his back went over to the other side by 5 cm.
+// The third is no take-off: he goes close by one fence, and all at once the core shows him the next.
+await Promise.all([[{rider:'near',site:5,seed:4,tall:140,drops:4,horse:4},3850,4044],[{rider:'good',site:5,seed:1,tall:160,drops:7,horse:3},7060,7180],[{rider:'good',site:5,seed:1,tall:160,drops:7,horse:0,version:26},6120,6240]].map(async a=>{
+ const [ride,from,to]=a as [{horse:number},number,number],{steps}=await whole(ridden({version:30,...ride} as never),{style:ride.horse,from,to})
+ for(const q of steps)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of horse ${ride.horse}, out of the ordinary`)
+ console.log(`horse ${ride.horse}, ticks ${from} to ${to}, out of the ordinary: ${steps.length} small steps`)
+}))

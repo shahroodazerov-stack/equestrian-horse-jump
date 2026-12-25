@@ -37,5 +37,5 @@ if(typeof addEventListener!=='undefined')addEventListener('pagehide',release)
 export function lastToGo(done:()=>void):boolean{
  const q=app.disk.career&&waiting(app.disk.career);if(!q){release();return getsOff(done)}
  const on=()=>{release();done()}
- seen();void import('./play').then(({show})=>show(q.r,q.found,on,q.mine),on);return true
+ seen();void import('./play').then(({show})=>show(q.r,q.found,on,q.mine,q.winner),on);return true
 }
