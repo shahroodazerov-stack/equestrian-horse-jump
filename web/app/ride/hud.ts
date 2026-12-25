@@ -34,6 +34,7 @@ import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
+import {beatMark,beating} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {owed} from '../../interface/clock'
 import {input} from '../input'
@@ -50,7 +51,7 @@ export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
  const buttons=app.run.version<realAids&&challenge(app.course)?[...touch().slice(0,4),['long',tr`Lengthen`],...touch().slice(4)]:touch(),button=([id,name]:string[])=>`<button data-held="${id}">${name}</button>`
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
- <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
+ <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="beat" hidden aria-hidden="true"></div>
  ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
  ${replay?'':nextHtml}
  <div id="caption" aria-hidden="true"></div>${mapHtml}</div>`
@@ -130,7 +131,7 @@ export function updateHud(){
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
- stand(dt)
+ stand(dt);beatMark()
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
@@ -199,14 +200,14 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
  const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help),beside=own?word.look(run.s,run.rec.steps):undefined
- if(beside&&(!ask||ask==='hands'))return ['jump',better[beside]]
+ if(beside&&!beating()&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
   case 'canter':return [input.device==='pad'||own?'jump':'up',tr`Canter`]
   // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
   case 'gallop':return own?['',hint('seatUp')+hint('reinOut')+hint('jump')+tr`Light seat, long reins, leg`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
   case 'check':return help.takeOff?['down',tr`Bring him back`]:['',hint('seatIn')+hint('reinIn')+hint('collect')+tr`Sit down, short reins, take`]
-  case 'leg':return ['jump',own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
+  case 'leg':return beating()?undefined:['jump',own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
   case 'hands':return ['collect',tr`Take, and give`]
   case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
  }

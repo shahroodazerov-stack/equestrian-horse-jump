@@ -371,7 +371,7 @@ try{
   // Help is about the lesson that is being ridden: she says what is different.
   await p.keyboard.press('3');await told('only what you ask','Help changes nothing');await p.keyboard.press('3');await told('jumps alone','Help changes nothing');await p.keyboard.press('3');await told('Take up the reins','The line comes back')
   // Whatever is pressed first takes the reins. Many try Enter.
-  await p.keyboard.press('Enter');await told('Walk on','The first press takes the reins')
+  await p.keyboard.press('Enter');await told('walks on','The first press takes the reins')
   await p.keyboard.press('Enter');assert.ok(await p.locator('#hud').count(),'A second Enter leaves the lesson')
   await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
   assert.ok(await p.locator('#first').isVisible());await p.locator('#goal').waitFor({state:'visible',timeout:5000}) // with the next picture
@@ -380,7 +380,7 @@ try{
   await p.reload();await p.waitForSelector('.home')
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Take up the reins','The first minute again')
-  await tap(p,0);await told('Walk on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){

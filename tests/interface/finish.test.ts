@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {boardOf,gained,lostWords,meaning,rankOf,type Row} from '../../web/interface/finish-words'
 const row=(place:number,name:string,faults:number|undefined,time:number,you=false):Row=>({place,name,horse:'',...(faults===undefined?{}:{faults}),time,...(you?{you}:{})})
-const say=(rows:Row[],more={})=>{const me=rows.find(r=>r.you)!;return meaning({score:me.faults??0,time:me.time!,limit:70,standing:{rows,open:false,...more}})}
+const say=(rows:Row[],more={})=>{const me=rows.find(r=>r.you)!;return meaning({score:me.faults??0,time:me.time!,limit:70,late:Math.max(0,Math.ceil(me.time!-70)),standing:{rows,open:false,...more}})}
 // In front, and by how much.
 assert.equal(say([row(1,'You',0,60.1,true),row(2,'Clara Heller',0,60.52)]),'0.42 s ahead of Clara Heller.')
 assert.equal(say([row(1,'You',0,60.1,true),row(2,'Clara Heller',4,58)]),'Nobody else clear.')

@@ -12,10 +12,13 @@ import {beside} from './beside'
 type Switched={defines?:Record<string,unknown>}
 void ready()
 export function ghost(){
- let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),seen=0,abreast=beside(),at=new Float32Array(0),then=0
- const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
- // A single, depth-tested material keeps the ghost visually distinct. Fade
- // it at overlap so the player and the flags stay legible during a jump.
+ let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),depths=new Map<T.Material,T.Material>(),seen=0,abreast=beside(),at=new Float32Array(0),then=0
+// Your own best ride is the same pair in the same coat, and one looks through it. First only
+ // its depth is drawn, so that no leg shows through a flank, then its colours over that.
+ const copy=(from:T.Material)=>{
+  const m=from.clone(),on=(from as Switched).defines;if(on)(m as Switched).defines={...on}
+  m.onBeforeCompile=from.onBeforeCompile;m.customProgramCacheKey=from.customProgramCacheKey;m.userData=from.userData;return m
+ }
  function show(sc:T.Scene,model:T.Object3D,course:Course,s?:Float32Array,player?:Float32Array,turn?:number,eye?:T.Vector3){
   const dt=!player||player[0]<then?0:Math.min(1,(player[0]-then)/120);then=player?.[0]??0
   if(!s||!player){
@@ -36,9 +39,12 @@ export function ghost(){
    for(const m of own.values())m.opacity=seen
    actor.pose(at,s[0]/120,0,Infinity,false,1,turn);return
   }
-  actor.root.visible=gap>2.3&&gap<75
+  // Not on top of you, and never between you and the lens.
+  const goal=gap>2.3&&(!eye||open(s,player,eye))?clip((gap-2.3)/1.6)*clip((75-gap)/25):0
+  seen=goal>seen?Math.min(goal,seen+3*dt):Math.max(goal,seen-5*dt)
+  actor.root.visible=seen>.02
   if(!actor.root.visible)return
-  ghostInk.opacity=.23*clip((gap-2.3)/2.2)*clip((75-gap)/25)
+  for(const m of own.values())m.opacity=.46*seen
   actor.pose(s,s[0]/120,0,Infinity,false,1,turn)
  }
  // Whether the lens sees you: the guest is beside the line to your horse, or behind him.
@@ -58,16 +64,23 @@ export function ghost(){
    comparison.root.traverse(o=>{
     if(!(o instanceof T.Mesh)||Array.isArray(o.material))return
     const from=o.material as T.Material;let m=own.get(from)
-    if(!m){m=from.clone();const on=(from as Switched).defines;if(on)(m as Switched).defines={...on};m.onBeforeCompile=from.onBeforeCompile;m.customProgramCacheKey=from.customProgramCacheKey;m.userData=from.userData;m.alphaHash=true;own.set(from,m)}
+    if(!m){m=copy(from);m.alphaHash=true;own.set(from,m)}
     o.material=m
    })
    comparison.root.visible=false;return
   }
   comparison=withDetail(true,()=>pair(model,0,2,true,course))
-  comparison.root.visible=false;thrifty(comparison.root)
-  comparison.root.traverse(o=>{
-   if(o instanceof T.Mesh){o.material=ghostInk;o.castShadow=o.receiveShadow=false}
-  })
+  comparison.root.visible=false
+  const parts:T.Mesh[]=[];comparison.root.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))parts.push(o)})
+  for(const o of parts){
+   const from=o.material as T.Material;let m=own.get(from),deep=depths.get(from)
+   if(!m){m=copy(from);m.transparent=true;m.depthWrite=false;own.set(from,m)}
+   if(!deep){deep=copy(from);deep.transparent=true;deep.colorWrite=false;deep.depthWrite=true;depths.set(from,deep)}
+   o.castShadow=false;const under=o.clone(false) as T.Mesh;under.material=deep;under.position.set(0,0,0);under.quaternion.identity();under.scale.set(1,1,1)
+   if(o.morphTargetInfluences)under.morphTargetInfluences=o.morphTargetInfluences
+   under.renderOrder=8;o.renderOrder=9;o.material=m;o.add(under)
+  }
+  thrifty(comparison.root)
   sc.add(comparison.root)
  }
  // `clear` where the ring stays and only the pair goes. Otherwise the ring has taken all of
@@ -75,8 +88,8 @@ export function ghost(){
  function gone(clear=false){
   if(clear&&who){const back=new Map([...own].map(([a,b])=>[b,a]));comparison!.root.traverse(o=>{if(o instanceof T.Mesh)o.material=back.get(o.material as T.Material)??o.material});who.drop()}
   else if(clear)comparison?.root.removeFromParent()
-  for(const m of own.values())m.dispose()
-  own=new Map();comparison=who=undefined;name='';seen=then=0;abreast=beside()
+  for(const m of [...own.values(),...depths.values()])m.dispose()
+  own=new Map();depths=new Map();comparison=who=undefined;name='';seen=then=0;abreast=beside()
  }
  return {show,prepare,get root(){return comparison?.root},hide(){if(comparison)comparison.root.visible=false;seen=0},gone}
 }
