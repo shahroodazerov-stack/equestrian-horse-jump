@@ -2,7 +2,7 @@
 // the one ride that comes next, by its name. A class that is ridden once goes on
 // to its next step instead.
 import {coursesAt,hours,stops,visit} from '../../content/circuit'
-import {trails} from '../../content/country'
+import {harder,trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {challenge} from '../../content/pace'
@@ -82,7 +82,7 @@ export function offer(s:State):Row{
    const less=lessHelp(app.lastResult,s.clear);return less?[again,less,further(c,track)]:[again,further(c,track)]
   }
   const trail=trails.findIndex(t=>t.id===c.id)
-  if(trail>=0){const next=trails[(trail+1)%trails.length];return [again,{act:'offer',text:titleOf(next),go:()=>{app.wild=trails.indexOf(next);enter(next)}}]}
+  if(trail>=0){const next=trails[harder(trail)];return [again,{act:'offer',text:titleOf(next),go:()=>{app.wild=trails.indexOf(next);enter(next)}}]}
   return [again]
  }
  const row=pick();ready=row.find(o=>o.go);return row

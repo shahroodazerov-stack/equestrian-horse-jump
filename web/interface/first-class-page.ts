@@ -11,14 +11,14 @@ import {input} from '../app/input'
 import {entryName,spoken} from '../app/format'
 import type {Run} from '../run'
 import {twoRounds} from '../show'
-import {atShow,clears,enough,firstClass,firstNight,isFirstClass,isFirstNight,jumpOffOf,lineLies,neverAtShow,nightAids} from './first-class'
+import {atShow,clears,enough,firstClass,firstNight,isFirstClass,isFirstNight,jumpOffOf,lineLies,neverAtShow,nightAids,ofNight} from './first-class'
 import {lend} from './ladder-page'
 export const firstOffer=()=>neverAtShow(app.disk)
 export function toFirstClass(){app.grandPrix=undefined;pick(firstClass(),'home')}
 on('first-class',()=>toFirstClass())
 // The first night: from the first jump straight into the hall, with the helps of
 // the first lesson and the line. They are lent to it and go back with the next other ride.
-export const nightWaits=()=>firstOffer()&&!Object.keys(app.disk.best).some(k=>k.startsWith(firstNight().id+'-'))&&!app.disk.rides.some(r=>isFirstNight(r.c))
+export const nightWaits=()=>firstOffer()&&!Object.keys(app.disk.best).some(ofNight)&&!app.disk.rides.some(r=>isFirstNight(r.c))
 export function toFirstNight(){app.grandPrix=undefined;lend(nightAids,isFirstNight);pick(firstNight(),'home')}
 on('first-night',()=>toFirstNight())
 // Clear in the first round, and then the game was closed or the menu opened: the class is still

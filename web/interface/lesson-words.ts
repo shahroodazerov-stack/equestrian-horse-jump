@@ -36,7 +36,8 @@ const fit=(v:View)=>!v.fit||v.turn?'':v.fit>0?v.legs?tr`Too far off. {jump}, lon
 const between_=()=>tr`Off the beat. Wait for the third one.`
 // One leg changes nothing that can be seen, so she says that it was right and not yet enough.
 const again=(v:View):Line|undefined=>v.legs&&v.asked&&v.idle<1.3?{now:tr`He felt that. {jump} And again.`}:undefined
-const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?tr`${v.horse} waits for your legs. {jump} Canter.`:tr`{jump} Both legs, once in each stride, until he canters.`
+export const waits=(horse:string)=>tr`${horse} waits for your legs. {jump} Canter.`
+const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?waits(v.horse):tr`{jump} Both legs, once in each stride, until he canters.`
 // Two lessons are about stride and seat. There the horse keeps the line whenever nobody steers.
 const alone_=(v:View)=>tr`${v.horse} takes the line this time.`
 // A half-halt: the hand closes, and what counts is that it opens again.
@@ -98,6 +99,7 @@ export const lines:((v:View)=>Line)[]=[
   if(v.next>v.last)return tr`Through the flags.`
   if(!v.started&&!v.back)return alone_(v)
   const pair=Math.ceil(v.next/2),inside=v.next%2===0
+  if(pair===1&&v.legs&&v.idle>1.1&&(inside||v.strides<9))return {stay:tr`{jump} Again, once a stride.`}
   if(pair===1)return inside?tr`Six strides.`:tr`Two poles, ${between} m. Count the strides.`
   if(!v.legs&&(inside||v.strides<7))return {stay:pair===2?tr`Hold {down}. {collect}, and let go.`:tr`Hold {up}.`}
   // A hand in every stride keeps him short, and the leg with it keeps him cantering. One that
