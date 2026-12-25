@@ -404,7 +404,7 @@ class Person:
                 g = .100 if kind == 'highA' else .030
                 w = np.array([.17, S + .37, k * g]); F, O = np.array([.10, 1, -k * .10 + k * (g - .03) * 3]), np.array([-1, .10, -k * .12]); pole = sh + np.array([.18, .05, k * .6]); curl = 9
             elif kind == 'shout':                             # both hands round the mouth, for a call across the ring
-                w = eye + np.array([.035, -.152, k * .094]); F, O = np.array([.62, .78, -k * .10]), np.array([-.75, .55, 0]); pole = np.array([.20, S - .42, k * .62]); curl = 18
+                w = eye + np.array([.005, -.128, k * .098]); F, O = np.array([.80, .42, -k * .30]), np.array([-.42, .80, 0]); pole = np.array([.20, S - .42, k * .62]); curl = 20
             elif kind == 'wave':
                 w = sh + np.array([.12, .36, k * .20]); F, O = np.array([.10, 1, k * .18]), np.array([.1, 0, -k]); pole = sh + np.array([.1, -.35, k * .6]); curl = 6
             elif kind == 'clasp':                             # both hands folded before the mouth

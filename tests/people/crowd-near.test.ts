@@ -69,6 +69,12 @@ for(const [kind,n] of [['seated',41],['standing',32],['rail',24]] as const)for(l
   }
   assert(!moved&&wide<.09&&wide<was*.65,kind+i+': a hand of '+wide.toFixed(3)+' m')
  }
+ // Whoever laughs lifts the corners of the mouth, and whoever takes fright lets them hang. A mouth that only opens is a snarl.
+ {
+  let up=0,down=0,wide=0
+  for(let v=0;v<s.n;v++){const [x,y,z]=[0,1,2].map(e=>s.position[v*4+e]/unit-s.joints[15+e]);if(x<.04||y>-.012||y<-.05||Math.abs(z)<.018||Math.abs(z)>.034)continue;wide++;up+=s.face[v*8+1]/2;down+=s.face[v*8+5]/2}
+  assert(wide>9&&up/wide>4&&down/wide<-1.5,`${kind+i}: the corners of the mouth go ${(up/wide).toFixed(1)} mm up in joy and ${(down/wide).toFixed(1)} mm in fright`)
+ }
  let tall=0;for(let v=0;v<s.n;v++)tall=Math.max(tall,s.position[v*4+1]/6000-s.floor);assert(tall>1.2&&tall<2.15,kind+i+' is '+tall+' m tall')
 }
 assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,41);assert.equal(standingActs.length,32);assert.equal(railActs.length,24);assert.equal(railKit.length,pairFrom+8);assert.equal(seatedKit.length,41);assert.equal(rests.length,41)

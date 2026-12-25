@@ -64,7 +64,8 @@ export const reactions:Record<number,Reaction>={
  [H.Spook]:{feeling:'gasp',from:.25,to:.8,how:own,reach:.5},[H.Buck]:{feeling:'gasp',from:.25,to:.8,how:own,reach:.5},[H.Slip]:{feeling:'gasp',from:.1,to:.6,how:own,reach:.5},
  [H.Refusal]:{feeling:'groan',from:.9,to:.9,how:()=>1},[H.Water]:{feeling:'groan',from:.45,to:.45,how:()=>1}
 }
-export const lasting={gasp:2.2,groan:3.4,relief:2.4,clap:6,stir:4}
+// How long each is remembered. Over a rail some shake their heads long after the groan has died away.
+export const lasting={gasp:2.2,groan:8,relief:2.4,clap:6,stir:4}
 const none=():Moment=>({x:0,z:0,age:-1,power:0})
 // A stand knows what it has come for. Height says it, and being a class of a show at all.
 // In New York and Rio they shout for less than in Tokyo.

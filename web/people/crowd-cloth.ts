@@ -22,6 +22,8 @@ const tops:Record<string,Top[]>={
  rail:['gilet','jacket','gilet','knit','tee','polo','shirt','','hoodie','tee','shirt','jacket','gilet','polo','knit','jacket','coat','hoodie','','tee','','','','']
 }
 const {plain,breton,stripe,gingham,tartan,band,print,melange,yoke,quilt}=Weave
+// The figures of men. Dots and flowers are for the others.
+const men:Record<string,number[]>={seated:[0,2,4,6,9,11,13,14,17,18,20,22,27,28,30,31,34,35,37,38,40],standing:[0,2,4,5,8,12,14],rail:[1,3,5,7,10,12,13,17,20,22,23]}
 // Of a hundred who wear it. What is left over is plain.
 const cuts:Record<Exclude<Top,''>,[number,number][]>={
  shirt:[[stripe,.30],[gingham,.20],[tartan,.18]],tee:[[breton,.24],[band,.10],[print,.10]],polo:[[band,.18],[breton,.16]],knit:[[melange,.26],[breton,.18],[band,.14]],
@@ -37,6 +39,7 @@ export function weave(list:Guest[],dress:Dress){
   const top=tops[g.sheet]?.[g.who??-1];if(!top)continue
   const r=(k:number)=>part(sin(g.phase*(12.9898+k*7.13)+k*4.1)*43758.5453)
   let q=r(1),kind:number=plain;for(const [k,w] of cuts[top]){if(q<w){kind=k;break}q-=w}
+  if(kind===print&&men[g.sheet]?.includes(g.who??-1))kind=r(5)<.5?band:breton
   if(kind===plain)continue
   const dark=light(g.cloth)<.34,pick=(a:readonly number[])=>a[floor(r(2)*a.length)]
   let base=g.cloth,alt:number

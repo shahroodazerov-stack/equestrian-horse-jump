@@ -214,7 +214,12 @@ export function actor(poses:string[]){
    if(c<.10*m.groan.power+.52*close+(n.behind||!seated?0:frontRow*close)){over(o,bad(n,free),swell(t,1.0+1.7*b,.24,.55));o.lean+=.05*e}
    else{
     // Air out of the chest, then a look at whoever is beside.
-    o.lean-=.10*e*(.4+h[1]);o.lift-=1.*e;o.pitch=-.32*h[2];const turn=swell(t-.25-.4*h[3],1.9+b,.35,.6);if(n.side&&h[4]<.55){o.look=max(o.look*(1-turn),turn);o.yaw=n.side*.9;o.pitch=-.04}else{o.look=.8*turn*h[5];o.yaw=.16*sin(t*6.5)}
+    o.lean-=.10*e*(.4+h[1]);o.lift-=1.*e;o.pitch=-.32*h[2];
+    // One couple in four has something to say about it, until the next fence comes close.
+    const talks=n.side&&loop(n.pair,14)<.26,turn=swell(t-.25-.4*h[3],1.9+b+(talks?2.6+1.4*loop(n.pair,15):0),.35,.6)*(talks?1-ease((t-1.8)/.7)*(1-ease((calm_-.3)/.4)):1)
+    if(talks||n.side&&h[4]<.55){o.look=max(o.look*(1-turn),turn);o.yaw=n.side*.9;o.pitch=-.04}else{o.look=.8*turn*h[5];o.yaw=.16*sin(t*6.5)}
+    if(talks&&n.act!=='rail'){const says=turn*ease((t-1.1)/.5)*(n.first?.5+.5*sin(t*1.9+n.pair):.5-.5*sin(t*1.9+n.pair));if(n.first||h[6]<.5)over(o,seated?N.talk:N.stalk,(.35+.55*says)*turn*ease((t-1.1)/.5)*free);o.cheer=max(o.cheer,.10*says)}
+   
     if(seated&&h[6]<.22)over(o,N.fist,.8*swell(t,.9,.14,.45))
    }
   }

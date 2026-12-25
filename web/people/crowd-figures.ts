@@ -64,7 +64,8 @@ const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;
  attribute vec4 limb,pull,faceA,faceB;
- varying vec3 at_,rest_,slant_;varying vec4 turn_;varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_;
+ // Centroid: at an outline the middle of a pixel lies beyond the triangle, and its place on the picture on somebody else's sleeve.
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;what_=limb.w;bool light=what_>7.5;on_=light?uv/8192.:uv/1024.;
   rest_=position/6000.;vec3 p=light?rest_:rest_+(faceA.xyz*mood_.y+faceB.xyz*mood_.z)/2000.;
@@ -132,7 +133,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes,smalls;uniform float grain;
- varying vec3 at_,rest_,slant_;varying vec4 turn_;varying vec2 on_;flat varying int slot_;flat varying float layer_,what_;
+ varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;flat varying int slot_;flat varying float layer_,what_;
  vec3 lean_;float shut_,kind_,shine_;vec4 how;
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
@@ -150,18 +151,19 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   vec3 sunned=mix(vec3(.87,.825,.78),vec3(1.05,1.045,1.04),SLOT(65).z);
   if(light){
    vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(head_>0.)s_.rgb=mix(s_.rgb,textureGrad(heads,vec3(hu_,layer_),hx_,hy_).rgb,head_);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb)*sunned;
-   if(kind_<.5){if(rest_.y<-.04&&own_<.5)s_.rgb=trousers_(s_.rgb,SLOT(59).w);vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
+   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04?trousers_(s_.rgb,SLOT(59).w):from_.y>.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
-   lean_=normalize(slant_);if(head_>0.){vec3 b=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).xyz*2.-1.;vec4 q=normalize(turn_);b+=2.*cross(q.xyz,cross(q.xyz,b)+q.w*b);lean_=normalize(mix(lean_,b,head_));}vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
+   lean_=normalize(slant_);if(kind_>1.5&&kind_<2.5){vec3 r_=normalize(vec3(from_.x+.014,max(from_.y,0.)*.8,from_.z));vec4 q=normalize(turn_);r_+=2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_);lean_=normalize(mix(dot(lean_,r_)<0.?-lean_:lean_,r_,.62));}if(head_>0.){vec4 b_=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b_.a)*how.y*head_:0.;vec3 b=b_.xyz*2.-1.;b.y+=.8*fold;diffuseColor.rgb*=1.+.35*min(0.,fold);vec4 q=normalize(turn_);b+=2.*cross(q.xyz,cross(q.xyz,b)+q.w*b);lean_=normalize(mix(lean_,b,head_));}vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
-  vec4 c_=texture(tiles,vec3(on_,layer_));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
+  // The picture of a head knows the hair ten times finer than that of the body does.
+  vec4 c_=texture(tiles,vec3(on_,layer_));if((kind_<1.5||kind_>2.5)&&clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
   vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);
   if(kind_>3.5&&kind_<4.5&&on_.y>.92&&on_.x<.08){c_.rgb=mouth_(vec2((on_.x*512.-20.)/17.,(on_.y*512.-474.)/36.),layer_);shine_=-1.;}
-  if(head_>0.){vec4 a=textureGrad(heads,vec3(hu_,layer_),hx_,hy_);c_.rgb=mix(c_.rgb,a.rgb,head_);shine_=mix(shine_,a.a,head_);s_.xyz=mix(s_.xyz,textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).xyz,head_);
+  if(head_>0.){vec4 a=textureGrad(heads,vec3(hu_,layer_),hx_,hy_);c_.rgb=mix(c_.rgb,a.rgb,head_);shine_=mix(shine_,a.a,head_);vec4 b=textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_);float fold=kind_<1.5?laugh_(b.a)*how.y*head_:0.;s_.xyz=mix(s_.xyz,b.xyz,head_);s_.y+=.4*fold;c_.rgb*=1.+.35*min(0.,fold);
    if(a.a>.90&&fine_<.9){
     vec4 ey=SLOT(66);vec3 mid=vec3(ey.xy,ey.z*sign(from_.z)),e=normalize(from_-mid);float open_;
     vec3 lid=textureGrad(heads,vec3(onHead(mid+vec3(.0085,.0112,0.)),layer_),hx_,hy_).rgb;
-    c_.rgb=mix(c_.rgb,eye_(e,SLOT(67),lid,layer_,fine_,(.026-abs(from_.z))/.006,open_),smoothstep(.90,.97,a.a)*(1.-smoothstep(.45,.9,fine_)));shine_=mix(.4,1.,open_);
+    c_.rgb=mix(c_.rgb,eye_(e,SLOT(67),lid,layer_,fine_,(.026-abs(from_.z))/.006,how.y,open_),smoothstep(.90,.97,a.a)*(1.-smoothstep(.45,.9,fine_)));shine_=mix(.4,1.,open_);
    }}if(SLOT(60).w>.5)c_.rgb=crewShirt(c_.rgb,dye.rgb);
   // Nobody wears sunglasses in a hall: the frame stays and the dark glass goes.
   if(kind_>4.5&&hall_>.5&&on_.y>.92&&on_.x>.086&&on_.x<.203&&dot(c_.rgb,vec3(1.))<.6&&length((on_-vec2(.1445,.957))/vec2(.052,.030))<1.)discard;
@@ -169,7 +171,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   // White shoes and caps are the first thing one sees in the sun, and nobody should see them first.
   if(rest_.y<-.80&&(kind_<.5||kind_>2.5))c_.rgb=shoes_(c_.rgb,SLOT(59).w);else if(kind_>2.5&&kind_<3.5)c_.rgb=min(c_.rgb,vec3(.58));else if(kind_>.5&&kind_<1.5)c_.rgb=skin_(c_.rgb)*sunned;
   if(kind_<.5){
-   if(rest_.y<-.04&&own_<.5)c_.rgb=trousers_(c_.rgb,SLOT(59).w);
+   if(own_<.5)c_.rgb=rest_.y<-.04?trousers_(c_.rgb,SLOT(59).w):from_.y>.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
    vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_)),bunch=0.;vec3 q=seam_(rest_,lean_,cut);
    if(alt.w>.5&&own_>.1){float t=weave_(q,alt.w,cut.z,px);dye.rgb=mix(dye.rgb,alt.rgb,t);if(alt.w>8.5)lean_=normalize(lean_-vec3(0.,.55*sin(6.2831853*(q.y/.058+.5))*(1.-smoothstep(.01,.03,px)),0.)*step(q.z,.5));}
    bunch=cut.w*bunch_(q,rest_,px);vec3 g=crease_(q,rest_,cut.z);bool torso=q.z<.5||rest_.y<-.04;
@@ -183,6 +185,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    if(textureGrad(headSlopes,vec3(hu_,layer_),hx_,hy_).a<.5+.24*dust)discard;
    // A fringe ends at the brows, whatever the wig wants. Nobody hides from a camera that close.
    if(h_.x>.040&&abs(h_.z)<.054+.012*ends&&h_.y<.043+.036*ends+.004*dust+.004*h_.z*h_.z/.0025)discard;
+   // Hair is one soft body and not a heap of cards: each strand takes most of its light from the round of the head.
+   vec3 round_=normalize(vec3(h_.x,max(h_.y,0.)*.8,h_.z));lean_=normalize(mix(dot(lean_,round_)<0.?-lean_:lean_,round_,.62));
    diffuseColor.rgb=hair_(h_,diffuseColor.rgb,ink_(SLOT(66).w)*SLOT(54).y,layer_,lean_);
   }
   vec3 smooth_=normalize(s_.xyz*2.-1.);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
@@ -199,7 +203,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(how.w>.5)gl_FragColor.a=.96;')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?shine_>.93?.12:.62-.26*shine_:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?shine_<0.?.45:.62-.50*shine_:.40;')
    .replace('#include <normal_fragment_maps>',`
-  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;if(gl_FrontFacing==(flip<0.))n=-n;
+  // Cloth has an inside. Skin has none: where it folds over itself, under a lip or in the crook of an arm, it is lit as if it did not.
+  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;if(gl_FrontFacing==(flip<0.)&&(kind_<.5||kind_>4.5||kind_>2.5&&kind_<3.5))n=-n;
    normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*flip,0.)).xyz);}`)
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   ${crowdLit}

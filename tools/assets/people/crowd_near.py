@@ -28,6 +28,7 @@ HAIR = PLAINHAIR | {'bob02', 'toigo_blunt_bob', 'toigo_curled_under_bob', 'toigo
 HATS = {'toigo_maga_hat', 'fedora_cocked', 'elvs_male_flat_cap1', 'mindfront_knitted_hat_01', 'culturalibre_cl_don_quixote_hat', 'elvs_charity_veil1', 'culturalibre_cl_bowler_hat'}
 # What the surface is, for the light in the game.
 CLOTH, SKIN, HAIRY, LEATHER, EYE, THING = range(6)
+CENTRE, SWELL = np.array([.035, .015, 0.]), .7          # a head's own picture: its middle, from the joint, and how much larger that is drawn; both once more in web/people/crowd-heads.ts
 
 # Skeleton --------------------------------------------------------------------
 BONES = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head'] + [b + s for b in ('clavicle', 'upperarm', 'lowerarm', 'hand', 'fingers', 'tips', 'thumb', 'thigh', 'calf', 'foot') for s in ('_l', '_r')]
@@ -124,16 +125,21 @@ def row_of(kind, i):
         if i == 0: s['wear'] = plainly(s['wear'], 'joepal_crude_t-shirt_female'); s['wear'] = [dict(name='shoes01', colour=0x4b3323) if isinstance(w, dict) and w['name'].startswith('shoes') else w for w in s['wear']]      # yard boots
         return s
     if kind == 'seated':
-        return dressed(i, C.seat_row(i))
+        s = dressed(i, C.seat_row(i)); s['wear'] = plainly(s['wear'], old=SCOOP) if i in (4, 37) else plainly(s['wear'], 'joepal_crude_t-shirt_female', 'toigo_basic_tucked_t-shirt') if i == 1 else s['wear']      # her jeans begin where the other shirt has already ended
+        return s
     s = dressed(i + (100 if kind == 'standing' else 200), (STANDING if kind == 'standing' else RAIL)[i])
     if kind == 'standing' and 21 <= i <= 28: s['wear'] = plainly(s['wear'])
+    if kind == 'standing' and i in (5, 18): s['wear'] = plainly(s['wear'], old=SCOOP)
     return s
 
 
-def plainly(wear, name='toigo_basic_tucked_t-shirt'):
+SCOOP = 'elvs_crude_t-shirt_male'                         # cut so low at the neck that a man seems to wear a blouse
+
+
+def plainly(wear, name='toigo_basic_tucked_t-shirt', old='namuhekam_male_polo_shirt'):
     """Whoever works lifts the arms. The polo shirt is sewn double and tears at the sleeve
     then, so they wear a shirt of one sheet."""
-    return [dict(name=name, colour=w['colour'], push=.004, fold=.004) if isinstance(w, dict) and w['name'] == 'namuhekam_male_polo_shirt' else w for w in wear]
+    return [dict(name=name, colour=w['colour'], push=.004, fold=.004, **(dict(mask=w['mask']) if 'mask' in w and 'polo' not in old else {})) if isinstance(w, dict) and w['name'] == old else w for w in wear]      # who has a job wears white, and the game paints it
 
 
 # How far from the skin each layer may stand, in metres. The wardrobe was cut for
@@ -281,10 +287,39 @@ def lipline(p):
     return [v[a[body] > .4 * a[body].max()] for a in (np.linalg.norm(tar('mouthRollUpper'), axis=1), np.linalg.norm(tar('mouthRollLower'), axis=1))]
 
 
+def teeth(p, faces, y0):
+    """What one sees in an open mouth: a strip along the bend on which the base figure has its teeth. The upper
+    row belongs to the skull and stays when the lips draw back. The lower edge goes with the jaw."""
+    lib = p.h.lib; v = p.h.v; row = lambda n: np.unique(lib.faces[lib.group == f'helper-{n}-teeth']); up, low = row('upper'), row('lower'); half = v[up, 2].max() * .98; mid = v[up, 2].mean(); foot = v[up, 1].min()
+    goes = [sum(lib.target('faceunits/' + n) * w for n, w in faces[k]) @ FRAME.T for k in ('cheer', 'dismay')]; P, uv, M = [], [], ([], [])
+    def at(k, z): n = k[np.argsort(abs(v[k, 2] - mid - z) - (v[k, 0] - v[k, 0].min()) * .15)[:3]]; return n, v[n, 0].max()
+    for r in range(3):
+        for t in (-1, -.72, -.38, 0, .38, .72, 1):
+            n, x = at(low if r == 2 else up, t * half); P.append([min(x, at(up, t * half)[1]) - (.003 if r == 2 else .0005), (foot + .0110, foot - .0015, v[low, 1].max() - .008)[r] + .003 * t * t * (r < 2), mid + t * half]); uv.append([20 + 17 * t, y0 + (1, 13, 37)[r]])
+            for g, o in zip(goes, M): o.append(g[n].mean(0) if r == 2 else [0, 0, 0])
+    F = [t for r in range(2) for a in range(r * 7, r * 7 + 6) for t in ([a, a + 1, a + 8], [a, a + 8, a + 7])]; return np.array(P), np.array(F), np.array(uv), *(np.array(o) for o in M)
+
+
+def carried(hair, skin, moves):
+    """Hair that lies on a cheek goes out with it when the cheek swells in a laugh."""
+    near, i = cKDTree(skin[0]).query(hair, 3); n = skin[1][i]; near = np.clip((.026 - near[:, :1]) / .014, 0, 1); return [near * (n * np.maximum((m[i] * n).sum(2), 0)[..., None]).mean(1) for m in moves]
+
+
 def under(hair, hat, middle):
     """Hair that would come through a hat lies flat beneath it."""
     d = hair['v'] - middle; r = np.linalg.norm(d, axis=1); d = d / r[:, None]; ray = tracer(hat['v'], hat['f']); L, j, _ = ray.intersects_location(np.broadcast_to(middle, d.shape), d, multiple_hits=False); far = np.full(len(r), 9.); far[j] = np.linalg.norm(L - middle, axis=1)
     hair['v'] = middle + d * np.minimum(r, np.maximum(far - .007, .06))[:, None]; hair['n'] = normals(hair['v'], hair['f'])
+
+
+def crest(hair, v, f, c, hat):
+    """A wig dives under the skin where it ends, and two coarse meshes cross there in
+    steps. So its rim lies on the skin, and crowd_heads.py draws where the hair begins."""
+    d = hair - c; r = np.linalg.norm(d, axis=1); d = d / r[:, None]; O = np.broadcast_to(c, d.shape); far = np.full(len(r), 9.); ray = tracer(v, f); L, j, t = ray.intersects_location(O, d, multiple_hits=True)
+    out = (ray.mesh.triangles_cross[t] * d[j]).sum(1) > 0; q = np.linalg.norm(L - c, axis=1); out &= q > .055; np.minimum.at(far, j[out], q[out])      # the skull comes first on the way out, then an ear
+    up = np.where((r < far + .0028) & (r > far - .022) & (far < .15), far + .0028, r)
+    if hat is not None:
+        L, j, _ = tracer(hat['v'], hat['f']).intersects_location(O, d, multiple_hits=False); top = np.full(len(r), 9.); top[j] = np.linalg.norm(L - c, axis=1); up = np.maximum(r, np.minimum(up, top - .003))
+    return c + d * up[:, None]
 
 
 def tracer(v, f):
@@ -353,13 +388,27 @@ def paint(uv, f, W, H):
 
 
 def faces_of(kind, i):
-    """Nobody laughs like the next one: some with the mouth closed, some show teeth, some
-    all of it, and one corner always goes further up than the other."""
-    r = np.random.default_rng([500 + i, len(kind)]); how = r.random(); jaw = .04 if how < .25 else .12 + .14 * r.random() if how < .62 else .36 + .22 * r.random(); lift = .20 if how < .25 else 1.; lean = .16 * (r.random() - .5); w = lambda a, b: a + (b - a) * r.random()
+    """Nobody laughs like the next one: a quarter with the mouth closed, a third show teeth,
+    the others all of it, and one corner always goes further up than the other. The cheeks
+    make the smile. A mouth that only opens is a snarl."""
+    r = np.random.default_rng([500 + i, len(kind)]); how = r.random(); w = lambda a, b: a + (b - a) * r.random(); lean = .16 * (r.random() - .5)
     side = lambda n, v, k=1.: ((n + 'Left', v * (1 + k * lean)), (n + 'Right', v * (1 - k * lean)))
-    cheer = (('jawOpen', jaw), *side('mouthSmile', w(.60, .85), 2), *side('cheekSquint', w(.45, .9)), *side('mouthUpperUp', w(.35, .55) * lift), *side('browOuterUp', w(.10, .50)), *side('eyeSquint', w(.15, .45)))
+    if how < .25: cheer = ((('jawOpen', .0), *side('mouthSmile', w(.90, 1.15), 2), *side('mouthDimple', w(.35, .60)), *side('cheekSquint', w(.55, .85))))
+    elif how < .60: cheer = ((('jawOpen', w(.07, .15)), *side('mouthSmile', w(1.0, 1.25), 2), *side('mouthDimple', w(.25, .50)), *side('cheekSquint', w(.80, 1.1)), *side('mouthUpperUp', w(.14, .26))))
+    else: cheer = ((('jawOpen', w(.30, .50)), *side('mouthSmile', w(1.2, 1.45), 2), *side('mouthStretch', w(.10, .30)), *side('cheekSquint', w(1., 1.25)), *side('mouthUpperUp', w(.20, .34)), *side('mouthLowerDown', w(.10, .25))))
+    cheer += (*side('browOuterUp', w(.10, .45)), *side('eyeSquint', w(.15, .35)))
     dismay = (('jawOpen', w(.02, .34)), ('browInnerUp', w(.6, 1.)), *side('mouthFrown', w(.45, .85)), ('mouthFunnel', w(0, .35)), *side('eyeWide', w(.2, .6)), *side('browOuterUp', w(0, .25)))
     return dict(cheer=cheer, dismay=dismay)
+
+
+FRAME = np.array([[0., 0, 1], [0, 1, 0], [-1, 0, 0]]) * .1       # from the frame of the targets to ours
+
+
+def moods(lib, p, names, faces):
+    """How far each vertex of the skin goes for a laugh and for a fright."""
+    own = cKDTree(p.h.v).query(next(q for q, m in zip(p.parts, names) if m == 'skin')['v'])[1]      # the vertex of the base figure that it is
+    return [sum(lib.target('faceunits/' + n) * w for n, w in faces[k])[own] @ FRAME.T for k in ('cheer', 'dismay')]
+
 
 # A pair of targets pulls the same thing one way and the other. How far a face may go from the mean, 1 is as far as the slider goes.
 PULLS = dict(head=dict(scale_horiz=.40, scale_vert=.30, scale_depth=.25), nose=dict(hump=.65, width1=.5, width2=.5, width3=.6, scale_vert=.45, scale_depth=.55, volume=.5, nostrils_width=.5, greek=.4, flaring=.4),
@@ -399,7 +448,8 @@ def own_face(kind, i, body):
 
 def dressed_up(kind, i, shop):
     """Somebody at rest in all their pieces, as the pictures are taken from them."""
-    lib, closet = shop; s = slighter(row_of(kind, i)); s['body'] = dict(s['body']); s['body']['more'] = list(s['body'].get('more', ())) + own_face(kind, i, s['body']); p = Person(lib, closet, s); p.elbows = .27; names = names_of(p); tailor(p, names); h = p.h; rest = p.rest
+    lib, closet = shop; s = slighter(row_of(kind, i)); s['wear'] = [dict(w, push=0.) if isinstance(w, dict) and w['name'] in HAIR else w for w in s['wear']]      # pressed in below a hat it is gone at the temples too, and `under` sees to the hat
+    s['body'] = dict(s['body']); s['body']['more'] = list(s['body'].get('more', ())) + own_face(kind, i, s['body']); p = Person(lib, closet, s); p.elbows = .27; names = names_of(p); tailor(p, names); h = p.h; rest = p.rest
     assert len(names) == len(p.parts), (names, len(p.parts))
     head_y = rest['neck_01'][1]; hi = []
     for q, name in zip(p.parts, names):
@@ -418,8 +468,15 @@ def dressed_up(kind, i, shop):
     worn = [q for q in hi if q['name'] in STAND or q['name'] in TROUSERS]; inside, _ = covered(bare['v'], bare['n'], worn) if worn else (np.zeros(len(bare['v']), bool), 0)
     if worn: worn = [q for q in worn if layer(q['name']) < 4]; inside |= (near_ < .035) & ~lit(tracer(np.vstack([q['v'] for q in worn]), np.vstack([q['f'] + o for q, o in zip(worn, np.cumsum([0] + [len(q['v']) for q in worn]))])), bare['v'], bare['n'])      # an armpit
     inside &= trunk; far = edge_of(bare['v'], inside); limb = np.array(lib.bones)[bare['W'].argmax(1)]
-    room = np.select([np.char.startswith(limb.astype(str), b) for b in ('pelvis', 'spine', 'clavicle', 'upperarm', 'lowerarm')], [.08, .08, .055, .028, .022], .03); bare['lost'] = inside & (far > room); bare['near'] = inside & ~bare['lost']
-    if worn: bare['W'] = along(bare['W'], bare['v'], np.clip(far / .02 - np.char.startswith(limb.astype(str), 'lowerarm'), 0, 1) * inside, np.vstack([q['v'] for q in worn]), np.vstack([q['W'] for q in worn]))
+    room = np.select([np.char.startswith(limb.astype(str), b) for b in ('pelvis', 'spine', 'clavicle', 'upperarm', 'lowerarm')], [.08, .08, .085, .028, .022], .03); rises = np.ones(len(bare['v'])); bare['lost'] = inside & (far > room)
+    # A shirt that hangs over the trousers goes up with raised arms, and there is a belly beneath it that stays.
+    low, loose = [q for q in hi if q['name'] in TROUSERS], [q for q in hi if q['name'] in STAND and q['name'] not in TUCKED]
+    if low and loose:
+        belted, _ = covered(bare['v'], bare['n'], low); hips = bare['v'][:, 1] > rest['pelvis'][1] - .10; line = np.maximum(edge_of(bare['v'], belted), edge_of(bare['v'], ~belted)); bare['lost'] &= ~(hips & trunk & (line < .075))
+        belt = np.percentile(bare['v'][belted & hips & trunk][:, 1], 95) if (belted & hips & trunk).any() else rest['pelvis'][1]; rises = np.where(np.isin(limb, [b for b in lib.bones if b.startswith(('pelvis', 'spine'))]), .3 + .7 * np.clip((bare['v'][:, 1] - belt - .05) / .08, 0, 1), 1)
+    bare['near'] = inside & ~bare['lost']
+    bare['v'] = bare['v'] - bare['n'] * (.014 * np.clip((far - .010) / .025, 0, 1) * inside * np.isin(limb, [b for b in lib.bones if b.startswith(('pelvis', 'spine', 'clavicle'))]))[:, None]      # what stays beneath a shirt keeps clear of it
+    if worn: bare['W'] = along(bare['W'], bare['v'], np.clip(far / .02 - np.char.startswith(limb.astype(str), 'lowerarm'), 0, 1) * inside * rises, np.vstack([q['v'] for q in worn]), np.vstack([q['W'] for q in worn]))
     cover = next((q for q in hi if q['name'] in HATS and 'veil' not in q['name']), None); thatch = next((q for q in hi if q['name'] in HAIR), None)
     if cover and thatch: under(thatch, cover, (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2 + [-.085, .02, 0])
     return p, s, names, hi, cover
@@ -439,10 +496,7 @@ def build(data, kind, i, shop, work):
             if q is not k and q['name'] not in HAIR: V.append(q['v']); F.append(q['f'] + o); o += len(q['v'])
         return tracer(np.vstack(V), np.vstack(F))
     skin = next(q for q in hi if q['name'] == 'skin'); hair = next((q for q in hi if q['name'] in HAIR), None)
-    # Which vertex of the base figure each vertex of the skin is, for the face.
-    own = cKDTree(h.v).query(next(q for q, m in zip(p.parts, names) if m == 'skin')['v'])[1]
-    S = np.array([[0, 0, .1], [0, .1, 0], [-.1, 0, 0]]); S = np.array([[0., 0, 1], [0, 1, 0], [-1, 0, 0]]) * .1
-    s['faces'] = faces_of(kind, i); moves = [sum(lib.target('faceunits/' + n) * w for n, w in s['faces'][k])[own] @ S.T for k in ('cheer', 'dismay')]
+    s['faces'] = faces_of(kind, i); moves = moods(lib, p, names, s['faces'])
     # Low figure, one garment at a time.
     child = p.spec['body']['age'] < .3; jobs, which = [], []
     for k, q in enumerate(hi):
@@ -453,16 +507,22 @@ def build(data, kind, i, shop, work):
             keep = (keep | q['near'][f].any(1)) & ~q['lost'][f].all(1)
             head = v[f, 1].min(1) > head_y; keep[head] &= seen(everything, v, f[head]) > .012
             lip = np.minimum(cKDTree(lipline(p)[0]).query(v)[0], cKDTree(lipline(p)[1]).query(v)[0]); keep |= (lip[f] < .0045).all(1); lips = np.abs(moves[0]).sum(1) > .002; near = np.zeros(len(v), bool); near[np.unique(f[keep])] = True; keep |= near[f].any(1) & lips[f].all(1)
+            for _ in range(2): near = np.zeros(len(v), bool); near[np.unique(f[keep])] = True; keep |= near[f].any(1) & (abs(v[f, 1].mean(1) - head_y + .02) < .06)      # a wide collar shows more of a neck than one looks for
+            if hair is not None:                                 # the hairline is drawn a finger further in than the wig ends, and there has to be a forehead beneath it
+                top_ = (v[f, 1].min(1) > head_y + .06) & covered(v, q['n'], [hair], .05, .012)[0][f].any(1); live = np.unique(f[keep & (v[f, 1].min(1) > head_y)]); keep |= top_ & (cKDTree(v[live]).query(v[f].mean(1))[0] < .024)
         else:                                                    # with the next two rings of triangles, or a collar has teeth like a saw
-            for _ in range(2 if name not in HAIR else 1): near = np.zeros(len(v), bool); near[np.unique(f[keep])] = True; keep |= near[f].any(1)
+            for _ in range(2): near = np.zeros(len(v), bool); near[np.unique(f[keep])] = True; keep |= near[f].any(1)
             out = p.parts[k].get('out')
-            if name in STAND: inside, _ = covered(v, out, [q], .03, -.002); keep &= ~(inside & (edge_of(v, inside) > .022))[f].all(1)      # the lining, but for its edge
+            if name in STAND:                                    # the lining, but for its edge
+                inside, _ = covered(v, out, [q], .03, -.002); gone = inside & (edge_of(v, inside) > .022); arm = q['W'][:, [b.startswith('upperarm') for b in lib.bones]].sum(1)
+                if 'polo' in name: gone &= ((arm < .03) | (arm > .97)) & (v[:, 1] < rest['neck_01'][1] - .06)      # its sleeves and collar are sewn on, and gape
+                keep &= ~gone[f].all(1)
             if name.startswith('shoes'):
                 legs = [o for o in hi if o['name'] in TROUSERS]
                 if legs: inside, _ = covered(v, q['n'], legs); keep &= ~(inside & (edge_of(v, inside) > .012))[f].all(1)
-            if name in TROUSERS:                                 # what hangs under a shirt goes, but for a hand's width
+            if name in TROUSERS:                                 # what hangs under a shirt goes, but for the hand's width that raised arms uncover
                 tops = [o for o in hi if o['name'] in STAND and o['name'] not in TUCKED]
-                if tops: inside, _ = covered(v, out, tops); keep &= ~(inside & (edge_of(v, inside) > .045))[f].all(1)
+                if tops: inside, _ = covered(v, out, tops); keep &= ~(inside & (edge_of(v, inside) > .085))[f].all(1)
         # A sleeve that comes out of a vest is covered at rest and bare in the next pose.
         if 'vest' in names and name in STAND and name != 'vest': keep |= (q['W'][:, [b.startswith(('upperarm', 'lowerarm')) for b in lib.bones]].sum(1)[f] > .30).all(1)
         f = f[keep]; fields = [q['n'] * 1.]; weights = [.006 if name in ('skin', 'eyes') else .004] * 3
@@ -473,14 +533,14 @@ def build(data, kind, i, shop, work):
             d = np.linalg.norm((v - (e + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.5 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone])
             k_ = 2.6 * face + 1.1 * hand + .5 * (v[:, 1] > head_y); fields += [v * k_[:, None]]; weights += [1., 1., 1.]; bare = np.isin(np.char.partition(bone.astype(str), '_')[:, 0], ['lowerarm', 'upperarm', 'calf', 'thigh'])[np.unique(f)].mean()
             fields += [moves[0] * 3., np.clip(1 - lip / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 6
-            want = 1080 + (150 if bare > .1 else 0)
+            want = 1122 + (150 if bare > .1 else 0) + (40 if hair is not None else 0)
         elif name == 'eyes': want = 40
-        elif name in HAIR: want = 540 if name != 'short01' else 360
+        elif name in HAIR: want = 510 if name != 'short01' else 350
         elif name in HATS: want = 340 if 'quixote' in name else 210 if 'veil' in name else 220 if 'fedora' in name else 130
         elif name.startswith('shoes'): want = 110
         elif 'boots' in name: want = 170
         else:                                                    # where cloth bends in another pose it keeps more corners
-            want = int(np.clip(820 * area, 230, 900)); bend = q['W'] @ np.array([[b.startswith(g) and b.endswith(e) for g, e in (('spine_03', ''), ('clavicle', '_l'), ('clavicle', '_r'), ('upperarm', '_l'), ('upperarm', '_r'), ('lowerarm', '_l'), ('lowerarm', '_r'), ('thigh', '_l'), ('thigh', '_r'))] for b in lib.bones], float); fields += [bend]; weights += [float(os.environ.get('BEND', .02))] * bend.shape[1]
+            want = int(np.clip(805 * area, 230, 880)); bend = q['W'] @ np.array([[b.startswith(g) and b.endswith(e) for g, e in (('spine_03', ''), ('clavicle', '_l'), ('clavicle', '_r'), ('upperarm', '_l'), ('upperarm', '_r'), ('lowerarm', '_l'), ('lowerarm', '_r'), ('thigh', '_l'), ('thigh', '_r'))] for b in lib.bones], float); fields += [bend]; weights += [float(os.environ.get('BEND', .02))] * bend.shape[1]
         jobs.append((v, f, np.hstack(fields), weights, want, 0)); which.append(k)
     short = shorten(jobs)
     # One list of vertices for the whole figure.
@@ -492,6 +552,8 @@ def build(data, kind, i, shop, work):
         kindof += [SKIN if name == 'skin' else EYE if name == 'eyes' else HAIRY if name in HAIR else LEATHER if name.startswith('shoes') or 'boots' in name else CLOTH] * len(u)
         m0.append(moves[0][u] if name == 'skin' else np.zeros((len(u), 3))); m1.append(moves[1][u] if name == 'skin' else np.zeros((len(u), 3)))
     P, N, W, Fl, part, kindof, M0, M1 = np.vstack(P), np.vstack(N), np.vstack(W), np.vstack(Fl), np.array(part), np.array(kindof), np.vstack(m0), np.vstack(m1)
+    if hair is not None: k = kindof == HAIRY; P[k] = crest(P[k], P, Fl[[hi[q]['name'] == 'skin' for q in part]], rest['head'] + CENTRE, cover)
+    if hair is not None: k, sk = kindof == HAIRY, kindof == SKIN; M0[k], M1[k] = carried(P[k], (P[sk], N[sk]), (M0[sk], M1[sk]))
     # Unwrap. The hands get the most room. A head has a picture of its own, see crowd_heads.py, so it needs little here.
     import xatlas
     grow = np.ones(len(P)); is_skin = kindof == SKIN; e = (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2; d = np.linalg.norm((P - (e + [0, -.03, 0])) * [.5, 1, 1], axis=1)
@@ -512,7 +574,7 @@ def build(data, kind, i, shop, work):
         print({hi[k]['name']: (int((part == k).sum()), len(np.unique(idx[part == k]))) for k in np.unique(part)})
     out = np.vstack(outs)[vm]; P, N, W, kindof, M0, M1 = P[vm], N[vm], W[vm], kindof[vm], M0[vm], M1[vm]; Fl = idx
     colour, slope = bake(hi, everything, P, N, Fl, part, uv, s, hair, e, head_y)
-    P = tuck(P, out, Fl, part, [q['name'] for q in hi], P[:, 1] > rest['head'][1] - .02)
+    P = tuck(P, out, Fl, part, [q['name'] for q in hi], P[:, 1] > rest['head'][1] - .085)      # a scarf does not press in a chin
     # The strip at the lower edge: things in the hand, glasses, the dark of a mouth.
     A = dict(P=[P], N=[N], W=[W], uv=[uv], kind=[kindof], M0=[M0], M1=[M1], F=[Fl], thing=[np.zeros(len(P), int)]); extras(p, s, A, colour, slope, SIZE - STRIP, e)
     if hair is not None: wisps(hair, A, colour, e, i + {'seated': 0, 'standing': 100, 'rail': 200, 'job': 300}[kind], cover is not None)
@@ -606,14 +668,7 @@ def extras(p, s, A, colour, slope, top, eye):
     y0 = top + 1; yy, xx = np.mgrid[0:STRIP - 2, 0:SIZE]
     # A mouth: teeth above, dark below. It stands behind the lips.
     spot(0, y0, 40, 38, hexa(0x2a0d0c)); spot(0, y0, 40, 13, hexa(0x8f877a)); spot(0, y0 + 12, 40, 3, hexa(0x4a1c1a)); spot(6, y0 + 28, 28, 10, hexa(0x6a2a28))
-    ul, ll = lipline(p); m = (ul.mean(0) + ll.mean(0)) / 2; front = max(ul[:, 0].max(), ll[:, 0].max()); wide = np.percentile(abs(np.vstack([ul, ll])[:, 2]), 95) * .78; lib = p.h.lib
-    S = np.array([[0., 0, 1], [0, 1, 0], [-1, 0, 0]]) * .1; own = lib.faces[lib.group == 'body']; near = np.unique(own); q = near[np.argsort(np.linalg.norm(p.h.v[near] - ll.mean(0), axis=1))[:14]]; drop = [sum(lib.target('faceunits/' + n)[q].mean(0) * w for n, w in s['faces'][k]) @ S.T for k in ('cheer', 'dismay')]
-    P, uv, F, M0, M1 = [], [], [], [], []
-    for r, (dy, deep, k) in enumerate(((.010, .0185, 0.), (-.0005, .0185, 0.), (-.004, .0200, 1.))):
-        for z in (-1, -.5, 0, .5, 1): P.append([front - deep - .026 * z * z, m[1] + dy - (.0035 * (1 - z * z) if r == 1 else 0), m[2] + z * wide]); uv.append([3 + 34 * (z + 1) / 2, y0 + (1, 13, 37)[r]]); M0.append(drop[0] * k); M1.append(drop[1] * k)
-    for r in range(2):
-        for c in range(4): a = r * 5 + c; F += [[a, a + 1, a + 6], [a, a + 6, a + 5]]
-    add(P, F, uv, 'head', EYE, N=[1, 0, 0]); A['M0'][-1], A['M1'][-1] = np.array(M0), np.array(M1)
+    q, f, uv, m0, m1 = teeth(p, s['faces'], y0); add(q, f, uv, 'head', EYE, N=[1, 0, 0]); A['M0'][-1], A['M1'][-1] = m0, m1
     # Glasses: two lenses with the frame drawn on them, and thin sides.
     g = s.get('glasses')
     if g:
@@ -714,6 +769,7 @@ def wisps(q, A, colour, eye, seed, hat):
     low = 1 - (.68 if long or tied else .30) * np.clip((p[:, 1:2] - c[1] - .01) / .06, 0, 1)      # the crown lies flat
     reach, lift = reach * (.4 + .6 * low), lift * low; P = np.stack([p - n * .006, p - n * .004 + flow * reach * .62, p + flow * reach + n * lift], 1).reshape(-1, 3); F = np.arange(len(P)).reshape(-1, 3)
     own = A['P'][0]; k = np.nonzero(A['kind'][0] == HAIRY)[0]; uv = A['uv'][0][k]; full = colour[np.clip(uv[:, 1].astype(int), 0, SIZE - 1), np.clip(uv[:, 0].astype(int), 0, SIZE - 1), 3] > .9; k = k[full]
+    if len(k): l = colour[np.clip(A['uv'][0][k][:, 1].astype(int), 0, SIZE - 1), np.clip(A['uv'][0][k][:, 0].astype(int), 0, SIZE - 1), :3].mean(1); k = k[abs(l - np.median(l)) < .10 * max(np.median(l), .15) + .01]      # no black thorns on grey hair
     if not len(k): return
     j = k[cKDTree(own[k]).query(p)[1]]; j3 = np.repeat(j, 3); z = np.zeros((len(P), 3))
     for a, b in (('P', P), ('N', np.repeat(n, 3, 0)), ('W', A['W'][0][j3]), ('uv', A['uv'][0][j3]), ('kind', np.full(len(P), HAIRY)), ('M0', z), ('M1', z), ('F', F), ('thing', np.zeros(len(P), int))): A[a].append(b)

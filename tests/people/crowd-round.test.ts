@@ -30,7 +30,7 @@ type Look={claps:number,up:number,hands:number,cheer:number,dismay:number,w:Map<
 const see=(s:Float32Array,over=Infinity,ride?:Told,m=mood.read(s,over,ride)):Look[]=>all.map(n=>{
  act(n,s[0]/120,m,1,o);const w=new Map<string,number>();for(let i=0;i<o.count;i++)w.set(poses[o.pose[i]],(w.get(poses[o.pose[i]])??0)+o.weight[i])
  const of=(...names:string[])=>names.reduce((a,k)=>a+(w.get(k)??0),0)
- return {claps:of('clapA','clapB','sclapA','sclapB'),up:of('stand','sclapA','sclapB','raise_','pump','hug','sphone'),hands:of('clasp','mouth','knees','smouth','sfold'),cheer:o.cheer,dismay:o.dismay,w}
+ return {claps:of('clapA','clapB','sclapA','sclapB'),up:of('stand','sclapA','sclapB','raise_','pump','one','shout','highA','highB','hug','sphone'),hands:of('clasp','mouth','knees','smouth','sfold'),cheer:o.cheer,dismay:o.dismay,w}
 }),share=(l:Look[],f:(q:Look)=>boolean)=>+(l.filter(f).length/l.length).toFixed(3)
 const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scene=()=>scene;try{f()}finally{told.scene=was}}
 // The greeting. It is there when the round begins and gone before the first fence.

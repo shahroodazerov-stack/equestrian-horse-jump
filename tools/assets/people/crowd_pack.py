@@ -22,6 +22,14 @@ def squeeze(a):
     b = (d % (1 << 8 * w)).astype({1: '<u1', 2: '<u2'}[w]).T.copy().view('u1').reshape(-1, w).T; return b.tobytes()
 
 
+def deflate(b, step=4096):
+    """A new table of codes every few thousand bytes, because low bytes, high bytes and bones look nothing alike. It saves a twentieth."""
+    out = []
+    for how in (zlib.Z_DEFAULT_STRATEGY, zlib.Z_FILTERED):
+        c = zlib.compressobj(9, zlib.DEFLATED, 15, 9, how); out.append(b''.join(c.compress(b[i:i + step]) + c.flush(zlib.Z_BLOCK) for i in range(0, len(b), step)) + c.flush())
+    return min(out, key=len)
+
+
 SHEETS = ('', '-slope', '-far')                         # figures.webp, figures-slope.webp, figures-far.webp
 
 
@@ -75,7 +83,7 @@ def distant(z):
     q = far(z); u, first = np.unique(q['F'].ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(q['P']), -1); new[order] = np.arange(len(order)); F = new[q['F']]; P, N, W, uv, K = (q[k][order] for k in ('P', 'N', 'W', 'uv', 'kind'))
     top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0)
     streams = [np.hstack([np.round(P * UNIT).astype('i2'), oct16(N)[:, None]]), np.hstack([top, w5[:, 1:], K[:, None]]).astype('u1').astype('i1'), np.round(np.clip(uv, 0, TILE) * 64).astype('i2')]
-    tile = calm(q['tile'], q['used']); return dict(far=[len(P), len(F)]), [zlib.compress(b''.join(squeeze(s) for s in streams) + F.astype('<u2').tobytes(), 9)], tile
+    tile = calm(q['tile'], q['used']); return dict(far=[len(P), len(F)]), [deflate(b''.join(squeeze(s) for s in streams) + F.astype('<u2').tobytes())], tile
 
 
 def one(a):
@@ -84,6 +92,7 @@ def one(a):
     # Vertices in the order in which the triangles ask for them.
     u, first = np.unique(full.ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(z['P']), -1); new[order] = np.arange(len(order)); full, lite = new[full], new[lite]; assert lite.min() >= 0
     P, uv, W, M0, M1, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'thing'))
+    M0, M1 = (np.where(np.linalg.norm(m, axis=1, keepdims=True) < .0007, 0, m) for m in (M0, M1))      # what moves by less than a millimetre stays where it is
     # A seam of the picture splits a point of the surface. Its place and its bones are written once.
     raw = np.hstack([np.round(P * UNIT), np.round(M0 * SHIFT), np.round(M1 * SHIFT), K[:, None], z['kind'][order][:, None]]).astype('i8'); _, at, own = np.unique(raw, axis=0, return_index=True, return_inverse=True); own = own.ravel(); turn = np.argsort(at); back = np.empty_like(turn); back[turn] = np.arange(len(turn)); at, own = at[turn], back[own]
     top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0); face = np.abs(raw[:, 3:9]).sum(1) > 0; f = at[face[at]]
@@ -93,9 +102,9 @@ def one(a):
     from scipy.ndimage import binary_dilation
     used = paint(z['uv'], z['full'], 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
     slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, 128)]).clip(0, 255).astype('u1')
-    parts = [zlib.compress(squeeze(s), 9) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
+    parts = [deflate(squeeze(s)) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
     more, blobs, small = distant(z)
-    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [zlib.compress(body, 9)] + blobs, (colour, slope, small)
+    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [deflate(body)] + blobs, (colour, slope, small)
 
 
 def pack(work, out, people):

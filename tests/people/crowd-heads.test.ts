@@ -7,7 +7,7 @@ import {heads,unpack} from '../../web/people/crowd-pack'
 import {packed} from '../../web/view/packed'
 
 // The game looks up the picture where the builder has laid it: the same middle and the same swell on both sides.
-const [,x,y,swell]=/CENTRE, SWELL = np\.array\(\[([\d.]+), ([\d.]+), 0\.\]\), ([\d.]+)/.exec(readFileSync('tools/assets/people/crowd_heads.py','utf8'))!.map(Number)
+const [,x,y,swell]=/CENTRE, SWELL = np\.array\(\[([\d.]+), ([\d.]+), 0\.\]\), ([\d.]+)/.exec(readFileSync('tools/assets/people/crowd_near.py','utf8'))!.map(Number)
 assert(headGL.includes(`h-vec3(${String(x).replace(/^0/,'')},${String(y).replace(/^0/,'')},0.)`),'The middle of the head is elsewhere in the builder')
 assert(headGL.includes(`f*=${1+swell}/(1.+${String(swell).replace(/^0/,'')}*dot(f,f))`),'The builder draws the face larger or smaller')
 
@@ -37,7 +37,7 @@ for(const p of people.slice(0,40)){let shut=0,times=0,was=false;for(const t of t
 if(process.env.PYTHON!=='0')try{
  const said=execFileSync('python3',['-c',`import sys;sys.path.insert(0,'tools/assets/people')
 import numpy as np,re
-s=open('tools/assets/people/crowd_heads.py').read();ns={'np':np};i=s.index('CENTRE, SWELL');exec(s[i:s.index('\\n',i)],ns);ns['SIZE']=256
+s=open('tools/assets/people/crowd_near.py').read();ns={'np':np};i=s.index('CENTRE, SWELL');exec(s[i:s.index('\\n',i)],ns);ns['SIZE']=256;s=open('tools/assets/people/crowd_heads.py').read()
 for n in ('directions','places'):i=s.index('def '+n);exec(s[i:s.index('\\n\\n\\n',i)],ns)
 q=ns['directions'](64);p=ns['places'](q);g=(np.arange(64)+.5)/64;x,y=np.meshgrid(g,g);k=np.hypot(x-.5,y-.5)<.46;print(np.abs(p-np.stack([x,y],-1))[k].max())`],{encoding:'utf8',stdio:['ignore','pipe','ignore']})
  assert(Number(said)<1e-6,'There and back is '+said)

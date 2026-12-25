@@ -4,7 +4,8 @@
 // places on a picture. tools/assets/people/crowd_heads.py bakes the two:
 //   heads        colour, and in the alpha how the skin shines
 //   heads-slope  the slope in the frame of the resting body, and in the alpha how
-//                deep a way lies under hair, 0 at its edge and 1 a finger inside
+//                deep a way lies under hair, .5 at its edge and 1 a finger inside. Below
+//                .36 it is skin, and says how a laugh folds it, .18 not at all
 // The two numbers here are CENTRE and SWELL there.
 //
 // Eyes are drawn by the shader, because they move: where somebody looks and when
@@ -35,18 +36,21 @@ export const headGL=`
  vec2 onHead(vec3 h){vec3 d=normalize(h-vec3(.035,.015,0.));vec2 f=d.zy/sqrt(max(2.*(1.+d.x),1e-5));f*=1.7/(1.+.7*dot(f,f));return vec2(.5+.5*f.x,.5-.5*f.y);}
  // From the jaw down the neck belongs to the picture of the clothes again.
  float ofHead(vec3 h){return smoothstep(-.112,-.088,h.y);}
+ // What a laugh does to a cheek: 1 turns it up as far as it goes, -1 down into a fold.
+ float laugh_(float a){return clamp(a/.18-1.,-1.,1.);}
  // An open mouth, drawn where the strip of the clothes has a grey one: gum, teeth that stand apart from each other,
  // the dark, and a tongue. p runs from corner to corner, -1 to 1, and from the gum down, 0 to 1.
  vec3 mouth_(vec2 p,float who){
-  float px=fwidth(p.x)*4.6,t=p.x*4.6+.5*step(.5,fract(who*.37)),i=floor(t+.5),n=fract(sin(i*12.9+who*7.7)*437.5);
-  float side=1.-.62*p.x*p.x,edge=.335-.02*n-.05*p.x*p.x,crack=1.-.55*(1.-smoothstep(.02,.10+px,abs(t-i-sign(t-i)*.5)))/(1.+px*2.);
-  vec3 tooth=mix(vec3(.50,.43,.32),vec3(.56,.51,.42),fract(who*.61))*(.88+.12*n)*crack*side,gum=vec3(.24,.075,.065)*side,dark=vec3(.020,.006,.006),tongue=vec3(.22,.060,.055)*side*(.75+.25*smoothstep(.0,.25,abs(p.x)));
-  float w=fwidth(p.y);vec3 c=mix(gum,tooth,smoothstep(.055-w,.075+w,p.y-.035*abs(fract(t)-.5)));c=mix(c,dark,smoothstep(edge-w,edge+w,p.y));return mix(c,tongue,smoothstep(.62,.86,p.y+.10*p.x*p.x));
+  // Two broad ones in the middle, and narrower the further they stand round the bend.
+  float t=p.x*(3.55+2.2*p.x*p.x),px=fwidth(t),i=floor(t),n=fract(sin(i*12.9+who*7.7)*437.5);
+  float side=1.-.80*p.x*p.x,edge=.335-.02*n-.05*p.x*p.x,crack=1.-.38*(1.-smoothstep(.02,.10+px,abs(t-floor(t+.5))))/(1.+px*2.);
+  vec3 tooth=mix(vec3(.66,.59,.47),vec3(.74,.69,.60),fract(who*.61))*(.88+.12*n)*crack*side,gum=vec3(.24,.075,.065)*side,dark=vec3(.020,.006,.006),tongue=vec3(.22,.060,.055)*side*(.75+.25*smoothstep(.0,.25,abs(p.x)));
+  float w=fwidth(p.y);vec3 c=mix(gum,tooth,smoothstep(.055-w,.075+w,p.y-.035*abs(t-i-.5)));c=mix(c,dark,smoothstep(edge-w,edge+w,p.y));return mix(c,tongue,smoothstep(.62,.86,p.y+.10*p.x*p.x));
  }
  // Lids, the white, an iris with a dark rim, the pupil and the light in it. e is the way from the middle of the eye.
- // sight: yaw, pitch, the colour of the iris in one number, how far the lid is down.
- vec3 eye_(vec3 e,vec4 sight,vec3 lid,float who,float px,float corner,out float open_){
-  vec3 g=vec3(cos(sight.y)*cos(sight.x),sin(sight.y),cos(sight.y)*sin(sight.x)),t=e-g;float a=length(t),line=mix(.60+.55*min(0.,sight.y),-.62,sight.w);open_=smoothstep(line+px,line-px,e.y);
+ // sight: yaw, pitch, the colour of the iris in one number, how far the lid is down. Who is glad has the lower one up.
+ vec3 eye_(vec3 e,vec4 sight,vec3 lid,float who,float px,float corner,float glad,out float open_){
+  vec3 g=vec3(cos(sight.y)*cos(sight.x),sin(sight.y),cos(sight.y)*sin(sight.x)),t=e-g;float a=length(t),line=mix(.60+.55*min(0.,sight.y),-.62,sight.w);float low=mix(-1.2,-.36,glad)-.16*e.z*e.z;open_=smoothstep(line+px,line-px,e.y)*smoothstep(low-px,low+px,e.y);
   vec3 iris=ink_(sight.z);
   float rays=lock_(atan(t.y,t.z)*6.+who*3.7),white=1.-.30*smoothstep(.45,.95,abs(e.z));
   vec3 c=vec3(.50,.455,.42)*white;c=mix(c,vec3(.42,.22,.19),.55*smoothstep(.55,.95,corner));

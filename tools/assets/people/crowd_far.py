@@ -55,8 +55,10 @@ def far(z):
     job(skin & ~head, 8 + 120 * area(f[skin & ~head])); hair = k == HAIRY; job(hair, 58); left = P[f, 2].mean(1) < 0
     for s in (left, ~left): job((k == LEATHER) & s, 14)
     cloth = k == CLOTH; hat = cloth & head; job(hat, 34); body = cloth & ~hat; lab = pieces(f[body], len(P)); g = lab[f[:, 0]]; ids = [i for i in np.unique(g[body]) if (body & (g == i)).sum() > 8]; whole = sum(area(f[body & (g == i)]) for i in ids)
-    most = min(215, 432 - sum(len(t) for _, t, _ in parts) - len(glass))             # large bodies have large arms as well
-    for i in ids: job(body & (g == i), max(14, most * area(f[body & (g == i)]) / whole))
+    most = min(215, 440 - sum(len(t) for _, t, _ in parts) - len(glass))             # large bodies have large arms as well
+    share = [max(14, most * area(f[body & (g == i)]) / whole) for i in ids]
+    if share: share[int(np.argmax(share))] -= max(0, sum(share) - most)              # small pieces get their fourteen from the largest
+    for i, n in zip(ids, share): job(body & (g == i), n)
     # A mitten round the hand, a little way up the wrist.
     for s in HAND:
         v = np.unique(f[hands[s]])

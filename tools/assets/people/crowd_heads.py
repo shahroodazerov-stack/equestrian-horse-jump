@@ -10,16 +10,16 @@ the head at the rim, with the middle drawn larger.
                                                                the eyes are and what colour eyes and hair have
 
 heads        colour with what the sky reaches, and in the alpha how the skin shines, 1 for an eye
-heads-slope  the slope in the frame of the resting body, and in the alpha how deep under hair
+heads-slope  the slope in the frame of the resting body, and in the alpha how deep under hair, .5 at its edge.
+             Below .36 it is skin, and how far a laugh turns that up or down from .18
 """
 import json, os, struct, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from crowd_near import HAIR, Closet, Library, cosine, dressed_up, everyone, hexa, lipline, noise, sample, srgb, tracer
+from crowd_near import CENTRE, HAIR, SWELL, Closet, Library, cosine, dressed_up, everyone, faces_of, hexa, lipline, moods, noise, normals, sample, srgb, tracer
 from PIL import Image
 
 SIZE = 256
-CENTRE, SWELL = np.array([.035, .015, 0.]), .7          # from the joint of the head; both once more in web/people/crowd-heads.ts
 
 
 def directions(n):
@@ -35,10 +35,15 @@ def places(q):
     d = q / np.linalg.norm(q, axis=-1, keepdims=True); f = d[..., [2, 1]] / np.sqrt(np.maximum(2 * (1 + d[..., :1]), 1e-6)); r2 = (f * f).sum(-1, keepdims=True); f = f * (1 + SWELL) / (1 + SWELL * r2); return np.concatenate([.5 + .5 * f[..., :1], .5 - .5 * f[..., 1:]], -1)
 
 
-def bary(q, tri, loc):
-    """Uv, slope and weights of a place on each triangle."""
+def share(q, tri, loc):
+    """How much each corner of a triangle has in a place on it."""
     g = q['f'][tri]; a, b, c = q['v'][g[:, 0]], q['v'][g[:, 1]], q['v'][g[:, 2]]; e0, e1, e2 = b - a, c - a, loc - a; d00, d01, d11, d20, d21 = ((s * t).sum(1) for s, t in ((e0, e0), (e0, e1), (e1, e1), (e2, e0), (e2, e1))); den = d00 * d11 - d01 * d01 + 1e-18
-    w1 = np.clip((d11 * d20 - d01 * d21) / den, 0, 1)[:, None]; w2 = np.clip((d00 * d21 - d01 * d20) / den, 0, 1)[:, None]; w0 = 1 - w1 - w2; n = q['n'][g[:, 0]] * w0 + q['n'][g[:, 1]] * w1 + q['n'][g[:, 2]] * w2
+    w1 = np.clip((d11 * d20 - d01 * d21) / den, 0, 1)[:, None]; w2 = np.clip((d00 * d21 - d01 * d20) / den, 0, 1)[:, None]; return g, 1 - w1 - w2, w1, w2
+
+
+def bary(q, tri, loc):
+    """Uv and slope of a place on each triangle."""
+    g, w0, w1, w2 = share(q, tri, loc); n = q['n'][g[:, 0]] * w0 + q['n'][g[:, 1]] * w1 + q['n'][g[:, 2]] * w2
     t = q['uv'][tri]; return t[:, 0] * w0 + t[:, 1] * w1 + t[:, 2] * w2, n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
 
 
@@ -71,19 +76,30 @@ def strands(inside, at):
     order = np.sort(total[mask][::7]); u = np.searchsorted(order, total) / len(order); return .0035 + .0085 * u ** 1.4 + .003 * noise(at.reshape(-1, 3) * 70, 62).reshape(n, n)
 
 
+def rounded(cover, close, at):
+    """The outline of a wig on the skin has the teeth of its mesh, half a centimetre wide."""
+    import cv2
+    step = np.linalg.norm(np.gradient(at.astype('f4'), axis=1), axis=2); want = np.clip(.0045 / np.maximum(step, 1e-5), 2, 16); sizes = [2., 4., 8., 16.]; pick = np.abs(np.log(want)[..., None] - np.log(sizes)).argmin(-1); soft = np.zeros(cover.shape, 'f4'); flat = np.zeros_like(soft)
+    for q, size in enumerate(sizes): soft[pick == q] = cv2.GaussianBlur(cover.astype('f4'), (0, 0), size)[pick == q]; flat[pick == q] = cv2.GaussianBlur((cover & close).astype('f4'), (0, 0), size)[pick == q]
+    return np.where(flat > .6 * soft, soft > .5, cover)
+
+
 def head(kind, i, shop, ss=3):
     p, s, names, hi, cover = dressed_up(kind, i, shop); h = p.h; c = p.rest['head'] + CENTRE; ends = sorted((h.joint('joint-l-eye'), h.joint('joint-r-eye')), key=lambda e: e[2]); eye = (ends[0] + ends[1]) / 2; iris = np.array([.08, .04, .02]); n = SIZE * ss; D = directions(n).reshape(-1, 3); O = np.broadcast_to(c, D.shape)
     by = {name: q for name, q in zip(names, hi)}; far = np.zeros(len(D)); rgb = np.zeros((len(D), 3)); nor = D.copy(); is_eye = np.zeros(len(D), bool)
     # What one meets last on the way out of the head: skin, or an eye between its lids.
     for name in ('skin', 'eyes'):
         q = by[name]; near = np.linalg.norm(q['v'] - c, axis=1) < .21; f = q['f'][near[q['f']].all(1)]; q = dict(q, f=f, uv=q['uv'][near[q['f']].all(1)]); ray = tracer(q['v'], f); L, r, j = ray.intersects_location(O, D, multiple_hits=True); d = np.linalg.norm(L - c, axis=1)
-        good = (d < np.where(D[r, 1] < -.5, .126, .17)) & (d > np.where(D[r, 1] < -.5, .055, .018)) & ((ray.mesh.triangles_cross[j] * D[r]).sum(1) > 0); L, r, j, d = L[good], r[good], j[good], d[good]; order = np.lexsort((-d, r)); r, first = np.unique(r[order], return_index=True); L, j, d = (a[order][first] for a in (L, j, d))
+        good = (d < np.where(D[r, 1] < -.5, .126, .17)) & (d > np.where(D[r, 1] < -.5, .055, .018)) & ((ray.mesh.triangles_cross[j] * D[r]).sum(1) > 0); L, r, j, d = L[good], r[good], j[good], d[good]; r0, d0 = r, d; order = np.lexsort((-d, r)); r, first = np.unique(r[order], return_index=True); L, j, d = (a[order][first] for a in (L, j, d))
         on = d > far[r] + (.0002 if name == 'eyes' else 0); L, r, j, d = L[on], r[on], j[on], d[on]; uv, m = bary(q, j, L); far[r] = d; ink = sample(q['tex'], uv[:, 0], uv[:, 1])[:, :3]
         if name == 'eyes':
             # From close the game draws the eye itself, where somebody looks. It asks for the colour of the iris.
             q_ = L - np.where(L[:, 2:] < 0, ends[0], ends[1]); ahead = np.arctan2(np.hypot(q_[:, 1], q_[:, 2]), q_[:, 0]); ring = ink[(ahead > .22) & (ahead < .36)]
             if len(ring): iris = np.median(ring, 0)
         rgb[r] = ink; nor[r] = m; is_eye[r] = name == 'eyes'
+        if name == 'skin': skull = np.full(len(D), 9.); deep_ = d0 > .055; np.minimum.at(skull, r0[deep_], d0[deep_])      # an ear comes after it
+        if name == 'skin':                                       # a laugh lays folds beside the mouth and lifts the cheeks: how much further up or down each place looks then
+            v, f = by['skin']['v'], by['skin']['f']; laugh = (normals(v + moods(p.h.lib, p, names, faces_of(kind, i))[0], f) - normals(v, f))[:, 1:2]; g, *w = share(q, j, L); glad = np.zeros(len(D)); glad[r] = sum(laugh[g[:, z]] * w[z] for z in range(3))[:, 0]
     lost = far == 0; at = c + D * np.where(lost, .1, far)[:, None]; up = at - eye; skin = ~is_eye & ~lost
     # Some skins wear the cap of a wig from the brows up. A forehead has the tone of the bridge of the nose.
     ref = skin & (np.linalg.norm(up - [.02, .012, 0], axis=1) < .014); high = skin & (up[:, 1] > .035) & (up[:, 1] < .06) & (abs(up[:, 2]) < .03)
@@ -103,15 +119,18 @@ def head(kind, i, shop, ss=3):
     # How deep under the hair, from its edge: 1 a finger's width inside. Thin hair lets the skin through.
     deep = np.zeros(len(D)); wig = next((q for q in hi if q['name'] in HAIR), None)
     if wig is not None:
-        ray = tracer(wig['v'], wig['f']); L, r, j = ray.intersects_location(O, D, multiple_hits=True); uv, _ = bary(wig, j, L); thick = (sample(wig['tex'], uv[:, 0], uv[:, 1])[:, 3] > .35) & (np.linalg.norm(L - c, axis=1) > far[r] - .012); cover_ = np.zeros(len(D), bool); cover_[r[thick]] = True
+        ray = tracer(wig['v'], wig['f']); L, r, j = ray.intersects_location(O, D, multiple_hits=True); uv, _ = bary(wig, j, L); thick = (sample(wig['tex'], uv[:, 0], uv[:, 1])[:, 3] > .35) ; q = np.linalg.norm(L - c, axis=1); thick &= q > np.minimum(skull, far)[r] - .0004; high_ = np.zeros(len(D)); np.maximum.at(high_, r[thick], q[thick]); cover_ = high_ > 0
+        cover_ = rounded(cover_.reshape(n, n), (high_ < np.minimum(skull, far) + .012).reshape(n, n), at.reshape(n, n, 3)).ravel()
         # Measured on the head and not on the picture, which is drawn larger in the middle.
         from scipy.spatial import cKDTree
         rim = cover_.reshape(n, n); edge = np.zeros_like(rim); edge[1:-1, 1:-1] = ~rim[1:-1, 1:-1] & (rim[:-2, 1:-1] | rim[2:, 1:-1] | rim[1:-1, :-2] | rim[1:-1, 2:]); edge = edge.ravel()
         inside = np.zeros(len(D)); inside[cover_] = np.minimum(cKDTree(D[edge]).query(D[cover_], distance_upper_bound=.3)[0], .3) * .10 if edge.any() else .03
-        ends = strands(inside.reshape(n, n), at.reshape(n, n, 3)).ravel(); deep = np.clip(.5 + (inside - ends) / .016, 0, 1) * cover_
+        starts = strands(inside.reshape(n, n), at.reshape(n, n, 3)).ravel(); deep = np.clip(.5 + (inside - starts) / .016, 0, 1) * cover_
         # The skin takes its colour from the roots, first here and there and further in everywhere.
         # A fringe is cut at the brows by the game, and what it covered is a forehead.
-        j = at - p.rest['head']; fringe = np.clip((j[:, 0] - .034) / .008, 0, 1) * np.clip((.064 - abs(j[:, 2])) / .010, 0, 1) * np.clip((.074 - j[:, 1]) / .010, 0, 1); w = at - c - [-.05, 0, 0]; a = np.arctan2(w[:, 2], w[:, 0]); root = noise(np.stack([np.cos(a) * 30, np.sin(a) * 30, w[:, 1] * 22], 1), 41); k = (np.clip(.55 + (inside - ends) / .007 + .25 * root, 0, 1) * np.clip(inside / .003, 0, 1) * (1 - fringe))[:, None] * .94 * skin[:, None]; rgb = rgb * (1 - k) + (hexa(s['hair']) * .55 + rgb * .05) * k
+        j = at - p.rest['head']; fringe = np.clip((j[:, 0] - .034) / .008, 0, 1) * np.clip((.064 - abs(j[:, 2])) / .010, 0, 1) * np.clip((.074 - j[:, 1]) / .010, 0, 1); w = at - c - [-.05, 0, 0]; a = np.arctan2(w[:, 2], w[:, 0]); root = noise(np.stack([np.cos(a) * 30, np.sin(a) * 30, w[:, 1] * 22], 1), 41); k = (np.clip(.55 + (inside - starts) / .007 + .25 * root, 0, 1) * np.clip(inside / .003, 0, 1) * (1 - fringe))[:, None] * .94 * (skin & (far < skull + .004))[:, None]; rgb = rgb * (1 - k) + (hexa(s['hair']) * .55 + rgb * .05) * k
+    # Where there is no hair the same number tells what a laugh does, .18 nothing at all.
+    deep = np.where(deep > .36, deep, .18 + .18 * np.clip(glad / .8, -1, 1) * (~lost & (at[:, 1] > c[1] - .11)))
     # Sky light in folds, under brow, nose and chin. Hair is not in the way here: the game parts it before the face.
     solid = [q for q in hi if not q['alpha'] and q['name'] not in HAIR]; V, F, o = [], [], 0
     for q in solid: V.append(q['v']); F.append(q['f'] + o); o += len(q['v'])
