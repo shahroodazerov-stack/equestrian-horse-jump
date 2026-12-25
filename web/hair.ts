@@ -272,7 +272,7 @@ export function hairMaterial(o:Options){
    vec3 inner_=pow(max(hairDye,vec3(0.)),vec3(.58));
    ${o.scalp?'':'{float l_=dot(hairDye,vec3(.3,.6,.1)),k_=smoothstep(.010,.055,l_);inner_=mix(vec3(1.08,.98,.93)*pow(max(l_,0.),.58)*.72,inner_,k_);}'}
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${loose?'mix(.14+3.9*pow(lockOf.r,6.),.38+.80*lockOf.r*lockOf.r,lockOf.a)*.5*':o.strand?.scale?'.3*':''}${tail?'roll_*mix(.55+7.*pow(lockOf.r,4.5),.80+2.2*lockOf.r*lockOf.r,many_.x)*1.05*':''}(1.+2.4*wet_)*${o.strand?.scale&&!o.strand.ribbon?'vec3(.0104,.0086,.0079)*(1.+1.5*tinted_(hairDye))':'vec3(.0112,.0102,.0092)'}*(f0.x+.2*f0.y)*f0.z+inner_*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0170,.0088,.0044)*smoothstep(.22,1.,lockOf.g)*(.35+1.5*lockOf.r))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${loose?'mix(.14+3.9*pow(lockOf.r,6.),.38+.80*lockOf.r*lockOf.r,lockOf.a)*.5*':o.strand?.scale?'.3*':''}${tail?'roll_*mix(.55+7.*pow(lockOf.r,4.5),.80+2.2*lockOf.r*lockOf.r,many_.x)*1.05*':''}(1.+2.4*wet_)*${o.strand?.scale&&!o.strand.ribbon?'vec3(.0104,.0086,.0079)*(1.+3.2*tinted_(hairDye))':'vec3(.0112,.0102,.0092)'}*(f0.x+.2*f0.y)*f0.z+inner_*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0170,.0088,.0044)*smoothstep(.22,1.,lockOf.g)*(.35+1.5*lockOf.r))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`
@@ -295,14 +295,14 @@ export function hairMaterial(o:Options){
     // the light from all sides, hardly coloured: a black hair is neither blue nor brown.
     vec3 round_=getIBLRadiance(V,N,.42);round_=mix(round_,dot(round_,vec3(.3,.6,.1))*vec3(1.10,.975,.93),.80);
     // Wet hair is black: the drops stand in for the gloss, and nothing scatters between the strands.
-    reflectedLight.indirectSpecular+=round_*${o.thin?'(1.-.78*thin)*':''}(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?(o.strand.ribbon?'.6*':'mix(.22+3.2*pow(lockOf.r,5.),.42+.95*lockOf.r*lockOf.r,lockOf.a)*(1.+1.6*tinted_(hairDye))*')+'hairSky*.6*(.010+.034':tail?'roll_*mix(.45+8.*pow(lockOf.r,6.),.70+2.0*lockOf.r*lockOf.r,many_.x)*(1.-.4*merge)*hairSky*(.008+.060':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    reflectedLight.indirectSpecular+=round_*${o.thin?'(1.-.78*thin)*':''}(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?(o.strand.ribbon?'.6*':'mix(.22+3.2*pow(lockOf.r,5.),.42+.95*lockOf.r*lockOf.r,lockOf.a)*(1.+4.0*tinted_(hairDye))*')+'hairSky*.6*(.010+.034':tail?'roll_*mix(.45+8.*pow(lockOf.r,6.),.70+2.0*lockOf.r*lockOf.r,many_.x)*(1.-.4*merge)*hairSky*(.008+.060':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-27'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-28'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?[o.bare?'thin-bare':'thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon,!!o.strand.bare,veil]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
@@ -390,8 +390,9 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   m.castShadow=m.receiveShadow=true;mane.add(m)
   return m
  }
- // Who plaits for a show takes the scissors to the feelers as well. At home they are as long as they grow.
- const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xc4bbae:dye.clone().lerp(new T.Color(0xc9ab8a),.10+.9*Math.min(.16,dye.r)),plaited?Math.min(.5,own.feelers):own.feelers,.9));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),true)}
+ // Who plaits for a show takes the scissors to the feelers as well. At home they are as long as they grow. They are little paler than
+ // the skin they stand in: in the colour of straw he had straw sticking to him under the eye.
+ const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0x8d867d:dye.clone().lerp(new T.Color(0x9c8266),.03+.6*Math.min(.16,dye.r)),plaited?Math.min(.5,own.feelers):own.feelers,.9));if(fine){fine.castShadow=false;unsent(fine,[1.42,1.72,0],.5,horse.skeleton.getBoneByName('Poll'));const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),true)}
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   // Half a millimetre thick, it has no shadow of its own that anybody could see.
