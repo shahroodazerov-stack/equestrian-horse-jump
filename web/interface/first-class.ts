@@ -6,7 +6,6 @@
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {nightAt} from '../../content/drawn'
-import {cut} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
 import {cut,shortened} from '../../content/jumpoff'
 import {field} from '../show.ts'
