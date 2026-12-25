@@ -74,17 +74,17 @@ FACES = dict(
        ('neck/neck-scale-horiz-decr', .60), ('neck/neck-scale-depth-decr', .45), ('neck/neck-double-decr', .5),
        ('asym/asym-nose-3-l', .25), ('asym/asym-jaw-2-r', .20), ('asym/asym-mouth-1-r', .45), ('asym/asym-brown-1-r', .42), ('asym/asym-eye-5-l', .15)]
     + BODIES['luana'],
-    # Valentin: an even oval with a high forehead, a long thin straight nose, a small mouth with thin lips held shut, a square
-    # narrow chin, heavy lids and shadows under the eyes.
-    valentin=both(cheek__cheek_volume_decr=(.10, .04), cheek__cheek_bones_decr=(.15, .22), cheek__cheek_trans_up=.25,
-                  eyes__eye_bag_incr=(.34, .40), eyes__eye_height2_incr=(.56, .48), eyes__eye_corner1_down=.10, eyes__eye_trans_in=.20, eyes__eye_scale_incr=.32, ears__ear_wing_decr=(.35, .2), ears__ear_scale_vert_incr=.25)
-    + [('nose/nose-width1-decr', .55), ('nose/nose-width2-decr', .80), ('nose/nose-width3-decr', .55), ('nose/nose-point-width-decr', .45), ('nose/nose-greek-incr', .20), ('nose/nose-scale-vert-incr', .10), ('nose/nose-scale-depth-decr', .22), ('nose/nose-flaring-decr', .5), ('nose/nose-nostrils-angle-up', .3), ('nose/nose-hump-decr', .2),
-       ('head/head-oval', .45), ('head/head-fat-decr', .30), ('head/head-scale-depth-incr', .12), ('head/head-scale-horiz-decr', .15), ('forehead/forehead-scale-vert-incr', .15), ('forehead/forehead-trans-backward', .15),
-       ('chin/chin-width-decr', .15), ('chin/chin-bones-incr', .22), ('chin/chin-prominent-decr', .10), ('chin/chin-height-incr', .12), ('chin/chin-jaw-drop-decr', .7),
-       ('mouth/mouth-scale-horiz-decr', .18), ('mouth/mouth-upperlip-height-incr', .40), ('mouth/mouth-upperlip-volume-incr', .10), ('mouth/mouth-lowerlip-volume-incr', .15), ('mouth/mouth-cupidsbow-incr', .45), ('mouth/mouth-angles-up', .10),
-       ('faceunits/eyeBlinkLeft', .03), ('faceunits/eyeBlinkRight', .01), ('eyebrows/eyebrows-trans-up', .50), ('faceunits/browInnerUp', .52), ('eyebrows/eyebrows-angle-down', .30), ('eyebrows/eyebrows-trans-backward', .2),
-       ('neck/neck-scale-vert-incr', .18), ('neck/neck-scale-horiz-decr', .45), ('neck/neck-double-decr', .6),
-       ('asym/asym-nose-1-l', .22), ('asym/asym-jaw-2-l', .16), ('asym/asym-mouth-2-l', .22), ('asym/asym-brown-2-r', .20), ('asym/asym-ear-1-r', .25)]
+    # Valentin: a man of twenty-eight. A long lower face, hollow under high flat cheekbones, a thin straight nose that starts high
+    # between the eyes, a brow that shades them, a wide mouth with thin lips, a square jaw and an apple in the throat.
+    valentin=both(cheek__cheek_volume_decr=(.54, .47), cheek__cheek_bones_incr=(.20, .26), cheek__cheek_inner_decr=(.26, .22), cheek__cheek_trans_up=.10,
+                  eyes__eye_bag_incr=(.52, .46), eyes__eye_push1_in=(.34, .30), eyes__eye_push2_in=(.22, .20), eyes__eye_height2_incr=(.42, .34), eyes__eye_eyefold_down=(.42, .52), eyes__eye_corner2_down=(.24, .30), eyes__eye_trans_in=.10, eyes__eye_scale_decr=.02, ears__ear_wing_decr=(.20, .05), ears__ear_scale_incr=.22, ears__ear_scale_vert_incr=.25)
+    + [('nose/nose-width1-decr', .42), ('nose/nose-width2-decr', .62), ('nose/nose-width3-decr', .48), ('nose/nose-point-width-decr', .40), ('nose/nose-greek-incr', .54), ('nose/nose-scale-vert-incr', .26), ('nose/nose-scale-depth-incr', .10), ('nose/nose-flaring-decr', .35), ('nose/nose-point-down', .08), ('nose/nose-hump-incr', .10), ('nose/nose-septumangle-decr', .15),
+       ('head/head-rectangular', .30), ('head/head-fat-decr', .72), ('head/head-scale-depth-incr', .10), ('head/head-scale-horiz-decr', .22), ('head/head-age-incr', .04), ('forehead/forehead-scale-vert-incr', .12), ('forehead/forehead-temple-decr', .22),
+       ('chin/chin-width-incr', .02), ('chin/chin-bones-incr', .42), ('chin/chin-prominent-incr', .26), ('chin/chin-height-incr', .40), ('chin/chin-jaw-drop-decr', .35), ('chin/chin-cleft-incr', .18),
+       ('mouth/mouth-scale-horiz-incr', .02), ('mouth/mouth-upperlip-height-decr', .26), ('mouth/mouth-upperlip-volume-decr', .46), ('mouth/mouth-lowerlip-volume-decr', .40), ('mouth/mouth-lowerlip-height-decr', .22), ('mouth/mouth-trans-up', .16), ('mouth/mouth-laugh-lines-in', .0),
+       ('faceunits/eyeBlinkLeft', .02), ('faceunits/eyeBlinkRight', .00), ('faceunits/eyeSquintLeft', .05), ('faceunits/eyeSquintRight', .10), ('eyebrows/eyebrows-trans-down', .14), ('faceunits/browInnerUp', .30), ('eyebrows/eyebrows-trans-forward', .20),
+       ('neck/neck-scale-vert-incr', .22), ('neck/neck-scale-horiz-decr', .25), ('neck/neck-double-decr', .8),
+       ('asym/asym-nose-1-l', .34), ('asym/asym-jaw-2-l', .22), ('asym/asym-mouth-2-l', .34), ('asym/asym-brown-2-r', .30), ('asym/asym-ear-1-r', .25)]
     + BODIES['valentin'])
 
 RIDERS = [
@@ -97,9 +97,9 @@ RIDERS = [
     dict(name='halvard', skin='sys/skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png',
          body=dict(gender=1, age=.68, muscle=.56, weight=.40, height=.616, proportions=.86, race=(1, 0, 0)), face=FACES['halvard']),
     dict(name='luana', skin='sys/skins/young_african_female/young_darkskinned_female_diffuse.png',
-         body=dict(gender=0, age=.485, muscle=.70, weight=.36, height=.522, proportions=.88, race=(.42, .46, .12), cup=.32, firmness=.85), face=FACES['luana'], apart=.00085),
+         body=dict(gender=0, age=.485, muscle=.70, weight=.36, height=.522, proportions=.88, race=(.42, .46, .12), cup=.32, firmness=.85), face=FACES['luana'], apart=.00125),
     dict(name='valentin', skin='sys/skins/young_caucasian_male/young_lightskinned_male_diffuse.png',
-         body=dict(gender=1, age=.545, muscle=.50, weight=.35, height=.535, proportions=.96, race=(.97, 0, .03)), face=FACES['valentin']),
+         body=dict(gender=1, age=.545, muscle=.50, weight=.35, height=.535, proportions=.96, race=(.97, 0, .03)), face=FACES['valentin'], apple=.0062),
 ]
 FOLD = -.42                                            # trunk, radians about +z
 HEAD = -.03
@@ -139,13 +139,22 @@ def teeth(h, data, E):
     return v, n, a, b
 
 
+def throat(h, much):
+    """The shield of the larynx: a small keel in the middle of the throat, a hand's breadth below the chin's point."""
+    if not much:
+        return 0.
+    E = (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2; q = h.v - E; mid = abs(q[:, 2]) < .012; chin = q[mid & (q[:, 0] > .015) & (q[:, 1] > -.15), 1].min(); y = q[:, 1] - chin + .036
+    w = np.exp(-(q[:, 2] / .0095) ** 2) * np.exp(-(y / np.where(y > 0, .011, .020)) ** 2) * (q[:, 0] > -.04) * (q[:, 1] < chin + .004); d = np.zeros_like(h.v); d[:, 0] = much * w; d[:, 1] = .10 * much * w
+    return d
+
+
 class Figure:
     def __init__(self, lib, which):
         self.lib, self.spec = lib, RIDERS[which]
         h = self.h = Human(lib, **self.spec['body'], more=self.spec.get('face', ()))
         J = lambda n: h.joint('joint-' + n)
         self.root = (J('l-upper-leg') + J('r-upper-leg')) / 2
-        h.v -= self.root; h.root = self.root; h.apart = self.spec.get('apart', 0.)
+        h.v = h.v + throat(h, self.spec.get('apple', 0.)); h.v -= self.root; h.root = self.root; h.apart = self.spec.get('apart', 0.)
         self.parent = {b: (h.lib.rig[b]['parent'] or None) for b in lib.bones}
         self.rest = {b: h.ends(b)[0] for b in lib.bones}
         self.R = {b: np.eye(3) for b in lib.bones}

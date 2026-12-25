@@ -74,6 +74,8 @@ export function row(set:Stage){
     pose(k,s,Math.min(s.wait,.2));s.wait=0
    })
   },
+  // The head that is out over its door just now, if there is one.
+  get nose(){const k=seats.findIndex(s=>s&&s.up>.6&&s.horse.root.visible);return k<0||!home?undefined:at(k,0,1.75,.5)},
   get heads(){return seats.map(s=>s&&{up:s.up,out:s.out,seen:s.horse.root.visible,name:s.who.look.name})},
   dispose(){seats.forEach((_,k)=>drop(k));root.removeFromParent();shell.dispose();inside.dispose()}
  }

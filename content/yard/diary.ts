@@ -55,6 +55,7 @@ const lines:Record<string,Told>={
  kick:()=>tr`Foal kicked against the hand.`,
  // --- Work and shows
  rode:(_,n)=>Number(n)?tr`Ridden at home, ${counted(Number(n),'fence')}.`:tr`Ridden at home.`,
+ hole:(_,cm)=>tr`${m(cm)} at home.`,
  grew:(_,cm)=>tr`Ready for ${m(cm)}.`,
  clear:(_,k,cm)=>k?tr`${k}, ${m(cm)}: clear.`:tr`Clear round.`,
  won:(_,k,cm)=>tr`${k}, ${m(cm)}: 1st.`,
@@ -62,6 +63,9 @@ const lines:Record<string,Told>={
  easy:(_,k)=>tr`${upper(thing(String(k)))}: no more stops.`,
  fell:()=>tr`Rider fell, horse caught and sound.`,
  // --- How it is
+ lay:()=>tr`Lay down and stayed.`,
+ lain:()=>tr`Lay down and stayed.`,
+ slept:()=>tr`Fast asleep on its side.`,
  empty:()=>tr`Lies down by day, worked too hard.`,
  spent:()=>tr`Tired before the last fences.`,
  sour:()=>tr`Ears back at the saddle, needs a week off.`,

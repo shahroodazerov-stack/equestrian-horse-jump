@@ -11,20 +11,17 @@ const smooth=(x:number)=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)}
 // The flag, its staff and the banner use independent quads with a
 // single diagonal. Only that diagonal shares normals. Keep the same
 // Float32 rounding as the two indexed triangles in computeVertexNormals.
-function shadeQuads(p:Float32Array,n:Float32Array){
- const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3()
- const left=new T.Vector3(),right=new T.Vector3(),edge=new T.Vector3(),middle=new T.Vector3()
+export function shadeQuads(p:Float32Array,n:Float32Array){
+ const f=Math.fround,sqrt=Math.sqrt
  for(let k=0;k<p.length;k+=12){
-  a.fromArray(p,k);b.fromArray(p,k+3);c.fromArray(p,k+6);d.fromArray(p,k+9)
-  left.subVectors(c,b).cross(edge.subVectors(a,b))
-  right.subVectors(c,d).cross(edge.subVectors(b,d))
-  left.toArray(n,k)
-  middle.fromArray(n,k).add(right).toArray(n,k+3)
-  right.toArray(n,k+9)
-  left.fromArray(n,k).normalize().toArray(n,k)
-  middle.fromArray(n,k+3).normalize()
-  middle.toArray(n,k+3);middle.toArray(n,k+6)
-  right.fromArray(n,k+9).normalize().toArray(n,k+9)
+  const bx=p[k+3],by=p[k+4],bz=p[k+5],dx=p[k+9],dy=p[k+10],dz=p[k+11],cx=p[k+6],cy=p[k+7],cz=p[k+8]
+  let ux=cx-bx,uy=cy-by,uz=cz-bz,vx=p[k]-bx,vy=p[k+1]-by,vz=p[k+2]-bz
+  const lx=f(uy*vz-uz*vy),ly=f(uz*vx-ux*vz),lz=f(ux*vy-uy*vx)
+  ux=cx-dx;uy=cy-dy;uz=cz-dz;vx=bx-dx;vy=by-dy;vz=bz-dz
+  const Rx=uy*vz-uz*vy,Ry=uz*vx-ux*vz,Rz=ux*vy-uy*vx,mx=f(lx+Rx),my=f(ly+Ry),mz=f(lz+Rz),rx=f(Rx),ry=f(Ry),rz=f(Rz)
+  let l=1/(sqrt(lx*lx+ly*ly+lz*lz)||1);n[k]=lx*l;n[k+1]=ly*l;n[k+2]=lz*l
+  l=1/(sqrt(mx*mx+my*my+mz*mz)||1);n[k+3]=n[k+6]=mx*l;n[k+4]=n[k+7]=my*l;n[k+5]=n[k+8]=mz*l
+  l=1/(sqrt(rx*rx+ry*ry+rz*rz)||1);n[k+9]=rx*l;n[k+10]=ry*l;n[k+11]=rz*l
  }
 }
 

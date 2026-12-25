@@ -72,6 +72,8 @@ export type Facts={
  fordA?:number,fordB?:number,lmin?:number,lsec?:number,tmin?:number,tsec?:number
  // Later kinds: how strong, which side, and the cause.
  force?:number,side?:'left'|'right',cause?:string,stopWhy?:string
+ // In the replay after the finish: what the deciding fence is shown for.
+ look?:'rail'|'water'|'stop'|'touch'|'turn'|'bold'|'last'|'out'
  // How often he has fallen out of canter, and that he jumped this one from a trot.
  trots?:number,trot?:boolean
  // Seconds between the landing and the pole on the ground, when it rolled off that late.
