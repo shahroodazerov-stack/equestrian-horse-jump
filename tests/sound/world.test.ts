@@ -8,6 +8,7 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {acoustic} from '../../web/reflections'
 import {placeOf} from '../../web/sound/place'
 import {stir,burst} from '../../web/sound/ovation'
+import {openness} from '../../web/impacts'
 import {aroundOf,eventsOf,greeting,halls,holds,isEvent,lands,worldOf,worlds} from '../../web/sound/world'
 const has=(p:string)=>Object.keys((JSON.parse(readFileSync(`public/sound/${p}.json`,'utf8')) as {takes:object}).takes).map(k=>k.replace(/-\d+$/,'')),pack=has('world'),all=new Set([...pack,...has('nature')])
 for(const [id,w] of [...Object.entries(worlds),...Object.entries(halls),...Object.entries(lands)]){
@@ -38,3 +39,9 @@ assert.ok(greeting(at('Paris'))!.inside&&!greeting(at('Geneva'))!.inside&&isEven
  for(const [i,v] of steps.entries())if(i)assert.ok(v>steps[i-1]+1,steps.join(' '));assert.ok(power(burst(true,p,77))>steps[4]+4);for(const f of [0,.5,1])for(const x of stir(f,p,5))assert.ok(x.at+x.long<2.4,'They still shout at the next fence')
 }
 console.log('world ok,',seen.size,'places,',new Set(pack).size,'sounds')
+// Across the country the hooves step back between two fences and are there again in time.
+{
+ const step=(q:number)=>openness(q,30-q),all=Array.from({length:300},(_,i)=>step(i/10))
+ assert.equal(all[0],0);assert.equal(all[150],1);assert.ok(openness(20,4)>.9&&openness(20,2)<.05&&openness(1,20)===0)
+ for(let i=1;i<300;i++)assert.ok(Math.abs(all[i]-all[i-1])<.08,'It comes and goes without a jump')
+}

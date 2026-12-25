@@ -14,19 +14,20 @@ const cores:{last:number,file:string}[]=[
  {last:28,file:'ride28.wasm'},
  {last:29,file:'ride29.wasm'},
  {last:30,file:'ride30.wasm'},
+ {last:31,file:'ride31.wasm'},
  {last:32,file:'ride32.wasm'}
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own line with a
-// schooled horse, sim/old/29. In the ring he is ridden on 30, sim/old/30: with every help on
+// schooled horse, sim/ride31.cpp. In the ring he is ridden on 30, sim/old/30: with every help on
 // the canter is ridden for him, the big fence is not. In the country he gallops on 32,
 // sim/ride32.cpp, where a hill, water and a landing take their time and his strength.
-export const newest=(mode:number)=>mode===1?29:mode===2?32:30
+export const newest=(mode:number)=>mode===1?31:mode===2?32:30
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.
 export const ratedVersion=21
 // Hanneke's lessons speak of the aids of this riding, so a newer one does not change
 // them by itself.
-export const schoolVersion=26
+export const schoolVersion=30
 // Versions from 5 on that a save may hold.
 export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1),newest(2))
 export const coreFile=(version:number)=>{

@@ -47,6 +47,7 @@ function paint(locks:number,wild:number){
 }
 const smooth_=(a:number,b:number,x:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)}
 // winter: how long the coat is in metres, how strong the chalk is, which style, and 1 while it is on.
+export const anchor=/uniform sampler2D pigmentMap[^;]*;/
 function dressed(material:Loose['material']):Taught{
  const known=taught.get(material);if(known)return known
  const before=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey.bind(material)
@@ -68,8 +69,8 @@ function dressed(material:Loose['material']):Taught{
     return sum/max(all,1e-5);}
   `
   // After the coat's own noise has been declared, which the locks are drawn from.
-  const has='uniform sampler2D pigmentMap,formMap,strands;'
-  s.fragmentShader=s.fragmentShader.replace(has,has+pars).replace('#include <color_fragment>',`#include <color_fragment>
+  // Whatever else stands in that line: without it the shader breaks and the horse is gone.
+  s.fragmentShader=s.fragmentShader.replace(anchor,m=>m+pars).replace('#include <color_fragment>',`#include <color_fragment>
    if(winter_.w>.5){
     vec3 gx_=dFdx(R),gy_=dFdy(R),n_=abs(normalize(cross(gx_,gy_)+1e-12));vec2 at_,way_,ux_,uy_;
     if(n_.z>.42){at_=R.xy;way_=layAt.xy;ux_=gx_.xy;uy_=gy_.xy;}else if(n_.y>n_.x){at_=R.xz+.37;way_=layAt.xz;ux_=gx_.xz;uy_=gy_.xz;}else{at_=R.zy+.71;way_=layAt.zy;ux_=gx_.zy;uy_=gy_.zy;}

@@ -18,13 +18,14 @@ for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e
  'public/ride26.wasm':'bbf944599adf2cb6','sim/old/26/ride26.cpp':'4510e2e95db78d69','sim/old/26/tuning.h':'f3207ab710d6f337','sim/old/26/going.h':'bd2ffbb11a653715',
  'sim/old/26/world/horse.h':'411b8d5ba576cd28','sim/old/26/world/rider.h':'4f261bdddb4b4f0b','sim/old/26/world/solid.h':'11cc6ba53d918217','sim/old/26/world/fence.h':'243fdaf06056b678','sim/old/26/world/over.h':'881aac42bc469661',
  'public/ride28.wasm':'bb3db150016b9a8a','sim/old/28/ride28.cpp':'0d3be9a03adaf743','sim/old/28/horse.h':'c5429f631f8784c3',
- 'public/ride27.wasm':'6a03ea1b2a533ff4', 'public/ride29.wasm':'e408aa0c4ccea1bb', 'sim/old/29/ride29.cpp':'986da0ea0e2cee7a', 'public/ride30.wasm':'c1786ab9fe0cd924',
+ 'public/ride29.wasm':'e408aa0c4ccea1bb','sim/old/29/ride29.cpp':'986da0ea0e2cee7a','sim/old/29/world/fence.h':'243fdaf06056b678','sim/old/29/world/horse.h':'e2818afebbef6de7','sim/old/29/world/over.h':'881aac42bc469661','sim/old/29/world/rider.h':'4f261bdddb4b4f0b','sim/old/29/world/solid.h':'11cc6ba53d918217',
+ 'public/ride27.wasm':'6a03ea1b2a533ff4', 'public/ride30.wasm':'c1786ab9fe0cd924',
  'sim/old/30/going.h':'bd2ffbb11a653715', 'sim/old/30/ride30.cpp':'67b963746f8fa459', 'sim/old/30/tuning.h':'60769d0566bb3a70', 'sim/old/30/world/fence.h':'d7c3768b8d4d67ec',
  'sim/old/30/world/horse.h':'961e24a15b48524d', 'sim/old/30/world/over.h':'8e894ab9d3a6475b', 'sim/old/30/world/rider.h':'4f261bdddb4b4f0b', 'sim/old/30/world/solid.h':'11cc6ba53d918217'}))assert.equal(sha(file),hash,file+' is finished and must not change')
 assert.equal(currentRevision,21)
-assert.deepEqual([0,1,2].map(newest),[30,29,32])
+assert.deepEqual([0,1,2].map(newest),[30,31,32])
 assert.deepEqual([4,5,21,22,23,24,25].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm','ride22.wasm','ride23.wasm','ride24.wasm','ride25.wasm'])
-assert.deepEqual([26,27,28,29,30,32].map(coreFile),['ride26.wasm','ride27.wasm','ride28.wasm','ride29.wasm','ride30.wasm','ride32.wasm'])
+assert.deepEqual([26,27,28,29,30,31,32].map(coreFile),['ride26.wasm','ride27.wasm','ride28.wasm','ride29.wasm','ride30.wasm','ride31.wasm','ride32.wasm'])
 assert.throws(()=>coreFile(99))
 const core=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const all:Ride[]=JSON.parse(readFileSync('public/rounds.json','utf8')).slice(0,5)

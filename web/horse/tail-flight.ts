@@ -1,0 +1,59 @@
+// The tail over a fence. What the body feels: the croup is pressed down while he pushes off, then it shoots up and
+// weighs nothing, so the dock goes up in an arch, the hair floats and the air draws it out behind him. On the way down he
+// leaves it above him. The landing takes the croup away under it, and it comes down in pieces over half a second.
+// The nine ropes know the ground and the wind of the canter, but of this only that the dock goes up and down: on their
+// own they hang like a broom at the highest point. So here the line is worked out, link by link, as angles against the ground
+// (0 level, above nought up). web/tail.ts draws the ropes towards it, and the ropes go on under it for the canter behind.
+// All of it follows from the clock of the jump, so a replay may run backwards.
+import {clip} from '../mesh'
+import {hanks} from './tail-shape'
+
+const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+// When: shares of the flight up to the landing, then seconds behind it.
+const air=[1,.78,.52,.25,0],ground=[.13,.27,.42,.60,.85],AT=[0,.30,.62,1]
+// How the end of the dock, the first third, the middle and the ends point at each of these moments with a big jumper over a big fence.
+const big=[
+ [-.70,-1.10,-1.30,-1.30],[.12,-.34,-.95,-1.30],[.52,.06,-.48,-.98],[.62,.20,-.22,-.62],[.27,-.12,-.47,-.82],
+ [.02,-.14,-.44,-.78],[-.34,-.44,-.56,-.74],[-.50,-.86,-.96,-.94],[-.55,-1.10,-1.26,-1.20],[-.55,-1.12,-1.32,-1.34]
+]
+const quiet=[-.50,-1.05,-1.25,-1.32]
+// Each hank has the air under it in its own way: how high, how late in seconds and how far out it flies.
+const air_=[[0,0,0],[.30,.020,-.8],[.88,.034,-.45],[.58,.010,.75],[-.36,.040,1],[-1.05,.016,.35],[-.62,.046,-.95]] as const
+
+export type Over={on:number,open:number,press:number,size:number,at(f:number,late?:number):number,t:number,middle?:number[]}
+type Him={drive:number,carriage:number,flag:number,wet:number}
+// touch: seconds since the forefeet came down, below nought in the air. flight: how long the whole jump takes.
+export function flight(touch:number,flight:number,prepare:number,t:number,{drive,carriage,flag,wet}:Him):Over|undefined{
+ const flying=touch<0&&flight>0,press=drive*ease((prepare-.35)/.6)
+ if(!drive||!flying&&!(touch<.85))return press?{on:0,open:0,press,size:0,at:()=>0,t}:undefined
+ // It is nought on both sides of the tick in which the next jump begins, in the shortest double as well.
+ const go=flying?ease((touch+flight)/Math.min(.20,.4*flight)):(1-ease((touch-.40)/.42))*(1-ease((prepare-.15)/.7)),on=go*drive
+ // A metre takes him .7 s, a metre and a half .87. One that carries his tail does it here as well.
+ const size=clip((.28+.72*ease((flight-.60)/.22))*(1+.55*(carriage-.94)+.22*Math.max(-1,Math.min(1,flag)))*(1-.45*wet),0,1.12)
+ const when=[...air.map(x=>-x*flight),...ground],keys=big.map(row=>row.map((x,i)=>quiet[i]+(x-quiet[i])*size))
+ const slope=keys.map((row,k)=>row.map((_,i)=>k&&k<keys.length-1?(keys[k+1][i]-keys[k-1][i])/(when[k+1]-when[k-1]):0))
+ const at=(f:number,late=0)=>{
+  // What a link does the next one does a little later.
+  const x=touch-(.015+.085*f)-late*f;let k=0;while(k<when.length-2&&x>when[k+1])k++
+  const h=when[k+1]-when[k],u=clip((x-when[k])/h),g=u*u,c=g*u;let i=0;while(i<2&&f>AT[i+1])i++
+  const v=(i:number)=>keys[k][i]*(2*c-3*g+1)+slope[k][i]*h*(c-2*g+u)+keys[k+1][i]*(3*g-2*c)+slope[k+1][i]*h*(c-g),w=ease((f-AT[i])/(AT[i+1]-AT[i]))
+  return v(i)+(v(i+1)-v(i))*w
+ }
+ const open=on*size*(1-.7*wet)*(flying?ease((touch+flight)/(.55*flight))*(1-.42*ease((touch+.24)/.24)):.58*(1-ease((touch-.06)/.45)))
+ return {on,open,press:press*(1-on),size,at,t}
+}
+// Where a wisp is, seen from the middle of the tail, at each point of its rope: up and down with the air under it, out to the
+// side, and a slow wave runs down it, or it flies like a board. pitch turns it from the ground into the frame of his back.
+export function fanned(o:Over,hank:number,own:number,pitch:number,long:number,points:number,to:Float32Array,at:number){
+ const [up,late,side]=air_[hank],beat=hanks[hank].beat,step=long/(points-1);let x=0,y=0
+ to[at]=to[at+1]=to[at+2]=0
+ const middle=o.middle??=Array.from({length:points-1},(_,i)=>o.at(.185+.815*(i+.5)/(points-1)))
+ for(let j=1;j<points;j++){
+  const u=(j-.5)/(points-1),f=.185+.815*u,mid=middle[j-1]+pitch,wave=o.on*u*(.15*Math.sin(12*o.t-5.2*u+2.3*beat)+.10*Math.sin(19*o.t-8*u+5*own))
+  // It leaves the others soon, and then its own weight bends it down like them: a fan of bows and not of rays.
+  const parts=ease(u/.32)*(1-.62*u),g=mid+(o.at(f,.6*late+.02*own)-middle[j-1])*o.on+o.open*parts*(.50*up+.27*own)+wave
+  x+=step*(Math.cos(mid)-Math.cos(g));y+=step*(Math.sin(g)-Math.sin(mid))
+  const v=j/(points-1);to[at+3*j]=x;to[at+3*j+1]=y
+  to[at+3*j+2]=o.open*v**1.5*(.15*side+.07*own)+.018*o.on*v*Math.sin(11*o.t-3.6*v+beat*3+2*own)
+ }
+}
