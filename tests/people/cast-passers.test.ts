@@ -8,18 +8,18 @@ import {known} from '../../web/people/cast-body'
 import {wayIn} from '../../web/people/cast-lane'
 import {unpackCast} from '../../web/people/cast-pack'
 import {footAt} from '../../web/people/cast-rig'
-import {crew,passers,passersOf,railing} from '../../web/people/cast-passers'
+import {crew,passers,passersOf,railing,rings,sites} from '../../web/people/cast-passers'
 import {read,three} from '../../web/people/cast-rail'
 import {coursesAt,visit} from '../../content/circuit'
 import {entryOf} from '../../web/arena/entry'
 
-const near=()=>{const b=readFileSync('public/crowd/near.bin');return b.buffer.slice(b.byteOffset,b.byteOffset+b.length) as ArrayBuffer}
+const near=()=>{const b=readFileSync('public/crowd/lane.bin');return b.buffer.slice(b.byteOffset,b.byteOffset+b.length) as ArrayBuffer}
 const raw=readFileSync('public/crowd/givers.bin');for(const p of await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer))known(p)
 for(const p of await read(near()))known(p.pack)
 const {hypot,abs,min,max}=Math;let slide=0,room=9,first=9,stride=0
-// The long way in and the short one, at the paces of six horses, with the trainer at the gate or further back.
-for(const [from,far] of [[-27.5,14],[-13.5,0]] as const)for(const pace of [2.9,3.3,3.8])for(const says of [undefined,1.6,3.4,5.2])for(const side of [1,-1]){
- const tomek=wayIn({from,pace,side,says,place:{x:-.6,z:side*4.7,turn:0}}),hers=tomek.hanneke(0),list=passersOf({from,pace,hers:hers.x}),name=`${from} at ${pace}, trainer at ${hers.x.toFixed(1)}`
+// In every ring that has them. The long way in and the short one, at the paces of six horses, with the trainer at the gate or further back.
+for(const site of sites)for(const [from,far] of [[-27.5,14],[-13.5,0]] as const)for(const pace of [2.9,3.3,3.8])for(const says of [undefined,1.6,3.4,5.2])for(const side of [1,-1]){
+ const tomek=wayIn({from,pace,side,says,place:{x:-.6,z:side*4.7,turn:0}}),hers=tomek.hanneke(0),list=passersOf({from,pace,hers:hers.x},rings[site]),name=`${site}: ${from} at ${pace}, trainer at ${hers.x.toFixed(1)}`
  assert(far?list.length===3:list.length>=2,`${name}: ${list.length} people`)
  for(let t=0;t<9;t+=1/30){
   const x=from+pace*t,at=list.map(p=>({who:p.who,...p.way(t)}))

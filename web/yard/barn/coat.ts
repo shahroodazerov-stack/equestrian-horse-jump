@@ -23,25 +23,46 @@ export function regionOf(p:T.Vector3):Region{
 }
 // The coat learns once to carry dust. Taught twice, the shader would declare
 // everything twice and the horse would vanish the second time it is groomed.
-type Taught={coatMap:{value:T.Texture},twitch:{value:T.Vector4},clock:{value:number}}
+// Two arm's lengths away the coat of a horse shows none of what the ride needs to show at twenty
+// metres. The shader of the Horse thread is not touched: these lines of it are found and changed
+// for a horse that is being groomed, and for no other. tests/yard/workday.test.ts looks for them.
+export const near:readonly (readonly [string,string])[]=[
+ // The folds of a turned neck stood there side by side like combed clay. From here they are one or
+ // two soft ones, and no two are alike.
+ ['creased(R,cloudA,px);',`creased(R,cloudA,px);
+    float trunk_=smoothstep(.82,1.02,R.y)*smoothstep(1.04,.94,R.x-.45*max(0.,1.5-R.y));
+    {float few_=trunk_*smoothstep(-.30,-.20,R.x),some_=smoothstep(.42,.66,cloud3(R*vec3(5.,3.1,5.)+cloudOwn));foldUp*=mix(1.,.10+.34*some_,few_);foldIn*=mix(1.,.06+.26*some_,few_);
+     // Each wrinkle had a shade of its own as well.
+     hideAO=mix(hideAO,1.-(1.-hideAO)*.22,trunk_*smoothstep(1.06,1.22,R.y));}`],
+ // So did the wrinkles that were cut into the sculpture. The muscles have a picture of their own and stay.
+ ['hairN=vec3(m,','m*=1.-.86*trunk_;hairN=vec3(m,'],
+ // The folds before the blade and the ribs were made for a horse that is seen across the ring. There he
+ // is looked up in the picture of his muscles as if from farther away: what is large stays, what lies
+ // side by side like the teeth of a comb is gone. Veins lie lower down and are left alone.
+ ['vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),broad_=trunk_*max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),far_=mix(1.,max(1.,.034/max(px,.0002)),broad_);
+    vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=mix(textureGrad(formMap,formAt,wideX,wideY).rgb,textureGrad(workMap,formAt,wideX,wideY).rgb,work_)*2.-1.;`],
+ ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));']
+]
+type Taught={coatMap:{value:T.Texture}}
 const taught=new WeakMap<T.Material,Taught>()
 let none:T.DataTexture|undefined
 const clean=()=>{if(!none){none=new T.DataTexture(new Uint8Array([0,128,0,128]),1,1,T.RGBAFormat);none.needsUpdate=true}return none}
 function dressed(material:Loose['material']):Taught{
  const known=taught.get(material);if(known)return known
  const before=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey.bind(material)
- const twitch={value:new T.Vector4(0,0,0,0)},clock={value:0},coatMap={value:clean() as T.Texture}
+ const coatMap={value:clean() as T.Texture}
  material.onBeforeCompile=(s,q)=>{
-  before(s,q);Object.assign(s.uniforms,{coatMap,twitch_:twitch,clock_:clock})
+  before(s,q);Object.assign(s.uniforms,{coatMap});for(const [was,is] of near)s.fragmentShader=s.fragmentShader.replace(was,()=>is)
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
-  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec4 twitch_;uniform float clock_;float dust_,laid_,cake_,grit_,tufts_;
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;float dust_,laid_,cake_,grit_,tufts_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {
     // The edge of what is brushed does not go over the coat as a line. It breaks up from hair to hair.
     vec2 rag_=(vec2(dn_(dustAt*41.),dn_(dustAt*41.+5.))-.5)*.034+(vec2(dn_(dustAt*150.),dn_(dustAt*150.+5.))-.5)*.012+vec2(.012,-.006)*hideFine;
-    vec4 c_=texture2D(coatMap,(vec2(dustAt.x+1.08,dustAt.y)+rag_)/vec2(2.70,2.26));vec2 own_=mix(c_.ba,c_.rg,smoothstep(.02,-.02,dustAt.z));
+    vec2 there_=vec2(dustAt.x+1.08,dustAt.y)+rag_;const vec2 all_=vec2(2.70,2.26);
+    vec4 c_=.40*texture2D(coatMap,there_/all_)+.20*(texture2D(coatMap,(there_+vec2(.017,.006))/all_)+texture2D(coatMap,(there_+vec2(-.013,.014))/all_)+texture2D(coatMap,(there_+vec2(-.004,-.019))/all_));vec2 own_=mix(c_.ba,c_.rg,smoothstep(.02,-.02,dustAt.z));
     float far_=smoothstep(.0012,.006,length(fwidth(dustAt)));
     grit_=mix(dn_(dustAt*vec3(340.,520.,340.))*.6+dn_(dustAt*vec3(140.,60.,140.))*.4,.5,far_*.7);
     float n_=dn_(dustAt*31.)*.6+dn_(dustAt*83.)*.4;
@@ -72,26 +93,43 @@ function dressed(material:Loose['material']):Taught{
    roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.04*max(0.,laid_)*(1.-dust_),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
    {
-    // Ruffled hair stands in tufts. A twitch runs over the skin in rings.
+    // Ruffled hair stands in tufts.
     vec2 d_=vec2(dn_(dustAt*vec3(150.,55.,150.))-.5,dn_(dustAt*vec3(150.,55.,150.)+9.)-.5);
     float rough_=max(0.,-laid_)*.75+cake_*.55;normal=normalize(normal+rough_*(d_.x*normalize(cross(normal,vec3(0.,1.,.01)))+d_.y*vec3(0.,1.,0.)));
-    if(twitch_.w>.001){
-     // The muscle under the skin runs along him, so it goes in short ridges that stand upright,
-     // and it is seen round the hand and not under it.
-     vec3 t_=dustAt-twitch_.xyz;float r_=length(t_*vec3(1.,.62,.8)),h_=twitch_.w*.0013*sin((t_.x+.30*t_.y)*205.+7.*dn_(dustAt*15.)-clock_*52.)*smoothstep(.34,.66,dn_(dustAt*vec3(11.,7.,11.)+floor(clock_*7.)*.37))*smoothstep(.02,.08,r_)*exp(-r_*r_*70.);
-     vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1);
-     normal=normalize(abs(det_)*normal-sign(det_)*(dFdx(h_)*r1+dFdy(h_)*r2));
-    }
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.12*max(0.,laid_))*(1.-.45*max(0.,-laid_));
 #ifdef USE_SHEEN
     material.sheenColor*=1.-.85*dust_;
 #endif
-`)
+`).replace('vec3 totalDiffuse =',`{
+    // THE BLOOM. That is what one brushes for. Hair that is clean and lies flat is a mirror of many small
+    // threads: along the hair it is narrow and across it wide, so the open door lies on him in bands over neck,
+    // shoulder, ribs and croup, and each band goes with the muscle. It has the colour of the sky and only
+    // a little of his own. Dust takes all of it away, and hair that was brushed the wrong way most of it.
+    float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.34+.66*max(0.,laid_))*(1.-.85*max(0.,-laid_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
+    if(clear0_>.004){
+     vec3 to0_=normalize(vViewPosition),n0_=normalize(mix(normal,normalize(vNormal),.25)),t0_=normalize(strandT-n0_*dot(strandT,n0_)),b0_=cross(n0_,t0_);
+     vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+.78*hideGlint+.25*hideFine,.2,2.2),skim0_=1.-saturate(dot(n0_,to0_));
+     vec3 shine0_=vec3(0.);
+     #if NUM_DIR_LIGHTS>0
+     {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_));
+      // A narrow light on the ridge of the muscle, and a wide one round it that has gone into the hair.
+      shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(.024*exp(-(a_*a_/.028+b_*b_/.150)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.70)+.013*exp(-(a_*a_/.110+b_*b_/.50)/(c_*c_))*mix(vec3(1.),hue0_,.85));}
+     #endif
+     #if defined(USE_ENVMAP)&&defined(USE_ANISOTROPY)
+      shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*vec3(.88,1.,1.10)*(.036+.30*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.60)*hideAO;
+     #endif
+     // The brightest place is still hair and not paint.
+     shine0_/=1.+.85*dot(shine0_,vec3(.3,.6,.1));
+     // Black hair swallows what is wide and keeps what is narrow.
+     reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.46,hideInk);
+    }
+   }
+   vec3 totalDiffuse =`)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
- const own={coatMap,twitch,clock};taught.set(material,own);return own
+ const own={coatMap};taught.set(material,own);return own
 }
 export type Coat=ReturnType<typeof dusty>
 // `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
@@ -114,10 +152,10 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
   }
  }
  map.needsUpdate=true
- const {coatMap,twitch,clock}=dressed(l.material);coatMap.value=map;twitch.value.set(0,0,0,0)
+ const {coatMap}=dressed(l.material);coatMap.value=map
  const at=(x:number,y:number,side:number)=>{const [u,v]=cell(x,y),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=W||j>=H?-1:4*(j*W+i)+(side<0?0:2)}
  return {
-  map,twitch,clock,
+  map,
   dust(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k]/255},
   laid(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k+1]/127.5-1},
   // One touch of the brush: where, how wide, how firm, and whether it went

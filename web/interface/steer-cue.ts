@@ -11,6 +11,8 @@ import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
 import {aidsOf} from './aids'
 import {Astray,type Asks} from './astray'
+import {learned,own} from './lesson-book'
+import {holds} from './lent-line'
 import {IdleHand} from './idle-hand'
 const idle=new IdleHand()
 const told=(run:Run)=>idle.led&&run.follow&&run.s[0]-idle.since<720
@@ -25,7 +27,7 @@ const leads=(run:Run)=>!run.replaying&&!run.judge&&app.lessonAt<0&&aidsOf(app.cf
 export function sets(run:Run){
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
- fresh=!app.disk.rides.some(r=>!r.follow&&r.version>=ownBody&&r.c.mode!==1&&r.steps.length>200);watch=new Astray(fresh)
+ fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
 }
 export function sees(run:Run){
  const s=run.s,c=run.course
@@ -33,6 +35,7 @@ export function sees(run:Run){
  const next=s[25]<0?0:s[24],hand=run.hand
  // Eight times a second is often enough.
  if(s[0]%15)return
+ holds(run,15/120)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
  if(!began&&s[4]>1.5)began=s[0]
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true

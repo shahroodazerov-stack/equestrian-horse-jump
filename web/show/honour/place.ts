@@ -4,7 +4,7 @@
 // in the world, where z is −v.
 import type {Course,P} from '../../../content/courses'
 import {floorAt,floorOf} from '../../../content/small'
-import {free,open} from '../ground'
+import {alone,free,open} from '../ground'
 import {beside as far,sightOf} from '../opening/sights'
 import {lane as track,step,type Lane,type Side} from '../plan'
 import {sight as over} from '../replay/shots'
@@ -56,7 +56,7 @@ const places=[[0,0],[2.5,2.9],[2.9,-2.9],[5.4,5.8]]
 const by=(p:P,yaw:number,ahead:number,left:number):P=>[p[0]+sin(yaw)*ahead-cos(yaw)*left,p[1]+cos(yaw)*ahead+sin(yaw)*left]
 export const eyeAt=(q:Stand,ahead:number,left:number,up:number):At=>{const p=by(q.at,q.yaw,ahead,left);return [p[0],up,-p[1]]}
 export function parade(c:Course,side:Side,n=3):Parade{
- const f=floorOf(c),slots=places.slice(0,n),room=(p:P)=>free(c,p[0],p[1]),known=sightOf(c),line=(at:P,yaw:number)=>slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
+ const f=floorOf(c),slots=places.slice(0,n),room=(p:P)=>alone(c,p[0],p[1]),known=sightOf(c),line=(at:P,yaw:number)=>slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
  let best:Parade|undefined,price=Infinity
  const one=(at:P,yaw:number,own:number)=>{
   if(own>=price)return
@@ -84,12 +84,16 @@ export function parade(c:Course,side:Side,n=3):Parade{
 export const wide:[number,number,number]=[9.6,3.4,1.25]
 
 // --- The lap ----------------------------------------------------------------------
-// How many fences stand in the foreground of a picture that goes from one point to
-// another. They hide nobody, but they are what one looks at.
-function before(c:Course,p:P,a:P,b:P){
- const yaw=(q:P)=>Math.atan2(q[0]-p[0],q[1]-p[1]),turn=(x:number)=>x-2*PI*Math.round(x/2/PI),mid=yaw([(a[0]+b[0])/2,(a[1]+b[1])/2]),half=max(abs(turn(yaw(a)-mid)),abs(turn(yaw(b)-mid)))+.12
- return c.g.filter(g=>g.k&&[-1,0,1].some(k=>{const q:P=[g.p[0]+g.d[1]*k*(g.w/2+1),g.p[1]-g.d[0]*k*(g.w/2+1)];return hypot(q[0]-p[0],q[1]-p[1])<hypot(a[0]-p[0],a[1]-p[1])+3&&abs(turn(yaw(q)-mid))<half})).length
+// The fences in the foreground of a picture that goes from one point to another, and so much
+// further to each side. They hide nobody, but they are what one looks at.
+function before(c:Course,p:P,a:P,b:P,more:number){
+ const yaw=(q:P)=>Math.atan2(q[0]-p[0],q[1]-p[1]),turn=(x:number)=>x-2*PI*Math.round(x/2/PI),mid=yaw([(a[0]+b[0])/2,(a[1]+b[1])/2]),half=max(abs(turn(yaw(a)-mid)),abs(turn(yaw(b)-mid)))+more
+ return c.g.filter(g=>g.k&&[-1,0,1].some(k=>{const q:P=[g.p[0]+g.d[1]*k*(g.w/2+1),g.p[1]-g.d[0]*k*(g.w/2+1)];return hypot(q[0]-p[0],q[1]-p[1])<hypot(a[0]-p[0],a[1]-p[1])+3&&abs(turn(yaw(q)-mid))<half}))
 }
+// Half of what the lens on the tripod sees to each side of a horse, in radians.
+const edge=.44
+// What still stands before that lens, from the first horse to the last.
+export const infront=(c:Course,{at}:Post,l:Lane,from:number,to:number)=>before(c,[at[0],-at[2]],along(l.way,from).p,along(l.way,to).p,edge)
 // One lens on a tripod inside the ring looks out at the stand while they go by.
 export type Post={at:At,room:number}
 export function post(c:Course,l:Lane,from:number,to:number):Post{
@@ -100,7 +104,7 @@ export function post(c:Course,l:Lane,from:number,to:number):Post{
  for(const far of [12,13,14,11,10,16,18.5,21])for(let k=-6;k<=16;k+=1)for(const up of [1.45,2.1,3.2,4.6]){
   const m=seen[3],p=by(m.p,m.yaw,k,far);if(abs(p[0])>f.half-6||p[1]<5-f.south||p[1]>f.north-5)continue
   const at:At=[p[0],up,-p[1]],stands=room(p)-.9,clear=min(...seen.flatMap(q=>[1.6,0,-1.6].map(d=>{const h=by(q.p,q.yaw,d,0);return sight(c,at,[h[0],1.5,-h[1]])}))),space=min(stands,clear)
-  const value=30*max(0,.35-space)+1.6*before(c,p,seen[0].p,seen[4].p)+.1*abs(far-12.5)+.09*abs(k-6)+.5*(up-1.45)
+  const value=30*max(0,.35-space)+1.6*before(c,p,seen[0].p,seen[4].p,.12).length+.6*before(c,p,seen[0].p,seen[4].p,edge).length+.1*abs(far-12.5)+.09*abs(k-6)+.5*(up-1.45)
   if(value<price){price=value;best={at,room:space}}
  }
  return best

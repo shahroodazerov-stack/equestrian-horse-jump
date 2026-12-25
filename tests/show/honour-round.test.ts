@@ -5,17 +5,23 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import {floorOf} from '../../content/small'
 import {free} from '../../web/show/ground'
 import {Reins,cheers,greets,hail,hailing,rests,rides} from '../../web/show/honour/lap'
 import {Marcher,bare,loose} from '../../web/show/honour/march'
-import {cleared,emptied} from '../../web/show/honour/crew'
-import {enough,lane,parade,stride} from '../../web/show/honour/place'
+import {bedOf,fresh} from '../../web/show/honour/carry'
+import {also,cleared,emptied} from '../../web/show/honour/crew'
+import {enough,infront,lane,parade,post,stride} from '../../web/show/honour/place'
 import {about,bendAt} from '../../web/show/honour/round'
 import {coreFile,newest} from '../../web/riding-core'
 import {plant} from './planted'
-assert.ok(rests>cheers&&cheers>greets)
+import {lasts,wayOf} from '../../web/people/ride-moments'
+// One greeting is over before the next may begin, and two in a row are never the same, whoever rides. The lens before him
+// goes back over his shoulder while he is still at it.
+assert.ok(rests>cheers&&cheers>=lasts.stand&&cheers>greets)
+for(let who=0;who<6;who++){const five=[0,1,2,3,4].map(n=>wayOf(who,n));assert.equal(new Set(five).size,5);assert.equal(wayOf(who,5),five[0]);assert.notEqual(five[4],five[0])}
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
-let asked=0,found=0,all=0,courses=0,laps=0,paris=0,halls=0,slowest=0,tight=99,bend=99,near=99,rode=0,sides=0,opened=0,most=0
+let asked=0,found=0,all=0,courses=0,laps=0,paris=0,halls=0,slowest=0,tight=99,bend=99,near=99,taken=0,raked=0,shaded=0,rode=0,sides=0,opened=0,most=0
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  if(all++%11&&site!==5)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
@@ -30,6 +36,16 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
    const stage=cleared(c,crew,parade(crew.course,1,3).slots[0]),stays=c.g.filter(g=>!stage.gone.includes(g));on=stage.course;opened++;most=Math.max(most,stage.gone.length)
    assert.deepEqual(on.g,stays,where);assert.ok(stage.gone.length<=Math.max(8,c.g.filter(g=>g.k).length/2+2)&&stays.filter(g=>g.k).length>=6,`${where}: ${stage.gone.length} fences go`);for(const g of stage.gone)assert.ok(free(c,...g.p)<.6&&free(on,...g.p)>free(c,...g.p),`${where}: the ring of the round has changed`)
   }
+  // Where the lens stands on its tripod for the first picture, nothing is left before it.
+  {const stage=cleared(c,crew??{course:c,lane:round,gone:[],stuff:[]},parade(on,1,3).slots[0]),at=post(stage.course,round,26,56),more=infront(stage.course,at,round,26,56),shot=also(c,stage,more)
+  taken=Math.max(taken,more.length);assert.ok(more.length<=5,`${where}: ${more.length} fences before the lens`);assert.equal(infront(shot.course,at,round,26,56).length,0,where);assert.ok(shot.gone.length===stage.gone.length+more.length&&stage.stuff.every(t=>shot.stuff.includes(t)),where)
+  // Where they stood the sand is raked with ground of the ring on which no fence stands or stood.
+  const beds=shot.gone.map(bedOf),held=[...beds,...shot.course.g.map(bedOf)],sand=floorOf(shot.course)
+  for(const b of beds){
+   const [x,v]=fresh(b,held,sand),middle=[b.x+x,b.v+v];raked++
+   if(held.some(q=>q!==b&&Math.abs((middle[0]-q.x)*q.d[0]+(middle[1]-q.v)*q.d[1])<q.far+.3&&Math.abs((middle[0]-q.x)*q.d[1]-(middle[1]-q.v)*q.d[0])<q.wide+.3))shaded++
+   assert.ok(Math.abs(middle[0])<sand.half&&middle[1]<sand.north&&middle[1]>-sand.south,`${where}: raked with ground from outside the ring`)
+  }}
   const turn=round.way.slice(1).reduce((n,p,i)=>{const a=round.way[Math.max(0,i-1)],b=round.way[i],w=Math.atan2(p[0]-b[0],p[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1]);return n+(i?Math.atan2(Math.sin(w),Math.cos(w)):0)},0)
   assert.ok(turn<-5.3,`${where}: not once round, ${turn.toFixed(1)}`)
   laps++;if(site===5)paris++;tight=Math.min(tight,round.room);bend=Math.min(bend,...round.way.map((_,i)=>bendAt(round.way,i)))
@@ -56,6 +72,6 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   assert.ok(three[0].at>34+long*4,`${where}: only ${three[0].at.toFixed(0)} m in ${long.toFixed(0)} seconds`);near=Math.min(near,off)
  }
 }
-console.log(`lap of honour: ${laps} of ${courses} courses all the way round (${paris} of ${halls} in Paris, ${opened} opened by the crew, at most ${most} fences), ${sides} ridden along the stand, ${tight.toFixed(2)} m free, no bend under ${bend.toFixed(1)} m, never nearer than ${near.toFixed(2)} m, slowest search ${slowest.toFixed(0)} ms`)
-console.log(`a lens before him in ${found} of ${asked} places`);assert.ok(found>.7*asked);assert.ok(laps>=.85*courses); // Where fences stand on every way round, as in Miami, there is no lap.
-assert.ok(halls>3&&paris===halls)
+console.log(`lap of honour: ${laps} of ${courses} courses all the way round (${paris} of ${halls} in Paris, ${opened} opened by the crew, at most ${most} fences, and ${taken} more before the lens), ${sides} ridden along the stand, ${tight.toFixed(2)} m free, no bend under ${bend.toFixed(1)} m, never nearer than ${near.toFixed(2)} m, slowest search ${slowest.toFixed(0)} ms`)
+console.log(`sand raked over ${raked} times, ${shaded} with the shade of another fence`);assert.ok(shaded<=.02*raked)
+console.log(`a lens before him in ${found} of ${asked} places`);assert.ok(found>.7*asked);assert.ok(laps>=.9*courses);assert.ok(halls>3&&paris===halls)

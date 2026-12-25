@@ -2,6 +2,7 @@
 // those of tomorrow's ride, built by the same hands. What is different is the light:
 // the lamps of the show are off, nobody sits on the seats, and only a few work lights
 // burn over the long side. The night of the city stands in the glass.
+import {raked} from './raked'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {Course} from '../../../content/courses'
@@ -38,13 +39,13 @@ export const lamplight={
  // the balcony of the right side and one low over the left stand, where somebody still
  // works. So each part of the ring has its light from the side, and a rim from the next.
  rows:[
-  {at:[-7,14.5,-42],to:[-17,-40],power:1},
-  {at:[31,12.5,-14],to:[7,-8],power:1.05},
-  {at:[-7,14.5,11],to:[-17,12],power:1},
-  {at:[-46,8.6,24],to:[-30,32],power:.42}
+  {at:[-4,14.5,-35],to:[-11,-33],power:1},
+  {at:[29,12.5,-9],to:[6,-3],power:1.05},
+  {at:[-3,14.5,16],to:[-13,18],power:1},
+  {at:[-33,8.6,33],to:[-17,41],power:.42}
  ] as {at:P3,to:[number,number],power:number}[],
- // Somebody sweeps there until his lamp goes out. Without the horse he looks at his broom.
- sweeps:{at:[-42.6,0,24.5] as P3,faces:.35},
+ // Somebody sweeps the way between two stands until his lamp goes out. Without the horse he looks at his broom.
+ sweeps:{at:[-25.4,0,35] as P3,faces:.35},
  dust:.010,
  open:3.0,wet:.84
 }
@@ -57,7 +58,7 @@ const dark=/^(Show lamps|Lamp faces|Lamp housings|Light in the salons|Lamps of t
 function around(){
  const w=256,h=128,out=new Float32Array(4*w*h),k=lamplight
  for(let j=0;j<h;j++){const el=((j+.5)/h-.5)*PI,y=sin(el),r=cos(el);for(let i=0;i<w;i++){
-  const a=((i+.5)/w-.5)*2*PI,x=r*cos(a),z=r*sin(a),n=4*(j*w+i),t=min(63/max(1e-4,Math.abs(x)),78/max(1e-4,Math.abs(z))),up=1.6+t*y
+  const a=((i+.5)/w-.5)*2*PI,x=r*cos(a),z=r*sin(a),n=4*(j*w+i),t=min(41/max(1e-4,Math.abs(x)),69/max(1e-4,Math.abs(z))),up=1.6+t*y
   const glass=up>18?1-.45*y:0,floor=y<0?1:0,wall=!glass&&!floor?1:0,pool=max(0,x)*exp(-(((up-10)/6)**2))
   for(let c=0;c<3;c++)out[n+c]=glass*k.sky[c]*2.4+floor*(.012*k.cold[c]+.078*k.warm[c])+wall*(.010*k.cold[c]+.05*pool*k.warm[c]);out[n+3]=1
  }}
@@ -122,6 +123,7 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
  await travel(course);view.prepare(course,0,low,rich,rich&&view.software,o.preset)
  const sc=view.scene,land=view.land,mine:T.Object3D[]=[],bin:{dispose():void}[]=[],models=view.models()
  view.actor.root.visible=false
+ const sand=raked(sc);bin.push(sand)
  // --- What is switched off ---
  const glass=panes();bin.push(glass)
  sc.traverse(q=>{if(nobody.test(q.name))q.visible=false})

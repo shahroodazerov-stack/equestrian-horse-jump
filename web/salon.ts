@@ -90,9 +90,9 @@ function readingRoom(st:T.Group,lamps:T.Group,panes:T.Group,x:number,width:numbe
    box(b,porcelain,a,2.533,-.448,.403,.023,.301).rotation.y=.35*props()
    rod(b,porcelain,V(a+.344,2.511,-.343),V(a+.344,2.666,-.343),.048,.062,7)
   }
-  const count=r()<.168?0:1+Math.floor(3*r())
+  const count=paris?3+Math.floor(2.6*r()):r()<.168?0:1+Math.floor(3*r())
   for(let j=0;j<count;j++){
-   const spacing=count===3?.313*pitch:Math.min(1.16,pitch*.19)
+   const spacing=paris?.84*pitch/count:count===3?.313*pitch:Math.min(1.16,pitch*.19)
    const a=x+u+(j-(count-1)*.5)*spacing+.16*(r()-.5),z=69.19+.48*r()
    people.push({x:-a,y:floor,z,yaw:Math.PI-.27*Math.atan2(a,z)+.254*(r()-.5),width:.871+.173*r(),
     size:.907+.139*r(),phase:r()*2*Math.PI,lean:.035+.069*r(),shirt:Math.floor(3*r()),

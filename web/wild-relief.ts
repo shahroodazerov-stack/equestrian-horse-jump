@@ -6,6 +6,7 @@ import {groundAt,stepsAt,suggested,terrain,len,type Course,type P} from '../cont
 import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
 import {kept} from './nature/apron'
+import {raiseBanks} from './nature/rooms'
 
 export const step=2.5,corridor=10.5
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -63,7 +64,7 @@ export function relief(c:Course):Relief|undefined{
   cut.sort((p,q)=>p-q)
   for(let k=0;k+1<cut.length;k+=2)for(let i=Math.max(0,Math.ceil((cut[k]-x0)/step));i<=Math.min(nx-1,Math.floor((cut[k+1]-x0)/step));i++)inside[j*nx+i]=1
  }
- const h=new Float32Array(N),rise_=new Float32Array(N),level=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
+ const h=new Float32Array(N),raw_=new Float32Array(N),rise_=new Float32Array(N),level=new Float32Array(N).fill(-60),wane=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
  // The hills step aside where a great view opens.
  let mx=0,mv=0;for(const [x,v] of R){mx+=x/R.length;mv+=v/R.length}
  const open=(x:number,v:number)=>{if(!b.view)return 1;const [at,half,left]=b.view;let a=Math.abs(Math.atan2(x-mx,v-mv)*180/Math.PI-at)%360;if(a>180)a=360-a;return left+(1-left)*smooth(half*.62,half*1.35,a)}
@@ -83,6 +84,8 @@ export function relief(c:Course):Relief|undefined{
   }else{
    const [s,t]=f.local(x,v),c0=r.centre(s),wide=r.wide(s),e=Math.abs(t-c0),fs=b.falls?-f.half-b.falls.back:0,up=b.falls?cliff(s-fs-ledge(t,r.centre(fs),r.wide(fs))):0,L=r.level(s)+up*(b.falls?.rise??0)
    if(e<wide+15)level[n]=up>.02&&up<.98?-60:L
+   // A flat bank dries out by and by. For the picture alone the level sinks away here, where it would end along a ruled line.
+   else if(e<wide+48&&(up<=.02||up>=.98))wane[n]=L-2.6*smooth(15,48,e-wide)
    if(d>corridor-3){
     let g=raw*.55+1.2+knoll*(hills(x*.011+3,v*.011)-.5)*2*smooth(14,60,d)
     // A step in the valley for the water to fall over.
@@ -99,14 +102,16 @@ export function relief(c:Course):Relief|undefined{
     y=raw+(g-raw)*tight
    }
   }
-  h[n]=y;rise_[n]=Math.max(y,level[n]-.95)-raw
+  h[n]=y;raw_[n]=raw
  }
+ // Banks beside a sunken way. Whoever rides up one is carried like on any other hill.
+ raiseBanks(c,{x0,z0,nx,nz,step,route,level,h});for(let n=0;n<N;n++)rise_[n]=Math.max(h[n],level[n]-.95)-raw_[n]
  const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
  const half=new Uint16Array(2*N);
  // Banks and drops belong to every height that is asked for (nature/ground-steps.ts draws them). The map that grass
  // and water read has a point every two and a half metres: by the water it keeps the bed, or the river would end a metre before the wall.
  const dry=(c.steps??[]).filter(q=>!inWater(c,q.p[0]+3*q.d[0],q.p[1]+3*q.d[1])&&!c.steps!.some(o=>len(o.p,q.p)<30&&inWater(c,o.p[0]+3*o.d[0],o.p[1]+3*o.d[1])))
- for(let n=0;n<N;n++){half[2*n]=T.DataUtils.toHalfFloat(h[n]+(dry.length&&route[n]<24?stepsAt({steps:dry} as Course,x0+n%nx*step,-(z0+Math.floor(n/nx)*step)):0));half[2*n+1]=T.DataUtils.toHalfFloat(level[n])}
+ for(let n=0;n<N;n++){half[2*n]=T.DataUtils.toHalfFloat(h[n]+(dry.length&&route[n]<24?stepsAt({steps:dry} as Course,x0+n%nx*step,-(z0+Math.floor(n/nx)*step)):0));half[2*n+1]=T.DataUtils.toHalfFloat(Math.max(level[n],wane[n]))}
  const ground=new T.DataTexture(half,nx,nz,T.RGFormat,T.HalfFloatType);ground.minFilter=ground.magFilter=T.LinearFilter;ground.needsUpdate=true
  const cx=Math.ceil((nx-1)*step/2),cz=Math.ceil((nz-1)*step/2)
  // Texel centres of the height map lie on the grid points.

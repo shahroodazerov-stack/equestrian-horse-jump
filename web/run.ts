@@ -1,6 +1,7 @@
 import {Rails} from './rail-motion'
 import {Ground as Footing} from './physics/ground'
 import {Water} from './physics/water'
+import {Brush} from './physics/brush'
 import {belongs} from './nature/run-of'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
@@ -28,7 +29,7 @@ import {eventKey,reduceSheet} from './judging'
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
 export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
-export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight,regard:Regard}
+export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number,number],sight:Sight,regard:Regard}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
 // practice: `from` says so, and it counts for no record.
@@ -66,7 +67,7 @@ export class Run{
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
   const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course),floor=this.version<solidGround?undefined:ride?.floor??day.floor??floorsOf(course)
   this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor)
-  this.ground=new Footing(course,ground);this.water=new Water(course);belongs(this.rails,this)
+  this.ground=new Footing(course,ground);this.water=new Water(course);this.brush=new Brush(course);belongs(this.rails,this)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judgingOf(this.version))
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
@@ -91,10 +92,13 @@ export class Run{
  readonly ground:Footing
  // The water around the horse, see physics/water.ts.
  readonly water:Water
+ // What went through the green of a brush fence.
+ readonly brush:Brush
  private plant=newPlant()
  shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
  private demand=0
  private tilt=0
+ private stands=30 // ticks since he came down, for the lean
  private previousTilt=0
  leanAt(s=this.s){
   const lag=clip(this.s[0]-s[0])
@@ -158,14 +162,19 @@ export class Run{
   const s=this.s,g=this.course.g[this.fence],far=(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]
   // In the air over the wrong fence the way back has only begun.
   if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
-  if(this.back<0)return
+  if(this.back<0){
+   // Across the country he comes back in a quiet canter: at a gallop the bend is too wide for him.
+   if(this.course.mode===2&&this.version>=30&&Math.abs(cmd[0])<.05&&this.j<this.round!.length-30&&s[4]>6){cmd[1]=Math.min(cmd[1],-.6);cmd[2]=0;cmd[3]=Math.max(cmd[3],.6);cmd[5]&=~1}
+   return
+  }
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
   this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
  }
- // Whoever rode past his fence in the ring, or over another one, is shown the way back to it at
+ // Whoever rode past his fence, or over another one, is shown the way back to it at
  // once, before the fence after it is the wrong one. He is moving, so he need not step back first.
+ // Across the country only the lent line turns back: who steers himself finds his own way.
  private rodePast(wrong=false){
   const s=this.s,at=Math.round(s[24]),g=this.course.g[at]
   const field=this.course.mode===2,ring=this.course.mode===0||this.follow&&this.course.mode===3
@@ -194,7 +203,7 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight],regard:[...this.regard]}
+  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt,this.stands],sight:[...this.sight],regard:[...this.regard]}
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
@@ -203,7 +212,7 @@ export class Run{
   this.plant=structuredClone(item.plant)
   this.travel=item.travel;this.advance=item.advance
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
-  ;[this.demand,this.tilt,this.previousTilt]=item.lean
+  ;[this.demand,this.tilt,this.previousTilt,this.stands]=item.lean
   this.sight=[...item.sight];this.regard=[...item.regard]
   if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
@@ -264,7 +273,7 @@ export class Run{
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
     if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
-    if(e.type===15&&!this.round)this.rodePast(true)
+    if(!this.round&&(e.type===15||e.type===7&&e.side&&this.course.mode===2))this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){
@@ -286,18 +295,22 @@ export class Run{
   })
   if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
-  this.rails.step(s);this.ground.step(s);this.water.step(s)
+  this.rails.step(s);this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))
   regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
   this.previousTilt=this.tilt
-  // Where he runs past a fence or refuses it in a turn, the core turns the other way from one tick to the next. Half a ton leans over in
-  // a third of a second. In a good round the limit is met two or three times.
-  const more=.38*(s[32]-this.demand),most=this.rec.version<26?9:.045
-  this.demand+=Math.max(-most,Math.min(most,more))
-  this.tilt+=.38*(this.demand-this.tilt)
+  // The core keeps his last turn all the way over a fence. There is nothing up there to lean against: he comes upright in a third of
+  // a second, lands so and goes into the next turn from there in a quarter of one. He came down with the lean of the turn before
+  // the fence, and his croup went 5 cm out and back at once.
+  const flies=this.rec.version>=landings&&this.course.mode!==2&&s[19]>=0;this.stands=flies?0:Math.min(30,this.stands+1)
+  // From 26 on he leans over as fast as half a ton can, a fifteenth of a second behind the turn: where he runs past a fence or refuses
+  // it in a turn, the turn goes the other way from one tick to the next. There it takes him a third of a second.
+  const own=this.rec.version<26,rate=own?.38:.22,most=own?9:.045
+  this.demand+=flies?-.07*this.demand:Math.max(-most,Math.min(most,rate*(own?1:Math.min(1,.03+.034*this.stands))*(s[32]-this.demand)))
+  this.tilt+=rate*(this.demand-this.tilt)
   if(s[19]<0)this.prepared=Math.max(this.prepared-.08,Math.min(this.prepared+.08,s[36]))
   if(s[0]>this.collected){
    if(!judge)for(let i=0;i<4;i++){

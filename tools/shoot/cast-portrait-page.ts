@@ -2,6 +2,8 @@
 // hanneke, philippa) in daylight, in the shade or in a hall, with the skies, the lamps and
 // the lens of the game. What stands behind is out of focus: with `plate` a real stop of the game,
 // photographed there and kept in plates/, without it a ring, a yard or a white tent made of boxes.
+import {fetchGivers} from '../../web/people/givers'
+import {rig,steps,type Rig} from '../../web/people/cast-rig'
 import * as T from 'three'
 import {renderer} from '../../web/render'
 import {broadcast,tagSubject} from '../../web/broadcast'
@@ -22,7 +24,7 @@ const skies:Record<string,{site:number,evening?:boolean,sun:[number,number],nigh
  // For portraits: one large light from the side and little from all round, or no face has a side in shade.
  soft:{site:3,sun:[34,60],share:.75,fill:.42},gold:{site:4,evening:true,sun:[17,64],share:.9,fill:.55},
  sun:{site:0,sun:[46,42]},left:{site:0,sun:[38,-58]},low:{site:4,evening:true,sun:[17,64]},side:{site:3,sun:[34,72]},back:{site:0,sun:[30,-142]},shade:{site:3,sun:[44,60],share:.06},hall:{site:0,night:true,sun:[21,49]}}
-export type Shot={who:Star,sky:string,back:string,// where the lens stands: bearing from the nose in degrees, height over the eyes, metres, field of view; where the eyes are in the picture
+export type Shot={who:Star|'madame'|'president'|'steward'|'groom',sky:string,back:string,// where the lens stands: bearing from the nose in degrees, height over the eyes, metres, field of view; where the eyes are in the picture
  lens:[number,number,number,number],aim?:[number,number],look?:Feel|'none',face?:Partial<Record<(typeof moodsOfFace)[number],number>>,
  turn?:number,nod?:number,// the head to the side and up, in degrees, over the pose
  gaze?:'lens'|[number,number,number],// what the eyes are on: the lens, or a point ahead, up and to the right of the head
@@ -56,6 +58,8 @@ export async function open(W:number,H:number){
  const picture=broadcast(r,true),cam=new T.PerspectiveCamera(20,W/H,.05,200)
  let key='',back:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>|undefined,world=new T.Scene(),made:ReturnType<typeof figures>,soul=feel(schooling),sun:T.DirectionalLight|undefined,comb:Awaited<ReturnType<typeof strands>>,from=new T.Vector3(0,1,0)
  const yaw=.4,guest=(who:Star)=>({x:0,y:0,z:0,yaw,size:1,phase:.31,shade:1,sheet:'standing',cloth:0,mirror:false,tilt:0,packed:0,sky:1,job:who,figure:who}) as unknown as Guest
+ // Those who hand over the prize and the groom of the lane stand on their own legs, see web/people/cast-rig.ts.
+ const own=['madame','president','steward','groom'],turn=Math.atan2(-Math.cos(yaw),Math.sin(yaw)),here=()=>({x:0,z:0,turn});let stood:Rig|undefined
  const build=async(q:Shot)=>{
   world=new T.Scene();const l=skies[q.sky],fill=l.fill??1,[high,round]=q.key??l.sun,el=high*rad,az=yaw-round*rad,axis=new T.Vector3(Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az))
   const c={mode:0,g:[],night:!!l.night,circuit:{site:l.site,mount:0,sand:true,...(l.evening?{hour:'evening'}:{})}} as unknown as Course
@@ -71,10 +75,18 @@ export async function open(W:number,H:number){
   }
   if(!q.plate)behind(q.back,world,yaw+Math.PI-q.lens[0]*rad)
   back=undefined;if(q.plate){let t=plates.get(q.plate.file);if(!t){t=await new T.TextureLoader().loadAsync('/tools/shoot/plates/'+q.plate.file+'.webp');t.colorSpace=T.SRGBColorSpace;plates.set(q.plate.file,t)}back=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:t.clone(),fog:false}));back.frustumCulled=false;world.add(back)}
-  made=figures(world,guest(q.who),!!q.low);from=axis;comb=q.low?undefined:await strands(q.who,made!.mesh.userData.stars[0] as Body,world)
+  stood=undefined;if(own.includes(q.who)){await fetchGivers();stood=rig(world,{who:q.who,ball:.14,beat:.31},!!q.low);from=axis;return}
+  made=figures(world,guest(q.who as Star),!!q.low);from=axis;comb=q.low?undefined:await strands(q.who as Star,made!.mesh.userData.stars[0] as Body,world)
  }
  return async(q:Shot,frames=5)=>{
   const next=[q.who,q.sky,q.key,q.back,q.lens[0],q.low,q.plate?.file].join();if(next!==key){await build(q);key=next}
+  if(stood){
+   const [bear,up,far,fov]=q.lens,a=yaw-bear*rad,to=new T.Vector3(),pose=()=>stood!.pose(q.t??5,{path:here,steps:steps(here,-1,60),looks:[[-9,1,()=>to]],face:f=>moodsOfFace.forEach((k,i)=>{f[i]=q.face?.[k]??0})},{x:0,z:0,turn:0},far)
+   pose();const eye=stood.eye.clone();cam.position.set(eye.x+Math.sin(a)*far,eye.y+up,eye.z+Math.cos(a)*far);to.copy(q.gaze&&q.gaze!=='lens'?new T.Vector3(eye.x+3*Math.sin(yaw),eye.y,eye.z+3*Math.cos(yaw)):cam.position);pose()
+   cam.fov=fov;const tall=2*far*Math.tan(fov/2*rad);cam.up.set(0,1,0);cam.lookAt(eye.x,eye.y+(q.aim?.[1]??-.10)*tall,eye.z);cam.updateProjectionMatrix();cam.updateMatrixWorld();world.userData.lit??=world.userData.exposure;world.userData.exposure=world.userData.lit*(q.expose??1)
+   world.updateMatrixWorld();for(let i=0;i<frames;i++)picture(world,cam,{focus:far-.03,aperture:q.open??.006,cut:i===0} as never)
+   return {png:canvas.toDataURL('image/png').split(',')[1],eye:eye.toArray().map(v=>+v.toFixed(3))}
+  }
   const s=new Float32Array(200);s[0]=120*(q.t??50);s[19]=-1;s[4]=0;const side=(q.turn??0)*rad;s[1]=90*Math.sin(yaw-side);s[2]=-90*Math.cos(yaw-side);told.of=()=>({events:[],version:22,at:()=>[0,0]});present({[q.who]:q.look==='none'?'rest':q.look??'rest'})
   const m=soul.read(s,Infinity);m.eyes=[100*Math.sin(yaw-side),100*Math.cos(yaw-side)] as never;made!.feel(s,m)
   const body=made!.mesh.userData.stars[0] as Body

@@ -28,4 +28,4 @@ for(const site of [0,8])for(const r of klass(site,1,2,site+3)){
  assert.ok(from&&to>from,'two fences');heard+=said.filter(q=>q.group==='lost').length
  assert.ok(booth.said.filter(q=>q.group==='lost').length<=1);assert.ok(said.every(q=>['lost','rail','rub','recap','later','wet','foot','deep','long','look','slip','stumble','spook','cost','rule'].includes(q.group)),said.map(q=>q.group+' '+q.text).join(' / '))
 }
-assert.ok(heard>=2,`${heard} of ${rides}`);console.log(`beside ok, ${heard} of ${rides} rides beside the line heard of it`)
+assert.ok(heard===rides,`${heard} of ${rides}`);console.log(`beside ok, ${heard} of ${rides} rides beside the line heard of it`)
