@@ -9,6 +9,7 @@ import {ownBody} from '../../ride/core'
 import {carriage} from '../../view/tv'
 import {panning} from '../pan'
 import {through} from '../replay/film'
+import {onWall} from '../wall'
 import type {RideEvent} from '../../sim'
 import type {Run} from '../../run'
 import {Arrive} from './arrive'
@@ -64,6 +65,8 @@ export class Greet{
    const a=him+min(beside*half,max(-yonder*half,over/2))*first;to[0]=lens[0]+away*sin(a);to[2]=lens[2]-away*cos(a)
   }
   through(this.eye,{at:lens,to,fov:2*atan(tall/2/rest)*180/PI,open:.02},0)
+  // The big screen takes the face as soon as the lens is close to it.
+  if(k>.6)onWall(this.eye)
   app.view.lend(this.eye,{focus:hypot(away,to[1]-lens[1]),aperture:app.cfg.reduced?0:(.03-.022*first)*Number(app.cfg.depth),...this.runs(this.eye,s,cut)})
   return s
  }

@@ -873,6 +873,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
  const limbs=settle&&float?motion():undefined
  const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
+ const kept=own(surface())
  const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
  const run=(m:T.ShaderMaterial,to:T.WebGLRenderTarget|null)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(scene,cam)}
  let across=0,down_=0
@@ -1017,8 +1018,11 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(!shot.overlay){
     let source=image
     for(const t of chain){down.uniforms.src.value=source.texture;texel(down,source);run(down,t);source=t}
-    // The big screens in the venue carry the same pictures, one frame later.
-    world.userData.feed=chain[0].texture
+    // The big screens in the venue carry the same pictures, one frame later. Where one of them had the face
+    // of the rider in it they keep that one (web/show/wall.ts), until the next with a face comes.
+    if(world.userData.faced){kept.setSize(640,360);down.uniforms.src.value=chain[0].texture;texel(down,chain[0]);run(down,kept);world.userData.kept={...world.userData.faced,of:kept};world.userData.faced=undefined}
+    if(world.userData.kept&&world.userData.kept.of!==kept)world.userData.kept=undefined
+    world.userData.feed=world.userData.kept?kept.texture:chain[0].texture
     for(let i=chain.length-2;i>=0;i--){
      up.uniforms.src.value=chain[i].texture;up.uniforms.wide.value=source.texture;texel(up,source)
      up.uniforms.share.value=.62

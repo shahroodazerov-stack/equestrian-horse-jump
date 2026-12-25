@@ -3,6 +3,7 @@
 // what the one did better. It looks like the lines of every replay (replay/replay.css).
 import type {PerspectiveCamera} from 'three'
 import {tr} from '../../../content/text'
+import {teamStyle} from '../../interface/team'
 import {Label} from '../replay/label'
 import {seen} from '../replay/lines'
 import type {At} from '../replay/stock'
@@ -12,12 +13,12 @@ const over=1.5
 const make=<K extends keyof HTMLElementTagNameMap>(k:K,cls='')=>{const e=document.createElement(k);if(cls)e.className=cls;return e}
 export class Names{
  private readonly box=make('div','tv');private readonly label=new Label()
- private readonly tips=[make('span','tip'),make('span','tip bad')].map(tip=>{const name=make('b'),by=make('span');by.hidden=true;tip.append(name,by);return {tip,name,by}})
+ private readonly tips=[make('span','tip pair'),make('span','tip pair')].map(tip=>{const name=make('b'),by=make('span');by.hidden=true;tip.append(name,by);return {tip,name,by}})
  constructor(){
   this.box.id='lines';this.box.setAttribute('aria-hidden','true');this.box.append(...this.tips.map(t=>t.tip),this.label.box)
  }
- begin(hud:Element,q:{tag:string,no:string,head:string,mine:string,his:string}){
-  this.label.set(q);this.tips[0].name.textContent=q.mine;this.tips[1].name.textContent=q.his
+ begin(hud:Element,q:{tag:string,no:string,head:string,mine:string,his:string,colour:string}){
+  this.label.set(q);this.tips[0].name.textContent=q.mine;this.tips[1].name.textContent=q.his;this.tips[1].tip.style.cssText=teamStyle(q.colour)
   hud.prepend(this.box);hud.classList.add('told')
  }
  end(){this.box.parentElement?.classList.remove('told');this.box.remove()}

@@ -9,7 +9,7 @@ import {isLine} from '../../content/home-line'
 import {tr} from '../../content/text'
 import {btn,el,ui} from '../ui'
 import {page} from '../app/flow'
-import {entrant,entryName} from '../app/format'
+import {entrant,entryName,mountOf} from '../app/format'
 import {results} from '../app/pages/results'
 import {hudView} from '../app/ride/hud'
 import {onScreen} from '../app/screens'
@@ -19,6 +19,7 @@ import {firstView} from '../present'
 import {lampTurn,spotFor} from '../light/places'
 import {relief} from '../wild-relief'
 import {beside} from '../interface/finish'
+import {wearTeam} from '../interface/team'
 import {ahead} from '../interface/trace'
 import * as again from './again'
 import {chased} from './both/lead'
@@ -30,6 +31,7 @@ import {longPicture,type Long} from './finish/rider'
 import {word,wordless} from './finish/word'
 import {panning} from './pan'
 import {Soft} from './soft'
+import {onWall} from './wall'
 import {through} from './replay/film'
 import {seen} from './replay/lines'
 import {carriage} from '../view/tv'
@@ -71,7 +73,7 @@ export function rideAway(){
   const p=entrant(),led=chased(app.course)
   plates(app.course,el('hud'),{no:String(p.bib),name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,worth:worth(app.course,r,led,leads(r.score,r.time),stand.last)})
  }
- app.lastView=0;app.tickTime=performance.now()
+ wearTeam(mountOf(app.course,app.horse));app.lastView=0;app.tickTime=performance.now()
  soft=new Soft(app.view.scene);shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
  high=land&&!app.cfg.reduced?countryCrane(app.course,out.path,land):undefined
  app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,r.time),home:stand.home})
@@ -146,6 +148,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   // Where he comes out of the sun his face would be black, and so would a dark horse.
   soft?.beside(e.at,e.to,1.45+2.4*Math.max(0,-from))
   through(eye,e,0);if(!app.lastResult.result.score&&!app.course.land)word(eye,e.away)
+  onWall(eye)
   app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&high){
   soft?.off()

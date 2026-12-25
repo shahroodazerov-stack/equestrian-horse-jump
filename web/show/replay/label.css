@@ -7,7 +7,7 @@
 #why .words{display:grid;align-content:center;gap:calc(6*var(--u));padding:0 calc(20*var(--u)) 0 calc(16*var(--u))}
 #why .head{font-size:calc(24*var(--u));font-weight:900;font-stretch:125%;line-height:1}
 #why p{max-width:26em;font-size:inherit;font-weight:600;line-height:1.15;color:var(--soft)}
-#why .tag{display:grid;place-items:center;padding:0 calc(16*var(--u));background:var(--team);color:var(--onteam);font-weight:900;font-stretch:125%}
+#why .re{display:grid;place-items:center;padding:0 calc(16*var(--u));background:var(--team);color:var(--onteam);font-weight:900;font-stretch:125%}
 /* On the page of the replay it stands over the bar with the buttons. */
 #lines:not(.tv) #why{top:auto;bottom:calc(var(--bar,30vh) + .6em)}
 #wipe{position:fixed;left:0;top:0;width:100%;height:100%;z-index:3;display:flex;overflow:hidden;pointer-events:none;font-size:min(31vh,17vw);background:var(--team);color:var(--onteam);line-height:1}
