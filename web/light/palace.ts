@@ -157,7 +157,7 @@ type P2=[number,number]
 // the player rides off has his.
 export const operators={front:[rig[5][0][0],rig[5][0][1]-1,rig[5][0][2]] as P3,back:[18,20.6,-gallery.d[0]+1.4] as P3,beam:2.3,lap:2.8}
 // How strong the two lamps are on the lap, in the units of the row: he has one of them now, not two.
-const lapLight={key:4.2,second:4.8}
+const lapLight={key:3.8,second:4.2}
 const sunAxis=(c:Course)=>lampTurn(...(spotFor({...c,conditions:undefined})?.sun??[50,46])).normalize()
 const named=new WeakMap<T.Scene,(look?:Look,fresh?:boolean)=>void>()
 // Eight o'clock, whatever hour the last ride had: the prize-giving calls this when it begins,
@@ -256,7 +256,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  // The pair of the player on the lap of honour, and whether the second lamp has it.
  const toYou=new T.Vector3()
  const winner=(out:T.Vector3)=>{
-  if(sc.children.length!==seek||root&&root.parent!==sc){seek=sc.children.length;root=sc.children.find(o=>o.name==='Placed 1');guest=root?.getObjectByName('Thalia') as T.SkinnedMesh|undefined}
+  if(sc.children.length!==seek||root?.parent!==sc){seek=sc.children.length;root=sc.children.find(o=>o.name==='Placed 1');guest=root?.getObjectByName('Thalia') as T.SkinnedMesh|undefined}
   const bone=guest?.skeleton?.bones.find(b=>b.name==='Spine')
   if(bone)out.setFromMatrixPosition(bone.matrixWorld)
  }

@@ -60,8 +60,9 @@ export const spots:Record<string,Spot>={
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
  doha:{plate:33,rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.85,fill:.32,contrast:1.12}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
- // for bluer lamps. In the photographs of the show it is pale and grey.
- hall:{plate:5,row:'final',sand:[.70,.83,1.11]},
+ // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
+ // the public sits in the dark, and at .70 the sand was as light as at noon.
+ hall:{plate:5,row:'final',sand:[.60,.715,.955]},
  // Overcast. The sand is still damp.
  london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006,{relief:1.7}),clouds:false,damp:.34,row:'flat'},
  // Big clouds, sun in between.
