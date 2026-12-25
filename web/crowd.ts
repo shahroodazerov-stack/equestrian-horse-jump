@@ -94,7 +94,7 @@ const acting=`
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
  // They notice one after the other who comes in, and get up for him on the lap of honour: see notices and hails in crowd-acting.ts.
  float notices(){return smoothstep(0.,.55,ride.w-.15-1.1*fract(trait.y*6.91)-.006*distance(ride.xz,place.xz));}
- float hails(){float d=distance(waves.xy,place.xz),t=waves.z-.25-.6*fract(trait.y*2.93);return waves.w*max(.8*exp(-d*d/144.),exp(-d*d/441.)*smoothstep(0.,.35,t)*smoothstep(0.,1.2,3.6-t));}
+ float hails(){float d=distance(waves.xy,place.xz),t=waves.z-.25-.6*fract(trait.y*2.93);return waves.w*max(.85*exp(-d*d/196.),exp(-d*d/676.)*smoothstep(0.,.35,t)*smoothstep(0.,1.2,3.6-t));}
  float act(float front,out float up,out float rise){
   float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,given.w>1.+2.*c?fract(given.w-.35+.09*(b-.5)):fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.;up=rise=0.;
   if(given.x>a+.035){if(notices()>.5)pose=beat;if(mod(trait.x,2.)>.5){float hail=hails(),own=max(step(b,given.y)*smoothstep(.35,.8,given.z-${gather.toFixed(1)}*b),smoothstep(.28,.54,hail-.24*c));if(own>.01){pose=4.;up=own*(1.+.02*step(1.,given.w)*abs(sin(3.14159*given.w))+.05*step(.7*fract(trait.y*4.1)+.2,hail)*abs(sin(ride.y*(5.2+1.2*a)+trait.y)));}}}

@@ -148,7 +148,7 @@ export async function open(canvas:HTMLCanvasElement){
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.
-  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1])}:undefined;told.of=()=>heard;told.scene=()=>scene
+  const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99)})}:undefined;told.of=()=>heard;told.scene=()=>scene
   run.seek(tick)
   let s=run.s
   study.off=!!ask.before

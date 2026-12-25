@@ -82,10 +82,10 @@ export const joins=(share:number,own:number)=>ease((share-own)/.07)
 // Somebody comes in at the gate. Each notices it at a moment of their own, and those who are near before the others.
 export const notices=(m:Mood,g:{x:number,z:number,phase:number})=>m.sees>9?1:ease((m.sees-.15-1.1*part(g.phase*6.91)-.006*hypot(m.eyes[0]-g.x,m.eyes[1]-g.z))/.55)
 // On the lap of honour: how much he rides for those who sit here. Within a dozen metres they get up for him,
-// and when he waves to them, within twenty.
+// and when he waves to them, within twice that.
 export const hails=(m:Mood,g:{x:number,z:number,phase:number})=>{
  if(!(m.waves.power>0))return 0
- const d=hypot(m.waves.x-g.x,m.waves.z-g.z),t=m.waves.age-.25-.6*part(g.phase*2.93);return m.waves.power*max(.8*exp(-((d/12)**2)),exp(-((d/21)**2))*swell(t,3.6,.35,1.2))
+ const d=hypot(m.waves.x-g.x,m.waves.z-g.z),t=m.waves.age-.25-.6*part(g.phase*2.93);return m.waves.power*max(.85*exp(-((d/14)**2)),exp(-((d/26)**2))*swell(t,3.6,.35,1.2))
 }
 export type Names=Record<string,number>
 export function actor(poses:string[]){
