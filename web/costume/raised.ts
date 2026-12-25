@@ -1,90 +1,108 @@
 // The coat over a shoulder whose arm goes up. Skinned to the bones it folded through itself in front of the joint, with ragged
 // teeth, and in the close-up after a clear round a pale patch flickered there. Cloth evens itself out: while an arm is above the
 // chest the places round the joint are drawn towards their neighbours, and what stood out from them at rest stands out again.
-// This runs on the processor, for a few hundred places and only for as long as the arm is up. It writes the places and normals of the
-// suit before the bones move them, so shadows and all shaders follow.
+// This runs on the processor, for two to three thousand places, a millisecond a frame, and only for as long as the arm is up. It writes the places and normals of the
+// suit before the bones move them, so shadows and all shaders follow. The evening out itself is done once: a place that is the mean of
+// its neighbours is a sum over the same few bones, so what is left for a frame is one small sum for each place.
 import * as T from 'three'
 import type {Suit,Piece} from '../people/suit'
 import {pieces} from '../people/suit'
 const cloth:readonly Piece[]=['wool','jersey','collar','linen','badge','stand']
-const REACH=[.10,.175] as const,ROUNDS=36,PULL=.62,UP=[-.45,.0] as const // metres round the joint, how often, how much, and how far up the arm is then: 0 level, 1 straight up
-type Side={own:Int32Array,to:Int32Array,free:Float32Array,first:Int32Array,near:Int32Array,faces:Int32Array,away:Float32Array,sign:Int8Array,from:number,till:number}
-const known=new WeakMap<Suit,Side[]>()
+const REACH=[.10,.175] as const,ROUNDS=25,PULL=.9,UP=[-.45,.0] as const // metres round the joint, how often, how much, and how far up the arm is then: 0 level, 1 straight up
+// A place is where one or more corners lie. The first `free` of them move, the others only hold the edge.
+type Side={
+ free:number,much:Float32Array,at:Int32Array                 // how freely it moves, and one of its corners
+ corners:Int32Array,to:Int32Array,sign:Int8Array             // the corners that are written, their places, and which way they look beside the place
+ first:Int32Array,bone:Uint8Array,part:Float32Array          // the evened place: for each bone of it a place in that bone, times its weight
+ away:Float32Array,faces:Uint32Array,runs:[number,number][] // how far it stands out at rest, the triangles round it, the stretches of the buffer
+}
+const known=new WeakMap<Suit,Map<string,Side>>()
 const ramp=(x:number,a:number,b:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
-// The places round each joint: which corners lie in one, who its neighbours are, and how far it stands out from them.
-export function around(suit:Suit,joints:readonly (readonly number[])[]):Side[]{
- const had=known.get(suit);if(had)return had
- const {position:p,normal:q,_rest:r}=suit.buffers,ids=new Set(cloth.map(n=>pieces.indexOf(n))),n=p.count
- const out=joints.map(o=>{
-  const kind=(i:number)=>Math.round(r.getW(i)*32.767),place=new Map<string,number>(),of=new Int32Array(n).fill(-1),own:number[]=[],to:number[]=[],at:number[]=[]
-  for(let i=0;i<n;i++){
-   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(z*o[2]<0||Math.hypot(x-o[0],y-o[1],z-o[2])>REACH[1]+.03||!ids.has(kind(i)))continue
-   const key=`${kind(i)},${Math.round(x*2e4)},${Math.round(y*2e4)},${Math.round(z*2e4)}`;let k=place.get(key);if(k===undefined){place.set(key,k=at.length/3);at.push(x,y,z)}
-   of[i]=k;own.push(i);to.push(k)
-  }
-  const m=at.length/3,beside=Array.from({length:m},()=>new Set<number>()),faces:number[]=[]
-  for(const [name,list] of suit.lists.full)if(cloth.includes(name))for(let f=0;f<list.length;f+=3){
-   const a=of[list[f]],b=of[list[f+1]],c=of[list[f+2]];if(a<0||b<0||c<0)continue
-   beside[a].add(b).add(c);beside[b].add(a).add(c);beside[c].add(a).add(b);if(a!==b&&b!==c&&a!==c)faces.push(a,b,c)
-  }
-  const first=new Int32Array(m+1),near:number[]=[];beside.forEach((s,k)=>{s.delete(k);near.push(...s);first[k+1]=near.length})
-  const free=Float32Array.from({length:m},(_,k)=>beside[k].size?1-ramp(Math.hypot(at[3*k]-o[0],at[3*k+1]-o[1],at[3*k+2]-o[2]),REACH[0],REACH[1]):0)
-  const side:Side={own:Int32Array.from(own),to:Int32Array.from(to),free,first,near:Int32Array.from(near),faces:Int32Array.from(faces),away:new Float32Array(3*m),sign:new Int8Array(own.length),from:own.reduce((a,b)=>Math.min(a,b),n),till:own.reduce((a,b)=>Math.max(a,b),0)}
-  const still=Float32Array.from(at);even(side,still);for(let i=0;i<3*m;i++)side.away[i]=at[i]-still[i]
-  // A corner that looks another way than its place, at a hem, keeps its own normal.
-  const up=normals(side,Float32Array.from(at));own.forEach((i,e)=>{const k=3*to[e],d=up[k]*q.getX(i)+up[k+1]*q.getY(i)+up[k+2]*q.getZ(i);side.sign[e]=d>.8?1:d<-.8?-1:0})
-  return side
- })
- known.set(suit,out);return out
+export function around(suit:Suit,names:readonly Piece[],o:readonly number[]):Side{
+ let had=known.get(suit);if(!had)known.set(suit,had=new Map());const worn=cloth.filter(n=>names.includes(n)),key=worn.join()+o[2];let s=had.get(key);if(!s)had.set(key,s=measured(suit,worn,o));return s
 }
-const spare:{a:Float32Array,b:Float32Array}={a:new Float32Array(0),b:new Float32Array(0)}
-function even({free,first,near}:Side,at:Float32Array){
- const m=free.length;if(spare.a.length<3*m)spare.a=new Float32Array(3*m);const was=spare.a
- for(let r=0;r<ROUNDS;r++){
-  was.set(at)
-  for(let k=0;k<m;k++){const s=free[k]*PULL;if(!s)continue;let x=0,y=0,z=0;const a=first[k],b=first[k+1];for(let e=a;e<b;e++){const j=3*near[e];x+=was[j];y+=was[j+1];z+=was[j+2]}const c=s/(b-a),j=3*k;at[j]+=c*x-s*was[j];at[j+1]+=c*y-s*was[j+1];at[j+2]+=c*z-s*was[j+2]}
+function measured(suit:Suit,worn:readonly Piece[],o:readonly number[]):Side{
+ const {position:p,normal:q,_rest:r,skinIndex:j,skinWeight:w}=suit.buffers,lie=new Map<string,number>(),of=new Int32Array(p.count).fill(-1),one:number[]=[],own:number[]=[]
+ // Pieces do not hold on to each other: a collar lies on a coat and is not sewn to it here.
+ const place=(i:number)=>{
+  if(of[i]!==-1)return of[i];const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(z*o[2]<0||Math.hypot(x-o[0],y-o[1],z-o[2])>REACH[1]+.03)return of[i]=-2
+  const key=`${Math.round(r.getW(i)*32.767)},${Math.round(x*2e4)},${Math.round(y*2e4)},${Math.round(z*2e4)}`;let k=lie.get(key);if(k===undefined){lie.set(key,k=one.length);one.push(i)}
+  own.push(i);return of[i]=k
  }
+ const list:number[]=[],beside:Set<number>[]=[]
+ for(const [name,l] of suit.lists.full)if(worn.includes(name))for(let f=0;f<l.length;f+=3){
+  const a=place(l[f]),b=place(l[f+1]),c=place(l[f+2]);if(a<0||b<0||c<0)continue
+  for(const [k,m,n] of [[a,b,c],[b,c,a],[c,a,b]]){const s=beside[k]??=new Set();if(m!==k)s.add(m);if(n!==k)s.add(n)}
+  if(a!==b&&b!==c&&a!==c)list.push(a,b,c)
+ }
+ // Those that move come first.
+ const loose=one.map((i,k)=>beside[k]?.size?1-ramp(Math.hypot(p.getX(i)-o[0],p.getY(i)-o[1],p.getZ(i)-o[2]),REACH[0],REACH[1]):0),free=loose.filter(x=>x>0).length
+ const order=one.map((_,k)=>k).sort((a,b)=>+(loose[b]>0)-+(loose[a]>0)||a-b),now=new Int32Array(one.length);order.forEach((k,n)=>{now[k]=n})
+ const m=one.length,at=Int32Array.from(order,k=>one[k]),much=Float32Array.from(order.slice(0,free),k=>loose[k]),start=new Int32Array(free+1),near:number[]=[]
+ for(let n=0;n<free;n++){for(const k of beside[order[n]])near.push(now[k]);start[n+1]=near.length}
+ // The mean of the neighbours, round after round, of whatever travels with a place.
+ const even=(v:Float32Array,s:number)=>{const was=new Float32Array(v.length);for(let n=0;n<ROUNDS;n++){was.set(v);for(let k=0;k<free;k++){const a=start[k],b=start[k+1],t=much[k]*PULL,c=t/(b-a);for(let e=0;e<s;e++){let x=0;for(let f=a;f<b;f++)x+=was[near[f]*s+e];v[k*s+e]=(1-t)*was[k*s+e]+c*x}}}return v}
+ const rest=new Float32Array(3*m);for(let k=0;k<m;k++)rest.set([p.getX(at[k]),p.getY(at[k]),p.getZ(at[k])],3*k)
+ const still=even(rest.slice(),3),away=new Float32Array(3*free);for(let i=0;i<3*free;i++)away[i]=rest[i]-still[i]
+ const bones=new Set<number>();for(let k=0;k<m;k++)for(let c=0;c<4;c++)if(w.getComponent(at[k],c)>0)bones.add(j.getComponent(at[k],c))
+ const parts=[...bones].map(b=>{const v=new Float32Array(4*m);for(let k=0;k<m;k++)for(let c=0;c<4;c++)if(j.getComponent(at[k],c)===b){const s=w.getComponent(at[k],c);v[4*k]+=s*rest[3*k];v[4*k+1]+=s*rest[3*k+1];v[4*k+2]+=s*rest[3*k+2];v[4*k+3]+=s}return [b,even(v,4)] as const})
+ const first=new Int32Array(free+1),bone:number[]=[],part:number[]=[]
+ for(let k=0;k<free;k++){const has=parts.filter(([,v])=>v[4*k+3]>.004),all=has.reduce((s,[,v])=>s+v[4*k+3],0);for(const [b,v] of has){bone.push(b);for(let e=0;e<4;e++)part.push(v[4*k+e]/all)}first[k+1]=bone.length}
+ const faces:number[]=[];for(let f=0;f<list.length;f+=3){const a=now[list[f]],b=now[list[f+1]],c=now[list[f+2]];if(a<free||b<free||c<free)faces.push(a,b,c)}
+ const corners=own.filter(i=>now[of[i]]<free).sort((a,b)=>a-b),to=Int32Array.from(corners,i=>now[of[i]]),s:Side={free,much,at,corners:Int32Array.from(corners),to,sign:new Int8Array(corners.length),first,bone:Uint8Array.from(bone),part:Float32Array.from(part),away,faces:Uint32Array.from(faces),runs:[]}
+ for(const i of corners){const l=s.runs.at(-1);if(l&&i-l[1]<900)l[1]=i;else s.runs.push([i,i])}
+ // A corner that looks another way than its place, at a hem, keeps its own normal.
+ const up=normals(s,rest);corners.forEach((i,e)=>{const k=3*to[e],d=up[k]*q.getX(i)+up[k+1]*q.getY(i)+up[k+2]*q.getZ(i);s.sign[e]=d>.8?1:d<-.8?-1:0})
+ return s
 }
-function normals({faces,free}:Side,at:Float32Array){
- const out=new Float32Array(3*free.length)
+const spare:{now:Float32Array,up:Float32Array,by:Float32Array}={now:new Float32Array(0),up:new Float32Array(0),by:new Float32Array(0)}
+function normals({faces,at:{length:m}}:Side,at:Float32Array){
+ if(spare.up.length<3*m)spare.up=new Float32Array(3*m);const out=spare.up.fill(0,0,3*m)
  for(let f=0;f<faces.length;f+=3){
   const a=3*faces[f],b=3*faces[f+1],c=3*faces[f+2],x=at[b]-at[a],y=at[b+1]-at[a+1],z=at[b+2]-at[a+2],u=at[c]-at[a],v=at[c+1]-at[a+1],w=at[c+2]-at[a+2],nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u
-  for(const k of [a,b,c]){out[k]+=nx;out[k+1]+=ny;out[k+2]+=nz}
+  out[a]+=nx;out[a+1]+=ny;out[a+2]+=nz;out[b]+=nx;out[b+1]+=ny;out[b+2]+=nz;out[c]+=nx;out[c+1]+=ny;out[c+2]+=nz
  }
- for(let k=0;k<out.length;k+=3){const l=Math.hypot(out[k],out[k+1],out[k+2])||1;out[k]/=l;out[k+1]/=l;out[k+2]/=l}
+ for(let k=0;k<3*m;k+=3){const l=Math.hypot(out[k],out[k+1],out[k+2])||1;out[k]/=l;out[k+1]/=l;out[k+2]/=l}
  return out
 }
 // `apart` gives this rider a geometry of his own, the first time he raises an arm.
-export function raising(suit:Suit,joints:readonly (readonly number[])[],bones:readonly T.Bone[],apart:()=>T.BufferGeometry){
- const was=[0,0],e=new Float32Array(16),I=new T.Matrix4(),v=new T.Vector3();let at:T.BufferAttribute|undefined,up:T.BufferAttribute|undefined
+export function raising(suit:Suit,names:readonly Piece[],joints:readonly (readonly number[])[],bones:readonly T.Bone[],apart:()=>T.BufferGeometry){
+ // Measuring a shoulder takes a twentieth of a second, and that should not fall into the gesture.
+ if(typeof requestIdleCallback!=='undefined')for(const o of joints)requestIdleCallback(()=>around(suit,names,o),{timeout:8000})
+ const was=[0,0];let at:T.BufferAttribute|undefined,up:T.BufferAttribute|undefined
  return (side:number,high:number)=>{
   const much=ramp(high,UP[0],UP[1]);if(!much&&!was[side])return
-  was[side]=much;const p=suit.buffers.position,q=suit.buffers.normal,{skinIndex:j,skinWeight:w}=suit.buffers
+  was[side]=much;const {position:p,normal:q,skinIndex:j,skinWeight:w}=suit.buffers
   if(!at||!up){const g=apart();at=p.clone();up=q.clone();g.setAttribute('position',at);g.setAttribute('normal',up);at.usage=up.usage=T.DynamicDrawUsage}
-  const s=around(suit,joints)[side],{own,to,free,away,sign}=s,m=free.length
-  if(!much){for(const i of own){at.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));up.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))}}
+  const s=around(suit,names,joints[side]),{free,corners,to,away,sign,first,bone,part}=s,m=s.at.length
+  if(!much)for(const i of corners){at.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));up.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))}
   else{
-   // Where the bones carry each place, and the matrix that did it.
-   const now=new Float32Array(3*m),by=new Float32Array(12*m),done=new Uint8Array(m)
-   for(let o=0;o<own.length;o++){
-    const k=to[o];if(done[k])continue;done[k]=1;const i=own[o];e.fill(0)
-    for(let c=0;c<4;c++){const share=w.getComponent(i,c);if(!share)continue;const b=bones[j.getComponent(i,c)].matrix.elements;for(let r=0;r<16;r++)e[r]+=share*b[r]}
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);for(let r=0;r<3;r++){now[3*k+r]=e[r]*x+e[4+r]*y+e[8+r]*z+e[12+r];for(let c=0;c<4;c++)by[12*k+3*c+r]=e[4*c+r]}
+   if(spare.now.length<3*m){spare.now=new Float32Array(3*m);spare.by=new Float32Array(12*m)}
+   const {now,by}=spare,W=w.array,J=j.array,P=p.array,full=1/255
+   for(let k=0;k<m;k++){
+    // Where the bones carry this place, and the matrix that did it.
+    const i=s.at[k],b=12*k,a=3*k;for(let r=0;r<12;r++)by[b+r]=0
+    for(let c=0;c<4;c++){const share=W[4*i+c]*full;if(!share)continue;const e=bones[J[4*i+c]].matrix.elements;for(let v=0;v<4;v++)for(let r=0;r<3;r++)by[b+3*v+r]+=share*e[4*v+r]}
+    const x=P[3*i],y=P[3*i+1],z=P[3*i+2];for(let r=0;r<3;r++)now[a+r]=by[b+r]*x+by[b+3+r]*y+by[b+6+r]*z+by[b+9+r]
+    if(k>=free)continue
+    // The evened place, and on it what stood out at rest, as long as it was.
+    let X=0,Y=0,Z=0;for(let n=first[k];n<first[k+1];n++){const e=bones[bone[n]].matrix.elements,u=part[4*n],v=part[4*n+1],t=part[4*n+2],o=part[4*n+3];X+=e[0]*u+e[4]*v+e[8]*t+e[12]*o;Y+=e[1]*u+e[5]*v+e[9]*t+e[13]*o;Z+=e[2]*u+e[6]*v+e[10]*t+e[14]*o}
+    const g=away[a],h=away[a+1],l=away[a+2],U=by[b]*g+by[b+3]*h+by[b+6]*l,V=by[b+1]*g+by[b+4]*h+by[b+7]*l,Q=by[b+2]*g+by[b+5]*h+by[b+8]*l,long=Math.hypot(g,h,l)/(Math.hypot(U,V,Q)||1),f=much*Math.min(1,s.much[k]*2)
+    now[a]+=f*(X+U*long-now[a]);now[a+1]+=f*(Y+V*long-now[a+1]);now[a+2]+=f*(Z+Q*long-now[a+2])
    }
-   const flat=Float32Array.from(now);even(s,flat)
-   for(let k=0;k<m;k++)if(free[k]){
-    const b=12*k,a=3*k,x=away[a],y=away[a+1],z=away[a+2],long=Math.hypot(x,y,z),f=much*Math.min(1,free[k]*2)
-    let X=by[b]*x+by[b+3]*y+by[b+6]*z,Y=by[b+1]*x+by[b+4]*y+by[b+7]*z,Z=by[b+2]*x+by[b+5]*y+by[b+8]*z;const l=long/(Math.hypot(X,Y,Z)||1);X*=l;Y*=l;Z*=l
-    now[a]+=f*(flat[a]+X-now[a]);now[a+1]+=f*(flat[a+1]+Y-now[a+1]);now[a+2]+=f*(flat[a+2]+Z-now[a+2])
-   }
-   const look=normals(s,now)
-   for(let o=0;o<own.length;o++){
-    const k=to[o];if(!free[k])continue;const i=own[o],b=12*k
-    I.set(by[b],by[b+3],by[b+6],by[b+9],by[b+1],by[b+4],by[b+7],by[b+10],by[b+2],by[b+5],by[b+8],by[b+11],0,0,0,1).invert()
-    v.set(now[3*k],now[3*k+1],now[3*k+2]).applyMatrix4(I);at.setXYZ(i,v.x,v.y,v.z)
-    if(sign[o]){const t=much*Math.min(1,free[k]*2)*sign[o];v.set(look[3*k],look[3*k+1],look[3*k+2]).transformDirection(I);v.multiplyScalar(t);v.x+=(1-Math.abs(t))*q.getX(i);v.y+=(1-Math.abs(t))*q.getY(i);v.z+=(1-Math.abs(t))*q.getZ(i);v.normalize();up.setXYZ(i,v.x,v.y,v.z)}
+   const look=normals(s,now),A=at.array,N=up.array
+   for(let o=0;o<corners.length;o++){
+    // Back to where the bones will carry it to that place: the inverse of the matrix, by hand.
+    const i=corners[o],k=to[o],b=12*k,a=3*k,c0=by[b],c1=by[b+1],c2=by[b+2],d0=by[b+3],d1=by[b+4],d2=by[b+5],e0=by[b+6],e1=by[b+7],e2=by[b+8]
+    const u0=d1*e2-d2*e1,u1=d2*e0-d0*e2,u2=d0*e1-d1*e0,D=1/(c0*u0+c1*u1+c2*u2),v0=e1*c2-e2*c1,v1=e2*c0-e0*c2,v2=e0*c1-e1*c0,w0=c1*d2-c2*d1,w1=c2*d0-c0*d2,w2=c0*d1-c1*d0
+    const x=(now[a]-by[b+9])*D,y=(now[a+1]-by[b+10])*D,z=(now[a+2]-by[b+11])*D
+    A[3*i]=u0*x+u1*y+u2*z;A[3*i+1]=v0*x+v1*y+v2*z;A[3*i+2]=w0*x+w1*y+w2*z
+    if(!sign[o])continue
+    const n0=look[a]*D,n1=look[a+1]*D,n2=look[a+2]*D,nx=u0*n0+u1*n1+u2*n2,ny=v0*n0+v1*n1+v2*n2,nz=w0*n0+w1*n1+w2*n2,t=much*Math.min(1,s.much[k]*2),l=t*sign[o]/(Math.hypot(nx,ny,nz)||1)
+    const gx=nx*l+(1-t)*q.getX(i),gy=ny*l+(1-t)*q.getY(i),gz=nz*l+(1-t)*q.getZ(i),r=127/(Math.hypot(gx,gy,gz)||1);N[4*i]=Math.round(gx*r);N[4*i+1]=Math.round(gy*r);N[4*i+2]=Math.round(gz*r)
    }
   }
-  at.addUpdateRange(3*s.from,3*(s.till-s.from+1));up.addUpdateRange(4*s.from,4*(s.till-s.from+1));at.needsUpdate=up.needsUpdate=true
+  for(const [a,b] of s.runs){at.addUpdateRange(3*a,3*(b-a+1));up.addUpdateRange(4*a,4*(b-a+1))}
+  at.needsUpdate=up.needsUpdate=true
  }
 }
