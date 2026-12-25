@@ -4,15 +4,17 @@
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
 import {grip} from './grip'
+import type {Loose} from '../loose'
+import type {Hit} from './touch'
 import {blade,felted} from './shear'
 
 const {PI,sin,cos}=Math
 // Off the horse it is the colour of the winter coat: dull, and lighter than the horse looks if it is a dark one.
 export const shorn=(tone:T.Color)=>{const v=tone.r*.3+tone.g*.6+tone.b*.1,up=mix(1.75,1.35,clip(v/.32));return new T.Color(mix(tone.r,v*1.20,.44)*up+.010,mix(tone.g,v,.44)*up+.0075,mix(tone.b,v*.82,.44)*up+.0050)}
 export type Clippers=ReturnType<typeof clippers>
-export function clippers(world:T.Object3D,hair:T.Color){
- const hand=grip(world),tool=new T.Group(),steel=new T.MeshStandardMaterial({color:0xb9bcbe,roughness:.30,metalness:1}),dark=new T.MeshStandardMaterial({color:0x24272b,roughness:.46}),rubber=new T.MeshStandardMaterial({color:0x0d0e10,roughness:.72})
- hand.take('dandy');for(const g of hand.root.children.slice(1))g.visible=false
+export function clippers(world:T.Object3D,camera:T.PerspectiveCamera,l:Loose,hair:T.Color,few=false){
+ const hand=grip(world,camera,l,{few}),tool=new T.Group(),steel=new T.MeshStandardMaterial({color:0xb9bcbe,roughness:.30,metalness:1}),dark=new T.MeshStandardMaterial({color:0x24272b,roughness:.46}),rubber=new T.MeshStandardMaterial({color:0x0d0e10,roughness:.72})
+ hand.take('clip')
  const put=(g:T.BufferGeometry,m:T.Material,x=0,y=0,z=0,rx=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=o.receiveShadow=true;tool.add(o);return o}
  // The body, turned on a lathe and pressed flat a little. Its front end is at the head.
  const shape=[[0,-.205],[.013,-.204],[.0175,-.198],[.0195,-.17],[.0205,-.12],[.0225,-.085],[.0245,-.062],[.0235,-.050],[.0205,-.044],[0,-.044]].map(([r,z])=>new T.Vector2(r,z)),body=new T.LatheGeometry(shape,28).rotateX(PI/2);body.scale(1.10,.92,1);put(body,dark,0,.021,0)
@@ -27,7 +29,7 @@ export function clippers(world:T.Object3D,hair:T.Color){
  // What has just come off rides on the head until it slides down.
  const lock=locks(rand(77)),heap=new T.Group(),fluff=new T.MeshStandardMaterial({color:shorn(hair),roughness:.95,vertexColors:true,side:T.DoubleSide}),q=rand(5);for(let i=0;i<9;i++){const o=new T.Mesh(lock,fluff);o.position.set((q()-.5)*blade*1.5,.016+.006*q(),-.004-.018*q());o.rotation.set(.4*q(),PI*2*q(),.5*(q()-.5));heap.add(o)}tool.add(heap)
  // Held over the top of the body, the thumb on one side. The head points the way it goes.
- hand.root.add(tool);const palm=hand.root.children[0];palm.position.add(V(0,.012,-.128));tool.rotation.x=.19
+ hand.root.add(tool);tool.rotation.x=.19
  // The cable swings out of the picture below.
  const line=new T.BufferGeometry(),n=26,ring=7,at=new Float32Array(3*(n+1)*(ring+1)),nor=new Float32Array(at.length),idx:number[]=[];for(let i=0;i<n;i++)for(let j=0;j<ring;j++){const a=i*(ring+1)+j;idx.push(a,a+ring+1,a+1,a+1,a+ring+1,a+ring+2)}
  line.setAttribute('position',new T.BufferAttribute(at,3).setUsage(T.DynamicDrawUsage));line.setAttribute('normal',new T.BufferAttribute(nor,3).setUsage(T.DynamicDrawUsage));line.setIndex(idx);const cable=new T.Mesh(line,rubber);cable.castShadow=true;cable.frustumCulled=false;world.add(cable)
@@ -40,10 +42,10 @@ export function clippers(world:T.Object3D,hair:T.Color){
  }
  return {
   hand,tool,
-  lay(spot:T.Vector3,normal:T.Vector3,elbow:T.Vector3,shoulder:T.Vector3,press:number,load:number,time:number,skate=0){
+  lay(spot:T.Vector3,normal:T.Vector3,run:T.Vector3,press:number,load:number,time:number,skate=0,dt=1/60,hit?:Hit){
    // With the hair the teeth find nothing: the head rides up on the coat, tips back and chatters.
    if(skate>.01)spot=ride.copy(spot).addScaledVector(normal,skate*(.013+.004*Math.abs(sin(time*27))));
-   hand.lay(spot,normal,elbow,shoulder,press);tool.rotation.x=.19-skate*(.26+.05*sin(time*41));tool.rotation.z=.05*skate*sin(time*33+1);upper.position.x=.0018*sin(time*310);tool.position.set(.0003*sin(time*290),-.044+.004*(1-press),.0003*sin(time*331));const full=clip(load);heap.visible=full>.05;heap.scale.set(.5+.5*full,.25+.9*full,.5+.6*full);hang()
+   hand.lay(spot,normal,press,{run,dt,hit});tool.rotation.x=.19-skate*(.26+.05*sin(time*41));tool.rotation.z=.05*skate*sin(time*33+1);upper.position.x=.0018*sin(time*310);tool.position.set(.0003*sin(time*290),.000,.0003*sin(time*331));const full=clip(load);heap.visible=full>.05;heap.scale.set(.5+.5*full,.25+.9*full,.5+.6*full);hang()
   },
   show(on:boolean){hand.show(on);cable.visible=on},
   dispose(){world.remove(cable);line.dispose();tool.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});for(const m of [steel,dark,rubber,fluff])m.dispose();hand.dispose()}

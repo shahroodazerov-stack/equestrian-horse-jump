@@ -18,18 +18,18 @@ export function motes(world:T.Object3D,sun:T.DirectionalLight,count=520){
    for(let k=0,n=Math.min(26,Math.round(amount));k<n;k++){
     const i=next=(next+1)%count,fine=r()<.80;pos.set([at.x+.09*(r()-.5)+out.x*.02,at.y+.07*(r()-.5),at.z+.09*(r()-.5)+out.z*.02],3*i)
     speed.set([out.x*(.05+.20*r())+push.x*(.12+.35*r())+.06*(r()-.5),.03+.10*r()+push.y*.2,out.z*(.05+.20*r())+push.z*(.12+.35*r())+.06*(r()-.5)],3*i)
-    full[i]=life[i]=fine?1.4+2.6*r():.5+.7*r();info[2*i+1]=fine?.010+.022*r():.0022+.0022*r();info[2*i]=0
+    full[i]=life[i]=fine?1.4+2.6*r():.5+.7*r();info[2*i+1]=fine?.006+.013*r():.0022+.0022*r();info[2*i]=0
    }
   },
   step(dt:number,time:number){
    for(let i=0;i<count;i++){
     if(life[i]<=0){info[2*i]=0;continue}
-    life[i]-=dt;const u=1-life[i]/full[i],large=info[2*i+1]>.008,drag=Math.exp(-dt*(large?1.9:1.1))
+    life[i]-=dt;const u=1-life[i]/full[i],large=info[2*i+1]>.005,drag=Math.exp(-dt*(large?1.9:1.1))
     for(let k=0;k<3;k++)speed[3*i+k]*=drag
     speed[3*i+1]+=dt*(large?.012:-.55);speed[3*i]+=dt*.05*Math.sin(time*1.3+i);speed[3*i+2]+=dt*.05*Math.cos(time*1.1+i*1.7)
     for(let k=0;k<3;k++)pos[3*i+k]+=speed[3*i+k]*dt
-    if(large)info[2*i+1]+=dt*.018
-    info[2*i]=(large?.020:.55)*Math.min(1,u*7)*(1-u)
+    if(large)info[2*i+1]+=dt*.016
+    info[2*i]=(large?.017:.55)*Math.min(1,u*7)*(1-u)
    }
    g.attributes.position.needsUpdate=g.attributes.info.needsUpdate=true
   },

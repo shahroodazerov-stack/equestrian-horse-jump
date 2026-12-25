@@ -9,7 +9,8 @@ import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import type {Lens,Stage} from '../barn/stage'
 import {box} from '../barn/door'
-import {grip} from '../barn/grip'
+import {eye} from '../barn/eye'
+import {grip,roundLeg} from '../barn/grip'
 import {metered} from '../barn/key'
 import {lantern} from '../barn/hour'
 import {ticking,type Hand} from '../barn/input'
@@ -25,7 +26,7 @@ const stand={x:-.58,z:-1.70,turn:.20},feel={hold:.60,arrive:3.6}
 const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.32,.32],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Dusk=ReturnType<typeof dusk>
 export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,other?:Horse,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
- const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world),calm=settle(4.2,10),ticks=ticking()
+ const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:o.few}),head=eye(3),calm=settle(4.2,10),ticks=ticking()
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
  // A grey burns out in the light that a bay needs, so the lamp and the lens know the coat.
@@ -37,7 +38,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
  const aisle=new T.PointLight(new T.Color(1,.88,.74),5.5*Math.sqrt(meter.power),7,1.6);aisle.position.copy(b.at(.55,1.75,.55));set.world.add(aisle)
  const heading=b.heading+PI/2-stand.turn,at=b.at(stand.x,0,stand.z),root=new T.Matrix4().makeRotationY(heading).setPosition(at)
  const s={t:0,phase:'comes' as 'comes'|'legs'|'film'|'after',since:0,bent:0,goal:0,held:[0,0,0,0],press:0,led:-1,ledFor:0,side:0,grab:-1,ran:0,was:false,care:'peace' as Care,good:true,beat:9,over:-1}
- const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.16*meter.lens},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),elbow=V(),shoulder=V(),spare=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
+ const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.16*meter.lens},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),spare=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
  hand.take('hand');b.open(1.25)
  // The middle of each cannon bone, on the side that faces the lamp.
  const then=deed(set,b,l,{spot,aisle,lamp,night,meter,stand:{at,heading},other:o.other,few:o.few})
@@ -49,8 +50,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   const x=s.side*mix(.46,.22,tall)
   lens.from.copy(b.at(mix(-.30,.10,tall),1.48,mix(.55,.95,tall))).lerp(b.at(mix(-.02,.0,tall)+x,mix(.86,1.0,tall),mix(-.44,.35,tall)),u);lens.to.copy(b.at(mix(.30,.34,tall),mix(1.13,.62,tall),-1.60)).lerp(b.at(mix(-.44,-.30,tall)+.7*x,mix(.42,.02,tall),-1.66),u);lens.fov=mix(mix(50,62,tall),mix(60,80,tall),u)
   if(home<1){lens.from.lerp(b.at(-.05,1.62,1.95),1-home);lens.to.lerp(b.at(.15,1.30,-1.4),1-home)}
-  if(!still){lens.from.add(spare.set(.005*sin(s.t*.71),.005*sin(s.t*1.13+1)+.012*sin(s.t*6.4)*(1-home)*home*3,.005*sin(s.t*.57+2)))}
-  lens.focus=u<.5&&pose?lens.from.distanceTo(nose())+.12:undefined
+    lens.focus=u<.5&&pose?lens.from.distanceTo(nose())+.12:undefined
  }
  // The letters stand in the left third, so the middle of the picture lies a little right of the middle of the screen.
  const side=(w:number,h:number,fov:number,share=.15)=>w>h?-share*Math.tan(fov*PI/360)*w/h*35:0
@@ -104,8 +104,8 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   // You move over to the leg that you have taken, and stay there until the next.
   if(s.phase==='film'&&then.over&&s.care==='walk')rests()
   const to_=s.phase!=='legs'?0:s.led>=0?side_[[3,2,1,0][s.led]]:s.grab>=0?side_[s.grab]:s.side;s.side=still?to_:s.side+(to_-s.side)*min(1,dt*2.6)
-  const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens);else view(w,H,still)
-  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:s.care==='walk'?.34:.10:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens,{roll:0});else{view(w,H,still);head.see(dt,lens,{...(now?{hand:at_}:{}),mind:s.press*.7,still})}
+  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:s.care==='walk'?.34:.10:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   if(o.habit==='bang'&&s.t<1.9&&sin(s.t*7.4)<0&&sin((s.t-dt)*7.4)>=0)o.hears?.('thud')
   if(s.phase==='after'&&s.since>1.3&&s.since-dt<=1.3)o.hears?.(s.good?'blow':'thud')
   if(seen_){hand.show(false);pose=l.pose(s.t,calm(dt,seen_));then.after(dt,pose);return}
@@ -131,7 +131,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
    at_.lerp(now.at,at_.lengthSq()?min(1,dt*18):1);normal.lerp(now.normal,min(1,dt*12)).normalize()
   }
   const seen=(!!now||s.press>.05)&&s.bent>.4;hand.show(seen)
-  if(seen){shoulder.set(.44,-.60,-.36).applyQuaternion(c.quaternion).add(lens.from);elbow.set(.13,-.26,.20).applyQuaternion(c.quaternion).add(at_).lerp(shoulder,.14);hand.lay(at_,normal,elbow,shoulder,s.press,.08)}
+  if(seen)hand.lay(at_,normal,s.press,{dt,hit:now,around:roundLeg(now,s.press)});else hand.rest(dt)
   pose=l.pose(s.t,calm(dt,wish()))
  }
  const told=new Set<number>()

@@ -34,20 +34,21 @@ export function arm(world:T.Object3D,side:1|-1,{cloth=worn,few=false}:{cloth?:Cl
    let best=0,least=1e9;for(let k=-10;k<=10;k++){const q=k*.15;f.subVectors(wrist,at_(q,r,p)).normalize();const bend=acos(clip(f.dot(to),-1,1)),c=q*q*.22+max(0,bend-.45)**2*2.2+bend*.12+max(0,-f.dot(out)*-1)*0;if(c<least){least=c;best=q}}
    turn=fresh?best:turn+(best-turn)*(1-exp(-dt*7));fresh=false;at_(turn,r,elbow)
    if(o.body)body.copy(o.body);else body.copy(shoulder).addScaledVector(d,-.3).add(p.set(0,-.25,0))
-   own.lay({at:o.at,to,out,elbow,shapes:o.shapes,press:o.press??0,seconds:o.seconds});cover.reach(wrist,elbow,shoulder,body)
+   own.lay({at:o.at,to,out,elbow,shapes:o.shapes,press:o.press??0,seconds:o.seconds});cover.reach(wrist,elbow,shoulder,body,p.crossVectors(out,to).multiplyScalar(side))
   },
   dispose(){world.remove(group);own.drop();cover.dispose()}
  }
 }
-// Your own body under the lens: where the shoulders are when one looks through
-// `camera`. They hang from the way you face and not from the way you look, and
-// they stay below the edge of the picture as long as the arm is long enough.
-const flat=V(),right=V(),drop=V()
+// Your own body under the lens. Nobody stands far from what he works on: the
+// body comes along until the elbow is bent as it is at work. The shoulder stays
+// below the edge of the picture and on its own side, and as near to the hand as
+// that allows.
+const flat=V(),right=V(),drop=V(),easy=.475,turn_=new T.Quaternion()
 export function shoulderAt(camera:T.PerspectiveCamera,side:1|-1,hand:T.Vector3,out=V()){
- const e=camera.matrixWorld.elements;right.set(e[0],0,e[2]).normalize();flat.set(right.z,0,-right.x);drop.subVectors(hand,camera.position)
- // One leans towards what is far away, first with the shoulder and then with the back.
- const ahead=drop.dot(flat),aside=drop.dot(right)*side,lean=clip((ahead-.45)/.55),reach=clip((aside+.25)/.6)
- return out.copy(camera.position).addScaledVector(right,side*(.215+.05*reach)).addScaledVector(flat,-.03+.30*lean).add(drop.set(0,-.30-.10*lean,0))
+ drop.copy(hand).sub(camera.position).applyQuaternion(turn_.copy(camera.quaternion).invert())
+ const edge=Math.tan(camera.fov*PI/360),beside=clip((drop.x*side+.30)/.75),x=side*(.17+.16*beside)+drop.x*.42;let z=.06,least=1e9,best=z
+ for(let k=0;k<=16;k++){z=.05+k*.045;const y=-edge*z-.115,far=Math.hypot(drop.x-x,drop.y-y,drop.z+z),c=Math.abs(far-easy)+.05*z;if(c<least){least=c;best=z}}
+ return out.set(x,-edge*best-.115,-best).applyQuaternion(camera.quaternion).add(camera.position)
 }
 export const chestAt=(camera:T.PerspectiveCamera,side:1|-1,out=V())=>{const e=camera.matrixWorld.elements;right.set(e[0],0,e[2]).normalize();flat.set(right.z,0,-right.x);return out.copy(camera.position).addScaledVector(right,side*.10).addScaledVector(flat,-.06).add(drop.set(0,-.62,0))}
 void PI;void min

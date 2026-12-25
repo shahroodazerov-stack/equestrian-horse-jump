@@ -53,14 +53,11 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
  for(const q of b.root.children)q.traverse(m=>{m.castShadow=false})
  l.material.specularIntensity*=.6;dull(l.mane,.10)
  const bed=bedding(o.finds,few);b.root.add(bed.root)
- const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
- // Fingers forward, palm to the coat, as on the flank of a mare in foal.
- const open=hand.root.children[0];for(const q of open.children)q.visible=false
- open.add(thing('palm'));open.position.set(0,.021,-.012);open.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(0,0,1),V(0,-1,0),V(1,0,0)))
+ const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few}),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
  const open_=1.35*metered(o.look)
  const s={t:0,came:0,pace:0,run:0,nerve:0,rise:-1,stood:lies?0:1,hand:0,laid:0,glare:0,breath:.4,shook:9,off:0,out:1,gone:false,chews:0,told:false,woke:sleeps?0:1}
  const said=new Set<RestSay>(),tell=(k:RestSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
- const face=V(),eye=V(),nose=V(),out=V(),ray=new T.Raycaster(),aim=V(),neck=V(),normal=V(0,1,0),shoulder=V(),elbow=V(),spare=V();let pose:ReturnType<Loose['pose']>|undefined,stamp=0,now={x:.1,y:lies?-.55:-.30}
+ const face=V(),eye=V(),nose=V(),out=V(),ray=new T.Raycaster(),aim=V(),neck=V(),normal=V(0,1,0),spare=V();let pose:ReturnType<Loose['pose']>|undefined,stamp=0,now={x:.1,y:lies?-.55:-.30}
  function view(w:number,h:number,still:boolean){
   const tall=clip((1.2-w/h)/.6),u=ease(s.came),n=still?0:s.t,sits=lies?ease((s.came-.62)/.38):0
   const door=b.at(mix(-.36,-.22,tall),1.55,mix(.16,.34,tall)),side=lies?b.at(mix(-.36,-.30,tall),mix(1.42,.93,sits),mix(-.62,-.50,tall)):b.at(mix(-.66,-.40,tall),1.56,mix(-.30,-.10,tall))
@@ -109,9 +106,8 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   if(s.hand>.02){
    body.hit(ray.ray,stamp);neck.copy(body.carried(V(.72,1.52,.10))).applyMatrix4(pose.root);spare.copy(neck).sub(lens.from).normalize();const hit=body.hit(new T.Ray(lens.from.clone(),spare),stamp);if(hit){neck.copy(hit.at);normal.lerp(hit.normal,.3).normalize()}
    const u=ease(s.hand),stroke=.05*sin(s.t*1.5)*ease(s.laid/1.5);s.laid+=dt*Number(s.hand>.9);if(s.laid>.4){s.told=true;tell('hand')}
-   shoulder.set(.42,-.55,-.10).applyQuaternion(c.quaternion).add(lens.from);const p=neck.clone().add(b.out.clone().multiplyScalar(.30*(1-u))).add(V(0,-.25*(1-u)+stroke,0));elbow.set(.24,-.30,-.28).applyQuaternion(c.quaternion).add(lens.from)
-   hand.show(true);hand.lay(p,normal,elbow,shoulder,u,.05)
-  }else{hand.show(false);s.laid=0}
+   const p=neck.clone().add(b.out.clone().multiplyScalar(.30*(1-u))).add(V(0,-.25*(1-u)+stroke,0));hand.show(true);hand.lay(p,normal,u,{dt,hit:hit&&u>.9?hit:undefined})
+  }else{hand.show(false);hand.rest(dt);s.laid=0}
  }
  return {
   box:b,horse:l,torch,back,aisle,get state(){return s},get lens(){return lens},get pose(){return pose},bed,

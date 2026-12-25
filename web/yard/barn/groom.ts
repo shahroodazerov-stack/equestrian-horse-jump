@@ -9,7 +9,7 @@ import type {Groomed,Manner,Region} from '../hands'
 import type {Lens,Stage} from './stage'
 import {dusty} from './coat'
 import {eye,steady} from './eye'
-import {grip,type Tool} from './grip'
+import {grip,roundLeg,type Tool} from './grip'
 import {motes} from './motes'
 import {settle} from './settle'
 import {touch,type Hit} from './touch'
@@ -96,9 +96,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   s.turn+=((now?1:0)-s.turn)*Math.min(1,dt*3)
   air.step(dt,s.time)
   const seen=!!now||s.press>.05;hand.show(seen);if(seen){
-   // Round a leg the hand closes, on the neck it lies open.
-   const leg=tool==='hand'&&now?.region==='legs';hand.shape(leg?{wrap:{by:1,round:.045}}:undefined,leg?'wrap':undefined)
-   hand.lay(spot,tool==='pick'?lift.copy(lens.from).sub(spot).normalize().multiplyScalar(.5).addScaledVector(normal,.3).add(up).normalize():normal,s.press,{dt,hit:now})
+   hand.lay(spot,tool==='pick'?lift.copy(lens.from).sub(spot).normalize().multiplyScalar(.5).addScaledVector(normal,.3).add(up).normalize():normal,s.press,{dt,hit:now,around:tool==='hand'?roundLeg(now,s.press):0})
   }else hand.rest(dt)
   pose=l.pose(s.time,calm(dt,wish()))
   // The other hand carries the foot.

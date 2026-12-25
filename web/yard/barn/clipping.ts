@@ -13,6 +13,7 @@ import {clippers,fallen} from './clippers'
 import {blade,fleece} from './shear'
 import {settle} from './settle'
 import {touch,type Hit} from './touch'
+import {eye,steady} from './eye'
 import {ticking,type Hand} from './input'
 
 export const feel={
@@ -26,9 +27,9 @@ export const feel={
 export type ClipSay='against'|'tickle'|'itch'|'afraid'|'knows'|'offer'
 export type Clipping=ReturnType<typeof clipping>
 export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:number,afraid?:boolean,seed?:number,heading?:number,place?:T.Vector3,coat?:string,say?:(k:ClipSay)=>void,hears?:(k:'blow'|'stamp'|'sniff')=>void}){
- const heading=o.heading??-256*Math.PI/180,place=o.place??V(),side=-1,wool=fleece(l,o.style),body=touch(l,light,l.limber),tone=new T.Color().setRGB(...coatOf(o.coat??'bay').coat as [number,number,number]),tool=clippers(set.world,tone),hair=fallen(set.world,tone,set.low?350:1000,V(0,.006,side*.42).applyAxisAngle(V(0,1,0),heading).add(place)),r=rand((o.seed??1)*31+5),said=new Set<ClipSay>(),tell=(k:ClipSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
- const s={time:0,along:o.afraid?1.02:.26,bent:.10,goal:undefined as undefined|[number,number],press:0,speed:0,load:0,skate:0,itch:0,there:0,sore:0,cross:0,calm:0,stamp:0,fear:o.afraid?1:0,sniff:0,near:0,itched:false,all:0,wrong:0,hard:0,soft:0,done:0,clock:0,over:0,region:''}
- const calm=settle(9),ticks=ticking(),ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),shoulder=V(),elbow=V(),want=V(),way=V(),face=V(),nose=V(),root=new T.Matrix4(),spare=V();let last:Hit|undefined,now:Hit|undefined,pose:ReturnType<Loose['pose']>|undefined,stamp=0,lens:Lens={from:V(),to:V(),fov:42,open:.012,bright:feel.bright}
+ const heading=o.heading??-256*Math.PI/180,place=o.place??V(),side=-1,wool=fleece(l,o.style),body=touch(l,light,l.limber),tone=new T.Color().setRGB(...coatOf(o.coat??'bay').coat as [number,number,number]),tool=clippers(set.world,set.camera,l,tone,set.low),head=eye(o.seed??1),hair=fallen(set.world,tone,set.low?350:1000,V(0,.006,side*.42).applyAxisAngle(V(0,1,0),heading).add(place)),r=rand((o.seed??1)*31+5),said=new Set<ClipSay>(),tell=(k:ClipSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
+ const s={time:0,along:o.afraid?1.02:.26,bent:.10,goal:undefined as undefined|[number,number],press:0,speed:0,load:0,skate:0,itch:0,there:0,sore:0,cross:0,calm:0,stamp:0,fear:o.afraid?1:0,sniff:0,near:0,near2:0,itched:false,all:0,wrong:0,hard:0,soft:0,done:0,clock:0,over:0,region:''}
+ const calm=settle(9),ticks=ticking(),ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),want=V(),run=V(0,1,0),aim=V(),beside=new T.Ray(),way=V(),face=V(),nose=V(),root=new T.Matrix4(),spare=V();let last:Hit|undefined,now:Hit|undefined,pose:ReturnType<Loose['pose']>|undefined,stamp=0,lens:Lens={from:V(),to:V(),fov:42,open:.012,bright:feel.bright}
  // The points of this side that the line asks for.
  const mine:T.Vector3[]=[];let style=o.style
  const ask=()=>{mine.length=0;for(const list of Object.values(body.samples))for(const p of list!)if(p.z*side>.07&&p.x<1.08&&toLine(style,p.x,p.y)>.012)mine.push(p)};ask()
@@ -40,11 +41,11 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   from.lerp(V(-.55,1.42,side*3.25),e);to.lerp(V(.12,1.02,0),e)
   return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(44,43,e),open:mix(.010,.006,e),bright:feel.bright}
  }
- function tick(dt:number,h:Hand,width:number,height:number){
+ function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;stamp++;if(s.over)s.over+=dt;root.makeRotationY(heading).setPosition(place)
   if(s.goal){s.along+=(s.goal[0]-s.along)*Math.min(1,dt*2.4);s.bent+=(s.goal[1]-s.bent)*Math.min(1,dt*2.4);if(Math.abs(s.goal[0]-s.along)+Math.abs(s.goal[1]-s.bent)<.03)s.goal=undefined}
-  lens=view();const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
-  ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on&&!s.over?body.hit(ray.ray,stamp):undefined;s.region=now?.region??''
+  lens=head.see(dt,view(),{hand:s.near2>.05?spot:undefined,mind:s.near2,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
+  ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on&&!s.over?body.hit(ray.ray,stamp):undefined;s.region=now?.region??'';s.near2+=((now?1:0)-s.near2)*Math.min(1,dt*3)
   if(h.on&&!s.over){
    if(Math.abs(h.x)>.74){s.goal=undefined;s.along=clip(s.along+side*Math.sign(h.x)*dt*.95*(Math.abs(h.x)-.74)/.26,-.80,s.fear>0?1.1:.90)}
    if(Math.abs(h.y)>.72){s.goal=undefined;s.bent=clip(s.bent-Math.sign(h.y)*dt*1.3*(Math.abs(h.y)-.72)/.28)}
@@ -52,9 +53,8 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   s.press+=((h.down&&now&&s.fear<.5?1:0)-s.press)*Math.min(1,dt*14);let itching=false,ticklish=false,skates=false,fell=0
   if(now){
    spot.copy(now.at);normal.lerp(now.normal,Math.min(1,dt*13)).normalize()
-   shoulder.set(.30,-.74,-.40).applyQuaternion(c.quaternion).add(lens.from)
-   // The arm is behind the blades: it follows the way they go.
-   want.set(.11,-.30,.14).applyQuaternion(c.quaternion).add(spot).lerp(shoulder,.10);if(s.speed>.05&&way.lengthSq()>.5)want.addScaledVector(way,-.12);if(elbow.lengthSq()<1e-6)elbow.copy(want);elbow.lerp(want,Math.min(1,dt*5))
+   // The hand is behind the blades: it follows the way they go.
+   want.set(-.35,1,-.1).applyQuaternion(c.quaternion);if(s.speed>.05&&way.lengthSq()>.5)want.multiplyScalar(.6).add(way);run.lerp(want.normalize(),Math.min(1,dt*4)).normalize()
    if(last&&h.down&&s.fear<.5&&last.rest.distanceTo(now.rest)<.35){
     way.subVectors(now.at,last.at);const far=way.length(),v=far/dt;s.speed+=(v-s.speed)*Math.min(1,dt*9)
     if(far>.0006){
@@ -83,7 +83,8 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
    else if(now&&h.down&&!close){s.sore=Math.min(1,s.sore+dt*1.5);tell('afraid')}
   }
   s.clock-=dt;if(s.clock<=0){s.clock=.25;s.done=share();if(s.done>feel.offer&&!s.over)tell('offer')}
-  const shows=(!!now||s.press>.05)&&!s.over;tool.show(shows);if(shows)tool.lay(spot,normal,elbow,shoulder,s.press,s.load*1.2,s.time,s.skate)
+  const shows=(!!now||s.press>.05)&&!s.over;tool.show(shows);if(shows)tool.lay(spot,normal,run,s.press,s.load*1.2,s.time,s.skate,dt,now);else tool.hand.rest(dt)
+  tool.hand.second(shows?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt})
   pose=l.pose(s.time,calm(dt,wish(h)));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.set(1.40,1.50,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
   if(s.over){lens.focus=lens.from.distanceTo(world(.2,1.2,-.2))}else if(now)lens.focus=mix(lens.from.distanceTo(lens.to),lens.from.distanceTo(spot),.8)
  }
@@ -108,7 +109,7 @@ export function clipping(set:Stage,l:Loose,light:T.Object3D,m:Manner,o:{style:nu
   // Another line, as long as nothing has been cut that this one would leave.
   choose(k:number){style=k;wool.style=k;ask();s.done=share()},
   stand(along:number,bent:number){s.along=along;s.bent=bent;s.goal=undefined},go(along:number,bent:number){s.goal=[along,bent]},
-  step(dt:number,h:Hand,w:number,H:number){ticks(dt,h,(d,at)=>tick(d,at,w,H));if(pose)set.ground(l,pose)},
+  step(dt:number,h:Hand,w:number,H:number,still?:boolean){ticks(dt,h,(d,at)=>tick(d,at,w,H,still??steady()));if(pose)set.ground(l,pose)},
   draw(w:number,h:number,cut=false){wool.send();set.draw(lens,w,h,cut)},
   share,
   get begun(){return s.all>.1&&hair.count>5},

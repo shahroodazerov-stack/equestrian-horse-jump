@@ -7,27 +7,29 @@ import {arm,chestAt,shoulderAt,type Shapes} from './arm'
 import {contact,type Lies} from './contact'
 import {thing,type Thing} from './things'
 import type {Hit} from './touch'
-export {cuffAt,cuffTo,sleeve} from "./old-grip"
 
 export type Tool='dandy'|'body'|'pick'|'hand'|'clip'
-type Held={palm:readonly [number,number,number],turn:number,lift:number,shapes:Shapes,what:Lies['what']}
+type Held={palm:readonly [number,number,number],turn:number,pitch?:number,lift:number,shapes:Shapes,what:Lies['what']}
 // Where the palm is on each thing, how far the fingers are turned across it, how
 // high the thing stands over the coat, and what the fingers do.
 const held:Record<Tool,Held>={
- dandy:{palm:[.004,.030,-.004],turn:.20,lift:.046,shapes:{brush:{by:1,round:.030}},what:'brush'},
- body:{palm:[.004,.024,-.006],turn:.14,lift:.020,shapes:{brush:{by:1,round:.045}},what:'body'},
+ dandy:{palm:[-.012,.030,-.006],turn:.20,lift:.046,shapes:{brush:{by:1,round:.030}},what:'brush'},
+ body:{palm:[-.004,.024,-.008],turn:.14,lift:.020,shapes:{brush:{by:1,round:.045}},what:'body'},
  pick:{palm:[.124,.026,0],turn:.10,lift:.004,shapes:{pick:{by:1,round:.012}},what:'fist'},
  hand:{palm:[0,.001,0],turn:0,lift:0,shapes:{flat:1},what:'flat'},
- clip:{palm:[0,.05,-.10],turn:0,lift:0,shapes:{clip:{by:1,round:.026}},what:'fist'}
+ clip:{palm:[0,.066,-.122],turn:0,pitch:.19,lift:0,shapes:{clip:{by:1,round:.026}},what:'fist'}
 }
 const soft=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+// How thick the leg is where the hand meets it. Above the knee it is too thick to
+// be held, and there the hand lies flat.
+export const roundLeg=(h:Hit|undefined,press:number)=>{if(!h||press<.02||h.region!=='legs'||h.rest.y>.62)return 0;const y=h.rest.y;return y<.12?.045:y<.24?.040:y<.46?.034:.050}
 export type Grip=ReturnType<typeof grip>
 export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false}:{few?:boolean}={}){
  const root=new T.Group(),right=arm(world,1,{few}),left=arm(world,-1,{few}),felt=l&&contact(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
  for(const t of ['dandy','body','pick'] as const){const g=thing(t as Thing);g.visible=false;root.add(g);tools.set(t,g)}
  let tool:Tool='dandy',clock=0,shapes:Shapes|undefined,what:Lies['what']|undefined
  const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V();let fresh=true
- const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),lift:0,hoof:0}
+ const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),side:1e9,hoof:0}
  function take(t:Tool){
   tool=t;for(const [k,g] of tools)g.visible=k===t
   // The tip of the hook is where the pointer is. The handle lies beside it, a
@@ -42,16 +44,23 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   show(on:boolean){root.visible=on;right.show(on);if(!on){felt?.lay(0);fresh=true}},
   // Laid on the coat at a point, pressed a little into it. `run` is the way the
   // fingers point, if not away from the elbow.
-  lay(p:T.Vector3,normal:T.Vector3,press:number,{tilt=0,hit,dt=1/60,run,from}:{tilt?:number,hit?:Hit,dt?:number,run?:T.Vector3,from?:T.Vector3}={}){
+  lay(p:T.Vector3,normal:T.Vector3,press:number,{tilt=0,hit,dt=1/60,run,around=0}:{tilt?:number,hit?:Hit,dt?:number,run?:T.Vector3,around?:number}={}){
    const h=held[tool];clock+=dt;y.copy(normal)
-   shoulderAt(camera,1,p,shoulder);if(from)shoulder.copy(from)
+   shoulderAt(camera,1,p,shoulder)
    // The fingers point away from the elbow, and trail a little behind the hand.
    if(fresh){was.copy(p);drag.set(0,0,0)}drag.lerp(at.subVectors(p,was).divideScalar(Math.max(dt,1e-3)).clampLength(0,1.2),Math.min(1,dt*7));was.copy(p)
    if(run)z.copy(run);else z.subVectors(p,shoulder).addScaledVector(V(0,1,0),.34);z.addScaledVector(drag,-.10);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    if(tilt){q.setFromAxisAngle(x,tilt);y.applyQuaternion(q);z.applyQuaternion(q)}
    m.makeBasis(x,y,z).setPosition(at.copy(p).addScaledVector(normal,h.lift+.016*(1-press)-.003*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
+   if(around){
+    // Round a leg: the palm at the side of it, the fingers behind the tendon and
+    // the thumb in front.
+    const e=camera.matrixWorld.elements;z.subVectors(camera.position,p).setY(0).normalize();out.set(e[0],0,e[2]).normalize().addScaledVector(z,.42).normalize();to.copy(z).negate().addScaledVector(V(0,1,0),.10);to.addScaledVector(out,-to.dot(out)).normalize()
+    at.copy(p).addScaledVector(normal,-around).addScaledVector(out,around+.012*(1-press));right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),shapes:shapes??{wrap:{by:1,round:around}},press,seconds:clock})
+    felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:'wrap'});felt?.step(dt);fresh=false;return
+   }
    const turn=h.turn;at.set(...h.palm);if(tool==='pick')at.applyAxisAngle(V(0,1,0),.55);at.applyMatrix4(m)
-   to.set(Math.sin(turn+(tool==='pick'?.55:0)),0,Math.cos(turn+(tool==='pick'?.55:0))).transformDirection(m);out.copy(y)
+   to.set(Math.sin(turn+(tool==='pick'?.55:0)),-Math.sin(h.pitch??0),Math.cos(turn+(tool==='pick'?.55:0))*Math.cos(h.pitch??0)).transformDirection(m);out.copy(y);if(h.pitch)out.addScaledVector(z,Math.tan(h.pitch)).normalize()
    right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),pole:pole.set(0,-1,0).addScaledVector(x,-.42),shapes:shapes??h.shapes,press,seconds:clock})
    felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:what??h.what,hit});felt?.step(dt);fresh=false
   },
@@ -61,9 +70,17 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   // set down again farther along when the work has gone too far away. `cast` asks
   // the horse what is under a point of the picture.
   second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.33,low=.10}:{dt?:number,aside?:number,low?:number}={}){
-   const o=other,e=camera.matrixWorld.elements;if(near)o.want.copy(near).add(at.set(-e[0],-e[1],-e[2]).multiplyScalar(aside)).add(at.set(-e[4],-e[5],-e[6]).multiplyScalar(low))
-   const wanted=near?cast(o.want):undefined,ok=!!wanted&&wanted.region!=='face'&&wanted.normal.dot(at.subVectors(camera.position,wanted.at).normalize())>.35
-   if(ok&&(o.on<.02||o.u>=1&&o.held.distanceTo(wanted.at)>.23)){o.from.copy(o.on<.02?wanted.at:o.held);o.goal.copy(wanted.at);o.u=o.on<.02?1:0;o.held.copy(o.from)}
+   const o=other,e=camera.matrixWorld.elements;let wanted:Hit|undefined
+   // Beside the other one if he is there, and else lower down.
+   if(near){
+    // Out of the way of the strokes: he counts from the place where the other one last turned round.
+    const x=near.x*e[0]+near.y*e[1]+near.z*e[2];o.side=o.on<.02&&o.side===1e9?x:Math.min(o.side+dt*.10,x);const over=x-o.side
+    for(const [a,b] of [[aside,low],[aside*.8,low+.13],[aside*.42,low+.24],[aside*.95,low-.14]]){
+    const hit=cast(o.want.copy(near).add(at.set(-e[0],-e[1],-e[2]).multiplyScalar(a+over)).add(at.set(-e[4],-e[5],-e[6]).multiplyScalar(b)))
+    if(hit&&hit.at.distanceTo(shoulderAt(camera,-1,hit.at,shoulder))<.60&&hit.region!=='face'&&hit.region!=='poll'&&hit.at.distanceTo(o.want)<.30&&hit.normal.dot(at.subVectors(camera.position,hit.at).normalize())>.42){wanted=hit;break}
+   }}else o.side=1e9
+   const ok=!!wanted
+   if(wanted&&(o.on<.02||o.u>=1&&o.held.distanceTo(wanted.at)>.23)){o.from.copy(o.on<.02?wanted.at:o.held);o.goal.copy(wanted.at);o.u=o.on<.02?1:0;o.held.copy(o.from)}
    if(o.u<1){o.u=Math.min(1,o.u+dt/.62);o.held.lerpVectors(o.from,o.goal,soft(o.u))}
    const lies=o.on>.02||ok?cast(o.held):undefined,stays=!!lies&&lies.region!=='face'&&(!near||o.held.distanceTo(near)<.62)&&lies.normal.dot(at.subVectors(camera.position,lies.at).normalize())>.2;o.on=clip(o.on+(stays&&near?dt/.45:-dt/.35))
    if(o.on<=.02||!lies){left.show(false);felt?.lay(1);o.on=lies?o.on:0;return}
