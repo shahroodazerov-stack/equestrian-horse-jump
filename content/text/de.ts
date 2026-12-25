@@ -4484,6 +4484,7 @@ export default {
  "Make the last six strides shorter.":"Mach die letzten sechs Galoppsprünge kürzer.",
  "Too close to a wide fence":"Zu dicht an einem breiten Hindernis",
  "Tap {collect} with each squeeze.":"Bei jedem Treiben {collect} antippen.",
+ "{0} is losing the canter. Squeeze.":"{0} verliert den Galopp. Treiben.",
  "{0} hesitates. Squeeze.":"{0} zögert. Treiben.",
  "Inside the line":"Innen an der Linie vorbei",
  "Tap {collect} in the last strides.":"In den letzten Galoppsprüngen {collect} antippen.",
