@@ -100,4 +100,4 @@ ok.ok(shown>=10&&lost>=5&&won>0&&won<shown&&why.size>1,`${shown} shown, ${won} w
 // What is said over it can be meant of either of the two.
 const said=again.filter(l=>[l.when.look].flat().some(q=>q==='short'||q==='quick'));ok.ok(said.length>=2&&said.every(l=>!/[{}]/.test(l.text)),'a name or a "he" in it')
 console.log(`${shown} jump-offs with both horses, ${won} of them won, ${lost} with a way that was too slow, ${seconds.map(s=>s.toFixed(1)).join(' to ')} s long, told by ${[...why].join(', ')}`)
-console.log(`${crewed} of ${ways} crane shots have two of the course crew at their edge`);ok.ok(crewed>=ways*.6)
+console.log(`${crewed} of ${ways} crane shots have two of the course crew at their edge`);ok.ok(crewed>=ways*.75)

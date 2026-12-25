@@ -15,11 +15,11 @@ let there:{at:[Spot,Spot],yaw:number}|undefined
 export type Frame={eye:Eye,keep:readonly At[]}
 const p=new Vector3(),lens=new PerspectiveCamera(30,1,.04,1800)
 const tall=1.86,apart=1.15
-// Where the two stand, or nowhere: from the hips up at the lower edge, for a quarter of the shot at least while the
+// Where the two stand, or nowhere: from the hips up at the lower edge, for a seventh of the shot at least while the
 // lens goes past them, and never before a horse.
 export function choose(c:Course,frames:readonly Frame[],aspect=innerWidth/innerHeight):[Spot,Spot]|undefined{
  const from=frames[0].eye.at,seen=frames.map(f=>{lens.aspect=aspect;lens.fov=f.eye.fov;lens.position.set(...f.eye.at);lens.lookAt(...f.eye.to);lens.updateProjectionMatrix();lens.updateMatrixWorld();return {eye:lens.matrixWorldInverse.clone(),pro:lens.projectionMatrix.clone(),keep:f.keep.map(q=>p.set(...q).applyMatrix4(lens.matrixWorldInverse).applyMatrix4(lens.projectionMatrix).clone())}})
- const mid=frames[frames.length>>1].eye.to,ahead=atan2(mid[0]-from[0],mid[2]-from[2]);let best:[Spot,Spot]|undefined,most=.25
+ const mid=frames[frames.length>>1].eye.to,ahead=atan2(mid[0]-from[0],mid[2]-from[2]);let best:[Spot,Spot]|undefined,most=.14
  for(let turn=-44;turn<=44;turn+=4)for(let far=3.5;far<=15;far+=.75){
   const a=ahead+turn*PI/180,x=from[0]+far*sin(a),z=from[2]+far*cos(a),two:[Spot,Spot]=[{x:x-cos(a)*apart/2,z:z+sin(a)*apart/2},{x:x+cos(a)*apart/2+.3*sin(a),z:z-sin(a)*apart/2+.3*cos(a)}]
   if(two.some(q=>alone(c,q.x,-q.z)<.7||frames.some(f=>f.keep.some(k=>hypot(k[0]-q.x,k[2]-q.z)<2.6))))continue
