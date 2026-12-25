@@ -19,13 +19,15 @@ export async function loadOwnSkin(){
  const [pigment,relief,veins,shade]=await Promise.all(['','-relief','-veins','-shade'].map(k=>picture('stable/hand-own'+k,{near:true,anisotropy:8})));maps={pigment,relief,veins,shade}
 }
 export type Tone=readonly [number,number,number]
-const usual:Tone=[.285,.152,.097]
+const usual:Tone=[.250,.128,.080]
 export const flexed=15                                     // joints whose bend changes the shape of the flesh
 const pars=`
- uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;
+ uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;uniform vec4 away_;uniform vec3 beside_;
  varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
  vec3 albedo_,Ng_;float open_,thin_,oil_,curve_,dull_,nail_,rim_;
  ${around}
+ // What the hand lies on takes half the sky away and gives back a little of its own colour.
+ float free_(vec3 d,float a,float b){return mix(1.,smoothstep(a,b,dot(inverseTransformDirection(d,viewMatrix),away_.xyz)),away_.w);}
  float hx_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
  float vx_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hx_(i),hx_(i+vec2(1,0)),f.x),mix(hx_(i+vec2(0,1)),hx_(i+vec2(1,1)),f.x),f.y);}
  // The edge of the light is as wide as the light can travel under the surface, and red travels farthest.
@@ -50,10 +52,10 @@ const pars=`
  }`
 export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0}),deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
- const flex={value:new Float32Array(flexed)},strain={value:.6},dust={value:0},closed={value:0}
+ const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.16,.075,.04)},strain={value:.6},dust={value:0},closed={value:0}
  const {pigment,relief,veins,shade}=maps!
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,dust_:dust,flex_:flex,closed_:closed})
+  Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,flex_:flex,closed_:closed})
   s.vertexShader=`#define FLEX ${flexed}
    #define BEND .008
    attribute vec4 _benda,_bendb;attribute vec3 _turna,_turnb;uniform float flex_[FLEX],closed_;varying vec2 at_;varying float shut_,taut_;varying vec3 body_;
@@ -102,15 +104,15 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      curve_=clamp(length(fwidth(Ng_))/max(length(fwidth(vViewPosition)),1e-6)*.001,.012,.16);
     }`)
    .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
-    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);'))
+    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','{vec3 s_=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);float f_=free_(normalize(mix(normal,Ng_,.5)),-.85,.95);irradiance+=mix(dot(s_,vec3(.33))*beside_,s_,f_);}'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open_*(1.-.80*shut_),.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
      reflectedLight.indirectDiffuse*=many*vec3(1.05,.99,.965);
-     float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.25*dull_;
+     float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.35*dull_*mix(.12,1.,free_(reflect(-geometryViewDir,normal),-.25,.55));
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-3'
+ m.customProgramCacheKey=()=>'own-hand-4'
  // Hairs are finer than a point of the picture, so their width is told by how much they cover.
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
@@ -120,7 +122,8 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  fluff.customProgramCacheKey=()=>'own-hair-1'
  return {material:m as T.Material,fluff:fluff as T.Material,
   // How far each joint is bent (0 to 1), how hard the hand grips and how far it is closed.
-  state(bends:ArrayLike<number>,grip:number,shut:number){flex.value.set(bends);strain.value=.55+.75*grip;closed.value=shut},
+  // `out` looks away from what the hand lies on, `near` says how close that is.
+  state(bends:ArrayLike<number>,grip:number,shut:number,out:T.Vector3,near:number){away.value.set(out.x,out.y,out.z,near);flex.value.set(bends);strain.value=.55+.75*grip;closed.value=shut},
   dust(x:number){dust.value=x},
   drop(){m.dispose();fluff.dispose()}}
 }

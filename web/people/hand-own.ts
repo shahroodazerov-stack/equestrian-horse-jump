@@ -88,7 +88,7 @@ export function hand(side:-1|1,{glove,tone}:{glove?:string,tone?:Tone}={}){
    set('palm-ring',0,0,-n('cup')*.45);set('palm-little',-n('cup')*.5,0,-n('cup'))
    // What the flesh has to know: the bend of each joint, the grip and how far the hand is shut.
    let shut=0;for(let i=0;i<flexed;i++){const [k,j]=[fingers[Math.floor(i/3)],i%3+1],b=n(k+j)/90;bends[i]=clamp(b,-.3,1.25);if(i>2)shut+=b/12}
-   skin?.state(bends,clamp(1.15*shut*(.45+.55*press)+.25*press,0,1),clamp((shut-.22)/.38,0,1))
+   skin?.state(bends,clamp(1.15*shut*(.45+.55*press)+.25*press,0,1),clamp((shut-.22)/.38,0,1),root.parent?y.copy(out).transformDirection(root.parent.matrixWorld):y.copy(out).normalize(),now[slot.get('near')!])
   },
   // Dust from the coat on it, 0 to 1.
   soil(x:number){skin?.dust(x)},
