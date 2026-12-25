@@ -141,7 +141,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      float open2=mix(.42,1.,smoothstep(-.01,.17,dd));vec3 Nb=normalize(frame_*vec3(1.,-.12,.22*side_)+.35*normalize(vNormal));
      vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2*stand_+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
-     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.70,.665,.63)*mix(.66,1.,smoothstep(.0,.40,dd)),vec3(1.5),iris_)*mix(1.,.50,peak_);
+     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.70,.665,.63)*mix(.66,1.,smoothstep(.0,.40,dd)),vec3(1.5),iris_)*mix(1.,mix(.72,.55,iris_),peak_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.45*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
      reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*mix(1.,.30,peak_)*f*wet_*mix(1.2,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
@@ -167,6 +167,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-18'
+ m.customProgramCacheKey=()=>'living-eye-19'
  return m
 }
