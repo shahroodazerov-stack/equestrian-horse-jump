@@ -87,6 +87,9 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // Behind a door it is dark, says the barn, and takes the light off everything that stands there. In here a lamp burns over him.
  const gloom=doorway.value.clone(),coat=lyingCoat(l),moon_=moonlit(l),glows_=strawy.clone().multiplyScalar(near);let soiled=0
  const bed=litter(few);b.root.add(bed.root)
+ // The barn has straw of its own in there, a stiff sheet a hand high, and that one does not give way. It lay on in the trodden place
+ // round each foot, and so all four hooves stood under it: what looked like a black hoof was the pastern.
+ const sheet=b.root.getObjectByName('room-straw');if(sheet)sheet.visible=false
  // Hay in the corner, put there by somebody who knew when the lorry would come.
  const heap=b.at(1.15,.10,-1.05),pile=armful(few),hay=pile.root;hay.position.copy(b.at(1.15,.13,-1.05))
  set.world.add(hay);indoors(hay)
@@ -272,13 +275,14 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // The bed under him, and what goes up out of it: the faster he goes into it, the more.
  function straw(dt:number){
   into.copy(b.root.matrixWorld).invert();const d=s.doing,u=s.phase,rolling=d==='rolls',now=him.of(pose!,into,dt),glow=s.off<0?1:exp(-s.off*17);bed.step(dt,now)
-  chaff.lamp(b.at(...over_.at),way_.set(1,.84,.62),over_.dust*meter*glow)
+  chaff.lamp(b.at(...over_.at),way_.set(1,.74,.44),over_.dust*meter*glow)
+  // What goes up is chaff that one sees singly, and a haze so thin that he is seen through it. As thick as it was it was smoke.
   if(rolling)for(const {p:c,r:R,v} of now){
    const fast=v.length(),deep=bed.at(c.x,c.z)-(c.y-R);if(deep<-.03||fast<.25)continue
    // How much of him, how fast.
    const does=dt*R*min(fast,3)**1.5,out=way_.copy(v).setY(0)
    for(owes+=does*26;owes>1;owes-=1)bed.toss(V(c.x+(any()-.5)*2*R,bed.at(c.x,c.z)+.02,c.z+(any()-.5)*2.4*R),V(out.x*.8+(any()-.5)*1.6,.9+1.9*any()*min(1.4,fast),out.z*.8+(any()-.5)*1.6))
-   for(sheds+=does*44;sheds>1;sheds-=1){const at_=b.at(c.x+(any()-.5)*2.4*R,bed.at(c.x,c.z)+.05+.10*any(),c.z+(any()-.5)*2.6*R),push=V((any()-.5)*.7,.35+.75*any()*min(1.5,fast),(any()-.5)*.7);chaff.hang(at_,push,.20+.38*any(),3.4,.07+.06*any());chaff.glint(at_,push,4);chaff.glint(at_,push,3)}
+   for(sheds+=does*44;sheds>1;sheds-=1){const at_=b.at(c.x+(any()-.5)*2.4*R,bed.at(c.x,c.z)+.05+.10*any(),c.z+(any()-.5)*2.6*R),push=V((any()-.5)*.7,.35+.75*any()*min(1.5,fast),(any()-.5)*.7);chaff.hang(at_,push,.24+.46*any(),2.9,.022+.026*any(),.5);for(let i=0;i<4;i++)chaff.glint(at_,push,3+i*.4)}
   }
   // Out of the coat all over him at once. It stands round him as one cloud, thickest over the back, and hangs there
   // when he has long stopped.
@@ -312,7 +316,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  them.face(b);them.sit(o.others,true);them.show(false)
  goes('ramp')
  return {
-  horse:l,yard:yd,box:b,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},
+  horse:l,yard:yd,box:b,bed,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},
   step(dt:number,hd:Hand,w:number,h:number){wide=w/h;for(let left=min(dt,.25);left>1e-5;left-=1/30)tick(min(left,1/30),hd,w,h);hold();if(pose&&(s.place==='aisle'||s.place==='box'))set.ground(l,pose)},
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},

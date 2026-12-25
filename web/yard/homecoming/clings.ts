@@ -45,9 +45,9 @@ export function clings(l:Loose,light:T.Object3D,shape:T.BufferGeometry,few:boole
   const v=Math.floor(r()*P.count);p.fromBufferAttribute(P,v);if(p.y<.98||p.x>1.02||p.x<-1.0||p.y<1.15&&r()<.6||all.some(q=>o.setFromMatrixPosition(q.on).distanceToSquared(p)<.0009))continue
   // It lies along the hair more often than across it, and one end stands off.
   n.fromBufferAttribute(N,v).normalize();const t=PI*(r()+r()-1)*.75;a.set(-cos(t),-sin(t),.3*(r()-.5));a.addScaledVector(n,-a.dot(n)).normalize().addScaledVector(n,.05+.28*r()**2).normalize();s.crossVectors(a,n).normalize();n.crossVectors(s,a)
-  const long=mix(.03,.13,r()**1.4),leaf=r()<.35,w=leaf?mix(.26,.46,r()):mix(.17,.26,r()),h=leaf?.06:w;o.copy(p).addScaledVector(n,.003+.004*r()).addScaledVector(a,.42*long)
+  const long=mix(.045,.17,r()**1.3),leaf=r()<.25,w=leaf?mix(.20,.36,r()):mix(.11,.18,r()),h=leaf?.06:w;o.copy(p).addScaledVector(n,.003+.004*r()).addScaledVector(a,.42*long)
   all.push({v,on:new T.Matrix4().set(a.x*long,n.x*h,s.x*w,o.x,a.y*long,n.y*h,s.y*w,o.y,a.z*long,n.z*h,s.z*w,o.z,0,0,0,1),x:p.x,chance:r(),state:0,stays:r()<.13})
-  const k=mix(.6,1.1,r());mesh.setColorAt(all.length-1,r()<.3?c.setRGB(.58*k,.48*k,.32*k):c.setRGB(.48*k,.35*k,.165*k))
+  const k=mix(.6,1.1,r());mesh.setColorAt(all.length-1,r()<.2?c.setRGB(.46*k,.37*k,.235*k):c.setRGB(.38*k,.27*k,.120*k))
  }
  all.forEach((_,i)=>mesh.setMatrixAt(i,none))
  const carry=(v:number,b:T.Matrix4[])=>{const d=e.elements;d.fill(0);for(let k=0;k<4;k++){const w=W.getComponent(v,k);if(!w)continue;const q=b[I.getComponent(v,k)].elements;for(let i=0;i<16;i++)d[i]+=w*q[i]}return e}
