@@ -45,7 +45,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position);return {far:d.length(),side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hears=(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>{if(!wish.hears)return;const {far,side}=pan(at),l=loud/(1+(far/(k==='tear'?2.6:7))**2);if(l>.012)wish.hears(k,l,side)}
  // Earth in summer is brown, and against the sun it is gold. After rain nothing flies.
- const rig=o.sky.rig,air=(world.fog as T.FogExp2).color.clone().multiply(new T.Color(.92,.76,.55)),haze=o.wet>.25||o.cold>.6?undefined:powder(world,air,o.sun,V(...rig.tint).multiply(V(.80,.62,.40)).multiplyScalar(rig.sun),place.ground,low)
+ const rig=o.sky.rig,air=(world.fog as T.FogExp2).color.clone().multiply(new T.Color(.66,.56,.42)),haze=o.wet>.25||o.cold>.6?undefined:powder(world,air,o.sun,V(...rig.tint).multiply(V(.19,.150,.100)).multiplyScalar(rig.sun),place.ground,low)
  const around={...(haze?{dust:haze.throw}:{}),ground:place.ground,near:place.near,box,trough:place.trough,wind:PI-1.35+PI,gate:field.gate,still,wet:o.wet,cold:o.cold,others:()=>herd,say:(k:OutSay,id:number)=>wish.say?.(k,id),hears,
   // Under the feet of the one you look at the grass goes down.
   print:(at:T.Vector3,yaw:number,speed:number,limb:number)=>{place.hoofs.push({x:at.x,v:-at.z,dir:yaw,tick:clock*120,limb,speed});if(place.hoofs.length>160)place.hoofs.splice(0,80)}}

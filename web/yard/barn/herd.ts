@@ -31,9 +31,9 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
  function dusty(dt:number,laid:{press:number,heave:number,over:number}|undefined,was:number){
   if(!w.dust)return
   const r=run.state,at=(x:number,z:number,y:number)=>{const p=ahead(x*k,z*k);p.y=w.ground(p.x,p.z)+y*k;return p},out=(v:number)=>V(sin(r.heading)*v,.25,cos(r.heading)*v)
-  if(laid&&laid.press>.9&&was<=.9&&(s.doing==='roll'||s.doing==='rest'))for(let i=0;i<9;i++){const e=i%2?1:-1;w.dust(at(1.5*fly_()-.85,.42*e,.08),out(.9*e),s.doing==='roll'?1.3:.6)}
-  const shakes_=s.shake<shaking.long*.8&&s.told.has('rolls')?1:0;owes+=dt*((laid&&s.doing==='roll'?5*laid.over+26*Math.abs(laid.heave):0)+42*shakes_*sin(PI*clip(s.shake/(shaking.long*.8))))
-  for(;owes>1;owes-=1){const e=fly_()<.5?-1:1;if(shakes_)w.dust(at(1.35*fly_()-.75,.26*e,1.05+.40*fly_()),out(1.3*e),.55);else w.dust(at(1.3*fly_()-.75,.40*e,.06),out(.6*e),.7)}
+  if(laid&&laid.press>.9&&was<=.9&&s.doing==='roll')for(let i=0;i<9;i++){const e=i%2?1:-1;w.dust(at(1.5*fly_()-.85,.42*e,.08),out(.9*e),.5)}
+  const shakes_=s.shake<shaking.long*.8&&s.told.has('rolls')?1:0;owes+=dt*((laid&&s.doing==='roll'?2*laid.over+9*Math.abs(laid.heave):0)+42*shakes_*sin(PI*clip(s.shake/(shaking.long*.8))))
+  for(;owes>1;owes-=1){const e=fly_()<.5?-1:1;if(shakes_)w.dust(at(1.35*fly_()-.75,.26*e,1.05+.40*fly_()),out(1.3*e),.30);else w.dust(at(1.3*fly_()-.75,.40*e,.06),out(.6*e),.26)}
  }
  const calm=settle(3.4,9),nose=V(start.x,1.5,start.z),face=V(start.x,1.7,start.z),muzzle=V();let eye:T.Vector3|undefined,hand:T.Vector3|undefined,pose:ReturnType<Loose['pose']>|undefined
  const tell=(key:OutSay)=>w.say(key,g.id),go=(d:Doing,long=1e9)=>{s.doing=d;s.t=0;s.long=long;s.bite=0}
