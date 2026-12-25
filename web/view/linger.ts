@@ -16,6 +16,7 @@ export const linger={
  catch:.8,       // how much faster than he it then goes
  ease:.9,        // seconds in which it slows down again to his pace
  down:.1,        // radians that it looks down at the pole
+ side:.4,up:.2,  // metres that it steps aside and rises in the same time, or he would stand before the pole
  next:[7,19],    // metres to the next fence: in a double it waits hardly at all, on a line as long as this it takes its time
  least:.35       // the share of the wait that is left in a double
 }
@@ -51,5 +52,5 @@ export function lingers(course:Course,s:Float32Array,events:readonly Told[]|unde
   const w=waiting((s[0]-from+linger.sure)/120,much);if(w.over)continue
   back+=w.back;look+=w.look*(.4+.6*much)
  }
- return {back:back*s[4],look:look*linger.down}
+ return {back:back*s[4],look:look*linger.down,side:look*linger.side,up:look*linger.up}
 }
