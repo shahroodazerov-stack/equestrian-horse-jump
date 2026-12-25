@@ -79,7 +79,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{oth
   let L:number
   if(kind===1){
    const f=forelock(i-crest,brow,n,lock,fringe,style==='long',r),x0=1.126+(line[14][0]-standing.crest[14][0])
-   o.wisp[i]=100+f.wisp;o.step[i]=f.long/n;o.own.set([.60+.9*r(),.65+.8*r(),r()*.9+f.wisp*.8,kind],4*i)
+   o.wisp[i]=100+f.wisp;o.step[i]=f.long/n;{const heavy=Math.max(1,lock[1])**-3;o.own.set([(.60+.9*r())*heavy,(.65+.8*r())*heavy,r()*.9+f.wisp*.8,kind],4*i)} // a long one is heavy and swings no farther
    p.set(x0-f.back,line[14][1]+.03,f.side[0]);d.set(.80,.62,0).normalize()
    for(let j=0;j<=n;j++){
     const k=i*(n+1)+j,h=o.step[i],dz=j?clip(f.side[j]-p.z,-.72*h,.72*h):0
@@ -209,7 +209,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const share=few?far<9?1:0:brief?0:clip((13-far)/9.5)**1.3
   at.applyMatrix4(back.copy(o_.matrixWorld).invert())
   const tall=gl.getRenderTarget?.()?.height??gl.getDrawingBufferSize?.(size).y??900
-  eye.value.set(at.x,at.y,at.z,(1/narrow/T.MathUtils.clamp(tall,300,2200))*(few?1.8:share>0?1/Math.sqrt(Math.max(.25,share)):1))
+  eye.value.set(at.x,at.y,at.z,(1/narrow/T.MathUtils.clamp(.82*tall,300,2200))*(few?1.8:share>0?1/Math.sqrt(Math.max(.25,share)):1))
   return share
  }
  ribbons.onBeforeRender=(gl,_s,camera)=>{look(gl,camera,ribbons)}

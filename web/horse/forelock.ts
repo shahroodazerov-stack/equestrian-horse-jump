@@ -19,10 +19,10 @@ export function forelock(i:number,count:number,n:number,lock:readonly [number,nu
  const w=wisps[wisp],lone=wisp>6,way=lock[0]<0?-1:1,much=.7+.6*Math.abs(lock[0]),parted=Math.abs(lock[0])<.2&&!lone,turn=w.side*way*(parted&&wisp===1?-1:1),thick=Math.min(1.4,Math.max(.7,lock[1]))
  // Depth of the lock in the fall: 0 flat on the skin, 1 on top. What grows farthest back lies uppermost.
  const deep=lone?.7+.3*r():(i*.618+.13)%1,own=r()+r()-1,root=.019*clip(.55*turn*(.3+w.out*12)+.75*own,-1,1)
- const reach=(short+(long-short)*(.35+.65*r()**.7))*w.long*lock[1]**.6*(r()<.22?.66+.2*r():1)*(lone?1.06:1)
+ const reach=(short+(long-short)*(.35+.65*r()**.7))*w.long*lock[1]**(lock[1]>1?1.25:.6)*(r()<.22?.66+.2*r():1)*(lone?1.06:1)
  // The parting: hair to the heavy side starts a little on the other one and is combed over.
  // Where it parts in the middle, half of it goes to either side and the skin shows between.
- const end=turn*((.68+.32*thick)*(w.side>0?w.out*much:w.out*(1.25-.35*much))+(parted?.012:0))+.010*own*(wild?1.6:1),bow=(r()-.5)*(wild?.030:.014),wave=6.3*r()
+ const end=turn*((.68+.32*thick)*(w.side>0?w.out*much:w.out*(1.25-.35*much))+(parted?.019:0))+.010*own*(wild?1.6:1),bow=(r()-.5)*(wild?.030:.014),wave=6.3*r()
  const side:number[]=[],high:number[]=[],half:number[]=[],tucked=deep<.30&&!lone
  for(let j=0;j<=n;j++){
   const f=j/n,down=f*reach/.27
