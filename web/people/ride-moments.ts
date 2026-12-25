@@ -57,10 +57,19 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const span=(t:number,a:number,up:number,b=Infinity,down=.4)=>smooth((t-a)/up)*(1-smooth((t-b)/down))
 const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((t-at)/down))
 
+<<<<<<< HEAD
 export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','given','home'] as const
 export type Name=typeof moments[number]
 export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,given:14,home:60}
 export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,ears?:readonly [Vector3,Vector3],nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
+=======
+export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','home','pat'] as const
+export type Name=typeof moments[number]
+export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,home:60,pat:1.6}
+// When the palm of 'pat' meets the neck, in seconds.
+export const claps=[.34,.70] as const
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
+>>>>>>> refs/pr/172
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -281,6 +290,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*up}
   const shout=span(u,.22,.20,1.75,.6);f.jaw=.52*shout+.16*hit(u,2.3,.12,.2);f.browOut=max(f.browOut,.45*shout);f.browIn=max(f.browIn,.20*breath);f.press=.30*breath*(1-shout)
  },
+<<<<<<< HEAD
  given(a,t,who){
   const q=given,g=glad[who]??glad[0],p=joy(max(0,t-q.meet+1.3),who),f=a.face
   // Down to her, a hand on the neck, twice. He looks up as if somebody had called a name that is like his.
@@ -303,6 +313,16 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   f.browIn=max(f.browIn,.46*wakes*not+.30*span(t,q.sits-.2,.5,q.sits+1.0,.6));f.browOut=max(f.browOut,.34*wakes*not);f.jaw=.16*wakes*not+.14*hit(t,q.let+.75,.12,.22);f.blow=.55*span(t,2.45,.2,2.75,.4);f.press=.10*heavy+.42*gulp+.20*looks*(1-g.shut*.3);f.close=.35*pat+.5*span(t,1.62,.10,1.74,.16)
  },
  home:(a,t,who,asked)=>home(a,t,who,asked?.how??'glad')
+=======
+ home:(a,t,who,asked)=>home(a,t,who,asked?.how??'glad'),
+ // The player's own hand on the neck, asked for with a button: it is there at once, and claps twice.
+ pat(a,t){
+  const down=span(t,0,.24,1.0,.55),n=claps.filter(c=>t>=c).length,high=n===0?.10*(1-smooth((t-.10)/(claps[0]-.10))):n===1?.075*sin(PI*(t-claps[0])/(claps[1]-claps[0]))**1.4:.05*smooth((t-claps[1]-.12)/.3)
+  a.up=.35*down;a.pelvis=.10*down;a.chest=.34*down;a.nod=-.30*down;a.raise=-.18*down
+  const h=a.hands[1];h.off=span(t,0,.12,1.14,.34);h.neck=span(t,.04,.22,1.05,.36);h.on=[.05,.02+.10*high,high];h.flat=span(t,.06,.16,1.1,.3);h.shut=.4
+  const f=a.face;f.smileL=f.smileR=.35*down;f.cheekL=f.cheekR=.30*down
+ }
+>>>>>>> refs/pr/172
 }
 // Which of the three comes by itself after the last landing: none over the small fences, where a hand on the neck will do.
 // When it is over, and the clock has stopped, he is on his way home. A round that ended before the last fence has only that.

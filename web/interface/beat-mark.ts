@@ -48,8 +48,8 @@ export function beatMark(){
  }
  runs=false
  // The last good one is still shown before they go.
- if(!now||app.cfg.showBeat===1&&app.cfg.hasBeat&&now.hit!=='met')return hide()
- // Before the first fence nobody is told off: he has only just picked up the canter.
+ if(!now||app.cfg.showBeat===1&&app.cfg.hasBeat&&now.hit!=='met'||app.cfg.showBeat===1&&now.own)return hide()
+ // Before the first fence nobody has done anything wrong yet, and the bars say it without a word.
  // The word after a fence stands alone. The bars show by themselves how far he was off.
  const text=now.hit&&s[24]>1&&!el('hud')?.classList.contains('telling')?words[now.hit]:'',key=hint('jump')+text
  if(key!==said||!box.firstChild){box.innerHTML=`${hint('jump')}<span class="run"><i></i><i></i></span><b>${text}</b>`;said=key}

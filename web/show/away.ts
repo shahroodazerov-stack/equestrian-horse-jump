@@ -7,12 +7,19 @@ import {skillOf} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {isLine} from '../../content/home-line'
 import {tr} from '../../content/text'
+import {button} from '../glyph'
 import {btn,el,ui} from '../ui'
+import {rumble,reins} from '../haptics'
+import {Pulse,type Felt} from '../hands/pulse'
+import {moment} from '../people/ride-moments'
+import {realAids} from '../ride/core'
 import {page} from '../app/flow'
 import {results} from '../app/pages/results'
 import {hudView} from '../app/ride/hud'
 import {onScreen} from '../app/screens'
+import {input} from '../app/input'
 import {app,motion} from '../app/state'
+import {entryName,hint} from '../app/format'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
 import {lampTurn,spotFor} from '../light/places'
@@ -42,6 +49,17 @@ const ring={face:.85,by:3.3,end:seconds},wild={face:face[0],by:face[1],end:crane
 let out:RideOut|undefined,carry=0,shot:Tripod|undefined,long:Long|undefined,high:Crane|undefined,cuts=ring,on='',moved=0,spent=0,left=false
 let soft:Soft|undefined
 let held={x:0,y:0}
+// The seconds after the finish are still a ride. The hands keep the reins and feel him canter on and come
+// back to a walk, in every picture. Whoever has ridden from the saddle stays there, for he is sitting on
+// him, and the first press is a hand on the neck. The one after it goes on.
+const pulse=new Pulse(),feel=(f:Felt|undefined)=>{if(f)rumble(input.motor,f.kind,app.cfg.rumble,f.hands,f.much)}
+let patted:number|undefined
+const patting=2
+function hand(){
+ if(patted===undefined||!out)return
+ const t=(app.run.s[0]-patted)/120
+ moment(app.view.actor,t<patting?'pat':undefined,t)
+}
 const eye=new PerspectiveCamera(30,1,.04,1800),pan=[carriage(),carriage()],runs=panning()
 
 export const leads=(faults:number,time:number)=>{
@@ -58,10 +76,11 @@ export function rideAway(){
  if(r.status!==1||app.rehearsal&&app.lessonAt<0||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3&&!app.course.land)return false
  const land=app.course.land?relief(app.course):undefined,{s}=run
  page('away','results')
- out=new RideOut(run,app.course,land&&pullUp(app.course,s[1],s[2],s[3],land));cuts=land?wild:ring;carry=0;moved=0;spent=0;left=false;app.hud=true
+ out=new RideOut(run,app.course,land&&pullUp(app.course,s[1],s[2],s[3],land));cuts=land?wild:ring;carry=0;moved=0;spent=0;left=false;patted=undefined;pulse.clear(run.version);app.hud=true
  // The card of the start is part of every new strap, and would lie over it here.
  hudView();el('hud').classList.add('away');el('hud').classList.remove('carded');el('card').hidden=true
- el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
+ el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on asks">${btn('sheet',tr`Pat ${entryName(app.course,app.horse)}`)}</div>`)
+ ui.querySelector('.on.asks button')?.insertAdjacentHTML('afterbegin',input.device==='pad'?button(input.pad,0)+' ':hint('jump')+' ')
  app.lastView=0;app.tickTime=performance.now()
  soft=new Soft(app.view.scene);shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
  high=land&&!app.cfg.reduced?countryCrane(app.course,out.path,land):undefined
@@ -74,10 +93,17 @@ export const since=()=>out?.at??-1
 export const extra=()=>spent
 // Where the sun stands over the country, on the ground plan.
 const light=(c:Course)=>{const q=spotFor(c)?.sun;if(!q)return;const {x,z}=lampTurn(...q),n=Math.hypot(x,z)||1;return [x/n,-z/n] as [number,number]}
-const stop=()=>{again.stop();soft?.off();soft=undefined;out=undefined;shot=undefined;high=undefined;app.view.lend();app.view.optics.side=0;results()}
+const stop=()=>{again.stop();reins(input.motor,undefined,0);moment(app.view.actor);soft?.off();soft=undefined;out=undefined;shot=undefined;high=undefined;app.view.lend();app.view.optics.side=0;results()}
 // A press that was still meant for the ride does not take the moment away, unless its key can
 // mean only one thing.
 export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
+// The big button, wherever it lies: first the hand on his neck, and with the next press the page.
+export function press(){
+ if(!out||out.at<.35)return
+ if(patted!==undefined||left||app.run.version<realAids){goOn();return}
+ patted=app.run.s[0]
+ const on=ui.querySelector('.away .on'),b=on?.querySelector('button');on?.classList.remove('asks');if(b)b.textContent=tr`Continue`
+}
 
 // The lens on the tripod keeps the pair at the same size and looks a little ahead of them.
 function goingBy(q:Tripod,x:number,v:number,yaw:number,ground:number,span:number){
@@ -116,18 +142,22 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   if(carry<2)motion.previous.set(s)
   out.tick(e=>{
    if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
+   if(e.type===1&&run.version>=realAids)feel(pulse.event(e,s,true))
    app.audio.play(e,app.course,s,app.horse)
   })
+  hand()
   app.audio.impacts.step(app.course,s,run.rails);besides(run)
  }
  app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
+ if(run.version>=realAids)feel(pulse.palm(palmOf(app.view.actor)))
+ if(run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
  if(out.at>=cuts.end&&!again.coming()){stop();return}
  if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,carry,run.rec.version),room=beside()
  // Behind the horse the picture moves over before the plate is read.
  moved=app.cfg.reduced?1:Math.min(1,moved+dt*3.5);app.view.optics.side=moved*(room.x-.5)
- const next=out.at>=cuts.face&&out.at<cuts.by&&long?'face':(shot||high)&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}
+ const next=app.cam===2?'':out.at>=cuts.face&&out.at<cuts.by&&long?'face':(shot||high)&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}
  if(on==='face'&&long){
   // The operator holds the rider, not the canter: the picture stays where it is while he goes
   // up and down in it.
