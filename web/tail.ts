@@ -146,7 +146,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  })
  // Which two of the eight outer ropes a bundle lies between, how far out, and how near to each.
  // The first of them hangs to his left, the third above, and so round.
- const strung=clumps.map(({x,z,hank},c)=>{const turn=(Math.atan2(x,-z)/(2*Math.PI)+1)%1,a=turn*8,i=Math.floor(a)%8,out=Math.min(1.1,Math.hypot(x,z));return {one:1+i,two:1+(i+1)%8,f:a-Math.floor(a),out,hank,late:hanks[hank].late*(.45+.55*Math.min(1,out))*(.88+.24*((c*.618)%1))}})
+ const strung=clumps.map(({x,z,hank},c)=>{const turn=(Math.atan2(x,-z)/(2*Math.PI)+1)%1,a=turn*8,i=Math.floor(a)%8,out=Math.min(1.1,Math.hypot(x,z));return {one:1+i,two:1+(i+1)%8,f:a-Math.floor(a),out,hank,late:(level?.65:1)*hanks[hank].late*(.45+.55*Math.min(1,out))*(.88+.24*((c*.618)%1))}})
  const members=hanks.map((_,h)=>strung.flatMap((q,c)=>q.hank===h?[c]:[]))
  // The ropes hang from the end of the dock to the end of the hair.
  const lowest=level?.79:1,spare=economy(false);economy(spare)
@@ -184,7 +184,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  // One line for each bundle, and the last one for the middle of the tail.
  const tufts=clumps.map(()=>Array.from({length:fine+1},()=>V())),laid=new Float32Array(3*(fine+1)),hung_=new Float32Array(3*points*clumps.length),whole=new Float32Array(3*points*hanks.length),asked={at:V(),along:V(),up:V()};let strungNow=false
  // How far the bundles stand from the core and how much a hank has gathered, at each of the twelve points.
- const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.48+.62*ease((h-.28)/.32)-.40*ease((h-.60)/.40))}),gather=wideAt.map((_,j)=>.74*ease((j/(points-1)-.34)/.5))
+ const wideAt=Array.from({length:points},(_,j)=>{const h=DOCK+(lowest-DOCK)*j/(points-1);return full**.5*(.48+.62*ease((h-.28)/.32)-.40*ease((h-.60)/.40))}),gather=wideAt.map((_,j)=>(level?.30:.74)*ease((j/(points-1)-.34)/.5))
  // A smooth curve through the links, so the hair never shows a corner.
  function smooth(g:T.Vector3[],line:T.Vector3[]){
   for(let j=0;j<n;j++){
@@ -213,6 +213,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // A smooth line through the twelve points of a rope, in as many steps as the locks need.
   const curve=(p:ArrayLike<number>,at:number,to:(j:number,x:number,y:number,z:number)=>void)=>{for(let j=from;j<=fine;j++){
    const u=(j-s)/(fine*long)*last,i=Math.min(last-1,Math.floor(u)),f=u-i,g=f*f,h=g*f,a=at+3*Math.max(0,i-1),b=at+3*i,c=b+3,d=at+3*Math.min(last,i+2)
+   // A tail that is cut level ends above the last of these steps, and its hair falls from places farther down the dock:
+   // straight on from there. A curve that is drawn out past its end flies off.
+   if(f>1){to(j,p[c]+(p[c]-p[b])*(f-1),p[c+1]+(p[c+1]-p[b+1])*(f-1),p[c+2]+(p[c+2]-p[b+2])*(f-1));continue}
    const A=-.5*f+g-.5*h,B=1-2.5*g+1.5*h,C=.5*f+2*g-1.5*h,D=-.5*g+.5*h
    to(j,A*p[a]+B*p[b]+C*p[c]+D*p[d],A*p[a+1]+B*p[b+1]+C*p[c+1]+D*p[d+1],A*p[a+2]+B*p[b+2]+C*p[c+2]+D*p[d+2])
   }}
@@ -227,7 +230,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // farther down: so the hanks come one after the other and the tail parts when it turns round.
   // Over a fence the air is thrown into it from below, and after the landing it comes down in pieces.
   const apart=(touch>-.3?.95*Math.exp(-(((touch-.16)/.17)**2)):0)*(1-.8*still)*(1-.8*wet)
-  const slow=(1-.75*still)*(1-.65*wet),away=.046*drive*gait.canter*(1-still)*(1-.8*wet)
+  const slow=(1-.75*still)*(1-.65*wet),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
   whole.fill(0)
   strung.forEach(({one,two,f,out,hank,late},c)=>{
    const H=hanks[hank]
