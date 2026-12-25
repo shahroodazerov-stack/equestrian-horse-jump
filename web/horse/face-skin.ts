@@ -108,8 +108,8 @@ export const facePars=`
    // The nostril opens as a comma does that turns into a drop: the thin wing behind goes back and out, the top is drawn
    // up, the cushion in front gives way.
    if(R.x>1.36&&A.z>.018){
-    // At rest the wing lies forward over the hole and leaves a comma, its upper end turned in; from the first strides on it is as built.
-    float open_=liveNow.x-.25-.36*(1.-smoothstep(.22,.62,liveNow.x)),wing_=hill_((A-vec3(1.3985,1.5070,.0560))/vec3(.0155,.0240,.0220));
+    // At rest the wing lies a little forward over the hole, its upper end turned in; from the first strides on it is as built.
+    float open_=liveNow.x-.25-.10*(1.-smoothstep(.22,.62,liveNow.x)),wing_=hill_((A-vec3(1.3985,1.5070,.0560))/vec3(.0155,.0240,.0220));
     go+=open_*(wing_*vec3(-.0108,.0020,.0085*side)+hill_((A-vec3(1.4080,1.5350,.0540))/vec3(.020,.013,.020))*vec3(-.0028,.0082,.0030*side)
      +hill_((A-vec3(1.4120,1.4865,.0450))/vec3(.018,.010,.020))*vec3(.0004,-.0045,.0016*side)+hill_((A-vec3(1.4320,1.5170,.0540))/vec3(.013,.018,.016))*vec3(.0018,.0016,-.0022*side));
     go+=liveNow.y*wing_*vec3(.0010,.0006,.0042*side);
@@ -154,7 +154,7 @@ export const faceLines=`
   // nostril. The skin there is as thin as silk.
   if(R.y<1.84&&R.y>1.56&&abs(R.z)>.022&&px<.0036){
    vec2 v_=R.xy+.0022*wave*vec2(1.,-.6);float d_=min(min(seg_(v_,vec2(1.212,1.610),vec2(1.262,1.700)),seg_(v_,vec2(1.262,1.700),vec2(1.296,1.812))),min(seg_(v_,vec2(1.262,1.700),vec2(1.332,1.662)),seg_(v_,vec2(1.332,1.662),vec2(1.384,1.592))));
-   up+=.00095*exp(-d_*d_/.0000062)*smoothstep(.0036,.0016,px)*smoothstep(.022,.034,abs(R.z));
+   up+=.00050*exp(-d_*d_/.0000062)*smoothstep(.0036,.0016,px)*smoothstep(.022,.034,abs(R.z));
   }
   if(R.y>1.80&&faceNow.x>.01&&abs(R.z)>.05){
    vec2 q=eyed(R)+vec2(0.,1.6*wave);vec2 top=vec2(-10.,31.);
@@ -191,6 +191,6 @@ export function withFace(m:T.Material,{face,gape,live,lips=resting}:{face:T.Vect
   shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`lipInside(${at},${only})`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
   if(only)shader.vertexShader='attribute float lifts;\n'+shader.vertexShader.replace('#include <project_vertex>','{vec3 far_=lipLift('+at+',lifts);transformed+=far_;}\n vColor.rgb*=mix(.42,1.,agape());\n#include <project_vertex>')
  }
- m.customProgramCacheKey=()=>name+'-face5'+only+jaw+rest
+ m.customProgramCacheKey=()=>name+'-face7'+only+jaw+rest
  return m
 }

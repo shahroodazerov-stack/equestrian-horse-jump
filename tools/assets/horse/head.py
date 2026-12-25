@@ -11,6 +11,12 @@ normals and the lay of the hair change, weights and everything else stay, so it 
 after haunch_in.py. It runs once: the file carries a mark. The one before it is
 `git show ea839c17:public/horse/body.glb`. No triangle more or less.
 
+The third part, plain(), starts from `git show 3c64dc9b2:public/horse/body.glb` (extras.head 2): the cheek between eye
+and muzzle fell in and held a handful of soft ridges side by side, so the face looked melted. There the sides now run
+straight from the crest to the nostrils, the old ridges are taken out (flesh.py puts one sharp crest in), and the nostril is
+as large as in life and lies on the side of a square muzzle. narrow() has new numbers since then, old_ are the ones before.
+After it come flesh.py, deep.py, lite.mjs and muscle.py.
+
 A body that has its head gets the second part, soft(): the lower lip, a round cushion that
 runs on into the chin, and a nostril whose outer wing is thin. That one starts from
 `git show c82205b1:public/horse/body.glb`."""
@@ -22,6 +28,10 @@ def frame(x,y):
     """How far down the face, and how far from the jaw towards the front of the nose. As in web/horse/build.ts."""
     return (x-1.16)*.64-(y-1.93)*.768,(x-1.16)*.768+(y-1.93)*.64
 def narrow(x,y):
+    t,k=frame(x,y);on=ease(1.00,1.18,x+.35*(y-1.75))
+    face=.115*ease(.26,.40,t)*(1-.62*ease(.41,.48,t))-.055*ease(.16,.25,t)*(1-ease(.255,.36,t));jaw=.075*ease(-.03,.09,t)*(1-ease(.20,.32,t))*ease(.05,.13,-k)
+    return 1-on*(face+jaw)
+def old_narrow(x,y):
     t,k=frame(x,y);on=ease(1.00,1.18,x+.35*(y-1.75))
     face=.135*ease(.15,.31,t)*(1-.55*ease(.385,.475,t));jaw=.075*ease(-.03,.09,t)*(1-ease(.20,.32,t))*ease(.05,.13,-k)
     return 1-on*(face+jaw)
@@ -86,6 +96,42 @@ def soft(p,n,jaw):
     o+=n*(outside*line(p[:,:2],[(1.4030,1.5440),(1.3920,1.5290),(1.3885,1.5100),(1.3905,1.4950),(1.3990,1.4830)],(-2.4,-2.4),(6.0,6.0),(.25,.30)))[:,None]
     o[:,0]-=.0036*within
     return o
+def even(q,F,r):
+    """What is smaller than r is gone, what is larger keeps its size: a soft copy, and what it lost put back once, softly."""
+    import igl,scipy.sparse as sp
+    from scipy.sparse.linalg import splu
+    L=-igl.cotmatrix(q,F);M=igl.massmatrix(q,F,igl.MASSMATRIX_TYPE_BARYCENTRIC);lu=splu((M+r*r/2*L+1e-12*sp.eye(len(q))).tocsc());one=lu.solve(M@q);return one+lu.solve(M@(q-one))
+def plain(p,F,of,count,jaw):
+    """Third part. On points that are one place each: q, and back to all at the end."""
+    q=np.zeros((count,3));q[of]=p;f=of[F];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];head=(q[:,0]>1.0)&(q[:,1]>1.38);mid=abs(q[:,2])<1e-6
+    x,y,z=q.T;a=abs(z);t,k=frame(x,y);J=np.zeros(count);J[of]=jaw
+    # Only the head goes through the solver, and its hem stays as it is.
+    keep=np.unique(f[head[f].all(1)]);back=np.full(count,-1);back[keep]=np.arange(len(keep));g=back[f[head[f].all(1)]]
+    r_=np.hypot(((x-1.2594)*-.911+(y-1.8473)*.412)/.040,((x-1.2594)*.412+(y-1.8473)*.911)/.034);eye=1-ease(1.0,1.75,r_)*1.
+    s=(x-1.300)*.727-(y-1.522)*.687;lips=-(x-1.300)*.687-(y-1.522)*.727;hole=np.sqrt((x-1.408)**2+(y-1.514)**2+(a-.050)**2)
+    m=ease(.10,.17,t)*(1-ease(.375,.425,t))*ease(.016,.040,a)*(1-eye)*ease(.040,.060,hole)*ease(.012,.030,-lips+.02*(s<0))*(1-J)
+    # The sides of the muzzle behind the corner of the mouth as well, and the hollow of the cheek under the crest.
+    m=np.maximum(m,ease(.08,.14,t)*(1-ease(.33,.39,t))*ease(.02,.045,a)*(1-eye)*ease(-.20,-.15,k)*ease(.030,.050,np.hypot(x-1.306,y-1.500)))
+    soft_=q[keep].copy();soft_=even(soft_,g,.026);n=q.copy();n[keep]+=m[keep,None]*(soft_-q[keep]);n[mid,2]=0
+    # Straight from the crest to the nostrils.
+    n[:,2]*=np.where(head,narrow(x,y)/old_narrow(x,y),1)
+    N=np.zeros((count,3));A,B,C=(n[f[:,c]] for c in range(3));w=np.cross(B-A,C-A)
+    for c in range(3):np.add.at(N,f[:,c],w)
+    N=unit(N);side=ease(.022,.050,a);l=q[:,:2];at=lambda c,r:np.exp(-(((np.c_[x,y,a]-np.array(c))/np.array(r))**2).sum(1));o=np.zeros(count)
+    # The crest itself is an edge of flesh.py: firm as only the painted form can be.
+    # The front edge of the chewing muscle, and the soft hollow before the end of the crest.
+    o+=line(l,[(1.268,1.668),(1.246,1.640),(1.230,1.602)],(-1.2,-1.0),(9,10))*side
+    o+=-.0024*at((1.352,1.655,.055),(.030,.050,.040))-.0030*at((1.212,1.915,.090),(.022,.020,.034))
+    # The bone of the nose has an edge that one feels more than sees.
+    o+=line(l,[(1.318,1.800),(1.352,1.728),(1.386,1.655),(1.408,1.602)],(1.2,.8),(8,8))*side
+    # The muzzle: square, with a pad behind each nostril, a full upper lip that comes to a slight point over the lower one.
+    o+=.0030*at((1.384,1.545,.060),(.022,.026,.024))+.0034*at((1.402,1.478,.050),(.024,.018,.024))+.0026*at((1.436,1.470,0),(.018,.016,.022))*(1-J)
+    # And deeper, on either side of the line between the lips, which stays: a small wedge at the end of a long head was the first thing one saw.
+    deep_=.085*(k+.140)*ease(.345,.455,t)*head;n+=np.c_[.768*deep_,.64*deep_,np.zeros(count)]
+    # The nostril as large as it is in life, a little farther back and out.
+    n+=N*(o*(1-.7*J*(y<1.50)))[:,None];c=np.c_[np.full(count,1.409),np.full(count,1.515),np.copysign(.049,z)];d=n-c;by=(1-ease(.014,.062,np.linalg.norm(d,axis=1)))*(a>.010)*ease(.008,.022,a)*(1-J)
+    n+=by[:,None]*(d*[.30,.30,.16]+np.c_[np.full(count,-.0035),np.full(count,.0020),np.copysign(.0040,z)])
+    n[mid,2]=0;n[~head]=q[~head];return n[of]
 def normals(q,f,of,n):
     a,b,c=(q[f[:,k]] for k in range(3));w=np.cross(b-a,c-a);o=np.zeros((n,3))
     for k in range(3):np.add.at(o,of[f[:,k]],w)
@@ -93,7 +139,7 @@ def normals(q,f,of,n):
 def main(src,out):
     raw=bytearray(open(src,'rb').read());size=struct.unpack('<I',raw[12:16])[0];doc=json.loads(raw[20:20+size]);data=bytearray(raw[28+size:])
     done=doc.get('extras',{}).get('head',0)
-    if done>1:raise SystemExit('This body has its head already. Take the one before it out of git.')
+    if done>2:raise SystemExit('This body has its head already. Take the one before it out of git.')
     q=doc['meshes'][0]['primitives'][0];at=q['attributes']
     def view(i,kind,c):
         a=doc['accessors'][i];v=doc['bufferViews'][a['bufferView']];assert not v.get('byteStride') or v['byteStride']==c*np.dtype(kind).itemsize;return a,np.ndarray((a['count'],c),kind,data,v.get('byteOffset',0)+a.get('byteOffset',0))
@@ -104,9 +150,10 @@ def main(src,out):
     n0=normals(p,F,of,len(key));n=N.astype(float);n=unit(n);mid=abs(p[:,2])<1e-6
     if done:
         names=[doc['nodes'][i]['name'] for i in doc['skins'][0]['joints']];ja,j_=view(at['JOINTS_0'],'u1',4);wa,w_=view(at['WEIGHTS_0'],{5126:'<f4',5123:'<u2',5121:'u1'}[doc['accessors'][at['WEIGHTS_0']]['componentType']],4)
-        w_=w_.astype(float);d=np.zeros(len(p));new=p+soft(p,n0,np.where(j_==names.index('Jaw'),w_,0).sum(1)/w_.sum(1));new[mid,2]=0
+        w_=w_.astype(float);d=np.zeros(len(p));jaw=np.where(j_==names.index('Jaw'),w_,0).sum(1)/w_.sum(1)
+        new=plain(p,F,of,len(key),jaw) if done==2 else p+soft(p,n0,jaw);new[mid,2]=0
     else:
-        d=bones(p);new=p+n0*d[:,None];new[mid,2]=0;new[:,2]*=narrow(p[:,0],p[:,1]);new=padded(new,p,F,of,len(key))
+        d=bones(p);new=p+n0*d[:,None];new[mid,2]=0;new[:,2]*=old_narrow(p[:,0],p[:,1]);new=padded(new,p,F,of,len(key))
     n1=normals(new,F,of,len(key));touched=np.linalg.norm(new-p,axis=1)>1e-7
     # The points beside those that moved lean as well.
     ring=touched.copy();ring[F[touched[F].any(1)].ravel()]=True

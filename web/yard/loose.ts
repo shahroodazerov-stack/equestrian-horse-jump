@@ -384,7 +384,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
  const sight=eyes(head,skeleton,fit_,low,undefined,lashOf(look.coat))
- const {mane,set:setMane}=crest(root,horse,look,false,false)
+ const {mane,set:setMane}=crest(root,horse,look,false,false,low,look.mane==='long'?4000:5600)
  // A lamp or an open door is much nearer here than the sky over a ring. Black hair gave so much of it back that a bay had a silver mane.
  const dyed=new T.Color(coat(look.coat).hair.mane),black=dyed.r*.3+dyed.g*.6+dyed.b*.1<.03
  mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;

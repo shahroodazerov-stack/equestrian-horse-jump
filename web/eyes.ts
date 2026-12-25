@@ -69,6 +69,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    vec3 bent=refract(-V0,normalize(eyeAt),1./1.34);
    vec2 iq=q+bent.xy/max(.25,-bent.z)*3.4*smoothstep(19.,10.,length(q));
    float limb=length(q/vec2(17.2,14.6)),iris=length(iq/vec2(15.8,13.2)),ang=atan(iq.y,iq.x);
+   // The brown is as light as a chestnut: by day one sees it from three metres, and the pupil lies in it as a dark bar.
    // Threads run from the pupil outwards, gathered into folds.
    float fibre=en(vec2(ang*26.,iris*3.))*.5+en(vec2(ang*61.,iris*6.))*.3+en(vec2(ang*9.,iris*9.))*.35;
    // The white is brown near the iris. It shows, if at all, in the corners.
@@ -77,11 +78,11 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    // Radial folds: ridges that catch the light and grooves between them, fine near the pupil and
    // broader outwards, and a ring where the two layers of the iris meet.
    float fold_=1.-abs(2.*en(vec2(ang*17.+1.5*en(iq*.3),iris*1.6+7.))-1.),ring_=exp(-pow((iris-.62-.05*en(vec2(ang*7.,2.)))/.07,2.));
-   vec3 tint=mix(vec3(.029,.0128,.0072),vec3(.0135,.0066,.0045),smoothstep(.45,1.0,iris))*(.32+.90*fibre+.38*fold_*fold_*fold_+.24*ring_);
+   vec3 tint=mix(vec3(.070,.0300,.0150),vec3(.030,.0135,.0080),smoothstep(.55,1.0,iris))*(.32+.90*fibre+.38*fold_*fold_*fold_+.24*ring_);
    // The cornea is a lens. It throws the light from above on the lower half of the iris.
    float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.40,1.18,well*smoothstep(1.02,.66,iris)+.20*well);
    // Indoors the light comes in low through the door and falls through the brown.
-   tint*=mix(vec3(1.),vec3(1.75,1.55,1.38),room);
+   tint*=mix(vec3(1.),vec3(.74,.78,.82),room);
    // Horizontal pupil, with the dark granules on its upper edge and small ones below.
    vec2 pq=vec2(iq.x*eyeUp.y-iq.y*eyeUp.x,dot(iq,eyeUp))-vec2(0.,.2);
    float bump_=2.3*pow(en(vec2(pq.x*.62+3.,4.)),1.4)*smoothstep(0.,1.,pq.y)*smoothstep(8.5,3.5,abs(pq.x))+.7*en(vec2(pq.x*.9,9.))*smoothstep(0.,-1.,pq.y)*smoothstep(8.,3.,abs(pq.x));
@@ -148,7 +149,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-9'
+ m.customProgramCacheKey=()=>'horse-eye-10'
  return m
 }
 // Where the edge of the upper lid runs, in millimetres from the middle of the globe:
