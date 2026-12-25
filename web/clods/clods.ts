@@ -68,7 +68,7 @@ const place=`
 type Set={mesh:T.Mesh,shade?:T.Mesh,room:number,data:T.InstancedBufferAttribute[],next:number,used:number,first:number,count:number}
 // The ground as it is drawn. A ring is level, whatever the open country does where it stands on the plan.
 // Short grass carries a sod, long grass half hides it.
-export const under=(c:Course):Under=>({height:c.mode===2?(x,v)=>heightOn(c,x,v):()=>0,wet:(x,v)=>!!c.land&&inWater(c,x,v),lift:c.land?.022:.014})
+export const under=(c:Course):Under=>({height:c.mode===2?(x,v)=>heightOn(c,x,v):()=>0,wet:(x,v)=>!!c.land&&inWater(c,x,v),lift:c.land?.022:.020})
 export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight){
  const site=c.circuit?.site??0,ringSand=!!c.circuit?.sand,now={value:0},wetHere={value:0},sunAt={value:new T.Vector3(0,1,0)},shaded={value:.42}
  const turf=turfAt(stops[site]?.place),life=c.land?biomes[c.land]:undefined,light=sandAt(c),dye=harrow(site,c.home)
