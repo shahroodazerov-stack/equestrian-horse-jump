@@ -9,12 +9,14 @@ const clip=(x:number)=>Math.max(0,Math.min(1,x))
 export const shared={hold:.8,least:.5,less:.05,waits:.5,takes:.4,idle:.35,early:9,mine:.35,patience:.6,frees:1.2}
 // In the first lesson he waits longer: there is time, and nothing behind the turn but one low fence.
 export const lesson={...shared,hold:.65,waits:.9,idle:.1}
+// Less than this is how a line comes straight to a fence, and no turn that anybody is asked for: 25 degrees.
+const turns=.44
 export class SharedTurn{
  own=0                      // turns that he has ridden
  last=-9                    // seconds since the start at which the last of them was done
  private far:number[];private bends:Bend[];private t=0
  private bend?:Bend;private steered=0;private passed=0;private against=0;private free=0
- constructor(path:readonly P[],private readonly how=shared){this.far=metres(path);this.bends=bendsOf(path,this.far)}
+ constructor(path:readonly P[],private readonly how=shared){this.far=metres(path);this.bends=bendsOf(path,this.far).filter(b=>b.by>=turns)}
  // He has just come out of a turn of his own.
  get just(){return this.t-this.last<1.8}
  // The bend he is in or comes to next, and how many metres are left to it.
