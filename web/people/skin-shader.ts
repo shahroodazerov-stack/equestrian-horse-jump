@@ -259,7 +259,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     vec3 lips=mix(vec3(.27,1.02,.76),vec3(.05,.30,.19),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
     // The blue is measured: in photographs of riders under an open sky the green of a cheek is 1.11 to 1.17 times its blue, never 1.3.
-    albedo_=tone_*vec3(1.,1.,mix(1.17,1.07,deep))*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.62*lips*red_*(1.+.35*brown))*(1.-.13*rose_);
+    albedo_=tone_*vec3(1.,1.,mix(1.17-.05*smoothstep(.63,.69,tone_.r),1.07,deep))*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.62*lips*red_*(1.+.35*brown))*(1.-.13*rose_);
     // Below the hair of the head it is not brown skin either: through the roots of grey hair it looked orange.
     ear_=(1.-step(.5,meat_))*smoothstep(.06,.24,thin_)*smoothstep(.050,.060,abs(body.z))*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,body.y)*smoothstep(.040,.030,body.y);
     {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));
@@ -369,6 +369,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-101'
+ m.customProgramCacheKey=()=>'living-skin-102'
  return m
 }
