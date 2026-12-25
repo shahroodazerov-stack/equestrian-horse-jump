@@ -21,6 +21,8 @@ export function kneels(t:number):Rise{
 }
 // Legs in the air: bent at every joint, the hocks open, each at its own height.
 const air:[number,number,number,number][]=[[-.62,.66,-.20,1.15],[.70,.70,-.17,1.30],[-.48,.60,.20,1.05],[.86,.62,.17,1.20]]
+// What the neck does then, on top of itself: it lies stretched on the straw and not in it. Pitch, tilt and nod.
+export const onBack=[-.90,-1.2,.62]
 export type Rolls={body:Pose,phase:'kneels'|'side'|'over'|'lies'|'rises',press:number,neck:[number,number,number,number],heave:number,over:number}
 export function rolls(t:number):Rolls{
  if(t<roll.side){const r=kneels(t);return {body:lie(r),phase:'kneels',press:1-max(r.front,r.rear),neck:[-.10*ease(t/.8),0,0,.20*ease(t/.8)],heave:0,over:0}}
@@ -32,7 +34,7 @@ export function rolls(t:number):Rolls{
   // It rolls on its ribs, so the middle of it goes along by as much as it turns.
   const side=laid(turn,mix(flat.high,.335,u)+.045*4*u*(1-u),flat.behind+.27*(turn-flat.roll),feet,.10*rub*u,.035*u)
   const body=falls<1?wakes(lie(down),side,falls):side
-  return {body,phase:u>.5?'over':'side',press:1,neck:[mix(-.10,-.02,u),(.50*(1-u)+.34*rub)*falls,.10*rub*u,mix(mix(.20,.30,falls),.62,u)],heave:rub*u,over:u}
+  return {body,phase:u>.5?'over':'side',press:1,neck:[mix(-.10,onBack[0],u),(.50*(1-u)+.34*rub)*falls,(onBack[1]+.10*rub)*u,mix(mix(.20,.30,falls),onBack[2],u)],heave:rub*u,over:u}
  }
  const w=soft((t-sits)/.95),r=max(0,t-stands),side=laid(flat.roll,flat.high,flat.behind,i=>[...flat.feet[i],flat.loose[i]] as [number,number,number,number]),rise=rising(r)
  return {body:r>0?lie(rise):wakes(side,lie(down),w),phase:r>0?'rises':'lies',press:1-max(rise.front,rise.rear),neck:[mix(-.10,0,w),.50*(1-w),0,.30*(1-w)],heave:0,over:0}

@@ -15,9 +15,10 @@ import {lookOf} from '../../web/wardrobe'
 import {stage,type Stage} from '../../web/yard/barn/stage'
 import {loadThings} from '../../web/yard/barn/things'
 import {light} from '../../web/yard/homecoming/yard'
+import {onBack} from '../../web/yard/homecoming/rolling'
 import {coming,type Coming} from '../../web/yard/homecoming/coming'
 export async function open(W:number,H:number,low:boolean){
- const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
+ Object.assign(window,{onBack});const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
  const loader=new GLTFLoader(),[body,lite]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,models={full:body.scene,light:lite.scene}
  const set:Stage=await stage(r,models,still,{low,rich:!low,software:false});let scene:Coming|undefined,key='';const said:unknown[]=[]
