@@ -154,9 +154,10 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    s.free=true;s.tight*=exp(-dt*4)
    if(s.doing==='walk'){const d=towards(dt,b.at(.0,0,-2.3),1.05);if(d<.55){s.doing='turn';s.phase=0}}
    else if(s.doing==='turn'){
+    // The bolt goes home, and whoever shuts it has taken the rosette off his cheek: nobody rolls on that.
     // Round to the side on which he likes to lie, and over to his place while he steps.
     const e=wrap(lies-r.heading),k=min(1,dt*1.1);r.x+=(at.x-r.x)*k;r.z+=(at.z-r.z)*k;run.step(dt,abs(e)>.5?.10:0,clip(e*1.9,-.95,.95));run.settle(dt,-1)
-    if(abs(e)<.05&&hypot(at.x-r.x,at.z-r.z)<.05){s.doing='smells';s.phase=0;say('blow',.8,face)}if(s.phase-dt<1&&s.phase>=1){b.open(0);say('bolt',1)}}
+    if(abs(e)<.05&&hypot(at.x-r.x,at.z-r.z)<.05){s.doing='smells';s.phase=0;say('blow',.8,face)}if(s.phase-dt<1&&s.phase>=1){b.open(0);say('bolt',1);if(won)won.mesh.visible=false}}
    else if(s.doing==='smells'){run.step(dt,0,0);if(s.phase>feel.smells){s.doing='scrapes';s.phase=0;say('scrape',1)}}
    else if(s.doing==='scrapes'){run.step(dt,0,0);if(s.phase>feel.scrapes){s.doing='gathers';s.phase=0}}
    else if(s.doing==='gathers'){run.step(dt,0,0);if(s.phase>1.25){s.doing='rolls';s.phase=0}}

@@ -5,6 +5,8 @@ body.in-nightyard #behind{visibility:hidden}
 body.in-nightyard canvas#arena{transition:opacity 1.3s}
 body.nightyard-dark canvas#arena{opacity:0}
 .nightyard.nightyard{--flap:10vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff;transition:opacity .8s}
+/* The night is dark enough for white letters, so the lamp keeps most of its light. */
+.nightyard.panel:before{opacity:.55}
 .nightyard :is(h1,p){margin:0;color:#fff}
 .nightyard header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
 .nightyard .when{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.1;font-variant-numeric:tabular-nums}
