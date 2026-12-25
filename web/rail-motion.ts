@@ -18,7 +18,8 @@ import {planOf,type FencePlan} from './physics/plan'
 // Every tick is worked out once and kept. So a replay that jumps back, a slow motion
 // and a still show the same pole at the same moment, in whatever order they ask.
 const {abs,hypot,max,min}=Math
-type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean}
+// flat: a plank or a gate comes down there and no pole. mass in kg.
+type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,flat?:boolean,mass?:number}
 type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
@@ -90,7 +91,7 @@ export class Rails{
     if(k.with!==Met.ground||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
     const age=tick-abs(down.down),had=down.sounds.at(-1)
     if(had&&age-had.age<=3){if(k.speed>had.speed)had.speed=k.speed;continue}
-    down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed})
+    down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed,flat:!!plan.rails[k.what]?.flat,mass:plan.rails[k.what]?.mass})
    }
    // Nothing hits the ground any more: from here it rolls out. The ear hears that once.
    const down=[...all].reverse().find(p=>p.down),had=down?.sounds.at(-1)
