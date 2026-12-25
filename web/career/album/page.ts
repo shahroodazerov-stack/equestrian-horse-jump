@@ -40,7 +40,7 @@ export function album(h:Host){
  const fonts=()=>Promise.all(["800 90px 'Saira Variable'","470 20px 'Saira Variable'"].map(f=>document.fonts?.load(f).catch(()=>[]))).then(()=>{})
  async function draw(){
   const c=ui.querySelector<HTMLCanvasElement>('.leaf canvas:not(.under)'),n=i,q=now,mine=++turn;if(!c||!q)return
-  await fonts();const p=await pageOf(n);if(now!==q||i!==n||mine!==turn||!c.isConnected)return
+  await fonts();if(now!==q)return;const p=await pageOf(n);if(now!==q||i!==n||mine!==turn||!c.isConnected)return
   const {clientWidth:w,clientHeight:hh}=c,dpr=Math.min(3,devicePixelRatio||1);if(!w||!hh)return
   edge=marginOf(w,hh).toFixed(1)+'px';ui.querySelector<HTMLElement>('.leaf')!.style.setProperty('--m',edge)
   c.width=Math.round(w*dpr);c.height=Math.round(hh*dpr);const g=c.getContext('2d')!;g.scale(dpr,dpr);paint(g,w,hh,p,w<700||hh<460?13:14);c.dataset.drawn=String(n)

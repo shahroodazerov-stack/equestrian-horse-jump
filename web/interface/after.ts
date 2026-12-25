@@ -147,7 +147,7 @@ let last:object|undefined
 // Who that is, under the large number: the name, the horse, and in a career the place in the world.
 function meHtml(horse:number,won:string){
  const c=app.course,p=entrant(),{first}=parts(p.name),life=c.entry?app.disk.career:undefined,world=life?.state?rankOfWorld(life):0,name=surname(p.name)
- return `<h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,name.length)}">${name}</b></h2><p class="rides">${won}${teamFlag(p.team)}<b>${entryName(c,horse)}</b>${world?`<span>${tr`World`} ${world}</span>`:''}</p>`
+ return `<div class="plate who"><h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,name.length)}">${name}</b></h2><p class="rides">${won}${teamFlag(p.team)}<b>${entryName(c,horse)}</b>${world?`<span>${tr`World`} ${world}</span>`:''}</p></div>`
 }
 export function after(){
  const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:dueling()?twoWords():clocked()?clockWords():undefined,trail=!two&&!own&&!q.filed&&roaming()&&!practised(ride)?wildWords(q):undefined,at=two?two.at:trail?trail.at:standing(own)
