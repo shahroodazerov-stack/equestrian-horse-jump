@@ -85,7 +85,7 @@ export function arrivalMusic(marks:readonly number[]):()=>void{
  void songs?.play('arrival',arrival(marks.at(-1)),marks.at(-1),()=>!over);void songs?.load('menu')
  return ()=>{if(over)return;over=true;if(songs?.playing==='arrival')songs.end(.8,true)}
 }
-// Rails close over the picture (web/show/replay/wipe.ts), and three notes of the harp go
+// Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
 // with them. The third falls where the bars meet.
 const crossing=(list:MutationRecord[])=>{
  if((app.screen==='replay'||app.screen==='away'&&!showing())&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)

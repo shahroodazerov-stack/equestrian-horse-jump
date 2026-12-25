@@ -43,17 +43,17 @@ export function prepare(r:Ride):{from:number,seconds:number,say:Omit<Again,'from
  if(d.kind==='lost'){const l=foe!.legs.get(d.gate)!;tells(r,{to:r.c.g[d.gate].num,seconds:l.mine-l.his})}
  const two=duel(r,t.run,t.film),marks=brisk(d),from=starts(d),to=ends(d),seconds=two?.seconds??lasts(marks,from,to)
  q={d,film:t.film,own:t.run,ride:r,marks,from,to,seconds,carry:0,on:false,...(two?{two}:{})}
- // Behind the rails the other pair is brought in.
+ // Behind the bars the other pair is brought in.
  return two?{from:brings,seconds,say:two.say}:{from:before,seconds,say:{kind:d.kind,gate:d.gate,jump:d.study.effort.jump,why:spokenWhy(d.study)}}
 }
 export const coming=()=>!!q
 export const showing=()=>!!q?.on
-// Rails close over the picture, and behind them it changes. `gone` says that the player
+// Two bars cross the picture, and where they meet it changes. `gone` says that the player
 // has left in the meantime.
 function cutTo(change:()=>void){const mine=q;wipe(canvas,()=>{if(q===mine)change()})}
-// Seconds from the first rail to the new picture.
+// Seconds from the first bar to the new picture.
 const before=meets/1000,brings=1.2
-// `here` says whether the picture behind the finish is still there when the rails have closed.
+// `here` says whether the picture behind the finish is still there when the bars have closed.
 export function enter(here:()=>boolean){
  const mine=q;if(!mine?.two){cutTo(()=>{if(here())start()});return}
  mine.two.enter();setTimeout(()=>{if(q===mine&&here())mine.on=true},shuts)
@@ -69,7 +69,7 @@ function start(){
  q.carry=0;q.on=true;q.cut=undefined;held=-1e9;motion.reset()
  lines.begin(d,film,el('hud'),{tag:tr`Replay`,words:!app.cfg.commentary||d.kind==='lost'})
 }
-// One picture. The rails begin to close so early that they are shut on the last one, and then
+// One picture. The bars begin to close so early that they meet on the last one, and then
 // comes what is `next`.
 export function frame(now:number,dt:number,next:()=>void){
  const p=q;if(p?.two){const left=p.two.frame(now,dt);if(left!==undefined&&!p.closing&&left<=before){p.closing=true;cutTo(next)}return}

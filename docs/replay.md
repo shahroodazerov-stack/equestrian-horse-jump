@@ -17,8 +17,6 @@ A replay never changes a ride. It runs the stored ride through the same simulati
 
 The bar with the buttons goes away after 2.8 seconds in which nobody touches anything, and the picture takes its place. Any key, the mouse, the pad or a finger brings it back. The first touch only wakes it.
 
-Between the round and a replay, and before a prize-giving, a fence is built over the picture: six rails in the paint of the show (`--p1` and `--p2`, red and white where nothing is set) slide in from both sides, the picture changes behind them, and they fall out of it. Where something has to be made first they stay closed, and a board (`--board`) says what comes. See `wipe.ts`.
-
 With little motion chosen in the settings there is no wipe, one speed (0.25), one camera beside the fence, no fence after the round, and the bar stays.
 
 ## Which fence decided the round
