@@ -169,8 +169,28 @@ export function tied(b:Body,x0:number,x1:number,y:number,z:number){
  for(let j=0;j<3;j++)for(let i=0;i<n;i++){const m=two[j],g=.92+.12*sin(i*2.1+j);washed(b,grey(g),()=>b.leaf(m,q(i/n,(j+1)/3),q((i+1)/n,(j+1)/3),q((i+1)/n,j/3),q(i/n,j/3),[0,0,1]))}
  for(const [u,v,up] of [[0,0,.12],[1,0,.12],[.62,0,.1]] as number[][]){const p=q(s>0?u:1-u,v);b.pipe(paint('fibre',0xd9d2bd),[p,[p[0]+(u===1?.12:.02)*s,y+up,z]],.008,3)}
 }
-// A coat thrown over a rail: it hangs in folds, one sleeve lower than the other.
+// A face bent like cloth: at(u,v) from 0 to 1 is where it lies, dark(u,v) how far into a fold.
+function cloth(b:Body,m:ReturnType<typeof paint>,n:number,k:number,at:(u:number,v:number)=>P3,dark:(u:number,v:number)=>number){
+ const e=.004,slope=(u:number,v:number):P3=>{const p=at(u-e,v),q=at(u+e,v),r=at(u,v-e),s=at(u,v+e),a=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],c=[s[0]-r[0],s[1]-r[1],s[2]-r[2]],o=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],l=Math.hypot(o[0],o[1],o[2])||1;return [o[0]/l,o[1]/l,o[2]/l]}
+ const p:P3[]=[],q:P3[]=[],h:P3[]=[];for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){const u=i/n,v=j/k,d=dark(u,v);p.push(at(u,v));q.push(slope(u,v));h.push([d,d,d])}
+ for(let j=0;j<k;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,c=a+1,d=c+n+1,f=d-1;b.tri(m,p[a],p[c],p[d],[0,1,0],q[a],q[c],q[d],[h[a],h[c],h[d]]);b.tri(m,p[a],p[d],p[f],[0,1,0],q[a],q[d],q[f],[h[a],h[d],h[f]])}
+}
+// A coat thrown over a rail: gathered where it bends, wider and in deeper folds further down, the hem no straight line,
+// and its sleeves hang lower than the rest. What is narrow is a scarf, with both ends in front of each other.
 export function thrown(b:Body,x:number,y:number,z:number,w:number,c:number,t:number){
- const m=paint('canvas',c),n=10,X=(i:number)=>x-w/2*(1-.12*sin(t*30))+w*i/n+.012*sin(i*2.1+t*7),F=(i:number)=>.022*sin(i*1.9+t*9)+.012*sin(i*.8+t*4),lo=(i:number,k:number)=>y-(.27+.14*t)-.035*sin(i*.75+t*20+k)-.10*max(0,1-abs(i-(t>.5?1.5:n-2))/1.8);for(let i=0;i<n;i++){const s=.86+.24*sin(i*1.9+t*9+1.2)+.08*lot([i,x,t]);washed(b,grey(s),()=>{b.leaf(m,[X(i)+.02*(i-n/2)*t,lo(i,0),z+.045+F(i)],[X(i+1)+.02*(i+1-n/2)*t,lo(i+1,0),z+.045+F(i+1)],[X(i+1),y+.03,z+.03],[X(i),y+.03,z+.03],[0,1,0]);b.leaf(m,[X(i),y+.03,z+.03],[X(i+1),y+.03,z+.03],[X(i+1),y+.028,z-.035],[X(i),y+.028,z-.035],[0,1,0]);b.leaf(m,[X(i),y+.028,z-.035],[X(i+1),y+.028,z-.035],[X(i+1),lo(i+1,2)+.08,z-.05],[X(i),lo(i,2)+.08,z-.05],[0,1,0])})}
+ const m=paint('canvas',c),scarf=w<.26,long=scarf?.40+.24*t:.30+.16*t,back=scarf?.30+.3*lot([x,t,1]):long*.86,r=.034,turn=PI*r
+ // The way over the rail, from the hem in front to that behind: height, depth, and how far down it hangs there.
+ const whole=long+turn+back,over=(v:number):[number,number,number]=>{const s=v*whole;if(s<long)return [y-(long-s),z+r,(long-s)/long];if(s>long+turn)return [y-(s-long-turn),z-r-.004,(s-long-turn)/back];const a=(s-long)/r;return [y+r*sin(a),z+r*Math.cos(a),0]}
+ const fold=(u:number,down:number)=>(sin(u*(scarf?9:15)+t*40)+.55*sin(u*(scarf?17:27)+t*23+down*1.4))*(.25+.75*down)
+ cloth(b,m,scarf?7:16,11,(u,v)=>{
+  const [h,d,down]=over(v),front=v*whole<long+turn/2?1:-1,f=fold(front>0?u:1-u+.37,down),wide=w*(.80+.20*Math.sqrt(down)+.05*sin(t*30)),edge=.045*sin(u*5.1+t*20+front)-.10*max(0,1-abs(u-(t>.5?.10:.88))/.22)*(scarf?0:1)
+  return [x+(u-.5)*wide+.010*sin(u*21+t*7)*down+(t-.5)*.05*down,h+edge*down**3,d+front*(.012+.020*f*down**.7+.016*down*(1-down)*4*.5)]
+ },(u,v)=>{const [,,down]=over(v),front=v*whole<long+turn/2;return (.90+.17*fold(front?u:1-u+.37,down)*.7)*(front?1:.86)*(1-.12*max(0,1-abs(down-.96)/.04))})
+ if(scarf)return
+ // Sleeves, flat and empty, bent a little where an elbow was.
+ for(const s of [-1,1]){const q=lot([s,x,t]);if(q<.22)continue
+  const l=long*(.80+.55*q),X=x+s*w*(.40+.07*q),lean=s*(.05+.05*q),bend=.05*sin(q*20)
+  cloth(b,m,9,6,(u,v)=>{const a=-2*PI*u,e=1-v,wide=.066-.022*e+.004*sin(e*13+q*9),thick=.020+.008*sin(e*9+q*5)+.006*e;return [X+lean*e+bend*sin(e*PI)+wide*Math.cos(a),y+r-.012-l*e+.010*sin(a),z+r+.030+.018*(1-e)*.4+thick*sin(a)*(e<.05?.6:1)]},(u,v)=>(.93+.07*sin(v*17+q*8))*(sin(-2*PI*u)<-.2?.72:1)*(1-.16*max(0,1-abs(v-.05)/.05)))
+ }
 }
 void min

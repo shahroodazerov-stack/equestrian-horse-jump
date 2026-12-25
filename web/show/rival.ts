@@ -15,13 +15,16 @@ export type Rival={
  // be beaten: you, or whoever is in front of him.
  before:number,ends:Score,against:Score&{name:string},
  // You are in front.
- front:boolean}
+ front:boolean,
+ // He is left at `to`, before the finish, because a rail has decided it. `wins` is who has it then,
+ // when it is not you.
+ early?:boolean,wins?:string}
 const rate=120
 const better=(a:Score,b:Score)=>a.faults-b.faults||a.time-b.time
 export function wordsOver(tongue:Tongue,r:Rival,seed:number):Said[]{
  const {against:a,ends}=r,won=better(ends,a)<0,gap=Math.abs(ends.time-a.time),level=ends.faults===a.faults,said:Said[]=[],used=new Set<string>()
  const pick=dice('rival',r.name,r.horse,seed),words={...tongue.rider[pronounOf(r.name)],...tongue.horse(r.sex)}
- const all:Facts={rider:r.name,last:r.name.split(' ').slice(1).join(' ')||r.name,horse:r.horse,time:ends.time,leader:a.name,leadT:a.time,leadClear:!a.faults,front:r.front,close:level?gap<.5:undefined,quicker:level?ends.time<a.time:undefined,clean:!ends.faults&&!r.before,fate:won?r.front?'takes':'passes':r.front?'holds':'behind'}
+ const all:Facts={rider:r.name,last:r.name.split(' ').slice(1).join(' ')||r.name,horse:r.horse,time:ends.time,leader:a.name,leadT:a.time,leadClear:!a.faults,front:r.front,close:level?gap<.5:undefined,quicker:level?ends.time<a.time:undefined,clean:!ends.faults&&!r.before,fate:won?r.front?'takes':'passes':r.front||r.wins?'holds':'behind',across:!r.early}
  // Says one line that fits at this tick and is over by `latest`. Where it ended comes back.
  const say=(f:Partial<Facts>,at:number,latest:number,voice?:Voice):number|undefined=>{
   const facts={...all,...f},fits:{id:string,weight:number,parts:{voice:Voice,text:string,pieces?:string[],long:number}[]}[]=[]
@@ -39,15 +42,17 @@ export function wordsOver(tongue:Tongue,r:Rival,seed:number):Said[]{
   let t=at;for(const [i,p] of one.parts.entries()){said.push({id:one.id+(i?'/'+(i+1):''),voice:p.voice,text:p.text,at:Math.round(t),until:Math.round(t+p.long*rate),group:'rival',on:f.scene==='end'?'after':'open',gate:0,...(p.pieces?{pieces:p.pieces}:{})});t+=(p.long+.25)*rate}
   return t
  }
- const last=r.jumps.at(-1)?.tick??r.to,near=(r.jumps.at(-2)?.tick??r.from)+.7*rate;let free=r.from+.4*rate,faults=r.before
- // Rails first: whatever else there is to say has to fit between them.
+ const last=r.jumps.at(-1)?.tick??r.to,near=r.early?Infinity:(r.jumps.at(-2)?.tick??r.from)+.7*rate;let free=r.from+.4*rate,faults=r.before
+ // Rails first: whatever else there is to say has to fit between them. The one that decides it is
+ // spoken over the change to the other face.
  const rails=r.jumps.filter(j=>j.down).map(j=>{faults+=4;return {at:j.tick+.45*rate,gone:faults>a.faults}}),next=(t:number)=>Math.min(...rails.map(q=>q.at).filter(q=>q>=t),Infinity)
  free=say({scene:'in'},free,Math.min(next(free),near,last-.4*rate))??free
  let told=false
- for(const q of rails){if(q.at<free||told)continue;const t=say({scene:'rail',chance:q.gone?'gone':'open'},q.at,r.to+.3*rate);if(t){free=t;told=q.gone}}
+ for(const q of rails){if(q.at<free||told)continue;const t=say({scene:'rail',chance:q.gone?'gone':'open'},q.at,r.to+(r.early?1.6:.3)*rate);if(t){free=t;told=q.gone}}
  // Whoever is out of it is not raced against the clock any more.
  if(!told&&(level||!ends.faults&&a.faults)){const t=Math.max(free,near);if(t<last-1.2*rate)free=say({scene:'near'},t,Math.min(next(t),last-.3*rate))??free}
- free=say({scene:'end'},Math.max(free,r.to+.35*rate),Infinity,'caller')??Math.max(free,r.to)
- say({scene:'end'},free+.3*rate,Infinity,'expert')
+ const end:Partial<Facts>={scene:'end',...(r.wins&&!won?{leader:r.wins}:{})}
+ free=say(end,Math.max(free,r.to+.35*rate),Infinity,'caller')??Math.max(free,r.to)
+ say(end,free+.3*rate,Infinity,'expert')
  return said.sort((x,y)=>x.at-y.at)
 }
