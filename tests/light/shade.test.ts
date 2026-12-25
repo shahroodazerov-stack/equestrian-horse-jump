@@ -6,7 +6,7 @@ import * as T from 'three'
 import {hours,stops,visit} from '../../content/circuit'
 import {schooling} from '../../content/courses'
 import {eveningSpot,spotOf} from '../../web/light/places'
-import {limits,shadeOf,through} from '../../web/light/shade'
+import {limits,shadeOf,shutRing,through} from '../../web/light/shade'
 import {bankBox,ringOnly} from '../../web/light/nightfall'
 import {crosslight} from '../../web/crosslight'
 
@@ -22,6 +22,9 @@ stops.forEach((stop,i)=>{for(const late of [false,true]){
 assert.ok(n>=30)
 for(const place of Object.keys(through))assert.ok(stops.some(s=>s.place===place),place)
 
+// By day it is left to the distant map, but only where the pair stays inside the rail.
+const show=visit(schooling,stops.findIndex(s=>s.place==='athens'),0,false)
+assert.deepEqual([show,{...show,home:true as const},{...show,land:'x'},{...show,mode:2},{...show,mode:1}].map(shutRing),[true,false,false,false,false])
 // A stand outside the ring throws no shadow into it at night, a fence does.
 const sc=new T.Scene(),box=(x:number,y:number,h:number)=>{const m=new T.Mesh(new T.BoxGeometry(3,h,3));m.position.set(x,y,0);m.castShadow=true;sc.add(m);return m}
 const fence=box(10,.8,1.6),stand=box(60,6,12),bridge=box(0,14,2)
