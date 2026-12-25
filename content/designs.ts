@@ -2,6 +2,7 @@
 import type {Design,Fence} from './drawn'
 const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,style,...more})
 const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
+const water=(more:Partial<Fence>={}):Fence=>({drop:0,l:2.75,style:6,water:true,...more})
 export const designs:Record<number,Design[]>={5:[
  {id:'masters105',question:'Four quiet strides to the double, six or five on the curve to 7. The treble comes last of the hard ones, when he is tired.',name:'Crystal Cup',lines:[
   // A kind start: an oxer that invites, then five even strides.
@@ -87,7 +88,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,0),ox(5,1,4,{strides:4})],
   [up(1,6)],
   [ox(3,1.04,2)]]},
- {id:'gp108m',question:'Curves on both hands. Six quiet strides are always better than five hurried ones.',name:'Palexpo Masters',lines:[
+ {id:'gp108m',question:'Curves on both hands. Six quiet strides are always better than five hurried ones.',name:'Palexpo Masters',home:12,lines:[
   [up(12,3)],
   [ox(8,.95,2),up(5,2,{strides:6})],
   [ox(5,1,0)],[up(4,4,{bend:6})],
@@ -95,7 +96,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(1,1.08,1),up(1,1,{strides:5})],
   [ox(10,.95,6,{part:1}),up(12,6,{strides:1,part:2,more:.35})],
   [up(3,3)],[ox(1,1.08,4,{bend:5})]]},
- {id:'challenge108',question:'Sixteen jumps with hardly a rest. The treble stands at the end, so the horse has to be fresh there.',name:'Lac Léman',home:11,lines:[
+ {id:'challenge108',question:'Sixteen jumps with hardly a rest. The treble stands at the end, so the horse has to be fresh there.',name:'Lac Léman',home:9,lines:[
   [ox(12,.95,6),up(8,6,{strides:5})],
   [up(3,3)],[ox(5,1,1,{bend:6})],
   [ox(10,.95,2,{part:1}),up(12,2,{strides:1,part:2})],
@@ -104,7 +105,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,5)],[ox(3,1.04,3,{bend:5})],
   [up(10,1,{part:1}),up(14,1,{strides:1,part:2}),ox(16,.9,1,{strides:2,part:3})],
   [ox(1,1.1,2)]]},
- {id:'masters108s',question:'Kind distances. Sit still on the six strides from 2 to 3, and look early for 7.',name:'Alpine Medal',home:11,lines:[
+ {id:'masters108s',question:'Kind distances. Sit still on the six strides from 2 to 3, and look early for 7.',name:'Alpine Medal',home:9,lines:[
   [ox(14,.9,4)],
   [up(8,2),ox(7,.95,2,{strides:6})],
   [up(5,5)],[ox(5,1,1,{bend:6})],
@@ -125,6 +126,60 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,0)],
   [ox(4,1.04,4)]]}
 ],1:[
+ // The meadow of the Soers: grass, room and open water. The only ring where a horse has to
+ // gallop first, and the question is how quickly he comes back from it.
+ {id:'masters101',question:'Gallop to the water at 5, then bring him back: six strides later stands an upright. The treble waits at 11.',name:'Soers Grand Medal',lines:[
+  [ox(20,.85,1)],
+  // Six forward strides, as the meadow invites him to.
+  [up(6,2),ox(5,1,5,{strides:6})],
+  // Planks, alone. Whoever still gallops has them down.
+  [up(3,5)],
+  // Open water, and then the careful fence. Everybody rides for the first, few remember the second.
+  [water(),up(4,4,{strides:6})],
+  [up(8,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
+  [ox(0,1.1,6)],
+  // Five that ask for a longer stride, off the widest fence of the course.
+  [up(3,1),ox(3,1.04,0,{strides:5,more:.35})],
+  [ox(11,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.15}),ox(9,.95,3,{strides:2,part:3})],
+  // Home on a curve towards the stand.
+  [up(0,4)],[ox(1,1.08,6,{bend:6})]]},
+ {id:'gp101s',question:'A gallop on every line and a short turn after it. The clock runs on the grass, and it is lost in the corners.',name:'Kaiser sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(5,1,5,{strides:6})],
+  [up(3,4)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(4,1.04,0),up(3,3,{strides:5})],
+  [ox(3,1.04,6)]]},
+ {id:'gp101m',question:'Seven strides from 2 to 3 and six on the curve to 6. Let him go, but keep him together for the double at 10.',name:'Emperor’s Trophy',lines:[
+  [up(12,2)],
+  [ox(8,.95,5),up(4,1,{strides:7})],
+  [up(8,3,{part:1}),ox(11,.95,3,{strides:1,part:2})],
+  [ox(4,1.04,0)],[up(3,6,{bend:6})],
+  [water()],
+  [up(2,4),ox(3,1.04,1,{strides:4})],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:2,part:2})],
+  [up(1,5),ox(2,1.04,3,{strides:5})],
+  [up(0,0)]]},
+ {id:'challenge101',question:'The longest course of the year. Water at 6, three combinations, and an oxer at the end that wants a horse with something left.',name:'Kaiserpark Run',home:11,lines:[
+  [up(12,0),ox(8,1,3,{strides:6})],
+  [up(8,5,{part:1}),ox(10,1,5,{strides:2,part:2})],
+  [up(3,1)],[ox(4,1.04,4,{bend:6})],
+  [water()],
+  [up(9,6,{part:1}),up(10,6,{strides:1,part:2}),ox(10,.95,6,{strides:2,part:3})],
+  [up(2,2),ox(2,1.04,0,{strides:5})],
+  [ox(1,1.1,1)],
+  [up(8,3,{part:1}),ox(11,1,3,{strides:1,part:2})],
+  [up(2,5),up(1,4,{strides:4,more:-.3})],
+  [ox(1,1.1,6)]]},
+ // Sunday: no water. Even distances with room round every turn.
+ {id:'masters101s',question:'Room everywhere, and every distance is even. Find a canter in the first line and keep it to the last.',name:'Soers Grand Medal',lines:[
+  [up(14,3)],
+  [ox(8,.95,1),up(5,4,{strides:6})],
+  [up(6,0)],[ox(5,1,5,{bend:6})],
+  [up(10,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [up(3,1),ox(4,1.04,4,{strides:5})],
+  [up(2,6)],
+  [ox(3,1.04,3)]]},
  // Grass and room: the only one with a gallop, six strides on a line, before it asks for a turn.
  {id:'dash101',question:'Gallop the long line, then sit up. There is a way inside to 5 and one to the last.',name:'Soers dash',mode:3,lines:[
   [ox(12,.95,1)],

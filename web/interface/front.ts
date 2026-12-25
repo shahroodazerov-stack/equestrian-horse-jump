@@ -3,7 +3,7 @@
 // or the living barn. The picture belongs to the line on which the board
 // stands. A new player sees the name of the game and one line.
 import {stops} from '../../content/circuit'
-import {landOf,trails} from '../../content/country'
+import {byEase,landOf,trails} from '../../content/country'
 import {intro,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {entrant,entryName,ordinal,teamFlag,titleOf} from '../app/format'
@@ -60,7 +60,7 @@ function now():Line{
 const at=(c?:Course)=>c?.land?'land-'+c.land:c?.circuit?String(c.circuit.site):c?.mode===1?'dressage':''
 // Large: what one rides. Small: everything else.
 function lines():[Line[],Line[]]{
- const wild=landOf(trails[Math.max(0,app.wild)])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
+ const wild=landOf(trails[app.wild<0?byEase[0]:app.wild])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
  const day=nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
  // The place that is named is the place one sees.
  const c=quickCourse(),next=now(),site=['first-night','night-off','night-home'].includes(next.act)?5:next.act==='first-class'?9:next.act==='ride'?c.circuit?.site:undefined,reel=filmOf(site),ride:Line={...next,...(reel?{film:reel}:{pic:at(c)||String(site)})}

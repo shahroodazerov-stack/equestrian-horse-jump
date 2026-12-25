@@ -96,6 +96,7 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
  })
  console.log(name.padEnd(10),Object.entries(worst).map(([k,v])=>k+' '+v.toFixed(2)).join(', '))
  // The outline of a horse breathes by a twelfth within a stride of canter, so a twentieth is no difference.
+ // The first fence is 12 cm lower than the highest, over that one he grows a little less.
  // Since the rider stands in his irons between the fences he is a twentieth taller in the last stride, and
  // folds in the first of the landing: for a tenth of a second the pair is a tenth lower, whatever the lens does.
  assert(worst.near>.91&&worst.off>.95&&worst.land>.95&&worst.later>.89&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
