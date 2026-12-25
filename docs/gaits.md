@@ -456,6 +456,8 @@ Slope, drop, water and ditch are read from the course and its terrain, so nothin
 - **Breath.** What a round costs was seen at the walk only. In the last third of it he fills himself deeper with every stride, and behind the finish the flank goes 75 times a minute, 2.4 cm to each side.
 - By eye, from photographs.
 
+**What a round costs him** (`wears` in `web/horse/ring-form.ts`, `tests/gait/worn.test.ts`, from riding 26 on). A Grand Prix takes four tenths of his strength (1.00 at the first fence, .61 at the last), and he cantered to both in the same way. Now the neck is 6° lower at the end and the nose ahead of it, the feet come up less, the croup rolls and the ears go out to the sides. How far the croup goes up and down stays as it was. At the walk behind the finish he breathes 75 times a minute, and from behind, where the player is, his flanks are the edge of a wide belly that nobody sees go. There the croup rises and falls by 3 cm with every breath and the dock lifts with it (`ridden` in `web/horse/life.ts`). By eye.
+
 **He steps his feet together** (`web/horse/feet-square.ts`, `tests/gait/square.test.ts`), from riding 26 on, not in the dressage court. The core leaves all four feet where he stopped. After a no out of the canter that was 35 and 42 cm behind the middle of him and 90 and 100 cm in front of it, and he stood like that, braced and crouched, until the rider rode on.
 
 - A second and a half after the last hoof has stopped he takes one foot after the other to where it carries him: a forefoot, the hind foot across from it, the other two. Only feet that have more than 12 cm to go, .6 s for each. The weight goes over the other three first.
