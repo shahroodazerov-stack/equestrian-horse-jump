@@ -10,6 +10,7 @@ import {blades,hull,limb,log,mix3,put,stone,tone,turned} from './place-kit'
 import {lantern} from './places-far'
 import {placeProp} from './props'
 import {wayOf} from './progress'
+import {bedOf,inStream} from './streams'
 import {creekAt,creekTop,grownOf,hides,roomsOf,sightsOf,type Room} from './rooms'
 
 type Q=()=>number
@@ -103,7 +104,7 @@ export function raiseThings(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:n
  }
  for(const [i,m] of (o.gates??[]).entries())torii(k,way,r,m,i,low)
  for(const [what,hand,off,a=o.from,b=o.to] of o.line??[]){if(what==='hedge'||what==='dry')continue;for(const side of hand?[hand]:[-1,1])lineOf_(k,r,way,what,side,off,a,b,clear,seen,q,low,no,o)}
- if(o.creek)creek(root,r,o,no,clock,low)
+ if(o.creek?.steps)bedOf(root,r,o,low);else if(o.creek)creek(root,r,o,no,clock,low)
  if(!k.p.length)return
  const g=k.geometry();g.computeBoundingSphere();const e=new T.Mesh(g,houseMaterial(0));e.name='Things beside the way '+no;e.castShadow=e.receiveShadow=true;e.userData.far=low?130:260;root.add(e)
 }
@@ -131,7 +132,7 @@ function lineOf_(k:Kit,r:Relief,way:ReturnType<typeof wayOf>,what:string,side:nu
  else for(let m=a;m<b;m+=low?1.5:.5){if(o.creek){const [c,h]=creekAt(o,m);off=c-h-.35}const thick=smooth(.42,.62,noise(m*.12+no,side*3));if(thick<=0)continue;for(let c=0,n=low?1:2;c<n;c++){const e=at(m+.4*q(),.8*(q()-.5));if(!e)continue;for(let i=0,many=Math.round((low?6:12)*thick);i<many;i++){const h=(.65+.65*q())*(.6+.4*thick),b=q()*6.283,l=h*(.10+.30*q()),w=.008+.007*q(),x=e[0]+.5*(q()-.5),z=e[2]+.5*(q()-.5),y=e[1]-.06,X=x+l*Math.cos(b),Z=z+l*Math.sin(b),s=[-w*Math.sin(b),w*Math.cos(b)],t=mix3([.10,.17,.040],[.30,.25,.10],q()*q());k.tri([x-s[0],y,z-s[1]],[x+s[0],y,z+s[1]],[X,y+h,Z],L.plain,t,[0,0],[0,0],[0,0],.6+.7*q());if(q()<.22)k.beam([X-l*.12*Math.cos(b),y+h*.86,Z-l*.12*Math.sin(b)],[X,y+h*1.02,Z],.020,L.plain,[.13,.075,.035])}}}
 }
 // Nobody of the public stands in the water that a room has brought here.
-export function dryFeet(r:Relief){const way=wayOf(r),wet=roomsOf(r.c).filter(o=>o.creek);if(wet.length)for(let i=roster.length-1;i>=0;i--){const p=roster[i],m=way.nearest(p.x,-p.z);if(wet.some(o=>m>o.from-2&&m<o.to+2)&&(drowned(r,p.x,-p.z)||drowned(r,p.x+1.2,-p.z)||drowned(r,p.x-1.2,-p.z)))roster.splice(i,1)}}
+export function dryFeet(r:Relief){const way=wayOf(r),wet=roomsOf(r.c).filter(o=>o.creek||o.pond);if(wet.length)for(let i=roster.length-1;i>=0;i--){const p=roster[i],m=way.nearest(p.x,-p.z);if(wet.some(o=>m>o.from-2&&m<o.to+2)&&inStream(r,p.x,-p.z,1.4))roster.splice(i,1)}}
 // The water of a creek or a burn, and the stones in its bed.
 function creek(root:T.Object3D,r:Relief,o:Room,no:number,clock:T.IUniform<number>,low:boolean){
  const way=wayOf(r),c=o.creek!,p:[number,number,number]=[0,0,0],pos:number[]=[],uv:number[]=[],index:number[]=[],sea=r.c.land==='shore',q=rand(700+no),cols=6;let j=0,run=0

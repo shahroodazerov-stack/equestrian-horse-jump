@@ -12,6 +12,8 @@ import {breath,setWind,windShader} from './nature/wind'
 import {waterSheets,waveShader} from './nature/waves'
 import {surfShader} from './nature/strand'
 import {breaker} from './nature/breaker'
+import {streams} from './nature/streams'
+import {lowMist} from './nature/gneiss'
 import {mirrorShader,pairMirror} from './nature/mirror'
 import {liveFlow,liveLevel,liveShader} from './nature/living-water'
 import {cell,cells} from './physics/water'
@@ -207,6 +209,8 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  }
  // Where the pair can be mirrored: over water, and on sand that the sea has wetted.
  m.userData.level=(x:number,z:number)=>{if(sea)return -z>l.strand!-34&&r.height(x,-z)<tide+1?Math.max(tide,r.height(x,-z)):undefined;const w=waterAt(r.c,x,-z);return w!==undefined&&r.height(x,-z)<w+.6?w:undefined}
+ streams(sc,root,r,{key,fill,sun,clock,low})
+ lowMist(root,r,fog?.color??new T.Color(.6,.7,.8),sun,key,clock,low)
  void step
  return m
 }

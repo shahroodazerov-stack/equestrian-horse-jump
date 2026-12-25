@@ -7,6 +7,7 @@ import {riverOf} from '../../content/country'
 import type {Relief} from '../wild-relief'
 import {wayOf} from './progress'
 import {breadthOf,placeProp} from './props'
+import {perchesOn} from './gneiss'
 
 type Thing='boulder'|'fallen'|'stump'|'pine'
 // Metres along the course, metres from its middle (to the right of the rider when above zero), kind, size, turn, how
@@ -22,10 +23,12 @@ const seen:Partial<Record<string,readonly (readonly [number,number,Thing,number,
 }
 // Where a hawk sits until he is too near: on which of them, counted in the list above.
 const perched:Partial<Record<string,readonly number[]>>={alps:[6,21]}
-export type Perch={x:number,v:number,y:number}
+// `more`: those who sit near by and leave with the first.
+export type Perch={x:number,v:number,y:number,more?:readonly {x:number,v:number,y:number}[]}
 export type Pine={kind:'pine',x:number,v:number,h:number,name:string}
 export function wayside(root:T.Object3D,r:Relief,low:boolean):{pines:Pine[],perches:Perch[]}{
- const pines:Pine[]=[],perches:Perch[]=[],own=seen[r.c.land!],{f,r:river,l}=riverOf(r.c)!;if(!own||l.strand!==undefined)return {pines,perches}
+ const pines:Pine[]=[],perches:Perch[]=[],own_=perchesOn(r,low?4:8);if(own_.length)perches.push({...own_[0],more:own_.slice(1)})
+ const own=seen[r.c.land!],{f,r:river,l}=riverOf(r.c)!;if(!own||l.strand!==undefined)return {pines,perches}
  const way=wayOf(r),p:[number,number,number]=[0,0,0],whole=way.metres[way.metres.length-1],jumps=r.c.g.filter(g=>g.k),q=rand(l.seed*3571)
  const list=[...own]
  // The rest of the course by the same measure, every thirty to sixty metres.

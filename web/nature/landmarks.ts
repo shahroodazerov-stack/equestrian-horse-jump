@@ -19,6 +19,7 @@ import * as Q from './low-wings'
 import {greats} from './great-fences'
 import {ashore,bank,dry} from './ashore'
 import {breadthOf,placeProp} from './props'
+import {inStream,streamy} from './streams'
 
 // The flags stand .30 outside the judged width. Wings begin there.
 export const gap=.30
@@ -170,9 +171,9 @@ function frame(all:Kit,r:Relief,g:Gate,low:boolean){
 // Who is there: a judge on a chair under an umbrella with a table for the
 // clipboard, a photographer beyond the landing, a couple with a rug on the grass.
 function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:number)=>readonly [number,number],add:(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,more?:{up?:number,tip?:number,size?:number})=>void){
- const {c}=r,side=g.num%2?1:-1,edge=g.w/2+gap,from=roster.length,pair=pairOf(c,g)
+ const {c}=r,brook=streamy(r),side=g.num%2?1:-1,edge=g.w/2+gap,from=roster.length,pair=pairOf(c,g)
  // Room to stand: dry to the soles and a step and a half further, off the ride, and not among what has been built there.
- const clear=(x:number,z:number,room=bank)=>{const [X,Z]=world(x,z);return r.near(X,-Z)>5.2&&(Math.abs(z)>4.4||Math.abs(x)>edge+(pair[x<0?0:1]==='G'?13:9))&&dry(r,X,-Z,room)}
+ const clear=(x:number,z:number,room=bank)=>{const [X,Z]=world(x,z);return r.near(X,-Z)>5.2&&(Math.abs(z)>4.4||Math.abs(x)>edge+(pair[x<0?0:1]==='G'?13:9))&&dry(r,X,-Z,room)&&!(brook&&inStream(r,X,-Z,room+.6))}
  const alone=(x:number,z:number,d:number)=>{const [X,Z]=world(x,z);return roster.slice(from).every(p=>Math.hypot(p.x-X,p.z-Z)>d)}
  const face=(X:number,Z:number)=>Math.atan2(g.p[0]-X,-g.p[1]-Z)
  const stand=(x:number,z:number,who:number,more={})=>{const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}

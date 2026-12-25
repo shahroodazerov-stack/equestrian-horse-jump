@@ -13,6 +13,7 @@ import {nearRows,plainShade} from '../cells'
 import {wayOf} from './progress'
 import {roots} from './roots'
 import {raiseThings} from './rooms-things'
+import {raiseSites} from './sites'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
 // Per land: the soil of a bank, what lies on top of it, and its hanging grass, in linear light.
@@ -42,6 +43,7 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
   for(const [what,hand,off,a,b] of o.line??[])if(what==='dry')dryWall(root,r,{...o,from:a??o.from,to:b??o.to,...(hand?{sides:[hand]}:{})},i,clear,low,off)
  })
  if(g.culms.length)bamboo(root,g.culms,clock,low)
+ raiseSites(root,r,clock,low)
 }
 // The side of a sunken way as rain, hooves and winters leave it: loose earth at the foot, a steep face with roots and
 // stones, and on top the turf that no longer has any ground under its edge.

@@ -64,7 +64,7 @@ export const passages:Record<string,readonly Room[]>={
  ],
  heather:[
   near('Before the birches',528,656,{lone:[[548,6.9,'birch1',13,.95],[578,-7.0,'pine3',16,1]],line:[['dry',1,5.9,556,604]],way:3.5}),
-  near('March dyke',98,214,{lone:[[142,6.8,'birch2',10,1]],line:[['dry',-1,5.9,108,170]],way:3.5}),
+  near('March dyke',168,214,{line:[['dry',-1,6.1,170,196]],way:3.4}),
   near('Dyke with a gate',286,398,{lone:[[322,-6.8,'birch1',13,.95]],line:[['dry',1,5.9,296,340],['dry',1,5.9,346,376]],things:[['gate',343,6.0]],way:3.3}),
   near('Peats',404,526,{lone:[[438,7.0,'pine4',13,1.05]],line:[['posts',-1,5.8,412,470]],things:[['peats',494,-6.8],['peats',501,-7.1,.3,.85]],way:3.8}),
   near('Above the glen',792,980,{lone:[[812,-6.8,'birch2',10,1],[892,7.0,'pine3',16,1],[962,-7.0,'birch1',13,.95]],line:[['dry',-1,5.9,872,940],['posts',1,5.8,914,972]],things:[['peats',846,6.9]],way:3.3}),

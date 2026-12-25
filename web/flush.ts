@@ -5,6 +5,7 @@ import {shadeFirst} from './cells'
 import {rand} from './mesh'
 import {riverOf} from '../content/country'
 import type {Relief} from './wild-relief'
+import type {Perch} from './nature/wayside'
 
 type C=[number,number,number]
 // Back, belly, head, bill and legs, wing tip, throat band.
@@ -16,6 +17,8 @@ const kinds={
  egret:{span:1.12,neck:.42,leg:.44,plump:.72,bill:.15,beat:14,speed:7,coat:[[.72,.72,.69],[.74,.74,.71],[.74,.74,.71],[.045,.040,.030],[.72,.72,.69],[.74,.74,.71]]},
  grouse:{span:.62,neck:.12,leg:.05,plump:1.62,bill:.045,beat:46,speed:15,coat:[[.115,.042,.022],[.095,.040,.024],[.105,.036,.020],[.04,.035,.03],[.050,.030,.022],[.110,.040,.022]]},
  rook:{span:.94,neck:.12,leg:.11,plump:1.0,bill:.12,beat:18,speed:9,coat:[[.012,.012,.017],[.012,.012,.015],[.012,.012,.018],[.16,.15,.14],[.010,.010,.013],[.012,.012,.016]]},
+ // Ravens on the standing stones.
+ raven:{span:1.30,neck:.115,leg:.095,plump:1.08,bill:.105,beat:12.5,speed:8.2,coat:[[.013,.013,.019],[.011,.011,.015],[.013,.013,.020],[.020,.019,.020],[.010,.010,.014],[.013,.013,.018]]},
  parakeet:{span:.50,neck:.10,leg:.05,plump:1.0,bill:.055,beat:34,speed:13,coat:[[.035,.240,.035],[.110,.330,.055],[.060,.300,.050],[.42,.36,.25],[.020,.080,.190],[.300,.330,.040]]},
  starling:{span:.40,neck:.09,leg:.09,plump:1.14,bill:.095,beat:42,speed:13,coat:[[.030,.028,.032],[.028,.025,.027],[.024,.024,.032],[.36,.27,.06],[.040,.032,.026],[.028,.028,.036]]},
  hawk:{span:1.28,neck:.055,leg:.05,plump:1.10,bill:.030,beat:13,speed:8.5,coat:[[.125,.072,.040],[.44,.36,.26],[.115,.068,.040],[.42,.31,.05],[.060,.040,.028],[.34,.25,.16]]}
@@ -28,7 +31,7 @@ const rests:Partial<Record<string,Rest[]>>={
  autumn:[{kind:'mallard',n:9,groups:2,on:'water',alarm:30},{kind:'rook',n:11,groups:5,on:'grass',alarm:26}],
  blossom:[{kind:'egret',n:4,groups:2,on:'water',alarm:32},{kind:'starling',n:15,groups:5,on:'grass',alarm:19}],
  lavender:[{kind:'mallard',n:7,groups:2,on:'water',alarm:29},{kind:'starling',n:18,groups:6,on:'grass',alarm:20}],
- heather:[{kind:'grouse',n:7,groups:6,on:'grass',alarm:17},{kind:'mallard',n:7,groups:2,on:'water',alarm:29}],
+ heather:[{kind:'raven',n:8,groups:1,on:'perch',alarm:30},{kind:'grouse',n:7,groups:6,on:'grass',alarm:17},{kind:'mallard',n:7,groups:2,on:'water',alarm:29}],
  bluegrass:[{kind:'goose',n:10,groups:3,on:'grass',alarm:27},{kind:'mallard',n:8,groups:2,on:'water',alarm:30},{kind:'starling',n:16,groups:4,on:'grass',alarm:19}]
 }
 // Unit wingspan, facing +x, centred on the breast. Wings lie folded or spread.
@@ -58,7 +61,7 @@ function shape(b:Bird){
 }
 // Metres round the middle of a flock on the ground.
 const rest=8.5
-export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,keep:readonly {x:number,v:number,r:number}[],perches:readonly {x:number,v:number,y:number}[]=[]){
+export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,keep:readonly {x:number,v:number,r:number}[],perches:readonly Perch[]=[]){
  const {c}=r,own=rests[c.land!]??[],{f,r:river,l}=riverOf(c)!,q=rand(60013),R=c.route,flocks:{x:number,v:number,alarm:number,left:number,mesh:T.Mesh,first:number,n:number,away:number,pace:number}[]=[]
  for(const kind of new Set(own.map(o=>o.kind))){
   const b:Bird=kinds[kind],spot:number[]=[],fly:number[]=[],groups=own.filter(o=>o.kind===kind),mine:typeof flocks=[]
@@ -71,12 +74,12 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
     const [s,t]=f.local(x,v);if(o.on==='grass'&&Math.abs(t-river.centre(s))<river.wide(s)+4)continue;place=[x,v]
    }
    if(!place)continue
-   const n=low?Math.ceil(o.n*.6):o.n,first=spot.length/4,[X,V]=place,at=r.near(X,V)
+   const seats=perch?[perch,...perch.more??[]]:[],n=perch?seats.length:low?Math.ceil(o.n*.6):o.n,first=spot.length/4,[X,V]=place,at=r.near(X,V)
    let k=0,d=1e9;for(let i=0;i<R.length;i+=2){const e=Math.hypot(R[i][0]-X,R[i][1]-V);if(e<d){d=e;k=i}}const a=R[Math.max(0,k-3)],z=R[Math.min(R.length-1,k+3)],away=Math.atan2(z[0]-a[0],z[1]-a[1])+((X-R[k][0])*(z[1]-a[1])-(V-R[k][1])*(z[0]-a[0])>0?1:-1)*.62;void at
    const face=q()*6.283,wide=o.on==='strand'?6.5:o.kind==='goose'?3.6:o.on==='water'?3.2:2.6
    for(let i=0;i<n;i++){
-    let x=X,v=V;if(!perch)for(let j=0;j<20;j++){const w=q()*6.283,e=wide*Math.sqrt(q());x=X+e*Math.cos(w);v=V+e*Math.sin(w);let free=true;for(let m=first;m<spot.length/4;m++)if(Math.hypot(spot[4*m]-x,spot[4*m+2]+v)<b.span*.42)free=false;if(free)break}
-    const y=perch?perch.y+(b.leg+.055)*b.span:o.on==='water'?river.level(f.local(x,v)[0])-.015*b.span:Math.max(r.height(x,v),o.on==='strand'?-.16:-9)+(b.leg+.055)*b.span
+    let x=seats[i]?.x??X,v=seats[i]?.v??V;if(!perch)for(let j=0;j<20;j++){const w=q()*6.283,e=wide*Math.sqrt(q());x=X+e*Math.cos(w);v=V+e*Math.sin(w);let free=true;for(let m=first;m<spot.length/4;m++)if(Math.hypot(spot[4*m]-x,spot[4*m+2]+v)<b.span*.42)free=false;if(free)break}
+    const y=perch?seats[i].y+(b.leg+.055)*b.span:o.on==='water'?river.level(f.local(x,v)[0])-.015*b.span:Math.max(r.height(x,v),o.on==='strand'?-.16:-9)+(b.leg+.055)*b.span
     spot.push(x,y,-v,face+(q()-.5)*2.6);fly.push(away+(q()-.5)*.5,q(),b.span*(.92+.16*q()),1e9)
    }
    mine.push({x:X,v:V,alarm:o.alarm,left:Infinity,mesh:undefined as unknown as T.Mesh,first,n,away,pace:0})
@@ -118,7 +121,7 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
   for(const m of mine){
    const g=new T.InstancedBufferGeometry();for(const [k,a] of Object.entries(body.attributes))g.setAttribute(k,a);g.setIndex(body.index)
    g.setAttribute('spot',new T.InstancedBufferAttribute(new Float32Array(spot.slice(4*m.first,4*(m.first+m.n))),4));const go=new T.InstancedBufferAttribute(new Float32Array(fly.slice(4*m.first,4*(m.first+m.n))),4);go.setUsage(T.DynamicDrawUsage);g.setAttribute('go',go);g.instanceCount=m.n
-   g.boundingSphere=new T.Sphere(new T.Vector3(m.x,spot[4*m.first+1]+.5,-m.v),rest);m.pace=b.speed
+   g.boundingSphere=new T.Sphere(new T.Vector3(m.x,spot[4*m.first+1]+.5,-m.v),perches.some(p=>p.more&&p.x===m.x&&p.v===m.v)?22:rest);m.pace=b.speed
    const o=new T.Mesh(g,mat);o.name='Resting '+kind;o.castShadow=o.receiveShadow=true;o.customDepthMaterial=shade;o.userData.far=90+190*b.span;root.add(o);shadeFirst(o);m.mesh=o
   }
   flocks.push(...mine)
@@ -135,7 +138,7 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
   for(const o of flocks){
   let left=o.left;if(t<left)left=Infinity;if(left===Infinity&&(Math.hypot(o.x-px,o.v-pv)<o.alarm*(.35+.65*Math.min(1,s[4]/7))))left=t
   // In the air the ball grows with them. After a quarter of a minute they are gone.
-  const g=o.mesh.geometry as T.InstancedBufferGeometry,up=left===Infinity?0:(t-left)/120;g.boundingSphere!.radius=rest+1.6*o.pace*Math.min(up,16);g.instanceCount=up>16?0:o.n
+  const g=o.mesh.geometry as T.InstancedBufferGeometry,up=left===Infinity?0:(t-left)/120;g.boundingSphere!.radius=(o.n>1&&o.mesh.name.endsWith('raven')?22:rest)+1.6*o.pace*Math.min(up,16);g.instanceCount=up>16?0:o.n
   if(left===o.left)continue;o.left=left;const a=g.getAttribute('go') as T.InstancedBufferAttribute;for(let i=0;i<o.n;i++)a.setW(i,left===Infinity?1e9:left/120);a.needsUpdate=true
  }}
 }
