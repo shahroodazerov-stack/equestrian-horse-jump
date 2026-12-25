@@ -12,7 +12,6 @@ import {Run} from '../../web/run'
 import {schooling} from '../../content/courses'
 import {blank,type Mood} from '../../web/horse/reactions'
 import {feel,gape,slackFace} from '../../web/horse/face-skin'
-import {threaded} from '../../web/horse/worn'
 import {builds,wear} from '../../web/horse/build'
 
 const root=new T.Group(),skin=new T.Object3D();root.add(new T.Group().add(skin))
