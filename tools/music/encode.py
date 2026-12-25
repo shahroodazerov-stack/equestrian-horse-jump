@@ -33,7 +33,7 @@ if __name__ == '__main__':
         if name == 'menu': os.remove(src)
     src = os.path.join(out, 'freestyle.wav')
     if os.path.exists(src):
-        # Ten stretches, each with a little of its neighbours, for web/music/freestyle.ts.
+        # The parts, each with a little of its neighbours, for web/music/freestyle.ts.
         x, r = sf.read(src, always_2d=True); check('freestyle', x, r); f = TIMES['freestyle']; m = int(f['margin'] * r); cut = [round(b * 4 * f['beat'] * r) for b in f['starts']] + [len(x)]
         code(src, os.path.join(listen, 'freestyle.mp3'), 256, '-metadata', 'title=Showjumper: freestyle')
         x = np.concatenate([np.zeros((m, x.shape[1])), x, np.zeros((m, x.shape[1]))]); folder = os.path.join(game, '../freestyle'); os.makedirs(folder, exist_ok=True); size = 0

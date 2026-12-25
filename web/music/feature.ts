@@ -10,11 +10,13 @@ import {helpNow} from '../interface/aids'
 import {ownBody} from '../ride/core'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
+import {figure} from './figures'
 import {arrival,hymn as whole,opening,prize,round,rounds} from './pieces'
 
 const inClass=()=>(app.course.mode===0||app.course.mode===3)&&!!(app.course.entry||app.course.circuit)&&app.lessonAt<0&&!app.rehearsal
 // A small show has a clarinet and plucked strings, a big one the horns.
 const wanted=()=>placeOf(app.course).size<.62?'opening-small':'opening'
+app.audio.figure=()=>figure(app.run?.judge,app.run?.s)
 let watching=false,started=false
 // From the first picture of the opening to its last. A rider who does not want to wait
 // takes the reins, and the music is gone in half a second.

@@ -1,6 +1,6 @@
 import {reflections} from './reflections'
 import {competitionBell} from './bell'
-import {Freestyle} from './music/freestyle'
+import {Freestyle,type Figure} from './music/freestyle'
 import {Programme} from './music/programme'
 import {Course} from '../content/courses'
 import {atHome} from '../content/home'
@@ -88,6 +88,8 @@ export class ArenaAudio{
  // The game's own music, see web/music.
  songs?:Programme
  free?:Freestyle
+ // Which part of the freestyle he rides, and how long it still takes him.
+ figure:()=>Figure=()=>({part:0,left:Infinity})
 
  private nature?:Nature
  // Where the big moment of a course across the country is, from the picture of it.
@@ -505,16 +507,17 @@ export class ArenaAudio{
   if(freestyle&&s){
    const music=s[26]/.625
    const latency=this.advance()
-   if(this.free?.ride(s[26]+latency)){this.barBeat=-1;return}
+   if(this.free?.ride(s[26]+latency,this.figure())){this.barBeat=-1;return}
    if(this.barBeat>music+1||this.barBeat<music-1.3)this.barBeat=Math.floor(music)-1
    while(this.barBeat+1<=music+(.19+latency)/.625){
     this.barBeat++
-    measure(this.barBeat,this.note.bind(this),Math.max(0,(this.barBeat-music)*.625-latency))
+    measure(this.barBeat,this.note.bind(this),Math.max(0,(this.barBeat-music)*.625-latency),this.figure().part)
    }
    return
   }
   this.barBeat=-1;this.free?.leave()
-  if(!home||this.songs?.menu())return
+  // The last chord of a freestyle rings over the page with the marks.
+  if(!home||this.free?.playing!==undefined||this.songs?.menu())return
   const beat=Math.floor(now/.83333)
   if(beat===this.beat)return
   this.beat=beat
