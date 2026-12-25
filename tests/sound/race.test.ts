@@ -19,6 +19,8 @@ const towns=Array.from(stops.keys()).filter(n=>dash(n)&&worldOf(at(n))?.events);
 for(const n of towns){
  const heard=Array.from({length:12},(_,turn)=>eventsOf(at(n),0,42,turn)),when=new Set(heard.map(l=>l[0]?.at.toFixed(1)))
  assert.ok(heard.filter(l=>l.length).length>=9,`${stops[n].city}: silent in ${heard.filter(l=>!l.length).length} of 12 rounds`);assert.ok(when.size>5,`${stops[n].city}: always at the same moment`);assert.ok(heard.every(l=>l.length<=4),stops[n].city)
+ // Asked piece by piece, as the game does, it is the same.
+ for(const turn of [0,3])assert.deepEqual(Array.from({length:84},(_,i)=>eventsOf(at(n),i/2,(i+1)/2,turn)).flat(),eventsOf(at(n),0,42,turn),stops[n].city)
  // A round of its class has the pace it had, and is the same whenever it is heard.
  const long=coursesAt(n)[0];assert.deepEqual(eventsOf(long,0,90,1),eventsOf(long,0,90,5))
 }
