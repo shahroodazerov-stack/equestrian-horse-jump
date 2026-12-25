@@ -158,18 +158,19 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  // The arm he can get at. That is mostly the one that lies on his shoulder: no horse reaches
  // his own ribs with his nose, and behind the withers he only looks round.
  const forearm=()=>{const o=hand.other,x=(p:T.Vector3)=>held.copy(p).applyMatrix4(back.copy(root).invert()).x;for(const [n,a] of [[1,hand.left],[0,hand.right]] as const)if(a.group.visible&&(n===0||o.on>.7&&!o.holds)&&x(way.lerpVectors(a.wrist,a.elbow,.62))>.50)return {n,a,shove:shoves[n]};return undefined}
- // His nose against your sleeve. The arm gives way by as much as he pushes, and comes back when he stops.
+ // His nose against your sleeve. The arm comes the last few fingers towards him, as everybody's does,
+ // gives way by as much as he pushes, and comes back when he stops.
  function pushes(dt:number){
   const on=pose&&he.state.come>.2?forearm():undefined;s.nose=9
   // How far short of the sleeve he stops he learns while he is there, and goes on until he feels it.
   for(const [n,shove] of shoves.entries()){
    const most=held.set(0,0,0);if(pose&&on?.n===n){
     tip.copy(l.lips).add(way.set(-.035,.045,0)).applyMatrix4(pose.face).applyMatrix4(pose.root)
-    const arm_=way.copy(on.a.elbow).addScaledVector(shove,-.72).sub(on.a.wrist),k=clip(skin.subVectors(tip,on.a.wrist).dot(arm_)/Math.max(1e-5,arm_.lengthSq()),.2,1.1);skin.copy(on.a.wrist).addScaledVector(arm_,k).sub(tip);const far=skin.length(),in_=feel.nose-far;s.nose=-in_;toArm.copy(skin).divideScalar(Math.max(far,1e-3));if(in_>0&&far>1e-3)most.copy(skin).multiplyScalar(Math.min(.075,in_)/far)
+    const arm_=way.copy(on.a.elbow).addScaledVector(shove,-.72).sub(on.a.wrist),k=clip(skin.subVectors(tip,on.a.wrist).dot(arm_)/Math.max(1e-5,arm_.lengthSq()),.2,1.1);skin.copy(on.a.wrist).addScaledVector(arm_,k).sub(tip);const far=skin.length(),in_=feel.nose-far;s.nose=-in_;toArm.copy(skin).divideScalar(Math.max(far,1e-3));if(far>1e-3)most.copy(toArm).multiplyScalar(clip(in_,-.095*ease(he.state.come*1.4-.4),.075))
    }
    shove.lerp(most,1-Math.exp(-dt*(most.lengthSq()>shove.lengthSq()?26:7)))
   }
-  s.lacks=on&&s.nose<1?clip(s.lacks+clip(s.nose-.006,-.06,.12)*dt*8*he.state.come,0,.42):s.lacks*Math.exp(-dt*3)
+  s.lacks=on&&s.nose<1?clip(s.lacks+clip(s.nose-.006,-.06,.12)*dt*5.5*he.state.come,0,.21):s.lacks*Math.exp(-dt*3)
  }
  function scrape(far:number){
   const k=s.holding;feet[k]=Math.min(1,feet[k]+far/feel.pick);if(r()<.5)air.puff(spot,V(0,-1,0),V(0,-.6,0),1.1)
