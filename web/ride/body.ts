@@ -15,13 +15,35 @@ const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x)),fine=(x:number)=>Math.r
 // and a firm one for who keeps holding.
 // A leg closes quicker than a hand. After a sixth of a second it has given all it has.
 export const squeezes=(ms:number)=>Math.ceil(8*(.35+.65*clip(ms/150)))/8
-const closes=(ms:number)=>.45+.5*clip(ms/420),leans=(ms:number)=>.5+.5*clip(ms/260)
+// The other aids have a way to go. A key that goes down begins with a touch and grows, and one
+// that comes up softens on its way out. So a tap is a small aid, taps one after the other hold
+// one in between, and whoever holds the key gets all of it. `first` is there in the very step
+// of the press, `up` and `down` are what comes and goes in a second.
+export type Touch={first:number,up:number,most:number,down:number}
+export const touch={rein:{first:.4,up:1.3,most:.95,down:12},weight:{first:.5,up:2,most:1,down:12},look:{first:.1,up:4,most:1,down:6}} satisfies Record<string,Touch>
+const touches:Record<string,Touch>={collect:touch.rein,short:touch.rein,long:touch.rein,up:touch.weight,down:touch.weight,left:touch.look,right:touch.look}
+export class Fingers{
+ private at:Record<string,number>={};private was:Record<string,number>={}
+ // How far the finger is with this key now. `ms` is how long it has been down, or nothing.
+ // Call it once in a step for each key.
+ step(k:string,ms:number|undefined,dt:number){
+  const t=touches[k],now=this.at[k]??0
+  if(ms===undefined){delete this.was[k];return this.at[k]=Math.max(0,now-t.down*dt)}
+  // A press that is heard late is as far as if it had been heard at once.
+  const fresh=!(ms>=this.was[k]);this.was[k]=ms
+  return this.at[k]=Math.min(t.most,fresh?Math.max(now,t.first)+t.up*ms/1000:now+t.up*dt)
+ }
+ of=(k:string)=>this.at[k]??0
+ clear(){this.at={};this.was={}}
+}
 export class Body{
- private sits=0;private holds:[number,number]=[0,0]
+ readonly fingers=new Fingers();private sits=0;private holds:[number,number]=[0,0]
+ // Where the keys for the turn are: -1 left, 1 right. Once in a step, before `read`.
+ look(since:(k:string)=>number|undefined,dt=1/120){return this.fingers.step('right',since('right'),dt)-this.fingers.step('left',since('left'),dt)}
  // `since` says how long an aid has been held, in milliseconds, or nothing.
  read(at:Saddle,since:(k:string)=>number|undefined,steer:number,pad:Pad,dt=1/120):Controls{
   const c=empty(),{help}=at,on=(k:string,f:(ms:number)=>number)=>{const t=since(k);return t===undefined?0:f(t)}
-  const both=on('collect',closes);let left=Math.max(both,on('short',closes),pad.left),right=Math.max(both,on('long',closes),pad.right)
+  const is=(k:string)=>this.fingers.step(k,since(k),dt),both=is('collect');let left=Math.max(both,is('short'),pad.left),right=Math.max(both,is('long'),pad.right)
   if(at.own){
    // In a turn the hands are a pair. The one on the outside holds against his shoulder and does
    // not pull him out of the turn, and the inner one stays with it. Both together are still the
@@ -34,7 +56,7 @@ export class Body{
    }
    if(left>=right){[left,right]=pair(left,right,0,steer);if(right<.05)this.holds[1]=0}else{[right,left]=pair(right,left,1,-steer);if(left<.05)this.holds[0]=0}
   }
-  const weight=clip(on('up',leans)-on('down',leans)+pad.y,-1,1)
+  const weight=clip(is('up')-is('down')+pad.y,-1,1)
   c[0]=steer
   if(help.takeOff)c[1]=fine(.75*weight)
   if(help.balance){

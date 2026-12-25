@@ -7,7 +7,7 @@ import type {Controls} from '../../web/sim'
 import type {Timing} from './hands'
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x)),fine=(x:number)=>Math.round(x*32)/32
 // The leg belongs where the leading foreleg lands: a little past half of the stride.
-export const moment=.55
+export const moment=.61
 const LEGS=250,HAND=.75
 const presses=(ms:number)=>.35+.65*clip(ms/150)
 export type Wish={turn:number,speed:number,gather:number,still:boolean} // radians a second, metres a second, 0 to 1, and no leg now
@@ -28,12 +28,12 @@ export class Horseman{
     // Never a hand without a leg: the slower and the rounder, the more of both.
     const lack=q.speed-pace;this.more=clip(this.more+16*lack,-25,q.speed>7.6?120:60)
     const need=gait<3?150:this.landed<.12?0:clip(84+this.more+LEGS*lack+75*(q.gather-.35)+(help.turn?0:30*turn),pace>q.speed+.7?0:62,200)
-    const beside=t.beat*bell()
+    const beside=t.beat*bell()+((t as any).shift??0)
     for(const i of [0,1]){
      let ms=need
      if(turn>.2&&gait>=3&&!help.turn){const bends=clip(need+95*turn,70,200);ms=i===inner?bends:Math.min(need*(1-.35*turn),bends-120*turn)} // what bends him is that the inner leg does more
      this.long[i]=q.still?0:ms<45?0:ms
-     this.at[i]=this.long[i]?tick+Math.max(1,Math.round(120*(left-this.long[i]/2000+beside))):-1
+     const human=(t as any).late;this.at[i]=this.long[i]?tick+Math.max(1,Math.round(120*(human===undefined||gait!==3?left-this.long[i]!/2000+beside:left-.10/rate+human+beside))):-1
     }
     this.stride=1
    }

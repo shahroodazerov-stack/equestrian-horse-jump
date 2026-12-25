@@ -4,6 +4,7 @@
 import {backlot} from '../rig-canvas'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {raised} from '../../content/classes'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
@@ -15,7 +16,7 @@ await backlot()
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 const wasm=new WebAssembly.Module(readFileSync('public/ride30.wasm')),site=5,tilts:number[]=[];let back=0
 for(const no of [0,1,2,3])for(const mount of [0,1]){
- const c=visit(coursesAt(site)[no],site,0,stops[site].sand),who=skills.keyboard
+ const c=visit(raised(coursesAt(site)[no],160),site,0,stops[site].sand),who=skills.keyboard
  const run=new Run(wasm,c,mount,packAssists(who.help),0,3,undefined,{version:30,mount:{...neutral,...traitsOf(mount)}}),rider=new Rider(c,who,1)
  while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(rider.ride(run.s))
  c.g.forEach((g,i)=>{
