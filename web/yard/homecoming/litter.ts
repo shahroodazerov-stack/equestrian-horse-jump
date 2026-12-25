@@ -78,7 +78,7 @@ export function litter(few:boolean){
   step(dt:number,body:readonly Ball[]){
    held.fill(0);let moves=false
    for(const {p:q,r:R} of body){
-    const reach=R+.20,sinks=R<.1?.075:R<.16?.12:1,k0=at(q.x,q.z);if(q.y-R>k0+.12)continue
+    const reach=R+.20,sinks=R<.1?.115:R<.16?.15:1,k0=at(q.x,q.z);if(q.y-R>k0+.12)continue
     const i0=max(0,Math.ceil((q.x-reach-box.x)/dx)),i1=min(nx,floor((q.x+reach-box.x)/dx)),j0=max(0,Math.ceil((q.z-reach-box.z)/dz)),j1=min(nz,floor((q.z+reach-box.z)/dz)),into=clip((k0-(q.y-R))/.10)
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
      const k=j*w+i,x=box.x+i*dx-q.x,z=box.z+j*dz-q.z,d=sqrt(x*x+z*z),h=now[k];
