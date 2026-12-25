@@ -1,6 +1,7 @@
 // The part of portrait.mjs that runs in the page: one rider in a plain
 // studio, with the skies, the lamps, the shadow map and the camera of the
 // game. No horse and no venue.
+import {faceComes} from '../../web/faces/kin'
 import * as T from 'three'
 import {renderer} from '../../web/render'
 import {broadcast,tagSubject,subject} from '../../web/broadcast'
@@ -52,7 +53,8 @@ export async function open(W:number,H:number,which:number[]){
     d.castShadow=true;d.shadow.mapSize.setScalar(256);Object.assign(d.shadow.camera,{left:-1.17,right:1.17,top:1.17,bottom:-1.17,near:.5,far:12});d.shadow.normalBias=.012;d.shadow.bias=-.00019
    }
   }
-  person=rider(who,Number(kit.mode??0),kit.low==='1',{...riderOf(undefined,who),...kit} as never);const face=new T.Vector3(...person.fit.face)
+  const like=Number(kit.like??0);while(faceComes(who,like))await new Promise(f=>setTimeout(f,20))
+  person=rider(who,Number(kit.mode??0),kit.low==='1',{...riderOf(undefined,who),...kit,like} as never);const face=new T.Vector3(...person.fit.face)
   world.userData.face=face
   if(l.night){
    const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))

@@ -42,7 +42,7 @@ import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,slowly,type Spoken} from './calls'
 import {brief,hymn,facing,lapping,lasts,off,still,type Cut} from './cuts'
-import {coatOf,fetching,friend,ready,type Friend} from './company'
+import {apartAll,coatOf,fetching,friend,ready,type Friend} from './company'
 import {Reins,hand,rests,rides,shoulder} from './lap'
 import {Marcher,bare,gap,loose,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,lane,parade,post,stride,wide,type Lane,type Parade,type Post} from './place'
@@ -96,7 +96,7 @@ export const ahead=()=>next?.honour.class??(waits(app.lastResult?.id)?due()?.cla
 export function prepare(){
  if(next||!able||!ahead())return
  if(!app.view.software||held)void fetchGivers()
- next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who.name))join(next,k)
+ next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who,app.course.entry?.rider))join(next,k)
 }
 onRide({begin(){if(next)drop(next);next=undefined},leave(){queueMicrotask(()=>{if(next&&app.screen!=='honour'){drop(next);next=undefined}})}})
  // If a picture of it cannot be made, the clock of the show stands. The way out stays open.
@@ -137,7 +137,7 @@ function made(honour:Honour):Show{
  const ground=parade(track?.course??ring,best,honour.in.length),crew=whole&&cleared(ring,track??{course:ring,lane:whole,gone:[],stuff:[]},ground.slots[0]),course=crew?.course??ring
  const place=post(course,way,26,56),heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),ride=!slow&&way.room>=enough
  const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride,all=shots(honour,said),names=own?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?brief:[...names,...honour.grand?hymn:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
- return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.in.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],round:ride,cam:app.cam,lens:shoulder(),known:sightOf(course),crew,greeted:-9,times:0}
+ return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:apartAll(honour.in,course.entry?.rider).map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],round:ride,cam:app.cam,lens:shoulder(),known:sightOf(course),crew,greeted:-9,times:0}
 }
 function open(w:Show){
  const {honour,cuts}=w
@@ -159,7 +159,7 @@ function drop(w:Show){w.people?.drop();if(app.lap&&w.ones.some(o=>o.run?.run===a
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
- if(w.ones.some(q=>!q.who.you&&fetching(q.who.name)))return true
+ if(w.ones.some(q=>!q.who.you&&fetching(q.who,w.course.entry?.rider)))return true
  const {ones,course:c}=w,k=w.built++,rec=app.lastResult
  if(!k&&w.crew)w.loose.push(carry(app.view.scene,w.crew))
  if(ones[k]){if(!ones[k].s.length&&(w.cuts!==still||ones[k].who.you))join(w,k);return true}
