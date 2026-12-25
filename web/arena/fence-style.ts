@@ -148,7 +148,28 @@ function unload(c:Course,site:number){
  }
  return out
 }
+// Rides that were ridden when a fence was built in another way. The ride says how many poles
+// hung there, how high the filling was and which boards hung under them, and the fence is drawn
+// so for as long as anybody looks at that ride. By gate, because a course is copied on its way
+// to the ring and its gates are not.
+const stood=new WeakMap<Gate,readonly number[]>()
+export const rowOf=({front,back,room,hung}:Poles)=>[front,back,room,...(hung??[]).slice(0,3).flatMap(d=>[d.y,d.height,d.thick,d.mass])]
+export const polesOf=([front,back,room,...b]:readonly number[]):Poles=>({front,back,room,hung:Array.from({length:b.length>>2},(_,i)=>({y:b[4*i],height:b[4*i+1],thick:b[4*i+2],mass:b[4*i+3]}))})
+// The course as that ride found it: the same one if nothing has changed since, otherwise one
+// with gates of its own, so that who rides there today still finds the fences of today.
+export function asBuilt(c:Course,built?:readonly (readonly number[])[]):Course{
+ if(!built||c.g.every((g,i)=>g.k!==1||built[i].join()===rowOf(polesAt(c,g)).join()))return c
+ const then={...c,g:c.g.map(g=>({...g}))};then.g.forEach((g,i)=>{if(g.k===1)stood.set(g,built[i])});return then
+}
+// What can stand under the poles is drawn by kind (fence-kinds.ts). A kind that has nothing
+// there, or nothing but that, gives way to one that fits.
+const filled:Kind[]=['sign','box','flowers','brush','casks','wall']
 export function design(c:Course,g:Gate):Design|undefined{
+ const own=designToday(c,g),row=stood.get(g);if(!own||!row)return own
+ const {front,room,hung=[]}=polesOf(row),kind=room>0===filled.includes(own.kind)?own.kind:room>0?'box':'poles'
+ return {...own,kind,rails:front,room,hung}
+}
+function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
  const site=c.circuit?.site??0
  if(!site&&g!==c.g.find(a=>a.k===1))return
@@ -197,6 +218,7 @@ export type Poles={front:number,back:number,room:number,hung?:Hung[]}
 // How many poles hang over each other in each of the two planes, the top one
 // included. `room` is the height of what stands on the ground below them.
 export function polesAt(c:Course,g:Gate):Poles{
+ const row=stood.get(g);if(row)return polesOf(row)
  if(risingHere(c,g))return {...risingPoles(g.h),hung:[]}
  const own=design(c,g);if(own)return {front:own.rails,back:g.l?1:0,room:own.room,hung:own.hung}
  const style=wingStyle(c,g);if(style==='aqueduct')return {front:1,back:0,room:Math.max(0,g.h-.16)}

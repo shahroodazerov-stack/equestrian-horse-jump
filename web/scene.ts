@@ -199,7 +199,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  }
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
   works.finish()
-  actor.root.userData.eyes=cam===2
+  actor.root.userData.eyes=cam===2&&(comfort?2:1)
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
   syncInstances(s[0])
   const {pos,target,home,narrow,cut,h,x,z,lens,rest,near:close,armless,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look,rails})

@@ -321,14 +321,6 @@ def bamboo(k):
     return t
 
 
-def flowering(k):
-    """A shrub in full flower: the scan again, half of its sprays dyed."""
-    r = rng(280 + k); t = Tree(); s = Scan('didelta_spinosa')['large']; t.add(s, tint=(.50, .68, .6)); ink = [[.56, .07, .26], [.62, .60, .56], [.30, .14, .48]][k]; bright = dyed([p for p in s if p['leaf']], ink, .05, .8)
-    for p in bright:
-        c = p['v'][p['f']].mean(1); cell = np.floor(c / .11).astype(int); h = (np.sin(cell @ [12.9898, 78.233, 37.719]) * 43758.5453) % 1; high = c[:, 1] > np.quantile(c[:, 1], .25); t.items.append((dict(p, f=p['f'][(h < .46) & high]), np.eye(3, dtype='f4') * 1.03, np.eye(3, dtype='f4'), np.array([0, .015, 0], 'f4'), np.ones(3, 'f4')))
-    return t.centre()
-
-
 pink, shell, rose = [.80, .50, .57], [.86, .68, .70], [.70, .33, .44]
 gold, amber, rust, scarlet, moss = [.52, .30, .035], [.50, .19, .020], [.32, .10, .022], [.46, .050, .022], [.24, .22, .035]
 
@@ -343,8 +335,7 @@ SPECIMENS = {
     'palm0': lambda: palm(0), 'palm1': lambda: palm(1), 'palm2': lambda: palm(2), 'gum0': lambda: gum(0), 'gum1': lambda: gum(1), 'birch0': lambda: birch(0),
     'blossom0': lambda: seasonal(0, 300, (pink, shell, pink), .62, (1.12, .92, 1.12), 72, .62, .05, (.62, .55, .55)), 'blossom1': lambda: seasonal(1, 301, (shell, pink, rose), .52, (1., 1.05, 1.), 60, .56, .05, (.62, .55, .55)),
     'maple0': lambda: seasonal(0, 310, (scarlet, amber, rust), .56, (1., 1.05, 1.), 62), 'beech0': lambda: seasonal(0, 311, (gold, amber, gold), .70, (.95, 1.12, .95), 72), 'beech1': lambda: seasonal(1, 312, (rust, amber, moss), .74, (1.05, .98, 1.05), 72), 'oak0': lambda: seasonal(2, 313, (moss, gold, moss), .72, (1.1, .9, 1.1), 72),
-    'giant0': lambda: giant(0), 'giant1': lambda: giant(1), 'thicket0': lambda: thicket(0), 'thicket1': lambda: thicket(1), 'banana0': lambda: banana(0), 'banana1': lambda: banana(1), 'treefern0': lambda: treefern(0), 'bamboo0': lambda: bamboo(0),
-    'flower0': lambda: flowering(0), 'flower1': lambda: flowering(1), 'flower2': lambda: flowering(2)}
+    'giant0': lambda: giant(0), 'giant1': lambda: giant(1), 'thicket0': lambda: thicket(0), 'thicket1': lambda: thicket(1), 'banana0': lambda: banana(0), 'banana1': lambda: banana(1), 'treefern0': lambda: treefern(0), 'bamboo0': lambda: bamboo(0)}
 SIDES = 6
 WIDE, TALL = 512, 512
 

@@ -23,7 +23,7 @@ export const habits:Record<string,Habit>={
  // A deer park: old oaks with room around them, groves that have been left alone, hawthorn at their foot.
  autumn:   {old:.13,young:.27,gather:.82,gaps:.24,bay:17,hem:.62,dead:3.2,hedges:5,brush:['briar0','hazel0','briar0','hazel1','hazel0'],spread:.20,thicket:.8},
  // Planted once, thinned since: the cherries keep their distance, cedars come up between them.
- blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['hazel1','hazel0','flower1','hazel1'],spread:.20,thicket:.7},
+ blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['hazel1','azalea0','hazel0','azalea1','hazel1'],spread:.20,thicket:.7},
  // Fire and snow: spruces of three ages, many dead ones still standing.
  alps:     {old:.12,young:.34,gather:.74,gaps:.20,bay:18,hem:.34,dead:6.5,hedges:0,brush:['hazel1','hazel0','hazel1','briar0+'],spread:.24,thicket:.9},
  // Salt wind shears the wood from the sea inwards.

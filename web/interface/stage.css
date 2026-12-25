@@ -58,3 +58,5 @@ body.hc :is(.panel,.home):before{background:#000c}
  .bar .primary{font-size:1.35rem;min-height:2.6rem}
  .bar .secondary{font-size:.94rem;min-height:2.3rem;padding-inline:.7rem}
 }
+/* The picture of the game behind an evening of his own: the place, and nobody to be known in it. */
+.ground.stranger.stranger{filter:blur(clamp(18px,2.6vw,44px));scale:1.12}

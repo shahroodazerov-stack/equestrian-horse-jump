@@ -3,8 +3,14 @@
 import assert from 'node:assert/strict'
 import {askedFor,legLean,manage,study} from '../../web/horse/pace-change'
 import {blank,type Mood} from '../../web/horse/reactions'
+import {leadOf} from '../../web/people/ride-behind'
 import {tracer} from '../../tools/shoot/trace'
 import {ridden} from '../../tools/shoot/scripted'
+
+// ---- Two changes of lead, one right after the other ------------------------------
+// He lands on one lead and may change to the other a fifth of a second later. What the first change did to him, and to the seat over it, runs out.
+{const s=new Float32Array(400),at=(t:number)=>{s[0]=1e4;s[4]=6;s[5]=s[6]=3;s[8]=t<23?1:-1;const m=blank();manage(m,s,1,{changed:(t<23?t:t-23)/120,earlier:t<23?Infinity:t/120,version:26});const lead=leadOf(s[8],(t<23?t:t-23)/120,0,t<23?Infinity:t/120);return [m.neck,m.tuck,m.up,m.yaw,m.roll,lead*.03]}
+ for(let t=1;t<90;t++){const a=at(t-1),b=at(t);b.forEach((x,i)=>assert(Math.abs(x-a[i])<.010,`value ${i} leaps by ${(x-a[i]).toFixed(3)}, ${t} ticks after the first change`))}}
 
 // ---- The lean of the legs --------------------------------------------------------
 for(const v of [0,1,3,4.32,6.5,9.7])for(const turn of [0,.2,.55,1.1]){

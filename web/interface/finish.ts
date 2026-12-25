@@ -11,13 +11,14 @@ import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
 import {ranked} from '../show'
 import {announce} from '../ui'
-import {entryName} from '../app/format'
+import {entryName,scenery} from '../app/format'
 import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
 import {roundRows,type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
+import {seenAt,takeSoon} from './taken'
 import {free} from './lens'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
@@ -61,6 +62,10 @@ export function verdict(){
  announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${app.lastResult.result.score} faults.`)
  const wait=()=>{if(app.screen!=='away')return;if(since()>=comes(app.course))arrive();else requestAnimationFrame(wait)}
  requestAnimationFrame(wait)
+ // Whoever presses on before the page has taken its picture of the two (after.ts) has at least
+ // this one from the canter, for the evening of his first finish here.
+ const c=app.course,run=app.run,place=scenery(c),horse=entryName(c,app.horse)
+ if(!atHome(c)&&app.lessonAt<0&&!seenAt('pair',place,horse))takeSoon('pair',place,horse,500,()=>app.screen==='away'&&app.run===run)
 }
 // Until the page comes the pair has the whole picture.
 const whole=free({w:1,h:1})
