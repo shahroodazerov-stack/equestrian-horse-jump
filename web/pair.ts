@@ -2,7 +2,7 @@ import {fieldLoad} from './field-load'
 import {currentRevision} from './sim'
 import {martingale} from './martingale'
 import {attention,pinna} from './attention'
-import {earsOf,lay,nodded,sleeved} from './horse/ears'
+import {carried,earsOf,lay,nodded,sleeved} from './horse/ears'
 import {living} from './horse/face-life'
 import {lookOf,type Look} from './wardrobe'
 import {carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
@@ -123,9 +123,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
  root.add(tack)
- // The hair under the bonnet goes, and the knit follows the living ear.
+ // The hair under the bonnet goes, the ears of the horse fill the sleeves of the knit, and it follows them.
  const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit){horse.geometry=underBonnet(horse.geometry,knit.geometry);if(bonnet)sleeved(knit)}
- const ears=[new T.Euler(),new T.Euler()],shells=earsOf(horse.skeleton);shells.set([fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])],8)
+ const ears=[new T.Euler(),new T.Euler()],shells=carried(earsOf(horse.skeleton),fit_.ear,build_)
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze,lashOf(turnout.coat))
  const feet=[0,1,2,3].map(()=>group(root))
  // Nobody plaits for the cross-country. A hogged mane has nothing to plait.
@@ -566,7 +566,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     // Up a step he is off again a fifth of a second after he has landed, and the leading one still stands where he put it.
     if(landing_&&air&&rested<.6)toe.x+=reaches(rested+fly*s[43],speed,Number(s[8]*side>0),s[l+1]-ground(toe.x))
     if(landing_){
-     const under=ground(toe.x),high=toe.y-under;toe.x+=reaches(incoming,speed,leadingNow,air?0:s[l+1]-under,air?0:apart(s[l],speed,landing))
+     const under=ground(toe.x),high=toe.y-under;toe.x+=reaches(incoming,speed,leadingNow,air?0:s[l+1]-under,air?0:apart(s[l],speed+(way.braked??0),landing))
      toe.y+=late(incoming,high,s[43],leadingNow)+(ground(toe.x)-under)*clip(1-high/.5)
     }
     else if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)

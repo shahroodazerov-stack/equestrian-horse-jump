@@ -2,6 +2,7 @@
 // heap of hay that is not his. You have a headcollar. Whoever walks straight up to him and
 // fast sees him walk off, just as far as he has to, with the hay in his mouth. From the
 // side and slowly he lets you, and goes on chewing.
+import {buckled} from './halter'
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
 import {ease,type Loose,type Temper,type Wish} from '../loose'
@@ -27,8 +28,8 @@ export function catching(set:Stage,l:Loose,o:{who:Temper,trust:number,leather?:s
  b.open(.92);set.world.add(hay)
  // Somebody else's breakfast: a net's worth, pulled apart.
  for(let i=0;i<9;i++){const g=thing('hay'),a=2*PI*r(),d=.42*Math.sqrt(r());g.position.copy(b.at(1.30+d*cos(a)*1.3,-.03+.10*(1-d*2)*Math.max(0,r()),1.62+d*sin(a)));g.rotation.y=6*r();g.scale.set(.55+.5*r(),.30+.45*(1-d*1.6),.55+.5*r());hay.add(g)}
- const heap=b.at(1.30,.06,1.62),mouth=new T.Group();mouth.position.set(1.372,1.448,0);const wisp=thing('wisp');wisp.scale.setScalar(1.5);mouth.add(wisp,thing('wisp'));mouth.children[1].rotation.set(.6,1.3,.4);l.head.add(mouth)
- const collar=thing('collar',o.leather??'oak');collar.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});collar.visible=false;l.head.add(collar)
+ const heap=b.at(1.30,.06,1.62),mouth=new T.Group();mouth.position.copy(l.lips).add(V(-.033,-.007,0));const wisp=thing('wisp');wisp.scale.setScalar(1.5);mouth.add(wisp,thing('wisp'));mouth.children[1].rotation.set(.6,1.3,.4);l.head.add(mouth)
+ const collar=buckled(l,o.leather);collar.visible=false
  const start=at(places[0]),face0=atan2(-(heap.z-start.z),heap.x-start.x),run=runner({x:start.x,z:start.z,heading:face0,k:1,ground:()=>0,landed(_i,p,speed){o.hears?.('hoof',clip(.12+speed*.16),clip(p.clone().project(set.camera).x*.6,-1,1))}})
  const s={t:0,doing:'eat' as 'eat'|'go'|'look'|'held'|'home'|'in',goal:start.clone(),place:0,nerve:0,pace:0,held:0,run:0,step:0,times:0,near:9,side:0,since:0,bite:0,door:1,yaw:0,got:0,wide:0,over:false,blown:false},said=new Set<CatchSay>(),tell=(k:CatchSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}
  const calm=settle(3.4,9),face=V(),nose=V(),look=V(),spare=V(),lips=V();let pose:ReturnType<Loose['pose']>|undefined

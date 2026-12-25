@@ -85,7 +85,7 @@ import {picture} from '../view/textures'
 const t = await picture('yard/boards', {srgb: true, repeat: true})   // public/yard/boards.ktx2, or .webp if there is none
 ```
 
-1. `srgb` for colour, left out for normals, masks and slopes. `repeat` for a tile. `layers: 12` for a sheet of squares, four in a row, that becomes a texture array. `up: false` where you would set `flipY=false`. `near: true` if no preset may halve it.
+1. `srgb` for colour, left out for normals, masks and slopes. `repeat` for a tile. `layers: 12` for a sheet of squares, four in a row, that becomes a texture array. `up: false` where you would set `flipY=false`. `near: true` if no preset may halve it. `side: 4096` if no preset needs more than that, `least: 2048` if none may have less. `share: true` for a small picture with many layers, so that Performance has it half as wide.
 2. Paint and save the WebP as before. It stays the master in `public/` and in Git. Both sides of it must be multiples of four.
 3. Add one line to `tools/assets/compress-sets.mjs`, then run `node tools/assets/compress.mjs yard/`. Commit the `.ktx2` and `web/view/packed.ts` with it. Do it once, when the picture is finished: each version stays in Git for good.
 4. `how: 'small'` (as small as the WebP, 33 to 36 dB) for tiles and for all that is seen from afar. Without it (48 dB, three times the size) for skin, hair, faces and smooth relief. `--check` prints the loss.

@@ -24,9 +24,19 @@ export const churns=(_t?:C):Wing=>s=>{s.put(1.75,-.15,.2,k=>{for(let i=0;i<4;i++
  s.lay(1.75,-.15,.2,p=>{const up=.602;p('churn',-.75,.10,.4,{up});p('churn',-.12,-.14,2.2,{up});p('churn',.62,.08,1.1,{up});p('pail',.25,.26,.5,{up})});s.lay(3.25,.7,1.2,p=>{p('churn',0,0,0,{tip:1.571,up:.20});p('tub',.75,-.55,.3)})}
 // Tall grass in clumps, as a gardener lets it stand through the winter: straw, plumes, a green heart.
 export const reeds=(t:C=[.42,.33,.15],plume:C=[.56,.46,.32],green:C=[.13,.17,.05],h=1.75):Wing=>s=>{for(const [x,z,e] of [[.95,-.1,.82],[2.1,-.55,1],[3.0,.25,.70],[4.3,-.7,.92]] as const)s.put(x,z,s.q()*6,k=>{
- const n=many(s,150,34);for(let i=0;i<n;i++){const a=i*2.39996,u=s.q(),r=.30*Math.sqrt(u)*e,l=h*e*(.55+.55*s.q()),o=(.16+.62*u*s.q())*l*.62,w=(s.low?.030:.011)*(1+s.q()),x0=r*cos(a),z0=r*sin(a),c=i%5?tone(t,.62+.6*s.q()):tone(green,.8+.5*s.q()),m:P=[x0+o*.35*cos(a),l*.62,z0+o*.35*sin(a)],end:P=[x0+o*cos(a),l*(1-.18*u),z0+o*sin(a)],g=[-w*sin(a*3),w*cos(a*3)]
-  k.face([x0-g[0],-.1,z0-g[1]],[x0+g[0],-.1,z0+g[1]],[m[0]+g[0],m[1],m[2]+g[1]],[m[0]-g[0],m[1],m[2]-g[1]],L.plain,c,.85);k.tri([m[0]-g[0],m[1],m[2]-g[1]],[m[0]+g[0],m[1],m[2]+g[1]],end,L.plain,c)
-  if(i%6===1){const y=end[1],b=.035+.02*s.q();k.tri([end[0]-b,y-.05,end[2]],[end[0]+b,y-.05,end[2]],[end[0]+.1*cos(a),y+.34*e,end[2]+.1*sin(a)],L.plain,plume);k.tri([end[0],y-.05,end[2]-b],[end[0],y-.05,end[2]+b],[end[0]+.1*cos(a),y+.32*e,end[2]+.1*sin(a)],L.plain,plume,[0,0],[0,0],[0,0],.85)}}
+ // Leaves that rise from one root and bow outwards under their own weight, a few broken over, and stalks with a feathery head that all lean with the wind.
+ const n=many(s,240,70),wide=s.low?1.7:1
+ for(let i=0;i<n;i++){
+  const a=i*2.39996+.5*s.q(),u=s.q(),r=.26*Math.sqrt(s.q())*e,l=h*e*(.46+.50*s.q()),o=l*(.10+.62*u*u),w=wide*(.0045+.0055*s.q()),turn=a+(s.q()-.5)*2.4,broke=s.q()<.07,c=i%5<3?tone(t,.55+.6*s.q()):tone(green,.75+.7*s.q())
+  const at=(v:number,b:number):P=>{const y=broke&&v>.5?l*(.5-(v-.5)*.55):l*v*(1-.26*u*v),q=r+o*v**2.1+(broke&&v>.5?(v-.5)*l*.7:0);return [q*cos(a)-b*w*sin(turn),y-(v?0:.1),q*sin(a)+b*w*cos(turn)]}
+  k.face(at(0,-1),at(0,1),at(.40,1.1),at(.40,-1.1),L.plain,c,.62);k.face(at(.40,-1.1),at(.40,1.1),at(.74,.8),at(.74,-.8),L.plain,c,.9);k.tri(at(.74,-.8),at(.74,.8),at(1,0),L.plain,c,[0,0],[0,0],[0,0],1.12)
+ }
+ for(let i=0,m=many(s,34,12);i<m;i++){
+  const a=i*2.39996+1,r=.20*Math.sqrt(s.q())*e,l=h*e*(.86+.26*s.q()),o=l*(.05+.20*s.q()),w=.0045*wide,c=tone(t,.8+.3*s.q()),b=tone(plume,.72+.55*s.q()),long=(.24+.14*s.q())*e,W=long*.21
+  const foot:P=[r*cos(a),-.1,r*sin(a)],neck:P=[(r+o)*cos(a)+.04,l*.86,(r+o)*sin(a)],tip:P=[neck[0]+.10+.45*long*cos(a)*.5,neck[1]+long*.92,neck[2]+.45*long*sin(a)*.5]
+  k.face([foot[0]-w,foot[1],foot[2]],[foot[0]+w,foot[1],foot[2]],[neck[0]+w,neck[1]+.03,neck[2]],[neck[0]-w,neck[1]+.03,neck[2]],L.plain,c)
+  for(const f of s.low?[a]:[a,a+PI/2]){const p=(x:number,v:number):P=>[neck[0]+(tip[0]-neck[0])*v+x*W*cos(f),neck[1]+(tip[1]-neck[1])*v,neck[2]+(tip[2]-neck[2])*v+x*W*sin(f)];k.tri(p(0,0),p(1,.42),p(0,1),L.plume,b,[0,0],[1,.42],[0,1]);k.tri(p(0,0),p(0,1),p(-1,.42),L.plume,b,[0,0],[0,1],[-1,.42])}
+ }
 })}
 // A trough hewn from one stone or one trunk, water to the brim, and the bucket beside it.
 export const trough=(t:C=[.36,.34,.30],l:number=L.stucco):Wing=>s=>{s.put(1.85,-.1,.16,k=>{for(const e of [-1,1]){k.box(0,.42,e*.40,2.5,.66,.16,l,t);k.box(e*1.17,.42,0,.18,.66,.80,l,tone(t,.92))}k.box(0,.12,0,2.4,.12,.72,l,t);k.box(0,.64,0,2.2,.02,.66,L.plain,[.020,.028,.026]);for(const e of [-.8,.8])k.box(e,.0,0,.34,.24,1.0,L.rubble,t)});s.prop('pail',3.6,.45,.2,{size:1.1});s.prop('tub',4.2,.1,1)}

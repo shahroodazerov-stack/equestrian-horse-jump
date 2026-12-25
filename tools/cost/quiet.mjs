@@ -5,6 +5,8 @@ export function quiet(){
  const P=WebGL2RenderingContext.prototype,ask=P.getParameter
  for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced','clear','clearBufferfv','clearBufferiv','clearBufferuiv','clearBufferfi','blitFramebuffer','generateMipmap'])P[n]=()=>{}
  P.getParameter=function(k){return k===0x9246?'ANGLE (Counting card)':ask.call(this,k)}
+ // How many shaders the driver has been asked for.
+ const link=P.linkProgram;window.shaders_=0;P.linkProgram=function(p){window.shaders_++;return link.call(this,p)}
  const ext=P.getExtension;P.getExtension=function(n){const e=ext.call(this,n);if(e&&/multi_draw/.test(n))for(const k in e)if(typeof e[k]==='function')e[k]=()=>{};return e}
  const real=requestAnimationFrame.bind(window),frames=window.frames_=[]
  window.requestAnimationFrame=f=>real(t=>{const a=performance.now();try{f(t)}finally{frames.push([a,performance.now()-a,t])}})
@@ -15,10 +17,12 @@ export const ride=async([place,quality])=>{
   const site=stops.findIndex(s=>s.city.toLowerCase().includes(place.toLowerCase()));if(site<0)throw Error('No place is called '+place)
   Object.assign(app.cfg,{quality,help:0,render:1,fps:0,reduced:false,mute:false,hud:0});app.audio.set(app.cfg)
   Object.assign(app,{lessonAt:-1,round:undefined,rehearsal:true,withGhost:false,wide:false,planned:undefined,rideStart:0,horse:0,course:visit(coursesAt(site)[0],site,0,stops[site].sand,false,false)})
-  goHome();const old=app.run;begin();window.app_=app
+  goHome();const old=app.run,from=performance.now();begin();window.app_=app
   const until=performance.now()+120000,next=()=>new Promise(r=>setTimeout(r,30))
   while(app.run===old||app.screen!=='riding'||app.startWait||app.presentation||app.opening){
-   if(performance.now()>until)throw Error('The ride does not begin: '+app.screen)
+   // The first picture of the place, before anybody walks in.
+  if(app.run!==old&&!window.seen_&&window.frames_.at(-1)?.[0]>from&&app.screen==='riding')window.seen_=performance.now()-from
+  if(performance.now()>until)throw Error('The ride does not begin: '+app.screen)
    if(app.screen==='pause')(await import('/web/app/flow.ts')).action('continue')
    await next()
   }

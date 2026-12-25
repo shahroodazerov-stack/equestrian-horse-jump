@@ -7,25 +7,32 @@ import {spans,reinWave} from '../rein'
 import {ramp} from '../grip'
 import {strap,measured,type Grip} from '../horse/rein-strap'
 import type {Beside} from './beside'
-const pi=Math.PI,{sin,cos}=Math
+const pi=Math.PI,{sin,cos}=Math,mix=(a:number,b:number,t:number)=>a+(b-a)*t
 const AIR=.0125 // metres between the middle of the strap and the coat
 // In the picture from the saddle the rider sees both reins down to `far` of the way, counted from the bit, and there
 // each stands `clear` metres beside the outline of the neck. Between that place and the fist it is straight, as
 // leather is that somebody holds. `most` is how far it may stand off the coat for it. From outside it lies on the neck.
-const SEEN={far:.30,clear:.017,most:.03}
+const SEEN={far:.36,clear:.014,most:.09}
 export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,neck?:Beside){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
  const {geometry,lay,done,material}=strap(n,leather,grip)
  const band=measured(mesh(parent,geometry,material))
  band.name='Rein';band.frustumCulled=false
- const first=V(),last=V(),tangent=V(),out=V(),point=V(),hang={sag:0,bow:0,time:Infinity,speed:0}
+ const first=V(),last=V(),tangent=V(),out=V(),point=V(),hang={sag:0,bow:0,time:Infinity,speed:0},hum={much:0,beat:0}
  const off=new Float64Array(n+1),soft=new Float64Array(n+1),top=new Int32Array(n+1)
  const free=(u:number,out:T.Vector3)=>{
   const {sag,bow,time,speed}=hang,arc=sin(u*pi);out.lerpVectors(first,last,u)
   out.y-=arc*sag+reinWave(u,time,sag,speed);out.z+=arc*bow;return out
  }
+ // Every stride the mouth takes the rein at its furthest, and the straight strap answers like a string: four swings that die away
+ // before the next one, and half of that when the leading foot comes down. It is still where the neck holds it and in the fist.
+ const string=(u:number)=>{
+  if(!hum.much||u<=.2||u>=1)return 0
+  const v=(u-.2)/.8,ring=(from:number)=>{const x=((hum.beat-from)/(2*pi)%1+1)%1;return Math.exp(-4.5*x)*sin(8*pi*x)}
+  return hum.much*((ring(3.0)+.5*ring(.3))*sin(pi*v)+.35*ring(3.0)*sin(2*pi*v))
+ }
  // A point on the rein as it lies now, counted from the bit.
- const along=(u:number,out:T.Vector3)=>{const k=Math.min(n-1,Math.max(0,Math.floor(u*n))),f=u*n-k;free(u,out);out.z+=side*(off[k]*(1-f)+off[k+1]*f);return out}
+ const along=(u:number,out:T.Vector3)=>{const k=Math.min(n-1,Math.max(0,Math.floor(u*n))),f=u*n-k;free(u,out);const s=string(u);out.y+=s;out.z+=side*(off[k]*(1-f)+off[k+1]*f+.5*Math.max(0,s));return out}
  // Where the way would lead through the neck the strap is pushed out, and being tight it
  // leaves the neck in a straight line on both sides: the upper hull of what is needed.
  function round(){
@@ -34,7 +41,7 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
    let need=0
    if(neck&&i&&i<n){
     // Riders carry their hands so that they see both reins down to where the cheek hides them.
-    const {x,y,z}=free(i/n,point),own=side*z,lies=neck.out(x,y,side,own-AIR)+AIR-own,u=i/n,far=neck.eyes?ramp(u,SEEN.far-.08,SEEN.far):0,air=SEEN.clear*Math.min(1,(1-u)/(1-SEEN.far));need=lies
+    const {x,y,z}=free(i/n,point),own=side*z,lies=neck.out(x,y,side,own-AIR)+AIR-own,u=i/n,far=neck.eyes?ramp(u,SEEN.far-.08,SEEN.far)*ramp(lies,-.035,-.005):0,air=SEEN.clear*Math.min(1,(1-u)/(1-SEEN.far));need=neck.eyes?mix(-.02,lies,ramp(u,.02,.26)):lies
     if(far)need+=far*Math.min(SEEN.most,Math.max(0,neck.seen(x,y,side,own-air)+air-own-lies))
    }
    off[i]=!neck||!i||i===n?0:.5*(need+Math.sqrt(need*need+.00002))
@@ -44,8 +51,8 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
   for(let k=1;k<size;k++){const a=top[k-1],b=top[k];for(let i=a+1;i<b;i++)off[i]=off[a]+(off[b]-off[a])*(i-a)/(b-a)}
   for(let r=0;r<2;r++){soft.set(off);for(let i=1;i<n;i++)off[i]=.25*soft[i-1]+.5*soft[i]+.25*soft[i+1]}
  }
- function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
-  first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed});round()
+ function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0,much=0,beat=0){
+  hum.much=much;hum.beat=beat;first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed});round()
   for(let i=0;i<=n;i++){
    const t=i/n,rate=pi*cos(t*pi),wave=reinWave(t,time,sag,speed)
    const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
@@ -54,7 +61,7 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
    if(i===1)keeper(start,next.copy(point))
    // Upright at the ring. The fist takes it between two fingers that lie one
    // on the other, so it turns flat on its way there and faces the rider.
-   const lean=.26*ramp(t,.04,.34)-1.32*ramp(t,.36,.97),hold=ramp(t,.40,.43)
+   const lean=.26*ramp(t,.04,.34)-1.32*(neck?.eyes?ramp(t,.10,.50):ramp(t,.36,.97)),hold=ramp(t,.40,.43)
    lay(i,point,tangent,out.set(0,sin(lean),side*cos(lean)),{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(t<.12),grip:hold})
   }
   done()

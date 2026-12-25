@@ -22,12 +22,11 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
   let pts=planes.get(p)
   if(!pts){
    pts=new Float32Array(3*p.count)
-   const point=new T.Vector3()
    for(let i=0;i<p.count;i++){
-    point.fromBufferAttribute(p,i)
-    pts[3*i]=size/2+scale*point.dot(u)
-    pts[3*i+1]=size/2+scale*point.dot(v)
-    pts[3*i+2]=32768+256*point.dot(n)
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    pts[3*i]=size/2+scale*(x*u.x+y*u.y+z*u.z)
+    pts[3*i+1]=size/2+scale*(x*v.x+y*v.y+z*v.z)
+    pts[3*i+2]=32768+256*(x*n.x+y*n.y+z*n.z)
    }
    planes.set(p,pts)
   }
@@ -45,10 +44,12 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
    for(let j=top;j<=bottom;j++){
     const t=j+.5-y
     let f=(left+.5-x)*du-t*cx/area,k=(left+.5-x)*dv+t*bx/area
-    for(let l=left;l<=right;l++,f+=du,k+=dv){
-     if(f<0||k<0||f+k>1)continue
-     const pixel=j*size+l
-     depth[pixel]=Math.max(depth[pixel],Math.min(65535,h+f*dh+k*dk))
+    // A row is left as soon as it has come out of the triangle again.
+    let inside=false
+    for(let l=left,pixel=j*size+left;l<=right;l++,pixel++,f+=du,k+=dv){
+     if(f<0||k<0||f+k>1){if(inside)break;continue}
+     inside=true
+     const d=Math.min(65535,h+f*dh+k*dk);if(d>depth[pixel])depth[pixel]=d
     }
    }
    triangles++
