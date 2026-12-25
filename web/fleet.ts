@@ -193,15 +193,18 @@ function vessel(st:T.Group,num:number,x:number,z:number,scale:number,yaw:number,
   mesh(g,geo,i?white:0xc91c2f)
  }
 }
+// The water rises a little with the distance. Laid flat at its true height it would never
+// be seen from the ring over the boards and the edge of the quay.
+export const tide=(x:number)=>-.55+5.2*(1-Math.exp(Math.min(0,x+69)/150))
 // Stern to the quay beside the ring, then along the pontoons and out by the
 // breakwater. Five boats are modelled once and moored many times.
 export function moorings(root:T.Object3D,low:boolean){
  const r=rand(5521),kinds=[[0,false],[1,false],[2,false],[3,true],[5,true]] as const
  const berths:number[][]=[],lay=(x:number,z:number,yaw:number,scale:number,kind:number)=>berths.push([x,z,yaw,scale,kind])
  // The bow points out into the harbour.
- // Between -64 and 48 lie the five great ones of web/arena/monaco.ts.
+ // Between -64 and 48 lie the great ones of web/arena/monaco.ts, and a gap to look out of.
  for(let i=0,z=-132;z<134;i++){const big=.92+.34*r(),sail=i%4===2;if(z<-64||z>48)lay(-71-18.4*big-(z<-108?.6*(-108-z):0)-(z>98?.2*(z-98):0),z,PI+(r()-.5)*.05,big,sail?3+i%2:i%3);z+=9.6*big+1.7}
- for(const s of [-1,1])for(let i=0,z=-60;z<118;i++){const f=.52+.2*r();lay(-139+s*(6+17*f),z,s>0?0:PI,f,i%3===1?3:i%2);z+=9.4*f+1.4}
+ for(const s of [-1,1])for(let i=0,z=-60;z<118;i++){const f=.52+.2*r();if(z<-16||z>58)lay(-139+s*(6+17*f),z,s>0?0:PI,f,i%3===1?3:i%2);z+=9.4*f+1.4}
  for(let i=0,x=-560;x<-210;i++){const f=1.25+.75*r();lay(x,238-18*f,PI/2+(r()-.5)*.04,f,i%3);x+=9.5*f+2.4}
  for(let i=0,x=-520;x<-240;i++){const f=.8+.6*r();lay(x,-196+18*f,-PI/2,f,i%4===3?4:(i+1)%3);x+=9.5*f+2.6}
  // Fittings too small to see from the ring stay off the boats further out.
@@ -213,7 +216,7 @@ export function moorings(root:T.Object3D,low:boolean){
   g.updateWorldMatrix(true,true)
   for(const o of [...g.children])if(o instanceof T.Mesh){
    const m=new T.InstancedMesh(o.geometry,o.material,mine.length),at=new T.Matrix4(),q=new T.Quaternion()
-   mine.forEach(([x,z,yaw,s],i)=>m.setMatrixAt(i,at.compose(V(x,.16,z),q.setFromAxisAngle(V(0,1,0),yaw),V(s,s*.55+.45,s))))
+   mine.forEach(([x,z,yaw,s],i)=>m.setMatrixAt(i,at.compose(V(x,.16+tide(x)+.9,z),q.setFromAxisAngle(V(0,1,0),yaw),V(s,s*.55+.45,s))))
    m.castShadow=!low;m.receiveShadow=true;m.name='Moored yachts';m.computeBoundingSphere();root.add(m)
   }
   root.remove(g)

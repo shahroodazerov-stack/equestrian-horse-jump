@@ -76,7 +76,9 @@ export function houseLights(){
    // hundred metres off has only the light of its own windows.
    else if(fogDensity>2.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(.60+.50*exp(-dot(q,q))),vec3(.60,.61,.63)*(1.-.88*smoothstep(1.,9.5,at.y))*mix(1.,.045,smoothstep(16.,80.,out_)),smoothstep(-.5,7.,out_));}
    // The masts reach the middle best, and the last metres of sand are left to the shells.
-   else gl_FragColor.rgb*=mix(vec3(1.-.42*smoothstep(.35,1.15,length(at.xz/vec2(46.,62.)))),vec3(.62,.50,.40),smoothstep(-2.,7.,out_-2.*(1.-up)));
+   // Each lamp has its own spot on the sand, no two alike. Between them the floor falls to half, a rider only to four fifths.
+   else{float pool_=smoothstep(.30,.86,.5+.5*sin(at.x*.40+1.3*sin(at.z*.17+.6))*cos(at.z*.35+1.2*sin(at.x*.15+2.))),low_=1.-smoothstep(.04,.55,at.y);
+    gl_FragColor.rgb*=mix(vec3(1.-.42*smoothstep(.35,1.15,length(at.xz/vec2(46.,62.))))*mix(1.,mix(mix(.80,.46,low_),1.30,pool_),1.-smoothstep(4.,10.,at.y))*mix(vec3(.93,.98,1.10),vec3(1.05,1.,.92),pool_),vec3(.62,.50,.40),smoothstep(-2.,7.,out_-2.*(1.-up)));}
   }
   #endif`)
 }

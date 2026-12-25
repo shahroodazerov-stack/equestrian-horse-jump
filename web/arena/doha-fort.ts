@@ -21,6 +21,8 @@ const lamps:[number,number,number,number,number][]=[
  // On the roofs, for what rises behind.
  [-45,12,-7,.7,.5],[-28.5,14,-9.5,.6,.2],[21,12.2,-8.6,.75,.4],[39,9.6,-9,.55,.7],[61.5,4,-25,1.7,.8],[74,3,-25.5,1.3,.6]
 ]
+// Lanterns on brackets beside doors and on corners: along the front, up, out, how strong.
+const lanterns:[number,number,number,number][]=[[-17.9,5.3,4.75,1.15],[-9.3,5.3,4.75,1.05],[-63.4,3.9,1.1,.8],[-52.9,5.6,.75,.95],[-36.9,5.1,1.7,.7],[-27.6,4.9,1.8,1.0],[7.3,6.3,.6,1.05],[18.2,4.6,.6,.55],[28.2,7.2,1.9,.85],[42.7,5.7,.1,.9],[59.9,6.2,1.0,1.1],[48.2,4.9,1.1,.6],[69.6,4.2,1.1,.9]]
 export function fort(root:T.Object3D,night:boolean,low:boolean){
  const b=new Body(),W=paint('render',0xd6bb93),R=paint('render',0xc6a47a),D=paint('render',0xe0cba6),B=paint('timber',0x5b3d26),K=paint('timber',0x3c281a),L=paint('glass',night?0xffffff:0x39352f),S=paint('canvas',0xf1ede2),f=new Face(b,X0,0,Z0,PI)
  const wave=(x:number,y:number)=>ripple(x*.23+9,y*.31)-.5+.6*(ripple(x*.71,y*.8+4)-.5)
@@ -95,16 +97,17 @@ export function fort(root:T.Object3D,night:boolean,low:boolean){
  {const c=f.at(68.5,0,-36),turns=6.6,step=low?10:26,n=round(turns*step),rise=5.2,r=(t:number)=>7.6-.78*t,P=(k:number,y:number,a:number):P3=>[c[0]+k*sin(a),y,c[2]+k*cos(a)];for(let i=0;i<n;i++){const t=i/step,e=(i+1)/step,a=2*PI*t,z=2*PI*e,y=(q:number)=>q*rise-1,in_=(q:number)=>r(min(turns,q+1));b.quad(W,P(r(t),y(t)-rise*(t<1?3:1.02),a),P(r(e),y(e)-rise*(e<1?3:1.02),z),P(r(e),y(e),z),P(r(t),y(t),a));b.quad(D,P(r(t),y(t),a),P(r(e),y(e),z),P(r(e),y(e)+.75,z),P(r(t),y(t)+.75,a));b.quad(W,P(r(t),y(t)-.1,a),P(r(e),y(e)-.1,z),P(in_(e),y(e)-.1,z),P(in_(t),y(t)-.1,a))
    if(!low&&i%3===1){b.hue=[1.5,.9,.38];b.quad(L,P(r(t)+.03,y(t)+.12,a),P(r(e)+.03,y(e)+.12,z),P(r(e)+.03,y(e)+.34,z),P(r(t)+.03,y(t)+.34,a));b.hue=undefined}}
   const top=turns*rise-1;b.turn(D,c[0],c[2],[[r(turns)+.3,top-1],[r(turns)+.3,top+.6],[1.7,top+.6],[1.6,top+4.2],[2,top+4.4],[1.8,top+5],[.9,top+6.8],[.1,top+7.6]],low?8:14);for(let i=0;i<5;i++)arched(new Face(b,c[0],0,c[2],PI+(i-2)*.62),0,top+1.2,.8,2.4,1.72,rooms[3],false);b.bar(paint('zinc',0xd6a743),[c[0],top+7.4,c[2]],[c[0],top+9.6,c[2]],.12,.12)}
+ for(const [u,v,o] of lanterns.slice(2)){b.bar(K,f.at(u,v+.85,o-1.3),f.at(u,v+.8,o+.05),.09,.09);const p=f.at(u,v,o);b.hue=[2.7,1.75,.8];b.turn(L,p[0],p[2],[[.08,p[1]-.42],[.25,p[1]-.3],[.29,p[1]+.22],[.05,p[1]+.55]],6);b.hue=undefined;b.turn(K,p[0],p[2],[[.34,p[1]+.22],[.12,p[1]+.55],[0,p[1]+.85]],6)}
  // Pots and a carpet over the parapet, a flag on the tower.
  robe(f.at(-8,16.5,J-2));robe(f.at(13.2,12,E-1.4),1.76);{const p=f.at(-71,17.3,-3.2);b.bar(K,p,[p[0],p[1]+8.6,p[2]],.14,.14);const m=low?2:6,Q=(u:number,v:number):P3=>[p[0]-5.2*u,p[1]+8.4-2.9*v-.35*u*u+.14*sin(u*9),p[2]+.4*sin(u*7+v)];for(let i=0;i<m;i++){const x=.28,a=i/m,c=(i+1)/m;b.leaf(paint('canvas',c<=x+.1?0xf2efe8:0x7c1638),Q(a,1),Q(c,1),Q(c,0),Q(a,0))}}
  const g=group(root);b.into(g);g.position.y=lift;g.name='Fort';if(!night){settle(g,{cast:false});return}
  // One buffer: 0 plaster, 1 lamplight, 2 wood and cloth.
  const all=g.children.map(o=>{const m=o as T.Mesh,q=m.geometry as T.BufferGeometry,c=(m.material as T.MeshStandardMaterial).color,n=q.attributes.position.count,kind=finishOf(m.material as M),t=new Float32Array(4*n),own=q.attributes.color;for(let i=0;i<n;i++)t.set([own?own.getX(i):c.r,own?own.getY(i):c.g,own?own.getZ(i):c.b,kind==='render'?0:kind==='glass'?1:2],4*i);const e=new T.BufferGeometry();e.setAttribute('position',q.attributes.position);e.setAttribute('normal',q.attributes.normal);e.setAttribute('tone_',new T.BufferAttribute(t,4));return e})
- g.clear();const v=(x:number[])=>`vec4(${x.map(q=>q.toFixed(2)).join(',')})`,set=lamps.map(([u,y,o,p])=>{const q=f.at(u,y+lift,o);return v([...q,p])}),warm=lamps.map(l=>l[4].toFixed(2))
+ g.clear();const v=(x:number[])=>`vec4(${x.map(q=>q.toFixed(2)).join(',')})`,set=lamps.map(([u,y,o,p])=>{const q=f.at(u,y+lift,o);return v([...q,p])}),warm=lamps.map(l=>l[4].toFixed(2)),near=lanterns.map(([u,y,o,p])=>v([...f.at(u,y+lift,o),p]))
  const m=new T.MeshBasicMaterial({fog:false,side:T.DoubleSide});m.onBeforeCompile=s=>{
   s.vertexShader='attribute vec4 tone_;varying vec4 tone3;varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normal;tone3=tone_;')
   s.fragmentShader=`varying vec4 tone3;varying vec3 at3,n3;
-   const vec4 lamp_[${set.length}]=vec4[${set.length}](${set.join(',')});const float warm_[${set.length}]=float[${set.length}](${warm.join(',')});
+   const vec4 lamp_[${set.length}]=vec4[${set.length}](${set.join(',')});const float warm_[${set.length}]=float[${set.length}](${warm.join(',')});const vec4 near_[${near.length}]=vec4[${near.length}](${near.join(',')});
    float hf(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    vec3 vf(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=hf(i),b=hf(i+vec2(1.,0.)),c=hf(i+vec2(0.,1.)),e=hf(i+1.),k=a-b-c+e;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,d*(vec2(b-a,c-a)+k*u.yx));}\n`+s.fragmentShader.replace('#include <color_fragment>',`{
    vec3 n=normalize(n3),V=normalize(cameraPosition-at3);if(dot(n,V)<0.)n=-n;vec3 side=normalize(vec3(n.z,1e-3,-n.x));float along=abs(n.z)>abs(n.x)?at3.x:at3.z,px=length(fwidth(at3));vec2 w=vec2(along,at3.y);
@@ -125,10 +128,12 @@ export function fort(root:T.Object3D,night:boolean,low:boolean){
      // Rain comes over the parapet once a year and leaves its tracks.
      float run=vf(vec2(along*1.1,at3.y*.09)).x*.6+vf(vec2(along*3.7,at3.y*.16)).x*.4;tone*=1.-.42*smoothstep(.54,.80,run)*smoothstep(7.,14.,at3.y);tone*=mix(vec3(.62,.58,.54),vec3(1.),smoothstep(4.2,7.4+2.*a.x,at3.y));
     }
-    vec3 lit=vec3(0.);for(int k=0;k<${set.length};k++){vec3 L=lamp_[k].xyz-at3;float d2=dot(L,L);if(d2>900.)continue;vec3 l=L*inversesqrt(d2);float up=-l.y,cone=smoothstep(.62,.985,up)+.08*smoothstep(-.3,.6,up);
-     float wash=max(dot(N,l)+.05,0.)*2.7+.05;lit+=mix(vec3(1.,.62,.27),vec3(1.,.47,.16),warm_[k])*lamp_[k].w*cone*wash*5.6/(1.+.085*d2);}
+    vec3 lit=vec3(0.);for(int k=0;k<${set.length};k++){vec3 L=lamp_[k].xyz-at3;float d2=dot(L,L);if(d2>900.)continue;vec3 l=L*inversesqrt(d2);float up=-l.y,cone=smoothstep(.66,.985,up)+.045*smoothstep(-.3,.6,up);
+     float wash=max(dot(N,l)+.05,0.)*2.7+.05;lit+=mix(vec3(1.,.74,.44),vec3(1.,.43,.13),warm_[k])*lamp_[k].w*cone*wash*7.6/(1.+.12*d2+.0011*d2*d2);}
+    // The lanterns throw theirs round about, a few metres far.
+    for(int k=0;k<${near.length};k++){vec3 L=near_[k].xyz-at3;float d2=dot(L,L);if(d2<240.)lit+=vec3(1.,.55,.20)*near_[k].w*(max(dot(N,L)*inversesqrt(d2),0.)+.16)*3.4/(1.+.42*d2);}
     vec3 sky=vec3(.060,.076,.135)*(.62+.38*N.y)+vec3(.060,.034,.030)*max(0.,-N.x*.7+.2)+vec3(.030,.020,.012);
-    diffuseColor.rgb=tone*(lit/(1.+lit*.32)+sky*1.5);
+    diffuseColor.rgb=tone*(lit/(1.+lit*.27)+sky*1.25);
    }}`)}
  m.customProgramCacheKey=()=>'fort of coral stone';const e=new T.Mesh(mergeGeometries(all),m);e.name='Fort';e.castShadow=e.receiveShadow=false;e.userData.noShadow=true;g.add(e)
 }
