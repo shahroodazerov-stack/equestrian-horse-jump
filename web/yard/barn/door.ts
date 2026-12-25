@@ -5,6 +5,7 @@ import {V,mix} from '../../mesh'
 import {ease} from '../loose'
 import type {Loose,Wish} from '../loose'
 import type {Manner} from '../hands'
+import {atDoor,shownOf,type Habits} from '../habits'
 import type {Lens,Stage} from './stage'
 import {doorside,doorway,indoors,thing} from './things'
 
@@ -35,9 +36,13 @@ const stands={
 // So long the hay lasts that he had in his mouth when you came in, in seconds.
 export const mouthful=7.2
 // What the horse does from the moment the yard door creaks. Seconds since then.
-// After a hard weekend (`tired`, 0 to 1) all of it is slower and lower.
-export function greeting(b:Box,m:Manner,you:T.Vector3,t:number,tired=0):Wish{
- const w=greets(b,m,you,t*(1-.45*tired));if(!tired)return w
+// After a hard weekend (`tired`, 0 to 1) all of it is slower and lower. `habit` is what his riders have made of him
+// (`../habits.ts`): whoever waits in the ring is late here as well.
+export function greeting(b:Box,m:Manner,you:T.Vector3,t:number,tired=0,habit?:Partial<Habits>,seed=0):Wish{
+ const own=shownOf(habit),w=weary(greets(b,m,you,t*(1-.45*tired)*(1-.40*(own?.waits??0))),tired);return own?atDoor(w,own,{t,seed,you}):w
+}
+function weary(w:Wish,tired:number):Wish{
+ if(!tired)return w
  return {...w,level:mix(w.level??0,-.52,.85*tired),near:(w.near??0)*(1-.62*tired),heed:(w.heed??0)*(1-.45*tired),doze:Math.max(w.doze??0,.62*tired),hark:tired>.5?[w.hark?.[0],undefined]:w.hark,flare:(w.flare??0)*(1-.6*tired)}
 }
 function greets(b:Box,m:Manner,you:T.Vector3,t:number):Wish{

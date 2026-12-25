@@ -15,6 +15,10 @@ import {breath} from './breath'
 import {box,type Box} from './door'
 import {eye as eyeOf,nearness} from './eye'
 import {grip} from './grip'
+import {led,shownOf,type Habits} from '../habits'
+import {trodden} from '../homecoming/trodden'
+import {oneSided} from '../homecoming/one-sided'
+import {bearingToe} from '../../hoof'
 import type {Hand} from './input'
 import {asleep,clear,down,flat as prone,lie,square,wakes,type Rise} from './lying'
 import {settle} from './settle'
@@ -49,8 +53,9 @@ export function hauls(t:number):[number,number]{
  return [-.24*hill(.35,.86,1.22)+.20*hill(.88,1.32,1.75)-.40*hill(1.35,1.86,2.60)+.07*hill(2.2,2.75,3.3),.12*hill(.35,.86,1.22)-.10*hill(.88,1.32,1.75)+.26*hill(1.35,1.86,2.60)]
 }
 export type Rest=ReturnType<typeof rest>
-export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:Readonly<Build>,trust:number,finds:Finds,few?:boolean,still?:boolean,say?:(k:RestSay)=>void,hears?:(k:'thump'|'blow'|'shake')=>void}){
+export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:Readonly<Build>,trust:number,finds:Finds,few?:boolean,still?:boolean,habit?:Partial<Habits>,say?:(k:RestSay)=>void,hears?:(k:'thump'|'blow'|'shake')=>void}){
  const b:Box=box(set),few=!!o.few,l=set.add(o.look,o.who,undefined,0,o.body),spot=spots[o.finds],sleeps=o.finds==='sleeps',lies=o.finds==='lies'||sleeps,at=b.at(spot.x,0,spot.z),heading=b.heading+spot.turn
+ const own=shownOf(o.habit);trodden(b.root);if(own?.falls)oneSided(l,own.falls)
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(dark);set.sun.visible=false;set.world.userData.dark=.05;set.hangLamp(b.at(.9,2.3,1.9))
  // The torch is in your right hand, well below the eye. So it draws the shape of
  // things and not their picture. What it hits gives some of it back.
@@ -104,8 +109,8 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
    heed:lies?mix(.92,.97,wary)*(1-under):o.finds==='dozes'?mix(.28+.4*s.came,.9,wary):.95,level:lies?mix(mix(mix(-.30,-.46,s.hand),.35,max(wary,0)),-.10,under):o.finds==='dozes'?mix(-.62,.25,wary):.62,
    shut:under,doze:lies?mix(mix(.22,.42,s.hand)*quiet,1,under):o.finds==='dozes'?.62*(1-wary)*(1-.4*s.came):0,lip:lies?.12*quiet:o.finds==='dozes'?.42*(1-wary):0,chew,flare:.15+.5*wary,blow:.5*wary,
    hark:[you.clone(),wary>.3||sin(s.t*.43)>-.3?you.clone():undefined],bend:[(lies?-.10*(1-up)*(1-.8*wary):0)*(1-under)-.02*sin(s.t*.9)+.10*shake+pull+under*prone.neck[0],.10*wag+under*prone.neck[1],.42*wag+under*prone.neck[2],(lies?.36*(1-up)*(1-wary):0)*(1-under)+nods+under*prone.neck[3]]}
-  pose=l.pose(s.t,calm(dt,wish));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);eye.set(1.18,1.86,.0).applyMatrix4(pose.face).applyMatrix4(pose.root)
-  bed.press(1-up)
+  pose=l.pose(s.t,calm(dt,own&&(!lies||s.rise>=3.2)?led(wish,own,{t:s.t,seed:o.who.seed,going:0,you}):wish));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);eye.set(1.18,1.86,.0).applyMatrix4(pose.face).applyMatrix4(pose.root)
+  bed.press(1-up,lies?ease((s.rise-1.2)/1.6):1)
   s.chews=chew;
   // Warm air in the light.
   const every=mix(4.4,2.2,wary),was=s.breath;s.breath+=dt/every;const phase=s.breath%1;if(Math.floor(was*every*24)!==Math.floor(s.breath*every*24)&&phase<.36)for(const q of [-.055,.055]){nose.set(1.385,1.475,q).applyMatrix4(pose.face).applyMatrix4(pose.root);out.set(.62,-.78,q*4).transformDirection(pose.face).transformDirection(pose.root);steam.puff(nose,out,.40*sin(PI*phase/.36),0)}
@@ -164,7 +169,9 @@ export function bedding(finds:Finds,few:boolean){
  }
  g.setAttribute('color',new T.BufferAttribute(tone,3))
  const m=new T.MeshStandardMaterial({map:scanned('straw'),normalMap:scanned('straw-n'),normalScale:new T.Vector2(1.5,1.5),vertexColors:true,roughness:.80}),floor=new T.Mesh(g,m);floor.receiveShadow=true;floor.castShadow=true;floor.name='bed';root.add(floor)
- let last=-1;const y=(x:number,z:number,k:number)=>high(x,z)+k*press(x,z)
+ // Where he stands he has trodden it down, a hand's width round each hoof. Before, all four stood in it to the pastern.
+ const hooves=[0,1,2,3].map(i=>{const u=(i%2?.699:-.710)+bearingToe-.05,v=(i<2?-1:1)*(i%2?.155:.148);return [spot.x+u*ca+v*sa,spot.z-u*sa+v*ca]}),tread=(x:number,z:number)=>{let d=9;for(const [a_,c_] of hooves)d=min(d,hypot(x-a_,z-c_));return 1-ease((d-.10)/.15)},stood=new Float32Array(n);for(let i=0;i<n;i++)stood[i]=tread(p.getX(i),p.getZ(i))
+ let last=-1,trod=-1;const y=(x:number,z:number,k:number,f:number)=>{const h_=high(x,z)+k*press(x,z);return mix(h_,min(h_,.024),f*tread(x,z))}
  // Single stalks on top, thick at its side. They cross the hooves and the edge
  // of the coat, so that it lies in the bed and not on it.
  const count=few?1800:8600,straw=stalks(count),o=new T.Object3D(),c=new T.Color(),put:[number,number,number,number,number,number,number][]=[]
@@ -173,12 +180,12 @@ export function bedding(finds:Finds,few:boolean){
   put.push([x,z,.07+.21*r()**1.4,2*PI*r(),(r()-.5)*(lies&&away(x,z)<.16?1.0:.55),r(),r()])
   const v=.42+.50*r();straw.setColorAt(i,c.setRGB(.86*v,.68*v*(1-.07*r()),.40*v*(1-.22*r())))
  }
- function press_(k:number){
-  if(Math.abs(k-last)<.004)return;last=k
-  for(let i=0;i<n;i++)p.setY(i,flat[i]+k*pressed[i]);p.needsUpdate=true;g.computeVertexNormals()
-  put.forEach(([x,z,l,turn,tip,q,e],i)=>{o.position.set(x,y(x,z,k)+.006+.022*q+Math.abs(sin(tip))*l*.35,z);o.rotation.set((e-.5)*.7,turn,tip,'YZX');o.scale.set(l,.15+.15*q,.15+.15*q);o.updateMatrix();straw.setMatrixAt(i,o.matrix)});straw.instanceMatrix.needsUpdate=true
+ function press_(k:number,f:number){
+  if(Math.abs(k-last)<.004&&Math.abs(f-trod)<.004)return;last=k;trod=f
+  for(let i=0;i<n;i++){const h_=flat[i]+k*pressed[i];p.setY(i,mix(h_,min(h_,.022),f*stood[i]))}p.needsUpdate=true;g.computeVertexNormals()
+  put.forEach(([x,z,l,turn,tip,q,e],i)=>{o.position.set(x,y(x,z,k,f)+.006+.022*q+Math.abs(sin(tip))*l*.35,z);o.rotation.set((e-.5)*.7,turn,tip,'YZX');o.scale.set(l,.15+.15*q,.15+.15*q);o.updateMatrix();straw.setMatrixAt(i,o.matrix)});straw.instanceMatrix.needsUpdate=true
  }
- press_(lies?1:0);root.add(straw);root.traverse(q=>{q.frustumCulled=false});indoors(root)
+ press_(lies?1:0,lies?0:1);root.add(straw);root.traverse(q=>{q.frustumCulled=false});indoors(root)
  return {root,press:press_,dispose(){root.removeFromParent();g.dispose();m.dispose();straw.geometry.dispose();(straw.material as T.Material).dispose();straw.dispose()}}
 }
 function stalks(count:number){

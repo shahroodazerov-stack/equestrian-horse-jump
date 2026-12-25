@@ -36,6 +36,8 @@ import {armful,litter,stalk} from './litter'
 import {lyingCoat} from './lying-coat'
 import {moonlit} from './moonlit'
 import {long,rolls,shakes,stood} from './rolling'
+import {led,onRope,shownOf,type Habits} from '../habits'
+import {oneSided} from './one-sided'
 import {whips} from './whips'
 import {ground,heading,inLorry,light,lorry,steep,yard} from './yard'
 
@@ -65,10 +67,12 @@ const strawy=new T.Color(1.55,1.10,.56)
 // What the box has besides it: a little of the aisle, and what the boards give back.
 const night:Daylight={...inside,around:[.030,.027,.026],lamp:.14}
 export type Coming=Awaited<ReturnType<typeof coming>>
-export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<Build>,others:Neighbour[],leather?:string,won?:Rosette,few?:boolean,still?:boolean,say?:(k:Said,loud:number,pan:number)=>void}){
+export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<Build>,others:Neighbour[],leather?:string,won?:Rosette,few?:boolean,still?:boolean,habit?:Partial<Habits>,say?:(k:Said,loud:number,pan:number)=>void}){
  const few=!!o.few,l:Loose=set.add(o.look,o.who,undefined,0,o.body),yd=await yard(set,{few}),b=box(set),them=row(set),meter=metered(o.look)
  // The lens is opened for a dark coat, but the lamp in the box hangs right over him: a dark bay was orange under it.
  const near=Math.min(meter,1.12)
+ // What his riders have made of him goes home with him, and one has it in the hand.
+ const own=shownOf(o.habit),rein=onRope(own);if(own?.falls)oneSided(l,own.falls)
  const say=(k:Said,loud=1,at?:T.Vector3)=>o.say?.(k,loud,at?clip(at.clone().project(set.camera).x*.6,-1,1):0)
  // --- The lamps. The same ones shine in the yard and in the barn, so that nothing has to be compiled at the cut.
  const spot=new T.SpotLight(new T.Color(...light.warm),light.door,26,light.cone,1,1.55),amber=new T.PointLight(new T.Color(...light.amber),0,16,1.5),lamp=new T.SpotLight(new T.Color(...light.inside),light.lorry,18,1.15,1,1.5),aisle=new T.PointLight(new T.Color(1,.80,.58),0,9,1.6)
@@ -128,7 +132,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   const w=Math.tan(lens.fov*PI/360),far=lens.from.distanceTo(lens.to);lens.to.addScaledVector(p.set(1,0,0).applyQuaternion(c.quaternion),tall*whole.mid*w*wide*far);lens.fov=mix(lens.fov,Math.atan(w*mix(.84,1.30,clip((whole.half/.80-.84)/.46)))*360/PI,tall)
  }
  let run=runner({x:0,z:0,heading,k:1,ground,landed(_i,p,speed){const on=steep(p.x,p.z)>0||p.y>.5;say(on?'ramp':'step',clip(.30+speed*.35),p)}}),way=over
- const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'walk' as 'walk'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,end:false,bite:0,free:false,again:false,out:0,off:-1}
+ const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'walk' as 'walk'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,held:0,lead:0,end:false,bite:0,free:false,again:false,out:0,off:-1}
  const calm=settle(3.6,9),lens:Lens={from:V(),to:V(),fov:46,open:.008,bright:1},ring=V(),palm=V(),nose=V(),face=V(),out=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4();let pose:ReturnType<Loose['pose']>|undefined,cut=true,wide=1.78
  const mine=new Set<T.Object3D>([l.root,rope.mesh,snap,hands.right.group,hands.left.group,steam.points,chaff.mesh]),hidden:T.Object3D[]=[]
  // --- From one place to the other ---
@@ -151,7 +155,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    them.show(true)
   }
   moon_.on.value=yardly?1:0;moon_.calm.value=place==='aisle'?1:0;next.visible=lane.root.visible=place==='aisle';if(old&&!yardly)old.visible=place!=='aisle'
-  bed.near(place==='box');coat.box(place==='box');coat.bed(place==='box'?glows_:undefined,b.at(0,0,1).sub(b.at(0,0,0)))
+  bed.near(place==='box');coat.box(place==='box');coat.under(place==='box'?0:1);coat.bed(place==='box'?glows_:undefined,b.at(0,0,1).sub(b.at(0,0,0)))
   if(place==='box')doorway.value.set(0,0,0,99);else doorway.value.copy(gloom)
   // From in here one sees the bars of the others and nobody behind them.
   if(place==='box')them.show(false)
@@ -205,7 +209,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    const k=last.sees(s.doing==='eats'?s.phase:0,s.out,!!o.still);if(k>0){lens.from.lerp(b.at(mix(-.45,-.24,tall),1.565,mix(.58,.62,tall)),k);lens.to.lerp(b.at(mix(.42,.40,tall),mix(1.60,1.50,tall),-2.1),k);lens.fov=mix(lens.fov,mix(61,80,tall),k);if(s.off>0)lens.bright=1.42*last.eyes(s.off)}}
   else{
    // At his near shoulder. On the ramp you go ahead of him and look up, and then he has caught up with you.
-   const k=ease((s.far-starts-.6)/4.6),front=mix(2.75,.20,k),side=mix(1.62,1.06,k),A=way.at(s.far+front),H=way.heading(s.far+front),bob=.012*clip(r.speed)*sin(s.sway*2)*(o.still?0:1)
+   const k=ease((s.far-starts-.6)/4.6),front=mix(2.75,.20,k)-s.lead*k,side=mix(1.62,1.06,k),A=way.at(s.far+front),H=way.heading(s.far+front),bob=.012*clip(r.speed)*sin(s.sway*2)*(o.still?0:1)
    const a=V(A.x-side*sin(H),feel.eyes+bob,A.z-side*cos(H)),ahead=way.at(s.far+front+4.2),right=V(sin(H),0,cos(H)),to=face.clone().lerp(ahead.setY(1.42).addScaledVector(right,1.35),k*.90)
    // However narrow the picture is, his face stays in it.
    const half=Math.atan(Math.tan(mix(mix(52,56,k),mix(66,70,k),tall)*PI/360)*w/h),a0=atan2(to.z-a.z,to.x-a.x),a1=atan2(face.z-a.z,face.x-a.x),off=wrap(a1-a0),d=hypot(to.x-a.x,to.z-a.z),more=off-clip(off,-min(.34,half*.48),min(.44,half*.62));if(more){to.x=a.x+d*cos(a0+more);to.z=a.z+d*sin(a0+more)}
@@ -220,8 +224,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    if(past(feel.call)){s.called=0;say('call',1,face)}if(past(feel.answer)){s.heard=0;say('answer',1)}
    follow(dt,0);if(press&&s.t>1){goes('yard');if(s.t<feel.answer){s.heard=0;say('answer',.9)}}
   }else if(s.place==='yard'){
-   const down=s.far<starts+3.6,want=press?down?feel.ramp:mix(feel.own*.94,feel.own*1.06,o.who.lively):0;s.stood=want?0:s.stood+dt;follow(dt,want)
-   s.mine+=((press?r.speed:0)-s.mine)*min(1,dt*4);s.pull+=((press&&!down?.35:0)-s.pull)*min(1,dt*1.5);s.tight+=((press?s.pull:s.pace>.2?.8:0)-s.tight)*min(1,dt*5)
+   const down=s.far<starts+3.6,want=(press&&s.held>=rein.slow?down?feel.ramp:mix(feel.own*.94,feel.own*1.06,o.who.lively):0)*rein.pace;s.held=press?s.held+dt:0;s.stood=want?0:s.stood+dt;follow(dt,want)
+   s.mine+=((press?r.speed:0)-s.mine)*min(1,dt*4);s.pull+=((press&&!down?.35:0)-s.pull)*min(1,dt*1.5);s.tight+=(max(press?s.pull*(1-rein.slack):s.pace>.2?.8*(1-.7*rein.slack):0,rein.pull*(press||s.pace>.2?1:own?.stirs?.6:.35))-s.tight)*min(1,dt*5)
    if(s.place==='yard'&&r.z<-.35)goes('aisle')
   }else if(s.place==='aisle'){
    // The rope is off. From here he does not need anybody.
@@ -248,8 +252,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
     else{const was=s.off,at=(x:number)=>was<x&&s.off>=x;s.off+=dt;if(at(feel.moon))say('rolls',1);if(at(feel.shuts+.12))say('dark',1);if(at(feel.dark)&&!s.end){s.end=true;say('home',1)}}}
    if(s.since>.9&&s.since-dt<=.9)say('nicker',.6)
   }
-  s.pace=r.speed;s.sway+=s.mine*dt*2*PI/1.45
-  pose=l.pose(s.t,calm(dt,wish(dt)));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
+  s.lead+=(rein.ahead*clip(r.speed/.5)-s.lead)*min(1,dt*1.4);s.pace=r.speed;s.sway+=s.mine*dt*2*PI/1.45
+  {const w_=wish(dt),hall=s.place!=='box'||s.doing==='walk'||s.doing==='turn';pose=l.pose(s.t,calm(dt,own&&hall?led(w_,own,{t:s.t,seed:o.who.seed,going:clip(run.state.speed/.6),you:lens.from}):w_))};face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
   view(w,h)
   if(s.off>=0){
    // The wire glows for a moment longer. Then there is what comes in from the yard, a strip as broad as the door is open.
