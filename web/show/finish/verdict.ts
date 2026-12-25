@@ -56,7 +56,7 @@ const both={away:4.3,round:[24,14,34,4,44].map(q=>q*PI/180),half:.95,below:.66},
 // how far round and how far down.
 const glance={from:1.35,to:3.1,head:.62,nod:.20}
 // The lamp stands on the other side of his nose and above it, so that the face keeps its shape.
-const lamp={much:3.2,round:.2,high:.45}
+const lamp={much:1.9,round:.2,high:.45}
 export class Verdict{
  time=0
  private readonly s:Float32Array
