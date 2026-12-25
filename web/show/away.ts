@@ -54,7 +54,8 @@ export function rideAway(){
  const land=app.course.land?relief(app.course):undefined,{s}=run
  page('away','results')
  out=new RideOut(run,app.course,land&&pullUp(app.course,s[1],s[2],s[3],land));cuts=land?wild:ring;carry=0;moved=0;spent=0;left=false;app.hud=true
- hudView();el('hud').classList.add('away')
+ // The card of the start is part of every new strap, and would lie over it here.
+ hudView();el('hud').classList.add('away');el('hud').classList.remove('carded');el('card').hidden=true
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
  soft=new Soft(app.view.scene);shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
