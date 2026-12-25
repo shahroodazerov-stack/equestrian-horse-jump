@@ -5,6 +5,7 @@ import type {RideEvent} from '../sim'
 import type {Run} from '../run'
 import {told,type Told} from './crowd-mood'
 import {near} from './crowd-near'
+import {scene} from '../show/scene'
 import {presetOf} from '../view/presets'
 
 // The test pictures (tools/shoot) load this file without the menus of the game,
@@ -29,13 +30,14 @@ const placeIn=(run:Run)=>(e:RideEvent)=>{
 export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,at:placeIn(run)})
 told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}
 // The pair on its way in is a ride of its own, which has trotted for 420 ticks before it is
-// seen (web/show/ride-in.ts). At the prize-giving the clock is that of the ceremony.
+// seen (web/show/ride-in.ts). What the picture is about just then the show writes down in
+// web/show/scene.ts: in the lane nobody sees him yet, and at the hymn nobody claps.
 const trotted=420
 told.scene=s=>{
  if(!game)return
- const {app,motion}=game
- if(app.screen==='honour'){const at=honour?.trial.state?.at;return at===undefined?undefined:{what:'prizes',age:at}}
- if(app.screen==='riding'&&app.opening&&app.run&&!app.run.s[0]&&app.run.s!==s&&motion.display!==s&&s[0]>=trotted)return {what:'arrives',age:(s[0]-trotted)/120}
+ const {app,motion}=game,{part,age,seen,greeted}=scene
+ if(app.screen==='honour'){const at=honour?.trial.state?.at;return at===undefined?undefined:{what:'prizes',age:at,quiet:part==='hymn',lap:part==='lap'?age:undefined,greeted:part==='lap'?greeted:undefined}}
+ if(app.screen==='riding'&&app.opening&&app.run&&!app.run.s[0]&&app.run.s!==s&&motion.display!==s&&s[0]>=trotted){const since=Math.min(seen,(s[0]-trotted)/120);return {what:'arrives',age:since,sees:since,named:part==='named'?age:part==='enters'?0:undefined}}
 }
 // How many of the public the present setting wants as figures. It may change while a venue stands.
 const crews={performance:0,balanced:200,cinematic:500}

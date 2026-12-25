@@ -3,7 +3,7 @@
 import {onRide} from '../app/ride/listen'
 import {app,canvas} from '../app/state'
 import {showing} from '../show/again'
-import {setAnthem,trial} from '../show/honour/stage'
+import {pieces,setAnthem,trial} from '../show/honour/stage'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
 import {hymn as whole,opening,prize,round,rounds} from './pieces'
@@ -36,7 +36,7 @@ const ceremony=(seconds:number)=>{
  const {parts,last}=prize(seconds);let over=false
  const begin=()=>{
   if(over)return
-  if(trial.state?.at){void app.audio.songs?.play('prize',parts,last,()=>!over);return}
+  if(trial.state?.at){void app.audio.songs?.play('prize',parts,last,()=>!over);void app.audio.songs?.load('hymn');void app.audio.songs?.load('lap');return}
   requestAnimationFrame(begin)
  }
  requestAnimationFrame(begin)
@@ -66,4 +66,4 @@ const crossing=(list:MutationRecord[])=>{
  if((app.screen==='replay'||app.screen==='away'&&!showing())&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)
 }
 // While the files load only the lists of the game may be filled, see docs/threads.md.
-onLoad(async()=>{setAnthem(ceremony);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})
+onLoad(async()=>{setAnthem(ceremony);pieces.hymn=hymn;pieces.lap=lapMusic;new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})

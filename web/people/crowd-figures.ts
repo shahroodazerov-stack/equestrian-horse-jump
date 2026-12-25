@@ -4,7 +4,7 @@
 // posed only every second or third frame, each time for the tick of that frame. A figure is the person on the card: the same face, the same clothes in
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
-import {actor,bearing,natures,tie,toBoard,type Nature} from './crowd-acting'
+import {actor,bearing,natures,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {girth,trousers,trousersGL} from './crowd-bodies'
 import {clothGL,creases} from './crowd-cloth'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
@@ -219,10 +219,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
  }
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  o.forth=0;const goes=p.walk?p.going??0:0,swings=goes>0&&(n.a<.62||p.job==='hand')&&p.sits===undefined
+  o.forth=0;const goes=p.walk?p.going??0:0,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
   if(p.sits!==undefined)goes_(n,now,m_,o);if(p.walk&&p.sits!==undefined)o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes
-  else if(p.walk&&p.job==='hand'){
-   // The ring crew does its job, and walks when it has to.
+  else if(p.walk&&(p.job==='hand'||p.job==='lane')){
+   // The ring crew does its job, and walks when it has to. So do those in the lane.
    work(n,now,m_,o);if(goes>0){for(let j=0;j<o.count;j++)o.weight[j]*=1-goes;o.pose[o.count]=standing;o.weight[o.count++]=goes;o.look*=1-goes;o.lean=o.lean*(1-goes)-.05*goes;o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes}}
   else if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=0;const k=cos(p.step!);o.bounce=-.88*(1-cos(.42*k))*goes}
   else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
@@ -238,7 +238,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}
   // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
   const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,to_=(x:number,z:number)=>atan2(-x*c+z*s,x*s+z*c)
   let seen=to_(dx,dz)*flip;const reads=toBoard(m_,p);if(reads>0){const x=m_.board.x-p.x,z=m_.board.z-p.z,there=to_(x,z);if(abs(there)<1.9&&hypot(x,z)>6)seen+=(there*flip-seen)*reads}
-  const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away),aim=min(1.3,max(-1.3,seen))
+  const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away)*(p.job?1:notices(m_,p)),aim=min(1.3,max(-1.3,seen))
   const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
   const D=data,row=slot*wide*4;let lx=0,lz=0

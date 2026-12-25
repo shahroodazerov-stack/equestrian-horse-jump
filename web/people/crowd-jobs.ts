@@ -22,7 +22,7 @@ import type {Left} from './crowd-ways'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
-export type Job='trainer'|'groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|Star
+export type Job='trainer'|'groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|'lane'|Star
 type Disc={x:number,z:number,r:number}
 // Ground where somebody may stay during a ride: off the way of the horses, off the
 // take-off and the landing of every fence, clear of what stands in the ring.
@@ -125,6 +125,14 @@ export function trade(poses:string[]){
    if(job==='crew'){over(o,N.stand,up*up*(3-2*up));o.lean-=.45*up*(1-up)*2}
    over(o,N.ready,(job==='crew'?ease(up*2-1):1)*max(busy*.85,lies))
    if(rail>0)o.dismay=.25*swell(rail,1.6,.2,.8)
+  }
+  else if(job==='lane'){
+   // Two who talk in the middle of the way, until they see who comes.
+   const w=1-(g.sees??0),mine=floor(now/3.1)%2===(h[2]<.5?0:1)?ease(sin(now/3.1%1*PI)*1.6):0
+   over(o,N.sfold,h[2]<.5?.0:w);over(o,N.stalk,w*mine*(.65+.30*sin(now*2.2+g.phase)));o.look=w;o.yaw=0;o.pitch=-.03+.03*sin(now*2.3+g.phase*9)*mine;o.cheer=w*(.15+.2*mine)+.35*(1-w)
+   o.lift=.6*swell(1-w,1.01,.5,.4)
+   // He is in, and they wish him well.
+   if(g.glad)claps(o,n,now,.9*g.glad)
   }
   if(g.bends)over(o,N.lift??N.ready,g.bends)
   // From her case the vet steps forward when she gets up.

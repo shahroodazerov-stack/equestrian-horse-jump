@@ -29,6 +29,8 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  walk?:(now:number)=>void,step?:number,going?:number,
  // How far one of the ring crew bends down for a rail (crowd-crew.ts).
  bends?:number,
+ // How far somebody in the lane has seen who comes, and claps once he is by (crowd-way-in.ts).
+ sees?:number,glad?:number,
  // How they sit once they have settled (crowd-rest.ts): the first way, and the one they change to.
  rest?:[number,number],
  // The pattern of what they wear and its second colour (crowd-cloth.ts).

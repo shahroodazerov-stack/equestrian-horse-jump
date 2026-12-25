@@ -24,6 +24,8 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
  claps:number,      // the share who clap because a pair comes in, or because prizes are given
  stands:number,rose:number,// the share who get up for that, and the seconds since the first did
  beat:number,time:number,// how far they clap as one, and the claps since they began to
+ waves:Moment,      // on the lap of honour: where he rides, and how long ago he waved to the stand
+ sees:number,       // seconds since the pair came out of the lane into the light. Before that nobody looks there
  share:number,      // how many clap for a round that was not clear
  board:Moment,      // the time stands on the board, and `power` is the share who look there
  eyes:[number,number]}// where everybody looks: the horse, or the rider without one
@@ -32,8 +34,12 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
 // test may answer for itself. `at` is where the horse was at the tick of an event.
 export type Told={events:readonly RideEvent[],version?:number,at?:(e:RideEvent)=>readonly [number,number]|undefined}
 // `scene` is what goes on around the ride, for a state that belongs to none: the pair comes
-// in through the gate, or the prizes are given. `age` counts the seconds of it.
-export type Scene={what:'arrives'|'prizes',age:number}
+// in through the gate, or the prizes are given. `age` counts the seconds of it. `sees` is how
+// long ago he came into the light, 0 while he is still in the lane, and `named` how long ago one
+// has heard who it is, 0 if that is still to come. `lap` is how long the lap of honour goes on
+// already, `greeted` how long ago he waved to the stand on it, and `quiet` is the hymn: whoever
+// stands stays on their feet, and no hand moves.
+export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,quiet?:boolean,lap?:number,greeted?:number}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
@@ -66,14 +72,22 @@ export function feel(course:Course|undefined){
  const stake=stakeOf(course),welcomes=!!(jumping&&course.circuit&&!course.home),wall=course?.circuit&&!course.home?stops[course.circuit.site].screen:undefined,screen=typeof wall==='object'?wall:undefined
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,share:.78,board:none()}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,waves:none(),sees:Infinity,share:.78,board:none()}
    if(!course||!(jumping||field))return m
    const scene=told.scene(s)
    if(scene&&jumping){
     const t=scene.age
-    // They clap while the horse moves. When it stands and the rider salutes, the stand is still, until the bell.
-    if(scene.what==='arrives'){const moves=ease((s[4]-.4)/1.9);m.claps=welcomes?(.50+.30*stake)*ease((t-1)/1.8)*moves:0;m.hush=.35+.35*(1-moves);return m}
-    m.claps=.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3);m.beat=ease((t-prizes.lap)/1.7);m.time=max(0,t-prizes.lap)/prizes.beat;m.hush=.55;return m
+    if(scene.what==='arrives'){
+     // While he comes down the lane the stand talks. Then one after the other sees him (`sees`), those who
+     // have seen him begin to clap, and more do as soon as everybody knows who it is. They clap while
+     // the horse moves. When it stands and the rider salutes, the stand is still, until the bell.
+     const moves=ease((s[4]-.4)/1.9),known=scene.named===undefined?1:ease(scene.named/1.2),lane=scene.sees===0
+     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-.3)/1.5)*moves:0;m.hush=lane?.08:.35+.35*(1-moves);return m
+    }
+    const lap=scene.lap??t-prizes.lap
+    m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
+    m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55
+    m.waves={x:s[1],z:-s[2],age:scene.greeted??Infinity,power:m.beat};return m
    }
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0

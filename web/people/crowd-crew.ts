@@ -28,8 +28,9 @@ export function wayRound(c:Course,from:Spot,to:Spot,but:number):Spot[]{
  }
  return out
 }
-// `over` says how long ago the round ended, less than nothing while it lasts, and `down` which fences lie on the ground.
-export type Round={over:number,down:(i:number)=>boolean}
+// `over` says how long ago the round ended, less than nothing while it lasts, `down` which fences lie
+// on the ground, and `pair` how far down towards the gate and the lane the horse is.
+export type Round={over:number,down:(i:number)=>boolean,pair:number}
 export function ringCrew(c:Course|undefined,round:Round,things?:readonly {x:number,z:number,r:number}[]):Guest[]{
  if(!c?.circuit||c.home||c.mode!==0&&c.mode!==3||!c.route.length)return []
  const site=c.circuit.site,posts=crewPosts(site,starsAt(c,things as {x:number,z:number,r:number}[]),floorOf(c),c),out:Guest[]=[]

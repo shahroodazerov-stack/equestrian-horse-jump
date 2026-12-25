@@ -15,7 +15,9 @@ export type Placed={place:number,name:string,team:string,horse:string,you?:true}
 // `in` are the first three, and you behind them if you came in fourth to sixth.
 export type Honour={class:string,city:string,nation:string,in:Placed[],mine:number,lines:string[],
  // Three riders of one nation, where the class was between teams.
- side?:string}
+ side?:string,
+ // A Grand Prix or a Nations Cup. Then there is a hymn for the winner.
+ grand?:boolean}
 const seconds=(n:number)=>tr`${n.toFixed(2)} seconds`
 const points=(n:number)=>counted(+n.toFixed(2),'penalty','penalties')
 // The gap to the next one, from the side of the player. It goes on after the names.
@@ -53,7 +55,7 @@ export function fromOutcome(o:Outcome|undefined):Honour|undefined{
  if(mine<0)return
  const gap=mine?gapOf(in_[0],in_[all[mine].place-1]):gapOf(in_[0],in_[1]),off=o.rows.filter(q=>q.off).length,clear=o.rows.filter(q=>!q.out&&!q.faults).length
  const worth=off?tr`${counted(off,'rider')} of ${o.rows.length} came back for the jump-off.`:clear?tr`${counted(clear,'clear round')} from ${counted(o.rows.length,'starter')}.`:tr`Nobody of ${counted(o.rows.length,'starter')} went clear.`
- return {class:say(o.class.name.replace(/^.* · /,'')),city:at?.city??'',nation:at?.flag??'',in:all,mine,lines:[told(all,gap,o.rows.length),worth]}
+ return {grand:twoRounds(o.class),class:say(o.class.name.replace(/^.* · /,'')),city:at?.city??'',nation:at?.flag??'',in:all,mine,lines:[told(all,gap,o.rows.length),worth]}
 }
 // A class of the career. It has just been closed when nothing of it is still to ride.
 export function fromCareer(c:Career|undefined):Honour|undefined{
@@ -61,7 +63,7 @@ export function fromCareer(c:Career|undefined):Honour|undefined{
  // The class that was ridden last. The career may have passed over some behind it already,
  // such as the consolation class, which nobody rides who was in the Grand Prix.
  const i=latest(v),done=v.done[i],k=classes(show)[i];if(!done||!k)return
- const at=places[show.place],base={class:say(k.name),city:at.city,nation:at.flag}
+ const at=places[show.place],base={grand:k.kind==='grandprix'||k.kind==='nations',class:say(k.name),city:at.city,nation:at.flag}
  const worth=(prize:number,pts:number)=>prize&&pts?tr`Worth ${money(prize)} and ${counted(pts,'ranking point')}.`:prize?tr`Worth ${money(prize)}.`:pts?tr`Worth ${counted(pts,'ranking point')}.`:tr`${counted(done.rows.length,'pair')} started.`
  if(k.kind==='nations'){
   const list=teams(k,done.rows,id=>teamOf(y,id)),own=list.find(q=>q.riders.some(r=>!r.id));if(!own||own.place>3)return

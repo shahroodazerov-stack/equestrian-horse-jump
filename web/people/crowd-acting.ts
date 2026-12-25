@@ -79,6 +79,14 @@ export const toBoard=(m:Mood,g:Guest)=>m.board.power>0?ease((m.board.power-.90*p
 export const gather=2.2
 // How far somebody has joined those who clap, when `share` of all do.
 export const joins=(share:number,own:number)=>ease((share-own)/.07)
+// Somebody comes in at the gate. Each notices it at a moment of their own, and those who are near before the others.
+export const notices=(m:Mood,g:{x:number,z:number,phase:number})=>m.sees>9?1:ease((m.sees-.15-1.1*part(g.phase*6.91)-.006*hypot(m.eyes[0]-g.x,m.eyes[1]-g.z))/.55)
+// On the lap of honour: how much he rides for those who sit here. Within a dozen metres they get up for him,
+// and when he waves to them, within twenty.
+export const hails=(m:Mood,g:{x:number,z:number,phase:number})=>{
+ if(!(m.waves.power>0))return 0
+ const d=hypot(m.waves.x-g.x,m.waves.z-g.z),t=m.waves.age-.25-.6*part(g.phase*2.93);return m.waves.power*max(.8*exp(-((d/12)**2)),exp(-((d/21)**2))*swell(t,3.6,.35,1.2))
+}
 export type Names=Record<string,number>
 export function actor(poses:string[]){
  const N:Names={};poses.forEach((p,i)=>N[p]=i)
@@ -143,11 +151,13 @@ export function actor(poses:string[]){
   }
   // Somebody rides in, or the prizes are given. Each joins at a moment of their own.
   if(m.claps>0){
-   const w=n.act==='flag'?0:joins(m.claps,a),up=seated?b<m.stands?ease((m.rose-gather*b)/.8)*((g.who??0)%2?1:free):0:1
+   const w=n.act==='flag'?0:joins(m.claps,a)*notices(m,g),hail=hails(m,g),stays=seated&&b<m.stands?ease((m.rose-gather*b)/.8):0,up=seated?max(stays,ease((hail-.28-.24*c)/.26))*((g.who??0)%2?1:free):1
    if(w>0||up>0){
     if(seated&&up>0){over(o,N.rise,min(1,3.2*up*(1-up)*1.2));over(o,N.stand,up*up*(3-2*up))}
     claps(o,n,now,w*(seated?1-up:n.act==='rail'?ease(m.rose/.8):1),!seated);if(seated)claps(o,n,now,w*up,true)
     o.cheer=max(o.cheer,(.30+.30*ease(m.rose)+.12*sin(now*1.3+g.phase*4))*w);o.look*=1-w
+    // He rides by, or waves to them: arms go up, and some hop.
+    if(hail>.1&&up>.5){const e=ease((hail-.12-.70*h[6])/.18);if(e>0&&!n.child){over(o,h[0]<.42?N.raise_:h[0]<.62?N.pump:h[2]<.2?N.sphone:N.raise_,e*(h[0]<.62?1:.45+.55*ease(1.5*sin(now*2.1+g.phase*4))));o.cheer=max(o.cheer,.85*e);if(c<.4)o.bounce=.05*e*abs(sin(now*(5.2+1.2*a)+g.phase))}}
     if(m.beat>0&&up>.5)o.sway+=.022*m.beat*sin(PI*(m.time+.08*(b-.5)))
    }
   }
