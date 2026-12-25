@@ -91,7 +91,9 @@ const pars=`
   // ---- Creases that come and go with the face, in metres of depth. wide: what the lens can still tell apart.
  float cut_(float d,float w,float wide){float v=max(w,wide);return exp(-d*d/(v*v))*w/v;}
  float creases(vec3 p,float wide){
-  float s=abs(p.z),h=0.,glad=smoothstep(.16,.80,p.z>0.?faceNow[1].y:faceNow[1].x),cross_=smoothstep(.22,.80,.5*(faceNow[0].x+faceNow[0].y)),up=smoothstep(.16,.62,faceNow[0].w+.7*faceNow[0].z);
+  float s=abs(p.z),h=0.,old=clamp(years-1.,0.,1.2),
+   // Who has narrowed the eyes against the sun for years has the fan beside them at rest too, faintly, and it cuts in at once.
+   glad=max(smoothstep(.06,.52,p.z>0.?faceNow[1].y:faceNow[1].x),.34*old),cross_=max(smoothstep(.16,.70,.5*(faceNow[0].x+faceNow[0].y)),.30*old),up=max(smoothstep(.16,.62,faceNow[0].w+.7*faceNow[0].z),.38*old);
   if(glad>0.&&s>.018&&abs(p.y)<.030){
    // Four lines run out from the corner of the eye, no two alike, and the lower ones bend down round the cheek.
    vec2 q=vec2(length(vec2(p.x-corner.x,s-corner.z)),p.y-corner.y);float r=length(q),a=atan(q.y,q.x),far=(r-.010)/.010,odd=p.z>0.?.06:-.04;
@@ -102,18 +104,19 @@ const pars=`
    // Under the lower lid, where the cheek has come up to meet it, and a finer one close to the lashes.
    vec2 v=vec2(s-corner.z+.0135,p.y);float low=smoothstep(-.001,-.0055,p.y)*smoothstep(.0185,.0245,s),l=length(v/vec2(.0190,.0118)),m=length(v/vec2(.0165,.0088));
    h+=low*(.75*cut_((l-1.)*.0118,.00085,wide)*smoothstep(.0190,.0125,abs(v.x+.002))+.40*cut_((m-1.)*.0088,.00050,wide)*smoothstep(.0135,.0070,abs(v.x-.003)));
-   h*=glad;
+   // In a broad laugh they lie close and soft. Cut any deeper they looked like lashes drawn on the temple.
+   h*=glad*mix(1.,.66,glad);
   }
   // Between the brows, upright, when they draw together: two short soft folds that lean apart, no two alike. And across the forehead when they go up.
   if(s<.022&&p.y>.002&&p.y<.040){float up_=p.y-.018,long_=p.z>0.?.031:.027;h+=cross_*mix(.95,.70,step(0.,p.z))*cut_(s-.0066-.16*up_+9.*up_*up_-(p.z>0.?.0011:0.),.00145,wide)*smoothstep(.003,.011,p.y)*smoothstep(long_,long_-.013,p.y);}
   if(p.y>.030&&s<.048)h+=up*(.8*cut_(p.y-.0405-.0030*cos(s*75.),.00085,wide)+.7*cut_(p.y-.0490-.0026*cos(s*70.+.4),.00085,wide))*smoothstep(.046,.030,s);
-  return h*.00026*years;
+  return h*.00026*min(years,1.8);
  }
  // The fold from the wing of the nose to beside the mouth, 1 at its bottom. A smile draws it, a wrinkled nose helps.
  float furrow(vec3 p,float wide){
   bool r=p.z>0.;float much=smoothstep(.12,.95,(r?faceNow[2].x:faceNow[1].w)+.30*(r?faceNow[1].y:faceNow[1].x)+.45*(r?faceNow[3].y:faceNow[3].x)+.55*faceNow[2].y+.30*faceNow[3].w),t=(fold.y-p.y)/(fold.y-fold.w);
   // Even at rest it is there in a grown face, broad and soft. Only a laugh makes a line of it.
-  much=max(much,.46*min(years,1.4));if(t<-.3||t>1.5||p.x<-.06)return 0.;
+  much=max(much,.44*min(years,1.8));if(t<-.3||t>1.5||p.x<-.06)return 0.;
   float u=max(t,0.),lean=(fold.z-fold.x)/(fold.y-fold.w),d=(abs(p.z)-fold.x-(fold.z-fold.x)*pow(max(u,1e-3),.72))/sqrt(1.+lean*lean),w=max(mix(.0017,.0034,clamp(t,0.,1.))*mix(2.3,1.35,smoothstep(.25,.9,much)),wide);
   return much*smoothstep(-.16,.12,t)*smoothstep(1.42,.80,t)*exp(-d*d/(w*w));
  }
@@ -228,13 +231,13 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      {vec2 a_=vec2(.0620,-.0330),b_=vec2(.0385,fold.w+.0045)-a_,c_=vec2(z0_,y0_)-a_;float t_=clamp(dot(c_,b_)/dot(b_,b_),0.,1.),d_=length(c_-b_*t_),fall_=exp(-d_*d_/(.0082*.0082))*face_*smoothstep(-.05,.25,t_)*mix(.55,1.,min(years,1.));
       dent_=.0010*fall_-.0009*exp(-pow((z0_-.0465)/.0135,2.)-pow((y0_+.0175)/.0095,2.))*face_;brown+=.11*fall_*(1.-red_);open2_*=1.-.09*fall_;}
      // Up at five every day: from the inner corner of the eye a shallow trough runs out over the cheek, bluish at the bottom, with a small pouch above it. Not the same on both sides.
-     {float u_=(z0_-.0135)/.0330,old_=min(years,1.5)*(body.z>0.?1.:.82),way_=y0_+.0108+.0066*sin(3.1416*clamp(u_,0.,1.)),on_=face_*smoothstep(-.05,.18,u_)*smoothstep(1.02,.62,u_)*old_,low_=on_*exp(-way_*way_/(.0023*.0023)),bag_=on_*exp(-pow((way_-.0046)/.0027,2.));
-      dent_+=.00042*low_-.00026*bag_;brown+=.16*low_+.05*bag_;blood+=.10*low_;open2_*=1.-.13*low_;}
+     {float u_=(z0_-.0135)/.0330,old_=min(years,2.)*(body.z>0.?1.:.82),way_=y0_+.0108+.0066*sin(3.1416*clamp(u_,0.,1.)),on_=face_*smoothstep(-.05,.18,u_)*smoothstep(1.02,.62,u_)*old_,low_=on_*exp(-way_*way_/(.0023*.0023)),bag_=on_*exp(-pow((way_-.0046)/.0027,2.));
+      dent_+=.00048*low_-.00036*bag_;brown+=.17*low_+.05*bag_;blood+=.11*low_;open2_*=1.-.15*low_;}
      // The lower lip looks up at the sky. Pale and shining it was a shelf below a line, and every mouth sulked. Below it lies a hollow.
      rose_=red_*smoothstep(fold.w+.0008,fold.w-.0032,y0_);open2_*=1.-.22*rose_;
      {float sulk_=exp(-pow((y0_-fold.w+.0158)/.0046,2.))*smoothstep(.021,.007,z0_)*step(-.02,body.x)*(1.-red_);open2_*=1.-.26*sulk_;brown+=.12*sulk_;dent_+=.0007*sulk_;}
      float orbit_=exp(-pow((z0_-.031)/.0185,2.)-pow((y0_-.0015)/.0135,2.))*face_,ear0_=smoothstep(.050,.060,z0_)*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,y0_)*smoothstep(.040,.030,y0_),neck_=smoothstep(-.095,-.115,y0_-.35*min(0.,body.x+.05));
-     blood+=((.38*cheek_*(1.+.75*mott_)+.44*tip_)*(1.-.75*heat)+.20*ear0_+.30*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=(1.-.24*orbit_)*(1.-.14*ear0_);
+     blood+=((.38*cheek_*(1.+.75*mott_)+.44*tip_)*(1.-.75*heat)+.20*ear0_+(.30+.22*clamp(years-1.,0.,1.))*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=(1.-.24*orbit_)*(1.-.14*ear0_);
     }
     // After a round forehead, nose and upper lip are damp. The cheeks stay matt and burn from within.
     damp_=0.;
@@ -284,7 +287,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*(1.-scalp_)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
-    if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(.94,.92,.90),.34*z_*(.85+.15*mott_));}
+    if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_)*(1.+.85*(dice(floor(vec2(atan(body.z,body.x+.09)*.075,body.y)/.0010)+floor(body.y*9.))-.5)*smoothstep(.0016,.0006,length(fwidth(body)))),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(.94,.92,.90),.34*z_*(.85+.15*mott_));}
     // A beard that stands: beyond a half it is hair, and what is drawn here is its ground, darker towards the skin.
     if(grown.a>.5&&meat_<.5){float z_=smoothstep(-.026,-.036,body.y)*smoothstep(-.100,-.084,body.x),b_=smoothstep(.22,1.25,brown)*z_;albedo_=mix(mix(albedo_,tone_*exp(-brown_*.45-blood_*blood-.78*lips*red_),z_),grown.rgb*vec3(1.10,.96,.82)*(.20+.24*smoothstep(.75,1.75,brown)),b_*.86);
      // Fair hair shows what lies under it: no black hole there, but its own shade.
@@ -325,12 +328,12 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // the bars of a grid: so they are lit as the one bow they form.
      if(under_<-.5){vec3 bow_=normalize(frame_*vec3(.021,-.002,body.z));float w_=.62*clamp(-1.-under_,0.,1.)*step(0.,dot(bow_,Ng_));Ng_=normalize(mix(Ng_,bow_,w_));normal=normalize(mix(normal,bow_,w_));Nb_=normalize(mix(Nb_,bow_,w_));}
      if(meat_<.5&&under_>-.5&&under_<.5){
-      float w_=length(fwidth(body)),laugh_=furrow(body,.9*w_),line_=creases(body,.9*w_),deep_=line_+laugh_*.00085*min(years,1.3)+dent_;
+      float w_=length(fwidth(body)),laugh_=furrow(body,.9*w_),line_=creases(body,.9*w_),deep_=line_+laugh_*.00115*min(years,1.6)+dent_;
       // The cord that runs from behind the ear to the collarbone, with a hollow before and behind it. Without it a neck is a column.
       float down0_=clamp((-.055-body.y)/.145,0.,1.),cord_=smoothstep(-.056,-.082,body.y)*(1.-step(.0,body.x))*(1.-scalp_),off_=(atan(abs(body.z),body.x+.088)-mix(1.45,.22,down0_))*.041;
       deep_-=cord_*.0022*exp(-pow(off_/.0075,2.));open2_*=1.-cord_*.30*(exp(-pow((off_+.0145)/.0080,2.))+.6*exp(-pow((off_-.0145)/.0080,2.)));vec2 slope=vec2(dFdx(deep_),dFdy(deep_));
       vec3 r1=cross(q1,Ng_),r2=cross(Ng_,q0);float d_=dot(q0,r1);vec3 g_=sign(d_)*(slope.x*r1+slope.y*r2);
-      normal=normalize(normal+g_/max(abs(d_),1e-12));float full_=min(1.,line_/.00026);open2_*=(1.-.30*full_)*(1.-.56*laugh_);albedo_*=mix(vec3(1.),vec3(.95,.84,.80),laugh_);dull_*=1.-.5*full_;albedo_*=mix(vec3(1.),vec3(.94,.85,.82),full_);
+      normal=normalize(normal+g_/max(abs(d_),1e-12));float full_=min(1.,line_/.00026);open2_*=(1.-.42*full_)*(1.-.62*laugh_);albedo_*=mix(vec3(1.),vec3(.95,.84,.80),laugh_);dull_*=1.-.5*full_;albedo_*=mix(vec3(1.),vec3(.94,.85,.82),full_);
       // Drops as fine as a pin's head, only where one is near enough to see them.
       float near_=smoothstep(.00050,.00022,w_);
       if(damp_>.25&&near_>0.){vec2 c_=vec2(body.z,body.y)/.00125,k_=floor(c_);float n_=dice(k_),big=.22+.20*dice(k_+7.);vec2 f_=fract(c_)-.5-.22*(vec2(dice(k_+3.),dice(k_+5.))-.5);float l_=length(f_)/big;
@@ -389,6 +392,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-116'
+ m.customProgramCacheKey=()=>'living-skin-119'
  return m
 }
