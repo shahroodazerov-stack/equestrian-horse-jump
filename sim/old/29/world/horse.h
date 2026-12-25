@@ -341,7 +341,10 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  for(int k=0;k<4;k++){Foot&f=h.foot[k];const bool rear=k%2==0;const float n=rear?mb:mf,y=rear?yb:yf,c=rear?back:front;f.load*=press*2*(rear?h.rear:1-h.rear);f.used=c>0&&n>0?root(y*y/(n*n)+along*along)/hold:0;}
  // Turning him round costs the more the longer he is.
  const float inertia=whole*(.52f-.9f*h.neck-.06f*h.spring);
- h.turn+=((yf*fore-yb*hind)/inertia-(.9f+1.2f*h.run)*h.turn)*dt;
+ // Stretched out he carries more in front, and the middle of all the weight lies nearer to the
+ // forelegs. Without that a galloping horse who leans would spin round his shoulders.
+ const float ahead_=fore+(h.rear*base-fore)*h.run,behind_=base-ahead_;
+ h.turn+=((yf*ahead_-yb*behind_)/inertia-(.9f+1.2f*h.run)*h.turn)*dt;
  const float ay=(yf+yb)/whole;
  h.drift+=(ay-h.speed*h.turn)*dt;
  // In a bend a part of the push goes to the side, and he has to find it again.
@@ -379,7 +382,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // 9. The gait. He changes it when the one he is in does not fit any more what he does:
  // too much work for a trot becomes a canter, a canter that nobody carries falls apart.
  // It happens as a stride begins, for then all of his feet are free to come down anew.
- const float asked=h.ask[0]+h.ask[1],say=points(h,a);
+ const float asked=h.ask[0]+h.ask[1],say=points(h,a),free=1.1f*within((a.up-.08f)/.12f,0,1)*within((100-h.hold)/60,0,1);
  if(h.gait==0){if(asked>.45f&&h.hold<70){h.gait=1;h.phase=0;h.work=.17f;h.speed=.35f;h.rate=.75f;}}
  else if(round){
   const int was=h.gait;
@@ -388,9 +391,10 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
    if(K>.5f?positive(a.lift)>.3f&&h.work>.50f:h.work>.84f||(h.work>.62f&&positive(say)>.30f&&h.speed>2.4f)){h.gait=3;h.wish=1;h.lead=say<-.02f?-1:say>.02f?1:t.crooked<0?-1:1;if(K>.5f)h.lead=a.lift<0?-1:1;}
    else if(h.speed<2.05f&&h.work<.42f)h.gait=K>.5f&&h.speed<1.3f&&h.hold>70&&h.quiet>.7f?0:1;
   }
-  // Work that a canter cannot use at this pace any more stretches him into a gallop.
-  else if(h.gait==3&&h.speed>7.9f&&h.work>1.45f&&h.hold<120)h.gait=4;
-  else if(h.gait==4){if(h.speed<7.3f||(h.speed<8.3f&&h.hold>95))h.gait=3;}
+  // Work that a canter cannot use at this pace any more stretches him into a gallop. A rider who
+  // stands in the stirrups and leaves him his neck asks for it, and then he goes sooner.
+  else if(h.gait==3&&h.speed>7.9f-free&&h.work>1.45f-.15f*free&&h.hold<120)h.gait=4;
+  else if(h.gait==4){if(h.speed<7.3f-free||(h.speed<8.3f&&h.hold>95))h.gait=3;}
   // A schooled horse trots as soon as hand and seat hold him and no leg keeps the canter, with
   // all the spring that he had: that way he goes from the pirouette into the passage.
   else if(h.speed<2.3f-1.4f*K*carried||(stops>.45f&&h.speed<4.6f)||(h.work<.74f&&h.speed<5.2f)||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;

@@ -45,7 +45,7 @@ export class Captions{
  }
  // The plate is as wide as its widest row, which the browser does not do for a
  // text in two rows. The caption for sounds stands above the voices, and in a
- // replay the voices stand above the bar.
+ // replay the voices stand above the bar, beside the results above the row of buttons.
  private fit(){
   if(this.box.hidden)return
   const p=this.line,r=document.createRange(),hud=this.box.parentElement;p.style.width='';r.selectNodeContents(p)

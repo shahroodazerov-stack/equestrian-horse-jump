@@ -6,7 +6,7 @@
 // whoever is closest to the time allowed. If the faster one were in front, the whole board would
 // lie below full gallop with the line followed: that comes home clear on seven courses of eight,
 // a tenth under the time (tools/career/trails.ts). Nothing in here knows the page.
-import {trails} from '../../content/country'
+import {byEase,trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {dice} from '../../content/people'
 import {off,waited,waiting} from '../contest'
@@ -74,7 +74,7 @@ export function keep(d:Pick<Disk,'trails'|'rides'|'pacers'>,r:Ride){
  const best=[mine,bestOf(d,r.c)].filter((m):m is Kept=>!!m).sort((a,b)=>order(r.c,a,b))[0],{[r.c.id]:_,...rest}=d.trails??{}
  d.trails={[r.c.id]:best,...rest}
 }
-// The course he was on last, by its number in the list.
+// The course he was on last, by its number in the list, or the kindest one.
 export const lastTrail=(d:Pick<Disk,'trails'|'rides'|'pacers'>)=>{
- const id=d.rides.find(r=>!r.c.entry&&trailOf(r.c.id))?.c.id??Object.keys(d.trails??{})[0];return Math.max(0,trails.findIndex(c=>c.id===id))
+ const id=d.rides.find(r=>!r.c.entry&&trailOf(r.c.id))?.c.id??Object.keys(d.trails??{})[0];const n=trails.findIndex(c=>c.id===id);return n<0?byEase[0]:n
 }

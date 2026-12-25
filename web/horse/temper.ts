@@ -12,6 +12,7 @@
 // What counts as a mistake is what the riding core or the controls call one: a leg off the beat, a
 // jump with the rider left behind, thrown forward or hanging in the mouth, a take-off from the wrong
 // place, and a hand that he has to fight. Pure functions of the seconds since then, as in reactions.ts.
+import {steady} from './gait-change'
 import {clip} from '../mesh'
 import {Happens as H} from '../../content/ride-events'
 import {Aid,heard,since} from './aids'
@@ -65,7 +66,7 @@ export function offended(m:Mood,s:Float32Array,free:number,events:readonly Told[
 // The hand that he has to fight. Every horse has his head up and wrings his tail then (aids.ts); to
 // that comes his own, for as long as it lasts.
 export function fights(m:Mood,s:Float32Array,free:number,of:Taken){
- const a=free*smooth(s[Aid.Against]*1.1);if(!a)return
+ const a=free*smooth(steady(s,Aid.Against)*1.1);if(!a)return
  const q=a*(1-.5*of.mild)
  add(m,{ears:[-.3,-.3],clamp:.35,tuck:.09,sink:.03,lilt:-.5},q*of.pins);add(m,{head:.05,jaw:.15,white:.2},q*of.toss)
  add(m,{step:.20,tuck:.04,lilt:-.25},q*of.rush);add(m,{up:-.050,chest:-.030,pitch:-.035,neck:-.12,step:-.25,lilt:.6},q*of.sulk)

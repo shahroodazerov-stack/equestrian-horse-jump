@@ -7,6 +7,7 @@
 // through the same function. A horse that stands has nought of all three.
 import * as T from 'three'
 import {turned} from './creases'
+import {earPars,earUniforms,earsOf} from './ears'
 
 export type Table={far:number,steep:number,turn:number[][],centres:number[][],wide:number}
 export const hinds=()=>new Float32Array(6)
@@ -39,10 +40,10 @@ export function haunchShadow(horse:T.SkinnedMesh){
  const now=hinds(),size=new T.Vector2()
  const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
  d.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{hindNow:{get value(){return haunch(horse.skeleton,horse.geometry,now)}},hindSize:{get value(){return sizes(horse.geometry,size)}}})
-  shader.vertexShader=haunchPars+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=hindMove(hindShare(position.z));')
+  Object.assign(shader.uniforms,earUniforms(earsOf(horse.skeleton),{value:horse.skeleton.bones.findIndex(b=>b.name==='LEar')}),{hindNow:{get value(){return haunch(horse.skeleton,horse.geometry,now)}},hindSize:{get value(){return sizes(horse.geometry,size)}}})
+  shader.vertexShader=haunchPars+earPars+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n {vec3 n_=vec3(0.),t_=vec3(0.);earFold(transformed,n_,t_);}transformed+=hindMove(hindShare(position.z));')
  }
- d.customProgramCacheKey=()=>'haunch-depth';horse.customDepthMaterial=d
+ d.customProgramCacheKey=()=>'haunch-ears-depth';horse.customDepthMaterial=d
 }
 // The same in numbers: where point i of the standing horse lies before the joints carry it.
 export function rested(g:T.BufferGeometry,now:ArrayLike<number>,i:number,out:T.Vector3){

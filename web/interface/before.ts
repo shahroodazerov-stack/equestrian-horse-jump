@@ -34,9 +34,10 @@ import {isFirstNight,neverAtShow} from './first-class'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {ask,walksOut} from '../show/entrance'
 import {arriving,expect} from '../show/arrival/play'
-import {air} from '../show/shot'
+import {air,dark} from '../show/shot'
 import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
 import {beforeLine} from '../career/last/page'
+import {longer} from '../ride/brave'
 import './stage.css'
 import './before.css'
 // The second row of choices is open.
@@ -86,7 +87,7 @@ function choices():[Choice[],Choice[]]{
  // Whoever has to be beaten can be watched, and that stands beside the ride.
  const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
  const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
-  ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
+  ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?longer(c)>1?tr`Wide, ${longer(c)} s longer`:tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
  return [first,rest]
 }
@@ -121,6 +122,7 @@ function ride(walkIn:number){
   // The great classes begin in the lane behind the gate, see web/show/entrance.ts, and there
   // the card says who comes in. In all others the page before the ride has said it.
   const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
+  if(!up.still)dark()
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
   // Until the lane has been drawn the crane keeps the picture, and nothing stands on it.

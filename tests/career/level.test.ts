@@ -10,6 +10,8 @@ import * as K from '../../web/career'
 import {advice,later,setLevel,since} from '../../web/career/level'
 import {measure,old,share,speed} from '../../tools/career/strength'
 import {checked,fresh} from '../../web/vault'
+import {stops} from '../../content/circuit'
+import {opened} from '../../web/contest'
 
 // --- The curve -------------------------------------------------------------------
 let last=S.field(0),bend=0
@@ -24,8 +26,12 @@ for(const key of ['all','grandprix 130','grandprix 160','speed 110'])for(const [
 // quicker or slower than each other. Metres a second themselves can't be compared any more.
 // On riding 30 whoever is good rides a jump-off half a metre a second faster than on the one
 // that these were measured on, and the others went with him, at every number alike.
+// Both on the ground that the numbers of `old` come from: many courses have a kinder beginning
+// since then.
+opened.laid=()=>Object.fromEntries(stops.map((_,site)=>[site,[1e6,0,0]]))
 const now=S.before.map(n=>measure(n,seeds).get('all')!),even=(i:number)=>speed(now[i])/speed(now[1]),was=(i:number)=>old[i].speed/old[1].speed
 for(const [i,o] of old.entries())ok.ok(Math.abs(share(now[i])-o.clear)<.06&&Math.abs(even(i)-was(i))<.006,`${o.name}: clear ${share(now[i]).toFixed(3)}, was ${o.clear}, winners ${even(i).toFixed(3)} of those in the middle, were ${was(i).toFixed(3)}`)
+opened.laid=undefined
 // --- The same rider on the same day --------------------------------------------------
 // Whoever is clear at 50 is clear at 100: the number moves everybody the same way.
 const found=(more:Partial<K.Setup>={})=>K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5,...more}),c=found(),y=c.state!

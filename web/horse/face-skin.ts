@@ -43,7 +43,8 @@ const eye=`vec2 eyed(vec3 R){vec2 d=R.xy-vec2(1.2594,1.8473);return vec2(dot(d,v
 // For the body before it is bent: where this point of the skin goes. jaw is how far it goes
 // with the lower jaw.
 export const facePars=`
- uniform vec4 faceNow,lipNow,lipOn[4];uniform float gapeNow;${eye}
+ uniform vec4 faceNow,liveNow,lipNow,lipOn[4];uniform float gapeNow;${eye}
+ float hill_(vec3 d){return exp(-dot(d,d));}
  // Both lips at work. ahead_ runs from the corner of the mouth to its front, off_ away from the
  // line between the lips.
  vec3 lipWork(vec3 R,float jaw){
@@ -68,7 +69,10 @@ export const facePars=`
   float u=smoothstep(1.342,1.390,R.x)*jaw;return shut+vec3(.002-.003*u,-.0105,0.)*faceNow.z*u*u;}
  vec3 faced(vec3 R,vec3 N,float jaw){
   if(R.x<1.15||R.y<1.38)return vec3(0.);
-  vec3 go=vec3(0.);
+  vec3 go=vec3(0.);float side=R.z<0.?-1.:1.;vec3 A=vec3(R.xy,abs(R.z));
+  // He bites on the bit (face-life.ts): the big muscle of the cheek rises and draws the skin down with it, and the
+  // hollow over the eye fills.
+  if(liveNow.w>.001&&A.z>.03&&R.x<1.29)go+=liveNow.w*((N*.0030+vec3(.0010,-.0026,0.))*hill_((R-vec3(1.200,1.715,R.z))/vec3(.050,.080,1.))+N*.0034*hill_((R-vec3(1.206,1.908,R.z))/vec3(.021,.018,1.)));
   if(R.y>1.80&&abs(R.z)>.05){
    vec2 q=eyed(R),d=(q-vec2(-9.,27.))/vec2(15.,10.);float g=exp(-dot(d,d))*smoothstep(15.5,23.,q.y);
    go+=(vec3(.412,.911,0.)*.0088+N*.0026)*g*faceNow.x;
@@ -76,6 +80,18 @@ export const facePars=`
   }
   if(R.y<1.62){
    vec2 c=(R.xy-vec2(1.342,1.437))/vec2(.027,.024);go+=(vec3(-.0025,.0050,0.)+N*.0022)*exp(-dot(c,c))*smoothstep(.060,.030,abs(R.z))*jaw*faceNow.y;
+   // The nostril opens as a comma does that turns into a drop: the thin wing behind goes back and out, the top is drawn
+   // up, the cushion in front gives way.
+   if(R.x>1.36&&A.z>.018){
+    float open_=liveNow.x-.25,wing_=hill_((A-vec3(1.3985,1.5070,.0560))/vec3(.0155,.0240,.0220));
+    go+=open_*(wing_*vec3(-.0108,.0020,.0085*side)+hill_((A-vec3(1.4080,1.5350,.0540))/vec3(.020,.013,.020))*vec3(-.0028,.0082,.0030*side)
+     +hill_((A-vec3(1.4120,1.4865,.0450))/vec3(.018,.010,.020))*vec3(.0004,-.0045,.0016*side)+hill_((A-vec3(1.4320,1.5170,.0540))/vec3(.013,.018,.016))*vec3(.0018,.0016,-.0022*side));
+    go+=liveNow.y*wing_*vec3(.0010,.0006,.0042*side);
+   }
+   // The upper lip twitches, up or to one side.
+   go+=(1.-jaw)*hill_((R-vec3(1.430,1.474,0.))/vec3(.040,.026,.050))*(max(0.,liveNow.z)*vec3(.0012,.0052,0.)+min(0.,liveNow.z)*vec3(0.,-.0012,.0044));
+   // Against a hard hand the corner of the mouth is pulled back.
+   go+=faceNow.y*hill_((A-vec3(1.306,1.502,.046))/vec3(.020,.016,.024))*vec3(-.0042,.0026,0.);
    vec3 n=(R-vec3(1.4300,1.5170,sign(R.z)*.0560))/vec3(.030,.030,.030);go+=vec3(-.0028,.0044,0.)*exp(-dot(n,n))*faceNow.y;
    go+=lipDrop(R,jaw)+lipWork(R,jaw);if(lipOn[0].w>0.)go+=lipLies(R+go,vec3(1.375,1.470,0.),jaw);
   }
@@ -93,8 +109,27 @@ export const facePars=`
 export const faceLines=`
  uniform vec4 faceNow;${eye}
  float seg_(vec2 p,vec2 a,vec2 b){vec2 d=b-a,q=p-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+ float lidFold_=0.;
  float faceRise(vec3 R,float wave,float fine,float px){
   float up=0.;if(R.x<1.15||R.y<1.38)return 0.;
+  // Round the eye the skin is loose and lies in folds that are always there: a deep one close over the lid, a softer one a
+  // finger higher that runs out towards the temple, the start of a third under the brow, a bag under the lower lid, and
+  // short wrinkles from the corner of the eye towards the nose. Between two folds it swells. Narrower than two pixels
+  // they would be a shimmer, so from farther away they are broader and flatter.
+  if(R.y>1.77&&abs(R.z)>.045&&px<.0036){
+   vec2 l_=eyed(R)+vec2(0.,1.3*wave);float r_=length(l_/vec2(29.,17.)),near_=smoothstep(.0036,.0011,px),w_=max(.050,px*62.),over_l=smoothstep(-.20,.30,l_.y/17.),under_l=smoothstep(.10,-.40,l_.y/17.);
+   vec4 at_=(vec4(r_)-vec4(1.33+.0016*l_.x,1.74+.0060*l_.x,2.20-.0030*l_.x,1.60))/(w_*vec4(1.,1.3,1.6,1.4)),in_=exp(-at_*at_)*vec4(1.,.85,.55,.50);
+   in_*=vec4(over_l*smoothstep(-36.,-20.,l_.x)*smoothstep(36.,20.,l_.x),over_l*smoothstep(-34.,-12.,l_.x)*smoothstep(44.,20.,l_.x),over_l*smoothstep(-34.,-16.,l_.x)*smoothstep(14.,-4.,l_.x),under_l*smoothstep(-28.,-10.,l_.x)*smoothstep(30.,10.,l_.x));
+   float swell_=exp(-pow(at_.x-2.6,2.)*.4)*over_l*.5+exp(-pow(at_.y-2.6,2.)*.4)*over_l*.4;
+   vec2 c_=l_-vec2(-34.,-7.);float fan_=smoothstep(3.,-4.,c_.x)*smoothstep(-20.,-9.,c_.x)*smoothstep(13.,5.,abs(c_.y+.25*c_.x)),ray_=pow(.5+.5*cos((c_.y+.35*c_.x)*(1.15+.02*c_.x)+5.*wave+.06*c_.x*c_.x),3.)*fan_*smoothstep(.0016,.0007,px)*(.35+.65*smoothstep(-.3,.3,wave));
+   lidFold_=near_*min(1.,dot(in_,vec4(1.))+.35*ray_);up+=near_*(.0007*swell_-.0012*dot(in_,vec4(1.))-.0005*ray_);
+  }
+  // The vein that comes round the edge of the jaw, climbs before the cheek to the corner of the eye and sends a branch to the
+  // nostril. The skin there is as thin as silk.
+  if(R.y<1.84&&R.y>1.56&&abs(R.z)>.022&&px<.0036){
+   vec2 v_=R.xy+.0022*wave*vec2(1.,-.6);float d_=min(min(seg_(v_,vec2(1.212,1.610),vec2(1.262,1.700)),seg_(v_,vec2(1.262,1.700),vec2(1.296,1.812))),min(seg_(v_,vec2(1.262,1.700),vec2(1.332,1.662)),seg_(v_,vec2(1.332,1.662),vec2(1.384,1.592))));
+   up+=.00095*exp(-d_*d_/.0000062)*smoothstep(.0036,.0016,px)*smoothstep(.022,.034,abs(R.z));
+  }
   if(R.y>1.80&&faceNow.x>.01&&abs(R.z)>.05){
    vec2 q=eyed(R)+vec2(0.,1.6*wave);vec2 top=vec2(-10.,31.);
    float side=min(seg_(q,vec2(-31.,13.),top),seg_(q,top,vec2(21.,23.))),over=step(0.,q.y-(q.x<top.x?mix(13.,31.,clamp((q.x+31.)/21.,0.,1.)):mix(31.,23.,clamp((q.x+10.)/31.,0.,1.))));
@@ -104,6 +139,9 @@ export const faceLines=`
     -(1.-over)*line*.00035*sin(side*1.9)*smoothstep(1.,3.,side)*smoothstep(11.,6.,side));
   }
   if(R.y<1.62&&faceNow.y>.01){
+   // The corner of the mouth is drawn into three or four short upright folds.
+   vec2 m_=(R.xy-vec2(1.300,1.503))*1000.;float back_=-dot(m_,vec2(.80,-.60)),along_=dot(m_,vec2(.60,.80));
+   up+=faceNow.y*.00095*sin(back_*1.05+.0040*along_*along_+wave)*smoothstep(1.,5.,back_)*smoothstep(24.,12.,back_)*smoothstep(17.,6.,abs(along_-2.))*smoothstep(.0024,.0011,px);
    // The chin: a hard knob, dimpled like the skin of an orange.
    vec2 c=(R.xy-vec2(1.342,1.437))/vec2(.030,.024);float g=exp(-dot(c,c))*smoothstep(.060,.030,abs(R.z))*smoothstep(1.480,1.462,R.y);
    up+=faceNow.y*g*.0011*(cloud3(R*230.)+.5*cloud3(R*430.)-.75);
@@ -114,13 +152,13 @@ export const faceLines=`
   return up;}
 `
 // Hairs and gums that go with the skin of the face. rest: the body has been bent into another.
-export function withFace(m:T.Material,{face,gape,lips=resting}:{face:T.Vector4,gape:{value:number},lips?:Lips},jaw:number,rest:boolean,only=''){
+export function withFace(m:T.Material,{face,gape,live,lips=resting}:{face:T.Vector4,gape:{value:number},live:T.Vector4,lips?:Lips},jaw:number,rest:boolean,only=''){
  const old=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m),name=key()
  m.onBeforeCompile=(shader,r)=>{
-  old.call(m,shader,r);shader.uniforms.faceNow={value:face};shader.uniforms.gapeNow=gape;shader.uniforms.lipNow={value:lips.now};shader.uniforms.lipOn={value:lips.lies}
+  old.call(m,shader,r);shader.uniforms.faceNow={value:face};shader.uniforms.gapeNow=gape;shader.uniforms.liveNow={value:live};shader.uniforms.lipNow={value:lips.now};shader.uniforms.lipOn={value:lips.lies}
   const at=rest?'rest':'position'
   shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`lipInside(${at},${only})`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
  }
- m.customProgramCacheKey=()=>name+'-face3'+only+jaw+rest
+ m.customProgramCacheKey=()=>name+'-face4'+only+jaw+rest
  return m
 }

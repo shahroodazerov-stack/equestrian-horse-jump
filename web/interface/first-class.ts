@@ -11,7 +11,7 @@ import {cut,shortened} from '../../content/jumpoff'
 import {field} from '../show.ts'
 import type {Disk} from '../vault'
 import type {Aids} from './aids'
-// London: sand, twelve efforts, no water.
+// London: sand, eleven efforts, no water.
 const site=9,tall=110
 export const firstClass=():Course=>visit(raised(coursesAt(site)[2],tall),site,0,stops[site].sand)
 // The first night: straight after the first jump, before any other lesson, a small Grand
@@ -31,7 +31,7 @@ export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.i
 // that it is decided by tenths. The time to beat is told before the start and stays the same as
 // often as he rides it.
 const keen=1.02,expected=.775,most=2.6,cents=(t:number)=>Math.round(t*100)/100
-export function others(level:number,mine?:number,season=11088){
+export function others(level:number,mine?:number,season=22107){
  const all=field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19),best=Math.min(...all.flatMap(q=>q.off?[q.off.time/keen]:[])),later=mine===undefined?0:Math.max(0,Math.min(most,expected*mine-best))
  return all.map(q=>({...q,time:cents(q.time/keen),...(q.off?{off:{...q.off,time:cents(q.off.time/keen+later)}}:{})}))
 }

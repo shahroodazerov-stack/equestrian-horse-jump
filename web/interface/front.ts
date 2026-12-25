@@ -3,7 +3,7 @@
 // or the living barn. The picture belongs to the line on which the board
 // stands. A new player sees the name of the game and one line.
 import {stops} from '../../content/circuit'
-import {landOf,trails} from '../../content/country'
+import {byEase,landOf,trails} from '../../content/country'
 import {intro,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {entrant,entryName,ordinal,teamFlag,titleOf} from '../app/format'

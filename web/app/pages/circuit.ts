@@ -1,6 +1,6 @@
 import {tr} from '../../../content/text'
 import {coursesAt,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
-import {landOf,trails} from '../../../content/country'
+import {byEase,landOf,trails} from '../../../content/country'
 import {Course} from '../../../content/courses'
 import {challenge} from '../../../content/pace'
 import {chosen,draw,skies,toRider,underSky,withWeather} from '../../light/choose'
@@ -64,7 +64,7 @@ function place(){
 // Open country: one list at the left, and the picture changes with the line.
 function lands(){
  const trail=trails[app.wild],land=landOf(trail)!,best=bestLine(trail),beat=toBeatLine(trail)
- return `<div class="body lines">${trails.map((t,i)=>`${press('land'+i,i===app.wild)}${landOf(t)!.name}${rankOn(t)?`<small>${rankOn(t)}</small>`:''}</button>`).join('')}</div>
+ return `<div class="body lines">${byEase.map(i=>`${press('land'+i,i===app.wild)}${landOf(trails[i])!.name}${rankOn(trails[i])?`<small>${rankOn(trails[i])}</small>`:''}</button>`).join('')}</div>
  <aside class="told"><p class="at">${teamFlag(places[land.id].flag)}<b>${land.city}</b><span>${land.region}</span></p><p class="facts"><b>${thousands(trail.len)} m</b><b>${tr`${fences(trail)} fences`}</b><b>${minutes(trail.limit)}</b></p>${[beat,best].map(q=>q?`<p class="best">${q[0]} <b>${q[1]}</b></p>`:'').join('')}${underSky(trail)&&toRider(withWeather(trail))?`<p class="best">${toRider(withWeather(trail))}</p>`:''}</aside>
  <footer class="bar"><div class="actions"><button class="primary" data-act="enterLand">${tr`Ride`}</button>${underSky(trail)?turn('weather',chosen.sky,skies):''}</div>`
 }

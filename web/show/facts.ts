@@ -31,7 +31,8 @@ export type Facts={
  // `margin` how many more than at the runner-up.
  peak?:number,margin?:number,worst?:string,worstKind?:Shape,worstN?:number,worst2?:string,worst2N?:number,fallen?:number,waterN?:number,trebleN?:number,lastN?:number,firstN?:number
  // The pair.
- rider?:string,last?:string,you?:boolean,nation?:string,country?:string,home?:boolean,rank?:number,age?:number,form?:'up'|'down',wins?:number,champion?:boolean,quick?:boolean,grass?:boolean
+ // `learner` is said of whoever listens.
+ rider?:string,last?:string,you?:boolean,learner?:boolean,nation?:string,country?:string,home?:boolean,rank?:number,age?:number,form?:'up'|'down',wins?:number,champion?:boolean,quick?:boolean,grass?:boolean
  horse?:string,sex?:'mare'|'gelding'|'stallion',hage?:number,colour?:string,lastCity?:string,lastF?:number,lastClear?:boolean,lastOut?:boolean,lastPlace?:number,firstT?:number,firstIn?:number
  // Its last show, and how many shows the two have been to.
  farewell?:boolean,together?:number
@@ -42,6 +43,9 @@ export type Facts={
  least?:number,spread?:number
  // Seconds against the leader at the same fence, both clear so far.
  up?:number,down?:number
+ // At a fence where the display compares them: the same to the tenth, more or less than at the
+ // last such fence, and that the other one is in front now.
+ shown?:boolean,lost?:boolean,lag?:number,equal?:boolean,same?:boolean,gained?:number,shed?:number,turned?:boolean
  // The last jump. `here` counts today's rails at this fence with this one.
  at?:string,num?:number,kind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',high?:number,parts?:number,first?:boolean,final?:boolean
  elem?:number,plane?:number,hind?:boolean,leg?:'near'|'off',strides?:number,walked?:number,out?:number,added?:number,hand?:'left'|'right',turn?:number,radius?:number,straight?:number
@@ -60,7 +64,7 @@ export type Facts={
  // The next fence. `to` is seconds until he takes off, `nturn` the degrees of
  // the turn before it, `ndist` how the distance rides, `nline` how many efforts
  // follow each other from there.
- nat?:string,nnum?:number,nkind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',nshape?:Shape,nhand?:'left'|'right',nturn?:number,nradius?:number,nwalk?:number,nrel?:boolean,ndist?:'long'|'short'|'fair',nfell?:number,nhigh?:number,nlast?:boolean,nline?:number,nwide?:number,nelem?:number,to?:number,nmost?:boolean,nprev?:boolean,nrow?:number,nusual?:number
+ stood?:number,duo?:1|2,lone?:boolean,nat?:string,nnum?:number,nkind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',nshape?:Shape,nhand?:'left'|'right',nturn?:number,nradius?:number,nwalk?:number,nrel?:boolean,ndist?:'long'|'short'|'fair',nfell?:number,nhigh?:number,nlast?:boolean,nline?:number,nwide?:number,nelem?:number,to?:number,nmost?:boolean,nprev?:boolean,nrow?:number,nusual?:number
  // Strides inside the next combination, and what follows on the same line after
  // the next fence: its shape, its number, the strides to it and how they ride.
  nin?:number,nin2?:number,tshape?:Shape,tnum?:number,twalk?:number,tdist?:'long'|'short'|'fair'
@@ -70,10 +74,16 @@ export type Facts={
  // time to speak. `mins` is a full minute that has just gone, `rise` the metres uphill to
  // the next, `lmin` and `lsec` the time allowed.
  fence?:string,narrow?:boolean,ford?:boolean,longer?:boolean,direct?:boolean,table?:boolean,midway?:boolean,mins?:number
- nfence?:string,nnarrow?:boolean,nford?:boolean,nchoice?:boolean,nditch?:boolean,rise?:number,tfence?:string,tnarrow?:boolean,tchoice?:boolean
+ nfence?:string,sfence?:string,nnarrow?:boolean,nford?:boolean,nchoice?:boolean,nditch?:boolean,rise?:number,tfence?:string,tnarrow?:boolean,tchoice?:boolean
  fordA?:number,fordB?:number,lmin?:number,lsec?:number,tmin?:number,tsec?:number
  // Later kinds: how strong, which side, and the cause.
  force?:number,side?:'left'|'right',cause?:string,stopWhy?:string
+ // He has refused and has not jumped since.
+ halted?:boolean
+ // Fences in a row that have stayed up since she asked for three.
+ kept?:number
+ // No foot in the water since the last pole fell.
+ dryfoot?:boolean
  // Over the round of the one who rides after you: where in it, whether you are in front, whether
  // he can still catch the leader after a rail, and what becomes of it.
  scene?:'in'|'rail'|'near'|'end',front?:boolean,chance?:'gone'|'open',close?:boolean,fate?:'takes'|'holds'|'passes'|'behind'
@@ -96,7 +106,8 @@ export type Way={i:number,label:string,num:number,part:number,parts:number,kind:
  // in degrees to the right, its tightest radius, and metres along the track.
  room:number,walked:number,turn:number,radius:number,along:number,rel:boolean,dist:'long'|'short'|'fair',line:number}
 // Everybody but the player is called by the family name.
-const family=(n:string)=>n.split(' ').slice(1).join(' ')||n
+// A name that ends in a number is one that nobody has changed yet: "Rider 1".
+export const family=(n:string)=>/ \d+$/.test(n)?n:n.split(' ').slice(1).join(' ')||n
 const deg=180/Math.PI,joined=(w:Way)=>w.rel&&w.walked<8
 export function ways(c:Course):Way[]{
  const at=[0];for(let k=1;k<c.route.length;k++)at[k]=at[k-1]+len(c.route[k-1],c.route[k])
@@ -178,6 +189,8 @@ export function compareFacts(j:Jump,clock:number,went:readonly Went[]):Facts{
 export function pairFacts(s:Situation):Facts{
  const {show,rider,horse}=s,cls=s.class,f:Facts={venue:show.venue,city:show.city,land:show.country,indoor:show.indoor,sand:show.sand,light:show.light,sky:show.weather,level:show.level,
   cls:classOf(cls.name),event:cls.kind,part:cls.part,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:family(rider.name),horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
+ if(s.learner)f.learner=true
+ if(s.duo){f.duo=s.duo;if(s.duo>1)f.lone=!!s.went.at(-1)?.out}
  if(rider.nation&&show.nation)f.home=rider.nation===show.nation
  if(rider.champion!==undefined)f.champion=rider.champion
  if(rider.form!==undefined)f.form=rider.form>=5?'up':rider.form<=-5?'down':undefined
@@ -235,7 +248,7 @@ const inside=(w:Way,all:Way[]):Facts=>{
 export const sinceFacts=(m:Moment):Facts=>({faults:m.faults,clean:m.faults===0&&!m.stops,stops:m.stops,clock:m.clock,pace:m.pace,ahead:m.pace<0?Math.round(-m.pace):undefined,behind:m.pace>0?Math.ceil(m.pace):undefined})
 // --- Across the country ---------------------------------------------------------
 // The cider press, and never the The fox.
-const named=(c:Course,i:number)=>'the '+jumpName(c,c.g[i]).replace(/^The /,'')
+export const named=(c:Course,i:number)=>'the '+jumpName(c,c.g[i]).replace(/^The /,'')
 export const trailFacts=(c:Course):Facts=>({...(c.fords?.length===2?{fordA:c.fords[0],fordB:c.fords[1]}:{}),lmin:Math.floor(c.limit/60),...(c.limit%60>9?{lsec:c.limit%60}:{})})
 // Who takes the longer way jumps a fence of its own, which follows the straight one in the list.
 export const overFacts=(c:Course,j:Jump):Facts=>{

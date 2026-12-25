@@ -9,8 +9,10 @@ import {wallAway,wallBeside} from './nature/walls'
 
 // What tools/assets/animals.py wrote: one body for each kind in two sizes, and a table with a row for every
 // pose. The card mixes up to four rows, so a neck comes up out of the grass and a deer bounds without bones.
-type Told={from:number,points:number,near:number,far:number,at:number,poses:Record<string,number>,trot?:number,run?:number}
-type Body=Told&{table:T.DataTexture,size:[T.BufferGeometry,T.BufferGeometry]}
+type Told={from:number,points:number,near:number,far:number,at:number,poses:Record<string,number>,trot?:number,run?:number,more?:Record<string,number>}
+// more: the fallow deer with its own antlers, near, afar, in a distant herd, and as what throws the shadow.
+export type Body=Told&{table:T.DataTexture,size:[T.BufferGeometry,T.BufferGeometry],form:Record<string,T.BufferGeometry>}
+export const bodyOf=(kind:string)=>shapes?.get(kind)
 let shapes:Map<string,Body>|undefined,going:Promise<void>|undefined
 export const loadAnimals=()=>going??=(async()=>{
  const [meta,blob]=await Promise.all([fetch('./wild/animals.json').then(r=>r.json() as Promise<Record<string,Told>>),fetch('./wild/animals.bin').then(r=>r.arrayBuffer())]);shapes=new Map()
@@ -19,7 +21,8 @@ export const loadAnimals=()=>going??=(async()=>{
   const from=new Int16Array(blob,m.at,4*n*rows),to=new Float32Array(4*n*rows);for(let i=0;i<n*rows;i++){for(let k=0;k<3;k++)to[4*i+k]=from[4*i+k]/8000;to[4*i+3]=from[4*i+3]&65535}
   const table=new T.DataTexture(to,n,rows,T.RGBAFormat,T.FloatType);table.needsUpdate=true
   const pos=new T.BufferAttribute(p,3),skin=new T.InterleavedBuffer(new Uint8Array(blob,m.from+8*n,4*n),4),make=(at:number,count:number)=>{const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('part',new T.InterleavedBufferAttribute(skin,1,0));g.setAttribute('open_',new T.InterleavedBufferAttribute(skin,1,1,true));g.setIndex(new T.BufferAttribute(new Uint16Array(blob,m.from+12*n+2*at,count),1));return g}
-  shapes.set(name,{...m,table,size:[make(0,m.near),make(m.near,m.far)]})
+  const form:Record<string,T.BufferGeometry>={};let start=m.near+m.far;for(const [k,count] of Object.entries(m.more??{})){form[k]=make(start,count);start+=count}
+  shapes.set(name,{...m,table,size:[make(0,m.near),make(m.near,m.far)],form})
  }
 })().catch(e=>{going=undefined;throw e})
 
@@ -38,7 +41,7 @@ const coats:Record<string,string>={
  whitetail:`fur=mix(vec3(.275,.140,.062),vec3(.180,.095,.048),smoothstep(.95,1.12,at.y))*(.82+.36*noise(at.xy*6.));fur=mix(fur,vec3(.46,.41,.33),smoothstep(.82,.74,at.y)*smoothstep(.38,.22,abs(at.x))*step(part,.5)*.8);if(at.x<-.67&&at.y>.78)fur=vec3(.60,.56,.48);if(part>6.5&&part<7.5)fur=under>.5?vec3(.72,.70,.65):vec3(.20,.105,.052);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.25,.155,.085);`,
  sika:`fur=vec3(.40,.225,.105)*(.8+.35*noise(at.xy*6.));vec2 g=at.xy*12.+1.9*vec2(noise(at.xy*4.1+3.),noise(at.xy*4.1+8.));float dot_=smoothstep(.30,.14,length(fract(g)-.5+.34*(vec2(noise(floor(g)*3.1),noise(floor(g)*3.1+7.))-.5)))*step(.42,noise(floor(g)*1.7+seed*9.))*smoothstep(.86,.95,at.y)*step(part,.5)*smoothstep(.55,.35,at.x);fur=mix(fur,vec3(.62,.55,.43),dot_*.6);fur=mix(fur,vec3(.50,.42,.31),smoothstep(.84,.76,at.y)*smoothstep(.66,.74,at.y)*step(part,.5));if(at.x<-.68)fur=vec3(.62,.58,.5);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.24,.18,.12);`
 }
-const herds:Partial<Record<string,Herd[]>>={alps:[{kind:'cow',coat:'alpine',n:9,herds:3,size:1},{kind:'deer',coat:'whitetail',n:7,herds:2,size:1.02}],heather:[{kind:'sheep',coat:'blackface',n:11,herds:4,size:1.06},{kind:'deer',coat:'stag',n:8,herds:2,size:1.18}],autumn:[{kind:'deer',coat:'fallow',n:10,herds:2,size:1.1},{kind:'sheep',coat:'fleece',n:13,herds:3,size:1.1}],blossom:[{kind:'deer',coat:'sika',n:6,herds:4,size:.86}],lavender:[{kind:'sheep',coat:'fleece',n:12,herds:2,size:1.05}]}
+const herds:Partial<Record<string,Herd[]>>={alps:[{kind:'cow',coat:'alpine',n:9,herds:3,size:1},{kind:'deer',coat:'whitetail',n:7,herds:2,size:1.02}],heather:[{kind:'sheep',coat:'blackface',n:11,herds:4,size:1.06},{kind:'deer',coat:'stag',n:8,herds:2,size:1.18}],autumn:[{kind:'deer',coat:'fallow',n:10,herds:1,size:1.1},{kind:'sheep',coat:'fleece',n:13,herds:3,size:1.1}],blossom:[{kind:'deer',coat:'sika',n:6,herds:4,size:.86}],lavender:[{kind:'sheep',coat:'fleece',n:12,herds:2,size:1.05}]}
 type Flock={n:number,groups:number,span:number,back:number,tip:number,belly:number,beat:number,glide:number,high:readonly [number,number],wide:readonly [number,number],speed:number,near:number,vee?:boolean}
 const flocks:Partial<Record<string,Flock[]>>={
  shore:[{n:11,groups:5,span:1.35,back:0x9aa2a6,tip:0x17181a,belly:0xf0efe9,beat:7.5,glide:.65,high:[5,20],wide:[10,46],speed:8,near:46}],
@@ -141,6 +144,27 @@ const bucks:Record<string,number>={fallow:.34,stag:.34,whitetail:.12,sika:.18}
 // Where the eye sits in each head.
 const eyes={cow:[1.235,1.385,.135,.026],sheep:[.665,.945,.066,.017],deer:[.862,1.505,.058,.019]}
 const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)}
+// The material of one kind and the one for its shadow. name: a coat of the list above, or one of the caller's own with its
+// words (own), and what else has to be done with the light (rim).
+export function skinOf(kind:Herd['kind'],name:string,body:Body,clock:T.IUniform,own?:{fur:string,rim:string}){
+ const fur=own?.fur??coats[name],uniforms={clock,rows:{value:body.table}},[ex,ey,ez,er]=eyes[kind].map(v=>v.toFixed(3)),
+  posing=`attribute float part,open_;attribute vec4 row_,mix_,who_;uniform highp sampler2D rows;uniform float clock;
+  vec3 facing(float w){vec2 e=vec2(floor(w/256.),mod(w,256.))/254.*2.-1.;vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.);return n;}
+  vec3 posed(out vec3 n){vec3 p=vec3(0.);n=vec3(0.);for(int k=0;k<4;k++){float w=mix_[k];if(w<.001)continue;vec4 t=texelFetch(rows,ivec2(gl_VertexID,int(row_[k]+.5)),0);p+=w*t.xyz;n+=w*facing(t.w);}n=normalize(n);
+   // A doe has none: her antlers shrink to nothing inside her body.
+   if(part>7.5&&who_.y<.5)p=vec3(0.,.6,0.);
+   ${kind==='cow'?'if(position.x<-1.03)p.z+=(1.3-position.y)*.35*sin(clock*3.1+who_.x*40.)*smoothstep(-.2,.6,sin(clock*.7+who_.x*40.));':'if(part>6.5&&part<7.5)p.z+=(1.-who_.z)*.05*sin(clock*17.+who_.x*40.)*smoothstep(.90,.97,sin(clock*.9+who_.x*40.));'}return p;}\n`
+ const mat=new T.MeshStandardMaterial({roughness:.86});mat.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,uniforms);s.vertexShader=posing+'varying vec3 body_;varying float part_,seed_,air_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal;vec3 posed_=posed(objectNormal);').replace('#include <begin_vertex>','vec3 transformed=posed_;body_=position;part_=part;air_=open_;seed_=who_.x;')
+  s.fragmentShader=`varying vec3 body_;varying float part_,seed_,air_;${noiseShader}\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec3 at=body_,fur=vec3(.4);float part=floor(part_+.5),seed=seed_,under=step(-.665-(1.10-at.y)*.417,at.x);if(part>7.5)part=4.;${fur}
+    float hair=noise(vec2(at.x*60.+at.z*90.,at.y*26.))*.6+noise(vec2(at.x*140.+at.z*180.,at.y*70.))*.4;diffuseColor.rgb=fur*(.80+.40*hair)*(.86+.28*fract(seed*7.31));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006),smoothstep(${er}*1.25,${er}*.8,length(vec3(at.xy-vec2(${ex},${ey}),(abs(at.z)-${ez})*.6)))*step(part,1.5));}`)
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.55;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.30+.70*air_;reflectedLight.indirectSpecular*=air_*.7;reflectedLight.directDiffuse*=.72+.28*air_;'+(own?.rim??''))}
+ mat.customProgramCacheKey=()=>'herd-'+name
+ const shade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});shade.onBeforeCompile=s=>{Object.assign(s.uniforms,uniforms);s.vertexShader=posing+s.vertexShader.replace('#include <begin_vertex>','vec3 lay_;vec3 transformed=posed(lay_);')};shade.customProgramCacheKey=()=>'herd-shade-'+kind
+ return {mat,shade}
+}
 export function wildLife(root:T.Object3D,r:Relief,meadows:readonly Meadow[],key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
  const {c}=r,q=rand(90211),levels:{kind:Herd['kind'],body:Body,mesh:T.InstancedMesh[],all:Beast[],still:T.Matrix4[]}[]=[],left=meadows.map(()=>Infinity),way=wayOf(r),
   // Metres along the course at which he comes too near, and the way they take then.
@@ -161,23 +185,8 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly Meadow[],key:
   if(!all.length)continue
   // Their places in the crowd when sheep run together: close, in no order.
   const seats=meadows.map(()=>0);for(const o of all){const i=seats[o.herd]++,a=i*2.4+.5*o.late,d=1.0*Math.sqrt(i+.4)*(.9+.3*o.late);o.slot=[d*Math.cos(a)*1.25,d*Math.sin(a)]}
-  const body=shapes.get(kind.kind)!,uniforms={clock,rows:{value:body.table}},[ex,ey,ez,er]=eyes[kind.kind].map(v=>v.toFixed(3)),
-   posing=`attribute float part,open_;attribute vec4 row_,mix_,who_;uniform highp sampler2D rows;uniform float clock;
-   vec3 facing(float w){vec2 e=vec2(floor(w/256.),mod(w,256.))/254.*2.-1.;vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.);return n;}
-   vec3 posed(out vec3 n){vec3 p=vec3(0.);n=vec3(0.);for(int k=0;k<4;k++){float w=mix_[k];if(w<.001)continue;vec4 t=texelFetch(rows,ivec2(gl_VertexID,int(row_[k]+.5)),0);p+=w*t.xyz;n+=w*facing(t.w);}n=normalize(n);
-    // A doe has none: her antlers shrink to nothing inside her body.
-    if(part>7.5&&who_.y<.5)p=vec3(0.,.6,0.);
-    ${kind.kind==='cow'?'if(position.x<-1.03)p.z+=(1.3-position.y)*.35*sin(clock*3.1+who_.x*40.)*smoothstep(-.2,.6,sin(clock*.7+who_.x*40.));':'if(part>6.5&&part<7.5)p.z+=(1.-who_.z)*.05*sin(clock*17.+who_.x*40.)*smoothstep(.90,.97,sin(clock*.9+who_.x*40.));'}return p;}\n`
-  const mat=new T.MeshStandardMaterial({roughness:.86});mat.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,uniforms);s.vertexShader=posing+'varying vec3 body_;varying float part_,seed_,air_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal;vec3 posed_=posed(objectNormal);').replace('#include <begin_vertex>','vec3 transformed=posed_;body_=position;part_=part;air_=open_;seed_=who_.x;')
-   s.fragmentShader=`varying vec3 body_;varying float part_,seed_,air_;${noiseShader}\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec3 at=body_,fur=vec3(.4);float part=floor(part_+.5),seed=seed_,under=step(-.665-(1.10-at.y)*.417,at.x);if(part>7.5)part=4.;${coats[kind.coat]}
-     float hair=noise(vec2(at.x*60.+at.z*90.,at.y*26.))*.6+noise(vec2(at.x*140.+at.z*180.,at.y*70.))*.4;diffuseColor.rgb=fur*(.80+.40*hair)*(.86+.28*fract(seed*7.31));
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006),smoothstep(${er}*1.25,${er}*.8,length(vec3(at.xy-vec2(${ex},${ey}),(abs(at.z)-${ez})*.6)))*step(part,1.5));}`)
-    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.55;')
-    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.30+.70*air_;reflectedLight.indirectSpecular*=air_*.7;reflectedLight.directDiffuse*=.72+.28*air_;')}
-  mat.customProgramCacheKey=()=>'herd-'+kind.coat
-  const shade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});shade.onBeforeCompile=s=>{Object.assign(s.uniforms,uniforms);s.vertexShader=posing+s.vertexShader.replace('#include <begin_vertex>','vec3 lay_;vec3 transformed=posed(lay_);')};shade.customProgramCacheKey=()=>'herd-shade-'+kind.kind
-  const mesh=(low?[body.size[1]]:body.size).map(from=>{
+  const body=shapes.get(kind.kind)!,{mat,shade}=skinOf(kind.kind,kind.coat,body,clock)
+  const forms=kind.coat==='fallow'&&body.form.fallow0?[body.form.fallow0,body.form.fallow1]:body.size,mesh=(low?[forms[1]]:forms).map(from=>{
    const g=new T.BufferGeometry();for(const [n,a] of Object.entries(from.attributes))g.setAttribute(n,a);g.setIndex(from.index)
    for(const n of ['row_','mix_','who_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a)}
    const o=new T.InstancedMesh(g,mat,all.length);o.name='Herd';o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=shade;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;o.visible=false;root.add(o);return o})

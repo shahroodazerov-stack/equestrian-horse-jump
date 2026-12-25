@@ -11,6 +11,8 @@ import {en} from '../../web/show/lines/en'
 import {number} from '../../web/show/lines/en/words'
 import {trail} from './trails'
 
+// The horns for a winner begin with this word of the caller, see home() in web/show/feature.ts.
+assert.ok(en.woods!.some(l=>l.group==='board'&&l.when.leads===true&&/ wins it/.test(l.text)))
 const wrong:string[]=[],ok=(good:boolean,what:string)=>{if(!good)wrong.push(what)}
 const num=(w:string)=>+(number(w)??w),W="([A-Z][a-z-]+|\\d+)",used=new Set<string>(),shares:number[]=[]
 let rounds=0,lines=0,home=0
