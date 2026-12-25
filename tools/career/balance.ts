@@ -24,10 +24,14 @@ import {lineups,people,ranking,stamp,type Sheet} from '../../web/rivals'
 import {ridden} from './saddle'
 import {skills,type Skill} from '../riding/players'
 
+// VERSION=30 rides a riding that the career does not have yet, to see what has to be set.
+const version=+(process.env.VERSION??measured)
+
 // `practised` is ours: halfway between good and nearly perfect, somebody who has
 // ridden for a hundred hours. Five stars are for this one.
-export type Who='pace'|'beginner'|'good'|'practised'|'near'
-export const whos:Who[]=['pace','beginner','good','practised','near']
+// `prompted` came with 30: every help is on, he steers, and gives a leg when the page asks for one.
+export type Who='pace'|'beginner'|'prompted'|'good'|'practised'|'near'
+export const whos:Who[]=['pace','beginner','prompted','good','practised','near']
 const half=(k:'react'|'half'|'see'|'clock'|'wander'|'feel'|'forget'|'think')=>(skills.good[k]+skills.near[k])/2
 export const practised:Skill={...skills.good,name:'practised',react:half('react'),half:half('half'),see:half('see'),clock:half('clock'),wander:half('wander'),feel:half('feel'),forget:half('forget'),think:half('think'),body:{beat:(skills.good.body!.beat+skills.near.body!.beat)/2,fold:(skills.good.body!.fold+skills.near.body!.fold)/2}}
 // Metres a second more than in a quiet round. Everybody rides the clock at four
@@ -52,7 +56,7 @@ const raceful=(k:Class)=>k.kind==='speed'||k.kind==='clock'
 export function ride(e:Entry,who:Who,seed:number):Kept{
  // From the yard, like every horse of the game: ready for the class, and four
  // points short of rested.
- const at=moment(1,e.show.week),h=K.newHorse(e.show.week*7+seed,(seed+e.show.week)%6,1,{grade:e.grade,scope:e.scope,age:10}),from={seed:seed*31+e.show.week,week:e.show.week,horses:[]},day={version:measured,mount:mountOf(keep(from,h,lifeOf(from,h,at),at).record!)}
+ const at=moment(1,e.show.week),h=K.newHorse(e.show.week*7+seed,(seed+e.show.week)%6,1,{grade:e.grade,scope:e.scope,age:10}),from={seed:seed*31+e.show.week,week:e.show.week,horses:[]},day={version,mount:mountOf(keep(from,h,lifeOf(from,h,at),at).record!)}
  const go=(stage:number,fast:number,fatigue:number)=>ridden(courseOf(e.show,1,e.cls,stage),{...day,fatigue:strain(fatigue)},who==='practised'?practised:who,{seed:seed*10+stage,fast})
  // Who only holds a leg holds more of it: all of it at the end.
  const speeds=hurry

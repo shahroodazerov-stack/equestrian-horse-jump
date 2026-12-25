@@ -12,6 +12,9 @@ import {around,clock,longest,opening,settled,shortest,shown} from '../../web/car
 import {groundOf} from '../../web/ride/ground'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
+import {clock as clock_,top} from '../../web/rivals'
+import {opened} from '../../web/contest'
+import {stops} from '../../content/circuit'
 
 // The worker that looks for a round is packed as one script, and that can't wait for the table
 // of words. So nothing it reads may lead there: the build broke on it once.
@@ -20,7 +23,14 @@ import {empty} from '../../web/sim'
  const way:string[]=[];for(let f=from.has(words)?words:'';f;f=from.get(f)!)way.unshift(f)
  assert.ok(from.size>5);assert.deepEqual(way,[],'The worker reads the words')}
 
-const core=coreAt(versionFor(0)),all=cases('fair',4,1),leads=all.filter(c=>c.who==='lead'),wanted=(c:typeof all[number]):Want=>({faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})})
+// A weekend that was begun on riding 25 has its courses from before the drawn ones, and the
+// others in it rode against the clock as they were set then.
+function before<T>(f:()=>T):T{
+ const now={...clock_},soft={...top};Object.assign(clock_,{speed:.006,off:.03,swift:.066,high:.065,day:.026});Object.assign(top,{from:.085,most:.103});opened.laid=()=>Object.fromEntries(stops.map((_,site)=>[site,[1e6,0,0]]))
+ try{return f()}finally{Object.assign(clock_,now);Object.assign(top,soft);opened.laid=undefined}
+}
+const led=(list:ReturnType<typeof cases>)=>list.filter(c=>c.who==='lead'),then=led(before(()=>cases('fair',4,1)))
+const core=coreAt(versionFor(0)),all=cases('fair',4,1),leads=led(all),wanted=(c:typeof all[number]):Want=>({faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})})
 assert.ok(leads.length>8,'Somebody has set a time before you')
 // With the riding of the career, and with the one before: a weekend that was begun on it is
 // ridden to its end on it.
@@ -28,7 +38,7 @@ const said:string[]=[]
 for(const version of new Set([25,measured])){
 let found=0
 const core=coreAt(version)
-for(const c of leads.slice(0,12)){
+for(const c of (version===25?then:leads).slice(0,12)){
  const w=wanted(c),more={core,version,ground:groundOf(c.course)},f=find(c.course,w,mountOf(c.h),undefined,c.seed,budget,more);if(!f)continue
  found++
  assert.equal(f.ride.result.status,1);assert.equal(f.ride.result.score,w.faults,'The faults of the sheet')

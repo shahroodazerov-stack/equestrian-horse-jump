@@ -6,10 +6,10 @@
 //
 // The worker of web/career/watch reads this file, so it imports nothing that brings words:
 // they are loaded with a top-level await, and a worker can't be packed with one.
-export const measured=26
+export const measured=30
 // The championships of the main menu. Their field is measured against this one, see `others`
 // in web/competition.ts, and stays on it until tools/career/medals.ts has been ridden again.
-export const rated=25
+export const rated=30
 // The dressage of the championships, on the schooled horse of version 31.
 export const tested=31
 // Dressage of the career, and every class that was started before.
@@ -22,7 +22,7 @@ export const galloped=32,byTheClock=27
 export const versionFor=(mode:number)=>mode===1?older:mode===2?galloped:measured
 // The number that a class is started with: the newest that any of its rounds needs. Each round
 // takes its own, and never more than this, so dressage before the country stays where it is
-// and a weekend that was begun on 21 ends on it.
+// and a class that was begun on 21, 25, 26 or 27 ends on it.
 export const versionOf=(modes:readonly number[])=>Math.max(...modes.map(versionFor))
 // How tired a horse starts, from what the career says (0 to .85) into what the new
 // riding calls it. There a tenth of the strength gone is felt over every high
