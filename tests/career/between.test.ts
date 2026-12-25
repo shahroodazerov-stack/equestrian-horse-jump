@@ -1,5 +1,5 @@
 // The page of a rival: a score, two days and a sentence. Read every few weeks
-// in three careers.
+// in four careers: how often one meets Halvard is luck, and in one career he has 2 to 15 sentences.
 import {strict as ok} from 'node:assert'
 import {between as en} from '../../content/story/en/between'
 import {calendar} from '../../content/season-plan'
@@ -17,7 +17,7 @@ for(const k of Object.keys(en)){
   if(/^(luana|halvard|valentin)\.(?!.*even)/.test(k))ok.ok(!/\b(you|your|yours)\b/i.test(s.replace(/\{\w+\}/g,'')),`${k} speaks to you: ${s}`)
  }
 }
-for(const [level,seed] of [['weak',5],['fair',12],['strong',3]] as const){
+for(const [level,seed] of [['weak',5],['fair',12],['strong',3],['strong',4]] as const){
  let n=0
  telling({level,seed,seasons:5,on:s=>{
   if(n++%3)return
@@ -29,7 +29,7 @@ for(const [level,seed] of [['weak',5],['fair',12],['strong',3]] as const){
   }
  }})
 }
-for(const w of riders)ok.ok(today.get(w)!.size>8,w+' says '+today.get(w)!.size+' things in fifteen years: '+[...today.get(w)!].join(' | '))
+for(const w of riders)ok.ok(today.get(w)!.size>8,w+' says '+today.get(w)!.size+' things in twenty years: '+[...today.get(w)!].join(' | '))
 // What fifteen years did not bring is brought about here, week after week until it is said.
 const at=(s:number,w:number)=>s*52+w,met=(who:Rider,w:number,v:number,s=1,h=1):Fact[]=>[{k:'round',at:at(s,w),place:'rome',level:3,cls:'grandprix',tall:150,stage:0,h,fresh:90,end:1,faults:0,time:60,limit:70},{k:'result',at:at(s,w),place:'rome',level:3,cls:'grandprix',tall:150,h,pos:v>0?4:6,of:30,prize:0,points:0,cast:[{who,pos:5,s:v}]}]
 function brings(key:string,facts:Fact[],from:number){
