@@ -6,10 +6,12 @@ import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
 import {hairMaterial,hairFromAfar} from './hair'
 import {workRider,type Dressed} from './costume/everyday'
-import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {bumpOf,crested,facing,hardware,linen,polished,shell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {hooped,jersey,protector} from './costume/country'
 import {homeJacket} from './costume/home-jacket'
 import {endNeck} from './costume/neck'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
+import {around,stopwatch} from './costume/watch'
 import {dyed} from './costume/dye'
 import {ramp} from './grip'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
@@ -149,6 +151,7 @@ const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
 const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
+const WATCH=.074 // metres from the wrist to the middle of the stopwatch
 // How deep the skin folds beside the eyes when they laugh.
 const YEARS=[.85,.72,1,1.5,.60,.60]
 // Where the lids meet on the outside, from the middle between the eyes.
@@ -170,7 +173,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // A tailcoat is dark whatever the colours of the yard.
  const coat=dyed(ink(kit.jacket))
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.021/Math.max(.001,l)))}
- const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):dyed(ink(kit.collar)).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
+ const silk=ink(kit.silk),hoop=hooped(silk,ink(kit.vest)),collar=dressage?coat.clone().multiplyScalar(.6):dyed(ink(kit.collar)).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):home?ink(home.jacket):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),heat={value:0},tears={value:0},shade=noShade()
  // The sun that has crossed a hair comes out redder than it went in. Even a red head is not as red as that.
@@ -183,14 +186,21 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>home?homeJacket(home.cut,'wool',coat,ink(home.side),fit,fit.front):worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],...(home?[['stand',()=>homeJacket(home.cut,'stand',coat,ink(home.side),fit,fit.front)]]:[['linen',()=>linen(shirt,!xc)]]) as [Piece,()=>Stuff][],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
+  ['wool',()=>home?homeJacket(home.cut,'wool',coat,ink(home.side),fit,fit.front):xc?jersey('wool',silk,hoop,fit,true):worsted(coat,fit,fit.front,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(xc?[['jersey',()=>jersey('jersey',silk,hoop,fit,true)]]:[]) as [Piece,()=>Stuff][],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],...(home?[['stand',()=>homeJacket(home.cut,'stand',coat,ink(home.side),fit,fit.front)]]:[['linen',()=>xc?jersey('linen',silk,hoop,fit,true):linen(shirt)]]) as [Piece,()=>Stuff][],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
-  ...(home?[]:xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
+  ...(home?[]:xc?[['vest',()=>protector(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc||!!home,kit.buttons)]]
  const bare={value:0},empty=new T.Vector2(),sleeve={bare_:bare,empty_:{value:empty}},jaw={value:new T.Vector4()},open={value:Array<number>(10).fill(SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
- const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc||home?'silk':'wool',pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
+ const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc?'knit':home?'silk':'wool',second:xc?hoop:undefined,pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
+ // Across country everybody rides against the clock, and has it on the left arm.
+ const clock=xc?stopwatch(hoop.clone().lerp(silk,.35),low):undefined,wrist_=V(fit.wristL),fore_=V(fit.elbowL).sub(wrist_).normalize()
+ const onArm=clock&&(()=>{
+  const at=wrist_.clone().addScaledVector(fore_,WATCH),up=new T.Vector3(0,1,0).addScaledVector(fore_,-fore_.y).normalize().applyAxisAngle(fore_,.2),p=part('jersey').attributes.position
+  return clock.on({at,along:fore_,up,far:around(function*(){const v=new T.Vector3();for(let i=0;i<p.count;i++)yield v.fromBufferAttribute(p,i)}(),at,fore_,up)},'Stopwatch')})()
+ const onSleeve=clock&&(()=>{const at=new T.Vector3(WATCH-fromSaddle.hem,0,0),along=new T.Vector3(1,0,0),up=new T.Vector3(0,1,0);return clock.on({at,along,up,far:around(fromSaddle.cloth(at.x,.0125),at,along,up)},'Saddle stopwatch')})()
+ if(onArm&&onSleeve){onArm.userData.afar=true;onArm.castShadow=!low;root.add(onArm);fromSaddle.root.add(onSleeve)}
  let dark:ReturnType<typeof faceShadow>|undefined
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='strand'
@@ -269,7 +279,8 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
- function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,rise?:readonly [number,number],vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying,stood?:number},loose=false){
+ function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,rise?:readonly [number,number],vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying,stood?:number,clock?:number},loose=false){
+  clock?.set(life.clock??0)
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
@@ -302,7 +313,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    half(at['Elbow'+S].matrix,at['Arm'+S].matrix,at['Fore'+S].matrix,a.el,el);at['Elbow'+S].matrixWorldNeedsUpdate=true
    l.hand.updateMatrix();A.multiplyMatrices(l.hand.matrix,a.hand);set(at['Hand'+S],A)
    n.copy(a.turn).transformDirection(at['Hand'+S].matrix);basis(el,u.copy(wr).sub(el),n,B).multiply(a.fore)
-   set(at['Twist'+S],B);fromSaddle.lay(i,wr,el,sh,l.hand.quaternion)
+   set(at['Twist'+S],B);fromSaddle.lay(i,wr,el,sh,l.hand.quaternion);if(!i&&onArm&&onSleeve){onArm.matrix.copy(B);fromSaddle.frame(onSleeve.matrix);onArm.matrixWorldNeedsUpdate=onSleeve.matrixWorldNeedsUpdate=true}
    const hp=l.thigh.position,kn=l.shin.position,an=l.shoe.position
    n.crossVectors(n2.copy(kn).sub(hp),u.copy(an).sub(hp));if((loose?n.dot(z.setFromMatrixColumn(pelvis,2)):n.z)<0)n.negate()
    basis(hp,n2,n,B).multiply(a.thigh);set(at['Thigh'+S],B)

@@ -112,6 +112,8 @@ const glad:readonly Joy[]=[
 const short=[.55,.25,.55,0,1,.55]
 const peak=[false,false,false,true,false,true] // who touches the peak at the salute
 
+// The cup: how far its ears are from its middle, web/show/honour/cup.ts. It is up so many seconds after it left the saddle.
+export const ear=.183,raised=.55
 // ---- The winner and the stand --------------------------------------------------------------
 // Five ways to greet a full house, each to be read from thirty metres behind him. One hand has the reins, except in the third.
 const orders:readonly (readonly number[])[]=[[0,3,1,4,2],[0,2,3,1,4],[1,0,3,4,2],[1,3,4,0,2],[2,1,0,4,3],[0,1,3,2,4]]
@@ -165,8 +167,6 @@ const greetings:readonly ((a:Act,t:number,g:Joy,s:1|-1,arm:Hand,other:Hand)=>voi
  }
 ]
 
-// The cup: how far its ears are from its middle, web/show/honour/cup.ts. It is up so many seconds after it left the saddle.
-export const ear=.183,raised=.55
 const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
  lane(a,t){
   const long=span(t,-1,.5,6.1,.8),breath=span(t,.7,.55,1.35,.9),up=span(t,2.1,.7,3.3,.6),stroke=span(t,3.2,.5,5.0,.5),go=smooth((t-3.75)/1.2),again=span(t,5.4,.6,6.4,.6)

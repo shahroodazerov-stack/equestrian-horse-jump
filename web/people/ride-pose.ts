@@ -70,8 +70,6 @@ function link(g:Object3D,a:Vector3,b:Vector3){
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
 export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:number,speed?:number,hum?:number,beat?:number):void,along?(u:number,out:Vector3):Vector3}
-// What the pair knows about the horse at this moment. The names are those of pair.ts.
-// A place in the world that the eyes rest on, and how much: whoever films a scene puts it into root.userData.sees.
 // How far along the thigh a hand lies, how high its middle is over the bone, and how far to the outside.
 const LAP=[.60,.105,.012] as const
 // The models stand for their portrait with a long neck. Somebody on a horse has the collar under the jaw: so many metres shorter.
@@ -81,6 +79,8 @@ const COLLAR=.030
 const HELD=[.040,.020] as const
 // So many metres are left over at least on a long rein. And the larger of two that goes over into the other within so much.
 const HANGS=.030,softly=(a:number,b:number,over:number)=>.5*(a+b+Math.sqrt((a-b)**2+over*over))
+// What the pair knows about the horse at this moment. The names are those of pair.ts.
+// A place in the world that the eyes rest on, and how much: whoever films a scene puts it into root.userData.sees.
 export type Sees={at:Vector3,much:number}
 export type Moment={s:Float32Array,look:{head:number,eye:number,rider?:Looking},cushionXC:ReturnType<typeof fieldLoad>,spine:Matrix4,neckM:Matrix4,headM:Matrix4,air:boolean,kind:number|undefined,form:Readonly<Form>}&
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
@@ -552,8 +552,11 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    })
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,goneFor),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
+  // Who holds both reins in one hand holds both ends there. One of them still turned with the free arm, and stood in the air.
+  const off_=(i:number)=>letGo?0:pat&&i===patHand?pat.off:act?.hands[i].off??0,joined=[0,1].map(j=>off_(j)*(1-off_(1-j)))
+  joined.forEach((much,j)=>{if(much>0)idleHands[j].quaternion.slerp(limbs[1-j].hand.quaternion,much)})
   const [holdL,holdR]=letGo?idleHands:limbs.map((l,j)=>pat&&j===patHand||act&&act.hands[j].off>0?idleHands[j]:l.hand);
-  spare?.pose(holdL,holdR,t,close,active,own_?lies_:undefined)
+  spare?.pose(holdL,holdR,t,close,active,own_?lies_:undefined,joined)
   if(under){
    under.amount=own_?1:0
    if(own_)limbs.forEach(({hand,wrist,sleeve},j)=>{
@@ -602,7 +605,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const aside=(bears?.across??0)+(does?.across??0)
   const hem=half?sx.map(k=>clip(out*(.22+.13*fold_)-k*.7*behind.roll+.06*wave_.hem,0,.40)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
   blink=afoot?afoot.close:clip(Math.max(blink,mien.close));person.feel(afoot?.face_??mien)
-  person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,
+  person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,clock:s[26],
    swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
    rise:hem,
    vents:way?.afoot?[.12,.12,.05,t]:afoot?[.12,.10,.05,stands!.t]:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp)+slit[0],clip(behind.vents[1]+.5*wave_.hem+.85*openUp)+slit[1],clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],

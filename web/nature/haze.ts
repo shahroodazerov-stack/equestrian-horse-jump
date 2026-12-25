@@ -8,8 +8,9 @@ import {noiseShader} from '../wild-ground'
 import {noise,type Relief} from '../wild-relief'
 import {wallOf} from '../wild-falls'
 import {breath} from './wind'
+import {granite} from './domes'
 export function haze(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vector3,clock:T.IUniform,low:boolean){
- const {b,c}=r,{f,r:river,l}=riverOf(c)!;if(b.mist<.05)return
+ const {b,c}=r,{f,r:river,l}=riverOf(c)!;if(c.land==='jungle')granite(root,sc,r,clock,low);if(b.mist<.05)return
  // Where it stands, how wide and tall, its own seed, how thick, and how far up its foot is hidden.
  const q=rand(616),at:number[]=[],put=(x:number,v:number,w:number,h:number,y:number,k:number,foot:number)=>at.push(x,y,-v,w,h,q(),k,foot)
  const n=Math.round(b.mist*(low?46:120));for(let i=0;i<n;i++){

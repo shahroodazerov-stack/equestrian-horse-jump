@@ -14,6 +14,10 @@ export const figureOf=(m:Movement):Figure=>{
  if(m.gait===1)return 'walk';if(m.gait===3)return 'canter';if(k===6)return 'long'
  return /circle/.test(m.name)?'circle':/Centre line$|Finish line/.test(m.name)?'line':'trot'
 }
+// The mark of a whole test so far, in per cent.
+export const mark=(marks:readonly Mark[])=>marks.reduce((n,q)=>n+q.mark*q.coef,0)*10/marks.reduce((n,q)=>n+q.coef,0)
+// People who watch dressage clap for everybody. How long depends on the mark.
+export const hands=(marks:readonly Mark[])=>{const p=marks.length?mark(marks):0;return {clean:p>=65,faults:p>=65?0:p>=55?4:8}}
 export type Long=(voice:Voice,text:string)=>number|undefined
 export class CourtTalk{
  readonly said:Said[]=[]
@@ -34,7 +38,8 @@ export class CourtTalk{
   const voice=voiceOf(line),text=textOf(line),t=Math.round(Math.max(at,this.busy+.45*rate)),until=t+Math.round((this.long(voice,text)??text.length/15+.3)*rate)
   this.said.push({id:'court',voice,text,at:t,until,group:group as Said['group'],on:'start',gate:0});this.busy=until;return true
  }
- enter(){this.say(court.enter,60,'who');this.say(court.count,0,'task')}
+ // `after` is the tick at which the loudspeakers have said who it is.
+ enter(after=0){this.say(court.enter,after+60,'who');this.say(court.count,0,'task')}
  // Once a tick, with the marks so far.
  step(marks:readonly Mark[],tick:number){
   if(marks.length===this.seen)return
@@ -49,7 +54,7 @@ export class CourtTalk{
    const spoke=lost?this.say(court.missed,at)&&(this.say(court.after,at),true):m.mark>=7.4?this.say(court.good[f],at):m.mark<5.6?this.say(court.bad[f],at):undefined
    if(spoke)this.judged++
    else if(!teach&&!this.half&&i>=this.moves.length/2){
-    this.half=true;const p=marks.reduce((n,q)=>n+q.mark*q.coef,0)*10/marks.reduce((n,q)=>n+q.coef,0)
+    this.half=true;const p=mark(marks)
     this.say(court.half,at,'time');this.say(p>=70?court.going.high:p>=58?court.going.fair:court.going.low,at,'time')
    }
   }
@@ -64,7 +69,7 @@ export class CourtTalk{
   this.say(court.end,tick+.4*rate,'end')
   const sum=new Map<Figure,[number,number]>();marks.forEach((m,i)=>{const f=figureOf(this.moves[i]),q=sum.get(f)??[0,0];sum.set(f,[q[0]+m.mark,q[1]+1])})
   const list=[...sum].map(([f,[a,n]])=>({f,v:a/n})).sort((a,b)=>b.v-a.v),top=list[0],low=list.at(-1)!
-  this.put(percent(marks.reduce((n,q)=>n+q.mark*q.coef,0)*10/marks.reduce((n,q)=>n+q.coef,0)),tick,'end')
+  this.put(percent(mark(marks)),tick,'end')
   if(top.v>=6.5)this.say(court.best[top.f],tick,'sum')
   if(low.v<6&&low.f!==top.f)this.say(court.worst[low.f],tick,'sum')
  }

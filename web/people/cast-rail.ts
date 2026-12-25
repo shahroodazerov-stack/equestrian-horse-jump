@@ -1,6 +1,6 @@
 // Three of the public at the rail of the lane, close enough to be spoken to: two who lean over it and clap when he rides in,
 // and a child on its toes who has seen the horse first and points. The bodies are figures of the public
-// (public/crowd/near.bin, crowd-pack.ts), and here they are lent the arms and the eyes of the people of the story.
+// (public/crowd/lane.bin, crowd-pack.ts), and here they are lent the arms and the eyes of the people of the story.
 import * as T from 'three'
 import type {Star} from './cast-pack'
 import {enter,packOf} from './cast-body'
@@ -36,7 +36,7 @@ export async function read(file:ArrayBuffer){
 }
 let coming:Promise<void>|undefined
 export const fetchThree=()=>coming??=(async()=>{
- const f=await fetch('./crowd/near.bin');if(!f.ok)return
+ const f=await fetch('./crowd/lane.bin');if(!f.ok)return
  const picture=async(b:Uint8Array)=>{const i=new Image();i.src=URL.createObjectURL(new Blob([b as BlobPart],{type:'image/webp'}));await i.decode();URL.revokeObjectURL(i.src);return i}
  for(const p of await read(await f.arrayBuffer()))enter(p.pack,await picture(p.colour),await picture(p.slope))
 })().catch(e=>console.warn('Nobody at the rail of the lane: '+(e as Error).message))

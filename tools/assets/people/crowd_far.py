@@ -55,8 +55,10 @@ def far(z):
     job(skin & ~head, 8 + 120 * area(f[skin & ~head])); hair = k == HAIRY; job(hair, 58); left = P[f, 2].mean(1) < 0
     for s in (left, ~left): job((k == LEATHER) & s, 14)
     cloth = k == CLOTH; hat = cloth & head; job(hat, 34); body = cloth & ~hat; lab = pieces(f[body], len(P)); g = lab[f[:, 0]]; ids = [i for i in np.unique(g[body]) if (body & (g == i)).sum() > 8]; whole = sum(area(f[body & (g == i)]) for i in ids)
-    most = min(215, 432 - sum(len(t) for _, t, _ in parts) - len(glass))             # large bodies have large arms as well
-    for i in ids: job(body & (g == i), max(14, most * area(f[body & (g == i)]) / whole))
+    most = min(215, 440 - sum(len(t) for _, t, _ in parts) - len(glass))             # large bodies have large arms as well
+    share = [max(14, most * area(f[body & (g == i)]) / whole) for i in ids]
+    if share: share[int(np.argmax(share))] -= max(0, sum(share) - most)              # small pieces get their fourteen from the largest
+    for i, n in zip(ids, share): job(body & (g == i), n)
     # A mitten round the hand, a little way up the wrist.
     for s in HAND:
         v = np.unique(f[hands[s]])
@@ -88,7 +90,7 @@ def far(z):
     T, B = paint(q, F, TILE, TILE); y, x = np.nonzero(T >= 0); t = T[y, x]; b1, b2 = B[y, x].T.astype(float); b = np.stack([1 - b1 - b2, b1, b2], 1).clip(0, 1); b /= b.sum(1, keepdims=True); mix = lambda a: (a[F[t]] * b[..., None]).sum(1)
     at, no, ma = mix(p), mix(n), kd[F[t, 0]]; no /= np.linalg.norm(no, axis=1, keepdims=True) + 1e-9
     g = full[(thing[full] == 0).all(1)]; g = g[~strip[g].all(1) | ((kind[g[:, 0]] == THING) & dark)]; g = g[seen(tracer(P, g), P, g, 24) > .02]; ar = np.linalg.norm(np.cross(P[g[:, 1]] - P[g[:, 0]], P[g[:, 2]] - P[g[:, 0]]), axis=1); r = np.random.default_rng(3); near = 1 + 5 * (np.linalg.norm(P[g].mean(1) - eye, axis=1) < .13); pick = r.choice(len(g), 90000, p=ar * near / (ar * near).sum()); a = r.random((len(pick), 2)); s = np.sqrt(a[:, :1]); bb = np.hstack([1 - s, s * (1 - a[:, 1:]), s * a[:, 1:]]); at2 = lambda v: (v[g[pick]] * bb[..., None]).sum(1)
-    sp, sn, su, sk = at2(P), at2(N), at2(uv), kind[g[pick, 0]]; i, j = su[:, 1].astype(int).clip(0, SIZE - 1), su[:, 0].astype(int).clip(0, SIZE - 1); ok = colour[i, j, 3] > .5; sp, sn, sk, i, j = sp[ok], sn[ok], sk[ok], i[ok], j[ok]; sn /= np.linalg.norm(sn, axis=1, keepdims=True) + 1e-9; sc = linear(colour[i, j, :3]); sm = slope[i, j, 3] > .74; sd = slope[i, j, :3] * 2 - 1; sd /= np.linalg.norm(sd, axis=1, keepdims=True) + 1e-9
+    sp, sn, su, sk = at2(P), at2(N), at2(uv), kind[g[pick, 0]]; i, j = su[:, 1].astype(int).clip(0, SIZE - 1), su[:, 0].astype(int).clip(0, SIZE - 1); ok = colour[i, j, 3] > .5; sp, sn, sk, i, j = sp[ok], sn[ok], sk[ok], i[ok], j[ok]; sn /= np.linalg.norm(sn, axis=1, keepdims=True) + 1e-9; sc = linear(colour[i, j, :3]); sm = np.where(slope[i, j, 3] > .74, 1, np.where(slope[i, j, 3] < .4, .2, 0)); sd = slope[i, j, :3] * 2 - 1; sd /= np.linalg.norm(sd, axis=1, keepdims=True) + 1e-9
     out = np.zeros((len(y), 4)); 
     for m_ in np.unique(ma):
         a = np.nonzero(ma == m_)[0]; c = np.nonzero(sk == m_)[0] if (sk == m_).sum() > 20 else np.arange(len(sk)); tree = cKDTree(np.hstack([sp[c], sn[c] * .03])); _, e = tree.query(np.hstack([at[a], no[a] * .03]), k=5); e = c[e]

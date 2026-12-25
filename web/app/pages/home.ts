@@ -2,10 +2,12 @@ import {tr} from '../../../content/text'
 import {coursesAt} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
 import {lessons as courses8} from '../../../content/lessons'
+import {rideOf,ticket} from '../../career'
 import {programs} from '../../competition'
 import {first,firstTime,startFirst} from '../../interface/first'
 import {barnFront} from '../../interface/barn-front'
-import {front} from '../../interface/front'
+import {firstClass,firstNight} from '../../interface/first-class'
+import {front,now} from '../../interface/front'
 import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
 import {on} from '../actions'
@@ -13,29 +15,46 @@ import {quality,settings} from '../apply'
 import {travel} from '../../travel'
 import {presets} from '../../view/presets'
 import {autoStep} from '../../view/auto'
+import {makeReady} from '../coming'
 import {page} from '../flow'
 import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
 import {app} from '../state'
+import {nextOff} from '../../interface/first-class-page'
 import {pick} from './brief'
 // The horse behind the first page. He stays on the pages that lie over him and
 // is led away before anything else needs the canvas.
 // It is led in with the first page. While the files of the game are still being read it
 // may not be there.
 let led:ReturnType<typeof barnFront>|undefined
-const barn=()=>led??=barnFront(),over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today']
+const barn=()=>led??=barnFront(),over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today','cities']
 new MutationObserver(()=>{if(!led?.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))led.page();else led.close()}).observe(ui,{childList:true})
 let warm=false,fetched=false
 export function goHome(){
  if(firstTime()&&app.screen==='boot')return startFirst()
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
  quality(true)
- // At the start one arena is built and drawn once, out of sight, so that the
- // first ride does not wait for it. After a ride its arena simply stays.
- if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined);app.view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}
+ // The processor alone builds one arena at the start and draws it once, out of sight, so that
+ // the first ride does not wait for it. With a card the ring of the next ride comes while the
+ // menu is open, see coming.ts. The training ring is only for whoever wants one before that.
+ // After a ride its arena simply stays.
+ const {view}=app
+ if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
+ makeReady(coming)
  // What a lesson at home needs is fetched while he reads the page, not when he presses.
  if(!fetched&&nextLesson()>=0){fetched=true;setTimeout(()=>{if(app.screen==='home')void travel(courses8[0]).catch(()=>{fetched=false})},900)}
  front();barn().open()
+}
+// What he will most likely ride: the class he is entered for, or what the first line says.
+function coming():{c:Course,horse:number}|undefined{
+ const life=app.disk.career,t=life?.state&&ticket(life)
+ if(t)return {c:rideOf(life,t),horse:t.horse.look%3}
+ const act=now().act
+ // He is still to be led home from the ring that stands.
+ if(act==='night-home')return
+ if(act==='night-off')return nextOff()
+ const c=act==='lesson'?courses8[Math.max(0,nextLesson())]:act==='first-night'?firstNight():act==='first-class'?firstClass():quickCourse()
+ return {c,horse:act==='ride'&&c.circuit?c.circuit.mount%3:app.horse}
 }
 // The next step of the riding lesson, until all of them are ridden clear.
 export const passed=(c:Course)=>learned(app.disk.best,courses8.indexOf(c))

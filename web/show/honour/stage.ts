@@ -74,7 +74,7 @@ type Show={soft:Soft,honour:Honour,course:Course,cuts:Cut[],at:number,cut:number
  names:{who:number,at:number}[],
  // The music that plays, and how to end it. When the player last greeted the stand, in
  // seconds of this lap, and how often.
- known?:Sight,crew?:Emptied,music?:()=>void,greeted:number,hail?:Hail,again?:boolean,times:number,lap?:boolean,shown?:number,round:boolean,cam:number,front?:boolean,lens:ReturnType<typeof shoulder>}
+ known?:Sight,crew?:Emptied,music?:()=>void,greeted:number,again?:boolean,hail?:Hail,times:number,lap?:boolean,shown?:number,round:boolean,cam:number,front?:boolean,lens:ReturnType<typeof shoulder>}
 let show:Show|undefined,next:Show|undefined,sun:DirectionalLight|undefined
 let able=false
 void ready().then(()=>{able=true})
@@ -377,11 +377,11 @@ function draw(w:Show,now:number,dt:number){
   // When their name falls, or the lens is on nobody else: web/faces/prize.ts. In the hymn the
   // lens is on the winner alone, and his eyes are on the flags.
   const all=o.friend?.actor??app.view.actor;all.root.userData.mien=name==='honoured'&&o===w.ones[0]?hymnFace(t,o.who.name,cut(w).long):prizeFace(w.at+3*o.seed,name==='line'?t-1-.8*o.seed:name==='you'?o===mine?t-.35:-1:t+2,o.who.place,o.who.name)
+  // Each of them greets the stand on the lap, and whoever has the cup has no hand for it.
   if(o.cup)o.cup.root.visible=cupped(name)
-  holding(w,o)
+  if(!holding(w,o)&&moving)gesture(w,o,all,name,t,since)
   if(!moving)o.s[0]=w.ticks
   const a=o.friend?.actor,r=moving?o.run!.run:undefined;if(!a)continue
-  if(moving&&!holding(w,o))gesture(w,o,a,name,t,since)
   a.pose(o.s,clock+o.seed*1.7,salute,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},version,r?.shoesAt(o.s))
   o.shade?.(o.s,r?.shoesAt(o.s));a.root.updateMatrixWorld(true);o.ribbon?.hang(w.drawn?dt:0)
  }
@@ -397,8 +397,7 @@ function draw(w:Show,now:number,dt:number){
  }
  // They stand beside him until he canters off, and then they have left the ring.
  if(w.people&&moving){w.people.drop();w.people=undefined}
- w.people?.pose(w.at,w.eye.position)
- if(!holding(w,mine)&&moving)gesture(w,mine,app.view.actor,name,t,since)
+ w.people?.pose(w.at,w.eye.position);holding(w,mine)
  app.view.draw(s,dt,clock,ride&&app.cam!==w.cam?app.cam:5,!ride||app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,0,cheer,false,false,1,r?.leanAt(s)??0,r?.lookAt(s)??{head:0,eye:0},version,r?.travelAt(s)??0,r?.shoesAt(s))
  // Yours is posed inside the picture, so its ribbon is one picture late. Nobody can see that.
  mine.ribbon?.hang(w.drawn?dt:0)

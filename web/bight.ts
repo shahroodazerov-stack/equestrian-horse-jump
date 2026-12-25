@@ -125,13 +125,16 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   return run[fine]
  }
  // own: under his own eyes it lies on the skin itself (web/people/ride-spare.ts).
- function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own){
+ // joined: how far the left end and the right one are held by the other hand, 0 to 1. There both come out of the same fist.
+ function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own,joined:readonly number[]=[0,0]){
   crest.fit()
   const [k0,k1,k2,k3,k4,k5,k6,k7,k8]=knots
   // The thumb presses it on the index finger, over which it falls to the front. The first
   // piece lies over the end of the rubber that the glove holds, so that it is one strap.
   const from=(q:T.Vector3,hand:T.Group,j:number,on:number,down:number)=>{const {over,way}=ends[j];return q.set(over.x+way.x*on,over.y+way.y*on-down,over.z+way.z*on).applyQuaternion(hand.quaternion).add(hand.position)}
   from(k0,left,0,-.010,-.0006);from(k1,left,0,.030,.002);from(k8,right,1,-.010,-.0006);from(k7,right,1,.030,.002)
+  if(joined[1]){k8.lerp(u.copy(k0).add(v.set(.002,.0035,.003)),joined[1]);k7.lerp(u.copy(k1).add(v.set(.004,.003,.012)),joined[1])}
+  else if(joined[0]){k0.lerp(u.copy(k8).add(v.set(.002,.0035,-.003)),joined[0]);k1.lerp(u.copy(k7).add(v.set(.004,.003,-.012)),joined[0])}
   const x=(k1.x+k7.x)*.5,back=.030*ramp(close,0,.5)+.007*Math.sin(clock*6.6)*swing,sway=.004*Math.sin(clock*11+1)*swing
   // It falls in front of the saddle, however far back the hands are.
   let ahead=over(x,crest.front.x+.02,.002);lean=crest.lean()
