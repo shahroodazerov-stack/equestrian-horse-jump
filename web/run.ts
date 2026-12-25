@@ -257,6 +257,14 @@ export class Run{
   if(judge)judge.update(s,!!(cmd[5]&8),!!(cmd[5]&128))
   if(s[0]%240===0)this.checkpoint()
  }
+ // Fence i at another height from this tick on, for the horse, for the poles and for the
+ // picture, which all read the same course. Only for a ride that nobody keeps: a replay
+ // knows one height for each fence.
+ setFence(i:number,h:number){
+  const g=this.course.g[i];if(g.h===h||!(this.sim instanceof Core))return
+  g.h=h;const built=this.rec.built&&builtOf(this.course);if(built)this.rec.built=built
+  this.sim.rebuilt(built);this.rails.renew(i)
+ }
  finish(status=0){
   const r=this.rec
   if(this.replaying||r.result.status)return r

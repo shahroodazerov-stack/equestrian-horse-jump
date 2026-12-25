@@ -35,7 +35,8 @@ function load(){
  return pending??=fetch('./stable/yard.mp3').then(r=>{if(!r.ok)throw Error('No sound of the yard');return r.arrayBuffer()}).then(b=>new OfflineAudioContext(1,1,32000).decodeAudioData(b)).then(b=>{data=b}).catch(()=>{})
 }
 export type Ears=ReturnType<typeof ears>
-export function ears(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
+type Takes={count(g:string):number,take(g:string,n:number):{buffer:AudioBuffer,loud:number}|undefined}
+export function ears(audio:{a?:AudioContext,fx?:GainNode,packs?:Takes},share:()=>number){
  type Running={node:AudioBufferSourceNode,gain:GainNode,level:number,rate:number}
  const beds=new Map<Bed,Running>(),once=new Set<AudioBufferSourceNode>(),played:string[]=[],when=new Map<Cue,number>();let out:GainNode|undefined,over=false,nth=0
  const ready=()=>!over&&!!data&&audio.a?.state==='running'&&!!audio.fx
@@ -75,6 +76,27 @@ export function ears(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
    const a=audio.a!,n=Math.round(a.sampleRate*.05),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0),node=a.createBufferSource(),gain=a.createGain();let seed=97+nth++*31
    const f=1180+140*((nth*.618)%1);for(let i=0;i<n;i++){seed=(seed*16807)%2147483647;const t=i/a.sampleRate;x[i]=(Math.sin(2*Math.PI*(f-3800*t)*t)*Math.exp(-t*130)+(2*seed/2147483647-1)*.5*Math.exp(-t*420))*Math.min(1,i/12)}
    node.buffer=b;gain.gain.value=.10*level;node.connect(gain).connect(door());node.start();node.onended=()=>{node.disconnect();gain.disconnect()};played.push('cluck');if(played.length>20)played.shift();return true
+  },
+  // A broom on concrete, one stroke of it. The recordings of the sound department have
+  // three in a row, and these are the places where one begins and where it ends.
+  broom(level=1,pan=0,n=nth++){
+   if(!ready())return false
+   const [which,from,long]=([[1,0,.56],[1,.86,.62],[1,1.82,.62],[0,.06,.42],[0,.66,.46]] as const)[n%5],take=audio.packs?.take('sweep',which);if(!take)return false
+   const a=audio.a!,node=a.createBufferSource(),gain=a.createGain(),side=a.createStereoPanner(),now=a.currentTime,loud=level*10**((-33-take.loud)/20);node.buffer=take.buffer;node.playbackRate.value=.94+.1*((n*.618)%1);gain.gain.setValueAtTime(loud,now);gain.gain.setTargetAtTime(0,now+long*.8,.05);side.pan.value=clip(pan,-1,1)
+   node.connect(gain).connect(side).connect(door());node.start(now,from,long+.12);node.onended=()=>{for(const q of [node,gain,side])q.disconnect()};played.push('broom');if(played.length>20)played.shift();return true
+  },
+  // A boot in deep straw: the heel goes in, the sole follows, and dry stalks break
+  // one by one. Worked out, not recorded.
+  rustle(level=1,pan=0){
+   if(!ready())return false
+   const a=audio.a!,rate=a.sampleRate,n=Math.round(rate*.46),b=a.createBuffer(1,n,rate),x=b.getChannelData(0),node=a.createBufferSource(),gain=a.createGain(),side=a.createStereoPanner();let seed=1409+nth++*53,low=0,high=0
+   const r=()=>(seed=(seed*16807)%2147483647)/2147483647,swells=(t:number)=>Math.exp(-(((t-.07)/.045)**2))+.75*Math.exp(-(((t-.21)/.07)**2))
+   for(let i=0;i<n;i++){const w=2*r()-1;low+=(w-low)*.34;high+=(low-high)*.10;x[i]=(low-high)*.30*swells(i/rate)}
+   for(let k=0;k<70;k++){
+    const t=(k%3?.07+.05*(r()+r()-1):.22+.09*(r()+r()-1)),at=Math.max(0,Math.floor(t*rate)),turn=2*Math.PI*(1500+3400*r()*r())/rate,long=(.0006+.0022*r())*rate,loud=.05+.30*r()**4,count=Math.round(long*6)
+    for(let i=0;i<count&&at+i<n;i++)x[at+i]+=loud*Math.exp(-i/long)*(.55*Math.sin(turn*i)+.45*(2*r()-1))
+   }
+   node.buffer=b;gain.gain.value=.17*level;side.pan.value=clip(pan,-1,1);node.connect(gain).connect(side).connect(door());node.start();node.onended=()=>{for(const q of [node,gain,side])q.disconnect()};played.push('rustle');if(played.length>20)played.shift();return true
   },
   // Whether it has sounded in the last quarter of a minute.
   lately:(cue:Cue)=>when.has(cue)&&(audio.a?.currentTime??0)-when.get(cue)!<15,

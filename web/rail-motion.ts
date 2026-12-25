@@ -33,6 +33,7 @@ export class Rails{
  private told=new Map<number,Part[]>()
  private last=0
  private busy=new Set<number>()
+ private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
  constructor(private c:Course,private free=false){this.feet=new Feet(c)}
@@ -51,8 +52,12 @@ export class Rails{
    const g=c.g[i];if(g.k!==1)continue
    const near=own?own.near(i):this.feet.near(i,s)
    const sign=s[64+i],was=this.called.get(i)??0,parts=this.told.get(i)
+   const comes=near&&!this.by.has(i);if(near)this.by.add(i);else this.by.delete(i)
    if(!near&&!this.busy.has(i)&&sign===was)continue
    const world=this.world??=this.begin(),plan=this.plan(i)
+   // He comes to it a second time. The ride has it built anew by then, so a pole that lay a
+   // millimetre beside its place after the first time lies in it again, there and here.
+   if(free&&comes&&parts?.length&&!sign&&!was&&!this.busy.has(i)){this.build(world,i);if(parts.at(-1)!.frames.length)parts.push({start:tick,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})}
    if(!parts||was&&!sign){
     // New, or put up again for another try.
     this.build(world,i);this.called.set(i,0)
@@ -138,6 +143,16 @@ export class Rails{
    if(kept.length)this.told.set(i,kept);else this.told.delete(i)
   }
  }
+ // Somebody has set fence i to another height while nothing of it moved. What came before
+ // stays as it was, and from here on it stands and falls at the new one.
+ renew(i:number){
+  this.plans.delete(i);const w=this.world;if(!w)return
+  if(this.free)w.gates(this.c)
+  const parts=this.told.get(i);if(!parts)return
+  this.build(w,i);this.called.set(i,0);this.busy.delete(i);parts.push({start:this.last,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})
+ }
+ // Whether a pole of it still moves.
+ moves(i:number){return this.busy.has(i)}
  // Everything that met something at this fence in one tick, for the ear and for the
  // riders of a class who find the ground as it is.
  knocks(i:number,tick:number){return (this.told.get(i)??[]).flatMap(p=>p.knocks.filter(k=>k.tick===tick).map(k=>k.k))}

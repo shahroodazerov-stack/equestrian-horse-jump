@@ -39,6 +39,8 @@ function doorOf(scene:T.Object3D,camera:T.Camera,ball:T.Object3D,door:Door){
  let best:T.Light|undefined;for(const l of all)if(l.visible&&l.intensity>(best?.intensity??.05))best=l
  ball.getWorldPosition(here);const c=there.setFromMatrixPosition(camera.matrixWorld).sub(here),seen=Math.atan2(c.x,c.z)
  let turn=.55;if(best){best.getWorldPosition(there).sub(here);turn=Math.atan2(there.x,there.z)-seen;turn=Math.atan2(Math.sin(turn),Math.cos(turn));door.glow.value.copy(best.color).lerp(white_,.45)}else door.glow.value.setRGB(1,.94,.86)
+ // At night there is no day in the door: `userData.dark` is what is left of it.
+ door.glow.value.multiplyScalar(scene.userData.dark??1)
  turn=seen+T.MathUtils.clamp(turn,-1,1);door.way.value.set(Math.sin(turn),0,Math.cos(turn))
 }
 const white_=new T.Color(1,1,1)
