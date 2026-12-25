@@ -48,8 +48,10 @@ export const spots:Record<string,Spot>={
  aachen:{plate:18,sun:[-66,50],rig:s(5.0,[1.05,1,.92],1.30,1.34,.0003),clouds:[.40,.70]},
  // Half past four in September, big clouds off the mountains.
  calgary:{plate:14,turn:40,sun:[112,38],rig:s(5.3,[1.08,1,.88],1.05,1.38,.0002),clouds:[.36,.72]},
- // Broken cloud after a wet morning.
- dublin:{plate:17,turn:-162,sun:[52,46],rig:s(4.0,[1.04,1,.94],1.75,1.36,.0004,{disc:false,relief:.8}),clouds:[.44,.66],damp:.12,row:'broken'},
+ // A shower has just gone over: black cloud stands above the town, and from behind on the right the sun
+ // comes in under it, on the wet grass, on the gables and on the people under the long roof. From the left
+ // that roof laid its shade over half of the ring.
+ dublin:{plate:30,turn:-18,sun:[108,31],rig:s(5.4,[1.10,1,.84],1.10,1.40,.0005,{disc:false,relief:1.6}),clouds:[.26,.66],damp:.35,row:'broken',mood:{contrast:1.20}},
  // Five in the afternoon in May, a few white clouds. The warm low sun is for its evening.
  rome:{plate:1,turn:-20,sun:[140,34],rig:s(5.3,[1.09,1,.86],1.05,1.42,.0004),clouds:[.30,.70]},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
@@ -61,9 +63,10 @@ export const spots:Record<string,Spot>={
  glass:{plate:5,sun:[50,46],row:'midday',sand:[.634,.591,.543],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.42,open:.97,toe:2.1}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
- // Twenty minutes after sunset. web/light/nightfall.ts lights the ring. The paint of its sand was
+ // Half an hour after sunset: the sky is a deep blue, and the ring is the brightest thing under it
+ // (mood.sky, so that the lamps have it and not the sky). web/light/nightfall.ts lights the ring. The paint of its sand was
  // mustard under white lamps, twice as yellow as that of any other ring.
- doha:{plate:33,sand:[.70,.725,.84],rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.85,fill:.32,contrast:1.12}},
+ doha:{plate:33,sand:[.68,.72,.86],rig:{sun:0,sky:.24,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.85,fill:.32,contrast:1.12,sky:.42}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
@@ -81,29 +84,35 @@ export const spots:Record<string,Spot>={
  chantilly:{plate:1,sun:[-128,39],rig:s(5.4,[1.07,1,.89],1.15,1.34,.0003),clouds:[.28,.66],sand:[.67,.71,.69]},
  // Thin cloud high up, a soft edge on every shadow.
  labaule:{veil:.12,plate:6,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
- // White cloud, the sun behind its edge. Dry.
- hamburg:{plate:22,turn:120,sun:[-60,54],rig:s(2.7,[1.03,1,.95],2.3,1.36,.0004,{disc:false}),clouds:[.44,.50],row:'broken'},
+ // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
+ // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
+ hamburg:{plate:22,turn:-121,sun:[-64,33],rig:s(5.0,[1.05,1,.92],1.25,1.38,.0006,{disc:false,relief:1.3}),clouds:[.44,.74],row:'broken',mood:{sky:.84}},
  // Eight in the morning in June.
  stockholm:{plate:16,sun:[-132,34],rig:s(5.2,[1.08,1,.88],1.15,1.34,.0003),clouds:false,sand:[.675,.71,.705]},
  // Clear, and cloud over the hills.
  stgallen:{plate:14,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66],mood:{leaf:.30}},
- // Overcast, the ground damp.
- rotterdam:{plate:30,turn:170,rig:s(.7,[1.02,1,.98],2.7,1.46,.0006),clouds:false,damp:.10,row:'flat'},
- // Cloud off the sea. No shadows to speak of.
- falsterbo:{plate:31,turn:60,sun:[84,46],rig:s(2.3,[1.03,1,.96],2.5,1.40,.0004,{disc:false,relief:1.6}),clouds:false,row:'flat',mood:{contrast:1.18}},
+ // The sky of the old Dutch painters: a grey lid that ends over the horizon in a bright band, the mills
+ // before it, and the sun in from the right on wet grass.
+ rotterdam:{plate:39,turn:116,sun:[74,27],rig:s(5.0,[1.06,1,.90],1.20,1.40,.0007,{disc:false,relief:1.2}),clouds:[.40,.72],damp:.22,row:'broken',mood:{sky:.84}},
+ // Half past eight in July: the sun is almost on the sea on the right, the sky over the lighthouse is pink
+ // and mauve, and every hut is lit from the side.
+ falsterbo:{plate:7,turn:-24,sun:[78,15],rig:s(5.3,[1.19,1,.77],1.25,1.50,.0006),clouds:false,row:'late',mood:{open:1.20,contrast:1.18}},
  // Half past nine in the morning in March, without a cloud.
  wellington:{plate:16,sun:[128,36],rig:s(5.5,[1.07,1,.89],1.05,1.32,.0003),clouds:false},
- // Two in the afternoon on white sand.
- miami:{plate:26,sand:[.62,.62,.625],sun:[-82,62],rig:s(5.8,[1.05,1,.93],1.2,1.34,.0003),clouds:false},
+ // Half an hour after sunrise. The first sun comes over the ocean from the right onto the pastel fronts,
+ // a pink cloud stands beside them, and the neon is still lit.
+ miami:{plate:29,turn:119,sand:[.62,.62,.625],sun:[66,18],rig:s(5.0,[1.17,1,.80],1.25,1.44,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.14,sky:.80}},
  // Half past nine in the morning in September. Its paint is a little yellow, seen best from the saddle.
  newyork:{plate:26,sun:[105,37],rig:s(5.4,[1.07,1,.89],1.05,1.36,.0003),clouds:false,sand:[.70,.71,.785]},
  // Four in the afternoon, two and a half kilometres up: a hard sun from the left, a dark blue sky,
  // and white cloud that builds behind the volcano. His shadow runs ahead of him over the sand.
  mexico:{plate:1,turn:-138,sun:[-62,36],rig:s(6.0,[1.04,1,.94],.95,1.28,.0004,{polar:.8,relief:1.15}),clouds:[.26,.74],mood:{fill:.32,contrast:1.20}},
- // Humid. The sky is white and the sun comes through it.
- rio:{veil:.12,plate:40,sun:[-112,58],rig:s(3.9,[1.05,1,.93],2.1,1.30,.0011,{disc:false}),clouds:false,row:'broken',mood:{sky:1.5}},
- // White haze. No shadow, no blue.
- shanghai:{plate:40,rig:s(.9,[1.04,1,.95],2.8,1.40,.0019,{mist:.35}),clouds:false,row:'flat',mood:{contrast:1.04}},
+ // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
+ // at their feet, the sand is still damp and the sun breaks through from the left.
+ rio:{veil:.04,plate:32,turn:-158,sun:[-72,27],rig:s(5.8,[1.10,1,.85],1.15,1.40,.0008),clouds:[.34,.74],damp:.45,low:[.0012,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
+ // Morning haze, thick enough that each row of towers is paler than the one before it, and the sun comes
+ // through it low from the left: long soft shadows, and the lanterns are still lit.
+ shanghai:{veil:.08,plate:34,turn:6,sun:[-50,22],rig:s(3.8,[1.04,1,.94],1.65,1.42,.0030,{disc:false,mist:.28,pale:.75,relief:.75}),clouds:false,row:'broken',lamps:true,damp:.10,sand:[.67,.70,.75],mood:{contrast:1.18,sky:.72,balance:[.99,1,1.015]}},
  // Clear winter noon.
  tokyo:{plate:2,sun:[104,30],rig:s(5.0,[1.07,1,.89],1.1,1.42,.0003),clouds:false},
  // Dry and clear, four in the afternoon in October.
