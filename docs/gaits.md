@@ -166,7 +166,7 @@ In the arenas the picture goes three steps farther than the core. All of it is a
 - **The rider**, from riding 26 on (`people/ride-aids.ts`): the state says how far he is from his balance and no longer how far he is folded. Trunk 50 to 60° forward on the top, 30 to 45° at the first touch, upright half a second later. Up to 11 cm behind his balance he folds a little less, and only beyond that does he look left behind, where the game says so too. `tests/jump/rider.test.ts`.
 - **How it came together**, from riding 30 on (`together.ts`): the state has a number for it, 0 to 1 (`St.Together`). Above .42 he bascules more, reaches down over the top, opens wider behind, lands softer and goes on with a long neck, ears and tail up. Below .32 he is flat and stiff in the neck. Nothing else says so.
 - **The touch** lies between two ticks. `slack` in `landing.ts` gives the clock of the ground what it lacks, or trunk and hooves hesitate for up to 8 ms.
-- **A rail** that a leg touches makes him snatch up that leg (`flinch`).
+- **A rail** that a leg touches makes him snatch up that leg (`flinch`). Drawn legs and rails agree with the core: over 65 jumps no cleared rail is cut deeper than a brush of 3 cm (once 6), and every touched one is reached. `tools/jump/rails.ts` measures it for any round. The front rail of an oxer lies 11 cm lower.
 - **The skin before the elbow** (`elbow.ts`), on every riding: on the disk the shares of the joints change from breast to forearm within two centimetres, and the skin tore open there when a foreleg reached. They are spread over the skin once at loading, a span round the fold and nowhere else. Leave out what hangs within 16 mm of the middle, the strap runs there.
 
 ## How a leg hangs on the body
