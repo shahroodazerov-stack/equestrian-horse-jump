@@ -44,6 +44,7 @@ export const near:readonly (readonly [string,string])[]=[
     vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=mix(textureGrad(formMap,formAt,wideX,wideY).rgb,textureGrad(workMap,formAt,wideX,wideY).rgb,work_)*2.-1.;`],
  ['scarHere*clamp(.46+.5*hideFine+.7*tone,.12,.78)','scarHere*clamp(.04+.4*hideFine+.3*tone,.0,.15)'],
  ['foldUp+=scarHigh;','foldUp+=.22*scarHigh;'],
+ ['saddled(R,hideFine*smoothstep(.0045,.0010,px),2.*cloudC+tone)*.80)','saddled(R,hideFine*smoothstep(.0045,.0010,px),2.*cloudC+tone)*.34)'],
  ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));']
 ]
 type Taught={coatMap:{value:T.Texture},ahead:{value:T.Vector3}}

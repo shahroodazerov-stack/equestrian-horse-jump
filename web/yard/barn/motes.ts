@@ -17,7 +17,7 @@ export function motes(world:T.Object3D,sun:T.DirectionalLight,count=520){
   // `cloud` is what flies off when the brush leaves him: more of the fine dust, and one sees it against the light.
   puff(at:T.Vector3,out:T.Vector3,push:T.Vector3,amount:number,cloud=0){
    for(let k=0,n=Math.min(26,Math.round(amount));k<n;k++){
-    const i=next=(next+1)%count,fine=r()<(cloud?.62:.80);thick[i]=fine?.0016+.055*cloud:.42;pos.set([at.x+.09*(r()-.5)+out.x*.02,at.y+.07*(r()-.5),at.z+.09*(r()-.5)+out.z*.02],3*i)
+    const i=next=(next+1)%count,fine=r()<(cloud?.62:.80);thick[i]=fine?.0016+.034*cloud*(.4+1.2*r()):.42;const wide=cloud?.19:.09,back=cloud*.16*r();pos.set([at.x+wide*(r()-.5)+out.x*.02-push.x*back,at.y+wide*.8*(r()-.5)-push.y*back,at.z+wide*(r()-.5)+out.z*.02-push.z*back],3*i)
     speed.set([out.x*(.05+.20*r())+push.x*(.12+.35*r())+.06*(r()-.5),.03+.10*r()+push.y*.2,out.z*(.05+.20*r())+push.z*(.12+.35*r())+.06*(r()-.5)],3*i)
     full[i]=life[i]=fine?1.4+2.6*r():.5+.7*r();info[2*i+1]=fine?.030+.045*r():.0009+.0012*r();info[2*i]=0
    }
