@@ -53,7 +53,7 @@ export function bed(h:Hit,cast:(p:T.Vector3)=>Hit|undefined,camera:T.Perspective
 // hang between them and stand out at the edge. Drawn once for each brush, and shown little by little.
 const loads=new WeakMap<T.Material,{own:T.Material,load:{value:number}}>()
 function filled(g:T.Group,name:Tool,l?:Loose){
- const mesh=g.children.find((m):m is T.Mesh=>m instanceof T.Mesh&&m.name.endsWith('bristle'));if(!mesh)return ()=>{}
+ const mesh=g.children.find((m):m is T.Mesh=>m instanceof T.Mesh&&m.name.endsWith('bristle'));if(!mesh)return {show(_x:number){},drop(){}}
  const m=mesh.material as T.Material;let own=loads.get(m);mesh.geometry.computeBoundingBox();const {min:a,max:b}=mesh.geometry.boundingBox!
  if(!own){
   const load={value:0},c=m.clone(),key=m.customProgramCacheKey;own={own:c,load};loads.set(m,own)
@@ -71,12 +71,12 @@ function filled(g:T.Group,name:Tool,l?:Loose){
  }
  const hairs=new T.BufferGeometry();hairs.setAttribute('position',new T.BufferAttribute(at,3));hairs.setDrawRange(0,0)
  const lines=new T.LineSegments(hairs,new T.LineBasicMaterial({color:hairOf(l),transparent:true,opacity:.62,depthWrite:false}));lines.name='Hairs in the brush';lines.visible=false;g.add(lines);own.load.value=0
- return (x:number)=>{own.load.value=.85*x;const n=Math.floor(many*Math.min(1,x*1.25));lines.visible=n>0;hairs.setDrawRange(0,n*6)}
+ const {load}=own;return {show(x:number){load.value=.85*x;const n=Math.floor(many*Math.min(1,x*1.25));lines.visible=n>0;hairs.setDrawRange(0,n*6)},drop(){hairs.dispose();lines.material.dispose()}}
 }
 const hairOf=(l?:Loose)=>{const c=l?coatOf(l.look.coat).coat:[.12,.07,.04] as const;return new T.Color().setRGB(c[0]*.9+.012,c[1]*.9+.010,c[2]*.9+.008)}
 export type Grip=ReturnType<typeof grip>
 export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false,cloth}:{few?:boolean,cloth?:Cloth}={}){
- const fills:((x:number)=>void)[]=[],root=new T.Group(),rightArm=arm(world,1,{few,cloth}),leftArm=arm(world,-1,{few,cloth}),felt=l&&contact(l),collar=l&&halter(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
+ const fills:ReturnType<typeof filled>[]=[],root=new T.Group(),rightArm=arm(world,1,{few,cloth}),leftArm=arm(world,-1,{few,cloth}),felt=l&&contact(l),collar=l&&halter(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
  for(const t of ['dandy','body','pick'] as const){const g=thing(t as Thing);g.visible=false;if(t==='body')g.rotation.y=Math.PI/2+.08 // the hand goes in under the strap from the end
   root.add(g);tools.set(t,g);if(t!=='pick')fills.push(filled(g,t,l))}
  // `right` is the arm that works and `left` the one that holds him. On his other side they are
@@ -140,7 +140,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    if(other.holds)collar?.give(other.holds,0);Object.assign(other,{on:0,u:1,holds:0,shut:0,tied:false,lost:0,seek:0});fresh=true
   },
   // What has come out of his coat, 0 to 1: it is in the brush, and on both your hands.
-  soil(x:number){for(const f of fills)f(x);rightArm.hand.soil(.55*x);leftArm.hand.soil(.30*x)},
+  soil(x:number){for(const f of fills)f.show(x);rightArm.hand.soil(.55*x);leftArm.hand.soil(.30*x)},
   // Another way to hold it, for instance round a leg.
   shape(s?:Shapes,as?:Lies['what']){shapes=s;what=as},
   show(on:boolean){root.visible=on;right.show(on);if(!on){felt?.lay(0);fresh=true}},
@@ -240,6 +240,6 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    at.set(.070,.014,-.022*way).applyMatrix4(hoof);to.set(.18,.06,way).normalize().transformDirection(hoof);out.set(1,.05,-.18*way).normalize().transformDirection(hoof)
    left.show(true);left.lay({at,to,out,shoulder:shoulderAt(camera,other_(),at,shoulder),body:chestAt(camera,other_(),body),shapes:{under:{by:1,round:.055}},press:.8,seconds:clock});felt?.lay(1)
   },
-  dispose(){world.remove(root);rightArm.dispose();leftArm.dispose();felt?.dispose();collar?.dispose()}
+  dispose(){world.remove(root);for(const f of fills)f.drop();rightArm.dispose();leftArm.dispose();felt?.dispose();collar?.dispose()}
  }
 }

@@ -42,7 +42,8 @@ export const near:readonly (readonly [string,string])[]=[
  // side by side like the teeth of a comb is gone. Veins lie lower down and are left alone.
  ['vec3 form=mix(textureGrad(formMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,textureGrad(workMap,formAt,dFdx(vNormalMapUv),dFdy(vNormalMapUv)).rgb,work_)*2.-1.;',`vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float ribs_=exp(-dot(rib_,rib_)*dot(rib_,rib_)),broad_=trunk_*max(smoothstep(1.28,1.44,R.y)*smoothstep(.10,.26,R.x),.75*ribs_*smoothstep(1.02,1.14,R.y)),far_=mix(1.,max(1.,.034/max(px,.0002)),broad_);
     vec2 wideX=dFdx(vNormalMapUv)*far_,wideY=dFdy(vNormalMapUv)*far_;vec3 form=mix(textureGrad(formMap,formAt,wideX,wideY).rgb,textureGrad(workMap,formAt,wideX,wideY).rgb,work_)*2.-1.;`],
- ['scarHere*clamp(.46+.5*hideFine+.7*tone,.12,.78)','scarHere*clamp(.10+.5*hideFine+.5*tone,.02,.34)'],
+ ['scarHere*clamp(.46+.5*hideFine+.7*tone,.12,.78)','scarHere*clamp(.04+.4*hideFine+.3*tone,.0,.15)'],
+ ['foldUp+=scarHigh;','foldUp+=.22*scarHigh;'],
  ['float g_=.30*exp(-dot(fold_,fold_));','hideRise*=1.-.45*ribs_;hideForm*=1.-.45*ribs_;float g_=.30*exp(-dot(fold_,fold_));']
 ]
 type Taught={coatMap:{value:T.Texture},ahead:{value:T.Vector3}}
@@ -113,7 +114,7 @@ function dressed(material:Loose['material']):Taught{
 `).replace('vec3 totalDiffuse =',`{
     // Where the thigh goes in behind the flank there is a fold as deep as a hand. The picture of the shadows
     // is too coarse for it, and light stood in there like a wedge of orange.
-    float fold_=smoothstep(.10,.45,dot((vec4(normalize(vNormal),0.)*viewMatrix).xyz,ahead_))*smoothstep(-.70,-.60,restAt.x)*smoothstep(-.26,-.33,restAt.x)*smoothstep(.72,.86,restAt.y)*smoothstep(1.30,1.20,restAt.y);
+    float fold_=smoothstep(.30,.66,dot((vec4(normalize(vNormal),0.)*viewMatrix).xyz,ahead_))*smoothstep(-.70,-.60,restAt.x)*smoothstep(-.26,-.33,restAt.x)*smoothstep(.72,.86,restAt.y)*smoothstep(1.30,1.20,restAt.y);
     reflectedLight.directDiffuse*=1.-.90*fold_;reflectedLight.directSpecular*=1.-fold_;reflectedLight.indirectDiffuse*=1.-.42*fold_;
    }
    {
