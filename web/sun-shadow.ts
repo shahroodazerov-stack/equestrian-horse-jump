@@ -35,16 +35,21 @@ export function shareSun(){
 // horse. A distant light whose shadow radius lies above highFrom is read like that;
 // what lies over it is the reach of the blur in points of its map.
 export const highFrom=100
+// Half the looks of a sharp still are enough while the frames are gathered, as long as every
+// picture looks at other places: ten of them bring more than a still has. No shader is told
+// the number of the picture, but the lens is never twice in the same place while he rides.
+const looks={high:10,search:9,blur:14}
+const turnOf='6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+dot(viewMatrix[3].xyz,vec3(13.7,91.1,47.3))+dot(viewMatrix[0].xyz,vec3(437.,613.,271.)))'
 const highShader=`
  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
  float highShade(sampler2D map,vec2 size,float strength,float bias,float radius,vec4 at){
   if(radius<=${highFrom}.)return getShadow(map,size,strength,bias,radius,at);
   vec3 p=at.xyz/at.w;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
-  float reach=radius-${highFrom}.,turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),lit=0.;
+  float reach=radius-${highFrom}.,turn=${turnOf},lit=0.;
   // As much nearer to the sun as sloping ground rises within the blur.
   p.z+=bias-.35*reach/size.x;
-  for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.)*reach,a=float(i)*2.39996+turn;lit+=texture2DCompare(map,p.xy+r/size*vec2(cos(a),sin(a)),p.z);}
-  return mix(1.,lit/20.,strength);
+  for(int i=0;i<${looks.high};i++){float r=sqrt((float(i)+.5)/${looks.high}.)*reach,a=float(i)*2.39996+turn;lit+=texture2DCompare(map,p.xy+r/size*vec2(cos(a),sin(a)),p.z);}
+  return mix(1.,lit/${looks.high}.,strength);
  }
  #endif
 `
@@ -61,19 +66,21 @@ function softly(chunk:string){
  const at=chunk.indexOf(filterHead);if(at<0)throw Error('Unexpected shadow filter')
  return chunk.slice(0,at)+`
  float softShade(sampler2D map,vec2 size,float lamp,vec3 at){
-  float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
+  float turn=${turnOf},near_=0.,hits=0.;
   // The ground itself rises towards the lamp by up to .45 of the way.
-  for(int i=0;i<16;i++){
-   float r=(float(i)+.5)/16.*lamp*.034,a=float(i)*2.39996+turn,z=unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a))));
+  for(int i=0;i<${looks.search};i++){
+   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a))));
    if(z<at.z-r*.45){near_+=z;hits+=1.;}
   }
   if(hits<.5)return 1.;
+  // Every look towards the lamp was blocked, and the blur below stays within them.
+  if(hits>${looks.search}.-.5)return 0.;
   float wide=clamp((at.z-near_/hits)*lamp,1.4/size.x,lamp*.034),lit=0.;
-  for(int i=0;i<28;i++){
-   float r=sqrt((float(i)+.5)/28.)*wide,a=float(i)*2.39996+turn;
+  for(int i=0;i<${looks.blur};i++){
+   float r=sqrt((float(i)+.5)/${looks.blur}.)*wide,a=float(i)*2.39996+turn;
    lit+=step(at.z-r*.45,unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a)))));
   }
-  return lit/28.;
+  return lit/${looks.blur}.;
  }
  `+filterHead+`
   if(shadowRadius>=${softFrom}.&&shadowRadius<${softFrom+3}.){

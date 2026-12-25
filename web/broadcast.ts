@@ -875,6 +875,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    w=Math.max(2,Math.ceil(w/2));h=Math.max(2,Math.ceil(h/2));t.setSize(w,h)
    rise[i]?.setSize(w,h)
   })
+  // The second picture gathers into the other of two. Its ten megabytes come with the first.
+  for(const t of [...full,...gathered])renderer.initRenderTarget(t)
  }
  const texel=(m:T.ShaderMaterial,t:{width:number,height:number})=>m.uniforms.pixel.value.set(1/t.width,1/t.height)
  const render=(world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,extent:{width:number,height:number}=renderer.domElement)=>{
